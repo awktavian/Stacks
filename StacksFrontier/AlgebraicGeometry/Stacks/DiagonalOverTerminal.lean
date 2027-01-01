@@ -97,13 +97,13 @@ theorem isRepresentableByAlgebraicSpaces_diagonal_iff
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)) :
     IsRepresentableByAlgebraicSpaces B S hS (diagonalBasedFunctor B S hS 𝒳) ↔
       ∀ (U : BigFppfOver B S hS)
-        (Y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (Y : BigFppfOver B U.left.obj U.left.property ⥤
           TwoFibreProductOver 𝒳.val.p 𝒳.val.p (terminalCFG B S hS).val.p
             (toTerminalCFG B S hS 𝒳).toFunctor (toTerminalCFG B S hS 𝒳).toFunctor)
         (hY : Y ⋙ RelProdP 𝒳.val.p (terminalCFG B S hS).val.p
             (toTerminalCFG B S hS 𝒳).toFunctor = Over.map U.hom),
-        ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-          IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+        ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+          IsAlgebraicSpace B U.left.obj U.left.property F ∧
             Nonempty (relVertHomPresheaf (terminalCFG B S hS).isFiberedInGroupoids
                 𝒳.isFiberedInGroupoids hY (toTerminalCFG B S hS 𝒳).w ⋙
                 uliftFunctor.{u, v} ≅ F ⋙ uliftFunctor.{v, u}) :=

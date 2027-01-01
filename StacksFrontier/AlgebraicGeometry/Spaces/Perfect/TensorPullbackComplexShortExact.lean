@@ -17,6 +17,8 @@ sequence of complexes `0 → 𝒢^• ⊗ f^*ℱ₁ → 𝒢^• ⊗ f^*ℱ₂ �
 * `AlgebraicGeometry.Space.shortExact_tensorPullbackComplex_map_single`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_tensorPullbackBifunctor
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -28,7 +30,6 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleRingedTopos
 

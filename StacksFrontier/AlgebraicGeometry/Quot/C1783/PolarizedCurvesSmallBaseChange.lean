@@ -60,7 +60,7 @@ private theorem isAlgebraicStack_structureFunctor_of_eq {T 𝒜 ℬ : Type*} [Ca
 /-- **Algebraicity of the base changes of the small model of `PolarizedCurves ⟶ 𝒞urves`**, from
 that of the base changes of `PolarizedCurves ⟶ 𝒞urves` itself. -/
 theorem isAlgebraicStack_baseChange_polarizedCurvesSmall_of (Z : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ (curvesSmall B hZ).val.obj)
+    (z : BigFppfOver B Z.left.obj Z.left.property ⥤ (curvesSmall B hZ).val.obj)
     (hz : z ⋙ (curvesSmall B hZ).val.p = Over.map Z.hom)
     (h : Stack.IsAlgebraicStack.{u, w} B integerBase hZ
       (BasedCategory.ofFunctor (baseChangeProjection B hZ h3Z Z (z ⋙ curvesSmallInverse B hZ)))) :

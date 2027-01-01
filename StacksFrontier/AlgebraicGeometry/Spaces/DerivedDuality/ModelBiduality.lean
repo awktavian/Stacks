@@ -27,13 +27,28 @@ chart is `ε^*` of a bounded object with coherent cohomology; in particular for 
 * [Stacks Project, Tag 0E52](https://stacks.math.columbia.edu/tag/0E52)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.modelSite_hasPullbacks
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.chartSliceEquiv_inverse_isDenseSubsite
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.reprSite_hasPullbacks
+attribute [local instance] AlgebraicGeometry.Space.sliceModel_hasPullbacks
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleModelRingedSite_functor_isContinuous
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -100,10 +115,10 @@ omit V in
 include hF hN in
 /-- The scheme of an affine chart of a locally Noetherian algebraic space is Noetherian. -/
 theorem isNoetherian_affineChart (i : AffineChart B S hS F) :
-    _root_.AlgebraicGeometry.IsNoetherian (reprScheme B S hS (chartBase B S hS F i.1)) :=
-  have := i.2
-  have : IsLocallyNoetherian (reprScheme B S hS (chartBase B S hS F i.1)) :=
-    isLocallyNoetherian_of_etaleChart B S hS F hF hN _ _ (chartObj B S hS F i.1).property
+    _root_.AlgebraicGeometry.IsNoetherian (reprScheme B S hS (chartBase B S hS F i.val)) :=
+  have := i.property
+  have : IsLocallyNoetherian (reprScheme B S hS (chartBase B S hS F i.val)) :=
+    isLocallyNoetherian_of_etaleChart B S hS F hF hN _ _ (chartObj B S hS F i.val).property
   @IsNoetherian.mk _ inferInstance inferInstance
 
 omit V in
@@ -111,26 +126,26 @@ omit V in
 complex `ω` on the scheme of the chart (Stacks 0E4Z, 0E4X). -/
 theorem exists_dualizing_affineChart (K : QuasicoherentDerivedCategory.{u, u} B S hS F hF)
     (hK : IsDualizingComplexOnSpace B S hS F hF hN K) (i : AffineChart B S hS F) :
-    ∃ ω : RingedSite.SchemeStdDerived (reprScheme B S hS (chartBase B S hS F i.1)),
-      (letI : HasDerivedCategory (reprScheme B S hS (chartBase B S hS F i.1)).Modules :=
+    ∃ ω : RingedSite.SchemeStdDerived (reprScheme B S hS (chartBase B S hS F i.val)),
+      (letI : HasDerivedCategory (reprScheme B S hS (chartBase B S hS F i.val)).Modules :=
         HasDerivedCategory.standard _
       haveI := isNoetherian_affineChart B S hS F hF hN i
       Stacks.Duality.IsDualizingComplex ω) ∧
-      Nonempty ((representedChartDerivedRestriction B S hS hF (chartBase B S hS F i.1)
-          (chartObj B S hS F i.1).obj.hom (modelChartMap_isEtale B S hS F hF i.1)).obj K.obj ≅
-        (representedDerivedAssociatedModule B S hS (chartBase B S hS F i.1)).obj ω) :=
-  hK _ _ (chartObj B S hS F i.1).property
+      Nonempty ((representedChartDerivedRestriction B S hS hF (chartBase B S hS F i.val)
+          (chartObj B S hS F i.val).obj.hom (modelChartMap_isEtale B S hS F hF i.val)).obj K.obj ≅
+        (representedDerivedAssociatedModule B S hS (chartBase B S hS F i.val)).obj ω) :=
+  hK _ _ (chartObj B S hS F i.val).property
 
 /-- **The duality chart of a dualizing complex at an affine chart**, at bounded objects. -/
 def affineChartBoundedChart (K : QuasicoherentDerivedCategory.{u, u} B S hS F hF)
     (hK : IsDualizingComplexOnSpace B S hS F hF hN K) (i : AffineChart B S hS F) :
-    RingedSite.DualityChart ((smallEtaleModelRingedSite B S hS F hF).over i.1)
-      ((RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.1).obj
+    RingedSite.DualityChart ((smallEtaleModelRingedSite B S hS F hF).over i.val)
+      ((RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.val).obj
         ((modelDerivedEquivalence B S hS F hF).functor.obj K.obj))
       RingedSite.ChartClass.bounded :=
-  haveI := i.2
+  haveI := i.property
   haveI := isNoetherian_affineChart B S hS F hF hN i
-  sliceBoundedChart B S hS F hF i.1 K.obj
+  sliceBoundedChart B S hS F hF i.val K.obj
     (exists_dualizing_affineChart B S hS F hF hN K hK i).choose
     (exists_dualizing_affineChart B S hS F hF hN K hK i).choose_spec.1
     (exists_dualizing_affineChart B S hS F hF hN K hK i).choose_spec.2.some
@@ -141,14 +156,14 @@ theorem affineChartBoundedChart_models_dualizing
     (hK : IsDualizingComplexOnSpace B S hS F hF hN K)
     (hK' : IsDualizingComplexOnSpace B S hS F hF hN K') (i : AffineChart B S hS F) :
     (affineChartBoundedChart B S hS F hF hN K hK i).Models
-      ((RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.1).obj
+      ((RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.val).obj
         ((modelDerivedEquivalence B S hS F hF).functor.obj K'.obj)) := by
-  have := i.2
+  have := i.property
   have := isNoetherian_affineChart B S hS F hF hN i
   obtain ⟨ω', hω', ⟨e'⟩⟩ := exists_dualizing_affineChart B S hS F hF hN K' hK' i
-  let : HasDerivedCategory (reprScheme B S hS (chartBase B S hS F i.1)).Modules :=
+  let : HasDerivedCategory (reprScheme B S hS (chartBase B S hS F i.val)).Modules :=
     HasDerivedCategory.standard _
-  exact sliceBoundedChart_models B S hS F hF i.1 K.obj _ _ _ K'.obj ω'
+  exact sliceBoundedChart_models B S hS F hF i.val K.obj _ _ _ K'.obj ω'
     (RingedSite.schemeCoherent_of_isDualizingComplex hω')
     (RingedSite.bounded_of_isDualizingComplex _ ω' hω')
     (Stacks.Duality.isQuasicoherent_homology_of_isDualizingComplex hω') e'
@@ -264,25 +279,25 @@ theorem affineChartBoundedChart_models_unit
     (K : QuasicoherentDerivedCategory.{u, u} B S hS F hF)
     (hK : IsDualizingComplexOnSpace B S hS F hF hN K) (i : AffineChart B S hS F) :
     (affineChartBoundedChart B S hS F hF hN K hK i).Models
-      ((RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.1).obj
+      ((RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.val).obj
         ((@DerivedCategory.singleFunctor _ _ _ (HasDerivedCategory.standard _) 0).obj
           (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleModelRingedSite B S hS F hF).O)))) := by
-  have := i.2
+  have := i.property
   have := isNoetherian_affineChart B S hS F hF hN i
-  let : HasDerivedCategory (reprScheme B S hS (chartBase B S hS F i.1)).Modules :=
+  let : HasDerivedCategory (reprScheme B S hS (chartBase B S hS F i.val)).Modules :=
     HasDerivedCategory.standard _
-  have hc := schemeCoherent_singleFunctor_unit (reprScheme B S hS (chartBase B S hS F i.1))
+  have hc := schemeCoherent_singleFunctor_unit (reprScheme B S hS (chartBase B S hS F i.val))
   refine RingedSite.DualityChart.models_of_iso (affineChartBoundedChart B S hS F hF hN K hK i)
-    (M := (RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.1).obj
+    (M := (RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.val).obj
       ((modelDerivedEquivalence B S hS F hF).functor.obj
         ((@DerivedCategory.singleFunctor _ _ _ (HasDerivedCategory.standard _) 0).obj
           (SheafOfModules.unit _)))) ?_
-    ((RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.1).mapIso
+    ((RingedSite.stdRestrict (smallEtaleModelRingedSite B S hS F hF) i.val).mapIso
       (modelDerivedUnitIso B S hS F hF))
-  exact sliceBoundedChart_models B S hS F hF i.1 K.obj _ _ _ _ _ hc
+  exact sliceBoundedChart_models B S hS F hF i.val K.obj _ _ _ _ _ hc
     (bounded_singleFunctor_unit _) (fun n => have := hc n; isQuasicoherent_of_isCoherent _)
-    (chartRestrictionUnitIso B S hS F hF i.1)
+    (chartRestrictionUnitIso B S hS F hF i.val)
 
 /-- **Biduality at the structure sheaf, on the model** (Stacks 0E51, at the input of Stacks
 0E52): for a dualizing complex `K` on a locally Noetherian algebraic space, the biduality

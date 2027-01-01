@@ -33,26 +33,26 @@ This is the duality step of the genus one case of the proof of [Stacks, Tag 0E6Y
 * [Stacks Project, Tag 0A1K](https://stacks.math.columbia.edu/tag/0A1K)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 -- global `HasDerivedCategory` instances in scope compete with the standard model in which the
 -- derived functors used here are stated
 attribute [-instance] AlgebraicGeometry.RingedSpace.hasDerivedCategoryOXMod
   Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
-  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
   Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent
 
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace C1764Prereq
 
@@ -60,10 +60,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The structure sheaf placed in degree `-1`, `𝒪_X[1]`, as an object of `D_QCoh(𝒪_X)`. -/
 def structureSheafShifted (X : AlgebraicSpaces B S hS) :
-    Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
-  ⟨(DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) (-1)).obj
+    Space.QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
+  ⟨(DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.obj X.property) (-1)).obj
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B S hS X.1 X.2).O))),
+        (Space.smallEtaleRingedSite B S hS X.obj X.property).O))),
     DerivedCategoryB.derivedCategoryB_singleFunctor_obj _
       (Space.isWeakSerre_isQuasicoherentOnSite X) (-1)
       (SheafOfModules.isQuasicoherentOnSite_unit _)⟩
@@ -97,7 +97,6 @@ private theorem derivedPullback_map_Qh_map_eq_zero {X Y : AlgebraicSpaces B S hS
     refine e.trans ((congrArg (fun y => DerivedCategory.Qh.map
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map y)) hc).trans ?_)
     simp only [Functor.map_zero]
-    rfl
   rw [key, comp_zero] at h3
   exact eq_zero_of_comp_eq_zero_of_isIso hiso h3
 
@@ -166,33 +165,36 @@ and a split epimorphism `π : Rf'_*(𝒪_{X'}[1]) ⟶ 𝒪_{Y'}`, there is `σ :
 to the base change `W = X' ×_{Y'} Z` along every `j : Z ⟶ Y'` with `𝒪_Z ≠ 0` is nonzero. -/
 theorem exists_section_ne_zero_of_isSplitEpi {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-    (hfp : Space.IsFinitePresentation B S hS f.hom) (hY' : Space.IsAffineSpace B S hS Y'.1)
-    (hfl' : Space.IsFlat B S hS f'.hom) (M : Space.Modules.{u, u} B S hS X'.1 X'.2)
+    (hfp : Space.IsFinitePresentation B S hS f.hom) (hY' : Space.IsAffineSpace B S hS Y'.obj)
+    (hfl' : Space.IsFlat B S hS f'.hom) (M : Space.Modules.{u, u} B S hS X'.obj X'.property)
     (hM : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
       (O := (Space.smallEtaleRingedTopos B S hS X').O) M)
     (e : ((Space.affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-        (Space.derivedStructureSheaf B S hS Y'.1 Y'.2)).obj ≅
-      (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.1 X'.2) (-1)).obj M)
+        (Space.derivedStructureSheaf B S hS Y'.obj Y'.property)).obj ≅
+      (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.obj X'.property) (-1)).obj M)
     (π : (Space.derivedModulePushforward B S hS f').obj (structureSheafShifted X').obj ⟶
-      (Space.derivedStructureSheaf B S hS Y'.1 Y'.2).obj) (hπ : IsSplitEpi π) :
+      (Space.derivedStructureSheaf B S hS Y'.obj Y'.property).obj) (hπ : IsSplitEpi π) :
     ∃ σ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B S hS X'.1 X'.2).O)) ⟶ M,
+        (Space.smallEtaleRingedSite B S hS X'.obj X'.property).O)) ⟶ M,
       ∀ ⦃Z W : AlgebraicSpaces B S hS⦄ (q : W ⟶ X') (f'' : W ⟶ Z) (j : Z ⟶ Y'),
-        IsPullback q f'' f' j → ¬ IsZero (Space.derivedStructureSheaf B S hS Z.1 Z.2).obj →
+        IsPullback q f'' f' j → ¬ IsZero (Space.derivedStructureSheaf B S hS Z.obj Z.property).obj →
           (Space.modulePullback B S hS q).map σ ≠ 0 := by
   obtain ⟨φ, hφ⟩ :=
     Space.exists_affineBaseChangeTrace_comp hZ sq hfp hY' (structureSheafShifted X') π
-  refine ⟨(DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.1 X'.2) (-1)).preimage
+  refine ⟨(DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.obj X'.property)
+      (-1)).preimage
     (φ ≫ e.hom), ?_⟩
   intro Z W q f'' j sq₂ hne hσ
-  set σ := (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.1 X'.2) (-1)).preimage
+  set σ := (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.obj X'.property)
+      (-1)).preimage
     (φ ≫ e.hom)
   have hσ' :
       ((Space.smallEtaleRingedToposHom B S hS q).toModulesHom.pullbackModules).map σ = 0 := by
     rw [Space.pullbackModules_smallEtaleRingedToposHom]
     exact hσ
   have h1 : (Space.smallEtaleDerivedModulePullback B S hS q).map
-      ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.1 X'.2) (-1)).map σ) = 0 :=
+      ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.obj X'.property) (-1)).map
+          σ) = 0 :=
     derivedPullback_map_singleFunctor_map_eq_zero q σ (-1) hM hσ'
   rw [Functor.map_preimage] at h1
   have h1' : (Space.smallEtaleDerivedModulePullback B S hS q).map φ ≫
@@ -205,15 +207,15 @@ theorem exists_section_ne_zero_of_isSplitEpi {X Y X' Y' : AlgebraicSpaces B S hS
   have hqs := Space.isQuasiSeparated_of_isPullback_of_isFinitePresentation sq hfp
   have hbc := Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat sq₂ hqc hqs hfl'
     (((Space.affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-      (Space.derivedStructureSheaf B S hS Y'.1 Y'.2)).obj)
+      (Space.derivedStructureSheaf B S hS Y'.obj Y'.property)).obj)
     (((Space.affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-      (Space.derivedStructureSheaf B S hS Y'.1 Y'.2)).property)
+      (Space.derivedStructureSheaf B S hS Y'.obj Y'.property)).property)
   have hnat := Space.smallEtaleDerivedModuleBaseChangeMap_naturality B S hS f' j f'' q sq₂.w φ
   have hnat' : (Space.smallEtaleDerivedModulePullback B S hS j).map
       ((Space.derivedModulePushforward B S hS f').map φ) ≫
         Space.smallEtaleDerivedModuleBaseChangeMap B S hS f' j f'' q sq₂.w
           ((Space.affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-            (Space.derivedStructureSheaf B S hS Y'.1 Y'.2)).obj = 0 := by
+            (Space.derivedStructureSheaf B S hS Y'.obj Y'.property)).obj = 0 := by
     have : (Space.derivedModulePushforward B S hS f'').IsRightAdjoint :=
       ⟨_, ⟨Space.smallEtaleDerivedModuleAdjunction B S hS f''⟩⟩
     have : (Space.derivedModulePushforward B S hS f'').PreservesZeroMorphisms :=
@@ -236,7 +238,7 @@ theorem exists_section_ne_zero_of_isSplitEpi {X Y X' Y' : AlgebraicSpaces B S hS
   apply hne
   obtain ⟨⟨r, hr⟩⟩ := instIsSplitEpiMap π (Space.smallEtaleDerivedModulePullback B S hS j)
   have h5 : IsZero ((Space.smallEtaleDerivedModulePullback B S hS j).obj
-      (Space.derivedStructureSheaf B S hS Y'.1 Y'.2).obj) := by
+      (Space.derivedStructureSheaf B S hS Y'.obj Y'.property).obj) := by
     rw [IsZero.iff_id_eq_zero, ← hr, h4, comp_zero]
   exact h5.of_iso (Space.smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) j).symm
 

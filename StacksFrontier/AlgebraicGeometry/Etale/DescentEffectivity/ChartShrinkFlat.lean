@@ -133,7 +133,7 @@ theorem isOpenImmersion_reducedInducedComparison_of_eq_inter {X : Scheme.{u}} (Z
       reducedInducedInclusion Z₀ hZ₀) ⊆ Z₁ := by
     rintro y ⟨x, rfl⟩
     rw [hZ₁eq, Scheme.Hom.comp_apply]
-    exact ⟨(range_inclusion Z₀ hZ₀).le ⟨_, rfl⟩, x.2⟩
+    exact ⟨(range_inclusion Z₀ hZ₀).le ⟨_, rfl⟩, x.property⟩
   have hrangec : Set.range (reducedInducedComparison Z₁ Z₀ hZ₁ hZ₀ hsub) ⊆
       Set.range (reducedInducedInclusion Z₀ hZ₀ ⁻¹ᵁ O).ι := by
     rw [range_reducedInducedComparison, Scheme.Opens.range_ι]
@@ -325,7 +325,7 @@ theorem exists_isAffineOpen_isFinite_morphismRestrict_of_etale {E S : Scheme.{u}
   obtain ⟨V, hηV, hfin⟩ :=
     (finite_preimage_singleton_iff_exists_affine_open_isFinite_restrict h η hη).mp
       (finite_preimage_singleton_of_etale_of_quasiCompact h η)
-  exact ⟨V.1, hηV, V.2, hfin⟩
+  exact ⟨V.val, hηV, V.property, hfin⟩
 
 /-- **The affine chart can be shrunk around `ξ` until an étale, quasi-compact, quasi-separated
 morphism over the reduced complement becomes finite.** This is the finiteness half of step 4 of

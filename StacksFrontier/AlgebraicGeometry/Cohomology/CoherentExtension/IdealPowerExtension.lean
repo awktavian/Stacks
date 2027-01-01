@@ -73,7 +73,7 @@ the sections of `ℐ ^ n ℱ` over an open contained in `U` are all of `ℱ`'s. 
 theorem isIso_restrictFunctor_map_idealPowSmul_ι (U : X.Opens) (n : ℕ) (F : X.Modules)
     [F.IsQuasicoherent] :
     IsIso ((Scheme.Modules.restrictFunctor U.ι).map
-      (idealPowSmul (closedIdeal ⟨(U : Set X)ᶜ, isClosed_compl_iff.mpr U.2⟩) n F).ι) :=
+      (idealPowSmul (closedIdeal ⟨(U : Set X)ᶜ, isClosed_compl_iff.mpr U.is_open'⟩) n F).ι) :=
   isIso_restrictFunctor_map_submodule_ι _ U
     (idealPowSmul_obj_eq_top _ n F U (closedIdeal_compl_ideal_eq_top U))
 
@@ -84,19 +84,19 @@ Membership in `ℐ ^ n ℱ` is a local condition tested on affine opens, where i
 a sum of `ℐ ^ n`-multiples; a module map takes those to `ℐ ^ n`-multiples of the target. -/
 private lemma idealPowSmul_ι_comp_eq_zero (J : X.IdealSheafData) (n : ℕ)
     {F C : X.Modules} [F.IsQuasicoherent] (π : F ⟶ C)
-    (hn : ∀ V : X.affineOpens, J.ideal V ^ n • (⊤ : Submodule Γ(X, V.1) Γ(C, V.1)) = ⊥) :
+    (hn : ∀ V : X.affineOpens, J.ideal V ^ n • (⊤ : Submodule Γ(X, V.val) Γ(C, V.val)) = ⊥) :
     (idealPowSmul J n F).ι ≫ π = 0 := by
   ext W s
   have hbot : π.val.app W s.val ∈ (⊥ : C.Submodule).toSubmodule.obj W := by
     refine mem_submodule_of_affine (⊥ : C.Submodule) W.unop (π.val.app W s.val) fun V g => ?_
     have hs : F.val.map g.op s.val ∈
-        J.ideal V ^ n • (⊤ : Submodule Γ(X, V.1) Γ(F, V.1)) := by
+        J.ideal V ^ n • (⊤ : Submodule Γ(X, V.val) Γ(F, V.val)) := by
       have h := (idealPowSmul J n F).toSubmodule.map_mem g.op s.property
       rwa [obj_idealPowSmul] at h
-    have hmem := mem_smul_top_app π V.1 (J.ideal V ^ n) _ hs
+    have hmem := mem_smul_top_app π V.val (J.ideal V ^ n) _ hs
     rw [hn V] at hmem
     rw [← PresheafOfModules.naturality_apply]
-    exact (SheafOfModules.Submodule.bot_obj C (op V.1)).ge hmem
+    exact (SheafOfModules.Submodule.bot_obj C (op V.val)).ge hmem
   exact (Submodule.mem_bot _).1 ((SheafOfModules.Submodule.bot_obj C W).le hbot)
 
 /-! ### The extension -/
@@ -111,16 +111,16 @@ theorem exists_idealPowSmul_hom_restrict [IsNoetherian X] (F G : X.Modules)
     [F.IsCoherent] [F.IsQuasicoherent] [G.IsQuasicoherent] (U : X.Opens)
     (φ : F.restrict U.ι ⟶ G.restrict U.ι) :
     ∃ (n : ℕ) (ψ : (idealPowSmul (closedIdeal ⟨(U : Set X)ᶜ,
-        isClosed_compl_iff.mpr U.2⟩) n F).toSheafOfModules ⟶ G),
+        isClosed_compl_iff.mpr U.is_open'⟩) n F).toSheafOfModules ⟶ G),
       (Scheme.Modules.restrictFunctor U.ι).map
           (idealPowSmul (closedIdeal ⟨(U : Set X)ᶜ,
-            isClosed_compl_iff.mpr U.2⟩) n F).ι ≫ φ =
+            isClosed_compl_iff.mpr U.is_open'⟩) n F).ι ≫ φ =
         (Scheme.Modules.restrictFunctor U.ι).map ψ := by
   obtain ⟨F', hF'coh, i, hi, ψ', e, he₁, he₂⟩ :=
     exists_coherent_submodule_extension_of_isNoetherian F G U φ
   have := hF'coh
   have := hi
-  set J : X.IdealSheafData := closedIdeal ⟨(U : Set X)ᶜ, isClosed_compl_iff.mpr U.2⟩ with hJ
+  set J : X.IdealSheafData := closedIdeal ⟨(U : Set X)ᶜ, isClosed_compl_iff.mpr U.is_open'⟩ with hJ
   -- the cokernel of `i` is coherent and supported in the complement of `U`
   have hCcoh : (cokernel i).IsCoherent := CoherentAbelian.isCoherent_cokernel i
   have hiso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map i) := by

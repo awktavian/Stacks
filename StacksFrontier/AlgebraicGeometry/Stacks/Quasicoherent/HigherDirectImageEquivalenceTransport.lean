@@ -173,7 +173,7 @@ theorem preservedBy_of_isAffineRepresentable (M : StackEtaleModuleRule B S hS)
     (hpull : IsStableUnderSmoothPullback.{u, t} B S hS M)
     (haff : PreservesHigherDirectImagesOfAffine.{u, t} B S hS M)
     {𝒳 : AlgebraicStacks.{u, t} B S hS} (h𝒳 : AlgebraicStacks.IsAffineRepresentable B S hS 𝒳)
-    {X : BigFppfOver B S hS} (hX : IsAffine X.left.1)
+    {X : BigFppfOver B S hS} (hX : IsAffine X.left.obj)
     (f : 𝒳 ⟶ schemeStack.{u, t} B S hS X) (i : ℕ) : PreservedBy B S hS M f i := by
   obtain ⟨U, hU, ⟨E⟩⟩ := h𝒳
   let e : schemeStack.{u, t} B S hS U ⟶ 𝒳 :=

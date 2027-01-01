@@ -24,7 +24,10 @@ displayed isomorphism are classes of ordinary internal Hom complexes: the left-h
 class of `ℋom^•_{𝒪_X}(i_* ℳ, 𝒦)` and the right-hand side is the class of
 `i_* ℋom^•_{𝒪_Z}(ℳ, ℰom(𝒪_Z, 𝒦))`. The identification of those two complexes is the internal
 form of the adjunction of [Stacks, Tag 0A75]; it is an underived statement, and it enters below as
-the hypothesis `hom`.
+the parameter `hom`. The library constructs it as
+`ClosedQuotientMorphismOfRingedSpaces.pushforwardSheafHomComplexIsoSite`,
+and the isomorphism of [Stacks, Tag 0E2I] as an isomorphism of functors on `D(𝒪_X)` is
+`RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.derivedSheafHomPushforwardNatIso`.
 
 All names live in the namespace
 `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces`.
@@ -45,8 +48,8 @@ All names live in the namespace
 * `isKInjective_mapHomologicalComplex_siteSheafHomExactSupport`: sheaf Hom with exact support
   preserves K-injectivity of complexes. This is [Stacks, Tag 08BJ] applied to the adjunction of
   [Stacks, Tag 0A75], whose left adjoint is exact by [Stacks, Tag 08KS].
-* `derivedSheafHomDerivedModulePushforwardIso`: the isomorphism of [Stacks, Tag 0E2I], granted
-  the underived identification of internal Hom complexes described above.
+* `derivedSheafHomDerivedModulePushforwardIso`: the isomorphism of [Stacks, Tag 0E2I] at a pair
+  of objects, built from any identification `hom` of internal Hom complexes as described above.
 
 ## Implementation notes
 
@@ -100,13 +103,15 @@ abbrev closedSite : RingedSite.{u, u, u} := Stacks.SheafOfModules.ringedSite S.Z
 /-- Pushforward `i_* : Mod(𝒪_Z) ⥤ Mod(𝒪_X)`, with its type written over the ring sheaves of the
 two ringed sites. -/
 def siteModulePushforward :
-    SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O) ⥤ SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O) :=
+    SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O) ⥤
+      SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O) :=
   modulePushforward S.i
 
 /-- Sheaf Hom with exact support `ℰom(𝒪_Z, -) : Mod(𝒪_X) ⥤ Mod(𝒪_Z)` of [Stacks, Tag 0A75],
 with its type written over the ring sheaves of the two ringed sites. -/
 def siteSheafHomExactSupport :
-    SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O) ⥤ SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O) :=
+    SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O) ⥤
+      SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O) :=
   S.sheafHomExactSupport
 
 /-- The retyped pushforward is the pushforward of [Stacks, Tag 0096]. -/
@@ -118,23 +123,33 @@ theorem siteSheafHomExactSupport_eq : S.siteSheafHomExactSupport = S.sheafHomExa
 /-- Additivity of `i_*`, registered at the retyped functor, which is what
 `CategoryTheory.Functor.mapHomologicalComplex` and `CategoryTheory.Functor.mapDerivedCategory`
 consume. -/
-instance additive_siteModulePushforward : S.siteModulePushforward.Additive :=
+theorem additive_siteModulePushforward : S.siteModulePushforward.Additive :=
   inferInstanceAs (modulePushforward S.i).Additive
 
+attribute [local instance]
+  RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.additive_siteModulePushforward
+
 /-- Additivity of `ℰom(𝒪_Z, -)`, registered at the retyped functor. -/
-instance additive_siteSheafHomExactSupport : S.siteSheafHomExactSupport.Additive :=
+theorem additive_siteSheafHomExactSupport : S.siteSheafHomExactSupport.Additive :=
   inferInstanceAs S.sheafHomExactSupport.Additive
 
+attribute [local instance]
+  RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.additive_siteSheafHomExactSupport
+
 /-- Left exactness of `i_*`, registered at the retyped functor. -/
-instance preservesFiniteLimits_siteModulePushforward :
+theorem preservesFiniteLimits_siteModulePushforward :
     PreservesFiniteLimits S.siteModulePushforward :=
   inferInstanceAs (PreservesFiniteLimits (modulePushforward S.i))
 
+attribute [local instance] preservesFiniteLimits_siteModulePushforward
+
 /-- Right exactness of `i_*` along a closed quotient morphism ([Stacks, Tag 08KS]), registered at
 the retyped functor. -/
-instance preservesFiniteColimits_siteModulePushforward :
+theorem preservesFiniteColimits_siteModulePushforward :
     PreservesFiniteColimits S.siteModulePushforward :=
   inferInstanceAs (PreservesFiniteColimits (modulePushforward S.i))
+
+attribute [local instance] preservesFiniteColimits_siteModulePushforward
 
 /-- The adjunction `i_* ⊣ ℰom(𝒪_Z, -)` of [Stacks, Tag 0A75], retyped. -/
 def siteAdjunction : S.siteModulePushforward ⊣ S.siteSheafHomExactSupport :=
@@ -150,7 +165,8 @@ theorem siteModulePushforward_mapDerivedCategory_eq :
 type written over the ring sheaves of the two ringed sites. -/
 def siteDerivedSheafHomExactSupport :
     DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ⥤
-      DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)) :=
+      DerivedCategory
+          (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)) :=
   S.derivedSheafHomExactSupport
 
 /-- The retyped right derived functor is the one of [Stacks, Tag 0A76]. -/
@@ -162,17 +178,23 @@ theorem siteDerivedSheafHomExactSupport_eq :
 /-- **Stacks Project, Tag 08BJ for sheaf Hom with exact support.** If `𝒦` is a K-injective
 complex of `𝒪_X`-modules then `ℰom(𝒪_Z, 𝒦)` is a K-injective complex of `𝒪_Z`-modules: sheaf
 Hom with exact support is the right adjoint of the exact functor `i_*`. -/
-instance isKInjective_mapHomologicalComplex_siteSheafHomExactSupport
-    (I : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ) [I.IsKInjective] :
+theorem isKInjective_mapHomologicalComplex_siteSheafHomExactSupport
+    (I : CochainComplex
+        (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ)
+    [I.IsKInjective] :
     CochainComplex.IsKInjective
       ((S.siteSheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
   CochainComplex.isKInjective_mapHomologicalComplex_of_exact S.siteSheafHomExactSupport
     S.siteModulePushforward S.siteAdjunction I
 
+attribute [local instance] isKInjective_mapHomologicalComplex_siteSheafHomExactSupport
+
 /-- A K-injective complex computes the right derived functor of sheaf Hom with exact support:
 `R ℰom(𝒪_Z, -)` at the class of a K-injective complex `𝒦` is the class of `ℰom(𝒪_Z, 𝒦)`. -/
 def derivedSheafHomExactSupportIsoOfIsKInjective
-    (I : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ) [hI : I.IsKInjective] :
+    (I : CochainComplex
+        (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ)
+    [hI : I.IsKInjective] :
     DerivedCategory.Q.obj
         ((S.siteSheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≅
       S.siteDerivedSheafHomExactSupport.obj (DerivedCategory.Q.obj I) :=
@@ -196,7 +218,7 @@ def derivedSheafHomExactSupportIsoOfIsKInjective
 `R ℋom_{𝒪_X}(Ri_* M, K) ≅ Ri_* R ℋom_{𝒪_Z}(M, R ℰom(𝒪_Z, K))`
 
 computed from a complex `N` representing `M` and a K-injective complex `I` representing `K`,
-granted the underived identification `hom` of internal Hom complexes, which says that for
+and from an identification `hom` of internal Hom complexes, which says that for
 complexes `ℳ` of `𝒪_Z`-modules and `𝒦` of `𝒪_X`-modules the pushforward of
 `ℋom^•_{𝒪_Z}(ℳ, ℰom(𝒪_Z, 𝒦))` is `ℋom^•_{𝒪_X}(i_* ℳ, 𝒦)`. That identification is the internal
 form of the adjunction of [Stacks, Tag 0A75].
@@ -207,17 +229,24 @@ K-injective target, `ℰom(𝒪_Z, 𝒦)` is again K-injective by
 `derivedSheafHomExactSupportIsoOfIsKInjective`; the exact functor `i_*` passes through the
 localization. -/
 def derivedSheafHomDerivedModulePushforwardIsoOfModels
-    (hom : ∀ (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)) ℤ)
-      (I : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ),
+    (hom : ∀ (N : CochainComplex
+          (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)) ℤ)
+      (I : CochainComplex
+          (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ),
       (S.siteModulePushforward.mapHomologicalComplex (ComplexShape.up ℤ)).obj
           (RingedSite.sheafHomComplex S.closedSite N
             ((S.siteSheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).obj ≅
         (RingedSite.sheafHomComplex S.ambientSite
           ((S.siteModulePushforward.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) I).obj)
-    {M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O))}
-    {K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O))}
-    (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)) ℤ)
-    (I : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ) [hI : I.IsKInjective]
+    {M : DerivedCategory
+        (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O))}
+    {K : DerivedCategory
+        (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O))}
+    (N : CochainComplex
+        (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)) ℤ)
+    (I : CochainComplex
+        (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ)
+    [hI : I.IsKInjective]
     (eM : M ≅ DerivedCategory.Q.obj N) (eK : K ≅ DerivedCategory.Q.obj I) :
     ((RingedSite.derivedSheafHomBifunctor S.ambientSite).obj
           (op (S.siteModulePushforward.mapDerivedCategory.obj M))).obj K ≅
@@ -249,23 +278,28 @@ def derivedSheafHomDerivedModulePushforwardIsoOfModels
         ((RingedSite.derivedSheafHomBifunctor S.closedSite).mapIso eM.op).app
           (S.siteDerivedSheafHomExactSupport.obj K))
 
-/-- **Stacks Project, Tag 0E2I.** For `M` in `D(𝒪_Z)` and `K` in `D(𝒪_X)`,
+/-- **The isomorphism of [Stacks, Tag 0E2I] at a pair of objects.** For `M` in `D(𝒪_Z)` and
+`K` in `D(𝒪_X)`,
 
 `R ℋom_{𝒪_X}(Ri_* M, K) ≅ Ri_* R ℋom_{𝒪_Z}(M, R ℰom(𝒪_Z, K))` in `D(𝒪_X)`,
 
-granted the underived identification `hom` of internal Hom complexes. The representatives used
-are the chosen K-injective models of `M` and `K`. -/
-@[stacks 0E2I "the derived isomorphism, granted the underived internal Hom identification"]
+built from an identification `hom` of internal Hom complexes, which the library supplies as
+`pushforwardSheafHomComplexIsoSite`. The representatives used are the chosen K-injective models
+of `M` and `K`. -/
 def derivedSheafHomDerivedModulePushforwardIso
-    (hom : ∀ (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)) ℤ)
-      (I : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ),
+    (hom : ∀ (N : CochainComplex
+          (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)) ℤ)
+      (I : CochainComplex
+          (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O)) ℤ),
       (S.siteModulePushforward.mapHomologicalComplex (ComplexShape.up ℤ)).obj
           (RingedSite.sheafHomComplex S.closedSite N
             ((S.siteSheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).obj ≅
         (RingedSite.sheafHomComplex S.ambientSite
           ((S.siteModulePushforward.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) I).obj)
-    (M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)))
-    (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O))) :
+    (M : DerivedCategory
+        (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.closedSite.O)))
+    (K : DerivedCategory
+        (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.ambientSite.O))) :
     ((RingedSite.derivedSheafHomBifunctor S.ambientSite).obj
           (op (S.siteModulePushforward.mapDerivedCategory.obj M))).obj K ≅
       S.siteModulePushforward.mapDerivedCategory.obj

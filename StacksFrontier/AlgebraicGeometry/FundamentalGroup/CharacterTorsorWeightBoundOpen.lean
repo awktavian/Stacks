@@ -101,7 +101,7 @@ theorem exists_forall_encard_invariant_zmod_le :
     hdense hO hUo
   have hVo := (hext 0).1
   obtain ⟨Y, eY, heY⟩ := exists_quotientCover hVo
-  have := connectedSpace_of_quotient_equiv hVo Y eY heY
+  have := connectedSpace_of_quotient_equiv Y eY heY
   have hYc := isCurve_finiteEtale_comp k f Y
   obtain ⟨K₀, iF, iA, iM, Ybar, j, iJ, r, hr, iP, iS, iG, iC, -⟩ :=
     exists_compactification_constantField_of_finiteEtale k f Y
@@ -142,7 +142,7 @@ theorem exists_forall_encard_invariant_zmod_le :
       (Sheaf (pullback r' (spectrumMap K₀ K)).smallEtaleTopology AddCommGrpCat.{u + 1}) :=
     CategoryTheory.IsGrothendieckAbelian.hasExt _
   obtain ⟨C, hC⟩ := exists_forall_encard_eigen_h1RootsOfUnity_le r j hℓ hℓK₀ m hm hfixm
-  choose ζ hζ using fun e : ℕ => HasEnoughRootsOfUnity.exists_primitiveRoot K (ℓ ^ e)
+  choose ζ hζ using fun e : ℕ => HasEnoughRootsOfUnity.exists_isPrimitiveRoot K (ℓ ^ e)
   -- the sets of invariant characters
   set S : ∀ e : ℕ, Set (↥(H ⊓ U) → ZMod (ℓ ^ e)) := fun e =>
     {χ | (∀ a b, χ (a * b) = χ a + χ b) ∧ IsLocallyConstant χ ∧
@@ -154,7 +154,7 @@ theorem exists_forall_encard_invariant_zmod_le :
         χ ∈ S e → ∃ (χ' : ↥(H ⊓ U ⊔ (Subgroup.zpowers (φ ^ U.index)).topologicalClosure) →
             ZMod (ℓ ^ e)) (hadd : ∀ a b, χ' (a * b) = χ' a + χ' b)
           (D : CharacterTorsorData x χ' hadd Y eY),
-          (∀ n : ↥(H ⊓ U), χ' ⟨n, Subgroup.mem_sup_left n.2⟩ = χ n) ∧
+          (∀ n : ↥(H ⊓ U), χ' ⟨n, Subgroup.mem_sup_left n.property⟩ = χ n) ∧
           c = torsorIsoClassesEquivH1 _ (Quotient.mk _ (D.baseTorsor (hζ e)
             (pullback.snd r' (spectrumMap K₀ K)) (pullback.fst r' (spectrumMap K₀ K)))) := by
     intro e χ
@@ -173,7 +173,7 @@ theorem exists_forall_encard_invariant_zmod_le :
     funext n
     rw [← hres₁ n, ← hres₂ n]
     refine CharacterTorsorData.eq_of_baseTorsor_eq f heY r' hr' (hζ e) D₁ D₂ h _ ?_
-    exact (MonoidHom.mem_ker).1 n.2.1
+    exact (MonoidHom.mem_ker).1 n.property.1
   have heig : ∀ e, ∀ χ ∈ S e, rootsOfUnityPullbackMap.{u, 0, u + 1}
       (Stacks.Picard.galoisTwist K₀ K (Over.mk r')
         (FiniteField.frobeniusAlgEquivOfAlgebraic K₀ K ^ m)) (ℓ ^ e) 1 (c e χ) =

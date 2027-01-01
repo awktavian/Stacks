@@ -41,12 +41,6 @@ module trivializes it. Together these are the inputs of the proof of Stacks 0D23
 
 @[expose] public noncomputable section
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the `𝒪_X`-modules at the universe of the schemes; switched off locally as in
-`StacksFrontier/AlgebraicGeometry/Spaces/ModulePullbackGlobalSection.lean`. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory Stacks.Cohomology.SiteModules
 
 universe u
@@ -84,8 +78,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The value of `globalFunctionsOfMap (𝟙 _) r` on the identity chart is `r`. -/
 theorem globalFunctionsOfMap_id_selfChart (T : BigFppfOver B S hS) (r : baseRing B S hS T) :
-    (show chartRing B S hS (schemeSpace T).1 (schemeSpace T).2 (selfChart B S hS T) from
-      (globalFunctionsOfMap (𝟙 (schemeSpace T)) r).1 (op (selfChart B S hS T))) = r := by
+    (show chartRing B S hS (schemeSpace T).obj (schemeSpace T).property (selfChart B S hS T) from
+      (globalFunctionsOfMap (𝟙 (schemeSpace T)) r).val (op (selfChart B S hS T))) = r := by
   have h := chartToBase_id_selfChart B S hS (T := T)
   have h2 : ∀ x, (CommRingCat.Hom.hom (Scheme.Γ.map
       ((BigFppfOver.toScheme B S hS).map (𝟙 T)).op)) x = x := fun x => by
@@ -99,8 +93,8 @@ theorem bijective_unitModuleMul (X : AlgebraicSpaces B S hS) :
     Function.Bijective (unitModuleMul B S hS X) := by
   have hs : Function.Bijective
       (unitSection (R := Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
-    ⟨fun a b hab => Subtype.ext (congrArg Subtype.val hab), fun t => ⟨⟨t.1, t.2⟩, rfl⟩⟩
+        (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
+    ⟨fun a b hab => Subtype.ext (congrArg Subtype.val hab), fun t => ⟨⟨t.val, t.property⟩, rfl⟩⟩
   exact (Equiv.bijective _).comp hs
 
 /-- Multiplication by the pullback of a function along `f : X ⟶ T` is the conjugate of the pullback

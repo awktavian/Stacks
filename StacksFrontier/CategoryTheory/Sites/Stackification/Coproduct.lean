@@ -260,7 +260,7 @@ theorem exists_isEquivalenceOver_stackCoproduct (hq : q.IsFiberedInGroupoids) (h
     have hcart : q.IsStronglyCartesian f φ := hq.isStronglyCartesian_homLift f φ
     exact ⟨⟨ULiftHom.objUp ⟨i, a⟩, ha⟩, ⟨fiberIsoOfCartesian f
       (z := (fiberFunctorOfCompEq hF'1.comp_eq V).obj ⟨ULiftHom.objUp ⟨i, a⟩, ha⟩) φ
-      (IsPreFibered.pullbackMap (⟨x, rfl⟩ : q.Fiber (q.obj x)).2 f)
+      (IsPreFibered.pullbackMap (⟨x, rfl⟩ : q.Fiber (q.obj x)).property f)
       (inferInstance : q.IsCartesian f φ) inferInstance⟩⟩
   obtain ⟨e⟩ := Stackification.nonempty_isEquivalenceOver_extend hG J hF'1 hGmor hGobj hFmor hFobj
     hst hqs

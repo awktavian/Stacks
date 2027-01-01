@@ -28,6 +28,9 @@ one condition.
 
 ## Main definitions
 
+* `CategoryTheory.Pseudofunctor.ObjectProperty.descentDataForget`: for a property `P` of objects
+  of a pseudofunctor `F` that is closed under the pullback functors, the descent datum for `F`
+  underlying a descent datum for `P.fullsubcategory`.
 * `Stacks.Descent.quasicoherentProperty`: quasi-coherence as a property of objects of
   `AlgebraicGeometry.modulePullbackPseudofunctor`.
 * `Stacks.Descent.qcohPseudofunctor`: the pseudofunctor sending a scheme to its category of
@@ -66,6 +69,15 @@ transition morphisms: `CategoryTheory.Pseudofunctor.DescentData` constrains them
 structure field costs over a minute, so `Stacks.Descent.hom_pullHom`,
 `Stacks.Descent.hom_map_map` and `Stacks.Descent.hom_mapComp'_hom_app` pay it once each, with
 the modules kept behind variables, and the fields then match them syntactically.
+
+`Stacks.Descent.descentDataForget` is the general
+`CategoryTheory.Pseudofunctor.ObjectProperty.descentDataForget`, and
+`Stacks.Descent.descentDataForgetFunctor_obj_toDescentData` is read off from
+`CategoryTheory.Pseudofunctor.ObjectProperty.descentDataForget_toDescentData_obj`.  That `rfl`
+is checked for an arbitrary pseudofunctor, where the kernel compares the proof fields of the two
+descent data through their types and has no pullback functor to unfold.  The same check for
+`AlgebraicGeometry.modulePullbackPseudofunctor` itself evaluates the pullback functors of
+sheaves of modules and does not finish.
 
 For the same reason the comparison of the two canonical descent functors is recorded as the
 pair of statements `Stacks.Descent.descentDataForgetFunctor_obj_toDescentData` (on objects) and
@@ -106,7 +118,47 @@ noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Bicategory Opposite
 
-universe v u
+universe t v' u' v u
+
+namespace CategoryTheory.Pseudofunctor.ObjectProperty
+
+variable {C : Type*} [Category* C] {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat.{v', u'}}
+  (P : F.ObjectProperty) [P.IsClosedUnderMapObj] {I : Type t} {S : C} {X : I → C}
+  {f : ∀ i, X i ⟶ S}
+
+open LocallyDiscreteOpToCat in
+/-- Forgetting the property `P` commutes with
+`CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat.pullHom`. -/
+theorem hom_pullHom {X₁ X₂ : C} (M₁ : P.Obj (.mk (op X₁))) (M₂ : P.Obj (.mk (op X₂))) {Y : C}
+    {f₁ : Y ⟶ X₁} {f₂ : Y ⟶ X₂}
+    (φ : (P.fullsubcategory.map f₁.op.toLoc).toFunctor.obj M₁ ⟶
+      (P.fullsubcategory.map f₂.op.toLoc).toFunctor.obj M₂)
+    {Y' : C} (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂)
+    (hgf₁ : g ≫ f₁ = gf₁) (hgf₂ : g ≫ f₂ = gf₂) :
+    (pullHom φ g gf₁ gf₂ hgf₁ hgf₂).hom = pullHom (F := F) φ.hom g gf₁ gf₂ hgf₁ hgf₂ :=
+  rfl
+
+/-- The descent datum for `F` underlying a descent datum for the sub-pseudofunctor
+`P.fullsubcategory`: the same objects and transition morphisms, read in the fibres of `F`. -/
+def descentDataForget (D : P.fullsubcategory.DescentData f) : F.DescentData f where
+  obj i := (D.obj i).obj
+  hom _ q _ _ f₁ f₂ hf₁ hf₂ := (D.hom q f₁ f₂ hf₁ hf₂).hom
+  pullHom_hom _ _ g q q' hq _ _ f₁ f₂ hf₁ hf₂ gf₁ gf₂ hgf₁ hgf₂ :=
+    (P.hom_pullHom _ _ (D.hom q f₁ f₂ hf₁ hf₂) g gf₁ gf₂ hgf₁ hgf₂).symm.trans
+      (congrArg InducedCategory.Hom.hom
+        (D.pullHom_hom g q q' hq f₁ f₂ hf₁ hf₂ gf₁ gf₂ hgf₁ hgf₂))
+  hom_self _ q _ g hg := congrArg InducedCategory.Hom.hom (D.hom_self q g hg)
+  hom_comp _ q _ _ _ f₁ f₂ f₃ hf₁ hf₂ hf₃ :=
+    congrArg InducedCategory.Hom.hom (D.hom_comp q f₁ f₂ f₃ hf₁ hf₂ hf₃)
+
+/-- Forgetting the property `P` from the canonical descent datum of an object of
+`P.fullsubcategory` gives the canonical descent datum of the underlying object of `F`. -/
+theorem descentDataForget_toDescentData_obj (M : P.Obj (.mk (op S))) :
+    P.descentDataForget ((P.fullsubcategory.toDescentData f).obj M) =
+      (F.toDescentData f).obj M.obj :=
+  rfl
+
+end CategoryTheory.Pseudofunctor.ObjectProperty
 
 namespace Stacks.Descent
 
@@ -147,18 +199,11 @@ theorem hom_pullHom {X₁ X₂ : Scheme.{u}} (M₁ : quasicoherentProperty.Obj (
   rfl
 
 /-- The descent datum for `AlgebraicGeometry.modulePullbackPseudofunctor` underlying a descent
-datum for `Stacks.Descent.qcohPseudofunctor`. -/
+datum for `Stacks.Descent.qcohPseudofunctor`: the general
+`CategoryTheory.Pseudofunctor.ObjectProperty.descentDataForget` for quasi-coherence. -/
 def descentDataForget (D : qcohPseudofunctor.DescentData f) :
-    modulePullbackPseudofunctor.DescentData f where
-  obj i := (D.obj i).obj
-  hom _ q _ _ f₁ f₂ hf₁ hf₂ := (D.hom q f₁ f₂ hf₁ hf₂).hom
-  pullHom_hom _ _ g q q' hq _ _ f₁ f₂ hf₁ hf₂ gf₁ gf₂ hgf₁ hgf₂ :=
-    (hom_pullHom _ _ (D.hom q f₁ f₂ hf₁ hf₂) g gf₁ gf₂ hgf₁ hgf₂).symm.trans
-      (congrArg InducedCategory.Hom.hom
-        (D.pullHom_hom g q q' hq f₁ f₂ hf₁ hf₂ gf₁ gf₂ hgf₁ hgf₂))
-  hom_self _ q _ g hg := congrArg InducedCategory.Hom.hom (D.hom_self q g hg)
-  hom_comp _ q _ _ _ f₁ f₂ f₃ hf₁ hf₂ hf₃ :=
-    congrArg InducedCategory.Hom.hom (D.hom_comp q f₁ f₂ f₃ hf₁ hf₂ hf₃)
+    modulePullbackPseudofunctor.DescentData f :=
+  quasicoherentProperty.descentDataForget D
 
 /-- The descent datum for `Stacks.Descent.qcohPseudofunctor` carried by a quasi-coherent descent
 datum. -/
@@ -253,7 +298,7 @@ theorem descentDataForgetFunctor_obj_toDescentData
     (M : quasicoherentProperty.Obj (.mk (op S))) :
     descentDataForgetFunctor.obj ((qcohPseudofunctor.toDescentData f).obj M) =
       (canonicalDescentFunctor f).obj M :=
-  rfl
+  ObjectProperty.FullSubcategory.ext (quasicoherentProperty.descentDataForget_toDescentData_obj M)
 
 /-- `Stacks.Descent.descentDataForgetFunctor` undoes `Stacks.Descent.descentDataLift`. -/
 theorem descentDataForgetFunctor_obj_descentDataLift (D : QuasicoherentDescentData f) :

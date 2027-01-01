@@ -78,10 +78,10 @@ lemma of_isKernel {P X' Y W Z : C} {k : P ⟶ Y} {t : P ⟶ X'} {g : Y ⟶ W} {m
     obtain ⟨l, hl⟩ := KernelFork.IsLimit.lift' hk s.fst
       (by rw [← Category.assoc, s.condition, Category.assoc, w, comp_zero])
     exact ⟨l, hl⟩
-  refine IsPullback.of_isLimit' ⟨comm⟩ (PullbackCone.IsLimit.mk _ (fun s => (lift s).1)
-    (fun s => (lift s).2) (fun s => ?_) (fun s l h₁ _ => ?_))
-  · rw [← cancel_mono m, Category.assoc, ← comm, ← Category.assoc, (lift s).2, s.condition]
-  · rw [← cancel_mono k, h₁, (lift s).2]
+  refine IsPullback.of_isLimit' ⟨comm⟩ (PullbackCone.IsLimit.mk _ (fun s => (lift s).val)
+    (fun s => (lift s).property) (fun s => ?_) (fun s l h₁ _ => ?_))
+  · rw [← cancel_mono m, Category.assoc, ← comm, ← Category.assoc, (lift s).property, s.condition]
+  · rw [← cancel_mono k, h₁, (lift s).property]
 
 end CategoryTheory.IsPullback
 
@@ -104,9 +104,9 @@ lemma of_isCokernel {X' W Y Z P : C} {g : W ⟶ Y} {e : W ⟶ Z} {p : Y ⟶ P} {
     obtain ⟨l, hl⟩ := CokernelCofork.IsColimit.desc' hp s.inl
       (by rw [Category.assoc, s.condition, ← Category.assoc, w, zero_comp])
     exact ⟨l, hl⟩
-  refine IsPushout.of_isColimit' ⟨comm⟩ (PushoutCocone.IsColimit.mk _ (fun s => (desc s).1)
-    (fun s => (desc s).2) (fun s => ?_) (fun s l h₁ _ => ?_))
-  · rw [← cancel_epi e, ← Category.assoc, ← comm, Category.assoc, (desc s).2, s.condition]
-  · rw [← cancel_epi p, h₁, (desc s).2]
+  refine IsPushout.of_isColimit' ⟨comm⟩ (PushoutCocone.IsColimit.mk _ (fun s => (desc s).val)
+    (fun s => (desc s).property) (fun s => ?_) (fun s l h₁ _ => ?_))
+  · rw [← cancel_epi e, ← Category.assoc, ← comm, Category.assoc, (desc s).property, s.condition]
+  · rw [← cancel_epi p, h₁, (desc s).property]
 
 end CategoryTheory.IsPushout

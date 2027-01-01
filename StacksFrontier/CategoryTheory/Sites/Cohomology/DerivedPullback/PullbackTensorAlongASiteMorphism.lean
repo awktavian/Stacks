@@ -172,7 +172,7 @@ universe u
 
 open Stacks.Sheaves.DerivedPullback.KFlatPullback
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

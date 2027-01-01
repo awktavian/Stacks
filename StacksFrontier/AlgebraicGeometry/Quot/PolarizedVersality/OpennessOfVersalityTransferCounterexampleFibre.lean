@@ -79,7 +79,7 @@ instance : Mono (zeroPoint.{u}) := specULiftZIsTerminal.mono_from _
 variable {B hS} (Y₀ : (targetBased B hS).obj)
 
 /-- The function of an object `(T₀, g)` of `𝒴`. -/
-abbrev objFunction : functions B hS Y₀.base := Y₀.fiber.as.1
+abbrev objFunction : functions B hS Y₀.base := Y₀.fiber.as.val
 
 /-- The closed subscheme `V(g)` of `T₀`, as a scheme: the fibre product with the zero
 section. -/
@@ -98,7 +98,7 @@ instance : IsClosedImmersion (zeroPoint.{u}) := by
 /-- The scheme `V(g)` lies in the big fppf site. -/
 theorem contains_zeroLocusScheme : B.Contains (zeroLocusScheme Y₀) :=
   Scheme.size_lt_of_mono_quasiCompact (pullback.fst (toLine (objFunction Y₀)) zeroPoint)
-    Y₀.base.left.2
+    Y₀.base.left.property
 
 /-- **The closed subscheme `V(g)`** of the base `T₀` of an object `(T₀, g)` of `𝒴`, as an object
 of the big fppf site of `Spec k[s,t]`. -/
@@ -118,7 +118,7 @@ theorem isClosedImmersion_zeroLocusι :
 /-- The function `g` vanishes on `V(g)`. -/
 theorem pullbackFunction_zeroLocusι :
     pullbackFunction B hS (zeroLocusι Y₀) (objFunction Y₀) = 0 := by
-  show (pullback.fst (toLine (objFunction Y₀)) zeroPoint).appTop (objFunction Y₀) = 0
+  change (pullback.fst (toLine (objFunction Y₀)) zeroPoint).appTop (objFunction Y₀) = 0
   have h := congrArg (fun a => AffineSpace.toSpecMvPolyIntEquiv PUnit.{u + 1} a PUnit.unit)
     (pullback.condition (f := toLine (objFunction Y₀)) (g := zeroPoint))
   simp only [AffineSpace.toSpecMvPolyIntEquiv_comp, toSpecMvPolyIntEquiv_toLine] at h
@@ -157,7 +157,7 @@ theorem zeroLocusLift_ι {T : BigFppfOver B (Spec (.of (MvPolynomial (Fin 2) k))
 /-- The arrow `F(T) ⟶ (T₀, g)` of `𝒴` given by a morphism `T ⟶ V(g)`. -/
 def zeroLocusArrow (a : Over (zeroLocus Y₀)) :
     CostructuredArrow (zeroSection.{u, wX, wY} B hS).toFunctor Y₀ :=
-  CostructuredArrow.mk (Y := (⟨a.left, Y₀.fiber.as.2.2.of_hom B hS (a.hom ≫ zeroLocusι Y₀)⟩ :
+  CostructuredArrow.mk (Y := (⟨a.left, Y₀.fiber.as.property.2.of_hom B hS (a.hom ≫ zeroLocusι Y₀)⟩ :
       artinAxiomsCategory k B hS))
     (targetHom B hS (a.hom ≫ zeroLocusι Y₀) (Subtype.ext (by
       change (0 : functions B hS a.left) =

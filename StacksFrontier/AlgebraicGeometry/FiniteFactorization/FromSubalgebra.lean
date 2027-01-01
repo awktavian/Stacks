@@ -24,9 +24,9 @@ theorem exists_basicOpen_image_eq {Y : Scheme.{u}} {W : Y.Opens} (hW : IsAffineO
   have : IsAffine W.toScheme := hW
   obtain ⟨s, hsfin, hs⟩ :=
     (AlgebraicGeometry.isCompact_and_isOpen_iff_finite_and_eq_biUnion_basicOpen
-      (X := W.toScheme) (U := (K : Set W.toScheme))).mp ⟨hK, K.2⟩
-  refine ⟨(s : Type u), hsfin, fun i => W.topIso.hom i.1, ?_⟩
-  have hK' : K = ⨆ i : (s : Type u), W.toScheme.basicOpen i.1 := by
+      (X := W.toScheme) (U := (K : Set W.toScheme))).mp ⟨hK, K.is_open'⟩
+  refine ⟨(s : Type u), hsfin, fun i => W.topIso.hom i.val, ?_⟩
+  have hK' : K = ⨆ i : (s : Type u), W.toScheme.basicOpen i.val := by
     refine TopologicalSpace.Opens.ext ?_
     rw [hs]
     simp only [TopologicalSpace.Opens.coe_iSup, Set.iUnion_coe_set]
@@ -34,7 +34,7 @@ theorem exists_basicOpen_image_eq {Y : Scheme.{u}} {W : Y.Opens} (hW : IsAffineO
   refine iSup_congr fun i => ?_
   have htop : ∀ x : Γ(W.toScheme, ⊤), W.topIso.inv (W.topIso.hom x) = x := fun x => by
     rw [← ConcreteCategory.comp_apply, W.topIso.hom_inv_id, ConcreteCategory.id_apply]
-  have h := Scheme.Opens.ι_image_basicOpen_topIso_inv (X := Y) (U := W) (W.topIso.hom i.1)
+  have h := Scheme.Opens.ι_image_basicOpen_topIso_inv (X := Y) (U := W) (W.topIso.hom i.val)
   rw [htop] at h
   exact h
 
@@ -213,12 +213,12 @@ theorem exists_basicOpen_cover_opensRange [IsSeparated f] [LocallyOfFiniteType f
       f.toNormalization.opensRange ⊓ (f.fromNormalization ⁻¹ᵁ (U : S.Opens))
         = ⨆ i, f.normalization.basicOpen (aU i) := by
     intro U
-    have hW : IsAffineOpen (f.fromNormalization ⁻¹ᵁ (U : S.Opens)) := U.2.preimage _
+    have hW : IsAffineOpen (f.fromNormalization ⁻¹ᵁ (U : S.Opens)) := U.property.preimage _
     have himg : f.toNormalization ''ᵁ (f ⁻¹ᵁ (U : S.Opens)) =
         f.toNormalization.opensRange ⊓ (f.fromNormalization ⁻¹ᵁ (U : S.Opens)) := by
       rw [← hpre, Scheme.Hom.image_preimage_eq_opensRange_inf]
     have hXc : IsCompact ((f ⁻¹ᵁ (U : S.Opens) : X.Opens) : Set X) :=
-      f.isCompact_preimage U.2.isCompact
+      f.isCompact_preimage U.property.isCompact
     have hKc : IsCompact ((f.toNormalization.opensRange ⊓
         (f.fromNormalization ⁻¹ᵁ (U : S.Opens)) : f.normalization.Opens) :
         Set f.normalization) := by
@@ -234,14 +234,14 @@ theorem exists_basicOpen_cover_opensRange [IsSeparated f] [LocallyOfFiniteType f
     obtain ⟨U, hU⟩ := hx
     exact Set.mem_iUnion.mpr ⟨U, hU⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : S.affineOpens => ((U : S.Opens) : Set S)) (fun U => (U : S.Opens).2) hcover
-  refine ⟨Σ U : (t : Finset S.affineOpens), ιU U.1, inferInstance,
-    fun p => (p.1.1 : S.Opens), fun p => p.1.1.2, fun p => aU p.1.1 p.2, ?_, ?_⟩
+    (fun U : S.affineOpens => ((U : S.Opens) : Set S)) (fun U => (U : S.Opens).is_open') hcover
+  refine ⟨Σ U : (t : Finset S.affineOpens), ιU U.val, inferInstance,
+    fun p => (p.1.val : S.Opens), fun p => p.1.val.property, fun p => aU p.1.val p.2, ?_, ?_⟩
   · intro p
-    have : f.normalization.basicOpen (aU p.1.1 p.2) ≤
-        f.toNormalization.opensRange ⊓ (f.fromNormalization ⁻¹ᵁ (p.1.1 : S.Opens)) := by
-      rw [haU p.1.1]
-      exact le_iSup (fun i => f.normalization.basicOpen (aU p.1.1 i)) p.2
+    have : f.normalization.basicOpen (aU p.1.val p.2) ≤
+        f.toNormalization.opensRange ⊓ (f.fromNormalization ⁻¹ᵁ (p.1.val : S.Opens)) := by
+      rw [haU p.1.val]
+      exact le_iSup (fun i => f.normalization.basicOpen (aU p.1.val i)) p.2
     exact le_trans this inf_le_left
   · intro x hx
     have hmem := ht (Set.mem_univ (f.fromNormalization x))
@@ -334,14 +334,14 @@ theorem exists_generators_basicOpen [IsSeparated f] [LocallyOfFiniteType f]
           Γ(f.normalization, f.normalization.basicOpen a) c := by
     intro s
     obtain ⟨⟨c, m⟩, hm⟩ := IsLocalization.surj (M := Submonoid.powers a) s
-    obtain ⟨n, hn⟩ := m.2
+    obtain ⟨n, hn⟩ := m.property
     have hn' : a ^ n = (m : Γ(f.normalization, f.fromNormalization ⁻¹ᵁ V)) := hn
     refine ⟨c, n, ?_⟩
     rw [← map_pow, hn', mul_comm]
     exact hm
   choose cc nn hcc using hrep
-  refine ⟨(σ : Type u), inferInstance, fun l => cc l.1, fun l => nn l.1, fun l => l.1,
-    fun l => hcc l.1, ?_⟩
+  refine ⟨(σ : Type u), inferInstance, fun l => cc l.val, fun l => nn l.val, fun l => l.val,
+    fun l => hcc l.val, ?_⟩
   have hclos := Algebra.adjoin_eq_ring_closure (R := Γ(S, V))
     (A := Γ(f.normalization, f.normalization.basicOpen a)) (σ : Set _)
   rw [hσ] at hclos

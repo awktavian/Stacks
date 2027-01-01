@@ -110,7 +110,7 @@ theorem isNode_of_depth_eq_one_and_stalk_fittingIdeal_eq_maximalIdeal_of_isAlgCl
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x (by simp)).hom
     letI : Algebra k (X.presheaf.stalk x) := kToStalk.toAlgebra
     letI : Algebra k (X.residueField x) := ((X.residue x).hom.comp kToStalk).toAlgebra
-    Algebra.IsSeparableExtension k (X.residueField x) →
+    Algebra.IsTranscendentalSeparable k (X.residueField x) →
       Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
           (X.presheaf.stalk x) = 1 →
         IdealSheafData.stalk (fittingIdeal (Scheme.Hom.relativeDifferentials f) (1 : ℤ)) x =
@@ -146,7 +146,7 @@ theorem isNode_of_depth_eq_one_and_stalk_fittingIdeal_eq_maximalIdeal_of_isAlgCl
   have : IsNoetherianRing (X.presheaf.stalk x) :=
     (isNagataRing_stalk_of_locallyOfFiniteType k f x).isNoetherianRing
   -- depth one plus the nodal relation is the nodal-algebra condition, which is the node condition
-  have key : (Algebra.IsSeparableExtension k (ResidueField (X.presheaf.stalk x)) ∧
+  have key : (Algebra.IsTranscendentalSeparable k (ResidueField (X.presheaf.stalk x)) ∧
       Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
           (X.presheaf.stalk x) = 1 ∧
         HasNodalQuadraticRelation (X.presheaf.stalk x)) ↔ IsNodalAlgebra k (X.presheaf.stalk x) :=

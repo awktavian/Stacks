@@ -175,7 +175,7 @@ lemma image_coe_restrictOpen (Y : IrreducibleCloseds X) (hU : IsOpen U)
 meeting `Y`. -/
 lemma map_subtypeVal_restrictOpen (Y : IrreducibleCloseds X) (hU : IsOpen U)
     (h : ((Y : Set X) ∩ U).Nonempty) :
-    map (Subtype.val : U → X) continuous_subtype_val (Y.restrictOpen hU h) = Y :=
+    map (Subtype.val : U → X) continuous_subtypeVal (Y.restrictOpen hU h) = Y :=
   Y.map_comapOpenEmbedding hU.isOpenEmbedding_subtypeVal _
 
 /-- **Stacks 02I4**.

@@ -55,6 +55,10 @@ statements as `AlgebraicGeometry.ComplexAndDivisorSituation.divisorComplement`, 
 * [Stacks Project, Tag 0F90](https://stacks.math.columbia.edu/tag/0F90)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits StrictlyPerfect RingedSpaceModuleAdjunction
@@ -125,7 +129,8 @@ theorem preimage_cohomologyLocallyFreeOpen_le_locallyFreeLocus :
       (projectiveLineTriple X E hE).locallyFreeLocus := by
   obtain ⟨_, _⟩ := exact_modulePullback_projection X
   intro x hx
-  exact Stacks.BlowUpComplexes.preimage_subset_cohomologyFiniteFreeLocus_derivedPullback _ E hx
+  exact Stacks.BlowUpComplexes.preimage_subset_cohomologyFiniteFreeLocus_derivedPullback
+    (Stacks.Chow.relativeProjectiveLine X ↘ X).toLRSHom.toShHom E hx
 
 /-- **Clause (1) of Stacks tag 0F90.**  The morphism `b : W ⟶ 𝐏¹_X` of Stacks tag 0GTY for the
 triple `(𝐏¹_X, (𝐏¹_X)_∞, Lp^*E)` is an isomorphism over `𝐏¹_U ∪ 𝐀¹_X`. -/

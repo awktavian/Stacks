@@ -54,12 +54,12 @@ theorem exists_isBlowupAtClosedPoint_unconditional (z : points B S hS X.obj)
     ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X), IsBlowupAtClosedPoint B S hS z hz b :=
   exists_isBlowupAtClosedPoint z hz
     (B.contains_relativeProj_reesSituation
-      (presentationOfIsAlgebraicSpace B S hS X.obj X.property).U.left.2 _)
+      (presentationOfIsAlgebraicSpace B S hS X.obj X.property).U.left.property _)
     (B.contains_relativeProj_reesSituation
-      (presentationOfIsAlgebraicSpace B S hS X.obj X.property).R.left.2 _)
+      (presentationOfIsAlgebraicSpace B S hS X.obj X.property).R.left.property _)
     (B.contains_relativeProj_reesSituation
       (presentationDouble
-        (presentationOfIsAlgebraicSpace B S hS X.obj X.property)).left.2 _)
+        (presentationOfIsAlgebraicSpace B S hS X.obj X.property)).left.property _)
 
 end AlgebraicGeometry.Space
 

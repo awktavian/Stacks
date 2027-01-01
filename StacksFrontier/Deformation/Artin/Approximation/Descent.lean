@@ -88,7 +88,7 @@ private theorem exists_approximation_of_data
           (Ideal.Quotient.mk ((maximalIdeal R) ^ N))) ≫ fR)))
     (xAN : 𝒳.val.p.Fiber (siteObject B S hS hAN
         (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (mA ^ N))) ≫ fA)))
-    (r : xRN.1 ⟶ x.1) (a : xAN.1 ⟶ xA.1) (e : xRN.1 ⟶ xAN.1)
+    (r : xRN.val ⟶ x.val) (a : xAN.val ⟶ xA.val) (e : xRN.val ⟶ xAN.val)
     (hiR : (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map iR =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk ((maximalIdeal R) ^ N))))
     (hiA : (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map iA =
@@ -140,8 +140,8 @@ private theorem exists_approximation_of_data
                 (Ideal.Quotient.mk ((maximalIdeal R) ^ N))) ≫ fR)))
           (xAN : 𝒳.val.p.Fiber (siteObject B S hS hAN
               (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (mA ^ N))) ≫ fA)))
-          (r : xRN.1 ⟶ x.1) (a : xAN.1 ⟶ xA.1)
-          (e : xRN.1 ⟶ xAN.1),
+          (r : xRN.val ⟶ x.val) (a : xAN.val ⟶ xA.val)
+          (e : xRN.val ⟶ xAN.val),
           (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map iR =
               Spec.map (CommRingCat.ofHom
                 (Ideal.Quotient.mk ((maximalIdeal R) ^ N))) ∧
@@ -201,7 +201,7 @@ private theorem exists_descent_of_limitPreserving
       (x' : 𝒳.val.p.Fiber (siteObject B S hS hCsite
         (Spec.map (CommRingCat.ofHom (algebraMap Λ C)) ≫ uΛ)))
       (xU : 𝒳.val.p.Fiber (siteObject B S hS hR fR))
-      (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1),
+      (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val),
       𝒳.val.p.IsStronglyCartesian
         (siteObjectHom B S hS hR hCsite fR
           (Spec.map (CommRingCat.ofHom (algebraMap Λ C)) ≫ uΛ)
@@ -355,10 +355,10 @@ private theorem exists_descent_of_limitPreserving
   let y₀ : (baseFiberedCategory B S hS).val.p.Fiber
       ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj (D.obj i₀)) :=
     ⟨(AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj (D.obj i₀), rfl⟩
-  let hxBase : 𝒳.val.p.obj x.1 =
-      (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj c.pt := x.2
+  let hxBase : 𝒳.val.p.obj x.val =
+      (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj c.pt := x.property
   let γ : (CatFiberedInGroupoids.homFunctor
-      (structureMorphism B S hS 𝒳)).obj x.1 ⟶ y₀.1 :=
+      (structureMorphism B S hS 𝒳)).obj x.val ⟶ y₀.val :=
     eqToHom hxBase ≫
       (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).map (c.π.app i₀)
   have hγ : (baseFiberedCategory B S hS).val.p.IsStronglyCartesian

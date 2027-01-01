@@ -108,7 +108,7 @@ theorem exists_pullbackBaseMap_eq (q : ↥(pullback f v)) (y : ↥V')
         rw [sq.isoPullback_hom_fst]
       _ = pullback.fst (pullback.snd f v) α := by simp
   refine ⟨sq.isoPullback.inv.base z, ?_⟩
-  show (sq.isoPullback.inv ≫ pullbackBaseMap f α v).base z = q
+  change (sq.isoPullback.inv ≫ pullbackBaseMap f α v).base z = q
   rw [hmap]
   exact hz₁
 
@@ -151,9 +151,9 @@ theorem exists_affine_etale_surjective_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     exists_isAffineOpen_mem_and_subset (X := V) (x := t) (U := ⊤)
       (TopologicalSpace.Opens.mem_top t)
   -- the images under `h` of their preimages form an open covering of `U`
-  set O : V → Set U := fun t => h.base '' ((pullback.snd f v).base ⁻¹' (A t).1) with hO
+  set O : V → Set U := fun t => h.base '' ((pullback.snd f v).base ⁻¹' (A t).carrier) with hO
   have hOopen (t : V) : IsOpen (O t) :=
-    hopen _ ((A t).2.preimage (pullback.snd f v).continuous)
+    hopen _ ((A t).is_open'.preimage (pullback.snd f v).continuous)
   have hOcover : (Set.univ : Set U) ⊆ ⋃ t : V, O t := by
     intro u _
     obtain ⟨q, hq⟩ := hsurj.surj u
@@ -161,24 +161,24 @@ theorem exists_affine_etale_surjective_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
       ⟨(pullback.snd f v).base q, ⟨q, hAmem _, hq⟩⟩
   obtain ⟨J, hJ⟩ := isCompact_univ.elim_finite_subcover O hOopen hOcover
   -- the coproduct of the chosen finitely many affine opens
-  set σ : (∐ fun j : (J : Finset V) => (A j.1).toScheme) ⟶ V :=
-    Sigma.desc (fun j => (A j.1).ι) with hσ
-  have hσι (j : (J : Finset V)) (y : (A j.1).toScheme) :
-      σ.base (Sigma.ι (fun j : (J : Finset V) => (A j.1).toScheme) j |>.base y)
-        = (A j.1).ι.base y := by
-    have : Sigma.ι (fun j : (J : Finset V) => (A j.1).toScheme) j ≫ σ = (A j.1).ι := by
+  set σ : (∐ fun j : (J : Finset V) => (A j.val).toScheme) ⟶ V :=
+    Sigma.desc (fun j => (A j.val).ι) with hσ
+  have hσι (j : (J : Finset V)) (y : (A j.val).toScheme) :
+      σ.base (Sigma.ι (fun j : (J : Finset V) => (A j.val).toScheme) j |>.base y)
+        = (A j.val).ι.base y := by
+    have : Sigma.ι (fun j : (J : Finset V) => (A j.val).toScheme) j ≫ σ = (A j.val).ι := by
       simp [hσ]
-    exact congrArg (fun m : (A j.1).toScheme ⟶ V => m.base y) this |>.symm ▸ rfl
-  have hAetale (j : (J : Finset V)) : Etale (A j.1).ι := inferInstance
+    exact congrArg (fun m : (A j.val).toScheme ⟶ V => m.base y) this |>.symm ▸ rfl
+  have hAetale (j : (J : Finset V)) : Etale (A j.val).ι := inferInstance
   have _ : IsZariskiLocalAtSource (@Etale : MorphismProperty Scheme.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtSource
   have hσe : Etale σ := by
     rw [hσ]
     exact IsZariskiLocalAtSource.sigmaDesc fun j => hAetale j
-  have hWaff : IsAffine (∐ fun j : (J : Finset V) => (A j.1).toScheme) := by
-    have _ (j : (J : Finset V)) : IsAffine (A j.1).toScheme := (hAaff j.1)
+  have hWaff : IsAffine (∐ fun j : (J : Finset V) => (A j.val).toScheme) := by
+    have _ (j : (J : Finset V)) : IsAffine (A j.val).toScheme := (hAaff j.val)
     infer_instance
-  refine ⟨∐ fun j : (J : Finset V) => (A j.1).toScheme, σ ≫ v, inferInstance, hWaff,
+  refine ⟨∐ fun j : (J : Finset V) => (A j.val).toScheme, σ ≫ v, inferInstance, hWaff,
     pullbackBaseMap f σ v ≫ h, ⟨fun u => ?_⟩, ?_⟩
   · -- surjectivity
     obtain ⟨t, htJ, hu⟩ := Set.mem_iUnion₂.1 (hJ (Set.mem_univ u))
@@ -188,10 +188,10 @@ theorem exists_affine_etale_surjective_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
       exact hqmem
     obtain ⟨y, hy⟩ := hmem
     obtain ⟨z, hz⟩ := exists_pullbackBaseMap_eq f σ v q
-      ((Sigma.ι (fun j : (J : Finset V) => (A j.1).toScheme) ⟨t, htJ⟩).base y)
+      ((Sigma.ι (fun j : (J : Finset V) => (A j.val).toScheme) ⟨t, htJ⟩).base y)
       (by rw [hσι]; exact hy)
     refine ⟨z, ?_⟩
-    show h.base ((pullbackBaseMap f σ v).base z) = u
+    change h.base ((pullbackBaseMap f σ v).base z) = u
     rw [hz]
     exact hqu
   · rw [Category.assoc, hcomp, pullbackBaseMap_fst]

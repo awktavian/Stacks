@@ -41,16 +41,16 @@ def ElementsGlobalSection : Type _ :=
 /-- **The section of `Σ_Z F ⟶ Z` of a global section of `F`**: it sends `z ∈ Z(V)` to the pair
 `(z, t(V, z))`. -/
 def elementsTotalSection (t : ElementsGlobalSection Z F) : Z ⟶ elementsTotalPresheaf Z F where
-  app V := ↾fun z => ⟨z, t.1 (elementsPoint Z (V := V.unop) z)⟩
+  app V := ↾fun z => ⟨z, t.val (elementsPoint Z (V := V.unop) z)⟩
   naturality V W g := by
     ext z
     refine Sigma.ext rfl (heq_of_eq ?_)
-    exact (t.2 (elementsRestrict Z g z)).symm
+    exact (t.property (elementsRestrict Z g z)).symm
 
 /-- The section of a global section `t` sends `z ∈ Z(V)` to `(z, t(V, z))`. -/
 @[simp]
 lemma elementsTotalSection_app (t : ElementsGlobalSection Z F) (V : Cᵒᵖ) (z : Z.obj V) :
-    (elementsTotalSection Z F t).app V z = ⟨z, t.1 (elementsPoint Z (V := V.unop) z)⟩ :=
+    (elementsTotalSection Z F t).app V z = ⟨z, t.val (elementsPoint Z (V := V.unop) z)⟩ :=
   rfl
 
 /-- The morphism `elementsTotalSection Z F t` is a section of `Σ_Z F ⟶ Z`. -/
@@ -113,12 +113,12 @@ variable (Z F)
 def elementsTotalSectionEquiv :
     {s : Z ⟶ elementsTotalPresheaf Z F // s ≫ elementsTotalProj Z F = 𝟙 Z} ≃
       ElementsGlobalSection Z F where
-  toFun s := elementsGlobalSectionOf s.2
+  toFun s := elementsGlobalSectionOf s.property
   invFun t := ⟨elementsTotalSection Z F t, elementsTotalSection_comp_elementsTotalProj Z F t⟩
   left_inv s := by
     refine Subtype.ext (NatTrans.ext (funext fun V => ?_))
     ext z
-    exact (elementsTotal_app_eq s.2 (V := V.unop) z).symm
+    exact (elementsTotal_app_eq s.property (V := V.unop) z).symm
   right_inv t := by
     refine Subtype.ext (funext fun P => ?_)
     have h := elementsTotal_app_eq (elementsTotalSection_comp_elementsTotalProj Z F t)
@@ -131,14 +131,14 @@ def elementsTotalSectionEquiv :
 lemma elementsTotalSectionEquiv_apply_coe
     (s : {s : Z ⟶ elementsTotalPresheaf Z F // s ≫ elementsTotalProj Z F = 𝟙 Z})
     (P : (presheafOfCategories (Z ⋙ typeToCat)).obj) :
-    (elementsTotalSectionEquiv Z F s).1 P = elementsSectionValue s.2 P.fiber.as :=
+    (elementsTotalSectionEquiv Z F s).val P = elementsSectionValue s.property P.fiber.as :=
   rfl
 
 /-- The section of `Σ_Z F ⟶ Z` associated with a global section `t` is
 `elementsTotalSection Z F t`. -/
 @[simp]
 lemma elementsTotalSectionEquiv_symm_apply_coe (t : ElementsGlobalSection Z F) :
-    ((elementsTotalSectionEquiv Z F).symm t).1 = elementsTotalSection Z F t :=
+    ((elementsTotalSectionEquiv Z F).symm t).val = elementsTotalSection Z F t :=
   rfl
 
 end CategoryTheory.PresheafOfCategories

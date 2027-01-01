@@ -92,7 +92,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- The sieve of `U` of the morphisms `T ⟶ U` which lift through `F` of the morphism
 `h_A ⟶ M` given by a section of `M` over an étale chart `A` of `Y` of size at most `κ`. -/
 def chartImageSieve (κ : Cardinal.{u}) : Sieve U where
-  arrows T g := ∃ (A : SmallEtale B S hS Y.1) (_ : SmallEtale.chartSize B S hS A ≤ κ)
+  arrows T g := ∃ (A : SmallEtale B S hS Y.obj) (_ : SmallEtale.chartSize B S hS A ≤ κ)
     (t : M.obj.obj (op ((comparisonFunctor B S hS Y).obj A))),
     Presheaf.imageSieve (F.map ((SpacesEtale.topology B S hS Y).yonedaEquiv.symm t) ≫ i.hom).hom
       (show (yoneda.obj U).obj (op U) from 𝟙 U) g
@@ -122,7 +122,7 @@ theorem chartImageSieve_mem {P : Sheaf (SpacesEtale.topology B S hS X) (Type (u 
     (isSheaf_iff_isSheaf_of_type _ _).2
       (Q.sheafify_isSheaf ((isSheaf_iff_isSheaf_of_type _ _).1 (J.yoneda.obj U).property))⟩
   let ι : Qs ⟶ J.yoneda.obj U := ⟨(Q.sheafify J).ι⟩
-  have hfac : ∀ (A : SmallEtale B S hS Y.1) (hA : SmallEtale.chartSize B S hS A ≤ κ)
+  have hfac : ∀ (A : SmallEtale B S hS Y.obj) (hA : SmallEtale.chartSize B S hS A ≤ κ)
       (t : M.obj.obj (op ((comparisonFunctor B S hS Y).obj A))),
       ∃ l : F.obj (JY.yoneda.obj _) ⟶ Qs, l ≫ ι = F.map (JY.yonedaEquiv.symm t) ≫ i.hom := by
     intro A hA t
@@ -140,8 +140,8 @@ theorem chartImageSieve_mem {P : Sheaf (SpacesEtale.topology B S hS X) (Type (u 
   refine J.transitive (Presheaf.imageSieve_mem J ι.hom
     (show (yoneda.obj U).obj (op U) from 𝟙 U)) R ?_
   rintro T g ⟨q, hq⟩
-  obtain rfl : q.1 = g := hq.trans (by simp)
-  exact J.superset_covering (fun _ _ he ↦ he) q.2
+  obtain rfl : q.val = g := hq.trans (by simp)
+  exact J.superset_covering (fun _ _ he ↦ he) q.property
 
 include i in
 /-- **A sheaf whose inverse image is representable is representable.** Let `F` be a faithful
@@ -171,10 +171,10 @@ theorem exists_iso_yoneda_of_inverseImage_iso
   obtain ⟨V', j, hmono, hcov, hdisj⟩ := SmallEtale.exists_sigma_of_size_le A
     (max_lt hκlt (mk_points_lt_cutoff B S hS T)) (le_max_right _ _)
     (fun τ ↦ (hA τ).trans (le_max_left _ _))
-  have hM' : Presieve.IsSheaf (SmallEtale.topology B S hS Y.1)
+  have hM' : Presieve.IsSheaf (SmallEtale.topology B S hS Y.obj)
       ((comparisonFunctor B S hS Y).op ⋙ M.obj) :=
     (isSheaf_iff_isSheaf_of_type _ _).1
-      (Functor.op_comp_isSheaf _ (SmallEtale.topology B S hS Y.1) JY M)
+      (Functor.op_comp_isSheaf _ (SmallEtale.topology B S hS Y.obj) JY M)
   obtain ⟨s, hs, -⟩ := hM'.existsUnique_section_of_disjoint_arrows j hcov hmono hdisj t
   have hψ : ∀ τ, F.map (JY.yonedaEquiv.symm (t τ)) ≫ i.hom =
       F.map (JY.yoneda.map ((comparisonFunctor B S hS Y).map (j τ))) ≫
@@ -198,7 +198,8 @@ theorem exists_iso_yoneda_of_inverseImage_iso
     rw [← he, hψ]
     rfl
   have : Epi (F.map (JY.yonedaEquiv.symm s)) := (epi_comp_iff_of_isIso _ _).1 hepi
-  have : Epi (JY.yonedaEquiv.symm s) := F.epi_of_epi_map this
+  have : Epi (JY.yonedaEquiv.symm s) :=
+    @Functor.epi_of_epi_map _ _ _ _ F (Functor.reflectsEpimorphisms_of_faithful F) _ _ _ this
   exact ⟨quotObj s, nonempty_iso_quotObj s⟩
 
 end SheafGivesSpace

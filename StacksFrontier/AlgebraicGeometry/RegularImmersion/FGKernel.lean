@@ -104,8 +104,7 @@ theorem fg_ker_lsmul_of_isPushout
     have key : ∀ y : A ⊗[A₂] B₂,
         e ((LinearMap.mulLeft A₂ h₂).lTensor A y) = algebraMap B₂ B h₂ * e y := by
       intro y
-      induction y using TensorProduct.induction_on with
-      | zero => simp
+      induction y using TensorProduct.inductionOn with
       | tmul a b =>
           simp only [LinearMap.lTensor_tmul, LinearMap.mulLeft_apply, he,
             Algebra.IsPushout.equiv_tmul, map_mul]
@@ -122,10 +121,9 @@ theorem fg_ker_lsmul_of_isPushout
     obtain ⟨z, hz⟩ := (hexT _).mp hfr0
     have hgen : ∀ w : A ⊗[A₂] K₂, e (ι.lTensor A w) ∈ N := by
       intro w
-      induction w using TensorProduct.induction_on with
-      | zero => simp
+      induction w using TensorProduct.inductionOn with
       | tmul a k =>
-          have hk : (k : B₂) ∈ LinearMap.ker (LinearMap.lsmul B₂ B₂ h₂) := k.2
+          have hk : (k : B₂) ∈ LinearMap.ker (LinearMap.lsmul B₂ B₂ h₂) := k.property
           have := N.smul_mem (algebraMap A B a) (hmemN _ hk)
           simpa [hι, he, Algebra.IsPushout.equiv_tmul, smul_eq_mul] using this
       | add u v hu hv => simpa [map_add] using N.add_mem hu hv
@@ -148,7 +146,7 @@ lemma flat_quotient_localization {A B : Type*} [CommRing A] [CommRing B] [Algebr
   have : IsScalarTower A (B ⧸ I)
       (Localization.AtPrime q ⧸ I.map (algebraMap B (Localization.AtPrime q))) :=
     .of_algebraMap_eq fun a => by
-      show Ideal.Quotient.mk _ (algebraMap A (Localization.AtPrime q) a) = _
+      change Ideal.Quotient.mk _ (algebraMap A (Localization.AtPrime q) a) = _
       rw [IsScalarTower.algebraMap_apply A B (Localization.AtPrime q)]
       rfl
   exact Module.Flat.of_isLocalizedModule_of_tower
@@ -185,7 +183,7 @@ private lemma exists_linearMap_tensorQuotient {S₀ C A₂ : Type*} [CommRing S�
   · intro x
     obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (e.symm x)
     exact ⟨b, by
-      show b ⊗ₜ (1 : S₀ ⧸ I) = x
+      change b ⊗ₜ (1 : S₀ ⧸ I) = x
       rw [show b ⊗ₜ (1 : S₀ ⧸ I) = e (Ideal.Quotient.mk _ b) from rfl, hb,
         e.apply_symm_apply]⟩
   · intro y
@@ -203,7 +201,7 @@ private lemma exists_linearMap_tensorQuotient {S₀ C A₂ : Type*} [CommRing S�
       have hq0 : (Ideal.Quotient.mk (I.map (algebraMap S₀ C)) y) = 0 := by
         rw [Ideal.Quotient.eq_zero_iff_mem, hmapI, Ideal.mem_span_singleton']
         exact ⟨b, by rwa [mul_comm]⟩
-      show e (Ideal.Quotient.mk _ y) = 0
+      change e (Ideal.Quotient.mk _ y) = 0
       rw [hq0, map_zero]
 
 /-- Finite generation of the kernel of multiplication by an element is invariant under a ring
@@ -230,48 +228,48 @@ private theorem fg_ker_lsmul_of_flat_quotient_aux {A B : Type u} [CommRing A] [C
   obtain ⟨R₀, S₀, M₀, _, _, _, _, _, _, _, _, f, hft0, hft1, hfin, hpush, hbc⟩ :=
     Algebra.exists_subring_finiteType_int_isPushout_isBaseChange (R := A) (S := B) B
   obtain ⟨i, h₀, hh₀⟩ := (ring_colimit R₀ S₀ (S := B)).1 h
-  let _instR₀R₁ : Algebra ↥R₀ ↥(i.1.toSubring) := inferInstanceAs (Algebra ↥R₀ (Base R₀ i))
-  let _instR₁S₁ : Algebra ↥(i.1.toSubring) (Ring R₀ S₀ i) :=
+  let _instR₀R₁ : Algebra ↥R₀ ↥(i.val.toSubring) := inferInstanceAs (Algebra ↥R₀ (Base R₀ i))
+  let _instR₁S₁ : Algebra ↥(i.val.toSubring) (Ring R₀ S₀ i) :=
     inferInstanceAs (Algebra (Base R₀ i) (Ring R₀ S₀ i))
-  have _t1 : IsScalarTower ↥R₀ ↥(i.1.toSubring) A :=
+  have _t1 : IsScalarTower ↥R₀ ↥(i.val.toSubring) A :=
     inferInstanceAs (IsScalarTower ↥R₀ (Base R₀ i) A)
-  have _t2 : IsScalarTower ↥R₀ ↥(i.1.toSubring) (Ring R₀ S₀ i) :=
+  have _t2 : IsScalarTower ↥R₀ ↥(i.val.toSubring) (Ring R₀ S₀ i) :=
     inferInstanceAs (IsScalarTower ↥R₀ (Base R₀ i) (Ring R₀ S₀ i))
-  have _t3 : Algebra.IsPushout ↥R₀ ↥(i.1.toSubring) S₀ (Ring R₀ S₀ i) :=
+  have _t3 : Algebra.IsPushout ↥R₀ ↥(i.val.toSubring) S₀ (Ring R₀ S₀ i) :=
     inferInstanceAs (Algebra.IsPushout ↥R₀ (Base R₀ i) S₀ (Ring R₀ S₀ i))
-  have _t4 : IsScalarTower ↥(i.1.toSubring) A B := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have _t5 : IsScalarTower ↥(i.1.toSubring) (Ring R₀ S₀ i) B := by
+  have _t4 : IsScalarTower ↥(i.val.toSubring) A B := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have _t5 : IsScalarTower ↥(i.val.toSubring) (Ring R₀ S₀ i) B := by
     refine IsScalarTower.of_algebraMap_eq fun x => ?_
-    show algebraMap A B x.1 = algebraMap (Ring R₀ S₀ i) B (x ⊗ₜ 1)
+    change algebraMap A B x.val = algebraMap (Ring R₀ S₀ i) B (x ⊗ₜ 1)
     have h1 := ringToRing_tmul R₀ S₀ (S := B) i x 1
     rw [map_one, mul_one] at h1
     exact h1.symm
-  have _t6 : Algebra.FiniteType ℤ ↥(i.1.toSubring) :=
+  have _t6 : Algebra.FiniteType ℤ ↥(i.val.toSubring) :=
     inferInstanceAs (Algebra.FiniteType ℤ (Base R₀ i))
-  have _t7 : Algebra.FiniteType ↥(i.1.toSubring) (Ring R₀ S₀ i) :=
+  have _t7 : Algebra.FiniteType ↥(i.val.toSubring) (Ring R₀ S₀ i) :=
     inferInstanceAs (Algebra.FiniteType (Base R₀ i) (Ring R₀ S₀ i))
-  have _t8 : Algebra.IsPushout ↥(i.1.toSubring) A (Ring R₀ S₀ i) B :=
-    (Algebra.IsPushout.comp_iff ↥R₀ ↥(i.1.toSubring) S₀ (S' := Ring R₀ S₀ i)
+  have _t8 : Algebra.IsPushout ↥(i.val.toSubring) A (Ring R₀ S₀ i) B :=
+    (Algebra.IsPushout.comp_iff ↥R₀ ↥(i.val.toSubring) S₀ (S' := Ring R₀ S₀ i)
       (T := A) (T' := B)).mp inferInstance
   have hh₀' : algebraMap (Ring R₀ S₀ i) B h₀ = h := hh₀
   have hmapB : (Ideal.span {h₀}).map (algebraMap (Ring R₀ S₀ i) B) = Ideal.span {h} := by
     rw [Ideal.map_span, Set.image_singleton, hh₀']
-  obtain ⟨j, hj⟩ := exists_flat_stage (R := A) (S := B) (i.1.toSubring) (Ring R₀ S₀ i)
+  obtain ⟨j, hj⟩ := exists_flat_stage (R := A) (S := B) (i.val.toSubring) (Ring R₀ S₀ i)
     (Ring R₀ S₀ i ⧸ Ideal.span {h₀}) fun q =>
       flat_tensorQuotient_localization (Ideal.span {h₀}) q.asIdeal (by rw [hmapB]; exact hflat)
-  have : IsNoetherianRing (Base (i.1.toSubring) j) := Algebra.FiniteType.isNoetherianRing ℤ _
-  have : IsNoetherianRing (Ring (i.1.toSubring) (Ring R₀ S₀ i) j) :=
-    Algebra.FiniteType.isNoetherianRing (Base (i.1.toSubring) j) _
-  have : Algebra.IsPushout (Base (i.1.toSubring) j) A
-      (Ring (i.1.toSubring) (Ring R₀ S₀ i) j) B :=
-    ringToRing_isPushout (i.1.toSubring) (Ring R₀ S₀ i) j
+  have : IsNoetherianRing (Base (i.val.toSubring) j) := Algebra.FiniteType.isNoetherianRing ℤ _
+  have : IsNoetherianRing (Ring (i.val.toSubring) (Ring R₀ S₀ i) j) :=
+    Algebra.FiniteType.isNoetherianRing (Base (i.val.toSubring) j) _
+  have : Algebra.IsPushout (Base (i.val.toSubring) j) A
+      (Ring (i.val.toSubring) (Ring R₀ S₀ i) j) B :=
+    ringToRing_isPushout (i.val.toSubring) (Ring R₀ S₀ i) j
   obtain ⟨π, hπ, hkerπ⟩ := exists_linearMap_tensorQuotient (S₀ := Ring R₀ S₀ i)
-    (C := Ring (i.1.toSubring) (Ring R₀ S₀ i) j) (A₂ := Base (i.1.toSubring) j) h₀
+    (C := Ring (i.val.toSubring) (Ring R₀ S₀ i) j) (A₂ := Base (i.val.toSubring) j) h₀
   have hres := fg_ker_lsmul_of_isPushout (A := A) (B := B)
-    (algebraMap (Ring R₀ S₀ i) (Ring (i.1.toSubring) (Ring R₀ S₀ i) j) h₀)
+    (algebraMap (Ring R₀ S₀ i) (Ring (i.val.toSubring) (Ring R₀ S₀ i) j) h₀)
     (IsNoetherian.noetherian _) _ π hπ hkerπ
-  have himg : algebraMap (Ring (i.1.toSubring) (Ring R₀ S₀ i) j) B
-      (algebraMap (Ring R₀ S₀ i) (Ring (i.1.toSubring) (Ring R₀ S₀ i) j) h₀) = h := by
+  have himg : algebraMap (Ring (i.val.toSubring) (Ring R₀ S₀ i) j) B
+      (algebraMap (Ring R₀ S₀ i) (Ring (i.val.toSubring) (Ring R₀ S₀ i) j) h₀) = h := by
     rw [← IsScalarTower.algebraMap_apply, hh₀']
   rwa [himg] at hres
 

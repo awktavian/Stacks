@@ -134,7 +134,7 @@ theorem isQuasiFiniteAt_iff_forall_eq_of_pointsMap_eq
   · intro h
     have hsub : ∀ z : ↥(pointsMap B S hS X f ⁻¹' {y}),
         z = (⟨x, hxy⟩ : ↥(pointsMap B S hS X f ⁻¹' {y})) :=
-      fun z ↦ Subtype.ext (h z.1 z.2)
+      fun z ↦ Subtype.ext (h z.val z.property)
     have huniv : ({(⟨x, hxy⟩ : ↥(pointsMap B S hS X f ⁻¹' {y}))} : Set _) = Set.univ :=
       Set.eq_univ_of_forall fun z ↦ (hsub z).symm ▸ rfl
     exact ⟨huniv ▸ isClosed_univ, fun z _ ↦ hsub z⟩

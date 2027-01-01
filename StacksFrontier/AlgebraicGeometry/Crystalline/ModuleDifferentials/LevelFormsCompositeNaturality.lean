@@ -170,13 +170,13 @@ variable (g : E →ₐ[A] E') (hg : deltaenv.IsDPMorphism deltaenv' g.toRingHom)
 variable (hcontained : DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c ≤
   DividedPowers.completionIdeal Jenv p hpn)
-variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1.IsSubDPIdeal
+variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val.IsSubDPIdeal
   (DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c))
 variable (hcontained' : DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E') p) E') p ^ c ≤
   DividedPowers.completionIdeal Jenv' p hpn')
-variable (hstable' : (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1.IsSubDPIdeal
+variable (hstable' : (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val.IsSubDPIdeal
   (DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E') p) E') p ^ c))
 
@@ -191,9 +191,9 @@ theorem isDPMorphism_completedLevelAlgHom :
       (completedLevelDividedPowers Jenv' deltaenv' p hpn' c hcontained' hstable')
       (completedLevelAlgHom p c g).toRingHom :=
   isDPMorphism_quotientMapₐ (DividedPowers.completionIdeal Jenv p hpn)
-    (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 _ hstable
+    (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val _ hstable
     (DividedPowers.completionIdeal Jenv' p hpn')
-    (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1 _ hstable'
+    (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val _ hstable'
     (completedAlgHom p g)
     (isDPMorphism_completedAlgHom Jenv deltaenv Jenv' deltaenv' p hpn hpn' g hg)
     (pAdicIdeal_pow_le_comap_ringHom p c (completedAlgHom p g).toRingHom)
@@ -212,7 +212,7 @@ variable (c : ℕ)
 variable (hcontained : DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c ≤
   DividedPowers.completionIdeal Jenv p hpn)
-variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1.IsSubDPIdeal
+variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val.IsSubDPIdeal
   (DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c))
 variable (J : Ideal B) (delta : DividedPowers J)
@@ -248,12 +248,12 @@ noncomputable def tensorFormsLevelCrossing (i : ℕ) :
     M ⊗[B] dividedPowerDifferentialForms (A := A) delta i ≃+
       M ⊗[AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E]
         dividedPowerDifferentialForms (A := A)
-          (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 i :=
+          (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val i :=
   (tensorFormsEquivOfAlgEquiv delta
         (completedLevelDividedPowers Jenv deltaenv p hpn c hcontained hstable) f hf hJ hsm
-      i).1.trans
+      i).val.trans
     (tensorFormsLevelEquiv (DividedPowers.completionIdeal Jenv p hpn)
-      (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 p c hcontained hstable M
+      (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val p c hcontained hstable M
       i).toAddEquiv
 
 variable (cmp : DifferentialsCompletionComparison (A := A) Jenv deltaenv p hpn) (e k : ℕ)
@@ -297,13 +297,13 @@ variable (c : ℕ)
 variable (hcontained : DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c ≤
   DividedPowers.completionIdeal Jenv p hpn)
-variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1.IsSubDPIdeal
+variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val.IsSubDPIdeal
   (DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c))
 variable (hcontained' : DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E') p) E') p ^ c ≤
   DividedPowers.completionIdeal Jenv' p hpn')
-variable (hstable' : (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1.IsSubDPIdeal
+variable (hstable' : (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val.IsSubDPIdeal
   (DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E') p) E') p ^ c))
 variable (J : Ideal B) (delta : DividedPowers J) (J' : Ideal B') (delta' : DividedPowers J')
@@ -423,7 +423,7 @@ theorem tensorFormsLevelComposite_naturality (i : ℕ) (phi : M →+ M')
       (tensorFormsLevelComposite Jenv' deltaenv' p hpn' cmp' c hcontained' hstable' J' delta' f'
           hf' hJ' e' k hk' M' hsm' i).toAddMonoidHom.comp Phi := by
   have hmid : ∀ (m : M) (w : Fin i → dividedPowerDifferentials (A := A)
-      (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1),
+      (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val),
       tensorFormsLevelCrossing Jenv' deltaenv' p hpn' c hcontained' hstable' J' delta' f' hf' hJ'
           M' hsm' i (Phi ((tensorFormsLevelCrossing Jenv deltaenv p hpn c hcontained hstable J
             delta f hf hJ M hsm i).symm (m ⊗ₜ exteriorPower.ιMulti
@@ -431,8 +431,8 @@ theorem tensorFormsLevelComposite_naturality (i : ℕ) (phi : M →+ M')
         phi m ⊗ₜ exteriorPower.ιMulti
           (AdicCompletion (DividedPowers.pAdicIdeal (A := E') p) E') i
           fun j ↦ mapDifferentialsOfDPMorphismₛₗ (A := A) _
-            (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1
-            (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1
+            (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val
+            (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val
             (completedAlgHom p g)
             (isDPMorphism_completedAlgHom Jenv deltaenv Jenv' deltaenv' p hpn hpn' g hg)
             (w j) := by
@@ -444,17 +444,17 @@ theorem tensorFormsLevelComposite_naturality (i : ℕ) (phi : M →+ M')
           DividedPowers.pAdicIdeal
             (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c) i
         (fun j ↦ differentialsQuotientMap (DividedPowers.completionIdeal Jenv p hpn)
-          (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 _ hstable
+          (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val _ hstable
           (fun _ hb ↦ dividedPowerDifferential_mem_pAdicPow (A := A)
             (DividedPowers.completionIdeal Jenv p hpn)
-            (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 p c hb) (w j)))
+            (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val p c hb) (w j)))
     have hSx : tensorFormsLevelCrossing Jenv deltaenv p hpn c hcontained hstable J delta f hf hJ
         M hsm i (m ⊗ₜ[B] x) = m ⊗ₜ exteriorPower.ιMulti
           (AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) i w :=
       (congrArg (tensorFormsLevelEquiv _ _ p c hcontained hstable M i)
           (((tensorFormsEquivOfAlgEquiv delta
                 (completedLevelDividedPowers Jenv deltaenv p hpn c hcontained hstable) f hf hJ hsm
-                i).2 m x).trans (congrArg (m ⊗ₜ ·) hfx))).trans
+                i).property m x).trans (congrArg (m ⊗ₜ ·) hfx))).trans
         (tensorFormsLevelEquiv_tmul_ιMulti _ _ p c hcontained hstable M i m w)
     have hSsymm := (AddEquiv.symm_apply_eq _).2 hSx.symm
     have hvbar : mapDifferentialFormsOfDPMorphism (A := A) _
@@ -471,13 +471,13 @@ theorem tensorFormsLevelComposite_naturality (i : ℕ) (phi : M →+ M')
           DividedPowers.pAdicIdeal
             (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E') p) E') p ^ c) i
         (fun j ↦ differentialsQuotientMap (DividedPowers.completionIdeal Jenv' p hpn')
-          (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1 _ hstable'
+          (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val _ hstable'
           (fun _ hb ↦ dividedPowerDifferential_mem_pAdicPow (A := A)
             (DividedPowers.completionIdeal Jenv' p hpn')
-            (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1 p c hb)
+            (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val p c hb)
           (mapDifferentialsOfDPMorphism (A := A) _
-            (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1
-            (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1 (completedAlgHom p g)
+            (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val
+            (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val (completedAlgHom p g)
             (isDPMorphism_completedAlgHom Jenv deltaenv Jenv' deltaenv' p hpn hpn' g hg)
             (w j))) :=
       (congrArg (mapDifferentialFormsOfDPMorphism (A := A) _
@@ -491,15 +491,15 @@ theorem tensorFormsLevelComposite_naturality (i : ℕ) (phi : M →+ M')
           (congrArg (exteriorPower.ιMulti _ i)
             (funext fun j ↦ differentialsQuotientMap_naturality
               (DividedPowers.completionIdeal Jenv p hpn)
-              (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 _ hstable
+              (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val _ hstable
               (fun _ hb ↦ dividedPowerDifferential_mem_pAdicPow (A := A)
                 (DividedPowers.completionIdeal Jenv p hpn)
-                (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 p c hb)
+                (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val p c hb)
               (DividedPowers.completionIdeal Jenv' p hpn')
-              (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1 _ hstable'
+              (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val _ hstable'
               (fun _ hb ↦ dividedPowerDifferential_mem_pAdicPow (A := A)
                 (DividedPowers.completionIdeal Jenv' p hpn')
-                (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1 p c hb)
+                (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val p c hb)
               (completedAlgHom p g)
               (isDPMorphism_completedAlgHom Jenv deltaenv Jenv' deltaenv' p hpn hpn' g hg)
               (pAdicIdeal_pow_le_comap_ringHom p c (completedAlgHom p g).toRingHom) (w j))))

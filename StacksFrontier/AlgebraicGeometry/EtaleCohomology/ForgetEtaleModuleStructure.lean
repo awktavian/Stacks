@@ -69,6 +69,10 @@ and the isomorphism is the uniqueness of right derived functors.
 * [Stacks Project, Tag 0D6J](https://stacks.math.columbia.edu/tag/0D6J)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -111,14 +115,10 @@ abbrev etaleModuleDerivedInverseImageGeneral {X Y : Scheme.{u}} (f : X ⟶ Y) :
 
 /-! ### K-injective complexes and the abelian derived direct image -/
 
-/-- The functor `EtaleModules Λ X ⥤ SheafOfModules Λ̲` of the equivalence is additive. -/
+/-- The functor `EtaleModules Λ X ⥤ SheafOfModules Λ̲` of the equivalence is additive. Its
+inverse is then additive by `CategoryTheory.Equivalence.inverse_additive`. -/
 instance etaleModuleSheafEquivalence_functor_additive (X : Scheme.{u}) :
     (etaleModuleSheafEquivalence.{u, r} Λ X).functor.Additive :=
-  Functor.additive_of_preserves_binary_products _
-
-/-- The functor `SheafOfModules Λ̲ ⥤ EtaleModules Λ X` of the equivalence is additive. -/
-instance etaleModuleSheafEquivalence_inverse_additive (X : Scheme.{u}) :
-    (etaleModuleSheafEquivalence.{u, r} Λ X).inverse.Additive :=
   Functor.additive_of_preserves_binary_products _
 
 /-- The equivalence `EtaleModules Λ X ≌ SheafOfModules Λ̲` carries K-injective complexes to
@@ -145,7 +145,8 @@ theorem isIso_etaleAbelianDerivedDirectImageUnit_app_forget_of_isKInjective
       ((HomotopyCategory.quotient (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r})
           (ComplexShape.up ℤ)).obj
         (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj I))) := by
+          (ComplexShape.up ℤ)).obj I))) :=
+  by
   have := isKInjective_etaleModuleSheafEquivalence_mapHomologicalComplex.{u, r} Λ X I
   have h := isIso_etaleAbelianDerivedDirectImageUnit_app_toSheaf_of_isKInjective.{u, r} f
     (etaleConstantRingSheaf.{u, r} Λ X)
@@ -274,7 +275,8 @@ instance etaleModuleDerivedDirectImageForget_isRightDerivedFunctor :
     (etaleModuleDerivedDirectImageUnbounded.{u, r} Λ f ⋙
         etaleModuleForgetDerived.{u, r} Λ Y).IsRightDerivedFunctor
       (etaleModuleDerivedDirectImageForgetUnit.{u, r} Λ f)
-      (HomologicalComplex.quasiIso (EtaleModules.{u, r} Λ X) (ComplexShape.up ℤ)) := by
+      (HomologicalComplex.quasiIso (EtaleModules.{u, r} Λ X) (ComplexShape.up ℤ)) :=
+  by
   rw [isRightDerivedFunctor_iff_isIso_app_of_isKInjective DerivedCategory.Q _ _
     (invertsQuasiIso_mapHomologicalComplex_comp_Q
       (etaleModuleDirectImage.{u, r} Λ f ⋙
@@ -293,7 +295,8 @@ instance forgetEtaleAbelianDerivedDirectImage_isRightDerivedFunctor :
     (etaleModuleForgetDerived.{u, r} Λ X ⋙
         etaleAbelianDerivedDirectImage.{u, r} f).IsRightDerivedFunctor
       (forgetEtaleAbelianDerivedDirectImageUnit.{u, r} Λ f)
-      (HomologicalComplex.quasiIso (EtaleModules.{u, r} Λ X) (ComplexShape.up ℤ)) := by
+      (HomologicalComplex.quasiIso (EtaleModules.{u, r} Λ X) (ComplexShape.up ℤ)) :=
+  by
   rw [isRightDerivedFunctor_iff_isIso_app_of_isKInjective DerivedCategory.Q _ _
     (invertsQuasiIso_mapHomologicalComplex_comp_Q
       (etaleModuleDirectImage.{u, r} Λ f ⋙
@@ -322,7 +325,8 @@ theorem etaleModuleDerivedDirectImageForgetIso_hom_fac :
     etaleModuleDerivedDirectImageForgetUnit.{u, r} Λ f ≫
         Functor.whiskerLeft DerivedCategory.Q
           (etaleModuleDerivedDirectImageForgetIsoUnconditional.{u, r} Λ f).hom =
-      forgetEtaleAbelianDerivedDirectImageUnit.{u, r} Λ f := by
+      forgetEtaleAbelianDerivedDirectImageUnit.{u, r} Λ f :=
+  by
   simp [etaleModuleDerivedDirectImageForgetIsoUnconditional]
 
 end DirectImage

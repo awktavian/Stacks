@@ -117,30 +117,31 @@ section Chart
 variable {L : Z.Modules}
   [SheafOfModules.IsInvertible Z.sheaf.obj Z.ringCatSheaf.property L] {n : ℕ}
   (φ : (situation f L).symmetricAlgebra.piece (n : ℤ) ≅ SheafOfModules.unit Z.ringCatSheaf)
-  (U : Z.affineOpens) (b : Module.Basis PUnit.{u + 1} Γ(Z, U.1) Γ(L, U.1))
+  (U : Z.affineOpens) (b : Module.Basis PUnit.{u + 1} Γ(Z, U.val) Γ(L, U.val))
 
 /-- The restriction of `φ⁻¹(1)` to `U`. -/
-def rootSectionOn : ((situation f L).symmetricAlgebra.piece (n : ℤ)).val.obj (op U.1) :=
+def rootSectionOn : ((situation f L).symmetricAlgebra.piece (n : ℤ)).val.obj (op U.val) :=
   ((situation f L).symmetricAlgebra.piece (n : ℤ)).val.map (homOfLE le_top).op (rootSection f φ)
 
 /-- Through the basis `s`, the function of `φ⁻¹(1)|_U` on the total space is a monomial `g Tⁿ`. -/
-theorem exists_rootCoeff : ∃ g : Γ(Z, U.1),
+theorem exists_rootCoeff : ∃ g : Γ(Z, U.val),
     (situation f L).polynomialSectionsRingEquiv U b (monomial n g) =
-      (situation f L).totalFunction n U.1 (rootSectionOn f φ U) :=
+      (situation f L).totalFunction n U.val (rootSectionOn f φ U) :=
   ((situation f L).exists_totalFunction_iff U b n _).mp ⟨_, rfl⟩
 
 /-- The coefficient `g` with `φ⁻¹(1)|_U = g sⁿ`. -/
-def rootCoeff : Γ(Z, U.1) := (exists_rootCoeff f φ U b).choose
+def rootCoeff : Γ(Z, U.val) := (exists_rootCoeff f φ U b).choose
 
 /-- Through the basis `s`, the function of `φ⁻¹(1)|_U` on the total space is `rootCoeff • Tⁿ`. -/
 theorem rootCoeff_spec : (situation f L).polynomialSectionsRingEquiv U b
-    (monomial n (rootCoeff f φ U b)) = (situation f L).totalFunction n U.1 (rootSectionOn f φ U) :=
+    (monomial n (rootCoeff f φ U b)) = (situation f L).totalFunction n U.val (rootSectionOn
+        f φ U) :=
   (exists_rootCoeff f φ U b).choose_spec
 
 /-- The restriction of `φ⁻¹(1)` to the chart over `U`. -/
 theorem rootFunction_restrict :
-    (totalSpace f L).presheaf.map (homOfLE le_top : totalSpaceToBase f L ⁻¹ᵁ U.1 ⟶ ⊤).op
-      (rootFunction f φ) = (situation f L).totalFunction n U.1 (rootSectionOn f φ U) := by
+    (totalSpace f L).presheaf.map (homOfLE le_top : totalSpaceToBase f L ⁻¹ᵁ U.val ⟶ ⊤).op
+      (rootFunction f φ) = (situation f L).totalFunction n U.val (rootSectionOn f φ U) := by
   rw [rootFunction, ← CommRingCat.comp_apply, ← Functor.map_comp]
   exact (situation f L).totalFunction_map n le_top _ _
 
@@ -150,13 +151,13 @@ instance : IsAffineHom (totalSpaceToBase f L) :=
   Stacks.RelativeSpec.isAffineHom_toBase _
 
 /-- The chart `π⁻¹U` of the total space over `U`. -/
-abbrev chartOpen : (totalSpace f L).Opens := totalSpaceToBase f L ⁻¹ᵁ U.1
+abbrev chartOpen : (totalSpace f L).Opens := totalSpaceToBase f L ⁻¹ᵁ U.val
 
 /-- The chart `π⁻¹U` is an affine open. -/
-theorem isAffineOpen_chartOpen : IsAffineOpen (chartOpen f (L := L) U) := U.2.preimage _
+theorem isAffineOpen_chartOpen : IsAffineOpen (chartOpen f (L := L) U) := U.property.preimage _
 
 /-- `π⁻¹U ≅ Spec Γ(Z, U)[T]`, through the basis `b`. -/
-def chartOpenIso : (chartOpen f (L := L) U).toScheme ≅ Spec (.of Γ(Z, U.1)[X]) :=
+def chartOpenIso : (chartOpen f (L := L) U).toScheme ≅ Spec (.of Γ(Z, U.val)[X]) :=
   (isAffineOpen_chartOpen f U).isoSpec ≪≫
     Scheme.Spec.mapIso ((situation f L).polynomialSectionsRingEquiv U b).toCommRingCatIso.op
 
@@ -178,20 +179,20 @@ theorem appTop_comp_map_eq (V : Z.Opens) (y : Γ(Spec (.of k), ⊤)) :
 /-- Over `π⁻¹U = Spec Γ(Z, U)[T]`, the morphism `rootMap` given by `φ⁻¹(1)` is the spectrum
 of `T ↦ g Tⁿ`, with `g = rootCoeff`. -/
 theorem chartOpen_ι_rootMap :
-    letI := (sectionsStructure f U.1).hom.toAlgebra
+    letI := (sectionsStructure f U.val).hom.toAlgebra
     (chartOpen f (L := L) U).ι ≫ rootMap f φ =
     (chartOpenIso f U b).hom ≫ Spec.map (CommRingCat.ofHom (totalHom k n (rootCoeff f φ U b))) := by
-  let := (sectionsStructure f U.1).hom.toAlgebra
+  let := (sectionsStructure f U.val).hom.toAlgebra
   rw [chartOpenIso_hom, Category.assoc, ← Spec.map_comp, rootMap, ← Category.assoc,
     ← Scheme.Opens.toSpecΓ_SpecMap_presheaf_map_top, Category.assoc, ← Spec.map_comp]
   congr 2
   refine CommRingCat.hom_ext (Polynomial.ringHom_ext (fun r => ?_) ?_)
-  · have h1 := (situation f L).polynomialSectionsRingEquiv_C U b (algebraMap k Γ(Z, U.1) r)
+  · have h1 := (situation f L).polynomialSectionsRingEquiv_C U b (algebraMap k Γ(Z, U.val) r)
     simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom, coe_eval₂RingHom,
       eval₂_C, totalHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_C,
       Polynomial.algebraMap_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe] at h1 ⊢
     rw [h1, totalStructure, RingHom.algebraMap_toAlgebra, sectionsStructure]
-    exact appTop_comp_map_eq f U.1 _
+    exact appTop_comp_map_eq f U.val _
   · simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom, coe_eval₂RingHom,
       eval₂_X, totalHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_X,
       RingEquiv.toRingHom_eq_coe, C_mul_X_pow_eq_monomial]
@@ -199,72 +200,73 @@ theorem chartOpen_ι_rootMap :
 
 
 /-- The section `sⁿ` of `Symⁿ L` over `U`, for the basis `s` of `Γ(L, U)`. -/
-def basisPow : ((situation f L).symmetricAlgebra.piece (n : ℤ)).val.obj (op U.1) :=
-  Stacks.SymAlgSections.pieceUnit L U.2 n
-    ⟨(SymmetricAlgebra.ι Γ(Z, U.1) Γ(L, U.1) (b PUnit.unit)) ^ n,
+def basisPow : ((situation f L).symmetricAlgebra.piece (n : ℤ)).val.obj (op U.val) :=
+  Stacks.SymAlgSections.pieceUnit L U.property n
+    ⟨(SymmetricAlgebra.ι Γ(Z, U.val) Γ(L, U.val) (b PUnit.unit)) ^ n,
       Submodule.pow_mem_pow _ (LinearMap.mem_range_self _ _) n⟩
 
 /-- The map `pieceUnit` from `Symⁿ Γ(L, U)` to the sections of `Symⁿ L` over `U` is
 `Γ(Z, U)`-linear. -/
-theorem pieceUnit_smul (a : Γ(Z, U.1))
-    (y : SymPow.symmetricPower n Γ(Z, U.1) Γ(L, U.1)) :
-    Stacks.SymAlgSections.pieceUnit L U.2 n (a • y) =
-      id (α := Z.ringCatSheaf.obj.obj (op U.1)) a • Stacks.SymAlgSections.pieceUnit L U.2 n y :=
+theorem pieceUnit_smul (a : Γ(Z, U.val))
+    (y : SymPow.symmetricPower n Γ(Z, U.val) Γ(L, U.val)) :
+    Stacks.SymAlgSections.pieceUnit L U.property n (a • y) =
+      id (α :=
+          Z.ringCatSheaf.obj.obj (op U.val)) a • Stacks.SymAlgSections.pieceUnit L U.property n y :=
   (PresheafOfModules.Hom.app (PresheafOfModules.sheafifyUnit (R := Z.ringCatSheaf)
-    (𝟙 Z.ringCatSheaf.obj) (PresheafOfModules.symPowInt (n : ℤ) L.val)) (op U.1)).hom.map_smul a y
+    (𝟙 Z.ringCatSheaf.obj) (PresheafOfModules.symPowInt (n : ℤ) L.val)) (op U.val)).hom.map_smul a y
 
 
 /-- A section of `Symⁿ L` over `U` is determined by its function on the total space over `U`. -/
 theorem totalFunction_injective :
-    Function.Injective ((situation f L).totalFunction n U.1) := by
+    Function.Injective ((situation f L).totalFunction n U.val) := by
   intro x y h
-  obtain ⟨x', rfl⟩ := (Stacks.SymAlgSections.pieceUnit L U.2 n).surjective x
-  obtain ⟨y', rfl⟩ := (Stacks.SymAlgSections.pieceUnit L U.2 n).surjective y
+  obtain ⟨x', rfl⟩ := (Stacks.SymAlgSections.pieceUnit L U.property n).surjective x
+  obtain ⟨y', rfl⟩ := (Stacks.SymAlgSections.pieceUnit L U.property n).surjective y
   rw [← (situation f L).symSectionsRingEquiv_coe, ← (situation f L).symSectionsRingEquiv_coe] at h
   exact congrArg _ (Subtype.ext (((situation f L).symSectionsRingEquiv U).injective h))
 
 /-- Under `Γ(Z, U)[T] ≃ Sym Γ(L, U)`, the monomial `g Tⁿ` corresponds to `g sⁿ`. -/
-theorem polynomialAlgEquiv_symm_monomial (g : Γ(Z, U.1)) :
+theorem polynomialAlgEquiv_symm_monomial (g : Γ(Z, U.val)) :
     ((situation f L).polynomialAlgEquiv U b).symm (monomial n g) =
-      g • (SymmetricAlgebra.ι Γ(Z, U.1) Γ(L, U.1) (b PUnit.unit)) ^ n := by
+      g • (SymmetricAlgebra.ι Γ(Z, U.val) Γ(L, U.val) (b PUnit.unit)) ^ n := by
   rw [AlgEquiv.symm_apply_eq, map_smul, map_pow, (situation f L).polynomialAlgEquiv_ι,
     Polynomial.smul_eq_C_mul, C_mul_X_pow_eq_monomial]
 
 /-- **`φ⁻¹(1)|_U = g sⁿ`.** -/
 theorem rootSectionOn_eq : rootSectionOn f φ U =
-    id (α := Z.ringCatSheaf.obj.obj (op U.1)) (rootCoeff f φ U b) • basisPow f U b := by
+    id (α := Z.ringCatSheaf.obj.obj (op U.val)) (rootCoeff f φ U b) • basisPow f U b := by
   apply totalFunction_injective f U
   refine (rootCoeff_spec f φ U b).symm.trans ?_
   refine Eq.trans ?_ (congrArg _ (pieceUnit_smul U _ _))
   rw [← (situation f L).symSectionsRingEquiv_coe]
-  show ((situation f L).symSectionsRingEquiv U) (((situation f L).polynomialAlgEquiv U b).symm
+  change ((situation f L).symSectionsRingEquiv U) (((situation f L).polynomialAlgEquiv U b).symm
     (monomial n (rootCoeff f φ U b))) = _
   rw [polynomialAlgEquiv_symm_monomial]
   rfl
 
 
 /-- The coefficient `f = φ(sⁿ)` of the source, a function on `U`. -/
-def chartCoeff : Γ(Z, U.1) := φ.hom.val.app (op U.1) (basisPow f U b)
+def chartCoeff : Γ(Z, U.val) := φ.hom.val.app (op U.val) (basisPow f U b)
 
 /-- `φ(φ⁻¹(1)|_U) = 1` in `Γ(Z, U)`. -/
 theorem hom_rootSectionOn :
-    (show Γ(Z, U.1) from φ.hom.val.app (op U.1) (rootSectionOn f φ U)) = 1 := by
-  have h := PresheafOfModules.naturality_apply φ.inv.val (homOfLE (le_top : U.1 ≤ ⊤)).op
+    (show Γ(Z, U.val) from φ.hom.val.app (op U.val) (rootSectionOn f φ U)) = 1 := by
+  have h := PresheafOfModules.naturality_apply φ.inv.val (homOfLE (le_top : U.val ≤ ⊤)).op
     (1 : Γ(Z, ⊤))
   rw [rootSectionOn, rootSection, ← h]
-  have h2 := congrArg (fun ψ => ψ.val.app (op U.1)
-    ((SheafOfModules.unit Z.ringCatSheaf).val.map (homOfLE (le_top : U.1 ≤ ⊤)).op (1 : Γ(Z, ⊤))))
+  have h2 := congrArg (fun ψ => ψ.val.app (op U.val)
+    ((SheafOfModules.unit Z.ringCatSheaf).val.map (homOfLE (le_top : U.val ≤ ⊤)).op (1 : Γ(Z, ⊤))))
     φ.inv_hom_id
   simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app, ModuleCat.hom_comp,
     SheafOfModules.id_val, PresheafOfModules.id_app, ModuleCat.hom_id] at h2
-  exact h2.trans (Z.ringCatSheaf.obj.map (homOfLE (le_top : U.1 ≤ ⊤)).op).hom.map_one
+  exact h2.trans (Z.ringCatSheaf.obj.map (homOfLE (le_top : U.val ≤ ⊤)).op).hom.map_one
 
 
 /-- **`g f = 1`**: the coefficient of `φ⁻¹(1)` in the basis `sⁿ` is the inverse of `φ(sⁿ)`. -/
 theorem rootCoeff_mul_chartCoeff : rootCoeff f φ U b * chartCoeff f φ U b = 1 := by
   have h := hom_rootSectionOn f φ U
   rw [rootSectionOn_eq f φ U b] at h
-  exact Eq.trans ((φ.hom.val.app (op U.1)).hom.map_smul _ _).symm h
+  exact Eq.trans ((φ.hom.val.app (op U.val)).hom.map_smul _ _).symm h
 
 
 variable (S : Type u) [CommRing S] [Algebra k S] (c : S)
@@ -281,42 +283,43 @@ abbrev coverOpen : (cover f φ S c).Opens := coverFst f φ S c ⁻¹ᵁ chartOpe
 /-- The open of `X` over `π⁻¹U` is the pullback of `Spec` of `T ↦ g Tⁿ` along the point
 `Spec S ⟶ 𝔸¹` given by `c`. -/
 theorem isPullback_coverOpen :
-    letI := (sectionsStructure f U.1).hom.toAlgebra
+    letI := (sectionsStructure f U.val).hom.toAlgebra
     IsPullback (coverFst f φ S c ∣_ chartOpen f U ≫ (chartOpenIso f U b).hom)
       ((coverOpen f φ U S c).ι ≫ coverSnd f φ S c)
       (Spec.map (CommRingCat.ofHom (totalHom k n (rootCoeff f φ U b))))
       (Spec.map (CommRingCat.ofHom (pointHom (k := k) c))) := by
-  let := (sectionsStructure f U.1).hom.toAlgebra
+  let := (sectionsStructure f U.val).hom.toAlgebra
   exact isPullback_fst_preimage _ _ _ (chartOpenIso f U b) _ (chartOpen_ι_rootMap f φ U b)
 
 /-- `Spec (A ⊗_k S)[x]/(xⁿ - c f)` is the pullback of `Spec` of `T ↦ g Tⁿ` along the point
 `Spec S ⟶ 𝔸¹` given by `c`, where `g f = 1`. -/
 theorem isPullback_chartRing :
-    letI := (sectionsStructure f U.1).hom.toAlgebra
+    letI := (sectionsStructure f U.val).hom.toAlgebra
     IsPullback (Spec.map (CommRingCat.ofHom (chartLeft k n (chartCoeff f φ U b) c)))
       (Spec.map (CommRingCat.ofHom (chartRight k n (chartCoeff f φ U b) c)))
       (Spec.map (CommRingCat.ofHom (totalHom k n (rootCoeff f φ U b))))
       (Spec.map (CommRingCat.ofHom (pointHom (k := k) c))) := by
-  let := (sectionsStructure f U.1).hom.toAlgebra
+  let := (sectionsStructure f U.val).hom.toAlgebra
   exact isPullback_SpecMap_of_isPushout _ _ _ _
     (isPushout_chart (rootCoeff_mul_chartCoeff f φ U b))
 
 /-- **The chart of the cyclic cover**: over `π⁻¹U`, the cover is `Spec (A ⊗_k S)[x]/(xⁿ - c f)`. -/
 def coverOpenIso :
-    letI := (sectionsStructure f U.1).hom.toAlgebra
+    letI := (sectionsStructure f U.val).hom.toAlgebra
     (coverOpen f φ U S c).toScheme ≅ Spec (.of (chartRing k n (chartCoeff f φ U b) c)) :=
-  letI := (sectionsStructure f U.1).hom.toAlgebra
+  letI := (sectionsStructure f U.val).hom.toAlgebra
   (isPullback_coverOpen f φ U b S c).isoIsPullback _ _ (isPullback_chartRing f φ U b S c)
 
 
 /-- Under `π⁻¹U ≅ Spec Γ(Z, U)[T]` and `U ≅ Spec Γ(Z, U)`, the projection `π` is the spectrum
 of the inclusion of constants. -/
 theorem chartOpenIso_hom_comp_C :
-    letI := (sectionsStructure f U.1).hom.toAlgebra
-    (chartOpenIso f U b).hom ≫ Spec.map (CommRingCat.ofHom (C : Γ(Z, U.1) →+* Γ(Z, U.1)[X])) =
-      (totalSpaceToBase f L ∣_ U.1) ≫ U.2.isoSpec.hom := by
+    letI := (sectionsStructure f U.val).hom.toAlgebra
+    (chartOpenIso f U b).hom ≫ Spec.map (CommRingCat.ofHom (C : Γ(Z, U.val) →+* Γ(Z, U.val)[X])) =
+      (totalSpaceToBase f L ∣_ U.val) ≫ U.property.isoSpec.hom := by
   rw [chartOpenIso_hom, Category.assoc, ← Spec.map_comp,
-    show (U.2 : IsAffineOpen U.1).isoSpec.hom = U.1.toSpecΓ from IsAffineOpen.isoSpec_hom _,
+    show (U.property : IsAffineOpen U.val).isoSpec.hom =
+        U.val.toSpecΓ from IsAffineOpen.isoSpec_hom _,
     ← Scheme.Opens.toSpecΓ_naturality]
   congr 2
   ext r
@@ -324,14 +327,14 @@ theorem chartOpenIso_hom_comp_C :
 
 /-- The open `U_S` of `Z_S` is affine with ring `A ⊗_k S`. -/
 def baseChangeOpenIso :
-    letI := (sectionsStructure f U.1).hom.toAlgebra
-    (baseChangeOpen f S U.1).toScheme ≅ Spec (.of (Γ(Z, U.1) ⊗[k] S)) :=
-  letI := (sectionsStructure f U.1).hom.toAlgebra
-  (isPullback_baseChangeOpen f S U.2).isoIsPullback _ _ (isPullback_tensor f S)
+    letI := (sectionsStructure f U.val).hom.toAlgebra
+    (baseChangeOpen f S U.val).toScheme ≅ Spec (.of (Γ(Z, U.val) ⊗[k] S)) :=
+  letI := (sectionsStructure f U.val).hom.toAlgebra
+  (isPullback_baseChangeOpen f S U.property).isoIsPullback _ _ (isPullback_tensor f S)
 
 /-- The inverse image `p⁻¹(U_S)` is the open of `X` over the chart `π⁻¹U`. -/
 theorem preimage_baseChangeOpen :
-    coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.1 = coverOpen f φ U S c := by
+    coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.val = coverOpen f φ U S c := by
   rw [baseChangeOpen, ← Scheme.Hom.comp_preimage, coverMap_fst, Scheme.Hom.comp_preimage]
 
 
@@ -340,33 +343,33 @@ theorem preimage_baseChangeOpen :
 @[reassoc]
 theorem restrict_comp_restrict :
     (Scheme.isoOfEq _ (preimage_baseChangeOpen f φ U S c)).hom ≫
-        (coverFst f φ S c ∣_ chartOpen f U) ≫ (totalSpaceToBase f L ∣_ U.1) =
-      (coverMap f φ S c ∣_ baseChangeOpen f S U.1) ≫ (baseChangeFst f S ∣_ U.1) := by
-  rw [← cancel_mono U.1.ι]
+        (coverFst f φ S c ∣_ chartOpen f U) ≫ (totalSpaceToBase f L ∣_ U.val) =
+      (coverMap f φ S c ∣_ baseChangeOpen f S U.val) ≫ (baseChangeFst f S ∣_ U.val) := by
+  rw [← cancel_mono U.val.ι]
   simp only [Category.assoc, morphismRestrict_ι, morphismRestrict_ι_assoc,
     Scheme.isoOfEq_hom_ι_assoc, coverMap_fst]
 
 /-- **The local description of `p`**: over `U_S`, the morphism `p : X ⟶ Z_S` is
 `Spec (A ⊗_k S)[x]/(xⁿ - c f) ⟶ Spec (A ⊗_k S)`. -/
 def coverMapArrowIso :
-    letI := (sectionsStructure f U.1).hom.toAlgebra
-    Arrow.mk (coverMap f φ S c ∣_ baseChangeOpen f S U.1) ≅
+    letI := (sectionsStructure f U.val).hom.toAlgebra
+    Arrow.mk (coverMap f φ S c ∣_ baseChangeOpen f S U.val) ≅
       Arrow.mk (Spec.map (CommRingCat.ofHom
-        (algebraMap (Γ(Z, U.1) ⊗[k] S) (chartRing k n (chartCoeff f φ U b) c)))) :=
-  letI := (sectionsStructure f U.1).hom.toAlgebra
+        (algebraMap (Γ(Z, U.val) ⊗[k] S) (chartRing k n (chartCoeff f φ U b) c)))) :=
+  letI := (sectionsStructure f U.val).hom.toAlgebra
   Arrow.isoMk (Scheme.isoOfEq _ (preimage_baseChangeOpen f φ U S c) ≪≫ coverOpenIso f φ U b S c)
     (baseChangeOpenIso f U S) (by
       refine (isPullback_tensor f S).hom_ext ?_ ?_
       · simp only [Arrow.mk_hom, Iso.trans_hom, Category.assoc, baseChangeOpenIso]
         rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
-        have : (algebraMap (Γ(Z, U.1) ⊗[k] S) (chartRing k n (chartCoeff f φ U b) c)).comp
+        have : (algebraMap (Γ(Z, U.val) ⊗[k] S) (chartRing k n (chartCoeff f φ U b) c)).comp
             Algebra.TensorProduct.includeLeftRingHom =
               (chartLeft k n (chartCoeff f φ U b) c).comp C := by
           ext a; simp [chartLeft_C]
         rw [this, CommRingCat.ofHom_comp, Spec.map_comp, coverOpenIso,
           IsPullback.isoIsPullback_hom_fst_assoc, Category.assoc, chartOpenIso_hom_comp_C,
           restrict_comp_restrict_assoc]
-        exact congrArg (fun t => coverMap f φ S c ∣_ baseChangeOpen f S U.1 ≫ t)
+        exact congrArg (fun t => coverMap f φ S c ∣_ baseChangeOpen f S U.val ≫ t)
           (IsPullback.isoIsPullback_hom_fst _ _ _ _).symm
       · simp only [Arrow.mk_hom, Iso.trans_hom, Category.assoc, baseChangeOpenIso,
           IsPullback.isoIsPullback_hom_snd]

@@ -82,12 +82,23 @@ private theorem isFlat_germ_iff_isFlatAt {U V : Scheme.{u}} (k : U ⟶ V) (x : U
       _root_.AlgebraicGeometry.IsFlatAt k.toLRSHom.toShHom x := by
   refine ⟨flatAt_of_isFlat_germ k x, fun hk => ?_⟩
   refine ⟨⟨⊤, by simp, U.topIso.hom ≫ k, rfl⟩, rfl, ?_⟩
-  show ((U.topIso.hom ≫ k).stalkMap ⟨x, by simp⟩).hom.Flat
+  change ((U.topIso.hom ≫ k).stalkMap ⟨x, by simp⟩).hom.Flat
   exact (congrArg (fun j => j.hom.Flat)
     (Scheme.Hom.stalkMap_comp U.topIso.hom k ⟨x, by simp⟩)).mpr
       (hk.comp (Flat.stalkMap U.topIso.hom ⟨x, by simp⟩))
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_flatLocusBaseChange :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_flatLocusBaseChange
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_flatLocusBaseChange B S hS).has_limit _
 
 /-! ### Relatively representable properties of chart morphisms -/
 
@@ -494,7 +505,7 @@ theorem isFlatAt_baseChangeOverBase_iff
         FieldValuedPoint.map B S hS (yoneda.obj (pullback C.α C.pV)) (yoneda.map C.qU) r
       point := IsLocalRing.closedPoint r.carrier
       maps_to := by
-        show (pointsMap B S hS (yoneda.obj C.U) C.u ∘
+        change (pointsMap B S hS (yoneda.obj C.U) C.u ∘
           pointsMap B S hS (yoneda.obj (pullback C.α C.pV)) (yoneda.map C.qU))
             (r.class B S hS (yoneda.obj (pullback C.α C.pV))) = _
         rw [← pointsMap_comp B S hS (yoneda.obj (pullback C.α C.pV)) (yoneda.map C.qU) C.u,
@@ -502,7 +513,7 @@ theorem isFlatAt_baseChangeOverBase_iff
           pointsMap_comp B S hS (yoneda.obj (pullback C.α C.pV)) C.cU (pullback.fst p g)]
         simp only [Function.comp_apply, hzr] }
   have hsource : chartF.sourcePoint B S hS = T.map C.qU (chartBC.sourcePoint B S hS) := by
-    show T.map (r.value ≫ C.qU) (IsLocalRing.closedPoint r.carrier) =
+    change T.map (r.value ≫ C.qU) (IsLocalRing.closedPoint r.carrier) =
       T.map C.qU ((T.map r.value) (IsLocalRing.closedPoint r.carrier))
     rw [Functor.map_comp]
     exact Scheme.Hom.comp_apply _ _ _

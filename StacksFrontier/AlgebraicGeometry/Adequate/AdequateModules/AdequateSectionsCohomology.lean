@@ -53,6 +53,12 @@ comparison is `Stacks.Cohomology.AffineComparison.rightDerivedCollapseIso`.
 * [Stacks Project, Tag 0D6R](https://stacks.math.columbia.edu/tag/0D6R)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.enoughInjectives_sheaf_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -131,8 +137,8 @@ open subschemes `V` of the scheme of `T` that are affine, each mapping to `T` by
 immersion. -/
 def BigSite.affineOpenHypercover (T : B.category) : PreZeroHypercover.{u + 1} T where
   I₀ := ULift.{u + 1} {V : T.left.obj.Opens // IsAffineOpen V}
-  X i := B.restrictOpen T i.down.1
-  f i := B.restrictOpenι T i.down.1
+  X i := B.restrictOpen T i.down.val
+  f i := B.restrictOpenι T i.down.val
 
 /-- The affine opens of the scheme of an object cover it for the topology of the site, open
 immersions being `τ`-covering morphisms. -/
@@ -141,7 +147,7 @@ theorem BigSite.affineOpenHypercover_sieve₀_mem (T : B.category) :
   refine sieve_generate_mem_topology_of_coveringMorphismProperty B _ _ (fun i => ?_)
     (fun x => ?_)
   · exact isOpenImmersion_le_coveringMorphismProperty τ _
-      (inferInstanceAs (IsOpenImmersion (i.down.1.ι)))
+      (inferInstanceAs (IsOpenImmersion (i.down.val.ι)))
   · obtain ⟨_, ⟨V, hV, rfl⟩, hx, -⟩ := T.left.obj.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ x) isOpen_univ
     exact ⟨⟨⟨V, hV⟩⟩, ⟨x, hx⟩, rfl⟩
@@ -150,14 +156,14 @@ theorem BigSite.affineOpenHypercover_sieve₀_mem (T : B.category) :
 theorem BigSite.isAffine_affineOpenHypercover_X (T : B.category)
     (i : (B.affineOpenHypercover T).I₀) :
     IsAffine ((B.affineOpenHypercover T).X i).left.obj :=
-  i.down.2
+  i.down.property
 
 /-- **The coverings of an object by affine objects are cofinal among all its coverings.** Given
 a covering, cover each of its members by its affine opens; the composite family is a covering
 by affine objects refining the given one, by the transitivity axiom of a Grothendieck topology. -/
 def BigSite.affineCoveringSystem (V : B.category) :
     Stacks.Cohomology.CofinalCoveringSystem B.topology V where
-  cov 𝒰 := 𝒰.sieve₀ ∈ B.topology V ∧ ∀ i, IsAffine (𝒰.X i).left.obj
+  cov := {𝒰 | 𝒰.sieve₀ ∈ B.topology V ∧ ∀ i, IsAffine (𝒰.X i).left.obj}
   isCover _ h := h.1
   cofinal 𝒰 h𝒰 := by
     let 𝒱 := fun i : 𝒰.I₀ ↦ B.affineOpenHypercover (𝒰.X i)

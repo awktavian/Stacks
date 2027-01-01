@@ -86,7 +86,7 @@ theorem exists_mem_polyGradingOne_notMem [Infinite k] {ι : Type v} [Finite ι]
   obtain ⟨w, hw⟩ := Submodule.exists_forall_notMem_of_forall_ne_top p hne
   have hgen : (w : MvPolynomial (Fin (n + 1)) k) ∉ (genericPoint k n).asHomogeneousIdeal :=
     hw none
-  exact ⟨w.1, w.2, fun h0 ↦ hgen (h0 ▸ HomogeneousIdeal.mem_iff.mp (Submodule.zero_mem _)),
+  exact ⟨w.val, w.property, fun h0 ↦ hgen (h0 ▸ HomogeneousIdeal.mem_iff.mp (Submodule.zero_mem _)),
     fun j ↦ hw (some j)⟩
 
 /-! ### The hyperplane section of a coherent module -/
@@ -116,7 +116,7 @@ theorem exists_homogeneousSection_nonvanishing [Infinite k]
   have : Finite (Stacks.Divisors.associatedPoints F) := (finite_associatedPoints k n F).to_subtype
   obtain ⟨f, hf, hf0, hfx⟩ :=
     exists_mem_polyGradingOne_notMem k n
-      (fun x : Stacks.Divisors.associatedPoints F => x.1)
+      (fun x : Stacks.Divisors.associatedPoints F => x.val)
   have key := fun (x : ProjectiveSpectrum _) (hx : f ∉ x.asHomogeneousIdeal) ↦
     basicOpen_le_nonvanishingOpen_homogeneousSection (polyGrading k n) f hf
       ((ProjectiveSpectrum.mem_basicOpen (polyGrading k n) f x).mpr hx)

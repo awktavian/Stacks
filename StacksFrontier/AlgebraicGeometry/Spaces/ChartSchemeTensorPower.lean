@@ -23,6 +23,10 @@ space `h_U` to the Zariski site of the underlying scheme, where they become the 
 * `AlgebraicGeometry.Space.modulePullbackNatTensorPowIso`: `f^*(𝓛^{⊗ n}) ≅ (f^*𝓛)^{⊗ n}`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -41,33 +45,40 @@ spaces and an `𝒪_Y`-module `𝓛`, `f^*(𝓛^{⊗ n}) ≅ (f^*𝓛)^{⊗ n}`,
 comparison `f^*𝒪_Y ≅ 𝒪_X`. -/
 def modulePullbackNatTensorPowIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS Y.1 Y.2).obj (structureRingPresheaf_isSheaf B S hS Y.1 Y.2))) :
+      (structureSheaf B S hS Y.obj Y.property).obj
+          (structureRingPresheaf_isSheaf B S hS Y.obj Y.property))) :
     (n : ℕ) → (modulePullback B S hS f).obj (natTensorPow (C := SheafOfModules.{u}
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Y.1 Y.2).obj (structureRingPresheaf_isSheaf B S hS Y.1 Y.2))) L n) ≅
+        (structureSheaf B S hS Y.obj Y.property).obj
+            (structureRingPresheaf_isSheaf B S hS Y.obj Y.property))) L n) ≅
       natTensorPow (C := SheafOfModules.{u}
           (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2)))
+        (structureSheaf B S hS X.obj X.property).obj
+            (structureRingPresheaf_isSheaf B S hS X.obj X.property)))
         ((modulePullback B S hS f).obj L) n
   | 0 => (modulePullback B S hS f).mapIso
-        (AlgebraicGeometry.SheafOfModules.unitIso _ (structureRingPresheaf_isSheaf B S hS Y.1 Y.2))
+        (AlgebraicGeometry.SheafOfModules.unitIso _
+            (structureRingPresheaf_isSheaf B S hS Y.obj Y.property))
             ≪≫
       (Stacks.Sheaves.RingedToposModules.pullbackModulesObjUnitIso
         (smallEtaleRingedToposModulesHom B S hS f)).symm ≪≫
-      (AlgebraicGeometry.SheafOfModules.unitIso _ (structureRingPresheaf_isSheaf B S hS X.1
-          X.2)).symm
+      (AlgebraicGeometry.SheafOfModules.unitIso _ (structureRingPresheaf_isSheaf B S hS X.obj
+          X.property)).symm
   | n + 1 => (modulePullback B S hS f).mapIso
-        (AlgebraicGeometry.SheafOfModules.tensorIso _ (structureRingPresheaf_isSheaf B S hS Y.1 Y.2)
+        (AlgebraicGeometry.SheafOfModules.tensorIso _
+            (structureRingPresheaf_isSheaf B S hS Y.obj Y.property)
           (natTensorPow L n) L) ≪≫
       (Stacks.SheafOfModules.pullbackTensorIso
         (smallEtaleRingedToposModulesHom B S hS f)).app
           (natTensorPow (C := SheafOfModules.{u}
               (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-            (structureSheaf B S hS Y.1 Y.2).obj (structureRingPresheaf_isSheaf B S hS Y.1 Y.2))) L
+            (structureSheaf B S hS Y.obj Y.property).obj
+                (structureRingPresheaf_isSheaf B S hS Y.obj Y.property))) L
                 n, L) ≪≫
       ((Stacks.SheafOfModules.Tensor.sheafTensor _).mapIso
         (modulePullbackNatTensorPowIso f L n)).app ((modulePullback B S hS f).obj L) ≪≫
-      (AlgebraicGeometry.SheafOfModules.tensorIso _ (structureRingPresheaf_isSheaf B S hS X.1 X.2)
+      (AlgebraicGeometry.SheafOfModules.tensorIso _
+          (structureRingPresheaf_isSheaf B S hS X.obj X.property)
         _ _).symm
 
 section Represented
@@ -144,29 +155,33 @@ end Represented
 /-- Every tensor power of an invertible module on an algebraic space is invertible. -/
 private theorem isInvertible_natTensorPow {X : AlgebraicSpaces B S hS}
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2)))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) M] (k : ℕ) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2)
+      (structureSheaf B S hS X.obj X.property).obj
+          (structureRingPresheaf_isSheaf B S hS X.obj X.property)))
+    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) M] (k : ℕ) :
+    AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property)
       (natTensorPow (C := SheafOfModules.{u}
           (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2))) M k) :=
+        (structureSheaf B S hS X.obj X.property).obj
+            (structureRingPresheaf_isSheaf B S hS X.obj X.property))) M k) :=
   inferInstanceAs (AlgebraicGeometry.SheafOfModules.IsInvertible _ _
-    (AlgebraicGeometry.SheafOfModules.tensorPow (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) M (k : ℤ)))
+    (AlgebraicGeometry.SheafOfModules.tensorPow (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) M (k : ℤ)))
 
 /-- Every tensor power of an invertible module on an algebraic space is quasi-coherent: it is
 invertible, hence finite locally free (Stacks 0B8Q). -/
 theorem isQuasicoherentOnSite_natTensorPow_of_isInvertible {X : AlgebraicSpaces B S hS}
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2)))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) M] (k : ℕ) :
+      (structureSheaf B S hS X.obj X.property).obj
+          (structureRingPresheaf_isSheaf B S hS X.obj X.property)))
+    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) M] (k : ℕ) :
     SheafOfModules.IsQuasicoherentOnSite
       (natTensorPow (C := SheafOfModules.{u}
           (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2))) M k) :=
+        (structureSheaf B S hS X.obj X.property).obj
+            (structureRingPresheaf_isSheaf B S hS X.obj X.property))) M k) :=
   isQuasicoherentOnSite_of_isInvertible B S hS X _
     (isInvertible_natTensorPow M k)
 
@@ -174,18 +189,21 @@ theorem isQuasicoherentOnSite_natTensorPow_of_isInvertible {X : AlgebraicSpaces 
 invertible, hence finite locally free (Stacks 0B8Q), hence of finite presentation. -/
 theorem isFiniteTypeOnSite_natTensorPow {X : AlgebraicSpaces B S hS}
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2)))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) M] (k : ℕ) :
+      (structureSheaf B S hS X.obj X.property).obj
+          (structureRingPresheaf_isSheaf B S hS X.obj X.property)))
+    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) M] (k : ℕ) :
     SheafOfModules.IsFiniteTypeOnSite
       (natTensorPow (C := SheafOfModules.{u}
           (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2))) M
+        (structureSheaf B S hS X.obj X.property).obj
+            (structureRingPresheaf_isSheaf B S hS X.obj X.property))) M
             k) := by
   have hfree := (isFiniteLocallyFreeOfRank_one_of_isInvertible B S hS X
     (natTensorPow (C := SheafOfModules.{u}
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2))) M k)
+        (structureSheaf B S hS X.obj X.property).obj
+            (structureRingPresheaf_isSheaf B S hS X.obj X.property))) M k)
     (isInvertible_natTensorPow M k)).isFiniteLocallyFreeOnSite
   have hfp := SheafOfModules.isFinitePresentationOnSite_of_isFiniteLocallyFreeOnSite hfree
   exact ⟨fun U => by
@@ -218,10 +236,11 @@ quasi-coherent `𝒪_W`-module corresponding to `w^*(𝓛^{⊗ n})` is the `n`th
 change of `𝓛` to `U`. -/
 def natTensorPowIsoChartSchemeTarget {Z : AlgebraicSpaces B S hS}
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.1 Z.2).obj
-      (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L]
-    {U : BigFppfOver B S hS} (w : yoneda.obj U ⟶ Z.1)
+      (structureSheaf B S hS Z.obj Z.property).obj
+          (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)))
+    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.obj Z.property).obj
+      (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L]
+    {U : BigFppfOver B S hS} (w : yoneda.obj U ⟶ Z.obj)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (structureSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).obj
       (structureRingPresheaf_isSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
@@ -234,7 +253,8 @@ def natTensorPowIsoChartSchemeTarget {Z : AlgebraicSpaces B S hS}
         (baseChangeModule B S hS L U w) n ≅
       chartSchemeTarget (𝓕 := natTensorPow (C := SheafOfModules.{u}
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-          (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L n)
+          (structureSheaf B S hS Z.obj Z.property).obj
+              (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L n)
         (h𝓕 := isQuasicoherentOnSite_natTensorPow_of_isInvertible L n) w :=
   (restrictToChartSchemeNatTensorPowIso U ((modulePullback B S hS (chartSpaceMap w)).obj L)
       (isQuasicoherentOnSite_of_isInvertible B S hS _ _

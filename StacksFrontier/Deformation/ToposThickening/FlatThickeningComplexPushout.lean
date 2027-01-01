@@ -38,7 +38,7 @@ module is `h^*ℱ'₂`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
@@ -46,8 +46,8 @@ universe v u v₂ u₂ w vB uB wB vB' uB' wB'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w}}
-  {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w}}
+  {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -122,8 +122,9 @@ theorem isIso_of_rightExact_comparison {A B C : 𝒜} (a : A ⟶ B) (q : B ⟶ C
   have : Epi q := ⟨fun g₁ g₂ h ↦ Cofork.IsColimit.hom_ext hq h⟩
   have hcok : IsColimit (CokernelCofork.ofπ q hz) :=
     CokernelCofork.IsColimit.ofπ' _ _ fun {T} g hg ↦
-      ⟨(CokernelCofork.IsColimit.desc' hq g (by rw [← ha₀, Category.assoc, hg, comp_zero])).1,
-        (CokernelCofork.IsColimit.desc' hq g (by rw [← ha₀, Category.assoc, hg, comp_zero])).2⟩
+      ⟨(CokernelCofork.IsColimit.desc' hq g (by rw [← ha₀, Category.assoc, hg, comp_zero])).val,
+        (CokernelCofork.IsColimit.desc' hq g
+            (by rw [← ha₀, Category.assoc, hg, comp_zero])).property⟩
   have hT : (ShortComplex.mk a₀ q hz).ShortExact :=
     { exact := ShortComplex.exact_of_g_is_cokernel _ hcok
       mono_f := inferInstance
@@ -286,7 +287,7 @@ noncomputable def secondExtension :
 
 /-- The canonical action map of the extension attached to `ℱ'₂` is the identity. -/
 theorem secondExtension_actionMap :
-    (extensionActionMap D.upper.lower.second D.secondExtension).1 = 𝟙 _ :=
+    (extensionActionMap D.upper.lower.second D.secondExtension).val = 𝟙 _ :=
   D.secondLift.extensionActionMap_fixedActionExtension D.i₂ D.t₂ D.f D.f₂ D.upper.lower.second
     D.lower.lower.second D.restrict₂ D.F D.isStrictPullbackIdealMap₂ D.isFlat_reducedBaseModule₂
 
@@ -294,14 +295,12 @@ theorem secondExtension_actionMap :
 theorem secondExtension_f_tmul (U : Y.Cᵒᵖ) (b : D.upper.lower.second.I.val.obj U)
     (x : D.secondExtension.Z.left.val.obj U) :
     D.secondExtension.f.val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
           (PresheafOfModules.tensorObj D.upper.lower.second.I.val D.F.val)).app U
           (b ⊗ₜ[(baseRing i).obj.obj U] D.secondExtension.g.val.app U x)) =
       (show (Stacks.SheafOfModules.Tensor.ringSheaf D.upper.lower.O₂).obj.obj U from
         D.upper.lower.second.incl.val.app U b) • x := by
-  have h := (extensionActionMap D.upper.lower.second D.secondExtension).2 U b x
+  have h := (extensionActionMap D.upper.lower.second D.secondExtension).property U b x
   rwa [D.secondExtension_actionMap] at h
 
 /-- The map `I₂ ⊗ ℱ ⟶ I₁ ⊗ ℱ` of kernel modules induced by the morphism `h` of thickenings, read
@@ -390,9 +389,7 @@ theorem pushout_smul_eq_zero (U : Y.Cᵒᵖ) (a : D.upper.lower.O₂.obj.obj U)
       (tensorSheaf_map_unit_tmul (baseRing i) D.upper.idealMap₂₁ (Opposite.op V) b _)).trans ?_
     rw [hzero]
     refine (congrArg (fun z ↦ inr.val.app (Opposite.op V)
-      (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
         (PresheafOfModules.tensorObj D.upper.lower.first.I.val D.F.val)).app (Opposite.op V) z))
       (TensorProduct.zero_tmul _ _)).trans ?_
     exact (congrArg (inr.val.app (Opposite.op V)) (map_zero _)).trans (map_zero _)
@@ -512,7 +509,7 @@ theorem kernelMap₃₂_comp_f_comp_eq_zero
       ((structureRestrict D.i₂).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
           D.F).obj D.upper.lower.second.I)) 0)
-    (hE : (extensionActionMap D.upper.lower.second E).1 = 𝟙 _)
+    (hE : (extensionActionMap D.upper.lower.second E).val = 𝟙 _)
     {M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)}
     (φ : E.Z.left ⟶ (SheafOfModules.restrictScalars D.upper.lower.ringMapH).obj M) :
     D.kernelMap₃₂ ≫ E.f ≫ φ = 0 := by
@@ -521,7 +518,8 @@ theorem kernelMap₃₂_comp_f_comp_eq_zero
   have : Presheaf.IsLocallySurjective Y.J p := sheafModule_epi_locallySurjective E.g
   refine tensorSheaf_restrict_hom_ext_of_locallySurjective (baseRing i)
     ((sheafCompose Y.J (forget₂ CommRingCat RingCat)).map D.i₂.fSharp) p fun U c y ↦ ?_
-  have hEf := (extensionActionMap D.upper.lower.second E).2 U (D.upper.idealMap₃₂.val.app U c) y
+  have hEf :=
+    (extensionActionMap D.upper.lower.second E).property U (D.upper.idealMap₃₂.val.app U c) y
   rw [hE] at hEf
   have hc : D.upper.fSharp₃.hom.app U (D.upper.third.incl.val.app U c) = 0 :=
     (D.upper.third.kernel U _).2 ⟨c, rfl⟩
@@ -581,8 +579,8 @@ variable (D : FlatThickeningComplexSituation i t)
 
 /-- The counit of `h^* ⊣ h_*` is an isomorphism. -/
 instance isIso_adjH_counit : IsIso D.adjH.counit := by
-  haveI := D.restrictScalarsHFullyFaithful.full
-  haveI := D.restrictScalarsHFullyFaithful.faithful
+  have := D.restrictScalarsHFullyFaithful.full
+  have := D.restrictScalarsHFullyFaithful.faithful
   exact D.adjH.counit_isIso_of_R_fully_faithful
 
 omit [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify X.J AddCommGrpCat.{w}] in
@@ -615,7 +613,7 @@ theorem map_kernelMap₃₂_comp_map_f (E : Abelian.YonedaExtension ((structureR
       ((structureRestrict D.i₂).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
           D.F).obj D.upper.lower.second.I)) 0)
-    (hE : (extensionActionMap D.upper.lower.second E).1 = 𝟙 _) :
+    (hE : (extensionActionMap D.upper.lower.second E).val = 𝟙 _) :
     (pullbackModules D.h.toRingedToposModulesHom).map D.kernelMap₃₂ ≫
       (pullbackModules D.h.toRingedToposModulesHom).map E.f = 0 := by
   have : (pullbackModules D.h.toRingedToposModulesHom).IsLeftAdjoint := D.adjH.isLeftAdjoint
@@ -663,7 +661,7 @@ theorem comp_map_f_eq_zero
       ((structureRestrict D.i₂).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
           D.F).obj D.upper.lower.second.I)) 0)
-    (hE : (extensionActionMap D.upper.lower.second E).1 = 𝟙 _)
+    (hE : (extensionActionMap D.upper.lower.second E).val = 𝟙 _)
     {Z : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)}
     (z : Z ⟶ (pullbackModules D.h.toRingedToposModulesHom).obj
       ((structureRestrict D.i₂).obj
@@ -707,7 +705,7 @@ theorem isIso_adjH_homEquiv_symm
       ((structureRestrict D.i₂).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
           D.F).obj D.upper.lower.second.I)) 0)
-    (hE : (extensionActionMap D.upper.lower.second E).1 = 𝟙 _)
+    (hE : (extensionActionMap D.upper.lower.second E).val = 𝟙 _)
     (P : Abelian.YonedaExtension ((structureRestrict i).obj D.F)
       ((structureRestrict i).obj (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
         D.F).obj D.upper.lower.first.I)) 0)
@@ -798,7 +796,7 @@ theorem pushoutInclusion_comp_g' :
 
 /-- **The canonical action of `I₁` on the descended pushout is the identity.** -/
 theorem pushoutDescent_actionMap :
-    (extensionActionMap D.upper.lower.first D.pushoutDescent).1 = 𝟙 _ := by
+    (extensionActionMap D.upper.lower.first D.pushoutDescent).val = 𝟙 _ := by
   have hnat := (extensionActionMap_comp_of_hom D.upper.lower.second D.secondExtension
     (D.upper.lower.restrictedExtension D.pushoutDescent)
     (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj D.F).map

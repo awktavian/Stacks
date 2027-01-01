@@ -47,16 +47,16 @@ theorem IntegralComponentRule.extendCycleGroup_comp_of_presentation
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C p (k + 1 + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1 + 1)).1 x) (z : Z) :
-    (R₂.extendCycleGroup (R₁.extendCycleGroup α)).1 z =
-      ∑ᶠ j : J, n j * (R₂.extendCycleGroup (R₁.cycle (W j) (hW j) (hDim j))).1 z := by
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1 + 1)).val x) (z : Z) :
+    (R₂.extendCycleGroup (R₁.extendCycleGroup α)).val z =
+      ∑ᶠ j : J, n j * (R₂.extendCycleGroup (R₁.cycle (W j) (hW j) (hDim j))).val z := by
   set D : J → CycleGroup C q (k + 1) := fun j ↦ n j • R₁.cycle (W j) (hW j) (hDim j)
-  have hsupp (j : J) : Function.support (D j).1 ⊆ g.base ⁻¹' ((W j).support : Set X) :=
+  have hsupp (j : J) : Function.support (D j).val ⊆ g.base ⁻¹' ((W j).support : Set X) :=
     fun _ hy ↦ R₁.support_subset (W j) (hW j) (hDim j) (right_ne_zero_of_mul hy)
   rw [R₂.extendCycleGroup_finsum D _ (hLocal.preimage_continuous g.continuous) hsupp _
     (R₁.extendCycleGroup_apply_of_presentation W hW hDim hLocal n α hα) z]
-  exact finsum_congr fun j ↦ congrArg (·.1 z) (map_zsmul R₂.extendCycleGroup (n j) _)
+  exact finsum_congr fun j ↦ congrArg (·.val z) (map_zsmul R₂.extendCycleGroup (n j) _)
 
 end Stacks.Chow
 

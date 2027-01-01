@@ -37,8 +37,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 isomorphism. -/
 noncomputable def toIsoChartSymm {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {T₀ : BigFppfOver B S hS}
     (e : F ≅ yoneda.obj T₀) (Y : SmallEtale B S hS F) : Y ⟶ isoChart B S hS e.symm :=
-  ObjectProperty.homMk (CostructuredArrow.homMk (yoneda.preimage (Y.1.hom ≫ e.hom)) (by
-    change yoneda.map (yoneda.preimage (Y.1.hom ≫ e.hom)) ≫ e.inv = Y.1.hom
+  ObjectProperty.homMk (CostructuredArrow.homMk (yoneda.preimage (Y.obj.hom ≫ e.hom)) (by
+    change yoneda.map (yoneda.preimage (Y.obj.hom ≫ e.hom)) ≫ e.inv = Y.obj.hom
     simp))
 
 /-- Any two morphisms to the chart `AlgebraicGeometry.Space.isoChart` agree. -/
@@ -48,7 +48,7 @@ theorem hom_isoChart_ext {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {T₀ : Big
   apply ObjectProperty.hom_ext
   apply CostructuredArrow.hom_ext
   apply yoneda.map_injective
-  exact (cancel_mono e.inv).1
+  exact (Iso.cancel_iso_inv_right _ _ e).1
     ((CostructuredArrow.w a.hom).trans (CostructuredArrow.w b.hom).symm)
 
 /-- Restricting a section over the chart `AlgebraicGeometry.Space.isoChart` to the charts is
@@ -79,25 +79,25 @@ noncomputable def isoChartSymmSection {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
 quasi-coherent module over an affine chart of an affine algebraic space is a finite linear
 combination of restrictions of global sections. -/
 theorem exists_sum_smul_sections_eval_of_isAffineSpace {V : AlgebraicSpaces B S hS}
-    (hV : IsAffineSpace B S hS V.1) (F : Modules.{u, u} B S hS V.1 V.2)
-    (hF : F.IsQuasicoherentOnSite) (A : SmallEtale B S hS V.1)
-    (hA : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS V.1).obj A)))
+    (hV : IsAffineSpace B S hS V.obj) (F : Modules.{u, u} B S hS V.obj V.property)
+    (hF : F.IsQuasicoherentOnSite) (A : SmallEtale B S hS V.obj)
+    (hA : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS V.obj).obj A)))
     (y : F.val.obj (op A)) :
     ∃ (n : ℕ) (m : Fin n → F.val.sections)
       (a : Fin n → (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS V.1 V.2).O).obj.obj (op A)),
+        (smallEtaleRingedSite B S hS V.obj V.property).O).obj.obj (op A)),
       y = ∑ i, a i • (m i).eval (op A) := by
   obtain ⟨T₀, hT₀, ⟨e⟩⟩ := hV
-  have hcart := (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS V.1 V.2 F).1 hF
+  have hcart := (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS V.obj V.property F).1 hF
   set f := toIsoChartSymm B S hS e A
   have hbij := hcart (isoChart B S hS e.symm) A hT₀ hA f
   have hspan := (chartBaseChange_surjective_iff_span_eq_top F f).1 hbij.2
-  have hy : y ∈ Submodule.span (chartRing B S hS V.1 V.2 A)
+  have hy : y ∈ Submodule.span (chartRing B S hS V.obj V.property A)
       (Set.range fun x : F.val.obj (op (isoChart B S hS e.symm)) => chartRestrictLinear F f x) := by
     rw [hspan]; trivial
   obtain ⟨n, c, g, hg⟩ := Submodule.mem_span_set'.1 hy
-  choose x hx using fun i => (g i).2
-  refine ⟨n, fun i => isoChartSymmSection B S hS V.2 e F (x i), c, ?_⟩
+  choose x hx using fun i => (g i).property
+  refine ⟨n, fun i => isoChartSymmSection B S hS V.property e F (x i), c, ?_⟩
   rw [← hg]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [← hx i]

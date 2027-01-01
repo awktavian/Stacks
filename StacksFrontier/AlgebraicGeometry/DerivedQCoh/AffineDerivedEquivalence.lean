@@ -191,7 +191,7 @@ theorem isZero_of_isZero_derivedGlobalSectionsQuasicoherent_obj
     (DerivedCategory.homologyFunctor (Spec R).Modules n).mapIso e.symm ≪≫
       (DerivedCategory.homologyFunctorFactors (Spec R).Modules n).app K
   have hK : ∀ n : ℤ, (K.homology n).IsQuasicoherent := fun n =>
-    (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso (eHom n) (Z.2 n)
+    (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso (eHom n) (Z.property n)
   -- `RΓ(Q K) = 0`
   have hRΓ : IsZero ((derivedGlobalSectionsOver (𝟙 (Spec R))).obj (DerivedCategory.Q.obj K)) :=
     IsZero.of_iso hZ ((derivedGlobalSectionsOver (𝟙 (Spec R))).mapIso e)

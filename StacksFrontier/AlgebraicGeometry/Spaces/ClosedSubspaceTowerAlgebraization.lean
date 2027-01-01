@@ -93,12 +93,12 @@ theorem exists_isClosedImmersion_adicFibre_iso [IsNoetherianRing A] [IsAdicCompl
   let C : ℕ → ClosedSubspaces B (Spec (.of A)) hS X := fun n =>
     ⟨Subfunctor.range (j n ≫ p n),
       isClosedSubspace_range_of_isClosedImmersion B (Spec (.of A)) hS _ (hZ n) (hkk n)⟩
-  have hD : ∀ n, (adicFibreSubspace A I B hS hSn Xs fX n).1 = Subfunctor.range (p n) := fun n =>
+  have hD : ∀ n, (adicFibreSubspace A I B hS hSn Xs fX n).val = Subfunctor.range (p n) := fun n =>
     (range_adicFibre_fst A I B hS hSn fX n).symm
   have hinj : ∀ {F G : (BigFppfOver B (Spec (.of A)) hS)ᵒᵖ ⥤ Type u} (g : F ⟶ G) [Mono g] T,
       Function.Injective (g.app T) := fun g _ T =>
     (mono_iff_injective (g.app T)).1 ((NatTrans.mono_iff_mono_app g).1 inferInstance T)
-  have hCD : ∀ n, (C n).1 = (C (n + 1)).1 ⊓ Subfunctor.range (p n) := by
+  have hCD : ∀ n, (C n).val = (C (n + 1)).val ⊓ Subfunctor.range (p n) := by
     intro n
     refine le_antisymm (le_inf ?_ ?_) ?_
     · rintro T _ ⟨z, rfl⟩
@@ -117,9 +117,9 @@ theorem exists_isClosedImmersion_adicFibre_iso [IsNoetherianRing A] [IsAdicCompl
       change (p n).app T ((j n).app T z) = x
       rw [show (j n).app T z = y from hz2]
       exact hy
-  have hC0 : IsProper B (Spec (.of A)) hS ((C 0).1.ι ≫ f.hom) := by
+  have hC0 : IsProper B (Spec (.of A)) hS ((C 0).val.ι ≫ f.hom) := by
     have : Mono (j 0 ≫ p 0) := mono_of_isClosedImmersion B (Spec (.of A)) hS _ (hkk 0)
-    have heq : (C 0).1.ι ≫ f.hom = (rangeIsoOfMono B (Spec (.of A)) hS (j 0 ≫ p 0)).inv ≫
+    have heq : (C 0).val.ι ≫ f.hom = (rangeIsoOfMono B (Spec (.of A)) hS (j 0 ≫ p 0)).inv ≫
         ((j 0 ≫ pullback.snd fX (yoneda.map (adicThickeningMap A I B hS hSn 0))) ≫
           yoneda.map (adicThickeningMap A I B hS hSn 0)) := by
       rw [← rangeIsoOfMono_inv_comp B (Spec (.of A)) hS (j 0 ≫ p 0)]
@@ -127,22 +127,23 @@ theorem exists_isClosedImmersion_adicFibre_iso [IsNoetherianRing A] [IsAdicCompl
       exact congrArg (fun m => (rangeIsoOfMono B (Spec (.of A)) hS (j 0 ≫ p 0)).inv ≫ j 0 ≫ m)
         pullback.condition
     rw [heq]
-    refine isProper_comp' B (Spec (.of A)) hS _ _ (hZ 0) (schemeSpace (baseObject A B hS)).2
+    refine isProper_comp' B (Spec (.of A)) hS _ _ (hZ 0) (schemeSpace (baseObject A B hS)).property
       (isProper_of_isIso B (Spec (.of A)) hS _) ?_
     exact isProper_comp' B (Spec (.of A)) hS _ _
-      (isAlgebraicSpace_yoneda B (Spec (.of A)) hS _) (schemeSpace (baseObject A B hS)).2 hprop
+      (isAlgebraicSpace_yoneda B (Spec (.of A)) hS _) (schemeSpace
+          (baseObject A B hS)).property hprop
       (isProper_of_isClosedImmersion B (Spec (.of A)) hS
-        (isAlgebraicSpace_yoneda B (Spec (.of A)) hS _) (schemeSpace (baseObject A B hS)).2 _
+        (isAlgebraicSpace_yoneda B (Spec (.of A)) hS _) (schemeSpace (baseObject A B hS)).property _
         (hth 0))
   obtain ⟨W, hWC, hWp⟩ := exists_closedSubspace_inf_adicFibreSubspace_eq A I B hS hSn Xs f hft
-    hsep C (fun n => (hCD n).trans (congrArg ((C (n + 1)).1 ⊓ ·) (hD n).symm)) hC0
-  have hCW : ∀ n, (C n).1 = W.1 ⊓ Subfunctor.range (p n) := fun n =>
-    (hWC n).symm.trans (congrArg (W.1 ⊓ ·) (hD n))
-  let i : W.1.toFunctor ⟶ X := W.1.ι
-  have : Mono i := mono_of_isClosedImmersion B (Spec (.of A)) hS _ W.2.2
-  have hle : ∀ n, Subfunctor.range (j n ≫ p n) ≤ W.1 := fun n =>
+    hsep C (fun n => (hCD n).trans (congrArg ((C (n + 1)).val ⊓ ·) (hD n).symm)) hC0
+  have hCW : ∀ n, (C n).val = W.val ⊓ Subfunctor.range (p n) := fun n =>
+    (hWC n).symm.trans (congrArg (W.val ⊓ ·) (hD n))
+  let i : W.val.toFunctor ⟶ X := W.val.ι
+  have : Mono i := mono_of_isClosedImmersion B (Spec (.of A)) hS _ W.property.2
+  have hle : ∀ n, Subfunctor.range (j n ≫ p n) ≤ W.val := fun n =>
     (hCW n).le.trans inf_le_left
-  let ℓ : ∀ n, Z n ⟶ W.1.toFunctor := fun n => Subfunctor.lift (j n ≫ p n) (hle n)
+  let ℓ : ∀ n, Z n ⟶ W.val.toFunctor := fun n => Subfunctor.lift (j n ≫ p n) (hle n)
   have hℓ : ∀ n, ℓ n ≫ i = j n ≫ p n := fun n => Subfunctor.lift_ι _ _
   let u : ∀ n, Z n ⟶ adicFibre A I B hS hSn (i ≫ fX) n := fun n =>
     pullback.lift (ℓ n) (j n ≫ pullback.snd fX (yoneda.map (adicThickeningMap A I B hS hSn n)))
@@ -169,16 +170,17 @@ theorem exists_isClosedImmersion_adicFibre_iso [IsNoetherianRing A] [IsAdicCompl
   have hrange : ∀ n, Subfunctor.range (w n) ≤ Subfunctor.range (j n) := by
     intro n T _ ⟨y, hy⟩
     subst hy
-    have hmem : (p n).app T ((w n).app T y) ∈ (C n).1.obj T := by
+    have hmem : (p n).app T ((w n).app T y) ∈ (C n).val.obj T := by
       rw [hCW n]
       refine ⟨?_, ⟨(w n).app T y, rfl⟩⟩
       have h := congrArg (fun m => m.app T y)
         (adicFibreMap_fst A I B hS hSn i (rfl : i ≫ fX = i ≫ fX) n)
       simp only [NatTrans.comp_app_apply] at h
       change (pullback.fst fX (yoneda.map (adicThickeningMap A I B hS hSn n))).app T
-        ((w n).app T y) ∈ W.1.obj T
+        ((w n).app T y) ∈ W.val.obj T
       rw [h]
-      exact ((pullback.fst (i ≫ fX) (yoneda.map (adicThickeningMap A I B hS hSn n))).app T y).2
+      exact ((pullback.fst (i ≫ fX) (yoneda.map (adicThickeningMap A I B hS hSn n))).app T
+          y).property
     obtain ⟨z, hz⟩ := hmem
     exact ⟨z, hinj (p n) T hz⟩
   let v : ∀ n, adicFibre A I B hS hSn (i ≫ fX) n ⟶ Z n := fun n =>
@@ -193,7 +195,7 @@ theorem exists_isClosedImmersion_adicFibre_iso [IsNoetherianRing A] [IsAdicCompl
       inv_hom_id := by
         have := hwm n
         exact (cancel_mono (w n)).1 (by rw [Category.assoc, huw n, hvj n, Category.id_comp]) }
-  refine ⟨W.1.toFunctor, W.2.1, i, W.2.2, hWp, e, huw, fun n => ?_⟩
+  refine ⟨W.val.toFunctor, W.property.1, i, W.property.2, hWp, e, huw, fun n => ?_⟩
   have := hwm (n + 1)
   refine (cancel_mono (w (n + 1))).1 ?_
   change t n ≫ u (n + 1) ≫ w (n + 1) = (u n ≫ adicFibreSucc A I B hS hSn (i ≫ fX) n) ≫ w (n + 1)

@@ -61,6 +61,9 @@ complexes exhausts the heartbeat budget; named, the declaration elaborates in se
 * [The Stacks Project, Tag 03CZ](https://stacks.math.columbia.edu/tag/03CZ)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -78,12 +81,16 @@ variable {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   {O O' : Sheaf J CommRingCat.{u}}
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The pullback of sheaves of modules along a change of coefficient rings is additive. The
 instance `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos_additive` is not found by search
 at this spelling, so it is named here. -/
-instance additive_pullbackTopos_coefficientChange (α : O ⟶ O') :
+theorem additive_pullbackTopos_coefficientChange (α : O ⟶ O') :
     (RingedToposSiteHom.coefficientChange.{u, u, u} J α).pullbackTopos.Additive :=
   RingedToposSiteHom.pullbackTopos_additive _
+
+attribute [local instance]
+  Stacks.Cohomology.CoefficientChange.additive_pullbackTopos_coefficientChange
 
 /-- **The pullback of sheaves of modules along a change of coefficient rings is extension of
 scalars.** The pushforward along a coefficient change is restriction of scalars along it, by

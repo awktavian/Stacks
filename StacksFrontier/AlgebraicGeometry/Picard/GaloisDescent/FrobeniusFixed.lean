@@ -63,7 +63,7 @@ theorem galoisFixed_of_frobenius_fixed (X : Over (Spec (.of k))) [CompactSpace X
     x ∈ galoisFixedClasses k K X := by
   let := galoisPicardAction k K X
   intro τ
-  show τ • x = x
+  change τ • x = x
   obtain ⟨E, hE, p, y, hp₁, hp₂, hpy⟩ := exists_finiteSubextension_schemePullbackClass_eq X x
   have hle := fixingSubgroup_le_stabilizer_galoisPicardAction X E p hp₁ hp₂ y
   rw [hpy] at hle
@@ -72,22 +72,22 @@ theorem galoisFixed_of_frobenius_fixed (X : Over (Spec (.of k))) [CompactSpace X
   have hFx : F ∈ MulAction.stabilizer (K ≃ₐ[k] K) x := hx
   obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow k E).2
     (τ.restrictNormal E)
-  have hρ : F ^ (-(n.1 : ℤ)) * τ ∈ E.fixingSubgroup := by
-    have hres : AlgEquiv.restrictNormalHom E (F ^ (-(n.1 : ℤ)) * τ) = 1 := by
+  have hρ : F ^ (-(n.val : ℤ)) * τ ∈ E.fixingSubgroup := by
+    have hres : AlgEquiv.restrictNormalHom E (F ^ (-(n.val : ℤ)) * τ) = 1 := by
       rw [map_mul, map_zpow]
-      show (F.restrictNormal E) ^ (-(n.1 : ℤ)) * τ.restrictNormal E = 1
+      change (F.restrictNormal E) ^ (-(n.val : ℤ)) * τ.restrictNormal E = 1
       rw [restrictNormal_frobeniusAlgEquivOfAlgebraic, ← hn, zpow_neg, zpow_natCast,
         inv_mul_cancel]
     rw [IntermediateField.mem_fixingSubgroup_iff]
     intro e he
-    have h1 := AlgEquiv.restrictNormal_commutes (F ^ (-(n.1 : ℤ)) * τ) E ⟨e, he⟩
-    have h2 : (F ^ (-(n.1 : ℤ)) * τ).restrictNormal E = 1 := hres
+    have h1 := AlgEquiv.restrictNormal_commutes (F ^ (-(n.val : ℤ)) * τ) E ⟨e, he⟩
+    have h2 : (F ^ (-(n.val : ℤ)) * τ).restrictNormal E = 1 := hres
     rw [h2] at h1
     simpa using h1.symm
   have hmem : τ ∈ MulAction.stabilizer (K ≃ₐ[k] K) x := by
-    have h1 : F ^ (n.1 : ℤ) ∈ MulAction.stabilizer (K ≃ₐ[k] K) x := zpow_mem hFx _
+    have h1 : F ^ (n.val : ℤ) ∈ MulAction.stabilizer (K ≃ₐ[k] K) x := zpow_mem hFx _
     have h2 := hle hρ
-    have : τ = F ^ (n.1 : ℤ) * (F ^ (-(n.1 : ℤ)) * τ) := by group
+    have : τ = F ^ (n.val : ℤ) * (F ^ (-(n.val : ℤ)) * τ) := by group
     rw [this]
     exact mul_mem h1 h2
   exact hmem

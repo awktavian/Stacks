@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import StacksFrontier.AlgebraicGeometry.Properties.Normal
 public import StacksFrontier.RingTheory.DiscreteValuationRing.TFAE
 public import StacksFrontier.RingTheory.Serre.Defs
@@ -105,26 +106,26 @@ theorem exists_isUnit_of_ord_eq_zero {X : Scheme.{u}} [IsIntegral X] [IsLocallyN
 element of the function field whose order of vanishing is zero at every codimension-one point is
 a section over every nonempty affine open. -/
 theorem exists_section_of_forall_ord_eq_zero {X : Scheme.{u}} [IsIntegral X]
-    [IsLocallyNoetherian X] [AlgebraicGeometry.IsNormal X] (U : X.affineOpens) [Nonempty U.1]
+    [IsLocallyNoetherian X] [AlgebraicGeometry.IsNormal X] (U : X.affineOpens) [Nonempty U.val]
     {z : X.functionField} (hz : z ≠ 0)
     (h0 : ∀ y : X, coheight y = 1 → Scheme.ord z y = 0) :
-    ∃ r : Γ(X, U.1), algebraMap Γ(X, U.1) X.functionField r = z := by
-  have hU : IsAffineOpen U.1 := U.2
-  have : IsDomain Γ(X, U.1) := AlgebraicGeometry.IsIntegral.component_integral U.1
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : IsIntegrallyClosed Γ(X, U.1) :=
+    ∃ r : Γ(X, U.val), algebraMap Γ(X, U.val) X.functionField r = z := by
+  have hU : IsAffineOpen U.val := U.property
+  have : IsDomain Γ(X, U.val) := AlgebraicGeometry.IsIntegral.component_integral U.val
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : IsIntegrallyClosed Γ(X, U.val) :=
     (AlgebraicGeometry.isNormal_iff_forall_affineOpen_normal X).mp inferInstance U inferInstance
-  have : IsFractionRing Γ(X, U.1) X.functionField :=
-    AlgebraicGeometry.functionField_isFractionRing_of_isAffineOpen X U.1 hU
+  have : IsFractionRing Γ(X, U.val) X.functionField :=
+    AlgebraicGeometry.functionField_isFractionRing_of_isAffineOpen X U.val hU
   refine exists_algebraMap_eq_of_forall_height_eq_one X.functionField fun q hq => ?_
-  let q' : ↥(Spec Γ(X, U.1)) := q
+  let q' : ↥(Spec Γ(X, U.val)) := q
   have hround : hU.isoSpec.hom.base (hU.isoSpec.inv.base q') = q := by
     rw [← Scheme.Hom.comp_apply, hU.isoSpec.inv_hom_id]
     rfl
-  obtain ⟨u, hpq⟩ : ∃ u : U.1, hU.primeIdealOf u = q := ⟨hU.isoSpec.inv.base q', hround⟩
+  obtain ⟨u, hpq⟩ : ∃ u : U.val, hU.primeIdealOf u = q := ⟨hU.isoSpec.inv.base q', hround⟩
   have hch : coheight (u : X) = 1 := by
-    rw [show (u : X) = U.1.ι.base u from rfl,
-      AlgebraicGeometry.coheight_eq_of_isOpenImmersion U.1.ι (x := u),
+    rw [show (u : X) = U.val.ι.base u from rfl,
+      AlgebraicGeometry.coheight_eq_of_isOpenImmersion U.val.ι (x := u),
       ← AlgebraicGeometry.coheight_eq_of_isOpenImmersion hU.isoSpec.hom (x := u),
       ← AlgebraicGeometry.idealHeight_eq_coheight, show hU.isoSpec.hom.base u = q from hpq]
     exact hq
@@ -132,14 +133,14 @@ theorem exists_section_of_forall_ord_eq_zero {X : Scheme.{u}} [IsIntegral X]
   have hloc : IsLocalization.AtPrime (X.presheaf.stalk (u : X)) q.asIdeal := by
     rw [← hpq]; exact hU.isLocalization_stalk u
   obtain ⟨⟨b, s⟩, hbs⟩ := IsLocalization.mk'_surjective q.asIdeal.primeCompl a
-  refine ⟨b, s.1, s.2, ?_⟩
+  refine ⟨b, s.val, s.property, ?_⟩
   have hbs' : IsLocalization.mk' (X.presheaf.stalk (u : X)) b s = a := hbs
   have hspec := IsLocalization.mk'_spec (X.presheaf.stalk (u : X)) b s
   rw [hbs'] at hspec
   have hcg := congrArg (algebraMap (X.presheaf.stalk (u : X)) X.functionField) hspec
   rw [map_mul, hae] at hcg
-  rwa [IsScalarTower.algebraMap_apply Γ(X, U.1) (X.presheaf.stalk (u : X)) X.functionField s.1,
-    IsScalarTower.algebraMap_apply Γ(X, U.1) (X.presheaf.stalk (u : X)) X.functionField b]
+  rwa [IsScalarTower.algebraMap_apply Γ(X, U.val) (X.presheaf.stalk (u : X)) X.functionField s.val,
+    IsScalarTower.algebraMap_apply Γ(X, U.val) (X.presheaf.stalk (u : X)) X.functionField b]
 
 /-- **Algebraic Hartogs.** On a normal integral locally Noetherian scheme, an element of the
 function field whose order of vanishing is zero at every codimension-one point is the image of a
@@ -151,17 +152,17 @@ theorem exists_globalSection_of_forall_ord_eq_zero {X : Scheme.{u}} [IsIntegral 
   classical
   have hgen (V : X.Opens) (hV : Nonempty V) : genericPoint X ∈ V :=
     ((genericPoint_spec X).mem_open_set_iff V.isOpen).mpr (by simpa using hV)
-  have hpick : ∀ x : X, ∃ V : X.affineOpens, x ∈ V.1 := fun x => by
+  have hpick : ∀ x : X, ∃ V : X.affineOpens, x ∈ V.val := fun x => by
     obtain ⟨V, hV, hxV, -⟩ := AlgebraicGeometry.exists_isAffineOpen_mem_and_subset
       (x := x) (U := ⊤) trivial
     exact ⟨⟨V, hV⟩, hxV⟩
   choose V hxV using hpick
-  have hne (x : X) : Nonempty ((V x).1) := ⟨⟨x, hxV x⟩⟩
-  have hsec : ∀ x : X, ∃ r : Γ(X, (V x).1), X.germToFunctionField (V x).1 r = z := fun x =>
+  have hne (x : X) : Nonempty ((V x).val) := ⟨⟨x, hxV x⟩⟩
+  have hsec : ∀ x : X, ∃ r : Γ(X, (V x).val), X.germToFunctionField (V x).val r = z := fun x =>
     have := hne x
     exists_section_of_forall_ord_eq_zero (V x) hz h0
   choose s hs using hsec
-  let U : X → X.Opens := fun x => (V x).1
+  let U : X → X.Opens := fun x => (V x).val
   have hcompat : TopCat.Presheaf.IsCompatible X.presheaf U s := by
     intro x y
     have hx := hne x
@@ -186,18 +187,9 @@ theorem exists_globalUnit_of_forall_ord_eq_zero {X : Scheme.{u}} [IsIntegral X]
     (h0 : ∀ y : X, coheight y = 1 → Scheme.ord (z : X.functionField) y = 0) :
     ∃ s : (Γ(X, ⊤))ˣ,
       X.presheaf.germ ⊤ (genericPoint X) trivial (s : Γ(X, ⊤)) = (z : X.functionField) := by
-  have hone : ∀ y : X, Scheme.ord (1 : X.functionField) y = 0 := fun y => by
-    have h := Scheme.ord_mul (x := y) (f := (1 : X.functionField)) (g := 1)
-      one_ne_zero one_ne_zero
-    rw [one_mul] at h
-    omega
   have hinv : ∀ y : X, coheight y = 1 →
       Scheme.ord ((z⁻¹ : X.functionFieldˣ) : X.functionField) y = 0 := fun y hy => by
-    have h := Scheme.ord_mul (x := y) (f := (z : X.functionField))
-      (g := ((z⁻¹ : X.functionFieldˣ) : X.functionField)) z.ne_zero z⁻¹.ne_zero
-    rw [show (z : X.functionField) * ((z⁻¹ : X.functionFieldˣ) : X.functionField) = 1 from
-      z.mul_inv, hone y, h0 y hy] at h
-    omega
+    rw [Units.val_inv_eq_inv_val, Scheme.ord_inv, h0 y hy, neg_zero]
   obtain ⟨a, ha⟩ := exists_globalSection_of_forall_ord_eq_zero z.ne_zero h0
   obtain ⟨b, hb⟩ := exists_globalSection_of_forall_ord_eq_zero z⁻¹.ne_zero hinv
   have hab : a * b = 1 := by

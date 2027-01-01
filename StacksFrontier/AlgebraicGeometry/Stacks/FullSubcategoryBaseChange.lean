@@ -104,8 +104,8 @@ lemma fiber_isThin_fst_of_faithful [G.Faithful] (T : 𝒳) :
   refine fun A C => ⟨fun f g => ?_⟩
   apply Functor.Fiber.hom_ext
   refine hom_ext_of_faithful ?_
-  have := f.2
-  have := g.2
+  have := f.property
+  have := g.property
   exact (IsHomLift.fac' (fst p𝒳 p𝒴 p𝒮 F G) (𝟙 T) (Functor.Fiber.fiberInclusion.map f)).trans
     (IsHomLift.fac' (fst p𝒳 p𝒴 p𝒮 F G) (𝟙 T) (Functor.Fiber.fiberInclusion.map g)).symm
 
@@ -154,20 +154,20 @@ site of `V` as `yoneda` of its terminal object. This is a subfunctor because `P`
 along the morphism `y T' ⟶ y T` that a morphism `T' ⟶ T` induces. -/
 def fullSubcategoryBaseChangeSubfunctor
     (hP : ∀ {a b : 𝒳.val.val.obj}, (a ⟶ b) → P b → P a)
-    {V : BigFppfOver B S hS} (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj) :
+    {V : BigFppfOver B S hS} (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj) :
     Subfunctor (yoneda.obj (Over.mk (𝟙 V.left)) :
-      (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u) where
-  obj T := fun _ => P (y.obj T.unop)
+      (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u) where
+  obj T := {_x | P (y.obj T.unop)}
   map i := fun _ hs => hP (y.map i.unop) hs
 
 variable (hP : ∀ {a b : 𝒳.val.val.obj}, (a ⟶ b) → P b → P a)
-  {V : BigFppfOver B S hS} (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj)
+  {V : BigFppfOver B S hS} (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj)
 
 include hP in
 /-- The sections of `AlgebraicGeometry.Stack.fullSubcategoryBaseChangeSubfunctor` over an object
 of the site form a subsingleton: they are morphisms to a terminal object. -/
 theorem subsingleton_fullSubcategoryBaseChangeSubfunctor
-    (T : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ) :
+    (T : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ) :
     Subsingleton ((fullSubcategoryBaseChangeSubfunctor 𝒳 hP y).toFunctor.obj T) :=
   ⟨fun _ _ => Subtype.ext (Over.mkIdTerminal.hom_ext _ _)⟩
 
@@ -175,7 +175,7 @@ include hP in
 /-- An object of the base change lying over `T` witnesses `P` at the object `y T`: its
 comparison isomorphism is a morphism from `y T` to an object with `P`. -/
 theorem prop_of_fullSubcategoryBaseChange_fibre
-    (T : BigFppfOver B V.left.1 V.left.2)
+    (T : BigFppfOver B V.left.obj V.left.property)
     (A : (TwoFibreProductOver.fst (Over.map V.hom) (fullSubcategoryBased 𝒳 P).p
       𝒳.val.val.p y (fullSubcategoryBasedInclusion 𝒳 P).toFunctor).Fiber T) :
     P (y.obj T) := by
@@ -185,7 +185,7 @@ theorem prop_of_fullSubcategoryBaseChange_fibre
 /-- The object of the base change lying over `T` attached to a proof that `P` holds at `y T`:
 the object `y T` of `𝒳` tagged with that proof, with identity comparison isomorphism. -/
 def fullSubcategoryBaseChangeFibre (hy : y ⋙ 𝒳.val.val.p = Over.map V.hom)
-    (T : BigFppfOver B V.left.1 V.left.2) (h : P (y.obj T)) :
+    (T : BigFppfOver B V.left.obj V.left.property) (h : P (y.obj T)) :
     (TwoFibreProductOver.fst (Over.map V.hom) (fullSubcategoryBased 𝒳 P).p
       𝒳.val.val.p y (fullSubcategoryBasedInclusion 𝒳 P).toFunctor).Fiber T :=
   ⟨{ base := (Over.map V.hom).obj T
@@ -248,7 +248,7 @@ theorem nonempty_equivalenceOver_fullSubcategoryBaseChange
           obtain ⟨A, -⟩ := Functor.isoClassMk_surjective c
           exact prop_of_fullSubcategoryBaseChange_fibre 𝒳 hP y T.unop A⟩
         invFun := fun s => Functor.isoClassMk p
-          (fullSubcategoryBaseChangeFibre 𝒳 y hy T.unop s.2)
+          (fullSubcategoryBaseChangeFibre 𝒳 y hy T.unop s.property)
         left_inv := fun _ => Subsingleton.elim _ _
         right_inv := fun _ => Subsingleton.elim _ _ }
   · exact fun _ _ _ _ => Subsingleton.elim _ _
@@ -265,9 +265,9 @@ the site is `AlgebraicGeometry.Stack.nonempty_equivalenceOver_fullSubcategoryBas
 algebraicity hypothesis is the only remaining input. -/
 theorem isRepresentableByAlgebraicSpaces_fullSubcategoryBasedInclusion
     (halg : ∀ (W : BigFppfOver B S hS)
-      (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj)
+      (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj)
       (_hz : z ⋙ 𝒳.val.val.p = Over.map W.hom),
-      IsAlgebraicSpace B W.left.1 W.left.2
+      IsAlgebraicSpace B W.left.obj W.left.property
         (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z).toFunctor) :
     IsRepresentableByAlgebraicSpaces B S hS (fullSubcategoryBasedInclusion 𝒳 P) := by
   intro W _ _ z hz

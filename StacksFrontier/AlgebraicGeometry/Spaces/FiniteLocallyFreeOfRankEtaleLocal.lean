@@ -130,10 +130,10 @@ of the small étale site of the target. -/
 theorem isFiniteLocallyFreeOfRank_iff_exists_cover_charts (f : X ⟶ Y) (r : ℕ) :
     IsFiniteLocallyFreeOfRank B S hS f r ↔
       IsAffineHom B S hS f.hom ∧
-        ∃ (I : Type (u + 1)) (V : I → (smallEtaleRingedSite B S hS Y.1 Y.2).C),
-          (smallEtaleRingedSite B S hS Y.1 Y.2).J.CoversTop V ∧
+        ∃ (I : Type (u + 1)) (V : I → (smallEtaleRingedSite B S hS Y.obj Y.property).C),
+          (smallEtaleRingedSite B S hS Y.obj Y.property).J.CoversTop V ∧
             ∀ i : I, RingedSite.IsFiniteLocallyFreeOfRank
-              ((smallEtaleRingedSite B S hS Y.1 Y.2).over (V i))
+              ((smallEtaleRingedSite B S hS Y.obj Y.property).over (V i))
               ((pushforwardStructureModule B S hS f).over (V i)) r := by
   rw [isFiniteLocallyFreeOfRank_iff]
   exact and_congr_right fun _ =>
@@ -146,18 +146,18 @@ morphism is surjective on points.
 
 This is the shape in which the proof of Stacks 03ZU uses Modules on Sites, Lemma 03DN. -/
 theorem isFiniteLocallyFreeOfRank_iff_over_of_isSurjective (f : X ⟶ Y) (r : ℕ)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (hsurj : IsSurjective B S hS V.1.hom) :
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (hsurj : IsSurjective B S hS V.obj.hom) :
     IsFiniteLocallyFreeOfRank B S hS f r ↔
       IsAffineHom B S hS f.hom ∧
         RingedSite.IsFiniteLocallyFreeOfRank
-          ((smallEtaleRingedSite B S hS Y.1 Y.2).over V)
+          ((smallEtaleRingedSite B S hS Y.obj Y.property).over V)
           ((pushforwardStructureModule B S hS f).over V) r := by
   rw [isFiniteLocallyFreeOfRank_iff]
   refine and_congr_right fun _ => ⟨fun h =>
     RingedSite.IsFiniteLocallyFreeOfRank.over _ _ h V, fun h => ?_⟩
   exact (RingedSite.isFiniteLocallyFreeOfRank_iff_exists_cover _ _ r).2
     ⟨PUnit.{u + 2}, fun _ => V,
-      SmallEtale.coversTop_of_isSurjective B S hS Y.1 Y.2 V hsurj, fun _ => h⟩
+      SmallEtale.coversTop_of_isSurjective B S hS Y.obj Y.property V hsurj, fun _ => h⟩
 
 /-- **The rank may be tested on some surjective étale chart.** A morphism of algebraic spaces
 over `S` is finite locally free of rank `r` exactly when it is affine and the direct image of the
@@ -170,11 +170,11 @@ space has such a chart, by `AlgebraicGeometry.Space.exists_surjective_smallEtale
 theorem isFiniteLocallyFreeOfRank_iff_exists_surjective_chart (f : X ⟶ Y) (r : ℕ) :
     IsFiniteLocallyFreeOfRank B S hS f r ↔
       IsAffineHom B S hS f.hom ∧
-        ∃ V : (smallEtaleRingedSite B S hS Y.1 Y.2).C, IsSurjective B S hS V.1.hom ∧
+        ∃ V : (smallEtaleRingedSite B S hS Y.obj Y.property).C, IsSurjective B S hS V.obj.hom ∧
           RingedSite.IsFiniteLocallyFreeOfRank
-            ((smallEtaleRingedSite B S hS Y.1 Y.2).over V)
+            ((smallEtaleRingedSite B S hS Y.obj Y.property).over V)
             ((pushforwardStructureModule B S hS f).over V) r := by
-  obtain ⟨V₀, hV₀⟩ := exists_surjective_smallEtale_chart B S hS Y.1 Y.2
+  obtain ⟨V₀, hV₀⟩ := exists_surjective_smallEtale_chart B S hS Y.obj Y.property
   refine ⟨fun h => ⟨h.1.1, V₀, hV₀, ?_⟩, fun h => ?_⟩
   · exact ((isFiniteLocallyFreeOfRank_iff_over_of_isSurjective B S hS f r V₀ hV₀).1 h).2
   · obtain ⟨haff, V, hV, hrank⟩ := h
@@ -189,18 +189,18 @@ This is the unranked companion of
 `AlgebraicGeometry.Space.isFiniteLocallyFreeOfRank_iff_over_of_isSurjective`, and it is the
 shape in which the proof of Stacks 03ZU uses Modules on Sites, Lemma 03DN. -/
 theorem isFiniteLocallyFree_iff_over_of_isSurjective (f : X ⟶ Y)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (hsurj : IsSurjective B S hS V.1.hom) :
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (hsurj : IsSurjective B S hS V.obj.hom) :
     IsFiniteLocallyFree B S hS f ↔
       IsAffineHom B S hS f.hom ∧
         SheafOfModules.IsFiniteLocallyFreeOnSite
           (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)
           ((pushforwardStructureModule B S hS f).over V) := by
   refine and_congr_right fun _ => ⟨fun h => h.over V, fun h => ?_⟩
   exact (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isFiniteLocallyFreeOnSite
-    (smallEtaleRingedSite B S hS Y.1 Y.2) (pushforwardStructureModule B S hS f)).2
+    (smallEtaleRingedSite B S hS Y.obj Y.property) (pushforwardStructureModule B S hS f)).2
     ⟨PUnit.{u + 2}, fun _ => V,
-      SmallEtale.coversTop_of_isSurjective B S hS Y.1 Y.2 V hsurj, fun _ => h⟩
+      SmallEtale.coversTop_of_isSurjective B S hS Y.obj Y.property V hsurj, fun _ => h⟩
 
 /-- A representable morphism of algebraic spaces over `S` all of whose represented base changes
 are finite locally free of rank `r` is affine.
@@ -239,20 +239,20 @@ claim the tag. -/
 theorem isFiniteLocallyFreeOfRank_iff_presheaf_of_chartComparison
     (hcross : ∀ {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y')
       (hg : yoneda.relativelyRepresentable g.hom) (r : ℕ)
-      (V : (smallEtaleRingedSite B S hS Y'.1 Y'.2).C),
+      (V : (smallEtaleRingedSite B S hS Y'.obj Y'.property).C),
       (RingedSite.IsFiniteLocallyFreeOfRank
-          ((smallEtaleRingedSite B S hS Y'.1 Y'.2).over V)
+          ((smallEtaleRingedSite B S hS Y'.obj Y'.property).over V)
           ((pushforwardStructureModule B S hS g).over V) r ↔
         Stacks.Morphisms.IsFiniteLocallyFreeOfRank
-          ((BigFppfOver.toScheme B S hS).map (hg.snd V.1.hom)) r))
+          ((BigFppfOver.toScheme B S hS).map (hg.snd V.obj.hom)) r))
     (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) (r : ℕ) :
     IsFiniteLocallyFreeOfRank B S hS f r ↔
       (MorphismProperty.inverseImage
         (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.property.{u} r)
         (BigFppfOver.toScheme B S hS)).presheaf f.hom := by
-  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.1 Y.2
+  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.obj Y.property
   have hB := isFiniteLocallyFreeOfRank_presheaf_iff_of_etaleChart_surjectiveOnPoints
-    B S hS r X.2 Y.2 hf V.2 hV
+    B S hS r X.property Y.property hf V.property hV
   have hC := isFiniteLocallyFreeOfRank_iff_over_of_isSurjective B S hS f r V hV
   refine ⟨fun hL => hB.2 ((hcross f hf r V).1 (hC.1 hL).2), fun hR => ?_⟩
   exact hC.2 ⟨isAffineHom_of_presheaf_isFiniteLocallyFreeOfRank B S hS r hR,

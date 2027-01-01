@@ -48,7 +48,7 @@ objects (the atoms) `u` and `v` such that the element is `Σ u - Σ v` and `X₀
 `d₀ = fst ≫ S.f` and `d₁ = S.g ≫ inr`; `0` has `0 ⇄ 0` with empty lists, a sum has the biproduct
 of the two certificates, and a negative swaps the two degrees. From `[Y] - [X] = Σ u - Σ v`, the
 lists `Y :: v` and `X :: u` are permutations of each other
-(`FreeAbelianGroup.list_sum_map_of_eq_list_sum_map_of_iff_perm`), so `Y ⊞ X₀ ≅ X ⊞ X₁`. The
+(`FreeAddCommGroup.list_sum_map_of_eq_list_sum_map_of_iff_perm`), so `Y ⊞ X₀ ≅ X ⊞ X₁`. The
 biproduct of the complex `Y ⇄ X` with zero maps and the certificate is a complex
 `Y ⊞ X₀ ⇄ X ⊞ X₁` with homology `X` at `X ⊞ X₁` and `Y` at `Y ⊞ X₀`, and transporting it along
 `Y ⊞ X₀ ≅ X ⊞ X₁` gives a 2-periodic complex on `M = Y ⊞ X₀` with `H⁰ ≅ X` and `H¹ ≅ Y`. The
@@ -188,7 +188,7 @@ variable [Preadditive A] [HasZeroObject A] [HasBinaryBiproducts A] [CategoryWith
 element `y` of that subgroup is `Σ u - Σ v` for two lists of objects `u` and `v`, and there is a
 `ℤ/2`-graded complex `d₀ : X₀ ⟶ X₁`, `d₁ : X₁ ⟶ X₀`, exact in both degrees, with `X₀ ≅ ⊞ v` and
 `X₁ ≅ ⊞ u`. -/
-private lemma exists_exact_of_mem_closure {y : FreeAbelianGroup A}
+private lemma exists_exact_of_mem_closure {y : FreeAddCommGroup A}
     (hy : y ∈ AddSubgroup.closure (relations A)) :
     ∃ (X₀ X₁ : A) (d₀ : X₀ ⟶ X₁) (d₁ : X₁ ⟶ X₀) (w₀ : d₀ ≫ d₁ = 0) (w₁ : d₁ ≫ d₀ = 0),
       (ShortComplex.mk d₀ d₁ w₀).Exact ∧ (ShortComplex.mk d₁ d₀ w₁).Exact ∧
@@ -241,7 +241,7 @@ private lemma exists_homology_iso_of_of_eq_of {X Y : A} (h : of X = of Y) :
   obtain ⟨X₀, X₁, d₀, d₁, w₀, w₁, h₀, h₁, u, v, huv, ⟨e₀⟩, ⟨e₁⟩⟩ :=
     exists_exact_of_mem_closure (of_eq_of_iff.1 h.symm)
   have hperm : (Y :: v).Perm (X :: u) := by
-    refine FreeAbelianGroup.list_sum_map_of_eq_list_sum_map_of_iff_perm.1 ?_
+    refine FreeAddCommGroup.list_sum_map_of_eq_list_sum_map_of_iff_perm.1 ?_
     rw [List.map_cons, List.map_cons, List.sum_cons, List.sum_cons]
     exact (sub_eq_sub_iff_add_eq_add.1 huv).trans (add_comm _ _)
   have he := nonempty_listBiprod_iso_of_perm hperm

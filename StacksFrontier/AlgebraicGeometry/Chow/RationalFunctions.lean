@@ -80,17 +80,17 @@ abbrev DenseOpen (X : Scheme.{u}) :=
   { U : X.Opens // Dense (U : Set X) }
 
 /-- The rational function represented by a section on a dense open. -/
-def ofSection (X : Scheme.{u}) (U : DenseOpen X) (s : Γ(X, U.1)) : rationalFunctions X :=
-  (⟨U.1, U.2,
-    AffineSpace.homOfVector (specULiftZIsTerminal.from U.1.toScheme)
-      (fun _ : ULift.{u} (Fin 1) ↦ U.1.topIso.inv s)⟩ : X.PartialMap affineLine).toRationalMap
+def ofSection (X : Scheme.{u}) (U : DenseOpen X) (s : Γ(X, U.val)) : rationalFunctions X :=
+  (⟨U.val, U.property,
+    AffineSpace.homOfVector (specULiftZIsTerminal.from U.val.toScheme)
+      (fun _ : ULift.{u} (Fin 1) ↦ U.val.topIso.inv s)⟩ : X.PartialMap affineLine).toRationalMap
 
 /-- The partial map represented by a section on a dense open. -/
-private abbrev sectionPartial (X : Scheme.{u}) (U : DenseOpen X) (s : Γ(X, U.1)) :
+private abbrev sectionPartial (X : Scheme.{u}) (U : DenseOpen X) (s : Γ(X, U.val)) :
     X.PartialMap affineLine where
-  domain := U.1
-  dense_domain := U.2
-  hom := lineHom U.1.toScheme (U.1.topIso.inv s)
+  domain := U.val
+  dense_domain := U.property
+  hom := lineHom U.val.toScheme (U.val.topIso.inv s)
 
 /-- The partial map, defined everywhere, with a prescribed global section as its coordinate. -/
 private abbrev partialConst (X : Scheme.{u}) (c : Γ(X, ⊤)) : X.PartialMap affineLine where
@@ -119,7 +119,7 @@ private lemma equiv_of_coordinate_eq (X : Scheme.{u}) (f g : X.PartialMap affine
 private abbrev partialAdd (X : Scheme.{u}) (f g : X.PartialMap affineLine) :
     X.PartialMap affineLine where
   domain := f.domain ⊓ g.domain
-  dense_domain := f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.2
+  dense_domain := f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.is_open'
   hom := lineHom (f.domain ⊓ g.domain).toScheme
     (((X.homOfLE inf_le_left).appTop (f.hom.appTop coordinate)) +
       ((X.homOfLE inf_le_right).appTop (g.hom.appTop coordinate)))
@@ -128,7 +128,7 @@ private abbrev partialAdd (X : Scheme.{u}) (f g : X.PartialMap affineLine) :
 private abbrev partialMul (X : Scheme.{u}) (f g : X.PartialMap affineLine) :
     X.PartialMap affineLine where
   domain := f.domain ⊓ g.domain
-  dense_domain := f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.2
+  dense_domain := f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.is_open'
   hom := lineHom (f.domain ⊓ g.domain).toScheme
     (((X.homOfLE inf_le_left).appTop (f.hom.appTop coordinate)) *
       ((X.homOfLE inf_le_right).appTop (g.hom.appTop coordinate)))
@@ -140,25 +140,27 @@ private abbrev partialNeg (X : Scheme.{u}) (f : X.PartialMap affineLine) :
   dense_domain := f.dense_domain
   hom := lineHom f.domain.toScheme (-f.hom.appTop coordinate)
 
-private lemma sectionPartial_add (X : Scheme.{u}) (U : DenseOpen X) (s t : Γ(X, U.1)) :
+private lemma sectionPartial_add (X : Scheme.{u}) (U : DenseOpen X) (s t : Γ(X, U.val)) :
     (partialAdd X (sectionPartial X U s) (sectionPartial X U t)).equiv
       (sectionPartial X U (s + t)) :=
-  equiv_of_coordinate_eq X _ _ (U.1 ⊓ U.1) (U.2.inter_of_isOpen_left U.2 U.1.2) le_rfl
+  equiv_of_coordinate_eq X _ _ (U.val ⊓ U.val)
+      (U.property.inter_of_isOpen_left U.property U.val.is_open') le_rfl
     inf_le_left (by simp only [lineHom_appTop_coordinate, homOfLE_appTop_comp, map_add])
 
-private lemma sectionPartial_mul (X : Scheme.{u}) (U : DenseOpen X) (s t : Γ(X, U.1)) :
+private lemma sectionPartial_mul (X : Scheme.{u}) (U : DenseOpen X) (s t : Γ(X, U.val)) :
     (partialMul X (sectionPartial X U s) (sectionPartial X U t)).equiv
       (sectionPartial X U (s * t)) :=
-  equiv_of_coordinate_eq X _ _ (U.1 ⊓ U.1) (U.2.inter_of_isOpen_left U.2 U.1.2) le_rfl
+  equiv_of_coordinate_eq X _ _ (U.val ⊓ U.val)
+      (U.property.inter_of_isOpen_left U.property U.val.is_open') le_rfl
     inf_le_left (by simp only [lineHom_appTop_coordinate, homOfLE_appTop_comp, map_mul])
 
 private lemma sectionPartial_zero (X : Scheme.{u}) (U : DenseOpen X) :
-    (sectionPartial X U (0 : Γ(X, U.1))).equiv (partialConst X 0) :=
-  equiv_of_coordinate_eq X _ _ U.1 U.2 le_rfl le_top (by simp)
+    (sectionPartial X U (0 : Γ(X, U.val))).equiv (partialConst X 0) :=
+  equiv_of_coordinate_eq X _ _ U.val U.property le_rfl le_top (by simp)
 
 private lemma sectionPartial_one (X : Scheme.{u}) (U : DenseOpen X) :
-    (sectionPartial X U (1 : Γ(X, U.1))).equiv (partialConst X 1) :=
-  equiv_of_coordinate_eq X _ _ U.1 U.2 le_rfl le_top (by simp)
+    (sectionPartial X U (1 : Γ(X, U.val))).equiv (partialConst X 1) :=
+  equiv_of_coordinate_eq X _ _ U.val U.property le_rfl le_top (by simp)
 
 
 /-- Two partial maps to the affine line that agree after restriction to a dense open `W` have
@@ -188,7 +190,7 @@ private lemma partialAdd_compat (X : Scheme.{u}) {f f' g g' : X.PartialMap affin
     (partialAdd X f g).equiv (partialAdd X f' g') := by
   obtain ⟨W₁, hW₁, hW₁f, hW₁f', e₁⟩ := hf
   obtain ⟨W₂, hW₂, hW₂g, hW₂g', e₂⟩ := hg
-  have hV : Dense ((W₁ ⊓ W₂ : X.Opens) : Set X) := hW₁.inter_of_isOpen_left hW₂ W₁.2
+  have hV : Dense ((W₁ ⊓ W₂ : X.Opens) : Set X) := hW₁.inter_of_isOpen_left hW₂ W₁.is_open'
   have e₁' := partialMap_coordinate_eq_of_restrict_eq X f f' W₁ _ hW₁ hV
     hW₁f hW₁f' (inf_le_left.trans hW₁f) (inf_le_left.trans hW₁f') inf_le_left e₁
   have e₂' := partialMap_coordinate_eq_of_restrict_eq X g g' W₂ _ hW₂ hV hW₂g hW₂g'
@@ -202,7 +204,7 @@ private lemma partialMul_compat (X : Scheme.{u}) {f f' g g' : X.PartialMap affin
     (partialMul X f g).equiv (partialMul X f' g') := by
   obtain ⟨W₁, hW₁, hW₁f, hW₁f', e₁⟩ := hf
   obtain ⟨W₂, hW₂, hW₂g, hW₂g', e₂⟩ := hg
-  have hV : Dense ((W₁ ⊓ W₂ : X.Opens) : Set X) := hW₁.inter_of_isOpen_left hW₂ W₁.2
+  have hV : Dense ((W₁ ⊓ W₂ : X.Opens) : Set X) := hW₁.inter_of_isOpen_left hW₂ W₁.is_open'
   have e₁' := partialMap_coordinate_eq_of_restrict_eq X f f' W₁ _ hW₁ hV
     hW₁f hW₁f' (inf_le_left.trans hW₁f) (inf_le_left.trans hW₁f') inf_le_left e₁
   have e₂' := partialMap_coordinate_eq_of_restrict_eq X g g' W₂ _ hW₂ hV hW₂g hW₂g'
@@ -221,8 +223,8 @@ private lemma partialNeg_compat (X : Scheme.{u}) {f g : X.PartialMap affineLine}
 private lemma partialAdd_assoc (X : Scheme.{u}) (f g h : X.PartialMap affineLine) :
     (partialAdd X (partialAdd X f g) h).equiv (partialAdd X f (partialAdd X g h)) :=
   equiv_of_coordinate_eq X _ _ ((f.domain ⊓ g.domain) ⊓ h.domain)
-    ((f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.2).inter_of_isOpen_left
-      h.dense_domain (f.domain ⊓ g.domain).2) le_rfl
+    ((f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.is_open').inter_of_isOpen_left
+      h.dense_domain (f.domain ⊓ g.domain).is_open') le_rfl
     (le_inf (inf_le_left.trans inf_le_left)
       (le_inf (inf_le_left.trans inf_le_right) inf_le_right))
     (by simp only [lineHom_appTop_coordinate, homOfLE_appTop_comp, map_add]; ring)
@@ -230,7 +232,7 @@ private lemma partialAdd_assoc (X : Scheme.{u}) (f g h : X.PartialMap affineLine
 private lemma partialAdd_comm (X : Scheme.{u}) (f g : X.PartialMap affineLine) :
     (partialAdd X f g).equiv (partialAdd X g f) :=
   equiv_of_coordinate_eq X _ _ (f.domain ⊓ g.domain)
-    (f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.2) le_rfl
+    (f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.is_open') le_rfl
     (le_inf inf_le_right inf_le_left)
     (by simp only [lineHom_appTop_coordinate, homOfLE_appTop_comp, map_add]; rw [add_comm])
 
@@ -261,8 +263,8 @@ private lemma partialMul_zero_left (X : Scheme.{u}) (f : X.PartialMap affineLine
 private lemma partialMul_assoc (X : Scheme.{u}) (f g h : X.PartialMap affineLine) :
     (partialMul X (partialMul X f g) h).equiv (partialMul X f (partialMul X g h)) :=
   equiv_of_coordinate_eq X _ _ ((f.domain ⊓ g.domain) ⊓ h.domain)
-    ((f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.2).inter_of_isOpen_left
-      h.dense_domain (f.domain ⊓ g.domain).2) le_rfl
+    ((f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.is_open').inter_of_isOpen_left
+      h.dense_domain (f.domain ⊓ g.domain).is_open') le_rfl
     (le_inf (inf_le_left.trans inf_le_left)
       (le_inf (inf_le_left.trans inf_le_right) inf_le_right))
     (by simp only [lineHom_appTop_coordinate, homOfLE_appTop_comp, map_mul]; ring)
@@ -270,7 +272,7 @@ private lemma partialMul_assoc (X : Scheme.{u}) (f g h : X.PartialMap affineLine
 private lemma partialMul_comm (X : Scheme.{u}) (f g : X.PartialMap affineLine) :
     (partialMul X f g).equiv (partialMul X g f) :=
   equiv_of_coordinate_eq X _ _ (f.domain ⊓ g.domain)
-    (f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.2) le_rfl
+    (f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.is_open') le_rfl
     (le_inf inf_le_right inf_le_left)
     (by simp only [lineHom_appTop_coordinate, homOfLE_appTop_comp, map_mul]; rw [mul_comm])
 
@@ -286,8 +288,8 @@ private lemma partialAdd_mul_distrib (X : Scheme.{u}) (f g h : X.PartialMap affi
     (partialMul X (partialAdd X f g) h).equiv
       (partialAdd X (partialMul X f h) (partialMul X g h)) :=
   equiv_of_coordinate_eq X _ _ ((f.domain ⊓ g.domain) ⊓ h.domain)
-    ((f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.2).inter_of_isOpen_left
-      h.dense_domain (f.domain ⊓ g.domain).2) le_rfl
+    ((f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.is_open').inter_of_isOpen_left
+      h.dense_domain (f.domain ⊓ g.domain).is_open') le_rfl
     (le_inf (le_inf (inf_le_left.trans inf_le_left) inf_le_right)
       (le_inf (inf_le_left.trans inf_le_right) inf_le_right))
     (by simp only [lineHom_appTop_coordinate, homOfLE_appTop_comp, map_add, map_mul]; ring)
@@ -467,7 +469,7 @@ theorem rationalFunctionsRing (X : Scheme.{u}) :
     ∃ R : CommRing (rationalFunctions X),
       letI := R
       ∀ U : DenseOpen X,
-        ∃ φ : Γ(X, U.1) →+* rationalFunctions X,
+        ∃ φ : Γ(X, U.val) →+* rationalFunctions X,
           ∀ s, φ s = ofSection X U s := by
   refine ⟨rationalFunctionsCommRing X, ?_⟩
   let _ := rationalFunctionsCommRing X
@@ -478,13 +480,13 @@ theorem rationalFunctionsRing (X : Scheme.{u}) :
       map_mul' := ?_
       map_zero' := ?_
       map_add' := ?_ }, ?_⟩
-  · change (sectionPartial X U (1 : Γ(X, U.1))).toRationalMap = (partialConst X 1).toRationalMap
+  · change (sectionPartial X U (1 : Γ(X, U.val))).toRationalMap = (partialConst X 1).toRationalMap
     exact Quotient.sound (sectionPartial_one X U)
   · intro s t
     change (sectionPartial X U (s * t)).toRationalMap =
       (partialMul X (sectionPartial X U s) (sectionPartial X U t)).toRationalMap
     exact (Quotient.sound (sectionPartial_mul X U s t)).symm
-  · change (sectionPartial X U (0 : Γ(X, U.1))).toRationalMap = (partialConst X 0).toRationalMap
+  · change (sectionPartial X U (0 : Γ(X, U.val))).toRationalMap = (partialConst X 0).toRationalMap
     exact Quotient.sound (sectionPartial_zero X U)
   · intro s t
     change (sectionPartial X U (s + t)).toRationalMap =
@@ -499,13 +501,13 @@ instance (X : Scheme.{u}) : CommRing (rationalFunctions X) :=
 
 /-- Sections on a dense open map homomorphically to rational functions. -/
 def ofSectionRingHom (X : Scheme.{u}) (U : DenseOpen X) :
-    Γ(X, U.1) →+* rationalFunctions X :=
+    Γ(X, U.val) →+* rationalFunctions X :=
   ((rationalFunctionsRing X).choose_spec U).choose
 
 /-- The ring homomorphism `ofSectionRingHom` sends a section to the rational function it
 represents. -/
 @[simp]
-theorem ofSectionRingHom_apply (X : Scheme.{u}) (U : DenseOpen X) (s : Γ(X, U.1)) :
+theorem ofSectionRingHom_apply (X : Scheme.{u}) (U : DenseOpen X) (s : Γ(X, U.val)) :
     ofSectionRingHom X U s = ofSection X U s :=
   ((rationalFunctionsRing X).choose_spec U).choose_spec s
 

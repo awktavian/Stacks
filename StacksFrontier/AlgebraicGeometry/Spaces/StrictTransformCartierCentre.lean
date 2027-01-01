@@ -100,7 +100,7 @@ private theorem mem_primaryComponent_span_singleton_iff {R : Type*} [CommRing R]
     intro c
     have hc : (c : R) ∈ Ideal.span {a ^ n} := by
       rw [← Ideal.span_singleton_pow]
-      exact c.2
+      exact c.property
     obtain ⟨d, hd⟩ := Ideal.mem_span_singleton.mp hc
     rw [smul_eq_mul, hd, mul_comm (a ^ n) d, mul_assoc, hn, mul_zero]
 
@@ -123,19 +123,19 @@ theorem isRegular_map_of_ker_eq_torsion {R R' : Type*} [CommRing R] [CommRing R'
 /-- On an affine étale chart carrying a generator `a` of the defining ideal of `T`, the defining
 ideal of a closed subspace cut out by the sections supported on `|T|` is the `a`-power torsion. -/
 theorem mem_definingIdealAt_iff_exists_pow_mul_eq_zero
-    (W : AlgebraicSpaces B S hS) (T W' : ClosedSubspaces B S hS W.1)
+    (W : AlgebraicSpaces B S hS) (T W' : ClosedSubspaces B S hS W.obj)
     (hW' : definingIdealSheaf B S hS W W' =
-      supportedSectionsSubmodule B S hS W.1 W.2
-        (Set.range (pointsMap B S hS T.1.toFunctor T.1.ι))
+      supportedSectionsSubmodule B S hS W.obj W.property
+        (Set.range (pointsMap B S hS T.val.toFunctor T.val.ι))
         (SheafOfModules.unit (structureRingSheaf B S hS W)))
-    (V : SmallEtale B S hS W.1) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
-    (a : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤))
+    (V : SmallEtale B S hS W.obj) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
+    (a : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤))
     (ha : definingIdealAt B S hS W T (op V) = Ideal.span {a})
-    (s : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)) :
+    (s : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)) :
     s ∈ definingIdealAt B S hS W W' (op V) ↔ ∃ n : ℕ, a ^ n * s = 0 := by
   have h : definingIdealAt B S hS W W' (op V) =
-      (supportedSectionsSubmodule B S hS W.1 W.2
-        (Set.range (pointsMap B S hS T.1.toFunctor T.1.ι))
+      (supportedSectionsSubmodule B S hS W.obj W.property
+        (Set.range (pointsMap B S hS T.val.toFunctor T.val.ι))
         (SheafOfModules.unit (structureRingSheaf B S hS W))).toSubmodule.obj (op V) :=
     congrArg (fun N : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule =>
       N.toSubmodule.obj (op V)) hW'
@@ -159,54 +159,57 @@ torsion ideal, on which the defining ideal of the inverse image of `T` is genera
 of `a`; and that image is a nonzerodivisor, since an element killed by it is killed by one more
 power of `a`. -/
 theorem isPullbackDefined_ι_of_definingIdealSheaf_eq_supportedSections
-    (W : AlgebraicSpaces B S hS) (T W' : ClosedSubspaces B S hS W.1)
+    (W : AlgebraicSpaces B S hS) (T W' : ClosedSubspaces B S hS W.obj)
     (hT : IsLocallyPrincipal B S hS W T)
     (hW' : definingIdealSheaf B S hS W W' =
-      supportedSectionsSubmodule B S hS W.1 W.2
-        (Set.range (pointsMap B S hS T.1.toFunctor T.1.ι))
+      supportedSectionsSubmodule B S hS W.obj W.property
+        (Set.range (pointsMap B S hS T.val.toFunctor T.val.ι))
         (SheafOfModules.unit (structureRingSheaf B S hS W))) :
     IsPullbackDefined B S hS
-      (ObjectProperty.homMk W'.1.ι :
-        (⟨W'.1.toFunctor, W'.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W) T := by
-  set Y : AlgebraicSpaces B S hS := ⟨W'.1.toFunctor, W'.2.1⟩
-  set i : Y ⟶ W := ObjectProperty.homMk W'.1.ι
-  set D : ClosedSubspaces B S hS Y.1 :=
-    ⟨T.1.preimage i.hom, isClosedSubspace_preimage B S hS i.hom T.1 W.2 Y.2 T.2⟩
+      (ObjectProperty.homMk W'.val.ι :
+        (⟨W'.val.toFunctor, W'.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W) T := by
+  set Y : AlgebraicSpaces B S hS := ⟨W'.val.toFunctor, W'.property.1⟩
+  set i : Y ⟶ W := ObjectProperty.homMk W'.val.ι
+  set D : ClosedSubspaces B S hS Y.obj :=
+    ⟨T.val.preimage i.hom,
+        isClosedSubspace_preimage B S hS i.hom T.val W.property Y.property T.property⟩
   refine isEffectiveCartierDivisor_of_hasEffectiveCartierEtalePullbacks B S hS Y D
     (hasEffectiveCartierEtalePullbacks_of_pointwise_charts B S hS Y D fun x => ?_)
-  obtain ⟨A₀, g₀, hsurj₀, het₀⟩ := W.2.exists_atlas
-  obtain ⟨p, hp⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS W.1 W.2 A₀ g₀).1 hsurj₀
-    (pointsMap B S hS Y.1 i.hom x)
-  set T₀ : SmallEtale B S hS W.1 := ⟨CostructuredArrow.mk g₀, het₀⟩
+  obtain ⟨A₀, g₀, hsurj₀, het₀⟩ := W.property.exists_atlas
+  obtain ⟨p, hp⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS W.obj W.property A₀
+      g₀).1 hsurj₀
+    (pointsMap B S hS Y.obj i.hom x)
+  set T₀ : SmallEtale B S hS W.obj := ⟨CostructuredArrow.mk g₀, het₀⟩
   obtain ⟨V, m, hVaff, y, hy, a, ha⟩ := exists_affine_chart_definingIdealAt_eq_span B S hS W T hT
     T₀ ((schemePointsHomeomorph B S hS A₀) p)
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hVaff
-  obtain ⟨a, ha⟩ : ∃ a : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤),
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hVaff
+  obtain ⟨a, ha⟩ : ∃ a : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤),
       definingIdealAt B S hS W T (op V) = Ideal.span {a} := ⟨a, ha⟩
-  have hyx : chartPointsMap V y = pointsMap B S hS Y.1 i.hom x := by
+  have hyx : chartPointsMap V y = pointsMap B S hS Y.obj i.hom x := by
     rw [chartPointsMap_comp B S hS m y, hy]
-    show pointsMap B S hS (yoneda.obj A₀) g₀
+    change pointsMap B S hS (yoneda.obj A₀) g₀
       ((schemePointsHomeomorph B S hS A₀).symm ((schemePointsHomeomorph B S hS A₀) p)) = _
     rwa [Homeomorph.symm_apply_apply]
-  set R : BigFppfOver B S hS := W'.2.2.rep.pullback V.1.hom
-  set gR : yoneda.obj R ⟶ Y.1 := W'.2.2.rep.fst V.1.hom
-  set pR : R ⟶ V.1.left := W'.2.2.rep.snd V.1.hom
-  have hsq : IsPullback gR (yoneda.map pR) W'.1.ι V.1.hom := W'.2.2.rep.isPullback V.1.hom
+  set R : BigFppfOver B S hS := W'.property.2.rep.pullback V.obj.hom
+  set gR : yoneda.obj R ⟶ Y.obj := W'.property.2.rep.fst V.obj.hom
+  set pR : R ⟶ V.obj.left := W'.property.2.rep.snd V.obj.hom
+  have hsq : IsPullback gR (yoneda.map
+      pR) W'.val.ι V.obj.hom := W'.property.2.rep.isPullback V.obj.hom
   have hgRet : IsEtale B S hS gR :=
-    isEtale_of_isPullback_yoneda B S hS hsq.flip (isEtale_of_presheaf_etale B S hS V.2)
-  set chartR : SmallEtale B S hS Y.1 :=
+    isEtale_of_isPullback_yoneda B S hS hsq.flip (isEtale_of_presheaf_etale B S hS V.property)
+  set chartR : SmallEtale B S hS Y.obj :=
     ⟨CostructuredArrow.mk gR, presheaf_etale_of_isEtale B S hS hgRet⟩
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map pR) := W'.2.2.property_snd V.1.hom
+      ((BigFppfOver.toScheme B S hS).map pR) := W'.property.2.property_snd V.obj.hom
   obtain ⟨hRaff, hφsurj⟩ :=
     _root_.AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine
       ((BigFppfOver.toScheme B S hS).map pR)
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj R) := hRaff
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj chartR.1.left) := hRaff
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj chartR.obj.left) := hRaff
   obtain ⟨v, hv, -⟩ := exists_points_of_isPullback B S hS hsq x
-    ((schemePointsHomeomorph B S hS V.1.left).symm y) hyx.symm
+    ((schemePointsHomeomorph B S hS V.obj.left).symm y) hyx.symm
   refine ⟨R, gR, v, hgRet, hv, ?_⟩
-  set φ : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) →+*
+  set φ : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) →+*
       Γ((BigFppfOver.toScheme B S hS).obj R, ⊤) :=
     ((BigFppfOver.toScheme B S hS).map pR).appTop.hom
   have hgen : definingIdealAt B S hS Y D (op chartR) = Ideal.span {φ a} := by
@@ -224,7 +227,7 @@ theorem isPullbackDefined_ι_of_definingIdealSheaf_eq_supportedSections
 section StrictTransform
 
 variable {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
-  (Z : ClosedSubspaces B S hS A.1)
+  (Z : ClosedSubspaces B S hS A.obj)
 
 /-- **The inverse image of the centre on the strict transform is an effective Cartier
 divisor.**  For `b : A' ⟶ A` the blowup of `A` in a closed subspace `Z ⊆ A` and `f : X ⟶ A` an
@@ -244,7 +247,7 @@ This is the space-level counterpart of the scheme-level
 `AlgebraicGeometry.isCartierOver_strictTransform` of Stacks 080E. -/
 theorem isPullbackDefined_strictTransform_of_isBlowupAlong (hb : IsBlowupAlong B S hS Z b) :
     IsPullbackDefined B S hS
-      (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+      (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
         strictTransformPullbackToSource B S hS f b)
       (preimageClosedSubspace f Z) := by
   have hTlp : IsLocallyPrincipal B S hS (strictTransformPullback B S hS f b)
@@ -255,24 +258,24 @@ theorem isPullbackDefined_strictTransform_of_isBlowupAlong (hb : IsBlowupAlong B
         (preimageClosedSubspace b Z) hb.isPullbackDefined)
   have hmain := isPullbackDefined_ι_of_definingIdealSheaf_eq_supportedSections B S hS
     (strictTransformPullback B S hS f b) (exceptionalPreimageClosedSubspace B S hS f b Z)
-    (strictTransform B S hS f b (preimageClosedSubspace b Z).1) hTlp
+    (strictTransform B S hS f b (preimageClosedSubspace b Z).val) hTlp
     (definingIdealSheaf_strictTransform_of_isBlowupAlong B S hS f b Z hb)
   refine isEffectiveCartierDivisor_of_subfunctor_eq ?_ hmain
-  show (preimageClosedSubspace f Z).1.preimage
-      (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+  change (preimageClosedSubspace f Z).val.preimage
+      (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
         strictTransformPullbackToSource B S hS f b).hom =
-    (exceptionalPreimageClosedSubspace B S hS f b Z).1.preimage
-      (strictTransform B S hS f b (preimageClosedSubspace b Z).1).1.ι
-  rw [show (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+    (exceptionalPreimageClosedSubspace B S hS f b Z).val.preimage
+      (strictTransform B S hS f b (preimageClosedSubspace b Z).val).val.ι
+  rw [show (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
         strictTransformPullbackToSource B S hS f b).hom =
-      (strictTransform B S hS f b (preimageClosedSubspace b Z).1).1.ι ≫
+      (strictTransform B S hS f b (preimageClosedSubspace b Z).val).val.ι ≫
         (strictTransformPullbackToSource B S hS f b).hom from rfl,
     preimage_preimageClosedSubspace_comp_toSource B S hS f b Z
-      (Y := strictTransformSpace B S hS f b (preimageClosedSubspace b Z).1)
-      (strictTransform B S hS f b (preimageClosedSubspace b Z).1).1.ι,
+      (Y := strictTransformSpace B S hS f b (preimageClosedSubspace b Z).val)
+      (strictTransform B S hS f b (preimageClosedSubspace b Z).val).val.ι,
     preimage_exceptionalPreimage_eq_preimage_centre B S hS f b Z
-      (Y := strictTransformSpace B S hS f b (preimageClosedSubspace b Z).1)
-      (strictTransform B S hS f b (preimageClosedSubspace b Z).1).1.ι]
+      (Y := strictTransformSpace B S hS f b (preimageClosedSubspace b Z).val)
+      (strictTransform B S hS f b (preimageClosedSubspace b Z).val).val.ι]
 
 /-- **The strict transform is an object of the category `𝒞` of Stacks 085U for the centre
 `f⁻¹Z`.**  This is
@@ -280,7 +283,7 @@ theorem isPullbackDefined_strictTransform_of_isBlowupAlong (hb : IsBlowupAlong B
 the category that the blowup of `X` in `f⁻¹Z` is a final object of. -/
 theorem isCartierOver_strictTransform_of_isBlowupAlong (hb : IsBlowupAlong B S hS Z b) :
     IsCartierOver B S hS (preimageClosedSubspace f Z)
-      (Over.mk (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+      (Over.mk (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
         strictTransformPullbackToSource B S hS f b)) :=
   isPullbackDefined_strictTransform_of_isBlowupAlong B S hS f b Z hb
 

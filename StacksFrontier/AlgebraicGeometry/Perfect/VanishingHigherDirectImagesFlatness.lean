@@ -83,7 +83,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 -- `HasDerivedCategory` at the spelling of [Stacks, Tag 06YU]: the type is `OXMod X` by `rfl`,
 -- but `structureSheafOfRings` is not reducible, so an instance proved at one spelling does not
--- fire at the other. Seated here, as in `StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/LocalTorAmplitude.lean`, not restated.
+-- fire at the other. Seated here, as in
+-- `StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/LocalTorAmplitude.lean`, not restated.
 attribute [local instance] _root_.Stacks.Cohomology.TorAmplitude.hasDerivedCategoryModules
 
 -- The two declarations after this section are the tag's registration and the `Prop` it used to
@@ -217,7 +218,7 @@ public theorem exists_hasTorAmplitude_restrict_derivedPushforward_single
       ((Scheme.Modules.restrictFunctor (V : S.Opens).ι).mapDerivedCategory.obj
         ((schemeDerivedPushforward f).obj
           (DerivedCategory.Q.obj (ProperFlatBaseChange.singleDegreeComplex F)))) 0 b := by
-  have : IsAffine (V : S.Opens).toScheme := V.2
+  have : IsAffine (V : S.Opens).toScheme := V.property
   have : QuasiCompact f := hf.quasiCompact
   have : QuasiSeparated f := hf.quasiSeparated
   have sq := (isPullback_morphismRestrict f (V : S.Opens)).flip
@@ -226,7 +227,7 @@ public theorem exists_hasTorAmplitude_restrict_derivedPushforward_single
     MorphismProperty.of_isPullback sq hf.quasiSeparated
   have : CompactSpace (f ⁻¹ᵁ (V : S.Opens)).toScheme :=
     isCompact_iff_compactSpace.mp
-      (QuasiCompact.isCompact_preimage (f := f) _ (V : S.Opens).isOpen V.2.isCompact)
+      (QuasiCompact.isCompact_preimage (f := f) _ (V : S.Opens).isOpen V.property.isCompact)
   have : QuasiSeparatedSpace (f ⁻¹ᵁ (V : S.Opens)).toScheme :=
     quasiSeparatedSpace_of_quasiSeparated (f ∣_ (V : S.Opens))
   have hEqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj
@@ -313,7 +314,7 @@ public theorem nonempty_iso_schemeDerivedPushforward_single {X S : Scheme.{u}} (
     (derivedPushforwardModulesUnit f)
     (fun I hI => RingedSpace.isIso_derivedPushforwardUnit_app_of_isKInjective _ I hI)
     ((DerivedCategory.Plus.singleFunctor X.Modules 0).obj F) 0 (by
-      show ((DerivedCategory.singleFunctor X.Modules 0).obj F).IsGE 0
+      change ((DerivedCategory.singleFunctor X.Modules 0).obj F).IsGE 0
       infer_instance)
   exact ⟨(schemeDerivedPushforward f).mapIso
       ((DerivedCategory.singleFunctorIsoCompQ X.Modules 0).app F).symm ≪≫ eb ≪≫

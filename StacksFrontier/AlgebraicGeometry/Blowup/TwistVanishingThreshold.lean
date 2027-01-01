@@ -87,7 +87,7 @@ theorem exists_mem_basicOpen_reesGrading_one (x : ProjectiveSpectrum.top (reesGr
     rw [htop]
     trivial
   obtain ⟨f, hf⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
-  exact ⟨(f : reesAlgebra I), f.2, hf⟩
+  exact ⟨(f : reesAlgebra I), f.property, hf⟩
 
 /-- `𝒪_X(1)` is invertible on the affine blowup, at the spelling the ampleness predicates are
 stated in. The Rees algebra is generated in degree one, which is what

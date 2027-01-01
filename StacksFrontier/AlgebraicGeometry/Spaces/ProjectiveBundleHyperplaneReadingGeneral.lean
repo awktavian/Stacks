@@ -54,13 +54,14 @@ theorem _root_.CategoryTheory.Functor.map_map_map_comp_eq_of_chain_of_hom {C₀ 
   exact h
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- **The reading on `P_U` of `π^*σ₀ ≫ (π^*ℰ ⟶ 𝒪(1))`**, for `σ₀ : 𝓜 ⟶ ℰ` out of a quasi-coherent
 module: an identification of the sources, `ρ^*σ₀_U`, the tautological quotient of `𝐏(ℰ|_U)` and
 the target identification, which does not depend on `σ₀`. -/
-theorem exists_projectiveBundleAtlasReading_map_tautological_eq (M : Modules.{u, u} B S hS X.1 X.2)
+theorem exists_projectiveBundleAtlasReading_map_tautological_eq (M : Modules.{u, u} B S hS X.obj
+    X.property)
     (hM : M.IsQuasicoherentOnSite) (σ₀ : M ⟶ E) :
     ∃ (A : (SmallEtale.restrictModule (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj (projectiveBundleChartPresentation E hfree).U)

@@ -185,7 +185,7 @@ theorem exists_eq_unit_mul_awayUnit_zpow [IsDomain A] {p : A} (hp : Prime p)
   have key : w * P ^ (s.2 : ℤ) = V u⁻¹ * P ^ (i : ℤ) := by
     apply Units.ext
     simp only [Units.val_mul, zpow_natCast, Units.val_pow_eq_pow_val, hP, awayUnit_val, hV,
-      Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_coe]
+      Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass]
     rw [hs, ← map_pow, ← map_mul, hA]
   exact ⟨u⁻¹, (i : ℤ) - s.2, by rwa [zpow_sub, ← mul_assoc, eq_mul_inv_iff_mul_eq]⟩
 
@@ -263,7 +263,7 @@ theorem prime_ratio [IsDomain R] {i k : Fin (n + 1)} (h : k ≠ i) :
     Prime (ratio R i k) := by
   obtain ⟨j, rfl⟩ := Fin.exists_succAbove_eq h
   rw [← chartRingEquiv_X]
-  exact (MulEquiv.prime_iff (chartRingEquiv R i).toMulEquiv).mpr MvPolynomial.X_prime
+  exact (MulEquiv.prime_iff (chartRingEquiv R i).toMulEquiv).mpr MvPolynomial.prime_X
 
 /-- A variable of a polynomial ring over a nontrivial ring divides no power of a different
 variable. Setting the first variable to `0` and all the others to `1` would make `0` divide
@@ -465,7 +465,7 @@ theorem sectionsInfEquiv_algebraMap (i j : Fin (n + 1)) (p : MvPolynomial (Fin n
   have h3 := RingHom.congr_fun (CommRingCat.hom_ext_iff.mp key) (chartRingEquiv R i p)
   simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
     CommRingCat.hom_ofHom] at h3
-  show (AlgebraicGeometry.Proj
+  change (AlgebraicGeometry.Proj
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).presheaf.map
         (eqToHom (congrArg op (basicOpen_X_inf R i j).symm))
       (Proj.awayToSection (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
@@ -483,9 +483,8 @@ section DegreeOneSections
 open Stacks.AlgebraicGeometry.ProjTrivialization TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe w
 
@@ -504,16 +503,16 @@ degree `m` rather than `m * (1 : ℕ)`, so that no transport enters the sections
 theorem exists_isFraction_of_mem_degree_one (hf : f ∈ 𝒮 1) (m : ℤ)
     {W : Opens (ProjectiveSpectrum.top 𝒮)} (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (a : moduleSections 𝒮 (twistGrading 𝒮 m) W) (x : W) :
-    ∃ (V : Opens (ProjectiveSpectrum.top 𝒮)) (_ : x.1 ∈ V) (i : V ⟶ W) (N : ℕ) (u v : S)
-      (_ : u ∈ 𝒮 N) (_ : v ∈ 𝒮 N) (hv : ∀ y : V, v ∉ y.1.asHomogeneousIdeal),
-      ∀ y : V, Localization.mk u ⟨v, hv y⟩ * trivializingFun 𝒮 m hW (i y) = a.1 (i y) := by
-  obtain ⟨V, hxV, i, k, num, den, hnum, hden, hnin, heq⟩ := a.2 x
+    ∃ (V : Opens (ProjectiveSpectrum.top 𝒮)) (_ : x.val ∈ V) (i : V ⟶ W) (N : ℕ) (u v : S)
+      (_ : u ∈ 𝒮 N) (_ : v ∈ 𝒮 N) (hv : ∀ y : V, v ∉ y.val.asHomogeneousIdeal),
+      ∀ y : V, Localization.mk u ⟨v, hv y⟩ * trivializingFun 𝒮 m hW (i y) = a.val (i y) := by
+  obtain ⟨V, hxV, i, k, num, den, hnum, hden, hnin, heq⟩ := a.property x
   refine ⟨V, hxV, i, k + m.toNat, num * f ^ (-m).toNat, den * f ^ m.toNat,
     mul_pow_mem_of_mem_integerGrading 𝒮 hf hnum (by push_cast; omega),
     SetLike.mul_mem_graded hden (by simpa using pow_toNat_mem 𝒮 hf m.toNat),
-    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hnin y)
-      (y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW (i y).2) _), fun y => ?_⟩
-  have hy : a.1 (i y) = Localization.mk num ⟨den, hnin y⟩ := heq y
+    fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hnin y)
+      (y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW (i y).property) _), fun y => ?_⟩
+  have hy : a.val (i y) = Localization.mk num ⟨den, hnin y⟩ := heq y
   rw [trivializingFun, Localization.mk_mul, hy]
   exact mk_eq_mk_of_mul_eq (by simp only [Submonoid.coe_mul]; ring)
 
@@ -522,11 +521,11 @@ times an element of the local ring. -/
 theorem exists_val_mul_eq_degree_one (hf : f ∈ 𝒮 1) (m : ℤ)
     {W : Opens (ProjectiveSpectrum.top 𝒮)} (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (a : moduleSections 𝒮 (twistGrading 𝒮 m) W) (x : W) :
-    ∃ ρ : HomogeneousLocalization.AtPrime 𝒮 x.1.asHomogeneousIdeal.toIdeal,
-      HomogeneousLocalization.val ρ * trivializingFun 𝒮 m hW x = a.1 x := by
+    ∃ ρ : HomogeneousLocalization.AtPrime 𝒮 x.val.asHomogeneousIdeal.toIdeal,
+      HomogeneousLocalization.val ρ * trivializingFun 𝒮 m hW x = a.val x := by
   obtain ⟨V, hxV, i, N, u, v, hu, hv, hvn, heq⟩ :=
     exists_isFraction_of_mem_degree_one 𝒮 hf m hW a x
-  exact ⟨HomogeneousLocalization.mk ⟨N, ⟨u, hu⟩, ⟨v, hv⟩, hvn ⟨x.1, hxV⟩⟩, heq ⟨x.1, hxV⟩⟩
+  exact ⟨HomogeneousLocalization.mk ⟨N, ⟨u, hu⟩, ⟨v, hv⟩, hvn ⟨x.val, hxV⟩⟩, heq ⟨x.val, hxV⟩⟩
 
 /-- **Multiplication by the trivializing section `f ^ m` is a bijection
 `Γ(W, 𝒪) → Γ(W, 𝒪(m))`** on every open `W` of the standard chart `D₊(f)` of a degree-one
@@ -534,12 +533,12 @@ element `f`. The section is supplied together with the identification of its val
 twist degree is `m` on the nose and no transport along `m * (1 : ℕ) = m` is involved. -/
 theorem bijective_smul_trivializingFun (hf : f ∈ 𝒮 1) (m : ℤ)
     {W : Opens (ProjectiveSpectrum.top 𝒮)} (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
-    (s : moduleSections 𝒮 (twistGrading 𝒮 m) W) (hs : s.1 = trivializingFun 𝒮 m hW) :
+    (s : moduleSections 𝒮 (twistGrading 𝒮 m) W) (hs : s.val = trivializingFun 𝒮 m hW) :
     Function.Bijective
       (fun r : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W) => r • s) := by
   have hval : ∀ (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W)) (x : W),
-      (r • s).1 x = HomogeneousLocalization.val (r.1 x) * trivializingFun 𝒮 m hW x :=
-    fun r x => congrArg (fun z => HomogeneousLocalization.val (r.1 x) * z)
+      (r • s).val x = HomogeneousLocalization.val (r.val x) * trivializingFun 𝒮 m hW x :=
+    fun r x => congrArg (fun z => HomogeneousLocalization.val (r.val x) * z)
       (congrFun hs x)
   refine ⟨fun r r' h => Subtype.ext (funext fun x => eq_of_val_mul_eq 𝒮 m hW x <|
     (hval r x).symm.trans ((congrFun (congrArg Subtype.val h) x).trans (hval r' x))), fun a => ?_⟩
@@ -563,9 +562,8 @@ open Stacks.ProjectiveChart Stacks.SheafOfModules TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] {n : ℕ}
 
@@ -582,10 +580,10 @@ theorem trivializingFun_mem_degree_one (m : ℤ) (i : Fin (n + 1))
       moduleSections (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
         (twistGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) m) W := by
   intro x
-  refine ⟨W, x.2, 𝟙 _, (-m).toNat, MvPolynomial.X i ^ m.toNat,
+  refine ⟨W, x.property, 𝟙 _, (-m).toNat, MvPolynomial.X i ^ m.toNat,
     MvPolynomial.X i ^ (-m).toNat, ?_, pow_X_mem_degree R i _,
-    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.2) _, fun _ => rfl⟩
-  show (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) ^ m.toNat ∈
+    fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.property) _, fun _ => rfl⟩
+  change (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) ^ m.toNat ∈
     integerGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
       ((((-m).toNat : ℕ) : ℤ) + m)
   rw [show ((((-m).toNat : ℕ) : ℤ) + m) = ((m.toNat : ℕ) : ℤ) by omega]
@@ -625,16 +623,16 @@ def ratioFun (m : ℤ) (i j : Fin (n + 1))
     (hWj : W ≤ ProjectiveSpectrum.basicOpen
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (MvPolynomial.X j)) (x : W) :
     HomogeneousLocalization.AtPrime (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
-      x.1.asHomogeneousIdeal.toIdeal :=
+      x.val.asHomogeneousIdeal.toIdeal :=
   HomogeneousLocalization.mk
     ⟨m.toNat + (-m).toNat,
       ⟨MvPolynomial.X i ^ m.toNat * MvPolynomial.X j ^ (-m).toNat,
         X_pow_mul_X_pow_mem R rfl i j⟩,
       ⟨MvPolynomial.X i ^ (-m).toNat * MvPolynomial.X j ^ m.toNat,
         X_pow_mul_X_pow_mem R (Nat.add_comm _ _) i j⟩,
-      x.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
-        (x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hWi x.2) _)
-        (x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hWj x.2) _)⟩
+      x.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
+        (x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hWi x.property) _)
+        (x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hWj x.property) _)⟩
 
 /-- The fraction `Tᵢ ^ m / Tⱼ ^ m` is a section of the structure sheaf: it is a single
 homogeneous fraction of equal numerator and denominator degrees. -/
@@ -646,14 +644,14 @@ theorem ratioFun_mem (m : ℤ) (i j : Fin (n + 1))
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (MvPolynomial.X j)) :
     (ProjectiveSpectrum.StructureSheaf.isLocallyFraction
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).pred (ratioFun R m i j hWi hWj) :=
-  fun x => ⟨W, x.2, 𝟙 _, m.toNat + (-m).toNat,
+  fun x => ⟨W, x.property, 𝟙 _, m.toNat + (-m).toNat,
     ⟨MvPolynomial.X i ^ m.toNat * MvPolynomial.X j ^ (-m).toNat,
       X_pow_mul_X_pow_mem R rfl i j⟩,
     ⟨MvPolynomial.X i ^ (-m).toNat * MvPolynomial.X j ^ m.toNat,
       X_pow_mul_X_pow_mem R (Nat.add_comm _ _) i j⟩,
-    (fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
-      (y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hWi y.2) _)
-      (y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hWj y.2) _)), fun _ => rfl⟩
+    (fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
+      (y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hWi y.property) _)
+      (y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hWj y.property) _)), fun _ => rfl⟩
 
 /-- The section `Tᵢ ^ m / Tⱼ ^ m` of the structure sheaf of projective `n`-space, on an open
 contained in both standard charts `D₊(Tᵢ)` and `D₊(Tⱼ)`. -/
@@ -775,9 +773,8 @@ open Stacks.ProjectiveChart Stacks.SheafOfModules TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -871,9 +868,8 @@ open Stacks.SheafOfModules.TensorStalkRingedSpace
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- **On the overlap of two opens, the transition unit of two local generators of a trivial
 invertible sheaf is a ratio of invertible functions**, one on each of the two opens: compare
@@ -925,12 +921,12 @@ theorem sectionsChartEquiv_C_apply (i : Fin (n + 1)) (r : R)
     (x : (Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
       (MvPolynomial.X i) : Opens (ProjectiveSpectrum.top
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)))) :
-    (sectionsChartEquiv R i (MvPolynomial.C r)).1 x =
+    (sectionsChartEquiv R i (MvPolynomial.C r)).val x =
       HomogeneousLocalization.mk ⟨0, ⟨MvPolynomial.C r, C_mem_degree_zero R n r⟩,
         1, one_mem _⟩ := by
-  show ((Proj.basicOpenIsoAway (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
+  change ((Proj.basicOpenIsoAway (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
       (MvPolynomial.X i) (X_mem_degree_one R i)
-      (by omega)).commRingCatIsoToRingEquiv (chartRingEquiv R i (MvPolynomial.C r))).1 x = _
+      (by omega)).commRingCatIsoToRingEquiv (chartRingEquiv R i (MvPolynomial.C r))).val x = _
   rw [chartRingEquiv_C]
   rfl
 
@@ -983,19 +979,19 @@ theorem exists_isUnit_X_pow_mul_X_pow_mul_C_eq [IsDomain R] {m : ℤ}
   rw [generatorRatioUnit_twistChartGenerator] at hab
   have hpt : ratioFun R m i j inf_le_left inf_le_right
         ⟨zeroPoint R n, ⟨zeroPoint_mem_basicOpen R n i, zeroPoint_mem_basicOpen R n j⟩⟩ *
-      b.1 ⟨zeroPoint R n, zeroPoint_mem_basicOpen R n j⟩ =
-        a.1 ⟨zeroPoint R n, zeroPoint_mem_basicOpen R n i⟩ :=
-    congrArg (fun z => z.1 (⟨zeroPoint R n,
+      b.val ⟨zeroPoint R n, zeroPoint_mem_basicOpen R n j⟩ =
+        a.val ⟨zeroPoint R n, zeroPoint_mem_basicOpen R n i⟩ :=
+    congrArg (fun z => z.val (⟨zeroPoint R n,
       ⟨zeroPoint_mem_basicOpen R n i, zeroPoint_mem_basicOpen R n j⟩⟩ : _)) hab
   have hconst : ∀ (k : Fin (n + 1)) (c : Γ(AlgebraicGeometry.Proj
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R),
       Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (MvPolynomial.X k))),
-      IsUnit c → ∃ r : R, IsUnit r ∧ c.1 ⟨zeroPoint R n, zeroPoint_mem_basicOpen R n k⟩ =
+      IsUnit c → ∃ r : R, IsUnit r ∧ c.val ⟨zeroPoint R n, zeroPoint_mem_basicOpen R n k⟩ =
         HomogeneousLocalization.mk ⟨0, ⟨MvPolynomial.C r, C_mem_degree_zero R n r⟩, 1, one_mem _⟩ :=
     fun k c hc => by
       obtain ⟨r, hr, hv⟩ := exists_eq_sectionsChartEquiv_C_of_isUnit R n k hc
       exact ⟨r, hr,
-        (congrArg (fun z => z.1 ⟨zeroPoint R n, zeroPoint_mem_basicOpen R n k⟩) hv).trans
+        (congrArg (fun z => z.val ⟨zeroPoint R n, zeroPoint_mem_basicOpen R n k⟩) hv).trans
           (sectionsChartEquiv_C_apply R n k r _)⟩
   obtain ⟨ri, -, hai⟩ := hconst i _ ha
   obtain ⟨rj, hrj, haj⟩ := hconst j _ hb
@@ -1007,7 +1003,7 @@ theorem exists_isUnit_X_pow_mul_X_pow_mul_C_eq [IsDomain R] {m : ℤ}
     Localization.mk_mul, Localization.mk_eq_mk_iff, Localization.r_iff_exists] at hval
   obtain ⟨c, hc⟩ := hval
   have hc0 : (c : MvPolynomial (Fin (n + 1)) R) ≠ 0 := fun h0 =>
-    c.2 (by rw [h0]; exact Ideal.zero_mem _)
+    c.property (by rw [h0]; exact Ideal.zero_mem _)
   refine ⟨ri, rj, hrj, mul_left_cancel₀ hc0 ?_⟩
   simp only [Submonoid.coe_mul, SetLike.GradeZero.coe_one, one_mul, mul_one] at hc
   linear_combination hc
@@ -1150,9 +1146,8 @@ open Stacks.ProjectiveChart TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- Two products of powers of two commuting elements agree as soon as the exponents of the
 first balance; the exponents of the second then balance too. -/
@@ -1206,9 +1201,8 @@ open Stacks.ProjectiveChart TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] {n : ℕ}
 
@@ -1285,9 +1279,8 @@ open Stacks.ProjectiveChart TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] {n : ℕ}
 
@@ -1300,16 +1293,16 @@ theorem sectionsChartEquiv_X_apply (i : Fin (n + 1)) (k : Fin n)
     (hWj : W ≤ ProjectiveSpectrum.basicOpen
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
       (MvPolynomial.X (i.succAbove k))) (x : W) :
-    (sectionsChartEquiv R i (MvPolynomial.X k)).1 ⟨x.1, hWi x.2⟩ =
+    (sectionsChartEquiv R i (MvPolynomial.X k)).val ⟨x.val, hWi x.property⟩ =
       ratioFun R (-1) i (i.succAbove k) hWi hWj x := by
   refine HomogeneousLocalization.val_injective _ ?_
-  have hL : ((sectionsChartEquiv R i (MvPolynomial.X k)).1 ⟨x.1, hWi x.2⟩).val =
+  have hL : ((sectionsChartEquiv R i (MvPolynomial.X k)).val ⟨x.val, hWi x.property⟩).val =
       Localization.mk (MvPolynomial.X (i.succAbove k) ^ 1)
-        ⟨MvPolynomial.X i ^ 1, Submonoid.pow_mem _ (hWi x.2) 1⟩ := by
-    show (((Proj.basicOpenIsoAway (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
+        ⟨MvPolynomial.X i ^ 1, Submonoid.pow_mem _ (hWi x.property) 1⟩ := by
+    change (((Proj.basicOpenIsoAway (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
         (MvPolynomial.X i) (X_mem_degree_one R i)
         (by omega)).commRingCatIsoToRingEquiv
-          (chartRingEquiv R i (MvPolynomial.X k))).1 _).val = _
+          (chartRingEquiv R i (MvPolynomial.X k))).val _).val = _
     rw [chartRingEquiv_X]
     rfl
   rw [hL, ratioFun, HomogeneousLocalization.val_mk]
@@ -1394,9 +1387,8 @@ open Stacks.SheafOfModules.TensorStalkRingedSpace
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R]
 

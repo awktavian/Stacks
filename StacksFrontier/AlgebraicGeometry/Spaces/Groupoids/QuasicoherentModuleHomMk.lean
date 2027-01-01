@@ -132,7 +132,7 @@ additive subgroup of the compatible morphisms rather than in the subtype;  it is
 differently so that the two can coexist. -/
 def compatibleEquiv : (M ⟶ N) ≃ { h : M.F.obj ⟶ N.F.obj // Compatible h } where
   toFun f := ⟨f.hom, compatible_hom f⟩
-  invFun h := homMk h.1 h.2
+  invFun h := homMk h.val h.property
   left_inv _ := rfl
   right_inv _ := rfl
 

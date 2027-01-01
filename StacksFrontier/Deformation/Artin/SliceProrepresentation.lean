@@ -36,7 +36,7 @@ namespace Deformation.Artin.SliceTangent
 
 universe u
 
-attribute [local implicit_reducible] CategoryTheory.Over.post
+attribute [local implicit_reducible]
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion
 
@@ -57,15 +57,15 @@ noncomputable def chartPoints : ArtinianLocalAlgCat.{u, u, u} Λ k ⥤ Type u wh
   obj A := {ψ : c.ring ⟶ CommRingCat.of A //
     c.structureMap ≫ ψ = CommRingCat.ofHom (algebraMap Λ A) ∧
       ψ ≫ CommRingCat.ofHom (residueMap A) = pointValue c}
-  map {A A'} β := ↾fun ψ => ⟨ψ.1 ≫ CommRingCat.ofHom β.hom.toRingHom, by
-      rw [← Category.assoc, ψ.2.1]
+  map {A A'} β := ↾fun ψ => ⟨ψ.val ≫ CommRingCat.ofHom β.hom.toRingHom, by
+      rw [← Category.assoc, ψ.property.1]
       ext a
       exact β.hom.commutes a, by
-      rw [Category.assoc, ← CommRingCat.ofHom_comp, residueMap_comp]; exact ψ.2.2⟩
+      rw [Category.assoc, ← CommRingCat.ofHom_comp, residueMap_comp]; exact ψ.property.2⟩
   map_id A := by
     ext ψ : 3
     apply Subtype.ext
-    change (ψ : c.ring ⟶ CommRingCat.of A) ≫ CommRingCat.ofHom (AlgHom.id Λ A).toRingHom = ψ.1
+    change (ψ : c.ring ⟶ CommRingCat.of A) ≫ CommRingCat.ofHom (AlgHom.id Λ A).toRingHom = ψ.val
     rw [show (AlgHom.id Λ A).toRingHom = RingHom.id A from rfl, CommRingCat.ofHom_id,
       Category.comp_id]
   map_comp f g := by
@@ -87,7 +87,7 @@ noncomputable def chartPointOf (a : (sliceDeformations iΛ v₀ hv₀).carrier) 
 @[simp]
 theorem chartPoints_map_val {A A' : ArtinianLocalAlgCat.{u, u, u} Λ k} (β : A ⟶ A')
     (ψ : (chartPoints c).obj A) :
-    ((chartPoints c).map β ψ).1 = ψ.1 ≫ CommRingCat.ofHom β.hom.toRingHom := rfl
+    ((chartPoints c).map β ψ).val = ψ.val ≫ CommRingCat.ofHom β.hom.toRingHom := rfl
 
 /-- The point of the chart attached to a deformation is natural in morphisms of deformations. -/
 theorem chartPointOf_map {a b : (sliceDeformations iΛ v₀ hv₀).carrier} (f : a ⟶ b) :
@@ -99,26 +99,30 @@ theorem chartPointOf_map {a b : (sliceDeformations iΛ v₀ hv₀).carrier} (f :
 /-- **The comparison functor** from the deformations of `v₀` to the points of the chart. -/
 noncomputable def sliceToChartPoints :
     (sliceDeformations iΛ v₀ hv₀).carrier ⥤ (chartPoints c).Elements where
-  obj a := ⟨(sliceDeformations iΛ v₀ hv₀).projection.obj a, chartPointOf c a⟩
-  map f := ⟨(sliceDeformations iΛ v₀ hv₀).projection.map f, chartPointOf_map c f⟩
-  map_id a := Subtype.ext ((sliceDeformations iΛ v₀ hv₀).projection.map_id a)
-  map_comp f g := Subtype.ext ((sliceDeformations iΛ v₀ hv₀).projection.map_comp f g)
+  obj a := (chartPoints c).elementsMk ((sliceDeformations iΛ v₀ hv₀).projection.obj a)
+    (chartPointOf c a)
+  map f := Functor.Elements.homMk ((sliceDeformations iΛ v₀ hv₀).projection.map f)
+    (chartPointOf_map c f)
+  map_id a := Functor.Elements.hom_ext ((sliceDeformations iΛ v₀ hv₀).projection.map_id a)
+  map_comp f g :=
+    Functor.Elements.hom_ext ((sliceDeformations iΛ v₀ hv₀).projection.map_comp f g)
 
 /-- The comparison functor commutes with the projections to `𝒞_Λ`. -/
 theorem sliceToChartPoints_comp_π :
-    sliceToChartPoints c ⋙ CategoryOfElements.π (chartPoints c) =
+    sliceToChartPoints c ⋙ Functor.Elements.π (chartPoints c) =
       (sliceDeformations iΛ v₀ hv₀).projection := rfl
 
 /-- The comparison functor is faithful. -/
 instance : (sliceToChartPoints c).Faithful where
   map_injective {a b} f g h := by
     have h1 : (sliceDeformations iΛ v₀ hv₀).projection.map f =
-        (sliceDeformations iΛ v₀ hv₀).projection.map g := congrArg Subtype.val h
+        (sliceDeformations iΛ v₀ hv₀).projection.map g := congrArg Functor.Elements.Hom.hom h
     apply ((sliceDeformations iΛ v₀ hv₀).morphisms a b).injective
     apply deformationMorphism_ext_of_ringHom
     rw [← (sliceDeformations iΛ v₀ hv₀).morphism_projection f,
       ← (sliceDeformations iΛ v₀ hv₀).morphism_projection g, h1]
 
+omit [IsOpenImmersion iΛ] in
 /-- Changing the name of the algebra of a chart value along an equality. -/
 theorem chartValue_trans
     (x : DeformationObject iΛ (Over.forget V ⋙ Over.post B.inclusion) v₀ hv₀)
@@ -147,14 +151,14 @@ theorem full_sliceToChartPoints
     (sliceToChartPoints c).Full where
   map_surjective {a b} φ := by
     let C := sliceDeformations iΛ v₀ hv₀
-    let β : C.projection.obj a ⟶ C.projection.obj b := φ.1
+    let β : C.projection.obj a ⟶ C.projection.obj b := φ.hom
     obtain ⟨a', ι, hι⟩ := exists_pushforward hcof β a rfl
     have ha' : C.projection.obj a' = C.projection.obj b := IsHomLift.codomain_eq _ β ι
     have hιmap : C.projection.map ι = β ≫ eqToHom ha'.symm := by
       simpa using IsHomLift.fac' C.projection β ι
     have hval : (chartPoints c).map (C.projection.map ι) (chartPointOf c a) =
         chartPointOf c a' := chartPointOf_map c ι
-    have hφ : (chartPoints c).map β (chartPointOf c a) = chartPointOf c b := φ.2
+    have hφ : (chartPoints c).map β (chartPointOf c a) = chartPointOf c b := φ.map_val
     rw [hιmap, Functor.map_comp_apply, hφ] at hval
     have hx : (C.objects a').algebra = C.projection.obj b :=
       (C.object_projection a').symm.trans ha'
@@ -168,7 +172,7 @@ theorem full_sliceToChartPoints
       exact comp_ofHom_eqToHom_symm_comp ha' _
     obtain ⟨m, hm⟩ := exists_morphism_of_chartValue_eq c hx hx' heq
     refine ⟨ι ≫ (C.morphisms a' b).symm m, ?_⟩
-    apply Subtype.ext
+    apply Functor.Elements.hom_ext
     change C.projection.map (ι ≫ (C.morphisms a' b).symm m) = β
     have hm' := C.morphism_projection ((C.morphisms a' b).symm m)
     rw [Equiv.apply_symm_apply, hm] at hm'
@@ -195,6 +199,7 @@ theorem eqToHom_comp_eqToHom_comp_comp_eqToHom {C : Type*} [Category C] {a b c :
     eqToHom h₁ ≫ (eqToHom h₂ ≫ x) ≫ eqToHom h₃ = x := by
   subst h₁; simp
 
+omit [IsOpenImmersion iΛ] in
 /-- The ring map out of the chart of the restriction of the chart to `Spec A` along `ψ` is
 `ψ`. -/
 theorem ringMap_specMap_fromSpec {A : CommRingCat.{u}} (ψ : c.ring ⟶ A)
@@ -216,10 +221,10 @@ noncomputable def chartPointDeformation
   have hA : B.Contains (Spec (.of A)) :=
     Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact
       (Spec.map (CommRingCat.ofHom (algebraMap Λ A)) ≫ iΛ) hS
-  let g : Spec (.of A) ⟶ (BigFppfOver.toScheme B S hS).obj V := Spec.map ψ.1 ≫ c.fromSpec
+  let g : Spec (.of A) ⟶ (BigFppfOver.toScheme B S hS).obj V := Spec.map ψ.val ≫ c.fromSpec
   have hg : g ≫ B.inclusion.map V.hom = Spec.map (CommRingCat.ofHom (algebraMap Λ A)) ≫ iΛ := by
-    change (Spec.map ψ.1 ≫ c.fromSpec) ≫ B.inclusion.map V.hom = _
-    rw [Category.assoc, ← c.spec_structureMap, ← Category.assoc, ← Spec.map_comp, ψ.2.1]
+    change (Spec.map ψ.val ≫ c.fromSpec) ≫ B.inclusion.map V.hom = _
+    rw [Category.assoc, ← c.spec_structureMap, ← Category.assoc, ← Spec.map_comp, ψ.property.1]
   let W := BigFppfOver.siteObjectOver B S hS V hA g
   have hbase : (Over.forget V ⋙ Over.post B.inclusion).obj
       (Over.mk (BigFppfOver.siteMapOver B S hS V hA g)) =
@@ -235,8 +240,8 @@ noncomputable def chartPointDeformation
   have hu₀ : B.inclusion.map u₀ = eqToHom (congrArg Over.left hv₀) ≫
       Spec.map (CommRingCat.ofHom (residueMap A)) := B.inclusion.map_preimage _
   have hres : Spec.map (CommRingCat.ofHom (residueMap A)) ≫ g = pointMap hv₀ := by
-    change Spec.map (CommRingCat.ofHom (residueMap A)) ≫ Spec.map ψ.1 ≫ c.fromSpec = _
-    rw [← Category.assoc, ← Spec.map_comp, ψ.2.2, c.spec_ringMap]
+    change Spec.map (CommRingCat.ofHom (residueMap A)) ≫ Spec.map ψ.val ≫ c.fromSpec = _
+    rw [← Category.assoc, ← Spec.map_comp, ψ.property.2, c.spec_ringMap]
   have hpt : pointMap hv₀ = eqToHom (congrArg Over.left hv₀).symm ≫
       B.inclusion.map v₀.hom.left := rfl
   have w₁ : u₀ ≫ (BigFppfOver.siteMapOver B S hS V hA g).left = v₀.hom.left := by
@@ -269,14 +274,14 @@ theorem chartValue_chartPointDeformation
     (hfin : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ))
     (hqc : QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ))
     (A : ArtinianLocalAlgCat.{u, u, u} Λ k) (ψ : (chartPoints c).obj A) :
-    chartValue c (chartPointDeformation c hfin hqc A ψ) rfl = ψ.1 := by
+    chartValue c (chartPointDeformation c hfin hqc A ψ) rfl = ψ.val := by
   have h : chartPointMap (chartPointDeformation c hfin hqc A ψ) rfl =
-      Spec.map ψ.1 ≫ c.fromSpec := by
+      Spec.map ψ.val ≫ c.fromSpec := by
     rw [chartPointMap, eqToHom_refl, specMap_id, Category.id_comp]
-    change eqToHom _ ≫ (Spec.map ψ.1 ≫ c.fromSpec) = _
+    change eqToHom _ ≫ (Spec.map ψ.val ≫ c.fromSpec) = _
     exact eqToHom_self_comp _ _
   rw [chartValue, AffineChart.ringMap_congr c _ (h ▸ range_chartPointMap c _ rfl) h]
-  exact ringMap_specMap_fromSpec c ψ.1 _
+  exact ringMap_specMap_fromSpec c ψ.val _
 
 /-- The comparison functor is essentially surjective. -/
 theorem essSurj_sliceToChartPoints
@@ -285,7 +290,7 @@ theorem essSurj_sliceToChartPoints
     (sliceToChartPoints c).EssSurj where
   mem_essImage y := by
     let C := sliceDeformations iΛ v₀ hv₀
-    obtain ⟨A, ψ⟩ := y
+    obtain @⟨A, ψ⟩ := y
     let d := chartPointDeformation c hfin hqc A ψ
     let a := C.objects.symm d
     have hd : C.objects a = d := Equiv.apply_symm_apply _ _
@@ -293,17 +298,17 @@ theorem essSurj_sliceToChartPoints
     have hval : (chartPoints c).map (eqToHom hA) (chartPointOf c a) = ψ := by
       apply Subtype.ext
       change chartValue c (C.objects a) (C.object_projection a).symm ≫
-        CommRingCat.ofHom (eqToHom hA).hom.toRingHom = ψ.1
+        CommRingCat.ofHom (eqToHom hA).hom.toRingHom = ψ.val
       rw [← chartValue_trans]
       have key : ∀ (x : DeformationObject iΛ (Over.forget V ⋙ Over.post B.inclusion) v₀ hv₀)
-          (hx : x = d) (h : x.algebra = A), chartValue c x h = ψ.1 := by
+          (hx : x = d) (h : x.algebra = A), chartValue c x h = ψ.val := by
         intro x hx h
         subst hx
         exact chartValue_chartPointDeformation c hfin hqc A ψ
       exact key _ hd _
-    let m : (sliceToChartPoints c).obj a ⟶ ⟨A, ψ⟩ := ⟨eqToHom hA, hval⟩
-    have : IsIso ((CategoryOfElements.π (chartPoints c)).map m) :=
-      inferInstanceAs (IsIso (eqToHom hA))
+    let m : (sliceToChartPoints c).obj a ⟶ (chartPoints c).elementsMk A ψ := ⟨eqToHom hA, hval⟩
+    have : IsIso ((Functor.Elements.π (chartPoints c)).map m) :=
+      show IsIso (eqToHom hA) from inferInstance
     have : IsIso m := isIso_of_isCofiberedInGroupoids_of_map_isIso
       (Deformation.isCofiberedInGroupoids_elementsProjection (chartPoints c)) m
     exact ⟨a, ⟨asIso m⟩⟩
@@ -315,7 +320,7 @@ noncomputable def sliceChartPointsEquivalence
     (hqc : QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ))
     (hcof : IsCofiberedInGroupoids (sliceDeformations iΛ v₀ hv₀).projection) :
     StacksRepresentableCFG.EquivalenceOver (sliceDeformations iΛ v₀ hv₀).projection
-      (CategoryOfElements.π (chartPoints c)) :=
+      (Functor.Elements.π (chartPoints c)) :=
   haveI := full_sliceToChartPoints c hcof
   haveI := essSurj_sliceToChartPoints c hfin hqc
   equivalenceOverOfCofibered hcof (sliceToChartPoints c) (sliceToChartPoints_comp_π c)
@@ -340,15 +345,26 @@ variable [IsNoetherianRing Λ] [Module.Finite Λ k]
 
 attribute [local instance] chartAlgebra
 
+/-- The chart ring as an algebra over the base ring of `chartTower`. -/
+noncomputable local instance chartTowerAlgebra :
+    Algebra (chartTower (Λ := Λ) (k := k) (K := K)).Λ c.ring :=
+  chartAlgebra c
+
+/-- An object of `𝒞` of `chartTower` as a `Λ`-algebra. -/
+local instance chartTowerObjAlgebra
+    (T : ArtinianLocalAlgCat.{u, u, u} (chartTower (Λ := Λ) (k := k) (K := K)).Λ
+      (chartTower (Λ := Λ) (k := k) (K := K)).k) : Algebra Λ T :=
+  inferInstanceAs (Algebra (chartTower (Λ := Λ) (k := k) (K := K)).Λ T)
+
 omit [Module.Finite Λ k] in
 /-- A point of the chart has residue the image of `q`, when `R → k` factors through `q`. -/
 theorem residueMap_chartPoint (q : c.ring →ₐ[Λ] K)
     (hχ : ∀ r : c.ring, algebraMap K k (q r) = (pointValue c).hom r)
     (T : ArtinianLocalAlgCat.{u, u, u} Λ k) (ψ : (chartPoints c).obj T) (x : c.ring) :
-    Deformation.residueMap (chartTower (Λ := Λ) (k := k) (K := K)) T (ψ.1.hom x) =
+    Deformation.residueMap (chartTower (Λ := Λ) (k := k) (K := K)) T (ψ.val.hom x) =
       algebraMap K k (q x) := by
   rw [hχ]
-  exact congrArg (fun φ : c.ring ⟶ CommRingCat.of k => φ.hom x) ψ.2.2
+  exact congrArg (fun φ : c.ring ⟶ CommRingCat.of k => φ.hom x) ψ.property.2
 
 /-- A point `ψ` of the chart, paired with `q`, as a ring map into the pullback `T ×_k K`. -/
 noncomputable def chartPointPullbackHom (q : c.ring →ₐ[Λ] K)
@@ -356,7 +372,7 @@ noncomputable def chartPointPullbackHom (q : c.ring →ₐ[Λ] K)
     (T : ArtinianLocalAlgCat.{u, u, u} Λ k) (ψ : (chartPoints c).obj T) :
     c.ring →+* RingHom.pullback
       (Deformation.residueMap (chartTower (Λ := Λ) (k := k) (K := K)) T) (algebraMap K k) :=
-  (ψ.1.hom.prod q.toRingHom).codRestrict _ (residueMap_chartPoint c q hχ T ψ)
+  (ψ.val.hom.prod q.toRingHom).codRestrict _ (residueMap_chartPoint c q hχ T ψ)
 
 /-- A point `ψ` of the chart, paired with `q`, as a `Λ`-algebra map into `T ×_k K`. -/
 noncomputable def chartPointToPullback (q : c.ring →ₐ[Λ] K)
@@ -373,7 +389,7 @@ noncomputable def chartPointToPullback (q : c.ring →ₐ[Λ] K)
     apply Subtype.ext
     refine Prod.ext ?_ ?_
     · exact (congrArg (fun z => z.val.1) h).trans
-        ((congrArg (fun φ : CommRingCat.of Λ ⟶ CommRingCat.of T => φ.hom r) ψ.2.1).trans
+        ((congrArg (fun φ : CommRingCat.of Λ ⟶ CommRingCat.of T => φ.hom r) ψ.property.1).trans
           (cmp.algebraMap_fst T r).symm)
     · exact (congrArg (fun z => z.val.2) h).trans
         ((q.commutes r).trans (cmp.algebraMap_snd T r).symm)
@@ -384,7 +400,7 @@ theorem chartPointToPullback_fst (q : c.ring →ₐ[Λ] K)
     (hχ : ∀ r : c.ring, algebraMap K k (q r) = (pointValue c).hom r)
     (T : ArtinianLocalAlgCat.{u, u, u} Λ k) (ψ : (chartPoints c).obj T) (x : c.ring) :
     ((comparisonFunctor (chartTower (Λ := Λ) (k := k) (K := K))).pullbackEquiv T
-      (chartPointToPullback c q hχ T ψ x)).val.1 = ψ.1.hom x :=
+      (chartPointToPullback c q hχ T ψ x)).val.1 = ψ.val.hom x :=
   congrArg (fun z => z.val.1) (RingEquiv.apply_symm_apply
     ((comparisonFunctor (chartTower (Λ := Λ) (k := k) (K := K))).pullbackEquiv T)
     (chartPointPullbackHom c q hχ T ψ x))
@@ -430,7 +446,7 @@ noncomputable def chartPointsEquivPullback (q : c.ring →ₐ[Λ] K)
   toFun ψ := ⟨chartPointToPullback c q hχ T ψ, fun x =>
     ((comparisonFunctor (chartTower (Λ := Λ) (k := k) (K := K))).residue_snd T
       (chartPointToPullback c q hχ T ψ x)).trans (chartPointToPullback_snd c q hχ T ψ x)⟩
-  invFun f := chartPointOfPullback c q hχ T f.1 f.2
+  invFun f := chartPointOfPullback c q hχ T f.val f.property
   left_inv ψ := Subtype.ext <| by
     ext x
     exact chartPointToPullback_fst c q hχ T ψ x
@@ -443,7 +459,7 @@ noncomputable def chartPointsEquivPullback (q : c.ring →ₐ[Λ] K)
     refine Prod.ext ?_ ?_
     · exact chartPointToPullback_fst c q hχ T _ x
     · exact (chartPointToPullback_snd c q hχ T _ x).trans
-        ((f.2 x).symm.trans (cmp.residue_snd T (f.1 x)))
+        ((f.property x).symm.trans (cmp.residue_snd T (f.val x)))
 
 omit [Module.Finite Λ k] in
 /-- `chartPointToPullback` is natural in `T`: it commutes with the maps induced by `β`. -/
@@ -498,21 +514,20 @@ noncomputable def chartPointsIso
 of elements. -/
 noncomputable def elementsEquivalenceOverOfIso {C : Type*} [Category C] {P Q : C ⥤ Type u}
     (e : P ≅ Q) :
-    StacksRepresentableCFG.EquivalenceOver (CategoryOfElements.π P) (CategoryOfElements.π Q) :=
-  haveI : (CategoryOfElements.map e.hom).Faithful := ⟨fun {a b} f g h => Subtype.ext <|
-    congrArg (fun m : (CategoryOfElements.map e.hom).obj a ⟶
-      (CategoryOfElements.map e.hom).obj b => m.1) h⟩
-  haveI : (CategoryOfElements.map e.hom).Full := ⟨fun {a b} f => by
-    refine ⟨⟨f.1, ?_⟩, rfl⟩
-    have h : Q.map f.1 (e.hom.app a.1 a.2) = e.hom.app b.1 b.2 := f.2
-    exact (e.app b.1).toEquiv.injective ((NatTrans.naturality_apply e.hom f.1 a.2).trans h)⟩
-  haveI : (CategoryOfElements.map e.hom).EssSurj := ⟨fun y => by
-    refine ⟨⟨y.1, e.inv.app y.1 y.2⟩, ⟨eqToIso ?_⟩⟩
-    change (⟨y.1, e.hom.app y.1 (e.inv.app y.1 y.2)⟩ : Q.Elements) = y
-    rw [Iso.inv_hom_id_app_apply]
-    rfl⟩
+    StacksRepresentableCFG.EquivalenceOver (Functor.Elements.π P) (Functor.Elements.π Q) :=
+  haveI : (NatTrans.mapElements e.hom).Faithful := ⟨fun {a b} f g h =>
+    Functor.Elements.hom_ext <| congrArg (fun m : (NatTrans.mapElements e.hom).obj a ⟶
+      (NatTrans.mapElements e.hom).obj b => m.hom) h⟩
+  haveI : (NatTrans.mapElements e.hom).Full := ⟨fun {a b} f => by
+    refine ⟨⟨f.hom, ?_⟩, rfl⟩
+    have h : Q.map f.hom (e.hom.app a.obj a.val) = e.hom.app b.obj b.val := f.map_val
+    exact (e.app b.obj).toEquiv.injective ((NatTrans.naturality_apply e.hom f.hom a.val).trans h)⟩
+  haveI : (NatTrans.mapElements e.hom).EssSurj := ⟨fun y => by
+    refine ⟨P.elementsMk y.obj (e.inv.app y.obj y.val), ⟨eqToIso ?_⟩⟩
+    change Q.elementsMk y.obj (e.hom.app y.obj (e.inv.app y.obj y.val)) = y
+    rw [Iso.inv_hom_id_app_apply]⟩
   Deformation.equivalenceOverOfCofibered
-    (Deformation.isCofiberedInGroupoids_elementsProjection P) (CategoryOfElements.map e.hom) rfl
+    (Deformation.isCofiberedInGroupoids_elementsProjection P) (NatTrans.mapElements e.hom) rfl
 
 omit [Module.Finite Λ k] in
 /-- **The deformations of a point of a scheme are prorepresented by a completion of a chart.**
@@ -531,7 +546,7 @@ theorem exists_sliceEquivalence_completion
     letI : (RingHom.ker q.toRingHom).IsPrime := RingHom.ker_isPrime _
     ∃ A : CompleteLocalAlgCat.{u, u, u} Λ k,
       Nonempty (StacksRepresentableCFG.EquivalenceOver
-        (CategoryOfElements.π (restrictedCoyoneda A)) (sliceDeformations iΛ v₀ hv₀).projection) ∧
+        (Functor.Elements.π (restrictedCoyoneda A)) (sliceDeformations iΛ v₀ hv₀).projection) ∧
       ringKrullDim A = ringKrullDim (Localization.AtPrime (RingHom.ker q.toRingHom)) := by
   let : (RingHom.ker q.toRingHom).IsPrime := RingHom.ker_isPrime _
   have : Algebra.FiniteType Λ c.ring := RingHom.finiteType_algebraMap.mp c.finiteType_structureMap

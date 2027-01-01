@@ -90,6 +90,10 @@ what makes the spectral sequence land in `AddCommGrpCat.{u + 1}`, the universe
 * [Stacks Project, Tag 079Q](https://stacks.math.columbia.edu/tag/079Q)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -324,10 +328,11 @@ theorem exists_resolution_sheafH_spectralSequence :
                       cokernel (Subobject.ofLE (Fil (p + 1) n) (Fil p n)
                         (hFil p (p + 1) n (by omega)))) := by
   classical
-  obtain ⟨E, e₁, Fil₀, hFil₀, hfin, hconv⟩ :=
+  have hobt1 :=
     StacksDraft.ExtSpectralSequence.exists_ext_complex_spectralSequence
       (Sheaf (smallEtaleTopology Y) Ab.{u + 1}) (constZ Y) (cechCochainComplex G d hdd)
       ⟨0, inferInstance⟩
+  obtain ⟨E, e₁, Fil₀, hFil₀, hfin, hconv⟩ := hobt1
   -- the identification of the abutment of 0AVI with étale cohomology
   have eAb : ∀ n : ℕ, AddCommGrpCat.of (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (Sheaf (smallEtaleTopology Y) Ab.{u + 1}) 0).obj (constZ Y))
@@ -345,7 +350,8 @@ theorem exists_resolution_sheafH_spectralSequence :
     exact Subobject.mk_le_mk_of_comm (Subobject.ofLE _ _ (hFil₀ p p' (n : ℤ) hp))
       (by rw [← Category.assoc, Subobject.ofLE_arrow])
   · intro n
-    obtain ⟨s, t, hst, hs, ht⟩ := hfin (n : ℤ)
+    have hobt2 := hfin (n : ℤ)
+    obtain ⟨s, t, hst, hs, ht⟩ := hobt2
     refine ⟨s, t, hst, ?_, ?_⟩
     · change Subobject.mk ((Fil₀ s (n : ℤ)).arrow ≫ (eAb n).hom) = ⊤
       rw [hs]
@@ -362,7 +368,8 @@ theorem exists_resolution_sheafH_spectralSequence :
       subst hm
       exact ⟨cokernelMkIso (eAb n) _ _ h₀⟩
     intro p q n hn
-    obtain ⟨r₀, hr₀, H⟩ := hconv p q
+    have hobt3 := hconv p q
+    obtain ⟨r₀, hr₀, H⟩ := hobt3
     refine ⟨r₀, hr₀, fun r hr hle => ⟨(H r hr hle).1, (H r hr hle).2.1, ?_⟩⟩
     exact ⟨(H r hr hle).2.2.some ≪≫ (key n (p + q) hn p _ _).some⟩
 

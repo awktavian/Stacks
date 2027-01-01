@@ -60,19 +60,20 @@ attribute [local instance] moduleCat_hasLimitsOfSize
 
 variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (π : X ⟶ Y) [IsFinite (B.inclusion.map π)]
   [Etale (B.inclusion.map π)] (Λ : Type) [Ring Λ]
-  [∀ V : SmallEtale B X.1 X.property,
-    HasWeakSheafify ((SmallEtale.topology B X.1 X.property).over V) (ModuleCat.{u + 1} Λ)]
-  [∀ V : SmallEtale B Y.1 Y.property,
-    HasWeakSheafify ((SmallEtale.topology B Y.1 Y.property).over V) (ModuleCat.{u + 1} Λ)]
+  [∀ V : SmallEtale B X.obj X.property,
+    HasWeakSheafify ((SmallEtale.topology B X.obj X.property).over V) (ModuleCat.{u + 1} Λ)]
+  [∀ V : SmallEtale B Y.obj Y.property,
+    HasWeakSheafify ((SmallEtale.topology B Y.obj Y.property).over V) (ModuleCat.{u + 1} Λ)]
 
 /-- **Tag 095B on the small étale sites of a big étale site**: the direct image along a finite
 étale morphism of a sheaf of `Λ`-modules which is locally constant of finite type is locally
 constant of finite type. -/
 public theorem isFiniteTypeLocallyConstant_smallPushforward_of_isFinite_of_etale
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ))
-    (hG : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.1 X.property)
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ))
+    (hG : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ
+        (SmallEtale.topology B X.obj X.property)
       G) :
-    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B Y.1 Y.property)
+    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B Y.obj Y.property)
       ((B.smallPushforward π (ModuleCat.{u + 1} Λ)).obj G) := by
   rw [← isFiniteTypeLocallyConstant_sheafEquiv_functor_iff.{u, 0} B Y Λ]
   have h1 := (isFiniteTypeLocallyConstant_sheafEquiv_functor_iff.{u, 0} B X Λ G).2 hG
@@ -163,7 +164,7 @@ public theorem isIso_directImage_scalarReductionMap (F : LAdicSheaf.{u, u + 1} B
 are locally constant of finite type (for instance a lisse sheaf `ℱ_ρ`): level `n` is `π_* Fₙ`. -/
 public def directImage (F : LAdicSheaf.{u, u + 1} B X ℓ)
     (hF : ∀ n, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1)))
-      (SmallEtale.topology B X.1 X.property) (F.level n)) : LAdicSheaf.{u, u + 1} B Y ℓ where
+      (SmallEtale.topology B X.obj X.property) (F.level n)) : LAdicSheaf.{u, u + 1} B Y ℓ where
   level n := (levelPushforward π n).obj (F.level n)
   constructible n := isConstructibleModuleSheaf_of_isFiniteTypeLocallyConstant B Y _ _
     (Stacks.EtaleCohomology.isFiniteTypeLocallyConstant_smallPushforward_of_isFinite_of_etale B π
@@ -179,7 +180,7 @@ public theorem directImage_level (F : LAdicSheaf.{u, u + 1} B X ℓ) (hF) (n : �
 /-- The levels of `π_* F` are locally constant of finite type. -/
 public theorem isFiniteTypeLocallyConstant_directImage_level (F : LAdicSheaf.{u, u + 1} B X ℓ) (hF)
     (n : ℕ) : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1)))
-      (SmallEtale.topology B Y.1 Y.property) ((directImage π F hF).level n) :=
+      (SmallEtale.topology B Y.obj Y.property) ((directImage π F hF).level n) :=
   Stacks.EtaleCohomology.isFiniteTypeLocallyConstant_smallPushforward_of_isFinite_of_etale B π
     (ZMod (ℓ ^ (n + 1))) _ (hF n)
 
@@ -220,7 +221,7 @@ finite étale `π`: the input of the comparison
 `Stacks.EtaleCohomology.LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIntegralIso`. -/
 public def LAdicSheaf.padicTowerFiniteEtaleDirectImageIso (F : LAdicSheaf.{u, u + 1} B X ℓ)
     (hF : ∀ n, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1)))
-      (SmallEtale.topology B X.1 X.property) (F.level n)) :
+      (SmallEtale.topology B X.obj X.property) (F.level n)) :
     LAdicSheaf.padicTower B Y ℓ (AlgebraicGeometry.SmallEtale.LAdicSheaf.directImage π F hF) ≅
       LAdicSheaf.padicTower B X ℓ F ⋙ etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map π) :=
   LAdicSheaf.padicTowerDirectImageIso B ℓ π F _ (fun _ => Iso.refl _) (fun n => by

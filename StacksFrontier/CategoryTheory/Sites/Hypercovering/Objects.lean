@@ -283,18 +283,18 @@ theorem exists_isCoveringOver_objects_in (J : Pretopology C) (B : Set C)
     ∃ (Z : FormalCoproduct.{w} (Over X)) (u : Z ⟶ W) (s : V ⟶ Z),
       (∀ k, (Z.obj k).left ∈ B) ∧ IsCoveringOver J u ∧ s ≫ u = v := by
   have hsub : ∀ i : W.I, Subsingleton { k : V.I // v.f k = i } :=
-    fun i ↦ ⟨fun k k' ↦ Subtype.ext (hv (k.2.trans k'.2.symm))⟩
+    fun i ↦ ⟨fun k k' ↦ Subtype.ext (hv (k.property.trans k'.property.symm))⟩
   choose ι A a hAB hAJ using fun i : W.I ↦
     exists_ofArrows_sum_mem J B hcover hadjoin (hsub i)
-      (fun k : { k : V.I // v.f k = i } ↦ (V.obj k.1).left)
-      (fun k ↦ (v.φ k.1).left ≫ eqToHom (congrArg (fun m ↦ (W.obj m).left) k.2))
-      (fun k ↦ hV k.1)
+      (fun k : { k : V.I // v.f k = i } ↦ (V.obj k.val).left)
+      (fun k ↦ (v.φ k.val).left ≫ eqToHom (congrArg (fun m ↦ (W.obj m).left) k.property))
+      (fun k ↦ hV k.val)
   have hcov := isCoveringOver_sigma J W (fun i ↦ ι i ⊕ { k : V.I // v.f k = i })
-    (fun i ↦ Sum.elim (A i) (fun k : { k : V.I // v.f k = i } ↦ (V.obj k.1).left)) _ hAJ
+    (fun i ↦ Sum.elim (A i) (fun k : { k : V.I // v.f k = i } ↦ (V.obj k.val).left)) _ hAJ
   refine ⟨_, _, ?_, ?_, hcov, ?_⟩
   · exact ⟨fun k ↦ ⟨v.f k, Sum.inr ⟨k, rfl⟩⟩, fun k ↦ Over.homMk (𝟙 _) (by simp)⟩
   · rintro ⟨i, m | k⟩
-    exacts [hAB i m, hV k.1]
+    exacts [hAB i m, hV k.val]
   · refine FormalCoproduct.hom_ext rfl (fun k ↦ ?_)
     ext
     simp only [Sum.elim_inr, eqToHom_refl, FormalCoproduct.category_comp_f,

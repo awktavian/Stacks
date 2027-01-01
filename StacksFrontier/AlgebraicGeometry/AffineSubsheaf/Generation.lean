@@ -94,9 +94,9 @@ opens form a basis, so the open may be shrunk to an affine one, where the repres
 is a finite combination of the restrictions of the family. Taking germs of that equation
 exhibits the germ as a combination of the germs of the family. -/
 theorem generatesStalks_of_affineSpan {L : X.Modules} {ι : Type*} (t : ι → Γ(L, ⊤))
-    (hspan : ∀ (U : X.affineOpens) (z : Γ(L, U.1)),
-      z ∈ Submodule.span Γ(X, U.1)
-        (Set.range fun i => L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (t i))) :
+    (hspan : ∀ (U : X.affineOpens) (z : Γ(L, U.val)),
+      z ∈ Submodule.span Γ(X, U.val)
+        (Set.range fun i => L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (t i))) :
     Stacks.ProjectiveFromSections.GeneratesStalks t := by
   classical
   intro x w
@@ -161,9 +161,9 @@ theorem app_spanRestrictSubsheafι_spanRangeSection (s : ι → Γ(F, ⊤)) (i :
 /-- The sections of `spanRestrictModule F (Set.range s)` over an affine open are the span of the
 restrictions of the family, written as a span over a *range* rather than over an image. -/
 theorem obj_spanRestrictSubsheaf_range (s : ι → Γ(F, ⊤)) (U : X.affineOpens) :
-    (spanRestrictSubsheaf F (Set.range s)).toSubmodule.obj (op U.1) =
-      Submodule.span Γ(X, U.1)
-        (Set.range fun i => F.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (s i)) := by
+    (spanRestrictSubsheaf F (Set.range s)).toSubmodule.obj (op U.val) =
+      Submodule.span Γ(X, U.val)
+        (Set.range fun i => F.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (s i)) := by
   rw [obj_spanRestrictSubsheaf F (Set.range s) U]
   exact congrArg _ (Set.range_comp _ s).symm
 
@@ -172,27 +172,27 @@ Over an affine open the sections of the subsheaf are by construction the span of
 of the family *inside `F`*; the combination is carried back into the subsheaf by injectivity of
 the inclusion on sections. -/
 theorem mem_span_range_spanRangeSection (s : ι → Γ(F, ⊤)) (U : X.affineOpens)
-    (z : Γ(spanRestrictModule F (Set.range s), U.1)) :
-    z ∈ Submodule.span Γ(X, U.1) (Set.range fun i =>
-      (spanRestrictModule F (Set.range s)).presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op
+    (z : Γ(spanRestrictModule F (Set.range s), U.val)) :
+    z ∈ Submodule.span Γ(X, U.val) (Set.range fun i =>
+      (spanRestrictModule F (Set.range s)).presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op
         (spanRangeSection F s i)) := by
   classical
-  have hmem : Scheme.Modules.Hom.app (spanRestrictSubsheafι F (Set.range s)) U.1 z ∈
-      Submodule.span Γ(X, U.1)
-        (Set.range fun i => F.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (s i)) := by
+  have hmem : Scheme.Modules.Hom.app (spanRestrictSubsheafι F (Set.range s)) U.val z ∈
+      Submodule.span Γ(X, U.val)
+        (Set.range fun i => F.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (s i)) := by
     rw [← obj_spanRestrictSubsheaf_range F s U]
-    exact z.2
+    exact z.property
   obtain ⟨c, hc'⟩ := exists_sum_support_smul_eq hmem
   have hlift : z = ∑ i ∈ c.support, c i •
-      (spanRestrictModule F (Set.range s)).presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op
+      (spanRestrictModule F (Set.range s)).presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op
         (spanRangeSection F s i) := by
-    refine injective_app_spanRestrictSubsheafι F (Set.range s) U.1 ?_
+    refine injective_app_spanRestrictSubsheafι F (Set.range s) U.val ?_
     rw [map_sum, ← hc']
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Scheme.Modules.Hom.app_smul]
     exact congrArg (c i • ·)
       (PresheafOfModules.naturality_apply (spanRestrictSubsheafι F (Set.range s)).val
-        (homOfLE (le_top : U.1 ≤ ⊤)).op (spanRangeSection F s i)).symm
+        (homOfLE (le_top : U.val ≤ ⊤)).op (spanRangeSection F s i)).symm
   rw [hlift]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 

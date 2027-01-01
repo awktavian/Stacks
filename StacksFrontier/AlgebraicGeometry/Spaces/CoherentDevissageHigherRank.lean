@@ -58,7 +58,9 @@ All of that is carried out here, as
 * `AlgebraicGeometry.Space.forall_property_idealPushforward`, the Noetherian induction itself,
   run over the closed subsets of `|X|` — a Noetherian topological space because `X` is a
   Noetherian algebraic space — and indexed by the support of `i_*I`.
-* `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree`, **Stacks 08AN**.
+* `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree`, the dévissage of
+  Stacks 08AN over three carried inputs.  Stacks 08AN itself is
+  `AlgebraicGeometry.Space.property_of_isCoherent_of_integralWitness`.
 
 Stacks 08AN is therefore not a specialization of Stacks 07US: it is a genuine strengthening of
 it, in that hypothesis (2) of 07US is *concluded* from the weaker (2) and (3) above by an
@@ -144,7 +146,8 @@ the support of a direct image along a closed immersion is the image of the suppo
   proof, the comparison of two quasi-coherent sheaves of ideals on `Z` through their meet.
 * `AlgebraicGeometry.Space.existsIdealInjectionDevissageStep`: **Stacks 07UQ** in the shape the
   minimal-subspace step consumes.
-* `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree` is **Stacks 08AN**.
+* `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree` is the dévissage of
+  Stacks 08AN over three carried inputs.
 
 ## References
 
@@ -161,6 +164,11 @@ the support of a direct image along a closed immersion is the image of the suppo
 * [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 * [Stacks Project, Tag 04ZK](https://stacks.math.columbia.edu/tag/04ZK)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -183,17 +191,17 @@ The morphism is taken as a variable because that is what the instance for preser
 morphisms is found for; at a morphism written out, such as
 `AlgebraicGeometry.Space.closedSubfunctorι`, it is not. -/
 theorem isZero_modulePushforward_of_isZero (W X : AlgebraicSpaces B S hS) (i : W ⟶ X)
-    {A : Modules.{u, u} B S hS W.1 W.2} (h : IsZero A) :
+    {A : Modules.{u, u} B S hS W.obj W.property} (h : IsZero A) :
     IsZero ((modulePushforward B S hS i).obj A) :=
   Functor.map_isZero _ h
 
 /-- The direct image of the zero sheaf of ideals on a closed subspace is a zero module: the
 bottom submodule is a zero object and the direct image preserves zero morphisms. -/
-theorem isZero_modulePushforward_of_eq_bot (X : AlgebraicSpaces B S hS) {Z : Subfunctor X.1}
+theorem isZero_modulePushforward_of_eq_bot (X : AlgebraicSpaces B S hS) {Z : Subfunctor X.obj}
     (hZ : IsClosedSubspace B S hS Z)
-    (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ)) (hI : I.1 = ⊥) :
+    (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ)) (hI : I.val = ⊥) :
     IsZero ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
-      I.1.toSheafOfModules) := by
+      I.val.toSheafOfModules) := by
   rw [hI]
   exact isZero_modulePushforward_of_isZero B S hS _ X (closedSubfunctorι B S hS hZ)
     (SheafOfModules.Submodule.isZero_toSheafOfModules_bot _)
@@ -207,23 +215,23 @@ stated here. -/
 /-- Hypothesis (1) of Stacks 08AN implies hypothesis (1) of Stacks 07US: the first of its three
 implications. -/
 theorem closedUnderCoherentExtensions_of_twoOutOfThreeCoherent (X : AlgebraicSpaces B S hS)
-    (P : Modules.{u, u} B S hS X.1 X.2 → Prop) (h : TwoOutOfThreeCoherent B S hS X P) :
+    (P : Modules.{u, u} B S hS X.obj X.property → Prop) (h : TwoOutOfThreeCoherent B S hS X P) :
     ClosedUnderCoherentExtensions B S hS X P :=
   fun E hE h1 h2 h3 hP1 hP3 => (h E hE h1 h2 h3).1 hP1 hP3
 
 /-- **Hypothesis (2) of Stacks 08AN.**  If the property `P` holds for the direct sum of `r ≥ 1`
 copies of a module, then it holds for that module. -/
 def ClosedUnderDirectSumDescent (X : AlgebraicSpaces B S hS)
-    (P : Modules.{u, u} B S hS X.1 X.2 → Prop) : Prop :=
-  ∀ (F : Modules.{u, u} B S hS X.1 X.2) (r : ℕ), 1 ≤ r → P (⨁ fun _ : Fin r => F) → P F
+    (P : Modules.{u, u} B S hS X.obj X.property → Prop) : Prop :=
+  ∀ (F : Modules.{u, u} B S hS X.obj X.property) (r : ℕ), 1 ≤ r → P (⨁ fun _ : Fin r => F) → P F
 
 /-- **Hypothesis (3) of Stacks 08AN.**  For every reduced closed subspace `Z ⊆ X` with `|Z|`
 irreducible there is a coherent module on `X` whose scheme-theoretic support, Stacks 07U1, is
 `Z` and which has the property `P`. -/
 def HasCoherentWitnessOnIntegralSubspaces (X : AlgebraicSpaces B S hS)
-    (P : Modules.{u, u} B S hS X.1 X.2 → Prop) : Prop :=
-  ∀ Z : Subfunctor X.1, IsClosedSubspace B S hS Z → IsReducedIrreducible B S hS Z →
-    ∃ G : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 G ∧
+    (P : Modules.{u, u} B S hS X.obj X.property → Prop) : Prop :=
+  ∀ Z : Subfunctor X.obj, IsClosedSubspace B S hS Z → IsReducedIrreducible B S hS Z →
+    ∃ G : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property G ∧
       schemeTheoreticSupport B S hS X G = Z ∧ P G
 
 /-! ### The two carried statements, and one which is proved below -/
@@ -247,21 +255,21 @@ Three points of presentation, none of them changing the content:
   `AlgebraicGeometry.Space.supportOfSheaf_quasicoherentIdeal_closedSubspace_eq_univ`, so no
   generality is lost and the ambient `|Z|` need not be named. -/
 def ExistsIdealInjectionDevissageStep (X : AlgebraicSpaces B S hS) : Prop :=
-  ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
-    ∀ (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z), IsReducedIrreducible B S hS Z →
+  ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
+    ∀ (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z), IsReducedIrreducible B S hS Z →
       schemeTheoreticSupport B S hS X F = Z →
       ∃ (r : ℕ) (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ)),
-        0 < r ∧ I.1 ≠ ⊥ ∧
-        IsCoherent B S hS X.1 X.2 (⨁ fun _ : Fin r =>
-          (modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) ∧
+        0 < r ∧ I.val ≠ ⊥ ∧
+        IsCoherent B S hS X.obj X.property (⨁ fun _ : Fin r =>
+          (modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) ∧
         ∃ (φ : (⨁ fun _ : Fin r =>
             (modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
-              I.1.toSheafOfModules) ⟶ F) (_ : Mono φ) (Q : Modules.{u, u} B S hS X.1 X.2)
+              I.val.toSheafOfModules) ⟶ F) (_ : Mono φ) (Q : Modules.{u, u} B S hS X.obj X.property)
           (q : F ⟶ Q) (hq : φ ≫ q = 0),
           Nonempty (IsColimit (CokernelCofork.ofπ q hq)) ∧
             moduleSupportSet B S hS X Q ⊂ moduleSupportSet B S hS X
               ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
-                I.1.toSheafOfModules)
+                I.val.toSheafOfModules)
 
 /-- **The two inputs of Stacks 07UQ**, as a hypothesis.  For a coherent module `F` on
 `X` whose scheme-theoretic support is a reduced closed subspace `Z` with `|Z|` irreducible,
@@ -284,20 +292,20 @@ which proves everything else; so this carries the two statements that tag itself
 nothing beyond them.  `AlgebraicGeometry.Space.existsIdealInjectionDevissageStep` turns it into
 `AlgebraicGeometry.Space.ExistsIdealInjectionDevissageStep`. -/
 def ExistsSupportModuleAndGenericTrivialization (X : AlgebraicSpaces B S hS) : Prop :=
-  ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
-    ∀ (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z), IsReducedIrreducible B S hS Z →
+  ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
+    ∀ (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z), IsReducedIrreducible B S hS Z →
       schemeTheoreticSupport B S hS X F = Z →
-      ∃ (G : Modules.{u, u} B S hS (closedSubfunctorSpace B S hS hZ).1
-          (closedSubfunctorSpace B S hS hZ).2)
+      ∃ (G : Modules.{u, u} B S hS (closedSubfunctorSpace B S hS hZ).obj
+          (closedSubfunctorSpace B S hS hZ).property)
         (_ : (modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj G ≅ F)
-        (T : Set (points B S hS (closedSubfunctorSpace B S hS hZ).1)) (hT : IsClosed T)
+        (T : Set (points B S hS (closedSubfunctorSpace B S hS hZ).obj)) (hT : IsClosed T)
         (_ : T ≠ Set.univ) (r : ℕ), 0 < r ∧
         ∃ ψ : (∏ᶜ fun _ : Fin r =>
             ((reducedIdealSheaf B S hS (closedSubfunctorSpace B S hS hZ) T
                 hT).toSheafOfModules :
-              Modules.{u, u} B S hS (closedSubfunctorSpace B S hS hZ).1
-                (closedSubfunctorSpace B S hS hZ).2)) ⟶ G,
-          ∀ W : SmallEtale B S hS (closedSubfunctorSpace B S hS hZ).1,
+              Modules.{u, u} B S hS (closedSubfunctorSpace B S hS hZ).obj
+                (closedSubfunctorSpace B S hS hZ).property)) ⟶ G,
+          ∀ W : SmallEtale B S hS (closedSubfunctorSpace B S hS hZ).obj,
             (reducedIdealSheaf B S hS (closedSubfunctorSpace B S hS hZ) T hT).obj (op W) = ⊤ →
               Function.Bijective (ψ.val.app (op W))
 
@@ -309,12 +317,12 @@ This is *not* carried: it is proved below, as
 name is kept because it is the statement the step at a minimal subspace consumes, and naming it
 keeps that step's hypothesis list readable. -/
 def IdealPushforwardSupportConstant (X : AlgebraicSpaces B S hS) : Prop :=
-  ∀ (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z), IsReducedIrreducible B S hS Z →
-    ∀ I J : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ), I.1 ≠ ⊥ → J.1 ≠ ⊥ →
+  ∀ (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z), IsReducedIrreducible B S hS Z →
+    ∀ I J : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ), I.val ≠ ⊥ → J.val ≠ ⊥ →
       moduleSupportSet B S hS X ((modulePushforward B S hS
-          (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) =
+          (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) =
         moduleSupportSet B S hS X ((modulePushforward B S hS
-          (closedSubfunctorι B S hS hZ)).obj J.1.toSheafOfModules)
+          (closedSubfunctorι B S hS hZ)).obj J.val.toSheafOfModules)
 
 /-- **The coherence clause of Stacks 07UH for the direct image of a quasi-coherent sheaf of
 ideals on a closed subspace**, as a hypothesis.
@@ -334,10 +342,10 @@ what hypothesis (1) of Stacks 08AN asks for; it is needed at the three sheaves o
 `J` and `I ⊓ J`, and `AlgebraicGeometry.Space.quasicoherentIdealsInf` makes the third one of
 them a quasi-coherent sheaf of ideals again. -/
 def IdealPushforwardCoherent (X : AlgebraicSpaces B S hS) : Prop :=
-  ∀ (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z)
+  ∀ (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z)
     (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ)),
-    IsCoherent B S hS X.1 X.2
-      ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules)
+    IsCoherent B S hS X.obj X.property
+      ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules)
 
 /-- **The last paragraph of the proof of Stacks 08AN**: on a reduced closed subspace `Z` with
 `|Z|` irreducible, once the property `P` is known for the direct image of one nonzero
@@ -351,17 +359,17 @@ statement the step at a minimal subspace consumes, and naming it keeps that step
 list readable.  It is stated for an arbitrary property, so that it records the mathematics of
 the paragraph and not the property to which Stacks 08AN is being applied. -/
 def IdealPushforwardComparison (X : AlgebraicSpaces B S hS) : Prop :=
-  ∀ P : Modules.{u, u} B S hS X.1 X.2 → Prop,
-    (∀ M : Modules.{u, u} B S hS X.1 X.2, IsZero M → P M) →
+  ∀ P : Modules.{u, u} B S hS X.obj X.property → Prop,
+    (∀ M : Modules.{u, u} B S hS X.obj X.property, IsZero M → P M) →
     TwoOutOfThreeCoherent B S hS X P →
-    ∀ (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z), IsReducedIrreducible B S hS Z →
-      ∀ I J : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ), I.1 ≠ ⊥ →
-        (∀ N : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 N →
+    ∀ (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z), IsReducedIrreducible B S hS Z →
+      ∀ I J : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ), I.val ≠ ⊥ →
+        (∀ N : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property N →
           moduleSupportSet B S hS X N ⊂ moduleSupportSet B S hS X
             ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
-              I.1.toSheafOfModules) → P N) →
-        P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) →
-          P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj J.1.toSheafOfModules)
+              I.val.toSheafOfModules) → P N) →
+        P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) →
+          P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj J.val.toSheafOfModules)
 
 /-! ### The support of the direct image of a nonzero sheaf of ideals -/
 
@@ -371,10 +379,10 @@ inclusion is a closed immersion, hence locally of finite type by
 finite type with locally Noetherian target has locally Noetherian source by Stacks 04ZK. -/
 theorem hasEtaleLocalProperty_isLocallyNoetherian_closedSubfunctor
     (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
-    {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z) :
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    {Z : Subfunctor X.obj} (hZ : IsClosedSubspace B S hS Z) :
     HasEtaleLocalProperty B S hS Z.toFunctor (fun V : Scheme.{u} => IsLocallyNoetherian V) :=
-  isLocallyNoetherian_of_isLocallyOfFiniteType B S hS hZ.1 X.2 Z.ι
+  isLocallyNoetherian_of_isLocallyOfFiniteType B S hS hZ.1 X.property Z.ι
     (isLocallyOfFiniteType_of_isClosedImmersion B S hS Z.ι hZ.2) hN
 
 /-- **The support of the direct image of a nonzero quasi-coherent sheaf of ideals on a reduced
@@ -387,21 +395,21 @@ of a direct image along a closed immersion is the image of the support by
 closedness hypothesis is satisfied because that support is the whole space. -/
 theorem moduleSupportSet_idealPushforward_eq_image
     (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
-    {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
-    (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ)) (hI : I.1 ≠ ⊥) :
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    {Z : Subfunctor X.obj} (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
+    (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ)) (hI : I.val ≠ ⊥) :
     moduleSupportSet B S hS X ((modulePushforward B S hS
-        (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) =
+        (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) =
       pointsMap B S hS Z.toFunctor (closedSubfunctorι B S hS hZ).hom '' Set.univ := by
   have hsupp : supportOfSheaf B S hS Z.toFunctor
-      ((SheafOfModules.toSheaf _).obj I.1.toSheafOfModules) = Set.univ :=
+      ((SheafOfModules.toSheaf _).obj I.val.toSheafOfModules) = Set.univ :=
     supportOfSheaf_quasicoherentIdeal_closedSubspace_eq_univ B S hS hZ hint
       (hasEtaleLocalProperty_isLocallyNoetherian_closedSubfunctor B S hS X hN hZ) I hI
   refine (supportOfSheaf_modulePushforward_eq_image_of_isClosedImmersion B S hS
-    (closedSubfunctorι B S hS hZ) hZ.2 I.1.toSheafOfModules ?_).trans (congrArg _ hsupp)
-  show IsClosed (supportOfSheaf B S hS Z.toFunctor
+    (closedSubfunctorι B S hS hZ) hZ.2 I.val.toSheafOfModules ?_).trans (congrArg _ hsupp)
+  change IsClosed (supportOfSheaf B S hS Z.toFunctor
     ((SheafOfModules.toSheaf
-      (structureRingSheaf B S hS (closedSubfunctorSpace B S hS hZ))).obj I.1.toSheafOfModules))
+      (structureRingSheaf B S hS (closedSubfunctorSpace B S hS hZ))).obj I.val.toSheafOfModules))
   rw [hsupp]
   exact isClosed_univ
 
@@ -414,8 +422,8 @@ Noetherian algebraic space, by applying
 `AlgebraicGeometry.Space.moduleSupportSet_idealPushforward_eq_image` to each of the two sheaves
 of ideals. -/
 theorem idealPushforwardSupportConstant (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :
-    IdealPushforwardSupportConstant B S hS X := fun _Z hZ hint I J hI hJ =>
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V)) :
+    IdealPushforwardSupportConstant B S hS X := fun _ hZ hint I J hI hJ =>
   (moduleSupportSet_idealPushforward_eq_image B S hS X hN hZ hint I hI).trans
     (moduleSupportSet_idealPushforward_eq_image B S hS X hN hZ hint J hJ).symm
 
@@ -425,7 +433,7 @@ theorem idealPushforwardSupportConstant (X : AlgebraicSpaces B S hS)
 instance of `AlgebraicGeometry.Space.moduleSupportSet_subset_of_mono`, respectively of
 `AlgebraicGeometry.Space.moduleSupportSet_subset_of_epi`, at the isomorphism. -/
 theorem moduleSupportSet_congr (X : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (e : M ≅ N) :
     moduleSupportSet B S hS X M = moduleSupportSet B S hS X N :=
   Set.Subset.antisymm
     (moduleSupportSet_subset_of_mono B S hS X e.hom (IsIso.mono_of_iso e.hom))
@@ -435,11 +443,12 @@ theorem moduleSupportSet_congr (X : AlgebraicSpaces B S hS)
 The structure sheaf is coherent by Stacks 07UB and a quasi-coherent submodule of a coherent
 module is coherent by Stacks 07UD. -/
 theorem isCoherent_quasicoherentIdeal (W : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS W.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hN : HasEtaleLocalProperty B S hS W.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
     (I : QuasicoherentIdeals B S hS W) :
-    IsCoherent B S hS W.1 W.2 I.1.toSheafOfModules :=
-  @isCoherent_of_mono_of_isQuasicoherentOnSite B S hS W.1 W.2 ⟨hN⟩ _ _ I.1.ι
-    (SheafOfModules.Submodule.mono_ι_via_forget I.1) I.2 (@isCoherent_structureSheaf B S hS W.1 W.2
+    IsCoherent B S hS W.obj W.property I.val.toSheafOfModules :=
+  @isCoherent_of_mono_of_isQuasicoherentOnSite B S hS W.obj W.property ⟨hN⟩ _ _ I.val.ι
+    (SheafOfModules.Submodule.mono_ι_via_forget I.val) I.property (@isCoherent_structureSheaf B S hS
+        W.obj W.property
         ⟨hN⟩)
 
 /-- Over a chart carrying the unit ideal of `J`, the meet `I ⊓ J` has all the sections of `I`:
@@ -452,13 +461,13 @@ and it is how "`I/(I ∩ J)` is annihilated by `J`" is used: the quotient has no
 `J` is everything. -/
 theorem surjective_submoduleInfFst_app (W : AlgebraicSpaces B S hS)
     (I J : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule)
-    (V : SmallEtale B S hS W.1) (hV : J.obj (op V) = ⊤)
+    (V : SmallEtale B S hS W.obj) (hV : J.obj (op V) = ⊤)
     (s : I.toSheafOfModules.val.obj (op V)) :
     ∃ y : (I ⊓ J).toSheafOfModules.val.obj (op V),
       (Stacks.SheafOfModules.submoduleInfFst I J).val.app (op V) y = s := by
-  refine ⟨⟨s.1, ?_⟩, ?_⟩
-  · show (s.1 : _) ∈ I.obj (op V) ⊓ J.obj (op V)
-    exact Submodule.mem_inf.2 ⟨s.2, by rw [hV]; exact Submodule.mem_top⟩
+  refine ⟨⟨s.val, ?_⟩, ?_⟩
+  · change (s.val : _) ∈ I.obj (op V) ⊓ J.obj (op V)
+    exact Submodule.mem_inf.2 ⟨s.property, by rw [hV]; exact Submodule.mem_top⟩
   · rfl
 
 /-- Over a chart carrying the unit ideal of `I`, the meet `I ⊓ J` has all the sections of `J`.
@@ -466,13 +475,13 @@ This is `AlgebraicGeometry.Space.surjective_submoduleInfFst_app` with the two sh
 exchanged. -/
 theorem surjective_submoduleInfSnd_app (W : AlgebraicSpaces B S hS)
     (I J : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule)
-    (V : SmallEtale B S hS W.1) (hV : I.obj (op V) = ⊤)
+    (V : SmallEtale B S hS W.obj) (hV : I.obj (op V) = ⊤)
     (s : J.toSheafOfModules.val.obj (op V)) :
     ∃ y : (I ⊓ J).toSheafOfModules.val.obj (op V),
       (Stacks.SheafOfModules.submoduleInfSnd I J).val.app (op V) y = s := by
-  refine ⟨⟨s.1, ?_⟩, ?_⟩
-  · show (s.1 : _) ∈ I.obj (op V) ⊓ J.obj (op V)
-    exact Submodule.mem_inf.2 ⟨by rw [hV]; exact Submodule.mem_top, s.2⟩
+  refine ⟨⟨s.val, ?_⟩, ?_⟩
+  · change (s.val : _) ∈ I.obj (op V) ⊓ J.obj (op V)
+    exact Submodule.mem_inf.2 ⟨by rw [hV]; exact Submodule.mem_top, s.property⟩
   · rfl
 
 /-- **The image of a set which is not everything, under an injective map, is strictly smaller
@@ -493,7 +502,7 @@ The unit locus of a nonzero sheaf of ideals on a reduced algebraic space is none
 — is not everything; and a closed immersion is injective on points by
 `AlgebraicGeometry.Space.pointsMap_hom_injective_of_isClosedImmersion`. -/
 theorem image_idealZeroLocus_ssubset {X : AlgebraicSpaces B S hS}
-    {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z)
+    {Z : Subfunctor X.obj} (hZ : IsClosedSubspace B S hS Z)
     (hint : IsReducedIrreducible B S hS Z)
     (K : (SheafOfModules.unit (structureRingSheaf B S hS
       (closedSubfunctorSpace B S hS hZ))).Submodule) (hK : K ≠ ⊥) :
@@ -519,17 +528,17 @@ is short exact.  The direct image of a monomorphism is a monomorphism by
 `AlgebraicGeometry.Space.mono_modulePushforward_map`, and the rest is the cokernel sequence of
 an abelian category. -/
 theorem shortExact_cokernelSequence_modulePushforward (X W : AlgebraicSpaces B S hS) (i : W ⟶ X)
-    {A C : Modules.{u, u} B S hS W.1 W.2} (φ : A ⟶ C) (hφ : Mono φ) :
+    {A C : Modules.{u, u} B S hS W.obj W.property} (φ : A ⟶ C) (hφ : Mono φ) :
     (ShortComplex.mk ((modulePushforward B S hS i).map φ)
-      (cokernel.π (C := Modules.{u, u} B S hS X.1 X.2)
+      (cokernel.π (C := Modules.{u, u} B S hS X.obj X.property)
         ((modulePushforward B S hS i).map φ))
-      (cokernel.condition (C := Modules.{u, u} B S hS X.1 X.2)
+      (cokernel.condition (C := Modules.{u, u} B S hS X.obj X.property)
         ((modulePushforward B S hS i).map φ))).ShortExact := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := spaceModulesAbelian B S hS X
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := spaceModulesAbelian B S hS X
   exact ShortComplex.ShortExact.mk'
     (ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel _))
     (mono_modulePushforward_map B S hS i φ hφ)
-    (coequalizer.π_epi (C := Modules.{u, u} B S hS X.1 X.2))
+    (coequalizer.π_epi (C := Modules.{u, u} B S hS X.obj X.property))
 
 /-- **The support of the cokernel of a direct image along a closed immersion is the image of the
 support of the cokernel.**  The direct image along a closed immersion is exact, so it commutes
@@ -538,10 +547,10 @@ direct image along a closed immersion is the image of the support; the closednes
 supplied by coherence of the cokernel on `W`. -/
 theorem moduleSupportSet_cokernel_modulePushforward (X W : AlgebraicSpaces B S hS) (i : W ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    {A C : Modules.{u, u} B S hS W.1 W.2} (φ : A ⟶ C)
-    (hcoker : IsCoherent B S hS W.1 W.2 (cokernel φ)) :
+    {A C : Modules.{u, u} B S hS W.obj W.property} (φ : A ⟶ C)
+    (hcoker : IsCoherent B S hS W.obj W.property (cokernel φ)) :
     moduleSupportSet B S hS X (cokernel ((modulePushforward B S hS i).map φ)) =
-      pointsMap B S hS W.1 i.hom '' moduleSupportSet B S hS W (cokernel φ) :=
+      pointsMap B S hS W.obj i.hom '' moduleSupportSet B S hS W (cokernel φ) :=
   (moduleSupportSet_congr B S hS X (modulePushforwardCokernelIso B S hS i hi φ)).trans
     (supportOfSheaf_modulePushforward_eq_image_of_isClosedImmersion B S hS i hi (cokernel φ)
       (isClosed_moduleSupportSet B S hS W (cokernel φ) hcoker))
@@ -568,47 +577,48 @@ lies in the zero locus `V(J)`, strictly inside `|Z|` because `J ≠ 0` and `Z` i
 `i_*K` by the second implication of hypothesis (1).  Symmetrically `i_*(J/K)` has `P`, using
 `I ≠ 0`, and the second sequence gives `P` for `i_*J` by the first implication. -/
 theorem idealPushforwardComparison (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
     (hcoh : IdealPushforwardCoherent B S hS X) :
     IdealPushforwardComparison B S hS X := by
   intro P hzero h1 Z hZ hint I J hI hsmall hPI
-  by_cases hJ : J.1 = ⊥
+  by_cases hJ : J.val = ⊥
   · exact hzero _ (isZero_modulePushforward_of_eq_bot B S hS X hZ J hJ)
   have hNW := hasEtaleLocalProperty_isLocallyNoetherian_closedSubfunctor B S hS X hN hZ
-  have hKq : ((I.1 ⊓ J.1).toSheafOfModules).IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_idealInf B S hS (closedSubfunctorSpace B S hS hZ) I.1 J.1 I.2 J.2
+  have hKq : ((I.val ⊓ J.val).toSheafOfModules).IsQuasicoherentOnSite :=
+    isQuasicoherentOnSite_idealInf B S hS (closedSubfunctorSpace B S hS
+        hZ) I.val J.val I.property J.property
   have hKZ := isCoherent_quasicoherentIdeal B S hS (closedSubfunctorSpace B S hS hZ) hNW
-    ⟨I.1 ⊓ J.1, hKq⟩
-  have hKX := hcoh Z hZ ⟨I.1 ⊓ J.1, hKq⟩
+    ⟨I.val ⊓ J.val, hKq⟩
+  have hKX := hcoh Z hZ ⟨I.val ⊓ J.val, hKq⟩
   have hIimg := moduleSupportSet_idealPushforward_eq_image B S hS X hN hZ hint I hI
   -- the sequence `0 → K → A → A/K → 0` pushed forward along `i`, for `A` one of `I`, `J`
   have side : ∀ (A : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ))
       (C : (SheafOfModules.unit (structureRingSheaf B S hS
         (closedSubfunctorSpace B S hS hZ))).Submodule)
-      (f : (I.1 ⊓ J.1).toSheafOfModules ⟶ A.1.toSheafOfModules),
-      f ≫ A.1.ι = (I.1 ⊓ J.1).ι → C ≠ ⊥ →
-      (∀ V : SmallEtale B S hS (closedSubfunctorSpace B S hS hZ).1, C.obj (op V) = ⊤ →
+      (f : (I.val ⊓ J.val).toSheafOfModules ⟶ A.val.toSheafOfModules),
+      f ≫ A.val.ι = (I.val ⊓ J.val).ι → C ≠ ⊥ →
+      (∀ V : SmallEtale B S hS (closedSubfunctorSpace B S hS hZ).obj, C.obj (op V) = ⊤ →
         ∀ s, ∃ y, f.val.app (op V) y = s) →
       (P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
-          A.1.toSheafOfModules) →
+          A.val.toSheafOfModules) →
         P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
-          (I.1 ⊓ J.1).toSheafOfModules)) ∧
+          (I.val ⊓ J.val).toSheafOfModules)) ∧
       (P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
-          (I.1 ⊓ J.1).toSheafOfModules) →
+          (I.val ⊓ J.val).toSheafOfModules) →
         P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
-          A.1.toSheafOfModules)) := by
+          A.val.toSheafOfModules)) := by
     intro A C f hf hC hsurj
     have hAZ := isCoherent_quasicoherentIdeal B S hS (closedSubfunctorSpace B S hS hZ) hNW A
     have hAX := hcoh Z hZ A
-    have : Mono (I.1 ⊓ J.1).ι := SheafOfModules.Submodule.mono_ι_via_forget _
+    have : Mono (I.val ⊓ J.val).ι := SheafOfModules.Submodule.mono_ι_via_forget _
     have hmf : Mono f := mono_of_mono_fac hf
     have hcokZ := isCoherent_cokernel B S hS _ _ hKZ hAZ f
-    have hcokX := isCoherent_cokernel B S hS X.1 X.2 hKX hAX
+    have hcokX := isCoherent_cokernel B S hS X.obj X.property hKX hAX
       ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).map f)
     have hlt : moduleSupportSet B S hS X (cokernel
         ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).map f)) ⊂
         moduleSupportSet B S hS X ((modulePushforward B S hS
-          (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) := by
+          (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) := by
       rw [hIimg, moduleSupportSet_cokernel_modulePushforward B S hS X
         (closedSubfunctorSpace B S hS hZ) (closedSubfunctorι B S hS hZ) hZ.2 _ hcokZ]
       exact lt_of_le_of_lt
@@ -618,12 +628,12 @@ theorem idealPushforwardComparison (X : AlgebraicSpaces B S hS)
     have hse := h1 _ (shortExact_cokernelSequence_modulePushforward B S hS X
       (closedSubfunctorSpace B S hS hZ) (closedSubfunctorι B S hS hZ) f hmf) hKX hAX hcokX
     exact ⟨fun h => hse.2.1 h (hsmall _ hcokX hlt), fun h => hse.1 h (hsmall _ hcokX hlt)⟩
-  exact (side J I.1 _ (Stacks.SheafOfModules.submoduleInfSnd_ι I.1 J.1) hI
+  exact (side J I.val _ (Stacks.SheafOfModules.submoduleInfSnd_ι I.val J.val) hI
     (fun V hV s => surjective_submoduleInfSnd_app B S hS (closedSubfunctorSpace B S hS hZ)
-      I.1 J.1 V hV s)).2
-    ((side I J.1 _ (Stacks.SheafOfModules.submoduleInfFst_ι I.1 J.1) hJ
+      I.val J.val V hV s)).2
+    ((side I J.val _ (Stacks.SheafOfModules.submoduleInfFst_ι I.val J.val) hJ
       (fun V hV s => surjective_submoduleInfFst_app B S hS (closedSubfunctorSpace B S hS hZ)
-        I.1 J.1 V hV s)).1 hPI)
+        I.val J.val V hV s)).1 hPI)
 
 /-! ### Stacks 07UQ in the shape the minimal-subspace step consumes -/
 
@@ -650,7 +660,7 @@ Three presentational differences are absorbed, none of them changing the content
   support of `i_*I` is the image of all of `|Z|`, by
   `AlgebraicGeometry.Space.moduleSupportSet_idealPushforward_eq_image`. -/
 theorem existsIdealInjectionDevissageStep (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
     (hcoh : IdealPushforwardCoherent B S hS X)
     (hinputs : ExistsSupportModuleAndGenericTrivialization B S hS X) :
     ExistsIdealInjectionDevissageStep B S hS X := by
@@ -663,14 +673,14 @@ theorem existsIdealInjectionDevissageStep (X : AlgebraicSpaces B S hS)
     I.toSheafOfModules
   have hmsum : Mono hsum.hom := IsIso.mono_of_iso hsum.hom
   have hesum : Epi hsum.hom := IsIso.epi_of_iso hsum.hom
-  have hiff : ∀ ⦃W : Modules.{u, u} B S hS X.1 X.2⦄ (ξ : F ⟶ W),
+  have hiff : ∀ ⦃W : Modules.{u, u} B S hS X.obj X.property⦄ (ξ : F ⟶ W),
       φ ≫ ξ = 0 ↔ (hsum.hom ≫ φ) ≫ ξ = 0 := by
     intro W ξ
     rw [Category.assoc]
     refine ⟨fun h => by rw [h, comp_zero], fun h => (cancel_epi hsum.hom).1 ?_⟩
     rw [h, comp_zero]
   refine ⟨n, ⟨I, hIq⟩, hn, hIb,
-    isCoherent_biproductConst B S hS X.1 X.2 _ (hcoh Z hZ ⟨I, hIq⟩) n, hsum.hom ≫ φ,
+    isCoherent_biproductConst B S hS X.obj X.property _ (hcoh Z hZ ⟨I, hIq⟩) n, hsum.hom ≫ φ,
     mono_comp _ _, Q, q, by rw [Category.assoc, hq, comp_zero],
     ⟨CokernelCofork.isColimitOfIsColimitOfIff' hcol _ hiff⟩, ?_⟩
   rw [moduleSupportSet_idealPushforward_eq_image B S hS X hN hZ hint ⟨I, hIq⟩ hIb]
@@ -690,20 +700,20 @@ This is Stacks 07US applied to the property `fun M => Supp M ⊆ W → P M`; the
 transfer because the support of a submodule and of a quotient module are contained in the
 support of the module.  The hypothesis `hdev` is the conclusion of Stacks 07UR, which is what
 07US consumes. -/
-theorem property_of_moduleSupportSet_subset (hZtop : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.1)
-    (hdev : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
+theorem property_of_moduleSupportSet_subset
+    (X : AlgebraicSpaces B S hS)
+    (hdev : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property M →
       HasIdealDevissage B S hS X M)
-    (P : Modules.{u, u} B S hS X.1 X.2 → Prop)
-    (hzero : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsZero M → P M)
-    (hext : ClosedUnderCoherentExtensions B S hS X P) (W : Set (points B S hS X.1))
-    (hW : ∀ (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z),
+    (P : Modules.{u, u} B S hS X.obj X.property → Prop)
+    (hzero : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsZero M → P M)
+    (hext : ClosedUnderCoherentExtensions B S hS X P) (W : Set (points B S hS X.obj))
+    (hW : ∀ (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z),
       IsReducedIrreducible B S hS Z →
       ∀ I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ),
         moduleSupportSet B S hS X ((modulePushforward B S hS
-            (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) ⊆ W →
-          P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules))
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
+            (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) ⊆ W →
+          P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules))
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M)
     (hMW : moduleSupportSet B S hS X M ⊆ W) : P M := by
   refine property_of_forall_hasIdealDevissage B S hS X hdev
     (fun N => moduleSupportSet B S hS X N ⊆ W → P N) (fun N hN _ => hzero N hN) ?_
@@ -730,37 +740,37 @@ has `P` by hypothesis, `(i_*I₀)^{⊕r}` has `P` by the second implication of (
 by (2), and `i_*I` has `P` by `AlgebraicGeometry.Space.idealPushforwardComparison`, the
 comparison of `I₀` with `I` through `I₀ ⊓ I`. -/
 theorem property_idealPushforward_of_property_of_lt (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
     (h07UH : IdealPushforwardCoherent B S hS X)
     (hinputs : ExistsSupportModuleAndGenericTrivialization B S hS X)
-    (P : Modules.{u, u} B S hS X.1 X.2 → Prop)
-    (hzero : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsZero M → P M)
+    (P : Modules.{u, u} B S hS X.obj X.property → Prop)
+    (hzero : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsZero M → P M)
     (h1 : TwoOutOfThreeCoherent B S hS X P) (h2 : ClosedUnderDirectSumDescent B S hS X P)
     (h3 : HasCoherentWitnessOnIntegralSubspaces B S hS X P)
-    (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
+    (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
     (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ))
-    (hsmall : ∀ N : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 N →
+    (hsmall : ∀ N : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property N →
       moduleSupportSet B S hS X N ⊂ moduleSupportSet B S hS X
-        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) →
+        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) →
       P N) :
-    P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := spaceModulesAbelian B S hS X
-  by_cases hI : I.1 = ⊥
+    P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) := by
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := spaceModulesAbelian B S hS X
+  by_cases hI : I.val = ⊥
   · exact hzero _ (isZero_modulePushforward_of_eq_bot B S hS X hZ I hI)
   obtain ⟨G, hGcoh, hGsupp, hGP⟩ := h3 Z hZ hint
   obtain ⟨r, I₀, hr, hI₀, hsumcoh, φ, hφ, Q, q, hq, ⟨hcol⟩, hQsupp⟩ :=
     existsIdealInjectionDevissageStep B S hS X hN h07UH hinputs G hGcoh Z hZ hint hGsupp
   have heq := idealPushforwardSupportConstant B S hS X hN Z hZ hint I₀ I hI₀ hI
-  have hQcoh : IsCoherent B S hS X.1 X.2 Q :=
-    isCoherent_of_iso B S hS X.2
+  have hQcoh : IsCoherent B S hS X.obj X.property Q :=
+    isCoherent_of_iso B S hS X.property
       (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel φ) hcol)
-      (isCoherent_cokernel B S hS X.1 X.2 hsumcoh hGcoh φ)
+      (isCoherent_cokernel B S hS X.obj X.property hsumcoh hGcoh φ)
   have hSE : (ShortComplex.mk φ q hq).ShortExact :=
     ShortComplex.ShortExact.mk' (ShortComplex.exact_of_g_is_cokernel _ hcol) hφ
       (epi_of_isColimit_cofork hcol)
   have hQP : P Q := hsmall Q hQcoh (heq ▸ hQsupp)
   have hsumP : P (⨁ fun _ : Fin r => (modulePushforward B S hS
-      (closedSubfunctorι B S hS hZ)).obj I₀.1.toSheafOfModules) :=
+      (closedSubfunctorι B S hS hZ)).obj I₀.val.toSheafOfModules) :=
     (h1 (ShortComplex.mk φ q hq) hSE hsumcoh hGcoh hQcoh).2.1 hGP hQP
   refine idealPushforwardComparison B S hS X hN h07UH P hzero h1 Z hZ hint I₀ I hI₀
     (fun N hNc hNlt => hsmall N hNc (heq ▸ hNlt)) (h2 _ r hr hsumP)
@@ -778,50 +788,50 @@ the inductive hypothesis gives the conclusion for every direct image supported s
 every coherent module supported strictly inside `T`, which is what the step at a minimal
 subspace consumes. -/
 theorem forall_property_idealPushforward (hZtop : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.1)
-    (hdev : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
+    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.obj)
+    (hdev : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property M →
       HasIdealDevissage B S hS X M)
     (h07UH : IdealPushforwardCoherent B S hS X)
     (hinputs : ExistsSupportModuleAndGenericTrivialization B S hS X)
-    (P : Modules.{u, u} B S hS X.1 X.2 → Prop)
-    (hzero : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsZero M → P M)
+    (P : Modules.{u, u} B S hS X.obj X.property → Prop)
+    (hzero : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsZero M → P M)
     (h1 : TwoOutOfThreeCoherent B S hS X P) (h2 : ClosedUnderDirectSumDescent B S hS X P)
     (h3 : HasCoherentWitnessOnIntegralSubspaces B S hS X P)
-    (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
+    (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
     (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ)) :
-    P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) := by
-  have _ : TopologicalSpace.NoetherianSpace (points B S hS X.1) :=
-    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.1 X.2 hX.1 hX.2.2
+    P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) := by
+  have _ : TopologicalSpace.NoetherianSpace (points B S hS X.obj) :=
+    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.obj X.property hX.1 hX.2.2
   have hext : ClosedUnderCoherentExtensions B S hS X P :=
     closedUnderCoherentExtensions_of_twoOutOfThreeCoherent B S hS X P h1
-  have key : ∀ T : TopologicalSpace.Closeds (points B S hS X.1),
-      ∀ (Z' : Subfunctor X.1) (hZ' : IsClosedSubspace B S hS Z'),
+  have key : ∀ T : TopologicalSpace.Closeds (points B S hS X.obj),
+      ∀ (Z' : Subfunctor X.obj) (hZ' : IsClosedSubspace B S hS Z'),
       IsReducedIrreducible B S hS Z' →
       ∀ I' : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ'),
       moduleSupportSet B S hS X ((modulePushforward B S hS
-          (closedSubfunctorι B S hS hZ')).obj I'.1.toSheafOfModules) ⊆
-        (T : Set (points B S hS X.1)) →
+          (closedSubfunctorι B S hS hZ')).obj I'.val.toSheafOfModules) ⊆
+        (T : Set (points B S hS X.obj)) →
       P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ')).obj
-        I'.1.toSheafOfModules) := by
+        I'.val.toSheafOfModules) := by
     intro T
     refine wellFounded_lt.induction
-      (C := fun T : TopologicalSpace.Closeds (points B S hS X.1) =>
-        ∀ (Z' : Subfunctor X.1) (hZ' : IsClosedSubspace B S hS Z'),
+      (C := fun T : TopologicalSpace.Closeds (points B S hS X.obj) =>
+        ∀ (Z' : Subfunctor X.obj) (hZ' : IsClosedSubspace B S hS Z'),
         IsReducedIrreducible B S hS Z' →
         ∀ I' : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ'),
         moduleSupportSet B S hS X ((modulePushforward B S hS
-            (closedSubfunctorι B S hS hZ')).obj I'.1.toSheafOfModules) ⊆
-          (T : Set (points B S hS X.1)) →
+            (closedSubfunctorι B S hS hZ')).obj I'.val.toSheafOfModules) ⊆
+          (T : Set (points B S hS X.obj)) →
         P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ')).obj
-          I'.1.toSheafOfModules)) T ?_
+          I'.val.toSheafOfModules)) T ?_
     clear T
     intro T IH Z' hZ' hint' I' hsub
     refine property_idealPushforward_of_property_of_lt B S hS X hX.2.2 h07UH hinputs P hzero
       h1 h2 h3 Z' hZ' hint' I' ?_
     intro N hN hNlt
-    have hNT : moduleSupportSet B S hS X N ⊂ (T : Set (points B S hS X.1)) :=
+    have hNT : moduleSupportSet B S hS X N ⊂ (T : Set (points B S hS X.obj)) :=
       hNlt.trans_le hsub
-    exact property_of_moduleSupportSet_subset B S hS hZtop X hX hdev P hzero hext
+    exact property_of_moduleSupportSet_subset B S hS X hdev P hzero hext
       (moduleSupportSet B S hS X N)
       (IH ⟨moduleSupportSet B S hS X N, isClosed_moduleSupportSet B S hS X N hN⟩
         (SetLike.coe_ssubset_coe.mp hNT))
@@ -830,7 +840,8 @@ theorem forall_property_idealPushforward (hZtop : B.Contains (⊤_ Scheme.{u}))
 
 /-! ### Stacks 08AN -/
 
-/-- **Stacks Project, Tag 08AN.**  Let `X` be a Noetherian algebraic space over a scheme `S`
+/-- **The dévissage of Stacks 08AN, over three carried inputs.**  Let `X` be a Noetherian
+algebraic space over a scheme `S`
 and let `P` be a property of coherent `𝒪_X`-modules such that
 
 1. for a short exact sequence of coherent modules, if two out of three terms have `P` then so
@@ -865,23 +876,18 @@ The hypothesis `hzero` is not in the source's list and cannot be dropped, for th
 recorded at the library's Stacks 07US: on an algebraic space with no points the property
 `fun _ => False` satisfies the source's three conditions while the zero module is coherent and
 does not have it. -/
-@[stacks 08AN "the dévissage principle in its higher-rank form: the Noetherian induction, the \
-minimal-subspace step, the support of a nonzero ideal direct image, the ideal-intersection \
-paragraph and 07UQ in the shape the step consumes, from 07US, 07UR and 07UQ, carrying the \
-conclusion of 07UR, the coherence clause of 07UH for the direct image of a quasi-coherent \
-sheaf of ideals, and 07UQ's own two inputs: 07U0's module on the support and the surjectivity \
-half of 07UM"]
 theorem property_of_integralWitness_and_twoOutOfThree (hZtop : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.1)
-    (hdev : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
+    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.obj)
+    (hdev : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property M →
       HasIdealDevissage B S hS X M)
     (h07UH : IdealPushforwardCoherent B S hS X)
     (hinputs : ExistsSupportModuleAndGenericTrivialization B S hS X)
-    (P : Modules.{u, u} B S hS X.1 X.2 → Prop)
-    (hzero : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsZero M → P M)
+    (P : Modules.{u, u} B S hS X.obj X.property → Prop)
+    (hzero : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsZero M → P M)
     (h1 : TwoOutOfThreeCoherent B S hS X P) (h2 : ClosedUnderDirectSumDescent B S hS X P)
     (h3 : HasCoherentWitnessOnIntegralSubspaces B S hS X P)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M) : P M :=
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property
+        M) : P M :=
   property_of_forall_hasIdealDevissage B S hS X hdev P hzero
     (closedUnderCoherentExtensions_of_twoOutOfThreeCoherent B S hS X P h1)
     (fun Z hZ hint I =>

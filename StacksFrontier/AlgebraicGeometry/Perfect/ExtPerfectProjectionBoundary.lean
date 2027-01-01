@@ -41,6 +41,10 @@ from the fourth assertion of [Stacks, Tag 08DQ], `H⁰(X, M ⊗^L E^∨) = Hom(E
 (`Stacks.Cohomology.PerfectDualExt.extIso`).
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -53,10 +57,8 @@ universe u
 namespace Stacks.Cohomology.ExtPerfectProjection
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing
-  StrictlyPerfect.structureSheafOfRings CategoryTheory.sheafCompose
+attribute [local implicit_reducible] structureSheafRing StrictlyPerfect.structureSheafOfRings
   Stacks.SheafOfModules.Tensor.ringSheaf
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
   (G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ)
@@ -163,7 +165,7 @@ theorem exists_extIso_functor [IsNoetherian S] [LocallyOfFiniteType f]
   have hβ := extIso_hom_app_comp_homologySequenceδ f.toLRSHom.toShHom E hE'
     (DerivedCategory.triangleOfSES
       (Stacks.Cohomology.ExtProjectionFormulaBoundary.shortExact_Ψ f G hG T hT)) i (i + 1) rfl
-  rw [Functor.homologySequenceδ_leftComp] at hβ
+  simp only [Functor.homologySequenceδ_leftComp] at hβ
   have h3 := hΦ' T hT h₁ h₃ i
   have h4 := tensorKIso_homologySequenceδ f E G hE' hT.singleTriangle i (i + 1) rfl
   have inner := (Category.assoc _ _ _).trans ((whisker_eq _ h3).trans
@@ -200,7 +202,7 @@ connecting morphism of the distinguished triangle of the short exact sequence of
 `𝒢^p ⊗ f^*ℱ`. -/
 @[stacks 08ID "the functorial isomorphisms for every i, Ext^i read as Hom_{D(O_X)}(E, -[i]), and \
 their compatibility with the boundary maps of every short exact sequence of quasi-coherent \
-modules (ℱ₂ need not be assumed quasi-coherent): the class of a boundary is the Yoneda composite \
+modules (with ℱ₂ an arbitrary O_S-module): the class of a boundary is the Yoneda composite \
 with the connecting morphism of the triangle of 0 → G ⊗ f^*F₁ → G ⊗ f^*F₂ → G ⊗ f^*F₃ → 0; \
 H^i(S, -) is H^i of unbounded RΓ(S, -) with its Γ(S, O_S)-module structure forgotten"]
 theorem extIso_qcoh_boundary [IsNoetherian S] [LocallyOfFiniteType f]

@@ -96,7 +96,7 @@ theorem subspacePointSet_subset_of_pushforward_ne_zero (sX : X ⟶ D.space)
     (hX : D.IsGood sX) (W : IntegralClosedSubspace D.site D.base D.base_mem X) (k : ℤ)
     (c : CycleGroup D (W.subspace.ι ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : (integralClosedSubspacePushforward D sX hX W k c).1 Z ≠ 0) :
+    (hZ : (integralClosedSubspacePushforward D sX hX W k c).val Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
       subspacePointSet D.site D.base D.base_mem X W.subspace := by
   by_cases hex : ∃ Z', IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
@@ -105,7 +105,7 @@ theorem subspacePointSet_subset_of_pushforward_ne_zero (sX : X ⟶ D.space)
     rw [IntegralClosedSubspace.subspacePointSet_pushforward]
     exact Set.image_subset_range _ _
   · exact absurd (cycleClosedPushforward_apply_of_forall_ne D hX.1 W.isClosedSubspace.1
-      (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 c.1 Z
+      (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 c.val Z
       fun Z' hZ' => hex ⟨Z', hZ'⟩) hZ
 
 /-- The δ-dimension of an integral closed subspace at which a pushforward of a `k`-cycle has a
@@ -114,9 +114,9 @@ theorem deltaDimension_eq_of_pushforward_ne_zero (sX : X ⟶ D.space)
     (hX : D.IsGood sX) (W : IntegralClosedSubspace D.site D.base D.base_mem X) (k : ℤ)
     (c : CycleGroup D (W.subspace.ι ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : (integralClosedSubspacePushforward D sX hX W k c).1 Z ≠ 0) :
+    (hZ : (integralClosedSubspacePushforward D sX hX W k c).val Z ≠ 0) :
     deltaDimension D sX Z = k :=
-  (integralClosedSubspacePushforward D sX hX W k c).2.2 Z hZ
+  (integralClosedSubspacePushforward D sX hX W k c).property.2 Z hZ
 
 /-- The point sets of the integral closed subspaces at which a pushforward of a `k`-cycle has a
 nonzero coefficient form a locally finite collection. -/
@@ -124,9 +124,9 @@ theorem locallyFinite_pushforward_support (sX : X ⟶ D.space)
     (hX : D.IsGood sX) (W : IntegralClosedSubspace D.site D.base D.base_mem X) (k : ℤ)
     (c : CycleGroup D (W.subspace.ι ≫ sX) k) :
     LocallyFinite fun Z : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      if (integralClosedSubspacePushforward D sX hX W k c).1 Z = 0 then ∅
+      if (integralClosedSubspacePushforward D sX hX W k c).val Z = 0 then ∅
         else subspacePointSet D.site D.base D.base_mem X Z.subspace :=
-  (integralClosedSubspacePushforward D sX hX W k c).2.1
+  (integralClosedSubspacePushforward D sX hX W k c).property.1
 
 /-! ### The sum over a locally finite family -/
 
@@ -138,7 +138,7 @@ def cycleFamilySumCoeff (sX : X ⟶ D.space) (hX : D.IsGood sX)
     (W : J → IntegralClosedSubspace D.site D.base D.base_mem X) (k : ℤ)
     (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) : ℤ :=
-  ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z
+  ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z
 
 /-- A nonzero coefficient of the sum comes from a nonzero coefficient of one of the
 summands. -/
@@ -147,7 +147,7 @@ theorem exists_pushforward_ne_zero_of_cycleFamilySumCoeff_ne_zero (sX : X ⟶ D.
     (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : cycleFamilySumCoeff D sX hX W k c Z ≠ 0) :
-    ∃ j, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z ≠ 0 := by
+    ∃ j, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z ≠ 0 := by
   by_contra hall
   exact hZ (finsum_eq_zero_of_forall_eq_zero fun j => not_not.1 (not_exists.1 hall j))
 
@@ -162,7 +162,7 @@ theorem finite_support_cycleFamilyCoeff (sX : X ⟶ D.space) (hX : D.IsGood sX)
     (k : ℤ) (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (Function.support fun j : J =>
-      (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z).Finite := by
+      (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z).Finite := by
   set ξ : points D.site D.base D.base_mem X :=
     pointsMap D.site D.base D.base_mem Z.subspace.toFunctor Z.subspace.ι
       (Z.genericPoint D.site D.base D.base_mem) with hξ
@@ -235,8 +235,8 @@ theorem cycleFamilySum_apply (sX : X ⟶ D.space) (hX : D.IsGood sX)
       subspacePointSet D.site D.base D.base_mem X (W j).subspace)
     (k : ℤ) (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (cycleFamilySum D sX hX W hWfin k c).1 Z =
-      ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z :=
+    (cycleFamilySum D sX hX W hWfin k c).val Z =
+      ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z :=
   rfl
 
 end AlgebraicGeometry.Space

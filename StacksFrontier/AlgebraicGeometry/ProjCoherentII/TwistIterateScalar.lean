@@ -86,9 +86,8 @@ namespace Stacks.AlgebraicGeometry.ModuleTwistIso
 
 universe u w
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf ModuleCat.restrictScalars
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+  ModuleCat.restrictScalars
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -103,11 +102,11 @@ which degree the morphism is stated at. -/
 private theorem twistScalarSheafMap_apply_val (i : ℕ) (n k : ℤ) (hk : (i : ℤ) + n = k)
     (a : 𝒮 i) (U : Opens (ProjectiveSpectrum.top 𝒮))
     (c : (twistingSheaf 𝒮 n).val.obj (op U)) (x : U) :
-    ((twistScalarSheafMap 𝒮 i n k hk a).val.app (op U) c).1 x =
-      ((twistingSheaf 𝒮 (i : ℤ)).val.map (homOfLE le_top).op (degreeSection 𝒮 i a)).1 x *
-        c.1 x := by
+    ((twistScalarSheafMap 𝒮 i n k hk a).val.app (op U) c).val x =
+      ((twistingSheaf 𝒮 (i : ℤ)).val.map (homOfLE le_top).op (degreeSection 𝒮 i a)).val x *
+        c.val x := by
   cases hk
-  exact (congrArg (fun z => z.1 x)
+  exact (congrArg (fun z => z.val x)
       (multiplyTwistSections_degreeSection 𝒮 i n a U c)).symm.trans
     (multiplyTwistSections_apply 𝒮 (i : ℤ) n U _ c x)
 
@@ -124,11 +123,11 @@ private theorem multiplyTwistSections_twistScalarSheafMap (i : ℕ) (p m q : ℤ
   refine AlgebraicGeometry.ProjectiveSpectrum.Proj.twistSectionsOn_ext 𝒮 fun x => ?_
   refine Eq.trans (multiplyTwistSections_apply 𝒮 q m U
     ((twistScalarSheafMap 𝒮 i p q hq a).val.app (op U) t) w x) ?_
-  refine Eq.trans (congrArg (fun z => z * w.1 x)
+  refine Eq.trans (congrArg (fun z => z * w.val x)
     (twistScalarSheafMap_apply_val 𝒮 i p q hq a U t x)) ?_
-  refine Eq.trans (mul_assoc _ (t.1 x) (w.1 x)) ?_
+  refine Eq.trans (mul_assoc _ (t.val x) (w.val x)) ?_
   refine Eq.trans (congrArg (fun z =>
-      ((twistingSheaf 𝒮 (i : ℤ)).val.map (homOfLE le_top).op (degreeSection 𝒮 i a)).1 x * z)
+      ((twistingSheaf 𝒮 (i : ℤ)).val.map (homOfLE le_top).op (degreeSection 𝒮 i a)).val x * z)
     (multiplyTwistSections_apply 𝒮 p m U t w x).symm) ?_
   exact (twistScalarSheafMap_apply_val 𝒮 i (p + m) (q + m) hqm a U
     (multiplyTwistSections 𝒮 p m U t w) x).symm

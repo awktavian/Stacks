@@ -64,13 +64,15 @@ which is `𝒪_{X, x̄}` (Stacks 04KG, `AlgebraicGeometry.Space.pointStalkRingEq
 * [Stacks Project, Tag 0E53](https://stacks.math.columbia.edu/tag/0E53)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits IsLocalRing
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe v u
 
@@ -92,10 +94,10 @@ Noetherian and local by `AlgebraicGeometry.Space.isNoetherianRing_geometricStalk
 `AlgebraicGeometry.Space.isLocalRing_geometricStalkRing`. -/
 def IsNormalizingShiftAtGeometricPoints
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (δ : points B S hS X.1 → ℤ) : Prop :=
-  ∀ x : GeometricPoint B S hS X.1,
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (δ : points B S hS X.obj → ℤ) : Prop :=
+  ∀ x : GeometricPoint B S hS X.obj,
     letI := isNoetherianRing_geometricStalkRing B S hS X hN x
     Dualizing.IsNormalizedDualizingComplex.{u, u}
       ((geometricDerivedStalk B S hS x).obj K⟦-δ x.image⟧)
@@ -142,7 +144,7 @@ theorem exists_dimensionFunction_of_isDualizingComplex_chart
     (((schemePointsHomeomorph B S hS U).symm.isOpenEmbedding.generalizingMap).comp
       (generalizingMap_pointsMap_of_isDecentSpace B S hS X hX hXdec U φ hφEtale)) δ dU ?_
   intro w
-  show dU w = δ (pointsMap B S hS (yoneda.obj U) φ ((pointsEquivScheme B S hS U).symm w))
+  change dU w = δ (pointsMap B S hS (yoneda.obj U) φ ((pointsEquivScheme B S hS U).symm w))
   rw [hdU w]
   exact hshift w
 
@@ -182,9 +184,9 @@ stalk of `K` at the image `ψ(p)`. This is the converse of
 `AlgebraicGeometry.Space.isNormalizedDualizingComplex_geometricDerivedStalk_restriction`. -/
 theorem isNormalizedDualizingComplex_geometricDerivedStalk_of_restriction
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (V : BigFppfOver B S hS) (ψ : yoneda.obj V ⟶ X.1) (hψ : IsEtale B S hS ψ)
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (V : BigFppfOver B S hS) (ψ : yoneda.obj V ⟶ X.obj) (hψ : IsEtale B S hS ψ)
     (p : GeometricPoint B S hS (yoneda.obj V)) (m : ℤ)
     (hm : letI := isNoetherianRing_geometricStalkRing_of_etale B S hS X hN V ψ hψ p
       letI := isLocalRing_geometricStalkRing B S hS
@@ -192,7 +194,7 @@ theorem isNormalizedDualizingComplex_geometricDerivedStalk_of_restriction
       Dualizing.IsNormalizedDualizingComplex.{u, u}
         ((geometricDerivedStalk B S hS
             (X := ⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩) p).obj
-          ((representedChartDerivedRestriction B S hS X.2 V ψ hψ).obj K)⟦-m⟧)) :
+          ((representedChartDerivedRestriction B S hS X.property V ψ hψ).obj K)⟦-m⟧)) :
     letI := isNoetherianRing_geometricStalkRing B S hS X hN (geometricPointMap ψ p)
     Dualizing.IsNormalizedDualizingComplex.{u, u}
       ((geometricDerivedStalk B S hS (geometricPointMap ψ p)).obj K⟦-m⟧) := by
@@ -201,10 +203,11 @@ theorem isNormalizedDualizingComplex_geometricDerivedStalk_of_restriction
   obtain ⟨eC1⟩ := nonempty_geometricDerivedStalk_etaleModulePullback_iso B S hS f hψ p K
   have hg := bijective_smallEtaleStalkPullbackRingMap B S hS f hψ p
   let : IsNoetherianRing (Stacks.ringFiber
-    (etaleSitePoint B S hS X.1 (geometricPointMap f.hom p) X.2)
+    (etaleSitePoint B S hS X.obj (geometricPointMap f.hom p) X.property)
       (smallEtaleRingedTopos B S hS X).O.obj) :=
     isNoetherianRing_geometricStalkRing B S hS X hN (geometricPointMap ψ p)
-  let : IsLocalRing (Stacks.ringFiber (etaleSitePoint B S hS X.1 (geometricPointMap f.hom p) X.2)
+  let : IsLocalRing (Stacks.ringFiber
+      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom p) X.property)
       (smallEtaleRingedTopos B S hS X).O.obj) :=
     isLocalRing_geometricStalkRing B S hS X (geometricPointMap ψ p)
   let : IsNoetherianRing (Stacks.ringFiber (etaleSitePoint B S hS (yoneda.obj V) p
@@ -241,19 +244,19 @@ of `U`, the stalk `K_x̄` shifted by minus the value at `y` of the dimension fun
 for `ω_U` is a normalized dualizing complex over `𝒪_{X, x̄}`. -/
 theorem isNormalizedDualizingComplex_geometricDerivedStalk_associatedShiftFunction
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (U : BigFppfOver B S hS) (φ : yoneda.obj U ⟶ X.1)
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (U : BigFppfOver B S hS) (φ : yoneda.obj U ⟶ X.obj)
     (hφ : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) φ)
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
     (ωU : DerivedCategory ((BigFppfOver.toScheme B S hS).obj U).Modules)
     (hωU : Stacks.Duality.IsDualizingComplex ωU)
-    (e : (representedChartDerivedRestriction B S hS X.2 U φ
+    (e : (representedChartDerivedRestriction B S hS X.property U φ
         (isEtale_of_presheaf_etale B S hS hφ)).obj K ≅
       (representedDerivedAssociatedModule B S hS U).obj ωU)
-    (y : (BigFppfOver.toScheme B S hS).obj U) (x : GeometricPoint B S hS X.1)
+    (y : (BigFppfOver.toScheme B S hS).obj U) (x : GeometricPoint B S hS X.obj)
     (hx : x.image = pointsMap B S hS (yoneda.obj U) φ ((pointsEquivScheme B S hS U).symm y)) :
     letI := isNoetherianRing_geometricStalkRing B S hS X hN x
     Dualizing.IsNormalizedDualizingComplex.{u, u}
@@ -268,7 +271,7 @@ theorem isNormalizedDualizingComplex_geometricDerivedStalk_associatedShiftFuncti
   have hshift : Stacks.Duality.associatedShiftFunction ωU y =
       Dualizing.dualizingDimension.{u, u} M (hW.primeIdealOf ⟨y, hyW⟩) :=
     Stacks.Duality.associatedShiftFunction_eq_dualizingDimension hW M ⟨hM, ⟨eM⟩⟩ y hyW
-  let Ac : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk φ, hφ⟩
+  let Ac : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk φ, hφ⟩
   let W' : BigFppfOver B S hS := chartOpenOver B S hS Ac W
   let q : W' ⟶ U := chartOpenOverι B S hS Ac W
   have hTq : (BigFppfOver.toScheme B S hS).map q = Scheme.Opens.ι W := rfl
@@ -287,21 +290,21 @@ theorem isNormalizedDualizingComplex_geometricDerivedStalk_associatedShiftFuncti
     refine congrArg (pointsMap B S hS (yoneda.obj U) φ) ?_
     apply (pointsEquivScheme B S hS U).injective
     rw [Equiv.apply_symm_apply]
-    show pointsToScheme B S hS U (pointsMap B S hS _ (yoneda.map q) _) = y
+    change pointsToScheme B S hS U (pointsMap B S hS _ (yoneda.map q) _) = y
     rw [pointsToScheme_pointsMap_yoneda]
-    show (BigFppfOver.toScheme B S hS).map q ((pointsEquivScheme B S hS W')
+    change (BigFppfOver.toScheme B S hS).map q ((pointsEquivScheme B S hS W')
       ((pointsEquivScheme B S hS W').symm y')) = y
     rw [Equiv.apply_symm_apply]
     rfl
   obtain ⟨p, hp, hval⟩ := exists_geometricPoint_lift_of_isEtale B S hS
-    (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS W') X.2 (yoneda.map q ≫ φ) hψE x _ hu
+    (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS W') X.property (yoneda.map q ≫ φ) hψE x _ hu
   have hxp : geometricPointMap (yoneda.map q ≫ φ) p = x := Subtype.ext hval
   subst hxp
-  let eW : (representedChartDerivedRestriction B S hS X.2 W' (yoneda.map q ≫ φ) hψE).obj K ≅
+  let eW : (representedChartDerivedRestriction B S hS X.property W' (yoneda.map q ≫ φ) hψE).obj K ≅
       (representedDerivedAssociatedModule B S hS W').obj
         ((tilde.functor Γ((BigFppfOver.toScheme B S hS).obj U, W) ⋙
           Scheme.Modules.restrictFunctor hW.isoSpec.hom).mapDerivedCategory.obj M) :=
-    (representedChartDerivedRestrictionCompIso B S hS X.2 φ hφE q hqφ hψE).app K ≪≫
+    (representedChartDerivedRestrictionCompIso B S hS X.property φ hφE q hqφ hψE).app K ≪≫
       (representedDerivedPullback B S hS q hqφ).mapIso e ≪≫
       (representedDerivedAssociatedModulePullbackIso B S hS q hqφ).app ωU ≪≫
       (representedDerivedAssociatedModule B S hS W').mapIso
@@ -314,7 +317,7 @@ theorem isNormalizedDualizingComplex_geometricDerivedStalk_associatedShiftFuncti
     Γ((BigFppfOver.toScheme B S hS).obj U, W) hW.isoSpec p
   let N := selfNeighborhood B S hS W' p
   have hz : chartPoint B S hS (yoneda.obj W') N = y' := by
-    show pointsToScheme B S hS W' p.image = y'
+    change pointsToScheme B S hS W' p.image = y'
     rw [hp]
     exact (pointsEquivScheme B S hS W').apply_symm_apply y'
   let α : Γ((BigFppfOver.toScheme B S hS).obj U, W) →+*

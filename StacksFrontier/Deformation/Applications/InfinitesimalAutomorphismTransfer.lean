@@ -79,32 +79,35 @@ variable {C : Type*} [Category C] {X : Type*} [Category X] {p : X ⥤ C}
 
 /-- The conjugate of an automorphism of an object of a fibre by an invertible arrow lying over
 an identity, read as an automorphism of the source of that arrow. -/
-public noncomputable def conjFiberAut {R S : C} {x : p.Fiber R} {y : p.Fiber S} (H : x.1 ⟶ y.1)
+public noncomputable def conjFiberAut {R S : C} {x : p.Fiber R} {y : p.Fiber S} (H : x.val ⟶ y.val)
     [IsIso H] (hH : p.IsHomLift (𝟙 R) H) (b : Aut y) : Aut x :=
-  have hbase : R = S := (IsHomLift.codomain_eq p (𝟙 R) H).symm.trans y.2
+  have hbase : R = S := (IsHomLift.codomain_eq p (𝟙 R) H).symm.trans y.property
   have := hH
-  have := isHomLift_id_of_base_eq hbase.symm b.hom.val b.hom.2
-  have := isHomLift_id_of_base_eq hbase.symm b.inv.val b.inv.2
+  have := isHomLift_id_of_base_eq hbase.symm b.asIso.hom.val b.asIso.hom.property
+  have := isHomLift_id_of_base_eq hbase.symm b.asIso.inv.val b.asIso.inv.property
   have : p.IsHomLift (𝟙 R) (inv H) := by simpa using IsHomLift.inv p (𝟙 R) H
-  have hhi : b.hom.val ≫ b.inv.val = 𝟙 _ := congrArg Subtype.val b.hom_inv_id
-  have hih : b.inv.val ≫ b.hom.val = 𝟙 _ := congrArg Subtype.val b.inv_hom_id
-  { hom := ⟨H ≫ b.hom.val ≫ inv H, IsHomLift.comp_of_lift_id p _ H (b.hom.val ≫ inv H)⟩
-    inv := ⟨H ≫ b.inv.val ≫ inv H, IsHomLift.comp_of_lift_id p _ H (b.inv.val ≫ inv H)⟩
+  have hhi : b.asIso.hom.val ≫ b.asIso.inv.val = 𝟙 _ := congrArg Subtype.val b.asIso.hom_inv_id
+  have hih : b.asIso.inv.val ≫ b.asIso.hom.val = 𝟙 _ := congrArg Subtype.val b.asIso.inv_hom_id
+  Aut.of
+  { hom := ⟨H ≫ b.asIso.hom.val ≫ inv H,
+      IsHomLift.comp_of_lift_id p _ H (b.asIso.hom.val ≫ inv H)⟩
+    inv := ⟨H ≫ b.asIso.inv.val ≫ inv H,
+      IsHomLift.comp_of_lift_id p _ H (b.asIso.inv.val ≫ inv H)⟩
     hom_inv_id := by
       apply Functor.Fiber.hom_ext
-      change (H ≫ b.hom.val ≫ inv H) ≫ H ≫ b.inv.val ≫ inv H = 𝟙 _
+      change (H ≫ b.asIso.hom.val ≫ inv H) ≫ H ≫ b.asIso.inv.val ≫ inv H = 𝟙 _
       simp only [Category.assoc, IsIso.inv_hom_id_assoc]
-      rw [← Category.assoc b.hom.val, hhi, Category.id_comp, IsIso.hom_inv_id]
+      rw [← Category.assoc b.asIso.hom.val, hhi, Category.id_comp, IsIso.hom_inv_id]
     inv_hom_id := by
       apply Functor.Fiber.hom_ext
-      change (H ≫ b.inv.val ≫ inv H) ≫ H ≫ b.hom.val ≫ inv H = 𝟙 _
+      change (H ≫ b.asIso.inv.val ≫ inv H) ≫ H ≫ b.asIso.hom.val ≫ inv H = 𝟙 _
       simp only [Category.assoc, IsIso.inv_hom_id_assoc]
-      rw [← Category.assoc b.inv.val, hih, Category.id_comp, IsIso.hom_inv_id] }
+      rw [← Category.assoc b.asIso.inv.val, hih, Category.id_comp, IsIso.hom_inv_id] }
 
 /-- The underlying arrow of the conjugate automorphism is the conjugate arrow. -/
-public theorem conjFiberAut_hom_val {R S : C} {x : p.Fiber R} {y : p.Fiber S} (H : x.1 ⟶ y.1)
+public theorem conjFiberAut_hom_val {R S : C} {x : p.Fiber R} {y : p.Fiber S} (H : x.val ⟶ y.val)
     [IsIso H] (hH : p.IsHomLift (𝟙 R) H) (b : Aut y) :
-    (conjFiberAut H hH b).hom.val = H ≫ b.hom.val ≫ inv H :=
+    (conjFiberAut H hH b).asIso.hom.val = H ≫ b.asIso.hom.val ≫ inv H :=
   rfl
 
 end Conj
@@ -158,22 +161,22 @@ public theorem surjective_mapFiberAut_dualNumbersUnder (q : BasedFunctor 𝓖 �
     exact Subgroup.mem_top β
   -- pull `β` back along the two identifications
   obtain ⟨tG, htG⟩ := hsurj ((localizedTangentEquivKernel PF).symm ⟨β, hβmem⟩)
-  refine ⟨(localizedTangentEquivKernel PG tG).1, ?_⟩
+  refine ⟨(localizedTangentEquivKernel PG tG).val, ?_⟩
   have hval : (localizedTangentEquivKernel PF
-      (inducedInfinitesimalLinearMapOfEq q.toFunctor q.w hrsG hrsF PG PF tG)).1 = β := by
+      (inducedInfinitesimalLinearMapOfEq q.toFunctor q.w hrsG hrsF PG PF tG)).val = β := by
     rw [htG]
     exact congrArg Subtype.val ((localizedTangentEquivKernel PF).apply_symm_apply ⟨β, hβmem⟩)
   have hkey := hconj tG
   rw [show (localizedTangentEquivKernel PF
-      (inducedInfinitesimalLinearMapOfEq q.toFunctor q.w hrsG hrsF PG PF tG)).1.hom.val =
-      H ≫ b.hom.val ≫ inv H from congrArg
-      (fun c : Aut (PF.obj (dualNumbersUnder (p := 𝓕.p) (x := q.obj z₀))) => c.hom.val)
+      (inducedInfinitesimalLinearMapOfEq q.toFunctor q.w hrsG hrsF PG PF tG)).val.asIso.hom.val =
+      H ≫ b.asIso.hom.val ≫ inv H from congrArg
+      (fun c : Aut (PF.obj (dualNumbersUnder (p := 𝓕.p) (x := q.obj z₀))) => c.asIso.hom.val)
       hval] at hkey
-  have hcancel : H ≫ b.hom.val =
-      H ≫ q.map (localizedTangentEquivKernel PG tG).1.hom.val := by
+  have hcancel : H ≫ b.asIso.hom.val =
+      H ≫ q.map (localizedTangentEquivKernel PG tG).val.asIso.hom.val := by
     refine Eq.trans ?_ hkey
     simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
-  exact Aut.ext (Functor.Fiber.hom_ext ((cancel_epi H).mp hcancel).symm)
+  exact Aut.ext (Iso.ext (Functor.Fiber.hom_ext ((cancel_epi H).mp hcancel).symm))
 
 end DualNumbers
 
@@ -245,7 +248,7 @@ public theorem squareZeroUnder_hom_comp_baseIso {x y : F} (ρ : p.obj x ⟶ p.ob
         (squareZeroUnderBaseIso.{u, w} (p := p) x y M).hom =
       ρ ≫ (squareZeroUnder.{u, w, w} p y M).hom := by
   refine ArtinianLocalAlgCat.hom_ext (AlgHom.ext fun a => ?_)
-  show TrivSqZeroExt.inl ((p.obj x).residueEquiv (residue (p.obj x) a)) =
+  change TrivSqZeroExt.inl ((p.obj x).residueEquiv (residue (p.obj x) a)) =
     TrivSqZeroExt.inl ((p.obj y).residueEquiv (residue (p.obj y) (ρ.hom a)))
   rw [ρ.residue_comm a]
 
@@ -265,7 +268,7 @@ public theorem isPullback_of_isHomLift_of_satisfiesRS (hrsG : SatisfiesRS 𝓖.p
     {D A₁ A₂ A : ArtinianLocalAlgCat.{u, w, w} Λ k} {π₁ : D ⟶ A₁} {π₂ : D ⟶ A₂}
     {g₁ : A₁ ⟶ A} {g₂ : A₂ ⟶ A}
     {z : 𝓖.p.Fiber D} {x₁ : 𝓖.p.Fiber A₁} {x₂ : 𝓖.p.Fiber A₂} {x : 𝓖.p.Fiber A}
-    {c₁ : z.1 ⟶ x₁.1} {c₂ : z.1 ⟶ x₂.1} {f₁ : x₁.1 ⟶ x.1} {f₂ : x₂.1 ⟶ x.1}
+    {c₁ : z.val ⟶ x₁.val} {c₂ : z.val ⟶ x₂.val} {f₁ : x₁.val ⟶ x.val} {f₂ : x₂.val ⟶ x.val}
     (hc₁ : 𝓖.p.IsHomLift π₁ c₁) (hc₂ : 𝓖.p.IsHomLift π₂ c₂)
     (hf₁ : 𝓖.p.IsHomLift g₁ f₁) (hf₂ : 𝓖.p.IsHomLift g₂ f₂)
     (hcomm : c₁ ≫ f₁ = c₂ ≫ f₂) (hbase : IsPullback π₁ π₂ g₁ g₂)
@@ -307,11 +310,11 @@ public theorem surjective_mapFiberAut_squareZeroUnder_ulift_of_arrow (q : BasedF
     (squareZeroUnderBaseIso.{u, w} (p := 𝓖.p) Z z₀ (FGModuleCat.of k (ULift.{w} k))).symm
     (ψ₀ ≫ PG.inclusion (dualNumbersUnder (p := 𝓖.p) (x := z₀)))
     (isHomLift_comp (IsHomLift.map 𝓖.p ψ₀)
-      (PG.inclusion_cocartesian (dualNumbersUnder (p := 𝓖.p) (x := z₀))).1)
+      (PG.inclusion_cocartesian (dualNumbersUnder (p := 𝓖.p) (x := z₀))).toIsHomLift)
     ((chosenPushforwardsAt hG Z).inclusion
       (squareZeroUnder.{u, w, w} 𝓖.p Z (FGModuleCat.of k (ULift.{w} k))))
     (hwψ ▸ ((chosenPushforwardsAt hG Z).inclusion_cocartesian
-      (squareZeroUnder.{u, w, w} 𝓖.p Z (FGModuleCat.of k (ULift.{w} k)))).1) hline
+      (squareZeroUnder.{u, w, w} 𝓖.p Z (FGModuleCat.of k (ULift.{w} k)))).toIsHomLift) hline
 
 /-- **Pushforwards along the split inclusion.** If `q` is surjective on the automorphisms of
 the dual-number pushforward of a point `z₀` joined to `Z`, then it is surjective on the
@@ -326,7 +329,7 @@ public theorem surjective_mapFiberAut_of_isHomLift_kernelSplitInclusion (q : Bas
     {A : ArtinianLocalAlgCat.{u, w, w} Λ k} (f : 𝓖.p.obj Z ⟶ A) (hf : Function.Surjective f.hom)
     (hann : ∀ a : 𝓖.p.obj Z, a ∈ maximalIdeal (𝓖.p.obj Z) →
       ∀ i : RingHom.ker f.hom.toRingHom, a * (i : 𝓖.p.obj Z) = 0)
-    {y : 𝓖.p.Fiber (infinitesimalDifferenceMap f hf hann).target} (i : Z ⟶ y.1)
+    {y : 𝓖.p.Fiber (infinitesimalDifferenceMap f hf hann).target} (i : Z ⟶ y.val)
     (hi : 𝓖.p.IsHomLift (kernelSplitInclusion f hf hann) i) :
     Function.Surjective (mapFiberAut q y) := by
   have hsplit : (squareZeroUnder.{u, w, w} 𝓖.p Z (kernelCoordinateModule f hann)).hom ≫
@@ -340,7 +343,7 @@ public theorem surjective_mapFiberAut_of_isHomLift_kernelSplitInclusion (q : Bas
     ((chosenPushforwardsAt hrsG.1 Z).inclusion
       (squareZeroUnder.{u, w, w} 𝓖.p Z (kernelCoordinateModule f hann)))
     ((chosenPushforwardsAt hrsG.1 Z).inclusion_cocartesian
-      (squareZeroUnder.{u, w, w} 𝓖.p Z (kernelCoordinateModule f hann))).1 i (hsplit ▸ hi)
+      (squareZeroUnder.{u, w, w} 𝓖.p Z (kernelCoordinateModule f hann))).toIsHomLift i (hsplit ▸ hi)
     (surjective_mapFiberAut_squareZeroUnder q hrsG hrsF hthinG hthinF
       (chosenPushforwardsAt hrsG.1 Z)
       (surjective_mapFiberAut_squareZeroUnder_ulift_of_arrow q hrsG.1 hrsF.1 PG ψ₀ hline)
@@ -364,8 +367,8 @@ public theorem surjective_mapRelativeInfinitesimalAutomorphisms_of_surjective_du
     (hthinF : Quiver.IsThin (𝓕.p.Fiber (residueFieldObject.{u, w, w} Λ k)))
     {B A : ArtinianLocalAlgCat.{u, w, w} Λ k} (g : B ⟶ A) (hg : Function.Surjective g.hom)
     (hann : ∀ a : B, a ∈ maximalIdeal B → ∀ i : RingHom.ker g.hom.toRingHom, a * (i : B) = 0)
-    {z : 𝓖.p.Fiber B} {t : 𝓖.p.Fiber A} (r : z.1 ⟶ t.1) (hr : 𝓖.p.IsHomLift g r)
-    {z₀ : 𝓖.obj} (PG : ChosenPushforwardsAt 𝓖.p z₀) (ψ₀ : z.1 ⟶ z₀)
+    {z : 𝓖.p.Fiber B} {t : 𝓖.p.Fiber A} (r : z.val ⟶ t.val) (hr : 𝓖.p.IsHomLift g r)
+    {z₀ : 𝓖.obj} (PG : ChosenPushforwardsAt 𝓖.p z₀) (ψ₀ : z.val ⟶ z₀)
     (hline : Function.Surjective
       (mapFiberAut q (PG.obj (dualNumbersUnder (p := 𝓖.p) (x := z₀))))) :
     Function.Surjective (mapRelativeInfinitesimalAutomorphisms q hrsG.1 hrsF.1 g r hr) := by

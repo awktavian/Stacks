@@ -168,14 +168,14 @@ public theorem pushforwardTildeNatTrans_app_toOpen
     tilde.toOpen N (⊤ : (Spec S).Opens) n := by
   set M := (Scheme.Modules.pushforward (Spec.map φ)).obj (tilde N)
   set η := (pushforwardTildeΓIso R S φ).hom.app N
-  change ((modulesSpecToSheaf.map (tilde.map η)).1.app (.op ⊤) ≫
-      (modulesSpecToSheaf.map M.fromTildeΓ).1.app (.op ⊤))
+  change ((modulesSpecToSheaf.map (tilde.map η)).hom.app (.op ⊤) ≫
+      (modulesSpecToSheaf.map M.fromTildeΓ).hom.app (.op ⊤))
     (tilde.toOpen ((ModuleCat.restrictScalars φ.hom).obj N) ⊤ n) = _
-  have h₁ : (modulesSpecToSheaf.map (tilde.map η)).1.app (.op ⊤)
+  have h₁ : (modulesSpecToSheaf.map (tilde.map η)).hom.app (.op ⊤)
       (tilde.toOpen ((ModuleCat.restrictScalars φ.hom).obj N) ⊤ n) =
       tilde.toOpen ((moduleSpecΓFunctor (R := R)).obj M) ⊤ (η n) := by
     exact (congrArg (fun g ↦ g.hom n) (tilde.toOpen_map_app η (⊤ : (Spec R).Opens)) :)
-  have h₂ : (modulesSpecToSheaf.map M.fromTildeΓ).1.app (.op ⊤)
+  have h₂ : (modulesSpecToSheaf.map M.fromTildeΓ).hom.app (.op ⊤)
       (tilde.toOpen ((moduleSpecΓFunctor (R := R)).obj M) ⊤ (η n)) = η n := by
     have hh := congr($(Scheme.Modules.toOpen_fromTildeΓ_app M (⊤ : (Spec R).Opens)) (η n))
     refine Eq.trans (CategoryTheory.comp_apply _ _ _).symm (hh.trans ?_)
@@ -183,7 +183,7 @@ public theorem pushforwardTildeNatTrans_app_toOpen
       Functor.comp_obj, LinearMap.id_coe]
     rfl
   exact (CategoryTheory.comp_apply _ _ _).trans
-    ((congrArg ((modulesSpecToSheaf.map M.fromTildeΓ).1.app (.op ⊤)) h₁).trans h₂)
+    ((congrArg ((modulesSpecToSheaf.map M.fromTildeΓ).hom.app (.op ⊤)) h₁).trans h₂)
 
 /-- The canonical affine pushforward comparison is normalized by the canonical identifications of
 a module with the global sections of its associated sheaf: its component at `N` sends the global

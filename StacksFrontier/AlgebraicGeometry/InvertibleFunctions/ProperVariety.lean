@@ -26,11 +26,14 @@ constants. This file supplies the two things that turn that into the tag.
 * The passage from an open *subscheme* given by an open immersion `j : X ⟶ Z` to the open
   `j ''ᵁ ⊤` of `Z`, through the isomorphism `AlgebraicGeometry.Scheme.Hom.appIso` on sections.
 
-What remains for Tag 04L4 is the reduction to a *normal* proper variety, which is Tag 0BXR: the
-normalization `ν : Xbar^ν ⟶ Xbar` is finite with `Xbar^ν` a normal variety, and `ν` restricts to
-an isomorphism over the normal open `X`. It appears below as the hypothesis `hmodel` of
-`AlgebraicGeometry.fg_units_quotient_of_exists_normal_model`, which is in all other respects
-exactly the statement of the tag.
+The remaining step of Tag 04L4 is the reduction to a *normal* proper variety, which is Tag 0BXR:
+the normalization `ν : Xbar^ν ⟶ Xbar` is finite with `Xbar^ν` a normal variety, and `ν` restricts
+to an isomorphism over the normal open `X`. In this file it appears as the hypothesis `hmodel` of
+`AlgebraicGeometry.fg_units_quotient_of_exists_normal_model`. The library proves that hypothesis,
+as `AlgebraicGeometry.exists_normal_properVariety_model`
+(`StacksFrontier/AlgebraicGeometry/NormalProperModel/Basic.lean`), and the tag itself, with only `X`
+normal, is `AlgebraicGeometry.fg_units_quotient_of_isOpenImmersion_into_properVariety`
+(`StacksFrontier/AlgebraicGeometry/InvertibleFunctions/NormalModel.lean`).
 
 ## Main results
 
@@ -92,7 +95,7 @@ theorem forall_units_mem_range_of_isAlgClosed (k : Type u) [Field k] [IsAlgClose
 `AlgebraicGeometry.Scheme.Opens`. -/
 theorem fg_units_quotient_opens_of_normal_properVariety (k : Type u) [Field k] [IsAlgClosed k]
     {Z : Scheme.{u}} (g : Z ⟶ Spec (.of k)) [IsProperVariety k g]
-    (hnorm : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.1))
+    (hnorm : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.val))
     (V : Z.Opens) (hV : (V : Set Z).Nonempty) :
     Group.FG (Γ(Z, V)ˣ ⧸ (Units.map
       ((Z.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op).hom.comp
@@ -125,7 +128,7 @@ reduces to it by Tag 0BXR. -/
 theorem fg_units_quotient_of_isOpenImmersion_into_normal_properVariety
     (k : Type u) [Field k] [IsAlgClosed k] {X Z : Scheme.{u}}
     (g : Z ⟶ Spec (.of k)) [IsProperVariety k g]
-    (hnorm : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.1))
+    (hnorm : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.val))
     (j : X ⟶ Z) [IsOpenImmersion j] :
     Group.FG (Γ(X, ⊤)ˣ ⧸ (Units.map
       (((Scheme.ΓSpecIso (.of k)).inv ≫ (j ≫ g).appTop).hom).toMonoidHom).range) := by
@@ -150,9 +153,9 @@ theorem fg_units_quotient_of_isOpenImmersion_into_normal_properVariety
     have h2 : ((Scheme.ΓSpecIso (.of k)).inv ≫ (j ≫ g).appTop)
         = ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop) ≫ j.appTop := by
       rw [Scheme.Hom.comp_appTop, Category.assoc]
-    show ((j.appIso ⊤).hom.hom) (((Z.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op).hom) (φZ c)) = _
+    change ((j.appIso ⊤).hom.hom) (((Z.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op).hom) (φZ c)) = _
     rw [hφX, h2]
-    show _ = j.appTop.hom (φZ c)
+    change _ = j.appTop.hom (φZ c)
     rw [← h]
     rfl
   have hle : (Units.map ψ.toMonoidHom).range ≤
@@ -176,12 +179,14 @@ the invertible functions on `X` modulo the constants form a finitely generated g
 
 The hypothesis `hmodel` is what Tag 0BXR provides, with `Z` the normalization of `Xbar`: it is
 finite over `Xbar`, hence proper over `k`, it is a normal variety, and it restricts to an
-isomorphism over the normal open `X`. Everything else in this statement is the tag. -/
+isomorphism over the normal open `X`. Everything else in this statement is the tag. The hypothesis
+is proved as `AlgebraicGeometry.exists_normal_properVariety_model`, and the tag without it is
+`AlgebraicGeometry.fg_units_quotient_of_isOpenImmersion_into_properVariety`. -/
 theorem fg_units_quotient_of_exists_normal_model (k : Type u) [Field k] [IsAlgClosed k]
     {X Xbar : Scheme.{u}} (f : Xbar ⟶ Spec (.of k)) [IsProperVariety k f]
     (i : X ⟶ Xbar) [IsOpenImmersion i] [IsNormal X]
     (hmodel : ∃ (Z : Scheme.{u}) (g : Z ⟶ Spec (.of k)) (_ : IsProperVariety k g)
-      (_ : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.1)) (j : X ⟶ Z)
+      (_ : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.val)) (j : X ⟶ Z)
       (_ : IsOpenImmersion j), j ≫ g = i ≫ f) :
     letI φ : k →+* Γ(X, ⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ (i ≫ f).appTop).hom
     Group.FG (Γ(X, ⊤)ˣ ⧸ (Units.map φ.toMonoidHom).range) := by

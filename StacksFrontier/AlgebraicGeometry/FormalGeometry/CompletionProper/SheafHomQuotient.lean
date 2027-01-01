@@ -150,8 +150,8 @@ public theorem smul_eq_zero_of_mem_idealPowerMultiple_unit {H : X.Modules} [H.Is
   have h1 := (idealPowerMultiple J 1
     (_root_.SheafOfModules.unit X.ringCatSheaf)).toSubmodule.map_mem i.op hx
   have h2 : (idealPowerMultiple J 1
-        (_root_.SheafOfModules.unit X.ringCatSheaf)).obj (op V.1) =
-      J.ideal V ^ 1 • (⊤ : Submodule Γ(X, V.1) Γ(X, V.1)) :=
+        (_root_.SheafOfModules.unit X.ringCatSheaf)).obj (op V.val) =
+      J.ideal V ^ 1 • (⊤ : Submodule Γ(X, V.val) Γ(X, V.val)) :=
     Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple_obj_affineOpen J 1
       (_root_.SheafOfModules.unit X.ringCatSheaf) V
   rw [h2] at h1
@@ -175,7 +175,7 @@ public theorem isPrecomp_zero_idealPowerMultiple_unit {H : X.Modules} [H.IsQuasi
     apply PresheafOfModules.hom_ext
     intro W
     ext y
-    exact smul_eq_zero_of_mem_idealPowerMultiple_unit J hH y.2 (H.val.map W.unop.hom.op b)
+    exact smul_eq_zero_of_mem_idealPowerMultiple_unit J hH y.property (H.val.map W.unop.hom.op b)
   rw [key]
   exact map_zero _
 

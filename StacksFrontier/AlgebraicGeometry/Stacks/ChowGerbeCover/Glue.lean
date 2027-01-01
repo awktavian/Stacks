@@ -79,10 +79,10 @@ theorem exists_covering_sieve_of_points_cover {Z : (BigFppfOver B S hS)ᵒᵖ �
   have hfac : (Sigma.desc fun i => (U' i).ι) =
       Sigma.desc (fun i => Subfunctor.homOfLe (le_iSup U' i)) ≫ (⨆ i, U' i).ι := by
     refine Sigma.hom_ext _ _ fun i => ?_
-    rw [Sigma.ι_desc, Sigma.ι_desc_assoc, Subfunctor.homOfLe_ι]
+    rw [Sigma.ι_comp_desc, Sigma.ι_comp_desc_assoc, Subfunctor.homOfLe_ι]
   have hmem : Z.map f.op z ∈ (⨆ i, U' i).obj (op V) := by
     rw [← ht, hfac]
-    exact ((Sigma.desc fun i => Subfunctor.homOfLe (le_iSup U' i)).app (op V) t).2
+    exact ((Sigma.desc fun i => Subfunctor.homOfLe (le_iSup U' i)).app (op V) t).property
   rw [Subfunctor.iSup_obj, Set.mem_iUnion] at hmem
   obtain ⟨i, hi⟩ := hmem
   exact ⟨_, hi⟩
@@ -97,14 +97,14 @@ theorem _root_.AlgebraicGeometry.Stack.IsomFamily.eq_of_eq_on_dense
     (D : Subfunctor Z) (hD : Space.IsOpenSubspace B S hS D)
     (hcl : Space.schemeTheoreticImageSubfunctor B S hS D.ι = ⊤)
     (Φ₁ Φ₂ : IsomFamily B S hS Z hZ a b)
-    (h : ∀ (T : (BigFppfOver B S hS)ᵒᵖ) (z : Z.obj T), z ∈ D.obj T → Φ₁.1 T z = Φ₂.1 T z) :
+    (h : ∀ (T : (BigFppfOver B S hS)ᵒᵖ) (z : Z.obj T), z ∈ D.obj T → Φ₁.val T z = Φ₂.val T z) :
     Φ₁ = Φ₂ := by
   refine IsomFamily.toSection_injective ?_
   refine Space.eq_of_eq_on_of_schemeTheoreticImageSubfunctor_eq_top B S hS hZ hZ
     (isAlgebraicSpace_isomSpaceOverSpace.{u, w} B S hS Z hZ a b) (𝟙 _)
     (isomSpaceOverSpaceProj B S hS Z hZ a b) Φ₁.toSection Φ₂.toSection
     Φ₁.toSection_proj Φ₂.toSection_proj D hD ?_ hcl hprop.1
-  exact (IsomFamily.comp_toSection_eq_iff D.ι Φ₁ Φ₂).2 fun T z => h T z.1 z.2
+  exact (IsomFamily.comp_toSection_eq_iff D.ι Φ₁ Φ₂).2 fun T z => h T z.val z.property
 
 /-- The value of `g : Z ⟶ Y₀` at the source of a morphism `m : a ⟶ b` of the category attached to
 `Z` is the restriction along `m` of its value at the target, as a section of a subfunctor `U`. -/
@@ -115,7 +115,7 @@ private theorem app_fiber_eq_map_of_hom {Z Y₀ : (BigFppfOver B S hS)ᵒᵖ ⥤
     (⟨g.app (op a.base) a.fiber.as, ha⟩ : U.toFunctor.obj (op a.base)) =
       U.toFunctor.map m.base.op ⟨g.app (op b.base) b.fiber.as, hb⟩ := by
   refine Subtype.ext ?_
-  show g.app (op a.base) a.fiber.as = Y₀.map m.base.op (g.app (op b.base) b.fiber.as)
+  change g.app (op a.base) a.fiber.as = Y₀.map m.base.op (g.app (op b.base) b.fiber.as)
   rw [fibredCategory_fiber_eq m]
   exact NatTrans.naturality_apply g m.base.op b.fiber.as
 
@@ -169,19 +169,19 @@ theorem isos_cocycle_of_isSchemeTheoreticallyDense {Y : (BigFppfOver B S hS)ᵒ�
     (hcoc : ∀ i j k (T : (BigFppfOver B S hS)ᵒᵖ) (y : Y₁.obj T), y ∈ D.obj T →
       ∀ (hi : c.app T y ∈ (F.U i).obj T) (hj : c.app T y ∈ (F.U j).obj T)
         (hk : c.app T y ∈ (F.U k).obj T),
-        (φ i j).1 T ⟨c.app T y, hi, hj⟩ ≫ (φ j k).1 T ⟨c.app T y, hj, hk⟩ =
-          (φ i k).1 T ⟨c.app T y, hi, hk⟩)
+        (φ i j).val T ⟨c.app T y, hi, hj⟩ ≫ (φ j k).val T ⟨c.app T y, hj, hk⟩ =
+          (φ i k).val T ⟨c.app T y, hi, hk⟩)
     (i j k : ι) (T : (BigFppfOver B S hS)ᵒᵖ) (y : Y₁.obj T) (hi : c.app T y ∈ (F.U i).obj T)
     (hj : c.app T y ∈ (F.U j).obj T) (hk : c.app T y ∈ (F.U k).obj T) :
-    (φ i j).1 T ⟨c.app T y, hi, hj⟩ ≫ (φ j k).1 T ⟨c.app T y, hj, hk⟩ =
-      (φ i k).1 T ⟨c.app T y, hi, hk⟩ := by
+    (φ i j).val T ⟨c.app T y, hi, hj⟩ ≫ (φ j k).val T ⟨c.app T y, hj, hk⟩ =
+      (φ i k).val T ⟨c.app T y, hi, hk⟩ := by
   let Z : Subfunctor Y₁ := (F.U i ⊓ F.U j ⊓ F.U k).preimage c
   have hZ : Space.IsOpenSubspace B S hS Z :=
     Space.isOpenSubspace_preimage B S hS c _ hY₀ hY₁
       (Space.isOpenSubspace_inf B S hS hY₀ _ _ (F.isOpen_inf i j) (F.isOpen k))
-  have hmem : ∀ T (z : Z.toFunctor.obj T), (c.app T z.1 ∈ (F.U i).obj T ∧
-      c.app T z.1 ∈ (F.U j).obj T) ∧ c.app T z.1 ∈ (F.U k).obj T := fun _ z => z.2
-  let r (V : Subfunctor Y₀) (h : ∀ T (z : Z.toFunctor.obj T), c.app T z.1 ∈ V.obj T) :=
+  have hmem : ∀ T (z : Z.toFunctor.obj T), (c.app T z.val ∈ (F.U i).obj T ∧
+      c.app T z.val ∈ (F.U j).obj T) ∧ c.app T z.val ∈ (F.U k).obj T := fun _ z => z.property
+  let r (V : Subfunctor Y₀) (h : ∀ T (z : Z.toFunctor.obj T), c.app T z.val ∈ V.obj T) :=
     Subfunctor.lift (Z.ι ≫ c) fun T _ ⟨z, hz⟩ => hz ▸ h T z
   let rij := r (F.U i ⊓ F.U j) fun T z => (hmem T z).1
   let rjk := r (F.U j ⊓ F.U k) fun T z => ⟨(hmem T z).1.2, (hmem T z).2⟩
@@ -195,18 +195,18 @@ theorem isos_cocycle_of_isSchemeTheoreticallyDense {Y : (BigFppfOver B S hS)ᵒ�
     congr 1
   let ψ₁ : IsomFamily B S hS Z.toFunctor hZ.1 a m := (φ i j).restrict hZ.1 rij
   let ψ₂ : IsomFamily B S hS Z.toFunctor hZ.1 m b :=
-    ⟨fun T z => (φ j k).1 T (rjk.app T z), fun {T₁ T₂} g z =>
+    ⟨fun T z => (φ j k).val T (rjk.app T z), fun {T₁ T₂} g z =>
       (φ j k).pointRestrict_eq g (rjk.app T₁ z) (rjk.app T₂ (Z.toFunctor.map g z))
         (ConcreteCategory.congr_hom (rjk.naturality g) z :)⟩
   let Φ₂ : IsomFamily B S hS Z.toFunctor hZ.1 a b :=
-    ⟨fun T z => (φ i k).1 T (rik.app T z), fun {T₁ T₂} g z =>
+    ⟨fun T z => (φ i k).val T (rik.app T z), fun {T₁ T₂} g z =>
       (φ i k).pointRestrict_eq g (rik.app T₁ z) (rik.app T₂ (Z.toFunctor.map g z))
         (ConcreteCategory.congr_hom (rik.naturality g) z :)⟩
   have h := IsomFamily.eq_of_eq_on_dense (hproper Z.toFunctor hZ.1 a b hab) (D.preimage Z.ι)
     (Space.isOpenSubspace_preimage B S hS Z.ι D hY₁ hZ.1 hD)
     (hDd hZ.1 Z.ι (Space.isEtale_of_isOpenImmersion B S hS hZ.2)) (ψ₁.comp ψ₂) Φ₂
-    fun T z hz => hcoc i j k T z.1 hz (hmem T z).1.1 (hmem T z).1.2 (hmem T z).2
-  exact congrArg (·.1 T ⟨y, ⟨hi, hj⟩, hk⟩) h
+    fun T z hz => hcoc i j k T z.val hz (hmem T z).1.1 (hmem T z).1.2 (hmem T z).2
+  exact congrArg (·.val T ⟨y, ⟨hi, hj⟩, hk⟩) h
 
 /-- **Gluing the local sections along `c : Y₁ ⟶ Y₀`**: if the pullbacks along `c` of the
 isomorphisms `φ i j` satisfy the cocycle condition at every point of `Y₁`, the restrictions of the
@@ -220,8 +220,8 @@ private theorem hasSectionAlong_of_isos_cocycle {Y : (BigFppfOver B S hS)ᵒᵖ 
     {Y₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY₁ : IsAlgebraicSpace B S hS Y₁) (c : Y₁ ⟶ Y₀)
     (hcoc : ∀ i j k (T : (BigFppfOver B S hS)ᵒᵖ) (y : Y₁.obj T) (hi : c.app T y ∈ (F.U i).obj T)
       (hj : c.app T y ∈ (F.U j).obj T) (hk : c.app T y ∈ (F.U k).obj T),
-      (φ i j).1 T ⟨c.app T y, hi, hj⟩ ≫ (φ j k).1 T ⟨c.app T y, hj, hk⟩ =
-        (φ i k).1 T ⟨c.app T y, hi, hk⟩) :
+      (φ i j).val T ⟨c.app T y, hi, hj⟩ ≫ (φ j k).val T ⟨c.app T y, hj, hk⟩ =
+        (φ i k).val T ⟨c.app T y, hi, hk⟩) :
     HasSectionAlong hY f W hW hY₁ (c ≫ q₀) := by
   let Zg : Subfunctor Y₁ := W.preimage (c ≫ q₀)
   have hZg : Space.IsOpenSubspace B S hS Zg :=
@@ -238,12 +238,14 @@ private theorem hasSectionAlong_of_isos_cocycle {Y : (BigFppfOver B S hS)ᵒᵖ 
         Category.assoc, Space.pointsMap_comp_apply]
       exact (Space.range_pointsMap_preimage_ι B S hS (c ≫ q₀) W).le ⟨z, rfl⟩)
   obtain ⟨y, hy⟩ := exists_algebraicSpaceStack_hom_of_cocycle hZg.1 Ug (fun i => (hUg i).1) xg
-    (fun i j a hi hj => ((φ i j).1 (op a.base) ⟨(Zg.ι ≫ c).app (op a.base) a.fiber.as, hi, hj⟩).1)
-    (fun i j a hi hj => ((φ i j).1 (op a.base) ⟨(Zg.ι ≫ c).app (op a.base) a.fiber.as, hi, hj⟩).2)
+    (fun i j a hi hj =>
+      ((φ i j).val (op a.base) ⟨(Zg.ι ≫ c).app (op a.base) a.fiber.as, hi, hj⟩).val)
+    (fun i j a hi hj =>
+      ((φ i j).val (op a.base) ⟨(Zg.ι ≫ c).app (op a.base) a.fiber.as, hi, hj⟩).property)
     (fun i j a b m hai haj hbi hbj => by
       have hz := app_fiber_eq_map_of_hom (Zg.ι ≫ c) (F.U i ⊓ F.U j) m ⟨hai, haj⟩ ⟨hbi, hbj⟩
       have h1 := pointRestrict_fac B S hS _ (F.isOpen_inf i j).1 (F.left i j) (F.right i j)
-        m.base.op _ _ hz ((φ i j).1 (op b.base) ⟨_, hbi, hbj⟩)
+        m.base.op _ _ hz ((φ i j).val (op b.base) ⟨_, hbi, hbj⟩)
       rw [(φ i j).pointRestrict_eq m.base.op _ _ hz] at h1
       exact h1.symm)
     (fun i j k a hi hj hk =>
@@ -289,8 +291,8 @@ theorem hasSectionCoverOver_of_isos {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hVW : V₀ ≤ W.preimage q₀)
     (φ : ∀ i j, F.Isos i j)
     (hcoc : ∀ i j k (T : (BigFppfOver B S hS)ᵒᵖ) (v : Y₀.obj T) (hv : v ∈ V₀.obj T),
-      (φ i j).1 T ⟨v, hVU i T hv, hVU j T hv⟩ ≫ (φ j k).1 T ⟨v, hVU j T hv, hVU k T hv⟩ =
-        (φ i k).1 T ⟨v, hVU i T hv, hVU k T hv⟩) :
+      (φ i j).val T ⟨v, hVU i T hv, hVU j T hv⟩ ≫ (φ j k).val T ⟨v, hVU j T hv, hVU k T hv⟩ =
+        (φ i k).val T ⟨v, hVU i T hv, hVU k T hv⟩) :
     HasSectionCoverOver hY f W hW hY₀ q₀ V₀ := by
   -- the scheme-theoretic closure `Yb` of `V₀`, in which `V₀` is scheme-theoretically dense
   have hιqc : Space.IsQuasiCompact B S hS V₀.ι :=
@@ -311,7 +313,7 @@ theorem hasSectionCoverOver_of_isos {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (Subfunctor.range t) (Space.isOpenSubspace_range_toSchemeTheoreticImage_of_qc_or_reduced
       B S hS hV₀.1 hY₀ V₀.ι hιim (Or.inl hιqc)) hDd (by
       rintro i j k T _ ⟨v, rfl⟩ hi hj hk
-      exact hcoc i j k T v.1 v.2)
+      exact hcoc i j k T v.val v.property)
   refine ⟨Yb.toFunctor, hYb.1, c, Space.isProper_of_isClosedImmersion B S hS hYb.1 hY₀ c hYb.2,
     hasSectionAlong_of_isos_cocycle hW F φ hYb.1 c hcoc', ?_⟩
   rintro _ ⟨v, rfl⟩
@@ -338,8 +340,8 @@ theorem hasSectionCoverOver_of_isos_of_nonempty {Y : (BigFppfOver B S hS)ᵒᵖ 
     (hV₀qc : Space.IsQuasiCompactSpace B S hS V₀.toFunctor) (hVU : ∀ i, V₀ ≤ F.U i)
     (φ : ∀ i j, F.Isos i j)
     (hcoc : ∀ i j k (T : (BigFppfOver B S hS)ᵒᵖ) (v : Y₀.obj T) (hv : v ∈ V₀.obj T),
-      (φ i j).1 T ⟨v, hVU i T hv, hVU j T hv⟩ ≫ (φ j k).1 T ⟨v, hVU j T hv, hVU k T hv⟩ =
-        (φ i k).1 T ⟨v, hVU i T hv, hVU k T hv⟩) :
+      (φ i j).val T ⟨v, hVU i T hv, hVU j T hv⟩ ≫ (φ j k).val T ⟨v, hVU j T hv, hVU k T hv⟩ =
+        (φ i k).val T ⟨v, hVU i T hv, hVU k T hv⟩) :
     HasSectionCoverOver hY f W hW hY₀ q₀ V₀ :=
   hasSectionCoverOver_of_isos hW hproper F hY₀qs V₀ hV₀ hV₀qc hVU
     (fun T _ hv => F.le (Classical.arbitrary ι) T (hVU _ T hv)) φ hcoc

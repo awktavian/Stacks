@@ -143,7 +143,7 @@ This is `AlgebraicGeometry.Space.smallBaseChangeModulePushforward`, available be
 immersion is representable; see the implementation notes of this file for its relation to
 `AlgebraicGeometry.Space.modulePushforward`. -/
 noncomputable abbrev chartDirectImage (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom)
-    (G : Modules.{u, m} B S hS X.1 X.2) : Modules.{u, m} B S hS Y.1 Y.2 :=
+    (G : Modules.{u, m} B S hS X.obj X.property) : Modules.{u, m} B S hS Y.obj Y.property :=
   (smallBaseChangeModulePushforward B S hS f hf.rep).obj G
 
 /-- The comparison of stalks before the extension of scalars: the additive map from the stalk
@@ -154,42 +154,43 @@ The family of germ maps is compatible with restriction because base change of ch
 functorial and the lifts of `x̄` into the base-changed charts are compatible with it
 (`AlgebraicGeometry.Space.smallBaseChangeFiberInv_map`). -/
 noncomputable def moduleStalkLargePushforwardMap (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2) :
-    Stacks.moduleStalkLarge.{m} (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property) :
+    Stacks.moduleStalkLarge.{m} (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleRingedTopos B S hS Y).O (chartDirectImage B S hS f hf G) →+
-      Stacks.moduleStalkLarge.{m} (etaleSitePoint B S hS X.1 x X.2)
+      Stacks.moduleStalkLarge.{m} (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O G :=
   Stacks.moduleStalkLargeDescOfCompatibleFamily
-    (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+    (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
     (smallEtaleRingedTopos B S hS Y).O (chartDirectImage B S hS f hf G)
-    (fun V q => Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+    (fun V q => Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O G ((smallBaseChange B S hS f hf.rep).obj V)
       (smallBaseChangeFiberInv B S hS f hf.rep x V q))
     (by
       intro V W k q s
-      refine Eq.trans (Stacks.moduleStalkLargeGerm_w (etaleSitePoint B S hS X.1 x X.2)
+      refine Eq.trans (Stacks.moduleStalkLargeGerm_w (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O G ((smallBaseChange B S hS f hf.rep).map k)
         (smallBaseChangeFiberInv B S hS f hf.rep x V q) s) ?_
-      exact congrArg (fun z => Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+      exact congrArg
+        (fun z => Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O G ((smallBaseChange B S hS f hf.rep).obj W) z s)
         (smallBaseChangeFiberInv_map B S hS f hf.rep x k q))
 
 /-- The comparison before the extension of scalars is the identity on germs. -/
 theorem moduleStalkLargePushforwardMap_germ (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1)
-    (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) V)
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj)
+    (q : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) V)
     (s : (chartDirectImage B S hS f hf G).val.obj (op V)) :
     moduleStalkLargePushforwardMap B S hS f hf x G
         (Stacks.moduleStalkLargeGerm
-          (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+          (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
           (smallEtaleRingedTopos B S hS Y).O (chartDirectImage B S hS f hf G) V q s) =
-      Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+      Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O G ((smallBaseChange B S hS f hf.rep).obj V)
         (smallBaseChangeFiberInv B S hS f hf.rep x V q) s :=
   Stacks.moduleStalkLargeDescOfCompatibleFamily_germ
-    (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+    (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
     (smallEtaleRingedTopos B S hS Y).O (chartDirectImage B S hS f hf G) _ _ V q s
 
 /-- **The comparison of geometric stalks along a closed immersion.** For a closed immersion
@@ -199,8 +200,8 @@ additive map `(f_*G)_{f(x̄)} ⟶ G_{x̄}` which is the identity on germs.
 It is `AlgebraicGeometry.Space.moduleStalkLargePushforwardMap` conjugated by the two crossings
 of the extension of scalars defining the geometric stalks. -/
 noncomputable def geometricStalkPushforwardMap (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2) :
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property) :
     geometricModuleStalk B S hS Y (geometricPointMap f.hom x)
         (chartDirectImage B S hS f hf G) →+
       geometricModuleStalk B S hS X x G :=
@@ -213,8 +214,8 @@ noncomputable def geometricStalkPushforwardMap (f : X ⟶ Y)
 small étale neighbourhood `V` of `f(x̄)` to the germ at `x̄` of the same section, read over the
 base-changed neighbourhood `X ×_Y V`. -/
 theorem geometricStalkPushforwardMap_germ (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2)
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property)
     (V : SmallEtaleNeighborhood (geometricPointMap f.hom x))
     (s : (chartDirectImage B S hS f hf G).val.obj (op V.chart)) :
     geometricStalkPushforwardMap B S hS f hf x G
@@ -227,7 +228,7 @@ theorem geometricStalkPushforwardMap_germ (f : X ⟶ Y)
         (geometricModuleStalkGerm B S hS Y (geometricPointMap f.hom x)
           (chartDirectImage B S hS f hf G) V s) =
       Stacks.moduleStalkLargeGerm
-        (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleRingedTopos B S hS Y).O (chartDirectImage B S hS f hf G) V.chart
         ⟨V.point, V.point_comp⟩ s :=
     (congrArg (geometricModuleStalkAddEquiv B S hS Y (geometricPointMap f.hom x)
@@ -236,16 +237,16 @@ theorem geometricStalkPushforwardMap_germ (f : X ⟶ Y)
         (chartDirectImage B S hS f hf G) V s)).trans
       ((geometricModuleStalkAddEquiv B S hS Y (geometricPointMap f.hom x)
         (chartDirectImage B S hS f hf G)).symm_apply_apply _)
-  have h2 : Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+  have h2 : Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O G
         ((smallBaseChange B S hS f hf.rep).obj V.chart)
         (smallBaseChangeFiberInv B S hS f hf.rep x V.chart ⟨V.point, V.point_comp⟩) s =
-      Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+      Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O G
         ((SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V).chart
         ⟨((SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V).point,
           ((SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V).point_comp⟩ s :=
-    congrArg (fun z => Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+    congrArg (fun z => Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O G
       ((smallBaseChange B S hS f hf.rep).obj V.chart) z s)
       (Subtype.ext rfl)
@@ -263,8 +264,8 @@ theorem geometricStalkPushforwardMap_germ (f : X ⟶ Y)
 section over a base-changed pointed chart, because base-changed pointed charts refine every
 pointed chart (`AlgebraicGeometry.Space.SmallEtaleNeighborhood.exists_baseChange_hom`). -/
 theorem surjective_geometricStalkPushforwardMap (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2) :
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property) :
     Function.Surjective (geometricStalkPushforwardMap B S hS f hf x G) := by
   intro z
   obtain ⟨U, t, hU⟩ := geometricModuleStalkGerm_jointly_surjective B S hS X x G z
@@ -282,8 +283,8 @@ base change of a morphism of pointed charts of `Y`
 (`AlgebraicGeometry.Space.SmallEtaleNeighborhood.exists_baseChange_factorization`), along which
 the section is therefore killed over a pointed chart of `Y`. -/
 theorem injective_geometricStalkPushforwardMap (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2) :
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property) :
     Function.Injective (geometricStalkPushforwardMap B S hS f hf x G) := by
   refine (injective_iff_map_eq_zero _).mpr ?_
   intro w hw
@@ -323,39 +324,39 @@ base-change square, whose commutativity is the defining square of the representa
 and whose compatibility of lifts is
 `AlgebraicGeometry.Space.smallBaseChangeFiberMap_smallBaseChangeFiberInv`. -/
 theorem etaleLocalRingGerm_baseChange (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom)
-    (x : GeometricPoint B S hS X.1)
+    (x : GeometricPoint B S hS X.obj)
     (V : SmallEtaleNeighborhood (geometricPointMap f.hom x))
-    (rr : (structurePresheaf B S hS Y.1).obj (op V.chart)) :
-    etaleLocalRingGerm B S hS X.1 x
+    (rr : (structurePresheaf B S hS Y.obj).obj (op V.chart)) :
+    etaleLocalRingGerm B S hS X.obj x
         (op ((SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V))
         ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          (hf.rep.snd V.chart.1.hom)).op).hom rr) =
-      etaleLocalRingMap X.2 f.hom x
-        (etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op V) rr) := by
+          (hf.rep.snd V.chart.obj.hom)).op).hom rr) =
+      etaleLocalRingMap X.property f.hom x
+        (etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (op V) rr) := by
   have hsnd : ((SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V).point ≫
-      hf.rep.snd V.chart.1.hom = V.point :=
+      hf.rep.snd V.chart.obj.hom = V.point :=
     congrArg Subtype.val (smallBaseChangeFiberMap_smallBaseChangeFiberInv B S hS f hf.rep x
       V.chart ⟨V.point, V.point_comp⟩)
-  have hsq := etaleLocalRingMap_isEtaleLocalRingMap X.2 f.hom x
+  have hsq := etaleLocalRingMap_isEtaleLocalRingMap X.property f.hom x
     ((SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V) V
-    (hf.rep.snd V.chart.1.hom) (hf.rep.w V.chart.1.hom) hsnd
+    (hf.rep.snd V.chart.obj.hom) (hf.rep.w V.chart.obj.hom) hsnd
   exact congrArg (fun φ => φ rr) hsq
 
 /-- Semilinearity of the comparison of geometric stalks on germs: the scalar action of a
 regular function on `V` on a section of `f_*G` over `V` is, read over `X ×_Y V`, the action of
 its pullback, whose germ is the image of the germ of the function. -/
 theorem geometricStalkPushforwardMap_germ_smul (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2)
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property)
     (V : SmallEtaleNeighborhood (geometricPointMap f.hom x))
     (rr : ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj (op V.chart))
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj (op V.chart))
     (s : (chartDirectImage B S hS f hf G).val.obj (op V.chart)) :
     geometricStalkPushforwardMap B S hS f hf x G
         (geometricModuleStalkGerm B S hS Y (geometricPointMap f.hom x)
           (chartDirectImage B S hS f hf G) V (rr • s)) =
-      etaleLocalRingMap X.2 f.hom x
-          (etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op V) rr) •
+      etaleLocalRingMap X.property f.hom x
+          (etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (op V) rr) •
         geometricStalkPushforwardMap B S hS f hf x G
           (geometricModuleStalkGerm B S hS Y (geometricPointMap f.hom x)
             (chartDirectImage B S hS f hf G) V s) := by
@@ -366,7 +367,7 @@ theorem geometricStalkPushforwardMap_germ_smul (f : X ⟶ Y)
   exact geometricModuleStalkGerm_smul B S hS X x G
     ((SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V)
     ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (hf.rep.snd V.chart.1.hom)).op).hom rr) s
+      (hf.rep.snd V.chart.obj.hom)).op).hom rr) s
 
 /-- **The comparison of geometric stalks is semilinear.** For every `r` in the étale local ring
 `𝒪_{Y, f(x̄)}` and every `z` in the stalk of `f_*G` at `f(x̄)`, the comparison carries `r • z`
@@ -376,23 +377,23 @@ Both `r` and `z` are germs, over possibly different pointed charts of `Y`; cofil
 the small étale neighbourhoods of `f(x̄)` puts them over a common one, where the statement is
 `AlgebraicGeometry.Space.geometricStalkPushforwardMap_germ_smul`. -/
 theorem geometricStalkPushforwardMap_smul (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2)
-    (r : etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x))
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property)
+    (r : etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x))
     (z : geometricModuleStalk B S hS Y (geometricPointMap f.hom x)
       (chartDirectImage B S hS f hf G)) :
     geometricStalkPushforwardMap B S hS f hf x G (r • z) =
-      etaleLocalRingMap X.2 f.hom x r •
+      etaleLocalRingMap X.property f.hom x r •
         geometricStalkPushforwardMap B S hS f hf x G z := by
   have : IsCofiltered (SmallEtaleNeighborhood (geometricPointMap f.hom x)) :=
-    isCofiltered_smallEtaleNeighborhood B S hS Y.1 Y.2 (geometricPointMap f.hom x)
-  obtain ⟨N₁, a, hNa⟩ := (spaceGerms_isColimit Y.2).ι_jointly_surjective r
+    isCofiltered_smallEtaleNeighborhood B S hS Y.obj Y.property (geometricPointMap f.hom x)
+  obtain ⟨N₁, a, hNa⟩ := (spaceGerms_isColimit Y.property).ι_jointly_surjective r
   obtain ⟨V₂, s, hs⟩ := geometricModuleStalkGerm_jointly_surjective B S hS Y
     (geometricPointMap f.hom x) (chartDirectImage B S hS f hf G) z
   obtain ⟨W, k₁, k₂, -⟩ := IsCofilteredOrEmpty.cone_objs N₁.unop V₂
-  have hr : etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op W)
+  have hr : etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (op W)
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS Y.1).map k₁.hom)).op).hom a) = r :=
+        ((SmallEtale.toOver B S hS Y.obj).map k₁.hom)).op).hom a) = r :=
     (congrArg (fun φ => φ a) (etaleLocalRingGerm_comp_map B S hS k₁)).trans hNa
   have hz : geometricModuleStalkGerm B S hS Y (geometricPointMap f.hom x)
       (chartDirectImage B S hS f hf G) W
@@ -400,8 +401,8 @@ theorem geometricStalkPushforwardMap_smul (f : X ⟶ Y)
     (geometricModuleStalkGerm_map B S hS Y (geometricPointMap f.hom x)
       (chartDirectImage B S hS f hf G) k₂ s).trans hs
   obtain ⟨rr, hrr⟩ : ∃ rr : ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj (op W.chart),
-      etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op W) rr = r := ⟨_, hr⟩
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj (op W.chart),
+      etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (op W) rr = r := ⟨_, hr⟩
   obtain ⟨s', hs'⟩ : ∃ s' : (chartDirectImage B S hS f hf G).val.obj (op W.chart),
       geometricModuleStalkGerm B S hS Y (geometricPointMap f.hom x)
         (chartDirectImage B S hS f hf G) W s' = z := ⟨_, hz⟩
@@ -419,8 +420,8 @@ Together with `AlgebraicGeometry.Space.geometricStalkPushforwardMap_smul`, which
 semilinear over the germ map of étale local rings, this is the identification
 `(f_*G)_{f(x̄)} = G_{x̄}` over `𝒪_{Y, f(x̄)}` that the proof of Stacks 0EE3 uses. -/
 noncomputable def geometricStalkPushforwardAddEquiv (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2) :
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property) :
     geometricModuleStalk B S hS Y (geometricPointMap f.hom x)
         (chartDirectImage B S hS f hf G) ≃+
       geometricModuleStalk B S hS X x G :=
@@ -448,12 +449,12 @@ scheme charts; see the implementation notes of this file. -/
   `AlgebraicGeometry.Space.lengthAtPoint_chartDirectImage_iff` of
   `StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionLengthAtPoint.lean`"]
 theorem geometricLength_chartDirectImage (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom)
-    (x : GeometricPoint B S hS X.1) (G : Modules.{u, m} B S hS X.1 X.2) :
+    (x : GeometricPoint B S hS X.obj) (G : Modules.{u, m} B S hS X.obj X.property) :
     geometricLength B S hS Y (geometricPointMap f.hom x)
         ((smallBaseChangeModulePushforward B S hS f hf.rep).obj G) =
       geometricLength B S hS X x G :=
   geometricLength_eq_of_surjective_of_addEquiv (geometricPointMap f.hom x) x
-    (chartDirectImage B S hS f hf G) G (etaleLocalRingMap X.2 f.hom x)
+    (chartDirectImage B S hS f hf G) G (etaleLocalRingMap X.property f.hom x)
     (surjective_etaleLocalRingMap_of_isClosedImmersion B S hS f hf x)
     (geometricStalkPushforwardAddEquiv B S hS f hf x G)
     (geometricStalkPushforwardMap_smul B S hS f hf x G)
@@ -468,8 +469,8 @@ This is `AlgebraicGeometry.Space.geometricLength_chartDirectImage` read as an eq
   `AlgebraicGeometry.Space.lengthAtPoint_chartDirectImage_iff` of
   `StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionLengthAtPoint.lean`"]
 theorem geometricLength_chartDirectImage_iff (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, m} B S hS X.1 X.2) (d : ℕ∞) :
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, m} B S hS X.obj X.property) (d : ℕ∞) :
     geometricLength B S hS X x G = d ↔
       geometricLength B S hS Y (geometricPointMap f.hom x)
         ((smallBaseChangeModulePushforward B S hS f hf.rep).obj G) = d := by

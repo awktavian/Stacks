@@ -87,21 +87,21 @@ variable {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
 through `α : h_U ≅ X`: postcomposition of étale charts of `h_U` with `α`, the functor of
 Stacks 03LP for the isomorphism `α`. -/
 def representingChartFunctor :
-    SmallEtale B S hS (representedAlgebraicSpace B S hS U).1 ⥤ SmallEtale B S hS X.1 :=
+    SmallEtale B S hS (representedAlgebraicSpace B S hS U).obj ⥤ SmallEtale B S hS X.obj :=
   smallEtalePostcomp B S hS α.hom (isEtale_hom_of_iso B S hS α)
 
 /-- The identification of small étale sites is continuous (Stacks 03LP). -/
 instance representingChartFunctor_isContinuous :
     (representingChartFunctor B S hS α).IsContinuous
-      (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1)
-      (SmallEtale.topology B S hS X.1) :=
+      (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+      (SmallEtale.topology B S hS X.obj) :=
   smallEtalePostcomp_isContinuous B S hS α.hom (isEtale_hom_of_iso B S hS α)
 
 /-- The identification of small étale sites is cocontinuous (Stacks 03LP). -/
 instance representingChartFunctor_isCocontinuous :
     (representingChartFunctor B S hS α).IsCocontinuous
-      (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1)
-      (SmallEtale.topology B S hS X.1) :=
+      (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+      (SmallEtale.topology B S hS X.obj) :=
   smallEtalePostcomp_isCocontinuous B S hS α.hom (isEtale_hom_of_iso B S hS α)
 
 /-- The identification of small étale sites is a left adjoint, the right adjoint being base
@@ -116,7 +116,7 @@ instance representingChartFunctor_isLeftAdjoint :
 has a right adjoint: the right Kan extension along it exists pointwise, the categories of
 structured arrows having initial objects since the identification is a left adjoint. -/
 instance representingChartFunctor_hasPointwiseRightKanExtension
-    (F : (SmallEtale B S hS (representedAlgebraicSpace B S hS U).1)ᵒᵖ ⥤ CommRingCat.{u}) :
+    (F : (SmallEtale B S hS (representedAlgebraicSpace B S hS U).obj)ᵒᵖ ⥤ CommRingCat.{u}) :
     (representingChartFunctor B S hS α).op.HasPointwiseRightKanExtension F := fun Y ↦
   have := isRightAdjoint_iff_hasInitial_structuredArrow.mp
     (inferInstance : (representingChartFunctor B S hS α).op.IsRightAdjoint) Y
@@ -129,12 +129,20 @@ rings, followed by the identification of that transport with restriction. -/
 def representingInverseImageCommRingIso :
     smallEtaleInverseImageRing B S hS α.hom ≅
       (representingChartFunctor B S hS α).sheafPushforwardContinuous
-        CommRingCat.{u} (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1)
-        (SmallEtale.topology B S hS X.1) :=
+        CommRingCat.{u} (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+        (SmallEtale.topology B S hS X.obj) :=
+  -- the instance `restrictionCommRingNatIso` uses; instance search for it times out here
+  letI : PreservesFiniteProducts ((representingChartFunctor B S hS α).sheafPushforwardContinuous
+      (Type u) (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+      (SmallEtale.topology B S hS X.obj)) :=
+    instPreservesFiniteProductsOfPreservesFiniteLimits _
+  letI : PreservesFiniteProducts (smallEtaleRingedToposHom B S hS α.hom).toToposHom.inverseImage :=
+    letI := (smallEtaleRingedToposHom B S hS α.hom).toToposHom.preservesFiniteLimits
+    instPreservesFiniteProductsOfPreservesFiniteLimits _
   pullbackCommRingSheafFunctorIsoOfNatIso.{u, u, u, u + 1, u, u + 1} _
       (Φ' := (representingChartFunctor B S hS α).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1)
-        (SmallEtale.topology B S hS X.1))
+        (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+        (SmallEtale.topology B S hS X.obj))
       (smallToposMorphismTypeU_inverseImageIso B S hS α.hom (isEtale_hom_of_iso B S hS α)) ≪≫
     restrictionCommRingNatIso.{u, u, u + 1, u, u + 1} _ _ _
 
@@ -142,8 +150,8 @@ def representingInverseImageCommRingIso :
 along `α`, and `α⁻¹𝒪_X = 𝒪_{h_U}` by Stacks 03LV. -/
 def representingStructureSheafIso :
     ((representingChartFunctor B S hS α).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1)
-        (SmallEtale.topology B S hS X.1)).obj (smallEtaleRingedTopos B S hS X).O ≅
+        (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+        (SmallEtale.topology B S hS X.obj)).obj (smallEtaleRingedTopos B S hS X).O ≅
       (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O :=
   ((representingInverseImageCommRingIso B S hS α).app _).symm ≪≫
     etaleInverseImageStructureSheafIso B S hS α.hom (isEtale_hom_of_iso B S hS α)
@@ -171,8 +179,8 @@ and `α⁻¹f⁻¹𝒪_Y = h_φ⁻¹𝒪_{h_V}` by the composition law of Stacks
 (`AlgebraicGeometry.Space.etaleSquareBaseRingIso`). -/
 def representingBaseRingIso (h : α.hom ≫ f = representedSpaceMap B S hS φ ≫ β.hom) :
     ((representingChartFunctor B S hS α).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1)
-        (SmallEtale.topology B S hS X.1)).obj
+        (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+        (SmallEtale.topology B S hS X.obj)).obj
         ((smallEtaleInverseImageRing B S hS f).obj (smallEtaleRingedTopos B S hS Y).O) ≅
       (smallEtaleInverseImageRing B S hS (representedSpaceMap B S hS φ)).obj
         (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS V)).O :=
@@ -187,8 +195,8 @@ theorem fSharpInverseImage_comp_representingStructureSheafIso_inv
         (representingStructureSheafIso B S hS α).inv =
       (representingBaseRingIso B S hS α β h).inv ≫
         ((representingChartFunctor B S hS α).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1)
-          (SmallEtale.topology B S hS X.1)).map
+          (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+          (SmallEtale.topology B S hS X.obj)).map
           (smallEtaleRingedToposHom B S hS f).fSharpInverseImage := by
   rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
   simp only [representingBaseRingIso, representingStructureSheafIso, Iso.trans_hom, Iso.symm_hom,
@@ -212,12 +220,12 @@ def representingNaiveCotangentComplexIso
             (representingStructureSheafIso B S hS α).inv)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((Stacks.Sites.Conormal.moduleSheafRestriction.{u + 1}
-            (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1)
-            (SmallEtale.topology B S hS X.1) (representingChartFunctor B S hS α)
+            (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+            (SmallEtale.topology B S hS X.obj) (representingChartFunctor B S hS α)
             (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           (naiveCotangentComplex B S hS f)) :=
   Stacks.SheafOfModules.naiveCotangentComplexIsoOfSquare.{u, u + 1, u, u}
-      (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1) _ _ _ _ _ _
+      (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj) _ _ _ _ _ _
       (representingBaseRingIso B S hS α β h).symm (representingStructureSheafIso B S hS α).symm
       (fSharpInverseImage_comp_representingStructureSheafIso_inv B S hS α β h) ≪≫
     ((_root_.SheafOfModules.restrictScalars.{u + 1}
@@ -225,8 +233,8 @@ def representingNaiveCotangentComplexIso
             (representingStructureSheafIso B S hS α).inv)).mapHomologicalComplex
         (ComplexShape.up ℤ)).mapIso
       (Stacks.SheafOfModules.naiveCotangentComplexRestrictionIso.{u, u, u + 1, u, u + 1, u}
-        (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).1)
-        (SmallEtale.topology B S hS X.1) (representingChartFunctor B S hS α)
+        (SmallEtale.topology B S hS (representedAlgebraicSpace B S hS U).obj)
+        (SmallEtale.topology B S hS X.obj) (representingChartFunctor B S hS α)
         ((smallEtaleInverseImageRing B S hS f).obj (smallEtaleRingedTopos B S hS Y).O)
         (smallEtaleRingedTopos B S hS X).O
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImage).symm

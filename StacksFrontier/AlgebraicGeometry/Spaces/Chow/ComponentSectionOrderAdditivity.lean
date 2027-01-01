@@ -151,7 +151,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
         deltaDimension D sY
             (integralClosedSubspaceOfComponent D.site D.base D.base_mem hY hYdec W) =
           deltaDimension D sY (Z.toIntegralClosedSubspace D.site D.base D.base_mem) + 1)
-    (s t : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.1, ⊤))
+    (s t : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.obj, ⊤))
     (hs : Z.chartSectionsToGenericHenselianLocalRing D.site D.base D.base_mem hY hYdec s ∈
       (↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec))⁰)
     (ht : Z.chartSectionsToGenericHenselianLocalRing D.site D.base D.base_mem hY hYdec t ∈
@@ -172,27 +172,27 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
               (Z.genericComponentSubspace D Y hY hYdec i).subspace.toFunctor))
         (j : ∀ i, (U i).scheme ⟶
           (Z.genericChart D.site D.base D.base_mem hY hYdec).scheme)
-        (hj : ∀ i, (j i).left.1 (U i).point =
+        (hj : ∀ i, (j i).left.hom (U i).point =
           (Z.genericChart D.site D.base D.base_mem hY hYdec).point),
       (∀ i, Function.Surjective
           (((Z.genericChart D.site D.base D.base_mem hY
-                hYdec).scheme.left.1.presheaf.stalkCongr (.of_eq (hj i).symm)).hom ≫
-            (j i).left.1.stalkMap (U i).point).hom) ∧
+                hYdec).scheme.left.obj.presheaf.stalkCongr (.of_eq (hj i).symm)).hom ≫
+            (j i).left.hom.stalkMap (U i).point).hom) ∧
       (∀ i, yoneda.map (j i) ≫
             (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace =
           (U i).toSpace ≫ (Z.genericComponentSubspace D Y hY hYdec i).subspace.ι) ∧
-      (∀ i, IsAffine (U i).scheme.left.1) ∧
+      (∀ i, IsAffine (U i).scheme.left.obj) ∧
       (∀ i, (Zc i).neighborhoodSectionsToGenericHenselianLocalRing D.site D.base D.base_mem
             (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
             ((Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace) (U i)
-            (((j i).left.1.appTop).hom s) ∈
+            (((j i).left.hom.appTop).hom s) ∈
           (↥((Zc i).genericHenselianLocalRing D.site D.base D.base_mem
             (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
             ((Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace)))⁰) ∧
       (∀ i, (Zc i).neighborhoodSectionsToGenericHenselianLocalRing D.site D.base D.base_mem
             (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
             ((Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace) (U i)
-            (((j i).left.1.appTop).hom t) ∈
+            (((j i).left.hom.appTop).hom t) ∈
           (↥((Zc i).genericHenselianLocalRing D.site D.base D.base_mem
             (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
             ((Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace)))⁰) ∧
@@ -203,21 +203,21 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
             (Z.chartSectionsToGenericHenselianLocalRing D.site D.base D.base_mem hY
               hYdec t)).toNat : ℤ) =
         ∑ᶠ i : Z.genericComponentIndex D Y hY hYdec,
-          irreducibleComponentMultiplicity D Y hY hYdec i.1 *
+          irreducibleComponentMultiplicity D Y hY hYdec i.val *
             (((Ring.ord ↥((Zc i).genericHenselianLocalRing D.site D.base D.base_mem
                   (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
                   ((Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace))
                 ((Zc i).neighborhoodSectionsToGenericHenselianLocalRing D.site D.base D.base_mem
                   (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
                   ((Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace)
-                  (U i) (((j i).left.1.appTop).hom s))).toNat : ℤ) -
+                  (U i) (((j i).left.hom.appTop).hom s))).toNat : ℤ) -
               ((Ring.ord ↥((Zc i).genericHenselianLocalRing D.site D.base D.base_mem
                   (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
                   ((Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace))
                 ((Zc i).neighborhoodSectionsToGenericHenselianLocalRing D.site D.base D.base_mem
                   (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
                   ((Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace)
-                  (U i) (((j i).left.1.appTop).hom t))).toNat : ℤ)) := by
+                  (U i) (((j i).left.hom.appTop).hom t))).toNat : ℤ)) := by
   classical
   let : IsLocalRing ↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec) :=
     henselianLocalRing_isLocalRing D.site D.base D.base_mem Y hY
@@ -233,11 +233,11 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
   let := Z.flat_genericEtaleChartStalk D Y hY hYdec
   have hmem : ∀ i : Z.genericComponentIndex D Y hY hYdec,
       Z.genericPoint D.site D.base D.base_mem Y ∈
-        (i.1 : Set (points D.site D.base D.base_mem Y)) := by
+        (i.val : Set (points D.site D.base D.base_mem Y)) := by
     intro i
     exact (Z.chartSchemeToPoints_genericEtaleChart_point D.site D.base D.base_mem hY
       hYdec).subst
-      (motive := fun p => p ∈ (i.1 : Set (points D.site D.base D.base_mem Y))) i.2
+      (motive := fun p => p ∈ (i.val : Set (points D.site D.base D.base_mem Y))) i.property
   have hNc : ∀ i : Z.genericComponentIndex D Y hY hYdec,
       HasEtaleLocalProperty D.site D.base D.base_mem
         (Z.genericComponentSubspace D Y hY hYdec i).subspace.toFunctor
@@ -246,8 +246,8 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
       ((Z.genericComponentSubspace D Y hY hYdec i).subspace.ι ≫ sY)
       (isGood_integralClosedSubspace D sY hYg (Z.genericComponentSubspace D Y hY hYdec i))
   choose Zc hZc using fun i : Z.genericComponentIndex D Y hY hYdec =>
-    exists_primeDivisor_pointsMap_genericPoint_eq_of_deltaDimension D sY hYg hYdec Z i.1
-      (hmem i) (hdim i.1 (hmem i))
+    exists_primeDivisor_pointsMap_genericPoint_eq_of_deltaDimension D sY hYg hYdec Z i.val
+      (hmem i) (hdim i.val (hmem i))
   choose w hw hpw using fun i : Z.genericComponentIndex D Y hY hYdec =>
     exists_point_closedImmersionBaseChangeNeighborhood D.site D.base D.base_mem hY
       (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
@@ -260,14 +260,14 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
       (Z.genericChart D.site D.base D.base_mem hY hYdec)
   have hsurj : ∀ i : Z.genericComponentIndex D Y hY hYdec, Function.Surjective
       (((Z.genericChart D.site D.base D.base_mem hY
-            hYdec).scheme.left.1.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
+            hYdec).scheme.left.obj.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
         ((Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.2.rep.snd
-          (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.1.stalkMap
+          (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.hom.stalkMap
             (w i)).hom := by
     intro i
     have hb : Function.Bijective
         (((Z.genericChart D.site D.base D.base_mem hY
-            hYdec).scheme.left.1.presheaf.stalkCongr
+            hYdec).scheme.left.obj.presheaf.stalkCongr
           (Inseparable.of_eq (hpw i).symm)).hom : _ ⟶ _).hom :=
       ConcreteCategory.bijective_of_isIso _
     rw [CommRingCat.hom_comp]
@@ -288,7 +288,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
         (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace)
       (hpw i) (hsurj i)
   have hsec : ∀ (i : Z.genericComponentIndex D Y hY hYdec)
-      (a : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.1, ⊤)),
+      (a : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.obj, ⊤)),
       e i (Ideal.Quotient.mk _
           (Z.chartSectionsToGenericHenselianLocalRing D.site D.base D.base_mem hY hYdec a)) =
         (Zc i).neighborhoodSectionsToGenericHenselianLocalRing D.site D.base D.base_mem
@@ -300,18 +300,18 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
             (Z.genericChart D.site D.base D.base_mem hY hYdec) (w i) (hw i) (hpw i))
           ((((Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.2.rep.snd
             (Z.genericChart D.site D.base D.base_mem hY
-              hYdec).toSpace).left.1.appTop).hom a) := fun i a => he i a
+              hYdec).toSpace).left.hom.appTop).hom a) := fun i a => he i a
   have hordi := fun (i : Z.genericComponentIndex D Y hY hYdec)
-      (a : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.1, ⊤)) =>
+      (a : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.obj, ⊤)) =>
     (Ring.ord_ringEquiv (e i) (Ideal.Quotient.mk _
         (Z.chartSectionsToGenericHenselianLocalRing D.site D.base D.base_mem hY
           hYdec a))).trans (congrArg (Ring.ord _) (hsec i a))
   have hred : ∀ i : Z.genericComponentIndex D Y hY hYdec,
       _root_.IsReduced (↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec) ⧸
         (RingHom.ker (((Z.genericChart D.site D.base D.base_mem hY
-              hYdec).scheme.left.1.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
+              hYdec).scheme.left.obj.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
             ((Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.2.rep.snd
-              (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.1.stalkMap
+              (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.hom.stalkMap
                 (w i)).hom).map
           (stalkToHenselianLocalRing D.site D.base D.base_mem Y hY
             (Z.genericPoint D.site D.base D.base_mem Y) hYdec
@@ -325,9 +325,9 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
   have hdimI : ∀ i : Z.genericComponentIndex D Y hY hYdec,
       ringKrullDim (↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec) ⧸
         (RingHom.ker (((Z.genericChart D.site D.base D.base_mem hY
-              hYdec).scheme.left.1.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
+              hYdec).scheme.left.obj.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
             ((Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.2.rep.snd
-              (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.1.stalkMap
+              (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.hom.stalkMap
                 (w i)).hom).map
           (stalkToHenselianLocalRing D.site D.base D.base_mem Y hY
             (Z.genericPoint D.site D.base D.base_mem Y) hYdec
@@ -346,7 +346,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
     (fun i => (Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace)
     (fun i => by
       rw [subspacePointSet_integralClosedSubspaceOfComponent]
-      exact i.1.2)
+      exact i.val.property)
     (fun i => (Zc i).genericPoint D.site D.base D.base_mem
       (Z.genericComponentSubspace D Y hY hYdec i).subspace.toFunctor) w hw hpw).2
   have hnzq : ∀ (i : Z.genericComponentIndex D Y hY hYdec)
@@ -354,18 +354,18 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
       a ∈ (↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec))⁰ →
       Ideal.Quotient.mk
           ((RingHom.ker (((Z.genericChart D.site D.base D.base_mem hY
-                hYdec).scheme.left.1.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
+                hYdec).scheme.left.obj.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
               ((Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.2.rep.snd
-                (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.1.stalkMap
+                (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.hom.stalkMap
                   (w i)).hom).map
             (stalkToHenselianLocalRing D.site D.base D.base_mem Y hY
               (Z.genericPoint D.site D.base D.base_mem Y) hYdec
               (Z.genericChart D.site D.base D.base_mem hY hYdec))) a ∈
         (↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec) ⧸
           (RingHom.ker (((Z.genericChart D.site D.base D.base_mem hY
-                hYdec).scheme.left.1.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
+                hYdec).scheme.left.obj.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
               ((Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.2.rep.snd
-                (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.1.stalkMap
+                (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.hom.stalkMap
                   (w i)).hom).map
             (stalkToHenselianLocalRing D.site D.base D.base_mem Y hY
               (Z.genericPoint D.site D.base D.base_mem Y) hYdec
@@ -373,7 +373,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
     intro i a ha
     exact mem_nonZeroDivisors_quotient_of_ringKrullDim_eq_one hdimA _ (hred i) (hdimI i) ha
   have hnzrw : ∀ (i : Z.genericComponentIndex D Y hY hYdec)
-      (a : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.1, ⊤)),
+      (a : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.obj, ⊤)),
       Z.chartSectionsToGenericHenselianLocalRing D.site D.base D.base_mem hY hYdec a ∈
           (↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec))⁰ →
       (Zc i).neighborhoodSectionsToGenericHenselianLocalRing D.site D.base D.base_mem
@@ -385,7 +385,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
             (Z.genericChart D.site D.base D.base_mem hY hYdec) (w i) (hw i) (hpw i))
           ((((Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.2.rep.snd
             (Z.genericChart D.site D.base D.base_mem hY
-              hYdec).toSpace).left.1.appTop).hom a) ∈
+              hYdec).toSpace).left.hom.appTop).hom a) ∈
         (↥((Zc i).genericHenselianLocalRing D.site D.base D.base_mem
           (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
           ((Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace.isDecentSpace)))⁰ := by
@@ -411,9 +411,9 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
     (by simpa only [Ring.ord] using Ring.ord_ne_top hs)
     (by simpa only [Ring.ord] using Ring.ord_ne_top ht)
     (fun i => (RingHom.ker (((Z.genericChart D.site D.base D.base_mem hY
-          hYdec).scheme.left.1.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
+          hYdec).scheme.left.obj.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
         ((Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.2.rep.snd
-          (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.1.stalkMap
+          (Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace).left.hom.stalkMap
             (w i)).hom).map
       (stalkToHenselianLocalRing D.site D.base D.base_mem Y hY
         (Z.genericPoint D.site D.base D.base_mem Y) hYdec
@@ -423,14 +423,14 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_sections
       (Z.genericChart D.site D.base D.base_mem hY hYdec).point
       ↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec))
     (fun i q => (hinc i q).trans ?_)
-    (fun i => irreducibleComponentMultiplicity D Y hY hYdec i.1)
+    (fun i => irreducibleComponentMultiplicity D Y hY hYdec i.val)
     (fun q => PrimeDivisor.natCast_length_localizationAtPrime_eq_multiplicity D Y hY hYdec Z
       q)).trans ?_
   · rw [subspacePointSet_integralClosedSubspaceOfComponent]
-    exact ⟨fun h => Subtype.ext (Subtype.ext h), fun h => congrArg (fun W => (W.1 :
-      irreducibleComponents (points D.site D.base D.base_mem Y)).1) h⟩
+    exact ⟨fun h => Subtype.ext (Subtype.ext h), fun h => congrArg (fun W => (W.val :
+      irreducibleComponents (points D.site D.base D.base_mem Y)).val) h⟩
   · refine finsum_congr fun i => ?_
-    exact congrArg₂ (fun m n : ℤ => irreducibleComponentMultiplicity D Y hY hYdec i.1 * (m - n))
+    exact congrArg₂ (fun m n : ℤ => irreducibleComponentMultiplicity D Y hY hYdec i.val * (m - n))
       (congrArg (fun k : ℕ∞ => (k.toNat : ℤ)) (hordi i s))
       (congrArg (fun k : ℕ∞ => (k.toNat : ℤ)) (hordi i t))
 

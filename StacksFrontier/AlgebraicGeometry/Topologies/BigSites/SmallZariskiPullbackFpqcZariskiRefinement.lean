@@ -426,10 +426,10 @@ public theorem exists_locally_represented_of_mem_fpqcPrecoverage_zariski
   choose R hRmem hRdata using fun i => exists_locally_zariskiUnitSection B S F (Z i) (x i)
   -- One member of the refinement for each arrow of each of those sieves.
   choose U hU t hUt using fun κ : Σ (i : I) (Y : BigZariskiOver B S.obj S.property),
-    {k : Y ⟶ Z i // (R i).arrows k} => hRdata κ.1 κ.2.2.1 κ.2.2.2
+    {k : Y ⟶ Z i // (R i).arrows k} => hRdata κ.1 κ.2.2.val κ.2.2.property
   choose V v s hopen hrange hagree using fun κ : Σ (i : I)
     (Y : BigZariskiOver B S.obj S.property), {k : Y ⟶ Z i // (R i).arrows k} =>
-    exists_zariski_refinement_member B S F Z p hp x hx κ.2.2.1 (U κ) (hU κ) (t κ) (hUt κ)
+    exists_zariski_refinement_member B S F Z p hp x hx κ.2.2.val (U κ) (hU κ) (t κ) (hUt κ)
   -- The members are jointly surjective: the fpqc covering and the sieves are.
   rw [Precoverage.mem_comap_iff, Presieve.map_ofArrows] at hp
   have hsurj : ∀ y : B.inclusion.obj X.left,

@@ -51,9 +51,10 @@ def squareZeroModuleKernelIso (M : SiteModule A B) :
   refine LinearEquiv.toModuleIso
     (X₁ := RingHom.ker (squareZeroModuleThickening (S := S) (hS := hS) (toS := toS) (hA := hA) M).q)
     (X₂ := (M.obj : Type u))
-    { toFun := fun z => z.1.snd
+    { toFun := fun z => z.val.snd
       invFun := fun m => ⟨TrivSqZeroExt.inr m, TrivSqZeroExt.fst_inr A m⟩
-      left_inv := fun z => Subtype.ext ((TrivSqZeroExt.mem_kerIdeal_iff_inr A M.obj z.1).1 z.2).symm
+      left_inv := fun z =>
+        Subtype.ext ((TrivSqZeroExt.mem_kerIdeal_iff_inr A M.obj z.val).1 z.property).symm
       right_inv := fun m => TrivSqZeroExt.snd_inr A m
       map_add' := fun z z' => rfl
       map_smul' := fun a z => ?_ }
@@ -66,9 +67,9 @@ def squareZeroModuleKernelIso (M : SiteModule A B) :
         M).squareZeroSurjection.2
       (TrivSqZeroExt.inl a) z)
   refine h.trans ?_
-  change (TrivSqZeroExt.inl a * z.1).snd = a • z.1.snd
+  change (TrivSqZeroExt.inl a * z.val).snd = a • z.val.snd
   rw [TrivSqZeroExt.snd_mul, TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_inl,
-    show z.1.fst = 0 from z.2, MulOpposite.op_zero, zero_smul, add_zero]
+    show z.val.fst = 0 from z.property, MulOpposite.op_zero, zero_smul, add_zero]
 
 /-- **The morphism `A[M] → A[N]` of square-zero thickenings induced by a module map `M ⟶ N`.** -/
 def squareZeroModuleThickeningHom {M N : SiteModule A B} (f : M ⟶ N) :
@@ -82,15 +83,14 @@ def squareZeroModuleThickeningHom {M N : SiteModule A B} (f : M ⟶ N) :
     exact h
   kernelMap := (squareZeroModuleKernelIso M).hom ≫ f.hom ≫ (squareZeroModuleKernelIso N).inv
   kernelMap_spec i := by
-    change TrivSqZeroExt.inr (f.hom.hom i.1.snd) = TrivSqZeroExt.map f.hom.hom i.1
-    conv_rhs => rw [(TrivSqZeroExt.mem_kerIdeal_iff_inr A M.obj i.1).1 i.2]
+    change TrivSqZeroExt.inr (f.hom.hom i.val.snd) = TrivSqZeroExt.map f.hom.hom i.val
+    conv_rhs => rw [(TrivSqZeroExt.mem_kerIdeal_iff_inr A M.obj i.val).1 i.property]
     exact (TrivSqZeroExt.map_inr f.hom.hom _).symm
 
 end Deformation.Artin
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 namespace AlgebraicGeometry.Space.CoherentSituation

@@ -141,20 +141,20 @@ lemma eventually_range_transition_subset_of_isLocallyConstructible
   have hU : ∀ U ∈ 𝒰, ∀ᶠ i in atTop, ∀ h : D.base ≤ i,
       Set.range (D.system.map (homOfLE h).op).base ∩ (U : Set X) ⊆ E := by
     intro U hUmem
-    have hconstructible : Topology.IsConstructible (U.1.ι.base ⁻¹' Eᶜ) := by
+    have hconstructible : Topology.IsConstructible (U.val.ι.base ⁻¹' Eᶜ) := by
       simpa only [Set.preimage_compl] using
-        (hE.preimage_of_isOpenEmbedding U.1.ι.isOpenEmbedding).isConstructible.compl
+        (hE.preimage_of_isOpenEmbedding U.val.ι.isOpenEmbedding).isConstructible.compl
     obtain ⟨T, _, _, tU, htU⟩ := exists_affine_scheme_with_range hconstructible
-    let t : T ⟶ X := tU ≫ U.1.ι
+    let t : T ⟶ X := tU ≫ U.val.ι
     have ht : Set.range t.base ⊆ Eᶜ := by
       rintro _ ⟨x, rfl⟩
-      exact (htU ▸ Set.mem_range_self x : tU.base x ∈ U.1.ι.base ⁻¹' Eᶜ)
+      exact (htU ▸ Set.mem_range_self x : tU.base x ∈ U.val.ι.base ⁻¹' Eᶜ)
     have hpull : IsEmpty (pullback t (D.limitCone.π.app (op D.base)) : Scheme) :=
       Scheme.isEmpty_pullback_iff.2 (Set.disjoint_left.2 fun _ hxt hxl => ht hxt (hlim hxl))
     filter_upwards [eventually_isEmpty_pullback D T t hpull] with i hi
     intro h x hx
     by_contra hxE
-    obtain ⟨y, hy⟩ : (⟨x, hx.2⟩ : U.1) ∈ Set.range tU.base := by
+    obtain ⟨y, hy⟩ : (⟨x, hx.2⟩ : U.val) ∈ Set.range tU.base := by
       rw [htU]
       exact hxE
     have hxt : x ∈ Set.range t.base := ⟨y, congrArg Subtype.val hy⟩

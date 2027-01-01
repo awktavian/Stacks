@@ -138,17 +138,19 @@ structure CommonChartAssociatedGradedEquiv {ι : Type w} (𝒞 : ι → CommonCh
   isBasis : Opens.IsBasis (Set.range fun a => commonChartOpens j j' (𝒞 a))
   /-- The comparison of associated graded algebras over each member of the family. -/
   chart (a : ι) :
-    ChartAssociatedGradedEquiv j j' (𝒞 a).left.1 (𝒞 a).right.1 (𝒞 a).preimage_eq.symm
+    ChartAssociatedGradedEquiv j j' (𝒞 a).left.val (𝒞 a).right.val (𝒞 a).preimage_eq.symm
   /-- Two members and a point of both of their opens admit a member refining both in both ambient
   schemes, over which the comparison is the restriction of the comparison over each of the two. -/
   restrict (a b : ι) (x : F) (hxa : x ∈ commonChartOpens j j' (𝒞 a))
       (hxb : x ∈ commonChartOpens j j' (𝒞 b)) :
     ∃ (k : ι) (_ : x ∈ commonChartOpens j j' (𝒞 k))
-      (hka : (𝒞 k).left.1.1 ≤ (𝒞 a).left.1.1) (hka' : (𝒞 k).right.1.1 ≤ (𝒞 a).right.1.1)
-      (hkb : (𝒞 k).left.1.1 ≤ (𝒞 b).left.1.1) (hkb' : (𝒞 k).right.1.1 ≤ (𝒞 b).right.1.1),
-      IsChartRestriction j j' (𝒞 a).left.1 (𝒞 k).left.1 (𝒞 a).right.1 (𝒞 k).right.1
+      (hka : (𝒞 k).left.val.val ≤ (𝒞 a).left.val.val)
+          (hka' : (𝒞 k).right.val.val ≤ (𝒞 a).right.val.val)
+      (hkb : (𝒞 k).left.val.val ≤ (𝒞 b).left.val.val)
+          (hkb' : (𝒞 k).right.val.val ≤ (𝒞 b).right.val.val),
+      IsChartRestriction j j' (𝒞 a).left.val (𝒞 k).left.val (𝒞 a).right.val (𝒞 k).right.val
           (chart a) (chart k) hka hka' ∧
-        IsChartRestriction j j' (𝒞 b).left.1 (𝒞 k).left.1 (𝒞 b).right.1 (𝒞 k).right.1
+        IsChartRestriction j j' (𝒞 b).left.val (𝒞 k).left.val (𝒞 b).right.val (𝒞 k).right.val
           (chart b) (chart k) hkb hkb'
 
 /-- **The family of all common charts, with the comparison compatible with restriction between
@@ -159,10 +161,10 @@ so this is the statement that nothing giveable in the stronger shape is lost; fo
 available at all see `Stacks.Conormal.CommonChartAssociatedGradedEquiv.diagonal`. -/
 def CommonChartAssociatedGradedEquiv.ofAllCharts
     (ch : ∀ C : CommonChart j j',
-      ChartAssociatedGradedEquiv j j' C.left.1 C.right.1 C.preimage_eq.symm)
-    (hres : ∀ (C D : CommonChart j j') (hleft : D.left.1.1 ≤ C.left.1.1)
-        (hright : D.right.1.1 ≤ C.right.1.1),
-      IsChartRestriction j j' C.left.1 D.left.1 C.right.1 D.right.1 (ch C) (ch D)
+      ChartAssociatedGradedEquiv j j' C.left.val C.right.val C.preimage_eq.symm)
+    (hres : ∀ (C D : CommonChart j j') (hleft : D.left.val.val ≤ C.left.val.val)
+        (hright : D.right.val.val ≤ C.right.val.val),
+      IsChartRestriction j j' C.left.val D.left.val C.right.val D.right.val (ch C) (ch D)
         hleft hright) :
     CommonChartAssociatedGradedEquiv j j' (id : CommonChart j j' → CommonChart j j') where
   isBasis := commonChart_isBasis j j'
@@ -185,15 +187,15 @@ pair of distinct ambient charts. -/
 def CommonChartAssociatedGradedEquiv.diagonal (i : F ⟶ X) [IsImmersion i] :
     CommonChartAssociatedGradedEquiv i i fun V : ConormalChart i => ⟨V, V, rfl⟩ where
   isBasis := conormalChart_isBasis i
-  chart V := ChartAssociatedGradedEquiv.refl i V.1
+  chart V := ChartAssociatedGradedEquiv.refl i V.val
   restrict V W x hxV hxW := by
     obtain ⟨E, hEa, hxE, hE⟩ :=
       Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
-        (show i x ∈ V.1.1 ⊓ W.1.1 ⊓ i.coborderRange from ⟨⟨hxV, hxW⟩, V.2 hxV⟩)
+        (show i x ∈ V.val.val ⊓ W.val.val ⊓ i.coborderRange from ⟨⟨hxV, hxW⟩, V.property hxV⟩)
     refine ⟨⟨⟨E, hEa⟩, hE.trans inf_le_right⟩, hxE,
       hE.trans (inf_le_left.trans inf_le_left), hE.trans (inf_le_left.trans inf_le_left),
       hE.trans (inf_le_left.trans inf_le_right), hE.trans (inf_le_left.trans inf_le_right),
-      isChartRestriction_refl i V.1 ⟨E, hEa⟩ _, isChartRestriction_refl i W.1 ⟨E, hEa⟩ _⟩
+      isChartRestriction_refl i V.val ⟨E, hEa⟩ _, isChartRestriction_refl i W.val ⟨E, hEa⟩ _⟩
 
 /-- **The concrete identification of the chart rings of the members of the family with quotients
 of ambient rings produces the whole comparison.** Over each member the data is: an ambient ring
@@ -215,8 +217,8 @@ noncomputable def commonChartAssociatedGradedEquivOfPresentations
     (hbasis : Opens.IsBasis (Set.range fun a => commonChartOpens j j' (𝒞 a)))
     (A : ι → Type v) [∀ a, CommRing (A a)]
     (J R R' : ∀ a : ι, Ideal (A a))
-    (pL : ∀ a : ι, ChartQuotientPresentation j (𝒞 a).left.1 (J a) (R a))
-    (pR : ∀ a : ι, ChartQuotientPresentation j' (𝒞 a).right.1 (J a) (R' a))
+    (pL : ∀ a : ι, ChartQuotientPresentation j (𝒞 a).left.val (J a) (R a))
+    (pR : ∀ a : ι, ChartQuotientPresentation j' (𝒞 a).right.val (J a) (R' a))
     (e : ∀ a : ι, AssociatedGraded.GradedAlgEquiv (J a) (A a ⧸ R a) (A a ⧸ R' a))
     (hind : ∀ a : ι, (e a).IsInducedByIdentity)
     (hcompat : ∀ (a : ι) (z : A a),
@@ -225,8 +227,10 @@ noncomputable def commonChartAssociatedGradedEquivOfPresentations
     (phi : ∀ (a b : ι) (x : F), x ∈ commonChartOpens j j' (𝒞 a) →
       x ∈ commonChartOpens j j' (𝒞 b) →
       ∃ (k : ι) (_ : x ∈ commonChartOpens j j' (𝒞 k))
-        (hka : (𝒞 k).left.1.1 ≤ (𝒞 a).left.1.1) (hka' : (𝒞 k).right.1.1 ≤ (𝒞 a).right.1.1)
-        (hkb : (𝒞 k).left.1.1 ≤ (𝒞 b).left.1.1) (hkb' : (𝒞 k).right.1.1 ≤ (𝒞 b).right.1.1),
+        (hka : (𝒞 k).left.val.val ≤ (𝒞 a).left.val.val)
+            (hka' : (𝒞 k).right.val.val ≤ (𝒞 a).right.val.val)
+        (hkb : (𝒞 k).left.val.val ≤ (𝒞 b).left.val.val)
+            (hkb' : (𝒞 k).right.val.val ≤ (𝒞 b).right.val.val),
         Nonempty (ChartQuotientPresentationHom hka hka' (pL a) (pR a) (pL k) (pR k)) ∧
           Nonempty (ChartQuotientPresentationHom hkb hkb' (pL b) (pR b) (pL k) (pR k))) :
     CommonChartAssociatedGradedEquiv j j' 𝒞 where
@@ -248,7 +252,7 @@ open of a common chart, by `Stacks.Conormal.commonChartOpens_eq_left` and
 def commonChartSectionsIso (n : ℤ) (a : ι) :
     ((conormalAlgebra j).algebra.piece n).val.obj (op (commonChartOpens j j' (𝒞 a))) ≅
       ((conormalAlgebra j').algebra.piece n).val.obj (op (commonChartOpens j j' (𝒞 a))) :=
-  chartSectionsIsoInt j j' (𝒞 a).left.1 (𝒞 a).right.1
+  chartSectionsIsoInt j j' (𝒞 a).left.val (𝒞 a).right.val
     (isClosedImmersion_commonChart_left j j' (𝒞 a))
     (isClosedImmersion_commonChart_right j j' (𝒞 a)) (c.chart a) n
 
@@ -259,8 +263,9 @@ the two ambients and the restriction condition being the hypotheses. The latter 
 and not a field of `c`: the structure provides it only at a refining member, which is all the
 gluing needs. -/
 theorem commonChartSectionsIso_restrict (a b : ι)
-    (hleft : (𝒞 b).left.1.1 ≤ (𝒞 a).left.1.1) (hright : (𝒞 b).right.1.1 ≤ (𝒞 a).right.1.1)
-    (hres : IsChartRestriction j j' (𝒞 a).left.1 (𝒞 b).left.1 (𝒞 a).right.1 (𝒞 b).right.1
+    (hleft : (𝒞 b).left.val.val ≤ (𝒞 a).left.val.val)
+        (hright : (𝒞 b).right.val.val ≤ (𝒞 a).right.val.val)
+    (hres : IsChartRestriction j j' (𝒞 a).left.val (𝒞 b).left.val (𝒞 a).right.val (𝒞 b).right.val
       (c.chart a) (c.chart b) hleft hright) (n : ℤ)
     (hW : commonChartOpens j j' (𝒞 b) ≤ commonChartOpens j j' (𝒞 a))
     (z : ((conormalAlgebra j).algebra.piece n).val.obj (op (commonChartOpens j j' (𝒞 a)))) :
@@ -268,7 +273,7 @@ theorem commonChartSectionsIso_restrict (a b : ι)
         (((conormalAlgebra j).algebra.piece n).val.map (homOfLE hW).op z) =
       ((conormalAlgebra j').algebra.piece n).val.map (homOfLE hW).op
         ((commonChartSectionsIso j j' c n a).hom z) :=
-  chartSectionsIsoInt_restrict j j' (𝒞 a).left.1 (𝒞 b).left.1 (𝒞 a).right.1 (𝒞 b).right.1
+  chartSectionsIsoInt_restrict j j' (𝒞 a).left.val (𝒞 b).left.val (𝒞 a).right.val (𝒞 b).right.val
     (isClosedImmersion_commonChart_left j j' (𝒞 a))
     (isClosedImmersion_commonChart_left j j' (𝒞 b))
     (isClosedImmersion_commonChart_right j j' (𝒞 a))
@@ -292,29 +297,31 @@ theorem commonChartSectionsIso_isCompatibleOnBasis (n : ℤ) :
       fun a => (commonChartSectionsIso j j' c n a).hom := by
   intro a b hba s
   set P : ι → Prop := fun k =>
-    ∃ (hka : (𝒞 k).left.1.1 ≤ (𝒞 a).left.1.1) (hka' : (𝒞 k).right.1.1 ≤ (𝒞 a).right.1.1)
-      (hkb : (𝒞 k).left.1.1 ≤ (𝒞 b).left.1.1) (hkb' : (𝒞 k).right.1.1 ≤ (𝒞 b).right.1.1),
-      IsChartRestriction j j' (𝒞 a).left.1 (𝒞 k).left.1 (𝒞 a).right.1 (𝒞 k).right.1
+    ∃ (hka : (𝒞 k).left.val.val ≤ (𝒞 a).left.val.val)
+        (hka' : (𝒞 k).right.val.val ≤ (𝒞 a).right.val.val)
+      (hkb : (𝒞 k).left.val.val ≤ (𝒞 b).left.val.val)
+          (hkb' : (𝒞 k).right.val.val ≤ (𝒞 b).right.val.val),
+      IsChartRestriction j j' (𝒞 a).left.val (𝒞 k).left.val (𝒞 a).right.val (𝒞 k).right.val
           (c.chart a) (c.chart k) hka hka' ∧
-        IsChartRestriction j j' (𝒞 b).left.1 (𝒞 k).left.1 (𝒞 b).right.1 (𝒞 k).right.1
+        IsChartRestriction j j' (𝒞 b).left.val (𝒞 k).left.val (𝒞 b).right.val (𝒞 k).right.val
           (c.chart b) (c.chart k) hkb hkb'
   have hle : ∀ k : { k : ι // P k },
-      commonChartOpens j j' (𝒞 k.1) ≤ commonChartOpens j j' (𝒞 b) := by
+      commonChartOpens j j' (𝒞 k.val) ≤ commonChartOpens j j' (𝒞 b) := by
     intro k
-    obtain ⟨-, -, hkb, -, -, -⟩ := k.2
+    obtain ⟨-, -, hkb, -, -, -⟩ := k.property
     exact j.preimage_mono hkb
   refine Stacks.BasisRestriction.moduleSheafSection_ext_of_cover
     ((conormalAlgebra j').algebra.piece n)
-    (fun k : { k : ι // P k } => commonChartOpens j j' (𝒞 k.1)) hle (fun x hx => ?_) _ _
+    (fun k : { k : ι // P k } => commonChartOpens j j' (𝒞 k.val)) hle (fun x hx => ?_) _ _
     fun k => ?_
   · obtain ⟨k, hxk, hka, hka', hkb, hkb', hresa, hresb⟩ := c.restrict a b x (hba hx) hx
     exact ⟨⟨k, hka, hka', hkb, hkb', hresa, hresb⟩, hxk⟩
-  · obtain ⟨hka, hka', hkb, hkb', hresa, hresb⟩ := k.2
-    have hka'' : commonChartOpens j j' (𝒞 k.1) ≤ commonChartOpens j j' (𝒞 a) :=
+  · obtain ⟨hka, hka', hkb, hkb', hresa, hresb⟩ := k.property
+    have hka'' : commonChartOpens j j' (𝒞 k.val) ≤ commonChartOpens j j' (𝒞 a) :=
       (hle k).trans hba
-    have hsmall := commonChartSectionsIso_restrict j j' c b k.1 hkb hkb' hresb n (hle k)
+    have hsmall := commonChartSectionsIso_restrict j j' c b k.val hkb hkb' hresb n (hle k)
       (((conormalAlgebra j).algebra.piece n).val.map (homOfLE hba).op s)
-    have hbig := commonChartSectionsIso_restrict j j' c a k.1 hka hka' hresa n hka'' s
+    have hbig := commonChartSectionsIso_restrict j j' c a k.val hka hka' hresa n hka'' s
     change ((conormalAlgebra j').algebra.piece n).val.map (homOfLE (hle k)).op
           ((commonChartSectionsIso j j' c n b).hom
             (((conormalAlgebra j).algebra.piece n).val.map (homOfLE hba).op s)) =
@@ -333,7 +340,7 @@ theorem commonChartSectionsIso_isMultiplicativeOnBasis :
       (fun a => commonChartOpens j j' (𝒞 a))
       fun n a => (commonChartSectionsIso j j' c n a).hom :=
   fun p q a x y =>
-    chartSectionsIsoInt_mul j j' (𝒞 a).left.1 (𝒞 a).right.1
+    chartSectionsIsoInt_mul j j' (𝒞 a).left.val (𝒞 a).right.val
       (isClosedImmersion_commonChart_left j j' (𝒞 a))
       (isClosedImmersion_commonChart_right j j' (𝒞 a)) (c.chart a) p q x y
 

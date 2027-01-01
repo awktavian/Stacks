@@ -40,6 +40,9 @@ Stacks 0D2W.  For an invertible `𝓜` it is the nonvanishing locus of `s`.
 * [Stacks Project, Tag 03BZ](https://stacks.math.columbia.edu/tag/03BZ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -56,7 +59,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The *generating locus* of a global section `s` of an `𝒪_X`-module `𝓜`: the points of `X`
 outside the support of the cokernel of the map `𝒪_X ⟶ 𝓜` given by `s`, that is the points at
 which `s` generates `𝓜`. -/
-def sectionGeneratingLocus (M : Modules.{u, u} B S hS X hX) (s : M.sections) :
+noncomputable def sectionGeneratingLocus (M : Modules.{u, u} B S hS X hX) (s : M.sections) :
     Set (points B S hS X) :=
   (supportOfSheaf B S hS X ((SheafOfModules.toSheaf _).obj
     (cokernel (C := Modules.{u, u} B S hS X hX) (M.unitHomEquiv.symm s))))ᶜ
@@ -83,7 +86,8 @@ variable (hX) in
 subfunctor of `X` cut out by the generating locus of `s`.  For `𝓜` of finite type it is the
 open subspace over which `s` generates `𝓜`
 (`AlgebraicGeometry.Space.isOpenSubspace_generatingSubspace`). -/
-def generatingSubspace (M : Modules.{u, u} B S hS X hX) (s : M.sections) : Subfunctor X :=
+noncomputable def generatingSubspace (M : Modules.{u, u} B S hS X hX) (s : M.sections) :
+    Subfunctor X :=
   openSubspaceOfPoints B S hS X (sectionGeneratingLocus B S hS M s)
 
 /-- **The generating subspace of a section of a module of finite type is an open subspace.**

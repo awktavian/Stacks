@@ -110,7 +110,7 @@ public theorem exists_opensToEtale_hom_surjective (W : X.Etale) :
   have ht : t ≫ U₀.ι = (W.hom : W.left ⟶ X) := IsOpenImmersion.lift_fac _ _ hsub
   have hsurj : Function.Surjective t.base := by
     intro y
-    obtain ⟨x, hx⟩ : U₀.ι.base y ∈ Set.range (W.hom : W.left ⟶ X).base := y.2
+    obtain ⟨x, hx⟩ : U₀.ι.base y ∈ Set.range (W.hom : W.left ⟶ X).base := y.property
     refine ⟨x, U₀.ι.isOpenEmbedding.injective ?_⟩
     rwa [← Scheme.Hom.comp_apply, ht]
   exact ⟨U₀, MorphismProperty.Over.homMk t ht trivial, hsurj⟩

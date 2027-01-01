@@ -21,6 +21,14 @@ narrowing the hypothesis strengthens the statement. Nothing is registered.
 * [Stacks Project, Tag 0CXU](https://stacks.math.columbia.edu/tag/0CXU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -74,8 +82,8 @@ theorem isAlgebraicStack_complexes_of_held_of_adjoinDescent_of_terminalVersality
       ∀ (y : ComplexesObject D) (hy : (complexesFunctor D ⋙ Over.post B.inclusion).obj y = U)
         (u : U.left), _root_.AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u' y
               hy)
     (h08K1 : ∀ (A : Type u) [CommRing A] (hA : B.Contains (Spec (CommRingCat.of A)))
@@ -104,12 +112,12 @@ theorem isAlgebraicStack_complexes_of_held_of_adjoinDescent_of_terminalVersality
       {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
       (L : D.SpecLimitTower level transition)
       (K : ∀ n, derivedModules B _ hΛ (D.space (level n))),
-      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).1
-        (D.space (level n)).2).IsPseudoCoherent (K n)) →
+      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).obj
+        (D.space (level n)).property).IsPseudoCoherent (K n)) →
       ∀ (φ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
         (D.relativeMap (transition n))).obj (K (n + 1)) ⟶ K n), (∀ n, IsIso (φ n)) →
       ∃ (E : derivedModules B _ hΛ (D.space L.T)),
-        (smallEtaleRingedSite B _ hΛ (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E ∧
+        (smallEtaleRingedSite B _ hΛ (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E ∧
         ∃ ψ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
           (D.relativeMap (L.toLimit n))).obj E ⟶ K n, (∀ n, IsIso (ψ n)) ∧
           ∀ n, Functor.fibreComp (D.compComparison (transition n) (L.toLimit (n + 1))) (φ n)
@@ -142,10 +150,10 @@ theorem isAlgebraicStack_complexes_of_held_of_adjoinDescent_of_terminalVersality
       Stack.HasRepresentableDiagonal B _ hΛ 𝒳 →
       (∃ T : BigFppfOver B _ hΛ,
         ∀ (U : BigFppfOver B _ hΛ) (k : Type u) [Field k],
-          U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
+          U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
           Cardinal.lift.{u, u + 1}
               (Cardinal.mk (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber U)))) ≤
-            Cardinal.lift.{u + 1, u} T.left.1.size) →
+            Cardinal.lift.{u + 1, u} T.left.obj.size) →
       𝒳.val.p.IsStackInGroupoids.{u + 1} ((etaleTopology B).over (B.obj hΛ)) →
       Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B _ hΛ 𝒳 →
       Deformation.Artin.SatisfiesRS B _ hΛ 𝒳.val.p 𝒳.property →
@@ -170,7 +178,7 @@ theorem isAlgebraicStack_complexes_of_held_of_adjoinDescent_of_terminalVersality
               let hS2 := schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD
               letI : Fact (Deformation.IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
               letI : Fact (Deformation.SchlessingerConditionS2
-                (CategoryOfElements.π
+                (Functor.Elements.π
                   (Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
               let F := Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered
               let T := Deformation.artinianTangentSpace Λ' k F
@@ -183,8 +191,8 @@ theorem isAlgebraicStack_complexes_of_held_of_adjoinDescent_of_terminalVersality
         ∀ (y : 𝒳.val.obj) (hy : (𝒳.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
           _root_.AlgebraicGeometry.IsFiniteTypePoint u →
           Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u y hy →
-          ∃ V : U.left.Opens, u ∈ V.1 ∧
-            ∀ u' : U.left, u' ∈ V.1 → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
+          ∃ V : U.left.Opens, u ∈ V.carrier ∧
+            ∀ u' : U.left, u' ∈ V.carrier → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
               Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u' y hy) →
       (∀ s : Spec (CommRingCat.of Λ), _root_.AlgebraicGeometry.IsFiniteTypePoint s →
         IsGRing ((Spec (CommRingCat.of Λ)).presheaf.stalk s)) →
@@ -302,19 +310,19 @@ theorem isAlgebraicStack_complexes_of_held_of_adjoinDescent_of_terminalVersality
       CatFiberedInGroupoids.mk (complexesBasedCategory D').shrinkHoms
         (StacksRepresentableCFG.isFiberedInGroupoids_of_equivalenceOver e.symm (h0DLF hT D'))
     have hV : ∀ V : T.affineOpens, B.Contains (Spec Γ(T, V)) := fun V =>
-      have := V.2.isOpenImmersion_fromSpec
-      Scheme.size_lt_of_isOpenImmersion V.2.fromSpec hT
+      have := V.property.isOpenImmersion_fromSpec
+      Scheme.size_lt_of_isOpenImmersion V.property.fromSpec hT
     let g : ∀ V : T.affineOpens, B.obj (hV V) ⟶ B.obj hT :=
-      fun V => ObjectProperty.homMk V.2.fromSpec
+      fun V => ObjectProperty.homMk V.property.fromSpec
     let U : T.affineOpens → BigFppfOver B T hT := fun V => Over.mk (g V)
     have hopen : ∀ V, AlgebraicGeometry.IsOpenImmersion (B.inclusion.map (U V).hom) :=
-      fun V => V.2.isOpenImmersion_fromSpec
+      fun V => V.property.isOpenImmersion_fromSpec
     refine isAlgebraicStack_of_restrictSquare_openCover D' (h0DLF hT D') (h0DLH hT D')
       (h0DLG hT D') (h0DLJ hT D' hY) 𝒴 e.symm U hopen ?_ ?_
     · intro s
       obtain ⟨W, hW, hsW, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (Set.mem_univ s)
       refine ⟨⟨W, hW⟩, ?_⟩
-      show s ∈ Set.range hW.fromSpec
+      change s ∈ Set.range hW.fromSpec
       rwa [IsAffineOpen.range_fromSpec]
     · intro V
       let g' : (schemeSpaceFunctor B T hT).obj (U V) ⟶ D'.Y := hY.from _
@@ -327,7 +335,7 @@ theorem isAlgebraicStack_complexes_of_held_of_adjoinDescent_of_terminalVersality
       (∃ T : BigFppfOver B S hS, Nonempty (D'.Y ≅ (schemeSpaceFunctor B S hS).obj T)) →
         Stack.IsAlgebraicStack.{u, z, u + 1, u + 1} B S hS (complexesBasedCategory D') := by
     rintro D' ⟨T, ⟨φ⟩⟩
-    let gT : B.obj T.left.2 ⟶ B.obj hS := T.hom
+    let gT : B.obj T.left.property ⟶ B.obj hS := T.hom
     let eY : D'.Y.obj ≅ yoneda.obj (Over.mk gT) := (ObjectProperty.ι _).mapIso φ
     exact (isAlgebraicStack_overSmallerBase_iff gT D' eY hcomp).1
       (hterm _ _ (overSmallerBase_isTerminal _ _ _))

@@ -293,13 +293,13 @@ theorem smooth_blowUp_coordinateSubspaceEmbedding (S : Scheme.{u}) (m n : ℕ) :
     Smooth (blowUpToBase (coordinateSubspaceEmbedding S m n).ker ≫
       (AffineSpace.over (ULift.{u} (Fin (m + n))) S).hom) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @Smooth)
-    (fun V : S.affineOpens => V.1) (iSup_affineOpens_eq_top S) fun V => ?_
-  obtain ⟨h, hsq⟩ := exists_isPullback_blowUpToBase_ker_over S V.1 m n
-  have : IsAffine V.1.toScheme := V.2
+    (fun V : S.affineOpens => V.val) (iSup_affineOpens_eq_top S) fun V => ?_
+  obtain ⟨h, hsq⟩ := exists_isPullback_blowUpToBase_ker_over S V.val m n
+  have : IsAffine V.val.toScheme := V.property
   refine (MorphismProperty.arrow_mk_iso_iff (P := @Smooth) ?_).mp
-    (smooth_blowUp_coordinateSubspaceEmbedding_of_isAffine V.1.toScheme m n)
-  exact Arrow.isoMk (hsq.isoIsPullback _ _ (isPullback_morphismRestrict _ V.1)) (Iso.refl _)
-    (hsq.isoIsPullback_hom_fst _ _ (isPullback_morphismRestrict _ V.1))
+    (smooth_blowUp_coordinateSubspaceEmbedding_of_isAffine V.val.toScheme m n)
+  exact Arrow.isoMk (hsq.isoIsPullback _ _ (isPullback_morphismRestrict _ V.val)) (Iso.refl _)
+    (hsq.isoIsPullback_hom_fst _ _ (isPullback_morphismRestrict _ V.val))
 
 /-! ### Smoothness of the blowup -/
 

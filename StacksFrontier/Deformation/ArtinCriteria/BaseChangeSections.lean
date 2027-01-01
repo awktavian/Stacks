@@ -47,7 +47,7 @@ variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contai
   (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (AlgebraicGeometry.BigFppfOver B S hS))
   (U V : AlgebraicGeometry.BigFppfOver B S hS)
   (x : 𝒳.val.obj) (hx : 𝒳.val.p.obj x = U)
-  (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+  (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
 
 /-- The chosen cartesian arrow of the 2-Yoneda functor of `x` at an object of the slice. -/
 def cartArrow (a : Over U) :
@@ -80,7 +80,7 @@ theorem pointArrow_comp {P Q : BaseChangeProduct B S hS 𝒳 U V x hx y} (m : P 
   simp only [pointArrow]
   rw [← Category.assoc, m.w, Category.assoc, map_cartArrow]
 
-variable (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+variable (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
   (e : BaseChangeEquivalence B S hS 𝒳 U V x hx y F)
 
 /-- The arrow `y(T) ⟶ x` of a section of `F` over `T`. -/

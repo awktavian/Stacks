@@ -171,13 +171,13 @@ degree-`d` piece: the smallest `𝒪_S`-submodule of `𝒜_n` with local members
 product of a local section of `ℱ` with a homogeneous local section of `𝒜` of complementary
 degree. -/
 public noncomputable def generatedByDegree (n : ℤ) : (𝒜.piece n).Submodule :=
-  ⨅ N : {N : (𝒜.piece n).Submodule // IsGeneratedInDegree 𝒜 ℱ n N}, N.1
+  ⨅ N : {N : (𝒜.piece n).Submodule // IsGeneratedInDegree 𝒜 ℱ n N}, N.val
 
 /-- `(ℱ𝒜)_n` is below every submodule containing the generators: the universal property of the
 generated ideal, and the only way membership in it is ever used. -/
 public theorem generatedByDegree_le {n : ℤ} {N : (𝒜.piece n).Submodule}
     (hN : IsGeneratedInDegree 𝒜 ℱ n N) : generatedByDegree 𝒜 ℱ n ≤ N :=
-  iInf_le (fun N : {N : (𝒜.piece n).Submodule // IsGeneratedInDegree 𝒜 ℱ n N} => N.1) ⟨N, hN⟩
+  iInf_le (fun N : {N : (𝒜.piece n).Submodule // IsGeneratedInDegree 𝒜 ℱ n N} => N.val) ⟨N, hN⟩
 
 /-- **`(ℱ𝒜)_n` contains the generators.** The infimum defining it is therefore attained, and
 every statement proved from `IsGeneratedInDegree` applies to it. -/
@@ -185,7 +185,7 @@ public theorem isGeneratedInDegree_generatedByDegree (n : ℤ) :
     IsGeneratedInDegree 𝒜 ℱ n (generatedByDegree 𝒜 ℱ n) := by
   intro m hm U f hf a x hx
   exact (AlgebraicGeometry.mem_iInf_submodule_obj _ (op U) x).2
-    (fun N => N.2 m hm U f hf a x hx)
+    (fun N => N.property m hm U f hf a x hx)
 
 /-- `ℱ` is contained in the degree-`d` piece of the ideal it generates, so the generation loses
 nothing: a local section `f` of `ℱ` is the product of itself with the unit of `𝒜`. -/

@@ -251,7 +251,7 @@ theorem isANCModule_dual [IsNoetherianRing A] {I : Ideal A} {n c : ℕ}
 /-- The dual of an `(A, n, c)`-module, as an `(A, n, c)`-module; see `isANCModule_dual`. -/
 def ANCModule.dual [IsNoetherianRing A] {I : Ideal A} {n c : ℕ} (M : ANCModule I n c) :
     ANCModule I n c :=
-  ⟨ModuleCat.of (A ⧸ I ^ n) (Module.Dual (A ⧸ I ^ n) M.1), isANCModule_dual M.2⟩
+  ⟨ModuleCat.of (A ⧸ I ^ n) (Module.Dual (A ⧸ I ^ n) M.val), isANCModule_dual M.property⟩
 
 /-- A chosen finite free presentation `0 → K → (A/Iⁿ)^{⊕r} → M → 0` of an `(A, n, c)`-module,
 the "choose a short exact sequence" with which the proof of Tag 0GAA opens. -/
@@ -263,7 +263,7 @@ structure ANCPresentation (I : Ideal A) (n c : ℕ) (M : ANCModule I n c) where
   /-- The inclusion `K → (A/Iⁿ)^{⊕r}`. -/
   incl : kernel →ₗ[A ⧸ I ^ n] (Fin rank → A ⧸ I ^ n)
   /-- The surjection `(A/Iⁿ)^{⊕r} → M`. -/
-  proj : (Fin rank → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.1
+  proj : (Fin rank → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.val
   /-- The sequence starts with `0 → K`. -/
   incl_injective : Function.Injective incl
   /-- The sequence ends with `M → 0`. -/
@@ -279,7 +279,7 @@ variable [IsNoetherianRing A] {I : Ideal A} {n c : ℕ} {M : ANCModule I n c}
 see `isANCModule_kernel`. -/
 def kernelANC (P : ANCPresentation I n c M) : ANCModule I n c :=
   ⟨P.kernel, isANCModule_kernel P.incl P.proj P.incl_injective P.proj_surjective
-    P.range_incl_eq_ker_proj M.2⟩
+    P.range_incl_eq_ker_proj M.property⟩
 
 /-- The underlying module of `kernelANC` is the kernel of the presentation. -/
 @[simp] theorem kernelANC_coe (P : ANCPresentation I n c M) :
@@ -293,8 +293,8 @@ sequence `0 → K → (A/Iⁿ)^{⊕r} → M → 0`" of the proof of Tag 0GAA is 
 further hypothesis. -/
 theorem nonempty_ANCPresentation [IsNoetherianRing A] {I : Ideal A} {n c : ℕ}
     (M : ANCModule I n c) : Nonempty (ANCPresentation I n c M) := by
-  have : Module.Finite (A ⧸ I ^ n) M.1 := M.2.1
-  obtain ⟨r, f, hf⟩ := Module.Finite.exists_fin' (A ⧸ I ^ n) M.1
+  have : Module.Finite (A ⧸ I ^ n) M.val := M.property.1
+  obtain ⟨r, f, hf⟩ := Module.Finite.exists_fin' (A ⧸ I ^ n) M.val
   exact ⟨{ rank := r
            kernel := ModuleCat.of (A ⧸ I ^ n) (LinearMap.ker f)
            incl := Submodule.subtype _
@@ -342,7 +342,7 @@ noncomputable def powQuotSmulRight (I : Ideal A) (n q : ℕ) (M : ModuleCat.{u} 
   Submodule.liftQ _
     (LinearMap.codRestrict (powSmul I n q M)
       ((LinearMap.toSpanSingleton A (resModule I n M) m).comp (I ^ q : Ideal A).subtype)
-      fun a => Submodule.smul_mem_smul a.2 Submodule.mem_top)
+      fun a => Submodule.smul_mem_smul a.property Submodule.mem_top)
     fun a ha => by
       simp only [powSub, Submodule.mem_comap, Submodule.coe_subtype] at ha
       rw [LinearMap.mem_ker]
@@ -355,8 +355,8 @@ image of the tuple of their reductions. It is `ANCPresentation.freeTensor` follo
 `mulPowTensor`; the map clauses (4) and (5) of Tag 0GAA use is `freeTensor`, not this one. -/
 noncomputable def ANCPresentation.freeSections {I : Ideal A} {n c : ℕ} {M : ANCModule I n c}
     (P : ANCPresentation I n c M) (q : ℕ) :
-    (Fin P.rank → powQuot I q n) →ₗ[A] powSmul I n q M.1 :=
-  ∑ j : Fin P.rank, (powQuotSmulRight I n q M.1 (P.proj (Pi.single j 1))).comp
+    (Fin P.rank → powQuot I q n) →ₗ[A] powSmul I n q M.val :=
+  ∑ j : Fin P.rank, (powQuotSmulRight I n q M.val (P.proj (Pi.single j 1))).comp
     (LinearMap.proj (R := A) (φ := fun _ : Fin P.rank => powQuot I q n) j)
 
 /-- `powQuotSmulRight` sends the class of `a ∈ I^q` to `am`. -/
@@ -369,8 +369,8 @@ theorem coe_powQuotSmulRight_mk (I : Ideal A) (n q : ℕ) (M : ModuleCat.{u} (A 
 under `(A/Iⁿ)^{⊕r} → M` of the tuple of their reductions. -/
 theorem coe_freeSections {I : Ideal A} {n c : ℕ} {M : ANCModule I n c}
     (P : ANCPresentation I n c M) (q : ℕ) (w : Fin P.rank → (I ^ q : Ideal A)) :
-    ((P.freeSections q fun j => Submodule.Quotient.mk (w j) : powSmul I n q M.1) :
-      resModule I n M.1) = P.proj fun j => Ideal.Quotient.mk (I ^ n) (w j : A) := by
+    ((P.freeSections q fun j => Submodule.Quotient.mk (w j) : powSmul I n q M.val) :
+      resModule I n M.val) = P.proj fun j => Ideal.Quotient.mk (I ^ n) (w j : A) := by
   rw [ANCPresentation.freeSections, LinearMap.sum_apply, Submodule.coe_sum,
     show (fun j => Ideal.Quotient.mk (I ^ n) (w j : A)) =
         ∑ j, Ideal.Quotient.mk (I ^ n) (w j : A) •
@@ -383,8 +383,8 @@ sum of elements `am` with `a ∈ I^q`, and `m` is the image of some element of `
 Consequently `I^qM` is the image of `I^q ⊗_A M` in `M`. -/
 theorem ANCPresentation.freeSections_surjective {I : Ideal A} {n c : ℕ} {M : ANCModule I n c}
     (P : ANCPresentation I n c M) (q : ℕ) : Function.Surjective (P.freeSections q) := by
-  have key : ∀ x ∈ powSmul I n q M.1, ∃ v,
-      ((P.freeSections q v : powSmul I n q M.1) : resModule I n M.1) = x := by
+  have key : ∀ x ∈ powSmul I n q M.val, ∃ v,
+      ((P.freeSections q v : powSmul I n q M.val) : resModule I n M.val) = x := by
     intro x hx
     refine Submodule.smul_induction_on hx ?_ ?_
     · intro a ha m _
@@ -402,7 +402,7 @@ theorem ANCPresentation.freeSections_surjective {I : Ideal A} {n c : ℕ} {M : A
     · rintro x₁ x₂ ⟨v₁, h₁⟩ ⟨v₂, h₂⟩
       exact ⟨v₁ + v₂, by rw [map_add, Submodule.coe_add, h₁, h₂]⟩
   intro z
-  obtain ⟨v, hv⟩ := key (z : resModule I n M.1) z.2
+  obtain ⟨v, hv⟩ := key (z : resModule I n M.val) z.property
   exact ⟨v, Subtype.ext hv⟩
 
 /-- `I^q ⊗_A M` for an `A ⧸ Iⁿ`-module `M`, written as `(I^q/I^{q+n}) ⊗_A M`. The two agree:
@@ -448,9 +448,9 @@ clause (4) asserts to be surjective, after Tag 0GA7(2) identifies the source wit
 of `(𝒪_{Yₙ})^{⊕r}(q)`. -/
 noncomputable def ANCPresentation.freeTensor {I : Ideal A} {n c : ℕ} {M : ANCModule I n c}
     (P : ANCPresentation I n c M) (q : ℕ) :
-    (Fin P.rank → powQuot I q n) →ₗ[A] powTensor I n q M.1 :=
+    (Fin P.rank → powQuot I q n) →ₗ[A] powTensor I n q M.val :=
   ∑ j : Fin P.rank,
-    ((TensorProduct.mk A (powQuot I q n) (resModule I n M.1)).flip
+    ((TensorProduct.mk A (powQuot I q n) (resModule I n M.val)).flip
       (P.proj (Pi.single j 1))).comp
         (LinearMap.proj (R := A) (φ := fun _ : Fin P.rank => powQuot I q n) j)
 
@@ -459,7 +459,7 @@ noncomputable def ANCPresentation.freeTensor {I : Ideal A} {n c : ℕ} {M : ANCM
 theorem ANCPresentation.freeTensor_apply {I : Ideal A} {n c : ℕ} {M : ANCModule I n c}
     (P : ANCPresentation I n c M) (q : ℕ) (v : Fin P.rank → powQuot I q n) :
     P.freeTensor q v =
-      ∑ j, (v j ⊗ₜ[A] P.proj (Pi.single j 1) : powTensor I n q M.1) := by
+      ∑ j, (v j ⊗ₜ[A] P.proj (Pi.single j 1) : powTensor I n q M.val) := by
   rw [ANCPresentation.freeTensor, LinearMap.sum_apply]
   rfl
 
@@ -477,13 +477,13 @@ theorem ANCPresentation.freeTensor_surjective {I : Ideal A} {n c : ℕ} {M : ANC
     refine ⟨fun j => t j • x, ?_⟩
     rw [P.freeTensor_apply]
     have step : ∀ j : Fin P.rank,
-        ((t j • x) ⊗ₜ[A] P.proj (Pi.single j 1) : powTensor I n q M.1) =
-          (x ⊗ₜ[A] P.proj (y j • Pi.single j 1) : powTensor I n q M.1) := by
+        ((t j • x) ⊗ₜ[A] P.proj (Pi.single j 1) : powTensor I n q M.val) =
+          (x ⊗ₜ[A] P.proj (y j • Pi.single j 1) : powTensor I n q M.val) := by
       intro j
       rw [map_smul, ← ht j]
       exact TensorProduct.smul_tmul (t j) x _
-    have hsum : (x ⊗ₜ[A] P.proj y : powTensor I n q M.1) =
-        ∑ j, (x ⊗ₜ[A] P.proj (y j • Pi.single j 1) : powTensor I n q M.1) := by
+    have hsum : (x ⊗ₜ[A] P.proj y : powTensor I n q M.val) =
+        ∑ j, (x ⊗ₜ[A] P.proj (y j • Pi.single j 1) : powTensor I n q M.val) := by
       conv_lhs => rw [pi_eq_sum_univ' y]
       rw [map_sum]
       exact TensorProduct.tmul_sum _ _ _
@@ -784,7 +784,7 @@ structure TwistedModuleSituation (A : Type u) [CommRing A] [IsNoetherianRing A] 
   an isomorphism, that submodule vanishes at `q = 1` while `H⁰(X, p^*M(1)) ≅ I/I² ≅ ℤ/2`, so
   no surjection out of it exists. See `powTensor`. -/
   secM : ∀ (M : ANCModule I n c) (q : ℕ),
-    powTensor I n q M.1 →ₗ[A] toModuleSituation.H M 0 (q : ℤ)
+    powTensor I n q M.val →ₗ[A] toModuleSituation.H M 0 (q : ℤ)
   /-- The canonical maps are compatible with the chosen presentation: the composite
   `(I^q/I^{q+n})^{⊕r} → H⁰(X, (𝒪_{Yₙ})^{⊕r}(q)) → H⁰(X, p^*M(q))` agrees with the composite
   `(I^q/I^{q+n})^{⊕r} → I^q ⊗_A M → H⁰(X, p^*M(q))`. -/
@@ -960,7 +960,7 @@ def topModuleSituation (hcn : c ≤ n) : ModuleSituation A (⊤ : Ideal A) n c :
   { topSituation A with
     exponent_le := hcn
     pres := fun M =>
-      have : Subsingleton M.1 := Module.subsingleton (A ⧸ (⊤ : Ideal A) ^ n) M.1
+      have : Subsingleton M.val := Module.subsingleton (A ⧸ (⊤ : Ideal A) ^ n) M.val
       { rank := 0
         kernel := ModuleCat.of (A ⧸ (⊤ : Ideal A) ^ n) PUnit
         incl := 0
@@ -1050,7 +1050,7 @@ theorem subsingleton_powQuot_zero (q : ℕ) : Subsingleton (powQuot I q 0) := by
   induction y using Submodule.Quotient.induction_on with
   | H x =>
     rw [Submodule.Quotient.mk_eq_zero]
-    simpa only [powSub, Submodule.mem_comap, Submodule.coe_subtype, Nat.add_zero] using x.2
+    simpa only [powSub, Submodule.mem_comap, Submodule.coe_subtype, Nat.add_zero] using x.property
 
 /-- `I^qM ⊆ I^{q'}M` for `q' ≤ q`. -/
 theorem powSmul_mono {q q' : ℕ} (h : q' ≤ q) (M : ModuleCat.{u} (A ⧸ I ^ n)) :
@@ -1149,14 +1149,14 @@ of Tag 0GAA is not a restatement of Tag 0GA7(2). -/
 theorem not_free_quotPowANCModule
     (h0 : Ideal.map (Ideal.Quotient.mk (I ^ n)) (I ^ c) ≠ ⊥)
     (h1 : Ideal.map (Ideal.Quotient.mk (I ^ n)) (I ^ c) ≠ ⊤) :
-    ¬ Module.Free (A ⧸ I ^ n) (quotPowANCModule I n c).1 :=
+    ¬ Module.Free (A ⧸ I ^ n) (quotPowANCModule I n c).val :=
   not_free_quotient_self h0 h1
 
 /-- `quotPowANCModule` is nonzero when the image of `I^c` is a proper ideal, so
 `nontrivial_affineTwistedModuleSituation_H` applies to it. -/
 theorem nontrivial_quotPowANCModule
     (h1 : Ideal.map (Ideal.Quotient.mk (I ^ n)) (I ^ c) ≠ ⊤) :
-    Nontrivial (quotPowANCModule I n c).1 :=
+    Nontrivial (quotPowANCModule I n c).val :=
   Ideal.Quotient.nontrivial_iff.2 h1
 
 variable [IsNoetherianRing A]
@@ -1179,7 +1179,7 @@ noncomputable def affineModuleSituation (hcn : c ≤ n) : ModuleSituation A I n 
   { affineSituation I with
     exponent_le := hcn
     pres := affinePres I n c
-    H := fun M i q => affineH I n M.1 i q
+    H := fun M i q => affineH I n M.val i q
     Hfree := fun M i q =>
       ModuleCat.of A (Fin (affinePres I n c M).rank → (affineSituation I).Hdiv n i q.toNat)
     HG := fun M i q => affineH I n (affinePres I n c M).kernel i q
@@ -1190,7 +1190,7 @@ noncomputable def affineModuleSituation (hcn : c ≤ n) : ModuleSituation A I n 
       | _ + 1 => inferInstanceAs (Subsingleton PUnit)
     vanishing_H := fun M i q hi => match i, hi with
       | 0, hi => absurd hi (Nat.not_lt_zero _)
-      | i + 1, _ => subsingleton_affineH_succ I n M.1 i q
+      | i + 1, _ => subsingleton_affineH_succ I n M.val i q
     vanishing_HG := fun M i q hi => match i, hi with
       | 0, hi => absurd hi (Nat.not_lt_zero _)
       | i + 1, _ => subsingleton_affineH_succ I n (affinePres I n c M).kernel i q
@@ -1204,7 +1204,7 @@ noncomputable def affineModuleSituation (hcn : c ≤ n) : ModuleSituation A I n 
       · have := subsingleton_affineH_succ I n (affinePres I n c M).kernel 0 q
         exact fun y => ⟨fun _ => (affinePres I n c M).freeTensor_surjective q.toNat y,
           fun _ => Subsingleton.elim _ _⟩
-      · have := subsingleton_affineH_succ I n M.1 i q
+      · have := subsingleton_affineH_succ I n M.val i q
         have := subsingleton_affineH_succ I n (affinePres I n c M).kernel (i + 1) q
         exact fun _ => ⟨fun _ => ⟨0, Subsingleton.elim _ _⟩, fun _ => Subsingleton.elim _ _⟩
     kernelToImage := fun _ i _ => match i with
@@ -1236,7 +1236,7 @@ hypotheses are unsatisfiable here and they say nothing about this witness. -/
 noncomputable def affineTwistedModuleSituation (hcn : c ≤ n) :
     TwistedModuleSituation A I n c :=
   { affineModuleSituation I n c hcn with
-    Htr := fun M i _ _ h => affineHtr I n M.1 i h
+    Htr := fun M i _ _ h => affineHtr I n M.val i h
     HGtr := fun M i _ _ h => affineHtr I n (affinePres I n c M).kernel i h
     HGtr_trans := fun M i _ _ _ h h' h'' x =>
       affineHtr_affineHtr I n (affinePres I n c M).kernel i h h' h'' x
@@ -1259,12 +1259,12 @@ theorem bijective_affineTwistedModuleSituation_secM (hcn : c ≤ n) (M : ANCModu
 `H⁰(X, p^*M)` it supplies is nonzero, so clause (4) of Tag 0GAA is not a statement about zero
 modules there. -/
 theorem nontrivial_affineModuleSituation_H (hcn : c ≤ n) (M : ANCModule I n c)
-    [Nontrivial M.1] : Nontrivial ((affineModuleSituation I n c hcn).H M 0 0) :=
-  nontrivial_affineH_zero I n M.1 ‹Nontrivial M.1›
+    [Nontrivial M.val] : Nontrivial ((affineModuleSituation I n c hcn).H M 0 0) :=
+  nontrivial_affineH_zero I n M.val ‹Nontrivial M.val›
 
 /-- The same statement for the `TwistedModuleSituation`. -/
 theorem nontrivial_affineTwistedModuleSituation_H (hcn : c ≤ n) (M : ANCModule I n c)
-    [Nontrivial M.1] : Nontrivial ((affineTwistedModuleSituation I n c hcn).H M 0 0) :=
+    [Nontrivial M.val] : Nontrivial ((affineTwistedModuleSituation I n c hcn).H M 0 0) :=
   nontrivial_affineModuleSituation_H I n c hcn M
 
 end AffineWitness

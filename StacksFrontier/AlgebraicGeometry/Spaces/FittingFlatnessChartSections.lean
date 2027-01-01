@@ -106,6 +106,8 @@ proved here.
 * [Stacks Project, Tag 00NW](https://stacks.math.columbia.edu/tag/00NW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite AlgebraicGeometry
@@ -163,9 +165,9 @@ with its type spelled as `AlgebraicGeometry.Scheme.Modules` of the chart's schem
 spellings are definitionally equal, but `AlgebraicGeometry.Scheme.Modules` does not unfold at
 instance-reducible transparency, so the `Γ(-, V)` notation's module structure on the sections is
 available only on this one. -/
-private noncomputable abbrev chartRestrictionModules (F : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) : (chartScheme A).Modules :=
-  restrictToChart B S hS X.2 F A
+private noncomputable abbrev chartRestrictionModules (F : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) : (chartScheme A).Modules :=
+  restrictToChart B S hS X.property F A
 
 /-- **The sections of the chart restriction over the whole chart are flat as soon as the
 sections of the module over the chart are.**  The two differ by the identification of the étale
@@ -173,8 +175,8 @@ chart cut out by the whole of the chart's scheme with the chart itself
 (`AlgebraicGeometry.Space.isIso_chartOpensTopHom`) and by the universe lift which
 `AlgebraicGeometry.Space.restrictToChart` introduces; the change of scalars along that
 identification is the structure sheaf applied to it, on the nose. -/
-theorem flat_sections_chartRestrictionSheaf (F : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1)
+theorem flat_sections_chartRestrictionSheaf (F : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj)
     (hflat : Module.Flat Γ(chartScheme A, ⊤) (F.val.obj (op A))) :
     Module.Flat Γ(chartScheme A, ⊤) Γ(chartRestrictionSheaf B S hS X F A, ⊤) := by
   let k : (F.val.obj (op A) : Type u) ≃+ (Γ(chartRestrictionSheaf B S hS X F A, ⊤) : Type u) :=
@@ -196,12 +198,12 @@ The Zariski stalk is the ordinary stalk of the chart restriction
 (`AlgebraicGeometry.Space.chartZariskiModuleStalkStalkEquiv`), the chart restriction is
 quasi-coherent (`AlgebraicGeometry.Space.isQuasicoherent_restrictToChart`) and its sections over
 `⊤` are the sections of `F` over the chart, so the stalk is a localization of a flat module. -/
-theorem flat_chartZariskiModuleStalk_of_flat_sections (F : Modules.{u, u} B S hS X.1 X.2)
-    (hqc : F.IsQuasicoherentOnSite) {x : GeometricPoint B S hS X.1}
+theorem flat_chartZariskiModuleStalk_of_flat_sections (F : Modules.{u, u} B S hS X.obj X.property)
+    (hqc : F.IsQuasicoherentOnSite) {x : GeometricPoint B S hS X.obj}
     (N : SmallEtaleNeighborhood x) (haff : IsAffine (chartScheme N.chart))
     (hflat : Module.Flat Γ(chartScheme N.chart, ⊤) (F.val.obj (op N.chart))) :
-    Module.Flat ↥(chartLocalRing B S hS X.1 N)
-      ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F) := by
+    Module.Flat ↥(chartLocalRing B S hS X.obj N)
+      ↥(chartZariskiModuleStalk B S hS X.obj X.property N F) := by
   have := isQuasicoherent_restrictToChart B S hS X F hqc N.chart
   have hsec : Module.Flat Γ(chartScheme N.chart, ⊤)
       Γ(chartRestrictionModules B S hS X F N.chart, ⊤) :=
@@ -211,17 +213,17 @@ theorem flat_chartZariskiModuleStalk_of_flat_sections (F : Modules.{u, u} B S hS
       (flat_sections_chartRestrictionSheaf B S hS X F N.chart hflat)
   have h := Stacks.ModuleStalkSpecialization.flat_stalk_of_flat_sections
     (chartRestrictionModules B S hS X F N.chart) (isAffineOpen_top _)
-    (show chartPoint B S hS X.1 N ∈ (⊤ : (chartScheme N.chart).Opens) from trivial) hsec
+    (show chartPoint B S hS X.obj N ∈ (⊤ : (chartScheme N.chart).Opens) from trivial) hsec
   -- the repository carries a second module structure on the stalk, which instance search
   -- prefers in this import closure; Mathlib's is the one the comparison is stated over
-  let : Module ↥(chartLocalRing B S hS X.1 N)
+  let : Module ↥(chartLocalRing B S hS X.obj N)
       ↥(TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
-        (chartRestrictionPresheafOfModules B S hS X.2 N F).presheaf
-        (chartPoint B S hS X.1 N)) :=
+        (chartRestrictionPresheafOfModules B S hS X.property N F).presheaf
+        (chartPoint B S hS X.obj N)) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (chartRestrictionPresheafOfModules B S hS X.2 N F) (chartPoint B S hS X.1 N)
+      (chartRestrictionPresheafOfModules B S hS X.property N F) (chartPoint B S hS X.obj N)
   exact (Module.Flat.equiv_iff
-    (chartZariskiModuleStalkStalkEquiv B S hS X.2 N F)).2 h
+    (chartZariskiModuleStalkStalkEquiv B S hS X.property N F)).2 h
 
 /-- **A module finite locally free of rank `r` has a flat chart stalk at every geometric
 point.**  For a quasi-coherent `𝒪_X`-module `F` which is finite locally free of rank `r` in the
@@ -234,23 +236,24 @@ covering sieve of every chart, and a geometric point lifts through every coverin
 small étale site, being a point of it by Stacks 04K0.  The sections over such a chart are flat
 by Stacks 00NW. -/
 theorem exists_flat_chartZariskiModuleStalk_of_isFiniteLocallyFreeOfRank
-    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite) (r : ℕ)
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) F r)
-    (x : GeometricPoint B S hS X.1) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite) (r : ℕ)
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) F r)
+    (x : GeometricPoint B S hS X.obj) :
     ∃ N : SmallEtaleNeighborhood x,
-      Module.Flat ↥(chartLocalRing B S hS X.1 N)
-        ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F) := by
-  obtain ⟨N₀⟩ := (isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x).nonempty
-  obtain ⟨V, f, hf, q, -⟩ := (etaleSitePoint B S hS X.1 x X.2).jointly_surjective
-    (Sieve.generate (fun (W : SmallEtale B S hS X.1) (_ : W ⟶ N₀.chart) =>
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) ∧
-        Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.1 X.2 W)
+      Module.Flat ↥(chartLocalRing B S hS X.obj N)
+        ↥(chartZariskiModuleStalk B S hS X.obj X.property N F) := by
+  obtain ⟨N₀⟩ := (isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x).nonempty
+  obtain ⟨V, f, hf, q, -⟩ := (etaleSitePoint B S hS X.obj x X.property).jointly_surjective
+    (Sieve.generate (fun (W : SmallEtale B S hS X.obj) (_ : W ⟶ N₀.chart) =>
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) ∧
+        Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.obj X.property W)
           (F.val.obj (op W)) r))
-    (freeRankPresieve_mem_topology_of_isFiniteLocallyFreeOfRank B S hS X.1 X.2 F r hr N₀.chart)
-    (show GeometricFiber B S hS X.1 x N₀.chart from ⟨N₀.point, N₀.point_comp⟩)
+    (freeRankPresieve_mem_topology_of_isFiniteLocallyFreeOfRank B S hS X.obj X.property F r hr
+        N₀.chart)
+    (show GeometricFiber B S hS X.obj x N₀.chart from ⟨N₀.point, N₀.point_comp⟩)
   obtain ⟨Z, g, -, ⟨haff, hfree⟩, -⟩ := hf
-  exact ⟨⟨Z, ((geometricFiber B S hS X.1 x).map g q).1,
-    ((geometricFiber B S hS X.1 x).map g q).2⟩,
+  exact ⟨⟨Z, ((geometricFiber B S hS X.obj x).map g q).val,
+    ((geometricFiber B S hS X.obj x).map g q).property⟩,
     flat_chartZariskiModuleStalk_of_flat_sections B S hS X F hqc _ haff
       (Module.flat_of_isFiniteLocallyFreeOfRank hfree)⟩
 
@@ -260,10 +263,10 @@ algebraic space**, in the sense of Stacks 05VV read along the identity of `X`.
 Every geometric point has a chart on which the Zariski stalk of the restriction is flat, and by
 Stacks 05VP the geometric stalk is a base change of that Zariski stalk, so every geometric stalk
 is flat; the stalk criterion for flatness over the space itself then applies. -/
-theorem isFlatOver_id_of_isFiniteLocallyFreeOfRank (F : Modules.{u, u} B S hS X.1 X.2)
+theorem isFlatOver_id_of_isFiniteLocallyFreeOfRank (F : Modules.{u, u} B S hS X.obj X.property)
     (hqc : F.IsQuasicoherentOnSite) (r : ℕ)
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) F r) :
-    IsFlatOver B S hS X.2 (𝟙 X : X ⟶ X).hom F :=
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) F r) :
+    IsFlatOver B S hS X.property (𝟙 X : X ⟶ X).hom F :=
   isFlatOver_id_of_forall_exists_flat_chartZariskiModuleStalk B S hS F
     (exists_flat_chartZariskiModuleStalk_of_isFiniteLocallyFreeOfRank B S hS X F hqc r hr)
 

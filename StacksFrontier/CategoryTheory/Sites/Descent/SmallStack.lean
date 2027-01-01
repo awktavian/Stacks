@@ -101,7 +101,7 @@ theorem Functor.IsStack.exists_small_fullSubcategory [LocallySmall.{u} 𝒮] [Es
   · obtain ⟨Y, hY, e, _⟩ := hP X
     exact ⟨⟨Y, hY⟩, ⟨e.symm⟩⟩
   · exact Functor.IsStack.fullSubcategory p J hp P (fun _ _ _ _ => hP _)
-      (fun _ _ _ X _ => hP X.1)
+      (fun _ _ _ X _ => hP X.val)
 
 end CategoryTheory
 

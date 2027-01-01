@@ -28,15 +28,13 @@ being proper.
   Stacks 09TR are the conditions of `AlgebraicGeometry.ProjectiveQuot.families`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
--- The ambient-universe abelian structure of site modules cannot describe the `𝒪_{X_T}`-modules
--- here, whose sections live in the universe of the schemes; left in place it is selected ahead
--- of `SheafOfModules.instAbelian` and leaves the module universe of every subobject unsolved (as
--- in `StacksFrontier/AlgebraicGeometry/Quot/QuotientFunctorPullback.lean`).
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.ProjectiveQuot
 
@@ -84,7 +82,7 @@ def qcohQuotientEquiv :
 theorem qcohQuotientEquiv_apply_coe
     (K : {K : Subobject ((quotSituation B n r).baseChangeModule T) //
       (cokernel K.arrow).IsQuasicoherentOnSite}) :
-    (qcohQuotientEquiv T K).1 = schemeSubobject T K.1 :=
+    (qcohQuotientEquiv T K).val = schemeSubobject T K.val :=
   rfl
 
 /-- **The conditions of Stacks 09TR are the conditions of `families`.**  For a subobject `K` of
@@ -103,7 +101,7 @@ theorem mem_properlySupportedQuotients_iff
       ⟨fun h => SheafOfModules.IsFinitePresentation.of_iso h e.symm,
         fun h => SheafOfModules.IsFinitePresentation.of_iso h e⟩
   have hfl : Space.IsFlatOver B integerBase B.contains_integerBase
-        ((quotSituation B n r).space T).2 ((quotSituation B n r).projection T).hom
+        ((quotSituation B n r).space T).property ((quotSituation B n r).projection T).hom
         (cokernel K.arrow) ↔
       AlgebraicGeometry.IsFlatOver
         (projectiveSpaceOver n ((𝒯).obj T.left) ↘ (𝒯).obj T.left).toLRSHom.toShHom
@@ -128,26 +126,29 @@ theorem isQuasicoherent_of_mem_families {K' : Subobject (freeModule n r ((𝒯).
 `𝒪^{⊕ r}/ℙⁿ_ℤ/ℤ`, through the reading on `ℙⁿ_T`. -/
 def properlySupportedQuotientsEquiv :
     (quotSituation B n r).properlySupportedQuotients T ≃ families n r ((𝒯).obj T.left) where
-  toFun K := ⟨schemeSubobject T K.1,
-    (mem_properlySupportedQuotients_iff T K.1 K.2.1.1.1).1 K.2⟩
-  invFun K' := ⟨((qcohQuotientEquiv T).symm ⟨K'.1, isQuasicoherent_of_mem_families T K'.2⟩).1, by
-    set K := (qcohQuotientEquiv T).symm ⟨K'.1, isQuasicoherent_of_mem_families T K'.2⟩
-    have hK : schemeSubobject T K.1 = K'.1 :=
+  toFun K := ⟨schemeSubobject T K.val,
+    (mem_properlySupportedQuotients_iff T K.val K.property.1.1.1).1 K.property⟩
+  invFun K' := ⟨((qcohQuotientEquiv T).symm
+      ⟨K'.val, isQuasicoherent_of_mem_families T K'.property⟩).val, by
+    set K := (qcohQuotientEquiv T).symm ⟨K'.val, isQuasicoherent_of_mem_families T K'.property⟩
+    have hK : schemeSubobject T K.val = K'.val :=
       congrArg Subtype.val ((qcohQuotientEquiv T).apply_symm_apply _)
-    exact (mem_properlySupportedQuotients_iff T K.1 K.2).2 (hK ▸ K'.2)⟩
+    exact (mem_properlySupportedQuotients_iff T K.val K.property).2 (hK ▸ K'.property)⟩
   left_inv K := Subtype.ext (by
-    have h := congrArg Subtype.val ((qcohQuotientEquiv T).symm_apply_apply ⟨K.1, K.2.1.1.1⟩)
+    have h :=
+      congrArg Subtype.val ((qcohQuotientEquiv T).symm_apply_apply ⟨K.val, K.property.1.1.1⟩)
     exact h)
   right_inv K' := Subtype.ext (by
     have h := congrArg Subtype.val
-      ((qcohQuotientEquiv T).apply_symm_apply ⟨K'.1, isQuasicoherent_of_mem_families T K'.2⟩)
+      ((qcohQuotientEquiv T).apply_symm_apply
+        ⟨K'.val, isQuasicoherent_of_mem_families T K'.property⟩)
     exact h)
 
 /-- The member of `families` that `properlySupportedQuotientsEquiv` assigns to `K` is
 `schemeSubobject T K`. -/
 theorem properlySupportedQuotientsEquiv_apply_coe
     (K : (quotSituation B n r).properlySupportedQuotients T) :
-    (properlySupportedQuotientsEquiv T K).1 = schemeSubobject T K.1 :=
+    (properlySupportedQuotientsEquiv T K).val = schemeSubobject T K.val :=
   rfl
 
 end TestScheme
@@ -165,7 +166,7 @@ canonical test scheme: the morphism to the base it lies over is unique. -/
 def quotFamilyOverEquivProperlySupported (T : BigFppfOver B integerBase B.contains_integerBase) :
     Space.QuotFamilyOver (quotSituation B n r) T ≃
       (quotSituation B n r).properlySupportedQuotients (siteTestScheme T) :=
-  (Equiv.ofBijective (fun K => (⟨schemeSpaceMap (toSiteBase B T), K.1, K.2⟩ :
+  (Equiv.ofBijective (fun K => (⟨schemeSpaceMap (toSiteBase B T), K.val, K.property⟩ :
       Space.QuotFamilyOver (quotSituation B n r) T)) ⟨fun a b h => by
         injection h with h1 h2
         exact Subtype.ext h2, by

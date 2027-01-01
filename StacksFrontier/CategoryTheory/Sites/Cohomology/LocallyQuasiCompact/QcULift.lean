@@ -46,7 +46,7 @@ def germSectionsPresheafULiftIso (F : Sheaf (Opens.grothendieckTopology X.obj) (
         ((sheafCompose (Opens.grothendieckTopology X.obj) uliftFunctor.{u + 1, u}).obj F) ≅
       germSectionsPresheaf.{u, w, u} S X F ⋙ uliftFunctor.{u + 1, u} :=
   NatIso.ofComponents
-    (fun _ => ((GermPullback.sectionsULiftEquiv F.1 ⊤).symm.trans Equiv.ulift.symm).toIso)
+    (fun _ => ((GermPullback.sectionsULiftEquiv F.obj ⊤).symm.trans Equiv.ulift.symm).toIso)
     (fun {_ _} _ => ConcreteCategory.hom_ext _ _ fun _ => rfl)
 
 /-- `π_X^{-1}` commutes with lifting the universe: for a sheaf of sets `F` on the space of `X`,

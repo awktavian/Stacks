@@ -210,7 +210,7 @@ public theorem nonempty_underFiber_of_satisfiesRSStar
     ∀ (x : p.Fiber (ι.obj V)) (y : p.Fiber (ι.obj W))
       (_ : (c.pullbackFunctor (ι.map f)).obj x ≅ (c.pullbackFunctor (ι.map g)).obj y)
       (ν : ι.obj V ⟶ ι.obj Z) (_ : ι.map i = ν),
-      Nonempty ((Under.post p).Fiber (Under.mk (eqToHom x.2 ≫ ν))) := by
+      Nonempty ((Under.post p).Fiber (Under.mk (eqToHom x.property ≫ ν))) := by
   let : p.IsFibered := hp.isFibered
   rintro c ι x y e ν rfl
   obtain ⟨z, ex, -, -⟩ :=

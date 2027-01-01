@@ -167,16 +167,17 @@ public theorem gradeComponent_map {M N : GradedModuleCat.{u, v, w} 𝒮} (f : M 
   push_cast
   by_cases hj : j ∈ (DirectSum.decompose M.grade x).support
   · rw [Finset.sum_eq_single_of_mem j hj (fun i _ hij =>
-      gradeComponent_of_mem_ne 𝒮 (f.map_grade i _ ((DirectSum.decompose M.grade x) i).2) hij)]
+      gradeComponent_of_mem_ne 𝒮
+          (f.map_grade i _ ((DirectSum.decompose M.grade x) i).property) hij)]
     exact gradeComponent_of_mem_same 𝒮
-      (f.map_grade j _ ((DirectSum.decompose M.grade x) j).2)
+      (f.map_grade j _ ((DirectSum.decompose M.grade x) j).property)
   · have hzero : ((DirectSum.decompose M.grade x) j : M.carrier) = 0 := by
       rw [DFinsupp.notMem_support_iff.1 hj]
       rfl
     have hne : ∀ i ∈ (DirectSum.decompose M.grade x).support, i ≠ j :=
       fun i hi h => hj (by rw [← h]; exact hi)
     rw [Finset.sum_eq_zero (fun i hi => gradeComponent_of_mem_ne 𝒮
-      (f.map_grade i _ ((DirectSum.decompose M.grade x) i).2) (hne i hi))]
+      (f.map_grade i _ ((DirectSum.decompose M.grade x) i).property) (hne i hi))]
     simp [gradeComponent_apply, hzero]
 
 /-- **Stacks 0BXE.** A homogeneous element `x` of degree `i` of a graded `A`-module is
@@ -224,10 +225,10 @@ public theorem gradeComponent_smul_eq_zero {M : GradedModuleCat.{u, v, w} 𝒮} 
   refine Finset.sum_eq_zero fun k _ => ?_
   by_cases hk : (k : ℤ) + i = j
   · have hk0 : 0 < k := by omega
-    rw [hkill k hk0 hk _ (DirectSum.decompose 𝒮 r k).2]
+    rw [hkill k hk0 hk _ (DirectSum.decompose 𝒮 r k).property]
     simp
   · exact gradeComponent_of_mem_ne 𝒮
-      (SetLike.GradedSMul.smul_mem (DirectSum.decompose 𝒮 r k).2 hx) hk
+      (SetLike.GradedSMul.smul_mem (DirectSum.decompose 𝒮 r k).property hx) hk
 
 /-- An irrelevant *finitely generated* graded module vanishes in all large degrees divisible
 by `d`. This is the half of the source's parenthetical identification that uses finite
@@ -244,7 +245,7 @@ public theorem gradeEventuallyZero_of_isIrrelevant {d : ℕ} (hd : 0 < d)
     intro p hp
     simp only [hG, Finset.mem_biUnion, Finset.mem_image] at hp
     obtain ⟨y, -, i, -, rfl⟩ := hp
-    exact ((DirectSum.decompose M.grade y) i).2
+    exact ((DirectSum.decompose M.grade y) i).property
   have hspan : Submodule.span S
       ((G.image Prod.snd : Finset M.carrier) : Set M.carrier) = ⊤ := by
     refine le_antisymm le_top ?_
@@ -325,7 +326,7 @@ public theorem isIrrelevant_of_exact {d : ℕ} (hd : 0 < d)
     eq_zero_of_mem_grade_eq_bot 𝒮 (hN₂ n hn2) (g.map_grade _ y hy)
   obtain ⟨x, hx⟩ := hexact y hgy
   have hxc : (gradeComponent 𝒮 L ((n : ℤ) * d) x : L.carrier) = 0 :=
-    eq_zero_of_mem_grade_eq_bot 𝒮 (hN₁ n hn1) (gradeComponent 𝒮 L ((n : ℤ) * d) x).2
+    eq_zero_of_mem_grade_eq_bot 𝒮 (hN₁ n hn1) (gradeComponent 𝒮 L ((n : ℤ) * d) x).property
   have hyc : y = f.toLinearMap (gradeComponent 𝒮 L ((n : ℤ) * d) x : L.carrier) := by
     rw [← gradeComponent_map 𝒮 f, hx, gradeComponent_of_mem_same 𝒮 hy]
   rw [hxc, map_zero] at hyc

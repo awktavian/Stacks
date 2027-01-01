@@ -46,11 +46,11 @@ include e
 functor of an equivalence over `𝒞`. -/
 @[implicit_reducible]
 def fiberMap {U : 𝒞} (x : 𝒳.p.Fiber U) : 𝒴.p.Fiber U :=
-  ⟨e.functor.obj x.1, (e.functor.w_obj x.1).trans x.2⟩
+  ⟨e.functor.obj x.val, (e.functor.w_obj x.val).trans x.property⟩
 
 /-- The underlying object of `𝒴` of `e.fiberMap x` is the image of `x` under `e.functor`. -/
 @[simp]
-lemma fiberMap_val {U : 𝒞} (x : 𝒳.p.Fiber U) : (e.fiberMap x).1 = e.functor.obj x.1 := rfl
+lemma fiberMap_val {U : 𝒞} (x : 𝒳.p.Fiber U) : (e.fiberMap x).val = e.functor.obj x.val := rfl
 
 /-- The forward functor of an equivalence over `𝒞` read fibrewise: the functor from the fibre of
 `𝒳` over `U` to the fibre of `𝒴` over `U` given on objects by `fiberMap`. -/

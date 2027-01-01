@@ -92,7 +92,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- A chart projection of the zero section of the direct image of the structure sheaf is
 zero. -/
-theorem chartProjection_ringZeroObj (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem chartProjection_ringZeroObj (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     (chartProjection B S hS f V j).app (structureSetSheaf B S hS X)
         (ringZeroObj (structureRingSheaf B S hS X) (directImageSections B S hS f V)) = 0 :=
@@ -102,19 +102,19 @@ theorem chartProjection_ringZeroObj (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
 
 /-- The comparison of the direct image with its right Kan extension form is injective on
 sections: it is an isomorphism of sheaves of sets. -/
-theorem injective_smallEtaleDirectImageRanIso_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+theorem injective_smallEtaleDirectImageRanIso_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     Function.Injective
-      (((pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+      (((pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
         (structureRingSheaf B S hS X)
         (smallEtaleDirectImageRanIso B S hS f).inv).hom.app (op V)).hom) :=
-  ((isIso_iff_bijective ((sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).map
+  ((isIso_iff_bijective ((sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).map
     ((smallEtaleDirectImageRanIso B S hS f).inv.app
       (structureSetSheaf B S hS X)))).1 inferInstance).1
 
 /-- The structure map on sections over an étale chart `V` of `Y` kills a regular function
 exactly when every chartwise pullback of that function vanishes: the sections of the direct
 image over `V` are the limit of the sections over the charts of `X` above `X ×_Y V`. -/
-theorem structureMapApp_eq_zero_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem structureMapApp_eq_zero_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (a : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
     structureMapApp B S hS f V a =
         ringZeroObj (structureRingSheaf B S hS X) (directImageSections B S hS f V) ↔
@@ -128,7 +128,7 @@ theorem structureMapApp_eq_zero_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
 /-- **The kernel of the structure map of Stacks 03G8, chartwise.** A regular function on an
 étale scheme chart `V` of `Y` lies in the kernel of `f♯ : 𝒪_Y ⟶ f_*𝒪_X` over `V` exactly when
 its pullback to every étale scheme chart of `X` above `X ×_Y V` vanishes. -/
-theorem mem_ker_structureSharp_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem mem_ker_structureSharp_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (a : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
     a ∈ RingHom.ker ((structureSharp B S hS f).hom.app (op V)).hom ↔
       ∀ j, a ∈ RingHom.ker (chartPullbackRingHom B S hS f V j) := by
@@ -140,7 +140,7 @@ theorem mem_ker_structureSharp_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
 /-- A function vanishing on the distinguished chart vanishes on every chart of `X` above
 `X ×_Y V`, since its pullback there factors through the distinguished chart. -/
 theorem ker_chartBaseChangeArrow_le (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     RingHom.ker (chartPullbackRingHom B S hS f V (chartBaseChangeArrow B S hS f hf V)) ≤
       RingHom.ker (chartPullbackRingHom B S hS f V j) := by
@@ -148,7 +148,7 @@ theorem ker_chartBaseChangeArrow_le (f : X ⟶ Y)
   rw [RingHom.mem_ker] at ha ⊢
   refine (congrArg (fun g ↦ g a) (chartPullback_comp B S hS f V
     (chartBaseChangeArrowHom B S hS f hf V j))).trans ?_
-  show ((structureRingSheaf B S hS X).obj.map
+  change ((structureRingSheaf B S hS X).obj.map
       (chartBaseChangeArrowHom B S hS f hf V j).right).hom
       (chartPullbackRingHom B S hS f V (chartBaseChangeArrow B S hS f hf V) a) = 0
   rw [ha, map_zero]
@@ -158,7 +158,7 @@ theorem ker_chartBaseChangeArrow_le (f : X ⟶ Y)
 is the kernel of pullback of regular functions along the cartesian projection
 `X ×_Y V ⟶ V`. -/
 theorem ker_structureSharp_eq (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     RingHom.ker ((structureSharp B S hS f).hom.app (op V)).hom =
       RingHom.ker (chartPullbackRingHom B S hS f V (chartBaseChangeArrow B S hS f hf V)) :=
   le_antisymm (fun a ha ↦ (mem_ker_structureSharp_iff B S hS f V a).1 ha _)
@@ -168,9 +168,9 @@ theorem ker_structureSharp_eq (f : X ⟶ Y)
 /-- Pullback of regular functions to the distinguished chart is pullback along the cartesian
 projection, as a homomorphism of the rings of global sections of schemes. -/
 theorem chartPullbackRingHom_chartBaseChangeArrow (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     chartPullbackRingHom B S hS f V (chartBaseChangeArrow B S hS f hf V) =
-      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op).hom :=
+      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op).hom :=
   congrArg (fun m ↦ (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map m).op).hom)
     (chartBaseChangeMap_chartBaseChangeArrow B S hS f hf V)
 
@@ -184,14 +184,15 @@ section DefiningIdeal
 the defining ideal of a closed subspace `Z` is the kernel of pullback of regular functions
 along the closed immersion of schemes `Z ×_X U ⟶ U`. -/
 theorem definingIdealAt_eq_ker (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj) :
     definingIdealAt B S hS X Z (op U) =
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (Z.2.2.rep.snd U.1.hom)).op).hom := by
+        (Z.property.2.rep.snd U.obj.hom)).op).hom := by
   rw [show definingIdealAt B S hS X Z (op U) =
-      RingHom.ker ((structureSharp B S hS (ObjectProperty.homMk Z.1.ι :
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).hom.app (op U)).hom from rfl,
-    ker_structureSharp_eq B S hS _ Z.2.2.rep U,
+      RingHom.ker ((structureSharp B S hS (ObjectProperty.homMk Z.val.ι :
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).hom.app (op U)).hom
+            from rfl,
+    ker_structureSharp_eq B S hS _ Z.property.2.rep U,
     chartPullbackRingHom_chartBaseChangeArrow]
   rfl
 
@@ -210,19 +211,20 @@ ideal on every étale scheme chart: the closed immersion `Z ×_X U ⟶ U` factor
 `W ×_X U ⟶ U`, so pullback of regular functions along the latter kills no more than pullback
 along the former. -/
 theorem definingIdealAt_antitone (X : AlgebraicSpaces B S hS)
-    (Z W : ClosedSubspaces B S hS X.1) (hZW : Z.1 ≤ W.1) (U : SmallEtale B S hS X.1) :
+    (Z W : ClosedSubspaces B S hS X.obj) (hZW : Z.val ≤ W.val) (U : SmallEtale B S hS X.obj) :
     definingIdealAt B S hS X W (op U) ≤ definingIdealAt B S hS X Z (op U) := by
   rw [definingIdealAt_eq_ker, definingIdealAt_eq_ker]
-  have hcond : (Z.2.2.rep.fst U.1.hom ≫ Subfunctor.homOfLe hZW) ≫ W.1.ι =
-      yoneda.map (Z.2.2.rep.snd U.1.hom) ≫ U.1.hom := by
+  have hcond : (Z.property.2.rep.fst U.obj.hom ≫ Subfunctor.homOfLe hZW) ≫ W.val.ι =
+      yoneda.map (Z.property.2.rep.snd U.obj.hom) ≫ U.obj.hom := by
     rw [Category.assoc, Subfunctor.homOfLe_ι]
-    exact Z.2.2.rep.w U.1.hom
-  refine le_of_le_of_eq (ker_le_ker_comp B S hS (W.2.2.rep.lift
-      (Z.2.2.rep.fst U.1.hom ≫ Subfunctor.homOfLe hZW) (Z.2.2.rep.snd U.1.hom) hcond)
-      (W.2.2.rep.snd U.1.hom))
+    exact Z.property.2.rep.w U.obj.hom
+  refine le_of_le_of_eq (ker_le_ker_comp B S hS (W.property.2.rep.lift
+      (Z.property.2.rep.fst U.obj.hom ≫ Subfunctor.homOfLe hZW)
+          (Z.property.2.rep.snd U.obj.hom) hcond)
+      (W.property.2.rep.snd U.obj.hom))
     (congrArg (fun t ↦ RingHom.ker
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map t).op).hom)
-      (W.2.2.rep.lift_snd _ _ hcond))
+      (W.property.2.rep.lift_snd _ _ hcond))
 
 end DefiningIdeal
 

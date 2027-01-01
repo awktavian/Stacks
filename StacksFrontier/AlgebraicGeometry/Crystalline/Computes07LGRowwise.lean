@@ -44,8 +44,8 @@ Three things come for free with it.
 
 Exactly those of `...SmallSite.computes07LG_of_doubleComplex`, with `hrows` replaced.  **No tag
 attribute is placed**: this is a reduction with named hypotheses, and [Stacks, Tag 07LG] is
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`SmallSite/CrystalDeRhamComputesCohomology.lean`.  See the module documentation of
+`...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`SmallSite/CrystalDeRhamDerived07LG.lean`.  See the module documentation of
 `Computes07LGFromDoubleComplex.lean` for what each hypothesis is and why.
 
 ## Main result
@@ -58,6 +58,13 @@ attribute is placed**: this is a reduction with named hypotheses, and [Stacks, T
 * [Stacks Project, Proposition 60.21.3, Tag 07LG](https://stacks.math.columbia.edu/tag/07LG)
 * [Stacks Project, Lemma 60.21.2, Tag 07LD](https://stacks.math.columbia.edu/tag/07LD)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 
@@ -101,7 +108,7 @@ negative integer, both sides vanishing there.
 
 Every other hypothesis is kept verbatim; see the module documentation of
 `Computes07LGFromDoubleComplex.lean` for what each one is.  **No tag attribute is placed** on this
-reduction; [Stacks, Tag 07LG] is `...SmallSite.crystalPairDeRhamComplex_computesCohomology`. -/
+reduction; [Stacks, Tag 07LG] is `...SmallSite.crystalPairDeRhamDerivedPlusIso`. -/
 public theorem computes07LG_of_doubleComplex_rowwise
     (K : ∀ F : SheafOfModules.{u} (structureSheaf S), F.IsQuasicoherentOnSite →
       CochainComplex (CosimplicialObject AddCommGrpCat.{u + 1}) ℕ)
@@ -121,15 +128,15 @@ public theorem computes07LG_of_doubleComplex_rowwise
             (hsq F hF)).homology j) ≅
         ((cosimplicialDoubleComplexFunctor.obj (K F hF)).flip.X 0).homology (j : ℤ)))
     (hcolumn0 : ∀ (F : SheafOfModules.{u} (structureSheaf S)) (hF : F.IsQuasicoherentOnSite),
-      IsCrystalLevelQuotient (wholeSpaceSystem S hp) (abelianSheaf F).val
+      IsCrystalLevelQuotient (wholeSpaceSystem S hp) (abelianSheaf F).obj
           (wholeSpaceLevelExponent hp) →
         ∀ j : ℕ, Nonempty (((alternatingCofaceMapComplex AddCommGrpCat.{u + 1}).obj
             ((K F hF).X 0)).homology j ≅
           (sectionsComplex (wholeSpaceSystem S hp) (abelianSheaf F).obj).homology j))
     (hker : ∀ (F : SheafOfModules.{u} (structureSheaf S)) (_hF : F.IsQuasicoherentOnSite)
-      (n e : ℕ) (x : (abelianSheaf F).val.obj
+      (n e : ℕ) (x : (abelianSheaf F).obj.obj
         (op (((wholeSpaceSystem S hp).obj (op ⦋n⦌)).obj (e + 1)))),
-      levelMap (wholeSpaceSystem S hp) (abelianSheaf F).val n e x = 0 →
+      levelMap (wholeSpaceSystem S hp) (abelianSheaf F).obj n e x = 0 →
         ∃ y, x = S.p ^ wholeSpaceLevelExponent hp e • y) :
     Computes07LG S A Dr g Om der p dx wedge deRham hleib hp R h07IT hsq :=
   computes07LG_of_doubleComplex S A Dr g Om der p dx wedge deRham hleib hp R h07IT hsq K hcolumns

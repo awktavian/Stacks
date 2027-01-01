@@ -432,11 +432,11 @@ of `c` factors through any strongly cartesian morphism over `c` with the same co
 equalizes them too, and the base change is pinned down by its composite with the chosen lift. -/
 theorem pullbackFiberHom_eq_of_comp_eq {𝒳 : Type u₃} [Category.{v} 𝒳] {p : 𝒳 ⥤ 𝒞}
     [p.IsFibered] {U : 𝒞} {A Bo : p.Fiber U} (n₁ n₂ : A ⟶ Bo) {W : 𝒞} (c : W ⟶ U) {w : 𝒳}
-    (Λ : w ⟶ A.1) (hΛ : p.IsStronglyCartesian c Λ)
+    (Λ : w ⟶ A.val) (hΛ : p.IsStronglyCartesian c Λ)
     (hc : Λ ≫ Fiber.fiberInclusion.map n₁ = Λ ≫ Fiber.fiberInclusion.map n₂) :
     pullbackFiberHom n₁ c = pullbackFiberHom n₂ c := by
-  have hpm : p.IsStronglyCartesian c (IsPreFibered.pullbackMap A.2 c) := by
-    have := IsPreFibered.pullbackMap.IsCartesian A.2 c
+  have hpm : p.IsStronglyCartesian c (IsPreFibered.pullbackMap A.property c) := by
+    have := IsPreFibered.pullbackMap.IsCartesian A.property c
     infer_instance
   obtain ⟨ι, -, -, hfac⟩ := exists_isIso_comp_eq_of_isStronglyCartesian hΛ hpm
   refine (pullbackFiberHom_uniq n₁ c (pullbackFiberHom n₂ c) ?_).symm

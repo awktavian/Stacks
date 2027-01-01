@@ -83,7 +83,7 @@ of that point contained in the locus, since every point of `U` is witnessed by t
 theorem isOpen_ampleLocus (pow : ℤ → X.Modules) : IsOpen (ampleLocus pow) := by
   rw [isOpen_iff_forall_mem_open]
   rintro y ⟨n, hn, s, U, hU, hyU, haff⟩
-  exact ⟨(U : Set X), fun z hz => ⟨n, hn, s, U, hU, hz, haff⟩, U.2, hyU⟩
+  exact ⟨(U : Set X), fun z hz => ⟨n, hn, s, U, hU, hz, haff⟩, U.is_open', hyU⟩
 
 /-- **The reduction to closed points.** On a quasi-compact scheme, a set which is open and
 contains every closed point is the whole space: its complement is closed, so a nonempty

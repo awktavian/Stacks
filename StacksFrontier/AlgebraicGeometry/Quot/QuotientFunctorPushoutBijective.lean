@@ -28,8 +28,6 @@ locally of finite presentation, so is the natural map for `Q^{fp}_{F/X/B}`.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 universe u
@@ -62,6 +60,30 @@ def finitePresentationQuotientsPushoutMap :
     rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp,
       D.pushout_w i f g h hpo]⟩
 
+/-- The action of `Q^{fp}_{F/X/Y}` on a morphism `m` of `(Sch/Y)ᵒᵖ` is pullback of quotients
+along `m.unop`. -/
+theorem finitePresentationQuotientsFunctor_map_val {T T' : (SchemesOver D.Y)ᵒᵖ} (m : T ⟶ T')
+    (K : D.finitePresentationQuotientsFunctor.obj T) :
+    (D.finitePresentationQuotientsFunctor.map m K : D.finitePresentationQuotients T'.unop).val =
+      D.quotientPullback m.unop K.val :=
+  rfl
+
+/-- The component at `Y` of `finitePresentationQuotientsPushoutMap` is the pullback of quotients
+along `h : Y ⟶ Y'`. -/
+theorem finitePresentationQuotientsPushoutMap_val_fst_val
+    (K : D.finitePresentationQuotientsFunctor.obj (op Y')) :
+    ((D.finitePresentationQuotientsPushoutMap i f g h hpo K).val.1 :
+      D.finitePresentationQuotients Y₀).val = D.quotientPullback h K.val :=
+  D.finitePresentationQuotientsFunctor_map_val h.op K
+
+/-- The component at `Z'` of `finitePresentationQuotientsPushoutMap` is the pullback of
+quotients along `g : Z' ⟶ Y'`. -/
+theorem finitePresentationQuotientsPushoutMap_val_snd_val
+    (K : D.finitePresentationQuotientsFunctor.obj (op Y')) :
+    ((D.finitePresentationQuotientsPushoutMap i f g h hpo K).val.2 :
+      D.finitePresentationQuotients Z').val = D.quotientPullback g K.val :=
+  D.finitePresentationQuotientsFunctor_map_val g.op K
+
 include hpo hi hf in
 /-- **Stacks 08IW**, for `Q_{F/X/B}`: for a pushout `Y' = Y ⊔_Z Z'` of schemes over `B` along a
 thickening `Z ⟶ Z'` and an affine morphism `Z ⟶ Y`, the natural map
@@ -81,16 +103,24 @@ theorem finitePresentationQuotientsPushoutMap_bijective
     (hlfp : IsLocallyOfFinitePresentation B S hS D.f.hom) :
     Function.Bijective (D.finitePresentationQuotientsPushoutMap i f g h hpo) := by
   refine ⟨fun K₁ K₂ he => ?_, ?_⟩
-  · have h₁ := congrArg (fun p => (p.1.1 : D.finitePresentationQuotients Y₀).1) he
-    have h₂ := congrArg (fun p => (p.1.2 : D.finitePresentationQuotients Z').1) he
+  · have h₁ := congrArg (fun p => (p.val.1 : D.finitePresentationQuotients Y₀).val) he
+    have h₂ := congrArg (fun p => (p.val.2 : D.finitePresentationQuotients Z').val) he
+    rw [finitePresentationQuotientsPushoutMap_val_fst_val,
+      finitePresentationQuotientsPushoutMap_val_fst_val] at h₁
+    rw [finitePresentationQuotientsPushoutMap_val_snd_val,
+      finitePresentationQuotientsPushoutMap_val_snd_val] at h₂
     exact Subtype.ext (le_antisymm
-      (D.le_of_quotientPullback_eq i f g h hpo hi hf K₁.1 K₂.1 K₂.2.1 h₁ h₂)
-      (D.le_of_quotientPullback_eq i f g h hpo hi hf K₂.1 K₁.1 K₁.2.1 h₁.symm h₂.symm))
+      (D.le_of_quotientPullback_eq i f g h hpo hi hf K₁.val K₂.val K₂.property.1 h₁ h₂)
+      (D.le_of_quotientPullback_eq i f g h hpo hi hf K₂.val K₁.val K₁.property.1 h₁.symm h₂.symm))
   · rintro ⟨⟨KY, KZ⟩, hKK⟩
-    obtain ⟨K, hK, h₁, h₂, hfp⟩ := D.exists_quotientPullback_eq i f g h hpo hi hf KY.1 KZ.1
-      KY.2.1 KZ.2.1 (congrArg Subtype.val hKK)
-    exact ⟨⟨K, hK, hfp hlfp KY.2.2 KZ.2.2⟩,
-      Subtype.ext (Prod.ext (Subtype.ext h₁) (Subtype.ext h₂))⟩
+    have heq := congrArg Subtype.val hKK
+    rw [finitePresentationQuotientsFunctor_map_val, finitePresentationQuotientsFunctor_map_val,
+      Quiver.Hom.unop_op, Quiver.Hom.unop_op] at heq
+    obtain ⟨K, hK, h₁, h₂, hfp⟩ := D.exists_quotientPullback_eq i f g h hpo hi hf KY.val KZ.val
+      KY.property.1 KZ.property.1 heq
+    exact ⟨⟨K, hK, hfp hlfp KY.property.2 KZ.property.2⟩, Subtype.ext (Prod.ext
+      (Subtype.ext ((D.finitePresentationQuotientsPushoutMap_val_fst_val i f g h hpo _).trans h₁))
+      (Subtype.ext ((D.finitePresentationQuotientsPushoutMap_val_snd_val i f g h hpo _).trans h₂)))⟩
 
 end QuotientSituation
 

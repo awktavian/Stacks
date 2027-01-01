@@ -69,7 +69,7 @@ Read on `X ×_S ℙ¹_S` this intersection has the same underlying closed set as
 of `W`, an effective Cartier divisor on `W` by Tag 02S4, whose delta-dimension drops by one. -/
 theorem schemeDeltaDimension_sup_ker_zeroSection_le [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection p)) :
     schemeDeltaDimension C ((W ⊔ (zeroSection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt) := by
@@ -82,7 +82,7 @@ theorem schemeDeltaDimension_sup_ker_zeroSection_le [IsIntegral W.subscheme] {k 
 `Stacks.Chow.schemeDeltaDimension_sup_ker_zeroSection_le`. -/
 theorem schemeDeltaDimension_sup_ker_infinitySection_le [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p)) :
     schemeDeltaDimension C ((W ⊔ (infinitySection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt) := by

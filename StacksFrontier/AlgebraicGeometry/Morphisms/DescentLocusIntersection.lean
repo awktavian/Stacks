@@ -176,7 +176,7 @@ private theorem DescendsFromBase.exists_opens_forall_isFreeAlong {ι : Type*} [F
     {w : W ⟶ S} (h : ∀ k, DescendsFromBase (g k) (M k) w) (w₀ : W) :
     ∃ (V : W.Opens) (n : ι → ℕ), w₀ ∈ V ∧ ∀ k, IsFreeAlong (g k) (M k) (V.ι ≫ w) (n k) := by
   choose Vk hVk n hn using fun k => (h k).exists_isFreeAlong (g k) (M k) w₀
-  let V : W.Opens := ⟨⋂ k, (Vk k : Set W), isOpen_iInter_of_finite fun k => (Vk k).2⟩
+  let V : W.Opens := ⟨⋂ k, (Vk k : Set W), isOpen_iInter_of_finite fun k => (Vk k).is_open'⟩
   refine ⟨V, n, Set.mem_iInter.2 hVk, fun k => ?_⟩
   have := (hn k).comp (g k) (M k) (W.homOfLE (show V ≤ Vk k from Set.iInter_subset _ k))
   rwa [← Category.assoc, Scheme.homOfLE_ι] at this

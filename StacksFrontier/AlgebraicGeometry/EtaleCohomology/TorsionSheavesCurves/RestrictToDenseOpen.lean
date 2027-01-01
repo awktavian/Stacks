@@ -116,6 +116,10 @@ Vanishing is spelled `Subsingleton`, matching Mathlib's `CategoryTheory.Sheaf.H`
 * [Stacks Project, Tag 03QP](https://stacks.math.columbia.edu/tag/03QP)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits
@@ -227,15 +231,12 @@ variable {X : Scheme.{u}}
 /-- `Stacks.EtaleCohomology.subsingleton_sheafCohomology_X₁_of_shortExact_of_two_le` on the small
 étale site of a scheme, at the coefficient universe `AddCommGrpCat.{max (u + 1) v}` in which étale
 cohomology of a scheme in `Scheme.{u}` is computed. The coefficient-universe side condition of the
-site-generic statement is discharged by name rather than by instance search, for the reason
-recorded on
-`Stacks.EtaleCohomology.subsingleton_etaleCohomology_of_shortExact_of_isPrimePowerTorsion'`. -/
+site-generic statement is the instance `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`.
+-/
 theorem subsingleton_etaleCohomology_X₁_of_shortExact (hS : S.ShortExact)
     (hpos : ∀ q : ℕ, 0 < q → Subsingleton (Sheaf.H.{w, max (u + 1) v} S.X₃ q)) (q : ℕ)
     (hq : 2 ≤ q) (h₂ : Subsingleton (Sheaf.H.{w, max (u + 1) v} S.X₂ q)) :
     Subsingleton (Sheaf.H.{w, max (u + 1) v} S.X₁ q) :=
-  let : HasSheafify X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
-    Scheme.hasSheafify_smallEtaleTopology X
   subsingleton_sheafCohomology_X₁_of_shortExact_of_two_le hS hpos q hq h₂
 
 /-- `Stacks.EtaleCohomology.finite_sheafCohomology_X₁_of_shortExact_of_acyclic` on the small étale
@@ -245,8 +246,6 @@ theorem finite_etaleCohomology_X₁_of_shortExact (hS : S.ShortExact)
     (hpos : ∀ q : ℕ, 0 < q → Subsingleton (Sheaf.H.{w, max (u + 1) v} S.X₃ q)) (q : ℕ)
     (h₂ : Finite (Sheaf.H.{w, max (u + 1) v} S.X₂ q)) :
     Finite (Sheaf.H.{w, max (u + 1) v} S.X₁ q) :=
-  let : HasSheafify X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
-    Scheme.hasSheafify_smallEtaleTopology X
   finite_sheafCohomology_X₁_of_shortExact_of_acyclic hS hfinite hpos q h₂
 
 end SmallEtaleSite

@@ -155,7 +155,7 @@ theorem exists_representsOn_chart (n : ℕ)
     let W' : D.S.Opens := c.V.ι ''ᵁ O
     have hW'V : W' ≤ c.V := by
       rintro _ ⟨v, -, rfl⟩
-      exact v.2
+      exact v.property
     have hmemW' : ∀ v : c.V.toScheme, c.V.ι v ∈ W' ↔ v ∉ Set.range ic.base := by
       intro v
       constructor
@@ -173,7 +173,7 @@ theorem exists_representsOn_chart (n : ℕ)
         obtain ⟨b, hb⟩ := (hrep _ a').mp h
         let pt := IsLocalRing.closedPoint (D.S.residueField s)
         have hpt : c.V.ι (a' pt) = s := by
-          show (a' ≫ c.V.ι).base pt = s
+          change (a' ≫ c.V.ι).base pt = s
           rw [ha']; exact Scheme.fromSpecResidueField_apply _ _
         obtain ⟨v, hv, hvs⟩ := hs
         have : v = a' pt := c.V.ι.isOpenEmbedding.injective (hvs.trans hpt.symm)
@@ -185,7 +185,7 @@ theorem exists_representsOn_chart (n : ℕ)
     refine ⟨Z', i', hrep'.of_le hW'V fun T a ha hP ↦ ?_, fun hF ↦ ?_⟩
     · rintro _ ⟨t, rfl⟩
       obtain ⟨a', rfl⟩ := c.exists_lift a ha
-      show c.V.ι (a' t) ∈ W'
+      change c.V.ι (a' t) ∈ W'
       rw [hmemW']
       rintro ⟨w, hw⟩
       obtain ⟨z, hz, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := a') (g := ic) t w hw.symm
@@ -225,14 +225,14 @@ theorem exists_representsOn_chart (n : ℕ)
         have : x ∈ ((U ⊓ W' : D.S.Opens) : Set D.S) := by
           rw [htU]; exact Set.mem_biUnion hA hx
         exact this
-      exact hqc' hF A (hAle.trans inf_le_right) A.2
+      exact hqc' hF A (hAle.trans inf_le_right) A.property
   · -- at the chart's rank: the closed stratum of Theorem 05PF
     subst heq
     refine ⟨Zc, ic ≫ c.V.ι, ⟨inferInstance, ?_, fun T a ha ↦ ?_⟩, fun _ ↦ ?_⟩
     · rintro _ ⟨z, rfl⟩
-      exact (ic z).2
+      exact (ic z).property
     · obtain ⟨a', rfl⟩ := c.exists_lift a ha
-      show D.Condition c.n (Over.mk (a' ≫ c.V.ι)) ↔ _
+      change D.Condition c.n (Over.mk (a' ≫ c.V.ι)) ↔ _
       rw [hrep]
       constructor
       · rintro ⟨b, hb⟩; exact ⟨b, by rw [← hb, Category.assoc]⟩
@@ -278,11 +278,11 @@ theorem exists_representsOn_of_rankBound
   induction n using Nat.strong_induction_on with
   | _ n IH =>
   intro W hW p
-  have hc : ∀ s : W, ∃ c : D.Chart, s.1 ∈ c.V ∧ c.V ≤ W ∧ c.n ≤ n := by
+  have hc : ∀ s : W, ∃ c : D.Chart, s.val ∈ c.V ∧ c.V ≤ W ∧ c.n ≤ n := by
     intro s
-    obtain ⟨q, hq⟩ := hexists s.1
-    obtain ⟨c, hsc, hcW, hcq⟩ := hchart s.1 W s.2 q hq
-    exact ⟨c, hsc, hcW, hcq ▸ hW s.1 s.2 q hq⟩
+    obtain ⟨q, hq⟩ := hexists s.val
+    obtain ⟨c, hsc, hcW, hcq⟩ := hchart s.val W s.property q hq
+    exact ⟨c, hsc, hcW, hcq ▸ hW s.val s.property q hq⟩
   choose c hsc hcW hcn using hc
   have hloc := fun s ↦ D.exists_representsOn_chart n IH (c s) (hcn s) p
   choose Z i hrep hqc using hloc

@@ -147,12 +147,12 @@ restriction are those of the given derivation; the vanishing on the new base is 
 The restriction is `PresheafOfModules.pushforward` along the identity comparison of the
 coefficient rings, which is the shape in which a transport along an equivalence of sites that
 matches the two structure sheaves appears. -/
-noncomputable def Derivation.pushforwardOfId (d : M.Derivation' φ₀)
+noncomputable def Derivation.pushforwardOfId (d : PresheafOfModulesOfCommRing.Derivation' M φ₀)
     {Base : Cᵒᵖ ⥤ CommRingCat.{u}} (φ : Base ⟶ F.op ⋙ R)
     (hφ : ∀ (X : Cᵒᵖ) (a : Base.obj X),
       d.d (X := F.op.obj X) ((φ.app X).hom a) = 0) :
-    ((PresheafOfModules.pushforward
-        (𝟙 ((F.op ⋙ R) ⋙ forget₂ CommRingCat.{u} RingCat.{u}))).obj M).Derivation' φ where
+    PresheafOfModulesOfCommRing.Derivation' ((PresheafOfModules.pushforward
+        (𝟙 ((F.op ⋙ R) ⋙ forget₂ CommRingCat.{u} RingCat.{u}))).obj M) φ where
   d {X} := d.d (X := F.op.obj X)
   d_mul {_X} a b := d.d_mul a b
   d_map {_X _Y} g x := d.d_map (F.op.map g) x
@@ -227,19 +227,19 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- A chart projection of the structure map followed by a direct image is the morphism applied
 to the chartwise pullback of regular functions. -/
 theorem moduleChartProjection_app_structureSharpSet (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    {E : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
+    {E : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
     (δ : structureSetSheaf B S hS X ⟶ E)
     (b : (structureSetSheaf B S hS Y).obj.obj (op V))
     (x : (smallEtaleDirectImage B S hS f ⋙
-      sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj
+      sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj
         (structureSetSheaf B S hS X))
     (hx : (moduleChartProjection B S hS f V j).app (structureSetSheaf B S hS X) x =
       chartPullback B S hS f V j b) :
     (moduleChartProjection B S hS f V j).app E
         ((smallEtaleDirectImage B S hS f ⋙
-            sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).map δ x) =
+            sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).map δ x) =
       δ.hom.app j.right (chartPullback B S hS f V j b) :=
   Eq.trans (Stacks.Sites.natTrans_app_apply (moduleChartProjection B S hS f V j) δ x)
     (congrArg (δ.hom.app j.right) hx)
@@ -254,9 +254,9 @@ direct-image form of the structure map, which
 `AlgebraicGeometry.Space.structureSharpInverseImage_of_structureSharpSetComp` carries back to
 the inverse-image form. -/
 theorem structureSharpInverseImageSet_comp_eq_of_chartPullback (f : X ⟶ Y)
-    {E : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
+    {E : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
     (δ ε : structureSetSheaf B S hS X ⟶ E)
-    (h : ∀ (V : SmallEtale B S hS Y.1)
+    (h : ∀ (V : SmallEtale B S hS Y.obj)
       (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
       (b : (structureSetSheaf B S hS Y).obj.obj (op V)),
       δ.hom.app j.right (chartPullback B S hS f V j b) =
@@ -277,21 +277,21 @@ chartwise pullback of a regular function.**  This is the converse of
 `AlgebraicGeometry.Space.structureSharpInverseImageSet_comp_eq_of_chartPullback`, obtained from
 the same two computations read in the other direction. -/
 theorem chartPullback_eq_of_structureSharpInverseImageSet_comp_eq (f : X ⟶ Y)
-    {E : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
+    {E : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
     (δ ε : structureSetSheaf B S hS X ⟶ E)
     (h : structureSharpInverseImageSet B S hS f ≫ δ =
       structureSharpInverseImageSet B S hS f ≫ ε)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (b : (structureSetSheaf B S hS Y).obj.obj (op V)) :
     δ.hom.app j.right (chartPullback B S hS f V j b) =
       ε.hom.app j.right (chartPullback B S hS f V j b) := by
   have hdi := structureSharpSetComp_of_structureSharpInverseImage B S hS f δ ε h
   have hb : (smallEtaleDirectImage B S hS f ⋙
-        sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).map δ
+        sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).map δ
         ((structureSharpSet B S hS f).hom.app (op V) b) =
       (smallEtaleDirectImage B S hS f ⋙
-        sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).map ε
+        sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).map ε
         ((structureSharpSet B S hS f).hom.app (op V) b) :=
     Stacks.Sites.sheafHom_congr_app hdi (op V) b
   refine Eq.trans (moduleChartProjection_app_structureSharpSet B S hS f V j δ b _
@@ -305,21 +305,21 @@ theorem chartPullback_eq_of_structureSharpInverseImageSet_comp_eq (f : X ⟶ Y)
 /-- The structure morphism of an étale chart of a represented algebraic space, read as a
 morphism of the big fppf site over `S`. -/
 noncomputable def representedChartBase (C : BigFppfOver B S hS)
-    (V : SmallEtale B S hS (schemeSpace C).1) :
-    (SmallEtale.toOver B S hS (schemeSpace C).1).obj V ⟶ C :=
-  yonedaEquiv V.1.hom
+    (V : SmallEtale B S hS (schemeSpace C).obj) :
+    (SmallEtale.toOver B S hS (schemeSpace C).obj).obj V ⟶ C :=
+  yonedaEquiv V.obj.hom
 
 /-- The Yoneda morphism of the structure morphism of a chart is the chart itself. -/
 theorem yoneda_map_representedChartBase (C : BigFppfOver B S hS)
-    (V : SmallEtale B S hS (schemeSpace C).1) :
-    yoneda.map (representedChartBase B S hS C V) = V.1.hom :=
-  CategoryTheory.yoneda_map_yonedaEquiv V.1.hom
+    (V : SmallEtale B S hS (schemeSpace C).obj) :
+    yoneda.map (representedChartBase B S hS C V) = V.obj.hom :=
+  CategoryTheory.yoneda_map_yonedaEquiv V.obj.hom
 
 /-- The structure morphism of a chart of a represented algebraic space is étale on underlying
 schemes: the chart is an object of the small étale site of the representing scheme, under
 `AlgebraicGeometry.Space.representedSmallEtaleEquivalence`. -/
 instance etale_toScheme_representedChartBase (C : BigFppfOver B S hS)
-    (V : SmallEtale B S hS (schemeSpace C).1) :
+    (V : SmallEtale B S hS (schemeSpace C).obj) :
     Etale ((BigFppfOver.toScheme B S hS).map (representedChartBase B S hS C V)) :=
   AlgebraicGeometry.SmallEtale.etale_objHom (associatedBigEtaleSite B)
     C.left.property ((representedSmallEtaleEquivalence B S hS C).functor.obj V)
@@ -331,7 +331,7 @@ the big fppf site.**  Over a represented algebraic space a chart and its structu
 a morphism of the big fppf site, and the commuting triangle of
 `AlgebraicGeometry.Space.chartDiagramOfIndex` is the Yoneda image of this square. -/
 theorem chartBaseChangeMap_comp_representedChartBase
-    (V : SmallEtale B S hS (schemeSpace V').1)
+    (V : SmallEtale B S hS (schemeSpace V').obj)
     (j : StructuredArrow (op (chartBaseChange B S hS (schemeSpaceMap α) V))
       (comparisonFunctor B S hS (schemeSpace U')).op) :
     chartBaseChangeMap B S hS (schemeSpaceMap α) V j ≫ representedChartBase B S hS V' V =
@@ -351,7 +351,7 @@ with the two structure morphisms to the scheme underlying `V'`
 étale over that scheme, so this is
 `AlgebraicGeometry.SmallEtale.associatedDerivation_etaleBase_eq_zero`. -/
 theorem associatedDerivation_chartPullback
-    (V : SmallEtale B S hS (schemeSpace V').1)
+    (V : SmallEtale B S hS (schemeSpace V').obj)
     (j : StructuredArrow (op (chartBaseChange B S hS (schemeSpaceMap α) V))
       (comparisonFunctor B S hS (schemeSpace U')).op)
     (b : (structureSetSheaf B S hS (schemeSpace V')).obj.obj (op V)) :
@@ -402,7 +402,7 @@ noncomputable def representedAssociatedDerivationHom :
 
 /-- The value of `AlgebraicGeometry.Space.representedAssociatedDerivationHom` on a section. -/
 theorem representedAssociatedDerivationHom_app
-    (Z : (SmallEtale B S hS (schemeSpace U').1)ᵒᵖ)
+    (Z : (SmallEtale B S hS (schemeSpace U').obj)ᵒᵖ)
     (a : (structureSetSheaf B S hS (schemeSpace U')).obj.obj Z) :
     (representedAssociatedDerivationHom B S hS α).hom.app Z a =
       (representedAssociatedDerivation B S hS α).d
@@ -425,7 +425,7 @@ theorem structureSharpInverseImageSet_comp_representedAssociatedDerivationHom :
 
 /-- **The canonical derivation `d^a` annihilates the image of `ψ♯ : ψ^{-1}𝒪 ⟶ 𝒪`.** -/
 theorem representedAssociatedDerivation_structureSharpInverseImage
-    (Z : (SmallEtale B S hS (schemeSpace U').1)ᵒᵖ)
+    (Z : (SmallEtale B S hS (schemeSpace U').obj)ᵒᵖ)
     (a : (inverseImageStructureSheaf B S hS (schemeSpaceMap α)).obj.obj Z) :
     (representedAssociatedDerivation B S hS α).d
         (X := op ((representedSmallEtaleEquivalence B S hS U').functor.obj Z.unop))
@@ -436,7 +436,7 @@ theorem representedAssociatedDerivation_structureSharpInverseImage
 /-- **The canonical derivation `d^a` of Stacks 04CS is a `ψ`-derivation of the structure sheaf
 of the small étale site of the represented algebraic space.** -/
 noncomputable def representedUniversalDerivation :
-    (representedRelativeDifferentials B S hS α).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation' (representedRelativeDifferentials B S hS α).val
       (structureSharpInverseImage B S hS (schemeSpaceMap α)).hom :=
   PresheafOfModules.Derivation.pushforwardOfId
     (representedSmallEtaleEquivalence B S hS U').functor
@@ -447,7 +447,7 @@ noncomputable def representedUniversalDerivation :
 /-- The value of the `ψ`-derivation of
 `AlgebraicGeometry.Space.representedUniversalDerivation` is the value of `d^a`. -/
 theorem representedUniversalDerivation_d
-    (Z : (SmallEtale B S hS (schemeSpace U').1)ᵒᵖ)
+    (Z : (SmallEtale B S hS (schemeSpace U').obj)ᵒᵖ)
     (a : (structureSetSheaf B S hS (schemeSpace U')).obj.obj Z) :
     (representedUniversalDerivation B S hS α).d a =
       (representedAssociatedDerivation B S hS α).d
@@ -460,11 +460,11 @@ theorem representedUniversalDerivation_d
 morphism of represented algebraic spaces it induces.**  This is the converse of
 `AlgebraicGeometry.Space.chartBaseChangeMap_comp_representedChartBase`. -/
 noncomputable def representedChartDiagram
-    (Z : SmallEtale B S hS (schemeSpace U').1) (V : SmallEtale B S hS (schemeSpace V').1)
-    (g : (SmallEtale.toOver B S hS (schemeSpace U').1).obj Z ⟶
-      (SmallEtale.toOver B S hS (schemeSpace V').1).obj V)
+    (Z : SmallEtale B S hS (schemeSpace U').obj) (V : SmallEtale B S hS (schemeSpace V').obj)
+    (g : (SmallEtale.toOver B S hS (schemeSpace U').obj).obj Z ⟶
+      (SmallEtale.toOver B S hS (schemeSpace V').obj).obj V)
     (hg : representedChartBase B S hS U' Z ≫ α = g ≫ representedChartBase B S hS V' V) :
-    ChartDiagram B S hS (schemeSpace U').1 (schemeSpace V').1 (schemeSpaceMap α).hom where
+    ChartDiagram B S hS (schemeSpace U').obj (schemeSpace V').obj (schemeSpaceMap α).hom where
   U := Z
   V := V
   g := g
@@ -481,7 +481,7 @@ noncomputable def representedChartDiagram
 of the represented algebraic space `yoneda.obj C`. -/
 noncomputable def representedOpenChart (C : BigFppfOver B S hS)
     (W : ((BigFppfOver.toScheme B S hS).obj C).Opens) :
-    SmallEtale B S hS (schemeSpace C).1 :=
+    SmallEtale B S hS (schemeSpace C).obj :=
   (representedSmallEtaleEquivalence B S hS C).inverse.obj
     ((AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj C) C.left.property).obj W)
@@ -490,7 +490,7 @@ noncomputable def representedOpenChart (C : BigFppfOver B S hS)
 followed by the structure morphism of `C`. -/
 theorem inclusion_map_representedOpenChart_hom (C : BigFppfOver B S hS)
     (W : ((BigFppfOver.toScheme B S hS).obj C).Opens) :
-    B.inclusion.map ((SmallEtale.toOver B S hS (schemeSpace C).1).obj
+    B.inclusion.map ((SmallEtale.toOver B S hS (schemeSpace C).obj).obj
         (representedOpenChart B S hS C W)).hom =
       W.ι ≫ B.inclusion.map C.hom :=
   rfl
@@ -527,10 +527,10 @@ theorem resLE_comp_open_ι_comp (W : ((BigFppfOver.toScheme B S hS).obj V').Open
 `S` between the charts the two opens define. -/
 noncomputable def representedOpenChartMap
     (W : ((BigFppfOver.toScheme B S hS).obj V').Opens) :
-    (SmallEtale.toOver B S hS (schemeSpace U').1).obj
+    (SmallEtale.toOver B S hS (schemeSpace U').obj).obj
         (representedOpenChart B S hS U'
           ((BigFppfOver.toScheme B S hS).map α ⁻¹ᵁ W)) ⟶
-      (SmallEtale.toOver B S hS (schemeSpace V').1).obj (representedOpenChart B S hS V' W) :=
+      (SmallEtale.toOver B S hS (schemeSpace V').obj).obj (representedOpenChart B S hS V' W) :=
   Over.homMk (ObjectProperty.homMk
       (((BigFppfOver.toScheme B S hS).map α).resLE W
         ((BigFppfOver.toScheme B S hS).map α ⁻¹ᵁ W) le_rfl))
@@ -554,7 +554,7 @@ theorem resLE_appTop_topIso_inv {X₀ Y₀ : Scheme.{u}} (f : X₀ ⟶ Y₀) (W 
     ((f.resLE W (f ⁻¹ᵁ W) le_rfl).appTop).hom ((W.topIso.inv).hom b) =
       (((f ⁻¹ᵁ W).topIso.inv).hom ((f.app W).hom b)) := by
   rw [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top, Scheme.Hom.appLE_eq_app]
-  show ((f ⁻¹ᵁ W).topIso.inv).hom ((f.app W).hom ((W.topIso.hom).hom
+  change ((f ⁻¹ᵁ W).topIso.inv).hom ((f.app W).hom ((W.topIso.hom).hom
     ((W.topIso.inv).hom b))) = _
   rw [show (W.topIso.hom).hom ((W.topIso.inv).hom b) = b from
     ConcreteCategory.congr_hom W.topIso.inv_hom_id b]
@@ -571,7 +571,7 @@ diagram out of an open of the scheme of an *arbitrary* chart `W` of the source t
 morphism `w` presenting that chart; that construction lives in a module importing this one, so
 it is not available here. -/
 noncomputable def representedOpenChartDiagram (W : ((BigFppfOver.toScheme B S hS).obj V').Opens) :
-    ChartDiagram B S hS (schemeSpace U').1 (schemeSpace V').1 (schemeSpaceMap α).hom :=
+    ChartDiagram B S hS (schemeSpace U').obj (schemeSpace V').obj (schemeSpaceMap α).hom :=
   representedChartDiagram B S hS α
     (representedOpenChart B S hS U' ((BigFppfOver.toScheme B S hS).map α ⁻¹ᵁ W))
     (representedOpenChart B S hS V' W) (representedOpenChartMap B S hS α W)
@@ -592,8 +592,8 @@ noncomputable def representedOpenChartDiagram (W : ((BigFppfOver.toScheme B S hS
 `AlgebraicGeometry.Space.representedOpenChartDiagram` is pullback along the restriction of `α`. -/
 theorem chartDiagramPullback_representedOpenChartDiagram
     (W : ((BigFppfOver.toScheme B S hS).obj V').Opens)
-    (b : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace V').1
-      (schemeSpace V').2).O)).obj.obj (op (representedOpenChart B S hS V' W))) :
+    (b : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace V').obj
+      (schemeSpace V').property).O)).obj.obj (op (representedOpenChart B S hS V' W))) :
     chartDiagramPullback B S hS (schemeSpaceMap α) (representedOpenChartDiagram B S hS α W) b =
       ((((BigFppfOver.toScheme B S hS).map α).resLE W
         ((BigFppfOver.toScheme B S hS).map α ⁻¹ᵁ W) le_rfl).appTop).hom b :=
@@ -618,7 +618,7 @@ variable {U'' V'' : BigFppfOver B S hS} (β : U'' ⟶ V'')
 /-- The universal `Y`-derivation, as a morphism of the underlying sheaves of sets, on a
 section. -/
 theorem universalDerivationHom_hom_app {X₁ Y₁ : AlgebraicSpaces B S hS} (p : X₁ ⟶ Y₁)
-    (Z : (SmallEtale B S hS X₁.1)ᵒᵖ)
+    (Z : (SmallEtale B S hS X₁.obj)ᵒᵖ)
     (x : (structureSetSheaf B S hS X₁).obj.obj Z) :
     (universalDerivationHom B S hS p).hom.app Z x = (universalDerivation B S hS p).d x :=
   rfl
@@ -627,7 +627,7 @@ theorem universalDerivationHom_hom_app {X₁ Y₁ : AlgebraicSpaces B S hS} (p :
 from the target.**  This is the vanishing clause of `d_{ψ}` read through
 `AlgebraicGeometry.Space.chartPullback_eq_of_structureSharpInverseImageSet_comp_eq`. -/
 theorem universalDerivation_chartPullback
-    (V : SmallEtale B S hS (schemeSpace V'').1)
+    (V : SmallEtale B S hS (schemeSpace V'').obj)
     (j : StructuredArrow (op (chartBaseChange B S hS (schemeSpaceMap β) V))
       (comparisonFunctor B S hS (schemeSpace U'')).op)
     (b : (structureSetSheaf B S hS (schemeSpace V'')).obj.obj (op V)) :
@@ -715,7 +715,7 @@ This is the form in which the scheme-level development of Stacks 04CS consumes a
 `AlgebraicGeometry.SmallEtale.differentialsComparison`, are unchanged, so the two readings are
 interchangeable wherever the vanishing condition over `ψ♯` is not itself used. -/
 noncomputable def restrictedUniversalIntDerivation :
-    PresheafOfModules.Derivation'
+    PresheafOfModulesOfCommRing.Derivation'
       (R := (AlgebraicGeometry.SmallEtale.commRingStructureSheaf (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U'') U''.left.property).obj)
       ((representedModuleRestriction B S hS U'').obj
@@ -759,7 +759,7 @@ noncomputable def representedDifferentialsComparison :
 the small étale site of the scheme, followed by the counit of the equivalence of module
 categories. -/
 theorem representedDifferentialsComparison_val_app
-    (Z : (SmallEtale B S hS (schemeSpace U'').1)ᵒᵖ)
+    (Z : (SmallEtale B S hS (schemeSpace U'').obj)ᵒᵖ)
     (y : (representedRelativeDifferentials B S hS β).val.obj Z) :
     (representedDifferentialsComparison B S hS β).val.app Z y =
       (sheafOfDifferentials B S hS (schemeSpaceMap β)).val.map
@@ -776,7 +776,7 @@ Stacks 04CS, read on a section, and the counit of the equivalence of module cate
 restriction along the unit of the equivalence of sites, which does not move a regular
 function. -/
 theorem representedDifferentialsComparison_representedUniversalDerivation
-    (Z : (SmallEtale B S hS (schemeSpace U'').1)ᵒᵖ)
+    (Z : (SmallEtale B S hS (schemeSpace U'').obj)ᵒᵖ)
     (x : (structureSetSheaf B S hS (schemeSpace U'')).obj.obj Z) :
     (representedDifferentialsComparison B S hS β).val.app Z
         ((representedUniversalDerivation B S hS β).d x) =
@@ -786,7 +786,7 @@ theorem representedDifferentialsComparison_representedUniversalDerivation
       (sheafOfDifferentials B S hS (schemeSpaceMap β)).val.map
         ((representedSmallEtaleEquivalence B S hS U'').unit.app Z.unop).op z)
     (Eq.trans
-      (PresheafOfModules.Derivation.congr_d
+      (PresheafOfModulesOfCommRing.Derivation.congr_d
         (X := op ((representedSmallEtaleEquivalence B S hS U'').functor.obj Z.unop))
         (AlgebraicGeometry.SmallEtale.associatedDerivation_postcomp_differentialsComparison
           (associatedBigEtaleSite B) U''.left.property
@@ -826,8 +826,9 @@ instance faithful_representedModulePushforward (C : BigFppfOver B S hS) :
 private theorem derivation_ext_of_d_eq {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
     [Category.{v₂} D] {F : C ⥤ D} {R : Dᵒᵖ ⥤ CommRingCat.{u}} {S₀ : Cᵒᵖ ⥤ CommRingCat.{u}}
     {M : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat RingCat)} {φ : S₀ ⟶ F.op ⋙ R}
-    {d d' : M.Derivation φ} (h : ∀ (Z : Dᵒᵖ) (x : R.obj Z), d.d x = d'.d x) : d = d' :=
-  PresheafOfModules.Derivation.ext (funext fun Z ↦ AddMonoidHom.ext (h Z))
+    {d d' : PresheafOfModulesOfCommRing.Derivation M φ}
+    (h : ∀ (Z : Dᵒᵖ) (x : R.obj Z), d.d x = d'.d x) : d = d' :=
+  PresheafOfModulesOfCommRing.Derivation.ext (funext fun Z ↦ AddMonoidHom.ext (h Z))
 
 /-- **A morphism out of `(Ω_{U/V})^a` is determined by its values on the canonical differentials
 over the objects of the small étale site coming from charts of the represented algebraic
@@ -839,7 +840,7 @@ theorem eq_of_representedAssociatedDerivation
     (u₁ u₂ : AlgebraicGeometry.SmallEtale.associatedRelativeDifferentials
       (associatedBigEtaleSite B) U''.left.property
       ((BigFppfOver.toScheme B S hS).map β) ⟶ P)
-    (h : ∀ (Z : SmallEtale B S hS (schemeSpace U'').1)
+    (h : ∀ (Z : SmallEtale B S hS (schemeSpace U'').obj)
       (x : (AlgebraicGeometry.SmallEtale.commRingStructurePresheaf (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U'') U''.left.property).obj
           (op ((representedSmallEtaleEquivalence B S hS U'').functor.obj Z))),
@@ -905,7 +906,7 @@ its own reading on the small étale site of the scheme, and there this is
 theorem eq_of_representedUniversalDerivation
     {G : SheafOfModules.{u} (structureRingSheaf B S hS (schemeSpace U''))}
     (u₁ u₂ : representedRelativeDifferentials B S hS β ⟶ G)
-    (h : ∀ (Z : SmallEtale B S hS (schemeSpace U'').1)
+    (h : ∀ (Z : SmallEtale B S hS (schemeSpace U'').obj)
       (x : (structureSetSheaf B S hS (schemeSpace U'')).obj.obj (op Z)),
       u₁.val.app (op Z) ((representedUniversalDerivation B S hS β).d x) =
         u₂.val.app (op Z) ((representedUniversalDerivation B S hS β).d x)) :
@@ -943,11 +944,11 @@ theorem isIso_representedDifferentialsComparison :
     IsIso (representedDifferentialsComparison B S hS β) := by
   obtain ⟨c, hc, -⟩ := universalDerivation_isUniversal B S hS (schemeSpaceMap β)
     (representedRelativeDifferentials B S hS β) (representedUniversalDerivation B S hS β)
-  have hcd : ∀ (Z : (SmallEtale B S hS (schemeSpace U'').1)ᵒᵖ)
+  have hcd : ∀ (Z : (SmallEtale B S hS (schemeSpace U'').obj)ᵒᵖ)
       (x : (structureSetSheaf B S hS (schemeSpace U'')).obj.obj Z),
       c.val.app Z ((universalDerivation B S hS (schemeSpaceMap β)).d x) =
         (representedUniversalDerivation B S hS β).d x :=
-    fun _Z x ↦ PresheafOfModules.Derivation.congr_d hc x
+    fun _Z x ↦ PresheafOfModulesOfCommRing.Derivation.congr_d hc x
   refine ⟨c, ?_, ?_⟩
   · refine eq_of_representedUniversalDerivation B S hS β _ _ (fun Z x ↦ ?_)
     refine Eq.trans (congrArg (c.val.app (op Z))

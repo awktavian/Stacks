@@ -151,7 +151,7 @@ theorem bijective_of_forall_bijective_lTensor
         Module.Flat.lTensor_preserves_injective_linearMap _ (Submodule.injective_subtype _)
       refine ⟨fun x y => hinj ((hL i).1 ?_)⟩
       rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, ← LinearMap.lTensor_comp]
-      have : L ∘ₗ (LinearMap.ker L).subtype = 0 := LinearMap.ext fun z => z.2
+      have : L ∘ₗ (LinearMap.ker L).subtype = 0 := LinearMap.ext fun z => z.property
       rw [this, LinearMap.lTensor_zero]
       rfl
     rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]

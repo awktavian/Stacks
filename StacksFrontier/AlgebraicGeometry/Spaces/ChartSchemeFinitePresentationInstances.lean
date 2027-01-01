@@ -20,19 +20,21 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.1 U.2).C)
+  (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.obj U.property).C)
 
 /-- Sheafification of abelian sheaves on the slice at a chart, in the same slice-as-a-ringed-site
 spelling. -/
-instance hasSheafify_chartSlice :
-    HasSheafify ((smallEtaleRingedSite B S hS U.1 U.2).over W).J AddCommGrpCat.{u} :=
-  smallEtaleRingedSite_hasSheafify_over B S hS U.1 U.2 W
+theorem hasSheafify_chartSlice :
+    HasSheafify ((smallEtaleRingedSite B S hS U.obj U.property).over W).J AddCommGrpCat.{u} :=
+  smallEtaleRingedSite_hasSheafify_over B S hS U.obj U.property W
+
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_chartSlice
 
 /-- The functor of the chart-scheme identification is cocontinuous, being a dense subsite
 inclusion. -/
-instance isCocontinuous_chartSchemeIdentification_functor :
+theorem isCocontinuous_chartSchemeIdentification_functor :
     (chartSchemeIdentification B S hS U W).functor.IsCocontinuous
-      (chartSchemeTopology B S hS U W) ((smallEtaleRingedSite B S hS U.1 U.2).over W).J :=
+      (chartSchemeTopology B S hS U W) ((smallEtaleRingedSite B S hS U.obj U.property).over W).J :=
   haveI := isDenseSubsite_chartSchemeIdentification_functor B S hS U W
   inferInstance
 

@@ -120,7 +120,7 @@ theorem chartAwayMap_val (r : R) : (chartAwayMap I ha r).val =
 polynomial `r`. -/
 theorem coe_coe_reesGradingZeroEquiv (r : R) :
     (((reesGradingZeroEquiv I r : reesGrading I 0) : reesAlgebra I) : R[X]) = C r := by
-  change ((algebraMap R (reesGrading I 0) r : reesGrading I 0) : reesAlgebra I).1 = C r
+  change ((algebraMap R (reesGrading I 0) r : reesGrading I 0) : reesAlgebra I).val = C r
   rw [SetLike.GradeZero.coe_algebraMap]
   rfl
 
@@ -177,7 +177,7 @@ private theorem mul_eq_zero_imp_eq_zero_loc
         (Localization.mk_zero _).symm,
       Localization.mk_eq_mk_iff, Localization.r_iff_exists] at hw
     obtain ⟨c, hc⟩ := hw
-    obtain ⟨k, hk⟩ := c.2
+    obtain ⟨k, hk⟩ := c.property
     rw [show (0 : Localization (Submonoid.powers (reesDegOne I ha))) = Localization.mk 0 1 from
       (Localization.mk_zero _).symm, Localization.mk_eq_mk_iff, Localization.r_iff_exists]
     refine ⟨⟨reesDegOne I ha ^ (k + 1), ⟨k + 1, rfl⟩⟩, ?_⟩
@@ -381,9 +381,10 @@ theorem isEffectiveCartierDivisor_comap_toSpec
   -- it is the chart of an element of `I`; `b` is kept opaque so that the chart computation,
   -- which is a separate lemma in `b`, applies without unfolding a local definition
   obtain ⟨b, hb, hfeq⟩ : ∃ (b : R) (hb : b ∈ I), (f : reesAlgebra I) = reesDegOne I hb := by
-    refine ⟨((f : reesAlgebra I) : R[X]).coeff 1, by simpa [pow_one] using (f : reesAlgebra I).2 1,
+    refine ⟨((f : reesAlgebra I) : R[X]).coeff 1,
+        by simpa [pow_one] using (f : reesAlgebra I).property 1,
       ?_⟩
-    exact Subtype.ext (coe_eq_monomial I f.2)
+    exact Subtype.ext (coe_eq_monomial I f.property)
   rw [hfeq] at hyf
   obtain ⟨g, hgreg, hgspan⟩ := exists_isRegular_ideal_comap_toSpec_eq_span I J hJ hb
   refine ⟨chartImage I hb, isAffineOpen_chartImage I hb, ?_, g, hgreg, hgspan⟩
@@ -545,19 +546,21 @@ theorem exists_isRegular_ideal_exceptionalIdeal_eq_span {X : Scheme.{u}}
     ∃ (V : (AlgebraicGeometry.blowUp I).Opens) (hV : IsAffineOpen V),
       (V : Set (AlgebraicGeometry.blowUp I)) = Set.range ((Proj.basicOpen
           ((AlgebraicGeometry.reesSituation I).sectionRingGrading (U : X.Opens))
-            (reesDegreeOne I U a).1).ι ≫ (AlgebraicGeometry.reesSituation I).relativeProjChart U) ∧
+            (reesDegreeOne I U a).val).ι ≫
+                (AlgebraicGeometry.reesSituation I).relativeProjChart U) ∧
         ∃ g : Γ(AlgebraicGeometry.blowUp I, V), IsRegular g ∧
           (exceptionalIdeal I).ideal ⟨V, hV⟩ = Ideal.span {g} := by
   refine ⟨Stacks.BlowUpChartCover.chart I U a ''ᵁ ⊤,
     (isAffineOpen_top _).image_of_isOpenImmersion _, ?_, ?_⟩
   · rw [Scheme.Hom.image_top_eq_opensRange]
     exact Stacks.BlowUpChartCover.range_chart I U a
-  exact exists_isRegular_of_chart I (blowUpToBase I) (Stacks.BlowUpChartCover.chart I U a) U U.2
+  exact exists_isRegular_of_chart I (blowUpToBase I) (Stacks.BlowUpChartCover.chart I U a) U
+      U.property
     (CommRingCat.ofHom (algebraMap Γ(X, (U : X.Opens)) _))
     (Stacks.BlowUpChartCover.chart_blowUpToBase I U a) (a : Γ(X, (U : X.Opens)))
     (by rw [CommRingCat.hom_ofHom]
         exact map_ideal_algebraMap_affineBlowupAlgebra (I.ideal U)
-          (a : Γ(X, (U : X.Opens))) _ a.2)
+          (a : Γ(X, (U : X.Opens))) _ a.property)
     (by rw [CommRingCat.hom_ofHom]
         exact isRegular_algebraMap_affineBlowupAlgebra (I.ideal U)
           (a : Γ(X, (U : X.Opens))) _)

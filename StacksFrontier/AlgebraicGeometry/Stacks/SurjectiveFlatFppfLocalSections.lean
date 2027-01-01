@@ -152,9 +152,9 @@ theorem exists_fibre_lift_of_twoCell {C : Type u₁} [Category.{v₁} C]
     (g : BasedCategory.ofFunctor p ⥤ᵇ BasedCategory.ofFunctor r)
     (a : BasedCategory.slice V ⥤ᵇ BasedCategory.ofFunctor p)
     (H : BasedCategory.slice U ⥤ᵇ BasedCategory.ofFunctor r)
-    (cy : H.obj (Over.mk (𝟙 U)) ⟶ y.1) (hcy : r.IsHomLift (𝟙 U) cy)
+    (cy : H.obj (Over.mk (𝟙 U)) ⟶ y.val) (hcy : r.IsHomLift (𝟙 U) cy)
     (η : BasedFunctor.comp a g ⟶ BasedFunctor.comp (BasedFunctor.overMap q) H) :
-    ∃ (x : p.Fiber V) (α : g.obj x.1 ⟶ y.1), r.IsHomLift q α := by
+    ∃ (x : p.Fiber V) (α : g.obj x.val ⟶ y.val), r.IsHomLift q α := by
   have hβ : r.IsHomLift (𝟙 V) (η.app (Over.mk (𝟙 V))) := η.isHomLift' (Over.mk (𝟙 V))
   have hκ : r.IsHomLift q (H.map (Over.mkIdTerminal.from (Functor.TwoYoneda.unitOver q))) :=
     Functor.TwoYoneda.isHomLift_map_from_mkIdTerminal_unitOver r q
@@ -272,7 +272,7 @@ theorem exists_scheme_lift_of_isSurjective_isFlat_isLfp
     ∃ (T : B.Schemes) (m : T ⟶ U.left),
       Flat (B.inclusion.map m) ∧ LocallyOfFinitePresentation (B.inclusion.map m) ∧
         Surjective (B.inclusion.map m) ∧
-        ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.1),
+        ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.val),
           𝒴.val.val.p.IsHomLift
             (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α := by
   classical
@@ -316,7 +316,7 @@ theorem exists_scheme_lift_of_isSurjective_isFlat_isLfp
       (Over.mk (𝟙 U))).isStronglyCartesian.toIsHomLift)
     ((Bicategory.whiskerLeft c P.iso.inv).hom.hom ≫
       (Bicategory.whiskerRight e.hom Y).hom)
-  exact ⟨x.1, α, isHomLift_homMk_left B S hS 𝒴.val.val.p q α hα⟩
+  exact ⟨x.val, α, isHomLift_homMk_left B S hS 𝒴.val.val.p q α hα⟩
 
 /-- **Stacks 06QA.** Let `f : 𝒳 ⟶ 𝒴` be a 1-morphism of algebraic stacks over `S` which is
 surjective, flat and locally of finite presentation. Then for every object `U` of the big fppf
@@ -337,7 +337,7 @@ theorem exists_fppfCovering_fibre_lift
     ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.1),
+          ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.val),
             𝒴.val.val.p.IsHomLift k α :=
   localEssSurj_of_exists_scheme_lift B S hS f.hom
     (exists_scheme_lift_of_isSurjective_isFlat_isLfp B S hS f hsurj hflat hlfp)

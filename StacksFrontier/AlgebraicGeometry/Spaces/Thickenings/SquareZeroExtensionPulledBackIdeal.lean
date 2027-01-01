@@ -55,8 +55,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `V` of an étale chart `U` of `X` and the identity chart of `T`, joined by the composite
 `V ⟶ U ⟶ X ⟶ T`. -/
 def chartOpensSelfChartDiagram {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
-    (g : X ⟶ schemeSpace T) (U : SmallEtale B S hS X.1) (V : (chartScheme U).Opens) :
-    ChartDiagram B S hS X.1 (schemeSpace T).1 g.hom where
+    (g : X ⟶ schemeSpace T) (U : SmallEtale B S hS X.obj) (V : (chartScheme U).Opens) :
+    ChartDiagram B S hS X.obj (schemeSpace T).obj g.hom where
   U := (chartOpens B S hS U).obj V
   V := selfChart B S hS T
   g := yoneda.preimage (((chartOpens B S hS U).obj V).obj.hom ≫ g.hom)
@@ -66,10 +66,10 @@ def chartOpensSelfChartDiagram {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S
 
 /-- The sections of the structure sheaf over an affine open of a chart are bounded by its size. -/
 private theorem mk_sections_chartOpens_le_size {X : AlgebraicSpaces B S hS}
-    (U : SmallEtale B S hS X.1) (V : (chartScheme U).affineOpens) :
-    #((smallEtaleRingedTopos B S hS X).O.obj.obj (op ((chartOpens B S hS U).obj V.1))) ≤
+    (U : SmallEtale B S hS X.obj) (V : (chartScheme U).affineOpens) :
+    #((smallEtaleRingedTopos B S hS X).O.obj.obj (op ((chartOpens B S hS U).obj V.val))) ≤
       (chartScheme U).size :=
-  (Scheme.mk_sections_coe_opens (chartScheme U) V.1).trans_le
+  (Scheme.mk_sections_coe_opens (chartScheme U) V.val).trans_le
     (Scheme.mk_sections_le_size (chartScheme U) V)
 
 /-- **The sections of a pulled-back quasi-coherent module over an affine open of a chart are
@@ -78,14 +78,14 @@ over an affine open `V` of an étale chart `U` are `𝒪_X(V) ⊗_{Γ(T)} ℳ(T)
 cardinality at most `max ℵ₀ (max (size U) #ℳ(T))`. -/
 theorem mk_modulePullback_chartOpens_le {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (g : X ⟶ schemeSpace T)
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
-    (hM : M.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.1)
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
+    (hM : M.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.obj)
     (V : (chartScheme U).affineOpens) :
-    #(((modulePullback B S hS g).obj M).val.obj (op ((chartOpens B S hS U).obj V.1))) ≤
+    #(((modulePullback B S hS g).obj M).val.obj (op ((chartOpens B S hS U).obj V.val))) ≤
       max ℵ₀ (max (chartScheme U).size #(M.val.obj (op (selfChart B S hS T)))) := by
-  let d := chartOpensSelfChartDiagram g U V.1
+  let d := chartOpensSelfChartDiagram g U V.val
   let := chartDiagramAlgebra B S hS g d
-  have haU : IsAffine (V.1 : Scheme.{u}) := V.2
+  have haU : IsAffine (V.val : Scheme.{u}) := V.property
   refine (Cardinal.mk_congr (Equiv.ofBijective _
       (bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS g M hM d haU
         hT))).symm.trans_le
@@ -102,19 +102,19 @@ quasi-coherent with `#ℳ(T)` below the cutoff, every chart thickening `U'` lies
 sections of `𝒜` over the affine opens of `U` are bounded by `max ℵ₀ (max (size U) #ℳ(T))`. -/
 theorem contains_chartRealizedScheme_of_iso_modulePullback {T : BigFppfOver B S hS}
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (g : X ⟶ schemeSpace T)
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
     (hM : M.IsQuasicoherentOnSite) (hMB : #(M.val.obj (op (selfChart B S hS T))) < B.cutoff)
-    (eI : E.I ≅ (modulePullback B S hS g).obj M) (U : SmallEtale B S hS X.1) :
+    (eI : E.I ≅ (modulePullback B S hS g).obj M) (U : SmallEtale B S hS X.obj) :
     B.Contains (E.chartRealizedScheme U) := by
   have hκ : max ℵ₀ (max (chartScheme U).size #(M.val.obj (op (selfChart B S hS T)))) <
       B.cutoff :=
-    max_lt B.aleph0_lt_cutoff (max_lt U.obj.left.left.2 hMB)
+    max_lt B.aleph0_lt_cutoff (max_lt U.obj.left.left.property hMB)
   refine E.contains_chartRealizedScheme_of_mk_le U hκ fun V => (E.mk_A_le_mk_mul _).trans ?_
-  have hinj : Function.Injective (eI.hom.val.app (op ((chartOpens B S hS U).obj V.1))) :=
-    Function.LeftInverse.injective (g := eI.inv.val.app (op ((chartOpens B S hS U).obj V.1)))
-      fun x => congrArg (fun φ => (φ.val.app (op ((chartOpens B S hS U).obj V.1))).hom x)
+  have hinj : Function.Injective (eI.hom.val.app (op ((chartOpens B S hS U).obj V.val))) :=
+    Function.LeftInverse.injective (g := eI.inv.val.app (op ((chartOpens B S hS U).obj V.val)))
+      fun x => congrArg (fun φ => (φ.val.app (op ((chartOpens B S hS U).obj V.val))).hom x)
         eI.hom_inv_id
-  have hO : #((smallEtaleRingedTopos B S hS X).O.obj.obj (op ((chartOpens B S hS U).obj V.1))) ≤
+  have hO : #((smallEtaleRingedTopos B S hS X).O.obj.obj (op ((chartOpens B S hS U).obj V.val))) ≤
       max ℵ₀ (max (chartScheme U).size #(M.val.obj (op (selfChart B S hS T)))) :=
     (mk_sections_chartOpens_le_size U V).trans ((le_max_left _ _).trans (le_max_right _ _))
   exact (mul_le_mul' hO ((Cardinal.mk_le_of_injective hinj).trans
@@ -126,13 +126,13 @@ realized on the given site** (Stacks 05ZT): the site contains the chart thickeni
 presentation, so the thickened quotient `X' = U'/R'` is an algebraic space of the site. -/
 theorem nonempty_realization_of_iso_modulePullback {T : BigFppfOver B S hS}
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (g : X ⟶ schemeSpace T)
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
     (hM : M.IsQuasicoherentOnSite) (hMB : #(M.val.obj (op (selfChart B S hS T))) < B.cutoff)
     (eI : E.I ≅ (modulePullback B S hS g).obj M) :
     Nonempty (ToposRealization E) :=
   E.nonempty_realization_of_contains_chartRealizedScheme
-    (presentationOfIsAlgebraicSpace B S hS X.1 X.2)
-    (presentationOfIsAlgebraicSpace B S hS Y.1 Y.2)
+    (presentationOfIsAlgebraicSpace B S hS X.obj X.property)
+    (presentationOfIsAlgebraicSpace B S hS Y.obj Y.property)
     (E.contains_chartRealizedScheme_of_iso_modulePullback hT g M hM hMB eI _)
     (E.contains_chartRealizedScheme_of_iso_modulePullback hT g M hM hMB eI _)
 

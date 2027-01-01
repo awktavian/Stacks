@@ -49,52 +49,52 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **Finite generation of the chart ideals makes the sections of the chart restriction of the
 defining ideal sheaf a finite module.** If the chart ideal of `𝓘_Z` is finitely generated over
 every affine open of the étale chart `A`, then for every affine open `V` of `A` the sections of the
 chart restriction of `𝓘_Z` over `V` form a finite `Γ(A, V)`-module. -/
 theorem moduleFinite_sections_chartRestrictionSheaf_definingIdealSheaf_of_fg
-    (A : SmallEtale B S hS X.1)
+    (A : SmallEtale B S hS X.obj)
     (hfg : ∀ W : (chartScheme A).affineOpens,
       (chartIdeal B S hS X (definingIdealSheaf B S hS X Z)
-        ((chartOpens B S hS A).obj W.1)).FG)
+        ((chartOpens B S hS A).obj W.val)).FG)
     (V : (chartScheme A).affineOpens) :
-    Module.Finite Γ(chartScheme A, V.1)
+    Module.Finite Γ(chartScheme A, V.val)
       Γ(chartRestrictionSheaf B S hS X
-        (definingIdealSheaf B S hS X Z).toSheafOfModules A, V.1) := by
-  have hfin : Module.Finite (chartRing B S hS X.1 X.2 ((chartOpens B S hS A).obj V.1))
+        (definingIdealSheaf B S hS X Z).toSheafOfModules A, V.val) := by
+  have hfin : Module.Finite (chartRing B S hS X.obj X.property ((chartOpens B S hS A).obj V.val))
       ↥(chartIdeal B S hS X (definingIdealSheaf B S hS X Z)
-        ((chartOpens B S hS A).obj V.1)) :=
+        ((chartOpens B S hS A).obj V.val)) :=
     Module.Finite.iff_fg.mpr (hfg V)
-  let : Module (Γ(↑(V.1), ⊤) : Type u)
+  let : Module (Γ(↑(V.val), ⊤) : Type u)
       ((definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj
-        (op ((chartOpens B S hS A).obj V.1)) : Type u) :=
+        (op ((chartOpens B S hS A).obj V.val)) : Type u) :=
     moduleChartSections B S hS X (definingIdealSheaf B S hS X Z).toSheafOfModules
-      ((chartOpens B S hS A).obj V.1)
-  have : Module.Finite (Γ(↑(V.1), ⊤) : Type u)
+      ((chartOpens B S hS A).obj V.val)
+  have : Module.Finite (Γ(↑(V.val), ⊤) : Type u)
       ((definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj
-        (op ((chartOpens B S hS A).obj V.1)) : Type u) := hfin
+        (op ((chartOpens B S hS A).obj V.val)) : Type u) := hfin
   refine Module.Finite.of_surjective
     (f := ({ toFun := fun m => ULift.up m
              map_add' := fun _ _ => rfl
              map_smul' := fun r m => congrArg ULift.up (congrArg (fun y => y • m)
-               (ConcreteCategory.congr_hom V.1.topIso.hom_inv_id r).symm) } :
+               (ConcreteCategory.congr_hom V.val.topIso.hom_inv_id r).symm) } :
       ((definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj
-          (op ((chartOpens B S hS A).obj V.1)) : Type u) →ₛₗ[(V.1.topIso.hom).hom]
+          (op ((chartOpens B S hS A).obj V.val)) : Type u) →ₛₗ[(V.val.topIso.hom).hom]
         (Γ(chartRestrictionSheaf B S hS X
-          (definingIdealSheaf B S hS X Z).toSheafOfModules A, V.1) : Type u))) ?_
+          (definingIdealSheaf B S hS X Z).toSheafOfModules A, V.val) : Type u))) ?_
   exact fun y => ⟨y.down, rfl⟩
 
 /-- **The chart restriction of the defining ideal sheaf is of finite type on the Zariski site of
 the chart's scheme**, as soon as the chart ideals over the affine opens of that chart are finitely
 generated. -/
 theorem isFiniteType_chartSchemeModule_definingIdealSheaf_of_fg
-    (A : SmallEtale B S hS X.1)
+    (A : SmallEtale B S hS X.obj)
     (hfg : ∀ W : (chartScheme A).affineOpens,
       (chartIdeal B S hS X (definingIdealSheaf B S hS X Z)
-        ((chartOpens B S hS A).obj W.1)).FG) :
+        ((chartOpens B S hS A).obj W.val)).FG) :
     SheafOfModules.IsFiniteType (chartSchemeModule B S hS X
       (definingIdealSheaf B S hS X Z).toSheafOfModules
       (isQuasicoherentOnSite_definingIdealSheaf B S hS X Z) A) := by
@@ -106,7 +106,7 @@ theorem isFiniteType_chartSchemeModule_definingIdealSheaf_of_fg
       (definingIdealSheaf B S hS X Z).toSheafOfModules A).IsFiniteType :=
     Stacks.AlgebraicGeometry.TopDegreeFiniteType.isFiniteType_of_forall_moduleFinite_sections _
       (moduleFinite_sections_chartRestrictionSheaf_definingIdealSheaf_of_fg B S hS X Z A hfg)
-  have : (restrictToChart B S hS X.2
+  have : (restrictToChart B S hS X.property
       (definingIdealSheaf B S hS X Z).toSheafOfModules A).IsFiniteType :=
     Stacks.SheafOfModules.isFiniteType_of_iso
       (restrictToChartIsoChartRestrictionSheaf B S hS X _ A).symm
@@ -119,10 +119,10 @@ If the chart ideal of `𝓘_Z` is finitely generated over every affine open of o
 whose structure morphism is surjective on points, then `𝓘_Z` is of finite type on the small étale
 site of `X`. -/
 theorem isFiniteTypeOnSite_definingIdealSheaf_of_fg_chartIdeal_of_isSurjective
-    (A : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS A.1.hom)
+    (A : SmallEtale B S hS X.obj) (hsurj : IsSurjective B S hS A.obj.hom)
     (hfg : ∀ W : (chartScheme A).affineOpens,
       (chartIdeal B S hS X (definingIdealSheaf B S hS X Z)
-        ((chartOpens B S hS A).obj W.1)).FG) :
+        ((chartOpens B S hS A).obj W.val)).FG) :
     SheafOfModules.IsFiniteTypeOnSite
       (definingIdealSheaf B S hS X Z).toSheafOfModules :=
   isFiniteTypeOnSite_of_isFiniteType_chartSchemeModule_of_isSurjective B S hS X _
@@ -133,13 +133,13 @@ theorem isFiniteTypeOnSite_definingIdealSheaf_of_fg_chartIdeal_of_isSurjective
 chart ideal at the étale chart that open cuts out. -/
 theorem fg_chartIdeal_openChart_of_fg_openChartIdeal
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens)
     (h : (openChartIdeal B S hS X N A W).FG) :
-    (chartIdeal B S hS X N (openChart B S hS X.1 A W)).FG := by
+    (chartIdeal B S hS X N (openChart B S hS X.obj A W)).FG := by
   have hfgmap : (Ideal.map (W.topIso.inv).hom (openChartIdeal B S hS X N A W)).FG :=
     Ideal.FG.map h _
   rwa [show Ideal.map (W.topIso.inv).hom (openChartIdeal B S hS X N A W)
-      = chartIdeal B S hS X N (openChart B S hS X.1 A W) from
+      = chartIdeal B S hS X N (openChart B S hS X.obj A W) from
     Stacks.Ideal.map_map_of_leftInverse (openChartTopRingHom B S hS X A W) (W.topIso.inv).hom
       (fun x => ConcreteCategory.congr_hom W.topIso.hom_inv_id x) _] at hfgmap
 
@@ -147,15 +147,15 @@ theorem fg_chartIdeal_openChart_of_fg_openChartIdeal
 in the spelling Stacks 084Q uses — the kernel of pullback of regular functions along the base
 change `Z ×_X A ⟶ A`. -/
 theorem isFiniteTypeOnSite_definingIdealSheaf_of_fg_ideal_ker_rep_snd_of_isSurjective
-    (A : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS A.1.hom)
+    (A : SmallEtale B S hS X.obj) (hsurj : IsSurjective B S hS A.obj.hom)
     (hfg : ∀ W : (chartScheme A).affineOpens,
-      (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker.ideal W).FG) :
+      (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker.ideal W).FG) :
     SheafOfModules.IsFiniteTypeOnSite
       (definingIdealSheaf B S hS X Z).toSheafOfModules := by
   refine isFiniteTypeOnSite_definingIdealSheaf_of_fg_chartIdeal_of_isSurjective
     B S hS X Z A hsurj (fun W => ?_)
   rw [chartOpens_obj_eq_openChart]
-  refine fg_chartIdeal_openChart_of_fg_openChartIdeal B S hS X _ A W.1 ?_
+  refine fg_chartIdeal_openChart_of_fg_openChartIdeal B S hS X _ A W.val ?_
   have hW := hfg W
   rwa [ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z A] at hW
 
@@ -165,11 +165,11 @@ is of finite type on the small étale site of `X` if and only if, over every aff
 the kernel of pullback of regular functions along the base change `Z ×_X A ⟶ A` is finitely
 generated. -/
 theorem isFiniteTypeOnSite_definingIdealSheaf_iff_fg_ideal_ker_rep_snd_of_isSurjective
-    (A : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS A.1.hom) :
+    (A : SmallEtale B S hS X.obj) (hsurj : IsSurjective B S hS A.obj.hom) :
     SheafOfModules.IsFiniteTypeOnSite
         (definingIdealSheaf B S hS X Z).toSheafOfModules ↔
       ∀ W : (chartScheme A).affineOpens,
-        (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker.ideal W).FG :=
+        (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker.ideal W).FG :=
   ⟨fun hft W => fg_ideal_ker_rep_snd_of_isFiniteTypeOnSite B S hS X Z hft A W,
     isFiniteTypeOnSite_definingIdealSheaf_of_fg_ideal_ker_rep_snd_of_isSurjective
       B S hS X Z A hsurj⟩

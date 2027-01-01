@@ -112,7 +112,7 @@ end Square
 section Twist
 
 variable (s : RelativeProjSituation.{u, m}) {U V : BigFppfOver s.site s.base s.containsBase}
-  {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
+  {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
   (hv : yoneda.map k ≫ u = v)
   (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
   (hy : s.relativeProjPoints.LiesOver y k)

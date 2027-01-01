@@ -29,6 +29,10 @@ inputs that are carried there as hypotheses discharged, together with the new re
 them.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite

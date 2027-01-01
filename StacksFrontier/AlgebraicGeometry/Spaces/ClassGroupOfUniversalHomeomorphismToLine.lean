@@ -100,7 +100,7 @@ theorem toScheme_map_puncturedChartInclusion :
 
 /-- The scheme underlying `puncturedAffineLineChart` is affine. -/
 instance isAffine_puncturedAffineLineChart :
-    IsAffine (puncturedAffineLineChart k B hk).left.1 :=
+    IsAffine (puncturedAffineLineChart k B hk).left.obj :=
   isAffine_puncturedAffineLine k
 
 /-- The scheme over `Spec k` associated to `puncturedAffineLineChart` is affine. -/
@@ -110,19 +110,19 @@ instance isAffine_toScheme_puncturedAffineLineChart :
 
 /-- The scheme underlying `puncturedAffineLineChart` is integral. -/
 instance isIntegral_puncturedAffineLineChart :
-    IsIntegral (puncturedAffineLineChart k B hk).left.1 :=
+    IsIntegral (puncturedAffineLineChart k B hk).left.obj :=
   isIntegral_puncturedAffineLine k
 
 /-- The scheme underlying `puncturedAffineLineChart` is locally Noetherian. -/
 instance isLocallyNoetherian_puncturedAffineLineChart :
-    IsLocallyNoetherian (puncturedAffineLineChart k B hk).left.1 :=
+    IsLocallyNoetherian (puncturedAffineLineChart k B hk).left.obj :=
   have := isLocallyNoetherian_affineLine k
   inferInstanceAs (IsLocallyNoetherian (puncturedAffineLineOpen k).toScheme)
 
 /-- The ring of global sections of the scheme underlying `puncturedAffineLineChart` is a principal
 ideal ring. -/
 instance isPrincipalIdealRing_puncturedAffineLineChart :
-    IsPrincipalIdealRing Γ((puncturedAffineLineChart k B hk).left.1, ⊤) :=
+    IsPrincipalIdealRing Γ((puncturedAffineLineChart k B hk).left.obj, ⊤) :=
   isPrincipalIdealRing_puncturedAffineLine k
 
 end AffineLineInvolution
@@ -339,11 +339,11 @@ def linePullbackFunction (hX : IsAlgebraicSpace B (Spec (.of k)) hk X)
 along the morphism `W → 𝔸¹_k` that `c ≫ π` is. -/
 theorem rationalFunctionsToTotalFractionRing_linePullbackFunction
     (hX : IsAlgebraicSpace B (Spec (.of k)) hk X) (W : BigFppfOver B (Spec (.of k)) hk)
-    [IsAffine W.left.1] [IsReduced W.left.1] [IsLocallyNoetherian W.left.1]
+    [IsAffine W.left.obj] [IsReduced W.left.obj] [IsLocallyNoetherian W.left.obj]
     (c : yoneda.obj W ⟶ X) (hc : IsEtale B (Spec (.of k)) hk c) (a : Γ((affineLine k).left, ⊤)) :
     rationalFunctionsToTotalFractionRing B (Spec (.of k)) hk hX W c hc
         (linePullbackFunction π hX a) =
-      algebraMap Γ(W.left.1, ⊤) (FractionRing Γ(W.left.1, ⊤))
+      algebraMap Γ(W.left.obj, ⊤) (FractionRing Γ(W.left.obj, ⊤))
         ((yonedaEquiv (c ≫ π)).left.appTop a) := by
   rw [linePullbackFunction, rationalFunctionsToTotalFractionRing_toRationalMap_of_factors B
     (Spec (.of k)) hk hX W c hc _ (Subfunctor.lift (G := (⊤ : Subfunctor X)) c
@@ -481,11 +481,11 @@ theorem ordRationalFunction_linePullbackFunctionUnit_of_pointsMap_eq
   let U := elementaryEtaleNeighborhoodOfMonoChart B (Spec (.of k)) hk
     (puncturedAffineLineChart k B hk) hX (puncturedChart π hiso) (isEtale_puncturedChart π hiso)
     (mono_puncturedChart π hiso) p _ hp
-  have : IsAffine U.scheme.left.1 := isAffine_puncturedAffineLine k
-  have : IsReduced U.scheme.left.1 :=
-    inferInstanceAs (IsReduced (puncturedAffineLineChart k B hk).left.1)
-  have : IsLocallyNoetherian U.scheme.left.1 :=
-    inferInstanceAs (IsLocallyNoetherian (puncturedAffineLineChart k B hk).left.1)
+  have : IsAffine U.scheme.left.obj := isAffine_puncturedAffineLine k
+  have : IsReduced U.scheme.left.obj :=
+    inferInstanceAs (IsReduced (puncturedAffineLineChart k B hk).left.obj)
+  have : IsLocallyNoetherian U.scheme.left.obj :=
+    inferInstanceAs (IsLocallyNoetherian (puncturedAffineLineChart k B hk).left.obj)
   exact W.ordRationalFunction_eq_ord_germ B (Spec (.of k)) hk hX hInt hN U _ _
     (rationalFunctionsToTotalFractionRing_puncturedChart_linePullbackFunction π hX hiso a)
 
@@ -731,7 +731,7 @@ theorem exists_linePullbackFunction_ord_eq {Z : PrimeDivisor B (Spec (.of k)) hk
         (pointsToScheme B (Spec (.of k)) hk (puncturedAffineLineChart k B hk) pW) trivial
         (puncturedRestriction k a)) :=
       (Scheme.mem_basicOpen_top _ _ _).1
-        ((hY.mem_basicOpen_iff_notMem_primeIdealOf _ trivial).2 hnot)
+        ((hY.mem_basicOpen_iff_notMem_primeIdealOf ⟨_, trivial⟩ _).2 hnot)
     rw [Ring.ord_of_isUnit hunit]
     rfl
 
@@ -742,11 +742,12 @@ theorem finite_support_weilDivisor (D : ↥(WeilDivisor B (Spec (.of k)) hk X)) 
     {Z : PrimeDivisor B (Spec (.of k)) hk X |
       (D : PrimeDivisor B (Spec (.of k)) hk X → ℤ) Z ≠ 0}.Finite := by
   have := compactSpace_points π hiso hinj
-  refine ((mem_weilDivisor_iff B (Spec (.of k)) hk X _).1 D.2).finite_nonempty_of_compact.subset ?_
+  refine ((mem_weilDivisor_iff B (Spec (.of k)) hk X _).1
+      D.property).finite_nonempty_of_compact.subset ?_
   intro Z hZ
-  rw [Set.mem_setOf_eq] at hZ
+  rw [Set.mem_ofPred_eq] at hZ
   refine ⟨Z.genericPoint B (Spec (.of k)) hk X, ?_⟩
-  rw [if_neg hZ]
+  rw [ite_eq_right hZ]
   have h := (Z.isGenericPoint_genericPoint B (Spec (.of k)) hk X).def
   rw [← h]
   exact subset_closure rfl
@@ -771,8 +772,9 @@ def primeDivisorClass (Z : PrimeDivisor B (Spec (.of k)) hk X) :
     intro x
     refine ⟨Set.univ, Filter.univ_mem, (Set.finite_singleton Z).subset ?_⟩
     intro W hW
+    rw [Set.mem_singleton_iff]
     by_contra hWZ
-    simp [Pi.single_eq_of_ne hWZ] at hW⟩
+    simp [hWZ] at hW⟩
 
 open scoped Classical in
 /-- The Weil divisor `[Z]` has coefficient `1` along `Z` and `0` elsewhere. -/
@@ -810,32 +812,32 @@ private theorem mem_principalWeilDivisors_of_two_dvd_coefficient
     fun Z hZ => linePullbackFunctionUnit π hX hInt hiso (ha Z hZ)
   let c : ℤ := (D : PrimeDivisor B (Spec (.of k)) hk X → ℤ) Z₀ -
     ∑ Z ∈ T.attach, (D : PrimeDivisor B (Spec (.of k)) hk X → ℤ) Z *
-      ordRationalFunction B (Spec (.of k)) hk hX hInt hN (u Z (hT Z Z.2)) Z₀
+      ordRationalFunction B (Spec (.of k)) hk hX hInt hN (u Z (hT Z Z.property)) Z₀
   have hc : (2 : ℤ) ∣ c := by
     refine dvd_sub hD (Finset.dvd_sum fun Z _ => dvd_mul_of_dvd_right ?_ _)
     exact even_iff_two_dvd.1 (even_ordRationalFunction π hX hInt hN hiso Z₀ hZ₀ _)
   have hDeq : D = ∑ Z ∈ T.attach, (D : PrimeDivisor B (Spec (.of k)) hk X → ℤ) Z •
-        divRationalFunction B (Spec (.of k)) hk hX hInt hN (u Z (hT Z Z.2)) +
+        divRationalFunction B (Spec (.of k)) hk hX hInt hN (u Z (hT Z Z.property)) +
       (c / 2) • divRationalFunction B (Spec (.of k)) hk hX hInt hN
         (coordinatePullbackUnit π hX hInt hiso) := by
     refine Subtype.ext (funext fun W => ?_)
-    simp only [AddSubgroup.coe_add, AddSubgroup.coe_zsmul, AddSubgroup.val_finset_sum,
+    simp only [AddSubgroup.coe_add, AddSubgroup.coe_zsmul, AddSubgroup.val_finsetSum,
       Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, divRationalFunction_apply,
       ordRationalFunction_coordinatePullbackUnit π hX hInt hN hiso hinj Z₀ hZ₀ W]
     by_cases hW : W = Z₀
     · subst hW
-      rw [if_pos rfl, Int.ediv_mul_cancel hc]
+      rw [ite_eq_left rfl, Int.ediv_mul_cancel hc]
       ring
-    · rw [if_neg hW, mul_zero, add_zero]
+    · rw [ite_eq_right hW, mul_zero, add_zero]
       have hsum : ∀ Z ∈ T.attach, (D : PrimeDivisor B (Spec (.of k)) hk X → ℤ) Z *
-          ordRationalFunction B (Spec (.of k)) hk hX hInt hN (u Z (hT Z Z.2)) W =
+          ordRationalFunction B (Spec (.of k)) hk hX hInt hN (u Z (hT Z Z.property)) W =
             if (Z : PrimeDivisor B (Spec (.of k)) hk X) = W then
               (D : PrimeDivisor B (Spec (.of k)) hk X → ℤ) W else 0 := by
         intro Z _
-        rw [hord Z (hT Z Z.2) W hW]
+        rw [hord Z (hT Z Z.property) W hW]
         by_cases hZW : (Z : PrimeDivisor B (Spec (.of k)) hk X) = W
-        · rw [if_pos hZW.symm, if_pos hZW, hZW, mul_one]
-        · rw [if_neg (Ne.symm hZW), if_neg hZW, mul_zero]
+        · rw [ite_eq_left hZW.symm, ite_eq_left hZW, hZW, mul_one]
+        · rw [ite_eq_right (Ne.symm hZW), ite_eq_right hZW, mul_zero]
       rw [Finset.sum_congr rfl hsum, Finset.sum_attach T
         (fun Z => if Z = W then (D : PrimeDivisor B (Spec (.of k)) hk X → ℤ) W else 0),
         Finset.sum_ite_eq']
@@ -900,7 +902,8 @@ theorem eq_of_ordRationalFunction_coordinatePullbackUnit_ne_zero
       (coordinatePullbackUnit π hX hInt hiso) W ≠ 0) : W = Z₀ := by
   classical
   by_contra h
-  rw [ordRationalFunction_coordinatePullbackUnit π hX hInt hN hiso hinj Z₀ hZ₀ W, if_neg h] at hW
+  rw [ordRationalFunction_coordinatePullbackUnit π hX hInt hN hiso hinj Z₀ hZ₀ W,
+    ite_eq_right h] at hW
   exact hW rfl
 
 include hiso hinj hZ₀ in
@@ -920,7 +923,7 @@ theorem pointsToScheme_notMem_puncturedAffineLineOpen_iff (ξ : points B (Spec (
       rw [← pointsMap_comp_apply, ← Category.assoc, puncturedChart_comp, Category.assoc,
         Iso.inv_hom_id, Category.comp_id, pointsToScheme_pointsMap_yoneda,
         toScheme_map_puncturedChartInclusion]
-      exact (pointsToScheme B (Spec (.of k)) hk (puncturedAffineLineChart k B hk) p).2
+      exact (pointsToScheme B (Spec (.of k)) hk (puncturedAffineLineChart k B hk) p).property
     · exact hne (eq_of_notMem_range_puncturedChart π hiso hinj hξ
         (genericPoint_notMem_range_puncturedChart π hX hInt hN hiso Z₀ hZ₀))
   · rintro rfl
@@ -1066,7 +1069,8 @@ def primeDivisorEquivClosedPointsOfUniversalHomeomorphism
       (exists_primeDivisor_genericPoint_eq_iff_isClosed π hπ hX hdec _).1 ⟨Z, rfl⟩⟩)
     ⟨fun _ _ h =>
         PrimeDivisor.eq_of_genericPoint_eq B (Spec (.of k)) hk hX (congrArg Subtype.val h),
-      fun ξ => (((exists_primeDivisor_genericPoint_eq_iff_isClosed π hπ hX hdec ξ.1).2 ξ.2).imp
+      fun ξ =>
+          (((exists_primeDivisor_genericPoint_eq_iff_isClosed π hπ hX hdec ξ.val).2 ξ.property).imp
         fun _ hZ => Subtype.ext hZ)⟩
 
 /-- The closed point attached to a prime divisor is its generic point. -/

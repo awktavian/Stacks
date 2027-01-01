@@ -67,7 +67,7 @@ theorem unitChartSquare_of_heq {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂) 
     (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
     {T₁ F₁ : BigFppfOver B₁ S₁ hS₁} {Y₁ : AlgebraicSpaces B₁ S₁ hS₁}
     {a₁ : (⟨yoneda.obj T₁, isAlgebraicSpace_yoneda B₁ S₁ hS₁ T₁⟩ : AlgebraicSpaces B₁ S₁ hS₁) ⟶ Y₁}
-    {M₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.1 Y₁.2}
+    {M₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.obj Y₁.property}
     {x₁ : SheafOfModules.unit (structureRingSheaf B₁ S₁ hS₁ Y₁) ⟶ M₁} {c₁ : T₁ ⟶ F₁}
     {N₁ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B₁ S₁ hS₁).obj F₁).ringCatSheaf).FullSubcategory}
@@ -82,7 +82,7 @@ theorem unitChartSquare_of_heq {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂) 
           quasicoherentPullbackMap B₁ S₁ hS₁ c₁ u₁))
     {T₂ F₂ : BigFppfOver B₂ S₂ hS₂} {Y₂ : AlgebraicSpaces B₂ S₂ hS₂}
     (a₂ : (⟨yoneda.obj T₂, isAlgebraicSpace_yoneda B₂ S₂ hS₂ T₂⟩ : AlgebraicSpaces B₂ S₂ hS₂) ⟶ Y₂)
-    {M₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.1 Y₂.2}
+    {M₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.obj Y₂.property}
     (x₂ : SheafOfModules.unit (structureRingSheaf B₂ S₂ hS₂ Y₂) ⟶ M₂) (c₂ : T₂ ⟶ F₂)
     {N₂ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B₂ S₂ hS₂).obj F₂).ringCatSheaf).FullSubcategory}

@@ -44,6 +44,10 @@ reduction steps of the source's proof of Stacks 08IL:
 * [Stacks Project, Tag 03M9](https://stacks.math.columbia.edu/tag/03M9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -56,24 +60,22 @@ open Stacks.SheafOfModules (DerivedTensorProduct)
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- For an étale morphism `f : X ⟶ Y`, an object `E` of `D(𝒪_Y)` and an `𝒪_Y`-module `𝓜`, the
 cohomology sheaves of `Lf^*E ⊗^L (f^*𝓜)[0]` are the pullbacks of those of `E ⊗^L 𝓜[0]`. -/
 def etaleTensorHomologyIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (i : ℤ) :
-    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+    (hf : IsEtale B S hS f.hom) (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (i : ℤ) :
+    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
         (((smallEtaleDerivedTensor B S hS X).obj
           ((smallEtaleDerivedModulePullback B S hS f).obj E)).obj
             ((DerivedCategory.singleFunctor _ 0).obj ((modulePullback B S hS f).obj M))) ≅
       (modulePullback B S hS f).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj
           (((smallEtaleDerivedTensor B S hS Y).obj E).obj
             ((DerivedCategory.singleFunctor _ 0).obj M))) :=
-  (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).mapIso
+  (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).mapIso
       (((smallEtaleDerivedTensor B S hS X).obj
           ((smallEtaleDerivedModulePullback B S hS f).obj E)).mapIso
         (smallEtaleDerivedModulePullbackSingleIsoOfIsEtale f hf M 0).symm ≪≫
@@ -84,8 +86,8 @@ def etaleTensorHomologyIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 /-- **Tor amplitude is local on the affine étale charts.**  If for every affine étale chart
 `j : U ⟶ X` the derived pullback `Lj^*E` has Tor amplitude in `[a, b]`, then so has `E`. -/
 theorem hasTorAmplitude_of_forall_isAffineChart (X : AlgebraicSpaces B S hS)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (a b : ℤ)
-    (h : ∀ A : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 A →
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (a b : ℤ)
+    (h : ∀ A : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj A →
       DerivedTensorProduct.HasTorAmplitude
         (smallEtaleDerivedTensorProduct B S hS (chartSpace B S hS X A))
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X A)).obj E) a b) :
@@ -102,21 +104,21 @@ algebraic space.**  For `j : U ⟶ X` an affine étale chart and `𝓖` a quasi-
 `𝒪_U`-module, `𝓖` is a retract of `j^*j_*𝓖` (Stacks 0HAP) and `j_*𝓖` is quasi-coherent
 (Stacks 03M9), so the vanishing for `E` and `j_*𝓖` gives the vanishing for `Lj^*E` and `𝓖`. -/
 theorem hasTorAmplitudeOnQuasicoherent_chart (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (a b : ℤ)
-    (hE : HasTorAmplitudeOnQuasicoherent B S hS X.2 (smallEtaleDerivedTensorProduct B S hS X)
+    (X : AlgebraicSpaces B S hS) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (a b : ℤ)
+    (hE : HasTorAmplitudeOnQuasicoherent B S hS X.property (smallEtaleDerivedTensorProduct B S hS X)
       E a b)
-    (A : SmallEtale B S hS X.1) (hA : IsAffineChart B S hS X.1 A) :
-    HasTorAmplitudeOnQuasicoherent B S hS (chartSpace B S hS X A).2
+    (A : SmallEtale B S hS X.obj) (hA : IsAffineChart B S hS X.obj A) :
+    HasTorAmplitudeOnQuasicoherent B S hS (chartSpace B S hS X A).property
       (smallEtaleDerivedTensorProduct B S hS (chartSpace B S hS X A))
       ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X A)).obj E) a b := by
   intro G hG i hi
   set j := chartToSpace B S hS X A
   have hj : IsEtale B S hS j.hom := isEtale_chartToSpace B S hS X A
   have hjsep : IsSeparated B S hS j.hom :=
-    isSeparated_of_isEtale_of_isAffine B S hS X.2 _ hA j.hom hj
+    isSeparated_of_isEtale_of_isAffine B S hS X.property _ hA j.hom hj
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hXqs
       (isQuasiCompactSpace_chart B S hS A hA) j.hom
   have : G.IsQuasicoherentOnSite := hG
   have hjG := isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS j hjqc

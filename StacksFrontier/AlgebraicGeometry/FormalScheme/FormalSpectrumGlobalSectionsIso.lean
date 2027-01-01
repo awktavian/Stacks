@@ -138,20 +138,20 @@ variable {J : Type u} [SmallCategory J]
 projections. -/
 private theorem exists_iso_limitSubring {F : J ⥤ TopCommRingCat.{u}} {c : Cone F}
     (hc : IsLimit c) : ∃ e : c.pt ≅ TopCommRingCat.of (limitSubring F),
-      (∀ (j : J) (z : c.pt.α), (e.hom.1 z).1 j = (c.π.app j).1 z) ∧
-        ∀ z : c.pt.α, e.inv.1 (e.hom.1 z) = z :=
+      (∀ (j : J) (z : c.pt.α), (e.hom.val z).val j = (c.π.app j).val z) ∧
+        ∀ z : c.pt.α, e.inv.val (e.hom.val z) = z :=
   ⟨hc.conePointUniqueUpToIso (limitConeIsLimit F), fun j z =>
-    congrArg (fun g : c.pt ⟶ F.obj j => g.1 z)
+    congrArg (fun g : c.pt ⟶ F.obj j => g.val z)
       (hc.conePointUniqueUpToIso_hom_comp (limitConeIsLimit F) j), fun z =>
-    congrArg (fun g : c.pt ⟶ c.pt => g.1 z)
+    congrArg (fun g : c.pt ⟶ c.pt => g.val z)
       (hc.conePointUniqueUpToIso (limitConeIsLimit F)).hom_inv_id⟩
 
 /-- Two elements of the apex of a limit cone of topological rings agree as soon as all of their
 components agree. -/
 theorem eq_of_isLimit {F : J ⥤ TopCommRingCat.{u}} {c : Cone F} (hc : IsLimit c) {x y : c.pt.α}
-    (h : ∀ j, (c.π.app j).1 x = (c.π.app j).1 y) : x = y := by
+    (h : ∀ j, (c.π.app j).val x = (c.π.app j).val y) : x = y := by
   obtain ⟨e, hcomp, hinv⟩ := exists_iso_limitSubring hc
-  have hxy : e.hom.1 x = e.hom.1 y :=
+  have hxy : e.hom.val x = e.hom.val y :=
     Subtype.ext (funext fun j => ((hcomp j x).trans (h j)).trans (hcomp j y).symm)
   rw [← hinv x, ← hinv y, hxy]
 
@@ -168,31 +168,31 @@ index. -/
 theorem exists_finset_forall_app_eq_zero {F : J ⥤ TopCommRingCat.{u}}
     [∀ j, DiscreteTopology (F.obj j).α] {c : Cone F} (hc : IsLimit c)
     {T : TopCommRingCat.{u}} [DiscreteTopology T.α] (ψ : c.pt ⟶ T) :
-    ∃ s : Finset J, ∀ x : c.pt.α, (∀ j ∈ s, (c.π.app j).1 x = 0) → ψ.1 x = 0 := by
+    ∃ s : Finset J, ∀ x : c.pt.α, (∀ j ∈ s, (c.π.app j).val x = 0) → ψ.val x = 0 := by
   classical
   obtain ⟨e, hcomp, hinv⟩ := exists_iso_limitSubring hc
-  have hpre : IsOpen ((fun y : limitSubring F => ψ.1 (e.inv.1 y)) ⁻¹' {0}) :=
-    (isOpen_discrete {(0 : T.α)}).preimage (ψ.2.comp e.inv.2)
+  have hpre : IsOpen ((fun y : limitSubring F => ψ.val (e.inv.val y)) ⁻¹' {0}) :=
+    (isOpen_discrete {(0 : T.α)}).preimage (ψ.property.comp e.inv.property)
   obtain ⟨V, hVopen, hVeq⟩ := isOpen_induced_iff.1 hpre
   have hzero : (0 : ∀ j, (F.obj j).α) ∈ V := by
     have h0 : (0 : limitSubring F) ∈
-        (fun y : limitSubring F => ψ.1 (e.inv.1 y)) ⁻¹' {0} := by
+        (fun y : limitSubring F => ψ.val (e.inv.val y)) ⁻¹' {0} := by
       simp only [Set.mem_preimage, Set.mem_singleton_iff, map_zero]
     have h1 := hVeq ▸ h0
     simpa using h1
   obtain ⟨s, u, hu, hsub⟩ := isOpen_pi_iff.1 hVopen _ hzero
   refine ⟨s, fun x hx => ?_⟩
-  have hmem : (e.hom.1 x).1 ∈ V := by
+  have hmem : (e.hom.val x).val ∈ V := by
     refine hsub fun j hj => ?_
     rw [hcomp j x, hx j hj]
     exact (hu j hj).2
-  have hx0 : e.hom.1 x ∈ (fun y : limitSubring F => ψ.1 (e.inv.1 y)) ⁻¹' {0} := hVeq ▸ hmem
+  have hx0 : e.hom.val x ∈ (fun y : limitSubring F => ψ.val (e.inv.val y)) ⁻¹' {0} := hVeq ▸ hmem
   simpa [hinv x] using hx0
 
 /-- A morphism of topological rings that is a ring isomorphism with continuous inverse is an
 isomorphism of topological rings. -/
 theorem isIso_of_ringEquiv {R S : TopCommRingCat.{u}} (f : R ⟶ S) (e : R.α ≃+* S.α)
-    (he : ∀ r, e r = f.1 r) (hcont : Continuous e.symm) : IsIso f :=
+    (he : ∀ r, e r = f.val r) (hcont : Continuous e.symm) : IsIso f :=
   ⟨⟨⟨(e.symm : S.α →+* R.α), hcont⟩,
     Subtype.ext (RingHom.ext fun r =>
       (congrArg e.symm (he r).symm).trans (e.symm_apply_apply r)),
@@ -265,7 +265,8 @@ The ideals-of-definition case of `spfGammaTopIsLimitOn`. -/
 inverse system agree. -/
 theorem spfPresheafOn_top_ext {s t : ((spfPresheafOn A P).obj (op ⊤)).α}
     (h : ∀ I : SpfIndex A P,
-      ((spfProjectionOn A I).app (op ⊤)).1 s = ((spfProjectionOn A I).app (op ⊤)).1 t) : s = t :=
+      ((spfProjectionOn A I).app (op ⊤)).val s =
+          ((spfProjectionOn A I).app (op ⊤)).val t) : s = t :=
   TopCommRingCat.eq_of_isLimit (spfGammaTopIsLimitOn A P) h
 
 /-- Two global sections of `𝒪_{Spf A}` agree as soon as their images in every term `𝒪_λ` of the
@@ -274,7 +275,7 @@ inverse system agree.
 The ideals-of-definition case of `spfPresheafOn_top_ext`. -/
 theorem spfPresheaf_top_ext {s t : ((spfPresheaf A).obj (op ⊤)).α}
     (h : ∀ I : IdealsOfDefinition A,
-      ((spfProjection A I).app (op ⊤)).1 s = ((spfProjection A I).app (op ⊤)).1 t) : s = t :=
+      ((spfProjection A I).app (op ⊤)).val s = ((spfProjection A I).app (op ⊤)).val t) : s = t :=
   spfPresheafOn_top_ext (A := A) (P := IsIdealOfDefinition) (s := s) (t := t) (h := h)
 
 /-! ### One ideal of definition for finitely many quasi-compact opens at once -/
@@ -287,7 +288,7 @@ theorem exists_finset_forall_spfProjectionOn_app_eq_zero {V : Opens (spfSpace A)
     (hV : IsCompact (V : Set (spfSpace A))) {T : TopCommRingCat.{u}} [DiscreteTopology T.α]
     (α : (spfPresheafOn A P).obj (op V) ⟶ T) :
     ∃ t : Finset (SpfIndex A P), ∀ s : ((spfPresheafOn A P).obj (op V)).α,
-      (∀ I ∈ t, ((spfProjectionOn A I).app (op V)).1 s = 0) → α.1 s = 0 := by
+      (∀ I ∈ t, ((spfProjectionOn A I).app (op V)).val s = 0) → α.val s = 0 := by
   have hdisc : ∀ I : SpfIndex A P,
       DiscreteTopology ((((spfDiagramOn A P ⋙ pseudoDiscreteFunctor) ⋙
         (evaluation ((Opens (spfSpace A))ᵒᵖ) TopCommRingCat.{u}).obj (op V)).obj I).α) :=
@@ -304,7 +305,7 @@ theorem exists_finset_forall_spfProjection_app_eq_zero {V : Opens (spfSpace A)}
     (hV : IsCompact (V : Set (spfSpace A))) {T : TopCommRingCat.{u}} [DiscreteTopology T.α]
     (α : (spfPresheaf A).obj (op V) ⟶ T) :
     ∃ t : Finset (IdealsOfDefinition A), ∀ s : ((spfPresheaf A).obj (op V)).α,
-      (∀ I ∈ t, ((spfProjection A I).app (op V)).1 s = 0) → α.1 s = 0 :=
+      (∀ I ∈ t, ((spfProjection A I).app (op V)).val s = 0) → α.val s = 0 :=
   exists_finset_forall_spfProjectionOn_app_eq_zero (A := A) (P := IsIdealOfDefinition) (V := V)
     (hV := hV) (T := T) (α := α)
 
@@ -326,15 +327,15 @@ theorem exists_spfIndex_forall_app_eq_zero (I₀ : SpfIndex A P) {ι : Type*}
     (T : ι → TopCommRingCat.{u}) [∀ i, DiscreteTopology (T i).α]
     (α : ∀ i, (spfPresheafOn A P).obj (op (V i)) ⟶ T i) :
     ∃ I : SpfIndex A P, ∀ (i : ι) (s : ((spfPresheafOn A P).obj (op (V i))).α),
-      ((spfProjectionOn A I).app (op (V i))).1 s = 0 → (α i).1 s = 0 := by
+      ((spfProjectionOn A I).app (op (V i))).val s = 0 → (α i).val s = 0 := by
   classical
   choose t ht using fun i =>
     exists_finset_forall_spfProjectionOn_app_eq_zero A (hV i) (α i)
   obtain ⟨I, hle⟩ := exists_spfIndex_forall_le A I₀
-    (fun p : Σ i : ι, {K : SpfIndex A P // K ∈ t i} => (p.2.1).1)
-    fun p => (p.2.1).isWeakIdealOfDefinition.1
+    (fun p : Σ i : ι, {K : SpfIndex A P // K ∈ t i} => (p.2.val).val)
+    fun p => (p.2.val).isWeakIdealOfDefinition.1
   refine ⟨I, fun i s hs => ht i s fun K hK => ?_⟩
-  have hleK : I.1 ≤ K.1 := hle ⟨i, ⟨K, hK⟩⟩
+  have hleK : I.val ≤ K.val := hle ⟨i, ⟨K, hK⟩⟩
   rw [← spfProjectionOn_app_spfTransitionOn_app A hleK (op (V i)) s, hs]
   exact map_zero _
 
@@ -359,7 +360,7 @@ theorem exists_isIdealOfDefinition_forall_app_eq_zero (hA : IsPreAdmissible A) {
     (T : ι → TopCommRingCat.{u}) [∀ i, DiscreteTopology (T i).α]
     (α : ∀ i, (spfPresheaf A).obj (op (V i)) ⟶ T i) :
     ∃ I : IdealsOfDefinition A, ∀ (i : ι) (s : ((spfPresheaf A).obj (op (V i))).α),
-      ((spfProjection A I).app (op (V i))).1 s = 0 → (α i).1 s = 0 :=
+      ((spfProjection A I).app (op (V i))).val s = 0 → (α i).val s = 0 :=
   exists_spfIndex_forall_app_eq_zero A (preAdmissibleSpfIndex A hA) V hV T α
 
 /-! ### The residues of a global section -/
@@ -367,15 +368,15 @@ theorem exists_isIdealOfDefinition_forall_app_eq_zero (hA : IsPreAdmissible A) {
 /-- The residue of a global section of `𝒪_{Spf A}` in `A/I`: its image in the term `𝒪_I` of the
 inverse system, read through the identification of `Γ(Spec (A/I), 𝒪)` with `A/I`. -/
 noncomputable def spfGammaResidueOn (I : SpfIndex A P)
-    (s : ((spfPresheafOn A P).obj (op ⊤)).α) : A ⧸ I.1 :=
-  (Scheme.ΓSpecIso (spfQuotientOn A I)).hom.hom (((spfProjectionOn A I).app (op ⊤)).1 s)
+    (s : ((spfPresheafOn A P).obj (op ⊤)).α) : A ⧸ I.val :=
+  (Scheme.ΓSpecIso (spfQuotientOn A I)).hom.hom (((spfProjectionOn A I).app (op ⊤)).val s)
 
 /-- The residue of a global section of `𝒪_{Spf A}` in `A/I`: its image in the term `𝒪_I` of the
 inverse system, read through the identification of `Γ(Spec (A/I), 𝒪)` with `A/I`.
 
 The ideals-of-definition case of `spfGammaResidueOn`. -/
 @[reducible] noncomputable def spfGammaResidue (I : IdealsOfDefinition A)
-    (s : ((spfPresheaf A).obj (op ⊤)).α) : A ⧸ I.1 :=
+    (s : ((spfPresheaf A).obj (op ⊤)).α) : A ⧸ I.val :=
   spfGammaResidueOn (A := A) (P := IsIdealOfDefinition) (I := I) (s := s)
 
 /-- The residue of a global section is its image in `𝒪_I` read through the identification of
@@ -383,7 +384,7 @@ The ideals-of-definition case of `spfGammaResidueOn`. -/
 theorem spfGammaResidueOn_apply (I : SpfIndex A P)
     (s : ((spfPresheafOn A P).obj (op ⊤)).α) :
     spfGammaResidueOn A I s =
-      (Scheme.ΓSpecIso (spfQuotientOn A I)).hom.hom (((spfProjectionOn A I).app (op ⊤)).1 s) :=
+      (Scheme.ΓSpecIso (spfQuotientOn A I)).hom.hom (((spfProjectionOn A I).app (op ⊤)).val s) :=
   rfl
 
 /-- The residue of a global section is its image in `𝒪_I` read through the identification of
@@ -393,7 +394,7 @@ The ideals-of-definition case of `spfGammaResidueOn_apply`. -/
 theorem spfGammaResidue_apply (I : IdealsOfDefinition A)
     (s : ((spfPresheaf A).obj (op ⊤)).α) :
     spfGammaResidue A I s =
-      (Scheme.ΓSpecIso (spfQuotient A I)).hom.hom (((spfProjection A I).app (op ⊤)).1 s) :=
+      (Scheme.ΓSpecIso (spfQuotient A I)).hom.hom (((spfProjection A I).app (op ⊤)).val s) :=
   spfGammaResidueOn_apply (A := A) (P := IsIdealOfDefinition) (I := I) (s := s)
 
 omit [TopologicalSpace A] [IsTopologicalRing A] [IsWeakIdealSystem A P] in
@@ -442,11 +443,11 @@ theorem spfGammaResidue_mem (s : ((spfPresheaf A).obj (op ⊤)).α) :
 /-- The residue in `A/I` of the image of `a : A` under the canonical map is the residue of `a`
 itself. -/
 theorem spfGammaResidueOn_spfGammaHomOn (I : SpfIndex A P) (a : A) :
-    spfGammaResidueOn A I ((spfGammaHomOn A P).1 a) = Ideal.Quotient.mk I.1 a := by
-  have h1 : ((spfProjectionOn A I).app (op ⊤)).1 ((spfGammaHomOn A P).1 a)
-      = (spfGammaComponentOn A I).1 a :=
+    spfGammaResidueOn A I ((spfGammaHomOn A P).val a) = Ideal.Quotient.mk I.val a := by
+  have h1 : ((spfProjectionOn A I).app (op ⊤)).val ((spfGammaHomOn A P).val a)
+      = (spfGammaComponentOn A I).val a :=
     congrArg
-      (fun k : TopCommRingCat.of A ⟶ (pseudoDiscrete (spfComponentOn A I)).obj (op ⊤) => k.1 a)
+      (fun k : TopCommRingCat.of A ⟶ (pseudoDiscrete (spfComponentOn A I)).obj (op ⊤) => k.val a)
       (spfGammaHomOn_comp_spfProjection_app_top A I)
   rw [spfGammaResidueOn_apply, h1]
   exact congrArg (fun k : CommRingCat.of A ⟶ spfQuotientOn A I => k.hom a)
@@ -457,7 +458,7 @@ itself.
 
 The ideals-of-definition case of `spfGammaResidueOn_spfGammaHomOn`. -/
 theorem spfGammaResidue_spfGammaHom (I : IdealsOfDefinition A) (a : A) :
-    spfGammaResidue A I ((spfGammaHom A).1 a) = Ideal.Quotient.mk I.1 a :=
+    spfGammaResidue A I ((spfGammaHom A).val a) = Ideal.Quotient.mk I.val a :=
   spfGammaResidueOn_spfGammaHomOn (A := A) (P := IsIdealOfDefinition) (I := I) (a := a)
 
 /-! ### The identification `Γ(lim 𝒪_λ) = A` -/
@@ -473,14 +474,14 @@ needed, which is what makes this available for the weak ideals of definition of 
 admissible ring as well as for the ideals of definition of an admissible one. -/
 theorem surjective_spfGammaHomOn (h : IsFundamentalIdealSystem A P)
     (hc : @CompleteSpace A (IsTopologicalAddGroup.rightUniformSpace A)) :
-    Function.Surjective (spfGammaHomOn A P).1 := by
+    Function.Surjective (spfGammaHomOn A P).val := by
   intro s
   obtain ⟨a, ha⟩ := toIdealLimit_surjective h hc
     ⟨fun I => spfGammaResidueOn A I s, spfGammaResidueOn_mem A P s⟩
   refine ⟨a, spfPresheafOn_top_ext A fun I => ?_⟩
   refine ΓSpecIso_spfQuotientOn_hom_injective A I ?_
   rw [← spfGammaResidueOn_apply, ← spfGammaResidueOn_apply, spfGammaResidueOn_spfGammaHomOn]
-  exact congrArg (fun z : idealLimit A P => z.1 I) ha
+  exact congrArg (fun z : idealLimit A P => z.val I) ha
 
 variable (P) in
 /-- For a complete separated ring the canonical map into the global sections of the formal
@@ -489,7 +490,7 @@ separatedness and surjective by completeness. -/
 noncomputable def spfGammaEquivOn [T2Space A] (h : IsFundamentalIdealSystem A P)
     (hc : @CompleteSpace A (IsTopologicalAddGroup.rightUniformSpace A)) :
     A ≃+* ((spfPresheafOn A P).obj (op ⊤)).α :=
-  RingEquiv.ofBijective (spfGammaHomOn A P).1
+  RingEquiv.ofBijective (spfGammaHomOn A P).val
     ⟨injective_spfGammaHomOn A P h, surjective_spfGammaHomOn A P h hc⟩
 
 variable (P) in
@@ -497,7 +498,7 @@ variable (P) in
 theorem spfGammaResidue_symmOn [T2Space A] (h : IsFundamentalIdealSystem A P)
     (hc : @CompleteSpace A (IsTopologicalAddGroup.rightUniformSpace A))
     (I : SpfIndex A P) (s : ((spfPresheafOn A P).obj (op ⊤)).α) :
-    Ideal.Quotient.mk I.1 ((spfGammaEquivOn A P h hc).symm s) = spfGammaResidueOn A I s := by
+    Ideal.Quotient.mk I.val ((spfGammaEquivOn A P h hc).symm s) = spfGammaResidueOn A I s := by
   rw [← spfGammaResidueOn_spfGammaHomOn A I ((spfGammaEquivOn A P h hc).symm s)]
   exact congrArg (spfGammaResidueOn A I) ((spfGammaEquivOn A P h hc).apply_symm_apply s)
 
@@ -514,12 +515,12 @@ theorem continuous_spfGammaEquivOn_symm [T2Space A] (h : IsFundamentalIdealSyste
   refine h.hasBasis.tendsto_right_iff.mpr fun I hI => ?_
   have := discreteTopology_spfComponentOn_top A hwA (⟨I, hI⟩ : SpfIndex A P)
   have hnbhd : {s : ((spfPresheafOn A P).obj (op ⊤)).α |
-      ((spfProjectionOn A ⟨I, hI⟩).app (op ⊤)).1 s = 0} ∈
+      ((spfProjectionOn A ⟨I, hI⟩).app (op ⊤)).val s = 0} ∈
         nhds (0 : ((spfPresheafOn A P).obj (op ⊤)).α) :=
     ((isOpen_discrete {(0 : ((pseudoDiscrete (spfComponentOn A ⟨I, hI⟩)).obj (op ⊤)).α)}).preimage
-      ((spfProjectionOn A ⟨I, hI⟩).app (op ⊤)).2).mem_nhds (map_zero _)
+      ((spfProjectionOn A ⟨I, hI⟩).app (op ⊤)).property).mem_nhds (map_zero _)
   refine Filter.mem_of_superset hnbhd fun s hs => ?_
-  have hs' : ((spfProjectionOn A (⟨I, hI⟩ : SpfIndex A P)).app (op ⊤)).1 s = 0 := hs
+  have hs' : ((spfProjectionOn A (⟨I, hI⟩ : SpfIndex A P)).app (op ⊤)).val s = 0 := hs
   have hz : spfGammaResidueOn A (⟨I, hI⟩ : SpfIndex A P) s = 0 :=
     (congrArg
       (Scheme.ΓSpecIso (spfQuotientOn A (⟨I, hI⟩ : SpfIndex A P))).hom.hom hs').trans
@@ -547,7 +548,7 @@ noncomputable def spfGammaIsoOn [T2Space A] (h : IsFundamentalIdealSystem A P)
 /-- For an admissible topological ring the canonical map `A → Γ(Spf A, 𝒪_{Spf A})` is
 surjective. -/
 theorem surjective_spfGammaHom [IsLinearTopology A A] (hA : IsAdmissible A) :
-    Function.Surjective (spfGammaHom A).1 :=
+    Function.Surjective (spfGammaHom A).val :=
   surjective_spfGammaHomOn A IsIdealOfDefinition
     (isFundamentalIdealSystem_isIdealOfDefinition hA.1) hA.2.2
 
@@ -562,7 +563,7 @@ isomorphism: it is injective by separatedness and surjective by completeness. -/
 /-- The residue in `A/I` of the preimage of a global section is the section's own residue. -/
 theorem spfGammaResidue_symm [IsLinearTopology A A] (hA : IsAdmissible A)
     (I : IdealsOfDefinition A) (s : ((spfPresheaf A).obj (op ⊤)).α) :
-    Ideal.Quotient.mk I.1 ((spfGammaEquiv A hA).symm s) = spfGammaResidue A I s :=
+    Ideal.Quotient.mk I.val ((spfGammaEquiv A hA).symm s) = spfGammaResidue A I s :=
   let := hA.2.1
   spfGammaResidue_symmOn A IsIdealOfDefinition
     (isFundamentalIdealSystem_isIdealOfDefinition hA.1) hA.2.2 I s
@@ -580,7 +581,9 @@ in the case `f = 1`: for an admissible topological ring the canonical map
 
 The global sections of `𝒪_{Spf A} = lim 𝒪_λ` are the limit of the discrete rings
 `Γ(Spec (A/I_λ), 𝒪) = A/I_λ`, and an admissible ring is precisely the limit of its quotients by
-its ideals of definition. -/
+its ideals of definition. The identification for a general `f` is
+`AlgebraicGeometry.spfBasicOpenGammaIso`, and the facts of the section about `Spf A` are collected
+in `AlgebraicGeometry.spf_isThickening_isIso_isSheaf_isLocalRing_basicOpen`. -/
 @[stacks 0AHY "Γ(Spf A, 𝒪_{Spf A}) = A for an admissible topological ring"]
 theorem isIso_spfGammaHom [IsLinearTopology A A] (hA : IsAdmissible A) :
     IsIso (spfGammaHom A) :=
@@ -655,7 +658,7 @@ Admissibility of `B` is what makes this definable: inverting `B → Γ(Spf B, �
 that map to be bijective, which is `AlgebraicGeometry.spfGammaEquiv`. -/
 @[sga "3 VIIB 1.1" "ring map f♮"]
 noncomputable def ltrsGlobalSectionsRingHom (g : spfLTRS B hB.1 ⟶ spfLTRS A hA.1) : A →+* B :=
-  (spfGammaEquiv B hB).symm.toRingHom.comp ((ltrsGlobalSectionsMap g).1.comp (spfGammaHom A).1)
+  (spfGammaEquiv B hB).symm.toRingHom.comp ((ltrsGlobalSectionsMap g).val.comp (spfGammaHom A).val)
 
 omit [IsLinearTopology A A] in
 /-- The homomorphism recovered from a morphism of formal spectra is continuous: it is a
@@ -665,7 +668,7 @@ canonical map of `B`, each of which is continuous. -/
 theorem continuous_ltrsGlobalSectionsRingHom (g : spfLTRS B hB.1 ⟶ spfLTRS A hA.1) :
     Continuous (ltrsGlobalSectionsRingHom A B hA hB g) :=
   (continuous_spfGammaEquiv_symm B hB).comp
-    ((ltrsGlobalSectionsMap g).2.comp (spfGammaHom A).2)
+    ((ltrsGlobalSectionsMap g).property.comp (spfGammaHom A).property)
 
 /-- The homomorphism recovered from a morphism of formal spectra, as a morphism of topological
 rings. -/
@@ -682,7 +685,7 @@ theorem ltrsGlobalSectionsTopHom_comp_spfGammaHom (g : spfLTRS B hB.1 ⟶ spfLTR
       = spfGammaHom A ≫ ltrsGlobalSectionsMap g :=
   Subtype.ext (RingHom.ext fun a =>
     (spfGammaEquiv B hB).apply_symm_apply
-      ((ltrsGlobalSectionsMap g).1 ((spfGammaHom A).1 a)))
+      ((ltrsGlobalSectionsMap g).val ((spfGammaHom A).val a)))
 
 /-- The morphism of formal spectra attached to the recovered homomorphism induces on global
 sections exactly the map the given morphism induces.
@@ -743,13 +746,13 @@ remaining step of Stacks 0AHZ: the resulting map `A/I → B/J` is what the adjun
 sheaves. -/
 theorem exists_isIdealOfDefinition_quotient_ltrsGlobalSectionsRingHom
     (g : spfLTRS B hB.1 ⟶ spfLTRS A hA.1) (J : IdealsOfDefinition B) :
-    ∃ I : Ideal A, IsIdealOfDefinition I ∧ ∃ χ : A ⧸ I →+* B ⧸ J.1,
+    ∃ I : Ideal A, IsIdealOfDefinition I ∧ ∃ χ : A ⧸ I →+* B ⧸ J.val,
       χ.comp (Ideal.Quotient.mk I)
-        = (Ideal.Quotient.mk J.1).comp (ltrsGlobalSectionsRingHom A B hA hB g) := by
-  have : DiscreteTopology (B ⧸ J.1) := discreteTopology_quotient_of_isOpen J.2.1
+        = (Ideal.Quotient.mk J.val).comp (ltrsGlobalSectionsRingHom A B hA hB g) := by
+  have : DiscreteTopology (B ⧸ J.val) := discreteTopology_quotient_of_isOpen J.property.1
   exact IsFundamentalIdealSystem.exists_ringHom_comp_mk
     (isFundamentalIdealSystem_isIdealOfDefinition hA.1)
-    ((Ideal.Quotient.mk J.1).comp (ltrsGlobalSectionsRingHom A B hA hB g))
+    ((Ideal.Quotient.mk J.val).comp (ltrsGlobalSectionsRingHom A B hA hB g))
     (continuous_quot_mk.comp (continuous_ltrsGlobalSectionsRingHom A B hA hB g))
 
 /-- The uniform form of `exists_isIdealOfDefinition_quotient_ltrsGlobalSectionsRingHom`: for a
@@ -762,14 +765,14 @@ family the choice can be made uniform, which is
 theorem exists_isIdealOfDefinition_forall_quotient_ltrsGlobalSectionsRingHom
     (g : spfLTRS B hB.1 ⟶ spfLTRS A hA.1) {ι : Type*} [Finite ι]
     (Js : ι → IdealsOfDefinition B) :
-    ∃ I : Ideal A, IsIdealOfDefinition I ∧ ∃ χ : ∀ i, A ⧸ I →+* B ⧸ (Js i).1,
+    ∃ I : Ideal A, IsIdealOfDefinition I ∧ ∃ χ : ∀ i, A ⧸ I →+* B ⧸ (Js i).val,
       ∀ i, (χ i).comp (Ideal.Quotient.mk I)
-        = (Ideal.Quotient.mk (Js i).1).comp (ltrsGlobalSectionsRingHom A B hA hB g) := by
-  have hdisc : ∀ i, DiscreteTopology (B ⧸ (Js i).1) := fun i =>
-    discreteTopology_quotient_of_isOpen (Js i).2.1
+        = (Ideal.Quotient.mk (Js i).val).comp (ltrsGlobalSectionsRingHom A B hA hB g) := by
+  have hdisc : ∀ i, DiscreteTopology (B ⧸ (Js i).val) := fun i =>
+    discreteTopology_quotient_of_isOpen (Js i).property.1
   exact IsFundamentalIdealSystem.exists_forall_ringHom_comp_mk
     (isFundamentalIdealSystem_isIdealOfDefinition hA.1)
-    (fun i => (Ideal.Quotient.mk (Js i).1).comp (ltrsGlobalSectionsRingHom A B hA hB g))
+    (fun i => (Ideal.Quotient.mk (Js i).val).comp (ltrsGlobalSectionsRingHom A B hA hB g))
     fun _ => continuous_quot_mk.comp (continuous_ltrsGlobalSectionsRingHom A B hA hB g)
 
 end

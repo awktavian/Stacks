@@ -60,13 +60,13 @@ instance : PartialOrder (nbhdIndex a₀) := Subtype.partialOrder _
 /-- The least element of `nbhdIndex a₀` is `a₀`. -/
 instance : OrderBot (nbhdIndex a₀) where
   bot := ⟨a₀, le_rfl⟩
-  bot_le a := a.2
+  bot_le a := a.property
 
 /-- `nbhdIndex a₀` is directed. -/
 instance : IsDirected (nbhdIndex a₀) (· ≤ ·) where
   directed a b := by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
-    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
+    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩
 
 /-- `nbhdIndex a₀` is nonempty. -/
 instance : Nonempty (nbhdIndex a₀) := ⟨⊥⟩
@@ -94,7 +94,7 @@ instance : (nbhdIndexFunctor B S hS s G a₀).Initial := by
 /-- The neighbourhoods as an inverse system of objects of the small étale site of `S`. -/
 def nbhdSystem : (nbhdIndex a₀)ᵒᵖ ⥤ S.Etale :=
   nbhdIndexFunctor B S hS s G a₀ ⋙ etaleNeighborhoodAffineInclusion B S hS s ⋙
-    CategoryOfElements.π _ ⋙ SmallEtale.toEtaleSite B S hS
+    Functor.Elements.π _ ⋙ SmallEtale.toEtaleSite B S hS
 
 /-- The strict henselization as a cone over the system of neighbourhoods; its apex is
 `strictHenselization B S hS s` itself. -/

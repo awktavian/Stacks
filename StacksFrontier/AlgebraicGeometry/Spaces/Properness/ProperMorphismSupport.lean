@@ -83,10 +83,10 @@ end Presheaves
 /-- If `f : X ⟶ Y` is proper, then the scheme-theoretic support of a finite type
 quasi-coherent `𝒪_X`-module `F` is proper over `Y`. -/
 theorem isProper_schemeTheoreticSupport_of_isProper (X Y : AlgebraicSpaces B S hS)
-    (f : X.1 ⟶ Y.1) (hproper : IsProper B S hS f) (F : Modules.{u, u} B S hS X.1 X.2)
+    (f : X.obj ⟶ Y.obj) (hproper : IsProper B S hS f) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (hFft : SheafOfModules.IsFiniteTypeOnSite F) :
     IsProper B S hS ((schemeTheoreticSupport B S hS X F).ι ≫ f) :=
-  isProper_ι_comp_of_isProper B S hS X.2 Y.2 f hproper _
+  isProper_ι_comp_of_isProper B S hS X.property Y.property f hproper _
     (exists_isClosedSubspace_schemeTheoreticSupport B S hS X F hF
       (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite F hFft)).1
 

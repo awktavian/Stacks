@@ -85,7 +85,7 @@ noncomputable section
 
 section Congr
 
-variable {X' : RingedTopos.{vC', uC', wC'}} {Y : RingedTopos.{vD, uD, wD}}
+variable {X' : RingedSite.{uC', vC', wC'}} {Y : RingedSite.{uD, vD, wD}}
   [X'.J.HasSheafCompose (forget RingCat.{wC'})] [Y.J.HasSheafCompose (forget RingCat.{wD})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{wC'} RingCat.{wC'})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{wD} RingCat.{wD})]
@@ -105,8 +105,8 @@ end Congr
 
 section Square
 
-variable {X' : RingedTopos.{vC', uC', wC'}} {X : RingedTopos.{vC, uC, wC}}
-  {Y' : RingedTopos.{vD', uD', wD'}} {Y : RingedTopos.{vD, uD, wD}}
+variable {X' : RingedSite.{uC', vC', wC'}} {X : RingedSite.{uC, vC, wC}}
+  {Y' : RingedSite.{uD', vD', wD'}} {Y : RingedSite.{uD, vD, wD}}
   [X'.J.HasSheafCompose (forget RingCat.{wC'})] [X.J.HasSheafCompose (forget RingCat.{wC})]
   [Y'.J.HasSheafCompose (forget RingCat.{wD'})] [Y.J.HasSheafCompose (forget RingCat.{wD})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{wC'} RingCat.{wC'})]

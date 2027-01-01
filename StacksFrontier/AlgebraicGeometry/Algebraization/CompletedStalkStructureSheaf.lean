@@ -88,7 +88,8 @@ theorem nonempty_linearEquiv_adicCompletion_of_quotient (hI : I.FG)
     have hjac : Î ≤ (⊥ : Ideal A).jacobson :=
       (AdicCompletion.isUnit_of_isUnit_evalOneₐ_and_isUnit_one_add_and_le_jacobson_bot I).2.2.2.1
     refine top_le_iff.1
-      (Submodule.le_of_le_smul_of_le_jacobson_bot (I := Î) Module.Finite.fg_top hjac ?_)
+      (Submodule.le_of_le_smul_of_le_jacobson (I := Î) Module.Finite.fg_top
+        (hjac.trans_eq Ideal.jacobson_bot) ?_)
     intro y _
     obtain ⟨c, hc⟩ := hgen y
     rw [zero_add, pow_one] at hc

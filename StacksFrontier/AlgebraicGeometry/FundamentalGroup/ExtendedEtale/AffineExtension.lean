@@ -45,7 +45,7 @@ public theorem exists_isCoherent_restrict_iso_spec {R : CommRingCat.{u}} [IsNoet
     [_root_.SheafOfModules.IsCoherent G] :
     ∃ E : (Spec R).Modules, _root_.SheafOfModules.IsCoherent E ∧
       Nonempty (E.restrict U.ι ≅ G) := by
-  have hU : IsCompact U.1 := NoetherianSpace.isCompact _
+  have hU : IsCompact U.carrier := NoetherianSpace.isCompact _
   have : QuasiCompact U.ι := quasiCompact_ι_of_isCompact U hU
   have hGq : G.IsQuasicoherent := isQuasicoherent_of_isCoherent G
   have hGft : G.IsFiniteType := _root_.SheafOfModules.IsCoherent.isFiniteType

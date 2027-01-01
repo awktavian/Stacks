@@ -84,11 +84,11 @@ theorem universallyClosed_relativeProjToBase_of_isIntegralInDegreeZero
     UniversallyClosed (relativeProjToBase s) := by
   refine (chartData s).prop_toBase_of_comp @UniversallyClosed ?_ ?_
   · intro W
-    have := hft W.1 W.2
+    have := hft W.val W.property
     infer_instance
   · intro W
     have : IsIntegralHom (Spec.map ((chartData s).base W)) :=
-      IsIntegralHom.SpecMap_iff.mpr (hint W.1 W.2)
+      IsIntegralHom.SpecMap_iff.mpr (hint W.val W.property)
     infer_instance
 
 end Stacks.RelativeProj.Situation

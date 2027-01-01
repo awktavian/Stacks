@@ -52,9 +52,9 @@ namespace Stacks.SheafOfModules
 
 universe w w' w'' v u v' u' v'' u''
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-    {Y : AlgebraicGeometry.RingedTopos.{v', u', w'}}
-    {Z : AlgebraicGeometry.RingedTopos.{v'', u'', w''}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+    {Y : AlgebraicGeometry.RingedSite.{u', v', w'}}
+    {Z : AlgebraicGeometry.RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -165,8 +165,8 @@ section Square
 
 universe w₁ v₁ u₁ w₂ v₂ u₂
 
-variable {Y₁ : AlgebraicGeometry.RingedTopos.{v₁, u₁, w₁}}
-    {Y₂ : AlgebraicGeometry.RingedTopos.{v₂, u₂, w₂}}
+variable {Y₁ : AlgebraicGeometry.RingedSite.{u₁, v₁, w₁}}
+    {Y₂ : AlgebraicGeometry.RingedSite.{u₂, v₂, w₂}}
   [Y₁.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
   [Y₂.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
   [Y₁.J.HasSheafCompose (forget RingCat.{w₁})] [Y₂.J.HasSheafCompose (forget RingCat.{w₂})]

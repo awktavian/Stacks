@@ -125,8 +125,8 @@ public theorem exists_sections_representing_finite_etaleStalk
   have m : ∀ a : etaleStalk B S hS s P,
       W ⟶ Functor.elementsMk (geometricPointFiber B S hS s) (V a) (v a) :=
     fun a => (hW (Finset.mem_image_of_mem _ (Finset.mem_univ a))).some
-  refine ⟨W.1, W.2, fun a => P.map (m a).1.op (c a), fun a => ?_⟩
-  exact (toPresheafFiber_map_of_hom _ (m a).1 (m a).2 (c a)).trans (hc a)
+  refine ⟨W.obj, W.val, fun a => P.map (m a).hom.op (c a), fun a => ?_⟩
+  exact (toPresheafFiber_map_of_hom _ (m a).hom (m a).map_val (c a)).trans (hc a)
 
 /-- On a scheme every quasi-compact open of which has finitely many irreducible components, a sheaf
 of sets on the small étale site with finite stalks and bijective specialization maps is finite
@@ -153,66 +153,66 @@ public theorem isFiniteLocallyConstant_of_finite_etaleStalk_of_bijective_special
     obtain ⟨Z, a, b, -⟩ := IsCofilteredOrEmpty.cone_objs
       (Functor.elementsMk (geometricPointFiber B S hS s) U x)
       (Functor.elementsMk (geometricPointFiber B S hS s) W₀ x₀)
-    set z : etaleStalk B S hS s F.obj → F.obj.obj (op Z.1) :=
-      fun α => F.obj.map b.1.op (z₀ α)
-    have hgermZ : ∀ α, (geometricPointSitePoint B S hS s).toPresheafFiber Z.1 Z.2 F.obj (z α) =
+    set z : etaleStalk B S hS s F.obj → F.obj.obj (op Z.obj) :=
+      fun α => F.obj.map b.hom.op (z₀ α)
+    have hgermZ : ∀ α, (geometricPointSitePoint B S hS s).toPresheafFiber Z.obj Z.val F.obj (z α) =
         α := by
       intro α
-      exact (toPresheafFiber_map_of_hom _ b.1 b.2 (z₀ α)).trans (hz₀ α)
-    have hetale : Etale (B.inclusion.map Z.1.obj.hom) := Z.1.property
+      exact (toPresheafFiber_map_of_hom _ b.hom b.map_val (z₀ α)).trans (hz₀ α)
+    have hetale : Etale (B.inclusion.map Z.obj.obj.hom) := Z.obj.property
     obtain ⟨E, hE⟩ := exists_opens_of_geometricPoint_specialization_invariant
-      (finiteIrreducibleComponents_of_etale (B.inclusion.map Z.1.obj.hom) hScomp)
-      (fun r : GeometricPoint Z.1.obj.left.1 => Function.Bijective fun α =>
-        (geometricPointSitePoint B S hS (r.map (B.inclusion.map Z.1.obj.hom))).toPresheafFiber
-          Z.1 ⟨r.hom, rfl⟩ F.obj (z α))
-      (fun r t hrt => bijective_germ_iff_of_specializes B S hS Z.1 F.obj hsp z r t hrt)
-    have hwE : Z.2.1 default ∈ E := by
-      refine (hE ⟨s.residueField, Z.2.1⟩).mpr ?_
-      refine (bijective_germ_lift_iff B S hS Z.1 F.obj z s Z.2).mpr ?_
-      have hid : (fun α => (geometricPointSitePoint B S hS s).toPresheafFiber Z.1 Z.2 F.obj
+      (finiteIrreducibleComponents_of_etale (B.inclusion.map Z.obj.obj.hom) hScomp)
+      (fun r : GeometricPoint Z.obj.obj.left.obj => Function.Bijective fun α =>
+        (geometricPointSitePoint B S hS (r.map (B.inclusion.map Z.obj.obj.hom))).toPresheafFiber
+          Z.obj ⟨r.hom, rfl⟩ F.obj (z α))
+      (fun r t hrt => bijective_germ_iff_of_specializes B S hS Z.obj F.obj hsp z r t hrt)
+    have hwE : Z.val.val default ∈ E := by
+      refine (hE ⟨s.residueField, Z.val.val⟩).mpr ?_
+      refine (bijective_germ_lift_iff B S hS Z.obj F.obj z s Z.val).mpr ?_
+      have hid : (fun α => (geometricPointSitePoint B S hS s).toPresheafFiber Z.obj Z.val F.obj
           (z α)) = id := funext hgermZ
       rw [hid]
       exact Function.bijective_id
-    have hrange : Set.range Z.2.1.base ⊆ Set.range E.ι.base := by
+    have hrange : Set.range Z.val.val.base ⊆ Set.range E.ι.base := by
       rintro _ ⟨d, rfl⟩
       rw [Scheme.Opens.range_ι, Subsingleton.elim d default]
       exact hwE
-    have hp : IsOpenImmersion.lift E.ι Z.2.1 hrange ≫ E.ι = Z.2.1 :=
-      IsOpenImmersion.lift_fac E.ι Z.2.1 hrange
+    have hp : IsOpenImmersion.lift E.ι Z.val.val hrange ≫ E.ι = Z.val.val :=
+      IsOpenImmersion.lift_fac E.ι Z.val.val hrange
     have hsize : B.Contains E.toScheme :=
-      Scheme.size_lt_of_isOpenImmersion E.ι Z.1.obj.left.property
+      Scheme.size_lt_of_isOpenImmersion E.ι Z.obj.obj.left.property
     let V : SmallEtale B S hS :=
       ⟨Over.mk (Y := B.obj E.toScheme hsize)
-        (ObjectProperty.homMk (E.ι ≫ B.inclusion.map Z.1.obj.hom)), by
-        show Etale (E.ι ≫ B.inclusion.map Z.1.obj.hom)
+        (ObjectProperty.homMk (E.ι ≫ B.inclusion.map Z.obj.obj.hom)), by
+        change Etale (E.ι ≫ B.inclusion.map Z.obj.obj.hom)
         infer_instance⟩
-    let ιE : V ⟶ Z.1 := ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk E.ι) rfl)
-    refine ⟨V, ιE ≫ a.1, ⟨IsOpenImmersion.lift E.ι Z.2.1 hrange, ?_⟩, ?_,
+    let ιE : V ⟶ Z.obj := ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk E.ι) rfl)
+    refine ⟨V, ιE ≫ a.hom, ⟨IsOpenImmersion.lift E.ι Z.val.val hrange, ?_⟩, ?_,
       etaleStalk B S hS s F.obj, hsfin, ?_⟩
-    · show IsOpenImmersion.lift E.ι Z.2.1 hrange ≫ E.ι ≫ B.inclusion.map Z.1.obj.hom = s.hom
+    · change IsOpenImmersion.lift E.ι Z.val.val hrange ≫ E.ι ≫ B.inclusion.map Z.obj.obj.hom = s.hom
       rw [← Category.assoc, hp]
-      exact Z.2.2
+      exact Z.val.property
     · have hy : (geometricPointFiber B S hS s).map ιE
-          ⟨IsOpenImmersion.lift E.ι Z.2.1 hrange, by
-            show IsOpenImmersion.lift E.ι Z.2.1 hrange ≫ E.ι ≫
-              B.inclusion.map Z.1.obj.hom = s.hom
+          ⟨IsOpenImmersion.lift E.ι Z.val.val hrange, by
+            change IsOpenImmersion.lift E.ι Z.val.val hrange ≫ E.ι ≫
+              B.inclusion.map Z.obj.obj.hom = s.hom
             rw [← Category.assoc, hp]
-            exact Z.2.2⟩ = Z.2 := Subtype.ext hp
+            exact Z.val.property⟩ = Z.val := Subtype.ext hp
       rw [Functor.map_comp, ConcreteCategory.comp_apply, hy]
-      exact a.2
+      exact a.map_val
     · refine isConstant_overPullback_of_bijective_germ B S hS F V
         (fun α => F.obj.map ιE.op (z α)) ?_
       intro r w
-      have hw : ((geometricPointFiber B S hS r).map ιE w).1 default ∈ E := by
-        show (w.1 ≫ E.ι) default ∈ E
+      have hw : ((geometricPointFiber B S hS r).map ιE w).val default ∈ E := by
+        change (w.val ≫ E.ι) default ∈ E
         rw [Scheme.Hom.comp_apply]
-        exact (w.1 default).property
-      have h1 := (hE ⟨r.residueField, ((geometricPointFiber B S hS r).map ιE w).1⟩).mp hw
-      have h2 := (bijective_germ_lift_iff B S hS Z.1 F.obj z r
+        exact (w.val default).property
+      have h1 := (hE ⟨r.residueField, ((geometricPointFiber B S hS r).map ιE w).val⟩).mp hw
+      have h2 := (bijective_germ_lift_iff B S hS Z.obj F.obj z r
         ((geometricPointFiber B S hS r).map ιE w)).mp h1
       have h3 : ∀ α, (geometricPointSitePoint B S hS r).toPresheafFiber V w F.obj
           (F.obj.map ιE.op (z α)) =
-          (geometricPointSitePoint B S hS r).toPresheafFiber Z.1
+          (geometricPointSitePoint B S hS r).toPresheafFiber Z.obj
             ((geometricPointFiber B S hS r).map ιE w) F.obj (z α) :=
         fun α => toPresheafFiber_map_of_hom _ ιE rfl (z α)
       exact Eq.mpr (congrArg Function.Bijective (funext h3)) h2
@@ -220,13 +220,13 @@ public theorem isFiniteLocallyConstant_of_finite_etaleStalk_of_bijective_special
   refine ⟨Σ s : GeometricPoint S, (geometricPointFiber B S hS s).obj U, V, f, ?_,
     fun i => ⟨E i, hEfin i, hEiso i⟩⟩
   refine SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective B S hS V f fun pt => ?_
-  refine ⟨⟨(GeometricPoint.ofPoint U.obj.left.1 pt).map (B.inclusion.map U.obj.hom),
-    ⟨(GeometricPoint.ofPoint U.obj.left.1 pt).hom, rfl⟩⟩, (y _).1 default, ?_⟩
+  refine ⟨⟨(GeometricPoint.ofPoint U.obj.left.obj pt).map (B.inclusion.map U.obj.hom),
+    ⟨(GeometricPoint.ofPoint U.obj.left.obj pt).hom, rfl⟩⟩, (y _).val default, ?_⟩
   have h := congrArg (fun q : (geometricPointFiber B S hS
-      ((GeometricPoint.ofPoint U.obj.left.1 pt).map (B.inclusion.map U.obj.hom))).obj U =>
-    q.1 default) (hy ⟨(GeometricPoint.ofPoint U.obj.left.1 pt).map (B.inclusion.map U.obj.hom),
-      ⟨(GeometricPoint.ofPoint U.obj.left.1 pt).hom, rfl⟩⟩)
-  exact h.trans (GeometricPoint.ofPoint_liesOver U.obj.left.1 pt)
+      ((GeometricPoint.ofPoint U.obj.left.obj pt).map (B.inclusion.map U.obj.hom))).obj U =>
+    q.val default) (hy ⟨(GeometricPoint.ofPoint U.obj.left.obj pt).map (B.inclusion.map U.obj.hom),
+      ⟨(GeometricPoint.ofPoint U.obj.left.obj pt).hom, rfl⟩⟩)
+  exact h.trans (GeometricPoint.ofPoint_liesOver U.obj.left.obj pt)
 
 /-- Let `S` be a scheme every quasi-compact open of which has finitely many irreducible components
 and let `F` be a sheaf of sets on the small étale site of `S`. Then `F` is finite locally constant

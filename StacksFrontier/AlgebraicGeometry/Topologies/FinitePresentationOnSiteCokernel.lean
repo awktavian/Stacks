@@ -114,23 +114,23 @@ theorem isFinitePresentationOnSite_cokernel
     exact ⟨b, ⟨c⟩⟩
   refine ⟨fun W => ?_⟩
   refine ⟨{g : Over W // (Sieve.ofObjects (Subtype.val : Z → C) W) g.hom},
-    fun a => a.1.left, fun a => a.1.hom, ?_, ?_⟩
+    fun a => a.val.left, fun a => a.val.hom, ?_, ?_⟩
   · have hEq : Sieve.ofArrows
-        (fun a : {g : Over W // (Sieve.ofObjects (Subtype.val : Z → C) W) g.hom} => a.1.left)
-        (fun a => a.1.hom) = Sieve.ofObjects (Subtype.val : Z → C) W := by
+        (fun a : {g : Over W // (Sieve.ofObjects (Subtype.val : Z → C) W) g.hom} => a.val.left)
+        (fun a => a.val.hom) = Sieve.ofObjects (Subtype.val : Z → C) W := by
       refine le_antisymm (fun X g hg => ?_) (fun X g hg => ?_)
       · rw [Sieve.mem_ofArrows_iff] at hg
         obtain ⟨a, b, rfl⟩ := hg
-        exact (Sieve.ofObjects (Subtype.val : Z → C) W).downward_closed a.2 b
+        exact (Sieve.ofObjects (Subtype.val : Z → C) W).downward_closed a.property b
       · rw [Sieve.mem_ofArrows_iff]
         exact ⟨⟨Over.mk g, hg⟩, 𝟙 X, by simp⟩
     rw [hEq]
     exact hY W
   · intro a
-    obtain ⟨b, ⟨c⟩⟩ := (Sieve.mem_ofObjects_iff _ a.1.hom).mp a.2
-    let _ : b.2.choose.IsFinite := b.2.choose_spec
+    obtain ⟨b, ⟨c⟩⟩ := (Sieve.mem_ofObjects_iff _ a.val.hom).mp a.property
+    let _ : b.property.choose.IsFinite := b.property.choose_spec
     obtain ⟨Q, hQ⟩ :=
-      LocalCokernel.exists_finitePresentation_overMap (cokernel φ) c b.2.choose
+      LocalCokernel.exists_finitePresentation_overMap (cokernel φ) c b.property.choose
     exact _root_.SheafOfModules.HasFiniteGlobalPresentation.of_presentation' Q hQ
 
 end Stacks.SheafOfModules

@@ -63,7 +63,7 @@ public theorem isCatenarySpace_iff_locally_dimensionFunction
     have hδ : IsDimensionFunctionForCatenary (fun z : U x => δ z) :=
       ⟨fun _ _ h hne => δ.strictAnti_specializes h hne, fun _ _ h => δ.step_immediate h⟩
     exact (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction (U x)
-      (stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩) δ hδ).1
+      δ hδ).1
 
 end AlgebraicGeometry
 

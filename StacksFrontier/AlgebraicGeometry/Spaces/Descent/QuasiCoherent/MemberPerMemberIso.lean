@@ -75,7 +75,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 variable (D : DescentDatum B S hS Yi f)
 
@@ -84,11 +84,11 @@ variable (D : DescentDatum B S hS Yi f)
 section Variable
 
 variable (N : SheafOfModules.{u} (memberRing B S hS Yi f hf))
-  (hobj : ∀ (j : I) (V : (smallEtaleRingedSite B S hS (Yi j).1 (Yi j).2).C),
+  (hobj : ∀ (j : I) (V : (smallEtaleRingedSite B S hS (Yi j).obj (Yi j).property).C),
     N.val.obj (Opposite.op (memberPair B S hS Yi f hf j V)) = (D.F j).val.obj (Opposite.op V))
-  (M : Modules.{u, u} B S hS X.1 X.2)
+  (M : Modules.{u, u} B S hS X.obj X.property)
   (β : (memberRestriction B S hS Yi f hf).obj M ≅ N)
-  (hmap : ∀ (j : I) (W V : (smallEtaleRingedSite B S hS (Yi j).1 (Yi j).2).C) (a : W ⟶ V)
+  (hmap : ∀ (j : I) (W V : (smallEtaleRingedSite B S hS (Yi j).obj (Yi j).property).C) (a : W ⟶ V)
       (y : ↥(N.val.obj (Opposite.op (memberPair B S hS Yi f hf j V)))),
     ModuleCat.Hom.hom (eqToHom (hobj j W))
         (N.val.map (memberDiagHom B S hS Yi f hf (i := j) (W := W) (V := V) a).op y) =
@@ -97,7 +97,7 @@ variable (N : SheafOfModules.{u} (memberRing B S hS Yi f hf))
 /-- Over a chart `W` of the member `Y i`, the sections of the étale restriction of `M` to `Y i`
 are isomorphic to the sections of `D.F i`: the component of `β` over the corresponding object of
 the site of the charts of the members, followed by the identification `hobj`. -/
-def memberChartIso (i : I) (W : (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).Cᵒᵖ) :
+def memberChartIso (i : I) (W : (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).Cᵒᵖ) :
     ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M).val.obj W ≅ (D.F i).val.obj W :=
   (PresheafOfModules.evaluation _
         (Opposite.op (memberPair B S hS Yi f hf i W.unop))).mapIso
@@ -107,7 +107,7 @@ def memberChartIso (i : I) (W : (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).
 /-- `.memberChartIso` is the given isomorphism over the chart of the member, followed by the
 identification of its target. -/
 theorem memberChartIso_hom (i : I)
-    (W : (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).Cᵒᵖ) :
+    (W : (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).Cᵒᵖ) :
     (memberChartIso B S hS Yi f hf D N hobj M β i W).hom =
       β.hom.val.app (Opposite.op (memberPair B S hS Yi f hf i W.unop)) ≫
         eqToHom (hobj i W.unop) :=
@@ -115,7 +115,7 @@ theorem memberChartIso_hom (i : I)
 
 /-- `.memberChartIso` on a section. -/
 theorem memberChartIso_hom_apply (i : I)
-    (W : (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).Cᵒᵖ)
+    (W : (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).Cᵒᵖ)
     (x : ↥(((etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M).val.obj W)) :
     (memberChartIso B S hS Yi f hf D N hobj M β i W).hom x =
       ModuleCat.Hom.hom (eqToHom (hobj i W.unop))
@@ -126,10 +126,10 @@ include hmap in
 /-- `.memberChartIso` commutes with the restriction maps along a morphism of charts of the
 member. -/
 theorem memberChartIso_naturality (i : I)
-    {Z Z' : (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).Cᵒᵖ} (g : Z ⟶ Z') :
+    {Z Z' : (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).Cᵒᵖ} (g : Z ⟶ Z') :
     ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M).val.map g ≫
         (ModuleCat.restrictScalars (((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).O)).obj.map g).hom).map
+            (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).O)).obj.map g).hom).map
           (memberChartIso B S hS Yi f hf D N hobj M β i Z').hom =
       (memberChartIso B S hS Yi f hf D N hobj M β i Z).hom ≫ (D.F i).val.map g :=
   PresheafOfModules.naturality_of_apply _ _ g _ _ fun m =>
@@ -158,7 +158,7 @@ def memberPerMemberIso (i : I) :
 of `β` over the corresponding object of the site of the charts of the members, followed by the
 identification `hobj`. -/
 theorem memberPerMemberIso_hom_val_app (i : I)
-    (V : (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).C) :
+    (V : (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).C) :
     (memberPerMemberIso B S hS Yi f hf D N hobj M β hmap i).hom.val.app (Opposite.op V) =
       β.hom.val.app (Opposite.op (memberPair B S hS Yi f hf i V)) ≫ eqToHom (hobj i V) :=
   rfl
@@ -196,21 +196,21 @@ variable (hL : MemberAbLaws B S hS Yi f hf (fun p => ↥(memberDatumObj B S hS Y
 /-- The sections of the sheaf of modules of a descent datum over the chart `V` of the member
 `Y j` are the sections of `D.F j` over `V`. -/
 theorem memberDatumSheaf_obj (j : I)
-    (V : (smallEtaleRingedSite B S hS (Yi j).1 (Yi j).2).C) :
+    (V : (smallEtaleRingedSite B S hS (Yi j).obj (Yi j).property).C) :
     (memberSheafOfLaws B S hS Yi f hf hL hM hsh).val.obj
         (Opposite.op (memberPair B S hS Yi f hf j V)) = (D.F j).val.obj (Opposite.op V) :=
   rfl
 
 /-- The morphism induced by the identification `.memberDatumSheaf_obj` is the identity. -/
 theorem eqToHom_memberDatumSheaf_obj (j : I)
-    (V : (smallEtaleRingedSite B S hS (Yi j).1 (Yi j).2).C) :
+    (V : (smallEtaleRingedSite B S hS (Yi j).obj (Yi j).property).C) :
     eqToHom (memberDatumSheaf_obj B S hS Yi f hf D hL hM hsh j V) = 𝟙 _ :=
   rfl
 
 /-- `AlgebraicGeometry.Space.QuasiCoherentDescent.memberDatumAbFunctor_map_memberDiagHom` with the
 two charts given as objects of the small étale ringed site of the member. -/
 theorem memberDatumAbFunctor_map_memberDiagHom_site (j : I)
-    (W V : (smallEtaleRingedSite B S hS (Yi j).1 (Yi j).2).C) (a : W ⟶ V)
+    (W V : (smallEtaleRingedSite B S hS (Yi j).obj (Yi j).property).C) (a : W ⟶ V)
     (m : ↥((memberFunctorOfLawsV B S hS Yi f hf hL).obj
       (Opposite.op (memberPair B S hS Yi f hf j V)))) :
     @Eq ↥((memberFunctorOfLawsV B S hS Yi f hf hL).obj
@@ -225,7 +225,7 @@ theorem memberDatumAbFunctor_map_memberDiagHom_site (j : I)
 modules of a descent datum along the diagonal arrow induced by a morphism `a` of charts of the
 member `Y j` is the restriction map of `D.F j` along `a`. -/
 theorem memberDatumSheaf_map (j : I)
-    (W V : (smallEtaleRingedSite B S hS (Yi j).1 (Yi j).2).C) (a : W ⟶ V)
+    (W V : (smallEtaleRingedSite B S hS (Yi j).obj (Yi j).property).C) (a : W ⟶ V)
     (y : ↥((memberSheafOfLaws B S hS Yi f hf hL hM hsh).val.obj
       (Opposite.op (memberPair B S hS Yi f hf j V)))) :
     ModuleCat.Hom.hom (eqToHom (memberDatumSheaf_obj B S hS Yi f hf D hL hM hsh j W))
@@ -238,7 +238,7 @@ theorem memberDatumSheaf_map (j : I)
 
 /-! ### The family of per-member isomorphisms of a descent datum -/
 
-variable (M : Modules.{u, u} B S hS X.1 X.2)
+variable (M : Modules.{u, u} B S hS X.obj X.property)
   (β : (memberRestriction B S hS Yi f hf).obj M ≅
     memberSheafOfLaws B S hS Yi f hf hL hM hsh)
 
@@ -247,7 +247,7 @@ include β in
 chart `V` of the member `Y i` is the component of `β` over the corresponding object of the site of
 the charts of the members. -/
 theorem memberPerMemberIso_memberDatumSheaf_hom_val_app (i : I)
-    (V : SmallEtale B S hS (Yi i).1) :
+    (V : SmallEtale B S hS (Yi i).obj) :
     (memberPerMemberIso B S hS Yi f hf D (memberSheafOfLaws B S hS Yi f hf hL hM hsh)
           (memberDatumSheaf_obj B S hS Yi f hf D hL hM hsh) M β
           (memberDatumSheaf_map B S hS Yi f hf D hL hM hsh) i).hom.val.app (Opposite.op V) =
@@ -268,7 +268,7 @@ chart `V` of `Y i` is the component of `β` over the corresponding object of the
 of the members. -/
 theorem exists_memberPerMemberIso :
     ∃ τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i,
-      ∀ (i : I) (V : SmallEtale B S hS (Yi i).1),
+      ∀ (i : I) (V : SmallEtale B S hS (Yi i).obj),
         (τ i).hom.val.app (Opposite.op V) =
           β.hom.val.app (Opposite.op (memberPair B S hS Yi f hf i V)) :=
   ⟨fun i => memberPerMemberIso B S hS Yi f hf D

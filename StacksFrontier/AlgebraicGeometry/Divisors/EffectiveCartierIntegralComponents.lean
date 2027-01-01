@@ -79,38 +79,41 @@ theorem subset_closure_inter_of_isIrreducible {α : Type*} [TopologicalSpace α]
 /-- The canonical morphism from the spectrum of the sections on an affine open is an open
 immersion. Supplied in term mode, so that the coercion to a map of topological spaces has a
 single spelling. -/
-theorem isOpenImmersion_fromSpec (U : X.affineOpens) : IsOpenImmersion U.2.fromSpec :=
-  IsAffineOpen.isOpenImmersion_fromSpec U.2
+theorem isOpenImmersion_fromSpec (U : X.affineOpens) : IsOpenImmersion U.property.fromSpec :=
+  IsAffineOpen.isOpenImmersion_fromSpec U.property
 
 /-- The image under `Spec Γ(X, U) ⟶ X` of the part of a set lying over an affine open `U` is
 that set intersected with `U`. -/
 theorem fromSpec_image_preimage (U : X.affineOpens) (T : Set X) :
-    (U.2.fromSpec : _ → X) '' ((U.2.fromSpec : _ → X) ⁻¹' T) = T ∩ (U.1 : Set X) := by
+    (U.property.fromSpec : _ →
+        X) '' ((U.property.fromSpec : _ → X) ⁻¹' T) = T ∩ (U.val : Set X) := by
   have _ := isOpenImmersion_fromSpec U
-  have h : Set.range (U.2.fromSpec : _ → X) = (U.1 : Set X) := IsAffineOpen.range_fromSpec U.2
+  have h : Set.range (U.property.fromSpec : _ →
+      X) = (U.val : Set X) := IsAffineOpen.range_fromSpec U.property
   rw [Set.image_preimage_eq_inter_range, h]
 
 /-- The part of the support of an ideal sheaf lying over an affine open, read in the spectrum of
 the ring of sections there, is the zero locus of the ideal on that open. -/
 theorem preimage_fromSpec_supportSet (I : X.IdealSheafData) (U : X.affineOpens) :
-    (U.2.fromSpec : _ → X) ⁻¹' I.supportSet
-      = PrimeSpectrum.zeroLocus (↑(I.ideal U) : Set ↑Γ(X, U.1)) := by
+    (U.property.fromSpec : _ → X) ⁻¹' I.supportSet
+      = PrimeSpectrum.zeroLocus (↑(I.ideal U) : Set ↑Γ(X, U.val)) := by
   have _ := isOpenImmersion_fromSpec U
-  refine U.2.fromSpec.isOpenEmbedding.injective.image_injective ?_
-  have h3 : (U.2.fromSpec : _ → X) '' PrimeSpectrum.zeroLocus (↑(I.ideal U) : Set ↑Γ(X, U.1))
-      = X.zeroLocus (↑(I.ideal U) : Set ↑Γ(X, U.1)) ∩ (U.1 : Set X) :=
-    IsAffineOpen.fromSpec_image_zeroLocus U.2 _
+  refine U.property.fromSpec.isOpenEmbedding.injective.image_injective ?_
+  have h3 : (U.property.fromSpec : _ →
+      X) '' PrimeSpectrum.zeroLocus (↑(I.ideal U) : Set ↑Γ(X, U.val))
+      = X.zeroLocus (↑(I.ideal U) : Set ↑Γ(X, U.val)) ∩ (U.val : Set X) :=
+    IsAffineOpen.fromSpec_image_zeroLocus U.property _
   rw [fromSpec_image_preimage, h3]
   exact I.coe_support_inter U
 
 /-- The zero locus, on an affine open, of the vanishing ideal of a closed set is the part of
 that closed set lying over the open. -/
 theorem zeroLocus_ideal_vanishingIdeal (Z : Closeds X) (U : X.affineOpens) :
-    PrimeSpectrum.zeroLocus (↑((vanishingIdeal Z).ideal U) : Set ↑Γ(X, U.1))
-      = (U.2.fromSpec : _ → X) ⁻¹' (Z : Set X) := by
+    PrimeSpectrum.zeroLocus (↑((vanishingIdeal Z).ideal U) : Set ↑Γ(X, U.val))
+      = (U.property.fromSpec : _ → X) ⁻¹' (Z : Set X) := by
   have _ := isOpenImmersion_fromSpec U
   rw [vanishingIdeal_ideal, PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure]
-  exact (Z.isClosed.preimage U.2.fromSpec.continuous).closure_eq
+  exact (Z.isClosed.preimage U.property.fromSpec.continuous).closure_eq
 
 /-- The vanishing ideal of a closed set is radical on every affine open. -/
 theorem isRadical_ideal_vanishingIdeal (Z : Closeds X) (U : X.affineOpens) :
@@ -121,13 +124,13 @@ theorem isRadical_ideal_vanishingIdeal (Z : Closeds X) (U : X.affineOpens) :
 /-- On an affine open that it meets, the vanishing ideal of an irreducible closed set is a prime
 ideal. -/
 theorem isPrime_ideal_vanishingIdeal (Z : Closeds X) (hZ : IsPreirreducible (Z : Set X))
-    (U : X.affineOpens) (hne : ((Z : Set X) ∩ (U.1 : Set X)).Nonempty) :
+    (U : X.affineOpens) (hne : ((Z : Set X) ∩ (U.val : Set X)).Nonempty) :
     ((vanishingIdeal Z).ideal U).IsPrime := by
   have _ := isOpenImmersion_fromSpec U
-  have hSpre : IsPreirreducible ((U.2.fromSpec : _ → X) ⁻¹' (Z : Set X)) :=
-    hZ.preimage U.2.fromSpec.isOpenEmbedding
-  have hSne : ((U.2.fromSpec : _ → X) ⁻¹' (Z : Set X)).Nonempty := by
-    rwa [← Set.image_nonempty (f := (U.2.fromSpec : _ → X)), fromSpec_image_preimage]
+  have hSpre : IsPreirreducible ((U.property.fromSpec : _ → X) ⁻¹' (Z : Set X)) :=
+    hZ.preimage U.property.fromSpec.isOpenEmbedding
+  have hSne : ((U.property.fromSpec : _ → X) ⁻¹' (Z : Set X)).Nonempty := by
+    rwa [← Set.image_nonempty (f := (U.property.fromSpec : _ → X)), fromSpec_image_preimage]
   exact (PrimeSpectrum.isIrreducible_zeroLocus_iff_of_radical _
     (isRadical_ideal_vanishingIdeal Z U)).1
     (by rw [zeroLocus_ideal_vanishingIdeal]; exact ⟨hSne, hSpre⟩)
@@ -140,7 +143,7 @@ theorem mem_minimalPrimes_ideal_vanishingIdeal (I : X.IdealSheafData) (Z : Close
     (hZirr : IsIrreducible (Z : Set X)) (hZsub : (Z : Set X) ⊆ I.supportSet)
     (hZmax : ∀ T : Set X, IsClosed T → IsIrreducible T → T ⊆ I.supportSet →
       (Z : Set X) ⊆ T → T ⊆ (Z : Set X))
-    (U : X.affineOpens) (hne : ((Z : Set X) ∩ (U.1 : Set X)).Nonempty) :
+    (U : X.affineOpens) (hne : ((Z : Set X) ∩ (U.val : Set X)).Nonempty) :
     (vanishingIdeal Z).ideal U ∈ (I.ideal U).minimalPrimes := by
   have _ := isOpenImmersion_fromSpec U
   have hsupp := preimage_fromSpec_supportSet I U
@@ -149,34 +152,35 @@ theorem mem_minimalPrimes_ideal_vanishingIdeal (I : X.IdealSheafData) (Z : Close
     exact Set.preimage_mono hZsub
   · intro P hP hPle
     have hPprime := hP.1
-    have hST : (U.2.fromSpec : _ → X) ⁻¹' (Z : Set X)
-        ⊆ PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.1)) := by
+    have hST : (U.property.fromSpec : _ → X) ⁻¹' (Z : Set X)
+        ⊆ PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.val)) := by
       rw [← zeroLocus_ideal_vanishingIdeal Z U]
       exact PrimeSpectrum.zeroLocus_anti_mono_ideal hPle
-    have hT₀irr : IsIrreducible (PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.1))) :=
+    have hT₀irr : IsIrreducible (PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.val))) :=
       (PrimeSpectrum.isIrreducible_zeroLocus_iff_of_radical P hPprime.isRadical).2 hPprime
     have hTirr : IsIrreducible
-        (closure ((U.2.fromSpec : _ → X) '' PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.1)))) :=
-      (hT₀irr.image _ U.2.fromSpec.continuous.continuousOn).closure
-    have hTsub : closure ((U.2.fromSpec : _ → X) ''
-        PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.1))) ⊆ I.supportSet := by
+        (closure
+            ((U.property.fromSpec : _ → X) '' PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.val)))) :=
+      (hT₀irr.image _ U.property.fromSpec.continuous.continuousOn).closure
+    have hTsub : closure ((U.property.fromSpec : _ → X) ''
+        PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.val))) ⊆ I.supportSet := by
       refine closure_minimal ?_ I.isClosed_supportSet
       rintro _ ⟨p, hp, rfl⟩
-      have hp' : p ∈ PrimeSpectrum.zeroLocus (↑(I.ideal U) : Set ↑Γ(X, U.1)) :=
+      have hp' : p ∈ PrimeSpectrum.zeroLocus (↑(I.ideal U) : Set ↑Γ(X, U.val)) :=
         PrimeSpectrum.zeroLocus_anti_mono_ideal hP.2 hp
       rwa [← hsupp] at hp'
-    have hZT : (Z : Set X) ⊆ closure ((U.2.fromSpec : _ → X) ''
-        PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.1))) := by
-      have h1 : (Z : Set X) ∩ (U.1 : Set X)
-          ⊆ (U.2.fromSpec : _ → X) '' PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.1)) := by
+    have hZT : (Z : Set X) ⊆ closure ((U.property.fromSpec : _ → X) ''
+        PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.val))) := by
+      have h1 : (Z : Set X) ∩ (U.val : Set X)
+          ⊆ (U.property.fromSpec : _ → X) '' PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.val)) := by
         rw [← fromSpec_image_preimage U (Z : Set X)]
         exact Set.image_mono hST
-      exact (subset_closure_inter_of_isIrreducible hZirr U.1.2 hne).trans (closure_mono h1)
+      exact (subset_closure_inter_of_isIrreducible hZirr U.val.is_open' hne).trans (closure_mono h1)
     have hTZ := hZmax _ isClosed_closure hTirr hTsub hZT
     calc (vanishingIdeal Z).ideal U
-        = PrimeSpectrum.vanishingIdeal ((U.2.fromSpec : _ → X) ⁻¹' (Z : Set X)) :=
+        = PrimeSpectrum.vanishingIdeal ((U.property.fromSpec : _ → X) ⁻¹' (Z : Set X)) :=
           vanishingIdeal_ideal Z U
-      _ ≤ PrimeSpectrum.vanishingIdeal (PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.1))) :=
+      _ ≤ PrimeSpectrum.vanishingIdeal (PrimeSpectrum.zeroLocus (↑P : Set ↑Γ(X, U.val))) :=
           PrimeSpectrum.vanishingIdeal_anti_mono fun p hp => hTZ (subset_closure ⟨p, hp, rfl⟩)
       _ = P.radical := PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical P
       _ = P := hPprime.radical

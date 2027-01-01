@@ -219,11 +219,11 @@ theorem exists_isAffineSpace_system_obj_of_isPullback_of_isCutoffBoundedSystem
     (L : AffineChartSystem.LimitBridge C)
     (hterminal : IsTerminal S) (hDc : IsCutoffBoundedSystem B S hS D.system)
     (m : D.toLimitSituation.Stages) {n : ℕ}
-    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.1)))
+    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.val)))
     (y : Fin n → Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op m), ⊤))
     (hyrel : ∀ l, MvPolynomial.eval₂ (D.stageChartHom C hchart m) y (g' l) = 0)
-    {p : (D.stage m.1).obj ⟶ schemePoints B S hS
-      (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.1))))}
+    {p : (D.stage m.val).obj ⟶ schemePoints B S hS
+      (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.val))))}
     (hsq : (D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom ≫ p
       = yonedaEquiv.symm (specMapOfGlobalHom (presentationAlgebra g')
           (coordinateHom g' (D.stageChartHom C hchart m) y hyrel))
@@ -234,7 +234,7 @@ theorem exists_isAffineSpace_system_obj_of_isPullback_of_isCutoffBoundedSystem
           ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj (op m)))
         ≫ yonedaEquiv.symm (specMapOfGlobalHom (presentationAlgebra g')
             (coordinateHom g' (D.stageChartHom C hchart m) y hyrel)))
-      (limit.π D.system (op m.1) ≫ p)
+      (limit.π D.system (op m.val) ≫ p)
       (schemePointsMap B S hS
         (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))))
     (hCont : B.Contains (Spec (CommRingCat.of (presentationAlgebra g'))))
@@ -243,7 +243,7 @@ theorem exists_isAffineSpace_system_obj_of_isPullback_of_isCutoffBoundedSystem
     (haWetale : IsEtale B S hS ((schemePointsIso B S hS hterminal hCont).hom ≫
       schemePointsMap B S hS (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))))
     (hfpres : RingHom.FinitePresentation (presentationStructureHom g')) :
-    ∃ i, m.1 ≤ i ∧ IsAffineSpace B S hS (D.system.obj (op i)) := by
+    ∃ i, m.val ≤ i ∧ IsAffineSpace B S hS (D.system.obj (op i)) := by
   have ha : IsEtale B S hS (D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom :=
     (isEtale_iff_presheaf_of_yoneda B S hS _).2
       (D.toLimitSituation.stagesEtaleChart C hchart m).property
@@ -260,27 +260,27 @@ theorem exists_isAffineSpace_system_obj_of_isPullback_of_isCutoffBoundedSystem
       (Spec.map (CommRingCat.ofHom (presentationStructureHom g'))))) :=
     isAlgebraicSpace_pullback_schemePointsMap_Spec_map B S hS
       (CommRingCat.ofHom (presentationStructureHom g'))
-      (RingHom.FiniteType.of_finitePresentation hfpres) (D.algebraicSpace m.1) p
+      (RingHom.FiniteType.of_finitePresentation hfpres) (D.algebraicSpace m.val) p
   have hX₀fp : IsFinitePresentation B S hS
       (D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom :=
-    isFinitePresentation_etaleChart B S hS hZ (D.algebraicSpace m.1)
-      (D.quasiSeparated m.1) hUqc hUqs ha
+    isFinitePresentation_etaleChart B S hS hZ (D.algebraicSpace m.val)
+      (D.quasiSeparated m.val) hUqc hUqs ha
   have hY₀fp : IsFinitePresentation B S hS (pullback.fst p (schemePointsMap B S hS
       (Spec.map (CommRingCat.ofHom (presentationStructureHom g'))))) :=
     isFinitePresentation_pullback_fst_schemePointsMap_Spec_map B S hS
-      (CommRingCat.ofHom (presentationStructureHom g')) hfpres (D.algebraicSpace m.1) p
+      (CommRingCat.ofHom (presentationStructureHom g')) hfpres (D.algebraicSpace m.val) p
   have hf₀ := pullback.lift_fst (f := p) (g := schemePointsMap B S hS
     (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))) _ _ hsq
   have hfp := isLocallyOfFinitePresentation_of_comp B S hS
-    (isAlgebraicSpace_yoneda B S hS _) hY₀alg (D.algebraicSpace m.1) (pullback.lift _ _ hsq)
+    (isAlgebraicSpace_yoneda B S hS _) hY₀alg (D.algebraicSpace m.val) (pullback.lift _ _ hsq)
     (pullback.fst p (schemePointsMap B S hS
       (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))))
     ((congrArg (IsLocallyOfFinitePresentation B S hS) hf₀).mpr hX₀fp.1)
     (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hY₀fp.1)
   have hZaff : IsAffineSpace B S hS (schemePoints B S hS
-      (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.1))))) :=
+      (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.val))))) :=
     isAffineSpace_schemePoints B S hS hterminal
-      (contains_spec_globalFunctionsModel B S hS (D.stage m.1))
+      (contains_spec_globalFunctionsModel B S hS (D.stage m.val))
   have hqSq : IsPullback (pullback.fst p (schemePointsMap B S hS
         (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))))
       (pullback.snd p (schemePointsMap B S hS
@@ -296,15 +296,15 @@ theorem exists_isAffineSpace_system_obj_of_isPullback_of_isCutoffBoundedSystem
     · exact (Category.comp_id _).trans (Category.id_comp _).symm
     · simp
   exact exists_isAffineSpace_obj_of_isPullback_of_isCutoffBoundedSystem hZ D.system hDc
-    D.algebraicSpace D.transition_affine m.1 _ _ _ hf₀ (isAlgebraicSpace_yoneda B S hS _)
+    D.algebraicSpace D.transition_affine m.val _ _ _ hf₀ (isAlgebraicSpace_yoneda B S hS _)
     hY₀alg (isAffineSpace_yoneda B S hS _ hWaff)
-    (isQuasiCompactSpace_of_isFinitePresentation B S hS _ (D.algebraicSpace m.1)
-      (D.quasiCompact m.1) hX₀fp)
-    (isQuasiCompactSpace_of_isFinitePresentation B S hS _ (D.algebraicSpace m.1)
-      (D.quasiCompact m.1) hY₀fp)
+    (isQuasiCompactSpace_of_isFinitePresentation B S hS _ (D.algebraicSpace m.val)
+      (D.quasiCompact m.val) hX₀fp)
+    (isQuasiCompactSpace_of_isFinitePresentation B S hS _ (D.algebraicSpace m.val)
+      (D.quasiCompact m.val) hY₀fp)
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (isAlgebraicSpace_yoneda B S hS _)
-      (D.quasiSeparated m.1) hX₀fp.2.2)
-    (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hY₀alg (D.quasiSeparated m.1)
+      (D.quasiSeparated m.val) hX₀fp.2.2)
+    (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hY₀alg (D.quasiSeparated m.val)
       hY₀fp.2.2)
     hfp p
     (schemePointsMap B S hS (Spec.map (CommRingCat.ofHom (presentationStructureHom g'))))
@@ -331,24 +331,24 @@ theorem exists_isAffineSpace_system_obj_of_presentation_of_isCutoffBoundedSystem
     (hterminal : IsTerminal S) (hchartSurj : IsSurjective B S hS chart)
     (hDc : IsCutoffBoundedSystem B S hS D.system) (hX : IsAffineSpace B S hS D.limitSpace.obj)
     (m : D.toLimitSituation.Stages) {n : ℕ}
-    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.1)))
+    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.val)))
     (y : Fin n → Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op m), ⊤))
     (hyrel : ∀ l, MvPolynomial.eval₂ (D.stageChartHom C hchart m) y (g' l) = 0)
     (t : Fin n → Γ((LimitSituation.stagesSchemeCone D.toLimitSituation C L).pt, ⊤))
     (hyt : ∀ k, (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
       (op m)).appTop).hom (y k) = t k)
     (hrel : ∀ l, MvPolynomial.eval₂ (D.limitChartHom C hchart L) t
-      ((fun k ↦ MvPolynomial.map (D.modelProjection m.1) (g' k)) l) = 0)
+      ((fun k ↦ MvPolynomial.map (D.modelProjection m.val) (g' k)) l) = 0)
     (hbij : Function.Bijective
-      (coordinateHom (fun k ↦ MvPolynomial.map (D.modelProjection m.1) (g' k))
+      (coordinateHom (fun k ↦ MvPolynomial.map (D.modelProjection m.val) (g' k))
         (D.limitChartHom C hchart L) t hrel))
-    (hg'E : Algebra.Etale (globalFunctionsModel B S hS (D.stage m.1))
+    (hg'E : Algebra.Etale (globalFunctionsModel B S hS (D.stage m.val))
       (presentationAlgebra g'))
     (hg'S : Function.Surjective (PrimeSpectrum.comap (presentationStructureHom g'))) :
-    ∃ i, m.1 ≤ i ∧ IsAffineSpace B S hS (D.system.obj (op i)) := by
-  obtain ⟨p, hp⟩ := exists_specMap_of_globalHom B S hS (D.stage m.1)
-    (globalFunctionsModel B S hS (D.stage m.1))
-    (globalFunctionsModelEquiv B S hS (D.stage m.1)).toRingHom
+    ∃ i, m.val ≤ i ∧ IsAffineSpace B S hS (D.system.obj (op i)) := by
+  obtain ⟨p, hp⟩ := exists_specMap_of_globalHom B S hS (D.stage m.val)
+    (globalFunctionsModel B S hS (D.stage m.val))
+    (globalFunctionsModelEquiv B S hS (D.stage m.val)).toRingHom
   obtain ⟨pA, hpAiso, hpA⟩ := exists_isIso_specMapOfGlobalHom_of_isAffineSpace B S hS hterminal
     D.limitSpace (globalFunctionsModel B S hS D.limitSpace)
     (contains_spec_globalFunctionsModel B S hS D.limitSpace)
@@ -373,20 +373,20 @@ theorem exists_isAffineSpace_system_obj_of_presentation_of_isCutoffBoundedSystem
       (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))) :=
     isSurjective_of_presheafSurjective B S hS _ (presheaf_inverseImage_schemePointsMap B S hS
       (@AlgebraicGeometry.Surjective.{u}) _ hsurjSpec)
-  have : Algebra.FinitePresentation (globalFunctionsModel B S hS (D.stage m.1))
+  have : Algebra.FinitePresentation (globalFunctionsModel B S hS (D.stage m.val))
       (presentationAlgebra g') := Algebra.FinitePresentation.quotient (fg_span_range g')
-  have : Algebra.FiniteType (globalFunctionsModel B S hS (D.stage m.1))
+  have : Algebra.FiniteType (globalFunctionsModel B S hS (D.stage m.val))
       (presentationAlgebra g') := inferInstance
   have hCont : B.Contains (Spec (CommRingCat.of (presentationAlgebra g'))) :=
     Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
-      (globalFunctionsModel B S hS (D.stage m.1)) (presentationAlgebra g')
-      (contains_spec_globalFunctionsModel B S hS (D.stage m.1))
+      (globalFunctionsModel B S hS (D.stage m.val)) (presentationAlgebra g')
+      (contains_spec_globalFunctionsModel B S hS (D.stage m.val))
   exact D.exists_isAffineSpace_system_obj_of_isPullback_of_isCutoffBoundedSystem C hchart L
     hterminal hDc m g' y hyrel
-    (commSq_chart_specOfGlobalFunctions B S hS (D.stage m.1)
+    (commSq_chart_specOfGlobalFunctions B S hS (D.stage m.val)
       (D.toLimitSituation.stagesEtaleChart C hchart m)
-      (globalFunctionsModel B S hS (D.stage m.1))
-      (globalFunctionsModelEquiv B S hS (D.stage m.1)) g' y hyrel p
+      (globalFunctionsModel B S hS (D.stage m.val))
+      (globalFunctionsModelEquiv B S hS (D.stage m.val)) g' y hyrel p
       (hp (D.toLimitSituation.stagesEtaleChart C hchart m)))
     (D.isPullback_toLimit_coordinateHom C hchart L hterminal hchartSurj m g' y hyrel t hyt
       hrel hbij hpAiso (hpA (D.toLimitSituation.limitEtaleChart C L hchart))
@@ -403,17 +403,17 @@ stage, for a system bounded by the cutoff. -/
 theorem exists_ge_eval₂_map_eq_zero_of_isCutoffBoundedSystem
     (L : AffineChartSystem.LimitBridge C)
     (hDc : IsCutoffBoundedSystem B S hS D.system) (j₀ : D.toLimitSituation.Stages) {n : ℕ}
-    (q : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage j₀.1)))
+    (q : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage j₀.val)))
     (t : Fin n → Γ((LimitSituation.stagesSchemeCone D.toLimitSituation C L).pt, ⊤))
     (hrel : ∀ l, MvPolynomial.eval₂ (D.limitChartHom C hchart L) t
-      (MvPolynomial.map (D.modelProjection j₀.1) (q l)) = 0) :
+      (MvPolynomial.map (D.modelProjection j₀.val) (q l)) = 0) :
     ∃ (m : D.toLimitSituation.Stages) (hm : j₀ ≤ m)
       (y : Fin n →
         Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op m), ⊤)),
       (∀ k, (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
           (op m)).appTop).hom (y k) = t k) ∧
       ∀ l, MvPolynomial.eval₂ (D.stageChartHom C hchart m) y
-        (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l)) = 0 := by
+        (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l)) = 0 := by
   have : IsDirectedOrder I := inferInstance
   have hds := D.directedSystem_appTop_stagesSchemeDiagram C
   have hdsm := D.directedSystem_modelTransition
@@ -423,48 +423,48 @@ theorem exists_ge_eval₂_map_eq_zero_of_isCutoffBoundedSystem
   have hvanish : ∀ l,
       ((((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app (op m)).appTop).hom)
         (MvPolynomial.eval₂ (D.stageChartHom C hchart m) y
-          (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))) = 0 := by
+          (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))) = 0 := by
     intro l
     rw [MvPolynomial.hom_eval₂]
     have h2 : ((((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
             (op m)).appTop).hom).comp (D.stageChartHom C hchart m)
-        = (D.limitChartHom C hchart L).comp (D.modelProjection m.1) :=
+        = (D.limitChartHom C hchart L).comp (D.modelProjection m.val) :=
       RingHom.ext fun z ↦ D.appTop_stagesSchemeCone_π_stageChartHom C hchart L m z
     have h3 : (fun k ↦ (((((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
         (op m)).appTop).hom)) (y k)) = t := funext hy
     rw [h2, h3]
-    have h4 := MvPolynomial.eval₂_map (D.modelProjection m.1) t
+    have h4 := MvPolynomial.eval₂_map (D.modelProjection m.val) t
       (D.limitChartHom C hchart L)
-      (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))
-    have h5 : MvPolynomial.map (D.modelProjection m.1)
-          (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))
-        = MvPolynomial.map (D.modelProjection j₀.1) (q l) :=
+      (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))
+    have h5 : MvPolynomial.map (D.modelProjection m.val)
+          (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))
+        = MvPolynomial.map (D.modelProjection j₀.val) (q l) :=
       MvPolynomial.map_map_eq_of_comp hmodel.hφ hm (q l)
     rw [← h4, h5]
     exact hrel l
   obtain ⟨m', hmm', hm'⟩ :=
     Ring.exists_ge_forall_eq_zero_of_directed hcol.hzero
       (fun l ↦ MvPolynomial.eval₂ (D.stageChartHom C hchart m) y
-        (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))) hvanish
+        (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))) hvanish
   refine ⟨m', hm.trans hmm', fun k ↦
     ((((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).map
       (homOfLE hmm').op).appTop).hom) (y k),
     fun k ↦ (hcol.hφ m m' hmm' (y k)).trans (hy k), fun l ↦ ?_⟩
-  have hmap : MvPolynomial.map (D.modelTransition j₀.1 m'.1 (hm.trans hmm')) (q l)
-      = MvPolynomial.map (D.modelTransition m.1 m'.1 hmm')
-        (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l)) :=
+  have hmap : MvPolynomial.map (D.modelTransition j₀.val m'.val (hm.trans hmm')) (q l)
+      = MvPolynomial.map (D.modelTransition m.val m'.val hmm')
+        (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l)) :=
     (MvPolynomial.map_map_eq_map_of_directedSystem
       (f := fun i j (h : i ≤ j) ↦ D.modelTransition i j h)
-      (show j₀.1 ≤ m.1 from hm) (show m.1 ≤ m'.1 from hmm') (q l)).symm
+      (show j₀.val ≤ m.val from hm) (show m.val ≤ m'.val from hmm') (q l)).symm
   have hcomp : ((((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).map
           (homOfLE hmm').op).appTop).hom).comp (D.stageChartHom C hchart m)
-      = (D.stageChartHom C hchart m').comp (D.modelTransition m.1 m'.1 hmm') :=
+      = (D.stageChartHom C hchart m').comp (D.modelTransition m.val m'.val hmm') :=
     RingHom.ext fun z ↦ D.appTop_stagesSchemeDiagram_map_stageChartHom C hchart hmm' z
-  have h6 := MvPolynomial.eval₂_map (D.modelTransition m.1 m'.1 hmm')
+  have h6 := MvPolynomial.eval₂_map (D.modelTransition m.val m'.val hmm')
     (fun k ↦ ((((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).map
       (homOfLE hmm').op).appTop).hom) (y k))
     (D.stageChartHom C hchart m')
-    (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))
+    (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))
   rw [hmap, h6, ← hcomp, ← MvPolynomial.hom_eval₂]
   exact hm' l
 
@@ -522,17 +522,17 @@ theorem exists_isAffineSpace_system_obj_of_isTerminal_of_isCutoffBoundedSystem
       (fun k ↦ ealg.symm (Ideal.Quotient.mk
         (Ideal.span (Set.range fun k ↦ MvPolynomial.map (D.modelProjection j) (q k)))
         (MvPolynomial.X k)))
-      ((fun k ↦ MvPolynomial.map (D.modelProjection m.1)
-        (MvPolynomial.map (D.modelTransition j m.1 hm) (q k))) l) = 0 := by
+      ((fun k ↦ MvPolynomial.map (D.modelProjection m.val)
+        (MvPolynomial.map (D.modelTransition j m.val hm) (q k))) l) = 0 := by
     intro l
-    show MvPolynomial.eval₂ _ _ (MvPolynomial.map (D.modelProjection m.1)
-      (MvPolynomial.map (D.modelTransition j m.1 hm) (q l))) = 0
+    change MvPolynomial.eval₂ _ _ (MvPolynomial.map (D.modelProjection m.val)
+      (MvPolynomial.map (D.modelTransition j m.val hm) (q l))) = 0
     rw [MvPolynomial.map_map_eq_of_comp hmodel.hφ hm (q l)]
     exact hrelLim l
   obtain ⟨i, hi, hiaff⟩ :=
     D.exists_isAffineSpace_system_obj_of_presentation_of_isCutoffBoundedSystem C hchart L
     hterminal hchartSurj hDc hX m
-    (fun k ↦ MvPolynomial.map (D.modelTransition j m.1 hm) (q k)) y hyrel
+    (fun k ↦ MvPolynomial.map (D.modelTransition j m.val hm) (q k)) y hyrel
     (fun k ↦ ealg.symm (Ideal.Quotient.mk
       (Ideal.span (Set.range fun k ↦ MvPolynomial.map (D.modelProjection j) (q k)))
       (MvPolynomial.X k))) hyt hrelGlim
@@ -540,9 +540,9 @@ theorem exists_isAffineSpace_system_obj_of_isTerminal_of_isCutoffBoundedSystem
       (funext fun k ↦ (MvPolynomial.map_map_eq_of_comp hmodel.hφ hm (q k)).symm) _
       (fun _ ↦ rfl) hrelGlim)
     (etale_presentationAlgebra_map_of_le
-      (f := fun a b (h : a ≤ b) ↦ D.modelTransition a b h) (show j ≤ m.1 from hm) q hqE)
-    (surjective_comap_presentationStructureHom_map (D.modelTransition j m.1 hm) q hqS)
-  exact ⟨i, m.2.trans hi, hiaff⟩
+      (f := fun a b (h : a ≤ b) ↦ D.modelTransition a b h) (show j ≤ m.val from hm) q hqE)
+    (surjective_comap_presentationStructureHom_map (D.modelTransition j m.val hm) q hqS)
+  exact ⟨i, m.property.trans hi, hiaff⟩
 
 end ModelSystem
 

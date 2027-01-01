@@ -64,23 +64,30 @@ attribute [local instance] FibredSite.hasWeakSheafify_associatedTopology
   FibredSite.wEqualsLocallyBijective_associatedTopology
 
 /-- The ringed sites attached to an algebraic stack are essentially small. -/
-instance essentiallySmall_ringedSite (τ : SiteKind) :
+theorem essentiallySmall_ringedSite (τ : SiteKind) :
     EssentiallySmall.{u} (FibredSite.ringedSite B S hS 𝒳.val.val.p
       𝒳.val.isFiberedInGroupoids τ).C :=
   inferInstanceAs (EssentiallySmall.{u} 𝒳.val.val.obj)
 
+attribute [local instance] AlgebraicGeometry.Stack.AlgebraicStacks.essentiallySmall_ringedSite
+
 /-- Sheafification of abelian presheaves exists on the ringed sites of an algebraic stack. -/
-instance hasWeakSheafify_ringedSite (τ : SiteKind) :
+theorem hasWeakSheafify_ringedSite (τ : SiteKind) :
     HasWeakSheafify (FibredSite.ringedSite B S hS 𝒳.val.val.p
       𝒳.val.isFiberedInGroupoids τ).J AddCommGrpCat.{u} :=
   FibredSite.hasWeakSheafify_associatedTopology B S hS _ τ
 
+attribute [local instance] AlgebraicGeometry.Stack.AlgebraicStacks.hasWeakSheafify_ringedSite
+
 /-- On the ringed sites of an algebraic stack the weak equivalences of abelian presheaves are the
 locally bijective morphisms. -/
-instance wEqualsLocallyBijective_ringedSite (τ : SiteKind) :
+theorem wEqualsLocallyBijective_ringedSite (τ : SiteKind) :
     (FibredSite.ringedSite B S hS 𝒳.val.val.p
       𝒳.val.isFiberedInGroupoids τ).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   FibredSite.wEqualsLocallyBijective_associatedTopology B S hS _ τ
+
+attribute [local instance]
+  AlgebraicGeometry.Stack.AlgebraicStacks.wEqualsLocallyBijective_ringedSite
 
 /-- The internal Hom `SheafHom_{𝒪_𝒳}(F, G)` of Stacks 03EM in `Mod(𝒪_𝒳)`, at module universe
 `u`. -/

@@ -141,12 +141,16 @@ theorem isIso_theta_one
   have : Stacks.Ample.IsInvertibleModule P.coveringOpen.toScheme
       ((Stacks.AlgebraicGeometry.ProjChartGradedTriple.laurentOn P.L P.coveringOpen).piece 1) :=
     isInvertibleModule_powK P 1
-  have hepi : Epi (P.theta.app 1) := by
-    refine epi_of_forall_mem_nonvanishingLocusOn _ fun x => ?_
+  -- The epimorphism is proved in the degree `((1 : ℕ) : ℤ)` of `ψ` and of clause (1) of Tag 01O9.
+  -- In the degree `1 : ℤ` of the statement, the sections of `θ` in the two spellings of the
+  -- degree would meet, and the kernel compares them by evaluating `θ`.
+  have hepi : Epi (P.theta.app ((1 : ℕ) : ℤ)) := by
+    refine @epi_of_forall_mem_nonvanishingLocusOn _ _ _ (isInvertibleModule_powK P ((1 : ℕ) : ℤ))
+      _ fun x => ?_
     obtain ⟨V, a, hx⟩ := h x
     refine ⟨P.globalMorphism (relativeProj _) ⁻¹ᵁ ((relativeProj _).toBase ⁻¹ᵁ V),
       Stacks.RingedSpace.pullbackUnit (P.globalMorphism (relativeProj _)).toLRSHom.toShHom
-        (GradedPowerMap.Otw _ 1) (op ((relativeProj _).toBase ⁻¹ᵁ V))
+        (GradedPowerMap.Otw _ ((1 : ℕ) : ℤ)) (op ((relativeProj _).toBase ⁻¹ᵁ V))
         (GradedPowerMap.psiU _ 1 V a), ?_⟩
     have hxV : P.coveringOpen.ι.base x ∈ f ⁻¹ᵁ V := P.nonvanishingOpenAt_le_preimage 1 V a hx
     have h1 : P.coveringOpen.ι.base x ∈ Stacks.NonvanishingLocusRestrict.nonvanishingLocusOn
@@ -163,9 +167,9 @@ theorem isIso_theta_one
     have e : eqToHom (P.toBase_preimage_eq V) = homOfLE hle := Subsingleton.elim _ _
     rw [← P.theta_clauseOne V 1 a, e] at h2
     exact ((Set.ext_iff.mp (Stacks.NonvanishingLocusRestrict.nonvanishingLocusOn_res
-      (P.powK 1) hle _) x).mp h2).2
+      (P.powK ((1 : ℕ) : ℤ)) hle _) x).mp h2).2
   have hM : Stacks.SheafOfModules.IsInvertible P.coveringOpen.toScheme.presheaf
-      P.coveringOpen.toScheme.ringCatSheaf.2
+      P.coveringOpen.toScheme.ringCatSheaf.property
       ((Stacks.Conormal.gradedPullback (P.globalMorphism (relativeProj _))
         (GradedPowerMap.twD (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E)).algebra).piece 1) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
@@ -174,7 +178,7 @@ theorem isIso_theta_one
           (Stacks.Tag01VMRelativeVeryAmple.symAlgebra E)))).obj
           (Stacks.Tag01VMVeryAmple.twistOne E))))
   have hN : Stacks.SheafOfModules.IsInvertible P.coveringOpen.toScheme.presheaf
-      P.coveringOpen.toScheme.ringCatSheaf.2
+      P.coveringOpen.toScheme.ringCatSheaf.property
       ((Stacks.AlgebraicGeometry.ProjChartGradedTriple.laurentOn P.L P.coveringOpen).piece 1) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr this
   exact @Stacks.SheafOfModules.isIso_of_epi_of_isInvertible P.coveringOpen.toScheme.toRingedSpace

@@ -48,33 +48,45 @@ universe t v u w v' u' w'
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedTopos.{v, u, max u v w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, max u v w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   (f : RingedToposHom X Y) (G : Sheaf.targetModules.{u, v, w} X.J X.O)
-  [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
+  [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
 
 /-- The naive cotangent complex `NL_f = NL_{O_C/f⁻¹O_D}` of [Stacks Project, Tag 08TW],
 regarded in the derived category of sheaves of `O_C`-modules. -/
 noncomputable abbrev naiveCotangentComplexDerived :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     DerivedCategory (Sheaf.targetModules.{u, v, w} X.J X.O) :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   DerivedCategory.Q.obj
     (Stacks.SheafOfModules.naiveCotangentComplex.{v, u, max u v w, u} X.J _ X.O
       f.fSharpInverseImage)
 
 /-- `Ext^i_{O_C}(NL_f, G)`, formed in the derived category of sheaves of `O_C`-modules. -/
 noncomputable abbrev naiveCotangentExt (i : ℤ) : Type _ :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   DerivedCategory.Ext f.naiveCotangentComplexDerived (singleDerived G) i
 
 /-- **Stacks 08V2** in the derived category: the canonical map `L_f ⟶ NL_f` becomes an
 isomorphism after the truncation `τ_{≥ -1}`, being an isomorphism on the cohomology sheaves of
 every degree `≥ -1`. -/
 theorem isIso_truncGE_map_Q_canonicalNaiveComparison :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     IsIso (((DerivedCategory.TStructure.t
         (C := Sheaf.targetModules.{u, v, w} X.J X.O)).truncGE (-1)).map
       (DerivedCategory.Q.map f.canonicalNaiveComparison)) := by
+  have := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  have := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   rw [Stacks.DerivedTruncation.isIso_truncGE_map_iff_forall_isIso_homologyMap]
   intro i hi
   refine (NatIso.isIso_map_iff
@@ -83,13 +95,22 @@ theorem isIso_truncGE_map_Q_canonicalNaiveComparison :
 
 /-- `G[0]⟦1⟧` lies in degrees `≥ -1`. -/
 instance isGE_singleDerived_shift_one :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     (DerivedCategory.TStructure.t (C := Sheaf.targetModules.{u, v, w} X.J X.O)).IsGE
       ((singleDerived G)⟦(1 : ℤ)⟧) (-1) :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   DerivedCategory.TStructure.t.isGE_shift _ 0 1 (-1) (by decide)
 
 /-- **`Ext¹_{O_C}(NL_f, G) = Ext¹_{O_C}(L_f, G)`**: maps into `G[1]` only see the truncation
 `τ_{≥ -1}`, and `τ_{≥ -1} L_f = NL_f` by [Stacks Project, Tag 08V2]. -/
-noncomputable def naiveExtOneEquiv : f.naiveCotangentExt G 1 ≃+ f.cotangentExt G 1 :=
+noncomputable def naiveExtOneEquiv :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
+    f.naiveCotangentExt G 1 ≃+ f.cotangentExt G 1 :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   haveI := f.isIso_truncGE_map_Q_canonicalNaiveComparison
   (Stacks.Deformation.truncGEHomAddEquiv
       (DerivedCategory.TStructure.t (C := Sheaf.targetModules.{u, v, w} X.J X.O)) (-1)
@@ -105,7 +126,11 @@ noncomputable def naiveExtOneEquiv : f.naiveCotangentExt G 1 ≃+ f.cotangentExt
 /-- The identification `Ext¹_{O_C}(NL_f, G) = Ext¹_{O_C}(L_f, G)` is precomposition with the
 canonical map `L_f ⟶ NL_f`. -/
 theorem naiveExtOneEquiv_apply (x : f.naiveCotangentExt G 1) :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     f.naiveExtOneEquiv G x = DerivedCategory.Q.map f.canonicalNaiveComparison ≫ x := by
+  have := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  have := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   have := f.isIso_truncGE_map_Q_canonicalNaiveComparison
   let t := DerivedCategory.TStructure.t (C := Sheaf.targetModules.{u, v, w} X.J X.O)
   let e := Stacks.Deformation.truncGEHomAddEquiv t (-1) f.naiveCotangentComplexDerived

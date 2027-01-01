@@ -83,22 +83,39 @@ attribute [local instance] modulesMonoidalCategory
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {U V X Y : AlgebraicSpaces B S hS} {f : X ⟶ U} {g : V ⟶ U} {f' : Y ⟶ V} {pr : Y ⟶ X}
 
+/-- Discrete limits of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_RelativeAmpleEtaleSourceScheme
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_RelativeAmpleEtaleSourceScheme :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_RelativeAmpleEtaleSourceScheme
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **If the pullback of an invertible module along a surjective étale base change of an affine
 base is relatively ample, the source is a scheme.** This is the part of the proof of
 [Stacks, Tag 0D35] that the source concludes with "Thus `X` is a scheme"; see the module
 documentation. -/
 theorem isRepresentable_of_isRelativelyAmple_baseChange_etale (hsq : IsPullback pr f' f g)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
     (U₀ V₀ : BigFppfOver B S hS) (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀))
     (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀))
-    (eU : U.1 ≅ yoneda.obj U₀) (eV : V.1 ≅ yoneda.obj V₀)
+    (eU : U.obj ≅ yoneda.obj U₀) (eV : V.obj ≅ yoneda.obj V₀)
     (h₀ : V₀ ⟶ U₀) (hg : g.hom ≫ eU.hom = eV.hom ≫ yoneda.map h₀)
     (hsurj : Surjective ((BigFppfOver.toScheme B S hS).map h₀))
     (hetale : Etale ((BigFppfOver.toScheme B S hS).map h₀))
     (hN : IsRelativelyAmple B S hS f' ((modulePullback B S hS pr).obj L)) :
-    X.1.IsRepresentable := by
+    X.obj.IsRepresentable := by
   classical
   obtain ⟨Y₀, eY, hNinv, hNamp⟩ := hN.exists_scheme V₀ eV
   have hfqc := isQuasiCompact_of_isRelativelyAmple_baseChange_etale hsq eU eV h₀ hg hsurj hetale hN
@@ -110,7 +127,7 @@ theorem isRepresentable_of_isRelativelyAmple_baseChange_etale (hsq : IsPullback 
         (BigFppfOver.toScheme B S hS))) :=
     MorphismProperty.relative_isStableUnderBaseChange _
   /- The chart `Y₀ ⟶ X` and its cartesian square. -/
-  set gX : yoneda.obj Y₀ ⟶ X.1 := eY.hom ≫ pr.hom
+  set gX : yoneda.obj Y₀ ⟶ X.obj := eY.hom ≫ pr.hom
   set ρ : yoneda.obj Y₀ ⟶ yoneda.obj V₀ := eY.hom ≫ f'.hom ≫ eV.hom
   set q₀ : Y₀ ⟶ V₀ := yoneda.preimage ρ
   have hmq₀ : yoneda.map q₀ = ρ := Functor.map_preimage _ _
@@ -121,10 +138,10 @@ theorem isRepresentable_of_isRelativelyAmple_baseChange_etale (hsq : IsPullback 
   have sqg : IsPullback gX ρ (f.hom ≫ eU.hom) (yoneda.map h₀) :=
     (hmq₀ ▸ sqc).of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eU (by simp) (by simp) (by simp)
       (by simp)
-  have hgE : IsEtaleChart B S hS X.1 (CostructuredArrow.mk gX) :=
+  have hgE : IsEtaleChart B S hS X.obj (CostructuredArrow.mk gX) :=
     MorphismProperty.of_isPullback sqg.flip
       ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ h₀).2 hetale)
-  set cX : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk gX, hgE⟩
+  set cX : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk gX, hgE⟩
   /- The relation `Y₀ ×_X Y₀ ⇉ Y₀`. -/
   have hgrep : yoneda.relativelyRepresentable gX :=
     MorphismProperty.of_isPullback sqg.flip (Functor.relativelyRepresentable.map yoneda h₀)
@@ -143,24 +160,25 @@ theorem isRepresentable_of_isRelativelyAmple_baseChange_etale (hsq : IsPullback 
     exact MorphismProperty.of_isPullback (P := @QuasiCompact)
       (hp'.map (BigFppfOver.toScheme B S hS)) inferInstance
   /- The charts of `U` and the cartesian chart diagram `Y₀ ⟶ V₀`. -/
-  let cU : SmallEtale B S hS U.1 :=
+  let cU : SmallEtale B S hS U.obj :=
     ⟨CostructuredArrow.mk eU.inv, presheaf_etale_of_isEtale B S hS (isEtale_of_isIso B S hS eU.inv)⟩
-  let cV : SmallEtale B S hS U.1 :=
+  let cV : SmallEtale B S hS U.obj :=
     ⟨CostructuredArrow.mk (yoneda.map h₀ ≫ eU.inv),
       presheaf_etale_chart_of_baseChange_etale eU h₀ hetale⟩
   let j : cV ⟶ cU := ObjectProperty.homMk (CostructuredArrow.homMk h₀ rfl)
-  have hbq : cX.1.hom ≫ f.hom = yoneda.map q₀ ≫ cV.1.hom := sqc.w
-  have hcart : IsPullback cX.1.hom (yoneda.map q₀) f.hom cV.1.hom := sqc
+  have hbq : cX.obj.hom ≫ f.hom = yoneda.map q₀ ≫ cV.obj.hom := sqc.w
+  have hcart : IsPullback cX.obj.hom (yoneda.map q₀) f.hom cV.obj.hom := sqc
   /- The tensor powers of `L` and their direct images. -/
   have hLqc : L.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_of_isInvertible B S hS X L (hLinv.toAlgebraicGeometry _ _ _)
-  let P : ℕ → Modules.{u, u} B S hS X.1 X.2 := fun k => Stacks.TensorPowers.natTensorPow L k
+  let P : ℕ → Modules.{u, u} B S hS X.obj X.property :=
+    fun k => Stacks.TensorPowers.natTensorPow L k
   have hPqc : ∀ k, (P k).IsQuasicoherentOnSite := isQuasicoherentOnSite_natTensorPow B S hS X L
   have hfP : ∀ k, ((modulePushforward B S hS f).obj (P k)).IsQuasicoherentOnSite := fun k =>
     isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS f hfqc hfqs (P k) (hPqc k)
-  let bX : (SmallEtale.toOver B S hS X.1).obj cX ⟶ (SmallEtale.toOver B S hS U.1).obj cU :=
-    q₀ ≫ (SmallEtale.toOver B S hS U.1).map j
-  have hbX : cX.1.hom ≫ f.hom = yoneda.map bX ≫ cU.1.hom :=
+  let bX : (SmallEtale.toOver B S hS X.obj).obj cX ⟶ (SmallEtale.toOver B S hS U.obj).obj cU :=
+    q₀ ≫ (SmallEtale.toOver B S hS U.obj).map j
+  have hbX : cX.obj.hom ≫ f.hom = yoneda.map bX ≫ cU.obj.hom :=
     chartDiagram_comm_comp (W := cX) f j q₀ hbq
   let σ : ∀ k, ((modulePushforward B S hS f).obj (P k)).val.obj (op cU) → (P k).val.obj (op cX) :=
     fun k => modulePushforwardCounitApp B S hS f (P k) ⟨cX, cU, bX, hbX⟩
@@ -206,18 +224,19 @@ theorem isRepresentable_of_isRelativelyAmple_baseChange_etale (hsq : IsPullback 
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)))
       (yoneda.map π₁) :=
     MorphismProperty.of_isPullback sqD.flip hgE
-  let cD : SmallEtale B S hS X.1 :=
+  let cD : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk (yoneda.map π₁ ≫ gX), MorphismProperty.comp_mem _ _ _ hπE hgE⟩
   let h₁ : cD ⟶ cX := ObjectProperty.homMk (CostructuredArrow.homMk π₁ rfl)
   let h₂ : cD ⟶ cX := ObjectProperty.homMk (CostructuredArrow.homMk π₂ sqD.w.symm)
-  have : Mono cU.1.hom := inferInstanceAs (Mono eU.inv)
-  have hbX' : gX ≫ f.hom = yoneda.map bX ≫ cU.1.hom := hbX
-  have eπ : ∀ π : D ⟶ Y₀, yoneda.map (π ≫ bX) ≫ cU.1.hom = (yoneda.map π ≫ gX) ≫ f.hom :=
+  have : Mono cU.obj.hom :=
+    (show Mono eU.inv from ⟨fun _ _ h => by simpa using h =≫ eU.hom⟩)
+  have hbX' : gX ≫ f.hom = yoneda.map bX ≫ cU.obj.hom := hbX
+  have eπ : ∀ π : D ⟶ Y₀, yoneda.map (π ≫ bX) ≫ cU.obj.hom = (yoneda.map π ≫ gX) ≫ f.hom :=
     fun π => by rw [Functor.map_comp, Category.assoc, Category.assoc, hbX']
   have hπb : π₂ ≫ bX = π₁ ≫ bX := by
     apply yoneda.map_injective
-    rw [← cancel_mono cU.1.hom, eπ, eπ, sqD.w]
-  have hcommD : cD.1.hom ≫ f.hom = yoneda.map (π₁ ≫ bX) ≫ cU.1.hom := (eπ π₁).symm
+    rw [← cancel_mono cU.obj.hom, eπ, eπ, sqD.w]
+  have hcommD : cD.obj.hom ≫ f.hom = yoneda.map (π₁ ≫ bX) ≫ cU.obj.hom := (eπ π₁).symm
   have hsame : ∀ k n, (P k).val.map h₁.op (σ k n) = (P k).val.map h₂.op (σ k n) := by
     intro k n
     have e : ∀ (h : cD ⟶ cX), _ → (P k).val.map h.op (σ k n) = _ := fun h hh =>
@@ -254,7 +273,7 @@ theorem isRepresentable_of_isRelativelyAmple_baseChange_etale (hsq : IsPullback 
       (nonvanishingLocus_subset_iUnion_modulePushforwardCounitApp f (P k) (hfP k) j hV₀ hU₀ cX q₀
         hbq hcart p hy)
     exact ⟨n, show y ∈ (T k n : Set _) by rwa [hT]⟩
-  refine isRepresentable_of_forall_mem_stable_isQuasiAffine X.2 (f.hom ≫ eU.hom) h₀ hV₀ hsurj
+  refine isRepresentable_of_forall_mem_stable_isQuasiAffine X.property (f.hom ≫ eU.hom) h₀ hV₀ hsurj
     hetale sqg sqD hπ₁ fun y => ?_
   obtain ⟨k, hk, n, hy⟩ := hcov y
   exact ⟨T k n, hy, hTst k n, hTqa k hk n⟩
@@ -271,12 +290,13 @@ ampleness descends along `V₀ ⟶ U₀` by
 `AlgebraicGeometry.Space.isRelativelyAmple_of_baseChange_etale_of_isRepresentable`. -/
 @[stacks 0D35 "(2) implies (1)"]
 theorem isRelativelyAmple_of_isRelativelyAmple_baseChange_etale (hsq : IsPullback pr f' f g)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
     (U₀ V₀ : BigFppfOver B S hS) (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀))
     (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀))
-    (eU : U.1 ≅ yoneda.obj U₀) (eV : V.1 ≅ yoneda.obj V₀)
+    (eU : U.obj ≅ yoneda.obj U₀) (eV : V.obj ≅ yoneda.obj V₀)
     (h₀ : V₀ ⟶ U₀) (hg : g.hom ≫ eU.hom = eV.hom ≫ yoneda.map h₀)
     (hsurj : Surjective ((BigFppfOver.toScheme B S hS).map h₀))
     (hetale : Etale ((BigFppfOver.toScheme B S hS).map h₀))
@@ -300,12 +320,13 @@ Clause (1) implies clause (2) by [Stacks, Tag 0D33],
 `AlgebraicGeometry.Space.isRelativelyAmple_of_isRelativelyAmple_baseChange_etale`. -/
 @[stacks 0D35]
 theorem isRelativelyAmple_iff_isRelativelyAmple_baseChange_etale (hsq : IsPullback pr f' f g)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
     (U₀ V₀ : BigFppfOver B S hS) (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀))
     (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀))
-    (eU : U.1 ≅ yoneda.obj U₀) (eV : V.1 ≅ yoneda.obj V₀)
+    (eU : U.obj ≅ yoneda.obj U₀) (eV : V.obj ≅ yoneda.obj V₀)
     (h₀ : V₀ ⟶ U₀) (hg : g.hom ≫ eU.hom = eV.hom ≫ yoneda.map h₀)
     (hsurj : Surjective ((BigFppfOver.toScheme B S hS).map h₀))
     (hetale : Etale ((BigFppfOver.toScheme B S hS).map h₀)) :

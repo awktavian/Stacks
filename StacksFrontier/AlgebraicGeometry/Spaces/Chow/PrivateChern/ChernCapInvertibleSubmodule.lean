@@ -34,8 +34,10 @@ and the relation is
 
 ## Main results
 
-* `AlgebraicGeometry.Space.PrivateChern.chernCap_succ_eq_of_shortExact`: Stacks 0ES8,
-  `c_{n+1}(ℰ) = c_{n+1}(ℱ) + c₁(ℒ) c_n(ℱ)`.
+* `AlgebraicGeometry.Space.PrivateChern.chernCap_succ_eq_of_shortExact`: the degree-wise
+  relation `c_{n+1}(ℰ) = c_{n+1}(ℱ) + c₁(ℒ) c_n(ℱ)` on `CH_*(X)`, from which Stacks 0ES8 in
+  `A^*(X)` is deduced
+  (`AlgebraicGeometry.Space.ChowCohomologyAlgebra.totalChernClass_eq_mul_of_shortExact`).
 * `AlgebraicGeometry.Space.PrivateChern.chernCap_succ_eq_of_shortComplex`: the same for a short
   exact short complex.
 * `AlgebraicGeometry.Space.PrivateChern.segreCapOfModule_succ_of_shortExact`: the relation
@@ -48,6 +50,9 @@ and the relation is
 
 * [Stacks Project, Tag 0ES8](https://stacks.math.columbia.edu/tag/0ES8)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -63,16 +68,14 @@ variable {D : BaseSpaceDimensionSituation.{u}}
 
 section Subbundle
 
-attribute [-instance] CategoryTheory.catToReflQuiver
-
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X : AlgebraicSpaces B S hS} {E F L : Modules.{u, u} B S hS X.1 X.2}
+  {X : AlgebraicSpaces B S hS} {E F L : Modules.{u, u} B S hS X.obj X.property}
   [hE : E.IsQuasicoherentOnSite] [hF : F.IsQuasicoherentOnSite]
   (hfreeE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfreeF : SheafOfModules.IsFiniteLocallyFreeOnSite F) (q : E ⟶ F)
-  (hq : ∀ V : SmallEtale B S hS X.1, Epi (chartModuleMap q V)) (i : L ⟶ E)
+  (hq : ∀ V : SmallEtale B S hS X.obj, Epi (chartModuleMap q V)) (i : L ⟶ E)
   (hL : IsInvertibleModule X L)
 
 include hE hF hq in
@@ -81,54 +84,62 @@ include hE hF hq in
 restriction of `𝒪_{𝐏(ℰ)}(1)` to `Z(σ)` is the pullback of `𝒪_{𝐏(ℱ)}(1)` along `e⁻¹`. -/
 theorem exists_iso_subbundleZeroScheme_twist (hiq : i ≫ q = 0)
     (hC : (ShortComplex.mk i q hiq).ShortExact) (hLq : L.IsQuasicoherentOnSite) :
-    ∃ e : projectiveBundle F hfreeF ≅ (⟨(subbundleZeroScheme hfreeE i hL).1.toFunctor,
-        (subbundleZeroScheme hfreeE i hL).2.1⟩ : AlgebraicSpaces B S hS),
-      (subbundleZeroScheme hfreeE i hL).1.ι ≫ (projectiveBundleProj E hfreeE).hom =
+    ∃ e : projectiveBundle F hfreeF ≅ (⟨(subbundleZeroScheme hfreeE i hL).val.toFunctor,
+        (subbundleZeroScheme hfreeE i hL).property.1⟩ : AlgebraicSpaces B S hS),
+      (subbundleZeroScheme hfreeE i hL).val.ι ≫ (projectiveBundleProj E hfreeE).hom =
           e.inv.hom ≫ (projectiveBundleProj F hfreeF).hom ∧
         Nonempty ((modulePullback B S hS e.inv).obj (projectiveBundleTwist F hfreeF).obj ≅
-          (modulePullback B S hS (closedSubspaceHom B S hS (projectiveBundle E hfreeE).2
-            (subbundleZeroScheme hfreeE i hL).1 (subbundleZeroScheme hfreeE i hL).2)).obj
+          (modulePullback B S hS (closedSubspaceHom B S hS (projectiveBundle E hfreeE).property
+            (subbundleZeroScheme hfreeE i hL).val (subbundleZeroScheme hfreeE i hL).property)).obj
               (projectiveBundleTwist E hfreeE).obj) := by
   have : Epi q := hC.epi_g
   obtain ⟨e, he⟩ := exists_iso_subbundleZeroScheme hfreeE hfreeF q hq i hL hiq hC hLq
   obtain ⟨θ, -⟩ := exists_projectiveBundleEmbedding_twistIso hfreeE hfreeF q hq
   have h1 : e.inv ≫ projectiveBundleEmbedding hfreeE hfreeF q hq =
-      ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).1.ι := by
+      ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).val.ι := by
     rw [← he, Iso.inv_hom_id_assoc]
-  have h2 : ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).1.ι ≫
+  have h2 : ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).val.ι ≫
       projectiveBundleProj E hfreeE = e.inv ≫ projectiveBundleProj F hfreeF := by
     rw [← h1, Category.assoc, projectiveBundleEmbedding_comp_proj]
   have h3 : e.inv ≫ projectiveBundleEmbedding hfreeE hfreeF q hq =
-      closedSubspaceHom B S hS (projectiveBundle E hfreeE).2
-        (subbundleZeroScheme hfreeE i hL).1 (subbundleZeroScheme hfreeE i hL).2 := h1
+      closedSubspaceHom B S hS (projectiveBundle E hfreeE).property
+        (subbundleZeroScheme hfreeE i hL).val (subbundleZeroScheme hfreeE i hL).property := h1
   exact ⟨e, congrArg (fun m => m.hom) h2,
     ⟨(modulePullback B S hS _).mapIso θ.symm ≪≫
       (QuasiCoherentDescent.pullbackComparison B S hS _
         (projectiveBundleEmbedding hfreeE hfreeF q hq) _ h3 _).symm⟩⟩
 
 include hE hF hq in
-/-- `AlgebraicGeometry.Space.PrivateChern.exists_iso_subbundleZeroScheme_twist` with the projective
-bundles, the zero scheme, the projections and the twists given up to equality. -/
+/-- `AlgebraicGeometry.Space.PrivateChern.exists_iso_subbundleZeroScheme_twist` with the data of
+the two projective bundles given up to equality, each as one dependent tuple: for `ℰ`, the
+underlying presheaf `PE₁` of the bundle, the proof `hPE₁` that it is an algebraic space, the zero
+scheme `Y = Z(σ)`, the projection and the twist; for `ℱ`, the bundle, its projection and its
+twist. A caller names these at its own spelling of the same objects and proves both equalities by
+`rfl`, which compares the two spellings field by field; applying the original lemma there instead
+makes Lean compare them inside its conclusion, which times out. The bundle of `ℰ` is split into
+`PE₁` and `hPE₁` so that the conclusion spells `Z(σ)` and its inclusion over `PE₁` itself. -/
 theorem exists_iso_subbundleZeroScheme_twist_of_eq (hiq : i ≫ q = 0)
     (hC : (ShortComplex.mk i q hiq).ShortExact) (hLq : L.IsQuasicoherentOnSite)
-    {PE PF : AlgebraicSpaces B S hS} (hPE : PE = projectiveBundle E hfreeE)
-    (hPF : PF = projectiveBundle F hfreeF) {Y : ClosedSubspaces B S hS PE.1}
-    (hY : HEq Y (subbundleZeroScheme hfreeE i hL)) {πE : PE.1 ⟶ X.1} {πF : PF.1 ⟶ X.1}
-    (hπE : HEq πE (projectiveBundleProj E hfreeE).hom)
-    (hπF : HEq πF (projectiveBundleProj F hfreeF).hom)
-    {ME : Modules.{u, u} B S hS PE.1 PE.2} {MF : Modules.{u, u} B S hS PF.1 PF.2}
-    (hME : HEq ME (projectiveBundleTwist E hfreeE).obj)
-    (hMF : HEq MF (projectiveBundleTwist F hfreeF).obj) :
-    ∃ e : PF ≅ (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS),
-      Y.1.ι ≫ πE = e.inv.hom ≫ πF ∧
+    {PE₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hPE₁ : IsAlgebraicSpace B S hS PE₁}
+    {Y : ClosedSubspaces B S hS PE₁} {πE : PE₁ ⟶ X.obj} {ME : Modules.{u, u} B S hS PE₁ hPE₁}
+    (hPE : (⟨PE₁, hPE₁, Y, πE, ME⟩ : Σ' (P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B S hS P),
+          ClosedSubspaces B S hS P × (P ⟶ X.obj) × Modules.{u, u} B S hS P hP) =
+      ⟨(projectiveBundle E hfreeE).obj, (projectiveBundle E hfreeE).property,
+        subbundleZeroScheme hfreeE i hL, (projectiveBundleProj E hfreeE).hom,
+        (projectiveBundleTwist E hfreeE).obj⟩)
+    {PF : AlgebraicSpaces B S hS} {πF : PF.obj ⟶ X.obj}
+    {MF : Modules.{u, u} B S hS PF.obj PF.property}
+    (hPF : (⟨PF, πF, MF⟩ : Σ P : AlgebraicSpaces B S hS,
+        (P.obj ⟶ X.obj) × Modules.{u, u} B S hS P.obj P.property) =
+      ⟨projectiveBundle F hfreeF, (projectiveBundleProj F hfreeF).hom,
+        (projectiveBundleTwist F hfreeF).obj⟩) :
+    ∃ e : PF ≅ (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS),
+      Y.val.ι ≫ πE = e.inv.hom ≫ πF ∧
         Nonempty ((modulePullback B S hS e.inv).obj MF ≅
-          (modulePullback B S hS (closedSubspaceHom B S hS PE.2 Y.1 Y.2)).obj ME) := by
-  subst hPE hPF
-  obtain rfl := eq_of_heq hY
-  obtain rfl := eq_of_heq hπE
-  obtain rfl := eq_of_heq hπF
-  obtain rfl := eq_of_heq hME
-  obtain rfl := eq_of_heq hMF
+          (modulePullback B S hS (closedSubspaceHom B S hS hPE₁ Y.val Y.property)).obj ME) := by
+  cases hPE
+  cases hPF
   exact exists_iso_subbundleZeroScheme_twist hfreeE hfreeF q hq i hL hiq hC hLq
 
 end Subbundle
@@ -176,7 +187,7 @@ theorem segreCap_vanishingLocusDatum_subbundle
     [T.X₃.IsQuasicoherentOnSite] (hfreeE : SheafOfModules.IsFiniteLocallyFreeOnSite T.X₂)
     (hfreeF : SheafOfModules.IsFiniteLocallyFreeOnSite T.X₃)
     (hLq : T.X₁.IsQuasicoherentOnSite)
-    (hq : ∀ V : SmallEtale D.site D.base D.base_mem (goodSpace hX).1,
+    (hq : ∀ V : SmallEtale D.site D.base D.base_mem (goodSpace hX).obj,
       Epi (chartModuleMap (X := goodSpace hX) T.g V))
     (hA : IsInvertibleModule (projectiveBundle (X := goodSpace hX) T.X₂ hfreeE)
       ((modulePullback D.site D.base D.base_mem
@@ -195,17 +206,17 @@ theorem segreCap_vanishingLocusDatum_subbundle
         (morphismSection hA (subbundleMorphism (X := goodSpace hX) hfreeE T.f))
           hE).segreCap.{u, u + 1} i = (projectiveBundleDatum T.X₃ d h₃).segreCap i := by
   obtain ⟨e, hι, ⟨θ⟩⟩ := exists_iso_subbundleZeroScheme_twist_of_eq (X := goodSpace hX) hfreeE
-    hfreeF T.g hq T.f h₁ T.zero hT hLq (PE := ⟨(projectiveBundleDatum T.X₂ (d + 1) h₂).space,
-      (projectiveBundleDatum T.X₂ (d + 1) h₂).isGood.1⟩)
-    (PF := ⟨(projectiveBundleDatum T.X₃ d h₃).space, (projectiveBundleDatum T.X₃ d h₃).isGood.1⟩)
-    rfl rfl (Y := vanishingLocus D (projectiveBundleDatum T.X₂ (d + 1) h₂).toBase
+    hfreeF T.g hq T.f h₁ T.zero hT hLq (PE₁ := (projectiveBundleDatum T.X₂ (d + 1) h₂).space)
+    (hPE₁ := (projectiveBundleDatum T.X₂ (d + 1) h₂).isGood.1)
+    (Y := vanishingLocus D (projectiveBundleDatum T.X₂ (d + 1) h₂).toBase
       (projectiveBundleDatum T.X₂ (d + 1) h₂).isGood
       (morphismSectionModule hA (projectiveBundleTwist (X := goodSpace hX) T.X₂ hfreeE).obj)
-      (morphismSection hA (subbundleMorphism (X := goodSpace hX) hfreeE T.f))) HEq.rfl
+      (morphismSection hA (subbundleMorphism (X := goodSpace hX) hfreeE T.f)))
     (πE := (projectiveBundleDatum T.X₂ (d + 1) h₂).proj)
-    (πF := (projectiveBundleDatum T.X₃ d h₃).proj) HEq.rfl HEq.rfl
-    (ME := (projectiveBundleDatum T.X₂ (d + 1) h₂).twist)
-    (MF := (projectiveBundleDatum T.X₃ d h₃).twist) HEq.rfl HEq.rfl
+    (ME := (projectiveBundleDatum T.X₂ (d + 1) h₂).twist) rfl
+    (PF := ⟨(projectiveBundleDatum T.X₃ d h₃).space, (projectiveBundleDatum T.X₃ d h₃).isGood.1⟩)
+    (πF := (projectiveBundleDatum T.X₃ d h₃).proj)
+    (MF := (projectiveBundleDatum T.X₃ d h₃).twist) rfl
   exact ProjectiveBundleDatum.segreCap_eq_of_iso (projectiveBundleDatum T.X₃ d h₃)
     ((projectiveBundleDatum T.X₂ (d + 1) h₂).vanishingLocusDatum
       (morphismSectionModule hA (projectiveBundleTwist (X := goodSpace hX) T.X₂ hfreeE).obj)
@@ -293,16 +304,21 @@ theorem segreCapOfModule_succ_of_shortExact_rank_zero
     firstChernCapChow_congr_iso D sX hX T.X₂ T.X₁ h₂' h₁ e.symm]
   exact (zero_add _).symm
 
-/-- **Stacks 0ES8.** Let `X/B` be a good algebraic space (Situation 0EDT) and
-`0 ⟶ ℒ ⟶ ℰ ⟶ ℱ ⟶ 0` a short exact sequence of `𝒪_X`-modules with `ℒ` invertible and `ℰ`, `ℱ`
-finite locally free of ranks `r + 1` and `r`. Then `c(ℰ) = c(ℒ) c(ℱ)`, degree by degree:
+/-- **The degree-wise relation of Stacks 0ES8 on `CH_*(X)`.** Let `X/B` be a good algebraic space
+(Situation 0EDT) and `0 ⟶ ℒ ⟶ ℰ ⟶ ℱ ⟶ 0` a short exact sequence of `𝒪_X`-modules with `ℒ`
+invertible and `ℰ`, `ℱ` finite locally free of ranks `r + 1` and `r`. Then, for the operations
+`c_n(-) ∩ -` on `CH_*(X)` of `AlgebraicGeometry.Space.PrivateChern.chernCap`,
 
   `c_{n+1}(ℰ) ∩ - = c_{n+1}(ℱ) ∩ - + c₁(ℒ) ∩ (c_n(ℱ) ∩ -)` on `CH_*(X)`.
 
-A relation between bivariant classes in `A^*(X)` is equality of the operations on `CH_*(Y)` for
-every good `Y ⟶ X` (Section 0ES3); since the pullback of the sequence to `Y` is again such a
-sequence, the statement over every good `X` is the relation in `A^*(X)`. -/
-@[stacks 0ES8]
+This is an identity of operations on the Chow homology of `X` itself, not yet the statement of
+Stacks 0ES8 in `A^*(X)`. That statement, `c(ℰ) = c(ℒ) c(ℱ)` for the total Chern classes in the
+Chow cohomology ring, is
+`AlgebraicGeometry.Space.ChowCohomologyAlgebra.totalChernClass_eq_mul_of_shortExact`, which
+applies this relation on every good test space `g : Y ⟶ X` to the inverse image of the sequence
+(`AlgebraicGeometry.Space.shortExact_map_modulePullback_of_isFiniteLocallyFreeOfRank`), after
+identifying the cap operations of the bivariant Chern classes on `CH_*(Y)` with these operations
+for `g^*ℰ` (`AlgebraicGeometry.Space.chowGroupCanonicalToChowHomology_chernCap`). -/
 theorem chernCap_succ_eq_of_shortExact {L E F : Modules.{u, u} D.site D.base D.base_mem X hX.1}
     (i : L ⟶ E) (q : E ⟶ F) (hiq : i ≫ q = 0) (hC : (ShortComplex.mk i q hiq).ShortExact)
     (hL : IsInvertibleModule (goodSpace hX) L) (r : ℕ)

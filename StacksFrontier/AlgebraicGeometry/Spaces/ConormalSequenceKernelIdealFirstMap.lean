@@ -61,7 +61,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Stacks 04CJ, part (3), at the kernel ideal sheaf of an arbitrary morphism.**  A section of
 `𝓘_f = ker(f♯)` annihilates every section of a direct image of modules along `f`. -/
 theorem kernelIdealAt_smul_modulePushforward_eq_zero (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS X.1 X.2) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (G : Modules.{u, u} B S hS X.obj X.property) (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS Y).obj.obj U))
     (ha : a ∈ (kernelIdealSheaf B S hS f).obj U)
     (m : ((modulePushforward B S hS f).obj G).val.obj U) :
@@ -88,10 +88,10 @@ noncomputable def kernelIdealUnitDifferential (f : X ⟶ Y) (g : Y ⟶ Bb) :
 kernel ideal sheaf is the value on it of `AlgebraicGeometry.Space.pullbackUnitDerivation`, that
 is, `d_{Y/B}` of the section followed by the unit of `f^* ⊣ f_*`. -/
 theorem kernelIdealUnitDifferential_val_app_apply (f : X ⟶ Y) (g : Y ⟶ Bb)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (x : (kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U) :
     (ModuleCat.Hom.hom ((kernelIdealUnitDifferential B S hS f g).val.app U)) x =
-      (pullbackUnitDerivation B S hS f g).d x.1 :=
+      (pullbackUnitDerivation B S hS f g).d x.val :=
   rfl
 
 /-- **The first arrow of Stacks 05ZA at the kernel ideal sheaf**: the transpose along the
@@ -113,7 +113,7 @@ theorem kernelConormalFirstMap_comp_pullbackDifferentialsMap_eq_zero (f : X ⟶ 
     (kernelIdealSheaf B S hS f) (kernelIdealUnitDifferential B S hS f g)
     (pullbackUnitDerivation B S hS f g) rfl
     (kernelIdealUnitDifferential_val_app_apply B S hS f g)
-    (fun _ x ↦ RingHom.mem_ker.1 x.2)
+    (fun _ x ↦ RingHom.mem_ker.1 x.property)
     rfl
 
 /-- **At the inclusion of a closed subspace this is the first arrow of Stacks 05ZA.** At the
@@ -121,7 +121,7 @@ inclusion of a closed subspace `Z`, `AlgebraicGeometry.Space.kernelConormalFirst
 `AlgebraicGeometry.Space.conormalSequenceIdealPullbackMap`, the first arrow of Stacks 05ZA built
 from the defining ideal sheaf of Stacks 03MB. -/
 theorem kernelConormalFirstMap_eq_conormalSequenceIdealPullbackMap
-    (Z : ClosedSubspaces B S hS Y.1) (b : Y ⟶ Bb) :
+    (Z : ClosedSubspaces B S hS Y.obj) (b : Y ⟶ Bb) :
     kernelConormalFirstMap B S hS (subspaceInclusion B S hS Y Z) b =
       conormalSequenceIdealPullbackMap B S hS Z b :=
   rfl

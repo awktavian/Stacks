@@ -295,7 +295,7 @@ theorem isLocallySurjective_sigmaDesc_of_isPullback_affineOpens
       (BigFppfOver.toScheme B S hS)).relative uliftYoneda.{u + 1} a)
     {Uk : ULift.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).affineOpens → BigFppfOver B S hS}
     (uk : ∀ k, Uk k ⟶ U)
-    (huk : ∀ k, Set.range ((BigFppfOver.toScheme B S hS).map (uk k)) = (k.down.1 : Set _))
+    (huk : ∀ k, Set.range ((BigFppfOver.toScheme B S hS).map (uk k)) = (k.down.val : Set _))
     (c : ∀ k, (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj (Uk k) ⟶ X₀)
     (hc : ∀ k, (c k).hom = ((sheafifiedYonedaCompForgetIso B S hS).app (Uk k)).hom ≫
       uliftYoneda.{u + 1}.map (uk k) ≫ a)
@@ -399,8 +399,8 @@ theorem exists_etale_cover_of_isRepresentableThickeningULift
 theorem isDirected_subtype_le {Λ : Type*} [Preorder Λ] [IsDirected Λ (· ≤ ·)] (l₀ : Λ) :
     IsDirected {μ : Λ // l₀ ≤ μ} (· ≤ ·) :=
   ⟨fun a b ↦ by
-    obtain ⟨c, hac, hbc⟩ := exists_ge_ge a.1 b.1
-    exact ⟨⟨c, le_trans a.2 hac⟩, hac, hbc⟩⟩
+    obtain ⟨c, hac, hbc⟩ := exists_ge_ge a.val b.val
+    exact ⟨⟨c, le_trans a.property hac⟩, hac, hbc⟩⟩
 
 /-- The restriction of a colimit cocone of fppf sheaves over a directed preorder to the indices
 above a fixed one is a universal colimit. -/
@@ -492,20 +492,20 @@ private theorem isAffineFormalAlgebraicSpace_of_isPullback_stage
     (fun _ _ h ↦ isRepresentableThickeningULift_sheafifiedYoneda_map B S hS
       (K.map (D.map (incl.map h))) (hthick _)) hY g
     (Space.isRepresentableByAlgebraicSpacesULift_comp B S hS π.hom f.hom hπ.1 hf) fun μ ↦ ?_
-  let h : l₀ ⟶ μ.1 := homOfLE μ.2
+  let h : l₀ ⟶ μ.val := homOfLE μ.property
   let fst₀ := pullback.fst (gi l₀) f
   have S₁₂ : IsPullback j (c ≫ fst₀) g (gi l₀) :=
     hsq.paste_vert (IsPullback.of_hasPullback (gi l₀) f).flip
-  have hw : ((c ≫ fst₀) ≫ G.map h) ≫ gi μ.1 = j ≫ g := by
+  have hw : ((c ≫ fst₀) ≫ G.map h) ≫ gi μ.val = j ≫ g := by
     rw [Category.assoc, hgi h, ← S₁₂.w]
   let ℓ := pullback.lift ((c ≫ fst₀) ≫ G.map h) j hw
-  have hout : IsPullback (c ≫ fst₀) (ℓ ≫ pullback.snd (gi μ.1) g) (G.map h ≫ gi μ.1) g := by
+  have hout : IsPullback (c ≫ fst₀) (ℓ ≫ pullback.snd (gi μ.val) g) (G.map h ≫ gi μ.val) g := by
     rw [pullback.lift_snd, hgi h]
     exact S₁₂.flip
   have htop := IsPullback.of_bot hout (pullback.lift_fst _ _ _).symm
-    (IsPullback.of_hasPullback (gi μ.1) g)
-  exact haffine (K.map (D.map h)) (D.obj μ.1).property (hthick h) (pullback.fst (gi μ.1) g)
-    (hQ (gi μ.1)) hU₀ htop.flip.isoPullback.symm
+    (IsPullback.of_hasPullback (gi μ.val) g)
+  exact haffine (K.map (D.map h)) (D.obj μ.val).property (hthick h) (pullback.fst (gi μ.val) g)
+    (hQ (gi μ.val)) hU₀ htop.flip.isoPullback.symm
 
 /-- The proof of Stacks 0AJH, with the affineness of the stages of the transported charts as
 an input: for a morphism `f : X ⟶ Y` to an affine formal algebraic space, representable by
@@ -581,7 +581,8 @@ representable thickening `X₀ ⟶ X`; the stages of a transported chart over th
 by the thickening case of Stacks 07VT
 (`AlgebraicGeometry.Space.isAffineSpace_of_isClosedSubspace_of_isSurjective_terminal`), so each
 transported chart is an affine formal algebraic space, and the charts cover `X`. -/
-@[stacks 0AJH]
+@[stacks 0AJH "the full statement, with no hypothesis beyond the source's: the set-theoretic \
+condition of Stacks 0AIS on the source is proved, not assumed"]
 theorem isFormalAlgebraicSpace_of_representable_over_isAffineFormal
     {X Y : FppfSheaf B S hS} (f : X ⟶ Y) (hY : IsAffineFormalAlgebraicSpace B S hS Y)
     (hf : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS f.hom) :

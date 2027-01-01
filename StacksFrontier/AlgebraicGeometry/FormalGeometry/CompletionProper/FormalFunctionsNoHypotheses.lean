@@ -318,7 +318,7 @@ public theorem exists_kernelBound_rightDerived_completionProjection [IsLocallyNo
         x ∈ J ^ n • (⊤ : Submodule A (cohomology (Over.mk f) F.obj p)) := by
   obtain ⟨c, hker, -, -⟩ :=
     exists_uniform_bound_cohomology_idealPowerQuotient_unconditional A f inferInstance J F.obj
-      ⟨F.property.1, F.property.2⟩ p
+      ⟨F.property.isFiniteType, F.property.kernel_isFiniteType⟩ p
   refine ⟨c, fun n x hx => ?_⟩
   have hx1 : (((moduleGlobalSections X).rightDerived p).map
       (cokernel.π (C := X.Modules)
@@ -350,7 +350,7 @@ public theorem exists_stableImage_rightDerived_completionProjection [IsLocallyNo
             (homOfLE (Nat.le_add_right n c)).op).hom y := by
   obtain ⟨c, -, -, hrange⟩ :=
     exists_uniform_bound_cohomology_idealPowerQuotient_unconditional A f inferInstance J F.obj
-      ⟨F.property.1, F.property.2⟩ p
+      ⟨F.property.isFiniteType, F.property.kernel_isFiniteType⟩ p
   refine ⟨c, fun n y => exists_rightDerived_completionProjection_eq_of_range
     (baseIdealSheaf A J f) F p (Nat.le_add_right n c) ?_ y⟩
   exact (hrange (n + 1) (n + c + 1) (by omega)).le

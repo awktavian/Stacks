@@ -376,7 +376,7 @@ theorem derivedExternalTensorHomModelEquiv_derivedExternalTensorMapStd
     derivedExternalTensorHomModelEquiv f g K K' L L' (derivedExternalTensorMapStd f g u v) =
       derivedExternalTensorMap f g ((schemeModulesComparison X).functor.map u)
         ((schemeModulesComparison Y).functor.map v) := by
-  show (derivedExternalTensorModelIso f g K L).inv ≫ _ ≫ _ = _
+  change (derivedExternalTensorModelIso f g K L).inv ≫ _ ≫ _ = _
   rw [Iso.inv_comp_eq]
   exact derivedExternalTensorModelIso_naturality f g u v
 
@@ -393,10 +393,10 @@ variable {k : Type*} [CommRing k] {M N N' P P' : Type*} [AddCommGroup M] [Module
 omit [AddCommGroup M] [Module k M] in
 /-- Reindexing the second factor of the pairs by a `k`-linear equivalence and then by its
 inverse does nothing. -/
-theorem freeAbelianGroupMapRight_symm_apply (e : N ≃ₗ[k] N') (u : FreeAbelianGroup (M × N')) :
+theorem freeAbelianGroupMapRight_symm_apply (e : N ≃ₗ[k] N') (u : FreeAddCommGroup (M × N')) :
     freeAbelianGroupMapRight (e : N →ₗ[k] N')
         (freeAbelianGroupMapRight (e.symm : N' →ₗ[k] N) u) = u :=
-  DFunLike.congr_fun (FreeAbelianGroup.lift_ext
+  DFunLike.congr_fun (FreeAddCommGroup.lift_ext
     ((freeAbelianGroupMapRight (M := M) (e : N →ₗ[k] N')).comp
       (freeAbelianGroupMapRight (e.symm : N' →ₗ[k] N))) (AddMonoidHom.id _)
     fun _ => by simp) u
@@ -404,13 +404,13 @@ theorem freeAbelianGroupMapRight_symm_apply (e : N ≃ₗ[k] N') (u : FreeAbelia
 /-- **A tensor pairing transports along identifications of its second factor and its target.**
 If `p` exhibits `P` as `M ⊗_k N`, `e : N' ≃ₗ[k] N` is `k`-linear, `ε : P' ≃+ P` is additive, and
 `p'` matches `p` on generators through `e` and `ε`, then `p'` exhibits `P'` as `M ⊗_k N'`. -/
-theorem IsTensorPairing.of_equiv {p : FreeAbelianGroup (M × N) →+ P}
-    {p' : FreeAbelianGroup (M × N') →+ P'} (e : N' ≃ₗ[k] N) (ε : P' ≃+ P)
-    (h : ∀ (m : M) (n : N'), ε (p' (FreeAbelianGroup.of (m, n))) =
-      p (FreeAbelianGroup.of (m, e n)))
+theorem IsTensorPairing.of_equiv {p : FreeAddCommGroup (M × N) →+ P}
+    {p' : FreeAddCommGroup (M × N') →+ P'} (e : N' ≃ₗ[k] N) (ε : P' ≃+ P)
+    (h : ∀ (m : M) (n : N'), ε (p' (FreeAddCommGroup.of (m, n))) =
+      p (FreeAddCommGroup.of (m, e n)))
     (hp : IsTensorPairing k M N p) : IsTensorPairing k M N' p' := by
   have hcomp : ∀ u, ε (p' u) = p (freeAbelianGroupMapRight (e : N' →ₗ[k] N) u) :=
-    DFunLike.congr_fun (FreeAbelianGroup.lift_ext (ε.toAddMonoidHom.comp p')
+    DFunLike.congr_fun (FreeAddCommGroup.lift_ext (ε.toAddMonoidHom.comp p')
       (p.comp (freeAbelianGroupMapRight (e : N' →ₗ[k] N))) fun q => by simpa using h q.1 q.2)
   refine ⟨fun y => ?_, ?_⟩
   · obtain ⟨z, hz⟩ := hp.surjective (ε y)
@@ -455,22 +455,23 @@ formal integral combinations of pairs: the counterpart of
 `HasDerivedCategory.standard`, which is the model at which the Künneth formula for Ext of
 [Stacks, Tag 0FXZ] is stated. -/
 def transformedImagePairingStd (i j : ℕ) :
-    FreeAbelianGroup (R.ImagePairStd F i j) →+
+    FreeAddCommGroup (R.ImagePairStd F i j) →+
       (derivedExternalTensorStd f g (R.firstFactorStd i) (R.secondFactorImageStd F i) ⟶
         derivedExternalTensorStd f g (R.firstFactorStd j) (R.secondFactorImageStd F j)) :=
-  FreeAbelianGroup.lift fun p =>
+  FreeAddCommGroup.lift fun p =>
     derivedExternalTensorMapStd f g
       ((@DerivedCategory.singleFunctor X.Modules _ _ (HasDerivedCategory.standard _) 0).map p.1)
       p.2
 
+omit [Linear k X.Modules] [Linear k Y.Modules] in
 /-- The pairing `transformedImagePairingStd` sends a single pair `(a, c)` to `single(a) ⊠ c`. -/
 @[simp]
 theorem transformedImagePairingStd_of {i j : ℕ} (p : R.ImagePairStd F i j) :
-    R.transformedImagePairingStd g F i j (FreeAbelianGroup.of p) =
+    R.transformedImagePairingStd g F i j (FreeAddCommGroup.of p) =
       derivedExternalTensorMapStd f g
         ((@DerivedCategory.singleFunctor X.Modules _ _ (HasDerivedCategory.standard _) 0).map p.1)
         p.2 :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- **The Hom groups between the images of the second factors, at the two models**, as a
 `k`-linear equivalence: a morphism of `D_perf(𝒪_Y)` is a morphism of the locally small `D(𝒪_Y)`,
@@ -480,6 +481,7 @@ def secondFactorImageHomLinearEquiv (i j : ℕ) :
       (R.secondFactorImageStd F i ⟶ R.secondFactorImageStd F j) :=
   InducedCategory.homLinearEquiv (R := k) ≪≫ₗ modelHomLinearEquiv Y k _ _
 
+omit [Linear k X.Modules] in
 /-- The equivalence `secondFactorImageHomLinearEquiv` sends a morphism `c` to the preimage, under
 the comparison functor, of its underlying morphism. -/
 theorem secondFactorImageHomLinearEquiv_apply {i j : ℕ}
@@ -499,6 +501,7 @@ def transformedTermHomModelEquiv (i j : ℕ) :
   derivedExternalTensorHomModelEquiv f g (R.firstFactorStd i) (R.firstFactorStd j)
     (R.secondFactorImageStd F i) (R.secondFactorImageStd F j)
 
+omit [Linear k X.Modules] in
 /-- **The two identifications match the two pairings on generators**: the pure map
 `single(a) ⊠ c` at the standard model goes to the pure map `single(a) ⊠ c` at the locally small
 model. -/
@@ -506,8 +509,8 @@ theorem transformedTermHomModelEquiv_transformedImagePairingStd_of {i j : ℕ}
     (a : R.left i ⟶ R.left j) (c : F.obj (R.secondFactor i) ⟶ F.obj (R.secondFactor j)) :
     R.transformedTermHomModelEquiv g F i j
         (R.transformedImagePairingStd g F i j
-          (FreeAbelianGroup.of (a, R.secondFactorImageHomLinearEquiv F i j c))) =
-      R.transformedImagePairing g F i j (FreeAbelianGroup.of (a, c)) := by
+          (FreeAddCommGroup.of (a, R.secondFactorImageHomLinearEquiv F i j c))) =
+      R.transformedImagePairing g F i j (FreeAddCommGroup.of (a, c)) := by
   rw [transformedImagePairingStd_of, transformedImagePairing_of]
   refine (derivedExternalTensorHomModelEquiv_derivedExternalTensorMapStd f g _ _).trans ?_
   congr 1

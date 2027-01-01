@@ -50,14 +50,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Modules on the small étale site of an algebraic space have binary biproducts: they are the
 binary products, which exist because sheaves of modules on a site have all limits. -/
-instance hasBinaryBiproducts_modules (X : AlgebraicSpaces B S hS) :
-    HasBinaryBiproducts (Modules.{u, u} B S hS X.1 X.2) :=
+theorem hasBinaryBiproducts_modules (X : AlgebraicSpaces B S hS) :
+    HasBinaryBiproducts (Modules.{u, u} B S hS X.obj X.property) :=
   HasBinaryBiproducts.of_hasBinaryProducts
+
+attribute [local instance] AlgebraicGeometry.Space.hasBinaryBiproducts_modules
 
 /-- **Stacks 03DL (2) for a biproduct, on an algebraic space.**  A biproduct of two finite
 locally free `𝒪_X`-modules is finite locally free. -/
 theorem isFiniteLocallyFreeOnSite_biprod {X : AlgebraicSpaces B S hS}
-    (A A' : Modules.{u, u} B S hS X.1 X.2)
+    (A A' : Modules.{u, u} B S hS X.obj X.property)
     (hA : SheafOfModules.IsFiniteLocallyFreeOnSite A)
     (hA' : SheafOfModules.IsFiniteLocallyFreeOnSite A') :
     SheafOfModules.IsFiniteLocallyFreeOnSite (A ⊞ A') :=

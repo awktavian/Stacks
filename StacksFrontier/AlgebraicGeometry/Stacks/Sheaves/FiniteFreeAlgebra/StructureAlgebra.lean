@@ -509,12 +509,12 @@ def structureIsoOfAlgEquiv {m n : FiniteFreeAlgebra R d} (ψ : Carrier m ≃ₐ[
   matrix := algEquivGL ψ
   map_unit k := by
     change (ψ (basisVector m 0)) k = _
-    rw [basisVector_zero, map_one, one_apply]
+    rw [basisVector_zero, map_one, Carrier.one_apply]
   map_mul i j k := by
     change (∑ l, m.coeff i j l * (ψ (basisVector m l)) k)
       = ∑ p, ∑ q, (ψ (basisVector m i)) p * (ψ (basisVector m j)) q * n.coeff p q k
     have h := algEquiv_apply_coord ψ (basisVector m i * basisVector m j) k
-    rw [map_mul, mul_apply, basisVector_mul_basisVector] at h
+    rw [map_mul, Carrier.mul_apply, basisVector_mul_basisVector] at h
     exact h.symm
 
 /-- The isomorphisms of two free `d`-dimensional structures over a ring are exactly the

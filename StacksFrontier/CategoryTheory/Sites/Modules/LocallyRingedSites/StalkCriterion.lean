@@ -405,14 +405,14 @@ theorem unitInclusionSquareCartesian_iff_reflectsUnits
     · intro ha
       obtain ⟨v, hv⟩ := ha
       obtain ⟨w, hw⟩ := hsurj ⟨(v, a), by simp [hv]⟩
-      have hwa : ((w : R)) = a := congrArg (fun z => z.1.2) hw
+      have hwa : ((w : R)) = a := congrArg (fun z => z.val.2) hw
       exact hwa ▸ Units.isUnit w
     · rintro ⟨u, rfl⟩
       exact (Units.map (φ : R →* S) u).isUnit
   · intro h
     refine ⟨fun u => by simp, ?_, ?_⟩
     · intro u1 u2 he
-      have : ((u1 : R)) = (u2 : R) := congrArg (fun z => z.1.2) he
+      have : ((u1 : R)) = (u2 : R) := congrArg (fun z => z.val.2) he
       exact Units.ext this
     · rintro ⟨⟨v, a⟩, (hva : (v : S) = φ a)⟩
       have : IsUnit a := (h a).1 (by rw [← hva]; exact v.isUnit)
@@ -525,7 +525,7 @@ of `f` or the restriction of `1 - f` is a unit. (Condition 2 of Definition 7.) -
 def LocallyUnitOrCounit (X : RingedTopos.{u}) (U : X.C)
     (a : (((sheafToPresheaf X.J CommRingCat.{u}).obj X.O).obj (Opposite.op U) : CommRingCat.{u})) :
     Prop :=
-  ∃ S : X.J.Cover U, ∀ ⦃V : X.C⦄ (g : V ⟶ U) (_ : S.1.arrows g),
+  ∃ S : X.J.Cover U, ∀ ⦃V : X.C⦄ (g : V ⟶ U) (_ : S.val.arrows g),
     IsUnit (((sheafToPresheaf X.J CommRingCat.{u}).obj X.O).map g.op a) ∨
       IsUnit (1 - ((sheafToPresheaf X.J CommRingCat.{u}).obj X.O).map g.op a)
 
@@ -760,10 +760,10 @@ private theorem isPullback_stalk_iff_isLocalHom (f : RingedToposHom X Y)
       rw [← eA.apply_symm_apply a', htop, hleft, hright, hbot, this]
     refine ⟨comm', ?_⟩
     let efib : {p : B × C // r p.1 = b p.2} ≃ {p : B' × C' // r' p.1 = b' p.2} :=
-      ⟨fun q => ⟨(eB q.1.1, eC q.1.2), by rw [hright, hbot]; exact congrArg eD q.2⟩,
-       fun q => ⟨(eB.symm q.1.1, eC.symm q.1.2), by
+      ⟨fun q => ⟨(eB q.val.1, eC q.val.2), by rw [hright, hbot]; exact congrArg eD q.property⟩,
+       fun q => ⟨(eB.symm q.val.1, eC.symm q.val.2), by
           apply eD.injective
-          rw [← hright, ← hbot, eB.apply_symm_apply, eC.apply_symm_apply]; exact q.2⟩,
+          rw [← hright, ← hbot, eB.apply_symm_apply, eC.apply_symm_apply]; exact q.property⟩,
        fun q => by apply Subtype.ext; apply Prod.ext <;> simp,
        fun q => by apply Subtype.ext; apply Prod.ext <;> simp⟩
     have key : (fun a' : A' => (⟨(t' a', l' a'), comm' a'⟩ : {p : B' × C' // r' p.1 = b' p.2}))

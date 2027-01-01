@@ -161,22 +161,22 @@ as a morphism of `AlgebraicGeometry.AlgebraicSpaces`: the morphism of presheaves
 subcategory of algebraic spaces is full. -/
 noncomputable def inducedSpacesHom
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
     (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p) : X ⟶ Y :=
-  ObjectProperty.homMk (inducedSpaceMap B S hS X.1 Y.1 p q eF eG f hf)
+  ObjectProperty.homMk (inducedSpaceMap B S hS X.obj Y.obj p q eF eG f hf)
 
 /-- The underlying morphism of presheaves of the induced morphism of algebraic spaces is the
 induced morphism of presheaves. -/
 @[simp] theorem inducedSpacesHom_hom
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
     (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p) :
     (inducedSpacesHom B S hS p q eF eG f hf).hom =
-      inducedSpaceMap B S hS X.1 Y.1 p q eF eG f hf :=
+      inducedSpaceMap B S hS X.obj Y.obj p q eF eG f hf :=
   rfl
 
 /-- **The square of scheme charts underlying Stacks 0GQA commutes in the category of
@@ -195,17 +195,17 @@ every chart, namely the image of the chart under
 fibres of a category of elements are discrete. -/
 theorem schemeChartPostcompEq
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
     (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p) :
-    PresheafOfCategories.costructuredArrowToElements X.1 ⋙
-        inducedElementsFunctor B S hS X.1 Y.1 p q eF eG f =
+    PresheafOfCategories.costructuredArrowToElements X.obj ⋙
+        inducedElementsFunctor B S hS X.obj Y.obj p q eF eG f =
       CostructuredArrow.map (inducedSpacesHom B S hS p q eF eG f hf).hom ⋙
-        PresheafOfCategories.costructuredArrowToElements Y.1 :=
-  PresheafOfCategories.eq_of_sections_eq (pT := CostructuredArrow.proj yoneda X.1) _ _
+        PresheafOfCategories.costructuredArrowToElements Y.obj :=
+  PresheafOfCategories.eq_of_sections_eq (pT := CostructuredArrow.proj yoneda X.obj) _ _
     (by
-      rw [Functor.assoc, inducedElementsFunctor_comp B S hS X.1 Y.1 p q eF eG f hf,
+      rw [Functor.assoc, inducedElementsFunctor_comp B S hS X.obj Y.obj p q eF eG f hf,
         PresheafOfCategories.costructuredArrowToElements_comp])
     rfl (fun _ => rfl)
 
@@ -227,17 +227,17 @@ for `𝒴`, whiskered by the left-hand composite, followed by the transport alon
 `AlgebraicGeometry.Space.schemeChartPostcompEq`. -/
 noncomputable def schemeChartPostcompIso
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
     (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p) :
-    schemeChartFunctor B S hS X.1 p eF ⋙ f ≅
+    schemeChartFunctor B S hS X.obj p eF ⋙ f ≅
       CostructuredArrow.map (inducedSpacesHom B S hS p q eF eG f hf).hom ⋙
-        schemeChartFunctor B S hS Y.1 q eG :=
-  (Functor.rightUnitor (schemeChartFunctor B S hS X.1 p eF ⋙ f)).symm ≪≫
-    Functor.isoWhiskerLeft (schemeChartFunctor B S hS X.1 p eF ⋙ f) eG.unitIso ≪≫
-      eqToIso (congrArg (fun T : CostructuredArrow yoneda X.1 ⥤
-          (presheafOfCategories (Y.1 ⋙ typeToCat)).obj => T ⋙ eG.inv.functor)
+        schemeChartFunctor B S hS Y.obj q eG :=
+  (Functor.rightUnitor (schemeChartFunctor B S hS X.obj p eF ⋙ f)).symm ≪≫
+    Functor.isoWhiskerLeft (schemeChartFunctor B S hS X.obj p eF ⋙ f) eG.unitIso ≪≫
+      eqToIso (congrArg (fun T : CostructuredArrow yoneda X.obj ⥤
+          (presheafOfCategories (Y.obj ⋙ typeToCat)).obj => T ⋙ eG.inv.functor)
         (schemeChartPostcompEq B S hS p q eF eG f hf))
 
 /-- A morphism lying over an identity still lies over it after transport along an equality of
@@ -280,15 +280,15 @@ a 2-cell over the site, which is the field
 equal images. -/
 theorem isHomLift_schemeChartPostcompIso_hom_app
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
-    (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p) (Z : CostructuredArrow yoneda X.1) :
-    q.IsHomLift (𝟙 (q.obj ((schemeChartFunctor B S hS X.1 p eF ⋙ f).obj Z)))
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
+    (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p) (Z : CostructuredArrow yoneda X.obj) :
+    q.IsHomLift (𝟙 (q.obj ((schemeChartFunctor B S hS X.obj p eF ⋙ f).obj Z)))
       ((schemeChartPostcompIso B S hS p q eF eG f hf).hom.app Z) := by
-  exact isHomLift_unitIso_trans_eqToIso_hom_app B S hS Y.1 q eG
-    (congrArg (fun T : CostructuredArrow yoneda X.1 ⥤
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).obj ↦ T ⋙ eG.inv.functor)
+  exact isHomLift_unitIso_trans_eqToIso_hom_app B S hS Y.obj q eG
+    (congrArg (fun T : CostructuredArrow yoneda X.obj ⥤
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).obj ↦ T ⋙ eG.inv.functor)
       (schemeChartPostcompEq B S hS p q eF eG f hf)) Z
 
 /-- **The square of sites underlying Stacks 0GQA commutes in the category of elements.**
@@ -303,21 +303,21 @@ element of `G` at every chart — the image of the chart under the induced morph
 elements are discrete, so the two are equal. -/
 theorem restrictionFunctorPostcompEq
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
     (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p)
     (hg : IsEtale B S hS (inducedSpacesHom B S hS p q eF eG f hf).hom) :
-    SmallEtale.inclusion B S hS X.1 ⋙
-        PresheafOfCategories.costructuredArrowToElements X.1 ⋙
-          inducedElementsFunctor B S hS X.1 Y.1 p q eF eG f =
+    SmallEtale.inclusion B S hS X.obj ⋙
+        PresheafOfCategories.costructuredArrowToElements X.obj ⋙
+          inducedElementsFunctor B S hS X.obj Y.obj p q eF eG f =
       smallEtalePostcomp B S hS (inducedSpacesHom B S hS p q eF eG f hf) hg ⋙
-        SmallEtale.inclusion B S hS Y.1 ⋙
-          PresheafOfCategories.costructuredArrowToElements Y.1 :=
-  PresheafOfCategories.eq_of_sections_eq (pT := SmallEtale.toOver B S hS X.1) _ _
+        SmallEtale.inclusion B S hS Y.obj ⋙
+          PresheafOfCategories.costructuredArrowToElements Y.obj :=
+  PresheafOfCategories.eq_of_sections_eq (pT := SmallEtale.toOver B S hS X.obj) _ _
     (by
       rw [Functor.assoc, Functor.assoc,
-        inducedElementsFunctor_comp B S hS X.1 Y.1 p q eF eG f hf,
+        inducedElementsFunctor_comp B S hS X.obj Y.obj p q eF eG f hf,
         PresheafOfCategories.costructuredArrowToElements_comp])
     rfl (fun _ => rfl)
 
@@ -331,18 +331,18 @@ whiskered by the left-hand composite, followed by the transport along
 `AlgebraicGeometry.Space.restrictionFunctorPostcompEq`. -/
 noncomputable def restrictionFunctorPostcompIso
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
     (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p)
     (hg : IsEtale B S hS (inducedSpacesHom B S hS p q eF eG f hf).hom) :
-    restrictionFunctor B S hS X.1 p eF ⋙ f ≅
+    restrictionFunctor B S hS X.obj p eF ⋙ f ≅
       smallEtalePostcomp B S hS (inducedSpacesHom B S hS p q eF eG f hf) hg ⋙
-        restrictionFunctor B S hS Y.1 q eG :=
-  (Functor.rightUnitor (restrictionFunctor B S hS X.1 p eF ⋙ f)).symm ≪≫
-    Functor.isoWhiskerLeft (restrictionFunctor B S hS X.1 p eF ⋙ f) eG.unitIso ≪≫
-      eqToIso (congrArg (fun T : SmallEtale B S hS X.1 ⥤
-          (presheafOfCategories (Y.1 ⋙ typeToCat)).obj => T ⋙ eG.inv.functor)
+        restrictionFunctor B S hS Y.obj q eG :=
+  (Functor.rightUnitor (restrictionFunctor B S hS X.obj p eF ⋙ f)).symm ≪≫
+    Functor.isoWhiskerLeft (restrictionFunctor B S hS X.obj p eF ⋙ f) eG.unitIso ≪≫
+      eqToIso (congrArg (fun T : SmallEtale B S hS X.obj ⥤
+          (presheafOfCategories (Y.obj ⋙ typeToCat)).obj => T ⋙ eG.inv.functor)
         (restrictionFunctorPostcompEq B S hS p q eF eG f hf hg))
 
 /-- **The components of the étale-chart isomorphism of Stacks 0GQA are vertical.** Each
@@ -355,17 +355,17 @@ compatible with the structure sheaves: the structure sheaf of `𝒴` takes a ver
 the identity of the ring of functions on the common underlying scheme. -/
 theorem isHomLift_restrictionFunctorPostcompIso_hom_app
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
     (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p)
     (hg : IsEtale B S hS (inducedSpacesHom B S hS p q eF eG f hf).hom)
-    (U : SmallEtale B S hS X.1) :
-    q.IsHomLift (𝟙 (q.obj ((restrictionFunctor B S hS X.1 p eF ⋙ f).obj U)))
+    (U : SmallEtale B S hS X.obj) :
+    q.IsHomLift (𝟙 (q.obj ((restrictionFunctor B S hS X.obj p eF ⋙ f).obj U)))
       ((restrictionFunctorPostcompIso B S hS p q eF eG f hf hg).hom.app U) := by
-  exact isHomLift_unitIso_trans_eqToIso_hom_app B S hS Y.1 q eG
-    (congrArg (fun T : SmallEtale B S hS X.1 ⥤
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).obj ↦ T ⋙ eG.inv.functor)
+  exact isHomLift_unitIso_trans_eqToIso_hom_app B S hS Y.obj q eG
+    (congrArg (fun T : SmallEtale B S hS X.obj ⥤
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).obj ↦ T ⋙ eG.inv.functor)
       (restrictionFunctorPostcompEq B S hS p q eF eG f hf hg)) U
 
 end Etale

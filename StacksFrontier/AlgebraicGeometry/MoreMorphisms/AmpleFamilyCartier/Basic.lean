@@ -121,22 +121,23 @@ divisor `D` is quasi-compact when `L` is ample on that complement. -/
 theorem isCompact_inter_inter_compl_of_isAmpleOnComplement {D : X.IdealSheafData}
     {L : X.Modules} (hD : Stacks.Divisors.IsEffectiveCartierDivisor D)
     (h : IsAmpleOnComplement D L) (U V : X.affineOpens) :
-    IsCompact ((U.1 : Set X) ∩ V.1 ∩ ((D.support.compl : X.Opens) : Set X)) := by
+    IsCompact ((U.val : Set X) ∩ V.val ∩ ((D.support.compl : X.Opens) : Set X)) := by
   let W : X.Opens := D.support.compl
   let j : Scheme.Opens.toScheme W ⟶ X := Scheme.Opens.ι W
   have : IsAffineHom j := Stacks.Divisors.isAffineHom_compl_of_isEffectiveCartierDivisor D hD
-  have hEq : j '' ((↑(j ⁻¹ᵁ U.1) : Set (Scheme.Opens.toScheme W)) ∩ ↑(j ⁻¹ᵁ V.1)) =
-      (U.1 : Set X) ∩ V.1 ∩ (W : Set X) := by
+  have hEq : j '' ((↑(j ⁻¹ᵁ U.val) : Set (Scheme.Opens.toScheme W)) ∩ ↑(j ⁻¹ᵁ V.val)) =
+      (U.val : Set X) ∩ V.val ∩ (W : Set X) := by
     ext x
     refine ⟨?_, ?_⟩
     · rintro ⟨y, ⟨hyA, hyB⟩, rfl⟩
-      exact ⟨⟨hyA, hyB⟩, y.2⟩
+      exact ⟨⟨hyA, hyB⟩, y.property⟩
     · rintro ⟨⟨hxU, hxV⟩, hxW⟩
       exact ⟨⟨x, hxW⟩, ⟨hxU, hxV⟩, rfl⟩
   rw [← hEq]
   exact ((quasiSeparatedSpace_iff_forall_affineOpens.mp
     (quasiSeparatedSpace_compl_of_isAmpleOnComplement h))
-    ⟨_, IsAffineHom.isAffine_preimage U.1 U.2⟩ ⟨_, IsAffineHom.isAffine_preimage V.1 V.2⟩).image
+    ⟨_, IsAffineHom.isAffine_preimage U.val U.property⟩
+        ⟨_, IsAffineHom.isAffine_preimage V.val V.property⟩).image
     j.continuous
 
 variable {m : ℕ} {D : Fin m → X.IdealSheafData} {L : Fin m → X.Modules}
@@ -177,7 +178,7 @@ theorem quasiSeparatedSpace_of_isAmpleOnComplement_cover
   intro U V
   have hU : ⋃ i, (((D i).support.compl : X.Opens) : Set X) = Set.univ :=
     Set.iUnion_eq_univ_iff.mpr hcover
-  rw [← Set.inter_univ ((U.1 : Set X) ∩ V.1), ← hU, Set.inter_iUnion]
+  rw [← Set.inter_univ ((U.val : Set X) ∩ V.val), ← hU, Set.inter_iUnion]
   exact isCompact_iUnion fun i =>
     isCompact_inter_inter_compl_of_isAmpleOnComplement (hD i) (hample i) U V
 
@@ -198,7 +199,7 @@ No `@[stacks]` attribute is attached: Tag 0FXR is the *definition*
 `AlgebraicGeometry.Scheme.IsAmpleFamily`, which already carries it. -/
 theorem exists_isAmpleFamily_of_pointwise_affine_nonvanishing (X : Scheme.{u}) [CompactSpace X]
     (hpt : ∀ x : X, ∃ (M : X.Modules)
-      (_ : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M)
+      (_ : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M)
       (σ : M.sections) (V : X.Opens),
       (V : Set X) = X.nonvanishingSet M σ ∧ x ∈ V ∧ IsAffineOpen V) :
     ∃ (I : Type u) (M : I → X.Modules), X.IsAmpleFamily M := by

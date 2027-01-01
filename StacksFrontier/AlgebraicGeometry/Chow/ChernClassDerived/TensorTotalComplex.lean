@@ -66,6 +66,10 @@ are those of the integers, the alternating rank of a complex being any integer.
 * [Stacks Project, Tag 0F9D](https://stacks.math.columbia.edu/tag/0F9D)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Finset
@@ -93,17 +97,17 @@ def cofanPtIsoBiproduct {J : Type} {f : J → D} {c : Cofan f} (hc : IsColimit c
     (hz : ∀ j ∉ S, IsZero (f j)) : c.pt ≅ ⨁ fun j : S ↦ f j := by
   let ι : ∀ j, f j ⟶ ⨁ fun j : S ↦ f j := fun j ↦
     if h : j ∈ S then biproduct.ι (fun j : S ↦ f j) ⟨j, h⟩ else 0
-  have hι : ∀ j : S, ι j = biproduct.ι (fun j : S ↦ f j) j := fun j ↦ dif_pos j.2
+  have hι : ∀ j : S, ι j = biproduct.ι (fun j : S ↦ f j) j := fun j ↦ dite_eq_left j.property
   have hs : IsColimit (Cofan.mk _ ι) := by
     refine Cofan.IsColimit.mk _ (fun t ↦ biproduct.desc fun j ↦ t.inj j) ?_ ?_
     · intro t j
       by_cases h : j ∈ S
       · exact (congrArg (· ≫ _) (hι ⟨j, h⟩)).trans (biproduct.ι_desc _ _)
-      · rw [cofan_mk_inj, show ι j = 0 from dif_neg h, zero_comp]
+      · rw [cofan_mk_inj, show ι j = 0 from dite_eq_right h, zero_comp]
         exact (hz j h).eq_of_src _ _
     · intro t m hm
       refine biproduct.hom_ext' _ _ fun j ↦ ?_
-      rw [biproduct.ι_desc, ← hm j.1, cofan_mk_inj, hι j]
+      rw [biproduct.ι_desc, ← hm j.val, cofan_mk_inj, hι j]
   exact hc.coconePointUniqueUpToIso hs
 
 end Cofan
@@ -135,8 +139,9 @@ theorem isFiniteLocallyFree_biproduct (n : ℕ) {ι : Type} [Fintype ι]
   induction n generalizing ι with
   | zero =>
     have : IsEmpty ι := Fintype.card_eq_zero_iff.1 hn
-    exact @AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ _ _ _
-      _ _ _ 0 (AlgebraicGeometry.isFiniteLocallyFreeOfRank_zero_of_isZero
+    exact @AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u}
+      _ _ _ _
+      _ _ _ 0 (AlgebraicGeometry.isFiniteLocallyFreeOfRank_zero_of_isZero.{u}
         (isZero_biproduct_of_isEmpty f))
   | succ n ih =>
     obtain ⟨i⟩ : Nonempty ι := Fintype.card_pos_iff.1 (by omega)
@@ -400,10 +405,10 @@ theorem chernPairOf_mul {x y : TotalChowClass C sT} (hx : HasChernUnitParts C sT
     (hy0 : TotalChowClass.homComponent 0 y = 1) :
     chernPairOf C sT (x * y) (hx.mul C sT hy) = chernPairOf C sT x hx + chernPairOf C sT y hy := by
   refine ChernPair.ext (Subtype.ext ?_) (Subtype.ext ?_)
-  · show TotalChowClass.homComponent 1 (x * y) =
+  · change TotalChowClass.homComponent 1 (x * y) =
       TotalChowClass.homComponent 1 x + TotalChowClass.homComponent 1 y
     simp [TotalChowClass.homComponent_mul_sum, Finset.sum_range_succ, hx0, hy0]
-  · show TotalChowClass.homComponent 2 (x * y) =
+  · change TotalChowClass.homComponent 2 (x * y) =
       TotalChowClass.homComponent 2 x + TotalChowClass.homComponent 2 y +
         TotalChowClass.homComponent 1 x * TotalChowClass.homComponent 1 y
     simp [TotalChowClass.homComponent_mul_sum, Finset.sum_range_succ, hx0, hy0]
@@ -487,10 +492,10 @@ theorem moduleChernPair_sheafTensor (M N : T.Modules) (r s : ℕ)
       isFiniteLocallyFreeOfRank_tensor hM hN
   obtain ⟨h₁, h₂⟩ := tensorChernRelations_totalChern C r s sT M N
   refine ChernPair.ext (Subtype.ext ?_) (Subtype.ext ?_)
-  · show TotalChowClass.homComponent 1 (totalChern C sT _ (r * s)) = _
+  · change TotalChowClass.homComponent 1 (totalChern C sT _ (r * s)) = _
     rw [h₁]
     simp [ChernPair.tensor, moduleChernPair, chernPairOf]
-  · show TotalChowClass.homComponent 2 (totalChern C sT _ (r * s)) = _
+  · change TotalChowClass.homComponent 2 (totalChern C sT _ (r * s)) = _
     rw [h₂]
     simp [ChernPair.tensor, moduleChernPair, chernPairOf, Ring.choose_natCast]
 
@@ -601,7 +606,7 @@ theorem isZero_sheafTensor {M N : T.Modules} (h : IsZero M ∨ IsZero N) :
 def isColimitTensorTotalX (K L : CochainComplex T.Modules ℤ) (n : ℤ) :
     IsColimit (Cofan.mk ((tensorTotal K L).X n) fun j :
       ((ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹' {n}) ↦
-        (show (show T.Modules from ((sheafTensor T.sheaf).obj (K.X j.1.1)).obj (L.X j.1.2)) ⟶
+        (show (show T.Modules from ((sheafTensor T.sheaf).obj (K.X j.val.1)).obj (L.X j.val.2)) ⟶
           (tensorTotal K L).X n from
         (GradedObject.cofanMapObj ((((sheafTensor T.sheaf).mapBifunctorHomologicalComplex
           (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L).toGradedObject
@@ -620,7 +625,7 @@ abbrev TotalFiber (n : ℤ) : Type :=
 
 /-- The summand `K^a ⊗ L^b` of the total tensor complex indexed by `(a, b)`. -/
 abbrev tensorSummand (K L : CochainComplex T.Modules ℤ) {n : ℤ} (j : TotalFiber n) : T.Modules :=
-  show T.Modules from ((sheafTensor T.sheaf).obj (K.X j.1.1)).obj (L.X j.1.2)
+  show T.Modules from ((sheafTensor T.sheaf).obj (K.X j.val.1)).obj (L.X j.val.2)
 
 /-- **The pullback of a term of a total tensor complex with finitely many nonzero summands.** If
 the pullback along `g` of the summand `K^a ⊗ L^b` of `Tot(K ⊗ L)^n` vanishes for `(a, b)` outside
@@ -630,7 +635,7 @@ def pullbackTensorTotalXIso {T' : Scheme.{u}} (g : T' ⟶ T) (K L : CochainCompl
     (n : ℤ) (S : Finset (TotalFiber n))
     (hz : ∀ j ∉ S, IsZero ((Scheme.Modules.pullback g).obj (tensorSummand K L j))) :
     (Scheme.Modules.pullback g).obj ((tensorTotal K L).X n) ≅
-      ⨁ fun j : S ↦ (Scheme.Modules.pullback g).obj (tensorSummand K L j.1) :=
+      ⨁ fun j : S ↦ (Scheme.Modules.pullback g).obj (tensorSummand K L j.val) :=
   have : PreservesColimitsOfSize.{0, 0} (Scheme.Modules.pullback g) :=
     (Scheme.Modules.pullbackPushforwardAdjunction g).leftAdjoint_preservesColimits
   cofanPtIsoBiproduct ((Cofan.isColimitMapCoconeEquiv _ _ _)
@@ -652,12 +657,12 @@ def tensorSupport (n : ℤ) : Finset (TotalFiber n) :=
 
 /-- A pair of degrees indexes a summand of nonzero rank exactly when both ranks are nonzero. -/
 theorem mem_tensorSupport {n : ℤ} (j : TotalFiber n) :
-    j ∈ tensorSupport ρ σ n ↔ j.1.1 ∈ ρ.support ∧ j.1.2 ∈ σ.support := by
+    j ∈ tensorSupport ρ σ n ↔ j.val.1 ∈ ρ.support ∧ j.val.2 ∈ σ.support := by
   simp [tensorSupport, Finset.mem_subtype, Finset.mem_product]
 
 /-- The rank `∑_{a + b = n} ρ(a) σ(b)` of the degree-`n` term of a total tensor complex. -/
 def tensorRankFun (n : ℤ) : ℕ :=
-  ∑ j : tensorSupport ρ σ n, ρ j.1.1.1 * σ j.1.1.2
+  ∑ j : tensorSupport ρ σ n, ρ j.val.val.1 * σ j.val.val.2
 
 /-- The ranks of the terms of a total tensor complex, as a finitely supported function. -/
 def tensorRank : ℤ →₀ ℕ :=
@@ -665,7 +670,8 @@ def tensorRank : ℤ →₀ ℕ :=
     fun n hn ↦ by
       obtain ⟨j, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero hn
       rw [Finset.mem_image]
-      exact ⟨j.1.1, Finset.mem_product.2 ((mem_tensorSupport ρ σ j.1).1 j.2), j.1.2⟩
+      exact ⟨j.val.val, Finset.mem_product.2 ((mem_tensorSupport ρ σ j.val).1 j.property),
+          j.val.property⟩
 
 /-- The rank function of the total complex evaluates to `∑_{a + b = n} ρ(a) σ(b)`. -/
 theorem tensorRank_apply (n : ℤ) : tensorRank ρ σ n = tensorRankFun ρ σ n :=
@@ -690,13 +696,13 @@ degrees `n` the terms indexed by the pairs `(a, b)` with `a + b = n`, with the s
 summing over all pairs `(a, b)` with the sign `(-1)^a (-1)^b`. -/
 theorem sum_tensorSupport {M : Type*} [AddCommGroup M] (F : ℤ → ℤ → M) (N : Finset ℤ)
     (hN : ∀ a ∈ ρ.support, ∀ b ∈ σ.support, a + b ∈ N) :
-    ∑ n ∈ N, (n.negOnePow : ℤ) • ∑ j : tensorSupport ρ σ n, F j.1.1.1 j.1.1.2 =
+    ∑ n ∈ N, (n.negOnePow : ℤ) • ∑ j : tensorSupport ρ σ n, F j.val.val.1 j.val.val.2 =
       ∑ a ∈ ρ.support, ∑ b ∈ σ.support, ((a.negOnePow : ℤ) * (b.negOnePow : ℤ)) • F a b := by
   classical
-  have h₁ : ∀ n, ∑ j : tensorSupport ρ σ n, F j.1.1.1 j.1.1.2 =
+  have h₁ : ∀ n, ∑ j : tensorSupport ρ σ n, F j.val.val.1 j.val.val.2 =
       ∑ x ∈ (ρ.support ×ˢ σ.support).filter (fun x ↦ x.1 + x.2 = n), F x.1 x.2 := by
     intro n
-    rw [Finset.sum_coe_sort (tensorSupport ρ σ n) (fun j ↦ F j.1.1 j.1.2), tensorSupport,
+    rw [Finset.sum_coe_sort (tensorSupport ρ σ n) (fun j ↦ F j.val.1 j.val.2), tensorSupport,
       Finset.sum_subtype_eq_sum_filter (fun x : ℤ × ℤ ↦ F x.1 x.2)]
     refine Finset.sum_congr (Finset.filter_congr fun x _ ↦ ?_) fun _ _ ↦ rfl
     exact Iff.rfl
@@ -729,7 +735,7 @@ include hρ hσ
 /-- The pullback of the summand `P^a ⊗ Q^b` is finite locally free of rank `ρ(a) σ(b)`. -/
 theorem isFiniteLocallyFreeOfRank_pullback_tensorSummand {n : ℤ} (j : TotalFiber n) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((Scheme.Modules.pullback g).obj (tensorSummand P Q j)) (ρ j.1.1 * σ j.1.2) :=
+      ((Scheme.Modules.pullback g).obj (tensorSummand P Q j)) (ρ j.val.1 * σ j.val.2) :=
   AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
     (sheafTensorPullbackIso g _ _).symm (isFiniteLocallyFreeOfRank_tensor (hρ _) (hσ _))
 
@@ -737,16 +743,17 @@ theorem isFiniteLocallyFreeOfRank_pullback_tensorSummand {n : ℤ} (j : TotalFib
 theorem isZero_pullback_tensorSummand {n : ℤ} (j : TotalFiber n)
     (hj : j ∉ tensorSupport ρ σ n) :
     IsZero ((Scheme.Modules.pullback g).obj (tensorSummand P Q j)) := by
-  have h0 : ρ j.1.1 = 0 ∨ σ j.1.2 = 0 := by
+  have h0 : ρ j.val.1 = 0 ∨ σ j.val.2 = 0 := by
     rw [mem_tensorSupport, Finsupp.mem_support_iff, Finsupp.mem_support_iff] at hj
     tauto
-  have hz : IsZero ((pullbackComplex g P).X j.1.1) ∨ IsZero ((pullbackComplex g Q).X j.1.2) := by
+  have hz : IsZero ((pullbackComplex g P).X j.val.1) ∨
+      IsZero ((pullbackComplex g Q).X j.val.2) := by
     rcases h0 with h0 | h0
     · have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-          ((pullbackComplex g P).X j.1.1) 0 := by rw [← h0]; exact hρ _
+          ((pullbackComplex g P).X j.val.1) 0 := by rw [← h0]; exact hρ _
       exact Or.inl (isZero_of_isFiniteLocallyFreeOfRank_zero _)
     · have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-          ((pullbackComplex g Q).X j.1.2) 0 := by rw [← h0]; exact hσ _
+          ((pullbackComplex g Q).X j.val.2) 0 := by rw [← h0]; exact hσ _
       exact Or.inr (isZero_of_isFiniteLocallyFreeOfRank_zero _)
   exact (isZero_sheafTensor hz).of_iso (sheafTensorPullbackIso g _ _)
 
@@ -754,7 +761,7 @@ theorem isZero_pullback_tensorSummand {n : ℤ} (j : TotalFiber n)
 `g^*Tot(P ⊗ Q)^n ≅ ⨁_{a + b = n} g^*(P^a ⊗ Q^b)`, over the pairs of nonzero ranks. -/
 def pullbackTensorTotalPieceIso (n : ℤ) :
     (pullbackComplex g (tensorTotal P Q)).X n ≅
-      ⨁ fun j : tensorSupport ρ σ n ↦ (Scheme.Modules.pullback g).obj (tensorSummand P Q j.1) :=
+      ⨁ fun j : tensorSupport ρ σ n ↦ (Scheme.Modules.pullback g).obj (tensorSummand P Q j.val) :=
   pullbackTensorTotalXIso g P Q n (tensorSupport ρ σ n)
     (isZero_pullback_tensorSummand g P Q ρ σ hρ hσ)
 
@@ -767,7 +774,7 @@ theorem isFiniteLocallyFreeOfRank_pullbackComplex_tensorTotal (n : ℤ) :
   exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
     (pullbackTensorTotalPieceIso g P Q ρ σ hρ hσ n).symm
     (isFiniteLocallyFreeOfRank_biproduct _ rfl _ _ fun j ↦
-      isFiniteLocallyFreeOfRank_pullback_tensorSummand g P Q ρ σ hρ hσ j.1)
+      isFiniteLocallyFreeOfRank_pullback_tensorSummand g P Q ρ σ hρ hσ j.val)
 
 /-- **The power sums of the total tensor complex on a piece of constant ranks**:
 `P_p(Tot) = ∑_{p₁ + p₂ = p} C(p, p₁) P_{p₁}(P) P_{p₂}(Q)`, by Stacks 0F9D for each pair of terms
@@ -784,23 +791,25 @@ theorem powerSumComplexBounded_tensorTotal (τ : ℤ →₀ ℕ)
     powerSumComplexBounded_eq_sum C sT _ _ hT p _ (tensorRank_eq_zero_of_notMem ρ σ)]
   have hterm : ∀ n, (let := hT n; powerSumTotal C sT ((pullbackComplex g (tensorTotal P Q)).X n)
       (tensorRank ρ σ n) p) = ∑ j : tensorSupport ρ σ n, ∑ q ∈ antidiagonal p,
-        (p.choose q.1 : ℤ) • ((let := hρ j.1.1.1; powerSumTotal C sT
-          ((pullbackComplex g P).X j.1.1.1) (ρ j.1.1.1) q.1) *
-          (let := hσ j.1.1.2; powerSumTotal C sT ((pullbackComplex g Q).X j.1.1.2)
-            (σ j.1.1.2) q.2)) := by
+        (p.choose q.1 : ℤ) • ((let := hρ j.val.val.1; powerSumTotal C sT
+          ((pullbackComplex g P).X j.val.val.1) (ρ j.val.val.1) q.1) *
+          (let := hσ j.val.val.2; powerSumTotal C sT ((pullbackComplex g Q).X j.val.val.2)
+            (σ j.val.val.2) q.2)) := by
     intro n
     let := hT n
     let hS := fun j : tensorSupport ρ σ n ↦
-      isFiniteLocallyFreeOfRank_pullback_tensorSummand g P Q ρ σ hρ hσ j.1
+      isFiniteLocallyFreeOfRank_pullback_tensorSummand g P Q ρ σ hρ hσ j.val
     let := isFiniteLocallyFreeOfRank_biproduct _ rfl _ _ hS
-    rw [powerSumTotal_eq_of_iso C sT (r' := ∑ j : tensorSupport ρ σ n, ρ j.1.1.1 * σ j.1.1.2)
+    rw [powerSumTotal_eq_of_iso C sT
+        (r' := ∑ j : tensorSupport ρ σ n, ρ j.val.val.1 * σ j.val.val.2)
         (pullbackTensorTotalPieceIso g P Q ρ σ hρ hσ n) p,
       powerSumTotal_biproduct C sT _ rfl _ _ hS]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     exact (@powerSumTotal_eq_of_iso C T sT _ _ _ _ _ (hS j)
-      (isFiniteLocallyFreeOfRank_tensor (hρ j.1.1.1) (hσ j.1.1.2))
+      (isFiniteLocallyFreeOfRank_tensor (hρ j.val.val.1) (hσ j.val.val.2))
       (sheafTensorPullbackIso g _ _) p).trans
-      (@powerSumTotal_sheafTensor C T sT _ _ _ (ρ j.1.1.1) (σ j.1.1.2) (hρ j.1.1.1) (hσ j.1.1.2) p)
+      (@powerSumTotal_sheafTensor C T sT _ _ _ (ρ j.val.val.1) (σ j.val.val.2) (hρ j.val.val.1)
+          (hσ j.val.val.2) p)
   simp_rw [hterm]
   rw [sum_tensorSupport ρ σ (fun a b ↦ ∑ q ∈ antidiagonal p, (p.choose q.1 : ℤ) •
       ((let := hρ a; powerSumTotal C sT ((pullbackComplex g P).X a) (ρ a) q.1) *
@@ -838,24 +847,24 @@ theorem chernPairOf_complexChernBounded_tensorTotal (τ : ℤ →₀ ℕ)
   have hterm : ∀ n, (let := hT n; moduleChernPair C sT
       ((pullbackComplex g (tensorTotal P Q)).X n) (tensorRank ρ σ n)) =
       ∑ j : tensorSupport ρ σ n, ChernPair.tensor
-        ((ρ j.1.1.1 : ℤ), (let := hρ j.1.1.1; moduleChernPair C sT
-          ((pullbackComplex g P).X j.1.1.1) (ρ j.1.1.1)))
-        ((σ j.1.1.2 : ℤ), (let := hσ j.1.1.2; moduleChernPair C sT
-          ((pullbackComplex g Q).X j.1.1.2) (σ j.1.1.2))) := by
+        ((ρ j.val.val.1 : ℤ), (let := hρ j.val.val.1; moduleChernPair C sT
+          ((pullbackComplex g P).X j.val.val.1) (ρ j.val.val.1)))
+        ((σ j.val.val.2 : ℤ), (let := hσ j.val.val.2; moduleChernPair C sT
+          ((pullbackComplex g Q).X j.val.val.2) (σ j.val.val.2))) := by
     intro n
     let := hT n
     let hS := fun j : tensorSupport ρ σ n ↦
-      isFiniteLocallyFreeOfRank_pullback_tensorSummand g P Q ρ σ hρ hσ j.1
+      isFiniteLocallyFreeOfRank_pullback_tensorSummand g P Q ρ σ hρ hσ j.val
     let := isFiniteLocallyFreeOfRank_biproduct _ rfl _ _ hS
-    rw [moduleChernPair_congr C sT (r' := ∑ j : tensorSupport ρ σ n, ρ j.1.1.1 * σ j.1.1.2)
+    rw [moduleChernPair_congr C sT (r' := ∑ j : tensorSupport ρ σ n, ρ j.val.val.1 * σ j.val.val.2)
         (pullbackTensorTotalPieceIso g P Q ρ σ hρ hσ n),
       moduleChernPair_biproduct C sT _ rfl _ _ hS]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     exact (@moduleChernPair_congr C T sT _ _ _ _ _ (hS j)
-      (isFiniteLocallyFreeOfRank_tensor (hρ j.1.1.1) (hσ j.1.1.2))
+      (isFiniteLocallyFreeOfRank_tensor (hρ j.val.val.1) (hσ j.val.val.2))
       (sheafTensorPullbackIso g _ _)).trans
-      (@moduleChernPair_sheafTensor C T sT _ _ _ (ρ j.1.1.1) (σ j.1.1.2) (hρ j.1.1.1)
-        (hσ j.1.1.2))
+      (@moduleChernPair_sheafTensor C T sT _ _ _ (ρ j.val.val.1) (σ j.val.val.2) (hρ j.val.val.1)
+        (hσ j.val.val.2))
   simp_rw [hterm]
   rw [sum_tensorSupport ρ σ (fun a b ↦ ChernPair.tensor
       ((ρ a : ℤ), (let := hρ a; moduleChernPair C sT ((pullbackComplex g P).X a) (ρ a)))
@@ -866,7 +875,7 @@ theorem chernPairOf_complexChernBounded_tensorTotal (τ : ℤ →₀ ℕ)
         ∑ a ∈ ρ'.support, (a.negOnePow : ℤ) • ((ρ' a : ℤ), F a) := fun ρ' F ↦ by
     refine Prod.ext ?_ ?_ <;> simp [alternatingRank, Prod.fst_sum, Prod.snd_sum]
   rw [hx ρ, hx σ, ← ChernPair.tensorHom_apply]
-  simp only [map_sum, map_zsmul, AddMonoidHom.finset_sum_apply, AddMonoidHom.smul_apply,
+  simp only [map_sum, map_zsmul, AddMonoidHom.finsetSum_apply, AddMonoidHom.smul_apply,
     Finset.smul_sum, smul_smul, ChernPair.tensorHom_apply]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_
@@ -898,13 +907,13 @@ theorem pullback_tensorTotal_X (g : T ⟶ Y) (P Q : CochainComplex Y.Modules ℤ
         IsZero ((Scheme.Modules.pullback g).obj ((tensorTotal P Q).X n))) := by
   let S : Finset (TotalFiber n) := (Finset.Icc lo hi ×ˢ Finset.Icc lo' hi').subtype
     (· ∈ (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹' {n})
-  have hS : ∀ j : TotalFiber n, j ∈ S ↔ j.1.1 ∈ Finset.Icc lo hi ∧ j.1.2 ∈ Finset.Icc lo' hi' :=
+  have hS : ∀ j : TotalFiber n, j ∈ S ↔ j.val.1 ∈ Finset.Icc lo hi ∧ j.val.2 ∈ Finset.Icc lo' hi' :=
     fun j ↦ by simp [S, Finset.mem_subtype, Finset.mem_product]
   have hz : ∀ j ∉ S, IsZero ((Scheme.Modules.pullback g).obj (tensorSummand P Q j)) := by
     intro j hj
     rw [hS, Finset.mem_Icc, Finset.mem_Icc] at hj
     refine (isZero_sheafTensor ?_).of_iso (sheafTensorPullbackIso g _ _)
-    by_cases ha : lo ≤ j.1.1 ∧ j.1.1 ≤ hi
+    by_cases ha : lo ≤ j.val.1 ∧ j.val.1 ≤ hi
     · exact Or.inr (hQ0 _ (by omega))
     · exact Or.inl (hP0 _ (by omega))
   let e := pullbackTensorTotalXIso g P Q n S hz
@@ -914,11 +923,11 @@ theorem pullback_tensorTotal_X (g : T ⟶ Y) (P Q : CochainComplex Y.Modules ℤ
         AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.of_iso
           (sheafTensorPullbackIso g _ _).symm (h := isFiniteLocallyFree_tensor (hPf _) (hQf _)))
   · have : IsEmpty S := ⟨fun j ↦ by
-      have := (hS j.1).1 j.2
+      have := (hS j.val).1 j.property
       rw [Finset.mem_Icc, Finset.mem_Icc] at this
-      have h := j.1.2
+      have h := j.val.property
       simp only [Set.mem_preimage, Set.mem_singleton_iff] at h
-      change j.1.1.1 + j.1.1.2 = n at h
+      change j.val.val.1 + j.val.val.2 = n at h
       omega⟩
     exact (isZero_biproduct_of_isEmpty _).of_iso e
 

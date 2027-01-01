@@ -112,7 +112,7 @@ lemma subsingleton_relVertHom_of_faithful (hF : F ⋙ q = p) (a : 𝒯)
   ⟨fun m n => RelVertHom.ext
     (Stacks.RepresentableMorphism.fiberHom_injective_of_inducedFiberFunctor_faithful p q F hF
       (p𝒯.obj a) hfaith
-      m.1.1 n.1.1 m.1.2 n.1.2 (m.2.trans n.2.symm))⟩
+      m.val.val n.val.val m.val.property n.val.property (m.property.trans n.property.symm))⟩
 
 end CategoryTheory.TwoFibreProductOver.RelativeDiagonalFibre
 
@@ -151,7 +151,7 @@ theorem isSeparated_of_mono {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : F
   refine presheaf_of_isIso B S hS _ ?_ (pullback.diagonal g) inferInstance
   intro X Y a ha
   have := ha
-  show AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map a)
+  change AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map a)
   infer_instance
 
 end Space
@@ -161,16 +161,17 @@ space over `U` is injective on sections: a section of the extension over `W` is 
 `ψ : W ⟶ U` of the structural morphism of `W` together with a section over `ψ`, and the
 structural morphism returns `ψ`. -/
 theorem mono_hom_algebraicSpaceMap_of_subsingleton (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (hsub : ∀ V, Subsingleton (F.obj V)) :
     Mono (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+          ⟨F, hF⟩)).hom := by
   rw [NatTrans.mono_iff_mono_app]
   intro W
   rw [mono_iff_injective]
-  set e := (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).inv.app
-    (⟨F, hF⟩ : AlgebraicSpaces B U.left.1 U.left.2) with he
+  set e := (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).inv.app
+    (⟨F, hF⟩ : AlgebraicSpaces B U.left.obj U.left.property) with he
   have hiso : IsIso e := by rw [he]; infer_instance
   have hsurj : Function.Surjective (ConcreteCategory.hom (e.app W)) :=
     (ConcreteCategory.bijective_of_isIso (e.app W)).2
@@ -178,9 +179,10 @@ theorem mono_hom_algebraicSpaceMap_of_subsingleton (U : BigFppfOver B S hS)
   intro s s' hss
   have key : ∀ t, (ConcreteCategory.hom
       ((algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom.app W))
-      ((ConcreteCategory.hom (e.app W)) t) = Over.homMk t.1.1 t.2 := fun t =>
-    spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.1 S U.left.2 hS U.hom
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+          ⟨F, hF⟩)).hom.app W))
+      ((ConcreteCategory.hom (e.app W)) t) = Over.homMk t.val.1 t.property := fun t =>
+    spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.obj S U.left.property hS U.hom
       ⟨F, hF⟩ W t
   simp only [Function.comp_apply, key] at hss
   apply Subtype.ext
@@ -197,11 +199,11 @@ This is `AlgebraicGeometry.mono_hom_algebraicSpaceMap_of_subsingleton` read in t
 algebraic spaces over `S`, where it is the form the relative properties of Stacks 03YK are
 stated in. -/
 theorem mono_algebraicSpaceMap_of_subsingleton (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (hsub : ∀ V, Subsingleton (F.obj V)) :
     Mono (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
   (ObjectProperty.ι _).mono_of_mono_map
     (mono_hom_algebraicSpaceMap_of_subsingleton B S hS U F hF hsub)
 
@@ -225,10 +227,10 @@ theorem subsingleton_representing_of_relativeDiagonal
     (𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)) (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤
+    (y : BigFppfOver B U.left.obj U.left.property ⥤
       (twoFibreProduct B S hS 𝒴 𝒳 𝒳 f.hom f.hom).val.obj)
     (hy : y ⋙ (twoFibreProduct B S hS 𝒴 𝒳 𝒳 f.hom f.hom).val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (hE : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p
         (twoFibreProduct B S hS 𝒴 𝒳 𝒳 f.hom f.hom).val.p y
@@ -238,7 +240,7 @@ theorem subsingleton_representing_of_relativeDiagonal
   have hfib : 𝒴.val.p.IsFibered := 𝒴.isFiberedInGroupoids.isFibered
   have hfaith := ((AlgebraicGeometry.isRepresentableByAlgebraicSpaces_iff_associatedMap B S hS f
     𝒴.val.p.chosenPullbacks).1 hf).1
-  have hsubRel : ∀ a : BigFppfOver B U.left.1 U.left.2,
+  have hsubRel : ∀ a : BigFppfOver B U.left.obj U.left.property,
       Subsingleton (RelVertHom (Over.map U.hom) y a) := fun a =>
     subsingleton_relVertHom_of_faithful f.hom.w a (hfaith _)
   obtain ⟨iso⟩ := (nonempty_equivalenceOver_fst_iff 𝒴.isFiberedInGroupoids
@@ -264,19 +266,20 @@ theorem mono_relativeDiagonal_of_isRepresentableByAlgebraicSpaces
     ∃ _hΔ : IsRepresentableByAlgebraicSpaces B S hS
         (relativeDiagonalBasedFunctor B S hS 𝒳.val 𝒴.val f.hom.hom),
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
           (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
         (_hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p
           = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
             (relativeDiagonalBasedFunctor B S hS 𝒳.val 𝒴.val f.hom.hom).toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Mono (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)) := by
   refine ⟨isRepresentableByAlgebraicSpaces_relativeDiagonal_algebraicStacks B S hS f, ?_⟩
   intro U y hy F hF hE
   exact mono_algebraicSpaceMap_of_subsingleton B S hS U F hF
@@ -296,19 +299,20 @@ theorem isSeparated_relativeDiagonal_of_isRepresentableByAlgebraicSpaces
     ∃ _hΔ : IsRepresentableByAlgebraicSpaces B S hS
         (relativeDiagonalBasedFunctor B S hS 𝒳.val 𝒴.val f.hom.hom),
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
           (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
         (_hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p
           = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
             (relativeDiagonalBasedFunctor B S hS 𝒳.val 𝒴.val f.hom.hom).toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsSeparated B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)).hom := by
   refine ⟨isRepresentableByAlgebraicSpaces_relativeDiagonal_algebraicStacks B S hS f, ?_⟩
   intro U y hy F hF hE
   exact Space.isSeparated_of_mono B S hS _

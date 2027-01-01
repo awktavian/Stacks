@@ -1,10 +1,10 @@
 module
 
-public import
-  StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
 public import StacksFrontier.CategoryTheory.Sites.Modules.LocalizationRingedSites.PullbackToposSquare
 public import StacksFrontier.CategoryTheory.Sites.Modules.Localization.RelocalizedMorphismComparison
 public import StacksFrontier.CategoryTheory.Sites.Modules.Localization.ModulePullback
+public import StacksFrontier.CategoryTheory.Sites.Modules.Localization.LocalizationPullbackExact
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Slice.DerivedIsomorphismLocality
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PerfectObjects
 public import StacksFrontier.AlgebraicGeometry.Simplicial.ComponentRingedTopos.HypercoveringModuleCohomologicalDescent
@@ -48,9 +48,9 @@ projection formula map is compared with base change:
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isIso_of_isIso_derivedPullback_localizationMorphism`: joint
+* `AlgebraicGeometry.RingedSite.isIso_of_isIso_derivedPullback_sheafLocalizationMorphism`: joint
   conservativity.
-* `AlgebraicGeometry.RingedSite.exists_isStrictlyPerfect_derivedPullback_localizationMorphism`:
+* `AlgebraicGeometry.RingedSite.exists_isStrictlyPerfect_derivedPullback_sheafLocalizationMorphism`:
   transport of strictly perfect models.
 
 ## Implementation notes
@@ -68,6 +68,13 @@ terms, which the elaborator cannot reconcile in reasonable time.
 * [Stacks Project, Tag 0944](https://stacks.math.columbia.edu/tag/0944)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteLimits_localization_pullbackModules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -78,7 +85,7 @@ namespace Stacks.Cohomology.DerivedPullbackOfToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -123,146 +130,199 @@ localization of the ringed topos at `h_V^#`, followed by the pullback along the 
 of Stacks 04J3 of the slice topos with that localization. -/
 noncomputable def overFunctorIsoPullbackLocalization (V : X.C) :
     SheafOfModules.overFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O) V ≅
-      (X.ringedTopos.localizationMorphism (representableSheaf X V)).toModulesHom.pullbackModules ⋙
+      (X.ringedTopos.sheafLocalizationMorphism
+          (representableSheaf X V)).toModulesHom.pullbackModules ⋙
         (representableLocalizationRingedMorphism X V).toModulesHom.pullbackModules :=
   (localizationPullbackToposIsoRestriction X V).symm ≪≫
     (localizationTwoIso X V).pullbackModulesIso.symm ≪≫
     RingedToposHom.pullbackModulesCompIso (representableLocalizationRingedMorphism X V)
-      (X.ringedTopos.localizationMorphism (representableSheaf X V))
+      (X.ringedTopos.sheafLocalizationMorphism (representableSheaf X V))
 
 /-- The structure map of the localization at a sheaf is invertible. -/
-instance isIso_localizationMorphism_fSharpInverseImage (G : X.ringedTopos.Topos) :
-    IsIso (X.ringedTopos.localizationMorphism G).fSharpInverseImage := by
-  rw [RingedTopos.localization_fSharp_inverseImage]
+instance isIso_sheafLocalizationMorphism_fSharpInverseImage (G : X.ringedTopos.Topos) :
+    IsIso (X.ringedTopos.sheafLocalizationMorphism G).fSharpInverseImage := by
+  rw [RingedSite.localization_fSharp_inverseImage]
   exact Iso.isIso_hom _
 
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- The structure map of the identification of Stacks 04J3 is invertible. -/
-instance isIso_representableLocalizationRingedMorphism_fSharpInverseImage (V : X.C) :
+theorem isIso_representableLocalizationRingedMorphism_fSharpInverseImage (V : X.C) :
     IsIso (representableLocalizationRingedMorphism X V).fSharpInverseImage := by
   rw [representableLocalizationRingedMorphism_fSharpInverseImage]
   exact Iso.isIso_hom _
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isIso_representableLocalizationRingedMorphism_fSharpInverseImage
 
 attribute [local instance] Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
   Stacks.Cohomology.Localization.additive_overFunctor
 
-/-- Pullback of sheaves of modules along a morphism of ringed topoi is additive. -/
-theorem _root_.AlgebraicGeometry.RingedToposHom.additive_pullbackModules
-    {Z W : RingedTopos.{u, u, u}}
-    [Z.J.HasSheafCompose (forget RingCat.{u})] [W.J.HasSheafCompose (forget RingCat.{u})]
-    [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-    [W.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-    [Z.J.HasSheafCompose (forget AddCommGrpCat.{u})]
-    [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    (h : RingedToposHom Z W) : h.toModulesHom.pullbackModules.Additive :=
-  (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
-    h.toModulesHom).left_adjoint_additive
-
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- Pullback of modules to the localization at a sheaf is additive. -/
-instance additive_localizationMorphism_pullbackModules (G : X.ringedTopos.Topos) :
-    (X.ringedTopos.localizationMorphism G).toModulesHom.pullbackModules.Additive :=
-  RingedToposHom.additive_pullbackModules _
+theorem additive_sheafLocalizationMorphism_pullbackModules (G : X.ringedTopos.Topos) :
+    (X.ringedTopos.sheafLocalizationMorphism G).toModulesHom.pullbackModules.Additive :=
+  AlgebraicGeometry.RingedToposHom.pullbackModules_additive
+    (X.ringedTopos.sheafLocalizationMorphism G)
 
-/-- Pullback of modules to the localization at a sheaf is left exact. -/
-instance preservesFiniteLimits_localizationMorphism_pullbackModules (G : X.ringedTopos.Topos) :
-    PreservesFiniteLimits (X.ringedTopos.localizationMorphism G).toModulesHom.pullbackModules :=
-  RingedToposHom.pullbackModules_preservesFiniteLimits_of_isIso_fSharp _
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.additive_sheafLocalizationMorphism_pullbackModules
 
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- Pullback of modules to the localization at a sheaf is right exact. -/
-instance preservesFiniteColimits_localizationMorphism_pullbackModules (G : X.ringedTopos.Topos) :
-    PreservesFiniteColimits (X.ringedTopos.localizationMorphism G).toModulesHom.pullbackModules :=
-  RingedToposHom.pullbackModules_preservesFiniteColimits _
+theorem preservesFiniteColimits_sheafLocalizationMorphism_pullbackModules
+    (G : X.ringedTopos.Topos) : PreservesFiniteColimits
+      (X.ringedTopos.sheafLocalizationMorphism G).toModulesHom.pullbackModules :=
+  RingedToposHom.pullbackModules_preservesFiniteColimits
+    (X.ringedTopos.sheafLocalizationMorphism G)
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_sheafLocalizationMorphism_pullbackModules
+
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- Pullback of modules along the identification of Stacks 04J3 is additive. -/
-instance additive_representableLocalizationRingedMorphism_pullbackModules (V : X.C) :
+theorem additive_representableLocalizationRingedMorphism_pullbackModules (V : X.C) :
     (representableLocalizationRingedMorphism X V).toModulesHom.pullbackModules.Additive :=
-  RingedToposHom.additive_pullbackModules _
+  AlgebraicGeometry.RingedToposHom.pullbackModules_additive
+    (representableLocalizationRingedMorphism X V)
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.additive_representableLocalizationRingedMorphism_pullbackModules
+
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- Pullback of modules along the identification of Stacks 04J3 is left exact. -/
-instance preservesFiniteLimits_representableLocalizationRingedMorphism_pullbackModules (V : X.C) :
+theorem preservesFiniteLimits_representableLocalizationRingedMorphism_pullbackModules (V : X.C) :
     PreservesFiniteLimits
       (representableLocalizationRingedMorphism X V).toModulesHom.pullbackModules :=
-  RingedToposHom.pullbackModules_preservesFiniteLimits_of_isIso_fSharp _
+  RingedToposHom.pullbackModules_preservesFiniteLimits_of_isIso_fSharp
+    (representableLocalizationRingedMorphism X V)
 
+attribute [local instance]
+  preservesFiniteLimits_representableLocalizationRingedMorphism_pullbackModules
+
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- Pullback of modules along the identification of Stacks 04J3 is right exact. -/
-instance preservesFiniteColimits_representableLocalizationRingedMorphism_pullbackModules (V : X.C) :
+theorem preservesFiniteColimits_representableLocalizationRingedMorphism_pullbackModules (V : X.C) :
     PreservesFiniteColimits
       (representableLocalizationRingedMorphism X V).toModulesHom.pullbackModules :=
-  RingedToposHom.pullbackModules_preservesFiniteColimits _
+  RingedToposHom.pullbackModules_preservesFiniteColimits
+    (representableLocalizationRingedMorphism X V)
 
+attribute [local instance]
+  preservesFiniteColimits_representableLocalizationRingedMorphism_pullbackModules
+
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The derived pullback along a localization morphism exists. -/
-instance hasLeftDerivedFunctor_localizationMorphism (G : X.ringedTopos.Topos) :
+theorem hasLeftDerivedFunctor_sheafLocalizationMorphism (G : X.ringedTopos.Topos) :
     (Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy
-      (X.ringedTopos.localizationMorphism G)).HasLeftDerivedFunctor
+      (X.ringedTopos.sheafLocalizationMorphism G)).HasLeftDerivedFunctor
       Stacks.Cohomology.DerivedPullbackOfToposHom.quasiIsoTarget :=
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
-    (X.ringedTopos.localizationMorphism G)
+    (X.ringedTopos.sheafLocalizationMorphism G)
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.hasLeftDerivedFunctor_sheafLocalizationMorphism
 
 
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+  [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify X.J (Type u)] in
 /-- A morphism of sheaves of `𝒪`-modules whose pullback to the localization at `h_V^#` is
 invertible restricts to an invertible morphism on the slice site over `V`. -/
-theorem isIso_over_of_isIso_localizationMorphism_pullbackModules_map (V : X.C)
+theorem isIso_over_of_isIso_sheafLocalizationMorphism_pullbackModules_map (V : X.C)
     {M N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (ψ : M ⟶ N)
-    [IsIso ((X.ringedTopos.localizationMorphism
+    [IsIso ((X.ringedTopos.sheafLocalizationMorphism
       (representableSheaf X V)).toModulesHom.pullbackModules.map ψ)] :
     IsIso (ψ.over V) := by
   have h : IsIso ((representableLocalizationRingedMorphism X V).toModulesHom.pullbackModules.map
-      ((X.ringedTopos.localizationMorphism
+      ((X.ringedTopos.sheafLocalizationMorphism
         (representableSheaf X V)).toModulesHom.pullbackModules.map ψ)) :=
     inferInstance
   exact (NatIso.isIso_map_iff (overFunctorIsoPullbackLocalization X V) ψ).2 h
 
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+  [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify X.J (Type u)] in
 /-- The pullbacks of sheaves of `𝒪`-modules to the localizations at the sheaves `h_{V_k}^#` of a
 family of objects covering the final object are jointly conservative. -/
-theorem isIso_of_isIso_localizationMorphism_pullbackModules_map {ι : Type*} (V : ι → X.C)
+theorem isIso_of_isIso_sheafLocalizationMorphism_pullbackModules_map {ι : Type*} (V : ι → X.C)
     (hV : X.J.CoversTop V)
     {M N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (ψ : M ⟶ N)
-    (h : ∀ k, IsIso ((X.ringedTopos.localizationMorphism
+    (h : ∀ k, IsIso ((X.ringedTopos.sheafLocalizationMorphism
       (representableSheaf X (V k))).toModulesHom.pullbackModules.map ψ)) :
     IsIso ψ :=
   Stacks.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_isIso_over hV ψ fun k =>
     have := h k
-    isIso_over_of_isIso_localizationMorphism_pullbackModules_map X (V k) ψ
+    isIso_over_of_isIso_sheafLocalizationMorphism_pullbackModules_map X (V k) ψ
 
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+  [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **The localizations at the sheaves `h_V^#` of a family of objects covering the final object
 are jointly conservative on `D(𝒪)`.** A morphism of `D(𝒪)` whose derived pullbacks to all the
 localizations `Sh(𝒞)/h_{V_k}^#` are invertible is invertible: on cohomology sheaves the
 derived pullback is the pullback of modules (which is exact), and the restriction to the slice
 site over `V_k` factors through it (Stacks 04J3), so invertibility follows from its locality on
 the site. -/
-theorem isIso_of_isIso_derivedPullback_localizationMorphism {ι : Type*} (V : ι → X.C)
+theorem isIso_of_isIso_derivedPullback_sheafLocalizationMorphism {ι : Type*} (V : ι → X.C)
     (hV : X.J.CoversTop V)
     {A B : DerivedCategory (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf X.ringedTopos.O))}
     (φ : A ⟶ B)
     (h : ∀ k, IsIso ((Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
-      (X.ringedTopos.localizationMorphism (representableSheaf X (V k)))).map φ)) :
+      (X.ringedTopos.sheafLocalizationMorphism (representableSheaf X (V k)))).map φ)) :
     IsIso φ := by
   rw [DerivedCategory.isIso_iff]
   intro n
-  refine isIso_of_isIso_localizationMorphism_pullbackModules_map X V hV _ fun k => ?_
+  refine isIso_of_isIso_sheafLocalizationMorphism_pullbackModules_map X V hV _ fun k => ?_
   have hk := h k
-  have h₁ : IsIso ((X.ringedTopos.localizationMorphism
+  have h₁ : IsIso ((X.ringedTopos.sheafLocalizationMorphism
       (representableSheaf X (V k))).toModulesHom.pullbackModules.mapDerivedCategory.map φ) :=
     (NatIso.isIso_map_iff
       (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackIsoMapDerivedCategory
-        (X.ringedTopos.localizationMorphism (representableSheaf X (V k)))) φ).1 hk
+        (X.ringedTopos.sheafLocalizationMorphism (representableSheaf X (V k)))) φ).1 hk
   have h₂ := (NatIso.isIso_map_iff (Functor.mapDerivedCategoryHomologyIso
-      (X.ringedTopos.localizationMorphism (representableSheaf X (V k))).toModulesHom.pullbackModules
-        n) φ).1 (Functor.map_isIso (DerivedCategory.homologyFunctor _ n) _)
+      (X.ringedTopos.sheafLocalizationMorphism
+        (representableSheaf X (V k))).toModulesHom.pullbackModules n) φ).1
+      (Functor.map_isIso (DerivedCategory.homologyFunctor _ n) _)
   exact h₂
 
 
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- The direct image of the identification of Stacks 04J3 of the slice topos with the
 localization at `h_V^#` is an equivalence. -/
-instance isEquivalence_representableLocalizationRingedMorphism_pushforward (V : X.C) :
+theorem isEquivalence_representableLocalizationRingedMorphism_pushforward (V : X.C) :
     (representableLocalizationRingedMorphism X V).toToposHom.pushforward.IsEquivalence :=
   inferInstanceAs (representableLocalizationEquivalence X V).functor.IsEquivalence
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isEquivalence_representableLocalizationRingedMorphism_pushforward
 
 /-- The structure map of a morphism of ringed topoi whose direct image is an equivalence is
 invertible as soon as its inverse-image form is. -/
 theorem _root_.AlgebraicGeometry.RingedToposHom.isIso_fSharp_of_isIso_fSharpInverseImage
-    {Z W : RingedTopos.{u, u, u}}
+    {Z W : RingedSite.{u, u, u}}
     [Z.J.HasSheafCompose (forget RingCat.{u})] [W.J.HasSheafCompose (forget RingCat.{u})]
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [W.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -285,10 +345,18 @@ theorem _root_.AlgebraicGeometry.RingedToposHom.isIso_fSharp_of_isIso_fSharpInve
     Functor.map_isIso _ (Z.forgetRing.map h.fSharpInverseImage)
   exact IsIso.comp_isIso' h1 h2
 
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- The direct-image structure map of the identification of Stacks 04J3 is invertible. -/
-instance isIso_representableLocalizationRingedMorphism_fSharp (V : X.C) :
+theorem isIso_representableLocalizationRingedMorphism_fSharp (V : X.C) :
     IsIso (representableLocalizationRingedMorphism X V).fSharp :=
-  RingedToposHom.isIso_fSharp_of_isIso_fSharpInverseImage _
+  RingedToposHom.isIso_fSharp_of_isIso_fSharpInverseImage
+    (representableLocalizationRingedMorphism X V)
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isIso_representableLocalizationRingedMorphism_fSharp
 
 
 /-- The inverse of the identification of Stacks 04J3 of the slice topos over `V` with the
@@ -300,37 +368,78 @@ noncomputable abbrev representableLocalizationInverse (V : X.C) :
     (Y := X.ringedTopos.localizedRingedTopos (representableSheaf X V))
     (representableLocalizationRingedMorphism X V)
 
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- The direct image of the inverse identification is an equivalence. -/
-instance isEquivalence_representableLocalizationInverse_pushforward (V : X.C) :
+theorem isEquivalence_representableLocalizationInverse_pushforward (V : X.C) :
     (representableLocalizationInverse X V).toToposHom.pushforward.IsEquivalence :=
   inferInstanceAs
     (representableLocalizationRingedMorphism X V).toToposHom.inverseImage.IsEquivalence
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isEquivalence_representableLocalizationInverse_pushforward
+
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- The structure map of the inverse identification is invertible. -/
-instance isIso_representableLocalizationInverse_fSharp (V : X.C) :
+theorem isIso_representableLocalizationInverse_fSharp (V : X.C) :
     IsIso (representableLocalizationInverse X V).fSharp := by
-  show IsIso (inv (representableLocalizationRingedMorphism X V).fSharpInverseImage)
+  change IsIso (inv (representableLocalizationRingedMorphism X V).fSharpInverseImage)
   infer_instance
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isIso_representableLocalizationInverse_fSharp
+
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- The inverse-image structure map of the inverse identification is invertible. -/
-instance isIso_representableLocalizationInverse_fSharpInverseImage (V : X.C) :
+theorem isIso_representableLocalizationInverse_fSharpInverseImage (V : X.C) :
     IsIso (representableLocalizationInverse X V).fSharpInverseImage :=
-  RingedToposHom.isIso_fSharpInverseImage _
+  RingedToposHom.isIso_fSharpInverseImage (representableLocalizationInverse X V)
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isIso_representableLocalizationInverse_fSharpInverseImage
+
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- Pullback of modules along the inverse identification is additive. -/
-instance additive_representableLocalizationInverse_pullbackModules (V : X.C) :
+theorem additive_representableLocalizationInverse_pullbackModules (V : X.C) :
     (representableLocalizationInverse X V).toModulesHom.pullbackModules.Additive :=
-  RingedToposHom.additive_pullbackModules _
+  AlgebraicGeometry.RingedToposHom.pullbackModules_additive (representableLocalizationInverse X V)
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.additive_representableLocalizationInverse_pullbackModules
+
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- Pullback of modules along the inverse identification is left exact. -/
-instance preservesFiniteLimits_representableLocalizationInverse_pullbackModules (V : X.C) :
+theorem preservesFiniteLimits_representableLocalizationInverse_pullbackModules (V : X.C) :
     PreservesFiniteLimits (representableLocalizationInverse X V).toModulesHom.pullbackModules :=
-  RingedToposHom.pullbackModules_preservesFiniteLimits_of_isIso_fSharp _
+  RingedToposHom.pullbackModules_preservesFiniteLimits_of_isIso_fSharp
+    (representableLocalizationInverse X V)
 
+attribute [local instance] preservesFiniteLimits_representableLocalizationInverse_pullbackModules
+
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+    [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J (Type u)] in
 /-- Pullback of modules along the inverse identification is right exact. -/
-instance preservesFiniteColimits_representableLocalizationInverse_pullbackModules (V : X.C) :
+theorem preservesFiniteColimits_representableLocalizationInverse_pullbackModules (V : X.C) :
     PreservesFiniteColimits (representableLocalizationInverse X V).toModulesHom.pullbackModules :=
-  RingedToposHom.pullbackModules_preservesFiniteColimits _
+  RingedToposHom.pullbackModules_preservesFiniteColimits (representableLocalizationInverse X V)
+
+attribute [local instance] preservesFiniteColimits_representableLocalizationInverse_pullbackModules
 
 /-- Pulling back to the slice topos over `V` and then back along the inverse of the
 identification of Stacks 04J3 returns the module. -/
@@ -346,19 +455,22 @@ identification of Stacks 04J3 is the pullback to the localization at `h_V^#`. -/
 noncomputable def overFunctorCompRepresentableLocalizationInverseIso (V : X.C) :
     SheafOfModules.overFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O) V ⋙
         (representableLocalizationInverse X V).toModulesHom.pullbackModules ≅
-      (X.ringedTopos.localizationMorphism (representableSheaf X V)).toModulesHom.pullbackModules :=
+      (X.ringedTopos.sheafLocalizationMorphism
+        (representableSheaf X V)).toModulesHom.pullbackModules :=
   Functor.isoWhiskerRight (overFunctorIsoPullbackLocalization X V)
       (representableLocalizationInverse X V).toModulesHom.pullbackModules ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (pullbackCompRepresentableLocalizationInverseIso X V) ≪≫
     Functor.rightUnitor _
 
+omit [X.J.HasSheafCompose (forget RingCat.{u})]
+  [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **A strictly perfect model over the slice site gives a strictly perfect model on the
 localization.** If the restriction of a complex `E₀` of `𝒪`-modules to the slice site over `V`
 receives a quasi-isomorphism from a strictly perfect complex `P`, then the derived pullback of
 `E₀` to the localization of the ringed topos at `h_V^#` is represented by a strictly perfect
 complex, namely the pullback of `P` along the inverse of the identification of Stacks 04J3. -/
-theorem exists_isStrictlyPerfect_derivedPullback_localizationMorphism (V : X.C)
+theorem exists_isStrictlyPerfect_derivedPullback_sheafLocalizationMorphism (V : X.C)
     (E₀ : CochainComplex
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.ringedTopos.O)) ℤ)
     (P : CochainComplex
@@ -370,11 +482,11 @@ theorem exists_isStrictlyPerfect_derivedPullback_localizationMorphism (V : X.C)
       IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf
           (X.ringedTopos.localizedRingedTopos (representableSheaf X V)).O) P' ∧
         Nonempty ((Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
-          (X.ringedTopos.localizationMorphism (representableSheaf X V))).obj
+          (X.ringedTopos.sheafLocalizationMorphism (representableSheaf X V))).obj
             (DerivedCategory.Q.obj E₀) ≅ DerivedCategory.Q.obj P') := by
   let F := (representableLocalizationInverse X V).toModulesHom.pullbackModules
   let j :=
-    (X.ringedTopos.localizationMorphism (representableSheaf X V)).toModulesHom.pullbackModules
+    (X.ringedTopos.sheafLocalizationMorphism (representableSheaf X V)).toModulesHom.pullbackModules
   let P₁ : CochainComplex (SheafOfModules.{u}
     (Stacks.SheafOfModules.Tensor.ringSheaf (X.over V).ringedTopos.O)) ℤ := P
   let R₁ : CochainComplex (SheafOfModules.{u}
@@ -391,7 +503,7 @@ theorem exists_isStrictlyPerfect_derivedPullback_localizationMorphism (V : X.C)
     RingedToposHom.isStrictlyPerfect_pullbackModules (representableLocalizationInverse X V) hP,
     ⟨?_⟩⟩
   exact (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackIsoMapDerivedCategory
-      (X.ringedTopos.localizationMorphism (representableSheaf X V))).app _ ≪≫
+      (X.ringedTopos.sheafLocalizationMorphism (representableSheaf X V))).app _ ≪≫
     j.mapDerivedCategoryFactors.app E₀ ≪≫
     DerivedCategory.Q.mapIso c.symm ≪≫
     (asIso (DerivedCategory.Q.map ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map q₁))).symm

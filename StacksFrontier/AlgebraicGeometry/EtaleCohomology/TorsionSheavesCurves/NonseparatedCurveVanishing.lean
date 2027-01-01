@@ -65,6 +65,10 @@ colimits (Tag 03Q5).
 * [Stacks Project, Tag 0A50](https://stacks.math.columbia.edu/tag/0A50)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -211,9 +215,9 @@ theorem subsingleton_h'_opensToSite_iSup_of_three_le (t : Finset X.affineOpens) 
     rw [Finset.iSup_insert, sup_comm]
     obtain ⟨n₀, rfl⟩ : ∃ n₀, n₀ + 1 = q := ⟨q - 1, by omega⟩
     exact MayerVietoris.subsingleton_cohomologySup_of_subsingleton _ _ _ n₀ (n₀ + 1) rfl
-      (subsingleton_h'_opensToSite_of_le_isAffineOpen π hdim G hG a a.2 _ inf_le_right n₀
+      (subsingleton_h'_opensToSite_of_le_isAffineOpen π hdim G hG a a.property _ inf_le_right n₀
         (by omega))
-      (ih _ hq) (subsingleton_h'_opensToSite_of_isAffineOpen π hdim G hG a a.2 _ (by omega))
+      (ih _ hq) (subsingleton_h'_opensToSite_of_isAffineOpen π hdim G hG a a.property _ (by omega))
 
 /-- The first statement of Tag 03RT at the coefficients `AddCommGrpCat.{u + 1}`: the étale
 cohomology of a torsion abelian sheaf on a finite type scheme of dimension at most one over an

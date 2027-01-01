@@ -2,15 +2,13 @@ module
 
 public import
   StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativeDescentZariskiSchemeCase
-public import
-  StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativeDescentHomDescentZariskiLeaf
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativeDescentHomDescentZariskiLeaf
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RelativelyPerfectSmallerBase
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RelativeTorAmplitudeGeometricStalks
 public import StacksFrontier.AlgebraicGeometry.Perfect.RelativeDescentAffineEssentialSurjectivity
 public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.AffineSchemeTorDimension
 public import StacksFrontier.Cotangent.Spaces.RepresentableStalkH1
-public import
- StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativeDescentZariskiSchemeChartFlat
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativeDescentZariskiSchemeChartFlat
 
 /-!
 # Zariski Tor dimension on an affine model from the relative Tor clause on spaces
@@ -58,6 +56,19 @@ All names below are in the namespace `AlgebraicGeometry.Space`.
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_additive
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.Space.inverseImageStalkFunctor_additive
+attribute [local instance] AlgebraicGeometry.Space.inverseImageStalkFunctor_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.Space.inverseImageStalkFunctor_preservesFiniteLimits
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -102,7 +113,6 @@ namespace AlgebraicGeometry.Space
 
 section EtaleSquare
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
@@ -116,8 +126,8 @@ over the stalk of `f⁻¹𝒪_Y`, then the geometric stalk of `φ^*E` at `x̄'` 
 `[a, b]` over the stalk of `f'⁻¹𝒪_{Y'}`. -/
 theorem geometricStalkTorAmplitude_etaleModulePullback_of_etaleSquare (f : X ⟶ Y) (f' : X' ⟶ Y')
     (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom) (ψ : Y' ⟶ Y) (hψ : IsEtale B S hS ψ.hom)
-    (sq : φ ≫ f = f' ≫ ψ) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (x' : GeometricPoint B S hS X'.1) (a b : ℤ)
+    (sq : φ ≫ f = f' ≫ ψ) (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (x' : GeometricPoint B S hS X'.obj) (a b : ℤ)
     (h : GeometricStalkTorAmplitude B S hS f E (geometricPointMap φ.hom x') a b) :
     letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
     letI := preservesFiniteLimits_etaleModulePullback B S hS φ hφ
@@ -153,8 +163,8 @@ theorem geometricStalkTorAmplitude_etaleModulePullback_of_etaleSquare (f : X ⟶
 
 /-- The geometric-stalk Tor bound depends only on the isomorphism class of the object. -/
 theorem geometricStalkTorAmplitude_of_iso (f : X ⟶ Y)
-    {E E' : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (e : E ≅ E')
-    (x : GeometricPoint B S hS X.1) (a b : ℤ)
+    {E E' : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} (e : E ≅ E')
+    (x : GeometricPoint B S hS X.obj) (a b : ℤ)
     (h : GeometricStalkTorAmplitude B S hS f E x a b) :
     GeometricStalkTorAmplitude B S hS f E' x a b :=
   AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
@@ -167,14 +177,14 @@ end EtaleSquare
 
 section SpecCore
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Étale restriction along the identity is the identity, on derived categories, objectwise. -/
 def etaleModulePullbackIdDerivedObjIso (X : AlgebraicSpaces B S hS)
-    (hid : IsEtale B S hS (𝟙 X : X ⟶ X).hom) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (hid : IsEtale B S hS (𝟙 X : X ⟶ X).hom) (E : DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property)) :
     letI := etaleModulePullback_additive.{u, u} B S hS (𝟙 X) hid
     letI := preservesFiniteLimits_etaleModulePullback B S hS (𝟙 X) hid
     letI := preservesFiniteColimits_etaleModulePullback B S hS (𝟙 X) hid
@@ -182,9 +192,10 @@ def etaleModulePullbackIdDerivedObjIso (X : AlgebraicSpaces B S hS)
   letI := etaleModulePullback_additive.{u, u} B S hS (𝟙 X) hid
   letI := preservesFiniteLimits_etaleModulePullback B S hS (𝟙 X) hid
   letI := preservesFiniteColimits_etaleModulePullback B S hS (𝟙 X) hid
-  let G : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+  let G : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS X.obj X.property :=
     etaleModulePullback.{u, u} B S hS (𝟙 X) hid
-  let K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ := DerivedCategory.Q.objPreimage E
+  let K : CochainComplex (Modules.{u, u} B S hS X.obj
+      X.property) ℤ := DerivedCategory.Q.objPreimage E
   let eK : DerivedCategory.Q.obj K ≅ E := DerivedCategory.Q.objObjPreimageIso E
   let c : (G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K ≅ K :=
     HomologicalComplex.Hom.isoOfComponents
@@ -275,7 +286,10 @@ theorem locallyHasFiniteTorDimension_of_geometricStalkTorAmplitude_specFppfOverM
       (AlgebraicGeometry.RingedSpace.inverseImage
         ((BigFppfOver.toScheme B S hS).obj (specFppfOver B S hS hR gR)).toRingedSpace
         ((BigFppfOver.toScheme B S hS).map (specFppfOverMap B S hS hR gR hA gA w)).base)
-      (AlgebraicGeometry.RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (AlgebraicGeometry.RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (AlgebraicGeometry.RingedSpace.inverseImage
+          ((BigFppfOver.toScheme B S hS).obj (specFppfOver B S hS hR gR)).toRingedSpace
+          ((BigFppfOver.toScheme B S hS).map (specFppfOverMap B S hS hR gR hA gA w)).base))
       ((Scheme.Hom.derivedScalarRestriction
         ((BigFppfOver.toScheme B S hS).map (specFppfOverMap B S hS hR gR hA gA w))).obj L) := by
   obtain ⟨M, ⟨eM⟩⟩ := AlgebraicGeometry.exists_tildeComplex_iso (CommRingCat.of A) L hLqc
@@ -312,8 +326,6 @@ end SpecZariski
 
 section ChartBound
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWeakSheafify_over
@@ -345,19 +357,19 @@ geometric stalk of `E` over the stalk of `f⁻¹𝒪_Y` at the image of every ge
 theorem exists_geometricStalkTorAmplitude_of_hasLocallyFiniteTorDimensionAlong
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : derivedModules B S hS X)
     (hE : HasLocallyFiniteTorDimensionAlong f E) (T : BigFppfOver B S hS)
-    (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (φ : yoneda.obj T ⟶ X.1)
+    (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (φ : yoneda.obj T ⟶ X.obj)
     (hφ : IsEtale B S hS φ) :
     ∃ a b : ℤ, ∀ y : GeometricPoint B S hS (yoneda.obj T),
       GeometricStalkTorAmplitude B S hS f E (geometricPointMap φ y) a b := by
-  let U : SmallEtale B S hS X.1 :=
+  let U : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk φ, (isEtale_iff_presheaf_of_yoneda B S hS φ).1 hφ⟩
   obtain ⟨ι, -, V, g, a, b, hcov, hamp⟩ :=
     exists_finite_covering_hasTorAmplitude_of_locallyHasFiniteTorDimension
       (canonicalSliceDerivedTensorProduct B S hS f) _ hE U
-      (isQuasiCompactObject_of_isAffine B S hS X.1 U hT)
+      (isQuasiCompactObject_of_isAffine B S hS X.obj U hT)
   refine ⟨a, b, fun y ↦ ?_⟩
   let x := geometricPointMap φ y
-  let Φ : (inverseImageRingedSite B S hS f).J.Point.{u} := etaleSitePoint B S hS X.1 x X.2
+  let Φ : (inverseImageRingedSite B S hS f).J.Point.{u} := etaleSitePoint B S hS X.obj x X.property
   let ξ : Φ.fiber.obj U := ⟨y.val.value, rfl⟩
   obtain ⟨W, k, ⟨W', h, k', ⟨i⟩, -⟩, ζ, -⟩ := Φ.jointly_surjective _ hcov ξ
   let ξ' : Φ.fiber.obj (V i) := Φ.fiber.map h ζ
@@ -410,7 +422,10 @@ theorem locallyHasFiniteTorDimension_specFppfOverMap_of_hasLocallyFiniteTorDimen
       (AlgebraicGeometry.RingedSpace.inverseImage
         ((BigFppfOver.toScheme B S hS).obj (specFppfOver B S hS hR gR)).toRingedSpace
         ((BigFppfOver.toScheme B S hS).map (specFppfOverMap B S hS hR gR hA gA w)).base)
-      (AlgebraicGeometry.RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (AlgebraicGeometry.RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (AlgebraicGeometry.RingedSpace.inverseImage
+          ((BigFppfOver.toScheme B S hS).obj (specFppfOver B S hS hR gR)).toRingedSpace
+          ((BigFppfOver.toScheme B S hS).map (specFppfOverMap B S hS hR gR hA gA w)).base))
       ((Scheme.Hom.derivedScalarRestriction
         ((BigFppfOver.toScheme B S hS).map (specFppfOverMap B S hS hR gR hA gA w))).obj L) := by
   obtain ⟨a₀, b₀, hbound⟩ := exists_geometricStalkTorAmplitude_of_hasLocallyFiniteTorDimensionAlong
@@ -459,7 +474,7 @@ theorem exists_specFppfOver_iso_of_isAffineSpace {U₀ : (BigFppfOver B S hS)ᵒ
   obtain ⟨T, hT, ⟨eT⟩⟩ := hU₀
   let e := ((BigFppfOver.toScheme B S hS).obj T).isoSpec
   have hA : B.Contains (Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))) :=
-    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) T.left.2
+    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) T.left.property
   let gA : B.obj hA ⟶ B.obj hS := ObjectProperty.homMk e.inv ≫ T.hom
   let eV : specFppfOver B S hS hA gA ≅ T :=
     Over.isoMk (B.inclusion.preimageIso e.symm) (B.inclusion.map_injective (by
@@ -509,7 +524,7 @@ theorem RelativeDescentSituation.zariskiModelHomDescent_of_hasLocallyFiniteTorDi
     (hD : D.IsSchemeLimit) {U₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hU₀ : IsAlgebraicSpace B S hS U₀) (g : U₀ ⟶ D.X₀)
     (hg : IsEtale B S hS g) (hgflat : IsFlat B S hS g) (hgfp : IsFinitePresentation B S hS g)
-    {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : U₀ ⟶ V.1)
+    {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : U₀ ⟶ V.obj)
     (hw : IsEtale B S hS w.hom) (ht : t ≫ w.hom = g ≫ D.p₀)
     {R : Type u} [CommRing R] {hR : B.Contains (Spec (CommRingCat.of R))}
     {gR : B.obj hR ⟶ B.obj hS} {A : Type u} [CommRing A] [Algebra R A]
@@ -517,7 +532,7 @@ theorem RelativeDescentSituation.zariskiModelHomDescent_of_hasLocallyFiniteTorDi
     (wA : (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A))) :
       B.obj hA ⟶ B.obj hR) ≫ gR = gA)
     (e₀ : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (specAffineFppf hA gA)) ≅ U₀)
-    (eV : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (specAffineFppf hR gR)) ≅ V.1)
+    (eV : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (specAffineFppf hR gR)) ≅ V.obj)
     (ht' : yoneda.map (specFppfOverMap B S hS hR gR hA gA wA) ≫ eV.hom = e₀.hom ≫ t)
     (Rep : (D.restrict hU₀ g hgflat hgfp).AffineBaseChangeRepresentation (specAffineFppf hA gA)
       (e₀.hom ≫ (D.restrict hU₀ g hgflat hgfp).p₀))

@@ -79,6 +79,10 @@ cokernel is what makes the normality of epimorphisms there a levelwise statement
 * [Stacks Project, Tag 087X](https://stacks.math.columbia.edu/tag/087X)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -106,7 +110,7 @@ theorem idealPowerMultiple_ι_comp_comp_eq_zero (k : ℕ) {M N T : Modules.{u, u
   refine (idealPowerMultiple_ι_comp_eq_zero_iff B S hS F hF 𝓘 k (φ ≫ ψ)).mpr fun U r hr x => ?_
   have hψ := (idealPowerMultiple_ι_comp_eq_zero_iff B S hS F hF 𝓘 k ψ).mp h U r hr
     (φ.val.app (op U) x)
-  show ψ.val.app (op U) (φ.val.app (op U) (r • x)) = 0
+  change ψ.val.app (op U) (φ.val.app (op U) (r • x)) = 0
   rw [(φ.val.app (op U)).hom.map_smul r x]
   exact hψ
 
@@ -138,7 +142,7 @@ theorem idealPowerMultiple_ι_comp_eq_zero_of_epi (k : ℕ) {M Q T : Modules.{u,
     map_smulₛₗ (Q.val.restrictₛₗ g.op) r x
   have e2 : Q.val.restrictₛₗ g.op x = π.val.app (op V) t := ht'.symm
   refine (PresheafOfModules.naturality_apply ψ.val g.op (r • x)).symm.trans ?_
-  show ψ.val.app (op V) (Q.val.restrictₛₗ g.op (r • x)) = 0
+  change ψ.val.app (op V) (Q.val.restrictₛₗ g.op (r • x)) = 0
   have e3 : chartRestrict (hF := hF) g r • π.val.app (op V) t
       = π.val.app (op V) (chartRestrict (hF := hF) g r • t) :=
     ((π.val.app (op V)).hom.map_smul _ t).symm
@@ -170,13 +174,15 @@ theorem app_comp_cokernelObjIso_hom {X Y : ℕᵒᵖ ⥤ Modules.{u, u} B S hS F
   PreservesCokernel.π_iso_hom ((evaluation ℕᵒᵖ (Modules.{u, u} B S hS F hF)).obj n) g
 
 /-- Every component of the projection onto a levelwise cokernel is an epimorphism. -/
-instance epi_cokernel_π_app {X Y : ℕᵒᵖ ⥤ Modules.{u, u} B S hS F hF} (g : X ⟶ Y) (n : ℕᵒᵖ) :
+theorem epi_cokernel_π_app {X Y : ℕᵒᵖ ⥤ Modules.{u, u} B S hS F hF} (g : X ⟶ Y) (n : ℕᵒᵖ) :
     Epi ((cokernel.π g).app n) := by
   have h : cokernel.π (g.app n) ≫ (cokernelObjIso B S hS F hF g n).inv = (cokernel.π g).app n := by
     rw [← app_comp_cokernelObjIso_hom B S hS F hF g n, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
   rw [← h]
-  infer_instance
+  exact epi_comp (cokernel.π (g.app n)) _
+
+attribute [local instance] AlgebraicGeometry.Space.epi_cokernel_π_app
 
 /-! ### The cokernel in `Coh(F, 𝓘)` -/
 
@@ -306,7 +312,8 @@ theorem coherentAdicCokernel_isCokernel :
 
 /-- The inclusion of the coherent adic systems into all inverse systems creates the cokernel of a
 morphism of coherent adic systems, the levelwise cokernel being one. -/
-instance createsColimitParallelPairι :
+@[instance_reducible]
+def createsColimitParallelPairι :
     CreatesColimit (parallelPair f 0)
       (ObjectProperty.ι (IsCoherentAdicSystem B S hS F hF 𝓘)) :=
   createsColimitFullSubcategoryInclusion' (parallelPair f 0)
@@ -314,16 +321,20 @@ instance createsColimitParallelPairι :
       (comp_coherentAdicCokernelπ B S hS F hF 𝓘 f)).symm (cokernelIsCokernel f.hom))
     (isCoherentAdicSystem_cokernel B S hS F hF 𝓘 f)
 
+attribute [local instance] AlgebraicGeometry.Space.createsColimitParallelPairι
+
 /-- The cokernel of a morphism of coherent adic systems exists. -/
-instance hasCokernel_coherentAdicSystems : HasCokernel f :=
+theorem hasCokernel_coherentAdicSystems : HasCokernel f :=
   hasColimit_of_created (parallelPair f 0)
     (ObjectProperty.ι (IsCoherentAdicSystem B S hS F hF 𝓘))
 
 /-- **The cokernel in `Coh(F, 𝓘)` is the levelwise cokernel.** -/
-instance preservesColimitParallelPairι :
+theorem preservesColimitParallelPairι :
     PreservesColimit (parallelPair f 0)
       (ObjectProperty.ι (IsCoherentAdicSystem B S hS F hF 𝓘)) :=
   preservesColimit_of_createsColimit_and_hasColimit _ _
+
+attribute [local instance] AlgebraicGeometry.Space.preservesColimitParallelPairι
 
 /-- The cokernel cofork of `AlgebraicGeometry.Space.coherentAdicCokernelπ` is a colimit:
 `AlgebraicGeometry.Space.coherentAdicCokernel` is the cokernel of `f` in `Coh(F, 𝓘)`. -/
@@ -336,9 +347,13 @@ def coherentAdicCokernelIsColimit :
 
 end Cokernel
 
+attribute [local instance] AlgebraicGeometry.Space.createsColimitParallelPairι
+
+attribute [local instance] AlgebraicGeometry.Space.preservesColimitParallelPairι
+
 /-- **The category `Coh(F, 𝓘)` of coherent adic systems on an algebraic space has all
 cokernels.** -/
-instance hasCokernels_coherentAdicSystems :
+theorem hasCokernels_coherentAdicSystems :
     HasCokernels (CoherentAdicSystems B S hS F hF 𝓘) where
   has_colimit f := hasCokernel_coherentAdicSystems B S hS F hF 𝓘 f
 

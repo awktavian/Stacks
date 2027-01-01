@@ -59,23 +59,24 @@ structure sheaf: the supported set is the point set of the closed subspace `pr_{
 hence closed; its complement is the point set of
 `AlgebraicGeometry.Space.openComplement`, an open subspace; and the inclusion of that
 complement is affine by Stacks 083X followed by Stacks 083D, hence quasi-compact. -/
-theorem isQuasicoherentOnSite_supportedSections_exceptionalPreimage (E : Subfunctor A'.1)
+theorem isQuasicoherentOnSite_supportedSections_exceptionalPreimage (E : Subfunctor A'.obj)
     (hE : IsClosedSubspace B S hS E) (hlp : IsLocallyPrincipal B S hS A' ⟨E, hE⟩)
-    (G : Modules.{u, u} B S hS (strictTransformPullback B S hS f b).1
-      (strictTransformPullback B S hS f b).2) (hG : G.IsQuasicoherentOnSite) :
-    (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).1
-        (strictTransformPullback B S hS f b).2 (exceptionalPreimageSet B S hS f b E)
+    (G : Modules.{u, u} B S hS (strictTransformPullback B S hS f b).obj
+      (strictTransformPullback B S hS f b).property) (hG : G.IsQuasicoherentOnSite) :
+    (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).obj
+        (strictTransformPullback B S hS f b).property (exceptionalPreimageSet B S hS f b E)
         G).toSheafOfModules.IsQuasicoherentOnSite := by
   have hcl : IsClosedSubspace B S hS (exceptionalPreimage B S hS f b E) :=
     exceptionalPreimage_isClosedSubspace B S hS f b E hE
   have hTclosed : IsClosed (exceptionalPreimageSet B S hS f b E) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS
-      (strictTransformPullback B S hS f b).2 _ hcl.2
-  have hO := isOpenSubspace_openComplement B S hS (strictTransformPullback B S hS f b).2 _ hcl
+      (strictTransformPullback B S hS f b).property _ hcl.2
+  have hO := isOpenSubspace_openComplement B S hS (strictTransformPullback B S hS f
+      b).property _ hcl
   exact isQuasicoherentOnSite_supportedSectionsSubmodule B S hS
-    (strictTransformPullback B S hS f b).2 G hG hTclosed hO
+    (strictTransformPullback B S hS f b).property G hG hTclosed hO
     (range_pointsMap_ι_openComplement B S hS _)
-    (isQuasiCompact_of_isAffineHom' B S hS _ hO.1 (strictTransformPullback B S hS f b).2
+    (isQuasiCompact_of_isAffineHom' B S hS _ hO.1 (strictTransformPullback B S hS f b).property
       (isAffineHom_openComplement_exceptionalPreimage B S hS f b E hE hlp))
 
 end Exceptional
@@ -91,9 +92,9 @@ Both are inverse images of `E` along the projection to `A'`, and `g'` is a morph
 that is `AlgebraicGeometry.Space.strictTransformPullbackMap_toBlowUp`.  On points the inverse
 image of a subspace is the inverse image of its points, Stacks 03H4 in the form
 `AlgebraicGeometry.Space.exceptionalPreimageSet_eq_preimage`. -/
-theorem exceptionalPreimageSet_comp_eq_preimage (E : Subfunctor A'.1) :
+theorem exceptionalPreimageSet_comp_eq_preimage (E : Subfunctor A'.obj) :
     exceptionalPreimageSet B S hS (g ≫ f) b E =
-      pointsMap B S hS (strictTransformPullback B S hS (g ≫ f) b).1
+      pointsMap B S hS (strictTransformPullback B S hS (g ≫ f) b).obj
           (strictTransformPullbackMap B S hS g f b).hom ⁻¹'
         exceptionalPreimageSet B S hS f b E := by
   have hw : (strictTransformPullbackMap B S hS g f b).hom ≫

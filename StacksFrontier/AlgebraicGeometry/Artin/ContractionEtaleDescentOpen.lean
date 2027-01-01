@@ -114,12 +114,12 @@ theorem familyImage_sieveOfSection_mem_openSubspaceOfPoints {V : BigFppfOver B S
     (familyImage fun i => openSubspaceOfPointsRestrict B S hS (yoneda.map (f i)) (Wi i) W
         (hWi i).subset).sieveOfSection x ∈ BigFppfOver.topology B S hS T := by
   obtain ⟨R, hR, hlift⟩ :=
-    exists_lift_of_ofArrows_mem_topology B S hS Vi f hf (T := T) x.1
+    exists_lift_of_ofArrows_mem_topology B S hS Vi f hf (T := T) x.val
   refine (BigFppfOver.topology B S hS).superset_covering ?_ hR
   intro T' g hg
   obtain ⟨i, b, hb⟩ := hlift hg
   have hbmem := mem_openSubspaceOfPoints_of_comp_mem B S hS (f i) (hWi i) b
-    (hb ▸ (openSubspaceOfPoints B S hS (yoneda.obj V) W).map g.op x.2)
+    (hb ▸ (openSubspaceOfPoints B S hS (yoneda.obj V) W).map g.op x.property)
   exact ⟨i, ⟨b, hbmem⟩, Subtype.ext hb⟩
 
 /-- **Agreement on overlaps gives the glueing compatibility.** If the objects `P i j` of the
@@ -158,10 +158,10 @@ theorem compatible_of_overlap_openSubspaceOfPoints {V : BigFppfOver B S hS} {I :
   intro Y
   obtain ⟨T⟩ := Y
   intro i j y y' hy
-  have hcomm : y.1 ≫ f i = y'.1 ≫ f j := congrArg Subtype.val hy
-  obtain ⟨h, h₁, h₂⟩ := hlift i j T y.1 y'.1 hcomm
+  have hcomm : y.val ≫ f i = y'.val ≫ f j := congrArg Subtype.val hy
+  obtain ⟨h, h₁, h₂⟩ := hlift i j T y.val y'.val hcomm
   have hmem := mem_openSubspaceOfPoints_of_comp_mem B S hS (pr₁ i j) (hWij₁ i j) h
-    (h₁ ▸ y.2)
+    (h₁ ▸ y.property)
   have hy₁ : (openSubspaceOfPointsRestrict B S hS (yoneda.map (pr₁ i j)) (Wij i j) (Wi i)
       (hWij₁ i j).subset).app (Opposite.op T) ⟨h, hmem⟩ = y := Subtype.ext h₁
   have hy₂ : (openSubspaceOfPointsRestrict B S hS (yoneda.map (pr₂ i j)) (Wij i j) (Wi j)

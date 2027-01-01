@@ -45,7 +45,7 @@ The direct image of abelian sheaves along `f` is fully faithful, so the counit o
 adjunction is invertible, which is the trailing clause of Stacks 0AEH. -/
 theorem isIso_smallEtaleAbelianPushforwardStalkMap_of_isIntegralHom_of_universallyInjective
     (f : Y ⟶ X) (hf : IsIntegralHom B S hS f.hom) (hui : UniversallyInjective B S hS f.hom)
-    (y : GeometricPoint B S hS Y.1) :
+    (y : GeometricPoint B S hS Y.obj) :
     IsIso (smallEtaleAbelianPushforwardStalkMap B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf) y) := by
   have hiso := smallEtaleAdjunctionCounitIsIsoAbelianOfIntegralUniversallyInjective.{u + 1}

@@ -549,7 +549,7 @@ theorem exists_presentation_finite_generators (A₀ : Type u) [CommRing A₀] (M
             R := LinearMap.ker (Finsupp.linearCombination A₀ var)
             relation := Subtype.val
             var := var
-            linearCombination_var_relation := fun r => r.2
+            linearCombination_var_relation := fun r => r.property
             toIsPresentation := Module.Relations.Solution.isPresentation_mk _ hG ?_ }, ‹_›⟩
   exact (Submodule.span_eq _).symm.trans (congrArg (Submodule.span A₀) Subtype.range_coe.symm)
 
@@ -569,7 +569,7 @@ theorem associatedSheaf_isFiniteType (W : RingedSpace.{u, u}) {A₀ : Type u} [C
   constructor
   intro i
   exact ⟨by
-    show Finite (sheafPresentation.{u} W α Q).generators.I
+    change Finite (sheafPresentation.{u} W α Q).generators.I
     exact hG⟩
 
 end FiniteType

@@ -86,22 +86,12 @@ whose order of vanishing there is one. Smoothness is what makes the local ring a
 valuation ring, hence its valuation surjective onto `ℤ`. -/
 theorem exists_units_functionField_ord_eq_one {x : Y} (hx : x ≠ genericPoint Y) :
     ∃ g : (↥Y.functionField)ˣ, Scheme.ord (g : ↥Y.functionField) x = 1 := by
-  have hx1 : coheight x = 1 := IsCurve.coheight_eq_one f hx
   have : IsDiscreteValuationRing (Y.presheaf.stalk x) :=
     IsCurve.isDiscreteValuationRing_stalk k f hx
-  have : Ring.KrullDimLE 1 (Y.presheaf.stalk x) := krullDimLE_of_coheight_le hx1.le
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible (Y.presheaf.stalk x)
-  have hne : algebraMap (Y.presheaf.stalk x) Y.functionField ϖ ≠ 0 := fun h =>
-    hϖ.ne_zero (IsFractionRing.injective (Y.presheaf.stalk x) Y.functionField (by simpa using h))
-  refine ⟨Units.mk0 _ hne, ?_⟩
-  rw [Units.val_mk0, Scheme.ord_eq_iff hx1 hne]
-  show Scheme.ordHom x hx1 _ = _
-  have hord : Scheme.ordHom x hx1 = Ring.ordFrac (Y.presheaf.stalk x) := rfl
-  rw [hord, Ring.ordFrac_eq_ord (R := ↥(Y.presheaf.stalk x)) (K := ↥Y.functionField)
-    hϖ.ne_zero, Ring.ordMonoidWithZeroHom_eq_coe (R := ↥(Y.presheaf.stalk x))
-    (mem_nonZeroDivisors_iff_ne_zero.2 hϖ.ne_zero) (n := 1)
-    (by simpa using Ring.ord_of_irreducible hϖ)]
-  simp
+  refine ⟨Units.mk0 _ (Scheme.algebraMap_functionField_ne_zero hϖ.ne_zero), ?_⟩
+  rw [Units.val_mk0]
+  exact Scheme.ord_algebraMap_irreducible hϖ
 
 /-- **The divisor `n · x` on a smooth curve is principal near `x`**: a power of a uniformizer has
 order of vanishing `n` at `x`, and its remaining zeros and poles are finitely many closed points,
@@ -112,11 +102,8 @@ theorem exists_opens_ord_eq_single {x : Y} (hx : x ≠ genericPoint Y) (n : ℤ)
       ∀ y ∈ V, y ≠ x → Scheme.ord (g : ↥Y.functionField) y = 0 := by
   obtain ⟨g₀, hg₀⟩ := exists_units_functionField_ord_eq_one f hx
   have hordg : ∀ y : Y, Scheme.ord ((g₀ ^ n : (↥Y.functionField)ˣ) : ↥Y.functionField) y =
-      n * Scheme.ord (g₀ : ↥Y.functionField) y := by
-    intro y
-    have h := (Scheme.ordAddMonoidHom (X := Y) y).map_zsmul n (Additive.ofMul g₀)
-    rw [Scheme.ordAddMonoidHom_apply, Scheme.ordAddMonoidHom_apply] at h
-    simpa [toMul_zsmul, smul_eq_mul] using h
+      n * Scheme.ord (g₀ : ↥Y.functionField) y := fun y ↦ by
+    rw [Units.val_zpow_eq_zpow_val, Scheme.ord_zpow]
   have hfin : {y : Y |
       Scheme.ord ((g₀ ^ n : (↥Y.functionField)ˣ) : ↥Y.functionField) y ≠ 0}.Finite :=
     IsCurve.finite_support_ord f ((g₀ ^ n : (↥Y.functionField)ˣ) : ↥Y.functionField)
@@ -137,7 +124,7 @@ theorem exists_opens_ord_eq_of_finite_support (D : Y → ℤ) (hD : {y : Y | D y
   obtain ⟨W, hxW, hW⟩ := exists_opens_forall_eq_zero_of_finite_support f hD hDgen x
   by_cases hx : x = genericPoint Y
   · refine ⟨W, 1, hxW, fun y hy => ?_⟩
-    rw [Units.val_one, Scheme.ord_one]
+    rw [Units.val_one, Scheme.ord_one, Pi.zero_apply]
     by_cases hyx : y = x
     · rw [hyx, hx, hDgen]
     · exact (hW y hy hyx).symm
@@ -252,7 +239,7 @@ theorem exists_units_restrict_eq_of_forall_ord_eq_zero {X V : Scheme.{u}} [IsInt
   have h0' : ∀ y : V, coheight y = 1 → Scheme.ord w' y = 0 := by
     intro y hy
     have h := Scheme.ord_mul (X := V) (x := y) hwne hw'ne
-    rw [hmul, Scheme.ord_one, h0 y hy] at h
+    rw [hmul, Scheme.ord_one, Pi.zero_apply, h0 y hy] at h
     omega
   obtain ⟨c, hc⟩ := exists_globalSection_of_forall_ord_eq_zero (X := V) hwne h0
   obtain ⟨c', hc'⟩ := exists_globalSection_of_forall_ord_eq_zero (X := V) hw'ne h0'

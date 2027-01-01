@@ -195,15 +195,15 @@ theorem lift_comp_reduction : P.lift ≫ P.reduction = generatorsPresentation f 
 /-- A local relation of the presentation is carried by `α'` into the square-zero ideal. -/
 theorem lift_mem_kernelIdeal (U : (Opens X.carrier)ᵒᵖ)
     (h : kernelIdeal (generatorsPresentation f E α).hom U) :
-    (P.lift.hom.app U).hom h.1 ∈ kernelIdeal P.reduction.hom U :=
+    (P.lift.hom.app U).hom h.val ∈ kernelIdeal P.reduction.hom U :=
   kernelIdeal_le_comap (generatorsPresentation f E α).hom P.reduction.hom P.lift.hom
-    (hom_of_comp_eq P.lift_comp_reduction) U h.2
+    (hom_of_comp_eq P.lift_comp_reduction) U h.property
 
 /-- The map `𝒥(U) ⟶ 𝒢(U)` on sections determined by `α'`: apply `α'`, then read the result in
 the square-zero ideal. -/
 def idealRestriction : IdealRestriction.{u, u, u, u} (generatorsPresentation f E α) G where
   app U :=
-    { toFun := fun h ↦ P.ideal.app U ⟨(P.lift.hom.app U).hom h.1, P.lift_mem_kernelIdeal U h⟩
+    { toFun := fun h ↦ P.ideal.app U ⟨(P.lift.hom.app U).hom h.val, P.lift_mem_kernelIdeal U h⟩
       map_zero' :=
         Eq.trans (congrArg (P.ideal.app U) (Subtype.ext (map_zero (P.lift.hom.app U).hom)))
           (map_zero (P.ideal.app U))
@@ -211,23 +211,23 @@ def idealRestriction : IdealRestriction.{u, u, u, u} (generatorsPresentation f E
         Eq.trans (congrArg (P.ideal.app U) (Subtype.ext (map_add (P.lift.hom.app U).hom _ _)))
           (map_add (P.ideal.app U) _ _) }
   app_smul U r h :=
-    Eq.trans (congrArg (P.ideal.app U) (Subtype.ext (map_mul (P.lift.hom.app U).hom r h.1)))
+    Eq.trans (congrArg (P.ideal.app U) (Subtype.ext (map_mul (P.lift.hom.app U).hom r h.val)))
       (Eq.trans (P.ideal.app_smul U ((P.lift.hom.app U).hom r) _)
         (congrArg (· • P.ideal.app U
-            ⟨(P.lift.hom.app U).hom h.1, P.lift_mem_kernelIdeal U h⟩)
+            ⟨(P.lift.hom.app U).hom h.val, P.lift_mem_kernelIdeal U h⟩)
           (congrArg (fun t : _ ⟶ X.sheaf ↦ (t.hom.app U).hom r) P.lift_comp_reduction)))
   app_map {U V} i h := by
     refine Eq.trans ?_
-      (P.ideal.app_map i ⟨(P.lift.hom.app U).hom h.1, P.lift_mem_kernelIdeal U h⟩)
+      (P.ideal.app_map i ⟨(P.lift.hom.app U).hom h.val, P.lift_mem_kernelIdeal U h⟩)
     refine congrArg (P.ideal.app V) (Subtype.ext ?_)
-    exact NatTrans.naturality_apply P.lift.hom i h.1
+    exact NatTrans.naturality_apply P.lift.hom i h.val
 
 /-- On a local relation `h` of the presentation the restriction datum is `α'(h)`, read in the
 square-zero ideal and carried to `𝒢`. -/
 theorem idealRestriction_app (U : (Opens X.carrier)ᵒᵖ)
     (h : kernelIdeal (generatorsPresentation f E α).hom U) :
     P.idealRestriction.app U h =
-      P.ideal.app U ⟨(P.lift.hom.app U).hom h.1, P.lift_mem_kernelIdeal U h⟩ :=
+      P.ideal.app U ⟨(P.lift.hom.app U).hom h.val, P.lift_mem_kernelIdeal U h⟩ :=
   rfl
 
 section Conormal
@@ -362,7 +362,7 @@ instance presentation_isLocallySurjective :
 /-- A local relation of the presentation is carried by `α'` into the square-zero ideal. -/
 theorem lift_mem_kernelIdeal (U : (Opens X.carrier)ᵒᵖ)
     (h : kernelIdeal P.presentation.hom U) :
-    (P.lift.hom.app U).hom h.1 ∈ kernelIdeal P.reduction.hom U :=
+    (P.lift.hom.app U).hom h.val ∈ kernelIdeal P.reduction.hom U :=
   P.toPresented.lift_mem_kernelIdeal U h
 
 /-- The map `𝒥(U) ⟶ 𝒢(U)` on sections determined by `α'`: apply `α'`, then read the result in
@@ -385,7 +385,7 @@ square-zero ideal and carried to `𝒢`. -/
 theorem idealRestriction_app (U : (Opens X.carrier)ᵒᵖ)
     (h : kernelIdeal P.presentation.hom U) :
     P.idealRestriction.app U h =
-      P.ideal.app U ⟨(P.lift.hom.app U).hom h.1, P.lift_mem_kernelIdeal U h⟩ :=
+      P.ideal.app U ⟨(P.lift.hom.app U).hom h.val, P.lift_mem_kernelIdeal U h⟩ :=
   P.toPresented.idealRestriction_app U h
 
 /-! ### The identification with the naive cotangent complex -/

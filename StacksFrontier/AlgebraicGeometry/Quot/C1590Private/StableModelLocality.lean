@@ -219,8 +219,8 @@ theorem isUniversallyAcyclic_of_cover :
   let pW : ∀ i, W i ⟶ schemeSpace (Vi' i) := fun i => ObjectProperty.homMk (pullback.snd _ _)
   have hW : ∀ i, IsPullback (w i) (pW i) p' (schemeSpaceMap (pullback.fst v (ψ i).baseMap)) :=
     fun i => AlgebraicSpaces.isPullback_fiberProduct B integerBase hZ _ _
-  have hcov : Space.IsEtaleCovering B integerBase hZ (fun i => (W i).1) (fun i => (w i).hom) :=
-    Space.isEtaleCovering_pullback B integerBase hZ p'.hom D'.2 _ _ hcovV
+  have hcov : Space.IsEtaleCovering B integerBase hZ (fun i => (W i).obj) (fun i => (w i).hom) :=
+    Space.isEtaleCovering_pullback B integerBase hZ p'.hom D'.property _ _ hcovV
   -- the base change of `A'`
   let A'i := fun i => AlgebraicSpaces.fiberProduct B integerBase hZ a' (w i)
   let jA : ∀ i, A'i i ⟶ A' := fun i => ObjectProperty.homMk (pullback.fst _ _)
@@ -254,10 +254,10 @@ theorem isIso_structureSharp_of_isUniversallyAcyclic {A D : AlgebraicSpaces B in
   let w : W ⟶ D' := ObjectProperty.homMk (pullback.fst _ _)
   let pW : W ⟶ schemeSpace T := ObjectProperty.homMk (pullback.snd _ _)
   have hW : IsPullback w pW p' qZ := AlgebraicSpaces.isPullback_fiberProduct B integerBase hZ _ _
-  have hcov : Space.IsEtaleCovering B integerBase hZ (fun _ : PUnit.{u + 1} => W.1)
+  have hcov : Space.IsEtaleCovering B integerBase hZ (fun _ : PUnit.{u + 1} => W.obj)
       (fun _ => w.hom) :=
-    Space.isEtaleCovering_pullback B integerBase hZ p'.hom D'.2 _ _
-      (Space.isEtaleCovering_atlas B integerBase hZ Z.2 hsurj het)
+    Space.isEtaleCovering_pullback B integerBase hZ p'.hom D'.property _ _
+      (Space.isEtaleCovering_atlas B integerBase hZ Z.property hsurj het)
   let A'' := AlgebraicSpaces.fiberProduct B integerBase hZ a' w
   let jA : A'' ⟶ A' := ObjectProperty.homMk (pullback.fst _ _)
   let a'' : A'' ⟶ W := ObjectProperty.homMk (pullback.snd _ _)
@@ -310,7 +310,7 @@ theorem hasUniversallyBijectiveGlobalFunctions_of_cover
     @Functor.FullyFaithful.isIso_of_isIso_map _ _ _ _ _
       (Stacks.Sheaves.ToposPullback.fullyFaithfulForgetCommRingSheaf.{u}
         (Space.SmallEtale.topology B integerBase hZ
-          (AlgebraicSpaces.fiberProduct B integerBase hZ x.toBase gz).1)) _ _ _ hcZ
+          (AlgebraicSpaces.fiberProduct B integerBase hZ x.toBase gz).obj)) _ _ _ hcZ
   have hb := Space.bijective_globalFunctionsMap_of_isIso_fSharp cZ
   have hbX := hX Z g'
   have hcomp : (ObjectProperty.homMk (pullback.snd X.toBase.hom g'.hom) :

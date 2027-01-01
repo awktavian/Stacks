@@ -22,6 +22,9 @@ the spaces-étale site of `X`. The module `a_X^*𝓕` is right acyclic for `ε_{
   `a_X^*𝓕` right acyclic for `ε_{X,*}` and for `a_{X,*}` (Stacks 0DGP).
 -/
 
+attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.fppfToBigEtaleRingedHom_isContinuous
+attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.fppfToSpacesEtale_isContinuous
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite

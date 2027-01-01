@@ -106,14 +106,14 @@ theorem exists_etaleChart_lift_of_isThickeningHom
       IsAlgebraicSpace B S hS F → IsAlgebraicSpace B S hS G → IsFinite B S hS g →
       IsFinitePresentation B S hS g → IsSurjective B S hS g → IsAffineSpace B S hS F →
       IsAffineSpace B S hS G)
-    {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.1)
+    {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.obj)
     (hpS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) p)
     (hpE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) p) :
-    ∃ (U' : BigFppfOver B S hS) (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U'),
+    ∃ (U' : BigFppfOver B S hS) (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U'),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) p' ∧
@@ -134,41 +134,41 @@ theorem exists_etaleChart_lift_of_isThickeningHom
         (smallEtalePullbackComparisonIso B S hS i hint).symm)
   have : (smallBaseChange B S hS i hrep).IsEquivalence := Functor.isEquivalence_of_iso e.symm
   -- the given chart, as an object of the small étale site of `X`
-  let C : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk p, hpE⟩
-  let D : SmallEtale B S hS X'.1 := (smallBaseChange B S hS i hrep).objPreimage C
-  let ψ : ((smallBaseChange B S hS i hrep).obj D).1 ≅ C.1 :=
-    (ObjectProperty.ι (IsEtaleChart B S hS X.1)).mapIso
+  let C : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk p, hpE⟩
+  let D : SmallEtale B S hS X'.obj := (smallBaseChange B S hS i hrep).objPreimage C
+  let ψ : ((smallBaseChange B S hS i hrep).obj D).obj ≅ C.obj :=
+    (ObjectProperty.ι (IsEtaleChart B S hS X.obj)).mapIso
       ((smallBaseChange B S hS i hrep).objObjPreimageIso C)
-  let eL : hrep.pullback D.1.hom ≅ U := (CostructuredArrow.proj yoneda X.1).mapIso ψ
-  have hwL : yoneda.map eL.hom ≫ p = hrep.fst D.1.hom := CostructuredArrow.w ψ.hom
-  have hsq : IsPullback (yoneda.map (eL.inv ≫ hrep.snd D.1.hom)) p D.1.hom i.hom := by
-    refine (hrep.isPullback D.1.hom).flip.of_iso (yoneda.mapIso eL) (Iso.refl _) (Iso.refl _)
+  let eL : hrep.pullback D.obj.hom ≅ U := (CostructuredArrow.proj yoneda X.obj).mapIso ψ
+  have hwL : yoneda.map eL.hom ≫ p = hrep.fst D.obj.hom := CostructuredArrow.w ψ.hom
+  have hsq : IsPullback (yoneda.map (eL.inv ≫ hrep.snd D.obj.hom)) p D.obj.hom i.hom := by
+    refine (hrep.isPullback D.obj.hom).flip.of_iso (yoneda.mapIso eL) (Iso.refl _) (Iso.refl _)
       (Iso.refl _) ?_ ?_ ?_ ?_
     · simp
     · simpa only [Iso.refl_hom, Category.comp_id, Functor.mapIso_hom] using hwL.symm
     · simp
     · simp
-  refine ⟨D.1.left, D.1.hom, eL.inv ≫ hrep.snd D.1.hom, ?_, D.property, hsq, ?_⟩
+  refine ⟨D.obj.left, D.obj.hom, eL.inv ≫ hrep.snd D.obj.hom, ?_, D.property, hsq, ?_⟩
   · -- surjectivity of the lifted chart, on points
-    refine (presheafSurjective_iff_isSurjective_yoneda B S hS X'.1 X'.property
-      D.1.left D.1.hom).mpr ?_
+    refine (presheafSurjective_iff_isSurjective_yoneda B S hS X'.obj X'.property
+      D.obj.left D.obj.hom).mpr ?_
     have hcomp : Function.Surjective (pointsMap B S hS (yoneda.obj U) (p ≫ i.hom)) := by
       rw [pointsMap_comp]
       exact hi.surjective_pointsMap.comp
-        ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.property U p).mp hpS)
+        ((presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U p).mp hpS)
     rw [← hsq.w, pointsMap_comp] at hcomp
     exact hcomp.of_comp
   · -- the morphism of charts is a thickening of schemes
     have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-        ((BigFppfOver.toScheme B S hS).map (hrep.snd D.1.hom)) :=
-      hi.isClosedImmersion.property_snd D.1.hom
+        ((BigFppfOver.toScheme B S hS).map (hrep.snd D.obj.hom)) :=
+      hi.isClosedImmersion.property_snd D.obj.hom
     have hsj : _root_.AlgebraicGeometry.Surjective
-        ((BigFppfOver.toScheme B S hS).map (hrep.snd D.1.hom)) :=
-      hi.surjective.property_snd D.1.hom
+        ((BigFppfOver.toScheme B S hS).map (hrep.snd D.obj.hom)) :=
+      hi.surjective.property_snd D.obj.hom
     rw [Functor.map_comp]
     exact ⟨inferInstance, (inferInstance :
       _root_.AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map eL.inv ≫
-        (BigFppfOver.toScheme B S hS).map (hrep.snd D.1.hom))).surj⟩
+        (BigFppfOver.toScheme B S hS).map (hrep.snd D.obj.hom))).surj⟩
 
 end AlgebraicGeometry.Space
 

@@ -162,7 +162,7 @@ theorem isCohomologyTransport_of_topologicalKrullDim_eq
       (G : Sheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{u}) (q : ℕ),
       topologicalKrullDim Y ≤ ((d - 1 : ℕ) : WithBot ℕ∞) → (d - 1 : ℕ) < q →
         Subsingleton (Sheaf.H.{u, u, u, u} G q)) :
-    IsCohomologyTransport F d := by
+    IsCohomologyTransport.{u} F d := by
   intro U hU ξ
   set K : Set X := specGen (U : Set X)ᶜ \ (U : Set X)ᶜ
   have hE : Topology.IsConstructible ((U : Set X)ᶜ) := (hU.isConstructible U.isOpen).compl
@@ -184,8 +184,8 @@ theorem isCohomologyTransport_of_topologicalKrullDim_eq
   obtain ⟨W, hKW, hWU, hξW⟩ := exists_openNhd_map_eq_zero F K hK d hvanish U hKU ξ
   obtain ⟨O, hO⟩ := Stacks.Topology.StableCompact.exists_subset (X := TopCat.of X) K hK
     W.isOpen hKW
-  obtain ⟨V, hVc, hsup, hinf⟩ := exists_isCompact_sup_eq_top_inf_le U ⟨(O : Set X), O.2.1⟩ hU
-    O.2.2.1 O.2.2.2
+  obtain ⟨V, hVc, hsup, hinf⟩ := exists_isCompact_sup_eq_top_inf_le U ⟨(O : Set X), O.property.1⟩ hU
+    O.property.2.1 O.property.2.2
   refine ⟨V, hVc, ?_, ?_⟩
   · intro x hx
     exact (show x ∈ U ⊔ V by rw [hsup]; trivial).resolve_left hx
@@ -272,7 +272,7 @@ private theorem subsingleton_sheafH'_bot
         uniq := fun f => (rep G).injective ((hsections G).elim _ _) }
     exact IsInitial.ofUnique P
   let hP : IsZero P := hPinit.isZero
-  show Subsingleton (Abelian.Ext.{u} P F n)
+  change Subsingleton (Abelian.Ext.{u} P F n)
   cases n with
   | zero =>
     let : Subsingleton (P ⟶ F) := ⟨fun f g => hP.eq_of_src f g⟩
@@ -286,7 +286,7 @@ private theorem subsingleton_sheafH'_bot
 private theorem isCohomologyTransport_of_topologicalKrullDim_eq_zero
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
     (hdim : topologicalKrullDim X = ((0 : ℕ) : WithBot ℕ∞)) :
-    IsCohomologyTransport F 0 := by
+    IsCohomologyTransport.{u} F 0 := by
   obtain ⟨-, hT2, -⟩ := (isProfiniteStacks_iff_compact_t2_totallyDisconnected X).1
     (isProfiniteStacks_of_topologicalKrullDim_eq_zero (by exact_mod_cast hdim))
   have := hT2
@@ -321,7 +321,7 @@ theorem surjective_cohomologyPresheaf_map_top_of_topologicalKrullDim_le
     exact fun ξ => ⟨0, @Subsingleton.elim _ hsub _ _⟩
   · have hne : Nonempty X := not_isEmpty_iff.mp hempty
     obtain ⟨e, hdimE, hed⟩ := exists_nat_eq_topologicalKrullDim hdim
-    have htr : IsCohomologyTransport F e := by
+    have htr : IsCohomologyTransport.{u} F e := by
       rcases Nat.eq_zero_or_pos e with he0 | hepos
       · subst he0
         exact isCohomologyTransport_of_topologicalKrullDim_eq_zero F hdimE

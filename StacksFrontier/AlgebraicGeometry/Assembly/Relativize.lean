@@ -107,7 +107,7 @@ section Relative
 variable {S : Scheme.{u}} (T W : S.Opens)
 
 private lemma sup_preimage_sup : (T ⊔ W : S.Opens).ι ⁻¹ᵁ T ⊔ (T ⊔ W : S.Opens).ι ⁻¹ᵁ W = ⊤ :=
-  top_unique fun x _ ↦ x.2
+  top_unique fun x _ ↦ x.property
 
 private lemma preimage_inf_eq :
     ((T ⊔ W : S.Opens).ι ⁻¹ᵁ T ⊓ (T ⊔ W : S.Opens).ι ⁻¹ᵁ W : (T ⊔ W : S.Opens).toScheme.Opens) =

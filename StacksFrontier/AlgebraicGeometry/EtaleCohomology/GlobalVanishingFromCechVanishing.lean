@@ -155,13 +155,13 @@ theorem subsingleton_sheafH_of_cechCohomology_isZero_smallEtale (X : Scheme.{u})
     Subsingleton (Sheaf.H F p) :=
   Stacks.CechSite.subsingleton_sheafH_of_cechCohomology_isZero.{u + 1, u}
     X.smallEtaleTopology (qcSeparatedOver X)
-    (fun U ↦ {E | E.1 ∈ qcSepCovering X U})
+    (fun U ↦ {E | E.val ∈ qcSepCovering X U})
     (fun {_} _ hE n a ↦ hasProduct_over_qcSepCovering hE n a)
     (fun {_} _ hE ↦ ⟨hE.2.1, hE.2.2.1, fun n a ↦ product_over_mem_qcSeparatedOver hE n a⟩)
     (fun U hU R hR ↦ by
       obtain ⟨E, hE, hle⟩ := exists_qcSepCovering_le U hU R hR
       exact ⟨⟨E, hE.2.2.2⟩, hE, hle⟩)
-    F (fun {_} E hE q hq ↦ hCech E.1 hE q hq)
+    F (fun {_} E hE q hq ↦ hCech E.val hE q hq)
     (etaleMkIdIsTerminal X) (etaleMkId_mem_qcSeparatedOver X) p hp
 
 end Stacks.EtaleCohomology

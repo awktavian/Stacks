@@ -65,16 +65,22 @@ from 08MR", and that is how the proofs go.
   coefficient module `f^*J ⊗_O ℱ` and the action `I ⊗_O ℱ ⟶ f^*J ⊗_O ℱ` that is the identity
   under `I = f^*J`, i.e. the inverse of `basePullbackIdealTensorIso`. The class is natural in the
   coefficient module (`Deformation.ToposThickening.existenceObstructionClass_comp`), so it is the
-  image of the class `o(ℱ, I ⊗_O ℱ, 1)` of Stacks 08MV, which is
-  `Deformation.ToposThickening.hasFlatLift_iff_obstruction_eq_zero'`.
+  image of the class `o(ℱ, I ⊗_O ℱ, 1)` of Stacks 08MV, whose vanishing is the existence of a
+  flat lift once `I = f^*J`: that is
+  `Deformation.ToposThickening.hasFlatLift_iff_obstruction_eq_zero'`, Stacks 08MV
+  (`Deformation.ToposThickening.hasFlatLift_iff_isIso_and_obstruction_eq_zero'`) with its
+  condition (1) supplied by `Deformation.ToposThickening.isIdealComparisonIsoOfFlat`.
 * In part (2) the torsor of Stacks 08MU
   (`Deformation.ToposThickening.exists_addTorsor_flatLiftClass`) is transported along the
   isomorphism of `Ext¹` groups induced by `f^*J ⊗_O ℱ ≅ I ⊗_O ℱ`.
 * In part (3) the identification is Stacks 08MP at the identity, `α ↦ 1 + α`
   (`Deformation.ToposThickening.autOverIdentityEquiv`), composed with the canonical
   identification `f^*J ⊗_O ℱ ≅ I·ℱ'` of Stacks 08MQ
-  (`Deformation.ToposThickening.idealProductTensorIso`), which is the content of Stacks 08MR. The
-  module `ℱ` of the source is written `i^*ℱ'`, which the lift identifies with `ℱ`.
+  (`Deformation.ToposThickening.idealProductTensorIso`); this is Stacks 08MR
+  (`Deformation.ToposThickening.exists_addTorsor_moduleMapLift`) at `φ = id_ℱ`, with every lift
+  of the identity an automorphism by the square-zero argument
+  (`Deformation.ToposThickening.isIso_of_pullbackModules_map_eq_id`). The module `ℱ` of the
+  source is written `i^*ℱ'`, which the lift identifies with `ℱ`.
 
 ## References
 
@@ -90,7 +96,7 @@ from 08MR", and that is how the proofs go.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 
@@ -98,8 +104,8 @@ universe v u w v' u' vS uS wS vS' uS' wS' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -143,7 +149,7 @@ theorem isIso_unit_app_ideal :
   have haKer : a ∈ RingHom.ker ((Sc.hom.fSharp.hom.app U).hom) := by
     rwa [← AlgebraicGeometry.ClosedRingedImmersion.ideal_obj Sc U]
   have hker : i.fSharp.hom.app U a = 0 := (RingHom.mem_ker).mp haKer
-  show (show (Stacks.SheafOfModules.Tensor.ringSheaf
+  change (show (Stacks.SheafOfModules.Tensor.ringSheaf
     ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj.obj U from
       i.fSharp.hom.app U a) • (show hi.I.val.obj U from m) = 0
   rw [hker]
@@ -204,7 +210,7 @@ theorem existenceObstructionClass_comp
   obtain ⟨Q, E, ⟨P⟩⟩ := exists_extension_monoActionPresentation hi F
   rw [existenceObstructionClass_eq_obstruction hi F L _ P,
     existenceObstructionClass_eq_obstruction hi F K c P]
-  show P.universalClass.comp (Abelian.Ext.mk₀ (c ≫ g)) (add_zero 2) =
+  change P.universalClass.comp (Abelian.Ext.mk₀ (c ≫ g)) (add_zero 2) =
     (P.universalClass.comp (Abelian.Ext.mk₀ c) (add_zero 2)).comp (Abelian.Ext.mk₀ g) (add_zero 2)
   rw [Abelian.Ext.comp_assoc_of_third_deg_zero, Abelian.Ext.mk₀_comp_mk₀]
 
@@ -232,7 +238,7 @@ thickenings of ringed topoi with `f'` flat, and `ℱ` an `O`-module flat over `O
 Here `1` is the action `I ⊗_O ℱ ⟶ f^*J ⊗_O ℱ` which is the identity under the identification
 `I = f^*J` of Situation 08VV, i.e. the inverse of
 `Deformation.ToposThickening.basePullbackIdealTensorIso`. -/
-@[stacks 08VW]
+@[stacks 08VW "part (1): a flat lift exists iff o(ℱ, f^*J ⊗_O ℱ, 1) vanishes"]
 theorem hasFlatLift_iff_basePullbackIdeal_obstruction_eq_zero
     (F : SheafOfModules.{w}
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)))
@@ -264,7 +270,7 @@ The action is the one of Stacks 08MU, read through the identification `f^*J ⊗_
 (`Deformation.ToposThickening.FlatLift.fixedActionExtension`), and `a` sends the class of `ℱ'` to
 the class of `𝒢'` exactly when the `Ext¹_{O'}` class of the extension of `𝒢'` is that of `ℱ'` plus
 the image of `a` in `Ext¹_{O'}(ℱ, I ⊗_O ℱ)`. -/
-@[stacks 08VW]
+@[stacks 08VW "part (2): the lift classes are a torsor under Ext¹_O(ℱ, f^*J ⊗_O ℱ)"]
 theorem exists_addTorsor_flatLiftClass_basePullbackIdeal
     (F : SheafOfModules.{w}
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)))
@@ -341,7 +347,7 @@ over `O_{ℬ'}`, the set of automorphisms of `ℱ'` which pull back to the ident
 canonically isomorphic to `Ext⁰_O(ℱ, f^*J ⊗_O ℱ)` (with `ℱ` written as `i^*ℱ'`): the bijection
 `Deformation.ToposThickening.autOverIdentityExtZeroEquiv` sends `α` to `1 + α`, and it carries
 addition to composition, so it is an isomorphism of groups. -/
-@[stacks 08VW]
+@[stacks 08VW "part (3): automorphisms of a lift over id_ℱ are Ext⁰_O(ℱ, f^*J ⊗_O ℱ)"]
 theorem autOverIdentityExtZeroEquiv_spec
     (F : SheafOfModules.{w}
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)))
@@ -361,7 +367,7 @@ theorem autOverIdentityExtZeroEquiv_spec
     (T := (pullbackModules i.toRingedToposModulesHom).obj L.module')
     (idealProductTensorIso i t f f' hi ht comm L.module' hstrict L.isFlat))
   refine ⟨fun α => rfl, fun α β => Subtype.ext ?_⟩
-  show (autOverIdentityEquiv hi L.module' (B (α + β))).val =
+  change (autOverIdentityEquiv hi L.module' (B (α + β))).val =
     (autOverIdentityEquiv hi L.module' (B α)).val ≪≫
       (autOverIdentityEquiv hi L.module' (B β)).val
   rw [map_add, autOverIdentityEquiv_add]

@@ -119,7 +119,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 theorem moduleFinite_restrictScalars_of_surjective {R₁ R₂ : RingCat.{u}} (φ : R₁ ⟶ R₂)
     (hφ : Function.Surjective φ) (N : ModuleCat.{u} R₂) [hN : Module.Finite R₂ N] :
     Module.Finite R₁ ((ModuleCat.restrictScalars φ.hom).obj N) := by
-  obtain ⟨T, hT⟩ := hN.1
+  obtain ⟨T, hT⟩ := hN.fg_top
   let N' := (ModuleCat.restrictScalars φ.hom).obj N
   let T' : Finset N' := T
   refine ⟨⟨T', ?_⟩⟩
@@ -140,7 +140,7 @@ finiteness over its target. -/
 theorem moduleFinite_of_restrictScalars {R₁ R₂ : RingCat.{u}} (φ : R₁ ⟶ R₂)
     (N : ModuleCat.{u} R₂) [hN : Module.Finite R₁ ((ModuleCat.restrictScalars φ.hom).obj N)] :
     Module.Finite R₂ N := by
-  obtain ⟨T, hT⟩ := hN.1
+  obtain ⟨T, hT⟩ := hN.fg_top
   let T' : Finset N := T
   refine ⟨⟨T', ?_⟩⟩
   have key : ∀ y : (ModuleCat.restrictScalars φ.hom).obj N,
@@ -351,7 +351,7 @@ theorem affineChartSieve_mem (hsurj : IsSurjective B S hS f)
       (BigFppfOver.baseOverTopology B S hS .fppf) α
       (𝒳.val.isFiberedInGroupoids.isStronglyCartesian α) _ hα
       (mem_topology_of_family B S hS (I := PUnit.{u + 2}) (fun _ => T) (fun _ => m)
-        (fun _ => hmflat) (fun _ => hmlfp) (fun x => ⟨PUnit.unit, hmsurj.1 x⟩)) ?_
+        (fun _ => hmflat) (fun _ => hmlfp) (fun x => ⟨PUnit.unit, hmsurj.surj x⟩)) ?_
     rintro W u ⟨W', k, -, ⟨i⟩, rfl⟩
     exact ⟨k, rfl⟩
   refine (BigFppfOver.associatedTopology B S hS 𝒳.val.val.p .fppf).transitive hgen _ ?_
@@ -386,7 +386,7 @@ theorem finitePresentation_sections_spaceChartFunctor
   have hnoeth : IsNoetherianRing
       (fibredSectionRing B S hS 𝒳.val.val.p ((spaceChartFunctor B S hS 𝒳 F hF f).obj A)) := by
     have e := Functor.congr_obj (spaceChartFunctor_comp B S hS 𝒳 F hF f) A
-    show IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj
+    change IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj
       ((spaceChartFunctor B S hS 𝒳 F hF f ⋙ 𝒳.val.val.p).obj A), ⊤)
     rw [e]
     exact IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
@@ -408,7 +408,7 @@ theorem isFinitePresentationOnSite_of_isCoherentOnSomeFlatSpaceChart
   have hN := hasEtaleLocalProperty_isLocallyNoetherian_of_chart B S hS 𝒳 h𝒳 hF f hlft
   refine ⟨fun x => ?_⟩
   refine ⟨Σ y : 𝒳.val.val.obj, {h : y ⟶ x // affineChartSieve B S hS 𝒳 F hF f x h},
-    fun i => i.1, fun i => i.2.1, ?_, fun i => ?_⟩
+    fun i => i.1, fun i => i.2.val, ?_, fun i => ?_⟩
   · refine (BigFppfOver.associatedTopology B S hS 𝒳.val.val.p .fppf).superset_covering ?_
       (affineChartSieve_mem B S hS 𝒳 F hF f hsurj hflat hlfp x)
     intro y h hh

@@ -39,6 +39,14 @@ stage `n` with `n ≥ i - a + 2` and `n ≥ i - a₀`, where `𝒢^•` vanishes
 * [Stacks Project, Tag 08JR](https://stacks.math.columbia.edu/tag/08JR)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -47,7 +55,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -74,23 +81,25 @@ documentation. For every cartesian square `X' = X ×_Y Y'` there are isomorphism
 theorem exists_baseChange_extAddEquiv_of_stages (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (a₀ b₀ : ℤ) (hGb : ∀ q : ℤ, q < a₀ ∨ b₀ < q → IsZero (G.X q))
-    (hGq : ∀ q, (G.X q).IsQuasicoherentOnSite) (hGfl : ∀ q, IsFlatOver B S hS X.2 f.hom (G.X q))
-    (Z : Set (points B S hS X.1)) (hZ : IsClosed Z)
-    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
-    (V : Subfunctor X.1) (hV : IsOpenSubspace B S hS V)
+    (hGq : ∀ q, (G.X q).IsQuasicoherentOnSite) (hGfl : ∀ q,
+        IsFlatOver B S hS X.property f.hom (G.X q))
+    (Z : Set (points B S hS X.obj)) (hZ : IsClosed Z)
+    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
+    (V : Subfunctor X.obj) (hV : IsOpenSubspace B S hS V)
     (hZV : Z ⊆ Set.range (pointsMap B S hS V.toFunctor V.ι))
-    (hsq : IsElementaryDistinguishedSquare B S hS X.2 (openSubspaceOfPoints B S hS X.1 Zᶜ) V.ι)
+    (hsq : IsElementaryDistinguishedSquare B S hS X.property
+        (openSubspaceOfPoints B S hS X.obj Zᶜ) V.ι)
     (hfqc : IsQuasiCompact B S hS (edsEtaleHom B S hS hsq ≫ f).hom)
     (hfqs : IsQuasiSeparated B S hS (edsEtaleHom B S hS hsq ≫ f).hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (P : ℕ → DerivedCategory (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (edsEtale B S hS hsq))))
-    (hP : ∀ n, RingedSite.IsPerfect (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2) (P n))
+    (hP : ∀ n, RingedSite.IsPerfect (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property) (P n))
     (cE : ∀ n, P n ⟶ (edsEtaleRestrict B S hS hsq).obj E)
     (hcE : ∀ (n : ℕ) (j : ℤ), -((n : ℤ) + 2) < j →
       IsIso ((DerivedCategory.homologyFunctor _ j).map (cE n)))
-    (hK : ∀ n, RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hK : ∀ n, RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((smallEtaleDerivedModulePushforward B S hS (edsEtaleHom B S hS hsq ≫ f)).obj
         (((smallEtaleDerivedTensor B S hS _).obj (smallEtaleDerivedDual B S hS _ (P n))).obj
           (DerivedCategory.Q.obj ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq)).obj G)))))
@@ -105,16 +114,17 @@ theorem exists_baseChange_extAddEquiv_of_stages (f : X ⟶ Y)
       IsIso ((DerivedCategory.homologyFunctor _ j).map (ι n)))
     {X' Y' : AlgebraicSpaces B S hS} {g : Y' ⟶ Y} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     (sq : IsPullback g' f' f g) :
-    ∃ Φ : ∀ (F' : Modules.{u, u} B S hS Y'.1 Y'.2) (_ : F'.IsQuasicoherentOnSite) (i : ℤ),
+    ∃ Φ : ∀ (F' : Modules.{u, u} B S hS Y'.obj Y'.property) (_ : F'.IsQuasicoherentOnSite) (i : ℤ),
         (asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj L) ⟶
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj F')⟦i⟧) ≃+
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj
+              F')⟦i⟧) ≃+
         (asModulesObj X' ((smallEtaleDerivedModulePullback B S hS g').obj E) ⟶
           (tensorPullbackComplexDerived f' ((pullbackComplexSmallEtale g').obj G)
             ((CochainComplex.singleFunctor _ 0).obj F'))⟦i⟧),
-      ∀ {F' F'' : Modules.{u, u} B S hS Y'.1 Y'.2} (hF' : F'.IsQuasicoherentOnSite)
+      ∀ {F' F'' : Modules.{u, u} B S hS Y'.obj Y'.property} (hF' : F'.IsQuasicoherentOnSite)
         (hF'' : F''.IsQuasicoherentOnSite) (q : F' ⟶ F'') (i : ℤ)
         (e : asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj L) ⟶
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj F')⟦i⟧),
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj F')⟦i⟧),
         Φ F'' hF'' i (e ≫ ((DerivedCategory.singleFunctor _ 0).map q)⟦i⟧') =
           Φ F' hF' i e ≫ (DerivedCategory.Q.map ((tensorPullbackComplex f'
             ((pullbackComplexSmallEtale g').obj G)).map
@@ -126,7 +136,7 @@ theorem exists_baseChange_extAddEquiv_of_stages (f : X ⟶ Y)
     ⟨b₀, fun i hi => isZero_smallEtalePullbackModules_obj _ (hGb i (Or.inr hi))⟩
   have hqV : ∀ n, (GV.X n).IsQuasicoherentOnSite := fun n =>
     isQuasicoherentOnSite_smallEtalePullbackModules_obj _ _ (hGq n)
-  have hflV : ∀ n, IsFlatOver B S hS (edsEtale B S hS hsq).2 (edsEtaleHom B S hS hsq ≫ f).hom
+  have hflV : ∀ n, IsFlatOver B S hS (edsEtale B S hS hsq).property (edsEtaleHom B S hS hsq ≫ f).hom
       (GV.X n) := fun n =>
     isFlatOver_smallEtalePullbackModules_obj_comp _ (isEtale_edsEtaleHom B S hS hsq) f _ (hGfl n)
   have hGab : ∀ q : ℤ, q < a₀ ∨ b₀ < q → IsZero (((pullbackComplexSmallEtale
@@ -136,10 +146,10 @@ theorem exists_baseChange_extAddEquiv_of_stages (f : X ⟶ Y)
       (((pullbackComplexSmallEtale (edsEtalePreimageHom hsq g' hsq')).obj GV).X n) x :=
     fun n x => isFlatOverAtGeometricPoint_smallEtalePullbackModules_obj
       (isPullback_edsEtalePreimageHom_comp hsq g' hsq' sq) _ (hqV n) (hflV n) x
-  have hN : ∀ F' : Modules.{u, u} B S hS Y'.1 Y'.2,
-      CohomologySupportedOn B S hS X'.1 X'.2
-        (edsComplementPoints B S hS (openSubspaceOfPoints B S hS X'.1
-          (pointsMap B S hS X'.1 g'.hom ⁻¹' Z)ᶜ))
+  have hN : ∀ F' : Modules.{u, u} B S hS Y'.obj Y'.property,
+      CohomologySupportedOn B S hS X'.obj X'.property
+        (edsComplementPoints B S hS (openSubspaceOfPoints B S hS X'.obj
+          (pointsMap B S hS X'.obj g'.hom ⁻¹' Z)ᶜ))
         (tensorPullbackComplexDerived f' ((pullbackComplexSmallEtale g').obj G)
           ((CochainComplex.singleFunctor _ 0).obj F')) := by
     intro F'
@@ -148,7 +158,7 @@ theorem exists_baseChange_extAddEquiv_of_stages (f : X ⟶ Y)
     exact (supportOfSheaf_eq_of_iso B S hS X' ((pullbackModulesIsoModulePullback B S hS g').app
       (G.X n))).le.trans ((supportOfSheaf_modulePullback_subset_preimage B S hS g' (G.X n)).trans
         (Set.preimage_mono (hGZ n)))
-  have ha : ∀ F' : Modules.{u, u} B S hS Y'.1 Y'.2,
+  have ha : ∀ F' : Modules.{u, u} B S hS Y'.obj Y'.property,
       (show DerivedCategory (SheafOfModules.{u}
         (ringedToposStructureRingSheaf B S hS (edsEtale B S hS hsq'))) from
         tensorPullbackComplexDerived (edsEtaleHom B S hS hsq' ≫ f')

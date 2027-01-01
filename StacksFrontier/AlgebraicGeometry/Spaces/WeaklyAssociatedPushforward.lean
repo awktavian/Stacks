@@ -64,26 +64,23 @@ along an *affine* morphism `g` every weakly associated point of `g_*H` is the im
   Stacks 0CUQ when the target is an affine scheme of the site and the source is quasi-compact,
   granting Stacks 0CU2.
 * `AlgebraicGeometry.Space.not_isWeaklyAssociatedPoint_modulePushforward_of_notMem_range`:
-  **Stacks 0CUQ**, granting Stacks 0CU2.
+  Stacks 0CUQ from Stacks 0CU2. The unconditional statement, with Stacks 0CU2 supplied, is
+  `AlgebraicGeometry.Space.not_isWeaklyAssociatedPoint_modulePushforward` in the file
+  `SpacePushforwardWeaklyAssociatedRange.lean` of
+  `StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated`.
 
 ## Implementation notes
 
-Stacks 0CU2 is not proved here, but it is carried in this development: it is
+Stacks 0CU2 is not proved in this file, because its proof imports it:
 `AlgebraicGeometry.Space.affinePushforwardWeaklyAssociatedImage` in
-`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/SpaceAffinePushforward.lean`,
-which proves the hypothesis `h0CU2` below from the case of a target represented by an affine
-scheme of the site.  Its own proof reduces, along an étale scheme chart of the target, to the
-case of an affine morphism of schemes (Stacks 05EX).  What that reduction still needs is not
-the stalk comparison of Stacks 05VP, which is available —
-`AlgebraicGeometry.Space.isIso_chartStalkTensorComparison` in
-`StacksFrontier/AlgebraicGeometry/Spaces/ChartStalkTensorIsomorphism.lean` — nor Stacks 03LZ,
-which `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleChartQuasicoherentGlueing.lean` carries;
-it is the comparison of the Zariski modules of a represented algebraic space with its
-small-étale modules, the equivalence of Stacks 03LY, whose absence is recorded in the
-implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleChartModuleGlueing.lean`.  Carrying Stacks 0CU2
-as a hypothesis here is therefore the same idiom as the `h05VP` of
-`AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf`.
+`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/SpaceAffinePushforward.lean`
+reduces it to the case of a target represented by an affine scheme of the site, and
+`AlgebraicGeometry.Space.weaklyAssociatedPoints_modulePushforward_subset_image_of_isAffineHom` in
+`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/SpaceAffineDirectImage.lean`
+proves it with nothing assumed.  Supplying it as the hypothesis `h0CU2` below gives Stacks 0CUQ
+unconditionally, as `AlgebraicGeometry.Space.not_isWeaklyAssociatedPoint_modulePushforward` in
+the file `SpacePushforwardWeaklyAssociatedRange.lean` of
+`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated`.
 
 Two hypotheses of the source are *not* assumed.  Quasi-separatedness of `f` is unused: the
 source needs it only to know that `f_*F` is quasi-coherent (Stacks 03M9), and the argument
@@ -122,6 +119,9 @@ functors `AlgebraicGeometry.Space.modulePushforward` of the two edges of the car
 * [Stacks Project, Tag 03H6](https://stacks.math.columbia.edu/tag/03H6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -138,14 +138,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 underlying morphism of schemes is surjective and étale is injective: such a morphism generates
 a covering sieve of its target, and a sheaf is separated for a covering sieve. -/
 theorem injective_val_map_of_etale_surjective (X : AlgebraicSpaces B S hS)
-    (G : Modules.{u, m} B S hS X.1 X.2) {V W : SmallEtale B S hS X.1} (k : W ⟶ V)
-    (hk : Etale ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map k))
-    (hs : Surjective ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map k)) :
+    (G : Modules.{u, m} B S hS X.obj X.property) {V W : SmallEtale B S hS X.obj} (k : W ⟶ V)
+    (hk : Etale ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map k))
+    (hs : Surjective ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map k)) :
     Function.Injective (G.val.map k.op) := by
-  have hpre : Presieve.singleton k ∈ SmallEtale.precoverage B S hS X.1 V := by
+  have hpre : Presieve.singleton k ∈ SmallEtale.precoverage B S hS X.obj V := by
     rw [SmallEtale.precoverage_eq_comap, Precoverage.mem_comap_iff, Presieve.map_singleton]
     exact B.singleton_mem_etalePrecoverage _ hs hk
-  have hcov : Sieve.generate (Presieve.singleton k) ∈ SmallEtale.topology B S hS X.1 V :=
+  have hcov : Sieve.generate (Presieve.singleton k) ∈ SmallEtale.topology B S hS X.obj V :=
     Precoverage.generate_mem_toGrothendieck hpre
   intro x y h
   refine G.isSheaf.isSeparated V _ hcov x y ?_
@@ -182,13 +182,13 @@ theorem faithful_etaleModulePullback {X : AlgebraicSpaces B S hS}
   intro F G a b hab
   ext V s
   let r := hs.rep
-  let p := r.fst' V.unop.1.hom
-  let q := r.snd V.unop.1.hom
-  have sq := r.isPullback' V.unop.1.hom
-  have hp : P p := V.unop.2.property i.hom (yoneda.map q) p sq.flip
-  have hq : Etale (T.map q) := hi'.property V.unop.1.hom (yoneda.map p) q sq
-  have hqs : Surjective (T.map q) := hs.property V.unop.1.hom (yoneda.map p) q sq
-  let W : SmallEtale B S hS (schemeSpace U).1 :=
+  let p := r.fst' V.unop.obj.hom
+  let q := r.snd V.unop.obj.hom
+  have sq := r.isPullback' V.unop.obj.hom
+  have hp : P p := V.unop.property.property i.hom (yoneda.map q) p sq.flip
+  have hq : Etale (T.map q) := hi'.property V.unop.obj.hom (yoneda.map p) q sq
+  have hqs : Surjective (T.map q) := hs.property V.unop.obj.hom (yoneda.map p) q sq
+  let W : SmallEtale B S hS (schemeSpace U).obj :=
     ⟨CostructuredArrow.mk (yoneda.map p), (presheaf_yoneda_map_etale_iff B S hS p).2 hp⟩
   let L := smallEtalePostcomp B S hS i hi
   let k : L.obj W ⟶ V.unop := ⟨CostructuredArrow.homMk q sq.w.symm⟩
@@ -212,7 +212,7 @@ theorem faithful_modulePullback {X : AlgebraicSpaces B S hS}
 
 /-- The canonical map `f_*F ⟶ (i ≫ f)_*(i^*F)`. -/
 def modulePushforwardChartComparison {X Y Z : AlgebraicSpaces B S hS} (i : Z ⟶ X) (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS f).obj F ⟶
       (modulePushforward B S hS (i ≫ f)).obj ((modulePullback B S hS i).obj F) :=
   (modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS i).unit.app F) ≫
@@ -223,7 +223,7 @@ pullback along `i` is faithful: the unit of a faithful left adjoint is a monomor
 direct image preserves monomorphisms, being a right adjoint. -/
 theorem mono_modulePushforwardChartComparison {X Y Z : AlgebraicSpaces B S hS}
     (i : Z ⟶ X) (f : X ⟶ Y) (hi : (modulePullback B S hS i).Faithful)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     Mono (modulePushforwardChartComparison B S hS i f F) := by
   have := hi
   have : Mono ((modulePullbackAdjunction B S hS i).unit.app F) :=
@@ -253,9 +253,9 @@ theorem isAffineHom_yoneda_map {U V : BigFppfOver B S hS} (f : U ⟶ V)
   let : PreservesLimitsOfShape WalkingCospan T := by
     apply comp_preservesLimitsOfShape
   intro Z g
-  let g' : Z.1 ⟶ V := yoneda.preimage g
+  let g' : Z.obj ⟶ V := yoneda.preimage g
   have hg : yoneda.map g' = g := yoneda.map_preimage g
-  have hZ : IsAffine (T.obj Z.1) := Z.2
+  have hZ : IsAffine (T.obj Z.obj) := Z.property
   have hW : IsAffineOver B S hS (pullback f g') :=
     IsAffine.of_isIso (PreservesPullback.iso T f g').hom
   refine ⟨⟨pullback f g', hW⟩, yoneda.map (pullback.fst f g'),
@@ -283,8 +283,8 @@ theorem isQuasiCompactSpace_yoneda_of_compactSpace (V : BigFppfOver B S hS)
 /-- The short exact sequence `0 → F → G → G/F → 0` attached to a monomorphism of
 `𝒪_X`-modules. -/
 def monoCokernelShortComplex {X : AlgebraicSpaces B S hS}
-    {F G : Modules.{u, u} B S hS X.1 X.2} (α : F ⟶ G) :
-    ShortComplex (Modules.{u, u} B S hS X.1 X.2) where
+    {F G : Modules.{u, u} B S hS X.obj X.property} (α : F ⟶ G) :
+    ShortComplex (Modules.{u, u} B S hS X.obj X.property) where
   X₁ := F
   X₂ := G
   X₃ := cokernel α
@@ -295,7 +295,7 @@ def monoCokernelShortComplex {X : AlgebraicSpaces B S hS}
 /-- `AlgebraicGeometry.Space.monoCokernelShortComplex` of a monomorphism is short exact: the
 `𝒪_X`-modules being an abelian category, a monomorphism is the kernel of its own cokernel. -/
 theorem shortExact_monoCokernelShortComplex {X : AlgebraicSpaces B S hS}
-    {F G : Modules.{u, u} B S hS X.1 X.2} (α : F ⟶ G) [Mono α] :
+    {F G : Modules.{u, u} B S hS X.obj X.property} (α : F ⟶ G) [Mono α] :
     (monoCokernelShortComplex B S hS α).ShortExact where
   exact := ShortComplex.exact_of_f_is_kernel (monoCokernelShortComplex B S hS α)
     (Abelian.monoIsKernelOfCokernel (f := α) _ (colimit.isColimit _))
@@ -305,7 +305,7 @@ theorem shortExact_monoCokernelShortComplex {X : AlgebraicSpaces B S hS}
 /-- **Stacks 0CTZ for a monomorphism.** Every weakly associated point of a submodule of an
 `𝒪_X`-module is weakly associated to the ambient module. -/
 theorem weaklyAssociatedPoints_subset_of_mono {X : AlgebraicSpaces B S hS}
-    {F G : Modules.{u, u} B S hS X.1 X.2} (α : F ⟶ G) [Mono α] :
+    {F G : Modules.{u, u} B S hS X.obj X.property} (α : F ⟶ G) [Mono α] :
     weaklyAssociatedPoints B S hS X F ⊆ weaklyAssociatedPoints B S hS X G :=
   weaklyAssociatedPoints_subset_of_shortExact B S hS X (monoCokernelShortComplex B S hS α)
     (shortExact_monoCokernelShortComplex B S hS α)
@@ -316,15 +316,18 @@ theorem weaklyAssociatedPoints_subset_of_mono {X : AlgebraicSpaces B S hS}
 spaces over `S` and every quasi-coherent `𝒪_X`-module `H`, each weakly associated point of
 `g_*H` is the image of a weakly associated point of `H`.
 
-It is carried as an explicit hypothesis by the results below, and it is the only input they
-lack.  It is proved from the case of a target represented by an affine scheme of the site by
+It is carried as an explicit hypothesis by the results below, because its proof imports this
+file: it is reduced to the case of a target represented by an affine scheme of the site by
 `AlgebraicGeometry.Space.affinePushforwardWeaklyAssociatedImage` in
-`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/SpaceAffinePushforward.lean`. -/
+`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/SpaceAffinePushforward.lean`,
+and proved with nothing assumed by
+`AlgebraicGeometry.Space.weaklyAssociatedPoints_modulePushforward_subset_image_of_isAffineHom` in
+`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/SpaceAffineDirectImage.lean`. -/
 def AffinePushforwardWeaklyAssociatedImage : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y), IsAffineHom B S hS g.hom →
-    ∀ H : Modules.{u, u} B S hS X.1 X.2, H.IsQuasicoherentOnSite →
+    ∀ H : Modules.{u, u} B S hS X.obj X.property, H.IsQuasicoherentOnSite →
       weaklyAssociatedPoints B S hS Y ((modulePushforward B S hS g).obj H) ⊆
-        pointsMap B S hS X.1 g.hom '' weaklyAssociatedPoints B S hS X H
+        pointsMap B S hS X.obj g.hom '' weaklyAssociatedPoints B S hS X H
 
 /-! ### The case of an affine base and a quasi-compact source -/
 
@@ -341,15 +344,15 @@ theorem not_isWeaklyAssociatedPoint_modulePushforward_of_isQuasiCompactSpace
     (h0CU2 : AffinePushforwardWeaklyAssociatedImage B S hS)
     {V : BigFppfOver B S hS} (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V)
-    (hX : IsQuasiCompactSpace B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (y : points B S hS (schemeSpace V).1)
-    (hy : y ∉ Set.range (pointsMap B S hS X.1 f.hom)) :
+    (hX : IsQuasiCompactSpace B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (y : points B S hS (schemeSpace V).obj)
+    (hy : y ∉ Set.range (pointsMap B S hS X.obj f.hom)) :
     ¬ IsWeaklyAssociatedPoint B S hS (schemeSpace V)
       ((modulePushforward B S hS f).obj F) y := by
   intro hw
   obtain ⟨U, i₀, hU, hsurj, hi⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).mp hX
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).mp hX
   let i : schemeSpace U ⟶ X := ObjectProperty.homMk i₀
   have hiEt : IsEtale B S hS i.hom := hi
   have hfaith := faithful_modulePullback B S hS U i hiEt hsurj
@@ -369,32 +372,34 @@ theorem not_isWeaklyAssociatedPoint_modulePushforward_of_isQuasiCompactSpace
     weaklyAssociatedPoints_subset_of_mono B S hS
       (modulePushforwardChartComparison B S hS i f F) hw
   obtain ⟨x, -, hx⟩ := h0CU2 (i ≫ f) haff _ hHqc hw'
-  refine hy ⟨pointsMap B S hS (schemeSpace U).1 i.hom x, ?_⟩
+  refine hy ⟨pointsMap B S hS (schemeSpace U).obj i.hom x, ?_⟩
   rw [← pointsMap_comp_apply]
   exact hx
 
 /-! ### Stacks 0CUQ -/
 
-/-- **Stacks 0CUQ**, granting Stacks 0CU2.
+/-- Stacks 0CUQ derived from Stacks 0CU2.
 
 Let `f : X ⟶ Y` be a quasi-compact morphism of algebraic spaces over `S`, let `F` be a
 quasi-coherent `𝒪_X`-module and let `y` be a point of `Y` outside the image of `|f|`. Then `y`
 is not weakly associated to `f_*F`.
 
 The hypothesis `h0CU2` is Stacks 0CU2, the inclusion `WeakAss(g_*H) ⊆ |g|(WeakAss(H))` for an
-affine morphism `g`; it is the one step of the source's argument that this development does not
-have. Quasi-separatedness of `f`, which the source assumes, is not needed: it enters the source
-only through Stacks 03M9, and the argument below does not use quasi-coherence of the direct
-image, so Stacks 03M9 is not needed either. -/
-@[stacks 0CUQ "granting Stacks 0CU2"]
+affine morphism `g`. It cannot be supplied in this file, since its proof
+`AlgebraicGeometry.Space.weaklyAssociatedPoints_modulePushforward_subset_image_of_isAffineHom`
+imports this file; the statement with it supplied is
+`AlgebraicGeometry.Space.not_isWeaklyAssociatedPoint_modulePushforward`, which carries the Stacks
+0CUQ registration. Quasi-separatedness of `f`, which the source assumes, is not needed: it enters
+the source only through Stacks 03M9, and the argument below does not use quasi-coherence of the
+direct image, so Stacks 03M9 is not needed either. -/
 theorem not_isWeaklyAssociatedPoint_modulePushforward_of_notMem_range
     (h0CU2 : AffinePushforwardWeaklyAssociatedImage B S hS)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (y : points B S hS Y.1) (hy : y ∉ Set.range (pointsMap B S hS X.1 f.hom)) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (y : points B S hS Y.obj) (hy : y ∉ Set.range (pointsMap B S hS X.obj f.hom)) :
     ¬ IsWeaklyAssociatedPoint B S hS Y ((modulePushforward B S hS f).obj F) y := by
   intro hw
-  obtain ⟨V, b, hV, hb, v, hv⟩ := exists_affine_etale_chart_at_point B S hS Y.1 Y.2 y
+  obtain ⟨V, b, hV, hb, v, hv⟩ := exists_affine_etale_chart_at_point B S hS Y.obj Y.property y
   let g : schemeSpace V ⟶ Y := ObjectProperty.homMk b
   have hg : IsEtale B S hS g.hom := (isEtale_iff_presheaf_of_yoneda B S hS b).2 hb
   have hwV : IsWeaklyAssociatedPoint B S hS (schemeSpace V)
@@ -409,13 +414,13 @@ theorem not_isWeaklyAssociatedPoint_modulePushforward_of_notMem_range
       ((modulePushforward B S hS f').obj ((etaleModulePullback B S hS i hiEt).obj F)) v :=
     (isWeaklyAssociatedPoint_congr B S hS
       ((modulePushforwardEtaleBaseChangeIso B S hS i f' f g sq hg).app F) v).2 hwV
-  have hVqc : IsQuasiCompactSpace B S hS (schemeSpace V).1 :=
+  have hVqc : IsQuasiCompactSpace B S hS (schemeSpace V).obj :=
     isQuasiCompactSpace_yoneda_of_compactSpace B S hS V (by have := hV; infer_instance)
-  have hX'qc : IsQuasiCompactSpace B S hS X'.1 :=
-    hfqc _ (schemeSpace V).2 hVqc g.hom
-  have hnot : v ∉ Set.range (pointsMap B S hS X'.1 f'.hom) := by
+  have hX'qc : IsQuasiCompactSpace B S hS X'.obj :=
+    hfqc _ (schemeSpace V).property hVqc g.hom
+  have hnot : v ∉ Set.range (pointsMap B S hS X'.obj f'.hom) := by
     rintro ⟨x, hx⟩
-    refine hy ⟨pointsMap B S hS X'.1 i.hom x, ?_⟩
+    refine hy ⟨pointsMap B S hS X'.obj i.hom x, ?_⟩
     rw [← pointsMap_comp_apply,
       show i.hom ≫ f.hom = f'.hom ≫ g.hom from congrArg (fun k => k.hom) sq.w,
       pointsMap_comp_apply, hx]

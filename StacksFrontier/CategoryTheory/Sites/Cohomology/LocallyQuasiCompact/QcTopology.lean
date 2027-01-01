@@ -125,7 +125,7 @@ theorem isQcCovering_of_ofArrows_mem_qcPrecoverage {ι : Type*}
   let F (i : ι) : Set (Y i) :=
     ⋃ K ∈ hs.toFinset, if h : ∃ E : Set (Y i), IsCompact E ∧ (f i).hom '' E = K then
       h.choose else ∅
-  refine ⟨hs.toFinset.attach.image (fun K => idx K.1 (hs.mem_toFinset.1 K.2)), F, ?_, ?_⟩
+  refine ⟨hs.toFinset.attach.image (fun K => idx K.val (hs.mem_toFinset.1 K.property)), F, ?_, ?_⟩
   · intro i _
     refine hs.toFinset.isCompact_biUnion fun K _ => ?_
     split_ifs with h
@@ -175,8 +175,7 @@ instance qcPrecoverage_isStableUnderComposition :
     qcPrecoverage.{u}.IsStableUnderComposition where
   comp_mem_coverings {ι S X} f hf {σ Y} g hg := by
     simp only [ofArrows_mem_qcPrecoverage_iff] at hf hg ⊢
-    exact isQcCovering_comp (fun i => (f i).hom) (fun i => (f i).hom.hom.continuous)
-      (fun i j => (g i j).hom) hf hg
+    exact isQcCovering_comp (fun i => (f i).hom) (fun i j => (g i j).hom) hf hg
 
 /-- The qc coverings of `LC` are stable under base change, by Stacks 09X1 (3): the fibre
 products of `LC` are the topological fibre products. -/

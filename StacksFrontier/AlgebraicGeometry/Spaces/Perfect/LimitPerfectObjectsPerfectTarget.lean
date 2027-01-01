@@ -48,6 +48,12 @@ All names are in the namespace `AlgebraicGeometry.Space.DescentSituation`.
 * [Stacks Project, Lemma 36.10.3 (Tag 08JL)](https://stacks.math.columbia.edu/tag/08JL)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

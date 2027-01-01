@@ -110,7 +110,7 @@ theorem finrank_globalSections_vanishingIdeal_singleton {x : X} (hx : IsClosed (
       AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective (ι.residueFieldMap z).hom
         (Stacks.Chow.bijective_residueFieldMap_of_isClosedImmersion ι z))
         fun c => by
-          show (ι.residueFieldMap z).hom (X.Γevaluation (ι z)
+          change (ι.residueFieldMap z).hom (X.Γevaluation (ι z)
               (f.appTop ((Scheme.ΓSpecIso (.of k)).inv c))) =
             I.subscheme.Γevaluation z ((ι ≫ f).appTop ((Scheme.ΓSpecIso (.of k)).inv c))
           rw [Scheme.Γevaluation_naturality_apply, Scheme.Hom.comp_appTop]
@@ -127,7 +127,7 @@ theorem invertibleCurveDegree_modulesInvertibleSheaf_vanishingIdeal_singleton
     (hdim : topologicalKrullDim X ≤ 1) {x : X} (hx : IsClosed ({x} : Set X))
     [Stacks.Divisors.IsEffectiveCartierDivisor
       (Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X))] :
-    letI : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    letI : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
         (Stacks.Divisors.modulesInvertibleSheaf
           (Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X))) :=
       Stacks.Divisors.isInvertible_invertibleSheaf _
@@ -145,7 +145,7 @@ theorem invertibleCurveDegree_modulesInvertibleSheaf_vanishingIdeal_singleton
   obtain ⟨y, hyx⟩ := Stacks.ProjectiveSpaceSections.exists_ne_of_isCurve f x
   have hs : s.eval (op ⊤) ≠ 0 := by
     refine eval_top_ne_zero_of_mem_nonvanishingLocus L s (x := y) ?_
-    show y ∈ Stacks.SheafOfModules.nonvanishingLocus (X := X.toRingedSpace)
+    change y ∈ Stacks.SheafOfModules.nonvanishingLocus (X := X.toRingedSpace)
       (Stacks.Divisors.invertibleSheaf D) (Stacks.Divisors.canonicalSections D)
     rw [Stacks.Divisors.nonvanishingLocus_canonicalSections, hDdef,
       supportSet_vanishingIdeal_singleton hx]
@@ -171,23 +171,25 @@ theorem invertibleCurveDegree_modulesInvertibleSheaf_vanishingIdeal_singleton
 degree `0` and `deg(ℒ ⊗ 𝒩^{⊗ -1}) = deg ℒ - deg 𝒩` ([Stacks, Tag 0AYX]). -/
 def invertibleCurveDegreeSubgroup (hdim : topologicalKrullDim X ≤ 1) : AddSubgroup ℤ :=
   have hsub : ∀ a b : ℤ,
-      (∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+      (∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
         invertibleCurveDegree k f hdim L = a) →
-      (∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+      (∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
         invertibleCurveDegree k f hdim L = b) →
-      ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+      ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
         invertibleCurveDegree k f hdim L = a - b := by
     rintro a b ⟨L, hL, rfl⟩ ⟨N, hN, rfl⟩
     exact ⟨((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj L).obj (tensorPowerModule N (-1)),
       isInvertible_tensorSheaf_tensorPowerModule_neg_one L N,
       invertibleCurveDegree_tensorSheaf_tensorPowerModule_neg_one k f hdim N L⟩
-  have hzero : ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+  have hzero : ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf
+      X.ringCatSheaf.property L),
       invertibleCurveDegree k f hdim L = 0 :=
-    ⟨SheafOfModules.unit X.ringCatSheaf, Stacks.SheafOfModules.isInvertible_unit _ _,
+    ⟨SheafOfModules.unit X.ringCatSheaf,
+      Stacks.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property,
       invertibleCurveDegree_eq_zero_of_iso_unit k f hdim _ (Iso.refl _)⟩
   { carrier := {d | ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf
-      X.ringCatSheaf.2 L), invertibleCurveDegree k f hdim L = d}
+      X.ringCatSheaf.property L), invertibleCurveDegree k f hdim L = d}
     zero_mem' := hzero
     add_mem' := fun {a b} ha hb => by
       simpa using hsub a (-b) ha (by simpa using hsub 0 b hzero hb)
@@ -208,7 +210,7 @@ theorem exists_invertibleCurveDegree_eq_one_of_gcd (hdim : topologicalKrullDim X
     (hgcd : Finset.univ.gcd (fun i => letI : Algebra k (X.residueField (x i)) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation (x i)).hom.toAlgebra
       Module.finrank k (X.residueField (x i))) = 1) :
-    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
       invertibleCurveDegree k f hdim L = 1 := by
   set d : Fin n → ℕ := fun i => let : Algebra k (X.residueField (x i)) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation (x i)).hom.toAlgebra

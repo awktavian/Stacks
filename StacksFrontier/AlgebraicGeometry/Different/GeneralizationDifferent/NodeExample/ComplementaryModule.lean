@@ -93,7 +93,7 @@ private lemma pos_of_isUnit_natCast {n : ℕ} (hn : IsUnit (n : k)) : 0 < n :=
 private lemma forall_of_lt_of_sub {P : ℕ → Prop} {d : ℕ} (hd : 0 < d) (hlt : ∀ r, r < d → P r)
     (hstep : ∀ r, d ≤ r → P (r - d) → P r) (r : ℕ) : P r := by
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
     by_cases hrd : r < d
     · exact hlt r hrd
     · have hle : d ≤ r := Nat.le_of_not_gt hrd
@@ -502,7 +502,7 @@ theorem complementaryModule_eq_range
   intro z
   constructor
   · intro hz
-    let e := (Stacks.Discriminant.complementaryModuleEquivDualizingModuleWithFormula setup).1
+    let e := (Stacks.Discriminant.complementaryModuleEquivDualizingModuleWithFormula setup).val
     let φ : B →ₗ[A] A := e ⟨z, hz⟩
     have hα (j : Fin (n - 1)) : ∃ a : A, φ (u k ^ (j.val + 1)) = x k * a := by
       apply node_annihilator_y
@@ -537,7 +537,7 @@ theorem complementaryModule_eq_range
       apply LinearMap.ext
       intro r
       apply hinj
-      rw [(Stacks.Discriminant.complementaryModuleEquivDualizingModuleWithFormula setup).2]
+      rw [(Stacks.Discriminant.complementaryModuleEquivDualizingModuleWithFormula setup).property]
       change setup.trace (iB r * iB b) = iA (φ r)
       rw [← map_mul, mul_comm r b]
       exact hpq r

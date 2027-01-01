@@ -62,6 +62,16 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this). -/
+local instance hasPullbacks_presheaf_EtaleOverClosureOfMonoLocus :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Shortcut for limits of cospans of presheaves on the big fppf site. -/
+local instance (priority := high) hasPullback_presheaf_EtaleOverClosureOfMonoLocus
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **A closed subspace containing a scheme-theoretically dense subspace is everything.** -/
 theorem eq_top_of_isSchemeTheoreticallyDense_le {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) {U C : Subfunctor X}
@@ -101,31 +111,34 @@ theorem isEtaleAt_of_mono_pullback_snd {E Y W : AlgebraicSpaces B S hS} (F : E �
     (h : W ⟶ Y) (hflat : IsFlat B S hS F.hom) (hlfp : IsLocallyOfFinitePresentation B S hS F.hom)
     (hsep : IsSeparated B S hS F.hom) (hh : IsImmersion B S hS h.hom)
     (hqc : IsQuasiCompact B S hS h.hom) (hmono : Mono (pullback.snd F.hom h.hom))
-    (e : points B S hS E.1)
+    (e : points B S hS E.obj)
     (he : pointsMap B S hS _ F.hom e ∈ closure (Set.range (pointsMap B S hS _ h.hom))) :
     IsEtaleAt B S hS F.hom e := by
   classical
   -- the scheme-theoretic image `Z` of `h`, in which `W` is a dense open subspace
   set C := schemeTheoreticImageSubfunctor B S hS h.hom
   have hC : IsClosedSubspace B S hS C :=
-    isClosedSubspace_schemeTheoreticImageSubfunctor B S hS h.hom Y.2
+    isClosedSubspace_schemeTheoreticImageSubfunctor B S hS h.hom Y.property
   let Z : AlgebraicSpaces B S hS := ⟨C.toFunctor, hC.1⟩
   let ι : Z ⟶ Y := ObjectProperty.homMk C.ι
   set h₀ := toSchemeTheoreticImage B S hS h.hom
   have hh₀ι : h₀ ≫ C.ι = h.hom := toSchemeTheoreticImage_ι B S hS h.hom
   have hW₀ : IsOpenSubspace B S hS (Subfunctor.range h₀) :=
-    isOpenSubspace_range_toSchemeTheoreticImage_of_qc_or_reduced B S hS W.2 Y.2 h.hom hh
+    isOpenSubspace_range_toSchemeTheoreticImage_of_qc_or_reduced B S hS W.property Y.property
+      h.hom hh
       (Or.inl hqc)
   have hW₀d : IsSchemeTheoreticallyDense B S hS (Subfunctor.range h₀) :=
-    isSchemeTheoreticallyDense_range_toSchemeTheoreticImage_of_qc_or_reduced B S hS W.2 Y.2
+    isSchemeTheoreticallyDense_range_toSchemeTheoreticImage_of_qc_or_reduced B S hS W.property
+      Y.property
       h.hom hh (Or.inl hqc)
   have : Mono h₀ := mono_of_isOpenImmersion B S hS _
-    (isOpenImmersion_toSchemeTheoreticImage_of_qc_or_reduced B S hS W.2 Y.2 h.hom hh (Or.inl hqc))
+    (isOpenImmersion_toSchemeTheoreticImage_of_qc_or_reduced B S hS W.property Y.property h.hom hh
+        (Or.inl hqc))
   -- the base change `F_Z : E_Z ⟶ Z`
   let EZ := AlgebraicSpaces.fiberProduct B S hS ι F
   have sq₁ := AlgebraicSpaces.isPullback_fiberProduct B S hS ι F
   set FZ : EZ ⟶ Z := ObjectProperty.homMk (pullback.fst ι.hom F.hom)
-  have hEZ : IsAlgebraicSpace B S hS (pullback C.ι F.hom) := EZ.2
+  have hEZ : IsAlgebraicSpace B S hS (pullback C.ι F.hom) := EZ.property
   have hFZ := isFlat_and_isLocallyOfFinitePresentation_of_isPullback sq₁.flip
     ⟨hflat, hlfp⟩
   have hFZsep : IsSeparated B S hS (pullback.fst C.ι F.hom) :=
@@ -145,8 +158,8 @@ theorem isEtaleAt_of_mono_pullback_snd {E Y W : AlgebraicSpaces B S hS} (F : E �
       (Subfunctor.range h₀) hW₀ @hW₀d
   have hL : Subfunctor.range (D.ι ≫ q) ≤ Subfunctor.range h₀ := by
     rintro T _ ⟨x, rfl⟩
-    exact x.2
-  obtain ⟨w, hw⟩ : ∃ w : D.toFunctor ⟶ W.1, D.ι ≫ q = w ≫ h₀ := by
+    exact x.property
+  obtain ⟨w, hw⟩ : ∃ w : D.toFunctor ⟶ W.obj, D.ι ≫ q = w ≫ h₀ := by
     refine ⟨Subfunctor.lift (D.ι ≫ q) hL ≫ inv (Subfunctor.toRange h₀), ?_⟩
     calc D.ι ≫ q = Subfunctor.lift (D.ι ≫ q) hL ≫ (Subfunctor.range h₀).ι :=
           (Subfunctor.lift_ι _ _).symm
@@ -175,7 +188,7 @@ theorem isEtaleAt_of_mono_pullback_snd {E Y W : AlgebraicSpaces B S hS} (F : E �
   -- so the dense open lies in the diagonal, which is therefore everything
   have hDΔ : D.ι = (D.ι ≫ pullback.fst f₀ f₀) ≫ pullback.diagonal f₀ := by
     refine pullback.hom_ext ?_ ?_
-    · simp
+    · rw [Category.assoc, pullback.diagonal_fst, Category.comp_id]
     · rw [Category.assoc, pullback.diagonal_snd, Category.comp_id, hsame]
   have hle : D ≤ Subfunctor.range (pullback.diagonal f₀) := by
     rw [← Subfunctor.range_ι D, hDΔ]
@@ -190,19 +203,21 @@ theorem isEtaleAt_of_mono_pullback_snd {E Y W : AlgebraicSpaces B S hS} (F : E �
       (isOpenImmersion_of_isIso B S hS _)
   -- a point of `E_Z` over `e`
   obtain ⟨z, hz⟩ :=
-    closure_range_pointsMap_subset_range_pointsMap_schemeTheoreticImage B S hS h.hom Y.2 he
+    closure_range_pointsMap_subset_range_pointsMap_schemeTheoreticImage B S hS h.hom Y.property he
   have sq₁' := AlgebraicSpaces.isPullback_hom B S hS sq₁
   obtain ⟨e', -, he'⟩ := exists_points_of_isPullback B S hS sq₁' z e hz
   have hunr : IsUnramifiedAt B S hS F.hom e := by
-    have := isUnramifiedAt_of_isUnramified_baseChange B S hS E.2 EZ.2 Y.2 Z.2 sq₁'.flip
+    have := isUnramifiedAt_of_isUnramified_baseChange B S hS E.property EZ.property Y.property
+      Z.property sq₁'.flip
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hlfp) hFZunr e'
     rwa [he'] at this
   obtain ⟨U, hU, x', hx', hUunr⟩ := hunr
   have hUe := isEtale_ι_of_isOpenSubspace hU
-  have hUfl := isFlat_and_isLocallyOfFinitePresentation_comp hU.1 E.2 Y.2
+  have hUfl := isFlat_and_isLocallyOfFinitePresentation_comp hU.1 E.property Y.property
     ⟨isFlat_of_isEtale B S hS hUe, isLocallyOfFinitePresentation_of_isEtale B S hS hUe⟩
     ⟨hflat, hlfp⟩
-  exact ⟨U, hU, x', hx', isEtale_of_isFlat_of_isUnramified B S hS hU.1 Y.2 _ hUfl.2 hUfl.1 hUunr⟩
+  exact ⟨U, hU, x', hx',
+      isEtale_of_isFlat_of_isUnramified B S hS hU.1 Y.property _ hUfl.2 hUfl.1 hUunr⟩
 
 /-- **At a point where a morphism is étale its map of étale local rings is bijective.** If
 `f : X ⟶ Y` is étale at the image of a geometric point `x̄` of `X`, the homomorphism
@@ -210,24 +225,25 @@ theorem isEtaleAt_of_mono_pullback_snd {E Y W : AlgebraicSpaces B S hS} (F : E �
 is étale, both `U ⟶ X` and `U ⟶ Y` are étale, so both induce bijections of étale local rings,
 and the homomorphism of `f` is the quotient of the two. -/
 theorem bijective_etaleLocalRingMap_of_isEtaleAt {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (x : GeometricPoint B S hS X.1) (hf : IsEtaleAt B S hS f.hom x.image) :
-    Function.Bijective (etaleLocalRingMap X.2 f.hom x) := by
+    (x : GeometricPoint B S hS X.obj) (hf : IsEtaleAt B S hS f.hom x.image) :
+    Function.Bijective (etaleLocalRingMap X.property f.hom x) := by
   obtain ⟨U, hU, u, hu, het⟩ := hf
   have hιe := isEtale_ι_of_isOpenSubspace hU
-  obtain ⟨ubar, -, rfl⟩ := exists_geometricPoint_lift_of_isQuasiFiniteAt hU.1 X.2 U.ι
-    (isLocallyOfFiniteType_of_isEtale B S hS X.2 hιe) x u hu
+  obtain ⟨ubar, -, rfl⟩ := exists_geometricPoint_lift_of_isQuasiFiniteAt hU.1 X.property U.ι
+    (isLocallyOfFiniteType_of_isEtale B S hS X.property hιe) x u hu
     (isQuasiFiniteAt_of_isLocallyQuasiFinite B S hS hU.1
-      (isLocallyQuasiFinite_of_isEtale B S hS X.2 hιe) u)
+      (isLocallyQuasiFinite_of_isEtale B S hS X.property hιe) u)
   have hb : ∀ {P Q : AlgebraicSpaces B S hS} (φ : P ⟶ Q) (hφ : IsEtale B S hS φ.hom)
-      (p : GeometricPoint B S hS P.1), Function.Bijective (etaleLocalRingMap P.2 φ.hom p) := by
+      (p : GeometricPoint B S hS P.obj), Function.Bijective (etaleLocalRingMap P.property
+          φ.hom p) := by
     intro P Q φ hφ p
-    rw [← eq_etaleLocalRingMap P.2 φ.hom p
+    rw [← eq_etaleLocalRingMap P.property φ.hom p
       (isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv B S hS φ hφ p)]
     exact ConcreteCategory.bijective_of_isIso (etaleLocalRingIsoOfIsEtale B S hS φ hφ p).inv
   let Ub : AlgebraicSpaces B S hS := ⟨U.toFunctor, hU.1⟩
   have h₂ : Function.Bijective (etaleLocalRingMap hU.1 (U.ι ≫ f.hom) ubar) :=
     hb (ObjectProperty.homMk (U.ι ≫ f.hom) : Ub ⟶ Y) het ubar
-  rw [← etaleLocalRingMap_comp hU.1 X.2 U.ι f.hom ubar] at h₂
+  rw [← etaleLocalRingMap_comp hU.1 X.property U.ι f.hom ubar] at h₂
   exact (Function.Bijective.of_comp_iff' (hb (ObjectProperty.homMk U.ι : Ub ⟶ X) hιe ubar) _).mp h₂
 
 end AlgebraicGeometry.Space

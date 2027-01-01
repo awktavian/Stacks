@@ -30,6 +30,9 @@ every triple `(T, E, m)` with `E` being `(m - r)`-pseudo-coherent and with `Hⁱ
 * [Stacks Project, Tag 08HJ](https://stacks.math.columbia.edu/tag/08HJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory
@@ -75,7 +78,7 @@ noncomputable abbrev ApproximationByPerfectComplexes : Prop :=
   letI : TopologicalSpace (points B S hS F) := pointTopology B S hS F
   ∀ (T : Set (points B S hS F)) (hT : IsClosed T),
     IsQuasiCompact B S hS
-      ((openSubspacesOrderIso B S hS F hF).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι →
+      ((openSubspacesOrderIso B S hS F hF).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι →
     ∃ r : ℤ, ∀ (E : QuasicoherentDerivedCategory.{u, m} B S hS F hF) (m : ℤ),
       (smallEtaleRingedSite B S hS F hF).IsPseudoCoherentFrom E.obj (m - r) →
       (∀ i : ℤ, m - r ≤ i →

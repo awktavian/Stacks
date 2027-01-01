@@ -126,7 +126,7 @@ theorem ringKrullDim_ne_top_of_locallyOfFiniteType (k : Type u) [Field k] {X : S
   let : Algebra (Γ(Spec (.of k), ⊤)) (Γ(X, (V : X.Opens))) :=
     (f.appLE ⊤ (V : X.Opens) (by simp)).hom.toAlgebra
   have hft : (f.appLE ⊤ (V : X.Opens) (by simp)).hom.FiniteType :=
-    f.finiteType_appLE (isAffineOpen_top _) V.2 (by simp)
+    f.finiteType_appLE (isAffineOpen_top _) V.property (by simp)
   let : Algebra.FiniteType (Γ(Spec (.of k), ⊤)) (Γ(X, (V : X.Opens))) :=
     (RingHom.finiteType_algebraMap).mp hft
   exact ringKrullDim_ne_top_of_finiteType (κ := Γ(Spec (.of k), ⊤))
@@ -155,7 +155,8 @@ theorem topologicalKrullDim_ne_top_of_locallyOfFiniteType (k : Type u) [Field k]
   simp only [Opens.mem_iSup] at hx
   obtain ⟨V, hV, hxV⟩ := hx
   calc ringKrullDim (X.presheaf.stalk x)
-      ≤ ringKrullDim Γ(X, (V : X.Opens)) := ringKrullDim_stalk_le_of_isAffineOpen V.2 ⟨x, hxV⟩
+      ≤ ringKrullDim Γ(X,
+          (V : X.Opens)) := ringKrullDim_stalk_le_of_isAffineOpen V.property ⟨x, hxV⟩
     _ ≤ (n V : WithBot ℕ∞) := hn V
     _ ≤ ((hs.toFinset.sup n : ℕ) : WithBot ℕ∞) :=
         Nat.cast_le.2 (Finset.le_sup (f := n) (hs.mem_toFinset.mpr hV))
@@ -202,7 +203,7 @@ obtains from a regular meromorphic section of `𝓛_i` and its ideal of denomina
 else in Tag 0BEM is discharged. -/
 theorem exists_eulerPolynomial_twistedSheaf_of_natDimSupp (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ} (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
     (hbase : ∀ (G : X.Modules) (hG : SheafOfModules.IsCoherent G), natDimSupp G = 0 →
       ∃ P : MvPolynomial (Fin r) ℚ, P.totalDegree ≤ 0 ∧
         ∀ n : Fin r → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P

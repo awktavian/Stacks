@@ -90,7 +90,7 @@ private theorem mem_tsupport_iff_exists_specializes {Y : Type u} [TopologicalSpa
   rw [tsupport_eq_biUnion_closure_singleton hc, Set.biUnion_eq_iUnion, Set.mem_iUnion]
   constructor
   · rintro ⟨y, hy⟩
-    exact ⟨y.1, Function.mem_support.mp y.2, specializes_iff_mem_closure.mpr hy⟩
+    exact ⟨y.val, Function.mem_support.mp y.property, specializes_iff_mem_closure.mpr hy⟩
   · rintro ⟨y, hy, hyx⟩
     exact ⟨⟨y, Function.mem_support.mpr hy⟩, specializes_iff_mem_closure.mp hyx⟩
 
@@ -108,8 +108,8 @@ the cycle `[W]_k` has a positive coefficient. -/
 private theorem cycleAssociatedToClosedSubscheme_apply_pos (C : ChowSituation.{u})
     {Y W : Scheme.{u}} (p : Y ⟶ C.S) [LocallyOfFiniteType p] (i : W ⟶ Y) [IsClosedImmersion i]
     (k : ℤ) (ζ : genericPoints W)
-    (hζ : relativeDimension C.dimensionFunction p (i ζ.1) = k) :
-    0 < (cycleAssociatedToClosedSubscheme C p i k).1 (i ζ.1) := by
+    (hζ : relativeDimension C.dimensionFunction p (i ζ.val) = k) :
+    0 < (cycleAssociatedToClosedSubscheme C p i k).val (i ζ.val) := by
   let _ : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian p
   let _ : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (i ≫ p)
   rw [cycleAssociatedToClosedSubscheme_apply C p i k ζ hζ]
@@ -121,14 +121,14 @@ coefficients are positive, and they are dense in `W`. -/
 private theorem range_subset_tsupport_cycleAssociatedToClosedSubscheme (C : ChowSituation.{u})
     {Y W : Scheme.{u}} (p : Y ⟶ C.S) [LocallyOfFiniteType p] (i : W ⟶ Y) [IsClosedImmersion i]
     (k : ℤ)
-    (hdim : ∀ ζ : genericPoints W, relativeDimension C.dimensionFunction p (i ζ.1) = k) :
-    Set.range i.base ⊆ tsupport (cycleAssociatedToClosedSubscheme C p i k).1 := by
+    (hdim : ∀ ζ : genericPoints W, relativeDimension C.dimensionFunction p (i ζ.val) = k) :
+    Set.range i.base ⊆ tsupport (cycleAssociatedToClosedSubscheme C p i k).val := by
   have hsub : genericPoints W ⊆
-      i.base ⁻¹' tsupport (cycleAssociatedToClosedSubscheme C p i k).1 := by
+      i.base ⁻¹' tsupport (cycleAssociatedToClosedSubscheme C p i k).val := by
     intro z hz
     exact subset_closure
       (cycleAssociatedToClosedSubscheme_apply_pos C p i k ⟨z, hz⟩ (hdim ⟨z, hz⟩)).ne'
-  have hclosed : IsClosed (i.base ⁻¹' tsupport (cycleAssociatedToClosedSubscheme C p i k).1) :=
+  have hclosed : IsClosed (i.base ⁻¹' tsupport (cycleAssociatedToClosedSubscheme C p i k).val) :=
     (isClosed_tsupport _).preimage i.continuous
   rintro y ⟨z, rfl⟩
   have hz : z ∈ closure (genericPoints W) := by
@@ -142,7 +142,7 @@ private theorem range_subset_tsupport_cycleAssociatedToClosedSubscheme (C : Chow
 nonnegative, being multiplicities. -/
 private theorem fiberSubschemeCycle_apply_nonneg {Y S : Scheme.{u}} (p : Y ⟶ S)
     [LocallyOfFiniteType p] (s : S) (k : ℕ) (W : (p.fiber s).IdealSheafData) (y : p.fiber s) :
-    0 ≤ (fiberSubschemeCycle p s k W).1 y :=
+    0 ≤ (fiberSubschemeCycle p s k W).val y :=
   closedSubschemeCycleCoeff_nonneg (fieldChowSituation (S.residueField s))
     (p.fiberToSpecResidueField s) W.subschemeι (k : ℤ) y
 
@@ -151,8 +151,8 @@ private theorem fiberSubschemeCycle_apply_nonneg {Y S : Scheme.{u}} (p : Y ⟶ S
 private theorem range_subset_tsupport_fiberSubschemeCycle {Y S : Scheme.{u}} (p : Y ⟶ S)
     [LocallyOfFiniteType p] (s : S) (k : ℕ) (W : (p.fiber s).IdealSheafData)
     (hdim : ∀ ζ : genericPoints W.subscheme,
-      fiberPointDimension p s (W.subschemeι ζ.1) = (k : ℤ)) :
-    Set.range W.subschemeι.base ⊆ tsupport (fiberSubschemeCycle p s k W).1 :=
+      fiberPointDimension p s (W.subschemeι ζ.val) = (k : ℤ)) :
+    Set.range W.subschemeι.base ⊆ tsupport (fiberSubschemeCycle p s k W).val :=
   range_subset_tsupport_cycleAssociatedToClosedSubscheme (fieldChowSituation (S.residueField s))
     (p.fiberToSpecResidueField s) W.subschemeι (k : ℤ) hdim
 
@@ -160,9 +160,9 @@ private theorem range_subset_tsupport_fiberSubschemeCycle {Y S : Scheme.{u}} (p 
 dimension `k`. -/
 private theorem fiberPointDimension_eq_of_apply_ne_zero {Y S : Scheme.{u}} (p : Y ⟶ S)
     [LocallyOfFiniteType p] (s : S) (k : ℕ) (c : FiberCycleGroup p s k) (y : p.fiber s)
-    (hy : c.1 y ≠ 0) : fiberPointDimension p s y = (k : ℤ) :=
+    (hy : c.val y ≠ 0) : fiberPointDimension p s y = (k : ℤ) :=
   (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation (S.residueField s))
-    (p.fiberToSpecResidueField s) (k : ℤ) c.1).mp c.2 y hy
+    (p.fiberToSpecResidueField s) (k : ℤ) c.val).mp c.property y hy
 
 /-! ### The specialization map -/
 
@@ -176,7 +176,7 @@ variable {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) [LocallyOfFiniteType f] (r : 
 private theorem specializationIntegralCycle_apply_nonneg
     (ξ : f.fiber (genericPoint (Spec (.of R))))
     (x : f.fiber (IsLocalRing.closedPoint R)) :
-    0 ≤ (specializationIntegralCycle f r ξ).1 x :=
+    0 ≤ (specializationIntegralCycle f r ξ).val x :=
   fiberSubschemeCycle_apply_nonneg f (IsLocalRing.closedPoint R) r
     (specializationSpecialFibre f ξ) x
 
@@ -185,7 +185,7 @@ the total space, a specialization of the image of the generic point of `Z`. -/
 private theorem specializes_of_specializationIntegralCycle_apply_ne_zero
     (ξ : f.fiber (genericPoint (Spec (.of R))))
     (x : f.fiber (IsLocalRing.closedPoint R))
-    (hx : (specializationIntegralCycle f r ξ).1 x ≠ 0) :
+    (hx : (specializationIntegralCycle f r ξ).val x ≠ 0) :
     f.fiberι (genericPoint (Spec (.of R))) ξ ⤳ f.fiberι (IsLocalRing.closedPoint R) x := by
   by_contra h
   exact hx (specializationIntegralCycle_apply_eq_zero_of_not_specializes f r ξ x h)
@@ -194,12 +194,12 @@ private theorem specializes_of_specializationIntegralCycle_apply_ne_zero
 closed subscheme of the generic fibre of dimension `r` occurring in `c`. -/
 private theorem exists_ne_zero_specializationTerm
     (c : FiberCycleGroup f (genericPoint (Spec (.of R))) r)
-    (x : f.fiber (IsLocalRing.closedPoint R)) (hx : (specializationCycle f r c).1 x ≠ 0) :
+    (x : f.fiber (IsLocalRing.closedPoint R)) (hx : (specializationCycle f r c).val x ≠ 0) :
     ∃ ξ : {ξ : f.fiber (genericPoint (Spec (.of R))) //
         fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)},
-      c.1 ξ.1 ≠ 0 ∧ (specializationIntegralCycle f r ξ.1).1 x ≠ 0 := by
+      c.val ξ.val ≠ 0 ∧ (specializationIntegralCycle f r ξ.val).val x ≠ 0 := by
   obtain ⟨ξ, hξ⟩ := exists_ne_zero_of_hasSum_ne_zero (hasSum_specializationCycle f r c x) hx
-  rw [specializationCycle_integralGenericCycle f r ξ.1 ξ.2] at hξ
+  rw [specializationCycle_integralGenericCycle f r ξ.val ξ.property] at hξ
   exact ⟨ξ, (mul_ne_zero_iff.mp hξ).1, (mul_ne_zero_iff.mp hξ).2⟩
 
 /-- Over a discrete valuation ring base, every point of the support of the specialization of a
@@ -213,22 +213,22 @@ forces `y`, hence `x`, to lie in the closure of the image of `ξ`. -/
 theorem fiberι_mem_closure_image_support_of_mem_tsupport_specializationCycle
     (c : FiberCycleGroup f (genericPoint (Spec (.of R))) r)
     {x : f.fiber (IsLocalRing.closedPoint R)}
-    (hx : x ∈ tsupport ((specializationCycle f r c).1 :
+    (hx : x ∈ tsupport ((specializationCycle f r c).val :
       f.fiber (IsLocalRing.closedPoint R) → ℤ)) :
     f.fiberι (IsLocalRing.closedPoint R) x ∈
-      closure (f.fiberι (genericPoint (Spec (.of R))) '' Function.support c.1) := by
+      closure (f.fiberι (genericPoint (Spec (.of R))) '' Function.support c.val) := by
   obtain ⟨y, hy, hyx⟩ := (mem_tsupport_iff_exists_specializes
-    (specializationCycle f r c).1.locallyFiniteSupport x).mp hx
+    (specializationCycle f r c).val.locallyFiniteSupport x).mp hx
   obtain ⟨ξ, hξc, hξy⟩ := exists_ne_zero_specializationTerm f r c y hy
-  have hspec : f.fiberι (genericPoint (Spec (.of R))) ξ.1 ⤳
+  have hspec : f.fiberι (genericPoint (Spec (.of R))) ξ.val ⤳
       f.fiberι (IsLocalRing.closedPoint R) x :=
-    (specializes_of_specializationIntegralCycle_apply_ne_zero f r ξ.1 y hξy).trans
+    (specializes_of_specializationIntegralCycle_apply_ne_zero f r ξ.val y hξy).trans
       ((f.fiberι (IsLocalRing.closedPoint R)).continuous.specialization_monotone hyx)
   refine closure_mono ?_ (specializes_iff_mem_closure.mp hspec)
   rintro z hz
   rw [Set.mem_singleton_iff] at hz
   subst hz
-  exact ⟨ξ.1, Function.mem_support.mpr hξc, rfl⟩
+  exact ⟨ξ.val, Function.mem_support.mpr hξc, rfl⟩
 
 /-- Over a discrete valuation ring base, the support of the specialization of an *effective*
 cycle on the generic fibre contains every point of the special fibre whose image in the total
@@ -242,16 +242,16 @@ specializing to `x`. As `c` is effective, every contribution to `sp_{X/R}(c)(y)`
 and the one coming from `Z` is positive, so `sp_{X/R}(c)(y) > 0` and `x` lies in the closure of
 `y`. -/
 theorem mem_tsupport_specializationCycle_of_specializes
-    (c : FiberCycleGroup f (genericPoint (Spec (.of R))) r) (hc : ∀ ξ, 0 ≤ c.1 ξ)
-    {ξ : f.fiber (genericPoint (Spec (.of R)))} (hξ : c.1 ξ ≠ 0)
+    (c : FiberCycleGroup f (genericPoint (Spec (.of R))) r) (hc : ∀ ξ, 0 ≤ c.val ξ)
+    {ξ : f.fiber (genericPoint (Spec (.of R)))} (hξ : c.val ξ ≠ 0)
     (x : f.fiber (IsLocalRing.closedPoint R))
     (hspec : f.fiberι (genericPoint (Spec (.of R))) ξ ⤳
       f.fiberι (IsLocalRing.closedPoint R) x) :
-    x ∈ tsupport ((specializationCycle f r c).1 :
+    x ∈ tsupport ((specializationCycle f r c).val :
       f.fiber (IsLocalRing.closedPoint R) → ℤ) := by
   have hdim : fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ) :=
     fiberPointDimension_eq_of_apply_ne_zero f (genericPoint (Spec (.of R))) r c ξ hξ
-  have hxint : x ∈ tsupport ((specializationIntegralCycle f r ξ).1 :
+  have hxint : x ∈ tsupport ((specializationIntegralCycle f r ξ).val :
       f.fiber (IsLocalRing.closedPoint R) → ℤ) :=
     range_subset_tsupport_fiberSubschemeCycle f (IsLocalRing.closedPoint R) r
       (specializationSpecialFibre f ξ)
@@ -262,18 +262,18 @@ theorem mem_tsupport_specializationCycle_of_specializes
           coe_support_specializationClosure]
         exact specializes_iff_mem_closure.mp hspec)
   obtain ⟨y, hy, hyx⟩ := (mem_tsupport_iff_exists_specializes
-    (specializationIntegralCycle f r ξ).1.locallyFiniteSupport x).mp hxint
-  have hterm : 0 < (specializationCycle f r (integralGenericCycle f r ξ)).1 y := by
+    (specializationIntegralCycle f r ξ).val.locallyFiniteSupport x).mp hxint
+  have hterm : 0 < (specializationCycle f r (integralGenericCycle f r ξ)).val y := by
     rw [specializationCycle_integralGenericCycle f r ξ hdim]
     exact (specializationIntegralCycle_apply_nonneg f r ξ y).lt_of_ne' hy
-  have hcy : 0 < (specializationCycle f r c).1 y :=
+  have hcy : 0 < (specializationCycle f r c).val y :=
     hasSum_pos_of_nonneg_of_term_pos (hasSum_specializationCycle f r c y)
       (fun ζ ↦ by
-        rw [specializationCycle_integralGenericCycle f r ζ.1 ζ.2]
-        exact mul_nonneg (hc ζ.1) (specializationIntegralCycle_apply_nonneg f r ζ.1 y))
+        rw [specializationCycle_integralGenericCycle f r ζ.val ζ.property]
+        exact mul_nonneg (hc ζ.val) (specializationIntegralCycle_apply_nonneg f r ζ.val y))
       ⟨ξ, hdim⟩ (mul_pos ((hc ξ).lt_of_ne' hξ) hterm)
   exact (mem_tsupport_iff_exists_specializes
-    (specializationCycle f r c).1.locallyFiniteSupport x).mpr ⟨y, hcy.ne', hyx⟩
+    (specializationCycle f r c).val.locallyFiniteSupport x).mpr ⟨y, hcy.ne', hyx⟩
 
 end Stacks.Chow
 

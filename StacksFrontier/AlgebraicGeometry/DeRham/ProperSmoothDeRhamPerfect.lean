@@ -21,6 +21,10 @@ for the de Rham complex. It is deduced from the perfectness of the `Rf_*Ω^p_{X/
 stupid filtration.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -69,7 +73,7 @@ def derivedPushforwardSingleRestrictIso (M : X.Modules) (k : ℤ) :
         ((DerivedCategory.quotientCompQhIso _).app _ ≪≫
           ((DerivedCategory.singleFunctorIsoCompQ _ k).app _).symm)) ≪≫
     (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso _ _).app _ ≪≫
-    eqToIso (congrArg (fun φ => (derivedPushforward φ).obj
+    eqToIso (congrArg (fun φ : X.toRingedSpace ⟶ S.toRingedSpace => (derivedPushforward φ).obj
       ((DerivedCategory.singleFunctor (SheafOfModules.{u}
           (structureSheafRing X.toRingedSpace)) k).obj M)) (toInverseImageBase_comp f))
 
@@ -93,7 +97,7 @@ theorem isPerfect_derivedPushforward_singleFunctor_forms [IsProper f] [Smooth f]
         (Scheme.Hom.relativeDifferentialForms f (p : ℤ)) ≅ (formsObj f p)⟦-k⟧ :=
     ((DerivedCategory.singleFunctors _).shiftIso (-k) k 0 (by omega)).symm.app _ ≪≫
       (shiftFunctor _ (-k)).mapIso e₀
-  exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
+  exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := S.toRingedSpace)
     (((derivedPushforward f.toLRSHom.toShHom).commShiftIso (-k)).symm.app _ ≪≫
       (derivedPushforward f.toLRSHom.toShHom).mapIso e₁.symm)
     (Stacks.Cohomology.PerfectComplexTriangles.isPerfect_shift
@@ -110,7 +114,7 @@ theorem isPerfect_derivedPushforward_singleFunctor_restrictForms [IsProper f] [S
           (structureSheafRing (inverseImageBase f))) k).obj
             ((modulePushforward (toInverseImageBase f)).obj
               (Scheme.Hom.relativeDifferentialForms f (p : ℤ))))) :=
-  Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
+  Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := S.toRingedSpace)
     (derivedPushforwardSingleRestrictIso f _ k).symm
     (isPerfect_derivedPushforward_singleFunctor_forms f p k)
 
@@ -148,7 +152,7 @@ theorem isZero_modulePullback_ofRestrict {Y : RingedSpace.{u, u}} (U : Opens Y.c
   refine Stacks.SheafOfModules.isZero_of_forall_subsingleton_sections _ fun W => ?_
   refine h _ ?_
   rintro _ ⟨y, -, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- **The terms of high degree of the de Rham complex restrict to zero over an open of the
 base** over which the forms of high degree vanish. -/
@@ -213,8 +217,10 @@ theorem isPerfect_derivedPushforward_deRhamComplex [IsProper f] [Smooth f] :
       Stacks.Cohomology.DerivedPushforwardOverOpen.isZero_derivedPullback_derivedPushforward
         (inverseImageBaseProjection f) V L hL
     exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
+      (X := S.toRingedSpace.restrict V.isOpenEmbedding)
       ((isZero_zero _).iso hz ≪≫ F.mapIso ((DerivedCategory.quotientCompQhIso _).app L))
-      Stacks.Cohomology.PerfectTriangulatedSubcategory.isPerfect_zero
+      (Stacks.Cohomology.PerfectTriangulatedSubcategory.isPerfect_zero
+        (X := S.toRingedSpace.restrict V.isOpenEmbedding))
   -- the graded pieces
   have hgr : ∀ p : ℕ, P ((DerivedCategory.singleFunctor _ (p : ℤ)).obj
       ((deRhamComplexInt f).X (p : ℤ))) := by
@@ -223,9 +229,9 @@ theorem isPerfect_derivedPushforward_deRhamComplex [IsProper f] [Smooth f] :
     have h₂ : Stacks.Cohomology.PerfectComplexes.IsPerfect (X := S.toRingedSpace)
         ((derivedPushforward (inverseImageBaseProjection f)).obj
           ((DerivedCategory.singleFunctor _ (p : ℤ)).obj ((deRhamComplexInt f).X (p : ℤ)))) :=
-      Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
-        ((derivedPushforward _).mapIso ((DerivedCategory.singleFunctor _ (p : ℤ)).mapIso
-          (deRhamComplexIntXIso f p).symm)) h₁
+      Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := S.toRingedSpace)
+        ((derivedPushforward (inverseImageBaseProjection f)).mapIso
+          ((DerivedCategory.singleFunctor _ (p : ℤ)).mapIso (deRhamComplexIntXIso f p).symm)) h₁
     exact AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback
       (S.toRingedSpace.ofRestrict V.isOpenEmbedding) _ h₂
   -- the descending induction along the stupid filtration
@@ -253,9 +259,8 @@ theorem isPerfect_derivedPushforward_deRhamComplex [IsProper f] [Smooth f] :
   have h0 := hall (N + 1) 0 (by omega)
   have : (deRhamComplexInt f).IsStrictlyGE 0 :=
     inferInstanceAs ((deRhamCochainComplex f).IsStrictlyGE 0)
-  have := StacksDraft.StupidFiltration.isIso_ιStupidTruncGE (deRhamComplexInt f) 0
   exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
-    (F.mapIso (DerivedCategory.Q.mapIso
+    (X := S.toRingedSpace.restrict V.isOpenEmbedding) (F.mapIso (DerivedCategory.Q.mapIso
       (asIso ((deRhamComplexInt f).ιStupidTrunc (ComplexShape.embeddingUpIntGE 0))))) h0
 
 end

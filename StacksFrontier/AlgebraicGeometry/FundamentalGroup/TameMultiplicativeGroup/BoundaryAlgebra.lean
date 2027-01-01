@@ -52,7 +52,7 @@ theorem isIntegral_inv_one_add_mul {O L : Type*} [CommRing O] [IsLocalRing O] [F
   obtain ⟨z, hz⟩ := hy.exists_right_inv
   have hz' : (1 + algebraMap O L π * r) * (z : L) = 1 := congrArg Subtype.val hz
   rw [← eq_inv_of_mul_eq_one_right hz']
-  exact z.2
+  exact z.property
 
 section Adjoin
 

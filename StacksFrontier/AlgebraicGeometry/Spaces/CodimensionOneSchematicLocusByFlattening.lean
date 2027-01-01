@@ -219,7 +219,7 @@ theorem exists_isOpenSubspace_isRepresentable_of_chart_rank_le_of_fittingBlowups
       isOpenSubspace_preimage B S hS U.ι G hZ hU.1 hG
     have hle : Subfunctor.range ((G.preimage U.ι).ι ≫ U.ι) ≤ G := by
       rintro T _ ⟨a, rfl⟩
-      exact a.2
+      exact a.property
     have := isRepresentable_of_le_of_isRepresentable B S hS
       (isOpenSubspace_range_ι_comp B S hS U hU _ hP) hle hGrep
     exact isRepresentable_of_natIso _ (asIso (Subfunctor.toRange ((G.preimage U.ι).ι ≫ U.ι))).symm

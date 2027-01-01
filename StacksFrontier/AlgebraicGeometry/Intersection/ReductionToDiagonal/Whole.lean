@@ -127,7 +127,7 @@ theorem properPushforward_diagonal_apply (C : ChowSituation.{u}) {X : Scheme.{u}
     [LocallyOfFiniteType (pullback.fst f f ≫ f)] (n : ℤ) (c : CycleGroup C f n) (z : X) :
     letI : IsClosedImmersion (pullback.diagonal f) := IsSeparated.isClosedImmersion_diagonal
     (properPushforward C f (pullback.fst f f ≫ f) (pullback.diagonal f)
-        (diagonal_comp_fst_comp f) n c).1 ((pullback.diagonal f).base z) = c.1 z := by
+        (diagonal_comp_fst_comp f) n c).val ((pullback.diagonal f).base z) = c.val z := by
   let : IsClosedImmersion (pullback.diagonal f) := IsSeparated.isClosedImmersion_diagonal
   have hpre : (pullback.diagonal f).base ⁻¹' {(pullback.diagonal f).base z} = {z} := by
     ext w
@@ -145,7 +145,7 @@ theorem properPushforward_diagonal_apply_eq_zero (C : ChowSituation.{u}) {X : Sc
     {q : (pullback f f : Scheme.{u})} (hq : q ∉ Set.range (pullback.diagonal f).base) :
     letI : IsClosedImmersion (pullback.diagonal f) := IsSeparated.isClosedImmersion_diagonal
     (properPushforward C f (pullback.fst f f ≫ f) (pullback.diagonal f)
-        (diagonal_comp_fst_comp f) n c).1 q = 0 := by
+        (diagonal_comp_fst_comp f) n c).val q = 0 := by
   let : IsClosedImmersion (pullback.diagonal f) := IsSeparated.isClosedImmersion_diagonal
   have hpre : (pullback.diagonal f).base ⁻¹' {q} = ∅ := by
     ext w
@@ -161,14 +161,14 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
 product of the two coefficients: the product of two closed subvarieties enters with weight one. -/
 theorem exteriorProduct_apply_productPointAt (f : X ⟶ Spec (CommRingCat.of k)) [IsVariety k f]
     (r s : ℤ) (α : CycleGroup (fieldChowSituation k) f r)
-    (β : CycleGroup (fieldChowSituation k) f s) {a b : X} (ha : α.1 a ≠ 0) (hb : β.1 b ≠ 0) :
-    (exteriorProduct (fieldChowSituation k) f f r s α β).1 (productPointAt f a b) =
-      α.1 a * β.1 b := by
+    (β : CycleGroup (fieldChowSituation k) f s) {a b : X} (ha : α.val a ≠ 0) (hb : β.val b ≠ 0) :
+    (exteriorProduct (fieldChowSituation k) f f r s α β).val (productPointAt f a b) =
+      α.val a * β.val b := by
   have hw : exteriorProductWeight (fieldChowSituation k) f f (r + s) a b
       (productPointAt f a b) = 1 := by
     have h := exteriorProductWeight_productPointAt f a b
-    rwa [relativeDimension_eq_of_mem_cyclesOfDimension α.2 ha,
-      relativeDimension_eq_of_mem_cyclesOfDimension β.2 hb] at h
+    rwa [relativeDimension_eq_of_mem_cyclesOfDimension α.property ha,
+      relativeDimension_eq_of_mem_cyclesOfDimension β.property hb] at h
   rw [exteriorProduct_apply, fst_productPointAt, snd_productPointAt, hw, mul_one]
 
 /-- **Every point carrying a nonzero coefficient of `α × β` is the generic point of the product
@@ -176,8 +176,8 @@ of a component of `α` with a component of `β`.** -/
 theorem eq_productPointAt_of_exteriorProduct_ne_zero (f : X ⟶ Spec (CommRingCat.of k))
     [IsVariety k f] (r s : ℤ) (α : CycleGroup (fieldChowSituation k) f r)
     (β : CycleGroup (fieldChowSituation k) f s) {v : (pullback f f : Scheme.{u})}
-    (hv : (exteriorProduct (fieldChowSituation k) f f r s α β).1 v ≠ 0) :
-    α.1 ((pullback.fst f f).base v) ≠ 0 ∧ β.1 ((pullback.snd f f).base v) ≠ 0 ∧
+    (hv : (exteriorProduct (fieldChowSituation k) f f r s α β).val v ≠ 0) :
+    α.val ((pullback.fst f f).base v) ≠ 0 ∧ β.val ((pullback.snd f f).base v) ≠ 0 ∧
       v = productPointAt f ((pullback.fst f f).base v) ((pullback.snd f f).base v) := by
   rw [exteriorProduct_apply] at hv
   obtain ⟨hprod, hweight⟩ := mul_ne_zero_iff.1 hv
@@ -199,9 +199,9 @@ omit [IsAlgClosed k] in
 /-- A component of an `r`-cycle over a field has dimension `r`. -/
 theorem topologicalKrullDim_closure_eq_of_ne_zero (f : X ⟶ Spec (CommRingCat.of k))
     [LocallyOfFiniteType f] (r : ℕ) (α : CycleGroup (fieldChowSituation k) f (r : ℤ)) {a : X}
-    (ha : α.1 a ≠ 0) : topologicalKrullDim (closure ({a} : Set X)) = (r : WithBot ℕ∞) := by
+    (ha : α.val a ≠ 0) : topologicalKrullDim (closure ({a} : Set X)) = (r : WithBot ℕ∞) := by
   rw [topologicalKrullDim_closure_singleton_eq k f a,
-    relativeDimension_eq_of_mem_cyclesOfDimension α.2 ha]
+    relativeDimension_eq_of_mem_cyclesOfDimension α.property ha]
   simp
 
 omit [IsAlgClosed k] in
@@ -242,24 +242,24 @@ theorem properPushforward_diagonal_torFormulaCycleIntersectionProduct
     (hn : (r : ℤ) + (s : ℤ) = (dX : ℤ) + (n : ℤ))
     (α : CycleGroup (fieldChowSituation k) f (r : ℤ))
     (β : CycleGroup (fieldChowSituation k) f (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1)
-    (hprod : torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX (n : ℤ) α.1 β.1 ∈
+    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val)
+    (hprod : torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX (n : ℤ) α.val β.val ∈
       cyclesOfDimension (fieldChowSituation k) f (n : ℤ)) :
     letI : IsClosedImmersion (pullback.diagonal f) := IsSeparated.isClosedImmersion_diagonal
     (properPushforward (fieldChowSituation k) f (pullback.fst f f ≫ f) (pullback.diagonal f)
-          (diagonal_comp_fst_comp f) (n : ℤ) ⟨_, hprod⟩).1 =
+          (diagonal_comp_fst_comp f) (n : ℤ) ⟨_, hprod⟩).val =
       torFormulaCycleIntersectionProduct (fieldChowSituation k) (pullback.fst f f ≫ f) hP (n : ℤ)
         (diagonalCycle f)
-        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1 := by
+        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val := by
   let : IsClosedImmersion (pullback.diagonal f) := IsSeparated.isClosedImmersion_diagonal
   let : DecidableEq (pullback f f : Scheme.{u}) := Classical.decEq _
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   have : CompactSpace (pullback f f : Scheme.{u}) :=
     QuasiCompact.compactSpace_of_compactSpace (pullback.fst f f ≫ f)
-  have hαfin := finite_support_of_compactSpace α.1
-  have hβfin := finite_support_of_compactSpace β.1
+  have hαfin := finite_support_of_compactSpace α.val
+  have hβfin := finite_support_of_compactSpace β.val
   have hABfin := finite_support_of_compactSpace
-    (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1
+    (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val
   -- The dimension of the product and of the two kinds of component.
   have hdP : topologicalKrullDim (pullback f f : Scheme.{u}) = ((2 * dX : ℕ) : WithBot ℕ∞) := by
     rw [topologicalKrullDim_pullback_of_isVariety k f f, hdX]
@@ -271,7 +271,7 @@ theorem properPushforward_diagonal_torFormulaCycleIntersectionProduct
       relativeDimension_diagonal, relativeDimension_genericPoint_eq f dX hdX]
     simp
   -- The two delta-dimension bounds, from proper intersection.
-  have hboundX : ∀ a b : X, α.1 a ≠ 0 → β.1 b ≠ 0 →
+  have hboundX : ∀ a b : X, α.val a ≠ 0 → β.val b ≠ 0 →
       TorSupportBound (fieldChowSituation k) f hX (n : ℤ) a b := by
     intro a b ha hb
     refine torSupportBound_of_intersectProperly k f hX a b hdX ?_ ?_
@@ -283,12 +283,12 @@ theorem properPushforward_diagonal_torFormulaCycleIntersectionProduct
   have hprop1 := cycle_intersectProperly_symm
     (intersectProperly_exteriorProduct_diagonalCycle k f r s α β hαβ)
   have hboundP : ∀ v : (pullback f f : Scheme.{u}),
-      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1 v ≠ 0 →
+      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val v ≠ 0 →
       TorSupportBound (fieldChowSituation k) (pullback.fst f f ≫ f) hP (n : ℤ)
         ((pullback.diagonal f).base (genericPoint X)) v := by
     intro v hv
     have hrv := relativeDimension_eq_of_mem_cyclesOfDimension
-      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).2 hv
+      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).property hv
     refine torSupportBound_of_intersectProperly k (pullback.fst f f ≫ f) hP _ _ hdP ?_ ?_
     · have htn : ((r : ℤ) + (s : ℤ)).toNat = r + s := by omega
       have hnat : dX + (r + s) = 2 * dX + n := by omega
@@ -310,8 +310,8 @@ theorem properPushforward_diagonal_torFormulaCycleIntersectionProduct
     refine Eq.trans (properPushforward_diagonal_apply (fieldChowSituation k) f (n : ℤ)
       ⟨_, hprod⟩ z) ?_
     refine Eq.trans (cycleIntersectionProduct_apply _ hαfin hβfin z) ?_
-    have hne : ∀ {a b : X}, α.1 a ≠ 0 → β.1 b ≠ 0 →
-        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1
+    have hne : ∀ {a b : X}, α.val a ≠ 0 → β.val b ≠ 0 →
+        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val
           (productPointAt f a b) ≠ 0 := fun ha hb =>
       (exteriorProduct_apply_productPointAt f (r : ℤ) (s : ℤ) α β ha hb).trans_ne
         (mul_ne_zero ha hb)
@@ -333,8 +333,8 @@ theorem properPushforward_diagonal_torFormulaCycleIntersectionProduct
       fun p _ p' _ hpp => Prod.ext_iff.2 (productPointAt_injective f hpp)
     rw [hS, Finset.sum_image hinj, Finset.sum_product]
     refine (Finset.sum_congr rfl fun a ha => Finset.sum_congr rfl fun b hb => ?_).symm
-    have ha' : α.1 a ≠ 0 := hαfin.mem_toFinset.1 ha
-    have hb' : β.1 b ≠ 0 := hβfin.mem_toFinset.1 hb
+    have ha' : α.val a ≠ 0 := hαfin.mem_toFinset.1 ha
+    have hb' : β.val b ≠ 0 := hβfin.mem_toFinset.1 hb
     rw [exteriorProduct_apply_productPointAt f (r : ℤ) (s : ℤ) α β ha' hb',
       torFormulaSubvarietyProductTotal_eq_of_bound (fieldChowSituation k)
         (pullback.fst f f ≫ f) hP (n : ℤ) (hboundP _ (hne ha' hb')),
@@ -345,7 +345,7 @@ theorem properPushforward_diagonal_torFormulaCycleIntersectionProduct
   · refine Eq.trans (properPushforward_diagonal_apply_eq_zero (fieldChowSituation k) f (n : ℤ)
       ⟨_, hprod⟩ hq) ?_
     refine (Finset.sum_eq_zero fun v hv => ?_).symm
-    have hv' : (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1 v ≠ 0 :=
+    have hv' : (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val v ≠ 0 :=
       hABfin.mem_toFinset.1 hv
     rw [torFormulaSubvarietyProductTotal_eq_of_bound (fieldChowSituation k)
         (pullback.fst f f ≫ f) hP (n : ℤ) (hboundP v hv'),
@@ -363,15 +363,15 @@ theorem properPushforward_diagonal_torFormulaCycleIntersectionProduct_of_eq
     (hn : (r : ℤ) + (s : ℤ) = (dX : ℤ) + n)
     (α : CycleGroup (fieldChowSituation k) f (r : ℤ))
     (β : CycleGroup (fieldChowSituation k) f (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1)
-    (hprod : torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n α.1 β.1 ∈
+    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val)
+    (hprod : torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n α.val β.val ∈
       cyclesOfDimension (fieldChowSituation k) f n) :
     letI : IsClosedImmersion (pullback.diagonal f) := IsSeparated.isClosedImmersion_diagonal
     (properPushforward (fieldChowSituation k) f (pullback.fst f f ≫ f) (pullback.diagonal f)
-          (diagonal_comp_fst_comp f) n ⟨_, hprod⟩).1 =
+          (diagonal_comp_fst_comp f) n ⟨_, hprod⟩).val =
       torFormulaCycleIntersectionProduct (fieldChowSituation k) (pullback.fst f f ≫ f) hP n
         (diagonalCycle f)
-        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1 := by
+        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val := by
   let : IsClosedImmersion (pullback.diagonal f) := IsSeparated.isClosedImmersion_diagonal
   rcases le_or_gt 0 n with h0 | h0
   · obtain ⟨n₀, rfl⟩ : ∃ n₀ : ℕ, n = (n₀ : ℤ) := ⟨n.toNat, by omega⟩
@@ -379,11 +379,11 @@ theorem properPushforward_diagonal_torFormulaCycleIntersectionProduct_of_eq
       hn α β hαβ hprod
   · have hz2 : torFormulaCycleIntersectionProduct (fieldChowSituation k)
         (pullback.fst f f ≫ f) hP n (diagonalCycle f)
-        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1 = 0 :=
+        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val = 0 :=
       eq_zero_of_mem_cyclesOfDimension_of_neg k (pullback.fst f f ≫ f) h0
         (torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation k)
           (pullback.fst f f ≫ f) hP n _ _)
-    have hzero : (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n α.1 β.1,
+    have hzero : (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n α.val β.val,
         hprod⟩ : CycleGroup (fieldChowSituation k) f n) = 0 :=
       Subtype.ext (eq_zero_of_mem_cyclesOfDimension_of_neg k f h0 hprod)
     rw [hz2, hzero, properPushforward_zero]
@@ -425,34 +425,34 @@ theorem reductionToDiagonal (k : Type u) [Field k] [IsAlgClosed k] {X : Scheme.{
     (f : X ⟶ Spec (CommRingCat.of k)) [IsVariety k f] (hX : IsRegular X) (r s : ℕ)
     (α : CycleGroup (fieldChowSituation k) f (r : ℤ))
     (β : CycleGroup (fieldChowSituation k) f (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) :
+    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val) :
     haveI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
     haveI : IsLocallyNoetherian (pullback f f : Scheme.{u}) :=
       LocallyOfFiniteType.isLocallyNoetherian (pullback.fst f f ≫ f)
     letI : IsClosedImmersion (pullback.diagonal f) := IsSeparated.isClosedImmersion_diagonal
     AlgebraicCycle.IntersectProperly
-        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1 (diagonalCycle f) ∧
+        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val (diagonalCycle f) ∧
       ∃ dX : ℕ, topologicalKrullDim X = (dX : WithBot ℕ∞) ∧
         ∃ hP : IsRegular (pullback f f : Scheme.{u}),
           ∃ hprod : torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX
-              ((r : ℤ) + (s : ℤ) - (dX : ℤ)) α.1 β.1 ∈
+              ((r : ℤ) + (s : ℤ) - (dX : ℤ)) α.val β.val ∈
               cyclesOfDimension (fieldChowSituation k) f ((r : ℤ) + (s : ℤ) - (dX : ℤ)),
             (properPushforward (fieldChowSituation k) f (pullback.fst f f ≫ f)
                   (pullback.diagonal f) (diagonal_comp_fst_comp f)
-                  ((r : ℤ) + (s : ℤ) - (dX : ℤ)) ⟨_, hprod⟩).1 =
+                  ((r : ℤ) + (s : ℤ) - (dX : ℤ)) ⟨_, hprod⟩).val =
                 torFormulaCycleIntersectionProduct (fieldChowSituation k) (pullback.fst f f ≫ f)
                   hP ((r : ℤ) + (s : ℤ) - (dX : ℤ)) (diagonalCycle f)
-                  (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1 ∧
+                  (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val ∧
               ∀ [IsProper f],
                 ∃ hdiag : torFormulaCycleIntersectionProduct (fieldChowSituation k)
                     (pullback.fst f f ≫ f) hP ((r : ℤ) + (s : ℤ) - (dX : ℤ)) (diagonalCycle f)
-                    (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1 ∈
+                    (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val ∈
                     cyclesOfDimension (fieldChowSituation k) (pullback.fst f f ≫ f)
                       ((r : ℤ) + (s : ℤ) - (dX : ℤ)),
                   (properPushforward (fieldChowSituation k) (pullback.fst f f ≫ f) f
-                      (pullback.fst f f) rfl ((r : ℤ) + (s : ℤ) - (dX : ℤ)) ⟨_, hdiag⟩).1 =
+                      (pullback.fst f f) rfl ((r : ℤ) + (s : ℤ) - (dX : ℤ)) ⟨_, hdiag⟩).val =
                     torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX
-                      ((r : ℤ) + (s : ℤ) - (dX : ℤ)) α.1 β.1 := by
+                      ((r : ℤ) + (s : ℤ) - (dX : ℤ)) α.val β.val := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have : IsLocallyNoetherian (pullback f f : Scheme.{u}) :=
     LocallyOfFiniteType.isLocallyNoetherian (pullback.fst f f ≫ f)
@@ -460,7 +460,7 @@ theorem reductionToDiagonal (k : Type u) [Field k] [IsAlgClosed k] {X : Scheme.{
   obtain ⟨dX, hdX⟩ := exists_topologicalKrullDim_eq_natCast_of_isVariety k f
   have hP : IsRegular (pullback f f : Scheme.{u}) := isRegular_pullback_of_isRegular f f hX hX
   have hprod := torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation k) f
-    hX ((r : ℤ) + (s : ℤ) - (dX : ℤ)) α.1 β.1
+    hX ((r : ℤ) + (s : ℤ) - (dX : ℤ)) α.val β.val
   have hpart2 := properPushforward_diagonal_torFormulaCycleIntersectionProduct_of_eq f hX hP
     dX r s hdX ((r : ℤ) + (s : ℤ) - (dX : ℤ)) (by ring) α β hαβ hprod
   refine ⟨intersectProperly_exteriorProduct_diagonalCycle k f r s α β hαβ, dX, hdX, hP, hprod,
@@ -468,11 +468,11 @@ theorem reductionToDiagonal (k : Type u) [Field k] [IsAlgClosed k] {X : Scheme.{
   intro _
   have hdiag := torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation k)
     (pullback.fst f f ≫ f) hP ((r : ℤ) + (s : ℤ) - (dX : ℤ)) (diagonalCycle f)
-    (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1
+    (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val
   refine ⟨hdiag, ?_⟩
   have hbundle : (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k)
         (pullback.fst f f ≫ f) hP ((r : ℤ) + (s : ℤ) - (dX : ℤ)) (diagonalCycle f)
-        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1, hdiag⟩ :
+        (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val, hdiag⟩ :
       CycleGroup (fieldChowSituation k) (pullback.fst f f ≫ f)
         ((r : ℤ) + (s : ℤ) - (dX : ℤ))) =
       properPushforward (fieldChowSituation k) f (pullback.fst f f ≫ f) (pullback.diagonal f)

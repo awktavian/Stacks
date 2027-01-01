@@ -256,7 +256,7 @@ theorem jointlyLocallyInhabited_inverseImage
   let τ : ⊤_ (Sheaf J (Type w)) ⟶ S :=
     inv (terminalComparison f.inverseImage) ≫ (f.adj.homEquiv _ S).symm t
   intro U
-  exact (τ.hom.app (Opposite.op U) (nonempty_terminal_sections J (Opposite.op U)).some).2
+  exact (τ.hom.app (Opposite.op U) (nonempty_terminal_sections J (Opposite.op U)).some).property
 
 /-- **The source cover.** The covering form of `jointlyLocallyInhabited_inverseImage`: every
 object of the source site has a covering whose members carry a section of the inverse image of

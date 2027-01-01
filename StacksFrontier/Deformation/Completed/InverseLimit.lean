@@ -241,7 +241,7 @@ private theorem inverseLimitProj_surjective
   have ht : ∀ n, Function.Surjective (t n) := hsurj
   intro y
   obtain ⟨x, hx⟩ := invLimit.proj_surjective (fun n => A n) t ht n y
-  exact ⟨⟨x.1, x.2⟩, hx⟩
+  exact ⟨⟨x.val, x.property⟩, hx⟩
 
 private theorem cotangent_finrank_le_of_surjective
     (A B : ArtinianLocalAlgCat.{u, v, w} Λ k) (g : A ⟶ B)
@@ -310,9 +310,9 @@ private theorem maximalIdeal_eq_span_of_equal_cotangent_finrank
       _ ≤ J ⊔ maximalIdeal R ^ 2 := sup_le_sup_left hker _
   have hle' : maximalIdeal R ≤ J ⊔ maximalIdeal R • maximalIdeal R := by
     simpa only [Ideal.smul_eq_mul, pow_two] using hle
-  exact le_antisymm (Submodule.le_of_le_smul_of_le_jacobson_bot
+  exact le_antisymm (Submodule.le_of_le_smul_of_le_jacobson
     (IsNoetherian.noetherian (maximalIdeal R))
-    (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]) hle') hJ
+    (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge hle') hJ
 
 private theorem inverseLimitProj_compatible
     (A : ℕ → ArtinianLocalAlgCat.{u, v, w} Λ k)
@@ -491,17 +491,17 @@ private theorem inverseLimitProj_zero_isLocal
     | zero => exact hu
     | succ n ih =>
       apply isUnit_of_map_unit (f n).hom.toRingHom
-      show IsUnit ((f n).hom (inverseLimitProj A f (n + 1) x))
+      change IsUnit ((f n).hom (inverseLimitProj A f (n + 1) x))
       rw [inverseLimitProj_compatible A f n x]
       exact ih
   let y : ∀ n, A n := fun n => ↑((hall n).unit⁻¹)
   have hy : ∀ n, (f n).hom (y (n + 1)) = y n := by
     intro n
-    show (f n).hom (↑((hall (n + 1)).unit⁻¹)) = ↑((hall n).unit⁻¹)
+    change (f n).hom (↑((hall (n + 1)).unit⁻¹)) = ↑((hall n).unit⁻¹)
     apply Units.eq_inv_of_mul_eq_one_left
-    show inverseLimitProj A f n x * (f n).hom (↑((hall (n + 1)).unit⁻¹)) = 1
+    change inverseLimitProj A f n x * (f n).hom (↑((hall (n + 1)).unit⁻¹)) = 1
     rw [← inverseLimitProj_compatible A f n x, ← map_mul]
-    show (f n).hom (↑((hall (n + 1)).unit) *
+    change (f n).hom (↑((hall (n + 1)).unit) *
       ↑((hall (n + 1)).unit⁻¹)) = 1
     rw [(hall (n + 1)).unit.mul_inv, map_one]
   exact isUnit_iff_exists_inv.mpr
@@ -545,7 +545,7 @@ private theorem maximalIdeal_pow_le_projectionKernel
   obtain ⟨m, hm⟩ := (isArtinianRing_iff_isNilpotent_maximalIdeal (A n)).mp inferInstance
   refine ⟨m, (Ideal.map_eq_bot_iff_le_ker _).mp ?_⟩
   rw [Ideal.map_pow]
-  show ((maximalIdeal (inverseLimit A f)).map
+  change ((maximalIdeal (inverseLimit A f)).map
     (inverseLimitProj A f n).toRingHom) ^ m = ⊥
   rw [
     IsLocalRing.map_maximalIdeal_of_surjective
@@ -762,7 +762,7 @@ private theorem affine_cosets_antitone_stabilize
     exact hC hNm (show a m - a m ∈ V m by simp)
   ext x
   refine ⟨fun hx => ?_, fun hx => hC hNm hx⟩
-  show x - a m ∈ V m
+  change x - a m ∈ V m
   have hx' : x - a N ∈ V m := hVm ▸ hx
   rw [show x - a m = (x - a N) - (a m - a N) by abel]
   exact sub_mem hx' ham
@@ -889,7 +889,7 @@ private theorem coefficientFiberSystem_isMittagLeffler
       coefficientTowerMap_comp A f t (Nat.le_add_right i m) (Nat.add_le_add_left hmn i) c⟩
   have hcos : Antitone (fun m => {x : t → A i | x - a m ∈ D m}) := by
     intro m n hmn
-    show {x : t → A i | x - a n ∈ D n} ⊆
+    change {x : t → A i | x - a n ∈ D n} ⊆
       {x : t → A i | x - a m ∈ D m}
     rw [← hCeq m, ← hCeq n]
     exact hC hmn
@@ -924,24 +924,25 @@ private theorem mem_span_of_projected_span
   have hML : S.IsMittagLeffler :=
     coefficientFiberSystem_isMittagLeffler A f hsurj t y hne
   obtain ⟨c, hc⟩ := S.nonempty_limit_of_isMittagLeffler hML hne
-  let x (a : t) : inverseLimit A f := ⟨fun n => (c n).1 a, by
+  let x (a : t) : inverseLimit A f := ⟨fun n => (c n).val a, by
     intro n
     have hstep := congrArg (fun z : coefficientFiber A f t y n => (z : t → A n) a)
       (hc (Nat.le_succ n))
-    change towerMap A f (Nat.le_succ n) ((c (n + 1)).1 a) = (c n).1 a at hstep
+    change towerMap A f (Nat.le_succ n) ((c (n + 1)).val a) = (c n).val a at hstep
     simpa [towerMap_succ A f (le_refl n) (Nat.le_succ n), towerMap_self] using hstep⟩
   have hsum : (∑ a : t, x a * (a : inverseLimit A f)) = y := by
     apply Subtype.ext
     funext n
-    show inverseLimitProj A f n (∑ a : t, x a * (a : inverseLimit A f)) =
+    change inverseLimitProj A f n (∑ a : t, x a * (a : inverseLimit A f)) =
       inverseLimitProj A f n y
     have hn := (c n).property
-    change (∑ a : t, (c n).1 a * inverseLimitProj A f n a) =
+    change (∑ a : t, (c n).val a * inverseLimitProj A f n a) =
       inverseLimitProj A f n y at hn
     calc
       inverseLimitProj A f n (∑ a : t, x a * (a : inverseLimit A f)) =
-          ∑ a : t, inverseLimitProj A f n (x a) * inverseLimitProj A f n a := by simp
-      _ = ∑ a : t, (c n).1 a * inverseLimitProj A f n a := rfl
+          ∑ a : t, inverseLimitProj A f n (x a) * inverseLimitProj A f n a := by
+        simp only [map_sum, map_mul]
+      _ = ∑ a : t, (c n).val a * inverseLimitProj A f n a := rfl
       _ = inverseLimitProj A f n y := hn
   have hrange : Set.range (fun a : t => (a : inverseLimit A f)) =
       (↑t : Set (inverseLimit A f)) :=
@@ -980,7 +981,7 @@ private theorem inverseLimit_maximalIdeal_isHausdorff
   let : IsLocalRing (inverseLimit A f) := inverseLimit_isLocalRing A f
   refine isHausdorff_iff.2 fun x hx => ?_
   apply (Submodule.mem_bot (inverseLimit A f)).mp
-  show x ∈ (⊥ : Ideal (inverseLimit A f))
+  change x ∈ (⊥ : Ideal (inverseLimit A f))
   rw [← projectionKernels_iInf_eq_bot A f]
   refine Ideal.mem_iInf.mpr fun n => ?_
   obtain ⟨m, hm⟩ := maximalIdeal_pow_le_projectionKernel A f hsurj n

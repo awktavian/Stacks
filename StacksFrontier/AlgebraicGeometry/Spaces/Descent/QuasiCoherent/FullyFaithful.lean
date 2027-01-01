@@ -81,23 +81,25 @@ variable {A C D : AlgebraicSpaces B S hS}
 /-! ### Isomorphisms of modules read on sections -/
 
 /-- Equal morphisms of modules agree on sections. -/
-private theorem val_app_congr {X Y : Modules.{u, u} B S hS C.1 C.2} {φ ψ : X ⟶ Y}
-    (h : φ = ψ) (U : SmallEtale B S hS C.1) (m : X.val.obj (.op U)) :
+private theorem val_app_congr {X Y : Modules.{u, u} B S hS C.obj C.property} {φ ψ : X ⟶ Y}
+    (h : φ = ψ) (U : SmallEtale B S hS C.obj) (m : X.val.obj (.op U)) :
     φ.val.app (.op U) m = ψ.val.app (.op U) m :=
   h ▸ rfl
 
 /-- A natural isomorphism of functors of modules, read on sections: its inverse undoes it. -/
 theorem natIso_inv_hom_val_app
-    {F G : Modules.{u, u} B S hS C.1 C.2 ⥤ Modules.{u, u} B S hS D.1 D.2} (e : F ≅ G)
-    (M : Modules.{u, u} B S hS C.1 C.2) (U : SmallEtale B S hS D.1)
+    {F G : Modules.{u, u} B S hS C.obj C.property ⥤ Modules.{u, u} B S hS D.obj D.property}
+    (e : F ≅ G)
+    (M : Modules.{u, u} B S hS C.obj C.property) (U : SmallEtale B S hS D.obj)
     (m : (F.obj M).val.obj (.op U)) :
     (e.inv.app M).val.app (.op U) ((e.hom.app M).val.app (.op U) m) = m :=
   val_app_congr B S hS (e.hom_inv_id_app M) U m
 
 /-- A natural isomorphism of functors of modules, read on sections: it undoes its inverse. -/
 theorem natIso_hom_inv_val_app
-    {F G : Modules.{u, u} B S hS C.1 C.2 ⥤ Modules.{u, u} B S hS D.1 D.2} (e : F ≅ G)
-    (M : Modules.{u, u} B S hS C.1 C.2) (U : SmallEtale B S hS D.1)
+    {F G : Modules.{u, u} B S hS C.obj C.property ⥤ Modules.{u, u} B S hS D.obj D.property}
+    (e : F ≅ G)
+    (M : Modules.{u, u} B S hS C.obj C.property) (U : SmallEtale B S hS D.obj)
     (s : (G.obj M).val.obj (.op U)) :
     (e.hom.app M).val.app (.op U) ((e.inv.app M).val.app (.op U) s) = s :=
   val_app_congr B S hS (e.inv_hom_id_app M) U s
@@ -105,8 +107,9 @@ theorem natIso_hom_inv_val_app
 /-- A natural isomorphism of functors of modules, read on sections, is natural in the
 module. -/
 theorem natIso_hom_naturality_val_app
-    {F G : Modules.{u, u} B S hS C.1 C.2 ⥤ Modules.{u, u} B S hS D.1 D.2} (e : F ≅ G)
-    {M N : Modules.{u, u} B S hS C.1 C.2} (w : M ⟶ N) (U : SmallEtale B S hS D.1)
+    {F G : Modules.{u, u} B S hS C.obj C.property ⥤ Modules.{u, u} B S hS D.obj D.property}
+    (e : F ≅ G)
+    {M N : Modules.{u, u} B S hS C.obj C.property} (w : M ⟶ N) (U : SmallEtale B S hS D.obj)
     (m : (F.obj M).val.obj (.op U)) :
     (e.hom.app N).val.app (.op U) ((F.map w).val.app (.op U) m) =
       ((G.map w).val.app (.op U)) ((e.hom.app M).val.app (.op U) m) :=
@@ -116,15 +119,16 @@ theorem natIso_hom_naturality_val_app
 
 /-- The reading of sections of Stacks 03LW, inverted: a section of the étale restriction read as
 a section of the inverse image. -/
-def etaleSectInv (g : D ⟶ C) (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS C.1 C.2)
-    (U : SmallEtale B S hS D.1)
+def etaleSectInv (g : D ⟶
+    C) (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS C.obj C.property)
+    (U : SmallEtale B S hS D.obj)
     (s : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (.op U)) :
     ((modulePullback B S hS g).obj M).val.obj (.op U) :=
   ((modulePullbackIsoEtaleModulePullback B S hS g hg).inv.app M).val.app (.op U) s
 
 /-- Reading a section of an inverse image and reading it back is the identity. -/
 theorem etaleSectInv_etaleSect (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C.1 C.2) (U : SmallEtale B S hS D.1)
+    (M : Modules.{u, u} B S hS C.obj C.property) (U : SmallEtale B S hS D.obj)
     (m : ((modulePullback B S hS g).obj M).val.obj (.op U)) :
     etaleSectInv B S hS g hg M U (etaleSect B S hS g hg M U m) = m := by
   simp only [etaleSect, etaleSectInv,
@@ -132,7 +136,7 @@ theorem etaleSectInv_etaleSect (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 
 /-- Reading a section of an étale restriction back and reading it again is the identity. -/
 theorem etaleSect_etaleSectInv (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C.1 C.2) (U : SmallEtale B S hS D.1)
+    (M : Modules.{u, u} B S hS C.obj C.property) (U : SmallEtale B S hS D.obj)
     (s : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (.op U)) :
     etaleSect B S hS g hg M U (etaleSectInv B S hS g hg M U s) = s := by
   simp only [etaleSect, etaleSectInv,
@@ -141,7 +145,7 @@ theorem etaleSect_etaleSectInv (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 
 /-- Reading sections commutes with the inverse image of a morphism of modules. -/
 theorem etaleSect_map (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    {M N : Modules.{u, u} B S hS C.1 C.2} (w : M ⟶ N) (U : SmallEtale B S hS D.1)
+    {M N : Modules.{u, u} B S hS C.obj C.property} (w : M ⟶ N) (U : SmallEtale B S hS D.obj)
     (m : ((modulePullback B S hS g).obj M).val.obj (.op U)) :
     etaleSect B S hS g hg N U (((modulePullback B S hS g).map w).val.app (.op U) m) =
       w.val.app (.op ((smallEtalePostcomp B S hS g hg).obj U)) (etaleSect B S hS g hg M U m) := by
@@ -151,7 +155,7 @@ theorem etaleSect_map (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 
 /-- Reading sections commutes with restriction along a morphism of charts. -/
 theorem etaleSect_restrict (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C.1 C.2) {U U' : SmallEtale B S hS D.1} (c : U' ⟶ U)
+    (M : Modules.{u, u} B S hS C.obj C.property) {U U' : SmallEtale B S hS D.obj} (c : U' ⟶ U)
     (m : ((modulePullback B S hS g).obj M).val.obj (.op U)) :
     etaleSect B S hS g hg M U' (((modulePullback B S hS g).obj M).val.map c.op m) =
       M.val.map ((smallEtalePostcomp B S hS g hg).map c).op (etaleSect B S hS g hg M U m) :=
@@ -162,7 +166,7 @@ theorem etaleSect_restrict (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 
 /-- A morphism of the inverse images of two modules along an étale morphism, read as a morphism
 of their étale restrictions. -/
-def etaleForm (g : D ⟶ C) (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B S hS C.1 C.2}
+def etaleForm (g : D ⟶ C) (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B S hS C.obj C.property}
     (w : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N) :
     (etaleModulePullback.{u, u} B S hS g hg).obj M ⟶
       (etaleModulePullback.{u, u} B S hS g hg).obj N :=
@@ -171,7 +175,7 @@ def etaleForm (g : D ⟶ C) (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B 
 
 /-- The comparison of Stacks 03LW carries a morphism of inverse images to its étale form. -/
 theorem hom_comp_etaleForm (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    {M N : Modules.{u, u} B S hS C.1 C.2}
+    {M N : Modules.{u, u} B S hS C.obj C.property}
     (w : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N) :
     (modulePullbackIsoEtaleModulePullback B S hS g hg).hom.app M ≫ etaleForm B S hS g hg w =
       w ≫ (modulePullbackIsoEtaleModulePullback B S hS g hg).hom.app N := by
@@ -180,7 +184,7 @@ theorem hom_comp_etaleForm (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 /-- A morphism of modules whose étale restriction is the étale form of a morphism of inverse
 images has that morphism as its inverse image. -/
 theorem map_eq_of_etaleForm_eq (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    {M N : Modules.{u, u} B S hS C.1 C.2} (φ : M ⟶ N)
+    {M N : Modules.{u, u} B S hS C.obj C.property} (φ : M ⟶ N)
     (w : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
     (h : (etaleModulePullback.{u, u} B S hS g hg).map φ = etaleForm B S hS g hg w) :
     (modulePullback B S hS g).map φ = w := by
@@ -189,16 +193,16 @@ theorem map_eq_of_etaleForm_eq (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
   exact (cancel_mono ((modulePullbackIsoEtaleModulePullback B S hS g hg).hom.app N)).1 hnat
 
 /-- A composite of morphisms of modules, read on sections. -/
-theorem comp_val_app {X Y Z : Modules.{u, u} B S hS D.1 D.2} (x : X ⟶ Y) (y : Y ⟶ Z)
-    (U : SmallEtale B S hS D.1) (m : X.val.obj (.op U)) :
+theorem comp_val_app {X Y Z : Modules.{u, u} B S hS D.obj D.property} (x : X ⟶ Y) (y : Y ⟶ Z)
+    (U : SmallEtale B S hS D.obj) (m : X.val.obj (.op U)) :
     (x ≫ y).val.app (.op U) m = y.val.app (.op U) (x.val.app (.op U) m) :=
   rfl
 
 /-- Reading sections of the étale form of a morphism of inverse images. -/
 theorem etaleForm_val_app (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    {M N : Modules.{u, u} B S hS C.1 C.2}
+    {M N : Modules.{u, u} B S hS C.obj C.property}
     (w : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
-    (U : SmallEtale B S hS D.1)
+    (U : SmallEtale B S hS D.obj)
     (m : ((modulePullback B S hS g).obj M).val.obj (.op U)) :
     (etaleForm B S hS g hg w).val.app (.op U) (etaleSect B S hS g hg M U m) =
       etaleSect B S hS g hg N U (w.val.app (.op U) m) := by
@@ -206,14 +210,14 @@ theorem etaleForm_val_app (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
     natIso_inv_hom_val_app B S hS (modulePullbackIsoEtaleModulePullback B S hS g hg)]
 
 /-- A morphism of modules on the small étale site is natural in the chart. -/
-theorem val_app_restrict {M' N' : Modules.{u, u} B S hS D.1 D.2} (φ : M' ⟶ N')
-    {U U' : SmallEtale B S hS D.1} (c : U' ⟶ U) (t : M'.val.obj (.op U)) :
+theorem val_app_restrict {M' N' : Modules.{u, u} B S hS D.obj D.property} (φ : M' ⟶ N')
+    {U U' : SmallEtale B S hS D.obj} (c : U' ⟶ U) (t : M'.val.obj (.op U)) :
     φ.val.app (.op U') (M'.val.map c.op t) = N'.val.map c.op (φ.val.app (.op U) t) :=
   PresheafOfModules.naturality_apply φ.val c.op t
 
 /-- Restriction of sections of a module along a composite of two morphisms of charts. -/
-theorem val_map_comp {M' : Modules.{u, u} B S hS D.1 D.2}
-    {U₁ U₂ U₃ : SmallEtale B S hS D.1} (c : U₁ ⟶ U₂) (d : U₂ ⟶ U₃)
+theorem val_map_comp {M' : Modules.{u, u} B S hS D.obj D.property}
+    {U₁ U₂ U₃ : SmallEtale B S hS D.obj} (c : U₁ ⟶ U₂) (d : U₂ ⟶ U₃)
     (t : M'.val.obj (.op U₃)) :
     M'.val.map c.op (M'.val.map d.op t) = M'.val.map (c ≫ d).op t :=
   (M'.val.map_comp_apply d.op c.op t).symm
@@ -227,8 +231,8 @@ variable {P Q R : AlgebraicSpaces B S hS}
 /-- The reading of a section of an iterated inverse image along two étale morphisms, over a
 chart, as a section over the twice composed chart. -/
 def etaleSect₂ {P' Q' A' : AlgebraicSpaces B S hS} (c : P' ⟶ Q') (hc : IsEtale B S hS c.hom)
-    (g : Q' ⟶ A') (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS A'.1 A'.2)
-    (U : SmallEtale B S hS P'.1)
+    (g : Q' ⟶ A') (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS A'.obj A'.property)
+    (U : SmallEtale B S hS P'.obj)
     (y : ((modulePullback B S hS c).obj ((modulePullback B S hS g).obj M)).val.obj (.op U)) :
     M.val.obj (.op ((smallEtalePostcomp B S hS g hg).obj
       ((smallEtalePostcomp B S hS c hc).obj U))) :=
@@ -237,23 +241,25 @@ def etaleSect₂ {P' Q' A' : AlgebraicSpaces B S hS} (c : P' ⟶ Q') (hc : IsEta
 
 /-- A natural isomorphism read at a module, on sections. -/
 theorem natIso_app_hom_val_app
-    {F G : Modules.{u, u} B S hS A.1 A.2 ⥤ Modules.{u, u} B S hS P.1 P.2} (e : F ≅ G)
-    (M : Modules.{u, u} B S hS A.1 A.2) (U : SmallEtale B S hS P.1)
+    {F G : Modules.{u, u} B S hS A.obj A.property ⥤ Modules.{u, u} B S hS P.obj P.property}
+    (e : F ≅ G)
+    (M : Modules.{u, u} B S hS A.obj A.property) (U : SmallEtale B S hS P.obj)
     (m : (F.obj M).val.obj (.op U)) :
     ((e.app M).hom).val.app (.op U) m = (e.hom.app M).val.app (.op U) m :=
   rfl
 
 /-- The inverse of a natural isomorphism read at a module, on sections. -/
 theorem natIso_app_symm_hom_val_app
-    {F G : Modules.{u, u} B S hS A.1 A.2 ⥤ Modules.{u, u} B S hS P.1 P.2} (e : F ≅ G)
-    (M : Modules.{u, u} B S hS A.1 A.2) (U : SmallEtale B S hS P.1)
+    {F G : Modules.{u, u} B S hS A.obj A.property ⥤ Modules.{u, u} B S hS P.obj P.property}
+    (e : F ≅ G)
+    (M : Modules.{u, u} B S hS A.obj A.property) (U : SmallEtale B S hS P.obj)
     (s : (G.obj M).val.obj (.op U)) :
     ((e.app M).symm.hom).val.app (.op U) s = (e.inv.app M).val.app (.op U) s :=
   rfl
 
 /-- A transport along an equality of modules, on sections. -/
-theorem eqToIso_hom_val_app {Z Z' : Modules.{u, u} B S hS P.1 P.2} (eq : Z = Z')
-    (U : SmallEtale B S hS P.1) (m : Z.val.obj (.op U)) :
+theorem eqToIso_hom_val_app {Z Z' : Modules.{u, u} B S hS P.obj P.property} (eq : Z = Z')
+    (U : SmallEtale B S hS P.obj) (m : Z.val.obj (.op U)) :
     ((eqToIso eq).hom).val.app (.op U) m = (eqToHom eq).val.app (.op U) m :=
   rfl
 
@@ -268,12 +274,12 @@ theorem canonicalComparison_etaleSect
     (hafi : IsEtale B S hS (a ≫ fi).hom) (hbfj : IsEtale B S hS (b ≫ fj).hom)
     (hca : EtaleRestrictionComp B S hS a fi ha hfi hafi)
     (hcb : EtaleRestrictionComp B S hS b fj hb hfj hbfj)
-    (M : Modules.{u, u} B S hS A.1 A.2) (U : SmallEtale B S hS P.1)
+    (M : Modules.{u, u} B S hS A.obj A.property) (U : SmallEtale B S hS P.obj)
     (m : ((modulePullback B S hS a).obj ((modulePullback B S hS fi).obj M)).val.obj (.op U)) :
     etaleSect B S hS fj hfj M ((smallEtalePostcomp B S hS b hb).obj U)
         (etaleSect B S hS b hb ((modulePullback B S hS fj).obj M) U
           ((canonicalComparison a b fi fj h M).hom.val.app (.op U) m)) =
-      eqToHom (congrArg (fun V : SmallEtale B S hS A.1 => M.val.presheaf.obj (.op V))
+      eqToHom (congrArg (fun V : SmallEtale B S hS A.obj => M.val.presheaf.obj (.op V))
           (smallEtalePostcomp_obj_congr B S hS hafi hbfj h U))
         (etaleSect B S hS fi hfi M ((smallEtalePostcomp B S hS a ha).obj U)
           (etaleSect B S hS a ha ((modulePullback B S hS fi).obj M) U m)) := by
@@ -296,14 +302,14 @@ theorem etaleSect_comparison_map_left
     (hafi : IsEtale B S hS (a ≫ fi).hom) (hbfj : IsEtale B S hS (b ≫ fj).hom)
     (hca : EtaleRestrictionComp B S hS a fi ha hfi hafi)
     (hcb : EtaleRestrictionComp B S hS b fj hb hfj hbfj)
-    {M N : Modules.{u, u} B S hS A.1 A.2}
+    {M N : Modules.{u, u} B S hS A.obj A.property}
     (w : (modulePullback B S hS fi).obj M ⟶ (modulePullback B S hS fi).obj N)
-    (U : SmallEtale B S hS P.1)
+    (U : SmallEtale B S hS P.obj)
     (x : ((modulePullback B S hS a).obj ((modulePullback B S hS fi).obj M)).val.obj (.op U)) :
     etaleSect₂ B S hS b hb fj hfj N U
         ((canonicalComparison a b fi fj h N).hom.val.app (.op U)
           (((modulePullback B S hS a).map w).val.app (.op U) x)) =
-      eqToHom (congrArg (fun V : SmallEtale B S hS A.1 => N.val.presheaf.obj (.op V))
+      eqToHom (congrArg (fun V : SmallEtale B S hS A.obj => N.val.presheaf.obj (.op V))
           (smallEtalePostcomp_obj_congr B S hS hafi hbfj h U))
         ((etaleForm B S hS fi hfi w).val.app (.op ((smallEtalePostcomp B S hS a ha).obj U))
           (etaleSect₂ B S hS a ha fi hfi M U x)) := by
@@ -322,15 +328,15 @@ theorem etaleSect_comparison_map_right
     (hafi : IsEtale B S hS (a ≫ fi).hom) (hbfj : IsEtale B S hS (b ≫ fj).hom)
     (hca : EtaleRestrictionComp B S hS a fi ha hfi hafi)
     (hcb : EtaleRestrictionComp B S hS b fj hb hfj hbfj)
-    {M N : Modules.{u, u} B S hS A.1 A.2}
+    {M N : Modules.{u, u} B S hS A.obj A.property}
     (w : (modulePullback B S hS fj).obj M ⟶ (modulePullback B S hS fj).obj N)
-    (U : SmallEtale B S hS P.1)
+    (U : SmallEtale B S hS P.obj)
     (x : ((modulePullback B S hS a).obj ((modulePullback B S hS fi).obj M)).val.obj (.op U)) :
     etaleSect₂ B S hS b hb fj hfj N U
         (((modulePullback B S hS b).map w).val.app (.op U)
           ((canonicalComparison a b fi fj h M).hom.val.app (.op U) x)) =
       (etaleForm B S hS fj hfj w).val.app (.op ((smallEtalePostcomp B S hS b hb).obj U))
-        (eqToHom (congrArg (fun V : SmallEtale B S hS A.1 => M.val.presheaf.obj (.op V))
+        (eqToHom (congrArg (fun V : SmallEtale B S hS A.obj => M.val.presheaf.obj (.op V))
             (smallEtalePostcomp_obj_congr B S hS hafi hbfj h U))
           (etaleSect₂ B S hS a ha fi hfi M U x)) := by
   rw [etaleSect₂, etaleSect₂]
@@ -344,12 +350,12 @@ theorem etaleSect_comparison_map_right
 /-- The pairwise condition of a descent datum, read on sections over a chart: the two
 intertwinings agree elementwise. -/
 theorem comparison_val_app_of_naturality (a : P ⟶ Q) (b : P ⟶ R) (fi : Q ⟶ A) (fj : R ⟶ A)
-    (h : a ≫ fi = b ≫ fj) {M N : Modules.{u, u} B S hS A.1 A.2}
+    (h : a ≫ fi = b ≫ fj) {M N : Modules.{u, u} B S hS A.obj A.property}
     (w₁ : (modulePullback B S hS fi).obj M ⟶ (modulePullback B S hS fi).obj N)
     (w₂ : (modulePullback B S hS fj).obj M ⟶ (modulePullback B S hS fj).obj N)
     (hw : (modulePullback B S hS a).map w₁ ≫ (canonicalComparison a b fi fj h N).hom =
       (canonicalComparison a b fi fj h M).hom ≫ (modulePullback B S hS b).map w₂)
-    (U : SmallEtale B S hS P.1)
+    (U : SmallEtale B S hS P.obj)
     (x : ((modulePullback B S hS a).obj ((modulePullback B S hS fi).obj M)).val.obj (.op U)) :
     (canonicalComparison a b fi fj h N).hom.val.app (.op U)
         (((modulePullback B S hS a).map w₁).val.app (.op U) x) =
@@ -369,21 +375,21 @@ theorem etaleForm_compat_of_comparison
     (hafi : IsEtale B S hS (a ≫ fi).hom) (hbfj : IsEtale B S hS (b ≫ fj).hom)
     (hca : EtaleRestrictionComp B S hS a fi ha hfi hafi)
     (hcb : EtaleRestrictionComp B S hS b fj hb hfj hbfj)
-    {M N : Modules.{u, u} B S hS A.1 A.2}
+    {M N : Modules.{u, u} B S hS A.obj A.property}
     (w₁ : (modulePullback B S hS fi).obj M ⟶ (modulePullback B S hS fi).obj N)
     (w₂ : (modulePullback B S hS fj).obj M ⟶ (modulePullback B S hS fj).obj N)
-    (U : SmallEtale B S hS P.1)
+    (U : SmallEtale B S hS P.obj)
     (x : ((modulePullback B S hS a).obj ((modulePullback B S hS fi).obj M)).val.obj (.op U))
     (hx : (canonicalComparison a b fi fj h N).hom.val.app (.op U)
         (((modulePullback B S hS a).map w₁).val.app (.op U) x) =
       ((modulePullback B S hS b).map w₂).val.app (.op U)
         ((canonicalComparison a b fi fj h M).hom.val.app (.op U) x)) :
-    eqToHom (congrArg (fun V : SmallEtale B S hS A.1 => N.val.presheaf.obj (.op V))
+    eqToHom (congrArg (fun V : SmallEtale B S hS A.obj => N.val.presheaf.obj (.op V))
           (smallEtalePostcomp_obj_congr B S hS hafi hbfj h U))
         ((etaleForm B S hS fi hfi w₁).val.app (.op ((smallEtalePostcomp B S hS a ha).obj U))
           (etaleSect₂ B S hS a ha fi hfi M U x)) =
       (etaleForm B S hS fj hfj w₂).val.app (.op ((smallEtalePostcomp B S hS b hb).obj U))
-        (eqToHom (congrArg (fun V : SmallEtale B S hS A.1 => M.val.presheaf.obj (.op V))
+        (eqToHom (congrArg (fun V : SmallEtale B S hS A.obj => M.val.presheaf.obj (.op V))
             (smallEtalePostcomp_obj_congr B S hS hafi hbfj h U))
           (etaleSect₂ B S hS a ha fi hfi M U x)) :=
   ((etaleSect_comparison_map_left B S hS a b fi fj h ha hb hfi hfj hafi hbfj hca hcb
@@ -447,80 +453,81 @@ theorem ModulePullbackCompIsoEtaleRestriction.toPair
 
 /-- The two morphisms out of a chart of `Y i` given by a morphism of the induced charts of `X`
 have equal composites to `X`. -/
-theorem pairLift_condition {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem pairLift_condition {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
-    V.1.hom ≫ (f i).hom = (yoneda.map k.hom.left ≫ V'.1.hom) ≫ (f j).hom := by
-  have hw : yoneda.map k.hom.left ≫ (V'.1.hom ≫ (f j).hom) = V.1.hom ≫ (f i).hom :=
+    V.obj.hom ≫ (f i).hom = (yoneda.map k.hom.left ≫ V'.obj.hom) ≫ (f j).hom := by
+  have hw : yoneda.map k.hom.left ≫ (V'.obj.hom ≫ (f j).hom) = V.obj.hom ≫ (f i).hom :=
     CostructuredArrow.w k.hom
   exact hw.symm.trans (Category.assoc _ _ _).symm
 
 /-- The morphism from a chart of `Y i` to the pairwise fibre product `Y i ×_X Y j` determined by
 a morphism of the induced charts of `X`. -/
-def pairLift {i j : I} (V : SmallEtale B S hS (Yi i).1) (V' : SmallEtale B S hS (Yi j).1)
+def pairLift {i j : I} (V : SmallEtale B S hS (Yi i).obj) (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
-    yoneda.obj V.1.left ⟶ (pair B S hS Yi f i j).1 :=
-  pullback.lift V.1.hom (yoneda.map k.hom.left ≫ V'.1.hom)
+    yoneda.obj V.obj.left ⟶ (pair B S hS Yi f i j).obj :=
+  pullback.lift V.obj.hom (yoneda.map k.hom.left ≫ V'.obj.hom)
     (pairLift_condition B S hS Yi f hf V V' k)
 
 /-- The morphism to the pairwise fibre product composed with the first projection is the
 structure morphism of the chart of `Y i`. -/
-theorem pairLift_fst {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem pairLift_fst {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
-    pairLift B S hS Yi f hf V V' k ≫ (pairFst B S hS Yi f i j).hom = V.1.hom :=
+    pairLift B S hS Yi f hf V V' k ≫ (pairFst B S hS Yi f i j).hom = V.obj.hom :=
   pullback.lift_fst _ _ _
 
 /-- The morphism to the pairwise fibre product composed with the second projection is the
 chart morphism followed by the structure morphism of the chart of `Y j`. -/
-theorem pairLift_snd {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem pairLift_snd {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
     pairLift B S hS Yi f hf V V' k ≫ (pairSnd B S hS Yi f i j).hom =
-      yoneda.map k.hom.left ≫ V'.1.hom :=
+      yoneda.map k.hom.left ≫ V'.obj.hom :=
   pullback.lift_snd _ _ _
 
 /-- The morphism to the pairwise fibre product is étale, by cancellation between two morphisms
 étale over `X`. -/
-theorem isEtale_pairLift {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem isEtale_pairLift {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
     IsEtale B S hS (pairLift B S hS Yi f hf V V' k) :=
-  isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS V.1.left)
-    (pair B S hS Yi f i j).2 X.2 (pairLift B S hS Yi f hf V V' k) (V.1.hom ≫ (f i).hom)
+  isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS V.obj.left)
+    (pair B S hS Yi f i j).property X.property (pairLift B S hS Yi f hf V V' k) (V.obj.hom ≫
+        (f i).hom)
     ((pairFst B S hS Yi f i j).hom ≫ (f i).hom)
-    (isEtale_comp B S hS ((isEtale_iff_presheaf_of_yoneda B S hS V.1.hom).2 V.2) (hf i))
+    (isEtale_comp B S hS ((isEtale_iff_presheaf_of_yoneda B S hS V.obj.hom).2 V.property) (hf i))
     (isEtale_comp B S hS (isEtale_pairFst B S hS Yi f hf i j) (hf i))
     (by rw [← Category.assoc, pairLift_fst])
 
 /-- The chart of the pairwise fibre product `Y i ×_X Y j` determined by a chart `V` of `Y i`,
 a chart `V'` of `Y j` and a morphism of the induced charts of `X`. -/
-def pairChart {i j : I} (V : SmallEtale B S hS (Yi i).1) (V' : SmallEtale B S hS (Yi j).1)
+def pairChart {i j : I} (V : SmallEtale B S hS (Yi i).obj) (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
-    SmallEtale B S hS (pair B S hS Yi f i j).1 :=
+    SmallEtale B S hS (pair B S hS Yi f i j).obj :=
   ⟨CostructuredArrow.mk (pairLift B S hS Yi f hf V V' k),
     (isEtale_iff_presheaf_of_yoneda B S hS _).1 (isEtale_pairLift B S hS Yi f hf V V' k)⟩
 
 /-- The chart of the pairwise fibre product maps to the chart of `Y i` it was built from. -/
-def pairChartFst {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+def pairChartFst {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
     (smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
         (isEtale_pairFst B S hS Yi f hf i j)).obj (pairChart B S hS Yi f hf V V' k) ⟶ V :=
-  ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 V.1.left)
-    (((congrArg (fun t => t ≫ V.1.hom) (yoneda.map_id V.1.left)).trans
-        (Category.id_comp V.1.hom)).trans (pairLift_fst B S hS Yi f hf V V' k).symm))
+  ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 V.obj.left)
+    (((congrArg (fun t => t ≫ V.obj.hom) (yoneda.map_id V.obj.left)).trans
+        (Category.id_comp V.obj.hom)).trans (pairLift_fst B S hS Yi f hf V V' k).symm))
 
 /-- The chart of the pairwise fibre product maps to the chart of `Y j` it was built from. -/
-def pairChartSnd {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+def pairChartSnd {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
     (smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j)
@@ -530,41 +537,41 @@ def pairChartSnd {i j : I} (V : SmallEtale B S hS (Yi i).1)
 
 /-- The chart of `Y i` obtained from the chart of the pairwise fibre product by the first
 projection. -/
-abbrev pairObjFst {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+abbrev pairObjFst {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
-      (smallEtalePostcomp B S hS (f j) (hf j)).obj V') : SmallEtale B S hS (Yi i).1 :=
+      (smallEtalePostcomp B S hS (f j) (hf j)).obj V') : SmallEtale B S hS (Yi i).obj :=
   (smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
     (isEtale_pairFst B S hS Yi f hf i j)).obj (pairChart B S hS Yi f hf V V' k)
 
 /-- The chart of `Y j` obtained from the chart of the pairwise fibre product by the second
 projection. -/
-abbrev pairObjSnd {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+abbrev pairObjSnd {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
-      (smallEtalePostcomp B S hS (f j) (hf j)).obj V') : SmallEtale B S hS (Yi j).1 :=
+      (smallEtalePostcomp B S hS (f j) (hf j)).obj V') : SmallEtale B S hS (Yi j).obj :=
   (smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j)
     (isEtale_pairSnd B S hS Yi f hf i j)).obj (pairChart B S hS Yi f hf V V' k)
 
 /-- The underlying morphism of the transport along an equality of charts. -/
-theorem eqToHom_hom_left {A₁ A₂ : SmallEtale B S hS X.1} (e : A₁ = A₂) :
+theorem eqToHom_hom_left {A₁ A₂ : SmallEtale B S hS X.obj} (e : A₁ = A₂) :
     (eqToHom e).hom.left =
-      eqToHom (congrArg (fun Z : SmallEtale B S hS X.1 => Z.1.left) e) := by
+      eqToHom (congrArg (fun Z : SmallEtale B S hS X.obj => Z.obj.left) e) := by
   subst e
   rfl
 
 /-- The underlying morphism of a transport along an equality of charts, followed by a morphism
 of charts. -/
-theorem eqToHom_comp_hom_left {A₁ A₂ A₃ : SmallEtale B S hS X.1} (e : A₁ = A₂) (c : A₂ ⟶ A₃) :
+theorem eqToHom_comp_hom_left {A₁ A₂ A₃ : SmallEtale B S hS X.obj} (e : A₁ = A₂) (c : A₂ ⟶ A₃) :
     (eqToHom e ≫ c).hom.left =
-      eqToHom (congrArg (fun Z : SmallEtale B S hS X.1 => Z.1.left) e) ≫ c.hom.left := by
+      eqToHom (congrArg (fun Z : SmallEtale B S hS X.obj => Z.obj.left) e) ≫ c.hom.left := by
   subst e
   rfl
 
 /-- The chart of `X` under the first projection and the one under the second projection, of the
 chart of the pairwise fibre product, are equal: the two composites to `X` agree. -/
-theorem postcomp_pairChart_eq {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem postcomp_pairChart_eq {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
     (smallEtalePostcomp B S hS (f i) (hf i)).obj
@@ -580,8 +587,8 @@ theorem postcomp_pairChart_eq {i j : I} (V : SmallEtale B S hS (Yi i).1)
 
 /-- The morphism of charts of `X` out of the chart of the pairwise fibre product factors the
 given morphism `k` in the two ways the two projections provide. -/
-theorem postcomp_pairChartFst_comp {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem postcomp_pairChartFst_comp {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
     (smallEtalePostcomp B S hS (f i) (hf i)).map (pairChartFst B S hS Yi f hf V V' k) ≫ k =
@@ -595,47 +602,48 @@ theorem postcomp_pairChartFst_comp {i j : I} (V : SmallEtale B S hS (Yi i).1)
 
 /-- The chart of `Y i` under the first projection of the chart of the pairwise fibre product is
 isomorphic to the chart it was built from, by the identity on underlying objects. -/
-instance isIso_pairChartFst {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+instance isIso_pairChartFst {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f i) (hf i)).obj V ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
     IsIso (pairChartFst B S hS Yi f hf V V' k) := by
-  refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 V.1.left)
+  refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 V.obj.left)
     (((congrArg (fun t => t ≫ (pairLift B S hS Yi f hf V V' k ≫
-          (pairFst B S hS Yi f i j).hom)) (yoneda.map_id V.1.left)).trans
+          (pairFst B S hS Yi f i j).hom)) (yoneda.map_id V.obj.left)).trans
         (Category.id_comp _)).trans (pairLift_fst B S hS Yi f hf V V' k))), ?_, ?_⟩ <;>
     apply ObjectProperty.hom_ext <;> apply CostructuredArrow.hom_ext <;>
     exact Category.id_comp _
 
 /-- Restriction of sections along an identity of charts is the identity. -/
-private theorem val_map_id_apply (M : Modules.{u, u} B S hS X.1 X.2) {V : SmallEtale B S hS X.1}
+private theorem val_map_id_apply (M : Modules.{u, u} B S hS X.obj
+    X.property) {V : SmallEtale B S hS X.obj}
     (t : M.val.obj (.op V)) : M.val.map (𝟙 (.op V)) t = t :=
   CategoryTheory.congr_fun (M.val.map_id (.op V)) t
 
 /-- Transport of sections along an equality of charts is restriction along the corresponding
 morphism. -/
-theorem val_map_eqToHom {V₁ V₂ : SmallEtale B S hS X.1} (e : V₁ = V₂)
-    (M : Modules.{u, u} B S hS X.1 X.2) (t : M.val.obj (.op V₁)) :
+theorem val_map_eqToHom {V₁ V₂ : SmallEtale B S hS X.obj} (e : V₁ = V₂)
+    (M : Modules.{u, u} B S hS X.obj X.property) (t : M.val.obj (.op V₁)) :
     M.val.map (eqToHom e.symm).op t =
-      eqToHom (congrArg (fun V : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op V)) e) t := by
+      eqToHom (congrArg (fun V : SmallEtale B S hS X.obj => M.val.presheaf.obj (.op V)) e) t := by
   subst e
   simp only [eqToHom_refl, op_id]
   exact val_map_id_apply B S hS M t
 
 /-- Transport of sections along an equality of charts undoes restriction along it. -/
-theorem val_map_eqToHom_eqToHom {V₁ V₂ : SmallEtale B S hS X.1} (e : V₁ = V₂)
-    (M : Modules.{u, u} B S hS X.1 X.2) (t : M.val.obj (.op V₂)) :
-    eqToHom (congrArg (fun V : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op V)) e)
+theorem val_map_eqToHom_eqToHom {V₁ V₂ : SmallEtale B S hS X.obj} (e : V₁ = V₂)
+    (M : Modules.{u, u} B S hS X.obj X.property) (t : M.val.obj (.op V₂)) :
+    eqToHom (congrArg (fun V : SmallEtale B S hS X.obj => M.val.presheaf.obj (.op V)) e)
         (M.val.map (eqToHom e).op t) = t := by
   subst e
   simp only [eqToHom_refl, op_id]
   exact val_map_id_apply B S hS M t
 
 /-- Restriction of sections along an equality of charts undoes the transport along it. -/
-theorem eqToHom_val_map_eqToHom {V₁ V₂ : SmallEtale B S hS X.1} (e : V₁ = V₂)
-    (M : Modules.{u, u} B S hS X.1 X.2) (t : M.val.obj (.op V₁)) :
+theorem eqToHom_val_map_eqToHom {V₁ V₂ : SmallEtale B S hS X.obj} (e : V₁ = V₂)
+    (M : Modules.{u, u} B S hS X.obj X.property) (t : M.val.obj (.op V₁)) :
     M.val.map (eqToHom e).op
-        (eqToHom (congrArg (fun V : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op V)) e) t) =
+        (eqToHom (congrArg (fun V : SmallEtale B S hS X.obj => M.val.presheaf.obj (.op V)) e) t) =
       t := by
   subst e
   simp only [eqToHom_refl, op_id]

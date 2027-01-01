@@ -101,12 +101,12 @@ points.** The field-valued point of the slice over `U` whose object is the base 
 through the image of `φ`, is sent to the chosen lift of `x` along that morphism, which receives
 a morphism from `p.obj` because the chosen arrow is strongly cartesian. -/
 theorem pointClass_mem_range_pointsMap_liftBased (U : BigFppfOver B S hS)
-    (x : 𝒳.val.p.Fiber U) (p : FieldValuedPoint B S hS 𝒳.val) (φ : p.obj ⟶ x.1) :
+    (x : 𝒳.val.p.Fiber U) (p : FieldValuedPoint B S hS 𝒳.val) (φ : p.obj ⟶ x.val) :
     pointClass B S hS 𝒳.val 𝒳.property p ∈
       Set.range (pointsMap B S hS (schemeFibredCategory B S hS U).val
         (schemeFibredCategory B S hS U).property 𝒳.property
         (Functor.TwoYoneda.liftBased 𝒳.val.p 𝒳.property U x)) := by
-  let f : p.base ⟶ U := eqToHom p.over.symm ≫ 𝒳.val.p.map φ ≫ eqToHom x.2
+  let f : p.base ⟶ U := eqToHom p.over.symm ≫ 𝒳.val.p.map φ ≫ eqToHom x.property
   let q : FieldValuedPoint B S hS (schemeFibredCategory B S hS U).val :=
     { carrier := p.carrier
       base := p.base
@@ -117,10 +117,10 @@ theorem pointClass_mem_range_pointsMap_liftBased (U : BigFppfOver B S hS)
   refine (pointsMap_class B S hS _ _ _ _ q).trans
     ((class_eq_class_iff_hasCommonExtension B S hS 𝒳.val 𝒳.property _ _).2 ?_)
   let L := Functor.TwoYoneda.chosenLift 𝒳.val.p 𝒳.property U x (Over.mk f)
-  have : 𝒳.val.p.IsHomLift (𝒳.val.p.map φ ≫ eqToHom x.2) φ :=
-    IsHomLift.of_fac _ _ φ rfl x.2 (by simp)
+  have : 𝒳.val.p.IsHomLift (𝒳.val.p.map φ ≫ eqToHom x.property) φ :=
+    IsHomLift.of_fac _ _ φ rfl x.property (by simp)
   let m : p.obj ⟶ L.y := Functor.IsStronglyCartesian.map 𝒳.val.p (Over.mk f).hom L.φ
-    (f' := 𝒳.val.p.map φ ≫ eqToHom x.2) (g := eqToHom p.over) (by simp [f]) φ
+    (f' := 𝒳.val.p.map φ ≫ eqToHom x.property) (g := eqToHom p.over) (by simp [f]) φ
   exact ⟨p, ⟨m⟩, ⟨𝟙 _⟩⟩
 
 /-- **The space of points is compact as soon as every field-valued point maps to one of finitely
@@ -130,7 +130,7 @@ many compact images, by `AlgebraicGeometry.Stack.isCompact_range_pointsMap_liftB
 theorem compactSpace_points_of_forall_exists_hom {ι : Type*} [Finite ι]
     (U : ι → BigFppfOver B S hS) [∀ i, CompactSpace ((BigFppfOver.toScheme B S hS).obj (U i))]
     (x : ∀ i, 𝒳.val.p.Fiber (U i))
-    (h : ∀ p : FieldValuedPoint B S hS 𝒳.val, ∃ i, Nonempty (p.obj ⟶ (x i).1)) :
+    (h : ∀ p : FieldValuedPoint B S hS 𝒳.val, ∃ i, Nonempty (p.obj ⟶ (x i).val)) :
     @CompactSpace (points B S hS 𝒳.val 𝒳.property) (pointTopology B S hS 𝒳) := by
   let := pointTopology B S hS 𝒳
   refine ⟨?_⟩

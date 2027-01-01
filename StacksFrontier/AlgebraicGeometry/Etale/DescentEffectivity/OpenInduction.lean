@@ -89,14 +89,14 @@ theorem qcSepEtaleEffective_of_exists_not_le (f : X ⟶ S) [Surjective f] [IsInt
     QcSepEtaleEffective f := by
   refine qcSepEtaleEffective_of_isEtaleEffective fun D hD hqc hsep ↦ ?_
   set G : Type u := {U : S.Opens // (D.baseDatum U).IsEtaleEffective}
-  set c : G → S.Opens := fun U ↦ U.1
+  set c : G → S.Opens := fun U ↦ U.val
   have hiSup : (D.baseDatum (⨆ U, c U)).IsEtaleEffective :=
-    D.isEtaleEffective_baseDatum_iSup c fun U ↦ U.2
+    D.isEtaleEffective_baseDatum_iSup c fun U ↦ U.property
   have htop : (⨆ U, c U) = ⊤ := by
     by_contra hne
     obtain ⟨T, hT, hTle⟩ := H D hD hqc hsep _ hiSup hne
     exact hTle (le_iSup c (⟨T, hT⟩ : G))
-  exact DescentDatum.isEtaleEffective_of_isOpenCover D c htop (fun U ↦ U.2)
+  exact DescentDatum.isEtaleEffective_of_isOpenCover D c htop (fun U ↦ U.property)
     (fun U U' ↦ fullyFaithful_etaleDescentFunctor_baseChange_of_isIntegralHom f (c U ⊓ c U').ι)
     (fun U U' U'' ↦ (fullyFaithful_etaleDescentFunctor_baseChange_of_isIntegralHom f
       (c U ⊓ c U' ⊓ c U'').ι).faithful)

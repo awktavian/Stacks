@@ -124,12 +124,12 @@ theorem isLocalization_atPrime_map_of_le (hqp : q ≤ p) (S T : Type*) [CommRing
     obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.surj p.primeCompl (z : S)
     refine ⟨algebraMap R S s, a, ?_, by rw [← hs, mul_comm]⟩
     intro hmemq
-    refine z.2 ?_
+    refine z.property ?_
     have hmul : algebraMap R S s * (z : S) ∈ Ideal.map (algebraMap R S) q := by
       rw [mul_comm, hs]
       exact Ideal.mem_map_of_mem _ hmemq
     exact (‹(Ideal.map (algebraMap R S) q).IsPrime›.mem_or_mem hmul).resolve_left
-      (hnotmem s (hpq s.2))
+      (hnotmem s (hpq s.property))
 
 /-- `IsLocalization.AtPrime` transported along an equality of primes. The two sides carry
 different `Ideal.IsPrime` instance arguments, so `rw` cannot do this: its motive is not type
@@ -153,7 +153,7 @@ theorem isLocalization_atPrime_stalk_of_specializes {X : Scheme.{u}} {x y : X} (
       ((IsLocalRing.maximalIdeal (X.presheaf.stalk y)).under (X.presheaf.stalk x)) := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  have hyU : y ∈ U := h.mem_open U.2 hxU
+  have hyU : y ∈ U := h.mem_open U.is_open' hxU
   let xU : U := ⟨x, hxU⟩
   let yU : U := ⟨y, hyU⟩
   let S := X.presheaf.stalk x

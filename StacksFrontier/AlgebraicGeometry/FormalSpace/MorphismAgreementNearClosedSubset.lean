@@ -156,7 +156,7 @@ theorem eq_of_completion_eq_of_closed_meets
       rw [heq']
       infer_instance
     let Zo : BigFppfOver B S hS := BigFppfOver.mk B S hS
-      (B.contains_of_mono (Stacks.Thickenings.nthOrderToBase i n) V.left.2)
+      (B.contains_of_mono (Stacks.Thickenings.nthOrderToBase i n) V.left.property)
       (Stacks.Thickenings.nthOrderToBase i n ≫ B.inclusion.map V.hom)
     let z : Zo ⟶ V := Over.homMk (ObjectProperty.homMk (Stacks.Thickenings.nthOrderToBase i n))
       (by apply ObjectProperty.hom_ext; rfl)
@@ -191,7 +191,7 @@ theorem eq_of_completion_eq_of_closed_meets
       · rw [hex, ← hzz]
         exact ⟨zz, rfl⟩
     obtain ⟨U, -, hxU, hUet⟩ := exists_isAffineOpen_etale_comp_ι_of_etaleAt _ x hetx
-    let O : BigFppfOver B S hS := BigFppfOver.mk B S hS (B.contains_of_mono U.ι E.left.2)
+    let O : BigFppfOver B S hS := BigFppfOver.mk B S hS (B.contains_of_mono U.ι E.left.property)
       (U.ι ≫ B.inclusion.map E.hom)
     let k : O ⟶ E := Over.homMk (ObjectProperty.homMk U.ι) (by apply ObjectProperty.hom_ext; rfl)
     have hk : (BigFppfOver.toScheme B S hS).map k = U.ι := rfl

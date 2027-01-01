@@ -113,7 +113,7 @@ theorem componentPushforwardCoeff_eq_apply_closureImage
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hdimZ : deltaDimension D sX Z = n - 1) :
     data.toEtaleComponentDivisorData.componentPushforwardCoeff Z =
-      (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).1
+      (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).val
         (Z.closureImage D.site D.base D.base_mem hY.1
           (D.isDecentSpace_of_isGood sY hY) f) := by
   classical
@@ -155,18 +155,18 @@ theorem componentPushforwardCoeff_eq_apply_closureImage
     D.base_mem X hX.1 ξ
   set W : SmallEtale D.site D.base D.base_mem X := ⟨CostructuredArrow.mk b, hbet⟩ with hWdef
   have : IsAffine (chartScheme W) := hWaff
-  have : IsAffine W.obj.left.left.1 := hWaff
+  have : IsAffine W.obj.left.left.obj := hWaff
   have hNW : IsLocallyNoetherian (chartScheme W) :=
     isLocallyNoetherian_chartScheme_of_isGood D sX hX W
-  have : IsLocallyNoetherian W.obj.left.left.1 := hNW
+  have : IsLocallyNoetherian W.obj.left.left.obj := hNW
   have hredY : IsReduced
       (chartScheme (etaleChartComp D.site D.base D.base_mem hetale W)) :=
     isReduced_chartScheme_of_isIntegralSpace hY.1 hintY _
-  have : IsReduced W.obj.left.left.1 := hredY
-  have : IsAffine (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.1 := hWaff
-  have : IsReduced (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.1 := hredY
+  have : IsReduced W.obj.left.left.obj := hredY
+  have : IsAffine (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.obj := hWaff
+  have : IsReduced (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.obj := hredY
   have : IsLocallyNoetherian
-      (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.1 := hNW
+      (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.obj := hNW
   -- the point of the chart over `ξ`
   set w : chartScheme W := pointsEquivScheme D.site D.base D.base_mem Wobj w0 with hwdef
   have hw : chartSchemeToPoints D.site D.base D.base_mem X W w = ξ := by
@@ -184,13 +184,13 @@ theorem componentPushforwardCoeff_eq_apply_closureImage
       (etaleChartComp D.site D.base D.base_mem hetale W) w hZ'chart
   -- the subspace of each component through `ξ` whose image is `Z`
   have hex : ∀ V : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-      ξ ∈ subspacePointSet D.site D.base D.base_mem X V.1.subspace →
-      ∃ Z'' : IntegralClosedSubspace D.site D.base D.base_mem V.1.subspace.toFunctor,
+      ξ ∈ subspacePointSet D.site D.base D.base_mem X V.val.subspace →
+      ∃ Z'' : IntegralClosedSubspace D.site D.base D.base_mem V.val.subspace.toFunctor,
         IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
-          V.1.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.1.isClosedSubspace.2
+          V.val.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.val.isClosedSubspace.2
           Z'' = Z := fun V hV =>
     IntegralClosedSubspace.exists_pushforward_eq_of_ambientGenericPoint_mem D.site D.base
-      D.base_mem hX.1 (D.isDecentSpace_of_isGood sX hX) V.1 Z hV
+      D.base_mem hX.1 (D.isDecentSpace_of_isGood sX hX) V.val Z hV
   rw [data.componentPushforwardCoeff_eq_ord_of_chart Z hdimZ
     (fun V hV => (hex V hV).choose) (fun V hV => (hex V hV).choose_spec) W w hw Z' hZ'chart]
   -- the coefficient of `div_Y(g)` at the image
@@ -244,11 +244,11 @@ theorem componentDivisorLocallyFinite_of_isGood (D : BaseSpaceDimensionSituation
     (hintY : IsIntegralSpace D.site D.base D.base_mem Y)
     (g : rationalFunctions D.site D.base D.base_mem hY.1) (hg : IsUnit g) :
     ComponentDivisorLocallyFinite D sX hX sY hY hetale hintY g hg := fun W => by
-  have hW := isGood_integralClosedSubspace D sX hX W.1
-  exact ordRationalFunction_mem_weilDivisor D.site D.base D.base_mem hW.1 W.1.isIntegralSpace
-    (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D (W.1.subspace.ι ≫ sX) hW)
-    (Units.map (rationalFunctionMap D.site D.base D.base_mem hW.1 hY.1 W.1.isIntegralSpace hintY
-      (W.1.subspace.ι ≫ f)
+  have hW := isGood_integralClosedSubspace D sX hX W.val
+  exact ordRationalFunction_mem_weilDivisor D.site D.base D.base_mem hW.1 W.val.isIntegralSpace
+    (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D (W.val.subspace.ι ≫ sX) hW)
+    (Units.map (rationalFunctionMap D.site D.base D.base_mem hW.1 hY.1 W.val.isIntegralSpace hintY
+      (W.val.subspace.ι ≫ f)
       (pointsMap_genericPoint_eq_genericPoint_irreducibleComponentSubspace D sX hX sY hY hetale
         hintY W)).toMonoidHom hg.unit)
 
@@ -289,7 +289,8 @@ theorem etalePullbackPrincipalDivisorCycle_apply_eq_componentPushforwardCoeff_of
     (hnY : deltaDimensionClosed D sY hY Set.univ isClosed_univ = (n : EInt))
     (hfin : ComponentDivisorLocallyFinite D sX hX sY hY hetale hintY g hg)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg hfinY hnY).1 Z =
+    (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg hfinY
+        hnY).val Z =
       (etaleComponentDivisorData D sX hX sY hY f hbase hetale hintY n hnY g hg
         hfin).toEtaleComponentDivisorData.componentPushforwardCoeff Z :=
   (etalePullback_principalDivisorCycle_eq_sum_components_iff_eq_ord_closureImage D sX hX sY hY
@@ -360,7 +361,7 @@ theorem etalePullbackPrincipalDivisorCycle_apply_eq_componentPushforwardCoeff
     (hnY : deltaDimensionClosed D sY hY Set.univ isClosed_univ = (n : EInt))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg
-        (targetDivisorLocallyFinite_of_isGood D sY hY hintY g hg) hnY).1 Z =
+        (targetDivisorLocallyFinite_of_isGood D sY hY hintY g hg) hnY).val Z =
       (etaleComponentDivisorData D sX hX sY hY f hbase hetale hintY n hnY g hg
         (componentDivisorLocallyFinite_of_isGood D sX hX sY hY hetale hintY g
           hg)).toEtaleComponentDivisorData.componentPushforwardCoeff Z :=

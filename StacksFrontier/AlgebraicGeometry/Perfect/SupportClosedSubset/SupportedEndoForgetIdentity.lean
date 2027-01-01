@@ -53,6 +53,10 @@ morphism `t₂` common to both is pinned down by `hM` and appears in `hnat2` onl
 * [Stacks Project, Tag 0G85](https://stacks.math.columbia.edu/tag/0G85)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -174,9 +178,9 @@ theorem unitIdentity
   let := abelianClosedPushforward_preservesFiniteColimits X T hT
   let : PreservesFiniteColimits (abelianPushforward (closedSubsetInclusion X T)) :=
     abelianClosedPushforward_preservesFiniteColimits X T hT
-  rw [derivedSupportedPushforwardSplit_hom_app, supportedSheafForgetUnit_app,
-    abelianSupportedEndoForgetUnit_app, derivedAbelianSupportedPushforwardUnit_app_forget]
-  simp only [CategoryTheory.Functor.map_comp, Category.assoc]
+  simp only [derivedSupportedPushforwardSplit_hom_app, supportedSheafForgetUnit_app,
+    abelianSupportedEndoForgetUnit_app, derivedAbelianSupportedPushforwardUnit_app_forget,
+    CategoryTheory.Functor.map_comp, Category.assoc]
   exact unitIdentity_normalized X T hT K
 
 /-- For a closed subset `T` of a ringed space `X`, the comparison

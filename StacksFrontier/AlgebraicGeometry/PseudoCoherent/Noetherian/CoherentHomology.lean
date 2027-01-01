@@ -138,16 +138,16 @@ public theorem isPseudoCoherentFrom_iff_coherent_homology (X : Scheme.{u}) [IsNo
     (E : (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherent X.ringCatSheaf)).FullSubcategory)
     (m : ℤ) :
-    RingedSpace.IsPseudoCoherentFrom (X := X.toRingedSpace) E.1 m ↔
+    RingedSpace.IsPseudoCoherentFrom (X := X.toRingedSpace) E.obj m ↔
       ((∀ i : ℤ, m ≤ i →
-          ((DerivedCategory.homologyFunctor X.Modules i).obj E.1).IsCoherent) ∧
-        DerivedCategoryB.IsBoundedAbove E.1) := by
+          ((DerivedCategory.homologyFunctor X.Modules i).obj E.obj).IsCoherent) ∧
+        DerivedCategoryB.IsBoundedAbove E.obj) := by
   refine ⟨fun hE => ⟨fun i hi =>
-    isCoherent_homology_of_isPseudoCoherentFrom X E.1 m E.property hE i hi,
-      isBoundedAbove_of_isPseudoCoherentFrom X E.1 m hE⟩, ?_⟩
+    isCoherent_homology_of_isPseudoCoherentFrom X E.obj m E.property hE i hi,
+      isBoundedAbove_of_isPseudoCoherentFrom X E.obj m hE⟩, ?_⟩
   rintro ⟨hcoh, b, hb⟩
-  exact RingedSpace.isPseudoCoherentFrom_of_isLE_homology (X := X.toRingedSpace) E.1 m b
-    ((DerivedCategory.isLE_iff E.1 b).mpr fun j hj => hb j hj) fun i hi =>
+  exact RingedSpace.isPseudoCoherentFrom_of_isLE_homology (X := X.toRingedSpace) E.obj m b
+    ((DerivedCategory.isLE_iff E.obj b).mpr fun j hj => hb j hj) fun i hi =>
       isPseudoCoherentFrom_singleFunctor_zero_of_isCoherent X _
         (hcoh i hi).stacksIsCoherent (m - i)
 
@@ -159,17 +159,17 @@ public theorem isPseudoCoherent_iff_boundedAbove_coherent_homology (X : Scheme.{
     [IsNoetherian X]
     (E : (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherent X.ringCatSheaf)).FullSubcategory) :
-    RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E.1 ↔
-      (DerivedCategoryB.IsBoundedAbove E.1 ∧
+    RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E.obj ↔
+      (DerivedCategoryB.IsBoundedAbove E.obj ∧
         ∀ i : ℤ,
-          ((DerivedCategory.homologyFunctor X.Modules i).obj E.1).IsCoherent) := by
+          ((DerivedCategory.homologyFunctor X.Modules i).obj E.obj).IsCoherent) := by
   refine ⟨fun h => ⟨((isPseudoCoherentFrom_iff_coherent_homology X E 0).1
     (h.isPseudoCoherentFrom 0)).2, fun i => ((isPseudoCoherentFrom_iff_coherent_homology X E i).1
       (h.isPseudoCoherentFrom i)).1 i le_rfl⟩, ?_⟩
   rintro ⟨hb, hcoh⟩
   obtain ⟨K, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage
-    (F := DerivedCategory.Q (C := OXMod.{u, u} X.toRingedSpace)) E.1
-  exact ⟨K, fun m => RingedSpace.isPseudoCoherentComplexFrom_of_iso E.1 m
+    (F := DerivedCategory.Q (C := OXMod.{u, u} X.toRingedSpace)) E.obj
+  exact ⟨K, fun m => RingedSpace.isPseudoCoherentComplexFrom_of_iso E.obj m
     ((isPseudoCoherentFrom_iff_coherent_homology X E m).2 ⟨fun i _ => hcoh i, hb⟩) K e, ⟨e⟩⟩
 
 end AlgebraicGeometry

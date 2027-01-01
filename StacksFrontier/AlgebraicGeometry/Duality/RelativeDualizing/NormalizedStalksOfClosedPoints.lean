@@ -227,7 +227,7 @@ theorem topologicalKrullDim_supp_homology_le_of_associatedShiftFunction_eq_zero
       exact (not_nontrivial_iff_subsingleton.mpr hsub) hnt
     rw [hsupp]
     have : IsEmpty (TopologicalSpace.IrreducibleCloseds ((∅ : Set X))) :=
-      ⟨fun Z => by obtain ⟨z, -⟩ := Z.isIrreducible.nonempty; exact z.2.elim⟩
+      ⟨fun Z => by obtain ⟨z, -⟩ := Z.isIrreducible.nonempty; exact z.property.elim⟩
     rw [topologicalKrullDim, Order.krullDim_eq_bot]
     exact bot_le
   · have hmem := mem_Icc_of_not_isZero_homology_of_associatedShiftFunction_eq_zero hK h0 i hzero
@@ -267,7 +267,7 @@ theorem isMaximal_primeIdealOf_of_isClosed {X : Scheme.{u}} {U : X.Opens} (hU : 
   rw [← PrimeSpectrum.isClosed_singleton_iff_isMaximal]
   have heq : (hU.fromSpec : Spec Γ(X, U) → X) ⁻¹' {x} = {hU.primeIdealOf ⟨x, hx⟩} := by
     ext q
-    show hU.fromSpec q = x ↔ q = hU.primeIdealOf ⟨x, hx⟩
+    change hU.fromSpec q = x ↔ q = hU.primeIdealOf ⟨x, hx⟩
     refine ⟨fun h => hU.fromSpec.isOpenEmbedding.injective
       (by rw [h, hU.fromSpec_primeIdealOf]), ?_⟩
     rintro rfl
@@ -390,7 +390,7 @@ theorem exists_nontrivial_stalk_homology_iff_depth_le {X : Scheme.{u}} [IsNoethe
     have hm : (-j).toNat ∈ {i : ℕ | Nontrivial
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} (X.presheaf.stalk x)) (-(i : ℤ))).obj
           L)} := by
-      show Nontrivial (standardHomology L _)
+      change Nontrivial (standardHomology L _)
       rw [Int.toNat_of_nonneg (by omega), neg_neg]
       exact (hnt j).mp hj
     have := hleast.2 hm

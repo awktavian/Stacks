@@ -64,15 +64,15 @@ abbrev overPresieveOn (Y : Over S) {ι : Type*} {U : ι → Scheme.{u}} (u : ∀
 `AlgebraicGeometry.Scheme.isoSpec` followed by the inclusion, is a jointly surjective family of
 open immersions. -/
 lemma ofArrows_affineOpens_mem_zariskiPrecoverage (X : Scheme.{u}) :
-    Presieve.ofArrows (fun V : X.affineOpens ↦ Spec Γ(V.1.toScheme, ⊤))
-      (fun V ↦ V.1.toScheme.isoSpec.inv ≫ V.1.ι) ∈ Scheme.zariskiPrecoverage.{u} X := by
+    Presieve.ofArrows (fun V : X.affineOpens ↦ Spec Γ(V.val.toScheme, ⊤))
+      (fun V ↦ V.val.toScheme.isoSpec.inv ≫ V.val.ι) ∈ Scheme.zariskiPrecoverage.{u} X := by
   rw [Scheme.ofArrows_mem_precoverage_iff]
   refine ⟨fun x ↦ ?_, fun V ↦ inferInstance⟩
   have hx : x ∈ (⊤ : X.Opens) := trivial
   rw [← iSup_affineOpens_eq_top X] at hx
   obtain ⟨V, hV⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
-  obtain ⟨y, hy⟩ : x ∈ Set.range V.1.ι.base := by rw [V.1.range_ι]; exact hV
-  refine ⟨V, V.1.toScheme.isoSpec.hom.base y, ?_⟩
+  obtain ⟨y, hy⟩ : x ∈ Set.range V.val.ι.base := by rw [V.val.range_ι]; exact hV
+  refine ⟨V, V.val.toScheme.isoSpec.hom.base y, ?_⟩
   simpa [Scheme.Hom.comp_apply] using hy
 
 /-- The open immersion of the `k`-th factor of a finite product of affine schemes, as the
@@ -158,13 +158,13 @@ theorem isSeparatedFor_presheafHom_fpqc (M N : S.Modules)
     exists_standardFpqcCovering_over_affineOpen ⟨ι, U, u⟩ hu V
   have key := isSeparatedFor_presheafHom_standardAffine_over
     (B := fun j ↦ Γ(Spec (A j), ⊤)) (piAppTopHom g) hff
-    ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ T.hom) M N
+    ((V.val.toScheme.isoSpec.inv ≫ V.val.ι) ≫ T.hom) M N
   refine ⟨_, key, ?_⟩
   rintro _ _ ⟨k⟩
   refine ⟨_, ?_, _, Presieve.ofArrows.mk (a k), ?_⟩
   · refine Over.homMk ((Spec (A k)).isoSpec.inv ≫ t k) ?_
     simp only [Over.mk_hom, Category.assoc, specPiEval_comp_specMap_piAppTopHom_assoc]
-    rw [← Category.assoc (g k) V.1.ι T.hom, ← hcomm k]
+    rw [← Category.assoc (g k) V.val.ι T.hom, ← hcomm k]
     simp
   · apply Over.OverMorphism.ext
     rw [Over.comp_left, Over.comp_left]
@@ -264,24 +264,24 @@ theorem isSheafFor_presheafHom_fpqc (M N : S.Modules)
       (⟨ι, X, f⟩ : PreZeroHypercover S) hf V
   refine (Presieve.isSheafFor_iff_generate (overPresieve f)).mpr
     (Presieve.isSheafFor_of_bindArrows
-      (fun V : S.affineOpens ↦ (Over.homMk (V.1.toScheme.isoSpec.inv ≫ V.1.ι) :
-        Over.mk ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom) ⟶ Over.mk (𝟙 S)))
+      (fun V : S.affineOpens ↦ (Over.homMk (V.val.toScheme.isoSpec.inv ≫ V.val.ι) :
+        Over.mk ((V.val.toScheme.isoSpec.inv ≫ V.val.ι) ≫ (Over.mk (𝟙 S)).hom) ⟶ Over.mk (𝟙 S)))
       (fun V ↦ Presieve.bindArrows
         (fun _ : PUnit.{1} ↦ (Over.homMk (Spec.map (piAppTopHom (g V))) :
           Over.mk (Spec.map (piAppTopHom (g V)) ≫
-            (Over.mk ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom)).hom) ⟶
-            Over.mk ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom)))
+            (Over.mk ((V.val.toScheme.isoSpec.inv ≫ V.val.ι) ≫ (Over.mk (𝟙 S)).hom)).hom) ⟶
+            Over.mk ((V.val.toScheme.isoSpec.inv ≫ V.val.ι) ≫ (Over.mk (𝟙 S)).hom)))
         (fun _ ↦ overPresieveOn
           (Over.mk (Spec.map (piAppTopHom (g V)) ≫
-            (Over.mk ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom)).hom))
+            (Over.mk ((V.val.toScheme.isoSpec.inv ≫ V.val.ι) ≫ (Over.mk (𝟙 S)).hom)).hom))
           (specPiEval (fun j ↦ Γ(Spec (A V j), ⊤)))))
       _ ?_ ?_ ?_ ?_ ?_)
   · exact isSheafFor_presheafHom_zariski_over M N (Over.mk (𝟙 S))
-      (fun V : S.affineOpens ↦ V.1.toScheme.isoSpec.inv ≫ V.1.ι)
+      (fun V : S.affineOpens ↦ V.val.toScheme.isoSpec.inv ≫ V.val.ι)
       (ofArrows_affineOpens_mem_zariskiPrecoverage S)
   · exact fun V ↦ isSheafFor_presheafHom_standardAffine_over (fun j ↦ Γ(Spec (A V j), ⊤))
       (piAppTopHom (g V)) (hff V)
-      ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom) M N
+      ((V.val.toScheme.isoSpec.inv ≫ V.val.ι) ≫ (Over.mk (𝟙 S)).hom) M N
   · rintro Z q ⟨V, -, ⟨-, -, ⟨k⟩, rfl⟩, rfl⟩
     refine ⟨Over.mk (f (aa V k)), ?_, Over.homMk (f (aa V k)),
       Presieve.ofArrows.mk (aa V k), ?_⟩
@@ -308,7 +308,7 @@ theorem isSheafFor_presheafHom_fpqc (M N : S.Modules)
     refine exists_isSeparatedFor_factorsThruAlong_fpqc M N _
       (fun q : Σ V : S.affineOpens, Σ _ : PUnit.{1}, Fin (n V) ↦
         (specPiEval (fun j ↦ Γ(Spec (A q.1 j), ⊤)) q.2.2 ≫
-          Spec.map (piAppTopHom (g q.1))) ≫ (q.1.1.toScheme.isoSpec.inv ≫ q.1.1.ι)) ?_ ?_ h
+          Spec.map (piAppTopHom (g q.1))) ≫ (q.1.val.toScheme.isoSpec.inv ≫ q.1.val.ι)) ?_ ?_ h
     · exact Precoverage.comp_mem_coverings _
         (Scheme.zariskiPrecoverage_le_fpqcPrecoverage _
           (ofArrows_affineOpens_mem_zariskiPrecoverage S)) _

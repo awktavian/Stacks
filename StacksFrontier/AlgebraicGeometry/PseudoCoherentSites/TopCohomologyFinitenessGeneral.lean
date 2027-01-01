@@ -75,14 +75,14 @@ theorem isFiniteType_homology_general (X : RingedSite.{u, v, w})
     exists_local_strictlyPerfect_approximation_boundedAbove_general X K m m le_rfl hK hvanish
   choose S hScov hS using hlocal
   let I := {V : X.C // ∃ U : X.C, ∃ f : V ⟶ U, S U f}
-  let V (i : I) := i.1
+  let V (i : I) := i.val
   have hcover : X.J.CoversTop V := fun U =>
     X.J.superset_covering
       ((Sieve.generate_le_iff _ _).2 fun Z f hf => ⟨⟨Z, U, f, hf⟩, ⟨𝟙 Z⟩⟩) (hScov U)
   have hgen : ∀ i : I, ∃ σ : (H.over (V i)).GeneratingSections, σ.IsFiniteType := by
     intro i
-    let W := i.1
-    obtain ⟨U, f, hf⟩ := i.2
+    let W := i.val
+    obtain ⟨U, f, hf⟩ := i.property
     obtain ⟨P, hP, hbound, α, _, hepi⟩ := hS U f hf
     have : HasSheafify (X.J.over W) AddCommGrpCat.{w} := inferInstance
     have : (X.J.over W).WEqualsLocallyBijective AddCommGrpCat.{w} := inferInstance

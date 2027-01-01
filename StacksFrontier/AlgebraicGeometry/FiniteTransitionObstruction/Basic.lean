@@ -80,7 +80,7 @@ theorem countable_closure_empty {F : Type w} [Ring F] :
   refine Function.Surjective.countable (f := fun n : ℤ => (⟨(n : F), ?_⟩ : (⊥ : Subring F))) ?_
   · exact Subring.mem_bot.mpr ⟨n, rfl⟩
   · intro y
-    obtain ⟨n, hn⟩ := Subring.mem_bot.mp y.2
+    obtain ⟨n, hn⟩ := Subring.mem_bot.mp y.property
     exact ⟨n, Subtype.ext hn⟩
 
 /-- **A field integral over a countable subring is small.**  If every element of a field `F` is

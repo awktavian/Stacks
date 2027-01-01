@@ -251,7 +251,7 @@ theorem eq_of_specializes_of_subsingleton_of_isLocallyQuasiFinite
   have hι : AlgebraicGeometry.IsClosedImmersion (Z.fromSpecResidueField z₀) :=
     isClosed_singleton_iff_isClosedImmersion.mp hz₀
   have hκ : B.Contains (Spec (.of (Z.residueField z₀))) :=
-    BigFppfSite.residueField_spec_contains B E.left.2 z₀
+    BigFppfSite.residueField_spec_contains B E.left.property z₀
   let ι : Spec (.of (Z.residueField z₀)) ⟶ Z := Z.fromSpecResidueField z₀
   let toBaseκ : Spec (.of (Z.residueField z₀)) ⟶ S := ι ≫ B.inclusion.map E.hom
   let K : BigFppfOver B S hS := Over.mk (⟨toBaseκ⟩ : B.obj hκ ⟶ B.obj hS)
@@ -358,7 +358,8 @@ theorem pointsMap_eq_of_specializes_of_isLocallyQuasiFinite
     exact hsp.eq
   -- The spectrum of the local ring at the generic point.
   let ν := X.fromSpecStalk η
-  have hc : B.Contains (Spec (X.presheaf.stalk η)) := BigFppfSite.contains_of_mono B ν V.left.2
+  have hc : B.Contains (Spec (X.presheaf.stalk η)) :=
+    BigFppfSite.contains_of_mono B ν V.left.property
   let ν₀ : B.obj hc ⟶ V.left := B.inclusion.preimage ν
   have hν₀ : B.inclusion.map ν₀ = ν := B.inclusion.map_preimage (X := B.obj hc) (Y := V.left) ν
   let E : BigFppfOver B S hS := Over.mk (ν₀ ≫ V.hom)
@@ -368,7 +369,7 @@ theorem pointsMap_eq_of_specializes_of_isLocallyQuasiFinite
     have hz := Set.mem_range_self (f := ν) z
     rw [Scheme.range_fromSpecStalk] at hz
     exact hz)
-  haveI : Subsingleton ((BigFppfOver.toScheme B S hS).obj E) :=
+  have : Subsingleton ((BigFppfOver.toScheme B S hS).obj E) :=
     ⟨fun z₁ z₂ => ν.isEmbedding.injective ((hνη z₁).trans (hνη z₂).symm)⟩
   have hjflat : Flat ((BigFppfOver.toScheme B S hS).map j) := by
     rw [hj]
@@ -401,7 +402,7 @@ theorem pointsMap_eq_of_specializes_of_isLocallyQuasiFinite
   obtain ⟨qq, hq1, hq2⟩ := exists_point_of_isTwoFibreProduct B S hS Q hQ uS p hp1.symm
   obtain ⟨U'', c, hcSm, hcSurj⟩ := Stack.exists_smooth_surjective_schemeStack.{u, w} B S hS Q.pt
   obtain ⟨wS, hwS⟩ := hcSurj qq
-  haveI hgflat : Flat ((BigFppfOver.toScheme B S hS).map (Stack.siteMap B S hS (c ≫ Q.fst))) :=
+  have hgflat : Flat ((BigFppfOver.toScheme B S hS).map (Stack.siteMap B S hS (c ≫ Q.fst))) :=
     Stack.flat_siteMap_of_isFlat B S hS _
       (isFlat_comp B S hS c Q.fst (isFlat_of_isSmooth B S hS c hcSm) hQflat)
   have hgw : (BigFppfOver.toScheme B S hS).map (Stack.siteMap B S hS (c ≫ Q.fst))
@@ -463,10 +464,10 @@ theorem discreteTopology_points_of_isLocallyQuasiFinite_over_field
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
           (isLocallyOfFinitePresentation_of_isSmooth B S hS a haSm))
         (isLocallyOfFiniteType_comp B S hS h q hh.2.1 hq.2.1))
-  haveI : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj
+  have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj
       (Over.mk (⟨toBase⟩ : B.obj hk ⟶ B.obj hS))) :=
     inferInstanceAs (IsLocallyNoetherian (Spec (.of k)))
-  haveI : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
+  have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
     LocallyOfFiniteType.isLocallyNoetherian
       ((BigFppfOver.toScheme B S hS).map (Stack.siteMap B S hS (a ≫ h ≫ q)))
   have hopen : IsOpenMap π :=

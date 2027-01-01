@@ -9,7 +9,8 @@ public import StacksFrontier.AlgebraicGeometry.Adequate.AdequateModules.Associat
 
 Over an affine base `Spec A`, the sections `C ↦ Γ(Spec C, f_C^*𝓖)` of a quasi-coherent module
 `𝓖`, defined by `Stacks.Adequate.affineSectionsFunctor` over the `A`-algebras of a chosen big
-site, extend to an adequate `AdequateFunctor.ModuleValuedFunctor` on all `A`-algebras.
+site, extend to an adequate `PresheafOfModules (AdequateFunctor.algebraRingDiagram A)` on all
+`A`-algebras.
 
 The construction sends `𝓖` to the module extension `C ↦ C ⊗_A 𝓖ᵃ(Spec A)` of its module of
 sections over the base affine. A module extension is adequate,
@@ -25,7 +26,7 @@ associated module.
   `𝓖 ↦ Γ(Spec A, 𝓖)`.
 * `Stacks.Adequate.BigSite.qcohAllAlgebraSections` — **the sections construction on all
   `A`-algebras**: `𝓖 ↦ (C ↦ C ⊗_A 𝓖ᵃ(Spec A))`, a functor from the quasi-coherent
-  `𝒪_{Spec A}`-modules to `AdequateFunctor.ModuleValuedFunctor`.
+  `𝒪_{Spec A}`-modules to `PresheafOfModules (AdequateFunctor.algebraRingDiagram A)`.
 
 ## Main results
 
@@ -132,7 +133,7 @@ public noncomputable abbrev BigSite.qcohAffineBaseSections :
 `C ↦ C ⊗_A 𝓖ᵃ(Spec A)` of its module of sections over the base affine. -/
 public noncomputable def BigSite.qcohAllAlgebraSections :
     (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf).FullSubcategory ⥤
-      AdequateFunctor.ModuleValuedFunctor.{u, u} ↥A :=
+      PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} ↥A) :=
   BigSite.qcohAffineBaseSections B hS ⋙ AdequateFunctor.moduleExtensionFunctor.{u, u} ↥A
 
 /-- The sections construction on all `A`-algebras is adequate. -/

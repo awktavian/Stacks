@@ -76,7 +76,7 @@ theorem cocone_ι_app_zero_app (D : X.Opens) (a : Γ(X, D)) :
       (sectionIsomorphismOpen X F s).ι.app D a := by
   rw [reflexivePowerSystemPushforwardCocone_ι_app_eq_unit_comp,
     restrictReflexivePowerUnitIso_zero_hom]
-  show ((sectionIsomorphismOpen X F s).ι.appIso
+  change ((sectionIsomorphismOpen X F s).ι.appIso
       ((sectionIsomorphismOpen X F s).ι ⁻¹ᵁ D)).hom.hom
       ((X.presheaf.map
         (homOfLE ((sectionIsomorphismOpen X F s).ι.image_preimage_le D)).op).hom a) =
@@ -152,7 +152,7 @@ theorem cocone_ι_app_app_eq_zero (hF : IsReflexive F) (hU : genericPoint X ∈
           (homOfLE ((sectionIsomorphismOpen X F s).ι.image_preimage_le W)).op η))
       (restrictReflexivePowerUnitIso F s n).hom_inv_id
     refine hback.symm.trans ?_
-    show ((restrictReflexivePowerUnitIso F s n).inv.val.app
+    change ((restrictReflexivePowerUnitIso F s n).inv.val.app
       (op ((sectionIsomorphismOpen X F s).ι ⁻¹ᵁ W))).hom
         (((restrictReflexivePowerUnitIso F s n).hom.val.app
           (op ((sectionIsomorphismOpen X F s).ι ⁻¹ᵁ W))).hom _) = 0
@@ -230,14 +230,14 @@ theorem isCompact_inf_of_isAffineOpen (V W : X.Opens) (hW : IsAffineOpen W) :
   have : IsNoetherianRing Γ(X, W) := IsLocallyNoetherian.component_noetherian ⟨W, hW⟩
   have hN := noetherianSpace_of_isAffineOpen W hW
   have h := (@NoetherianSpace.isCompact _ _ hN ((Subtype.val : W → X) ⁻¹' (V : Set X))).image
-    continuous_subtype_val
+    continuous_subtypeVal
   have hset : ((V ⊓ W : X.Opens) : Set X) =
       Subtype.val '' ((Subtype.val : W → X) ⁻¹' (V : Set X)) := by
     ext z
     simp only [Opens.coe_inf, Set.mem_inter_iff, Set.mem_image, Set.mem_preimage]
     exact ⟨fun hz => ⟨⟨z, hz.2⟩, hz.1, rfl⟩, fun hz => by
       obtain ⟨w, hwV, rfl⟩ := hz
-      exact ⟨hwV, w.2⟩⟩
+      exact ⟨hwV, w.property⟩⟩
   rwa [hset]
 
 /-- **Local gluing over `V ⊓ W`**: for an affine open `W` and an open `V` whose points have
@@ -255,7 +255,7 @@ private theorem exists_leg_app_inf_eq_of_isAffineOpen (hF : IsReflexive F)
         (pushforwardUnit (sectionIsomorphismOpen X F s)).presheaf.map
           (homOfLE (inf_le_right : V ⊓ W ≤ W)).op ξ := by
   choose D hDaff hyD hDle e g hse hUD using
-    fun y : {y : X // y ∈ V ⊓ W} => hchart y.1 y.2.1 (V ⊓ W) y.2
+    fun y : {y : X // y ∈ V ⊓ W} => hchart y.val y.property.1 (V ⊓ W) y.property
   have hDW : ∀ y, D y ≤ W := fun y => (hDle y).trans inf_le_right
   choose nn ηη hηη using fun y => exists_leg_app_eq_of_chart F s (D y) (hDaff y) (e y) (g y)
     (hse y) (hUD y)
@@ -264,14 +264,14 @@ private theorem exists_leg_app_inf_eq_of_isAffineOpen (hF : IsReflexive F)
     (fun y : {y : X // y ∈ V ⊓ W} => (D y : Set X))
     (fun y => (D y).isOpen) fun z hz => Set.mem_iUnion.mpr ⟨⟨z, hz⟩, hyD _⟩
   set N := t.sup nn
-  have hle : ∀ i : t, nn i.1 ≤ N := fun i => Finset.le_sup i.2
-  let sf : ∀ i : t, Γ(reflexivePower F N, D i.1) := fun i =>
-    Scheme.Modules.Hom.app ((reflexivePowerSystem F s).map (homOfLE (hle i))) (D i.1) (ηη i.1)
+  have hle : ∀ i : t, nn i.val ≤ N := fun i => Finset.le_sup i.property
+  let sf : ∀ i : t, Γ(reflexivePower F N, D i.val) := fun i =>
+    Scheme.Modules.Hom.app ((reflexivePowerSystem F s).map (homOfLE (hle i))) (D i.val) (ηη i.val)
   have hsf : ∀ i : t, Scheme.Modules.Hom.app
-      ((reflexivePowerSystemPushforwardCocone F s).ι.app N) (D i.1) (sf i) =
+      ((reflexivePowerSystemPushforwardCocone F s).ι.app N) (D i.val) (sf i) =
       (pushforwardUnit (sectionIsomorphismOpen X F s)).presheaf.map
-        (homOfLE (hDW i.1)).op ξ := fun i =>
-    (cocone_ι_app_map_app F s (hle i) _ (ηη i.1)).trans (hηη i.1)
+        (homOfLE (hDW i.val)).op ξ := fun i =>
+    (cocone_ι_app_map_app F s (hle i) _ (ηη i.val)).trans (hηη i.val)
   have hPres : ∀ {A B C : X.Opens} (h₁ : A ≤ B) (h₂ : B ≤ C)
       (z : Γ(pushforwardUnit (sectionIsomorphismOpen X F s), C)),
       (pushforwardUnit (sectionIsomorphismOpen X F s)).presheaf.map (homOfLE h₁).op
@@ -280,33 +280,33 @@ private theorem exists_leg_app_inf_eq_of_isAffineOpen (hF : IsReflexive F)
           (homOfLE (h₁.trans h₂)).op z := fun h₁ h₂ z => by
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
     rfl
-  have hcover : V ⊓ W ≤ iSup fun i : t => D i.1 := fun z hz => by
+  have hcover : V ⊓ W ≤ iSup fun i : t => D i.val := fun z hz => by
     obtain ⟨i, hi, hzi⟩ := Set.mem_iUnion₂.mp (ht hz)
     exact Opens.mem_iSup.mpr ⟨⟨i, hi⟩, hzi⟩
-  have hlegres : ∀ (i : t) {A : X.Opens} (hA : A ≤ D i.1),
+  have hlegres : ∀ (i : t) {A : X.Opens} (hA : A ≤ D i.val),
       Scheme.Modules.Hom.app ((reflexivePowerSystemPushforwardCocone F s).ι.app N) A
           ((reflexivePower F N).presheaf.map (homOfLE hA).op (sf i)) =
         (pushforwardUnit (sectionIsomorphismOpen X F s)).presheaf.map
-          (homOfLE (hA.trans (hDW i.1))).op ξ := fun i A hA =>
+          (homOfLE (hA.trans (hDW i.val))).op ξ := fun i A hA =>
     (hom_app_presheaf_map _ hA (sf i)).trans
       ((congrArg ((pushforwardUnit (sectionIsomorphismOpen X F s)).presheaf.map
-        (homOfLE hA).op) (hsf i)).trans (hPres hA (hDW i.1) ξ))
+        (homOfLE hA).op) (hsf i)).trans (hPres hA (hDW i.val) ξ))
   have hcompat : TopCat.Presheaf.IsCompatible (reflexivePower F N).presheaf
-      (fun i : t => D i.1) sf := by
+      (fun i : t => D i.val) sf := by
     intro i j
-    refine sub_eq_zero.mp (cocone_ι_app_app_eq_zero F s hF hgU N (D i.1 ⊓ D j.1) _ ?_)
+    refine sub_eq_zero.mp (cocone_ι_app_app_eq_zero F s hF hgU N (D i.val ⊓ D j.val) _ ?_)
     refine (map_sub _ _ _).trans ?_
     rw [sub_eq_zero]
     exact (hlegres i inf_le_left).trans (hlegres j inf_le_right).symm
   obtain ⟨η', hη', -⟩ := TopCat.Sheaf.existsUnique_gluing'
     (⟨(reflexivePower F N).presheaf, (reflexivePower F N).isSheaf⟩ : TopCat.Sheaf AddCommGrpCat X)
-    (fun i : t => D i.1) (V ⊓ W) (fun i => homOfLE (hDle i.1)) hcover sf hcompat
+    (fun i : t => D i.val) (V ⊓ W) (fun i => homOfLE (hDle i.val)) hcover sf hcompat
   refine ⟨N, η', TopCat.Sheaf.eq_of_locally_eq'
     (⟨(pushforwardUnit (sectionIsomorphismOpen X F s)).presheaf,
       (pushforwardUnit (sectionIsomorphismOpen X F s)).isSheaf⟩ : TopCat.Sheaf AddCommGrpCat X)
-    (fun i : t => D i.1) (V ⊓ W) (fun i => homOfLE (hDle i.1)) hcover _ _ fun i => ?_⟩
-  exact (hom_app_presheaf_map _ (hDle i.1) η').symm.trans ((congrArg _ (hη' i)).trans
-    ((hsf i).trans (hPres (hDle i.1) (inf_le_right : V ⊓ W ≤ W) ξ).symm))
+    (fun i : t => D i.val) (V ⊓ W) (fun i => homOfLE (hDle i.val)) hcover _ _ fun i => ?_⟩
+  exact (hom_app_presheaf_map _ (hDle i.val) η').symm.trans ((congrArg _ (hη' i)).trans
+    ((hsf i).trans (hPres (hDle i.val) (inf_le_right : V ⊓ W ≤ W) ξ).symm))
 
 /-- **The surjectivity condition of the colimit criterion over an affine open `W`**, given an open
 `V` whose complement has codimension at least two and whose points have arbitrarily small affine

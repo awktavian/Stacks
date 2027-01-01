@@ -39,14 +39,13 @@ itself is `Stacks.IntertwinedFiltration.adicCompletionEquivTowerLimitOfEventualR
   by the projections.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -60,8 +59,8 @@ section Tower
 
 variable {X : AlgebraicSpaces B S hS} {A : Type u} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.1 X.2).O))))
-  (F : Modules.{u, u} B S hS X.1 X.2) (I : Ideal A)
+    (smallEtaleRingedSite B S hS X.obj X.property).O))))
+  (F : Modules.{u, u} B S hS X.obj X.property) (I : Ideal A)
 
 /-- The `n`-th term `H⁰(X, F / Iⁿ F)` of the tower of the theorem on formal functions. -/
 abbrev sectionsTower (n : ℕ) : ModuleCat.{u + 1} A :=
@@ -120,13 +119,13 @@ theorem exists_sectionsTower_connecting :
       (∀ n, LinearMap.ker (δ n) ≤ LinearMap.range (sectionsTowerProj φ F I n)) ∧
       (∀ n, LinearMap.ker (sectionsTowerProj φ F I n) ≤
         LinearMap.range (cohomologyIdealPowerProj φ F I 0 n)) := by
-  have := enoughInjectives_modules B S hS X.1 X.2
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+  have := enoughInjectives_modules B S hS X.obj X.property
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   let := HasDerivedCategory.standard (ModuleCat.{u + 1} ↥(GlobalSectionRing
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))))
   let Δ := Stacks.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives
     (globalSectionsFunctor.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
   refine ⟨fun n => ((ModuleCat.restrictScalars φ).map
     (Δ.δ (idealShortComplex_shortExact φ F (I ^ n)) 0)).hom, ?_, ?_, ?_⟩
   · intro m n h
@@ -150,7 +149,7 @@ section OverAffine
 variable (V : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
   {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
-  (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F]
+  (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F]
   (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
 
 /-- The ring `Γ(V, 𝒪_V)` of global sections of an affine locally Noetherian `V` is Noetherian. -/
@@ -163,9 +162,9 @@ include hf in
 /-- An algebraic space proper over an affine locally Noetherian object of the site is
 étale-locally Noetherian. -/
 theorem hasEtaleLocalProperty_isLocallyNoetherian_of_isProper_of_isAffine :
-    HasEtaleLocalProperty B S hS X.1
+    HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T) :=
-  hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2
+  hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property
     (isAlgebraicSpace_yoneda B S hS V) f.hom hf.2.1.1
     (hasEtaleLocalProperty_isLocallyNoetherian_yoneda inferInstance)
 
@@ -180,7 +179,7 @@ theorem exists_sectionsTower_bounds :
       ∀ n : ℕ, ∃ c₂ : ℕ, n ≤ c₂ ∧ ∀ (k : ℕ) (h : n ≤ k), c₂ ≤ k →
         LinearMap.range (sectionsTowerMap (pullbackRingHom B V f) F I n k h) =
           LinearMap.range (sectionsTowerProj (pullbackRingHom B V f) F I n) := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1
+  have : Fact (HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T)) :=
     ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper_of_isAffine V f hf⟩
   let φ := pullbackRingHom B V f

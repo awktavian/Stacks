@@ -60,17 +60,17 @@ def moduleBoxPairing (R : DiagonalResolution A.hom) :
 /-- The map out of the tensor product induced by `moduleBoxPairing`, composed with the formal
 pairing, is the additive extension of `(a, b) ↦ a ⊠ b`. -/
 theorem moduleBoxPairing_κ_freeAbelianGroupToTensor (R : DiagonalResolution A.hom) (i j : ℕ)
-    (z : FreeAbelianGroup (R.FactorPair i j)) :
+    (z : FreeAddCommGroup (R.FactorPair i j)) :
     letI := modulesLinear k A
     letI : Linear k (pullback A.hom A.hom).Modules := modulesLinear k (externalTensorOver k A A)
     (moduleBoxPairing A R).κ i j (freeAbelianGroupToTensor k _ _ z) = R.boxPairing i j z := by
   let := modulesLinear k A
   let : Linear k (pullback A.hom A.hom).Modules := modulesLinear k (externalTensorOver k A A)
-  induction z using FreeAbelianGroup.induction_on with
+  induction z using FreeAddCommGroup.induction_on with
   | zero => simp
   | of p =>
     simp only [freeAbelianGroupToTensor_of, Linear.BoxPairing.κ_tmul]
-    exact (FreeAbelianGroup.lift_apply_of _ _).symm
+    exact (FreeAddCommGroup.lift_apply_of _ _).symm
   | neg z hz => simp only [map_neg, hz]
   | add z w hz hw => simp only [map_add, hz, hw]
 

@@ -61,31 +61,31 @@ public theorem isClosed_asFiber_of_isAlgebraic_residueField (f : X ⟶ S) (x : X
   have : Algebra.IsAlgebraic (S.residueField (f x)) (X.residueField x) := h
   let Z := f.fiber (f x)
   let y : Z := f.asFiber x
-  rw [(show TopologicalSpace.IsOpenCover (fun U : Z.affineOpens ↦ U.1) from
+  rw [(show TopologicalSpace.IsOpenCover (fun U : Z.affineOpens ↦ U.val) from
     iSup_affineOpens_eq_top Z).isClosed_iff_coe_preimage]
   intro U
-  by_cases hy : y ∈ U.1
-  · let l : Spec (X.residueField x) ⟶ U.1.toScheme :=
-      IsOpenImmersion.lift U.1.ι (f.asFiberHom x) (by
+  by_cases hy : y ∈ U.val
+  · let l : Spec (X.residueField x) ⟶ U.val.toScheme :=
+      IsOpenImmersion.lift U.val.ι (f.asFiberHom x) (by
         rintro _ ⟨z, rfl⟩
         exact ⟨⟨y, hy⟩, (f.asFiberHom_apply x z).symm⟩)
-    have : IsIntegralHom (l ≫ U.1.ι ≫ f.fiberToSpecResidueField (f x)) := by
-      change IsIntegralHom ((l ≫ U.1.ι) ≫ f.fiberToSpecResidueField (f x))
-      rw [show l ≫ U.1.ι = f.asFiberHom x from IsOpenImmersion.lift_fac _ _ _,
+    have : IsIntegralHom (l ≫ U.val.ι ≫ f.fiberToSpecResidueField (f x)) := by
+      change IsIntegralHom ((l ≫ U.val.ι) ≫ f.fiberToSpecResidueField (f x))
+      rw [show l ≫ U.val.ι = f.asFiberHom x from IsOpenImmersion.lift_fac _ _ _,
         f.asFiberHom_fiberToSpecResidueField]
       exact IsIntegralHom.SpecMap_iff.mpr (Algebra.isIntegral_def.mp inferInstance)
     have : IsIntegralHom l :=
-      IsIntegralHom.of_comp l (U.1.ι ≫ f.fiberToSpecResidueField (f x))
-    have hl : l default = (⟨y, hy⟩ : U.1) :=
+      IsIntegralHom.of_comp l (U.val.ι ≫ f.fiberToSpecResidueField (f x))
+    have hl : l default = (⟨y, hy⟩ : U.val) :=
       Subtype.ext ((congrArg (fun q : Spec (X.residueField x) ⟶ Z ↦ q default)
-        (IsOpenImmersion.lift_fac U.1.ι (f.asFiberHom x) _)).trans (f.asFiberHom_apply x default))
-    rw [show Subtype.val ⁻¹' ({y} : Set Z) = ({⟨y, hy⟩} : Set U.1) by
+        (IsOpenImmersion.lift_fac U.val.ι (f.asFiberHom x) _)).trans (f.asFiberHom_apply x default))
+    rw [show Subtype.val ⁻¹' ({y} : Set Z) = ({⟨y, hy⟩} : Set U.val) by
       ext z
       simp only [Set.mem_preimage, Set.mem_singleton_iff]
       exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩]
     rw [← hl, ← Set.range_unique]
     exact l.isClosedMap.isClosed_range
-  · rw [show Subtype.val ⁻¹' ({y} : Set Z) = (∅ : Set U.1) by
+  · rw [show Subtype.val ⁻¹' ({y} : Set Z) = (∅ : Set U.val) by
       ext z
       simp only [Set.mem_preimage, Set.mem_singleton_iff]
       exact ⟨fun hz => hy (hz ▸ z.property), False.elim⟩]

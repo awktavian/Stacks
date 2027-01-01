@@ -58,17 +58,17 @@ theorem exists_lift_bijective_restrictionBaseChange_of_isLocallyBijectivePullbac
     letI := isEquivalence_overPost B S hS p hp x
     letI := isEquivalence_overPost B S hS p hp y
     ∃ φ' : ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj
-        ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj
+        ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj
           ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj
             (smallEtaleFinal B E h S hS p y)))).left ⟶
         ((Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).inv.obj
-          ((smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y)).obj
+          ((smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y)).obj
             (smallEtaleFinal B E h S hS p y))).left,
       φ' ≫ ((Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).inv.obj
-          ((smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y)).obj
+          ((smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y)).obj
             (smallEtaleFinal B E h S hS p y))).hom =
         ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj
-          ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj
+          ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj
             ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj
               (smallEtaleFinal B E h S hS p y)))).hom ≫ φ ∧
       Function.Bijective (restrictionBaseChange.{v, w, u, max (u + 1) v w m}
@@ -118,9 +118,9 @@ theorem exists_lift_bijective_restrictionBaseChange_of_isLocallyBijectivePullbac
   refine bijective_restrictionBaseChange_of_isLocallyBijective_pullbackComparison.{
     max (u + 1) v w m, u}
     (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj G₀
-    (smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y) ⋙
+    (smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y) ⋙
       (Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget y)
-    (smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+    (smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
       (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x)
     (localStructurePresheafIso B E h S hS p hp y (etaleTopology B) (etaleTopology_le_topology B))
     (localStructurePresheafIso B E h S hS p hp x (etaleTopology B) (etaleTopology_le_topology B))
@@ -174,7 +174,7 @@ theorem bijective_restrictionBaseChange_of_isLocallyBijectiveRestrictModulePullb
   have hxo := Over.isIso_hom_of_isTerminal (IsTerminal.isTerminalObj
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv _
     (IsTerminal.ofIso (isTerminal_smallEtaleInclusion_obj_final B E h S hS p x)
-      ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).mapIso
+      ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).mapIso
         ((hbX.uniqueUpToIso (SmallEtale.finalIsTerminal E _ _))).symm)))
   exact (bijective_restrictionBaseChange_iff_of_arrowIso_freeModuleUniverse.{v, w, u,
     max (u + 1) v w m}

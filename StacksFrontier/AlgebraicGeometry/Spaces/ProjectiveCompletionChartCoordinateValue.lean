@@ -127,7 +127,7 @@ theorem pullbackUnitIso_inv_comp_map_app_top_one {X Y : Scheme.{u}} (g : Y ⟶ X
         (Scheme.Modules.pullback g).obj (Scheme.unitModule X) => k.app ⊤
           (pullbackSectionHom g (Scheme.unitModule X) ⊤ ⊤ le_top (1 : Γ(X, ⊤))))
         (Scheme.Modules.pullbackUnitIso g).hom_inv_id)
-  show ((Scheme.Modules.pullback g).map φ).app ⊤
+  change ((Scheme.Modules.pullback g).map φ).app ⊤
     ((Scheme.Modules.pullbackUnitIso g).inv.app ⊤ (1 : Γ(Y, ⊤))) = _
   rw [h2]
   exact pullbackSectionHom_naturality_apply g φ ⊤ ⊤ le_top _
@@ -190,11 +190,11 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {U P X : AlgebraicSpaces B S hS} (ι : U ⟶ P) (π : P ⟶ X)
-    {F : Modules.{u, u} B S hS X.1 X.2} {L : Modules.{u, u} B S hS P.1 P.2}
+    {F : Modules.{u, u} B S hS X.obj X.property} {L : Modules.{u, u} B S hS P.obj P.property}
     (τ : (modulePullback B S hS π).obj F ⟶ L)
 
 /-- The map `(π ∘ ι)^*𝓜 ⟶ ι^*π^*𝓜 ⟶ ι^*𝓛` of `σ : 𝓜 ⟶ 𝓕`. -/
-abbrev compPullbackQuotient {M : Modules.{u, u} B S hS X.1 X.2} (σ : M ⟶ F) :
+abbrev compPullbackQuotient {M : Modules.{u, u} B S hS X.obj X.property} (σ : M ⟶ F) :
     (modulePullback B S hS (ι ≫ π)).obj M ⟶ (modulePullback B S hS ι).obj L :=
   (QuasiCoherentDescent.pullbackComparison B S hS ι π (ι ≫ π) rfl M).hom ≫
     (modulePullback B S hS ι).map ((modulePullback B S hS π).map σ ≫ τ)
@@ -202,7 +202,7 @@ abbrev compPullbackQuotient {M : Modules.{u, u} B S hS X.1 X.2} (σ : M ⟶ F) :
 /-- The component at `M` of `modulePullbackCompIso ι π` followed by the comparison
 `QuasiCoherentDescent.pullbackComparison ι π (ι ≫ π) rfl M` is the identity. -/
 theorem modulePullbackCompIso_hom_app_comp_pullbackComparison_hom
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullbackCompIso B S hS ι π).hom.app M ≫
       (QuasiCoherentDescent.pullbackComparison B S hS ι π (ι ≫ π) rfl M).hom = 𝟙 _ := by
   rw [QuasiCoherentDescent.pullbackComparison_rfl, Iso.symm_hom, Iso.app_inv, Iso.hom_inv_id_app]
@@ -210,7 +210,8 @@ theorem modulePullbackCompIso_hom_app_comp_pullbackComparison_hom
 /-- The image under `ι^*` of `𝒪_P ⟶ π^*𝒪_X ⟶ π^*𝓕 ⟶ 𝓛`, built from `σO` and `τ`, is the
 identification `modulePullbackUnitCompIso ι π` followed by `compPullbackQuotient ι π τ σO`. -/
 theorem modulePullback_map_unitIso_comp_eq
-    (σO : (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.1 X.2) ⟶ F) :
+    (σO : (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.obj
+        X.property) ⟶ F) :
     (modulePullback B S hS ι).map ((modulePullbackUnitIso B S hS π).inv ≫
       (modulePullback B S hS π).map σO ≫ τ) =
       (modulePullbackUnitCompIso ι π).hom ≫ compPullbackQuotient ι π τ σO :=
@@ -221,7 +222,8 @@ theorem modulePullback_map_unitIso_comp_eq
 /-- If the image under `ι^*` of `𝒪_P ⟶ π^*𝒪_X ⟶ π^*𝓕 ⟶ 𝓛`, built from `σO` and `τ`, is an
 isomorphism, then so is `compPullbackQuotient ι π τ σO`. -/
 theorem isIso_compPullbackQuotient
-    (σO : (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.1 X.2) ⟶ F)
+    (σO : (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.obj
+        X.property) ⟶ F)
     [hs : IsIso ((modulePullback B S hS ι).map ((modulePullbackUnitIso B S hS π).inv ≫
       (modulePullback B S hS π).map σO ≫ τ))] :
     IsIso (compPullbackQuotient ι π τ σO) :=
@@ -232,7 +234,8 @@ theorem isIso_compPullbackQuotient
 
 /-- The comparison `(π ∘ ι)^*ℰ ⟶ ι^*π^*ℰ` at the composite is the inverse of the comparison of
 Stacks 03LU. -/
-theorem modulePullbackCompIso_inv_app_comp_eq {E : Modules.{u, u} B S hS X.1 X.2} (σE : E ⟶ F) :
+theorem modulePullbackCompIso_inv_app_comp_eq {E : Modules.{u, u} B S hS X.obj X.property}
+    (σE : E ⟶ F) :
     (modulePullbackCompIso B S hS ι π).inv.app E ≫
         (modulePullback B S hS ι).map ((modulePullback B S hS π).map σE ≫ τ) =
       compPullbackQuotient ι π τ σE := by
@@ -242,8 +245,9 @@ theorem modulePullbackCompIso_inv_app_comp_eq {E : Modules.{u, u} B S hS X.1 X.2
 `u^*ℰ ⟶ ι^*π^*ℰ ⟶ ι^*𝓛 ⟶ ι^*𝒪_P ⟶ 𝒪_U` of `ι^*(π^*σ_E ≫ τ)` and the inverse of
 `ι^*(π^*σ_O ≫ τ)` is the ratio of the two maps `compPullbackQuotient`, followed by the
 identification `(π ∘ ι)^*𝒪_X ≅ 𝒪_U`. -/
-theorem modulePullback_comp_inv_eq_ratio {E : Modules.{u, u} B S hS X.1 X.2} (σE : E ⟶ F)
-    (σO : (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.1 X.2) ⟶ F)
+theorem modulePullback_comp_inv_eq_ratio {E : Modules.{u, u} B S hS X.obj X.property} (σE : E ⟶ F)
+    (σO : (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.obj
+        X.property) ⟶ F)
     [IsIso ((modulePullback B S hS ι).map ((modulePullbackUnitIso B S hS π).inv ≫
       (modulePullback B S hS π).map σO ≫ τ))]
     [IsIso (compPullbackQuotient ι π τ σO)] :
@@ -260,7 +264,7 @@ theorem modulePullback_comp_inv_eq_ratio {E : Modules.{u, u} B S hS X.1 X.2} (σ
 /-- The comparison of the reading of an inverse image with the reading along the composite,
 written out. -/
 theorem schemeReadingModulePullbackIso_eq {Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) {T : BigFppfOver B S hS}
+    (M : Modules.{u, u} B S hS X.obj X.property) {T : BigFppfOver B S hS}
     (ψ : representedAlgebraicSpace B S hS T ⟶ Y) :
     schemeReadingModulePullbackIso g M ψ =
       (SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -269,11 +273,12 @@ theorem schemeReadingModulePullbackIso_eq {Y : AlgebraicSpaces B S hS} (g : Y �
           (QuasiCoherentDescent.pullbackComparison B S hS ψ g (ψ ≫ g) rfl M).symm) :=
   rfl
 
-variable {E : Modules.{u, u} B S hS X.1 X.2} (hEq : E.IsQuasicoherentOnSite)
+variable {E : Modules.{u, u} B S hS X.obj X.property} (hEq : E.IsQuasicoherentOnSite)
   (hOq : (SheafOfModules.unit (structureRingSheaf B S hS X) :
-    Modules.{u, u} B S hS X.1 X.2).IsQuasicoherentOnSite)
+    Modules.{u, u} B S hS X.obj X.property).IsQuasicoherentOnSite)
   (σE : E ⟶ F)
-  (σO : (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.1 X.2) ⟶ F)
+  (σO : (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.obj
+      X.property) ⟶ F)
   {A Y : BigFppfOver B S hS} {ρ : A ⟶ Y} {ψY : representedAlgebraicSpace B S hS Y ⟶ X}
   (c : representedAlgebraicSpace B S hS A ⟶ U)
   (wρ : representedSpaceMap B S hS ρ ≫ ψY = c ≫ (ι ≫ π))
@@ -286,7 +291,7 @@ variable {E : Modules.{u, u} B S hS X.1 X.2} (hEq : E.IsQuasicoherentOnSite)
   (univO : (Scheme.Modules.pullback
       (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) ρ.left)).obj
         (schemeReading (SheafOfModules.unit (structureRingSheaf B S hS X) :
-          Modules.{u, u} B S hS X.1 X.2) ψY) ⟶ TU)
+          Modules.{u, u} B S hS X.obj X.property) ψY) ⟶ TU)
 
 /-- **The reading of `q` is the ratio of the readings.** If the readings of the two maps
 `(π ∘ ι)^*𝓜 ⟶ ι^*𝓛` of `σ_E` and `σ_O` are `univ_E` and `univ_O` with a common identification

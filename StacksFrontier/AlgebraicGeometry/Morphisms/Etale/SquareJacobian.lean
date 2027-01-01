@@ -152,7 +152,7 @@ private theorem det_ne_zero_of_rank_eq {K : Type*} [Field K] (M : Matrix (Fin n)
       + Module.finrank K (LinearMap.ker M.mulVecLin) = n := by
     simpa using LinearMap.finrank_range_add_finrank_ker M.mulVecLin
   have hker : LinearMap.ker M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.rank] at h; omega)
+    Submodule.finrank_eq_zero.mp (by rw [← M.finrank_range_mulVecLin] at h; omega)
   exact hw (by
     simpa [hker] using (LinearMap.mem_ker (f := M.mulVecLin)).mpr (by simpa using hMw))
 
@@ -164,7 +164,7 @@ private theorem exists_rows_det_ne_zero {K : Type*} [Field K] (M : Matrix (Fin m
     (h : M.rank = n) : ∃ rows : Fin n → Fin m, (M.submatrix rows id).det ≠ 0 := by
   classical
   have hdim : Module.finrank K (Submodule.span K (Set.range M.row)) = n :=
-    M.rank_eq_finrank_span_row.symm.trans h
+    M.finrank_span_range_row.trans h
   obtain ⟨w, hw, -, hli⟩ := Submodule.exists_fun_fin_finrank_span_eq K (Set.range M.row)
   let e : Fin n ≃ Fin (Module.finrank K (Submodule.span K (Set.range M.row))) := finCongr hdim.symm
   refine ⟨fun i => Classical.choose (hw (e i)),
@@ -365,13 +365,13 @@ public theorem isFlatAt_over_of_square (S : FullRankJacobianSituation R n n) :
   let p := (hV.primeIdealOf ⟨S.over S.point, hUV hxU⟩).asIdeal
   let q := (hU.primeIdealOf ⟨S.point, hxU⟩).asIdeal
   have hqp : q.LiesOver p :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hxU).1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hxU).asIdeal).symm⟩
   let _ := Localization.AtPrime.algebraOfLiesOver p q
   exact show (S.over.stalkMap S.point).hom.Flat from
     (RingHom.Flat.respectsIso.arrow_mk_iso_iff
       (IsAffineOpen.arrowStalkMapIso S.over V hV U hU hUV hxU)).mpr
       (RingHom.Flat.localRingHom
-        ((RingHom.Etale.iff_flat_and_formallyUnramified.mp hEtale).1) q p hqp.1)
+        ((RingHom.Etale.iff_flat_and_formallyUnramified.mp hEtale).1) q p hqp.over)
 
 end FullRankJacobianSituation
 

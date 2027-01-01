@@ -103,7 +103,7 @@ the phrase well posed, and it is the content of Remark 0DTU. -/
 @[stacks 0DTU "the definition: the automorphism group of a stack at a point has P when the \
 automorphism group algebraic space of every field-valued representative has P"]
 def AutomorphismGroupHasProperty
-    (P : ∀ U : BigFppfOver B S hS, ((BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u) → Prop)
+    (P : ∀ U : BigFppfOver B S hS, ((BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u) → Prop)
     (q : points B S hS 𝒳.val.val 𝒳.val.isFiberedInGroupoids) : Prop :=
   ∀ p : FieldValuedPoint B S hS 𝒳.val.val,
     pointClass B S hS 𝒳.val.val 𝒳.val.isFiberedInGroupoids p = q →
@@ -114,7 +114,7 @@ of `|𝒳|` is an equivalence class of field-valued points, hence has a represen
 automorphism group of `𝒳` at `q` has `P` then `P` does hold for the automorphism group algebraic
 space of some field-valued point. No invariance of `P` is needed for this. -/
 theorem exists_of_automorphismGroupHasProperty
-    (P : ∀ U : BigFppfOver B S hS, ((BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u) → Prop)
+    (P : ∀ U : BigFppfOver B S hS, ((BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u) → Prop)
     {q : points B S hS 𝒳.val.val 𝒳.val.isFiberedInGroupoids}
     (h : AutomorphismGroupHasProperty B S hS P q) :
     ∃ p : FieldValuedPoint B S hS 𝒳.val.val,
@@ -128,7 +128,7 @@ property `P` of algebraic spaces over fields which is invariant under ground fie
 the automorphism group of `𝒳` at `q` has `P` exactly when the automorphism group algebraic space
 of *some* field-valued representative of `q` has `P`. -/
 theorem automorphismGroupHasProperty_iff_exists
-    (P : ∀ U : BigFppfOver B S hS, ((BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u) → Prop)
+    (P : ∀ U : BigFppfOver B S hS, ((BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u) → Prop)
     (hP : IsInvariantUnderGroundFieldExtension B S hS P)
     (q : points B S hS 𝒳.val.val 𝒳.val.isFiberedInGroupoids) :
     AutomorphismGroupHasProperty B S hS P q ↔
@@ -146,7 +146,7 @@ the phrase "the automorphism group of `𝒳` at `q` has `P`" of Remark 0DTU. -/
 @[stacks 0DTU "the phrase is well posed: for a property invariant under ground field \
 extensions, an arbitrary single field-valued representative decides it"]
 theorem automorphismGroupHasProperty_iff_of_representative
-    (P : ∀ U : BigFppfOver B S hS, ((BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u) → Prop)
+    (P : ∀ U : BigFppfOver B S hS, ((BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u) → Prop)
     (hP : IsInvariantUnderGroundFieldExtension B S hS P)
     {q : points B S hS 𝒳.val.val 𝒳.val.isFiberedInGroupoids}
     (p : FieldValuedPoint B S hS 𝒳.val.val)

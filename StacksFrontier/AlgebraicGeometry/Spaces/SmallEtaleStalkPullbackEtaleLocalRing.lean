@@ -104,7 +104,7 @@ theorem smallEtaleStructureSetHom_postcomp_chart
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (a : smallEtaleStructureSetSheaf B S hS X ⟶
       (smallEtaleComparisonRestriction B S hS X).obj H)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (h : (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V)
     (hh : HEq (((SpacesEtale.toSpaces B S hS X).map h) ≫
         (spacesBaseChange B S hS f).projection.app
@@ -112,7 +112,7 @@ theorem smallEtaleStructureSetHom_postcomp_chart
       (yoneda.map d.g))
     (s : (smallEtaleStructureSetSheaf B S hS Y).obj.obj (op d.V)) :
     H.obj.map h.op
-        (((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+        (((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
             (smallEtaleRingedToposModulesHom B S hS f).fSharp ≫
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map a ≫
           (smallEtaleRingedToposHom_pushforward B S hS f).hom.app H).hom.app (op d.V) s) =
@@ -121,12 +121,12 @@ theorem smallEtaleStructureSetHom_postcomp_chart
     (smallEtaleStructureSetSheaf B S hS X) (smallEtaleStructureSetSheaf B S hS Y) H a
     ((fMapEquivPushforwardHom_ringUniverse B S hS f
         (smallEtaleStructureSetSheaf B S hS X) (smallEtaleStructureSetSheaf B S hS Y)).symm
-      ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
         (smallEtaleRingedToposModulesHom B S hS f).fSharp))
     d h hh s
   have hd : ((fMapEquivPushforwardHom_ringUniverse B S hS f
         (smallEtaleStructureSetSheaf B S hS X) (smallEtaleStructureSetSheaf B S hS Y)).symm
-      ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
         (smallEtaleRingedToposModulesHom B S hS f).fSharp)).app d s =
       Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s := by
     rw [setFSharp_eq_forgetRing_fSharp]
@@ -137,27 +137,27 @@ theorem smallEtaleStructureSetHom_postcomp_chart
       ((fMapEquivPushforwardHom_ringUniverse B S hS f
           (smallEtaleStructureSetSheaf B S hS X)
           (smallEtaleStructureSetSheaf B S hS Y)).symm
-        ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+        ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
           (smallEtaleRingedToposModulesHom B S hS f).fSharp)) =
-      (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
         (smallEtaleRingedToposModulesHom B S hS f).fSharp :=
     Equiv.apply_symm_apply _ _
   rw [he] at hc
   exact hc.symm
 
-variable (x : GeometricPoint B S hS X.1)
+variable (x : GeometricPoint B S hS X.obj)
 
 /-- The fibre comparison of Stacks 04K2, part (4) for sheaves of sets, followed by the fibre at
 `x̄` of the inverse-image form `f⁻¹𝒪_Y ⟶ 𝒪_X` of the structure map of Stacks 03G8: a map from
 the fibre at the image point of the sheaf of sets underlying `𝒪_Y` to the fibre at `x̄` of the
 sheaf of sets underlying `𝒪_X`. -/
 abbrev smallEtaleStructureSetFiberMap :
-    ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).sheafFiber
+    ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).sheafFiber
         (A := Type u)).obj (smallEtaleStructureSetSheaf B S hS Y) ⟶
       smallEtaleStructureSetFiber B S hS x :=
   (smallEtaleInverseImageFiberIso B S hS f x).hom.app (smallEtaleStructureSetSheaf B S hS Y) ≫
-    ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)).map
-      ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+    ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u)).map
+      ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (smallEtaleRingedToposModulesHom B S hS f).fSharpInverseImage)
 
 /-- **The germ formula on sheaves of sets.**  Given a commutative diagram of étale scheme charts
@@ -165,26 +165,26 @@ over `f` and compatible lifts of `x̄` and of its image into its two charts, the
 followed by the fibre of the inverse-image structure map carries the germ of a regular function
 on the lower chart to the germ of its pullback along the diagram's morphism of schemes. -/
 theorem smallEtaleStructureSetFiberMap_toPresheafFiber
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (p : GeometricFiber B S hS X.1 x d.U)
-    (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) d.V) (hpq : p.1 ≫ d.g = q.1)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (p : GeometricFiber B S hS X.obj x d.U)
+    (q : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) d.V) (hpq : p.val ≫ d.g = q.val)
     (s : (smallEtaleStructureSetSheaf B S hS Y).obj.obj (op d.V)) :
     smallEtaleStructureSetFiberMap B S hS f x
-        ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).toPresheafFiber d.V q
+        ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).toPresheafFiber d.V q
           (smallEtaleStructureSetSheaf B S hS Y).obj s) =
-      (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber d.U p
+      (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber d.U p
         (smallEtaleStructureSetSheaf B S hS X).obj
         (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s) := by
   have := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
-  have hgerm : (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).toPresheafFiber
+  have hgerm : (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).toPresheafFiber
         d.V q (smallEtaleStructureSetSheaf B S hS Y).obj ≫
         smallEtaleStructureSetFiberMap B S hS f x =
       (smallEtaleStructureSetSkyscraperHom B S hS f x).hom.app (op d.V) ≫
-        Pi.π (fun _ : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) d.V =>
+        Pi.π (fun _ : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) d.V =>
           smallEtaleStructureSetFiber B S hS x) q := by
     rw [smallEtaleStructureSetFiberMap, fiberIso_comp_setFSharpInverseImage]
     exact Point.toPresheafFiber_comp_skyscraperSheafAdjunction_homEquiv_symm
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
       (smallEtaleStructureSetSheaf B S hS Y) (smallEtaleStructureSetFiber B S hS x)
       (smallEtaleStructureSetSkyscraperHom B S hS f x) d.V q
   refine Eq.trans (types_congr_hom hgerm s) ?_
@@ -192,14 +192,14 @@ theorem smallEtaleStructureSetFiberMap_toPresheafFiber
     (smallEtaleStructureSetFiber B S hS x) d.V q)
     (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
         (smallEtaleStructureSetUnit B S hS x)).hom.app (op d.V)
-      (((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+      (((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
         (smallEtaleRingedToposModulesHom B S hS f).fSharp).hom.app (op d.V) s))) ?_
   rw [spacesBaseChangeFiberIso_inv_app B S hS f x d p q hpq]
   refine Eq.trans (types_congr_hom (Point.skyscraperPresheaf_map_π
     (spacesEtaleSitePoint x) (baseChangeArrowOfChartDiagram B S hS f d)
     (smallEtaleStructureSetFiber B S hS x) p) _).symm ?_
   refine Eq.trans (congrArg (fun z =>
-    Pi.π (fun _ : GeometricFiber B S hS X.1 x d.U =>
+    Pi.π (fun _ : GeometricFiber B S hS X.obj x d.U =>
       smallEtaleStructureSetFiber B S hS x) p z)
     (smallEtaleStructureSetHom_postcomp_chart B S hS f
       ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj
@@ -207,7 +207,7 @@ theorem smallEtaleStructureSetFiberMap_toPresheafFiber
       (smallEtaleStructureSetUnit B S hS x) d (baseChangeArrowOfChartDiagram B S hS f d)
       (heq_of_eq (yoneda_map_baseChangeArrowOfChartDiagram B S hS f d)) s)) ?_
   exact types_congr_hom (Point.skyscraperSheafAdjunction_unit_π
-    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleStructureSetSheaf B S hS X) d.U p)
+    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleStructureSetSheaf B S hS X) d.U p)
     (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s)
 
 /-- **The homomorphism `(𝒪_Y)_{f ∘ x̄} ⟶ (𝒪_X)_{x̄}` of structure-sheaf stalks** along which
@@ -215,13 +215,13 @@ Stacks 05V5 extends scalars, for the morphism of small étale ringed topoi of St
 matched pair of points determined by a geometric point `x̄` of `X`, the identification of stalk
 functors being the fibre comparison of Stacks 04K2, part (4). -/
 abbrev smallEtaleStalkPullbackRingMap :
-    Stacks.ringFiber (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+    Stacks.ringFiber (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleRingedTopos B S hS Y).O.obj →+*
-      Stacks.ringFiber (etaleSitePoint B S hS X.1 x X.2)
+      Stacks.ringFiber (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O.obj :=
   stalkRingMap (smallEtaleRingedToposModulesHom B S hS f)
-    (etaleSitePoint B S hS X.1 x X.2)
-    (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+    (etaleSitePoint B S hS X.obj x X.property)
+    (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
     (smallEtaleInverseImageFiberIso B S hS f x)
 
 /-- **The germ formula for the homomorphism of structure-sheaf stalks.**  Given a commutative
@@ -229,32 +229,32 @@ diagram of étale scheme charts over `f` and compatible lifts of `x̄` and of it
 two charts, it carries the germ of a regular function on the lower chart to the germ of its
 pullback along the diagram's morphism of schemes. -/
 theorem smallEtaleStalkPullbackRingMap_toPresheafFiber
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (p : GeometricFiber B S hS X.1 x d.U)
-    (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) d.V) (hpq : p.1 ≫ d.g = q.1)
-    (s : (structurePresheaf B S hS Y.1).obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (p : GeometricFiber B S hS X.obj x d.U)
+    (q : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) d.V) (hpq : p.val ≫ d.g = q.val)
+    (s : (structurePresheaf B S hS Y.obj).obj (op d.V)) :
     smallEtaleStalkPullbackRingMap B S hS f x
-        ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).toPresheafFiber d.V q
+        ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).toPresheafFiber d.V q
           (smallEtaleRingedTopos B S hS Y).O.obj s) =
-      (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber d.U p
+      (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber d.U p
         (smallEtaleRingedTopos B S hS X).O.obj
         (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s) := by
   refine Eq.trans (stalkRingMap_toPresheafFiber (smallEtaleRingedToposModulesHom B S hS f)
-    (etaleSitePoint B S hS X.1 x X.2)
-    (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+    (etaleSitePoint B S hS X.obj x X.property)
+    (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
     (smallEtaleInverseImageFiberIso B S hS f x) d.V q s) ?_
   refine Eq.trans (congrArg (fun z => (Stacks.commRingPresheafFiberIso
-      (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O.obj).hom.hom
-    (ringStalkComparison (etaleSitePoint B S hS X.1 x X.2)
+      (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O.obj).hom.hom
+    (ringStalkComparison (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleStructureRingSheaf B S hS X) z))
     (smallEtaleStructureSetFiberMap_toPresheafFiber B S hS f x d p q hpq s)) ?_
   refine Eq.trans (congrArg (Stacks.commRingPresheafFiberIso
-    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O.obj).hom.hom
-    (ringStalkComparison_ringGerm (etaleSitePoint B S hS X.1 x X.2)
+    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O.obj).hom.hom
+    (ringStalkComparison_ringGerm (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleStructureRingSheaf B S hS X) d.U p
       (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s))) ?_
   exact Stacks.commRingPresheafFiberIso_hom_toPresheafFiber
-    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O.obj d.U p
+    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O.obj d.U p
     (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s)
 
 /-- **The germ characterization of the homomorphism of stalk rings.**  Transported to the étale
@@ -273,12 +273,12 @@ theorem isEtaleLocalRingMap_smallEtaleStalkPullbackRingMap :
   have hY := pointStalkRingEquiv_germ_neighborhood B S hS Y (geometricPointMap f.hom x) V s
   have hg := smallEtaleStalkPullbackRingMap_toPresheafFiber B S hS f x
     ⟨U.chart, V.chart, g, hcomm⟩
-    (⟨U.point, U.point_comp⟩ : GeometricFiber B S hS X.1 x U.chart)
+    (⟨U.point, U.point_comp⟩ : GeometricFiber B S hS X.obj x U.chart)
     (⟨V.point, V.point_comp⟩ :
-      GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) V.chart) hpoint s
+      GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) V.chart) hpoint s
   have hY' : (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).symm
-      (etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op V) s) =
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).toPresheafFiber V.chart
+      (etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (op V) s) =
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).toPresheafFiber V.chart
         ⟨V.point, V.point_comp⟩ (smallEtaleRingedTopos B S hS Y).O.obj s := by
     rw [← hY]
     exact (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).symm_apply_apply _
@@ -293,10 +293,10 @@ theorem smallEtaleStalkPullbackEtaleLocalRingMap_eq :
     (((pointStalkRingEquiv B S hS X x).toRingHom.comp
           (smallEtaleStalkPullbackRingMap B S hS f x)).comp
         (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).symm.toRingHom) =
-      etaleLocalRingMap X.2 f.hom x :=
-  (existsUnique_etaleLocalRingMap X.2 f.hom x).unique
+      etaleLocalRingMap X.property f.hom x :=
+  (existsUnique_etaleLocalRingMap X.property f.hom x).unique
     (isEtaleLocalRingMap_smallEtaleStalkPullbackRingMap B S hS f x)
-    (etaleLocalRingMap_isEtaleLocalRingMap X.2 f.hom x)
+    (etaleLocalRingMap_isEtaleLocalRingMap X.property f.hom x)
 
 end AlgebraicGeometry.Space
 

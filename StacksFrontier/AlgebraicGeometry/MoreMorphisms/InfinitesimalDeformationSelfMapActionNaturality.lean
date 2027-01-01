@@ -100,7 +100,7 @@ theorem liftsOverBaseVAddOfBase_comp_of_conormalSelfMap_eq_smul
     (hA : IsBaseCompatibleConormalMap i j k h h' g' a sq.w ci A)
     (hσ : i ≫ σ = i) (hw : w ≫ V.ι = V.ι ≫ σ) (hv : j ≫ v = j)
     (θ₁ θ₂ : deformationHomSections i a h V) (c : liftsOverBase i j g' h' a V)
-    (cA : c.1 ≫ v = w ≫ c.1) {r : Γ(X, i ⁻¹ᵁ V)}
+    (cA : c.val ≫ v = w ≫ c.val) {r : Γ(X, i ⁻¹ᵁ V)}
     (hc : ∀ (B : X'.Opens) (hB : B ≤ V) (x : Γ(conormalModules i, i ⁻¹ᵁ B)),
       conormalSelfMap hsq hσ B x
         = (X.presheaf.map (homOfLE (i.preimage_mono hB)).op).hom r • x)
@@ -109,11 +109,11 @@ theorem liftsOverBaseVAddOfBase_comp_of_conormalSelfMap_eq_smul
       (baseDeformationHomSectionsEquiv sq a V θ₂).app hU y
         = (X.presheaf.map (homOfLE hU).op).hom r •
             (baseDeformationHomSectionsEquiv sq a V θ₁).app hU y) :
-    (liftsOverBaseVAddOfBase hsq sq ci hA V θ₂ c).1 ≫ v
-      = w ≫ (liftsOverBaseVAddOfBase hsq sq ci hA V θ₁ c).1 := by
-  rw [liftsOverBaseVAddOfBase_coe hsq sq ci hA V θ₁ c c.2.2,
-    liftsOverBaseVAddOfBase_coe hsq sq ci hA V θ₂ c c.2.2]
-  exact homSectionAct_comp_of_conormalSelfMap_eq_smul hsq h' hσ c.2.2 hw hv cA
+    (liftsOverBaseVAddOfBase hsq sq ci hA V θ₂ c).val ≫ v
+      = w ≫ (liftsOverBaseVAddOfBase hsq sq ci hA V θ₁ c).val := by
+  rw [liftsOverBaseVAddOfBase_coe hsq sq ci hA V θ₁ c c.property.2,
+    liftsOverBaseVAddOfBase_coe hsq sq ci hA V θ₂ c c.property.2]
+  exact homSectionAct_comp_of_conormalSelfMap_eq_smul hsq h' hσ c.property.2 hw hv cA
     (baseDeformationHomSectionsEquiv sq a V θ₁) (baseDeformationHomSectionsEquiv sq a V θ₂)
     hc hθ
 

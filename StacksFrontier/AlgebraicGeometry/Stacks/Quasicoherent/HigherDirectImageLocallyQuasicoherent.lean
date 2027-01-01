@@ -85,11 +85,11 @@ theorem isLocallyQuasicoherent_of_iso {𝒳 : Type v} [Category.{w} 𝒳]
     (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj).mapIso e)).1 hF.1, fun x => ?_⟩
   obtain ⟨hM, hQC⟩ := hF.2 x
-  let Rsmall := SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)
+  let Rsmall := SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)
   let er := (restrictModuleToSmallEtaleFunctor.{u, v, w, m} B E h S hS p hp (etaleTopology B)
     (etaleTopology_le_topology B) x).mapIso e
   have hMG : Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) G).presheaf :=
     (Presheaf.isSheaf_of_iso_iff ((PresheafOfModules.toPresheaf Rsmall.obj).mapIso er)).1 hM

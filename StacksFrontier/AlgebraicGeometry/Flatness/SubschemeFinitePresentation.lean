@@ -97,7 +97,7 @@ theorem locallyOfFinitePresentation_subschemeι_iff {X : Scheme.{u}} (I : X.Idea
   rw [locallyOfFinitePresentation_iff_app]
   refine ⟨fun h U ↦ ?_, fun h U hU ↦ ?_⟩
   · rw [← I.ker_subschemeι_app U]
-    exact fg_ker_of_finitePresentation (h U.1 U.2) (I.subschemeι_app_surjective U)
+    exact fg_ker_of_finitePresentation (h U.val U.property) (I.subschemeι_app_surjective U)
   · exact RingHom.FinitePresentation.of_surjective _ (I.subschemeι_app_surjective ⟨U, hU⟩)
       (by simpa only [I.ker_subschemeι_app ⟨U, hU⟩] using h ⟨U, hU⟩)
 

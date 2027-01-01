@@ -50,11 +50,11 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (X : AlgebraicSpaces B S hS) (E : Modules.{u, u} B S hS X.1 X.2)
+  (X : AlgebraicSpaces B S hS) (E : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The restriction of a class of invertible quotients of `ℰ` to an étale chart `U`**, a class
 of invertible quotients of `ℰ|_U`. -/
-abbrev chartRestrictClass (U : SmallEtale B S hS X.1) :
+abbrev chartRestrictClass (U : SmallEtale B S hS X.obj) :
     InvertibleQuotientClass X E →
       InvertibleQuotientClass (chartSpace B S hS X U) ((chartModuleRestriction B S hS X U).obj E) :=
   invertibleQuotientBaseChangeClass (chartToSpace B S hS X U) (Iso.refl _)
@@ -63,10 +63,10 @@ abbrev chartRestrictClass (U : SmallEtale B S hS X.1) :
 chart `V` is the chartwise pullback of the class on `U` along every morphism `V ⟶ U` of charts,
 read through the transition isomorphism of the restrictions of `ℰ`. -/
 def IsCompatibleChartQuotientFamily
-    (c : ∀ U : SmallEtale B S hS X.1,
+    (c : ∀ U : SmallEtale B S hS X.obj,
       InvertibleQuotientClass (chartSpace B S hS X U) ((chartModuleRestriction B S hS X U).obj E)) :
     Prop :=
-  ∀ {V U : SmallEtale B S hS X.1} (f : V ⟶ U),
+  ∀ {V U : SmallEtale B S hS X.obj} (f : V ⟶ U),
     c V = invertibleQuotientBaseChangeClass (chartMap B S hS X f)
       (chartModuleRestrictionTransitions B S hS X E f).symm (c U)
 
@@ -74,7 +74,7 @@ def IsCompatibleChartQuotientFamily
 The comparison isomorphisms on the charts are unique, the quotient maps being epimorphisms, so
 they glue (Stacks 03LY) to an isomorphism on `X` carrying one quotient map to the other. -/
 theorem invertibleQuotientClass_ext_of_chartRestrictClass (c c' : InvertibleQuotientClass X E)
-    (h : ∀ U : SmallEtale B S hS X.1, chartRestrictClass X E U c = chartRestrictClass X E U c') :
+    (h : ∀ U : SmallEtale B S hS X.obj, chartRestrictClass X E U c = chartRestrictClass X E U c') :
     c = c' := by
   induction c using Quotient.ind with | _ Q => ?_
   induction c' using Quotient.ind with | _ Q' => ?_
@@ -97,7 +97,7 @@ theorem invertibleQuotientClass_ext_of_chartRestrictClass (c c' : InvertibleQuot
             ((chartModuleRestriction B S hS X U).map Q.q)) :=
           epi_modulePullback_map B S hS (chartMap B S hS X f) _
             (epi_modulePullback_map B S hS (chartToSpace B S hS X U) Q.q hQ)
-        show (chartModuleInverseImage B S hS X f).map (α U).hom ≫
+        change (chartModuleInverseImage B S hS X f).map (α U).hom ≫
             (chartModuleRestrictionTransitions B S hS X Q'.L f).hom =
           (chartModuleRestrictionTransitions B S hS X Q.L f).hom ≫ (α V).hom
         rw [← cancel_epi ((chartModuleInverseImage B S hS X f).map
@@ -105,11 +105,11 @@ theorem invertibleQuotientClass_ext_of_chartRestrictClass (c c' : InvertibleQuot
           chartModuleRestrictionTransitions_naturality, reassoc_of%
           (chartModuleRestrictionTransitions_naturality B S hS X f Q.q), hα] }
   have : IsIso φ := ChartModuleGlueingData.isIso_of_isIso_app B S hS X φ fun U => by
-    show IsIso (α U).hom; infer_instance
+    change IsIso (α U).hom; infer_instance
   let e : Q.L ≅ Q'.L := (chartModuleGlueingFunctor B S hS X).preimageIso (asIso φ)
   refine Quotient.sound ⟨e, (chartModuleGlueingFunctor B S hS X).map_injective ?_⟩
   refine ChartModuleGlueingData.hom_ext B S hS X fun U => ?_
-  show (chartModuleRestriction B S hS X U).map (Q.q ≫ e.hom) =
+  change (chartModuleRestriction B S hS X U).map (Q.q ≫ e.hom) =
     (chartModuleRestriction B S hS X U).map Q'.q
   rw [Functor.map_comp, ← hα U]
   congr 1
@@ -125,7 +125,7 @@ theorem isChartModuleCocycle_of_quotients
     (L : ChartModuleFamily B S hS X)
     (q : ∀ U, (chartModuleRestriction B S hS X U).obj E ⟶ L U) (hq : ∀ U, Epi (q U))
     (β : ChartModuleTransitions B S hS X L)
-    (hβ : ∀ {V U : SmallEtale B S hS X.1} (f : V ⟶ U),
+    (hβ : ∀ {V U : SmallEtale B S hS X.obj} (f : V ⟶ U),
       (chartModuleInverseImage B S hS X f).map (q U) ≫ (β f).hom =
         (chartModuleRestrictionTransitions B S hS X E f).hom ≫ q V) :
     IsChartModuleCocycle B S hS X L β := by
@@ -163,7 +163,7 @@ comparison isomorphisms, which satisfy the cocycle condition because they are un
 quotient map is an epimorphism because it is one on every chart, and the glued module is
 invertible because it is on every chart. -/
 theorem exists_chartRestrictClass_eq
-    (c : ∀ U : SmallEtale B S hS X.1,
+    (c : ∀ U : SmallEtale B S hS X.obj,
       InvertibleQuotientClass (chartSpace B S hS X U) ((chartModuleRestriction B S hS X U).obj E))
     (hc : IsCompatibleChartQuotientFamily X E c) :
     ∃ c₀ : InvertibleQuotientClass X E, ∀ U, chartRestrictClass X E U c₀ = c U := by
@@ -171,7 +171,7 @@ theorem exists_chartRestrictClass_eq
   let Q : ∀ U, InvertibleQuotient (chartSpace B S hS X U)
       ((chartModuleRestriction B S hS X U).obj E) := fun U => (c U).out
   have hQc : ∀ U, Quotient.mk _ (Q U) = c U := fun U => Quotient.out_eq _
-  have hβ : ∀ {V U : SmallEtale B S hS X.1} (f : V ⟶ U),
+  have hβ : ∀ {V U : SmallEtale B S hS X.obj} (f : V ⟶ U),
       ∃ β : (chartModuleInverseImage B S hS X f).obj (Q U).L ≅ (Q V).L,
         (chartModuleInverseImage B S hS X f).map (Q U).q ≫ β.hom =
           (chartModuleRestrictionTransitions B S hS X E f).hom ≫ (Q V).q := fun {V U} f => by
@@ -186,7 +186,7 @@ theorem exists_chartRestrictClass_eq
         (chartModuleInverseImage B S hS X f).map (Q U).q) ≫ β'.hom = (Q V).q := hβ
     refine ⟨β', ?_⟩
     rw [← hβ', Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc]
-  choose β hβ using fun (V U : SmallEtale B S hS X.1) (f : V ⟶ U) => hβ f
+  choose β hβ using fun (V U : SmallEtale B S hS X.obj) (f : V ⟶ U) => hβ f
   have hepi : ∀ U, Epi (Q U).q := fun U => (Q U).epi
   let D : ChartModuleGlueingData B S hS X :=
     ⟨fun U => (Q U).L, fun {V U} f => β V U f,
@@ -196,7 +196,7 @@ theorem exists_chartRestrictClass_eq
   let ψ : @Quiver.Hom _ (ChartModuleGlueingData.instCategory B S hS X).toQuiver
       (eqv.functor.obj E) D :=
     ChartModuleGlueingData.Hom.mk (fun U => (Q U).q) (fun {V U} f => hβ V U f)
-  let L : Modules.{u, u} B S hS X.1 X.2 := eqv.inverse.obj D
+  let L : Modules.{u, u} B S hS X.obj X.property := eqv.inverse.obj D
   obtain ⟨q, hqdef⟩ : ∃ q : E ⟶ L, q = (eqv.toAdjunction.homEquiv E D) ψ := ⟨_, rfl⟩
   have hq : eqv.functor.map q ≫ eqv.counit.app D = ψ := by
     have h := Adjunction.homEquiv_counit eqv.toAdjunction (g := q)
@@ -225,7 +225,7 @@ theorem exists_chartRestrictClass_eq
   refine ⟨Quotient.mk _ ⟨L, hLinv, q, hqepi⟩, fun U => ?_⟩
   rw [← hQc U]
   refine Quotient.sound ⟨@asIso _ _ _ _ _ (hκ U), ?_⟩
-  show (𝟙 _ ≫ (chartModuleRestriction B S hS X U).map q) ≫ (eqv.counit.app D).app U = (Q U).q
+  change (𝟙 _ ≫ (chartModuleRestriction B S hS X U).map q) ≫ (eqv.counit.app D).app U = (Q U).q
   rw [Category.id_comp, hqU]
 
 end AlgebraicGeometry.Space

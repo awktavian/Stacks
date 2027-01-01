@@ -53,12 +53,9 @@ open CategoryTheory CategoryTheory.Limits Opposite Stacks.CategoryTheory.Hyperco
 
 universe w u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X Y Z : RingedTopos.{w, w, w}}
+variable {X Y Z : RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -78,7 +75,7 @@ omit [EnoughInjectives (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringShe
     (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))] in
 /-- **The direct image of an injective module is acyclic for a further direct image** (Stacks
 072Z with Stacks 0731 (4)), in Mathlib's `ℕ`-indexed right derived functors. -/
-theorem isZero_rightDerived_pushforwardModules_obj_pushforwardModules_of_injective_simplicialQuasicoherentDerivedUnit
+theorem isZero_rightDerived_pushforwardModules_obj_pushforwardModules_of_injective
     (f : RingedToposHom X Y) (g : RingedToposHom Y Z)
     (I : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (hI : Injective I)
     (n : ℕ) (hn : 0 < n) :
@@ -208,7 +205,7 @@ theorem isZero_rightDerived_fppfToSpacesEtaleRingedHom_pushforwardModules_pullba
       |>.pushforwardTopos.rightDerived n).mapIso (eP.app F).symm)
 
 /-- The direct image of sheaves of modules along a morphism of ringed topoi is a right adjoint. -/
-private theorem isRightAdjoint_pushforwardModules {A B : RingedTopos.{u + 1, u + 1, u + 1}}
+private theorem isRightAdjoint_pushforwardModules {A B : RingedSite.{u + 1, u + 1, u + 1}}
     [A.J.HasSheafCompose (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})]
     [B.J.HasSheafCompose (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})]
     [A.J.HasSheafCompose (forget RingCat.{u + 1})] [B.J.HasSheafCompose (forget RingCat.{u + 1})]
@@ -293,10 +290,10 @@ theorem isZero_rightDerived_augmentationRingedToposHom_pushforwardModules_pullba
       RingedToposHom.pushforwardModulesCompIso (bigFppfAugmentationRingedHom a)
         (BigFppfSpaceSite.fppfToSpacesEtaleRingedHom T X))
     (fun Z hZ ↦
-      RingedToposHom.isZero_rightDerived_pushforwardModules_obj_pushforwardModules_of_injective_simplicialQuasicoherentDerivedUnit
+      RingedToposHom.isZero_rightDerived_pushforwardModules_obj_pushforwardModules_of_injective
         _ _ Z hZ)
     (fun Z hZ ↦
-      RingedToposHom.isZero_rightDerived_pushforwardModules_obj_pushforwardModules_of_injective_simplicialQuasicoherentDerivedUnit
+      RingedToposHom.isZero_rightDerived_pushforwardModules_obj_pushforwardModules_of_injective
         _ _ Z hZ)
     (fun m hm ↦ (@isZero_rightDerived_bigFppfTotal_pushforward_pullbackModules _ _ _ _ a _ hA m
       hm).of_iso

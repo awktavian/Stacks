@@ -80,20 +80,21 @@ theorem finite_supportFibre (C : ChowSituation.{u}) (sX : X ⟶ C.S) [LocallyOfF
   classical
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   let componentSet : irreducibleComponents (SheafOfModules.supp F : Set X) → Set X :=
-    fun Z => (Subtype.val '' Z.1 : Set X)
+    fun Z => (Subtype.val '' Z.val : Set X)
   have hrelevant : {Z | (componentSet Z ∩ f.base ⁻¹' {y}).Nonempty}.Finite :=
     LocallyFinite.finite_nonempty_inter_compact (locallyFinite_irreducibleComponents_supp F)
       (f.isProperMap.isCompact_preimage isCompact_singleton)
   have : Finite {Z | (componentSet Z ∩ f.base ⁻¹' {y}).Nonempty} := hrelevant.to_subtype
   have hchoose (x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F}) :
       ∃ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
-        IsGenericPoint x.1 (componentSet Z) :=
-    isGenericPoint_component_supp_of_relativeDimension_eq C sX F k x.1 hFk x.2.2
-      (relativeDimension_eq_of_mem_supp_of_mem_fibre C sX sY f hf F hFk hy x.2.1 x.2.2)
+        IsGenericPoint x.val (componentSet Z) :=
+    isGenericPoint_component_supp_of_relativeDimension_eq C sX F k x.val hFk x.property.2
+      (relativeDimension_eq_of_mem_supp_of_mem_fibre C sX sY f hf F hFk hy x.property.1
+          x.property.2)
   have hinj : Function.Injective
       (fun x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F} =>
         (⟨Classical.choose (hchoose x),
-          ⟨x.1, (Classical.choose_spec (hchoose x)).mem, x.2.1⟩⟩ :
+          ⟨x.val, (Classical.choose_spec (hchoose x)).mem, x.property.1⟩⟩ :
             {Z | (componentSet Z ∩ f.base ⁻¹' {y}).Nonempty})) := by
     intro x x' hxx'
     refine Subtype.ext ((Classical.choose_spec (hchoose x)).eq ?_)
@@ -139,18 +140,19 @@ theorem sheafMultiplicity_pushforward_eq_finsum (C : ChowSituation.{u}) (sX : X 
   have : F.IsFiniteType := isFiniteType_of_isCoherent F
   have hgen (x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F}) :
       ∃ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
-        IsGenericPoint x.1 (Subtype.val '' Z.1 : Set X) :=
-    isGenericPoint_component_supp_of_relativeDimension_eq C sX F k x.1 hFk x.2.2
-      (relativeDimension_eq_of_mem_supp_of_mem_fibre C sX sY f hf F hFk hy x.2.1 x.2.2)
+        IsGenericPoint x.val (Subtype.val '' Z.val : Set X) :=
+    isGenericPoint_component_supp_of_relativeDimension_eq C sX F k x.val hFk x.property.2
+      (relativeDimension_eq_of_mem_supp_of_mem_fibre C sX sY f hf F hFk hy x.property.1
+          x.property.2)
   have : Fintype ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F} :=
     (finite_supportFibre C sX sY f hf F hFk y hy).fintype
   let : ∀ x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F},
-      Module (Y.presheaf.stalk y) (F.presheaf.stalk x.1) :=
+      Module (Y.presheaf.stalk y) (F.presheaf.stalk x.val) :=
     supportFibreStalkModule f F y
   have hlen : Module.length (Y.presheaf.stalk y)
         (((Scheme.Modules.pushforward f).obj F).presheaf.stalk y) =
       ∑ x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F},
-        Module.length (Y.presheaf.stalk y) (F.presheaf.stalk x.1) := by
+        Module.length (Y.presheaf.stalk y) (F.presheaf.stalk x.val) := by
     rw [(pushforwardStalkLinearEquivPi f F (SheafOfModules.isClosed_supp F) y
       (locallyFinite_irreducibleComponents_supp F) hgen).length_eq,
       Module.length_pi_of_fintype]
@@ -160,25 +162,25 @@ theorem sheafMultiplicity_pushforward_eq_finsum (C : ChowSituation.{u}) (sX : X 
       (isFiniteLength_stalk_of_relativeDimension_eq C sY _
         (schemeDeltaDimension_reducedSupport_pushforward_le C sX sY f hf F hFk) hy)
   have hterm (x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F}) :
-      Module.length (Y.presheaf.stalk y) (F.presheaf.stalk x.1) ≠ ⊤ := by
+      Module.length (Y.presheaf.stalk y) (F.presheaf.stalk x.val) ≠ ⊤ := by
     refine ne_top_of_le_ne_top hfinite ?_
     rw [hlen]
     exact Finset.single_le_sum
       (f := fun x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F} =>
-        Module.length (Y.presheaf.stalk y) (F.presheaf.stalk x.1))
+        Module.length (Y.presheaf.stalk y) (F.presheaf.stalk x.val))
       (fun _ _ => zero_le) (Finset.mem_univ x)
   have hsum : sheafMultiplicity ((Scheme.Modules.pushforward f).obj F) y =
       ∑ x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F},
-        sheafMultiplicity F x.1 * (f.residueDegree x.1 : ℤ) := by
+        sheafMultiplicity F x.val * (f.residueDegree x.val : ℤ) := by
     have hn := congrArg ENat.toNat hlen
     rw [ENat.toNat_sum (fun x _ => hterm x)] at hn
-    show ((Module.length (Y.presheaf.stalk y)
+    change ((Module.length (Y.presheaf.stalk y)
       (((Scheme.Modules.pushforward f).obj F).presheaf.stalk y)).toNat : ℤ) = _
     rw [hn, Nat.cast_sum]
     refine Finset.sum_congr rfl fun x _ => ?_
-    have he : (Module.length (Y.presheaf.stalk y) (F.presheaf.stalk x.1)).toNat =
-        (Module.length (X.presheaf.stalk x.1) (F.presheaf.stalk x.1)).toNat *
-          f.residueDegree x.1 := by
+    have he : (Module.length (Y.presheaf.stalk y) (F.presheaf.stalk x.val)).toNat =
+        (Module.length (X.presheaf.stalk x.val) (F.presheaf.stalk x.val)).toNat *
+          f.residueDegree x.val := by
       obtain ⟨x, hxy, hxF⟩ := x
       subst hxy
       exact length_stalk_restrictScalars_toNat f F x
@@ -230,7 +232,7 @@ theorem properPushforward_cycleAssociatedToCoherentSheaf (C : ChowSituation.{u})
       exact ⟨fun hxy => ⟨hxy, hxF⟩, fun h => h.1⟩
   · rw [cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_ne C sY _ k _ hδ]
     refine finsum_mem_eq_zero_of_forall_eq_zero fun x hx => ?_
-    by_cases hc : (cycleAssociatedToCoherentSheaf C sX F k hFk).1 x = 0
+    by_cases hc : (cycleAssociatedToCoherentSheaf C sX F k hFk).val x = 0
     · rw [hc, zero_mul]
     · have hxδ : relativeDimension C.dimensionFunction sX x = k := by
         by_contra hn

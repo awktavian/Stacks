@@ -78,6 +78,9 @@ Stacks 04CQ.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory
@@ -87,10 +90,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The surjectivity clause of Stacks 04CQ, reduced to the map of defining ideal sheaves.**
 If the map `g^*𝓘' ⟶ 𝓘` of `AlgebraicGeometry.Space.idealSheafMap` attached to a commutative

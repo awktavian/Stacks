@@ -57,7 +57,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe w w'' v u v'' u'' dX dY dZ
 
-variable {X Y : RingedTopos.{v, u, w}} {Z : RingedTopos.{v'', u'', w''}}
+variable {X Y : RingedSite.{u, v, w}} {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

@@ -126,7 +126,6 @@ namespace AlgebraicGeometry.Space.ProperFlatLift
 
 open Deformation.Artin
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- One standard-model line, scoped to this file: the base declaration
 -- `AlgebraicGeometry.Space.tensorPullbackComplex` and the instances it is used with in
 -- `StacksFrontier/AlgebraicGeometry/Spaces/Perfect/TensorPullbackComplexShortExact.lean` are stated
@@ -140,6 +139,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hx : (cartesianProperFlatProjection B S hS).obj x = algebraOver A B S hS toS hA)
 
 attribute [local instance high] smallEtaleModules_abelian
+  smallEtaleRingedTopos_hasSheafify_addCommGrpCat
+  smallEtaleRingedTopos_wEqualsLocallyBijective_addCommGrpCat
 
 /-- `tensorPullbackComplex` at `𝒪_X[0]`, on a map of modules placed in degree `0`, is the map of
 total complexes of `tensorPullbackBifunctor`. -/

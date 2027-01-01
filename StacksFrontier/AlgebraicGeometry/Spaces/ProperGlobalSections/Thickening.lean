@@ -13,6 +13,9 @@ For an algebraic space `X` over `Spec A` and an ideal `I ⊆ A`, the quotient
 global sections are the global functions of that closed subspace.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -29,7 +32,7 @@ open CategoryTheory.Sheaf (terminalHomEquivSections)
 section StructureProjection
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **Global sections of the structure projection of a closed subspace are restriction of
 functions**: the structure projection `𝒪_X ⟶ i_*𝒪_Z` on global sections, followed by the
@@ -38,48 +41,49 @@ identification `Γ(X, i_*𝒪_Z) = Γ(Z, 𝒪_Z)` of Stacks 0732, is the ring ma
 theorem globalSectionsPushforwardIsoSite_hom_structureProjection
     (s : (SheafOfModules.unit (structureRingSheaf B S hS X)).sections) :
     (((globalSectionsPushforwardIsoSite B S hS (subspaceInclusion B S hS X Z)).hom.app
-        (SheafOfModules.unit (structureRingSheaf B S hS ⟨Z.1.toFunctor, Z.2.1⟩))).hom
-      (SheafOfModules.sectionsMap (structureProjection B S hS X Z) s)).1 =
-      (globalSectionsRingHomSite B S hS (subspaceInclusion B S hS X Z) ⟨s.1, s.2⟩).1 := by
+        (SheafOfModules.unit (structureRingSheaf B S hS ⟨Z.val.toFunctor, Z.property.1⟩))).hom
+      (SheafOfModules.sectionsMap (structureProjection B S hS X Z) s)).val =
+      (globalSectionsRingHomSite B S hS (subspaceInclusion B S hS X Z)
+          ⟨s.val, s.property⟩).val := by
   refine (congrArg Subtype.val (globalSectionsPushforwardIsoSite_hom_app_apply
     (subspaceInclusion B S hS X Z) (SheafOfModules.unit _)
     (SheafOfModules.sectionsMap (structureProjection B S hS X Z) s))).trans ?_
   have key : (terminalHomEquivSections _).symm
         (modulePushforwardSectionsEquivToposPushforward (subspaceInclusion B S hS X Z)
-          (SheafOfModules.unit (structureRingSheaf B S hS ⟨Z.1.toFunctor, Z.2.1⟩))
+          (SheafOfModules.unit (structureRingSheaf B S hS ⟨Z.val.toFunctor, Z.property.1⟩))
           (SheafOfModules.sectionsMap (structureProjection B S hS X Z) s)) =
       Sheaf.ringSectionHom
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O)
-          ⟨s.1, s.2⟩ ≫
+          ⟨s.val, s.property⟩ ≫
         fSharpSet (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z)) := by
     refine CategoryTheory.Sheaf.hom_ext_sections fun V p => ?_
     exact (congrArg (fun φ => (CategoryTheory.Sheaf.sectionsFunctor _ V).map
       (Sheaf.ringSectionHom
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O)
-        ⟨s.1, s.2⟩ ≫ φ) p)
+        ⟨s.val, s.property⟩ ≫ φ) p)
       (fSharpSet_smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z))).symm
   have h := ringSectionHom_globalSectionsRingHom
-    (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z)) ⟨s.1, s.2⟩
+    (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z)) ⟨s.val, s.property⟩
   refine (congrArg (fun φ => (terminalHomEquivSections _
     ((smallEtaleRingedToposModulesHom B S hS
         (subspaceInclusion B S hS X Z)).toToposHom.pushforwardTerminalHomEquiv
-      _ φ)).1) key).trans ?_
-  show (terminalHomEquivSections (Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedTopos B S hS ⟨Z.1.toFunctor, Z.2.1⟩).O))
+      _ φ)).val) key).trans ?_
+  change (terminalHomEquivSections (Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedTopos B S hS ⟨Z.val.toFunctor, Z.property.1⟩).O))
     ((smallEtaleRingedToposModulesHom B S hS
         (subspaceInclusion B S hS X Z)).toToposHom.pushforwardTerminalHomEquiv
       (Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedTopos B S hS ⟨Z.1.toFunctor, Z.2.1⟩).O))
+        (smallEtaleRingedTopos B S hS ⟨Z.val.toFunctor, Z.property.1⟩).O))
       (Sheaf.ringSectionHom
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O)
-          ⟨s.1, s.2⟩ ≫
-        fSharpSet (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z))))).1 =
+          ⟨s.val, s.property⟩ ≫
+        fSharpSet (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z))))).val =
       (globalSectionsRingHom (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z))
-        ⟨s.1, s.2⟩).1
+        ⟨s.val, s.property⟩).val
   exact (congrArg (fun φ => (terminalHomEquivSections (Sheaf.ringSheaf
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedTopos B S hS ⟨Z.1.toFunctor, Z.2.1⟩).O))
-    φ).1) h).symm
+      (smallEtaleRingedTopos B S hS ⟨Z.val.toFunctor, Z.property.1⟩).O))
+    φ).val) h).symm
 
 /-- **The structure projection `𝒪_X ⟶ i_*𝒪_Z` of a closed subspace is the canonical morphism
 `1 ⟶ i_*1` of the morphism of small étale ringed topoi**, read through the comparison of the two
@@ -88,7 +92,7 @@ theorem pushforwardUnitSection_comp_modulePushforwardIso_hom :
     pushforwardUnitSection (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z)) ≫
         (modulePushforwardIso B S hS (subspaceInclusion B S hS X Z)).hom.app
           (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedTopos B S hS ⟨Z.1.toFunctor, Z.2.1⟩).O)) =
+            (smallEtaleRingedTopos B S hS ⟨Z.val.toFunctor, Z.property.1⟩).O)) =
       structureProjection B S hS X Z := by
   have h := moduleSheafFunctor_map_pushforwardUnitSection
     (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z))
@@ -97,7 +101,7 @@ theorem pushforwardUnitSection_comp_modulePushforwardIso_hom :
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
   refine (modulePushforwardIso_hom_app_val_app B S hS (subspaceInclusion B S hS X Z)
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedTopos B S hS ⟨Z.1.toFunctor, Z.2.1⟩).O)) U
+      (smallEtaleRingedTopos B S hS ⟨Z.val.toFunctor, Z.property.1⟩).O)) U
     ((pushforwardUnitSection (smallEtaleRingedToposModulesHom B S hS
       (subspaceInclusion B S hS X Z))).val.app U x)).trans ?_
   exact (congrArg (fun φ => φ.hom.app U x) h).trans (congrArg (fun φ => φ.hom.app U x) h2)
@@ -115,9 +119,9 @@ universe w w' w'' v v' v'' u₁ u' u''
 
 section TransitionComparison
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
-    {Y : AlgebraicGeometry.RingedTopos.{v', u', w'}}
-    {Z : AlgebraicGeometry.RingedTopos.{v'', u'', w''}}
+variable {X : AlgebraicGeometry.RingedSite.{u₁, v, w}}
+    {Y : AlgebraicGeometry.RingedSite.{u', v', w'}}
+    {Z : AlgebraicGeometry.RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -149,10 +153,11 @@ theorem globalSectionsPushforwardEquiv_comp_eq_globalSectionsRingHom
     (ht : pushforwardUnitSection ψ ≫ t = pushforwardUnitSection χ)
     (b : SheafOfModules.unit (ringSheaf Z.O) ⟶
       (pushforwardModules ψ).obj (SheafOfModules.unit (ringSheaf Y.O))) :
-    (globalSectionsPushforwardEquiv χ _ (SheafOfModules.unitHomEquiv _ (b ≫ t))).1 =
+    (globalSectionsPushforwardEquiv χ _ (SheafOfModules.unitHomEquiv _ (b ≫ t))).val =
       (globalSectionsRingHom φ
-        ⟨(globalSectionsPushforwardEquiv ψ _ (SheafOfModules.unitHomEquiv _ b)).1,
-          (globalSectionsPushforwardEquiv ψ _ (SheafOfModules.unitHomEquiv _ b)).2⟩).1 := by
+        ⟨(globalSectionsPushforwardEquiv ψ _ (SheafOfModules.unitHomEquiv _ b)).val,
+          (globalSectionsPushforwardEquiv ψ _
+              (SheafOfModules.unitHomEquiv _ b)).property⟩).val := by
   have htt : t = (pushforwardModules ψ).map (pushforwardUnitSection φ) ≫
       τ.app (SheafOfModules.unit (ringSheaf X.O)) :=
     (cancel_epi (pushforwardUnitSection ψ)).1
@@ -165,7 +170,7 @@ theorem globalSectionsPushforwardEquiv_comp_eq_globalSectionsRingHom
     ← pushforwardUnitEndMap_eq, ← unitEnd_globalSectionsRingHom]
   funext U
   exact (one_mul (M := (ringSheaf X.O).obj.obj U) _).trans
-    (congrArg (fun a => (globalSectionsRingHom φ a).1 U)
+    (congrArg (fun a => (globalSectionsRingHom φ a).val U)
       (Subtype.ext (funext fun V => (one_mul (M := (ringSheaf Y.O).obj.obj V) _).symm)))
 
 /-- **Transitions between direct images of unit modules are restriction along `φ`.** Let
@@ -180,11 +185,11 @@ theorem globalSectionsPushforwardEquiv_transition
     (c : Q ≅ (pushforwardModules χ).obj (SheafOfModules.unit (ringSheaf X.O)))
     (hc' : p' ≫ c'.hom = pushforwardUnitSection ψ) (hc : p ≫ c.hom = pushforwardUnitSection χ)
     (b : SheafOfModules.unit (ringSheaf Z.O) ⟶ Q') :
-    (globalSectionsPushforwardEquiv χ _ (SheafOfModules.unitHomEquiv _ (b ≫ q ≫ c.hom))).1 =
+    (globalSectionsPushforwardEquiv χ _ (SheafOfModules.unitHomEquiv _ (b ≫ q ≫ c.hom))).val =
       (globalSectionsRingHom φ
-        ⟨(globalSectionsPushforwardEquiv ψ _ (SheafOfModules.unitHomEquiv _ (b ≫ c'.hom))).1,
+        ⟨(globalSectionsPushforwardEquiv ψ _ (SheafOfModules.unitHomEquiv _ (b ≫ c'.hom))).val,
           (globalSectionsPushforwardEquiv ψ _
-            (SheafOfModules.unitHomEquiv _ (b ≫ c'.hom))).2⟩).1 := by
+            (SheafOfModules.unitHomEquiv _ (b ≫ c'.hom))).property⟩).val := by
   have ht : pushforwardUnitSection ψ ≫ c'.inv ≫ q ≫ c.hom = pushforwardUnitSection χ := by
     rw [← hc', Category.assoc, Iso.hom_inv_id_assoc, reassoc_of% hq, hc]
   have key := globalSectionsPushforwardEquiv_comp_eq_globalSectionsRingHom φ ψ χ τ₀ τ hτ
@@ -212,7 +217,8 @@ abbrev toposUnit (Y : AlgebraicSpaces B S hS) :=
 of the free module of rank one, is the comparison of Stacks 0732 for the morphism of ringed topoi.
 -/
 theorem globalSectionsPushforwardIsoSite_hom_unitHomEquiv {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (N : Modules.{u, u} B S hS Y.1 Y.2) (Q : Modules.{u, u} B S hS X.1 X.2)
+    (f : Y ⟶
+        X) (N : Modules.{u, u} B S hS Y.obj Y.property) (Q : Modules.{u, u} B S hS X.obj X.property)
     (c : SheafOfModules.unit _ ⟶ Q) (d : Q ⟶ (modulePushforward B S hS f).obj N) :
     ((globalSectionsPushforwardIsoSite B S hS f).hom.app N).hom
         (SheafOfModules.sectionsMap d (SheafOfModules.unitHomEquiv Q c)) =
@@ -253,19 +259,20 @@ variable (A : Type u) [CommRing A] {B : BigFppfSite.{u}} {hA : B.Contains (Spec 
 /-- The ideal `(I · 𝒪_X)ⁿ⁺¹` of `𝒪_X`. -/
 abbrev thickeningIdeal (n : ℕ) :
     (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA X)).Submodule :=
-  idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) (n + 1)
+  idealPowerMultiple B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) (n + 1)
     (SheafOfModules.unit _)
 
 /-- The ideal `(I · 𝒪_X)ⁿ⁺¹` is quasi-coherent. -/
 theorem isQuasicoherentOnSite_thickeningIdeal (n : ℕ) :
     (thickeningIdeal A X I n).toSheafOfModules.IsQuasicoherentOnSite :=
-  isQuasicoherentOnSite_idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 _ (SheafOfModules.unit _)
+  isQuasicoherentOnSite_idealPowerMultiple B (Spec
+      (.of A)) hA X.obj X.property _ (SheafOfModules.unit _)
     inferInstance
     (isQuasicoherentOnSite_baseIdealSheaf A X I) (n + 1)
 
 /-- **The `n`-th infinitesimal thickening** `X ×_{Spec A} Spec(A/Iⁿ⁺¹)`, as the closed subspace of
 `X` cut out by `(I · 𝒪_X)ⁿ⁺¹` (Stacks 03MB). -/
-noncomputable def thickening (n : ℕ) : ClosedSubspaces B (Spec (.of A)) hA X.1 :=
+noncomputable def thickening (n : ℕ) : ClosedSubspaces B (Spec (.of A)) hA X.obj :=
   (exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B (Spec (.of A)) hA X _
     (isQuasicoherentOnSite_thickeningIdeal A X I n)).choose
 
@@ -276,21 +283,20 @@ theorem definingIdealSheaf_thickening (n : ℕ) :
     (isQuasicoherentOnSite_thickeningIdeal A X I n)).choose_spec
 
 /-- For `m ≤ n`, the `m`-th thickening is contained in the `n`-th. -/
-theorem thickening_le {m n : ℕ} (h : m ≤ n) : (thickening A X I m).1 ≤ (thickening A X I n).1 :=
+theorem thickening_le {m n : ℕ} (h : m ≤ n) : (thickening A X I m).val ≤ (thickening A X I n).val :=
   le_of_forall_definingIdealAt_le B (Spec (.of A)) hA X _ _ fun U _ => by
     rw [← definingIdealSheaf_obj, ← definingIdealSheaf_obj, definingIdealSheaf_thickening,
       definingIdealSheaf_thickening]
-    exact idealPowerMultiple_antitone B (Spec (.of A)) hA X.1 X.2 _ (Nat.succ_le_succ h) _ (op U)
-
-attribute [local instance 5000] SheafOfModules.instAbelian
+    exact idealPowerMultiple_antitone B (Spec (.of A)) hA X.obj X.property _ (Nat.succ_le_succ
+        h) _ (op U)
 
 /-- The cokernel of the inclusion of an ideal equal to the defining ideal of a closed subspace is
 the direct image of the structure sheaf of the subspace. -/
 noncomputable def cokernelIsoOfDefiningIdealSheafEq {Y : AlgebraicSpaces B (Spec (.of A)) hA}
-    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.1)
+    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.obj)
     (N : (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA Y)).Submodule)
     (h : definingIdealSheaf B (Spec (.of A)) hA Y Z = N) :
-    cokernel (C := Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2) N.ι ≅
+    cokernel (C := Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property) N.ι ≅
       pushforwardStructureSheaf B (Spec (.of A)) hA Y Z := by
   subst h
   exact conormalAlgebraDegreeZeroIso B (Spec (.of A)) hA Y Z
@@ -298,10 +304,10 @@ noncomputable def cokernelIsoOfDefiningIdealSheafEq {Y : AlgebraicSpaces B (Spec
 /-- The quotient map onto the cokernel, followed by `cokernelIsoOfDefiningIdealSheafEq`, is the
 structure projection of the closed subspace. -/
 theorem π_comp_cokernelIsoOfDefiningIdealSheafEq_hom {Y : AlgebraicSpaces B (Spec (.of A)) hA}
-    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.1)
+    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.obj)
     (N : (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA Y)).Submodule)
     (h : definingIdealSheaf B (Spec (.of A)) hA Y Z = N) :
-    cokernel.π (C := Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2) N.ι ≫
+    cokernel.π (C := Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property) N.ι ≫
         (cokernelIsoOfDefiningIdealSheafEq A Z N h).hom =
       structureProjection B (Spec (.of A)) hA Y Z := by
   subst h
@@ -311,32 +317,33 @@ theorem π_comp_cokernelIsoOfDefiningIdealSheafEq_hom {Y : AlgebraicSpaces B (Sp
 after `c` and the inverse of the direct image comparison, the canonical morphism `1 ⟶ i_*1`. -/
 private theorem comp_comp_inv_app_eq_pushforwardUnitSection
     {Y : AlgebraicSpaces B (Spec (.of A)) hA}
-    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.1) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2}
+    (Z : ClosedSubspaces B (Spec (.of A)) hA
+        Y.obj) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property}
     (p : SheafOfModules.unit _ ⟶ Q) (c : Q ⟶ pushforwardStructureSheaf B (Spec (.of A)) hA Y Z)
     (hc : p ≫ c = structureProjection B (Spec (.of A)) hA Y Z) :
     p ≫ c ≫ (modulePushforwardIso B (Spec (.of A)) hA
       (subspaceInclusion B (Spec (.of A)) hA Y Z)).inv.app
-      (toposUnit B (Spec (.of A)) hA ⟨Z.1.toFunctor, Z.2.1⟩) =
+      (toposUnit B (Spec (.of A)) hA ⟨Z.val.toFunctor, Z.property.1⟩) =
       pushforwardUnitSection (smallEtaleRingedToposModulesHom B (Spec (.of A)) hA
         (subspaceInclusion B (Spec (.of A)) hA Y Z)) :=
   comp_comp_eq_of_comp_eq _ _ _ _ _
     (Iso.hom_inv_id_app (modulePushforwardIso B (Spec (.of A)) hA
       (subspaceInclusion B (Spec (.of A)) hA Y Z))
-      (toposUnit B (Spec (.of A)) hA ⟨Z.1.toFunctor, Z.2.1⟩))
+      (toposUnit B (Spec (.of A)) hA ⟨Z.val.toFunctor, Z.property.1⟩))
     (hc.trans (pushforwardUnitSection_comp_modulePushforwardIso_hom B (Spec (.of A)) hA Y Z).symm)
 
 /-- The quotient map onto `𝒪_X / 𝓘_Z`, followed by the identification with the direct image at the
 topos spelling, is the canonical morphism `1 ⟶ i_*1`. -/
 theorem π_comp_cokernelIsoOfDefiningIdealSheafEq_hom_comp_inv
     {Y : AlgebraicSpaces B (Spec (.of A)) hA}
-    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.1)
+    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.obj)
     (N : (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA Y)).Submodule)
     (h : definingIdealSheaf B (Spec (.of A)) hA Y Z = N) :
-    cokernel.π (C := Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2) N.ι ≫
+    cokernel.π (C := Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property) N.ι ≫
         (cokernelIsoOfDefiningIdealSheafEq A Z N h).hom ≫
           (modulePushforwardIso B (Spec (.of A)) hA
             (subspaceInclusion B (Spec (.of A)) hA Y Z)).inv.app
-            (toposUnit B (Spec (.of A)) hA ⟨Z.1.toFunctor, Z.2.1⟩) =
+            (toposUnit B (Spec (.of A)) hA ⟨Z.val.toFunctor, Z.property.1⟩) =
       pushforwardUnitSection (smallEtaleRingedToposModulesHom B (Spec (.of A)) hA
         (subspaceInclusion B (Spec (.of A)) hA Y Z)) := by
   subst h
@@ -345,7 +352,7 @@ theorem π_comp_cokernelIsoOfDefiningIdealSheafEq_hom_comp_inv
 
 /-- `𝒪_X / (I 𝒪_X)ⁿ⁺¹` is the direct image of the structure sheaf of the `n`-th thickening. -/
 noncomputable def thickeningQuotientIso (n : ℕ) :
-    idealPowerQuotient B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) (n + 1)
+    idealPowerQuotient B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) (n + 1)
         (SheafOfModules.unit _) ≅
       pushforwardStructureSheaf B (Spec (.of A)) hA X (thickening A X I n) :=
   cokernelIsoOfDefiningIdealSheafEq A (thickening A X I n) _ (definingIdealSheaf_thickening A X I n)
@@ -353,7 +360,8 @@ noncomputable def thickeningQuotientIso (n : ℕ) :
 /-- The quotient map onto `𝒪_X / (I 𝒪_X)ⁿ⁺¹`, followed by `thickeningQuotientIso`, is the
 structure projection of the `n`-th thickening. -/
 theorem π_comp_thickeningQuotientIso_hom (n : ℕ) :
-    cokernel.π (C := Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (thickeningIdeal A X I n).ι ≫
+    cokernel.π (C :=
+        Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) (thickeningIdeal A X I n).ι ≫
         (thickeningQuotientIso A X I n).hom =
       structureProjection B (Spec (.of A)) hA X (thickening A X I n) :=
   π_comp_cokernelIsoOfDefiningIdealSheafEq_hom A _ _ _
@@ -361,70 +369,79 @@ theorem π_comp_thickeningQuotientIso_hom (n : ℕ) :
 /-- Global sections of a module identified with the direct image of the structure sheaf of a
 closed subspace `Z` are the global sections of the structure sheaf of `Z`. -/
 noncomputable def subspaceSectionsEquiv (Y : AlgebraicSpaces B (Spec (.of A)) hA)
-    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.1) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2}
+    (Z : ClosedSubspaces B (Spec (.of A)) hA
+        Y.obj) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property}
     (c : Q ≅ pushforwardStructureSheaf B (Spec (.of A)) hA Y Z) :
-    (sectionsOverBase A B hA Y.1 Y.2).obj Q ≅
-      (sectionsOverBase A B hA (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B (Spec (.of A)) hA).1
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B (Spec (.of A)) hA).2).obj
-        (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA ⟨Z.1.toFunctor, Z.2.1⟩)) :=
-  (sectionsOverBase A B hA Y.1 Y.2).mapIso c ≪≫
+    (sectionsOverBase A B hA Y.obj Y.property).obj Q ≅
+      (sectionsOverBase A B hA
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B (Spec (.of A)) hA).obj
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B (Spec (.of A)) hA).property).obj
+        (SheafOfModules.unit
+            (structureRingSheaf B (Spec (.of A)) hA ⟨Z.val.toFunctor, Z.property.1⟩)) :=
+  (sectionsOverBase A B hA Y.obj Y.property).mapIso c ≪≫
     sectionsOverBasePushforwardIso A (subspaceInclusion B (Spec (.of A)) hA Y Z)
-      (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA ⟨Z.1.toFunctor, Z.2.1⟩))
+      (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA ⟨Z.val.toFunctor, Z.property.1⟩))
 
 /-- `subspaceSectionsEquiv` applied to a global section `x` of `Q` is the image of `x` under `c`,
 followed by the identification of global sections of the direct image. -/
 theorem subspaceSectionsEquiv_apply (Y : AlgebraicSpaces B (Spec (.of A)) hA)
-    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.1) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2}
+    (Z : ClosedSubspaces B (Spec (.of A)) hA
+        Y.obj) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property}
     (c : Q ≅ pushforwardStructureSheaf B (Spec (.of A)) hA Y Z)
-    (x : (sectionsOverBase A B hA Y.1 Y.2).obj Q) :
+    (x : (sectionsOverBase A B hA Y.obj Y.property).obj Q) :
     (subspaceSectionsEquiv A Y Z c).hom x =
       (sectionsOverBasePushforwardIso A (subspaceInclusion B (Spec (.of A)) hA Y Z)
-        (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA ⟨Z.1.toFunctor, Z.2.1⟩))).hom
-        (((sectionsOverBase A B hA Y.1 Y.2).map c.hom).hom x) := by
+        (SheafOfModules.unit
+            (structureRingSheaf B (Spec (.of A)) hA ⟨Z.val.toFunctor, Z.property.1⟩))).hom
+        (((sectionsOverBase A B hA Y.obj Y.property).map c.hom).hom x) := by
   rw [subspaceSectionsEquiv, Iso.trans_hom, ModuleCat.comp_apply, Functor.mapIso_hom]
 
 /-- On global sections, a quotient map `𝒪_Y ⟶ Q` identified with the structure projection of a
 closed subspace `Z`, followed by `Γ(Y, i_*𝒪_Z) = Γ(Z, 𝒪_Z)`, is restriction of functions. -/
 theorem subspaceSectionsEquiv_map_eq_globalSectionsRingHomSite
-    (Y : AlgebraicSpaces B (Spec (.of A)) hA) (Z : ClosedSubspaces B (Spec (.of A)) hA Y.1)
-    {Q : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2}
+    (Y : AlgebraicSpaces B (Spec (.of A)) hA) (Z : ClosedSubspaces B (Spec (.of A)) hA Y.obj)
+    {Q : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property}
     (p : SheafOfModules.unit _ ⟶ Q) (c : Q ≅ pushforwardStructureSheaf B (Spec (.of A)) hA Y Z)
     (hc : p ≫ c.hom = structureProjection B (Spec (.of A)) hA Y Z)
-    (s : (sectionsOverBase A B hA Y.1 Y.2).obj (SheafOfModules.unit _)) :
-    ((subspaceSectionsEquiv A Y Z c).hom (((sectionsOverBase A B hA Y.1 Y.2).map p).hom s)).1 =
+    (s : (sectionsOverBase A B hA Y.obj Y.property).obj (SheafOfModules.unit _)) :
+    ((subspaceSectionsEquiv A Y Z c).hom
+        (((sectionsOverBase A B hA Y.obj Y.property).map p).hom s)).val =
       (globalSectionsRingHomSite B (Spec (.of A)) hA (subspaceInclusion B (Spec (.of A)) hA Y Z)
-        ⟨s.1, s.2⟩).1 := by
-  have h : ((sectionsOverBase A B hA Y.1 Y.2).map c.hom).hom
-      (((sectionsOverBase A B hA Y.1 Y.2).map p).hom s) =
+        ⟨s.val, s.property⟩).val := by
+  have h : ((sectionsOverBase A B hA Y.obj Y.property).map c.hom).hom
+      (((sectionsOverBase A B hA Y.obj Y.property).map p).hom s) =
       SheafOfModules.sectionsMap (structureProjection B (Spec (.of A)) hA Y Z) s := by
     rw [← hc]
     rfl
   rw [subspaceSectionsEquiv_apply]
   exact (congrArg (fun z => ((sectionsOverBasePushforwardIso A
     (subspaceInclusion B (Spec (.of A)) hA Y Z)
-    (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA ⟨Z.1.toFunctor, Z.2.1⟩))).hom
-      z).1) h).trans
+    (SheafOfModules.unit
+        (structureRingSheaf B (Spec (.of A)) hA ⟨Z.val.toFunctor, Z.property.1⟩))).hom
+      z).val) h).trans
     (globalSectionsPushforwardIsoSite_hom_structureProjection B (Spec (.of A)) hA Y Z s)
 
 /-- `subspaceSectionsEquiv` is the comparison of Stacks 0732 for the morphism of ringed topoi,
 after the identification `c`. -/
 theorem subspaceSectionsEquiv_hom_eq (Y : AlgebraicSpaces B (Spec (.of A)) hA)
-    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.1) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2}
+    (Z : ClosedSubspaces B (Spec (.of A)) hA
+        Y.obj) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property}
     (c : Q ≅ pushforwardStructureSheaf B (Spec (.of A)) hA Y Z)
-    (x : (sectionsOverBase A B hA Y.1 Y.2).obj Q) :
+    (x : (sectionsOverBase A B hA Y.obj Y.property).obj Q) :
     (subspaceSectionsEquiv A Y Z c).hom x =
       globalSectionsPushforwardEquiv (smallEtaleRingedToposModulesHom B (Spec (.of A)) hA
           (subspaceInclusion B (Spec (.of A)) hA Y Z)) _
         (SheafOfModules.sectionsMap
           ((modulePushforwardIso B (Spec (.of A)) hA
             (subspaceInclusion B (Spec (.of A)) hA Y Z)).inv.app
-            (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA ⟨Z.1.toFunctor, Z.2.1⟩)))
+            (SheafOfModules.unit
+                (structureRingSheaf B (Spec (.of A)) hA ⟨Z.val.toFunctor, Z.property.1⟩)))
           (SheafOfModules.sectionsMap c.hom x)) :=
   (subspaceSectionsEquiv_apply A Y Z c x).trans rfl
 
 /-- The `n`-th thickening, as an algebraic space. -/
 abbrev thickeningSpace (n : ℕ) : AlgebraicSpaces B (Spec (.of A)) hA :=
-  ⟨(thickening A X I n).1.toFunctor, (thickening A X I n).2.1⟩
+  ⟨(thickening A X I n).val.toFunctor, (thickening A X I n).property.1⟩
 
 /-- The inclusion of the `n`-th thickening. -/
 abbrev baseThickeningInclusion (n : ℕ) : thickeningSpace A X I n ⟶ X :=
@@ -434,17 +451,17 @@ abbrev baseThickeningInclusion (n : ℕ) : thickeningSpace A X I n ⟶ X :=
 `n`-th thickening.** -/
 noncomputable def thickeningSectionsEquiv (n : ℕ) :
     formalTower A X I (SheafOfModules.unit _) n ≃ₗ[A]
-      (sectionsOverBase A B hA (thickeningSpace A X I n).1 (thickeningSpace A X I n).2).obj
+      (sectionsOverBase A B hA (thickeningSpace A X I n).obj (thickeningSpace A X I n).property).obj
         (SheafOfModules.unit _) :=
   (subspaceSectionsEquiv A X (thickening A X I n) (thickeningQuotientIso A X I n)).toLinearEquiv
 
 /-- **The identification is compatible with the projections**: the image of a global function of
 `X` in `Γ(X, 𝒪_X / (I 𝒪_X)ⁿ⁺¹)` corresponds to its restriction to the `n`-th thickening. -/
 theorem thickeningSectionsEquiv_formalTowerProj (n : ℕ)
-    (s : (sectionsOverBase A B hA X.1 X.2).obj (SheafOfModules.unit _)) :
-    (thickeningSectionsEquiv A X I n (formalTowerProj A X I (SheafOfModules.unit _) n s)).1 =
+    (s : (sectionsOverBase A B hA X.obj X.property).obj (SheafOfModules.unit _)) :
+    (thickeningSectionsEquiv A X I n (formalTowerProj A X I (SheafOfModules.unit _) n s)).val =
       (globalSectionsRingHomSite B (Spec (.of A)) hA (baseThickeningInclusion A X I n)
-        ⟨s.1, s.2⟩).1 :=
+        ⟨s.val, s.property⟩).val :=
   subspaceSectionsEquiv_map_eq_globalSectionsRingHomSite A X (thickening A X I n)
     _ _ (π_comp_thickeningQuotientIso_hom A X I n) s
 
@@ -452,7 +469,8 @@ theorem thickeningSectionsEquiv_formalTowerProj (n : ℕ)
 image of the structure sheaf of the `n`-th thickening at the topos spelling, is the canonical
 morphism. -/
 theorem π_comp_thickeningQuotientIso_trans_hom (n : ℕ) :
-    cokernel.π (C := Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (thickeningIdeal A X I n).ι ≫
+    cokernel.π (C :=
+        Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) (thickeningIdeal A X I n).ι ≫
         (thickeningQuotientIso A X I n ≪≫
           ((modulePushforwardIso B (Spec (.of A)) hA (baseThickeningInclusion A X I n)).app
             (toposUnit B (Spec (.of A)) hA (thickeningSpace A X I n))).symm).hom =
@@ -464,7 +482,7 @@ theorem π_comp_thickeningQuotientIso_trans_hom (n : ℕ) :
 /-- The inclusion of the `n`-th thickening into the `(n + 1)`-st. -/
 abbrev thickeningTransition (n : ℕ) : thickeningSpace A X I n ⟶ thickeningSpace A X I (n + 1) :=
   ObjectProperty.homMk (Subfunctor.homOfLe
-    (show (thickening A X I n).1 ≤ (thickening A X I (n + 1)).1 from
+    (show (thickening A X I n).val ≤ (thickening A X I (n + 1)).val from
       thickening_le A X I (Nat.le_succ n)))
 
 /-- The inclusion of the `n`-th thickening into the `(n + 1)`-st, followed by the inclusion of the
@@ -479,7 +497,7 @@ morphisms of algebraic spaces `j ≫ i' = i`, at the topos spelling of the direc
 theorem globalSectionsPushforwardEquiv_transition_of_comp_eq {B : BigFppfSite.{u}}
     {S : Scheme.{u}} {hS : B.Contains S}
     {W W' Y : AlgebraicSpaces B S hS} (j : W ⟶ W') (i' : W' ⟶ Y) (i : W ⟶ Y) (h : j ≫ i' = i)
-    {Q Q' : Modules.{u, u} B S hS Y.1 Y.2}
+    {Q Q' : Modules.{u, u} B S hS Y.obj Y.property}
     (p' : SheafOfModules.unit _ ⟶ Q') (p : SheafOfModules.unit _ ⟶ Q)
     (q : Q' ⟶ Q) (hq : p' ≫ q = p)
     [hp' : Epi p']
@@ -491,12 +509,12 @@ theorem globalSectionsPushforwardEquiv_transition_of_comp_eq {B : BigFppfSite.{u
     (hc : p ≫ c.hom = pushforwardUnitSection (smallEtaleRingedToposModulesHom B S hS i))
     (b : SheafOfModules.unit _ ⟶ Q') :
     (globalSectionsPushforwardEquiv (smallEtaleRingedToposModulesHom B S hS i) _
-        (SheafOfModules.unitHomEquiv _ (b ≫ q ≫ c.hom))).1 =
+        (SheafOfModules.unitHomEquiv _ (b ≫ q ≫ c.hom))).val =
       (globalSectionsRingHom (smallEtaleRingedToposModulesHom B S hS j)
         ⟨(globalSectionsPushforwardEquiv (smallEtaleRingedToposModulesHom B S hS i') _
-            (SheafOfModules.unitHomEquiv _ (b ≫ c'.hom))).1,
+            (SheafOfModules.unitHomEquiv _ (b ≫ c'.hom))).val,
           (globalSectionsPushforwardEquiv (smallEtaleRingedToposModulesHom B S hS i') _
-            (SheafOfModules.unitHomEquiv _ (b ≫ c'.hom))).2⟩).1 := by
+            (SheafOfModules.unitHomEquiv _ (b ≫ c'.hom))).property⟩).val := by
   subst h
   have hψ : Epi (pushforwardUnitSection (smallEtaleRingedToposModulesHom B S hS i')) :=
     hc' ▸ (@epi_comp _ _ _ _ _ p' ‹Epi p'› c'.hom (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_hom c')))
@@ -517,12 +535,13 @@ theorem globalSectionsPushforwardEquiv_transition_of_comp_eq {B : BigFppfSite.{u
 /-- A quotient map identified with the structure projection of a closed subspace is, at the topos
 spelling of the direct image, the canonical morphism `1 ⟶ i_*1`. -/
 theorem comp_trans_symm_hom_eq_pushforwardUnitSection {Y : AlgebraicSpaces B (Spec (.of A)) hA}
-    (Z : ClosedSubspaces B (Spec (.of A)) hA Y.1) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2}
+    (Z : ClosedSubspaces B (Spec (.of A)) hA
+        Y.obj) {Q : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property}
     (p : SheafOfModules.unit _ ⟶ Q) (c : Q ≅ pushforwardStructureSheaf B (Spec (.of A)) hA Y Z)
     (hc : p ≫ c.hom = structureProjection B (Spec (.of A)) hA Y Z) :
     p ≫ (c ≪≫ ((modulePushforwardIso B (Spec (.of A)) hA
       (subspaceInclusion B (Spec (.of A)) hA Y Z)).app
-      (toposUnit B (Spec (.of A)) hA ⟨Z.1.toFunctor, Z.2.1⟩)).symm).hom =
+      (toposUnit B (Spec (.of A)) hA ⟨Z.val.toFunctor, Z.property.1⟩)).symm).hom =
       pushforwardUnitSection (smallEtaleRingedToposModulesHom B (Spec (.of A)) hA
         (subspaceInclusion B (Spec (.of A)) hA Y Z)) :=
   comp_comp_inv_app_eq_pushforwardUnitSection A Z _ _ hc

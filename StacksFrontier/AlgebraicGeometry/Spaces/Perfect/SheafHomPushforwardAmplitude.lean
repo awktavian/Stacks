@@ -44,12 +44,13 @@ directions.
 * [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -104,17 +105,18 @@ theorem isGE_smallEtaleDerivedSheafHom (K E : derivedModules B S hS X) (d b : â„
     (hK : K.IsLE d) (hE : E.IsGE b) :
     (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj E).IsGE (b - d) := by
   let := HasDerivedCategory.standard (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O))
-  have : (modulesEquivModelModules B S hS X.1 X.2).functor.Additive :=
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.obj X.property).O))
+  have : (modulesEquivModelModules B S hS X.obj X.property).functor.Additive :=
     Functor.additive_of_preserves_binary_products _
   have := hK
   have hK' := Stacks.Homology.isLE_mapDerivedCategory_obj
-    (modulesEquivModelModules B S hS X.1 X.2).functor K d
+    (modulesEquivModelModules B S hS X.obj X.property).functor K d
   have hE' := Stacks.Cohomology.DerivedInternalHomPullback.isGE_mapDerivedCategory_obj
-    (modulesEquivModelModules B S hS X.1 X.2).functor E b hE
+    (modulesEquivModelModules B S hS X.obj X.property).functor E b hE
   exact Stacks.Cohomology.DerivedInternalHomPullback.isGE_mapDerivedCategory_obj
-    (modulesEquivModelModules B S hS X.1 X.2).inverse _ (b - d)
-    (RingedSite.isGE_derivedSheafHom (smallEtaleModelRingedSite B S hS X.1 X.2) _ _ d b hK' hE')
+    (modulesEquivModelModules B S hS X.obj X.property).inverse _ (b - d)
+    (RingedSite.isGE_derivedSheafHom (smallEtaleModelRingedSite B S hS X.obj X.property) _ _ d
+        b hK' hE')
 
 end AlgebraicGeometry.Space
 

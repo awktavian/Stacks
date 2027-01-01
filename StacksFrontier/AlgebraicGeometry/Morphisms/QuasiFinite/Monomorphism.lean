@@ -75,18 +75,18 @@ private lemma eq_top_of_range_spec_π_subset (hc : IsLimit c)
   classical
   have hsurj : Function.Surjective (c.π.app (.op 0)).hom :=
     Concrete.surjective_π_app_zero_of_surjective_map hc fun k => (hF k).1
-  have hker : RingHom.ker (c.π.app (.op 0)).hom ≤ Ideal.jacobson (⊥ : Ideal c.pt) :=
+  have hker : RingHom.ker (c.π.app (.op 0)).hom ≤ Ring.jacobson c.pt :=
     (henselianRing_ker_limit_π_of_surjective_of_ker_le_nilradical F c hc hF 0).jac
   apply top_unique
   intro q _
   by_contra hq
-  obtain ⟨I, hI⟩ := (PrimeSpectrum.isClosed_iff_zeroLocus_ideal _).mp U.2.isClosed_compl
+  obtain ⟨I, hI⟩ := (PrimeSpectrum.isClosed_iff_zeroLocus_ideal _).mp U.is_open'.isClosed_compl
   have hItop : I ≠ ⊤ := fun htop =>
-    Set.nonempty_iff_ne_empty.mp ⟨q, hq⟩
+    Set.ne_empty_iff_nonempty.mpr ⟨q, hq⟩
       (hI.trans (PrimeSpectrum.zeroLocus_empty_iff_eq_top.2 htop))
   obtain ⟨M, hM, hIM⟩ := Ideal.exists_le_maximal I hItop
   have hMK : RingHom.ker (c.π.app (.op 0)).hom ≤ M := fun x hx =>
-    Ring.jacobson_le_of_isMaximal M (by simpa only [Ideal.jacobson_bot] using hker hx)
+    Ring.jacobson_le_of_isMaximal M (hker hx)
   have hmem : (⟨M, hM.isPrime⟩ : Spec c.pt) ∈
       Set.range (PrimeSpectrum.comap (c.π.app (.op 0)).hom) := by
     rw [_root_.range_comap_of_surjective _ _ hsurj]
@@ -184,7 +184,7 @@ theorem isIso_of_forall_spec_factors_of_isLimit (hc : IsLimit c)
       (congrArg (fun q : Spec (F.obj (.op 0)) ⟶ W => q.base x) (hstageH 0)).symm⟩
   have hrange : Set.range h.base ⊆ Set.range j.base := by
     rintro _ ⟨y, rfl⟩
-    show y ∈ h ⁻¹ᵁ j.opensRange
+    change y ∈ h ⁻¹ᵁ j.opensRange
     simp [hopen]
   have : IsSplitEpi f :=
     IsSplitEpi.mk'

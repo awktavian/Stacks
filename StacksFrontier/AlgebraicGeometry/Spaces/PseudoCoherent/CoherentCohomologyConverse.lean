@@ -44,6 +44,23 @@ Let `S` be a scheme, `X` a Noetherian algebraic space over `S` and `E` an object
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -54,8 +71,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] SmallEtale.preservesFiniteLimits_associatedModule
@@ -64,20 +79,20 @@ attribute [local instance] SmallEtale.preservesFiniteLimits_associatedModule
 restriction of a module on `X` whose associated module it is.**  If `N` is a quasi-coherent
 module on the scheme `V₀` of an étale chart `V` of `X` and `ε^*N ≅ M|_V` on the small étale site
 of `h_V`, then `N` is the restriction of `M` to the scheme of the chart. -/
-def chartSchemeIsoOfRepresentedAssociatedModuleIso (V : SmallEtale B S hS X.1)
-    (M : Modules.{u, u} B S hS X.1 X.2)
+def chartSchemeIsoOfRepresentedAssociatedModuleIso (V : SmallEtale B S hS X.obj)
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (N : SheafOfModules.{u}
-      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)).ringCatSheaf)
+      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)).ringCatSheaf)
     (hN : SheafOfModules.IsQuasicoherent N)
-    (e : (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj V)
-        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj V))).obj N ≅
+    (e : (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.obj).obj V)
+        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).obj V))).obj N ≅
       (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).obj M) :
-    N ≅ restrictToChartScheme B S hS X.1 X.2 M V :=
+    N ≅ restrictToChartScheme B S hS X.obj X.property M V :=
   (restrictToChart_selfChart_representedQuasicoherentIso B S hS
-      ((SmallEtale.toOver B S hS X.1).obj V) N hN).symm ≪≫
-    (representedZariskiRestrictionFunctor B S hS ((SmallEtale.toOver B S hS X.1).obj V)
-      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj V))).mapIso e ≪≫
+      ((SmallEtale.toOver B S hS X.obj).obj V) N hN).symm ≪≫
+    (representedZariskiRestrictionFunctor B S hS ((SmallEtale.toOver B S hS X.obj).obj V)
+      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).obj V))).mapIso e ≪≫
     restrictToChartIsoRestrictToChartScheme B S hS _ _ _ ≪≫
     eqToIso (restrictToChartScheme_etaleModulePullback_idEtaleChart B S hS X M V)
 
@@ -85,20 +100,20 @@ def chartSchemeIsoOfRepresentedAssociatedModuleIso (V : SmallEtale B S hS X.1)
 `D(𝒪_X)` with quasi-coherent cohomology, coherent in degrees `≥ m` and zero above `b`.  Over a
 Noetherian affine étale chart `V` of `X`, the étale restriction `E|_V` is `m`-pseudo-coherent on
 the small étale site of the algebraic space represented by `V`. -/
-theorem isPseudoCoherentFrom_etaleModulePullback_chartToSpace (V : SmallEtale B S hS X.1)
-    (hV : IsNoetherianAffineChart B S hS X.1 V)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (m b : ℤ)
+theorem isPseudoCoherentFrom_etaleModulePullback_chartToSpace (V : SmallEtale B S hS X.obj)
+    (hV : IsNoetherianAffineChart B S hS X.obj V)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (m b : ℤ)
     (hqc : ∀ i : ℤ,
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
         E).IsQuasicoherentOnSite)
     (hcoh : ∀ i : ℤ, m ≤ i →
-      IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ i).obj E))
+      IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ i).obj E))
     (hb : ∀ i : ℤ, b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj E)) :
-    (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1
-      (chartSpace B S hS X V).2).IsPseudoCoherentFrom
+    (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj
+      (chartSpace B S hS X V).property).IsPseudoCoherentFrom
       ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E) m := by
-  let T := (SmallEtale.toOver B S hS X.1).obj V
+  let T := (SmallEtale.toOver B S hS X.obj).obj V
   let F := etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
     (isEtale_chartToSpace B S hS X V)
   have hH : ∀ i : ℤ, (DerivedCategory.homologyFunctor _ i).obj (F.mapDerivedCategory.obj E) ≅
@@ -119,7 +134,8 @@ theorem isPseudoCoherentFrom_etaleModulePullback_chartToSpace (V : SmallEtale B 
       (DerivedCategory.homologyFunctor _ i).mapIso eω ≪≫ hH i
   have hN : ∀ i : ℤ, (DerivedCategory.homologyFunctor _ i).obj ω ≅
       chartSchemeModule B S hS X
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E) (hqc i) V :=
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
+            E) (hqc i) V :=
     fun i =>
     chartSchemeIsoOfRepresentedAssociatedModuleIso B S hS X V _ _ (hωqc i) (hG i) ≪≫
       restrictToChartSchemeIsoChartSchemeModule B S hS X _ (hqc i) V
@@ -141,46 +157,48 @@ theorem isPseudoCoherentFrom_etaleModulePullback_chartToSpace (V : SmallEtale B 
 of `D(𝒪_X)` with quasi-coherent cohomology sheaves which are coherent in every degree `≥ m` and
 vanish in every degree `> b`.  Then `E` is `m`-pseudo-coherent. -/
 theorem isPseudoCoherentFrom_of_isCoherent_homology
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (m b : ℤ)
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (m b : ℤ)
     (hqc : ∀ i : ℤ,
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
         E).IsQuasicoherentOnSite)
     (hcoh : ∀ i : ℤ, m ≤ i →
-      IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ i).obj E))
+      IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ i).obj E))
     (hb : ∀ i : ℤ, b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj E)) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m := by
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m := by
   have := Fact.mk hN
   refine isPseudoCoherentFrom_of_forall_affineChart_etaleModulePullback B S hS X E m fun V hV => ?_
   exact isPseudoCoherentFrom_etaleModulePullback_chartToSpace B S hS X V
-    (isNoetherianAffineChart_of_isAffine B S hS X.1 X.2 hV) E m b hqc hcoh hb
+    (isNoetherianAffineChart_of_isAffine B S hS X.obj X.property hV) E m b hqc hcoh hb
 
 /-- On a Noetherian algebraic space, an object of `D_QCoh(𝒪_X)` whose cohomology is coherent in
 degrees `≥ m` and zero in degrees `> b` is `m`-pseudo-coherent. -/
 @[stacks 08IK "(1) ⇒ (2)"]
 theorem isPseudoCoherentFrom_of_isCoherent_homology_of_isNoetherian
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXN : IsNoetherian B S hS hZ X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (m b : ℤ)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXN : IsNoetherian B S hS hZ X.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (m b : ℤ)
     (hqc : ∀ i : ℤ,
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
         E).IsQuasicoherentOnSite)
     (hcoh : ∀ i : ℤ, m ≤ i →
-      IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ i).obj E))
+      IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ i).obj E))
     (hb : ∀ i : ℤ, b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj E)) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m :=
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m :=
   isPseudoCoherentFrom_of_isCoherent_homology B S hS X hXN.2.2 E m b hqc hcoh hb
 
 /-- On a Noetherian algebraic space an object of `D(𝒪_X)` with coherent cohomology sheaves
 vanishing in large degrees is pseudo-coherent. -/
 @[stacks 08IK "in particular: an object of D⁻_Coh is pseudo-coherent"]
 theorem isPseudoCoherent_of_isCoherent_homology_of_isNoetherian
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXN : IsNoetherian B S hS hZ X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hcoh : ∀ i : ℤ, IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ i).obj E))
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXN : IsNoetherian B S hS hZ X.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hcoh : ∀ i : ℤ,
+        IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ i).obj E))
     (hb : DerivedCategoryB.IsBoundedAbove E) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E := by
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E := by
   obtain ⟨b, hb⟩ := hb
-  have h : ∀ m : ℤ, (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m := fun m =>
+  have h : ∀ m : ℤ, (smallEtaleRingedSite B S hS X.obj
+      X.property).IsPseudoCoherentFrom E m := fun m =>
     isPseudoCoherentFrom_of_isCoherent_homology_of_isNoetherian B S hS X hZ hXN E m b
       (fun i => (hcoh i).toIsQuasicoherentOnSite) (fun i _ => hcoh i) hb
   refine ⟨DerivedCategory.Q.objPreimage E, fun m => ?_, ⟨DerivedCategory.Q.objObjPreimageIso E⟩⟩

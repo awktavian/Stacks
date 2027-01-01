@@ -56,6 +56,8 @@ to `1` because the chartwise pullback of meromorphic functions is a ring homomor
 * [Stacks Project, Tag 0EPS](https://stacks.math.columbia.edu/tag/0EPS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TensorProduct
@@ -82,24 +84,24 @@ meromorphic section `1 ⊗ e`, whose chartwise pullback is `f^♯1 ⊗ f^*e` by
 chartwise pullback of meromorphic functions is a ring homomorphism. -/
 theorem pullbackMeromorphicSection_eval_toMeromorphicSectionValue
     {Xs Ys : AlgebraicSpaces B S hS} (f : Xs ⟶ Ys)
-    (M : Modules.{u, u} B S hS Ys.1 Ys.2) (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (s : MeromorphicSection.{u, u} B S hS Ys.1 Ys.2 M)
-    (d : ChartDiagram B S hS Xs.1 Ys.1 f.hom) (e : M.val.obj (op d.V))
-    (he : s.eval (op d.V) = toMeromorphicSectionValue B S hS Ys.1 Ys.2 M d.V e) :
+    (M : Modules.{u, u} B S hS Ys.obj Ys.property) (hf : PullbacksMeromorphicSections B S hS f.hom)
+    (s : MeromorphicSection.{u, u} B S hS Ys.obj Ys.property M)
+    (d : ChartDiagram B S hS Xs.obj Ys.obj f.hom) (e : M.val.obj (op d.V))
+    (he : s.eval (op d.V) = toMeromorphicSectionValue B S hS Ys.obj Ys.property M d.V e) :
     (pullbackMeromorphicSection B S hS f M hf s).eval (op d.U) =
-      toMeromorphicSectionValue B S hS Xs.1 Xs.2 ((modulePullback B S hS f).obj M) d.U
+      toMeromorphicSectionValue B S hS Xs.obj Xs.property ((modulePullback B S hS f).obj M) d.U
         ((modulePullbackChartFMap B S hS f M).app d e) := by
-  rw [toMeromorphicSectionValue_eq B S hS Xs.1 Xs.2 ((modulePullback B S hS f).obj M) d.U]
+  rw [toMeromorphicSectionValue_eq B S hS Xs.obj Xs.property ((modulePullback B S hS f).obj M) d.U]
   refine (pullbackMeromorphicSection_eval_chartDiagram B S hS f M hf s d
-    (pureMeromorphicSection B S hS Ys.1 Ys.2 M d.V e) he).trans ?_
-  refine congrArg (toMeromorphicSectionSheaf B S hS Xs.1 Xs.2
+    (pureMeromorphicSection B S hS Ys.obj Ys.property M d.V e) he).trans ?_
+  refine congrArg (toMeromorphicSectionSheaf B S hS Xs.obj Xs.property
     ((modulePullback B S hS f).obj M) d.U) ?_
   refine (chartPullbackMeromorphicSectionsSheaf_tmul B S hS f M hf d
-    (1 : (meromorphicChartSheaf B S hS Ys.1 Ys.2).obj.obj (op d.V)) e).trans ?_
-  exact congrArg (fun z : (meromorphicChartSheaf B S hS Xs.1 Xs.2).obj.obj (op d.U) ↦
-      (z ⊗ₜ[chartRing B S hS Xs.1 Xs.2 d.U]
+    (1 : (meromorphicChartSheaf B S hS Ys.obj Ys.property).obj.obj (op d.V)) e).trans ?_
+  exact congrArg (fun z : (meromorphicChartSheaf B S hS Xs.obj Xs.property).obj.obj (op d.U) ↦
+      (z ⊗ₜ[chartRing B S hS Xs.obj Xs.property d.U]
           ((modulePullbackChartFMap B S hS f M).app d e) :
-        (meromorphicSectionModule B S hS Xs.1 Xs.2 ((modulePullback B S hS f).obj M)).obj
+        (meromorphicSectionModule B S hS Xs.obj Xs.property ((modulePullback B S hS f).obj M)).obj
           (op d.U)))
     (map_one (chartMeromorphicPullbackHom B S hS f hf d))
 
@@ -109,13 +111,13 @@ variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S 
 section Generic
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
     (Z.genericChart B S hS hX hdec).point) R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R]
   (hR : B.Contains (Spec (.of R)))
 
@@ -135,9 +137,9 @@ theorem PrimeDivisor.memGenericModuleStalk_of_eval_eq (L : Modules.{u, u} B S hS
     (g : (SmallEtale.toOver B S hS (Z.genericHenselianSpace B S hS hX hdec R hR).obj).obj
         (Z.genericHenselianChart B S hS hX hdec R hR) ⟶
       (SmallEtale.toOver B S hS X).obj V)
-    (hcomm : (Z.genericHenselianChart B S hS hX hdec R hR).1.hom ≫
+    (hcomm : (Z.genericHenselianChart B S hS hX hdec R hR).obj.hom ≫
         (Z.genericHenselianMorphism B S hS hX hdec R hR).hom =
-      yoneda.map g ≫ V.1.hom)
+      yoneda.map g ≫ V.obj.hom)
     (e : L.val.obj (op V))
     (he : s.eval (op V) = toMeromorphicSectionValue B S hS X hX L V e) :
     Z.MemGenericModuleStalk B S hS hX hdec R hR L s :=

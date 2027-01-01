@@ -85,7 +85,7 @@ that universe no longer free. The two are stated with different local-constancy 
 public abbrev IsConstructibleModuleSheaf' (X : Scheme.{u}) (Λ : Type v) [CommRing Λ]
     [IsNoetherianRing Λ]
     (F : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) v w} Λ)) : Prop :=
-  ∀ U : X.affineOpens, ∃ s : Scheme.ConstructibleStratification X U.1, ∀ i,
+  ∀ U : X.affineOpens, ∃ s : Scheme.ConstructibleStratification X U.val, ∀ i,
     Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, max v w, v}
       (Scheme.ProEt.topology (s.piece i)) Λ
       ((proetaleModuleInverseImage.{u, v, w} (s.inclusion i) Λ).obj F)

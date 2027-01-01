@@ -304,7 +304,7 @@ def CurveFamily.relativeDimensionOneBaseLocus (X : CurveFamily B hZ) :
 
 /-- The locus of points of the base of a family of curves over which the family is
 Cohen–Macaulay and has relative dimension one. -/
-def CurveFamily.cohenMacaulayDimOneBaseLocus (X : CurveFamily B hZ) :
+noncomputable def CurveFamily.cohenMacaulayDimOneBaseLocus (X : CurveFamily B hZ) :
     Set (Space.points B integerBase hZ (schemeSpace X.base).obj) :=
   Space.cohenMacaulayBaseLocus B integerBase hZ X.toBase.hom ∩
     CurveFamily.relativeDimensionOneBaseLocus B hZ X

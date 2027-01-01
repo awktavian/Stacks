@@ -254,7 +254,7 @@ noncomputable def localGeneratingSectionsOn (X : Scheme.{u})
         have hc' := congrArg (fun q => q.val.app (op Z)) hc
         have hc'' := congrArg (fun q => q.hom (a' i)) hc'
         convert hc'' using 1
-        all_goals rfl
+        rfl
       have htermval (i : Fin r) :
           ((ConcreteCategory.hom (((SheafOfModules.forget (R.over U)).map
             ((J.toSheafOfModules.over U).unitHomEquiv.symm

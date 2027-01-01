@@ -37,14 +37,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- If the pullback of `M` to the chart space of `W` is quasi-coherent, then so is `M|_W`, for a
 module with sections in an arbitrary universe. -/
 theorem isQuasicoherentOnSite_over_of_etaleModulePullback_chartToSpace
-    (M : SheafOfModules.{m} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.1)
+    (M : SheafOfModules.{m} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.obj)
     (h : ((etaleModulePullback.{u, m} B S hS (chartToSpace B S hS X W)
       (isEtale_chartToSpace B S hS X W)).obj M).IsQuasicoherentOnSite) :
     (M.over W).IsQuasicoherentOnSite := by
   exact @Stacks.SheafOfModules.isQuasicoherentOnSite_of_reindex' _ _ _ _
-    ((SmallEtale.topology B S hS X.1).over W)
-    (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 W)
+    ((SmallEtale.topology B S hS X.obj).over W)
+    (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj W)
     (isContinuous_chartLocalization_chartSpace B S hS X W) ((structureRingSheaf B S hS X).over W)
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X W) (M.over W)
     (SheafOfModules.IsQuasicoherentOnSite.of_iso ((SheafOfModules.fullyFaithfulForget _).preimageIso

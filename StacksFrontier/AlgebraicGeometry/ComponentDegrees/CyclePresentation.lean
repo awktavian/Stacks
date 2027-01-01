@@ -94,10 +94,10 @@ theorem mem_genericPointsOne_iff_relativeDimension_eq_one {X : Scheme.{u}}
 `Stacks.Chow.componentMultiplicity` of the identity immersion is the `ComponentDegrees`
 multiplicity. -/
 theorem componentMultiplicity_id_eq {X : Scheme.{u}} (ξ : genericPointsOne X) :
-    Stacks.Chow.componentMultiplicity (𝟙 X) ⟨ξ.1, (mem_genericPointsOne_iff.mp ξ.2).1⟩ =
+    Stacks.Chow.componentMultiplicity (𝟙 X) ⟨ξ.val, (mem_genericPointsOne_iff.mp ξ.property).1⟩ =
       (componentMultiplicity X ξ : ℤ) :=
   Stacks.Chow.componentMultiplicity_eq_length_stalk (𝟙 X)
-    ⟨ξ.1, (mem_genericPointsOne_iff.mp ξ.2).1⟩
+    ⟨ξ.val, (mem_genericPointsOne_iff.mp ξ.property).1⟩
 
 open Classical in
 /-- The presentation of `[X]_1` by its one-dimensional components, with multiplicities: the
@@ -107,7 +107,7 @@ closed immersion, has at every point `x` of `X` the `ComponentDegrees` multiplic
 otherwise. -/
 theorem cycleAssociatedToClosedSubscheme_id_apply {X : Scheme.{u}}
     (p : X ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType p] (x : X) :
-    (Stacks.Chow.cycleAssociatedToClosedSubscheme (fieldChowSituation k) p (𝟙 X) 1).1 x =
+    (Stacks.Chow.cycleAssociatedToClosedSubscheme (fieldChowSituation k) p (𝟙 X) 1).val x =
       if hx : x ∈ genericPointsOne X then (componentMultiplicity X ⟨x, hx⟩ : ℤ) else 0 := by
   split_ifs with hx
   · have hξ : x ∈ genericPoints X := (mem_genericPointsOne_iff.mp hx).1
@@ -118,8 +118,8 @@ theorem cycleAssociatedToClosedSubscheme_id_apply {X : Scheme.{u}}
   · apply Stacks.Chow.cycleAssociatedToClosedSubscheme_apply_eq_zero (fieldChowSituation k) p
       (𝟙 X) 1 x
     rintro ⟨ξ, hξx, hξdim⟩
-    obtain rfl : ξ.1 = x := hξx
-    exact hx ((mem_genericPointsOne_iff_relativeDimension_eq_one k p ξ.2).mpr hξdim)
+    obtain rfl : ξ.val = x := hξx
+    exact hx ((mem_genericPointsOne_iff_relativeDimension_eq_one k p ξ.property).mpr hξdim)
 
 end Stacks.AlgebraicGeometry.ComponentDegrees
 

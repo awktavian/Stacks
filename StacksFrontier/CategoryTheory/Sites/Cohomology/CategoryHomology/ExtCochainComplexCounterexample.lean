@@ -328,11 +328,10 @@ lemma injective_target_obj (U : Bool) : Injective (target.obj (op U)) := by
 
 section Ext
 
-variable [HasExt.{0} (PresheafOfModules.{0} O)]
-
 /-- The class of the non-split extension `extensionSequence` is nonzero in
 `Ext¹(syzygy, target)`. -/
-lemma extClass_extensionSequence_ne_zero : shortExact_extensionSequence.extClass ≠ 0 := by
+lemma extClass_extensionSequence_ne_zero :
+    (shortExact_extensionSequence.extClass : Abelian.Ext.{0} _ _ 1) ≠ 0 := by
   intro h
   obtain ⟨x₂, hx₂⟩ := Abelian.Ext.contravariant_sequence_exact₁ shortExact_extensionSequence
     extensionSequence.X₁ (Abelian.Ext.mk₀ (𝟙 extensionSequence.X₁)) (n₁ := 1) (by omega)
@@ -344,8 +343,8 @@ lemma extClass_extensionSequence_ne_zero : shortExact_extensionSequence.extClass
 /-- The Yoneda product of the two extension classes is a nonzero element of
 `Ext²(source, target)`. -/
 lemma extClass_comp_extClass_ne_zero :
-    shortExact_coverSequence.extClass.comp shortExact_extensionSequence.extClass
-      (by omega : 1 + 1 = 2) ≠ 0 := by
+    (shortExact_coverSequence.extClass.comp shortExact_extensionSequence.extClass
+      (by omega : 1 + 1 = 2) : Abelian.Ext.{0} _ _ 2) ≠ 0 := by
   intro h
   obtain ⟨x₂, hx₂⟩ := Abelian.Ext.contravariant_sequence_exact₁ shortExact_coverSequence target
     shortExact_extensionSequence.extClass (n₁ := 2) (by omega) h
@@ -465,7 +464,7 @@ lemma extCochain_eq_zero_of_d_eq_zero (ψ : extCochain source target 2)
     (hψ : (extCochainComplex source target).d 2 3 ψ = 0) : ψ = 0 := by
   funext y
   refine LinearMap.ext fun s ↦ ?_
-  show ψ y s = 0
+  change ψ y s = 0
   rcases Bool.eq_false_or_eq_true (y.obj (Fin.last 2)) with h₂ | h₂
   swap
   · rw [source_eq_zero h₂ s, map_zero]

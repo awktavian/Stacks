@@ -100,7 +100,7 @@ theorem isRecoveredFromSmallEtale_specULiftZ :
   exact ⟨fun ⟨t⟩ => ⟨t.symm⟩, fun ⟨t⟩ => ⟨t.symm⟩⟩
 
 variable {T X' Y' : AlgebraicSpaces B (Spec (CommRingCat.of (ULift.{u} ℤ))) hZ}
-  {G : Subfunctor X'.1} {H : Subfunctor Y'.1}
+  {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj}
 
 /-- **[Stacks, Tag 05ZN] over the terminal base**, with the recovery of morphisms no longer
 granted.
@@ -132,7 +132,7 @@ units.
 `AlgebraicGeometry.RingedToposHom.isLocallyRinged_of_reflectsUnitsObj_comp` of
 `StacksFrontier.CategoryTheory.Sites.Modules.LocallyRingedSites.ToposHomUnitsSquare`: units need
 only be reflected for the composite `f^{-1}𝒪_B ⟶ 𝒜 ⟶ 𝒪_X`, reflection of units passing to a
-left factor (`AlgebraicGeometry.RingedTopos.reflectsUnitsObj_of_comp`).  That composite is the
+left factor (`AlgebraicGeometry.RingedSite.reflectsUnitsObj_of_comp`).  That composite is the
 structure map of the morphism `X ⟶ B` of algebraic spaces, whose morphism of small étale ringed
 topoi is locally ringed by
 `AlgebraicGeometry.Space.smallEtaleRingedToposHom_isLocallyRinged` ([Stacks, Tag 04KJ]), and

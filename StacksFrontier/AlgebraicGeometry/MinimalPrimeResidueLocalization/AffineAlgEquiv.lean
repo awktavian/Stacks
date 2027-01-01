@@ -42,25 +42,25 @@ public noncomputable def normalizationSectionsAlgEquivIntegralClosurePiResidueFi
     letI : Algebra Γ(X, U)
         Γ(Scheme.normalizationScheme X hX, Scheme.normalization X hX ⁻¹ᵁ U) :=
       ((Scheme.normalization X hX).app U).hom.toAlgebra
-    letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-      (X.evaluation U η.1.1 η.2).hom.toAlgebra
+    letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+      (X.evaluation U η.val.val η.property).hom.toAlgebra
     Γ(Scheme.normalizationScheme X hX, Scheme.normalization X hX ⁻¹ᵁ U) ≃ₐ[Γ(X, U)]
       integralClosure Γ(X, U)
-        (∀ η : {η : genericPoints X // η.1 ∈ U}, X.residueField η.1.1) := by
+        (∀ η : {η : genericPoints X // η.val ∈ U}, X.residueField η.val.val) := by
   letI : QuasiCompact (Scheme.fromGenericPointResidueFields X) :=
     Scheme.quasiCompactFromGenericPointResidueFields X hX
   letI : QuasiSeparated (Scheme.fromGenericPointResidueFields X) :=
     Scheme.quasiSeparatedFromGenericPointResidueFields X
   have : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hX U hU.isCompact)).to_subtype
-  letI : Finite {η : genericPoints X // η.1 ∈ U} :=
+  letI : Finite {η : genericPoints X // η.val ∈ U} :=
     Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
       (Scheme.genericPointsInOpenEquiv X U).injective
   letI : Algebra Γ(X, U) Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) :=
     (Scheme.fromGenericPointResidueFields X).app U |>.hom.toAlgebra
-  letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-    (X.evaluation U η.1.1 η.2).hom.toAlgebra
+  letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+    (X.evaluation U η.val.val η.property).hom.toAlgebra
   letI : Algebra Γ(X, U)
       Γ(Scheme.normalizationScheme X hX, Scheme.normalization X hX ⁻¹ᵁ U) :=
     ((Scheme.normalization X hX).app U).hom.toAlgebra
@@ -100,8 +100,8 @@ public noncomputable def
   letI : Algebra Γ(X, U)
       Γ(Scheme.normalizationScheme X hX, Scheme.normalization X hX ⁻¹ᵁ U) :=
     ((Scheme.normalization X hX).app U).hom.toAlgebra
-  letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-    (X.evaluation U η.1.1 η.2).hom.toAlgebra
+  letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+    (X.evaluation U η.val.val η.property).hom.toAlgebra
   letI : Algebra Γ(X, U) (minimalPrimeResidueFieldProduct Γ(X, U)) :=
     (minimalPrimeResidueFieldProductHom Γ(X, U)).toAlgebra
   (normalizationSectionsAlgEquivIntegralClosurePiResidueField hX U hU).trans

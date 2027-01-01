@@ -87,7 +87,7 @@ lemma affineGerm_map_units {X : Scheme.{u}} (F : X.Modules) (U : X.Opens) (hU : 
     (x : X) (hx : x ∈ U) :
     letI := affineStalkModule F U x hx
     ∀ s : (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl,
-      IsUnit (algebraMap Γ(X, U) (Module.End Γ(X, U) (F.presheaf.stalk x)) s.1) := by
+      IsUnit (algebraMap Γ(X, U) (Module.End Γ(X, U) (F.presheaf.stalk x)) s.val) := by
   let := affineStalkModule F U x hx
   let : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
@@ -98,9 +98,9 @@ lemma affineGerm_map_units {X : Scheme.{u}} (F : X.Modules) (U : X.Opens) (hU : 
   intro s
   rw [Module.End.isUnit_iff]
   change Function.Bijective
-    (fun a : F.presheaf.stalk x => (X.presheaf.germ U x hx).hom s.1 • a)
+    (fun a : F.presheaf.stalk x => (X.presheaf.germ U x hx).hom s.val • a)
   exact ((IsLocalization.AtPrime.isUnit_to_map_iff
-    (X.presheaf.stalk x) (hU.primeIdealOf ⟨x, hx⟩).asIdeal s.1).mpr s.2).smul_bijective
+    (X.presheaf.stalk x) (hU.primeIdealOf ⟨x, hx⟩).asIdeal s.val).mpr s.property).smul_bijective
 
 /-- A global section of a quasi-coherent module on `Spec R` has vanishing germ at a point
 exactly when it is killed by a ring element outside the corresponding prime. -/
@@ -117,7 +117,7 @@ lemma germ_eq_zero_iff_exists_smul_eq_zero {R : CommRingCat.{u}} (F : (Spec R).M
     obtain ⟨V, hxV, i, hi, his⟩ := TopCat.Presheaf.germ_eq
       (U := ⊤) (V := ⊤) F.presheaf x trivial trivial s (0 : Γ(F, ⊤)) hs'
     obtain ⟨a, ⟨_, ⟨r, rfl⟩, rfl⟩, hxr, hrV⟩ :=
-      PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.2
+      PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.is_open'
     have hzV : F.presheaf.map i.op s = 0 := his.trans (map_zero _)
     have hle : (PrimeSpectrum.basicOpen r : (Spec R).Opens) ≤ ⊤ := le_top
     have hrV' : (PrimeSpectrum.basicOpen r : (Spec R).Opens) ≤ V := hrV
@@ -184,7 +184,7 @@ lemma fromSpecSectionsIso_germ {X : Scheme.{u}} (F : X.Modules) {U : X.Opens}
     (hU : IsAffineOpen U) (t : Γ(F.restrict hU.fromSpec, ⊤)) (y : Spec Γ(X, U)) :
     ((Scheme.Modules.restrictStalkNatIso hU.fromSpec y).hom.app F).hom
         ((F.restrict hU.fromSpec).presheaf.germ ⊤ y trivial t) =
-      F.presheaf.germ U (hU.fromSpec y) (hU.isoSpec.inv y).2
+      F.presheaf.germ U (hU.fromSpec y) (hU.isoSpec.inv y).property
         ((fromSpecSectionsIso F hU).hom t) := by
   let f := hU.fromSpec
   have he : f ''ᵁ ⊤ = U := by
@@ -192,13 +192,13 @@ lemma fromSpecSectionsIso_germ {X : Scheme.{u}} (F : X.Modules) {U : X.Opens}
   change _ = F.presheaf.germ U (f y) _ (F.presheaf.map (eqToHom he.symm).op t)
   exact (ConcreteCategory.congr_hom
       (Scheme.Modules.germ_restrictStalkNatIso_hom_app f y F (U := ⊤) trivial) t).trans
-    (F.presheaf.germ_res_apply (eqToHom he.symm) (f y) (hU.isoSpec.inv y).2 t).symm
+    (F.presheaf.germ_res_apply (eqToHom he.symm) (f y) (hU.isoSpec.inv y).property t).symm
 
 /-- Vanishing of the germ of a section of `F` over `U` at a point is vanishing of the germ of
 the corresponding global section of the restriction along `IsAffineOpen.fromSpec`. -/
 lemma fromSpecSectionsIso_germ_eq_zero_iff {X : Scheme.{u}} (F : X.Modules) {U : X.Opens}
     (hU : IsAffineOpen U) (t : Γ(F.restrict hU.fromSpec, ⊤)) (x : Spec Γ(X, U)) :
-    F.presheaf.germ U (hU.fromSpec x) (hU.isoSpec.inv x).2
+    F.presheaf.germ U (hU.fromSpec x) (hU.isoSpec.inv x).property
         ((fromSpecSectionsIso F hU).hom t) = 0 ↔
       (F.restrict hU.fromSpec).presheaf.germ ⊤ x trivial t = 0 := by
   rw [← fromSpecSectionsIso_germ F hU t x]
@@ -224,7 +224,8 @@ lemma germ_eq_zero_iff_exists_smul_eq_zero_affine {X : Scheme.{u}} (F : X.Module
   have hg : F.presheaf.germ U x hx s = 0 ↔ G.presheaf.germ ⊤ y trivial t = 0 := by
     have h := fromSpecSectionsIso_germ_eq_zero_iff F hU t y
     have hy' : hU.isoSpec.inv y = ⟨x, hx⟩ := Subtype.ext hy
-    change F.presheaf.germ U (hU.isoSpec.inv y).1 (hU.isoSpec.inv y).2 (e.hom t) = 0 ↔ _ at h
+    change F.presheaf.germ U (hU.isoSpec.inv y).val (hU.isoSpec.inv y).property (e.hom
+        t) = 0 ↔ _ at h
     rwa [hy', ht] at h
   rw [hg, germ_eq_zero_iff_exists_smul_eq_zero G t y]
   exact exists_congr fun r => and_congr_right fun _ => (hs r).symm
@@ -234,7 +235,7 @@ agree after multiplication by an element outside the corresponding prime. -/
 lemma affineGerm_exists_of_eq {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
     (U : X.Opens) (hU : IsAffineOpen U) (x : X) (hx : x ∈ U) {a b : Γ(F, U)}
     (hab : F.presheaf.germ U x hx a = F.presheaf.germ U x hx b) :
-    ∃ c : (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl, c.1 • a = c.1 • b := by
+    ∃ c : (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl, c.val • a = c.val • b := by
   have hz : F.presheaf.germ U x hx (a - b) = 0 := by rw [map_sub, hab, sub_self]
   obtain ⟨c, hc, hzero⟩ :=
     (germ_eq_zero_iff_exists_smul_eq_zero_affine F U hU x hx (a - b)).mp hz
@@ -257,14 +258,14 @@ lemma spec_exists_global_multiple {R : CommRingCat.{u}} (G : (Spec R).Modules)
   let M := modulesSpecToSheaf.obj G
   obtain ⟨V, hyV, t, rfl⟩ := TopCat.Presheaf.exists_germ_eq G.presheaf z
   obtain ⟨a, ⟨_, ⟨r, rfl⟩, rfl⟩, hyr, hrV⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hyV V.2
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hyV V.is_open'
   let b : Γ(G, PrimeSpectrum.basicOpen r) := G.presheaf.map (homOfLE hrV).op t
   let φ := (M.obj.map (PrimeSpectrum.basicOpen r).leTop.op).hom
   have hφ : IsLocalizedModule (.powers r) φ :=
     (isIso_fromTildeΓ_iff_isLocalizing G).mp inferInstance r
   obtain ⟨⟨m, s⟩, hms⟩ := IsLocalizedModule.surj (.powers r) φ b
-  refine ⟨s.1, ?_, m, ?_⟩
-  · obtain ⟨n, hn⟩ := s.2
+  refine ⟨s.val, ?_, m, ?_⟩
+  · obtain ⟨n, hn⟩ := s.property
     rw [← hn]
     exact fun h ↦ hyr (y.isPrime.mem_of_pow_mem n h)
   · have hEq := congrArg (fun w : Γ(G, PrimeSpectrum.basicOpen r) =>
@@ -279,29 +280,29 @@ lemma spec_exists_global_multiple {R : CommRingCat.{u}} (G : (Spec R).Modules)
       (M.obj.obj (.op (PrimeSpectrum.basicOpen r))).isModule
     rw [← (Spec R).presheaf.germ_res_apply
       (homOfLE (show PrimeSpectrum.basicOpen r ≤ (⊤ : (Spec R).Opens) from le_top))
-      y hyr ((Scheme.ΓSpecIso R).inv s.1), ← G.presheaf.germ_res_apply (homOfLE hrV) y hyr t,
+      y hyr ((Scheme.ΓSpecIso R).inv s.val), ← G.presheaf.germ_res_apply (homOfLE hrV) y hyr t,
       ← G.presheaf.germ_res_apply
         (homOfLE (show PrimeSpectrum.basicOpen r ≤ (⊤ : (Spec R).Opens) from le_top)) y hyr m]
     change (Spec R).presheaf.germ (PrimeSpectrum.basicOpen r) y hyr
         ((Spec R).presheaf.map (PrimeSpectrum.basicOpen r).leTop.op
-          ((Scheme.ΓSpecIso R).inv s.1)) •
+          ((Scheme.ΓSpecIso R).inv s.val)) •
         TopCat.Presheaf.germ G.val.presheaf (PrimeSpectrum.basicOpen r) y hyr b =
       TopCat.Presheaf.germ G.val.presheaf (PrimeSpectrum.basicOpen r) y hyr (φ m)
     have hc := G.val.germ_smul y (PrimeSpectrum.basicOpen r) hyr
       ((Spec R).presheaf.map (PrimeSpectrum.basicOpen r).leTop.op
-        ((Scheme.ΓSpecIso R).inv s.1)) b
+        ((Scheme.ΓSpecIso R).inv s.val)) b
     have hc' :
         TopCat.Presheaf.germ G.val.presheaf (PrimeSpectrum.basicOpen r) y hyr
             (((Spec R).presheaf.map (PrimeSpectrum.basicOpen r).leTop.op
-              ((Scheme.ΓSpecIso R).inv s.1)) • b) =
+              ((Scheme.ΓSpecIso R).inv s.val)) • b) =
           (Spec R).presheaf.germ (PrimeSpectrum.basicOpen r) y hyr
               ((Spec R).presheaf.map (PrimeSpectrum.basicOpen r).leTop.op
-                ((Scheme.ΓSpecIso R).inv s.1)) •
+                ((Scheme.ΓSpecIso R).inv s.val)) •
             TopCat.Presheaf.germ G.val.presheaf (PrimeSpectrum.basicOpen r) y hyr b := by
       convert hc using 1 <;> rfl
     have hsmul : ((Spec R).presheaf.map (PrimeSpectrum.basicOpen r).leTop.op
-        ((Scheme.ΓSpecIso R).inv s.1)) • b = (s.1 : R) • b :=
-      (Scheme.Modules.smul_Spec_def s.1 b).symm
+        ((Scheme.ΓSpecIso R).inv s.val)) • b = (s.val : R) • b :=
+      (Scheme.Modules.smul_Spec_def s.val b).symm
     rw [← hc', hsmul]
     exact hEq
 
@@ -320,7 +321,7 @@ lemma fromSpec_stalk_smul_global {X : Scheme.{u}} (F : X.Modules) {U : X.Opens}
         (R := X.presheaf) F.val (hU.fromSpec y)
     ((Scheme.Modules.restrictStalkNatIso hU.fromSpec y).hom.app F).hom
         ((Spec Γ(X, U)).presheaf.germ ⊤ y trivial ((Scheme.ΓSpecIso Γ(X, U)).inv r) • z) =
-      X.presheaf.germ U (hU.fromSpec y) (hU.isoSpec.inv y).2 r •
+      X.presheaf.germ U (hU.fromSpec y) (hU.isoSpec.inv y).property r •
         (show F.presheaf.stalk (hU.fromSpec y) from
           ((Scheme.Modules.restrictStalkNatIso hU.fromSpec y).hom.app F).hom z) := by
   let f := hU.fromSpec
@@ -378,8 +379,8 @@ lemma affine_exists_global_multiple {X : Scheme.{u}} (F : X.Modules) [F.IsQuasic
       PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
         (R := X.presheaf) F.val (hU.fromSpec y)
     ∃ r : Γ(X, U), r ∉ y.asIdeal ∧ ∃ m : Γ(F, U),
-      X.presheaf.germ U (hU.fromSpec y) (hU.isoSpec.inv y).2 r • z =
-        F.presheaf.germ U (hU.fromSpec y) (hU.isoSpec.inv y).2 m := by
+      X.presheaf.germ U (hU.fromSpec y) (hU.isoSpec.inv y).property r • z =
+        F.presheaf.germ U (hU.fromSpec y) (hU.isoSpec.inv y).property m := by
   let f := hU.fromSpec
   let G := F.restrict f
   let : G.IsQuasicoherent := inferInstance
@@ -433,7 +434,7 @@ lemma affineGerm_isLocalized {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent
   obtain ⟨r, hr, m, hm⟩ := affine_exists_global_multiple F U hU y (hy ▸ z)
   refine ⟨⟨m, ⟨r, by simpa [y] using hr⟩⟩, ?_⟩
   change (X.presheaf.germ U x hx).hom r • z = F.presheaf.germ U x hx m
-  exact germ_multiple_transport F U hy (hU.isoSpec.inv y).2 hx r m z hm
+  exact germ_multiple_transport F U hy (hU.isoSpec.inv y).property hx r m z hm
 
 /-- The global sections of the restriction of `F` along `IsAffineOpen.fromSpec`, as a
 `Γ(X, U)`-module, are the sections of `F` over `U`. -/

@@ -27,6 +27,13 @@ isomorphisms on $H^i$ for $i > m$ and a surjection on $H^m$.
   objects pseudo-coherent from a degree, on a quasi-compact and quasi-separated algebraic space.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
@@ -34,8 +41,6 @@ open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -48,7 +53,7 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {B S hS} {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
 
 end Lift
 
@@ -58,7 +63,7 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat pointTopology
 
 variable {B S hS} {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
 
 end Square
 
@@ -71,24 +76,27 @@ for every `E` in the quasi-coherent derived category of `X` and every `m : ℤ` 
 pseudo-coherent from degree `m - r`, there are a perfect complex `P` and a map `α : P ⟶ E` with
 `H^i(α)` an isomorphism for all `i > m` and `H^m(α)` an epimorphism. -/
 theorem exists_approximatesFrom_of_isPseudoCoherentFrom (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
-    ∃ r : ℤ, ∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (m : ℤ),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E.obj (m - r) →
-      ∃ (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (α : P ⟶ E.obj),
-        (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∧
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
+    ∃ r : ℤ, ∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) (m : ℤ),
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E.obj (m - r) →
+      ∃ (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (α : P ⟶ E.obj),
+        (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P ∧
         (∀ i : ℤ, m < i →
-          IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).map α)) ∧
-        Epi ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) m).map α) := by
-  let O := (openSubspacesOrderIso B S hS X.1 X.2).symm
-    ⟨(Set.univ : Set (points B S hS X.1))ᶜ, isClosed_univ.isOpen_compl⟩
-  have hOqc : IsQuasiCompactSpace B S hS O.1.toFunctor := by
-    refine isQuasiCompactSpace_of_isCompact_range B S hS X.2 O.2 ?_
+          IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+              i).map α)) ∧
+        Epi ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+            m).map α) := by
+  let O := (openSubspacesOrderIso B S hS X.obj X.property).symm
+    ⟨(Set.univ : Set (points B S hS X.obj))ᶜ, isClosed_univ.isOpen_compl⟩
+  have hOqc : IsQuasiCompactSpace B S hS O.val.toFunctor := by
+    refine isQuasiCompactSpace_of_isCompact_range B S hS X.property O.property ?_
     rw [range_pointsMap_openSubspacesOrderIso_symm _ isClosed_univ, Set.compl_univ]
     exact isCompact_empty
-  obtain ⟨r, hr⟩ := approximationByPerfectComplexes_of_qcqs B S hS B.contains_terminal X.1 X.2
+  obtain ⟨r, hr⟩ := approximationByPerfectComplexes_of_qcqs B S hS B.contains_terminal X.obj
+    X.property
     hXqc hXqs Set.univ isClosed_univ
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs hOqc O.1.ι)
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.property hXqs hOqc O.val.ι)
   refine ⟨r, fun E m hpc => ?_⟩
   obtain ⟨P, hP, -, α, h1, h2⟩ := hr E m hpc fun i _ => Set.subset_univ _
   exact ⟨P, α, hP, h1, h2⟩

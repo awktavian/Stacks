@@ -75,7 +75,7 @@ theorem geometricLength_unit_eq_length_quotient_definingIdealAt
     (A : SmallEtaleNeighborhood (geometricPointMap (closedSubspaceHom B S hS hX Y hY).hom z))
     (haff : IsAffine (chartScheme A.chart))
     (a : chartScheme A.chart)
-    (ha : ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.1.hom)).base
+    (ha : ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.obj.hom)).base
       (chartPoint B S hS Y.toFunctor
         ((SmallEtaleNeighborhood.baseChange B S hS (closedSubspaceHom B S hS hX Y hY)
           hY.2.rep z).obj A)) = a) :
@@ -85,17 +85,17 @@ theorem geometricLength_unit_eq_length_quotient_definingIdealAt
           Ideal.map ((chartScheme A.chart).presheaf.germ ⊤ a trivial).hom
             (definingIdealAt B S hS ⟨X, hX⟩ ⟨Y, hY⟩ (op A.chart))) := by
   let : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.1.hom)) :=
-    hY.2.property_snd A.chart.1.hom
+      ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.obj.hom)) :=
+    hY.2.property_snd A.chart.obj.hom
   have hideal : AlgebraicGeometry.IdealSheafData.stalk
-      (Scheme.Hom.ker ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.1.hom))) a =
+      (Scheme.Hom.ker ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.obj.hom))) a =
       Ideal.map ((chartScheme A.chart).presheaf.germ ⊤ a trivial).hom
         (definingIdealAt B S hS ⟨X, hX⟩ ⟨Y, hY⟩ (op A.chart)) := by
     rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ
-        (Scheme.Hom.ker ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.1.hom))) a
+        (Scheme.Hom.ker ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.obj.hom))) a
         ⟨⊤, isAffineOpen_top (chartScheme A.chart)⟩ trivial,
       AlgebraicGeometry.Scheme.Hom.ker_apply
-        ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.1.hom))
+        ((BigFppfOver.toScheme B S hS).map (hY.2.rep.snd A.chart.obj.hom))
         ⟨⊤, isAffineOpen_top (chartScheme A.chart)⟩,
       definingIdealAt_eq_ker B S hS ⟨X, hX⟩ ⟨Y, hY⟩ A.chart]
     rfl

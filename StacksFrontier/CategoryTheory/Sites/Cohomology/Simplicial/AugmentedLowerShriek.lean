@@ -210,8 +210,12 @@ of Tag 08PC, open here"]
 def augmentedLowerShriek_derivedTarget (_ε : Augmentation J A O)
     (base : DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J A) ⥤
       DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J (constantRing J O)))
-    (proj : DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J (constantRing J O)) ⥤
-      DerivedCategory (SheafOfModules.{max u v r w} O)) :
+    (proj : haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J;
+        haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J;
+        DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J (constantRing J O)) ⥤
+          DerivedCategory (SheafOfModules.{max u v r w} O)) :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
     DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J A) ⥤
       DerivedCategory (SheafOfModules.{max u v r w} O) :=
   base ⋙ proj
@@ -222,10 +226,19 @@ with the shift, at the target `D(O)`. -/
 instance augmentedLowerShriek_derivedTarget_commShift (ε : Augmentation J A O)
     (base : DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J A) ⥤
       DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J (constantRing J O)))
-    (proj : DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J (constantRing J O)) ⥤
-      DerivedCategory (SheafOfModules.{max u v r w} O))
-    [base.CommShift ℤ] [proj.CommShift ℤ] :
+    (proj : haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J;
+        haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J;
+        DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J (constantRing J O)) ⥤
+          DerivedCategory (SheafOfModules.{max u v r w} O))
+    [base.CommShift ℤ]
+    [haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J;
+      haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J;
+      proj.CommShift ℤ] :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
     (augmentedLowerShriek_derivedTarget.{w} J ε base proj).CommShift ℤ :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
   inferInstanceAs ((base ⋙ proj).CommShift ℤ)
 
 /-- **Stacks 09D3.** Derived lower shriek along an augmented simplicial sheaf of rings is an
@@ -234,11 +247,23 @@ exact functor of triangulated categories, at the target `D(O)`. -/
 instance augmentedLowerShriek_derivedTarget_isTriangulated (ε : Augmentation J A O)
     (base : DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J A) ⥤
       DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J (constantRing J O)))
-    (proj : DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J (constantRing J O)) ⥤
-      DerivedCategory (SheafOfModules.{max u v r w} O))
-    [base.CommShift ℤ] [proj.CommShift ℤ]
-    [base.IsTriangulated] [proj.IsTriangulated] :
+    (proj : haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J;
+        haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J;
+        DerivedCategory (SimplicialModule.{max u v r w, v, u, r} J (constantRing J O)) ⥤
+          DerivedCategory (SheafOfModules.{max u v r w} O))
+    [base.CommShift ℤ]
+    [haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J;
+      haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J;
+      proj.CommShift ℤ]
+    [base.IsTriangulated]
+    [haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J;
+      haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J;
+      proj.IsTriangulated] :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
     (augmentedLowerShriek_derivedTarget.{w} J ε base proj).IsTriangulated :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
   inferInstanceAs ((base ⋙ proj).IsTriangulated)
 
 end DerivedTarget

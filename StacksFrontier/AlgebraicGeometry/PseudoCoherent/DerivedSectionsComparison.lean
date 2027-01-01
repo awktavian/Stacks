@@ -78,9 +78,9 @@ public abbrev DerivedSectionsPseudoCoherentComparison [LocallyOfFiniteType f]
     ∃ (ι : Type u) (V : ι → S.affineOpens),
       (⨆ i, (V i : S.Opens)) = ⊤ ∧
         ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens),
-          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
-            ∀ j, ∃ h : (U j).1 ≤ f ⁻¹ᵁ (V i).1,
-              f.DerivedSectionsPseudoCoherentOn E m (U j).2 (V i).2 h,
+          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
+            ∀ j, ∃ h : (U j).val ≤ f ⁻¹ᵁ (V i).val,
+              f.DerivedSectionsPseudoCoherentOn E m (U j).property (V i).property h,
     ∀ (U : X.Opens) (hU : IsAffineOpen U) (V : S.Opens) (hV : IsAffineOpen V)
       (e : U ≤ f ⁻¹ᵁ V), f.DerivedSectionsPseudoCoherentOn E m hU hV e]
 
@@ -94,12 +94,12 @@ public theorem exists_affineCover_derivedSectionsPseudoCoherentOn [LocallyOfFini
     ∃ (ι : Type u) (V : ι → S.affineOpens),
       (⨆ i, (V i : S.Opens)) = ⊤ ∧
         ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens),
-          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
-            ∀ j, ∃ h : (U j).1 ≤ f ⁻¹ᵁ (V i).1,
-              f.DerivedSectionsPseudoCoherentOn E m (U j).2 (V i).2 h :=
+          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
+            ∀ j, ∃ h : (U j).val ≤ f ⁻¹ᵁ (V i).val,
+              f.DerivedSectionsPseudoCoherentOn E m (U j).property (V i).property h :=
   ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun V ↦
-    ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U ↦ U.1,
-      iSup_affineOpens_subtype_eq _, fun U ↦ ⟨U.2, h _ U.1.2 _ V.2 _⟩⟩⟩
+    ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U ↦ U.val,
+      iSup_affineOpens_subtype_eq _, fun U ↦ ⟨U.property, h _ U.val.property _ V.property _⟩⟩⟩
 
 end AlgebraicGeometry
 

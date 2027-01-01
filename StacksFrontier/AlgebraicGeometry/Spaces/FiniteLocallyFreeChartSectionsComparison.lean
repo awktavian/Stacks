@@ -125,18 +125,18 @@ functions on the base-changed chart `V ×_Y X`.
 It is `AlgebraicGeometry.Space.pushforwardStructureModule` by
 `AlgebraicGeometry.Space.modulePushforwardChartIso`. -/
 noncomputable abbrev chartBaseChangeStructureModule (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) : Modules.{u, u} B S hS Y.1 Y.2 :=
+    (hf : yoneda.relativelyRepresentable f.hom) : Modules.{u, u} B S hS Y.obj Y.property :=
   (smallBaseChangeModulePushforward.{u, u} B S hS f hf).obj
     (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- The cartesian projection `V ×_Y X ⟶ V` of Stacks 03G2, part (4), as a morphism of schemes.
 This is the represented base change of `f` along the chart `V`, and it is the morphism of which
 condition (1) of Stacks 03ZW asserts finite local freeness. -/
 noncomputable abbrev chartSchemeBaseChangeProjection (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     chartScheme ((smallBaseChange B S hS f hf).obj V) ⟶ chartScheme V :=
-  (BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)
+  (BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)
 
 /-- **The sections of `f_*𝒪_X` over an étale chart of `Y` are the regular functions on the
 base-changed chart.**  For a representable `f : X ⟶ Y` and an étale scheme chart `V` of `Y`, the
@@ -147,12 +147,12 @@ This is `AlgebraicGeometry.Space.modulePushforwardChartIso` evaluated at the uni
 `V`; the target is `AlgebraicGeometry.Space.chartBaseChangeStructureModule`, whose sections are
 those regular functions definitionally. -/
 noncomputable def pushforwardStructureModuleChartLinearEquiv (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
-    ((pushforwardStructureModule B S hS f).val.obj (op V)) ≃ₗ[chartRing B S hS Y.1 Y.2 V]
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
+    ((pushforwardStructureModule B S hS f).val.obj (op V)) ≃ₗ[chartRing B S hS Y.obj Y.property V]
       ((chartBaseChangeStructureModule B S hS f hf).val.obj (op V)) :=
   ((SheafOfModules.forget _ ⋙
     PresheafOfModules.evaluation
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj
         (op V)).mapIso
       ((modulePushforwardChartIso B S hS f hf).app _)).toLinearEquiv
 
@@ -160,13 +160,13 @@ noncomputable def pushforwardStructureModuleChartLinearEquiv (f : X ⟶ Y)
 `AlgebraicGeometry.Space.chartBaseChangeStructureModule` over a chart `V` is multiplication
 after pullback of regular functions along the cartesian projection. -/
 theorem chartBaseChangeStructureModule_smul (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
-    (a : chartRing B S hS Y.1 Y.2 V)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+    (a : chartRing B S hS Y.obj Y.property V)
     (x : (chartBaseChangeStructureModule B S hS f hf).val.obj (op V)) :
     a • x =
-      (show chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hf).obj V) from
+      (show chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hf).obj V) from
           (chartSchemeBaseChangeProjection B S hS f hf V).appTop.hom a) *
-        (show chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hf).obj V) from x) :=
+        (show chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hf).obj V) from x) :=
   rfl
 
 /-! ### The chart comparison on sections -/
@@ -175,9 +175,9 @@ theorem chartBaseChangeStructureModule_smul (f : X ⟶ Y)
 functions of the base-changed chart through
 `AlgebraicGeometry.Space.pushforwardStructureModuleChartLinearEquiv`. -/
 theorem module_isFiniteLocallyFreeOfRank_sections_iff_chartBaseChange (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) (r : ℕ) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) (r : ℕ) :
     letI := ((chartSchemeBaseChangeProjection B S hS f hf V).appTop).hom.toAlgebra
-    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.1 Y.2 V)
+    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.obj Y.property V)
         ((pushforwardStructureModule B S hS f).val.obj (op V)) r ↔
       Module.IsFiniteLocallyFreeOfRank (Γ(chartScheme V, ⊤) : Type u)
         (Γ(chartScheme ((smallBaseChange B S hS f hf).obj V), ⊤) : Type u) r := by
@@ -201,11 +201,11 @@ Affineness of the base change cannot be dropped from the biconditional: the sect
 does not bound the morphism, whereas `Stacks.Morphisms.IsFiniteLocallyFreeOfRank` extends
 `AlgebraicGeometry.IsAffineHom`. -/
 theorem module_isFiniteLocallyFreeOfRank_sections_iff (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
     (hV : IsAffine (chartScheme V))
     (hbc : _root_.AlgebraicGeometry.IsAffineHom (chartSchemeBaseChangeProjection B S hS f hf V))
     (r : ℕ) :
-    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.1 Y.2 V)
+    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.obj Y.property V)
         ((pushforwardStructureModule B S hS f).val.obj (op V)) r ↔
       Stacks.Morphisms.IsFiniteLocallyFreeOfRank
         (chartSchemeBaseChangeProjection B S hS f hf V) r := by
@@ -233,12 +233,12 @@ theorem module_isFiniteLocallyFreeOfRank_sections_of_presheaf (f : X ⟶ Y)
     (h : (MorphismProperty.inverseImage
       (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.property.{u} r)
       (BigFppfOver.toScheme B S hS)).presheaf f.hom)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V)) :
-    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.1 Y.2 V)
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffine (chartScheme V)) :
+    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.obj Y.property V)
       ((pushforwardStructureModule B S hS f).val.obj (op V)) r := by
   have hbc : Stacks.Morphisms.IsFiniteLocallyFreeOfRank
       (chartSchemeBaseChangeProjection B S hS f hf V) r :=
-    h.property V.1.hom (hf.fst V.1.hom) (hf.snd V.1.hom) (hf.isPullback V.1.hom)
+    h.property V.obj.hom (hf.fst V.obj.hom) (hf.snd V.obj.hom) (hf.isPullback V.obj.hom)
   exact (module_isFiniteLocallyFreeOfRank_sections_iff B S hS f hf V hV
     hbc.toIsAffineHom r).2 hbc
 
@@ -256,24 +256,24 @@ theorem freeRankPresieve_mem_topology_of_presheaf (f : X ⟶ Y)
     (h : (MorphismProperty.inverseImage
       (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.property.{u} r)
       (BigFppfOver.toScheme B S hS)).presheaf f.hom)
-    (U : SmallEtale B S hS Y.1) :
-    Sieve.generate (fun (V : SmallEtale B S hS Y.1) (_ : V ⟶ U) =>
+    (U : SmallEtale B S hS Y.obj) :
+    Sieve.generate (fun (V : SmallEtale B S hS Y.obj) (_ : V ⟶ U) =>
       IsAffine (chartScheme V) ∧
-        Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.1 Y.2 V)
+        Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.obj Y.property V)
           ((pushforwardStructureModule B S hS f).val.obj (op V)) r) ∈
-      SmallEtale.topology B S hS Y.1 U := by
-  refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
-    (ofArrows_openChartInclusion_mem_topology B S hS Y.1 U
+      SmallEtale.topology B S hS Y.obj U := by
+  refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
+    (ofArrows_openChartInclusion_mem_topology B S hS Y.obj U
       (fun O : (chartScheme U).affineOpens => (O : (chartScheme U).Opens))
       (iSup_affineOpens_eq_top (chartScheme U)))
   have key : ∀ O : (chartScheme U).affineOpens,
-      IsAffine (chartScheme (openChart B S hS Y.1 U (O : (chartScheme U).Opens))) :=
+      IsAffine (chartScheme (openChart B S hS Y.obj U (O : (chartScheme U).Opens))) :=
     fun O => inferInstanceAs (IsAffine ((O : (chartScheme U).Opens) : Scheme.{u}))
   have step : ∀ O : (chartScheme U).affineOpens,
       Module.IsFiniteLocallyFreeOfRank
-        (chartRing B S hS Y.1 Y.2 (openChart B S hS Y.1 U (O : (chartScheme U).Opens)))
+        (chartRing B S hS Y.obj Y.property (openChart B S hS Y.obj U (O : (chartScheme U).Opens)))
         ((pushforwardStructureModule B S hS f).val.obj
-          (op (openChart B S hS Y.1 U (O : (chartScheme U).Opens)))) r :=
+          (op (openChart B S hS Y.obj U (O : (chartScheme U).Opens)))) r :=
     fun O => module_isFiniteLocallyFreeOfRank_sections_of_presheaf B S hS f hf r h _ (key O)
   rintro Z k ⟨T, l, a, ha, rfl⟩
   obtain ⟨O⟩ := ha
@@ -305,7 +305,7 @@ theorem isFiniteLocallyFreeOfRank_of_presheaf_of_isCartesianOnAffineCharts (f : 
     IsFiniteLocallyFreeOfRank B S hS f r :=
   (isFiniteLocallyFreeOfRank_iff B S hS f r).2
     ⟨isAffineHom_of_presheaf_isFiniteLocallyFreeOfRank B S hS r h,
-      isFiniteLocallyFreeOfRank_of_freeRankPresieve B S hS Y.1 Y.2
+      isFiniteLocallyFreeOfRank_of_freeRankPresieve B S hS Y.obj Y.property
         (pushforwardStructureModule B S hS f) hcart r
         (freeRankPresieve_mem_topology_of_presheaf B S hS f hf r h)⟩
 

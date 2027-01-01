@@ -61,6 +61,10 @@ groups.
 * [Stacks Project, Tag 09NU](https://stacks.math.columbia.edu/tag/09NU)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TopologicalSpace
@@ -196,7 +200,7 @@ theorem logarithmicDifferentialSheafHom_naturality :
   ext U s
   obtain ⟨V⟩ := U
   obtain ⟨u, rfl⟩ : ∃ u : (X.sheaf.obj.obj (op V))ˣ, Additive.ofMul u = s := ⟨s, rfl⟩
-  show (logarithmicDifferentialSheafHom p').hom.app (op (f ⁻¹ᵁ V))
+  change (logarithmicDifferentialSheafHom p').hom.app (op (f ⁻¹ᵁ V))
       ((unitsPushforwardMap f).hom.app (op V) (Additive.ofMul u)) =
     ((relativeDifferentialsPushforwardMap f p p' g hcomm).val.app (op V)).hom
       ((logarithmicDifferentialSheafHom p).hom.app (op V) (Additive.ofMul u))

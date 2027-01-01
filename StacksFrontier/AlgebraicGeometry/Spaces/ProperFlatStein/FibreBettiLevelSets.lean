@@ -25,6 +25,9 @@ function `β_i(y) = dim_{κ(y)} H^i(X_y, 𝓕_y)` are locally constructible in `
 * [Stacks Project, Tag 0E0R](https://stacks.math.columbia.edu/tag/0E0R)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -44,8 +47,8 @@ presentation and flat over `Y`, each set `{y | dim_{κ(y)} Hⁱ(X_y, 𝓕_y) = n
 constructible in `Y`. -/
 @[stacks 0E0R "(3)"]
 theorem isLocallyConstructible_fibreBetti_preimage (hf : IsProper B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.2 f.hom F) (i : ℤ) (n : ℕ) :
+    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.property f.hom F) (i : ℤ) (n : ℕ) :
     Topology.IsLocallyConstructible (fibreBettiFunction f F i ⁻¹' {n}) := by
   intro x
   obtain ⟨R, M, φ, hφ, hx, hM, heq⟩ :=

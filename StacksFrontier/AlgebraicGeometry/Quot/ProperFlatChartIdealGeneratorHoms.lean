@@ -55,9 +55,6 @@ open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.SheafOfModules.ChangeOfRings (unitToRestrictScalarsUnit)
 open Stacks.Cohomology.SiteModules
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -69,19 +66,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The cast `g^*𝒞 = g'^*𝒞` along `g = g'`, restricted to the model, carries the restriction of the
 pulled-back section `g^*t` to that of `g'^*t`. -/
 theorem moduleResUnitHom_modulePullbackGlobalSection_comp_eqToHom {Y' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS Y'.1} {X : AlgebraicSpaces B S hS}
-    {g g' : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)} (h : g = g')
-    (t : SheafOfModules.unit (structureRingSheaf B S hS (⟨Z.1.toFunctor, Z.2.1⟩ :
+    {Z : ClosedSubspaces B S hS Y'.obj} {X : AlgebraicSpaces B S hS}
+    {g g' : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)} (h : g = g')
+    (t : SheafOfModules.unit (structureRingSheaf B S hS (⟨Z.val.toFunctor, Z.property.1⟩ :
       AlgebraicSpaces B S hS)) ⟶ conormalModule B S hS Y' Z) :
     moduleResUnitHom (X := smallEtaleRingedTopos B S hS X) (T := (smallEtaleRingedTopos B S hS X).O)
-        (smallEtaleModelTopology B S hS X.1)
+        (smallEtaleModelTopology B S hS X.obj)
         (smallEtaleModelEquiv B S hS X) (modulePullbackGlobalSection B S hS g t) ≫
       eqToHom (congrArg (fun g => (Deformation.AlgebraExtension.moduleRes
-        (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse
+        (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse
         (smallEtaleRingedTopos B S hS X).O).obj
           (FlatThickeningDeformation.pulledBackConormal (Z := Z) g)) h) =
       moduleResUnitHom (X := smallEtaleRingedTopos B S hS X)
-        (T := (smallEtaleRingedTopos B S hS X).O) (smallEtaleModelTopology B S hS X.1)
+        (T := (smallEtaleRingedTopos B S hS X).O) (smallEtaleModelTopology B S hS X.obj)
         (smallEtaleModelEquiv B S hS X) (modulePullbackGlobalSection B S hS g' t) := by
   subst h
   exact Category.comp_id _
@@ -122,8 +119,8 @@ def chartModelIdealGenerator (k : D.kernel) :
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((inverseImageCommRingFunctor (chartModelProblem x hx D).f.toToposHom).obj
           (smallEtaleRingedTopos B S hS
-            (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).1.toFunctor,
-              (baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).2.1⟩ :
+            (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).val.toFunctor,
+              (baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).property.1⟩ :
                 AlgebraicSpaces B S hS)).O)) ⟶
       (chartModelProblem x hx D).I :=
   (pull_app% (chartModelProblem x hx D) RingedToposExtensionProblem.siteTransportIdealGenerator)

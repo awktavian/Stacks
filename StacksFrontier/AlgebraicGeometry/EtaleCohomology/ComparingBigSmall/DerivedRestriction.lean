@@ -261,13 +261,13 @@ public def bigSmallEtaleDerivedPushforwardIso
     have hsmall := rightDerivedUnit_isIso_app_of_isKInjective
       (homotopyToDerived pushSmall) RfSmall αsmall I' inferInstance
     dsimp [derivedCompositeUnit]
-    have : IsIso (αsmall.app
-        ((resT.mapHomotopyCategory (ComplexShape.up ℤ)).obj
-          ((HomotopyCategory.quotient AT (ComplexShape.up ℤ)).obj I))) := by
-      change IsIso (αsmall.app ((HomotopyCategory.quotient
-        (Sheaf (SmallEtale.topology B T.obj T.property) Ab.{u + 1})
-        (ComplexShape.up ℤ)).obj I'))
-      exact hsmall
+    have : IsIso (αsmall.app ((HomotopyCategory.quotient
+        (Sheaf (SmallEtale.topology B T.obj T.property) Ab.{u + 1}) (ComplexShape.up ℤ)).obj
+          ((resT.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+            ((HomotopyCategory.quotient
+              (Sheaf (BigEtaleOver.topology B T.obj T.property) Ab.{u + 1})
+              (ComplexShape.up ℤ)).obj I).as))) :=
+      hsmall
     infer_instance
   -- Transport the undrived commutation to the homotopy categories and descend.
   let underH :=

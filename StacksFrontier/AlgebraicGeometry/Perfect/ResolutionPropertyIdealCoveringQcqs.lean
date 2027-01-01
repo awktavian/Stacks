@@ -66,9 +66,9 @@ module.  This is the converse of
 theorem Scheme.IdealSheafData.isFiniteType_of_isFiniteType_idealPow (I : X.IdealSheafData)
     (h : (idealPow I 1).IsFiniteType) : I.IsFiniteType := by
   intro V
-  have hsub : ((idealPowerMultiple I 1 (structureModule X)).toSubmodule.obj (op V.1) :
-      Submodule Γ(X, V.1) Γ(X, V.1)).FG :=
-    Module.Finite.iff_fg.mp (moduleFinite_sections_on_affine (idealPow I 1) V.1 V.2)
+  have hsub : ((idealPowerMultiple I 1 (structureModule X)).toSubmodule.obj (op V.val) :
+      Submodule Γ(X, V.val) Γ(X, V.val)).FG :=
+    Module.Finite.iff_fg.mp (moduleFinite_sections_on_affine (idealPow I 1) V.val V.property)
   rwa [obj_idealPow_affineOpen I 1 V, pow_one] at hsub
 
 namespace IsIdealAffineCovering

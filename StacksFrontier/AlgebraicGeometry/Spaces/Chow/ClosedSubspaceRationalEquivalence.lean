@@ -55,12 +55,12 @@ variable (D : BaseSpaceDimensionSituation.{u})
 /-- The coefficient of `i_*β` at the image of an integral closed subspace `V ⊆ Y` is the
 coefficient of `β` at `V`. -/
 theorem closedSubspaceCyclePushforward_apply_closedSubspaceComponentImage {k : ℤ}
-    (β : CycleGroup D (Y.1.ι ≫ sX) k)
-    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.1.toFunctor) :
-    (closedSubspaceCyclePushforward D sX hX Y k β).1
-        (closedSubspaceComponentImage D sX hX Y.1 Y.2 V) = β.1 V :=
-  cycleClosedPushforward_apply_pushforward D hX.1 Y.2.1 (D.isDecentSpace_of_isGood sX hX)
-    Y.2.2 β.1 V
+    (β : CycleGroup D (Y.val.ι ≫ sX) k)
+    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.val.toFunctor) :
+    (closedSubspaceCyclePushforward D sX hX Y k β).val
+        (closedSubspaceComponentImage D sX hX Y.val Y.property V) = β.val V :=
+  cycleClosedPushforward_apply_pushforward D hX.1 Y.property.1 (D.isDecentSpace_of_isGood sX hX)
+    Y.property.2 β.val V
 
 omit Y in
 /-- **The pushforward of cycles along the inclusion of an integral closed subspace is
@@ -74,11 +74,11 @@ theorem integralClosedSubspacePushforward_injective
 /-- A pushforward from `Y` vanishes at an integral closed subspace of `X` which is not the image
 of one of `Y`. -/
 theorem closedSubspaceCyclePushforward_apply_of_forall_ne {k : ℤ}
-    (β : CycleGroup D (Y.1.ι ≫ sX) k) (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : ∀ V, closedSubspaceComponentImage D sX hX Y.1 Y.2 V ≠ Z) :
-    (closedSubspaceCyclePushforward D sX hX Y k β).1 Z = 0 :=
-  cycleClosedPushforward_apply_of_forall_ne D hX.1 Y.2.1 (D.isDecentSpace_of_isGood sX hX)
-    Y.2.2 β.1 Z hZ
+    (β : CycleGroup D (Y.val.ι ≫ sX) k) (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
+    (hZ : ∀ V, closedSubspaceComponentImage D sX hX Y.val Y.property V ≠ Z) :
+    (closedSubspaceCyclePushforward D sX hX Y k β).val Z = 0 :=
+  cycleClosedPushforward_apply_of_forall_ne D hX.1 Y.property.1 (D.isDecentSpace_of_isGood sX hX)
+    Y.property.2 β.val Z hZ
 
 omit Y in
 /-- **The pushforward of a locally finite sum on an integral closed subspace.** If the
@@ -119,40 +119,44 @@ carried along the isomorphisms `V'_j ≅ V_j` over `X`, the principal divisors b
 Stacks 0EQ6 at the canonical embeddings of Stacks 0ENK. -/
 theorem exists_closedSubspaceCyclePushforward_eq_cycleFamilySum
     {J : Type w} {k : ℤ}
-    (V : J → IntegralClosedSubspace D.site D.base D.base_mem Y.1.toFunctor)
+    (V : J → IntegralClosedSubspace D.site D.base D.base_mem Y.val.toFunctor)
     (hV' : LocallyFinite fun j => subspacePointSet D.site D.base D.base_mem X
-      (closedSubspaceComponentImage D sX hX Y.1 Y.2 (V j)).subspace)
+      (closedSubspaceComponentImage D sX hX Y.val Y.property (V j)).subspace)
     (g : ∀ j, (rationalFunctions D.site D.base D.base_mem (isGood_integralClosedSubspace D sX hX
-      (closedSubspaceComponentImage D sX hX Y.1 Y.2 (V j))).1)ˣ)
+      (closedSubspaceComponentImage D sX hX Y.val Y.property (V j))).1)ˣ)
     (hk : ∀ j, deltaDimensionClosed D
-      ((closedSubspaceComponentImage D sX hX Y.1 Y.2 (V j)).subspace.ι ≫ sX)
-      (isGood_integralClosedSubspace D sX hX (closedSubspaceComponentImage D sX hX Y.1 Y.2 (V j)))
+      ((closedSubspaceComponentImage D sX hX Y.val Y.property (V j)).subspace.ι ≫ sX)
+      (isGood_integralClosedSubspace D sX hX
+          (closedSubspaceComponentImage D sX hX Y.val Y.property (V j)))
       Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt))
-    (T : Set (points D.site D.base D.base_mem Y.1.toFunctor))
-    (hT : ∀ j, subspacePointSet D.site D.base D.base_mem Y.1.toFunctor (V j).subspace ⊆ T) :
-    ∃ β : CycleGroup D (Y.1.ι ≫ sX) k,
+    (T : Set (points D.site D.base D.base_mem Y.val.toFunctor))
+    (hT : ∀ j, subspacePointSet D.site D.base D.base_mem Y.val.toFunctor (V j).subspace ⊆ T) :
+    ∃ β : CycleGroup D (Y.val.ι ≫ sX) k,
       closedSubspaceCyclePushforward D sX hX Y k β =
-        cycleFamilySum D sX hX (fun j => closedSubspaceComponentImage D sX hX Y.1 Y.2 (V j)) hV' k
+        cycleFamilySum D sX hX (fun j =>
+            closedSubspaceComponentImage D sX hX Y.val Y.property (V j)) hV' k
           (fun j => canonicalPrincipalDivisorCycleAt D _ (isGood_integralClosedSubspace D sX hX
-            (closedSubspaceComponentImage D sX hX Y.1 Y.2 (V j)))
-            (closedSubspaceComponentImage D sX hX Y.1 Y.2 (V j)).isIntegralSpace (g j) (hk j)) ∧
-      IsCanonicallyRationallyEquivalentToZeroWithin.{u, max w v} D (Y.1.ι ≫ sX)
+            (closedSubspaceComponentImage D sX hX Y.val Y.property (V j)))
+            (closedSubspaceComponentImage D sX hX Y.val Y.property (V j)).isIntegralSpace (g j)
+                (hk j)) ∧
+      IsCanonicallyRationallyEquivalentToZeroWithin.{u, max w v} D (Y.val.ι ≫ sX)
         (isGood_closedSubspace D sX hX Y) k β T := by
   have hYg := isGood_closedSubspace D sX hX Y
   choose c' hc' heq using fun j =>
-    exists_integralClosedSubspacePushforward_eq_cycleGroupClosedPushforward (hX := hX) (Y.1.ι ≫ sX)
-      hYg Y.2.2 rfl (V j) ⟨hk j, g j, rfl⟩
+    exists_integralClosedSubspacePushforward_eq_cycleGroupClosedPushforward (hX :=
+        hX) (Y.val.ι ≫ sX)
+      hYg Y.property.2 rfl (V j) ⟨hk j, g j, rfl⟩
   have hV : LocallyFinite fun j =>
-      subspacePointSet D.site D.base D.base_mem Y.1.toFunctor (V j).subspace := by
-    refine (hV'.preimage_continuous (continuous_pointsMap D.site D.base D.base_mem Y.1.ι)).subset
+      subspacePointSet D.site D.base D.base_mem Y.val.toFunctor (V j).subspace := by
+    refine (hV'.preimage_continuous (continuous_pointsMap D.site D.base D.base_mem Y.val.ι)).subset
       fun j => ?_
     rw [IntegralClosedSubspace.subspacePointSet_pushforward]
     exact Set.subset_preimage_image _ _
-  refine ⟨cycleFamilySum D (Y.1.ι ≫ sX) hYg V hV k c',
-    cycleGroupClosedPushforward_cycleFamilySum (hX := hX) _ hYg Y.2.2 rfl V hV hV' c' _ heq,
+  refine ⟨cycleFamilySum D (Y.val.ι ≫ sX) hYg V hV k c',
+    cycleGroupClosedPushforward_cycleFamilySum (hX := hX) _ hYg Y.property.2 rfl V hV hV' c' _ heq,
     ⟨ULift.{v} J, fun j => V j.down, hV.comp_injective Equiv.ulift.injective, fun j => c' j.down,
       fun j => hT j.down, fun j => hc' j.down, ?_⟩⟩
-  exact (cycleFamilySum_comp_equiv D (Y.1.ι ≫ sX) hYg Equiv.ulift.{v} _ hV k _).symm
+  exact (cycleFamilySum_comp_equiv D (Y.val.ι ≫ sX) hYg Equiv.ulift.{v} _ hV k _).symm
 
 /-- Two families of integral closed subspaces which agree member by member carry the same
 locally finite sums of principal divisors. -/

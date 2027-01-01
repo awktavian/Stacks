@@ -74,7 +74,7 @@ public structure Lift
   /-- The source of the lifting arrow. -/
   obj : F
   /-- The lifting arrow. -/
-  hom : obj ⟶ x.1
+  hom : obj ⟶ x.val
   /-- The lifting arrow lies over the prescribed arrow in the base. -/
   isHomLift : p.IsHomLift f hom
 
@@ -242,14 +242,14 @@ lemma lift_factor
   obtain ⟨y, h, hh⟩ := exists_pushforward hp g z.obj hz
   let : p.IsHomLift g h := hh
   let hy := CategoryTheory.IsHomLift.codomain_eq p g h
-  let q : p.obj y ⟶ p.obj x.1 := eqToHom hy ≫ f ≫ eqToHom x.2.symm
+  let q : p.obj y ⟶ p.obj x.val := eqToHom hy ≫ f ≫ eqToHom x.property.symm
   have hcomm : p.map h ≫ q = p.map z.hom := by
     rw [CategoryTheory.IsHomLift.fac' p g h,
       CategoryTheory.IsHomLift.fac' p (g ≫ f) z.hom]
     simp [q, Category.assoc]
   obtain ⟨a, ⟨hbase, hfac⟩, _⟩ := existsUnique_factor_of_isHomLift hp h z.hom q hcomm
   have ha : p.IsHomLift f a :=
-    CategoryTheory.IsHomLift.of_fac' p f a hy x.2 hbase
+    CategoryTheory.IsHomLift.of_fac' p f a hy x.property hbase
   exact ⟨⟨y, a, ha⟩, h, hh, hfac⟩
 
 /-- Transport a lift along an equality of the base morphisms. -/
@@ -289,11 +289,11 @@ private lemma base_pullback_iso
   let hb := IsPullback.of_isLimit hdp
   have hb' : IsPullback
       (p.map d.fst ≫ eqToHom h₁) (p.map d.snd ≫ eqToHom h₂) f₁ f₂ := by
-    apply hb.of_iso (Iso.refl _) (eqToIso h₁) (eqToIso h₂) (eqToIso x.2)
-    · show p.map d.fst ≫ eqToHom h₁ =
+    apply hb.of_iso (Iso.refl _) (eqToIso h₁) (eqToIso h₂) (eqToIso x.property)
+    · change p.map d.fst ≫ eqToHom h₁ =
         𝟙 (p.obj d.pt) ≫ (p.map d.fst ≫ eqToHom h₁)
       simp
-    · show p.map d.snd ≫ eqToHom h₂ =
+    · change p.map d.snd ≫ eqToHom h₂ =
         𝟙 (p.obj d.pt) ≫ (p.map d.snd ≫ eqToHom h₂)
       simp
     · rw [CategoryTheory.IsHomLift.fac' p f₁ a₁.hom]
@@ -336,7 +336,7 @@ private lemma exists_fiber_product_of_surj_second
   let g₂ : y ⟶ a₂.obj := inv e ≫ d.snd
   have hg₁ : p.IsHomLift c.fst g₁ := by
     apply CategoryTheory.IsHomLift.of_commsq p c.fst g₁ hy h₁
-    show p.map (inv e ≫ d.fst) ≫ eqToHom h₁ = eqToHom hy ≫ c.fst
+    change p.map (inv e ≫ d.fst) ≫ eqToHom h₁ = eqToHom hy ≫ c.fst
     calc
       p.map (inv e ≫ d.fst) ≫ eqToHom h₁ =
           (eqToHom hy ≫ i.inv) ≫ (p.map d.fst ≫ eqToHom h₁) := by
@@ -344,7 +344,7 @@ private lemma exists_fiber_product_of_surj_second
       _ = eqToHom hy ≫ c.fst := by rw [← hi₁]; simp [Category.assoc]
   have hg₂ : p.IsHomLift c.snd g₂ := by
     apply CategoryTheory.IsHomLift.of_commsq p c.snd g₂ hy h₂
-    show p.map (inv e ≫ d.snd) ≫ eqToHom h₂ = eqToHom hy ≫ c.snd
+    change p.map (inv e ≫ d.snd) ≫ eqToHom h₂ = eqToHom hy ≫ c.snd
     calc
       p.map (inv e ≫ d.snd) ≫ eqToHom h₂ =
           (eqToHom hy ≫ i.inv) ≫ (p.map d.snd ≫ eqToHom h₂) := by
@@ -402,7 +402,7 @@ private noncomputable def mapped_pullback_of_lift
   have hb : IsPullback (p.map g₁) (p.map g₂)
       (p.map a₁.hom) (p.map a₂.hom) := by
     apply (IsPullback.of_isLimit hc).of_iso'
-      (eqToIso h₀) (eqToIso h₁) (eqToIso h₂) (eqToIso x.2)
+      (eqToIso h₀) (eqToIso h₁) (eqToIso h₂) (eqToIso x.property)
     · rw [CategoryTheory.IsHomLift.fac' p c.fst g₁]
       simp [Category.assoc]
     · rw [CategoryTheory.IsHomLift.fac' p c.snd g₂]
@@ -438,7 +438,7 @@ private lemma fiber_product_of_lift
       have hdFlip : Nonempty (IsLimit d.flip) :=
         isLimit_of_map_isLimit hRS a₂.hom a₁.hom d.flip
           (surjective_map_of_lift p f₁ a₁.hom h₁) (by
-            show Nonempty (IsLimit (d.map p).flip)
+            change Nonempty (IsLimit (d.map p).flip)
             exact ⟨hdmapFlip⟩)
       exact ⟨PullbackCone.isLimitOfFlip hdFlip.some⟩
     · exact isLimit_of_map_isLimit hRS a₁.hom a₂.hom d
@@ -566,7 +566,7 @@ private lemma fiber_product_transport
     hfac₁'.trans hfac₂'.symm
   have hpb : IsPullback g₁' g₂' a₁'.hom a₂'.hom := by
     apply (IsPullback.of_isLimit hlim.some).of_iso
-      (lift_iso_obj i) (lift_iso_obj j₁) (lift_iso_obj j₂) (Iso.refl x.1)
+      (lift_iso_obj i) (lift_iso_obj j₁) (lift_iso_obj j₂) (Iso.refl x.val)
     · dsimp [g₁', lift_iso_obj]
       show g₁ ≫ j₁.hom.hom = i.hom.hom ≫ (i.inv.hom ≫ g₁ ≫ j₁.hom.hom)
       rw [← Category.assoc, ← Category.assoc]
@@ -613,13 +613,13 @@ private noncomputable def pairToClass
     (a : LiftClasses p f₁ x × LiftClasses p f₂ x) :
     LiftClasses p (c.fst ≫ f₁) x :=
   ThinSkeleton.mk ((chosenProduct p hRS c hc hsurj x
-    (Quotient.out a.1) (Quotient.out a.2)).1)
+    (Quotient.out a.1) (Quotient.out a.2)).val)
 
 private noncomputable def classToPair
     (z : LiftClasses p (c.fst ≫ f₁) x) :
     LiftClasses p f₁ x × LiftClasses p f₂ x :=
   let a := chosenFactors p hRS c hc hsurj x (Quotient.out z)
-  (ThinSkeleton.mk a.1.1, ThinSkeleton.mk a.1.2)
+  (ThinSkeleton.mk a.val.1, ThinSkeleton.mk a.val.2)
 
 private lemma pairToClass_of_fiber_product
     (a₁ : Lift p f₁ x) (a₂ : Lift p f₂ x)
@@ -634,10 +634,10 @@ private lemma pairToClass_of_fiber_product
   have hb₂ : ThinSkeleton.mk b₂ = ThinSkeleton.mk a₂ := Quotient.out_eq _
   obtain ⟨j₁⟩ : Nonempty (b₁ ≅ a₁) := Quotient.exact hb₁
   obtain ⟨j₂⟩ : Nonempty (b₂ ≅ a₂) := Quotient.exact hb₂
-  have hw : IsFiberProductOf c w.1 a₁ a₂ :=
-    fiber_product_transport c x w.2 (Iso.refl w.1) j₁ j₂
-  have ⟨i⟩ := fiber_product_unique hRS.1 c hc x a₁ a₂ w.1 z hw hz
-  show ThinSkeleton.mk w.1 = ThinSkeleton.mk z
+  have hw : IsFiberProductOf c w.val a₁ a₂ :=
+    fiber_product_transport c x w.property (Iso.refl w.val) j₁ j₂
+  have ⟨i⟩ := fiber_product_unique hRS.1 c hc x a₁ a₂ w.val z hw hz
+  change ThinSkeleton.mk w.val = ThinSkeleton.mk z
   exact Quotient.sound ⟨i⟩
 
 private lemma classToPair_of_fiber_product
@@ -650,15 +650,15 @@ private lemma classToPair_of_fiber_product
   let b := chosenFactors p hRS c hc hsurj x w
   have hw : ThinSkeleton.mk w = ThinSkeleton.mk z := Quotient.out_eq _
   obtain ⟨i⟩ : Nonempty (w ≅ z) := Quotient.exact hw
-  have hbz : IsFiberProductOf c z b.1.1 b.1.2 :=
-    fiber_product_transport c x b.2 i (Iso.refl _) (Iso.refl _)
+  have hbz : IsFiberProductOf c z b.val.1 b.val.2 :=
+    fiber_product_transport c x b.property i (Iso.refl _) (Iso.refl _)
   rcases hbz with ⟨gb₁, gb₂, _, hgb₁, hgb₂, hfacb₁, hfacb₂, _⟩
   rcases hz with ⟨ga₁, ga₂, _, hga₁, hga₂, hfaca₁, hfaca₂, _⟩
-  obtain ⟨i₁, _⟩ := factor_unique hRS.1 c.fst f₁ x z b.1.1 a₁
+  obtain ⟨i₁, _⟩ := factor_unique hRS.1 c.fst f₁ x z b.val.1 a₁
     gb₁ ga₁ hgb₁ hga₁ hfacb₁ hfaca₁
-  obtain ⟨i₂, _⟩ := factor_unique hRS.1 c.snd f₂ x (liftOfEq p c.condition z) b.1.2 a₂
+  obtain ⟨i₂, _⟩ := factor_unique hRS.1 c.snd f₂ x (liftOfEq p c.condition z) b.val.2 a₂
     gb₂ ga₂ hgb₂ hga₂ hfacb₂ hfaca₂
-  show (ThinSkeleton.mk b.1.1, ThinSkeleton.mk b.1.2) =
+  change (ThinSkeleton.mk b.val.1, ThinSkeleton.mk b.val.2) =
     (ThinSkeleton.mk a₁, ThinSkeleton.mk a₂)
   exact Prod.ext (Quotient.sound ⟨i₁⟩) (Quotient.sound ⟨i₂⟩)
 
@@ -675,8 +675,8 @@ private noncomputable def liftClassesEquiv :
     calc
       classToPair p hRS c hc hsurj x (pairToClass p hRS c hc hsurj x a) =
           (ThinSkeleton.mk a₁, ThinSkeleton.mk a₂) := by
-            change classToPair p hRS c hc hsurj x (ThinSkeleton.mk w.1) = _
-            exact classToPair_of_fiber_product p hRS c hc hsurj x w.1 a₁ a₂ w.2
+            change classToPair p hRS c hc hsurj x (ThinSkeleton.mk w.val) = _
+            exact classToPair_of_fiber_product p hRS c hc hsurj x w.val a₁ a₂ w.property
       _ = a := Prod.ext (Quotient.out_eq a.1) (Quotient.out_eq a.2)
   right_inv := by
     intro z
@@ -686,8 +686,8 @@ private noncomputable def liftClassesEquiv :
       pairToClass p hRS c hc hsurj x (classToPair p hRS c hc hsurj x z) =
           ThinSkeleton.mk w := by
             change pairToClass p hRS c hc hsurj x
-              (ThinSkeleton.mk a.1.1, ThinSkeleton.mk a.1.2) = _
-            exact pairToClass_of_fiber_product p hRS c hc hsurj x a.1.1 a.1.2 w a.2
+              (ThinSkeleton.mk a.val.1, ThinSkeleton.mk a.val.2) = _
+            exact pairToClass_of_fiber_product p hRS c hc hsurj x a.val.1 a.val.2 w a.property
       _ = z := Quotient.out_eq z
 
 end QuotientBijection
@@ -709,7 +709,8 @@ public theorem liftClassesProdEquivPullback
   ⟨{ equiv := liftClassesEquiv p hRS c hc hsurj x
      maps_pair_to_fiberProduct a₁ a₂ :=
        let w := chosenProduct p hRS c hc hsurj x a₁ a₂
-       ⟨w.1, w.2, pairToClass_of_fiber_product p hRS c hc hsurj x a₁ a₂ w.1 w.2⟩ }⟩
+       ⟨w.val, w.property,
+         pairToClass_of_fiber_product p hRS c hc hsurj x a₁ a₂ w.val w.property⟩ }⟩
 
 end
 
@@ -836,7 +837,7 @@ private lemma fixedDecompositionFirst
   rcases hz with ⟨g₁, g₂, comm, hg₁, hg₂, hfac₁, hfac₂, hlim⟩
   obtain ⟨i, _⟩ := factor_unique hRS.1 c.fst f₁ x z a₁' a₁ g₁ b.hom
     hg₁ b.isHomLift hfac₁ (by rfl)
-  show (E.equiv.symm (ThinSkeleton.mk z)).1 = ThinSkeleton.mk a₁
+  change (E.equiv.symm (ThinSkeleton.mk z)).1 = ThinSkeleton.mk a₁
   rw [hpair]
   exact Quotient.sound ⟨i⟩
 
@@ -868,14 +869,14 @@ private lemma isPushforward_iff_fiberProduct
     have hpb : IsPullback g₁' g₂ a₁.hom a₂.hom := by
       apply (IsPullback.of_isLimit hlim.some).of_iso
         (Iso.refl (liftToComposite a₁ b).obj) (lift_iso_obj j)
-        (Iso.refl a₂.obj) (Iso.refl x.1)
-      · show g₁ ≫ j.hom.hom = 𝟙 (liftToComposite a₁ b).obj ≫ g₁'
+        (Iso.refl a₂.obj) (Iso.refl x.val)
+      · change g₁ ≫ j.hom.hom = 𝟙 (liftToComposite a₁ b).obj ≫ g₁'
         simp [g₁']
-      · show g₂ ≫ 𝟙 a₂.obj = 𝟙 (liftToComposite a₁ b).obj ≫ g₂
+      · change g₂ ≫ 𝟙 a₂.obj = 𝟙 (liftToComposite a₁ b).obj ≫ g₂
         simp
       · dsimp only [lift_iso_obj]
         simpa only [Iso.refl_hom, Category.comp_id] using j.hom.fac.symm
-      · show a₂.hom ≫ 𝟙 x.1 = 𝟙 a₂.obj ≫ a₂.hom
+      · change a₂.hom ≫ 𝟙 x.val = 𝟙 a₂.obj ≫ a₂.hom
         simp
     have hlim' : IsLimit (PullbackCone.mk g₁' g₂ comm') := by
       convert hpb.isLimit using 1
@@ -890,10 +891,10 @@ private lemma isPushforward_iff_fiberProduct
           PullbackCone.mk b.hom g₂ commB :=
         PullbackCone.ext (Iso.refl (liftToComposite a₁ b).obj)
           (by
-            show g₁' = 𝟙 (liftToComposite a₁ b).obj ≫ b.hom
+            change g₁' = 𝟙 (liftToComposite a₁ b).obj ≫ b.hom
             exact hfirst.trans (Category.id_comp _).symm)
           (by
-            show g₂ = 𝟙 (liftToComposite a₁ b).obj ≫ g₂
+            change g₂ = 𝟙 (liftToComposite a₁ b).obj ≫ g₂
             exact (Category.id_comp _).symm)
       exact IsLimit.ofIsoLimit hlim' hcone
     exact ⟨g₂, commB, hg₂', ⟨hlimB⟩⟩
@@ -967,11 +968,11 @@ public theorem liftClassesEquivOfFixedLift
     fun b => (E.equiv.symm (T.obj b)).2
   let fromSecond : LiftClasses p f₂ x → LiftClasses p c.fst (liftSourceFiber a₁) :=
     fun a₂ => ThinSkeleton.mk
-      (chosenFixedLift p c x a₁ E (Quotient.out a₂)).1
+      (chosenFixedLift p c x a₁ E (Quotient.out a₂)).val
   have hmaps : ∀ (b : Lift p c.fst (liftSourceFiber a₁)) (a₂ : Lift p f₂ x),
       toSecond (ThinSkeleton.mk b) = ThinSkeleton.mk a₂ ↔ IsPushforwardOf c a₁ b a₂ := by
     intro b a₂
-    show (E.equiv.symm (ThinSkeleton.mk (liftToComposite a₁ b))).2 =
+    change (E.equiv.symm (ThinSkeleton.mk (liftToComposite a₁ b))).2 =
       ThinSkeleton.mk a₂ ↔ IsPushforwardOf c a₁ b a₂
     have hfirst := fixedDecompositionFirst p hRS c hc hsurj x a₁ E b
     change (E.equiv.symm (ThinSkeleton.mk (liftToComposite a₁ b))).1 =
@@ -1016,11 +1017,11 @@ public theorem liftClassesEquivOfFixedLift
           rw [hbq]
         _ = ThinSkeleton.mk a₂ := ha₂.symm
     have hpush : IsPushforwardOf c a₁ b a₂ := (hmaps b a₂).1 hto
-    obtain ⟨i⟩ := fixedFiberProduct_unique p hRS c hc x a₁ a₂ b b'.1
-      hpush b'.2
-    show ThinSkeleton.mk b'.1 = q
+    obtain ⟨i⟩ := fixedFiberProduct_unique p hRS c hc x a₁ a₂ b b'.val
+      hpush b'.property
+    change ThinSkeleton.mk b'.val = q
     calc
-      ThinSkeleton.mk b'.1 = ThinSkeleton.mk b := Quotient.sound ⟨i.symm⟩
+      ThinSkeleton.mk b'.val = ThinSkeleton.mk b := Quotient.sound ⟨i.symm⟩
       _ = q := hbq
   · intro a₂c
     let a₂ : Lift p f₂ x := Quotient.out a₂c
@@ -1028,7 +1029,7 @@ public theorem liftClassesEquivOfFixedLift
     have ha₂ : ThinSkeleton.mk a₂ = a₂c := Quotient.out_eq a₂c
     calc
       toSecond (fromSecond a₂c) = ThinSkeleton.mk a₂ :=
-        (hmaps b.1 a₂).2 b.2
+        (hmaps b.val a₂).2 b.property
       _ = a₂c := ha₂
 
 end

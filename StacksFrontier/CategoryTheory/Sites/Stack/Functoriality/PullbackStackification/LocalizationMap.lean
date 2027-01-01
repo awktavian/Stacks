@@ -331,7 +331,7 @@ noncomputable def fiberObj (V : 𝒟) (a : 𝒮) (ψ : V ⟶ u.obj (p.obj a)) :
 /-- The underlying object of `Comma.fiberObj p u V a ψ` is `Q(V, a, ψ)`. -/
 @[simp]
 lemma fiberObj_val (V : 𝒟) (a : 𝒮) (ψ : V ⟶ u.obj (p.obj a)) :
-    (fiberObj p u V a ψ).1 =
+    (fiberObj p u V a ψ).val =
       (idBaseStronglyCartesian p u).Q.obj (Comma.mk V a ψ) := rfl
 
 /-- Every object of a fibre of `u_p 𝒮` is of the form `Q(V, a, ψ)`. -/
@@ -396,7 +396,7 @@ noncomputable def pullbackFiberObjIso
   haveI : (pullbackProj p u).IsFibered := isFibered_pullbackProj p u hu
   have := isStronglyCartesian_Q_baseChangeHom p u hu (Comma.mk V a ψ) β
   Functor.fiberIsoOfCartesian β
-    (Functor.IsPreFibered.pullbackMap (fiberObj p u V a ψ).2 β)
+    (Functor.IsPreFibered.pullbackMap (fiberObj p u V a ψ).property β)
     ((idBaseStronglyCartesian p u).Q.map (baseChangeHom p u (Comma.mk V a ψ) β))
     inferInstance inferInstance
 
@@ -409,7 +409,7 @@ lemma pullbackFiberObjIso_hom_fac
     Functor.Fiber.fiberInclusion.map (pullbackFiberObjIso p u hu V a ψ β).hom ≫
         (idBaseStronglyCartesian p u).Q.map
           (baseChangeHom p u (Comma.mk V a ψ : Comma (𝟭 𝒟) (p ⋙ u)) β) =
-      Functor.IsPreFibered.pullbackMap (fiberObj p u V a ψ).2 β :=
+      Functor.IsPreFibered.pullbackMap (fiberObj p u V a ψ).property β :=
   have : (pullbackProj p u).IsFibered := isFibered_pullbackProj p u hu
   have := isStronglyCartesian_Q_baseChangeHom p u hu (Comma.mk V a ψ) β
   Functor.fiberIsoOfCartesian_hom_fac β _ _ inferInstance inferInstance

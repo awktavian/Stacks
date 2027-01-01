@@ -56,7 +56,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Restriction of a compatible family of sections over the étale charts of `X'` to the
 base-changed charts `V ×_X X'`. -/
-noncomputable def sectionsRestrictSmallBaseChange (P : (SmallEtale B S hS X'.1)ᵒᵖ ⥤ Type t) :
+noncomputable def sectionsRestrictSmallBaseChange (P : (SmallEtale B S hS X'.obj)ᵒᵖ ⥤ Type t) :
     P.sections → ((smallBaseChange B S hS f hf).op ⋙ P).sections :=
   fun s => ⟨fun V => s.val (op ((smallBaseChange B S hS f hf).obj V.unop)),
     fun k => s.property ((smallBaseChange B S hS f hf).op.map k)⟩
@@ -74,7 +74,7 @@ theorem bijective_sectionsRestrictSmallBaseChange_comparison
   have hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X)
       ((spacesBaseChange B S hS f).functor.op ⋙ H) :=
     (((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type t)
-      (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS X')).obj ⟨H, hH⟩).cond
+      (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS X')).obj ⟨H, hH⟩).property
   have hr' := bijective_restrictSectionsToCharts B S hS H hH hU'
   have hr := bijective_restrictSectionsToCharts B S hS
     ((spacesBaseChange B S hS f).functor.op ⋙ H) hP hU
@@ -91,14 +91,14 @@ theorem bijective_sectionsRestrictSmallBaseChange_comparison
         H.map (spacesBaseChangeIdObjIso B S hS f).hom.op := by
     funext x
     apply Subtype.ext; funext V
-    show H.map _ x = H.map (c.hom.app V.unop).op (H.map _ (H.map _ x))
-    simp only [← FunctorToTypes.map_comp_apply]
+    change H.map _ x = H.map (c.hom.app V.unop).op (H.map _ (H.map _ x))
+    simp only [← Functor.map_comp_apply]
     exact congrArg (fun g => H.map g x) (Quiver.Hom.unop_inj
       ((SpacesEtale.isTerminal_idObj B S hS X').hom_ext _ _))
   exact (Function.Bijective.of_comp_iff _ hr').1 (hcomp ▸ hθ.comp (hr.comp hφ))
 
 /-- Restriction to the base-changed charts commutes with a morphism of presheaves. -/
-theorem sectionsRestrictSmallBaseChange_naturality {P Q : (SmallEtale B S hS X'.1)ᵒᵖ ⥤ Type t}
+theorem sectionsRestrictSmallBaseChange_naturality {P Q : (SmallEtale B S hS X'.obj)ᵒᵖ ⥤ Type t}
     (α : P ⟶ Q) (s : P.sections) :
     sectionsRestrictSmallBaseChange B S hS f hf Q ((Functor.sectionsFunctor _).map α s) =
       (Functor.sectionsFunctor _).map (Functor.whiskerLeft (smallBaseChange B S hS f hf).op α)
@@ -107,7 +107,8 @@ theorem sectionsRestrictSmallBaseChange_naturality {P Q : (SmallEtale B S hS X'.
 
 /-- Bijectivity of restriction to the base-changed charts transports along an isomorphism of
 presheaves. -/
-theorem bijective_sectionsRestrictSmallBaseChange_of_iso {P Q : (SmallEtale B S hS X'.1)ᵒᵖ ⥤ Type t}
+theorem bijective_sectionsRestrictSmallBaseChange_of_iso {P Q : (SmallEtale B S hS
+    X'.obj)ᵒᵖ ⥤ Type t}
     (α : P ≅ Q) (hP : Function.Bijective (sectionsRestrictSmallBaseChange B S hS f hf P)) :
     Function.Bijective (sectionsRestrictSmallBaseChange B S hS f hf Q) := by
   have h₁ : Function.Bijective ((Functor.sectionsFunctor _).map α.hom) :=
@@ -122,17 +123,17 @@ representable morphism `f : X' ⟶ X` and a sheaf of sets `P` on the small étal
 restriction of a global section of `P` to the charts `V ×_X X'` is a bijection onto the global
 sections of the direct image of `P` along base change of charts. -/
 theorem bijective_sectionsRestrictSmallBaseChange
-    (P : Sheaf (SmallEtale.topology B S hS X'.1) (Type u)) :
-    Function.Bijective (sectionsRestrictSmallBaseChange B S hS f hf P.val) := by
+    (P : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u)) :
+    Function.Bijective (sectionsRestrictSmallBaseChange B S hS f hf P.obj) := by
   let e := (smallEtaleComparisonRestriction B S hS X').asEquivalence
   refine bijective_sectionsRestrictSmallBaseChange_of_iso B S hS f hf
     ((sheafToPresheaf _ _).mapIso (e.counitIso.app P)) ?_
   exact bijective_sectionsRestrictSmallBaseChange_comparison B S hS f hf
-    (e.inverse.obj P).val (e.inverse.obj P).cond
+    (e.inverse.obj P).obj (e.inverse.obj P).property
 
 /-- Restriction of a global section of an `𝒪_{X'}`-module to the base-changed charts, as a global
 section of the direct image. -/
-noncomputable def sectionsSmallBaseChange (M : Modules.{u, u} B S hS X'.1 X'.2) :
+noncomputable def sectionsSmallBaseChange (M : Modules.{u, u} B S hS X'.obj X'.property) :
     M.sections → ((smallBaseChangeModulePushforward B S hS f hf).obj M).sections :=
   sectionsRestrictSmallBaseChange B S hS f hf (M.val.presheaf ⋙ forget _)
 
@@ -140,13 +141,13 @@ noncomputable def sectionsSmallBaseChange (M : Modules.{u, u} B S hS X'.1 X'.2) 
 representable `f : X' ⟶ X`, restriction to the base-changed charts is a bijection from the global
 sections of an `𝒪_{X'}`-module onto the global sections of its direct image along base change of
 charts. -/
-theorem bijective_sectionsSmallBaseChange (M : Modules.{u, u} B S hS X'.1 X'.2) :
+theorem bijective_sectionsSmallBaseChange (M : Modules.{u, u} B S hS X'.obj X'.property) :
     Function.Bijective (sectionsSmallBaseChange B S hS f hf M) :=
   bijective_sectionsRestrictSmallBaseChange B S hS f hf
     (moduleSetSheaf B S hS X' M)
 
 /-- Restriction to the base-changed charts is natural in the module. -/
-theorem sectionsMap_sectionsSmallBaseChange {M N : Modules.{u, u} B S hS X'.1 X'.2}
+theorem sectionsMap_sectionsSmallBaseChange {M N : Modules.{u, u} B S hS X'.obj X'.property}
     (g : M ⟶ N) (s : M.sections) :
     SheafOfModules.sectionsMap ((smallBaseChangeModulePushforward B S hS f hf).map g)
         (sectionsSmallBaseChange B S hS f hf M s) =

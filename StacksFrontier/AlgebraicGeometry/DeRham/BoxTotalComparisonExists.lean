@@ -164,7 +164,6 @@ theorem HomologicalComplex.ιMapBifunctor_d_up_ℤ {C₁ C₂ D : Type*} [Catego
       (F.obj (K.X p)).map (L.d q (q + 1)) :=
     Functor.mapBifunctorHomologicalComplex_obj_obj_X_d _ _ _ K L p q (q + 1)
   rw [h₁, h₂]
-  rfl
 
 /-- An additive functor applied to a summandwise differential `u ≫ d = g₁ ≫ k₁ + ε • g₂ ≫ k₂`.
 Every object and every morphism is a variable, so the rewrites run on a goal carrying no

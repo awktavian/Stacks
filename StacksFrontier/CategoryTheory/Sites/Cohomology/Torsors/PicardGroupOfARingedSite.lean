@@ -105,9 +105,9 @@ instance picardGroupAddCommGroup (X : RingedSite.{u, v, w})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify X.J AddCommGrpCat.{w}] :
     AddCommGroup (Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) :=
   Stacks.SheafOfModules.Picard.instAddCommGroupPicardGroup X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
 
 /-- The generator-torsor class of a Picard class: the class of the generator torsor of the
 chosen representative of the corresponding isomorphism class of invertible modules. -/
@@ -116,11 +116,11 @@ def picardToTorsorClasses (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [HasWeakSheafify X.J AddCommGrpCat.{u}] :
     Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 →
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property →
       Stacks.Cohomology.Torsors.torsorIsoClasses (unitsAddSheaf X) :=
   fun p => Quotient.lift
     (fun L : Stacks.SheafOfModules.InvertibleModules X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 =>
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property =>
       Quotient.mk _ (generatorTorsor X hX L.obj L.property).torsor)
     (by
       intro L N h
@@ -130,7 +130,7 @@ def picardToTorsorClasses (X : RingedSite.{u, u, u})
         (generatorTorsor X hX L.obj L.property)
         (generatorTorsor X hX N.obj N.property)))
     ((Stacks.SheafOfModules.Picard.picardGroupData X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2).classEquiv.symm p)
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property).classEquiv.symm p)
 
 /-- On the class of an invertible module the map is the class of its generator torsor. -/
 theorem picardToTorsorClasses_classOf (X : RingedSite.{u, u, u})
@@ -139,10 +139,10 @@ theorem picardToTorsorClasses_classOf (X : RingedSite.{u, u, u})
     [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (hL : Stacks.SheafOfModules.IsInvertible X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L) :
     picardToTorsorClasses X hX
         (Stacks.SheafOfModules.Picard.classOf X.O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L hL) =
       Quotient.mk _ (generatorTorsor X hX L hL).torsor := by
   simp only [picardToTorsorClasses, Stacks.SheafOfModules.Picard.classOf,
     Equiv.symm_apply_apply]
@@ -158,7 +158,7 @@ theorem picardToTorsorClasses_surjective (X : RingedSite.{u, u, u})
   induction c using Quotient.inductionOn with
   | h F =>
     refine ⟨Stacks.SheafOfModules.Picard.classOf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (coefficientSheaf X F)
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property (coefficientSheaf X F)
       (coefficientSheaf_isInvertible X F), ?_⟩
     rw [picardToTorsorClasses_classOf]
     exact Quotient.sound ((Stacks.Cohomology.Torsors.torsorSetoid (unitsAddSheaf X)).symm
@@ -169,14 +169,14 @@ theorem picardGroup_exists_classOf (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (p : Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) :
     ∃ (L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
       (hL : Stacks.SheafOfModules.IsInvertible X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L),
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L),
       Stacks.SheafOfModules.Picard.classOf X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L hL = p :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L hL = p :=
   Stacks.SheafOfModules.Picard.exists_classOf_eq X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 p
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property p
 
 /-! ### Products of torsors and additivity of the classification -/
 
@@ -253,18 +253,18 @@ def productAbelianTorsor {D : Type u} [Category.{u} D]
     Stacks.Cohomology.Torsors.AbelianTorsor (productAbelianSheaf H K) := by
   let P : PseudoTorsor
       (Stacks.Cohomology.Torsors.abelianSheafAsGroupSheaf (productAbelianSheaf H K)) := {
-    presheaf := productPresheaf F.1.presheaf G.1.presheaf
-    isSheaf := productPresheaf_isSheaf J F.1.isSheaf G.1.isSheaf
+    presheaf := productPresheaf F.val.presheaf G.val.presheaf
+    isSheaf := productPresheaf_isSheaf J F.val.isSheaf G.val.isSheaf
     act := fun U a s =>
-      (F.1.act U (Multiplicative.ofAdd (Multiplicative.toAdd a).1) s.1,
-       G.1.act U (Multiplicative.ofAdd (Multiplicative.toAdd a).2) s.2)
-    one_act := fun U s => Prod.ext (F.1.one_act U s.1) (G.1.one_act U s.2)
-    mul_act := fun U a b s => Prod.ext (F.1.mul_act U _ _ s.1) (G.1.mul_act U _ _ s.2)
-    naturality := fun f a s => Prod.ext (F.1.naturality f _ _) (G.1.naturality f _ _)
+      (F.val.act U (Multiplicative.ofAdd (Multiplicative.toAdd a).1) s.1,
+       G.val.act U (Multiplicative.ofAdd (Multiplicative.toAdd a).2) s.2)
+    one_act := fun U s => Prod.ext (F.val.one_act U s.1) (G.val.one_act U s.2)
+    mul_act := fun U a b s => Prod.ext (F.val.mul_act U _ _ s.1) (G.val.mul_act U _ _ s.2)
+    naturality := fun f a s => Prod.ext (F.val.naturality f _ _) (G.val.naturality f _ _)
     simplyTransitive := by
       intro U h s t
-      obtain ⟨a, ha, hau⟩ := F.1.simplyTransitive U ⟨s.1⟩ s.1 t.1
-      obtain ⟨b, hb, hbu⟩ := G.1.simplyTransitive U ⟨s.2⟩ s.2 t.2
+      obtain ⟨a, ha, hau⟩ := F.val.simplyTransitive U ⟨s.1⟩ s.1 t.1
+      obtain ⟨b, hb, hbu⟩ := G.val.simplyTransitive U ⟨s.2⟩ s.2 t.2
       refine ⟨Multiplicative.ofAdd (Multiplicative.toAdd a, Multiplicative.toAdd b),
         Prod.ext ha hb, ?_⟩
       intro c hc
@@ -273,8 +273,8 @@ def productAbelianTorsor {D : Type u} [Category.{u} D]
         (congrArg Multiplicative.toAdd (hbu _ (congrArg Prod.snd hc))) }
   refine ⟨P, ?_⟩
   intro U
-  obtain ⟨S, hS, hs⟩ := F.2 U
-  obtain ⟨T, hT, ht⟩ := G.2 U
+  obtain ⟨S, hS, hs⟩ := F.property U
+  obtain ⟨T, hT, ht⟩ := G.property U
   refine ⟨S ⊓ T, J.intersection_covering hS hT, ?_⟩
   intro V f hf
   obtain ⟨s⟩ := hs hf.1
@@ -287,20 +287,20 @@ theorem torsorClass_add_of_equivariant {D : Type u} [Category.{u} D]
     {J : GrothendieckTopology D} [HasSheafify J AddCommGrpCat.{u}]
     [HasExt.{w} (Sheaf J AddCommGrpCat.{u})] (H : Sheaf J AddCommGrpCat.{u})
     (F G T : Stacks.Cohomology.Torsors.AbelianTorsor H)
-    (f : productPresheaf F.1.presheaf G.1.presheaf ⟶ T.1.presheaf)
-    (hf : ∀ (U : Dᵒᵖ) (a b : H.obj.obj U) (s : F.1.presheaf.obj U) (t : G.1.presheaf.obj U),
-      f.app U (F.1.act U (Multiplicative.ofAdd a) s,
-        G.1.act U (Multiplicative.ofAdd b) t) =
-      T.1.act U (Multiplicative.ofAdd (a + b)) (f.app U (s, t))) :
+    (f : productPresheaf F.val.presheaf G.val.presheaf ⟶ T.val.presheaf)
+    (hf : ∀ (U : Dᵒᵖ) (a b : H.obj.obj U) (s : F.val.presheaf.obj U) (t : G.val.presheaf.obj U),
+      f.app U (F.val.act U (Multiplicative.ofAdd a) s,
+        G.val.act U (Multiplicative.ofAdd b) t) =
+      T.val.act U (Multiplicative.ofAdd (a + b)) (f.app U (s, t))) :
     Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1 H (Quotient.mk _ F) +
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1 H (Quotient.mk _ G) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1 H (Quotient.mk _ T) := by
   let P := productAbelianTorsor F G
   let p := productAbelianSheafFst H H
   let q := productAbelianSheafSnd H H
-  let fp : P.1.presheaf ⟶ F.1.presheaf :=
+  let fp : P.val.presheaf ⟶ F.val.presheaf :=
     { app := fun _ => ↾Prod.fst, naturality := by intros; rfl }
-  let fq : P.1.presheaf ⟶ G.1.presheaf :=
+  let fq : P.val.presheaf ⟶ G.val.presheaf :=
     { app := fun _ => ↾Prod.snd, naturality := by intros; rfl }
   have hp := Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1_naturality p P F fp
     (by intros; rfl)
@@ -327,10 +327,10 @@ theorem tensor_smul_bijective {R M N : Type u} [CommRing R]
     funext r
     have h1 : g r = e (1 : R) ⊗ₜ[R] f r := by simp [g]
     have h2 : e (1 : R) = s := by
-      show LinearMap.toSpanSingleton R M s (1 : R) = s
+      change LinearMap.toSpanSingleton R M s (1 : R) = s
       rw [LinearMap.toSpanSingleton_apply, one_smul]
     have h3 : f r = r • t := by
-      show LinearMap.toSpanSingleton R N t r = r • t
+      change LinearMap.toSpanSingleton R N t r = r • t
       rw [LinearMap.toSpanSingleton_apply]
     rw [h1, h2, h3, TensorProduct.tmul_smul]
   rw [hg]
@@ -349,16 +349,14 @@ abbrev tensorSheafOfModules
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
   (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.O.obj, Presheaf.isSheaf_of_isSheaf_comp _
     (X.O.obj) (forget₂ CommRingCat RingCat)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).2)⟩).obj (L)).obj (N))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)⟩).obj (L)).obj (N))
 
 /-- The image in the tensor product sheaf of the tensor product of two sections. -/
 abbrev tensorSection (L N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (U : X.C) (s : L.val.obj (op U)) (t : N.val.obj (op U)) :
     (tensorSheafOfModules X L N).val.obj (op U) :=
-  ((Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
-    ((PresheafOfModules.tensorObj (O := X.O.obj) (L.val) (N.val)))).app
-      (op U)).hom (s ⊗ₜ t)
+  (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+    (PresheafOfModules.tensorObj (O := X.O.obj) L.val N.val)).app (op U)).hom (s ⊗ₜ t)
 
 /-- The tensor product of two sections is compatible with restriction. -/
 theorem tensorSection_restrict
@@ -367,10 +365,8 @@ theorem tensorSection_restrict
     (tensorSheafOfModules X L N).val.restrictₛₗ f.op (tensorSection X L N U s t) =
       tensorSection X L N V (L.val.restrictₛₗ f.op s) (N.val.restrictₛₗ f.op t) :=
   (PresheafOfModules.naturality_apply
-    (Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
-      ((PresheafOfModules.tensorObj (O := X.O.obj) (L.val) (N.val))))
-        f.op (s ⊗ₜ t)).symm
+    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+      (PresheafOfModules.tensorObj (O := X.O.obj) L.val N.val)) f.op (s ⊗ₜ t)).symm
 
 end Tensor
 
@@ -411,16 +407,15 @@ theorem tensorSection_bijective
     (N.val.obj (op V)).isModule
   let P := (PresheafOfModules.tensorObj (O := X.O.obj) (L.val) (N.val))
   let Q := tensorSheafOfModules X L N
-  let η := (PresheafOfModules.toPresheaf _).map
-    (Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 P)
+  let u := (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app P
+  let η := (PresheafOfModules.toPresheaf _).map u
   let η' := Functor.whiskerRight η (forget AddCommGrpCat)
-  have : Presheaf.IsLocallyInjective X.J η := by
-    show Presheaf.IsLocallyInjective X.J (CategoryTheory.toSheafify X.J P.presheaf)
-    infer_instance
-  have : Presheaf.IsLocallySurjective X.J η := by
-    show Presheaf.IsLocallySurjective X.J (CategoryTheory.toSheafify X.J P.presheaf)
-    infer_instance
+  have : Presheaf.IsLocallyInjective X.J η :=
+    Stacks.SheafOfModules.UliftTensor.isLocallyInjective_sheafificationForgetAdjunction_unit_app
+      X.O P
+  have : Presheaf.IsLocallySurjective X.J η :=
+    Stacks.SheafOfModules.UliftTensor.isLocallySurjective_sheafificationForgetAdjunction_unit_app
+      X.O P
   let R := (X.O.over U).obj ⋙ forget CommRingCat
   let T := (Over.forget U).op ⋙ P.presheaf ⋙ forget AddCommGrpCat
   let kf (V : (Over U)ᵒᵖ) : R.obj V → T.obj V := fun r : X.O.obj.obj (op V.unop.left) =>
@@ -430,7 +425,7 @@ theorem tensorSection_bijective
       {V W : (Over U)ᵒᵖ} (f : V ⟶ W) (m : M.val.obj (op U)) :
       M.val.restrictₛₗ f.unop.left.op (M.val.restrictₛₗ V.unop.hom.op m) =
         M.val.restrictₛₗ W.unop.hom.op m := by
-    show M.val.map f.unop.left.op (M.val.map V.unop.hom.op m) = M.val.map W.unop.hom.op m
+    change M.val.map f.unop.left.op (M.val.map V.unop.hom.op m) = M.val.map W.unop.hom.op m
     rw [← M.val.map_comp_apply, ← op_comp, Over.w f.unop]
   have hknat {V W : (Over U)ᵒᵖ} (f : V ⟶ W) (r : R.obj V) :
       kf W (R.map f r) = T.map f (kf V r) := by
@@ -447,7 +442,7 @@ theorem tensorSection_bijective
           (L.val.restrictₛₗ f.unop.left.op (L.val.restrictₛₗ V.unop.hom.op s)
             ⊗ₜ[X.O.obj.obj (op W.unop.left)]
             N.val.restrictₛₗ f.unop.left.op (N.val.restrictₛₗ V.unop.hom.op t)) := by
-      show (X.O.obj.map f.unop.left.op) r •
+      change (X.O.obj.map f.unop.left.op) r •
           (L.val.restrictₛₗ W.unop.hom.op s ⊗ₜ[X.O.obj.obj (op W.unop.left)]
             N.val.restrictₛₗ W.unop.hom.op t) = _
       rw [hL, hN]
@@ -487,7 +482,7 @@ theorem tensorSection_bijective
   have hid (A : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
       (a : A.val.obj (op U)) :
       A.val.restrictₛₗ (𝟙 U).op a = a := by
-    show A.val.presheaf.map (𝟙 (op U)) a = a
+    change A.val.presheaf.map (𝟙 (op U)) a = a
     simp
     rfl
   have hr (r : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)) :
@@ -496,13 +491,12 @@ theorem tensorSection_bijective
     have h0 : k.app (op (Over.mk (𝟙 U))) r =
         @SMul.smul (X.O.obj.obj (op U)) _ _ r
           (s ⊗ₜ[X.O.obj.obj (op U)] t) := by
-      show @SMul.smul (X.O.obj.obj (op U)) _ _ r
+      change @SMul.smul (X.O.obj.obj (op U)) _ _ r
         (L.val.restrictₛₗ (𝟙 U).op s ⊗ₜ[X.O.obj.obj (op U)]
           N.val.restrictₛₗ (𝟙 U).op t) = _
       rw [hid L s, hid N t]
     rw [h0]
-    exact ((Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 P).app (op U)).hom.map_smul r (s ⊗ₜ t)
+    exact (u.app (op U)).hom.map_smul r (s ⊗ₜ t)
   exact (funext hr) ▸ h
 
 /-- The tensor product of two local generators is a local generator of the tensor product
@@ -529,9 +523,9 @@ theorem tensorSection_smul (L N : SheafOfModules.{u} (Stacks.SheafOfModules.Tens
   let a' : X.O.obj.obj (op U) := a
   let b' : X.O.obj.obj (op U) := b
   let P := (PresheafOfModules.tensorObj (O := X.O.obj) (L.val) (N.val))
-  let η := (Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 P).app (op U)
-  show η.hom ((a' • s) ⊗ₜ[X.O.obj.obj (op U)] (b' • t)) = (a * b) • tensorSection X L N U s t
+  let η := ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app P).app
+    (op U)
+  change η.hom ((a' • s) ⊗ₜ[X.O.obj.obj (op U)] (b' • t)) = (a * b) • tensorSection X L N U s t
   rw [TensorProduct.smul_tmul_smul a' b' s t]
   exact η.hom.map_smul (a' * b') (s ⊗ₜ t)
 
@@ -544,7 +538,7 @@ variable (hX : AlgebraicGeometry.RingedSite.IsLocallyRinged X)
 /-- The first cohomology class of the generator torsor of a Picard class. -/
 abbrev picardToH1
     (p : Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) :
     Sheaf.H (unitsAddSheaf X) 1 :=
   Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1 (unitsAddSheaf X)
     (picardToTorsorClasses X hX p)
@@ -552,18 +546,18 @@ abbrev picardToH1
 /-- The map to first cohomology is additive. -/
 theorem picardToH1_add
     (p q : Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) :
     picardToH1 X hX (p + q) = picardToH1 X hX p + picardToH1 X hX q := by
   obtain ⟨L, hL, rfl⟩ := picardGroup_exists_classOf X p
   obtain ⟨N, hN, rfl⟩ := picardGroup_exists_classOf X q
   have := hL
   have := hN
   have hM : Stacks.SheafOfModules.IsInvertible X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (tensorSheafOfModules X L N) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property (tensorSheafOfModules X L N) :=
     Stacks.SheafOfModules.isInvertible_tensorSheaf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L N
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L N
   rw [Stacks.SheafOfModules.Picard.classOf_tensor X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L N hL hN hM]
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L N hL hN hM]
   simp only [picardToH1]
   rw [picardToTorsorClasses_classOf X hX (tensorSheafOfModules X L N) hM,
     picardToTorsorClasses_classOf X hX L hL, picardToTorsorClasses_classOf X hX N hN]
@@ -586,7 +580,7 @@ theorem picardToH1_add
 /-- The homomorphism from the Picard group to first cohomology of the units. -/
 def picardToH1Hom :
     Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 →+
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property →+
       Sheaf.H (unitsAddSheaf X) 1 where
   toFun := picardToH1 X hX
   map_add' := picardToH1_add X hX
@@ -598,30 +592,32 @@ def picardToH1Hom :
 omit [HasSheafify X.J AddCommGrpCat.{u}] [HasExt.{w} (Sheaf X.J AddCommGrpCat.{u})] in
 /-- The class of the structure sheaf in the Picard group is zero. -/
 theorem classOf_unit_eq_zero :
-    Stacks.SheafOfModules.Picard.classOf X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+    Stacks.SheafOfModules.Picard.classOf X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
+        X.O).property
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
         (Stacks.SheafOfModules.isInvertible_unit X.O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2) = 0 := by
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) = 0 := by
   have hU : Stacks.SheafOfModules.IsInvertible X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
-    Stacks.SheafOfModules.isInvertible_unit X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+    Stacks.SheafOfModules.isInvertible_unit X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
+        X.O).property
   have := hU
   have hUU : Stacks.SheafOfModules.IsInvertible X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
       ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.O.obj, Presheaf.isSheaf_of_isSheaf_comp _
         (X.O.obj) (forget₂ CommRingCat RingCat)
-        ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).2)⟩).obj
+        ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)⟩).obj
           ((SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).obj
           ((SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))))) :=
     Stacks.SheafOfModules.isInvertible_tensorSheaf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 _ _
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property _ _
   have he := (Stacks.SheafOfModules.Picard.classOf_eq_classOf_iff X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 _ _ hUU hU).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property _ _ hUU hU).2
       ⟨Stacks.SheafOfModules.tensorSheafLeftUnitor X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 _⟩
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property _⟩
   have h := (Stacks.SheafOfModules.Picard.classOf_tensor X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) hU hU hUU).trans he
   exact add_eq_left.mp h
@@ -630,7 +626,7 @@ theorem classOf_unit_eq_zero :
 generator, hence a trivialization of the module. -/
 theorem picardToH1_eq_zero
     (p : Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2)
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)
     (hp : picardToH1 X hX p = 0) : p = 0 := by
   obtain ⟨L, hL, rfl⟩ := picardGroup_exists_classOf X p
   let F := generatorTorsor X hX L hL
@@ -653,7 +649,7 @@ theorem picardToH1_eq_zero
     have ht : T.val.presheaf.map f
         (Multiplicative.ofAdd (Additive.ofMul (1 : (X.O.obj.obj U)ˣ))) =
         Multiplicative.ofAdd (Additive.ofMul (1 : (X.O.obj.obj V)ˣ)) := by
-      show Multiplicative.ofAdd ((unitsAddSheaf X).obj.map f 0) = Multiplicative.ofAdd 0
+      change Multiplicative.ofAdd ((unitsAddSheaf X).obj.map f 0) = Multiplicative.ofAdd 0
       exact congrArg Multiplicative.ofAdd (map_zero ((unitsAddSheaf X).obj.map f).hom)
     exact (F.sectionsEquiv_restrict f _).symm.trans
       (congrArg (fun z => (F.sectionsEquiv V z).val)
@@ -669,7 +665,7 @@ theorem picardToH1_eq_zero
         (φ.val.app U).hom r = r • (s U).val := by
       rw [unitHom_symm_app_smul]
       rfl
-    show Function.Bijective
+    change Function.Bijective
       (fun r : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U => (φ.val.app U).hom r)
     exact (funext hv).symm ▸ h
   let iso : SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ≅ L :=
@@ -677,9 +673,9 @@ theorem picardToH1_eq_zero
       (PresheafOfModules.isoMk (fun U => @asIso _ _ _ _ (φ.val.app U) (hφ U))
         (fun {_ _} f => φ.val.naturality f))
   exact ((Stacks.SheafOfModules.Picard.classOf_eq_classOf_iff X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L _ hL
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L _ hL
     (Stacks.SheafOfModules.isInvertible_unit X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2)).2 ⟨iso.symm⟩).trans
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)).2 ⟨iso.symm⟩).trans
       (classOf_unit_eq_zero X)
 
 /-- The homomorphism from the Picard group to first cohomology is bijective. -/
@@ -692,7 +688,7 @@ theorem picardToH1_bijective : Function.Bijective (picardToH1Hom X hX) :=
 @[sga "3 VIII 4.4" "Pic ≅ H¹(O^×)"]
 def picardGroupAddEquivH1 :
     Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 ≃+
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property ≃+
       Sheaf.H (unitsAddSheaf X) 1 :=
   AddEquiv.ofBijective (picardToH1Hom X hX) (picardToH1_bijective X hX)
 
@@ -702,7 +698,7 @@ isomorphism of abelian groups `H^1(C, O^*) = Pic(O)`. -/
 def h1UnitsAddEquivPicardGroup :
     Sheaf.H (unitsAddSheaf X) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property :=
   (picardGroupAddEquivH1 X hX).symm
 
 /-- The inverse of the isomorphism of Tag 040E sends the class of an invertible module to the
@@ -712,10 +708,10 @@ than only asserting that some isomorphism exists. -/
 theorem h1UnitsAddEquivPicardGroup_symm_classOf
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (hL : Stacks.SheafOfModules.IsInvertible X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L) :
     (h1UnitsAddEquivPicardGroup X hX).symm
         (Stacks.SheafOfModules.Picard.classOf X.O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L hL) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1 (unitsAddSheaf X)
         (Quotient.mk (Stacks.Cohomology.Torsors.torsorSetoid (unitsAddSheaf X))
           (generatorTorsor X hX L hL).torsor) :=

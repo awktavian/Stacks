@@ -47,14 +47,14 @@ local instance instTopologicalSpaceAdicCompletion'''' {A : Type u} [CommRing A] 
 variable {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
   {I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)}
-  {X : AlgebraicSpaces B S hS} (g : X.1 ⟶ yoneda.obj V)
+  {X : AlgebraicSpaces B S hS} (g : X.obj ⟶ yoneda.obj V)
 
 /-- The functions on the fibre `X ×_V Spec (A / I^{n+1})`. -/
 abbrev FibreRing (n : ℕ) : Type (u + 1) :=
   ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS (fibreSpace V I (spaceHom V g) (n + 1)).1
-        (fibreSpace V I (spaceHom V g) (n + 1)).2).O))
+      (Space.smallEtaleRingedSite B S hS (fibreSpace V I (spaceHom V g) (n + 1)).obj
+        (fibreSpace V I (spaceHom V g) (n + 1)).property).O))
 
 variable (I) in
 /-- **The ring `lim_n Γ(X ×_V Spec (A / I^{n+1}), 𝒪)`** of compatible families of functions on
@@ -91,18 +91,18 @@ omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 theorem towerLift_apply {R : Type*} [CommRing R] (c : ∀ n, R →+* FibreRing (I := I) g n)
     (hc : ∀ n, (globalSectionsRingHomSite B S hS
       (fibreTransition V I (spaceHom V g) (Nat.le_succ (n + 1)))).comp (c (n + 1)) = c n)
-    (r : R) (n : ℕ) : (towerLift g c hc r).1 n = c n r := rfl
+    (r : R) (n : ℕ) : (towerLift g c hc r).val n = c n r := rfl
 
 variable (I) in
 /-- The families vanishing on the first `n` fibres. -/
 def towerFiltration (n : ℕ) : Ideal (towerRing I g) where
-  carrier := {x | ∀ m < n, x.1 m = 0}
+  carrier := {x | ∀ m < n, x.val m = 0}
   add_mem' {x y} hx hy m hm := by
-    change x.1 m + y.1 m = 0
+    change x.val m + y.val m = 0
     rw [hx m hm, hy m hm, add_zero]
   zero_mem' _ _ := rfl
   smul_mem' c x hx m hm := by
-    change c.1 m * x.1 m = 0
+    change c.val m * x.val m = 0
     rw [hx m hm, mul_zero]
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
@@ -126,7 +126,7 @@ variable {Z : Set (Space.points B S hS (yoneda.obj V))}
   (hZI : ∀ x, x ∈ Z ↔ Space.pointsToScheme B S hS V x ∈
     ((BigFppfOver.toScheme B S hS).obj V).zeroLocus
       (I : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))
-  (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).1)
+  (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).obj)
   {Bt : Type u} [CommRing Bt] [TopologicalSpace Bt] [IsTopologicalRing Bt]
   [IsLinearTopology Bt Bt] (hB : TopologicalRing.IsWeaklyAdmissible Bt)
   {DB : QuotientSystem B S hS Bt}
@@ -134,21 +134,21 @@ variable {Z : Set (Space.points B S hS (yoneda.obj V))}
 /-- **The ring map `ψ_F : B ⟶ lim_n Γ(X ×_V Spec (A / I^{n+1}), 𝒪)`** of a morphism
 `F : X_{/g⁻¹ V(I)} ⟶ Spf B`. -/
 def towerRingHom
-    (F : completionSheaf B S hS X.1 (pointsMap B S hS X.1 g ⁻¹' Z) ⟶ formalSpectrum DB) :
+    (F : completionSheaf B S hS X.obj (pointsMap B S hS X.obj g ⁻¹' Z) ⟶ formalSpectrum DB) :
     Bt →+* towerRing I g :=
   towerLift g (fibreRingHom g hZI hB hqc F) (fibreRingHom_transition g hZI hB hqc F)
 
 /-- **A morphism `X_{/g⁻¹ V(I)} ⟶ Spf B` is determined by its ring map `ψ_F`.** -/
 theorem eq_of_towerRingHom_eq
-    {F₁ F₂ : completionSheaf B S hS X.1 (pointsMap B S hS X.1 g ⁻¹' Z) ⟶ formalSpectrum DB}
+    {F₁ F₂ : completionSheaf B S hS X.obj (pointsMap B S hS X.obj g ⁻¹' Z) ⟶ formalSpectrum DB}
     (h : towerRingHom g hZI hqc hB F₁ = towerRingHom g hZI hqc hB F₂) : F₁ = F₂ :=
   eq_of_fibreRingHom_eq g hZI hB hqc fun n => RingHom.ext fun b =>
-    congrArg (fun x : towerRing I g => x.1 n) (congrArg (fun φ => φ b) h)
+    congrArg (fun x : towerRing I g => x.val n) (congrArg (fun φ => φ b) h)
 
 /-- **`ψ_F` is continuous** for the filtration of `lim_n Γ(X ×_V Spec (A / I^{n+1}), 𝒪)`: a
 morphism into `Spf B` factors on each fibre through a quotient `Spec (B ⧸ J)` by an open ideal. -/
 theorem towerRingHom_preimage_mem_nhds
-    (F : completionSheaf B S hS X.1 (pointsMap B S hS X.1 g ⁻¹' Z) ⟶ formalSpectrum DB)
+    (F : completionSheaf B S hS X.obj (pointsMap B S hS X.obj g ⁻¹' Z) ⟶ formalSpectrum DB)
     (n : ℕ) :
     (towerRingHom g hZI hqc hB F ⁻¹' (towerFiltration I g n : Set (towerRing I g))) ∈
       𝓝 (0 : Bt) := by
@@ -157,9 +157,9 @@ theorem towerRingHom_preimage_mem_nhds
     obtain ⟨J, t, ht⟩ := exists_isStageFactor hB _ (hqc (m + 1))
       (toCompletion (fibreInclusion V I (spaceHom V g) (m + 1)).hom _
         (pointsMap_fibreInclusion_mem g hZI m) ≫ F)
-    refine Filter.mem_of_superset ((OrderDual.ofDual J).2.1.mem_nhds (zero_mem _)) ?_
+    refine Filter.mem_of_superset ((OrderDual.ofDual J).property.1.mem_nhds (zero_mem _)) ?_
     intro b hb
-    show formalRingHom hB _ (hqc (m + 1)) _ b = 0
+    change formalRingHom hB _ (hqc (m + 1)) _ b = 0
     rw [formalRingHom_eq hB _ (hqc (m + 1)) ht]
     have h0 : stageRingHom DB J b = 0 := ΓSpecIso_inv_quotient_mk_eq_zero hb
     rw [stageFactorRingHom, RingHom.comp_apply, h0, map_zero]
@@ -181,7 +181,7 @@ include hZI hqc in
 `φ : B → A^∧` is `alphaComp I g n ∘ φ`. -/
 theorem fibreRingHom_eq_alphaComp_comp (φ : ContinuousHom DB (completionQuotientSystem V I))
     (n : ℕ) :
-    fibreRingHom g hZI hB hqc (completionSheafRestrict B S hS g (pointsMap B S hS X.1 g ⁻¹' Z) Z
+    fibreRingHom g hZI hB hqc (completionSheafRestrict B S hS g (pointsMap B S hS X.obj g ⁻¹' Z) Z
         (fun _ hx => hx) ≫ continuousHomEquiv hZI hB φ) n =
       (alphaComp I g n).comp φ.toRingHom :=
   fibreRingHom_completionSheafRestrict_comp_continuousHomEquiv g hZI hB hqc φ n
@@ -195,7 +195,7 @@ theorem alphaComp_transition (n : ℕ) :
       alphaComp I g n := by
   obtain ⟨hTR, hLT, -, -, hAw⟩ := adicCompletion_isAdic_of_fg I I.fg_of_isNoetherianRing
   have h := fibreRingHom_transition g hZI hAw hqc (completionSheafRestrict B S hS g
-    (pointsMap B S hS X.1 g ⁻¹' Z) Z (fun _ hx => hx) ≫
+    (pointsMap B S hS X.obj g ⁻¹' Z) Z (fun _ hx => hx) ≫
       continuousHomEquiv hZI hAw (ContinuousHom.id (completionQuotientSystem V I))) n
   rw [fibreRingHom_eq_alphaComp_comp g hZI hqc hAw, fibreRingHom_eq_alphaComp_comp g hZI hqc hAw]
     at h
@@ -210,7 +210,7 @@ include hZI hqc in
 /-- **The ring map of `X_{/g⁻¹ V(I)} ⟶ V_{/V(I)} ⟶ Spf B` given by `φ : B → A^∧` is `α ∘ φ`.** -/
 theorem towerRingHom_completionSheafRestrict_comp_continuousHomEquiv
     (φ : ContinuousHom DB (completionQuotientSystem V I)) :
-    towerRingHom g hZI hqc hB (completionSheafRestrict B S hS g (pointsMap B S hS X.1 g ⁻¹' Z) Z
+    towerRingHom g hZI hqc hB (completionSheafRestrict B S hS g (pointsMap B S hS X.obj g ⁻¹' Z) Z
         (fun _ hx => hx) ≫ continuousHomEquiv hZI hB φ) =
       (alpha g hZI hqc).comp φ.toRingHom :=
   RingHom.ext fun b => Subtype.ext (funext fun n =>
@@ -219,7 +219,7 @@ theorem towerRingHom_completionSheafRestrict_comp_continuousHomEquiv
 /-- The map `A^∧ ⟶ Γ(Spec (A^∧ ⧸ I^{n+1} A^∧), 𝒪)` vanishes on `I^{n+1} A^∧`. -/
 theorem powStageRingHom'_eq_zero {n : ℕ}
     {x : AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)}
-    (hx : x ∈ (adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing n).1) :
+    (hx : x ∈ (adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing n).val) :
     powStageRingHom' I n x = 0 :=
   ΓSpecIso_inv_quotient_mk_eq_zero hx
 
@@ -230,9 +230,9 @@ theorem alpha_mem_towerFiltration {n : ℕ}
     (hx : x ∈ (I.map (algebraMap _ (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))))
       ^ n) : alpha g hZI hqc x ∈ towerFiltration I g n := by
   intro m hm
-  show (pullbackRingHom B _ _) (powStageRingHom' I m x) = 0
-  have hx' : x ∈ (adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing m).1 := by
-    show x ∈ (I ^ (m + 1)).map _
+  change (pullbackRingHom B _ _) (powStageRingHom' I m x) = 0
+  have hx' : x ∈ (adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing m).val := by
+    change x ∈ (I ^ (m + 1)).map _
     rw [Ideal.map_pow]
     exact Ideal.pow_le_pow_right (Nat.succ_le_of_lt hm) hx
   rw [powStageRingHom'_eq_zero hx', map_zero]

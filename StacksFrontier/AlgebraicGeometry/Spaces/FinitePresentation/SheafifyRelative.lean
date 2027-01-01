@@ -134,7 +134,7 @@ private def sectionFiber_val
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type v}
     (a : F ⟶ G) (X : BigFppfOver B S hS) (y : G.obj (Opposite.op X)) :
     sectionFiber B S hS a X y ⟶ (Over.forget X).op ⋙ F where
-  app _W := ↾fun x => x.1
+  app _W := ↾fun x => x.val
   naturality _ _ _ := rfl
 
 /-- The section fibre of a transformation of fppf sheaves is a sheaf for the localized
@@ -161,11 +161,11 @@ private theorem sectionFiber_isSheaf
       G.map W.hom.op y := by
     apply (hG'.isSeparated R hR).ext
     intro Y f hf
-    show G.map f.left.op (a.app (Opposite.op W.left) t) =
+    change G.map f.left.op (a.app (Opposite.op W.left) t) =
       G.map f.left.op (G.map W.hom.op y)
     have hglue := ht f hf
-    change F.map f.left.op t = (x f hf).1 at hglue
-    rw [← NatTrans.naturality_apply a f.left.op t, hglue, (x f hf).2]
+    change F.map f.left.op t = (x f hf).val at hglue
+    rw [← NatTrans.naturality_apply a f.left.op t, hglue, (x f hf).property]
     symm
     calc
       G.map f.left.op (G.map W.hom.op y) =
@@ -173,7 +173,7 @@ private theorem sectionFiber_isSheaf
       _ = G.map Y.hom.op y := by rw [← op_comp, f.w]
   refine ⟨⟨t, hmem⟩, fun Y f hf => Subtype.ext (ht f hf), ?_⟩
   intro z hz
-  exact Subtype.ext (htu z.1 (fun {Y} f hf => congrArg Subtype.val (hz f hf)))
+  exact Subtype.ext (htu z.val (fun {Y} f hf => congrArg Subtype.val (hz f hf)))
 
 /-- Restricting a section fibre along a morphism gives the section fibre over the restricted
 section. -/
@@ -192,16 +192,16 @@ private noncomputable def sectionFiber_baseChangeIso
           rw [← Functor.map_comp_apply, ← op_comp]
         _ = G.map W.unop.hom.op z := by rw [hz]
     exact Equiv.toIso {
-      toFun := fun s => ⟨s.1, by
-        change a.app (Opposite.op W.unop.left) s.1 = G.map W.unop.hom.op z
-        have hs : a.app (Opposite.op W.unop.left) s.1 =
-            G.map (W.unop.hom ≫ f).op y := s.2
+      toFun := fun s => ⟨s.val, by
+        change a.app (Opposite.op W.unop.left) s.val = G.map W.unop.hom.op z
+        have hs : a.app (Opposite.op W.unop.left) s.val =
+            G.map (W.unop.hom ≫ f).op y := s.property
         rw [hs, hEq]⟩
-      invFun := fun s => ⟨s.1, by
-        change a.app (Opposite.op W.unop.left) s.1 =
+      invFun := fun s => ⟨s.val, by
+        change a.app (Opposite.op W.unop.left) s.val =
           G.map (W.unop.hom ≫ f).op y
-        have hs : a.app (Opposite.op W.unop.left) s.1 =
-            G.map W.unop.hom.op z := s.2
+        have hs : a.app (Opposite.op W.unop.left) s.val =
+            G.map W.unop.hom.op z := s.property
         rw [hs, ← hEq]⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
@@ -234,18 +234,18 @@ private noncomputable def sectionFiber_toSheafifyMap
         ((toSheafify (BigFppfOver.topology B S hS) G).app (Opposite.op X) y) where
   app W := ↾fun s => by
     refine ⟨(toSheafify (BigFppfOver.topology B S hS) F).app
-      (Opposite.op W.unop.left) s.1, ?_⟩
+      (Opposite.op W.unop.left) s.val, ?_⟩
     have hs := congrArg ((toSheafify (BigFppfOver.topology B S hS) G).app
-      (Opposite.op W.unop.left)) s.2
-    have hnat := congrArg (fun n => n.app (Opposite.op W.unop.left) s.1)
+      (Opposite.op W.unop.left)) s.property
+    have hnat := congrArg (fun n => n.app (Opposite.op W.unop.left) s.val)
       (toSheafify_naturality (BigFppfOver.topology B S hS) a)
     change (sheafifyMap (BigFppfOver.topology B S hS) a).app
         (Opposite.op W.unop.left)
           ((toSheafify (BigFppfOver.topology B S hS) F).app
-            (Opposite.op W.unop.left) s.1) = _
+            (Opposite.op W.unop.left) s.val) = _
     calc
       _ = (toSheafify (BigFppfOver.topology B S hS) G).app
-          (Opposite.op W.unop.left) (a.app (Opposite.op W.unop.left) s.1) := by
+          (Opposite.op W.unop.left) (a.app (Opposite.op W.unop.left) s.val) := by
             simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply] using hnat.symm
       _ = (toSheafify (BigFppfOver.topology B S hS) G).app
           (Opposite.op W.unop.left) (G.map W.unop.hom.op y) := hs
@@ -258,14 +258,14 @@ private noncomputable def sectionFiber_toSheafifyMap
     apply Subtype.ext
     change (toSheafify (BigFppfOver.topology B S hS) F).app
         (Opposite.op W'.unop.left)
-          (F.map g.unop.left.op s.1) =
+          (F.map g.unop.left.op s.val) =
       (sheafify (BigFppfOver.topology B S hS) F).map
         g.unop.left.op
           ((toSheafify (BigFppfOver.topology B S hS) F).app
-            (Opposite.op W.unop.left) s.1)
+            (Opposite.op W.unop.left) s.val)
     exact (NatTrans.naturality_apply
       (toSheafify (BigFppfOver.topology B S hS) F)
-      g.unop.left.op s.1)
+      g.unop.left.op s.val)
 
 /-- The comparison map of section fibres is locally injective. -/
 private theorem sectionFiber_toSheafifyMap_locallyInjective
@@ -282,7 +282,7 @@ private theorem sectionFiber_toSheafifyMap_locallyInjective
   have hηFi : Presheaf.IsLocallyInjective (J.over X) ηF :=
     Presheaf.isLocallyInjective_whisker (J.over X) J j (toSheafify J F)
   refine ⟨fun {W} p q hpq => (J.over X).superset_covering (fun _ _ hf => Subtype.ext hf)
-    (hηFi.equalizerSieve_mem p.1 q.1 ?_)⟩
+    (hηFi.equalizerSieve_mem p.val q.val ?_)⟩
   simpa [sectionFiber_toSheafifyMap, ηF, j] using congrArg Subtype.val hpq
 
 /-- The comparison map of section fibres is locally surjective. -/
@@ -308,19 +308,19 @@ private theorem sectionFiber_toSheafifyMap_locallySurjective
     Presheaf.isLocallyInjective_whisker (J.over X) J j (toSheafify J G)
   refine ⟨?_⟩
   intro W q
-  let R := Presheaf.imageSieve ηF q.1
-  have hR : R ∈ (J.over X) W := hηFs.imageSieve_mem q.1
+  let R := Presheaf.imageSieve ηF q.val
+  have hR : R ∈ (J.over X) W := hηFs.imageSieve_mem q.val
   let T : ∀ ⦃V : Over X⦄ (f : V ⟶ W) (_ : R f), Sieve V := fun V f hf =>
     Presheaf.equalizerSieve (F := G') (a'.app (Opposite.op V)
-        (Presheaf.localPreimage ηF q.1 f hf))
+        (Presheaf.localPreimage ηF q.val f hf))
       (G'.map f.op (G.map W.hom.op y))
   refine (J.over X).superset_covering ?_
     ((J.over X).transitive hR (Sieve.bind R T) ?_)
   · rintro Z k ⟨V, g, f, hf, hg, rfl⟩
-    let t := Presheaf.localPreimage ηF q.1 f hf
-    have ht := Presheaf.app_localPreimage ηF q.1 f hf
+    let t := Presheaf.localPreimage ηF q.val f hf
+    have ht := Presheaf.app_localPreimage ηF q.val f hf
     have ht' : (toSheafify J F).app (Opposite.op V.left) t =
-        (sheafify J F).map f.left.op q.1 := by
+        (sheafify J F).map f.left.op q.val := by
       simpa [ηF, j] using ht
     have hlocal := hg
     change G'.map g.op (a'.app (Opposite.op V) t) =
@@ -340,22 +340,22 @@ private theorem sectionFiber_toSheafifyMap_locallySurjective
           simp
     refine ⟨⟨F.map g.left.op t, hbase⟩, ?_⟩
     apply Subtype.ext
-    show (toSheafify J F).app (Opposite.op Z.left) (F.map g.left.op t) =
-      (sheafify J F).map (g.left ≫ f.left).op q.1
+    change (toSheafify J F).app (Opposite.op Z.left) (F.map g.left.op t) =
+      (sheafify J F).map (g.left ≫ f.left).op q.val
     calc
       _ = (sheafify J F).map g.left.op
           ((toSheafify J F).app (Opposite.op V.left) t) := by
             rw [NatTrans.naturality_apply]
-      _ = (sheafify J F).map g.left.op ((sheafify J F).map f.left.op q.1) := by
+      _ = (sheafify J F).map g.left.op ((sheafify J F).map f.left.op q.val) := by
             rw [ht']
-      _ = (sheafify J F).map (g.left ≫ f.left).op q.1 := by
+      _ = (sheafify J F).map (g.left ≫ f.left).op q.val := by
             rw [← Functor.map_comp_apply, ← op_comp]
   · intro V f hf
     apply (J.over X).superset_covering (Sieve.le_pullback_bind _ _ _ hf)
-    let t := Presheaf.localPreimage ηF q.1 f hf
-    have ht := Presheaf.app_localPreimage ηF q.1 f hf
+    let t := Presheaf.localPreimage ηF q.val f hf
+    have ht := Presheaf.app_localPreimage ηF q.val f hf
     have ht' : (toSheafify J F).app (Opposite.op V.left) t =
-        (sheafify J F).map f.left.op q.1 := by
+        (sheafify J F).map f.left.op q.val := by
       simpa [ηF, j] using ht
     have hη : (toSheafify J G).app (Opposite.op V.left)
         (a.app (Opposite.op V.left) t) =
@@ -368,14 +368,14 @@ private theorem sectionFiber_toSheafifyMap_locallySurjective
                 congrArg (fun n => n.app (Opposite.op V.left) t)
                   (toSheafify_naturality J a)
         _ = (sheafifyMap J a).app (Opposite.op V.left)
-            ((sheafify J F).map f.left.op q.1) := by
+            ((sheafify J F).map f.left.op q.val) := by
               rw [ht']
         _ = (sheafify J G).map f.left.op
-            ((sheafifyMap J a).app (Opposite.op W.left) q.1) := by
+            ((sheafifyMap J a).app (Opposite.op W.left) q.val) := by
               rw [NatTrans.naturality_apply]
         _ = (sheafify J G).map f.left.op
             ((sheafify J G).map W.hom.op ((toSheafify J G).app (Opposite.op X) y)) := by
-              rw [q.2]
+              rw [q.property]
         _ = (toSheafify J G).app (Opposite.op V.left)
             (G.map (f.left ≫ W.hom).op y) := by
               rw [← Functor.map_comp_apply, ← op_comp]
@@ -383,7 +383,7 @@ private theorem sectionFiber_toSheafifyMap_locallySurjective
                 (f.left ≫ W.hom).op y).symm
     have hη' : ηG.app (Opposite.op V) (a'.app (Opposite.op V) t) =
         ηG.app (Opposite.op V) (G'.map f.op (G.map W.hom.op y)) := by
-      show (toSheafify J G).app (Opposite.op V.left) (a.app (Opposite.op V.left) t) = _
+      change (toSheafify J G).app (Opposite.op V.left) (a.app (Opposite.op V.left) t) = _
       have hmap : G.map (f.left ≫ W.hom).op y =
           G'.map f.op (G.map W.hom.op y) := by
         simp [G', j, ← Functor.map_comp_apply, ← op_comp]
@@ -460,16 +460,16 @@ private theorem limitPreserving_sheafified_sectionFiber [UnivLE.{max w w', u}]
   let e := Over.iteratedSliceEquiv Y
   let P := sectionFiber B S hS a Y y
   have hP' := limitPreserving_whiskerEquivalence e.symm rfl P hP
-  have hK : K = BigFppfOver.topology B Y.left.1 Y.left.2 := by
+  have hK : K = BigFppfOver.topology B Y.left.obj Y.left.property := by
     dsimp [K, BigFppfOver.topology, BigFppfOver]
     congr 2
-  have hplus := limitPreserving_sheafify B Y.left.1 Y.left.2
+  have hplus := limitPreserving_sheafify B Y.left.obj Y.left.property
       (e.inverse.op ⋙ P) hP'
   have hmath := limitPreserving_of_natIso
-    (plusPlusIsoSheafify (BigFppfOver.topology B Y.left.1 Y.left.2)
+    (plusPlusIsoSheafify (BigFppfOver.topology B Y.left.obj Y.left.property)
       (Type (max (u + 1) v)) (e.inverse.op ⋙ P)) hplus
   have hsh : LimitPreserving.{u, max (u + 1) v, w, w', u + 1, u}
-      (BigFppfOver.toScheme B Y.left.1 Y.left.2)
+      (BigFppfOver.toScheme B Y.left.obj Y.left.property)
       (sheafify K (e.inverse.op ⋙ P)) := by
     simpa [hK] using hmath
   have hsh' := limitPreserving_whiskerEquivalence e rfl (sheafify K (e.inverse.op ⋙ P)) hsh
@@ -553,14 +553,14 @@ public theorem relativelyLimitPreserving_sheafifyMap [UnivLE.{max w w', u}]
   have hQ : Presieve.IsSheaf (J.over X) Q :=
     sectionFiber_isSheaf B S hS (sheafifyMap J a) X y hF hG
   have hP : Presieve.IsSheaf
-      (BigFppfOver.topology B X.left.1 X.left.2) P := by
+      (BigFppfOver.topology B X.left.obj X.left.property) P := by
     have hcont : e.inverse.IsContinuous
-        (BigFppfOver.topology B X.left.1 X.left.2) (J.over X) := by
-      show X.iteratedSliceBackward.IsContinuous
+        (BigFppfOver.topology B X.left.obj X.left.property) (J.over X) := by
+      change X.iteratedSliceBackward.IsContinuous
         (B.topology.over X.left) ((B.topology.over (B.obj hS)).over X)
       infer_instance
     exact e.inverse.op_comp_isSheaf_of_isSheaf_type
-      (J := BigFppfOver.topology B X.left.1 X.left.2)
+      (J := BigFppfOver.topology B X.left.obj X.left.property)
       (K := J.over X) hQ
   obtain ⟨E, hE, hlocal⟩ := exists_fppf_local_sections B S hS X y
   have hlocalLP (i : E.I₀) :
@@ -591,7 +591,7 @@ public theorem relativelyLimitPreserving_sheafifyMap [UnivLE.{max w w', u}]
     simpa [P, e, Y', f'] using hLP
   exact limitPreserving_of_natIso (Functor.isoWhiskerRight e.op.unitIso.symm Q)
     (limitPreserving_whiskerEquivalence e (by rfl) P
-      (limitPreserving_of_fppfCover B X.left.1 X.left.2 P
+      (limitPreserving_of_fppfCover B X.left.obj X.left.property P
         ((isSheaf_iff_isSheaf_of_type _ _).2 hP) E hE hlocalLP))
 
 /-- A section fibre of a transformation of fppf sheaves receiving a locally bijective map
@@ -613,13 +613,13 @@ public theorem limitPreserving_sectionFiber_of_isLocallyBijective
   let J := BigFppfOver.topology B S hS
   let Q := sectionFiber B S hS a X y
   let e := Over.iteratedSliceEquiv X
-  let K := BigFppfOver.topology B X.left.1 X.left.2
+  let K := BigFppfOver.topology B X.left.obj X.left.property
   have hcont : e.inverse.IsContinuous K (J.over X) := by
-    show X.iteratedSliceBackward.IsContinuous (B.topology.over X.left)
+    change X.iteratedSliceBackward.IsContinuous (B.topology.over X.left)
       ((B.topology.over (B.obj hS)).over X)
     infer_instance
   have hcocont : e.inverse.IsCocontinuous K (J.over X) := by
-    show X.iteratedSliceBackward.IsCocontinuous (B.topology.over X.left)
+    change X.iteratedSliceBackward.IsCocontinuous (B.topology.over X.left)
       ((B.topology.over (B.obj hS)).over X)
     infer_instance
   have hQ : Presieve.IsSheaf (J.over X) Q :=
@@ -631,7 +631,7 @@ public theorem limitPreserving_sectionFiber_of_isLocallyBijective
   have hinj : Presheaf.IsLocallyInjective K (Functor.whiskerLeft e.inverse.op η) :=
     Presheaf.isLocallyInjective_whisker K (J.over X) e.inverse η
   have hP' := limitPreserving_whiskerEquivalence e.symm (by rfl) P hP
-  have hres := limitPreserving_of_isLocallyBijective.{u, u, u, u} B X.left.1 X.left.2
+  have hres := limitPreserving_of_isLocallyBijective.{u, u, u, u} B X.left.obj X.left.property
     (Functor.whiskerLeft e.inverse.op η)
     ((isSheaf_iff_isSheaf_of_type _ _).2 hQ') hP'
   exact limitPreserving_of_natIso (Functor.isoWhiskerRight e.op.unitIso.symm Q)

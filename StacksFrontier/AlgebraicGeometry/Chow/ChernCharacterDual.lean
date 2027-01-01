@@ -131,12 +131,12 @@ theorem chowSeriesSignScale_mul (a b : chowCohomologySeries C G sX) :
 
 /-- The sign-scaling map as an endomorphism of the group of series with constant term `1`. -/
 def unitalSeriesSignScale : UnitalSeries R →* UnitalSeries R :=
-  MonoidHom.mk' (fun a : UnitalSeries R ↦ ⟨chowSeriesSignScale a.1, by simpa using a.2⟩)
-    fun a b ↦ Subtype.ext (R.chowSeriesSignScale_mul a.1 b.1)
+  MonoidHom.mk' (fun a : UnitalSeries R ↦ ⟨chowSeriesSignScale a.val, by simpa using a.property⟩)
+    fun a b ↦ Subtype.ext (R.chowSeriesSignScale_mul a.val b.val)
 
 /-- The underlying series of the sign-scaling of a unital series. -/
 @[simp] theorem unitalSeriesSignScale_val (a : UnitalSeries R) :
-    (R.unitalSeriesSignScale a).1 = chowSeriesSignScale a.1 := rfl
+    (R.unitalSeriesSignScale a).val = chowSeriesSignScale a.val := rfl
 
 /-- The sign-scaling map read on `Additive` of the group of unital series. -/
 theorem toAdditive_unitalSeriesSignScale_ofMul (a : UnitalSeries R) :

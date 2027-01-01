@@ -38,31 +38,31 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : Alge
 /-- The base change `X₀ ×_S V = h_V ⨯ X₀` of an algebraic space over `S` to a scheme over
 `S`. -/
 noncomputable def productSpace (V : BigFppfOver B S hS) : AlgebraicSpaces B S hS :=
-  ⟨yoneda.obj V ⨯ X₀.1, isAlgebraicSpace_prod_yoneda_obj V X₀.2⟩
+  ⟨yoneda.obj V ⨯ X₀.obj, isAlgebraicSpace_prod_yoneda_obj V X₀.property⟩
 
 /-- The morphism of base changes induced by a morphism of schemes over `S`. -/
 noncomputable def productSpaceMap {V V' : BigFppfOver B S hS} (k : V ⟶ V') :
     productSpace X₀ V ⟶ productSpace X₀ V' :=
-  ObjectProperty.homMk (prod.map (yoneda.map k) (𝟙 X₀.1))
+  ObjectProperty.homMk (prod.map (yoneda.map k) (𝟙 X₀.obj))
 
 /-- The underlying morphism of presheaves of `productSpaceMap X₀ k` is `yoneda.map k ⨯ 𝟙 X₀`. -/
 theorem productSpaceMap_hom {V V' : BigFppfOver B S hS} (k : V ⟶ V') :
-    (productSpaceMap X₀ k).hom = prod.map (yoneda.map k) (𝟙 X₀.1) :=
+    (productSpaceMap X₀ k).hom = prod.map (yoneda.map k) (𝟙 X₀.obj) :=
   rfl
 
 /-- The base change of the identity of `V` is the identity. -/
 theorem productSpaceMap_id (V : BigFppfOver B S hS) :
     productSpaceMap X₀ (𝟙 V) = 𝟙 _ := by
   apply ObjectProperty.hom_ext
-  show prod.map (yoneda.map (𝟙 V)) (𝟙 X₀.1) = 𝟙 _
+  change prod.map (yoneda.map (𝟙 V)) (𝟙 X₀.obj) = 𝟙 _
   rw [yoneda.map_id, prod.map_id_id]
 
 /-- The base change of a composite is the composite of the base changes. -/
 theorem productSpaceMap_comp {V V' V'' : BigFppfOver B S hS} (k : V ⟶ V') (k' : V' ⟶ V'') :
     productSpaceMap X₀ (k ≫ k') = productSpaceMap X₀ k ≫ productSpaceMap X₀ k' := by
   apply ObjectProperty.hom_ext
-  show prod.map (yoneda.map (k ≫ k')) (𝟙 X₀.1) =
-    prod.map (yoneda.map k) (𝟙 X₀.1) ≫ prod.map (yoneda.map k') (𝟙 X₀.1)
+  change prod.map (yoneda.map (k ≫ k')) (𝟙 X₀.obj) =
+    prod.map (yoneda.map k) (𝟙 X₀.obj) ≫ prod.map (yoneda.map k') (𝟙 X₀.obj)
   rw [prod.map_map, yoneda.map_comp, Category.comp_id]
 
 /-- The projection of the base change to the scheme. -/
@@ -86,8 +86,8 @@ theorem productSpaceMap_snd {V V' : BigFppfOver B S hS} (k : V ⟶ V') :
 
 /-- The base change along a morphism of schemes is cartesian over it. -/
 theorem isPullback_productSpaceMap {V V' : BigFppfOver B S hS} (k : V ⟶ V') :
-    IsPullback (prod.map (yoneda.map k) (𝟙 X₀.1)) (prod.fst : yoneda.obj V ⨯ X₀.1 ⟶ _)
-      (prod.fst : yoneda.obj V' ⨯ X₀.1 ⟶ _) (yoneda.map k) := by
+    IsPullback (prod.map (yoneda.map k) (𝟙 X₀.obj)) (prod.fst : yoneda.obj V ⨯ X₀.obj ⟶ _)
+      (prod.fst : yoneda.obj V' ⨯ X₀.obj ⟶ _) (yoneda.map k) := by
   refine IsPullback.of_isLimit' ⟨prod.map_fst _ _⟩ ?_
   refine PullbackCone.IsLimit.mk _
     (fun s => prod.lift (PullbackCone.snd s) (PullbackCone.fst s ≫ prod.snd)) ?_ ?_ ?_

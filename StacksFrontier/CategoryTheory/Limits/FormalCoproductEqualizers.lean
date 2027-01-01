@@ -69,15 +69,15 @@ subtype of indices of `X` on which `f` and `g` agree and whose component over su
 is the equalizer in `C` of the two component morphisms. -/
 noncomputable def equalizerFork : Fork f g :=
   Fork.ofι
-    (⟨fun i : {i : X.I // f.f i = g.f i} ↦ i.1, fun i ↦ equalizer.ι (f.φ i.1)
-      (g.φ i.1 ≫ eqToHom (by rw [i.2]))⟩ :
+    (⟨fun i : {i : X.I // f.f i = g.f i} ↦ i.val, fun i ↦ equalizer.ι (f.φ i.val)
+      (g.φ i.val ≫ eqToHom (by rw [i.property]))⟩ :
       (⟨{i : X.I // f.f i = g.f i},
-          fun i ↦ equalizer (f.φ i.1) (g.φ i.1 ≫ eqToHom (by rw [i.2]))⟩ :
+          fun i ↦ equalizer (f.φ i.val) (g.φ i.val ≫ eqToHom (by rw [i.property]))⟩ :
         FormalCoproduct.{w} C) ⟶ X)
-    (hom_ext (funext fun i ↦ i.2) fun i ↦ by
+    (hom_ext (funext fun i ↦ i.property) fun i ↦ by
       rw [comp_eqToHom_iff]
-      simpa [Category.assoc] using equalizer.condition (f.φ i.1)
-        (g.φ i.1 ≫ eqToHom (by rw [i.2])))
+      simpa [Category.assoc] using equalizer.condition (f.φ i.val)
+        (g.φ i.val ≫ eqToHom (by rw [i.property])))
 
 /-- `equalizerFork f g` is an equalizer of `f` and `g`. -/
 noncomputable def isLimitEqualizerFork : IsLimit (equalizerFork f g) := by
@@ -96,12 +96,12 @@ noncomputable def isLimitEqualizerFork : IsLimit (equalizerFork f g) := by
     intro i
     apply equalizer.hom_ext
     obtain ⟨h₁, h₂⟩ := (hom_ext_iff _ _).1 hm
-    have hmf : (m.f i).1 = (Fork.ι s).f i := congrFun h₁ i
+    have hmf : (m.f i).val = (Fork.ι s).f i := congrFun h₁ i
     have hmi : m.f i = ⟨(Fork.ι s).f i, congrFun (congrArg Hom.f s.condition) i⟩ :=
       Subtype.ext hmf
     have hz := eqToHom_naturality
       (fun k : {i : X.I // f.f i = g.f i} ↦
-        equalizer.ι (f.φ k.1) (g.φ k.1 ≫ eqToHom (by rw [k.2]))) hmi
+        equalizer.ι (f.φ k.val) (g.φ k.val ≫ eqToHom (by rw [k.property]))) hmi
     have hh := h₂ i
     dsimp [category] at hh
     simpa [equalizerFork, category, hmf, Category.assoc, ← eqToHom_naturality, hz] using hh

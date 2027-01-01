@@ -26,6 +26,12 @@ The derived categories are those of the standard model `HasDerivedCategory.stand
 the étale derived tensor product is defined.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

@@ -43,9 +43,6 @@ variable (X : RingedSpace.{u, u}) (x : X.carrier)
 
 attribute [local instance] stalkCommRing
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 /-- **The stalk map at a retract of `𝒪_X[0]`.**  For an arbitrary ringed space `X`, an
 arbitrary point `x` of `X`, an arbitrary `M ∈ D(𝒪_X)` and any `K` admitting `i : K ⟶ 𝒪_X[0]` and
 `r : 𝒪_X[0] ⟶ K` with `i ≫ r = 𝟙`, the displayed map

@@ -33,6 +33,13 @@ part (2):
 * [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -41,16 +48,19 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
   isGrothendieckAbelian_ringedToposStructureRingSheaf
 attribute [local instance] isGrothendieckAbelian_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+section ModelDiagonal
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 /-- **`E ⊗^L K ⟶ R𝓗om(E^∨, K)`, natural in `E` and `K`**, for `E^∨` the dual of `E` read on the
 equi-universe model `M` of `X`: through the derived equivalence `e : D(𝒪_X) ≌ D(𝒪_M)`, the
@@ -59,32 +69,35 @@ and the map of Stacks 08JJ. -/
 def smallEtaleTensorDualHomTrans (X : AlgebraicSpaces B S hS) :
     smallEtaleDerivedTensor B S hS X ⟶
       ((smallEtaleModelDerivedEquivalence B S hS X).functor ⋙
-        ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).flip.obj
-          (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2))).rightOp ⋙
+        ((RingedSite.derivedSheafHomBifunctor
+            (smallEtaleModelRingedSite B S hS X.obj X.property)).flip.obj
+          (RingedSite.derivedStructureSheaf
+              (smallEtaleModelRingedSite B S hS X.obj X.property))).rightOp ⋙
         (smallEtaleModelDerivedEquivalence B S hS X).inverse.op) ⋙
       smallEtaleDerivedSheafHom B S hS X :=
   Functor.tensorDualHomTransport (smallEtaleModelDerivedEquivalence B S hS X)
     (smallEtaleDerivedTensor B S hS X)
-    (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
-    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (Stacks.SheafOfModules.derivedTensorProductFunctor
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property))
     (smallEtaleModelDerivedTensorIso B S hS X)
     (Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.braidingNatIso
-      (smallEtaleModelRingedSite B S hS X.1 X.2)
+      (smallEtaleModelRingedSite B S hS X.obj X.property)
       (RingedSite.canonicalRingedSiteDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2))).hom
-    (RingedSite.derivedBidualTrans (smallEtaleModelRingedSite B S hS X.1 X.2)
+        (smallEtaleModelRingedSite B S hS X.obj X.property))).hom
+    (RingedSite.derivedBidualTrans (smallEtaleModelRingedSite B S hS X.obj X.property)
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2)))
-    (RingedSite.derivedDualTensorSheafHomTrans (smallEtaleModelRingedSite B S hS X.1 X.2))
+        (smallEtaleModelRingedSite B S hS X.obj X.property)))
+    (RingedSite.derivedDualTensorSheafHomTrans (smallEtaleModelRingedSite B S hS X.obj X.property))
 
 /-- **`E ⊗^L - ≅ R𝓗om(E^∨, -)` for `E` perfect** (Stacks 08JJ): the component of
 `smallEtaleTensorDualHomTrans` at a perfect object is invertible. -/
 theorem isIso_smallEtaleTensorDualHomTrans_app_of_isPerfect (X : AlgebraicSpaces B S hS)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
     IsIso ((smallEtaleTensorDualHomTrans X).app E) := by
-  let M := smallEtaleModelRingedSite B S hS X.1 X.2
+  let M := smallEtaleModelRingedSite B S hS X.obj X.property
   let e := smallEtaleModelDerivedEquivalence B S hS X
   have hP := isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E hE
   exact (NatTrans.isIso_iff_isIso_app _).2 fun K ↦
@@ -96,6 +109,8 @@ theorem isIso_smallEtaleTensorDualHomTrans_app_of_isPerfect (X : AlgebraicSpaces
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct M) _ hP)
     (RingedSite.isIso_derivedDualTensorSheafHomMap_of_isPerfect M _ _
       (RingedSite.isPerfect_derivedDual M _ hP))
+
+end ModelDiagonal
 
 /-- **Stacks 0CRW (1) from (2).** Let `p : X ⟶ Spec A`, `q : U ⟶ Spec A` and `f : U ⟶ X` be
 morphisms of algebraic spaces, `E` a system of perfect objects of `D(𝒪_X)` and
@@ -109,8 +124,8 @@ theorem exists_isHomotopyColimitCocone_derivedHom_of_tensor
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] (f : U ⟶ X)
     (p : X ⟶ schemeSpace T)
     (q : U ⟶ schemeSpace T)
-    (E : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : ∀ n, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect (E.obj n))
+    (E : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : ∀ n, (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect (E.obj n))
     (ι : ∀ n, (smallEtaleDerivedTensor B S hS X).obj (E.obj n) ⋙
         derivedModulePushforward B S hS p ⋙ representedAffineDerivedSections B S hS T ⟶
           smallEtaleDerivedModulePullback B S hS f ⋙ derivedModulePushforward B S hS q ⋙
@@ -120,8 +135,8 @@ theorem exists_isHomotopyColimitCocone_derivedHom_of_tensor
           (E ⋙ (smallEtaleDerivedTensor B S hS X).flip.obj K ⋙
             derivedModulePushforward B S hS p ⋙ representedAffineDerivedSections B S hS T)
           fun n ↦ (ι n).app K) :
-    ∃ L : ℕᵒᵖ ⥤ DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-      (∀ n, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect (L.obj n)) ∧
+    ∃ L : ℕᵒᵖ ⥤ DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+      (∀ n, (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect (L.obj n)) ∧
       ∃ ι' : ∀ n, (smallEtaleDerivedSheafHom B S hS X).obj (op (L.obj (op n))) ⋙
           derivedModulePushforward B S hS p ⋙ representedAffineDerivedSections B S hS T ⟶
             smallEtaleDerivedModulePullback B S hS f ⋙ derivedModulePushforward B S hS q ⋙
@@ -132,10 +147,10 @@ theorem exists_isHomotopyColimitCocone_derivedHom_of_tensor
               derivedModulePushforward B S hS p ⋙ representedAffineDerivedSections B S hS T)
             fun n ↦ (ι' n).app K := by
   let e := smallEtaleModelDerivedEquivalence B S hS X
-  let M := smallEtaleModelRingedSite B S hS X.1 X.2
+  let M := smallEtaleModelRingedSite B S hS X.obj X.property
   let G := e.functor ⋙ ((RingedSite.derivedSheafHomBifunctor M).flip.obj
     (RingedSite.derivedStructureSheaf M)).rightOp ⋙ e.inverse.op
-  let L : ℕᵒᵖ ⥤ DerivedCategory (Modules.{u, u} B S hS X.1 X.2) := (E ⋙ G).leftOp
+  let L : ℕᵒᵖ ⥤ DerivedCategory (Modules.{u, u} B S hS X.obj X.property) := (E ⋙ G).leftOp
   let RΓp := derivedModulePushforward B S hS p ⋙ representedAffineDerivedSections B S hS T
   have : ∀ n, IsIso ((Functor.whiskerLeft E (smallEtaleTensorDualHomTrans X)).app n) :=
     fun n ↦ isIso_smallEtaleTensorDualHomTrans_app_of_isPerfect X (E.obj n) (hE n)

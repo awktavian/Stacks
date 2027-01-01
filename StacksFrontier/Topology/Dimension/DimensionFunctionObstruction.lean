@@ -5,7 +5,7 @@ public import StacksFrontier.Topology.Sheaves.Cohomology.Cech.AlternatingCochain
 public import StacksFrontier.Topology.Dimension.DimensionFunctionDifference
 
 /-!
-# The obstruction to a global dimension function is a Čech class (Stacks 02ID)
+# The obstruction to a global dimension function as a Čech class
 
 Let `X` be a locally Noetherian sober topological space. Tag 02IC produces, around every point, an
 open neighbourhood carrying a dimension function; tag 02IB says two dimension functions on such a
@@ -13,8 +13,9 @@ space differ by a locally constant function. So for a cover `U : I → Opens X` 
 dimension functions `δ i` on the members, the differences `δ i - δ j` are locally constant on
 `U i ∩ U j`, i.e. they form a Čech `1`-cocycle valued in the constant sheaf `ℤ`. This file proves
 that a *global* dimension function on `X` exists precisely when the class of that cocycle vanishes
-in `Ȟ¹`, and that on a catenary space such a cover always exists — which is the content of the
-remark 02ID.
+in `Ȟ¹`, and that on a catenary space such a cover always exists. These are the Čech half of the
+remark 02ID; `StacksFrontier.Topology.Dimension.DimensionFunctionObstructionCohomology` carries the
+class into sheaf cohomology `H¹(X, ℤ)` and states the remark itself.
 
 The Čech complex is the one of tag 01FJ (`CechCochains.Cochain`, `CechCochains.cechD`), which is
 defined for an arbitrary abelian presheaf on a space. Its first cohomology group
@@ -29,24 +30,21 @@ only provides the proposition `CechH1IsZero` asserting `ker d¹ ⊆ im d⁰`.
 * `TopologicalSpace.DimensionFunction.discrepancy`: the Čech `1`-cocycle `δ i - δ j`, its local
   constancy being exactly tag 02IB.
 * `TopologicalSpace.DimensionFunction.obstruction`: its class in `Ȟ¹(𝒰, ℤ)`.
-* `TopologicalSpace.DimensionFunction.exists_dimensionFunction_iff_obstruction_eq_zero`
-  (**02ID**): a global dimension function exists if and only if the obstruction class vanishes.
-* `TopologicalSpace.DimensionFunction.exists_cover_dimensionFunction_iff_obstruction_eq_zero`
-  (**02ID**): the same statement on a catenary space, where tag 02IC supplies the cover.
+* `TopologicalSpace.DimensionFunction.exists_dimensionFunction_iff_obstruction_eq_zero`: a global
+  dimension function exists if and only if the obstruction class vanishes.
+* `TopologicalSpace.DimensionFunction.exists_cover_dimensionFunction_iff_obstruction_eq_zero`: the
+  same statement on a catenary space, where tag 02IC supplies the cover.
 * `TopologicalSpace.DimensionFunction.obstruction_eq_zero_congr`: vanishing does not depend on the
   chosen cover, so the obstruction is intrinsic to `X`.
 
 ## Implementation notes
 
-Two points where this is weaker than the literal phrase "an element of `H¹(X, ℤ)`".
-
-1. The group is *Čech* cohomology of a chosen cover, not the derived-functor `H¹(X, ℤ)`
-   (`CategoryTheory.Sheaf.H`), since the comparison `Ȟ¹(𝒰, ℱ) → H¹(X, ℱ)` is not in Mathlib.
-   `obstruction_eq_zero_congr` recovers the part of the intended meaning that matters — the
-   obstruction does not depend on the cover.
-2. The coefficients are `locallyConstantIntPresheaf`, the presheaf of locally constant `ℤ`-valued
-   functions, which is the constant sheaf `ℤ` presented so that its sections are computable. It is
-   *not* identified with `constantSheafOnSpace`; that identification is a stalkwise comparison.
+The group here is *Čech* cohomology of a chosen cover, with coefficients
+`locallyConstantIntPresheaf`, the presheaf of locally constant `ℤ`-valued functions. The passage to
+sheaf cohomology `H¹(X, ℤ)` of the constant sheaf is in
+`StacksFrontier.Topology.Dimension.DimensionFunctionObstructionCohomology`: the comparison
+`Ȟ¹(𝒰, ℱ) → H¹(X, ℱ)` is injective, and `TopCat.constantSheafIsoLocallyConstantInt` identifies the
+coefficients with the constant sheaf `ℤ`.
 -/
 
 @[expose] public section
@@ -95,7 +93,7 @@ theorem IsImmediateSpecialization.subtype_of_isOpen {V : Set X} (hV : IsOpen V) 
   refine ⟨Topology.IsInducing.subtypeVal.specializes_iff.mp hspec,
     fun he => hne (congrArg Subtype.val he), ?_⟩
   intro z hz₁ hz₂
-  rcases hmid z.1 (Topology.IsInducing.subtypeVal.specializes_iff.mpr hz₁)
+  rcases hmid z.val (Topology.IsInducing.subtypeVal.specializes_iff.mpr hz₁)
     (Topology.IsInducing.subtypeVal.specializes_iff.mpr hz₂) with h | h
   · exact Or.inl (Subtype.ext h)
   · exact Or.inr (Subtype.ext h)
@@ -121,7 +119,7 @@ theorem DimensionFunction.comp_apply {Y : Type*} [TopologicalSpace Y] {f : Y →
 
 /-- The inclusion of one open subset of `X` into a larger one is an open embedding. -/
 theorem isOpenEmbedding_inclusion {S T : Set X} (hS : IsOpen S) (hT : IsOpen T) (h : T ⊆ S) :
-    Topology.IsOpenEmbedding (fun t : T => (⟨t.1, h t.2⟩ : S)) :=
+    Topology.IsOpenEmbedding (fun t : T => (⟨t.val, h t.property⟩ : S)) :=
   (Topology.IsOpenEmbedding.of_comp_iff _ hS.isOpenEmbedding_subtypeVal).mp
     hT.isOpenEmbedding_subtypeVal
 
@@ -130,11 +128,11 @@ open neighbourhood with the subspace gives a subspace of a Noetherian space. -/
 theorem IsLocallyNoetherianSpace.subtype (hX : IsLocallyNoetherianSpace X) (S : Set X) :
     IsLocallyNoetherianSpace S := by
   intro x
-  obtain ⟨U, hUopen, hxU, hUnoeth⟩ := hX x.1
-  refine ⟨Subtype.val ⁻¹' U, hUopen.preimage continuous_subtype_val, hxU, ?_⟩
+  obtain ⟨U, hUopen, hxU, hUnoeth⟩ := hX x.val
+  refine ⟨Subtype.val ⁻¹' U, hUopen.preimage continuous_subtypeVal, hxU, ?_⟩
   have hi : Topology.IsInducing
-      (fun p : (Subtype.val ⁻¹' U : Set S) => (⟨p.1.1, p.2⟩ : U)) := by
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
+      (fun p : (Subtype.val ⁻¹' U : Set S) => (⟨p.val.val, p.property⟩ : U)) := by
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
     have h : Topology.IsInducing ((Subtype.val : S → X) ∘
         (Subtype.val : (Subtype.val ⁻¹' U : Set S) → S)) :=
       Topology.IsInducing.subtypeVal.comp Topology.IsInducing.subtypeVal
@@ -144,14 +142,14 @@ theorem IsLocallyNoetherianSpace.subtype (hX : IsLocallyNoetherianSpace X) (S : 
 /-- Restriction of a locally constant `ℤ`-valued function along an inclusion of subsets. -/
 def locallyConstantRes {S T : Set X} (h : T ⊆ S) :
     LocallyConstant S ℤ →+ LocallyConstant T ℤ where
-  toFun a := LocallyConstant.comap ⟨fun t => ⟨t.1, h t.2⟩, by fun_prop⟩ a
+  toFun a := LocallyConstant.comap ⟨fun t => ⟨t.val, h t.property⟩, by fun_prop⟩ a
   map_zero' := rfl
   map_add' _ _ := rfl
 
 /-- Restriction along `T ⊆ S` evaluates the function at the same point, viewed in `S`. -/
 @[simp]
 theorem locallyConstantRes_apply {S T : Set X} (h : T ⊆ S) (a : LocallyConstant S ℤ) (t : T) :
-    locallyConstantRes h a t = a ⟨t.1, h t.2⟩ := rfl
+    locallyConstantRes h a t = a ⟨t.val, h t.property⟩ := rfl
 
 end TopologicalSpace
 
@@ -172,7 +170,7 @@ abbrev locallyConstantIntPresheaf (X : TopCat) : TopCat.Presheaf Ab X where
 @[simp]
 theorem locallyConstantIntPresheaf_restr {X : TopCat} {V W : Opens X} (h : W ≤ V)
     (a : LocallyConstant (V : Set X) ℤ) (x : (W : Set X)) :
-    CechCochains.restr (locallyConstantIntPresheaf X) h a x = a ⟨x.1, h x.2⟩ := rfl
+    CechCochains.restr (locallyConstantIntPresheaf X) h a x = a ⟨x.val, h x.property⟩ := rfl
 
 /-! ## First Čech cohomology of an abelian presheaf -/
 
@@ -235,7 +233,7 @@ def evalAt {p : ℕ} (s : Cochain U (locallyConstantIntPresheaf X) p) (i : Fin (
 
 /-- `evalAt` at the point underlying an element of the intersection is evaluation there. -/
 theorem evalAt_val {p : ℕ} (s : Cochain U (locallyConstantIntPresheaf X) p) (i : Fin (p + 1) → I)
-    (x : (inter U i : Set X)) : evalAt U s i x.2 = s i x :=
+    (x : (inter U i : Set X)) : evalAt U s i x.property = s i x :=
   rfl
 
 /-- The value of a cochain depends only on the index tuple, not on the containment proof. -/
@@ -277,8 +275,8 @@ noncomputable def discrepancy [QuasiSober X] [T0Space X]
     (hX : IsLocallyNoetherianSpace X) (U : I → Opens X)
     (δ : ∀ i, DimensionFunction (U i : Set X)) :
     CechCochains.Cochain U (locallyConstantIntPresheaf X) 1 := fun i =>
-  { toFun := fun p => δ (i 0) ⟨p.1, CechCochains.inter_le U i 0 p.2⟩
-      - δ (i 1) ⟨p.1, CechCochains.inter_le U i 1 p.2⟩
+  { toFun := fun p => δ (i 0) ⟨p.val, CechCochains.inter_le U i 0 p.property⟩
+      - δ (i 1) ⟨p.val, CechCochains.inter_le U i 1 p.property⟩
     isLocallyConstant := by
       have hV : IsOpen (CechCochains.inter U i : Set X) := (CechCochains.inter U i).isOpen
       have : QuasiSober (CechCochains.inter U i : Set X) :=
@@ -295,8 +293,8 @@ theorem discrepancy_apply [QuasiSober X] [T0Space X] (hX : IsLocallyNoetherianSp
     (U : I → Opens X) (δ : ∀ i, DimensionFunction (U i : Set X)) (i : Fin 2 → I)
     (p : (CechCochains.inter U i : Set X)) :
     discrepancy hX U δ i p =
-      δ (i 0) ⟨p.1, CechCochains.inter_le U i 0 p.2⟩
-        - δ (i 1) ⟨p.1, CechCochains.inter_le U i 1 p.2⟩ := rfl
+      δ (i 0) ⟨p.val, CechCochains.inter_le U i 0 p.property⟩
+        - δ (i 1) ⟨p.val, CechCochains.inter_le U i 1 p.property⟩ := rfl
 
 /-- The value of the discrepancy cochain at a point. -/
 theorem evalAt_discrepancy [QuasiSober X] [T0Space X] (hX : IsLocallyNoetherianSpace X)
@@ -313,17 +311,17 @@ theorem discrepancy_mem_cocycles1 [QuasiSober X] [T0Space X] (hX : IsLocallyNoet
   rw [CechCochains.mem_cocycles1_iff]
   funext i
   refine LocallyConstant.ext fun x => ?_
-  have hx : ∀ k, x.1 ∈ U (i k) := fun k => CechCochains.inter_le U i k x.2
+  have hx : ∀ k, x.val ∈ U (i k) := fun k => CechCochains.inter_le U i k x.property
   rw [← CechCochains.evalAt_val, CechCochains.evalAt_cechD, Fin.sum_univ_three]
   have h0 : CechCochains.evalAt U (discrepancy hX U δ) (i ∘ (0 : Fin 3).succAbove)
-      (CechCochains.inter_le_omit U i 0 x.2)
-      = δ (i 1) ⟨x.1, hx 1⟩ - δ (i 2) ⟨x.1, hx 2⟩ := rfl
+      (CechCochains.inter_le_omit U i 0 x.property)
+      = δ (i 1) ⟨x.val, hx 1⟩ - δ (i 2) ⟨x.val, hx 2⟩ := rfl
   have h1 : CechCochains.evalAt U (discrepancy hX U δ) (i ∘ (1 : Fin 3).succAbove)
-      (CechCochains.inter_le_omit U i 1 x.2)
-      = δ (i 0) ⟨x.1, hx 0⟩ - δ (i 2) ⟨x.1, hx 2⟩ := rfl
+      (CechCochains.inter_le_omit U i 1 x.property)
+      = δ (i 0) ⟨x.val, hx 0⟩ - δ (i 2) ⟨x.val, hx 2⟩ := rfl
   have h2 : CechCochains.evalAt U (discrepancy hX U δ) (i ∘ (2 : Fin 3).succAbove)
-      (CechCochains.inter_le_omit U i 2 x.2)
-      = δ (i 0) ⟨x.1, hx 0⟩ - δ (i 1) ⟨x.1, hx 1⟩ := rfl
+      (CechCochains.inter_le_omit U i 2 x.property)
+      = δ (i 0) ⟨x.val, hx 0⟩ - δ (i 1) ⟨x.val, hx 1⟩ := rfl
   rw [h0, h1, h2]
   norm_num
 
@@ -334,7 +332,7 @@ noncomputable def obstruction [QuasiSober X] [T0Space X] (hX : IsLocallyNoetheri
     CechCochains.CechH1 U (locallyConstantIntPresheaf X) :=
   CechCochains.cls U _ ⟨discrepancy hX U δ, discrepancy_mem_cocycles1 hX U δ⟩
 
-/-- **Stacks 02ID.** For a cover of a locally Noetherian sober space by opens carrying dimension
+/-- For a cover of a locally Noetherian sober space by opens carrying dimension
 functions `δ i`, a global dimension function on `X` exists if and only if the class of the
 discrepancy cocycle `δ i - δ j` vanishes in `Ȟ¹(𝒰, ℤ)`.
 
@@ -344,7 +342,6 @@ Both directions use tag 02IB. Forward: if `d` is global then `d - δ i` is local
 function; it is a dimension function because an open set is stable under generization (so both
 ends of a specialization lie in a common member of the cover) and because a locally constant
 function is constant along specializations. -/
-@[stacks 02ID]
 theorem exists_dimensionFunction_iff_obstruction_eq_zero [QuasiSober X] [T0Space X]
     (hX : IsLocallyNoetherianSpace X) (U : I → Opens X) (hcov : ∀ x : X, ∃ i, x ∈ U i)
     (δ : ∀ i, DimensionFunction (U i : Set X)) :
@@ -352,7 +349,7 @@ theorem exists_dimensionFunction_iff_obstruction_eq_zero [QuasiSober X] [T0Space
   rw [obstruction, CechCochains.cls_eq_zero_iff]
   constructor
   · rintro ⟨d⟩
-    have hlc : ∀ k : I, IsLocallyConstant (fun p : (U k : Set X) => d p.1 - δ k p) := by
+    have hlc : ∀ k : I, IsLocallyConstant (fun p : (U k : Set X) => d p.val - δ k p) := by
       intro k
       have : QuasiSober (U k : Set X) :=
         Topology.IsOpenEmbedding.quasiSober (U k).isOpen.isOpenEmbedding_subtypeVal
@@ -363,13 +360,13 @@ theorem exists_dimensionFunction_iff_obstruction_eq_zero [QuasiSober X] [T0Space
     refine ⟨t, ?_⟩
     funext i
     refine LocallyConstant.ext fun x => ?_
-    have hx : ∀ k, x.1 ∈ U (i k) := fun k => CechCochains.inter_le U i k x.2
+    have hx : ∀ k, x.val ∈ U (i k) := fun k => CechCochains.inter_le U i k x.property
     rw [← CechCochains.evalAt_val, ← CechCochains.evalAt_val, CechCochains.evalAt_cechD,
       Fin.sum_univ_two, evalAt_discrepancy]
     have h0 : CechCochains.evalAt U t (i ∘ (0 : Fin 2).succAbove)
-        (CechCochains.inter_le_omit U i 0 x.2) = d x.1 - δ (i 1) ⟨x.1, hx 1⟩ := rfl
+        (CechCochains.inter_le_omit U i 0 x.property) = d x.val - δ (i 1) ⟨x.val, hx 1⟩ := rfl
     have h1 : CechCochains.evalAt U t (i ∘ (1 : Fin 2).succAbove)
-        (CechCochains.inter_le_omit U i 1 x.2) = d x.1 - δ (i 0) ⟨x.1, hx 0⟩ := rfl
+        (CechCochains.inter_le_omit U i 1 x.property) = d x.val - δ (i 0) ⟨x.val, hx 0⟩ := rfl
     rw [h0, h1]
     norm_num
   · rintro ⟨t, ht⟩
@@ -459,11 +456,11 @@ theorem exists_cover_dimensionFunction [QuasiSober X] [T0Space X]
     fun x => exists_open_nhd_with_dimension_function (X : Type _) hLN hCat x
   exact ⟨fun x => ⟨V x, hVopen x⟩, fun x => (hVdim x).some, hxV⟩
 
-/-- **Stacks 02ID.** On a catenary, locally Noetherian, sober topological space there is a cover by
-opens carrying dimension functions (tag 02IC), and a global dimension function exists exactly when
-the obstruction class of that cover vanishes in `Ȟ¹(𝒰, ℤ)`. By `obstruction_eq_zero_congr` the
-vanishing is independent of the cover, so this single class is *the* obstruction. -/
-@[stacks 02ID]
+/-- On a catenary, locally Noetherian, sober topological space there is a cover by opens carrying
+dimension functions (tag 02IC), and a global dimension function exists exactly when the obstruction
+class of that cover vanishes in `Ȟ¹(𝒰, ℤ)`. By `obstruction_eq_zero_congr` the vanishing is
+independent of the cover. The remark 02ID itself, with the obstruction an element of `H¹(X, ℤ)`,
+is `nonempty_dimensionFunction_iff_dimensionObstruction_eq_zero`. -/
 theorem exists_cover_dimensionFunction_iff_obstruction_eq_zero [QuasiSober X] [T0Space X]
     (hLN : IsLocallyNoetherianSpace X) (hCat : IsTopologicallyCatenary X) :
     ∃ (U : X → Opens X) (δ : ∀ x, DimensionFunction (U x : Set X)),

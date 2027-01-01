@@ -108,17 +108,17 @@ abbrev IsAlgebraicStack.{u, w, v, t}
         (f : (schemeFibredCategory B S hS U).val ⥤ᵇ 𝒳'.val),
         IsRepresentableByAlgebraicSpaces B S hS f ∧
           ∀ (V : BigFppfOver B S hS)
-            (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.obj)
+            (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.obj)
             (_hy : y ⋙ 𝒳.p = Over.map V.hom)
-            (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-            (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+            (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+            (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
             Nonempty (StacksRepresentableCFG.EquivalenceOver
               (TwoFibreProductOver.fst (Over.map V.hom)
                 (schemeFibredCategory B S hS U).val.p 𝒳.p y f.toFunctor)
               (presheafOfCategories (F ⋙ typeToCat)).p) →
               (let g := (algebraicSpaceMap B S hS V
                 ((spacesOverSmallerBaseFunctor
-                  B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+                  B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
                Space.IsSurjective B S hS g ∧ Space.IsSmooth B S hS g)
 
 /-- **Stacks 03YP.** The 2-category of algebraic stacks over `S`: the full sub-2-category of the

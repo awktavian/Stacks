@@ -39,6 +39,16 @@ annihilation of the cone of the first arrow `...SmallSite.moduleComparison07Q9` 
 * [Stacks Project, Lemma 60.26.3, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -55,9 +65,14 @@ namespace Crystalline.GlobalCrystallineSituation.SmallSite
 /-- A distinguished triangle in `D(Ab(X_Zar))` on `α`, with the cohomology sheaves of its third
 term annihilated by `q`. -/
 private theorem exists_distTriang_mapTriangle_of_annihilation (S' : GlobalCrystallineSituation.{u})
-    [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})] (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
-    [A.IsGE 0] [B.IsGE 0] (α : A ⟶ B) (hann : Annihilation07Q9 S' q α) :
+    [haveI := instHasSheafifyOpensAddCommGrpCat S';
+      HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})] (q : ℕ)
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
+    [haveI := instHasSheafifyOpensAddCommGrpCat S'; A.IsGE 0]
+    [haveI := instHasSheafifyOpensAddCommGrpCat S'; B.IsGE 0] (α : A ⟶ B)
+    (hann : Annihilation07Q9 S' q α) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S'
     ∃ (E : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
       (v : B ⟶ E) (wE : E ⟶ A⟦(1 : ℤ)⟧),
       (DerivedCategory.Plus.ι.mapTriangle.obj (Triangle.mk α v wE)) ∈
@@ -76,7 +91,8 @@ private theorem exists_distTriang_mapTriangle_of_annihilation (S' : GlobalCrysta
 section Hypercohomology
 
 variable (S' : GlobalCrystallineSituation.{u})
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 /-- **The kernel bound of [Stacks, Tag 07QA] on Zariski hypercohomology, for any morphism.**  Let
@@ -84,8 +100,11 @@ variable (S' : GlobalCrystallineSituation.{u})
 cohomology sheaves of whose cones are annihilated by `q`.  Then `q^{i + 1}` annihilates the kernel
 of `H^i(X_Zar, A) ⟶ H^i(X_Zar, B)`. -/
 theorem pow_smul_eq_zero_of_hypercohomologyMap_eq_zero_of_annihilation (q i : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
-    [A.IsGE 0] [B.IsGE 0] (α : A ⟶ B) (hann : Annihilation07Q9 S' q α)
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
+    [haveI := instHasSheafifyOpensAddCommGrpCat S'; A.IsGE 0]
+    [haveI := instHasSheafifyOpensAddCommGrpCat S'; B.IsGE 0] (α : A ⟶ B)
+    (hann : Annihilation07Q9 S' q α)
     (x : (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} (i : ℤ)).obj
       ((derivedZariskiGlobalSectionsFunctor S').obj A))
     (hx : (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} (i : ℤ)).map
@@ -123,9 +142,12 @@ Let `α : A ⟶ B` be a morphism of `D⁺(Ab(X_Zar))` between objects concentrat
 the cohomology sheaves of whose cones are annihilated by `q`, and such that `ℋ^0(α)` is a
 monomorphism.  Then `q^{i + 1}` times any class in `H^i(X_Zar, B)` comes from `H^i(X_Zar, A)`. -/
 theorem exists_hypercohomologyMap_eq_pow_smul_of_annihilation (q i : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
-    [A.IsGE 0] [B.IsGE 0] (α : A ⟶ B) (hann : Annihilation07Q9 S' q α)
-    (hmono : Mono ((DerivedCategory.homologyFunctor
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
+    [haveI := instHasSheafifyOpensAddCommGrpCat S'; A.IsGE 0]
+    [haveI := instHasSheafifyOpensAddCommGrpCat S'; B.IsGE 0] (α : A ⟶ B)
+    (hann : Annihilation07Q9 S' q α)
+    (hmono : haveI := instHasSheafifyOpensAddCommGrpCat S'; Mono ((DerivedCategory.homologyFunctor
       (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) 0).map (DerivedCategory.Plus.ι.map α)))
     (y : (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} (i : ℤ)).obj
       ((derivedZariskiGlobalSectionsFunctor S').obj B)) :
@@ -155,8 +177,10 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
   (hf : S.toClosedFiber ≫ DividedPowerScheme.closedFiberMap fS = fX ≫ S'.toClosedFiber)
   [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 /-- **`H^i(Cris(X'/S), 𝒢) ≅ H^i(X_Zar, Rf_{Zar, *}Ru_{X'/S, *}𝒢)`** for an abelian sheaf `𝒢` on
@@ -254,8 +278,10 @@ def crisModuleCohomologyMap (F : ModuleSheaf S') (i : ℕ) :
   crisCohomologyMap S S' fS fX hf ((toAbelianSheaf S').obj F) i ≫
     (cohomologyFunctor S i).map (crisModuleComparison S S' fS fX hf F)
 
-omit [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})] in
+omit [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})] in
 /-- **`f^*` on crystalline cohomology is `H^i` of `RΓ(Cris(X/S), ℱ) ⟶ RΓ(Cris(X'/S), f_cris^*ℱ)`**,
 the map `...SmallSite.derivedModulePullbackMap`, read through the identifications
 `...SmallSite.homologyDerivedGlobalSectionsIsoObj` of the graded cohomology with the cohomology of
@@ -332,7 +358,7 @@ sheaves of the cones of the comparison map `...SmallSite.moduleComparison07Q9` o
 `q^{i + 1}` times any class of `H^i(Cris(X'/S), f_cris^*ℱ)` is in the image of `f^*`. -/
 theorem exists_crisModuleCohomologyMap_eq_pow_smul (q i : ℕ) (F : ModuleSheaf S')
     (hann : Annihilation07Q9 S' q (moduleComparison07Q9 S S' fS fX hf F))
-    (hmono : Mono ((DerivedCategory.homologyFunctor
+    (hmono : haveI := instHasSheafifyOpensAddCommGrpCat S'; Mono ((DerivedCategory.homologyFunctor
       (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) 0).map
         (DerivedCategory.Plus.ι.map (moduleComparison07Q9 S S' fS fX hf F))))
     (y : (cohomologyFunctor S i).obj
@@ -364,8 +390,10 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
   (hf : S.toClosedFiber ≫ DividedPowerScheme.closedFiberMap fS = fX ≫ S'.toClosedFiber)
   [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
 include hf
 
@@ -377,6 +405,7 @@ the module unit followed by the canonical `f_{cris, *}ℱ'[0] ⟶ Rf_{cris, *}�
 (`...SmallSite.derivedModuleCrisUnit_eq`), an isomorphism on `ℋ^0`; and `ℋ^0 ∘ Ru_{X/S, *}` on a
 sheaf in degree zero is `u_{X/S, *}`. -/
 theorem mono_homologyMap_moduleComparison07Q9_iff (F : ModuleSheaf S') :
+    haveI := instHasSheafifyOpensAddCommGrpCat S'
     Mono ((DerivedCategory.homologyFunctor
         (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) 0).map
           (DerivedCategory.Plus.ι.map (moduleComparison07Q9 S S' fS fX hf F))) ↔

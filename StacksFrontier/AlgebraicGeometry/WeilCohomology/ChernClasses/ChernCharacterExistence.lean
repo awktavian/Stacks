@@ -158,7 +158,7 @@ private theorem chernClass_sum_esymm
     (hc : IsTotalChernClassOnLocallyFree 𝔄.toChernSetup c) (P : C) {ι : Type*}
     (L : ι → (S.obj P).Modules)
     (hL : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-      (S.obj P).ringCatSheaf.2 (L j))
+      (S.obj P).ringCatSheaf.property (L j))
     (x : ι → Subring.center (𝔄.A P))
     (hx : ∀ j, (x j : 𝔄.A P) = 𝔄.c₁ P (picardClassOf (S.obj P) (L j) (hL j)))
     (s : Finset ι) : ∀ n : ℕ,
@@ -295,7 +295,7 @@ theorem coeff_chernCharacterOfModule_of_sum_invertible
     (M : (S.obj X).Modules) {ι : Type*} [Fintype ι]
     (L : ι → (S.obj X).Modules)
     (hL : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 (L j))
+      (S.obj X).ringCatSheaf.property (L j))
     (hsum : VectorBundleKZero.classOf (S.obj X) M =
       ∑ j, VectorBundleKZero.classOf (S.obj X) (L j))
     (hrank : 𝔄.rankClass X M = (Fintype.card ι : 𝔄.A X)) (n : ℕ) :
@@ -375,7 +375,7 @@ theorem chernCharacterOfModule_invertible
     (hc : IsTotalChernClassOnLocallyFree 𝔄.toChernSetup c) (X : C)
     (L : (S.obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 L) (n : ℕ) :
+      (S.obj X).ringCatSheaf.property L) (n : ℕ) :
     PowerSeries.coeff n (chernCharacterOfModule hc X L) =
       algebraMap ℚ (𝔄.A X) ((n.factorial : ℚ)⁻¹) *
         𝔄.c₁ X (picardClassOf (S.obj X) L hL) ^ n := by
@@ -389,9 +389,9 @@ theorem chernCharacterOfModule_invertible
 theorem chernCharacterOfModule_unit (hc : IsTotalChernClassOnLocallyFree 𝔄.toChernSetup c) (X : C) :
     chernCharacterOfModule hc X (SheafOfModules.unit (S.obj X).ringCatSheaf) = 1 := by
   have hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 (SheafOfModules.unit (S.obj X).ringCatSheaf) :=
+      (S.obj X).ringCatSheaf.property (SheafOfModules.unit (S.obj X).ringCatSheaf) :=
     AlgebraicGeometry.SheafOfModules.isInvertible_unit (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2
+      (S.obj X).ringCatSheaf.property
   refine PowerSeries.ext fun n => ?_
   rw [chernCharacterOfModule_invertible hc X _ hinv, picardClassOf_unit, map_zero,
     PowerSeries.coeff_one]
@@ -418,9 +418,9 @@ private theorem exists_pull_sum_invertible_pair (𝔄 : SourceChernSetup.{u, v, 
     ∃ (P : C) (p : P ⟶ Y), Flat (S.map p) ∧ Function.Injective (𝔄.pull p) ∧
       ∃ (L₁ : Fin r₁ → (S.obj P).Modules) (L₂ : Fin r₂ → (S.obj P).Modules)
         (_ : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-          (S.obj P).ringCatSheaf.2 (L₁ j))
+          (S.obj P).ringCatSheaf.property (L₁ j))
         (_ : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-          (S.obj P).ringCatSheaf.2 (L₂ j)),
+          (S.obj P).ringCatSheaf.property (L₂ j)),
         VectorBundleKZero.classOf (S.obj P) ((Scheme.Modules.pullback (S.map p)).obj M) =
           ∑ j, VectorBundleKZero.classOf (S.obj P) (L₁ j) ∧
         VectorBundleKZero.classOf (S.obj P) ((Scheme.Modules.pullback (S.map p)).obj N) =
@@ -448,7 +448,7 @@ private theorem pull_coeff_chernCharacterOfModule_of_sum_invertible
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E r)
     {ι : Type*} [Fintype ι] (hι : Fintype.card ι = r) (L : ι → (S.obj P).Modules)
     (hL : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-      (S.obj P).ringCatSheaf.2 (L j))
+      (S.obj P).ringCatSheaf.property (L j))
     (hsum : VectorBundleKZero.classOf (S.obj P) ((Scheme.Modules.pullback (S.map p)).obj E) =
       ∑ j, VectorBundleKZero.classOf (S.obj P) (L j)) (n : ℕ) :
     𝔄.pull p (PowerSeries.coeff n (chernCharacterOfModule hc Y E)) =
@@ -477,7 +477,7 @@ private theorem chernCharacterOfModule_add_constantRank
     exists_pull_sum_invertible_pair 𝔄 Y E G r₁ r₂ hE hG
   have : Flat (S.map p) := hpflat
   have hLsum : ∀ j : Fin r₁ ⊕ Fin r₂, AlgebraicGeometry.SheafOfModules.IsInvertible
-      (S.obj P).presheaf (S.obj P).ringCatSheaf.2 (Sum.elim L₁ L₂ j) := by
+      (S.obj P).presheaf (S.obj P).ringCatSheaf.property (Sum.elim L₁ L₂ j) := by
     rintro (i | i)
     · exact hL₁ i
     · exact hL₂ i
@@ -569,12 +569,12 @@ private theorem chernCharacterOfModule_mul_constantRank
   have hrkMN := AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback (S.map p)
     (Scheme.Modules.tensorObjRingedSpace (S.obj Y) M N) (r₁ * r₂)
   have hinvL : ∀ ij : Fin r₁ × Fin r₂, AlgebraicGeometry.SheafOfModules.IsInvertible
-      (S.obj P).presheaf (S.obj P).ringCatSheaf.2
+      (S.obj P).presheaf (S.obj P).ringCatSheaf.property
       (Scheme.Modules.tensorObjRingedSpace (S.obj P) (L₁ ij.1) (L₂ ij.2)) :=
     fun ij => isInvertible_tensorObjRingedSpace _ _ (hL₁ ij.1) (hL₂ ij.2)
   have hflfinv : ∀ L : (S.obj P).Modules,
       AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-          (S.obj P).ringCatSheaf.2 L →
+          (S.obj P).ringCatSheaf.property L →
         Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} L := by
     intro L hLL
     have := hLL
@@ -635,7 +635,7 @@ theorem chernCharacterOfModule_mul (hc : IsTotalChernClassOnLocallyFree 𝔄.toC
         (Scheme.Modules.tensorObjRingedSpace (S.obj X) M N)) (rM i * rN i) := by
     have := hrM i
     have := hrN i
-    exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+    exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
       (pullbackTensorObjRingedSpaceIso (S.map (p i)) M N).symm
       (AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf (S.obj (P i)) _ _
         (rM i) (rN i))
@@ -692,13 +692,13 @@ theorem exists_isChernCharacter
       VectorBundleKZero.addHom_ext fun M hM => by
         simp only [AddMonoidHom.comp_apply, AddMonoidHom.zero_apply,
           QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
-        show PowerSeries.coeff n (ch X (VectorBundleKZero.classOf (S.obj X) M)) ∈
+        change PowerSeries.coeff n (ch X (VectorBundleKZero.classOf (S.obj X) M)) ∈
           𝔄.grade X n
         rw [hch X M hM]
         exact coeff_chernCharacterOfModule_mem_grade hq hc X M n
     simpa [QuotientAddGroup.eq_zero_iff] using DFunLike.congr_fun key α
   · rw [hch Y E hE,
-      hch X _ ((Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry _).mpr
+      hch X _ ((Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry.{u, u, u} _).mpr
         (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.pullback_scheme (S.map f) E
           ((Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry E).mp hE))),
       pull_coeff_chernCharacterOfModule hc f E

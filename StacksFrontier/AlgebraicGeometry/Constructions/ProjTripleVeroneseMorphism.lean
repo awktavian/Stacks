@@ -116,7 +116,7 @@ theorem eq_of_appLE_eq_of_cover {ξ ξ' : Y ⟶ AlgebraicGeometry.Proj 𝒜} (hd
   obtain ⟨f, hf⟩ := Opens.mem_iSup.mp (hcover ▸ (Opens.mem_top p : p ∈ (⊤ : Y.Opens)))
   refine ⟨W f, hf, ?_⟩
   have haff : IsAffine (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)).toScheme :=
-    AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒜 (f : A) f.2 hd
+    AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒜 (f : A) f.property hd
   rw [← Scheme.Hom.resLE_comp_ι ξ (hW f), ← Scheme.Hom.resLE_comp_ι ξ' (hW' f)]
   refine congrArg (· ≫ _) (AlgebraicGeometry.ext_of_isAffine ?_)
   simp only [Scheme.Hom.resLE_app_top, happ f]
@@ -130,18 +130,18 @@ theorem eq_of_appLE_eq_on_away_of_cover {ξ ξ' : Y ⟶ AlgebraicGeometry.Proj �
     (hW' : ∀ f : 𝒜 d, W f ≤ ξ' ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
     (happ : ∀ (f : 𝒜 d) (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)),
       ξ.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW f)
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha))
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha))
         = ξ'.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW' f)
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha))) :
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha))) :
     ξ = ξ' := by
   refine eq_of_appLE_eq_of_cover 𝒜 hd hcover hW hW' fun f => ?_
   ext z
-  obtain ⟨n, a, ha, hmk⟩ := Away.mk_surjective 𝒜 f.2
-    ((AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (f : A) f.2 hd).inv z)
-  have hz : AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha) = z := by
-    rw [← AlgebraicGeometry.Proj.basicOpenIsoAway_hom 𝒜 (f : A) f.2 hd, hmk]
+  obtain ⟨n, a, ha, hmk⟩ := Away.mk_surjective 𝒜 f.property
+    ((AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (f : A) f.property hd).inv z)
+  have hz : AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha) = z := by
+    rw [← AlgebraicGeometry.Proj.basicOpenIsoAway_hom 𝒜 (f : A) f.property hd, hmk]
     exact ConcreteCategory.congr_hom
-      (AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (f : A) f.2 hd).inv_hom_id z
+      (AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (f : A) f.property hd).inv_hom_id z
   rw [← hz]
   exact happ f n a ha
 
@@ -289,31 +289,31 @@ theorem appLE_eq_veroneseRestrict {ψ : VeroneseSections 𝒜 d L} {k' : ℕ}
     (f : 𝒜 d) {V : Y.Opens}
     (hVp : V ≤ toProj 𝒜 p.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
     (hVq : V ≤ toProj 𝒜 q.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
-    (hVnv : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.2 1))
+    (hVnv : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.property 1))
     (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)) :
     (toProj 𝒜 p.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) V hVp
-        (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha))
+        (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha))
       = (toProj 𝒜 q.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) V hVq
-        (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha)) := by
-  have hfk : (f : A) ^ (k' + 1) ∈ 𝒜 ((k' + 1) * d) := pow_mem f.2 (k' + 1)
+        (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha)) := by
+  have hfk : (f : A) ^ (k' + 1) ∈ 𝒜 ((k' + 1) * d) := pow_mem f.property (k' + 1)
   have hVq' : V ≤ toProj 𝒜 q.1 ⁻¹ᵁ
       AlgebraicGeometry.Proj.basicOpen 𝒜 ((f : A) ^ (k' + 1)) := by
     rw [AlgebraicGeometry.Proj.basicOpen_pow 𝒜 _ (k' + 1) (Nat.succ_pos k')]
     exact hVq
   have han : a ∈ 𝒜 (n * d) := by simpa [smul_eq_mul] using ha
-  have hmul := SetLike.mul_mem_graded han (pow_mem f.2 (k' * n))
+  have hmul := SetLike.mul_mem_graded han (pow_mem f.property (k' * n))
   have hmem : ∀ N, n * d + k' * n * d = N → a * (f : A) ^ (k' * n) ∈ 𝒜 N := fun N h =>
     ProjVeroneseRestrict.mem_graded_of_eq 𝒜 h hmul
   have hbmem := hmem ((k' + 1) * n * d) (by ring)
   have hxmem := hmem (n • ((k' + 1) * d)) (by simp only [smul_eq_mul]; ring)
   have hbmem' := hmem (n * ((k' + 1) * d)) (by ring)
-  have h0 := resTop_toFun_mul_pow 𝒜 ψ f.2 n (k' * n) han
+  have h0 := resTop_toFun_mul_pow 𝒜 ψ f.property n (k' * n) han
     (hp.2 f V hVp n a ha ⟨a, han⟩ rfl) (by ring) ⟨_, hbmem⟩ rfl
-  have h1 := resTop_of_isCompatible_veroneseRestrict 𝒜 (k' + 1) hq f.2 hfk hVq' n
+  have h1 := resTop_of_isCompatible_veroneseRestrict 𝒜 (k' + 1) hq f.property hfk hVq' n
     (a * (f : A) ^ (k' * n)) hxmem ⟨_, hbmem'⟩ rfl ⟨_, hbmem⟩ rfl
-  rw [appLE_awayToSection_pow 𝒜 f.2 hfk hVq' hVq n a ha hxmem] at h1
-  exact eq_of_smul_restrict_eq (natTensorPow L ((k' + 1) * n)) (ψ.pow f.2 ((k' + 1) * n))
-    (hVnv.trans (ψ.le_nonvanishingOpen_pow f.2 ((k' + 1) * n))) h0 h1
+  rw [appLE_awayToSection_pow 𝒜 f.property hfk hVq' hVq n a ha hxmem] at h1
+  exact eq_of_smul_restrict_eq (natTensorPow L ((k' + 1) * n)) (ψ.pow f.property ((k' + 1) * n))
+    (hVnv.trans (ψ.le_nonvanishingOpen_pow f.property ((k' + 1) * n))) h0 h1
 
 /-! ### The Veronese restriction classifies the same morphism -/
 
@@ -337,12 +337,12 @@ theorem classifyingMorphism_veroneseRestrict (t : Triple 𝒜 Y) (k : ℕ) (hk :
             (ProjVeroneseRestrict.veroneseRestrict 𝒜 t.psi (k' + 1))
             (ProjVeroneseRestrict.iSup_nonvanishingOpen_veroneseRestrict 𝒜 t.psi (k' + 1)
               t.generated)).1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) := fun f => by
-    have hfk : (f : A) ^ (k' + 1) ∈ 𝒜 ((k' + 1) * t.deg) := pow_mem f.2 (k' + 1)
+    have hfk : (f : A) ^ (k' + 1) ∈ 𝒜 ((k' + 1) * t.deg) := pow_mem f.property (k' + 1)
     rw [← AlgebraicGeometry.Proj.basicOpen_pow 𝒜 (f : A) (k' + 1) (Nat.succ_pos k'),
       preimage_basicOpen_eq 𝒜 hq ⟨(f : A) ^ (k' + 1), hfk⟩,
-      nonvanishingOpen_psiSection_veroneseRestrict 𝒜 t.psi (k' + 1) f.2 hfk,
+      nonvanishingOpen_psiSection_veroneseRestrict 𝒜 t.psi (k' + 1) f.property hfk,
       nonvanishingOpen_psiSection 𝒜 t.psi f]
-    exact t.psi.le_nonvanishingOpen_pow f.2 (k' + 1)
+    exact t.psi.le_nonvanishingOpen_pow f.property (k' + 1)
   exact eq_of_appLE_eq_on_away_of_cover 𝒜 t.deg_pos t.generated hW
     (fun f => (preimage_basicOpen_eq 𝒜 hp f).ge)
     fun f n a ha => (appLE_eq_veroneseRestrict 𝒜 hp hq f

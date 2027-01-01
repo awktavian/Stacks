@@ -45,7 +45,7 @@ map.  Mathlib's construction of that pullback is universe-polymorphic; what it a
 ## Implementation notes
 
 The continuity of `representedEpsilonFunctor`, `isContinuous_representedEpsilonFunctor`, is
-stated at the `AlgebraicGeometry.RingedTopos.J` spelling of the two topologies, but instance
+stated at the `AlgebraicGeometry.RingedSite.J` spelling of the two topologies, but instance
 search does not find it where the category structure on the Zariski site is the one carried by
 `AlgebraicGeometry.Scheme.zariskiRingedTopos` rather than `Preorder.smallCategory`; the two are
 equal only after unfolding a `def`.  So the instance is passed positionally wherever such a
@@ -85,43 +85,28 @@ def representedToZariskiRingedToposSiteHom :
   isContinuous := isContinuous_representedEpsilonFunctor B S hS U
   fSharp := (representedToSchemeZariskiRingedToposHom B S hS U).fSharp ≫
     (@restrictionCommRingIso _ _ _ _ ((BigFppfOver.toScheme B S hS).obj U).zariskiRingedTopos.J
-      (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).J _ _
+      (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).J _
       (representedEpsilonFunctor B S hS U) (isContinuous_representedEpsilonFunctor B S hS U)
       (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O).hom
 
 /-- Sheafification of abelian presheaves with sections in `Type (u + 1)` on the small étale site
 of `X = h_U`. -/
-instance hasSheafify_representedSmallEtale_addCommGrpCat :
+theorem hasSheafify_representedSmallEtale_addCommGrpCat :
     HasSheafify (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).J
       AddCommGrpCat.{u + 1} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u + 1} _
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_representedSmallEtale_addCommGrpCat
+
 /-- Weak equivalences of abelian presheaves with sections in `Type (u + 1)` on the small étale
 site of `X = h_U` are the locally bijective morphisms. -/
-instance wEqualsLocallyBijective_representedSmallEtale_addCommGrpCat :
+theorem wEqualsLocallyBijective_representedSmallEtale_addCommGrpCat :
     (smallEtaleRingedTopos B S hS
       (representedAlgebraicSpace B S hS U)).J.WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{u + 1, u + 1, u} _
 
-/-- **The presheaf-level pushforward along `ε^♯` is a right adjoint at module sections in
-`Type (u + 1)`**: the Zariski site of `X₀` is small, and both sites and both structure sheaves are
-small at `u + 1`. -/
-instance isRightAdjoint_representedEpsilonPresheafPushforward :
-    (PresheafOfModules.pushforward.{u + 1}
-      (representedToZariskiRingedToposSiteHom B S hS U).fSharpRing.hom).IsRightAdjoint :=
-  have : Small.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).Opens :=
-    small_lift.{u, u, u + 1} _
-  have : LocallySmall.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).Opens :=
-    locallySmall_max.{u + 1, u, u}
-  have : LocallySmall.{u + 1} (SmallEtale B S hS (yoneda.obj U)) :=
-    locallySmall_max.{u + 1, u, u + 1}
-  PresheafOfModules.isRightAdjoint_pushforward_of_univLE.{u + 1}
-    (F := (representedToZariskiRingedToposSiteHom B S hS U).u)
-    (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O).obj)
-    (S := (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((BigFppfOver.toScheme B S hS).obj U).zariskiRingedTopos.O).obj)
-    (representedToZariskiRingedToposSiteHom B S hS U).fSharpPresheaf
+attribute [local instance]
+  AlgebraicGeometry.Space.wEqualsLocallyBijective_representedSmallEtale_addCommGrpCat
 
 /-- **`ε^*` on sheaves of modules with sections in `Type (u + 1)`**, for `ε` the morphism of
 ringed topoi of Stacks 08H7 attached to the algebraic space `X = h_U` represented by `U`: the

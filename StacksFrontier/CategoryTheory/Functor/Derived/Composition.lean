@@ -8,7 +8,6 @@ public import StacksFrontier.CategoryTheory.Localization.Saturated.Closure
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
 -- The triangulated/exact structure on all categories, functors and the
 -- multiplicative systems is part of the mathematical setup (Definition 4); some
 -- of these section hypotheses are not literally consumed by the bookkeeping

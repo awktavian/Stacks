@@ -98,7 +98,7 @@ theorem isReductionToRationalSingularitiesPossible_of_hom_vanishing_of_factorisa
         ∀ q : (DerivedCategory.singleFunctor (ModuleCat.{u} A) (-2)).obj (ModuleCat.of A A) ⟶ ωA,
           ∃ r : standardDerivedGlobalSectionsUnitShift f ⟶ ωA, u ≫ r = q ≫ (d • 𝟙 ωA)) :
     IsReductionToRationalSingularitiesPossible A := by
-  have : IsNoetherianRing A := ‹IsNagataRing A›.1
+  have : IsNoetherianRing A := ‹IsNagataRing A›.isNoetherianRing
   refine isReductionToRationalSingularitiesPossible_of_triangle_data A hdim ωA hωA d hd
     fun X _ f hf => ?_
   obtain ⟨hge, hle, u, hu, hfl, he⟩ :=

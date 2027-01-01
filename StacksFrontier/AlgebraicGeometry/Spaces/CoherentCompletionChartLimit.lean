@@ -60,6 +60,10 @@ The tower is zero-indexed, as `AlgebraicGeometry.Space.IsCoherentAdicSystem` is,
 * [Stacks Project, Tag 05GG](https://stacks.math.columbia.edu/tag/05GG)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

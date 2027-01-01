@@ -72,7 +72,7 @@ theorem cycleFamilySum_eq_locallyFiniteCycleSum
 theorem locallyFiniteCycleSum_zero (k : ℤ) (T : J → Set (points D.site D.base D.base_mem X))
     (hT : LocallyFinite T)
     (hαT : ∀ (j : J) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (0 : CycleGroup D sX k).1 Z ≠ 0 →
+      (0 : CycleGroup D sX k).val Z ≠ 0 →
         subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T j) :
     locallyFiniteCycleSum D sX k T hT (fun _ => 0) hαT = 0 :=
   Subtype.ext (funext fun _ => finsum_eq_zero_of_forall_eq_zero fun _ => rfl)
@@ -83,7 +83,7 @@ private theorem rationallyEquivalentOn_locallyFiniteCycleSum_zero (k : ℤ)
     (T : Set (points D.site D.base D.base_mem X)) (Tj : J → Set (points D.site D.base D.base_mem X))
     (hTj : LocallyFinite Tj) (hTjT : ∀ j, Tj j ⊆ T) (α : J → CycleGroup D sX k)
     (hαT : ∀ (j : J) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α j).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ Tj j)
+      (α j).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ Tj j)
     (h : ∀ j, RationallyEquivalentOn.{v} D sX hX k (Tj j) (α j) 0) :
     RationallyEquivalentOn.{v} D sX hX k T (locallyFiniteCycleSum D sX k Tj hTj α hαT) 0 := by
   have := rationallyEquivalentOn_locallyFiniteCycleSum.{v} D sX hX k T Tj hTj hTjT α (fun _ => 0)

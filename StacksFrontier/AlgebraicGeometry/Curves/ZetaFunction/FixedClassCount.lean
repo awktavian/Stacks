@@ -28,6 +28,10 @@ The file also records the powers `Ψ ^ k` (in `Aut C`): they are `q ^ k`-semilin
 closed points by `σ ^ k` and on `Pic` by the iterates of `Ψ^*`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
@@ -44,13 +48,13 @@ variable {C : Scheme.{u}}
 
 /-- The morphism underlying `Ψ ^ (k + 1)` in `Aut C` is that of `Ψ ^ k` followed by `Ψ`. -/
 theorem aut_pow_succ_hom (Ψ : C ≅ C) (k : ℕ) :
-    ((show Aut C from Ψ) ^ (k + 1)).hom = ((show Aut C from Ψ) ^ k).hom ≫ Ψ.hom := by
-  rw [pow_succ', Aut.Aut_mul_def]
+    (Aut.of Ψ ^ (k + 1)).asIso.hom = (Aut.of Ψ ^ k).asIso.hom ≫ Ψ.hom := by
+  rw [pow_succ', Aut.mul_asIso]
   rfl
 
 /-- On underlying points, `Ψ ^ k` in `Aut C` acts as the `k`-th iterate of `Ψ`. -/
 theorem aut_pow_hom_base (Ψ : C ≅ C) (k : ℕ) (x : C) :
-    ((show Aut C from Ψ) ^ k).hom.base x = Ψ.hom.base^[k] x := by
+    (Aut.of Ψ ^ k).asIso.hom.base x = Ψ.hom.base^[k] x := by
   induction k with
   | zero => rfl
   | succ k ih =>
@@ -60,20 +64,20 @@ theorem aut_pow_hom_base (Ψ : C ≅ C) (k : ℕ) (x : C) :
 /-- The `k`-th iterate of the permutation of closed points induced by `Ψ` is the `k`-th iterate
 of `Ψ` on underlying points. -/
 theorem iterate_closedPointPerm_val (Ψ : C ≅ C) (k : ℕ) (x : ClosedPoint C) :
-    ((closedPointPerm Ψ)^[k] x).1 = Ψ.hom.base^[k] x.1 := by
+    ((closedPointPerm Ψ)^[k] x).val = Ψ.hom.base^[k] x.val := by
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]; rfl
 
 /-- `Ψ ^ k` permutes the closed points by `σ ^ k`. -/
 theorem closedPointPerm_aut_pow (Ψ : C ≅ C) (k : ℕ) :
-    closedPointPerm ((show Aut C from Ψ) ^ k) = closedPointPerm Ψ ^ k :=
-  Equiv.ext fun x => Subtype.ext ((aut_pow_hom_base Ψ k x.1).trans (by
+    closedPointPerm (Aut.of Ψ ^ k).asIso = closedPointPerm Ψ ^ k :=
+  Equiv.ext fun x => Subtype.ext ((aut_pow_hom_base Ψ k x.val).trans (by
     rw [Equiv.Perm.coe_pow, iterate_closedPointPerm_val]))
 
 /-- `(Ψ ^ k)^*` is the `k`-th iterate of `Ψ^*` on `Pic`. -/
 theorem schemePullbackClassHom_aut_pow (Ψ : C ≅ C) (k : ℕ) (c : Stacks.Picard.ofScheme C) :
-    Stacks.Picard.schemePullbackClassHom ((show Aut C from Ψ) ^ k).hom c =
+    Stacks.Picard.schemePullbackClassHom (Aut.of Ψ ^ k).asIso.hom c =
       (Stacks.Picard.schemePullbackClassHom Ψ.hom)^[k] c := by
   induction k generalizing c with
   | zero => exact Stacks.Picard.schemePullbackClass_id C c
@@ -88,19 +92,19 @@ variable {Ω : Type u} [Field Ω] (g : C ⟶ Spec (.of Ω)) (p : ℕ) [hp : Fact
 include hΨ in
 /-- **`Ψ ^ k` is `q ^ k`-semilinear.** -/
 theorem aut_pow_hom_comp (k : ℕ) :
-    ((show Aut C from Ψ) ^ k).hom ≫ g =
+    (Aut.of Ψ ^ k).asIso.hom ≫ g =
       g ≫ Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (n * k))) := by
   induction k with
   | zero =>
     rw [Nat.mul_zero, iterateFrobenius_zero]
-    show 𝟙 C ≫ g = g ≫ Spec.map (𝟙 _)
+    change 𝟙 C ≫ g = g ≫ Spec.map (𝟙 _)
     rw [Spec.map_id, Category.id_comp, Category.comp_id]
   | succ k ih =>
     rw [aut_pow_succ_hom, Category.assoc, hΨ, ← Category.assoc, ih, Category.assoc,
       ← Spec.map_comp]
     congr 2
     ext c
-    show (c ^ p ^ n) ^ p ^ (n * k) = c ^ p ^ (n * (k + 1))
+    change (c ^ p ^ n) ^ p ^ (n * k) = c ^ p ^ (n * (k + 1))
     rw [← pow_mul, ← pow_add, Nat.mul_succ, Nat.add_comm]
 
 end Powers
@@ -116,9 +120,9 @@ include hn hΨ in
 /-- **The closed points fixed by `Ψ ^ k`, `k ≥ 1`, form a finite set.** -/
 theorem finite_setOf_iterate_closedPointPerm {k : ℕ} (hk : 0 < k) :
     {y : ClosedPoint C | (closedPointPerm Ψ)^[k] y = y}.Finite := by
-  refine ((finite_setOf_isClosed_fixed g p (n * k) (Nat.mul_pos hn hk) ((show Aut C from Ψ) ^ k)
+  refine ((finite_setOf_isClosed_fixed g p (n * k) (Nat.mul_pos hn hk) (Aut.of Ψ ^ k).asIso
     (aut_pow_hom_comp g p n Ψ hΨ k)).preimage Subtype.val_injective.injOn).subset fun y hy => ?_
-  refine ⟨y.2, ?_⟩
+  refine ⟨y.property, ?_⟩
   rw [aut_pow_hom_base, ← iterate_closedPointPerm_val]
   exact congrArg Subtype.val hy
 
@@ -187,9 +191,9 @@ theorem exists_period_invariantCount
     refine ⟨k, hk, ∑ i ∈ Finset.range k, f i, ?_, ?_⟩
     · rw [map_sum]
       have h1 : ∀ i, P (f i) = f (i + 1) := fun i => by
-        show Stacks.Picard.schemePullbackClass Ψ.hom (pointClass g _) = _
+        change Stacks.Picard.schemePullbackClass Ψ.hom (pointClass g _) = _
         rw [schemePullbackClass_pointClass, ← hσ]
-        show pointClass g _ = pointClass g _
+        change pointClass g _ = pointClass g _
         rw [Function.iterate_succ_apply']
       simp only [h1]
       have h2 := Finset.sum_range_succ' f k
@@ -239,10 +243,10 @@ theorem exists_period_invariantCount
       Nonempty ({c : Stacks.Picard.ofScheme C // deg c = d ∧ P c = c} ≃ H0) := by
     intro d hd
     obtain ⟨cd, hcdP, hcddeg⟩ := hexd d hd
-    exact ⟨{ toFun := fun c => ⟨c.1 - cd, by rw [map_sub, c.2.1, hcddeg, sub_self],
-                by rw [map_sub, c.2.2, hcdP]⟩
-             invFun := fun c => ⟨c.1 + cd, by rw [map_add, c.2.1, hcddeg, zero_add],
-                by rw [map_add, c.2.2, hcdP]⟩
+    exact ⟨{ toFun := fun c => ⟨c.val - cd, by rw [map_sub, c.property.1, hcddeg, sub_self],
+                by rw [map_sub, c.property.2, hcdP]⟩
+             invFun := fun c => ⟨c.val + cd, by rw [map_add, c.property.1, hcddeg, zero_add],
+                by rw [map_add, c.property.2, hcdP]⟩
              left_inv := fun c => Subtype.ext (sub_add_cancel _ _)
              right_inv := fun c => Subtype.ext (add_sub_cancel_right _ _) }⟩
   -- finiteness of the fixed part of `Pic⁰`
@@ -252,12 +256,13 @@ theorem exists_period_invariantCount
     have hd₁ : (γ : ℤ) ≤ d₁ := by
       have : γ + 1 ≤ d₁ := Nat.le_mul_of_pos_left _ hδpos
       omega
-    have hsel : ∀ c : H0, (stableDivisors g Ψ (c.1 + c₁)).Nonempty := fun c =>
-      hne _ (by rw [map_add, c.2.2, hc₁P]) (by rw [map_add, c.2.1, hc₁deg, zero_add]; exact hd₁)
+    have hsel : ∀ c : H0, (stableDivisors g Ψ (c.val + c₁)).Nonempty := fun c =>
+      hne _ (by rw [map_add, c.property.2, hc₁P])
+        (by rw [map_add, c.property.1, hc₁deg, zero_add]; exact hd₁)
     refine Finite.of_injective (β := invariantSet σ d₁) (fun c => ⟨(hsel c).some, ?_, ?_⟩)
       fun c c' h => ?_
     · have h1 := picardDegree_divisorClass_natDivisor g (hsel c).some
-      rw [(hsel c).some_mem.2, map_add, c.2.1, hc₁deg, zero_add] at h1
+      rw [(hsel c).some_mem.2, map_add, c.property.1, hc₁deg, zero_add] at h1
       exact_mod_cast h1.symm
     · exact (hsel c).some_mem.1
     · have h1 := (hsel c).some_mem.2
@@ -268,7 +273,7 @@ theorem exists_period_invariantCount
       exact Subtype.ext (add_right_cancel h1.symm)
   refine ⟨hH0, δ, hδpos, fun d => ⟨fun hnd => ?_, fun hd h2γ => ?_⟩⟩
   · have : IsEmpty (invariantSet σ d) := ⟨fun E => by
-      obtain ⟨hP, hdeg⟩ := hinv E.2
+      obtain ⟨hP, hdeg⟩ := hinv E.property
       have := hdvd _ hP
       rw [hdeg] at this
       exact hnd (Int.natCast_dvd_natCast.1 this)⟩
@@ -278,26 +283,26 @@ theorem exists_period_invariantCount
   obtain ⟨e⟩ := hcoset d hd
   have : Finite Hd := Finite.of_equiv _ e.symm
   let : Fintype Hd := Fintype.ofFinite Hd
-  let F : invariantSet σ d → Hd := fun E => ⟨divisorClass g (natDivisor E.1), (hinv E.2).2,
-    (hinv E.2).1⟩
-  have hfib : ∀ c : Hd, {E // F E = c} ≃ stableDivisors g Ψ c.1 := fun c =>
-    { toFun := fun E => ⟨E.1.1, E.1.2.2, congrArg Subtype.val E.2⟩
-      invFun := fun E => ⟨⟨E.1, by
-          refine ⟨?_, E.2.1⟩
-          have h1 := picardDegree_divisorClass_natDivisor g E.1
-          rw [E.2.2, c.2.1] at h1
-          exact_mod_cast h1.symm⟩, Subtype.ext E.2.2⟩
+  let F : invariantSet σ d → Hd := fun E => ⟨divisorClass g (natDivisor E.val), (hinv E.property).2,
+    (hinv E.property).1⟩
+  have hfib : ∀ c : Hd, {E // F E = c} ≃ stableDivisors g Ψ c.val := fun c =>
+    { toFun := fun E => ⟨E.val.val, E.val.property.2, congrArg Subtype.val E.property⟩
+      invFun := fun E => ⟨⟨E.val, by
+          refine ⟨?_, E.property.1⟩
+          have h1 := picardDegree_divisorClass_natDivisor g E.val
+          rw [E.property.2, c.property.1] at h1
+          exact_mod_cast h1.symm⟩, Subtype.ext E.property.2⟩
       left_inv := fun E => rfl
       right_inv := fun E => rfl }
   have hcount : ∀ c : Hd, (((p ^ n : ℕ) : ℤ) - 1) * Nat.card {E // F E = c} =
       ((p ^ n : ℕ) : ℤ) ^ (d + 1 - γ) - 1 := by
     intro c
     rw [Nat.card_congr (hfib c)]
-    have hh0 : (h0 g c.1 : ℤ) = deg c.1 + 1 - γ :=
-      h0_eq_of_le g c.1 (by rw [c.2.1]; omega)
-    rw [c.2.1] at hh0
-    have hh0' : h0 g c.1 = d + 1 - γ := by omega
-    have key := natCard_stableDivisors_mul g p n hn Ψ hΨ c.1 c.2.2 (by omega)
+    have hh0 : (h0 g c.val : ℤ) = deg c.val + 1 - γ :=
+      h0_eq_of_le g c.val (by rw [c.property.1]; omega)
+    rw [c.property.1] at hh0
+    have hh0' : h0 g c.val = d + 1 - γ := by omega
+    have key := natCard_stableDivisors_mul g p n hn Ψ hΨ c.val c.property.2 (by omega)
     rw [hh0'] at key
     have hle : 1 ≤ (p ^ n) ^ (d + 1 - γ) := Nat.one_le_pow _ _ (by omega)
     have := congrArg (Nat.cast : ℕ → ℤ) key

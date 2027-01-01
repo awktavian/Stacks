@@ -65,7 +65,7 @@ the image of its image. -/
 private theorem isOpen_singleton_preimage_of_etale_square {X Y U V : Scheme.{u}} {f : X ⟶ Y}
     {a : U ⟶ X} {b : V ⟶ Y} {k : U ⟶ V} [Etale a] [Etale b] [LocallyQuasiFinite k]
     (hcomm : k ≫ b = a ≫ f) (y : Y) (u : U) (hu : f (a u) = y)
-    (z : (f ⁻¹' {y} : Set X)) (hz : a u = z.1) :
+    (z : (f ⁻¹' {y} : Set X)) (hz : a u = z.val) :
     IsOpen ({z} : Set (f ⁻¹' {y} : Set X)) := by
   have hbk : ∀ w : U, b (k w) = f (a w) := fun w ↦ by
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hcomm]
@@ -87,7 +87,7 @@ private theorem isOpen_singleton_preimage_of_etale_square {X Y U V : Scheme.{u}}
   rintro ⟨u', hu'O, hu'w⟩
   have hu'D : u' ∈ (a ⁻¹' (f ⁻¹' {y}) : Set U) := by
     simp only [Set.mem_preimage, Set.mem_singleton_iff, hu'w]
-    exact w.2
+    exact w.property
   exact Subtype.ext (hu'w.symm.trans ((congrArg a ((hOu u' hu'D).1 hu'O)).trans hz))
 
 /-- **Stacks 04R3, the case of being locally quasi-finite.** Being a morphism of schemes
@@ -120,12 +120,12 @@ theorem locallyOfFiniteType_inf_locallyQuasiFinite_isEtaleLocalOnSourceAndTarget
     intro y
     rw [isDiscrete_iff_discreteTopology, discreteTopology_iff_isOpen_singleton]
     intro z
-    obtain ⟨U, V, a, b, k, u, ha, hb, hau, hcomm, hP⟩ := h z.1
+    obtain ⟨U, V, a, b, k, u, ha, hb, hau, hcomm, hP⟩ := h z.val
     have : Etale a := ha
     have : Etale b := hb
     have : LocallyQuasiFinite k := hP.2
     exact isOpen_singleton_preimage_of_etale_square hcomm y u
-      (by rw [hau]; exact z.2) z hau
+      (by rw [hau]; exact z.property) z hau
 
 end AlgebraicGeometry
 

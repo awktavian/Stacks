@@ -113,21 +113,27 @@ abbrev chartAbelianPresheaf : (SmallEtale B S hS F)ᵒᵖ ⥤ AddCommGrpCat.{max
 
 /-- The sections of `G` over a chart are a module over the chart ring, in the abelian-presheaf
 spelling. -/
-instance instModuleChartSections (V : SmallEtale B S hS F) :
+@[instance_reducible]
+def instModuleChartSections (V : SmallEtale B S hS F) :
     Module (chartRing B S hS F hF V)
       ((chartAbelianPresheaf B S hS F hF G).obj (op V) : Type (max u m)) :=
   inferInstanceAs (Module (chartRing B S hS F hF V) (G.val.obj (op V)))
+
+attribute [local instance] AlgebraicGeometry.Space.SmallEtale.instModuleChartSections
 
 /-- The sections of `G` over the chart `W` are a module over the coordinate ring of the chart's
 scheme, in the `AlgebraicGeometry.Scheme.Γ` spelling that
 `AlgebraicGeometry.overTensorPresheaf` asks for.  This is the module structure over
 `AlgebraicGeometry.Space.chartRing`, the two spellings of the coordinate ring being equal by
 `AlgebraicGeometry.Space.chartRing_eq_gammaTop`. -/
-instance instModuleChartGammaSections :
+@[instance_reducible]
+def instModuleChartGammaSections :
     Module (Scheme.Γ.obj (op (chartScheme W)) : Type u)
       ((chartAbelianPresheaf B S hS F hF G).obj (op W) : Type (max u m)) :=
   inferInstanceAs (Module (chartRing B S hS F hF W)
     ((chartAbelianPresheaf B S hS F hF G).obj (op W)))
+
+attribute [local instance] AlgebraicGeometry.Space.SmallEtale.instModuleChartGammaSections
 
 /-- The coordinate algebra of an object of the slice at `W`: the value of
 `AlgebraicGeometry.overGammaAlg` at its image under
@@ -139,11 +145,14 @@ abbrev sliceGammaAlg :
 
 /-- The sections of `G` over an object of the slice are a module over its coordinate algebra:
 the carrier of `AlgebraicGeometry.Space.SmallEtale.sliceGammaAlg` is the chart ring. -/
-instance instModuleSliceGammaAlg (Z : (Over W)ᵒᵖ) :
+@[instance_reducible]
+def instModuleSliceGammaAlg (Z : (Over W)ᵒᵖ) :
     Module (((sliceGammaAlg B S hS F W).obj Z : CommAlgCat.{u} _) : Type u)
       ((chartAbelianPresheaf B S hS F hF G).obj (op Z.unop.left) : Type (max u m)) :=
   inferInstanceAs (Module (chartRing B S hS F hF Z.unop.left)
     ((chartAbelianPresheaf B S hS F hF G).obj (op Z.unop.left)))
+
+attribute [local instance] AlgebraicGeometry.Space.SmallEtale.instModuleSliceGammaAlg
 
 /-- **Restriction of sections of an `𝒪_F`-module along a chart morphism is semilinear**, the
 scalar being carried across by `AlgebraicGeometry.Space.chartRestrict`.  This is the
@@ -272,8 +281,7 @@ theorem addHom_ext_tmul_chart {Rr Aa : Type u} {Nn Pp : Type (max u m)} [CommRin
     [AddCommGroup Aa] [Module Rr Aa] [AddCommGroup Nn] [Module Rr Nn] [AddCommGroup Pp]
     {f h : Aa ⊗[Rr] Nn →+ Pp} (hfh : ∀ a n, f (a ⊗ₜ[Rr] n) = h (a ⊗ₜ[Rr] n)) : f = h := by
   refine AddMonoidHom.ext fun z => ?_
-  induction z using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul a n => exact hfh a n
   | add z w hz hw => rw [map_add, map_add, hz, hw]
 

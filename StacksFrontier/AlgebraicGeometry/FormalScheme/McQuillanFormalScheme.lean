@@ -135,12 +135,12 @@ theorem isMcQuillanFormalScheme_schemeToLTRSObj (X : Scheme.{u}) :
   obtain ⟨U, R, ⟨affineIso⟩⟩ := X.local_affine point
   let _ : TopologicalSpace R := ⊥
   let _ : DiscreteTopology R := discreteTopology_bot R
-  refine ⟨U.1, U.2, TopCommRingCat.of R, inferInstance, isWeaklyAdmissible_discrete R, ?_⟩
+  refine ⟨U.val, U.property, TopCommRingCat.of R, inferInstance, isWeaklyAdmissible_discrete R, ?_⟩
   refine ⟨?_ ≪≫ pseudoDiscreteSpaceIso ((LocallyRingedSpace.forgetToSheafedSpace ⋙
     SheafedSpace.forgetToPresheafedSpace).mapIso affineIso)
     ≪≫ discreteSpecSpfIsoOn R (isWeakIdealOfDefinition_bot_discrete R)⟩
   exact PresheafedSpace.isoOfComponents (Iso.refl _)
-    (pseudoDiscreteWhiskerIso U.1.inclusion' U.1.isOpenEmbedding' X.presheaf).symm
+    (pseudoDiscreteWhiskerIso U.val.inclusion' U.val.isOpenEmbedding' X.presheaf).symm
 
 /-- The functor `Schemes ⟶ McQuillan Formal Schemes`: pseudo-discretisation, a scheme being a
 McQuillan formal scheme by `AlgebraicGeometry.isMcQuillanFormalScheme_schemeToLTRSObj`. -/

@@ -97,8 +97,6 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 -- `V₊(I) ⟶ Proj 𝒮` is a closed immersion with no side condition; made an instance here so that
 -- `idealOfClosedSubscheme 𝒮 (Proj.map (quotientMk I) hq)` can be written at all.
@@ -124,7 +122,7 @@ theorem chartFraction_mem_ker_app_projMap_quotientMk_iff {f : S} {d : ℕ} (hf :
         RingHom.ker ((Proj.map (quotientMk I) hq).app (Proj.basicOpen 𝒮 f)).hom ↔
       ∃ k : ℕ, f ^ k * (b : S) ∈ I.toIdeal := by
   have h := Stacks.ProjQuotientChartIdeal.awayToSection_mem_ker_app_projMap_iff
-    (quotientMk I) hq hf hd (HomogeneousLocalization.Away.mk 𝒮 hf n (b : S) b.2)
+    (quotientMk I) hq hf hd (HomogeneousLocalization.Away.mk 𝒮 hf n (b : S) b.property)
   rw [Stacks.AlgebraicGeometry.HomogeneousAwayMap.awayMk_mem_ker_awayMap_iff] at h
   exact h.trans (exists_congr fun _ => by
     rw [RingHom.mem_ker]; exact Ideal.Quotient.eq_zero_iff_mem)
@@ -228,12 +226,12 @@ theorem mem_idealOfClosedSubscheme_projMap_quotientMk_iff [IsNoetherianRing S]
     rw [← DirectSum.sum_support_decompose 𝒮 x]
     refine Ideal.sum_mem _ fun m _ => ?_
     refine mem_idealOfClosedSubscheme_of_forall_chartFraction_mem_ker 𝒮 Nat.one_pos
-      (fun g : 𝒮 1 => (g : S)) (fun g => g.2)
+      (fun g : 𝒮 1 => (g : S)) (fun g => g.property)
       (Stacks.AlgebraicGeometry.ProjDegreeOne.iSup_basicOpen_degreeOne_eq_top 𝒮 hgen)
       (Proj.map (quotientMk I) hq) (m := m) ⟨_, by simp⟩ fun g => ?_
-    refine (exists_pow_mul_decompose_mem_iff 𝒮 I hq g.2 x m).mpr ⟨N, ?_⟩
-    have hgN : (g : S) ^ N ∈ 𝒮 N := by simpa using SetLike.pow_mem_graded (A := 𝒮) N g.2
-    have h := (Stacks.GradedRing.mul_mem_isHomogeneous_iff_forall_proj 𝒮 I.2 hgN x).mp
+    refine (exists_pow_mul_decompose_mem_iff 𝒮 I hq g.property x m).mpr ⟨N, ?_⟩
+    have hgN : (g : S) ^ N ∈ 𝒮 N := by simpa using SetLike.pow_mem_graded (A := 𝒮) N g.property
+    have h := (Stacks.GradedRing.mul_mem_isHomogeneous_iff_forall_proj 𝒮 I.is_homogeneous' hgN x).mp
       (hN _ hgN) m
     rwa [GradedRing.proj_apply] at h
 

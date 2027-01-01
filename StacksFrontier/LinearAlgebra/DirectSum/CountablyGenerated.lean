@@ -159,8 +159,8 @@ lemma iSupIndep_of_disjoint_biSup_lt {α : Type*} [CompleteLattice α] [IsModula
     · have hm : s.max' hs ∈ s := s.max'_mem hs
       have hdis : Disjoint (F (s.max' hs)) ((s.erase (s.max' hs)).sup F) :=
         (h (s.max' hs)).mono_right <| Finset.sup_le fun j hj =>
-          le_biSup F (lt_of_le_of_ne (s.le_max' j (Finset.mem_of_mem_erase hj))
-            (Finset.ne_of_mem_erase hj))
+          le_iSup₂ (f := fun j (_ : j < s.max' hs) => F j) j
+            (lt_of_le_of_ne (s.le_max' j (Finset.mem_of_mem_erase hj)) (Finset.ne_of_mem_erase hj))
       rw [← Finset.insert_erase hm]
       exact (ih _ (Finset.erase_ssubset hm)).insert hdis
 
@@ -458,7 +458,7 @@ public theorem solution {R : Type u} {M : Type v} [Ring R]
     Cardinal.eq.mp (Cardinal.mk_ord_toType _).symm
   refine exists_sSupIndep_countable_span_of_wellOrder (fun i => (e.symm i : Submodule R M))
     (((sSupIndep_iff S).1 hSindep).comp e.symm.injective) ?_
-    (fun i => hScount _ (e.symm i).2) hPQ.disjoint
+    (fun i => hScount _ (e.symm i).property) hPQ.disjoint
     ⟨Submodule.projection_apply_mem hPQ, fun x hx => Submodule.projection_apply_left hPQ ⟨x, hx⟩⟩
     (Submodule.sub_projection_mem hPQ)
   rw [← hStop, sSup_eq_iSup']

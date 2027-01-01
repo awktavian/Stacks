@@ -136,8 +136,6 @@ section GlobalSections
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 open AlgebraicGeometry.RingedToposHom Stacks.Cohomology.SiteModules
   Stacks.Cohomology.LerayOfToposHom
 

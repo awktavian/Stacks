@@ -29,6 +29,8 @@ geometric point `x̄` of `X` lying over the point `x` of `X_0`, the stalk of `ε
   the comparison of fibre functors along a continuous functor of sites, on germs.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
+
 @[expose] public noncomputable section
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
@@ -58,7 +60,7 @@ theorem toPresheafFiber_sheafFiberIsoOfAdjOfFiberIso_inv_sheafFiber_map
   let M' := q.sheafFiber.obj M
   let adj₁ := adj.comp q.skyscraperSheafAdjunction
   let ee := Functor.flipping.functor.mapIso
-    (Functor.isoWhiskerRight (NatIso.op e.symm) (piFunctor (C := A)).flip)
+    (Functor.isoWhiskerRight (NatIso.op e.symm) (piConst (C := A)).flip)
   let e' : q.skyscraperSheafFunctor ⋙ G.sheafPushforwardContinuous A J K ≅
       p.skyscraperSheafFunctor := NatIso.ofComponents
     (fun N => (fullyFaithfulSheafToPresheaf J A).preimageIso (ee.app N))
@@ -67,7 +69,7 @@ theorem toPresheafFiber_sheafFiberIsoOfAdjOfFiberIso_inv_sheafFiber_map
       ((conjugateIsoEquiv adj₁ p.skyscraperSheafAdjunction).symm e').hom.app F := rfl
   have he' : (e'.hom.app M').hom.app (op U) ≫ Pi.π (fun _ : p.fiber.obj U => M') w =
       Pi.π (fun _ : q.fiber.obj (G.obj U) => M') (e.inv.app U w) := by
-    show Pi.map' (f := fun _ : q.fiber.obj (G.obj U) => M') (g := fun _ : p.fiber.obj U => M')
+    change Pi.map' (f := fun _ : q.fiber.obj (G.obj U) => M') (g := fun _ : p.fiber.obj U => M')
       (fun w => e.inv.app U w) (fun _ => 𝟙 M') ≫ Pi.π (fun _ : p.fiber.obj U => M') w = _
     rw [Pi.map'_comp_π, Category.comp_id]
   let c := p.skyscraperSheafAdjunction.homEquiv F M'
@@ -119,8 +121,8 @@ private theorem geometricFiber_comp_chartOpenOverι
     (V : (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Opens)
     (p : GeometricFiber B S hS (yoneda.obj T) x
       ((representedSchemeOpensToSmallEtaleRepresentedZariskiRingedToposHom B S hS T).obj V)) :
-    p.1 ≫ chartOpenOverι B S hS ((yonedaIdentityNeighborhood T x).chart) V =
-      x.val.value := p.2
+    p.val ≫ chartOpenOverι B S hS ((yonedaIdentityNeighborhood T x).chart) V =
+      x.val.value := p.property
 
 /-- A lift of `x̄` into the étale chart given by an open `V` of the scheme underlying `T`
 exists only if the point under `x̄` lies in `V`. -/
@@ -131,16 +133,16 @@ theorem representedPoint_mem_of_geometricFiber
     representedPoint x ∈ V := by
   have h := geometricFiber_comp_chartOpenOverι x V p
   have hx : representedPoint x = V.ι.base
-      (((BigFppfOver.toScheme B S hS).map p.1).base (closedPoint _)) := by
+      (((BigFppfOver.toScheme B S hS).map p.val).base (closedPoint _)) := by
     have h' := congrArg (fun k : x.val.siteObject ⟶ T => ((BigFppfOver.toScheme B S hS).map k).base
       (closedPoint (chartGeometricPoint (yonedaIdentityNeighborhood T x)).residueField)) h
     exact h'.symm.trans <| congrArg (fun k : (BigFppfOver.toScheme B S hS).obj x.val.siteObject ⟶
         representedSchemeRepresentedZariskiRingedToposHom B S hS T => k.base
           (closedPoint (chartGeometricPoint (yonedaIdentityNeighborhood T x)).residueField))
-      ((BigFppfOver.toScheme B S hS).map_comp p.1
+      ((BigFppfOver.toScheme B S hS).map_comp p.val
         (chartOpenOverι B S hS ((yonedaIdentityNeighborhood T x).chart) V))
   rw [hx]
-  exact (((BigFppfOver.toScheme B S hS).map p.1).base (closedPoint _)).2
+  exact (((BigFppfOver.toScheme B S hS).map p.val).base (closedPoint _)).property
 
 /-- Lifts of `x̄` into the étale chart given by an open of the scheme underlying `T` are
 unique. -/

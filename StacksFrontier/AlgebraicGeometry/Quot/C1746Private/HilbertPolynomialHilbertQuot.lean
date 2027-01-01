@@ -47,8 +47,6 @@ see Quot, Lemma 0D00. Thus this lemma is an immediate consequence of Lemma 0DPD.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -63,9 +61,9 @@ variable {C : Type*} [Category* C] {F G : Cᵒᵖ ⥤ Type (u + 1)} (e : F ≅ G
 def subfunctorPreimageIsoOfIsoInv : Q.toFunctor ⟶ (Q.preimage e.hom).toFunctor :=
   Subfunctor.lift (Q.ι ≫ e.inv) (by
     rintro T _ ⟨x, rfl⟩
-    change e.hom.app T (e.inv.app T x.1) ∈ Q.obj T
+    change e.hom.app T (e.inv.app T x.val) ∈ Q.obj T
     rw [Iso.inv_hom_id_app_apply]
-    exact x.2)
+    exact x.property)
 
 /-- **The preimage of a subfunctor along an isomorphism is isomorphic to it.** -/
 def subfunctorPreimageIsoOfIso : (Q.preimage e.hom).toFunctor ≅ Q.toFunctor where
@@ -73,10 +71,10 @@ def subfunctorPreimageIsoOfIso : (Q.preimage e.hom).toFunctor ≅ Q.toFunctor wh
   inv := subfunctorPreimageIsoOfIsoInv e Q
   hom_inv_id := by
     refine NatTrans.ext (funext fun T => ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_)
-    exact Iso.hom_inv_id_app_apply e T x.1
+    exact Iso.hom_inv_id_app_apply e T x.val
   inv_hom_id := by
     refine NatTrans.ext (funext fun T => ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_)
-    exact Iso.inv_hom_id_app_apply e T x.1
+    exact Iso.inv_hom_id_app_apply e T x.val
 
 /-- The isomorphism `subfunctorPreimageIsoOfIso e Q` followed by the inclusion `Q.ι` is the
 inclusion of `Q.preimage e.hom` followed by `e.hom`. -/
@@ -90,9 +88,10 @@ end Preimage
 section HilbertPolynomial
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
-  (L : Modules.{u, u} B S hS X.1 X.2)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L]
+  (L : Modules.{u, u} B S hS X.obj X.property)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L]
   (P : ℤ → ℤ)
 
 /-- **`Hilb^{P, L}_{X/Y}`** (Stacks 0DPG with the numerical invariants of Stacks 0DNF at

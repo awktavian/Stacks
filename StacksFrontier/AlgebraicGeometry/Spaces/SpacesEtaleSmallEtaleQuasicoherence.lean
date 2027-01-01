@@ -166,15 +166,15 @@ theorem isQuasicoherentOnSite_iff_reading
 /-- The structure ring of the small étale site of `Y` at a chart is the ring of global regular
 functions of the algebraic space attached to the chart. -/
 def smallEtaleRingEquiv (V : (SmallEtale B S hS Y.obj)ᵒᵖ) :
-    (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O).obj.obj V ≃+*
+    (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj V ≃+*
       (readingRing B S hS Y).obj.obj V :=
   (comparisonGlobalFunctionsRingEquiv B S hS Y V.unop).symm
 
 /-- The identification `smallEtaleRingEquiv` is compatible with restriction. -/
 theorem smallEtaleRingEquiv_naturality {V V' : (SmallEtale B S hS Y.obj)ᵒᵖ} (f : V ⟶ V')
-    (a : (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O).obj.obj V) :
+    (a : (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj V) :
     smallEtaleRingEquiv B S hS Y V'
-        ((ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O).obj.map f a) =
+        ((ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.map f a) =
       (readingRing B S hS Y).obj.map f (smallEtaleRingEquiv B S hS Y V a) :=
   (SmallEtale.chartStructureRingHom_naturality B S hS Y f.unop a).symm
 
@@ -183,10 +183,10 @@ Sheaves of modules on the ringed spaces-étale site of `Y` are the `𝒪_Y`-modu
 étale site, with sections in the universe `u + 1`. -/
 def smallEtaleModuleEquivalence :
     SheafOfModules.{u + 1} (ringSheaf (spacesEtaleRingedSite B S hS Y).O) ≌
-      Modules.{u, u + 1} B S hS Y.obj Y.2 :=
+      Modules.{u, u + 1} B S hS Y.obj Y.property :=
   (readingEquivalence B S hS Y).trans
     (Stacks.SheafOfModules.CoefficientChange.coefficientEquivalence.{u + 1, u, u + 1, u, u + 1}
-      (readingRing B S hS Y) (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O)
+      (readingRing B S hS Y) (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
       (smallEtaleRingEquiv B S hS Y) (smallEtaleRingEquiv_naturality B S hS Y))
 
 /-- **A module on the ringed spaces-étale site of `Y` is quasi-coherent if and only if the
@@ -199,13 +199,13 @@ theorem isQuasicoherentOnSite_iff_smallEtale
   refine ⟨fun h =>
     Stacks.SheafOfModules.CoefficientChange.isQuasicoherentOnSite_restrictCoefficients.{
       u + 1, u, u + 1, u + 1, u} (readingRing B S hS Y)
-      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O) (smallEtaleRingEquiv B S hS Y)
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) (smallEtaleRingEquiv B S hS Y)
       (smallEtaleRingEquiv_naturality B S hS Y) _ h, fun h => ?_⟩
   let E := Stacks.SheafOfModules.CoefficientChange.coefficientEquivalence.{u + 1, u, u + 1, u,
-    u + 1} (readingRing B S hS Y) (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O)
+    u + 1} (readingRing B S hS Y) (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
     (smallEtaleRingEquiv B S hS Y) (smallEtaleRingEquiv_naturality B S hS Y)
   have h' := Stacks.SheafOfModules.CoefficientChange.isQuasicoherentOnSite_restrictCoefficients.{
-    u, u + 1, u + 1, u + 1, u} (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O)
+    u, u + 1, u + 1, u + 1, u} (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
     (readingRing B S hS Y) (fun V => (smallEtaleRingEquiv B S hS Y V).symm)
     (fun f a => by
       apply (smallEtaleRingEquiv B S hS Y _).injective
@@ -230,44 +230,45 @@ theorem isCartesianOnAffineCharts_smallEtaleModule
   let Uaff : AffineEtale B S hS Y.obj := ⟨U, hU⟩
   let Vaff : AffineEtale B S hS Y.obj := ⟨V, hV⟩
   let g : Vaff ⟶ Uaff := ObjectProperty.homMk f
-  let Naff := SmallEtale.affineEtaleModule B S hS Y M Y.2
+  let Naff := SmallEtale.affineEtaleModule B S hS Y M Y.property
   have hbij : Function.Bijective
       (Stacks.PresheafOfModules.restrictionBaseChange.{u + 1, u, u + 1, u + 1}
-        (R := (affineEtaleStructureSheaf B S hS Y.obj Y.2).obj) Naff.val g.op) :=
+        (R := (affineEtaleStructureSheaf B S hS Y.obj Y.property).obj) Naff.val g.op) :=
     (ConcreteCategory.isIso_iff_bijective _).1
-      (SmallEtale.isIso_restrictionBaseChange_affineEtaleModule B S hS Y M Y.2 hM g)
+      (SmallEtale.isIso_restrictionBaseChange_affineEtaleModule B S hS Y M Y.property hM g)
   let algUV : Algebra
-      ((affineEtaleStructureSheaf B S hS Y.obj Y.2).obj.obj (op Uaff) : Type (u + 1))
-      ((affineEtaleStructureSheaf B S hS Y.obj Y.2).obj.obj (op Vaff) : Type (u + 1)) :=
-    (((affineEtaleStructureSheaf B S hS Y.obj Y.2).obj.map g.op).hom).toAlgebra
+      ((affineEtaleStructureSheaf B S hS Y.obj Y.property).obj.obj (op Uaff) : Type (u + 1))
+      ((affineEtaleStructureSheaf B S hS Y.obj Y.property).obj.obj (op Vaff) : Type (u + 1)) :=
+    (((affineEtaleStructureSheaf B S hS Y.obj Y.property).obj.map g.op).hom).toAlgebra
   let modUP : Module
-      ((affineEtaleStructureSheaf B S hS Y.obj Y.2).obj.obj (op Uaff) : Type (u + 1))
+      ((affineEtaleStructureSheaf B S hS Y.obj Y.property).obj.obj (op Uaff) : Type (u + 1))
       (N.val.obj (op U)) :=
     (Naff.val.obj (op Uaff)).isModule
-  let := chartAlgebra (hF := Y.2) f
-  let a := chartRestrict (hF := Y.2) f
-  let b := (((affineEtaleStructureSheaf B S hS Y.obj Y.2).obj.map g.op).hom)
-  let α : chartRing B S hS Y.obj Y.2 U ≃+*
-      ((affineEtaleStructureSheaf B S hS Y.obj Y.2).obj.obj (op Uaff) : Type (u + 1)) :=
+  let := chartAlgebra (hF := Y.property) f
+  let a := chartRestrict (hF := Y.property) f
+  let b := (((affineEtaleStructureSheaf B S hS Y.obj Y.property).obj.map g.op).hom)
+  let α : chartRing B S hS Y.obj Y.property U ≃+*
+      ((affineEtaleStructureSheaf B S hS Y.obj Y.property).obj.obj (op Uaff) : Type (u + 1)) :=
     ULift.ringEquiv.symm
-  let β : chartRing B S hS Y.obj Y.2 V ≃+*
-      ((affineEtaleStructureSheaf B S hS Y.obj Y.2).obj.obj (op Vaff) : Type (u + 1)) :=
+  let β : chartRing B S hS Y.obj Y.property V ≃+*
+      ((affineEtaleStructureSheaf B S hS Y.obj Y.property).obj.obj (op Vaff) : Type (u + 1)) :=
     ULift.ringEquiv.symm
   have hsq : ∀ t, β (a t) = b (α t) := fun t => rfl
-  have hA : ∀ (t : chartRing B S hS Y.obj Y.2 U) (c : chartRing B S hS Y.obj Y.2 V),
+  have hA : ∀ (t : chartRing B S hS Y.obj Y.property U) (c : chartRing B S hS Y.obj Y.property V),
       t • c = a t * c := fun t c => rfl
-  have hB : ∀ (s : ((affineEtaleStructureSheaf B S hS Y.obj Y.2).obj.obj (op Uaff) : Type (u + 1)))
-      (d : ((affineEtaleStructureSheaf B S hS Y.obj Y.2).obj.obj (op Vaff) : Type (u + 1))),
+  have hB : ∀ (s : ((affineEtaleStructureSheaf B S hS Y.obj Y.property).obj.obj (op Uaff) : Type
+      (u + 1)))
+      (d : ((affineEtaleStructureSheaf B S hS Y.obj Y.property).obj.obj (op Vaff) : Type (u + 1))),
       s • d = b s * d := fun s d => rfl
-  have hP : ∀ (t : chartRing B S hS Y.obj Y.2 U) (x : N.val.obj (op U)), t • x = α t • x :=
+  have hP : ∀ (t : chartRing B S hS Y.obj Y.property U) (x : N.val.obj (op U)), t • x = α t • x :=
     fun t x => rfl
   let T := Stacks.RingSquare.tensorMap a b α β hsq hA hB hP
   let rbc := Stacks.PresheafOfModules.restrictionBaseChange.{u + 1, u, u + 1, u + 1}
-    (R := (affineEtaleStructureSheaf B S hS Y.obj Y.2).obj) Naff.val g.op
+    (R := (affineEtaleStructureSheaf B S hS Y.obj Y.property).obj) Naff.val g.op
   have key : (sectionsBaseChange N f).toAddMonoidHom = rbc.hom.toAddMonoidHom.comp T := by
-    refine Stacks.Sites.addHom_ext_tmul (Rr := chartRing B S hS Y.obj Y.2 U) (fun c m => ?_)
+    refine Stacks.Sites.addHom_ext_tmul (Rr := chartRing B S hS Y.obj Y.property U) (fun c m => ?_)
     exact (Stacks.PresheafOfModules.restrictionBaseChange_tmul.{u + 1, u, u + 1, u + 1}
-      (R := (affineEtaleStructureSheaf B S hS Y.obj Y.2).obj) Naff.val g.op (β c) m).symm
+      (R := (affineEtaleStructureSheaf B S hS Y.obj Y.property).obj) Naff.val g.op (β c) m).symm
   have : ⇑(sectionsBaseChange N f) = ⇑rbc.hom ∘ ⇑T :=
     congrArg (fun φ : _ →+ _ => (φ : _ → _)) key
   rw [this]

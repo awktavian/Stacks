@@ -56,9 +56,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Generic
 
-variable {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2)
-  (N : Modules.{u, u} B S hS Y.1 Y.2) (ψ : (modulePullback B S hS f).obj M ⟶ N)
-  (d : ChartDiagram B S hS Y.1 Z.1 f.hom)
+variable {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property)
+  (N : Modules.{u, u} B S hS Y.obj Y.property) (ψ : (modulePullback B S hS f).obj M ⟶ N)
+  (d : ChartDiagram B S hS Y.obj Z.obj f.hom)
 
 /-- **The chart section map of a morphism out of an inverse image is additive.** -/
 theorem chartPullbackSectionMap_add (y y' : M.val.obj (op d.V)) :
@@ -69,7 +69,7 @@ theorem chartPullbackSectionMap_add (y y' : M.val.obj (op d.V)) :
 
 /-- **The chart section map of a morphism out of an inverse image is semilinear** over the
 pullback of regular functions along the chart diagram. -/
-theorem chartPullbackSectionMap_smul (r : chartRing B S hS Z.1 Z.2 d.V)
+theorem chartPullbackSectionMap_smul (r : chartRing B S hS Z.obj Z.property d.V)
     (y : M.val.obj (op d.V)) :
     chartPullbackSectionMap B S hS f M N ψ d (r • y)
       = chartDiagramRestrict B S hS f d r • chartPullbackSectionMap B S hS f M N ψ d y :=
@@ -90,14 +90,14 @@ If the chart section map of `ψ` carries the chart sections along `b` to the cha
 `c` (`hcoc`), then it carries the base-change comparison over `d.V` to the base-change comparison
 over `d.U` after tensoring the restriction `ρ : 𝒪(d.V) → 𝒪(d.U)` with `M(W)`. -/
 theorem chartPullbackSectionMap_baseChange {X Y Z : AlgebraicSpaces B S hS} (g : X ⟶ Y)
-    (fY : Y ⟶ Z) (fX : X ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2)
+    (fY : Y ⟶ Z) (fX : X ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property)
     (ψ : (modulePullback B S hS g).obj ((modulePullback B S hS fY).obj M) ⟶
       (modulePullback B S hS fX).obj M)
-    (d : ChartDiagram B S hS X.1 Y.1 g.hom) {W : SmallEtale B S hS Z.1}
-    (b : (SmallEtale.toOver B S hS Y.1).obj d.V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (hb : d.V.1.hom ≫ fY.hom = yoneda.map b ≫ W.1.hom)
-    (c : (SmallEtale.toOver B S hS X.1).obj d.U ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (hc : d.U.1.hom ≫ fX.hom = yoneda.map c ≫ W.1.hom)
+    (d : ChartDiagram B S hS X.obj Y.obj g.hom) {W : SmallEtale B S hS Z.obj}
+    (b : (SmallEtale.toOver B S hS Y.obj).obj d.V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (hb : d.V.obj.hom ≫ fY.hom = yoneda.map b ≫ W.obj.hom)
+    (c : (SmallEtale.toOver B S hS X.obj).obj d.U ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (hc : d.U.obj.hom ≫ fX.hom = yoneda.map c ≫ W.obj.hom)
     (hcoc : ∀ m : M.val.obj (op W),
       chartPullbackSectionMap B S hS g ((modulePullback B S hS fY).obj M)
           ((modulePullback B S hS fX).obj M) ψ d
@@ -105,10 +105,11 @@ theorem chartPullbackSectionMap_baseChange {X Y Z : AlgebraicSpaces B S hS} (g :
         modulePullbackChartSection B S hS fX M ⟨d.U, W, c, hc⟩ m)
     (ρL : letI := chartDiagramAlgebra B S hS fY ⟨d.V, W, b, hb⟩
       letI := chartDiagramAlgebra B S hS fX ⟨d.U, W, c, hc⟩
-      chartRing B S hS Y.1 Y.2 d.V →ₗ[chartRing B S hS Z.1 Z.2 W] chartRing B S hS X.1 X.2 d.U)
+      chartRing B S hS Y.obj Y.property d.V →ₗ[chartRing B S hS Z.obj Z.property W] chartRing B S hS
+          X.obj X.property d.U)
     (hρ : ∀ a, ρL a = chartDiagramRestrict B S hS g d a)
     (t : letI := chartDiagramAlgebra B S hS fY ⟨d.V, W, b, hb⟩
-      TensorProduct (chartRing B S hS Z.1 Z.2 W) (chartRing B S hS Y.1 Y.2 d.V)
+      TensorProduct (chartRing B S hS Z.obj Z.property W) (chartRing B S hS Y.obj Y.property d.V)
         (M.val.obj (op W))) :
     letI := chartDiagramAlgebra B S hS fY ⟨d.V, W, b, hb⟩
     letI := chartDiagramAlgebra B S hS fX ⟨d.U, W, c, hc⟩
@@ -118,8 +119,7 @@ theorem chartPullbackSectionMap_baseChange {X Y Z : AlgebraicSpaces B S hS} (g :
       modulePullbackChartBaseChange B S hS fX M ⟨d.U, W, c, hc⟩ (ρL.rTensor _ t) := by
   let := chartDiagramAlgebra B S hS fY ⟨d.V, W, b, hb⟩
   let := chartDiagramAlgebra B S hS fX ⟨d.U, W, c, hc⟩
-  induction t using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero, map_zero]; exact chartPullbackSectionMap_zero g _ _ ψ d
+  induction t using TensorProduct.inductionOn with
   | tmul a m =>
     rw [modulePullbackChartBaseChange_tmul, LinearMap.rTensor_tmul,
       modulePullbackChartBaseChange_tmul, chartPullbackSectionMap_smul, hcoc, hρ]
@@ -146,12 +146,12 @@ noncomputable abbrev stageChartBaseChange (i : A.Stages) :
     letI := A.chartStageAlgebra E he₀ i
     TensorProduct (chartRing B S hS (A.stage A.base).obj (A.stage A.base).property
           (A.stagesEtaleChart E he₀ A.baseStage))
-        (chartRing B S hS (A.stage i.1).obj (A.stage i.1).property (A.stagesEtaleChart E he₀ i))
+        (chartRing B S hS (A.stage i.val).obj (A.stage i.val).property (A.stagesEtaleChart E he₀ i))
         (F₀.val.obj (op (A.stagesEtaleChart E he₀ A.baseStage))) →ₗ[chartRing B S hS
-          (A.stage i.1).obj (A.stage i.1).property (A.stagesEtaleChart E he₀ i)]
-      ((modulePullback B S hS (A.transition i.2)).obj F₀).val.obj
+          (A.stage i.val).obj (A.stage i.val).property (A.stagesEtaleChart E he₀ i)]
+      ((modulePullback B S hS (A.transition i.property)).obj F₀).val.obj
         (op (A.stagesEtaleChart E he₀ i)) :=
-  modulePullbackChartBaseChange B S hS (A.transition i.2) F₀ (A.baseChartDiagram E he₀ i)
+  modulePullbackChartBaseChange B S hS (A.transition i.property) F₀ (A.baseChartDiagram E he₀ i)
 
 /-- **The base-change comparison `𝒪(V) ⊗_{𝒪(V₀)} ℱ₀(V₀) → ℱ(V)` at the limit.** -/
 noncomputable abbrev limitChartBaseChange (LE : AffineChartSystem.LimitBridge E)
@@ -175,7 +175,7 @@ theorem chartStageTransition_stageChartBaseChange {i j : A.Stages} (h : i ≤ j)
     (t : letI := A.chartStageAlgebra E he₀ i
       TensorProduct (chartRing B S hS (A.stage A.base).obj (A.stage A.base).property
             (A.stagesEtaleChart E he₀ A.baseStage))
-        (chartRing B S hS (A.stage i.1).obj (A.stage i.1).property (A.stagesEtaleChart E he₀ i))
+        (chartRing B S hS (A.stage i.val).obj (A.stage i.val).property (A.stagesEtaleChart E he₀ i))
         (F₀.val.obj (op (A.stagesEtaleChart E he₀ A.baseStage)))) :
     letI := A.chartStageAlgebra E he₀ i
     letI := A.chartStageAlgebra E he₀ j
@@ -183,7 +183,8 @@ theorem chartStageTransition_stageChartBaseChange {i j : A.Stages} (h : i ≤ j)
       = A.stageChartBaseChange E he₀ F₀ j
           ((A.chartStageRestrictLinear E he₀ h).rTensor
             (F₀.val.obj (op (A.stagesEtaleChart E he₀ A.baseStage))) t) :=
-  chartPullbackSectionMap_baseChange (A.transition h) (A.transition i.2) (A.transition j.2) F₀
+  chartPullbackSectionMap_baseChange (A.transition h) (A.transition i.property) (A.transition
+      j.property) F₀
     (A.stageTransitionComparison F₀ i j h) (A.stagesChartDiagram E he₀ h)
     (A.baseChartDiagram E he₀ i).g (A.baseChartDiagram E he₀ i).comm
     (A.baseChartDiagram E he₀ j).g (A.baseChartDiagram E he₀ j).comm
@@ -197,7 +198,7 @@ theorem chartLimitInclusion_limitChartBaseChange (LE : AffineChartSystem.LimitBr
     (t : letI := A.chartStageAlgebra E he₀ i
       TensorProduct (chartRing B S hS (A.stage A.base).obj (A.stage A.base).property
             (A.stagesEtaleChart E he₀ A.baseStage))
-        (chartRing B S hS (A.stage i.1).obj (A.stage i.1).property (A.stagesEtaleChart E he₀ i))
+        (chartRing B S hS (A.stage i.val).obj (A.stage i.val).property (A.stagesEtaleChart E he₀ i))
         (F₀.val.obj (op (A.stagesEtaleChart E he₀ A.baseStage)))) :
     letI := A.chartStageAlgebra E he₀ i
     letI := A.chartLimitAlgebra E he₀ LE hX
@@ -205,7 +206,7 @@ theorem chartLimitInclusion_limitChartBaseChange (LE : AffineChartSystem.LimitBr
       = A.limitChartBaseChange E he₀ F₀ LE hX
           ((A.chartLimitRestrictLinear E he₀ LE hX i).rTensor
             (F₀.val.obj (op (A.stagesEtaleChart E he₀ A.baseStage))) t) :=
-  chartPullbackSectionMap_baseChange (A.projection hX i.1) (A.transition i.2)
+  chartPullbackSectionMap_baseChange (A.projection hX i.val) (A.transition i.property)
     (A.projection hX A.base) F₀ (A.stageProjectionComparison F₀ hX i)
     (A.limitChartDiagram E he₀ LE hX i)
     (A.baseChartDiagram E he₀ i).g (A.baseChartDiagram E he₀ i).comm
@@ -218,7 +219,8 @@ theorem chartLimitInclusion_limitChartBaseChange (LE : AffineChartSystem.LimitBr
 are affine. -/
 theorem bijective_stageChartBaseChange (hF₀ : F₀.IsQuasicoherentOnSite) (i : A.Stages) :
     Function.Bijective (A.stageChartBaseChange E he₀ F₀ i) :=
-  bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS (A.transition i.2) F₀
+  bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS (A.transition
+      i.property) F₀
     hF₀ (A.baseChartDiagram E he₀ i) (isAffine_stagesSchemeDiagram_obj A E (op i))
     (isAffine_stagesSchemeDiagram_obj A E (op A.baseStage))
 

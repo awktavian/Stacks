@@ -139,7 +139,7 @@ No counit of `AlgebraicGeometry.Space.modulePullbackAdjunction` enters, in the s
 the proof. -/
 theorem moduleEtaleBaseChangeComparison_eq_of_unitSquare (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom)
-    (hunit : ∀ K : Modules.{u, u} B S hS X.1 X.2,
+    (hunit : ∀ K : Modules.{u, u} B S hS X.obj X.property,
       (etaleModulePullbackAdjunction B S hS g hg).unit.app
             ((modulePushforward B S hS f).obj K) ≫
           (modulePushforward B S hS g).map
@@ -170,7 +170,7 @@ the whole of Stacks 071Z for the canonical maps: nothing in positive degree is o
 unit square. -/
 theorem isIso_moduleEtaleBaseChangeComparison_of_unitSquare (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom)
-    (hunit : ∀ K : Modules.{u, u} B S hS X.1 X.2,
+    (hunit : ∀ K : Modules.{u, u} B S hS X.obj X.property,
       (etaleModulePullbackAdjunction B S hS g hg).unit.app
             ((modulePushforward B S hS f).obj K) ≫
           (modulePushforward B S hS g).map

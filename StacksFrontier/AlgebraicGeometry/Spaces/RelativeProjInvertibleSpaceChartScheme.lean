@@ -493,8 +493,8 @@ theorem canHom_squareChain_coherence {Usq U₂ Uat Pw Px Px' Ux : Scheme.{u}}
     ← Functor.map_comp (pb rat), ← reassoc_of% m3, ← Functor.map_comp_assoc (pb n),
     ← Functor.map_comp_assoc (pb k₂), ← Functor.map_comp (pb rat), Category.assoc, hcan]
   -- the canonical identity
-  rw [← cancel_mono (canHom l rx (l ≫ rx) rfl X)]
-  simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  rw [IsIso.eq_comp_inv (canHom l rx (l ≫ rx) rfl X)]
+  simp only [Category.assoc]
   have hA : n ≫ rtc = l ≫ rx := by rw [← h10, ← hj', Category.assoc]
   have hB : n ≫ (k₂ ≫ rat) ≫ pc₁ = rsq := by rw [← h8, ← hk']; simp only [Category.assoc]
   have hC : n ≫ k₂ ≫ rat = k ≫ rat := by rw [← hk', Category.assoc]
@@ -661,7 +661,8 @@ twists along `pc'' = pc' ≫ pc` lying over `k''` is the comparison along `pc` p
 `τ` and along `𝟙 ≫ τ = τ` meet. -/
 theorem pointTwistComparison_comp_of_comp_eq {U V W : BigFppfOver s.site s.base s.containsBase}
     (k : V ⟶ U) (k' : W ⟶ V) (k'' : W ⟶ U) (hk : k' ≫ k = k'')
-    (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ s.space.1) (w : yoneda.obj W ⟶ s.space.1)
+    (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ s.space.obj) (w : yoneda.obj W ⟶
+        s.space.obj)
     (hv : yoneda.map k ≫ u = v) (hw : yoneda.map k' ≫ v = w) (hw'' : yoneda.map k'' ≫ u = w)
     (pc : (relativeProj (s.shrink.pointAlgebra V v)).scheme ⟶
       (relativeProj (s.shrink.pointAlgebra U u)).scheme)
@@ -732,7 +733,7 @@ variable (s : RelativeProjSituation.{u, m})
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedTopos s.shrink.site s.shrink.base s.shrink.containsBase X).O).property L))
   {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
-  (x : yoneda.obj T ⟶ X.1) (hx : (ofUnitalHom s f L ψ).locusOpen T x = ⊤)
+  (x : yoneda.obj T ⟶ X.obj) (hx : (ofUnitalHom s f L ψ).locusOpen T x = ⊤)
 
 /-- **`τ` restricted to the loci**: for a scheme point `x` of `U(ψ)` at `T` and `τ : T' ⟶ T`,
 the composite `T' ⟶ T ⟶ U(x^*ψ)` of `τ` and the section of `U(x^*ψ) ⊆ T` is the section

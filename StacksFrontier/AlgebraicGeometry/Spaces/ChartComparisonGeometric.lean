@@ -74,7 +74,7 @@ defining property of `CategoryTheory.Adjunction.rightAdjointUniq`, read on secti
 This is the only place where that comparison is used; it has no description of its own values,
 being built from `Classical.choice`. -/
 theorem ranCounit_comparisonRanIso_app (X : AlgebraicSpaces B S hS)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS X.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (W : SmallEtale B S hS X.obj)
     (b : (((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse).obj P).obj.obj
       (op ((comparisonFunctor B S hS X).obj W))) :
     ((comparisonFunctor B S hS X).op.ranCounit.app P.obj).app (op W)
@@ -83,7 +83,7 @@ theorem ranCounit_comparisonRanIso_app (X : AlgebraicSpaces B S hS)
       (((smallEtaleComparisonRestriction B S hS X).asEquivalence.counit.app P).hom.app
         (op W)) b := by
   have hc : ((((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app P).hom) =
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).counit.app P).hom) =
       (comparisonFunctor B S hS X).op.ranCounit.app P.obj := by
     rw [Functor.sheafAdjunctionCocontinuous_counit_app_hom, Functor.ranAdjunction_counit]
   rw [← hc]
@@ -91,12 +91,12 @@ theorem ranCounit_comparisonRanIso_app (X : AlgebraicSpaces B S hS)
     (Adjunction.rightAdjointUniq_hom_app_counit
       (smallEtaleComparisonRestriction B S hS X).asEquivalence.toAdjunction
       ((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)) P) (op W) b
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)) P) (op W) b
 
 /-- The counit of the comparison equivalence of Stacks 03G1 at a restricted sheaf is the
 inverse unit of the equivalence, read on sections. -/
 theorem counit_app_comparisonRestriction_app (X : AlgebraicSpaces B S hS)
-    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (W : SmallEtale B S hS X.1)
+    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (W : SmallEtale B S hS X.obj)
     (b : (((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse).obj
       ((smallEtaleComparisonRestriction B S hS X).obj H)).obj.obj
         (op ((comparisonFunctor B S hS X).obj W))) :
@@ -117,7 +117,7 @@ the definition of `AlgebraicGeometry.Space.chartRanApp` with
 `AlgebraicGeometry.Space.ranChartCone_π_apply` applied. -/
 theorem chartComparison_hom_app_hom_app (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
     (a : ((smallEtaleDirectImage B S hS f).obj P).obj.obj (op V)) :
     (((chartComparison B S hS f hf).hom.app P).hom.app (op V)) a =
       ((comparisonFunctor B S hS X).op.ranCounit.app P.obj).app
@@ -131,7 +131,7 @@ theorem chartComparison_hom_app_hom_app (f : X ⟶ Y)
 /-- The geometric comparison of Stacks 03G8 on sections: the inverse unit of the comparison
 equivalence of Stacks 03G1, read over the base-changed spaces-étale chart. -/
 theorem smallToposMorphismTypeU_comparison_hom_app_hom_app (f : X ⟶ Y)
-    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.1)
+    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.obj)
     (a : ((smallEtaleComparisonRestriction B S hS X ⋙
       (smallToposMorphismTypeU B S hS f).pushforward).obj H).obj.obj (op V)) :
     (((smallToposMorphismTypeU_comparison B S hS f).hom.app H).hom.app (op V)) a =
@@ -143,7 +143,7 @@ theorem smallToposMorphismTypeU_comparison_hom_app_hom_app (f : X ⟶ Y)
 on sections: restriction along the comparison of the two base changes. -/
 theorem smallBaseChange_pushforward_comparisonTypeU_inv_app_hom_app (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.1)
+    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.obj)
     (a : (((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
       smallEtaleComparisonRestriction B S hS Y).obj H).obj.obj (op V)) :
@@ -160,7 +160,7 @@ of `Y` as the inverse unit of the comparison equivalence, restricted along the c
 the two base changes of `V`. -/
 theorem chartComparison_hom_app_comparisonRestriction_apply (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.1)
+    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.obj)
     (a : ((smallEtaleDirectImage B S hS f).obj
       ((smallEtaleComparisonRestriction B S hS X).obj H)).obj.obj (op V)) :
     (((chartComparison B S hS f hf).hom.app
@@ -225,12 +225,12 @@ naturality of the chart comparison, in the shape in which
 `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp_comparison` is stated. -/
 theorem chartComparison_hom_app_of_presentation (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (e : P ≅ (smallEtaleComparisonRestriction B S hS X).obj H) :
     (chartComparison B S hS f hf).hom.app P ≫
         ((smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).map e.hom =
+          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).map e.hom =
       (smallEtaleDirectImage B S hS f).map e.hom ≫
         (smallToposMorphismTypeU_comparison B S hS f).hom.app H ≫
           (smallBaseChange_pushforward_comparisonTypeU B S hS f hf).inv.app H := by

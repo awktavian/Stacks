@@ -25,6 +25,13 @@ invertible at a dualizable object
 * [Stacks Project, Tag 0E5Q](https://stacks.math.columbia.edu/tag/0E5Q)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 /- Instances that come into scope here only through the base versions of imported modules,
 and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
 attribute [-instance] SheafOfModules.hasBinBiprod
@@ -41,17 +48,17 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
 
 /-- **Stacks 0E5Q.** Let `f : X ⟶ Y` be a morphism of quasi-compact and quasi-separated algebraic
 spaces and `a` the right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. For `K, L ∈ D_QCoh(𝒪_Y)`
 with `K` perfect, the map `Lf^*K ⊗^L a(L) ⟶ a(K ⊗^L L)` is an isomorphism. -/
 @[stacks 0E5Q "the map Lf^*K ⊗ a(L) → a(K ⊗ L) is an isomorphism for K perfect"]
 theorem isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K.obj)
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K.obj)
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     IsIso (quasicoherentDerivedCompareWithPullbackTensor hZ f hXqc hXqs hYqs K L) :=
   isIso_quasicoherentDerivedCompareWithPullbackTensor_of_exactPairing' hZ f hXqc hXqs hYqs K
     (quasicoherentDerivedDual Y K hK) (quasicoherentDerivedDualExactPairing Y K hK) L
@@ -61,11 +68,11 @@ theorem isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect
 @[stacks 0E5Q "in particular, the map (0E5P) Lf^*K ⊗ a(O_Y) → a(K) is an isomorphism for K \
   perfect"]
 theorem isIso_quasicoherentDerivedCompareWithPullback_app_of_isPerfect
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K.obj) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K.obj) :
     IsIso ((quasicoherentDerivedCompareWithPullback hZ f hXqc hXqs hYqs).app K) := by
   have := isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect hZ f hXqc hXqs hYqs K hK
-    (derivedStructureSheaf B S hS Y.1 Y.2)
+    (derivedStructureSheaf B S hS Y.obj Y.property)
   rw [quasicoherentDerivedCompareWithPullback_app]
   infer_instance
 

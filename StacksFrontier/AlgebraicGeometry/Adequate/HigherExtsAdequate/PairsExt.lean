@@ -22,8 +22,8 @@ the left adjoint `ψ_N : (C, V) ↦ Sym_C(V ⊗_A N)`. Precomposition gives an a
 
 ## Main definitions
 
-* `AdequateFunctor.pairRingDiagram`: the ring diagram `(C, V) ↦ C` on pairs.
-* `AdequateFunctor.PairModuleValuedFunctor`: module-valued functors on pairs.
+* `AdequateFunctor.pairRingDiagram`: the ring diagram `(C, V) ↦ C` on pairs. The module-valued
+  functors on pairs are the presheaves of modules `PresheafOfModules (pairRingDiagram A)`.
 * `AdequateFunctor.tautologicalPairModule`: the module-valued functor `(C, V) ↦ V`.
 * `AdequateFunctor.linearPairFunctor`: the functor `φ_N : D ↦ (D, Hom_A(N, D))`.
 * `AdequateFunctor.symPairFunctor`: its left adjoint `ψ_N : (C, V) ↦ Sym_C(V ⊗_A N)`.
@@ -60,13 +60,11 @@ section Pairs
 
 variable (A : Type u) [CommRing A]
 
-/-- The ring diagram `(C, V) ↦ C` on pairs of an `A`-algebra and a module over it. -/
+/-- The ring diagram `(C, V) ↦ C` on pairs of an `A`-algebra and a module over it. The
+module-valued functors on pairs are the presheaves of modules over it. -/
 abbrev pairRingDiagram : ((AlgebraModulePair.{max u v} A)ᵒᵖ)ᵒᵖ ⥤ RingCat.{max u v} where
   obj X := RingCat.of X.unop.unop.algebra
   map f := RingCat.ofHom f.unop.unop.base.toRingHom
-
-/-- Module-valued functors on pairs of an `A`-algebra and a module over it. -/
-abbrev PairModuleValuedFunctor := PresheafOfModules.{w} (pairRingDiagram.{v} A)
 
 /-- The tautological module-valued functor `(C, V) ↦ V` on pairs, with values in the universe
 of the pairs. -/
@@ -82,7 +80,7 @@ noncomputable def tautologicalPairModuleSmall :
 
 /-- The tautological module-valued functor `(C, V) ↦ V` on pairs. -/
 noncomputable abbrev tautologicalPairModule :
-    PairModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A :=
+    PresheafOfModules.{max (u + 1) (v + 1) w} (pairRingDiagram.{v} A) :=
   (presheafOfModulesUliftFunctor.{max (u + 1) (v + 1) w} (pairRingDiagram.{v} A)).obj
     (tautologicalPairModuleSmall.{v} A)
 
@@ -195,8 +193,7 @@ noncomputable def pairTensorLift {X : AlgebraModulePair.{max u v} A} {D : CommAl
           rw [AlgHom.commutes, Algebra.smul_def] }
     map_add' := map_add _
     map_smul' := fun c t => by
-      induction t using TensorProduct.induction_on with
-      | zero => simp
+      induction t using TensorProduct.inductionOn with
       | tmul x n =>
         rw [TensorProduct.smul_tmul', TensorProduct.lift.tmul, TensorProduct.lift.tmul]
         change p.linear (c • x) n = p.base c * p.linear x n
@@ -232,8 +229,7 @@ noncomputable def symPairHomEquiv (X : AlgebraModulePair.{max u v} A) (D : CommA
     refine CommAlgCat.hom_ext (symAlgHom_ext (fun c => ?_) (fun t => ?_))
     · exact symLift_algebraMap _ _ c
     · refine (symLift_ι _ _ t).trans ?_
-      induction t using TensorProduct.induction_on with
-      | zero => simp only [map_zero]
+      induction t using TensorProduct.inductionOn with
       | tmul x n => rfl
       | add s t hs ht => rw [map_add, map_add, map_add, hs, ht]
   right_inv p := by
@@ -422,7 +418,7 @@ variable {A : Type u} [CommRing A]
 /-- A module-valued functor `L` with natural identifications `L(B) ≃ Hom_A(N, B)` is the
 restriction `φ_N^* V` of the tautological functor on pairs along `φ_N : D ↦ (D, Hom_A(N, D))`. -/
 noncomputable def linearPairPullbackIso (N : Type (max u v)) [AddCommGroup N] [Module A N]
-    (L : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)
+    (L : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
     (e : ∀ B : CommAlgCat.{max u v} A, algebraValueLarge L B ≃ₗ[B] (N →ₗ[A] B))
     (he : ∀ (B C : CommAlgCat.{max u v} A) (f : B ⟶ C) (x : algebraValueLarge L B),
       e C (algebraMapValueLarge L f.hom x) = f.hom.toLinearMap.comp (e B x)) :
@@ -443,7 +439,8 @@ noncomputable def linearPairPullbackIso (N : Type (max u v)) [AddCommGroup N] [M
 /-- Every linearly adequate module-valued functor is `φ_N^* V` for a finitely presented
 `A`-module `N`: the functor `D ↦ Hom_A(N, D)` is the restriction of the tautological functor on
 pairs along `φ_N`. -/
-theorem exists_iso_linearPairPullback (L : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)
+theorem exists_iso_linearPairPullback
+    (L : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
     (hL : IsLinearlyAdequate (𝟭 _) L) :
     ∃ (N : Type (max u v)) (_ : AddCommGroup N) (_ : Module A N),
       Module.FinitePresentation A N ∧
@@ -499,10 +496,10 @@ attribute [local instance] moduleValuedFunctor_enoughInjectives in
 module-valued functor `G` on `A`-algebras, applying `φ_N^*` and then the counit gives a bijection
 `Ext^n(F, (C, V) ↦ G(Sym_C(V ⊗_A N))) ≃ Ext^n(D ↦ F(D, Hom_A(N, D)), G)`. -/
 theorem extMap_pairsPushforwardAdjunction_bijective
-    [HasExt.{t} (PairModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)]
-    [HasExt.{t'} (ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)]
-    (F : PairModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)
-    (G : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (n : ℕ) :
+    [HasExt.{t} (PresheafOfModules.{max (u + 1) (v + 1) w} (pairRingDiagram.{v} A))]
+    [HasExt.{t'} (PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))]
+    (F : PresheafOfModules.{max (u + 1) (v + 1) w} (pairRingDiagram.{v} A))
+    (G : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)) (n : ℕ) :
     Function.Bijective
       (Stacks.ExtAdjunction.extMap
         (pairsPushforwardAdjunction.{max (u + 1) (v + 1) w, v, u} N) F G n) :=

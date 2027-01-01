@@ -78,7 +78,7 @@ the one of `AlgebraicGeometry.Space.chartOpens` and the one of
 theorem chartOpens_obj_eq_openChart (U : SmallEtale B S hS X)
     (O : (etaleChartScheme B S hS U).Opens) :
     (chartOpens B S hS U).obj O = openChart B S hS X U O :=
-  Stacks.CategoryTheory.fullSubcategory_eq_of_obj_eq
+  CategoryTheory.ObjectProperty.FullSubcategory.ext
     (congrArg (fun g => CostructuredArrow.mk
         (yoneda.map (Over.homMk (V := (SmallEtale.toOver B S hS X).obj U)
           (U := Over.mk (g ≫ ((SmallEtale.toOver B S hS X).obj U).hom)) g (w := rfl)) ≫
@@ -105,7 +105,7 @@ theorem chartOpens_eq_openChartFunctor (U : SmallEtale B S hS X) :
     apply CostructuredArrow.hom_ext
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    show (chartSchemeForget B S hS (X := X)).map ((chartOpens B S hS U).map i) =
+    change (chartSchemeForget B S hS (X := X)).map ((chartOpens B S hS U).map i) =
       (chartSchemeForget B S hS (X := X)).map
         (eqToHom (chartOpens_obj_eq_openChartFunctor_obj B S hS U O) ≫
           (openChartFunctor B S hS X U).map i ≫

@@ -113,8 +113,8 @@ def freeOverOverIso {X : Scheme.{u}} (F : X.Modules) (V : X.Opens) (W : Over V) 
     (Over.iteratedSliceEquiv W)
     (S := (X.ringCatSheaf.over V).over W) (R := X.ringCatSheaf.over W.left)
     (𝟙 _) (𝟙 _)
-    (by ext : 2; exact X.ringCatSheaf.1.map_id _)
-    (by ext : 2; exact X.ringCatSheaf.1.map_id _)
+    (by ext : 2; exact X.ringCatSheaf.obj.map_id _)
+    (by ext : 2; exact X.ringCatSheaf.obj.map_id _)
   exact e.functor.mapIso h ≪≫
     (_root_.SheafOfModules.mapFreeIso e.functor _ (Iso.refl _)).symm
 

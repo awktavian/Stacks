@@ -60,7 +60,7 @@ point, stated as terminality of `op ⊤` in the opposite category. -/
 public def isTerminal_op_top_openNhds : IsTerminal (op (⟨⊤, trivial⟩ : OpenNhds x)) :=
   IsTerminal.ofUniqueHom
     (fun U ↦ Quiver.Hom.op (homOfLE (Subtype.coe_le_coe.mp
-      (le_of_eq (eq_top_of_mem_of_subsingleton x U.unop.1 U.unop.2).symm))))
+      (le_of_eq (eq_top_of_mem_of_subsingleton x U.unop.val U.unop.property).symm))))
     (fun _ _ ↦ Subsingleton.elim _ _)
 
 /-- The germ map on global sections is an isomorphism on a space with at most one point. -/

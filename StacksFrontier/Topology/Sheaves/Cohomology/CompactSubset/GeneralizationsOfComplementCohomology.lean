@@ -97,7 +97,7 @@ variable {X : TopCat.{u}}
 
 /-- The open `U \ E` of the subspace `Eᶜ` of `X`, for `U` an open subset of `X`. -/
 def openDiff (E : Set X) (U : Opens X) : Opens (TopCat.of (Eᶜ : Set X)) :=
-  ⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtype_val⟩
+  ⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtypeVal⟩
 
 /-- A point of `Eᶜ` lies in `openDiff E U` if and only if it lies in `U`. -/
 theorem mem_openDiff {E : Set X} {U : Opens X} {x : TopCat.of (Eᶜ : Set X)} :
@@ -123,14 +123,14 @@ theorem mem_complementGeneralizations {E : Set X} {x : TopCat.of (Eᶜ : Set X)}
 def complementGeneralizationsHomeomorph (E : Set X) :
     (SpectralSubset.generalizationsOf E \ E : Set X) ≃ₜ complementGeneralizations E where
   toEquiv :=
-    { toFun := fun x ↦ ⟨⟨x.1, x.2.2⟩, x.2.1⟩
-      invFun := fun y ↦ ⟨y.1.1, y.2, y.1.2⟩
+    { toFun := fun x ↦ ⟨⟨x.val, x.property.2⟩, x.property.1⟩
+      invFun := fun y ↦ ⟨y.val.val, y.property, y.val.property⟩
       left_inv := fun _ ↦ Subtype.ext rfl
       right_inv := fun _ ↦ Subtype.ext (Subtype.ext rfl) }
   continuous_toFun :=
-    (continuous_subtype_val.subtype_mk _).subtype_mk _
+    (continuous_subtypeVal.subtype_mk _).subtype_mk _
   continuous_invFun :=
-    (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+    (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
 
 /-- A quasi-compact open neighbourhood of `E` contains every point of `X` specializing to a
 point of `E`, because an open set is stable under generalization. -/
@@ -157,7 +157,7 @@ theorem isCompact_complementGeneralizations {E : Set X} (hE : Topology.IsConstru
       isSpectral_specGen_diff_constructible hE
     exact isCompact_iff_compactSpace.mpr inferInstance
   rw [Topology.IsEmbedding.isCompact_iff Topology.IsEmbedding.subtypeVal]
-  show IsCompact (Subtype.val '' (Subtype.val ⁻¹' SpectralSubset.generalizationsOf E))
+  change IsCompact (Subtype.val '' (Subtype.val ⁻¹' SpectralSubset.generalizationsOf E))
   rw [Subtype.image_preimage_coe]
   simpa only [Set.sdiff_eq, Set.inter_comm] using hdiff
 
@@ -215,34 +215,34 @@ private theorem exists_compactOpen_openDiff_le_of_isCompact {E : Set X}
     exact hnotGen y hy ⟨e, he, specializes_iff_mem_closure.2 hecl⟩
   choose! O hOc hOo hEO hOy using hExists
   -- Finitely many of them already cover the complement of `D`.
-  have hcover : D ⊆ ⋃ y : {y : X // y ∈ D}, (O y.1)ᶜ := fun y hy ↦
+  have hcover : D ⊆ ⋃ y : {y : X // y ∈ D}, (O y.val)ᶜ := fun y hy ↦
     Set.mem_iUnion.2 ⟨⟨y, hy⟩, fun hyO ↦ hOy y hy hyO (subset_closure rfl)⟩
   have hcoverOpen : ∀ y : {y : X // y ∈ D},
-      @IsOpen X (constructibleTopology X) ((O y.1)ᶜ) := fun y ↦
-    (@isOpen_compl_iff X (O y.1) (constructibleTopology X)).2
-      ((hOc y.1 y.2).isClopen_constructibleTopology (hOo y.1 y.2)).1
+      @IsOpen X (constructibleTopology X) ((O y.val)ᶜ) := fun y ↦
+    (@isOpen_compl_iff X (O y.val) (constructibleTopology X)).2
+      ((hOc y.val y.property).isClopen_constructibleTopology_of_isOpen (hOo y.val y.property)).1
   obtain ⟨t, hscov⟩ :=
     @IsCompact.elim_finite_subcover X (constructibleTopology X) D {y : X // y ∈ D} hDcompact
-      (fun y ↦ (O y.1)ᶜ) hcoverOpen hcover
-  set S : Set (Set X) := (fun y : {y : X // y ∈ D} ↦ O y.1) '' (t : Set {y : X // y ∈ D})
+      (fun y ↦ (O y.val)ᶜ) hcoverOpen hcover
+  set S : Set (Set X) := (fun y : {y : X // y ∈ D} ↦ O y.val) '' (t : Set {y : X // y ∈ D})
     with hSdef
   have hSfin : S.Finite := t.finite_toSet.image _
   have hSopen : ∀ A ∈ S, IsOpen A := by
-    rintro A ⟨y, -, rfl⟩; exact hOo y.1 y.2
+    rintro A ⟨y, -, rfl⟩; exact hOo y.val y.property
   have hScompact : ∀ A ∈ S, IsCompact A := by
-    rintro A ⟨y, -, rfl⟩; exact hOc y.1 y.2
+    rintro A ⟨y, -, rfl⟩; exact hOc y.val y.property
   -- Their intersection is a quasi-compact open neighbourhood of `E` contained in `W`.
   refine ⟨⟨⋂₀ S, hSfin.isOpen_sInter hSopen⟩,
     QuasiSeparatedSpace.isCompact_sInter hSfin (fun A hA ↦ Or.inl (hSopen A hA)) hScompact,
     fun x hx ↦ Set.mem_sInter.2 ?_, fun x hx ↦ ?_⟩
   · rintro A ⟨y, -, rfl⟩
-    exact hEO y.1 y.2 hx
+    exact hEO y.val y.property hx
   · have hxU : (x : X) ∈ ⋂₀ S := hx
     have hxW : (x : X) ∈ W := by
       by_contra hxW
-      obtain ⟨y, hy⟩ := Set.mem_iUnion.1 (hscov ⟨x.2, hxW⟩)
+      obtain ⟨y, hy⟩ := Set.mem_iUnion.1 (hscov ⟨x.property, hxW⟩)
       obtain ⟨hyt, hxy⟩ := Set.mem_iUnion.1 hy
-      exact hxy (Set.mem_sInter.1 hxU (O y.1) ⟨y, hyt, rfl⟩)
+      exact hxy (Set.mem_sInter.1 hxU (O y.val) ⟨y, hyt, rfl⟩)
     exact (Set.ext_iff.1 hVeq x).2 hxW
 
 /-- **Every open neighbourhood of `W \ E` in `Eᶜ` is refined by one coming from `X`.** If `V` is
@@ -253,20 +253,20 @@ theorem exists_compactOpenNeighborhood_openDiff_le {E : Set X}
     {V : Opens (TopCat.of (Eᶜ : Set X))}
     (hV : complementGeneralizations E ⊆ (V : Set (TopCat.of (Eᶜ : Set X)))) :
     ∃ U : SpectralSubset.CompactOpenNeighborhood E,
-      openDiff E ⟨(U : Set X), U.2.1⟩ ≤ V := by
+      openDiff E ⟨(U : Set X), U.property.1⟩ ≤ V := by
   have : SpectralSpace (TopCat.of (Eᶜ : Set X)) := spectralSpace_complement hE
   obtain ⟨V₀, hV₀⟩ := StableCompact.exists_subset (complementGeneralizations E)
     (isStableCompact_complementGeneralizations hE) V.isOpen hV
   obtain ⟨U, hUc, hEU, hUV⟩ := exists_compactOpen_openDiff_le_of_isCompact hE hEc
-    ⟨(V₀ : Set (TopCat.of (Eᶜ : Set X))), V₀.2.1⟩ V₀.2.2.1 V₀.2.2.2
+    ⟨(V₀ : Set (TopCat.of (Eᶜ : Set X))), V₀.property.1⟩ V₀.property.2.1 V₀.property.2.2
   exact ⟨⟨(U : Set X), U.isOpen, hUc, hEU⟩, hUV.trans hV₀⟩
 
 /-- A quasi-compact open neighbourhood `U` of `E` gives the open neighbourhood `U \ E` of
 `W \ E` in `Eᶜ`, functorially in the inclusion. -/
 def complementOpenNhdsFunctor (E : Set X) :
     SpectralSubset.CompactOpenNeighborhood E ⥤ OpenNhdsSet (complementGeneralizations E) where
-  obj U := ⟨openDiff E ⟨(U : Set X), U.2.1⟩,
-    complementGeneralizations_subset_openDiff E U.2.2.2⟩
+  obj U := ⟨openDiff E ⟨(U : Set X), U.property.1⟩,
+    complementGeneralizations_subset_openDiff E U.property.2.2⟩
   map f := ObjectProperty.homMk (homOfLE (openDiff_le_openDiff (leOfHom f)))
   map_id _ := ObjectProperty.hom_ext _ (Subsingleton.elim _ _)
   map_comp _ _ := ObjectProperty.hom_ext _ (Subsingleton.elim _ _)

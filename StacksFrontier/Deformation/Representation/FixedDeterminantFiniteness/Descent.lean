@@ -55,7 +55,7 @@ theorem trace_eq_algebraMap_trace_of_pow_eq_pow [IsReduced S] (X : Matrix n n S)
     have h1 := AddMonoidHom.map_trace (residue S).toAddMonoidHom X
     have h2 := AddMonoidHom.map_trace (residue S).toAddMonoidHom (X₀.map (algebraMap (ZMod ℓ) S))
     have h3 := AddMonoidHom.map_trace (algebraMap (ZMod ℓ) S).toAddMonoidHom X₀
-    simp only [RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe] at h1 h2 h3
+    simp only [RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_ofClass] at h1 h2 h3
     rw [h1, h3, h2]
     exact congrArg trace hX
   have hfrob : ∀ k, b ^ ℓ ^ k = (X ^ ℓ ^ k).trace - algebraMap (ZMod ℓ) S X₀.trace := by
@@ -105,9 +105,12 @@ theorem mem_range_scalar_of_commute_span_eq_top {ι : Type*} (v : ι → Matrix 
   change Commute ((single i j (1 : ZMod ℓ)).map (algebraMap (ZMod ℓ) S)) M at h
   rwa [hmap] at h
 
+omit [Fintype n] [DecidableEq n] in
 /-- A matrix whose entries lie in an ideal `I` lies in `I • ⊤`. -/
-theorem mem_smul_top_of_forall_mem {R : Type*} [CommRing R] (I : Ideal R) (X : Matrix n n R)
-    (hX : ∀ i j, X i j ∈ I) : X ∈ I • (⊤ : Submodule R (Matrix n n R)) := by
+theorem mem_smul_top_of_forall_mem [Finite n] {R : Type*} [CommRing R] (I : Ideal R)
+    (X : Matrix n n R) (hX : ∀ i j, X i j ∈ I) : X ∈ I • (⊤ : Submodule R (Matrix n n R)) := by
+  classical
+  have := Fintype.ofFinite n
   rw [matrix_eq_sum_single X]
   refine Submodule.sum_mem _ fun i _ => Submodule.sum_mem _ fun j _ => ?_
   rw [show single i j (X i j) = X i j • single i j (1 : R) by
@@ -116,20 +119,20 @@ theorem mem_smul_top_of_forall_mem {R : Type*} [CommRing R] (I : Ideal R) (X : M
 
 variable {N : Type*} [Monoid N]
 
-omit [Monoid N] in
+omit [Monoid N] [Fintype n] [DecidableEq n] in
 /-- **Nakayama for the span of a representation.** If the residue field of `S` is `𝐅_ℓ` and a
 representation `σ : N → Mₙ(S)` is congruent to an `𝐅_ℓ`-representation `ρ₀` whose image spans
 `Mₙ(𝐅_ℓ)`, then the image of `σ` spans `Mₙ(S)` over `S`. -/
-theorem span_range_eq_top_of_congr (σ ρ₀ : N → Matrix n n S) (ρ₀' : N → Matrix n n (ZMod ℓ))
+theorem span_range_eq_top_of_congr [Finite n] (σ ρ₀ : N → Matrix n n S)
+    (ρ₀' : N → Matrix n n (ZMod ℓ))
     (hρ₀ : ∀ h, ρ₀ h = (ρ₀' h).map (algebraMap (ZMod ℓ) S))
     (hspan : Submodule.span (ZMod ℓ) (Set.range ρ₀') = ⊤)
     (hres : Function.Surjective ((residue S).comp (algebraMap (ZMod ℓ) S)))
     (hcong : ∀ h i j, σ h i j - ρ₀ h i j ∈ maximalIdeal S) :
     Submodule.span S (Set.range σ) = ⊤ := by
   classical
-  refine top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson_bot (I := maximalIdeal S)
-    (Module.Finite.fg_top) ?_ ?_)
-  · rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+  refine top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson (I := maximalIdeal S)
+    (Module.Finite.fg_top) (ringJacobson_eq_maximalIdeal S).ge ?_)
   intro X _
   choose c hc using fun x : S => hres (residue S x)
   let X₀ : Matrix n n (ZMod ℓ) := Matrix.of fun i j => c (X i j)
@@ -160,12 +163,13 @@ theorem span_range_eq_top_of_congr (σ ρ₀ : N → Matrix n n S) (ρ₀' : N �
   rw [show X = Y + (X - Y) by abel]
   exact Submodule.add_mem_sup hY (mem_smul_top_of_forall_mem _ _ hdiff)
 
-omit [IsLocalRing S] in
+omit [IsLocalRing S] [DecidableEq n] in
 /-- **Nondegeneracy of the trace pairing against a spanning family.** A matrix `Z` with
 `tr (Z * v i) = 0` for every member of a family spanning `Mₙ(S)` is zero. -/
 theorem eq_zero_of_trace_mul_eq_zero {ι : Type*} (v : ι → Matrix n n S)
     (hv : Submodule.span S (Set.range v) = ⊤) (Z : Matrix n n S)
     (hZ : ∀ i, (Z * v i).trace = 0) : Z = 0 := by
+  classical
   let f : Matrix n n S →ₗ[S] S :=
     { toFun := fun Y => (Z * Y).trace
       map_add' := fun Y W => by rw [Matrix.mul_add, trace_add]
@@ -182,7 +186,7 @@ theorem eq_zero_of_trace_mul_eq_zero {ι : Type*} (v : ι → Matrix n n S)
 theorem mul_single_one_eq_sum {R : Type*} [CommRing R] (M : Matrix n n R) (b i₀ : n) :
     M * single b i₀ (1 : R) = ∑ k, M k b • single k i₀ (1 : R) := by
   ext a c
-  simp only [mul_apply, single_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  simp only [Matrix.mul_apply, single_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   by_cases hc : i₀ = c <;> simp [hc, eq_comm]
 
 /-- Entrywise congruence modulo the maximal ideal is equality of residue matrices. -/
@@ -283,7 +287,7 @@ theorem exists_conj_of_trace_eq (σ : N →* Matrix n n S) (ρ₀ : N →* Matri
     intro a b
     have h2 : alg ((single b i₀ (1 : ZMod ℓ)) a i₀) = (1 : Matrix n n S) a b := by
       by_cases hab : a = b
-      · simp [one_apply, hab]
+      · simp [Matrix.one_apply, hab]
       · simp [hab, Ne.symm hab]
     simpa [P, h2] using hΦcong (single b i₀ 1) a i₀
   have hPres : P.map (residue S) = 1 :=
@@ -300,9 +304,9 @@ theorem exists_conj_of_trace_eq (σ : N →* Matrix n n S) (ρ₀ : N →* Matri
   refine ⟨P, hPunit, hP1, fun g => ?_⟩
   ext a b
   have hl : (σ g * P) a b = (σ g * Φ (single b i₀ 1)) a i₀ := by
-    simp only [mul_apply, P, of_apply]
+    simp only [Matrix.mul_apply, P, of_apply]
   have hr : (P * (ρ₀ g).map alg) a b = (∑ k, (ρ₀ g k b) • Φ (single k i₀ 1)) a i₀ := by
-    simp only [mul_apply, P, of_apply, Matrix.sum_apply, Matrix.map_apply, hsmul,
+    simp only [Matrix.mul_apply, P, of_apply, Matrix.sum_apply, Matrix.map_apply, hsmul,
       Matrix.smul_apply, smul_eq_mul, mul_comm]
   rw [hl, hr, ← hequiv, mul_single_one_eq_sum, map_sum]
   simp only [map_smul]
@@ -337,7 +341,7 @@ theorem eq_map_of_eq_map_of_mem_normal {π : Type*} [Group π] (N : Subgroup π)
   set M : Matrix n n S := ((A⁻¹ * σ g : GL n S) : Matrix n n S)
   have hcomm : ∀ h : N, Commute ((ρ₀ h : Matrix n n (ZMod ℓ)).map alg) M := by
     intro ⟨h, hh⟩
-    have hk : g * h * g⁻¹ ∈ N := Subgroup.Normal.conj_mem ‹_› h hh g
+    have hk : g * h * g⁻¹ ∈ N := Subgroup.Normal.conj_mem h hh g
     have e1 := hN _ hk
     simp only [map_mul, map_inv, hN h hh] at e1
     have e2 : A⁻¹ * σ g * map alg (ρ₀ h) = map alg (ρ₀ h) * (A⁻¹ * σ g) := by

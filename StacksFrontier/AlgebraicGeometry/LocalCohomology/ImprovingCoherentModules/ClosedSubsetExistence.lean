@@ -30,7 +30,7 @@ For a closed `T` that colimit is not needed: the complement `V` of `T` is itself
 and is the smallest one, so the single pushforward `j_{V,*}(F'|_V)` is the extension.  Three of
 the four clauses of `AlgebraicGeometry.IsStabilizedOpenExtension` are then formal, and are
 discharged in
-`StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.ClosedStabilizedExtension`;
+the sibling module `ClosedStabilizedExtension` (of this directory);
 what remains is coherence of that one pushforward, which this module proves and uses to remove
 the hypothesis `hext` of the existence half of [Stacks, Tag 0EI3] for a closed subset.
 
@@ -100,7 +100,7 @@ The depth bound the globalized criterion asks of the depth-one quotient `F'` is 
 points of `V`, where `F'` is not `F` but is isomorphic to it on stalks.  Two file-private
 lemmas, reached by `import all`, move the bound across that isomorphism:
 `AlgebraicGeometry.isIso_stalkMap_of_isIso_stalkFunctor` of
-`StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.DepthTwoExtensionExistence`
+the sibling module `DepthTwoExtensionExistence`
 reads the stalk isomorphism supplied by `AlgebraicGeometry.depthOneQuotient_spec` over the local
 ring, and `AlgebraicGeometry.depth_stalk_eq_of_isIso_stalkMap` of
 `StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.NestedImprovement` then
@@ -202,19 +202,19 @@ public theorem locallyHasDualizingComplex_of_locallyOfFiniteType {A : Type u} [C
     (K : DerivedCategory (ModuleCat.{u} A)) (hK : Dualizing.IsDualizingComplex K) :
     LocallyHasDualizingComplex X := by
   intro U
-  let _ : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have hle : U.1 ≤ f ⁻¹ᵁ ⊤ := le_top
-  let φ : A →+* Γ(X, U.1) :=
-    ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 hle).hom
+  let _ : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have hle : U.val ≤ f ⁻¹ᵁ ⊤ := le_top
+  let φ : A →+* Γ(X, U.val) :=
+    ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val hle).hom
   have hφ : φ.FiniteType :=
-    (f.finiteType_appLE (isAffineOpen_top _) U.2 hle).comp
+    (f.finiteType_appLE (isAffineOpen_top _) U.property hle).comp
       (RingHom.FiniteType.of_surjective _
         (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (CommRingCat.of A)).inv).2)
-  let _ : Algebra A Γ(X, U.1) := φ.toAlgebra
-  have hfin : Algebra.FiniteType A Γ(X, U.1) := hφ
+  let _ : Algebra A Γ(X, U.val) := φ.toAlgebra
+  have hfin : Algebra.FiniteType A Γ(X, U.val) := hφ
   obtain ⟨_, L, hL⟩ := Dualizing.exists_isDualizingComplex_of_isEssentiallyOfFiniteType
-    (B := Γ(X, U.1)) ⟨Γ(X, U.1), inferInstance, inferInstance, hfin, ⊥,
-      Algebra.id Γ(X, U.1), IsScalarTower.right, IsLocalization.self bot_le⟩ K hK
+    (B := Γ(X, U.val)) ⟨Γ(X, U.val), inferInstance, inferInstance, hfin, ⊥,
+      Algebra.id Γ(X, U.val), IsScalarTower.right, IsLocalization.self bot_le⟩ K hK
   exact ⟨L, hL⟩
 
 /-! ### Faltings' criterion over a scheme which locally has a dualizing complex -/
@@ -268,7 +268,7 @@ public theorem isCoherent_pushforward_of_locallyHasDualizingComplex {U X : Schem
 private theorem image_notMem_of_hV {X : Scheme.{u}} {T : Set X} {V : X.Opens}
     (hV : (V : Set X) = Tᶜ) (x : V) : V.ι.base x ∉ T := by
   rw [← Set.mem_compl_iff, ← hV]
-  exact x.2
+  exact x.property
 
 /-- A point outside the range of `V.ι`, where `V` has complement `T`, lies in `T`. -/
 private theorem mem_of_notMem_range_ι {X : Scheme.{u}} {T : Set X} {V : X.Opens}
@@ -398,10 +398,6 @@ No hypothesis about extensions or colimits is left: the module is the single pus
 `AlgebraicGeometry.isStabilizedOpenExtension_unit` and coherent by
 `isCoherent_pushforward_restrict_depthOneQuotient`.  The two
 hypotheses are the source's, and both are necessary.  See the module documentation. -/
-@[stacks 0EI3 "existence along a closed subset, with no hypothesis about extensions or \
-colimits, and at the source's hypotheses: the dualizing hypothesis and the depth hypothesis on \
-immediate specializations, nothing else, the coherence of the single pushforward coming from \
-the source's Faltings criterion Tag 0EFD"]
 public theorem exists_isDepthTwoExtension_of_locallyHasDualizingComplex
     (X : Scheme.{u}) [IsNoetherian X] (T : Set X) (V : X.Opens) (hV : (V : Set X) = Tᶜ)
     (F : X.Modules) [F.IsCoherent]

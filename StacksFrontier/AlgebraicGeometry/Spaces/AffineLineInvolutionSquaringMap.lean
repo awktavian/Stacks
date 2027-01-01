@@ -184,7 +184,7 @@ theorem pointsYonedaIso_inv_comp_whiskerLeft {C : Type v} [Category.{u} C] {S : 
     (pointsYonedaIso F V).inv ≫ F.op.whiskerLeft (yoneda.map g) =
       yoneda.map (F.preimage g) ≫ (pointsYonedaIso F W).inv := by
   ext X h
-  show F.map h ≫ g = F.map (h ≫ F.preimage g)
+  change F.map h ≫ g = F.map (h ≫ F.preimage g)
   rw [F.map_comp, F.map_preimage]
 
 end AlgebraicGeometry.Space

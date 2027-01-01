@@ -207,7 +207,7 @@ theorem span_eq_top_of_generatesLocally [A.IsQuasicoherent] [N.IsQuasicoherent]
           = (b : ↥(AlgebraSheaf.sections A U)) • a' i :=
       fun i => RingHom.mem_range.mp (hb i)
     choose c hc using hb'
-    obtain ⟨m, hm⟩ := b.2
+    obtain ⟨m, hm⟩ := b.property
     have hcc : ∀ i, (A.right.obj.map (homOfLE (X.basicOpen_le g)).op).hom (c i)
         = (A.right.obj.map (homOfLE (X.basicOpen_le g)).op).hom
             (b : ↥(AlgebraSheaf.sections A U)) * a' i :=
@@ -220,7 +220,7 @@ theorem span_eq_top_of_generatesLocally [A.IsQuasicoherent] [N.IsQuasicoherent]
     obtain ⟨d, hd⟩ := IsLocalizedModule.exists_of_eq (S := Submonoid.powers g)
       (f := restrictₗ (baseModule A N) (X.basicOpen_le g))
       (key.trans (map_zero (restrictₗ (baseModule A N) (X.basicOpen_le g))).symm)
-    obtain ⟨k, hk⟩ := d.2
+    obtain ⟨k, hk⟩ := d.property
     have hzero : (A.hom.hom.app (op U)).hom (d : Γ(X, U)) •
         ((b : ↥(AlgebraSheaf.sections A U)) • t - ∑ i, c i • s i) = 0 :=
       hd.trans (smul_zero _)
@@ -261,11 +261,11 @@ theorem exists_affineCover_module_finite [A.IsQuasicoherent] [N.IsQuasicoherent]
       (J := Opens.grothendieckTopology ↥X) (M := N.val)
   have hcov₀' : IsOpenCover W₀ := (Opens.coversTop_iff _ W₀).mp hcov₀
   refine ⟨_, _, X.isBasis_affineOpens.isOpenCover_mem_and_le hcov₀',
-    fun p => p.2.1, fun p => ?_⟩
-  obtain ⟨n, s, hs⟩ := hgen p.1.2
-  exact module_finite_sections_of_generatesLocally A N p.2.1
-    (fun i => N.val.restrictₛₗ (homOfLE p.2.2).op (s i))
-    (Stacks.SheafOfModules.generatesLocally_restrict (homOfLE p.2.2) hs)
+    fun p => p.property.1, fun p => ?_⟩
+  obtain ⟨n, s, hs⟩ := hgen p.val.2
+  exact module_finite_sections_of_generatesLocally A N p.property.1
+    (fun i => N.val.restrictₛₗ (homOfLE p.property.2).op (s i))
+    (Stacks.SheafOfModules.generatesLocally_restrict (homOfLE p.property.2) hs)
 
 end Stacks.AlgebraicGeometry.QcohOverAlgebra
 

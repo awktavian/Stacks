@@ -215,7 +215,7 @@ private lemma lift_injective_fiber_points_to_open {X S : Scheme.{u}} (f : X ⟶ 
   let e : pullback (pullback.snd g f) W.ι ≅ pullback g (W.ι ≫ f) :=
     pullbackLeftPullbackSndIso g f W.ι
   have hj (i : Fin n) : x i ∈ Set.range j.base := by
-    show x i ∈ Set.range (pullback.fst (pullback.snd g f) W.ι).base
+    change x i ∈ Set.range (pullback.fst (pullback.snd g f) W.ι).base
     rw [IsOpenImmersion.range_pullbackFst, Scheme.Opens.opensRange_ι]
     exact hW i
   have hz (i : Fin n) : j ((hj i).choose) = x i := (hj i).choose_spec
@@ -231,7 +231,7 @@ private lemma exists_compact_open_rank_ge_of_nonfinite_fiber {X S : Scheme.{u}} 
     [QuasiSeparatedSpace S] (k : Type u) [Field k] (g : Spec (.of k) ⟶ S)
     (hnot : ¬ IsFinite (pullback.fst g f)) (d : ℕ) :
     ∃ W : {W : X.Opens // QuasiCompact (W.ι ≫ f)}, ∃ r : ℕ, d ≤ r ∧
-      IsFiniteLocallyFreeOfRank (pullback.fst g (W.1.ι ≫ f)) r := by
+      IsFiniteLocallyFreeOfRank (pullback.fst g (W.val.ι ≫ f)) r := by
   classical
   let : Infinite (pullback g f : Scheme.{u}) :=
     infinite_fiber_points_of_not_isFinite f k g hnot
@@ -264,15 +264,15 @@ private lemma finite_fiber_points {X S : Scheme.{u}} (f : X ⟶ S) (k : Type u) 
 quasi-compact open subscheme of the source lying above that affine open. -/
 private lemma exists_compact_open_containing_finite_fiber {X S : Scheme.{u}} (f : X ⟶ S)
     (k : Type u) [Field k] (g : Spec (.of k) ⟶ S) [IsFinite (pullback.fst g f)]
-    (U : S.affineOpens) (hgU : g (default : Spec (.of k)) ∈ U.1) :
-    ∃ W : X.Opens, IsCompact (W : Set X) ∧ W ≤ f ⁻¹ᵁ U.1 ∧
+    (U : S.affineOpens) (hgU : g (default : Spec (.of k)) ∈ U.val) :
+    ∃ W : X.Opens, IsCompact (W : Set X) ∧ W ≤ f ⁻¹ᵁ U.val ∧
       Set.range (pullback.snd g f).base ⊆ W := by
   let : Finite (pullback g f : Scheme.{u}) := finite_fiber_points f k g
-  have hAU : Set.range (pullback.snd g f).base ⊆ (f ⁻¹ᵁ U.1 : Set X) := by
+  have hAU : Set.range (pullback.snd g f).base ⊆ (f ⁻¹ᵁ U.val : Set X) := by
     rintro _ ⟨p, rfl⟩
     have h : f ((pullback.snd g f) p) = g ((pullback.fst g f) p) :=
       congrArg (fun q : pullback g f ⟶ S => q.base p) (pullback.condition (f := g) (g := f)).symm
-    show f ((pullback.snd g f) p) ∈ (U.1 : Set S)
+    change f ((pullback.snd g f) p) ∈ (U.val : Set S)
     rw [h, congrArg g.base
       (Subsingleton.elim ((pullback.fst g f) p) (default : Spec (.of k)))]
     exact hgU
@@ -302,7 +302,7 @@ private lemma exists_compact_open_of_finite_fiber_rank {X S : Scheme.{u}}
     [QuasiSeparatedSpace S] (f : X ⟶ S) (k : Type u) [Field k] (g : Spec (.of k) ⟶ S)
     [IsFinite (pullback.fst g f)] (r : ℕ) (hr : IsFiniteLocallyFreeOfRank (pullback.fst g f) r) :
     ∃ W : {W : X.Opens // QuasiCompact (W.ι ≫ f)},
-      IsFiniteLocallyFreeOfRank (pullback.fst g (W.1.ι ≫ f)) r := by
+      IsFiniteLocallyFreeOfRank (pullback.fst g (W.val.ι ≫ f)) r := by
   obtain ⟨V, hV, hgV, -⟩ := exists_isAffineOpen_mem_and_subset
     (show g (default : Spec (.of k)) ∈ (⊤ : S.Opens) by trivial)
   obtain ⟨W, hcompact, -, hW⟩ := exists_compact_open_containing_finite_fiber f k g ⟨V, hV⟩ hgV
@@ -336,7 +336,7 @@ private lemma exists_antitone_opens_detecting_compact_open_restrictions {X S : S
         ∀ (d : ℕ) (k : Type u) [Field k] (g : Spec (.of k) ⟶ S),
           (∃ h : Spec (.of k) ⟶ (U d).toScheme, h ≫ (U d).ι = g) ↔
             ∃ W : {W : X.Opens // QuasiCompact (W.ι ≫ f)}, ∃ r : ℕ, d ≤ r ∧
-              IsFiniteLocallyFreeOfRank (pullback.fst g (W.1.ι ≫ f)) r := by
+              IsFiniteLocallyFreeOfRank (pullback.fst g (W.val.ι ≫ f)) r := by
   classical
   let J := {W : X.Opens // QuasiCompact (W.ι ≫ f)}
   have hbot : QuasiCompact ((⊥ : X.Opens).ι ≫ f) := by
@@ -347,16 +347,16 @@ private lemma exists_antitone_opens_detecting_compact_open_restrictions {X S : S
     exact False.elim x.property
   let j₀ : J := ⟨⊥, hbot⟩
   let V (j : J) : ℕ → S.Opens := by
-    let : QuasiCompact (j.1.ι ≫ f) := j.2
-    exact (exists_antitone_opens_of_quasiCompact_of_isAffine (j.1.ι ≫ f)).choose
+    let : QuasiCompact (j.val.ι ≫ f) := j.property
+    exact (exists_antitone_opens_of_quasiCompact_of_isAffine (j.val.ι ≫ f)).choose
   have hV (j : J) : V j 0 = ⊤ ∧ Antitone (V j) ∧
       ∀ (d : ℕ) (k : Type u) [Field k] (g : Spec (.of k) ⟶ S),
         (∃ h : Spec (.of k) ⟶ (V j d).toScheme, h ≫ (V j d).ι = g) ↔
-          (¬ IsFinite (pullback.fst g (j.1.ι ≫ f)) ∨
+          (¬ IsFinite (pullback.fst g (j.val.ι ≫ f)) ∨
             ∃ r : ℕ, d ≤ r ∧
-              IsFiniteLocallyFreeOfRank (pullback.fst g (j.1.ι ≫ f)) r) := by
-    let : QuasiCompact (j.1.ι ≫ f) := j.2
-    exact (exists_antitone_opens_of_quasiCompact_of_isAffine (j.1.ι ≫ f)).choose_spec
+              IsFiniteLocallyFreeOfRank (pullback.fst g (j.val.ι ≫ f)) r) := by
+    let : QuasiCompact (j.val.ι ≫ f) := j.property
+    exact (exists_antitone_opens_of_quasiCompact_of_isAffine (j.val.ι ≫ f)).choose_spec
   refine ⟨fun d => ⨆ j : J, V j d, ?_, ?_, ?_⟩
   · refine le_antisymm le_top ?_
     calc (⊤ : S.Opens) = V j₀ 0 := (hV j₀).1.symm
@@ -368,7 +368,7 @@ private lemma exists_antitone_opens_detecting_compact_open_restrictions {X S : S
     constructor
     · rintro ⟨j, hj⟩
       have hr := ((hV j).2.2 d k g).mp ((factors_through_open_iff_mem k g (V j d)).mpr hj)
-      let : QuasiCompact (j.1.ι ≫ f) := j.2
+      let : QuasiCompact (j.val.ι ≫ f) := j.property
       exact ⟨j, hr.resolve_left fun h => h (IsFinite.of_locallyQuasiFinite _)⟩
     · rintro ⟨j, r, hdr, hr⟩
       exact ⟨j, (factors_through_open_iff_mem k g (V j d)).mp
@@ -392,9 +392,9 @@ private lemma exists_antitone_opens_of_isAffine {X S : Scheme.{u}} (f : X ⟶ S)
     by_cases hfinite : IsFinite (pullback.fst g f)
     · let : IsFinite (pullback.fst g f) := hfinite
       obtain ⟨r, hr⟩ := exists_rank_of_isFinite_over_field k (pullback.fst g f)
-      let : QuasiCompact (W.1.ι ≫ f) := W.2
-      have : IsFinite (pullback.fst g (W.1.ι ≫ f)) := IsFinite.of_locallyQuasiFinite _
-      exact Or.inr ⟨r, hds.trans (rank_le_of_open_fiber f k g W.1 r s hr hs), hr⟩
+      let : QuasiCompact (W.val.ι ≫ f) := W.property
+      have : IsFinite (pullback.fst g (W.val.ι ≫ f)) := IsFinite.of_locallyQuasiFinite _
+      exact Or.inr ⟨r, hds.trans (rank_le_of_open_fiber f k g W.val r s hr hs), hr⟩
     · exact Or.inl hfinite
   · rintro (hnot | ⟨r, hdr, hr⟩)
     · exact exists_compact_open_rank_ge_of_nonfinite_fiber f k g hnot d
@@ -449,38 +449,39 @@ public theorem exists_antitone_opens_iff_fiber_degree_ge {X S : Scheme.{u}} (f :
             (¬ IsFinite (pullback.fst g f) ∨
               ∃ r : ℕ, d ≤ r ∧ IsFiniteLocallyFreeOfRank (pullback.fst g f) r) := by
   classical
-  let V (j : S.affineOpens) : ℕ → j.1.toScheme.Opens := by
-    have : IsAffine j.1.toScheme := j.2
-    exact (exists_antitone_opens_of_isAffine (pullback.fst j.1.ι f)).choose
+  let V (j : S.affineOpens) : ℕ → j.val.toScheme.Opens := by
+    have : IsAffine j.val.toScheme := j.property
+    exact (exists_antitone_opens_of_isAffine (pullback.fst j.val.ι f)).choose
   have hV (j : S.affineOpens) : V j 0 = ⊤ ∧ Antitone (V j) ∧
-      ∀ (d : ℕ) (k : Type u) [Field k] (g : Spec (.of k) ⟶ j.1.toScheme),
+      ∀ (d : ℕ) (k : Type u) [Field k] (g : Spec (.of k) ⟶ j.val.toScheme),
         (∃ h : Spec (.of k) ⟶ (V j d).toScheme, h ≫ (V j d).ι = g) ↔
-          (¬ IsFinite (pullback.fst g (pullback.fst j.1.ι f)) ∨
+          (¬ IsFinite (pullback.fst g (pullback.fst j.val.ι f)) ∨
             ∃ r : ℕ, d ≤ r ∧
-              IsFiniteLocallyFreeOfRank (pullback.fst g (pullback.fst j.1.ι f)) r) := by
-    have : IsAffine j.1.toScheme := j.2
-    exact (exists_antitone_opens_of_isAffine (pullback.fst j.1.ι f)).choose_spec
-  refine ⟨fun d => ⨆ j : S.affineOpens, j.1.ι ''ᵁ V j d, ?_, ?_, ?_⟩
+              IsFiniteLocallyFreeOfRank (pullback.fst g (pullback.fst j.val.ι f)) r) := by
+    have : IsAffine j.val.toScheme := j.property
+    exact (exists_antitone_opens_of_isAffine (pullback.fst j.val.ι f)).choose_spec
+  refine ⟨fun d => ⨆ j : S.affineOpens, j.val.ι ''ᵁ V j d, ?_, ?_, ?_⟩
   · refine le_antisymm le_top ?_
     rw [← iSup_affineOpens_eq_top S]
     refine iSup_le fun j => ?_
-    calc (j.1 : S.Opens) = j.1.ι ''ᵁ ⊤ := j.1.ι_image_top.symm
-      _ = j.1.ι ''ᵁ V j 0 := by rw [(hV j).1]
-      _ ≤ ⨆ j : S.affineOpens, j.1.ι ''ᵁ V j 0 :=
-          le_iSup (fun j : S.affineOpens => j.1.ι ''ᵁ V j 0) j
-  · exact fun a b hab => iSup_le fun j => le_iSup_of_le j (j.1.ι.image_mono ((hV j).2.1 hab))
+    calc (j.val : S.Opens) = j.val.ι ''ᵁ ⊤ := j.val.ι_image_top.symm
+      _ = j.val.ι ''ᵁ V j 0 := by rw [(hV j).1]
+      _ ≤ ⨆ j : S.affineOpens, j.val.ι ''ᵁ V j 0 :=
+          le_iSup (fun j : S.affineOpens => j.val.ι ''ᵁ V j 0) j
+  · exact fun a b hab => iSup_le fun j => le_iSup_of_le j (j.val.ι.image_mono ((hV j).2.1 hab))
   · intro d k _ g
     rw [factors_through_open_iff_mem]
     simp only [TopologicalSpace.Opens.mem_iSup]
     constructor
     · rintro ⟨j, hj⟩
-      obtain ⟨g', hgg'⟩ := (factors_through_open_iff_mem k g j.1).mpr (j.1.ι_image_le (V j d) hj)
-      have hpoint : j.1.ι (g' (default : Spec (.of k))) = g (default : Spec (.of k)) := by
+      obtain ⟨g', hgg'⟩ := (factors_through_open_iff_mem k g j.val).mpr (j.val.ι_image_le
+          (V j d) hj)
+      have hpoint : j.val.ι (g' (default : Spec (.of k))) = g (default : Spec (.of k)) := by
         rw [← hgg']; rfl
       rw [← hpoint] at hj
       have hlocal := ((hV j).2.2 d k g').mp
-        ((factors_through_open_iff_mem k g' (V j d)).mpr (j.1.mem_ι_image_iff.mp hj))
-      exact hgg' ▸ (fiber_degree_ge_iff_base_open f j.1 k g' d).mp hlocal
+        ((factors_through_open_iff_mem k g' (V j d)).mpr (j.val.mem_ι_image_iff.mp hj))
+      exact hgg' ▸ (fiber_degree_ge_iff_base_open f j.val k g' d).mp hlocal
     · intro hglobal
       obtain ⟨W, hW, hgW, -⟩ := exists_isAffineOpen_mem_and_subset
         (show g (default : Spec (.of k)) ∈ (⊤ : S.Opens) by trivial)

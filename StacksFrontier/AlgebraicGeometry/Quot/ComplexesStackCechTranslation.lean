@@ -34,11 +34,16 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DLH](https://stacks.math.columbia.edu/tag/0DLH)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -136,16 +141,17 @@ quasi-coherent is quasi-coherent. Every étale chart of `V` is covered by its ba
 pieces (`AlgebraicGeometry.Space.ofArrows_counit_mem_topology_of_isPullback_cofan`), and global
 presentations over the charts of a piece are global presentations over the composite charts of
 `V` (`AlgebraicGeometry.Space.hasGlobalPresentation_over_postcomp_iff`). -/
-theorem isQuasicoherentOnSite_of_isPullback_cofan (M : Modules.{u, u} B S hS V.1 V.2)
+theorem isQuasicoherentOnSite_of_isPullback_cofan (M : Modules.{u, u} B S hS V.obj V.property)
     (h : ∀ k, ((etaleModulePullback B S hS (j k)
       (isEtale_hom_of_isPullback_cofan hW hsq k)).obj M).IsQuasicoherentOnSite) :
     M.IsQuasicoherentOnSite := by
   have hj := isEtale_hom_of_isPullback_cofan hW hsq
   have hrep := fun k => relativelyRepresentable_hom_of_isPullback_cofan hsq k
   refine (Stacks.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_hasGlobalPresentation
-    M).2 ⟨{Z : (smallEtaleRingedSite B S hS V.1 V.2).C // (M.over Z).HasGlobalPresentation},
-      fun z => z.1, fun W => ?_, fun z => z.2⟩
-  refine (smallEtaleRingedSite B S hS V.1 V.2).J.transitive
+    M).2 ⟨{Z : (smallEtaleRingedSite B S hS V.obj V.property).C // (M.over
+        Z).HasGlobalPresentation},
+      fun z => z.val, fun W => ?_, fun z => z.property⟩
+  refine (smallEtaleRingedSite B S hS V.obj V.property).J.transitive
     (ofArrows_counit_mem_topology_of_isPullback_cofan hW hsq hj hrep W) _ ?_
   intro W' p hp
   obtain ⟨_, a, _, ⟨k⟩, rfl⟩ := hp
@@ -155,16 +161,16 @@ theorem isQuasicoherentOnSite_of_isPullback_cofan (M : Modules.{u, u} B S hS V.1
     hcov₁
   have hle : Sieve.functorPushforward (ringedSitePostcomp B S hS (j k) (hj k))
       (Sieve.ofArrows V₁ q₁) ≤
-      Sieve.ofObjects (fun z : {Z : (smallEtaleRingedSite B S hS V.1 V.2).C //
-        (M.over Z).HasGlobalPresentation} => z.1)
+      Sieve.ofObjects (fun z : {Z : (smallEtaleRingedSite B S hS V.obj V.property).C //
+        (M.over Z).HasGlobalPresentation} => z.val)
         ((ringedSitePostcomp B S hS (j k) (hj k)).obj Vk) := by
     rintro T r ⟨Z₀, r₀, q, hr₀, rfl⟩
     obtain ⟨i, b, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hr₀
     exact ⟨⟨_, (hasGlobalPresentation_over_postcomp_iff B S hS (j k) (hj k) M (V₁ i)).1
       (hpres₁ i)⟩, ⟨q ≫ (ringedSitePostcomp B S hS (j k) (hj k)).map b⟩⟩
-  have hobj := (smallEtaleRingedSite B S hS V.1 V.2).J.superset_covering hle hpush
-  have hα := (smallEtaleRingedSite B S hS V.1 V.2).J.pullback_stable a hobj
-  refine (smallEtaleRingedSite B S hS V.1 V.2).J.superset_covering ?_ hα
+  have hobj := (smallEtaleRingedSite B S hS V.obj V.property).J.superset_covering hle hpush
+  have hα := (smallEtaleRingedSite B S hS V.obj V.property).J.pullback_stable a hobj
+  refine (smallEtaleRingedSite B S hS V.obj V.property).J.superset_covering ?_ hα
   intro T b hb
   exact hb
 
@@ -172,10 +178,11 @@ include hW hsq in
 /-- **Quasi-coherent cohomology on an algebraic space over a disjoint union of schemes is
 checked on the pieces.** -/
 theorem isSmallEtaleQuasicoherent_of_isPullback_cofan (K : derivedModules B S hS V)
-    (h : ∀ k (n : ℤ), ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (V' k).1 (V' k).2)
+    (h : ∀ k (n : ℤ),
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (V' k).obj (V' k).property)
       n).obj (((smallEtaleDerivedPullbackData B S hS).pull (j k)).obj K)).IsQuasicoherentOnSite)
     (n : ℤ) :
-    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS V.1 V.2) n).obj
+    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS V.obj V.property) n).obj
       K).IsQuasicoherentOnSite := by
   have hj := isEtale_hom_of_isPullback_cofan hW hsq
   have := fun k => hasDerivedModulePullbacks B S hS (j k)

@@ -137,9 +137,9 @@ the corresponding statement in `ZMod 8`. -/
 theorem mem_span_two_of_four_mul_eq_zero_coeff {a : Polynomial (ZMod 8)} (h : 4 * a = 0) :
     a ∈ Ideal.span {(2 : Polynomial (ZMod 8))} := by
   rw [← ker_redCoeff, RingHom.mem_ker]
-  refine Polynomial.ext fun n => ?_
+  ext n
   have hc : 4 * a.coeff n = 0 := by
-    have := congrArg (fun p => Polynomial.coeff p n) h
+    have := congrArg (fun p : Polynomial (ZMod 8) => p.coeff n) h
     simpa [show (4 : Polynomial (ZMod 8)) = Polynomial.C 4 from (map_ofNat _ 4).symm,
       Polynomial.coeff_C_mul] using this
   rw [redCoeff, Polynomial.coe_mapRingHom, Polynomial.coeff_map, Polynomial.coeff_zero]
@@ -238,9 +238,9 @@ theorem eq_zero_of_ncwFromY_add {a b : Polynomial (ZMod 8)}
   rw [AdjoinRoot.mk_eq_zero] at h1
   by_cases hz : Polynomial.C a + Polynomial.C b * Polynomial.X = 0
   · refine ⟨?_, ?_⟩
-    · have := congrArg (fun p => Polynomial.coeff p 0) hz
+    · have := congrArg (fun p : Polynomial (Polynomial (ZMod 8)) => p.coeff 0) hz
       simpa using this
-    · have := congrArg (fun p => Polynomial.coeff p 1) hz
+    · have := congrArg (fun p : Polynomial (Polynomial (ZMod 8)) => p.coeff 1) hz
       simpa using this
   · exfalso
     have hle := ncwPoly_monic.natDegree_le_of_dvd hz h1
@@ -285,7 +285,7 @@ private theorem ncwFromY_C_ne_zero {c : ZMod 8} (hc : c ≠ 0) : ncwFromY (Polyn
   have h0 : ncwFromY (Polynomial.C c) + ncwFromY 0 * ncwZ = 0 := by
     rw [map_zero, zero_mul, add_zero]
     exact h
-  have := congrArg (fun p => Polynomial.coeff p 0) (eq_zero_of_ncwFromY_add h0).1
+  have := congrArg (fun p : Polynomial (ZMod 8) => p.coeff 0) (eq_zero_of_ncwFromY_add h0).1
   simp only [Polynomial.coeff_C_zero, Polynomial.coeff_zero] at this
   exact hc this
 
@@ -313,7 +313,7 @@ instance : Nontrivial NCW :=
 
 /-- `NCW` is a Noetherian ring. -/
 theorem isNoetherianRing_NCW : IsNoetherianRing NCW := by
-  show IsNoetherianRing (Polynomial (Polynomial (ZMod 8)) ⧸ Ideal.span {ncwPoly})
+  change IsNoetherianRing (Polynomial (Polynomial (ZMod 8)) ⧸ Ideal.span {ncwPoly})
   infer_instance
 
 /-! ### The reduction to the nodal cubic -/

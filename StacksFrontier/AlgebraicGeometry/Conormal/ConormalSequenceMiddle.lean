@@ -113,9 +113,9 @@ theorem exact_mapCotangent_comap {R S : Type*} [CommRing R] [CommRing S] [Algebr
     exact key _ hzJ
   · obtain ⟨y, rfl⟩ := hx
     obtain ⟨a, rfl⟩ := (RingHom.ker (algebraMap R S)).toCotangent_surjective y
-    refine Submodule.mem_map.mpr ⟨⟨(a : R), hJI a.2⟩, ?_, ?_⟩
-    · exact Submodule.mem_comap.mpr (Submodule.mem_inf.mpr ⟨a.2, hJI a.2⟩)
-    · exact (key _ a.2).symm
+    refine Submodule.mem_map.mpr ⟨⟨(a : R), hJI a.property⟩, ?_, ?_⟩
+    · exact Submodule.mem_comap.mpr (Submodule.mem_inf.mpr ⟨a.property, hJI a.property⟩)
+    · exact (key _ a.property).symm
 
 end Stacks.Conormal
 
@@ -199,7 +199,7 @@ theorem iso_hom_inv_apply {R : Type u} [Ring R] {M N : ModuleCat.{u} R} (A : M �
 immersion is an embedding, so its underlying map is inducing. -/
 theorem exists_preimage_eq (f : Z ⟶ X) [IsImmersion f] (O : Z.Opens) :
     ∃ V : X.Opens, f ⁻¹ᵁ V = O := by
-  obtain ⟨t, ht, hts⟩ := (f.isEmbedding.isInducing.isOpen_iff (s := (O : Set Z))).mp O.2
+  obtain ⟨t, ht, hts⟩ := (f.isEmbedding.isInducing.isOpen_iff (s := (O : Set Z))).mp O.is_open'
   exact ⟨⟨t, ht⟩, TopologicalSpace.Opens.ext hts⟩
 
 /-! ### Affine models over an open inside the coborder -/
@@ -286,7 +286,7 @@ theorem idealY_le_idealZ (C : ConormalChart i j) : C.idealY ≤ C.idealZ := by
 
 /-- The restriction to `Y ∩ V` of a function vanishing on `Z ∩ V` vanishes on `Z ∩ V`. -/
 theorem map_mem_idealZY (C : ConormalChart i j) (c : C.idealZ) :
-    (j.app C.V).hom (c : Γ(X, C.V)) ∈ C.idealZY := c.2
+    (j.app C.V).hom (c : Γ(X, C.V)) ∈ C.idealZY := c.property
 
 /-- The identification of [Stacks Project, Tag 01R3] part (2) of the conormal sections of `j`
 over the chart with `K/K²`. -/
@@ -361,17 +361,17 @@ theorem ConormalChart.leftMap_toCotangent {i : Z ⟶ Y} {j : Y ⟶ X} [IsImmersi
           (conormalLeftMap i j)).val.app (op (j ⁻¹ᵁ C.V))
         (C.isoY.inv.hom (C.idealY.toCotangent k)) =
       C.isoZ.inv.hom
-        (C.idealZ.toCotangent ⟨(k : Γ(X, C.V)), C.idealY_le_idealZ k.2⟩) := by
+        (C.idealZ.toCotangent ⟨(k : Γ(X, C.V)), C.idealY_le_idealZ k.property⟩) := by
   have hId : Scheme.Hom.appLE (𝟙 X) C.V C.V (by simp) = 𝟙 Γ(X, C.V) := by
     have e : C.V ≤ (𝟙 X) ⁻¹ᵁ C.V := by simp
-    show Scheme.Hom.app (𝟙 X) C.V ≫ X.presheaf.map (homOfLE e).op = _
+    change Scheme.Hom.app (𝟙 X) C.V ≫ X.presheaf.map (homOfLE e).op = _
     rw [Scheme.Hom.id_app]
-    show 𝟙 Γ(X, C.V) ≫ X.presheaf.map (𝟙 C.V).op = _
+    change 𝟙 Γ(X, C.V) ≫ X.presheaf.map (𝟙 C.V).op = _
     simp
   have h := isInducedConormalSheafMap_immersionConormalSheafMap (i ≫ j) j i (𝟙 X)
     (show (i ≫ j) ≫ 𝟙 X = i ≫ j by rw [Category.comp_id])
     C.V C.hV C.V C.hV (by simp) C.idealZ C.idealY C.eZ C.heZ C.eY C.heY k
-    ⟨(k : Γ(X, C.V)), C.idealY_le_idealZ k.2⟩ (by rw [hId]; rfl)
+    ⟨(k : Γ(X, C.V)), C.idealY_le_idealZ k.property⟩ (by rw [hId]; rfl)
   exact (val_map_self_apply (conormalSheaf (i ≫ j).liftCoborder.toLRSHom.toShHom) _ _).symm.trans h
 
 /-- **The left-hand map on an affine generator, through the adjunction unit.** This is
@@ -384,7 +384,7 @@ theorem ConormalChart.leftMap_unit_toCotangent {i : Z ⟶ Y} {j : Y ⟶ X} [IsIm
             (conormalSheaf j.liftCoborder.toLRSHom.toShHom)).val.app (op (j ⁻¹ᵁ C.V))
           (C.isoY.inv.hom (C.idealY.toCotangent k))) =
       C.isoZ.inv.hom
-        (C.idealZ.toCotangent ⟨(k : Γ(X, C.V)), C.idealY_le_idealZ k.2⟩) := by
+        (C.idealZ.toCotangent ⟨(k : Γ(X, C.V)), C.idealY_le_idealZ k.property⟩) := by
   have h := C.leftMap_toCotangent k
   rw [Adjunction.homEquiv_unit] at h
   exact h

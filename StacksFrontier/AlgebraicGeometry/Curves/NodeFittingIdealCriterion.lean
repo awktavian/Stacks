@@ -40,7 +40,8 @@ relation between the power-series model and the local ring at `x`.
 A presentation of the chart whose generators lie in the prime of `x` forces the residue field at
 `x` to be `K`: this is the rational-point case of the tag, and is the case in which the Jacobian
 condition of Tag 0C4C may be read in the power-series model. It is the only hypothesis on the
-presentation: nothing is assumed about where the Jacobian minors lie, neither that the `(n - 1)`-minors lie
+presentation: nothing is assumed about where the Jacobian minors lie, neither that the
+`(n - 1)`-minors lie
 in the ideal of variables upstairs nor that they lie in the prime of the point downstairs. Such
 assumptions would be no restriction, because a minor
 outside the prime is a unit in `𝒪_{X,x}` and makes the Fitting-ideal condition fail on both
@@ -71,23 +72,24 @@ isomorphism onto a field. For a presentation of `A` over `R` whose generators li
 `𝒪_{X,x}` exactly when `𝒪_{X,x}` carries a nodal quadratic relation on its cotangent space. -/
 theorem stalk_fittingIdeal_eq_maximalIdeal_iff_hasNodalQuadraticRelation
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (x : X)
-    (U : X.affineOpens) (hxU : x ∈ U.1) (hx : IsClosed ({x} : Set X))
+    (U : X.affineOpens) (hxU : x ∈ U.val) (hx : IsClosed ({x} : Set X))
     {V : S.Opens} (hV : IsAffineOpen V) (hUV : (U : X.Opens) ≤ f ⁻¹ᵁ V)
     [IsNoetherianRing Γ(S, V)] (K : Type u) [Field K] (e : Γ(S, V) ≃+* K) :
     letI := Stacks.Smooth.algebraAppLE f hUV
-    ∀ {n m : ℕ} (P : Algebra.Presentation Γ(S, V) Γ(X, U.1) (Fin n) (Fin m))
-      (_hv : ∀ i, P.val i ∈ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal),
+    ∀ {n m : ℕ} (P : Algebra.Presentation Γ(S, V) Γ(X, U.val) (Fin n) (Fin m))
+      (_hv : ∀ i, P.val i ∈ (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal),
       (IdealSheafData.stalk (fittingIdeal (Scheme.Hom.relativeDifferentials f) (1 : ℤ)) x =
           maximalIdeal (X.presheaf.stalk x) ↔
         HasNodalQuadraticRelation (X.presheaf.stalk x)) := by
   let := Stacks.Smooth.algebraAppLE f hUV
   intro n m P hv
-  have hmax : ((U.2.primeIdealOf ⟨x, hxU⟩).asIdeal).IsMaximal :=
-    U.2.primeIdealOf_isMaximal_of_isClosed ⟨x, hxU⟩ hx
+  have hmax : ((U.property.primeIdealOf ⟨x, hxU⟩).asIdeal).IsMaximal :=
+    U.property.primeIdealOf_isMaximal_of_isClosed ⟨x, hxU⟩ hx
   have hJ : Ideal.span (Set.range fun j =>
         MvPolynomial.map (e : Γ(S, V) →+* K) (P.relation j)) ≤
       MvPolynomial.idealOfVars (Fin n) K :=
-    span_range_map_relation_le_idealOfVars K e P (p := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) hv
+    span_range_map_relation_le_idealOfVars K e P (p :=
+        (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) hv
   have : Nontrivial (MvPowerSeries (Fin n) K ⧸
       (Ideal.span (Set.range fun j =>
         MvPolynomial.map (e : Γ(S, V) →+* K) (P.relation j))).map
@@ -98,9 +100,9 @@ theorem stalk_fittingIdeal_eq_maximalIdeal_iff_hasNodalQuadraticRelation
         MvPolynomial.map (e : Γ(S, V) →+* K) (P.relation j))).map
         (MvPolynomial.coeToMvPowerSeries.ringHom (σ := Fin n) (R := K))) :=
     IsLocalRing.of_surjective' (Ideal.Quotient.mk _) Ideal.Quotient.mk_surjective
-  let := TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨x, hxU⟩ : U.1)
+  let := TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨x, hxU⟩ : U.val)
   have hloc : IsLocalization.AtPrime (X.presheaf.stalk x)
-      (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal := U.2.isLocalization_stalk ⟨x, hxU⟩
+      (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal := U.property.isLocalization_stalk ⟨x, hxU⟩
   have hspan : Ideal.span (Set.range fun j =>
         ((MvPolynomial.map (e : Γ(S, V) →+* K) (P.relation j) : MvPowerSeries (Fin n) K))) =
       (Ideal.span (Set.range fun j =>
@@ -118,7 +120,7 @@ theorem stalk_fittingIdeal_eq_maximalIdeal_iff_hasNodalQuadraticRelation
         (fun j => ((MvPolynomial.map (e : Γ(S, V) →+* K) (P.relation j) :
           MvPowerSeries (Fin n) K))) hspan).trans
       (hasNodalQuadraticRelation_atPrime_iff_powerSeriesModel K e P
-        (p := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) hv (X.presheaf.stalk x)).symm)
+        (p := (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) hv (X.presheaf.stalk x)).symm)
 
 /-- **Conditions (2) and (4) of Tag 0C4D are equivalent.** The local ring at a closed point `x`
 is a nodal algebra over a base field `k` exactly when its residue field is separable over `k`, it
@@ -134,15 +136,15 @@ beyond the `k`-algebra structure on `𝒪_{X,x}`, which is an argument. -/
 presentation centred there"]
 theorem isNodalAlgebra_stalk_iff_isReduced_and_stalk_fittingIdeal_eq_maximalIdeal
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (x : X)
-    (U : X.affineOpens) (hxU : x ∈ U.1) (hx : IsClosed ({x} : Set X))
+    (U : X.affineOpens) (hxU : x ∈ U.val) (hx : IsClosed ({x} : Set X))
     {V : S.Opens} (hV : IsAffineOpen V) (hUV : (U : X.Opens) ≤ f ⁻¹ᵁ V)
     [IsNoetherianRing Γ(S, V)] (K : Type u) [Field K] (e : Γ(S, V) ≃+* K)
     (k : Type u) [Field k] [Algebra k (X.presheaf.stalk x)] :
     letI := Stacks.Smooth.algebraAppLE f hUV
-    ∀ {n m : ℕ} (P : Algebra.Presentation Γ(S, V) Γ(X, U.1) (Fin n) (Fin m))
-      (_hv : ∀ i, P.val i ∈ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal),
+    ∀ {n m : ℕ} (P : Algebra.Presentation Γ(S, V) Γ(X, U.val) (Fin n) (Fin m))
+      (_hv : ∀ i, P.val i ∈ (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal),
       (IsNodalAlgebra k (X.presheaf.stalk x) ↔
-        Algebra.IsSeparableExtension k (ResidueField (X.presheaf.stalk x)) ∧
+        Algebra.IsTranscendentalSeparable k (ResidueField (X.presheaf.stalk x)) ∧
           IsReduced (X.presheaf.stalk x) ∧
             IdealSheafData.stalk (fittingIdeal (Scheme.Hom.relativeDifferentials f) (1 : ℤ)) x =
               maximalIdeal (X.presheaf.stalk x)) := by

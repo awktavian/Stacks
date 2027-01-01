@@ -68,8 +68,9 @@ restriction to `X''` and to `X'`, then `b' ∘ (i'^* u)⁻¹` and `b ∘ (i^* u)
 `φ`. -/
 theorem ModulePullbackCompatible.of_isIso_map {X X' X'' : AlgebraicSpaces B S hS}
     {t : X' ⟶ X''} {i' : X'' ⟶ X} {i : X' ⟶ X} {h : t ≫ i' = i}
-    {H G : Modules.{u, u} B S hS X.1 X.2} {F'' : Modules.{u, u} B S hS X''.1 X''.2}
-    {F' : Modules.{u, u} B S hS X'.1 X'.2} {φ : (modulePullback B S hS t).obj F'' ≅ F'}
+    {H G : Modules.{u, u} B S hS X.obj X.property}
+    {F'' : Modules.{u, u} B S hS X''.obj X''.property}
+    {F' : Modules.{u, u} B S hS X'.obj X'.property} {φ : (modulePullback B S hS t).obj F'' ≅ F'}
     {b' : (modulePullback B S hS i').obj H ⟶ F''} {b : (modulePullback B S hS i).obj H ⟶ F'}
     (hc : ModulePullbackCompatible t i' i h H φ b' b) (u : H ⟶ G)
     [IsIso ((modulePullback B S hS i').map u)] [IsIso ((modulePullback B S hS i).map u)] :
@@ -89,12 +90,24 @@ theorem ModulePullbackCompatible.of_isIso_map {X X' X'' : AlgebraicSpaces B S hS
 isomorphism. -/
 private theorem isFlatOver_modulePullback_iff_of_iso {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {X Y Z : AlgebraicSpaces B S hS}
-    (e : X ≅ Y) (g : Y ⟶ Z) (G : Modules.{u, u} B S hS Y.1 Y.2) [G.IsQuasicoherentOnSite] :
-    IsFlatOver B S hS Y.2 g.hom G ↔
-      IsFlatOver B S hS X.2 (e.hom ≫ g).hom ((modulePullback B S hS e.hom).obj G) :=
+    (e : X ≅ Y) (g : Y ⟶ Z) (G : Modules.{u, u} B S hS Y.obj Y.property) [G.IsQuasicoherentOnSite] :
+    IsFlatOver B S hS Y.property g.hom G ↔
+      IsFlatOver B S hS X.property (e.hom ≫ g).hom ((modulePullback B S hS e.hom).obj G) :=
   isFlatOver_modulePullback_iff_of_isSurjective_of_isFlat _ _ _ e.hom g G
     (isSurjective_of_isIso _ _ _ e.hom.hom)
     (isFlat_of_isEtale _ _ _ (isEtale_of_isIso _ _ _ e.hom.hom))
+
+/-- In a pre-pure situation, if the support of the module is proper over the target, then so is
+the scheme-theoretic support of the module. -/
+theorem PrePureSituation.isProper_supportSubspace_of_hasProperSupport {B : BigFppfSite.{u}}
+    {S : Scheme.{u}} {hS : B.Contains S} (P : PrePureSituation.{u, u} B S hS)
+    (hprop : HasProperSupport B S hS P.hX P.hY P.f P.finiteType.1
+      ((SheafOfModules.toSheaf _).obj P.F)) :
+    IsProper B S hS ((closedSubspaceInclusion B S hS P.sourceSpace P.supportSubspace).hom ≫ P.f) :=
+  isProper_comp_of_hasProperSupport_of_range_subset _ _ _ P.hX P.hY P.f P.finiteType.1 hprop
+    P.supportSubspace.property.1 _ P.supportSubspace.property.2
+    (supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport _ _ _ P.sourceSpace P.F
+      P.moduleQuasicoherent P.moduleFiniteType).ge
 
 namespace FlatSheafExistenceSituation
 
@@ -105,7 +118,8 @@ abbrev baseSpace : AlgebraicSpaces D.B D.S D.containsLimitBase :=
   schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)
 
 /-- The flatness situation of Stacks 0CWX of a quasi-coherent `𝒪_X`-module over `Spec A`. -/
-def moduleFlatnessSituation (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2)
+def moduleFlatnessSituation (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj
+    D.X.left.property)
     (hG : G.IsQuasicoherentOnSite) : FlatnessSituation.{u} D.B D.S D.containsLimitBase where
   X := D.X.left
   Y := D.baseSpace
@@ -122,22 +136,16 @@ abbrev baseTestScheme : SchemesOver D.baseSpace :=
 /-- A module of finite presentation with support proper over `A` is pure relative to `Spec A`
 (Stacks 0CVI). -/
 theorem isPureAbove_of_hasProperSupport
-    (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2)
+    (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property)
     (hG : G.IsFinitePresentationOnSite)
-    (hprop : HasProperSupport D.B D.S D.containsLimitBase D.X.left.2 D.baseSpace.2 D.X.hom.hom
+    (hprop : HasProperSupport D.B D.S D.containsLimitBase D.X.left.property D.baseSpace.property
+        D.X.hom.hom
       D.isLocallyOfFiniteType_structureMorphism ((SheafOfModules.toSheaf _).obj G))
-    (y : points D.B D.S D.containsLimitBase D.baseSpace.1) :
+    (y : points D.B D.S D.containsLimitBase D.baseSpace.obj) :
     IsPureAbove (((D.moduleFlatnessSituation G inferInstance).toFlatDimensionSituation
-      D.finitePresentation hG).fpPrePureSituation D.finitePresentation y) := by
-  refine IsPureAbove.of_isUniversallyPureAbove
-    (isUniversallyPureAbove_of_isProper_supportSubspace _ ?_)
-  let P := ((D.moduleFlatnessSituation G inferInstance).toFlatDimensionSituation
-      D.finitePresentation hG).fpPrePureSituation D.finitePresentation y
-  exact isProper_comp_of_hasProperSupport_of_range_subset _ _ _ D.X.left.2 D.baseSpace.2
-    D.X.hom.hom D.isLocallyOfFiniteType_structureMorphism hprop P.supportSubspace.2.1 _
-    P.supportSubspace.2.2
-    (supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport _ _ _ D.X.left G inferInstance
-      inferInstance).ge
+      D.finitePresentation hG).fpPrePureSituation D.finitePresentation y) :=
+  IsPureAbove.of_isUniversallyPureAbove (isUniversallyPureAbove_of_isProper_supportSubspace _
+    (PrePureSituation.isProper_supportSubspace_of_hasProperSupport _ hprop))
 
 /-- The test scheme `Spec Aₙ ⟶ Spec A` over `Spec A`, written as the point of `Spec A` over
 `Spec Aₙ` that the structure morphism is. -/
@@ -150,7 +158,7 @@ abbrev stageTestScheme (n : ℕ) : SchemesOver D.baseSpace :=
 /-- **The base change of a module restricting to the `Fₙ` is flat over `Spec Aₙ`.** If
 `G|_{Xₙ} ≅ Fₙ`, the base change of `G` to `Spec Aₙ` is flat over `Spec Aₙ`. -/
 theorem isFlatAfterBaseChange_stageTestScheme (n : ℕ)
-    (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2)
+    (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property)
     (hG : G.IsQuasicoherentOnSite)
     (α : (modulePullback D.B D.S D.containsLimitBase (D.closedImmersion n)).obj G ≅ D.F n) :
     (D.moduleFlatnessSituation G hG).IsFlatAfterBaseChange (D.stageTestScheme n) := by
@@ -169,7 +177,7 @@ theorem isFlatAfterBaseChange_stageTestScheme (n : ℕ)
     IsPullback.isoIsPullback_hom_fst _ _ hb hs
   have he₂ : e.hom ≫ D.stageToBase n = baseChangeInclusion D.X.hom (D.stageTestScheme n) :=
     IsPullback.isoIsPullback_hom_snd _ _ hb hs
-  have hF : IsFlatOver D.B D.S D.containsLimitBase (D.stage n).2 (D.stageToBase n).hom
+  have hF : IsFlatOver D.B D.S D.containsLimitBase (D.stage n).property (D.stageToBase n).hom
       ((modulePullback D.B D.S D.containsLimitBase (D.closedImmersion n)).obj G) :=
     IsFlatOver.of_iso _ _ _ _ α.symm (D.flat n)
   have : ((modulePullback D.B D.S D.containsLimitBase (D.closedImmersion n)).obj
@@ -184,13 +192,14 @@ theorem isFlatAfterBaseChange_stageTestScheme (n : ℕ)
 an `𝒪_X`-module of finite presentation whose support is proper over `A` and `G|_{Xₙ} ≅ Fₙ` for
 every `n`, then `G` is flat over `A`. -/
 theorem isFlatOver_of_hasProperSupport
-    (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2)
+    (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property)
     (hG : G.IsFinitePresentationOnSite)
-    (hprop : HasProperSupport D.B D.S D.containsLimitBase D.X.left.2 D.baseSpace.2 D.X.hom.hom
+    (hprop : HasProperSupport D.B D.S D.containsLimitBase D.X.left.property D.baseSpace.property
+        D.X.hom.hom
       D.isLocallyOfFiniteType_structureMorphism ((SheafOfModules.toSheaf _).obj G))
     (α : ∀ n : ℕ,
       (modulePullback D.B D.S D.containsLimitBase (D.closedImmersion n)).obj G ≅ D.F n) :
-    IsFlatOver D.B D.S D.containsLimitBase D.X.left.2 D.X.hom.hom G := by
+    IsFlatOver D.B D.S D.containsLimitBase D.X.left.property D.X.hom.hom G := by
   have := hG
   have hqc : G.IsQuasicoherentOnSite := inferInstance
   let D₀ := D.moduleFlatnessSituation G hqc
@@ -257,8 +266,8 @@ theorem isFlatOver_of_hasProperSupport
     refine (Functor.map_comp_assoc _ _ _ _).symm.trans ?_
     rw [hs0, CategoryTheory.Functor.map_id]
     exact Category.id_comp _
-  have hmem := (a0.app (op D.baseTestScheme.left) (𝟙 _)).2
-  have hval : (a0.app (op D.baseTestScheme.left) (𝟙 _)).1 =
+  have hmem := (a0.app (op D.baseTestScheme.left) (𝟙 _)).property
+  have hval : (a0.app (op D.baseTestScheme.left) (𝟙 _)).val =
       D.baseTestScheme.hom.hom.app (op D.baseTestScheme.left) (𝟙 _) :=
     congrFun (congrArg (fun φ ↦ φ.app (op D.baseTestScheme.left)) ha0) (𝟙 _)
   rw [hval] at hmem
@@ -294,13 +303,13 @@ theorem exists_algebraization_of_isExistenceNeighbourhood
     {K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left}
     {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)}
     (hπ : ∀ n : ℕ, π (n + 1) ≫ D.derivedSystem.map (homOfLE (Nat.le_succ n)).op = π n)
-    {W : Subfunctor D.X.left.1} {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
+    {W : Subfunctor D.X.left.obj} {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
     (hN : D.IsExistenceNeighbourhood K π W hW) :
-    ∃ (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2)
+    ∃ (G : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property)
       (_ : G.IsFinitePresentationOnSite),
-      IsFlatOver D.B D.S D.containsLimitBase D.X.left.2 D.X.hom.hom G ∧
-      HasProperSupport D.B D.S D.containsLimitBase D.X.left.2 D.baseSpace.2 D.X.hom.hom
-        D.isLocallyOfFiniteType_structureMorphism ((SheafOfModules.toSheaf _).obj G) ∧
+      IsFlatOver D.B D.S D.containsLimitBase D.X.left.property D.X.hom.hom G ∧
+      HasProperSupport D.B D.S D.containsLimitBase D.X.left.property D.baseSpace.property
+        D.X.hom.hom D.isLocallyOfFiniteType_structureMorphism ((SheafOfModules.toSheaf _).obj G) ∧
       ∃ α : ∀ n : ℕ,
           (modulePullback D.B D.S D.containsLimitBase (D.closedImmersion n)).obj G ≅ D.F n,
         ∀ n : ℕ, ModulePullbackCompatible (D.transition n) (D.closedImmersion (n + 1))
@@ -314,15 +323,17 @@ theorem exists_algebraization_of_isExistenceNeighbourhood
   have hQfp : Q.IsFinitePresentationOnSite := hN'.isFinitePresentation
   have hjg : IsLocallyOfFiniteType D.B D.S D.containsLimitBase (j ≫ D.X.hom).hom := hlft
   have hQprop : HasProperSupport D.B D.S D.containsLimitBase
-      (openSubspaceSpace D.B D.S D.containsLimitBase W' hW').2 D.baseSpace.2 (j ≫ D.X.hom).hom hjg
+      (openSubspaceSpace D.B D.S D.containsLimitBase W' hW').property D.baseSpace.property (j ≫
+          D.X.hom).hom hjg
       ((SheafOfModules.toSheaf _).obj Q) := hprop
   have hcl : IsClosed (pointsMap D.B D.S D.containsLimitBase
-      (openSubspaceSpace D.B D.S D.containsLimitBase W' hW').1 j.hom ''
+      (openSubspaceSpace D.B D.S D.containsLimitBase W' hW').obj j.hom ''
         supportOfSheaf D.B D.S D.containsLimitBase
-          (openSubspaceSpace D.B D.S D.containsLimitBase W' hW').1
+          (openSubspaceSpace D.B D.S D.containsLimitBase W' hW').obj
           ((SheafOfModules.toSheaf _).obj Q)) :=
-    isClosed_image_of_isProperOver _ _ _ (openSubspaceSpace D.B D.S D.containsLimitBase W' hW').2
-      D.X.left.2 D.baseSpace.2 j.hom (j ≫ D.X.hom).hom D.X.hom.hom rfl hjg
+    isClosed_image_of_isProperOver _ _ _ (openSubspaceSpace D.B D.S D.containsLimitBase W'
+        hW').property
+      D.X.left.property D.baseSpace.property j.hom (j ≫ D.X.hom).hom D.X.hom.hom rfl hjg
       D.isLocallyOfFiniteType_structureMorphism D.separated _ hQprop.1 hQprop.2
   let G := (modulePushforward D.B D.S D.containsLimitBase j).obj Q
   have hGfp : G.IsFinitePresentationOnSite :=
@@ -343,7 +354,7 @@ theorem exists_algebraization_of_isExistenceNeighbourhood
       IsIso ((modulePullback D.B D.S D.containsLimitBase (D.closedImmersion n)).map η) := by
     intro n
     obtain ⟨g₀, hg₀⟩ := (factorsThrough_openSubspace_iff_points D.B D.S D.containsLimitBase
-      D.X.left.2 (D.stage n).2 W' hW' (D.closedImmersion n).hom).2
+      D.X.left.property (D.stage n).property W' hW' (D.closedImmersion n).hom).2
         ((D.range_closedImmersion_subset_pointsOverFirstStage n).trans hN'.subset_range)
     let k : D.stage n ⟶ openSubspaceSpace D.B D.S D.containsLimitBase W' hW' :=
       ObjectProperty.homMk g₀

@@ -128,18 +128,18 @@ def translate (a : A.obj.obj (op T)) (ha : g.hom.app (op T) a = 0) :
     fibreSheaf g hT s ⟶ fibreSheaf g hT s where
   hom :=
     { app U := TypeCat.ofHom fun t =>
-        ⟨ofSec (toSec t.1 + restr hT a U.unop), add_restr_mem g hT s t.2 a ha⟩
+        ⟨ofSec (toSec t.val + restr hT a U.unop), add_restr_mem g hT s t.property a ha⟩
       naturality U V i := by
         ext t
         refine Subtype.ext ?_
-        change A.obj.map i (toSec t.1) + restr hT a V.unop =
-          A.obj.map i (toSec t.1 + restr hT a U.unop)
+        change A.obj.map i (toSec t.val) + restr hT a V.unop =
+          A.obj.map i (toSec t.val + restr hT a U.unop)
         rw [map_add, restr_map'] }
 
 /-- Translation by `a` sends a section `t` of the fibre to `t + a`. -/
 theorem translate_app_coe (a : A.obj.obj (op T)) (ha : g.hom.app (op T) a = 0) (U : Cᵒᵖ)
     (t : (fibreSheaf g hT s).obj.obj U) :
-    toSec ((translate g hT s a ha).hom.app U t).1 = toSec t.1 + restr hT a U.unop :=
+    toSec ((translate g hT s a ha).hom.app U t).val = toSec t.val + restr hT a U.unop :=
   rfl
 
 /-- Translation by `a + b` is translation by `a` followed by translation by `b`. -/
@@ -149,15 +149,15 @@ theorem translate_add (a b : A.obj.obj (op T)) (ha : g.hom.app (op T) a = 0)
       translate g hT s a ha ≫ translate g hT s b hb := by
   ext U t
   refine Subtype.ext ?_
-  change toSec t.1 + restr hT (a + b) U.unop =
-    toSec t.1 + restr hT a U.unop + restr hT b U.unop
+  change toSec t.val + restr hT (a + b) U.unop =
+    toSec t.val + restr hT a U.unop + restr hT b U.unop
   rw [restr, map_add, add_assoc]
 
 /-- Translation by `0` is the identity of the fibre sheaf. -/
 theorem translate_zero : translate g hT s 0 (map_zero _) = 𝟙 _ := by
   ext U t
   refine Subtype.ext ?_
-  change toSec t.1 + restr hT 0 U.unop = t.1
+  change toSec t.val + restr hT 0 U.unop = t.val
   rw [restr, map_zero, add_zero]
 
 /-- Translation by a global section of the kernel, as an automorphism of the fibre sheaf. -/
@@ -174,14 +174,14 @@ def translateIso (a : A.obj.obj (op T)) (ha : g.hom.app (op T) a = 0) :
 which the fibre has a section. -/
 theorem exists_covering_nonempty [Sheaf.IsLocallySurjective g] (U : C) :
     Sieve.ofArrows (fun i : (Σ V : C, {_f : V ⟶ U // Nonempty ((fibreSheaf g hT s).obj.obj
-        (op V))}) => i.1) (fun i => i.2.1) ∈ J U := by
+        (op V))}) => i.1) (fun i => i.2.val) ∈ J U := by
   refine J.superset_covering ?_ (Presheaf.imageSieve_mem J g.hom (restr hT s U))
   intro V f ⟨t, ht⟩
   have hmem : t ∈ (subfunctor g hT s).obj (op V) := by
     change g.hom.app (op V) t = restr hT s V
     rw [ht, restr_map]
   exact Sieve.ofArrows_mk (fun i : (Σ V : C, {f : V ⟶ U // Nonempty ((fibreSheaf g hT s).obj.obj
-    (op V))}) => i.1) (fun i => i.2.1) ⟨V, ⟨f, ⟨⟨t, hmem⟩⟩⟩⟩
+    (op V))}) => i.1) (fun i => i.2.val) ⟨V, ⟨f, ⟨⟨t, hmem⟩⟩⟩⟩
 
 /-! ### Local triviality -/
 
@@ -203,9 +203,9 @@ theorem app_comp_apply_eq_zero (U : Cᵒᵖ) (y : K.obj.obj U) :
 /-- The section of the fibre `t + φ(y)`. -/
 def addKernel {U : Cᵒᵖ} (t : (fibreSheaf g hT s).obj.obj U) (y : K.obj.obj U) :
     (fibreSheaf g hT s).obj.obj U :=
-  ⟨ofSec (toSec t.1 + φ.hom.app U y), by
-    have ht : g.hom.app U (toSec t.1) = restr hT s U.unop := t.2
-    change g.hom.app U (toSec t.1 + φ.hom.app U y) = restr hT s U.unop
+  ⟨ofSec (toSec t.val + φ.hom.app U y), by
+    have ht : g.hom.app U (toSec t.val) = restr hT s U.unop := t.property
+    change g.hom.app U (toSec t.val + φ.hom.app U y) = restr hT s U.unop
     rw [map_add, ht, app_comp_apply_eq_zero g φ hcomp, add_zero]⟩
 
 /-- The section `t + φ(y)` of the fibre is compatible with restriction. -/
@@ -215,8 +215,8 @@ theorem addKernel_map {U U' : Cᵒᵖ} (h : U ⟶ U') (t : (fibreSheaf g hT s).o
       addKernel g hT s φ hcomp ((fibreSheaf g hT s).obj.map h t) (K.obj.map h y) := by
   refine Subtype.ext ?_
   have hn := NatTrans.naturality_apply φ.hom h y
-  change A.obj.map h (toSec t.1 + φ.hom.app U y) =
-    A.obj.map h (toSec t.1) + φ.hom.app U' (K.obj.map h y)
+  change A.obj.map h (toSec t.val + φ.hom.app U y) =
+    A.obj.map h (toSec t.val) + φ.hom.app U' (K.obj.map h y)
   rw [map_add, hn]
 
 include hφ hker in
@@ -225,13 +225,13 @@ fibre is bijective. -/
 theorem addKernel_bijective {U : Cᵒᵖ} (t : (fibreSheaf g hT s).obj.obj U) :
     Function.Bijective (addKernel g hT s φ hcomp t) := by
   refine ⟨fun y y' h => hφ U ?_, fun t' => ?_⟩
-  · have := congrArg (fun x : (fibreSheaf g hT s).obj.obj U => toSec x.1) h
-    exact add_left_cancel (a := toSec t.1) this
-  · have key (u : (fibreSheaf g hT s).obj.obj U) : g.hom.app U (toSec u.1) = restr hT s U.unop :=
-      u.2
-    obtain ⟨y, hy⟩ := hker U (toSec t'.1 - toSec t.1) (by rw [map_sub, key, key, sub_self])
+  · have := congrArg (fun x : (fibreSheaf g hT s).obj.obj U => toSec x.val) h
+    exact add_left_cancel (a := toSec t.val) this
+  · have key (u : (fibreSheaf g hT s).obj.obj U) : g.hom.app U (toSec u.val) = restr hT s U.unop :=
+      u.property
+    obtain ⟨y, hy⟩ := hker U (toSec t'.val - toSec t.val) (by rw [map_sub, key, key, sub_self])
     refine ⟨y, Subtype.ext ?_⟩
-    change toSec t.1 + φ.hom.app U y = toSec t'.1
+    change toSec t.val + φ.hom.app U y = toSec t'.val
     rw [hy, add_sub_cancel]
 
 /-- **The local trivialization of the fibre.** Over an object `V` on which the fibre has a
@@ -277,7 +277,7 @@ theorem isFiniteLocallyConstant [Sheaf.IsLocallySurjective g] (M : AddCommGrpCat
   exists_finite_cover U := by
     refine ⟨_, _, _, exists_covering_nonempty g hT s U, fun i => ⟨(forget _).obj M,
       inferInstanceAs (Finite M), ?_⟩⟩
-    obtain ⟨t₀⟩ := i.2.2
+    obtain ⟨t₀⟩ := i.2.property
     exact ⟨(Stacks.ConstantSheaf.overPullbackConstantSheafIsoType J hT i.1).symm.app _ ≪≫
       (J.overPullback (Type w) i.1).mapIso
         ((constantCommuteCompose J (forget AddCommGrpCat.{w})).symm.app M) ≪≫

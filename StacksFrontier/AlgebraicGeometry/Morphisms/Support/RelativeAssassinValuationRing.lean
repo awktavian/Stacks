@@ -166,7 +166,7 @@ theorem Scheme.Hom.stalkFibreIdeal_le_ker_stalkMap_fiberι (y : Y) (p : f.fiber 
         ≫ ((Y.fromSpecResidueField y).stalkMap (f.fiberToSpecResidueField y p)
           ≫ (f.fiberToSpecResidueField y).stalkMap p) := by
     rw [← e1, e2, e3]
-    try rfl
+    rfl
   rw [Scheme.Hom.stalkFibreIdeal, Ideal.map_le_iff_le_comap]
   intro a ha
   have h1 := map_mem_maximalIdeal

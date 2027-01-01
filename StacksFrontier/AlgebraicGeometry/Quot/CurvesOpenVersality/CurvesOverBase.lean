@@ -70,6 +70,43 @@ attribute [local instance] AlgebraicGeometry.BigFppfSite.hasPullbacks_schemes
 attribute [local instance] MorphismProperty.IsMultiplicative.toContainsIdentities
 attribute [local instance] relocalizePreservesPullbacks
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search
+for them times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_curvesOverBase
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_curvesOverBase
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_curvesOverBase (B := B) (S := S) (hS := hS)).has_limit _
+
+/-- Products of presheaves on the big fppf site over `S`, given directly (instance search
+times out under Lean v4.35.0). -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_curvesOverBase
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {J : Type} :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_over_curvesOverBase
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {J : Type} :
+    HasLimitsOfShape (Discrete J) ((Over (B.obj hS))ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+/-- The same shortcut for presheaves on `Over (B.obj hS)`. -/
+local instance (priority := high) hasPullbacks_presheaf_over_curvesOverBase
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((Over (B.obj hS))ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_over_curvesOverBase
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (Over (B.obj hS))ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_over_curvesOverBase (B := B) (S := S) (hS := hS)).has_limit _
+
 /-- The structure map of a curve over `S` composes with `S → ℤ` to its base map to `ℤ`. -/
 private theorem curveOverS_hom_comp_eq
     (B : AlgebraicGeometry.BigFppfSite.{u})
@@ -78,7 +115,7 @@ private theorem curveOverS_hom_comp_eq
     (X : CostructuredArrow
       (AlgebraicGeometry.curvesProjection B hZ ⋙ 𝟭 B.Schemes) (B.obj hS)) :
     (Over.mk X.hom : AlgebraicGeometry.BigFppfOver B S hS).hom ≫
-        (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1) :
+        (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj) :
           B.obj hS ⟶ B.obj hZ) =
       X.left.base.hom := by
   apply B.inclusion.map_injective
@@ -91,7 +128,7 @@ private noncomputable def curveOverS_baseIso
     (S : Scheme.{u}) (hS : B.Contains S)
     (X : CostructuredArrow
       (AlgebraicGeometry.curvesProjection B hZ ⋙ 𝟭 B.Schemes) (B.obj hS)) :
-    (Over.map (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1) :
+    (Over.map (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj) :
       B.obj hS ⟶ B.obj hZ)).obj (Over.mk X.hom) ≅ X.left.base :=
   Over.isoMk (Iso.refl _)
     ((Category.id_comp _).trans (curveOverS_hom_comp_eq B hZ S hS X).symm)
@@ -104,7 +141,7 @@ private noncomputable def curveOverS_baseHom
     (X : CostructuredArrow
       (AlgebraicGeometry.curvesProjection B hZ ⋙ 𝟭 B.Schemes) (B.obj hS)) :
     X.left.base ⟶ Over.mk (B.inclusion.preimage
-      (specULiftZIsTerminal.from (B.obj hS).1) : B.obj hS ⟶ B.obj hZ) :=
+      (specULiftZIsTerminal.from (B.obj hS).obj) : B.obj hS ⟶ B.obj hZ) :=
   Over.homMk X.hom (curveOverS_hom_comp_eq B hZ S hS X)
 
 /-- The total space of a curve over `S`, as a space over the smaller base `ℤ`. -/
@@ -115,7 +152,7 @@ private noncomputable def curveOverS_totalOverSmallerBase
     (X : CostructuredArrow
       (AlgebraicGeometry.curvesProjection B hZ ⋙ 𝟭 B.Schemes) (B.obj hS)) :
     SpacesOverSmallerBase B S integerBase hS hZ
-      (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1)) :=
+      (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj)) :=
   ⟨Over.mk (curveToBase X.left ≫ yoneda.map (curveOverS_baseHom B hZ S hS X)),
     X.left.total.property⟩
 
@@ -127,7 +164,7 @@ private noncomputable def curveOverS_totalToBase
       (AlgebraicGeometry.curvesProjection B hZ ⋙ 𝟭 B.Schemes) (B.obj hS)) :
     curveOverS_totalOverSmallerBase B hZ S hS X ⟶
       schemeSpaceOverLargerBase B S integerBase hS hZ
-        (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1))
+        (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj))
         (Over.mk X.hom) :=
   ObjectProperty.homMk (Over.homMk
     (curveToBase X.left ≫ yoneda.map (curveOverS_baseIso B hZ S hS X).inv) (by
@@ -154,7 +191,7 @@ private noncomputable def curveOverS_spaceFamily_arrowIso
     (X : CostructuredArrow
       (AlgebraicGeometry.curvesProjection B hZ ⋙ 𝟭 B.Schemes) (B.obj hS)) :
     Arrow.mk ((OverShriek.relocalizePresheafFunctor
-      ((B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1)) :
+      ((B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj)) :
         B.obj hS ⟶ B.obj hZ)).map
         (curveOverS_spaceFamily B hZ S hS X).hom) ≅
       Arrow.mk (curveToBase X.left) := by
@@ -174,7 +211,7 @@ private noncomputable def curveOverS_asProperFlat
       (AlgebraicGeometry.curvesProjection B hZ ⋙ 𝟭 B.Schemes) (B.obj hS)) :
     CartesianProperFlatSpaces B S hS := by
   let g : B.obj hS ⟶ B.obj hZ :=
-    B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1)
+    B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj)
   let C := curveOverS_spaceFamily B hZ S hS X
   let f : C.left ⟶ schemeSpace_ C.right := ObjectProperty.homMk C.hom
   let e := curveOverS_spaceFamily_arrowIso B hZ S hS X
@@ -213,7 +250,7 @@ private theorem curveOverS_relativeDimensionLE
     Space.HasRelativeDimensionLE 1 B S hS
       (curveOverS_asProperFlat B hZ S hS X).obj.obj.hom := by
   let g : B.obj hS ⟶ B.obj hZ :=
-    B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1)
+    B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj)
   let C := curveOverS_spaceFamily B hZ S hS X
   let f : C.left ⟶ schemeSpace_ C.right := ObjectProperty.homMk C.hom
   have hR : Space.HasRelativeDimensionLE 1 B integerBase hZ
@@ -221,7 +258,7 @@ private theorem curveOverS_relativeDimensionLE
     relativeDimensionLE_of_arrowIso B integerBase hZ
       (curveOverS_spaceFamily_arrowIso B hZ S hS X)
       X.left.relativeDimensionLE
-  show Space.HasRelativeDimensionLE 1 B S hS C.hom
+  change Space.HasRelativeDimensionLE 1 B S hS C.hom
   exact relativeDimensionLE_of_relocalize B S integerBase hS hZ g f hR
 
 private noncomputable def curveOverS_asProperFlatCurve
@@ -270,7 +307,7 @@ private theorem curveOverS_baseMap_comp_baseIso
     (f : X ⟶ Y) :
     f.left.baseMap ≫ (curveOverS_baseIso B hZ S hS Y).inv =
       (curveOverS_baseIso B hZ S hS X).inv ≫
-        (Over.map (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1) :
+        (Over.map (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj) :
           B.obj hS ⟶ B.obj hZ)).map (curveOverS_baseMap B hZ S hS f) :=
   Over.OverMorphism.ext rfl
 
@@ -317,10 +354,10 @@ private theorem curveOverS_totalToBase_naturality
         curveOverS_totalToBase B hZ S hS Y =
       curveOverS_totalToBase B hZ S hS X ≫
         schemeSpaceOverLargerBaseMap B S integerBase hS hZ
-          (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1))
+          (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj))
           (curveOverS_baseMap B hZ S hS f) := by
   let g : B.obj hS ⟶ B.obj hZ :=
-    B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1)
+    B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj)
   let b := curveOverS_baseMap B hZ S hS f
   let iX := curveOverS_baseIso B hZ S hS X
   let iY := curveOverS_baseIso B hZ S hS Y
@@ -328,7 +365,7 @@ private theorem curveOverS_totalToBase_naturality
   have hc := curveOverS_totalMap_comp_curveToBase B hZ S hS f
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
-  show f.left.totalMap.hom ≫
+  change f.left.totalMap.hom ≫
       (curveToBase Y.left ≫ yoneda.map iY.inv) =
     (curveToBase X.left ≫ yoneda.map iX.inv) ≫
       (schemeSpaceOverLargerBaseMap B S integerBase hS hZ g b).hom.left
@@ -355,7 +392,7 @@ private noncomputable def curveOverS_spaceFamilyMap
     curveOverS_spaceFamily B hZ S hS X ⟶
       curveOverS_spaceFamily B hZ S hS Y := by
   let g : B.obj hS ⟶ B.obj hZ :=
-    B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1)
+    B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj)
   let b := curveOverS_baseMap B hZ S hS f
   let m := curveOverS_totalOverSmallerBaseMap B hZ S hS f
   let aX := curveOverS_totalToBase B hZ S hS X
@@ -384,7 +421,7 @@ private theorem curveOverS_spaceFamilyMap_left
     (curveOverS_spaceFamilyMap B hZ S hS f).left =
       (smallerBaseEquivalenceData B S
         integerBase hS hZ
-        (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).1))).1.inverse.map
+        (B.inclusion.preimage (specULiftZIsTerminal.from (B.obj hS).obj))).1.inverse.map
         (curveOverS_totalOverSmallerBaseMap B hZ S hS f) := by
   rfl
 
@@ -445,9 +482,9 @@ private theorem isPullback_spaces_iff
       (AlgebraicGeometry.AlgebraicSpaces.isPullback_fiberProduct B S hS h i)
     let e' := (ObjectProperty.ι _).mapIso e
     apply IsPullback.of_iso_pullback ⟨congrArg (fun k => k.hom) hp.w⟩ e'
-    · show (e.hom ≫ ObjectProperty.homMk (pullback.fst h.hom i.hom)).hom = f.hom
+    · change (e.hom ≫ ObjectProperty.homMk (pullback.fst h.hom i.hom)).hom = f.hom
       simp [e]
-    · show (e.hom ≫ ObjectProperty.homMk (pullback.snd h.hom i.hom)).hom = g.hom
+    · change (e.hom ≫ ObjectProperty.homMk (pullback.snd h.hom i.hom)).hom = g.hom
       simp [e]
   · exact IsPullback.of_map_of_faithful (ObjectProperty.ι _)
 
@@ -462,7 +499,7 @@ private theorem spaceFamily_stronglyCartesian_of_isPullback
       (ObjectProperty.homMk (pullback.lift A.hom m.left.hom m.w.symm) :
         A.left ⟶ AlgebraicSpaces.fiberProduct B S hS
           (schemeSpaceMap m.right) (ObjectProperty.homMk C.hom)) = e.hom := by
-    show pullback.lift A.hom m.left.hom m.w.symm = e.hom
+    change pullback.lift A.hom m.left.hom m.w.symm = e.hom
     apply pullback.hom_ext
     · simp only [e, pullback.lift_fst, IsPullback.isoPullback_hom_fst]
     · simp only [e, pullback.lift_snd, IsPullback.isoPullback_hom_snd]
@@ -494,7 +531,7 @@ private theorem spaceFamilyOfLargerBaseMap_isPullback
     AlgebraicGeometry.IsAlgebraicSpace B S' hS' Y.left) ⋙ Over.forget _
   have hp₀ : IsPullback m a a' (schemeSpaceOverLargerBaseMap B S S' hS hS' g b) := by
     apply IsPullback.of_map H hm
-    show IsPullback m.hom.left a.hom.left a'.hom.left
+    change IsPullback m.hom.left a.hom.left a'.hom.left
       (schemeSpaceOverLargerBaseMap B S S' hS hS' g b).hom.left
     rw [schemeSpaceOverLargerBaseMap_left]
     exact hp
@@ -606,7 +643,7 @@ private noncomputable def relocalizedChartHom
   refine Over.homMk h.left ?_
   have hh := congrArg yonedaEquiv hw
   rw [← yonedaEquiv_naturality, yonedaEquiv_comp] at hh
-  exact congrArg (fun s => s.1.1) hh
+  exact congrArg (fun s => s.val.1) hh
 
 private theorem relocalizedChartHom_comm
     {C : Type*} [Category.{u} C] {U V : C} (g : V ⟶ U)
@@ -622,7 +659,7 @@ private theorem relocalizedChartHom_comm
   have hb : (Over.map g).map h' ≫ (relocalizedChartIso g b).hom =
       (relocalizedChartIso g a).hom ≫ h := by
     apply Over.OverMorphism.ext
-    show h.left ≫ 𝟙 _ = 𝟙 _ ≫ h.left
+    change h.left ≫ 𝟙 _ = 𝟙 _ ≫ h.left
     simp
   apply R.map_injective
   apply (cancel_epi (relocalizedYonedaIso g (relocalizedChartBase g a)).hom).mp
@@ -748,7 +785,7 @@ private theorem separated_relocalize
   have hq : Q (R.map (pullback.diagonal f.hom)) :=
     presheaf_property_relocalize B S S' hS hS' g
       (@AlgebraicGeometry.IsClosedImmersion.{u}) (pullback.diagonal f.hom) hf
-  show Q (pullback.diagonal (R.map f.hom))
+  change Q (pullback.diagonal (R.map f.hom))
   rw [← he]
   exact MorphismProperty.RespectsIso.postcomp _ e.hom _ hq
 

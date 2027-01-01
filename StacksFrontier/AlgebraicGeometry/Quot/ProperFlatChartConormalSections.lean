@@ -40,18 +40,13 @@ open CategoryTheory
 
 universe u
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the `𝒪_X`-modules at the universe of the schemes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) in
 /-- Pulling back twice, read on the pullback along a morphism equal to the composite. -/
 theorem modulePullbackGlobalSection_comp_modulePullbackCompIsoOfEq_app_hom
     {X Y W : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ W) {h : X ⟶ W} (w : f ≫ g = h)
-    {M : Modules.{u, u} B S hS W.1 W.2}
+    {M : Modules.{u, u} B S hS W.obj W.property}
     (s : SheafOfModules.unit (structureRingSheaf B S hS W) ⟶ M) :
     modulePullbackGlobalSection B S hS f (modulePullbackGlobalSection B S hS g s) ≫
         ((modulePullbackCompIsoOfEq B S hS f g w).app M).hom =
@@ -126,8 +121,8 @@ abbrev squareZeroIdealSection (c : closedSubspaceBaseIdeal B S hS (rangeSubspace
 square-zero subspace: the pullback to the closed subspace of the section `c` of its ideal sheaf. -/
 abbrev squareZeroConormalSection
     (c : closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS j hj.1)) :
-    SheafOfModules.unit (structureRingSheaf B S hS (⟨(squareZeroSubspace B S hS j hj).1.toFunctor,
-      (squareZeroSubspace B S hS j hj).2.1⟩ : AlgebraicSpaces B S hS)) ⟶
+    SheafOfModules.unit (structureRingSheaf B S hS (⟨(squareZeroSubspace B S hS j hj).val.toFunctor,
+      (squareZeroSubspace B S hS j hj).property.1⟩ : AlgebraicSpaces B S hS)) ⟶
       conormalModule B S hS ((schemeSpaceFunctor B S hS).obj T') (squareZeroSubspace B S hS j hj) :=
   modulePullbackGlobalSection B S hS
     (subspaceInclusion B S hS ((schemeSpaceFunctor B S hS).obj T') (squareZeroSubspace B S hS j hj))
@@ -141,8 +136,8 @@ theorem squareZeroIdealSection_ι
         (definingIdealSheaf B S hS ((schemeSpaceFunctor B S hS).obj T')
           (squareZeroSubspace B S hS j hj)).ι =
       unitModuleMul B S hS ((schemeSpaceFunctor B S hS).obj T')
-        (globalFunctionsOfMap (𝟙 (schemeSpace T')) c.1) := by
-  have key : ∀ {Z₁ Z₂ : ClosedSubspaces B S hS (schemeSpace T').1} (e : Z₁ = Z₂),
+        (globalFunctionsOfMap (𝟙 (schemeSpace T')) c.val) := by
+  have key : ∀ {Z₁ Z₂ : ClosedSubspaces B S hS (schemeSpace T').obj} (e : Z₁ = Z₂),
       eqToHom (congrArg
           (fun Z => (definingIdealSheaf B S hS (schemeSpace T') Z).toSheafOfModules) e) ≫
         (definingIdealSheaf B S hS (schemeSpace T') Z₂).ι =
@@ -158,8 +153,8 @@ theorem squareZeroIdealSection_ι
 /-- `AlgebraicGeometry.Space.baseRingTensorSection_comp_pullbackRangeConormalIso_inv` with the
 closed subspace spelled as the square-zero subspace. -/
 theorem baseRingTensorSection_comp_pullbackSquareZeroConormalIso_inv
-    {h : X ⟶ (⟨(squareZeroSubspace B S hS j hj).1.toFunctor,
-      (squareZeroSubspace B S hS j hj).2.1⟩ : AlgebraicSpaces B S hS)}
+    {h : X ⟶ (⟨(squareZeroSubspace B S hS j hj).val.toFunctor,
+      (squareZeroSubspace B S hS j hj).property.1⟩ : AlgebraicSpaces B S hS)}
     (w : f ≫ (rangeSchemeSpaceIso B S hS j hj.1).hom = h)
     (c : closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS j hj.1))
     (E : (modulePullback B S hS h).obj

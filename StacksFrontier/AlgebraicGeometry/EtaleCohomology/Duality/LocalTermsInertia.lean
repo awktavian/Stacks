@@ -100,42 +100,45 @@ public def LAdicSheaf.LocalTermsStalkInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.1 V.property)
+    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.obj V.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [IsNoetherian V.1] [Fact ℓ.Prime] [ConnectedSpace V.1] [IrreducibleSpace V.1] [IsAffine V.1]
-    (k : Type u) [Field k] [Finite k] (f : V.1 ⟶ Spec (.of k))
+    [IsNoetherian V.obj] [Fact ℓ.Prime] [ConnectedSpace V.obj] [IrreducibleSpace
+        V.obj] [IsAffine V.obj]
+    (k : Type u) [Field k] [Finite k] (f : V.obj ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
     (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
     [IsAlgClosure k kbar] (p : ℕ) [Fact p.Prime] [CharP k p] (_ : ℓ ≠ p)
     (L Ω : Type u) [Field L] [Field Ω]
-    [Algebra (V.1.residueField (genericPoint V.1)) L]
-    [IsSepClosure (V.1.residueField (genericPoint V.1)) L]
-    [Algebra L Ω] [Algebra (V.1.residueField (genericPoint V.1)) Ω]
-    [IsScalarTower (V.1.residueField (genericPoint V.1)) L Ω] [IsAlgClosed Ω]
-    [Algebra.IsAlgebraic (V.1.residueField (genericPoint V.1)) Ω]
-    (r : ℕ) (ρ₀ : EtaleFundamentalGroup V.1 ((algebraicClosureGeometricPoint
-      (V.1.residueField (genericPoint V.1)) Ω).map (V.1.fromSpecResidueField (genericPoint V.1)))
+    [Algebra (V.obj.residueField (genericPoint V.obj)) L]
+    [IsSepClosure (V.obj.residueField (genericPoint V.obj)) L]
+    [Algebra L Ω] [Algebra (V.obj.residueField (genericPoint V.obj)) Ω]
+    [IsScalarTower (V.obj.residueField (genericPoint V.obj)) L Ω] [IsAlgClosed Ω]
+    [Algebra.IsAlgebraic (V.obj.residueField (genericPoint V.obj)) Ω]
+    (r : ℕ) (ρ₀ : EtaleFundamentalGroup V.obj ((algebraicClosureGeometricPoint
+      (V.obj.residueField (genericPoint V.obj)) Ω).map
+          (V.obj.fromSpecResidueField (genericPoint V.obj)))
         →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀),
     (∀ (A : Type u) [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
-      [Algebra A (V.1.residueField (genericPoint V.1))]
-      [IsFractionRing A (V.1.residueField (genericPoint V.1))] [Algebra A L]
-      [IsScalarTower A (V.1.residueField (genericPoint V.1)) L]
+      [Algebra A (V.obj.residueField (genericPoint V.obj))]
+      [IsFractionRing A (V.obj.residueField (genericPoint V.obj))] [Algebra A L]
+      [IsScalarTower A (V.obj.residueField (genericPoint V.obj)) L]
       (P : Ideal (integralClosure A L)) [P.IsMaximal] [Finite (IsLocalRing.ResidueField A)],
       ℓ ≠ ringChar (IsLocalRing.ResidueField A) →
-      (∃ a : Γ(V.1, ⊤), (V.1.evaluation ⊤ (genericPoint V.1) trivial).hom a ∉
-        Set.range (algebraMap A (V.1.residueField (genericPoint V.1)))) →
-      letI := IsIntegralClosure.MulSemiringAction A (V.1.residueField (genericPoint V.1)) L
+      (∃ a : Γ(V.obj, ⊤), (V.obj.evaluation ⊤ (genericPoint V.obj) trivial).hom a ∉
+        Set.range (algebraMap A (V.obj.residueField (genericPoint V.obj)))) →
+      letI := IsIntegralClosure.MulSemiringAction A (V.obj.residueField (genericPoint V.obj)) L
         (integralClosure A L)
-      ∃ e : ℕ, InertiaLevelsKilledBy (P.inertia Gal(L / V.1.residueField (genericPoint V.1)))
-        (ρ₀.comp (galoisToFundamentalGroup V.1 L Ω).toMonoidHom) e) →
+      ∃ e : ℕ, InertiaLevelsKilledBy (P.inertia Gal(L / V.obj.residueField (genericPoint V.obj)))
+        (ρ₀.comp (galoisToFundamentalGroup V.obj L Ω).toMonoidHom) e) →
     ∃ K : ℕ, LAdicSheaf.LocalTermsKilledBy B V ℓ f j kbar
       (representationLAdicSheaf B V ((algebraicClosureGeometricPoint
-        (V.1.residueField (genericPoint V.1)) Ω).map (V.1.fromSpecResidueField (genericPoint V.1)))
+        (V.obj.residueField (genericPoint V.obj)) Ω).map
+            (V.obj.fromSpecResidueField (genericPoint V.obj)))
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B V _) ρ₀ hρ₀) K
 
 /-- **The local terms at infinity of `ℱ_τ` are bounded when inertia has no invariants** (Weil II
@@ -154,36 +157,38 @@ public def LAdicSheaf.LocalTermsInertiaInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.1 V.property)
+    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.obj V.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [IsNoetherian V.1] [Fact ℓ.Prime] [ConnectedSpace V.1] [IrreducibleSpace V.1] [IsAffine V.1]
-    (k : Type u) [Field k] [Finite k] (f : V.1 ⟶ Spec (.of k))
+    [IsNoetherian V.obj] [Fact ℓ.Prime] [ConnectedSpace V.obj] [IrreducibleSpace
+        V.obj] [IsAffine V.obj]
+    (k : Type u) [Field k] [Finite k] (f : V.obj ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
     (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
     [IsAlgClosure k kbar] (p : ℕ) [Fact p.Prime] [CharP k p] (_ : ℓ ≠ p)
     (L Ω : Type u) [Field L] [Field Ω]
-    [Algebra (V.1.residueField (genericPoint V.1)) L]
-    [IsSepClosure (V.1.residueField (genericPoint V.1)) L]
-    [Algebra L Ω] [Algebra (V.1.residueField (genericPoint V.1)) Ω]
-    [IsScalarTower (V.1.residueField (genericPoint V.1)) L Ω] [IsAlgClosed Ω]
-    [Algebra.IsAlgebraic (V.1.residueField (genericPoint V.1)) Ω]
-    (r : ℕ) (τ : EtaleFundamentalGroup V.1 ((algebraicClosureGeometricPoint
-      (V.1.residueField (genericPoint V.1)) Ω).map (V.1.fromSpecResidueField (genericPoint V.1)))
+    [Algebra (V.obj.residueField (genericPoint V.obj)) L]
+    [IsSepClosure (V.obj.residueField (genericPoint V.obj)) L]
+    [Algebra L Ω] [Algebra (V.obj.residueField (genericPoint V.obj)) Ω]
+    [IsScalarTower (V.obj.residueField (genericPoint V.obj)) L Ω] [IsAlgClosed Ω]
+    [Algebra.IsAlgebraic (V.obj.residueField (genericPoint V.obj)) Ω]
+    (r : ℕ) (τ : EtaleFundamentalGroup V.obj ((algebraicClosureGeometricPoint
+      (V.obj.residueField (genericPoint V.obj)) Ω).map
+          (V.obj.fromSpecResidueField (genericPoint V.obj)))
         →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ),
     (∀ (A : Type u) [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
-      [Algebra A (V.1.residueField (genericPoint V.1))]
-      [IsFractionRing A (V.1.residueField (genericPoint V.1))] [Algebra A L]
-      [IsScalarTower A (V.1.residueField (genericPoint V.1)) L]
+      [Algebra A (V.obj.residueField (genericPoint V.obj))]
+      [IsFractionRing A (V.obj.residueField (genericPoint V.obj))] [Algebra A L]
+      [IsScalarTower A (V.obj.residueField (genericPoint V.obj)) L]
       (P : Ideal (integralClosure A L)) [P.IsMaximal],
-      (∃ a : Γ(V.1, ⊤), (V.1.evaluation ⊤ (genericPoint V.1) trivial).hom a ∉
-        Set.range (algebraMap A (V.1.residueField (genericPoint V.1)))) →
+      (∃ a : Γ(V.obj, ⊤), (V.obj.evaluation ⊤ (genericPoint V.obj) trivial).hom a ∉
+        Set.range (algebraMap A (V.obj.residueField (genericPoint V.obj)))) →
       Representation.invariants ((matrixRepresentation τ).comp
-        (Stacks.FundamentalGroup.curvePointInertia V.1 L Ω A P).subtype) = ⊥) →
+        (Stacks.FundamentalGroup.curvePointInertia V.obj L Ω A P).subtype) = ⊥) →
     ∃ K : ℕ, LAdicSheaf.LocalTermsKilledBy B V ℓ f j kbar
       (LAdicSheaf.representationSheaf B V _ τ hτ) K
 
@@ -197,23 +202,24 @@ theorem LAdicSheaf.localTermsInertiaInput_of_localTermsStalkInput
     (h : LAdicSheaf.LocalTermsStalkInput.{u}) : LAdicSheaf.LocalTermsInertiaInput.{u} := by
   intro B V ℓ i1 i2 i3 i4 i5 i6 i7 i8 k i9 i10 f i11 i12 i13 i14 j kbar i15 i16 i17 p i18 i19 hℓp
     L Ω i20 i21 i22 i23 i24 i25 i26 i27 i28 r τ hτ hinvτ
-  have := compactSpace_etaleFundamentalGroup V.1 ((algebraicClosureGeometricPoint
-    (V.1.residueField (genericPoint V.1)) Ω).map (V.1.fromSpecResidueField (genericPoint V.1)))
+  have := compactSpace_etaleFundamentalGroup V.obj ((algebraicClosureGeometricPoint
+    (V.obj.residueField (genericPoint V.obj)) Ω).map
+        (V.obj.fromSpecResidueField (genericPoint V.obj)))
   refine h B V ℓ k f j kbar p hℓp L Ω r (integralModel τ hτ) (continuous_integralModel τ hτ) ?_
   intro A _ _ _ _ _ _ _ P _ _ hℓA hA
-  let := IsIntegralClosure.MulSemiringAction A (V.1.residueField (genericPoint V.1)) L
+  let := IsIntegralClosure.MulSemiringAction A (V.obj.residueField (genericPoint V.obj)) L
     (integralClosure A L)
   refine exists_inertiaLevelsKilledBy_inertia A _ L P hℓA _
-    ((continuous_integralModel τ hτ).comp (galoisToFundamentalGroup V.1 L Ω).continuous) ?_
+    ((continuous_integralModel τ hτ).comp (galoisToFundamentalGroup V.obj L Ω).continuous) ?_
   intro v hv
-  let x := (algebraicClosureGeometricPoint (V.1.residueField (genericPoint V.1)) Ω).map
-    (V.1.fromSpecResidueField (genericPoint V.1))
+  let x := (algebraicClosureGeometricPoint (V.obj.residueField (genericPoint V.obj)) Ω).map
+    (V.obj.fromSpecResidueField (genericPoint V.obj))
   obtain ⟨Pm, hPm⟩ : ∃ Pm : GL (Fin r) ℚ_[ℓ], ∀ g, Matrix.GeneralLinearGroup.map
       (PadicInt.Coe.ringHom (p := ℓ)) (integralModel τ hτ g) = Pm⁻¹ * τ g * Pm :=
     ⟨_, map_integralModel τ hτ⟩
   let φQ : ℤ_[ℓ] →+* ℚ_[ℓ] := PadicInt.Coe.ringHom
   let vQ : Fin r → ℚ_[ℓ] := φQ ∘ v
-  have hfix : ∀ g : EtaleFundamentalGroup V.1 x,
+  have hfix : ∀ g : EtaleFundamentalGroup V.obj x,
       ((integralModel τ hτ g : GL (Fin r) ℤ_[ℓ]) : Matrix (Fin r) (Fin r) ℤ_[ℓ]) *ᵥ v = v →
       ((τ g : GL (Fin r) ℚ_[ℓ]) : Matrix (Fin r) (Fin r) ℚ_[ℓ]) *ᵥ
         ((Pm : Matrix (Fin r) (Fin r) ℚ_[ℓ]) *ᵥ vQ) =
@@ -222,7 +228,7 @@ theorem LAdicSheaf.localTermsInertiaInput_of_localTermsStalkInput
     have h2 := hPm g
     have hmapv : ((Matrix.GeneralLinearGroup.map φQ (integralModel τ hτ g) : GL (Fin r) ℚ_[ℓ]) :
         Matrix (Fin r) (Fin r) ℚ_[ℓ]) *ᵥ vQ = vQ := by
-      show φQ.mapMatrix ((integralModel τ hτ g : GL (Fin r) ℤ_[ℓ]) :
+      change φQ.mapMatrix ((integralModel τ hτ g : GL (Fin r) ℤ_[ℓ]) :
         Matrix (Fin r) (Fin r) ℤ_[ℓ]) *ᵥ (φQ ∘ v) = φQ ∘ v
       funext i
       rw [RingHom.mapMatrix_apply, ← RingHom.map_mulVec, hg]
@@ -232,10 +238,10 @@ theorem LAdicSheaf.localTermsInertiaInput_of_localTermsStalkInput
     rw [mulVec_mulVec, ← Units.val_mul, hτg, Units.val_mul, ← mulVec_mulVec, hmapv]
   have hmem : (Pm : Matrix (Fin r) (Fin r) ℚ_[ℓ]) *ᵥ vQ ∈ Representation.invariants
       ((matrixRepresentation τ).comp
-        (Stacks.FundamentalGroup.curvePointInertia V.1 L Ω A P).subtype) := by
+        (Stacks.FundamentalGroup.curvePointInertia V.obj L Ω A P).subtype) := by
     rw [Representation.mem_invariants]
     rintro ⟨g, hg⟩
-    obtain ⟨σ, hσ, rfl⟩ := (Stacks.FundamentalGroup.mem_curvePointInertia_iff V.1 L Ω A P g).1 hg
+    obtain ⟨σ, hσ, rfl⟩ := (Stacks.FundamentalGroup.mem_curvePointInertia_iff V.obj L Ω A P g).1 hg
     rw [MonoidHom.comp_apply, Subgroup.coe_subtype, matrixRepresentation_apply]
     exact hfix _ (hv σ hσ)
   rw [hinvτ A P hA, Submodule.mem_bot] at hmem

@@ -580,12 +580,12 @@ public theorem formalPullbackRestrictionIso_hom_snd {X Y : Scheme.{u}} (f : Y �
 /-- A morphism of `𝒪_X`-modules which is bijective on the sections over every affine open is an
 isomorphism. -/
 public theorem isIso_of_affine_sections_bijective {X : Scheme.{u}} {M N : X.Modules} (a : M ⟶ N)
-    (ha : ∀ U : X.affineOpens, Function.Bijective (a.val.app (op U.1)).hom) : IsIso a := by
+    (ha : ∀ U : X.affineOpens, Function.Bijective (a.val.app (op U.val)).hom) : IsIso a := by
   let M' : TopCat.Sheaf AddCommGrpCat X := ⟨M.presheaf, M.isSheaf⟩
   let N' : TopCat.Sheaf AddCommGrpCat X := ⟨N.presheaf, N.isSheaf⟩
   let a' : M' ⟶ N' := ⟨a.mapPresheaf⟩
   have ha' : IsIso a' := TopCat.Sheaf.isIso_iff_isIso_basis
-    (B := fun U : X.affineOpens => U.1)
+    (B := fun U : X.affineOpens => U.val)
     (by simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq] using X.isBasis_affineOpens)
     (fun U => (ConcreteCategory.isIso_iff_bijective _).2 (ha U))
   have : IsIso ((Scheme.Modules.toPresheaf X).map a) :=
@@ -599,48 +599,48 @@ public theorem isIso_pullback_lift_of_affine_sections {X : Scheme.{u}}
     {M N P Q : X.Modules} (a : M ⟶ N) (b : M ⟶ P) (r : N ⟶ Q) (s : P ⟶ Q)
     (hab : a ≫ r = b ≫ s)
     (h : ∀ (U : X.affineOpens) (g : Γ(N, U)) (y : Γ(P, U)),
-      r.val.app (op U.1) g = s.val.app (op U.1) y →
-      ∃! x : Γ(M, U), a.val.app (op U.1) x = g ∧ b.val.app (op U.1) x = y) :
+      r.val.app (op U.val) g = s.val.app (op U.val) y →
+      ∃! x : Γ(M, U), a.val.app (op U.val) x = g ∧ b.val.app (op U.val) x = y) :
     IsIso (pullback.lift (C := X.Modules) (f := r) (g := s) a b hab) := by
   refine isIso_of_affine_sections_bijective _ fun U => ?_
-  have hE : PreservesFiniteLimits (SheafOfModules.evaluation X.ringCatSheaf (op U.1)) :=
-    SheafOfModules.Finite.evaluationPreservesFiniteLimits X.ringCatSheaf (op U.1)
+  have hE : PreservesFiniteLimits (SheafOfModules.evaluation X.ringCatSheaf (op U.val)) :=
+    SheafOfModules.Finite.evaluationPreservesFiniteLimits X.ringCatSheaf (op U.val)
   have hEc : PreservesLimitsOfShape WalkingCospan
-      (SheafOfModules.evaluation X.ringCatSheaf (op U.1)) := hE.preservesFiniteLimits _
+      (SheafOfModules.evaluation X.ringCatSheaf (op U.val)) := hE.preservesFiniteLimits _
   have hEl : PreservesLimit (cospan r s)
-      (SheafOfModules.evaluation X.ringCatSheaf (op U.1)) := hEc.preservesLimit
+      (SheafOfModules.evaluation X.ringCatSheaf (op U.val)) := hEc.preservesLimit
   set p := pullback.lift (C := X.Modules) (f := r) (g := s) a b hab with hpdef
-  have hp₁ : ∀ x : Γ(M, U), (pullback.fst r s).val.app (op U.1) (p.val.app (op U.1) x) =
-      a.val.app (op U.1) x :=
-    fun x => congrArg (fun z => (z.val.app (op U.1)).hom x) (pullback.lift_fst a b hab)
-  have hp₂ : ∀ x : Γ(M, U), (pullback.snd r s).val.app (op U.1) (p.val.app (op U.1) x) =
-      b.val.app (op U.1) x :=
-    fun x => congrArg (fun z => (z.val.app (op U.1)).hom x) (pullback.lift_snd a b hab)
+  have hp₁ : ∀ x : Γ(M, U), (pullback.fst r s).val.app (op U.val) (p.val.app (op U.val) x) =
+      a.val.app (op U.val) x :=
+    fun x => congrArg (fun z => (z.val.app (op U.val)).hom x) (pullback.lift_fst a b hab)
+  have hp₂ : ∀ x : Γ(M, U), (pullback.snd r s).val.app (op U.val) (p.val.app (op U.val) x) =
+      b.val.app (op U.val) x :=
+    fun x => congrArg (fun z => (z.val.app (op U.val)).hom x) (pullback.lift_snd a b hab)
   constructor
   · intro x y hxy
-    have hax : a.val.app (op U.1) x = a.val.app (op U.1) y :=
-      (hp₁ x).symm.trans ((congrArg ((pullback.fst r s).val.app (op U.1)) hxy).trans (hp₁ y))
-    have hbx : b.val.app (op U.1) x = b.val.app (op U.1) y :=
-      (hp₂ x).symm.trans ((congrArg ((pullback.snd r s).val.app (op U.1)) hxy).trans (hp₂ y))
-    obtain ⟨z, hz, huniq⟩ := h U (a.val.app (op U.1) x) (b.val.app (op U.1) x)
-      (congrArg (fun k => (k.val.app (op U.1)).hom x) hab)
+    have hax : a.val.app (op U.val) x = a.val.app (op U.val) y :=
+      (hp₁ x).symm.trans ((congrArg ((pullback.fst r s).val.app (op U.val)) hxy).trans (hp₁ y))
+    have hbx : b.val.app (op U.val) x = b.val.app (op U.val) y :=
+      (hp₂ x).symm.trans ((congrArg ((pullback.snd r s).val.app (op U.val)) hxy).trans (hp₂ y))
+    obtain ⟨z, hz, huniq⟩ := h U (a.val.app (op U.val) x) (b.val.app (op U.val) x)
+      (congrArg (fun k => (k.val.app (op U.val)).hom x) hab)
     exact (huniq x ⟨rfl, rfl⟩).trans (huniq y ⟨hax.symm, hbx.symm⟩).symm
   · intro z
-    have hz : r.val.app (op U.1) ((pullback.fst r s).val.app (op U.1) z) =
-        s.val.app (op U.1) ((pullback.snd r s).val.app (op U.1) z) :=
-      congrArg (fun k => (k.val.app (op U.1)).hom z) (pullback.condition (f := r) (g := s))
-    obtain ⟨x, hx, _⟩ := h U ((pullback.fst r s).val.app (op U.1) z)
-      ((pullback.snd r s).val.app (op U.1) z) hz
+    have hz : r.val.app (op U.val) ((pullback.fst r s).val.app (op U.val) z) =
+        s.val.app (op U.val) ((pullback.snd r s).val.app (op U.val) z) :=
+      congrArg (fun k => (k.val.app (op U.val)).hom z) (pullback.condition (f := r) (g := s))
+    obtain ⟨x, hx, _⟩ := h U ((pullback.fst r s).val.app (op U.val) z)
+      ((pullback.snd r s).val.app (op U.val) z) hz
     refine ⟨x, ?_⟩
-    refine Concrete.isLimit_ext (cospan r s ⋙ SheafOfModules.evaluation X.ringCatSheaf (op U.1))
+    refine Concrete.isLimit_ext (cospan r s ⋙ SheafOfModules.evaluation X.ringCatSheaf (op U.val))
       (@isLimitOfPreserves _ _ _ _ _ _ (cospan r s)
-        (SheafOfModules.evaluation X.ringCatSheaf (op U.1)) _
+        (SheafOfModules.evaluation X.ringCatSheaf (op U.val)) _
         (pullbackIsPullback r s) hEl) _ _ fun j => ?_
     match j with
     | WalkingCospan.left => exact (hp₁ x).trans hx.1
     | WalkingCospan.right => exact (hp₂ x).trans hx.2
     | WalkingCospan.one =>
-      exact congrArg (r.val.app (op U.1)) ((hp₁ x).trans hx.1)
+      exact congrArg (r.val.app (op U.val)) ((hp₁ x).trans hx.1)
 
 
 /-! ### A finite module is the fibre product of its completion -/
@@ -669,8 +669,7 @@ public theorem module_completion_pullback {R : Type u} [CommRing R] [IsNoetheria
   have hcomp : φ.comp eM.toLinearMap = LinearMap.baseChange (AdicCompletion J R) ψ := by
     refine LinearMap.ext fun y => ?_
     refine eN.injective ?_
-    induction y using TensorProduct.induction_on with
-    | zero => simp
+    induction y using TensorProduct.inductionOn with
     | tmul s m =>
       have h1 : φ (eM (s ⊗ₜ[R] m)) = eN.symm (AdicCompletion.map J ψ (eM (s ⊗ₜ[R] m))) := rfl
       rw [LinearMap.comp_apply, LinearEquiv.coe_coe, h1, eN.apply_symm_apply, heMtmul,
@@ -699,26 +698,26 @@ public theorem completionQuotientSectionsEquiv_map (X : Scheme.{u}) [IsLocallyNo
     {F G : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf} (a : F ⟶ G)
     (n : ℕ) (U : X.affineOpens)
     (y : Γ(F.obj, U) ⧸ I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U) Γ(F.obj, U))) :
-    (((completionFunctor X I).map a).hom.app (op n)).val.app (op U.1)
+    (((completionFunctor X I).map a).hom.app (op n)).val.app (op U.val)
         (completionQuotientSectionsEquiv X I F n U y) =
       completionQuotientSectionsEquiv X I G n U
-        ((a.hom.val.app (op U.1)).hom.reduceModIdeal (I.ideal U ^ (n + 1)) y) := by
+        ((a.hom.val.app (op U.val)).hom.reduceModIdeal (I.ideal U ^ (n + 1)) y) := by
   induction y using Submodule.Quotient.induction_on with
   | H x =>
     have h1 : completionQuotientSectionsEquiv X I F n U (Submodule.Quotient.mk x) =
-        (completionProjection X I F n).val.app (op U.1) x :=
+        (completionProjection X I F n).val.app (op U.val) x :=
       completionQuotientSectionsEquiv_mk X I F n U x
     have h2 : completionQuotientSectionsEquiv X I G n U
-          (Submodule.Quotient.mk ((a.hom.val.app (op U.1)).hom x)) =
-        (completionProjection X I G n).val.app (op U.1) ((a.hom.val.app (op U.1)).hom x) :=
+          (Submodule.Quotient.mk ((a.hom.val.app (op U.val)).hom x)) =
+        (completionProjection X I G n).val.app (op U.val) ((a.hom.val.app (op U.val)).hom x) :=
       completionQuotientSectionsEquiv_mk X I G n U _
     have h3 : (completionProjection X I F n ≫
-          ((completionFunctor X I).map a).hom.app (op n)).val.app (op U.1) x =
-        (a.hom ≫ completionProjection X I G n).val.app (op U.1) x :=
+          ((completionFunctor X I).map a).hom.app (op n)).val.app (op U.val) x =
+        (a.hom ≫ completionProjection X I G n).val.app (op U.val) x :=
       congrArg (fun k : F.obj ⟶ ((completionFunctor X I).obj G).obj.obj (op n) =>
-        (k.val.app (op U.1)).hom x) (completionFunctor_map_quotient X I a n)
+        (k.val.app (op U.val)).hom x) (completionFunctor_map_quotient X I a n)
     exact (congrArg
-      ((((((completionFunctor X I).map a).hom.app (op n)).val.app (op U.1))).hom) h1).trans
+      ((((((completionFunctor X I).map a).hom.app (op n)).val.app (op U.val))).hom) h1).trans
         (h3.trans h2.symm)
 
 /-- The identification of the sections over an affine open of the limit of the completion with
@@ -728,34 +727,34 @@ public theorem completionSectionsEquiv_map (X : Scheme.{u}) [IsLocallyNoetherian
     (I : X.IdealSheafData)
     {F G : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf} (a : F ⟶ G)
     (U : X.affineOpens) (x : AdicCompletion (I.ideal U) Γ(F.obj, U)) :
-    (limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.1)
+    (limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.val)
         (completionSectionsEquiv X I F U x) =
       completionSectionsEquiv X I G U
-        (AdicCompletion.map (I.ideal U) (a.hom.val.app (op U.1)).hom x) := by
-  set w := AdicCompletion.map (I.ideal U) (a.hom.val.app (op U.1)).hom x with hwdef
-  set L := (limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.1)
+        (AdicCompletion.map (I.ideal U) (a.hom.val.app (op U.val)).hom x) := by
+  set w := AdicCompletion.map (I.ideal U) (a.hom.val.app (op U.val)).hom x with hwdef
+  set L := (limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.val)
     (completionSectionsEquiv X I F U x) with hLdef
   set v := (completionSectionsEquiv X I G U).symm L with hvdef
   have hv : completionSectionsEquiv X I G U v = L :=
     (completionSectionsEquiv X I G U).apply_symm_apply L
   have hkey : ∀ n : ℕ,
-      (limit.π (C := X.Modules) ((completionFunctor X I).obj G).obj (op n)).val.app (op U.1) L =
+      (limit.π (C := X.Modules) ((completionFunctor X I).obj G).obj (op n)).val.app (op U.val) L =
         completionQuotientSectionsEquiv X I G n U (w.val (n + 1)) := by
     intro n
     have e1 : (limit.π (C := X.Modules) ((completionFunctor X I).obj G).obj (op n)).val.app
-          (op U.1) L =
-        (((completionFunctor X I).map a).hom.app (op n)).val.app (op U.1)
-          ((limit.π (C := X.Modules) ((completionFunctor X I).obj F).obj (op n)).val.app (op U.1)
+          (op U.val) L =
+        (((completionFunctor X I).map a).hom.app (op n)).val.app (op U.val)
+          ((limit.π (C := X.Modules) ((completionFunctor X I).obj F).obj (op n)).val.app (op U.val)
             (completionSectionsEquiv X I F U x)) :=
       congrArg (fun k : limit (C := X.Modules) ((completionFunctor X I).obj F).obj ⟶
           ((completionFunctor X I).obj G).obj.obj (op n) =>
-        k.val.app (op U.1) (completionSectionsEquiv X I F U x))
+        k.val.app (op U.val) (completionSectionsEquiv X I F U x))
         (limMap_π ((completionFunctor X I).map a).hom (op n))
     have e2 := completionSectionsEquiv_projection X I F U n x
     have e3 := completionQuotientSectionsEquiv_map X I a n U
       (AdicCompletion.eval (I.ideal U) Γ(F.obj, U) (n + 1) x)
     exact e1.trans ((congrArg
-      ((((completionFunctor X I).map a).hom.app (op n)).val.app (op U.1)).hom e2).trans e3)
+      ((((completionFunctor X I).map a).hom.app (op n)).val.app (op U.val)).hom e2).trans e3)
   have hvw : v = w := by
     refine AdicCompletion.ext fun k => ?_
     match k with
@@ -771,7 +770,7 @@ public theorem completionSectionsEquiv_map (X : Scheme.{u}) [IsLocallyNoetherian
       refine Eq.trans (completionSectionsEquiv_projection X I G U n v).symm ?_
       exact congrArg
         ((limit.π (C := X.Modules) ((completionFunctor X I).obj G).obj (op n)).val.app
-          (op U.1)).hom hv
+          (op U.val)).hom hv
   exact hv.symm.trans (congrArg (completionSectionsEquiv X I G U) hvw)
 
 
@@ -781,7 +780,7 @@ public theorem completionSectionsEquiv_map (X : Scheme.{u}) [IsLocallyNoetherian
 `Γ(X, U)`-modules. -/
 public noncomputable def affineSectionMap {X : Scheme.{u}} {M N : X.Modules} (a : M ⟶ N)
     (U : X.affineOpens) : Γ(M, U) →ₗ[Γ(X, U)] Γ(N, U) :=
-  (a.val.app (op U.1)).hom
+  (a.val.app (op U.val)).hom
 
 /-- Over an affine open, a coherent module whose comparison map to `G` has power-torsion kernel
 and cokernel on sections is the fibre product of `G` and the limit of its completion: every
@@ -795,10 +794,10 @@ public theorem coherent_completion_pullback_sections {X : Scheme.{u}} [IsLocally
     (hC : IsIPowerTorsion Γ(X, U)
       (Γ(G.obj, U) ⧸ LinearMap.range (affineSectionMap a.hom U)) (I.ideal U))
     (g : Γ(G.obj, U)) (x : Γ(limit (C := X.Modules) ((completionFunctor X I).obj F).obj, U))
-    (hx : (limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.1) x =
-      (completionToLimit X I G).val.app (op U.1) g) :
+    (hx : (limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.val) x =
+      (completionToLimit X I G).val.app (op U.val) g) :
     ∃! m : Γ(F.obj, U), affineSectionMap a.hom U m = g ∧
-      (completionToLimit X I F).val.app (op U.1) m = x := by
+      (completionToLimit X I F).val.app (op U.val) m = x := by
   have hFc : F.obj.IsCoherent := F.property
   have hGc : G.obj.IsCoherent := G.property
   obtain ⟨hFq, hFt⟩ :=
@@ -806,9 +805,9 @@ public theorem coherent_completion_pullback_sections {X : Scheme.{u}} [IsLocally
   obtain ⟨hGq, hGt⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent G.obj
   have hFfin : Module.Finite Γ(X, U) Γ(F.obj, U) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F.obj U.2
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F.obj U.property
   have hGfin : Module.Finite Γ(X, U) Γ(G.obj, U) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections G.obj U.2
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections G.obj U.property
   have hnoeth : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian U
   set z := (completionSectionsEquiv X I F U).symm x with hzdef
   have hz : completionSectionsEquiv X I F U z = x :=
@@ -819,7 +818,7 @@ public theorem coherent_completion_pullback_sections {X : Scheme.{u}} [IsLocally
     refine Eq.trans (completionSectionsEquiv_map X I a U z).symm ?_
     refine Eq.trans ?_ (completionSectionsEquiv_of X I G U g).symm
     exact (congrArg
-      ((limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.1)).hom
+      ((limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.val)).hom
         hz).trans hx
   obtain ⟨m, hm, huniq⟩ := module_completion_pullback (I.ideal U)
     (affineSectionMap a.hom U) hK hC g z hcomp
@@ -856,29 +855,29 @@ public theorem formalPullbackFromAlgebraization_isIso (X : Scheme.{u}) [IsLocall
       limMap (C := X.Modules) ((completionFunctor X I).map a).hom :=
     (congrArg (fun z => limMap (C := X.Modules) z) hα).trans
       (limMap_comp β.hom ((completionFunctor X I).map a).hom)
-  have hbi : ∀ t : Γ(limit (C := X.Modules) Fsys.obj, U.1),
-      (limMap (C := X.Modules) β.inv).val.app (op U.1)
-        ((limMap (C := X.Modules) β.hom).val.app (op U.1) t) = t := fun t =>
+  have hbi : ∀ t : Γ(limit (C := X.Modules) Fsys.obj, U.val),
+      (limMap (C := X.Modules) β.inv).val.app (op U.val)
+        ((limMap (C := X.Modules) β.hom).val.app (op U.val) t) = t := fun t =>
     congrArg (fun k : limit (C := X.Modules) Fsys.obj ⟶ limit (C := X.Modules) Fsys.obj =>
-      (k.val.app (op U.1)).hom t) (limMapIso β).hom_inv_id
-  have hbi' : ∀ t : Γ(limit (C := X.Modules) ((completionFunctor X I).obj F).obj, U.1),
-      (limMap (C := X.Modules) β.hom).val.app (op U.1)
-        ((limMap (C := X.Modules) β.inv).val.app (op U.1) t) = t := fun t =>
+      (k.val.app (op U.val)).hom t) (limMapIso β).hom_inv_id
+  have hbi' : ∀ t : Γ(limit (C := X.Modules) ((completionFunctor X I).obj F).obj, U.val),
+      (limMap (C := X.Modules) β.hom).val.app (op U.val)
+        ((limMap (C := X.Modules) β.inv).val.app (op U.val) t) = t := fun t =>
     congrArg (fun k : limit (C := X.Modules) ((completionFunctor X I).obj F).obj ⟶
         limit (C := X.Modules) ((completionFunctor X I).obj F).obj =>
-      (k.val.app (op U.1)).hom t) (limMapIso β).inv_hom_id
-  have hcompat : (limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.1)
-        ((limMap (C := X.Modules) β.hom).val.app (op U.1) y) =
-      (completionToLimit X I G).val.app (op U.1) g :=
+      (k.val.app (op U.val)).hom t) (limMapIso β).inv_hom_id
+  have hcompat : (limMap (C := X.Modules) ((completionFunctor X I).map a).hom).val.app (op U.val)
+        ((limMap (C := X.Modules) β.hom).val.app (op U.val) y) =
+      (completionToLimit X I G).val.app (op U.val) g :=
     (congrArg (fun k : limit (C := X.Modules) Fsys.obj ⟶
         limit (C := X.Modules) ((completionFunctor X I).obj G).obj =>
-      (k.val.app (op U.1)).hom y) hmap).symm.trans hy.symm
+      (k.val.app (op U.val)).hom y) hmap).symm.trans hy.symm
   obtain ⟨m, hm, huniq⟩ := coherent_completion_pullback_sections I a U (hK U) (hC U) g
-    ((limMap (C := X.Modules) β.hom).val.app (op U.1) y) hcompat
+    ((limMap (C := X.Modules) β.hom).val.app (op U.val) y) hcompat
   refine ⟨m, ⟨hm.1, ?_⟩, fun m' hm' => huniq m' ⟨hm'.1, ?_⟩⟩
-  · exact (congrArg ((limMap (C := X.Modules) β.inv).val.app (op U.1)).hom hm.2).trans (hbi y)
-  · exact (hbi' ((completionToLimit X I F).val.app (op U.1) m')).symm.trans
-      (congrArg ((limMap (C := X.Modules) β.hom).val.app (op U.1)).hom hm'.2)
+  · exact (congrArg ((limMap (C := X.Modules) β.inv).val.app (op U.val)).hom hm.2).trans (hbi y)
+  · exact (hbi' ((completionToLimit X I F).val.app (op U.val) m')).symm.trans
+      (congrArg ((limMap (C := X.Modules) β.hom).val.app (op U.val)).hom hm'.2)
 
 
 /-! ### Coherence of the formal pullback -/
@@ -893,30 +892,30 @@ public theorem formalPullbackModule_isCoherent {X : Scheme.{u}} [IsLocallyNoethe
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : Fsys.obj ⟶ ((completionFunctor X I).obj G).obj)
     (h : ∀ U : X.affineOpens,
-      ∃ (F : AlgebraicGeometry.SheafOfModules.CoherentModules U.1.toScheme.ringCatSheaf)
-        (b : F ⟶ restrictCoherentModules U.1.ι G)
-        (β : ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys).obj ≅
-          ((completionFunctor U.1.toScheme (I.comap U.1.ι)).obj F).obj),
-        restrictedSystemMap U.1.ι I G Fsys α =
-            β.hom ≫ ((completionFunctor U.1.toScheme (I.comap U.1.ι)).map b).hom ∧
-          (∀ V : U.1.toScheme.affineOpens, IsIPowerTorsion Γ(U.1.toScheme, V)
-            (LinearMap.ker (affineSectionMap b.hom V)) ((I.comap U.1.ι).ideal V)) ∧
-          (∀ V : U.1.toScheme.affineOpens, IsIPowerTorsion Γ(U.1.toScheme, V)
-            (Γ((restrictCoherentModules U.1.ι G).obj, V) ⧸
-              LinearMap.range (affineSectionMap b.hom V)) ((I.comap U.1.ι).ideal V))) :
+      ∃ (F : AlgebraicGeometry.SheafOfModules.CoherentModules U.val.toScheme.ringCatSheaf)
+        (b : F ⟶ restrictCoherentModules U.val.ι G)
+        (β : ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys).obj ≅
+          ((completionFunctor U.val.toScheme (I.comap U.val.ι)).obj F).obj),
+        restrictedSystemMap U.val.ι I G Fsys α =
+            β.hom ≫ ((completionFunctor U.val.toScheme (I.comap U.val.ι)).map b).hom ∧
+          (∀ V : U.val.toScheme.affineOpens, IsIPowerTorsion Γ(U.val.toScheme, V)
+            (LinearMap.ker (affineSectionMap b.hom V)) ((I.comap U.val.ι).ideal V)) ∧
+          (∀ V : U.val.toScheme.affineOpens, IsIPowerTorsion Γ(U.val.toScheme, V)
+            (Γ((restrictCoherentModules U.val.ι G).obj, V) ⧸
+              LinearMap.range (affineSectionMap b.hom V)) ((I.comap U.val.ι).ideal V))) :
     (formalPullbackModule X I G Fsys α).IsCoherent := by
-  refine AlgebraicGeometry.Modules.isCoherent_of_restrict _ (fun U : X.affineOpens => U.1)
+  refine AlgebraicGeometry.Modules.isCoherent_of_restrict _ (fun U : X.affineOpens => U.val)
     (iSup_affineOpens_eq_top X) fun U => ?_
   obtain ⟨F, b, β, hβ, hbK, hbC⟩ := h U
-  have hLN : IsLocallyNoetherian U.1.toScheme := isLocallyNoetherian_of_isOpenImmersion U.1.ι
-  have hiso : IsIso (formalPullbackFromAlgebraization U.1.toScheme (I.comap U.1.ι)
-      (restrictCoherentModules U.1.ι G) ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-      (restrictedSystemMap U.1.ι I G Fsys α) F b β hβ) :=
-    formalPullbackFromAlgebraization_isIso U.1.toScheme (I.comap U.1.ι)
-      (restrictCoherentModules U.1.ι G) ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-      (restrictedSystemMap U.1.ι I G Fsys α) F b β hβ hbK hbC
+  have hLN : IsLocallyNoetherian U.val.toScheme := isLocallyNoetherian_of_isOpenImmersion U.val.ι
+  have hiso : IsIso (formalPullbackFromAlgebraization U.val.toScheme (I.comap U.val.ι)
+      (restrictCoherentModules U.val.ι G) ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+      (restrictedSystemMap U.val.ι I G Fsys α) F b β hβ) :=
+    formalPullbackFromAlgebraization_isIso U.val.toScheme (I.comap U.val.ι)
+      (restrictCoherentModules U.val.ι G) ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+      (restrictedSystemMap U.val.ι I G Fsys α) F b β hβ hbK hbC
   exact AlgebraicGeometry.isCoherent_of_moduleIso
-    ((@asIso _ _ _ _ _ hiso ≪≫ (formalPullbackRestrictionIso U.1.ι I G Fsys α).symm)) F.property
+    ((@asIso _ _ _ _ _ hiso ≪≫ (formalPullbackRestrictionIso U.val.ι I G Fsys α).symm)) F.property
 
 
 end Stacks.Algebraization

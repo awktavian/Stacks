@@ -101,7 +101,10 @@ public abbrev AbelianSheaf (B : BigEtaleSite.{u}) (S : B.Scheme) :=
 essentially small in the coefficient universe and abelian groups are Grothendieck abelian. This
 is what supplies the K-injective resolutions computing unbounded right derived functors. -/
 public instance isGrothendieckAbelian_abelianSheaf (B : BigEtaleSite.{u}) (S : B.Scheme) :
-    IsGrothendieckAbelian.{max (u + 1) v} (AbelianSheaf.{u, v} B S) := by
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S.obj S.property
+    IsGrothendieckAbelian.{max (u + 1) v} (AbelianSheaf.{u, v} B S) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S.obj S.property
+  by
   have : EssentiallySmall.{max (u + 1) v} (SmallEtale B S.obj S.property) := inferInstance
   exact Sheaf.isGrothendieckAbelian_of_essentiallySmall _ _
 
@@ -127,35 +130,55 @@ public instance fShriekFunctor_additive : (fShriekFunctor.{u, v} B f).Additive :
   Functor.additive_of_preserves_binary_products _
 
 /-- The upper shriek `f^!` is an additive functor, being right adjoint to an additive one. -/
-public instance fUpperShriekFunctor_additive : (fUpperShriekFunctor.{u, v} B f).Additive :=
+public instance fUpperShriekFunctor_additive :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+    (fUpperShriekFunctor.{u, v} B f).Additive :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   (fShriekAdjunction.{u, v} B f).right_adjoint_additive
 
-variable [HasDerivedCategory.{w} (AbelianSheaf.{u, v} B X)]
-  [HasDerivedCategory.{w} (AbelianSheaf.{u, v} B Y)]
+variable
+  [haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property;
+    HasDerivedCategory.{w} (AbelianSheaf.{u, v} B X)]
+  [haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property;
+    HasDerivedCategory.{w} (AbelianSheaf.{u, v} B Y)]
 
 /-- The upper shriek of a locally quasi-finite morphism, read on the unbounded homotopy category
 and composed with the localization, has a pointwise total right derived functor: abelian étale
 sheaves are Grothendieck abelian, so every complex admits a K-injective resolution. -/
 public instance fUpperShriekFunctor_hasPointwiseRightDerivedFunctor :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     ((fUpperShriekFunctor.{u, v} B f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasPointwiseRightDerivedFunctor
       (HomotopyCategory.quasiIso (AbelianSheaf.{u, v} B Y) (ComplexShape.up ℤ)) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   Stacks.DerivedFunctor.hasPointwiseRightDerivedFunctor_of_exists_isKInjective _
     fun K => Stacks.DerivedFunctor.exists_quasiIso_isKInjective K
 
 /-- `Rf^!`, a total right derived functor of the upper shriek `f^!` of Stacks 0F59, on unbounded
 derived categories of abelian étale sheaves. -/
 public def rUpperShriekFunctor :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     DerivedCategory (AbelianSheaf.{u, v} B Y) ⥤ DerivedCategory (AbelianSheaf.{u, v} B X) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   ((fUpperShriekFunctor.{u, v} B f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (AbelianSheaf.{u, v} B Y) (ComplexShape.up ℤ))
 
 /-- The comparison map exhibiting `rUpperShriekFunctor` as a right derived functor of `f^!`. -/
 public def rUpperShriekFunctorUnit :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     (fUpperShriekFunctor.{u, v} B f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ rUpperShriekFunctor.{u, v, w} B f :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   ((fUpperShriekFunctor.{u, v} B f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (AbelianSheaf.{u, v} B Y) (ComplexShape.up ℤ))
@@ -163,9 +186,14 @@ public def rUpperShriekFunctorUnit :
 /-- `rUpperShriekFunctor` is a total right derived functor of `f^!` at the quasi-isomorphisms,
 with comparison map `rUpperShriekFunctorUnit`. -/
 public instance rUpperShriekFunctor_isRightDerivedFunctor :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     (rUpperShriekFunctor.{u, v, w} B f).IsRightDerivedFunctor
       (rUpperShriekFunctorUnit.{u, v, w} B f)
-      (HomotopyCategory.quasiIso (AbelianSheaf.{u, v} B Y) (ComplexShape.up ℤ)) := by
+      (HomotopyCategory.quasiIso (AbelianSheaf.{u, v} B Y) (ComplexShape.up ℤ)) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+  by
   unfold rUpperShriekFunctor rUpperShriekFunctorUnit
   infer_instance
 
@@ -176,13 +204,30 @@ adjoint to any total right derived functor `Rf^! : D(Y_étale) ⥤ D(X_étale)` 
 `f^!` of Stacks 0F59. -/
 @[stacks 0F5N "abelian coefficients, the case Λ = ℤ", sga "4 XVIII 3.1.5" "special case"]
 public def fShriekDerivedAdjunction
-    (RfUpperShriek : DerivedCategory (AbelianSheaf.{u, v} B Y) ⥤
-      DerivedCategory (AbelianSheaf.{u, v} B X))
-    (β : (fUpperShriekFunctor.{u, v} B f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+    (RfUpperShriek :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+      DerivedCategory (AbelianSheaf.{u, v} B Y) ⥤ DerivedCategory (AbelianSheaf.{u, v} B X))
+    (β :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+      (fUpperShriekFunctor.{u, v} B f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RfUpperShriek)
-    [RfUpperShriek.IsRightDerivedFunctor β
-      (HomotopyCategory.quasiIso (AbelianSheaf.{u, v} B Y) (ComplexShape.up ℤ))] :
+    [haveI :=
+       AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property;
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property;
+      RfUpperShriek.IsRightDerivedFunctor β
+        (HomotopyCategory.quasiIso (AbelianSheaf.{u, v} B Y) (ComplexShape.up ℤ))] :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     (fShriekFunctor.{u, v} B f).mapDerivedCategory ⊣ RfUpperShriek :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   Stacks.DerivedFunctor.derivedAdjunction (fShriekAdjunction.{u, v} B f) RfUpperShriek β
     fun K => Stacks.DerivedFunctor.exists_quasiIso_isKInjective K
 
@@ -190,7 +235,11 @@ public def fShriekDerivedAdjunction
 categories of abelian étale sheaves is left adjoint to `rUpperShriekFunctor`. -/
 @[stacks 0F5N "abelian coefficients, for the chosen total right derived functor of f^!"]
 public def fShriekRUpperShriekAdjunction :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     (fShriekFunctor.{u, v} B f).mapDerivedCategory ⊣ rUpperShriekFunctor.{u, v, w} B f :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   fShriekDerivedAdjunction.{u, v, w} B f _ (rUpperShriekFunctorUnit.{u, v, w} B f)
 
 end Abelian
@@ -254,7 +303,7 @@ private theorem preservesFiniteLimits_sheafCompose {C : Type*} [Category* C]
   have : PreservesFiniteLimits ((Functor.whiskeringRight Cᵒᵖ A A').obj F) :=
     ⟨fun _ _ _ => inferInstance⟩
   have : PreservesFiniteLimits (sheafCompose J F ⋙ sheafToPresheaf J A') := by
-    show PreservesFiniteLimits (sheafToPresheaf J A ⋙ (Functor.whiskeringRight Cᵒᵖ A A').obj F)
+    change PreservesFiniteLimits (sheafToPresheaf J A ⋙ (Functor.whiskeringRight Cᵒᵖ A A').obj F)
     infer_instance
   exact preservesFiniteLimits_of_reflects_of_preserves _ (sheafToPresheaf J A')
 
@@ -288,8 +337,11 @@ public theorem preservesSheafification_forgetModuleCat :
 /-- Forgetting the module structure of an étale sheaf of `Λ`-modules preserves all colimits:
 it does so on presheaves, and it commutes with sheafification. -/
 public theorem preservesColimitsOfSize_forgetModuleSheaf :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v r} B S.obj S.property
     PreservesColimitsOfSize.{max (u + 1) v r, max (u + 1) v r}
       (forgetModuleSheaf.{u, v, r} B S Λ) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v r} B S.obj S.property
   have := preservesSheafification_forgetModuleCat.{u, v, r} B S Λ
   { preservesColimitsOfShape := fun {K} _ =>
       preservesColimitsOfShape_sheafCompose _ _ K }

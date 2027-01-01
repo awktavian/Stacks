@@ -174,7 +174,7 @@ private theorem isFlatOver_of_isFlat {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f] (
 private theorem isQuasicoherent_of_isFiniteLocallyFree {X : Scheme.{u}} (M : X.Modules)
     [SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) M] :
     M.IsQuasicoherent := by
-  obtain ⟨σ, -⟩ := (Stacks.FiniteLocallyFree.isFinitePresentation M).1
+  obtain ⟨σ, -⟩ := (Stacks.FiniteLocallyFree.isFinitePresentation M).exists_quasicoherentData
   exact σ.isQuasicoherent
 
 /-- The direct image of a finite locally free module along a finite locally free morphism is

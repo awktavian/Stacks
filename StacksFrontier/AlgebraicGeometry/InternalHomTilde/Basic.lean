@@ -221,33 +221,33 @@ def sheafHomTildeΓLinearEquiv
   refine Subtype.ext (funext fun y => ?_)
   change ((algebraMap R ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W)) r) •
       StructureSheaf.comapₗ
-      (ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) W W (fun z hz => hz) x).1 y =
+      (ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) W W (fun z hz => hz) x).val y =
     (StructureSheaf.comapₗ
       (r • ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s)))
-      W W (fun z hz => hz) x).1 y
+      W W (fun z hz => hz) x).val y
   dsimp [StructureSheaf.comapₗ, StructureSheaf.comapFun]
-  change ((algebraMap R ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W)) r).1 y) •
+  change ((algebraMap R ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W)) r).val y) •
       StructureSheaf.Localizations.comapFun
-        (ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) y (x.1 y) =
+        (ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) y (x.val y) =
     StructureSheaf.Localizations.comapFun
-      (r • ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) y (x.1 y)
+      (r • ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) y (x.val y)
   have hscalarValue :
-      ((algebraMap R ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W)) r).1 y) =
+      ((algebraMap R ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W)) r).val y) =
         LocalizedModule.mk r 1 := by
     let : Algebra R ((Spec.structureSheaf R).presheaf.obj (op W)) := inferInstance
-    change ((algebraMap R ((Spec.structureSheaf R).presheaf.obj (op W)) r).1 y) = _
+    change ((algebraMap R ((Spec.structureSheaf R).presheaf.obj (op W)) r).val y) = _
     have hmap : algebraMap R ((Spec.structureSheaf R).presheaf.obj (op W)) r =
         (((Scheme.ΓSpecIso R).inv ≫ (Spec R).presheaf.map (homOfLE le_top).op).hom r) :=
       congrArg (fun f : R ⟶ (Spec.structureSheaf R).presheaf.obj (op W) => f.hom r)
         (Scheme.toOpen_eq (R := R) W)
     rw [hmap]
-    change ((structureSheafInType R R).1.map (homOfLE le_top).op
-      (StructureSheaf.const r 1 ⊤ (by simp))).1 y = _
+    change ((structureSheafInType R R).obj.map (homOfLE le_top).op
+      (StructureSheaf.const r 1 ⊤ (by simp))).val y = _
     simp [StructureSheaf.res_const]
     rfl
   rw [hscalarValue]
   exact localizationsComapFun_smul r
-    (ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) y (x.1 y)
+    (ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) y (x.val y)
 
 /-- The unit of the `tilde`--global-sections adjunction followed by the global sections of the
 transpose of a map recovers that map. -/
@@ -316,7 +316,7 @@ def internalHomTildeIsoOfQuasicoherent (R : CommRingCat.{u})
   have hcanon := congrArg (fun k : ModuleCat.of R (M ⟶ N) ⟶ moduleSpecΓFunctor.obj H.obj => k f)
     (tilde_adjunction_unit_map_counit (R := R) H.obj em.inv)
   convert hcanon using 1
-  all_goals rfl
+  rfl
 
 end AlgebraicGeometry
 

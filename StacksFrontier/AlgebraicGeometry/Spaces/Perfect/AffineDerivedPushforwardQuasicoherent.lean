@@ -50,6 +50,10 @@ and the vanishing of the higher cohomology of a quasi-coherent module on an affi
 * [Stacks Project, Tag 0BKZ](https://stacks.math.columbia.edu/tag/0BKZ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -59,10 +63,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
--- A universe-polymorphic `Abelian` instance for sheaves of modules, in scope through the
--- imports, leaves universes undetermined; everything below is at the universe of the schemes.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The base change of an affine étale chart along an affine morphism is an affine étale
@@ -70,52 +70,52 @@ chart.**  The chart `V ×_A Y` and the affine scheme that affineness of `h` prod
 two pullbacks of the same cospan of presheaves, hence isomorphic. -/
 theorem isAffineChart_smallBaseChange_of_isAffineHom {Y A : AlgebraicSpaces B S hS} (h : Y ⟶ A)
     (hh : IsAffineHom B S hS h.hom) (hr : yoneda.relativelyRepresentable h.hom)
-    (V : SmallEtale B S hS A.1) (hV : IsAffineChart B S hS A.1 V) :
-    IsAffineChart B S hS Y.1 ((smallBaseChange B S hS h hr).obj V) := by
-  obtain ⟨W, p, q, hpb⟩ := hh ⟨V.1.left, hV⟩ V.1.hom
-  let e : yoneda.obj (hr.pullback V.1.hom) ≅ yoneda.obj W.obj :=
-    (hr.isPullback V.1.hom).isoIsPullback _ _ hpb
-  let e' : hr.pullback V.1.hom ≅ W.obj := Yoneda.fullyFaithful.preimageIso e
+    (V : SmallEtale B S hS A.obj) (hV : IsAffineChart B S hS A.obj V) :
+    IsAffineChart B S hS Y.obj ((smallBaseChange B S hS h hr).obj V) := by
+  obtain ⟨W, p, q, hpb⟩ := hh ⟨V.obj.left, hV⟩ V.obj.hom
+  let e : yoneda.obj (hr.pullback V.obj.hom) ≅ yoneda.obj W.obj :=
+    (hr.isPullback V.obj.hom).isoIsPullback _ _ hpb
+  let e' : hr.pullback V.obj.hom ≅ W.obj := Yoneda.fullyFaithful.preimageIso e
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj) := W.property
   exact @IsAffine.of_isIso _ _ ((BigFppfOver.toScheme B S hS).mapIso e').hom (Iso.isIso_hom _) this
 
 /-- The chart diagram formed by an étale chart `V` of `A` and its base change along a
 representable morphism `h : Y ⟶ A`. -/
 abbrev smallBaseChangeChartDiagram {Y A : AlgebraicSpaces B S hS} (h : Y ⟶ A)
-    (hr : yoneda.relativelyRepresentable h.hom) (V : SmallEtale B S hS A.1) :
-    ChartDiagram B S hS Y.1 A.1 h.hom where
+    (hr : yoneda.relativelyRepresentable h.hom) (V : SmallEtale B S hS A.obj) :
+    ChartDiagram B S hS Y.obj A.obj h.hom where
   U := (smallBaseChange B S hS h hr).obj V
   V := V
-  g := hr.snd V.1.hom
-  comm := hr.w V.1.hom
+  g := hr.snd V.obj.hom
+  comm := hr.w V.obj.hom
 
 /-- **The direct image along an affine morphism commutes with the cohomology of a K-injective
 complex with quasi-coherent cohomology sheaves**: the comparison `H^q(h_*I) ⟶ h_*H^q(I)` is an
 isomorphism. -/
 theorem isIso_homologyComparison_modulePushforward_of_isAffineHom {Y A : AlgebraicSpaces B S hS}
     (h : Y ⟶ A) (hh : IsAffineHom B S hS h.hom)
-    (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (hI : I.IsKInjective)
+    (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (hI : I.IsKInjective)
     (hqc : ∀ m, (I.homology m).IsQuasicoherentOnSite) (q : ℤ) :
     IsIso (homologyComparison (modulePushforward B S hS h) I q) := by
   have hr := relativelyRepresentable_of_isAffineHom B S hS h hh
-  have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
-  have := enoughInjectives_modules B S hS Y.1 Y.2
+  have := isGrothendieckAbelian_modules B S hS Y.obj Y.property
+  have := enoughInjectives_modules B S hS Y.obj Y.property
   rw [isIso_homologyComparison_iff]
   refine Stacks.SheafOfModules.EpiMono.exact_and_epi_of_hasEnoughObjects
-    (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.1 A.2).O)
-    (IsAffineChart B S hS A.1) (hasEnoughObjects_isAffineChart B S hS A.1)
+    (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.obj A.property).O)
+    (IsAffineChart B S hS A.obj) (hasEnoughObjects_isAffineChart B S hS A.obj)
     (cyclesHomologyShortComplex (modulePushforward B S hS h) I q) fun V hV => ?_
   let d := smallBaseChangeChartDiagram B S hS h hr V
-  have hd : IsPullback d.U.1.hom (yoneda.map d.g) h.hom d.V.1.hom := hr.isPullback V.1.hom
+  have hd : IsPullback d.U.obj.hom (yoneda.map d.g) h.hom d.V.obj.hom := hr.isPullback V.obj.hom
   obtain ⟨hex, hepi⟩ := exact_and_epi_sections_of_acyclic_cover
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) I hI
-    (IsAffineChart B S hS Y.1) (hasEnoughObjects_isAffineChart B S hS Y.1)
-    (fun W hW p hp m => isZero_rightDerived_evaluation_of_isAffineChart B S hS Y.1 Y.2 _
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)) I hI
+    (IsAffineChart B S hS Y.obj) (hasEnoughObjects_isAffineChart B S hS Y.obj)
+    (fun W hW p hp m => isZero_rightDerived_evaluation_of_isAffineChart B S hS Y.obj Y.property _
       (hqc m) W hW p hp) (isAffineChart_smallBaseChange_of_isAffineHom B S hS h hh hr V hV) q
-  let c := fun M : Modules.{u, u} B S hS Y.1 Y.2 => modulePushforwardCounitApp B S hS h M d
+  let c := fun M : Modules.{u, u} B S hS Y.obj Y.property => modulePushforwardCounitApp B S hS h M d
   have hc : ∀ M, Function.Bijective (c M) := fun M =>
     bijective_modulePushforwardCounitApp_of_isPullback B S hS h M d hd
-  have hpre : ∀ {M M' : Modules.{u, u} B S hS Y.1 Y.2} (a : M ⟶ M') x y,
+  have hpre : ∀ {M M' : Modules.{u, u} B S hS Y.obj Y.property} (a : M ⟶ M') x y,
       ((modulePushforward B S hS h).map a).val.app (op V) x = y ↔
         a.val.app (op d.U) (c M x) = c M' y := fun a x y => by
     rw [← modulePushforwardCounitApp_map B S hS h a d x]
@@ -156,15 +156,16 @@ direct image of a quasi-coherent module along the quasi-compact quasi-separated 
 quasi-coherent (Stacks 03M9). -/
 theorem qcohDerivedProp_derivedPushforward_of_isAffineHom {Y A : AlgebraicSpaces B S hS}
     (h : Y ⟶ A) (hh : IsAffineHom B S hS h.hom)
-    (R : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS A.1 A.2))
+    (R : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS A.obj A.property))
     (α : (modulePushforward B S hS h).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
-    (L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) (hL : qcohDerivedProp B S hS Y L) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
+    (L : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) (hL : qcohDerivedProp B S
+        hS Y L) :
     qcohDerivedProp B S hS A (R.obj L) := by
-  obtain ⟨I, f, hI, hf⟩ := exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2
+  obtain ⟨I, f, hI, hf⟩ := exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property
     (DerivedCategory.Q.objPreimage L)
   have : IsIso (DerivedCategory.Q.map f) := by
     rwa [DerivedCategory.isIso_Q_map_iff_quasiIso]
@@ -190,8 +191,8 @@ theorem qcohDerivedProp_derivedPushforward_of_isAffineHom {Y A : AlgebraicSpaces
       (DerivedCategory.homologyFunctorFactors _ n).app J ≪≫
       @asIso _ _ _ _ (homologyComparison (modulePushforward B S hS h) I n) hcomp).symm) ?_
   exact isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS h
-    (isQuasiCompact_of_isAffineHom' B S hS h.hom Y.2 A.2 hh)
-    (isQuasiSeparated_of_isAffineHom B S hS h.hom Y.2 A.2 hh) _ (hIqc n)
+    (isQuasiCompact_of_isAffineHom' B S hS h.hom Y.property A.property hh)
+    (isQuasiSeparated_of_isAffineHom B S hS h.hom Y.property A.property hh) _ (hIqc n)
 
 end AlgebraicGeometry.Space
 

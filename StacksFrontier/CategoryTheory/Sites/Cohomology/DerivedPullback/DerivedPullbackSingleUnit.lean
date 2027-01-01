@@ -31,7 +31,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
+variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -53,8 +53,8 @@ theorem isFlat_singleUnitComplex_X (q j : ℤ) :
   · subst hj
     exact Stacks.SheafOfModules.FlatRetract.isFlat_of_iso _
       (HomologicalComplex.singleObjXSelf _ _ _).symm
-      (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit (Y := Y.toRingedSite))
-  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero (Y := Y.toRingedSite) _
+      (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit (Y := Y))
+  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero (Y := Y) _
       (HomologicalComplex.isZero_single_obj_X _ q _ j hj)
 
 /-- **`Lf^*(O_D[q]) ≅ O_C[q]`**: the K-flat model `O_D[q]` computes the derived pullback, the

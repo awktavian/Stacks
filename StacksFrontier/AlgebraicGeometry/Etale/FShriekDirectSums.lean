@@ -110,7 +110,7 @@ public theorem isQuasiCompactObject_openObject (U : SmallEtale B S hS)
 
 /-- A point lies in the image of the inclusion of a Zariski open iff it lies in that open. -/
 private theorem mem_range_openObjectι_iff (U : SmallEtale B S hS)
-    (W : ((SmallEtale.toScheme B S hS).obj U).Opens) (x : U.obj.left.1) :
+    (W : ((SmallEtale.toScheme B S hS).obj U).Opens) (x : U.obj.left.obj) :
     x ∈ Set.range (B.inclusion.map (openObjectι B S hS U W).hom.left) ↔ x ∈ W := by
   rw [show ((B.inclusion.map (openObjectι B S hS U W).hom.left)) =
     (SmallEtale.toScheme B S hS).map (openObjectι B S hS U W) from rfl, openObjectι_range]

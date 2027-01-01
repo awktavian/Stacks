@@ -158,12 +158,12 @@ choice is unconstrained: by
 `Stacks.AlgebraicGeometry.RelativeInvertibleTwist.projMap_psiSectionAt_eq_of_trivializesPower` the
 comparison does not depend on it. -/
 def basisSection (V : trivializingOpens L) : (tp L 1).val.obj (op (V : S.Opens)) :=
-  (exists_trivializesPower_of_mem L V.2).choose
+  (exists_trivializesPower_of_mem L V.property).choose
 
 /-- The chosen section trivializes every positive tensor power of `ℒ` over its open. -/
 theorem basisSection_trivializesPower (V : trivializingOpens L) :
     ∀ d : ℕ, 0 < d → TrivializesPower L (V : S.Opens) (basisSection L V) d :=
-  (exists_trivializesPower_of_mem L V.2).choose_spec
+  (exists_trivializesPower_of_mem L V.property).choose_spec
 
 /-- **The comparison of Tag 02NC over a member of the basis**, `Proj ℬ(V) ⟶ Proj 𝒜(V)`. For `V`
 an affine open of the base the two spectra are the inverse images of `V` in `Proj_S(ℬ)` and
@@ -179,9 +179,9 @@ instance isIso_basisComparison (V : trivializingOpens L) : IsIso (basisCompariso
 
 /-- **The comparison over a member of the basis is a morphism over that open.** -/
 theorem basisComparison_comp_projInclusionToOpen (V : trivializingOpens L) :
-    basisComparison L 𝒜 V ≫ projInclusionToOpen 𝒜 (V : S.Opens) V.2.1 =
-      projInclusionToOpen (twist 𝒜 L) (V : S.Opens) V.2.1 :=
-  projMap_psiSectionAt_comp_projInclusionToOpen L 𝒜 V.2.1 (basisSection_trivializesPower L V)
+    basisComparison L 𝒜 V ≫ projInclusionToOpen 𝒜 (V : S.Opens) V.property.1 =
+      projInclusionToOpen (twist 𝒜 L) (V : S.Opens) V.property.1 :=
+  projMap_psiSectionAt_comp_projInclusionToOpen L 𝒜 V.property.1 (basisSection_trivializesPower L V)
 
 /-- **The comparisons at the chosen sections commute with the chart transitions.**
 
@@ -190,19 +190,20 @@ The comparison over the smaller member attached to the *restricted* section is t
 the section chosen there because the comparison does not depend on the section. -/
 theorem projInclusionMap_comp_basisComparison {W V : trivializingOpens L}
     (h : (W : S.Opens) ≤ (V : S.Opens)) :
-    projInclusionMap (twist 𝒜 L) (W : S.Opens) (V : S.Opens) h W.2.1 V.2.1 ≫
+    projInclusionMap (twist 𝒜 L) (W : S.Opens) (V : S.Opens) h W.property.1 V.property.1 ≫
         basisComparison L 𝒜 V =
       basisComparison L 𝒜 W ≫
-        projInclusionMap 𝒜 (W : S.Opens) (V : S.Opens) h W.2.1 V.2.1 := by
+        projInclusionMap 𝒜 (W : S.Opens) (V : S.Opens) h W.property.1 V.property.1 := by
   have hres : ∀ d : ℕ, 0 < d →
       TrivializesPower L (W : S.Opens)
         ((tp L 1).val.map (homOfLE h).op (basisSection L V)) d :=
     trivializesPower_of_one L
       (trivializesPower_of_le L h (basisSection_trivializesPower L V 1 Nat.one_pos))
   refine Eq.trans
-    (projInclusionMap_comp_projMap_psiSectionAt L 𝒜 h W.2.1 V.2.1
+    (projInclusionMap_comp_projMap_psiSectionAt L 𝒜 h W.property.1 V.property.1
       (basisSection_trivializesPower L V) hres) ?_
-  exact congrArg (fun k => k ≫ projInclusionMap 𝒜 (W : S.Opens) (V : S.Opens) h W.2.1 V.2.1)
+  exact congrArg
+    (fun k => k ≫ projInclusionMap 𝒜 (W : S.Opens) (V : S.Opens) h W.property.1 V.property.1)
     (projMap_psiSectionAt_eq_of_trivializesPower L 𝒜
       (basisSection_trivializesPower L W) hres)
 
@@ -215,7 +216,7 @@ morphisms. The Cartesian squares and the cocycle condition are Tag 01NO's
 `Stacks.AlgebraicGeometry.RelativeProjTwistGlue.projInclusionMap_comp`. -/
 def twistGluingData : AlgebraicGeometry.Scheme.BasisGluingData S (trivializingOpens L) where
   obj V := AlgebraicGeometry.Proj ((twist 𝒜 L).grading (V : S.Opens))
-  proj V := projInclusionToOpen (twist 𝒜 L) (V : S.Opens) V.2.1
+  proj V := projInclusionToOpen (twist 𝒜 L) (V : S.Opens) V.property.1
   res h := projInclusionMap (twist 𝒜 L) _ _ h _ _
   isPullback_res h := projInclusion_isPullback (twist 𝒜 L) _ _ h _ _
   res_trans hWV hVU :=
@@ -227,7 +228,7 @@ def twistGluingData : AlgebraicGeometry.Scheme.BasisGluingData S (trivializingOp
 def gluingTwist : (twistGluingData L 𝒜).Gluing where
   base := (relativeProj (twist 𝒜 L)).scheme
   toBase := (relativeProj (twist 𝒜 L)).toBase
-  chart V := (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1
+  chart V := (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1
   isPullback_chart _ := ((relativeProj (twist 𝒜 L)).chart_isPullback _ _).flip
   res_comp_chart h := (relativeProj (twist 𝒜 L)).chart_transition _ _ h _ _
 
@@ -239,15 +240,15 @@ itself Cartesian — and the compatibility with the restrictions is
 def gluingBase : (twistGluingData L 𝒜).Gluing where
   base := (relativeProj 𝒜).scheme
   toBase := (relativeProj 𝒜).toBase
-  chart V := basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.2.1
+  chart V := basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.property.1
   isPullback_chart V := by
     have hiso : IsPullback (basisComparison L 𝒜 V)
-        (projInclusionToOpen (twist 𝒜 L) (V : S.Opens) V.2.1)
-        (projInclusionToOpen 𝒜 (V : S.Opens) V.2.1) (𝟙 (V : S.Opens).toScheme) :=
+        (projInclusionToOpen (twist 𝒜 L) (V : S.Opens) V.property.1)
+        (projInclusionToOpen 𝒜 (V : S.Opens) V.property.1) (𝟙 (V : S.Opens).toScheme) :=
       IsPullback.of_horiz_isIso
         ⟨(basisComparison_comp_projInclusionToOpen L 𝒜 V).trans (Category.comp_id _).symm⟩
     refine (Category.id_comp ((V : S.Opens).ι)) ▸
-      (hiso.paste_horiz ((relativeProj 𝒜).chart_isPullback (V : S.Opens) V.2.1)).flip
+      (hiso.paste_horiz ((relativeProj 𝒜).chart_isPullback (V : S.Opens) V.property.1)).flip
   res_comp_chart h :=
     (Category.assoc _ _ _).symm.trans
       ((congrArg (fun k => k ≫ (relativeProj 𝒜).chart _ _)
@@ -290,8 +291,8 @@ def relativeTwistIso :
 
 /-- Over every member of the basis the canonical isomorphism is the comparison of Tag 02NC. -/
 theorem chart_comp_relativeTwistIso_hom (V : trivializingOpens L) :
-    (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ≫ (relativeTwistIso L 𝒜).hom =
-      basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.2.1 :=
+    (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ≫ (relativeTwistIso L 𝒜).hom =
+      basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.property.1 :=
   (gluingTwist L 𝒜).chart_comp_desc (isBasis_trivializingOpens L) (gluingBase L 𝒜) V
 
 /-- **The canonical isomorphism is a morphism over `S`** — the triangle of the source's
@@ -329,8 +330,8 @@ uniqueness clause. -/
 theorem existsUnique_relativeTwistIsoOver :
     ∃! e : (relativeProj (twist 𝒜 L)).scheme ≅ (relativeProj 𝒜).scheme,
       (∀ V : trivializingOpens L,
-          (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ≫ e.hom =
-            basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.2.1) ∧
+          (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ≫ e.hom =
+            basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.property.1) ∧
         e.hom ≫ (relativeProj 𝒜).toBase = (relativeProj (twist 𝒜 L)).toBase :=
   AlgebraicGeometry.Scheme.BasisGluingData.existsUnique_isoOver (isBasis_trivializingOpens L)
     (twistGluingData L 𝒜) (gluingTwist L 𝒜).isPullback_chart (gluingBase L 𝒜).isPullback_chart

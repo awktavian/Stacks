@@ -20,8 +20,8 @@ faithful right adjoint applies verbatim:
 
 `(i_*).essImage 𝒢 ↔ IsIso (η_𝒢 : 𝒢 ⟶ i_* i^* 𝒢)`.
 
-That equivalence is unconditional and costs nothing beyond what is already in the library. Combined with
-the unconditional inclusion it reduces the whole missing conjunct to the single implication
+That equivalence is unconditional and costs nothing beyond what is already in the library. Combined
+with the unconditional inclusion it reduces the whole missing conjunct to the single implication
 
 `ℐ𝒢 = 0 → IsIso (η_𝒢)`,
 
@@ -34,8 +34,8 @@ the obstruction should be recorded.
   for a closed immersion, a module is a direct image exactly when the unit of Stacks 03LU is an
   isomorphism at it. Unconditional.
 * `AlgebraicGeometry.Space.annihilatedByKerIdeal_of_isIso_modulePullbackAdjunction_unit`: if the
-  unit is an isomorphism at `𝒢` then `ℐ𝒢 = 0`. Unconditional; this is the unconditional inclusion read
-  through the previous statement.
+  unit is an isomorphism at `𝒢` then `ℐ𝒢 = 0`. Unconditional; this is the unconditional inclusion
+  read through the previous statement.
 
 ## Why no `@[stacks]` attribute is carried here
 
@@ -132,7 +132,7 @@ This is the adjunction calculus of a fully faithful right adjoint
 reduces the missing reverse inclusion of the essential-image clause of Stacks 08KS to the single
 implication `ℐ𝒢 = 0 → IsIso (η_𝒢)`. -/
 theorem essImage_modulePushforward_iff_isIso_modulePullbackAdjunction_unit (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS X.1 X.2) :
+    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS i).essImage G ↔
       IsIso ((modulePullbackAdjunction B S hS i).unit.app G) :=
   have := (fullyFaithfulModulePushforward B S hS i hi).full
@@ -148,7 +148,7 @@ carries the Stacks 04CJ tag for the same content, read through
 `AlgebraicGeometry.Space.essImage_modulePushforward_iff_isIso_modulePullbackAdjunction_unit`.
 The converse implication is the missing half and is not proved anywhere. -/
 theorem annihilatedByKerIdeal_of_isIso_modulePullbackAdjunction_unit (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS X.1 X.2)
+    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS X.obj X.property)
     (hG : IsIso ((modulePullbackAdjunction B S hS i).unit.app G)) :
     AnnihilatedByKerIdeal B S hS i G :=
   annihilatedByKerIdeal_of_essImage_modulePushforward B S hS i

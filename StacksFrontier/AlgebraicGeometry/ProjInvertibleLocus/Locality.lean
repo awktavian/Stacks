@@ -196,9 +196,6 @@ section Scheme
 open _root_.AlgebraicGeometry
 open _root_.AlgebraicGeometry.Scheme.Modules
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 variable {X : Scheme.{u}} {W : X.Opens} {M : X.Modules}
 
 /-- A trivialization of `M` on the restricted site of `V ≤ W`, transported to a trivialization
@@ -240,12 +237,12 @@ theorem isInvertible_pullback_of_iSup_eq
     {I : Type*} {V : I → X.Opens} (hV : (⨆ i, V i) = W)
     (φ : ∀ i, M.over (V i) ≅ SheafOfModules.unit (X.ringCatSheaf.over (V i))) :
     _root_.AlgebraicGeometry.SheafOfModules.IsInvertible W.toScheme.presheaf
-      W.toScheme.ringCatSheaf.2 ((Scheme.Modules.pullback W.ι).obj M) := by
+      W.toScheme.ringCatSheaf.property ((Scheme.Modules.pullback W.ι).obj M) := by
   have hle : ∀ i, V i ≤ W := fun i => hV ▸ le_iSup V i
-  refine isInvertible_of_iSup_eq_top W.toScheme.presheaf W.toScheme.ringCatSheaf.2
+  refine isInvertible_of_iSup_eq_top W.toScheme.presheaf W.toScheme.ringCatSheaf.property
     (U := fun i => (W.ι ⁻¹ᵁ V i : W.toScheme.Opens)) (eq_top_iff.mpr fun x _ => ?_)
     fun i => ⟨overIsoUnitOfLE (hle i) M (φ i)⟩
-  have hx : (x.1 : X) ∈ (⨆ i, V i) := hV ▸ x.2
+  have hx : (x.val : X) ∈ (⨆ i, V i) := hV ▸ x.property
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hi⟩
 
@@ -256,10 +253,6 @@ section Proj
 open _root_.AlgebraicGeometry
 open _root_.AlgebraicGeometry.ProjectiveSpectrum.Proj
 open Stacks.AlgebraicGeometry.ProjTrivialization (projRingSheaf)
-
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe w
 
@@ -296,11 +289,11 @@ descent. No hypothesis on `d` is needed, and no homogeneous element of degree `d
 theorem isInvertible_pullback_twistingSheaf_ratioLocus (d : ℕ) (n : ℤ) :
     _root_.AlgebraicGeometry.SheafOfModules.IsInvertible
       (ProjShared.ratioLocus 𝒮 d).toScheme.presheaf
-      (ProjShared.ratioLocus 𝒮 d).toScheme.ringCatSheaf.2
+      (ProjShared.ratioLocus 𝒮 d).toScheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (ProjShared.ratioLocus 𝒮 d).ι).obj
         (twistingSheaf 𝒮 ((d : ℤ) * n))) :=
   isInvertible_pullback_of_iSup_eq (V := ratioCover 𝒮 d) (iSup_ratioCover 𝒮 d)
-    fun i => ratioOverIsoUnit 𝒮 i.2.1.2 i.2.2.2 (mul_comm (n : ℤ) (d : ℤ))
+    fun i => ratioOverIsoUnit 𝒮 i.2.1.property i.2.2.property (mul_comm (n : ℤ) (d : ℤ))
 
 /-- The `d`-divisible twists are invertible on all of `Proj 𝒮` as soon as Tag 01MU's locus
 `W_d` is everything.
@@ -318,9 +311,9 @@ This is only the invertibility clause of `IsGoodOpen`. Its multiplication clause
 theorem isInvertible_twistingSheaf_of_ratioLocus_eq_top {d : ℕ}
     (hd : ProjShared.ratioLocus 𝒮 d = ⊤) (n : ℤ) :
     _root_.AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒮).presheaf
-      (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.2 (twistingSheaf 𝒮 ((d : ℤ) * n)) :=
+      (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.property (twistingSheaf 𝒮 ((d : ℤ) * n)) :=
   isInvertible_of_coversTop_iso_unit _ _ ((coversTop_ratioCover_iff 𝒮 d).mpr hd)
-    fun i => ratioOverIsoUnit 𝒮 i.2.1.2 i.2.2.2 (mul_comm (n : ℤ) (d : ℤ))
+    fun i => ratioOverIsoUnit 𝒮 i.2.1.property i.2.2.property (mul_comm (n : ℤ) (d : ℤ))
 
 /-- Every twist `𝒪(n)` is invertible on `Proj 𝒮` when `𝒮` is generated in degree one.
 
@@ -331,7 +324,7 @@ This is the classical case of Tag 01MU: a graded ring generated over `𝒮 0` by
 theorem isInvertible_twistingSheaf_of_adjoin_degree_one
     (hgen : Algebra.adjoin (𝒮 0) (Set.range fun f : 𝒮 1 => (f : S)) = ⊤) (n : ℤ) :
     _root_.AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒮).presheaf
-      (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.2 (twistingSheaf 𝒮 n) := by
+      (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.property (twistingSheaf 𝒮 n) := by
   have h := isInvertible_twistingSheaf_of_ratioLocus_eq_top 𝒮
     (ProjShared.ratioLocus_eq_top_of_adjoin_degree_one 𝒮 hgen 1) n
   rwa [Nat.cast_one, one_mul] at h

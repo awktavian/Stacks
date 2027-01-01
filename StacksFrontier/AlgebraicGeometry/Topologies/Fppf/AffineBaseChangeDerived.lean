@@ -96,14 +96,6 @@ the essential smallness of the site is used instead.
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 open Stacks.TruncationTower
 
--- The sheaves of modules here have their sections in a universe *below* the objects of the
--- site, which the ambient-universe instances of
--- `StacksFrontier/CategoryTheory/Sites/Cohomology/Modules/CohomologyOfModules.lean` cannot
--- describe; left in place they leave the universe of every statement about them unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 universe u
 
 namespace AlgebraicGeometry.BigAffineFppf
@@ -161,7 +153,7 @@ public def globalSectionsUnitComplex (M : CochainComplex (ModuleCat.{u} A) ℤ) 
 
 private lemma isIso_structureAlgebraMap_baseObject :
     IsIso (structureAlgebraMap B A hS (op (baseObject B A hS))) := by
-  show IsIso ((Scheme.ΓSpecIso A).inv ≫ Scheme.Hom.appTop (𝟙 (Spec A)))
+  change IsIso ((Scheme.ΓSpecIso A).inv ≫ Scheme.Hom.appTop (𝟙 (Spec A)))
   rw [Scheme.Hom.id_appTop, Category.comp_id]
   infer_instance
 
@@ -293,8 +285,7 @@ private def baseChangeModuleEvaluationIso (X : (BigAffineFppf B (Spec A) hS)ᵒ�
         (structureAlgebraMap B A hS X).hom := by
   refine NatIso.ofComponents (fun M ↦ Iso.refl _) fun f ↦
     ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-  induction x using TensorProduct.induction_on with
-  | zero => exact (map_zero _).trans (map_zero _).symm
+  induction x using TensorProduct.inductionOn with
   | tmul r m => rfl
   | add x y hx hy =>
     exact (map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans (map_add _ x y).symm)
@@ -403,16 +394,10 @@ private abbrev baseSections : PresheafOfModules.{u}
 
 private instance baseSections_preservesFiniteLimits :
     PreservesFiniteLimits (baseSections B A hS) := by
-  have : PreservesFiniteLimits (ModuleCat.restrictScalars.{u}
-      (structureAlgebraMap B A hS (op (baseObject B A hS))).hom) :=
-    Stacks.Cohomology.ModuleComparison.restrictScalars_preservesFiniteLimits _
   exact comp_preservesFiniteLimits _ _
 
 private instance baseSections_preservesFiniteColimits :
     PreservesFiniteColimits (baseSections B A hS) := by
-  have : PreservesFiniteColimits (ModuleCat.restrictScalars.{u}
-      (structureAlgebraMap B A hS (op (baseObject B A hS))).hom) :=
-    Stacks.Cohomology.ModuleComparison.restrictScalars_preservesFiniteColimits _
   exact comp_preservesFiniteColimits _ _
 
 private instance baseSections_additive : (baseSections B A hS).Additive :=
@@ -426,46 +411,6 @@ private instance baseSections_preservesHomology :
 
 section Restriction
 
-/-- Maps from the free abelian presheaf on a representable are the sections at that object:
-a map is determined by the image of the identity. -/
-private def freeEvaluationHomAddEquiv {C : Type uC} [Category.{u} C] (U : C)
-    (F : Cᵒᵖ ⥤ AddCommGrpCat.{u}) :
-    (yoneda.obj U ⋙ AddCommGrpCat.free ⟶ F) ≃+ F.obj (op U) where
-  toFun map := map.app (op U) (FreeAbelianGroup.of (𝟙 U))
-  invFun element :=
-    { app point := AddCommGrpCat.ofHom
-        (FreeAbelianGroup.lift (fun arrow : (point.unop ⟶ U) => F.map arrow.op element))
-      naturality source target arrow := by
-        apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
-        intro generator
-        change FreeAbelianGroup.lift _
-          (FreeAbelianGroup.map _ (FreeAbelianGroup.of generator)) =
-            F.map arrow (FreeAbelianGroup.lift _ (FreeAbelianGroup.of generator))
-        simp }
-  left_inv map := by
-    apply NatTrans.ext
-    funext point
-    apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
-    intro generator
-    change (point.unop ⟶ U) at generator
-    change FreeAbelianGroup.lift (fun arrow : (point.unop ⟶ U) =>
-      F.map arrow.op (map.app (op U) (FreeAbelianGroup.of (𝟙 U))))
-      (FreeAbelianGroup.of generator) = map.app point (FreeAbelianGroup.of generator)
-    rw [FreeAbelianGroup.lift_apply_of]
-    have naturality := (ConcreteCategory.congr_hom (map.naturality generator.op)
-      (FreeAbelianGroup.of (𝟙 U))).symm
-    change F.map generator.op (map.app (op U) (FreeAbelianGroup.of (𝟙 U))) =
-      map.app point (FreeAbelianGroup.map (fun arrow => generator ≫ arrow)
-        (FreeAbelianGroup.of (𝟙 U))) at naturality
-    simpa [uliftFunctor] using naturality
-  right_inv element := by
-    change FreeAbelianGroup.lift (fun arrow : (U ⟶ U) => F.map arrow.op element)
-      (FreeAbelianGroup.of (𝟙 U)) = element
-    simp
-  map_add' first second := rfl
-
 variable {C : Type uC} [Category.{u} C] (J : GrothendieckTopology C)
   [HasSheafify J AddCommGrpCat.{u}]
 
@@ -474,14 +419,14 @@ private def abelianSectionsEquiv (U : C) (F : Sheaf J AddCommGrpCat.{u}) :
     ((presheafToSheaf J AddCommGrpCat.{u}).obj (yoneda.obj U ⋙ AddCommGrpCat.free) ⟶ F) ≃+
       F.obj.obj (op U) :=
   ((sheafificationAdjunction J AddCommGrpCat.{u}).homAddEquiv _ F).trans
-    (freeEvaluationHomAddEquiv U F.obj)
+    (ModuleSheafCohomology.freeEvaluationHomAddEquiv U F.obj)
 
 private lemma abelianSectionsEquiv_naturality (U : C) {F G : Sheaf J AddCommGrpCat.{u}}
     (f : F ⟶ G) (g : (presheafToSheaf J AddCommGrpCat.{u}).obj
       (yoneda.obj U ⋙ AddCommGrpCat.free) ⟶ F) :
     abelianSectionsEquiv J U G (g ≫ f) =
       f.hom.app (op U) (abelianSectionsEquiv J U F g) := by
-  show freeEvaluationHomAddEquiv U G.obj
+  change ModuleSheafCohomology.freeEvaluationHomAddEquiv U G.obj
     (((sheafificationAdjunction J AddCommGrpCat.{u}).homEquiv _ G) (g ≫ f)) = _
   rw [Adjunction.homEquiv_naturality_right]
   rfl
@@ -504,6 +449,10 @@ private def cohomologyRestrictionIso
     Sheaf.H' F n (f.obj U) ≅
       Sheaf.H' ((f.sheafPushforwardContinuous AddCommGrpCat.{u} J K).obj F) n U := by
   let R := f.sheafPushforwardContinuous AddCommGrpCat.{u} J K
+  have : HasBinaryProducts (Sheaf K AddCommGrpCat.{u}) := hasBinaryProducts_of_hasBinaryBiproducts
+  have : PreservesLimitsOfShape (Discrete WalkingPair) R :=
+    (Adjunction.ofIsRightAdjoint R).rightAdjoint_preservesLimits.preservesLimitsOfShape
+  have : R.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isRightAdjoint R
   have : R.Additive := Functor.additive_of_preserves_binary_products R
   let α : R ⋙ preadditiveCoyoneda.obj (op ((presheafToSheaf J AddCommGrpCat.{u}).obj
       (yoneda.obj U ⋙ AddCommGrpCat.free))) ≅
@@ -564,7 +513,7 @@ private lemma isZero_cohomology_chgUniv {E : Type uC} [Category.{u} E]
   have hsmall : Subsingleton (Abelian.Ext.{u} X G n) :=
     AddCommGrpCat.isZero_iff_subsingleton.mp (h : IsZero ((Abelian.extFunctorObj.{u} X n).obj G))
   refine AddCommGrpCat.isZero_iff_subsingleton.mpr ?_
-  show Subsingleton (Abelian.Ext.{max uC u} X G n)
+  change Subsingleton (Abelian.Ext.{max uC u} X G n)
   exact ⟨fun x y ↦ (Abelian.Ext.chgUniv.{max uC u, u} (X := X) (Y := G) (n := n)).symm.injective
     (hsmall.elim _ _)⟩
 
@@ -627,9 +576,7 @@ private lemma isZero_cohomology_restriction
     (bigOverTopology B A hS)
   have : R.IsEquivalence := inferInstance
   have : PreservesFiniteColimits R := ⟨fun _ _ _ ↦ inferInstance⟩
-  have : R.PreservesInjectiveObjects :=
-    Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
-      R.asEquivalence.symm.toAdjunction
+  have : R.PreservesInjectiveObjects := Functor.preservesInjectiveObjects_of_isEquivalence
   exact IsZero.of_iso h
     (cohomologyRestrictionIso (affineTopology B A hS) (bigOverTopology B A hS) i U n G).symm
 
@@ -758,7 +705,7 @@ public lemma isIso_derivedComparison_of_rightAcyclic
     ((baseChangeComplex B A hS).obj M)
     (property_truncGE_map L G.rightAcyclic hacyclic M)
   have : QuasiIso (((globalSections B A hS).mapHomologicalComplex (.up ℤ)).map f) := by
-    show QuasiIso (((baseSections B A hS).mapHomologicalComplex (.up ℤ)).map
+    change QuasiIso (((baseSections B A hS).mapHomologicalComplex (.up ℤ)).map
       ((G.mapHomologicalComplex (.up ℤ)).map f))
     exact @HomologicalComplex.quasiIso_map_of_preservesHomology _ _ _ _ _ _ _ _ _ _
       ((G.mapHomologicalComplex (.up ℤ)).map f) (baseSections B A hS)

@@ -33,6 +33,18 @@ fibre `Ly^*E` lies in `D^{≤ a}` at every field-valued point `y : Spec k ⟶ Y`
 * [Stacks Project, Tag 068V](https://stacks.math.columbia.edu/tag/068V)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -40,9 +52,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 open scoped Stacks.StandardDerivedModel
 
@@ -135,9 +144,9 @@ theorem isLE_etaleModulePullback_of_forall_fieldValuedPoint_isLE {A : Type u} [C
     (hA : B.Contains (Spec (CommRingCat.of A))) (g : B.obj hA ⟶ B.obj hS)
     (φ : (schemeSpace (specFppfOver B S hS hA g) :
       AlgebraicSpaces B S hS) ⟶ Y) (hφ : IsEtale B S hS φ.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hE : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent E) (a : ℤ)
-    (h : ∀ p : FieldValuedPoint B S hS Y.1,
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hE : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent E) (a : ℤ)
+    (h : ∀ p : FieldValuedPoint B S hS Y.obj,
       ((smallEtaleDerivedModulePullback B S hS p.toSpace).obj E).IsLE a) :
     letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
     letI := preservesFiniteLimits_etaleModulePullback B S hS φ hφ
@@ -202,10 +211,10 @@ is detected at its field points** (the derived Nakayama lemma, Stacks 068V, on s
 be a quasi-compact algebraic space and `E ∈ D(𝒪_Y)` pseudo-coherent such that the derived fibre
 `Ly^*E` lies in `D^{≤ a}` for every field-valued point `y : Spec k ⟶ Y`. Then `E ∈ D^{≤ a}`. -/
 theorem isLE_of_isPseudoCoherent_of_forall_fieldValuedPoint_isLE (Y : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hE : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent E) (a : ℤ)
-    (h : ∀ p : FieldValuedPoint B S hS Y.1,
+    (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hE : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent E) (a : ℤ)
+    (h : ∀ p : FieldValuedPoint B S hS Y.obj,
       ((smallEtaleDerivedModulePullback B S hS p.toSpace).obj E).IsLE a) :
     E.IsLE a := by
   obtain ⟨A, _, hA, g, φ, hφ, hφs⟩ := exists_specFppfOver_surjective_etale_chart B S hS Y hqc

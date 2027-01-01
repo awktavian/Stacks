@@ -145,7 +145,7 @@ theorem prime_conicEquation (ha : a ≠ 0) : Prime (conicEquation a) := by
     have hev := congrArg (MvPolynomial.eval ![0, 1]) hg
     simpa using hev
   have hrel : IsRelPrime (X 0 : MvPolynomial (Fin 2) R) (-(C a * X 1 ^ 2)) :=
-    (MvPolynomial.X_prime (σ := Fin 2) (R := R) (i := 0)).irreducible.isRelPrime_iff_not_dvd.2
+    (MvPolynomial.prime_X (σ := Fin 2) (R := R) (i := 0)).irreducible.isRelPrime_iff_not_dvd.2
       hndvd
   have hirr : Prime
       (Polynomial.C (X 0 : MvPolynomial (Fin 2) R) * Polynomial.X +

@@ -169,8 +169,8 @@ theorem exists_formalSpectrumMap_of_relative_isAffineHom
       Function.Surjective (TopologicalRing.DirectedLimit.proj t w) := by
     intro w x
     obtain ⟨s, hs⟩ := hEproj (ULift.up w) x
-    exact ⟨⟨fun w' ↦ s.1 (Opposite.op (ULift.up w')), fun w₁ w₂ h ↦
-      s.2 (homOfLE (show (ULift.up w₁ : I) ≤ ULift.up w₂ from h)).op⟩, hs⟩
+    exact ⟨⟨fun w' ↦ s.val (Opposite.op (ULift.up w')), fun w₁ w₂ h ↦
+      s.property (homOfLE (show (ULift.up w₁ : I) ≤ ULift.up w₂ from h)).op⟩, hs⟩
   have hC : TopologicalRing.IsWeaklyAdmissible (TopologicalRing.DirectedLimit t) :=
     TopologicalRing.DirectedLimit.isWeaklyAdmissible t hnil
   let P : DirectedQuotients B S hS Y (TopologicalRing.DirectedLimit t) I :=

@@ -159,6 +159,21 @@ section Main
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (hZ : B.Contains (⊤_ Scheme.{u}))
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_eventualFiniteness :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Small products of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasProducts_presheaf_eventualFiniteness :
+    HasProducts.{0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_eventualFiniteness
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Stacks 0A0S.** Let `X = lim X_i` be a directed limit of algebraic spaces over an algebraic
 space `Y`, with affine transition morphisms. If `Y` is quasi-compact and quasi-separated, every
 `X_i` is quasi-compact and quasi-separated, the transition morphisms are finite, every
@@ -234,14 +249,14 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
       (isAbsolutelySeparated_of_isAffineSpace B S hS hZ (isAffineSpace_yoneda B S hS U hU))
   -- The base-changed system is a system of quasi-compact and quasi-separated algebraic spaces.
   have hEalg (i : I) : IsAlgebraicSpace B S hS (E.obj (op i)) := by
-    show IsAlgebraicSpace B S hS (pullback (p.app (op i)) chart)
+    change IsAlgebraicSpace B S hS (pullback (p.app (op i)) chart)
     exact isAlgebraicSpace_pullback B S hS (p.app (op i)) chart (hD i) hUalg hY
   have hEqc (i : I) : IsQuasiCompactSpace B S hS (E.obj (op i)) := by
-    show IsQuasiCompactSpace B S hS (pullback (p.app (op i)) chart)
+    change IsQuasiCompactSpace B S hS (pullback (p.app (op i)) chart)
     exact isQuasiCompactSpace_pullback B S hS hZ (p.app (op i)) chart (hD i) hY
       (hDqc i) hUqc hYqs
   have hEqs (i : I) : IsAbsolutelyQuasiSeparated B S hS hZ (E.obj (op i)) := by
-    show IsAbsolutelyQuasiSeparated B S hS hZ (pullback (p.app (op i)) chart)
+    change IsAbsolutelyQuasiSeparated B S hS hZ (pullback (p.app (op i)) chart)
     exact isAbsolutelyQuasiSeparated_pullback B S hS hZ (p.app (op i)) chart (hD i) hUalg hY
       (hDqs i) hUqs
   -- Each transition morphism of the base-changed system is a base change of one of `D`.
@@ -250,11 +265,11 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
         (D.map (homOfLE (leOfHom g.unop)).op) (pullback.fst (p.app j) chart) := by
     apply IsPullback.flip
     refine IsPullback.of_right ?_ ?_ (IsPullback.of_hasPullback _ _).flip
-    · show IsPullback (pullback.lift _ _ _ ≫ pullback.snd _ _) (pullback.fst _ _) chart
+    · change IsPullback (pullback.lift _ _ _ ≫ pullback.snd _ _) (pullback.fst _ _) chart
         ((DOver.map g).left ≫ (DOver.obj j).hom)
       rw [pullback.lift_snd, (DOver.map g).w]
       exact (IsPullback.of_hasPullback (DOver.obj i).hom chart).flip
-    · show pullback.lift _ _ _ ≫ pullback.fst _ _ = _
+    · change pullback.lift _ _ _ ≫ pullback.fst _ _ = _
       exact pullback.lift_fst _ _ _
   have hEaff {i j : Iᵒᵖ} (g : i ⟶ j) : IsAffineHom B S hS (E.map g) :=
     isAffineHom_of_isPullback (hEtransitionPB g) (haffine (leOfHom g.unop))
@@ -278,10 +293,10 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
   have : Nonempty Tail := ⟨⟨i₀, le_rfl⟩⟩
   have : IsDirected Tail (· ≤ ·) := by
     refine ⟨fun a b => ?_⟩
-    obtain ⟨k, hak, hbk⟩ := IsDirected.directed (r := (· ≤ ·)) a.1 b.1
-    exact ⟨⟨k, a.2.trans hak⟩, hak, hbk⟩
+    obtain ⟨k, hak, hbk⟩ := IsDirected.directed (r := (· ≤ ·)) a.val b.val
+    exact ⟨⟨k, a.property.trans hak⟩, hak, hbk⟩
   let tailInclusion : Tail ⥤ I :=
-    { obj i := i.1
+    { obj i := i.val
       map g := homOfLE (leOfHom g)
       map_id := fun i => Subsingleton.elim _ _
       map_comp := fun g h => Subsingleton.elim _ _ }
@@ -298,8 +313,8 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
   have heConeTail : IsLimit eConeTail :=
     (Functor.Initial.isLimitWhiskerEquiv tailOp eCone).symm heCone
   have hETailAff (j : Tailᵒᵖ) : IsAffineSpace B S hS (ETail.obj j) := by
-    show IsAffineSpace B S hS (E.obj (op j.unop.1))
-    exact IsAffineHom.isAffineSpace_source (hEaff (homOfLE j.unop.2).op) hi₀aff
+    change IsAffineSpace B S hS (E.obj (op j.unop.val))
+    exact IsAffineHom.isAffineSpace_source (hEaff (homOfLE j.unop.property).op) hi₀aff
   have hETailRep (j : Tailᵒᵖ) : (ETail.obj j).IsRepresentable := by
     obtain ⟨V, -, ⟨e⟩⟩ := hETailAff j
     exact Functor.IsRepresentable.mk' e.symm
@@ -315,7 +330,7 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
   have hrepInv {j k : Tailᵒᵖ} (g : j ⟶ k) :
       (repETail.app j).inv ≫ yoneda.map (VTail.map g) =
         ETail.map g ≫ (repETail.app k).inv := by
-    apply (cancel_mono (repETail.app k).hom).1
+    apply ((repETail.app k).cancel_iso_hom_right _ _).1
     rw [Category.assoc, hrepNat g, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     exact Iso.inv_hom_id_assoc _ _
   -- Transport the limiting cone to the system of representing objects.
@@ -348,11 +363,11 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
   have hConeIso : (Cone.postcompose repETail.hom).obj (yoneda.mapCone cVTail) ≅ eConeTail :=
     Cone.ext limRepr (by
       intro j
-      show yoneda.map (limLeg j) ≫ (repETail.app j).hom = limRepr.hom ≫ eConeTail.π.app j
+      change yoneda.map (limLeg j) ≫ (repETail.app j).hom = limRepr.hom ≫ eConeTail.π.app j
       dsimp [limLeg]
       rw [yoneda.map_preimage]
       simp only [Category.assoc, repETail.inv_hom_id_app]
-      show (limRepr.hom ≫ eConeTail.π.app j) ≫ 𝟙 _ = limRepr.hom ≫ eConeTail.π.app j
+      change (limRepr.hom ≫ eConeTail.π.app j) ≫ 𝟙 _ = limRepr.hom ≫ eConeTail.π.app j
       exact Category.comp_id _)
   have hcVTailYon : IsLimit (yoneda.mapCone cVTail) :=
     (IsLimit.equivOfNatIsoOfIso repETail _ eConeTail hConeIso).symm heConeTail
@@ -383,17 +398,17 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
     { app := fun j => T.map (stageToU j)
       naturality := by
         intro j k g
-        show T.map (VTail.map g) ≫ T.map (stageToU k) = T.map (stageToU j)
+        change T.map (VTail.map g) ≫ T.map (stageToU k) = T.map (stageToU j)
         rw [← Functor.map_comp, hstageToU_natural g] }
   let limitToU : limObj ⟶ U := yoneda.preimage (limRepr.hom ≫ pulledCone.pt.hom)
   have hconeTail_comm :
       coneTail.π ≫ mapTail = (Functor.const Tailᵒᵖ).map (T.map limitToU) := by
     ext j
-    show T.map (cVTail.π.app j) ≫ T.map (stageToU j) = T.map limitToU
+    change T.map (cVTail.π.app j) ≫ T.map (stageToU j) = T.map limitToU
     rw [← T.map_comp]
     apply congrArg T.map
     apply yoneda.map_injective
-    show yoneda.map (limLeg j ≫ stageToU j) = yoneda.map limitToU
+    change yoneda.map (limLeg j ≫ stageToU j) = yoneda.map limitToU
     simp only [Functor.map_comp, limLeg, stageToU, limitToU, yoneda.map_preimage,
       Category.assoc, Iso.inv_hom_id_assoc]
     exact congrArg (fun q => limRepr.hom ≫ q) (pulledCone.π.app (tailOp.obj j)).w
@@ -404,7 +419,7 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
   have : ∀ j : Tail, QuasiSeparatedSpace (schemeTail.obj (op j)) := fun j =>
     have := hSchemeAff j; inferInstance
   have hstageLft (j : Tailᵒᵖ) : LocallyOfFiniteType (T.map (stageToU j)) := by
-    let i := j.unop.1
+    let i := j.unop.val
     let fstPull := pullback.fst (p.app (op i)) chart
     let sndPull := pullback.snd (p.app (op i)) chart
     have hfstEtale : QEtale.presheaf fstPull :=
@@ -440,13 +455,13 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
   have hyonedaMapAffine {j k : Tailᵒᵖ} (g : j ⟶ k) :
       _root_.AlgebraicGeometry.IsAffineHom (schemeTail.map g) := by
     have hdata := ((isAffineHom_tfae_of_isAlgebraicSpace B S hS (ETail.map g)
-      (hEalg j.unop.1) (hEalg k.unop.1)).out 2 1).mp (hEaff (tailOp.map g))
+      (hEalg j.unop.val) (hEalg k.unop.val)).out 2 1).mp (hEaff (tailOp.map g))
     exact (presheaf_iff_of_arrow_iso B S hS Paff _ _ (harrTail g)).mp hdata.2
   have hyonedaMapFinite {j k : Tailᵒᵖ} (g : j ⟶ k) :
       _root_.AlgebraicGeometry.IsFinite (schemeTail.map g) := by
     have hlocalE : Pfin.presheaf (ETail.map g) :=
-      ((isFinite_iff_representable B S hS (ETail.map g) (hEalg j.unop.1)
-        (hEalg k.unop.1)).mp (hEfinite (leOfHom (tailOp.map g).unop))).2
+      ((isFinite_iff_representable B S hS (ETail.map g) (hEalg j.unop.val)
+        (hEalg k.unop.val)).mp (hEfinite (leOfHom (tailOp.map g).unop))).2
     exact (presheaf_iff_of_arrow_iso B S hS Pfin _ _ (harrTail g)).mp hlocalE
   let Pint := MorphismProperty.inverseImage
     (@AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u}) T
@@ -467,8 +482,8 @@ theorem eventually_isFinite_of_isLimit_of_isIntegral
     (fun _ => hyonedaMapAffine _) (fun _ => hyonedaMapFinite _)
   -- Descend finiteness over `W` to finiteness over `Y`: Stacks 03ZQ.
   obtain ⟨j₀, hj₀⟩ := Filter.eventually_atTop.1 hEventually
-  refine Filter.eventually_atTop.2 ⟨j₀.1, fun i hi => ?_⟩
-  let j : Tail := ⟨i, j₀.2.trans hi⟩
+  refine Filter.eventually_atTop.2 ⟨j₀.val, fun i hi => ?_⟩
+  let j : Tail := ⟨i, j₀.property.trans hi⟩
   have hPullbackFinite : Pfin.presheaf (pullback.snd (p.app (op i)) chart) :=
     (presheaf_iff_of_arrow_iso B S hS Pfin _ _
       (arrowIsoYonedaPreimage B S hS (repETail.app (op j)) (pullback.snd (p.app (op i)) chart))).mpr

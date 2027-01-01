@@ -315,10 +315,10 @@ theorem eventually_isClosedImmersion_app_of_isRepresentable_stage
   have _ : Nonempty Tail := ⟨⟨i₁, le_rfl⟩⟩
   have _ : IsDirected Tail (· ≤ ·) := by
     refine ⟨fun a b => ?_⟩
-    obtain ⟨k, hak, hbk⟩ := IsDirected.directed (r := (· ≤ ·)) a.1 b.1
-    exact ⟨⟨k, a.2.trans hak⟩, hak, hbk⟩
+    obtain ⟨k, hak, hbk⟩ := IsDirected.directed (r := (· ≤ ·)) a.val b.val
+    exact ⟨⟨k, a.property.trans hak⟩, hak, hbk⟩
   let incl : Tail ⥤ I :=
-    { obj i := i.1
+    { obj i := i.val
       map g := homOfLE (leOfHom g)
       map_id := by intros; exact Subsingleton.elim _ _
       map_comp := by intros; exact Subsingleton.elim _ _ }
@@ -345,7 +345,7 @@ theorem eventually_isClosedImmersion_app_of_isRepresentable_stage
     intro j
     have _ : (Esys.obj (op i₁)).IsRepresentable := hi₁rep
     exact Functor.isRepresentable_of_relativelyRepresentable_of_target_isRepresentable
-      (Esys.map (homOfLE j.unop.2).op) (hEclosed _).1
+      (Esys.map (homOfLE j.unop.property).op) (hEclosed _).1
   have _ : eConeTail.pt.IsRepresentable :=
     Functor.isRepresentable_of_relativelyRepresentable_of_target_isRepresentable
       (sndLim) hclosedSnd.1
@@ -398,7 +398,7 @@ theorem eventually_isClosedImmersion_app_of_isRepresentable_stage
     { app := fun j => T.map (stageToU j)
       naturality := by
         intro j k g
-        show T.map (VTail.map g) ≫ T.map (stageToU k) = 𝟙 _ ≫ T.map (stageToU j)
+        change T.map (VTail.map g) ≫ T.map (stageToU k) = 𝟙 _ ≫ T.map (stageToU j)
         rw [Category.id_comp, ← T.map_comp, hstageToU_nat g] }
   let coneTail : Cone schemeTail := T.mapCone cVTail
   let limitToU : limObj ⟶ U := yoneda.preimage (limRepr.hom ≫ sndLim)
@@ -411,7 +411,7 @@ theorem eventually_isClosedImmersion_app_of_isRepresentable_stage
       heConeTailSnd, hlimitToU]
   have hconeTailComm : coneTail.π ≫ mapTail = (Functor.const Tailᵒᵖ).map mapLimit := by
     ext j
-    show T.map (cVTail.π.app j) ≫ T.map (stageToU j) = T.map limitToU
+    change T.map (cVTail.π.app j) ≫ T.map (stageToU j) = T.map limitToU
     rw [← T.map_comp]
     exact congrArg T.map (hkey j)
   -- Finite type, closedness, compactness and quasi-separatedness on the scheme side.
@@ -447,12 +447,12 @@ theorem eventually_isClosedImmersion_app_of_isRepresentable_stage
     exact (MorphismProperty.relative_map_iff (F := yoneda) (P := P)).mp hrel
   have hTailCompact : ∀ j : Tailᵒᵖ, CompactSpace (schemeTail.obj j) := by
     intro j
-    show CompactSpace (T.obj (VTail.obj j))
+    change CompactSpace (T.obj (VTail.obj j))
     exact compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS
       (isQuasiCompactSpace_of_iso B S hS (repE.app j).symm (hEqc (inclOp.obj j).unop))
   have hTailQsep : ∀ j : Tailᵒᵖ, QuasiSeparatedSpace (schemeTail.obj j) := by
     intro j
-    show QuasiSeparatedSpace (T.obj (VTail.obj j))
+    change QuasiSeparatedSpace (T.obj (VTail.obj j))
     have hsnd : IsQuasiSeparated B S hS (sndE (inclOp.obj j)) :=
       isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
         (hEalg (inclOp.obj j).unop) (hEqs (inclOp.obj j).unop) _
@@ -475,7 +475,8 @@ theorem eventually_isClosedImmersion_app_of_isRepresentable_stage
   -- The tail diagram of schemes is a limit, and Stacks 0A0N applies to it.
   let jBase : Tailᵒᵖ := op ⟨i₁, le_rfl⟩
   have hjBase : IsTerminal jBase :=
-    IsTerminal.ofUniqueHom (fun j => (homOfLE j.unop.2).op) (fun _ _ => Subsingleton.elim _ _)
+    IsTerminal.ofUniqueHom (fun j => (homOfLE j.unop.property).op) (fun _ _ =>
+        Subsingleton.elim _ _)
   have hconeTailLimit : IsLimit coneTail :=
     isLimit_inclusion_mapCone_of_closed B (VTail ⋙ Over.forget (B.obj hS)) jBase hjBase
       (fun j => hTailClosed (hjBase.from j))
@@ -493,8 +494,8 @@ theorem eventually_isClosedImmersion_app_of_isRepresentable_stage
   obtain ⟨jt, hjt⟩ := AlgebraicGeometry.eventually_isClosedImmersion_app_of_isLimit
     schemeTail mapTail coneTail hconeTailLimit mapLimit hconeTailComm
   -- Transport the conclusion back along the chart, by Stacks 03M4.
-  refine Filter.eventually_atTop.2 ⟨jt.unop.1, fun i hi => ?_⟩
-  have hiTail : i₁ ≤ i := jt.unop.2.trans hi
+  refine Filter.eventually_atTop.2 ⟨jt.unop.val, fun i hi => ?_⟩
+  have hiTail : i₁ ≤ i := jt.unop.property.trans hi
   have hj : _root_.AlgebraicGeometry.IsClosedImmersion
       (mapTail.app (op (⟨i, hiTail⟩ : Tail))) :=
     hjt (homOfLE (show jt.unop ≤ (⟨i, hiTail⟩ : Tail) from hi)).op
@@ -562,7 +563,8 @@ theorem eventually_isClosedImmersion_app_of_h07SR
     ∀ᶠ i in atTop, IsClosedImmersion B S hS (t.app (op i)) := by
   classical
   have hcomm' : ∀ j, c.π.app j ≫ t.app j = f := fun j => by
-    simpa using congrArg (fun α => α.app j) hcomm
+    have h := NatTrans.congr_app hcomm j
+    rwa [NatTrans.comp_app, Functor.const_map_app] at h
   obtain ⟨U, p, hU, hpSurj, hpEtale⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y hY).mp hYqc
   refine eventually_isClosedImmersion_app_of_isRepresentable_stage B S hS hZ D t c hc f hcomm'

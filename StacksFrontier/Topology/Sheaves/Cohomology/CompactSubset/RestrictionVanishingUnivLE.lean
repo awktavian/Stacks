@@ -72,6 +72,10 @@ tag is not complete until all of them are in the library.
 * [Stacks Project, Tag 0DCU](https://stacks.math.columbia.edu/tag/0DCU)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace TopCat
@@ -94,16 +98,20 @@ abbrev restrictionSectionsFunctor (Y : TopCat.{s}) :
 dominating it. This is `Stacks.Cohomology.FreeYonedaUnivLE.cohomologyPresheaf` at the site of
 opens; `Sheaf.cohomologyPresheaf` is the same presheaf with the coefficients pinned. -/
 abbrev restrictionCohomologyPresheaf (Y : TopCat.{s})
-    [HasExt.{max s t} (Sheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{max s t})]
+    [haveI := hasSheafify_opens.{max s t} Y;
+      HasExt.{max s t} (Sheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{max s t})]
     (G : Sheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{max s t}) (p : ℕ) :
     (Opens Y)ᵒᵖ ⥤ AddCommGrpCat.{max s t} :=
+  haveI := hasSheafify_opens.{max s t} Y
   Stacks.Cohomology.FreeYonedaUnivLE.cohomologyPresheaf.{max s t, max s t}
     (J := Opens.grothendieckTopology Y) G p
 
-variable [HasExt.{max s t} (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
-    AddCommGrpCat.{max s t})]
-  [HasInjectiveResolutions (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
-    AddCommGrpCat.{max s t})]
+variable [haveI := hasSheafify_opens.{max s t} (TopCat.of Z);
+    HasExt.{max s t} (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
+      AddCommGrpCat.{max s t})]
+  [haveI := hasSheafify_opens.{max s t} (TopCat.of Z);
+    HasInjectiveResolutions (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
+      AddCommGrpCat.{max s t})]
 
 /-- **The cohomology presheaf of a restriction vanishes where right-derived sections do**, at a
 coefficient universe independent of the space. This is the transport along
@@ -111,24 +119,28 @@ coefficient universe independent of the space. This is the transport along
 mixed-universe form of
 `Stacks.Cohomology.SpectralLimit.cohomologyIsoRightDerivedSections`. -/
 theorem isZero_cohomologyPresheaf_restriction_of_isZero_rightDerived (p : ℕ)
-    (hzero : IsZero (((restrictionSectionsFunctor.{t} (TopCat.of Z)).rightDerived p).obj
-      ((restrictionFunctorUnivLE.{max s t} X Z).obj F))) :
+    (hzero : haveI := hasSheafify_opens.{max s t} (TopCat.of Z)
+      IsZero (((restrictionSectionsFunctor.{t} (TopCat.of Z)).rightDerived p).obj
+        ((restrictionFunctorUnivLE.{max s t} X Z).obj F))) :
     IsZero ((restrictionCohomologyPresheaf.{t} (TopCat.of Z)
       ((restrictionFunctorUnivLE.{max s t} X Z).obj F) p).obj (op ⊤)) :=
+  haveI := hasSheafify_opens.{max s t} (TopCat.of Z)
   hzero.of_iso
     (Stacks.Cohomology.FreeYonedaUnivLE.cohomologyPresheafObjIsoRightDerivedSections.{t}
       (Opens.grothendieckTopology (TopCat.of Z))
       ((restrictionFunctorUnivLE.{max s t} X Z).obj F) p ⊤)
 
-variable [HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
-  AddCommGrpCat.{max s t})]
+variable [haveI := hasSheafify_opens.{max s t} (TopCat.of Z);
+  HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
+    AddCommGrpCat.{max s t})]
 variable [HasDerivedCategory.{w'} AddCommGrpCat.{max s t}]
 variable [EnoughInjectives (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
   AddCommGrpCat.{max s t})]
-variable [((restrictionSectionsFunctor.{t} (TopCat.of Z)).mapHomotopyCategoryPlus ⋙
-  DerivedCategory.Plus.Qh).HasRightDerivedFunctor
-  (HomotopyCategory.Plus.quasiIso
-    (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{max s t}))]
+variable [haveI := hasSheafify_opens.{max s t} (TopCat.of Z);
+  ((restrictionSectionsFunctor.{t} (TopCat.of Z)).mapHomotopyCategoryPlus ⋙
+    DerivedCategory.Plus.Qh).HasRightDerivedFunctor
+    (HomotopyCategory.Plus.quasiIso
+      (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{max s t}))]
 
 /-- **The higher cohomology of a restriction vanishes as soon as sections of the restriction are
 right acyclic**, at a coefficient universe independent of the space. The hypothesis is the shape
@@ -136,11 +148,13 @@ right acyclic**, at a coefficient universe independent of the space. The hypothe
 passage from right acyclicity to the vanishing of the higher right-derived functors, and from
 those to the cohomology presheaf — is discharged here at mixed universes. -/
 theorem isZero_cohomologyPresheaf_restriction_of_rightAcyclic
-    (hacyc : (restrictionSectionsFunctor.{t} (TopCat.of Z)).rightAcyclic
-      ((restrictionFunctorUnivLE.{max s t} X Z).obj F))
+    (hacyc : haveI := hasSheafify_opens.{max s t} (TopCat.of Z)
+      (restrictionSectionsFunctor.{t} (TopCat.of Z)).rightAcyclic
+        ((restrictionFunctorUnivLE.{max s t} X Z).obj F))
     (p : ℕ) (hp : 0 < p) :
     IsZero ((restrictionCohomologyPresheaf.{t} (TopCat.of Z)
       ((restrictionFunctorUnivLE.{max s t} X Z).obj F) p).obj (op ⊤)) := by
+  have := hasSheafify_opens.{max s t} (TopCat.of Z)
   have hiff := (Functor.rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus
     (restrictionSectionsFunctor.{t} (TopCat.of Z))
     ((restrictionFunctorUnivLE.{max s t} X Z).obj F)).2 inferInstance

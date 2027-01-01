@@ -53,7 +53,7 @@ tree, and the other two are not:**
   factorization that deduction runs through.  No declaration in either tree concludes it.
 * `CyclesIsFlat O` is Stacks Tag 0G7C, that the cycles of an acyclic K-flat complex with flat
   terms are flat.  This one **is** discharged, unconditionally and for every
-  `RingedTopos.{v₁, u₁, w₁}` with the three universes independent, by
+  `RingedSite.{u₁, v₁, w₁}` with the three universes independent, by
   `Stacks.Sheaves.DerivedPullback.KFlatPullback.cyclesIsFlat`.
   That same development restates
   `kFlat_pullbackComplex` on the two remaining hypotheses, and gives the acyclic case of
@@ -114,7 +114,7 @@ covering set is deliberately partial:
 * "flat terms" is the clause asserting flatness of the pulled-back terms, which *is*
   Stacks 05VD, i.e. `PullbackPreservesIsFlat` itself.  **Untagged**, for the same reason.
 
-**Universes.** Both ringed topoi are taken at `RingedTopos.{u, u, u}`: the object, morphism
+**Universes.** Both ringed topoi are taken at `RingedSite.{u, u, u}`: the object, morphism
 and section universes agree. This narrowing is **inherited, not chosen here**, and it is forced
 **three** independent ways:
 
@@ -139,6 +139,10 @@ have independent ones.
 * [The Stacks Project, Tag 0G7C](https://stacks.math.columbia.edu/tag/0G7C)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -151,32 +155,27 @@ attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
 namespace Stacks.Sheaves.DerivedPullback.KFlatPullback
 
-/-- Weak sheafification of abelian presheaves, from the global instance
-`Stacks.SheafOfModules.coefficientSheafification`. It is made a local instance of high priority
-so that the declarations below find it rather than the section variable
-`[HasSheafify X.J AddCommGrpCat.{u}]`, and so do not depend on that variable. -/
-private abbrev hasWeakSheafifyAddCommGrpCatKFlat (X : AlgebraicGeometry.RingedTopos.{u, u, u}) :
+/-- Weak sheafification of abelian presheaves on a small ringed site, from Mathlib's plus
+construction. It is named and made a local instance of high priority so that the declarations
+below meet it as one term, rather than the plus construction searched again in each of them. -/
+private abbrev hasWeakSheafifyAddCommGrpCatKFlat (X : AlgebraicGeometry.RingedSite.{u, u, u}) :
     HasWeakSheafify X.J AddCommGrpCat.{u} :=
   inferInstance
 
-/-- Sheafification of abelian presheaves, from the global instance
-`Stacks.SheafOfModules.coefficientSheafification`, made a local instance of high priority for the
-same reason. -/
-private abbrev hasSheafifyAddCommGrpCatKFlat (X : AlgebraicGeometry.RingedTopos.{u, u, u}) :
+/-- Sheafification of abelian presheaves on a small ringed site, from Mathlib's plus
+construction, made a local instance of high priority for the same reason. -/
+private abbrev hasSheafifyAddCommGrpCatKFlat (X : AlgebraicGeometry.RingedSite.{u, u, u}) :
     HasSheafify X.J AddCommGrpCat.{u} :=
   inferInstance
 
 attribute [local instance high] hasWeakSheafifyAddCommGrpCatKFlat hasSheafifyAddCommGrpCatKFlat
 
-/- Since Mathlib v4.35.0 instance search would reach the section variable
-`HasSheafify X.J AddCommGrpCat` through `instHasWeakSheafifyOfHasSheafify`, making it a
-hypothesis of the declarations below; erasing the bridge restores the pre-bump behaviour. -/
+/- Weak sheafification is then found as the named term above rather than rebuilt through
+`instHasWeakSheafifyOfHasSheafify`. -/
 attribute [-instance] instHasWeakSheafifyOfHasSheafify
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
-  [HasSheafify X.J AddCommGrpCat.{u}]
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify Y.J AddCommGrpCat.{u}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- Pullback of sheaves of modules preserves zero morphisms, being additive.  This is what
@@ -197,8 +196,7 @@ abbrev pullbackComplex (f : AlgebraicGeometry.RingedToposSiteHom X Y) :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) from
       f.pullbackTopos).mapHomologicalComplex (ComplexShape.up ℤ)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [HasSheafify Y.J AddCommGrpCat.{u}]
-  [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+omit [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The degreewise pullback of a complex bounded above by `b` is bounded above by `b`, since
 `f^*` carries a zero module to a zero module. -/
 lemma isStrictlyLE_pullbackComplex (f : AlgebraicGeometry.RingedToposSiteHom X Y)
@@ -228,7 +226,6 @@ def PullbackPreservesIsFlat (f : AlgebraicGeometry.RingedToposSiteHom X Y) : Pro
         AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O)
           (f.pullbackTopos.obj M)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [HasSheafify Y.J AddCommGrpCat.{u}] in
 /-- **The flat-terms assertion of Tag 0G7E**, on `PullbackPreservesIsFlat` (Stacks 05VD) alone.
 The source's statement of 0G7E concludes that `f^*K` is K-flat *and has flat terms*; this is the
 second half, and it needs nothing about K-flatness.  The term of the degreewise pullback in
@@ -286,11 +283,11 @@ This one is a statement about a single ringed topos and mentions no morphism, so
 `PullbackPreservesIsFlat` and `PullbackPreservesShortExact` — it carries no
 morphism-of-sites hypothesis.
 
-Its three universes are independent of one another and of the `RingedTopos.{u, u, u}` the rest
+Its three universes are independent of one another and of the `RingedSite.{u, u, u}` the rest
 of this file is written over, so the predicate can be read at an
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`; setting all three to `u` gives the form
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`; setting all three to `u` gives the form
 `kFlat_pullbackComplex` below consumes. -/
-def CyclesIsFlat (O : AlgebraicGeometry.RingedTopos.{v₁, u₁, w₁})
+def CyclesIsFlat (O : AlgebraicGeometry.RingedSite.{u₁, v₁, w₁})
     [O.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
     [HasSheafify O.J AddCommGrpCat.{w₁}]
     [O.J.WEqualsLocallyBijective AddCommGrpCat.{w₁}]
@@ -313,11 +310,9 @@ end Cycles
 
 section Trunc
 
-variable {Z : AlgebraicGeometry.RingedTopos.{u, u, u}}
-  [HasSheafify Z.J AddCommGrpCat.{u}]
+variable {Z : AlgebraicGeometry.RingedSite.{u, u, u}}
   [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-omit [HasSheafify Z.J AddCommGrpCat.{u}] in
 /-- The terms of the canonical truncation `τ_{≤ n}M` of a complex with flat terms and flat
 cycles are flat: in degree `i < n` the term is `M^i`, in degree `n` it is the cycles in
 degree `n`, and above `n` it is zero. -/
@@ -352,8 +347,7 @@ variable
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O)
       (ComplexShape.up ℤ)]
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [HasSheafify Y.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
+omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂
@@ -370,7 +364,6 @@ lemma hasTotal_sheafOfModules :
       (ComplexShape.up ℤ) (ComplexShape.up ℤ), K.HasTotal (ComplexShape.up ℤ) :=
   fun _ ↦ inferInstance
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] in
 /-- The pullback of a bounded above complex of flat modules is K-flat: its terms are flat by
 Tag 05VD and it is still bounded above, so Tag 06YQ applies on the source. -/
 theorem kFlat_pullbackComplex_of_isStrictlyLE (f : AlgebraicGeometry.RingedToposSiteHom X Y)
@@ -388,7 +381,6 @@ theorem kFlat_pullbackComplex_of_isStrictlyLE (f : AlgebraicGeometry.RingedTopos
       (Stacks.SheafOfModules.KFlatResolution.hexact_sheafOfModules X.O) fun q ↦ ?_
   exact Stacks.SheafOfModules.KFlatResolution.kFlat_single_of_isFlat X.O _ (hpf hmos _ (hflat q)) q
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] in
 /-- **The engine.** The pullback of a sequential colimit of bounded above complexes of flat
 modules is K-flat: `f^*` is a left adjoint, so it commutes with the colimit degreewise, and
 each stage pulls back to a bounded above complex of flat modules. -/
@@ -417,7 +409,6 @@ theorem kFlat_pullbackComplex_of_isColimit (f : AlgebraicGeometry.RingedToposSit
   have := hb
   exact kFlat_pullbackComplex_of_isStrictlyLE f hmos hpf (D.obj n) b (hflat n)
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] in
 /-- The engine read at the colimit cocone: the pullback of `colim D`, for `D` a sequence of
 bounded above complexes of flat modules, is K-flat.  This is the shape in which
 `Stacks.SheafOfModules.KFlatResolution.exists_resolution_colimit` hands the resolution back. -/
@@ -452,8 +443,7 @@ variable
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O)
       (ComplexShape.up ℤ)]
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
+omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂
@@ -496,8 +486,7 @@ theorem kFlat_pullbackComplex_of_acyclic_of_cyclesIsFlat
     Stacks.SheafOfModules.KFlat X.O ((pullbackComplex f).obj M) :=
   kFlat_pullbackComplex_of_isFlat_cycles f hmos hpf M hflat (hcyc M hacyc hM hflat)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [HasSheafify Y.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
+omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂
@@ -560,8 +549,7 @@ theorem kernelSequence_resolution_facts :
   · exact Stacks.SheafOfModules.KFlatTwoOutOfThree.kFlat_left_of_shortExact Y.O
       (ShortComplex.kernelSequence α) hS hflatK hΛkflat hK
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
+omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂
@@ -586,8 +574,7 @@ theorem kFlat_pullbackComplex_kernelSequence_X₂
       ((pullbackComplex f).obj (ShortComplex.kernelSequence α).X₂) :=
   kFlat_pullbackComplex_of_isColimit f hmos hpf D c hc hLE hflat
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
+omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂

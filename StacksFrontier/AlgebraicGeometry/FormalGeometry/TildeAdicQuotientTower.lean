@@ -243,7 +243,7 @@ public noncomputable def tildeAdicQuotientIso (I : Ideal R) (M : ModuleCat.{u} R
     (adicQuotientSystem (tildeIdealSheaf R I) ((tilde.functor R).obj M)).obj ⟨n⟩ ≅
       (tilde.functor R).obj ((idealPowerQuotientTower I M).obj ⟨n⟩) :=
   (tildeQuotientIso I n (ModuleCat.ofHom (Submodule.mkQ (I ^ n • (⊤ : Submodule R M))))
-    (Submodule.mkQ_surjective _) (Submodule.ker_mkQ _)).1
+    (Submodule.mkQ_surjective _) (Submodule.ker_mkQ _)).val
 
 /-- The levelwise identification respects the quotient projections. -/
 @[reassoc]
@@ -252,7 +252,7 @@ public lemma π_comp_tildeAdicQuotientIso_hom (I : Ideal R) (M : ModuleCat.{u} R
         (idealPowerMultiple (tildeIdealSheaf R I) n ((tilde.functor R).obj M)).ι ≫
       (tildeAdicQuotientIso I M n).hom =
       (tilde.functor R).map ((idealPowerQuotientCone I M).π.app ⟨n⟩) :=
-  (tildeQuotientIso I n _ (Submodule.mkQ_surjective _) (Submodule.ker_mkQ _)).2
+  (tildeQuotientIso I n _ (Submodule.mkQ_surjective _) (Submodule.ker_mkQ _)).property
 
 /-- The naturality square of `Stacks.Algebraization.tildeAdicQuotientIso`. Both legs compose
 with the quotient projection at the smaller index to the sheaf map of the projection

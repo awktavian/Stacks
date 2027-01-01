@@ -53,7 +53,7 @@ def trivialClosedFiberPresentation (Y : Scheme.{u}) :
     rw [show s = 0 from h1]
     exact map_zero _
   mem_of_app_eq_zero V s hs :=
-    (SheafOfModules.Submodule.bot_obj _ (op V.1)).ge ((Submodule.mem_bot _).mpr hs)
+    (SheafOfModules.Submodule.bot_obj _ (op V.val)).ge ((Submodule.mem_bot _).mpr hs)
 
 /-- **The closed fibre of a scheme with its zero divided power ideal is the scheme itself**: the
 comparison of the canonical presentation of the closed fibre with the presentation by the

@@ -68,7 +68,7 @@ namespace AlgebraicGeometry
 some affine open neighbourhood of `x` mapping into an affine open of the target. -/
 @[stacks 01T1 "part (1)", ega "IV 1.3.2" "finite type at x"]
 def finiteTypeAt {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) : Prop :=
-  ∃ (U : Y.affineOpens) (V : X.affineOpens) (_ : x ∈ V.1) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
+  ∃ (U : Y.affineOpens) (V : X.affineOpens) (_ : x ∈ V.val) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
     (f.appLE U V hVU).hom.FiniteType
 
 /-- A morphism locally of finite type is of finite type at every point: an affine open of the
@@ -79,7 +79,7 @@ theorem finiteTypeAt_of_locallyOfFiniteType {X Y : Scheme.{u}} (f : X ⟶ Y)
   obtain ⟨-, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U).is_open'
   exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hxV, hVU, f.finiteType_appLE hU hV hVU⟩
 
 add_to_stacks 01T1 "part (2), and the local finite-type condition in part (3)"

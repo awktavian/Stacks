@@ -61,6 +61,15 @@ statements and proofs.
 * [Stacks Project, Tag 08EX](https://stacks.math.columbia.edu/tag/08EX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -69,8 +78,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
 
@@ -85,8 +92,8 @@ that ring. -/
 def globalSectionsUnitLinearEquiv :
     (Stacks.Cohomology.SiteModules.globalSectionsFunctor O).obj
       (SheafOfModules.unit O) ≃ₗ[RingCat.sectionsSubring O.obj] RingCat.sectionsSubring O.obj where
-  toFun s := ⟨s.1, fun f => s.2 f⟩
-  invFun r := ⟨r.1, fun f => r.2 f⟩
+  toFun s := ⟨s.val, fun f => s.property f⟩
+  invFun r := ⟨r.val, fun f => r.property f⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := rfl
@@ -99,14 +106,17 @@ of global functions is nontrivial, the global sections of the free `𝒪_Y`-modu
 module of rank `d`. -/
 theorem finrank_globalSections_free (Y : AlgebraicSpaces B S hS)
     [Nontrivial (RingCat.sectionsSubring
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)]
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)]
     (d : ℕ) :
     Module.finrank (RingCat.sectionsSubring
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)
       ((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj
         (SheafOfModules.free (ULift.{u} (Fin d)))) = d := by
-  let O := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O
+  let O := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O
   let G := Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u} O
   let M := G.obj (SheafOfModules.unit O)
   let eU := globalSectionsUnitLinearEquiv O
@@ -170,7 +180,7 @@ theorem finrank_globalSections_eq_finrank_representedAffineSections
       (representedAffineAssociated B S hS U).mapIso eW ≪≫
       representedAffineAssociatedSigmaUnitIso (B := B) (S := S) (hS := hS) (U := U) d
   have : Nontrivial Γ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS (schemeSpace U).1).obj (schemeSpaceSelfChart U)), ⊤) :=
+      ((SmallEtale.toOver B S hS (schemeSpace U).obj).obj (schemeSpaceSelfChart U)), ⊤) :=
     show Nontrivial R from inferInstance
   have hnt : Nontrivial (RingCat.sectionsSubring
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (yoneda.obj U)
@@ -191,12 +201,12 @@ theorem finrank_homology_representedAffineDerivedSections_derivedModulePushforwa
     (hU : IsField Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace U)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2) [N.IsQuasicoherentOnSite] (i : ℕ) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    (N : Modules.{u, u} B S hS X.obj X.property) [N.IsQuasicoherentOnSite] (i : ℕ) :
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
     letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
     letI := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
-    haveI := hasInjectiveResolutions_modules B S hS X.1 X.2
+    haveI := hasInjectiveResolutions_modules B S hS X.obj X.property
     Module.Finite Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
       ((DerivedCategory.homologyFunctor
         (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (i : ℤ)).obj
@@ -213,14 +223,15 @@ theorem finrank_homology_representedAffineDerivedSections_derivedModulePushforwa
           ((globalSectionsRestrictScalars B S hS f).obj
             (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i).obj N))) := by
+                (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i).obj N))) := by
   intro hfin
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   let := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U))
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (schemeSpace U).obj
+      (schemeSpace U).property)
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   have hN0 : QcohDerived B S hS X ((DerivedCategory.singleFunctor _ 0).obj N) := by
     intro j
     rcases lt_trichotomy j 0 with hj | rfl | hj
@@ -250,8 +261,8 @@ theorem isZero_homology_representedAffineDerivedSections_derivedModulePushforwar
     {U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace U)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2) [N.IsQuasicoherentOnSite] {i : ℤ} (hi : i < 0) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    (N : Modules.{u, u} B S hS X.obj X.property) [N.IsQuasicoherentOnSite] {i : ℤ} (hi : i < 0) :
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
     letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
     letI := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
@@ -260,11 +271,12 @@ theorem isZero_homology_representedAffineDerivedSections_derivedModulePushforwar
         ((representedAffineDerivedSections B S hS U).obj
         ((derivedModulePushforward B S hS f).obj
           ((DerivedCategory.singleFunctor _ 0).obj N)))) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   let := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U))
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (schemeSpace U).obj
+      (schemeSpace U).property)
   have hN0 : QcohDerived B S hS X ((DerivedCategory.singleFunctor _ 0).obj N) := by
     intro j
     rcases lt_trichotomy j 0 with hj | rfl | hj

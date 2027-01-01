@@ -80,6 +80,10 @@ placed in this file.
 * [Stacks Project, Tag 0E88](https://stacks.math.columbia.edu/tag/0E88)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -87,8 +91,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.Space
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -111,15 +113,15 @@ the cartesian projection `X ×_Y V ⟶ V` of schemes is bijective. By Stacks 03G
 is that pullback through an isomorphism. -/
 theorem isIso_structureSharp_iff_bijective_appTop {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    IsIso (structureSharp B S hS f) ↔ ∀ V : SmallEtale B S hS Y.1,
-      Function.Bijective ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).appTop := by
+    IsIso (structureSharp B S hS f) ↔ ∀ V : SmallEtale B S hS Y.obj,
+      Function.Bijective ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).appTop := by
   let := isContinuous_smallBaseChange B S hS f hf
   have hc := structureSharp_comp_chartProjectionSharpDirectImage B S hS f hf
   have h1 : IsIso (structureSharp B S hS f) ↔ IsIso (cartesianProjectionSharp B S hS f hf) := by
     rw [← hc]
     exact ⟨fun _ => inferInstance, fun _ => IsIso.of_isIso_comp_right _
       (chartProjectionSharpDirectImage B S hS f hf)⟩
-  rw [h1, ← isIso_iff_of_reflects_iso _ (sheafToPresheaf (SmallEtale.topology B S hS Y.1)
+  rw [h1, ← isIso_iff_of_reflects_iso _ (sheafToPresheaf (SmallEtale.topology B S hS Y.obj)
     RingCat.{u}), NatTrans.isIso_iff_isIso_app]
   simp only [ConcreteCategory.isIso_iff_bijective]
   exact ⟨fun h V => h (op V), fun h Z => h Z.unop⟩
@@ -131,13 +133,13 @@ variable {B S hS} {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 /-- The morphism of schemes underlying an étale chart of a represented algebraic space is
 étale. -/
 theorem etale_toScheme_map_yonedaEquiv (V : SmallEtale B S hS (yoneda.obj T)) :
-    Etale ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V.1.hom)) := by
-  have hmap : yoneda.map (yonedaEquiv V.1.hom) = V.1.hom := by
+    Etale ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V.obj.hom)) := by
+  have hmap : yoneda.map (yonedaEquiv V.obj.hom) = V.obj.hom := by
     apply yonedaEquiv.injective
     rw [yonedaEquiv_yoneda_map]
   have hV := V.property
   change (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-    (BigFppfOver.toScheme B S hS)).presheaf V.1.hom at hV
+    (BigFppfOver.toScheme B S hS)).presheaf V.obj.hom at hV
   rw [← hmap] at hV
   exact (presheaf_yoneda_map_iff B S hS inferInstance _).1 hV
 
@@ -145,10 +147,10 @@ theorem etale_toScheme_map_yonedaEquiv (V : SmallEtale B S hS (yoneda.obj T)) :
 algebraic space of its target is a cartesian square of schemes. -/
 theorem isPullback_toScheme_representedChart (V : SmallEtale B S hS (yoneda.obj T)) :
     IsPullback ((BigFppfOver.toScheme B S hS).map
-        ((relativelyRepresentable_yoneda_map B S hS g).snd V.1.hom))
+        ((relativelyRepresentable_yoneda_map B S hS g).snd V.obj.hom))
       ((BigFppfOver.toScheme B S hS).map
-        (yonedaEquiv ((relativelyRepresentable_yoneda_map B S hS g).fst V.1.hom)))
-      ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V.1.hom))
+        (yonedaEquiv ((relativelyRepresentable_yoneda_map B S hS g).fst V.obj.hom)))
+      ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V.obj.hom))
       ((BigFppfOver.toScheme B S hS).map g) :=
   (isPullback_representedChart_schemes B S hS g
     (relativelyRepresentable_yoneda_map B S hS g) V).map B.inclusion
@@ -165,7 +167,7 @@ theorem isIso_structureSharp_schemeSpaceMap_of_isIso
   rw [isIso_structureSharp_iff_bijective_appTop B S hS (schemeSpaceMap g)
     (relativelyRepresentable_yoneda_map B S hS g)]
   intro (V : SmallEtale B S hS (yoneda.obj T))
-  have : Flat ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V.1.hom)) := by
+  have : Flat ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V.obj.hom)) := by
     exact (Etale.iff_flat_and_formallyUnramified.1 (etale_toScheme_map_yonedaEquiv V)).1
   have hiso :=
     Stacks.AlgebraicGeometry.TopDegreeBaseChange.isIso_unitToPushforwardUnit_of_isPullback
@@ -186,10 +188,10 @@ theorem isIso_unitToPushforwardUnit_of_isIso_structureSharp
     intro W
     let V := openChart B S hS (yoneda.obj T) (idEtaleChart B S hS T) W
     have H := isPullback_toScheme_representedChart g V
-    have hc : (BigFppfOver.toScheme B S hS).map (yonedaEquiv V.1.hom) = W.ι := by
-      have hy : yonedaEquiv V.1.hom = openSubHom
+    have hc : (BigFppfOver.toScheme B S hS).map (yonedaEquiv V.obj.hom) = W.ι := by
+      have hy : yonedaEquiv V.obj.hom = openSubHom
           ((SmallEtale.toOver B S hS (yoneda.obj T)).obj (idEtaleChart B S hS T)) W := by
-        show yonedaEquiv (yoneda.map (openSubHom _ W) ≫ 𝟙 _) = _
+        change yonedaEquiv (yoneda.map (openSubHom _ W) ≫ 𝟙 _) = _
         rw [Category.comp_id, yonedaEquiv_yoneda_map]
         rfl
       rw [hy]
@@ -200,7 +202,7 @@ theorem isIso_unitToPushforwardUnit_of_isIso_structureSharp
     have he := H.isoIsPullback_hom_fst _ _
       (isPullback_morphismRestrict ((BigFppfOver.toScheme B S hS).map g) W)
     have hb : Function.Bijective ((BigFppfOver.toScheme B S hS).map
-        ((relativelyRepresentable_yoneda_map B S hS g).snd V.1.hom)).appTop := hA V
+        ((relativelyRepresentable_yoneda_map B S hS g).snd V.obj.hom)).appTop := hA V
     have hb2 : Function.Bijective (⇑e.hom.appTop ∘
         ⇑(((BigFppfOver.toScheme B S hS).map g ∣_ W).appTop)) := by
       rw [← he] at hb
@@ -236,17 +238,17 @@ theorem isZero_rightDerived_one_schemeSpaceMap_iff
             F)))
     [QuasiCompact ((BigFppfOver.toScheme B S hS).map g)]
     [_root_.AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g)] :
-    (have := hasInjectiveResolutions_modules B S hS (schemeSpace T').1 (schemeSpace T').2;
+    (have := hasInjectiveResolutions_modules B S hS (schemeSpace T').obj (schemeSpace T').property;
       IsZero (((modulePushforward B S hS (schemeSpaceMap g)).rightDerived 1).obj
         (structureSheafModule B S hS (schemeSpace T')))) ↔
       IsZero (Stacks.AlgebraicGeometry.TopDegreeBaseChange.firstDirectImageStructureSheaf
         ((BigFppfOver.toScheme B S hS).map g)) := by
-  have := hasInjectiveResolutions_modules B S hS (schemeSpace T').1 (schemeSpace T').2
+  have := hasInjectiveResolutions_modules B S hS (schemeSpace T').obj (schemeSpace T').property
   obtain ⟨e⟩ := h071N g inferInstance inferInstance
     (SheafOfModules.unit ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf) inferInstance 1
   have e₁ := ((modulePushforward B S hS (schemeSpaceMap g)).rightDerived 1).mapIso
     (representedAssociatedModuleObjUnitIso B S hS T' (isAlgebraicSpace_yoneda B S hS T'))
-  show IsZero _ ↔ _
+  change IsZero _ ↔ _
   refine (Iso.isZero_iff (e₁.symm ≪≫ e)).trans ?_
   have : (((Scheme.Modules.pushforward ((BigFppfOver.toScheme B S hS).map g)).rightDerived 1).obj
       (SheafOfModules.unit ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf)).IsQuasicoherent :=

@@ -62,7 +62,7 @@ private theorem comp_eq_of_restriction_paste {𝓓 𝓔 : Type*} {_ : Category �
 /-- **The comparison of [Stacks, Tag 03LU] is the equation-indexed comparison at `rfl`.**  This
 is `AlgebraicGeometry.Space.modulePullbackTriangle_rfl` read at a single module. -/
 theorem modulePullbackTriangle_rfl_hom_app {V U Z : AlgebraicSpaces C S hS} (f : V ⟶ U)
-    (g : U ⟶ Z) (M : Modules.{u, u} C S hS Z.1 Z.2) :
+    (g : U ⟶ Z) (M : Modules.{u, u} C S hS Z.obj Z.property) :
     (modulePullbackTriangle C S hS (rfl : f ≫ g = f ≫ g)).hom.app M =
       (modulePullbackCompIso C S hS f g).inv.app M :=
   congrArg (fun i : modulePullback C S hS (f ≫ g) ≅
@@ -79,7 +79,7 @@ theorem modulePullbackTriangle_hom_app_comp
     (r : Z₂s ⟶ Z₁s) (p : Z₁s ⟶ ZGs) (q : Z₂s ⟶ ZGs) (α : ZGs ⟶ YHs)
     (pa : Z₁s ⟶ YHs) (qa : Z₂s ⟶ YHs)
     (hr : r ≫ p = q) (hpa : p ≫ α = pa) (hqa : r ≫ pa = qa) (hQA : q ≫ α = qa)
-    (M : Modules.{u, u} C S hS YHs.1 YHs.2) :
+    (M : Modules.{u, u} C S hS YHs.obj YHs.property) :
     (modulePullbackTriangle C S hS hqa).hom.app M ≫
         (modulePullback C S hS r).map ((modulePullbackTriangle C S hS hpa).hom.app M) =
       (modulePullbackTriangle C S hS hQA).hom.app M ≫
@@ -99,7 +99,7 @@ theorem modulePullbackTriangle_hom_app_compIso_inv_app
     (Z₂s Z₁s ZGs YHs : AlgebraicSpaces C S hS)
     (r : Z₂s ⟶ Z₁s) (p : Z₁s ⟶ ZGs) (q : Z₂s ⟶ ZGs) (α : ZGs ⟶ YHs)
     (hq : r ≫ p = q) (hqα : r ≫ p ≫ α = q ≫ α)
-    (M : Modules.{u, u} C S hS YHs.1 YHs.2) :
+    (M : Modules.{u, u} C S hS YHs.obj YHs.property) :
     (modulePullbackTriangle C S hS hqα).hom.app M ≫
         (modulePullback C S hS r).map ((modulePullbackCompIso C S hS p α).inv.app M) =
       (modulePullbackCompIso C S hS q α).inv.app M ≫
@@ -121,10 +121,10 @@ theorem conormalMap_comp_restriction_chase_of_spaces
     (Z₂s Z₁s ZGs YHs : AlgebraicSpaces C S hS)
     (r : Z₂s ⟶ Z₁s) (p : Z₁s ⟶ ZGs) (q : Z₂s ⟶ ZGs) (α : ZGs ⟶ YHs)
     (hr : r ≫ p = q) (hrα : r ≫ p ≫ α = q ≫ α)
-    (MH : Modules.{u, u} C S hS YHs.1 YHs.2)
-    (NG : Modules.{u, u} C S hS ZGs.1 ZGs.2)
-    (M₂ : Modules.{u, u} C S hS Z₂s.1 Z₂s.2)
-    (M₁ : Modules.{u, u} C S hS Z₁s.1 Z₁s.2)
+    (MH : Modules.{u, u} C S hS YHs.obj YHs.property)
+    (NG : Modules.{u, u} C S hS ZGs.obj ZGs.property)
+    (M₂ : Modules.{u, u} C S hS Z₂s.obj Z₂s.property)
+    (M₁ : Modules.{u, u} C S hS Z₁s.obj Z₁s.property)
     (A : (modulePullback C S hS α).obj MH ⟶ NG)
     (cmO : (modulePullback C S hS (q ≫ α)).obj MH ⟶ M₂)
     (cmG : (modulePullback C S hS q).obj NG ⟶ M₂)
@@ -154,54 +154,57 @@ the two splitting comparisons at the prescribed map. -/
 theorem conormalMap_comp_restriction_chase (hG : IsThickening C S hS X' G)
     (hH : IsThickening C S hS Y' H)
     {W₂ W : AlgebraicSpaces C S hS} (ψ : W₂ ⟶ W) (φ : W ⟶ X') (a' : W ⟶ Y')
-    (r : (⟨(preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).1.toFunctor,
-        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).2.1⟩ :
+    (r : (⟨(preimageSubspace C S hS (ψ ≫ φ)
+        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).val.toFunctor,
+        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).property.1⟩ :
         AlgebraicSpaces C S hS) ⟶
-      (⟨(preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).1.toFunctor,
-        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).2.1⟩ :
+      (⟨(preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).val.toFunctor,
+        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).property.1⟩ :
         AlgebraicSpaces C S hS))
-    (p : (⟨(preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).1.toFunctor,
-        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).2.1⟩ :
+    (p : (⟨(preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).val.toFunctor,
+        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).property.1⟩ :
         AlgebraicSpaces C S hS) ⟶
-      (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1.toFunctor,
-        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).2.1⟩ : AlgebraicSpaces C S hS))
-    (q : (⟨(preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).1.toFunctor,
-        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).2.1⟩ :
+      (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val.toFunctor,
+        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).property.1⟩ : AlgebraicSpaces C S hS))
+    (q : (⟨(preimageSubspace C S hS (ψ ≫ φ)
+        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).val.toFunctor,
+        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).property.1⟩ :
         AlgebraicSpaces C S hS) ⟶
-      (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1.toFunctor,
-        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).2.1⟩ : AlgebraicSpaces C S hS))
-    (pa : (⟨(preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).1.toFunctor,
-        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).2.1⟩ :
+      (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val.toFunctor,
+        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).property.1⟩ : AlgebraicSpaces C S hS))
+    (pa : (⟨(preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).val.toFunctor,
+        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).property.1⟩ :
         AlgebraicSpaces C S hS) ⟶
-      (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).1.toFunctor,
-        (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).2.1⟩ : AlgebraicSpaces C S hS))
-    (qa : (⟨(preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).1.toFunctor,
-        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).2.1⟩ :
+      (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).val.toFunctor,
+        (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).property.1⟩ : AlgebraicSpaces C S hS))
+    (qa : (⟨(preimageSubspace C S hS (ψ ≫ φ)
+        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).val.toFunctor,
+        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).property.1⟩ :
         AlgebraicSpaces C S hS) ⟶
-      (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).1.toFunctor,
-        (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).2.1⟩ : AlgebraicSpaces C S hS))
+      (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).val.toFunctor,
+        (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).property.1⟩ : AlgebraicSpaces C S hS))
     (hr : r ≫ p = q) (hqa : r ≫ pa = qa)
     (N : Modules.{u, u} C S hS
-      (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1.toFunctor,
-        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).2.1⟩ : AlgebraicSpaces C S hS).1
-      (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1.toFunctor,
-        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).2.1⟩ : AlgebraicSpaces C S hS).2)
+      (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val.toFunctor,
+        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).property.1⟩ : AlgebraicSpaces C S hS).obj
+      (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val.toFunctor,
+        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).property.1⟩ : AlgebraicSpaces C S hS).property)
     (A : N ⟶ (conormalModule C S hS X' ⟨G, hG.1⟩))
     (hψ : subspaceInclusion C S hS W₂
-        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)) ≫ ψ =
+        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)) ≫ ψ =
       r ≫ subspaceInclusion C S hS W
-        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)))
+        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)))
     (hφ : subspaceInclusion C S hS W
-        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)) ≫ φ =
+        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)) ≫ φ =
       p ≫ subspaceInclusion C S hS X' ⟨G, hG.1⟩)
     (hφ₂ : subspaceInclusion C S hS W₂
-        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)) ≫ ψ ≫ φ =
+        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)) ≫ ψ ≫ φ =
       q ≫ subspaceInclusion C S hS X' ⟨G, hG.1⟩)
     (hsq : subspaceInclusion C S hS W
-        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)) ≫ a' =
+        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)) ≫ a' =
       pa ≫ subspaceInclusion C S hS Y' ⟨H, hH.1⟩)
     (hsq₂ : subspaceInclusion C S hS W₂
-        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)) ≫ ψ ≫ a' =
+        (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)) ≫ ψ ≫ a' =
       qa ≫ subspaceInclusion C S hS Y' ⟨H, hH.1⟩)
     (cp : (modulePullback C S hS pa).obj (conormalModule C S hS Y' ⟨H, hH.1⟩) ⟶
       (modulePullback C S hS p).obj N)
@@ -210,27 +213,28 @@ theorem conormalMap_comp_restriction_chase (hG : IsThickening C S hS X' G)
     (hhead : (modulePullbackTriangle C S hS hqa).hom.app (conormalModule C S hS Y' ⟨H, hH.1⟩) ≫
           (modulePullback C S hS r).map cp =
         cq ≫ (modulePullbackTriangle C S hS hr).hom.app N)
-    (heq : conormalMap C S hS (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1))
-      (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1) a' pa hsq =
+    (heq : conormalMap C S hS
+        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj))
+      (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj) a' pa hsq =
       cp ≫ (modulePullback C S hS p).map A ≫ conormalMap C S hS
-        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1))
-        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1) φ p hφ) :
-    conormalMap C S hS (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1))
-      (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1) (ψ ≫ a') qa hsq₂ =
+        (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj))
+        (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj) φ p hφ) :
+    conormalMap C S hS (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj))
+      (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj) (ψ ≫ a') qa hsq₂ =
       cq ≫ (modulePullback C S hS q).map A ≫
         conormalMap C S hS
-          (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1))
-          (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1) (ψ ≫ φ) q hφ₂ :=
+          (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj))
+          (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj) (ψ ≫ φ) q hφ₂ :=
   comp_eq_of_restriction_paste (modulePullback C S hS r) _ _ _ _ _ _ _ _ _ _ _ _
     (conormalMap_comp_triangle C S hS ψ a'
-      (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1))
-      (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1))
-      (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1) r pa hψ hsq qa hqa hsq₂)
+      (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj))
+      (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj))
+      (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj) r pa hψ hsq qa hqa hsq₂)
     heq
     (conormalMap_comp_triangle C S hS ψ φ
-      (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1))
-      (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1))
-      (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1) r p hψ hφ q hr hφ₂)
+      (preimageSubspace C S hS (ψ ≫ φ) (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj))
+      (preimageSubspace C S hS φ (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj))
+      (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj) r p hψ hφ q hr hφ₂)
     ((modulePullbackTriangle C S hS hr).hom.naturality A)
     hhead
 
@@ -246,25 +250,25 @@ variable {V U : AlgebraicSpaces C S hS}
 
 /-- The inverse image of a closed subspace of `U` along `ψ : V ⟶ U`, as an algebraic space
 over `S`: the source of `AlgebraicGeometry.Space.preimageProjection`. -/
-noncomputable abbrev preimageSpace (ψ : V ⟶ U) (Z : ClosedSubspaces C S hS U.1) :
+noncomputable abbrev preimageSpace (ψ : V ⟶ U) (Z : ClosedSubspaces C S hS U.obj) :
     AlgebraicSpaces C S hS :=
-  ⟨(Z.1.preimage ψ.hom).toFunctor,
-    (isClosedSubspace_preimage C S hS ψ.hom Z.1 U.2 V.2 Z.2).1⟩
+  ⟨(Z.val.preimage ψ.hom).toFunctor,
+    (isClosedSubspace_preimage C S hS ψ.hom Z.val U.property V.property Z.property).1⟩
 
 /-- **The square of [Stacks, Tag 09ZX] is cartesian in algebraic spaces.** The inclusion of the
 inverse image `ψ⁻¹(Z)` into `V` and its projection to `Z` exhibit `ψ⁻¹(Z)` as the fibre product
 `Z ×_U V`. -/
-theorem isPullback_preimageProjection (ψ : V ⟶ U) (Z : ClosedSubspaces C S hS U.1) :
+theorem isPullback_preimageProjection (ψ : V ⟶ U) (Z : ClosedSubspaces C S hS U.obj) :
     IsPullback (preimageProjection C S hS ψ Z)
       (subspaceInclusion C S hS V (preimageSubspace C S hS ψ Z))
       (subspaceInclusion C S hS U Z) ψ :=
   IsPullback.of_map_of_faithful
     (F := ObjectProperty.ι fun F : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace C S hS F)
-    (Subfunctor.isPullback_preimage ψ.hom Z.1)
+    (Subfunctor.isPullback_preimage ψ.hom Z.val)
 
 /-- **The projection of an inverse image along an étale morphism is étale.** -/
 theorem isEtale_preimageProjection (ψ : V ⟶ U) (hψ : IsEtale C S hS ψ.hom)
-    (Z : ClosedSubspaces C S hS U.1) :
+    (Z : ClosedSubspaces C S hS U.obj) :
     IsEtale C S hS (preimageProjection C S hS ψ Z).hom :=
   isEtale_of_isPullback C S hS
     (subspaceInclusion C S hS V (preimageSubspace C S hS ψ Z))
@@ -274,7 +278,7 @@ theorem isEtale_preimageProjection (ψ : V ⟶ U) (hψ : IsEtale C S hS ψ.hom)
 /-- **The conormal map of the inverse image of a closed subspace along an étale morphism is an
 isomorphism.** This is the flat clause of [Stacks, Tag 04CQ] at an étale morphism. -/
 theorem isIso_conormalMap_of_isEtale (ψ : V ⟶ U) (hψ : IsEtale C S hS ψ.hom)
-    (Z : ClosedSubspaces C S hS U.1) :
+    (Z : ClosedSubspaces C S hS U.obj) :
     IsIso (conormalMap C S hS (preimageSubspace C S hS ψ Z) Z ψ
       (preimageProjection C S hS ψ Z) (conormalEtaleRestrictionSquare C S hS ψ Z)) :=
   isIso_conormalMap_of_isFlat C S hS ψ Z
@@ -285,11 +289,11 @@ covering `(ψ i : V i ⟶ U)` of algebraic spaces and a closed subspace `Z ⊆ U
 `ψ i⁻¹(Z) ⟶ Z` form an étale covering of `Z`. -/
 theorem isEtaleCovering_preimageProjection {I : Type v} (Vi : I → AlgebraicSpaces C S hS)
     (ψ : ∀ i, Vi i ⟶ U)
-    (hcov : IsEtaleCovering C S hS (fun i => (Vi i).1) (fun i => (ψ i).hom))
-    (Z : ClosedSubspaces C S hS U.1) :
-    IsEtaleCovering C S hS (fun i => (preimageSpace C S hS (ψ i) Z).1)
+    (hcov : IsEtaleCovering C S hS (fun i => (Vi i).obj) (fun i => (ψ i).hom))
+    (Z : ClosedSubspaces C S hS U.obj) :
+    IsEtaleCovering C S hS (fun i => (preimageSpace C S hS (ψ i) Z).obj)
       (fun i => (preimageProjection C S hS (ψ i) Z).hom) := by
-  refine ⟨Z.2.1, fun i => (preimageSpace C S hS (ψ i) Z).2,
+  refine ⟨Z.property.1, fun i => (preimageSpace C S hS (ψ i) Z).property,
     fun i => isEtale_preimageProjection C S hS (ψ i) (hcov.etale i) Z, ?_⟩
   refine Set.eq_univ_of_forall fun z => ?_
   obtain ⟨i, w, hw⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hcov.jointly_surjective
@@ -313,14 +317,14 @@ variable {X' Y' W₂ W : AlgebraicSpaces C S hS}
 the two `AlgebraicGeometry.Space.preimageSpace`s: the projection
 `AlgebraicGeometry.Space.preimageProjection` at the nested inverse image. -/
 noncomputable def restrictionProjection (ψ : W₂ ⟶ W) (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) :
+    (Z : ClosedSubspaces C S hS X'.obj) :
     preimageSpace C S hS (ψ ≫ φ) Z ⟶ preimageSpace C S hS φ Z :=
   preimageProjection C S hS ψ (preimageSubspace C S hS φ Z)
 
 /-- **The structural factorisation of the restriction edge**: restricting to `φ⁻¹(Z)` and then
 projecting to `Z` is projecting to `Z` along the composite. -/
 theorem restrictionProjection_comp (ψ : W₂ ⟶ W) (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) :
+    (Z : ClosedSubspaces C S hS X'.obj) :
     restrictionProjection C S hS ψ φ Z ≫ preimageProjection C S hS φ Z =
       preimageProjection C S hS (ψ ≫ φ) Z :=
   rfl
@@ -328,8 +332,8 @@ theorem restrictionProjection_comp (ψ : W₂ ⟶ W) (φ : W ⟶ X')
 /-- **The outer factorisation of the restriction edge**, for an arbitrary morphism `b` out of
 the subspace `Z`. -/
 theorem restrictionProjection_comp_assoc (ψ : W₂ ⟶ W) (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) {Zt : AlgebraicSpaces C S hS}
-    (b : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Zt) :
+    (Z : ClosedSubspaces C S hS X'.obj) {Zt : AlgebraicSpaces C S hS}
+    (b : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Zt) :
     restrictionProjection C S hS ψ φ Z ≫ preimageProjection C S hS φ Z ≫ b =
       preimageProjection C S hS (ψ ≫ φ) Z ≫ b :=
   (Category.assoc _ _ _).symm.trans
@@ -342,9 +346,9 @@ commute, the conormal map of the rectangle over `ψ ≫ φ` is the comparison of
 along the restriction edge, followed by the inverse image of the conormal map over `φ`, followed
 by the conormal map of the restriction square. -/
 theorem conormalMap_comp_restriction_outer (ψ : W₂ ⟶ W) (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1) (a' : W ⟶ Y')
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj) (a' : W ⟶ Y')
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (hsq : subspaceInclusion C S hS W (preimageSubspace C S hS φ Z) ≫ a' =
       (preimageProjection C S hS φ Z ≫ α) ≫ subspaceInclusion C S hS Y' ZH)
     (hsq₂ : subspaceInclusion C S hS W₂ (preimageSubspace C S hS (ψ ≫ φ) Z) ≫ ψ ≫ a' =
@@ -366,7 +370,7 @@ theorem conormalMap_comp_restriction_outer (ψ : W₂ ⟶ W) (φ : W ⟶ X')
     (conormalEtaleRestrictionSquare C S hS ψ (preimageSubspace C S hS φ Z)) hsq
     (preimageProjection C S hS (ψ ≫ φ) Z ≫ α) hsq₂
     (preimageSpace C S hS (ψ ≫ φ) Z) (preimageSpace C S hS φ Z)
-    (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
+    (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
     (restrictionProjection C S hS ψ φ Z) (preimageProjection C S hS φ Z ≫ α)
     (preimageProjection C S hS (ψ ≫ φ) Z ≫ α)
     (restrictionProjection_comp_assoc C S hS ψ φ Z α)
@@ -385,7 +389,7 @@ comparison of [Stacks, Tag 03LU] along the restriction edge, followed by the inv
 the conormal map of the square along `φ`, followed by the conormal map of the restriction
 square. -/
 theorem conormalMap_comp_restriction_structural (ψ : W₂ ⟶ W) (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) :
+    (Z : ClosedSubspaces C S hS X'.obj) :
     conormalMap C S hS (preimageSubspace C S hS (ψ ≫ φ) Z) Z (ψ ≫ φ)
         (preimageProjection C S hS (ψ ≫ φ) Z)
         (conormalEtaleRestrictionSquare C S hS (ψ ≫ φ) Z) =
@@ -406,7 +410,7 @@ theorem conormalMap_comp_restriction_structural (ψ : W₂ ⟶ W) (φ : W ⟶ X'
     (preimageProjection C S hS (ψ ≫ φ) Z)
     (conormalEtaleRestrictionSquare C S hS (ψ ≫ φ) Z)
     (preimageSpace C S hS (ψ ≫ φ) Z) (preimageSpace C S hS φ Z)
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
     (restrictionProjection C S hS ψ φ Z) (preimageProjection C S hS φ Z)
     (preimageProjection C S hS (ψ ≫ φ) Z) (restrictionProjection_comp C S hS ψ φ Z)
     (conormalMap C S hS (preimageSubspace C S hS (ψ ≫ φ) Z)
@@ -427,18 +431,18 @@ whose every space is the declared source or target of the projection on its edge
 `AlgebraicGeometry.Space.preimageProjection` on the two projections to `Z`; the head relation
 `hhead` of the two splitting comparisons `cp`, `cq` is a hypothesis. -/
 theorem conormalMap_comp_restriction_chase_of_uniform (ψ : W₂ ⟶ W) (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) {YHs : AlgebraicSpaces C S hS}
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ YHs)
+    (Z : ClosedSubspaces C S hS X'.obj) {YHs : AlgebraicSpaces C S hS}
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ YHs)
     (pa : preimageSpace C S hS φ Z ⟶ YHs) (qa : preimageSpace C S hS (ψ ≫ φ) Z ⟶ YHs)
     (hr : restrictionProjection C S hS ψ φ Z ≫ preimageProjection C S hS φ Z =
       preimageProjection C S hS (ψ ≫ φ) Z)
     (hqa : restrictionProjection C S hS ψ φ Z ≫ pa = qa)
-    (MH : Modules.{u, u} C S hS YHs.1 YHs.2)
-    (NG : Modules.{u, u} C S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).2)
-    (M₁ : Modules.{u, u} C S hS (preimageSpace C S hS φ Z).1 (preimageSpace C S hS φ Z).2)
-    (M₂ : Modules.{u, u} C S hS (preimageSpace C S hS (ψ ≫ φ) Z).1
-      (preimageSpace C S hS (ψ ≫ φ) Z).2)
+    (MH : Modules.{u, u} C S hS YHs.obj YHs.property)
+    (NG : Modules.{u, u} C S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).property)
+    (M₁ : Modules.{u, u} C S hS (preimageSpace C S hS φ Z).obj (preimageSpace C S hS φ Z).property)
+    (M₂ : Modules.{u, u} C S hS (preimageSpace C S hS (ψ ≫ φ) Z).obj
+      (preimageSpace C S hS (ψ ≫ φ) Z).property)
     (A : (modulePullback C S hS α).obj MH ⟶ NG)
     (cmO : (modulePullback C S hS qa).obj MH ⟶ M₂)
     (cmG : (modulePullback C S hS (preimageProjection C S hS (ψ ≫ φ) Z)).obj NG ⟶ M₂)
@@ -484,10 +488,10 @@ theorem conormalMap_comp_restriction_chase_of_comparisons
     (Z₂s Z₁s ZGs YHs : AlgebraicSpaces C S hS)
     (r : Z₂s ⟶ Z₁s) (p : Z₁s ⟶ ZGs) (q : Z₂s ⟶ ZGs) (α : ZGs ⟶ YHs)
     (hr : r ≫ p = q) (hrα : r ≫ p ≫ α = q ≫ α)
-    (MH : Modules.{u, u} C S hS YHs.1 YHs.2)
-    (NG : Modules.{u, u} C S hS ZGs.1 ZGs.2)
-    (M₂ : Modules.{u, u} C S hS Z₂s.1 Z₂s.2)
-    (M₁ : Modules.{u, u} C S hS Z₁s.1 Z₁s.2)
+    (MH : Modules.{u, u} C S hS YHs.obj YHs.property)
+    (NG : Modules.{u, u} C S hS ZGs.obj ZGs.property)
+    (M₂ : Modules.{u, u} C S hS Z₂s.obj Z₂s.property)
+    (M₁ : Modules.{u, u} C S hS Z₁s.obj Z₁s.property)
     (A : (modulePullback C S hS α).obj MH ⟶ NG)
     (cmO : (modulePullback C S hS (q ≫ α)).obj MH ⟶ M₂)
     (cmG : (modulePullback C S hS q).obj NG ⟶ M₂)
@@ -531,10 +535,10 @@ theorem conormalMap_comp_restriction_chase_of_heq
     (r : Z₂s ⟶ Z₁s) (p : Z₁s ⟶ ZGs) (q : Z₂s ⟶ ZGs) (α : ZGs ⟶ YHs)
     (pa : Z₁s ⟶ YHs) (qa : Z₂s ⟶ YHs)
     (hr : r ≫ p = q) (hpa : p ≫ α = pa) (hqa : r ≫ pa = qa)
-    (MH : Modules.{u, u} C S hS YHs.1 YHs.2)
-    (NG : Modules.{u, u} C S hS ZGs.1 ZGs.2)
-    (M₂ : Modules.{u, u} C S hS Z₂s.1 Z₂s.2)
-    (M₁ : Modules.{u, u} C S hS Z₁s.1 Z₁s.2)
+    (MH : Modules.{u, u} C S hS YHs.obj YHs.property)
+    (NG : Modules.{u, u} C S hS ZGs.obj ZGs.property)
+    (M₂ : Modules.{u, u} C S hS Z₂s.obj Z₂s.property)
+    (M₁ : Modules.{u, u} C S hS Z₁s.obj Z₁s.property)
     (A : (modulePullback C S hS α).obj MH ⟶ NG)
     (cmO : (modulePullback C S hS qa).obj MH ⟶ M₂)
     (cmG : (modulePullback C S hS q).obj NG ⟶ M₂)
@@ -570,9 +574,9 @@ This is the equality half of restriction stability of
 `AlgebraicGeometry.Space.IsConormalLiftAtSubspace`; the commutativity half is
 `AlgebraicGeometry.Space.preimageSquare_comp`. -/
 theorem conormalMap_comp_restriction (ψ : W₂ ⟶ W) (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj)
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (A : (modulePullback C S hS α).obj (conormalModule C S hS Y' ZH) ⟶
       conormalModule C S hS X' Z)
     (a' : W ⟶ Y')
@@ -597,13 +601,14 @@ theorem conormalMap_comp_restriction (ψ : W₂ ⟶ W) (φ : W ⟶ X')
             (preimageProjection C S hS (ψ ≫ φ) Z)
             (conormalEtaleRestrictionSquare C S hS (ψ ≫ φ) Z) :=
   conormalMap_comp_restriction_chase_of_heq C S hS
-    (⟨(Z.1.preimage (ψ ≫ φ).hom).toFunctor,
-      (isClosedSubspace_preimage C S hS (ψ ≫ φ).hom Z.1 X'.2 W₂.2 Z.2).1⟩ :
+    (⟨(Z.val.preimage (ψ ≫ φ).hom).toFunctor,
+      (isClosedSubspace_preimage C S hS (ψ ≫ φ).hom Z.val X'.property W₂.property Z.property).1⟩ :
       AlgebraicSpaces C S hS)
-    (⟨(Z.1.preimage φ.hom).toFunctor,
-      (isClosedSubspace_preimage C S hS φ.hom Z.1 X'.2 W.2 Z.2).1⟩ : AlgebraicSpaces C S hS)
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
-    (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS)
+    (⟨(Z.val.preimage φ.hom).toFunctor,
+      (isClosedSubspace_preimage C S hS φ.hom Z.val X'.property W.property
+          Z.property).1⟩ : AlgebraicSpaces C S hS)
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
+    (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS)
     (restrictionProjection C S hS ψ φ Z) (preimageProjection C S hS φ Z)
     (preimageProjection C S hS (ψ ≫ φ) Z) α
     (preimageProjection C S hS φ Z ≫ α) (preimageProjection C S hS (ψ ≫ φ) Z ≫ α)
@@ -635,12 +640,13 @@ theorem conormalMap_comp_restriction (ψ : W₂ ⟶ W) (φ : W ⟶ X')
       (restrictionProjection C S hS ψ φ Z) (preimageProjection C S hS φ Z ≫ α)
       (conormalEtaleRestrictionSquare C S hS ψ (preimageSubspace C S hS φ Z)) hsq
       (preimageProjection C S hS (ψ ≫ φ) Z ≫ α) hsq₂
-      (⟨(Z.1.preimage (ψ ≫ φ).hom).toFunctor,
-        (isClosedSubspace_preimage C S hS (ψ ≫ φ).hom Z.1 X'.2 W₂.2 Z.2).1⟩ :
+      (⟨(Z.val.preimage (ψ ≫ φ).hom).toFunctor,
+        (isClosedSubspace_preimage C S hS (ψ ≫ φ).hom Z.val X'.property W₂.property Z.property).1⟩ :
         AlgebraicSpaces C S hS)
-      (⟨(Z.1.preimage φ.hom).toFunctor,
-        (isClosedSubspace_preimage C S hS φ.hom Z.1 X'.2 W.2 Z.2).1⟩ : AlgebraicSpaces C S hS)
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
+      (⟨(Z.val.preimage φ.hom).toFunctor,
+        (isClosedSubspace_preimage C S hS φ.hom Z.val X'.property W.property
+            Z.property).1⟩ : AlgebraicSpaces C S hS)
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
       (restrictionProjection C S hS ψ φ Z) (preimageProjection C S hS φ Z ≫ α)
       (preimageProjection C S hS (ψ ≫ φ) Z ≫ α)
       (restrictionProjection_comp_assoc C S hS ψ φ Z α)
@@ -659,12 +665,13 @@ theorem conormalMap_comp_restriction (ψ : W₂ ⟶ W) (φ : W ⟶ X')
       (conormalEtaleRestrictionSquare C S hS φ Z)
       (preimageProjection C S hS (ψ ≫ φ) Z)
       (conormalEtaleRestrictionSquare C S hS (ψ ≫ φ) Z)
-      (⟨(Z.1.preimage (ψ ≫ φ).hom).toFunctor,
-        (isClosedSubspace_preimage C S hS (ψ ≫ φ).hom Z.1 X'.2 W₂.2 Z.2).1⟩ :
+      (⟨(Z.val.preimage (ψ ≫ φ).hom).toFunctor,
+        (isClosedSubspace_preimage C S hS (ψ ≫ φ).hom Z.val X'.property W₂.property Z.property).1⟩ :
         AlgebraicSpaces C S hS)
-      (⟨(Z.1.preimage φ.hom).toFunctor,
-        (isClosedSubspace_preimage C S hS φ.hom Z.1 X'.2 W.2 Z.2).1⟩ : AlgebraicSpaces C S hS)
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
+      (⟨(Z.val.preimage φ.hom).toFunctor,
+        (isClosedSubspace_preimage C S hS φ.hom Z.val X'.property W.property
+            Z.property).1⟩ : AlgebraicSpaces C S hS)
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
       (restrictionProjection C S hS ψ φ Z) (preimageProjection C S hS φ Z)
       (preimageProjection C S hS (ψ ≫ φ) Z) (restrictionProjection_comp C S hS ψ φ Z)
       (conormalMap C S hS (preimageSubspace C S hS (ψ ≫ φ) Z)

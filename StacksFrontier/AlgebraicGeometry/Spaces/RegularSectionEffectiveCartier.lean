@@ -85,7 +85,7 @@ theorem exists_isEffectiveCartierDivisor_associatedInvertibleSheaf_iso
     (s : L.sections)
     (hs : AlgebraicGeometry.IsRegularSection (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property s) :
-    ∃ (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D),
+    ∃ (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D),
       Nonempty (associatedInvertibleSheaf B S hS X D hD ≅ L) := by
   have := hL
   have hinvinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)

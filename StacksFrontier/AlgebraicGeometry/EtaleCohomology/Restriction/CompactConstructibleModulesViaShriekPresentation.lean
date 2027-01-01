@@ -70,14 +70,14 @@ quasi-compact and quasi-separated étale objects, is supplied by
 @[stacks 09Z4 "sheaves of Λ-modules"]
 public theorem IsConstructibleModuleSheaf.isFinitelyPresentable
     (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type (u + 1)) [CommRing R] [IsNoetherianRing R]
-    [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+    [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{u + 1} R)]
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} R)]
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (hF : IsConstructibleModuleSheaf B X R F) :
     IsFinitelyPresentable.{u + 1} F :=
   isFinitelyPresentable_of_hasFiniteShriekPresentation B X R _

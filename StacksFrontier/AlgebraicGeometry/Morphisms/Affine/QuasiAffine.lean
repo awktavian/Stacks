@@ -55,7 +55,7 @@ instance isSeparated_of_isQuasiAffineHom {X S : Scheme.{u}} (f : X ⟶ S)
     (U := fun i : S.affineOpens => (i : S.Opens)) (iSup_affineOpens_eq_top S)]
   intro i
   have : Scheme.IsQuasiAffine (f ⁻¹ᵁ (i : S.Opens)).toScheme :=
-    IsQuasiAffineHom.isQuasiAffine_preimage (f := f) i i.2
+    IsQuasiAffineHom.isQuasiAffine_preimage (f := f) i i.property
   apply (IsSeparated.comp_iff (f := f ∣_ (i : S.Opens))
     (g := terminal.from (i : S.Opens).toScheme)).mp
   rw [terminal.comp_from]

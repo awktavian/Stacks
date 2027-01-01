@@ -387,10 +387,10 @@ theorem translate_pair_mem_gluingSubring {c : R} (h2 : (2 : R) = 0) (hc : c * c 
 `t ↦ t + c` on both coordinates, for `c` with `c + c = 0` and `c² = 0`. -/
 def gluingSubringTranslate {c : R} (h2 : (2 : R) = 0) (hc : c * c = 0) :
     gluingSubring pts ≃+* gluingSubring pts where
-  toFun x := ⟨(translate c x.1.1, translate c x.1.2),
-    translate_pair_mem_gluingSubring pts h2 hc x.2⟩
-  invFun x := ⟨(translate c x.1.1, translate c x.1.2),
-    translate_pair_mem_gluingSubring pts h2 hc x.2⟩
+  toFun x := ⟨(translate c x.val.1, translate c x.val.2),
+    translate_pair_mem_gluingSubring pts h2 hc x.property⟩
+  invFun x := ⟨(translate c x.val.1, translate c x.val.2),
+    translate_pair_mem_gluingSubring pts h2 hc x.property⟩
   left_inv x := by
     have h2' : c + c = 0 := by rw [← two_mul, h2, zero_mul]
     ext <;> simp [translate_translate h2']
@@ -404,7 +404,7 @@ def gluingSubringTranslate {c : R} (h2 : (2 : R) = 0) (hc : c * c = 0) :
 theorem gluingSubringTranslate_apply_coe {c : R} (h2 : (2 : R) = 0) (hc : c * c = 0)
     (x : gluingSubring pts) :
     ((gluingSubringTranslate pts h2 hc x : R[X] × R[X])) =
-      (translate c x.1.1, translate c x.1.2) := rfl
+      (translate c x.val.1, translate c x.val.2) := rfl
 
 /-- The substitution `t ↦ t + c` on the equalizer is not the identity as soon as `c ≠ 0`:
 it moves the pair `(t, t)`. -/
@@ -463,11 +463,11 @@ theorem epsTranslate_ne_one : epsTranslate k pts ≠ RingEquiv.refl _ := by
 /-- **Stacks 0DSU.** The substitution `t ↦ t + ε` becomes the identity modulo `ε`. -/
 @[stacks 0DSU "the automorphism sending t to t + epsilon is the identity modulo epsilon"]
 theorem map_fst_epsTranslate (x : gluingSubring pts) :
-    ((Polynomial.mapRingHom (TrivSqZeroExt.fstHom k k k).toRingHom) (epsTranslate k pts x).1.1,
+    ((Polynomial.mapRingHom (TrivSqZeroExt.fstHom k k k).toRingHom) (epsTranslate k pts x).val.1,
         (Polynomial.mapRingHom (TrivSqZeroExt.fstHom k k k).toRingHom)
-          (epsTranslate k pts x).1.2) =
-      ((Polynomial.mapRingHom (TrivSqZeroExt.fstHom k k k).toRingHom) x.1.1,
-        (Polynomial.mapRingHom (TrivSqZeroExt.fstHom k k k).toRingHom) x.1.2) := by
+          (epsTranslate k pts x).val.2) =
+      ((Polynomial.mapRingHom (TrivSqZeroExt.fstHom k k k).toRingHom) x.val.1,
+        (Polynomial.mapRingHom (TrivSqZeroExt.fstHom k k k).toRingHom) x.val.2) := by
   have hc : (TrivSqZeroExt.fstHom k k k).toRingHom (DualNumber.eps : DualNumber k) = 0 :=
     DualNumber.fst_eps
   exact Prod.ext (map_translate_of_map_eq_zero _ hc _) (map_translate_of_map_eq_zero _ hc _)

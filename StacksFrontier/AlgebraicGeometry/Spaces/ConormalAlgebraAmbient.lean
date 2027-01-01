@@ -104,7 +104,7 @@ private theorem mem_pow_of_ringHom {A C : Type*} [Ring A] [Ring C] (φ : A →+*
 chart `V` of `X'`.  Then pullback of regular functions along the vertical morphism of `d` carries a
 function on `V` killed by `(i ≫ g)^♯` to a function on `U` killed by `i^♯`. -/
 theorem mem_kernelIdealSheaf_chartDiagramPullback
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     {s : ToType ((structureRingSheaf B S hS X').obj.obj (op d.V))}
     (hs : s ∈ SheafOfModules.idealAt (kernelIdealSheaf B S hS (i ≫ g)) (op d.V)) :
     (chartDiagramPullback B S hS g d).hom s ∈
@@ -112,11 +112,11 @@ theorem mem_kernelIdealSheaf_chartDiagramPullback
   have hig : (i ≫ g).hom = i.hom ≫ g.hom := by
     rw [← ObjectProperty.FullSubcategory.comp_hom]
   refine (mem_ker_structureSharp_iff B S hS i d.U _).2 fun j => ?_
-  have hc : (unop j.right).1.hom ≫ i.hom =
-      yoneda.map (chartBaseChangeMap B S hS i d.U j) ≫ d.U.1.hom :=
+  have hc : (unop j.right).obj.hom ≫ i.hom =
+      yoneda.map (chartBaseChangeMap B S hS i d.U j) ≫ d.U.obj.hom :=
     (chartDiagramOfIndex B S hS i d.U j).comm
-  have hcomm : (unop j.right).1.hom ≫ (i ≫ g).hom =
-      yoneda.map (chartBaseChangeMap B S hS i d.U j ≫ d.g) ≫ d.V.1.hom := by
+  have hcomm : (unop j.right).obj.hom ≫ (i ≫ g).hom =
+      yoneda.map (chartBaseChangeMap B S hS i d.U j ≫ d.g) ≫ d.V.obj.hom := by
     rw [Functor.map_comp, Category.assoc, ← d.comm, ← reassoc_of% hc, hig]
   have hz : s ∈ RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
       (chartBaseChangeMap B S hS i d.U j ≫ d.g)).op).hom :=
@@ -134,7 +134,7 @@ theorem mem_kernelIdealSheaf_chartDiagramPullback
 along the vertical morphism of `d` carries the `n`-th power of the kernel ideal of `(i ≫ g)^♯` over
 the chart of `X'` into the `n`-th power of the kernel ideal of `i^♯` over the chart of `X`. -/
 theorem mem_kernelIdealSheaf_pow_chartDiagramPullback
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (n : ℕ)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (n : ℕ)
     {s : ToType ((structureRingSheaf B S hS X').obj.obj (op d.V))}
     (hs : s ∈ (SheafOfModules.idealAt (kernelIdealSheaf B S hS (i ≫ g)) (op d.V) :
       Ideal (ToType ((structureRingSheaf B S hS X').obj.obj (op d.V)))) ^ n) :
@@ -150,7 +150,7 @@ theorem mem_kernelIdealSheaf_pow_chartDiagramPullback
 along the vertical morphism of `d` carries a section of the `n`-th power `𝓙ⁿ` of the kernel ideal
 sheaf over the chart of `X'` to a section of `𝓘ⁿ` over the chart of `X`. -/
 theorem mem_idealSheafPow_kernelIdealSheaf_chartDiagramPullback
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (n : ℕ)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (n : ℕ)
     {s : ToType ((structureRingSheaf B S hS X').obj.obj (op d.V))}
     (hs : s ∈ SheafOfModules.idealAt
       (SheafOfModules.idealSheafPow (kernelIdealSheaf B S hS (i ≫ g)) n) (op d.V)) :
@@ -158,28 +158,28 @@ theorem mem_idealSheafPow_kernelIdealSheaf_chartDiagramPullback
       (SheafOfModules.idealSheafPow (kernelIdealSheaf B S hS i) n) (op d.U) := by
   refine (SheafOfModules.mem_idealSheafPow_iff (kernelIdealSheaf B S hS i) n
     ((chartDiagramPullback B S hS g d).hom s)).2 ?_
-  refine (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.1
+  refine (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.obj
     (SheafOfModules.powSieve (kernelIdealSheaf B S hS i) n
       ((chartDiagramPullback B S hS g d).hom s))).2 fun z => ?_
   obtain ⟨V₀, m, hm, y, hy⟩ :=
-    (SmallEtale.mem_topology_iff_exists_mem_range B S hS X'.1
+    (SmallEtale.mem_topology_iff_exists_mem_range B S hS X'.obj
         (SheafOfModules.powSieve (kernelIdealSheaf B S hS (i ≫ g)) n s)).1
       ((SheafOfModules.mem_idealSheafPow_iff (kernelIdealSheaf B S hS (i ≫ g)) n s).1 hs)
       ((BigFppfOver.toScheme B S hS).map d.g z)
   obtain ⟨T, π, p, hp, hpm, w, hw, -⟩ :=
     exists_chart_pullback B S hS g d.U d.g d.comm.symm m z y hy.symm
   refine ⟨T, π, ?_, w, hw⟩
-  let d' : ChartDiagram B S hS X.1 X'.1 g.hom := ⟨T, V₀, p, hp.symm⟩
+  let d' : ChartDiagram B S hS X.obj X'.obj g.hom := ⟨T, V₀, p, hp.symm⟩
   have hnat : (chartDiagramPullback B S hS g d').hom
         (((structureRingSheaf B S hS X').obj.map m.op).hom s) =
       ((structureRingSheaf B S hS X).obj.map π.op).hom
         ((chartDiagramPullback B S hS g d).hom s) := by
     have hcc : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X'.1).map m)).op ≫
+          ((SmallEtale.toOver B S hS X'.obj).map m)).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map p).op =
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS X.1).map π)).op := by
+            ((SmallEtale.toOver B S hS X.obj).map π)).op := by
       rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, ← Functor.map_comp,
         ← Functor.map_comp, hpm]
     exact ConcreteCategory.congr_hom hcc s
@@ -193,7 +193,7 @@ theorem mem_idealSheafPow_kernelIdealSheaf_chartDiagramPullback
 along the vertical morphism of `d` carries a section of the integer-indexed power `𝓙ⁿ` over the
 chart of `X'` to a section of `𝓘ⁿ` over the chart of `X`. -/
 theorem mem_idealSheafZPow_kernelIdealSheaf_chartDiagramPullback
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (n : ℤ)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (n : ℤ)
     {s : ToType ((structureRingSheaf B S hS X').obj.obj (op d.V))}
     (hs : s ∈ SheafOfModules.idealAt
       (SheafOfModules.idealSheafZPow (kernelIdealSheaf B S hS (i ≫ g)) n) (op d.V)) :
@@ -218,28 +218,28 @@ corestricted to the `n`-th powers of the two kernel ideal sheaves. -/
 noncomputable def kernelIdealSheafZPowFMap (n : ℤ) :
     ModuleFMap B S hS g (kernelIdealSheafZPow B S hS i n).toSheafOfModules
       (kernelIdealSheafZPow B S hS (i ≫ g) n).toSheafOfModules where
-  app d s := ⟨(chartDiagramPullback B S hS g d).hom s.1,
-    mem_idealSheafZPow_kernelIdealSheaf_chartDiagramPullback B S hS i g d n s.2⟩
+  app d s := ⟨(chartDiagramPullback B S hS g d).hom s.val,
+    mem_idealSheafZPow_kernelIdealSheaf_chartDiagramPullback B S hS i g d n s.property⟩
   naturality d d' k j hkj s := by
     have hcc : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X'.1).map j)).op ≫
+          ((SmallEtale.toOver B S hS X'.obj).map j)).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d'.g).op =
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS X.1).map k)).op := by
+            ((SmallEtale.toOver B S hS X.obj).map k)).op := by
       rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, ← Functor.map_comp,
         ← Functor.map_comp, hkj]
-    exact Subtype.ext (ConcreteCategory.congr_hom hcc s.1)
-  map_add d s t := Subtype.ext (map_add (chartDiagramPullback B S hS g d).hom s.1 t.1)
-  map_smul d r s := Subtype.ext (map_mul (chartDiagramPullback B S hS g d).hom r s.1)
+    exact Subtype.ext (ConcreteCategory.congr_hom hcc s.val)
+  map_add d s t := Subtype.ext (map_add (chartDiagramPullback B S hS g d).hom s.val t.val)
+  map_smul d r s := Subtype.ext (map_mul (chartDiagramPullback B S hS g d).hom r s.val)
 
 /-- The chartwise formula for `AlgebraicGeometry.Space.kernelIdealSheafZPowFMap`: on a
 commutative diagram of étale scheme charts over `g` it is pullback of regular functions along the
 vertical morphism of the diagram. -/
-theorem kernelIdealSheafZPowFMap_app_coe (n : ℤ) (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+theorem kernelIdealSheafZPowFMap_app_coe (n : ℤ) (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (kernelIdealSheafZPow B S hS (i ≫ g) n).toSheafOfModules.val.obj (op d.V)) :
-    ((kernelIdealSheafZPowFMap B S hS i g n).app d s).1 =
-      (chartDiagramPullback B S hS g d).hom s.1 :=
+    ((kernelIdealSheafZPowFMap B S hS i g n).app d s).val =
+      (chartDiagramPullback B S hS g d).hom s.val :=
   rfl
 
 /-- The map `g^*(𝓙ⁿ) ⟶ 𝓘ⁿ` of `𝒪_X`-modules: the transpose along the adjunction of

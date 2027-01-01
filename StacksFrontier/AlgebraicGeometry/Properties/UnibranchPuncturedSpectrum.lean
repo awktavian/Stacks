@@ -88,8 +88,8 @@ private theorem unique_minimalPrimes_of_isGeometricallyUnibranch_of_normal_tenso
         p.primeCompl p.primeCompl_le_nonZeroDivisors⟩
   let : Algebra.IsIntegral R C := Algebra.IsIntegral.trans Rred
   have hRredC : IsLocalHom (algebraMap Rred C) := by
-    exact ((local_hom_TFAE (algebraMap Rred C)).out 5 1).mp <| (maximal_ideal_unique Rred).unique
-      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (maximalIdeal C)) inferInstance
+    exact ((local_hom_tfae (algebraMap Rred C)).out 5 1).mp <| (maximal_ideal_unique Rred).unique
+      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := Rred) (maximalIdeal C)) inferInstance
   have hRC : IsLocalHom (algebraMap R C) := by
     rw [IsScalarTower.algebraMap_eq R Rred C]
     exact RingHom.isLocalHom_comp _ _
@@ -135,7 +135,7 @@ private theorem unique_minimalPrimes_of_isGeometricallyUnibranch_of_normal_tenso
   have hIprime : I.IsPrime :=
     (Ideal.Quotient.isDomain_iff_prime (I := I)).mp hD
   have hIle : I ≤ nilradical S := by
-    show Ideal.map (algebraMap R S) (Ideal.radical ⊥) ≤ Ideal.radical ⊥
+    change Ideal.map (algebraMap R S) (Ideal.radical ⊥) ≤ Ideal.radical ⊥
     simpa only [Ideal.map_bot] using
       (Ideal.map_radical_le (algebraMap R S) (I := (⊥ : Ideal R)))
   have hIeq : I = nilradical S := le_antisymm hIle (nilradical_le_prime I)
@@ -157,7 +157,7 @@ private theorem isConnected_puncturedSpectrum_of_unique_minimalPrime
       rw [hpu q hq]
       exact hx
   have hn : nilradical R = p := by
-    show (⊥ : Ideal R).radical = p
+    change (⊥ : Ideal R).radical = p
     rw [← Ideal.sInf_minimalPrimes]
     exact hs
   have hi : IrreducibleSpace (PrimeSpectrum R) :=
@@ -181,20 +181,20 @@ private theorem unique_minimal_of_connected_puncture_of_unique_local_minimals
   let S := {q : PrimeSpectrum R // q ≠ closedPoint R}
   let P := {p : Ideal R // p ∈ minimalPrimes R}
   let : ConnectedSpace S := isConnected_iff_connectedSpace.mp hconn
-  let label : S → P := fun q => ⟨Classical.choose (huniq q.1 q.2),
-    (Classical.choose_spec (huniq q.1 q.2)).1.1⟩
-  have hlabel_le (q : S) : (label q).1 ≤ q.1.asIdeal :=
-    (Classical.choose_spec (huniq q.1 q.2)).1.2
-  have hlabel_unique (q : S) (p : P) (hp : p.1 ≤ q.1.asIdeal) : label q = p :=
-    Subtype.ext ((Classical.choose_spec (huniq q.1 q.2)).2 p ⟨p.2, hp⟩).symm
+  let label : S → P := fun q => ⟨Classical.choose (huniq q.val q.property),
+    (Classical.choose_spec (huniq q.val q.property)).1.1⟩
+  have hlabel_le (q : S) : (label q).val ≤ q.val.asIdeal :=
+    (Classical.choose_spec (huniq q.val q.property)).1.2
+  have hlabel_unique (q : S) (p : P) (hp : p.val ≤ q.val.asIdeal) : label q = p :=
+    Subtype.ext ((Classical.choose_spec (huniq q.val q.property)).2 p ⟨p.property, hp⟩).symm
   have hmin_finite : (minimalPrimes R).Finite := minimalPrimes.finite_of_isNoetherianRing R
   let : Finite P := hmin_finite.to_subtype
-  have hfiber (p : P) : {q : S | label q = p} = {q : S | p.1 ≤ q.1.asIdeal} := by
+  have hfiber (p : P) : {q : S | label q = p} = {q : S | p.val ≤ q.val.asIdeal} := by
     ext q
     exact ⟨fun h => h ▸ hlabel_le q, hlabel_unique q p⟩
   have hclosed (p : P) : IsClosed {q : S | label q = p} := by
     rw [hfiber p, isClosed_induced_iff]
-    refine ⟨PrimeSpectrum.zeroLocus (p.1 : Set R), PrimeSpectrum.isClosed_zeroLocus _, ?_⟩
+    refine ⟨PrimeSpectrum.zeroLocus (p.val : Set R), PrimeSpectrum.isClosed_zeroLocus _, ?_⟩
     ext q
     simp [PrimeSpectrum.mem_zeroLocus]
   have hcompl_eq (p : P) : {q : S | label q ≠ p} =
@@ -221,19 +221,19 @@ private theorem unique_minimal_of_connected_puncture_of_unique_local_minimals
   have hclopen (p : P) : IsClopen {q : S | label q = p} := by
     refine ⟨hclosed p, ?_⟩
     simpa only [Set.compl_ofPred, not_not] using (isOpen_compl_iff.mpr (hcompl_closed p))
-  have hmin_ne_max (p : P) : p.1 ≠ maximalIdeal R := by
+  have hmin_ne_max (p : P) : p.val ≠ maximalIdeal R := by
     intro hpmax
     obtain ⟨r, hr⟩ := hconn.nonempty
     obtain ⟨q, hq, hqr⟩ := Ideal.exists_minimalPrimes_le (I := (⊥ : Ideal R))
       (J := r.asIdeal) bot_le
-    have hp' : maximalIdeal R ∈ minimalPrimes R := by simpa [hpmax] using p.2
-    have hrle : r.asIdeal ≤ maximalIdeal R := IsLocalRing.le_maximalIdeal r.2.ne_top
+    have hp' : maximalIdeal R ∈ minimalPrimes R := by simpa [hpmax] using p.property
+    have hrle : r.asIdeal ≤ maximalIdeal R := IsLocalRing.le_maximalIdeal r.isPrime.ne_top
     have hqeq : q = maximalIdeal R :=
       (minimalPrimes_eq_minimals (R := R) ▸ hp').eq_of_le hq.isPrime (hqr.trans hrle)
     have hreq : r.asIdeal = maximalIdeal R := le_antisymm hrle (hqeq ▸ hqr)
     exact hr (PrimeSpectrum.ext hreq)
   have hfiber_nonempty (p : P) : ({q : S | label q = p}).Nonempty := by
-    let q : S := ⟨⟨p.1, p.2.isPrime⟩, by
+    let q : S := ⟨⟨p.val, p.property.isPrime⟩, by
       intro h
       exact hmin_ne_max p (congrArg PrimeSpectrum.asIdeal h)⟩
     exact ⟨q, hlabel_unique q p le_rfl⟩
@@ -242,10 +242,10 @@ private theorem unique_minimal_of_connected_puncture_of_unique_local_minimals
   obtain ⟨r, hr⟩ := hconn.nonempty
   let rS : S := ⟨r, hr⟩
   let p₀ := label rS
-  refine ⟨p₀.1, p₀.2, ?_⟩
+  refine ⟨p₀.val, p₀.property, ?_⟩
   intro p hp
   let pp : P := ⟨p, hp⟩
-  have hppne : pp.1 ≠ maximalIdeal R := hmin_ne_max pp
+  have hppne : pp.val ≠ maximalIdeal R := hmin_ne_max pp
   let q : S := ⟨⟨p, hp.isPrime⟩, by
     intro h
     exact hppne (congrArg PrimeSpectrum.asIdeal h)⟩
@@ -266,7 +266,7 @@ private theorem unique_minimalPrime_below_of_unique_localization
       (Localization.AtPrime q) hr.isPrime
       (Set.disjoint_left.mpr fun x hx hxr => hx (hrq hxr))
     refine ⟨?_, he⟩
-    show _ ∈ (⊥ : Ideal (Localization.AtPrime q)).minimalPrimes
+    change _ ∈ (⊥ : Ideal (Localization.AtPrime q)).minimalPrimes
     rw [← Ideal.map_bot (f := algebraMap R (Localization.AtPrime q)),
       IsLocalization.minimalPrimes_map q.primeCompl (Localization.AtPrime q),
       Set.mem_preimage, he]
@@ -321,7 +321,7 @@ private theorem comap_lt_of_ne_closedPoint
     exact IsLocalization.AtPrime.under_maximalIdeal A p
   refine lt_of_le_of_ne ?_ ?_
   · rw [← he]
-    exact Ideal.comap_mono (IsLocalRing.le_maximalIdeal q.2.ne_top)
+    exact Ideal.comap_mono (IsLocalRing.le_maximalIdeal q.isPrime.ne_top)
   · intro h
     have hmap : p.map (algebraMap R H) = maximalIdeal H := by
       rw [IsScalarTower.algebraMap_eq R A H, ← Ideal.map_map,
@@ -330,7 +330,7 @@ private theorem comap_lt_of_ne_closedPoint
       rw [← hmap, ← h]
       exact Ideal.map_comap_le
     exact hq (PrimeSpectrum.ext (le_antisymm
-      (IsLocalRing.le_maximalIdeal q.2.ne_top) hle))
+      (IsLocalRing.le_maximalIdeal q.isPrime.ne_top) hle))
 
 /-- For a prime `q` of `H` whose contraction to `R` is the prime that `B` localizes `R` at, the
 localization of `H` at `q` is a local `B`-algebra over `R`. -/
@@ -343,23 +343,23 @@ private theorem exists_isLocalHom_to_localizationAtPrime
         IsLocalHom f := by
   let Q := Localization.AtPrime q.asIdeal
   let r := q.asIdeal.comap (algebraMap R H)
-  have hu (s : r.primeCompl) : IsUnit (algebraMap R Q s.1) := by
+  have hu (s : r.primeCompl) : IsUnit (algebraMap R Q s.val) := by
     rw [IsScalarTower.algebraMap_apply R H Q]
     exact IsLocalization.map_units (M := q.asIdeal.primeCompl) Q
-      ⟨algebraMap R H s.1, s.2⟩
+      ⟨algebraMap R H s.val, s.property⟩
   let f : B →ₐ[R] Q := IsLocalization.liftAlgHom
     (f := IsScalarTower.toAlgHom R R Q) hu
   let : Algebra B Q := f.toRingHom.toAlgebra
   let : IsScalarTower R B Q := IsScalarTower.of_algebraMap_eq fun x => (f.commutes x).symm
   have hlocal : IsLocalHom (algebraMap B Q) := by
-    apply ((local_hom_TFAE (algebraMap B Q)).out 4 1).mp
+    apply ((local_hom_tfae (algebraMap B Q)).out 4 1).mp
     intro b hb
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal r B] at hb
     have hle : (r.map (algebraMap R B)).map (algebraMap B Q) ≤ maximalIdeal Q := by
       rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq R B Q,
         Ideal.map_le_iff_le_comap, IsScalarTower.algebraMap_eq R H Q,
         ← Ideal.comap_comap]
-      show r ≤ ((maximalIdeal Q).under H).under R
+      change r ≤ ((maximalIdeal Q).under H).under R
       rw [IsLocalization.AtPrime.under_maximalIdeal Q q.asIdeal]
     exact hle (Ideal.mem_map_of_mem _ hb)
   exact ⟨f.toRingHom, fun x => f.commutes x, hlocal⟩
@@ -378,13 +378,13 @@ private theorem puncturedSpectrum_nonempty_of_notMem_genericPoints
   let Z : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let η : genericPoints X := genericPoints.ofComponent Z
-  have hηx : η.1 ⤳ x := genericPoints.isGenericPoint_ofComponent Z |>.specializes
+  have hηx : η.val ⤳ x := genericPoints.isGenericPoint_ofComponent Z |>.specializes
     (mem_irreducibleComponent (x := x))
-  have hηne : η.1 ≠ x := by
+  have hηne : η.val ≠ x := by
     intro h
     apply hx
-    simpa [h] using η.2
-  have hηrange : η.1 ∈ Set.range (X.fromSpecStalk x) := by
+    simpa [h] using η.property
+  have hηrange : η.val ∈ Set.range (X.fromSpecStalk x) := by
     rw [Scheme.range_fromSpecStalk]
     exact hηx
   obtain ⟨q, hq⟩ := hηrange
@@ -438,7 +438,7 @@ theorem isGeometricallyUnibranch_iff_isConnected_puncturedSpectrum
     let R : Type u := Γ(X, U)
     let : IsNoetherianRing R := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
     have hmemU (p : PrimeSpectrum R) : hU.fromSpec p ∈ U := by
-      show hU.fromSpec p ∈ (U : Set X)
+      change hU.fromSpec p ∈ (U : Set X)
       rw [← hU.range_fromSpec]
       exact ⟨p, rfl⟩
     have hgoal : ∀ p : PrimeSpectrum R,

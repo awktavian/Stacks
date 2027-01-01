@@ -104,7 +104,7 @@ theorem isLimitPreserving_of_equivalenceOver_diagonalPointFibreOverBase
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     (h𝒳 : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u} B S hS 𝒳)
     (V : BigFppfOver B S hS) (hV : LocallyOfFinitePresentation (B.inclusion.map V.hom))
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
     (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom)
     (𝒵 : CatFiberedInGroupoids.{u, vZ, u + 1, uZ} (BigFppfOver B S hS))
     (e : StacksRepresentableCFG.EquivalenceOver (𝒞 := BigFppfOver B S hS)

@@ -124,7 +124,7 @@ fundamental cycle of the inverse image of `W`. -/
 theorem support_gysinCycleMapComponentAlong_subset (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)) :
-    Function.support (gysinCycleMapComponentAlong C p q k L s i W hW hDim).1 ⊆
+    Function.support (gysinCycleMapComponentAlong C p q k L s i W hW hDim).val ⊆
       i.base ⁻¹' (W.support : Set X) := by
   classical
   by_cases h : Stacks.Divisors.zeroScheme X L s ≤ W
@@ -199,10 +199,10 @@ theorem gysinCycleMapAlong_apply_of_presentation {J : Type u} (W : J → X.Ideal
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) (y : Z) :
-    (gysinCycleMapAlong C p q k L s i htriv hq hker α).1 y = ∑ᶠ j : J, n j *
-      (gysinCycleMapComponentAlong C p q k L s i (W j) (hW j) (hDim j)).1 y :=
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) (y : Z) :
+    (gysinCycleMapAlong C p q k L s i htriv hq hker α).val y = ∑ᶠ j : J, n j *
+      (gysinCycleMapComponentAlong C p q k L s i (W j) (hW j) (hDim j)).val y :=
   (gysinCycleMapRuleAlong C p q k L s i).extendCycleGroup_apply_of_presentation W hW hDim hLocal
     n α hα y
 
@@ -256,42 +256,42 @@ theorem properPushforward_gysinCycleMapAlong
   rw [properPushforward_apply_of_isIso C q ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
     e.hom hcomp k _ z]
   rw [gysinCycleMapAlong_apply_of_presentation C p q k L s i htriv hq hker
-      (fun x : cycleSupportIndex α ↦ integralComponentAt x.1)
-      (fun x ↦ isIntegral_integralComponentAt x.1)
+      (fun x : cycleSupportIndex α ↦ integralComponentAt x.val)
+      (fun x ↦ isIntegral_integralComponentAt x.val)
       (fun x ↦ schemeDeltaDimension_cycleSupportIndex α x)
-      (locallyFinite_support_integralComponentAt α) (fun x ↦ α.1 x.1) α
+      (locallyFinite_support_integralComponentAt α) (fun x ↦ α.val x.val) α
       (cycle_eq_finsum_primeCycles α) z,
     isGysinCycleMap_gysinCycleMap C p k L s htriv
-      (fun x : cycleSupportIndex α ↦ integralComponentAt x.1)
-      (fun x ↦ isIntegral_integralComponentAt x.1)
+      (fun x : cycleSupportIndex α ↦ integralComponentAt x.val)
+      (fun x ↦ isIntegral_integralComponentAt x.val)
       (fun x ↦ schemeDeltaDimension_cycleSupportIndex α x)
-      (locallyFinite_support_integralComponentAt α) (fun x ↦ α.1 x.1) α
+      (locallyFinite_support_integralComponentAt α) (fun x ↦ α.val x.val) α
       (cycle_eq_finsum_primeCycles α) (e.hom.base z)]
   refine finsum_congr fun x ↦ ?_
-  refine congrArg (fun c : ℤ ↦ α.1 x.1 * c) ?_
-  have hI := isIntegral_integralComponentAt x.1
+  refine congrArg (fun c : ℤ ↦ α.val x.val * c) ?_
+  have hI := isIntegral_integralComponentAt x.val
   have hD := schemeDeltaDimension_cycleSupportIndex α x
-  by_cases h : Stacks.Divisors.zeroScheme X L s ≤ integralComponentAt x.1
+  by_cases h : Stacks.Divisors.zeroScheme X L s ≤ integralComponentAt x.val
   · rw [gysinCycleMapComponentAlong_of_le C p q k L s i _ hI hD h,
       gysinCycleMapComponent_of_le C p k L s _ hI hD h]
     rfl
   · rw [gysinCycleMapComponentAlong_of_not_le C p q k L s i _ hI hD h,
       gysinCycleMapComponent_of_not_le C p k L s _ hI hD h]
-    have hci : (integralComponentAt x.1).comap i =
-        ((integralComponentAt x.1).comap
+    have hci : (integralComponentAt x.val).comap i =
+        ((integralComponentAt x.val).comap
           (Stacks.Divisors.zeroScheme X L s).subschemeι).comap e.hom := by
       rw [← Scheme.IdealSheafData.comap_comp, he]
     rw [hci, ← properPushforward_apply_of_isIso C q
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) e.hom hcomp k _ z,
       properPushforward_cycleAssociatedToClosedSubscheme_of_isIso C q
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) e hcomp
-        ((((integralComponentAt x.1).comap
+        ((((integralComponentAt x.val).comap
           (Stacks.Divisors.zeroScheme X L s).subschemeι).comap e.hom).subschemeι) k,
       cycleAssociatedToClosedSubscheme_eq_of_iso C
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) _
-        ((integralComponentAt x.1).comap
+        ((integralComponentAt x.val).comap
           (Stacks.Divisors.zeroScheme X L s).subschemeι).subschemeι
-        (comapSubschemeIsoOfIsIso e.hom ((integralComponentAt x.1).comap
+        (comapSubschemeIsoOfIsIso e.hom ((integralComponentAt x.val).comap
           (Stacks.Divisors.zeroScheme X L s).subschemeι))
         (comapSubschemeIsoOfIsIso_hom_subschemeι e.hom _) k]
 

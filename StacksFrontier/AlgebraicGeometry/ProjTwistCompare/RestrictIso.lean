@@ -52,9 +52,8 @@ open Stacks.AlgebraicGeometry.ProjTwistSections
 
 namespace Stacks.AlgebraicGeometry.ProjTwistCompare
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u
 
@@ -474,7 +473,7 @@ public theorem restrictTwistMap_degreeSection (k : ℕ) (a : 𝒜 k)
     (restrictTwistMap 𝒜 ℬ ψ hψ hdom k).val.app (op W)
         ((twistingSheaf 𝒜 k).val.map (homOfLE le_top).op (degreeSection 𝒜 k a)) =
       (twistingSheaf ℬ k).val.map (homOfLE le_top).op
-        (degreeSection ℬ k ⟨ψ a, ψ.map_mem a.2⟩) := by
+        (degreeSection ℬ k ⟨ψ a, ψ.map_mem a.property⟩) := by
   refine (restrictTwistMap_app 𝒜 ℬ ψ hψ hdom k W _).trans ?_
   refine (congrArg ((twistingSheaf ℬ k).val.map
       (homOfLE (le_image_preimage_image 𝒜 ℬ ψ hψ hdom W)).op)
@@ -517,7 +516,7 @@ public theorem restrictTwistIso_degreeSection (k : ℕ) (a : 𝒜 k)
     (restrictTwistIso 𝒜 ℬ ψ hψ hdom hθ k).hom.val.app (op W)
         ((twistingSheaf 𝒜 k).val.map (homOfLE le_top).op (degreeSection 𝒜 k a)) =
       (twistingSheaf ℬ k).val.map (homOfLE le_top).op
-        (degreeSection ℬ k ⟨ψ a, ψ.map_mem a.2⟩) :=
+        (degreeSection ℬ k ⟨ψ a, ψ.map_mem a.property⟩) :=
   restrictTwistMap_degreeSection 𝒜 ℬ ψ hψ hdom k a W
 
 end Sections

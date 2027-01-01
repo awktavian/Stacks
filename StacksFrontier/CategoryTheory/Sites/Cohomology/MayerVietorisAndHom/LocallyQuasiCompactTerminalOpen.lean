@@ -57,9 +57,9 @@ variable {S₀ : Set LocallyQuasiCompactHausdorff.{u}} {Bound : Cardinal.{u} →
 /-- The image of the top open subset of the space of `X` is a terminal object of the Zariski
 site localized at `X`. -/
 def opensToSlice_top_isTerminal (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
-    (X : S.category) : IsTerminal ((S.opensToSlice X).1.obj ⊤) := by
-  let F := (S.opensToSlice X).1
-  have htop := (S.opensToSlice X).2 (⊤ : Opens X.obj)
+    (X : S.category) : IsTerminal ((S.opensToSlice X).val.obj ⊤) := by
+  let F := (S.opensToSlice X).val
+  have htop := (S.opensToSlice X).property (⊤ : Opens X.obj)
   have hsurj : Function.Surjective ((F.obj ⊤).hom : ((F.obj ⊤).left).obj → X.obj) := by
     intro x
     have hx : x ∈ Set.range ((F.obj ⊤).hom : ((F.obj ⊤).left).obj → X.obj) := by

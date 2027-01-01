@@ -42,8 +42,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback structureSheafRing
   Stacks.SheafOfModules.Tensor.ringSheaf
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
-  TopCat.Presheaf.IsSheaf TopCat.Sheaf
 
 /-- Along an open immersion the derived pullback of every complex is its degreewise pullback. -/
 theorem isIso_derivedPullbackNatTrans_app_of_isOpenImmersion {X Y : RingedSpace.{u, u}}

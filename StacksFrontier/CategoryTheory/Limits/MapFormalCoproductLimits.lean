@@ -128,11 +128,11 @@ variable {X Y Z : FormalCoproduct.{w} C} (f : X ⟶ Z) (g : Y ⟶ Z)
 /-- The first leg of the summandwise cospan of a cospan of semi-representable objects: the
 component of `f` at the chosen summand, carried into the summand of the target that the component
 of `g` lands in. -/
-abbrev formalCospanFst (i : Function.Pullback f.f g.f) : X.obj i.1.1 ⟶ Z.obj (g.f i.1.2) :=
-  f.φ i.1.1 ≫ eqToHom (congrArg Z.obj i.2)
+abbrev formalCospanFst (i : Function.Pullback f.f g.f) : X.obj i.val.1 ⟶ Z.obj (g.f i.val.2) :=
+  f.φ i.val.1 ≫ eqToHom (congrArg Z.obj i.property)
 
 variable (P : Function.Pullback f.f g.f → C)
-  (pfst : ∀ i, P i ⟶ X.obj i.1.1) (psnd : ∀ i, P i ⟶ Y.obj i.1.2)
+  (pfst : ∀ i, P i ⟶ X.obj i.val.1) (psnd : ∀ i, P i ⟶ Y.obj i.val.2)
 
 /-- **The point of a fibre product of semi-representable objects.** A morphism into it is a
 choice, for each of its own summands, of a compatible pair of summands of the two sources
@@ -141,12 +141,12 @@ compatible pairs and the summand at such a pair is the given fibre product `P i`
 abbrev formalPullbackPt : FormalCoproduct.{w} C := ⟨Function.Pullback f.f g.f, P⟩
 
 /-- The first projection of `formalPullbackPt`. -/
-abbrev formalPullbackFst : formalPullbackPt f g P ⟶ X := ⟨fun i => i.1.1, pfst⟩
+abbrev formalPullbackFst : formalPullbackPt f g P ⟶ X := ⟨fun i => i.val.1, pfst⟩
 
 /-- The second projection of `formalPullbackPt`. -/
-abbrev formalPullbackSnd : formalPullbackPt f g P ⟶ Y := ⟨fun i => i.1.2, psnd⟩
+abbrev formalPullbackSnd : formalPullbackPt f g P ⟶ Y := ⟨fun i => i.val.2, psnd⟩
 
-variable (hsq : ∀ i, IsPullback (pfst i) (psnd i) (formalCospanFst f g i) (g.φ i.1.2))
+variable (hsq : ∀ i, IsPullback (pfst i) (psnd i) (formalCospanFst f g i) (g.φ i.val.2))
 
 include hsq
 
@@ -159,9 +159,9 @@ universally quantified, is what lets that equality be eliminated by `subst` inst
 transported. -/
 private theorem formalPullback_component_ext {A : C}
     {k l : Function.Pullback f.f g.f} (h : k = l) (a : A ⟶ P k) (b : A ⟶ P l)
-    (h₁ : a ≫ pfst k ≫ eqToHom (congrArg (fun j : Function.Pullback f.f g.f => X.obj j.1.1) h) =
+    (h₁ : a ≫ pfst k ≫ eqToHom (congrArg (fun j : Function.Pullback f.f g.f => X.obj j.val.1) h) =
       b ≫ pfst l)
-    (h₂ : a ≫ psnd k ≫ eqToHom (congrArg (fun j : Function.Pullback f.f g.f => Y.obj j.1.2) h) =
+    (h₂ : a ≫ psnd k ≫ eqToHom (congrArg (fun j : Function.Pullback f.f g.f => Y.obj j.val.2) h) =
       b ≫ psnd l)
     (hP : P k = P l) :
     a ≫ eqToHom hP = b := by
@@ -173,7 +173,8 @@ private theorem formalPullback_component_ext {A : C}
 fibre product.** -/
 theorem isPullback_formalPullback :
     IsPullback (formalPullbackFst f g P pfst) (formalPullbackSnd f g P psnd) f g := by
-  refine IsPullback.of_isLimit' ⟨FormalCoproduct.hom_ext (funext fun i => i.2) fun i => ?_⟩ ?_
+  refine IsPullback.of_isLimit' ⟨FormalCoproduct.hom_ext (funext fun i => i.property)
+      fun i => ?_⟩ ?_
   · exact (Category.assoc _ _ _).trans (hsq i).w
   · refine PullbackCone.IsLimit.mk _
       (fun s => ⟨fun i => ⟨(s.fst.f i, s.snd.f i),
@@ -206,14 +207,14 @@ include hsq in
 /-- **A functor preserving the summandwise fibre products preserves the fibre product of
 semi-representable objects.** -/
 theorem preservesLimit_cospan_mapFormalCoproduct (F : C ⥤ D)
-    [∀ i, PreservesLimit (cospan (formalCospanFst f g i) (g.φ i.1.2)) F] :
+    [∀ i, PreservesLimit (cospan (formalCospanFst f g i) (g.φ i.val.2)) F] :
     PreservesLimit (cospan f g) (mapFormalCoproduct.{w} F) := by
   have hsqF : ∀ i : Function.Pullback ((mapFormalCoproduct.{w} F).map f).f
       ((mapFormalCoproduct.{w} F).map g).f,
       IsPullback (F.map (pfst i)) (F.map (psnd i))
         (formalCospanFst ((mapFormalCoproduct.{w} F).map f)
           ((mapFormalCoproduct.{w} F).map g) i)
-        (((mapFormalCoproduct.{w} F).map g).φ i.1.2) := fun i =>
+        (((mapFormalCoproduct.{w} F).map g).φ i.val.2) := fun i =>
     map_formalCoproduct_cospan_fst f g F i ▸ (hsq i).map F
   exact preservesLimit_of_preserves_limit_cone
     (isPullback_formalPullback f g P pfst psnd hsq).isLimit
@@ -245,7 +246,7 @@ theorem preservesLimitsOfShape_walkingCospan_mapFormalCoproduct (F : C ⥤ D) [H
   have : ∀ {X Y Z : FormalCoproduct.{w} C} (f : X ⟶ Z) (g : Y ⟶ Z),
       PreservesLimit (cospan f g) (mapFormalCoproduct.{w} F) := fun f g =>
     preservesLimit_cospan_mapFormalCoproduct f g
-      (fun i => pullback (formalCospanFst f g i) (g.φ i.1.2))
+      (fun i => pullback (formalCospanFst f g i) (g.φ i.val.2))
       (fun _ => pullback.fst _ _) (fun _ => pullback.snd _ _)
       (fun _ => IsPullback.of_hasPullback _ _) F
   exact ⟨fun {K} => preservesLimit_of_iso_diagram _ (diagramIsoCospan K).symm⟩

@@ -43,13 +43,14 @@ by, are produced from the Noetherian hypotheses inside the statement.
 * [Stacks Project, Tag 07UK](https://stacks.math.columbia.edu/tag/07UK)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -103,13 +104,16 @@ section GlobalComparison
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
     (hfp : IsProper B S hS f.hom)
     (J : (SheafOfModules.unit.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
     (hJq : J.toSheafOfModules.IsQuasicoherentOnSite)
-    [hXloc : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    [hYloc : Fact (HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [hXloc : Fact
+        (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [hYloc : Fact
+        (HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
     (hIq : (pullbackIdealSubsheaf B S hS f hf J).toSheafOfModules.IsQuasicoherentOnSite)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
-    (hFF : IsCoherent B S hS Y.1 Y.2 ((baseChangeDirectImage B S hS f hf).obj F))
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
+    (hFF : IsCoherent B S hS Y.obj Y.property ((baseChangeDirectImage B S hS f hf).obj F))
 
 include hfp in
 /-- **The theorem on formal functions for a representable proper morphism of algebraic spaces**:
@@ -118,9 +122,9 @@ checked on the sections over the affine charts of `Y`, where it is the theorem o
 on the chart's scheme. -/
 theorem isIso_limMap_directImageCompletionComparison :
     IsIso (limMap (directImageCompletionComparison B S hS f hf J hJq hIq ⟨F, hF⟩ hFF)) := by
-  have hJc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 _ hJq
-  have hIc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hIq
-  refine SmallEtale.isIso_of_bijective_app_of_isAffineChart B S hS Y.1 Y.2 _ fun Z hZ => ?_
+  have hJc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property _ hJq
+  have hIc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hIq
+  refine SmallEtale.isIso_of_bijective_app_of_isAffineChart B S hS Y.obj Y.property _ fun Z hZ => ?_
   have : IsAffine (chartScheme Z) := hZ
   have : IsLocallyNoetherian (chartScheme ((smallBaseChange B S hS f hf).obj Z)) :=
     isLocallyNoetherian_chart B S hS hXloc.out _
@@ -138,16 +142,19 @@ section ChartGlobal
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
     (hfp : IsProper B S hS f.hom)
     (J : (SheafOfModules.unit.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
     (hJ : J.toSheafOfModules.IsQuasicoherentOnSite)
-    [hXloc : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    [hYloc : Fact (HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [hXloc : Fact
+        (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [hYloc : Fact
+        (HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
     (hIq : (pullbackIdealSubsheaf B S hS f hf J).toSheafOfModules.IsQuasicoherentOnSite)
-    (G : CoherentAdicSystems B S hS Y.1 Y.2 J)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
-    (hFF : IsCoherent B S hS Y.1 Y.2 ((baseChangeDirectImage B S hS f hf).obj F))
+    (G : CoherentAdicSystems B S hS Y.obj Y.property J)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
+    (hFF : IsCoherent B S hS Y.obj Y.property ((baseChangeDirectImage B S hS f hf).obj F))
     (β : G.obj ⋙ modulePullback B S hS f ≅
-      ((completionFunctor B S hS X.1 X.2 (pullbackIdealSubsheaf B S hS f hf J) hIq).obj
+      ((completionFunctor B S hS X.obj X.property (pullbackIdealSubsheaf B S hS f hf J) hIq).obj
         ⟨F, hF⟩).obj)
 
 include hfp in
@@ -155,18 +162,18 @@ include hfp in
 a morphism `α : (𝓖_n) ⟶ (f_*𝓕)^∧` of coherent adic systems whose composite with the comparison
 `c : (f_*𝓕)^∧ ⟶ f_*(𝓕^∧)` is the system `γ` of adjunction maps followed by `f_*β`. -/
 theorem exists_comp_directImageCompletionComparison_eq :
-    ∃ α : G ⟶ (completionFunctor B S hS Y.1 Y.2 J hJ).obj ⟨_, hFF⟩,
+    ∃ α : G ⟶ (completionFunctor B S hS Y.obj Y.property J hJ).obj ⟨_, hFF⟩,
       α.hom ≫ directImageCompletionComparison B S hS f hf J hJ hIq ⟨F, hF⟩ hFF =
         directImageChartComparison B S hS f hf (pullbackIdealSubsheaf B S hS f hf J) hIq G.obj
           ⟨F, hF⟩ β := by
-  have hJc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 _ hJ
-  have hN : ∀ Z : SmallEtale B S hS Y.1, IsAffine (chartScheme Z) →
-      IsNoetherianAffineChart B S hS Y.1 Z := fun Z hZ => by
+  have hJc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property _ hJ
+  have hN : ∀ Z : SmallEtale B S hS Y.obj, IsAffine (chartScheme Z) →
+      IsNoetherianAffineChart B S hS Y.obj Z := fun Z hZ => by
     have : IsAffine (chartScheme Z) := hZ
     have : IsLocallyNoetherian (chartScheme Z) := isLocallyNoetherian_chart B S hS hYloc.out Z
     exact ⟨hZ, IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top (chartScheme Z)⟩⟩
   have := isIso_limMap_directImageCompletionComparison B S hS f hf hfp J hJ hIq F hF hFF
-  exact ⟨_, systemMapOfComparisonIso_comp B S hS Y.1 Y.2 J hJc hN _ _⟩
+  exact ⟨_, systemMapOfComparisonIso_comp B S hS Y.obj Y.property J hJc hN _ _⟩
 
 include hfp in
 /-- **The kernel–cokernel bound of Stacks 08BD for the base-changed direct image.**  If
@@ -174,19 +181,20 @@ include hfp in
 the levelwise kernels and cokernels of `α`: the scheme case 088B on a surjective Noetherian affine
 chart of `Y` gives the exponent there, and quasi-coherence spreads it over `Y`. -/
 theorem exists_kernel_cokernel_annihilated_of_comp_eq (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hY : IsNoetherian B S hS hZ Y.1)
+    (hY : IsNoetherian B S hS hZ Y.obj)
     (K : (SheafOfModules.unit.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
     (hK : K.toSheafOfModules.IsQuasicoherentOnSite)
     (hiso : IsIso ((idealComplementSubfunctor B S hS Y K).fromPreimage f.hom))
-    (α : G ⟶ (completionFunctor B S hS Y.1 Y.2 J hJ).obj ⟨_, hFF⟩)
+    (α : G ⟶ (completionFunctor B S hS Y.obj Y.property J hJ).obj ⟨_, hFF⟩)
     (hα : α.hom ≫ directImageCompletionComparison B S hS f hf J hJ hIq ⟨F, hF⟩ hFF =
         directImageChartComparison B S hS f hf (pullbackIdealSubsheaf B S hS f hf J) hIq G.obj
           ⟨F, hF⟩ β) :
-    IsKernelCokernelAnnihilatedByPower B S hS Y.1 Y.2 K α.hom := by
-  have hJc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 _ hJ
-  have hKc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 _ hK
-  have hIc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hIq
+    IsKernelCokernelAnnihilatedByPower B S hS Y.obj Y.property K α.hom := by
+  have hJc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property _ hJ
+  have hKc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property _ hK
+  have hIc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hIq
   obtain ⟨U, hUN, hUsurj, -⟩ := exists_surjective_isNoetherianAffineChart B S hS hZ Y hY
   have hUa : IsAffine (chartScheme U) := hUN.1
   have : IsNoetherianRing Γ(chartScheme U, ⊤) := hUN.2
@@ -197,7 +205,7 @@ theorem exists_kernel_cokernel_annihilated_of_comp_eq (hZ : B.Contains (⊤_ Sch
     isProper_toScheme_smallBaseChangeProjection B S hS f hf hfp U
   have hch := @exists_pow_smul_chart_kernel_cokernel B S hS X Y f hf J hJc U hUa G hIc hXloc hIq
     inferInstance F hF β inferInstance inferInstance inferInstance hYloc hJ hFF K hKc hiso α hα
-  exact (isKernelCokernelAnnihilatedByPower_iff_chartSections B S hS Y.1 Y.2 J K hK α hUa
+  exact (isKernelCokernelAnnihilatedByPower_iff_chartSections B S hS Y.obj Y.property J K hK α hUa
     hUsurj).mpr hch
 
 end ChartGlobal
@@ -220,41 +228,45 @@ f_*F in Coh(Y, J) whose levelwise kernels and cokernels are all annihilated by o
 power of K"]
 theorem exists_completionMap_kernel_cokernel_annihilated (hZ : B.Contains (⊤_ Scheme.{u}))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (hfp : IsProper B S hS f.hom) (hX : IsNoetherian B S hS hZ X.1)
-    (hY : IsNoetherian B S hS hZ Y.1)
+    (hfp : IsProper B S hS f.hom) (hX : IsNoetherian B S hS hZ X.obj)
+    (hY : IsNoetherian B S hS hZ Y.obj)
     (J K : (SheafOfModules.unit.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
     (hJ : J.toSheafOfModules.IsQuasicoherentOnSite) (hK : K.toSheafOfModules.IsQuasicoherentOnSite)
     (hiso : IsIso ((idealComplementSubfunctor B S hS Y K).fromPreimage f.hom))
-    (G : CoherentAdicSystems B S hS Y.1 Y.2 J) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hF : IsCoherent B S hS X.1 X.2 F) :
-    letI : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+    (G : CoherentAdicSystems B S hS Y.obj Y.property J) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hF : IsCoherent B S hS X.obj X.property F) :
+    letI : Fact (HasEtaleLocalProperty B S hS X.obj
+        (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
       ⟨hX.2.2⟩
-    letI : Fact (HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+    letI : Fact (HasEtaleLocalProperty B S hS Y.obj
+        (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
       ⟨hY.2.2⟩
     ∀ _β : G.obj ⋙ modulePullback B S hS f ≅
-        ((completionFunctor B S hS X.1 X.2 (pullbackIdealSubsheaf B S hS f hf J)
+        ((completionFunctor B S hS X.obj X.property (pullbackIdealSubsheaf B S hS f hf J)
           (isQuasicoherentOnSite_pullbackIdealSubsheaf B S hS f hf J hJ)).obj ⟨F, hF⟩).obj,
-      ∃ α : G ⟶ (completionFunctor B S hS Y.1 Y.2 J hJ).obj
+      ∃ α : G ⟶ (completionFunctor B S hS Y.obj Y.property J hJ).obj
           ⟨(modulePushforward B S hS f).obj F,
             isCoherent_modulePushforward_of_isProper B S hS f hf hfp hY.2.2 F hF⟩,
-        IsKernelCokernelAnnihilatedByPower B S hS Y.1 Y.2 K α.hom := by
+        IsKernelCokernelAnnihilatedByPower B S hS Y.obj Y.property K α.hom := by
   intro β
-  have hXl : Fact (HasEtaleLocalProperty B S hS X.1
+  have hXl : Fact (HasEtaleLocalProperty B S hS X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hX.2.2⟩
-  have hYl : Fact (HasEtaleLocalProperty B S hS Y.1
+  have hYl : Fact (HasEtaleLocalProperty B S hS Y.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hY.2.2⟩
   have hpush := isCoherent_modulePushforward_of_isProper B S hS f hf hfp hY.2.2 F hF
-  have hFF : IsCoherent B S hS Y.1 Y.2 ((baseChangeDirectImage B S hS f hf).obj F) :=
-    isCoherent_of_iso B S hS Y.2 ((modulePushforwardChartIso B S hS f hf).app F) hpush
+  have hFF : IsCoherent B S hS Y.obj Y.property ((baseChangeDirectImage B S hS f hf).obj F) :=
+    isCoherent_of_iso B S hS Y.property ((modulePushforwardChartIso B S hS f hf).app F) hpush
   obtain ⟨α', hα'⟩ := exists_comp_directImageCompletionComparison_eq B S hS f hf hfp J hJ
     (isQuasicoherentOnSite_pullbackIdealSubsheaf B S hS f hf J hJ) G F hF hFF β
   have hann := @exists_kernel_cokernel_annihilated_of_comp_eq B S hS X Y f hf hfp J hJ hXl hYl
     (isQuasicoherentOnSite_pullbackIdealSubsheaf B S hS f hf J hJ) G F hF hFF β hZ hY K hK hiso
     α' hα'
-  let e : (completionFunctor B S hS Y.1 Y.2 J hJ).obj ⟨_, hFF⟩ ≅
-      (completionFunctor B S hS Y.1 Y.2 J hJ).obj ⟨(modulePushforward B S hS f).obj F, hpush⟩ :=
-    (completionFunctor B S hS Y.1 Y.2 J hJ).mapIso
+  let e : (completionFunctor B S hS Y.obj Y.property J hJ).obj ⟨_, hFF⟩ ≅
+      (completionFunctor B S hS Y.obj Y.property J hJ).obj ⟨(modulePushforward B S hS f).obj F,
+          hpush⟩ :=
+    (completionFunctor B S hS Y.obj Y.property J hJ).mapIso
       (ObjectProperty.isoMk _ ((modulePushforwardChartIso B S hS f hf).app F).symm)
   exact ⟨α' ≫ e.hom, (exists_pos_idealPowerMultiple_kernel_cokernel_comp_iso_iff B S hS K α'.hom
     ((ObjectProperty.ι _).mapIso e)).mpr hann⟩

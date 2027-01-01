@@ -121,7 +121,7 @@ theorem eventually_isImmersion_comp_π_app
   obtain ⟨⟨k⟩, V, hVc, hV⟩ := exists_preimage_eq D c hc U hUc
   let W : c.pt.Opens := c.π.app (op k) ⁻¹ᵁ V
   have hRW : Set.range f ⊆ W := by
-    show Set.range f ⊆ ((c.π.app (op k) ⁻¹ᵁ V : c.pt.Opens) : Set c.pt)
+    change Set.range f ⊆ ((c.π.app (op k) ⁻¹ᵁ V : c.pt.Opens) : Set c.pt)
     rwa [hV]
   -- The system of preimages of `V` in the stages above `k`, indexed by the tail above `k`.
   let E := limitTailOverEquiv k
@@ -136,7 +136,7 @@ theorem eventually_isImmersion_comp_π_app
     rwa [show Set.range ιW = (W : Set c.pt) from Scheme.Opens.range_ι W])
   have hf' : f' ≫ ιW = f := IsOpenImmersion.lift_fac _ _ _
   have hWO : W ≤ f.coborderRange := by
-    show c.π.app (op k) ⁻¹ᵁ V ≤ f.coborderRange
+    change c.π.app (op k) ⁻¹ᵁ V ≤ f.coborderRange
     rwa [hV]
   let ιO : c'.pt ⟶ f.coborderRange := c.pt.homOfLE hWO
   have hcl : f' ≫ ιO = f.liftCoborder := by
@@ -152,7 +152,7 @@ theorem eventually_isImmersion_comp_π_app
     { app := fun j => (preimageDiagramι D (op k) V).app (E.functor.obj j) ≫
         t.app (E.functor.obj j).left
       naturality := fun j j' φ => by
-        show ((preimageDiagram D (op k) V).map (E.functor.map φ) ≫
+        change ((preimageDiagram D (op k) V).map (E.functor.map φ) ≫
             (preimageDiagramι D (op k) V).app (E.functor.obj j')) ≫ t.app _ =
           ((preimageDiagramι D (op k) V).app (E.functor.obj j) ≫ t.app _) ≫ 𝟙 S
         have h2 : (Over.forget (op k) ⋙ D).map (E.functor.map φ) ≫ t.app _ = t.app _ :=
@@ -164,20 +164,20 @@ theorem eventually_isImmersion_comp_π_app
     refine NatTrans.ext (funext fun j => ?_)
     have h : c.π.app (E.functor.obj j).left ≫ t.app (E.functor.obj j).left = s := by
       simpa using congrArg (fun η => η.app (E.functor.obj j).left) hcomm
-    show (c.π.app (E.functor.obj j).left).resLE _ _ _ ≫
+    change (c.π.app (E.functor.obj j).left).resLE _ _ _ ≫
         (Scheme.Opens.ι _ ≫ t.app (E.functor.obj j).left) = (W.ι ≫ s) ≫ 𝟙 S
     rw [← Category.assoc, Scheme.Hom.resLE_comp_ι, Category.assoc, h, Category.comp_id]
   have : ∀ j : LimitTail I k, CompactSpace (D'.obj (op j)) := fun j =>
     isCompact_iff_compactSpace.mp
-      (QuasiCompact.isCompact_preimage (f := D.map (E.functor.obj (op j)).hom) _ V.2 hVc)
+      (QuasiCompact.isCompact_preimage (f := D.map (E.functor.obj (op j)).hom) _ V.is_open' hVc)
   have : ∀ ⦃i j : LimitTail I k⦄ (h : i ≤ j), IsAffineHom (D'.map (homOfLE h).op) :=
     fun _ _ h => inferInstanceAs
       (IsAffineHom ((preimageDiagram D (op k) V).map (E.functor.map (homOfLE h).op)))
   have : Nonempty (LimitTail I k) := ⟨⟨k, le_rfl⟩⟩
   have : IsDirected (LimitTail I k) (· ≤ ·) := by
     refine ⟨fun x y => ?_⟩
-    obtain ⟨m, hxm, hym⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
-    exact ⟨⟨m, x.2.trans hxm⟩, hxm, hym⟩
+    obtain ⟨m, hxm, hym⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
+    exact ⟨⟨m, x.property.trans hxm⟩, hxm, hym⟩
   have hfs : f' ≫ s' = f ≫ s := by
     rw [← hf', Category.assoc]
   have : LocallyOfFiniteType (f' ≫ s') := by
@@ -185,8 +185,8 @@ theorem eventually_isImmersion_comp_π_app
     infer_instance
   have hres := eventually_isClosedImmersion_comp_π_app D' t' c' hc' s' f' hcomm'
   obtain ⟨j₀, hj₀⟩ := eventually_atTop.1 hres
-  refine eventually_atTop.2 ⟨j₀.1, fun i hi => ?_⟩
-  let j : LimitTail I k := ⟨i, j₀.2.trans hi⟩
+  refine eventually_atTop.2 ⟨j₀.val, fun i hi => ?_⟩
+  let j : LimitTail I k := ⟨i, j₀.property.trans hi⟩
   have : IsClosedImmersion (f' ≫ c'.π.app (op j)) := hj₀ j hi
   let ιj : D'.obj (op j) ⟶ D.obj (op i) := (preimageDiagramι D (op k) V).app (E.functor.obj (op j))
   have : IsOpenImmersion ιj := inferInstanceAs
@@ -370,11 +370,11 @@ private lemma exists_preimage_eq_free
   have hah : ∀ {a b : Iᵒᵖ} (g : a ⟶ b), IsAffineHom (D.map g) := fun g => isAffineHom_map D g
   obtain ⟨s, hs, hsf, rfl⟩ := (isBasis_preimage_isAffineOpen D c hc).exists_finite_of_isCompact hU
   have : Finite s := hsf
-  choose i V hV hVi using fun x : s => hs x.2
+  choose i V hV hVi using fun x : s => hs x.property
   obtain ⟨j, fj⟩ := IsCofiltered.inf_objs_exists (hsf.toFinset.attach.image
-    fun x => i ⟨x.1, by simpa only [Set.Finite.mem_toFinset] using x.2⟩ :)
+    fun x => i ⟨x.val, by simpa only [Set.Finite.mem_toFinset] using x.property⟩ :)
   replace fj : ∀ b : s, j ⟶ i b := fun b =>
-    (@fj (i b) (by simpa using ⟨b.1, b.2, rfl⟩)).some
+    (@fj (i b) (by simpa using ⟨b.val, b.property, rfl⟩)).some
   refine ⟨j, ⨆ (k : s), D.map (fj _) ⁻¹ᵁ V k, ?_, ?_⟩
   · simp only [TopologicalSpace.Opens.iSup_mk, TopologicalSpace.Opens.carrier_eq_coe,
       TopologicalSpace.Opens.map_coe, TopologicalSpace.Opens.coe_mk]
@@ -478,15 +478,15 @@ theorem eventually_isImmersion_comp_π_app_of_quasiSeparatedSpace
     (fun y : Y => ((f ⁻¹ᵁ (V y) : Y.Opens) : Set Y)) (fun y => (f ⁻¹ᵁ (V y)).isOpen)
     (fun z _ => Set.mem_iUnion.mpr ⟨z, hyV z⟩)
   -- assemble the finitely many charts into a single quasi-compact open `Ubig`
-  set Ubig : c.pt.Opens := ⨆ y : {y // y ∈ σ}, V y.1 with hUbigdef
+  set Ubig : c.pt.Opens := ⨆ y : {y // y ∈ σ}, V y.val with hUbigdef
   have hUbigrange : Set.range f ⊆ (Ubig : Set c.pt) := by
     rintro _ ⟨y, rfl⟩
     obtain ⟨z, hz, hy⟩ := Set.mem_iUnion₂.mp (hσ (Set.mem_univ y))
     exact Opens.mem_iSup.mpr ⟨⟨z, hz⟩, hy⟩
-  have hUbigc : Ubig ≤ f.coborderRange := iSup_le fun y => hVc y.1
+  have hUbigc : Ubig ≤ f.coborderRange := iSup_le fun y => hVc y.val
   have hUbigcompact : IsCompact (Ubig : Set c.pt) := by
     rw [hUbigdef, Opens.coe_iSup]
-    exact isCompact_iUnion fun y => (hV y.1).isCompact
+    exact isCompact_iUnion fun y => (hV y.val).isCompact
   have hUbigcl : IsClosedImmersion (f ∣_ Ubig) :=
     isClosedImmersion_morphismRestrict_of_subset_coborderRange f hUbigrange hUbigc
   -- `Ubig` is the preimage of a quasi-compact open of some stage
@@ -494,7 +494,7 @@ theorem eventually_isImmersion_comp_π_app_of_quasiSeparatedSpace
   -- cover `U₀` by finitely many affine opens
   have hcov₀ : ∀ x : (U₀ : Set (D.obj j₀)), ∃ W : (D.obj j₀).Opens, IsAffineOpen W ∧
       (x : D.obj j₀) ∈ W ∧ W ≤ U₀ :=
-    fun x => exists_isAffineOpen_mem_le (O := U₀) x.2
+    fun x => exists_isAffineOpen_mem_le (O := U₀) x.property
   choose W hW hxW hWU₀ using hcov₀
   obtain ⟨σ₀, hσ₀⟩ := hU₀compact.elim_finite_subcover
     (fun x : (U₀ : Set (D.obj j₀)) => (W x : Set (D.obj j₀))) (fun x => (W x).isOpen)
@@ -517,26 +517,26 @@ theorem eventually_isImmersion_comp_π_app_of_quasiSeparatedSpace
   have hi₀i : i₀ ≤ i := (hi₁ i₀ (Finset.mem_insert_self _ _)).trans hi
   -- the charts of `U₀`, pulled back to stage `i`, cover the preimage of `U₀` at stage `i`
   set Ui : (D.obj (op i)).Opens := D.map (homOfLE hi₀i).op ⁻¹ᵁ U₀ with hUidef
-  have hUicover : (⨆ x : {x // x ∈ σ₀}, D.map (homOfLE hi₀i).op ⁻¹ᵁ (W x.1)) = Ui := by
+  have hUicover : (⨆ x : {x // x ∈ σ₀}, D.map (homOfLE hi₀i).op ⁻¹ᵁ (W x.val)) = Ui := by
     rw [hUidef]
-    refine le_antisymm (iSup_le fun x => (D.map (homOfLE hi₀i).op).preimage_mono (hWU₀ x.1)) ?_
+    refine le_antisymm (iSup_le fun x => (D.map (homOfLE hi₀i).op).preimage_mono (hWU₀ x.val)) ?_
     intro z hz
     obtain ⟨x, hx, hy⟩ :=
       Set.mem_iUnion₂.mp (hσ₀ (hz : (D.map (homOfLE hi₀i).op).base z ∈ (U₀ : Set (D.obj j₀))))
     exact Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hy⟩
-  have hUicovertop : (⨆ x : {x // x ∈ σ₀}, Ui.ι ⁻¹ᵁ (D.map (homOfLE hi₀i).op ⁻¹ᵁ (W x.1))) = ⊤ :=
+  have hUicovertop : (⨆ x : {x // x ∈ σ₀}, Ui.ι ⁻¹ᵁ (D.map (homOfLE hi₀i).op ⁻¹ᵁ (W x.val))) = ⊤ :=
     iSup_preimage_ι_eq_top _ hUicover
   -- the restriction to the preimage of `U₀` at stage `i` is a closed immersion, by gluing
   have hUicl : IsClosedImmersion ((f ≫ c.π.app (op i)) ∣_ Ui) := by
     refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsClosedImmersion) _ hUicovertop
       fun x => ?_
-    have hle : (k₁ x.1).left.unop ≤ i :=
-      (hi₁ _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.2))).trans hi
-    have hk : (Over.mk (homOfLE hi₀i).op : Over (op i₀)) ⟶ k₁ x.1 :=
+    have hle : (k₁ x.val).left.unop ≤ i :=
+      (hi₁ _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.property))).trans hi
+    have hk : (Over.mk (homOfLE hi₀i).op : Over (op i₀)) ⟶ k₁ x.val :=
       Over.homMk ((homOfLE hle).op) (Subsingleton.elim _ _)
-    have hcl := hk₁ x.1 (Over.mk (homOfLE hi₀i).op) hk
-    have hchartle : D.map (homOfLE hi₀i).op ⁻¹ᵁ (W x.1) ≤ Ui :=
-      (D.map (homOfLE hi₀i).op).preimage_mono (hWU₀ x.1)
+    have hcl := hk₁ x.val (Over.mk (homOfLE hi₀i).op) hk
+    have hchartle : D.map (homOfLE hi₀i).op ⁻¹ᵁ (W x.val) ≤ Ui :=
+      (D.map (homOfLE hi₀i).op).preimage_mono (hWU₀ x.val)
     exact (isClosedImmersion_morphismRestrict_restrict_iff (f ≫ c.π.app (op i)) hchartle).2 hcl
   -- the range of `f ≫ c.π.app (op i)` lies inside `Ui`
   have hcomprange : Set.range (f ≫ c.π.app (op i)) ⊆ (Ui : Set (D.obj (op i))) := by
@@ -544,7 +544,7 @@ theorem eventually_isImmersion_comp_π_app_of_quasiSeparatedSpace
       rw [hUidef, ← Scheme.Hom.comp_preimage, c.w (homOfLE hi₀i).op]
       exact hU₀eq
     rintro _ ⟨y, rfl⟩
-    show y ∈ (f ≫ c.π.app (op i)) ⁻¹ᵁ Ui
+    change y ∈ (f ≫ c.π.app (op i)) ⁻¹ᵁ Ui
     rw [Scheme.Hom.comp_preimage, hpreq]
     exact hUbigrange ⟨y, rfl⟩
   exact isImmersion_of_isClosedImmersion_morphismRestrict (f ≫ c.π.app (op i)) hcomprange hUicl

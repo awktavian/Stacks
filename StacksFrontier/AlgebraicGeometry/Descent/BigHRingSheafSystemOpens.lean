@@ -171,7 +171,7 @@ private lemma bijective_push_map_inf_aux {W : ((toScheme B S hS).obj U).Opens}
   have heq : (Opens.map W.ι.base).obj (V ⊓ W) = (Opens.map W.ι.base).obj V := by
     ext x
     simp only [SetLike.mem_coe]
-    exact ⟨fun hx => hx.1, fun hx => ⟨hx, x.2⟩⟩
+    exact ⟨fun hx => hx.1, fun hx => ⟨hx, x.property⟩⟩
   exact bijective_map_of_eq Q.val ((Opens.map W.ι.base).op.map
     (homOfLE (inf_le_left : V ⊓ W ≤ V)).op) (congrArg op heq.symm)
 

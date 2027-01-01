@@ -166,15 +166,15 @@ section Sections
 /-- Sections of an étale pullback of modules over a chart of the source, read as sections of the
 module over the composite chart of the target. -/
 noncomputable def etaleModulePullbackSect {D' A' : AlgebraicSpaces B S hS} (h : D' ⟶ A')
-    (hh : IsEtale B S hS h.hom) (N : Modules.{u, u} B S hS A'.1 A'.2)
-    (a : (SmallEtale B S hS D'.1)ᵒᵖ)
+    (hh : IsEtale B S hS h.hom) (N : Modules.{u, u} B S hS A'.obj A'.property)
+    (a : (SmallEtale B S hS D'.obj)ᵒᵖ)
     (x : (((etaleModulePullback.{u, u} B S hS h hh).obj N).val.obj a)) :
     N.val.obj (op ((smallEtalePostcomp B S hS h hh).obj a.unop)) := x
 
 /-- `AlgebraicGeometry.Space.etaleModulePullbackSect` read in the other direction. -/
 noncomputable def etaleModulePullbackSectInv {D' A' : AlgebraicSpaces B S hS} (h : D' ⟶ A')
-    (hh : IsEtale B S hS h.hom) (N : Modules.{u, u} B S hS A'.1 A'.2)
-    (a : (SmallEtale B S hS D'.1)ᵒᵖ)
+    (hh : IsEtale B S hS h.hom) (N : Modules.{u, u} B S hS A'.obj A'.property)
+    (a : (SmallEtale B S hS D'.obj)ᵒᵖ)
     (y : N.val.obj (op ((smallEtalePostcomp B S hS h hh).obj a.unop))) :
     (((etaleModulePullback.{u, u} B S hS h hh).obj N).val.obj a) := y
 
@@ -185,23 +185,23 @@ end Sections
 
 section Tail
 
-variable {V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+variable {V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
 
 /-- The first factor of the restriction-along-equal-functors half: restriction to the slice at
 the larger chart followed by étale restriction along the morphism of charts is restriction along
 the composite functor of sites. -/
 noncomputable def chartModuleSliceTailFactorOne :=
   @SheafOfModules.pushforwardComp
-      (SmallEtale B S hS (chartSpace B S hS X V).1) _
-      (SmallEtale B S hS (chartSpace B S hS X U).1) _ (Over U) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
+      (SmallEtale B S hS (chartSpace B S hS X V).obj) _
+      (SmallEtale B S hS (chartSpace B S hS X U).obj) _ (Over U) _
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
       (smallEtalePostcomp B S hS (chartMap B S hS X f) (isEtale_chartMap B S hS X f))
       (structureRingSheaf B S hS (chartSpace B S hS X V))
       (structureRingSheaf B S hS (chartSpace B S hS X U)) inferInstance
       (chartMapRingMap B S hS X f)
-      ((SmallEtale.topology B S hS X.1).over U)
-      (SmallEtale.chartLocalization B S hS X.1 U)
+      ((SmallEtale.topology B S hS X.obj).over U)
+      (SmallEtale.chartLocalization B S hS X.obj U)
       ((structureRingSheaf B S hS X).over U)
       (isContinuous_chartLocalization_chartSpace B S hS X U)
       (chartSliceRingMap B S hS X U)
@@ -210,11 +210,11 @@ noncomputable def chartModuleSliceTailFactorOne :=
 identity. -/
 noncomputable def chartModuleSliceTailFactorTwo :=
   @SheafOfModules.pushforwardCongr
-      (SmallEtale B S hS (chartSpace B S hS X V).1) _ (Over U) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      ((SmallEtale.topology B S hS X.1).over U)
+      (SmallEtale B S hS (chartSpace B S hS X V).obj) _ (Over U) _
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      ((SmallEtale.topology B S hS X.obj).over U)
       (smallEtalePostcomp B S hS (chartMap B S hS X f) (isEtale_chartMap B S hS X f) ⋙
-        SmallEtale.chartLocalization B S hS X.1 U)
+        SmallEtale.chartLocalization B S hS X.obj U)
       (structureRingSheaf B S hS (chartSpace B S hS X V))
       ((structureRingSheaf B S hS X).over U)
       (isContinuous_smallEtalePostcomp_comp_chartLocalization B S hS X f) _ _
@@ -225,12 +225,12 @@ comparison at the larger chart with the comparison at the smaller chart followed
 functor, and carries one structure map to the other. -/
 noncomputable def chartModuleSliceTailFactorThree :=
   @SheafOfModules.pushforwardCongr₂
-      (SmallEtale B S hS (chartSpace B S hS X V).1) _ (Over U) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      ((SmallEtale.topology B S hS X.1).over U)
-      (SmallEtale.chartLocalization B S hS X.1 V ⋙ Over.map f)
+      (SmallEtale B S hS (chartSpace B S hS X V).obj) _ (Over U) _
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      ((SmallEtale.topology B S hS X.obj).over U)
+      (SmallEtale.chartLocalization B S hS X.obj V ⋙ Over.map f)
       (smallEtalePostcomp B S hS (chartMap B S hS X f) (isEtale_chartMap B S hS X f) ⋙
-        SmallEtale.chartLocalization B S hS X.1 U)
+        SmallEtale.chartLocalization B S hS X.obj U)
       (structureRingSheaf B S hS (chartSpace B S hS X V))
       ((structureRingSheaf B S hS X).over U)
       (isContinuous_chartLocalization_comp_overMap B S hS X f)
@@ -242,10 +242,10 @@ noncomputable def chartModuleSliceTailFactorThree :=
 Stacks 04M0 is the identity. -/
 noncomputable def chartModuleSliceTailFactorFour :=
   (@SheafOfModules.pushforwardCongr
-      (SmallEtale B S hS (chartSpace B S hS X V).1) _ (Over U) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      ((SmallEtale.topology B S hS X.1).over U)
-      (SmallEtale.chartLocalization B S hS X.1 V ⋙ Over.map f)
+      (SmallEtale B S hS (chartSpace B S hS X V).obj) _ (Over U) _
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      ((SmallEtale.topology B S hS X.obj).over U)
+      (SmallEtale.chartLocalization B S hS X.obj V ⋙ Over.map f)
       (structureRingSheaf B S hS (chartSpace B S hS X V))
       ((structureRingSheaf B S hS X).over U)
       (isContinuous_chartLocalization_comp_overMap B S hS X f) _ _
@@ -255,15 +255,15 @@ noncomputable def chartModuleSliceTailFactorFour :=
 slice functor is restriction to the slice at the smaller chart after the slice pullback. -/
 noncomputable def chartModuleSliceTailFactorFive :=
   (@SheafOfModules.pushforwardComp
-      (SmallEtale B S hS (chartSpace B S hS X V).1) _ (Over V) _ (Over U) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      ((SmallEtale.topology B S hS X.1).over V)
-      (SmallEtale.chartLocalization B S hS X.1 V)
+      (SmallEtale B S hS (chartSpace B S hS X V).obj) _ (Over V) _ (Over U) _
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      ((SmallEtale.topology B S hS X.obj).over V)
+      (SmallEtale.chartLocalization B S hS X.obj V)
       (structureRingSheaf B S hS (chartSpace B S hS X V))
       ((structureRingSheaf B S hS X).over V)
       (isContinuous_chartLocalization_chartSpace B S hS X V)
       (chartSliceRingMap B S hS X V)
-      ((SmallEtale.topology B S hS X.1).over U) (Over.map f)
+      ((SmallEtale.topology B S hS X.obj).over U) (Over.map f)
       ((structureRingSheaf B S hS X).over U) inferInstance
       (Sheaf.pushforwardOverMapIso (structureRingSheaf B S hS X) f).inv).symm
 
@@ -303,7 +303,7 @@ theorem chartModuleInverseImageSliceIso_eq :
   rfl
 
 variable (T : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U))
-    (A : (SmallEtale B S hS (chartSpace B S hS X V).1)ᵒᵖ)
+    (A : (SmallEtale B S hS (chartSpace B S hS X V).obj)ᵒᵖ)
 
 /-- Sections of the two-step restriction to the slice at the larger chart, read as sections of
 the module over the composite chart of the slice.  The two readings are definitionally equal;
@@ -313,7 +313,7 @@ noncomputable def chartModuleSliceTailSect
     (x : (((chartModuleSliceReindex B S hS X U ⋙
       etaleModulePullback.{u, u} B S hS (chartMap B S hS X f)
         (isEtale_chartMap B S hS X f)).obj T).val.obj A)) :
-    T.val.obj (op ((SmallEtale.chartLocalization B S hS X.1 U).obj
+    T.val.obj (op ((SmallEtale.chartLocalization B S hS X.obj U).obj
       ((smallEtalePostcomp B S hS (chartMap B S hS X f)
         (isEtale_chartMap B S hS X f)).obj A.unop))) := x
 
@@ -372,7 +372,7 @@ end Tail
 /-- The restriction-along-equal-functors half at a module on the slice, with both endpoints
 written out uncomposed.  The reconciliation of `(F ⋙ G).obj T` with `G.obj (F.obj T)` happens
 here, once, at a variable `T`. -/
-def chartModuleSliceTailApp {V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+def chartModuleSliceTailApp {V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (T : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U)) :
     (etaleModulePullback.{u, u} B S hS (chartMap B S hS X f)
           (isEtale_chartMap B S hS X f)).obj ((chartModuleSliceReindex B S hS X U).obj T) ⟶
@@ -384,7 +384,7 @@ def chartModuleSliceTailApp {V U : SmallEtale B S hS X.1} (f : V ⟶ U)
 out uncomposed. -/
 def etaleModulePullbackCompApp {A' C' D' : AlgebraicSpaces B S hS} (h : D' ⟶ A') (g' : A' ⟶ C')
     (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g'.hom)
-    (hhg : IsEtale B S hS (h ≫ g').hom) (M : Modules.{u, u} B S hS C'.1 C'.2) :
+    (hhg : IsEtale B S hS (h ≫ g').hom) (M : Modules.{u, u} B S hS C'.obj C'.property) :
     (etaleModulePullback.{u, u} B S hS h hh).obj
         ((etaleModulePullback.{u, u} B S hS g' hg).obj M) ⟶
       (etaleModulePullback.{u, u} B S hS (h ≫ g') hhg).obj M :=
@@ -393,7 +393,7 @@ def etaleModulePullbackCompApp {A' C' D' : AlgebraicSpaces B S hS} (h : D' ⟶ A
 /-- `AlgebraicGeometry.Space.etaleModulePullbackCompApp` read backwards. -/
 def etaleModulePullbackCompInvApp {A' C' D' : AlgebraicSpaces B S hS} (h : D' ⟶ A')
     (g' : A' ⟶ C') (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g'.hom)
-    (hhg : IsEtale B S hS (h ≫ g').hom) (M : Modules.{u, u} B S hS C'.1 C'.2) :
+    (hhg : IsEtale B S hS (h ≫ g').hom) (M : Modules.{u, u} B S hS C'.obj C'.property) :
     (etaleModulePullback.{u, u} B S hS (h ≫ g') hhg).obj M ⟶
       (etaleModulePullback.{u, u} B S hS h hh).obj
         ((etaleModulePullback.{u, u} B S hS g' hg).obj M) :=
@@ -402,7 +402,7 @@ def etaleModulePullbackCompInvApp {A' C' D' : AlgebraicSpaces B S hS} (h : D' �
 /-- The two readings of the strict composition of étale restrictions cancel. -/
 theorem etaleModulePullbackCompInvApp_comp_hom {A' C' D' : AlgebraicSpaces B S hS} (h : D' ⟶ A')
     (g' : A' ⟶ C') (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g'.hom)
-    (hhg : IsEtale B S hS (h ≫ g').hom) (M : Modules.{u, u} B S hS C'.1 C'.2) :
+    (hhg : IsEtale B S hS (h ≫ g').hom) (M : Modules.{u, u} B S hS C'.obj C'.property) :
     etaleModulePullbackCompInvApp B S hS h g' hh hg hhg M ≫
         etaleModulePullbackCompApp B S hS h g' hh hg hhg M = 𝟙 _ :=
   (etaleModulePullbackComp B S hS h g' hh hg hhg).inv_hom_id_app M
@@ -410,14 +410,14 @@ theorem etaleModulePullbackCompInvApp_comp_hom {A' C' D' : AlgebraicSpaces B S h
 /-- The two readings of the strict composition of étale restrictions cancel, the other way. -/
 theorem etaleModulePullbackCompApp_comp_inv {A' C' D' : AlgebraicSpaces B S hS} (h : D' ⟶ A')
     (g' : A' ⟶ C') (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g'.hom)
-    (hhg : IsEtale B S hS (h ≫ g').hom) (M : Modules.{u, u} B S hS C'.1 C'.2) :
+    (hhg : IsEtale B S hS (h ≫ g').hom) (M : Modules.{u, u} B S hS C'.obj C'.property) :
     etaleModulePullbackCompApp B S hS h g' hh hg hhg M ≫
         etaleModulePullbackCompInvApp B S hS h g' hh hg hhg M = 𝟙 _ :=
   (etaleModulePullbackComp B S hS h g' hh hg hhg).hom_inv_id_app M
 
 /-- The dictionary at a module is the comparison of Stacks 03LW followed by the
 restriction-along-equal-functors half. -/
-theorem chartModuleInverseImageSliceApp_eq {V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem chartModuleInverseImageSliceApp_eq {V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (T : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U)) :
     chartModuleInverseImageSliceApp B S hS X f T =
       (modulePullbackIsoEtaleModulePullback B S hS (chartMap B S hS X f)
@@ -430,9 +430,9 @@ theorem chartModuleInverseImageSliceApp_eq {V U : SmallEtale B S hS X.1} (f : V 
 
 section Comp
 
-variable {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V)
+variable {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V)
     (T : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U))
-    (A : (SmallEtale B S hS (chartSpace B S hS X W).1)ᵒᵖ)
+    (A : (SmallEtale B S hS (chartSpace B S hS X W).obj)ᵒᵖ)
 
 /-- Sections of the twofold restriction along two morphisms of charts, read as sections of the
 module over the twice-composite chart of the slice. -/
@@ -442,7 +442,7 @@ noncomputable def chartModuleSliceCompSect
       ((chartModuleSliceReindex B S hS X U ⋙
         etaleModulePullback.{u, u} B S hS (chartMap B S hS X f)
           (isEtale_chartMap B S hS X f)).obj T)).val.obj A)) :
-    T.val.obj (op ((SmallEtale.chartLocalization B S hS X.1 U).obj
+    T.val.obj (op ((SmallEtale.chartLocalization B S hS X.obj U).obj
       ((smallEtalePostcomp B S hS (chartMap B S hS X f) (isEtale_chartMap B S hS X f)).obj
         ((smallEtalePostcomp B S hS (chartMap B S hS X g)
           (isEtale_chartMap B S hS X g)).obj A.unop)))) :=
@@ -454,11 +454,11 @@ noncomputable def chartModuleSliceCompSect
 /-- The twice-composite chart of the slice, read through the composite of the two chartwise
 postcompositions.  This is strictness of the Stacks 03LP tower, which is definitional. -/
 noncomputable def chartModuleSliceCompSectPostcomp
-    (z : T.val.obj (op ((SmallEtale.chartLocalization B S hS X.1 U).obj
+    (z : T.val.obj (op ((SmallEtale.chartLocalization B S hS X.obj U).obj
       ((smallEtalePostcomp B S hS (chartMap B S hS X f) (isEtale_chartMap B S hS X f)).obj
         ((smallEtalePostcomp B S hS (chartMap B S hS X g)
           (isEtale_chartMap B S hS X g)).obj A.unop))))) :
-    T.val.obj (op ((SmallEtale.chartLocalization B S hS X.1 U).obj
+    T.val.obj (op ((SmallEtale.chartLocalization B S hS X.obj U).obj
       ((smallEtalePostcomp B S hS (chartMap B S hS X g ≫ chartMap B S hS X f)
         (isEtale_chartMap_comp B S hS X f g)).obj A.unop))) := z
 
@@ -466,16 +466,16 @@ noncomputable def chartModuleSliceCompSectPostcomp
 of the composite morphism of charts.  This is
 `AlgebraicGeometry.Space.chartMap_comp`, which is definitional. -/
 noncomputable def chartModuleSliceCompSectChartMap
-    (z : T.val.obj (op ((SmallEtale.chartLocalization B S hS X.1 U).obj
+    (z : T.val.obj (op ((SmallEtale.chartLocalization B S hS X.obj U).obj
       ((smallEtalePostcomp B S hS (chartMap B S hS X g ≫ chartMap B S hS X f)
         (isEtale_chartMap_comp B S hS X f g)).obj A.unop)))) :
-    T.val.obj (op ((SmallEtale.chartLocalization B S hS X.1 U).obj
+    T.val.obj (op ((SmallEtale.chartLocalization B S hS X.obj U).obj
       ((smallEtalePostcomp B S hS (chartMap B S hS X (g ≫ f))
         (isEtale_chartMap B S hS X (g ≫ f))).obj A.unop))) := z
 
 /-- Sections of a slice pullback of modules, read as sections of the module over the image
 object of the slice. -/
-noncomputable def overMapSect {V' U' : SmallEtale B S hS X.1} (f' : V' ⟶ U')
+noncomputable def overMapSect {V' U' : SmallEtale B S hS X.obj} (f' : V' ⟶ U')
     (M : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U')) (b : Over V')
     (z : (((SheafOfModules.overMap (structureRingSheaf B S hS X) f').obj M).val.obj (op b))) :
     M.val.obj (op ((Over.map f').obj b)) := z
@@ -483,7 +483,7 @@ noncomputable def overMapSect {V' U' : SmallEtale B S hS X.1} (f' : V' ⟶ U')
 /-- overMap_val_map_postcompIso_inv: the T'-to-T conversion -/
 theorem overMap_val_map_postcompIso_inv
     (w : (((SheafOfModules.overMap (structureRingSheaf B S hS X) f).obj
-    T).val.obj (op ((SmallEtale.chartLocalization B S hS X.1 V).obj
+    T).val.obj (op ((SmallEtale.chartLocalization B S hS X.obj V).obj
       ((smallEtalePostcomp B S hS (chartMap B S hS X g)
         (isEtale_chartMap B S hS X g)).obj A.unop))))) :
     ((SheafOfModules.overMap (structureRingSheaf B S hS X) f).obj T).val.map
@@ -493,14 +493,14 @@ theorem overMap_val_map_postcompIso_inv
         (overMapSect B S hS X f T _ w) := rfl
 
 /-- Sections of the module over a chart of the slice, read as sections of the reindexing. -/
-noncomputable def chartModuleSliceReindexSectInv (U' : SmallEtale B S hS X.1)
+noncomputable def chartModuleSliceReindexSectInv (U' : SmallEtale B S hS X.obj)
     (M : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U'))
-    (a : (SmallEtale B S hS (chartSpace B S hS X U').1)ᵒᵖ)
-    (z : M.val.obj (op ((SmallEtale.chartLocalization B S hS X.1 U').obj a.unop))) :
+    (a : (SmallEtale B S hS (chartSpace B S hS X U').obj)ᵒᵖ)
+    (z : M.val.obj (op ((SmallEtale.chartLocalization B S hS X.obj U').obj a.unop))) :
     (((chartModuleSliceReindex B S hS X U').obj M).val.obj a) := z
 
 /-- `AlgebraicGeometry.Space.overMapSect` read in the other direction. -/
-noncomputable def overMapSectInv {V' U' : SmallEtale B S hS X.1} (f' : V' ⟶ U')
+noncomputable def overMapSectInv {V' U' : SmallEtale B S hS X.obj} (f' : V' ⟶ U')
     (M : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U')) (b : Over V')
     (z : M.val.obj (op ((Over.map f').obj b))) :
     (((SheafOfModules.overMap (structureRingSheaf B S hS X) f').obj M).val.obj (op b)) := z
@@ -509,14 +509,14 @@ noncomputable def overMapSectInv {V' U' : SmallEtale B S hS X.1} (f' : V' ⟶ U'
 component of the comparison of Stacks 04M0 at the larger chart, then along the slice pullback of
 the component at the smaller chart, is the module restricted along the composite. -/
 theorem chartModuleSliceTailCompSect
-    (z : T.val.obj (op ((SmallEtale.chartLocalization B S hS X.1 U).obj
+    (z : T.val.obj (op ((SmallEtale.chartLocalization B S hS X.obj U).obj
     ((smallEtalePostcomp B S hS (chartMap B S hS X f) (isEtale_chartMap B S hS X f)).obj
       ((smallEtalePostcomp B S hS (chartMap B S hS X g)
         (isEtale_chartMap B S hS X g)).obj A.unop))))) :
     ((SheafOfModules.overMap (structureRingSheaf B S hS X) f).obj T).val.map
         ((chartLocalizationPostcompIso B S hS X g).inv.app A.unop).op
       (overMapSectInv B S hS X f T
-        ((SmallEtale.chartLocalization B S hS X.1 V).obj
+        ((SmallEtale.chartLocalization B S hS X.obj V).obj
           ((smallEtalePostcomp B S hS (chartMap B S hS X g)
             (isEtale_chartMap B S hS X g)).obj A.unop))
         (T.val.map ((chartLocalizationPostcompIso B S hS X f).inv.app
@@ -538,22 +538,22 @@ theorem chartModuleSliceTailCompSect
 along the component of `CategoryTheory.Over.mapComp`. -/
 theorem overMapComp_inv_val_app_sect
     (v : T.val.obj (op ((Over.map (g ≫ f)).obj
-    ((SmallEtale.chartLocalization B S hS X.1 W).obj A.unop)))) :
+    ((SmallEtale.chartLocalization B S hS X.obj W).obj A.unop)))) :
     ((chartModuleSliceReindex B S hS X W).map
           ((CategoryTheory.SiteGlueing.overMapComp (structureRingSheaf B S hS X) f
             g).inv.app T)).val.app A
         (chartModuleSliceReindexSectInv B S hS X W
           ((SheafOfModules.overMap (structureRingSheaf B S hS X) (g ≫ f)).obj T) A
           (overMapSectInv B S hS X (g ≫ f) T
-            ((SmallEtale.chartLocalization B S hS X.1 W).obj A.unop) v)) =
+            ((SmallEtale.chartLocalization B S hS X.obj W).obj A.unop) v)) =
       chartModuleSliceReindexSectInv B S hS X W
         ((SheafOfModules.overMap (structureRingSheaf B S hS X) g).obj
           ((SheafOfModules.overMap (structureRingSheaf B S hS X) f).obj T)) A
         (overMapSectInv B S hS X g
           ((SheafOfModules.overMap (structureRingSheaf B S hS X) f).obj T)
-          ((SmallEtale.chartLocalization B S hS X.1 W).obj A.unop)
+          ((SmallEtale.chartLocalization B S hS X.obj W).obj A.unop)
           (T.val.map ((Over.mapComp g f).inv.app
-            ((SmallEtale.chartLocalization B S hS X.1 W).obj A.unop)).op v)) := rfl
+            ((SmallEtale.chartLocalization B S hS X.obj W).obj A.unop)).op v)) := rfl
 
 /-- Sections of the twofold restriction, read as sections of the restriction along the
 represented morphism of the composite morphism of charts. -/
@@ -602,7 +602,7 @@ theorem chartModuleSliceTail_comp :
       ((SheafOfModules.overMap (structureRingSheaf B S hS X) f).obj T)) A
     (overMapSectInv B S hS X g
       ((SheafOfModules.overMap (structureRingSheaf B S hS X) f).obj T)
-      ((SmallEtale.chartLocalization B S hS X.1 W).obj A.unop) z)
+      ((SmallEtale.chartLocalization B S hS X.obj W).obj A.unop) z)
   refine Eq.trans (Eq.refl
     (((chartModuleSliceTail B S hS X g).hom.app
           ((SheafOfModules.overMap (structureRingSheaf B S hS X) f).obj T)).val.app A
@@ -649,7 +649,7 @@ theorem chartModuleSliceTail_comp :
     (PresheafOfModules.map_comp_apply T.val
       (((chartLocalizationPostcompIso B S hS X (g ≫ f)).inv.app A.unop).op)
       (((Over.mapComp g f).inv.app
-        ((SmallEtale.chartLocalization B S hS X.1 W).obj A.unop)).op)
+        ((SmallEtale.chartLocalization B S hS X.obj W).obj A.unop)).op)
       (chartModuleSliceCompSect B S hS X f g T A x)).symm
     F
 end Comp
@@ -659,7 +659,7 @@ end Comp
 /-- The transport that the chartwise composition comparison of the pullbacks of modules carries
 is the identity: the morphism of algebraic spaces represented by a composite of chart morphisms
 is definitionally the composite of the represented morphisms. -/
-theorem eqToHom_modulePullback_chartMap_congr {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem eqToHom_modulePullback_chartMap_congr {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
     eqToHom (congrArg (fun k ↦ modulePullback B S hS k) (chartMap_comp B S hS X f g)) = 𝟙 _ :=
   eqToHom_refl _ _
@@ -667,8 +667,8 @@ theorem eqToHom_modulePullback_chartMap_congr {W V U : SmallEtale B S hS X.1} (f
 /-- The chartwise composition comparison of the pullbacks of modules is the composition
 comparison of Stacks 03LU for the represented morphisms of the charts, with no transport. -/
 theorem chartModuleInverseImageCompApp_eq_modulePullbackCompIso
-    {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V)
-    (M : Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2) :
+    {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V)
+    (M : Modules.{u, u} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property) :
     chartModuleInverseImageCompApp B S hS X f g M =
       (modulePullbackCompIso B S hS (chartMap B S hS X g)
         (chartMap B S hS X f)).hom.app M :=
@@ -680,7 +680,7 @@ theorem chartModuleInverseImageCompApp_eq_modulePullbackCompIso
 /-- The comparison of Stacks 03LW at the composite of the represented morphisms of two chart
 morphisms is the comparison at the represented morphism of the composite: the two morphisms of
 algebraic spaces are definitionally equal. -/
-theorem modulePullbackIsoEtaleModulePullback_chartMap_comp {W V U : SmallEtale B S hS X.1}
+theorem modulePullbackIsoEtaleModulePullback_chartMap_comp {W V U : SmallEtale B S hS X.obj}
     (f : V ⟶ U) (g : W ⟶ V) :
     (modulePullbackIsoEtaleModulePullback B S hS
         (chartMap B S hS X g ≫ chartMap B S hS X f)
@@ -714,8 +714,8 @@ theorem chartModuleSliceBridge
           Functor.whiskerRight (modulePullbackIsoEtaleModulePullback B S hS g' hg').hom
               (etaleModulePullback.{u, u} B S hS h' hh') ≫
             (etaleModulePullbackComp B S hS h' g' hh' hg' hhg').hom)
-    {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V)
-    (M : Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2) :
+    {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V)
+    (M : Modules.{u, u} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property) :
     (chartModuleInverseImage B S hS X g).map
           ((modulePullbackIsoEtaleModulePullback B S hS (chartMap B S hS X f)
             (isEtale_chartMap B S hS X f)).hom.app M) ≫
@@ -792,7 +792,7 @@ theorem chartModuleInverseImageSliceIso_comp_aux
           Functor.whiskerRight (modulePullbackIsoEtaleModulePullback B S hS g' hg').hom
               (etaleModulePullback.{u, u} B S hS h' hh') ≫
             (etaleModulePullbackComp B S hS h' g' hh' hg' hhg').hom)
-    {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V)
+    {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V)
     (T : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U)) :
     ((chartModuleInverseImage B S hS X g).map
             ((modulePullbackIsoEtaleModulePullback B S hS (chartMap B S hS X f)
@@ -849,7 +849,7 @@ theorem chartModuleInverseImageSliceApp_comp
           Functor.whiskerRight (modulePullbackIsoEtaleModulePullback B S hS g' hg').hom
               (etaleModulePullback.{u, u} B S hS h' hh') ≫
             (etaleModulePullbackComp B S hS h' g' hh' hg' hhg').hom)
-    {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V)
+    {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V)
     (T : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U)) :
     (chartModuleInverseImage B S hS X g).map
           (chartModuleInverseImageSliceApp B S hS X f T) ≫

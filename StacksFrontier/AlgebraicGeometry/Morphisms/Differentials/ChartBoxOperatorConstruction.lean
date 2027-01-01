@@ -86,10 +86,10 @@ def boxOp :
         (Stacks.TensorProductPushout.pushoutModule_smul_tmul_tmul
           ↑Γ(S, c.base) ↑Γ(X, c.left) ↑Γ(Y, c.right) _ _)
         (c.leftDiffOpEquiv (ofHom_algebraMap_left c) F F' k
-          ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1,
+          ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val,
       LinearMap.IsDifferentialOperatorOfOrderLE.order_rTensorB
         (c.leftDiffOpEquiv (ofHom_algebraMap_left c) F F' k
-          ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).2
+          ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).property
         (Stacks.TensorProductPushout.pushoutModule_algebraMap_apply
           ↑Γ(S, c.base) ↑Γ(X, c.left) ↑Γ(Y, c.right))
         (Stacks.TensorProductPushout.pushoutModule_smul_tmul_tmul
@@ -106,9 +106,9 @@ theorem boxOp_tmul :
     ∀ (s : Γ((Scheme.Modules.pullback c.fromSpecLeft).obj F, ⊤))
       (t : Γ((Scheme.Modules.pullback c.fromSpecRight).obj G, ⊤)),
       (c.boxDiffOpTensorEquiv (ofHom_algebraMap_left c) (ofHom_algebraMap_right c) F G F' k
-          (c.boxOp F F' G k D hD)).1 (s ⊗ₜ[Γ(S, c.base)] t) =
+          (c.boxOp F F' G k D hD)).val (s ⊗ₜ[Γ(S, c.base)] t) =
         (c.leftDiffOpEquiv (ofHom_algebraMap_left c) F F' k
-            ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1 s
+            ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val s
           ⊗ₜ[Γ(S, c.base)] t := by
   let := c.algebraLeft
   let := c.algebraRight
@@ -125,7 +125,7 @@ theorem apply_externalTensorSection_boxOp {U' : X.Opens} {V' : Y.Opens} (hU : c.
     (hV : c.right ≤ V') (s : Γ(F, U')) (t : Γ(G, V')) (W : (pullback a b).Opens)
     (hW : W ≤ c.ι.opensRange) (hW₁ : W ≤ pullback.fst a b ⁻¹ᵁ U')
     (hW₂ : W ≤ pullback.snd a b ⁻¹ᵁ V') :
-    (c.boxOp F F' G k D hD).1 (Over.mk (homOfLE hW))
+    (c.boxOp F F' G k D hD).val (Over.mk (homOfLE hW))
         (externalTensorSection a b F G s t W hW₁ hW₂) =
       externalTensorSection a b F' G (D (op U') s) t W hW₁ hW₂ := by
   let := c.algebraLeft

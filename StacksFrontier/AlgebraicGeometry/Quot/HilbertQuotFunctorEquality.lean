@@ -69,13 +69,13 @@ assumption of Situation 0CZY in which Stacks 0D00 is stated.
 * [Stacks Project, Tag 0D01](https://stacks.math.columbia.edu/tag/0D01)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
--- Left in place, this instance is selected ahead of `SheafOfModules.instAbelian` and leaves the
--- module universe of every subobject and cokernel below unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 

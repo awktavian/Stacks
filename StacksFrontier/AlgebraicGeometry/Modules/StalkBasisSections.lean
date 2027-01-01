@@ -53,7 +53,7 @@ theorem bijective_smul_of_isStalkBasis {W : X.Opens} (e : Γ(L, W))
       L.presheaf.germ_res_apply (homOfLE hV') y hy e] at h1
     exact (h y (hV' hy)).injective h1
   refine ⟨fun c c' hcc' => hinj V hV c c' hcc', fun s => ?_⟩
-  have hloc : ∀ y : V, ∃ (U : X.Opens) (hyU : y.1 ∈ U) (hUV : U ≤ V) (c : Γ(X, U)),
+  have hloc : ∀ y : V, ∃ (U : X.Opens) (hyU : y.val ∈ U) (hUV : U ≤ V) (c : Γ(X, U)),
       c • L.presheaf.map (homOfLE (hUV.trans hV)).op e = L.presheaf.map (homOfLE hUV).op s := by
     intro ⟨y, hy⟩
     obtain ⟨r, hr⟩ := (h y (hV hy)).surjective (L.presheaf.germ V y hy s)
@@ -75,7 +75,7 @@ theorem bijective_smul_of_isStalkBasis {W : X.Opens} (e : Γ(L, W))
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
     rfl
   choose U hyU hUV c hc using hloc
-  have hcompat : TopCat.Presheaf.IsCompatible X.sheaf.1 U c := by
+  have hcompat : TopCat.Presheaf.IsCompatible X.sheaf.obj U c := by
     intro i j
     refine hinj (U i ⊓ U j) ((inf_le_left.trans (hUV i)).trans hV) _ _ ?_
     have hi := congrArg (L.presheaf.map (homOfLE (inf_le_left : U i ⊓ U j ≤ U i)).op) (hc i)

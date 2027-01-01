@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidRestriction.Composition
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Restriction of a groupoid in algebraic spaces: the restriction (Stacks 044B)
@@ -123,14 +124,14 @@ public noncomputable def restrict
       let cp := composableToPullback G.source.hom G.target.hom
       let firstMap : Deformation.composableArrows G.objects.obj G.arrows.obj
         G.source.hom G.target.hom ⟶ G.arrows.obj := {
-        app := fun _ => ↾ fun p => p.1.1
+        app := fun _ => ↾ fun p => p.val.1
         naturality := by intro X Y f; ext q; rfl }
       have hcomp := congrArg
         (fun f => f.hom.app T (cp.app T p))
         G.comp_over
       have hlift : cp ≫ pullback.fst G.source.hom G.target.hom = firstMap := by
         dsimp [cp, composableToPullback]
-        simpa [firstMap] using (pullback.lift_fst _ _ _)
+        simp [firstMap]
       have hcp : (cp ≫ pullback.fst G.source.hom G.target.hom).app T p = p.val.1 := by
         have heq := congrArg (fun k => (ConcreteCategory.hom (k.app T)) p) hlift
         simpa [firstMap] using heq
@@ -179,65 +180,65 @@ public noncomputable def restrict
           let qR := G.toGroupoidInFunctors.evaluationArrowEquiv T (F y) (F z)
           let qL := G.toGroupoidInFunctors.evaluationArrowEquiv T (F x) (F y)
           let d₀ : RestrictionArrowData G g T :=
-            ⟨x, (q (f₀ ≫ h₀)).1, z, (q (f₀ ≫ h₀)).2.2.symm,
-              (q (f₀ ≫ h₀)).2.1⟩
+            ⟨x, (q (f₀ ≫ h₀)).val, z, (q (f₀ ≫ h₀)).property.2.symm,
+              (q (f₀ ≫ h₀)).property.1⟩
           let dR : RestrictionArrowData G g T :=
-            ⟨y, (qR h₀).1, z, (qR h₀).2.2.symm, (qR h₀).2.1⟩
+            ⟨y, (qR h₀).val, z, (qR h₀).property.2.symm, (qR h₀).property.1⟩
           let dL : RestrictionArrowData G g T :=
-            ⟨x, (qL f₀).1, y, (qL f₀).2.2.symm, (qL f₀).2.1⟩
+            ⟨x, (qL f₀).val, y, (qL f₀).property.2.symm, (qL f₀).property.1⟩
           let rh := restrictionHomEquiv G g T y z h₀
           let rf := restrictionHomEquiv G g T x y f₀
-          have rhData : e rh.1 = dR := by
+          have rhData : e rh.val = dR := by
             exact e.apply_symm_apply dR
-          have rfData : e rf.1 = dL := by
+          have rfData : e rf.val = dL := by
             exact e.apply_symm_apply dL
-          have hmid : src.hom.app T rh.1 = tgt.hom.app T rf.1 :=
-            rh.2.1.trans rf.2.2.symm
+          have hmid : src.hom.app T rh.val = tgt.hom.app T rf.val :=
+            rh.property.1.trans rf.property.2.symm
           let pH : (Deformation.composableArrows U'.obj P.obj src.hom tgt.hom).obj T :=
-            ⟨(rh.1, rf.1), hmid⟩
+            ⟨(rh.val, rf.val), hmid⟩
           let cp := composableToPullback src.hom tgt.hom
           let zH : (AlgebraicSpaces.fiberProduct C S hS src tgt).obj.obj T := cp.app T pH
           let firstMap : Deformation.composableArrows U'.obj P.obj src.hom tgt.hom ⟶
               P.obj := {
-            app := fun _ => ↾ fun p => p.1.1
+            app := fun _ => ↾ fun p => p.val.1
             naturality := by intro X Y f; ext q; rfl }
           let secondMap : Deformation.composableArrows U'.obj P.obj src.hom tgt.hom ⟶
               P.obj := {
-            app := fun _ => ↾ fun p => p.1.2
+            app := fun _ => ↾ fun p => p.val.2
             naturality := by intro X Y f; ext q; rfl }
           have hcpFst : cp ≫ pullback.fst src.hom tgt.hom = firstMap := by
             dsimp [cp, composableToPullback]
-            simpa [firstMap] using (pullback.lift_fst _ _ _)
+            simp [firstMap]
           have hcpSnd : cp ≫ pullback.snd src.hom tgt.hom = secondMap := by
             dsimp [cp, composableToPullback]
-            simpa [secondMap] using (pullback.lift_snd _ _ _)
-          have hfst : (pullback.fst src.hom tgt.hom).app T (cp.app T pH) = rh.1 := by
+            simp [secondMap]
+          have hfst : (pullback.fst src.hom tgt.hom).app T (cp.app T pH) = rh.val := by
             have hh := congrArg (fun k => (ConcreteCategory.hom (k.app T)) pH) hcpFst
             simpa [firstMap, pH] using hh
-          have hsnd : (pullback.snd src.hom tgt.hom).app T (cp.app T pH) = rf.1 := by
+          have hsnd : (pullback.snd src.hom tgt.hom).app T (cp.app T pH) = rf.val := by
             have hh := congrArg (fun k => (ConcreteCategory.hom (k.app T)) pH) hcpSnd
             simpa [secondMap, pH] using hh
-          have hfst' : (fiberProductFst src tgt).hom.app T zH = rh.1 := by
-            change (pullback.fst src.hom tgt.hom).app T zH = rh.1
+          have hfst' : (fiberProductFst src tgt).hom.app T zH = rh.val := by
+            change (pullback.fst src.hom tgt.hom).app T zH = rh.val
             simpa [zH] using hfst
-          have hsnd' : (fiberProductSnd src tgt).hom.app T zH = rf.1 := by
-            change (pullback.snd src.hom tgt.hom).app T zH = rf.1
+          have hsnd' : (fiberProductSnd src tgt).hom.app T zH = rf.val := by
+            change (pullback.snd src.hom tgt.hom).app T zH = rf.val
             simpa [zH] using hsnd
-          have hrh : arr.hom.app T rh.1 =
-              (qR h₀).1 := by
+          have hrh : arr.hom.app T rh.val =
+              (qR h₀).val := by
             calc
-              _ = (e rh.1).arrow := (restrictionArrowDataEquiv_arrow G g T rh.1).symm
+              _ = (e rh.val).arrow := (restrictionArrowDataEquiv_arrow G g T rh.val).symm
               _ = dR.arrow := congrArg RestrictionArrowData.arrow rhData
               _ = _ := rfl
-          have hrf : arr.hom.app T rf.1 =
-              (qL f₀).1 := by
+          have hrf : arr.hom.app T rf.val =
+              (qL f₀).val := by
             calc
-              _ = (e rf.1).arrow := (restrictionArrowDataEquiv_arrow G g T rf.1).symm
+              _ = (e rf.val).arrow := (restrictionArrowDataEquiv_arrow G g T rf.val).symm
               _ = dL.arrow := congrArg RestrictionArrowData.arrow rfData
               _ = _ := rfl
-          have hleft : e ((restrictionHomEquiv G g T x z (f₀ ≫ h₀)).1) = d₀ := by
+          have hleft : e ((restrictionHomEquiv G g T x z (f₀ ≫ h₀)).val) = d₀ := by
             exact e.apply_symm_apply d₀
-          change e ((restrictionHomEquiv G g T x z (f₀ ≫ h₀)).1) =
+          change e ((restrictionHomEquiv G g T x z (f₀ ≫ h₀)).val) =
             e ((restrictionCompForGroupoid G g).hom.app T zH)
           rw [hleft]
           apply RestrictionArrowData.ext
@@ -245,18 +246,18 @@ public noncomputable def restrict
             change x = src.hom.app T
               ((restrictionCompositionData G g).hom.hom.app T zH)
             rw [restrictionCompositionData_hom_source_app, hsnd']
-            exact rf.2.1.symm
+            exact rf.property.1.symm
           · rw [restrictionArrowDataEquiv_arrow]
-            change (q (f₀ ≫ h₀)).1 = arr.hom.app T
+            change (q (f₀ ≫ h₀)).val = arr.hom.app T
               ((restrictionCompositionData G g).hom.hom.app T zH)
             rw [restrictionCompositionData_hom_arrow_app]
             let aa := arr.hom.app T
               ((fiberProductFst src tgt).hom.app T zH)
             let bb := arr.hom.app T
               ((fiberProductSnd src tgt).hom.app T zH)
-            have haa : aa = (qR h₀).1 := by
+            have haa : aa = (qR h₀).val := by
               exact (congrArg (arr.hom.app T) hfst').trans (by simpa using hrh)
-            have hbb : bb = (qL f₀).1 := by
+            have hbb : bb = (qL f₀).val := by
               exact (congrArg (arr.hom.app T) hsnd').trans (by simpa using hrf)
             have hAA : G.source.hom.app T aa = G.target.hom.app T bb := by
               calc
@@ -273,14 +274,14 @@ public noncomputable def restrict
                   exact (congrArg (fun f => f.hom.app T
                     ((fiberProductSnd src tgt).hom.app T zH))
                     (restriction_condition' G g)).symm
-            have hQ : G.source.hom.app T (qR h₀).1 =
-                G.target.hom.app T (qL f₀).1 :=
-              (qR h₀).2.1.trans (qL f₀).2.2.symm
+            have hQ : G.source.hom.app T (qR h₀).val =
+                G.target.hom.app T (qL f₀).val :=
+              (qR h₀).property.1.trans (qL f₀).property.2.symm
             have hpair :
                 (⟨(aa, bb), hAA⟩ :
                   (Deformation.composableArrows G.objects.obj G.arrows.obj
                     G.source.hom G.target.hom).obj T) =
-                ⟨((qR h₀).1, (qL f₀).1), hQ⟩ := by
+                ⟨((qR h₀).val, (qL f₀).val), hQ⟩ := by
               apply Subtype.ext
               exact Prod.ext haa hbb
             have hlast : G.toGroupoidInFunctors.comp.app T ⟨(aa, bb), hAA⟩ =
@@ -295,7 +296,7 @@ public noncomputable def restrict
             change z = tgt.hom.app T
               ((restrictionCompositionData G g).hom.hom.app T zH)
             rw [restrictionCompositionData_hom_target_app, hfst']
-            exact rh.2.2.symm
+            exact rh.property.2.symm
       }⟩ }
   have compMap : ∀ (T : (BigFppfOver C S hS)ᵒᵖ)
       (a b : P.obj.obj T) (h : src.hom.app T a = tgt.hom.app T b)
@@ -309,17 +310,17 @@ public noncomputable def restrict
       ⟨(a, b), h⟩
     let z : (AlgebraicSpaces.fiberProduct C S hS src tgt).obj.obj T := cp.app T p
     let firstMap : Deformation.composableArrows U'.obj P.obj src.hom tgt.hom ⟶ P.obj := {
-      app := fun _ => ↾ fun p => p.1.1
+      app := fun _ => ↾ fun p => p.val.1
       naturality := by intro X Y f; ext q; rfl }
     let secondMap : Deformation.composableArrows U'.obj P.obj src.hom tgt.hom ⟶ P.obj := {
-      app := fun _ => ↾ fun p => p.1.2
+      app := fun _ => ↾ fun p => p.val.2
       naturality := by intro X Y f; ext q; rfl }
     have hcpFst : cp ≫ pullback.fst src.hom tgt.hom = firstMap := by
       dsimp [cp, composableToPullback]
-      simpa [firstMap] using (pullback.lift_fst _ _ _)
+      simp [firstMap]
     have hcpSnd : cp ≫ pullback.snd src.hom tgt.hom = secondMap := by
       dsimp [cp, composableToPullback]
-      simpa [secondMap] using (pullback.lift_snd _ _ _)
+      simp [secondMap]
     have hfst : (pullback.fst src.hom tgt.hom).app T (cp.app T p) = a := by
       have hh := congrArg (fun k => (ConcreteCategory.hom (k.app T)) p) hcpFst
       simpa [firstMap, p] using hh
@@ -397,12 +398,12 @@ public noncomputable def restrict
         change H.toGroupoidInFunctors.source.app T
           (H.toGroupoidInFunctors.identity T x) = x
         unfold Deformation.GroupoidInFunctors.identity
-        exact (H.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).2.1
+        exact (H.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).property.1
       have htarget : H.toGroupoidInFunctors.target.app T ih = x := by
         change H.toGroupoidInFunctors.target.app T
           (H.toGroupoidInFunctors.identity T x) = x
         unfold Deformation.GroupoidInFunctors.identity
-        exact (H.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).2.2
+        exact (H.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).property.2
       have hxx : src.hom.app T ih = tgt.hom.app T ih := hsource.trans htarget.symm
       have himSource : G.source.hom.app T im = g.hom.app T x := by
         calc
@@ -424,24 +425,24 @@ public noncomputable def restrict
       let qG := G.toGroupoidInFunctors.evaluationArrowEquiv T
         (g.hom.app T x) (g.hom.app T x)
       let fcat := qG.symm ⟨im, himSource, himTarget⟩
-      have hfa : (qG fcat).1 = im := by
+      have hfa : (qG fcat).val = im := by
         exact congrArg Subtype.val (qG.apply_symm_apply ⟨im, himSource, himTarget⟩)
       have hIdem : fcat ≫ fcat = fcat := by
         apply qG.injective
         apply Subtype.ext
         have hc := G.toGroupoidInFunctors.evaluationArrowEquiv_comp T fcat fcat
         have hEval :
-            (qG (fcat ≫ fcat)).1 =
+            (qG (fcat ≫ fcat)).val =
               G.toGroupoidInFunctors.compose T im im hG := by
           calc
-            _ = G.toGroupoidInFunctors.compose T (qG fcat).1 (qG fcat).1 _ := hc
+            _ = G.toGroupoidInFunctors.compose T (qG fcat).val (qG fcat).val _ := hc
             _ = G.toGroupoidInFunctors.compose T im im hG := by
               congr 1
         exact hEval.trans (hImComp.trans hfa.symm)
       have hfcat : fcat = 𝟙 (g.hom.app T x) :=
         eq_id_of_idempotent_isIso fcat hIdem
       have himId : im = G.toGroupoidInFunctors.identity T (g.hom.app T x) := by
-        have hv := congrArg (fun f => (qG f).1) hfcat
+        have hv := congrArg (fun f => (qG f).val) hfcat
         exact hfa.symm.trans hv
       exact himId
     map_comp := by
@@ -484,7 +485,7 @@ public noncomputable def restrict
         let q := G.toGroupoidInFunctors.evaluationArrowEquiv T
           (g.hom.app T x) (g.hom.app T y)
         let d : RestrictionArrowData G g T :=
-          ⟨x, (q f).1, y, (q f).2.2.symm, (q f).2.1⟩
+          ⟨x, (q f).val, y, (q f).property.2.symm, (q f).property.1⟩
         let zval := e.symm d
         have hzs : src.hom.app T zval = x := by
           rw [← restrictionArrowDataEquiv_source]
@@ -499,47 +500,47 @@ public noncomputable def restrict
         apply q.injective
         apply Subtype.ext
         have hm := Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow F T f'
-        have hdata : (e zval).arrow = (q f).1 := by
+        have hdata : (e zval).arrow = (q f).val := by
           rw [e.apply_symm_apply]
-        have harr : arr.hom.app T zval = (q f).1 := by
+        have harr : arr.hom.app T zval = (q f).val := by
           simpa only [e, restrictionArrowDataEquiv_arrow] using hdata
         have hq : (qH x y) f' = z := (qH x y).apply_symm_apply z
-        have harr' : arr.hom.app T ((qH x y) f').1 = (q f).1 := by
+        have harr' : arr.hom.app T ((qH x y) f').val = (q f).val := by
           exact (congrArg (fun w : {z : P.obj.obj T //
-            src.hom.app T z = x ∧ tgt.hom.app T z = y} => arr.hom.app T w.1) hq).trans harr
+            src.hom.app T z = x ∧ tgt.hom.app T z = y} => arr.hom.app T w.val) hq).trans harr
         exact hm.trans harr'
       ⟩
       let : Functor.Faithful (F.evaluation T) := ⟨by
         intro x y f h hEq
         apply (qH x y).injective
         apply Subtype.ext
-        let zf : P.obj.obj T := hArrowObj ▸ ((qH x y) f).1
-        let zh : P.obj.obj T := hArrowObj ▸ ((qH x y) h).1
+        let zf : P.obj.obj T := hArrowObj ▸ ((qH x y) f).val
+        let zh : P.obj.obj T := hArrowObj ▸ ((qH x y) h).val
         apply e.injective
         apply RestrictionArrowData.ext
         · change (e zf).sourceLift = (e zh).sourceLift
           rw [restrictionArrowDataEquiv_source, restrictionArrowDataEquiv_source]
           have hsf : src.hom.app T zf = x := by
-            exact ((qH x y) f).2.1
+            exact ((qH x y) f).property.1
           have hsh : src.hom.app T zh = x := by
-            exact ((qH x y) h).2.1
+            exact ((qH x y) h).property.1
           exact hsf.trans hsh.symm
         · have hm := congrArg
             (fun k => (G.toGroupoidInFunctors.evaluationArrowEquiv T
-              ((F.evaluation T).obj x) ((F.evaluation T).obj y) k).1) hEq
+              ((F.evaluation T).obj x) ((F.evaluation T).obj y) k).val) hEq
           have hf := Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow F T f
           have hh := Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow F T h
-          have hzf : zf = ((qH x y) f).1 := by
+          have hzf : zf = ((qH x y) f).val := by
             dsimp only [zf]
-          have hzh : zh = ((qH x y) h).1 := by
+          have hzh : zh = ((qH x y) h).val := by
             dsimp only [zh]
           have hm' := hm
           rw [hf, hh] at hm'
           have hArr : arr.hom.app T zf = arr.hom.app T zh := by
             calc
-              arr.hom.app T zf = arr.hom.app T ((qH x y) f).1 :=
+              arr.hom.app T zf = arr.hom.app T ((qH x y) f).val :=
                 congrArg (arr.hom.app T) hzf
-              _ = arr.hom.app T ((qH x y) h).1 := by
+              _ = arr.hom.app T ((qH x y) h).val := by
                 exact hm'
               _ = arr.hom.app T zh := congrArg (arr.hom.app T) hzh.symm
           change (e zf).arrow = (e zh).arrow
@@ -548,9 +549,9 @@ public noncomputable def restrict
         · change (e zf).targetLift = (e zh).targetLift
           rw [restrictionArrowDataEquiv_target, restrictionArrowDataEquiv_target]
           have htf : tgt.hom.app T zf = y := by
-            exact ((qH x y) f).2.2
+            exact ((qH x y) f).property.2
           have hth : tgt.hom.app T zh = y := by
-            exact ((qH x y) h).2.2
+            exact ((qH x y) h).property.2
           exact htf.trans hth.symm
       ⟩
       exact ⟨Functor.FullyFaithful.ofFullyFaithful (F.evaluation T)⟩ }
@@ -675,7 +676,7 @@ public theorem restrict_isRestriction
     apply ObjectProperty.hom_ext
     ext T z
     refine (restrictionCompositionData_underlying_comp_app G g T z).trans ?_
-    show G.comp.hom.app T ((composableToPullback G.source.hom G.target.hom).app T _) =
+    change G.comp.hom.app T ((composableToPullback G.source.hom G.target.hom).app T _) =
       G.comp.hom.app T (m.hom.app T z)
     congr 1
     refine (pullbackAppEquiv G.source.hom G.target.hom T).injective

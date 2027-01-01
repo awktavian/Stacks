@@ -83,11 +83,11 @@ the chart complex `M^•`. -/
 theorem nonempty_derivedPullbackObject_fromSpec_iso (C : AffineChart S) :
     letI := HasDerivedCategory.standard (Spec Γ(S.X, C.U)).Modules
     letI := HasDerivedCategory.standard (ModuleCat.{u} Γ(S.X, C.U))
-    Nonempty (S.derivedPullbackObject C.U.2.fromSpec ≅
+    Nonempty (S.derivedPullbackObject C.U.property.fromSpec ≅
       (tilde.functor Γ(S.X, C.U)).mapDerivedCategory.obj
         (DerivedCategory.Q.obj C.complex.toCochainComplex)) := by
   std_models (Spec Γ(S.X, C.U))
-  std_models C.U.1.toScheme
+  std_models C.U.val.toScheme
   std_models S.X
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ(S.X, C.U))
   obtain ⟨E₀, ⟨hE₀⟩, ⟨e⟩⟩ := C.represents
@@ -104,22 +104,22 @@ theorem nonempty_derivedPullbackObject_fromSpec_iso (C : AffineChart S) :
           (OXMod.{u, u} S.X.toRingedSpace)))
         (HomologicalComplex.quasiIso (OXMod.{u, u} S.X.toRingedSpace)
           (ComplexShape.up ℤ))).app E₀
-  have e' : (Scheme.Modules.restrictFunctor C.U.1.ι).mapDerivedCategory.obj
+  have e' : (Scheme.Modules.restrictFunctor C.U.val.ι).mapDerivedCategory.obj
       (DerivedCategory.Q.obj E₀) ≅
       (tilde.functor Γ(S.X, C.U) ⋙
-        Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapDerivedCategory.obj
+        Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapDerivedCategory.obj
           (DerivedCategory.Q.obj C.complex.toCochainComplex) :=
-    (Scheme.Modules.restrictFunctor C.U.1.ι).mapDerivedCategoryFactors.app E₀ ≪≫ e ≪≫
+    (Scheme.Modules.restrictFunctor C.U.val.ι).mapDerivedCategoryFactors.app E₀ ≪≫ e ≪≫
       ((tilde.functor Γ(S.X, C.U) ⋙
-        Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapDerivedCategoryFactors.app
+        Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapDerivedCategoryFactors.app
           C.complex.toCochainComplex).symm
-  exact ⟨(derivedPullback C.U.2.fromSpec.toLRSHom.toShHom).mapIso uniqIso ≪≫
+  exact ⟨(derivedPullback C.U.property.fromSpec.toLRSHom.toShHom).mapIso uniqIso ≪≫
     ((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
-      C.U.2.isoSpec.inv.toLRSHom.toShHom C.U.1.ι.toLRSHom.toShHom).app _).symm ≪≫
-    (derivedPullback C.U.2.isoSpec.inv.toLRSHom.toShHom).mapIso
-      (((Scheme.Modules.derivedRestrictIsoDerivedPullback C.U.1.ι).app _).symm ≪≫ e') ≪≫
-    ((Scheme.Modules.derivedRestrictIsoDerivedPullback C.U.2.isoSpec.inv).app _).symm ≪≫
-    (Stacks.AffineTilde.tildeIsoSpecCancelIso C.U.2).app _⟩
+      C.U.property.isoSpec.inv.toLRSHom.toShHom C.U.val.ι.toLRSHom.toShHom).app _).symm ≪≫
+    (derivedPullback C.U.property.isoSpec.inv.toLRSHom.toShHom).mapIso
+      (((Scheme.Modules.derivedRestrictIsoDerivedPullback C.U.val.ι).app _).symm ≪≫ e') ≪≫
+    ((Scheme.Modules.derivedRestrictIsoDerivedPullback C.U.property.isoSpec.inv).app _).symm ≪≫
+    (Stacks.AffineTilde.tildeIsoSpecCancelIso C.U.property).app _⟩
 
 /-- The ring map of `Spec Γ(X, U) ⟶ X` from the sections over `U` to the global functions on
 `Spec Γ(X, U)` is the inverse of `Γ(Spec A, ⊤) ≅ A`. -/
@@ -133,14 +133,14 @@ theorem fromSpec_appLE_top {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
 /-- The pulled-back divisor on the spectrum of a chart is cut out by the chart's equation, read
 in the global functions of the spectrum. -/
 theorem ideal_comap_fromSpec_top (C : AffineChart S) :
-    (S.D.comap C.U.2.fromSpec).ideal ⟨⊤, isAffineOpen_top _⟩ =
+    (S.D.comap C.U.property.fromSpec).ideal ⟨⊤, isAffineOpen_top _⟩ =
       Ideal.span {(Scheme.ΓSpecIso Γ(S.X, C.U)).inv C.f} := by
   have h : ((⟨⊤, isAffineOpen_top _⟩ : (Spec Γ(S.X, C.U)).affineOpens) :
-      (Spec Γ(S.X, C.U)).Opens) ≤ C.U.2.fromSpec ⁻¹ᵁ (C.U : S.X.Opens) := by
-    rw [C.U.2.fromSpec_preimage_self]
-  rw [Stacks.IdealSheaf.ideal_comap_appLE S.D C.U.2.fromSpec C.U _ h, C.divisor_ideal,
+      (Spec Γ(S.X, C.U)).Opens) ≤ C.U.property.fromSpec ⁻¹ᵁ (C.U : S.X.Opens) := by
+    rw [C.U.property.fromSpec_preimage_self]
+  rw [Stacks.IdealSheaf.ideal_comap_appLE S.D C.U.property.fromSpec C.U _ h, C.divisor_ideal,
     Ideal.map_span, Set.image_singleton]
-  exact congrArg (fun φ => Ideal.span {φ.hom C.f}) (fromSpec_appLE_top C.U.2 h)
+  exact congrArg (fun φ => Ideal.span {φ.hom C.f}) (fromSpec_appLE_top C.U.property h)
 
 /-- **The derived décalage of a triple, pulled back to the spectrum of an affine chart.**  For an
 affine chart `(U, A, f, M^•)` of a triple as in Situation 0F8S, the derived pullback of
@@ -160,7 +160,7 @@ theorem nonempty_derivedPullback_fromSpec_derivedEta_iso (C : AffineChart S) :
       (SheafOfModules.{u} (structureSheafRing (Spec Γ(S.X, C.U)).toRingedSpace))
     letI := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing S.X.toRingedSpace))
     letI := HasDerivedCategory.standard S.X.Modules
-    Nonempty ((derivedPullback C.U.2.fromSpec.toLRSHom.toShHom).obj
+    Nonempty ((derivedPullback C.U.property.fromSpec.toLRSHom.toShHom).obj
         ((Stacks.Divisors.Eta.derivedEtaData S.D).functor.obj S.standardObject) ≅
       (tilde.functor Γ(S.X, C.U)).mapDerivedCategory.obj
         (DerivedCategory.Q.obj (EtaComplex.etaObject C.f C.complex.toCochainComplex))) := by
@@ -168,19 +168,19 @@ theorem nonempty_derivedPullback_fromSpec_derivedEta_iso (C : AffineChart S) :
   std_models (Spec Γ(S.X, C.U))
   std_models S.X
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ(S.X, C.U))
-  have : IsOpenImmersion C.U.2.fromSpec := IsAffineOpen.isOpenImmersion_fromSpec C.U.2
-  have : AlgebraicGeometry.Flat C.U.2.fromSpec := inferInstance
-  have hD : Stacks.Divisors.IsPullbackDefined C.U.2.fromSpec S.D :=
+  have : IsOpenImmersion C.U.property.fromSpec := IsAffineOpen.isOpenImmersion_fromSpec C.U.property
+  have : AlgebraicGeometry.Flat C.U.property.fromSpec := inferInstance
+  have hD : Stacks.Divisors.IsPullbackDefined C.U.property.fromSpec S.D :=
     Stacks.Divisors.isPullbackDefined_of_flat _ _ S.isEffectiveCartierDivisor
   obtain ⟨K, ⟨hK⟩⟩ := Stacks.Divisors.Eta.exists_torsionFreeComplex_iso S.D S.standardObject
   obtain ⟨eA⟩ := C.nonempty_derivedPullbackObject_fromSpec_iso
   obtain ⟨eB⟩ := Stacks.Divisors.Eta.nonempty_derivedEta_tilde_iso Γ(S.X, C.U)
-    (S.D.comap C.U.2.fromSpec) C.f C.ideal_comap_fromSpec_top C.complex.toCochainComplex
+    (S.D.comap C.U.property.fromSpec) C.f C.ideal_comap_fromSpec_top C.complex.toCochainComplex
     (fun n => by
-      show IsSMulRegular (Fin (C.complex.rank n) → Γ(S.X, C.U)) C.f
+      change IsSMulRegular (Fin (C.complex.rank n) → Γ(S.X, C.U)) C.f
       exact Module.Flat.isSMulRegular_of_isRegular C.regular)
-  exact ⟨S.derivedEtaPullbackIso C.U.2.fromSpec K hK ≪≫
-    (Stacks.Divisors.Eta.derivedEtaData (S.D.comap C.U.2.fromSpec)).functor.mapIso eA ≪≫ eB⟩
+  exact ⟨S.derivedEtaPullbackIso C.U.property.fromSpec K hK ≪≫
+    (Stacks.Divisors.Eta.derivedEtaData (S.D.comap C.U.property.fromSpec)).functor.mapIso eA ≪≫ eB⟩
 
 /-- The décalage of the complex of a chart with principal determinantal ideals is K-flat: it is
 bounded above, the chart's complex being bounded, and its terms are finite projective
@@ -205,10 +205,12 @@ theorem kFlat_etaObject (C : AffineChart S)
 the spectrum of the chart: `V ⟶ Y ⟶ X` is `V ≅ Spec Γ(Y, V) ⟶ Spec Γ(X, U) ⟶ X`. -/
 theorem ι_comp_eq_isoSpec_hom_comp {X Y : Scheme.{u}} (h : Y ⟶ X) (U : X.affineOpens)
     (V : Y.affineOpens) (hV : (V : Y.Opens) ≤ h ⁻¹ᵁ (U : X.Opens)) :
-    V.1.ι ≫ h = V.2.isoSpec.hom ≫ Spec.map (h.appLE U V hV) ≫ U.2.fromSpec := by
-  have hvm : h.resLE U V hV ≫ U.2.isoSpec.hom = V.2.isoSpec.hom ≫ Spec.map (h.appLE U V hV) :=
+    V.val.ι ≫ h = V.property.isoSpec.hom ≫ Spec.map (h.appLE U V hV) ≫ U.property.fromSpec := by
+  have hvm : h.resLE U V hV ≫ U.property.isoSpec.hom = V.property.isoSpec.hom ≫ Spec.map (h.appLE
+      U V hV) :=
     (Scheme.Opens.toSpecΓ_SpecMap_appLE h (U : X.Opens) (V : Y.Opens) hV).symm
-  rw [← Scheme.Hom.resLE_comp_ι h hV, ← IsAffineOpen.isoSpec_hom_fromSpec U.2, reassoc_of% hvm]
+  rw [← Scheme.Hom.resLE_comp_ι h hV, ← IsAffineOpen.isoSpec_hom_fromSpec U.property,
+      reassoc_of% hvm]
 
 /-- **The derived décalage of a triple, pulled back along a morphism and restricted to an affine
 open over a good chart.**  Let `(U, A, f, M^•)` be an affine chart with principal determinantal
@@ -228,20 +230,20 @@ theorem nonempty_restrict_derivedPullback_derivedEta_iso (C : AffineChart S)
     letI := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing S.X.toRingedSpace))
     letI := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     letI := HasDerivedCategory.standard Y.Modules
-    letI := HasDerivedCategory.standard V.1.toScheme.Modules
+    letI := HasDerivedCategory.standard V.val.toScheme.Modules
     letI := HasDerivedCategory.standard (ModuleCat.{u} Γ(Y, V))
-    Nonempty ((Scheme.Modules.restrictFunctor V.1.ι).mapDerivedCategory.obj
+    Nonempty ((Scheme.Modules.restrictFunctor V.val.ι).mapDerivedCategory.obj
         ((derivedPullback h.toLRSHom.toShHom).obj
           ((Stacks.Divisors.Eta.derivedEtaData S.D).functor.obj S.standardObject)) ≅
       (tilde.functor Γ(Y, V) ⋙
-          Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapDerivedCategory.obj
+          Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapDerivedCategory.obj
         (DerivedCategory.Q.obj
           (((ModuleCat.extendScalars (h.appLE C.U V hV).hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj (EtaComplex.etaObject C.f C.complex.toCochainComplex)))) := by
   have := S.isEffectiveCartierDivisor
   std_models S.X
   std_models Y
-  std_models V.1.toScheme
+  std_models V.val.toScheme
   std_models (Spec Γ(S.X, C.U))
   std_models (Spec Γ(Y, V))
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ(S.X, C.U))
@@ -254,44 +256,44 @@ theorem nonempty_restrict_derivedPullback_derivedEta_iso (C : AffineChart S)
       (Spec Γ(S.X, C.U)).toRingedSpace K :=
     Stacks.TildeStalk.kFlatComplex_tilde _ P (C.kFlat_etaObject hI)
   obtain ⟨eCE⟩ := C.nonempty_derivedPullback_fromSpec_derivedEta_iso
-  have hfac' : V.1.ι.toLRSHom.toShHom ≫ h.toLRSHom.toShHom =
-      V.2.isoSpec.hom.toLRSHom.toShHom ≫ (p.toLRSHom.toShHom ≫
-        C.U.2.fromSpec.toLRSHom.toShHom) := by
+  have hfac' : V.val.ι.toLRSHom.toShHom ≫ h.toLRSHom.toShHom =
+      V.property.isoSpec.hom.toLRSHom.toShHom ≫ (p.toLRSHom.toShHom ≫
+        C.U.property.fromSpec.toLRSHom.toShHom) := by
     simpa only [Scheme.Hom.comp_toLRSHom, LocallyRingedSpace.comp_toShHom] using
-      congrArg (fun k : V.1.toScheme ⟶ S.X => k.toLRSHom.toShHom)
+      congrArg (fun k : V.val.toScheme ⟶ S.X => k.toLRSHom.toShHom)
         (ι_comp_eq_isoSpec_hom_comp h C.U V hV)
-  have a₃ : ((Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
+  have a₃ : ((Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((tilde.functor Γ(Y, V)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           (((ModuleCat.extendScalars φ.hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) ≅
       (((tilde.functor Γ(Y, V) ⋙
-          Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj
         (((ModuleCat.extendScalars φ.hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :=
     (Functor.mapHomologicalComplexCompIso
-      (Iso.refl (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.2.isoSpec.hom))
+      (Iso.refl (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.property.isoSpec.hom))
       (ComplexShape.up ℤ)).app _
-  exact ⟨(Scheme.Modules.derivedRestrictIsoDerivedPullback V.1.ι).app _ ≪≫
+  exact ⟨(Scheme.Modules.derivedRestrictIsoDerivedPullback V.val.ι).app _ ≪≫
     (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
-      V.1.ι.toLRSHom.toShHom h.toLRSHom.toShHom).app _ ≪≫
-    eqToIso (congrArg (fun k : V.1.toScheme.toRingedSpace ⟶ S.X.toRingedSpace =>
+      V.val.ι.toLRSHom.toShHom h.toLRSHom.toShHom).app _ ≪≫
+    eqToIso (congrArg (fun k : V.val.toScheme.toRingedSpace ⟶ S.X.toRingedSpace =>
       (derivedPullback k).obj
         ((Stacks.Divisors.Eta.derivedEtaData S.D).functor.obj S.standardObject)) hfac') ≪≫
     ((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
-      V.2.isoSpec.hom.toLRSHom.toShHom
-        (p.toLRSHom.toShHom ≫ C.U.2.fromSpec.toLRSHom.toShHom)).app _).symm ≪≫
-    (derivedPullback V.2.isoSpec.hom.toLRSHom.toShHom).mapIso
+      V.property.isoSpec.hom.toLRSHom.toShHom
+        (p.toLRSHom.toShHom ≫ C.U.property.fromSpec.toLRSHom.toShHom)).app _).symm ≪≫
+    (derivedPullback V.property.isoSpec.hom.toLRSHom.toShHom).mapIso
       (((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
-        p.toLRSHom.toShHom C.U.2.fromSpec.toLRSHom.toShHom).app _).symm ≪≫
+        p.toLRSHom.toShHom C.U.property.fromSpec.toLRSHom.toShHom).app _).symm ≪≫
       (derivedPullback p.toLRSHom.toShHom).mapIso
         (eCE ≪≫ (tilde.functor Γ(S.X, C.U)).mapDerivedCategoryFactors.app P) ≪≫
       Stacks.Cohomology.derivedPullbackIsoPullbackOfKFlat p.toLRSHom.toShHom K hK ≪≫
       DerivedCategory.Q.mapIso ((tildePullbackComplexIso Γ(S.X, C.U) Γ(Y, V) φ).app P)) ≪≫
-    ((Scheme.Modules.derivedRestrictIsoDerivedPullback V.2.isoSpec.hom).app _).symm ≪≫
-    (Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapDerivedCategoryFactors.app _ ≪≫
+    ((Scheme.Modules.derivedRestrictIsoDerivedPullback V.property.isoSpec.hom).app _).symm ≪≫
+    (Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapDerivedCategoryFactors.app _ ≪≫
     DerivedCategory.Q.mapIso a₃ ≪≫
     ((tilde.functor Γ(Y, V) ⋙
-      Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapDerivedCategoryFactors.app _).symm⟩
+      Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapDerivedCategoryFactors.app _).symm⟩
 
 /-- **The cohomology sheaves of `Lh^*(Lη_I M)` over an affine open lying over a good chart.**
 With the notation of `nonempty_restrict_derivedPullback_derivedEta_iso`, the restriction to `V`
@@ -306,25 +308,26 @@ theorem nonempty_restrict_homology_derivedPullback_derivedEta_iso (C : AffineCha
     letI := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing S.X.toRingedSpace))
     letI := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     letI := HasDerivedCategory.standard Y.Modules
-    Nonempty ((Scheme.Modules.restrictFunctor V.1.ι).obj
+    Nonempty ((Scheme.Modules.restrictFunctor V.val.ι).obj
         ((DerivedCategory.homologyFunctor Y.Modules n).obj
           ((derivedPullback h.toLRSHom.toShHom).obj
             ((Stacks.Divisors.Eta.derivedEtaData S.D).functor.obj S.standardObject))) ≅
-      (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.2.isoSpec.hom).obj
+      (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.property.isoSpec.hom).obj
         ((HomologicalComplex.homologyFunctor (ModuleCat.{u} Γ(Y, V)) (ComplexShape.up ℤ) n).obj
           (((ModuleCat.extendScalars (h.appLE C.U V hV).hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj (EtaComplex.etaObject C.f C.complex.toCochainComplex)))) := by
   have := S.isEffectiveCartierDivisor
   std_models S.X
   std_models Y
-  std_models V.1.toScheme
+  std_models V.val.toScheme
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ(Y, V))
   obtain ⟨e⟩ := C.nonempty_restrict_derivedPullback_derivedEta_iso hI h V hV
-  exact ⟨(((Scheme.Modules.restrictFunctor V.1.ι).mapDerivedCategoryHomologyIso n).app _).symm ≪≫
-    (DerivedCategory.homologyFunctor V.1.toScheme.Modules n).mapIso e ≪≫
+  exact ⟨(((Scheme.Modules.restrictFunctor V.val.ι).mapDerivedCategoryHomologyIso n).app _).symm ≪≫
+    (DerivedCategory.homologyFunctor V.val.toScheme.Modules n).mapIso e ≪≫
     ((tilde.functor Γ(Y, V) ⋙
-      Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapDerivedCategoryHomologyIso n).app _ ≪≫
-    (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapIso
+      Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapDerivedCategoryHomologyIso
+          n).app _ ≪≫
+    (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapIso
       ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} Γ(Y, V)) n).app _)⟩
 
 end AlgebraicGeometry.ComplexAndDivisorSituation.AffineChart

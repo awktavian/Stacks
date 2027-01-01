@@ -58,6 +58,9 @@ universe of the structure rings it poses a universe constraint instance search c
 * [Stacks Project, Tag 0D0N](https://stacks.math.columbia.edu/tag/0D0N), the case of schemes.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -67,8 +70,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -84,9 +85,9 @@ theorem isSmooth_iff_isZero_homology_negOne_and_isFiniteLocallyFreeOnSite
       (IsLocallyOfFinitePresentation B S hS f.hom ∧
         IsZero ((naiveCotangentComplex B S hS f).homology (-1)) ∧
         SheafOfModules.IsFiniteLocallyFreeOnSite (sheafOfDifferentials B S hS f)) := by
-  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.2.exists_atlas
+  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.property.exists_atlas
   obtain ⟨U, a, ψ, hdiag, haSurj, haEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V b hbSurj hbEtale
+    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V b hbSurj hbEtale
   have haEt : IsEtale B S hS (ObjectProperty.homMk a : schemeSpace U ⟶ X).hom :=
     isEtale_of_presheaf_etale B S hS haEtale
   have hbEt : IsEtale B S hS (ObjectProperty.homMk b : schemeSpace V ⟶ Y).hom :=
@@ -115,7 +116,7 @@ theorem isSmooth_iff_isZero_homology_negOne_and_isFiniteLocallyFreeOnSite
     have hψ : Smooth ((BigFppfOver.toScheme B S hS).map ψ) :=
       (Stacks.Smooth.smooth_iff_subsingleton_h1Cotangent_stalkMap _).2
         ⟨hlfp U V a b ψ haEtale hbEtale hdiag.symm, hH1, hfree⟩
-    have htfae := (isSmooth_tfae B S hS X.2 Y.2 f.hom).out 1 8
+    have htfae := (isSmooth_tfae B S hS X.property Y.property f.hom).out 1 8
     exact htfae.2 ⟨U, V, a, b, ψ, haEtale, hbEtale, haSurj, hdiag.symm, hψ⟩
 
 end AlgebraicGeometry.Space

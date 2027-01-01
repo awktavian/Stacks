@@ -132,7 +132,7 @@ theorem chosenBase_closedPoint
         (specClosedPoint (chosenBase B (Spec (.of Λ)) hS
           (factorizationCategory 𝔪 C B hS).val.p xR.obj).R)) := by
   obtain ⟨-, hbase, -⟩ := (approximationFunctorData B (Spec (.of Λ)) hS
-    (factorizationCategory 𝔪 C B hS).val.p (factorizationCategory 𝔪 C B hS).property).2
+    (factorizationCategory 𝔪 C B hS).val.p (factorizationCategory 𝔪 C B hS).property).property
   exact hbase xR ▸ closedPoint_of_hom_formalObject 𝔪 C φ B hS e
 
 /-- **Stacks Example 98.12.8, from the conclusion of Stacks 07XH to the datum.** Let `C` be a
@@ -162,32 +162,32 @@ theorem exists_lift_smallExtension_of_algebraizationConclusion [Algebra.FiniteTy
   subst hx
   -- `u₀` lies over `𝔪`, with residue field a quotient of `Λ`
   obtain ⟨hcp, hsurjR⟩ := chosenBase_closedPoint 𝔪 C φ B hS xR e.hom
-  have hρS := (congrArg (· ≫ (objScheme 𝔪 C B hS x.1).hom)
+  have hρS := (congrArg (· ≫ (objScheme 𝔪 C B hS x.val).hom)
     ((Category.comp_id _).symm.trans hρ).symm).trans
     (structureHom_comp B hS (eqToHom (chosenBase_eq B (Spec (.of Λ)) hS
       (factorizationCategory 𝔪 C B hS).val.p xR.obj).symm ≫
       (factorizationCategory 𝔪 C B hS).val.p.map r))
-  obtain ⟨hu₀, hsurjU⟩ := closedPoint_of_specMap 𝔪 (objScheme 𝔪 C B hS x.1).hom u₀ _
+  obtain ⟨hu₀, hsurjU⟩ := closedPoint_of_specMap 𝔪 (objScheme 𝔪 C B hS x.val).hom u₀ _
     (completedLocalRing_specMap_closedPoint u₀ eR) hρS hcp hsurjR
-  have hkerU : RingHom.ker (residueAlgebraMap (objScheme 𝔪 C B hS x.1).hom u₀) = 𝔪 :=
+  have hkerU : RingHom.ker (residueAlgebraMap (objScheme 𝔪 C B hS x.val).hom u₀) = 𝔪 :=
     (ker_residueAlgebraMap _ u₀).trans (congrArg PrimeSpectrum.asIdeal hu₀)
   -- an affine chart `Spec A ∋ u₀` mapping to `Spec C`
-  obtain ⟨g, hg⟩ := factors_of_obj x.1
+  obtain ⟨g, hg⟩ := factors_of_obj x.val
   obtain ⟨W, hW, hu₀W, gC, hgC⟩ :=
-    exists_affineOpen_chart 𝔪 C (objScheme 𝔪 C B hS x.1).hom g hg u₀ hu₀
-  let := chartAlgebra (objScheme 𝔪 C B hS x.1).hom hW
-  have hψ₀ := chartResidue_comp_algebraMap (objScheme 𝔪 C B hS x.1).hom hW hu₀W
+    exists_affineOpen_chart 𝔪 C (objScheme 𝔪 C B hS x.val).hom g hg u₀ hu₀
+  let := chartAlgebra (objScheme 𝔪 C B hS x.val).hom hW
+  have hψ₀ := chartResidue_comp_algebraMap (objScheme 𝔪 C B hS x.val).hom hW hu₀W
   have hsurj : Function.Surjective ((chartResidue hW hu₀W).comp
-      (algebraMap Λ Γ((objScheme 𝔪 C B hS x.1).left, W))) := hψ₀ ▸ hsurjU
+      (algebraMap Λ Γ((objScheme 𝔪 C B hS x.val).left, W))) := hψ₀ ▸ hsurjU
   have hker : RingHom.ker ((chartResidue hW hu₀W).comp
-      (algebraMap Λ Γ((objScheme 𝔪 C B hS x.1).left, W))) = 𝔪 := hψ₀ ▸ hkerU
+      (algebraMap Λ Γ((objScheme 𝔪 C B hS x.val).left, W))) = 𝔪 := hψ₀ ▸ hkerU
   have hmax := ker_isMaximal_of_surjective_comp (chartResidue hW hu₀W) hsurj
-  have : LocallyOfFiniteType (objScheme 𝔪 C B hS x.1).hom := hlft
-  exact ⟨Γ((objScheme 𝔪 C B hS x.1).left, W), inferInstance, inferInstance,
-    finiteType_chartAlgebra (objScheme 𝔪 C B hS x.1).hom hW, RingHom.ker (chartResidue hW hu₀W),
+  have : LocallyOfFiniteType (objScheme 𝔪 C B hS x.val).hom := hlft
+  exact ⟨Γ((objScheme 𝔪 C B hS x.val).left, W), inferInstance, inferInstance,
+    finiteType_chartAlgebra (objScheme 𝔪 C B hS x.val).hom hW, RingHom.ker (chartResidue hW hu₀W),
     hmax, eq_comap_ker 𝔪 _ hker, residueField_map_bijective_of_surjective_comp 𝔪 _ hsurj hker,
-    lift_smallExtension_of_isVersalAt 𝔪 C φ B hS x.1 u₀ hvers hsurjU hkerU hW hu₀W,
-    ⟨chartAlgHom C (objScheme 𝔪 C B hS x.1).hom hW gC hgC⟩⟩
+    lift_smallExtension_of_isVersalAt 𝔪 C φ B hS x.val u₀ hvers hsurjU hkerU hW hu₀W,
+    ⟨chartAlgHom C (objScheme 𝔪 C B hS x.val).hom hW gC hgC⟩⟩
 
 /-- **Stacks Example 98.12.8, the datum with smoothness.** Let `C` be a finite type `Λ`-algebra
 and `φ : C → Λ_𝔪^∧` a `Λ`-algebra map. If the conclusion of Stacks Lemma 98.12.7 holds for the

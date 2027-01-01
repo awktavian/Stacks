@@ -143,6 +143,17 @@ namespace Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_Unramified :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_Unramified
+    {X' Y' Z' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X' ⟶ Z') (g : Y' ⟶ Z') :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_Unramified B S hS).has_limit _
+
 /-! ### Composition, base change and cancellation -/
 
 /-- **Stacks 03ZI.** The composite of two unramified morphisms of algebraic spaces over `S`
@@ -523,7 +534,7 @@ theorem isUnramified_of_isOpenImmersion_pullbackDiagonal (hX : IsAlgebraicSpace 
       (by
         intro A C g hg
         have : _root_.AlgebraicGeometry.IsOpenImmersion (T.map g) := hg
-        show _root_.AlgebraicGeometry.Etale (T.map g)
+        change _root_.AlgebraicGeometry.Etale (T.map g)
         infer_instance) _ hdiag
   have hbEtale := presheaf_etale_diagonalChartMap B S hS hY f p q α h hpEtale hqEtale
   have hMapSpace : IsEtale B S hS (yoneda.map (pullback.diagonal α)) :=
@@ -608,17 +619,17 @@ theorem isOpen_setOf_isUnramifiedAt (f : X ⟶ Y) :
     IsOpen {x : points B S hS X | IsUnramifiedAt B S hS f x} := by
   have hunion : {x : points B S hS X | IsUnramifiedAt B S hS f x} =
       ⋃ U : {U : Subfunctor X // IsOpenSubspace B S hS U ∧ IsUnramified B S hS (U.ι ≫ f)},
-        Set.range (pointsMap B S hS U.1.toFunctor U.1.ι) := by
+        Set.range (pointsMap B S hS U.val.toFunctor U.val.ι) := by
     ext x
     constructor
     · rintro ⟨U, hU, x', hx', hUf⟩
       exact Set.mem_iUnion.mpr ⟨⟨U, hU, hUf⟩, x', hx'⟩
     · intro hx
       obtain ⟨U, x', hx'⟩ := Set.mem_iUnion.mp hx
-      exact ⟨U.1, U.2.1, x', hx', U.2.2⟩
+      exact ⟨U.val, U.property.1, x', hx', U.property.2⟩
   rw [hunion]
   exact isOpen_iUnion fun U =>
-    isOpen_range_pointsMap_of_isOpenImmersion B S hS U.1.ι U.2.1.2
+    isOpen_range_pointsMap_of_isOpenImmersion B S hS U.val.ι U.property.1.2
 
 /-- **Stacks 05W2, part (1).** The open subspace of the source of a morphism of algebraic
 spaces over `S` cut out by the points at which the morphism is unramified.
@@ -639,8 +650,8 @@ noncomputable def unramifiedLocus (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y)
 exactly the points at which the morphism is unramified. -/
 @[stacks 05W2 "part (1): the points of the open unramified locus"]
 theorem range_pointsMap_unramifiedLocus (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y) :
-    Set.range (pointsMap B S hS (unramifiedLocus B S hS hX f).1.toFunctor
-        (unramifiedLocus B S hS hX f).1.ι) =
+    Set.range (pointsMap B S hS (unramifiedLocus B S hS hX f).val.toFunctor
+        (unramifiedLocus B S hS hX f).val.ι) =
       {x : points B S hS X | IsUnramifiedAt B S hS f x} := by
   rw [← openSubspacesOrderIso_apply B S hS X hX (unramifiedLocus B S hS hX f)]
   simp only [unramifiedLocus, OrderIso.apply_symm_apply]

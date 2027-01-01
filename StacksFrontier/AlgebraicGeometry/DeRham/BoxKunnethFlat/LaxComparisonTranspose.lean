@@ -36,8 +36,7 @@ open scoped CategoryTheory.Prod
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.DeRhamDirectImage
 

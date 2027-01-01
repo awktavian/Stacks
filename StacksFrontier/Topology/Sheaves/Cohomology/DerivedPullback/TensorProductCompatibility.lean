@@ -151,8 +151,7 @@ universe u
 
 noncomputable section
 
-attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf
-  AlgebraicGeometry.SheafedSpace.sheaf structureSheafRing
+attribute [local implicit_reducible] structureSheafRing
 attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
 

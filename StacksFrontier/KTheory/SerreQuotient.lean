@@ -92,7 +92,7 @@ theorem surjective_of_mk_mem_range {G : Type*} [AddCommGroup G] (φ : G →+ KZe
   intro x
   obtain ⟨y, rfl⟩ := QuotientAddGroup.mk'_surjective (kZeroRelations 𝒜) x
   suffices QuotientAddGroup.mk' (kZeroRelations 𝒜) y ∈ φ.range from this
-  induction y using FreeAbelianGroup.induction_on with
+  induction y using FreeAddCommGroup.induction_on with
   | zero => simp
   | of X => exact h X
   | neg X ih => simpa using φ.range.neg_mem ih
@@ -166,7 +166,7 @@ include L in
 lemma map_comp_map_ι_eq_zero : (map L).comp (map P.ι) = 0 :=
   hom_ext fun X => by
     simpa using mk_eq_zero_of_isZero
-      ((ObjectProperty.SerreClassLocalization.isZero_obj_iff L P X.obj).2 X.2)
+      ((ObjectProperty.SerreClassLocalization.isZero_obj_iff L P X.obj).2 X.property)
 
 include P in
 /-- **Stacks 02MX, part (1), surjectivity.** The quotient functor `L : C ⥤ C/P` induces a
@@ -269,19 +269,19 @@ private lemma listBiprod_perm {l l' : List C} (h : l.Perm l') :
     exact ⟨e₁ ≪≫ e₂⟩
 
 private lemma perm_of_sum_eq {α : Type*} {l l' : List α}
-    (h : (l.map FreeAbelianGroup.of).sum = (l'.map FreeAbelianGroup.of).sum) : l.Perm l' := by
+    (h : (l.map FreeAddCommGroup.of).sum = (l'.map FreeAddCommGroup.of).sum) : l.Perm l' := by
   classical
   have key : ∀ (a : α) (l : List α),
-      FreeAbelianGroup.coeff a (l.map FreeAbelianGroup.of).sum = l.count a := by
+      FreeAddCommGroup.coeff a (l.map FreeAddCommGroup.of).sum = l.count a := by
     intro a l
     induction l with
     | nil => simp
     | cons b l ih =>
       simp only [List.map_cons, List.sum_cons, map_add, ih, List.count_cons]
-      simp [FreeAbelianGroup.coeff, Finsupp.single_apply, beq_iff_eq, add_comm]
+      simp [FreeAddCommGroup.coeff, Finsupp.single_apply, beq_iff_eq, add_comm]
   rw [List.perm_iff_count]
   intro a
-  have := congrArg (FreeAbelianGroup.coeff a) h
+  have := congrArg (FreeAddCommGroup.coeff a) h
   rw [key, key] at this
   exact_mod_cast this
 
@@ -341,11 +341,11 @@ private lemma exists_prop_homology_biprod (S S' : ShortComplex C) (h : P S.homol
 /-- The pairs `(∑ l - ∑ l', [H⁰] - [H¹])` attached to a two-periodic complex
 `M ⇄ N` with homology in `P`, where `M` and `N` are the biproducts of the lists `l` and `l'`. -/
 private noncomputable def realizable :
-    AddSubgroup (FreeAbelianGroup C × KZero P.FullSubcategory) where
+    AddSubgroup (FreeAddCommGroup C × KZero P.FullSubcategory) where
   carrier := {z | ∃ (M N : C) (φ : M ⟶ N) (ψ : N ⟶ M) (hφψ : φ ≫ ψ = 0) (hψφ : ψ ≫ φ = 0)
       (h₀ : P (ShortComplex.mk ψ φ hψφ).homology) (h₁ : P (ShortComplex.mk φ ψ hφψ).homology)
       (l l' : List C), Nonempty (M ≅ listBiprod l) ∧ Nonempty (N ≅ listBiprod l') ∧
-      z = ((l.map FreeAbelianGroup.of).sum - (l'.map FreeAbelianGroup.of).sum,
+      z = ((l.map FreeAddCommGroup.of).sum - (l'.map FreeAddCommGroup.of).sum,
         mk _ ⟨_, h₀⟩ - mk _ ⟨_, h₁⟩)}
   zero_mem' := by
     have h : P (ShortComplex.mk (0 : (0 : C) ⟶ 0) (0 : (0 : C) ⟶ 0) comp_zero).homology :=
@@ -372,17 +372,17 @@ private noncomputable def realizable :
 
 /-- The class of an object of `P` is realizable, by the complex `X ⇄ 0`. -/
 private lemma mem_realizable_of (Y : P.FullSubcategory) :
-    (FreeAbelianGroup.of Y.obj, mk _ Y) ∈ realizable P := by
+    (FreeAddCommGroup.of Y.obj, mk _ Y) ∈ realizable P := by
   let e := (ShortComplex.HomologyData.ofZeros
     (ShortComplex.mk (0 : (0 : C) ⟶ Y.obj) (0 : Y.obj ⟶ 0) comp_zero) rfl rfl).left.homologyIso
   have h₀ : P (ShortComplex.mk (0 : (0 : C) ⟶ Y.obj) (0 : Y.obj ⟶ 0) comp_zero).homology :=
-    P.prop_of_iso e.symm Y.2
+    P.prop_of_iso e.symm Y.property
   have hZ := ShortComplex.isZero_homology_of_isZero_X₂
     (ShortComplex.mk (0 : Y.obj ⟶ 0) (0 : (0 : C) ⟶ Y.obj) comp_zero) (isZero_zero C)
   refine ⟨Y.obj, 0, 0, 0, comp_zero, comp_zero, h₀, P.prop_of_isZero hZ, [Y.obj], [],
     ⟨isoBiprodZero (isZero_zero C)⟩, ⟨Iso.refl _⟩, ?_⟩
   rw [mk_eq_zero_of_isZero_obj P (X := ⟨_, P.prop_of_isZero hZ⟩) hZ,
-    mk_eq_of_iso_prop P e h₀ Y.2]
+    mk_eq_of_iso_prop P e h₀ Y.property]
   simp
 
 /-- For an exact short complex `S`, the complex `X₁ ⊞ X₃ → X₂ → X₁ ⊞ X₃` is exact at `X₂`. -/
@@ -417,7 +417,7 @@ private lemma exact_g_comp_inr_fst_comp_f {S : ShortComplex C} (hS : S.ShortExac
 /-- The relation of a short exact sequence `0 → X₁ → X₂ → X₃ → 0` is realizable, by the exact
 complex `X₂ ⇄ X₁ ⊞ X₃`. -/
 private lemma mem_realizable_of_shortExact (S : ShortComplex C) (hS : S.ShortExact) :
-    (FreeAbelianGroup.of S.X₂ - FreeAbelianGroup.of S.X₁ - FreeAbelianGroup.of S.X₃, 0) ∈
+    (FreeAddCommGroup.of S.X₂ - FreeAddCommGroup.of S.X₁ - FreeAddCommGroup.of S.X₃, 0) ∈
       realizable P := by
   let φ : S.X₂ ⟶ S.X₁ ⊞ S.X₃ := S.g ≫ biprod.inr
   let ψ : S.X₁ ⊞ S.X₃ ⟶ S.X₂ := biprod.fst ≫ S.f
@@ -438,10 +438,10 @@ private lemma mem_realizable_of_shortExact (S : ShortComplex C) (hS : S.ShortExa
   · simp
 
 /-- Every element of the free abelian group on `P` is realizable together with its class. -/
-private lemma mem_realizable_map (w : FreeAbelianGroup P.FullSubcategory) :
-    (FreeAbelianGroup.map (fun Y : P.FullSubcategory => Y.obj) w,
+private lemma mem_realizable_map (w : FreeAddCommGroup P.FullSubcategory) :
+    (FreeAddCommGroup.map (fun Y : P.FullSubcategory => Y.obj) w,
       QuotientAddGroup.mk' (kZeroRelations _) w) ∈ realizable P := by
-  induction w using FreeAbelianGroup.induction_on with
+  induction w using FreeAddCommGroup.induction_on with
   | zero => rw [map_zero, map_zero]; exact (realizable P).zero_mem
   | of Y => exact mem_realizable_of P Y
   | neg Y ih => rw [map_neg, map_neg]; exact (realizable P).neg_mem ih
@@ -465,11 +465,11 @@ theorem map_ι_eq_zero_iff (x : KZero P.FullSubcategory) :
       x = mk _ ⟨_, h₀⟩ - mk _ ⟨_, h₁⟩ := by
   refine ⟨fun hx => ?_, ?_⟩
   · obtain ⟨w, rfl⟩ := QuotientAddGroup.mk'_surjective _ x
-    let ι' := FreeAbelianGroup.map (fun Y : P.FullSubcategory => Y.obj)
+    let ι' := FreeAddCommGroup.map (fun Y : P.FullSubcategory => Y.obj)
     have hmap : (map P.ι).comp (QuotientAddGroup.mk' _) =
         (QuotientAddGroup.mk' (kZeroRelations C)).comp ι' :=
-      FreeAbelianGroup.lift_ext _ _ fun Y => by
-        simp only [AddMonoidHom.comp_apply, ι', FreeAbelianGroup.map_of_apply]
+      FreeAddCommGroup.lift_ext _ _ fun Y => by
+        simp only [AddMonoidHom.comp_apply, ι', FreeAddCommGroup.map_of_apply]
         exact map_mk P.ι Y
     have hw : ι' w ∈ kZeroRelations C := by
       have := DFunLike.congr_fun hmap w

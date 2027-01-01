@@ -79,8 +79,8 @@ statement itself is `AlgebraicGeometry.StandardModel.exists_iso_mapDerivedCatego
 The derived category is the standard model, `CategoryTheory.HasDerivedCategory.standard`, which
 is the model `AlgebraicGeometry.affinePseudoCoherentDerivedSheafHomIso` and
 `Stacks.SheafOfModules.isBoundedBelow_derivedSheafHom` are stated at. The locally small model of
-`StacksFrontier/Homology/DerivedCategory/LocallySmall.lean` is a *global* instance and would displace
-that choice, giving a derived category that is a different type; the import surface is kept
+`StacksFrontier/Homology/DerivedCategory/LocallySmall.lean` is a *global* instance and would
+displace that choice, giving a derived category that is a different type; the import surface is kept
 minimal for that reason, and in particular the quasi-coherence statements of
 `StacksFrontier/AlgebraicGeometry/DerivedTilde/Basic.lean` are not used.
 
@@ -126,7 +126,9 @@ section TensorInstances
 variable {Y : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} Y)
 
 /-- The total complexes of the tensor double complexes of complexes of `𝒪_Y`-modules exist. -/
-private instance hasMapBifunctorSheafTensor :
+private instance hasMapBifunctorSheafTensor
+    [HasSheafify (Opens.grothendieckTopology Y) AddCommGrpCat.{u}]
+    [(Opens.grothendieckTopology Y).WEqualsLocallyBijective AddCommGrpCat.{u}] :
     ∀ K₁ K₂ : HomologicalComplex
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} Rc))
         (ComplexShape.up ℤ),

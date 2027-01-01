@@ -106,7 +106,7 @@ theorem dvd_of_isHomogeneous_dvd_mul_pow {d e m N M : ℕ} {f h : MvPolynomial (
         Associated π (MvPolynomial.X i) ∨ Associated π f := by
       intro i P hd2
       rcases hπ.dvd_mul.mp hd2 with hx | hfp
-      · exact Or.inl (hπ.irreducible.associated_of_dvd (MvPolynomial.X_prime (i := i)).irreducible
+      · exact Or.inl (hπ.irreducible.associated_of_dvd (MvPolynomial.prime_X (i := i)).irreducible
           (hπ.dvd_of_dvd_pow hx))
       · exact Or.inr (hπ.irreducible.associated_of_dvd hirr (hπ.dvd_of_dvd_pow hfp))
     rcases hcase 0 N (hdvd.trans h0) with ha0 | hpf

@@ -60,7 +60,7 @@ section HcompHEq
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (Φ : ∀ {X Y : AlgebraicSpaces B S hS}, (X ⟶ Y) →
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2)
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property)
   (κ : ∀ {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z), Φ g ⋙ Φ f ≅ Φ (f ≫ g))
 
 /-- **The hypothesis `hcomp` of the target square at `r = 𝟙`, for a family heterogeneously equal
@@ -81,7 +81,8 @@ theorem compIso_hom_app_comp_eqToHom_comp_hom_eq_canHom_of_heq
     (hΦ : HEq (@Φ) (@modulePullback B S hS)) (hκ : HEq (@κ) (@modulePullbackCompIso B S hS))
     {R Fs : AlgebraicSpaces B S hS} {c : R ⟶ Fs} {q : Fs ⟶ R}
     {r : R ⟶ R} (hcq : c ≫ q = r)
-    {Zr Qc Zcq : Modules.{u, u} B S hS R.1 R.2} {Zq : Modules.{u, u} B S hS Fs.1 Fs.2}
+    {Zr Qc Zcq : Modules.{u, u} B S hS R.obj R.property}
+    {Zq : Modules.{u, u} B S hS Fs.obj Fs.property}
     {ρq : (Φ q).obj Zr ≅ Zq} {ρc : (Φ c).obj Zq ≅ Qc} {ρr : (Φ r).obj Zr ≅ Zcq}
     {Fq : Qc ⟶ Zcq}
     {τZ : (Φ (c ≫ q)).obj Zr ⟶ (Φ r).obj Zr}

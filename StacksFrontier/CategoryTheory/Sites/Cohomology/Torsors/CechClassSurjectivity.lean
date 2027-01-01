@@ -351,7 +351,7 @@ def cocycleSection (hE : E.sieve₀ ∈ J U) (z : cocycles1 E S.X₁.obj)
     (b : cechCochain E S.X₂.obj 0)
     (hb : cechDifferential E S.X₂.obj 0 b =
       pushCochain E S.f.hom 1 (z : cechCochain E S.X₁.obj 1)) (i : E.I₀) :
-    (cocycleTorsor E S hS hE z b hb).1.presheaf.obj (op (Over.mk (E.f i))) :=
+    (cocycleTorsor E S hS hE z b hb).val.presheaf.obj (op (Over.mk (E.f i))) :=
   ⟨cochainFam E S.X₂.obj b i, by
     have hq := Classical.choose_spec (exists_glued_quotSection E S hE z b hb) i
     have h1 : (quotGlobalSection E S hE z b hb).app (op (Over.mk (E.f i))) ⟨1⟩ =

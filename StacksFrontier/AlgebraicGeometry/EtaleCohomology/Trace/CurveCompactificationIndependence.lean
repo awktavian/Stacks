@@ -48,6 +48,7 @@ variable {k : Type u} [Field k] [PerfectField k] {U Ub V : Scheme.{u}} {pU : U �
   (C : CoverCompactification k pUb jU f)
 
 include C in
+omit [PerfectField k] [IsCurve k pU] [Smooth pU] [IsProper pUb] [IsOpenImmersion jU] in
 /-- **A cover compactification maps finitely to every compactification of the base.** If
 `j' : U ⟶ Ū'` is another open immersion into a proper `k`-scheme over `k`, the morphism
 `f ≫ j'` extends to a finite `f̄' : V̄ ⟶ Ū'` over `k` with `V = V̄ ×_{Ū'} U`. -/
@@ -106,36 +107,36 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {U : B.Scheme} [IsNoetherian U.1] [ConnectedSpace U.1]
-  {k : Type u} [Field k] [Fintype k]
-  (f : U.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
-  [IsCurve k f] [Smooth f] (kbar : Type u) [Field kbar] [Algebra k kbar]
+  {U : B.Scheme} [IsNoetherian U.obj] [ConnectedSpace U.obj]
+  {k : Type u} [Field k]
+  (f : U.obj ⟶ Spec (.of k)) [IsCurve k f] [Smooth f] (kbar : Type u) [Field kbar] [Algebra k kbar]
 
 /-- The tower of levels of `F` is its direct image along the identity. -/
 def LAdicSheaf.padicTowerDirectImageIdIso (F : LAdicSheaf B U ℓ) :
     LAdicSheaf.padicTower B U ℓ F ≅
-      LAdicSheaf.padicTower B U ℓ F ⋙ etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (𝟙 U.1) :=
+      LAdicSheaf.padicTower B U ℓ F ⋙ etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (𝟙 U.obj) :=
   (Functor.rightUnitor _).symm ≪≫
-    Functor.isoWhiskerLeft _ (etaleModuleDirectImageIdIso ℤ_[ℓ] U.1).symm
+    Functor.isoWhiskerLeft _ (etaleModuleDirectImageIdIso ℤ_[ℓ] U.obj).symm
 
+omit [AlgebraicGeometry.IsNoetherian U.obj] in
 /-- **The smooth projective compactification of a smooth connected curve, together with finite
 morphisms to two given compactifications**: a compactification `W` and finite morphisms
 `W ⟶ Ū₁`, `W ⟶ Ū₂` over `k` restricting to the identity of `U`, with `U = W ×_{Ūᵢ} U`. -/
-theorem exists_compactification_finite_finite (j₁ j₂ : CompactificationOf (Over.mk f)) :
+theorem exists_compactification_finite_finite [Finite k] (j₁ j₂ : CompactificationOf (Over.mk f)) :
     ∃ (W : CompactificationOf (Over.mk f)) (φ₁ : W.space ⟶ j₁.space) (φ₂ : W.space ⟶ j₂.space),
       IsFinite φ₁ ∧ IsFinite φ₂ ∧ φ₁ ≫ j₁.toBase = W.toBase ∧ φ₂ ≫ j₂.toBase = W.toBase ∧
-      IsPullback (𝟙 U.1) W.immersion j₁.immersion φ₁ ∧
-      IsPullback (𝟙 U.1) W.immersion j₂.immersion φ₂ := by
+      IsPullback (𝟙 U.obj) W.immersion j₁.immersion φ₁ ∧
+      IsPullback (𝟙 U.obj) W.immersion j₂.immersion φ₂ := by
   have : PerfectField k := inferInstance
   have hj₁ := CompactificationOf.immersion_toBase j₁
-  let C := (nonempty_coverCompactification k f j₁.toBase j₁.immersion hj₁ (𝟙 U.1)).some
+  let C := (nonempty_coverCompactification k f j₁.toBase j₁.immersion hj₁ (𝟙 U.obj)).some
   have hW : C.j ≫ C.q = f := (C.j_comp_q f hj₁).trans (Category.id_comp f)
   let W : CompactificationOf (Over.mk f) :=
     ⟨StructuredArrow.mk (Y := Over.mk C.q)
@@ -144,12 +145,10 @@ theorem exists_compactification_finite_finite (j₁ j₂ : CompactificationOf (O
     (CompactificationOf.immersion_toBase j₂)
   exact ⟨W, C.fb, φ₂, C.isFinite, hφ₂f, C.hq, hφ₂q, C.isPullback.flip, hφ₂pb.flip⟩
 
-variable (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
-
 /-- **`Hⁱ_c(U_k̄, F ⊗ ℚ_ℓ)` through `j₂` is finite dimensional when it is through `j₁`**, for a
 smooth connected curve `U`. -/
 theorem LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology_of_isCurve
-    (j₁ j₂ : CompactificationOf (Over.mk f)) (F : LAdicSheaf B U ℓ) (i : ℤ)
+    [Finite k] (j₁ j₂ : CompactificationOf (Over.mk f)) (F : LAdicSheaf B U ℓ) (i : ℤ)
     [FiniteDimensional ℚ_[ℓ]
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j₁ kbar F i)] :
     FiniteDimensional ℚ_[ℓ]
@@ -158,9 +157,11 @@ theorem LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomolo
   have : FiniteDimensional ℚ_[ℓ]
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f W kbar F i) :=
     LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology_of_integral' B ℓ
-      f W f j₁ (𝟙 U.1) φ₁ hq₁ sq₁ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) i
+      f W f j₁ (𝟙 U.obj) φ₁ hq₁ sq₁ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) i
   exact LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology_of_integral B ℓ
-    f W f j₂ (𝟙 U.1) φ₂ hq₂ sq₂ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) i
+    f W f j₂ (𝟙 U.obj) φ₂ hq₂ sq₂ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) i
+
+variable [Fintype k] (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
 /-- **`Hⁱ_c(U_k̄, F ⊗ ℚ_ℓ)` does not depend on the compactification**, for a smooth connected
 curve `U` over a finite field: the geometric Frobenius endomorphisms through two compactifications
@@ -180,11 +181,11 @@ theorem LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_eq_of_i
   have : FiniteDimensional ℚ_[ℓ]
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f W kbar F i) :=
     LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology_of_integral' B ℓ
-      f W f j₁ (𝟙 U.1) φ₁ hq₁ sq₁ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) i
+      f W f j₁ (𝟙 U.obj) φ₁ hq₁ sq₁ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) i
   rw [LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_eq_of_integral B ℓ f W f j₁
-      (𝟙 U.1) φ₁ hq₁ sq₁ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) p q hcard i,
+      (𝟙 U.obj) φ₁ hq₁ sq₁ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) p q hcard i,
     LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_eq_of_integral B ℓ f W f j₂
-      (𝟙 U.1) φ₂ hq₂ sq₂ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) p q hcard i]
+      (𝟙 U.obj) φ₂ hq₂ sq₂ kbar F F (LAdicSheaf.padicTowerDirectImageIdIso B ℓ F) p q hcard i]
 
 end Stacks.EtaleCohomology
 

@@ -37,11 +37,17 @@ form its consumers take, from the two inputs that are still pending. Nothing is 
 * [Stacks Project, Tag 0DKS](https://stacks.math.columbia.edu/tag/0DKS)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_chartSlice
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -75,7 +81,7 @@ at the standard model. -/
 theorem pseudoCoherentHomotopyColimitApproximation_of_base :
     PseudoCoherentHomotopyColimitApproximation B S hS :=
   fun hZ X hqc hqs K =>
-    isPseudoCoherent_iff_exists_isHomotopyColimitWith B S hS hZ X.1 X.2 hqc hqs K
+    isPseudoCoherent_iff_exists_isHomotopyColimitWith B S hS hZ X.obj X.property hqc hqs K
 
 /-- **Stacks 0DKS, the second assertion, in the shape the proof of Stacks 0DKY takes**
 (unregistered): `AlgebraicGeometry.Space.TensorPerfectRelativelyPerfect` holds. This is the
@@ -87,9 +93,10 @@ theorem tensorPerfectRelativelyPerfect_of_base : TensorPerfectRelativelyPerfect 
   intro X Y f hflat hlfp K M hK hM
   -- The base lemma carries a derived category on each slice of the small étale site of `X`,
   -- used only in its proof; any one will do.
-  let : ∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
+  let : ∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
       HasDerivedCategory.{u + 1}
-        (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.1 X.2).over U)) :=
+        (RingedSite.Modules.{u + 1, u, u}
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U)) :=
     fun _ => HasDerivedCategory.standard _
   exact (isRelativelyPerfect_iff_isPerfectRelativeToCanonical B S hS f hflat hlfp _).1
     (isRelativelyPerfect_derivedTensor B S hS f hflat hlfp

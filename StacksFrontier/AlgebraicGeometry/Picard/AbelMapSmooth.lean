@@ -69,7 +69,8 @@ abbrev universalSectionClass : Stacks.Picard.ofScheme (B.inclusion.obj H.left) :
   Stacks.Picard.schemePullbackClass (baseChangeSection B hX hk f σ hσ H)
     (hH.family (𝟙 _)).picardClass
 
-omit [IsProjectiveVariety k (B.inclusion.map f)] in
+omit [GeometricallyIrreducible (B.inclusion.map f)] [IsProper (B.inclusion.map f)]
+  [IsProjectiveVariety k (B.inclusion.map f)] in
 /-- **The pullback along the section of the class of a family that a point of `H` classifies** is
 the pullback of `universalSectionClass` along that point. -/
 theorem schemePullbackClass_baseChangeSection_family {T : BigFppfOver B (Spec (.of k)) hk}
@@ -122,19 +123,19 @@ private theorem exists_isInvertible_picardMap_eq {T T' : BigFppfOver B (Spec (.o
         (Stacks.RingedSpace.structureIsSheaf (baseChange B hX hk f T').toRingedSpace) L),
       HasFibreEuler B hX hk f T' L (d + 1 - genus (B.inclusion.map f)) ∧
       toPicardFunctorHom B hX hk f T' (Stacks.SheafOfModules.picardClass _ _ L hL) =
-        (R.homEquiv h).1 ∧
+        (R.homEquiv h).val ∧
       picardMap B hX hk f ι (Stacks.SheafOfModules.picardClass _ _ L hL) =
         (hH.family (testMap B hk v)).picardClass := by
   have hOiso := Stacks.PicardFunctor.isIso_baseChangeProj_c_of_isCurve B hX hk f σ hσ
   obtain ⟨L, hL, hcls, -⟩ := exists_isInvertible_of_mem B hX hk f σ hσ hP T' (R.homEquiv h)
   let xn := normalize B hX hk f σ hσ T' (Stacks.SheafOfModules.picardClass _ _ L hL)
-  have hxn : toPicardFunctorHom B hX hk f T' xn = (R.homEquiv h).1 := by
+  have hxn : toPicardFunctorHom B hX hk f T' xn = (R.homEquiv h).val := by
     rw [toPicardFunctorHom_normalize B hX hk f σ hσ hOiso,
       Stacks.PicardFunctor.toPicardFunctorHom_apply, hcls]
   obtain ⟨Ln, hLn, hLnx⟩ := Stacks.SheafOfModules.exists_picardClass_eq _ _ xn
   refine ⟨Ln, hLn, (hP T' Ln hLn).1 ?_, hLnx ▸ hxn, ?_⟩
   · rw [← Stacks.PicardFunctor.toPicardFunctorHom_apply, hLnx, hxn]
-    exact (R.homEquiv h).2
+    exact (R.homEquiv h).property
   rw [hLnx]
   refine eq_of_toPicardFunctorHom_eq_of_normalized B hX hk f σ hσ hOiso T ?_ ?_ ?_
   · rw [Stacks.PicardFunctor.toPicardFunctorHom_apply,
@@ -181,7 +182,7 @@ private theorem exists_hom_of_hilbertFamily_lift {T T' : BigFppfOver B (Spec (.o
     (hL : Stacks.SheafOfModules.IsInvertible (baseChange B hX hk f T').presheaf
       (Stacks.RingedSpace.structureIsSheaf (baseChange B hX hk f T').toRingedSpace) L)
     (hLh : toPicardFunctorHom B hX hk f T' (Stacks.SheafOfModules.picardClass _ _ L hL) =
-      (R.homEquiv h).1)
+      (R.homEquiv h).val)
     (D : Stacks.Hilbert.HilbertFamily (Over.mk (B.inclusion.map f))
       (Over.mk (B.inclusion.map T'.hom)) d)
     (hDc : D.ideal.comap (Stacks.Hilbert.familyBaseChangeMap (Over.mk (B.inclusion.map f))
@@ -211,7 +212,7 @@ private theorem exists_hom_of_hilbertFamily_lift {T T' : BigFppfOver B (Spec (.o
     apply R.homEquiv.injective
     rw [homEquiv_comp_abelMap, htest, Equiv.apply_symm_apply]
     apply Subtype.ext
-    show (toPicardFunctor B hX hk f).app (op T') D.picardClass = (R.homEquiv h).1
+    change (toPicardFunctor B hX hk f).app (op T') D.picardClass = (R.homEquiv h).val
     rw [← hLh, Stacks.PicardFunctor.toPicardFunctorHom_apply,
       Stacks.Hilbert.HilbertFamily.picardClass_eq D hD]
     congr 1
@@ -275,11 +276,11 @@ private theorem exists_lift_abelMap [LocallyOfFiniteType (B.inclusion.map Pd.hom
   have hvh : v ≫ abelMap B hX hk f hP H hH R = ι ≫ h := by
     ext1
     apply B.inclusion.map_injective
-    show hV.fromSpec ≫ γ = Spec.map φ ≫ Spec.map α ≫ hU.fromSpec
+    change hV.fromSpec ≫ γ = Spec.map φ ≫ Spec.map α ≫ hU.fromSpec
     rw [← IsAffineOpen.SpecMap_appLE_fromSpec γ hU hV e, ← hαφ, Spec.map_comp_assoc]
   obtain ⟨Ln, hLn, hχ, hLh, hres⟩ :=
     exists_isInvertible_picardMap_eq B hX hk f σ hσ hP H hH R ι v h hvh (by
-      show Stacks.Picard.schemePullbackClass (hV.isoSpec.inv ≫ V.ι)
+      change Stacks.Picard.schemePullbackClass (hV.isoSpec.inv ≫ V.ι)
         (universalSectionClass B hX hk f σ hσ H hH) = 0
       rw [← Stacks.Picard.schemePullbackClass_comp, hWV]
       exact map_zero (Stacks.Picard.schemePullbackClassHom _))
@@ -287,10 +288,11 @@ private theorem exists_lift_abelMap [LocallyOfFiniteType (B.inclusion.map Pd.hom
   have he := nonempty_divisorSheaf_iso_of_picardMap_eq B hX hk f ι Ln hLn D₀ hres
   have := isNoetherianRing_of_finiteType_sections B hk hU α hα
   have hLn' : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (baseChange B hX hk f T').presheaf (baseChange B hX hk f T').ringCatSheaf.2 Ln :=
+      (baseChange B hX hk f T').presheaf (baseChange B hX hk f T').ringCatSheaf.property Ln :=
     (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp hLn
   have : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (pullback (B.inclusion.map f) q).sheaf.obj (pullback (B.inclusion.map f) q).ringCatSheaf.2
+      (pullback (B.inclusion.map f) q).sheaf.obj (pullback (B.inclusion.map f)
+          q).ringCatSheaf.property
       Ln := hLn'
   obtain ⟨D, hDc, ⟨e'⟩⟩ := exists_hilbertFamily_lift (B.inclusion.map f) φ.hom q hφ hφ2 Ln
     (hvan T' Ln hLn hχ) D₀ he.some
@@ -411,7 +413,7 @@ theorem smooth_abelMap_of_vanishing [LocallyOfFiniteType (B.inclusion.map Pd.hom
     AlgebraicGeometry.Smooth (B.inclusion.map (abelMap B hX hk f hP H hH R).left) := by
   refine smooth_abelMap_of_fibreVanishing B hX hk f σ hσ hP H hH R fun T L hL hχ t => ?_
   have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (baseChange B hX hk f T).presheaf (baseChange B hX hk f T).ringCatSheaf.2 L :=
+      (baseChange B hX hk f T).presheaf (baseChange B hX hk f T).ringCatSheaf.property L :=
     (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp hL
   have : AlgebraicGeometry.SheafOfModules.IsInvertible
       (pullback (B.inclusion.map f) (B.inclusion.map T.hom)).sheaf.obj

@@ -156,9 +156,9 @@ def F.baseChangeEquiv (r : GradedAlgebraPoints B S hS X) (g : X' ⟶ X)
     (T : BigFppfOver B S hS) :
     (r.comap g).F T ≃ {p : (yoneda.obj T ⟶ X') × r.F T // F.point r p.2 = p.1 ≫ g} where
   toFun ξ := ⟨(ξ.1, ⟨ξ.1 ≫ g, ξ.2⟩), rfl⟩
-  invFun w := ⟨w.1.1, cast (congrArg (F.fibre r T) w.2) w.1.2.2⟩
+  invFun w := ⟨w.val.1, cast (congrArg (F.fibre r T) w.property) w.val.2.2⟩
   left_inv _ := rfl
-  right_inv w := Subtype.ext (Prod.ext rfl (F.mk_cast r T w.2 w.1.2.2))
+  right_inv w := Subtype.ext (Prod.ext rfl (F.mk_cast r T w.property w.val.2.2))
 
 /-- **Stacks 085C, the map `r` on a quadruple.** A quadruple `(d, f', ℒ, ψ)` of positive degree
 for `g^*𝒜` goes to the `X'`-point `f'` together with the quadruple `(d, g ∘ f', ℒ, ψ)`
@@ -187,14 +187,14 @@ of `F'(T)` is the `X'`-point that point lies over, so the bijection is compatibl
 morphism `F' → X'` of Tag 084A and the first projection of the fibre product. -/
 theorem F.baseChangeEquiv_fst (r : GradedAlgebraPoints B S hS X) (g : X' ⟶ X)
     (T : BigFppfOver B S hS) (ξ : (r.comap g).F T) :
-    (F.baseChangeEquiv r g T ξ).1.1 = F.point (r.comap g) ξ :=
+    (F.baseChangeEquiv r g T ξ).val.1 = F.point (r.comap g) ξ :=
   rfl
 
 /-- **The bijection is compatible with the morphism to `X`.** The `X`-point underlying the
 second component of the image of a point of `F'(T)` is `g` after the `X'`-point it lies over. -/
 theorem F.point_baseChangeEquiv (r : GradedAlgebraPoints B S hS X) (g : X' ⟶ X)
     (T : BigFppfOver B S hS) (ξ : (r.comap g).F T) :
-    F.point r (F.baseChangeEquiv r g T ξ).1.2 = F.point (r.comap g) ξ ≫ g :=
+    F.point r (F.baseChangeEquiv r g T ξ).val.2 = F.point (r.comap g) ξ ≫ g :=
   rfl
 
 end GradedAlgebraPoints

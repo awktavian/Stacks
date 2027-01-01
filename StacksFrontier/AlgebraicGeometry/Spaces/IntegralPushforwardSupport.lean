@@ -82,8 +82,8 @@ variable {Y X : AlgebraicSpaces B S hS}
 /-- The preimage in the point set of an étale chart of `X` of the point set of a morphism
 `f : Y ⟶ X` with closed range is closed, by continuity of the map induced on point sets. -/
 theorem isClosed_chartPreimage_of_isClosed_range (f : Y ⟶ X)
-    (hc : IsClosed (Set.range (pointsMap B S hS Y.1 f.hom)))
-    (V : SmallEtale B S hS X.1) : IsClosed (chartPreimage B S hS f V) :=
+    (hc : IsClosed (Set.range (pointsMap B S hS Y.obj f.hom)))
+    (V : SmallEtale B S hS X.obj) : IsClosed (chartPreimage B S hS f V) :=
   hc.preimage (continuous_pointsMap B S hS V.obj.hom)
 
 /-- The complement of the preimage of the point set of a representable morphism with closed
@@ -92,15 +92,15 @@ a chart over `V` avoiding that preimage has empty base change along `f`, so it c
 zero section. -/
 theorem compl_chartPreimage_le_largestOpenZeroLocus_of_isClosed_range (f : Y ⟶ X)
     (hr : yoneda.relativelyRepresentable f.hom)
-    (hc : IsClosed (Set.range (pointsMap B S hS Y.1 f.hom)))
-    (G : abelianSheaves.{w} B S hS Y) (V : SmallEtale B S hS X.1)
+    (hc : IsClosed (Set.range (pointsMap B S hS Y.obj f.hom)))
+    (G : abelianSheaves.{w} B S hS Y) (V : SmallEtale B S hS X.obj)
     (σ : ((smallEtaleAbelianPushforward B S hS f hr).obj G).obj.obj (op V)) :
     (⟨(chartPreimage B S hS f V)ᶜ,
           (isClosed_chartPreimage_of_isClosed_range B S hS f hc V).isOpen_compl⟩ :
         TopologicalSpace.Opens _) ≤
-      largestOpenZeroLocus B S hS X.1
+      largestOpenZeroLocus B S hS X.obj
         ((smallEtaleAbelianPushforward B S hS f hr).obj G) V σ := by
-  refine largestOpenZeroLocus_maximal B S hS X.1 _ V σ _ fun W g hg => ?_
+  refine largestOpenZeroLocus_maximal B S hS X.obj _ V σ _ fun W g hg => ?_
   refine smallEtaleAbelianPushforward_restrict_eq_zero B S hS f hr G g ?_ σ
   refine Set.eq_empty_iff_forall_notMem.2 fun y hy => ?_
   exact hg y (chartPreimage_subset_preimage B S hS f g hy)
@@ -116,11 +116,11 @@ chart `V` lies outside the largest open zero locus of that section, hence inside
 of the range. -/
 theorem supportOfSheaf_smallEtaleAbelianPushforward_subset_of_isClosed_range (f : Y ⟶ X)
     (hr : yoneda.relativelyRepresentable f.hom)
-    (hc : IsClosed (Set.range (pointsMap B S hS Y.1 f.hom)))
+    (hc : IsClosed (Set.range (pointsMap B S hS Y.obj f.hom)))
     (G : abelianSheaves.{w} B S hS Y) :
-    supportOfSheaf B S hS X.1 ((smallEtaleAbelianPushforward B S hS f hr).obj G) ⊆
-      Set.range (pointsMap B S hS Y.1 f.hom) := by
-  rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.1 X.property]
+    supportOfSheaf B S hS X.obj ((smallEtaleAbelianPushforward B S hS f hr).obj G) ⊆
+      Set.range (pointsMap B S hS Y.obj f.hom) := by
+  rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.obj X.property]
   simp only [Set.iUnion_subset_iff]
   intro V σ y hy
   obtain ⟨v, hv, rfl⟩ := hy
@@ -133,7 +133,7 @@ morphism is universally closed by Stacks 0415, hence closed on point sets by Sta
 the range is the image of the whole point set. -/
 theorem isClosed_range_pointsMap_of_isIntegralHom (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom) :
-    IsClosed (Set.range (pointsMap B S hS Y.1 f.hom)) := by
+    IsClosed (Set.range (pointsMap B S hS Y.obj f.hom)) := by
   have h := isClosed_of_universallyClosed B S hS X.property f.hom
     (universallyClosed_of_isIntegralHom B S hS Y.property X.property hf)
     Set.univ isClosed_univ
@@ -144,10 +144,10 @@ morphism `f : Y ⟶ X` of algebraic spaces over `S` and an abelian sheaf `G` on 
 site of `Y`, the support of `f_*G` is contained in the image of the point set of `Y`. -/
 theorem supportOfSheaf_smallEtaleAbelianPushforward_subset_of_isIntegralHom (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom) (G : abelianSheaves.{w} B S hS Y) :
-    supportOfSheaf B S hS X.1 ((smallEtaleAbelianPushforward B S hS f
+    supportOfSheaf B S hS X.obj ((smallEtaleAbelianPushforward B S hS f
           ((isIntegralHom_iff_representable B S hS f.hom Y.property X.property).mp hf).1).obj
         G) ⊆
-      Set.range (pointsMap B S hS Y.1 f.hom) :=
+      Set.range (pointsMap B S hS Y.obj f.hom) :=
   supportOfSheaf_smallEtaleAbelianPushforward_subset_of_isClosed_range B S hS f _
     (isClosed_range_pointsMap_of_isIntegralHom B S hS f hf) G
 
@@ -174,11 +174,11 @@ theorem supportOfSheaf_subset_of_essImage_of_isIntegralHom (f : Y ⟶ X)
     (hF : (smallEtaleAbelianPushforward B S hS f
       ((isIntegralHom_iff_representable B S hS f.hom Y.property X.property).mp hf).1).essImage
         F) :
-    supportOfSheaf B S hS X.1 F ⊆ Set.range (pointsMap B S hS Y.1 f.hom) := by
+    supportOfSheaf B S hS X.obj F ⊆ Set.range (pointsMap B S hS Y.obj f.hom) := by
   obtain ⟨G, ⟨e⟩⟩ := hF
   intro x hx
   exact supportOfSheaf_smallEtaleAbelianPushforward_subset_of_isIntegralHom B S hS f hf G
-    (supportOfSheaf_subset_of_isLocallySurjective B S hS X.1 X.property e.hom hx)
+    (supportOfSheaf_subset_of_isLocallySurjective B S hS X.obj X.property e.hom hx)
 
 end AlgebraicGeometry.Space
 

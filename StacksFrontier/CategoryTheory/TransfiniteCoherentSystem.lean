@@ -276,14 +276,14 @@ abbrev segment (α : E) : Type v := {γ : E // γ ≤ α}
 
 /-- The inclusion of one initial segment of `E` into a larger one. -/
 def segmentIncl {β α : E} (h : β ≤ α) : segment E β ⟶ segment E α :=
-  TypeCat.ofHom fun x => ⟨x.1, x.2.trans h⟩
+  TypeCat.ofHom fun x => ⟨x.val, x.property.trans h⟩
 
 omit [WellFoundedLT E] in
 /-- The inclusion `segmentIncl E h` sends an element `x` of the segment at `β` to the same element
 of `E`, viewed in the segment at `α`. -/
 @[simp]
 theorem segmentIncl_apply {β α : E} (h : β ≤ α) (x : segment E β) :
-    (segmentIncl E h) x = ⟨x.1, x.2.trans h⟩ :=
+    (segmentIncl E h) x = ⟨x.val, x.property.trans h⟩ :=
   rfl
 
 omit [WellFoundedLT E] in
@@ -328,8 +328,8 @@ theorem exists_coherentSystem_of_step_nondegenerate :
   · exact Or.inl hαβ
   · refine Or.inr ⟨⟨α, le_rfl⟩, fun x hx => ?_⟩
     rw [hP β α h] at hx
-    have hx1 : x.1 = α := Subtype.ext_iff.1 hx
-    exact absurd (hx1 ▸ x.2) (not_le.2 hβα)
+    have hx1 : x.val = α := Subtype.ext_iff.1 hx
+    exact absurd (hx1 ▸ x.property) (not_le.2 hβα)
 
 end NonDegenerate
 

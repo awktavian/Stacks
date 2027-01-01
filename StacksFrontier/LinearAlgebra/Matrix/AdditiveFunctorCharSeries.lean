@@ -489,7 +489,7 @@ theorem det_blockDiagonal'_eq_prod {S : Type*} [CommRing S] {m' : J → Type*}
   refine Finset.prod_congr rfl fun j _ => ?_
   let e : m' j ≃ {a : Σ j, m' j // a.1 = j} :=
     { toFun := fun x => ⟨⟨j, x⟩, rfl⟩
-      invFun := fun a => cast (congrArg m' a.2) a.1.2
+      invFun := fun a => cast (congrArg m' a.property) a.val.2
       left_inv := fun _ => rfl
       right_inv := fun ⟨⟨j', y⟩, h⟩ => by subst h; rfl }
   rw [← Matrix.det_submatrix_equiv_self e]

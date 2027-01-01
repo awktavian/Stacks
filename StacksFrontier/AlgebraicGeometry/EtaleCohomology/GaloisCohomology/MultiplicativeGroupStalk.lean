@@ -137,7 +137,7 @@ def sepClosureFiberEval (U : SmallEtale B (Spec (.of K)) hK)
     (q : (sepClosureFiber B (Spec (.of K)) hK sbar).obj U) :
     Γ((SmallEtale.toScheme B (Spec (.of K)) hK).obj U, ⊤) ⟶
       CommRingCat.of ↥(GeometricPoint.separableClosure sbar) :=
-  q.1.appTop ≫ (Scheme.ΓSpecIso _).hom
+  q.val.appTop ≫ (Scheme.ΓSpecIso _).hom
 
 /-- Evaluation at a lift of the separable-closure point is compatible with restriction along a
 morphism of the small étale site. -/
@@ -147,9 +147,9 @@ theorem sepClosureFiberEval_map {U V : SmallEtale B (Spec (.of K)) hK} (f : U �
         sepClosureFiberEval B K hK sbar U q =
       sepClosureFiberEval B K hK sbar V
         ((sepClosureFiber B (Spec (.of K)) hK sbar).map f q) := by
-  show ((SmallEtale.toScheme B (Spec (.of K)) hK).map f).appTop ≫
-      (q.1.appTop ≫ (Scheme.ΓSpecIso _).hom) =
-    (q.1 ≫ (SmallEtale.toScheme B (Spec (.of K)) hK).map f).appTop ≫ (Scheme.ΓSpecIso _).hom
+  change ((SmallEtale.toScheme B (Spec (.of K)) hK).map f).appTop ≫
+      (q.val.appTop ≫ (Scheme.ΓSpecIso _).hom) =
+    (q.val ≫ (SmallEtale.toScheme B (Spec (.of K)) hK).map f).appTop ≫ (Scheme.ΓSpecIso _).hom
   rw [Scheme.Hom.comp_appTop, Category.assoc]
 
 /-- Evaluating a global function at a lift of the geometric point: the lift factors through
@@ -294,9 +294,9 @@ theorem sepClosureFiberEval_sepClosureFiberSmul (σ : GeometricPoint.absoluteGal
     sepClosureFiberEval B K hK sbar U
         (sepClosureFiberSmul B (Spec (.of K)) hK sbar σ q) =
       sepClosureFiberEval B K hK sbar U q ≫ CommRingCat.ofHom σ.toAlgHom.toRingHom := by
-  show (Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ q.1).appTop ≫
+  change (Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ q.val).appTop ≫
       (Scheme.ΓSpecIso _).hom =
-    (q.1.appTop ≫ (Scheme.ΓSpecIso _).hom) ≫ CommRingCat.ofHom σ.toAlgHom.toRingHom
+    (q.val.appTop ≫ (Scheme.ΓSpecIso _).hom) ≫ CommRingCat.ofHom σ.toAlgHom.toRingHom
   rw [Scheme.Hom.comp_appTop, Category.assoc, Category.assoc, Scheme.ΓSpecIso_naturality]
 
 /-- Germ evaluation at a Galois translate of a lift of the geometric point is germ evaluation
@@ -469,7 +469,7 @@ theorem exists_refinement_appTop_eq_zero (U : SmallEtale B (Spec (.of K)) hK)
   have hfj : (SmallEtale.toScheme B (Spec (.of K)) hK).map f = j := rfl
   have hq2 : g ≫ B.inclusion.map V.obj.hom = GeometricPoint.sepClosureOver sbar := by
     rw [hVhom, ← Category.assoc, ← hgy]
-    exact yq.2
+    exact yq.property
   let q' : (sepClosureFiber B (Spec (.of K)) hK sbar).obj V := ⟨g, hq2⟩
   set ψ := Spec.preimage g with hψ
   have hgψ : Spec.map ψ = g := Spec.map_preimage g
@@ -485,7 +485,7 @@ theorem exists_refinement_appTop_eq_zero (U : SmallEtale B (Spec (.of K)) hK)
   refine ⟨V, f, geometricPointFiberSepClosureEquiv B K hK sbar V q', ?_, ?_⟩
   · rw [geometricPointFiberSepClosureEquiv_map, ← hpy]
     refine congrArg _ (Subtype.ext ?_)
-    show g ≫ (SmallEtale.toScheme B (Spec (.of K)) hK).map f = yq.1
+    change g ≫ (SmallEtale.toScheme B (Spec (.of K)) hK).map f = yq.val
     rw [hfj, hgy]
   · have h1 : ψ.hom ((Scheme.ΓSpecIso (CommRingCat.of E)).hom.hom
         (j.appTop.hom y)) = 0 := by

@@ -64,7 +64,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 universe u
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjTwistComparison
 
@@ -112,7 +111,7 @@ theorem sectionsMap_comp (U : Opens (ProjectiveSpectrum.top 𝒜))
     sectionsMap (ψ.comp φ) hψφ n U a
       = sectionsMap ψ hψ n (U.comap (ProjectiveSpectrum.comap φ hφ))
           (sectionsMap φ hφ n U a) :=
-  Subtype.ext (funext fun y => fibreMap_comp φ hφ ψ hψ hψφ y.1 _)
+  Subtype.ext (funext fun y => fibreMap_comp φ hφ ψ hψ hψφ y.val _)
 
 /-- `sectionsMap` of a composite, as an equality of functions. -/
 theorem sectionsMap_comp' (U : Opens (ProjectiveSpectrum.top 𝒜)) :
@@ -186,12 +185,12 @@ theorem sectionsMap_apply_eq_comp (hχ : 𝒞₊ ≤ 𝒜₊.map χ) (hcomp : χ
     (U : Opens (ProjectiveSpectrum.top 𝒜))
     (a : moduleSections 𝒜 (twistGrading (S := A) 𝒜 n) U)
     (y : U.comap (ProjectiveSpectrum.comap χ hχ)) :
-    (sectionsMap χ hχ n U a).1 y
+    (sectionsMap χ hχ n U a).val y
       = (sectionsMap ψ hψ n (U.comap (ProjectiveSpectrum.comap φ hφ))
-          (sectionsMap φ hφ n U a)).1
-          ⟨y.1, mem_comap_comap_of_eq_comp φ hφ ψ hψ hχ hcomp y.2⟩ := by
+          (sectionsMap φ hφ n U a)).val
+          ⟨y.val, mem_comap_comap_of_eq_comp φ hφ ψ hψ hχ hcomp y.property⟩ := by
   subst hcomp
-  exact fibreMap_comp φ hφ ψ hψ hχ y.1 _
+  exact fibreMap_comp φ hφ ψ hψ hχ y.val _
 
 end EqComp
 

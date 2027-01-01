@@ -146,7 +146,7 @@ theorem isInvertible_reflexivePower_restrict (hV : IsIntegral V.toScheme)
     ∀ n : ℕ, SheafOfModules.IsInvertible V.toScheme.sheaf.obj V.toScheme.ringCatSheaf.property
       (Scheme.Modules.restrict (reflexivePower F n).obj.obj V.ι)
   | 0 =>
-    have : Stacks.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.2
+    have : Stacks.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.property
         (Scheme.Modules.restrict (unitModule X) V.ι) :=
       Stacks.SheafOfModules.isInvertible_of_iso _ _
         (Scheme.Modules.restrictUnitIso V.ι).symm

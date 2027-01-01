@@ -37,6 +37,9 @@ the fibre viewed over `Spec κ(t)`.
 * [Stacks Project, Tag 04SG](https://stacks.math.columbia.edu/tag/04SG)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -63,8 +66,8 @@ def fibreOverPoint (A : CoherentObject D) (t : A.testScheme) :
 
 /-- **The modules on the fibre over `S` and over `Spec κ(t)` are the same.** -/
 def fibreModulesEquivalence (A : CoherentObject D) (t : A.testScheme) :
-    Modules.{u, u} B S hS (A.fibreSpace t).1 (A.fibreSpace t).2 ≌
-      Modules.{u, u} B _ _ (A.fibreOverPoint t).1 (A.fibreOverPoint t).2 :=
+    Modules.{u, u} B S hS (A.fibreSpace t).obj (A.fibreSpace t).property ≌
+      Modules.{u, u} B _ _ (A.fibreOverPoint t).obj (A.fibreOverPoint t).property :=
   smallerBaseModulesEquivalence.{u, u} B _ S _ hS (A.pointSchemeHom' t) (A.fibreSpace t)
     (D.projection (A.pointTest t)).hom
 
@@ -81,22 +84,22 @@ theorem fibreFieldHom_eq_smallerBaseRingHom (A : CoherentObject D) (t : A.testSc
 `(T, 𝓕)` of `Coh_{X/B}`, a point `t ∈ T` and `n ∈ ℤ`, `χ(X_t, 𝓕_t ⊗ L_t^{⊗ n})` is the
 alternating sum of the `κ(t)`-dimensions of the cohomology over the base `Spec κ(t)` of the
 corresponding module on the fibre `X_t` viewed as an algebraic space over `Spec κ(t)`. -/
-theorem twistedEuler_eq_finsum_fibreOverPoint (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem twistedEuler_eq_finsum_fibreOverPoint (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (A : CoherentObject D) (t : A.testScheme) (n : ℤ) :
     twistedEuler L A t n =
       ∑ᶠ i : ℕ, (-1 : ℤ) ^ i * (Module.finrank (A.testScheme.residueField t)
-        (cohomologyOverBase.{u, u + 1} (A.testScheme.residueField t) B _ (A.fibreOverPoint t).1
-          (A.fibreOverPoint t).2
+        (cohomologyOverBase.{u, u + 1} (A.testScheme.residueField t) B _ (A.fibreOverPoint t).obj
+          (A.fibreOverPoint t).property
           (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u + 1}
             ((A.fibreModulesEquivalence t).functor.obj
               (((Stacks.SheafOfModules.Tensor.sheafTensor
-                (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj
+                (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj
                   (A.fibreModule t)).obj
                 ((modulePullback B S hS (baseChangeProjection D.f (A.pointTest t))).obj
-                  (invertibleTensorPower B S hS D.X.1 D.X.2 L n))))) i) : ℤ) :=
+                  (invertibleTensorPower B S hS D.X.obj D.X.property L n))))) i) : ℤ) :=
   eulerCharacteristicAlong_eq_finsum_spaceOverSmallerBase B S hS (A.fibreSpace t)
     (A.testScheme.residueField t) _ (A.pointSchemeHom' t) (D.projection (A.pointTest t)).hom _
 

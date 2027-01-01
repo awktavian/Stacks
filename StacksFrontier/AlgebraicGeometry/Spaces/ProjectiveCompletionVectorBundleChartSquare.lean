@@ -48,8 +48,8 @@ attribute [local instance] HasBinaryBiproducts.of_hasBinaryProducts
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
       (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E)]
 
@@ -60,33 +60,36 @@ abbrev projectiveCompletionAffinePartToVectorBundle' :
   projectiveCompletionAffinePartToVectorBundle E hr
     (isIso_modulePullback_projectiveCompletionAffinePartHom_projectiveCompletionSectionHom E hr)
 
-variable {V : SmallEtale B S hS X.1} (m : V ⟶ bundleBaseChart X) [IsAffine (chartScheme V)]
+variable {V : SmallEtale B S hS X.obj} (m : V ⟶ bundleBaseChart X) [IsAffine (chartScheme V)]
 
 /-- The object `A = U ×_P P_V = U ×_X V` of the site, over a chart `V` with a morphism `m` to the
 presenting chart. -/
 abbrev projectiveCompletionAffinePartOverChart : BigFppfOver B S hS :=
-  @splitEpiComplementChart B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @splitEpiComplementChart B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite V m
 
 /-- The morphism `A ⟶ U`. -/
 abbrev projectiveCompletionAffinePartOverChartToAffinePart :
     yoneda.obj (projectiveCompletionAffinePartOverChart E hr m) ⟶
-      (projectiveCompletionAffinePart E hr).1 :=
-  @splitEpiComplementChartToComplement B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+      (projectiveCompletionAffinePart E hr).obj :=
+  @splitEpiComplementChartToComplement B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite V m
 
 /-- The morphism `A ⟶ P_V ⟶ V`. -/
 abbrev projectiveCompletionAffinePartOverChartToChart :
     projectiveCompletionAffinePartOverChart E hr m ⟶ V.obj.left :=
-  @splitEpiComplementChartHom B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @splitEpiComplementChartHom B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite V m ≫
-    (@projectiveBundleChartFamily B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+    (@projectiveBundleChartFamily B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
       (isFiniteLocallyFreeOnSite_addUnit hr)).siteToChart V
 
 omit [IsAffine (chartScheme V)] in
@@ -158,7 +161,7 @@ omit [IsAffine (chartScheme V)] in
 free**: the family of such charts over the presenting chart covers `X`
 (`AlgebraicGeometry.Space.exists_affine_free_chart_family`). -/
 theorem isIso_projectiveCompletionAffinePartToVectorBundle_of_forall_chart
-    (H : ∀ (V : SmallEtale B S hS X.1) (m : V ⟶ bundleBaseChart X) [IsAffine (chartScheme V)]
+    (H : ∀ (V : SmallEtale B S hS X.obj) (m : V ⟶ bundleBaseChart X) [IsAffine (chartScheme V)]
       (n : Type u) [Finite n]
       (_ : (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E).over V ≅
         SheafOfModules.free (R := (structureRingSheaf B S hS X).over V) n),

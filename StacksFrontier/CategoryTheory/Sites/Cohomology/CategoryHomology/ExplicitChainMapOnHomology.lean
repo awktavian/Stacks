@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.CanonicalMapAsDeltaFunctorMorphism
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.CategoryTheory.Abelian.FunctorCategory
 
 /-! # The explicit chain map induces the canonical map on homology
 

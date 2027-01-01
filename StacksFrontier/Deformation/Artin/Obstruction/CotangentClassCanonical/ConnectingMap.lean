@@ -178,6 +178,9 @@ public theorem twoTermToSingle_comp_singleδ {Sq : ShortComplex (ModuleCat.{u} A
       HomologicalComplex.comp_f]
     simp [CochainComplex.singleFunctors, CochainComplex.singleFunctor, single_map_f_self,
       singleObjXSelf, singleObjXIsoOfEq]
+    -- what is left is `𝟙 _ ≫ a ≫ 𝟙 _ ≫ 𝟙 _ = a ≫ 𝟙 _`, with identities of the terms of single
+    -- complexes, which are the modules themselves only after unfolding `single`
+    rfl
   have hd : ∀ k : ℤ, (ComplexShape.up ℤ).Rel k 0 →
       (CochainComplex.twist φ).d k 0 ≫ φ₀ = 0 := by
     intro k hk

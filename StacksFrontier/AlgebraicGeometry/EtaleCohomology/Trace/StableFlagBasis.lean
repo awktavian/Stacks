@@ -116,17 +116,18 @@ public theorem exists_isGradedUpper_irreducible_blocks :
         rw [(Submodule.mem_bot K).mp hv]
         exact Submodule.zero_mem _⟩
       (fun s B =>
-        let h := exists_linearIndepOn_extension B.2.1 (B.2.2.1.trans (hVle s))
+        let h := exists_linearIndepOn_extension B.property.1 (B.property.2.1.trans (hVle s))
         ⟨h.choose, h.choose_spec.2.2.2, h.choose_spec.1, by
           simpa only [Set.image_id] using h.choose_spec.2.2.1⟩) s
-  let B : ℕ → Set (Fin r → K) := fun s => (Bsub s).1
+  let B : ℕ → Set (Fin r → K) := fun s => (Bsub s).val
   have hBsucc : ∀ s, B s ⊆ B (s + 1) := fun s =>
-    (exists_linearIndepOn_extension (Bsub s).2.1 ((Bsub s).2.2.1.trans (hVle s))).choose_spec.2.1
+    (exists_linearIndepOn_extension (Bsub s).property.1
+        ((Bsub s).property.2.1.trans (hVle s))).choose_spec.2.1
   have hBmono : Monotone B := monotone_nat_of_le_succ hBsucc
   have hBspan : ∀ s, Submodule.span K (B s) = V s := fun s =>
-    le_antisymm (Submodule.span_le.mpr (Bsub s).2.2.1) (fun v hv => (Bsub s).2.2.2 hv)
+    le_antisymm (Submodule.span_le.mpr (Bsub s).property.2.1) (fun v hv => (Bsub s).property.2.2 hv)
   set T := B r with hT_def
-  have hTli : LinearIndependent K ((↑) : T → Fin r → K) := (Bsub r).2.1
+  have hTli : LinearIndependent K ((↑) : T → Fin r → K) := (Bsub r).property.1
   have hTsp : ⊤ ≤ Submodule.span K (Set.range ((↑) : T → Fin r → K)) := by
     rw [Subtype.range_coe, hT_def, hBspan, hVtop]
   let b0 : Basis T K (Fin r → K) := Basis.mk hTli hTsp
@@ -138,7 +139,7 @@ public theorem exists_isGradedUpper_irreducible_blocks :
   let b : Basis (Fin r) K (Fin r → K) := b0.reindex e
   have hb : ∀ i, b i = ((e.symm i : T) : Fin r → K) := fun i => by
     simp only [b, Basis.reindex_apply, b0, Basis.mk_apply]
-  have hbr : ∀ i, b i ∈ B r := fun i => by rw [hb]; exact (e.symm i).2
+  have hbr : ∀ i, b i ∈ B r := fun i => by rw [hb]; exact (e.symm i).property
   have hex : ∀ i, ∃ s, b i ∈ B s := fun i => ⟨r, hbr i⟩
   let dn : Fin r → ℕ := fun i => Nat.find (hex i)
   have hdn : ∀ i s, b i ∈ B s ↔ dn i ≤ s := fun i s =>

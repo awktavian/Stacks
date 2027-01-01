@@ -63,19 +63,23 @@ by `s_eq_add_sectionSub`, and it is the only such morphism by `sectionSub_unique
 def sectionSub : S.X₃ ⟶ S.X₁ := (σ'.s - σ.s) ≫ σ.r
 
 /-- The morphism `g : X₃ ⟶ X₁` by which the retractions of two splittings differ;
-`σ'.r = σ.r + g_ ≫ g` by `r_eq_add_retractionSub`, and it is the only such morphism by
+`σ'.r = σ.r + S.g ≫ g` by `r_eq_add_retractionSub`, and it is the only such morphism by
 `retractionSub_unique`. -/
 def retractionSub : S.X₃ ⟶ S.X₁ := σ.s ≫ (σ'.r - σ.r)
 
+/-- The section of `σ'` is the section of `σ` corrected by `sectionSub σ σ'`. -/
 lemma s_eq_add_sectionSub : σ'.s = σ.s + sectionSub σ σ' ≫ S.f := by
   simp [sectionSub, σ.r_f, Preadditive.sub_comp, Preadditive.comp_sub]
 
+/-- The retraction of `σ'` is the retraction of `σ` corrected by `retractionSub σ σ'`. -/
 lemma r_eq_add_retractionSub : σ'.r = σ.r + S.g ≫ retractionSub σ σ' := by
   simp [retractionSub, σ.g_s_assoc, Preadditive.sub_comp, Preadditive.comp_sub, σ'.f_r]
 
+/-- `sectionSub σ σ'` is the only morphism `h` with `σ'.s = σ.s + h ≫ S.f`. -/
 lemma sectionSub_unique (h : S.X₃ ⟶ S.X₁) (hh : σ'.s = σ.s + h ≫ S.f) : h = sectionSub σ σ' := by
   rw [sectionSub, hh, add_sub_cancel_left, assoc, σ.f_r, comp_id]
 
+/-- `retractionSub σ σ'` is the only morphism `g` with `σ'.r = σ.r + S.g ≫ g`. -/
 lemma retractionSub_unique (g : S.X₃ ⟶ S.X₁) (hg : σ'.r = σ.r + S.g ≫ g) :
     g = retractionSub σ σ' := by
   rw [retractionSub, hg, add_sub_cancel_left, ← assoc, σ.s_g, id_comp]
@@ -113,14 +117,11 @@ def retractionSubHom (n : ℤ) : S.X₃.X n ⟶ S.X₁.X n := retractionSub (σ 
 lemma retractionSubHom_eq_neg (n : ℤ) : retractionSubHom S σ σ' n = -sectionSubHom S σ σ' n :=
   retractionSub_eq_neg_sectionSub _ _
 
-set_option allowUnsafeReducibility true in
-attribute [local instance_reducible] HomologicalComplex.eval in
-attribute [local reducible] ShortComplex.map in
 /-- The two connecting cochains of 011J differ by `δ` of the degree-`0` cochain built from the
 `hⁿ`. This is the whole computational content of 011L(2); everything after it is bookkeeping
 about the shift. -/
 lemma cocycleOfDegreewiseSplit_sub :
-    (cocycleOfDegreewiseSplit S σ').1 - (cocycleOfDegreewiseSplit S σ).1
+    (cocycleOfDegreewiseSplit S σ').val - (cocycleOfDegreewiseSplit S σ).val
       = δ 0 1 (Cochain.ofHoms (sectionSubHom S σ σ')) := by
   ext p q hpq
   obtain rfl : q = p + 1 := by lia
@@ -130,27 +131,21 @@ lemma cocycleOfDegreewiseSplit_sub :
   have hs := fun n => s_eq_add_sectionSub (σ n) (σ' n)
   have hr := fun n => r_eq_add_retractionSub (σ n) (σ' n)
   have hneg := fun n => retractionSub_eq_neg_sectionSub (σ n) (σ' n)
-  -- put the splitting identities and the goal into the same spelling of `S.Xₖ.X n`
-  simp only [HomologicalComplex.eval_map]
-    at hsg hfr hz hs hr ⊢
-  have hsg' : ∀ (n : ℤ) {X : C} (u : S.X₃.X n ⟶ X), (σ n).s ≫ S.g.f n ≫ u = u := by
-    intro n _ u; rw [← Category.assoc, hsg n, Category.id_comp]
-  have hz' : ∀ (n : ℤ) {X : C} (u : S.X₃.X n ⟶ X), S.f.f n ≫ S.g.f n ≫ u = 0 := by
-    intro n _ u; rw [← Category.assoc, hz n, zero_comp]
+  -- put the splitting identities into the spelling `S.Xₖ.X n` of the goal
+  dsimp at hsg hfr hz hs hr
   rw [δ_v 0 1 (by lia) _ p (p + 1) rfl p (p + 1) (by lia) rfl]
-  simp only [sectionSubHom, Cochain.ofHoms_v, Cochain.sub_v, cocycleOfDegreewiseSplit,
-    Cocycle.mk_coe, Cochain.mk_v, hs, hr, hneg, Preadditive.add_comp, Preadditive.comp_add,
-    Preadditive.comp_neg, Category.assoc, S.f.comm_assoc, ← S.g.comm_assoc, hfr, hsg', hz',
-    comp_zero, Int.negOnePow_one, Units.neg_smul, one_smul, add_zero]
-  -- the identity left by `hfr` sits at `(eval C (up ℤ) (p+1)).obj S.X₁`, not at the spelling
-  -- `S.X₁.X (p+1)` that `S.X₁.d p (p+1)` lands in, so `comp_id` cannot fire until `eval` unfolds
-  dsimp only [HomologicalComplex.eval]
-  rw [Category.comp_id]
+  dsimp [cocycleOfDegreewiseSplit]
+  simp only [Cochain.ofHoms_v, sectionSubHom, hs, hr, hneg, Preadditive.add_comp,
+    Preadditive.comp_add, Preadditive.comp_neg, Category.assoc, S.f.comm_assoc, ← S.g.comm_assoc,
+    hfr, reassoc_of% hsg, reassoc_of% hz, zero_comp, comp_zero, Category.comp_id, add_zero,
+    Units.neg_smul, one_smul]
   abel
 
+/-- The cochain of the morphism `homOfDegreewiseSplit S τ` is the right shift of the cocycle
+`cocycleOfDegreewiseSplit S τ`. -/
 lemma ofHom_homOfDegreewiseSplit (τ : ∀ n, (S.map (eval C (up ℤ) n)).Splitting) :
     Cochain.ofHom (homOfDegreewiseSplit S τ)
-      = (cocycleOfDegreewiseSplit S τ).1.rightShift 1 0 (zero_add 1) := by
+      = (cocycleOfDegreewiseSplit S τ).val.rightShift 1 0 (zero_add 1) := by
   simp [homOfDegreewiseSplit]
 
 /-- **Stacks 011L**, part (2): the family `gⁿ` is a homotopy between the two connecting morphisms
@@ -178,19 +173,6 @@ end
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/- The statement below mixes two spellings of the same objects, and without these the two sides
-never unify: `Functor.shiftIso`, `homologyFunctor` and `Functor.shift` stand between
-`H^i(S.X₁⟦1⟧)` and the shifted homology functor, while `eval` and `ShortComplex.map` stand
-between `(S.map (eval _ n)).X₃` — the type of the splitting's own fields — and `S.X₃.X n`.
-Together they replace the two `set_option backward.*` that Mathlib carries on the analogous
-declarations in this file. `ShortComplex.map` needs full `reducible` rather than
-`implicit_reducible`, because it has to be visible to `simp`'s term indexing and not merely to
-unification. `eval` needs `allowUnsafeReducibility`: Mathlib marks it `@[implicit_reducible]`,
-and raising that to `instance_reducible` counts as an unsafe change of status. -/
-attribute [local implicit_reducible] Functor.shiftIso homologyFunctor Functor.shift in
-set_option allowUnsafeReducibility true in
-attribute [local instance_reducible] HomologicalComplex.eval in
-attribute [local reducible] ShortComplex.map in
 /-- **Stacks 011K.** The morphism `δ : C^• → A[1]^•` attached to a degreewise split short exact
 sequence induces on cohomology exactly the connecting map of the long exact sequence of 0117,
 under the identification `H^i(A[1]^•) = H^{i+1}(A^•)` of tag 011H.
@@ -209,7 +191,8 @@ theorem homologyMap_homOfDegreewiseSplit (S : ShortComplex (CochainComplex C ℤ
   have hnextj : (up ℤ).next j = j + 1 := by simp
   -- The splitting identities, read at `S.Xₖ.X n` rather than at `(S.map (eval _ n)).Xₖ`.
   have hs : (σ i).s ≫ S.g.f i = 𝟙 (S.X₃.X i) := (σ i).s_g
-  have hr : (σ j).r ≫ S.f.f j = 𝟙 (S.X₂.X j) - S.g.f j ≫ (σ j).s := (σ j).r_f
+  have hr := (σ j).r_f
+  dsimp at hr
   -- We chase the tautological cycle of `S.X₃` in degree `i`, which is `iCycles` itself.
   have hlift : S.X₃.liftCycles (S.X₃.iCycles i) j hnext (by simp) = 𝟙 _ := by
     rw [← cancel_mono (S.X₃.iCycles i)]; simp
@@ -224,8 +207,7 @@ theorem homologyMap_homOfDegreewiseSplit (S : ShortComplex (CochainComplex C ℤ
       ← S.g.comm_assoc]
     simp only [Preadditive.comp_sub]
     rw [reassoc_of% hs]
-    -- `eval` is only `instance_reducible` above, so `simp` needs it named to reach `iCycles_d`.
-    simp [eval]
+    simp
   -- So `δ_eq` evaluates the connecting map on that cycle.
   have hδ := hS.δ_eq i j hij (S.X₃.iCycles i) (by simp)
     (S.X₃.iCycles i ≫ (σ i).s) hx₂
@@ -240,7 +222,6 @@ theorem homologyMap_homOfDegreewiseSplit (S : ShortComplex (CochainComplex C ℤ
   simp only [Category.assoc, Iso.inv_hom_id_app]
   -- What is left is that the two cocycles of `S.X₁` agree.
   obtain rfl : j = i + 1 := hij.symm
-  simp [homOfDegreewiseSplit_f, cocycleOfDegreewiseSplit, Functor.shift,
-    Functor.ShiftSequence.sequence, homologyFunctor]
+  simp [cocycleOfDegreewiseSplit, homologyFunctor_shift]
 
 end CochainComplex

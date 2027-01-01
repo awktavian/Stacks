@@ -256,10 +256,10 @@ the sheafification is the counit of
 noncomputable def restrictToChartIsoPushforward (G : Modules.{u, u} B S hS X hX) :
     restrictToChart B S hS hX G U ≅
       (SheafOfModules.pushforward.{u} (chartRestrictionSheafHom B S hS hX U)).obj G :=
-  (PresheafOfModules.sheafification (𝟙 (chartScheme U).ringCatSheaf.obj)).mapIso
+  (PresheafOfModules.sheafification.{u} (𝟙 (chartScheme U).ringCatSheaf.obj)).mapIso
       ((PresheafOfModules.pushforward (chartOpensRestrictionRingHom B S hS hX U)).mapIso
         ((SheafOfModules.forget _).mapIso (SheafOfModules.uliftForPresentationSelfIso G))) ≪≫
-    (asIso (PresheafOfModules.sheafificationAdjunction
+    (asIso (PresheafOfModules.sheafificationAdjunction.{u}
       (𝟙 (chartScheme U).ringCatSheaf.obj)).counit).app
       ((SheafOfModules.pushforward.{u} (chartRestrictionSheafHom B S hS hX U)).obj G)
 

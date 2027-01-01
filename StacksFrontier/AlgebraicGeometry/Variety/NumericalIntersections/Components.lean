@@ -103,8 +103,8 @@ public theorem topologicalKrullDim_subscheme_le_of_topDimIntegralSubscheme {X Z 
     (hd : topologicalKrullDim Z = (d : WithBot ℕ∞))
     (W : TopDimIntegralSubscheme
       ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z))) :
-    topologicalKrullDim W.1.subscheme ≤ (d : WithBot ℕ∞) := by
-  exact le_of_eq (W.2.2.2.trans (topologicalKrullDim_supp_pushforward_unitModule i hd))
+    topologicalKrullDim W.val.subscheme ≤ (d : WithBot ℕ∞) := by
+  exact le_of_eq (W.property.2.2.trans (topologicalKrullDim_supp_pushforward_unitModule i hd))
 
 /-- **[Stacks, Tag 0BES].**  Let `k` be a field, let `X` be proper over `k`, let `i : Z ⟶ X` be
 a closed subscheme of dimension `d` and let `𝓛_1, …, 𝓛_d` be invertible `𝒪_X`-modules.  Writing
@@ -118,13 +118,13 @@ of the top-dimensional irreducible components"]
 public theorem intersectionNumber_eq_sum_topDimComponents (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z = (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
     intersectionNumber k f i d hd.le L =
       ∑ᶠ W : TopDimIntegralSubscheme
           ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)),
         Stacks.Chow.sheafMultiplicity
             ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) W.genericPt *
-          intersectionNumber k f W.1.subschemeι d
+          intersectionNumber k f W.val.subschemeι d
             (topologicalKrullDim_subscheme_le_of_topDimIntegralSubscheme i hd W) L := by
   classical
   have hln : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
@@ -201,7 +201,7 @@ public theorem intersectionNumber_eq_sum_topDimComponents (k : Type u) [Field k]
   -- Compare the two sides of the tag, after casting to `ℚ`.
   have hcomp : ∀ W : TopDimIntegralSubscheme
       ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)),
-      ((intersectionNumber k f W.1.subschemeι d
+      ((intersectionNumber k f W.val.subschemeι d
           (topologicalKrullDim_subscheme_le_of_topDimIntegralSubscheme i hd W) L : ℤ) : ℚ) =
         ∑ T : Finset (Fin d), (-1 : ℚ) ^ (d - T.card) *
           (componentTwistEulerCharacteristic k f L W
@@ -215,7 +215,7 @@ public theorem intersectionNumber_eq_sum_topDimComponents (k : Type u) [Field k]
           ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)),
         Stacks.Chow.sheafMultiplicity
             ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) W.genericPt *
-          intersectionNumber k f W.1.subschemeι d
+          intersectionNumber k f W.val.subschemeι d
             (topologicalKrullDim_subscheme_le_of_topDimIntegralSubscheme i hd W) L : ℤ) : ℚ) := by
     rw [finsum_eq_sum_of_fintype, intersectionNumber_eq_sum_eulerCharacteristic]
     push_cast

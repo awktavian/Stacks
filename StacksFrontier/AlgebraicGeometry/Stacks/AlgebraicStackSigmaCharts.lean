@@ -99,42 +99,42 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The coproduct of a family of objects of the big fppf category of `S`, when the big fppf site
 contains the coproduct of the underlying schemes. -/
 def sigmaOver {ι : Type u} (W : ι → BigFppfOver B S hS)
-    (hW : B.Contains (∐ fun i => (W i).left.1)) : BigFppfOver B S hS :=
+    (hW : B.Contains (∐ fun i => (W i).left.obj)) : BigFppfOver B S hS :=
   Over.mk (ObjectProperty.homMk (Sigma.desc fun i => B.inclusion.map (W i).hom) :
     B.obj hW ⟶ B.obj hS)
 
 /-- The coprojections of `AlgebraicGeometry.Stack.sigmaOver`. -/
 def sigmaOverι {ι : Type u} (W : ι → BigFppfOver B S hS)
-    (hW : B.Contains (∐ fun i => (W i).left.1)) (i : ι) : W i ⟶ sigmaOver B S hS W hW :=
-  Over.homMk (ObjectProperty.homMk (Sigma.ι (fun j => (W j).left.1) i))
-    (ObjectProperty.hom_ext _ (Sigma.ι_desc _ _))
+    (hW : B.Contains (∐ fun i => (W i).left.obj)) (i : ι) : W i ⟶ sigmaOver B S hS W hW :=
+  Over.homMk (ObjectProperty.homMk (Sigma.ι (fun j => (W j).left.obj) i))
+    (ObjectProperty.hom_ext _ (Sigma.ι_comp_desc _ _))
 
 /-- The underlying morphism of schemes of `AlgebraicGeometry.Stack.sigmaOverι B S hS W hW i` is
 the coprojection `Sigma.ι` of the coproduct of the schemes `(W j).left.1`. -/
 theorem toScheme_map_sigmaOverι {ι : Type u} (W : ι → BigFppfOver B S hS)
-    (hW : B.Contains (∐ fun i => (W i).left.1)) (i : ι) :
+    (hW : B.Contains (∐ fun i => (W i).left.obj)) (i : ι) :
     (BigFppfOver.toScheme B S hS).map (sigmaOverι B S hS W hW i) =
-      Sigma.ι (fun j => (W j).left.1) i :=
+      Sigma.ι (fun j => (W j).left.obj) i :=
   rfl
 
 /-- The underlying morphism of schemes of each coprojection
 `AlgebraicGeometry.Stack.sigmaOverι B S hS W hW i` is an open immersion. -/
 instance isOpenImmersion_sigmaOverι {ι : Type u} (W : ι → BigFppfOver B S hS)
-    (hW : B.Contains (∐ fun i => (W i).left.1)) (i : ι) :
+    (hW : B.Contains (∐ fun i => (W i).left.obj)) (i : ι) :
     IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (sigmaOverι B S hS W hW i)) := by
-  change _root_.AlgebraicGeometry.IsOpenImmersion (Sigma.ι (fun j => (W j).left.1) i)
+  change _root_.AlgebraicGeometry.IsOpenImmersion (Sigma.ι (fun j => (W j).left.obj) i)
   infer_instance
 
 /-- Every point of the coproduct `AlgebraicGeometry.Stack.sigmaOver B S hS W hW` lies in the
 image of one of the coprojections `AlgebraicGeometry.Stack.sigmaOverι B S hS W hW i`. -/
 theorem exists_sigmaOverι_apply {ι : Type u} (W : ι → BigFppfOver B S hS)
-    (hW : B.Contains (∐ fun i => (W i).left.1))
+    (hW : B.Contains (∐ fun i => (W i).left.obj))
     (x : (BigFppfOver.toScheme B S hS).obj (sigmaOver B S hS W hW)) :
     ∃ i, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (sigmaOverι B S hS W hW i)) := by
-  obtain ⟨⟨i, y⟩, h⟩ := (sigmaMk (fun i => (W i).left.1)).surjective x
+  obtain ⟨⟨i, y⟩, h⟩ := (sigmaMk (fun i => (W i).left.obj)).surjective x
   refine ⟨i, y, ?_⟩
   rw [toScheme_map_sigmaOverι]
-  exact (sigmaMk_mk (fun j => (W j).left.1) i y).symm.trans h
+  exact (sigmaMk_mk (fun j => (W j).left.obj) i y).symm.trans h
 
 /-- The empty sieve on an object of the big fppf category of `S` whose underlying scheme is empty
 is a covering sieve. -/
@@ -148,20 +148,20 @@ theorem bot_mem_topology_of_isEmpty {Y : BigFppfOver B S hS}
 
 /-- Each coprojection `AlgebraicGeometry.Stack.sigmaOverι B S hS W hW i` is a monomorphism. -/
 theorem mono_sigmaOverι {ι : Type u} (W : ι → BigFppfOver B S hS)
-    (hW : B.Contains (∐ fun i => (W i).left.1)) (i : ι) : Mono (sigmaOverι B S hS W hW i) :=
+    (hW : B.Contains (∐ fun i => (W i).left.obj)) (i : ι) : Mono (sigmaOverι B S hS W hW i) :=
   (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
 
 /-- If `Y` maps to two distinct members `W i` and `W k` compatibly with the coprojections into the
 coproduct, then the empty sieve on `Y` is a covering sieve. -/
 theorem bot_mem_topology_of_sigmaOverι {ι : Type u} (W : ι → BigFppfOver B S hS)
-    (hW : B.Contains (∐ fun i => (W i).left.1)) {i k : ι} (hik : i ≠ k)
+    (hW : B.Contains (∐ fun i => (W i).left.obj)) {i k : ι} (hik : i ≠ k)
     {Y : BigFppfOver B S hS} (a : Y ⟶ W i) (b : Y ⟶ W k)
     (hab : a ≫ sigmaOverι B S hS W hW i = b ≫ sigmaOverι B S hS W hW k) :
     (⊥ : Sieve Y) ∈ BigFppfOver.topology B S hS Y := by
   let T := BigFppfOver.toScheme B S hS
-  have hh : T.map a ≫ Sigma.ι (fun j => (W j).left.1) i =
-      T.map b ≫ Sigma.ι (fun j => (W j).left.1) k := by
-    show T.map a ≫ T.map (sigmaOverι B S hS W hW i) = T.map b ≫ T.map (sigmaOverι B S hS W hW k)
+  have hh : T.map a ≫ Sigma.ι (fun j => (W j).left.obj) i =
+      T.map b ≫ Sigma.ι (fun j => (W j).left.obj) k := by
+    change T.map a ≫ T.map (sigmaOverι B S hS W hW i) = T.map b ≫ T.map (sigmaOverι B S hS W hW k)
     rw [← T.map_comp, ← T.map_comp, hab]
   exact bot_mem_topology_of_isEmpty B S hS (isEmpty_of_commSq_sigmaι_of_ne ⟨hh⟩ hik)
 
@@ -171,7 +171,7 @@ topology over the members of a family glue to an object over their coproduct. -/
 theorem exists_fiber_sigmaOver {D : Type w} [Category.{v} D] (p : D ⥤ BigFppfOver B S hS)
     (hp : p.IsStackInGroupoids.{u + 1} (BigFppfOver.topology B S hS))
     {ι : Type u} (W : ι → BigFppfOver B S hS)
-    (hW : B.Contains (∐ fun i => (W i).left.1)) (xs : ∀ i, p.Fiber (W i)) :
+    (hW : B.Contains (∐ fun i => (W i).left.obj)) (xs : ∀ i, p.Fiber (W i)) :
     haveI : p.IsFibered := hp.isFiberedInGroupoids.isFibered
     ∃ x : p.Fiber (sigmaOver B S hS W hW),
       ∀ i, Nonempty (pullbackFiber p x (sigmaOverι B S hS W hW i) ≅ xs i) := by
@@ -186,7 +186,7 @@ theorem exists_fiber_sigmaOver {D : Type w} [Category.{v} D] (p : D ⥤ BigFppfO
   obtain ⟨x, hx⟩ := exists_fiber_of_disjoint_cover hp X' j' hj'
     (fun i => mono_sigmaOverι B S hS W hW i.down)
     (fun {i k} hik {Y} a b hab => bot_mem_topology_of_sigmaOverι B S hS W hW
-      (fun hh => hik (ULift.ext _ _ hh)) a b hab) (fun i => xs i.down)
+      (fun hh => hik (ULift.ext hh)) a b hab) (fun i => xs i.down)
   exact ⟨x, fun i => hx (ULift.up i)⟩
 
 end Sigma
@@ -212,7 +212,7 @@ theorem hasRelativeProperty_smooth_of_openCover
     (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     {ι : Type u} (U : ι → BigFppfOver B S hS) (j : ∀ i, U i ⟶ W)
     (hj : ∀ i, IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (j i)))
-    (hcover : ∀ w : W.left.1, ∃ i u, ((BigFppfOver.toScheme B S hS).map (j i)) u = w)
+    (hcover : ∀ w : W.left.obj, ∃ i u, ((BigFppfOver.toScheme B S hS).map (j i)) u = w)
     (hsmooth : ∀ i, IsRelativelySmooth B S hS (schemeFibredCategoryMap B S hS (j i) ≫ g)) :
     HasRelativeProperty.{u, u, u + 1, u} B S hS (Space.smoothMorphismProperty B S hS) g hg := by
   refine hasRelativeProperty_of_forall_space_baseChange.{u, u} B S hS
@@ -306,7 +306,7 @@ theorem exists_sigmaOver_hom
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     (hstack : 𝒳.val.p.IsStack (BigFppfOver.topology B S hS))
     {ι : Type u} (W : ι → BigFppfOver B S hS) (a : ∀ i, schemeFibredCategory B S hS (W i) ⟶ 𝒳)
-    (hW : B.Contains (∐ fun i => (W i).left.1)) :
+    (hW : B.Contains (∐ fun i => (W i).left.obj)) :
     ∃ g : schemeFibredCategory B S hS (sigmaOver B S hS W hW) ⟶ 𝒳,
       ∀ i, Nonempty (a i ≅ schemeFibredCategoryMap B S hS (sigmaOverι B S hS W hW i) ≫ g) := by
   have hp : 𝒳.val.p.IsStackInGroupoids.{u + 1} (BigFppfOver.topology B S hS) :=
@@ -317,7 +317,8 @@ theorem exists_sigmaOver_hom
   refine ⟨objectMorphism B S hS 𝒳 z, fun i => ?_⟩
   let ιi := sigmaOverι B S hS W hW i
   obtain ⟨e₁⟩ := nonempty_objectMorphism_iso_of_isHomLift B S hS 𝒳 z
-    (Functor.pullbackFiber 𝒳.val.p z ιi) ιi (Functor.IsPreFibered.pullbackMap z.2 ιi) inferInstance
+    (Functor.pullbackFiber 𝒳.val.p z ιi) ιi (Functor.IsPreFibered.pullbackMap z.property
+        ιi) inferInstance
   obtain ⟨e₂⟩ := hz i
   obtain ⟨e₃⟩ := nonempty_twoYonedaEvaluation_objectMorphism_iso B S hS 𝒳
     (Functor.pullbackFiber 𝒳.val.p z ιi)
@@ -348,7 +349,7 @@ theorem isAlgebraicStack_of_sigmaCharts
           ∃ (f : V ⟶ U) (x : (schemeFibredCategory B S hS (W i)).val.obj),
             (schemeFibredCategory B S hS (W i)).val.p.obj x = V ∧
             ∃ α : (CatFiberedInGroupoids.homFunctor (a i)).obj x ⟶ y, 𝒳.val.p.IsHomLift f α)
-    (hW : B.Contains (∐ fun i => (W i).left.1)) :
+    (hW : B.Contains (∐ fun i => (W i).left.obj)) :
     IsAlgebraicStack.{u, w} B S hS 𝒳.val := by
   obtain ⟨g, hg⟩ := exists_sigmaOver_hom B S hS 𝒳 hstack W a hW
   let e := fun i => (hg i).some

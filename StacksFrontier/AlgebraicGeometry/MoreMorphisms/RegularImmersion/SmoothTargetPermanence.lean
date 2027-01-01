@@ -176,7 +176,7 @@ private theorem iSup_coverFamily (j : Y ⟶ X) [IsClosedImmersion j] (U : Y → 
 
 private theorem isEmpty_preimage_coverFamily_none (j : Y ⟶ X) [IsClosedImmersion j]
     (U : Y → Y.Opens) : IsEmpty (j ⁻¹ᵁ coverFamily j U none : Y.Opens).toScheme :=
-  ⟨fun z => z.2 ⟨z.1, rfl⟩⟩
+  ⟨fun z => z.property ⟨z.val, rfl⟩⟩
 
 /-- Koszul-regularity of a closed immersion may be checked near every point of the source. -/
 private theorem isKoszulRegularImmersion_of_local_source_of_isClosedImmersion
@@ -292,32 +292,32 @@ morphisms: `U` and that affine space are both smooth over `V`, so Stacks tag 067
 immersion of Stacks tag 04II. -/
 @[sga "6 VIII 1.1"]
 theorem exists_affineSpace_isRegularImmersion (f : X ⟶ S) [Smooth f] (x : X) :
-    ∃ (V : S.affineOpens) (U : X.affineOpens) (_ : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (n : ℕ)
-      (h : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme) (hh : IsImmersion h),
+    ∃ (V : S.affineOpens) (U : X.affineOpens) (_ : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val) (n : ℕ)
+      (h : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme) (hh : IsImmersion h),
       letI := hh
       IsRegularImmersion h ∧
-        h ≫ (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) =
-          f.resLE V.1 U.1 hUV := by
-  obtain ⟨V, hxV⟩ : ∃ V : S.affineOpens, f.base x ∈ V.1 := by
+        h ≫ (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) =
+          f.resLE V.val U.val hUV := by
+  obtain ⟨V, hxV⟩ : ∃ V : S.affineOpens, f.base x ∈ V.val := by
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f.base x)) isOpen_univ
     exact ⟨⟨V, hV⟩, hxV⟩
-  obtain ⟨U, hxU, hUV⟩ : ∃ U : X.affineOpens, x ∈ U.1 ∧ U.1 ≤ f ⁻¹ᵁ V.1 := by
+  obtain ⟨U, hxU, hUV⟩ : ∃ U : X.affineOpens, x ∈ U.val ∧ U.val ≤ f ⁻¹ᵁ V.val := by
     obtain ⟨-, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ f ⁻¹ᵁ V.1 from hxV) (f ⁻¹ᵁ V.1).2
+        (show x ∈ f ⁻¹ᵁ V.val from hxV) (f ⁻¹ᵁ V.val).is_open'
     exact ⟨⟨U, hU⟩, hxU, hUV⟩
-  have : IsAffine U.1.toScheme := U.2
-  have : IsAffine V.1.toScheme := V.2
-  obtain ⟨n, h, hh, hfac⟩ := exists_immersion_affineSpace (f.resLE V.1 U.1 hUV)
+  have : IsAffine U.val.toScheme := U.property
+  have : IsAffine V.val.toScheme := V.property
+  obtain ⟨n, h, hh, hfac⟩ := exists_immersion_affineSpace (f.resLE V.val U.val hUV)
   have := hh
-  have : Smooth (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) :=
+  have : Smooth (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) :=
     smooth_affineSpace_over _ _
-  have : Smooth (h ≫ (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme)) := by
+  have : Smooth (h ≫ (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme)) := by
     rw [hfac]; infer_instance
   exact ⟨V, U, hxU, hUV, n, h, hh,
     Stacks.AlgebraicGeometry.isRegularImmersion_of_smooth_of_smooth h
-      (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme), hfac⟩
+      (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme), hfac⟩
 
 /-- **Koszul-regular immersions may be pushed into a relative affine space.** Composing a
 Koszul-regular immersion into a scheme smooth over `S` with a chart of
@@ -326,33 +326,33 @@ immersion into a finite-dimensional affine space over an affine open of `S`. -/
 @[sga "6 VIII 1.1", sga "6 VIII 1.5" "partial"]
 theorem exists_affineSpace_isKoszulRegularImmersion (i : Y ⟶ X) (f : X ⟶ S) [IsImmersion i]
     [Smooth f] (hi : IsKoszulRegularImmersion i) (y : Y) :
-    ∃ (V : S.affineOpens) (U : X.affineOpens) (_ : i y ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (n : ℕ)
-      (h : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme) (hh : IsImmersion h),
+    ∃ (V : S.affineOpens) (U : X.affineOpens) (_ : i y ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val) (n : ℕ)
+      (h : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme) (hh : IsImmersion h),
       letI := hh
-      IsKoszulRegularImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl ≫ h) ∧
-        h ≫ (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) =
-          f.resLE V.1 U.1 hUV := by
+      IsKoszulRegularImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl ≫ h) ∧
+        h ≫ (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) =
+          f.resLE V.val U.val hUV := by
   obtain ⟨V, U, hyU, hUV, n, h, hh, hreg, hfac⟩ := exists_affineSpace_isRegularImmersion f (i y)
   have := hh
   exact ⟨V, U, hyU, hUV, n, h, hh,
     Stacks.AlgebraicGeometry.isKoszulRegularImmersion_comp _ h
-      (isKoszulRegularImmersion_resLE i hi U.1)
+      (isKoszulRegularImmersion_resLE i hi U.val)
       (isKoszulRegularImmersion_of_isRegularImmersion h hreg), hfac⟩
 
 /-- **`H₁`-regular immersions may be pushed into a relative affine space.** -/
 theorem exists_affineSpace_isH1RegularImmersion (i : Y ⟶ X) (f : X ⟶ S) [IsImmersion i]
     [Smooth f] (hi : IsH1RegularImmersion i) (y : Y) :
-    ∃ (V : S.affineOpens) (U : X.affineOpens) (_ : i y ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (n : ℕ)
-      (h : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme) (hh : IsImmersion h),
+    ∃ (V : S.affineOpens) (U : X.affineOpens) (_ : i y ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val) (n : ℕ)
+      (h : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme) (hh : IsImmersion h),
       letI := hh
-      IsH1RegularImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl ≫ h) ∧
-        h ≫ (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) =
-          f.resLE V.1 U.1 hUV := by
+      IsH1RegularImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl ≫ h) ∧
+        h ≫ (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) =
+          f.resLE V.val U.val hUV := by
   obtain ⟨V, U, hyU, hUV, n, h, hh, hreg, hfac⟩ := exists_affineSpace_isRegularImmersion f (i y)
   have := hh
   exact ⟨V, U, hyU, hUV, n, h, hh,
     Stacks.AlgebraicGeometry.isH1RegularImmersion_comp _ h
-      (isH1RegularImmersion_resLE i hi U.1)
+      (isH1RegularImmersion_resLE i hi U.val)
       (isH1RegularImmersion_of_isKoszulRegularImmersion h
         (isKoszulRegularImmersion_of_isRegularImmersion h hreg)), hfac⟩
 
@@ -421,7 +421,7 @@ private theorem exists_section_of_comp_affineSpace {W V : Scheme.{u}} (n : ℕ)
     rintro - ⟨t, rfl⟩
     change π (σ₀ t) ∈ T
     rw [← Scheme.Hom.comp_apply, hσ₀π]
-    exact t.2
+    exact t.property
   set σ : T.toScheme ⟶ P := IsOpenImmersion.lift ((π ⁻¹ᵁ T).ι) σ₀ hrange with hσ
   have hσι : σ ≫ (π ⁻¹ᵁ T).ι = σ₀ := IsOpenImmersion.lift_fac _ _ hrange
   have hσρ : σ ≫ ρ = 𝟙 T.toScheme := by
@@ -485,24 +485,24 @@ theorem isKoszulRegularImmersion_comp_of_smooth (i : Y ⟶ X) (f : X ⟶ S) [IsI
   obtain ⟨V, U, hyU, hUV, n, h, hh, hreg, hfac⟩ :=
     exists_affineSpace_isKoszulRegularImmersion i f hi y
   have := hh
-  have : IsAffine V.1.toScheme := V.2
-  set π : AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ⟶ V.1.toScheme :=
-    AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme with hπ
+  have : IsAffine V.val.toScheme := V.property
+  set π : AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ⟶ V.val.toScheme :=
+    AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme with hπ
   have hπsmooth : Smooth π := smooth_affineSpace_over _ _
-  set W₀ : Y.Opens := i ⁻¹ᵁ U.1 with hW₀
-  set k₀ : W₀.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme :=
-    i.resLE U.1 W₀ le_rfl ≫ h with hk₀
-  set g₀ : W₀.toScheme ⟶ V.1.toScheme := k₀ ≫ π with hg₀
-  have hg₀ι : g₀ ≫ V.1.ι = W₀.ι ≫ (i ≫ f) := by
-    rw [hg₀, hk₀, Category.assoc, Category.assoc, ← Category.assoc h π V.1.ι, hfac,
+  set W₀ : Y.Opens := i ⁻¹ᵁ U.val with hW₀
+  set k₀ : W₀.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme :=
+    i.resLE U.val W₀ le_rfl ≫ h with hk₀
+  set g₀ : W₀.toScheme ⟶ V.val.toScheme := k₀ ≫ π with hg₀
+  have hg₀ι : g₀ ≫ V.val.ι = W₀.ι ≫ (i ≫ f) := by
+    rw [hg₀, hk₀, Category.assoc, Category.assoc, ← Category.assoc h π V.val.ι, hfac,
       Scheme.Hom.resLE_comp_ι, ← Category.assoc, Scheme.Hom.resLE_comp_ι, Category.assoc]
   have hg₀im : IsImmersion g₀ := by
-    have : IsImmersion (g₀ ≫ V.1.ι) := by rw [hg₀ι]; infer_instance
-    exact IsImmersion.of_comp g₀ V.1.ι
+    have : IsImmersion (g₀ ≫ V.val.ι) := by rw [hg₀ι]; infer_instance
+    exact IsImmersion.of_comp g₀ V.val.ι
   exact ⟨W₀, hyU, isKoszulRegularImmersion_of_eq hg₀ι
-    (Stacks.AlgebraicGeometry.isKoszulRegularImmersion_comp g₀ V.1.ι
+    (Stacks.AlgebraicGeometry.isKoszulRegularImmersion_comp g₀ V.val.ι
       (isKoszulRegularImmersion_comp_affineSpace n k₀ hreg)
-      (isKoszulRegularImmersion_of_isOpenImmersion V.1.ι))⟩
+      (isKoszulRegularImmersion_of_isOpenImmersion V.val.ι))⟩
 
 private theorem isH1RegularImmersion_of_section {V W P : Scheme.{u}} (g : W ⟶ V)
     [IsImmersion g] (ρ : P ⟶ V) [Smooth ρ] (k : W ⟶ P) [IsImmersion k]
@@ -554,24 +554,24 @@ theorem isH1RegularImmersion_comp_of_smooth (i : Y ⟶ X) (f : X ⟶ S) [IsImmer
   obtain ⟨V, U, hyU, hUV, n, h, hh, hreg, hfac⟩ :=
     exists_affineSpace_isH1RegularImmersion i f hi y
   have := hh
-  have : IsAffine V.1.toScheme := V.2
-  set π : AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ⟶ V.1.toScheme :=
-    AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme with hπ
+  have : IsAffine V.val.toScheme := V.property
+  set π : AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ⟶ V.val.toScheme :=
+    AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme with hπ
   have hπsmooth : Smooth π := smooth_affineSpace_over _ _
-  set W₀ : Y.Opens := i ⁻¹ᵁ U.1 with hW₀
-  set k₀ : W₀.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme :=
-    i.resLE U.1 W₀ le_rfl ≫ h with hk₀
-  set g₀ : W₀.toScheme ⟶ V.1.toScheme := k₀ ≫ π with hg₀
-  have hg₀ι : g₀ ≫ V.1.ι = W₀.ι ≫ (i ≫ f) := by
-    rw [hg₀, hk₀, Category.assoc, Category.assoc, ← Category.assoc h π V.1.ι, hfac,
+  set W₀ : Y.Opens := i ⁻¹ᵁ U.val with hW₀
+  set k₀ : W₀.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme :=
+    i.resLE U.val W₀ le_rfl ≫ h with hk₀
+  set g₀ : W₀.toScheme ⟶ V.val.toScheme := k₀ ≫ π with hg₀
+  have hg₀ι : g₀ ≫ V.val.ι = W₀.ι ≫ (i ≫ f) := by
+    rw [hg₀, hk₀, Category.assoc, Category.assoc, ← Category.assoc h π V.val.ι, hfac,
       Scheme.Hom.resLE_comp_ι, ← Category.assoc, Scheme.Hom.resLE_comp_ι, Category.assoc]
   have hg₀im : IsImmersion g₀ := by
-    have : IsImmersion (g₀ ≫ V.1.ι) := by rw [hg₀ι]; infer_instance
-    exact IsImmersion.of_comp g₀ V.1.ι
+    have : IsImmersion (g₀ ≫ V.val.ι) := by rw [hg₀ι]; infer_instance
+    exact IsImmersion.of_comp g₀ V.val.ι
   exact ⟨W₀, hyU, isH1RegularImmersion_of_eq hg₀ι
-    (Stacks.AlgebraicGeometry.isH1RegularImmersion_comp g₀ V.1.ι
+    (Stacks.AlgebraicGeometry.isH1RegularImmersion_comp g₀ V.val.ι
       (isH1RegularImmersion_comp_affineSpace n k₀ hreg)
-      (isH1RegularImmersion_of_isOpenImmersion V.1.ι))⟩
+      (isH1RegularImmersion_of_isOpenImmersion V.val.ι))⟩
 
 /-- Quasi-regularity transports along an equality of immersions. -/
 theorem isQuasiRegularImmersion_of_eq_hom {A B : Scheme.{u}} {a b : A ⟶ B}

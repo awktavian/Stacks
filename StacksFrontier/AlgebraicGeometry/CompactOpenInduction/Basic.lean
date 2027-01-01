@@ -117,7 +117,7 @@ contained in an affine open `W`: such an `S` is a finite union of basic opens of
 theorem of_le_isAffineOpen {W : X.Opens} (hW : IsAffineOpen W) (S : X.Opens)
     (hS : IsCompact (S : Set X)) (hSW : S ≤ W) : P S := by
   classical
-  choose F hF₁ hF₂ using fun x : S => hW.exists_basicOpen_le (V := S) x (hSW x.2)
+  choose F hF₁ hF₂ using fun x : S => hW.exists_basicOpen_le (V := S) x (hSW x.property)
   obtain ⟨s, hs⟩ := hS.elim_finite_subcover (fun x : S => (X.basicOpen (F x) : Set X))
     (fun x => (X.basicOpen (F x)).isOpen) (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hF₂ ⟨x, hx⟩⟩)
   have hSeq : S = ⨆ i ∈ s, X.basicOpen (F i) := by
@@ -142,9 +142,9 @@ theorem of_isCompact [QuasiSeparatedSpace X] (S : X.Opens) (hS : IsCompact (S : 
   intro T hT U hTP
   have hcpt : IsCompact ((T ⊓ (U : X.Opens) : X.Opens) : Set X) :=
     QuasiSeparatedSpace.inter_isCompact (T : Set X) (U : X.Opens) T.isOpen hT
-      (U : X.Opens).isOpen U.2.isCompact
-  exact h₂ T U hT U.2 hTP (h₁ _ U.2)
-    (of_le_isAffineOpen h₁ h₂ U.2 (T ⊓ (U : X.Opens)) hcpt inf_le_right)
+      (U : X.Opens).isOpen U.property.isCompact
+  exact h₂ T U hT U.property hTP (h₁ _ U.property)
+    (of_le_isAffineOpen h₁ h₂ U.property (T ⊓ (U : X.Opens)) hcpt inf_le_right)
 
 include h₁ h₂ in
 /-- **[Stacks, Tag 08DR], the conclusion at `X` itself.** For a quasi-compact quasi-separated

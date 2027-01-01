@@ -69,19 +69,19 @@ variable {R : Type u} [Ring R] {O : ModuleCat.{v} R} (eO : R ≃ₗ[R] O)
 
 /-- The sizes of the blocks: `nᵢ` for a degree `i ∈ S`, and `dₓ + 1` for a point `x`. -/
 def blockSize : {i // i ∈ S} ⊕ P → ℕ
-  | Sum.inl i => degRank eO Q hQ i.1
+  | Sum.inl i => degRank eO Q hQ i.val
   | Sum.inr x => dP x + 1
 
 /-- The blocks of `A`: `Aᵢ` in even degrees, `0` otherwise. -/
 def blocksEven : ∀ j : {i // i ∈ S} ⊕ P,
     Matrix (Fin (blockSize eO Q hQ S dP j)) (Fin (blockSize eO Q hQ S dP j)) R
-  | Sum.inl i => if Even i.1 then degMatrix eO Q hQ g i.1 else 0
+  | Sum.inl i => if Even i.val then degMatrix eO Q hQ g i.val else 0
   | Sum.inr _ => 0
 
 /-- The blocks of `B`: `Aᵢ` in odd degrees, and the cyclic matrix `C(dₓ, gₓ)` at a point. -/
 def blocksOdd : ∀ j : {i // i ∈ S} ⊕ P,
     Matrix (Fin (blockSize eO Q hQ S dP j)) (Fin (blockSize eO Q hQ S dP j)) R
-  | Sum.inl i => if Even i.1 then 0 else degMatrix eO Q hQ g i.1
+  | Sum.inl i => if Even i.val then 0 else degMatrix eO Q hQ g i.val
   | Sum.inr x => cyclicMatrix (dP x) (gP x)
 
 end Blocks
@@ -133,18 +133,18 @@ theorem coeff_alternatingCharSeries_functor_eq {N : ℕ}
         trq n ((0 : Matrix n n R) ^ m) = 0 := fun n _ _ => by
       rw [zero_pow hm.ne', map_zero]
     have eA1 : ∀ a : {i // i ∈ S}, trq _ (blocksEven eO Q hQ g S dP (Sum.inl a) ^ m) =
-        if Even a.1 then trq _ (degMatrix eO Q hQ g a.1 ^ m) else 0 := fun a => by
-      change trq (Fin (degRank eO Q hQ a.1))
-        ((if Even a.1 then degMatrix eO Q hQ g a.1 else 0) ^ m) = _
+        if Even a.val then trq _ (degMatrix eO Q hQ g a.val ^ m) else 0 := fun a => by
+      change trq (Fin (degRank eO Q hQ a.val))
+        ((if Even a.val then degMatrix eO Q hQ g a.val else 0) ^ m) = _
       split_ifs
       · rfl
       · exact hz _
     have eA2 : ∀ x : P, trq _ (blocksEven eO Q hQ g S dP (Sum.inr x) ^ m) = 0 := fun x =>
       hz (Fin (dP x + 1))
     have eB1 : ∀ a : {i // i ∈ S}, trq _ (blocksOdd eO Q hQ g S dP gP (Sum.inl a) ^ m) =
-        if Even a.1 then 0 else trq _ (degMatrix eO Q hQ g a.1 ^ m) := fun a => by
-      change trq (Fin (degRank eO Q hQ a.1))
-        ((if Even a.1 then 0 else degMatrix eO Q hQ g a.1) ^ m) = _
+        if Even a.val then 0 else trq _ (degMatrix eO Q hQ g a.val ^ m) := fun a => by
+      change trq (Fin (degRank eO Q hQ a.val))
+        ((if Even a.val then 0 else degMatrix eO Q hQ g a.val) ^ m) = _
       split_ifs
       · exact hz _
       · rfl
@@ -176,9 +176,9 @@ theorem coeff_alternatingCharSeries_functor_eq {N : ℕ}
     det_one_sub_X_smul_blockMap_zero Φ eO b n
   have fA1 : ∀ a : {i // i ∈ S}, (1 - (X : PowerSeries Λ) • (blockMap φ _
       (blocksEven eO Q hQ g S dP (Sum.inl a))).map (C (R := Λ))).det =
-      if Even a.1 then d a.1 else 1 := fun a => by
-    change (1 - (X : PowerSeries Λ) • (blockMap φ (Fin (degRank eO Q hQ a.1))
-      (if Even a.1 then degMatrix eO Q hQ g a.1 else 0)).map (C (R := Λ))).det = _
+      if Even a.val then d a.val else 1 := fun a => by
+    change (1 - (X : PowerSeries Λ) • (blockMap φ (Fin (degRank eO Q hQ a.val))
+      (if Even a.val then degMatrix eO Q hQ g a.val else 0)).map (C (R := Λ))).det = _
     split_ifs
     · rfl
     · exact e0 _
@@ -187,9 +187,9 @@ theorem coeff_alternatingCharSeries_functor_eq {N : ℕ}
     e0 (Fin (dP x + 1))
   have fB1 : ∀ a : {i // i ∈ S}, (1 - (X : PowerSeries Λ) • (blockMap φ _
       (blocksOdd eO Q hQ g S dP gP (Sum.inl a))).map (C (R := Λ))).det =
-      if Even a.1 then 1 else d a.1 := fun a => by
-    change (1 - (X : PowerSeries Λ) • (blockMap φ (Fin (degRank eO Q hQ a.1))
-      (if Even a.1 then 0 else degMatrix eO Q hQ g a.1)).map (C (R := Λ))).det = _
+      if Even a.val then 1 else d a.val := fun a => by
+    change (1 - (X : PowerSeries Λ) • (blockMap φ (Fin (degRank eO Q hQ a.val))
+      (if Even a.val then 0 else degMatrix eO Q hQ g a.val)).map (C (R := Λ))).det = _
     split_ifs
     · exact e0 _
     · rfl
@@ -258,18 +258,18 @@ theorem coeff_perfectDerivedCharSeries_eq_prod [HasDerivedCategory.{w'} (ModuleC
     perfectDerivedCharSeries_eq_alternatingCharSeries Λ K hK fK _ _ e _ (by
       rw [← reassoc_of% he, Iso.hom_inv_id, Category.comp_id])
   have key := coeff_alternatingCharSeries_functor_eq Φ eO b Q hQ g H S hS
-    (P := t) (fun x => deg x.1 - 1) (fun x => gP x.1) (by
+    (P := t) (fun x => deg x.val - 1) (fun x => gP x.val) (by
       intro m hm hmN
       obtain ⟨h, hgh, hh⟩ := htr m hm hmN
       refine ⟨h, hgh, ?_⟩
       rw [hh, ← Finset.sum_coe_sort t]
       refine Finset.sum_congr rfl fun x _ => ?_
-      rw [Nat.sub_add_cancel (hdeg x.1 x.2)])
+      rw [Nat.sub_add_cancel (hdeg x.val x.property)])
   intro j hj
   rw [hc, key j hj, ← Finset.prod_coe_sort t]
   congr 1
   refine Finset.prod_congr rfl fun x _ => ?_
-  rw [Nat.sub_add_cancel (hdeg x.1 x.2)]
+  rw [Nat.sub_add_cancel (hdeg x.val x.property)]
 
 end Detection
 

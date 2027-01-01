@@ -77,33 +77,33 @@ abbrev SingleSite : Type (u + 1) :=
   MemberSite B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g) (singleEtale B S hS g hg)
 
 /-- A chart of `Y`, as an object of the site of the charts of `g`. -/
-abbrev singleObj (V : SmallEtale B S hS Y.1) : SingleSite B S hS g hg := ⟨PUnit.unit, V⟩
+abbrev singleObj (V : SmallEtale B S hS Y.obj) : SingleSite B S hS g hg := ⟨PUnit.unit, V⟩
 
 /-- A morphism of the induced charts of `X`, as a morphism of the site of the charts of `g`. -/
-abbrev singleHom {V W : SmallEtale B S hS Y.1}
+abbrev singleHom {V W : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj W) :
     singleObj B S hS g hg V ⟶ singleObj B S hS g hg W :=
   InducedCategory.homMk k
 
 /-- The morphism of the induced charts of `X` underlying a morphism of the site of the charts of
 `g`. -/
-abbrev singleHomOut {V W : SmallEtale B S hS Y.1}
+abbrev singleHomOut {V W : SmallEtale B S hS Y.obj}
     (k : singleObj B S hS g hg V ⟶ singleObj B S hS g hg W) :
     (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj W :=
   k.hom
 
 /-- The two readings of a morphism of the site of the charts of `g` are inverse. -/
-theorem singleHom_singleHomOut {V W : SmallEtale B S hS Y.1}
+theorem singleHom_singleHomOut {V W : SmallEtale B S hS Y.obj}
     (k : singleObj B S hS g hg V ⟶ singleObj B S hS g hg W) :
     singleHom B S hS g hg (singleHomOut B S hS g hg k) = k := rfl
 
 /-- The two readings of a morphism of the induced charts of `X` are inverse. -/
-theorem singleHomOut_singleHom {V W : SmallEtale B S hS Y.1}
+theorem singleHomOut_singleHom {V W : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj W) :
     singleHomOut B S hS g hg (singleHom B S hS g hg k) = k := rfl
 
 /-- The functor from the charts of `g` to the charts of `X`. -/
-abbrev singleFunctor : SingleSite B S hS g hg ⥤ SmallEtale B S hS X.1 :=
+abbrev singleFunctor : SingleSite B S hS g hg ⥤ SmallEtale B S hS X.obj :=
   memberFunctor B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
     (singleEtale B S hS g hg)
 
@@ -115,15 +115,15 @@ abbrev singleTopology : GrothendieckTopology (SingleSite B S hS g hg) :=
 /-- **The charts of a surjective étale morphism are cover dense in the small étale site of the
 target.**  Here `g` is given as an étale covering of `X` indexed by `Unit`. -/
 theorem isCoverDense_singleFunctor
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Y.1) (fun _ => g.hom)) :
-    (singleFunctor B S hS g hg).IsCoverDense (SmallEtale.topology B S hS X.1) :=
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Y.obj) (fun _ => g.hom)) :
+    (singleFunctor B S hS g hg).IsCoverDense (SmallEtale.topology B S hS X.obj) :=
   isCoverDense_memberFunctor B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
     (singleEtale B S hS g hg)
     (hcov.reindex B S hS (σ := fun _ : PUnit.{u + 1} => ()) fun _ => ⟨PUnit.unit, rfl⟩)
 
 section CoverDense
 
-variable [(singleFunctor B S hS g hg).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(singleFunctor B S hS g hg).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- The structure sheaf of `X`, read on the charts of `g`. -/
 abbrev singleRing : Sheaf (singleTopology B S hS g hg) RingCat.{u} :=
@@ -132,7 +132,7 @@ abbrev singleRing : Sheaf (singleTopology B S hS g hg) RingCat.{u} :=
 
 /-- Restriction of `𝒪_X`-modules to the charts of `g`. -/
 abbrev singleRestriction :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ SheafOfModules.{u} (singleRing B S hS g hg) :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ SheafOfModules.{u} (singleRing B S hS g hg) :=
   memberRestriction B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
     (singleEtale B S hS g hg)
 
@@ -140,7 +140,7 @@ abbrev singleRestriction :
 `𝒪_X`-modules to the charts of `Y` is an equivalence onto the modules over the restricted
 structure sheaf. -/
 def singleRestrictionEquivalence :
-    Modules.{u, u} B S hS X.1 X.2 ≌ SheafOfModules.{u} (singleRing B S hS g hg) :=
+    Modules.{u, u} B S hS X.obj X.property ≌ SheafOfModules.{u} (singleRing B S hS g hg) :=
   memberRestrictionEquivalence B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
     (singleEtale B S hS g hg)
 
@@ -148,31 +148,26 @@ def singleRestrictionEquivalence :
 theorem singleRestrictionEquivalence_functor :
     (singleRestrictionEquivalence B S hS g hg).functor = singleRestriction B S hS g hg := rfl
 
-/-- **Restriction of `𝒪_X`-modules to the charts of `g` is an equivalence.** -/
-instance isEquivalence_singleRestriction : (singleRestriction B S hS g hg).IsEquivalence :=
-  isEquivalence_memberRestriction B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
-    (singleEtale B S hS g hg)
-
 /-- **The sections of the restriction of an `𝒪_X`-module over a chart of `Y` are the sections of
 its étale pullback along `g` over that chart.** -/
-theorem singleRestriction_obj_val_obj (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS Y.1) :
+theorem singleRestriction_obj_val_obj (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS Y.obj) :
     ((singleRestriction B S hS g hg).obj M).val.obj (.op (singleObj B S hS g hg V)) =
       ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (.op V) :=
   rfl
 
 /-- **The ring the sections over a chart of `Y` are a module over is the structure ring of that
 chart**, read on the small étale site of `Y`. -/
-theorem singleRing_obj_obj (V : SmallEtale B S hS Y.1) :
+theorem singleRing_obj_obj (V : SmallEtale B S hS Y.obj) :
     (singleRing B S hS g hg).obj.obj (.op (singleObj B S hS g hg V)) =
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj (.op V) :=
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj (.op V) :=
   rfl
 
 /-- The restriction of a morphism of `𝒪_X`-modules, over a chart of `Y`, is its étale pullback
 along `g` read on sections over that chart. -/
-theorem singleRestriction_map_val_app {M N : Modules.{u, u} B S hS X.1 X.2} (ψ : M ⟶ N)
-    (V : SmallEtale B S hS Y.1) :
+theorem singleRestriction_map_val_app {M N : Modules.{u, u} B S hS X.obj X.property} (ψ : M ⟶ N)
+    (V : SmallEtale B S hS Y.obj) :
     ((singleRestriction B S hS g hg).map ψ).val.app (.op (singleObj B S hS g hg V)) =
       ((etaleModulePullback.{u, u} B S hS g hg).map ψ).val.app (.op V) :=
   rfl

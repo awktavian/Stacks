@@ -148,13 +148,13 @@ theorem exists_comp_eq_zero_twistedInverseImage_of_isPseudoCoherent (sq : IsPull
     ((λ_ P).inv ≫ π.app _ ≫ G.map θ.hom ≫ (adj.homEquiv _ _).symm g) hQ (Or.inr ⟨hc, hQb⟩)
   have : IsIso (π.app I) := by
     have : IsIso (πa.app I.obj) := by
-      have := ProjectionFormulaLocallySmall.isIso_natTrans_app f c.obj I.obj c.2 I.2
+      have := ProjectionFormulaLocallySmall.isIso_natTrans_app f c.obj I.obj c.property I.property
       exact (inferInstance : IsIso
         ((ProjectionFormulaLocallySmall.tensorSwapIso Y P.obj).inv.app I.obj ≫
           (ProjectionFormulaLocallySmall.natTrans f c.obj).app I.obj))
     have : IsIso (ιY.map (π.app I)) := this
     exact isIso_of_reflects_iso _ ιY
-  simp only [Category.assoc, Iso.hom_inv_id_assoc] at hz
+  simp only [Iso.hom_inv_id_assoc] at hz
   refine ⟨Φ.obj I, Φ.map u ≫ θ.hom, ?_, adj.comp_eq_zero_of_natTrans π u θ.hom g hz⟩
   have h3 := ProjectionFormulaLocallySmall.isIso_derivedRestrict_tensor_pullback_map f sq c.obj
     (ιY.map u) hu

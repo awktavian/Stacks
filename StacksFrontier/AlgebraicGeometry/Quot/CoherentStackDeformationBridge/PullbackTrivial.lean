@@ -24,14 +24,14 @@ isomorphism. So the class on `X_T` of the trivial lift is zero.
 * [Stacks Project, Tag 08KB](https://stacks.math.columbia.edu/tag/08KB)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe e u
-
--- at default priority, `HasExt (SheafOfModules _)` gets stuck on a universe constraint
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 -- TC for `(smallEtaleRingedTopos X).J.HasSheafCompose (forget RingCat)` exceeds
 -- 1000 heartbeats below priority 10000

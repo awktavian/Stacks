@@ -51,7 +51,7 @@ independent types named `PrimeDivisor`: one in the `AlgebraicGeometry` namespace
 built on the `Stacks.Divisors` one, so that is the one used here, and it is written out in full
 rather than opened — inside `namespace AlgebraicGeometry` the unqualified name resolves to the
 other definition, and the statement then fails to typecheck against
-`Stacks.Divisors.PrimeDivisor`.
+`AlgebraicGeometry.PrimeDivisor`.
 
 The generic value of the section is a **hypothesis**, not a computation. For the section
 `AlgebraicGeometry.meromorphicSectionOfFunctionField` attached to `g` the equation
@@ -151,7 +151,7 @@ theorem orderOfVanishingMeromorphic_unitModule_eq_ord (g : X.functionField)
     (s : MeromorphicSection X.sheaf (unitModule X))
     (hs : IsRegularMeromorphicSection X.sheaf (unitModule X) s)
     (hgv : genericValue (unitModule X) s = (unitStalkEquiv X (genericPoint X)).symm g)
-    (Z : Stacks.Divisors.PrimeDivisor X) :
+    (Z : AlgebraicGeometry.PrimeDivisor X) :
     Stacks.Divisors.orderOfVanishingMeromorphic X (unitModule X) s hs Z =
       X.ord g Z.genericPoint :=
   Stacks.Divisors.orderOfVanishingMeromorphic_eq X (unitModule X) s hs
@@ -167,7 +167,7 @@ theorem sheafMultiplicity_denominator_sub_eq_orderOfVanishingMeromorphic
     (g : X.functionFieldˣ)
     (hgv : genericValue (unitModule X) (meromorphicSectionOfFunctionField X g) =
       (unitStalkEquiv X (genericPoint X)).symm (g : X.functionField))
-    (Z : Stacks.Divisors.PrimeDivisor X) :
+    (Z : AlgebraicGeometry.PrimeDivisor X) :
     Stacks.Chow.sheafMultiplicity (cokernel (denominatorIdealMul X (unitModule X)
           (meromorphicSectionOfFunctionField X g))) Z.genericPoint -
         Stacks.Chow.sheafMultiplicity (cokernel (denominatorIdealι X (unitModule X)

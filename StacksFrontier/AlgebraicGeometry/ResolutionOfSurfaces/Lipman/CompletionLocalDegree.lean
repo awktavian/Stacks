@@ -162,7 +162,7 @@ theorem exists_surjective_tensor_adicCompletion (D E : Type*) [CommRing D] [Comm
   let C := AdicCompletion (maximalIdeal Eq) Eq
   have : IsNoetherianRing Dp := IsLocalization.isNoetherianRing p.primeCompl Dp inferInstance
   obtain ⟨Φ⟩ := AdicCompletion.nonempty_algEquiv_pi_primesOver (S := E) p Dp
-    (fun x : p.primesOver E => Localization.AtPrime x.1)
+    (fun x : p.primesOver E => Localization.AtPrime x.val)
   let x₀ : p.primesOver E := ⟨q, ‹q.IsPrime›, ‹q.LiesOver p›⟩
   obtain ⟨T⟩ := AdicCompletion.nonempty_algEquiv_of_algEquiv
     (IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) Eq)
@@ -171,8 +171,8 @@ theorem exists_surjective_tensor_adicCompletion (D E : Type*) [CommRing D] [Comm
       (IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) Eq).toRingEquiv).symm
   let π : E ⊗[D] R →ₐ[E] C :=
     (T.toAlgHom.comp (Pi.evalAlgHom E
-      (fun x : p.primesOver E => AdicCompletion (maximalIdeal (Localization.AtPrime x.1))
-        (Localization.AtPrime x.1)) x₀)).comp Φ.toAlgHom
+      (fun x : p.primesOver E => AdicCompletion (maximalIdeal (Localization.AtPrime x.val))
+        (Localization.AtPrime x.val)) x₀)).comp Φ.toAlgHom
   have hπs : Function.Surjective π := by
     intro c
     obtain ⟨y, hy⟩ := T.surjective c

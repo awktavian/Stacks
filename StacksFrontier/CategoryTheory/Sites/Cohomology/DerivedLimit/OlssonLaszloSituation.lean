@@ -72,10 +72,10 @@ structure CofinalCoveringSystem {C : Type u} [Category.{v} C]
   /-- The distinguished covering families. -/
   cov : Set (PreZeroHypercover.{max u v} V)
   /-- Every distinguished family is a covering. -/
-  isCover : ∀ 𝒰, cov 𝒰 → 𝒰.sieve₀ ∈ J V
+  isCover : ∀ 𝒰 ∈ cov, 𝒰.sieve₀ ∈ J V
   /-- Every covering family is refined by a distinguished family. -/
   cofinal : ∀ 𝒰 : PreZeroHypercover.{max u v} V, 𝒰.sieve₀ ∈ J V →
-    ∃ 𝒱, cov 𝒱 ∧ Nonempty (𝒱.Hom 𝒰)
+    ∃ 𝒱 ∈ cov, Nonempty (𝒱.Hom 𝒰)
 
 /-- The `p`-th cohomology of a sheaf of modules over an object of a site, defined as the
 `p`-th right derived functor of evaluation on that object. -/
@@ -119,15 +119,15 @@ structure OlssonLaszloSituation where
   B : Set C
   /-- Every object of the site has a covering whose members belong to `B`. -/
   basis_cover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
-    𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i)
+    𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B
   /-- The integer cohomological bound attached to an object of `B`. -/
-  degreeBound : ∀ V : C, B V → ℤ
+  degreeBound : ∀ V : C, V ∈ B → ℤ
   /-- The cofinal system of coverings attached to an object of `B`. -/
-  coverings : ∀ V : C, B V → CofinalCoveringSystem J V
+  coverings : ∀ V : C, V ∈ B → CofinalCoveringSystem J V
   /-- On every member of every distinguished covering, the cohomology of a module in `A`
   vanishes above the bound attached to the covered object. -/
-  vanishing : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
-    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+  vanishing : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
+    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ (F : SheafOfModules.{wModule} O), A F → IsZero (moduleCohomology O (𝒰.X i) p F)
 
 attribute [instance] OlssonLaszloSituation.category OlssonLaszloSituation.hasSheafify
@@ -215,15 +215,15 @@ public structure OlssonLaszloPrimeSituation where
   B : Set Y.C
   /-- Every object of the target site has a covering whose members belong to `B`. -/
   basis_cover : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B (𝒰.X i)
+    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, 𝒰.X i ∈ B
   /-- The integer cohomological bound attached to an object of `B`. -/
-  degreeBound : ∀ V : Y.C, B V → ℤ
+  degreeBound : ∀ V : Y.C, V ∈ B → ℤ
   /-- The cofinal system of coverings attached to an object of `B`. -/
-  coverings : ∀ V : Y.C, B V → CofinalCoveringSystem Y.J V
+  coverings : ∀ V : Y.C, V ∈ B → CofinalCoveringSystem Y.J V
   /-- On the image under `f` of every member of every distinguished covering, the cohomology
   of a module in `A` vanishes above the bound attached to the covered object. -/
-  vanishing : ∀ (V : Y.C) (hV : B V) (𝒰 : PreZeroHypercover.{u} V),
-    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+  vanishing : ∀ (V : Y.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{u} V),
+    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{wModule} (Stacks.SheafOfModules.Tensor.ringSheaf X.O),
         A F → IsZero
           (moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (f.u.obj (𝒰.X i)) p F)
@@ -343,7 +343,7 @@ theorem sheafification_eval_isZero
     [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
     (V : C) (Cov : CofinalCoveringSystem J V)
     (M : PresheafOfModules.{wModule} O.obj)
-    (hM : ∀ 𝒰, Cov.cov 𝒰 → ∀ i : 𝒰.I₀, IsZero (M.obj (.op (𝒰.X i)))) :
+    (hM : ∀ 𝒰 ∈ Cov.cov, ∀ i : 𝒰.I₀, IsZero (M.obj (.op (𝒰.X i)))) :
     IsZero (((PresheafOfModules.sheafification (𝟙 O.obj)).obj M).val.obj (.op V)) := by
   let S := (PresheafOfModules.sheafification (𝟙 O.obj)).obj M
   let η : M.presheaf ⟶ S.val.presheaf := CategoryTheory.toSheafify J M.presheaf
@@ -387,11 +387,11 @@ theorem sheafification_eval_mono
     [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
     (V : C) (Cov : CofinalCoveringSystem J V)
     {M N : PresheafOfModules.{wModule} O.obj} (f : M ⟶ N)
-    (hf : ∀ 𝒰, Cov.cov 𝒰 → ∀ i : 𝒰.I₀, Mono (f.app (.op (𝒰.X i)))) :
+    (hf : ∀ 𝒰 ∈ Cov.cov, ∀ i : 𝒰.I₀, Mono (f.app (.op (𝒰.X i)))) :
     Mono ((SheafOfModules.evaluation O (.op V)).map
       ((PresheafOfModules.sheafification (𝟙 O.obj)).map f)) := by
   let E := PresheafOfModules.sheafification (𝟙 O.obj) ⋙ SheafOfModules.evaluation O (.op V)
-  have hker : ∀ 𝒰, Cov.cov 𝒰 → ∀ i : 𝒰.I₀,
+  have hker : ∀ 𝒰 ∈ Cov.cov, ∀ i : 𝒰.I₀,
       IsZero ((kernel f).obj (.op (𝒰.X i))) := by
     intro 𝒰 h𝒰 i
     let e := PresheafOfModules.evaluation O.obj (.op (𝒰.X i))

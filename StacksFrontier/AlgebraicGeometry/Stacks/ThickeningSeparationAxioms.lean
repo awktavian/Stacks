@@ -196,11 +196,12 @@ the implication from the ambient stack to the closed substack, which is why its 
 says so.
 
 Clause (2) needs **Stacks 05ZR**, the scheme clause for a thickening of algebraic spaces, and
-the converse of clause (1) on top of it; the module
-`StacksFrontier.AlgebraicGeometry.Spaces.ThickeningSchemeRepresentable` has 05ZR only with the
-three hypotheses of Stacks 07VT assumed. The notion
+the converse of clause (1) on top of it; 05ZR is proved with no hypotheses as
+`AlgebraicGeometry.Space.isRepresentable_of_isThickeningHom_of_isRepresentable` in
+`StacksFrontier.AlgebraicGeometry.Spaces.ThickeningSchemeRepresentableClosedImmersion`. The notion
 of an algebraic stack being a scheme needed to state the clause is
-`Stacks.RepresentableMorphism.IsRepresentableCFG` (**Stacks 02Y3**), and `AlgebraicGeometry.Stack.isRepresentableByAlgebraicSpace_of_isRepresentableCFG`
+`Stacks.RepresentableMorphism.IsRepresentableCFG` (**Stacks 02Y3**), and
+`AlgebraicGeometry.Stack.isRepresentableByAlgebraicSpace_of_isRepresentableCFG`
 of `StacksFrontier.AlgebraicGeometry.Stacks.DiagonalCriteriaAlgebraicSpaceSources` is the step from
 it to being an algebraic space, so the clause is statable; what is missing is only the two
 geometric inputs. It is in fact stated and proved:
@@ -273,7 +274,7 @@ theorem isClosedImmersion_id (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
   refine _root_.AlgebraicGeometry.presheaf_of_isIso B S hS _ ?_ (𝟙 F) inferInstance
   intro X Y a ha
   have := ha
-  show AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map a)
+  change AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map a)
   infer_instance
 
 end AlgebraicGeometry.Space
@@ -360,12 +361,12 @@ variable {𝒳 𝒳' 𝒴 𝒴' : AlgebraicStacks.{u, w} B S hS}
 private abbrev DiagonalHasProp (P : MorphismProperty (AlgebraicSpaces B S hS))
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤
+    (y : BigFppfOver B U.left.obj U.left.property ⥤
       (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
     (_hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p =
       Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
           (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
@@ -373,7 +374,7 @@ private abbrev DiagonalHasProp (P : MorphismProperty (AlgebraicSpaces B S hS))
             (AlgebraicStacks.relativeDiagonal B S hS f).hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))
 
 /-- A property of the relative diagonal passes from the ambient 1-morphism of a morphism of
 thickenings to the restricted one, since the diagonal is a base change. -/

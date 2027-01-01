@@ -77,15 +77,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
--- The relative cup product names the structure sheaf of a ringed space by
--- `structureSheafRing` and the derived internal hom by
--- `Stacks.SheafOfModules.Tensor.ringSheaf`.  The two are the same sheaf of rings by `rfl`, and
--- every statement below mixes them, since the relative cup product is named at the first
--- spelling and the derived internal hom at the second.
-attribute [local implicit_reducible] structureSheafRing
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]

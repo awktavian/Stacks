@@ -123,45 +123,46 @@ the projection of affine `r`-space. -/
 theorem exists_iso_affineSpace_of_mvPolynomialSections {X : Scheme.{u}}
     (A : Stacks.RelativeSpec.AlgebraSheaf X)
     [Stacks.RelativeSpec.AlgebraSheaf.IsQuasicoherent A] (V : X.affineOpens) (r : ℕ)
-    (ψ : A.right.obj.obj (op (V.1 : X.Opens)) ≃+* MvPolynomial (Fin r) Γ(X, (V.1 : X.Opens)))
-    (hψ : ∀ s : Γ(X, (V.1 : X.Opens)),
-      ψ ((A.hom.hom.app (op (V.1 : X.Opens))).hom s) = MvPolynomial.C s) :
-    ∃ e : (relativeSpecToBase A ⁻¹ᵁ (V.1 : X.Opens)).toScheme ≅
-        𝔸(ULift.{u} (Fin r); (V.1 : X.Opens).toScheme),
-      e.hom ≫ (𝔸(ULift.{u} (Fin r); (V.1 : X.Opens).toScheme) ↘ (V.1 : X.Opens).toScheme) =
-        relativeSpecToBase A ∣_ (V.1 : X.Opens) := by
-  have h1 := isPullback_morphismRestrict (relativeSpecToBase A) (V.1 : X.Opens)
+    (ψ : A.right.obj.obj (op (V.val : X.Opens)) ≃+* MvPolynomial (Fin r) Γ(X, (V.val : X.Opens)))
+    (hψ : ∀ s : Γ(X, (V.val : X.Opens)),
+      ψ ((A.hom.hom.app (op (V.val : X.Opens))).hom s) = MvPolynomial.C s) :
+    ∃ e : (relativeSpecToBase A ⁻¹ᵁ (V.val : X.Opens)).toScheme ≅
+        𝔸(ULift.{u} (Fin r); (V.val : X.Opens).toScheme),
+      e.hom ≫ (𝔸(ULift.{u} (Fin r); (V.val : X.Opens).toScheme) ↘ (V.val : X.Opens).toScheme) =
+        relativeSpecToBase A ∣_ (V.val : X.Opens) := by
+  have h1 := isPullback_morphismRestrict (relativeSpecToBase A) (V.val : X.Opens)
   have h2 := (relativeSpecGluingData A).isPullback_natTrans_ι_toBase V
-  let φ : A.right.obj.obj (op (V.1 : X.Opens)) ≅
-      CommRingCat.of (MvPolynomial (Fin r) Γ(X, (V.1 : X.Opens))) :=
+  let φ : A.right.obj.obj (op (V.val : X.Opens)) ≅
+      CommRingCat.of (MvPolynomial (Fin r) Γ(X, (V.val : X.Opens))) :=
     { hom := CommRingCat.ofHom ψ.toRingHom
       inv := CommRingCat.ofHom ψ.symm.toRingHom
       hom_inv_id := CommRingCat.hom_ext (RingHom.ext fun x ↦ ψ.symm_apply_apply x)
       inv_hom_id := CommRingCat.hom_ext (RingHom.ext fun x ↦ ψ.apply_symm_apply x) }
-  have hφ : A.hom.hom.app (op (V.1 : X.Opens)) ≫ φ.hom =
+  have hφ : A.hom.hom.app (op (V.val : X.Opens)) ≫ φ.hom =
       CommRingCat.ofHom
-        (MvPolynomial.C (σ := Fin r) (R := Γ(X, (V.1 : X.Opens)))) :=
+        (MvPolynomial.C (σ := Fin r) (R := Γ(X, (V.val : X.Opens)))) :=
     CommRingCat.hom_ext (RingHom.ext hψ)
-  have hover : (AffineSpace.isoSpecFinOfIso r V.2.isoSpec).inv ≫
-      (𝔸(ULift.{u} (Fin r); (V.1 : X.Opens).toScheme) ↘ (V.1 : X.Opens).toScheme) =
+  have hover : (AffineSpace.isoSpecFinOfIso r V.property.isoSpec).inv ≫
+      (𝔸(ULift.{u} (Fin r); (V.val : X.Opens).toScheme) ↘ (V.val : X.Opens).toScheme) =
       Spec.map (CommRingCat.ofHom
-        (MvPolynomial.C (σ := Fin r) (R := Γ(X, (V.1 : X.Opens))))) ≫ V.2.isoSpec.inv :=
-    AffineSpace.isoSpecFinOfIso_inv_over r V.2.isoSpec
+        (MvPolynomial.C (σ := Fin r) (R := Γ(X, (V.val : X.Opens))))) ≫ V.property.isoSpec.inv :=
+    AffineSpace.isoSpecFinOfIso_inv_over r V.property.isoSpec
   have hC : CommRingCat.ofHom
-      (MvPolynomial.C (σ := Fin r) (R := Γ(X, (V.1 : X.Opens)))) ≫ φ.inv =
-      A.hom.hom.app (op (V.1 : X.Opens)) := φ.comp_inv_eq.mpr hφ.symm
+      (MvPolynomial.C (σ := Fin r) (R := Γ(X, (V.val : X.Opens)))) ≫ φ.inv =
+      A.hom.hom.app (op (V.val : X.Opens)) := φ.comp_inv_eq.mpr hφ.symm
   set e₂₃ : (relativeSpecGluingData A).functor.obj V ≅
-      𝔸(ULift.{u} (Fin r); (V.1 : X.Opens).toScheme) :=
-    Scheme.Spec.mapIso φ.symm.op ≪≫ (AffineSpace.isoSpecFinOfIso r V.2.isoSpec).symm with he₂₃
+      𝔸(ULift.{u} (Fin r); (V.val : X.Opens).toScheme) :=
+    Scheme.Spec.mapIso φ.symm.op ≪≫
+        (AffineSpace.isoSpecFinOfIso r V.property.isoSpec).symm with he₂₃
   have hstep : e₂₃.hom ≫
-      (𝔸(ULift.{u} (Fin r); (V.1 : X.Opens).toScheme) ↘ (V.1 : X.Opens).toScheme) =
+      (𝔸(ULift.{u} (Fin r); (V.val : X.Opens).toScheme) ↘ (V.val : X.Opens).toScheme) =
       (specSectionsToBase A).app V := by
     rw [he₂₃]
-    show Spec.map φ.inv ≫ (AffineSpace.isoSpecFinOfIso r V.2.isoSpec).inv ≫ _ = _
+    change Spec.map φ.inv ≫ (AffineSpace.isoSpecFinOfIso r V.property.isoSpec).inv ≫ _ = _
     rw [hover, ← Spec.map_comp_assoc, hC]
     rfl
   refine ⟨h1.isoIsPullback _ _ h2 ≪≫ e₂₃, ?_⟩
-  show ((h1.isoIsPullback _ _ h2).hom ≫ e₂₃.hom) ≫ _ = _
+  change ((h1.isoIsPullback _ _ h2).hom ≫ e₂₃.hom) ≫ _ = _
   rw [Category.assoc, hstep]
   exact h1.isoIsPullback_hom_fst _ _ h2
 
@@ -187,7 +188,7 @@ theorem symmetricAlgebraSectionsMvPolynomialEquiv_app {X : Scheme.{u}} (E : X.Mo
         (((Scheme.Modules.symmetricAlgebraSheaf X E).hom.hom.app (op V)).hom s) =
       MvPolynomial.C s := by
   rw [← Stacks.SymAlgSections.symSectionsRingEquiv_algebraMap E hV s]
-  show (SymmetricAlgebra.equivMvPolynomial b)
+  change (SymmetricAlgebra.equivMvPolynomial b)
       ((Stacks.SymAlgSections.symSectionsRingEquiv E hV).symm
         (Stacks.SymAlgSections.symSectionsRingEquiv E hV
           (algebraMap Γ(X, V) (SymmetricAlgebra Γ(X, V) Γ(E, V)) s))) = _

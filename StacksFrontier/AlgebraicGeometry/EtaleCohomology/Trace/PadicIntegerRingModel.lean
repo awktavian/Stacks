@@ -27,8 +27,8 @@ All names are in the namespace `Stacks.EtaleCohomology`.
 
 ## Main results
 
-* `isLattice_padicIntegerRingSpan`: the `O_E`-span of the image of a lattice of `ℚ_ℓ^{md}` is an
-  `O_E`-lattice of `E^m`.
+* `isFullLattice_padicIntegerRingSpan`: the `O_E`-span of the image of a full lattice of
+  `ℚ_ℓ^{md}` is a full `O_E`-lattice of `E^m`.
 * `trace_map_modelRep_pow`: `σ'` has the traces of `σ`.
 * `modelConjMatrix_mul_rep`, `modelConjMatrix_mul_scalar`: the conjugation identities.
 * `continuous_modelRestrictScalarsRep`: the restriction of scalars of `σ'` is continuous.
@@ -48,23 +48,22 @@ local notation "𝒪" => integralClosure ℤ_[ℓ] E
 
 section Lattice
 
-variable {R K V : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFractionRing R K]
+variable {R K V : Type*} [CommRing R] [Field K] [Algebra R K]
   [AddCommGroup V] [Module K V] [Module R V] [IsScalarTower R K V]
 
-omit [IsDomain R] in
-/-- The coordinates in the extended basis of a lattice vector are the images of its integral
-coordinates. -/
-public theorem repr_extendOfIsLattice_coe' {ι : Type*} [Finite ι]
-    {L : Submodule R V} [Submodule.IsLattice K L] (c : Basis ι R L) (x : L) (i : ι) :
-    (c.extendOfIsLattice K).repr (x : V) i = algebraMap R K (c.repr x i) := by
+/-- The coordinates in the extended basis of a vector of a full lattice are the images of its
+integral coordinates. -/
+public theorem repr_extendOfIsFullLattice_coe' {ι : Type*} [Finite ι]
+    {L : Submodule R V} [Submodule.IsFullLattice K L] (c : Basis ι R L) (x : L) (i : ι) :
+    (c.extendOfIsFullLattice K).repr (x : V) i = algebraMap R K (c.repr x i) := by
   classical
   have := Fintype.ofFinite ι
-  set bK := c.extendOfIsLattice K
+  set bK := c.extendOfIsFullLattice K
   have hx : (x : V) = ∑ j, (algebraMap R K (c.repr x j)) • bK j := by
     conv_lhs => rw [← c.sum_repr x]
     rw [Submodule.coe_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Submodule.coe_smul_of_tower, Basis.extendOfIsLattice_apply, algebraMap_smul]
+    rw [Submodule.coe_smul_of_tower, Basis.extendOfIsFullLattice_apply, algebraMap_smul]
   rw [hx, ← bK.equivFun_apply, map_sum]
   simp only [map_smul, Basis.equivFun_self, Finset.sum_apply, Pi.smul_apply,
     smul_eq_mul, mul_ite, mul_one, mul_zero]
@@ -88,19 +87,22 @@ public instance isFractionRing_padicIntegerRing : IsFractionRing 𝒪 E :=
   integralClosure.isFractionRing_of_finite_extension ℚ_[ℓ] E
 
 omit [FiniteDimensional ℚ_[ℓ] E] in
-/-- **The `O_E`-span of the image of a lattice of `ℚ_ℓ^{md}` is an `O_E`-lattice of `E^m`.** -/
-public theorem isLattice_padicIntegerRingSpan {d : ℕ} (b : Basis (Fin d) ℚ_[ℓ] E) (m : ℕ)
-    (L : Submodule ℤ_[ℓ] (Fin (m * d) → ℚ_[ℓ])) [Submodule.IsLattice ℚ_[ℓ] L] :
-    Submodule.IsLattice E (padicIntegerRingSpan (latticeImage ℓ b m L)) where
-  fg := by
-    classical
-    obtain ⟨S, hS⟩ := (Submodule.IsLattice.fg (A := ℚ_[ℓ]) (M := L))
-    refine ⟨S.image (restrictScalarsEquiv b m), ?_⟩
-    rw [Finset.coe_image, padicIntegerRingSpan, latticeImage, ← hS, Submodule.map_span,
-      Submodule.span_span_of_tower]
-    rfl
+/-- **The `O_E`-span of the image of a full lattice of `ℚ_ℓ^{md}` is a full `O_E`-lattice of
+`E^m`.** -/
+public theorem isFullLattice_padicIntegerRingSpan {d : ℕ} (b : Basis (Fin d) ℚ_[ℓ] E) (m : ℕ)
+    (L : Submodule ℤ_[ℓ] (Fin (m * d) → ℚ_[ℓ])) [Submodule.IsFullLattice ℚ_[ℓ] L] :
+    Submodule.IsFullLattice E (padicIntegerRingSpan (latticeImage ℓ b m L)) where
+  toIsLattice :=
+    have : FiniteDimensional ℚ_[ℓ] E := .of_basis b
+    .of_fg E <| by
+      classical
+      obtain ⟨S, hS⟩ := Submodule.IsLattice.fg ℚ_[ℓ] L
+      refine ⟨S.image (restrictScalarsEquiv b m), ?_⟩
+      rw [Finset.coe_image, padicIntegerRingSpan, latticeImage, ← hS, Submodule.map_span,
+        Submodule.span_span_of_tower]
+      rfl
   span_eq_top := by
-    have hL := Submodule.IsLattice.span_eq_top (A := ℚ_[ℓ]) (M := L)
+    have hL := Submodule.IsFullLattice.span_eq_top (A := ℚ_[ℓ]) (M := L)
     refine eq_top_iff.2 fun v _ => ?_
     have hv : v ∈ Submodule.span ℚ_[ℓ] ((latticeImage ℓ b m L : Submodule ℤ_[ℓ] (Fin m → E)) :
         Set (Fin m → E)) := by
@@ -130,14 +132,14 @@ public theorem mulVec_mem_modelLattice (g : G) {v : Fin m → E} (hv : v ∈ mod
       obtain ⟨u, hu, rfl⟩ := hv
       refine Submodule.subset_span ⟨(restrictScalarsRep b σ g).val *ᵥ u,
         mulVec_mem_stableLattice _ g hu, ?_⟩
-      show restrictScalarsEquiv b m (restrictScalarsMatrix b (σ g).val *ᵥ u) = _
+      change restrictScalarsEquiv b m (restrictScalarsMatrix b (σ g).val *ᵥ u) = _
       rw [restrictScalarsEquiv_mulVec]
       rfl
   | zero => rw [Matrix.mulVec_zero]; exact Submodule.zero_mem _
   | add v w _ _ hv hw => rw [Matrix.mulVec_add]; exact Submodule.add_mem _ hv hw
   | smul a v _ hv =>
       have h : (σ g).val *ᵥ (a • v) = a • ((σ g).val *ᵥ v) := by
-        show (σ g).val *ᵥ ((a : E) • v) = (a : E) • ((σ g).val *ᵥ v)
+        change (σ g).val *ᵥ ((a : E) • v) = (a : E) • ((σ g).val *ᵥ v)
         rw [Matrix.mulVec_smul]
       rw [h]
       exact Submodule.smul_mem _ a hv
@@ -145,55 +147,54 @@ public theorem mulVec_mem_modelLattice (g : G) {v : Fin m → E} (hv : v ∈ mod
 variable [IsTopologicalGroup G] [CompactSpace G]
 
 omit [FiniteDimensional ℚ_[ℓ] E] in
-/-- The model lattice is an `O_E`-lattice of `E^m`. -/
-public theorem isLattice_modelLattice (hσ : Continuous (restrictScalarsRep b σ)) :
-    Submodule.IsLattice E (modelLattice b σ) :=
-  have := isLattice_stableLattice (restrictScalarsRep b σ) hσ
-  isLattice_padicIntegerRingSpan b m _
+/-- The model lattice is a full `O_E`-lattice of `E^m`. -/
+public theorem isFullLattice_modelLattice (hσ : Continuous (restrictScalarsRep b σ)) :
+    Submodule.IsFullLattice E (modelLattice b σ) :=
+  have := isFullLattice_stableLattice (restrictScalarsRep b σ) hσ
+  isFullLattice_padicIntegerRingSpan b m _
 
+omit [FiniteDimensional ℚ_[ℓ] E] in
 /-- The model lattice is free of rank `m`. -/
 public theorem finrank_modelLattice (hσ : Continuous (restrictScalarsRep b σ)) :
-    haveI := isPrincipalIdealRing_padicIntegerRing ℓ E
-    haveI := isLattice_modelLattice b σ hσ
     Module.finrank 𝒪 (modelLattice b σ) = m := by
-  have := isPrincipalIdealRing_padicIntegerRing ℓ E
-  have := isLattice_modelLattice b σ hσ
-  rw [Submodule.IsLattice.finrank_of_pi E, Fintype.card_fin]
+  have := isFullLattice_modelLattice b σ hσ
+  rw [Submodule.IsFullLattice.finrank_eq E, Module.finrank_fin_fun]
 
 /-- **A basis of the model lattice.** -/
 public def modelBasis (hσ : Continuous (restrictScalarsRep b σ)) :
     Basis (Fin m) 𝒪 (modelLattice b σ) :=
   haveI := isPrincipalIdealRing_padicIntegerRing ℓ E
-  haveI := isLattice_modelLattice b σ hσ
+  haveI := isFullLattice_modelLattice b σ hσ
   haveI : Module.Finite 𝒪 (modelLattice b σ) :=
-    Module.Finite.iff_fg.2 (Submodule.IsLattice.fg (A := E))
+    Module.Finite.iff_fg.2 (Submodule.IsLattice.fg E _)
+  haveI := Submodule.IsLattice.free E (modelLattice b σ)
   Module.finBasisOfFinrankEq _ _ (finrank_modelLattice b σ hσ)
 
 /-- The basis of the model lattice, as a basis of `E^m`. -/
 public def modelBasisE (hσ : Continuous (restrictScalarsRep b σ)) : Basis (Fin m) E (Fin m → E) :=
-  haveI := isLattice_modelLattice b σ hσ
-  (modelBasis b σ hσ).extendOfIsLattice E
+  haveI := isFullLattice_modelLattice b σ hσ
+  (modelBasis b σ hσ).extendOfIsFullLattice E
 
 /-- The vectors of `modelBasisE` are those of the basis of the model lattice. -/
 public theorem modelBasisE_apply (hσ : Continuous (restrictScalarsRep b σ)) (i : Fin m) :
     modelBasisE b σ hσ i = (modelBasis b σ hσ i : Fin m → E) := by
-  have := isLattice_modelLattice b σ hσ
-  exact Basis.extendOfIsLattice_apply _ _ _
+  have := isFullLattice_modelLattice b σ hσ
+  exact Basis.extendOfIsFullLattice_apply _ _ _
 
 /-- The matrix of `σ(g)` in the basis of the model lattice, with entries in `O_E`. -/
 public def modelMatrix (hσ : Continuous (restrictScalarsRep b σ)) (g : G) :
     Matrix (Fin m) (Fin m) 𝒪 :=
   Matrix.of fun i j => (modelBasis b σ hσ).repr ⟨(σ g).val *ᵥ (modelBasis b σ hσ j : Fin m → E),
-    mulVec_mem_modelLattice b σ g (modelBasis b σ hσ j).2⟩ i
+    mulVec_mem_modelLattice b σ g (modelBasis b σ hσ j).property⟩ i
 
 /-- The model matrix is the matrix of `σ(g)` in the extended basis. -/
 public theorem map_modelMatrix (hσ : Continuous (restrictScalarsRep b σ)) (g : G) :
     (modelMatrix b σ hσ g).map (algebraMap 𝒪 E) =
       LinearMap.toMatrix (modelBasisE b σ hσ) (modelBasisE b σ hσ) (Matrix.toLin' (σ g).val) := by
-  have := isLattice_modelLattice b σ hσ
+  have := isFullLattice_modelLattice b σ hσ
   ext i j
   rw [Matrix.map_apply, LinearMap.toMatrix_apply, Matrix.toLin'_apply, modelBasisE_apply]
-  exact (repr_extendOfIsLattice_coe' (modelBasis b σ hσ) _ i).symm
+  exact (repr_extendOfIsFullLattice_coe' (modelBasis b σ hσ) _ i).symm
 
 omit [FiniteDimensional ℚ_[ℓ] E] in
 /-- Matrices over `O_E` are determined by their images over `E`. -/
@@ -276,7 +277,7 @@ public theorem restrictScalarsMatrix_map_padicIntegerRing {m : ℕ} (M : Matrix 
   rw [restrictScalarsMatrix_apply, Matrix.map_apply, Matrix.map_apply,
     coefficientMatrixRingHom_apply, Algebra.leftMulMatrix_eq_repr_mul,
     Algebra.leftMulMatrix_eq_repr_mul, padicIntegerRingBasisRatOf_apply]
-  show (padicIntegerRingBasisRatOf b).repr ((M i j * padicIntegerRingBasisOf b l' : 𝒪) : E) l = _
+  change (padicIntegerRingBasisRatOf b).repr ((M i j * padicIntegerRingBasisOf b l' : 𝒪) : E) l = _
   rw [padicIntegerRingBasisRatOf_repr]
   rfl
 
@@ -328,7 +329,7 @@ public theorem modelEquiv_mulVec_rep (g : G) (w : Fin (m * d) → ℚ_[ℓ]) :
     intro x
     rw [map_modelRep, Basis.equivFun_apply, Basis.equivFun_apply, ← Matrix.toLin'_apply,
       LinearMap.toMatrix_mulVec_repr]
-  show (restrictScalarsEquiv (padicIntegerRingBasisRatOf b) m).symm
+  change (restrictScalarsEquiv (padicIntegerRingBasisRatOf b) m).symm
       ((modelBasisE b σ hσ).equivFun (restrictScalarsEquiv b m
         ((restrictScalarsRep b σ g).val *ᵥ w))) = _
   rw [h1, h2, restrictScalarsEquiv_symm_mulVec, restrictScalarsMatrix_map_padicIntegerRing]
@@ -340,7 +341,7 @@ public theorem modelEquiv_mulVec_scalar (e : E) (w : Fin (m * d) → ℚ_[ℓ]) 
     modelEquiv b σ hσ (restrictScalarsMatrix b (Matrix.scalar (Fin m) e) *ᵥ w) =
       restrictScalarsMatrix (padicIntegerRingBasisRatOf b) (Matrix.scalar (Fin m) e) *ᵥ
         modelEquiv b σ hσ w := by
-  show (restrictScalarsEquiv (padicIntegerRingBasisRatOf b) m).symm
+  change (restrictScalarsEquiv (padicIntegerRingBasisRatOf b) m).symm
       ((modelBasisE b σ hσ).equivFun (restrictScalarsEquiv b m
         (restrictScalarsMatrix b (Matrix.scalar (Fin m) e) *ᵥ w))) = _
   rw [restrictScalarsEquiv_mulVec, padicModel_scalar_mulVec_eq_smul, map_smul,
@@ -396,7 +397,7 @@ public theorem continuous_modelRestrictScalarsRep :
     intro g
     rw [modelConjMatrix_mul_rep, Matrix.mul_assoc, modelConjMatrix_mul_inv, Matrix.mul_one]
   have hR : Continuous fun g => (restrictScalarsRep b σ g).val := Units.continuous_val.comp hσ
-  have hemb : Topology.IsEmbedding ((↑) : ℤ_[ℓ] → ℚ_[ℓ]) := isometry_subtype_coe.isEmbedding
+  have hemb : Topology.IsEmbedding ((↑) : ℤ_[ℓ] → ℚ_[ℓ]) := isometry_subtypeVal.isEmbedding
   have hval : Continuous fun g => (modelRestrictScalarsRep b σ hσ g).val := by
     refine continuous_matrix fun p q => hemb.continuous_iff.2 ?_
     have h := ((continuous_const.matrix_mul hR).matrix_mul continuous_const).matrix_elem p q

@@ -117,7 +117,7 @@ to `1`. -/
 theorem symmetricAlgebraPieceZeroIso_hom_one (W : Cᵒᵖ) :
     Hom.app (symmetricAlgebraPieceZeroIso F).hom W ((symPowIntOne F).eval W) =
       (1 : (O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj W) := by
-  show SymmetricAlgebra.algebraMapInv
+  change SymmetricAlgebra.algebraMapInv
       (1 : SymmetricAlgebra ((O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj W) (F.obj W)) = 1
   exact map_one _
 
@@ -231,14 +231,14 @@ opens, and the affine opens form a basis, so the presentation over a member of t
 restricts to an affine open around any of its points. -/
 theorem exists_affineOpen_finset_span (E : X.Modules)
     [h : SheafOfModules.IsFiniteLocallyFree.{u, u, u} E] (x : ↥X) :
-    ∃ V : X.affineOpens, x ∈ V.1 ∧ ∃ g : Finset (E.val.obj (op V.1)),
-      Submodule.span (X.ringCatSheaf.obj.obj (op V.1)) (g : Set (E.val.obj (op V.1))) = ⊤ := by
+    ∃ V : X.affineOpens, x ∈ V.val ∧ ∃ g : Finset (E.val.obj (op V.val)),
+      Submodule.span (X.ringCatSheaf.obj.obj (op V.val)) (g : Set (E.val.obj (op V.val))) = ⊤ := by
   obtain ⟨q, hq, hqf⟩ := h.exists_isFiniteLocallyFreeData
   have hcover : ⨆ i, q.X i = ⊤ := (Opens.coversTop_iff X.carrier q.X).mp q.coversTop
   have hx : x ∈ ⨆ i, q.X i := hcover ▸ trivial
   obtain ⟨i, hi⟩ := Opens.mem_iSup.1 hx
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hi (q.X i).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hi (q.X i).is_open'
   have _ : IsIso (q.generators i).π := hq.isIso i
   have _ : Finite (q.generators i).I := (hqf.isFiniteType i).finite
   exact ⟨⟨V, hV⟩, hxV,
@@ -340,8 +340,8 @@ over the members of a family of affine opens covering the base, the degree-zero 
 an isomorphism and the section ring is a finite type algebra over its degree-zero part. -/
 theorem isProper_relativeProjToBase_of_cover {ι : Type*} (V : ι → s.base.affineOpens)
     (hV : ⨆ i, (V i : s.base.Opens) = ⊤)
-    (hb : ∀ i, IsIso (sectionRingZeroMap s (V i).1))
-    (hft : ∀ i, Algebra.FiniteType (s.sectionRingGrading (V i).1 0) (s.sectionRing (V i).1)) :
+    (hb : ∀ i, IsIso (sectionRingZeroMap s (V i).val))
+    (hft : ∀ i, Algebra.FiniteType (s.sectionRingGrading (V i).val 0) (s.sectionRing (V i).val)) :
     IsProper (relativeProjToBase s) :=
   (chartData s).isProper_toBase_of_cover V hV hb hft
 
@@ -388,20 +388,21 @@ theorem isProper_projectiveBundleToBase
     [SheafOfModules.IsFiniteLocallyFree.{u, u, u} E] :
     IsProper (projectiveBundleToBase X E) := by
   classical
-  set T : Set X.affineOpens := {V | ∃ g : Finset (E.val.obj (op V.1)),
-    Submodule.span (X.ringCatSheaf.obj.obj (op V.1)) (g : Set (E.val.obj (op V.1))) = ⊤} with hT
-  have hcover : ⨆ V : T, (V.1.1 : X.Opens) = ⊤ := by
+  set T : Set X.affineOpens := {V | ∃ g : Finset (E.val.obj (op V.val)),
+    Submodule.span (X.ringCatSheaf.obj.obj (op V.val)) (g : Set (E.val.obj (op V.val))) = ⊤} with hT
+  have hcover : ⨆ V : T, (V.val.val : X.Opens) = ⊤ := by
     refine eq_top_iff.2 fun x _ => ?_
     obtain ⟨V, hxV, hV⟩ :=
       AlgebraicGeometry.SheafOfModules.exists_affineOpen_finset_span E x
     exact Opens.mem_iSup.2 ⟨⟨V, hV⟩, hxV⟩
   refine (symmetricSituationOfQuasicoherent X E).isProper_relativeProjToBase_of_cover
-    (fun V : T => V.1) hcover
-    (fun V => isIso_sectionRingZeroMap_symmetricSituationOfQuasicoherent X E V.1.1)
+    (fun V : T => V.val) hcover
+    (fun V => isIso_sectionRingZeroMap_symmetricSituationOfQuasicoherent X E V.val.val)
     fun V => ?_
-  obtain ⟨g, hg⟩ := exists_finset_span_sectionPieces_one X E V.1.1 V.2
-  exact (symmetricSituationOfQuasicoherent X E).finiteType_sectionRing_of_adjoin_eq_top V.1.1
-    (adjoin_sectionRingGrading_one_eq_top_symmetricSituationOfQuasicoherent X E V.1.1 V.1.2) g hg
+  obtain ⟨g, hg⟩ := exists_finset_span_sectionPieces_one X E V.val.val V.property
+  exact (symmetricSituationOfQuasicoherent X E).finiteType_sectionRing_of_adjoin_eq_top V.val.val
+    (adjoin_sectionRingGrading_one_eq_top_symmetricSituationOfQuasicoherent X E V.val.val
+        V.val.property) g hg
 
 end Stacks.RelativeProj
 

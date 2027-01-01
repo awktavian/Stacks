@@ -244,11 +244,11 @@ theorem isConstructibleEtaleModule_directImage_of_isFinite {X Y : B.Scheme} (f :
     IsBigSiteConstructibleEtaleModule B Y Λ
       ((etaleModuleDirectImage.{u, 0} Λ (B.inclusion.map f)).obj F) := by
   let f₀ := B.inclusion.map f
-  have hU : ∀ U : (B.inclusion.obj Y).affineOpens, B.Contains U.1 := fun U =>
-    Scheme.size_lt_of_isOpenImmersion U.1.ι Y.property
+  have hU : ∀ U : (B.inclusion.obj Y).affineOpens, B.Contains U.val := fun U =>
+    Scheme.size_lt_of_isOpenImmersion U.val.ι Y.property
   refine isConstructibleModuleSheaf_of_openCover B Λ Y _
-    (fun U : (B.inclusion.obj Y).affineOpens => B.obj U.1 (hU U))
-    (fun U => ObjectProperty.homMk U.1.ι) (fun U => inferInstanceAs (IsOpenImmersion U.1.ι)) ?_
+    (fun U : (B.inclusion.obj Y).affineOpens => B.obj U.val (hU U))
+    (fun U => ObjectProperty.homMk U.val.ι) (fun U => inferInstanceAs (IsOpenImmersion U.val.ι)) ?_
     (fun U => ?_)
   · refine (Set.eq_univ_of_forall fun y => ?_).symm
     have hy : y ∈ (⨆ U : (B.inclusion.obj Y).affineOpens, (U : (B.inclusion.obj Y).Opens)) := by
@@ -256,25 +256,25 @@ theorem isConstructibleEtaleModule_directImage_of_isFinite {X Y : B.Scheme} (f :
       trivial
     obtain ⟨U, hyU⟩ := TopologicalSpace.Opens.mem_iSup.1 hy
     refine Set.mem_iUnion.2 ⟨U, ?_⟩
-    show y ∈ Set.range (U : (B.inclusion.obj Y).Opens).ι.base
+    change y ∈ Set.range (U : (B.inclusion.obj Y).Opens).ι.base
     rw [Scheme.Opens.range_ι]
     exact hyU
   refine isConstructibleModuleSheaf_congr B Λ _
     (etaleModulesToSmallEtalePullbackIso B Λ
-      (ObjectProperty.homMk U.1.ι : B.obj U.1 (hU U) ⟶ Y) _) ?_
-  have hP : B.Contains (pullback f₀ U.1.ι) := Scheme.size_pullback_lt _ _ X.property (hU U)
-  let PB := B.obj (pullback f₀ U.1.ι) hP
-  let fU : PB ⟶ B.obj U.1 (hU U) := ObjectProperty.homMk (pullback.snd f₀ U.1.ι)
-  let fstB : PB ⟶ X := ObjectProperty.homMk (pullback.fst f₀ U.1.ι)
+      (ObjectProperty.homMk U.val.ι : B.obj U.val (hU U) ⟶ Y) _) ?_
+  have hP : B.Contains (pullback f₀ U.val.ι) := Scheme.size_pullback_lt _ _ X.property (hU U)
+  let PB := B.obj (pullback f₀ U.val.ι) hP
+  let fU : PB ⟶ B.obj U.val (hU U) := ObjectProperty.homMk (pullback.snd f₀ U.val.ι)
+  let fstB : PB ⟶ X := ObjectProperty.homMk (pullback.fst f₀ U.val.ι)
   have : IsFinite (B.inclusion.map fU) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback (IsPullback.of_hasPullback f₀ U.1.ι)
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback (IsPullback.of_hasPullback f₀ U.val.ι)
       (inferInstance : IsFinite f₀)
   have : LocallyOfFinitePresentation (B.inclusion.map fU) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback (IsPullback.of_hasPullback f₀ U.1.ι)
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback (IsPullback.of_hasPullback f₀ U.val.ι)
       (inferInstance : LocallyOfFinitePresentation f₀)
-  have : IsAffine (B.obj U.1 (hU U)).obj := U.2
-  exact isConstructibleEtaleModule_inverseImage_directImage_of_pullback B Λ f₀ U.1.ι
-    (T := B.obj U.1 (hU U))
+  have : IsAffine (B.obj U.val (hU U)).obj := U.property
+  exact isConstructibleEtaleModule_inverseImage_directImage_of_pullback B Λ f₀ U.val.ι
+    (T := B.obj U.val (hU U))
     (isConstructibleEtaleModule_directImage_of_isFinite_of_isAffine B Λ fU
       (isConstructibleEtaleModule_inverseImage B Λ fstB hF))
 

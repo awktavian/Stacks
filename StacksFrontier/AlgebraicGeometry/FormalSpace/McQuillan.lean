@@ -76,13 +76,13 @@ structure WeakIdealColimitPresentation (A : Type u) [CommRing A] [TopologicalSpa
   diagram : WeakIdeals A ⥤ BigAffineFppf B S hS
   /-- Each stage is the spectrum of the corresponding quotient of `A`. -/
   quotientIso : ∀ J : WeakIdeals A,
-    (BigAffineFppf.toScheme B S hS).obj (diagram.obj J) ≅ Spec (.of (A ⧸ J.1))
+    (BigAffineFppf.toScheme B S hS).obj (diagram.obj J) ≅ Spec (.of (A ⧸ J.val))
   /-- The transition morphisms are induced by the canonical quotient homomorphisms. -/
   quotientIso_natural : ∀ ⦃J K : WeakIdeals A⦄ (f : J ⟶ K),
     (BigAffineFppf.toScheme B S hS).map (diagram.map f) ≫ (quotientIso K).hom =
       (quotientIso J).hom ≫
         Spec.map (CommRingCat.ofHom
-          (Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom f)))
+          (Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom f)))
   /-- The colimit of the diagram is `X`. -/
   colimitIso : X ≅ colimit
     (diagram ⋙ BigAffineFppf.inclusion B S hS ⋙
@@ -110,7 +110,7 @@ abbrev HasSurjectiveSectionProjections {I : Type (u + 1)} [Category I]
     (D : I ⥤ BigAffineFppf B S hS) : Prop :=
   ∀ i : I, Function.Surjective
     (fun s : (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).sections ↦
-      s.1 (Opposite.op i))
+      s.val (Opposite.op i))
 
 /-- Condition (2) of Stacks 0AIC: `X` is an affine formal algebraic space and there is a
 morphism from `X` to an affine scheme over `S` which turns every closed immersion of an

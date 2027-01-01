@@ -69,7 +69,7 @@ public theorem etaleGerm_openInclusionShriekMap (V : SmallEtale B Z.obj Z.proper
           (properSupportSection B (j ≫ g) ((openRestriction.{u, v} B j).obj H) V a)) := by
   obtain ⟨hres, -⟩ := (openInclusionShriekMap.{u, max (u + 1) v} B j g H).property.2 V a
   let y := openFiberPoint B j g s y₁
-  let x : GeometricFiberPoint B j (y.toGeometricPoint B g s) := ⟨y₁.1, rfl⟩
+  let x : GeometricFiberPoint B j (y.toGeometricPoint B g s) := ⟨y₁.val, rfl⟩
   let q := fiberPointElement B j (y.toGeometricPoint B g s) (baseChange B g V)
     (fiberPointElement B g s V w y) x
   have hq := etaleGerm_map B Y₁.obj Y₁.property (y₁.toGeometricPoint B (j ≫ g) s)
@@ -133,13 +133,13 @@ public theorem etaleGerm_openInclusionShriekMap_eq_zero (V : SmallEtale B Z.obj 
   let r := IsOpenImmersion.lift fst ℓ hr
   have hrl : r ≫ fst = ℓ := IsOpenImmersion.lift_fac _ _ _
   have h1 : (r ≫ B.inclusion.map (pullback.snd (baseChange B g V).obj.hom j)) ≫
-      B.inclusion.map j = y.1 := by
+      B.inclusion.map j = y.val := by
     rw [Category.assoc, ← hpb.w, ← Category.assoc, hrl]
     exact fiberPointLift_comp_snd B g s V w y
   refine hy ⟨r ≫ B.inclusion.map (pullback.snd (baseChange B g V).obj.hom j), ?_⟩
     (Subtype.ext h1)
   rw [Functor.map_comp, ← Category.assoc, h1]
-  exact y.2
+  exact y.property
 
 end OpenInclusionGerm
 
@@ -329,9 +329,9 @@ public theorem sepCompShriekMap_openCovariance_of_instances [IsOpenImmersion (B.
   · obtain ⟨y₁, rfl⟩ := hy
     obtain ⟨x₁, rfl⟩ := (fiberPointBaseChange_bijective B jX f₁ f jY sq
       (y₁.toGeometricPoint B (jY ≫ g) s)).2 x
-    let x₁' : GeometricFiberPoint B (jX ≫ f ≫ g) s := ⟨x₁.1, by
-      rw [hcomp, Functor.map_comp, Functor.map_comp, ← Category.assoc, x₁.2]
-      exact y₁.2⟩
+    let x₁' : GeometricFiberPoint B (jX ≫ f ≫ g) s := ⟨x₁.val, by
+      rw [hcomp, Functor.map_comp, Functor.map_comp, ← Category.assoc, x₁.property]
+      exact y₁.property⟩
     refine (openCovarianceFiberStalksMap_apply.{u, u + 1} B jX (f ≫ g) F s _ x₁').trans ?_
     let σ' := e.hom.app (op W) σ
     refine Eq.trans ?_ (fShriekStalkIso_germ_openInclusionShriekMap_baseChange B f g jX f₁ jY sq F
@@ -362,17 +362,17 @@ public theorem sepCompShriekMap_openCovariance_of_instances [IsOpenImmersion (B.
   · have hx : ∀ x₁' : GeometricFiberPoint B (jX ≫ f ≫ g) s,
         openFiberPoint B jX (f ≫ g) s x₁' ≠ compFiberPointOf B f g s y x := by
       intro x₁' he
-      have hxv : x.1 = x₁'.1 ≫ B.inclusion.map jX := (congrArg Subtype.val he).symm
-      refine hy ⟨⟨x₁'.1 ≫ B.inclusion.map f₁, ?_⟩, Subtype.ext ?_⟩
+      have hxv : x.val = x₁'.val ≫ B.inclusion.map jX := (congrArg Subtype.val he).symm
+      refine hy ⟨⟨x₁'.val ≫ B.inclusion.map f₁, ?_⟩, Subtype.ext ?_⟩
       · rw [Category.assoc, ← Functor.map_comp, ← hcomp]
-        exact x₁'.2
-      · change (x₁'.1 ≫ B.inclusion.map f₁) ≫ B.inclusion.map jY = y.1
+        exact x₁'.property
+      · change (x₁'.val ≫ B.inclusion.map f₁) ≫ B.inclusion.map jY = y.val
         have hw : B.inclusion.map jX ≫ B.inclusion.map f =
             B.inclusion.map f₁ ≫ B.inclusion.map jY := by
           rw [← Functor.map_comp, ← Functor.map_comp, sq.w]
-        exact (Category.assoc _ _ _).trans ((congrArg (x₁'.1 ≫ ·) hw.symm).trans
+        exact (Category.assoc _ _ _).trans ((congrArg (x₁'.val ≫ ·) hw.symm).trans
           ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ B.inclusion.map f) hxv.symm).trans
-            x.2)))
+            x.property)))
     rw [openCovarianceFiberStalksMap_apply_eq_zero.{u, u + 1} B jX (f ≫ g) F s _ _ hx]
     have h0 := etaleGerm_openInclusionShriekMap_eq_zero.{u, u + 1} B jY g
       ((fShriekFunctor.{u, u + 1} B f).obj F) s W w

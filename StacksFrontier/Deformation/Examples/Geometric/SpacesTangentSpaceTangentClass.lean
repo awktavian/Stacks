@@ -53,7 +53,7 @@ theorem spaceFiber_base_hom_eq {V W : FGModuleCat.{u} k}
       ((squareZeroExtensionArtinian Λ k).obj V))
     (y : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber
       ((squareZeroExtensionArtinian Λ k).obj W))
-    (g : V ⟶ W) (φ : x.1 ⟶ y.1)
+    (g : V ⟶ W) (φ : x.val ⟶ y.val)
     [(spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift
       ((squareZeroExtensionArtinian Λ k).map g) φ] :
     φ.left.base = eqToHom (spaceFiber_base_eq B hΛ hSpec X hX toK x) ≫
@@ -71,10 +71,10 @@ theorem spaceTangentFiberClass_congr (V : FGModuleCat.{u} k)
       spaceTangentFiberClass B hΛ hSpec X hX toK x' := by
   obtain ⟨e⟩ := h
   have : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift
-      ((squareZeroExtensionArtinian Λ k).map (𝟙 V)) e.hom.1 := by
-    rw [CategoryTheory.Functor.map_id]; exact e.hom.2
-  refine Eq.trans ?_ (spaceTangentFiberClass_map B hΛ hSpec X hX toK (𝟙 V) e.hom.1
-    (spaceFiber_base_hom_eq B hΛ hSpec X hX toK x x' (𝟙 V) e.hom.1)).symm
+      ((squareZeroExtensionArtinian Λ k).map (𝟙 V)) e.hom.val := by
+    rw [CategoryTheory.Functor.map_id]; exact e.hom.property
+  refine Eq.trans ?_ (spaceTangentFiberClass_map B hΛ hSpec X hX toK (𝟙 V) e.hom.val
+    (spaceFiber_base_hom_eq B hΛ hSpec X hX toK x x' (𝟙 V) e.hom.val)).symm
   rw [CategoryTheory.Functor.map_id]
   rfl
 
@@ -115,7 +115,7 @@ theorem spaceTangentExtClassAt_naturality {V W : FGModuleCat.{u} k} (g : V ⟶ W
   obtain ⟨x, rfl⟩ := classOf_surjective (spaceDeformationBased B hΛ hSpec X hX toK)
     (spaceDeformation_cofibered B hΛ hSpec X hX toK) ((squareZeroExtensionArtinian Λ k).obj V) z
   obtain ⟨y₀, φ, hφ⟩ := exists_pushforward (spaceDeformation_cofibered B hΛ hSpec X hX toK)
-    ((squareZeroExtensionArtinian Λ k).map g) x.1 x.2
+    ((squareZeroExtensionArtinian Λ k).map g) x.val x.property
   let : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift
       ((squareZeroExtensionArtinian Λ k).map g) φ := hφ
   let y : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber

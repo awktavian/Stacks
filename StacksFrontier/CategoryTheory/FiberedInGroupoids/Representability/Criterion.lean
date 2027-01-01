@@ -54,9 +54,11 @@ import StacksCore.Tactic.EgaSgaAttribute
 Stacks 02Y3: a category fibred in groupoids `p : 𝒮 ⥤ 𝒞` is *representable*, i.e. equivalent
 over `𝒞` to a slice category `𝒞/X`, if and only if it is fibred in setoids (every fibre
 `𝒮_U` is a thin groupoid, `CategoryTheory.Functor.IsFiberedInSetoids`) and its presheaf of
-isomorphism classes `𝒮̄ : U ↦ Ob(𝒮_U)/≅` is representable (`IsoClassRepresentable`); and the
-representing object is then unique up to isomorphism in `𝒞`. These are `representable_iff` and
-`representing_object_unique`.
+isomorphism classes `𝒮̄ : U ↦ Ob(𝒮_U)/≅` is representable (`IsoClassRepresentable`). This is
+`representable_iff`. The canonical isomorphism `representing_object_unique : X' ≅ X` between
+two representing objects is defined here; the uniqueness of the representing pair `(X, j)`
+(Stacks 02Y3 (2)) is `representing_pair_unique` in
+`StacksFrontier.CategoryTheory.FiberedInGroupoids.Representability.RepresentingPairUnique`.
 
 The forward direction transports both conditions along an equivalence over `𝒞`, since a slice
 satisfies them. The converse builds the equivalence by hand: `toOver` sends `x : 𝒮` to the
@@ -115,7 +117,7 @@ isomorphism within the fibre over `V`; hence pullback is well defined on isomorp
 classes. -/
 def IsPullbackOver (p : 𝒮 ⥤ 𝒞) {U V : 𝒞} (f : V ⟶ U)
     (x : p.Fiber U) (y : p.Fiber V) : Prop :=
-  ∃ φ : y.1 ⟶ x.1, p.IsHomLift f φ ∧ p.IsStronglyCartesian f φ
+  ∃ φ : y.val ⟶ x.val, p.IsHomLift f φ ∧ p.IsStronglyCartesian f φ
 
 /-- The presheaf of isomorphism classes `\overline{S}` of `p` is *representable by `X`*.
 This packages a natural isomorphism of presheaves
@@ -236,7 +238,19 @@ and the slice `C/X = Over X` (with its structure functor `Over.forget X`). -/
 def RepresentableBy (p : 𝒮 ⥤ 𝒞) (X : 𝒞) : Type _ :=
   EquivalenceOver (𝒞 := 𝒞) p (Over.forget X)
 
-/-- `p : S ⥤ C` is *representable* if it is representable by some object `X` of `C`. -/
+/-- **Stacks 0046.** `p : S ⥤ C` is *representable* if it is representable by some object `X` of
+`C`: there are an object `X` of `C` and an equivalence `j : S → C/X` over `C`
+(`StacksRepresentableCFG.RepresentableBy`), i.e. strict 1-morphisms over `C` in both directions
+with unit and counit 2-isomorphisms over `C`.
+
+The predicate is stated for an arbitrary category `p : S ⥤ C` over `C`; Stacks applies it to
+categories fibred in groupoids. For those it is exactly the source's notion: `C/X` is fibred in
+groupoids, and the 2-category of categories fibred in groupoids over `C` (Stacks 02XS) has as
+1-morphisms the functors strictly over `C` and as 2-morphisms the transformations lying over
+identities, as in the 2-category of categories over `C` (Stacks 003Y), so an equivalence in it
+is exactly an equivalence over `C` between `S` and `C/X`. -/
+@[stacks 0046 "stated for any category over C; Stacks' case is p fibred in groupoids, where an \
+equivalence over C is an equivalence in the 2-category of groupoids over C (02XS)"]
 def IsRepresentable (p : 𝒮 ⥤ 𝒞) : Prop :=
   ∃ X : 𝒞, Nonempty (RepresentableBy p X)
 
@@ -375,12 +389,12 @@ lemma isFiberedInSetoids_of_equivalenceOver {𝒯 : Type w} [Category.{v''} 𝒯
 
 /-- The fibre inclusion sends an object of the fibre to its underlying object. -/
 private lemma fiberInclusion_obj_eq {p : 𝒮 ⥤ 𝒞} {U : 𝒞} (a : p.Fiber U) :
-    Functor.Fiber.fiberInclusion.obj a = a.1 := rfl
+    Functor.Fiber.fiberInclusion.obj a = a.val := rfl
 
 /-- If `m : a.1 ⟶ b.1` is an isomorphism lying over `𝟙 U`, then `a` and `b` define the
 same isomorphism class in `IsoClass p U`. -/
 lemma isoClass_eq_of_homlift_iso {p : 𝒮 ⥤ 𝒞} {U : 𝒞} (a b : p.Fiber U)
-    (m : a.1 ⟶ b.1) [p.IsHomLift (𝟙 U) m] [IsIso m] :
+    (m : a.val ⟶ b.val) [p.IsHomLift (𝟙 U) m] [IsIso m] :
     IsoClass.mk p a = IsoClass.mk p b := by
   apply Quotient.sound
   have : p.IsHomLift (𝟙 U) (inv m) := IsHomLift.lift_id_inv_isIso p U m
@@ -396,7 +410,7 @@ lemma isoClass_eq_of_homlift_iso {p : 𝒮 ⥤ 𝒞} {U : 𝒞} (a b : p.Fiber U
 morphism out of `U`. -/
 def sliceHomOfFiber {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     (e : EquivalenceOver (𝒞 := 𝒞) p (Over.forget X)) {U : 𝒞} (a : p.Fiber U) : U ⟶ X :=
-  eqToHom ((Functor.congr_obj e.hom.w a.1).trans a.2).symm ≫ (e.hom.functor.obj a.1).hom
+  eqToHom ((Functor.congr_obj e.hom.w a.val).trans a.property).symm ≫ (e.hom.functor.obj a.val).hom
 
 /-- The object of the fibre `p.Fiber U` attached to `g : U ⟶ X` by an equivalence over `𝒞`
 between `p` and the slice `Over.forget X`: the image of `Over.mk g` under the backward
@@ -409,12 +423,12 @@ def fiberOfSliceHom {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
 named by `y` is `f` followed by the morphism named by `x`. -/
 private lemma sliceHomOfFiber_comp_aux {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     (e : EquivalenceOver (𝒞 := 𝒞) p (Over.forget X)) {U V : 𝒞} (f : V ⟶ U)
-    (x : p.Fiber U) (y : p.Fiber V) (φ : y.1 ⟶ x.1) [p.IsHomLift f φ] :
+    (x : p.Fiber U) (y : p.Fiber V) (φ : y.val ⟶ x.val) [p.IsHomLift f φ] :
     sliceHomOfFiber e y = f ≫ sliceHomOfFiber e x := by
-  have hx : (Over.forget X).obj (e.hom.functor.obj x.1) = U :=
-    (Functor.congr_obj e.hom.w x.1).trans x.2
-  have hy : (Over.forget X).obj (e.hom.functor.obj y.1) = V :=
-    (Functor.congr_obj e.hom.w y.1).trans y.2
+  have hx : (Over.forget X).obj (e.hom.functor.obj x.val) = U :=
+    (Functor.congr_obj e.hom.w x.val).trans x.property
+  have hy : (Over.forget X).obj (e.hom.functor.obj y.val) = V :=
+    (Functor.congr_obj e.hom.w y.val).trans y.property
   have hl : (Over.forget X).IsHomLift f (e.hom.functor.map φ) :=
     Functor.isHomLift_map_of_comp_eq e.hom.w f φ
   have hwφ := Over.w (e.hom.functor.map φ)
@@ -470,9 +484,9 @@ class of `fiberOfSliceHom e (sliceHomOfFiber e a)` is the class of `a`. -/
 lemma isoClass_fiberOfSliceHom_sliceHomOfFiber {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     (e : EquivalenceOver (𝒞 := 𝒞) p (Over.forget X)) {U : 𝒞} (a : p.Fiber U) :
     IsoClass.mk p (fiberOfSliceHom e (sliceHomOfFiber e a)) = IsoClass.mk p a := by
-  have ha : (Over.forget X).obj (e.hom.functor.obj a.1) = U :=
-    (Functor.congr_obj e.hom.w a.1).trans a.2
-  set t : Over X := e.hom.functor.obj a.1 with ht
+  have ha : (Over.forget X).obj (e.hom.functor.obj a.val) = U :=
+    (Functor.congr_obj e.hom.w a.val).trans a.property
+  set t : Over X := e.hom.functor.obj a.val with ht
   set g₀ : U ⟶ X := sliceHomOfFiber e a with hg₀set
   have hg₀ : g₀ = eqToHom ha.symm ≫ t.hom := rfl
   -- `Over.mk g₀ ≅ t` in `Over X`, over `𝟙 U`
@@ -487,13 +501,13 @@ lemma isoClass_fiberOfSliceHom_sliceHomOfFiber {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
   have hivl : p.IsHomLift (𝟙 U) (e.inv.functor.map j) :=
     Functor.isHomLift_map_of_comp_eq e.inv.w (𝟙 U) j
   have : IsIso (e.inv.functor.map j) := Functor.map_isIso e.inv.functor j
-  have hul : p.IsHomLift (𝟙 U) (e.unitIso.hom.app a.1) := by
-    have := e.isHomLift_unitIso_hom_app a.1
-    rwa [a.2] at this
-  have hinvl : p.IsHomLift (𝟙 U) (CategoryTheory.inv (e.unitIso.hom.app a.1)) :=
-    IsHomLift.lift_id_inv_isIso p U (e.unitIso.hom.app a.1)
-  set m : e.inv.functor.obj (Over.mk g₀) ⟶ a.1 :=
-    e.inv.functor.map j ≫ CategoryTheory.inv (e.unitIso.hom.app a.1) with hmdef
+  have hul : p.IsHomLift (𝟙 U) (e.unitIso.hom.app a.val) := by
+    have := e.isHomLift_unitIso_hom_app a.val
+    rwa [a.property] at this
+  have hinvl : p.IsHomLift (𝟙 U) (CategoryTheory.inv (e.unitIso.hom.app a.val)) :=
+    IsHomLift.lift_id_inv_isIso p U (e.unitIso.hom.app a.val)
+  set m : e.inv.functor.obj (Over.mk g₀) ⟶ a.val :=
+    e.inv.functor.map j ≫ CategoryTheory.inv (e.unitIso.hom.app a.val) with hmdef
   have hml : p.IsHomLift (𝟙 U) m := IsHomLift.comp_of_lift_id p U _ _
   have : IsIso m := by
     rw [hmdef]
@@ -523,7 +537,7 @@ lemma sliceHomOfFiber_fiberOfSliceHom {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
 named by `y` is `f` followed by the morphism named by `x`. -/
 lemma sliceHomOfFiber_comp {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     (e : EquivalenceOver (𝒞 := 𝒞) p (Over.forget X)) {U V : 𝒞} (f : V ⟶ U)
-    (x : p.Fiber U) (y : p.Fiber V) (φ : y.1 ⟶ x.1) [p.IsHomLift f φ] :
+    (x : p.Fiber U) (y : p.Fiber V) (φ : y.val ⟶ x.val) [p.IsHomLift f φ] :
     sliceHomOfFiber e y = f ≫ sliceHomOfFiber e x :=
   sliceHomOfFiber_comp_aux e f x y φ
 
@@ -615,14 +629,14 @@ lemma exists_map {p : 𝒮 ⥤ 𝒞} {X : 𝒞} (hset : p.IsFiberedInGroupoids)
     (hrep : IsoClassRepresentableBy p X) {U V : 𝒞} (f : V ⟶ U)
     (xt : p.Fiber U) (xs : p.Fiber V)
     (heq : hrep.equiv V (IsoClass.mk p xs) = f ≫ hrep.equiv U (IsoClass.mk p xt)) :
-    ∃ χ : xs.1 ⟶ xt.1, p.IsHomLift f χ := by
-  obtain ⟨y, φ, hlift⟩ := hset.exists_lift f xt.1 xt.2
+    ∃ χ : xs.val ⟶ xt.val, p.IsHomLift f χ := by
+  obtain ⟨y, φ, hlift⟩ := hset.exists_lift f xt.val xt.property
   have hy : p.obj y = V := IsHomLift.domain_eq p f φ
   have hcl : IsoClass.mk p xs = IsoClass.mk p (⟨y, hy⟩ : p.Fiber V) :=
     (hrep.equiv V).injective (by
       rw [heq, hrep.naturality f xt ⟨y, hy⟩ ⟨φ, hlift, hset.isStronglyCartesian_homLift f φ⟩])
   obtain ⟨ι⟩ := (Quotient.exact hcl : Nonempty (xs ≅ (⟨y, hy⟩ : p.Fiber V)))
-  let g : xs.1 ⟶ y := (Functor.Fiber.fiberInclusion (S := V)).map ι.hom
+  let g : xs.val ⟶ y := (Functor.Fiber.fiberInclusion (S := V)).map ι.hom
   exact ⟨g ≫ φ, IsHomLift.comp_lift_id_left' p V g f φ⟩
 
 /-- The chosen representative of the iso-class associated to `t : Over X`. -/
@@ -641,14 +655,14 @@ representatives, lying over the base `m.left`. -/
 lemma bwdMap_exists {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     (hset : p.IsFiberedInSetoids) (hrep : IsoClassRepresentableBy p X)
     {t s : Over X} (m : t ⟶ s) :
-    ∃ χ : (repr p hrep t).1 ⟶ (repr p hrep s).1, p.IsHomLift m.left χ :=
+    ∃ χ : (repr p hrep t).val ⟶ (repr p hrep s).val, p.IsHomLift m.left χ :=
   exists_map hset.isFiberedInGroupoids hrep m.left (repr p hrep s) (repr p hrep t)
     (by rw [repr_equiv, repr_equiv]; exact (Over.w m).symm)
 
 /-- The chosen lift of a morphism `m : t ⟶ s` in `Over X`. -/
 noncomputable def bwdMap {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     (hset : p.IsFiberedInSetoids) (hrep : IsoClassRepresentableBy p X)
-    {t s : Over X} (m : t ⟶ s) : (repr p hrep t).1 ⟶ (repr p hrep s).1 :=
+    {t s : Over X} (m : t ⟶ s) : (repr p hrep t).val ⟶ (repr p hrep s).val :=
   (bwdMap_exists hset hrep m).choose
 
 /-- `bwdMap m` lies over `m.left`. -/
@@ -663,12 +677,13 @@ supplied by `bwdMap`, which exists by `exists_map` and is unique by faithfulness
 noncomputable def fromOver {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     (hset : p.IsFiberedInSetoids) (hrep : IsoClassRepresentableBy p X) :
     Over X ⥤ 𝒮 where
-  obj t := (repr p hrep t).1
+  obj t := (repr p hrep t).val
   map {t s} m := bwdMap hset hrep m
   map_id t := by
     have h1 := bwdMap_homlift hset hrep (𝟙 t)
     rw [Over.id_left] at h1
-    have h2 : p.IsHomLift (𝟙 t.left) (𝟙 (repr p hrep t).1) := IsHomLift.id (repr p hrep t).2
+    have h2 : p.IsHomLift (𝟙 t.left) (𝟙 (repr p hrep t).val) := IsHomLift.id (repr p hrep
+        t).property
     exact pfaithful_lift hset (𝟙 t.left) _ _
   map_comp {t s r} m m' := by
     have h1 := bwdMap_homlift hset hrep (m ≫ m')
@@ -690,7 +705,7 @@ lemma fromOver_comp_proj {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     rfl
   case h_obj =>
     intro t
-    exact (repr p hrep t).2
+    exact (repr p hrep t).property
 
 /-- The class of `repr p hrep (toOver.obj a)` agrees with the class of `⟨a, rfl⟩`. -/
 lemma isoClass_repr_toOver {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
@@ -763,15 +778,15 @@ noncomputable def unitIso {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
 lemma counit_transport {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     (hset : p.IsFiberedInSetoids) (hrep : IsoClassRepresentableBy p X)
     {W : 𝒞} (r : p.Fiber W) :
-    hrep.equiv (p.obj r.1) (IsoClass.mk p ⟨r.1, rfl⟩) =
-      eqToHom r.2 ≫ hrep.equiv W (IsoClass.mk p r) := by
-  have hlift : p.IsHomLift (eqToHom r.2) (𝟙 r.1) := by
-    apply IsHomLift.of_fac' p (eqToHom r.2) (𝟙 r.1) rfl r.2
+    hrep.equiv (p.obj r.val) (IsoClass.mk p ⟨r.val, rfl⟩) =
+      eqToHom r.property ≫ hrep.equiv W (IsoClass.mk p r) := by
+  have hlift : p.IsHomLift (eqToHom r.property) (𝟙 r.val) := by
+    apply IsHomLift.of_fac' p (eqToHom r.property) (𝟙 r.val) rfl r.property
     simp
-  have hsc : p.IsStronglyCartesian (eqToHom r.2) (𝟙 r.1) :=
-    hset.isFiberedInGroupoids.isStronglyCartesian_homLift (eqToHom r.2) (𝟙 r.1)
-  have hpb : IsPullbackOver p (eqToHom r.2) r ⟨r.1, rfl⟩ := ⟨𝟙 r.1, hlift, hsc⟩
-  exact hrep.naturality (eqToHom r.2) r ⟨r.1, rfl⟩ hpb
+  have hsc : p.IsStronglyCartesian (eqToHom r.property) (𝟙 r.val) :=
+    hset.isFiberedInGroupoids.isStronglyCartesian_homLift (eqToHom r.property) (𝟙 r.val)
+  have hpb : IsPullbackOver p (eqToHom r.property) r ⟨r.val, rfl⟩ := ⟨𝟙 r.val, hlift, hsc⟩
+  exact hrep.naturality (eqToHom r.property) r ⟨r.val, rfl⟩ hpb
 
 /-- The counit 2-isomorphism `fromOver ⋙ toOver ≅ 𝟭 (Over X)`, dual to `unitIso`: its
 component at `t` is induced by the defining equation of the chosen representative `repr t`. -/
@@ -779,11 +794,11 @@ noncomputable def counitIso {X : 𝒞} {p : 𝒮 ⥤ 𝒞}
     (hset : p.IsFiberedInSetoids) (hrep : IsoClassRepresentableBy p X) :
     fromOver hset hrep ⋙ toOver hset hrep ≅ 𝟭 (Over X) := by
   refine NatIso.ofComponents
-    (fun t => Over.isoMk (eqToIso (repr p hrep t).2) ?_) ?_
+    (fun t => Over.isoMk (eqToIso (repr p hrep t).property) ?_) ?_
   · -- the `.w` triangle
     simp only [eqToIso.hom, Functor.id_obj]
-    change eqToHom (repr p hrep t).2 ≫ t.hom =
-        hrep.equiv (p.obj (repr p hrep t).1) (IsoClass.mk p ⟨(repr p hrep t).1, rfl⟩)
+    change eqToHom (repr p hrep t).property ≫ t.hom =
+        hrep.equiv (p.obj (repr p hrep t).val) (IsoClass.mk p ⟨(repr p hrep t).val, rfl⟩)
     rw [counit_transport hset hrep (repr p hrep t), repr_equiv]
   · -- naturality
     intro t s m
@@ -832,12 +847,12 @@ theorem representable_iff (p : 𝒮 ⥤ 𝒞) :
       X, ⟨isoClassRepresentableBy_of_equivalenceOver j⟩⟩,
     fun ⟨hset, X, ⟨hrep⟩⟩ ↦ ⟨X, ⟨representableBy_of_setoid_and_isoClassRepr hset hrep⟩⟩⟩
 
-/-- **Stacks 02Y3** (part 2). If `p : S ⥤ C` is representable by both `X` (via `j`) and `X'`
-(via `j'`), then the representing objects are **canonically isomorphic** in `C`: this is
-the isomorphism `X' ≅ X` induced by the composite equivalence over `C`, obtained by
+/-- If `p : S ⥤ C` is representable by both `X` (via `j`) and `X'` (via `j'`), this is the
+canonical isomorphism `X' ≅ X` in `C` induced by the composite equivalence over `C`, obtained by
 transporting the terminal object `(X', 𝟙 X')` of `Over X'` to the terminal object
-`(X, 𝟙 X)` of `Over X`. -/
-@[stacks 02Y3 "(2)"]
+`(X, 𝟙 X)` of `Over X`. Its compatibility with `j` and `j'` (the slice functor `Over.map` of
+this isomorphism carries `j'` to `j` up to a 2-isomorphism over `C`), which is Stacks 02Y3 (2),
+is `StacksRepresentableCFG.representing_pair_unique`. -/
 noncomputable def representing_object_unique (p : 𝒮 ⥤ 𝒞)
     {X X' : 𝒞} (j : RepresentableBy p X) (j' : RepresentableBy p X') :
     X' ≅ X := by

@@ -32,8 +32,8 @@ The three hypotheses of Stacks tag 057G are discharged as follows.  Smoothness a
 smoothness of `p` by `AlgebraicGeometry.InfinitesimalLifting.smoothAt_of_smooth`.  Closedness of
 `s'` in the fibre comes from `AlgebraicGeometry.isClosed_asFiber_of_isAlgebraic_residueField`,
 the residue field extension being algebraic because its structure map is surjective.  Separability
-in the sense of Stacks tag 030O is `Stacks.Curves.isSeparableExtension_of_surjective_algebraMap`
-for the same reason.
+in the sense of Stacks tag 030O is
+`Stacks.Curves.isTranscendentalSeparable_of_surjective_algebraMap` for the same reason.
 
 The extra conclusion about the residue field at the distinguished point of the slice splits along
 `AlgebraicGeometry.Scheme.residueFieldMap_comp`:  the factor coming from `p` is the hypothesis,
@@ -79,7 +79,7 @@ public theorem exists_etale_immersion_of_smooth_of_isIso_residueFieldMap
     exists_etale_immersion_with_singleton_fiber p s'
       (InfinitesimalLifting.smoothAt_of_smooth p s')
       (isClosed_asFiber_of_isAlgebraic_residueField p s' inferInstance)
-      (Stacks.Curves.isSeparableExtension_of_surjective_algebraMap hsurj)
+      (Stacks.Curves.isTranscendentalSeparable_of_surjective_algebraMap hsurj)
   have : IsImmersion i := hi
   refine ⟨V, i, v, hi, hiv, het, ?_⟩
   have h₁ : IsIso (p.residueFieldMap (i v)) := by rw [hiv]; exact hres

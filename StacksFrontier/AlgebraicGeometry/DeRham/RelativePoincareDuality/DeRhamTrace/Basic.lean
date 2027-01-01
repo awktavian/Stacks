@@ -19,6 +19,10 @@ multiplication by a global function on `Ω^p_{X/S}`, and the inclusion
 * [Stacks Project, Tag 0G8K](https://stacks.math.columbia.edu/tag/0G8K)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

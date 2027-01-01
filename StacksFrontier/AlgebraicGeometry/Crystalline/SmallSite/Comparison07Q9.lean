@@ -41,6 +41,16 @@ tensor factor `f_cris^{-1}𝒪_{X/S} ⟶ 𝒪_{X'/S}`.  The library's comparison
 * [Stacks Project, Tag 07IJ](https://stacks.math.columbia.edu/tag/07IJ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -134,8 +144,10 @@ section Derived
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
 /-- **The first arrow of the triangle of [Stacks, Tag 07Q9]**,
 `Ru_{X/S, *}ℱ ⟶ Rf_{Zar, *}Ru_{X'/S, *}ℱ'` with `ℱ' = f_cris^*ℱ`, in `D⁺(Ab(X_Zar))`.  It is the
@@ -146,6 +158,8 @@ def moduleComparison07Q9 (F : ModuleSheaf S') :
     (derivedZariskiDirectImage S').obj ((toAbelianSheaf S').obj F) ⟶
       (derivedZariskiPushforwardFunctor S S' fX).obj ((derivedZariskiDirectImage S).obj
         ((toAbelianSheaf S).obj ((crisModuleInverseImage fS fX hf).obj F))) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
   derivedZariskiComparison S S' fS fX hf (crisZariskiSquare S S' fS fX hf)
       ((toAbelianSheaf S').obj F) ≫
     (derivedZariskiPushforwardFunctor S S' fX).map

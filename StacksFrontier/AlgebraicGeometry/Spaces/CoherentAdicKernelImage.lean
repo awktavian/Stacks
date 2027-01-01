@@ -35,6 +35,9 @@ maps of `E` compatibly with the inclusions.
 * [Stacks Project, Tag 089P](https://stacks.math.columbia.edu/tag/089P)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -62,10 +65,12 @@ def kernelImageAtIncl (α : E ⟶ E') (m l : ℕ) (h : m ≤ l) :
   Abelian.image.ι (kernel.ι (α.hom.app (op l)) ≫ E.obj.map (homOfLE h).op)
 
 /-- A levelwise kernel image is a subobject of the term of `E` containing it. -/
-instance mono_kernelImageAtIncl (α : E ⟶ E') (m l : ℕ) (h : m ≤ l) :
+theorem mono_kernelImageAtIncl (α : E ⟶ E') (m l : ℕ) (h : m ≤ l) :
     Mono (kernelImageAtIncl B S hS F hF 𝓘 α m l h) :=
   inferInstanceAs (Mono (Abelian.image.ι
     (kernel.ι (α.hom.app (op l)) ≫ E.obj.map (homOfLE h).op)))
+
+attribute [local instance] AlgebraicGeometry.Space.mono_kernelImageAtIncl
 
 /-- A levelwise kernel image is annihilated by `α`. -/
 theorem kernelImageAtIncl_comp (α : E ⟶ E') (m l : ℕ) (h : m ≤ l) :

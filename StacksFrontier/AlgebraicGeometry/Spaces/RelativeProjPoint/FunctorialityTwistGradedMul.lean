@@ -182,13 +182,13 @@ square `c'' ≫ h = Y ≫ c`**: if `μ` is read along `c` through `κ` as `μ_K`
 through `ℓ` as `μ_L`, then `(h^*μ)` read through Stacks 03EL is read along `c''` through the
 identification along the square followed by `Y^*κ` and `ℓ`, as `μ_L`. -/
 theorem modulePullback_map_pullbackTensorIso_inv_comp_reading
-    {Ti Tj Tk : Modules.{u, u} B S hS X.1 X.2} (μ : Ti ⊗ Tj ⟶ Tk)
-    {Ki Kj Kk : Modules.{u, u} B S hS U.1 U.2}
+    {Ti Tj Tk : Modules.{u, u} B S hS X.obj X.property} (μ : Ti ⊗ Tj ⟶ Tk)
+    {Ki Kj Kk : Modules.{u, u} B S hS U.obj U.property}
     (κi : (modulePullback B S hS c).obj Ti ⟶ Ki) (κj : (modulePullback B S hS c).obj Tj ⟶ Kj)
     (κk : (modulePullback B S hS c).obj Tk ⟶ Kk) (μK : Ki ⊗ Kj ⟶ Kk)
     (hμ : (modulePullback B S hS c).map μ ≫ κk =
       (modulePullbackTensorIso B S hS c Ti Tj).hom ≫ (κi ⊗ₘ κj) ≫ μK)
-    {Li Lj Lk : Modules.{u, u} B S hS U''.1 U''.2}
+    {Li Lj Lk : Modules.{u, u} B S hS U''.obj U''.property}
     (ℓi : (modulePullback B S hS Y).obj Ki ⟶ Li) (ℓj : (modulePullback B S hS Y).obj Kj ⟶ Lj)
     (ℓk : (modulePullback B S hS Y).obj Kk ⟶ Lk) (μL : Li ⊗ Lj ⟶ Lk)
     (hℓ : (modulePullback B S hS Y).map μK ≫ ℓk =
@@ -318,7 +318,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : P ⟶ X.obj}
   (d : RelativeProjPoints B S hS π) (Px : Presentation B S hS X.obj X.property)
   (hP : IsAlgebraicSpace B S hS P)
-  {Y : AlgebraicSpaces B S hS} (f : Y ⟶ ⟨P, hP⟩) (P' : Presentation B S hS Y.1 Y.2)
+  {Y : AlgebraicSpaces B S hS} (f : Y ⟶ ⟨P, hP⟩) (P' : Presentation B S hS Y.obj Y.property)
   (fU : P'.U ⟶ d.fibre Px.U Px.toSpace)
   (hsq : P'.atlas ≫ f = representedSpaceMap B S hS fU ≫
     presentationAtlas (d.spacePresentation Px hP))
@@ -333,7 +333,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 square. -/
 theorem canonicalComparison_hom_eq_pullbackSquareHom {A P' Q' R : AlgebraicSpaces B S hS}
     (a : P' ⟶ Q') (b : P' ⟶ R) (fi : Q' ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    (N : Modules.{u, u} B S hS A.1 A.2) :
+    (N : Modules.{u, u} B S hS A.obj A.property) :
     (QuasiCoherentDescent.canonicalComparison a b fi fj h N).hom =
       pullbackSquareHom a fj fi b h N :=
   (canonicalComparison_hom_eq_compIso B S hS a b fi fj h N).trans
@@ -421,9 +421,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `AlgebraicGeometry.Space.mul_comp_eq_of_two_chart_readings` for the inverse image along a
 morphism `c` of algebraic spaces, read through Stacks 03EL. -/
-theorem mul_comp_eq_of_two_pullback_readings {Ai Aj Ak Bi Bj Bk : Modules.{u, u} B S hS G.1 G.2}
+theorem mul_comp_eq_of_two_pullback_readings
+    {Ai Aj Ak Bi Bj Bk : Modules.{u, u} B S hS G.obj G.property}
     (mA : Ai ⊗ Aj ⟶ Ak) (mB : Bi ⊗ Bj ⟶ Bk) (θi : Ai ⟶ Bi) (θj : Aj ⟶ Bj) (θk : Ak ⟶ Bk)
-    {Li Lj Lk L'i L'j L'k : Modules.{u, u} B S hS U.1 U.2}
+    {Li Lj Lk L'i L'j L'k : Modules.{u, u} B S hS U.obj U.property}
     (κi : (modulePullback B S hS c).obj Ai ⟶ Li) (κj : (modulePullback B S hS c).obj Aj ⟶ Lj)
     (κk : (modulePullback B S hS c).obj Ak ⟶ Lk) (μL : Li ⊗ Lj ⟶ Lk)
     (ρi : (modulePullback B S hS c).obj Bi ⟶ L'i) (ρj : (modulePullback B S hS c).obj Bj ⟶ L'j)
@@ -457,7 +458,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (Px : Presentation B S hS X.obj X.property)
   (hP : IsAlgebraicSpace B S hS P) (hQ : IsAlgebraicSpace B S hS Q)
   {G : AlgebraicSpaces B S hS} (r : G ⟶ ⟨P, hP⟩) (ι : G ⟶ ⟨Q, hQ⟩)
-  (P' : Presentation B S hS G.1 G.2)
+  (P' : Presentation B S hS G.obj G.property)
   (fP : P'.U ⟶ dP.fibre Px.U Px.toSpace) (fQ : P'.U ⟶ dQ.fibre Px.U Px.toSpace)
   (hsqP : P'.atlas ≫ r = representedSpaceMap B S hS fP ≫
     presentationAtlas (dP.spacePresentation Px hP))
@@ -496,7 +497,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 omit hsqP hsqQ in
 /-- The inverse image along the atlas of a presentation is faithful. -/
-theorem modulePullback_atlas_map_injective {M N : Modules.{u, u} B S hS G.1 G.2} (φ ψ : M ⟶ N)
+theorem modulePullback_atlas_map_injective {M N : Modules.{u, u} B S hS G.obj G.property} (φ
+    ψ : M ⟶ N)
     (h : (modulePullback B S hS (X := ⟨yoneda.obj P'.U, isAlgebraicSpace_yoneda B S hS P'.U⟩)
         P'.atlas).map φ =
       (modulePullback B S hS (X := ⟨yoneda.obj P'.U, isAlgebraicSpace_yoneda B S hS P'.U⟩)
@@ -699,6 +701,8 @@ theorem chartTwistMapRefl_hom (n : ℤ) :
       ((Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra (dQ.algebra T f)).piece n)))).trans
     (map_refl_hom_comp_comp_map_refl_inv _ _ _ _ _)
 
+open Stacks.AlgebraicGeometry.Tag07ZGTwist
+  (pullbackTensorIso_inv_comp_map_mulSheaf_comp_chartTwistAlgebraHom) in
 /-- **The chart maps `θ_n` carry the pulled-back multiplication of the twists of `P ×_X T` to the
 pulled-back multiplication of the twists of `Q ×_X T`.** -/
 theorem chartTwistMapRefl_mul (i j : ℤ)
@@ -722,7 +726,7 @@ theorem chartTwistMapRefl_mul (i j : ℤ)
       hψ.chartTwistMapRefl T f p hp q hq hM₁ hM₂ (i + j) := by
   subst hm₁ hm₂
   refine ObjectProperty.hom_ext _ ?_
-  exact (Stacks.AlgebraicGeometry.Tag07ZGTwist.pullbackTensorIso_inv_comp_map_mulSheaf_comp_chartTwistAlgebraHom
+  exact (pullbackTensorIso_inv_comp_map_mulSheaf_comp_chartTwistAlgebraHom
     (hψ.hom T f) ((BigFppfOver.toScheme B S hS).map (hψ.chartMapHom T f))
     ((BigFppfOver.toScheme B S hS).map (hψ.chartIncl T f)) p q (hψ.chartSchemeIso T f).hom
     (hψ.toScheme_map_chartMapHom_comp_of_eq T f p hp)
@@ -847,7 +851,7 @@ open Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist (pbAlgS)
 /-- The multiplication of the twists on the scheme of `V ×_X P` is the multiplication of the
 inverse image of Tag 01NR's `⨁_n 𝒪(n)`. -/
 theorem twistPieceMul_eq_homMk (s : RelativeProjSituation.{u, m})
-    (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.1) (i j : ℤ) :
+    (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.obj) (i j : ℤ) :
     s.twistPieceMul V v i j =
       (ObjectProperty.homMk (SheafOfModules.GradedAlgebra.mulSheaf
         (pbAlgS (s.toRelativeProj V v)
@@ -861,20 +865,20 @@ section Map
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
-  (Px : Presentation B S hS X.1 X.2)
+  (Px : Presentation B S hS X.obj X.property)
 
 local notation "𝔰₁" => RelativeProjSituation.mk B S hS X 𝒜₁ h₁c h₁n h₁q h₁k
 local notation "𝔰₂" => RelativeProjSituation.mk B S hS X 𝒜₂ h₂c h₂n h₂q h₂k
@@ -883,16 +887,18 @@ local notation "𝒢" => relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h�
 
 /-- **The chart maps `θ_n` of Tag 07ZG carry the pulled-back multiplication of the twists of
 `P ×_X U` to that of `Q ×_X U`**, on the chart `U(ψ) ×_X U`. -/
-theorem twistChartMap_mul (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.1) (i j : ℤ) :
+theorem twistChartMap_mul (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.obj) (i j : ℤ) :
     type_of% ((𝔥).chartTwistMapRefl_mul U u ((𝔰₁).toRelativeProj U u)
       ((𝔰₁).toRelativeProj_eq_fibreIso_hom U u)
       ((𝔰₂).toRelativeProj U u) ((𝔰₂).toRelativeProj_eq_fibreIso_hom U u)
-      (fun n => ((𝔰₁).twistPieceQcoh U u n).2) (fun n => ((𝔰₂).twistPieceQcoh U u n).2) i j
+      (fun n => ((𝔰₁).twistPieceQcoh U u n).property)
+          (fun n => ((𝔰₂).twistPieceQcoh U u n).property) i j
       ((𝔰₁).twistPieceMul U u i j) ((𝔰₁).twistPieceMul_eq_homMk U u i j)
       ((𝔰₂).twistPieceMul U u i j) ((𝔰₂).twistPieceMul_eq_homMk U u i j)) :=
   (𝔥).chartTwistMapRefl_mul U u ((𝔰₁).toRelativeProj U u) ((𝔰₁).toRelativeProj_eq_fibreIso_hom U u)
     ((𝔰₂).toRelativeProj U u) ((𝔰₂).toRelativeProj_eq_fibreIso_hom U u)
-    (fun n => ((𝔰₁).twistPieceQcoh U u n).2) (fun n => ((𝔰₂).twistPieceQcoh U u n).2) i j
+    (fun n => ((𝔰₁).twistPieceQcoh U u n).property)
+    (fun n => ((𝔰₂).twistPieceQcoh U u n).property) i j
     ((𝔰₁).twistPieceMul U u i j) ((𝔰₁).twistPieceMul_eq_homMk U u i j)
     ((𝔰₂).twistPieceMul U u i j) ((𝔰₂).twistPieceMul_eq_homMk U u i j)
 

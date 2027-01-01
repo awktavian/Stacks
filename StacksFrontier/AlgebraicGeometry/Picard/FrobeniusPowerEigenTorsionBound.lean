@@ -27,6 +27,10 @@ of an open curve are bounded: a power `F^m` fixes the finitely many points at in
 * `Stacks.Picard.exists_forall_encard_torsion_eigen_frobenius_pow_le`
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits AlgebraicGeometry
@@ -52,7 +56,7 @@ theorem galoisTwist_fixed_of_frobenius_pow_fixed (X : Over (Spec (.of k)))
     (τ : K ≃ₐ[k] K) (hτ : τ ∈ E.fixingSubgroup) :
     schemePullbackClass (galoisTwist k K X τ) x = x := by
   let := galoisPicardAction k K X
-  show τ • x = x
+  change τ • x = x
   obtain ⟨E₁, hE₁, p, y, hp₁, hp₂, hpy⟩ := exists_finiteSubextension_schemePullbackClass_eq X x
   have hle := fixingSubgroup_le_stabilizer_galoisPicardAction X E₁ p hp₁ hp₂ y
   rw [hpy] at hle
@@ -65,28 +69,28 @@ theorem galoisTwist_fixed_of_frobenius_pow_fixed (X : Over (Spec (.of k)))
   obtain ⟨j, hj⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow k E₂).2
     (τ.restrictNormal E₂)
   -- `ρ = F^{-j} τ` is trivial on `E₂`
-  have hρ : F ^ (-(j.1 : ℤ)) * τ ∈ E₂.fixingSubgroup := by
+  have hρ : F ^ (-(j.val : ℤ)) * τ ∈ E₂.fixingSubgroup := by
     rw [← IntermediateField.restrictNormalHom_ker, MonoidHom.mem_ker, map_mul, map_zpow]
-    show (F.restrictNormal E₂) ^ (-(j.1 : ℤ)) * τ.restrictNormal E₂ = 1
+    change (F.restrictNormal E₂) ^ (-(j.val : ℤ)) * τ.restrictNormal E₂ = 1
     rw [restrictNormal_frobeniusAlgEquivOfAlgebraic, ← hj, zpow_neg, zpow_natCast,
       inv_mul_cancel]
   -- hence `F^j` fixes `E`, so `m ∣ j`
-  have hFj : F ^ (j.1 : ℤ) ∈ E.fixingSubgroup := by
-    rw [show F ^ (j.1 : ℤ) = τ * (F ^ (-(j.1 : ℤ)) * τ)⁻¹ by group]
+  have hFj : F ^ (j.val : ℤ) ∈ E.fixingSubgroup := by
+    rw [show F ^ (j.val : ℤ) = τ * (F ^ (-(j.val : ℤ)) * τ)⁻¹ by group]
     exact mul_mem hτ (inv_mem (IntermediateField.fixingSubgroup_antitone le_sup_right hρ))
-  have hdvd : m ∣ j.1 := by
+  have hdvd : m ∣ j.val := by
     refine hm.trans ?_
     rw [← FiniteField.orderOf_frobeniusAlgEquivOfAlgebraic k E]
     refine orderOf_dvd_of_pow_eq_one ?_
     rw [← IntermediateField.restrictNormalHom_ker, MonoidHom.mem_ker, map_zpow,
       zpow_natCast] at hFj
-    change (F.restrictNormal E) ^ j.1 = 1 at hFj
+    change (F.restrictNormal E) ^ j.val = 1 at hFj
     rwa [restrictNormal_frobeniusAlgEquivOfAlgebraic] at hFj
   obtain ⟨i, hi⟩ := hdvd
-  have h1 : F ^ (j.1 : ℤ) ∈ MulAction.stabilizer (K ≃ₐ[k] K) x := by
+  have h1 : F ^ (j.val : ℤ) ∈ MulAction.stabilizer (K ≃ₐ[k] K) x := by
     rw [zpow_natCast, hi, pow_mul]
     exact pow_mem hFx i
-  rw [show τ = F ^ (j.1 : ℤ) * (F ^ (-(j.1 : ℤ)) * τ) by group]
+  rw [show τ = F ^ (j.val : ℤ) * (F ^ (-(j.val : ℤ)) * τ) by group]
   exact mul_mem h1 (hle (IntermediateField.fixingSubgroup_antitone le_sup_left hρ))
 
 end Fixed
@@ -119,11 +123,12 @@ private theorem natCard_ker_torsionByRestrict_sub_id_le {A : Type*} [AddCommGrou
     {ℓ : ℕ} (hℓ : ℓ ≠ 0) (n : ℕ) (S : Set A) [Finite S]
     (hS : ∀ z, σ z = z → IsOfFinAddOrder z → z ∈ S) :
     Nat.card (torsionByRestrict σ ((ℓ : ℤ) ^ n) - AddMonoidHom.id _).ker ≤ Nat.card S := by
-  refine Nat.card_le_card_of_injective (fun a => ⟨a.1.1, hS _ ?_ ?_⟩) ?_
-  · exact congrArg Subtype.val (sub_eq_zero.1 (AddMonoidHom.mem_ker.1 a.2))
+  refine Nat.card_le_card_of_injective (fun a => ⟨a.val.val, hS _ ?_ ?_⟩) ?_
+  · exact congrArg Subtype.val (sub_eq_zero.1 (AddMonoidHom.mem_ker.1 a.property))
   · refine isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨ℓ ^ n, pow_pos (Nat.pos_of_ne_zero hℓ) n, ?_⟩
-    have h : ((ℓ : ℤ) ^ n) • (a.1.1 : A) = 0 := (Submodule.mem_torsionBy_iff _ _).1 a.1.2
-    generalize (a.1.1 : A) = x at h ⊢
+    have h : ((ℓ : ℤ) ^
+        n) • (a.val.val : A) = 0 := (Submodule.mem_torsionBy_iff _ _).1 a.val.property
+    generalize (a.val.val : A) = x at h ⊢
     rwa [← Nat.cast_pow, natCast_zsmul] at h
   · intro a b h
     exact Subtype.ext (Subtype.ext (congrArg Subtype.val h :))
@@ -253,9 +258,9 @@ theorem finite_setOf_frobenius_pow_fixed_isOfFinAddOrder (m : ℕ) [NeZero m] :
     have key : schemePullbackClassHom pr (n • w) = schemePullbackClassHom pr 0 := by
       rw [map_nsmul, map_zero]
       exact (congrArg (n • ·) hw).trans h2
-    show IsOfFinAddOrder w
+    change IsOfFinAddOrder w
     exact isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨n, hn, hinj key⟩
-  · show schemePullbackClass e.hom (schemePullbackClass pr w) = z
+  · change schemePullbackClass e.hom (schemePullbackClass pr w) = z
     rw [hw, schemePullbackClass_comp, Iso.hom_inv_id, schemePullbackClass_id]
 
 omit [IsProper Y.hom] [Smooth Y.hom] [GeometricallyIrreducible Y.hom] [IsCurve k Y.hom] in

@@ -40,12 +40,12 @@ Noetherian approximation).
 * `AlgebraicGeometry.Space.exists_isPullback_relativeHomHilbertPolynomial_of_isAffine`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_productTwistingModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry.ProjectiveQuotOverSpace
   AlgebraicGeometry.ProjectiveQuot
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -122,13 +122,13 @@ theorem exists_isPullback_relativeHomHilbertPolynomial_of_isAffine
     (hfp : IsFinitePresentation B integerBase ℤS z) (hflat : IsFlat B integerBase ℤS z)
     (hproper : IsProper B integerBase ℤS z)
     (hzrep : yoneda.relativelyRepresentable z) (hxrep : yoneda.relativelyRepresentable x)
-    (M : Modules.{u, u} B integerBase ℤS (graphAmbient B integerBase ℤS z x hZ hX hQ).1
-      (graphAmbient B integerBase ℤS z x hZ hX hQ).2)
+    (M : Modules.{u, u} B integerBase ℤS (graphAmbient B integerBase ℤS z x hZ hX hQ).obj
+      (graphAmbient B integerBase ℤS z x hZ hX hQ).property)
     [hM : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B integerBase ℤS (graphAmbient B integerBase ℤS z x hZ hX hQ).1)
+      (structurePresheaf B integerBase ℤS (graphAmbient B integerBase ℤS z x hZ hX hQ).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B integerBase ℤS
-        (graphAmbient B integerBase ℤS z x hZ hX hQ).1
-        (graphAmbient B integerBase ℤS z x hZ hX hQ).2).O)).property M]
+        (graphAmbient B integerBase ℤS z x hZ hX hQ).obj
+        (graphAmbient B integerBase ℤS z x hZ hX hQ).property).O)).property M]
     (hMa : IsRelativelyAmple B integerBase ℤS (graphAmbientMap B integerBase ℤS z x hZ hX hQ) M)
     {P : ℤ → ℤ} {p : Polynomial ℚ} (hP : ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)) :
     ∃ (Y : BigFppfOver B integerBase ℤS)
@@ -160,11 +160,11 @@ theorem exists_isPullback_relativeHomHilbertPolynomial_of_isAffine
   let bP := ProjectiveQuotOverSpace.productSnd n (schemeSpace T)
   have hpq : p₀ ≫ f.hom = yoneda.map q₀ := hsq.w.trans (Category.comp_id _)
   have hπ₁ : π₁ ≫ bV = f := ObjectProperty.hom_ext _ (by
-    show ep.inv ≫ yoneda.map c ≫ yoneda.map (o ≫ projectiveSiteStructure B n T) = f.hom
+    change ep.inv ≫ yoneda.map c ≫ yoneda.map (o ≫ projectiveSiteStructure B n T) = f.hom
     rw [← Functor.map_comp, hco, ← hpq]
     exact ep.inv_hom_id_assoc f.hom)
   have hπ₂ : π₂ ≫ bP = bV := by
-    show (schemeSpaceMap o ≫ κ.hom) ≫ bP = bV
+    change (schemeSpaceMap o ≫ κ.hom) ≫ bP = bV
     rw [Category.assoc, QuotSituation.projectiveSiteProductIso_hom_productSnd]
     exact ObjectProperty.hom_ext _ (yoneda.map_comp _ _).symm
   have hclosed : IsClosedImmersion B integerBase ℤS π₁.hom :=
@@ -212,11 +212,11 @@ theorem exists_isPullback_relativeHomHilbertPolynomial_of_isAffine
     (QuotSituation.invertibleTensorPowerAssociatedIso U M₀ (hM₀ := hM₀) hM₀qc (hN := hinv)
       (d : ℤ)).symm
   have hπ₁₂ : π₁ ≫ π₂ = pinv ≫ (schemeSpaceMap (c ≫ o) ≫ κ.hom) := by
-    show (pinv ≫ schemeSpaceMap c) ≫ schemeSpaceMap o ≫ κ.hom = _
+    change (pinv ≫ schemeSpaceMap c) ≫ schemeSpaceMap o ≫ κ.hom = _
     rw [Category.assoc, ← Category.assoc (schemeSpaceMap c)]
     congr 2
   let eM : (modulePullback B integerBase ℤS π₁).obj ((modulePullback B integerBase ℤS π₂).obj O) ≅
-      invertibleTensorPower B integerBase ℤS G.1 G.2 M (d : ℤ) :=
+      invertibleTensorPower B integerBase ℤS G.obj G.property M (d : ℤ) :=
     (modulePullbackCompIso B integerBase ℤS π₁ π₂).app O ≪≫
       eqToIso (congrArg (fun k => (modulePullback B integerBase ℤS k).obj O) hπ₁₂) ≪≫
       modulePullbackCompIsoInvertibleTensorPower pinv p' hpp _ O M (d : ℤ) eρ
@@ -234,16 +234,16 @@ theorem exists_isPullback_relativeHomHilbertPolynomial_of_isAffine
   have hle : Subfunctor.range (F.ι ≫ μG ≫ μ₁ ≫ μ₂) ≤ Subfunctor.range ξH := by
     rintro ⟨T'⟩ _ ⟨w, rfl⟩
     refine (hrange T' _).2 ?_
-    have hG : MG.familyEquiv T' (μG.app (Opposite.op T') w.1) =
+    have hG : MG.familyEquiv T' (μG.app (Opposite.op T') w.val) =
         (graphTransformation hZ hX hQ hsep hfp hflat hproper).app (Opposite.op T')
-          (ULift.up w.1) :=
+          (ULift.up w.val) :=
       types_congr_hom (MG.iso.inv_hom_id_app (Opposite.op T'))
         ((graphTransformation hZ hX hQ hsep hfp hflat hproper).app (Opposite.op T')
-          (ULift.up w.1))
-    have hw : MG.familyEquiv T' (μG.app (Opposite.op T') w.1) ∈
+          (ULift.up w.val))
+    have hw : MG.familyEquiv T' (μG.app (Opposite.op T') w.val) ∈
         (hilbertPolynomialSubfunctor f hfG M P).obj (Opposite.op T') := by
       rw [hG]
-      exact w.2
+      exact w.property
     exact familyEquiv_hilbertModelMapOfClosed_comp_mem hπ₁ hclosed hπ₂ hopen hsepP hfG hfV hfP
       MG MV MP O M (d : ℤ) eM P _ hw
   let φ : F.toFunctor ⟶ yoneda.obj H :=

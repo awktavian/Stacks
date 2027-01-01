@@ -68,9 +68,12 @@ the `have` in the represented-base lemma fixes it at `u`, and removing that `hav
 same reason `AlgebraicGeometry.Stack.relativeDiagonal` is written `.{u, u, u + 1}` at every term
 occurrence.
 
-**The library's `AlgebraicGeometry.Stack.isQuasiSeparated_iff_isQuasiCompact_relativeDiagonal`
-(Stacks 04YT, parts (1) and (2)) is not an input here**, and the module is not imported. That
-theorem reads condition (1) of Stacks 04YT as Definition 04YW, while part (2) of Stacks 04Z0 needs
+**The library's
+`AlgebraicGeometry.Stack.AlgebraicStacks.isQuasiSeparated_iff_isQuasiCompact_relativeDiagonal` is
+not an input here**, and its module is not imported: it is Stacks 04YT,
+`AlgebraicGeometry.Stack.AlgebraicStacks.isQuasiSeparated_relativeDiagonal_tfae`, that is derived
+from the equivalence proved here. That theorem reads quasi-separatedness of `f` as
+Definition 04YW, while part (2) of Stacks 04Z0 needs
 it read as the Section 04XB predicate — Section 04XB quasi-separatedness of `Δ_{f,1}` rather than
 Definition 04YW quasi-separatedness of `Δ_{f,1}`. The two agree for a representable 1-morphism,
 but only as a consequence of the equivalence proved here, so this file proves the Section 04XB
@@ -80,7 +83,8 @@ reading from the same ingredients rather than deriving it.
 recorded in `StacksFrontier.AlgebraicGeometry.Stacks.SeparatedDiagonalTFAE`: it reads a relative
 diagonal as a base change along the absolute diagonal of a product, which is a different cospan.
 The square used is the relative one of
-`StacksFrontier.AlgebraicGeometry.Stacks.DiagonalBaseChangeSquare`, with the order of its two factors
+`StacksFrontier.AlgebraicGeometry.Stacks.DiagonalBaseChangeSquare`, with the order of its two
+factors
 corrected by the swap.
 
 **Parts (1), (3) and (4) of Stacks 04Z0 are not proved here and their keys are not claimed.**
@@ -166,10 +170,10 @@ end SchemePoint
 section Bridge
 
 variable {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
         (CatFiberedInGroupoids.homFunctor f.hom))
@@ -204,7 +208,8 @@ theorem isQuasiCompact_relativeDiagonal_baseChange_iff_isQuasiSeparated :
           (schemeSliceStackMap B S hS U y hy)).snd.hom) ↔
       Space.IsQuasiSeparated B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)).hom := by
   have hri : MorphismProperty.RespectsIso (Space.quasiSeparatedProperty B S hS) :=
     (Space.isQuasiSeparated_isStableUnderBaseChange B S hS).respectsIso
   set 𝒴' : AlgebraicStacks.{u, w} B S hS := schemeSliceStack B S hS U
@@ -213,7 +218,7 @@ theorem isQuasiCompact_relativeDiagonal_baseChange_iff_isQuasiSeparated :
   set f' := (twoFibreProductSquareAlgebraicStacks B S hS f g).snd
   set A := (OverShriek.relocalizePresheafFunctor U.hom).obj F
   have hA : IsAlgebraicSpace B S hS A :=
-    isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom F hF
+    isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom F hF
   set eP := relocalizeFibreEquivalence B S hS U f.hom y F e
   set eQ := (twoFibreProductSwapEquivalenceOver B S hS f.hom g.hom).symm.trans eP
   have hQrep : IsRepresentableByAlgebraicSpace B S hS Q.val := ⟨A, hA, ⟨eQ⟩⟩
@@ -259,8 +264,10 @@ Stacks 04XB, exactly when `f` is quasi-separated in that same sense.
 This is condition (1) of Stacks 04YT read as the Section 04XB predicate, which is how the source
 states it — its proof opens *"the statements `f` is quasi-separated, `Δ_f` is quasi-compact … refer
 to the notions defined in Properties of Stacks, Section 04XB"*. The library's
-`AlgebraicGeometry.Stack.isQuasiSeparated_iff_isQuasiCompact_relativeDiagonal` reads condition (1)
-as Definition 04YW instead, so the two are different statements; see the implementation notes.
+`AlgebraicGeometry.Stack.AlgebraicStacks.isQuasiSeparated_iff_isQuasiCompact_relativeDiagonal`
+reads quasi-separatedness of `f` as Definition 04YW instead, so the two are different statements;
+see the implementation notes. The full Stacks 04YT is
+`AlgebraicGeometry.Stack.AlgebraicStacks.isQuasiSeparated_relativeDiagonal_tfae`.
 
 Both directions go through the base change of `f` to a scheme-valued point, where
 `AlgebraicGeometry.Stack.isQuasiCompact_relativeDiagonal_baseChange_iff_isQuasiSeparated` applies.

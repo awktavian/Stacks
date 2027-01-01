@@ -134,11 +134,11 @@ public theorem absTwistIso_hom_app_apply (hχφ : ∀ a, χ (φ a) = a)
     (x : Γ((Scheme.Modules.restrictFunctor
       (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ))).obj (twistingSheaf 𝒜 n), V))
     (y : V) :
-    ((absTwistIso φ χ hφχ hχφ n).hom.app V x).1 y =
-      Stacks.ProjTwistComparison.fibreMap φ (irrelevant_le_map_of_inverse φ χ hφχ) y.1
+    ((absTwistIso φ χ hφχ hχφ n).hom.app V x).val y =
+      Stacks.ProjTwistComparison.fibreMap φ (irrelevant_le_map_of_inverse φ χ hφχ) y.val
         ((x : (twistingSheaf 𝒜 n).val.obj
-          (op (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ) ''ᵁ V))).1
-            ⟨_, ⟨y.1, y.2, rfl⟩⟩) := by
+          (op (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ) ''ᵁ V))).val
+            ⟨_, ⟨y.val, y.property, rfl⟩⟩) := by
   have h : (absTwistIso φ χ hφχ hχφ n).hom =
       (Scheme.Modules.restrictFunctor (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ))).map
         (Stacks.ProjTwistComparison.pushforwardTwistMap φ
@@ -155,9 +155,9 @@ public theorem absTwistIso_hom_val_app_apply (hχφ : ∀ a, χ (φ a) = a)
     (V : (AlgebraicGeometry.Proj ℬ).Opens)
     (x : (twistingSheaf 𝒜 n).val.obj
       (op (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ) ''ᵁ V))) (y : V) :
-    ((absTwistIso φ χ hφχ hχφ n).hom.val.app (op V) x).1 y =
-      Stacks.ProjTwistComparison.fibreMap φ (irrelevant_le_map_of_inverse φ χ hφχ) y.1
-        (x.1 ⟨_, ⟨y.1, y.2, rfl⟩⟩) :=
+    ((absTwistIso φ χ hφχ hχφ n).hom.val.app (op V) x).val y =
+      Stacks.ProjTwistComparison.fibreMap φ (irrelevant_le_map_of_inverse φ χ hφχ) y.val
+        (x.val ⟨_, ⟨y.val, y.property, rfl⟩⟩) :=
   absTwistIso_hom_app_apply φ χ hφχ hχφ n V x y
 
 end Absolute

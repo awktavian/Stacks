@@ -80,7 +80,7 @@ structure DeformationSolution {X S S' : RingedSpace.{u, u}} (t : S ⟶ S')
     let D : MorphismOfThickenings.{u} :=
       { X := X, X' := X', S := S, S' := S', i := i, t := t, f := f, f' := f',
         i_isThickening := i_firstOrder.1, t_isThickening := ht.1, comm := comm }
-    (D.firstOrderIdealMap i_firstOrder ht).1 ≫ kernelIso.hom =
+    (D.firstOrderIdealMap i_firstOrder ht).val ≫ kernelIso.hom =
       (modulePushforward i).map c
 
 /-- The morphism of thickenings underlying a solution of the deformation problem. -/
@@ -198,7 +198,7 @@ noncomputable def baseIdealMap (ht₁ : IsThickening C.t₁) (ht₂ : IsThickeni
             (modulePullback k).obj (AlgebraicGeometry.SheafOfModules.idealSheaf C.t₁))
           C.base_comm) ≫
         (modulePullbackCompUniq C.t₂ C.h').hom.app _ ≫
-        (modulePullback C.t₂).map (C.baseSquare ht₁ ht₂).idealMap.1)
+        (modulePullback C.t₂).map (C.baseSquare ht₁ ht₂).idealMap.val)
 
 /-- A morphism `g' : X₂' ⟶ X₁'` fills the two remaining faces of the cube: the square of
 thickenings of source spaces, and the square over the comparison of deformed bases. -/
@@ -247,7 +247,7 @@ structure DeformationIdealDiagram where
         i := cube.i₁, t := cube.t₁, f := cube.f₁, f' := cube.f₁',
         i_isThickening := i₁_firstOrder.1, t_isThickening := t₁_firstOrder.1,
         comm := cube.front_comm }
-    (D.firstOrderIdealMap i₁_firstOrder t₁_firstOrder).1 ≫ kernelIso₁.hom =
+    (D.firstOrderIdealMap i₁_firstOrder t₁_firstOrder).val ≫ kernelIso₁.hom =
       (modulePushforward cube.i₁).map c₁
   /-- The back square, with `c₂`, is a solution of the deformation problem. -/
   back_isSolution :
@@ -256,7 +256,7 @@ structure DeformationIdealDiagram where
         i := cube.i₂, t := cube.t₂, f := cube.f₂, f' := cube.f₂',
         i_isThickening := i₂_firstOrder.1, t_isThickening := t₂_firstOrder.1,
         comm := cube.back_comm }
-    (D.firstOrderIdealMap i₂_firstOrder t₂_firstOrder).1 ≫ kernelIso₂.hom =
+    (D.firstOrderIdealMap i₂_firstOrder t₂_firstOrder).val ≫ kernelIso₂.hom =
       (modulePushforward cube.i₂).map c₂
   /-- The `g`-map `ν : 𝒢₁ ⟶ 𝒢₂` comparing the two upper ideals. -/
   nu : (modulePullback cube.g).obj G₁ ⟶ G₂

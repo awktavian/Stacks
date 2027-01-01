@@ -50,7 +50,7 @@ public theorem smoothAt_closedPoint_tfae_of_isCurve_of_isSeparable [IsCurve k f]
     (hx : IsClosed ({x} : Set X))
     (hsep : letI : Algebra k (X.residueField x) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra
-      Algebra.IsSeparableExtension k (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable k (X.residueField x)) :
     List.TFAE [IsRegularLocalRing (X.presheaf.stalk x), IsNormalRing (X.presheaf.stalk x),
       IsDiscreteValuationRing (X.presheaf.stalk x),
       Stacks.Divisors.IsEffectiveCartierDivisor

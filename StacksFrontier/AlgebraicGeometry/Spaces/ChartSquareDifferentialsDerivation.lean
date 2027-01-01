@@ -73,7 +73,7 @@ theorem universalDerivation_chartSquareDifferentialsAssociatedIso (q : Y ⟶ Bb)
     (w : schemeSpace W ⟶ Y) (v : schemeSpace V ⟶ Bb) (k : W ⟶ V)
     (hw : IsEtale B S hS w.hom) (hv : IsEtale B S hS v.hom)
     (hsq : w ≫ q = schemeSpaceMap k ≫ v)
-    {E : (SmallEtale B S hS (schemeSpace W).1)ᵒᵖ}
+    {E : (SmallEtale B S hS (schemeSpace W).obj)ᵒᵖ}
     (x : (structureRingSheaf B S hS (schemeSpace W)).obj.obj E) :
     (derivationEtalePullbackEquiv B S hS w hw q
         ((representedAssociatedModule B S hS W (schemeSpace W).property).obj
@@ -95,7 +95,7 @@ theorem universalDerivation_chartSquareDifferentialsAssociatedIso (q : Y ⟶ Bb)
             ((representedAssociatedDifferentialsIso B S hS k).hom.val.app E)) y)
           (universalDerivation_sheafOfDifferentialsEtaleLocalizationIso B S hS q w
             (schemeSpaceMap k) v hw hv hsq x)).trans
-        (PresheafOfModules.Derivation.congr_d
+        (PresheafOfModulesOfCommRing.Derivation.congr_d
           (postcomp_representedAssociatedDifferentialsIso B S hS k) x)))
 
 end AlgebraicGeometry.Space

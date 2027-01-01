@@ -67,14 +67,14 @@ variable {T : Type v} [TopologicalSpace T]
 private def pushCl {s : Set T} (hs : IsClosed s) (W : IrreducibleCloseds s) :
     IrreducibleCloseds T where
   carrier := Subtype.val '' (W : Set s)
-  isIrreducible' := W.isIrreducible'.image _ continuous_subtype_val.continuousOn
+  isIrreducible' := W.isIrreducible'.image _ continuous_subtypeVal.continuousOn
   isClosed' := hs.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed'
 
 /-- Pushing forward irreducible closed subsets of a closed subspace to the ambient space is
 strictly monotone. -/
 private lemma pushCl_strictMono {s : Set T} (hs : IsClosed s) : StrictMono (pushCl hs) := by
   refine strictMono_of_le_iff_le fun W W' => ?_
-  show (W : Set s) ⊆ W' ↔ Subtype.val '' (W : Set s) ⊆ Subtype.val '' (W' : Set s)
+  change (W : Set s) ⊆ W' ↔ Subtype.val '' (W : Set s) ⊆ Subtype.val '' (W' : Set s)
   exact (Set.image_subset_image_iff Subtype.val_injective).symm
 
 /-- The height of an irreducible closed subset of a closed subspace bounds the dimension of its
@@ -104,7 +104,7 @@ private lemma exists_isIrreducible_isClosed_of_le_topologicalKrullDim {s : Set T
   refine ⟨pushCl hs l.last, (pushCl hs l.last).isIrreducible',
     (pushCl hs l.last).isClosed', ?_, ?_⟩
   · rintro _ ⟨y, -, rfl⟩
-    exact y.2
+    exact y.property
   · refine le_trans ?_ (height_le_topologicalKrullDim_pushCl hs l.last)
     have hr : (r : ℕ∞) ≤ Order.height l.last := hl ▸ Order.length_le_height_last
     exact_mod_cast hr
@@ -328,12 +328,12 @@ private lemma exists_homogeneous_prime_inter
   obtain ⟨Q, hQp, hsupQ, hQdim⟩ := exists_homogeneous_prime_of_isIrreducible k (n + 1)
     (c := (r + s - n) + 1) _ ((q ⊔ q').isHomogeneous)
     (Subtype.val '' irreducibleComponent x₀)
-    (isIrreducible_irreducibleComponent.image _ continuous_subtype_val.continuousOn)
+    (isIrreducible_irreducibleComponent.image _ continuous_subtypeVal.continuousOn)
     ((hVc.inter hV'c).isClosedEmbedding_subtypeVal.isClosedMap _ isClosed_irreducibleComponent)
     (by
       rw [HomogeneousIdeal.toIdeal_sup, PrimeSpectrum.zeroLocus_sup]
       rintro _ ⟨y, -, rfl⟩
-      exact y.2)
+      exact y.property)
     (le_trans hZlow hZZ')
   have : Q.toIdeal.IsPrime := hQp
   have hQm : Q.toIdeal ≤ (HomogeneousIdeal.irrelevant (𝒜 (n + 1) k)).toIdeal :=
@@ -341,7 +341,7 @@ private lemma exists_homogeneous_prime_inter
   have hQne : (ProjectiveSpectrum.zeroLocus (𝒜 (n + 1) k)
       ((Q.toIdeal : Ideal (MvPolynomial (Fin (n + 1)) k)) :
         Set (MvPolynomial (Fin (n + 1)) k))).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hempty
     have h1 : HomogeneousIdeal.irrelevant (𝒜 (n + 1) k) ≤ Q.radical :=
       (ProjectiveSpectrum.zeroLocus_empty_iff_irrelevant_le_radical (𝒜 (n + 1) k) Q).mp hempty

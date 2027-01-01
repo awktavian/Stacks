@@ -30,7 +30,8 @@ It is the **underived** form of the first arrow of [Stacks, Tag 07N5], the compo
 parameter is carried and nothing is quantified over.  The module documentation of
 `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/FrobeniusSemilinearAction.lean` records that
 the library has no such bookkeeping for the Frobenius, because the small-site constructions of
-`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/BaseChangeMap.lean` all assume `g` is an open
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/BaseChangeMap.lean` all assume `g` is an
+open
 immersion and the absolute Frobenius is not one; the construction here assumes nothing about `g`,
 being carried out on the big site where change of base is an endofunctor.
 
@@ -100,6 +101,15 @@ the derived arrow is pinned to `Crystalline.FCrystal.sectionsFrobenius_val` belo
 * [Stacks Project, Tag 07N5](https://stacks.math.columbia.edu/tag/07N5)
 * [Stacks Project, Tag 07IC](https://stacks.math.columbia.edu/tag/07IC)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
 
 @[expose] public section
 

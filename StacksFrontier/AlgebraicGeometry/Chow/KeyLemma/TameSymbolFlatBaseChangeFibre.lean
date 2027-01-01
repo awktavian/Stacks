@@ -117,8 +117,8 @@ theorem exists_maximalIdeal_pow_le_extendedMaximalIdeal
   have heq : Ideal.map (Ideal.Quotient.mk J) (maximalIdeal A') = maximalIdeal (A' ⧸ J) :=
     eq_maximalIdeal hmax
   obtain ⟨N, hN⟩ : IsNilpotent (maximalIdeal (A' ⧸ J)) := by
-    rw [← jacobson_eq_maximalIdeal (⊥ : Ideal (A' ⧸ J)) bot_ne_top]
-    exact IsArtinianRing.isNilpotent_jacobson_bot
+    rw [← ringJacobson_eq_maximalIdeal]
+    exact IsArtinianRing.isNilpotent_jacobson _
   refine ⟨N, ?_⟩
   have hbot : Ideal.map (Ideal.Quotient.mk J) (maximalIdeal A' ^ N) = ⊥ := by
     rw [Ideal.map_pow, heq]
@@ -150,7 +150,7 @@ theorem isMaximal_under_baseChange (𝔭 : MaximalSpectrum (A' ⊗[A] B)) :
     rw [Ideal.under_under, ← Ideal.under_under (A := A) (B := A') 𝔭.asIdeal, h1]
     exact maximalIdeal_comap (algebraMap A A')
   have : (𝔭.asIdeal.under B).IsPrime := Ideal.IsPrime.under B 𝔭.asIdeal
-  refine Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := A) (𝔭.asIdeal.under B) ?_
+  refine Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A) (𝔭.asIdeal.under B) ?_
   show ((𝔭.asIdeal.under B).under A).IsMaximal
   rw [h2]
   exact maximalIdeal.isMaximal A
@@ -176,7 +176,7 @@ def baseChangeSigmaEquiv :
 @[simp]
 theorem baseChangeSigmaEquiv_apply (q : MaximalSpectrum B)
     (𝔭 : {𝔭 : MaximalSpectrum (A' ⊗[A] B) // baseChangeUnder 𝔭 = q}) :
-    baseChangeSigmaEquiv ⟨q, 𝔭⟩ = 𝔭.1 := rfl
+    baseChangeSigmaEquiv ⟨q, 𝔭⟩ = 𝔭.val := rfl
 
 /-- **A product over the maximal ideals of `A' ⊗_A B` as an iterated product over the fibres.** -/
 theorem prod_maximalSpectrum_baseChange_eq_prod_prod {M : Type*} [CommMonoid M]
@@ -186,7 +186,7 @@ theorem prod_maximalSpectrum_baseChange_eq_prod_prod {M : Type*} [CommMonoid M]
     (f : MaximalSpectrum (A' ⊗[A] B) → M) :
     ∏ 𝔭 : MaximalSpectrum (A' ⊗[A] B), f 𝔭 =
       ∏ q : MaximalSpectrum B,
-        ∏ 𝔭 : {𝔭 : MaximalSpectrum (A' ⊗[A] B) // baseChangeUnder 𝔭 = q}, f 𝔭.1 := by
+        ∏ 𝔭 : {𝔭 : MaximalSpectrum (A' ⊗[A] B) // baseChangeUnder 𝔭 = q}, f 𝔭.val := by
   rw [← Fintype.prod_equiv baseChangeSigmaEquiv
     (fun x => f (baseChangeSigmaEquiv x)) f fun _ => rfl]
   exact Fintype.prod_sigma _
@@ -237,7 +237,7 @@ theorem isScalarTower_baseChangeSemilocalization :
     IsScalarTower A' (A' ⊗[A] B) (A' ⊗[A] Localization.AtPrime q.asIdeal) := by
   let := baseChangeSemilocalizationAlgebra A A' q
   refine IsScalarTower.of_algebraMap_eq fun x => ?_
-  show _ = baseChangeSemilocalization A A' q (algebraMap A' (A' ⊗[A] B) x)
+  change _ = baseChangeSemilocalization A A' q (algebraMap A' (A' ⊗[A] B) x)
   rw [Algebra.TensorProduct.algebraMap_apply, Algebra.TensorProduct.algebraMap_apply,
     baseChangeSemilocalization_tmul]
   simp
@@ -315,7 +315,7 @@ theorem baseChangeSemilocalization_comp_algebraMap :
           (A' ⊗[A] Localization.AtPrime q.asIdeal)).comp
         (algebraMap B (Localization.AtPrime q.asIdeal)) := by
   ext b
-  show baseChangeSemilocalization A A' q (algebraMap B (A' ⊗[A] B) b) = _
+  change baseChangeSemilocalization A A' q (algebraMap B (A' ⊗[A] B) b) = _
   rw [algebraMap_right_eq_includeRight, baseChangeSemilocalization_includeRight,
     RingHom.comp_apply, algebraMap_right_eq_includeRight]
 
@@ -334,7 +334,7 @@ theorem under_eq_maximalIdeal_of_mem
   have : (p.asIdeal.under (Localization.AtPrime q.asIdeal)).IsPrime :=
     Ideal.IsPrime.under _ p.asIdeal
   have hmem : π ∈ p.asIdeal.under (Localization.AtPrime q.asIdeal) := by
-    show algebraMap (Localization.AtPrime q.asIdeal) _ π ∈ p.asIdeal
+    change algebraMap (Localization.AtPrime q.asIdeal) _ π ∈ p.asIdeal
     rwa [algebraMap_right_eq_includeRight]
   exact eq_maximalIdeal (isMaximal_of_mem_of_isArtinianRing_quotient hart _ hmem)
 
@@ -348,10 +348,10 @@ theorem under_comap_baseChangeSemilocalization
       A' ⊗[A] Localization.AtPrime q.asIdeal) ∈ p.asIdeal) :
     (Ideal.comap (baseChangeSemilocalization A A' q).toRingHom p.asIdeal).under B = q.asIdeal := by
   have hP := under_eq_maximalIdeal_of_mem A A' q hart p hp
-  show Ideal.comap (algebraMap B (A' ⊗[A] B))
+  change Ideal.comap (algebraMap B (A' ⊗[A] B))
     (Ideal.comap (baseChangeSemilocalization A A' q).toRingHom p.asIdeal) = q.asIdeal
   rw [Ideal.comap_comap, baseChangeSemilocalization_comp_algebraMap, ← Ideal.comap_comap]
-  show (p.asIdeal.under (Localization.AtPrime q.asIdeal)).under B = q.asIdeal
+  change (p.asIdeal.under (Localization.AtPrime q.asIdeal)).under B = q.asIdeal
   rw [hP]
   exact IsLocalization.AtPrime.under_maximalIdeal _ q.asIdeal
 
@@ -384,7 +384,7 @@ theorem isMaximal_comap_baseChangeSemilocalization
         p.asIdeal.under (Localization.AtPrime q.asIdeal) := by
       rw [hP, ← maximalIdeal_comap (algebraMap A (Localization.AtPrime q.asIdeal))] at *
       exact hx
-    show algebraMap A (A' ⊗[A] Localization.AtPrime q.asIdeal) x ∈ p.asIdeal
+    change algebraMap A (A' ⊗[A] Localization.AtPrime q.asIdeal) x ∈ p.asIdeal
     rw [IsScalarTower.algebraMap_apply A (Localization.AtPrime q.asIdeal)
       (A' ⊗[A] Localization.AtPrime q.asIdeal)]
     exact h1
@@ -408,9 +408,9 @@ theorem isMaximal_comap_baseChangeSemilocalization
   -- conclude by integrality over `A'`
   have : (Ideal.comap (baseChangeSemilocalization A A' q).toRingHom p.asIdeal).IsPrime :=
     Ideal.IsPrime.comap _
-  refine Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := A')
+  refine Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A')
     (Ideal.comap (baseChangeSemilocalization A A' q).toRingHom p.asIdeal) ?_
-  show ((Ideal.under (A' ⊗[A] B) p.asIdeal).under A').IsMaximal
+  change ((Ideal.under (A' ⊗[A] B) p.asIdeal).under A').IsMaximal
   rw [Ideal.under_under, hA']
   exact maximalIdeal.isMaximal A'
 
@@ -481,33 +481,33 @@ noncomputable def baseChangeFibreEquiv
     Stacks.Length.tensorSupport A A' π ≃
       {𝔭 : MaximalSpectrum (A' ⊗[A] B) // baseChangeUnder 𝔭 = q} where
   toFun p :=
-    ⟨⟨Ideal.comap (baseChangeSemilocalization A A' q).toRingHom p.1.asIdeal,
-        isMaximal_comap_baseChangeSemilocalization A A' q hfin hart p.1 p.2⟩,
-      MaximalSpectrum.ext (under_comap_baseChangeSemilocalization A A' q hart p.1 p.2)⟩
+    ⟨⟨Ideal.comap (baseChangeSemilocalization A A' q).toRingHom p.val.asIdeal,
+        isMaximal_comap_baseChangeSemilocalization A A' q hfin hart p.val p.property⟩,
+      MaximalSpectrum.ext (under_comap_baseChangeSemilocalization A A' q hart p.val p.property)⟩
   invFun 𝔭 :=
-    ⟨⟨Ideal.map (baseChangeSemilocalization A A' q).toRingHom 𝔭.1.asIdeal,
-        isMaximal_map_baseChangeSemilocalization A A' q 𝔭.1
-          (congrArg MaximalSpectrum.asIdeal 𝔭.2)⟩,
-      includeRight_mem_map_baseChangeSemilocalization A A' q hπ 𝔭.1
-        (congrArg MaximalSpectrum.asIdeal 𝔭.2)⟩
+    ⟨⟨Ideal.map (baseChangeSemilocalization A A' q).toRingHom 𝔭.val.asIdeal,
+        isMaximal_map_baseChangeSemilocalization A A' q 𝔭.val
+          (congrArg MaximalSpectrum.asIdeal 𝔭.property)⟩,
+      includeRight_mem_map_baseChangeSemilocalization A A' q hπ 𝔭.val
+        (congrArg MaximalSpectrum.asIdeal 𝔭.property)⟩
   left_inv p := by
     let := baseChangeSemilocalizationAlgebra A A' q
     have := isScalarTower_baseChangeSemilocalization A A' q
     have := isLocalization_baseChangeSemilocalization A A' q
     exact Subtype.ext (MaximalSpectrum.ext
       (IsLocalization.map_under (Algebra.algebraMapSubmonoid (A' ⊗[A] B) q.asIdeal.primeCompl)
-        (A' ⊗[A] Localization.AtPrime q.asIdeal) p.1.asIdeal))
+        (A' ⊗[A] Localization.AtPrime q.asIdeal) p.val.asIdeal))
   right_inv 𝔭 := by
     let := baseChangeSemilocalizationAlgebra A A' q
     have := isScalarTower_baseChangeSemilocalization A A' q
     have := isLocalization_baseChangeSemilocalization A A' q
-    have : 𝔭.1.asIdeal.IsPrime := 𝔭.1.isMaximal.isPrime
+    have : 𝔭.val.asIdeal.IsPrime := 𝔭.val.isMaximal.isPrime
     exact Subtype.ext (MaximalSpectrum.ext
       (IsLocalization.under_map_of_isPrime_disjoint
         (Algebra.algebraMapSubmonoid (A' ⊗[A] B) q.asIdeal.primeCompl)
         (A' ⊗[A] Localization.AtPrime q.asIdeal) inferInstance
         (IsLocalization.disjoint_algebraMapSubmonoid_of_under_eq (R := B) (T := A' ⊗[A] B)
-          q.asIdeal (congrArg MaximalSpectrum.asIdeal 𝔭.2))))
+          q.asIdeal (congrArg MaximalSpectrum.asIdeal 𝔭.property))))
 
 /-- **The index set of Stacks 0EPG, identified.** Given a parameter `π_𝔮` in the maximal ideal of
 `B_𝔮` with `B_𝔮 / π_𝔮 B_𝔮` Artinian for each maximal ideal `𝔮` of `B`, the double index set of
@@ -570,34 +570,34 @@ theorem map_norm_factorizationValue_pow_eq_prod_support
     {π : B} (hπ : π ∈ nonZeroDivisors B)
     [Fintype (Stacks.Length.tensorSupport A A' π)]
     [∀ p : Stacks.Length.tensorSupport A A' π,
-      IsLocalHom (algebraMap A' (Localization.AtPrime p.1.asIdeal))]
+      IsLocalHom (algebraMap A' (Localization.AtPrime p.val.asIdeal))]
     [∀ p : Stacks.Length.tensorSupport A A' π,
-      Module.Finite (ResidueField A') (ResidueField (Localization.AtPrime p.1.asIdeal))]
+      Module.Finite (ResidueField A') (ResidueField (Localization.AtPrime p.val.asIdeal))]
     {m : ℕ} (hm : Module.length A' (A' ⧸ extendedMaximalIdeal A A') = m) (u v : Bˣ) (e f : ℕ) :
     Units.map (ResidueField.map (algebraMap A A')).toMonoidHom
         (Units.map (Algebra.norm (ResidueField A) : ResidueField B →* ResidueField A)
           (factorizationValue π u v e f)) ^ m =
       ∏ p : Stacks.Length.tensorSupport A A' π,
         Units.map (Algebra.norm (ResidueField A') :
-            ResidueField (Localization.AtPrime p.1.asIdeal) →* ResidueField A')
-          (factorizationValue (baseChangeLocalizationHom A' p.1 π)
-            (Units.map (baseChangeLocalizationHom A' p.1).toMonoidHom u)
-            (Units.map (baseChangeLocalizationHom A' p.1).toMonoidHom v) e f) := by
+            ResidueField (Localization.AtPrime p.val.asIdeal) →* ResidueField A')
+          (factorizationValue (baseChangeLocalizationHom A' p.val π)
+            (Units.map (baseChangeLocalizationHom A' p.val).toMonoidHom u)
+            (Units.map (baseChangeLocalizationHom A' p.val).toMonoidHom v) e f) := by
   have hM : IsFiniteLength B (B ⧸ Ideal.span {π}) :=
     Module.length_ne_top_iff.mp (Ring.ord_ne_top hπ)
   have hkey := Stacks.Length.map_norm_pow_length_eq_prod_norm_pow_length_support
     (A := A) (S := A') (B := B) π (((-1) ^ (e * f) * u ^ f * (v ^ e)⁻¹ : Bˣ) : B) hM hm
   have hright (p : Stacks.Length.tensorSupport A A' π) :
-      ((-1) ^ (e * f) * (Units.map (baseChangeLocalizationHom A' p.1).toMonoidHom u) ^ f *
-          ((Units.map (baseChangeLocalizationHom A' p.1).toMonoidHom v) ^ e)⁻¹) =
-        Units.map (baseChangeLocalizationHom A' p.1).toMonoidHom
+      ((-1) ^ (e * f) * (Units.map (baseChangeLocalizationHom A' p.val).toMonoidHom u) ^ f *
+          ((Units.map (baseChangeLocalizationHom A' p.val).toMonoidHom v) ^ e)⁻¹) =
+        Units.map (baseChangeLocalizationHom A' p.val).toMonoidHom
           ((-1) ^ (e * f) * u ^ f * (v ^ e)⁻¹) := by
-    have hneg : Units.map (baseChangeLocalizationHom A' p.1).toMonoidHom (-1 : Bˣ) =
-        (-1 : (Localization.AtPrime p.1.asIdeal)ˣ) := Units.ext (by simp)
+    have hneg : Units.map (baseChangeLocalizationHom A' p.val).toMonoidHom (-1 : Bˣ) =
+        (-1 : (Localization.AtPrime p.val.asIdeal)ˣ) := Units.ext (by simp)
     simp only [map_mul, map_pow, map_inv, hneg]
   refine Units.ext ?_
   simp only [factorizationValue_eq_units_map_residue, hright]
-  simp only [Units.coe_prod, Units.val_pow_eq_pow_val, Units.coe_map, MonoidHom.coe_coe,
+  simp only [Units.coe_prod, Units.val_pow_eq_pow_val, Units.coe_map, MonoidHom.coe_ofClass,
     RingHom.toMonoidHom_eq_coe, map_pow, Ring.ord, baseChangeLocalizationHom_apply]
   simp only [map_pow] at hkey
   exact hkey.trans (Finset.prod_congr rfl fun i _ => rfl)
@@ -650,18 +650,18 @@ theorem map_symbolValue_pow_eq_prod_prod_support
     [∀ q : MaximalSpectrum B,
       Fintype (Stacks.Length.tensorSupport A A' (P.parameter q.asIdeal))]
     [∀ (q : MaximalSpectrum B) (p : Stacks.Length.tensorSupport A A' (P.parameter q.asIdeal)),
-      IsLocalHom (algebraMap A' (Localization.AtPrime p.1.asIdeal))]
+      IsLocalHom (algebraMap A' (Localization.AtPrime p.val.asIdeal))]
     [∀ (q : MaximalSpectrum B) (p : Stacks.Length.tensorSupport A A' (P.parameter q.asIdeal)),
-      Module.Finite (ResidueField A') (ResidueField (Localization.AtPrime p.1.asIdeal))] :
+      Module.Finite (ResidueField A') (ResidueField (Localization.AtPrime p.val.asIdeal))] :
     Units.map (ResidueField.map (algebraMap A A')).toMonoidHom (P.symbolValue i j) ^ m =
       ∏ q : MaximalSpectrum B,
         ∏ p : Stacks.Length.tensorSupport A A' (P.parameter q.asIdeal),
           Units.map (Algebra.norm (ResidueField A') :
-              ResidueField (Localization.AtPrime p.1.asIdeal) →* ResidueField A')
-            (factorizationValue (baseChangeLocalizationHom A' p.1 (P.parameter q.asIdeal))
-              (Units.map (baseChangeLocalizationHom A' p.1).toMonoidHom
+              ResidueField (Localization.AtPrime p.val.asIdeal) →* ResidueField A')
+            (factorizationValue (baseChangeLocalizationHom A' p.val (P.parameter q.asIdeal))
+              (Units.map (baseChangeLocalizationHom A' p.val).toMonoidHom
                 (P.factorUnit q.asIdeal i))
-              (Units.map (baseChangeLocalizationHom A' p.1).toMonoidHom
+              (Units.map (baseChangeLocalizationHom A' p.val).toMonoidHom
                 (P.factorUnit q.asIdeal j))
               (P.exponent q.asIdeal i) (P.exponent q.asIdeal j)) := by
   rw [TameSymbolPreparation.symbolValue, map_prod]

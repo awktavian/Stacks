@@ -181,7 +181,7 @@ theorem isCoherent_homologyDerivedTilde_iff (hR : IsNoetherianRing R)
   have _ : ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj
       ((DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).ι.obj
-          ((derivedTilde R).obj E))).IsQuasicoherent := ((derivedTilde R).obj E).2 n
+          ((derivedTilde R).obj E))).IsQuasicoherent := ((derivedTilde R).obj E).property n
   exact Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isQuasicoherent_of_isFiniteType _
 
 /-! ### A single finite module sheafifies into `D_Coh` -/

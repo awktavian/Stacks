@@ -80,7 +80,7 @@ structure FieldExtensionComparison (𝔇 : FirstChernClassData k F)
   the class of such an `ℒ`. -/
   c₁_comm : ∀ X (L : ((toScheme k).obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible ((toScheme k).obj X).presheaf
-      ((toScheme k).obj X).ringCatSheaf.2 L),
+      ((toScheme k).obj X).ringCatSheaf.property L),
     twistOneBaseChange tateEquiv (iso X).toLinearMap (1 ⊗ₜ 𝔇.c₁ X (picardClassOf _ L hL)) =
       𝔇'.c₁ ((baseChange k k').obj X)
         (picardClassOf _ ((Scheme.Modules.pullback (baseChangeProj X)).obj L)

@@ -83,8 +83,8 @@ basic open of a member of an affine open covering, and those form a basis of the
 theorem isIso_c_structureMorphism_projectiveSpaceOver (n : ℕ) (S : Scheme.{u}) :
     IsIso (projectiveSpaceOver n S ↘ S).c :=
   Stacks.AlgebraicGeometry.isIso_c_of_isIso_app_basicOpen (projectiveSpaceOver n S ↘ S)
-    (fun V : S.affineOpens => (V : S.Opens)) (fun V => V.2) (iSup_affineOpens_eq_top S)
-    fun V r => isIso_app_structureMorphism_projectiveSpaceOver n S (V.2.basicOpen r)
+    (fun V : S.affineOpens => (V : S.Opens)) (fun V => V.property) (iSup_affineOpens_eq_top S)
+    fun V r => isIso_app_structureMorphism_projectiveSpaceOver n S (V.property.basicOpen r)
 
 /-- **The comparison `𝒪_S ⟶ f_* 𝒪_{ℙⁿ_S}` of sheaves of modules is invertible**, over an
 arbitrary base. -/

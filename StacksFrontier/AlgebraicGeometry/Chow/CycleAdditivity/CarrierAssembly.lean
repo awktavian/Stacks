@@ -44,9 +44,9 @@ theorem properPushforward_apply_finsum_of_isClosedImmersion (C : ChowSituation.{
     {Z X : Scheme.{u}} (sZ : Z ⟶ C.S) [LocallyOfFiniteType sZ] (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (i : Z ⟶ X) [IsClosedImmersion i] (hi : i ≫ sX = sZ) (k : ℤ)
     {J : Type*} (γ : CycleGroup C sZ k) (γ' : J → CycleGroup C sZ k)
-    (hγ : ∀ z : Z, γ.1 z = ∑ᶠ a : J, (γ' a).1 z) (y : X) :
-    (properPushforward C sZ sX i hi k γ).1 y =
-      ∑ᶠ a : J, (properPushforward C sZ sX i hi k (γ' a)).1 y := by
+    (hγ : ∀ z : Z, γ.val z = ∑ᶠ a : J, (γ' a).val z) (y : X) :
+    (properPushforward C sZ sX i hi k γ).val y =
+      ∑ᶠ a : J, (properPushforward C sZ sX i hi k (γ' a)).val y := by
   by_cases hr : y ∈ Set.range i.base
   · obtain ⟨z, rfl⟩ := hr
     rw [properPushforward_apply_image_of_isClosedImmersion C sZ sX i hi k γ z, hγ z]
@@ -65,15 +65,16 @@ zero within `E j`, then `A - B` is rationally equivalent to zero within `⋃ j, 
 theorem isRationallyEquivalentToZeroWithin_sub_of_finsum (C : ChowSituation.{u})
     {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ) {J : Type u} (E : J → Set X)
     (hE : LocallyFinite E) (A B : CycleGroup C p k) (u v : J → CycleGroup C p k)
-    (hu : ∀ j, Function.support (u j).1 ⊆ E j) (hv : ∀ j, Function.support (v j).1 ⊆ E j)
-    (hA : ∀ x : X, A.1 x = ∑ᶠ j : J, (u j).1 x)
-    (hB : ∀ x : X, B.1 x = ∑ᶠ j : J, (v j).1 x)
+    (hu : ∀ j, Function.support (u j).val ⊆ E j) (hv : ∀ j, Function.support (v j).val ⊆ E j)
+    (hA : ∀ x : X, A.val x = ∑ᶠ j : J, (u j).val x)
+    (hB : ∀ x : X, B.val x = ∑ᶠ j : J, (v j).val x)
     (hD : ∀ j, IsRationallyEquivalentToZeroWithin C p k (u j - v j) (E j)) :
     IsRationallyEquivalentToZeroWithin C p k (A - B) (⋃ j, E j) := by
   refine rationallyEquivalentToZeroWithin_finsum C p k (fun j ↦ u j - v j) E hE hD fun x ↦ ?_
-  have hf {w : J → CycleGroup C p k} (hw : ∀ j, Function.support (w j).1 ⊆ E j) :
-      Function.HasFiniteSupport fun j ↦ (w j).1 x := (hE.point_finite x).subset fun j hj ↦ hw j hj
-  rw [show (A - B).1 x = A.1 x - B.1 x by simp, hA x, hB x, ← finsum_sub_distrib (hf hu) (hf hv)]
+  have hf {w : J → CycleGroup C p k} (hw : ∀ j, Function.support (w j).val ⊆ E j) :
+      Function.HasFiniteSupport fun j ↦ (w j).val x := (hE.point_finite x).subset fun j hj ↦ hw j hj
+  rw [show (A - B).val x = A.val x - B.val x by simp, hA x, hB x,
+      ← finsum_sub_distrib (hf hu) (hf hv)]
   simp
 
 end Stacks.Chow

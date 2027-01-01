@@ -120,7 +120,7 @@ private lemma universalHomeomorphism_of_postcomp
     section_of_universalHomeomorphism_isUniversalHomeomorphism (pullback.fst _ _) _
       (hg.universally_isHomeomorph _ _ _ (IsPullback.of_hasPullback _ _)) (pullback.lift_fst _ _ _)
   have h := universalHomeomorphism_comp _ _ hγ
-    ⟨(topologically @IsHomeomorph).universally.pullback_snd _ _ hfg.1⟩
+    ⟨(topologically @IsHomeomorph).universally.pullback_snd _ _ hfg.universally_isHomeomorph⟩
   rwa [pullback.lift_snd] at h
 
 /-- Universal homeomorphisms of schemes satisfy the two-out-of-three property. -/

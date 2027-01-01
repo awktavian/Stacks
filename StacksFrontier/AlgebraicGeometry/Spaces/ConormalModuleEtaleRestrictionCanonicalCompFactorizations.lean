@@ -50,23 +50,23 @@ is the change of the inverse image along the two spellings of `fc`, followed by 
 comparison of [Stacks Project, Tag 03LU], followed by the inverse image along `f` of the
 identification for `g'`, followed by the identification for `g`. -/
 theorem conormalModuleEtaleRestrictionCanonicalIso_hom_comp_of_factorizations
-    (Zc : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X₂.1)
-    (Z'' : ClosedSubspaces B S hS X₃.1)
+    (Zc : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X₂.obj)
+    (Z'' : ClosedSubspaces B S hS X₃.obj)
     (g : X ⟶ X₂) (g' : X₂ ⟶ X₃) (gc : X ⟶ X₃) (hgc : g ≫ g' = gc)
-    (f : (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
-    (fc : (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
+    (fc : (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hfc : f ≫ f' = fc)
     (hsq : subspaceInclusion B S hS X Zc ≫ g = f ≫ subspaceInclusion B S hS X₂ Z')
     (hsq' : subspaceInclusion B S hS X₂ Z' ≫ g' = f' ≫ subspaceInclusion B S hS X₃ Z'')
-    (hcart : IsPullback Zc.1.ι f.hom g.hom Z'.1.ι)
-    (hcart' : IsPullback Z'.1.ι f'.hom g'.hom Z''.1.ι)
+    (hcart : IsPullback Zc.val.ι f.hom g.hom Z'.val.ι)
+    (hcart' : IsPullback Z'.val.ι f'.hom g'.hom Z''.val.ι)
     (hg : IsEtale B S hS g.hom) (hg' : IsEtale B S hS g'.hom)
     (hsqc : subspaceInclusion B S hS X Zc ≫ gc = fc ≫ subspaceInclusion B S hS X₃ Z'')
-    (hcartc : IsPullback Zc.1.ι fc.hom gc.hom Z''.1.ι)
+    (hcartc : IsPullback Zc.val.ι fc.hom gc.hom Z''.val.ι)
     (hgc' : IsEtale B S hS gc.hom)
     (e : (modulePullback B S hS fc).obj (conormalModule B S hS X₃ Z'') =
       (modulePullback B S hS (f ≫ f')).obj (conormalModule B S hS X₃ Z'')) :

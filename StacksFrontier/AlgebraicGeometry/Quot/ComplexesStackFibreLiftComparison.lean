@@ -32,9 +32,11 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-@[expose] public noncomputable section
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule

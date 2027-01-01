@@ -86,26 +86,26 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The underlying scheme chart of a base-changed chart is the chosen fibre product, and its
 structure morphism is the chosen first projection. -/
 theorem smallBaseChange_obj_hom (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (V : SmallEtale B S hS Y.1) :
-    ((smallBaseChange B S hS f hf).obj V).1.hom = hf.fst V.1.hom :=
+    (V : SmallEtale B S hS Y.obj) :
+    ((smallBaseChange B S hS f hf).obj V).obj.hom = hf.fst V.obj.hom :=
   rfl
 
 /-- The base change of a morphism of étale charts named in
 `StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleBaseChangePasting` is the generic base change
 of a morphism of charts of a relatively representable morphism. -/
 theorem representablePullbackMap_eq_pullbackMap (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
+    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W) :
     representablePullbackMap B S hS f hf k =
-      Functor.relativelyRepresentable.pullbackMap hf V.1.hom W.1.hom k.hom.left
+      Functor.relativelyRepresentable.pullbackMap hf V.obj.hom W.obj.hom k.hom.left
         (CostructuredArrow.w k.hom) :=
   rfl
 
 /-- Small-chart base change acts on morphisms by the generic base change of a morphism of
 charts. -/
 theorem smallBaseChange_map_pullbackMap (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
+    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W) :
     ((smallBaseChange B S hS f hf).map k).hom.left =
-      Functor.relativelyRepresentable.pullbackMap hf V.1.hom W.1.hom k.hom.left
+      Functor.relativelyRepresentable.pullbackMap hf V.obj.hom W.obj.hom k.hom.left
         (CostructuredArrow.w k.hom) :=
   rfl
 
@@ -113,12 +113,12 @@ theorem smallBaseChange_map_pullbackMap (f : X ⟶ Y)
 base change of a morphism of charts. -/
 theorem smallBaseChange_comp_map_pullbackMap (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    {V W : SmallEtale B S hS Z.1} (k : V ⟶ W) :
+    {V W : SmallEtale B S hS Z.obj} (k : V ⟶ W) :
     ((smallBaseChange B S hS g hg ⋙ smallBaseChange B S hS f hf).map k).hom.left =
-      Functor.relativelyRepresentable.pullbackMap hf (hg.fst V.1.hom) (hg.fst W.1.hom)
-        (Functor.relativelyRepresentable.pullbackMap hg V.1.hom W.1.hom k.hom.left
+      Functor.relativelyRepresentable.pullbackMap hf (hg.fst V.obj.hom) (hg.fst W.obj.hom)
+        (Functor.relativelyRepresentable.pullbackMap hg V.obj.hom W.obj.hom k.hom.left
           (CostructuredArrow.w k.hom))
-        (Functor.relativelyRepresentable.pullbackMap_fst hg V.1.hom W.1.hom k.hom.left
+        (Functor.relativelyRepresentable.pullbackMap_fst hg V.obj.hom W.obj.hom k.hom.left
           (CostructuredArrow.w k.hom)) :=
   rfl
 
@@ -129,27 +129,27 @@ composite with the iterated base change: both are chosen fibre products of `V` a
 `Z`, the second by pasting the two chosen cartesian squares. -/
 noncomputable def smallBaseChangeCompIso (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.obj) :
     (smallBaseChange B S hS g hg ⋙ smallBaseChange B S hS f hf).obj V ≅
       (smallBaseChange B S hS (f ≫ g) hfg).obj V :=
-  (IsEtaleChart B S hS X.1).isoMk (CostructuredArrow.isoMk
-    (Functor.relativelyRepresentable.pullbackCompIso hf hg hfg rfl V.1.hom)
-    (Functor.relativelyRepresentable.map_pullbackCompHom_fst hf hg hfg rfl V.1.hom))
+  (IsEtaleChart B S hS X.obj).isoMk (CostructuredArrow.isoMk
+    (Functor.relativelyRepresentable.pullbackCompIso hf hg hfg rfl V.obj.hom)
+    (Functor.relativelyRepresentable.map_pullbackCompHom_fst hf hg hfg rfl V.obj.hom))
 
 /-- The comparison at a chart is the generic comparison of chosen base changes. -/
 theorem smallBaseChangeCompIso_hom_hom_left (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.obj) :
     (smallBaseChangeCompIso B S hS f g hf hg hfg V).hom.hom.left =
-      Functor.relativelyRepresentable.pullbackCompHom hf hg hfg rfl V.1.hom :=
+      Functor.relativelyRepresentable.pullbackCompHom hf hg hfg rfl V.obj.hom :=
   rfl
 
 /-- The inverse of the comparison at a chart is the generic inverse comparison. -/
 theorem smallBaseChangeCompIso_inv_hom_left (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.obj) :
     (smallBaseChangeCompIso B S hS f g hf hg hfg V).inv.hom.left =
-      Functor.relativelyRepresentable.pullbackCompInv hf hg hfg rfl V.1.hom :=
+      Functor.relativelyRepresentable.pullbackCompInv hf hg hfg rfl V.obj.hom :=
   rfl
 
 /-- Base change of étale scheme charts along a composite is canonically isomorphic to the
@@ -169,38 +169,38 @@ noncomputable def smallBaseChange_comp (f : X ⟶ Y) (g : Y ⟶ Z)
       smallBaseChangeCompIso_hom_hom_left B S hS f g hf hg hfg V,
       smallBaseChange_map_pullbackMap B S hS (f ≫ g) hfg k]
     exact Functor.relativelyRepresentable.pullbackMap_pullbackCompHom hf hg hfg rfl
-      V.1.hom W.1.hom k.hom.left (CostructuredArrow.w k.hom))
+      V.obj.hom W.obj.hom k.hom.left (CostructuredArrow.w k.hom))
 
 /-- The composition comparison is compatible with the cartesian projections to the original
 chart, which is what pins it down. -/
 theorem smallBaseChange_comp_projection (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
-    (SmallEtale.toOver B S hS X.1).map
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.obj) :
+    (SmallEtale.toOver B S hS X.obj).map
           ((smallBaseChange_comp B S hS f g hf hg hfg).hom.app V) ≫
         (smallBaseChangeProjection B S hS (f ≫ g) hfg).app V =
       (smallBaseChangeProjection B S hS f hf).app ((smallBaseChange B S hS g hg).obj V) ≫
         (smallBaseChangeProjection B S hS g hg).app V :=
-  Functor.relativelyRepresentable.pullbackCompHom_snd hf hg hfg rfl V.1.hom
+  Functor.relativelyRepresentable.pullbackCompHom_snd hf hg hfg rfl V.obj.hom
 
 /-- The same compatibility for the inverse of the composition comparison. -/
 theorem smallBaseChange_comp_inv_projection (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
-    (SmallEtale.toOver B S hS X.1).map
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.obj) :
+    (SmallEtale.toOver B S hS X.obj).map
           ((smallBaseChange_comp B S hS f g hf hg hfg).inv.app V) ≫
         ((smallBaseChangeProjection B S hS f hf).app
             ((smallBaseChange B S hS g hg).obj V) ≫
           (smallBaseChangeProjection B S hS g hg).app V) =
       (smallBaseChangeProjection B S hS (f ≫ g) hfg).app V :=
-  Functor.relativelyRepresentable.pullbackCompInv_snd hf hg hfg rfl V.1.hom
+  Functor.relativelyRepresentable.pullbackCompInv_snd hf hg hfg rfl V.obj.hom
 
 /-- The inverse of the composition comparison, read at a chart. -/
 theorem smallBaseChange_comp_inv_app_hom_left (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.obj) :
     ((smallBaseChange_comp B S hS f g hf hg hfg).inv.app V).hom.left =
-      Functor.relativelyRepresentable.pullbackCompInv hf hg hfg rfl V.1.hom :=
+      Functor.relativelyRepresentable.pullbackCompInv hf hg hfg rfl V.obj.hom :=
   rfl
 
 /-! ### Compatibility with the structure maps -/
@@ -213,17 +213,17 @@ noncomputable abbrev bigFppfRingSections : (BigFppfOver B S hS)ᵒᵖ ⥤ RingCa
 /-- The structure map of small-chart base change on a chart is pullback of regular functions
 along the cartesian projection. -/
 theorem smallBaseChangeSharpCommRingCat_app (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     (smallBaseChangeSharpCommRingCat B S hS f hf).hom.app V =
-      (BigFppfOver.commStructurePresheaf B S hS).map (hf.snd V.unop.1.hom).op :=
+      (BigFppfOver.commStructurePresheaf B S hS).map (hf.snd V.unop.obj.hom).op :=
   rfl
 
 /-- `AlgebraicGeometry.Space.smallBaseChangeSharpCommRingCat_app` in the form in which sheaves
 of modules consume it. -/
 theorem smallBaseChangeSharp_app (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (V : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (V : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     (smallBaseChangeSharp B S hS f hf).hom.app V =
-      (bigFppfRingSections B S hS).map (hf.snd V.unop.1.hom).op :=
+      (bigFppfRingSections B S hS).map (hf.snd V.unop.obj.hom).op :=
   rfl
 
 /-- Restriction in the structure sheaf of a small étale site is restriction of regular
@@ -247,22 +247,22 @@ chart of `Z`: it is pullback of regular functions along the inner cartesian proj
 the outer base-changed chart. -/
 theorem smallBaseChangeSharpCommRingCat_pushforward_app (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (V : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    (V : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     (((smallBaseChange B S hS g hg).sheafPushforwardContinuous CommRingCat.{u}
-            (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)).map
+            (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)).map
           (smallBaseChangeSharpCommRingCat B S hS f hf)).hom.app V =
-      (BigFppfOver.commStructurePresheaf B S hS).map (hf.snd (hg.fst V.unop.1.hom)).op :=
+      (BigFppfOver.commStructurePresheaf B S hS).map (hf.snd (hg.fst V.unop.obj.hom)).op :=
   rfl
 
 /-- `AlgebraicGeometry.Space.smallBaseChangeSharpCommRingCat_pushforward_app` for the sheaves
 of not necessarily commutative rings. -/
 theorem smallBaseChangeSharp_pushforward_app (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (V : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    (V : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     (((smallBaseChange B S hS g hg).sheafPushforwardContinuous RingCat.{u}
-            (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)).map
+            (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)).map
           (smallBaseChangeSharp B S hS f hf)).hom.app V =
-      (bigFppfRingSections B S hS).map (hf.snd (hg.fst V.unop.1.hom)).op :=
+      (bigFppfRingSections B S hS).map (hf.snd (hg.fst V.unop.obj.hom)).op :=
   rfl
 
 /-- The projection of the composite base change factors through the two projections and the
@@ -270,22 +270,22 @@ inverse comparison, after applying any functor on the big fppf site. -/
 private theorem map_snd_comp_eq_map_comp {C : Type*} [Category C]
     (P : (BigFppfOver B S hS)ᵒᵖ ⥤ C) (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
-    P.map (hfg.snd V.1.hom).op =
-      P.map (hg.snd V.1.hom).op ≫ P.map (hf.snd (hg.fst V.1.hom)).op ≫
-        P.map (Functor.relativelyRepresentable.pullbackCompInv hf hg hfg rfl V.1.hom).op := by
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.obj) :
+    P.map (hfg.snd V.obj.hom).op =
+      P.map (hg.snd V.obj.hom).op ≫ P.map (hf.snd (hg.fst V.obj.hom)).op ≫
+        P.map (Functor.relativelyRepresentable.pullbackCompInv hf hg hfg rfl V.obj.hom).op := by
   rw [← Category.assoc, ← P.map_comp, ← P.map_comp, ← op_comp, ← op_comp]
   exact congrArg P.map (congrArg Quiver.Hom.op
-    (Functor.relativelyRepresentable.pullbackCompInv_snd hf hg hfg rfl V.1.hom).symm)
+    (Functor.relativelyRepresentable.pullbackCompInv_snd hf hg hfg rfl V.obj.hom).symm)
 
 /-- The composite of the two base changes is continuous for the small étale topologies. -/
 private theorem isContinuous_smallBaseChange_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom) :
     (smallBaseChange B S hS g hg ⋙ smallBaseChange B S hS f hf).IsContinuous
-      (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS X.1) :=
+      (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS X.obj) :=
   Functor.isContinuous_comp (smallBaseChange B S hS g hg) (smallBaseChange B S hS f hf)
-    (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS X.obj)
 
 /-- The structure map of small-chart base change along a composite is the composite of the two
 structure maps, read through the composition comparison
@@ -297,13 +297,13 @@ theorem smallBaseChangeSharpCommRingCat_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     smallBaseChangeSharpCommRingCat B S hS (f ≫ g) hfg =
       smallBaseChangeSharpCommRingCat B S hS g hg ≫
         ((smallBaseChange B S hS g hg).sheafPushforwardContinuous CommRingCat.{u}
-              (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)).map
+              (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)).map
             (smallBaseChangeSharpCommRingCat B S hS f hf) ≫
           (Functor.sheafPushforwardContinuousComp'
               (smallBaseChange_comp B S hS f g hf hg hfg) CommRingCat.{u}
-              (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-              (SmallEtale.topology B S hS X.1)).hom.app
-            (structureSheaf B S hS X.1 X.2) := by
+              (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+              (SmallEtale.topology B S hS X.obj)).hom.app
+            (structureSheaf B S hS X.obj X.property) := by
   have := isContinuous_smallBaseChange_comp B S hS f g hf hg
   rw [Functor.sheafPushforwardContinuousComp'_hom_eq]
   exact Sheaf.hom_ext (NatTrans.ext (funext fun V =>
@@ -319,13 +319,13 @@ theorem smallBaseChangeSharp_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     smallBaseChangeSharp B S hS (f ≫ g) hfg =
       smallBaseChangeSharp B S hS g hg ≫
         ((smallBaseChange B S hS g hg).sheafPushforwardContinuous RingCat.{u}
-              (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)).map
+              (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)).map
             (smallBaseChangeSharp B S hS f hf) ≫
           (Functor.sheafPushforwardContinuousComp'
               (smallBaseChange_comp B S hS f g hf hg hfg) RingCat.{u}
-              (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-              (SmallEtale.topology B S hS X.1)).hom.app
-            (smallEtaleRingSheaf B S hS X.1 X.2) := by
+              (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+              (SmallEtale.topology B S hS X.obj)).hom.app
+            (smallEtaleRingSheaf B S hS X.obj X.property) := by
   have := isContinuous_smallBaseChange_comp B S hS f g hf hg
   rw [Functor.sheafPushforwardContinuousComp'_hom_eq]
   exact Sheaf.hom_ext (NatTrans.ext (funext fun V =>

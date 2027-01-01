@@ -95,14 +95,14 @@ theorem globalLiftsOverBaseVAdd_val (ℓ₀ : globalLiftsOverBase f P Q e)
     (θ : Stacks.Smooth.pullbackCotangentSheaf pY f ⟶
       Stacks.Thickenings.conormalModules P.specialMap)
     (ℓ : globalLiftsOverBase f P Q e) :
-    (globalLiftsOverBaseVAdd f pX pY hf hm ℓ₀ θ ℓ).1 =
+    (globalLiftsOverBaseVAdd f pX pY hf hm ℓ₀ θ ℓ).val =
       Stacks.Thickenings.derivationActionGlobal (ker_specialMap_pow_two_eq_bot P hm)
         ((Stacks.Thickenings.pullbackCotangentSheafIsoOfBase Q.specialCartesian f).hom ≫ θ)
-        ℓ.2.2 := by
+        ℓ.property.2 := by
   obtain ⟨κ, rfl⟩ := (globalLiftsOverBaseDerivationEquiv f pX pY hf hm ℓ₀).surjective ℓ
   rw [globalLiftsOverBaseVAdd, Equiv.symm_apply_apply, globalLiftsOverBaseDerivationEquiv_val,
     Preadditive.comp_add,
-    ← Stacks.Thickenings.derivationActionGlobal_derivationActionGlobal _ _ _ ℓ₀.2.2]
+    ← Stacks.Thickenings.derivationActionGlobal_derivationActionGlobal _ _ _ ℓ₀.property.2]
   exact Stacks.Thickenings.derivationActionGlobal_congr_base _ _ _ _
     (globalLiftsOverBaseDerivationEquiv_val f pX pY hf hm ℓ₀ κ).symm
 
@@ -129,8 +129,8 @@ variable {P₁ P₂ : SchemeDeformationCategory (Λ := Λ) (k := k) (Over.mk pX)
 include hb in
 /-- The square the pushforward of a lift is lifted through. -/
 theorem globalLiftsOverBasePushforward_w (ℓ : globalLiftsOverBase f P₁ Q₁ e₁) :
-    (φ.map ≫ ℓ.1) ≫ Q₁.toBase = deformationAmbientToBase P₂ e₂ ≫ baseSpecMap ψ.base := by
-  rw [Category.assoc, ℓ.2.1, deformationAmbientToBase, deformationAmbientToBase,
+    (φ.map ≫ ℓ.val) ≫ Q₁.toBase = deformationAmbientToBase P₂ e₂ ≫ baseSpecMap ψ.base := by
+  rw [Category.assoc, ℓ.property.1, deformationAmbientToBase, deformationAmbientToBase,
     ← Category.assoc, φ.cartesian.w, Category.assoc, Category.assoc, ← baseSpecMap_comp,
     ← baseSpecMap_comp, hb]
 
@@ -140,11 +140,11 @@ the base change of `Q₁`, so the composite `φ ∘ ℓ : P₂.scheme ⟶ Q₁.s
 structure morphism of `P₂` factors uniquely through `Q₂.scheme`. -/
 def globalLiftsOverBasePushforward (ℓ : globalLiftsOverBase f P₁ Q₁ e₁) :
     globalLiftsOverBase f P₂ Q₂ e₂ :=
-  ⟨ψ.cartesian.lift (φ.map ≫ ℓ.1) (deformationAmbientToBase P₂ e₂)
+  ⟨ψ.cartesian.lift (φ.map ≫ ℓ.val) (deformationAmbientToBase P₂ e₂)
       (globalLiftsOverBasePushforward_w f pX pY φ ψ hb ℓ),
     ψ.cartesian.lift_snd _ _ _, by
       refine ψ.cartesian.hom_ext ?_ ?_
-      · rw [Category.assoc, IsPullback.lift_fst, ← Category.assoc, φ.special_compat, ℓ.2.2,
+      · rw [Category.assoc, IsPullback.lift_fst, ← Category.assoc, φ.special_compat, ℓ.property.2,
           Category.assoc, ψ.special_compat]
       · rw [Category.assoc, IsPullback.lift_snd, Category.assoc, Q₂.specialCartesian.w,
           specialMap_comp_deformationAmbientToBase (X := Over.mk pX) (Y := Over.mk pY) f hf P₂ e₂,
@@ -152,23 +152,23 @@ def globalLiftsOverBasePushforward (ℓ : globalLiftsOverBase f P₁ Q₁ e₁) 
 
 /-- **The defining square of the pushforward.** -/
 theorem globalLiftsOverBasePushforward_fac (ℓ : globalLiftsOverBase f P₁ Q₁ e₁) :
-    (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ).1 ≫ ψ.map = φ.map ≫ ℓ.1 :=
+    (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ).val ≫ ψ.map = φ.map ≫ ℓ.val :=
   ψ.cartesian.lift_fst _ _ _
 
 /-- **The pushforward is the only lift with its defining square.** -/
 theorem eq_globalLiftsOverBasePushforward (ℓ : globalLiftsOverBase f P₁ Q₁ e₁)
-    (ℓ₂ : globalLiftsOverBase f P₂ Q₂ e₂) (h : ℓ₂.1 ≫ ψ.map = φ.map ≫ ℓ.1) :
+    (ℓ₂ : globalLiftsOverBase f P₂ Q₂ e₂) (h : ℓ₂.val ≫ ψ.map = φ.map ≫ ℓ.val) :
     ℓ₂ = globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ :=
   Subtype.ext (ψ.cartesian.hom_ext
     (h.trans (globalLiftsOverBasePushforward_fac f pX pY hf φ ψ hb ℓ).symm)
-    (ℓ₂.2.1.trans (ψ.cartesian.lift_snd _ _ _).symm))
+    (ℓ₂.property.1.trans (ψ.cartesian.lift_snd _ _ _).symm))
 
 /-- The pushforward along the identity arrows is the identity. -/
 theorem globalLiftsOverBasePushforward_id (hb' : (𝟙 Q₁ : Q₁ ⟶ Q₁).base ≫ e₁ =
       e₁ ≫ (𝟙 P₁ : P₁ ⟶ P₁).base) (ℓ : globalLiftsOverBase f P₁ Q₁ e₁) :
     globalLiftsOverBasePushforward f pX pY hf (𝟙 P₁) (𝟙 Q₁) hb' ℓ = ℓ :=
   (eq_globalLiftsOverBasePushforward f pX pY hf (𝟙 P₁) (𝟙 Q₁) hb' ℓ ℓ
-    ((Category.comp_id ℓ.1).trans (Category.id_comp ℓ.1).symm)).symm
+    ((Category.comp_id ℓ.val).trans (Category.id_comp ℓ.val).symm)).symm
 
 /-- The pushforward along a composite is the composite of the pushforwards. -/
 theorem globalLiftsOverBasePushforward_comp {P₃ : SchemeDeformationCategory (Λ := Λ) (k := k)
@@ -179,7 +179,7 @@ theorem globalLiftsOverBasePushforward_comp {P₃ : SchemeDeformationCategory (�
       globalLiftsOverBasePushforward f pX pY hf φ' ψ' hb'
         (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ) := by
   refine (eq_globalLiftsOverBasePushforward f pX pY hf (φ ≫ φ') (ψ ≫ ψ') hb'' ℓ _ ?_).symm
-  show _ ≫ ψ'.map ≫ ψ.map = (φ'.map ≫ φ.map) ≫ ℓ.1
+  change _ ≫ ψ'.map ≫ ψ.map = (φ'.map ≫ φ.map) ≫ ℓ.val
   rw [← Category.assoc, globalLiftsOverBasePushforward_fac, Category.assoc,
     globalLiftsOverBasePushforward_fac, Category.assoc]
 
@@ -224,10 +224,10 @@ theorem globalLiftsOverBasePushforward_vadd_of_vadd
   rw [h', globalLiftsOverBaseVAdd_val] at hfac
   exact Stacks.Thickenings.derivationActionGlobal_comp_of_comp
     (ker_specialMap_pow_two_eq_bot P₁ hm₁) (ker_specialMap_pow_two_eq_bot P₂ hm₂)
-    φ.special_compat ψ.special_compat ℓ.2.2
-    (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ).2.2
-    (globalLiftsOverBasePushforward_fac f pX pY hf φ ψ hb ℓ) hfac ℓ'.2.2
-    (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ').2.2
+    φ.special_compat ψ.special_compat ℓ.property.2
+    (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ).property.2
+    (globalLiftsOverBasePushforward_fac f pX pY hf φ ψ hb ℓ) hfac ℓ'.property.2
+    (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ').property.2
     (globalLiftsOverBasePushforward_fac f pX pY hf φ ψ hb ℓ')
 
 /-- The transport of the acting group, read at a base lift `ℓ₁`: the element of the second
@@ -327,7 +327,7 @@ theorem liftActionTransport_eq_of_vadd (ℓ₁ : globalLiftsOverBase f P₁ Q₁
     ℓ₁ ℓ₁ (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ₁)
   rw [globalLiftsOverBaseVAdd_base f pX pY hf hm₂
     (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ₁)] at h₁
-  show (globalLiftsOverBaseDerivationEquiv f pX pY hf hm₂
+  change (globalLiftsOverBaseDerivationEquiv f pX pY hf hm₂
     (globalLiftsOverBasePushforward f pX pY hf φ ψ hb ℓ₁)).symm _ = _
   rw [h₁, Equiv.symm_apply_apply]
 
@@ -465,7 +465,7 @@ theorem liftActionTransport_crossScaling (c : k)
   refine (eq_globalLiftsOverBasePushforward f pX pY hf _ _ _ _ _ ?_).symm
   rw [globalLiftsOverBaseVAdd_val, globalLiftsOverBaseVAdd_val]
   refine Stacks.Thickenings.derivationActionGlobal_comp_of_correspond hsq hsq
-    (crossScaling QX c).special_compat (crossScaling QY c).special_compat ?_ ℓ₁.2.2 _
+    (crossScaling QX c).special_compat (crossScaling QY c).special_compat ?_ ℓ₁.property.2 _
     (globalLiftsOverBasePushforward_fac f pX pY hf _ _ _ ℓ₁)
   refine Stacks.Thickenings.correspond_of_isConormalMapOver hsq hsq _ _ hc fun A U h y => ?_
   rw [hθ₂]

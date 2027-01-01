@@ -84,9 +84,6 @@ chart with `U` affine (Stacks 04YC), so `Γ(U)` is Noetherian (Stacks 04YF), and
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry.FibredSite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u w w'
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
@@ -120,7 +117,7 @@ def coherentSubobjectCocone (F : quasicoherentModules B S hS 𝒳) :
     Cocone (coherentSubobjectDiagram B S hS 𝒳 F) where
   pt := F
   ι :=
-    { app := fun P => P.1.arrow
+    { app := fun P => P.val.arrow
       naturality := fun P Q h => by
         simp only [Functor.const_obj_obj, Functor.const_obj_map]
         exact Subobject.underlying_arrow _ }
@@ -147,10 +144,10 @@ theorem exists_noetherian_chart (h𝒳 : IsNoetherianStack.{u, w, w'} B S hS �
       (BigFppfOver.toScheme B S hS).obj U :=
     congrArg (BigFppfOver.toScheme B S hS).obj (Functor.congr_obj a.hom.hom.w (Over.mk (𝟙 U)))
   refine ⟨U, a, hsm, hsurj, ?_, ?_⟩
-  · show IsAffine _
+  · change IsAffine _
     rw [heq]
     exact hU
-  · show IsNoetherianRing
+  · change IsNoetherianRing
       Γ((BigFppfOver.toScheme B S hS).obj (𝒳.val.val.p.obj (chartObject a)), ⊤)
     rw [heq]
     exact IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
@@ -235,8 +232,8 @@ algebraic stack.  The submodule is the image of a quasi-coherent module mapping 
 theorem exists_coherentSubobject_mem_range (h𝒳qs : IsQuasiSeparatedAbs.{u, w, w'} B S hS 𝒳)
     (F : quasicoherentModules B S hS 𝒳) (f : F.obj.val.obj (op (chartObject a))) :
     ∃ (Q : CoherentSubobject B S hS 𝒳 F)
-      (y : (Subobject.underlying.obj Q.1).obj.val.obj (op (chartObject a))),
-      Q.1.arrow.hom.val.app (op (chartObject a)) y = f := by
+      (y : (Subobject.underlying.obj Q.val).obj.val.obj (op (chartObject a))),
+      Q.val.arrow.hom.val.app (op (chartObject a)) y = f := by
   let x := chartObject a
   have huflat : flatObject B S hS 𝒳.val x :=
     FlatFppf.flatObject_map B S hS a (AlgebraicStacks.isFlat_of_isSmooth B S hS a hsm)
@@ -279,7 +276,7 @@ theorem le_of_forall_exists_eq {F : quasicoherentModules B S hS 𝒳} {P Q : Sub
     obtain ⟨z, hz⟩ := h y
     have hc := congrArg (fun k => k.hom.val.app (op (chartObject a)) z)
       (cokernel.condition Q.arrow)
-    show (cokernel.π Q.arrow).hom.val.app (op (chartObject a))
+    change (cokernel.π Q.arrow).hom.val.app (op (chartObject a))
       (P.arrow.hom.val.app (op (chartObject a)) y) = 0
     rw [← hz]
     exact hc
@@ -307,9 +304,9 @@ theorem isFiltered_coherentSubobject_and_isColimit (h𝒳 : IsNoetherianStack.{u
   -- directed
   have : IsDirectedOrder (CoherentSubobject B S hS 𝒳 F) := by
     refine ⟨fun A B' => ?_⟩
-    let g := biprod.desc A.1.arrow B'.1.arrow
+    let g := biprod.desc A.val.arrow B'.val.arrow
     refine ⟨⟨imageSubobject g, isCoherent_imageSubobject hsm hsurj hu h𝒳.2.2 g
-      (isCoherent_biprod hsm hsurj hu h𝒳.2.2 A.2 B'.2)⟩, ?_, ?_⟩
+      (isCoherent_biprod hsm hsurj hu h𝒳.2.2 A.property B'.property)⟩, ?_, ?_⟩
     · exact Subobject.le_of_comm (biprod.inl ≫ factorThruImageSubobject g) (by simp [g])
     · exact Subobject.le_of_comm (biprod.inr ≫ factorThruImageSubobject g) (by simp [g])
   have : Nonempty (CoherentSubobject B S hS 𝒳 F) := ⟨(hex 0).choose⟩
@@ -317,11 +314,11 @@ theorem isFiltered_coherentSubobject_and_isColimit (h𝒳 : IsNoetherianStack.{u
   refine ⟨inferInstance, ⟨?_⟩⟩
   -- the coherent subobjects form a small set
   let T : CoherentSubobject B S hS 𝒳 F → Set (F.obj.val.obj (op x)) :=
-    fun P => Set.range (P.1.arrow.hom.val.app (op x))
-  have hle : ∀ {P Q : CoherentSubobject B S hS 𝒳 F}, T P = T Q → P.1 ≤ Q.1 := by
+    fun P => Set.range (P.val.arrow.hom.val.app (op x))
+  have hle : ∀ {P Q : CoherentSubobject B S hS 𝒳 F}, T P = T Q → P.val ≤ Q.val := by
     intro P Q h
     refine le_of_forall_exists_eq hsm hsurj hu fun y => ?_
-    have : P.1.arrow.hom.val.app (op x) y ∈ T Q := by
+    have : P.val.arrow.hom.val.app (op x) y ∈ T Q := by
       rw [← h]
       exact ⟨y, rfl⟩
     exact this
@@ -333,11 +330,11 @@ theorem isFiltered_coherentSubobject_and_isColimit (h𝒳 : IsNoetherianStack.{u
   have : IsFiltered (SmallModel.{u} (CoherentSubobject B S hS 𝒳 F)) := IsFiltered.of_equivalence e
   refine IsColimit.ofWhiskerEquivalence e.symm ?_
   have : ∀ j, Mono (((coherentSubobjectCocone B S hS 𝒳 F).whisker e.symm.functor).ι.app j) :=
-    fun j => inferInstanceAs (Mono (e.inverse.obj j).1.arrow)
+    fun j => inferInstanceAs (Mono (e.inverse.obj j).val.arrow)
   refine isColimit_of_mono_of_forall_mem_range hsm hsurj hu
     ((coherentSubobjectCocone B S hS 𝒳 F).whisker e.symm.functor).ι fun f => ?_
   obtain ⟨Q, y, hy⟩ := hex f
-  have hQ : Q.1 ≤ (e.inverse.obj (e.functor.obj Q)).1 := leOfHom (e.unitIso.hom.app Q)
+  have hQ : Q.val ≤ (e.inverse.obj (e.functor.obj Q)).val := leOfHom (e.unitIso.hom.app Q)
   refine ⟨e.functor.obj Q, (Subobject.ofLE _ _ hQ).hom.val.app (op x) y, ?_⟩
   rw [← hy]
   exact app_apply_eq_of_comp_eq (Subobject.ofLE_arrow hQ) _ _

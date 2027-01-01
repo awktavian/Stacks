@@ -230,7 +230,7 @@ section Helpers
 variable {A B : Type*} [Category A] [Category B] [Abelian A] [Abelian B]
 variable (u : A ⥤ B) (S : Set B)
 
-set_option linter.unusedSectionVars false in
+omit [Abelian A] [Abelian B] in
 /-- For every `P ∈ S`, the functor `u ⋙ coyoneda.obj (op P) : 𝒜 ⥤ Type` is
 corepresentable. -/
 lemma corepresentable_of_mem_S

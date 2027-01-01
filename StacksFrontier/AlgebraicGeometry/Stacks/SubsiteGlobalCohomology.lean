@@ -79,6 +79,10 @@ above; the spectral sequence of Stacks 079Z is not.
 * [Stacks Project, Tag 0GR0](https://stacks.math.columbia.edu/tag/0GR0)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Abelian
@@ -104,25 +108,45 @@ section of `StacksFrontier/AlgebraicGeometry/Stacks/SubsiteObjectwiseCohomology.
 
 section SiteInstances
 
-/-- Abelian presheaves on the full subsite admit sheafification. -/
-instance hasSheafify_fullSubsite :
+/-- Abelian presheaves on the full subsite admit sheafification.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_fullSubsite :
     HasSheafify (subsiteTopology B S hS p τ P) AddCommGrpCat.{max v w} :=
   Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max v w}
 
-/-- Abelian presheaves on the site associated to the stack admit sheafification. -/
-instance hasSheafify_associatedSite :
+/-- Abelian presheaves on the site associated to the stack admit sheafification.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_associatedSite :
     HasSheafify (associatedTopology B S hS p τ) AddCommGrpCat.{max v w} :=
   Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max v w}
 
 /-- On the full subsite, the morphisms of abelian presheaves inverted by sheafification are the
-locally bijective ones. -/
-instance wEqualsLocallyBijective_fullSubsite :
+locally bijective ones.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_fullSubsite :
     (subsiteTopology B S hS p τ P).WEqualsLocallyBijective AddCommGrpCat.{max v w} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max v w}
 
 /-- On the site associated to the stack, the morphisms of abelian presheaves inverted by
-sheafification are the locally bijective ones. -/
-instance wEqualsLocallyBijective_associatedSite :
+sheafification are the locally bijective ones.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_associatedSite :
     (associatedTopology B S hS p τ).WEqualsLocallyBijective AddCommGrpCat.{max v w} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max v w}
 
@@ -246,7 +270,12 @@ def subsiteModuleCohomologyIso
         (associatedTopology B S hS p τ) P.ι O)).IsRightAdjoint]
     (hunit : IsIso (SheafOfModules.pullbackObjUnitToUnit.{_, _, _, _, max v w t}
       (idRingMap (subsiteTopology B S hS p τ P) (associatedTopology B S hS p τ) P.ι O)))
-    (hacyclic : ∀ I : SheafOfModules.{max v w t} O, Injective I → ∀ (n : ℕ)
+    (hacyclic :
+      haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, t}
+        (J := subsiteTopology B S hS p τ P)
+      haveI := Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, t}
+        (J := subsiteTopology B S hS p τ P)
+      ∀ I : SheafOfModules.{max v w t} O, Injective I → ∀ (n : ℕ)
       (a : Ext (SheafOfModules.unit (subsiteRing.{u, v, w, t} B S hS p τ P O))
         ((subsiteModuleRestriction.{u, v, w, t} B S hS p τ P O).obj I) (n + 1)), a = 0)
     (q : ℕ) :

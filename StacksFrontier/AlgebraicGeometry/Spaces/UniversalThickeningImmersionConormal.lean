@@ -78,7 +78,7 @@ def Subfunctor.preimageIsoOfLe {C : Type*} [Category C] {F : C ⥤ Type*}
     {Z N : Subfunctor F} (hZN : Z ≤ N) : Z.toFunctor ≅ (Z.preimage N.ι).toFunctor where
   hom := Subfunctor.lift (G := Z.preimage N.ι) (Subfunctor.homOfLe hZN) (by
     rintro T _ ⟨w, rfl⟩
-    exact w.2)
+    exact w.property)
   inv := Z.fromPreimage N.ι
   hom_inv_id := by
     refine (cancel_mono Z.ι).1 ?_
@@ -109,18 +109,18 @@ isomorphism of algebraic spaces, `W₂ ⊆ Y₂` a closed subspace and `W₁ = e
 `s₁ : W ⟶ W₁` and `s₂ : W ⟶ W₂` which agree in `Y₂` pull the two conormal modules back to
 isomorphic modules on `W`. -/
 noncomputable def conormalModulePullbackIsoOfIso {Y₁ Y₂ W : AlgebraicSpaces B S hS}
-    (e : Y₁ ≅ Y₂) (W₂ : ClosedSubspaces B S hS Y₂.1) (W₁ : ClosedSubspaces B S hS Y₁.1)
+    (e : Y₁ ≅ Y₂) (W₂ : ClosedSubspaces B S hS Y₂.obj) (W₁ : ClosedSubspaces B S hS Y₁.obj)
     (hW : W₁ = preimageSubspace B S hS e.hom W₂)
-    (s₁ : W ⟶ ⟨W₁.1.toFunctor, W₁.2.1⟩) (s₂ : W ⟶ ⟨W₂.1.toFunctor, W₂.2.1⟩)
-    (hs : s₁.hom ≫ W₁.1.ι ≫ e.hom.hom = s₂.hom ≫ W₂.1.ι) :
+    (s₁ : W ⟶ ⟨W₁.val.toFunctor, W₁.property.1⟩) (s₂ : W ⟶ ⟨W₂.val.toFunctor, W₂.property.1⟩)
+    (hs : s₁.hom ≫ W₁.val.ι ≫ e.hom.hom = s₂.hom ≫ W₂.val.ι) :
     (modulePullback B S hS s₁).obj (conormalModule B S hS Y₁ W₁) ≅
       (modulePullback B S hS s₂).obj (conormalModule B S hS Y₂ W₂) := by
   subst hW
   have hs' : s₁ ≫ preimageProjection B S hS e.hom W₂ = s₂ := by
     apply ObjectProperty.hom_ext
-    refine (cancel_mono W₂.1.ι).1 ?_
+    refine (cancel_mono W₂.val.ι).1 ?_
     rw [ObjectProperty.FullSubcategory.comp_hom, Category.assoc]
-    exact (congrArg (s₁.hom ≫ ·) (Subfunctor.fromPreimage_ι W₂.1 e.hom.hom)).trans hs
+    exact (congrArg (s₁.hom ≫ ·) (Subfunctor.fromPreimage_ι W₂.val e.hom.hom)).trans hs
   have hiso : IsIso e.hom.hom :=
     inferInstanceAs (IsIso ((ObjectProperty.ι _).mapIso e).hom)
   have hflat : (smallEtaleRingedToposHom B S hS e.hom).IsFlat :=
@@ -144,9 +144,9 @@ theorem canonicalMap_app_mem (t₁ t₂ : UniversalFirstOrderThickening B S hS h
     (canonicalMap t₁ t₂).hom.app T x ∈ t₂.sub.obj T := by
   have key := ConcreteCategory.congr_hom (NatTrans.congr_app (canonicalMap_restrict t₁ t₂) T)
     (⟨x, hx⟩ : t₁.sub.toFunctor.obj T)
-  change (canonicalMap t₁ t₂).hom.app T x = ((subComparison t₁ t₂).app T ⟨x, hx⟩).1 at key
+  change (canonicalMap t₁ t₂).hom.app T x = ((subComparison t₁ t₂).app T ⟨x, hx⟩).val at key
   rw [key]
-  exact ((subComparison t₁ t₂).app T ⟨x, hx⟩).2
+  exact ((subComparison t₁ t₂).app T ⟨x, hx⟩).property
 
 /-- **The smaller space of a universal first order thickening is the inverse image of that of
 another along the canonical isomorphism.** -/
@@ -178,32 +178,32 @@ end UniversalFirstOrderThickening
 
 section Neighbourhood
 
-variable {B S hS} {X : AlgebraicSpaces B S hS} {U : Subfunctor X.1}
+variable {B S hS} {X : AlgebraicSpaces B S hS} {U : Subfunctor X.obj}
 
 variable (hU : IsOpenSubspace B S hS U)
-    {Z N : ClosedSubspaces B S hS (⟨U.toFunctor, hU.1⟩ : AlgebraicSpaces B S hS).1}
+    {Z N : ClosedSubspaces B S hS (⟨U.toFunctor, hU.1⟩ : AlgebraicSpaces B S hS).obj}
     (hN : ∀ V : SmallEtale B S hS U.toFunctor,
-      ((BigFppfOver.toScheme B S hS).map (N.2.2.rep.snd V.1.hom)).ker =
-        ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd V.1.hom)).ker ^ 2)
+      ((BigFppfOver.toScheme B S hS).map (N.property.2.rep.snd V.obj.hom)).ker =
+        ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd V.obj.hom)).ker ^ 2)
 
 /-- **The first order infinitesimal neighbourhood of an immersion, as a universal first order
 thickening of it** in the sense of [Stacks Project, Tag 0607]: the ambient space is the
 neighbourhood `N`, the smaller space the inverse image of `Z` in `N`, and the universal property
 is the second clause of [Stacks Project, Tag 0608]. -/
 noncomputable def infinitesimalNeighbourhoodThickening
-    (hfu : FormallyUnramified (Z.1.ι ≫ U.ι)) :
+    (hfu : FormallyUnramified (Z.val.ι ≫ U.ι)) :
     UniversalFirstOrderThickening B S hS
-      (ObjectProperty.homMk (Z.1.ι ≫ U.ι) :
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) where
+      (ObjectProperty.homMk (Z.val.ι ≫ U.ι) :
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) where
   formallyUnramified := hfu
-  ambient := ⟨N.1.toFunctor, N.2.1⟩
-  toBase := ObjectProperty.homMk (N.1.ι ≫ U.ι)
-  sub := Z.1.preimage N.1.ι
+  ambient := ⟨N.val.toFunctor, N.property.1⟩
+  toBase := ObjectProperty.homMk (N.val.ι ≫ U.ι)
+  sub := Z.val.preimage N.val.ι
   isUniversal := isUniversalFirstOrderThickening_infinitesimalNeighbourhood B S hS hU Z N hN
   sourceIso := Subfunctor.preimageIsoOfLe (le_of_ker_eq_ker_pow B S hS Z N hN)
   sourceIso_ι_toBase := by
     change (Subfunctor.preimageIsoOfLe (le_of_ker_eq_ker_pow B S hS Z N hN)).hom ≫
-      (Z.1.preimage N.1.ι).ι ≫ N.1.ι ≫ U.ι = Z.1.ι ≫ U.ι
+      (Z.val.preimage N.val.ι).ι ≫ N.val.ι ≫ U.ι = Z.val.ι ≫ U.ι
     rw [Subfunctor.preimageIsoOfLe_hom_ι_assoc, Subfunctor.homOfLe_ι_assoc]
 
 include hN in
@@ -212,14 +212,15 @@ module of `Z` in `U`**, as soon as the first order infinitesimal neighbourhood `
 is given. -/
 noncomputable def conormalSheafIsoConormalModuleOfKerEqKerSq
     (t : UniversalFirstOrderThickening B S hS
-      (ObjectProperty.homMk (Z.1.ι ≫ U.ι) :
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)) :
+      (ObjectProperty.homMk (Z.val.ι ≫ U.ι) :
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)) :
     conormalSheaf B S hS t ≅ conormalModule B S hS ⟨U.toFunctor, hU.1⟩ Z :=
   have hZN := le_of_ker_eq_ker_pow B S hS Z N hN
   have := isIso_conormalMap_of_ker_eq_ker_sq B S hS (X := ⟨U.toFunctor, hU.1⟩) hN
   let tN := infinitesimalNeighbourhoodThickening hU hN t.formallyUnramified
   let Zn := preimageSubspace B S hS (subspaceInclusion B S hS ⟨U.toFunctor, hU.1⟩ N) Z
-  let s₂ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Zn.1.toFunctor, Zn.2.1⟩ :=
+  let s₂ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      ⟨Zn.val.toFunctor, Zn.property.1⟩ :=
     ObjectProperty.homMk (Subfunctor.preimageIsoOfLe hZN).hom
   let f := preimageProjection B S hS (subspaceInclusion B S hS ⟨U.toFunctor, hU.1⟩ N) Z
   have hsf : s₂ ≫ f = 𝟙 _ :=
@@ -227,8 +228,8 @@ noncomputable def conormalSheafIsoConormalModuleOfKerEqKerSq
   have hW : t.closedSub =
       preimageSubspace B S hS (UniversalFirstOrderThickening.canonicalIso t tN).hom Zn :=
     UniversalFirstOrderThickening.closedSub_eq_preimageSubspace t tN
-  have hs : t.sourceInclusion.hom ≫ t.closedSub.1.ι ≫
-      (UniversalFirstOrderThickening.canonicalIso t tN).hom.hom = s₂.hom ≫ Zn.1.ι := by
+  have hs : t.sourceInclusion.hom ≫ t.closedSub.val.ι ≫
+      (UniversalFirstOrderThickening.canonicalIso t tN).hom.hom = s₂.hom ≫ Zn.val.ι := by
     change t.sourceIso.hom ≫ t.sub.ι ≫ (UniversalFirstOrderThickening.canonicalMap t tN).hom = _
     rw [UniversalFirstOrderThickening.canonicalMap_restrict,
       UniversalFirstOrderThickening.subComparison, Category.assoc, Iso.hom_inv_id_assoc]
@@ -240,10 +241,10 @@ noncomputable def conormalSheafIsoConormalModuleOfKerEqKerSq
       (conormalEtaleRestrictionSquare B S hS
         (subspaceInclusion B S hS ⟨U.toFunctor, hU.1⟩ N) Z))).symm ≪≫
     (modulePullbackCompIso B S hS s₂ f).app (conormalModule B S hS ⟨U.toFunctor, hU.1⟩ Z) ≪≫
-    eqToIso (congrArg (fun g : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      ⟨Z.1.toFunctor, Z.2.1⟩ => (modulePullback B S hS g).obj
+    eqToIso (congrArg (fun g : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      ⟨Z.val.toFunctor, Z.property.1⟩ => (modulePullback B S hS g).obj
         (conormalModule B S hS ⟨U.toFunctor, hU.1⟩ Z)) hsf) ≪≫
-    (modulePullbackIdIso B S hS ⟨Z.1.toFunctor, Z.2.1⟩).app
+    (modulePullbackIdIso B S hS ⟨Z.val.toFunctor, Z.property.1⟩).app
       (conormalModule B S hS ⟨U.toFunctor, hU.1⟩ Z)
 
 end Neighbourhood
@@ -255,11 +256,11 @@ of `Z` over `X`. The conormal sheaf of `i` as a formally unramified morphism,
 [Stacks Project, Tag 04CN], that is to the conormal module of `Z` in `U`. -/
 @[stacks 0608 "part (3)"]
 noncomputable def conormalSheafIsoConormalModule {X : AlgebraicSpaces B S hS}
-    {U : Subfunctor X.1} (hU : IsOpenSubspace B S hS U)
-    (Z : ClosedSubspaces B S hS (⟨U.toFunctor, hU.1⟩ : AlgebraicSpaces B S hS).1)
+    {U : Subfunctor X.obj} (hU : IsOpenSubspace B S hS U)
+    (Z : ClosedSubspaces B S hS (⟨U.toFunctor, hU.1⟩ : AlgebraicSpaces B S hS).obj)
     (t : UniversalFirstOrderThickening B S hS
-      (ObjectProperty.homMk (Z.1.ι ≫ U.ι) :
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)) :
+      (ObjectProperty.homMk (Z.val.ι ≫ U.ι) :
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)) :
     conormalSheaf B S hS t ≅ conormalModule B S hS ⟨U.toFunctor, hU.1⟩ Z :=
   conormalSheafIsoConormalModuleOfKerEqKerSq hU
     (Classical.choose_spec (exists_ker_eq_ker_sq B S hS ⟨U.toFunctor, hU.1⟩ Z)) t

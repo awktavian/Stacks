@@ -110,7 +110,7 @@ theorem isSheaf_fpqc_isomSpace_of_isAlgebraicStack
     (U : BigFppfOver B S hS) (x y : 𝒳.val.p.Fiber U) :
     Presheaf.IsSheaf
       ((Scheme.fpqcPrecoverage.comap
-        (BigFppfOver.toScheme B U.left.1 U.left.2)).toGrothendieck)
+        (BigFppfOver.toScheme B U.left.obj U.left.property)).toGrothendieck)
       (isomSpace B S hS 𝒳 U x y) := by
   obtain ⟨F, hF, ⟨i⟩⟩ := isAlgebraicSpaceIsomPresheaf_of_isAlgebraicStack B S hS 𝒳 h𝒳 U x y
   have h0 := hF.isSheaf_fpqc
@@ -150,7 +150,7 @@ theorem isMorSheaf_fpqc_of_isAlgebraicStack
   have : (Over.iteratedSliceForward U).IsContinuous
       (((Scheme.fpqcPrecoverage.comap B.inclusion).toGrothendieck.over (B.obj hS)).over U)
       ((Scheme.fpqcPrecoverage.comap B.inclusion).toGrothendieck.over
-        (B.obj (X := U.left.1) U.left.2)) :=
+        (B.obj (X := U.left.obj) U.left.property)) :=
     inferInstanceAs ((Over.iteratedSliceForward U).IsContinuous
       (((Scheme.fpqcPrecoverage.comap B.inclusion).toGrothendieck.over (B.obj hS)).over U)
       ((Scheme.fpqcPrecoverage.comap B.inclusion).toGrothendieck.over U.left))

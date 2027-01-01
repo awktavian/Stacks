@@ -92,7 +92,7 @@ public def fppfToBigEtale_pushforwardFullyFaithful :
 /-- The unit of `ε_S⁻¹ ⊣ ε_{S,*}` at a big étale sheaf `G` over `S` is an isomorphism exactly
 when the underlying presheaf of `G` satisfies the fppf sheaf condition. -/
 public theorem isIso_fppfToBigEtale_unit_app_iff
-    (G : Sheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.1 S.2)
+    (G : Sheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.obj S.property)
       (Type (u + 1))) :
     IsIso ((fppfToBigEtaleMorphism B S).adj.unit.app G) ↔
       Presheaf.IsSheaf (B.topology.over S) G.obj := by
@@ -102,12 +102,12 @@ public theorem isIso_fppfToBigEtale_unit_app_iff
 /-- A big étale sheaf over `S` whose underlying presheaf is an fppf sheaf is its own inverse
 image under `ε_S`: the comparison is the unit of `ε_S⁻¹ ⊣ ε_{S,*}`. -/
 public def fppfToBigEtale_inverseImageObjIso
-    (G : Sheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.1 S.2)
+    (G : Sheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.obj S.property)
       (Type (u + 1)))
     (hG : Presheaf.IsSheaf (B.topology.over S) G.obj) :
     G.obj ≅ ((fppfToBigEtaleMorphism B S).inverseImage.obj G).obj :=
   have := (isIso_fppfToBigEtale_unit_app_iff B S G).2 hG
-  (sheafToPresheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.1 S.2)
+  (sheafToPresheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.obj S.property)
     (Type (u + 1))).mapIso (asIso ((fppfToBigEtaleMorphism B S).adj.unit.app G))
 
 end AlgebraicGeometry

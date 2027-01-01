@@ -85,6 +85,10 @@ form a decreasing filtration of the de Rham complex by subcomplexes.
 * [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace

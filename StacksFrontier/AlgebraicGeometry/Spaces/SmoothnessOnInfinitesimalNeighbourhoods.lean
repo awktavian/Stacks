@@ -71,7 +71,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Y : AlgebraicSpaces B S hS}
-    {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ Y.1}
+    {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ Y.obj}
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) φ)
@@ -95,22 +95,22 @@ ideal sheaf cutting out Z, which exists and is unique by
 exists_isInvariantIdealSheaf_invariantSubspace_eq and ker_rep_snd_eq_of_invariantSubspace_eq;
 Xₙ is any fibre product Zₙ ×_Y X"]
 theorem isSmoothAt_of_isSmooth_nthOrderInfinitesimalNeighbourhood
-    (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y.1)
-    (hNoeth : HasEtaleLocalProperty B S hS Y.1 (fun W : Scheme.{u} => IsLocallyNoetherian W))
+    (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y.obj)
+    (hNoeth : HasEtaleLocalProperty B S hS Y.obj (fun W : Scheme.{u} => IsLocallyNoetherian W))
     (hFiniteType : IsLocallyOfFiniteType B S hS f)
-    (Z : ClosedSubspaces B S hS Y.1)
+    (Z : ClosedSubspaces B S hS Y.obj)
     {J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData}
     (hJ : IsInvariantIdealSheaf B S hS hs J)
-    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.1)
+    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.val)
     (Xn : ℕ → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (fn : ∀ n, Xn n ⟶ (nthOrderInfinitesimalNeighbourhood B S hS φ J n).toFunctor)
     (pn : ∀ n, Xn n ⟶ X)
     (hcart : ∀ n, IsPullback (pn n) (fn n) f (nthOrderInfinitesimalNeighbourhood B S hS φ J n).ι)
     (hsmooth : ∀ n, IsSmooth B S hS (fn n))
     (x : points B S hS X)
-    (hx : pointsMap B S hS X f x ∈ Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) :
+    (hx : pointsMap B S hS X f x ∈ Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι)) :
     IsSmoothAt B S hS f x := by
-  refine isSmoothAt_of_liftsAt_isSmallExtension B S hS hX Y.2 f x hNoeth hFiniteType ?_
+  refine isSmoothAt_of_liftsAt_isSmallExtension B S hS hX Y.property f x hNoeth hFiniteType ?_
   intro R' R ψ hψ T T' i e e' hi hRloc p hp α β hpx hcomm
   obtain ⟨hR'loc, -, hR'art, -, -, -⟩ := id hψ
   -- The test morphism to `Y` is centred in `Z`, so it lands in some neighbourhood `Zₙ`.
@@ -126,7 +126,7 @@ theorem isSmoothAt_of_isSmooth_nthOrderInfinitesimalNeighbourhood
     isClosedSubspace_nthOrderInfinitesimalNeighbourhood B S hS hs he hJ n
   have hrange : Subfunctor.range β ≤ Zn := by
     rintro W _ ⟨g, rfl⟩
-    have h : Y.1.map g.op (yonedaEquiv β) ∈ Zn.obj W := Zn.map g.op hn
+    have h : Y.obj.map g.op (yonedaEquiv β) ∈ Zn.obj W := Zn.map g.op hn
     rwa [yonedaEquiv_naturality, yonedaEquiv_comp, yonedaEquiv_yoneda_map] at h
   let βn : yoneda.obj T' ⟶ Zn.toFunctor := Subfunctor.lift β hrange
   have hβn : βn ≫ Zn.ι = β := Subfunctor.lift_ι β hrange
@@ -137,7 +137,8 @@ theorem isSmoothAt_of_isSmooth_nthOrderInfinitesimalNeighbourhood
   have hαn₂ : αn ≫ fn n = yoneda.map i ≫ βn := (hcart n).lift_snd α (yoneda.map i ≫ βn) hw
   -- Smoothness of the base change, hence its formal smoothness, solves the problem there.
   have hXn : IsAlgebraicSpace B S hS (Xn n) :=
-    isAlgebraicSpace_of_isPullback hX hZn.1 Y.2.isSheaf Y.2.diagonal_representable (hcart n)
+    isAlgebraicSpace_of_isPullback hX hZn.1 Y.property.isSheaf
+      Y.property.diagonal_representable (hcart n)
   obtain ⟨γn, hγn₁, hγn₂⟩ := (formallySmooth_of_isSmooth' hXn hZn.1 (hsmooth n)).liftsAt B S hS
     (pointsMap B S hS (yoneda.obj T) αn (p.class B S hS (yoneda.obj T)))
     (fun ⦃_ _⦄ φ => InfinitesimalLifting.IsSmallExtension φ)
@@ -162,36 +163,38 @@ ideal sheaf cutting out Z, which exists and is unique by
 exists_isInvariantIdealSheaf_invariantSubspace_eq and ker_rep_snd_eq_of_invariantSubspace_eq;
 Xₙ is any fibre product Zₙ ×_Y X"]
 theorem isEtaleAt_of_isEtale_nthOrderInfinitesimalNeighbourhood
-    (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y.1)
-    (hNoeth : HasEtaleLocalProperty B S hS Y.1 (fun W : Scheme.{u} => IsLocallyNoetherian W))
+    (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y.obj)
+    (hNoeth : HasEtaleLocalProperty B S hS Y.obj (fun W : Scheme.{u} => IsLocallyNoetherian W))
     (hFiniteType : IsLocallyOfFiniteType B S hS f)
-    (Z : ClosedSubspaces B S hS Y.1)
+    (Z : ClosedSubspaces B S hS Y.obj)
     {J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData}
     (hJ : IsInvariantIdealSheaf B S hS hs J)
-    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.1)
+    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.val)
     (Xn : ℕ → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (fn : ∀ n, Xn n ⟶ (nthOrderInfinitesimalNeighbourhood B S hS φ J n).toFunctor)
     (pn : ∀ n, Xn n ⟶ X)
     (hcart : ∀ n, IsPullback (pn n) (fn n) f (nthOrderInfinitesimalNeighbourhood B S hS φ J n).ι)
     (hetale : ∀ n, IsEtale B S hS (fn n))
     (x : points B S hS X)
-    (hx : pointsMap B S hS X f x ∈ Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) :
+    (hx : pointsMap B S hS X f x ∈ Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι)) :
     IsEtaleAt B S hS f x := by
   have hZn : ∀ n, IsClosedSubspace B S hS (nthOrderInfinitesimalNeighbourhood B S hS φ J n) :=
     isClosedSubspace_nthOrderInfinitesimalNeighbourhood B S hS hs he hJ
   have hsm := isSmoothAt_of_isSmooth_nthOrderInfinitesimalNeighbourhood B S hS hs he hX f hNoeth
     hFiniteType Z hJ hZJ Xn fn pn hcart
     (fun n => isSmooth_of_isEtale B S hS (hZn n).1 (hetale n)) x hx
-  refine isEtaleAt_of_isSmoothAt_of_isUnramifiedAt B S hS hX Y.2 f x hsm ?_
+  refine isEtaleAt_of_isSmoothAt_of_isUnramifiedAt B S hS hX Y.property f x hsm ?_
   -- The point lies over a point of the zeroth neighbourhood, which is `Z` itself.
-  have hZ₀ : Z.1 ≤ nthOrderInfinitesimalNeighbourhood B S hS φ J 0 := by
+  have hZ₀ : Z.val ≤ nthOrderInfinitesimalNeighbourhood B S hS φ J 0 := by
     rw [nthOrderInfinitesimalNeighbourhood_zero, hZJ]
   obtain ⟨z, hz⟩ := range_pointsMap_ι_le B S hS hZ₀ hx
   obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B S hS (hcart 0) x z hz.symm
   have hX₀ : IsAlgebraicSpace B S hS (Xn 0) :=
-    isAlgebraicSpace_of_isPullback hX (hZn 0).1 Y.2.isSheaf Y.2.diagonal_representable (hcart 0)
+    isAlgebraicSpace_of_isPullback hX (hZn
+        0).1 Y.property.isSheaf Y.property.diagonal_representable (hcart 0)
   rw [← hw]
-  exact isUnramifiedAt_of_isEtale_baseChange B S hS hX hX₀ Y.2 (hZn 0).1 (hcart 0) hFiniteType
+  exact isUnramifiedAt_of_isEtale_baseChange B S hS hX hX₀ Y.property (hZn 0).1 (hcart
+      0) hFiniteType
     (hetale 0) w
 
 end AlgebraicGeometry.Space

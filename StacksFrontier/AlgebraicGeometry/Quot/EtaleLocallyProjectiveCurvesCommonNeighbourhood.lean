@@ -52,7 +52,7 @@ theorem exists_lift_residueFieldMap_of_isIso_residueFieldMap {U S₀ : BigFppfOv
       σ ≫ φ = residueFieldMap B S hS S₀ s (B.residueField_spec_contains S₀.left.property s) ∧
       ∀ y, (𝒯).map σ y = u := by
   subst hu
-  have : IsIso (φ.left.1.residueFieldMap u) := hres
+  have : IsIso (φ.left.hom.residueFieldMap u) := hres
   have := isIso_residueFieldObjectMap B S hS U S₀ φ u
   refine ⟨inv (residueFieldObjectMap B S hS U S₀ φ u) ≫
     residueFieldMap B S hS U u (B.residueField_spec_contains U.left.property u), ?_, ?_⟩

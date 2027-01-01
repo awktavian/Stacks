@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
@@ -127,7 +128,7 @@ lemma eq_top_of_sigmaIota_mem {M : AddCommGrpCat.{u}}
     simp [e]
   have hy := ConcreteCategory.congr_hom hsplit y
   simp only [CategoryTheory.comp_apply, CategoryTheory.id_apply] at hy
-  exact hy ▸ (e y).2
+  exact hy ▸ (e y).property
 
 end AbCopower
 

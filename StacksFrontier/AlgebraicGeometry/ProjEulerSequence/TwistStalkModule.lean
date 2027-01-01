@@ -43,8 +43,6 @@ namespace Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 universe u w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S M : Type u} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -63,7 +61,7 @@ theorem associatedModuleSheafStalkEquiv_smul (x : ProjectiveSpectrum.top 𝒮)
     (z : associatedModuleSheafStalk 𝒮 𝒨 x) :
     associatedModuleSheafStalkEquiv 𝒮 𝒨 x (r • z) =
       Proj.stalkIso' 𝒮 x r • associatedModuleSheafStalkEquiv 𝒮 𝒨 x z := by
-  show associatedModuleSheafStalkEquiv 𝒮 𝒨 x
+  change associatedModuleSheafStalkEquiv 𝒮 𝒨 x
       ((associatedModuleSheafStalkEquiv 𝒮 𝒨 x).symm
         (Proj.stalkIso' 𝒮 x r • associatedModuleSheafStalkEquiv 𝒮 𝒨 x z)) = _
   simp

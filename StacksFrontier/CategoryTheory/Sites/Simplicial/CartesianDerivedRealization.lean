@@ -174,24 +174,12 @@ end Vanishing
 
 section Biproducts
 
-/-- The sum of the composites `π i ≫ ι i` over the summands of a finite biproduct is the
-identity. -/
-theorem biproduct_total {C : Type*} [Category C] [Preadditive C]
-    {ι : Type*} [Fintype ι] (L : ι → C) [HasBiproduct L] :
-    ∑ i, biproduct.π L i ≫ biproduct.ι L i = 𝟙 (⨁ L) := by
-  classical
-  refine biproduct.hom_ext' _ _ fun i => ?_
-  simp [Preadditive.comp_sum, biproduct.ι_π_assoc, dite_comp]
-
 /-- `biproduct.lift f ≫ biproduct.desc g` is the sum of the composites `f i ≫ g i`. -/
 theorem biproduct_lift_desc {C : Type*} [Category C] [Preadditive C]
     {ι : Type*} [Fintype ι] {L : ι → C} [HasBiproduct L] {X Y : C}
     (f : ∀ i, X ⟶ L i) (g : ∀ i, L i ⟶ Y) :
-    biproduct.lift f ≫ biproduct.desc g = ∑ i, f i ≫ g i := by
-  calc
-    _ = biproduct.lift f ≫ (∑ i, biproduct.π L i ≫ biproduct.ι L i) ≫
-        biproduct.desc g := by rw [biproduct_total]; simp
-    _ = _ := by simp [Preadditive.comp_sum, Preadditive.sum_comp]
+    biproduct.lift f ≫ biproduct.desc g = ∑ i, f i ≫ g i :=
+  biproduct.lift_desc
 
 end Biproducts
 
@@ -271,7 +259,7 @@ noncomputable def derivedBiproductIso {ι : Type*} [Fintype ι]
     have hsum : ∑ i, e.hom ≫ biproduct.π L i ≫ biproduct.ι L i ≫ e.inv = 𝟙 F := by
       rw [← Preadditive.comp_sum]
       simp only [← Category.assoc]
-      rw [← Preadditive.sum_comp, biproduct_total]
+      rw [← Preadditive.sum_comp, biproduct.total]
       simp
     rw [hsum]
     exact congr_app (derivedNatTrans_id F) K
@@ -316,8 +304,8 @@ theorem mapDerivedCategory_preservesCountableCoproducts
     (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     [PreservesColimitsOfShape (Discrete ℕ) F] :
     PreservesColimitsOfShape (Discrete ℕ) F.mapDerivedCategory := by
-  let _ : HasCoproductsOfShape ℕ A := hA.hasCoproducts.1 ℕ
-  let _ : HasCoproductsOfShape ℕ B := hB.hasCoproducts.1 ℕ
+  let _ : HasCoproductsOfShape ℕ A := hA.hasCoproducts.out ℕ
+  let _ : HasCoproductsOfShape ℕ B := hB.hasCoproducts.out ℕ
   let _ := derivedCategory_Q_preservesCoproductsOfShape A hA ℕ
   let _ := derivedCategory_Q_preservesCoproductsOfShape B hB ℕ
   let _ : PreservesColimitsOfShape (Discrete ℕ)
@@ -369,11 +357,11 @@ noncomputable def simplexCopowerExtraDegeneracy (A : D) (m : SimplexCategory) :
     (SSet.Augmented.StandardSimplex.shift φ)
   s'_comp_ε := by
     simp only [simplexCopowerAugmented]
-    exact Limits.Sigma.ι_desc _ _
+    exact Limits.Sigma.ι_comp_desc _ _
   s₀_comp_δ₁ := by
     refine Limits.Sigma.hom_ext _ _ fun φ => ?_
     simp only [simplexCopowerAugmented, SimplicialObject.δ, simplexCopower,
-      Limits.Sigma.ι_desc_assoc, Limits.Sigma.ι_desc, Category.id_comp]
+      Limits.Sigma.ι_comp_desc_assoc, Limits.Sigma.ι_comp_desc, Category.id_comp]
     congr 1
     apply SimplexCategory.Hom.ext
     ext j : 2
@@ -382,7 +370,7 @@ noncomputable def simplexCopowerExtraDegeneracy (A : D) (m : SimplexCategory) :
   s_comp_δ₀ n := by
     refine Limits.Sigma.hom_ext _ _ fun φ => ?_
     simp only [simplexCopowerAugmented, SimplicialObject.δ, simplexCopower,
-      Limits.Sigma.ι_desc_assoc, Limits.Sigma.ι_desc, Category.comp_id]
+      Limits.Sigma.ι_comp_desc_assoc, Limits.Sigma.ι_comp_desc, Category.comp_id]
     congr 1
     apply SimplexCategory.Hom.ext
     ext j : 2
@@ -390,7 +378,7 @@ noncomputable def simplexCopowerExtraDegeneracy (A : D) (m : SimplexCategory) :
   s_comp_δ n i := by
     refine Limits.Sigma.hom_ext _ _ fun φ => ?_
     simp only [simplexCopowerAugmented, SimplicialObject.δ, simplexCopower,
-      Limits.Sigma.ι_desc_assoc, Limits.Sigma.ι_desc]
+      Limits.Sigma.ι_comp_desc_assoc, Limits.Sigma.ι_comp_desc]
     congr 1
     apply SimplexCategory.Hom.ext
     ext j : 2
@@ -401,7 +389,7 @@ noncomputable def simplexCopowerExtraDegeneracy (A : D) (m : SimplexCategory) :
   s_comp_σ n i := by
     refine Limits.Sigma.hom_ext _ _ fun φ => ?_
     simp only [simplexCopowerAugmented, SimplicialObject.σ, simplexCopower,
-      Limits.Sigma.ι_desc_assoc, Limits.Sigma.ι_desc]
+      Limits.Sigma.ι_comp_desc_assoc, Limits.Sigma.ι_comp_desc]
     congr 1
     apply SimplexCategory.Hom.ext
     ext j : 2

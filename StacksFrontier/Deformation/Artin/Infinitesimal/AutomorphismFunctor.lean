@@ -66,7 +66,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
-  CategoryTheory.Under.post
 
 universe u v w
 
@@ -86,11 +85,11 @@ include hq in
 determined by an endomorphism `θ` of its target: the unique endomorphism of the source lying
 over the identity whose composite with `φ` is `φ ≫ θ`. -/
 public def fiberEndRestrict {U V : C} {g : V ⟶ U} {a : q.Fiber U} {b : q.Fiber V}
-    (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (θ : a ⟶ a) : b ⟶ b :=
+    (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (θ : a ⟶ a) : b ⟶ b :=
   haveI := hφ
   haveI : q.IsCartesian g φ :=
     (hq.isStronglyCartesian_homLift g φ).isCartesian_of_isStronglyCartesian
-  haveI : q.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map θ) := θ.2
+  haveI : q.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map θ) := θ.property
   haveI : q.IsHomLift g (φ ≫ Fiber.fiberInclusion.map θ) := by
     simpa only [Category.comp_id] using
       (inferInstance : q.IsHomLift (g ≫ 𝟙 U) (φ ≫ Fiber.fiberInclusion.map θ))
@@ -104,17 +103,17 @@ private theorem isCartesian_of_isHomLift (hq : q.IsFiberedInGroupoids) {U V : C}
 
 /-- An arrow over `g` followed by a fibre morphism still lies over `g`. -/
 private theorem isHomLift_comp_fiberInclusion_map {U V : C} {g : V ⟶ U} {a a' : q.Fiber U}
-    {b : q.Fiber V} (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (θ : a ⟶ a') :
+    {b : q.Fiber V} (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (θ : a ⟶ a') :
     q.IsHomLift g (φ ≫ Fiber.fiberInclusion.map θ) := by
   have := hφ
-  have : q.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map θ) := θ.2
+  have : q.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map θ) := θ.property
   simpa only [Category.comp_id] using
     (inferInstance : q.IsHomLift (g ≫ 𝟙 U) (φ ≫ Fiber.fiberInclusion.map θ))
 
 include hq in
 /-- The defining square of `Deformation.Artin.fiberEndRestrict` commutes. -/
 public theorem fiberEndRestrict_fac {U V : C} {g : V ⟶ U} {a : q.Fiber U} {b : q.Fiber V}
-    (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (θ : a ⟶ a) :
+    (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (θ : a ⟶ a) :
     Fiber.fiberInclusion.map (fiberEndRestrict q hq φ hφ θ) ≫ φ =
       φ ≫ Fiber.fiberInclusion.map θ :=
   have := isCartesian_of_isHomLift q hq φ hφ
@@ -124,7 +123,7 @@ public theorem fiberEndRestrict_fac {U V : C} {g : V ⟶ U} {a : q.Fiber U} {b :
 include hq in
 /-- The defining square determines `Deformation.Artin.fiberEndRestrict`. -/
 public theorem fiberEndRestrict_eq {U V : C} {g : V ⟶ U} {a : q.Fiber U} {b : q.Fiber V}
-    (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (θ : a ⟶ a) (χ : b ⟶ b)
+    (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (θ : a ⟶ a) (χ : b ⟶ b)
     (hχ : Fiber.fiberInclusion.map χ ≫ φ = φ ≫ Fiber.fiberInclusion.map θ) :
     χ = fiberEndRestrict q hq φ hφ θ :=
   fiber_hom_ext_of_cartesian g φ (isCartesian_of_isHomLift q hq φ hφ) χ _
@@ -133,14 +132,14 @@ public theorem fiberEndRestrict_eq {U V : C} {g : V ⟶ U} {a : q.Fiber U} {b : 
 include hq in
 /-- Restriction along an identity arrow does nothing. -/
 public theorem fiberEndRestrict_id {U : C} {a : q.Fiber U} (θ : a ⟶ a) :
-    fiberEndRestrict q hq (𝟙 a.1) (IsHomLift.id a.2) θ = θ :=
-  (fiberEndRestrict_eq q hq (𝟙 a.1) (IsHomLift.id a.2) θ θ
+    fiberEndRestrict q hq (𝟙 a.val) (IsHomLift.id a.property) θ = θ :=
+  (fiberEndRestrict_eq q hq (𝟙 a.val) (IsHomLift.id a.property) θ θ
     ((Category.comp_id _).trans (Category.id_comp _).symm)).symm
 
 include hq in
 /-- Restriction of endomorphisms preserves the identity. -/
 public theorem fiberEndRestrict_map_id {U V : C} {g : V ⟶ U} {a : q.Fiber U} {b : q.Fiber V}
-    (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) :
+    (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) :
     fiberEndRestrict q hq φ hφ (𝟙 a) = 𝟙 b :=
   (fiberEndRestrict_eq q hq φ hφ (𝟙 a) (𝟙 b) (by
     rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
@@ -150,7 +149,7 @@ include hq in
 /-- Restriction of endomorphisms preserves composition: it is a homomorphism of monoids
 from the endomorphisms of the target to those of the source. -/
 public theorem fiberEndRestrict_map_comp {U V : C} {g : V ⟶ U} {a : q.Fiber U}
-    {b : q.Fiber V} (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (θ θ' : a ⟶ a) :
+    {b : q.Fiber V} (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (θ θ' : a ⟶ a) :
     fiberEndRestrict q hq φ hφ (θ ≫ θ') =
       fiberEndRestrict q hq φ hφ θ ≫ fiberEndRestrict q hq φ hφ θ' :=
   (fiberEndRestrict_eq q hq φ hφ (θ ≫ θ') _ (by
@@ -162,7 +161,7 @@ include hq in
 /-- Restriction along a composite is restriction twice. -/
 public theorem fiberEndRestrict_comp {U V W : C} {g : V ⟶ U} {g' : W ⟶ V}
     {a : q.Fiber U} {b : q.Fiber V} {d : q.Fiber W}
-    (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (ψ : d.1 ⟶ b.1) (hψ : q.IsHomLift g' ψ)
+    (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (ψ : d.val ⟶ b.val) (hψ : q.IsHomLift g' ψ)
     (hψφ : q.IsHomLift (g' ≫ g) (ψ ≫ φ)) (θ : a ⟶ a) :
     fiberEndRestrict q hq (ψ ≫ φ) hψφ θ =
       fiberEndRestrict q hq ψ hψ (fiberEndRestrict q hq φ hφ θ) :=
@@ -174,7 +173,7 @@ include hq in
 /-- Restriction does not depend on the chosen cartesian arrow: two cartesian arrows over one
 and the same base arrow with one and the same target give conjugate restrictions. -/
 public theorem fiberEndRestrict_conj {U V : C} {g : V ⟶ U} {a : q.Fiber U} {b b' : q.Fiber V}
-    (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (φ' : b'.1 ⟶ a.1) (hφ' : q.IsHomLift g φ')
+    (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (φ' : b'.val ⟶ a.val) (hφ' : q.IsHomLift g φ')
     (e : b ≅ b') (he : Fiber.fiberInclusion.map e.hom ≫ φ' = φ) (θ : a ⟶ a) :
     fiberEndRestrict q hq φ hφ θ = e.hom ≫ fiberEndRestrict q hq φ' hφ' θ ≫ e.inv := by
   refine (fiberEndRestrict_eq q hq φ hφ θ _ ?_).symm
@@ -185,7 +184,7 @@ public theorem fiberEndRestrict_conj {U V : C} {g : V ⟶ U} {a : q.Fiber U} {b 
 include hq in
 /-- Restriction does not depend on the chosen arrow or on the spelling of the base arrow. -/
 public theorem fiberEndRestrict_congr {U V : C} {g g' : V ⟶ U} {a : q.Fiber U}
-    {b : q.Fiber V} (φ φ' : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (hφ' : q.IsHomLift g' φ')
+    {b : q.Fiber V} (φ φ' : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (hφ' : q.IsHomLift g' φ')
     (hff : φ = φ') (θ : a ⟶ a) :
     fiberEndRestrict q hq φ hφ θ = fiberEndRestrict q hq φ' hφ' θ := by
   subst hff
@@ -208,7 +207,7 @@ include hq in
 /-- Restriction along an arrow followed by an isomorphism of its target is restriction along
 the arrow itself, precomposed with conjugation by that isomorphism. -/
 public theorem fiberEndRestrict_comp_iso {U V : C} {g : V ⟶ U} {a a' : q.Fiber U}
-    {b : q.Fiber V} (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (e : a ≅ a')
+    {b : q.Fiber V} (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (e : a ≅ a')
     (hφ' : q.IsHomLift g (φ ≫ Fiber.fiberInclusion.map e.hom)) (θ : a' ⟶ a') :
     fiberEndRestrict q hq (φ ≫ Fiber.fiberInclusion.map e.hom) hφ' θ =
       fiberEndRestrict q hq φ hφ (e.hom ≫ θ ≫ e.inv) := by
@@ -221,7 +220,7 @@ omit hq in
 /-- A cartesian arrow followed by an isomorphism of its target lies over the same base
 arrow. -/
 public theorem isHomLift_comp_fiberIso {U V : C} {g : V ⟶ U} {a a' : q.Fiber U}
-    {b : q.Fiber V} (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (e : a ≅ a') :
+    {b : q.Fiber V} (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (e : a ≅ a') :
     q.IsHomLift g (φ ≫ Fiber.fiberInclusion.map e.hom) :=
   isHomLift_comp_fiberInclusion_map q φ hφ e.hom
 
@@ -232,16 +231,16 @@ whose common target is isomorphic to `a`. -/
 public theorem fiberEndRestrict_pair_bijective_of_iso {U V₁ V₂ : C}
     {β₁ : V₁ ⟶ U} {β₂ : V₂ ⟶ U} {a a' : q.Fiber U}
     {b₁ b₁' : q.Fiber V₁} {b₂ b₂' : q.Fiber V₂}
-    (φ₁ : b₁.1 ⟶ a.1) (hφ₁ : q.IsHomLift β₁ φ₁)
-    (φ₂ : b₂.1 ⟶ a.1) (hφ₂ : q.IsHomLift β₂ φ₂)
-    (φ₁' : b₁'.1 ⟶ a'.1) (hφ₁' : q.IsHomLift β₁ φ₁')
-    (φ₂' : b₂'.1 ⟶ a'.1) (hφ₂' : q.IsHomLift β₂ φ₂') (e : a ≅ a')
+    (φ₁ : b₁.val ⟶ a.val) (hφ₁ : q.IsHomLift β₁ φ₁)
+    (φ₂ : b₂.val ⟶ a.val) (hφ₂ : q.IsHomLift β₂ φ₂)
+    (φ₁' : b₁'.val ⟶ a'.val) (hφ₁' : q.IsHomLift β₁ φ₁')
+    (φ₂' : b₂'.val ⟶ a'.val) (hφ₂' : q.IsHomLift β₂ φ₂') (e : a ≅ a')
     (hbij : Function.Bijective (fun θ : a ⟶ a =>
       (fiberEndRestrict q hq φ₁ hφ₁ θ, fiberEndRestrict q hq φ₂ hφ₂ θ))) :
     Function.Bijective (fun θ : a' ⟶ a' =>
       (fiberEndRestrict q hq φ₁' hφ₁' θ, fiberEndRestrict q hq φ₂' hφ₂' θ)) := by
-  have key : ∀ {V : C} {β : V ⟶ U} {b b' : q.Fiber V} (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift β φ)
-      (φ' : b'.1 ⟶ a'.1) (hφ' : q.IsHomLift β φ'), ∃ e' : b ≅ b', ∀ θ : a' ⟶ a',
+  have key : ∀ {V : C} {β : V ⟶ U} {b b' : q.Fiber V} (φ : b.val ⟶ a.val) (hφ : q.IsHomLift β φ)
+      (φ' : b'.val ⟶ a'.val) (hφ' : q.IsHomLift β φ'), ∃ e' : b ≅ b', ∀ θ : a' ⟶ a',
       (conjEndEquiv e').symm (fiberEndRestrict q hq φ' hφ' θ) =
         fiberEndRestrict q hq φ hφ ((conjEndEquiv e).symm θ) := by
     intro V β b b' φ hφ φ' hφ'
@@ -311,7 +310,7 @@ public theorem isoFiberRestrictMap_w {W : C} (i : V ⟶ W) (k : U ⟶ W) (h : f 
       (c.objCompIso f i s.obj.left).inv ≫ c.homMap (f ≫ i) m.hom.left ≫
         (c.objCompIso f i t.obj.left).hom := by
     rw [c.objCompIso_hom_naturality f i m.hom.left, Iso.inv_hom_id_assoc]
-  show c.homMap f (c.homMap i m.hom.left) ≫
+  change c.homMap f (c.homMap i m.hom.left) ≫
       (isoFiberRestrict p c f x i (f ≫ i) rfl t).obj.hom =
     (isoFiberRestrict p c f x i (f ≫ i) rfl s).obj.hom
   rw [hfe]
@@ -341,8 +340,8 @@ omit hp in
 itself. -/
 public def underRestrictArrow {W : C} (i : V ⟶ W) (k : U ⟶ W) (h : f ≫ i = k)
     (t : Functor.IsoFiber (c.pullbackFunctor k) x) :
-    (isoFiberToUnderObj p c f x (isoFiberRestrict p c f x i k h t)).1 ⟶
-      (isoFiberToUnderObj p c k x t).1 :=
+    (isoFiberToUnderObj p c f x (isoFiberRestrict p c f x i k h t)).val ⟶
+      (isoFiberToUnderObj p c k x t).val :=
   Under.homMk (c.map i t.obj.left) (isoFiberRestrict_fac p c f x i k h t)
 
 omit hp in
@@ -352,10 +351,10 @@ public theorem underRestrictArrow_isHomLift {W : C} (i : V ⟶ W) (k : U ⟶ W) 
     (t : Functor.IsoFiber (c.pullbackFunctor k) x) :
     (Under.post p).IsHomLift (underBaseMap p f x i k h)
       (underRestrictArrow p c f x i k h t) := by
-  apply IsHomLift.of_fac' _ _ _ (isoFiberToUnderObj p c f x _).2
-    (isoFiberToUnderObj p c k x t).2
+  apply IsHomLift.of_fac' _ _ _ (isoFiberToUnderObj p c f x _).property
+    (isoFiberToUnderObj p c k x t).property
   apply Under.UnderMorphism.ext
-  show p.map (c.map i t.obj.left) = _
+  change p.map (c.map i t.obj.left) = _
   simp only [Under.comp_right, Under.eqToHom_right, underBaseMap, Under.homMk_right]
   exact IsHomLift.fac' p i (c.map i t.obj.left)
 
@@ -365,10 +364,10 @@ restriction of endomorphisms along the cartesian arrow of the restricted lift. -
 public theorem isoFiberToUnder_map_isoFiberRestrictMap {W : C} (i : V ⟶ W) (k : U ⟶ W)
     (h : f ≫ i = k) (t : Functor.IsoFiber (c.pullbackFunctor k) x) (θ : t ⟶ t) :
     (isoFiberToUnder p c f x).map (isoFiberRestrictMap p c f x i k h θ) =
-      fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.1)
+      fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.val)
         (underRestrictArrow p c f x i k h t)
         (underRestrictArrow_isHomLift p c f x i k h t) ((isoFiberToUnder p c k x).map θ) := by
-  refine fiberEndRestrict_eq (Under.post p) (underPost_isFiberedInGroupoids p hp x.1) _
+  refine fiberEndRestrict_eq (Under.post p) (underPost_isFiberedInGroupoids p hp x.val) _
     (underRestrictArrow_isHomLift p c f x i k h t) _ _ ?_
   apply Under.UnderMorphism.ext
   exact c.homMap_fac i θ.hom.left
@@ -438,7 +437,7 @@ public theorem isoFiberRestrictMap_bijective {W Z : C} (g : U ⟶ W) (i : V ⟶ 
       rw [c.objCompIso_hom_naturality f i m, hu2]
       simp
     refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk m ?_), ?_⟩
-    · show c.homMap (f ≫ i) m ≫ t.obj.hom = t.obj.hom
+    · change c.homMap (f ≫ i) m ≫ t.obj.hom = t.obj.hom
       rw [hmk, Category.id_comp]
     · refine Prod.ext ?_ ?_ <;> apply ObjectProperty.hom_ext <;> apply CostructuredArrow.hom_ext
       exacts [hmi, hmj]
@@ -452,10 +451,10 @@ public theorem fiberEndRestrict_underRestrictArrow_bijective {W Z : C} (g : U �
     (t : Functor.IsoFiber (c.pullbackFunctor k) x) :
     Function.Bijective
       (fun θ : isoFiberToUnderObj p c k x t ⟶ isoFiberToUnderObj p c k x t =>
-        (fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.1)
+        (fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.val)
             (underRestrictArrow p c f x i k hk t)
             (underRestrictArrow_isHomLift p c f x i k hk t) θ,
-          fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.1)
+          fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.val)
             (underRestrictArrow p c g x j k (h.symm.trans hk) t)
             (underRestrictArrow_isHomLift p c g x j k (h.symm.trans hk) t) θ)) := by
   have hbij := isoFiberRestrictMap_bijective p c f x g i j h k hk hE t
@@ -464,11 +463,11 @@ public theorem fiberEndRestrict_underRestrictArrow_bijective {W Z : C} (g : U �
   have hG₂ := isoFiberToUnder_map_bijective p c g x
     (isoFiberRestrict p c g x j k (h.symm.trans hk) t)
   have hstep : ∀ η : t ⟶ t,
-      (fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.1)
+      (fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.val)
           (underRestrictArrow p c f x i k hk t)
           (underRestrictArrow_isHomLift p c f x i k hk t)
           ((isoFiberToUnder p c k x).map η),
-        fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.1)
+        fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x.val)
           (underRestrictArrow p c g x j k (h.symm.trans hk) t)
           (underRestrictArrow_isHomLift p c g x j k (h.symm.trans hk) t)
           ((isoFiberToUnder p c k x).map η)) =
@@ -516,7 +515,7 @@ public theorem squareZeroArrow_comp_squareZeroRetraction (M : SiteModule A B) :
       𝟙 (algebraOver A B S hS toS hA) := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  show Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom A A M.obj).toRingHom) ≫
+  change Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom A A M.obj).toRingHom) ≫
     Spec.map (CommRingCat.ofHom (TrivSqZeroExt.inlHom A M.obj)) = 𝟙 _
   rw [← Spec.map_comp]
   have h : CommRingCat.ofHom (TrivSqZeroExt.inlHom A M.obj) ≫
@@ -533,7 +532,7 @@ public theorem squareZeroOverMap_comp_squareZeroRetraction {M N : SiteModule A B
       squareZeroRetraction A B S hS toS hA N := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  show Spec.map (CommRingCat.ofHom (TrivSqZeroExt.map f.hom.hom).toRingHom) ≫
+  change Spec.map (CommRingCat.ofHom (TrivSqZeroExt.map f.hom.hom).toRingHom) ≫
     Spec.map (CommRingCat.ofHom (TrivSqZeroExt.inlHom A M.obj)) =
       Spec.map (CommRingCat.ofHom (TrivSqZeroExt.inlHom A N.obj))
   rw [← Spec.map_comp]
@@ -541,7 +540,7 @@ public theorem squareZeroOverMap_comp_squareZeroRetraction {M N : SiteModule A B
   apply CommRingCat.hom_ext
   ext a
   · simp
-  · show (TrivSqZeroExt.map f.hom.hom (TrivSqZeroExt.inl a)).snd =
+  · change (TrivSqZeroExt.map f.hom.hom (TrivSqZeroExt.inl a)).snd =
       (TrivSqZeroExt.inl a).snd
     rw [TrivSqZeroExt.map_inl]
 
@@ -597,10 +596,10 @@ public def trivialDeformation (M : SiteModule A B) :
 
 /-- The chosen cartesian arrow exhibiting the trivial deformation as a pullback of `x`. -/
 public def trivialDeformationMap (M : SiteModule A B) :
-    (trivialDeformation A B S hS toS hA p x hx hp M).1 ⟶
-      (liftId A B S hS toS hA p x hx).1 :=
+    (trivialDeformation A B S hS toS hA p x hx hp M).val ⟶
+      (liftId A B S hS toS hA p x hx).val :=
   letI : (Under.post p : Under x ⥤ Under (p.obj x)).IsFibered := underPost_isFibered p hp x
-  Functor.IsPreFibered.pullbackMap (liftId A B S hS toS hA p x hx).2
+  Functor.IsPreFibered.pullbackMap (liftId A B S hS toS hA p x hx).property
     (liftBaseSection A B S hS toS hA p x hx M)
 
 /-! ### Functoriality -/
@@ -671,12 +670,12 @@ public theorem isIso_infinitesimalAutomorphism (M : SiteModule A B)
 private theorem liftFiber_isHomLift (M : SiteModule A B)
     (a : (Under.post p).Fiber
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M) : Under (p.obj x))) :
-    p.IsHomLift (squareZeroArrow A B S hS toS hA M) a.1.hom := by
-  have hy : p.obj a.1.right = squareZeroOver A B S hS toS M := congrArg Under.right a.2
-  apply IsHomLift.of_fac p (squareZeroArrow A B S hS toS hA M) a.1.hom hx hy
-  have hw := Under.w (eqToHom a.2)
+    p.IsHomLift (squareZeroArrow A B S hS toS hA M) a.val.hom := by
+  have hy : p.obj a.val.right = squareZeroOver A B S hS toS M := congrArg Under.right a.property
+  apply IsHomLift.of_fac p (squareZeroArrow A B S hS toS hA M) a.val.hom hx hy
+  have hw := Under.w (eqToHom a.property)
   simp only [Under.eqToHom_right] at hw
-  change p.map a.1.hom ≫ eqToHom hy = eqToHom hx ≫ squareZeroArrow A B S hS toS hA M at hw
+  change p.map a.val.hom ≫ eqToHom hy = eqToHom hx ≫ squareZeroArrow A B S hS toS hA M at hw
   rw [hw]
   simp
 
@@ -690,17 +689,17 @@ public theorem subsingleton_infinitesimalAutomorphisms (M : SiteModule A B)
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M) : Under (p.obj x))) :
     Subsingleton (a ⟶ a) := by
   have := hiso
-  have : p.IsHomLift (squareZeroArrow A B S hS toS hA M) a.1.hom :=
+  have : p.IsHomLift (squareZeroArrow A B S hS toS hA M) a.val.hom :=
     liftFiber_isHomLift A B S hS toS hA p x hx M a
-  have : p.IsStronglyCartesian (squareZeroArrow A B S hS toS hA M) a.1.hom :=
+  have : p.IsStronglyCartesian (squareZeroArrow A B S hS toS hA M) a.val.hom :=
     hp.isStronglyCartesian_homLift _ _
-  have : IsIso a.1.hom :=
+  have : IsIso a.val.hom :=
     Functor.IsStronglyCartesian.isIso_of_base_isIso p
-      (squareZeroArrow A B S hS toS hA M) a.1.hom
+      (squareZeroArrow A B S hS toS hA M) a.val.hom
   refine ⟨fun θ η ↦ ?_⟩
   apply Functor.Fiber.hom_ext
   apply Under.UnderMorphism.ext
-  apply (cancel_epi a.1.hom).1
+  apply (cancel_epi a.val.hom).1
   exact (Under.w (Functor.Fiber.fiberInclusion.map θ)).trans
     (Under.w (Functor.Fiber.fiberInclusion.map η)).symm
 

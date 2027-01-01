@@ -91,7 +91,7 @@ ring, read as the stalk of `AlgebraicGeometry.Space.chartScheme` of the underlyi
 chart. -/
 abbrev isLocalRing_elementaryEtaleChartStalk :
     IsLocalRing ↥((chartScheme V.chart).presheaf.stalk V.point) :=
-  inferInstanceAs (IsLocalRing ↥(V.scheme.left.1.presheaf.stalk V.point))
+  inferInstanceAs (IsLocalRing ↥(V.scheme.left.obj.presheaf.stalk V.point))
 
 /-- `𝒪^h_{X, x}` is an algebra over the local ring of an elementary étale neighborhood at its
 distinguished point, read as the stalk of `AlgebraicGeometry.Space.chartScheme` of the
@@ -153,17 +153,17 @@ theorem exists_componentIdealFamily_ringEquiv_le_iff {ι : Type*} (Y : ι → Su
         ↥(henselianLocalRing B S hS (Y i).toFunctor (hY i).1 (ξ i) (hYd i)))) ∧
       ∀ (i : ι) (q : {q : PrimeSpectrum ↥(henselianLocalRing B S hS X hX x hXd) //
           q.asIdeal ∈ minimalPrimes ↥(henselianLocalRing B S hS X hX x hXd)}),
-        I i ≤ q.1.asIdeal ↔
+        I i ≤ q.val.asIdeal ↔
           ((componentOfFlatBranch B S hS hX hXd V.chart V.point
-              ↥(henselianLocalRing B S hS X hX x hXd) q).1 :
-            irreducibleComponents (points B S hS X)).1 = subspacePointSet B S hS X (Y i) := by
+              ↥(henselianLocalRing B S hS X hX x hXd) q).val :
+            irreducibleComponents (points B S hS X)).val = subspacePointSet B S hS X (Y i) := by
   let := elementaryEtaleChartStalkAlgebra B S hS hX hXd x V
   let := flat_elementaryEtaleChartStalk B S hS hX hXd x V
   choose w hw hpw using fun i => exists_point_closedImmersionBaseChangeNeighborhood B S hS hX
     (hY i).1 (hYd i) (Y i).ι (hY i).2 (ξ i) x (hx i) V
   refine ⟨fun i => (RingHom.ker
-      ((V.scheme.left.1.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
-        ((hY i).2.rep.snd V.toSpace).left.1.stalkMap (w i)).hom).map
+      ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq (hpw i).symm)).hom ≫
+        ((hY i).2.rep.snd V.toSpace).left.hom.stalkMap (w i)).hom).map
       (stalkToHenselianLocalRing B S hS X hX x hXd V), fun i => ?_, fun i q => ?_⟩
   · exact ringEquiv_henselianLocalRing_quotient_ker_stalkMap_rep_snd B S hS hX hXd (hY i).1
       (hYd i) (hY i).2 V (w i) (hw i) (hpw i)
@@ -197,10 +197,10 @@ theorem exists_componentIdealFamily_isReduced_ringKrullDim_eq_one_le_iff {ι : T
       (∀ i, ringKrullDim (↥(henselianLocalRing B S hS X hX x hXd) ⧸ I i) = 1) ∧
       (∀ (i : ι) (q : {q : PrimeSpectrum ↥(henselianLocalRing B S hS X hX x hXd) //
           q.asIdeal ∈ minimalPrimes ↥(henselianLocalRing B S hS X hX x hXd)}),
-        I i ≤ q.1.asIdeal ↔
+        I i ≤ q.val.asIdeal ↔
           ((componentOfFlatBranch B S hS hX hXd V.chart V.point
-              ↥(henselianLocalRing B S hS X hX x hXd) q).1 :
-            irreducibleComponents (points B S hS X)).1 = subspacePointSet B S hS X (Y i)) ∧
+              ↥(henselianLocalRing B S hS X hX x hXd) q).val :
+            irreducibleComponents (points B S hS X)).val = subspacePointSet B S hS X (Y i)) ∧
       ∀ i, Nonempty ((↥(henselianLocalRing B S hS X hX x hXd) ⧸ I i) ≃+*
         ↥((Z i).genericHenselianLocalRing B S hS (hY i).1 ((hYint i).isDecentSpace))) := by
   let := elementaryEtaleChartStalkAlgebra B S hS hX hXd x V
@@ -249,7 +249,7 @@ point of `Z`, which is the integral closed subspace that cuts the component out.
 abbrev PrimeDivisor.genericComponentSubspace
     (i : Z.genericComponentIndex D Y hY hYdec) :
     IntegralClosedSubspace D.site D.base D.base_mem Y :=
-  integralClosedSubspaceOfComponent D.site D.base D.base_mem hY hYdec i.1
+  integralClosedSubspaceOfComponent D.site D.base D.base_mem hY hYdec i.val
 
 include hY hYdec hYN in
 /-- **The additivity of the order of vanishing over the irreducible components, at
@@ -299,7 +299,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul
           ((Ring.ord ↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec)
             b).toNat : ℤ) =
         ∑ᶠ i : Z.genericComponentIndex D Y hY hYdec,
-          irreducibleComponentMultiplicity D Y hY hYdec i.1 *
+          irreducibleComponentMultiplicity D Y hY hYdec i.val *
             (((Ring.ord
                 (↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec) ⧸ I i)
                 (Ideal.Quotient.mk (I i) a)).toNat : ℤ) -
@@ -325,7 +325,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul
       (fun i => (Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace) hNc
       (fun i => by
         rw [subspacePointSet_integralClosedSubspaceOfComponent]
-        exact i.1.2)
+        exact i.val.property)
       Zc hZc
   refine ⟨I, he, ?_⟩
   refine natCast_ord_sub_eq_finsum_components_mul_of_le_iff a b ha hb hdimA hfa hfb I hred hdimI
@@ -334,11 +334,11 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul
       (Z.genericChart D.site D.base D.base_mem hY hYdec).point
       ↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec))
     (fun i q => (hinc i q).trans ?_)
-    (fun i => irreducibleComponentMultiplicity D Y hY hYdec i.1)
+    (fun i => irreducibleComponentMultiplicity D Y hY hYdec i.val)
     (fun q => PrimeDivisor.natCast_length_localizationAtPrime_eq_multiplicity D Y hY hYdec Z q)
   rw [subspacePointSet_integralClosedSubspaceOfComponent]
-  exact ⟨fun h => Subtype.ext (Subtype.ext h), fun h => congrArg (fun W => (W.1 :
-    irreducibleComponents (points D.site D.base D.base_mem Y)).1) h⟩
+  exact ⟨fun h => Subtype.ext (Subtype.ext h), fun h => congrArg (fun W => (W.val :
+    irreducibleComponents (points D.site D.base D.base_mem Y)).val) h⟩
 
 end Additivity
 

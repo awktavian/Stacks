@@ -38,8 +38,11 @@ section Abelian
 variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
   [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
 
-variable [HasDerivedCategory.{w} (AbelianSheaf.{u, v} B X)]
-  [HasDerivedCategory.{w} (AbelianSheaf.{u, v} B Y)]
+variable
+  [haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property;
+    HasDerivedCategory.{w} (AbelianSheaf.{u, v} B X)]
+  [haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property;
+    HasDerivedCategory.{w} (AbelianSheaf.{u, v} B Y)]
 
 end Abelian
 

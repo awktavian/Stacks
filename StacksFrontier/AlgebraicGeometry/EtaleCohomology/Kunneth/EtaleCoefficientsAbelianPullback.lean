@@ -49,8 +49,18 @@ All in the namespace `Stacks.EtaleCohomology.EtaleCoefficients`.
 
 The inverse image `pullback` of `D(-_étale, Λ)` is built on the standard model of the derived
 category (`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
-StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean:394`); that fixes the model in the derived section.
+AdjunctionForRingedTopoi.lean:394`); that fixes the model in the derived section.
 -/
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.additive_ringedToposHom_pushforwardTopos
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.etaleToSheaf_zmod_full
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteColimits_pullbackTopos
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteLimits_pullbackTopos
 
 @[expose] public noncomputable section
 
@@ -192,10 +202,12 @@ section Derived
 attribute [local instance] HasDerivedCategory.standard
 
 /-- The inverse image `f⁻¹` on sheaves of `ℤ/mℤ̲`-modules is additive, being a left adjoint. -/
-instance pullbackTopos_uliftZMod_additive :
+theorem pullbackTopos_uliftZMod_additive :
     (ringedToposHom (ULift.{u + 1} (ZMod m)) f).pullbackTopos.Additive :=
   Adjunction.left_adjoint_additive
     (ringedToposHom (ULift.{u + 1} (ZMod m)) f).pullbackPushforwardAdjunctionTopos
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullbackTopos_uliftZMod_additive
 
 /-- **The derived inverse image of `D(-_étale, ℤ/m)` commutes with the underlying complex of
 abelian sheaves**, the abelian inverse image acting degreewise: the derived inverse image is the

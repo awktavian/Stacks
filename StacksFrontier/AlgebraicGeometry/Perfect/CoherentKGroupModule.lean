@@ -90,6 +90,10 @@ perfect object `K` is sent to the class of `K ⊗^𝐋 ℱ[0]`.
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -235,13 +239,13 @@ theorem exists_derivedTensorProduct_module :
         K0.cls (⟨K, hK⟩ : (perfectAtScheme X).FullSubcategory) •
             K0.cls (⟨L, hL⟩ : (boundedCoherentAtScheme X).FullSubcategory) =
           K0.cls (⟨((TorFormula.derivedTensor X).obj K).obj L, h⟩ :
-            (boundedCoherentAtScheme X).FullSubcategory) := by
-  obtain ⟨m, hm⟩ := K0.TensorAction.exists_module_restrictPair
+            (boundedCoherentAtScheme X).FullSubcategory) :=
+  (K0.TensorAction.exists_module_restrictPair
     (perfectAtScheme X) (boundedCoherentAtScheme X) (derivedTensorStructureAtScheme X)
     (perfectAtScheme_derivedTensor X) (perfectAtScheme_one X)
     fun K L hK hL =>
-      derivedCategoryBBounded_coherentModules_derivedTensor_of_isPerfect X K L hK hL
-  exact ⟨m, fun K L hK hL h => hm K L hK hL h⟩
+      derivedCategoryBBounded_coherentModules_derivedTensor_of_isPerfect X K L hK hL).elim
+    fun m hm => ⟨m, fun K L hK hL h => hm K L hK hL h⟩
 
 /-- **Stacks Project, Tag 0FDK.** Let `X` be a Noetherian scheme. The Grothendieck group
 `K'₀(X)` of coherent `𝒪_X`-modules is a module over the Grothendieck ring
@@ -275,13 +279,14 @@ theorem exists_module_coherentKZero :
           K0.cls (⟨((TorFormula.derivedTensor X).obj K.obj).obj L.obj, h⟩ :
             (boundedCoherentAtScheme X).FullSubcategory) := by
   let := (perfectTensorStructureScheme X).commRing
-  obtain ⟨mod, hm⟩ := K0.TensorAction.exists_module_restrictPair
+  refine (K0.TensorAction.exists_module_restrictPair
     (perfectAtScheme X) (boundedCoherentAtScheme X) (derivedTensorStructureAtScheme X)
     (perfectAtScheme_derivedTensor X) (perfectAtScheme_one X)
     fun K L hK hL =>
-      derivedCategoryBBounded_coherentModules_derivedTensor_of_isPerfect X K L hK hL
+      derivedCategoryBBounded_coherentModules_derivedTensor_of_isPerfect X K L hK hL).elim
+    fun mod hm => ?_
   let := mod
-  obtain ⟨e, he₁, he₂⟩ := exists_addEquiv_coherentKZero_K0 X
+  refine (exists_addEquiv_coherentKZero_K0 X).elim fun e he => ?_
   refine ⟨{ smul := fun a w => e.symm (a • e w)
             one_smul := fun w =>
               (congrArg e.symm
@@ -302,11 +307,10 @@ theorem exists_module_coherentKZero :
               (congrArg e.symm
                 (zero_smul (K0 (perfectAtScheme X).FullSubcategory) (e w))).trans
                   (map_zero e.symm) },
-    e, he₁, fun F K h => he₂ F K h, ?_⟩
-  intro K F L hL h
-  refine (e.apply_symm_apply (K0.cls K • e (KZero.mk _ F))).trans ?_
-  rw [he₂ F L hL]
-  exact hm K.obj L.obj K.property L.property h
+    e, he.1, fun F K h => he.2 F K h, fun K F L hL h => ?_⟩
+  exact (e.apply_symm_apply (K0.cls K • e (KZero.mk _ F))).trans
+    ((congrArg (fun x => K0.cls K • x) (he.2 F L hL)).trans
+      (hm K.obj L.obj K.property L.property h))
 
 end AlgebraicGeometry
 

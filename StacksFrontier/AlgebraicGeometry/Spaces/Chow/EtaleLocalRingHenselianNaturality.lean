@@ -71,7 +71,7 @@ which is a monomorphic representative of `y`, so Stacks 0H2X makes them equal. -
 theorem liftGeometricPoint_comp_of_square
     (U : ElementaryEtaleNeighborhood B S hS X hX x)
     (V : ElementaryEtaleNeighborhood B S hS Y hY y)
-    (j : U.scheme ⟶ V.scheme) (hj : j.left.1 U.point = V.point)
+    (j : U.scheme ⟶ V.scheme) (hj : j.left.hom U.point = V.point)
     (hsq : yoneda.map j ≫ V.toSpace = U.toSpace ≫ g)
     (xbar : GeometricPoint B S hS X) (hxbar : xbar.LiesOver x)
     (hybar : (geometricPointMap g xbar).LiesOver y) :

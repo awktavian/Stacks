@@ -55,8 +55,8 @@ private theorem isIso_morphismRestrict_of_subset_range {X Y : Scheme.{u}} (ι : 
   have hsurj : Surjective (ι ∣_ V) := by
     constructor
     intro v
-    obtain ⟨y', hy'⟩ := hV v.2
-    exact ⟨⟨y', show ι.base y' ∈ V from hy' ▸ v.2⟩,
+    obtain ⟨y', hy'⟩ := hV v.property
+    exact ⟨⟨y', show ι.base y' ∈ V from hy' ▸ v.property⟩,
       Subtype.ext ((morphismRestrict_base_coe ι V _).trans hy')⟩
   exact isIso_of_isClosedImmersion_of_surjective (ι ∣_ V)
 

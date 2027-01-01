@@ -151,11 +151,11 @@ closed subspace, while scheme-theoretic density applied to the étale inclusion 
 subspace says that it is all of the open subspace; so the top subfunctor of that subspace has no
 points, and the top subfunctor is the subspace cut out by every point. -/
 private theorem subspacePointSet_eq_empty_of_isSchemeTheoreticallyDense
-    {X : AlgebraicSpaces B S hS} {U : Subfunctor X.1}
-    (hU : IsSchemeTheoreticallyDense B S hS U) {G : Subfunctor X.1}
+    {X : AlgebraicSpaces B S hS} {U : Subfunctor X.obj}
+    (hU : IsSchemeTheoreticallyDense B S hS U) {G : Subfunctor X.obj}
     (hG : IsOpenSubspace B S hS G)
     (hGU : subspacePointSet B S hS G.toFunctor (U.preimage G.ι) = ∅) :
-    subspacePointSet B S hS X.1 G = ∅ := by
+    subspacePointSet B S hS X.obj G = ∅ := by
   have hempty : IsEmpty (points B S hS (U.preimage G.ι).toFunctor) :=
     Set.range_eq_empty_iff.mp hGU
   have htop : (⊤ : Subfunctor G.toFunctor)
@@ -178,50 +178,50 @@ The complement of the closure of the points of `U` is open, so it cuts out an op
 `X` by Stacks 03BZ, and the inverse image of `U` in that subspace has no points; so the subspace
 itself has no points, that is, the closure of the points of `U` is everything. -/
 theorem dense_subspacePointSet_of_isSchemeTheoreticallyDense {X : AlgebraicSpaces B S hS}
-    (U : Subfunctor X.1) (hU : IsSchemeTheoreticallyDense B S hS U) :
-    Dense (subspacePointSet B S hS X.1 U) := by
+    (U : Subfunctor X.obj) (hU : IsSchemeTheoreticallyDense B S hS U) :
+    Dense (subspacePointSet B S hS X.obj U) := by
   refine dense_iff_closure_eq.mpr (Set.compl_empty_iff.mp ?_)
-  have hGrange : subspacePointSet B S hS X.1 (openSubspaceOfPoints B S hS X.1
-      (closure (subspacePointSet B S hS X.1 U))ᶜ)
-      = (closure (subspacePointSet B S hS X.1 U))ᶜ :=
+  have hGrange : subspacePointSet B S hS X.obj (openSubspaceOfPoints B S hS X.obj
+      (closure (subspacePointSet B S hS X.obj U))ᶜ)
+      = (closure (subspacePointSet B S hS X.obj U))ᶜ :=
     range_pointsMap_ι_openSubspaceOfPoints B S hS _
-  have hGU : subspacePointSet B S hS (openSubspaceOfPoints B S hS X.1
-      (closure (subspacePointSet B S hS X.1 U))ᶜ).toFunctor
-      (U.preimage (openSubspaceOfPoints B S hS X.1
-        (closure (subspacePointSet B S hS X.1 U))ᶜ).ι) = ∅ := by
+  have hGU : subspacePointSet B S hS (openSubspaceOfPoints B S hS X.obj
+      (closure (subspacePointSet B S hS X.obj U))ᶜ).toFunctor
+      (U.preimage (openSubspaceOfPoints B S hS X.obj
+        (closure (subspacePointSet B S hS X.obj U))ᶜ).ι) = ∅ := by
     rw [subspacePointSet_preimage]
     refine Set.eq_empty_iff_forall_notMem.mpr fun x hx => ?_
     exact hGrange.le (Set.mem_range_self x) (subset_closure hx)
   exact hGrange.symm.trans (subspacePointSet_eq_empty_of_isSchemeTheoreticallyDense B S hS hU
-    (isOpenSubspace_openSubspaceOfPoints B S hS X.2
-      (closure (subspacePointSet B S hS X.1 U))ᶜ isClosed_closure.isOpen_compl) hGU)
+    (isOpenSubspace_openSubspaceOfPoints B S hS X.property
+      (closure (subspacePointSet B S hS X.obj U))ᶜ isClosed_closure.isOpen_compl) hGU)
 
 /-! ### The union of two open subspaces -/
 
 /-- The union `U ∪ V` of two open subspaces of an algebraic space `X` over `S`: the open
 subspace of Stacks 03BZ cut out by the union of their two sets of points. -/
-def openSubspaceUnion (X : AlgebraicSpaces B S hS) (U V : OpenSubspaces B S hS X.1) :
-    OpenSubspaces B S hS X.1 :=
-  ⟨openSubspaceOfPoints B S hS X.1
-      (subspacePointSet B S hS X.1 U.1 ∪ subspacePointSet B S hS X.1 V.1),
-    isOpenSubspace_openSubspaceOfPoints B S hS X.2 _
-      ((isOpen_range_pointsMap_of_isOpenImmersion B S hS U.1.ι U.2.2).union
-        (isOpen_range_pointsMap_of_isOpenImmersion B S hS V.1.ι V.2.2))⟩
+def openSubspaceUnion (X : AlgebraicSpaces B S hS) (U V : OpenSubspaces B S hS X.obj) :
+    OpenSubspaces B S hS X.obj :=
+  ⟨openSubspaceOfPoints B S hS X.obj
+      (subspacePointSet B S hS X.obj U.val ∪ subspacePointSet B S hS X.obj V.val),
+    isOpenSubspace_openSubspaceOfPoints B S hS X.property _
+      ((isOpen_range_pointsMap_of_isOpenImmersion B S hS U.val.ι U.property.2).union
+        (isOpen_range_pointsMap_of_isOpenImmersion B S hS V.val.ι V.property.2))⟩
 
 /-- The points of the union of two open subspaces are the union of their points. -/
 theorem subspacePointSet_openSubspaceUnion (X : AlgebraicSpaces B S hS)
-    (U V : OpenSubspaces B S hS X.1) :
-    subspacePointSet B S hS X.1 (openSubspaceUnion B S hS X U V).1 =
-      subspacePointSet B S hS X.1 U.1 ∪ subspacePointSet B S hS X.1 V.1 :=
+    (U V : OpenSubspaces B S hS X.obj) :
+    subspacePointSet B S hS X.obj (openSubspaceUnion B S hS X U V).val =
+      subspacePointSet B S hS X.obj U.val ∪ subspacePointSet B S hS X.obj V.val :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS _
 
 /-- The inverse image of the union of two open subspaces along a morphism is, on points, the
 union of the inverse images of the two. -/
 theorem subspacePointSet_preimage_openSubspaceUnion {X X' : AlgebraicSpaces B S hS}
-    (U V : OpenSubspaces B S hS X.1) (b : X' ⟶ X) :
-    subspacePointSet B S hS X'.1 ((openSubspaceUnion B S hS X U V).1.preimage b.hom) =
-      subspacePointSet B S hS X'.1 (U.1.preimage b.hom) ∪
-        subspacePointSet B S hS X'.1 (V.1.preimage b.hom) := by
+    (U V : OpenSubspaces B S hS X.obj) (b : X' ⟶ X) :
+    subspacePointSet B S hS X'.obj ((openSubspaceUnion B S hS X U V).val.preimage b.hom) =
+      subspacePointSet B S hS X'.obj (U.val.preimage b.hom) ∪
+        subspacePointSet B S hS X'.obj (V.val.preimage b.hom) := by
   rw [subspacePointSet_preimage, subspacePointSet_preimage, subspacePointSet_preimage,
     subspacePointSet_openSubspaceUnion, Set.preimage_union]
 
@@ -238,19 +238,19 @@ inverse image of `Z`.
 Both are open subspaces of `X'` and their sets of points agree, being the inverse image along
 `b` of the points of `W`, so they coincide by the order isomorphism of Stacks 03BZ. -/
 theorem preimage_eq_openComplement_preimage {X X' : AlgebraicSpaces B S hS}
-    (W : OpenSubspaces B S hS X.1) (Z : ClosedSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hZ : subspacePointSet B S hS X.1 Z.1 = (subspacePointSet B S hS X.1 W.1)ᶜ) :
-    W.1.preimage b.hom = openComplement B S hS (Z.1.preimage b.hom) := by
-  have hWopen : IsOpenSubspace B S hS (W.1.preimage b.hom) :=
-    isOpenSubspace_preimage B S hS b.hom W.1 X.2 X'.2 W.2
-  have hCopen : IsOpenSubspace B S hS (openComplement B S hS (Z.1.preimage b.hom)) :=
-    isOpenSubspace_openComplement B S hS X'.2 _
-      (isClosedSubspace_preimage B S hS b.hom Z.1 X.2 X'.2 Z.2)
-  have hcompl : subspacePointSet B S hS X'.1 (openComplement B S hS (Z.1.preimage b.hom))
-      = (subspacePointSet B S hS X'.1 (Z.1.preimage b.hom))ᶜ :=
+    (W : OpenSubspaces B S hS X.obj) (Z : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hZ : subspacePointSet B S hS X.obj Z.val = (subspacePointSet B S hS X.obj W.val)ᶜ) :
+    W.val.preimage b.hom = openComplement B S hS (Z.val.preimage b.hom) := by
+  have hWopen : IsOpenSubspace B S hS (W.val.preimage b.hom) :=
+    isOpenSubspace_preimage B S hS b.hom W.val X.property X'.property W.property
+  have hCopen : IsOpenSubspace B S hS (openComplement B S hS (Z.val.preimage b.hom)) :=
+    isOpenSubspace_openComplement B S hS X'.property _
+      (isClosedSubspace_preimage B S hS b.hom Z.val X.property X'.property Z.property)
+  have hcompl : subspacePointSet B S hS X'.obj (openComplement B S hS (Z.val.preimage b.hom))
+      = (subspacePointSet B S hS X'.obj (Z.val.preimage b.hom))ᶜ :=
     range_pointsMap_ι_openComplement B S hS _
-  have hpts : subspacePointSet B S hS X'.1 (openComplement B S hS (Z.1.preimage b.hom)) =
-      subspacePointSet B S hS X'.1 (W.1.preimage b.hom) := by
+  have hpts : subspacePointSet B S hS X'.obj (openComplement B S hS (Z.val.preimage b.hom)) =
+      subspacePointSet B S hS X'.obj (W.val.preimage b.hom) := by
     rw [hcompl, subspacePointSet_preimage, subspacePointSet_preimage, hZ,
       Set.preimage_compl, compl_compl]
   exact le_antisymm (le_of_range_pointsMap_ι_subset B S hS hCopen hpts.ge)
@@ -265,23 +265,24 @@ The inverse image of `W` is the open complement of the exceptional divisor `b⁻
 effective Cartier divisor on `X'` by Stacks 085T part (2), and the complement of an effective
 Cartier divisor is scheme-theoretically dense by Stacks 083S. -/
 theorem isSchemeTheoreticallyDense_preimage_of_isBlowupAlong {X X' : AlgebraicSpaces B S hS}
-    (W : OpenSubspaces B S hS X.1) (Z : ClosedSubspaces B S hS X.1) {b : X' ⟶ X}
+    (W : OpenSubspaces B S hS X.obj) (Z : ClosedSubspaces B S hS X.obj) {b : X' ⟶ X}
     (hb : IsBlowupAlong B S hS Z b)
-    (hZ : subspacePointSet B S hS X.1 Z.1 = (subspacePointSet B S hS X.1 W.1)ᶜ) :
-    IsSchemeTheoreticallyDense B S hS (W.1.preimage b.hom) := by
+    (hZ : subspacePointSet B S hS X.obj Z.val = (subspacePointSet B S hS X.obj W.val)ᶜ) :
+    IsSchemeTheoreticallyDense B S hS (W.val.preimage b.hom) := by
   rw [preimage_eq_openComplement_preimage W Z b hZ]
   exact isSchemeTheoreticallyDense_openComplement_of_isEffectiveCartierDivisor B S hS X'
-    ⟨Z.1.preimage b.hom, isClosedSubspace_preimage B S hS b.hom Z.1 X.2 X'.2 Z.2⟩
+    ⟨Z.val.preimage b.hom,
+        isClosedSubspace_preimage B S hS b.hom Z.val X.property X'.property Z.property⟩
     hb.isPullbackDefined
 
 /-- In the situation of
 `AlgebraicGeometry.Space.isSchemeTheoreticallyDense_preimage_of_isBlowupAlong` the points of the
 inverse image of `W` are dense in the point space of the blowup. -/
 theorem dense_subspacePointSet_preimage_of_isBlowupAlong {X X' : AlgebraicSpaces B S hS}
-    (W : OpenSubspaces B S hS X.1) (Z : ClosedSubspaces B S hS X.1) {b : X' ⟶ X}
+    (W : OpenSubspaces B S hS X.obj) (Z : ClosedSubspaces B S hS X.obj) {b : X' ⟶ X}
     (hb : IsBlowupAlong B S hS Z b)
-    (hZ : subspacePointSet B S hS X.1 Z.1 = (subspacePointSet B S hS X.1 W.1)ᶜ) :
-    Dense (subspacePointSet B S hS X'.1 (W.1.preimage b.hom)) :=
+    (hZ : subspacePointSet B S hS X.obj Z.val = (subspacePointSet B S hS X.obj W.val)ᶜ) :
+    Dense (subspacePointSet B S hS X'.obj (W.val.preimage b.hom)) :=
   dense_subspacePointSet_of_isSchemeTheoreticallyDense B S hS _
     (isSchemeTheoreticallyDense_preimage_of_isBlowupAlong W Z hb hZ)
 
@@ -298,29 +299,29 @@ This is the fifth step of the argument for Stacks 086F.  The points of `b⁻¹(U
 `|X'|` because that subspace is scheme-theoretically dense, and a clopen partition separating
 two subsets with dense union has each piece equal to the closure of the subset it contains. -/
 theorem subspacePointSet_eq_closure_of_decomposition {X X' : AlgebraicSpaces B S hS}
-    (U V : OpenSubspaces B S hS X.1) (Z : ClosedSubspaces B S hS X.1) {b : X' ⟶ X}
+    (U V : OpenSubspaces B S hS X.obj) (Z : ClosedSubspaces B S hS X.obj) {b : X' ⟶ X}
     (hb : IsBlowupAlong B S hS Z b)
-    (hZ : subspacePointSet B S hS X.1 Z.1 =
-      (subspacePointSet B S hS X.1 (openSubspaceUnion B S hS X U V).1)ᶜ)
-    (X'₁ X'₂ : OpenSubspaces B S hS X'.1)
-    (hdisj : Disjoint (subspacePointSet B S hS X'.1 X'₁.1)
-      (subspacePointSet B S hS X'.1 X'₂.1))
-    (hcover : subspacePointSet B S hS X'.1 X'₁.1 ∪ subspacePointSet B S hS X'.1 X'₂.1
+    (hZ : subspacePointSet B S hS X.obj Z.val =
+      (subspacePointSet B S hS X.obj (openSubspaceUnion B S hS X U V).val)ᶜ)
+    (X'₁ X'₂ : OpenSubspaces B S hS X'.obj)
+    (hdisj : Disjoint (subspacePointSet B S hS X'.obj X'₁.val)
+      (subspacePointSet B S hS X'.obj X'₂.val))
+    (hcover : subspacePointSet B S hS X'.obj X'₁.val ∪ subspacePointSet B S hS X'.obj X'₂.val
       = Set.univ)
-    (h₁ : U.1.preimage b.hom ≤ X'₁.1) (h₂ : V.1.preimage b.hom ≤ X'₂.1) :
-    subspacePointSet B S hS X'.1 X'₁.1
-        = closure (subspacePointSet B S hS X'.1 (U.1.preimage b.hom)) ∧
-      subspacePointSet B S hS X'.1 X'₂.1
-        = closure (subspacePointSet B S hS X'.1 (V.1.preimage b.hom)) := by
-  have hdense : Dense (subspacePointSet B S hS X'.1 (U.1.preimage b.hom) ∪
-      subspacePointSet B S hS X'.1 (V.1.preimage b.hom)) := by
+    (h₁ : U.val.preimage b.hom ≤ X'₁.val) (h₂ : V.val.preimage b.hom ≤ X'₂.val) :
+    subspacePointSet B S hS X'.obj X'₁.val
+        = closure (subspacePointSet B S hS X'.obj (U.val.preimage b.hom)) ∧
+      subspacePointSet B S hS X'.obj X'₂.val
+        = closure (subspacePointSet B S hS X'.obj (V.val.preimage b.hom)) := by
+  have hdense : Dense (subspacePointSet B S hS X'.obj (U.val.preimage b.hom) ∪
+      subspacePointSet B S hS X'.obj (V.val.preimage b.hom)) := by
     rw [← subspacePointSet_preimage_openSubspaceUnion B S hS U V b]
     exact dense_subspacePointSet_preimage_of_isBlowupAlong
       (openSubspaceUnion B S hS X U V) Z hb hZ
-  have hT₁ : IsOpen (subspacePointSet B S hS X'.1 X'₁.1) :=
-    isOpen_range_pointsMap_of_isOpenImmersion B S hS X'₁.1.ι X'₁.2.2
-  have hT₂ : IsOpen (subspacePointSet B S hS X'.1 X'₂.1) :=
-    isOpen_range_pointsMap_of_isOpenImmersion B S hS X'₂.1.ι X'₂.2.2
+  have hT₁ : IsOpen (subspacePointSet B S hS X'.obj X'₁.val) :=
+    isOpen_range_pointsMap_of_isOpenImmersion B S hS X'₁.val.ι X'₁.property.2
+  have hT₂ : IsOpen (subspacePointSet B S hS X'.obj X'₂.val) :=
+    isOpen_range_pointsMap_of_isOpenImmersion B S hS X'₂.val.ι X'₂.property.2
   refine ⟨eq_closure_of_isOpen_of_dense hT₁ hT₂ hdisj hcover
       (range_pointsMap_ι_le B S hS h₁) (range_pointsMap_ι_le B S hS h₂) hdense,
     eq_closure_of_isOpen_of_dense hT₂ hT₁ hdisj.symm ?_ (range_pointsMap_ι_le B S hS h₂)

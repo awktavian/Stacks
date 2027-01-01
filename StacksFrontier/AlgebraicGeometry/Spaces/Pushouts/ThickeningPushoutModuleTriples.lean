@@ -242,10 +242,12 @@ theorem isAffineHom_commonRestriction : IsAffineHom B S hS (commonRestriction i 
       (isAffineHom_of_isThickeningHom B S hS i hi))
     (isAffineHom_ambientRestriction i f g hi hf)
 
+omit hi in
 /-- If `f` is affine, then the morphism `U ⟶ V` over `f` is affine. -/
 theorem isAffineHom_commonToTarget : IsAffineHom B S hS (commonToTarget i f g).hom :=
   isAffineHom_snd_of_isPullback (isPullback_commonToTarget i f g) hf
 
+omit hf in
 /-- If `i` is a thickening, then the morphism `U ⟶ U'` is affine. -/
 theorem isAffineHom_commonToAmbient : IsAffineHom B S hS (commonToAmbient i f g).hom :=
   isAffineHom_snd_of_isPullback (isPullback_commonToAmbient i f g)
@@ -270,14 +272,16 @@ noncomputable abbrev overlapComparison :
     (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
 
 /-- **The comparison functor of Stacks 08KV**: `𝒢' ↦ ((V ⟶ V')^*𝒢', (U' ⟶ V')^*𝒢', can)`. -/
-noncomputable abbrev restrictionFunctor : Modules.{u, u} B S hS V'.1 V'.2 ⥤ GluingTriple i f g :=
+noncomputable abbrev restrictionFunctor :
+    Modules.{u, u} B S hS V'.obj V'.property ⥤ GluingTriple i f g :=
   squareRestrictionFunctor (commonToTarget i f g) (targetRestriction i f g)
     (commonToAmbient i f g) (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
 
 /-- **The gluing functor**: a triple `(𝒢, ℱ', φ)` goes to the fibre product
 `(V ⟶ V')_*𝒢 ×_{(U ⟶ V')_*ℱ} (U' ⟶ V')_*ℱ'`, the common target being the direct image along
 `U ⟶ V ⟶ V'`. -/
-noncomputable abbrev gluingFunctor : GluingTriple i f g ⥤ Modules.{u, u} B S hS V'.1 V'.2 :=
+noncomputable abbrev gluingFunctor :
+    GluingTriple i f g ⥤ Modules.{u, u} B S hS V'.obj V'.property :=
   squareGluingFunctor (commonToTarget i f g) (targetRestriction i f g)
     (commonToAmbient i f g) (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
 

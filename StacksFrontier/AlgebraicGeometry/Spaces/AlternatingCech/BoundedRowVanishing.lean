@@ -98,7 +98,7 @@ when `W_{p+1}` has no points, and taking `𝒢 = K^p` makes the identity of `K^p
 theorem isZero_koszulComplex_X_of_isEmpty_points (U : SpacesEtale B S hS X) (p : ℕ)
     (hsep : IsSeparated B S hS U.obj.hom.hom)
     (hW : IsEmpty (points B S hS
-      (underlying B S hS X (diagonalComplement B S hS X U (p + 1) hsep)).1)) :
+      (underlying B S hS X (diagonalComplement B S hS X U (p + 1) hsep)).obj)) :
     IsZero ((koszulComplex B S hS X U).X p) := by
   have hsub : Subsingleton (ToType (((koszulComplex B S hS X U).X p).obj.obj
       (op (diagonalComplement B S hS X U (p + 1) hsep)))) :=
@@ -115,7 +115,7 @@ vanishes. -/
 theorem isZero_zExt_koszulComplex_X_of_isEmpty_points (U : SpacesEtale B S hS X) (p : ℕ)
     (hsep : IsSeparated B S hS U.obj.hom.hom)
     (hW : IsEmpty (points B S hS
-      (underlying B S hS X (diagonalComplement B S hS X U (p + 1) hsep)).1))
+      (underlying B S hS X (diagonalComplement B S hS X U (p + 1) hsep)).obj))
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1}) (q : ℤ) :
     IsZero (AddCommGrpCat.of (Abelian.zExt ((koszulComplex B S hS X U).X p) F q)) :=
   have := Abelian.subsingleton_zExt_of_isZero
@@ -136,7 +136,7 @@ theorem isZero_sheafH_of_zExt_column_bounds (W : BigFppfOver B S hS)
     (c : yoneda.obj W ⟶ X.obj) (hc : IsEtale B S hS c)
     (hsurj : IsSurjective B S hS c) (hsep : IsSeparated B S hS c) (d : ℕ)
     (hd : ∀ m : ℕ, d < m → IsEmpty (points B S hS (underlying B S hS X
-      (diagonalComplement B S hS X (chartObj B S hS X W c hc) m hsep)).1))
+      (diagonalComplement B S hS X (chartObj B S hS X W c hc) m hsep)).obj))
     (e : ℕ → ℕ) (F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1})
     (hcol : ∀ (p : ℕ) (q : ℤ), p < d → (e p : ℤ) ≤ q →
       IsZero (AddCommGrpCat.of (Abelian.zExt

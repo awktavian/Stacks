@@ -303,7 +303,7 @@ theorem pointIdealP_inf_pointIdealQ_le [IsDomain k] :
     Ideal.mem_span_singleton.1 (pointIdealQ_le_comap k hgQ)
   obtain ⟨h, hh⟩ := hdvdX
   rw [hh] at hdvdY
-  have hprime : Prime (X 1 : MvPolynomial (Fin 4) k) := MvPolynomial.X_prime
+  have hprime : Prime (X 1 : MvPolynomial (Fin 4) k) := MvPolynomial.prime_X
   have hnotdvd : ¬ (X 1 : MvPolynomial (Fin 4) k) ∣ X 0 := by
     rw [MvPolynomial.X_dvd_X]
     decide

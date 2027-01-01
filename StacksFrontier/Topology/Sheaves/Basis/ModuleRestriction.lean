@@ -48,7 +48,6 @@ universe u w
 -- Since Lean 4.34 instance synthesis will not unfold a semireducible definition, so without
 -- this the `Category (SheafOfModules 𝒪)` instance cannot be matched against a sheaf of rings
 -- presented as `𝒪 : TopCat.Sheaf RingCat X`.
-attribute [local instance_reducible] TopCat.Sheaf
 
 -- Likewise `PresheafOfModules.presheaf` is a plain `def`, so the module-sections spelling
 -- `M.val.obj (op V)` and the underlying-abelian-group spelling `M.toSheaf.obj.obj (op V)` are
@@ -71,7 +70,7 @@ lemma locallyCoverDense_of_isBasis {B : Set (Opens X)} (hB : Opens.IsBasis B) :
     (basisInclusion B).LocallyCoverDense (Opens.grothendieckTopology X) := by
   refine ⟨fun V T x hx => ?_⟩
   obtain ⟨W, f, hf, hxW⟩ := T.property x hx
-  obtain ⟨_, ⟨U', hU'B, rfl⟩, hxU', hU'W⟩ := hB.exists_subset_of_mem_open hxW W.2
+  obtain ⟨_, ⟨U', hU'B, rfl⟩, hxU', hU'W⟩ := hB.exists_subset_of_mem_open hxW W.is_open'
   have hU'V : (U' : Opens X) ≤ (basisInclusion B).obj V := le_trans hU'W (leOfHom f)
   let g : (⟨U', hU'B⟩ : BasisCat B) ⟶ V := ObjectProperty.homMk (homOfLE hU'V)
   have hg_in_pullback : (Sieve.functorPullback (basisInclusion B) T.val).arrows g := by
@@ -92,7 +91,7 @@ noncomputable def basisGrothendieckTopology {B : Set (Opens X)} (hB : Opens.IsBa
 lemma basisInclusion_isCoverDense {B : Set (Opens X)} (hB : Opens.IsBasis B) :
     (basisInclusion B).IsCoverDense (Opens.grothendieckTopology X) := by
   refine ⟨fun U x hx => ?_⟩
-  obtain ⟨_, ⟨W, hWB, rfl⟩, hxW, hWU⟩ := hB.exists_subset_of_mem_open hx U.2
+  obtain ⟨_, ⟨W, hWB, rfl⟩, hxW, hWU⟩ := hB.exists_subset_of_mem_open hx U.is_open'
   exact ⟨W, homOfLE hWU, ⟨⟨⟨W, hWB⟩, 𝟙 _, homOfLE hWU, by simp⟩⟩, hxW⟩
 
 /-- The inclusion functor is continuous between the induced topology and the
@@ -210,7 +209,8 @@ noncomputable def restrictModuleSheaf_preimage {B : Set (Opens X)} (hB : Opens.I
       apply ConcreteCategory.hom_ext
       intro m
       apply TopCat.Sheaf.eq_of_locally_eq' ((SheafOfModules.toSheaf 𝒪).obj N)
-        (fun (V : { V : Opens X // V ∈ B ∧ V ≤ U.unop }) => V.1) U.unop (fun V => homOfLE V.2.2)
+        (fun (V : { V : Opens X // V ∈ B ∧ V ≤ U.unop }) => V.val) U.unop
+        (fun V => homOfLE V.property.2)
         (by
           intro x hx
           rw [Opens.mem_iSup]
@@ -281,7 +281,7 @@ lemma restrictModuleSheaf_full {B : Set (Opens X)} (hB : Opens.IsBasis B)
 
 /-- Every open `U` is covered by the basis opens contained in it. -/
 lemma extCover {B : Set (Opens X)} (hB : Opens.IsBasis B) (U : (Opens X)ᵒᵖ) :
-    U.unop ≤ iSup (fun (V : { V : Opens X // V ∈ B ∧ V ≤ U.unop }) => V.1) := by
+    U.unop ≤ iSup (fun (V : { V : Opens X // V ∈ B ∧ V ≤ U.unop }) => V.val) := by
   intro x hx
   rw [Opens.mem_iSup]
   obtain ⟨_, ⟨V, hVB, rfl⟩, hxV, hVU⟩ := hB.exists_subset_of_mem_open hx U.unop.isOpen
@@ -310,12 +310,12 @@ noncomputable abbrev extCounit (N : ModuleSheafOnBasis.{u, w} hB 𝒪) :=
 the module structure of `N` along the counit. -/
 noncomputable def extLocalSmul (N : ModuleSheafOnBasis.{u, w} hB 𝒪) (U : (Opens X)ᵒᵖ)
     (r : ↑(𝒪.obj.obj U)) (m : ↑((extAb N).obj.obj U))
-    (V : { V : Opens X // V ∈ B ∧ V ≤ U.unop }) : ↑((extAb N).obj.obj (op V.1)) :=
-  ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨V.1, V.2.1⟩))
-    (ConcreteCategory.hom ((N.val.obj (op ⟨V.1, V.2.1⟩)).smul
-      (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op) r)).asHom
-      (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨V.1, V.2.1⟩))
-        (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op) m)))
+    (V : { V : Opens X // V ∈ B ∧ V ≤ U.unop }) : ↑((extAb N).obj.obj (op V.val)) :=
+  ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨V.val, V.property.1⟩))
+    (ConcreteCategory.hom ((N.val.obj (op ⟨V.val, V.property.1⟩)).smul
+      (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op) r)).asHom
+      (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨V.val, V.property.1⟩))
+        (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op) m)))
 
 /-- Functoriality of a functor into a concrete category, on elements, for any equal composite. -/
 private lemma hom_map_map_apply {C D : Type*} [Category C] [Category D] {FD : D → D → Type*}
@@ -376,8 +376,8 @@ lemma extLocalSmul_compatible (N : ModuleSheafOnBasis.{u, w} hB 𝒪) (U : (Open
     TopCat.Presheaf.IsCompatible (extAb N).obj _ (extLocalSmul N U r m) := by
   intro ⟨V₁, hV₁B, hV₁U⟩ ⟨V₂, hV₂B, hV₂U⟩
   apply TopCat.Sheaf.eq_of_locally_eq' (extAb N)
-    (fun (W : { W : Opens X // W ∈ B ∧ W ≤ V₁ ⊓ V₂ }) => W.1)
-    (V₁ ⊓ V₂) (fun W => homOfLE W.2.2) (extCover hB (op (V₁ ⊓ V₂)))
+    (fun (W : { W : Opens X // W ∈ B ∧ W ≤ V₁ ⊓ V₂ }) => W.val)
+    (V₁ ⊓ V₂) (fun W => homOfLE W.property.2) (extCover hB (op (V₁ ⊓ V₂)))
   intro ⟨W, hWB, hWV⟩
   simp only []
   have hWV₁ : W ≤ V₁ := hWV.trans inf_le_left
@@ -392,15 +392,15 @@ lemma extLocalSmul_compatible (N : ModuleSheafOnBasis.{u, w} hB 𝒪) (U : (Open
 noncomputable instance extSMul (N : ModuleSheafOnBasis.{u, w} hB 𝒪) (U : (Opens X)ᵒᵖ) :
     SMul (↑(𝒪.obj.obj U)) (↑((extAb N).obj.obj U)) :=
   ⟨fun r m => (TopCat.Sheaf.existsUnique_gluing' (extAb N) _ U.unop
-    (fun V => homOfLE V.2.2) (extCover hB U) (extLocalSmul N U r m)
+    (fun V => homOfLE V.property.2) (extCover hB U) (extLocalSmul N U r m)
       (extLocalSmul_compatible N U r m)).choose⟩
 
 /-- The restriction of `r • m` to a basis open `V` is `extLocalSmul`. -/
 lemma extSMul_spec (N : ModuleSheafOnBasis.{u, w} hB 𝒪) (U : (Opens X)ᵒᵖ) (r : ↑(𝒪.obj.obj U))
     (m : ↑((extAb N).obj.obj U)) (V : { V : Opens X // V ∈ B ∧ V ≤ U.unop }) :
-    ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op) (r • m) =
+    ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op) (r • m) =
       extLocalSmul N U r m V :=
-  (TopCat.Sheaf.existsUnique_gluing' (extAb N) _ U.unop (fun V => homOfLE V.2.2)
+  (TopCat.Sheaf.existsUnique_gluing' (extAb N) _ U.unop (fun V => homOfLE V.property.2)
     (extCover hB U) (extLocalSmul N U r m) (extLocalSmul_compatible N U r m)).choose_spec.1 V
 
 /-- The module structure on the sections of `extAb N`. -/
@@ -408,55 +408,59 @@ noncomputable instance extModule (N : ModuleSheafOnBasis.{u, w} hB 𝒪) (U : (O
     Module (↑(𝒪.obj.obj U)) (↑((extAb N).obj.obj U)) :=
   Module.ofMinimalAxioms
     (fun r x y => by
-      apply TopCat.Sheaf.eq_of_locally_eq' (extAb N) _ U.unop (fun V => homOfLE V.2.2)
+      apply TopCat.Sheaf.eq_of_locally_eq' (extAb N) _ U.unop (fun V => homOfLE V.property.2)
         (extCover hB U)
       intro V
-      rw [extSMul_spec N, map_add (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op)),
+      rw [extSMul_spec N,
+        map_add (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op)),
         extSMul_spec N U r x V, extSMul_spec N U r y V]
       unfold extLocalSmul
-      rw [map_add (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op)) x y]
-      have := congrArg (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.2.1⟩)))
-        (congrArg (ConcreteCategory.hom ((N.val.obj (op ⟨↑V, V.2.1⟩)).smul
-          (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op) r)).asHom)
-          (map_add (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩)))
-            (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op) x)
-            (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op) y)))
-      have h_smul := congrArg (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.2.1⟩)))
-        (map_add (ConcreteCategory.hom ((N.val.obj (op ⟨↑V, V.2.1⟩)).smul
-          (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op) r)).asHom)
-          (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩))
-            (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op) x))
-          (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩))
-            (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op) y)))
-      have h_inv := map_add (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.2.1⟩)))
-        (ConcreteCategory.hom ((N.val.obj (op ⟨↑V, V.2.1⟩)).smul
-          (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op) r)).asHom
-          (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩))
-            (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op) x)))
-        (ConcreteCategory.hom ((N.val.obj (op ⟨↑V, V.2.1⟩)).smul
-          (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op) r)).asHom
-          (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩))
-            (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op) y)))
+      rw [map_add (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op)) x y]
+      have := congrArg (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.property.1⟩)))
+        (congrArg (ConcreteCategory.hom ((N.val.obj (op ⟨↑V, V.property.1⟩)).smul
+          (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op) r)).asHom)
+          (map_add (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩)))
+            (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op) x)
+            (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op) y)))
+      have h_smul :=
+        congrArg (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.property.1⟩)))
+          (map_add (ConcreteCategory.hom ((N.val.obj (op ⟨↑V, V.property.1⟩)).smul
+            (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op) r)).asHom)
+            (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩))
+              (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op) x))
+            (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩))
+              (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op) y)))
+      have h_inv :=
+        map_add (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.property.1⟩)))
+          (ConcreteCategory.hom ((N.val.obj (op ⟨↑V, V.property.1⟩)).smul
+            (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op) r)).asHom
+            (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩))
+              (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op) x)))
+          (ConcreteCategory.hom ((N.val.obj (op ⟨↑V, V.property.1⟩)).smul
+            (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op) r)).asHom
+            (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩))
+              (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op) y)))
       exact this.trans (h_smul.trans h_inv))
     (fun r s x => by
-      apply TopCat.Sheaf.eq_of_locally_eq' (extAb N) _ U.unop (fun V => homOfLE V.2.2)
+      apply TopCat.Sheaf.eq_of_locally_eq' (extAb N) _ U.unop (fun V => homOfLE V.property.2)
         (extCover hB U)
       intro V
-      rw [extSMul_spec N, map_add (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op)),
+      rw [extSMul_spec N,
+        map_add (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op)),
         extSMul_spec N U r x V, extSMul_spec N U s x V]
       unfold extLocalSmul
-      rw [map_add (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op)) r s]
-      have h_smul_add := (N.val.obj (op ⟨↑V, V.2.1⟩)).smul.map_add
-        (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op) r)
-        (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op) s)
+      rw [map_add (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op)) r s]
+      have h_smul_add := (N.val.obj (op ⟨↑V, V.property.1⟩)).smul.map_add
+        (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op) r)
+        (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op) s)
       have h_pt := DFunLike.congr_fun (congrArg (fun e => ConcreteCategory.hom e.asHom) h_smul_add)
-        (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩))
-          (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op) x))
-      exact (congrArg (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.2.1⟩)))
+        (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩))
+          (ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op) x))
+      exact (congrArg (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.property.1⟩)))
         h_pt).trans
-        (map_add (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.2.1⟩))) _ _))
+        (map_add (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.property.1⟩))) _ _))
     (fun r s x => by
-      apply TopCat.Sheaf.eq_of_locally_eq' (extAb N) _ U.unop (fun V => homOfLE V.2.2)
+      apply TopCat.Sheaf.eq_of_locally_eq' (extAb N) _ U.unop (fun V => homOfLE V.property.2)
         (extCover hB U)
       intro V
       rw [extSMul_spec N, extSMul_spec N]
@@ -465,35 +469,35 @@ noncomputable instance extModule (N : ModuleSheafOnBasis.{u, w} hB 𝒪) (U : (O
       rw [extSMul_spec N U s x V]
       unfold extLocalSmul
       have h_roundtrip : ∀ (y : _),
-          (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩)))
-            ((ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.2.1⟩))) y) = y := by
+          (ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩)))
+            ((ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.property.1⟩))) y) = y := by
         intro y
-        have h : (extCounit N).inv.hom.app (op ⟨↑V, V.2.1⟩) ≫
-            (extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩) = 𝟙 _ :=
-          congrArg (fun f => f.hom.app (op ⟨↑V, V.2.1⟩)) (extCounit N).inv_hom_id
+        have h : (extCounit N).inv.hom.app (op ⟨↑V, V.property.1⟩) ≫
+            (extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩) = 𝟙 _ :=
+          congrArg (fun f => f.hom.app (op ⟨↑V, V.property.1⟩)) (extCounit N).inv_hom_id
         exact DFunLike.congr_fun (congrArg ConcreteCategory.hom h) y
-      rw [h_roundtrip, map_mul (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op))]
-      have h_mul := (N.val.obj (op ⟨↑V, V.2.1⟩)).smul.map_mul
-        (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op) r)
-        (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op) s)
+      rw [h_roundtrip, map_mul (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op))]
+      have h_mul := (N.val.obj (op ⟨↑V, V.property.1⟩)).smul.map_mul
+        (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op) r)
+        (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op) s)
       exact DFunLike.congr_fun (congrArg (fun e => ConcreteCategory.hom e.asHom) h_mul) _)
     (fun x => by
-      apply TopCat.Sheaf.eq_of_locally_eq' (extAb N) _ U.unop (fun V => homOfLE V.2.2)
+      apply TopCat.Sheaf.eq_of_locally_eq' (extAb N) _ U.unop (fun V => homOfLE V.property.2)
         (extCover hB U)
       intro V
       rw [extSMul_spec N]
       unfold extLocalSmul
-      trans (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.2.1⟩)))
-        ((ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩)))
-          ((ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.2.2).op)) x))
+      trans (ConcreteCategory.hom ((extCounit N).inv.hom.app (op ⟨↑V, V.property.1⟩)))
+        ((ConcreteCategory.hom ((extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩)))
+          ((ConcreteCategory.hom ((extAb N).obj.map (homOfLE V.property.2).op)) x))
       · congr 1
-        rw [map_one (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.2.2).op))]
-        have hone : ((N.val.obj (op ⟨↑V, V.2.1⟩)).smul 1).asHom = 𝟙 _ := by
-          rw [(N.val.obj (op ⟨↑V, V.2.1⟩)).smul.map_one, End.one_asHom]
+        rw [map_one (ConcreteCategory.hom (𝒪.obj.map (homOfLE V.property.2).op))]
+        have hone : ((N.val.obj (op ⟨↑V, V.property.1⟩)).smul 1).asHom = 𝟙 _ := by
+          rw [(N.val.obj (op ⟨↑V, V.property.1⟩)).smul.map_one, End.one_asHom]
         exact DFunLike.congr_fun (congrArg ConcreteCategory.hom hone) _
-      · have h : (extCounit N).hom.hom.app (op ⟨↑V, V.2.1⟩) ≫
-            (extCounit N).inv.hom.app (op ⟨↑V, V.2.1⟩) = 𝟙 _ :=
-          congrArg (fun f => f.hom.app (op ⟨↑V, V.2.1⟩)) (extCounit N).hom_inv_id
+      · have h : (extCounit N).hom.hom.app (op ⟨↑V, V.property.1⟩) ≫
+            (extCounit N).inv.hom.app (op ⟨↑V, V.property.1⟩) = 𝟙 _ :=
+          congrArg (fun f => f.hom.app (op ⟨↑V, V.property.1⟩)) (extCounit N).hom_inv_id
         exact DFunLike.congr_fun (congrArg ConcreteCategory.hom h) _)
 
 /-- Restriction on `extAb N` commutes with scalar multiplication. -/
@@ -501,7 +505,8 @@ lemma extAb_map_smul (N : ModuleSheafOnBasis.{u, w} hB 𝒪) ⦃U V : (Opens X)�
     (r : ↑(𝒪.obj.obj U)) (m : ↑((extAb N).obj.obj U)) :
     (ConcreteCategory.hom ((extAb N).obj.map f)) (r • m) =
       (ConcreteCategory.hom (𝒪.obj.map f)) r • (ConcreteCategory.hom ((extAb N).obj.map f)) m := by
-  apply TopCat.Sheaf.eq_of_locally_eq' (extAb N) _ V.unop (fun W => homOfLE W.2.2) (extCover hB V)
+  apply TopCat.Sheaf.eq_of_locally_eq' (extAb
+      N) _ V.unop (fun W => homOfLE W.property.2) (extCover hB V)
   intro ⟨W, hWB, hWV⟩
   have hWU : W ≤ U.unop := hWV.trans (leOfHom f.unop)
   have hfc : f ≫ (homOfLE hWV).op = (homOfLE hWU).op := Subsingleton.elim _ _

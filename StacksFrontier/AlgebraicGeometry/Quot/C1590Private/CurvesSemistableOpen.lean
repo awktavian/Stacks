@@ -123,9 +123,9 @@ over `U` lifts to the subcategory of semistable families exactly when the family
 classifies is semistable. Every `y(T)` is a base change of `y(U)`, and semistability passes to
 base changes. -/
 theorem factors_curvesSemistable_iff (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (_hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         ObjectProperty.FullSubcategory (IsSemistableCurveFamily B hZ),
         z ⋙ ObjectProperty.ι (IsSemistableCurveFamily B hZ) = y) ↔
       IsSemistableCurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))) := by

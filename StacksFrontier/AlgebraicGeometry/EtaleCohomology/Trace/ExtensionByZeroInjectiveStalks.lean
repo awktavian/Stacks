@@ -154,6 +154,18 @@ section ExtensionByZero
 
 variable {R : Type} [Ring R] {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j]
 
+/-- The stalk of a zero sheaf at the universe lift of a geometric point vanishes. -/
+private theorem isZero_uliftSheafFiber_obj {Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
+    (s : Spec (.of Ω) ⟶ Y) {G : EtaleModules.{u, 0} R Y} (hG : IsZero G) :
+    IsZero ((((pointSmallEtale s).ulift.{max (u + 1) 0}).sheafFiber
+      (A := ModuleCat.{max (u + 1) 0} R)).obj G) :=
+  -- The fibre functor preserves zero morphisms as a left adjoint, whose right adjoint (the
+  -- skyscraper sheaf) needs products of these modules indexed by `Type (u + 1)`. Instance search
+  -- finds their limits through `ModuleCat.instHasLimitsOfSize`, stated for `ModuleCat.{max v w}`,
+  -- which leaves the universe constraint `max (u + 1) ?w = u + 1` unsolved; they are given here.
+  have : HasLimitsOfSize.{u + 1, u + 1} (ModuleCat.{u + 1} R) := ModuleCat.hasLimits
+  Functor.map_isZero _ hG
+
 /-- The stalk of `j_! F` at a geometric point `s ≫ j` is the stalk of `F` at `s`. -/
 def extensionByZeroSheafFiberIso {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ U)
     (F : EtaleModules.{u, 0} R U) :
@@ -190,8 +202,7 @@ theorem moduleInjective_sheafFiber_extensionByZero (F : EtaleModules.{u, 0} R U)
     have hij : Set.range j.base = (Set.range i.base)ᶜ := by rw [hrange, compl_compl]
     obtain ⟨z, hz⟩ : s.base default ∈ Set.range i.base := by rwa [hrange]
     obtain ⟨s'', rfl⟩ := exists_lift_of_isPreimmersion i s z hz
-    exact moduleInjective_of_isZero (IsZero.of_iso (Functor.map_isZero
-      (((pointSmallEtale s'').ulift.{max (u + 1) 0}).sheafFiber (A := ModuleCat.{max (u + 1) 0} R))
+    exact moduleInjective_of_isZero (IsZero.of_iso (isZero_uliftSheafFiber_obj s''
       (isZero_etaleModuleInverseImage_extensionByZero R i j hij F))
       ((etaleModuleInverseImageSheafFiberIso.{u, 0} R i s'').app _).symm)
 
@@ -225,8 +236,7 @@ theorem moduleInjective_sheafFiber_extensionByZeroComplex (D : EtaleModules.{u, 
       ((etaleModuleExtensionByZero.{u, 0} R jU).mapIso
         (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 D))).symm
       (moduleInjective_sheafFiber_extensionByZero jU D hD _)
-  · exact moduleInjective_of_isZero (Functor.map_isZero
-      (((pointSmallEtale _).ulift.{max (u + 1) 0}).sheafFiber (A := ModuleCat.{max (u + 1) 0} R))
+  · exact moduleInjective_of_isZero (isZero_uliftSheafFiber_obj _
       (Functor.map_isZero (etaleModuleExtensionByZero.{u, 0} R jU)
         (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 D m hm)))
 

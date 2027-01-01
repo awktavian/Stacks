@@ -101,6 +101,8 @@ universe v₁ v₂ u₁ u₂
 
 variable {𝒞 : Type u₁} [Category.{v₁} 𝒞]
 
+-- `checkUnivs` reads only the type: the value uses `v₂` and `u₂` separately (its objects
+-- are categories `BasedCategory.{v₂, u₂} 𝒞`), as for Mathlib's `Cat`.
 set_option linter.checkUnivs false in
 /-- The 2-category of categories fibred in groupoids over `𝒞`: the full sub-2-category of the
 2-category `BasedCategory 𝒞` of categories over `𝒞` (Stacks 003Y) spanned by the categories fibred
@@ -129,7 +131,7 @@ abbrev mk (𝒳 : BasedCategory.{v₂, u₂} 𝒞) (h : 𝒳.p.IsFiberedInGroupo
 is fibred in groupoids. -/
 lemma isFiberedInGroupoids (𝒳 : CatFiberedInGroupoids.{v₁, v₂, u₁, u₂} 𝒞) :
     𝒳.val.p.IsFiberedInGroupoids :=
-  𝒳.2
+  𝒳.property
 
 /-- The underlying category over `𝒞` of an object of the 2-category of categories fibred in
 groupoids. -/
@@ -194,7 +196,7 @@ on the underlying categories over `𝒞` and on the underlying 1-morphisms. -/
 def inclusion (h : ∀ 𝒳 : BasedCategory.{v₂, u₂} 𝒞, P 𝒳 → Q 𝒳) :
     Bicategory.InducedBicategory (BasedCategory.{v₂, u₂} 𝒞) (Subtype.val (p := P)) ⥤
       Bicategory.InducedBicategory (BasedCategory.{v₂, u₂} 𝒞) (Subtype.val (p := Q)) where
-  obj 𝒳 := ⟨𝒳.val, h 𝒳.val 𝒳.2⟩
+  obj 𝒳 := ⟨𝒳.val, h 𝒳.val 𝒳.property⟩
   map G := Bicategory.InducedBicategory.mkHom G.hom
   map_id _ := rfl
   map_comp _ _ := rfl

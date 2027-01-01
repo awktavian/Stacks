@@ -39,11 +39,14 @@ morphism `q`, because `Hom(Lq^*L, Lq^*𝒪) = Hom(L, Rq_* Lq^*𝒪)` and `Rq_* L
 * [Stacks Project, Tag 08JA](https://stacks.math.columbia.edu/tag/08JA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleDerivedPullbackData_pull_commShift
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -146,7 +149,7 @@ theorem bijective_comp_of_isIso_homology_pushforward_sheafHom {X Y : AlgebraicSp
     (f : X ⟶ Y) {A A' : derivedModules B S hS X} (u : A ⟶ A') (E : derivedModules B S hS X)
     (m : ℤ) (hm : 1 ≤ m)
     (hu : ∀ i : ℤ, i ≤ m →
-      IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).map
+      IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).map
         ((spaceDerivedPushforward B S hS f).map
           (((smallEtaleDerivedSheafHom B S hS X).map u.op).app E)))) :
     Function.Bijective (fun x : A' ⟶ E => u ≫ x) ∧
@@ -169,7 +172,7 @@ theorem bijective_pull_coprojection_comp {X X' Y' : AlgebraicSpaces B S hS} (g' 
     (c : ∀ n, F.obj n ⟶ K) [HasCoproduct F.obj] (hFK : IsHomotopyColimitWith F K c)
     (E' : derivedModules B S hS X') (a : ℤ)
     (hwin : ∀ (n : ℕ) (i : ℤ), i ≤ a + n →
-      IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) i).map
+      IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) i).map
         ((spaceDerivedPushforward B S hS f').map
           (((smallEtaleDerivedSheafHom B S hS X').map
             (((smallEtaleDerivedPullbackData B S hS).pull g').map
@@ -199,7 +202,7 @@ with `m + 2 ≤ 0`, then for every `q : T ⟶ Y` composing with `Lq^* c'` is a b
 theorem bijective_pull_coprojection_comp_structureObject {T Y : AlgebraicSpaces B S hS}
     (q : T ⟶ Y) {G L : derivedModules B S hS Y} (c' : G ⟶ L) (m : ℤ) (hm : m + 2 ≤ 0)
     (hc : ∀ i : ℤ, m < i →
-      IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).map c')) :
+      IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).map c')) :
     Function.Bijective (fun x : ((smallEtaleDerivedPullbackData B S hS).pull q).obj L ⟶
         ((smallEtaleDerivedPullbackData B S hS).pull q).obj (structureObject B S hS Y) =>
       ((smallEtaleDerivedPullbackData B S hS).pull q).map c' ≫ x) := by

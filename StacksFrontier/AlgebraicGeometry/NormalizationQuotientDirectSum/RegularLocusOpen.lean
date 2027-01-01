@@ -83,12 +83,12 @@ at the corresponding prime is a regular local ring: the two descriptions of the 
 agree. -/
 public theorem isRegularLocalRing_localization_primeIdealOf_iff (X : Scheme.{u})
     (U : X.affineOpens) (x : X) (hxU : x ∈ U.val) :
-    IsRegularLocalRing (Localization.AtPrime (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) ↔
+    IsRegularLocalRing (Localization.AtPrime (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) ↔
       x ∈ regularLocus X := by
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
-  let _ := U.2.isLocalization_stalk ⟨x, hxU⟩
-  have e := (IsLocalization.algEquiv (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
-    (Localization.AtPrime (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal)
+  let _ := U.property.isLocalization_stalk ⟨x, hxU⟩
+  have e := (IsLocalization.algEquiv (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
+    (Localization.AtPrime (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal)
     (X.presheaf.stalk x)).toRingEquiv
   exact ⟨fun h => @IsRegularLocalRing.of_ringEquiv _ _ h _ _ e,
     fun h => @IsRegularLocalRing.of_ringEquiv _ _ h _ _ e.symm⟩
@@ -98,20 +98,20 @@ over that affine open. -/
 public theorem isOpen_regularLocus_inter_affineOpen (X : Scheme.{u}) (U : X.affineOpens)
     (hJ : IsJ1 Γ(X, U.val)) : IsOpen (regularLocus X ∩ (U.val : Set X)) := by
   have hpre : (Subtype.val : U.val → X) ⁻¹' regularLocus X =
-      (fun y : U.val => U.2.primeIdealOf y) ⁻¹'
+      (fun y : U.val => U.property.primeIdealOf y) ⁻¹'
         {p : PrimeSpectrum Γ(X, U.val) |
           IsRegularLocalRing (Localization.AtPrime p.asIdeal)} := by
     ext y
-    exact (isRegularLocalRing_localization_primeIdealOf_iff X U y.1 y.2).symm
+    exact (isRegularLocalRing_localization_primeIdealOf_iff X U y.val y.property).symm
   have hopen : IsOpen ((Subtype.val : U.val → X) ⁻¹' regularLocus X) := by
     rw [hpre]
-    exact hJ.preimage U.2.isoSpec.hom.base.hom.continuous
+    exact hJ.preimage U.property.isoSpec.hom.base.hom.continuous
   have hset : regularLocus X ∩ (U.val : Set X) =
       (Subtype.val : U.val → X) '' ((Subtype.val : U.val → X) ⁻¹' regularLocus X) := by
     rw [Set.inter_comm]
     exact (Subtype.image_preimage_coe _ _).symm
   rw [hset]
-  exact U.val.isOpen.isOpenMap_subtype_val _ hopen
+  exact U.val.isOpen.isOpenMap_subtypeVal _ hopen
 
 /-! ### Openness of the regular locus -/
 
@@ -121,7 +121,7 @@ public theorem ringKrullDim_affineOpen_le_one (X : Scheme.{u}) (U : X.affineOpen
     (hdim : topologicalKrullDim X = 1) : ringKrullDim Γ(X, U.val) ≤ 1 := by
   rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
   exact (IsHomeomorph.topologicalKrullDim_eq _
-    U.2.isoSpec.hom.homeomorph.isHomeomorph).symm.le.trans
+    U.property.isoSpec.hom.homeomorph.isHomeomorph).symm.le.trans
       ((topologicalKrullDim_subspace_le X U.val).trans hdim.le)
 
 /-- **The regular locus of a reduced one-dimensional Nagata scheme is open.** -/
@@ -147,7 +147,7 @@ public theorem isOpen_regularLocus (X : Scheme.{u}) (hX : IsNagataScheme X)
 @[ega "IV 6.13.4" "partial"]
 public theorem mem_regularLocus_of_mem_genericPoints (X : Scheme.{u}) [IsReduced X]
     (x : X) (hx : x ∈ genericPoints X) : x ∈ regularLocus X := by
-  show IsRegularLocalRing (X.presheaf.stalk x)
+  change IsRegularLocalRing (X.presheaf.stalk x)
   let _ : Field (X.presheaf.stalk x) :=
     (AlgebraicGeometry.isField_stalk_of_closure_mem_irreducibleComponents X x hx).toField
   infer_instance
@@ -169,10 +169,10 @@ public theorem isClosed_singleton_of_not_mem_regularLocus (X : Scheme.{u}) [IsRe
       exact subset_closure.trans (hmax (hxs.trans subset_closure :
         C ≤ (⟨closure s, hs.closure, isClosed_closure⟩ : IrreducibleCloseds X)))
     let η := genericPoints.ofComponent ⟨closure ({x} : Set X), hcomponent⟩
-    have hη : IsGenericPoint η.1 (closure ({x} : Set X)) :=
+    have hη : IsGenericPoint η.val (closure ({x} : Set X)) :=
       genericPoints.isGenericPoint_ofComponent _
     have hxη : IsGenericPoint x (closure ({x} : Set X)) := isGenericPoint_closure
-    exact hxGeneric ((hη.eq hxη) ▸ η.2)
+    exact hxGeneric ((hη.eq hxη) ▸ η.property)
   have hCmin : IsMin C := by
     have hdim' : Order.krullDim (IrreducibleCloseds X) ≤ 1 := by
       simpa [topologicalKrullDim] using hdim
@@ -200,7 +200,7 @@ public theorem finite_singularLocus_inter_affineOpen (X : Scheme.{u}) [IsReduced
   have hNS : NoetherianSpace ↥V := AlgebraicGeometry.noetherianSpace_of_isAffineOpen V hV
   have hQS : QuasiSober ↥V := V.isOpen.isOpenEmbedding_subtypeVal.quasiSober
   have hSclosed : IsClosed ((Subtype.val : V → X) ⁻¹' (regularLocus X)ᶜ) :=
-    IsClosed.preimage continuous_subtype_val (isOpen_regularLocus X hX hdim).isClosed_compl
+    IsClosed.preimage continuous_subtypeVal (isOpen_regularLocus X hX hdim).isClosed_compl
   obtain ⟨F, hFfin, hFclosed, hFirr, hFcover⟩ :=
     NoetherianSpace.exists_finite_set_isClosed_irreducible hSclosed
   have hFfinite : ∀ T ∈ F, T.Finite := by
@@ -210,11 +210,11 @@ public theorem finite_singularLocus_inter_affineOpen (X : Scheme.{u}) [IsReduced
       rw [hFcover]
       exact Set.mem_sUnion.mpr ⟨T, hT, hη.mem⟩
     have hηclosed : IsClosed ({η} : Set V) := by
-      rw [show ({η} : Set V) = Subtype.val ⁻¹' ({η.1} : Set X) by
+      rw [show ({η} : Set V) = Subtype.val ⁻¹' ({η.val} : Set X) by
         ext z
         exact ⟨congrArg Subtype.val, Subtype.ext⟩]
-      exact (isClosed_singleton_of_not_mem_regularLocus X hdim.le η.1 hηS).preimage
-        continuous_subtype_val
+      exact (isClosed_singleton_of_not_mem_regularLocus X hdim.le η.val hηS).preimage
+        continuous_subtypeVal
     exact hη.def.symm.trans (closure_eq_iff_isClosed.mpr hηclosed) ▸ Set.finite_singleton η
   rw [hFcover]
   exact hFfin.sUnion hFfinite
@@ -227,29 +227,29 @@ public theorem discreteTopology_singularLocus (X : Scheme.{u}) [IsReduced X]
   rw [discreteTopology_iff_isOpen_singleton]
   intro x
   obtain ⟨_, ⟨V, hVaff, rfl⟩, hxV, _⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x.1) isOpen_univ
-  have hVfin : ((Subtype.val : V.1 → X) ⁻¹' (regularLocus X)ᶜ).Finite :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x.val) isOpen_univ
+  have hVfin : ((Subtype.val : V.carrier → X) ⁻¹' (regularLocus X)ᶜ).Finite :=
     finite_singularLocus_inter_affineOpen X hX hdim V hVaff
   let F : Set X := (V : Set X) ∩ (regularLocus X)ᶜ
   have hFfin : F.Finite := by
     convert hVfin.image Subtype.val using 1
     ext y
     simp [F]
-  have hFother_closed : IsClosed (F \ {x.1}) := by
-    rw [show F \ {x.1} = ⋃ y ∈ F \ {x.1}, ({y} : Set X) by ext y; simp]
+  have hFother_closed : IsClosed (F \ {x.val}) := by
+    rw [show F \ {x.val} = ⋃ y ∈ F \ {x.val}, ({y} : Set X) by ext y; simp]
     refine hFfin.sdiff.isClosed_biUnion fun y hy => ?_
     exact isClosed_singleton_of_not_mem_regularLocus X hdim.le y hy.1.2
-  have hW : (Subtype.val ⁻¹' ((V : Set X) \ (F \ {x.1}))) = {x} := by
+  have hW : (Subtype.val ⁻¹' ((V : Set X) \ (F \ {x.val}))) = {x} := by
     ext y
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     constructor
     · intro hy
       by_contra h
-      exact hy.2 ⟨⟨hy.1, y.2⟩, fun h' => h (Subtype.ext (Set.mem_singleton_iff.mp h'))⟩
+      exact hy.2 ⟨⟨hy.1, y.property⟩, fun h' => h (Subtype.ext (Set.mem_singleton_iff.mp h'))⟩
     · rintro rfl
       exact ⟨hxV, by simp [F]⟩
   rw [← hW]
-  exact (V.isOpen.sdiff hFother_closed).preimage continuous_subtype_val
+  exact (V.isOpen.sdiff hFother_closed).preimage continuous_subtypeVal
 
 end Stacks.AlgebraicGeometry.NormalizationQuotientDirectSum
 

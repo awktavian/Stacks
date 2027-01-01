@@ -70,9 +70,9 @@ public theorem exists_etaleNeighborhood_purelyInseparable_decomposition
       (m : Fin n → ℕ)
       (D : Option (Σ i, Fin (m i)) → (pullback f U.toBase).Opens)
       (v : ∀ i j, D (some ⟨i, j⟩)),
-      Set.PairwiseDisjoint Set.univ (fun k ↦ (D k).1) ∧
-      (⋃ k, (D k).1) = Set.univ ∧
-      (∀ k, IsClopen (D k).1) ∧
+      Set.PairwiseDisjoint Set.univ (fun k ↦ (D k).carrier) ∧
+      (⋃ k, (D k).carrier) = Set.univ ∧
+      (∀ k, IsClopen (D k).carrier) ∧
       (∀ i j,
         let V := D (some ⟨i, j⟩)
         let g := V.ι ≫ pullback.snd f U.toBase
@@ -131,7 +131,7 @@ public theorem exists_etaleNeighborhood_purelyInseparable_decomposition
   have hisolated {p : f.fiber s} (hp : IsIsolatedPoint p) :
       IsIsolatedPoint (f.asFiber (f.fiberι s p)) := by
     have hsets : (f ⁻¹' ({s} : Set S) : Set X) = f ⁻¹' ({f (f.fiberι s p)} : Set S) := by
-      rw [show f (f.fiberι s p) = s from (f.fiberHomeo s p).2]
+      rw [show f (f.fiberι s p) = s from (f.fiberHomeo s p).property]
     let e : f.fiber s ≃ₜ f.fiber (f (f.fiberι s p)) :=
       (f.fiberHomeo s).trans ((Homeomorph.setCongr hsets).trans (f.fiberHomeo _).symm)
     have he : e p = f.asFiber (f.fiberι s p) := by
@@ -146,7 +146,7 @@ public theorem exists_etaleNeighborhood_purelyInseparable_decomposition
     exact e.isOpen_image.mpr (by simpa [IsIsolatedPoint] using hp)
   obtain ⟨U, m, V, v, hdata, hdistinct, hexhaust⟩ :=
     exists_etale_finite_opens_of_isolated_fiber_points f n s (fun i => f.fiberι s (x i))
-      (fun i => (f.fiberHomeo s (x i)).2)
+      (fun i => (f.fiberHomeo s (x i)).property)
       (fun i j hij => hx ((f.fiberHomeo s).injective (Subtype.ext (by simpa using hij))))
       fun i => hisolated (hxi i)
   let P := pullback f U.toBase
@@ -208,7 +208,8 @@ public theorem exists_etaleNeighborhood_purelyInseparable_decomposition
     exact ⟨h₁, h₂, hzX, h₃⟩
   · intro w hwbase i hEq
     obtain ⟨j, hj⟩ := hexhaust i ((D none).ι w) hwbase hEq
-    exact (show (D none).ι w ∉ ⋃ a, T a from w.2) (Set.mem_iUnion.mpr ⟨⟨i, j⟩, hj ▸ hzT ⟨i, j⟩⟩)
+    exact (show (D none).ι w ∉ ⋃ a,
+        T a from w.property) (Set.mem_iUnion.mpr ⟨⟨i, j⟩, hj ▸ hzT ⟨i, j⟩⟩)
 
 end AlgebraicGeometry
 

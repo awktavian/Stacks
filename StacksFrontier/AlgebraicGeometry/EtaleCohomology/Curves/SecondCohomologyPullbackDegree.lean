@@ -112,7 +112,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X Y : Scheme.{u}} (gX : X ⟶ S
   (hnc : ¬ ∃ y : Y, ∀ x : X, π.base x = y)
 
 omit [IsAlgClosed k] [IsCurve k gY] [Smooth gX] [Smooth gY] [IsProper gX] [IsProper gY] in
-include hπ hnc in
+include gX hnc in
 /-- A nonconstant morphism has a nontrivial range. -/
 theorem nontrivial_range_of_not_constant : (Set.range π).Nontrivial := by
   by_contra h
@@ -125,7 +125,7 @@ include hπ hnc in
 theorem flat_of_not_constant : Flat π :=
   have := isNormal_of_isCurve_of_smooth gY
   (Flat.iff_flat_stalkMap π).2 (isFlat_of_nonconstant_of_isNormal gX gY π hπ
-    (nontrivial_range_of_not_constant gX gY π hπ hnc))
+    (nontrivial_range_of_not_constant gX π hnc))
 
 omit [IsAlgClosed k] [Smooth gX] [Smooth gY] in
 include hπ hnc in
@@ -151,27 +151,27 @@ omit [IsAlgClosed k] [Smooth gX] [Smooth gY] in
 include hπ hnc in
 /-- The fibres of a nonconstant morphism of proper curves above the closed points are finite. -/
 theorem finite_preimage_closedPoint_of_not_constant (y : closedPoints Y) :
-    (π.base ⁻¹' {y.1}).Finite :=
+    (π.base ⁻¹' {y.val}).Finite :=
   have := isFinite_of_not_constant k gX gY π hπ hnc
-  π.finite_preimage_singleton y.1
+  π.finite_preimage_singleton y.val
 
 omit [IsAlgClosed k] [Smooth gX] [IsProper gX] [IsProper gY] in
 include hπ in
 /-- A morphism of curves over a field carries closed points to closed points. -/
 theorem isClosed_base_of_mem_closedPoints (x : closedPoints X) :
-    IsClosed ({π.base x.1} : Set Y) := by
+    IsClosed ({π.base x.val} : Set Y) := by
   have : LocallyOfFiniteType π := locallyOfFiniteType_of_isCurve_comp k gX gY π hπ
   have : JacobsonSpace Y := LocallyOfFiniteType.jacobsonSpace gY
-  exact π.closePoints_subset_preimage_closedPoints x.2
+  exact π.closedPoints_subset_preimage_closedPoints x.property
 
 /-- The image under `π` of a closed point of `X`, as a closed point of `Y`. -/
 def closedPointBase (x : closedPoints X) : closedPoints Y :=
-  ⟨π.base x.1, isClosed_base_of_mem_closedPoints gX gY π hπ x⟩
+  ⟨π.base x.val, isClosed_base_of_mem_closedPoints gX gY π hπ x⟩
 
 omit [IsAlgClosed k] [Smooth gX] [IsProper gX] [IsProper gY] in
 /-- The underlying point of `closedPointBase x` is `π(x)`. -/
 theorem closedPointBase_coe (x : closedPoints X) :
-    (closedPointBase gX gY π hπ x).1 = π.base x.1 :=
+    (closedPointBase gX gY π hπ x).val = π.base x.val :=
   rfl
 
 end Plumbing
@@ -195,7 +195,7 @@ def curveClosedPointFibre (y : closedPoints Y) : Finset ↥(closedPoints X) :=
 omit [IsAlgClosed k] [Smooth gX] [Smooth gY] in
 /-- A closed point `x` of `X` lies in the fibre above `y` exactly when `π(x) = y`. -/
 theorem mem_curveClosedPointFibre (y : closedPoints Y) (x : closedPoints X) :
-    x ∈ curveClosedPointFibre gX gY π hπ hnc y ↔ π.base x.1 = y.1 :=
+    x ∈ curveClosedPointFibre gX gY π hπ hnc y ↔ π.base x.val = y.val :=
   mem_closedPointFibreFinset π _ y x
 
 /-- **The morphism from the divisor sequence of `Y` to the direct image along `π` of that of
@@ -316,20 +316,20 @@ omit [AlgebraicGeometry.IsIntegral X] [IsNormal X] [AlgebraicGeometry.IsIntegral
 skyscraper at `x` produced from a global section of the skyscraper at `y` has the same integer,
 the local multiplicity being carried as a separate weight. -/
 theorem integerSkyscraperTopAddEquiv_ramifiedSummandMap (x : closedPoints X) (y : closedPoints Y)
-    (hxy : π.base x.1 = y.1)
+    (hxy : π.base x.val = y.val)
     (t : ToType ((closedPointSkyscraper.{u, u + 1} Y y).obj.obj
       (op (Scheme.Etale.mk (𝟙 Y))))) :
-    integerSkyscraperTopAddEquiv.{u, u + 1} X x.1
+    integerSkyscraperTopAddEquiv.{u, u + 1} X x.val
         (((closedPointSkyscraper.{u, u + 1} X x).obj.map
             (((isTerminalEtaleMkId Y).isTerminalObj (smallEtaleBaseChange π)).from
               (Scheme.Etale.mk (𝟙 X))).op).hom
           (ramifiedSummandMap.{u, u + 1} π (Scheme.Etale.mk (𝟙 Y)) x y hxy t)) =
-      integerSkyscraperTopAddEquiv.{u, u + 1} Y y.1 t := by
+      integerSkyscraperTopAddEquiv.{u, u + 1} Y y.val t := by
   refine integerSkyscraperTopAddEquiv_of_eq_const _ _ _ _ ?_
   refine integerSkyscraperSectionsIsoLocallyConstantMaps_map_of_eq_const _ _ _ _ ?_
   refine integerSkyscraperDirectImageMap_app_of_eq_const _ _ _ _ _ ?_
   exact integerSkyscraperSectionsIsoLocallyConstantMaps_eqToHom_of_eq_const hxy.symm _ _ _ _
-    (integerSkyscraperSectionsIsoLocallyConstantMaps_eq_const Y y.1 t)
+    (integerSkyscraperSectionsIsoLocallyConstantMaps_eq_const Y y.val t)
 
 end Summand
 
@@ -360,27 +360,28 @@ theorem closedPointDivisorSheafTopAddEquiv_curveDivisorRamifiedTop_ι (y : close
           (((closedPointDivisorSheaf.ι.{u, u + 1} Y y).hom.app
             (op (Scheme.Etale.mk (𝟙 Y)))).hom t)) =
       ∑ x ∈ (curveClosedPointFibre gX gY π hπ hnc y).attach,
-        Finsupp.single x.1 ((π.ramificationLength x.1.1 : ℤ) *
-          integerSkyscraperTopAddEquiv.{u, u + 1} Y y.1 t) := by
+        Finsupp.single x.val ((π.ramificationLength x.val.val : ℤ) *
+          integerSkyscraperTopAddEquiv.{u, u + 1} Y y.val t) := by
   have := flat_of_not_constant gX gY π hπ hnc
   have := isFinite_of_not_constant k gX gY π hπ hnc
   set F := curveClosedPointFibre gX gY π hπ hnc with hFdef
-  have hF : ∀ (z : closedPoints Y) (x : closedPoints X), x ∈ F z → π.base x.1 = z.1 :=
+  have hF : ∀ (z : closedPoints Y) (x : closedPoints X), x ∈ F z → π.base x.val = z.val :=
     fun z x hx => (mem_curveClosedPointFibre gX gY π hπ hnc z x).1 hx
   set r := ((isTerminalEtaleMkId Y).isTerminalObj (smallEtaleBaseChange π)).from
     (Scheme.Etale.mk (𝟙 X)) with hr
   have hA : ((curveDivisorSequenceHom gX gY π hπ hnc).τ₃.hom.app (op (Scheme.Etale.mk (𝟙 Y)))).hom
         (((closedPointDivisorSheaf.ι.{u, u + 1} Y y).hom.app (op (Scheme.Etale.mk (𝟙 Y)))).hom t) =
-      ∑ x ∈ (F y).attach, (π.ramificationLength x.1.1 : ℤ) •
-        ((closedPointDivisorSheaf.ι.{u, u + 1} X x.1).hom.app
+      ∑ x ∈ (F y).attach, (π.ramificationLength x.val.val : ℤ) •
+        ((closedPointDivisorSheaf.ι.{u, u + 1} X x.val).hom.app
             (op ((smallEtaleBaseChange π).obj (Scheme.Etale.mk (𝟙 Y))))).hom
-          (ramifiedSummandMap.{u, u + 1} π (Scheme.Etale.mk (𝟙 Y)) x.1 y (hF y x.1 x.2) t) := by
+          (ramifiedSummandMap.{u, u + 1} π (Scheme.Etale.mk (𝟙 Y)) x.val y
+              (hF y x.val x.property) t) := by
     have l2 : sheafHomEval.{u, u + 1} (Scheme.Etale.mk (𝟙 Y)) t
           (closedPointDivisorSheaf.ι.{u, u + 1} Y y ≫
             ramifiedClosedPointDivisorDirectImageMap.{u, u + 1} π F hF) =
         ∑ x ∈ (F y).attach, sheafHomEval.{u, u + 1} (Scheme.Etale.mk (𝟙 Y)) t
-          (weightedIntegerSkyscraperDirectImageMap.{u, u + 1} π x.1 y (hF y x.1 x.2)
-            (π.ramificationLength x.1.1)) := by
+          (weightedIntegerSkyscraperDirectImageMap.{u, u + 1} π x.val y (hF y x.val x.property)
+            (π.ramificationLength x.val.val)) := by
       rw [ι_ramifiedClosedPointDivisorDirectImageMap, map_sum]
     rw [curveDivisorSequenceHom_τ₃]
     refine l2.trans (Finset.sum_congr rfl fun x _ => ?_)
@@ -399,11 +400,12 @@ theorem closedPointDivisorSheafTopAddEquiv_curveDivisorRamifiedTop_ι (y : close
     exact h.symm
   have hC : curveDivisorRamifiedTop gX gY π hπ hnc
         (((closedPointDivisorSheaf.ι.{u, u + 1} Y y).hom.app (op (Scheme.Etale.mk (𝟙 Y)))).hom t) =
-      ∑ x ∈ (F y).attach, (π.ramificationLength x.1.1 : ℤ) •
-        ((closedPointDivisorSheaf.ι.{u, u + 1} X x.1).hom.app (op (Scheme.Etale.mk (𝟙 X)))).hom
-          (((closedPointSkyscraper.{u, u + 1} X x.1).obj.map r.op).hom
-            (ramifiedSummandMap.{u, u + 1} π (Scheme.Etale.mk (𝟙 Y)) x.1 y (hF y x.1 x.2) t)) := by
-    show ((closedPointDivisorSheaf.{u, u + 1} X).obj.map r.op).hom
+      ∑ x ∈ (F y).attach, (π.ramificationLength x.val.val : ℤ) •
+        ((closedPointDivisorSheaf.ι.{u, u + 1} X x.val).hom.app (op (Scheme.Etale.mk (𝟙 X)))).hom
+          (((closedPointSkyscraper.{u, u + 1} X x.val).obj.map r.op).hom
+            (ramifiedSummandMap.{u, u + 1} π (Scheme.Etale.mk (𝟙 Y)) x.val y (hF y x.val x.property)
+                t)) := by
+    change ((closedPointDivisorSheaf.{u, u + 1} X).obj.map r.op).hom
         (((curveDivisorSequenceHom gX gY π hπ hnc).τ₃.hom.app (op (Scheme.Etale.mk (𝟙 Y)))).hom
           (((closedPointDivisorSheaf.ι.{u, u + 1} Y y).hom.app (op (Scheme.Etale.mk (𝟙 Y)))).hom
             t)) = _
@@ -412,7 +414,7 @@ theorem closedPointDivisorSheafTopAddEquiv_curveDivisorRamifiedTop_ι (y : close
   rw [hC, map_sum]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [map_zsmul, closedPointDivisorSheafTopAddEquiv_ι,
-    integerSkyscraperTopAddEquiv_ramifiedSummandMap π x.1 y (hF y x.1 x.2) t,
+    integerSkyscraperTopAddEquiv_ramifiedSummandMap π x.val y (hF y x.val x.property) t,
     Finsupp.smul_single, smul_eq_mul]
 
 end Fibre
@@ -446,7 +448,7 @@ theorem multiplicativeRestriction_one_eq_curveClassGroupRamifiedPullback
       (sheafHOneMultiplicativeAddEquivClosedPointClassGroup gX).symm
         (curveClassGroupRamifiedPullback gX gY π
           (sheafHOneMultiplicativeAddEquivClosedPointClassGroup gY b)) := by
-  show _ = (sheafHOneMultiplicativeAddEquivClosedPointClassGroup gX).symm
+  change _ = (sheafHOneMultiplicativeAddEquivClosedPointClassGroup gX).symm
     (sheafHOneMultiplicativeAddEquivClosedPointClassGroup gX
       (multiplicativeRestriction.{u, u + 1, u + 1} π 1
         ((sheafHOneMultiplicativeAddEquivClosedPointClassGroup gY).symm
@@ -459,13 +461,13 @@ theorem curveClassGroupRamifiedPullback_single (y : closedPoints Y) :
     curveClassGroupRamifiedPullback gX gY π
         (QuotientAddGroup.mk (Finsupp.single y (1 : ℤ)) : curveClassGroup gY) =
       (QuotientAddGroup.mk (∑ x ∈ (curveClosedPointFibre gX gY π hπ hnc y).attach,
-          Finsupp.single x.1 (π.ramificationLength x.1.1 : ℤ)) : curveClassGroup gX) := by
+          Finsupp.single x.val (π.ramificationLength x.val.val : ℤ)) : curveClassGroup gX) := by
   obtain ⟨_, _, _, _⟩ :=
     isNormal_isLocallyNoetherian_noetherianSpace_quasiSeparatedSpace_of_isCurve gX
   obtain ⟨_, _, _, _⟩ :=
     isNormal_isLocallyNoetherian_noetherianSpace_quasiSeparatedSpace_of_isCurve gY
   let t : ToType ((closedPointSkyscraper.{u, u + 1} Y y).obj.obj
-      (op (Scheme.Etale.mk (𝟙 Y)))) := (integerSkyscraperTopAddEquiv.{u, u + 1} Y y.1).symm 1
+      (op (Scheme.Etale.mk (𝟙 Y)))) := (integerSkyscraperTopAddEquiv.{u, u + 1} Y y.val).symm 1
   let sy := ((closedPointDivisorSheaf.ι.{u, u + 1} Y y).hom.app
     (op (Scheme.Etale.mk (𝟙 Y)))).hom t
   have hsy : closedPointDivisorSheafTopAddEquiv.{u, u + 1} Y sy = Finsupp.single y 1 := by
@@ -474,7 +476,7 @@ theorem curveClassGroupRamifiedPullback_single (y : closedPoints Y) :
   have he := sheafHOneMultiplicativeAddEquivClosedPointClassGroup_divisorBoundary gY sy
   rw [hsy] at he
   rw [← he]
-  show sheafHOneMultiplicativeAddEquivClosedPointClassGroup gX
+  change sheafHOneMultiplicativeAddEquivClosedPointClassGroup gX
     (multiplicativeRestriction.{u, u + 1, u + 1} π 1
       ((sheafHOneMultiplicativeAddEquivClosedPointClassGroup gY).symm
         (sheafHOneMultiplicativeAddEquivClosedPointClassGroup gY (divisorBoundary gY sy)))) = _
@@ -497,6 +499,7 @@ attribute [local instance] AlgebraicGeometry.SmallEtale.zariskiPicardAddCommGrou
 variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}} (g : X ⟶ Spec (.of k))
   [IsCurve k g] [Smooth g]
 
+omit [IsAlgClosed k] in
 /-- **Under `Cl(X) ≅ Pic(X)` a divisor goes to the class of `𝒪_X(D)`** when its Weil divisor
 class is that of `D`: the identification is built from the first Chern class, so this is what
 remains after the Weil divisor class has been computed. -/
@@ -518,11 +521,11 @@ theorem curveClassGroupAddEquivSchemePicard_mk_of_weilDivisorClass
     (AddEquiv.symm_apply_eq _).2 rfl
   have h2 : (curveClassGroupAddEquivSchemePicard g).symm (divisorSchemePicardClass D) =
       (QuotientAddGroup.mk d : curveClassGroup g) := by
-    show weilDivisorClassGroupAddEquivClosedPointClassGroup g
+    change weilDivisorClassGroupAddEquivClosedPointClassGroup g
       (picardToWeilDivisorClassGroup X ((Stacks.SheafOfModules.picardGroupShrinkAddEquiv
         X.sheaf.obj X.ringCatSheaf.property).symm (divisorSchemePicardClass D))) = _
     rw [h1]
-    show weilDivisorClassGroupAddEquivClosedPointClassGroup g
+    change weilDivisorClassGroupAddEquivClosedPointClassGroup g
       (weilDivisorClassOfPicardClass X _) = _
     refine (congrArg (weilDivisorClassGroupAddEquivClosedPointClassGroup g)
       ((@weilDivisorClassOfPicardClass_picardClass X _ _ _
@@ -548,22 +551,22 @@ include hπ hnc in
 of `X` above `y`: it generates the ideal that the maximal ideal at `y` induces, and the stalk map
 of the flat `π` is injective, so a uniformizer at `y` has nonzero image. -/
 theorem ne_zero_of_stalk_comap_vanishingIdeal_eq_span (y : closedPoints Y) (z : closedPoints X)
-    (hzy : π.base z.1 = y.1) {c : X.presheaf.stalk z.1}
-    (hc : (IsLocalRing.maximalIdeal (Y.presheaf.stalk (π.base z.1))).map
-      (π.stalkMap z.1).hom = Ideal.span {c}) :
+    (hzy : π.base z.val = y.val) {c : X.presheaf.stalk z.val}
+    (hc : (IsLocalRing.maximalIdeal (Y.presheaf.stalk (π.base z.val))).map
+      (π.stalkMap z.val).hom = Ideal.span {c}) :
     c ≠ 0 := by
   have := flat_of_not_constant gX gY π hπ hnc
-  have : IsDiscreteValuationRing (Y.presheaf.stalk (π.base z.1)) :=
-    IsCurve.isDiscreteValuationRing_stalk_of_isClosed k gY (hzy ▸ y.2)
-  obtain ⟨w, hw⟩ := IsDiscreteValuationRing.exists_irreducible (Y.presheaf.stalk (π.base z.1))
-  have hwm : w ∈ IsLocalRing.maximalIdeal (Y.presheaf.stalk (π.base z.1)) := by
+  have : IsDiscreteValuationRing (Y.presheaf.stalk (π.base z.val)) :=
+    IsCurve.isDiscreteValuationRing_stalk_of_isClosed k gY (hzy ▸ y.property)
+  obtain ⟨w, hw⟩ := IsDiscreteValuationRing.exists_irreducible (Y.presheaf.stalk (π.base z.val))
+  have hwm : w ∈ IsLocalRing.maximalIdeal (Y.presheaf.stalk (π.base z.val)) := by
     rw [(IsDiscreteValuationRing.irreducible_iff_uniformizer w).1 hw]
     exact Ideal.mem_span_singleton_self w
   intro h
-  have hmem : (π.stalkMap z.1).hom w ∈ Ideal.span {c} :=
+  have hmem : (π.stalkMap z.val).hom w ∈ Ideal.span {c} :=
     hc ▸ Ideal.mem_map_of_mem _ hwm
   rw [h, Ideal.span_singleton_eq_bot.2 rfl, Submodule.mem_bot] at hmem
-  exact hw.ne_zero ((map_eq_zero_iff _ (π.stalkMap_injective_of_flat z.1)).1 hmem)
+  exact hw.ne_zero ((map_eq_zero_iff _ (π.stalkMap_injective_of_flat z.val)).1 hmem)
 
 omit [IsLocallyNoetherian Y] [IsAlgClosed k] [IsProper gX] [IsProper gY] in
 open scoped Classical in
@@ -573,39 +576,39 @@ local multiplicity of `π` at the closed points above `y`, and zero at the other
 induced ideal is the one generated by the maximal ideal at `y`, whose colength is that local
 multiplicity, and elsewhere the induced ideal is the unit ideal. -/
 theorem ord_of_stalk_comap_vanishingIdeal_eq_span (y : closedPoints Y) (z : closedPoints X)
-    {c : X.presheaf.stalk z.1}
+    {c : X.presheaf.stalk z.val}
     (hc : AlgebraicGeometry.IdealSheafData.stalk
-      ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y.1} : Set Y))).comap π) z.1 =
+      ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y.val} : Set Y))).comap π) z.val =
         Ideal.span {c}) :
-    X.ord (algebraMap (X.presheaf.stalk z.1) X.functionField c) z.1 =
-      if π.base z.1 = y.1 then (π.ramificationLength z.1 : ℤ) else 0 := by
-  have hcoh : coheight z.1 = 1 :=
+    X.ord (algebraMap (X.presheaf.stalk z.val) X.functionField c) z.val =
+      if π.base z.val = y.val then (π.ramificationLength z.val : ℤ) else 0 := by
+  have hcoh : coheight z.val = 1 :=
     IsCurve.coheight_eq_one (f := gX) (ne_genericPoint_of_mem_closedPoints_of_isCurve gX z)
   rw [AlgebraicGeometry.IdealSheafData.stalk_comap] at hc
   split_ifs with hzy
   · rw [← hzy, AlgebraicGeometry.IdealSheafData.stalk_vanishingIdeal_closure_singleton
-      (π.base z.1) (hzy ▸ y.2)] at hc
+      (π.base z.val) (hzy ▸ y.property)] at hc
     have hc0 := ne_zero_of_stalk_comap_vanishingIdeal_eq_span gX gY π hπ hnc y z hzy hc
-    have : IsDiscreteValuationRing (X.presheaf.stalk z.1) :=
-      IsCurve.isDiscreteValuationRing_stalk_of_isClosed k gX z.2
-    have : Ring.KrullDimLE 1 (X.presheaf.stalk z.1) := krullDimLE_of_coheight_le hcoh.le
-    have hnt : Ring.ord (X.presheaf.stalk z.1) c ≠ ⊤ :=
+    have : IsDiscreteValuationRing (X.presheaf.stalk z.val) :=
+      IsCurve.isDiscreteValuationRing_stalk_of_isClosed k gX z.property
+    have : Ring.KrullDimLE 1 (X.presheaf.stalk z.val) := krullDimLE_of_coheight_le hcoh.le
+    have hnt : Ring.ord (X.presheaf.stalk z.val) c ≠ ⊤ :=
       Ring.ord_ne_top (mem_nonZeroDivisors_of_ne_zero hc0)
-    have hram : π.ramificationLength z.1 = (Ring.ord (X.presheaf.stalk z.1) c).toNat := by
+    have hram : π.ramificationLength z.val = (Ring.ord (X.presheaf.stalk z.val) c).toNat := by
       rw [Scheme.Hom.ramificationLength_eq, hc]
       rfl
     exact Stacks.Chow.ord_algebraMap_eq_ringOrd hcoh hc0 (by rw [hram, ENat.natCast_toNat hnt])
-  · have hnot : π.base z.1 ∉ (Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({y.1} : Set Y))).support := by
+  · have hnot : π.base z.val ∉ (Scheme.IdealSheafData.vanishingIdeal
+        (Closeds.closure ({y.val} : Set Y))).support := by
       intro hmem
-      have hmem' : π.base z.1 ∈ ((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({y.1} : Set Y))).support : Set Y) := hmem
+      have hmem' : π.base z.val ∈ ((Scheme.IdealSheafData.vanishingIdeal
+        (Closeds.closure ({y.val} : Set Y))).support : Set Y) := hmem
       rw [Scheme.IdealSheafData.coe_support_vanishingIdeal, Closeds.coe_closure,
-        (y.2 : IsClosed ({y.1} : Set Y)).closure_eq, Set.mem_singleton_iff] at hmem'
+        (y.property : IsClosed ({y.val} : Set Y)).closure_eq, Set.mem_singleton_iff] at hmem'
       exact hzy hmem'
     rw [(AlgebraicGeometry.IdealSheafData.stalk_eq_top_iff_notMem_support _ _).2 hnot,
       Ideal.map_top] at hc
-    exact Scheme.ord_algebraMap_of_isUnit hcoh (Ideal.span_singleton_eq_top.1 hc.symm)
+    exact Scheme.ord_algebraMap_eq_zero_of_isUnit (Ideal.span_singleton_eq_top.1 hc.symm)
 
 end Local
 
@@ -629,8 +632,8 @@ open scoped Classical in
 local multiplicity of `π` at `z` when `z` lies above `y`, and zero otherwise. -/
 theorem sum_single_ramificationLength_apply (y : closedPoints Y) (z : closedPoints X) :
     (∑ x ∈ (curveClosedPointFibre gX gY π hπ hnc y).attach,
-        Finsupp.single x.1 (π.ramificationLength x.1.1 : ℤ)) z =
-      if π.base z.1 = y.1 then (π.ramificationLength z.1 : ℤ) else 0 := by
+        Finsupp.single x.val (π.ramificationLength x.val.val : ℤ)) z =
+      if π.base z.val = y.val then (π.ramificationLength z.val : ℤ) else 0 := by
   rw [Finset.sum_apply']
   split_ifs with hzy
   · have hz : z ∈ curveClosedPointFibre gX gY π hπ hnc y :=
@@ -642,9 +645,9 @@ theorem sum_single_ramificationLength_apply (y : closedPoints Y) (z : closedPoin
   · refine Finset.sum_eq_zero fun x _ => ?_
     refine Finsupp.single_eq_of_ne fun h => hzy ?_
     rw [h]
-    exact (mem_curveClosedPointFibre gX gY π hπ hnc y x.1).1 x.2
+    exact (mem_curveClosedPointFibre gX gY π hπ hnc y x.val).1 x.property
 
-omit [IsLocallyNoetherian Y] in
+omit [IsAlgClosed k] [IsLocallyNoetherian Y] in
 include hπ hnc in
 /-- **The fibre divisor of a closed point `y`, weighted by the local multiplicities of `π`, has
 the pullback of `𝒪_Y(y)` as its line bundle.** Its coefficients are the orders of vanishing of a
@@ -654,19 +657,19 @@ divisor `y` has `π^*𝒪_Y(y)` as its line bundle (Tag 02OO (2) and Tag 01WV). 
 theorem curveClassGroupAddEquivSchemePicard_fibre (y : closedPoints Y) :
     curveClassGroupAddEquivSchemePicard gX
         (QuotientAddGroup.mk (∑ x ∈ (curveClosedPointFibre gX gY π hπ hnc y).attach,
-          Finsupp.single x.1 (π.ramificationLength x.1.1 : ℤ)) : curveClassGroup gX) =
+          Finsupp.single x.val (π.ramificationLength x.val.val : ℤ)) : curveClassGroup gX) =
       schemePicardPullbackHom π (curveClassGroupAddEquivSchemePicard gY
         (QuotientAddGroup.mk (Finsupp.single y (1 : ℤ)) : curveClassGroup gY)) := by
   classical
   have : IsDominant π := isDominant_of_not_constant k gX gY π hnc
   have hDy := isEffectiveCartierDivisor_closedPoint gY y
   have hDX : Stacks.Divisors.IsEffectiveCartierDivisor
-      ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y.1} : Set Y))).comap π) :=
+      ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y.val} : Set Y))).comap π) :=
     Stacks.Divisors.isPullbackDefined_of_isDominant π _ hDy
   have hR : schemePicardPullbackHom π (divisorSchemePicardClass
-        (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y.1} : Set Y)))) =
+        (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y.val} : Set Y)))) =
       divisorSchemePicardClass
-        ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y.1} : Set Y))).comap π) := by
+        ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y.val} : Set Y))).comap π) := by
     rw [← picardModelAddEquiv_picardClass, schemePicardPullbackHom_picardModelAddEquiv,
       Stacks.Divisors.schemePullbackClass_picardClass, picardModelAddEquiv_picardClass]
   rw [curveClassGroupAddEquivSchemePicard_single, hR]
@@ -675,7 +678,7 @@ theorem curveClassGroupAddEquivSchemePicard_fibre (y : closedPoints Y) :
   have h := weilDivisorAddEquivClosedPointDivisor_apply gX
     ((weilDivisorAddEquivClosedPointDivisor gX).symm
       (∑ x ∈ (curveClosedPointFibre gX gY π hπ hnc y).attach,
-        Finsupp.single x.1 (π.ramificationLength x.1.1 : ℤ)))
+        Finsupp.single x.val (π.ramificationLength x.val.val : ℤ)))
     (primeDivisorEquivClosedPoints gX Z)
   rw [AddEquiv.apply_symm_apply, Equiv.symm_apply_apply] at h
   rw [← h, sum_single_ramificationLength_apply gX gY π hπ hnc y
@@ -748,7 +751,7 @@ theorem sheafHOneMultiplicativeDegreeMod_multiplicativeRestriction (n : ℕ)
         (multiplicativeRestriction.{u, u + 1, u + 1} π 1 a) =
       curveClassGroupRamifiedPullback gX gY π
         (sheafHOneMultiplicativeAddEquivClosedPointClassGroup gY a) := by
-    show _ = sheafHOneMultiplicativeAddEquivClosedPointClassGroup gX
+    change _ = sheafHOneMultiplicativeAddEquivClosedPointClassGroup gX
       (multiplicativeRestriction.{u, u + 1, u + 1} π 1
         ((sheafHOneMultiplicativeAddEquivClosedPointClassGroup gY).symm
           (sheafHOneMultiplicativeAddEquivClosedPointClassGroup gY a)))
@@ -791,11 +794,11 @@ degree of `a` modulo `n`.  Restriction along `π` commutes with the Kummer cobou
 restricted class is the degree of the restriction of `a`, which is `deg(X/Y)` times the degree of
 `a` by `Stacks.EtaleCohomology.sheafHOneMultiplicativeDegreeMod_multiplicativeRestriction` —
 and that is where nonconstancy of `π` is used, through the rank-one case of [Stacks, Tag 0AYZ]. -/
-@[stacks 0AMB "pullback on the second etale cohomology of mu_n along a nonconstant morphism of \
-smooth proper curves over an algebraically closed field is multiplication by the degree of the \
-morphism, in the coordinates of the q = 2 clause of Stacks 03RQ \
-(sheafHTwoRootsOfUnityAddEquivZMod), which identify both groups with Z/nZ and are normalised by \
-the divisor-class degree"]
+@[stacks 0AMB "for a nonconstant morphism pi : X -> Y of smooth proper curves over an \
+algebraically closed field k and n invertible in k, the pullback pi^* : H^2_etale(Y, mu_n) -> \
+H^2_etale(X, mu_n) is multiplication by the degree of pi, under the canonical identifications \
+H^2_etale(-, mu_n) = Z/nZ of Stacks 03RQ (sheafHTwoRootsOfUnityAddEquivZMod), given by the Kummer \
+coboundary of H^1_etale(-, G_m) = Cl(-) = Pic(-) followed by the degree"]
 theorem sheafHTwoRootsOfUnityAddEquivZMod_rootsOfUnityRestriction
     (x : Sheaf.H.{u + 1} (Stacks.Kummer.rootsOfUnitySheaf.{u, u + 1} Y n) 2) :
     sheafHTwoRootsOfUnityAddEquivZMod gX hn
@@ -807,7 +810,7 @@ theorem sheafHTwoRootsOfUnityAddEquivZMod_rootsOfUnityRestriction
   have hbox : rootsOfUnityRestriction.{u, u + 1, u + 1} π n 2 (curveKummerCoboundary gY hn a) =
       curveKummerCoboundary gX hn (multiplicativeRestriction.{u, u + 1, u + 1} π 1 a) :=
     Stacks.Kummer.etaleCohomologyRestrictionMap_kummerExtClass.{u, u + 1, u + 1} π
-      (ne_zero_of_isUnit_natCast gY hn) (isUnit_natCast_globalSections_of_isUnit gY hn) 1 2 rfl a
+      (ne_zero_of_isUnit_natCast hn) (isUnit_natCast_globalSections_of_isUnit gY hn) 1 2 rfl a
   rw [hbox, sheafHTwoRootsOfUnityAddEquivZMod_curveKummerCoboundary,
     sheafHTwoRootsOfUnityAddEquivZMod_curveKummerCoboundary,
     sheafHOneMultiplicativeDegreeMod_multiplicativeRestriction gX gY π hπ hnc]

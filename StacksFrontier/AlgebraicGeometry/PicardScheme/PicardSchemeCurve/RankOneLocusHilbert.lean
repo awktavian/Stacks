@@ -99,13 +99,13 @@ theorem kernelMap_normalize {T T' : Over (Spec (.of k))} (g : T' ⟶ T)
 
 /-- The normalisation of a class in `Pic_{X/k, σ}(T)` is the class itself. -/
 theorem normalize_coe (T : Over (Spec (.of k))) (c : kernelAt f σ hσ T) :
-    normalize f σ hσ T c.1 = c := by
+    normalize f σ hσ T c.val = c := by
   apply Subtype.ext
-  change c.1 - Stacks.Picard.schemePullbackClass (pullback.snd f T.hom)
-    (Stacks.Picard.schemePullbackClass (sectionAt f σ hσ T) c.1) = c.1
-  have hc : Stacks.Picard.schemePullbackClass (sectionAt f σ hσ T) c.1 = 0 := c.2
+  change c.val - Stacks.Picard.schemePullbackClass (pullback.snd f T.hom)
+    (Stacks.Picard.schemePullbackClass (sectionAt f σ hσ T) c.val) = c.val
+  have hc : Stacks.Picard.schemePullbackClass (sectionAt f σ hσ T) c.val = 0 := c.property
   rw [hc]
-  change c.1 - Stacks.Picard.schemePullbackClassHom (pullback.snd f T.hom) 0 = c.1
+  change c.val - Stacks.Picard.schemePullbackClassHom (pullback.snd f T.hom) 0 = c.val
   rw [map_zero, sub_zero]
 
 /-- **The pullback of `ℒ_H` along `m : T ⟶ H` is the normalised class of `𝒪(Z_m)`**, `Z_m` the

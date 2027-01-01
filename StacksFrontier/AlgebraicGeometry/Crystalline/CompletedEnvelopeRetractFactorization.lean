@@ -67,8 +67,8 @@ variable {A : DividedPowerRing.{u}} {ι : Type u} {J : Ideal (MvPolynomial ι A)
   (sm' : DPMorphism A.dividedPowers E'.dividedPowers)
   (rho0 : DPMorphism E.object.dividedPowers E'.dividedPowers)
   (a : DPMorphism (envelopeCompletion E p hp).dividedPowers
-    (completedDividedPowers E'.ideal E'.dividedPowers p hp').1)
-  (b : DPMorphism (completedDividedPowers E'.ideal E'.dividedPowers p hp').1
+    (completedDividedPowers E'.ideal E'.dividedPowers p hp').val)
+  (b : DPMorphism (completedDividedPowers E'.ideal E'.dividedPowers p hp').val
     (envelopeCompletion E p hp).dividedPowers)
   (haρ : ∀ x : E.object, a.toRingHom
       (algebraMap (E.object : Type u) (envelopeCompletion E p hp : Type u) x) =
@@ -111,7 +111,7 @@ preimage** of that of `D'` under `ρ_{07HB}` — a conclusion of
 `Crystalline.exists_completedEnvelopeRetract`.  Nothing about `b` beyond `a ∘ b = id` is
 used. -/
 public theorem isAugmentationCompatible_comp_of_envelopeRetract
-    (hab : a.comp b = DPMorphism.id (completedDividedPowers E'.ideal E'.dividedPowers p hp').1)
+    (hab : a.comp b = DPMorphism.id (completedDividedPowers E'.ideal E'.dividedPowers p hp').val)
     (hrho0pre : ∀ u : E.object, rho0.toRingHom u ∈ E'.ideal → u ∈ E.object.ideal) :
     IsAugmentationCompatible (b.comp a) :=
   isAugmentationCompatible_comp_of_retract E.object.ideal E.object.dividedPowers E'.ideal
@@ -136,7 +136,7 @@ public theorem exists_factorization_of_retract [Fact p.Prime]
     [Algebra (IntegersAtPrime p) (E.object : Type u)]
     (hrho0 : rho0.comp E.structureMap = sm')
     (hrho0pre : ∀ u : E.object, rho0.toRingHom u ∈ E'.ideal → u ∈ E.object.ideal)
-    (hab : a.comp b = DPMorphism.id (completedDividedPowers E'.ideal E'.dividedPowers p hp').1)
+    (hab : a.comp b = DPMorphism.id (completedDividedPowers E'.ideal E'.dividedPowers p hp').val)
     (hb : ∀ y : (A : Type u), b.toRingHom
         (algebraMap (E' : Type u)
           (AdicCompletion (pAdicIdeal (A := (E' : Type u)) p) (E' : Type u))

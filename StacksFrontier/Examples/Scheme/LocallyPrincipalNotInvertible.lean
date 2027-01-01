@@ -45,7 +45,7 @@ namespace Stacks.Examples
 private abbrev PrimeIndex := {n : ℕ // Nat.Prime n}
 
 private noncomputable def scaledVariable (p : PrimeIndex) : Polynomial ℚ :=
-  Polynomial.C ((p.1 : ℚ)⁻¹) * Polynomial.X
+  Polynomial.C ((p.val : ℚ)⁻¹) * Polynomial.X
 
 private noncomputable def scaledVariableSubalgebra : Subalgebra ℤ (Polynomial ℚ) :=
   Algebra.adjoin ℤ (Set.range scaledVariable)
@@ -56,7 +56,7 @@ private instance scaledVariableRingDomain.{u} : IsDomain (ScaledVariableRing.{u}
   let : NoZeroDivisors (ScaledVariableRing.{u}) :=
     Function.Injective.noZeroDivisors
       (fun x : ScaledVariableRing.{u} => (x.down : Polynomial ℚ))
-      (fun x y h => ULift.ext x y (Subtype.ext h)) rfl fun _ _ => rfl
+      (fun _ _ h => ULift.ext (Subtype.ext h)) rfl fun _ _ => rfl
   exact NoZeroDivisors.to_isDomain _
 
 private noncomputable def scaledGen.{u} (p : PrimeIndex) : ScaledVariableRing.{u} :=
@@ -71,7 +71,7 @@ private noncomputable def variableElement.{u} : ScaledVariableRing.{u} :=
   algebraMap ℤ (ScaledVariableRing.{u}) 2 * scaledGen primeTwo
 
 private theorem scaledVariable_ne_zero (p : PrimeIndex) : scaledVariable p ≠ 0 := by
-  have hp : (p.1 : ℚ) ≠ 0 := by exact_mod_cast p.2.ne_zero
+  have hp : (p.val : ℚ) ≠ 0 := by exact_mod_cast p.property.ne_zero
   simp only [scaledVariable]
   exact mul_ne_zero (Polynomial.C_ne_zero.mpr (inv_ne_zero hp)) Polynomial.X_ne_zero
 
@@ -80,15 +80,15 @@ private theorem scaledGen_ne_zero.{u} (p : PrimeIndex) :
   scaledVariable_ne_zero p (congrArg (fun x : ScaledVariableRing.{u} => x.down.val) h)
 
 private theorem int_mul_scaledGen.{u} (p : PrimeIndex) :
-    algebraMap ℤ (ScaledVariableRing.{u}) (p.1 : ℤ) * scaledGen p = variableElement := by
+    algebraMap ℤ (ScaledVariableRing.{u}) (p.val : ℤ) * scaledGen p = variableElement := by
   apply ULift.ext
   apply Subtype.ext
-  have hp : (p.1 : ℚ) ≠ 0 := by exact_mod_cast p.2.ne_zero
+  have hp : (p.val : ℚ) ≠ 0 := by exact_mod_cast p.property.ne_zero
   have hvar (a : ℚ) (ha : a ≠ 0) :
       Polynomial.C a * (Polynomial.C (a⁻¹) * Polynomial.X) = Polynomial.X := by
     rw [← mul_assoc, ← Polynomial.C_mul, mul_inv_cancel₀ ha]
     simp
-  change Polynomial.C (p.1 : ℚ) * (Polynomial.C ((p.1 : ℚ)⁻¹) * Polynomial.X) =
+  change Polynomial.C (p.val : ℚ) * (Polynomial.C ((p.val : ℚ)⁻¹) * Polynomial.X) =
     Polynomial.C 2 * (Polynomial.C ((2 : ℚ)⁻¹) * Polynomial.X)
   exact (hvar _ hp).trans (hvar _ two_ne_zero).symm
 
@@ -108,16 +108,16 @@ private theorem map_scaledIdeal_principal_of_generators.{u}
 
 private theorem no_other_prime_in_prime_ideal.{u}
     {q : Ideal (ScaledVariableRing.{u})} [q.IsPrime] {p r : PrimeIndex}
-    (hp : algebraMap ℤ (ScaledVariableRing.{u}) (p.1 : ℤ) ∈ q) (hpr : p ≠ r) :
-    algebraMap ℤ (ScaledVariableRing.{u}) (r.1 : ℤ) ∉ q := by
+    (hp : algebraMap ℤ (ScaledVariableRing.{u}) (p.val : ℤ) ∈ q) (hpr : p ≠ r) :
+    algebraMap ℤ (ScaledVariableRing.{u}) (r.val : ℤ) ∉ q := by
   intro hr
-  have hcop : Nat.Coprime p.1 r.1 := p.2.coprime_iff_not_dvd.mpr fun hdiv =>
-    hpr (Subtype.ext ((Nat.prime_dvd_prime_iff_eq p.2 r.2).mp hdiv))
-  rcases (Nat.Coprime.isCoprime hcop : IsCoprime (p.1 : ℤ) (r.1 : ℤ)) with ⟨a, b, hab⟩
+  have hcop : Nat.Coprime p.val r.val := p.property.coprime_iff_not_dvd.mpr fun hdiv =>
+    hpr (Subtype.ext ((Nat.prime_dvd_prime_iff_eq p.property r.property).mp hdiv))
+  rcases (Nat.Coprime.isCoprime hcop : IsCoprime (p.val : ℤ) (r.val : ℤ)) with ⟨a, b, hab⟩
   have heq : algebraMap ℤ (ScaledVariableRing.{u}) a *
-        algebraMap ℤ (ScaledVariableRing.{u}) (p.1 : ℤ) +
+        algebraMap ℤ (ScaledVariableRing.{u}) (p.val : ℤ) +
       algebraMap ℤ (ScaledVariableRing.{u}) b *
-        algebraMap ℤ (ScaledVariableRing.{u}) (r.1 : ℤ) = 1 := by
+        algebraMap ℤ (ScaledVariableRing.{u}) (r.val : ℤ) = 1 := by
     simpa only [map_add, map_mul, map_one] using
       congrArg (algebraMap ℤ (ScaledVariableRing.{u})) hab
   have hone : (1 : ScaledVariableRing.{u}) ∈ q := by
@@ -137,11 +137,11 @@ private theorem localized_int_unit_iff.{u}
 
 private theorem localized_scaledGen_mem_span.{u}
     {q : Ideal (ScaledVariableRing.{u})} [q.IsPrime] (p r : PrimeIndex)
-    (hr : algebraMap ℤ (ScaledVariableRing.{u}) (r.1 : ℤ) ∉ q) :
+    (hr : algebraMap ℤ (ScaledVariableRing.{u}) (r.val : ℤ) ∉ q) :
     algebraMap (ScaledVariableRing.{u}) (Localization.AtPrime q) (scaledGen r) ∈
-      Ideal.span ({algebraMap (ScaledVariableRing.{u}) (Localization.AtPrime q)
-        (scaledGen p)} : Set (Localization.AtPrime q)) := by
-  apply (Ideal.unit_mul_mem_iff_mem _ ((localized_int_unit_iff r.1).2 hr)).mp
+      Ideal.span ({(algebraMap (ScaledVariableRing.{u}) (Localization.AtPrime q)
+        (scaledGen p))} : Set (Localization.AtPrime q)) := by
+  apply (Ideal.unit_mul_mem_iff_mem _ ((localized_int_unit_iff r.val).2 hr)).mp
   have hrel := congrArg (algebraMap (ScaledVariableRing.{u}) (Localization.AtPrime q))
     ((int_mul_scaledGen r).trans (int_mul_scaledGen p).symm)
   simp only [map_mul] at hrel
@@ -225,7 +225,7 @@ theorem exists_locally_principal_ideal_not_invertible :
     rw [h] at hm
     exact scaledGen_ne_zero primeTwo (by simpa using hm)
   · intro q
-    by_cases hq : ∃ p : PrimeIndex, algebraMap ℤ ScaledVariableRing (p.1 : ℤ) ∈ q
+    by_cases hq : ∃ p : PrimeIndex, algebraMap ℤ ScaledVariableRing (p.val : ℤ) ∈ q
     · obtain ⟨p, hp⟩ := hq
       refine map_scaledIdeal_principal_of_generators p fun r => ?_
       by_cases hpr : p = r
@@ -249,7 +249,7 @@ theorem exists_locally_principal_ideal_not_invertible :
     have hgp : gp ∈ Submodule.span ScaledVariableRing (Set.range s) := hs ▸ Submodule.mem_top
     obtain ⟨c, hc⟩ := idealCoeffOne_span_integral s hgp
     have hgpCoeff : idealCoeffOne gp = (p : ℚ)⁻¹ := by
-      have hcast : (pi.1 : ℚ) = (p : ℚ) := by exact_mod_cast (show pi.1 = p from rfl)
+      have hcast : (pi.val : ℚ) = (p : ℚ) := by exact_mod_cast (show pi.val = p from rfl)
       simpa [gp, idealCoeffOne, polynomialValue, scaledGen, scaledVariable] using
         congrArg (fun x : ℚ => x⁻¹) hcast
     have hnum : (p : ℚ)⁻¹ = ∑ i, (c i : ℚ) * cval i :=

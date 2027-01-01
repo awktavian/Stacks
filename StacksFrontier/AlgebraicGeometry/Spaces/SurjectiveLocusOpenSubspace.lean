@@ -100,6 +100,10 @@ stated at `ModuleMapSituation.{u, u}` for the same reason.
 * [Stacks Project, Tag 05VR](https://stacks.math.columbia.edu/tag/05VR)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -161,7 +165,7 @@ variable {B S hS} (D : ModuleMapSituation.{u, u} B S hS)
 /-- The cokernel of the map of the situation, as an `𝒪_X`-module.  Naming it fixes the module
 universe before the cokernel is formed, which the elaborator does not do on its own when the
 cokernel appears under `SheafOfModules.toSheaf`. -/
-abbrev cokernelModule : Modules.{u, u} B S hS D.X.1 D.X.2 := cokernel D.u
+abbrev cokernelModule : Modules.{u, u} B S hS D.X.obj D.X.property := cokernel D.u
 
 /-- The image in the points of `Y` of the support of the cokernel of the map: the set
 
@@ -169,29 +173,29 @@ abbrev cokernelModule : Modules.{u, u} B S hS D.X.1 D.X.2 := cokernel D.u
 
 whose complement is the surjectivity locus of Stacks 09TP. -/
 @[sga "6 XII 4.6" "partial"]
-def cokernelSupportImage : Set (points B S hS D.Y.1) :=
-  pointsMap B S hS D.X.1 D.f.hom ''
-    supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.cokernelModule)
+def cokernelSupportImage : Set (points B S hS D.Y.obj) :=
+  pointsMap B S hS D.X.obj D.f.hom ''
+    supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.cokernelModule)
 
 /-- The cokernel of the map is of finite type as soon as its target is, being a quotient of
 it; this is the finite type clause of Stacks 05VR for a quotient. -/
 theorem isFiniteTypeOnSite_cokernelModule (hG : SheafOfModules.IsFiniteTypeOnSite D.G) :
     SheafOfModules.IsFiniteTypeOnSite D.cokernelModule :=
-  isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS D.X.1 D.X.property D.u hG
+  isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS D.X.obj D.X.property D.u hG
 
 /-- The support of the cokernel of the map is closed, by Stacks 07TZ applied to it: it is of
 finite type because its target is. -/
 theorem isClosed_supportOfSheaf_cokernelModule (hG : SheafOfModules.IsFiniteTypeOnSite D.G) :
-    IsClosed (supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.cokernelModule)) :=
+    IsClosed (supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.cokernelModule)) :=
   have := D.isFiniteTypeOnSite_cokernelModule hG
-  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS D.X.1 D.X.property D.cokernelModule
+  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS D.X.obj D.X.property D.cokernelModule
 
 /-- **Stacks 04KB part (5)** for the projection onto the cokernel: the support of the cokernel
 of the map is contained in the support of its target. -/
 theorem supportOfSheaf_cokernelModule_subset :
-    supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.cokernelModule) ⊆
-      supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) :=
-  @supportOfSheaf_subset_of_isLocallySurjective B S hS D.X.1 D.X.property _ _
+    supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.cokernelModule) ⊆
+      supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) :=
+  @supportOfSheaf_subset_of_isLocallySurjective B S hS D.X.obj D.X.property _ _
     ((SheafOfModules.toSheaf _).map (cokernel.π D.u))
     (Stacks.SheafOfModules.EpiMono.isLocallySurjective_of_epi (cokernel.π D.u))
 
@@ -236,7 +240,7 @@ theorem isSurjectiveAt_iff_isZero_modulePullback_cokernelModule (T : D.SchemesOv
   have hpc : PreservesColimitsOfSize.{0, 0}
       (modulePullback B S hS (D.baseChangeProjection T)) :=
     hadj.leftAdjoint_preservesColimits
-  show Epi ((modulePullback B S hS (D.baseChangeProjection T)).map D.u) ↔ _
+  change Epi ((modulePullback B S hS (D.baseChangeProjection T)).map D.u) ↔ _
   rw [Preadditive.epi_iff_isZero_cokernel]
   exact ⟨fun h => h.of_iso
       (PreservesCokernel.iso (modulePullback B S hS (D.baseChangeProjection T)) D.u),
@@ -248,12 +252,13 @@ exactly when the image of the points of the test scheme misses the image of that
 
 This is Stacks 03H4, the surjectivity of the comparison map from the points of a fibre product
 onto the fibre product of the point sets, applied to the cartesian square defining `X_T`. -/
-theorem preimage_eq_empty_iff (T : D.SchemesOver) (Z : Set (points B S hS D.X.1)) :
-    pointsMap B S hS (D.baseChangeSpace T).1 (D.baseChangeProjection T).hom ⁻¹' Z = ∅ ↔
+theorem preimage_eq_empty_iff (T : D.SchemesOver) (Z : Set (points B S hS D.X.obj)) :
+    pointsMap B S hS (D.baseChangeSpace T).obj (D.baseChangeProjection T).hom ⁻¹' Z = ∅ ↔
       Set.range (pointsMap B S hS (yoneda.obj T.left) T.hom.hom) ⊆
-        (pointsMap B S hS D.X.1 D.f.hom '' Z)ᶜ := by
+        (pointsMap B S hS D.X.obj D.f.hom '' Z)ᶜ := by
   have hsq : IsPullback (D.baseChangeProjection T).hom (D.baseChangeInclusion T).hom
-      D.f.hom T.hom.hom := IsPullback.of_hasPullback D.f.hom T.hom.hom
+      D.f.hom T.hom.hom :=
+    AlgebraicSpaces.isPullback_hom B S hS (AlgebraicSpaces.isPullback_fiberProduct B S hS D.f T.hom)
   constructor
   · intro h
     rintro b ⟨s, rfl⟩ ⟨x, hxZ, hxb⟩
@@ -262,8 +267,8 @@ theorem preimage_eq_empty_iff (T : D.SchemesOver) (Z : Set (points B S hS D.X.1)
     rwa [Set.mem_preimage, hwx]
   · intro h
     refine Set.eq_empty_iff_forall_notMem.2 fun w hw => ?_
-    refine h ⟨pointsMap B S hS (D.baseChangeSpace T).1 (D.baseChangeInclusion T).hom w, rfl⟩
-      ⟨pointsMap B S hS (D.baseChangeSpace T).1 (D.baseChangeProjection T).hom w, hw, ?_⟩
+    refine h ⟨pointsMap B S hS (D.baseChangeSpace T).obj (D.baseChangeInclusion T).hom w, rfl⟩
+      ⟨pointsMap B S hS (D.baseChangeSpace T).obj (D.baseChangeProjection T).hom w, hw, ?_⟩
     exact pointsMap_apply_comm B S hS hsq.w w
 
 /-- **The pointwise form of Stacks 09TP.** The base change of the map at a test scheme `T` over
@@ -280,9 +285,9 @@ theorem isSurjectiveAt_iff_range_pointsMap_subset
       Set.range (pointsMap B S hS (yoneda.obj T.left) T.hom.hom) ⊆
         D.cokernelSupportImageᶜ := by
   have hft := D.isFiniteTypeOnSite_cokernelModule hG
-  have hpre : pointsMap B S hS (D.baseChangeSpace T).1 (D.baseChangeProjection T).hom ⁻¹'
-        supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.cokernelModule) = ∅ ↔
-      supportOfSheaf B S hS (D.baseChangeSpace T).1
+  have hpre : pointsMap B S hS (D.baseChangeSpace T).obj (D.baseChangeProjection T).hom ⁻¹'
+        supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.cokernelModule) = ∅ ↔
+      supportOfSheaf B S hS (D.baseChangeSpace T).obj
         ((SheafOfModules.toSheaf _).obj
           ((modulePullback B S hS (D.baseChangeProjection T)).obj D.cokernelModule)) = ∅ := by
     rw [supportOfSheaf_modulePullback_eq B S hS (D.baseChangeProjection T) D.cokernelModule
@@ -310,14 +315,14 @@ theorem exists_isOpenSubspace_isSurjectiveAt_iff
     (hproper : HasProperSupport B S hS D.X.property D.Y.property D.f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf)
       ((SheafOfModules.toSheaf _).obj D.G)) :
-    ∃ U : Subfunctor D.Y.1, IsOpenSubspace B S hS U ∧
+    ∃ U : Subfunctor D.Y.obj, IsOpenSubspace B S hS U ∧
       ∀ T : D.SchemesOver,
         D.IsSurjectiveAt (modulePullbackSystem B S hS) T ↔
           ∃ k : yoneda.obj T.left ⟶ U.toFunctor, k ≫ U.ι = T.hom.hom := by
   have hcl : IsClosed D.cokernelSupportImage :=
     D.isClosed_cokernelSupportImage
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf) hG hproper
-  refine ⟨openSubspaceOfPoints B S hS D.Y.1 D.cokernelSupportImageᶜ,
+  refine ⟨openSubspaceOfPoints B S hS D.Y.obj D.cokernelSupportImageᶜ,
     isOpenSubspace_openSubspaceOfPoints B S hS D.Y.property _ hcl.isOpen_compl,
     fun T => ?_⟩
   exact (D.isSurjectiveAt_iff_range_pointsMap_subset hG T).trans

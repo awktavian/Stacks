@@ -2,6 +2,9 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.GrothendieckExistence.EquivalencePort.AuxiliaryIdealTorsionSystem
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 namespace AlgebraicGeometry.Space.C1573
 end AlgebraicGeometry.Space.C1573
 
@@ -18,10 +21,6 @@ For a coherent `𝒪_X`-module `M` and a quasi-coherent sheaf of ideals `𝓚`, 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -62,35 +61,64 @@ theorem C1573.adicQuotientSystem_map_succ (M : Modules.{u, u} B S hS F hF) (n : 
   (adicQuotientSystem_map B S hS F hF 𝓘 M _).trans
     (smallEtaleAdicQuotientTransition_eq B S hS F hF 𝓘 M n).symm
 
+/-- The level-`n` component `(M / 𝓚^e M) / 𝓘^(n+1) ⟶ (M / 𝓘^(n+1) M) / 𝓚^e` of
+`AlgebraicGeometry.Space.C1573.completionQuotientIso`, typed by the two systems. -/
+def C1573.completionQuotientHomApp (e : ℕ) (M : Modules.{u, u} B S hS F hF) (n : ℕ) :
+    (adicQuotientSystem B S hS F hF 𝓘 (smallEtaleAdicQuotient B S hS F hF 𝓚 e M)).obj (op n) ⟶
+      (quotientSystem B S hS F hF 𝓚 (adicQuotientSystem B S hS F hF 𝓘 M) e).obj (op n) :=
+  adicQuotientCommHom B S hS F hF 𝓘 𝓚 e (n + 1) M
+
+/-- The level-`n` component `(M / 𝓘^(n+1) M) / 𝓚^e ⟶ (M / 𝓚^e M) / 𝓘^(n+1)` of the inverse of
+`AlgebraicGeometry.Space.C1573.completionQuotientIso`, typed by the two systems. -/
+def C1573.completionQuotientInvApp (e : ℕ) (M : Modules.{u, u} B S hS F hF) (n : ℕ) :
+    (quotientSystem B S hS F hF 𝓚 (adicQuotientSystem B S hS F hF 𝓘 M) e).obj (op n) ⟶
+      (adicQuotientSystem B S hS F hF 𝓘 (smallEtaleAdicQuotient B S hS F hF 𝓚 e M)).obj (op n) :=
+  adicQuotientCommHom B S hS F hF 𝓚 𝓘 (n + 1) e M
+
+/-- The components `completionQuotientHomApp` commute with the transition maps. -/
+theorem C1573.completionQuotientHomApp_naturality (e n : ℕ) (M : Modules.{u, u} B S hS F hF) :
+    (adicQuotientSystem B S hS F hF 𝓘 (smallEtaleAdicQuotient B S hS F hF 𝓚 e M)).map
+        (homOfLE (Nat.le_add_right n 1)).op ≫ completionQuotientHomApp B S hS F hF 𝓘 𝓚 e M n =
+      completionQuotientHomApp B S hS F hF 𝓘 𝓚 e M (n + 1) ≫
+        (quotientSystem B S hS F hF 𝓚 (adicQuotientSystem B S hS F hF 𝓘 M) e).map
+          (homOfLE (Nat.le_add_right n 1)).op :=
+  (congrArg (· ≫ adicQuotientCommHom B S hS F hF 𝓘 𝓚 e (n + 1) M)
+    (adicQuotientSystem_map_succ B S hS F hF 𝓘 (smallEtaleAdicQuotient B S hS F hF 𝓚 e M) n)).trans
+  ((adicQuotientCommHom_naturality B S hS F hF 𝓘 𝓚 e (n + 1) M).symm.trans
+    (congrArg (adicQuotientCommHom B S hS F hF 𝓘 𝓚 e (n + 1 + 1) M ≫
+      smallEtaleAdicQuotientMapOfHom B S hS F hF 𝓚 e ·)
+      (adicQuotientSystem_map_succ B S hS F hF 𝓘 M n).symm))
+
+/-- The components `completionQuotientInvApp` commute with the transition maps. -/
+theorem C1573.completionQuotientInvApp_naturality (e n : ℕ) (M : Modules.{u, u} B S hS F hF) :
+    (quotientSystem B S hS F hF 𝓚 (adicQuotientSystem B S hS F hF 𝓘 M) e).map
+        (homOfLE (Nat.le_add_right n 1)).op ≫ completionQuotientInvApp B S hS F hF 𝓘 𝓚 e M n =
+      completionQuotientInvApp B S hS F hF 𝓘 𝓚 e M (n + 1) ≫
+        (adicQuotientSystem B S hS F hF 𝓘 (smallEtaleAdicQuotient B S hS F hF 𝓚 e M)).map
+          (homOfLE (Nat.le_add_right n 1)).op :=
+  (congrArg (smallEtaleAdicQuotientMapOfHom B S hS F hF 𝓚 e · ≫
+      adicQuotientCommHom B S hS F hF 𝓚 𝓘 (n + 1) e M)
+    (adicQuotientSystem_map_succ B S hS F hF 𝓘 M n)).trans
+  (((Iso.comp_inv_eq (adicQuotientCommIso B S hS F hF 𝓘 𝓚 e (n + 1) M)).2
+    (((Iso.eq_inv_comp (adicQuotientCommIso B S hS F hF 𝓘 𝓚 e (n + 1 + 1) M)).2
+      (adicQuotientCommHom_naturality B S hS F hF 𝓘 𝓚 e (n + 1) M)).trans
+      (Category.assoc _ _ _).symm)).trans
+    (congrArg (adicQuotientCommHom B S hS F hF 𝓚 𝓘 (n + 1 + 1) e M ≫ ·)
+      (adicQuotientSystem_map_succ B S hS F hF 𝓘 (smallEtaleAdicQuotient B S hS F hF 𝓚 e M)
+        n).symm))
+
 /-- **The completion of `M / 𝓚^e M` is the reduction modulo `𝓚^e` of the completion of `M`.** -/
 def C1573.completionQuotientIso (e : ℕ) (M : Modules.{u, u} B S hS F hF) :
     adicQuotientSystem B S hS F hF 𝓘 (smallEtaleAdicQuotient B S hS F hF 𝓚 e M) ≅
       quotientSystem B S hS F hF 𝓚 (adicQuotientSystem B S hS F hF 𝓘 M) e where
-  hom := NatTrans.ofOpSequence (fun n => adicQuotientCommHom B S hS F hF 𝓘 𝓚 e (n + 1) M)
-    fun n => by
-      rw [adicQuotientSystem_map_succ]
-      change _ = _ ≫ smallEtaleAdicQuotientMapOfHom B S hS F hF 𝓚 e
-        ((adicQuotientSystem B S hS F hF 𝓘 M).map (homOfLE (Nat.le_add_right n 1)).op)
-      rw [adicQuotientSystem_map_succ]
-      exact (adicQuotientCommHom_naturality B S hS F hF 𝓘 𝓚 e (n + 1) M).symm
-  inv := NatTrans.ofOpSequence (fun n => adicQuotientCommHom B S hS F hF 𝓚 𝓘 (n + 1) e M)
-    fun n => by
-      rw [adicQuotientSystem_map_succ]
-      change smallEtaleAdicQuotientMapOfHom B S hS F hF 𝓚 e
-        ((adicQuotientSystem B S hS F hF 𝓘 M).map (homOfLE (Nat.le_add_right n 1)).op) ≫ _ = _
-      rw [adicQuotientSystem_map_succ]
-      have h := adicQuotientCommHom_naturality B S hS F hF 𝓘 𝓚 e (n + 1) M
-      change _ ≫ (adicQuotientCommIso B S hS F hF 𝓘 𝓚 e (n + 1) M).inv =
-        (adicQuotientCommIso B S hS F hF 𝓘 𝓚 e (n + 1 + 1) M).inv ≫ _
-      exact (Iso.comp_inv_eq _).2 (((Iso.eq_inv_comp _).2 h).trans (Category.assoc _ _ _).symm)
-  hom_inv_id := by
-    refine NatTrans.ext (funext fun n => ?_)
-    obtain ⟨n⟩ := n
-    exact (adicQuotientCommIso B S hS F hF 𝓘 𝓚 e (n + 1) M).hom_inv_id
-  inv_hom_id := by
-    refine NatTrans.ext (funext fun n => ?_)
-    obtain ⟨n⟩ := n
-    exact (adicQuotientCommIso B S hS F hF 𝓘 𝓚 e (n + 1) M).inv_hom_id
+  hom := NatTrans.ofOpSequence (completionQuotientHomApp B S hS F hF 𝓘 𝓚 e M)
+    (completionQuotientHomApp_naturality B S hS F hF 𝓘 𝓚 e · M)
+  inv := NatTrans.ofOpSequence (completionQuotientInvApp B S hS F hF 𝓘 𝓚 e M)
+    (completionQuotientInvApp_naturality B S hS F hF 𝓘 𝓚 e · M)
+  hom_inv_id := NatTrans.ext (funext fun n =>
+    (adicQuotientCommIso B S hS F hF 𝓘 𝓚 e (n.unop + 1) M).hom_inv_id)
+  inv_hom_id := NatTrans.ext (funext fun n =>
+    (adicQuotientCommIso B S hS F hF 𝓘 𝓚 e (n.unop + 1) M).inv_hom_id)
 
 section Natural
 

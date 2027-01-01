@@ -22,6 +22,10 @@ the connecting map of the cotangent `Ext` functors.
 * [Stacks Project, Tag 08JR](https://stacks.math.columbia.edu/tag/08JR)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -32,7 +36,6 @@ namespace AlgebraicGeometry.Space.ProperFlatLift
 
 open Deformation.Artin
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- `Deformation.Artin.derivedCohomology` and `Deformation.Artin.boundaryMap` are stated in the
 -- model `HasDerivedCategory.standard`.
 attribute [local instance 10000] HasDerivedCategory.standard

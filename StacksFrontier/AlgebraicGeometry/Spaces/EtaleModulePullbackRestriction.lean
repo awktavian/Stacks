@@ -182,9 +182,9 @@ between the two functors of sheaves of sets. -/
 noncomputable def etaleInverseImageRestrictionRingMap :
     inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposHom B S hS f).toToposHom (structureRingSheaf B S hS Y) ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
         (smallEtaleSetRestriction B S hS f hf) (structureRingSheaf B S hS Y) :=
-  pullbackRingSheafMapOfNatTrans.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+  pullbackRingSheafMapOfNatTrans.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
     (structureRingSheaf B S hS Y) (smallToposMorphismTypeU_inverseImageIso B S hS f hf).hom
 
 /-- **The ring-sheaf triangle of Stacks' Equation 03LW.**  The comparison of the two transported
@@ -202,45 +202,45 @@ theorem etaleInverseImageRestrictionRingMap_comp :
     etaleInverseImageRestrictionRingMap B S hS f hf ≫
         (etaleRestrictionRingSheafIso B S hS f hf).hom =
       (etaleStructureRingSheafIso B S hS f hf).hom := by
-  have h2 : (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+  have h2 : (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (etaleRestrictionRingSheafIso B S hS f hf).hom =
-      𝟙 ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).obj
-        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+      𝟙 ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).obj
+        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
           (smallEtaleSetRestriction B S hS f hf) (structureRingSheaf B S hS Y))) :=
-    restrictionRingIso_hom_ringSheafMap (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Y.1) (smallEtalePostcomp B S hS f hf)
+    restrictionRingIso_hom_ringSheafMap (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj) (smallEtalePostcomp B S hS f hf)
       (structureRingSheaf B S hS Y)
   have h3 : (etaleStructureRingSheafIso B S hS f hf).hom =
       (smallEtaleRingedToposHom B S hS f).fSharpInverseImageRing :=
     AlgebraicGeometry.RingedToposHom.forgetCommRingSheaf_map_fSharpInverseImage
       (smallEtaleRingedToposHom B S hS f)
-  have h4 : (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+  have h4 : (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImageRing =
       (smallEtaleRingedTopos B S hS X).forgetRing.map
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImage :=
     (AlgebraicGeometry.RingedToposHom.forgetRing_map_fSharpInverseImage
       (smallEtaleRingedToposHom B S hS f)).symm
-  have hL : (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+  have hL : (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (etaleInverseImageRestrictionRingMap B S hS f hf ≫
           (etaleRestrictionRingSheafIso B S hS f hf).hom) =
-      (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (etaleInverseImageRestrictionRingMap B S hS f hf) :=
-    ((sheafCompose (SmallEtale.topology B S hS X.1)
+    ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (forget RingCat.{u})).map_comp _ _).trans
-      ((congrArg (fun q ↦ (sheafCompose (SmallEtale.topology B S hS X.1)
+      ((congrArg (fun q ↦ (sheafCompose (SmallEtale.topology B S hS X.obj)
             (forget RingCat.{u})).map (etaleInverseImageRestrictionRingMap B S hS f hf) ≫ q)
           h2).trans (Category.comp_id _))
-  have hR : (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+  have hR : (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (etaleStructureRingSheafIso B S hS f hf).hom =
-      (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (etaleInverseImageRestrictionRingMap B S hS f hf) :=
-    (congrArg (fun m ↦ (sheafCompose (SmallEtale.topology B S hS X.1)
+    (congrArg (fun m ↦ (sheafCompose (SmallEtale.topology B S hS X.obj)
           (forget RingCat.{u})).map m) h3).trans
       (h4.trans ((forgetRing_fSharpInverseImage_eq_inverseImageIso B S hS f hf).trans
         (ringSheafMap_pullbackRingSheafMapOfNatTrans.{u, u, u, u + 1, u, u + 1}
-          (SmallEtale.topology B S hS X.1) (structureRingSheaf B S hS Y)
+          (SmallEtale.topology B S hS X.obj) (structureRingSheaf B S hS Y)
           (smallToposMorphismTypeU_inverseImageIso B S hS f hf).hom).symm))
-  exact (sheafCompose (SmallEtale.topology B S hS X.1)
+  exact (sheafCompose (SmallEtale.topology B S hS X.obj)
     (forget RingCat.{u})).map_injective (hL.trans hR.symm)
 
 /-! ### Transport of the modules -/
@@ -256,14 +256,14 @@ inverse-image functor itself, so no unfolding is needed. -/
 noncomputable def etaleModuleInverseImageIsoRestrictionTransport :
     inverseImageModules.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposHom B S hS f).toToposHom (structureRingSheaf B S hS Y) ≅
-      pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+      pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
           (smallEtaleSetRestriction B S hS f hf) (structureRingSheaf B S hS Y) ⋙
         SheafOfModules.restrictScalars (etaleInverseImageRestrictionRingMap B S hS f hf) :=
-  pullbackModuleFunctorIsoOfNatIso.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+  pullbackModuleFunctorIsoOfNatIso.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
     (structureRingSheaf B S hS Y) (smallToposMorphismTypeU_inverseImageIso B S hS f hf)
     (etaleInverseImageRestrictionRingMap B S hS f hf)
     (ringSheafMap_pullbackRingSheafMapOfNatTrans.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS X.1) (structureRingSheaf B S hS Y)
+      (SmallEtale.topology B S hS X.obj) (structureRingSheaf B S hS Y)
       (smallToposMorphismTypeU_inverseImageIso B S hS f hf).hom)
 
 /-- **The transported modules of an étale restriction are the restricted modules.**  The
@@ -280,33 +280,33 @@ functor of sites, and the three restrictions of scalars that remain cancel becau
 composite map of sheaves of rings is the identity, by
 `AlgebraicGeometry.Space.etaleInverseImageRestrictionRingMap_comp`. -/
 noncomputable def etaleRestrictionModuleTransportIso :
-    (pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+    (pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
             (smallEtaleSetRestriction B S hS f hf) (structureRingSheaf B S hS Y) ⋙
           SheafOfModules.restrictScalars (etaleInverseImageRestrictionRingMap B S hS f hf)) ⋙
         SheafOfModules.restrictScalars (etaleStructureRingSheafIso B S hS f hf).inv ≅
       etaleModulePullback.{u, u} B S hS f hf :=
-  let A : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
+  let A : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u} :=
     inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
       (smallEtaleRingedToposHom B S hS f).toToposHom (structureRingSheaf B S hS Y)
-  let A' : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
-    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+  let A' : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u} :=
+    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
       (smallEtaleSetRestriction B S hS f hf) (structureRingSheaf B S hS Y)
   let iota : A ≅ structureRingSheaf B S hS X := etaleStructureRingSheafIso B S hS f hf
   let rho : A' ⟶ structureRingSheaf B S hS X := (etaleRestrictionRingSheafIso B S hS f hf).hom
   let bet : A ⟶ A' := etaleInverseImageRestrictionRingMap B S hS f hf
-  let PL : Modules.{u, u} B S hS Y.1 Y.2 ⥤ SheafOfModules.{u} A' :=
-    pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+  let PL : Modules.{u, u} B S hS Y.obj Y.property ⥤ SheafOfModules.{u} A' :=
+    pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
       (smallEtaleSetRestriction B S hS f hf) (structureRingSheaf B S hS Y)
-  let EP : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+  let EP : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property :=
     etaleModulePullback.{u, u} B S hS f hf
   let RSb : SheafOfModules.{u} A' ⥤ SheafOfModules.{u} A := SheafOfModules.restrictScalars bet
-  let RSr : Modules.{u, u} B S hS X.1 X.2 ⥤ SheafOfModules.{u} A' :=
+  let RSr : Modules.{u, u} B S hS X.obj X.property ⥤ SheafOfModules.{u} A' :=
     SheafOfModules.restrictScalars rho
-  let RSi : SheafOfModules.{u} A ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+  let RSi : SheafOfModules.{u} A ⥤ Modules.{u, u} B S hS X.obj X.property :=
     SheafOfModules.restrictScalars iota.inv
   let a₁ : (PL ⋙ RSb) ⋙ RSi ≅ PL ⋙ (RSb ⋙ RSi) := Functor.associator PL RSb RSi
   let rIso : PL ≅ EP ⋙ RSr :=
-    restrictionModuleIso (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+    restrictionModuleIso (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
       (smallEtalePostcomp B S hS f hf) (structureRingSheaf B S hS Y)
   let a₂ : PL ⋙ (RSb ⋙ RSi) ≅ (EP ⋙ RSr) ⋙ (RSb ⋙ RSi) :=
     Functor.isoWhiskerRight rIso (RSb ⋙ RSi)
@@ -315,19 +315,20 @@ noncomputable def etaleRestrictionModuleTransportIso :
   let hid : iota.inv ≫ (bet ≫ rho) = 𝟙 (structureRingSheaf B S hS X) :=
     (congrArg (fun q ↦ iota.inv ≫ q)
       (etaleInverseImageRestrictionRingMap_comp B S hS f hf)).trans iota.inv_hom_id
-  let a₄ : EP ⋙ (RSr ⋙ (RSb ⋙ RSi)) ≅ EP ⋙ 𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+  let a₄ : EP ⋙ (RSr ⋙ (RSb ⋙ RSi)) ≅ EP ⋙ 𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
     Functor.isoWhiskerLeft EP
       (Stacks.Sheaves.RingedPoint.sheafRestrictScalarsComp₃IsoId rho bet iota.inv hid)
-  let a₅ : EP ⋙ 𝟭 (Modules.{u, u} B S hS X.1 X.2) ≅ etaleModulePullback.{u, u} B S hS f hf :=
+  let a₅ : EP ⋙ 𝟭 (Modules.{u, u} B S hS X.obj
+      X.property) ≅ etaleModulePullback.{u, u} B S hS f hf :=
     EP.rightUnitor
   a₁ ≪≫ a₂ ≪≫ a₃ ≪≫ a₄ ≪≫ a₅
 
 /-- `AlgebraicGeometry.Space.etaleRestrictionModuleTransportIso` is the identity on sections:
 restriction of a sheaf of modules along a functor of sites reindexes its sections, and
 restriction of scalars does not change them at all. -/
-theorem etaleRestrictionModuleTransportIso_val_app (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
-    (n : ((pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+theorem etaleRestrictionModuleTransportIso_val_app (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (n : ((pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
       (smallEtaleSetRestriction B S hS f hf) (structureRingSheaf B S hS Y)).obj G).val.obj U) :
     ((etaleRestrictionModuleTransportIso B S hS f hf).hom.app G).val.app U n = n :=
   rfl
@@ -349,7 +350,7 @@ the comparison of Stacks 03LQ at the sheaf of modules and nothing further: the t
 modules is the only content, the remaining steps being reindexings of sections and restrictions
 of scalars. -/
 theorem etaleModuleInverseImageIsoEtaleModulePullback_val_app
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (m : ((inverseImageModules.{u, u, u, u + 1, u, u + 1}
       (smallEtaleRingedToposHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).obj G).val.obj U) :
@@ -382,8 +383,8 @@ the extension-of-scalars half, followed by
 `AlgebraicGeometry.Space.etaleModuleInverseImageIsoEtaleModulePullback_val_app`, which pins the
 transport half. -/
 @[stacks 03LW "canonical module comparison"]
-theorem modulePullbackIsoEtaleModulePullback_unit_app (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem modulePullbackIsoEtaleModulePullback_unit_app (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (m : ((inverseImageModules.{u, u, u, u + 1, u, u + 1}
       (smallEtaleRingedToposHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).obj G).val.obj U) :

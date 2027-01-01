@@ -59,6 +59,8 @@ from `s_ξ` to `v · s_ξ` for a unit `v` of `𝒪^h_{X, ξ}`, is the case `c = 
 * [Stacks Project, Tag 0EN0](https://stacks.math.columbia.edu/tag/0EN0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -102,8 +104,8 @@ theorem PrimeDivisor.exists_isRegularMeromorphicSection_restrictModule :
 
 /-- The meromorphic functions on `Spec κ(u)` form a nontrivial ring, being a copy of `κ(u)`. -/
 theorem PrimeDivisor.nontrivial_genericFieldMeromorphic :
-    Nontrivial ((meromorphicFunctionSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).1
-      (Z.genericFieldSpace B S hS hX hdec).2).obj.obj
+    Nontrivial ((meromorphicFunctionSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+      (Z.genericFieldSpace B S hS hX hdec).property).obj.obj
         (op (Z.genericFieldChart B S hS hX hdec))) :=
   (Z.genericFieldMeromorphicEquiv B S hS hX hdec).toEquiv.symm.nontrivial
 
@@ -127,8 +129,8 @@ theorem PrimeDivisor.genericFieldValue_ne_zero_of_isRegular
   have hspec := Z.genericFieldValue_spec B S hS hX hdec L hL t
   rw [h0, map_zero] at hspec
   have hsmul : ∀ r : (Stacks.SheafOfModules.Tensor.ringSheaf
-      (meromorphicRingedSite B S hS (Z.genericFieldSpace B S hS hX hdec).1
-        (Z.genericFieldSpace B S hS hX hdec).2).O).obj.obj
+      (meromorphicRingedSite B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+        (Z.genericFieldSpace B S hS hX hdec).property).O).obj.obj
           (op (Z.genericFieldChart B S hS hX hdec)),
       r • (pullbackMeromorphicSection B S hS (Z.genericFieldMorphism B S hS hX hdec)
         (Z.restrictModule B S hS hX L)
@@ -145,8 +147,8 @@ theorem PrimeDivisor.genericFieldValue_ne_zero_of_isRegular
     refine congrArg _ ((meromorphicSectionModule_smul_tmul B S hS _ _ _ _ _ _ _ _ rfl).trans ?_)
     exact congrArg (· ⊗ₜ _) (mul_zero r)
   have : Nontrivial ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (meromorphicRingedSite B S hS (Z.genericFieldSpace B S hS hX hdec).1
-        (Z.genericFieldSpace B S hS hX hdec).2).O).obj.obj
+      (meromorphicRingedSite B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+        (Z.genericFieldSpace B S hS hX hdec).property).O).obj.obj
           (op (Z.genericFieldChart B S hS hX hdec))) :=
     Z.nontrivial_genericFieldMeromorphic B S hS hX hdec
   exact one_ne_zero (hreg ((hsmul 1).trans (hsmul 0).symm))
@@ -239,17 +241,17 @@ theorem PrimeDivisor.eq_genericRestrictionOf_iff (c : Z.genericResidueField B S 
           (Z.restrictModule B S hS hX L)
           (Z.pullbacksMeromorphicSections_genericFieldMorphism B S hS hX hdec) σ).eval
           (op (Z.genericFieldChart B S hS hX hdec)) =
-        toMeromorphicSectionSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).1
-          (Z.genericFieldSpace B S hS hX hdec).2
+        toMeromorphicSectionSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+          (Z.genericFieldSpace B S hS hX hdec).property
           ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
             (Z.restrictModule B S hS hX L)) (Z.genericFieldChart B S hS hX hdec)
           (Z.genericFieldMeromorphicEquiv B S hS hX hdec c ⊗ₜ[chartRing B S hS
-              (Z.genericFieldSpace B S hS hX hdec).1 (Z.genericFieldSpace B S hS hX hdec).2
+              (Z.genericFieldSpace B S hS hX hdec).obj (Z.genericFieldSpace B S hS hX hdec).property
               (Z.genericFieldChart B S hS hX hdec)]
             Z.genericFieldGenerator B S hS hX hdec L hL (Z.genericFieldChart B S hS hX hdec)
               (𝟙 (Z.genericFieldChart B S hS hX hdec)) :
-            (meromorphicSectionModule B S hS (Z.genericFieldSpace B S hS hX hdec).1
-              (Z.genericFieldSpace B S hS hX hdec).2
+            (meromorphicSectionModule B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+              (Z.genericFieldSpace B S hS hX hdec).property
               ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
                 (Z.restrictModule B S hS hX L))).obj
                   (op (Z.genericFieldChart B S hS hX hdec))) := by
@@ -281,8 +283,8 @@ theorem PrimeDivisor.existsUnique_pullback_eq_genericFibreGenerator :
           (Z.restrictModule B S hS hX L)
           (Z.pullbacksMeromorphicSections_genericFieldMorphism B S hS hX hdec) σ).eval
           (op (Z.genericFieldChart B S hS hX hdec)) =
-        toMeromorphicSectionValue B S hS (Z.genericFieldSpace B S hS hX hdec).1
-          (Z.genericFieldSpace B S hS hX hdec).2
+        toMeromorphicSectionValue B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+          (Z.genericFieldSpace B S hS hX hdec).property
           ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
             (Z.restrictModule B S hS hX L)) (Z.genericFieldChart B S hS hX hdec)
           (Z.genericFibreGenerator B S hS hX hdec L hL) := by
@@ -334,11 +336,11 @@ theorem PrimeDivisor.isRegularMeromorphicSection_smul
   obtain ⟨b, hb⟩ := (isField_globalMeromorphicFunctions B S hS Z.closed.1 Z.integral
     (Z.hasEtaleLocalProperty_isLocallyNoetherian_subspace B S hS hX hN)).mul_inv_cancel ha
   intro V r r' h
-  have h' : (r * a.1 (op V)) • t.eval (op V) = (r' * a.1 (op V)) • t.eval (op V) := by
+  have h' : (r * a.val (op V)) • t.eval (op V) = (r' * a.val (op V)) • t.eval (op V) := by
     rw [mul_smul, mul_smul]
     exact h
-  have h'' := congrArg (· * b.1 (op V)) (ht V h')
-  have hab : a.1 (op V) * b.1 (op V) = 1 := congrFun (congrArg Subtype.val hb) (op V)
+  have h'' := congrArg (· * b.val (op V)) (ht V h')
+  have hab : a.val (op V) * b.val (op V) = 1 := congrFun (congrArg Subtype.val hb) (op V)
   simpa only [mul_assoc, hab, mul_one] using h''
 
 include hN hL in
@@ -408,14 +410,14 @@ theorem PrimeDivisor.isRegularMeromorphicSection_henselianUnitRestriction
 /-- The pullback of regular functions along the closed point `Spec κ(u) → Spec 𝒪_{U, u}` is the
 residue map, read through the global sections of the two spectra. -/
 theorem PrimeDivisor.chartDiagramPullback_genericFieldToStalk
-    (w : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkChart B S hS hX hdec)) :
+    (w : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property (Z.genericStalkChart B S hS hX hdec)) :
     chartDiagramPullback B S hS (Z.genericFieldToStalk B S hS hX hdec)
         (Z.genericFieldToStalkChartDiagram B S hS hX hdec) w =
       (Scheme.ΓSpecIso (CommRingCat.of (Z.genericResidueField B S hS hX hdec))).inv.hom
         (IsLocalRing.residue _
           ((Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom w)) := by
-  show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+  change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
     (Z.genericFieldToStalkSpec B S hS hX hdec)).op).hom w = _
   rw [Z.toScheme_map_genericFieldToStalkSpec B S hS hX hdec]
   have h : (Scheme.ΓSpecIso (CommRingCat.of (Z.genericResidueField B S hS hX hdec))).hom
@@ -431,16 +433,16 @@ theorem PrimeDivisor.chartDiagramPullback_genericFieldToStalk
 /-- **The image in the fibre of a multiple of `s_ξ`**: for a regular function `w` on
 `Spec 𝒪_{U, u}`, the image of `w · s_ξ` is the residue of `w` times the image of `s_ξ`. -/
 theorem PrimeDivisor.modulePullbackChartValue_smul_genericStalkGenerator
-    (w : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkChart B S hS hX hdec)) :
+    (w : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property (Z.genericStalkChart B S hS hX hdec)) :
     modulePullbackChartValue B S hS (Z.genericFieldToStalk B S hS hX hdec)
         ((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L) _
         (Z.genericFieldPullbackIso B S hS hX hdec L).hom
         (Z.genericFieldToStalkChartDiagram B S hS hX hdec)
         (w • Z.genericStalkGenerator B S hS hX hdec L hL (Z.genericStalkChart B S hS hX hdec)
           (𝟙 (Z.genericStalkChart B S hS hX hdec))) =
-      (show chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).1
-          (Z.genericFieldSpace B S hS hX hdec).2 (Z.genericFieldChart B S hS hX hdec) from
+      (show chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+          (Z.genericFieldSpace B S hS hX hdec).property (Z.genericFieldChart B S hS hX hdec) from
         (Scheme.ΓSpecIso (CommRingCat.of (Z.genericResidueField B S hS hX hdec))).inv.hom
           (IsLocalRing.residue _
             ((Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom w))) •
@@ -460,8 +462,8 @@ function `w` on `Spec 𝒪_{U, u}`, a meromorphic section of `ℒ|_Z` pulls back
 image of `w · s_ξ` in the fibre exactly when it is the section with value `w̄ ∈ κ(u)`, that is
 `θ_Z(w̄) · s_ξ|_Z`. -/
 theorem PrimeDivisor.eq_genericRestrictionOf_residue_iff
-    (w : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkChart B S hS hX hdec))
+    (w : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property (Z.genericStalkChart B S hS hX hdec))
     (σ : MeromorphicSection.{u, u} B S hS Z.subspace.toFunctor Z.closed.1
       (Z.restrictModule B S hS hX L)) :
     σ = Z.genericRestrictionOf B S hS hX hdec hN L hL (IsLocalRing.residue _
@@ -470,8 +472,8 @@ theorem PrimeDivisor.eq_genericRestrictionOf_residue_iff
           (Z.restrictModule B S hS hX L)
           (Z.pullbacksMeromorphicSections_genericFieldMorphism B S hS hX hdec) σ).eval
           (op (Z.genericFieldChart B S hS hX hdec)) =
-        toMeromorphicSectionValue B S hS (Z.genericFieldSpace B S hS hX hdec).1
-          (Z.genericFieldSpace B S hS hX hdec).2
+        toMeromorphicSectionValue B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+          (Z.genericFieldSpace B S hS hX hdec).property
           ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
             (Z.restrictModule B S hS hX L)) (Z.genericFieldChart B S hS hX hdec)
           (modulePullbackChartValue B S hS (Z.genericFieldToStalk B S hS hX hdec)
@@ -500,7 +502,7 @@ theorem PrimeDivisor.henselianUnitRestriction_map
   let := henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
   have := Z.isLocalHom_stalkToGenericHenselianLocalRing B S hS hX hdec
   rw [henselianUnitRestriction, Units.coe_map, RingHom.toMonoidHom_eq_coe,
-    MonoidHom.coe_coe, ← Z.genericResidueFieldEquivHenselian_residue B S hS hX hdec,
+    MonoidHom.coe_ofClass, ← Z.genericResidueFieldEquivHenselian_residue B S hS hX hdec,
     RingEquiv.symm_apply_apply]
 
 end AlgebraicGeometry.Space

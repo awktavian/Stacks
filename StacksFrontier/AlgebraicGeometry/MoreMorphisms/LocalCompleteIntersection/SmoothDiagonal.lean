@@ -47,12 +47,9 @@ on `X ×_Y X` that realizes the tensor product is the range of
 restricts to `pullback.diagonal (f.resLE U V _)`; the sections there are identified with
 `Γ(X, V) ⊗_{Γ(Y, U)} Γ(X, V)` by comparing two pushout squares of rings, and under that
 identification the map on sections of the diagonal is the multiplication map. Perfectness of
-the latter is then transported from `AlgebraicGeometry.Perfect.perfect_appLE` along that ring
-equivalence, using that an isomorphism is a flat base change
-(`RingHom.isPerfectRingMap_of_isPushout_of_flat`).
-
-The derived categories of modules come from `HasDerivedCategory.standard`, which is only ever a
-local instance, so it is re-declared here.
+the latter is then the chart property of the perfect diagonal (Mathlib's
+`AlgebraicGeometry.HasRingHomProperty.appLE`) transported along that ring equivalence, since
+perfectness of ring maps respects isomorphisms (`RingHom.Perfect.propertyIsLocal`).
 
 ## References
 
@@ -70,46 +67,11 @@ local instance, so it is re-declared here.
 open CategoryTheory CategoryTheory.Limits StacksDraft.TorAmplitude
 open scoped TensorProduct
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u
 
 open Stacks.AlgebraicGeometry.RegularIdealSheaf
 
 namespace AlgebraicGeometry
-
-/-- Perfectness of a ring map is read off the source only up to isomorphism: if `g : A' →+* B`
-becomes `f : A →+* B` after precomposition with a ring isomorphism `e : A ≃+* A'` and `f` is
-perfect, then so is `g`.
-
-An isomorphism is flat and makes `B` the pushout of `A → B` along `A → A'`, so this is the
-base-change statement `RingHom.isPerfectRingMap_of_isPushout_of_flat`, the algebra content of
-Stacks 0688. -/
-private theorem isPerfectRingMap_of_ringEquiv_source {A A' B : Type u} [CommRing A]
-    [CommRing A'] [CommRing B] (f : A →+* B) (g : A' →+* B) (e : A ≃+* A')
-    (hcomp : g.comp e.toRingHom = f)
-    (h : ∀ D : CertifiedDerivedTensoring.{u, u} A,
-      letI := f.toAlgebra
-      RingHom.IsPerfectRingMap A B D.tensor D.comparison D.isLeftDerived) :
-    letI := g.toAlgebra
-    ∀ D : CertifiedDerivedTensoring.{u, u} A',
-      RingHom.IsPerfectRingMap A' B D.tensor D.comparison D.isLeftDerived := by
-  let : Algebra A A' := e.toRingHom.toAlgebra
-  let : Algebra A B := f.toAlgebra
-  let : Algebra A' B := g.toAlgebra
-  have : IsScalarTower A A' B := IsScalarTower.of_algebraMap_eq' hcomp.symm
-  have : IsScalarTower A B B := IsScalarTower.of_algebraMap_eq' (by simp)
-  have hcat : IsPushout (CommRingCat.ofHom e.toRingHom) (CommRingCat.ofHom f)
-      (CommRingCat.ofHom g) (𝟙 (CommRingCat.of B)) := by
-    have : IsIso (CommRingCat.ofHom e.toRingHom) :=
-      (ConcreteCategory.isIso_iff_bijective _).2 e.bijective
-    refine IsPushout.of_horiz_isIso ⟨?_⟩
-    ext x
-    exact congrArg (fun φ : A →+* B => φ x) hcomp
-  have : Algebra.IsPushout A A' B B := CommRingCat.isPushout_iff_isPushout.mp hcat
-  have : Module.Flat A A' :=
-    RingHom.flat_algebraMap_iff.mp (RingHom.Flat.of_bijective e.bijective)
-  exact RingHom.isPerfectRingMap_of_isPushout_of_flat h
 
 /-- The affine-chart form of the interesting implication of Stacks 0FDP: for `f` flat with
 perfect diagonal, the map on sections over a compatible pair of affine opens is smooth.
@@ -146,10 +108,10 @@ private theorem smooth_appLE_of_flat_of_perfect_diagonal {X Y : Scheme.{u}} (f :
   let d : V.toScheme ⟶ P := pullback.diagonal fV
   have hdq : d ≫ q = V.ι ≫ pullback.diagonal f := by
     apply pullback.hom_ext <;>
-      simp [d, q, pullback.map, pullback.lift_fst, pullback.lift_snd, Category.assoc]
+      simp [d, q, pullback.map, Category.assoc]
   have hdelta : V ≤ (pullback.diagonal f) ⁻¹ᵁ W := by
     intro x hx
-    show pullback.diagonal f (V.ι ⟨x, hx⟩) ∈ Set.range q
+    change pullback.diagonal f (V.ι ⟨x, hx⟩) ∈ Set.range q
     refine ⟨d ⟨x, hx⟩, ?_⟩
     have he := congrArg (fun k : V.toScheme ⟶ Q => k ⟨x, hx⟩) hdq
     change q (d ⟨x, hx⟩) = pullback.diagonal f (V.ι ⟨x, hx⟩) at he
@@ -170,10 +132,10 @@ private theorem smooth_appLE_of_flat_of_perfect_diagonal {X Y : Scheme.{u}} (f :
     apply IsPushout.of_iso hpo₀ U.topIso V.topIso V.topIso (Iso.refl _)
     · exact (arrowResLEAppIso f U V hVU).hom.w.symm
     · exact (arrowResLEAppIso f U V hVU).hom.w.symm
-    · show (pullback.fst fV fV).appTop =
+    · change (pullback.fst fV fV).appTop =
         V.topIso.hom ≫ V.topIso.inv ≫ (pullback.fst fV fV).appTop
       exact (Iso.hom_inv_id_assoc V.topIso _).symm
-    · show (pullback.snd fV fV).appTop =
+    · change (pullback.snd fV fV).appTop =
         V.topIso.hom ≫ V.topIso.inv ≫ (pullback.snd fV fV).appTop
       exact (Iso.hom_inv_id_assoc V.topIso _).symm
   have hα : α = CommRingCat.ofHom (algebraMap A B) := by
@@ -213,7 +175,7 @@ private theorem smooth_appLE_of_flat_of_perfect_diagonal {X Y : Scheme.{u}} (f :
   have hretract (p : P ⟶ V.toScheme) (hp : d ≫ p = 𝟙 V.toScheme) :
       dRing.comp (V.topIso.inv ≫ p.appTop).hom = RingHom.id B := by
     have hcat : (V.topIso.inv ≫ p.appTop) ≫ (d.appTop ≫ V.topIso.hom) = 𝟙 B := by
-      show V.topIso.inv ≫ (p.appTop ≫ d.appTop) ≫ V.topIso.hom = 𝟙 B
+      change V.topIso.inv ≫ (p.appTop ≫ d.appTop) ≫ V.topIso.hom = 𝟙 B
       rw [← Scheme.Hom.comp_appTop d p, hp, Scheme.Hom.id_appTop]
       simp only [Category.id_comp]
       exact Iso.inv_hom_id V.topIso
@@ -267,11 +229,11 @@ private theorem smooth_appLE_of_flat_of_perfect_diagonal {X Y : Scheme.{u}} (f :
     have hmul' : μ.comp ePush.symm.toRingHom = dRing := by
       rw [hmul]
       simp [dRing, RingHom.comp_assoc]
-    show (μ.comp ePush.symm.toRingHom).comp eOpen.toRingHom =
+    change (μ.comp ePush.symm.toRingHom).comp eOpen.toRingHom =
       ((pullback.diagonal f).appLE W V hdelta).hom
     rw [hmul']
     have heOpen : eOpen.toRingHom = (W.topIso.symm.hom ≫ qW.appTop).hom := by
-      show (qW.appTop).hom.comp (W.topIso.symm.hom).hom =
+      change (qW.appTop).hom.comp (W.topIso.symm.hom).hom =
         (W.topIso.symm.hom ≫ qW.appTop).hom
       exact (CommRingCat.hom_comp W.topIso.symm.hom qW.appTop).symm
     rw [heOpen]
@@ -283,24 +245,19 @@ private theorem smooth_appLE_of_flat_of_perfect_diagonal {X Y : Scheme.{u}} (f :
           congr 1
       _ = ((pullback.diagonal f).appLE W V hdelta).hom :=
         congrArg CommRingCat.Hom.hom hdiagOpen
-  have hperfect : ∀ D : CertifiedDerivedTensoring.{u, u} Γ(Q, W),
-      let := ((pullback.diagonal f).appLE W V hdelta).hom.toAlgebra
-      RingHom.IsPerfectRingMap Γ(Q, W) B D.tensor D.comparison D.isLeftDerived := by
-    intro D
-    let : Algebra Γ(Q, W) B := ((pullback.diagonal f).appLE W V hdelta).hom.toAlgebra
-    exact hperf.perfect_appLE V hV W hW hdelta D
   have : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   have : IsNoetherianRing B := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
   have : Algebra.FiniteType A B :=
     RingHom.finiteType_algebraMap.mp (f.finiteType_appLE hU hV hVU)
   let : Module.Flat A B :=
     RingHom.flat_algebraMap_iff.mp (hflat.flat_appLE hU hV hVU)
-  have hperfμ := isPerfectRingMap_of_ringEquiv_source
-    ((pullback.diagonal f).appLE W V hdelta).hom μ e hdiag hperfect
-  have hs : Algebra.Smooth A B :=
-    StacksDraft.Smooth.smooth_of_flat_of_isPerfect_diagonal A B
-      (canonicalCertifiedDerivedTensoring _) (hperfμ _)
-  exact RingHom.smooth_algebraMap.mpr hs
+  have hperfμ : μ.Perfect := by
+    have := RingHom.Perfect.propertyIsLocal.respectsIso.2 _ e.symm
+      (HasRingHomProperty.appLE @Perfect (pullback.diagonal f) hperf ⟨W, hW⟩ ⟨V, hV⟩ hdelta)
+    rwa [← hdiag, RingHom.comp_assoc, RingEquiv.toRingHom_comp_symm_toRingHom,
+      RingHom.comp_id] at this
+  exact RingHom.smooth_algebraMap.mpr
+    (StacksDraft.Smooth.smooth_of_flat_of_isPerfect_diagonal A B hperfμ)
 
 /-- **Stacks 0FDP, the implication (4) ⇒ (1).** A morphism of finite type between locally
 Noetherian schemes which is flat and whose diagonal is perfect is smooth.

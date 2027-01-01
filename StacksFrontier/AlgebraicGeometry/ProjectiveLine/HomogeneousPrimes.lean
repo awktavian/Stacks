@@ -239,7 +239,7 @@ theorem le_span_singleton_of_forall_isHomogeneous {p : Ideal (MvPolynomial (Fin 
   rw [Ideal.mem_span_singleton, ← DirectSum.sum_support_decompose (grading k) x]
   refine Finset.dvd_sum fun i _ => ?_
   exact H i _ ((MvPolynomial.mem_homogeneousSubmodule _ _).mp
-    (DirectSum.decompose (grading k) x i).2) (hp i hx)
+    (DirectSum.decompose (grading k) x i).property) (hp i hx)
 
 /-- **A Bézout identity lifts to a power of `T₁`**: if the dehomogenizations of two forms `f` and
 `g` generate the unit ideal of `k[X]`, then some positive power of `T₁` lies in `(f, g)`. This is
@@ -366,7 +366,7 @@ theorem dvd_X_one_iff_X_one_dvd {d : ℕ} {f : MvPolynomial (Fin 2) k} (hf : f.I
     (hirr : Irreducible f) : f ∣ MvPolynomial.X 1 ↔ MvPolynomial.X (1 : Fin 2) ∣ f := by
   refine ⟨X_one_dvd_of_dvd_X_one hf hirr, fun hdvd => ?_⟩
   obtain ⟨w, hw⟩ := hdvd
-  obtain ⟨u, hu⟩ := (hirr.isUnit_or_isUnit hw).resolve_left MvPolynomial.X_prime.not_isUnit
+  obtain ⟨u, hu⟩ := (hirr.isUnit_or_isUnit hw).resolve_left MvPolynomial.prime_X.not_isUnit
   exact ⟨(↑u⁻¹ : MvPolynomial (Fin 2) k), by rw [hw, ← hu, mul_assoc, Units.mul_inv, mul_one]⟩
 
 /-- Dehomogenizing a form that `T₁` does not divide keeps its degree. -/
@@ -483,7 +483,7 @@ theorem exists_irreducible_eq_span {p : Ideal (MvPolynomial (Fin 2) k)} (hprime 
         exact Finset.sum_eq_zero fun i _ => not_not.mp fun h => hcon ⟨i, h⟩
       obtain ⟨F, hFirr, hFp⟩ := exists_irreducible_homogenize_mem hprime h1
         ((MvPolynomial.mem_homogeneousSubmodule _ _).mp
-          (DirectSum.decompose (grading k) x i).2) (hhom i hxp) hi
+          (DirectSum.decompose (grading k) x i).property) (hhom i hxp) hi
       refine ⟨F.natDegree, F.homogenize F.natDegree,
         Polynomial.isHomogeneous_homogenize (n := F.natDegree) F, le_antisymm ?_ ?_, ?_⟩
       · refine le_span_singleton_of_forall_isHomogeneous hhom fun n g hg hgp => ?_

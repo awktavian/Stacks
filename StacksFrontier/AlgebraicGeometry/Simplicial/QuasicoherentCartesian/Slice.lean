@@ -72,7 +72,7 @@ namespace SheafOfModules
 final object. -/
 theorem coversTop_hasGlobalPresentation {D : Type*} [Category* D] {K : GrothendieckTopology D}
     {R : Sheaf K RingCat.{u}} (F : SheafOfModules.{u} R) (hF : F.IsQuasicoherentOnSite) :
-    K.CoversTop fun i : {Z : D // (F.over Z).HasGlobalPresentation} => i.1 := by
+    K.CoversTop fun i : {Z : D // (F.over Z).HasGlobalPresentation} => i.val := by
   intro X
   obtain ⟨I, V, f, hsieve, hpres⟩ := hF.locally_hasGlobalPresentation X
   refine K.superset_covering ?_ hsieve

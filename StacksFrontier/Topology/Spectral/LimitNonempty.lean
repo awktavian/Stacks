@@ -170,6 +170,6 @@ theorem nonempty_limitSet [IsCofiltered I] (hX_ne : ∀ i, Nonempty (F.obj i)) :
   (nonempty_limitSet_inter_of_isClosed_constructible hF (fun _ ↦ Set.univ)
     (fun i ↦ ⟨(hX_ne i).some, Set.mem_univ _⟩)
     (fun i ↦ @isClosed_univ (F.obj i) (constructibleTopology (F.obj i)))
-    fun {_ _} _ ↦ Set.subset_univ _).mono fun _ hx ↦ hx.1
+    fun {_ _} _ ↦ Set.subset_univ _).mono (Set.sep_subset _ _)
 
 end SpectralLimits

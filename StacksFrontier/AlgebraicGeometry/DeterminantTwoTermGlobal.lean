@@ -184,11 +184,12 @@ theorem determinantFunctor_obj (L : PerfectTwoTermAmplitude X) :
 matched by the comparisons of the glueing datum. -/
 theorem isMatched_chartDeltaSection {L : PerfectTwoTermAmplitude X} (hL : IsRankZeroOn L) :
     ∀ {V W : X.affineOpens} (h : V ≤ W),
-      localAppFun ((chartComparison L).comp h).hom (V.1 : X.Opens) le_rfl
+      localAppFun ((chartComparison L).comp h).hom (V.val : X.Opens) le_rfl
           (chartDeltaSection hL V) =
         ((Scheme.Modules.pushforward (AffineOpensGlue.chart X W)).obj
             ((chartComparison L).mod W)).val.map
-          (homOfLE (show (V.1 : X.Opens) ≤ (W.1 : X.Opens) from h)).op (chartDeltaSection hL W) :=
+          (homOfLE
+              (show (V.val : X.Opens) ≤ (W.val : X.Opens) from h)).op (chartDeltaSection hL W) :=
   fun h => localAppFun_chartDetComp_chartDeltaSection hL h
 
 /-- The canonical global section `δ(L)` of the determinant of a rank-zero perfect object of
@@ -206,7 +207,7 @@ def determinantSection {L : PerfectTwoTermAmplitude X} (hL : IsRankZeroOn L) :
 Algebra, Section 0FJI there.** -/
 theorem determinantSection_chartSec {L : PerfectTwoTermAmplitude X} (hL : IsRankZeroOn L)
     (V : X.affineOpens) :
-    (chartComparison L).chartSec V (V.1 : X.Opens)
+    (chartComparison L).chartSec V (V.val : X.Opens)
         ((chartComparison L).glued.val.map (homOfLE le_top).op (determinantSection hL)) =
       chartDeltaSection hL V :=
   ((chartComparison L).exists_section (chartDeltaSection hL)
@@ -234,8 +235,8 @@ def determinantChartPresentationIso (L : PerfectTwoTermAmplitude X) (V : X.affin
     letI := P.projective 0
     Scheme.Modules.restrict ((determinantFunctor X).obj ⟨L⟩).of.obj
         (AffineOpensGlue.chart X V) ≅
-      (Scheme.Modules.pullback V.2.isoSpec.hom).obj
-        (tilde (ModuleCat.of Γ(X, (V.1 : X.Opens))
+      (Scheme.Modules.pullback V.property.isoSpec.hom).obj
+        (tilde (ModuleCat.of Γ(X, (V.val : X.Opens))
           (TwoTermComplex.determinantLine (P.complex.d (-1) 0).hom))) :=
   letI := P.finite (-1)
   letI := P.projective (-1)

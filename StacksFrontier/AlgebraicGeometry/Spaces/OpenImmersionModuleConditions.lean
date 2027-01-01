@@ -63,9 +63,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 is a quasi-coherent `𝒪_Y`-module flat over `T` along `g : Y ⟶ T` and `f : X ⟶ Y` is flat, then
 `f^*G` is flat over `T` along `f ≫ g`.  The statement is pointwise on geometric points. -/
 theorem isFlatOver_comp_modulePullback_of_isFlat (f : X ⟶ Y) (g : Y ⟶ T)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hqc : G.IsQuasicoherentOnSite)
-    (hf : IsFlat B S hS f.hom) (hG : IsFlatOver B S hS Y.2 g.hom G) :
-    IsFlatOver B S hS X.2 (f ≫ g).hom ((modulePullback B S hS f).obj G) := by
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hqc : G.IsQuasicoherentOnSite)
+    (hf : IsFlat B S hS f.hom) (hG : IsFlatOver B S hS Y.property g.hom G) :
+    IsFlatOver B S hS X.property (f ≫ g).hom ((modulePullback B S hS f).obj G) := by
   have := hqc
   have : ((modulePullback B S hS f).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hqc
@@ -87,35 +87,37 @@ through the open immersion `j`; so `W` is proper over `T`, and the reduced induc
 theorem hasProperSupport_modulePullback_of_isOpenImmersion (j : X ⟶ Y)
     (hj : IsOpenImmersion B S hS j.hom) (p : Y ⟶ T) (q : X ⟶ T) (hq : j ≫ p = q)
     (hp : IsLocallyOfFiniteType B S hS p.hom) (hq' : IsLocallyOfFiniteType B S hS q.hom)
-    (Q : Modules.{u, u} B S hS Y.1 Y.2)
-    (hQ : HasProperSupport B S hS Y.2 T.2 p.hom hp ((SheafOfModules.toSheaf _).obj Q))
-    (hsub : supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj Q) ⊆
-      Set.range (pointsMap B S hS X.1 j.hom)) :
-    HasProperSupport B S hS X.2 T.2 q.hom hq'
+    (Q : Modules.{u, u} B S hS Y.obj Y.property)
+    (hQ : HasProperSupport B S hS Y.property T.property p.hom hp ((SheafOfModules.toSheaf _).obj Q))
+    (hsub : supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj Q) ⊆
+      Set.range (pointsMap B S hS X.obj j.hom)) :
+    HasProperSupport B S hS X.property T.property q.hom hq'
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS j).obj Q)) := by
   have hcomm : j.hom ≫ p.hom = q.hom := by rw [← hq]; rfl
   obtain ⟨hZ, hproper⟩ := hQ
-  set Z := supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj Q) with hZdef
+  set Z := supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj Q) with hZdef
   have hje : IsEtale B S hS j.hom := isEtale_of_isOpenImmersion B S hS hj
-  have hsupp : supportOfSheaf B S hS X.1
+  have hsupp : supportOfSheaf B S hS X.obj
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS j).obj Q)) =
-        pointsMap B S hS X.1 j.hom ⁻¹' Z :=
+        pointsMap B S hS X.obj j.hom ⁻¹' Z :=
     supportOfSheaf_modulePullback_of_isEtale B S hS j hje Q
-  have hZ' : IsClosed (pointsMap B S hS X.1 j.hom ⁻¹' Z) :=
-    isClosed_preimage_pointsMap B S hS X.2 Y.2 j.hom hZ
+  have hZ' : IsClosed (pointsMap B S hS X.obj j.hom ⁻¹' Z) :=
+    isClosed_preimage_pointsMap B S hS X.property Y.property j.hom hZ
   unfold HasProperSupport
   rw [hsupp]
   refine ⟨hZ', ?_⟩
-  set R := reducedClosedSubspace B S hS Y.1 Y.2 Z hZ with hRdef
+  set R := reducedClosedSubspace B S hS Y.obj Y.property Z hZ with hRdef
   have hRalg : IsAlgebraicSpace B S hS R.toFunctor :=
-    isAlgebraicSpace_reducedClosedSubspace B S hS Y.1 Y.2 Z hZ
+    isAlgebraicSpace_reducedClosedSubspace B S hS Y.obj Y.property Z hZ
   -- the reduced induced subspace on `Z` factors through the open immersion
-  obtain ⟨l, hl⟩ := (factorsThrough_isOpenImmersion_iff_points B S hS X.2 Y.2 hRalg j.hom hj
+  obtain ⟨l, hl⟩ := (factorsThrough_isOpenImmersion_iff_points B S hS X.property Y.property
+      hRalg j.hom hj
     R.ι).2 (by rw [hRdef, range_pointsMap_ι_reducedClosedSubspace]; exact hsub)
   set W := R.preimage j.hom with hWdef
   have hsq : IsPullback (R.fromPreimage j.hom) W.ι R.ι j.hom := Subfunctor.isPullback_preimage _ R
   have hWalg : IsAlgebraicSpace B S hS W.toFunctor :=
-    isAlgebraicSpace_of_isPullback hRalg X.2 Y.2.isSheaf Y.2.diagonal_representable hsq
+    isAlgebraicSpace_of_isPullback hRalg X.property Y.property.isSheaf
+      Y.property.diagonal_representable hsq
   have _ : Mono j.hom := mono_of_presheaf_isOpenImmersion hj
   -- the inverse image maps isomorphically onto the reduced induced subspace
   have hiso : IsIso (R.fromPreimage j.hom) := by
@@ -125,24 +127,26 @@ theorem hasProperSupport_modulePullback_of_isOpenImmersion (j : X ⟶ Y)
     · rw [Category.assoc, hsq.lift_snd, Category.id_comp, ← cancel_mono j.hom, Category.assoc,
         hl, hsq.w]
   have hWproper : IsProper B S hS (W.ι ≫ q.hom) := by
-    have h := isProper_comp B S hS hWalg hRalg T.2 (R.fromPreimage j.hom) (R.ι ≫ p.hom)
+    have h := isProper_comp B S hS hWalg hRalg T.property (R.fromPreimage j.hom) (R.ι ≫ p.hom)
       (isProper_of_isIso B S hS _) hproper
     rwa [← Category.assoc, hsq.w, Category.assoc, hcomm] at h
   -- the reduced induced subspace on `Z'` factors through the inverse image
-  set R' := reducedClosedSubspace B S hS X.1 X.2 (pointsMap B S hS X.1 j.hom ⁻¹' Z) hZ'
+  set R' := reducedClosedSubspace B S hS X.obj X.property (pointsMap B S hS X.obj j.hom ⁻¹' Z) hZ'
   have hR'alg : IsAlgebraicSpace B S hS R'.toFunctor :=
-    isAlgebraicSpace_reducedClosedSubspace B S hS X.1 X.2 _ hZ'
-  obtain ⟨m, hm⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS Y.2 hR'alg R
-    (isClosedSubspace_reducedClosedSubspace B S hS Y.1 Y.2 Z hZ)
-    (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.1 X.2 _ hZ')
+    isAlgebraicSpace_reducedClosedSubspace B S hS X.obj X.property _ hZ'
+  obtain ⟨m, hm⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS
+      Y.property hR'alg R
+    (isClosedSubspace_reducedClosedSubspace B S hS Y.obj Y.property Z hZ)
+    (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.obj X.property _ hZ')
     (R'.ι ≫ j.hom)).2 (by
       rintro _ ⟨x, rfl⟩
       rw [hRdef, range_pointsMap_ι_reducedClosedSubspace, pointsMap_comp_apply]
-      have hx : pointsMap B S hS R'.toFunctor R'.ι x ∈ pointsMap B S hS X.1 j.hom ⁻¹' Z := by
-        rw [← range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 _ hZ']
+      have hx : pointsMap B S hS R'.toFunctor R'.ι x ∈ pointsMap B S hS X.obj j.hom ⁻¹' Z := by
+        rw [← range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property _ hZ']
         exact ⟨x, rfl⟩
       exact hx)
-  exact isProperOver_of_isProper_ι_comp B S hS X.2 T.2 q.hom hq' _ hZ' W hWalg hWproper
+  exact isProperOver_of_isProper_ι_comp B S hS X.property T.property q.hom hq' _ hZ' W hWalg
+    hWproper
     (hsq.lift m R'.ι hm) (hsq.lift_snd _ _ _)
 
 /-- **The direct image along an open immersion of a module with proper support is supported in
@@ -154,15 +158,17 @@ by Stacks 0CZG, and the support of `j_*Q'` lies in that image, by
 theorem supportOfSheaf_modulePushforward_subset_range_of_hasProperSupport (j : X ⟶ Y)
     (p : Y ⟶ T) (q : X ⟶ T) (hq : j ≫ p = q)
     (hp : IsLocallyOfFiniteType B S hS p.hom) (hq' : IsLocallyOfFiniteType B S hS q.hom)
-    (hsep : IsSeparated B S hS p.hom) (Q' : Modules.{u, u} B S hS X.1 X.2)
-    (hQ' : HasProperSupport B S hS X.2 T.2 q.hom hq' ((SheafOfModules.toSheaf _).obj Q')) :
-    supportOfSheaf B S hS Y.1
+    (hsep : IsSeparated B S hS p.hom) (Q' : Modules.{u, u} B S hS X.obj X.property)
+    (hQ' : HasProperSupport B S hS X.property T.property q.hom hq'
+        ((SheafOfModules.toSheaf _).obj Q')) :
+    supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS j).obj Q')) ⊆
-      Set.range (pointsMap B S hS X.1 j.hom) := by
+      Set.range (pointsMap B S hS X.obj j.hom) := by
   have hcomm : j.hom ≫ p.hom = q.hom := by rw [← hq]; rfl
   obtain ⟨hcl, hproper⟩ := hQ'
   exact supportOfSheaf_modulePushforward_subset_range_of_isClosed_image B S hS j Q'
-    (isClosed_image_of_isProperOver B S hS X.2 Y.2 T.2 j.hom q.hom p.hom hcomm hq' hp hsep _ hcl
+    (isClosed_image_of_isProperOver B S hS X.property Y.property T.property j.hom q.hom p.hom hcomm
+        hq' hp hsep _ hcl
       hproper)
 
 end AlgebraicGeometry.Space

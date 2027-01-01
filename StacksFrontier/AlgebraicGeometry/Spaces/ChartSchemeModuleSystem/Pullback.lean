@@ -72,8 +72,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 square `g : W ⟶ V` of `a : X' ⟶ X`, the restriction of `a^*(glue 𝓜)` to the small étale site of
 the represented space of `W` is the module attached through Stacks 03DX (2) to `g^*(M V)`. -/
 def chartModuleRestrictionModulePullbackGlueIso {X' : AlgebraicSpaces B S hS} (a : X' ⟶ X)
-    (W : SmallEtale B S hS X'.1) (V : SmallEtale B S hS X.1)
-    (g : (SmallEtale.toOver B S hS X'.1).obj W ⟶ (SmallEtale.toOver B S hS X.1).obj V)
+    (W : SmallEtale B S hS X'.obj) (V : SmallEtale B S hS X.obj)
+    (g : (SmallEtale.toOver B S hS X'.obj).obj W ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
     (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom) :
     (chartModuleRestriction B S hS X' W).obj ((modulePullback B S hS a).obj 𝓜.glue) ≅
       ((representedQuasicoherentSchemeEquivalence B S hS
@@ -95,10 +95,10 @@ def chartModuleRestrictionModulePullbackGlueIso {X' : AlgebraicSpaces B S hS} (a
 `W` is the pullback `g^*(M V)` of the chart module of `V` along the morphism of schemes
 underlying `g`. -/
 def restrictToChartSchemeModulePullbackGlueIso {X' : AlgebraicSpaces B S hS} (a : X' ⟶ X)
-    (W : SmallEtale B S hS X'.1) (V : SmallEtale B S hS X.1)
-    (g : (SmallEtale.toOver B S hS X'.1).obj W ⟶ (SmallEtale.toOver B S hS X.1).obj V)
+    (W : SmallEtale B S hS X'.obj) (V : SmallEtale B S hS X.obj)
+    (g : (SmallEtale.toOver B S hS X'.obj).obj W ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
     (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom) :
-    restrictToChartScheme B S hS X'.1 X'.2 ((modulePullback B S hS a).obj 𝓜.glue) W ≅
+    restrictToChartScheme B S hS X'.obj X'.property ((modulePullback B S hS a).obj 𝓜.glue) W ≅
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map g)).obj (𝓜.M V) :=
   restrictToChartSchemeIsoRestrictModule B S hS X' _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS a _
@@ -115,8 +115,8 @@ def restrictToChartSchemeModulePullbackGlueIso {X' : AlgebraicSpaces B S hS} (a 
 base and a morphism `p : yoneda.obj T ⟶ X` which factors as `yoneda.map g ≫ V.hom` through an
 étale chart `V` of `X`, the base change `AlgebraicGeometry.Space.baseChangeModule` of the glued
 module along `p` is `g^*(M V)`. -/
-def baseChangeModuleGlueIso (T : BigFppfOver B S hS) (p : yoneda.obj T ⟶ X.1)
-    (V : SmallEtale B S hS X.1) (g : T ⟶ (SmallEtale.toOver B S hS X.1).obj V)
+def baseChangeModuleGlueIso (T : BigFppfOver B S hS) (p : yoneda.obj T ⟶ X.obj)
+    (V : SmallEtale B S hS X.obj) (g : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
     (hg : yoneda.map g ≫ V.obj.hom = p) :
     baseChangeModule B S hS 𝓜.glue T p ≅
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map g)).obj (𝓜.M V) :=
@@ -129,9 +129,9 @@ identity chart of a system on the scheme.**  If `𝓜'` is a chart-scheme module
 algebraic space represented by `T` and `c` identifies `g^*(M V)` with its value at the identity
 chart of `T`, for a factorization `p = yoneda.map g ≫ V.hom`, then the base change of the glued
 module along `p` is `𝓜'.M (idEtaleChart T)`. -/
-def baseChangeModuleGlueIsoOfChartSquare (T : BigFppfOver B S hS) (p : yoneda.obj T ⟶ X.1)
+def baseChangeModuleGlueIsoOfChartSquare (T : BigFppfOver B S hS) (p : yoneda.obj T ⟶ X.obj)
     (𝓜' : ChartSchemeModuleSystem B S hS (schemeSpace T))
-    (V : SmallEtale B S hS X.1) (g : T ⟶ (SmallEtale.toOver B S hS X.1).obj V)
+    (V : SmallEtale B S hS X.obj) (g : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
     (hg : yoneda.map g ≫ V.obj.hom = p)
     (c : (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map g)).obj (𝓜.M V) ≅
       𝓜'.M (idEtaleChart B S hS T)) :
@@ -145,11 +145,11 @@ def baseChangeModuleGlueIsoOfChartSquare (T : BigFppfOver B S hS) (p : yoneda.ob
 with `yoneda.map g ≫ V.hom = W.hom ≫ a.hom`. -/
 structure ChartSquare {X' : AlgebraicSpaces B S hS} (a : X' ⟶ X) where
   /-- the chart of the source -/
-  W : SmallEtale B S hS X'.1
+  W : SmallEtale B S hS X'.obj
   /-- the chart of the target -/
-  V : SmallEtale B S hS X.1
+  V : SmallEtale B S hS X.obj
   /-- the morphism of the underlying objects of the big fppf site -/
-  g : (SmallEtale.toOver B S hS X'.1).obj W ⟶ (SmallEtale.toOver B S hS X.1).obj V
+  g : (SmallEtale.toOver B S hS X'.obj).obj W ⟶ (SmallEtale.toOver B S hS X.obj).obj V
   /-- the square commutes over `a` -/
   w : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom
 
@@ -159,21 +159,21 @@ variable {X' : AlgebraicSpaces B S hS} {a : X' ⟶ X}
 
 /-- A chart square followed by a morphism of charts of the target. -/
 @[simps]
-def postcomp (q : ChartSquare a) {V₀ : SmallEtale B S hS X.1} (k : q.V ⟶ V₀) :
+def postcomp (q : ChartSquare a) {V₀ : SmallEtale B S hS X.obj} (k : q.V ⟶ V₀) :
     ChartSquare a where
   W := q.W
   V := V₀
-  g := q.g ≫ (SmallEtale.toOver B S hS X.1).map k
+  g := q.g ≫ (SmallEtale.toOver B S hS X.obj).map k
   w := by
     rw [Functor.map_comp, Category.assoc, yoneda_map_toOver_map_comp_hom, q.w]
 
 /-- A chart square preceded by a morphism of charts of the source. -/
 @[simps]
-def precomp (q : ChartSquare a) {W₁ : SmallEtale B S hS X'.1} (l : W₁ ⟶ q.W) :
+def precomp (q : ChartSquare a) {W₁ : SmallEtale B S hS X'.obj} (l : W₁ ⟶ q.W) :
     ChartSquare a where
   W := W₁
   V := q.V
-  g := (SmallEtale.toOver B S hS X'.1).map l ≫ q.g
+  g := (SmallEtale.toOver B S hS X'.obj).map l ≫ q.g
   w := by
     rw [Functor.map_comp, Category.assoc, q.w, ← Category.assoc,
       yoneda_map_toOver_map_comp_hom]
@@ -188,7 +188,7 @@ def ComparisonCompatTarget {X' : AlgebraicSpaces B S hS} {a : X' ⟶ X}
     (c : ∀ q : ChartSquare a,
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map q.g)).obj (𝓜.M q.V) ≅
         𝓜'.M q.W) : Prop :=
-  ∀ (q : ChartSquare a) {V₀ : SmallEtale B S hS X.1} (k : q.V ⟶ V₀),
+  ∀ (q : ChartSquare a) {V₀ : SmallEtale B S hS X.obj} (k : q.V ⟶ V₀),
     (c (q.postcomp k)).hom =
       (Scheme.Modules.pullbackComp ((BigFppfOver.toScheme B S hS).map q.g)
           (chartSchemeMap k)).inv.app (𝓜.M V₀) ≫
@@ -203,7 +203,7 @@ def ComparisonCompatSource {X' : AlgebraicSpaces B S hS} {a : X' ⟶ X}
     (c : ∀ q : ChartSquare a,
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map q.g)).obj (𝓜.M q.V) ≅
         𝓜'.M q.W) : Prop :=
-  ∀ (q : ChartSquare a) {W₁ : SmallEtale B S hS X'.1} (l : W₁ ⟶ q.W),
+  ∀ (q : ChartSquare a) {W₁ : SmallEtale B S hS X'.obj} (l : W₁ ⟶ q.W),
     (c (q.precomp l)).hom =
       (Scheme.Modules.pullbackComp (chartSchemeMap l)
           ((BigFppfOver.toScheme B S hS).map q.g)).inv.app (𝓜.M q.V) ≫
@@ -217,8 +217,8 @@ def restrictToChartSchemeModulePullbackGlueIsoOfComparison {X' : AlgebraicSpaces
     {a : X' ⟶ X} (𝓜' : ChartSchemeModuleSystem B S hS X') (q : ChartSquare a)
     (c : (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map q.g)).obj (𝓜.M q.V) ≅
       𝓜'.M q.W) :
-    restrictToChartScheme B S hS X'.1 X'.2 ((modulePullback B S hS a).obj 𝓜.glue) q.W ≅
-      restrictToChartScheme B S hS X'.1 X'.2 𝓜'.glue q.W :=
+    restrictToChartScheme B S hS X'.obj X'.property ((modulePullback B S hS a).obj 𝓜.glue) q.W ≅
+      restrictToChartScheme B S hS X'.obj X'.property 𝓜'.glue q.W :=
   𝓜.restrictToChartSchemeModulePullbackGlueIso a q.W q.V q.g q.w ≪≫ c ≪≫
     (𝓜'.restrictToChartSchemeGlueIso q.W).symm
 

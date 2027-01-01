@@ -144,7 +144,7 @@ neighbourhood of its image. -/
 theorem iSup_affineOpens_le_preimage_affineOpens_eq_top {Z U : SmallEtale B S hS F}
     (c : Z ⟶ U) :
     ⨆ p : {p : (chartScheme Z).affineOpens × (chartScheme U).affineOpens //
-        p.1.1 ≤ chartSchemeMap c ⁻¹ᵁ p.2.1}, (p.1.1.1 : (chartScheme Z).Opens) = ⊤ := by
+        p.1.val ≤ chartSchemeMap c ⁻¹ᵁ p.2.val}, (p.val.1.val : (chartScheme Z).Opens) = ⊤ := by
   refine eq_top_iff.2 fun z _ => ?_
   obtain ⟨O, hO, hzO, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.1
     (chartScheme U).isBasis_affineOpens (TopologicalSpace.Opens.mem_top (chartSchemeMap c z))
@@ -171,26 +171,26 @@ theorem mem_localSpan_of_hom_of_affineOpens (hN : N.IsQuasicoherentOnSite)
   refine (SmallEtale.topology B S hS F).superset_covering ?_
     (ofArrows_openChartInclusion_mem_topology B S hS F Z
       (fun p : {p : (chartScheme Z).affineOpens × (chartScheme U).affineOpens //
-          p.1.1 ≤ chartSchemeMap c ⁻¹ᵁ p.2.1} => (p.1.1.1 : (chartScheme Z).Opens))
+          p.1.val ≤ chartSchemeMap c ⁻¹ᵁ p.2.val} => (p.val.1.val : (chartScheme Z).Opens))
       (iSup_affineOpens_le_preimage_affineOpens_eq_top c))
   intro V h hh
   obtain ⟨p, k, rfl⟩ := Sieve.ofArrows.exists hh
   have hA : IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS F U p.1.2.1)) := p.1.2.2
+      (openChart B S hS F U p.val.2.val)) := p.val.2.property
   have hA' : IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS F Z p.1.1.1)) := p.1.1.2
-  have hmem : ∀ z : N.val.obj (op (openChart B S hS F Z p.1.1.1)),
-      z ∈ (Stacks.SheafOfModules.localSpan N T).obj (op (openChart B S hS F Z p.1.1.1)) :=
+      (openChart B S hS F Z p.val.1.val)) := p.val.1.property
+  have hmem : ∀ z : N.val.obj (op (openChart B S hS F Z p.val.1.val)),
+      z ∈ (Stacks.SheafOfModules.localSpan N T).obj (op (openChart B S hS F Z p.val.1.val)) :=
     mem_submodule_of_forall_mem_of_isAffine_hom N hN
       (Stacks.SheafOfModules.localSpan N T).toSubmodule
-      (openChartHomOfLE B S hS F Z p.2 ≫ openChartRestrict B S hS F c p.1.2.1) hA hA'
-      (fun w => (Stacks.SheafOfModules.mem_localSpan_iff w).2 (hgen p.1.2.1 p.1.2.2 w))
-  show N.val.map ((openChartInclusion B S hS F Z p.1.1.1).op ≫ k.op) y ∈
+      (openChartHomOfLE B S hS F Z p.property ≫ openChartRestrict B S hS F c p.val.2.val) hA hA'
+      (fun w => (Stacks.SheafOfModules.mem_localSpan_iff w).2 (hgen p.val.2.val p.val.2.property w))
+  change N.val.map ((openChartInclusion B S hS F Z p.val.1.val).op ≫ k.op) y ∈
     (Stacks.SheafOfModules.localSpan N T).obj (op V)
   exact Eq.mpr
     (congrArg (· ∈ (Stacks.SheafOfModules.localSpan N T).obj (op V))
       (PresheafOfModules.map_comp_apply N.val
-        (openChartInclusion B S hS F Z p.1.1.1).op k.op y))
+        (openChartInclusion B S hS F Z p.val.1.val).op k.op y))
     ((Stacks.SheafOfModules.localSpan N T).map_mem k.op (hmem _))
 
 /-- **Local generation of a quasi-coherent module is detected on the affine opens of one
@@ -205,7 +205,7 @@ The chart `U` covers the final object of the small étale site by Stacks 03M0
 charts admitting a morphism to `U`, over which
 `AlgebraicGeometry.Space.mem_localSpan_of_hom_of_affineOpens` applies. -/
 theorem spanSieve_mem_of_affineOpens_of_isSurjective (hN : N.IsQuasicoherentOnSite)
-    (U : SmallEtale B S hS F) (hU : IsSurjective B S hS U.1.hom)
+    (U : SmallEtale B S hS F) (hU : IsSurjective B S hS U.obj.hom)
     (hgen : ∀ O : (chartScheme U).Opens, IsAffineOpen O →
       ∀ w : N.val.obj (op (openChart B S hS F U O)),
         Stacks.SheafOfModules.spanSieve N T w ∈
@@ -225,7 +225,7 @@ section of `N` over an affine open of `chartScheme U` lie in the span of the res
 members of `T` *over that chart*, with no further covering. -/
 theorem spanSieve_mem_of_mem_spanSubmodule_affineOpens_of_isSurjective
     (hN : N.IsQuasicoherentOnSite) (U : SmallEtale B S hS F)
-    (hU : IsSurjective B S hS U.1.hom)
+    (hU : IsSurjective B S hS U.obj.hom)
     (hgen : ∀ O : (chartScheme U).Opens, IsAffineOpen O →
       ∀ w : N.val.obj (op (openChart B S hS F U O)),
         w ∈ (Stacks.SheafOfModules.spanSubmodule N T).obj (op (openChart B S hS F U O)))
@@ -242,8 +242,8 @@ end Site
 
 section Zariski
 
-variable {X : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS X.1 X.2)
-    (T : ∀ W : (SmallEtale B S hS X.1)ᵒᵖ, Set (N.val.obj W))
+variable {X : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS X.obj X.property)
+    (T : ∀ W : (SmallEtale B S hS X.obj)ᵒᵖ, Set (N.val.obj W))
 
 /-- **A section of `N` over the étale chart cut out by a Zariski open `O` of a chart scheme lies
 in the span of a family of local sections as soon as its reading does.**  Precisely: if the
@@ -257,35 +257,35 @@ functions, every function on `O` being a function on the étale chart by
 `AlgebraicGeometry.Space.surjective_chartSchemeRestrictionRingHom_app`) which contains the
 spanning family, hence the whole span; and the reading of sections is injective
 (`AlgebraicGeometry.Space.bijective_chartSectionsToRestrict`). -/
-theorem mem_spanSubmodule_of_span_chartSectionsToRestrict (U : SmallEtale B S hS X.1)
+theorem mem_spanSubmodule_of_span_chartSectionsToRestrict (U : SmallEtale B S hS X.obj)
     (O : (chartScheme U).Opens) {I : Type*} (a : I → N.val.obj (op U))
     (ha : ∀ i, a i ∈ T (op U))
-    (hgen : ∀ y : (restrictToChartScheme B S hS X.1 X.2 N U).val.obj (op O),
+    (hgen : ∀ y : (restrictToChartScheme B S hS X.obj X.property N U).val.obj (op O),
       y ∈ Submodule.span ((chartScheme U).ringCatSheaf.obj.obj (op O))
         (Set.range fun i => chartSectionsToRestrict X N U O
-          (N.val.map (openChartInclusion B S hS X.1 U O).op (a i))))
-    (w : N.val.obj (op (openChart B S hS X.1 U O))) :
-    w ∈ (Stacks.SheafOfModules.spanSubmodule N T).obj (op (openChart B S hS X.1 U O)) := by
+          (N.val.map (openChartInclusion B S hS X.obj U O).op (a i))))
+    (w : N.val.obj (op (openChart B S hS X.obj U O))) :
+    w ∈ (Stacks.SheafOfModules.spanSubmodule N T).obj (op (openChart B S hS X.obj U O)) := by
   set cs := chartSectionsToRestrict X N U O
-  set Q := (Stacks.SheafOfModules.spanSubmodule N T).obj (op (openChart B S hS X.1 U O))
+  set Q := (Stacks.SheafOfModules.spanSubmodule N T).obj (op (openChart B S hS X.obj U O))
   let P : Submodule ((chartScheme U).ringCatSheaf.obj.obj (op O))
-      ((restrictToChartScheme B S hS X.1 X.2 N U).val.obj (op O)) :=
+      ((restrictToChartScheme B S hS X.obj X.property N U).val.obj (op O)) :=
     { carrier := {y | ∃ z ∈ Q, cs z = y}
       zero_mem' := ⟨0, Submodule.zero_mem _, map_zero cs⟩
       add_mem' := fun {_ _} ⟨z, hz, e⟩ ⟨z', hz', e'⟩ =>
         ⟨z + z', Submodule.add_mem _ hz hz', by rw [map_add, e, e']⟩
       smul_mem' := fun r _ ⟨z, hz, e⟩ =>
-        ⟨(show chartRing B S hS X.1 X.2 (openChart B S hS X.1 U O) from
-            ((chartSchemeRestrictionRingHom B S hS X.1 U).app (op O)).hom r) • z,
+        ⟨(show chartRing B S hS X.obj X.property (openChart B S hS X.obj U O) from
+            ((chartSchemeRestrictionRingHom B S hS X.obj U).app (op O)).hom r) • z,
           Submodule.smul_mem _ _ hz, by
             rw [← e]
             exact chartSectionsToRestrict_smul X N U O r z⟩ }
   have hle : Submodule.span ((chartScheme U).ringCatSheaf.obj.obj (op O))
-      (Set.range fun i => cs (N.val.map (openChartInclusion B S hS X.1 U O).op (a i))) ≤ P :=
+      (Set.range fun i => cs (N.val.map (openChartInclusion B S hS X.obj U O).op (a i))) ≤ P :=
     Submodule.span_le.2 (by
       rintro _ ⟨i, rfl⟩
       exact ⟨_, Stacks.SheafOfModules.map_mem_spanSubmodule (T := T)
-        (openChartInclusion B S hS X.1 U O).op (ha i), rfl⟩)
+        (openChartInclusion B S hS X.obj U O).op (ha i), rfl⟩)
   obtain ⟨z, hz, e⟩ := hle (hgen (cs w))
   exact (bijective_chartSectionsToRestrict X N U O).1 e ▸ hz
 
@@ -299,16 +299,16 @@ the `𝒪_X`-span of the restrictions of members of `T`.
 
 The index type of the generating family is arbitrary: finiteness is not used. -/
 theorem spanSieve_mem_of_span_chartSectionsToRestrict_of_isSurjective
-    (hN : N.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.1)
-    (hU : IsSurjective B S hS U.1.hom) {I : Type*} (a : I → N.val.obj (op U))
+    (hN : N.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.obj)
+    (hU : IsSurjective B S hS U.obj.hom) {I : Type*} (a : I → N.val.obj (op U))
     (ha : ∀ i, a i ∈ T (op U))
     (hgen : ∀ O : (chartScheme U).Opens, IsAffineOpen O →
-      ∀ y : (restrictToChartScheme B S hS X.1 X.2 N U).val.obj (op O),
+      ∀ y : (restrictToChartScheme B S hS X.obj X.property N U).val.obj (op O),
         y ∈ Submodule.span ((chartScheme U).ringCatSheaf.obj.obj (op O))
           (Set.range fun i => chartSectionsToRestrict X N U O
-            (N.val.map (openChartInclusion B S hS X.1 U O).op (a i))))
-    (W : SmallEtale B S hS X.1) (x : N.val.obj (op W)) :
-    Stacks.SheafOfModules.spanSieve N T x ∈ SmallEtale.topology B S hS X.1 W :=
+            (N.val.map (openChartInclusion B S hS X.obj U O).op (a i))))
+    (W : SmallEtale B S hS X.obj) (x : N.val.obj (op W)) :
+    Stacks.SheafOfModules.spanSieve N T x ∈ SmallEtale.topology B S hS X.obj W :=
   spanSieve_mem_of_mem_spanSubmodule_affineOpens_of_isSurjective N T hN U hU
     (fun O hO => mem_spanSubmodule_of_span_chartSectionsToRestrict N T U O a ha (hgen O hO)) W x
 
@@ -319,7 +319,7 @@ end Zariski
 section Pullback
 
 variable {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
-    (M : Modules.{u, u} B S hS X'.1 X'.2) (N : Modules.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS X'.obj X'.property) (N : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The hypothesis of `AlgebraicGeometry.Space.epi_of_spanSieve_moduleFMapSpanningSet_mem`,
 from generation over one surjective étale chart.**
@@ -336,18 +336,18 @@ of `N` there — which is exactly what the epimorphism criterion asks for.
 The index type of the generating family is arbitrary: finiteness is not used. -/
 theorem spanSieve_moduleFMapSpanningSet_mem_of_span_chartSectionsToRestrict
     (hN : N.IsQuasicoherentOnSite) (u : (modulePullback B S hS g).obj M ⟶ N)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (hd : IsSurjective B S hS d.U.1.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (hd : IsSurjective B S hS d.U.obj.hom)
     {I : Type*} (s : I → M.val.obj (op d.V))
     (hgen : ∀ O : (chartScheme d.U).Opens, IsAffineOpen O →
-      ∀ y : (restrictToChartScheme B S hS X.1 X.2 N d.U).val.obj (op O),
+      ∀ y : (restrictToChartScheme B S hS X.obj X.property N d.U).val.obj (op O),
         y ∈ Submodule.span ((chartScheme d.U).ringCatSheaf.obj.obj (op O))
           (Set.range fun i => chartSectionsToRestrict X N d.U O
-            (N.val.map (openChartInclusion B S hS X.1 d.U O).op
+            (N.val.map (openChartInclusion B S hS X.obj d.U O).op
               ((modulePullbackHomFMap B S hS g M N u).app d (s i)))))
-    (W : SmallEtale B S hS X.1) (x : N.val.obj (op W)) :
+    (W : SmallEtale B S hS X.obj) (x : N.val.obj (op W)) :
     Stacks.SheafOfModules.spanSieve N
         (moduleFMapSpanningSet B S hS g M N (modulePullbackHomFMap B S hS g M N u)) x ∈
-      SmallEtale.topology B S hS X.1 W :=
+      SmallEtale.topology B S hS X.obj W :=
   spanSieve_mem_of_span_chartSectionsToRestrict_of_isSurjective N
     (moduleFMapSpanningSet B S hS g M N (modulePullbackHomFMap B S hS g M N u)) hN d.U hd
     (fun i => (modulePullbackHomFMap B S hS g M N u).app d (s i))

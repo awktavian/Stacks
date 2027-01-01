@@ -204,7 +204,7 @@ theorem projectiveLine_mem_site :
   let S := Spec (CommRingCat.of k)
   let P := projectiveSpaceOverRing 1 (CommRingCat.of k)
   let : _root_.AlgebraicGeometry.IsProper (P ↘ S) := inferInstance
-  show P.size < B.cutoff
+  change P.size < B.cutoff
   exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (P ↘ S) hk
 
 /-- The projective line over `k`, as an object of the big fppf site over `Spec k`. -/
@@ -303,7 +303,7 @@ private theorem isProper_site_power [HasFiniteProducts (BigFppfOver B S hS)]
       IsTerminal.ofUniqueHom (fun _ => Pi.lift fun i => Fin.elim0 i)
         (fun _ _ => Pi.hom_ext _ _ fun i => Fin.elim0 i)
     apply isProper_site_of_iso B S hS (ht.uniqueUpToIso Over.mkIdTerminal)
-    show _root_.AlgebraicGeometry.IsProper (B.inclusion.map (𝟙 (B.obj hS)))
+    change _root_.AlgebraicGeometry.IsProper (B.inclusion.map (𝟙 (B.obj hS)))
     rw [CategoryTheory.Functor.map_id]; infer_instance
   | succ n ih =>
     exact isProper_site_of_iso B S hS (piFinSuccIso X n)
@@ -417,11 +417,11 @@ private theorem pairCoordinates_proj
     pairCoordinates k B hk a b ≫ projectiveLinePowerCoordinate k B hk 2 j =
       if j = 0 then a else b := by
   fin_cases j <;> apply Over.OverMorphism.ext <;> apply Pi.hom_ext <;> intro i
-  · show (Pi.lift _ ≫ Pi.lift (fun _ : Fin 1 => Pi.π _ 0)) ≫ Pi.π _ i = _
+  · change (Pi.lift _ ≫ Pi.lift (fun _ : Fin 1 => Pi.π _ 0)) ≫ Pi.π _ i = _
     fin_cases i
     simp [Category.assoc]
     rfl
-  · show (Pi.lift _ ≫ Pi.lift (fun _ : Fin 1 => Pi.π _ 1)) ≫ Pi.π _ i = _
+  · change (Pi.lift _ ≫ Pi.lift (fun _ : Fin 1 => Pi.π _ 1)) ≫ Pi.π _ i = _
     fin_cases i
     simp [Category.assoc]
     rfl
@@ -583,7 +583,7 @@ private theorem isFinite_of_finite_fibres (α : Type v) [Small.{u} α] [Finite �
           {x : points B (Spec (CommRingCat.of k)) hk (projectiveLinePower k B hk α) |
             pointsMap B (Spec (CommRingCat.of k)) hk (projectiveLinePower k B hk α) w x = y} := by
       ext x
-      simp only [Set.mem_setOf_eq, Set.mem_preimage,
+      simp only [Set.mem_ofPred_eq, Set.mem_preimage,
         pointsMap_comp B (Spec (CommRingCat.of k)) hk _ e.inv w, Function.comp_apply]
     rw [hset]
     exact (hfib y).preimage hinj.injOn
@@ -686,7 +686,7 @@ theorem morphism_projectiveLine_eq_constant
     isFinite_of_finite_fibres k B hk I Zsub.toFunctor hZalg (Zsub.ι ≫ G.obj.X.hom) hz.1 g hgfib
   have hI : I = ∅ := by
     by_contra hi
-    obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hi
+    obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.mp hi
     let δ := eL.inv ≫ d.left ≫ coordinateProjection k B hk 2 I
     let r := Pi.lift (fun _ : Fin 1 =>
       Pi.π (fun _ : I => projectiveLineFunctor k B hk) ⟨j, hj⟩) ≫ eL.hom
@@ -695,7 +695,7 @@ theorem morphism_projectiveLine_eq_constant
           Pi.π (fun _ : I => projectiveLineFunctor k B hk) ⟨j, hj⟩) =
         (projectiveLinePowerCoordinate k B hk 2 j).left := by
       apply Pi.hom_ext; intro i
-      show (Pi.map' (fun i : I => (i : Fin 2))
+      change (Pi.map' (fun i : I => (i : Fin 2))
           (fun _ => 𝟙 (projectiveLineFunctor k B hk)) ≫
         Pi.lift (fun _ : Fin 1 =>
           Pi.π (fun _ : I => projectiveLineFunctor k B hk) ⟨j, hj⟩)) ≫
@@ -705,9 +705,11 @@ theorem morphism_projectiveLine_eq_constant
         Pi.π (fun _ : Fin 1 => projectiveLineFunctor k B hk) i
       simp
     have hdj : d ≫ projectiveLinePowerCoordinate k B hk 2 j = 𝟙 L := by
-      simpa [d] using pairCoordinates_proj k B hk (𝟙 L) (𝟙 L) j
+      have h := pairCoordinates_proj k B hk (𝟙 L) (𝟙 L) j
+      rw [ite_self] at h
+      exact h
     have hdjleft : d.left ≫ (projectiveLinePowerCoordinate k B hk 2 j).left = 𝟙 L.left := by
-      simpa using congrArg Over.Hom.left hdj
+      rw [← Over.comp_left, hdj, Over.id_left]
     have hu : (d.left ≫ coordinateProjection k B hk 2 I) ≫
         Pi.lift (fun _ : Fin 1 =>
           Pi.π (fun _ : I => projectiveLineFunctor k B hk) ⟨j, hj⟩) = 𝟙 _ :=
@@ -749,7 +751,7 @@ theorem morphism_projectiveLine_eq_constant
     simp only [Category.assoc]
   have hmq : m ≫ q = d ≫ q := by
     apply Over.OverMorphism.ext
-    show m.left ≫ q.left = d.left ≫ q.left
+    change m.left ≫ q.left = d.left ≫ q.left
     exact (key m.left).trans
       ((congrArg (fun z => (z ≫ g) ≫ Zsub.ι) hπ).trans (key d.left).symm)
   have hfeq : f = t ≫ s ≫ f := by

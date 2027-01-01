@@ -61,16 +61,17 @@ open AlgebraicGeometry.Scheme.IdealSheafData
 `f ⁻¹ᵁ W = ⊥` then `f ∣_ W` has empty source, so its kernel is `⊤`; transporting along
 `AlgebraicGeometry.Scheme.ker_morphismRestrict_ideal` gives the statement for `f` itself. -/
 theorem ker_ideal_eq_top_of_preimage_eq_bot {Y X : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f]
-    (W : X.affineOpens) (hW : f ⁻¹ᵁ W.1 = ⊥) : (Scheme.Hom.ker f).ideal W = ⊤ := by
-  have hempty : IsEmpty ↥(f ⁻¹ᵁ W.1) := Set.isEmpty_coe_sort.mpr (by rw [hW]; rfl)
-  have _ : IsAffine W.1.toScheme := W.2
-  have hker : (Scheme.Hom.ker (f ∣_ W.1)) = ⊤ := @Scheme.ker_eq_top_of_isEmpty _ _ _ hempty
-  have key := Scheme.ker_morphismRestrict_ideal f W.1 ⟨⊤, isAffineOpen_top _⟩
+    (W : X.affineOpens) (hW : f ⁻¹ᵁ W.val = ⊥) : (Scheme.Hom.ker f).ideal W = ⊤ := by
+  have hempty : IsEmpty ↥(f ⁻¹ᵁ W.val) := Set.isEmpty_coe_sort.mpr (by rw [hW]; rfl)
+  have _ : IsAffine W.val.toScheme := W.property
+  have hker : (Scheme.Hom.ker (f ∣_ W.val)) = ⊤ := @Scheme.ker_eq_top_of_isEmpty _ _ _ hempty
+  have key := Scheme.ker_morphismRestrict_ideal f W.val ⟨⊤, isAffineOpen_top _⟩
   rw [hker] at key
-  have haff : IsAffineOpen (W.1.ι ''ᵁ (⊤ : W.1.toScheme.Opens)) :=
-    (isAffineOpen_top W.1.toScheme).image_of_isOpenImmersion W.1.ι
-  have key2 : (Scheme.Hom.ker f).ideal ⟨W.1.ι ''ᵁ (⊤ : W.1.toScheme.Opens), haff⟩ = ⊤ := key.symm
-  have hWeq : (⟨W.1.ι ''ᵁ (⊤ : W.1.toScheme.Opens), haff⟩ : X.affineOpens) = W :=
+  have haff : IsAffineOpen (W.val.ι ''ᵁ (⊤ : W.val.toScheme.Opens)) :=
+    (isAffineOpen_top W.val.toScheme).image_of_isOpenImmersion W.val.ι
+  have key2 : (Scheme.Hom.ker f).ideal ⟨W.val.ι ''ᵁ (⊤ : W.val.toScheme.Opens),
+      haff⟩ = ⊤ := key.symm
+  have hWeq : (⟨W.val.ι ''ᵁ (⊤ : W.val.toScheme.Opens), haff⟩ : X.affineOpens) = W :=
     Subtype.ext (by simp)
   exact hWeq ▸ key2
 
@@ -81,7 +82,7 @@ intersection, hence `⊥`. -/
 theorem ker_ideal_eq_bot_of_iInf_ker_eq_bot {ι : Type v} [Finite ι] {X : Scheme.{u}}
     {Z : ι → Scheme.{u}} (f : ∀ i, Z i ⟶ X) [∀ i, QuasiCompact (f i)]
     (hker : (⨅ i, Scheme.Hom.ker (f i)) = ⊥) (i : ι) (W : X.affineOpens)
-    (hW : ∀ j, j ≠ i → f j ⁻¹ᵁ W.1 = ⊥) : (Scheme.Hom.ker (f i)).ideal W = ⊥ := by
+    (hW : ∀ j, j ≠ i → f j ⁻¹ᵁ W.val = ⊥) : (Scheme.Hom.ker (f i)).ideal W = ⊥ := by
   have h1 : (⨅ j, (Scheme.Hom.ker (f j)).ideal W) = ⊥ := by
     simpa only [ideal_iInf, iInf_apply, ideal_bot, Pi.bot_apply] using
       congrArg (fun K : X.IdealSheafData ↦ K.ideal W) hker
@@ -100,7 +101,7 @@ theorem iInf_ker_morphismRestrict_eq_bot {ι : Type v} [Finite ι] {X : Scheme.{
     (⨅ i, Scheme.Hom.ker (f i ∣_ U)) = ⊥ := by
   refine Scheme.IdealSheafData.ext (funext fun V ↦ ?_)
   have h := congrArg (fun K : X.IdealSheafData ↦
-    K.ideal ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion _⟩) hker
+    K.ideal ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion _⟩) hker
   simp only [ideal_iInf, iInf_apply, ideal_bot, Pi.bot_apply] at h ⊢
   simpa only [Scheme.ker_morphismRestrict_ideal] using! h
 
@@ -117,9 +118,9 @@ theorem eq_of_map_subschemeι_eq {X : Scheme.{u}} (I : X.IdealSheafData)
     {K K' : I.subscheme.IdealSheafData} (h : K.map I.subschemeι = K'.map I.subschemeι) :
     K = K' := by
   refine ext_of_iSup_eq_top (ι := X.affineOpens)
-    (fun U ↦ ⟨I.subschemeι ⁻¹ᵁ U.1, U.2.preimage I.subschemeι⟩) ?_ ?_
+    (fun U ↦ ⟨I.subschemeι ⁻¹ᵁ U.val, U.property.preimage I.subschemeι⟩) ?_ ?_
   · refine le_antisymm le_top fun x _ ↦ ?_
-    have hx : I.subschemeι x ∈ (⨆ U : X.affineOpens, U.1) :=
+    have hx : I.subschemeι x ∈ (⨆ U : X.affineOpens, U.val) :=
       (iSup_affineOpens_eq_top X) ▸ trivial
     obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨U, hU⟩
@@ -158,7 +159,7 @@ open Stacks.IdealSheafData
 private theorem sigmaDesc_apply_sigmaι {ι : Type v} [Finite ι] {X : Scheme.{u}}
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) (i : ι) (z : Z i) :
     Limits.Sigma.desc f (Limits.Sigma.ι Z i z) = f i z := by
-  rw [← Scheme.Hom.comp_apply, Limits.Sigma.ι_desc]
+  rw [← Scheme.Hom.comp_apply, Limits.Sigma.ι_comp_desc]
 
 /-- **The replacement for `isIso_of_isClosedImmersion_of_surjective`.** A closed immersion with
 open range is an open immersion as soon as its kernel ideal vanishes on the affine opens inside
@@ -179,10 +180,10 @@ theorem isOpenImmersion_of_isClosedImmersion_of_ker_ideal_eq_bot {Y X : Scheme.{
   have hpre : g ⁻¹ᵁ U = ⊤ := le_antisymm le_top fun y _ ↦ Set.mem_range_self y
   have hkerU : Scheme.Hom.ker (g ∣_ U) = ⊥ := by
     refine Scheme.IdealSheafData.ext (funext fun V ↦ ?_)
-    have hsub : ((U.ι ''ᵁ V.1 : X.Opens) : Set X) ⊆ Set.range ⇑g := by
+    have hsub : ((U.ι ''ᵁ V.val : X.Opens) : Set X) ⊆ Set.range ⇑g := by
       rintro x ⟨y, -, rfl⟩
-      exact y.2
-    have h := hker ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion _⟩ hsub
+      exact y.property
+    have h := hker ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion _⟩ hsub
     simp only [ideal_bot, Pi.bot_apply]
     simpa only [Scheme.ker_morphismRestrict_ideal] using! h
   have hiso : IsIso (g ∣_ U) := IsClosedImmersion.isIso_iff_ker_eq_bot.mpr hkerU
@@ -252,25 +253,25 @@ theorem isIso_sigmaDesc_restrict_complement_overlap_of_iInf_ker {ι : Type v} [F
   have hdisjoint : Pairwise
       (Function.onFun Disjoint (fun i ↦ Set.range ⇑(f i ∣_ U))) := by
     intro i j hij
-    show Disjoint (Set.range ⇑(f i ∣_ U)) (Set.range ⇑(f j ∣_ U))
+    change Disjoint (Set.range ⇑(f i ∣_ U)) (Set.range ⇑(f j ∣_ U))
     rw [Set.disjoint_left]
     rintro x ⟨yi, hyi⟩ ⟨yj, hyj⟩
-    have hxi_val : (f i) yi.1 = x.1 := by
+    have hxi_val : (f i) yi.val = x.val := by
       simpa only [morphismRestrict_base_coe] using congrArg Subtype.val hyi
-    have hval : (f i) yi.1 = (f j) yj.1 := by
+    have hval : (f i) yi.val = (f j) yj.val := by
       simpa only [morphismRestrict_base_coe] using congrArg Subtype.val (hyi.trans hyj.symm)
-    have hpair : (f i) yi.1 ∈
+    have hpair : (f i) yi.val ∈
         ⋃ p ∈ {p : ι × ι | p.1 ≠ p.2}, Set.range (f p.1) ∩ Set.range (f p.2) := by
       simp only [Set.mem_iUnion]
-      exact ⟨(i, j), hij, ⟨yi.1, rfl⟩, ⟨yj.1, hval.symm⟩⟩
-    have hxoverlap : (x.1 : X) ∈ StacksTag09NE.overlapLocus X Z f := by
+      exact ⟨(i, j), hij, ⟨yi.val, rfl⟩, ⟨yj.val, hval.symm⟩⟩
+    have hxoverlap : (x.val : X) ∈ StacksTag09NE.overlapLocus X Z f := by
       rw [← hxi_val]
       exact hpair
-    exact (show (x.1 : X) ∉ StacksTag09NE.overlapLocus X Z f from x.2) hxoverlap
+    exact (show (x.val : X) ∉ StacksTag09NE.overlapLocus X Z f from x.property) hxoverlap
   have hcoverU : ∀ x : U, ∃ i z, (f i ∣_ U) z = x := by
     intro x
-    obtain ⟨i, z, hz⟩ := hcover x.1
-    have hzU : (f i) z ∈ U := hz ▸ x.2
+    obtain ⟨i, z, hz⟩ := hcover x.val
+    have hzU : (f i) z ∈ U := hz ▸ x.property
     exact ⟨i, ⟨z, hzU⟩, Subtype.ext ((morphismRestrict_base_coe (f i) U ⟨z, hzU⟩).trans hz)⟩
   exact isIso_sigmaDesc_of_disjointClosedCover_of_iInf_ker
     (fun i ↦ (f i ⁻¹ᵁ U).toScheme) (fun i ↦ f i ∣_ U) hdisjoint hcoverU
@@ -296,9 +297,9 @@ theorem isIso_morphismRestrict_sigmaDesc_of_isIso_sigmaDesc_morphismRestrict {ι
       Set.range ⇑((f i ⁻¹ᵁ U).ι ≫ Limits.Sigma.ι Z i) ⊆ Set.range ⇑W.ι := by
     rintro _ ⟨z, rfl⟩
     refine ⟨⟨Limits.Sigma.ι Z i ((f i ⁻¹ᵁ U).ι z), ?_⟩, rfl⟩
-    show Limits.Sigma.desc f (Limits.Sigma.ι Z i ((f i ⁻¹ᵁ U).ι z)) ∈ U
+    change Limits.Sigma.desc f (Limits.Sigma.ι Z i ((f i ⁻¹ᵁ U).ι z)) ∈ U
     rw [sigmaDesc_apply_sigmaι]
-    exact z.2
+    exact z.property
   let kf : ∀ i, (f i ⁻¹ᵁ U).toScheme ⟶ W.toScheme := fun i ↦
     IsOpenImmersion.lift W.ι ((f i ⁻¹ᵁ U).ι ≫ Limits.Sigma.ι Z i) (hsub i)
   have hfac (i : ι) : kf i ≫ W.ι = (f i ⁻¹ᵁ U).ι ≫ Limits.Sigma.ι Z i :=
@@ -318,18 +319,18 @@ theorem isIso_morphismRestrict_sigmaDesc_of_isIso_sigmaDesc_morphismRestrict {ι
     intro x
     obtain ⟨i, z, hpoint⟩ := StacksTag09NE.exists_component_point_of_sigma Z (W.ι x)
     have hzU : z ∈ f i ⁻¹ᵁ U := by
-      show f i z ∈ U
+      change f i z ∈ U
       have hval : f i z = g (W.ι x) := by
         rw [← hpoint]
         exact (sigmaDesc_apply_sigmaι Z f i z).symm
-      exact hval ▸ x.2
+      exact hval ▸ x.property
     refine ⟨i, ⟨z, hzU⟩, ?_⟩
     apply W.ι.isOpenEmbedding.injective
     calc
       (kf i ≫ W.ι) ⟨z, hzU⟩ = ((f i ⁻¹ᵁ U).ι ≫ Limits.Sigma.ι Z i) ⟨z, hzU⟩ :=
         congrArg (fun q ↦ q ⟨z, hzU⟩) (hfac i)
       _ = Limits.Sigma.ι Z i z := by
-        show Limits.Sigma.ι Z i (((f i ⁻¹ᵁ U).ι ⟨z, hzU⟩)) = _
+        change Limits.Sigma.ι Z i (((f i ⁻¹ᵁ U).ι ⟨z, hzU⟩)) = _
         simp
       _ = W.ι x := hpoint
   let (i : ι) : IsOpenImmersion (kf i) := inferInstance
@@ -339,7 +340,7 @@ theorem isIso_morphismRestrict_sigmaDesc_of_isIso_sigmaDesc_morphismRestrict {ι
   have hcomp : Limits.Sigma.desc kf ≫ g ∣_ U =
       Limits.Sigma.desc (fun i ↦ f i ∣_ U) := by
     refine Limits.Sigma.hom_ext _ _ fun i ↦ ?_
-    rw [← Category.assoc, Limits.Sigma.ι_desc, Limits.Sigma.ι_desc, ← cancel_mono U.ι,
+    rw [← Category.assoc, Limits.Sigma.ι_comp_desc, Limits.Sigma.ι_comp_desc, ← cancel_mono U.ι,
       Category.assoc, morphismRestrict_ι, reassoc_of% hfac i, morphismRestrict_ι]
     simp [g]
   rw [← hcomp] at hh
@@ -389,9 +390,10 @@ theorem exists_invertible_of_closed_cover_discrete_intersections_of_iInf_ker
       (↥(Set.range (f i) ∩ Set.range (f j) : Set X)))
     (hker : (⨅ i, Scheme.Hom.ker (f i)) = ⊥)
     (L : ∀ i, (Z i).Modules)
-    [∀ i, AlgebraicGeometry.SheafOfModules.IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)] :
+    [∀ i, AlgebraicGeometry.SheafOfModules.IsInvertible (Z i).presheaf
+        (Z i).ringCatSheaf.property (L i)] :
     ∃ (M : X.Modules)
-      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M),
+      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M),
       ∀ i, Nonempty ((modulePullback (f i).toLRSHom.toShHom).obj M ≅ L i) := by
   classical
   let g : (∐ Z) ⟶ X := Limits.Sigma.desc f
@@ -401,7 +403,7 @@ theorem exists_invertible_of_closed_cover_discrete_intersections_of_iInf_ker
   let S : Scheme.{u} := ∐ Z
   let Lcop : (∐ Z).Modules := StacksTag09NE.moduleOnSchemeSigma Z L
   have hLcop : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (∐ Z).presheaf (∐ Z).ringCatSheaf.2 Lcop := by
+      (∐ Z).presheaf (∐ Z).ringCatSheaf.property Lcop := by
     have hLoc (x : ↥S) :=
       StacksTag09NE.moduleOnSchemeSigma_exists_local_free Z L (show ↥(∐ Z) from x)
     choose U hU I e eI using hLoc
@@ -424,7 +426,7 @@ theorem exists_invertible_of_closed_cover_discrete_intersections_of_iInf_ker
     StacksTag09NE.overlapComplement_discrete X Z f hdiscrete
   obtain ⟨M, hM, ⟨eM⟩⟩ := Stacks.PicFinite.exists_isInvertible_modulePullback_iso g U Lcop hLcop
   refine ⟨M, hM, fun i ↦ ?_⟩
-  have hdesc : Limits.Sigma.ι Z i ≫ g = f i := Limits.Sigma.ι_desc _ _
+  have hdesc : Limits.Sigma.ι Z i ≫ g = f i := Limits.Sigma.ι_comp_desc _ _
   let eEq : (Scheme.Modules.pullback (Limits.Sigma.ι Z i ≫ g)).obj M ≅
       (Scheme.Modules.pullback (f i)).obj M :=
     eqToIso (congrArg (fun q ↦ (Scheme.Modules.pullback q).obj M) hdesc)

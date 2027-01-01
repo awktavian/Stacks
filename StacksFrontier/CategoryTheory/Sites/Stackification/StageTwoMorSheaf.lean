@@ -61,8 +61,8 @@ variable {r : 𝒳 ⥤ 𝒮} [r.IsFibered] {J : GrothendieckTopology 𝒮} {U : 
 `g^* x ⟶ y` lying over `g.hom`: follow it with the chosen cartesian lift of `g.hom` at `y`. -/
 noncomputable def morSectionHom {x y : r.Fiber U} {g : Over U}
     (m : pullbackFiber r x g.hom ⟶ pullbackFiber r y g.hom) :
-    (pullbackFiber r x g.hom).1 ⟶ y.1 :=
-  Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap y.2 g.hom
+    (pullbackFiber r x g.hom).val ⟶ y.val :=
+  Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap y.property g.hom
 
 /-- The morphism `CategoryTheory.Functor.morSectionHom m` lies over `g.hom`. -/
 instance isHomLift_morSectionHom {x y : r.Fiber U} {g : Over U}
@@ -76,15 +76,15 @@ instance isHomLift_morSectionHom {x y : r.Fiber U} {g : Over U}
 /-- Reading a section of `Mor(x, y)` in the total category loses no information. -/
 lemma morSectionHom_injective {x y : r.Fiber U} {g : Over U} :
     Function.Injective (morSectionHom (r := r) (x := x) (y := y) (g := g)) := fun m n h ↦
-  fiber_hom_ext_of_cartesian g.hom (IsPreFibered.pullbackMap y.2 g.hom)
+  fiber_hom_ext_of_cartesian g.hom (IsPreFibered.pullbackMap y.property g.hom)
     (IsPreFibered.pullbackMap.IsCartesian _ _) m n h
 
 /-- Every morphism `g^* x ⟶ y` of `𝒳` lying over `g.hom` is a section of `Mor(x, y)` over `g`. -/
 lemma exists_morSectionHom_eq {x y : r.Fiber U} {g : Over U}
-    (n : (pullbackFiber r x g.hom).1 ⟶ y.1) [r.IsHomLift g.hom n] :
+    (n : (pullbackFiber r x g.hom).val ⟶ y.val) [r.IsHomLift g.hom n] :
     ∃ m : pullbackFiber r x g.hom ⟶ pullbackFiber r y g.hom, morSectionHom m = n :=
-  ⟨⟨IsCartesian.map r g.hom (IsPreFibered.pullbackMap y.2 g.hom) n, inferInstance⟩,
-    IsCartesian.fac r g.hom (IsPreFibered.pullbackMap y.2 g.hom) n⟩
+  ⟨⟨IsCartesian.map r g.hom (IsPreFibered.pullbackMap y.property g.hom) n, inferInstance⟩,
+    IsCartesian.fac r g.hom (IsPreFibered.pullbackMap y.property g.hom) n⟩
 
 /-- The restriction maps of `Mor(x, y)` are, in the reading of
 `CategoryTheory.Functor.morSectionHom`, precomposition with
@@ -115,30 +115,30 @@ variable (x : r.Fiber U) {g : Over U}
 
 /-- The object of `𝒮/U` attached to a morphism `Φ : W ⟶ g^* x` of `𝒳`: its base, composed with
 `g.hom`. -/
-noncomputable abbrev testBase {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
+noncomputable abbrev testBase {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
     r.obj W ⟶ g.left :=
-  r.map Φ ≫ eqToHom (pullbackFiber r x g.hom).2
+  r.map Φ ≫ eqToHom (pullbackFiber r x g.hom).property
 
 /-- A morphism `Φ : W ⟶ g^* x` of `𝒳` lies over `CategoryTheory.Functor.testBase x Φ`. -/
-instance isHomLift_testBase {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
+instance isHomLift_testBase {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
     r.IsHomLift (testBase x Φ) Φ :=
-  IsHomLift.of_fac' r _ Φ rfl (pullbackFiber r x g.hom).2 (by simp)
+  IsHomLift.of_fac' r _ Φ rfl (pullbackFiber r x g.hom).property (by simp)
 
 /-- The member of a sieve on `g` attached to a morphism `Φ : W ⟶ g^* x` of `𝒳`. -/
-noncomputable abbrev testArrow {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
+noncomputable abbrev testArrow {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
     Over.mk (testBase x Φ ≫ g.hom) ⟶ g :=
   Over.homMk (testBase x Φ) rfl
 
 /-- The factorisation of `Φ : W ⟶ g^* x`, followed by the chosen cartesian lift of `g.hom` at `x`,
 through the chosen cartesian lift of the base of `Φ` composed with `g.hom`. -/
-noncomputable def testFactor {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
-    W ⟶ (pullbackFiber r x (testBase x Φ ≫ g.hom)).1 :=
+noncomputable def testFactor {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
+    W ⟶ (pullbackFiber r x (testBase x Φ ≫ g.hom)).val :=
   IsStronglyCartesian.map r (testBase x Φ ≫ g.hom)
-    (IsPreFibered.pullbackMap x.2 (testBase x Φ ≫ g.hom)) (id_comp _).symm
-    (Φ ≫ IsPreFibered.pullbackMap x.2 g.hom)
+    (IsPreFibered.pullbackMap x.property (testBase x Φ ≫ g.hom)) (id_comp _).symm
+    (Φ ≫ IsPreFibered.pullbackMap x.property g.hom)
 
 /-- The factorisation `CategoryTheory.Functor.testFactor x Φ` lies over an identity. -/
-instance isHomLift_testFactor {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
+instance isHomLift_testFactor {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
     r.IsHomLift (𝟙 (r.obj W)) (testFactor x Φ) := by
   unfold testFactor
   infer_instance
@@ -147,23 +147,23 @@ instance isHomLift_testFactor {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).1
 lift of the base of `Φ` composed with `g.hom`, is `Φ` followed by the chosen cartesian lift of
 `g.hom` at `x`. -/
 @[reassoc]
-lemma testFactor_fac {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
-    testFactor x Φ ≫ IsPreFibered.pullbackMap x.2 (testBase x Φ ≫ g.hom) =
-      Φ ≫ IsPreFibered.pullbackMap x.2 g.hom :=
+lemma testFactor_fac {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
+    testFactor x Φ ≫ IsPreFibered.pullbackMap x.property (testBase x Φ ≫ g.hom) =
+      Φ ≫ IsPreFibered.pullbackMap x.property g.hom :=
   IsStronglyCartesian.fac r (testBase x Φ ≫ g.hom)
-    (IsPreFibered.pullbackMap x.2 (testBase x Φ ≫ g.hom)) (id_comp _).symm
-    (Φ ≫ IsPreFibered.pullbackMap x.2 g.hom)
+    (IsPreFibered.pullbackMap x.property (testBase x Φ ≫ g.hom)) (id_comp _).symm
+    (Φ ≫ IsPreFibered.pullbackMap x.property g.hom)
 
 /-- A morphism of `𝒳` into `g^* x` factors through the chosen pullback of `x` along the member of
 the sieve it determines. -/
-lemma eq_testFactor_comp {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
+lemma eq_testFactor_comp {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
     Φ = testFactor x Φ ≫ pullbackFiberMap r x (testArrow x Φ) := by
   have h : r.IsHomLift (testBase x Φ)
       (testFactor x Φ ≫ pullbackFiberMap r x (testArrow x Φ)) := by
     have h₀ : r.IsHomLift (𝟙 (r.obj W) ≫ (testArrow x Φ).left)
         (testFactor x Φ ≫ pullbackFiberMap r x (testArrow x Φ)) := inferInstance
     rwa [id_comp] at h₀
-  refine IsStronglyCartesian.ext r g.hom (IsPreFibered.pullbackMap x.2 g.hom)
+  refine IsStronglyCartesian.ext r g.hom (IsPreFibered.pullbackMap x.property g.hom)
     (testBase x Φ) ?_
   rw [assoc, pullbackFiberMap_fac]
   exact (testFactor_fac x Φ).symm
@@ -178,7 +178,7 @@ an `Over.homMk (eqToHom _)`. -/
 `Z.left` with the projection of the chosen pullback of `x` along `Z.hom`. -/
 lemma testBase_pullbackFiberMap {Z : Over U} (k : Z ⟶ g) :
     testBase x (pullbackFiberMap r x k) =
-      eqToHom (pullbackFiber r x Z.hom).2 ≫ k.left := by
+      eqToHom (pullbackFiber r x Z.hom).property ≫ k.left := by
   unfold testBase
   rw [IsHomLift.fac' r k.left (pullbackFiberMap r x k)]
   simp
@@ -187,7 +187,7 @@ lemma testBase_pullbackFiberMap {Z : Over U} (k : Z ⟶ g) :
 `k : Z ⟶ g` with `Z` itself. -/
 noncomputable def testShift {Z : Over U} (k : Z ⟶ g) :
     Over.mk (testBase x (pullbackFiberMap r x k) ≫ g.hom) ⟶ Z :=
-  Over.homMk (eqToHom (pullbackFiber r x Z.hom).2)
+  Over.homMk (eqToHom (pullbackFiber r x Z.hom).property)
     (by
       simp only [Over.mk_hom]
       rw [testBase_pullbackFiberMap, assoc, Over.w k])
@@ -196,7 +196,7 @@ noncomputable def testShift {Z : Over U} (k : Z ⟶ g) :
 projection of the chosen pullback of `x` along `Z.hom` with `Z.left`. -/
 @[simp]
 lemma testShift_left {Z : Over U} (k : Z ⟶ g) :
-    (testShift x k).left = eqToHom (pullbackFiber r x Z.hom).2 := rfl
+    (testShift x k).left = eqToHom (pullbackFiber r x Z.hom).property := rfl
 
 /-- The comparison composed with `k` is the member of the sieve attached to the chosen restriction
 map along `k`. -/
@@ -211,39 +211,39 @@ sieve it determines by an isomorphism which the comparison inverts: the factoris
 with the comparison is the identity. -/
 lemma testFactor_comp_pullbackFiberMap_testShift {Z : Over U} (k : Z ⟶ g) :
     testFactor x (pullbackFiberMap r x k) ≫ pullbackFiberMap r x (testShift x k) =
-      𝟙 (pullbackFiber r x Z.hom).1 := by
-  have hW : r.obj (pullbackFiber r x Z.hom).1 = Z.left := (pullbackFiber r x Z.hom).2
-  have h1 : r.IsHomLift (𝟙 Z.left) (𝟙 (pullbackFiber r x Z.hom).1) := IsHomLift.id hW
+      𝟙 (pullbackFiber r x Z.hom).val := by
+  have hW : r.obj (pullbackFiber r x Z.hom).val = Z.left := (pullbackFiber r x Z.hom).property
+  have h1 : r.IsHomLift (𝟙 Z.left) (𝟙 (pullbackFiber r x Z.hom).val) := IsHomLift.id hW
   have h2 : r.IsHomLift (𝟙 Z.left)
       (testFactor x (pullbackFiberMap r x k) ≫ pullbackFiberMap r x (testShift x k)) := by
     refine IsHomLift.of_fac' r (𝟙 Z.left) _ hW hW ?_
-    rw [IsHomLift.fac' r (𝟙 (r.obj (pullbackFiber r x Z.hom).1) ≫ (testShift x k).left)
+    rw [IsHomLift.fac' r (𝟙 (r.obj (pullbackFiber r x Z.hom).val) ≫ (testShift x k).left)
       (testFactor x (pullbackFiberMap r x k) ≫ pullbackFiberMap r x (testShift x k))]
     simp
-  refine IsStronglyCartesian.ext r Z.hom (IsPreFibered.pullbackMap x.2 Z.hom) (𝟙 Z.left) ?_
+  refine IsStronglyCartesian.ext r Z.hom (IsPreFibered.pullbackMap x.property Z.hom) (𝟙 Z.left) ?_
   rw [assoc, pullbackFiberMap_fac, id_comp]
   exact (testFactor_fac x (pullbackFiberMap r x k)).trans (pullbackFiberMap_fac r x k)
 
 /-- The comparison of the objects of `𝒮/U` attached to `Ψ ≫ Φ` and to `Φ`. -/
-noncomputable def testPre {W W' : 𝒳} (Ψ : W' ⟶ W) (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
+noncomputable def testPre {W W' : 𝒳} (Ψ : W' ⟶ W) (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
     Over.mk (testBase x (Ψ ≫ Φ) ≫ g.hom) ⟶ Over.mk (testBase x Φ ≫ g.hom) :=
   Over.homMk (r.map Ψ) (by simp [testBase])
 
 /-- The base of the comparison `CategoryTheory.Functor.testPre x Ψ Φ` is `r.map Ψ`. -/
 @[simp]
-lemma testPre_left {W W' : 𝒳} (Ψ : W' ⟶ W) (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
+lemma testPre_left {W W' : 𝒳} (Ψ : W' ⟶ W) (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
     (testPre x Ψ Φ).left = r.map Ψ := rfl
 
 /-- The comparison carries the member of the sieve attached to `Φ` to the one attached to
 `Ψ ≫ Φ`. -/
-lemma testPre_comp {W W' : 𝒳} (Ψ : W' ⟶ W) (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
+lemma testPre_comp {W W' : 𝒳} (Ψ : W' ⟶ W) (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
     testPre x Ψ Φ ≫ testArrow x Φ = testArrow x (Ψ ≫ Φ) := by
   ext
   simp [testArrow, testBase]
 
 /-- The factorisations of `Ψ ≫ Φ` and of `Φ` are compatible with the comparison. -/
 lemma testFactor_comp_pullbackFiberMap_testPre {W W' : 𝒳} (Ψ : W' ⟶ W)
-    (Φ : W ⟶ (pullbackFiber r x g.hom).1) :
+    (Φ : W ⟶ (pullbackFiber r x g.hom).val) :
     testFactor x (Ψ ≫ Φ) ≫ pullbackFiberMap r x (testPre x Ψ Φ) = Ψ ≫ testFactor x Φ := by
   have h1 : r.IsHomLift (r.map Ψ)
       (testFactor x (Ψ ≫ Φ) ≫ pullbackFiberMap r x (testPre x Ψ Φ)) := by
@@ -254,19 +254,19 @@ lemma testFactor_comp_pullbackFiberMap_testPre {W W' : 𝒳} (Ψ : W' ⟶ W)
     have h₀ : r.IsHomLift (r.map Ψ ≫ 𝟙 (r.obj W)) (Ψ ≫ testFactor x Φ) := inferInstance
     rwa [comp_id] at h₀
   refine IsStronglyCartesian.ext r (testBase x Φ ≫ g.hom)
-    (IsPreFibered.pullbackMap x.2 (testBase x Φ ≫ g.hom)) (r.map Ψ) ?_
+    (IsPreFibered.pullbackMap x.property (testBase x Φ ≫ g.hom)) (r.map Ψ) ?_
   calc (testFactor x (Ψ ≫ Φ) ≫ pullbackFiberMap r x (testPre x Ψ Φ)) ≫
-        IsPreFibered.pullbackMap x.2 (testBase x Φ ≫ g.hom)
+        IsPreFibered.pullbackMap x.property (testBase x Φ ≫ g.hom)
       = testFactor x (Ψ ≫ Φ) ≫ pullbackFiberMap r x (testPre x Ψ Φ) ≫
-          IsPreFibered.pullbackMap x.2 (Over.mk (testBase x Φ ≫ g.hom)).hom := assoc _ _ _
+          IsPreFibered.pullbackMap x.property (Over.mk (testBase x Φ ≫ g.hom)).hom := assoc _ _ _
     _ = testFactor x (Ψ ≫ Φ) ≫
-          IsPreFibered.pullbackMap x.2 (Over.mk (testBase x (Ψ ≫ Φ) ≫ g.hom)).hom := by
+          IsPreFibered.pullbackMap x.property (Over.mk (testBase x (Ψ ≫ Φ) ≫ g.hom)).hom := by
         rw [pullbackFiberMap_fac]
-    _ = (Ψ ≫ Φ) ≫ IsPreFibered.pullbackMap x.2 g.hom := testFactor_fac x (Ψ ≫ Φ)
-    _ = Ψ ≫ Φ ≫ IsPreFibered.pullbackMap x.2 g.hom := assoc _ _ _
-    _ = Ψ ≫ testFactor x Φ ≫ IsPreFibered.pullbackMap x.2 (testBase x Φ ≫ g.hom) := by
+    _ = (Ψ ≫ Φ) ≫ IsPreFibered.pullbackMap x.property g.hom := testFactor_fac x (Ψ ≫ Φ)
+    _ = Ψ ≫ Φ ≫ IsPreFibered.pullbackMap x.property g.hom := assoc _ _ _
+    _ = Ψ ≫ testFactor x Φ ≫ IsPreFibered.pullbackMap x.property (testBase x Φ ≫ g.hom) := by
         rw [testFactor_fac]
-    _ = (Ψ ≫ testFactor x Φ) ≫ IsPreFibered.pullbackMap x.2 (testBase x Φ ≫ g.hom) :=
+    _ = (Ψ ≫ testFactor x Φ) ≫ IsPreFibered.pullbackMap x.property (testBase x Φ ≫ g.hom) :=
         (assoc _ _ _).symm
 
 end TestMorphisms
@@ -280,7 +280,7 @@ theorem isSeparatedFor_morPresheaf
     {x y : r.Fiber U} {g : Over U} {R : Sieve g.left} (hR : R ∈ J g.left) :
     Presieve.IsSeparatedFor (morPresheaf r x y)
       (((Sieve.overEquiv g).symm R : Sieve g) : Presieve g) := by
-  have hX : r.obj (pullbackFiber r x g.hom).1 = g.left := (pullbackFiber r x g.hom).2
+  have hX : r.obj (pullbackFiber r x g.hom).val = g.left := (pullbackFiber r x g.hom).property
   intro fam t₁ t₂ h₁ h₂
   refine morSectionHom_injective
     (hsep ⟨?_, R.pullback (eqToHom hX), J.pullback_stable _ hR, ?_⟩)
@@ -309,14 +309,14 @@ theorem exists_isAmalgamation_morPresheaf
       (((Sieve.overEquiv g).symm R : Sieve g) : Presieve g))
     (hfam : fam.Compatible) :
     ∃ t, fam.IsAmalgamation t := by
-  have hX : r.obj (pullbackFiber r x g.hom).1 = g.left := (pullbackFiber r x g.hom).2
-  have hsieve : R.pullback (eqToHom hX) ∈ J (r.obj (pullbackFiber r x g.hom).1) :=
+  have hX : r.obj (pullbackFiber r x g.hom).val = g.left := (pullbackFiber r x g.hom).property
+  have hsieve : R.pullback (eqToHom hX) ∈ J (r.obj (pullbackFiber r x g.hom).val) :=
     J.pullback_stable _ hR
-  have hmem : ∀ {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).1),
+  have hmem : ∀ {W : 𝒳} (Φ : W ⟶ (pullbackFiber r x g.hom).val),
       (R.pullback (eqToHom hX)).arrows (r.map Φ) →
       (((Sieve.overEquiv g).symm R : Sieve g) : Presieve g) (testArrow x Φ) := fun _ hΦ ↦ hΦ
-  obtain ⟨G, hGbase, hG⟩ := hglue (A := (pullbackFiber r x g.hom).1) (B := y.1)
-    (eqToHom hX ≫ g.hom ≫ eqToHom y.2.symm) hsieve
+  obtain ⟨G, hGbase, hG⟩ := hglue (A := (pullbackFiber r x g.hom).val) (B := y.val)
+    (eqToHom hX ≫ g.hom ≫ eqToHom y.property.symm) hsieve
     (fun Φ hΦ ↦ testFactor x Φ ≫ morSectionHom (fam (testArrow x Φ) (hmem Φ hΦ)))
     (by
       intro W Φ hΦ
@@ -333,7 +333,7 @@ theorem exists_isAmalgamation_morPresheaf
         rwa [morPresheaf_map_op_eq, morPresheaf_map_op_eq, morRestrict_id] at h
       rw [← hcomp, morSectionHom_morRestrict, ← assoc,
         testFactor_comp_pullbackFiberMap_testPre, assoc])
-  have hGlift : r.IsHomLift g.hom G := IsHomLift.of_fac' r g.hom G hX y.2 hGbase
+  have hGlift : r.IsHomLift g.hom G := IsHomLift.of_fac' r g.hom G hX y.property hGbase
   obtain ⟨t, ht⟩ := exists_morSectionHom_eq (x := x) (y := y) (g := g) G
   refine ⟨t, fun Z k hk ↦ ?_⟩
   refine (eq_morRestrict_of_morSectionHom k t (fam k hk) ?_).symm
@@ -341,7 +341,7 @@ theorem exists_isAmalgamation_morPresheaf
     change R.arrows (testBase x (pullbackFiberMap r x k))
     rw [testBase_pullbackFiberMap]
     exact R.downward_closed (show R.arrows k.left from hk)
-      (eqToHom (pullbackFiber r x Z.hom).2)
+      (eqToHom (pullbackFiber r x Z.hom).property)
   have hshift : morRestrict r x y (testShift x k) (fam k hk) =
       fam (testArrow x (pullbackFiberMap r x k)) (hmem _ hΦmem) := by
     have h := hfam (testShift x k) (𝟙 _) hk (hmem _ hΦmem) (by rw [testShift_comp, id_comp])

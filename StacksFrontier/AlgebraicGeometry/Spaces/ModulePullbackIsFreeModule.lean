@@ -74,7 +74,7 @@ rewrites below carry the statement onto the ringed-topos one with no transport. 
 `@[stacks 03DF]` attribute is attached: the tag is already registered on the ringed-topos
 statement, `AlgebraicGeometry.RingedToposHom.pullbackModules_isFree`. -/
 theorem isFreeModule_modulePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (h : IsFreeModule B S hS Y G) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (h : IsFreeModule B S hS Y G) :
     IsFreeModule B S hS X ((modulePullback B S hS f).obj G) := by
   have hb : (smallEtaleRingedToposHom B S hS f).toModulesHom =
       smallEtaleRingedToposModulesHom B S hS f :=
@@ -93,7 +93,7 @@ This is the object-level reading of the functor-level
 `StacksFrontier.AlgebraicGeometry.Spaces.ChartModulePullbackSquare`, evaluated at `F`; it is given a
 separate name only because the functor-level one already occupies that name. -/
 def modulePullbackCommSquareObjIso {W X X' Z : AlgebraicSpaces B S hS} {a' : W ⟶ X'} {g' : X' ⟶ Z}
-    {p : W ⟶ X} {a : X ⟶ Z} (hw : a' ≫ g' = p ≫ a) (F : Modules.{u, u} B S hS Z.1 Z.2) :
+    {p : W ⟶ X} {a : X ⟶ Z} (hw : a' ≫ g' = p ≫ a) (F : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullback B S hS a').obj ((modulePullback B S hS g').obj F) ≅
       (modulePullback B S hS p).obj ((modulePullback B S hS a).obj F) :=
   (modulePullbackCommSquareIso B S hS hw).app F

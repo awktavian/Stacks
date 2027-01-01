@@ -74,7 +74,7 @@ category `AlgebraicGeometry.AlgebraicSpaces` of Stacks 02X2.  This is
 natural transformation. -/
 theorem pointsMap_hom_injective_of_isClosedImmersion {X Y : AlgebraicSpaces B S hS}
     (i : Y ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
-    Function.Injective (pointsMap B S hS Y.1 i.hom) :=
+    Function.Injective (pointsMap B S hS Y.obj i.hom) :=
   pointsMap_injective_of_isClosedImmersion B S hS i.hom hi
 
 end AlgebraicGeometry.Space

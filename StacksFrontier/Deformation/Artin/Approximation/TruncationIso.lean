@@ -55,7 +55,7 @@ theorem exists_finite_affine_chart_of_field
     {k : Type u} [Field k] {S : Scheme.{u}} (f : Spec (.of k) ⟶ S)
     (hfinite : LocallyOfFiniteType f) (hquasi : QuasiCompact f) :
     ∃ (U : S.affineOpens)
-      (hU : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U.1),
+      (hU : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U.val),
       ((f.appLE U ⊤ hU) ≫ (Scheme.ΓSpecIso (.of k)).hom).hom.Finite := by
   have hfirst : LocallyOfFiniteType f ∧ QuasiCompact f := ⟨hfinite, hquasi⟩
   exact ((AlgebraicGeometry.finiteType_specField_tfae f).out 1 3).mp hfirst
@@ -67,7 +67,7 @@ private theorem exists_finiteType_affine_chart_of_field
     {k : Type u} [Field k] {S : Scheme.{u}} (f : Spec (.of k) ⟶ S)
     (hfinite : LocallyOfFiniteType f) (hquasi : QuasiCompact f) :
     ∃ (U : S.affineOpens)
-      (hU : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U.1),
+      (hU : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U.val),
       (((f.appLE U ⊤ hU) ≫ (Scheme.ΓSpecIso (.of k)).hom).hom).FiniteType := by
   obtain ⟨U, hU, hfin⟩ := exists_finite_affine_chart_of_field f hfinite hquasi
   exact ⟨U, hU, hfin.finiteType⟩
@@ -78,15 +78,15 @@ field also serve as a chart for the complete local ring. -/
 theorem factorsThrough_affineOpen_of_closedPoint
     {R : Type u} [CommRing R] [IsLocalRing R] {S : Scheme.{u}}
     (f : Spec (.of R) ⟶ S) (U : S.affineOpens) (s : S)
-    (hs : f (closedPoint R) = s) (hsU : s ∈ U.1) :
-    ∃ g : Spec (.of R) ⟶ U.1, g ≫ U.1.ι = f := by
-  have hclosed : f (closedPoint R) ∈ U.1 := hs ▸ hsU
-  have hrange : Set.range f ⊆ Set.range U.1.ι := by
+    (hs : f (closedPoint R) = s) (hsU : s ∈ U.val) :
+    ∃ g : Spec (.of R) ⟶ U.val, g ≫ U.val.ι = f := by
+  have hclosed : f (closedPoint R) ∈ U.val := hs ▸ hsU
+  have hrange : Set.range f ⊆ Set.range U.val.ι := by
     rintro _ ⟨x, rfl⟩
-    have hx : f x ∈ U.1 :=
-      ((IsLocalRing.specializes_closedPoint x).map f.continuous).mem_open U.1.2 hclosed
+    have hx : f x ∈ U.val :=
+      ((IsLocalRing.specializes_closedPoint x).map f.continuous).mem_open U.val.is_open' hclosed
     exact ⟨⟨f x, hx⟩, rfl⟩
-  exact ⟨IsOpenImmersion.lift U.1.ι f hrange, IsOpenImmersion.lift_fac _ _ _⟩
+  exact ⟨IsOpenImmersion.lift U.val.ι f hrange, IsOpenImmersion.lift_fac _ _ _⟩
 
 /-- Quotients of affine objects of the chosen big site remain in the site. -/
 theorem contains_spec_quotient
@@ -165,7 +165,7 @@ deduced from the `Fin`-indexed form by reindexing. This shape keeps the four blo
 variables in the approximation construction separate. -/
 theorem exists_etale_solution_approximating_fintype
     (R : Type u) [CommRing R] [IsLocalRing R] (hG : IsGRing R)
-    {E : Type v} {V : Type w} [Fintype E] [Fintype V]
+    {E : Type v} {V : Type w} [Finite E] [Finite V]
     (f : E → MvPolynomial V R)
     (a : V → AdicCompletion (maximalIdeal R) R)
     (ha : ∀ j, MvPolynomial.eval₂
@@ -186,6 +186,8 @@ theorem exists_etale_solution_approximating_fintype
             (∀ j, MvPolynomial.eval₂ (algebraMap R R') b (f j) = 0) ∧
             (∀ i, a i - ι (b i) ∈ Ideal.map ι.toRingHom (m' ^ N)) := by
   classical
+  let : Fintype E := Fintype.ofFinite E
+  let : Fintype V := Fintype.ofFinite V
   let eV : V ≃ Fin (Fintype.card V) := Fintype.equivFin V
   let eE : E ≃ Fin (Fintype.card E) := Fintype.equivFin E
   let fFin : Fin (Fintype.card E) →

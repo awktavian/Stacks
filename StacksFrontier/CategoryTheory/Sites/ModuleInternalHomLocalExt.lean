@@ -155,12 +155,13 @@ lemma exists_presentation [Small.{t} A] [IsNoetherianRing A] (N : ModuleCat.{t} 
   let S : ShortComplex (ModuleCat.{t} A) :=
     ShortComplex.mk (ModuleCat.ofHom (LinearMap.ker π).subtype :
         ModuleCat.of A (LinearMap.ker π) ⟶ freeModule A b)
-      (ModuleCat.ofHom π : freeModule A b ⟶ N) (ModuleCat.hom_ext (LinearMap.ext fun x => x.2))
+      (ModuleCat.ofHom π : freeModule A b ⟶
+          N) (ModuleCat.hom_ext (LinearMap.ext fun x => x.property))
   have hS : S.ShortExact := by
     refine ShortComplex.ShortExact.mk' ?_ ?_ ?_
     · rw [moduleCat_exact_iff_function_exact']
       intro x
-      exact ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.2⟩
+      exact ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.property⟩
     · rw [ModuleCat.mono_iff_injective]
       exact Subtype.val_injective
     · rw [ModuleCat.epi_iff_surjective]

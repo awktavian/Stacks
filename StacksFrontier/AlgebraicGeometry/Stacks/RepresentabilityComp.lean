@@ -355,7 +355,7 @@ theorem isRepresentableByAlgebraicSpaces_comp
   let r : P ⟶ Q := Bicategory.InducedBicategory.mkHom
     { toFunctor := pullbackMap pU 𝒳.val.p 𝒴.val.p 𝒵.val.p z F G f.hom.w
       w := rfl }
-  have hr : IsRepresentableByAlgebraicSpaces B U.left.1 U.left.2 r.hom := by
+  have hr : IsRepresentableByAlgebraicSpaces B U.left.obj U.left.property r.hom := by
     intro V
     dsimp only
     intro k hk
@@ -371,7 +371,7 @@ theorem isRepresentableByAlgebraicSpaces_comp
     obtain ⟨H, hH, ⟨e⟩⟩ := hf W y hy
     exact ⟨H, hH, ⟨StacksRepresentableCFG.EquivalenceOver.trans
       (pullbackMapFiberEquivalence f.hom.w t k hk g.hom.w) (ht ▸ e)⟩⟩
-  exact isRepresentableByAlgebraicSpace_of_representable B U.left.1 U.left.2 P Q r hr
+  exact isRepresentableByAlgebraicSpace_of_representable B U.left.obj U.left.property P Q r hr
     (hg U z hz)
 
 /-- The composite of two 1-morphisms of categories fibred in groupoids over the site that are
@@ -405,7 +405,7 @@ theorem isRepresentableByAlgebraicSpaces_comp_basedFunctor
   let r : P ⟶ Q := Bicategory.InducedBicategory.mkHom
     { toFunctor := pullbackMap pU 𝒳.val.p 𝒴.val.p 𝒵.val.p z F G f.w
       w := rfl }
-  have hr : IsRepresentableByAlgebraicSpaces B U.left.1 U.left.2 r.hom := by
+  have hr : IsRepresentableByAlgebraicSpaces B U.left.obj U.left.property r.hom := by
     intro V
     dsimp only
     intro k hk
@@ -421,7 +421,7 @@ theorem isRepresentableByAlgebraicSpaces_comp_basedFunctor
     obtain ⟨H, hH, ⟨e⟩⟩ := hf W y hy
     exact ⟨H, hH, ⟨StacksRepresentableCFG.EquivalenceOver.trans
       (pullbackMapFiberEquivalence f.w t k hk g.w) (ht ▸ e)⟩⟩
-  exact isRepresentableByAlgebraicSpace_of_representable B U.left.1 U.left.2 P Q r hr
+  exact isRepresentableByAlgebraicSpace_of_representable B U.left.obj U.left.property P Q r hr
     (hg U z hz)
 
 end AlgebraicGeometry

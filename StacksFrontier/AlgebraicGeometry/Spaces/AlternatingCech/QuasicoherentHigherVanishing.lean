@@ -89,13 +89,14 @@ from an affine scheme.  Separatedness is the absolute notion of [Stacks, Tag 03B
 * [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe w u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace Stacks.SheafOfModules
 
@@ -117,13 +118,13 @@ def sectionsOfConstantIntHom (M : SheafOfModules.{u} R)
 def constantIntHomOfSections (M : SheafOfModules.{u} R) (s : M.sections) :
     constantInt.{u} C ⟶ (underlyingPresheaf R).obj M where
   app X := AddCommGrpCat.ofHom
-    ((zmultiplesHom (((underlyingPresheaf R).obj M).obj X) (s.1 X)).comp
+    ((zmultiplesHom (((underlyingPresheaf R).obj M).obj X) (s.val X)).comp
       AddEquiv.ulift.toAddMonoidHom)
   naturality {X Y} f := by
     ext k
-    change k.down • s.1 Y = (((underlyingPresheaf R).obj M).map f).hom (k.down • s.1 X)
-    exact (congrArg (fun x => k.down • x) (s.2 f).symm).trans
-      (map_zsmul (((underlyingPresheaf R).obj M).map f).hom k.down (s.1 X)).symm
+    change k.down • s.val Y = (((underlyingPresheaf R).obj M).map f).hom (k.down • s.val X)
+    exact (congrArg (fun x => k.down • x) (s.property f).symm).trans
+      (map_zsmul (((underlyingPresheaf R).obj M).map f).hom k.down (s.val X)).symm
 
 /-- **Maps from the constant presheaf `ℤ` to a module are its global sections**: a map goes to
 its family of values at `1`, and a compatible family `s` to the maps `n ↦ n • s`. -/
@@ -135,8 +136,8 @@ def globalSectionsHomAddEquiv (M : SheafOfModules.{u} R) :
     ext X k
     change k.down • α.app X (ULift.up 1) = α.app X k
     refine (map_zsmul (α.app X).hom k.down (ULift.up 1)).symm.trans (congrArg (α.app X).hom ?_)
-    exact ULift.ext _ _ (by simp)
-  right_inv s := Subtype.ext (funext fun X => one_smul ℤ (s.1 X))
+    exact ULift.ext (by simp)
+  right_inv s := Subtype.ext (funext fun X => one_smul ℤ (s.val X))
   map_add' _ _ := rfl
 
 /-- `Stacks.SheafOfModules.globalSectionsHom` is the global sections functor followed by the
@@ -220,25 +221,25 @@ variable (W : BigFppfOver B S hS) (c : yoneda.obj W ⟶ X.obj) (hc : IsEtale B S
 /-- The sections over the chart of the complement of the diagonals, as a functor to abelian
 groups in the universe of the Koszul complex of sections. -/
 abbrev diagonalComplementSections :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ AddCommGrpCat.{u + 1} :=
-  Stacks.Cohomology.SiteInverseLimits.sectionsFunctor (smallEtaleRingedSite B S hS X.1 X.2)
+    Modules.{u, u} B S hS X.obj X.property ⥤ AddCommGrpCat.{u + 1} :=
+  Stacks.Cohomology.SiteInverseLimits.sectionsFunctor (smallEtaleRingedSite B S hS X.obj X.property)
       (diagonalComplementChart B S hS X W c hc hsep n) ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u}
 
 /-- The module `M`, read as an abelian sheaf. -/
-abbrev moduleSheaf (M : Modules.{u, u} B S hS X.1 X.2) :
-    Sheaf (topology B S hS X.1) AddCommGrpCat.{u} :=
+abbrev moduleSheaf (M : Modules.{u, u} B S hS X.obj X.property) :
+    Sheaf (topology B S hS X.obj) AddCommGrpCat.{u} :=
   (SheafOfModules.toSheaf
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M
 
 /-- The anti-invariant section of a module corresponding to a map out of `∧^{n+1} ℤ[h_U]`. -/
 def koszulTermToSections :
     koszulSectionsTerm
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
         (etaleChart B S hS X W c hc) n ⟶
       diagonalComplementSections B S hS X W c hc hsep n where
   app M := AddCommGrpCat.ofHom
     { toFun := fun α => ULift.up
-        (wedgeHomEquiv B S hS X W c hc hsep n (moduleSheaf B S hS X M) α).1
+        (wedgeHomEquiv B S hS X W c hc hsep n (moduleSheaf B S hS X M) α).val
       map_zero' := by
         ext
         exact congrArg Subtype.val
@@ -252,18 +253,20 @@ def koszulTermToSections :
     rfl
 
 /-- Restriction of sections of a module along a morphism of charts, as an additive map. -/
-abbrev restrictSections (M : Modules.{u, u} B S hS X.1 X.2) {V V' : SmallEtale B S hS X.1}
+abbrev restrictSections (M : Modules.{u, u} B S hS X.obj
+    X.property) {V V' : SmallEtale B S hS X.obj}
     (f : V' ⟶ V) : M.val.obj (op V) →+ M.val.obj (op V') :=
   ((moduleSheaf B S hS X M).obj.map f.op).hom
 
 /-- Restricting along `f` and then along `g` is restricting along `g ≫ f`. -/
-theorem restrictSections_comp (M : Modules.{u, u} B S hS X.1 X.2)
-    {V V' V'' : SmallEtale B S hS X.1} (f : V' ⟶ V) (g : V'' ⟶ V') (x : M.val.obj (op V)) :
+theorem restrictSections_comp (M : Modules.{u, u} B S hS X.obj X.property)
+    {V V' V'' : SmallEtale B S hS X.obj} (f : V' ⟶ V) (g : V'' ⟶ V') (x : M.val.obj (op V)) :
     restrictSections B S hS X M g (restrictSections B S hS X M f x) =
       restrictSections B S hS X M (g ≫ f) x := by
   simp only [restrictSections, op_comp]
   exact (Functor.map_comp_apply (((SheafOfModules.toSheaf
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M).obj)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M).obj)
     f.op g.op x).symm
 
 variable (t : Γ(chartScheme (diagonalComplementChart B S hS X W c hc hsep n), ⊤))
@@ -271,62 +274,65 @@ variable (t : Γ(chartScheme (diagonalComplementChart B S hS X W c hc hsep n), �
 /-- The function `t`, read as a section of the structure sheaf over the chart of the complement
 of the diagonals. -/
 abbrev chartFunction :
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
       (op (diagonalComplementChart B S hS X W c hc hsep n)) :=
   t
 
 /-- **The projection onto the anti-invariant sections** `s ↦ ∑_σ sign(σ) σ^*(t s)`, for a
 function `t` on the complement of the diagonals. -/
-def antiInvariantProjection (M : Modules.{u, u} B S hS X.1 X.2) :
+def antiInvariantProjection (M : Modules.{u, u} B S hS X.obj X.property) :
     M.val.obj (op (diagonalComplementChart B S hS X W c hc hsep n)) →+
       M.val.obj (op (diagonalComplementChart B S hS X W c hc hsep n)) :=
   ∑ σ : Equiv.Perm (Fin (n + 1)), ((Equiv.Perm.sign σ : ℤˣ) : ℤ) •
-    (restrictSections B S hS X M (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom).comp
+    (restrictSections B S hS X M
+      (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom).comp
       (AddMonoidHom.mk' (fun s => chartFunction B S hS X W c hc hsep n t • s)
         fun a b => smul_add _ a b)
 
 /-- The anti-invariant projection sends `s` to `∑_σ sign(σ) σ^*(t s)`. -/
-theorem antiInvariantProjection_apply (M : Modules.{u, u} B S hS X.1 X.2)
+theorem antiInvariantProjection_apply (M : Modules.{u, u} B S hS X.obj X.property)
     (s : M.val.obj (op (diagonalComplementChart B S hS X W c hc hsep n))) :
     antiInvariantProjection B S hS X W c hc hsep n t M s =
       ∑ σ : Equiv.Perm (Fin (n + 1)), ((Equiv.Perm.sign σ : ℤˣ) : ℤ) •
-        restrictSections B S hS X M (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom
+        restrictSections B S hS X M (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom
           (chartFunction B S hS X W c hc hsep n t • s) := by
   simp [antiInvariantProjection]
 
 /-- The automorphism of the complement of the diagonals attached to a product `σ * τ` of
 permutations is the composite of the automorphism of `τ` followed by that of `σ`. -/
 theorem diagonalComplementChartAut_mul_hom (σ τ : Equiv.Perm (Fin (n + 1))) :
-    (diagonalComplementChartAut B S hS X W c hc hsep n (σ * τ)).hom =
-      (diagonalComplementChartAut B S hS X W c hc hsep n τ).hom ≫
-        (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom := by
-  rw [map_mul, Aut.Aut_mul_def]
+    (diagonalComplementChartAut B S hS X W c hc hsep n (σ * τ)).asIso.hom =
+      (diagonalComplementChartAut B S hS X W c hc hsep n τ).asIso.hom ≫
+        (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom := by
+  rw [map_mul, Aut.mul_asIso]
   rfl
 
 /-- The projection lands in the anti-invariant sections. -/
-theorem antiInvariantProjection_mem (M : Modules.{u, u} B S hS X.1 X.2)
+theorem antiInvariantProjection_mem (M : Modules.{u, u} B S hS X.obj X.property)
     (s : M.val.obj (op (diagonalComplementChart B S hS X W c hc hsep n))) :
     antiInvariantProjection B S hS X W c hc hsep n t M s ∈
       characterSections (diagonalComplementChart B S hS X W c hc hsep n)
         (diagonalComplementChartAut B S hS X W c hc hsep n) Equiv.Perm.sign
         ((SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M).obj := by
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M).obj := by
   intro τ
   let V := diagonalComplementChart B S hS X W c hc hsep n
   let a := diagonalComplementChartAut B S hS X W c hc hsep n
   let f : Equiv.Perm (Fin (n + 1)) → M.val.obj (op V) := fun σ =>
-    restrictSections B S hS X M (a σ).hom (chartFunction B S hS X W c hc hsep n t • s)
-  have key : restrictSections B S hS X M (a τ).hom
+    restrictSections B S hS X M (a σ).asIso.hom (chartFunction B S hS X W c hc hsep n t • s)
+  have key : restrictSections B S hS X M (a τ).asIso.hom
       (antiInvariantProjection B S hS X W c hc hsep n t M s) =
       ((Equiv.Perm.sign τ : ℤˣ) : ℤ) • antiInvariantProjection B S hS X W c hc hsep n t M s := by
     rw [antiInvariantProjection_apply, map_sum]
     have h1 : ∀ σ : Equiv.Perm (Fin (n + 1)),
-        restrictSections B S hS X M (a τ).hom (((Equiv.Perm.sign σ : ℤˣ) : ℤ) • f σ) =
+        restrictSections B S hS X M (a τ).asIso.hom (((Equiv.Perm.sign σ : ℤˣ) : ℤ) • f σ) =
           ((Equiv.Perm.sign σ : ℤˣ) : ℤ) • f (σ * τ) := by
       intro σ
       rw [map_zsmul]
       congr 1
-      show restrictSections B S hS X M (a τ).hom (restrictSections B S hS X M (a σ).hom _) = _
+      change restrictSections B S hS X M (a τ).asIso.hom
+        (restrictSections B S hS X M (a σ).asIso.hom _) = _
       rw [restrictSections_comp, ← diagonalComplementChartAut_mul_hom]
     rw [Finset.sum_congr rfl fun σ _ => h1 σ]
     have h2 : (∑ σ : Equiv.Perm (Fin (n + 1)), ((Equiv.Perm.sign σ : ℤˣ) : ℤ) • f (σ * τ)) =
@@ -342,28 +348,31 @@ theorem antiInvariantProjection_mem (M : Modules.{u, u} B S hS X.1 X.2)
 /-- The projection is the identity on the anti-invariant sections, when `t` has trace `1`. -/
 theorem antiInvariantProjection_eq_self
     (ht : ∑ σ : Equiv.Perm (Fin (n + 1)), autPullback B S hS X W c hc hsep n σ t = 1)
-    (M : Modules.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (s : M.val.obj (op (diagonalComplementChart B S hS X W c hc hsep n)))
     (hs : s ∈ characterSections (diagonalComplementChart B S hS X W c hc hsep n)
         (diagonalComplementChartAut B S hS X W c hc hsep n) Equiv.Perm.sign
         ((SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M).obj) :
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M).obj) :
     antiInvariantProjection B S hS X W c hc hsep n t M s = s := by
   rw [antiInvariantProjection_apply]
   have hterm : ∀ σ : Equiv.Perm (Fin (n + 1)), ((Equiv.Perm.sign σ : ℤˣ) : ℤ) •
-      restrictSections B S hS X M (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom
+      restrictSections B S hS X M (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom
         (chartFunction B S hS X W c hc hsep n t • s) =
       chartFunction B S hS X W c hc hsep n (autPullback B S hS X W c hc hsep n σ t) • s := by
     intro σ
-    have h1 : restrictSections B S hS X M (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom
+    have h1 : restrictSections B S hS X M
+        (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom
         (chartFunction B S hS X W c hc hsep n t • s) =
         chartFunction B S hS X W c hc hsep n (autPullback B S hS X W c hc hsep n σ t) •
-          restrictSections B S hS X M (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom s :=
-      M.val.map_smul (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom.op
+          restrictSections B S hS X M
+            (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom s :=
+      M.val.map_smul (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom.op
         (chartFunction B S hS X W c hc hsep n t) s
     rw [h1]
-    have h2 : restrictSections B S hS X M (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom
-        s = ((Equiv.Perm.sign σ : ℤˣ) : ℤ) • s := hs σ
+    have h2 : restrictSections B S hS X M
+        (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom s =
+          ((Equiv.Perm.sign σ : ℤˣ) : ℤ) • s := hs σ
     rw [h2, smul_comm, smul_smul, ← Units.val_mul, Int.units_mul_self, Units.val_one, one_smul]
   simp_rw [hterm]
   rw [← Finset.sum_smul]
@@ -373,8 +382,8 @@ theorem antiInvariantProjection_eq_self
   exact one_smul _ s
 
 /-- The projection is natural in the module. -/
-theorem antiInvariantProjection_naturality {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
-    (s : M.val.obj (op (diagonalComplementChart B S hS X W c hc hsep n))) :
+theorem antiInvariantProjection_naturality {M N : Modules.{u, u} B S hS X.obj X.property}
+    (φ : M ⟶ N) (s : M.val.obj (op (diagonalComplementChart B S hS X W c hc hsep n))) :
     φ.val.app _ (antiInvariantProjection B S hS X W c hc hsep n t M s) =
       antiInvariantProjection B S hS X W c hc hsep n t N (φ.val.app _ s) := by
   rw [antiInvariantProjection_apply, antiInvariantProjection_apply, map_sum]
@@ -383,8 +392,8 @@ theorem antiInvariantProjection_naturality {M N : Modules.{u, u} B S hS X.1 X.2}
   congr 1
   have hnat := NatTrans.naturality_apply
     ((SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).map φ).hom
-    (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom.op
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).map φ).hom
+    (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom.op
     (chartFunction B S hS X W c hc hsep n t • s)
   refine hnat.trans ?_
   congr 1
@@ -394,7 +403,7 @@ variable (ht : ∑ σ : Equiv.Perm (Fin (n + 1)), autPullback B S hS X W c hc hs
 
 /-- The map out of `∧^{n+1} ℤ[h_U]` attached to the anti-invariant projection of a section over
 the chart of the complement of the diagonals, for one module. -/
-def sectionsToKoszulTermApp (M : Modules.{u, u} B S hS X.1 X.2) :
+def sectionsToKoszulTermApp (M : Modules.{u, u} B S hS X.obj X.property) :
     M.val.obj (op (diagonalComplementChart B S hS X W c hc hsep n)) →+
       (chartExteriorPower B S hS X W c hc n ⟶ (moduleSheaf B S hS X M).obj) :=
   (wedgeHomEquiv B S hS X W c hc hsep n (moduleSheaf B S hS X M)).symm.toAddMonoidHom.comp
@@ -403,10 +412,10 @@ def sectionsToKoszulTermApp (M : Modules.{u, u} B S hS X.1 X.2) :
 
 /-- The anti-invariant section corresponding to the map attached to `s` is the anti-invariant
 projection of `s`. -/
-theorem wedgeHomEquiv_sectionsToKoszulTermApp (M : Modules.{u, u} B S hS X.1 X.2)
+theorem wedgeHomEquiv_sectionsToKoszulTermApp (M : Modules.{u, u} B S hS X.obj X.property)
     (s : M.val.obj (op (diagonalComplementChart B S hS X W c hc hsep n))) :
     (wedgeHomEquiv B S hS X W c hc hsep n (moduleSheaf B S hS X M)
-        (sectionsToKoszulTermApp B S hS X W c hc hsep n t M s)).1 =
+        (sectionsToKoszulTermApp B S hS X W c hc hsep n t M s)).val =
       antiInvariantProjection B S hS X W c hc hsep n t M s :=
   congrArg Subtype.val (AddEquiv.apply_symm_apply _ _)
 
@@ -415,7 +424,7 @@ the chart of the complement of the diagonals. -/
 def sectionsToKoszulTerm :
     diagonalComplementSections B S hS X W c hc hsep n ⟶
       koszulSectionsTerm
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
         (etaleChart B S hS X W c hc) n where
   app M := AddCommGrpCat.ofHom
     ((sectionsToKoszulTermApp B S hS X W c hc hsep n t M).comp AddEquiv.ulift.toAddMonoidHom)
@@ -425,7 +434,7 @@ def sectionsToKoszulTerm :
     refine Subtype.ext ?_
     refine Eq.symm ?_
     exact (congrArg (fun x => ((SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).map φ).hom.app
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).map φ).hom.app
           (op (diagonalComplementChart B S hS X W c hc hsep n)) x)
         (wedgeHomEquiv_sectionsToKoszulTermApp B S hS X W c hc hsep n t M m.down)).trans
       ((antiInvariantProjection_naturality B S hS X W c hc hsep n t φ m.down).trans
@@ -442,7 +451,7 @@ theorem koszulTermToSections_comp_sectionsToKoszulTerm :
   refine Subtype.ext ?_
   exact (wedgeHomEquiv_sectionsToKoszulTermApp B S hS X W c hc hsep n t M _).trans
     (antiInvariantProjection_eq_self B S hS X W c hc hsep n t ht M _
-      (wedgeHomEquiv B S hS X W c hc hsep n _ α).2)
+      (wedgeHomEquiv B S hS X W c hc hsep n _ α).property)
 
 /-! ### Acyclicity of quasi-coherent modules for the Koszul terms -/
 
@@ -455,18 +464,21 @@ and the sections over the affine `W_n` have no higher derived functors on quasi-
 modules. -/
 theorem isZero_rightDerived_koszulSectionsTerm
     (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W)) (hcA : IsAffineHom B S hS c)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) (q : ℕ) (hq : 0 < q) :
+    (M : Modules.{u, u} B S hS X.obj
+        X.property) (hM : M.IsQuasicoherentOnSite) (q : ℕ) (hq : 0 < q) :
     IsZero (((koszulSectionsTerm
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
       (etaleChart B S hS X W c hc) n).rightDerived q).obj M) := by
   obtain ⟨t, ht⟩ := exists_sum_autPullback_eq_one B S hS X W c hc hsep n hW hcA
   have hD :
       IsZero (((diagonalComplementSections B S hS X W c hc hsep n).rightDerived q).obj M) := by
     obtain ⟨e⟩ := Stacks.Cohomology.rightDerived_comp_iso_of_preservesHomology
-      (Stacks.Cohomology.SiteInverseLimits.sectionsFunctor (smallEtaleRingedSite B S hS X.1 X.2)
+      (Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
+          (smallEtaleRingedSite B S hS X.obj X.property)
         (diagonalComplementChart B S hS X W c hc hsep n)) AddCommGrpCat.uliftFunctor.{u + 1, u} q M
-    exact (Functor.map_isZero _ (isZero_rightDerived_sectionsFunctor_of_isAffineChart B S hS X.1
-      X.2 M hM _ (isAffine_chartScheme_diagonalComplementChart B S hS X W c hc hsep n hW hcA) q
+    exact (Functor.map_isZero _ (isZero_rightDerived_sectionsFunctor_of_isAffineChart B S hS X.obj
+      X.property M hM _
+          (isAffine_chartScheme_diagonalComplementChart B S hS X W c hc hsep n hW hcA) q
         hq)).of_iso e.symm
   exact Stacks.Cohomology.RightDerivedCoEdge.isZero_rightDerived_obj_of_retract
     (koszulTermToSections B S hS X W c hc hsep n) (sectionsToKoszulTerm B S hS X W c hc hsep n t)
@@ -502,9 +514,9 @@ theorem isZero_koszulSectionsTerm_obj (d : ℕ)
       (_ : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (CommRingCat.of K))
       (ξ : yoneda.obj T ⟶ X.obj) (m : ℕ) (w : Fin m → (T ⟶ W)),
         (∀ k, yoneda.map (w k) ≫ c = ξ) → Function.Injective w → m ≤ d)
-    (hn : d ≤ n) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (hn : d ≤ n) (M : Modules.{u, u} B S hS X.obj X.property) :
     IsZero ((koszulSectionsTerm
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
       (etaleChart B S hS X W c hc) n).obj M) := by
   have hz := CategoryTheory.Sheaf.isZero_obj_of_bot_mem (moduleSheaf B S hS X M)
     (bot_mem_topology_of_isEmpty_points B S hS X
@@ -539,7 +551,7 @@ degree at most `d`.  Then `Hᵠ(X, ℱ) = 0` for every quasi-coherent `𝒪_X`-m
   example. Quasi-compactness of X is implied by the affine surjection and not assumed."]
 theorem isZero_rightDerived_globalSectionsFunctor_of_isSeparated
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hsepX : IsAbsolutelySeparated B S hS hZ X.1)
+    (hsepX : IsAbsolutelySeparated B S hS hZ X.obj)
     (W : BigFppfOver B S hS) (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
     (c : yoneda.obj W ⟶ X.obj) (hc : IsEtale B S hS c) (hsurj : IsSurjective B S hS c)
     (d : ℕ) (hd : ∀ (k : Type u) [Field k] (T : BigFppfOver B S hS),
@@ -549,14 +561,15 @@ theorem isZero_rightDerived_globalSectionsFunctor_of_isSeparated
           r ≤ d ∧ Stacks.Morphisms.IsFiniteLocallyFreeOfRank
               ((BigFppfOver.toScheme B S hS).map p) r ∧
             IsPullback i (yoneda.map p) c ξ)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (q : ℕ) (hq : d ≤ q) :
+    (F : Modules.{u, u} B S hS X.obj
+        X.property) (hF : F.IsQuasicoherentOnSite) (q : ℕ) (hq : d ≤ q) :
     IsZero (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived q).obj F) := by
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived q).obj F) := by
   have hcA : IsAffineHom B S hS c :=
     isAffineHom_of_affine_source_of_isAbsolutelySeparated B S hS hZ ⟨W, hW⟩ c hsepX
   have hsep : IsSeparated B S hS c :=
-    isSeparated_of_isAffineHom B S hS c (isAlgebraicSpace_yoneda B S hS W) X.2 hcA
+    isSeparated_of_isAffineHom B S hS c (isAlgebraicSpace_yoneda B S hS W) X.property hcA
   have hd' : ∀ (K : Type u) (_ : Field K) (T : BigFppfOver B S hS)
       (_ : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (CommRingCat.of K))
       (ξ : yoneda.obj T ⟶ X.obj) (m : ℕ) (w : Fin m → (T ⟶ W)),
@@ -565,15 +578,16 @@ theorem isZero_rightDerived_globalSectionsFunctor_of_isSeparated
     obtain ⟨V, p, i, r, hrle, hrank, hsq⟩ := hd K T eT ξ
     exact (le_of_injective_lifts_of_isFiniteLocallyFreeOfRank_fibre B S hS W c T eT ξ V p i r m
       hrank hsq w hw hwinj).trans hrle
-  have := enoughInjectives_modules B S hS X.1 X.2
-  have : HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u} :=
-    SmallEtale.instHasSheafify B S hS X.1 AddCommGrpCat.{u}
-  have : (smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    SmallEtale.instWEqualsLocallyBijective B S hS X.1 AddCommGrpCat.{u}
+  have := enoughInjectives_modules B S hS X.obj X.property
+  have : HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u} :=
+    SmallEtale.instHasSheafify B S hS X.obj AddCommGrpCat.{u}
+  have : (smallEtaleRingedSite B S hS X.obj
+      X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    SmallEtale.instWEqualsLocallyBijective B S hS X.obj AddCommGrpCat.{u}
   refine isZero_rightDerived_globalSectionsFunctor_of_koszulSections
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
     (U := SmallEtale.etaleChart B S hS X W c hc)
-    (SmallEtale.coversTop_of_isSurjective B S hS X.1 X.2 _ hsurj) F ?_ d ?_ q hq
+    (SmallEtale.coversTop_of_isSurjective B S hS X.obj X.property _ hsurj) F ?_ d ?_ q hq
   · intro p m hm
     exact Stacks.Cohomology.RightDerivedCoEdge.isZero_rightDerived_obj_of_iso
       (koszulSectionsComponentIso _ _ p).symm m F

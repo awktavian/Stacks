@@ -76,12 +76,12 @@ The source defines flatness of `f` by flatness of the local ring maps
 theorem flat_tfae (f : X ⟶ S) :
     List.TFAE [
       Flat f,
-      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
+      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
         (f.appLE V U e).hom.Flat,
       ∃ 𝒱 : Set S.Opens, sSup 𝒱 = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.Opens, sSup 𝒰 = f ⁻¹ᵁ V ∧
         ∀ U ∈ 𝒰, ∃ e : U ≤ f ⁻¹ᵁ V, Flat (f.resLE V U e),
-      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.1) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
-        (⨆ U ∈ 𝒰, U.1) = f ⁻¹ᵁ V.1 ∧ ∀ U ∈ 𝒰, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1,
+      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.val) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
+        (⨆ U ∈ 𝒰, U.val) = f ⁻¹ᵁ V.val ∧ ∀ U ∈ 𝒰, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
           (f.appLE V U e).hom.Flat] := by
   simp only [flat_iff_locallyOfType]
   exact locallyOfType_tfae RingHom.Flat.stacksPropertyIsLocal f
@@ -96,12 +96,12 @@ The source defines flatness of `f` by flatness of the local ring maps
 theorem flat_tfae_and_resLE (f : X ⟶ S) :
     List.TFAE [
       Flat f,
-      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
+      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
         (f.appLE V U e).hom.Flat,
       ∃ 𝒱 : Set S.Opens, sSup 𝒱 = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.Opens, sSup 𝒰 = f ⁻¹ᵁ V ∧
         ∀ U ∈ 𝒰, ∃ e : U ≤ f ⁻¹ᵁ V, Flat (f.resLE V U e),
-      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.1) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
-        (⨆ U ∈ 𝒰, U.1) = f ⁻¹ᵁ V.1 ∧ ∀ U ∈ 𝒰, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1,
+      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.val) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
+        (⨆ U ∈ 𝒰, U.val) = f ⁻¹ᵁ V.val ∧ ∀ U ∈ 𝒰, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
           (f.appLE V U e).hom.Flat] ∧
     (Flat f → ∀ (U : X.Opens) (V : S.Opens) (e : U ≤ f ⁻¹ᵁ V), Flat (f.resLE V U e)) :=
   ⟨flat_tfae f, fun hf U V e ↦ flat_resLE hf V U e⟩

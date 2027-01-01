@@ -88,7 +88,7 @@ theorem exists_addEquiv_coherentKZero_K0 (X : Scheme.{u})
               (Stacks.SheafOfModules.coherentModules X.ringCatSheaf)).FullSubcategory),
           (K.obj ≅ (DerivedCategory.singleFunctor
               (SheafOfModules.{u} X.ringCatSheaf) 0).obj F.obj) →
-            e (KZero.mk _ F) = QuotientAddGroup.mk (FreeAbelianGroup.of K) :=
+            e (KZero.mk _ F) = QuotientAddGroup.mk (FreeAddCommGroup.of K) :=
   DerivedCategory.exists_addEquiv_K0_of_isWeakSerreClass _
     (DerivedCategoryB.derivedCategoryBBounded_eq_bounded_inf _)
 

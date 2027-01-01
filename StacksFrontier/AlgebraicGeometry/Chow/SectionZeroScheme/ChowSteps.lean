@@ -98,7 +98,7 @@ theorem ker_comap_subschemeι_comp {Y : Scheme.{u}} (j : Y ⟶ P) [IsClosedImmer
 /-- **The kernel of an invertible quotient pulls back to the kernel of the pulled-back
 quotient.** -/
 def kernelPullbackIso {Y Y' : Scheme.{u}} (g : Y' ⟶ Y) {M L : Y.Modules} (q₀ : M ⟶ L) [Epi q₀]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
     kernel ((Scheme.Modules.pullback g).map q₀) ≅ (Scheme.Modules.pullback g).obj (kernel q₀) :=
   IsLimit.conePointUniqueUpToIso (kernelIsKernel _)
     (Stacks.ProjectiveBundleSplitting.shortExact_map_pullback_of_epi_isInvertible g q₀

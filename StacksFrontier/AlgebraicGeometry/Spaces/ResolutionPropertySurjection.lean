@@ -40,6 +40,11 @@ the trace the counit `π_*𝒢 ⟶ ℱ` (evaluation at `1`).
 * [Stacks Project, Tag 0GUZ](https://stacks.math.columbia.edu/tag/0GUZ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -78,9 +83,11 @@ theorem map_biproduct_desc_comp_eq_zero {C D : Type*} [Category C] [Category D] 
 /-- **A cokernel property survives étale restriction**: if every map out of `𝒩` killing `ψ`
 factors through `q`, the same holds after the étale restriction `g^*`, which is a left adjoint. -/
 theorem exists_factor_etaleModulePullback_map {X U : AlgebraicSpaces B S hS} (g : U ⟶ X)
-    (hg : IsEtale B S hS g.hom) {M N Q : Modules.{u, u} B S hS X.1 X.2} (ψ : M ⟶ N) (q : N ⟶ Q)
-    (h : ∀ ⦃T : Modules.{u, u} B S hS X.1 X.2⦄ (d : N ⟶ T), ψ ≫ d = 0 → ∃ d₀ : Q ⟶ T, d = q ≫ d₀)
-    ⦃Z : Modules.{u, u} B S hS U.1 U.2⦄ (d : (etaleModulePullback B S hS g hg).obj N ⟶ Z)
+    (hg : IsEtale B S hS g.hom) {M N Q : Modules.{u, u} B S hS X.obj X.property} (ψ : M ⟶
+        N) (q : N ⟶ Q)
+    (h : ∀ ⦃T : Modules.{u, u} B S hS X.obj X.property⦄ (d : N ⟶ T), ψ ≫ d = 0 → ∃ d₀ : Q ⟶ T,
+        d = q ≫ d₀)
+    ⦃Z : Modules.{u, u} B S hS U.obj U.property⦄ (d : (etaleModulePullback B S hS g hg).obj N ⟶ Z)
     (hd : (etaleModulePullback B S hS g hg).map ψ ≫ d = 0) :
     ∃ d'' : (etaleModulePullback B S hS g hg).obj Q ⟶ Z,
       d = (etaleModulePullback B S hS g hg).map q ≫ d'' := by
@@ -95,8 +102,8 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 attribute [local instance] pointTopology
 
-variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
 
 /-- **Stacks 0GUZ, with a lower bound on the exponents.**  In the situation of Stacks 0GUY — a
@@ -111,8 +118,9 @@ Noetherian.  Then every coherent `𝒪_X`-module `ℱ` admits, for some `r ≥ 0
 of `𝒪_X`-modules, and the integers can be taken `≥ N` for any prescribed `N`.  See the module
 documentation for the proof; the lower bound comes from
 `AlgebraicGeometry.Space.exists_idealPowModule_homs_eq_zero_of_restrict_of_le`. -/
-theorem exists_epi_biproduct_idealSheafPowPushforward_of_le (hX : IsNoetherian B S hS hZ X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (N : ℕ) :
+theorem exists_epi_biproduct_idealSheafPowPushforward_of_le (hX : IsNoetherian B S hS hZ X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (N : ℕ) :
     ∃ (r : ℕ) (n : Fin r → ℕ) (_ : ∀ i, N ≤ n i)
       (_ : HasBiproduct fun i =>
         idealSheafPowPushforward B S hS (D.piHom B S hS hZ X hqc hqs) D.I (n i))
@@ -121,18 +129,18 @@ theorem exists_epi_biproduct_idealSheafPowPushforward_of_le (hX : IsNoetherian B
   let π := D.piHom B S hS hZ X hqc hqs
   have hπA : IsAffineHom B S hS π.hom := D.isFinite_π.isAffineHom
   have hNo := isNoetherian_Y_of_resolutionSituation B S hS hZ X hqc hqs D hX
-  have : Fact (HasEtaleLocalProperty B S hS D.Y.1
+  have : Fact (HasEtaleLocalProperty B S hS D.Y.obj
     (fun T : Scheme.{u} => IsLocallyNoetherian T)) := ⟨hNo.2.2⟩
-  have hA : IsCoherent B S hS X.1 X.2 (pushforwardStructureModule B S hS π) :=
+  have hA : IsCoherent B S hS X.obj X.property (pushforwardStructureModule B S hS π) :=
     isCoherent_modulePushforward_of_isFinite' B S hS π D.isFinite_π hX.2.2 _
-      (isCoherent_structureSheaf B S hS D.Y.1 D.Y.2)
+      (isCoherent_structureSheaf B S hS D.Y.obj D.Y.property)
   have hfp : (pushforwardStructureModule B S hS π).IsFinitePresentationOnSite :=
     SheafOfModules.isFinitePresentationOnSite_of_isCoherentOnSite _ hA.toIsCoherentOnSite
   -- the module `𝒢 = π^!ℱ`
   have hG := isCoherent_affinePushforwardRightAdjoint_obj B S hS π D.isFinite_π hX.2.2 hNo.2.2 F hF
   obtain ⟨r, n, hB, Ψ, m, hN, hsum, hQ, hK⟩ :=
     exists_idealPowModule_homs_cokernel_smul_eq_zero_of_le B S hS hZ X hqc hqs D hX _ hG N
-  have hA' : ∀ i, @Eq (Modules.{u, u} B S hS D.Y.1 D.Y.2)
+  have hA' : ∀ i, @Eq (Modules.{u, u} B S hS D.Y.obj D.Y.property)
       (SheafOfModules.idealSheafPow D.I (n i)).toSheafOfModules
       (idealPowModule D.I (n i) (SheafOfModules.unit (structureRingSheaf B S hS D.Y))) := fun i =>
     congrArg SheafOfModules.Submodule.toSheafOfModules
@@ -145,13 +153,14 @@ theorem exists_epi_biproduct_idealSheafPowPushforward_of_le (hX : IsNoetherian B
     biproduct.desc fun i => (modulePushforward B S hS π).map (eqToHom (hA' i)) ≫
       (modulePushforward B S hS π).map (Ψ i)
   -- `π_*` keeps the cokernel of `⨁ s'_i`
-  have hcokX : ∀ ⦃T : Modules.{u, u} B S hS X.1 X.2⦄
+  have hcokX : ∀ ⦃T : Modules.{u, u} B S hS X.obj X.property⦄
       (d : (modulePushforward B S hS π).obj ((affinePushforwardRightAdjoint B S hS π).obj F) ⟶ T),
       ψ₀ ≫ d = 0 → ∃ d₀ : (modulePushforward B S hS π).obj (cokernel (biproduct.desc Ψ)) ⟶ T,
         d = (modulePushforward B S hS π).map (cokernel.π (biproduct.desc Ψ)) ≫ d₀ := by
     intro T d hd
-    have hcan : ∀ {A₁ A₂ : Modules.{u, u} B S hS D.Y.1 D.Y.2} (h : A₁ = A₂)
-        {Gm : Modules.{u, u} B S hS D.Y.1 D.Y.2} (f : A₂ ⟶ Gm) {T : Modules.{u, u} B S hS X.1 X.2}
+    have hcan : ∀ {A₁ A₂ : Modules.{u, u} B S hS D.Y.obj D.Y.property} (h : A₁ = A₂)
+        {Gm : Modules.{u, u} B S hS D.Y.obj D.Y.property} (f : A₂ ⟶
+            Gm) {T : Modules.{u, u} B S hS X.obj X.property}
         (d : (modulePushforward B S hS π).obj Gm ⟶ T),
         (modulePushforward B S hS π).map (eqToHom h) ≫ (modulePushforward B S hS π).map f ≫ d =
           0 → (modulePushforward B S hS π).map f ≫ d = 0 := by
@@ -170,7 +179,7 @@ theorem exists_epi_biproduct_idealSheafPowPushforward_of_le (hX : IsNoetherian B
       exact map_biproduct_desc_comp_eq_zero (modulePushforward B S hS π) Ψ d h1
     exact exists_factor_modulePushforward_map_cokernelπ B S hS π hπA (biproduct.desc Ψ)
       hsum.toIsQuasicoherentOnSite hG.toIsQuasicoherentOnSite
-      (isCoherent_kernel B S hS D.Y.1 D.Y.2 hG hQ _).toIsQuasicoherentOnSite
+      (isCoherent_kernel B S hS D.Y.obj D.Y.property hG hQ _).toIsQuasicoherentOnSite
       hQ.toIsQuasicoherentOnSite d h2
   let e := moduleDirectImage_affinePushforwardRightAdjointIso B S hS π hπA hfp F
     hF.toIsQuasicoherentOnSite
@@ -181,8 +190,8 @@ theorem exists_epi_biproduct_idealSheafPowPushforward_of_le (hX : IsNoetherian B
   refine ⟨r, n, hN, hB', σ, ?_⟩
   -- surjectivity near every point of `V`
   have hloc : ∀ v : points B S hS (yoneda.obj D.V), ∃ (U : AlgebraicSpaces B S hS) (g : U ⟶ X)
-      (hg : IsEtale B S hS g.hom) (u : points B S hS U.1),
-      pointsMap B S hS U.1 g.hom u = pointsMap B S hS (yoneda.obj D.V) D.φ v ∧
+      (hg : IsEtale B S hS g.hom) (u : points B S hS U.obj),
+      pointsMap B S hS U.obj g.hom u = pointsMap B S hS (yoneda.obj D.V) D.φ v ∧
       Epi ((etaleModulePullback B S hS g hg).map σ) := by
     intro v
     obtain ⟨U, g, hg, u, hu, εK, ε, pr, hfac, hε⟩ :=
@@ -215,8 +224,8 @@ ideals `ℐ ⊆ 𝒪_Y` with `V(ℐ) = Y ∖ j(V)` — assume `X` Noetherian.  T
 of `𝒪_X`-modules.  This is
 `AlgebraicGeometry.Space.exists_epi_biproduct_idealSheafPowPushforward_of_le` at `N = 0`. -/
 @[stacks 0GUZ]
-theorem exists_epi_biproduct_idealSheafPowPushforward (hX : IsNoetherian B S hS hZ X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) :
+theorem exists_epi_biproduct_idealSheafPowPushforward (hX : IsNoetherian B S hS hZ X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F) :
     ∃ (r : ℕ) (n : Fin r → ℕ)
       (_ : HasBiproduct fun i =>
         idealSheafPowPushforward B S hS (D.piHom B S hS hZ X hqc hqs) D.I (n i))

@@ -89,43 +89,43 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `V` of `Y` determined by a lift of `f(x̄)` into `V`: the inverse of the bijection
 `AlgebraicGeometry.Space.smallBaseChangeFiberMap` on lifts. -/
 noncomputable def smallBaseChangeFiberInv (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
-    (V : SmallEtale B S hS Y.1)
-    (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) V) :
-    GeometricFiber B S hS X.1 x ((smallBaseChange B S hS f hf).obj V) :=
+    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj)
+    (q : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) V) :
+    GeometricFiber B S hS X.obj x ((smallBaseChange B S hS f hf).obj V) :=
   (Equiv.ofBijective _ (smallBaseChangeFiberMap_bijective B S hS f hf x V)).symm q
 
 /-- Composing the lift of `x̄` into `X ×_Y V` with the cartesian projection returns the given
 lift of `f(x̄)` into `V`. -/
 theorem smallBaseChangeFiberMap_smallBaseChangeFiberInv (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
-    (V : SmallEtale B S hS Y.1)
-    (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) V) :
+    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj)
+    (q : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) V) :
     (smallBaseChangeFiberMap B S hS f hf x).app V
         (smallBaseChangeFiberInv B S hS f hf x V q) = q :=
   (Equiv.ofBijective _ (smallBaseChangeFiberMap_bijective B S hS f hf x V)).apply_symm_apply q
 
 /-- The bijection on lifts of `x̄` is natural in the étale chart of `Y`. -/
 private theorem geometricFiber_map_smallBaseChangeFiberMap_app (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
-    {V W : SmallEtale B S hS Y.1} (k : V ⟶ W)
-    (p : GeometricFiber B S hS X.1 x ((smallBaseChange B S hS f hf).obj V)) :
-    (geometricFiber B S hS Y.1 (geometricPointMap f.hom x)).map k
+    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
+    {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W)
+    (p : GeometricFiber B S hS X.obj x ((smallBaseChange B S hS f hf).obj V)) :
+    (geometricFiber B S hS Y.obj (geometricPointMap f.hom x)).map k
         ((smallBaseChangeFiberMap B S hS f hf x).app V p) =
       (smallBaseChangeFiberMap B S hS f hf x).app W
-        ((geometricFiber B S hS X.1 x).map ((smallBaseChange B S hS f hf).map k) p) :=
+        ((geometricFiber B S hS X.obj x).map ((smallBaseChange B S hS f hf).map k) p) :=
   (congrArg (fun φ => φ p) ((smallBaseChangeFiberMap B S hS f hf x).naturality k)).symm
 
 /-- The lifts of `x̄` into the base-changed charts are compatible with morphisms of charts of
 `Y`: the bijection on lifts is natural, and injective. -/
 theorem smallBaseChangeFiberInv_map (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
-    {V W : SmallEtale B S hS Y.1} (k : V ⟶ W)
-    (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) V) :
-    (geometricFiber B S hS X.1 x).map ((smallBaseChange B S hS f hf).map k)
+    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
+    {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W)
+    (q : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) V) :
+    (geometricFiber B S hS X.obj x).map ((smallBaseChange B S hS f hf).map k)
         (smallBaseChangeFiberInv B S hS f hf x V q) =
       smallBaseChangeFiberInv B S hS f hf x W
-        ((geometricFiber B S hS Y.1 (geometricPointMap f.hom x)).map k q) := by
+        ((geometricFiber B S hS Y.obj (geometricPointMap f.hom x)).map k q) := by
   refine (smallBaseChangeFiberMap_bijective B S hS f hf x W).1
     ((geometricFiber_map_smallBaseChangeFiberMap_app B S hS f hf x k _).symm.trans ?_)
   rw [smallBaseChangeFiberMap_smallBaseChangeFiberInv]
@@ -136,19 +136,19 @@ algebraic spaces and a geometric point `x̄` of `X`, the functor from the small 
 neighbourhoods of `f(x̄)` to those of `x̄` sending `V` to `X ×_Y V` with the lift of `x̄`
 determined by the lift of `f(x̄)` carried by `V`. -/
 noncomputable def SmallEtaleNeighborhood.baseChange (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj) :
     SmallEtaleNeighborhood (geometricPointMap f.hom x) ⥤ SmallEtaleNeighborhood x where
   obj V :=
     { chart := (smallBaseChange B S hS f hf).obj V.chart
-      point := (smallBaseChangeFiberInv B S hS f hf x V.chart ⟨V.point, V.point_comp⟩).1
+      point := (smallBaseChangeFiberInv B S hS f hf x V.chart ⟨V.point, V.point_comp⟩).val
       point_comp :=
-        (smallBaseChangeFiberInv B S hS f hf x V.chart ⟨V.point, V.point_comp⟩).2 }
+        (smallBaseChangeFiberInv B S hS f hf x V.chart ⟨V.point, V.point_comp⟩).property }
   map {V W} k :=
     { hom := (smallBaseChange B S hS f hf).map k.hom
       point_comp := congrArg Subtype.val
         ((smallBaseChangeFiberInv_map B S hS f hf x k.hom ⟨V.point, V.point_comp⟩).trans
           (congrArg (smallBaseChangeFiberInv B S hS f hf x W.chart)
-            (show (geometricFiber B S hS Y.1 (geometricPointMap f.hom x)).map k.hom
+            (show (geometricFiber B S hS Y.obj (geometricPointMap f.hom x)).map k.hom
                 ⟨V.point, V.point_comp⟩ = ⟨W.point, W.point_comp⟩ from
               Subtype.ext k.point_comp))) }
   map_id V := SmallEtaleNeighborhood.Hom.ext ((smallBaseChange B S hS f hf).map_id V.chart)
@@ -159,13 +159,13 @@ noncomputable def SmallEtaleNeighborhood.baseChange (f : X ⟶ Y)
 determined by a lift `q` of `f(x̄)` into `V` has image `q` under the cartesian projection: a
 compatibility of lifts upstairs becomes a compatibility of lifts downstairs. -/
 theorem geometricFiber_map_smallBaseChangeFiberMap (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
-    {W V : SmallEtale B S hS Y.1} (a : W ⟶ V)
-    (pW : GeometricFiber B S hS X.1 x ((smallBaseChange B S hS f hf).obj W))
-    (qV : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) V)
-    (h : (geometricFiber B S hS X.1 x).map ((smallBaseChange B S hS f hf).map a) pW =
+    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
+    {W V : SmallEtale B S hS Y.obj} (a : W ⟶ V)
+    (pW : GeometricFiber B S hS X.obj x ((smallBaseChange B S hS f hf).obj W))
+    (qV : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) V)
+    (h : (geometricFiber B S hS X.obj x).map ((smallBaseChange B S hS f hf).map a) pW =
       smallBaseChangeFiberInv B S hS f hf x V qV) :
-    (geometricFiber B S hS Y.1 (geometricPointMap f.hom x)).map a
+    (geometricFiber B S hS Y.obj (geometricPointMap f.hom x)).map a
         ((smallBaseChangeFiberMap B S hS f hf x).app W pW) = qV := by
   refine (geometricFiber_map_smallBaseChangeFiberMap_app B S hS f hf x a pW).trans ?_
   rw [h, smallBaseChangeFiberMap_smallBaseChangeFiberInv]
@@ -179,24 +179,24 @@ part (1), and `AlgebraicGeometry.Space.exists_hom_of_isCoverDense` turns cover d
 cofinality among *pointed* charts; the lift of `x̄` it produces makes the chart of `Y` a
 pointed chart through the bijection on lifts. -/
 theorem SmallEtaleNeighborhood.exists_baseChange_hom (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
     (U : SmallEtaleNeighborhood x) :
     ∃ (V : SmallEtaleNeighborhood (geometricPointMap f.hom x)),
       Nonempty ((SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V ⟶ U) := by
   have hbc : (smallBaseChange B S hS f hf.rep).IsCoverDense
-      (SmallEtale.topology B S hS X.1) :=
+      (SmallEtale.topology B S hS X.obj) :=
     smallBaseChange_isCoverDense_of_isClosedImmersion B S hS f hf
   obtain ⟨Vc, p, g, hg⟩ :=
-    exists_hom_of_isCoverDense (smallBaseChange B S hS f hf.rep) X.2 x U
-  refine ⟨⟨Vc, ((smallBaseChangeFiberMap B S hS f hf.rep x).app Vc p).1,
-    ((smallBaseChangeFiberMap B S hS f hf.rep x).app Vc p).2⟩, ⟨⟨g, ?_⟩⟩⟩
+    exists_hom_of_isCoverDense (smallBaseChange B S hS f hf.rep) X.property x U
+  refine ⟨⟨Vc, ((smallBaseChangeFiberMap B S hS f hf.rep x).app Vc p).val,
+    ((smallBaseChangeFiberMap B S hS f hf.rep x).app Vc p).property⟩, ⟨⟨g, ?_⟩⟩⟩
   have hp : smallBaseChangeFiberInv B S hS f hf.rep x Vc
       ((smallBaseChangeFiberMap B S hS f hf.rep x).app Vc p) = p :=
     (smallBaseChangeFiberMap_bijective B S hS f hf.rep x Vc).1
       (smallBaseChangeFiberMap_smallBaseChangeFiberInv B S hS f hf.rep x Vc _)
-  exact Eq.trans (congrArg (fun z : GeometricFiber B S hS X.1 x
+  exact Eq.trans (congrArg (fun z : GeometricFiber B S hS X.obj x
     ((smallBaseChange B S hS f hf.rep).obj Vc) =>
-      z.1 ≫ (SmallEtale.toOver B S hS X.1).map g) hp) hg
+      z.val ≫ (SmallEtale.toOver B S hS X.obj).map g) hp) hg
 
 /-- **Local fullness of base change on pointed charts.** Let `f : X ⟶ Y` be a closed immersion
 of algebraic spaces, let `x̄` be a geometric point of `X` and let `φ` be a morphism between the
@@ -209,7 +209,7 @@ base change of `a` is an isomorphism. That is what carries the lift of `x̄` fro
 to `X ×_Y W`, making `W` a pointed chart with `a` and `b` morphisms of pointed charts, by
 `AlgebraicGeometry.Space.geometricFiber_map_smallBaseChangeFiberMap`. -/
 theorem SmallEtaleNeighborhood.exists_baseChange_factorization (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
     (V V' : SmallEtaleNeighborhood (geometricPointMap f.hom x))
     (φ : (SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V ⟶
       (SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).obj V') :
@@ -219,22 +219,22 @@ theorem SmallEtaleNeighborhood.exists_baseChange_factorization (f : X ⟶ Y)
   obtain ⟨Wc, a, hiso, b, hab⟩ :=
     exists_isIso_smallBaseChange_map_of_isClosedImmersion B S hS f hf V.chart V'.chart φ.hom
   have := hiso
-  have hbij : Function.Bijective ((geometricFiber B S hS X.1 x).map
+  have hbij : Function.Bijective ((geometricFiber B S hS X.obj x).map
       ((smallBaseChange B S hS f hf.rep).map a)) :=
     ConcreteCategory.bijective_of_isIso _
   obtain ⟨pW, hA⟩ := hbij.2
     (smallBaseChangeFiberInv B S hS f hf.rep x V.chart ⟨V.point, V.point_comp⟩)
-  have hB : (geometricFiber B S hS X.1 x).map ((smallBaseChange B S hS f hf.rep).map b) pW =
+  have hB : (geometricFiber B S hS X.obj x).map ((smallBaseChange B S hS f hf.rep).map b) pW =
       smallBaseChangeFiberInv B S hS f hf.rep x V'.chart ⟨V'.point, V'.point_comp⟩ :=
     (congrArg (fun z : (smallBaseChange B S hS f hf.rep).obj Wc ⟶
           (smallBaseChange B S hS f hf.rep).obj V'.chart =>
-        (geometricFiber B S hS X.1 x).map z pW) hab).trans
-      ((ConcreteCategory.congr_hom ((geometricFiber B S hS X.1 x).map_comp
+        (geometricFiber B S hS X.obj x).map z pW) hab).trans
+      ((ConcreteCategory.congr_hom ((geometricFiber B S hS X.obj x).map_comp
           ((smallBaseChange B S hS f hf.rep).map a) φ.hom) pW).trans
-        ((congrArg (fun z => (geometricFiber B S hS X.1 x).map φ.hom z) hA).trans
+        ((congrArg (fun z => (geometricFiber B S hS X.obj x).map φ.hom z) hA).trans
           (Subtype.ext φ.point_comp)))
-  refine ⟨⟨Wc, ((smallBaseChangeFiberMap B S hS f hf.rep x).app Wc pW).1,
-      ((smallBaseChangeFiberMap B S hS f hf.rep x).app Wc pW).2⟩,
+  refine ⟨⟨Wc, ((smallBaseChangeFiberMap B S hS f hf.rep x).app Wc pW).val,
+      ((smallBaseChangeFiberMap B S hS f hf.rep x).app Wc pW).property⟩,
     ⟨a, congrArg Subtype.val
       (geometricFiber_map_smallBaseChangeFiberMap B S hS f hf.rep x a pW _ hA)⟩,
     ⟨b, congrArg Subtype.val
@@ -253,12 +253,12 @@ equalizes them by some neighbourhood, which is in turn refined by a base-changed
 resulting morphism between base changes is the base change of a morphism of pointed charts of
 `Y` by `AlgebraicGeometry.Space.SmallEtaleNeighborhood.exists_baseChange_factorization`. -/
 theorem SmallEtaleNeighborhood.initial_baseChange (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1) :
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj) :
     (SmallEtaleNeighborhood.baseChange B S hS f hf.rep x).Initial := by
   let _ : IsCofiltered (SmallEtaleNeighborhood x) :=
-    isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+    isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
   let _ : IsCofiltered (SmallEtaleNeighborhood (geometricPointMap f.hom x)) :=
-    isCofiltered_smallEtaleNeighborhood B S hS Y.1 Y.2 (geometricPointMap f.hom x)
+    isCofiltered_smallEtaleNeighborhood B S hS Y.obj Y.property (geometricPointMap f.hom x)
   refine Functor.initial_of_exists_of_isCofiltered _
     (fun U => SmallEtaleNeighborhood.exists_baseChange_hom B S hS f hf x U)
     (fun {U V} s s' => ?_)

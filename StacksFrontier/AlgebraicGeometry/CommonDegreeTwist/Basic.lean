@@ -84,7 +84,7 @@ twist on the covered open subscheme of `Proj`. -/
 theorem isInvertible_restrict_twistingSheaf_mul_degree
     (Y : (AlgebraicGeometry.Proj 𝒜).Opens)
     (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒜 Y) (n : ℤ) :
-    SheafOfModules.IsInvertible Y.toScheme.presheaf Y.toScheme.ringCatSheaf.2
+    SheafOfModules.IsInvertible Y.toScheme.presheaf Y.toScheme.ringCatSheaf.property
       ((Scheme.Modules.pullback Y.ι).obj
         (twistingSheaf 𝒜 ((C.degree : ℤ) * n))) :=
   ((GoodOpenClose.isGoodOpen_iff_le_whereInvertible 𝒜 C.degree Y).mpr

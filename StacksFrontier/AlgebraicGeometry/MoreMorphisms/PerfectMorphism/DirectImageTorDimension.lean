@@ -56,7 +56,7 @@ theorem locallyHasFiniteTorDimension_derivedPushforward_of_isPerfect
     Stacks.Cohomology.TorAmplitude.LocallyHasFiniteTorDimension S.toRingedSpace
       ((derivedPushforwardModules f).obj E) := by
   refine locallyHasFiniteTorDimension_derivedPushforward_of_forall_affineOpen f E fun V => ?_
-  have : IsAffine (V : S.Opens).toScheme := V.2
+  have : IsAffine (V : S.Opens).toScheme := V.property
   have : AlgebraicGeometry.Perfect (f ∣_ (V : S.Opens)) :=
     IsZariskiLocalAtTarget.restrict (P := @AlgebraicGeometry.Perfect) inferInstance _
   have : CompactSpace (f ⁻¹ᵁ (V : S.Opens)).toScheme :=

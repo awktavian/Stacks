@@ -121,19 +121,19 @@ theorem isGorensteinRing_fiber_of_isGorensteinLocalRing_affineFiberPoint {R A : 
   let := Dualizing.isNoetherianRing_baseChange P.ResidueField p
   intro Q _
   let z₀ := (PrimeSpectrum.preimageEquivFiber R A ⟨P, inferInstance⟩).symm ⟨Q, inferInstance⟩
-  have key : ∀ (P₁ : PrimeSpectrum R) (_ : P₁ = PrimeSpectrum.comap (algebraMap R A) z₀.1)
+  have key : ∀ (P₁ : PrimeSpectrum R) (_ : P₁ = PrimeSpectrum.comap (algebraMap R A) z₀.val)
       (Q₁ : Ideal (P₁.asIdeal.Fiber A)) [Q₁.IsPrime],
       Q₁.comap (Algebra.TensorProduct.includeRight :
-        A →ₐ[R] P₁.asIdeal.Fiber A).toRingHom = z₀.1.asIdeal →
+        A →ₐ[R] P₁.asIdeal.Fiber A).toRingHom = z₀.val.asIdeal →
       letI := Dualizing.isNoetherianRing_baseChange P₁.asIdeal.ResidueField p
       Dualizing.IsGorensteinLocalRing (Localization.AtPrime Q₁) := by
     intro P₁ hP₁ Q₁ _ hQ₁
     subst hP₁
     have hQ := Stacks.Discriminant.fiber_prime_eq_of_comap_eq _ Q₁
-      (affineFiberPoint (R := R) z₀.1).asIdeal (hQ₁.trans (affineFiberPoint_comap z₀.1).symm)
+      (affineFiberPoint (R := R) z₀.val).asIdeal (hQ₁.trans (affineFiberPoint_comap z₀.val).symm)
     subst hQ
-    exact h z₀.1
-  exact key ⟨P, inferInstance⟩ z₀.2.symm Q rfl
+    exact h z₀.val
+  exact key ⟨P, inferInstance⟩ z₀.property.symm Q rfl
 
 /-! ### From invertibility on an open to invertibility of derived stalks -/
 

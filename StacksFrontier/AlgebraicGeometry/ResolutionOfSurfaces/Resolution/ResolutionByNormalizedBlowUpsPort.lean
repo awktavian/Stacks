@@ -83,8 +83,8 @@ stage composes with a chain over that stage by
 being complete exactly because of the reduction this file performs — and the local resolutions
 assemble by `AlgebraicGeometry.hasResolutionByNormalizedBlowUps_of_local`. Besides Tags 0BBV and
 0BGE, what is left is the rationality of the singular local rings of the dominating stage, which
-is Tag 0B4Q together with Tag 0BG0 in the local-ring form of
-`AlgebraicGeometry.definesRationalSingularity_stalk`, itself over three named hypotheses.
+is Tag 0B4Q together with Tag 0BG0 in its local-ring form,
+`AlgebraicGeometry.definesRationalSingularity_stalk_of_isModification`.
 
 ## References
 
@@ -165,7 +165,7 @@ private theorem dense_preimage_of_generalizingMap {X Y : Scheme.{u}} [IsIntegral
 private theorem genericPoint_mem_of_nonempty_toScheme {X : Scheme.{u}} [IsIntegral X]
     (U : X.Opens) (hU : Nonempty U.toScheme) : genericPoint X ∈ U := by
   obtain ⟨v⟩ := hU
-  exact ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr ⟨v.1, trivial, v.2⟩
+  exact ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr ⟨v.val, trivial, v.property⟩
 
 /-- The preimage under a surjective morphism of an open containing a point is nonempty. -/
 private theorem nonempty_preimage_of_surjective {S T : Scheme.{u}} (k : T ⟶ S) [Surjective k]
@@ -193,7 +193,7 @@ private theorem isIntegral_pullback_of_flat_of_isIso_morphismRestrict
     genericPoint_mem_of_nonempty_toScheme V ⟨inv (f ∣_ U) ⟨genericPoint S, hη⟩⟩
   have hdense : Dense (O : Set ↑(pullback f k)) := by
     have heq : O = pullback.fst f k ⁻¹ᵁ V := by
-      show pullback.snd f k ⁻¹ᵁ (k ⁻¹ᵁ U) = pullback.fst f k ⁻¹ᵁ (f ⁻¹ᵁ U)
+      change pullback.snd f k ⁻¹ᵁ (k ⁻¹ᵁ U) = pullback.fst f k ⁻¹ᵁ (f ⁻¹ᵁ U)
       rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, pullback.condition]
     rw [heq]
     exact dense_preimage_of_generalizingMap (pullback.fst f k)

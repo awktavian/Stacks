@@ -30,6 +30,12 @@ Let `f : Y ⟶ X` be a morphism of algebraic spaces over a scheme `S` contained 
 * [Stacks Project, Tag 0G7E](https://stacks.math.columbia.edu/tag/0G7E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance]
+  AlgebraicGeometry.Space.modulePullback_representedSpaceMap_preservesZeroMorphisms
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -47,14 +53,12 @@ attribute [local instance] etaleModulePullback_additive
 
 section Complexes
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable {X Y Z : AlgebraicSpaces B S hS}
 
 /-- Along an étale morphism `a`, the cohomology of the degreewise pullback of a complex is the
 pullback of its cohomology. -/
 def modulePullbackHomologyIsoOfIsEtale (a : Z ⟶ X) (ha : IsEtale B S hS a.hom)
-    (C : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (n : ℤ) :
+    (C : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (n : ℤ) :
     (((modulePullback B S hS a).mapHomologicalComplex (ComplexShape.up ℤ)).obj C).homology n ≅
       (etaleModulePullback B S hS a ha).obj (C.homology n) :=
   (HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).mapIso
@@ -67,7 +71,7 @@ def modulePullbackHomologyIsoOfIsEtale (a : Z ⟶ X) (ha : IsEtale B S hS a.hom)
 commuting square `γ ≫ cZ = cX ≫ a` of algebraic spaces. -/
 def modulePullbackCommSquareComplexIso {X' X Z' Z : AlgebraicSpaces B S hS} {γ : X' ⟶ Z'}
     {cZ : Z' ⟶ Z} {cX : X' ⟶ X} {a : X ⟶ Z} (hsq : γ ≫ cZ = cX ≫ a)
-    (C : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ) :
+    (C : CochainComplex (Modules.{u, u} B S hS Z.obj Z.property) ℤ) :
     ((modulePullback B S hS γ).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (((modulePullback B S hS cZ).mapHomologicalComplex (ComplexShape.up ℤ)).obj C) ≅
       ((modulePullback B S hS cX).mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -149,9 +153,9 @@ theorem isQuasicoherentOnSite_homology_modulePullback_of_isKFlat (f : Y ⟶ X)
     (affineChartDiagramCharts B S hS f) (coversTop_affineChartDiagramCharts B S hS f) _
     fun W => ?_
   unfold affineChartDiagramCharts
-  obtain ⟨-, V, q, hq, -⟩ := W.2
+  obtain ⟨-, V, q, hq, -⟩ := W.property
   have hsq : chartSpaceMapOver B S hS q ≫ chartToSpace B S hS X V =
-      chartToSpace B S hS Y W.1 ≫ f :=
+      chartToSpace B S hS Y W.val ≫ f :=
     chartSpaceMapOver_comp_chartToSpace B S hS f q hq
   have hb := isKFlat_modulePullback_mapHomologicalComplex B S hS (chartToSpace B S hS X V) P hP
   have hbq : ∀ j : ℤ, ((((modulePullback B S hS (chartToSpace B S hS X V)).mapHomologicalComplex
@@ -161,13 +165,13 @@ theorem isQuasicoherentOnSite_homology_modulePullback_of_isKFlat (f : Y ⟶ X)
         (isEtale_chartToSpace B S hS X V) P j).symm
       (isQuasicoherentOnSite_etaleModulePullback B S hS _ _ _ (hPq j))
   have hh := isQuasicoherentOnSite_homology_modulePullback_of_eq_represented B S hS
-    (chartSpaceMapOver B S hS q) W.1.obj.left V.obj.left rfl rfl _ hb hbq n
+    (chartSpaceMapOver B S hS q) W.val.obj.left V.obj.left rfl rfl _ hb hbq n
   have h₁ := SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).mapIso
       (modulePullbackCommSquareComplexIso B S hS hsq P)) hh
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
-    (modulePullbackHomologyIsoOfIsEtale B S hS (chartToSpace B S hS Y W.1)
-      (isEtale_chartToSpace B S hS Y W.1) _ n) h₁
+    (modulePullbackHomologyIsoOfIsEtale B S hS (chartToSpace B S hS Y W.val)
+      (isEtale_chartToSpace B S hS Y W.val) _ n) h₁
 
 end Complexes
 
@@ -176,8 +180,6 @@ section Main
 variable {X Y : AlgebraicSpaces B S hS}
 
 section
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- Let `f : Y ⟶ X` be a morphism of algebraic spaces over `S`.  The derived pullback `Lf^*`,
 the total left derived functor `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback` of
@@ -189,10 +191,11 @@ theorem derivedQuasicoherent_smallEtaleDerivedModulePullback (f : Y ⟶ X)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) E) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) E) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
       ((smallEtaleDerivedModulePullback B S hS f).obj E) := by
   obtain ⟨Kh, hK, s, hs⟩ :=
     Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat
@@ -227,12 +230,14 @@ with quasi-coherent cohomology (Stacks 071X). -/
 noncomputable def quasicoherentDerivedPullback (f : Y ⟶ X) :
     (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O))) :
       ObjectProperty (DerivedCategory
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))).FullSubcategory ⥤
     (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) :
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O))) :
       ObjectProperty (DerivedCategory
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))).FullSubcategory :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ smallEtaleDerivedModulePullback B S hS f)

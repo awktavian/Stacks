@@ -72,44 +72,37 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u w₁ w₂ w₃ w₄
 
--- The priority raise documented in
--- `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallZariskiHigherDirectImage.lean`:
--- with the module-universe-`max u v r w` instances in the import closure, instance search for
--- `Abelian` on the modules at module universe `u` commits to them and then fails on the universe
--- constraint.  It is `local`, so no global instance is declared.
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.SmallZariski
 
 variable (B : BigZariskiSite.{u}) {S T : B.Schemes} (f : T ⟶ S)
-  [HasDerivedCategory.{w₁} T.1.Modules]
-  [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheaf B T.1 T.property))]
-  [HasDerivedCategory.{w₃} S.1.Modules]
-  [HasDerivedCategory.{w₄} (SheafOfModules.{u} (structureSheaf B S.1 S.property))]
+  [HasDerivedCategory.{w₁} T.obj.Modules]
+  [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheaf B T.obj T.property))]
+  [HasDerivedCategory.{w₃} S.obj.Modules]
+  [HasDerivedCategory.{w₄} (SheafOfModules.{u} (structureSheaf B S.obj S.property))]
 
 /-! ### Vanishing in negative degrees -/
 
-omit [HasDerivedCategory.{w₁} T.1.Modules] [HasDerivedCategory.{w₃} S.1.Modules] in
+omit [HasDerivedCategory.{w₁} T.obj.Modules] [HasDerivedCategory.{w₃} S.obj.Modules] in
 /-- **The left-hand side of the Zariski comparison vanishes in negative degrees.**  The higher
 direct image along `f_small` of an associated module is zero in every degree `i < 0`, the right
 derived functors of an additive functor being zero below degree `0`. -/
 public theorem isZero_rightDerivedPlus_pushforward_associatedModule_of_neg (i : ℤ) (hi : i < 0)
-    (𝓕 : T.1.Modules) :
+    (𝓕 : T.obj.Modules) :
     IsZero (((SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerivedPlus i).obj
-      ((associatedModule B T.1 T.property).obj 𝓕)) :=
+      ((associatedModule B T.obj T.property).obj 𝓕)) :=
   (SheafOfModules.pushforward.{u} (structureMapRing B f)).isZero_rightDerivedPlus_of_neg
-    ((associatedModule B T.1 T.property).obj 𝓕) i hi
+    ((associatedModule B T.obj T.property).obj 𝓕) i hi
 
-omit [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheaf B T.1 T.property))]
-  [HasDerivedCategory.{w₄} (SheafOfModules.{u} (structureSheaf B S.1 S.property))] in
+omit [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheaf B T.obj T.property))]
+  [HasDerivedCategory.{w₄} (SheafOfModules.{u} (structureSheaf B S.obj S.property))] in
 /-- **The right-hand side of the Zariski comparison vanishes in negative degrees.**  The
 associated module of the `i`-th higher direct image of an `𝒪_T`-module along `f` is zero for
 `i < 0`: the higher direct image is, and `𝓕 ↦ 𝓕^a` is additive. -/
 public theorem isZero_associatedModule_rightDerivedPlus_pushforward_of_neg (i : ℤ) (hi : i < 0)
-    (𝓕 : T.1.Modules) :
-    IsZero ((associatedModule B S.1 S.property).obj
+    (𝓕 : T.obj.Modules) :
+    IsZero ((associatedModule B S.obj S.property).obj
       (((Scheme.Modules.pushforward (schemeHom B f)).rightDerivedPlus i).obj 𝓕)) :=
-  (associatedModule B S.1 S.property).map_isZero
+  (associatedModule B S.obj S.property).map_isZero
     ((Scheme.Modules.pushforward (schemeHom B f)).isZero_rightDerivedPlus_of_neg 𝓕 i hi)
 
 /-! ### The comparison at an integer degree -/
@@ -123,10 +116,10 @@ a statement about `i` itself.  The same shape as
 `Stacks.DerivedIndexing.isZero_rightDerivedPlus_obj_iff`. -/
 public noncomputable def higherDirectImageAssociatedModulePlusIntIsoOfEq {i : ℤ} (n : ℕ)
     (hin : i = (n : ℤ)) :
-    associatedModule B T.1 T.property ⋙
+    associatedModule B T.obj T.property ⋙
         (SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerivedPlus i ≅
       (Scheme.Modules.pushforward (schemeHom B f)).rightDerivedPlus i ⋙
-        associatedModule B S.1 S.property := by
+        associatedModule B S.obj S.property := by
   subst hin
   exact higherDirectImageAssociatedModulePlusIso B f n
 
@@ -148,10 +141,10 @@ degrees, by
 No hypothesis is placed on `f` or on `𝓕`. -/
 public noncomputable def higherDirectImageAssociatedModulePlusIntIsoOfNonneg (i : ℤ)
     (hi : 0 ≤ i) :
-    associatedModule B T.1 T.property ⋙
+    associatedModule B T.obj T.property ⋙
         (SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerivedPlus i ≅
       (Scheme.Modules.pushforward (schemeHom B f)).rightDerivedPlus i ⋙
-        associatedModule B S.1 S.property :=
+        associatedModule B S.obj S.property :=
   higherDirectImageAssociatedModulePlusIntIsoOfEq B f i.toNat (Int.toNat_of_nonneg hi).symm
 
 /-- **The Zariski half of [Stacks, Tag 071N] at an arbitrary integer degree.**  For every `i : ℤ`,
@@ -179,10 +172,10 @@ hypotheses on f and on the module dropped rather than weakened.  The ÉTALE topo
 tag's hypotheses (f quasi-compact and quasi-separated, F quasi-coherent), in every degree and \
 naturally in F, is SmallEtale.higherDirectImageAssociatedModuleIso"]
 public noncomputable def higherDirectImageAssociatedModulePlusIntIso (i : ℤ) :
-    associatedModule B T.1 T.property ⋙
+    associatedModule B T.obj T.property ⋙
         (SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerivedPlus i ≅
       (Scheme.Modules.pushforward (schemeHom B f)).rightDerivedPlus i ⋙
-        associatedModule B S.1 S.property :=
+        associatedModule B S.obj S.property :=
   if hi : 0 ≤ i then higherDirectImageAssociatedModulePlusIntIsoOfNonneg B f i hi
   else
     ((Functor.isZero_iff _).2 fun 𝓕 ↦
@@ -201,10 +194,10 @@ This is the component at `𝓕` of
 `𝓕` is `AlgebraicGeometry.SmallZariski.higherDirectImageAssociatedModulePlusIntObjIso_naturality`.
 Its content is concentrated in the degrees `0 ≤ i`, as recorded there. -/
 public noncomputable def higherDirectImageAssociatedModulePlusIntObjIso (i : ℤ)
-    (𝓕 : T.1.Modules) :
+    (𝓕 : T.obj.Modules) :
     ((SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerivedPlus i).obj
-        ((associatedModule B T.1 T.property).obj 𝓕) ≅
-      (associatedModule B S.1 S.property).obj
+        ((associatedModule B T.obj T.property).obj 𝓕) ≅
+      (associatedModule B S.obj S.property).obj
         (((Scheme.Modules.pushforward (schemeHom B f)).rightDerivedPlus i).obj 𝓕) :=
   (higherDirectImageAssociatedModulePlusIntIso B f i).app 𝓕
 
@@ -212,12 +205,12 @@ public noncomputable def higherDirectImageAssociatedModulePlusIntObjIso (i : ℤ
 degree.**  The comparison at a degree `i : ℤ` commutes with the associated module of every
 morphism `α : 𝓕 ⟶ 𝓖` of `𝒪_T`-modules. -/
 public theorem higherDirectImageAssociatedModulePlusIntObjIso_naturality (i : ℤ)
-    {𝓕 𝓖 : T.1.Modules} (α : 𝓕 ⟶ 𝓖) :
+    {𝓕 𝓖 : T.obj.Modules} (α : 𝓕 ⟶ 𝓖) :
     ((SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerivedPlus i).map
-          ((associatedModule B T.1 T.property).map α) ≫
+          ((associatedModule B T.obj T.property).map α) ≫
         (higherDirectImageAssociatedModulePlusIntObjIso B f i 𝓖).hom =
       (higherDirectImageAssociatedModulePlusIntObjIso B f i 𝓕).hom ≫
-        (associatedModule B S.1 S.property).map
+        (associatedModule B S.obj S.property).map
           (((Scheme.Modules.pushforward (schemeHom B f)).rightDerivedPlus i).map α) :=
   (higherDirectImageAssociatedModulePlusIntIso B f i).hom.naturality α
 

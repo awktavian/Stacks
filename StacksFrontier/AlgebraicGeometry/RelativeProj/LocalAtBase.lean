@@ -94,7 +94,7 @@ isomorphism `Spec` of the degree-zero identification followed by the affine iden
 open. When the degree-zero identification is invertible this reduces any property stable under
 isomorphism from the chart to `Proj.toSpecZero`. -/
 theorem prop_chartToOpen_iff (P : MorphismProperty Scheme.{u}) [P.RespectsIso]
-    (U : S.affineOpens) (b : Γ(S, U.1) ⟶ CommRingCat.of (𝒜 U 0)) [IsIso b] :
+    (U : S.affineOpens) (b : Γ(S, U.val) ⟶ CommRingCat.of (𝒜 U 0)) [IsIso b] :
     P (chartToOpen 𝒜 U b) ↔ P (Proj.toSpecZero (𝒜 U)) := by
   have : IsIso (Spec.map b ≫ (isAffineOpen U).isoSpec.inv) := inferInstance
   exact P.cancel_right_of_respectsIso (Proj.toSpecZero (𝒜 U))

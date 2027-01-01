@@ -94,6 +94,12 @@ mixes them only in the type of an isomorphism of functors is.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -165,8 +171,8 @@ type of that variable with the type of the argument supplied for it. -/
 theorem quotientPullbackCokernelIso_hom_id_of_factorization {T : SchemesOver D.Y}
     (K : Subobject (D.baseChangeModule T))
     (γ : modulePullback B S hS (D.toCoherentSituation.relativeMap (𝟙 T)) ≅
-      𝟭 (Modules.{u, u} B S hS (D.toCoherentSituation.space T).1
-        (D.toCoherentSituation.space T).2))
+      𝟭 (Modules.{u, u} B S hS (D.toCoherentSituation.space T).obj
+        (D.toCoherentSituation.space T).property))
     (hγ : D.baseChangeComparison (𝟙 T) =
       (Functor.rightUnitor (modulePullback B S hS (D.sourceProjection T))).symm ≪≫
         Functor.isoWhiskerLeft (modulePullback B S hS (D.sourceProjection T)) γ.symm) :
@@ -214,7 +220,7 @@ one the naturality field produces verbatim. -/
 theorem comparison_inv_naturality {T'' T' T : SchemesOver D.Y} (h : T'' ⟶ T') (k : T' ⟶ T)
     (τ : modulePullback B S hS (D.relativeMap (h ≫ k)) ≅
       modulePullback B S hS (D.relativeMap k) ⋙ modulePullback B S hS (D.relativeMap h))
-    {Y : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
+    {Y : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
     (f : (modulePullback B S hS (D.sourceProjection T)).obj D.F ⟶ Y) :
     (modulePullback B S hS (D.relativeMap h)).map
           ((modulePullback B S hS (D.relativeMap k)).map f) ≫ τ.inv.app Y =

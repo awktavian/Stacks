@@ -190,7 +190,7 @@ public theorem isPseudoCoherentComplexFrom_single_zero_of_exists_epi
   · intro j hj
     refine (HomologicalComplex.isZero_single_obj_homology _ _ _ _ (by lia)).isIso ?_ _
     exact HomologicalComplex.isZero_homology_of_isZero_X _ _
-      ((restrictModules X W).isZero_obj
+      ((restrictModules X W).map_isZero
         (HomologicalComplex.isZero_single_obj_X _ _ _ _ (by lia)))
   · rw [HomologicalComplex.homologyMap_comp]
     have := HomologicalComplex.epi_homologyMap_single_map (ComplexShape.up ℤ) 0 q
@@ -295,21 +295,22 @@ public theorem isModulePseudoCoherentFrom_unit_zero {X S : Scheme.{u}} (f : X �
     [LocallyOfFiniteType f] :
     IsModulePseudoCoherentFrom f (SheafOfModules.unit X.ringCatSheaf) 0 := by
   refine ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun V ↦ ?_⟩
-  refine ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.affineOpens).1}, fun u ↦ u.1, ?_, fun u ↦ ?_⟩
-  · refine le_antisymm (iSup_le fun u ↦ u.2) fun x hx ↦ ?_
+  refine ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.affineOpens).val}, fun u ↦ u.val, ?_,
+      fun u ↦ ?_⟩
+  · refine le_antisymm (iSup_le fun u ↦ u.property) fun x hx ↦ ?_
     obtain ⟨W, hW, hxW, hWle⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
     exact Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWle⟩, hxW⟩
-  · obtain ⟨n, i, hi, hover⟩ := exists_isClosedImmersion_affineSpace_resLE f V u.1 u.2
+  · obtain ⟨n, i, hi, hover⟩ := exists_isClosedImmersion_affineSpace_resLE f V u.val u.property
     have := hi
-    refine ⟨u.2, n, i, hi, hover,
+    refine ⟨u.property, n, i, hi, hover,
       Scheme.Modules.IsPseudoCoherentFromAfterPushforward.of_iso i ?_
         ((Functor.mapDerivedCategorySingleFunctor
-          (Scheme.Modules.restrictFunctor (u.1).1.ι) 0).app
+          (Scheme.Modules.restrictFunctor (u.val).val.ι) 0).app
             (SheafOfModules.unit X.ringCatSheaf)).symm⟩
     exact Scheme.Modules.IsPseudoCoherentFromAfterPushforward.of_iso i
       (Scheme.Modules.isPseudoCoherentFromAfterPushforward_singleFunctor_unit_zero i)
       ((DerivedCategory.singleFunctor _ 0).mapIso
-        (Scheme.Modules.restrictUnitIso (u.1).1.ι)).symm
+        (Scheme.Modules.restrictUnitIso (u.val).val.ι)).symm
 
 end AlgebraicGeometry.Scheme.Hom
 

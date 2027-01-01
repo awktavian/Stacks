@@ -60,6 +60,8 @@ the sections functor of an affine chart right exact on the sequence.
 * [Stacks Project, Tag 080W](https://stacks.math.columbia.edu/tag/080W)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -86,25 +88,25 @@ The strict transform is the one of Stacks 0862,
 @[stacks 0869 "the strict transforms of a short exact sequence of quasi-coherent modules which \
 stays short exact after every base change again form a short exact sequence, with its two maps \
 pinned down by the quotient maps onto the strict transforms"]
-theorem exists_strictTransformSheaf_shortComplex_of_isBlowupAlong {Z : ClosedSubspaces B S hS A.1}
+theorem exists_strictTransformSheaf_shortComplex_of_isBlowupAlong {Z : ClosedSubspaces B S hS A.obj}
     {b : A' ⟶ A}
-    (hb : IsBlowupAlong B S hS Z b) (C : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
+    (hb : IsBlowupAlong B S hS Z b) (C : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
     (hqc₁ : C.X₁.IsQuasicoherentOnSite) (hqc₂ : C.X₂.IsQuasicoherentOnSite)
     (hqc₃ : C.X₃.IsQuasicoherentOnSite)
     (hC : ∀ (Y P : AlgebraicSpaces B S hS) (t : Y ⟶ A) (pX : P ⟶ X) (pY : P ⟶ Y),
       IsPullback pX pY f t → (C.map (modulePullback B S hS pX)).ShortExact) :
-    ∃ (f' : strictTransformSheaf B S hS f b (Z.1.preimage b.hom) C.X₁ ⟶
-          strictTransformSheaf B S hS f b (Z.1.preimage b.hom) C.X₂)
-      (g' : strictTransformSheaf B S hS f b (Z.1.preimage b.hom) C.X₂ ⟶
-          strictTransformSheaf B S hS f b (Z.1.preimage b.hom) C.X₃)
+    ∃ (f' : strictTransformSheaf B S hS f b (Z.val.preimage b.hom) C.X₁ ⟶
+          strictTransformSheaf B S hS f b (Z.val.preimage b.hom) C.X₂)
+      (g' : strictTransformSheaf B S hS f b (Z.val.preimage b.hom) C.X₂ ⟶
+          strictTransformSheaf B S hS f b (Z.val.preimage b.hom) C.X₃)
       (w : f' ≫ g' = 0),
       Mono f' ∧ Epi g' ∧
-      (strictTransformSheafQuotient B S hS f b (Z.1.preimage b.hom) C.X₁ ≫ f' =
+      (strictTransformSheafQuotient B S hS f b (Z.val.preimage b.hom) C.X₁ ≫ f' =
         (modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).map C.f ≫
-          strictTransformSheafQuotient B S hS f b (Z.1.preimage b.hom) C.X₂) ∧
-      (strictTransformSheafQuotient B S hS f b (Z.1.preimage b.hom) C.X₂ ≫ g' =
+          strictTransformSheafQuotient B S hS f b (Z.val.preimage b.hom) C.X₂) ∧
+      (strictTransformSheafQuotient B S hS f b (Z.val.preimage b.hom) C.X₂ ≫ g' =
         (modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).map C.g ≫
-          strictTransformSheafQuotient B S hS f b (Z.1.preimage b.hom) C.X₃) ∧
+          strictTransformSheafQuotient B S hS f b (Z.val.preimage b.hom) C.X₃) ∧
       (ShortComplex.mk f' g' w).Exact := by
   have hD : (strictTransformPullbackShortComplex B S hS f b C).ShortExact :=
     hC A' (strictTransformPullback B S hS f b) b _ _
@@ -112,12 +114,12 @@ theorem exists_strictTransformSheaf_shortComplex_of_isBlowupAlong {Z : ClosedSub
   have hE : HasEffectiveCartierEtalePullbacks B S hS A' (preimageClosedSubspace b Z) :=
     hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS A' _
       (isEffectiveCartierDivisor_exceptionalDivisor hb)
-  refine ⟨strictTransformSheafMapLeft B S hS f b (Z.1.preimage b.hom) C,
-    strictTransformSheafMapRight B S hS f b (Z.1.preimage b.hom) C,
-    strictTransformSheafMapLeft_comp_mapRight B S hS f b (Z.1.preimage b.hom) C,
+  refine ⟨strictTransformSheafMapLeft B S hS f b (Z.val.preimage b.hom) C,
+    strictTransformSheafMapRight B S hS f b (Z.val.preimage b.hom) C,
+    strictTransformSheafMapLeft_comp_mapRight B S hS f b (Z.val.preimage b.hom) C,
     mono_supportedQuotientMapLeft _ _ hD, epi_supportedQuotientMapRight _ _ hD,
-    strictTransformSheafQuotient_comp_mapLeft B S hS f b (Z.1.preimage b.hom) C,
-    strictTransformSheafQuotient_comp_mapRight B S hS f b (Z.1.preimage b.hom) C, ?_⟩
+    strictTransformSheafQuotient_comp_mapLeft B S hS f b (Z.val.preimage b.hom) C,
+    strictTransformSheafQuotient_comp_mapRight B S hS f b (Z.val.preimage b.hom) C, ?_⟩
   exact exact_supportedQuotientShortComplex_of_epi _ _ hD
     (epi_supportedSectionsMap B S hS f b (preimageClosedSubspace b Z) hE C hC
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ C.X₁ hqc₁)

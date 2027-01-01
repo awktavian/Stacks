@@ -102,9 +102,9 @@ public def reesCentre [(ℱ.toSheafOfModules : X.Modules).IsQuasicoherent] : X.I
 /-- A section of `Γ(X, U)` lies in the centre attached to `ℱ` exactly when it is the image of a
 local section of `ℱ`. -/
 public theorem mem_ideal_reesCentre_iff [(ℱ.toSheafOfModules : X.Modules).IsQuasicoherent]
-    (U : X.affineOpens) (y : Γ(X, U.1)) :
+    (U : X.affineOpens) (y : Γ(X, U.val)) :
     y ∈ (reesCentre I ℱ).ideal U ↔
-      ∃ x : Γ(ℱ.toSheafOfModules, U.1), structureAppₗ (reesSubmoduleHom I ℱ) U.1 x = y :=
+      ∃ x : Γ(ℱ.toSheafOfModules, U.val), structureAppₗ (reesSubmoduleHom I ℱ) U.val x = y :=
   Iff.rfl
 
 /-- **The centre attached to `ℱ` lies inside `I ^ d`.** A local section of `ℱ` is a local section
@@ -114,9 +114,9 @@ public theorem reesCentre_le_pow [(ℱ.toSheafOfModules : X.Modules).IsQuasicohe
   intro U y hy
   obtain ⟨x, rfl⟩ := (mem_ideal_reesCentre_iff I ℱ U y).1 hy
   rw [Scheme.IdealSheafData.ideal_pow]
-  have hx : structureAppₗ (reesSubmoduleHom I ℱ) U.1 x =
-      reesPieceAmbient I (d : ℤ) U.1
-        (Scheme.Modules.Hom.app (reesSubmoduleι I ℱ) U.1 x) := rfl
+  have hx : structureAppₗ (reesSubmoduleHom I ℱ) U.val x =
+      reesPieceAmbient I (d : ℤ) U.val
+        (Scheme.Modules.Hom.app (reesSubmoduleι I ℱ) U.val x) := rfl
   rw [hx]
   exact reesPieceAmbient_mem_affine I (d : ℤ) (Int.natCast_nonneg d) U _
 
@@ -142,10 +142,10 @@ public theorem comap_reesCentre_eq_exceptionalIdeal_pow_mul_iff
       ∀ (U : X.affineOpens) (a : I.ideal U),
         Ideal.map (Stacks.BlowUpChartCover.chartΓIso I U a).hom.hom
             (Z'.ideal (Stacks.BlowUpChartCover.chartOpen I U a)) =
-          Ideal.span (Set.range fun x : Γ(ℱ.toSheafOfModules, U.1) ↦
-            affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.1)))
-              (I.ideal U) (a : Γ(X, U.1)) d
-              ⟨structureAppₗ (reesSubmoduleHom I ℱ) U.1 x,
+          Ideal.span (Set.range fun x : Γ(ℱ.toSheafOfModules, U.val) ↦
+            affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.val)))
+              (I.ideal U) (a : Γ(X, U.val)) d
+              ⟨structureAppₗ (reesSubmoduleHom I ℱ) U.val x,
                 Stacks.BlowUpChartCover.ideal_le_ideal_pow I (reesCentre_le_pow I ℱ) U
                   (Stacks.BlowUpChartCover.structureAppₗ_mem_idealSheafDataOfHom
                     (reesSubmoduleHom I ℱ) U x)⟩) :=

@@ -50,11 +50,11 @@ of the simplices lying over `k`. -/
 def constFibre (k : K) : SimplicialObject (Type v) where
   obj n := { x : S.obj n // φ.app n x = k }
   map {n m} f := TypeCat.ofHom fun (x : { x : S.obj n // φ.app n x = k }) =>
-    (⟨S.map f x.1, by
-      have h := ConcreteCategory.congr_hom (φ.naturality f) x.1
+    (⟨S.map f x.val, by
+      have h := ConcreteCategory.congr_hom (φ.naturality f) x.val
       simp only [Functor.const_obj_obj, Functor.const_obj_map, types_comp_apply,
         types_id_apply] at h
-      exact h.trans x.2⟩ : { x : S.obj m // φ.app m x = k })
+      exact h.trans x.property⟩ : { x : S.obj m // φ.app m x = k })
   map_id n := by
     ext x
     simp
@@ -64,7 +64,7 @@ def constFibre (k : K) : SimplicialObject (Type v) where
 
 /-- The inclusion of the fibre `φ⁻¹(k)` into `S`. -/
 def constFibreι (k : K) : constFibre φ k ⟶ S where
-  app n := TypeCat.ofHom fun (x : { x : S.obj n // φ.app n x = k }) => x.1
+  app n := TypeCat.ofHom fun (x : { x : S.obj n // φ.app n x = k }) => x.val
 
 /-- In each degree, `S` is the disjoint union of the fibres of `φ`. -/
 def isColimitConstFibreCofan (n : SimplexCategoryᵒᵖ) :

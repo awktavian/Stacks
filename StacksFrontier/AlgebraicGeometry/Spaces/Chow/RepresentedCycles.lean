@@ -127,7 +127,7 @@ theorem IntegralClosedSubspace.injective_schemeGenericPoint :
   intro Z W h
   apply injective_integralClosedSubspaceSupport B S hS (isAlgebraicSpace_yoneda B S hS U)
   apply IrreducibleCloseds.ext
-  show subspacePointSet B S hS (yoneda.obj U) Z.subspace =
+  change subspacePointSet B S hS (yoneda.obj U) Z.subspace =
     subspacePointSet B S hS (yoneda.obj U) W.subspace
   apply (Set.image_injective.2 (injective_pointsToScheme B S hS U))
   rw [Z.image_subspacePointSet B S hS U, W.image_subspacePointSet B S hS U, h]
@@ -221,9 +221,9 @@ theorem locallyFinite_iff_locallyFiniteSupport
     · rintro x ⟨⟨q, hqt, rfl⟩, hx⟩
       have hx' : α (e.symm (h q)) ≠ 0 := hx
       refine ⟨e.symm (h q), ⟨q, ?_, hqt⟩, e.apply_symm_apply _⟩
-      show q ∈ (if α (e.symm (h q)) = 0 then ∅ else
+      change q ∈ (if α (e.symm (h q)) = 0 then ∅ else
         subspacePointSet B S hS (yoneda.obj U) (e.symm (h q)).subspace)
-      rw [if_neg hx', IntegralClosedSubspace.mem_subspacePointSet_iff,
+      rw [ite_eq_right hx', IntegralClosedSubspace.mem_subspacePointSet_iff,
         IntegralClosedSubspace.schemeGenericPoint_equivSchemePoints_symm]
       exact subset_closure rfl
   · intro hβ p
@@ -232,12 +232,12 @@ theorem locallyFinite_iff_locallyFiniteSupport
       (interior_mem_nhds.2 ht), (hfin.image e.symm).subset ?_⟩
     rintro Z ⟨q, hqZ, hqt⟩
     change q ∈ (if α Z = 0 then ∅ else subspacePointSet B S hS (yoneda.obj U) Z.subspace) at hqZ
-    have hZ : α Z ≠ 0 := fun h0 => by rwa [if_pos h0] at hqZ
-    rw [if_neg hZ, IntegralClosedSubspace.mem_subspacePointSet_iff] at hqZ
+    have hZ : α Z ≠ 0 := fun h0 => by rwa [ite_eq_left h0] at hqZ
+    rw [ite_eq_right hZ, IntegralClosedSubspace.mem_subspacePointSet_iff] at hqZ
     have hgen : Z.schemeGenericPoint B S hS U ∈ interior t :=
       (specializes_iff_mem_closure.2 hqZ).mem_open isOpen_interior hqt
     refine ⟨Z.schemeGenericPoint B S hS U, ⟨interior_subset hgen, ?_⟩, e.symm_apply_apply Z⟩
-    show α (e.symm (e Z)) ≠ 0
+    change α (e.symm (e Z)) ≠ 0
     rwa [e.symm_apply_apply]
 
 end LocallyFinite
@@ -342,7 +342,7 @@ theorem mem_cyclesOfDimension_iff_mem_scheme (h : IsDeltaCompatible D U sX C s�
   · rw [Stacks.Chow.mem_cyclesOfDimension_iff_forall_point] at hdim
     intro Z hZ
     have := hdim (e Z) (by
-      show α (e.symm (e Z)) ≠ 0
+      change α (e.symm (e Z)) ≠ 0
       rwa [e.symm_apply_apply])
     rwa [h.deltaDimension_eq]
 
@@ -354,33 +354,33 @@ at the generic point of `Z`. -/
 def cycleGroupEquivScheme (h : IsDeltaCompatible D U sX C s₀) (k : ℤ) :
     CycleGroup D sX k ≃+ Stacks.Chow.CycleGroup C s₀ k where
   toFun α :=
-    ⟨schemeCycleOfLocallyFiniteSupport α.1
-      ((mem_cyclesOfDimension_iff_mem_scheme h k α.1).1 α.2).1,
-      ((mem_cyclesOfDimension_iff_mem_scheme h k α.1).1 α.2).2⟩
+    ⟨schemeCycleOfLocallyFiniteSupport α.val
+      ((mem_cyclesOfDimension_iff_mem_scheme h k α.val).1 α.property).1,
+      ((mem_cyclesOfDimension_iff_mem_scheme h k α.val).1 α.property).2⟩
   invFun c :=
-    ⟨fun Z => c.1 (Z.schemeGenericPoint D.site D.base D.base_mem U), by
-      have hc : LocallyFiniteSupport fun x => c.1
+    ⟨fun Z => c.val (Z.schemeGenericPoint D.site D.base D.base_mem U), by
+      have hc : LocallyFiniteSupport fun x => c.val
           (((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm
             x).schemeGenericPoint D.site D.base D.base_mem U) := by
         rw [algebraicCycle_comp_schemeGenericPoint]
-        exact c.1.locallyFiniteSupport
+        exact c.val.locallyFiniteSupport
       refine (mem_cyclesOfDimension_iff_mem_scheme h k
-        (fun Z => c.1 (Z.schemeGenericPoint D.site D.base D.base_mem U))).2 ⟨hc, ?_⟩
+        (fun Z => c.val (Z.schemeGenericPoint D.site D.base D.base_mem U))).2 ⟨hc, ?_⟩
       have heq : schemeCycleOfLocallyFiniteSupport
-          (fun Z => c.1 (Z.schemeGenericPoint D.site D.base D.base_mem U)) hc = c.1 :=
+          (fun Z => c.val (Z.schemeGenericPoint D.site D.base D.base_mem U)) hc = c.val :=
         Function.locallyFinsuppWithin.ext fun x =>
-          congrFun (algebraicCycle_comp_schemeGenericPoint c.1) x
+          congrFun (algebraicCycle_comp_schemeGenericPoint c.val) x
       rw [heq]
-      exact c.2⟩
+      exact c.property⟩
   left_inv α := by
     apply Subtype.ext
     funext Z
-    change α.1 ((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm
-      (IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U Z)) = α.1 Z
+    change α.val ((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm
+      (IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U Z)) = α.val Z
     rw [Equiv.symm_apply_apply]
   right_inv c :=
     Subtype.ext (Function.locallyFinsuppWithin.ext fun x =>
-      congrFun (algebraicCycle_comp_schemeGenericPoint c.1) x)
+      congrFun (algebraicCycle_comp_schemeGenericPoint c.val) x)
   map_add' _ _ := rfl
 
 /-- The coefficient of the image of a cycle at a point of `U` is the coefficient of the cycle
@@ -388,8 +388,8 @@ at the corresponding integral closed subspace of `h_U`. -/
 @[simp]
 theorem cycleGroupEquivScheme_apply (h : IsDeltaCompatible D U sX C s₀) (k : ℤ)
     (α : CycleGroup D sX k) (x : (BigFppfOver.toScheme D.site D.base D.base_mem).obj U) :
-    (cycleGroupEquivScheme sX s₀ h k α).1 x =
-      α.1 ((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm x) :=
+    (cycleGroupEquivScheme sX s₀ h k α).val x =
+      α.val ((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm x) :=
   rfl
 
 /-- The coefficient of the inverse image of a cycle on `U` at an integral closed subspace of
@@ -398,8 +398,8 @@ theorem cycleGroupEquivScheme_apply (h : IsDeltaCompatible D U sX C s₀) (k : �
 theorem cycleGroupEquivScheme_symm_apply (h : IsDeltaCompatible D U sX C s₀) (k : ℤ)
     (c : Stacks.Chow.CycleGroup C s₀ k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem (yoneda.obj U)) :
-    ((cycleGroupEquivScheme sX s₀ h k).symm c).1 Z =
-      c.1 (Z.schemeGenericPoint D.site D.base D.base_mem U) :=
+    ((cycleGroupEquivScheme sX s₀ h k).symm c).val Z =
+      c.val (Z.schemeGenericPoint D.site D.base D.base_mem U) :=
   rfl
 
 end CycleGroup

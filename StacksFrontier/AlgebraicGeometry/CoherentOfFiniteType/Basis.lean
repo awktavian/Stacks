@@ -149,7 +149,7 @@ theorem isFiniteType_kernel_free_of_basis {M : SheafOfModules.{u} R} (P : Opens 
       (Subtype.val : { Z : Over U // ((kernel φ).over Z).IsFiniteType } → Over U) := by
     intro Y
     have hYU : Y.left ≤ U := leOfHom Y.hom
-    have hS : Sieve.ofObjects (fun v : { V : Opens X // P V ∧ V ≤ U } => v.1) Y.left ∈
+    have hS : Sieve.ofObjects (fun v : { V : Opens X // P V ∧ V ≤ U } => v.val) Y.left ∈
         Opens.grothendieckTopology X Y.left := by
       intro x hx
       obtain ⟨V, hV, hxV, hVY⟩ := hbasis Y.left x hx
@@ -162,11 +162,11 @@ theorem isFiniteType_kernel_free_of_basis {M : SheafOfModules.{u} R} (P : Opens 
     obtain ⟨i, ⟨h⟩⟩ := (Sieve.mem_ofObjects_iff _ ((Over.forget U).map g)).1 hg
     refine (Sieve.mem_ofObjects_iff _ g).2 ⟨⟨Z, ?_⟩, ⟨𝟙 Z⟩⟩
     refine isFiniteType_over_of_isFiniteType_over
-      (isFiniteType_kernel_over_of_kernel_free U φ (Over.mk (homOfLE i.2.2))
-        fun B hB ψ => hP i.1 i.2.1 B hB ψ) (Over.homMk h ?_)
+      (isFiniteType_kernel_over_of_kernel_free U φ (Over.mk (homOfLE i.property.2))
+        fun B hB ψ => hP i.val i.property.1 B hB ψ) (Over.homMk h ?_)
     apply Subsingleton.elim
   exact Stacks.SheafOfModules.LocalKernel.isFiniteType_of_coversTop (kernel φ)
-    Subtype.val hcover fun i => i.2
+    Subtype.val hcover fun i => i.property
 
 /-- **Coherence can be checked on a basis of opens.** If `M` is of finite type and, for every
 member `V` of a family of opens that is a neighbourhood basis of every point, the relations among

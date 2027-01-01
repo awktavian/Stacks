@@ -56,8 +56,8 @@ theorem isUniversallyCatenary_tfae (S : Scheme.{u}) [IsLocallyNoetherian S] :
   rcases hP with rfl | rfl | rfl | rfl
   · exact Iff.rfl
   · exact ⟨fun ⟨_, U, hU, hUC⟩ => isUniversallyCatenary_of_openCover S U hU hUC,
-      fun hS => ⟨S.affineOpens, fun U => U.1, IsOpenCover.mk (iSup_affineOpens_eq_top S),
-        fun U => isUniversallyCatenary_of_locallyOfFiniteType U.1.ι hS⟩⟩
+      fun hS => ⟨S.affineOpens, fun U => U.val, IsOpenCover.mk (iSup_affineOpens_eq_top S),
+        fun U => isUniversallyCatenary_of_locallyOfFiniteType U.val.ι hS⟩⟩
   · exact (isUniversallyCatenary_iff_forall_affineOpens S).symm
   · exact ⟨fun ⟨_, U, hU, hUC⟩ => isUniversallyCatenary_of_affineOpenCover S U hU hUC,
       fun hS => ⟨S.affineOpens, fun U => U, IsOpenCover.mk (iSup_affineOpens_eq_top S),

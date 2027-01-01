@@ -122,7 +122,7 @@ Its structure morphism to `V` is the morphism of the big fppf site of `S` underl
 structure morphism; that morphism is étale by part (2) of Stacks 03EC, hence its composite with
 `V` is an étale chart of `Y` by part (1). -/
 noncomputable def postcompOverObj (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) (Z : Over ((smallEtalePostcomp B S hS f hf).obj V)) :
+    (V : SmallEtale B S hS Y.obj) (Z : Over ((smallEtalePostcomp B S hS f hf).obj V)) :
     Over V :=
   Over.mk (Y := ⟨CostructuredArrow.mk (yoneda.map Z.hom.hom.left ≫ V.obj.hom),
       etale_comp_of_scheme B S hS Z.hom.hom.left V.obj.hom
@@ -138,7 +138,7 @@ noncomputable def postcompOverObj (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
 /-- The inverse of postcomposition on the slice at an étale chart: an étale chart of `X` over
 the composite chart is read as an étale chart of `Y` over the chart itself. -/
 noncomputable def postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     Over ((smallEtalePostcomp B S hS f hf).obj V) ⥤ Over V where
   obj Z := postcompOverObj B S hS f hf V Z
   map {Z Z'} g :=
@@ -152,39 +152,39 @@ noncomputable def postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
 
 /-- The chart underlying the image of the inverse comparison. -/
 theorem postcompOverInverse_obj_left_obj_hom (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) (Z : Over ((smallEtalePostcomp B S hS f hf).obj V)) :
+    (V : SmallEtale B S hS Y.obj) (Z : Over ((smallEtalePostcomp B S hS f hf).obj V)) :
     (((postcompOverInverse B S hS f hf V).obj Z).left).obj.hom =
       yoneda.map Z.hom.hom.left ≫ V.obj.hom := rfl
 
 /-- The inverse comparison leaves the morphism of the site underlying a structure morphism
 unchanged. -/
 theorem postcompOverInverse_obj_hom_hom_left (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) (Z : Over ((smallEtalePostcomp B S hS f hf).obj V)) :
+    (V : SmallEtale B S hS Y.obj) (Z : Over ((smallEtalePostcomp B S hS f hf).obj V)) :
     ((postcompOverInverse B S hS f hf V).obj Z).hom.hom.left = Z.hom.hom.left := rfl
 
 /-- The inverse comparison leaves the morphism of the site underlying a morphism of the slice
 unchanged. -/
 theorem postcompOverInverse_map_left_hom_left (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     {Z Z' : Over ((smallEtalePostcomp B S hS f hf).obj V)} (g : Z ⟶ Z') :
     ((postcompOverInverse B S hS f hf V).map g).left.hom.left = g.left.hom.left := rfl
 
 /-- The inverse comparison leaves the underlying object of `Sch_κ` unchanged, on charts and on
 morphisms of charts at once. -/
 theorem postcompOverInverse_comp_forget_comp_toSchemes (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (V : SmallEtale B S hS Y.1) :
-    postcompOverInverse B S hS f hf V ⋙ Over.forget V ⋙ toSchemes B S hS Y.1 =
-      Over.forget ((smallEtalePostcomp B S hS f hf).obj V) ⋙ toSchemes B S hS X.1 :=
+    (hf : IsEtale B S hS f.hom) (V : SmallEtale B S hS Y.obj) :
+    postcompOverInverse B S hS f hf V ⋙ Over.forget V ⋙ toSchemes B S hS Y.obj =
+      Over.forget ((smallEtalePostcomp B S hS f hf).obj V) ⋙ toSchemes B S hS X.obj :=
   Functor.hext (fun _ => rfl) (fun _ _ _ => HEq.rfl)
 
 /-- The unit of the comparison: an étale chart of `Y` over `V` is recovered from its structure
 morphism to `V`. -/
 noncomputable def postcompOverUnitIso (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     𝟭 (Over V) ≅ Over.post (X := V) (smallEtalePostcomp B S hS f hf) ⋙
       postcompOverInverse B S hS f hf V :=
   NatIso.ofComponents
-    (fun W => Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS Y.1)
+    (fun W => Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS Y.obj)
         (CostructuredArrow.isoMk (Iso.refl _)
           ((map_id_comp_eq yoneda (yoneda.map W.hom.hom.left ≫ V.obj.hom)).trans
             (CostructuredArrow.w W.hom.hom))))
@@ -195,12 +195,12 @@ noncomputable def postcompOverUnitIso (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
 /-- The counit of the comparison: an étale chart of `X` over the composite chart is recovered
 from its structure morphism to that chart. -/
 noncomputable def postcompOverCounitIso (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     postcompOverInverse B S hS f hf V ⋙
         Over.post (X := V) (smallEtalePostcomp B S hS f hf) ≅
       𝟭 (Over ((smallEtalePostcomp B S hS f hf).obj V)) :=
   NatIso.ofComponents
-    (fun Z => Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS X.1)
+    (fun Z => Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS X.obj)
         (CostructuredArrow.isoMk (Iso.refl _)
           ((map_id_comp_eq yoneda Z.left.obj.hom).trans
             ((CostructuredArrow.w Z.hom.hom).symm.trans (Category.assoc _ _ _).symm))))
@@ -212,7 +212,7 @@ noncomputable def postcompOverCounitIso (f : Y ⟶ X) (hf : IsEtale B S hS f.hom
 algebraic spaces is an equivalence from the slice of the small étale site of `Y` at an étale
 chart `V` onto the slice of the small étale site of `X` at the composite chart. -/
 noncomputable def postcompOverEquivalence (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     Over V ≌ Over ((smallEtalePostcomp B S hS f hf).obj V) :=
   CategoryTheory.Equivalence.mk (Over.post (X := V) (smallEtalePostcomp B S hS f hf))
     (postcompOverInverse B S hS f hf V) (postcompOverUnitIso B S hS f hf V)
@@ -220,27 +220,27 @@ noncomputable def postcompOverEquivalence (f : Y ⟶ X) (hf : IsEtale B S hS f.h
 
 /-- Postcomposition on the slice at an étale chart is an equivalence. -/
 instance isEquivalence_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     (Over.post (X := V) (smallEtalePostcomp B S hS f hf)).IsEquivalence :=
   (postcompOverEquivalence B S hS f hf V).isEquivalence_functor
 
 /-- The inverse of postcomposition on the slice at an étale chart is an equivalence. -/
 instance isEquivalence_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) : (postcompOverInverse B S hS f hf V).IsEquivalence :=
+    (V : SmallEtale B S hS Y.obj) : (postcompOverInverse B S hS f hf V).IsEquivalence :=
   (postcompOverEquivalence B S hS f hf V).isEquivalence_inverse
 
 /-- Postcomposition leaves the underlying object of `Sch_κ` of a chart unchanged. -/
 theorem smallEtalePostcomp_comp_toSchemes (f : Y ⟶ X) (hf : IsEtale B S hS f.hom) :
-    smallEtalePostcomp B S hS f hf ⋙ toSchemes B S hS X.1 = toSchemes B S hS Y.1 := rfl
+    smallEtalePostcomp B S hS f hf ⋙ toSchemes B S hS X.obj = toSchemes B S hS Y.obj := rfl
 
 /-- **Stacks 03LP.** Postcomposition along an étale morphism of algebraic spaces is cover
 preserving for the small étale topologies: a covering family of charts of `Y` has, by
 definition, a chosen étale covering family of underlying schemes, and postcomposition leaves
 those unchanged. -/
 theorem coverPreserving_smallEtalePostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom) :
-    CoverPreserving (topology B S hS Y.1) (topology B S hS X.1)
+    CoverPreserving (topology B S hS Y.obj) (topology B S hS X.obj)
       (smallEtalePostcomp B S hS f hf) := by
-  refine coverPreserving_of_generators _ (precoverage B S hS Y.1) _ ?_
+  refine coverPreserving_of_generators _ (precoverage B S hS Y.obj) _ ?_
   intro A R hR
   have h := precoverage_le_comap_smallEtalePostcomp B S hS f hf A hR
   rw [Precoverage.mem_comap_iff, GrothendieckTopology.mem_toPrecoverage_iff] at h
@@ -249,9 +249,9 @@ theorem coverPreserving_smallEtalePostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.
 /-- Postcomposition on the slice at an étale chart is cover preserving for the localized
 topologies, being the slice of a cover preserving functor. -/
 theorem coverPreserving_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
-    CoverPreserving ((topology B S hS Y.1).over V)
-      ((topology B S hS X.1).over ((smallEtalePostcomp B S hS f hf).obj V))
+    (V : SmallEtale B S hS Y.obj) :
+    CoverPreserving ((topology B S hS Y.obj).over V)
+      ((topology B S hS X.obj).over ((smallEtalePostcomp B S hS f hf).obj V))
       (Over.post (X := V) (smallEtalePostcomp B S hS f hf)) :=
   (coverPreserving_smallEtalePostcomp B S hS f hf).overPost V
 
@@ -260,13 +260,13 @@ topologies: a covering family of the slice is a covering family of charts after 
 structure morphism, hence is detected on the underlying objects of `Sch_κ`, which the inverse
 comparison leaves unchanged. -/
 theorem coverPreserving_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
-    CoverPreserving ((topology B S hS X.1).over ((smallEtalePostcomp B S hS f hf).obj V))
-      ((topology B S hS Y.1).over V) (postcompOverInverse B S hS f hf V) := by
-  rw [over_topology_eq B S hS X.1 ((smallEtalePostcomp B S hS f hf).obj V)]
+    (V : SmallEtale B S hS Y.obj) :
+    CoverPreserving ((topology B S hS X.obj).over ((smallEtalePostcomp B S hS f hf).obj V))
+      ((topology B S hS Y.obj).over V) (postcompOverInverse B S hS f hf V) := by
+  rw [over_topology_eq B S hS X.obj ((smallEtalePostcomp B S hS f hf).obj V)]
   refine coverPreserving_of_generators _ _ _ ?_
   intro A R hR
-  rw [← Sieve.generate_map_eq_functorPushforward, over_topology_eq B S hS Y.1 V]
+  rw [← Sieve.generate_map_eq_functorPushforward, over_topology_eq B S hS Y.obj V]
   refine Precoverage.generate_mem_toGrothendieck ?_
   simp only [Precoverage.mem_comap_iff, precoverage_eq_comap, ← Presieve.map_functor_comp] at hR ⊢
   exact hR
@@ -274,10 +274,10 @@ theorem coverPreserving_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f
 /-- Postcomposition on the slice at an étale chart is continuous for the localized small étale
 topologies, so restriction along it carries sheaves to sheaves. -/
 instance isContinuous_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     (Over.post (X := V) (smallEtalePostcomp B S hS f hf)).IsContinuous
-      ((topology B S hS Y.1).over V)
-      ((topology B S hS X.1).over ((smallEtalePostcomp B S hS f hf).obj V)) := by
+      ((topology B S hS Y.obj).over V)
+      ((topology B S hS X.obj).over ((smallEtalePostcomp B S hS f hf).obj V)) := by
   have : (Over.post (X := V) (smallEtalePostcomp B S hS f hf)).IsRightAdjoint :=
     (postcompOverEquivalence B S hS f hf V).symm.isRightAdjoint_inverse
   exact Functor.isContinuous_iff_coverPreserving.2 (coverPreserving_overPostcomp B S hS f hf V)
@@ -285,10 +285,10 @@ instance isContinuous_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
 /-- The inverse comparison on the slice at an étale chart is continuous for the localized small
 étale topologies. -/
 instance isContinuous_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     (postcompOverInverse B S hS f hf V).IsContinuous
-      ((topology B S hS X.1).over ((smallEtalePostcomp B S hS f hf).obj V))
-      ((topology B S hS Y.1).over V) := by
+      ((topology B S hS X.obj).over ((smallEtalePostcomp B S hS f hf).obj V))
+      ((topology B S hS Y.obj).over V) := by
   have : (postcompOverInverse B S hS f hf V).IsRightAdjoint :=
     (postcompOverEquivalence B S hS f hf V).isRightAdjoint_inverse
   exact Functor.isContinuous_iff_coverPreserving.2
@@ -297,13 +297,13 @@ instance isContinuous_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.h
 /-- Postcomposition on the slice at an étale chart is cocontinuous for the localized small
 étale topologies: it is the functor of an equivalence whose inverse is cover preserving. -/
 theorem isCocontinuous_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     (postcompOverEquivalence B S hS f hf V).functor.IsCocontinuous
-      ((topology B S hS Y.1).over V)
-      ((topology B S hS X.1).over ((smallEtalePostcomp B S hS f hf).obj V)) :=
+      ((topology B S hS Y.obj).over V)
+      ((topology B S hS X.obj).over ((smallEtalePostcomp B S hS f hf).obj V)) :=
   ((postcompOverEquivalence B S hS f hf V).toAdjunction.isCocontinuous_iff_coverPreserving
-    ((topology B S hS Y.1).over V)
-    ((topology B S hS X.1).over ((smallEtalePostcomp B S hS f hf).obj V))).2
+    ((topology B S hS Y.obj).over V)
+    ((topology B S hS X.obj).over ((smallEtalePostcomp B S hS f hf).obj V))).2
     (coverPreserving_postcompOverInverse B S hS f hf V)
 
 /-- **Cover lifting along postcomposition.** A covering sieve of the composite of an étale
@@ -317,22 +317,22 @@ is cover preserving, the second because every slice projection is.  Evaluating t
 at the identity chart `Over.mk (𝟙 V)` and transporting it back along
 `CategoryTheory.Sieve.overEquiv` returns exactly the pullback along postcomposition. -/
 theorem smallEtalePostcomp_cover_lift (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (Sv : Sieve ((smallEtalePostcomp B S hS f hf).obj V))
-    (hSv : Sv ∈ topology B S hS X.1 ((smallEtalePostcomp B S hS f hf).obj V)) :
-    Sv.functorPullback (smallEtalePostcomp B S hS f hf) ∈ topology B S hS Y.1 V := by
+    (hSv : Sv ∈ topology B S hS X.obj ((smallEtalePostcomp B S hS f hf).obj V)) :
+    Sv.functorPullback (smallEtalePostcomp B S hS f hf) ∈ topology B S hS Y.obj V := by
   have hΦ := isCocontinuous_overPostcomp B S hS f hf V
   have hcomp : ((postcompOverEquivalence B S hS f hf V).functor ⋙
       Over.forget ((smallEtalePostcomp B S hS f hf).obj V)).IsCocontinuous
-      ((topology B S hS Y.1).over V) (topology B S hS X.1) :=
+      ((topology B S hS Y.obj).over V) (topology B S hS X.obj) :=
     isCocontinuous_comp _ _ _
-      ((topology B S hS X.1).over ((smallEtalePostcomp B S hS f hf).obj V))
+      ((topology B S hS X.obj).over ((smallEtalePostcomp B S hS f hf).obj V))
   have h1 := Functor.cover_lift ((postcompOverEquivalence B S hS f hf V).functor ⋙
     Over.forget ((smallEtalePostcomp B S hS f hf).obj V))
-    ((topology B S hS Y.1).over V) (topology B S hS X.1)
+    ((topology B S hS Y.obj).over V) (topology B S hS X.obj)
     (U := Over.mk (𝟙 V)) hSv
   rw [GrothendieckTopology.mem_over_iff] at h1
-  refine (topology B S hS Y.1).superset_covering ?_ h1
+  refine (topology B S hS Y.obj).superset_covering ?_ h1
   intro W g hg
   rw [Sieve.overEquiv_iff] at hg
   exact hg

@@ -55,6 +55,16 @@ it is not weakened and it is not assumed anywhere else.
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -63,8 +73,6 @@ open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction
 universe w u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
 

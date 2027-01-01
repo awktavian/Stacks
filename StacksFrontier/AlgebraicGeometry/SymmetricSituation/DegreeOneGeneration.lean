@@ -108,7 +108,7 @@ theorem Submodule.mem_span_preimage_subtype {R M : Type*} [Semiring R] [AddCommM
   have hmap : (Submodule.span R (p.subtype ⁻¹' S)).map p.subtype = Submodule.span R S := by
     rw [Submodule.map_span, himg]
   have hmem : (m : M) ∈ (Submodule.span R (p.subtype ⁻¹' S)).map p.subtype := by
-    rw [hmap]; exact hp m.2
+    rw [hmap]; exact hp m.property
   obtain ⟨y, hy, hym⟩ := hmem
   exact (Subtype.ext hym : y = m) ▸ hy
 

@@ -223,14 +223,16 @@ theorem exists_isFinitePresentation_spread (hZ : B.Contains (⊤_ Scheme.{u}))
   have hC := etale_and_surjective_iff_chart hX hq hqr sqT hA hC₀
   obtain ⟨J₁, hJ₁⟩ := Ideal.exists_fg_le_etale_tensor _ hfp (hC.1.1 hét)
   obtain ⟨J₂, hJ₂⟩ := Ideal.exists_fg_le_surjective_comap_tensor _ hfp (hC.2.1 hsurj)
-  let J : Ideal Γ(Tsch.obj V, ⊤) := J₁.1 ⊔ J₂.1
-  have hJ₀C := (ofIdealTop_le_chartKer_iff hX hC₀ q J).2 (sup_le J₁.2.2 J₂.2.2)
+  let J : Ideal Γ(Tsch.obj V, ⊤) := J₁.val ⊔ J₂.val
+  have hJ₀C := (ofIdealTop_le_chartKer_iff hX hC₀ q J).2 (sup_le J₁.property.2 J₂.property.2)
   obtain ⟨W, hWfp, hC₀W, hJW⟩ := exists_isFinitePresentation_le_chartKer B S hS hZ ⟨X, hX⟩ hXqc hXqs
     ⟨C₀, hC₀⟩ q ((isEtale_iff_presheaf_of_yoneda B S hS q).1 hq) _
-    (Scheme.IdealSheafData.isFiniteType_ofIdealTop (Submodule.FG.sup J₁.2.1 J₂.2.1)) hJ₀C
-  have hJW' := (ofIdealTop_le_chartKer_iff hX W.2 q J).1 hJW
-  have hW := etale_and_surjective_iff_chart hX hq hqr sqT hA W.2
-  exact ⟨W.1, W.2, hWfp, hC₀W, hW.1.2 (Ideal.etale_tensor_of_le (le_sup_left.trans hJW') hJ₁),
+    (Scheme.IdealSheafData.isFiniteType_ofIdealTop
+        (Submodule.FG.sup J₁.property.1 J₂.property.1)) hJ₀C
+  have hJW' := (ofIdealTop_le_chartKer_iff hX W.property q J).1 hJW
+  have hW := etale_and_surjective_iff_chart hX hq hqr sqT hA W.property
+  exact ⟨W.val, W.property, hWfp, hC₀W,
+      hW.1.2 (Ideal.etale_tensor_of_le (le_sup_left.trans hJW') hJ₁),
     hW.2.2 (Ideal.surjective_comap_tensor_of_le (le_sup_right.trans hJW') hJ₂)⟩
 
 end AlgebraicGeometry.Space

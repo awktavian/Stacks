@@ -97,13 +97,13 @@ theorem exists_forall_eq_zero_of_degreeSection_eq_zero [IsNoetherianRing S]
   refine ⟨Finset.univ.sup fun j => d j + N j, fun q hq b hb => ?_⟩
   have hbound : ∀ j : Fin r, d j + N j ≤ q := fun j =>
     le_trans (Finset.le_sup (f := fun j => d j + N j) (Finset.mem_univ j)) hq
-  have hmem : (b : S) ∈ homogeneousVanishing 𝒮 := ⟨q, b.2, hb⟩
+  have hmem : (b : S) ∈ homogeneousVanishing 𝒮 := ⟨q, b.property, hb⟩
   obtain ⟨a, ha⟩ := exists_homogeneous_coeffs 𝒮 x d (fun j => q - d j) hx
-    (fun j => by have := hbound j; omega) b.2 (hspan hmem)
+    (fun j => by have := hbound j; omega) b.property (hspan hmem)
   rw [ha]
   refine Finset.sum_eq_zero fun j _ => ?_
   have h1 : (a j : S) ∈ (HomogeneousIdeal.irrelevant 𝒮).toIdeal ^ (q - d j) :=
-    mem_irrelevant_pow_of_mem 𝒮 hgen _ (a j).2
+    mem_irrelevant_pow_of_mem 𝒮 hgen _ (a j).property
   have h2 : (a j : S) ∈ (HomogeneousIdeal.irrelevant 𝒮).toIdeal ^ N j :=
     Ideal.pow_le_pow_right (by have := hbound j; omega) h1
   simpa [smul_eq_mul] using

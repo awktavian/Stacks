@@ -63,13 +63,13 @@ abbrev schemeMorphismInverseImageBase :
     pY.toLRSHom.toShHom
 
 /-- The structure morphism `Y' ⟶ Spec k[M] ⟶ Spec k` of a deformation of `Y` over `k[M]`. -/
-abbrev schemeMorphismPushStructure : yε.1.scheme ⟶ baseSpec (residueFieldBase Λ k) :=
-  (yε.1.rebase yε.2).toBase ≫ squareZeroStructureSpecMap M
+abbrev schemeMorphismPushStructure : yε.val.scheme ⟶ baseSpec (residueFieldBase Λ k) :=
+  (yε.val.rebase yε.property).toBase ≫ squareZeroStructureSpecMap M
 
 /-- The special fibre `Y ⟶ Y'` is a morphism over `k`. -/
 theorem specialMap_comp_schemeMorphismPushStructure :
-    yε.1.specialMap ≫ schemeMorphismPushStructure pY yε = pY := by
-  have h := (yε.1.rebase yε.2).specialCartesian.w
+    yε.val.specialMap ≫ schemeMorphismPushStructure pY yε = pY := by
+  have h := (yε.val.rebase yε.property).specialCartesian.w
   rw [SchemeDeformationCategory.rebase_specialMap] at h
   exact ((reassoc_of% h) (squareZeroStructureSpecMap M)).trans
     ((congrArg (pY ≫ ·) (residueSpecMap_comp_squareZeroStructureSpecMap M)).trans
@@ -77,7 +77,7 @@ theorem specialMap_comp_schemeMorphismPushStructure :
 
 /-- The composite `X ⟶ Y ⟶ Y' ⟶ Spec k` is `f ≫ p_Y`. -/
 theorem schemeMorphismPush_comp_eq :
-    (f ≫ yε.1.specialMap) ≫ schemeMorphismPushStructure pY yε = f ≫ pY := by
+    (f ≫ yε.val.specialMap) ≫ schemeMorphismPushStructure pY yε = f ≫ pY := by
   rw [Category.assoc, specialMap_comp_schemeMorphismPushStructure]
 
 /-- **The `k`-algebra structure of `f⁻¹𝒪_{Y'}`**, over the base of `X_A`: the comparison
@@ -86,52 +86,52 @@ theorem schemeMorphismPush_comp_eq :
 def schemeMorphismPushBase :
     AlgebraicGeometry.RingedSpaceThickening.inverseImageBaseRing
         (schemeMorphismInverseImageBase f pY) ⟶
-      Scheme.liftSource yε.1.specialMap f :=
+      Scheme.liftSource yε.val.specialMap f :=
   eqToHom (congrArg (fun t : X.carrier ⟶ (baseSpec (residueFieldBase Λ k)).carrier =>
       (TopCat.Sheaf.pullback CommRingCat.{u} t).obj
         (baseSpec (residueFieldBase Λ k)).toRingedSpace.sheaf)
       (congrArg (fun t : X ⟶ baseSpec (residueFieldBase Λ k) => t.toLRSHom.toShHom.hom.base)
         (schemeMorphismPush_comp_eq f pY yε).symm)) ≫
-    (Stacks.SheafOfModules.inverseImageCompIso (f ≫ yε.1.specialMap).toLRSHom.toShHom
+    (Stacks.SheafOfModules.inverseImageCompIso (f ≫ yε.val.specialMap).toLRSHom.toShHom
       (schemeMorphismPushStructure pY yε).toLRSHom.toShHom).hom ≫
-      (TopCat.Sheaf.pullback CommRingCat.{u} (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base).map
+      (TopCat.Sheaf.pullback CommRingCat.{u} (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base).map
         (Stacks.SheafOfModules.ringedSpaceStructureMap
           (schemeMorphismPushStructure pY yε).toLRSHom.toShHom)
 
 /-- The reduction `f⁻¹𝒪_{Y'} ⟶ f⁻¹𝒪_Y` is the structure map of `X_A ⟶ Y ⟶ Y'`. -/
 theorem homOver_liftSourceReduction :
     RingedSpace.homOver (Z := RingedSpace.inverseImage Y.toRingedSpace f.toLRSHom.toShHom.hom.base)
-        (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base
-        (Scheme.liftSourceReduction yε.1.specialMap f) =
+        (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base
+        (Scheme.liftSourceReduction yε.val.specialMap f) =
       RingedSpace.inverseImageProjection Y.toRingedSpace f.toLRSHom.toShHom.hom.base ≫
-        yε.1.specialMap.toLRSHom.toShHom := by
+        yε.val.specialMap.toLRSHom.toShHom := by
   have h := Stacks.SheafOfModules.inverseImageCompIso_hom_comp
     (RingedSpace.inverseImageProjection Y.toRingedSpace f.toLRSHom.toShHom.hom.base)
-      yε.1.specialMap.toLRSHom.toShHom
+      yε.val.specialMap.toLRSHom.toShHom
   rw [AlgebraicGeometry.RingedSpace.ringedSpaceStructureMap_inverseImageProjection] at h
-  have h' : Scheme.liftSourceReduction yε.1.specialMap f =
+  have h' : Scheme.liftSourceReduction yε.val.specialMap f =
       Stacks.SheafOfModules.ringedSpaceStructureMap
         (RingedSpace.inverseImageProjection Y.toRingedSpace f.toLRSHom.toShHom.hom.base ≫
-          yε.1.specialMap.toLRSHom.toShHom) :=
+          yε.val.specialMap.toLRSHom.toShHom) :=
     ((Category.comp_id _).symm.trans (Category.assoc _ _ _)).trans h
   rw [h']
   exact RingedSpace.homOver_base_ringedSpaceStructureMap
     (RingedSpace.inverseImageProjection Y.toRingedSpace f.toLRSHom.toShHom.hom.base ≫
-      yε.1.specialMap.toLRSHom.toShHom)
+      yε.val.specialMap.toLRSHom.toShHom)
 
 /-- The `k`-algebra structure of `f⁻¹𝒪_{Y'}` lifts the one of `f⁻¹𝒪_Y`. -/
 theorem schemeMorphismPushBase_comp_reduction :
-    schemeMorphismPushBase f pY yε ≫ Scheme.liftSourceReduction yε.1.specialMap f =
+    schemeMorphismPushBase f pY yε ≫ Scheme.liftSourceReduction yε.val.specialMap f =
       AlgebraicGeometry.RingedSpaceThickening.structureRingMap
         (schemeMorphismInverseImageBase f pY) := by
   have h := RingedSpace.ringedSpaceStructureMap_homOver_comp
     (Z := RingedSpace.inverseImage Y.toRingedSpace f.toLRSHom.toShHom.hom.base)
-    (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base
-    (Scheme.liftSourceReduction yε.1.specialMap f)
+    (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base
+    (Scheme.liftSourceReduction yε.val.specialMap f)
     (schemeMorphismPushStructure pY yε).toLRSHom.toShHom
   have hc : RingedSpace.homOver (Z := RingedSpace.inverseImage Y.toRingedSpace
-        f.toLRSHom.toShHom.hom.base) (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base
-        (Scheme.liftSourceReduction yε.1.specialMap f) ≫
+        f.toLRSHom.toShHom.hom.base) (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base
+        (Scheme.liftSourceReduction yε.val.specialMap f) ≫
           (schemeMorphismPushStructure pY yε).toLRSHom.toShHom =
       schemeMorphismInverseImageBase f pY := by
     rw [homOver_liftSourceReduction, Category.assoc]
@@ -156,15 +156,15 @@ abbrev schemeMorphismPushCoefficients :
 `c` of its ideal `Ker(f⁻¹𝒪_{Y'} ⟶ f⁻¹𝒪_Y)` to the coefficients `𝒪_X ⊗_k M`. -/
 def schemeMorphismPushExtension
     (c : Stacks.Sites.Conormal.IdealRestriction.{u, u, u, u}
-      (Scheme.liftSourceReduction yε.1.specialMap f) (schemeMorphismPushCoefficients f pY M)) :
+      (Scheme.liftSourceReduction yε.val.specialMap f) (schemeMorphismPushCoefficients f pY M)) :
     AlgebraicGeometry.RingedSpaceThickening.AlgebraSquareZeroExtension
       (schemeMorphismInverseImageBase f pY) (schemeMorphismPushCoefficients f pY M) :=
-  haveI : IsClosedImmersion yε.1.specialMap := deformationSpecialMap_isClosedImmersion yε.1
-  { sheaf := Scheme.liftSource yε.1.specialMap f
+  haveI : IsClosedImmersion yε.val.specialMap := deformationSpecialMap_isClosedImmersion yε.val
+  { sheaf := Scheme.liftSource yε.val.specialMap f
     base := schemeMorphismPushBase f pY yε
-    reduction := Scheme.liftSourceReduction yε.1.specialMap f
+    reduction := Scheme.liftSourceReduction yε.val.specialMap f
     base_comp_reduction := schemeMorphismPushBase_comp_reduction f pY yε
-    reduction_surjective := Scheme.isLocallySurjective_liftSourceReduction yε.1.specialMap f
+    reduction_surjective := Scheme.isLocallySurjective_liftSourceReduction yε.val.specialMap f
     ideal := c }
 
 end Deformation.Examples

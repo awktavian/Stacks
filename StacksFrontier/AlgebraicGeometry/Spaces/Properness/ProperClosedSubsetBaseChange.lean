@@ -135,15 +135,15 @@ the base is proper over the new base. -/
 theorem isProperOver_preimage {X' X Y' Y : AlgebraicSpaces B S hS}
     {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
     (sq : IsPullback g' f' f g) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (T : Set (points B S hS X.1)) (hT : IsClosed T)
+    (T : Set (points B S hS X.obj)) (hT : IsClosed T)
     (hproper : IsProperOver B S hS X.property Y.property f.hom hf T hT) :
     IsProperOver B S hS X'.property Y'.property f'.hom
       ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback sq hf)
-      (pointsMap B S hS X'.1 g'.hom ⁻¹' T)
+      (pointsMap B S hS X'.obj g'.hom ⁻¹' T)
       (isClosed_preimage_pointsMap B S hS X'.property X.property g'.hom hT) := by
-  set Z := reducedClosedSubspace B S hS X.1 X.property T hT with hZdef
+  set Z := reducedClosedSubspace B S hS X.obj X.property T hT with hZdef
   have hZalg : IsAlgebraicSpace B S hS Z.toFunctor :=
-    isAlgebraicSpace_reducedClosedSubspace B S hS X.1 X.property T hT
+    isAlgebraicSpace_reducedClosedSubspace B S hS X.obj X.property T hT
   set Q := Z.preimage g'.hom with hQdef
   have hsqQ : IsPullback (Z.fromPreimage g'.hom) Q.ι Z.ι g'.hom :=
     Subfunctor.isPullback_preimage g'.hom Z
@@ -161,20 +161,20 @@ theorem isProperOver_preimage {X' X Y' Y : AlgebraicSpaces B S hS}
     (isProper_isStableUnderBaseChange B S hS).of_isPullback (hpull.paste_vert sq) hproper
   -- the reduced induced subspace on the inverse image of `T` maps to the one on `T`
   have hrange : Set.range (pointsMap B S hS
-      (reducedClosedSubspace B S hS X'.1 X'.property (pointsMap B S hS X'.1 g'.hom ⁻¹' T)
+      (reducedClosedSubspace B S hS X'.obj X'.property (pointsMap B S hS X'.obj g'.hom ⁻¹' T)
         (isClosed_preimage_pointsMap B S hS X'.property X.property g'.hom hT)).toFunctor
-      ((reducedClosedSubspace B S hS X'.1 X'.property (pointsMap B S hS X'.1 g'.hom ⁻¹' T)
+      ((reducedClosedSubspace B S hS X'.obj X'.property (pointsMap B S hS X'.obj g'.hom ⁻¹' T)
         (isClosed_preimage_pointsMap B S hS X'.property X.property g'.hom hT)).ι ≫
           g'.hom)) ⊆ T := by
     rw [pointsMap_comp, Set.range_comp, range_pointsMap_ι_reducedClosedSubspace]
     exact Set.image_preimage_subset _ _
   obtain ⟨u, hu⟩ := (exists_lift_reducedClosedSubspace_iff_pointsMap_range_subset B S hS
-    X.1 X.property T hT
-    (isAlgebraicSpace_reducedClosedSubspace B S hS X'.1 X'.property _
+    X.obj X.property T hT
+    (isAlgebraicSpace_reducedClosedSubspace B S hS X'.obj X'.property _
       (isClosed_preimage_pointsMap B S hS X'.property X.property g'.hom hT))
-    (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X'.1 X'.property _
+    (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X'.obj X'.property _
       (isClosed_preimage_pointsMap B S hS X'.property X.property g'.hom hT))
-    ((reducedClosedSubspace B S hS X'.1 X'.property (pointsMap B S hS X'.1 g'.hom ⁻¹' T)
+    ((reducedClosedSubspace B S hS X'.obj X'.property (pointsMap B S hS X'.obj g'.hom ⁻¹' T)
       (isClosed_preimage_pointsMap B S hS X'.property X.property g'.hom hT)).ι ≫
         g'.hom)).2 hrange
   exact isProperOver_of_isProper_ι_comp B S hS X'.property Y'.property f'.hom _ _

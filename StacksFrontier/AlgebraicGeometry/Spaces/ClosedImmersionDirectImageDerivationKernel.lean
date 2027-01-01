@@ -127,14 +127,14 @@ Local surjectivity is a property of the underlying morphism of sheaves of sets, 
 `AlgebraicGeometry.Space.isLocallySurjective_structureSharp`. -/
 theorem isLocallySurjective_structureSharpCommRing (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (structureSharpCommRing B S hS i).hom := by
   have h := isLocallySurjective_structureSharp B S hS i hi
   rw [Presheaf.isLocallySurjective_iff_whisker_forget]
-  show Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+  change Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
       ((Stacks.forgetCommRingSheaf.{u, u + 1, u}
-          (SmallEtale.topology B S hS X.1)).map (structureSharpCommRing B S hS i))).hom
+          (SmallEtale.topology B S hS X.obj)).map (structureSharpCommRing B S hS i))).hom
   rw [map_structureSharpCommRing]
   exact (Presheaf.isLocallySurjective_iff_whisker_forget _ _).1 h
 
@@ -150,7 +150,8 @@ noncomputable abbrev directImageStructureRingSheaf (i : Z ⟶ X) :=
 `AlgebraicGeometry.Space.directImageStructureRingSheaf` of that sheaf of rings.  The two
 spellings are definitionally equal; this names the one the descent's statement elaborates
 against, so that nothing has to infer it from the other. -/
-noncomputable abbrev directImageModuleOver (i : Z ⟶ X) (W : Modules.{u, u} B S hS Z.1 Z.2) :
+noncomputable abbrev directImageModuleOver (i : Z ⟶
+    X) (W : Modules.{u, u} B S hS Z.obj Z.property) :
     _root_.SheafOfModules.{u} (directImageStructureRingSheaf B S hS i) :=
   (moduleDirectImage B S hS i).obj W
 
@@ -162,7 +163,7 @@ noncomputable abbrev counitRingMap (i : Z ⟶ X) (hi : IsClosedImmersion B S hS 
         (directImageStructureRingSheaf B S hS i) ⟶
       Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedTopos B S hS Z).O :=
-  (Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Z.1)).map
+  (Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Z.obj)).map
     (structureCounitIso B S hS i hi).hom
 
 /-- **The triangle identity at the structure sheaf of `Z`.**  The unit
@@ -200,7 +201,7 @@ actions, and that is the triangle identity
 `Stacks.Sheaves.RingedToposModules.pullbackModuleObjRestrictScalarsIso`, which moves a
 restriction of scalars on the source through the direct image. -/
 noncomputable def directImageCoefficientIso (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Z.1 Z.2) :
+    (hi : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Z.obj Z.property) :
     (moduleDirectImage B S hS i).obj W ≅
       (directImageModules (smallEtaleRingedToposHom B S hS i).toToposHom
         (directImageStructureRingSheaf B S hS i)).obj
@@ -211,7 +212,7 @@ noncomputable def directImageCoefficientIso (i : Z ⟶ X)
     (SheafOfModules.restrictScalars
       (ringUnit (smallEtaleRingedToposHom B S hS i).toToposHom
         (directImageStructureRingSheaf B S hS i))).mapIso
-      (pullbackModuleObjRestrictScalarsIso (SmallEtale.topology B S hS X.1)
+      (pullbackModuleObjRestrictScalarsIso (SmallEtale.topology B S hS X.obj)
         (smallEtaleRingedToposHom B S hS i).toToposHom.pushforward
         (counitRingMap B S hS i hi) W)
 
@@ -223,8 +224,8 @@ Everything here is definitional except the replacement of
 `AlgebraicGeometry.Space.structureSharp`, which is
 `AlgebraicGeometry.Space.map_structureSharpCommRing`. -/
 theorem restrictModuleAlong_moduleDirectImage (i : Z ⟶ X)
-    (W : Modules.{u, u} B S hS Z.1 Z.2) :
-    Stacks.Sites.Conormal.restrictModuleAlong (SmallEtale.topology B S hS X.1)
+    (W : Modules.{u, u} B S hS Z.obj Z.property) :
+    Stacks.Sites.Conormal.restrictModuleAlong (SmallEtale.topology B S hS X.obj)
         (directImageModuleOver B S hS i W) (structureSharpCommRing B S hS i).hom =
       ((modulePushforward B S hS i).obj W).val :=
   congrArg (fun m ↦ ((SheafOfModules.restrictScalars m).obj
@@ -239,7 +240,7 @@ universe t₀ w₀ v₀ u₀
 variable {E : Type u₀} [Category.{v₀} E] {S₀ R₀ : Eᵒᵖ ⥤ CommRingCat.{w₀}} {φ : S₀ ⟶ R₀}
   {A : Type t₀}
   {P : ∀ _K : PresheafOfModules.{w₀} (R₀ ⋙ forget₂ CommRingCat.{w₀} RingCat.{w₀}),
-    _K.Derivation' φ → Prop}
+    PresheafOfModulesOfCommRing.Derivation' _K φ → Prop}
 
 /-- **Transport, along an equality of the coefficient presheaf of modules, of a bijection onto
 the derivations satisfying a condition.**
@@ -250,7 +251,8 @@ that description leaves behind is between the sections of two presheaves of modu
 only in their scalar action, so at a concrete transport it disappears by `rfl`. -/
 noncomputable def derivationSubtypeTransport
     {M N : PresheafOfModules.{w₀} (R₀ ⋙ forget₂ CommRingCat.{w₀} RingCat.{w₀})} (h : M = N)
-    (e : A ≃ {D : M.Derivation' φ // P M D}) : A ≃ {D : N.Derivation' φ // P N D} :=
+    (e : A ≃ {D : PresheafOfModulesOfCommRing.Derivation' M φ // P M D}) :
+    A ≃ {D : PresheafOfModulesOfCommRing.Derivation' N φ // P N D} :=
   h ▸ e
 
 /-- **The transport of `AlgebraicGeometry.Space.derivationSubtypeTransport` acts on the value of
@@ -258,11 +260,12 @@ a derivation on a local section by a cast**, the cast being the one the equality
 coefficients induces on sections. -/
 theorem derivationSubtypeTransport_coe_d
     {M N : PresheafOfModules.{w₀} (R₀ ⋙ forget₂ CommRingCat.{w₀} RingCat.{w₀})} (h : M = N)
-    (e : A ≃ {D : M.Derivation' φ // P M D}) (x : A) (Y : Eᵒᵖ) (y : ToType (R₀.obj Y)) :
-    ((derivationSubtypeTransport (P := P) h e x).1).d y =
+    (e : A ≃ {D : PresheafOfModulesOfCommRing.Derivation' M φ // P M D}) (x : A) (Y : Eᵒᵖ)
+    (y : ToType (R₀.obj Y)) :
+    ((derivationSubtypeTransport (P := P) h e x).val).d y =
       cast (congrArg (fun K : PresheafOfModules.{w₀}
           (R₀ ⋙ forget₂ CommRingCat.{w₀} RingCat.{w₀}) ↦ ToType (K.obj Y)) h)
-        (((e x).1).d y) := by
+        (((e x).val).d y) := by
   cases h
   rfl
 
@@ -287,18 +290,19 @@ identification `AlgebraicGeometry.Space.directImageCoefficientIso`, and the tran
 image to a derivation of `𝒪_Z`. -/
 noncomputable def directImageDerivationKernelEquiv (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb)
-    (W : Modules.{u, u} B S hS Z.1 Z.2) :
-    W.val.Derivation' ((smallEtaleRingedToposHom B S hS (i ≫ b)).fSharpInverseImage).hom ≃
-      {D : ((modulePushforward B S hS i).obj W).val.Derivation'
+    (W : Modules.{u, u} B S hS Z.obj Z.property) :
+    PresheafOfModulesOfCommRing.Derivation' W.val
+      ((smallEtaleRingedToposHom B S hS (i ≫ b)).fSharpInverseImage).hom ≃
+      {D : PresheafOfModulesOfCommRing.Derivation' ((modulePushforward B S hS i).obj W).val
             (structureSharpInverseImage B S hS b).hom //
-        ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
+        ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
           (x : ToType ((structureRingSheaf B S hS X).obj.obj U)),
           ((structureSharpCommRing B S hS i).hom.app U) x = 0 → D.d x = 0} := by
   haveI := isLocallySurjective_structureSharpCommRing B S hS i hi
-  haveI : (SmallEtale.topology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    SmallEtale.instWEqualsLocallyBijective B S hS X.1 AddCommGrpCat.{u}
+  haveI : (SmallEtale.topology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    SmallEtale.instWEqualsLocallyBijective B S hS X.obj AddCommGrpCat.{u}
   exact derivationSubtypeTransport
-    (P := fun _ D ↦ ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (P := fun _ D ↦ ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
       (x : ToType ((structureRingSheaf B S hS X).obj.obj U)),
       ((structureSharpCommRing B S hS i).hom.app U) x = 0 → D.d x = 0)
     (restrictModuleAlong_moduleDirectImage B S hS i W)
@@ -306,7 +310,7 @@ noncomputable def directImageDerivationKernelEquiv (i : Z ⟶ X)
       ((PresheafOfModules.Derivation.postcompEquiv
           ((_root_.SheafOfModules.forget _).mapIso
             (directImageCoefficientIso B S hS i hi W).symm)).trans
-        (Stacks.Sites.Conormal.derivationKernelEquiv (SmallEtale.topology B S hS X.1)
+        (Stacks.Sites.Conormal.derivationKernelEquiv (SmallEtale.topology B S hS X.obj)
           (structureSharpInverseImage B S hS b).hom (structureSharpCommRing B S hS i)
           (directImageModuleOver B S hS i W))))
 
@@ -321,19 +325,20 @@ precomposition with `i♯` on sections — together with
 two coefficient presheaves differ only in their scalar action. -/
 theorem directImageDerivationKernelEquiv_coe_d (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb)
-    (W : Modules.{u, u} B S hS Z.1 Z.2)
-    (D : W.val.Derivation' ((smallEtaleRingedToposHom B S hS (i ≫ b)).fSharpInverseImage).hom)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (W : Modules.{u, u} B S hS Z.obj Z.property)
+    (D : PresheafOfModulesOfCommRing.Derivation' W.val
+      ((smallEtaleRingedToposHom B S hS (i ≫ b)).fSharpInverseImage).hom)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : ToType ((structureRingSheaf B S hS X).obj.obj U)) :
-    ((directImageDerivationKernelEquiv B S hS i hi b W D).1).d t =
+    ((directImageDerivationKernelEquiv B S hS i hi b W D).val).d t =
       (PresheafOfModules.Derivation.postcompEquiv
           ((_root_.SheafOfModules.forget _).mapIso
             (directImageCoefficientIso B S hS i hi W).symm)
         ((directImageDerivationEquiv B S hS i hi b W).symm D)).d
         (((structureSharpCommRing B S hS i).hom.app U) t) := by
   have := isLocallySurjective_structureSharpCommRing B S hS i hi
-  have : (SmallEtale.topology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    SmallEtale.instWEqualsLocallyBijective B S hS X.1 AddCommGrpCat.{u}
+  have : (SmallEtale.topology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    SmallEtale.instWEqualsLocallyBijective B S hS X.obj AddCommGrpCat.{u}
   exact derivationSubtypeTransport_coe_d _ _ D U t
 
 end AlgebraicGeometry.Space

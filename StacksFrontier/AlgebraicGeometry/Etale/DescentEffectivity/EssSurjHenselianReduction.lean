@@ -116,7 +116,7 @@ theorem isEtaleEffective_changeDatum_ι_fromSpec_of_baseDatum {T X : Scheme.{u}}
     (hW.fromSpec ⁻¹ᵁ U₀).ι ≫ hW.fromSpec with hk
   have hle : k.opensRange ≤ U₀ := by
     rintro x ⟨y, rfl⟩
-    exact y.2
+    exact y.property
   set j : (hW.fromSpec ⁻¹ᵁ U₀ : (Spec Γ(T, W)).Opens).toScheme ⟶ U₀.toScheme :=
     k.isoOpensRange.hom ≫ T.homOfLE hle with hjdef
   have hj : j ≫ U₀.ι = k := by

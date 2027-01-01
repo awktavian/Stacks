@@ -122,7 +122,7 @@ theorem firstChern_add_of_shortExact (H : TopHalf C) (HF : FlatCompat C) (HS : S
       have hτ : Epi τ :=
         Stacks.ProjectiveBundleSplitting.epi_tautologicalMap S.X₁ (bundlePieces S.X₁)
       have hL : AlgebraicGeometry.SheafOfModules.IsInvertible (bundle S.X₁).presheaf
-          (bundle S.X₁).ringCatSheaf.2 (bundleTwist S.X₁) := isInvertible_bundleTwist S.X₁
+          (bundle S.X₁).ringCatSheaf.property (bundleTwist S.X₁) := isInvertible_bundleTwist S.X₁
       have hπ : ∀ (E : X.Modules) (r : ℕ)
           [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E r],
           AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}

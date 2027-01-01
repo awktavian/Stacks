@@ -79,7 +79,7 @@ public theorem prop_top_of_affineGrowth [CompactSpace X] (Q : X.Opens → Prop) 
           (U ⊔ (⨆ V ∈ t, (V : X.Opens))) ⊔ (a : X.Opens) := by
         rw [Finset.iSup_insert, ← sup_assoc, sup_right_comm]
       rw [hrw]
-      exact step _ hle _ a.2 hQ
+      exact step _ hle _ a.property hQ
   have hfull := (key s).2
   rwa [hs, sup_top_eq] at hfull
 

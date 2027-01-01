@@ -82,7 +82,7 @@ instance compactSpace_punctured : CompactSpace (punctured A) :=
 
 /-- The punctured plane is a quasi-separated scheme. -/
 instance quasiSeparatedSpace_punctured : QuasiSeparatedSpace (punctured A) :=
-  (isQuasiSeparated_iff_quasiSeparatedSpace _ (puncturedOpen A).2).mp
+  (isQuasiSeparated_iff_quasiSeparatedSpace _ (puncturedOpen A).is_open').mp
     (isQuasiSeparated_univ.of_subset (Set.subset_univ _))
 
 section Map
@@ -97,12 +97,6 @@ def specPlaneMap (phi : B →+* A) : affinePlane A ⟶ affinePlane B :=
 instance isAffineHom_specPlaneMap (phi : B →+* A) : IsAffineHom (specPlaneMap phi) :=
   inferInstanceAs (IsAffineHom (Spec.map _))
 
-/-- The inverse image of a union of two opens along a morphism of schemes is the union of their
-inverse images. -/
-theorem preimage_sup {X Y : Scheme.{u}} (f : X ⟶ Y) (U V : Y.Opens) :
-    f ⁻¹ᵁ (U ⊔ V) = (f ⁻¹ᵁ U) ⊔ (f ⁻¹ᵁ V) :=
-  Opens.ext (by simp)
-
 /-- The inverse image of the `i`-th coordinate standard open along `specPlaneMap phi` is the
 `i`-th coordinate standard open. -/
 theorem preimage_coordOpen (phi : B →+* A) (i : Fin 2) :
@@ -115,7 +109,8 @@ theorem preimage_coordOpen (phi : B →+* A) (i : Fin 2) :
 `specPlaneMap phi` is the punctured open, as an equality of opens. -/
 theorem preimage_puncturedOpen (phi : B →+* A) :
     (specPlaneMap phi) ⁻¹ᵁ (puncturedOpen B) = puncturedOpen A := by
-  rw [puncturedOpen, preimage_sup, preimage_coordOpen, preimage_coordOpen, puncturedOpen]
+  rw [puncturedOpen, Scheme.Hom.preimage_sup, preimage_coordOpen, preimage_coordOpen,
+    puncturedOpen]
 
 end Map
 

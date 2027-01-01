@@ -79,7 +79,7 @@ theorem isCurve_ι_of_ne_top {C : Scheme.{u}} (pC : C ⟶ Spec (.of k)) [IsCurve
     have : PreconnectedSpace C :=
       ⟨(IrreducibleSpace.isIrreducible_univ C).isPreirreducible.isPreconnected⟩
     rcases isClopen_iff.mp ⟨hcl, U.isOpen⟩ with h | h
-    · exact (Set.nonempty_iff_ne_empty.mp hne) h
+    · exact (Set.ne_empty_iff_nonempty.mpr hne) h
     · exact htop (SetLike.coe_injective (h.trans Opens.coe_top.symm))
   refine ⟨?_, hnp⟩
   have : Nonempty (U : Scheme.{u}) := ⟨⟨hne.some, hne.some_mem⟩⟩
@@ -233,7 +233,7 @@ theorem constantZModAb_of_smoothCurve_computations {ℓ : ℕ} (hℓ : ℓ.Prime
         exact Stacks.CohomologyVanishing.subsingleton_ext_of_iso_target
           ((etaleRestrictionConstantSheafIso U.ι _).symm ≪≫
             ((etaleAbelianInverseImageRestrictionIso.{u, u + 1} U.ι).app F).symm) 2 h
-      · have : IsEmpty (U : Scheme.{u}) := ⟨fun x => hne ⟨x.1, x.2⟩⟩
+      · have : IsEmpty (U : Scheme.{u}) := ⟨fun x => hne ⟨x.val, x.property⟩⟩
         exact subsingleton_ext_of_isZero_right _ (isZero_of_isEmpty _) 2
     exact fun _ => ⟨0, Subsingleton.elim _ _⟩
 

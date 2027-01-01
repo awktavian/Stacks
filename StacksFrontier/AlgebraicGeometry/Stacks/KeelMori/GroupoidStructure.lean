@@ -117,7 +117,7 @@ private theorem exists_hom_of_isCategoricalModuliSpace
     {X Y : BigFppfOver B S hS} {p : 𝒳 ⟶ fibredCategory B S hS (yoneda.obj X)}
     (hp : IsCategoricalModuliSpace B S hS ⟨yoneda.obj X, isAlgebraicSpace_yoneda B S hS X⟩ p)
     (w : 𝒳 ⟶ fibredCategory B S hS (yoneda.obj Y)) :
-    ∃ e : X ⟶ Y, p ≫ (associatedMap B S hS (yoneda.map e)).1 = w := by
+    ∃ e : X ⟶ Y, p ≫ (associatedMap B S hS (yoneda.map e)).val = w := by
   obtain ⟨h, ⟨η⟩, -⟩ := hp ⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ w
   exact ⟨Yoneda.fullyFaithful.preimage h.hom, by
     rw [Yoneda.fullyFaithful.map_preimage]
@@ -156,7 +156,7 @@ noncomputable def diag (i : C.ι) : Bicategory.TwoCommSq.PreHom (C.diagSq i) (C.
 agrees with the diagonal `𝒳 i ⟶ 𝒳 i ×_𝒳 𝒳 i` followed by `φ i i`. -/
 theorem exists_e (i : C.ι) :
     ∃ e : C.M i ⟶ C.N i i,
-      (C.f i).hom ≫ (associatedMap B S hS (yoneda.map e)).1 =
+      (C.f i).hom ≫ (associatedMap B S hS (yoneda.map e)).val =
         (C.diag i).hom.hom ≫ (C.φ i i).hom :=
   exists_hom_of_isCategoricalModuliSpace (C.isCategoricalModuliSpace_f i) _
 
@@ -166,20 +166,20 @@ noncomputable def e (i : C.ι) : C.M i ⟶ C.N i i := (C.exists_e i).choose
 /-- The composite of `f i` with `e i` is the diagonal `𝒳 i ⟶ 𝒳 i ×_𝒳 𝒳 i` followed by
 `φ i i`. -/
 theorem f_comp_e (i : C.ι) :
-    (C.f i).hom ≫ (associatedMap B S hS (yoneda.map (C.e i))).1 =
+    (C.f i).hom ≫ (associatedMap B S hS (yoneda.map (C.e i))).val =
       (C.diag i).hom.hom ≫ (C.φ i i).hom :=
   (C.exists_e i).choose_spec
 
 /-- The 1-morphism attached to the Yoneda image of `a ≫ b` is the composite of those attached to
 `a` and to `b`. -/
 theorem associatedMap_yoneda_comp {X Y Z : BigFppfOver B S hS} (a : X ⟶ Y) (b : Y ⟶ Z) :
-    (associatedMap B S hS (yoneda.map (a ≫ b))).1 =
-      (associatedMap B S hS (yoneda.map a)).1 ≫ (associatedMap B S hS (yoneda.map b)).1 := by
+    (associatedMap B S hS (yoneda.map (a ≫ b))).val =
+      (associatedMap B S hS (yoneda.map a)).val ≫ (associatedMap B S hS (yoneda.map b)).val := by
   rw [Functor.map_comp, associatedMap_comp]
 
 /-- The 1-morphism attached to the Yoneda image of `𝟙 X` is the identity. -/
 theorem associatedMap_yoneda_id (X : BigFppfOver B S hS) :
-    (associatedMap B S hS (yoneda.map (𝟙 X))).1 = 𝟙 _ := by
+    (associatedMap B S hS (yoneda.map (𝟙 X))).val = 𝟙 _ := by
   rw [CategoryTheory.Functor.map_id]
   exact associatedMap_id_eq B S hS _
 
@@ -226,12 +226,12 @@ theorem exists_t_eq (i j : C.ι) :
   have he' : yoneda.map e'.hom = e.hom.hom := Yoneda.fullyFaithful.map_preimage _
   refine ⟨N', e', s', het, hsep, C.hom_ext_N _ _ ?_⟩
   rw [φ_comp_t, associatedMap_yoneda_comp]
-  calc (C.pr₂ i j).hom ≫ (C.f j).hom = φ'.hom ≫ (associatedMap B S hS (yoneda.map s')).1 :=
+  calc (C.pr₂ i j).hom ≫ (C.f j).hom = φ'.hom ≫ (associatedMap B S hS (yoneda.map s')).val :=
         hcomm.symm
-    _ = ((C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map e'.hom)).1) ≫
-          (associatedMap B S hS (yoneda.map s')).1 := by rw [he', he]
-    _ = (C.φ i j).hom ≫ ((associatedMap B S hS (yoneda.map e'.hom)).1 ≫
-          (associatedMap B S hS (yoneda.map s')).1) := discrete_assoc _ _ _
+    _ = ((C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map e'.hom)).val) ≫
+          (associatedMap B S hS (yoneda.map s')).val := by rw [he', he]
+    _ = (C.φ i j).hom ≫ ((associatedMap B S hS (yoneda.map e'.hom)).val ≫
+          (associatedMap B S hS (yoneda.map s')).val) := discrete_assoc _ _ _
 
 /-- The morphism `t i j : N i j ⟶ M j` is étale. -/
 instance etale_t (i j : C.ι) : Etale ((BigFppfOver.toScheme B S hS).map (C.t i j)) := by
@@ -258,7 +258,7 @@ noncomputable def swap (i j : C.ι) :
 exchange of factors `𝒳 i ×_𝒳 𝒳 j ⟶ 𝒳 j ×_𝒳 𝒳 i` followed by `φ j i`. -/
 theorem exists_inv (i j : C.ι) :
     ∃ v : C.N i j ⟶ C.N j i,
-      (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map v)).1 =
+      (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map v)).val =
         (C.swap i j).hom.hom ≫ (C.φ j i).hom :=
   exists_hom_of_isCategoricalModuliSpace (C.isCategoricalModuliSpace_φ i j) _
 
@@ -268,7 +268,7 @@ noncomputable def inv (i j : C.ι) : C.N i j ⟶ C.N j i := (C.exists_inv i j).c
 /-- The composite of `φ i j` with `inv i j` is the exchange of factors
 `𝒳 i ×_𝒳 𝒳 j ⟶ 𝒳 j ×_𝒳 𝒳 i` followed by `φ j i`. -/
 theorem φ_comp_inv (i j : C.ι) :
-    (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map (C.inv i j))).1 =
+    (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map (C.inv i j))).val =
       (C.swap i j).hom.hom ≫ (C.φ j i).hom :=
   (C.exists_inv i j).choose_spec
 
@@ -325,33 +325,33 @@ instance etale_p₁ (i j k : C.ι) : Etale ((BigFppfOver.toScheme B S hS).map (C
 
 /-- The square of presheaves `N i j ×_{M j} N j k`, read on the attached categories. -/
 noncomputable abbrev PSq (i j k : C.ι) :
-    Bicategory.TwoCommSq (associatedMap B S hS (yoneda.map (C.t i j))).1
-      (associatedMap B S hS (yoneda.map (C.s j k))).1 :=
+    Bicategory.TwoCommSq (associatedMap B S hS (yoneda.map (C.t i j))).val
+      (associatedMap B S hS (yoneda.map (C.s j k))).val :=
   fibredCategorySquare (C.isPullback_yoneda_P i j k).w
 
 /-- The two composites `𝒳 i ×_𝒳 𝒳 j ×_𝒳 𝒳 k ⟶ M j`, through `t i j` and through `s j k`, are
 equal. -/
 theorem X₃_comm (i j k : C.ι) :
-    ((C.triSq i j k).fst.hom ≫ (C.φ i j).hom) ≫ (associatedMap B S hS (yoneda.map (C.t i j))).1 =
+    ((C.triSq i j k).fst.hom ≫ (C.φ i j).hom) ≫ (associatedMap B S hS (yoneda.map (C.t i j))).val =
       ((C.triSq i j k).snd.hom ≫ (C.φ j k).hom) ≫
-        (associatedMap B S hS (yoneda.map (C.s j k))).1 :=
-  calc ((C.triSq i j k).fst.hom ≫ (C.φ i j).hom) ≫ (associatedMap B S hS (yoneda.map (C.t i j))).1
+        (associatedMap B S hS (yoneda.map (C.s j k))).val :=
+  calc ((C.triSq i j k).fst.hom ≫ (C.φ i j).hom) ≫ (associatedMap B S hS (yoneda.map (C.t i j))).val
       = (C.triSq i j k).fst.hom ≫ ((C.φ i j).hom ≫
-          (associatedMap B S hS (yoneda.map (C.t i j))).1) := discrete_assoc _ _ _
+          (associatedMap B S hS (yoneda.map (C.t i j))).val) := discrete_assoc _ _ _
     _ = (C.triSq i j k).fst.hom ≫ ((C.pr₂ i j).hom ≫ (C.f j).hom) := by rw [φ_comp_t]
     _ = ((C.triSq i j k).fst.hom ≫ (C.pr₂ i j).hom) ≫ (C.f j).hom := (discrete_assoc _ _ _).symm
     _ = ((C.triSq i j k).snd.hom ≫ (C.pr₁ j k).hom) ≫ (C.f j).hom :=
           discrete_whisker (Bicategory.InducedBicategory.isoHom (C.triSq i j k).iso).hom _
     _ = (C.triSq i j k).snd.hom ≫ ((C.pr₁ j k).hom ≫ (C.f j).hom) := discrete_assoc _ _ _
     _ = (C.triSq i j k).snd.hom ≫ ((C.φ j k).hom ≫
-          (associatedMap B S hS (yoneda.map (C.s j k))).1) := by rw [φ_comp_s]
+          (associatedMap B S hS (yoneda.map (C.s j k))).val) := by rw [φ_comp_s]
     _ = ((C.triSq i j k).snd.hom ≫ (C.φ j k).hom) ≫
-          (associatedMap B S hS (yoneda.map (C.s j k))).1 := (discrete_assoc _ _ _).symm
+          (associatedMap B S hS (yoneda.map (C.s j k))).val := (discrete_assoc _ _ _).symm
 
 /-- The triple product, as a square over the cospan of `N i j ×_{M j} N j k`. -/
 noncomputable abbrev X₃Sq (i j k : C.ι) :
-    Bicategory.TwoCommSq (associatedMap B S hS (yoneda.map (C.t i j))).1
-      (associatedMap B S hS (yoneda.map (C.s j k))).1 :=
+    Bicategory.TwoCommSq (associatedMap B S hS (yoneda.map (C.t i j))).val
+      (associatedMap B S hS (yoneda.map (C.s j k))).val :=
   ⟨(C.X₃ i j k).val, (C.triSq i j k).fst.hom ≫ (C.φ i j).hom,
     (C.triSq i j k).snd.hom ≫ (C.φ j k).hom, eqToIso (C.X₃_comm i j k)⟩
 
@@ -369,20 +369,20 @@ noncomputable abbrev φ₃ (i j k : C.ι) :
 /-- The composite of `φ₃ i j k` with `p₁` is the first projection of the triple product
 followed by `φ i j`. -/
 theorem φ₃_comp_p₁ (i j k : C.ι) :
-    C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map (C.p₁ i j k))).1 =
+    C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map (C.p₁ i j k))).val =
       (C.triSq i j k).fst.hom ≫ (C.φ i j).hom :=
   (hom_eq_of_hom₂ B S hS (C.φ₃Pre i j k).isoFst.hom).symm
 
 /-- The composite of `φ₃ i j k` with `p₂` is the second projection of the triple product
 followed by `φ j k`. -/
 theorem φ₃_comp_p₂ (i j k : C.ι) :
-    C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map (C.p₂ i j k))).1 =
+    C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map (C.p₂ i j k))).val =
       (C.triSq i j k).snd.hom ≫ (C.φ j k).hom :=
   (hom_eq_of_hom₂ B S hS (C.φ₃Pre i j k).isoSnd.hom).symm
 
 /-- The square `(𝒳 i ×_𝒳 𝒳 j ×_𝒳 𝒳 k, φ₃, q₁)` over the cospan `(p₁, φ i j)`. -/
 noncomputable abbrev leftSq (i j k : C.ι) :
-    Bicategory.TwoCommSq (associatedMap B S hS (yoneda.map (C.p₁ i j k))).1 (C.φ i j).hom :=
+    Bicategory.TwoCommSq (associatedMap B S hS (yoneda.map (C.p₁ i j k))).val (C.φ i j).hom :=
   ⟨(C.X₃ i j k).val, C.φ₃ i j k, (C.triSq i j k).fst.hom, eqToIso (C.φ₃_comp_p₁ i j k)⟩
 
 /-- **The moduli morphism of the triple product is a base change of that of `𝒳 i ×_𝒳 𝒳 j`:**
@@ -432,7 +432,7 @@ with `c` agrees with the projection `𝒳 i ×_𝒳 𝒳 j ×_𝒳 𝒳 k ⟶ �
 `φ i k`. -/
 theorem exists_comp (i j k : C.ι) :
     ∃ c : C.P i j k ⟶ C.N i k,
-      C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map c)).1 =
+      C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map c)).val =
         (C.pr₁₃ i j k).hom.hom ≫ (C.φ i k).hom :=
   exists_hom_of_isCategoricalModuliSpace (C.isCategoricalModuliSpace_φ₃ i j k) _
 
@@ -442,16 +442,16 @@ noncomputable def comp (i j k : C.ι) : C.P i j k ⟶ C.N i k := (C.exists_comp 
 /-- The composite of `φ₃ i j k` with `comp i j k` is the projection
 `𝒳 i ×_𝒳 𝒳 j ×_𝒳 𝒳 k ⟶ 𝒳 i ×_𝒳 𝒳 k` followed by `φ i k`. -/
 theorem φ₃_comp_comp (i j k : C.ι) :
-    C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map (C.comp i j k))).1 =
+    C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map (C.comp i j k))).val =
       (C.pr₁₃ i j k).hom.hom ≫ (C.φ i k).hom :=
   (C.exists_comp i j k).choose_spec
 
 /-- **Two morphisms out of `N i j ×_{M j} N j k` factoring the same 1-morphism are equal.** -/
 theorem hom_ext_P {i j k : C.ι} {Y : BigFppfOver B S hS} (a b : C.P i j k ⟶ Y)
-    (h : C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map a)).1 =
-      C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map b)).1) : a = b := by
+    (h : C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map a)).val =
+      C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map b)).val) : a = b := by
   have := eq_of_isCategoricalModuliSpace B S hS (C.isCategoricalModuliSpace_φ₃ i j k)
-    (C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map b)).1)
+    (C.φ₃ i j k ≫ (associatedMap B S hS (yoneda.map b)).val)
     (ObjectProperty.homMk (yoneda.map a) :
       (⟨yoneda.obj (C.P i j k), isAlgebraicSpace_yoneda B S hS _⟩ : AlgebraicSpaces B S hS) ⟶
         ⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩)

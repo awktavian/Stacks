@@ -125,6 +125,13 @@ here mentioning an affine object.
 * [Stacks Project, Definition 36.11.1 (Tag 0F8I)](https://stacks.math.columbia.edu/tag/0F8I)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -134,7 +141,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -144,8 +150,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Locality
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **Perfectness in `D(𝒪_W)` is local for an elementary distinguished square**, read through
 derived pullbacks: an object whose derived pullbacks to the open subspace `U` and to the étale
@@ -157,20 +163,20 @@ This is `AlgebraicGeometry.Space.isPerfect_of_isPerfect_edsRestrict`, which is s
 square cover it, so perfectness is tested on them. -/
 theorem isPerfect_of_isPerfect_derivedPullback_eds
     (F : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS W)))
-    (hU : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
-        (edsOpen B S hS hsq).2).IsPerfect
+    (hU : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+        (edsOpen B S hS hsq).property).IsPerfect
       ((smallEtaleDerivedModulePullback B S hS (edsOpenHom B S hS hsq)).obj F))
-    (hV : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2).IsPerfect
+    (hV : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).IsPerfect
       ((smallEtaleDerivedModulePullback B S hS (edsEtaleHom B S hS hsq)).obj F)) :
-    (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect F :=
+    (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect F :=
   isPerfect_of_isPerfect_edsRestrict B S hS hsq F
     (RingedSite.IsPerfect.of_iso
-      (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2) hU
+      (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property) hU
       ((smallEtaleDerivedModulePullbackIsoOfIsEtale B S hS _
         (isEtale_edsOpenHom B S hS hsq)).app F))
     (RingedSite.IsPerfect.of_iso
-      (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) hV
+      (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property) hV
       ((smallEtaleDerivedModulePullbackIsoOfIsEtale B S hS _
         (isEtale_edsEtaleHom B S hS hsq)).app F))
 
@@ -187,16 +193,18 @@ theorem isPerfect_of_isPerfect_glueData_derivedPullback_eds
     (F : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS W)))
     (f : (smallEtaleDerivedModulePullback B S hS (edsOpenHom B S hS hsq)).obj F ≅ A)
     (g : (smallEtaleDerivedModulePullback B S hS (edsEtaleHom B S hS hsq)).obj F ≅ Bo)
-    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
-      (edsOpen B S hS hsq).2).IsPerfect A)
-    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2).IsPerfect Bo) :
-    (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect F :=
+    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+      (edsOpen B S hS hsq).property).IsPerfect A)
+    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property).IsPerfect Bo) :
+    (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect F :=
   isPerfect_of_isPerfect_derivedPullback_eds hsq F
     (RingedSite.IsPerfect.of_iso
-      (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2) hA f.symm)
+      (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property)
+          hA f.symm)
     (RingedSite.IsPerfect.of_iso
-      (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) hBo g.symm)
+      (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)
+          hBo g.symm)
 
 /-- **The first assertion of Stacks 08HB for perfect objects**, in the derived-pullback
 pseudofunctor spelling.  A perfect object `A` of `D(𝒪_U)` and a perfect object `Bo` of `D(𝒪_V)`
@@ -209,16 +217,16 @@ The glueing is `AlgebraicGeometry.Space.exists_glue_derivedPullback_eds` and the
 the glued object is `AlgebraicGeometry.Space.isPerfect_of_isPerfect_glueData_derivedPullback_eds`;
 nothing beyond the square and the perfectness of `A` and `Bo` is assumed. -/
 theorem exists_glue_isPerfect_derivedPullback_eds
-    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
-      (edsOpen B S hS hsq).2).IsPerfect A)
-    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2).IsPerfect Bo)
+    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+      (edsOpen B S hS hsq).property).IsPerfect A)
+    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property).IsPerfect Bo)
     (c : (smallEtaleDerivedModulePullback B S hS (edsFst B S hS hsq)).obj A ≅
       (smallEtaleDerivedModulePullback B S hS (edsSnd B S hS hsq)).obj Bo) :
     ∃ (F : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS W)))
       (f : (smallEtaleDerivedModulePullback B S hS (edsOpenHom B S hS hsq)).obj F ≅ A)
       (g : (smallEtaleDerivedModulePullback B S hS (edsEtaleHom B S hS hsq)).obj F ≅ Bo),
-      (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect F ∧
+      (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect F ∧
       (smallEtaleDerivedModulePullback B S hS (edsFst B S hS hsq)).map f.hom ≫ c.hom =
         ((DerivedPullbackComposition.canonical B S hS).squareIso (edsSnd B S hS hsq)
           (edsEtaleHom B S hS hsq) (edsFst B S hS hsq) (edsOpenHom B S hS hsq)
@@ -246,9 +254,9 @@ The object and the three isomorphisms are
 perfect, by `AlgebraicGeometry.Space.isPerfect_of_isPerfect_glueData_derivedPullback_eds`. -/
 theorem exists_glue_isPerfect_derivedPullback_iso_of_eds
     {W W' : AlgebraicSpaces B S hS} {V V' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.1} {Uo' : Subfunctor W'.1} {fV : V ⟶ W.1} {fV' : V' ⟶ W'.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-    (hsq' : IsElementaryDistinguishedSquare B S hS W'.2 Uo' fV')
+    {Uo : Subfunctor W.obj} {Uo' : Subfunctor W'.obj} {fV : V ⟶ W.obj} {fV' : V' ⟶ W'.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+    (hsq' : IsElementaryDistinguishedSquare B S hS W'.property Uo' fV')
     (p : W' ⟶ W) (pU : edsOpen B S hS hsq' ⟶ edsOpen B S hS hsq)
     (pV : edsEtale B S hS hsq' ⟶ edsEtale B S hS hsq)
     (pP : edsInter B S hS hsq' ⟶ edsInter B S hS hsq)
@@ -261,10 +269,10 @@ theorem exists_glue_isPerfect_derivedPullback_iso_of_eds
       (ringedToposStructureRingSheaf B S hS (edsOpen B S hS hsq))))
     (Bo : DerivedCategory (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (edsEtale B S hS hsq))))
-    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
-      (edsOpen B S hS hsq).2).IsPerfect A)
-    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2).IsPerfect Bo)
+    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+      (edsOpen B S hS hsq).property).IsPerfect A)
+    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property).IsPerfect Bo)
     (αU : (smallEtaleDerivedModulePullback B S hS pU).obj A ≅
       (smallEtaleDerivedModulePullback B S hS (edsOpenHom B S hS hsq')).obj E)
     (αV : (smallEtaleDerivedModulePullback B S hS pV).obj Bo ≅
@@ -284,15 +292,15 @@ theorem exists_glue_isPerfect_derivedPullback_iso_of_eds
     ∃ (F : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS W)))
       (_ : (smallEtaleDerivedModulePullback B S hS (edsOpenHom B S hS hsq)).obj F ≅ A)
       (_ : (smallEtaleDerivedModulePullback B S hS (edsEtaleHom B S hS hsq)).obj F ≅ Bo),
-      (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect F ∧
+      (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect F ∧
         Nonempty ((smallEtaleDerivedModulePullback B S hS p).obj F ≅ E) := by
   obtain ⟨F, f, g, hFE⟩ := exists_glue_derivedPullback_iso_of_eds hsq hsq' p pU pV pP hU hV hPU
     hPV E A Bo αU αV c hc
   exact ⟨F, f, g, isPerfect_of_isPerfect_glueData_derivedPullback_eds hsq F f g hA hBo, hFE⟩
 
 variable {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
+  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
   {W W' : AlgebraicSpaces B S hS} (p : W ⟶ W₀) (p' : W' ⟶ W₀) (q : W' ⟶ W)
   (hq : q ≫ p = p')
 
@@ -324,10 +332,10 @@ theorem exists_glue_isPerfect_derivedPullback_iso_of_edsPreimage
       (ringedToposStructureRingSheaf B S hS (edsOpen B S hS (edsPreimage hsq p)))))
     (Bo : DerivedCategory (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (edsEtale B S hS (edsPreimage hsq p)))))
-    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS (edsPreimage hsq p)).1
-      (edsOpen B S hS (edsPreimage hsq p)).2).IsPerfect A)
-    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS (edsPreimage hsq p)).1
-      (edsEtale B S hS (edsPreimage hsq p)).2).IsPerfect Bo)
+    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS (edsPreimage hsq p)).obj
+      (edsOpen B S hS (edsPreimage hsq p)).property).IsPerfect A)
+    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS (edsPreimage hsq p)).obj
+      (edsEtale B S hS (edsPreimage hsq p)).property).IsPerfect Bo)
     (αU : (smallEtaleDerivedModulePullback B S hS (edsPreimageOpenMap hsq p p' q hq)).obj A ≅
       (smallEtaleDerivedModulePullback B S hS (edsOpenHom B S hS (edsPreimage hsq p'))).obj E)
     (αV : (smallEtaleDerivedModulePullback B S hS (edsPreimageEtaleMap hsq p p' q hq)).obj Bo ≅
@@ -356,7 +364,7 @@ theorem exists_glue_isPerfect_derivedPullback_iso_of_edsPreimage
         (edsOpenHom B S hS (edsPreimage hsq p))).obj F ≅ A)
       (_ : (smallEtaleDerivedModulePullback B S hS
         (edsEtaleHom B S hS (edsPreimage hsq p))).obj F ≅ Bo),
-      (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect F ∧
+      (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect F ∧
         Nonempty ((smallEtaleDerivedModulePullback B S hS q).obj F ≅ E) :=
   exists_glue_isPerfect_derivedPullback_iso_of_eds (edsPreimage hsq p) (edsPreimage hsq p') q
     (edsPreimageOpenMap hsq p p' q hq) (edsPreimageEtaleMap hsq p p' q hq)

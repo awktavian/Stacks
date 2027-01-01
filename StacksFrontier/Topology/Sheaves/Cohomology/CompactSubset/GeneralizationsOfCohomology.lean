@@ -88,7 +88,7 @@ theorem exists_subset (K : Set X) (hK : SpectralSubset.IsStableCompact K) {A : S
     ∃ U : SpectralSubset.CompactOpenNeighborhood K, (U : Set X) ⊆ A :=
   SpectralSubset.exists_subset_of_subset_isOpen
     (fun U : SpectralSubset.CompactOpenNeighborhood K ↦ (U : Set X))
-    (fun U ↦ ⟨U.2.1, U.2.2.1⟩)
+    (fun U ↦ ⟨U.property.1, U.property.2.1⟩)
     (fun U V ↦ (directed K U V).imp fun _ h ↦ Set.subset_inter h.1 h.2) K
     (eq_iInter K hK) A hA hKA
 
@@ -101,9 +101,9 @@ theorem exists_inter_subset (K : Set X) (hK : SpectralSubset.IsStableCompact K) 
     ∃ U : SpectralSubset.CompactOpenNeighborhood K, (U : Set X) ∩ N₁ ∩ N₂ ⊆ A := by
   refine SpectralSubset.exists_subset_of_subset_isOpen
     (fun U : SpectralSubset.CompactOpenNeighborhood K ↦ (U : Set X) ∩ N₁ ∩ N₂)
-    (fun U ↦ ⟨(U.2.1.inter hN₁).inter hN₂,
-      QuasiSeparatedSpace.inter_isCompact _ _ (U.2.1.inter hN₁)
-        (QuasiSeparatedSpace.inter_isCompact _ _ U.2.1 U.2.2.1 hN₁ hc₁) hN₂ hc₂⟩)
+    (fun U ↦ ⟨(U.property.1.inter hN₁).inter hN₂,
+      QuasiSeparatedSpace.inter_isCompact _ _ (U.property.1.inter hN₁)
+        (QuasiSeparatedSpace.inter_isCompact _ _ U.property.1 U.property.2.1 hN₁ hc₁) hN₂ hc₂⟩)
     (fun U V ↦ (directed K U V).imp fun _ h ↦ fun x hx ↦
       ⟨⟨⟨h.1 hx.1.1, hx.1.2⟩, hx.2⟩, ⟨⟨h.2 hx.1.1, hx.1.2⟩, hx.2⟩⟩)
     _ ?_ A hA hKA
@@ -137,7 +137,7 @@ theorem isStableCompact_image_of_isCompact {K : Set X}
   have himg : Subtype.val '' (V : Set (TopCat.of K)) = K ∩ Ω := by
     rw [← hVΩ]
     exact Subtype.image_preimage_coe K Ω
-  refine ⟨hV.image continuous_subtype_val, ?_⟩
+  refine ⟨hV.image continuous_subtypeVal, ?_⟩
   rw [himg]
   exact fun x y hxy hy ↦ ⟨hK.2 hxy hy.1, hxy.mem_open hΩ hy.2⟩
 
@@ -155,7 +155,7 @@ theorem exists_ambientSection_eq_of_isStableCompact (F : X.Sheaf C) (S : Set X)
       ambientSection (Stacks.subsetInclusion X S) F h s = σ := by
   classical
   set K : Set X := Subtype.val '' (V : Set (TopCat.of S)) with hKdef
-  have hKS : K ⊆ S := by rintro w ⟨z, -, rfl⟩; exact z.2
+  have hKS : K ⊆ S := by rintro w ⟨z, -, rfl⟩; exact z.property
   have hrep : ∀ z : {z : TopCat.of S // z ∈ V}, ∃ (N : Opens X) (_ : IsCompact (N : Set X))
       (_ : ((z : TopCat.of S) : X) ∈ N)
       (hNV : (Opens.map (Stacks.subsetInclusion X S)).obj N ≤ V)
@@ -166,7 +166,7 @@ theorem exists_ambientSection_eq_of_isStableCompact (F : X.Sheaf C) (S : Set X)
           ((TopCat.Sheaf.pullback C (Stacks.subsetInclusion X S)).obj F).presheaf.germ V
             ⟨w, hwS⟩ (hNV hwN) σ := by
     intro z
-    obtain ⟨N₀, hzN₀, hN₀V, a₀, ha₀⟩ := exists_ambient_repr_of_subset F S σ z.1 z.2
+    obtain ⟨N₀, hzN₀, hN₀V, a₀, ha₀⟩ := exists_ambient_repr_of_subset F S σ z.val z.property
     obtain ⟨P, ⟨hPo, hPc⟩, hzP, hPN⟩ :=
       PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open hzN₀ N₀.isOpen
     have hPN' : (⟨P, hPo⟩ : Opens X) ≤ N₀ := hPN
@@ -203,20 +203,20 @@ theorem exists_ambientSection_eq_of_isStableCompact (F : X.Sheaf C) (S : Set X)
   obtain ⟨m, hm⟩ := (StableCompact.directed K).finset_le
     (insert U₀ (Finset.image
       (fun pq : {x : {z : TopCat.of S // z ∈ V} // x ∈ T} ×
-          {x : {z : TopCat.of S // z ∈ V} // x ∈ T} ↦ St pq.1.1 pq.2.1)
+          {x : {z : TopCat.of S // z ∈ V} // x ∈ T} ↦ St pq.1.val pq.2.val)
       Finset.univ))
   have hmU₀ : (m : Set X) ⊆ (U₀ : Set X) := hm U₀ (Finset.mem_insert_self _ _)
   have hmSt : ∀ p q : {x : {z : TopCat.of S // z ∈ V} // x ∈ T},
-      (m : Set X) ⊆ (St p.1 q.1 : Set X) := fun p q ↦
+      (m : Set X) ⊆ (St p.val q.val : Set X) := fun p q ↦
     hm _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ (p, q))))
-  set M : Opens X := ⟨(m : Set X), m.2.1⟩ with hMdef
-  set W : {x : {z : TopCat.of S // z ∈ V} // x ∈ T} → Opens X := fun t ↦ M ⊓ N t.1 with hWdef
+  set M : Opens X := ⟨(m : Set X), m.property.1⟩ with hMdef
+  set W : {x : {z : TopCat.of S // z ∈ V} // x ∈ T} → Opens X := fun t ↦ M ⊓ N t.val with hWdef
   set r : ∀ t, ToType (F.presheaf.obj (op (W t))) := fun t ↦
-    F.presheaf.map (homOfLE (inf_le_right : M ⊓ N t.1 ≤ N t.1)).op (a t.1) with hrdef
+    F.presheaf.map (homOfLE (inf_le_right : M ⊓ N t.val ≤ N t.val)).op (a t.val) with hrdef
   have hcompat : TopCat.Presheaf.IsCompatible F.presheaf W r := by
     intro t t'
-    have hD : W t ⊓ W t' ≤ A t.1 t'.1 := fun x hx ↦
-      hSt t.1 t'.1 ⟨⟨hmSt t t' hx.1.1, hx.1.2⟩, hx.2.2⟩
+    have hD : W t ⊓ W t' ≤ A t.val t'.val := fun x hx ↦
+      hSt t.val t'.val ⟨⟨hmSt t t' hx.1.1, hx.1.2⟩, hx.2.2⟩
     have hres : ∀ {B C D E : Opens X} (f : B ⟶ C) (g : C ⟶ D) (f' : B ⟶ E) (g' : E ⟶ D)
         (x : ToType (F.presheaf.obj (op D))),
         F.presheaf.map f.op (F.presheaf.map g.op x) =
@@ -224,9 +224,9 @@ theorem exists_ambientSection_eq_of_isStableCompact (F : X.Sheaf C) (S : Set X)
       (map_op_comp_apply F.presheaf f g (f ≫ g) x).trans
         (map_op_comp_apply F.presheaf f' g' (f ≫ g) x).symm
     calc F.presheaf.map (Opens.infLELeft (W t) (W t')).op (r t)
-        = F.presheaf.map (homOfLE hD).op (F.presheaf.map (iAp t.1 t'.1).op (a t.1)) := hres ..
-      _ = F.presheaf.map (homOfLE hD).op (F.presheaf.map (iAq t.1 t'.1).op (a t'.1)) := by
-          rw [hA t.1 t'.1]
+        = F.presheaf.map (homOfLE hD).op (F.presheaf.map (iAp t.val t'.val).op (a t.val)) := hres ..
+      _ = F.presheaf.map (homOfLE hD).op (F.presheaf.map (iAq t.val t'.val).op (a t'.val)) := by
+          rw [hA t.val t'.val]
       _ = F.presheaf.map (Opens.infLERight (W t) (W t')).op (r t') := hres ..
   obtain ⟨s, hs, -⟩ := F.existsUnique_gluing W r hcompat
   have hKW : ∀ w ∈ K, ∃ t, w ∈ W t := by
@@ -241,14 +241,14 @@ theorem exists_ambientSection_eq_of_isStableCompact (F : X.Sheaf C) (S : Set X)
     (Stacks.subsetInclusion X S)).obj F) V _ _ fun z hz ↦ ?_
   obtain ⟨t, hzt⟩ := hKW ((z : X)) ⟨z, hz, rfl⟩
   have hgerm : F.presheaf.germ (⨆ t, W t) (Stacks.subsetInclusion X S z) (hVO hz) s =
-      F.presheaf.germ (N t.1) (Stacks.subsetInclusion X S z) hzt.2 (a t.1) := by
+      F.presheaf.germ (N t.val) (Stacks.subsetInclusion X S z) hzt.2 (a t.val) := by
     rw [← F.presheaf.germ_res_apply (Opens.leSupr W t)
       (Stacks.subsetInclusion X S z) hzt s, hs t]
-    exact F.presheaf.germ_res_apply (homOfLE (inf_le_right : M ⊓ N t.1 ≤ N t.1))
-      (Stacks.subsetInclusion X S z) hzt (a t.1)
+    exact F.presheaf.germ_res_apply (homOfLE (inf_le_right : M ⊓ N t.val ≤ N t.val))
+      (Stacks.subsetInclusion X S z) hzt (a t.val)
   exact (germ_ambientSection (Stacks.subsetInclusion X S) F hVO z hz s).trans
     ((congrArg (ambientStalkHom (Stacks.subsetInclusion X S) F z) hgerm).trans
-      (ha t.1 ((z : X)) z.2 hzt.2))
+      (ha t.val ((z : X)) z.property hzt.2))
 
 /-- Along a quasi-compact subset `K` stable under generalization, every global section of the
 restriction of `F` to `K` comes from a section of `F` on an open neighbourhood of `K`. -/
@@ -330,7 +330,7 @@ theorem isZero_cohomologyPresheaf_pullback_of_isFlasque_of_isStableCompact
       (sq : Finset Wc.ι).inf Wc.obj :=
     (Stacks.Cohomology.RaviCech.interF_eq_biInf Wc.obj _).trans (Finset.inf_eq_iInf _ _).symm
   rw [heq]
-  exact Stacks.Cohomology.Vanishing.isCompact_coe_finsetInf hInter Wc.obj hWc.2.2 (hS _ sq.2)
+  exact Stacks.Cohomology.Vanishing.isCompact_coe_finsetInf hInter Wc.obj hWc.2.2 (hS _ sq.property)
 
 /-- The positive-degree cohomology of the restriction of an injective abelian sheaf to a
 quasi-compact, generalization-stable subset of a spectral space vanishes. -/
@@ -470,9 +470,9 @@ specializing to a point of `E`, functorially in the inclusion. -/
 def compactOpenNhdsFunctor (E : Set X) :
     SpectralSubset.CompactOpenNeighborhood E ⥤
       OpenNhdsSet (SpectralSubset.generalizationsOf E) where
-  obj U := ⟨⟨(U : Set X), U.2.1⟩, by
+  obj U := ⟨⟨(U : Set X), U.property.1⟩, by
     rintro x ⟨y, hyE, hxy⟩
-    exact hxy.mem_open U.2.1 (U.2.2.2 hyE)⟩
+    exact hxy.mem_open U.property.1 (U.property.2.2 hyE)⟩
   map {U V} f := ObjectProperty.homMk (homOfLE (leOfHom f))
   map_id _ := ObjectProperty.hom_ext _ (Subsingleton.elim _ _)
   map_comp _ _ := ObjectProperty.hom_ext _ (Subsingleton.elim _ _)
@@ -495,7 +495,8 @@ theorem initial_compactOpenNhdsFunctor {E : Set X} (hE : IsCompact E) :
   Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful _ fun V ↦ by
     obtain ⟨U, hU⟩ := StableCompact.exists_subset (SpectralSubset.generalizationsOf E)
       (isStableCompact_generalizationsOf hE) V.obj.isOpen V.property
-    exact ⟨⟨(U : Set X), U.2.1, U.2.2.1, fun x hx ↦ U.2.2.2 ⟨x, hx, specializes_refl x⟩⟩,
+    exact ⟨⟨(U : Set X), U.property.1, U.property.2.1,
+        fun x hx ↦ U.property.2.2 ⟨x, hx, specializes_refl x⟩⟩,
       ⟨ObjectProperty.homMk (homOfLE hU)⟩⟩
 
 variable (E : Set X) [HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]

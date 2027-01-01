@@ -41,7 +41,7 @@ public theorem SmallEtale.hasEnoughObjects_isAffine :
   refine ⟨_,
     ((SmallEtale.affineSubordinateCover B S hS T).reindex Equiv.ulift.symm).X,
     ((SmallEtale.affineSubordinateCover B S hS T).reindex Equiv.ulift.symm).f, ?_,
-    fun i => i.1.2⟩
+    fun i => i.1.property⟩
   rw [show Sieve.ofArrows _ _ = (SmallEtale.affineSubordinateCover B S hS T).sieve₀ from
     congrArg Sieve.generate
       ((SmallEtale.affineSubordinateCover B S hS T).presieve₀_reindex Equiv.ulift.symm)]

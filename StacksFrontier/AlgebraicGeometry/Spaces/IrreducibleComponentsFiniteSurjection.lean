@@ -77,7 +77,7 @@ theorem Set.Finite.irreducibleComponents_of_dense {X : Type*} [TopologicalSpace 
     (hs : s.Finite) (hd : Dense s) : (irreducibleComponents X).Finite :=
   have := hs.to_subtype
   AlgebraicGeometry.Space.finite_irreducibleComponents_of_denseRange
-    (f := (Subtype.val : s → X)) continuous_subtype_val
+    (f := (Subtype.val : s → X)) continuous_subtypeVal
     (by simpa only [DenseRange, Subtype.range_coe_subtype, Set.ofPred_mem_eq] using hd)
     (Set.toFinite _)
 

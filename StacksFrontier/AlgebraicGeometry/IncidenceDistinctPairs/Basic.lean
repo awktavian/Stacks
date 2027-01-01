@@ -172,7 +172,7 @@ public theorem fst_ne_snd_prodOfClosedOffSndToProdTwo
           (projectiveSpaceOfModuleToSpec k V)).base
         ((prodOfClosedOffSndToProdTwo k V Y Z hY hZ).base s) := by
   have hmem : ((prodOfClosedOffSnd k V Y Z hY hZ).ι).base s ∈
-      prodOfClosedOffSnd k V Y Z hY hZ := s.2
+      prodOfClosedOffSnd k V Y Z hY hZ := s.property
   have hout := fst_notMem_of_mem_prodOfClosedOffSnd k V Y Z hY hZ hmem
   have hin := (fst_mem_and_snd_mem_prodOfClosedToProdTwo k V Y Z hY hZ
     (((prodOfClosedOffSnd k V Y Z hY hZ).ι).base s)).2

@@ -1,17 +1,21 @@
 module
 
+public import Mathlib.AlgebraicGeometry.FunctionField
 public import StacksFrontier.AlgebraicGeometry.Chow.GysinConstruction.IntegralComponent
-public import StacksFrontier.AlgebraicGeometry.Divisors.OrderOfVanishingInvertible
 public import StacksFrontier.AlgebraicGeometry.Divisors.PrimeDivisor
 
 /-!
-# Prime divisors and their generic points
+# Prime divisors are the points of coheight one
 
-A prime divisor of a scheme `X` is an integral closed subscheme of codimension one, and is
-therefore determined by its generic point, which is a point of `X` of coheight one. The support
-of a prime divisor is the closure of its generic point, distinct prime divisors have distinct
-generic points, the generic point has coheight one, and every point of coheight one is the
-generic point of a prime divisor.
+A prime divisor of a scheme `X` is an integral closed subscheme of codimension one
+(`AlgebraicGeometry.PrimeDivisor`, Stacks 0BE2), while Mathlib, and with it
+`AlgebraicGeometry.AlgebraicCycle`, indexes an integral closed subscheme by the generic point of
+its support instead. This file is the dictionary between the two presentations in codimension
+one: the support of a prime divisor is the closure of its generic point, a prime divisor is
+determined by its generic point, that point has coheight one, and conversely every point of
+coheight one is the generic point of a prime divisor. Together these give the equivalence
+`AlgebraicGeometry.PrimeDivisor.equivCoheightOne` between prime divisors and points of coheight
+one, which is what lets a Weil divisor be read as an algebraic cycle.
 
 As a consequence, the local finiteness condition defining a Weil divisor, which is about the
 supports, can be checked on generic points:
@@ -23,6 +27,8 @@ generic points of prime divisors with nonzero coefficient.
 
 * `AlgebraicGeometry.PrimeDivisor.ofCoheightOne` — the prime divisor whose generic point is a
   given point of coheight one.
+* `AlgebraicGeometry.PrimeDivisor.equivCoheightOne` — prime divisors are the points of
+  coheight one.
 
 ## Main results
 
@@ -40,9 +46,12 @@ generic points of prime divisors with nonzero coefficient.
 ## Implementation notes
 
 The bijection between integral closed subschemes of `X` and points of `X` is
-`Stacks.Chow.integralComponentAt` and `Stacks.Chow.genericPointOf`, and
-`AlgebraicGeometry.PrimeDivisor.genericPoint` is definitionally `Stacks.Chow.genericPointOf` of
-the underlying ideal sheaf. The codimension condition transports through
+`Stacks.Chow.integralComponentAt` and `Stacks.Chow.genericPointOf`, established in
+`StacksFrontier.AlgebraicGeometry.Chow.GysinConstruction.IntegralComponent`; nothing about that
+bijection is re-derived here. `AlgebraicGeometry.PrimeDivisor.genericPoint` is definitionally
+`Stacks.Chow.genericPointOf` of the underlying ideal sheaf
+(`AlgebraicGeometry.PrimeDivisor.genericPoint_eq_genericPointOf`), which is what makes the
+bijection applicable. Only the codimension condition is new, and it transports through
 `AlgebraicGeometry.coheight_eq_codimension_closureSingleton`.
 
 ## References
@@ -63,12 +72,19 @@ variable {X : Scheme.{u}}
 
 namespace PrimeDivisor
 
+/-- The generic point of a prime divisor is the generic point of the integral closed subscheme
+cut out by its ideal sheaf, in the sense of `Stacks.Chow.genericPointOf`. -/
+theorem genericPoint_eq_genericPointOf (Z : PrimeDivisor X) :
+    Z.genericPoint = Stacks.Chow.genericPointOf Z.idealSheaf Z.integral :=
+  rfl
+
 /-- The support of a prime divisor is the closure of its generic point. -/
 theorem support_eq_closure (Z : PrimeDivisor X) :
     Z.support = closure ({Z.genericPoint} : Set X) :=
   Stacks.Chow.support_eq_closure_genericPointOf Z.idealSheaf Z.integral
 
-/-- A prime divisor is determined by its generic point. -/
+/-- A prime divisor is determined by its generic point: the closed subscheme is the reduced
+induced structure on the closure of that point, and the two remaining fields are propositions. -/
 theorem genericPoint_injective : Function.Injective (genericPoint (X := X)) := by
   intro Z W h
   have hI : Z.idealSheaf = W.idealSheaf := by
@@ -84,8 +100,9 @@ theorem genericPoint_injective : Function.Injective (genericPoint (X := X)) := b
 theorem coheight_genericPoint (Z : PrimeDivisor X) : coheight Z.genericPoint = 1 :=
   (coheight_eq_codimension_closureSingleton _).trans Z.codimension_closureSingleton_genericPoint
 
-/-- The prime divisor attached to a point of coheight one: the integral closed subscheme
-`Stacks.Chow.integralComponentAt` of which it is the generic point. Together with
+/-- The prime divisor attached to a point of coheight one: the reduced induced structure on the
+closure of that point, `Stacks.Chow.integralComponentAt`, which has codimension one exactly
+because the point has coheight one. Together with
 `AlgebraicGeometry.PrimeDivisor.genericPoint_injective` this says that the prime divisors of `X`
 are its points of coheight one.
 
@@ -107,6 +124,15 @@ def ofCoheightOne (x : X) (hx : coheight x = 1) : PrimeDivisor X where
 theorem genericPoint_ofCoheightOne (x : X) (hx : coheight x = 1) :
     (ofCoheightOne x hx).genericPoint = x :=
   Stacks.Chow.genericPointOf_integralComponentAt x
+
+/-- **Prime divisors are the points of coheight one.** The two presentations of a prime divisor
+— as an integral closed subscheme of codimension one, and as a point of the ambient scheme of
+coheight one — carry the same information. -/
+def equivCoheightOne : PrimeDivisor X ≃ {x : X // coheight x = 1} where
+  toFun Z := ⟨Z.genericPoint, Z.coheight_genericPoint⟩
+  invFun x := ofCoheightOne x.val x.property
+  left_inv _Z := genericPoint_injective (genericPoint_ofCoheightOne _ _)
+  right_inv x := Subtype.ext (genericPoint_ofCoheightOne x.val x.property)
 
 end PrimeDivisor
 

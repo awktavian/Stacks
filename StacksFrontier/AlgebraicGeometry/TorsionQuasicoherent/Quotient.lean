@@ -68,7 +68,7 @@ theorem isTorsionElement_of_smul {R : Type*} [CommRing R] [IsDomain R] {M : Type
       (Submodule.mem_torsion_iff y).2 ⟨⟨a, mem_nonZeroDivisors_iff_ne_zero.2 ha⟩, hay⟩,
       fun hy => by
         obtain ⟨a, hay⟩ := (Submodule.mem_torsion_iff y).1 hy
-        exact ⟨a, mem_nonZeroDivisors_iff_ne_zero.1 a.2, hay⟩⟩
+        exact ⟨a, mem_nonZeroDivisors_iff_ne_zero.1 a.property, hay⟩⟩
   rw [hmem] at h ⊢
   have hq : r • (Submodule.Quotient.mk m : M ⧸ Submodule.torsion R M) = 0 := by
     rw [← Submodule.Quotient.mk_smul]
@@ -155,7 +155,7 @@ private lemma exists_stalkFn_torsionIncl_eq (x : X) {m : F.presheaf.stalk x}
     · rw [← germ_smul F y hy a _, has, map_zero]
   refine ⟨(torsionModule F).presheaf.germ W x hxW (mk F _ htors), ?_⟩
   rw [stalkFn_germ]
-  show F.presheaf.germ W x hxW (F.presheaf.map (homOfLE hWU).op s) = m
+  change F.presheaf.germ W x hxW (F.presheaf.map (homOfLE hWU).op s) = m
   rw [F.presheaf.germ_res_apply]
   exact hs
 

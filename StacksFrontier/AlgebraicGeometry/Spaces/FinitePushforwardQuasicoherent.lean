@@ -51,13 +51,13 @@ along a finite morphism because the base-change square of rings of a morphism of
 of the target is a pushout. -/
 theorem isQuasicoherentOnSite_smallBaseChangeModulePushforward
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsFinite B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite) :
     ((smallBaseChangeModulePushforward B S hS f
       (relativelyRepresentable_hom_of_isFinite B S hS f hf)).obj F).IsQuasicoherentOnSite :=
-  (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Y.1 Y.2 _).2
+  (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Y.obj Y.property _).2
     (isCartesianOnAffineCharts_smallBaseChangeModulePushforward B S hS f
       (relativelyRepresentable_hom_of_isFinite B S hS f hf) F hf.isAffineHom
-      ((isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2 F).1 hqc))
+      ((isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.obj X.property F).1 hqc))
 
 end AlgebraicGeometry.Space
 

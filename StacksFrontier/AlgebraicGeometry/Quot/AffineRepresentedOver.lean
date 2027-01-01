@@ -98,7 +98,7 @@ variable (Z : BigFppfOver B S hS) {I : Type u} [Category.{u} I] [IsConnected I]
 /-- The structure morphisms of a system of schemes over `Z`, as a morphism of the represented
 presheaves to the constant system at `Z`. -/
 def systemStructure : V ⋙ yoneda ⟶ (Functor.const I).obj
-    ((schemeSpaceFunctor B S hS).obj Z).1 where
+    ((schemeSpaceFunctor B S hS).obj Z).obj where
   app i := yoneda.map (w i)
   naturality i j φ := by
     change yoneda.map (V.map φ) ≫ yoneda.map (w j) = yoneda.map (w i) ≫ 𝟙 _
@@ -288,7 +288,7 @@ theorem mono_hom_spacePointsOverInv {Y H H' : AlgebraicSpaces B S hS} {p : H ⟶
   let T := pointTest p V.unop x
   let x' : spacePointsOverObj p T := pointTestSection p V.unop x
   let y' : spacePointsOverObj p T := ⟨y, hp.symm.trans (testPoint_pointTest p V.unop x).symm⟩
-  have h₁ : (β.app (Opposite.op T) x').1 = (β.app (Opposite.op T) y').1 :=
+  have h₁ : (β.app (Opposite.op T) x').val = (β.app (Opposite.op T) y').val :=
     (spacePointsOverInvApp_eq β x').symm.trans (hxy.trans (spacePointsOverInvApp_eq β y'))
   exact congrArg Subtype.val (hβ _ (Subtype.ext h₁))
 
@@ -306,7 +306,7 @@ theorem IsAffineRepresentedOver.of_injective {κ : Cardinal.{u}}
     IsAffineRepresentedOver Z ((2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ κ) R := by
   obtain ⟨H, p, hp, ⟨c⟩⟩ := h
   obtain ⟨W₀, w₀, -, hs₀, ⟨c₀⟩⟩ := h₀
-  obtain ⟨W', e, P, he, hP⟩ := exists_representing_over_of_isAffineHom B S hS H.2 p.hom hp
+  obtain ⟨W', e, P, he, hP⟩ := exists_representing_over_of_isAffineHom B S hS H.property p.hom hp
   have hW' : IsAffine ((BigFppfOver.toScheme B S hS).obj W') :=
     isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map P)
   let eS : (schemeSpaceFunctor B S hS).obj W' ≅ H :=

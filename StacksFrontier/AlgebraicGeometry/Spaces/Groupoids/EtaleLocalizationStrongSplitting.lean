@@ -166,6 +166,17 @@ namespace AlgebraicGeometry.Space
 
 open GroupoidInAlgebraicSpaces
 
+local instance (priority := high) hasPullbacks_presheaf_etaleLocalizationStrongSplitting
+    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S} :
+    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_etaleLocalizationStrongSplitting
+    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
+    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  hasPullbacks_presheaf_etaleLocalizationStrongSplitting.has_limit _
+
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
 
@@ -544,7 +555,7 @@ pair. -/
 theorem composableToPullback_app_fst {U R : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : R ⟶ U)
     (T : (BigFppfOver C S hS)ᵒᵖ) (p : (Deformation.composableArrows U R s t).obj T) :
     (pullback.fst s t).app T ((AlgebraicGeometry.composableToPullback s t).app T p) =
-      p.1.1 :=
+      p.val.1 :=
   congrArg (fun k : Deformation.composableArrows U R s t ⟶ R => k.app T p)
     (pullback.lift_fst _ _ _)
 
@@ -553,7 +564,7 @@ pair. -/
 theorem composableToPullback_app_snd {U R : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : R ⟶ U)
     (T : (BigFppfOver C S hS)ᵒᵖ) (p : (Deformation.composableArrows U R s t).obj T) :
     (pullback.snd s t).app T ((AlgebraicGeometry.composableToPullback s t).app T p) =
-      p.1.2 :=
+      p.val.2 :=
   congrArg (fun k : Deformation.composableArrows U R s t ⟶ R => k.app T p)
     (pullback.lift_snd _ _ _)
 
@@ -563,7 +574,7 @@ theorem composableToPullback_app_fiberProductFst {X Y : AlgebraicSpaces C S hS} 
     (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows X.obj Y.obj s.hom t.hom).obj T) :
     (fiberProductFst s t).hom.app T
-        ((AlgebraicGeometry.composableToPullback s.hom t.hom).app T p) = p.1.1 :=
+        ((AlgebraicGeometry.composableToPullback s.hom t.hom).app T p) = p.val.1 :=
   congrArg (fun k : Deformation.composableArrows X.obj Y.obj s.hom t.hom ⟶ Y.obj => k.app T p)
     (pullback.lift_fst _ _ _)
 
@@ -573,7 +584,7 @@ theorem composableToPullback_app_fiberProductSnd {X Y : AlgebraicSpaces C S hS} 
     (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows X.obj Y.obj s.hom t.hom).obj T) :
     (fiberProductSnd s t).hom.app T
-        ((AlgebraicGeometry.composableToPullback s.hom t.hom).app T p) = p.1.2 :=
+        ((AlgebraicGeometry.composableToPullback s.hom t.hom).app T p) = p.val.2 :=
   congrArg (fun k : Deformation.composableArrows X.obj Y.obj s.hom t.hom ⟶ Y.obj => k.app T p)
     (pullback.lift_snd _ _ _)
 
@@ -616,17 +627,17 @@ def composableTransport (F : FinitePartUniversalOpen G) :
           (G.restrict F.objectProjection).groupoid.target.hom) ⟶
       Deformation.composableArrows F.objects.obj F.arrows.obj F.source.hom F.target.hom where
   app T := ↾ fun p =>
-    ⟨((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.1.1,
-      (rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.1.2),
-      (congrArg (fun k => k.app T p.1.1) F.range_ι_comp_source).symm.trans
-        (p.2.trans (congrArg (fun k => k.app T p.1.2) F.range_ι_comp_target))⟩
+    ⟨((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.val.1,
+      (rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.val.2),
+      (congrArg (fun k => k.app T p.val.1) F.range_ι_comp_source).symm.trans
+        (p.property.trans (congrArg (fun k => k.app T p.val.2) F.range_ι_comp_target))⟩
   naturality := by
     intro T T' f
     ext p
     refine Subtype.ext (Prod.ext ?_ ?_)
-    · exact congrArg (fun k => k p.1.1)
+    · exact congrArg (fun k => k p.val.1)
         ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.naturality f)
-    · exact congrArg (fun k => k p.1.2)
+    · exact congrArg (fun k => k p.val.2)
         ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.naturality f)
 
 /-- The composition law carried by the image of `Z_univ` in the arrow space of `R|_{U'}`: a
@@ -735,31 +746,31 @@ theorem subgroupoidComp_restricts (F : FinitePartUniversalOpen G)
         (G.restrict F.objectProjection).groupoid.target.hom)).obj T) :
     (Subfunctor.range F.toRestriction.hom).ι.app T (F.subgroupoidComp.app T p) =
       (G.restrict F.objectProjection).groupoid.toGroupoidInFunctors.comp.app T
-        ⟨((Subfunctor.range F.toRestriction.hom).ι.app T p.1.1,
-          (Subfunctor.range F.toRestriction.hom).ι.app T p.1.2), p.2⟩ := by
+        ⟨((Subfunctor.range F.toRestriction.hom).ι.app T p.val.1,
+          (Subfunctor.range F.toRestriction.hom).ι.app T p.val.2), p.property⟩ := by
   have hι : ∀ x : (Subfunctor.range F.toRestriction.hom).toFunctor.obj T,
       (Subfunctor.range F.toRestriction.hom).ι.app T x =
         F.toRestriction.hom.app T ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T x) :=
     fun x => (app_comp_eq_of_comp_eq (rangeIsoOfMono_inv_comp C S hS F.toRestriction.hom) T x).symm
-  have hab := (F.composableTransport.app T p).2
+  have hab := (F.composableTransport.app T p).property
   have hab' : (G.restrict F.objectProjection).groupoid.source.hom.app T
         (F.toRestriction.hom.app T
-          ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.1.1)) =
+          ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.val.1)) =
       (G.restrict F.objectProjection).groupoid.target.hom.app T
         (F.toRestriction.hom.app T
-          ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.1.2)) :=
+          ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.val.2)) :=
     (congrArg ((GroupoidInAlgebraicSpaces.restrict G
-        F.objectProjection).groupoid.source.hom.app T) (hι p.1.1).symm).trans
-      (p.2.trans (congrArg ((GroupoidInAlgebraicSpaces.restrict G
-        F.objectProjection).groupoid.target.hom.app T) (hι p.1.2)))
+        F.objectProjection).groupoid.source.hom.app T) (hι p.val.1).symm).trans
+      (p.property.trans (congrArg ((GroupoidInAlgebraicSpaces.restrict G
+        F.objectProjection).groupoid.target.hom.app T) (hι p.val.2)))
   refine Eq.trans ?_ (Eq.trans (F.toRestriction_app_compAt T _ _ hab hab') ?_)
   · exact congrArg (fun k : F.arrows.obj ⟶ _ => k.app T
-      (F.compAt T ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.1.1)
-        ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.1.2) hab))
+      (F.compAt T ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.val.1)
+        ((rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T p.val.2) hab))
       (Subfunctor.toRange_ι F.toRestriction.hom)
   · exact congrArg (fun q => (GroupoidInAlgebraicSpaces.restrict G
         F.objectProjection).groupoid.toGroupoidInFunctors.comp.app T q)
-      (Subtype.ext (Prod.ext (hι p.1.1).symm (hι p.1.2).symm))
+      (Subtype.ext (Prod.ext (hι p.val.1).symm (hι p.val.2).symm))
 
 /-- **The image of `Z_univ` in `R|_{U'}` evaluates to a groupoid at every test scheme**, which
 is the `pointwiseGroupoid` condition of
@@ -795,19 +806,19 @@ theorem subgroupoid_pointwiseGroupoid (F : FinitePartUniversalOpen G)
     app_comp_eq_of_comp_eq (rangeIsoOfMono C S hS F.toRestriction.hom).inv_hom_id T
   refine ⟨{ groupoid := P.groupoid
             arrowEquiv := fun x y => (P.arrowEquiv x y).trans
-              { toFun := fun a => ⟨(Subfunctor.toRange F.toRestriction.hom).app T a.1,
-                  (hsrc a.1).trans a.2.1, (htgt a.1).trans a.2.2⟩
-                invFun := fun b => ⟨(rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T b.1,
+              { toFun := fun a => ⟨(Subfunctor.toRange F.toRestriction.hom).app T a.val,
+                  (hsrc a.val).trans a.property.1, (htgt a.val).trans a.property.2⟩
+                invFun := fun b => ⟨(rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T b.val,
                   (hsrc _).symm.trans ((congrArg (fun z => ((Subfunctor.range
                       F.toRestriction.hom).ι ≫ (GroupoidInAlgebraicSpaces.restrict G
                       F.objectProjection).groupoid.source.hom).app T z)
-                    (hhom b.1)).trans b.2.1),
+                    (hhom b.val)).trans b.property.1),
                   (htgt _).symm.trans ((congrArg (fun z => ((Subfunctor.range
                       F.toRestriction.hom).ι ≫ (GroupoidInAlgebraicSpaces.restrict G
                       F.objectProjection).groupoid.target.hom).app T z)
-                    (hhom b.1)).trans b.2.2)⟩
-                left_inv := fun a => Subtype.ext (hinv a.1)
-                right_inv := fun b => Subtype.ext (hhom b.1) }
+                    (hhom b.val)).trans b.property.2)⟩
+                left_inv := fun a => Subtype.ext (hinv a.val)
+                right_inv := fun b => Subtype.ext (hhom b.val) }
             comp_eq := ?_ }⟩
   intro x y z g f
   refine Eq.trans (congrArg

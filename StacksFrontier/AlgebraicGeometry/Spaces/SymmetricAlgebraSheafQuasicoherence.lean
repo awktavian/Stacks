@@ -82,6 +82,9 @@ and local surjectivity of that unit are read off
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -122,13 +125,27 @@ section Sym
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (W : AlgebraicSpaces B S hS) (F : SheafOfModules.{u} (structureRingSheaf B S hS W))
 
+/-- Coproducts of presheaves of modules on the small étale site, supplied directly: instance
+search for them times out. -/
+private theorem hasColimitsOfShape_discrete_symAlgSheafQcoh (J : Type) :
+    HasColimitsOfShape (Discrete J) (PresheafOfModules.{u} (structureRingSheaf B S hS W).obj) :=
+  PresheafOfModules.hasColimitsOfShape _ _
+
+attribute [local instance 10000] AlgebraicGeometry.Space.hasColimitsOfShape_discrete_symAlgSheafQcoh
+
+private theorem hasCoproduct_piece_symAlgSheafQcoh :
+    HasCoproduct fun n : ℤ => (symmetricAlgebra B S hS W F).piece n :=
+  inferInstance
+
+attribute [local instance 10000] AlgebraicGeometry.Space.hasCoproduct_piece_symAlgSheafQcoh
+
 /-- `Sym(ℱ)` has no nonzero piece in a negative degree.  This is
 `PresheafOfModules.isZero_symmetricAlgebraSheafify_piece` instantiated at the small étale site of
 an algebraic space. -/
 theorem isZero_symmetricAlgebra_piece_of_neg (n : ℤ) (hn : n < 0) :
     IsZero ((symmetricAlgebra B S hS W F).piece n) :=
   @PresheafOfModules.isZero_symmetricAlgebraSheafify_piece.{u, u + 1, u, u} _ _
-    (SmallEtale.topology B S hS W.1) (structureSheaf B S hS W.1 W.2).obj
+    (SmallEtale.topology B S hS W.obj) (structureSheaf B S hS W.obj W.property).obj
     (structureRingSheaf B S hS W) (𝟙 _) (isLocallyInjective_id_structureRingSheaf B S hS W)
     (isLocallySurjective_id_structureRingSheaf B S hS W)
     (wEqualsLocallyBijective_smallEtale B S hS W) (hasWeakSheafify_smallEtale B S hS W) F.val
@@ -137,7 +154,7 @@ theorem isZero_symmetricAlgebra_piece_of_neg (n : ℤ) (hn : n < 0) :
 /-- The pieces of `Sym(ℱ)` in negative degrees are quasi-coherent, being zero. -/
 theorem isQuasicoherentOnSite_symmetricAlgebra_piece_of_neg (n : ℤ) (hn : n < 0) :
     ((symmetricAlgebra B S hS W F).piece n).IsQuasicoherentOnSite :=
-  isQuasicoherentOnSite_of_isZero B S hS W.1 W.2
+  isQuasicoherentOnSite_of_isZero B S hS W.obj W.property
     (isZero_symmetricAlgebra_piece_of_neg B S hS W F n hn)
 
 /-- Quasi-coherence of every piece of `Sym(ℱ)` in a non-negative degree gives it in every
@@ -160,7 +177,7 @@ def symRingUnit :
     (symmetricAlgebra B S hS W F).toPresheafGradedAlgebra.totalPresheaf ⟶
       (AlgebraSheaf.ringSheafOfSite (symmetricAlgebraSheaf B S hS W F)).obj :=
   Stacks.GradedAlgebra.toTotalSheaf (symmetricAlgebra B S hS W F).toPresheafGradedAlgebra
-    (SmallEtale.topology B S hS W.1)
+    (SmallEtale.topology B S hS W.obj)
 
 /-- The sheafification unit of the ungraded realization of `Sym(ℱ)` is compatible with the
 structure map of the graded algebra and the structure morphism of its algebra sheaf. -/
@@ -172,21 +189,21 @@ theorem structureHom_comp_symRingUnit :
 
 /-- The sheafification unit of the ungraded realization of `Sym(ℱ)` is a local equivalence. -/
 private theorem w_symRingUnit :
-    (SmallEtale.topology B S hS W.1).W (symRingUnit B S hS W F) :=
-  (SmallEtale.topology B S hS W.1).W_toSheafify
+    (SmallEtale.topology B S hS W.obj).W (symRingUnit B S hS W F) :=
+  (SmallEtale.topology B S hS W.obj).W_toSheafify
     (symmetricAlgebra B S hS W F).toPresheafGradedAlgebra.totalPresheaf
 
 /-- The sheafification unit of the ungraded realization of `Sym(ℱ)` is locally injective: on the
 small étale site the local equivalences of presheaves of rings are the locally bijective
 morphisms. -/
 theorem isLocallyInjective_symRingUnit :
-    Presheaf.IsLocallyInjective (SmallEtale.topology B S hS W.1) (symRingUnit B S hS W F) :=
+    Presheaf.IsLocallyInjective (SmallEtale.topology B S hS W.obj) (symRingUnit B S hS W F) :=
   GrothendieckTopology.W.isLocallyInjective (CA := fun R : RingCat.{u} => ToType R)
     (w_symRingUnit B S hS W F)
 
 /-- The sheafification unit of the ungraded realization of `Sym(ℱ)` is locally surjective. -/
 theorem isLocallySurjective_symRingUnit :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS W.1) (symRingUnit B S hS W F) :=
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS W.obj) (symRingUnit B S hS W F) :=
   GrothendieckTopology.W.isLocallySurjective (CA := fun R : RingCat.{u} => ToType R)
     (w_symRingUnit B S hS W F)
 
@@ -227,8 +244,8 @@ universe.  See the implementation notes. -/
 theorem isQuasicoherentOnSite_coprod_symmetricAlgebra_piece
     (h : ∀ k : ℕ, ((symmetricAlgebra B S hS W F).piece (k : ℤ)).IsQuasicoherentOnSite) :
     (∐ fun n : ℤ => (symmetricAlgebra B S hS W F).piece n).IsQuasicoherentOnSite :=
-  isQuasicoherentOnSite_sigma_of_h03DX B S hS W.1 W.2
-    (SmallEtale.isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS W.1 W.2) _
+  isQuasicoherentOnSite_sigma_of_h03DX B S hS W.obj W.property
+    (SmallEtale.isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS W.obj W.property) _
     (isQuasicoherentOnSite_symmetricAlgebra_piece B S hS W F h)
 
 /-- The algebra sheaf `Sym(ℱ)` on an algebraic space is quasi-coherent once every piece

@@ -302,7 +302,7 @@ theorem exists_pow_eq_minpoly_eq_and_isSeparable_adjoin {K M : Type*} [Field K] 
     intro j ⟨y, hy⟩
     have hmin := minpoly_eq_X_pow_sub_C_of_pow_eq p hnp hy
     have hdeg : (minpoly K y).natDegree = p ^ j := by
-      rw [hmin]; exact Polynomial.natDegree_X_pow_sub_C
+      rw [hmin]; exact Polynomial.natDegree_X_pow_sub_C _
     have hle : (minpoly K y).natDegree ≤ Module.finrank K M :=
       minpoly.natDegree_le y
     rw [hdeg] at hle
@@ -336,7 +336,7 @@ theorem exists_pow_eq_minpoly_eq_and_isSeparable_adjoin {K M : Type*} [Field K] 
     have hsub : L.toSubalgebra = Algebra.adjoin K ({ρ} : Set M) :=
       IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hρint.isAlgebraic
     have hmemsub : (x : M) ∈ Algebra.adjoin K ({ρ} : Set M) := by
-      rw [← hsub]; exact x.2
+      rw [← hsub]; exact x.property
     rw [Algebra.adjoin_singleton_eq_range_aeval] at hmemsub
     obtain ⟨g, hgx⟩ := hmemsub
     refine ⟨g, (algebraMap L M).injective ?_⟩

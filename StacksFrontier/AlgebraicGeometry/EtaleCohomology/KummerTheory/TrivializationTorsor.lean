@@ -99,7 +99,7 @@ variable (X : RingedSite.{v, u, w})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify X.J AddCommGrpCat.{w}]
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
 
 /-- A normalized local generator of a pair, read as a local generator of the module. -/
@@ -198,7 +198,7 @@ variable (L : SheafOfModules.{u}
     [(schemeFunctionsRingedSite J F hO).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [HasWeakSheafify (schemeFunctionsRingedSite J F hO).J AddCommGrpCat.{u}]
     [IsInvertible (schemeFunctionsRingedSite J F hO).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 L]
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).property L]
     (al : tpow (schemeFunctionsRingedSite J F hO) L n ≅
       SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
@@ -304,7 +304,7 @@ def trivializationTorsor {C : Type v} [Category.{u} C] (J : GrothendieckTopology
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
     (hL : IsInvertible (schemeFunctionsRingedSite J F hO).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 L)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).property L)
     (al : tpow (schemeFunctionsRingedSite J F hO) L n ≅
       SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O)) :
@@ -331,11 +331,11 @@ theorem trivializationTorsor_presheaf {C : Type v} [Category.{u} C]
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
     (hL : IsInvertible (schemeFunctionsRingedSite J F hO).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 L)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).property L)
     (al : tpow (schemeFunctionsRingedSite J F hO) L n ≅
       SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O)) :
-    (trivializationTorsor J F hO h n hX hroot L hL al).1.presheaf =
+    (trivializationTorsor J F hO h n hX hroot L hL al).val.presheaf =
       (normalizedSheaf (schemeFunctionsRingedSite J F hO) L n al).obj :=
   rfl
 
@@ -353,13 +353,13 @@ theorem trivializationTorsor_act {C : Type v} [Category.{u} C]
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
     (hL : IsInvertible (schemeFunctionsRingedSite J F hO).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 L)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).property L)
     (al : tpow (schemeFunctionsRingedSite J F hO) L n ≅
       SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
     (U : Cᵒᵖ) (a : (Scheme.Γ.obj (op (F.obj U.unop)))ˣ) (ha : a ^ n = 1)
     (s : (normalizedSubfunctor (schemeFunctionsRingedSite J F hO) L n al).obj U) :
-    (((trivializationTorsor J F hO h n hX hroot L hL al).1.act U
+    (((trivializationTorsor J F hO h n hX hroot L hL al).val.act U
           (Multiplicative.ofAdd (rootSection J F h n U.unop a ha)) s).val : L.val.obj U) =
       (generatorSections_smul_unit' (schemeFunctionsRingedSite J F hO) L U.unop a
         (normalizedGenerator (schemeFunctionsRingedSite J F hO) L n al U s)).val :=

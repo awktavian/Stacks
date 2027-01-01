@@ -15,15 +15,17 @@ vanishes for every `n`, and `𝒪_{Y'}` is a weak generator of `D_QCoh(𝒪_{Y'}
 * `AlgebraicGeometry.Space.isIso_of_isIso_derivedModulePushforward_map`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -35,13 +37,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y Y' : Alge
 `g : Y' ⟶ Y` with `Y'` affine, a morphism `φ` of `D_QCoh(𝒪_{Y'})` is an isomorphism as soon as
 `Rg_*φ` is. -/
 theorem isIso_of_isIso_derivedModulePushforward_map (g : Y' ⟶ Y)
-    (hY' : IsAffineSpace B S hS Y'.1)
+    (hY' : IsAffineSpace B S hS Y'.obj)
     {M N : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y'))}
     (hM : QcohDerived B S hS Y' M) (hN : QcohDerived B S hS Y' N) (φ : M ⟶ N)
     (h : IsIso ((derivedModulePushforward B S hS g).map φ)) : IsIso φ := by
   let R := derivedModulePushforward B S hS g
-  letI : R.CommShift ℤ := derivedModulePushforward_commShift B S hS g
-  letI : R.IsTriangulated := derivedModulePushforward_isTriangulated B S hS g
+  let : R.CommShift ℤ := derivedModulePushforward_commShift B S hS g
+  let : R.IsTriangulated := derivedModulePushforward_isTriangulated B S hS g
   obtain ⟨Z, a, b, hT⟩ := distinguished_cocone_triangle φ
   have hZ : QcohDerived B S hS Y' Z :=
     (QcohDerived B S hS Y').ext_of_isTriangulatedClosed₃ _ hT hM hN
@@ -64,9 +66,9 @@ theorem isIso_of_isIso_derivedModulePushforward_map (g : Y' ⟶ Y)
     exact (cancel_epi e.hom).1 hk
   obtain ⟨T₀, hT₀, ⟨i⟩⟩ := hY'
   have hTt := isTerminalChartOfIso T₀ i
-  have hTa : IsAffineChart B S hS Y'.1 (chartOfIso B S hS T₀ i) := hT₀
+  have hTa : IsAffineChart B S hS Y'.obj (chartOfIso B S hS T₀ i) := hT₀
   have hZ0 : IsZero Z :=
-    isZero_of_forall_homFromUnit_eq_zero (X := Y'.1) (hX := Y'.2) _ hTt hTa Z hZ
+    isZero_of_forall_homFromUnit_eq_zero (X := Y'.obj) (hX := Y'.property) _ hTt hTa Z hZ
       fun q k => hzero q k
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 hZ0
 

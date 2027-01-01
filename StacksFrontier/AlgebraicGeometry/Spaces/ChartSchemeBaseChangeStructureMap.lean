@@ -80,7 +80,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
 
 /-- **Base change of the small étale sites of the two chart schemes is continuous**, at the
 chart spelling.  This is `AlgebraicGeometry.smallEtaleBaseChange_isContinuous`; it is restated
@@ -98,13 +98,13 @@ theorem isContinuous_chartSchemeBaseChangeComp :
         (chartSchemeEquivalence B S hS X
           (baseChangeChart B S hS f hrep V)).functor).IsContinuous
       (chartSchemeTopology B S hS Y V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).over
+      ((smallEtaleRingedSite B S hS X.obj X.property).over
         (baseChangeChart B S hS f hrep V)).J :=
   @Functor.isContinuous_comp _ _ _ _ _ _ (chartSchemeBaseChange B S hS f hrep V)
     (chartSchemeEquivalence B S hS X (baseChangeChart B S hS f hrep V)).functor
     (chartSchemeTopology B S hS Y V)
     (chartSchemeTopology B S hS X (baseChangeChart B S hS f hrep V))
-    ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).J
+    ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).J
     (isContinuous_chartSchemeBaseChange B S hS f hrep V)
     (isContinuous_chartSchemeIdentification_functor B S hS X
       (baseChangeChart B S hS f hrep V))
@@ -114,13 +114,13 @@ theorem isContinuous_chartSchemeLocalizationComp :
     ((chartSchemeEquivalence B S hS Y V).functor ⋙
         Over.post (X := V) (smallBaseChange B S hS f hrep)).IsContinuous
       (chartSchemeTopology B S hS Y V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).over
+      ((smallEtaleRingedSite B S hS X.obj X.property).over
         (baseChangeChart B S hS f hrep V)).J :=
   @Functor.isContinuous_comp _ _ _ _ _ _ (chartSchemeEquivalence B S hS Y V).functor
     (Over.post (X := V) (smallBaseChange B S hS f hrep))
     (chartSchemeTopology B S hS Y V)
-    ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).J
-    ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).J
+    ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).J
+    ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).J
     (isContinuous_chartSchemeIdentification_functor B S hS Y V)
     (isContinuous_overPost_smallBaseChange B S hS f hrep V)
 
@@ -131,21 +131,22 @@ the morphism of ringed sites attached to `f`, and it is the comparison that Stac
 `AlgebraicGeometry.Space.over_smallBaseChangeModulePushforward_obj` — pushes the restricted
 module forward along. -/
 noncomputable abbrev chartLocalizedSharp :
-    (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).O) ⟶
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).O) ⟶
       (@Functor.sheafPushforwardContinuous _ _ _ _
         (Over.post (X := V) (smallBaseChange B S hS f hrep)) RingCat.{u} _
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).J
-        ((smallEtaleRingedSite B S hS X.1 X.2).over
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).J
+        ((smallEtaleRingedSite B S hS X.obj X.property).over
           (baseChangeChart B S hS f hrep V)).J
         (isContinuous_overPost_smallBaseChange B S hS f hrep V)).obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.obj X.property).over
           (baseChangeChart B S hS f hrep V)).O) :=
   letI := isContinuous_smallBaseChange B S hS f hrep
   letI := isContinuous_overPost_smallBaseChange B S hS f hrep V
   RingedSite.MorphismLocalization.localizedStructureMap
-    (smallBaseChange B S hS f hrep) (SmallEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS Y.1) V (smallEtaleRingSheaf B S hS X.1 X.2)
-    (smallEtaleRingSheaf B S hS Y.1 Y.2) (smallBaseChangeSharp B S hS f hrep)
+    (smallBaseChange B S hS f hrep) (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS Y.obj) V (smallEtaleRingSheaf B S hS X.obj X.property)
+    (smallEtaleRingSheaf B S hS Y.obj Y.property) (smallBaseChangeSharp B S hS f hrep)
 
 /-- **The structure map of base change of the small étale sites of the two chart schemes**, the
 top edge of the square.

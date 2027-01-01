@@ -234,12 +234,12 @@ universally quantified conclusion of [Stacks, Tag 0810] say something at every p
 blown-up base: the chart of the base change over this chart lies over it. -/
 public theorem exists_blowUpQuotientChartOfIdeal_preimage (s : blowUp ℐ) :
     ∃ r : ℐ.ideal ⟨⊤, isAffineOpen_top S⟩,
-      letI : Fact ((r : Γ(S, ⊤)) ∈ ℐ.ideal ⟨⊤, isAffineOpen_top S⟩) := ⟨r.2⟩
+      letI : Fact ((r : Γ(S, ⊤)) ∈ ℐ.ideal ⟨⊤, isAffineOpen_top S⟩) := ⟨r.property⟩
       ∃ t : Spec (CommRingCat.of (Blowup (ℐ.ideal ⟨⊤, isAffineOpen_top S⟩) (r : Γ(S, ⊤)))),
         blowUpQuotientChartOfIdeal ℐ (r : Γ(S, ⊤)) t = s := by
   obtain ⟨r, t, ht⟩ := Stacks.Blowup.exists_blowUpQuotientChart_preimage ℐ
     ⟨⊤, isAffineOpen_top S⟩ ((Stacks.Blowup.blowUpIso ℐ).inv.base s) trivial
-  let : Fact ((r : Γ(S, ⊤)) ∈ ℐ.ideal ⟨⊤, isAffineOpen_top S⟩) := ⟨r.2⟩
+  let : Fact ((r : Γ(S, ⊤)) ∈ ℐ.ideal ⟨⊤, isAffineOpen_top S⟩) := ⟨r.property⟩
   refine ⟨r, t, ?_⟩
   have hcancel : ((Stacks.Blowup.blowUpIso ℐ).inv ≫ (Stacks.Blowup.blowUpIso ℐ).hom).base s
       = s := by

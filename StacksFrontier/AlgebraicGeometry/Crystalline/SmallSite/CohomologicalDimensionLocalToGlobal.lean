@@ -42,6 +42,16 @@ All in the namespace `Crystalline.GlobalCrystallineSituation.SmallSite`.
   degrees `> d + δ`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
@@ -70,6 +80,7 @@ being the cohomology of the restricted sites. -/
 theorem isZero_rightDerived_zariskiDirectImage_of_locally_vanishing
     (F : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) (d : ℕ)
     (hloc : LocallyVanishingAbove S F d) (p : ℕ) (hp : d < p) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     IsZero (((zariskiDirectImage S).rightDerived p).obj F) := by
   refine isZero_rightDerived_zariskiDirectImage_of_locallyIsZero S p F fun V => ?_
   let := hasDerivedCategorySheaf S
@@ -84,7 +95,8 @@ theorem isZero_rightDerived_zariskiDirectImage_of_locally_vanishing
 section Derived
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
 
 /-- The `ℤ`-indexed form: `R^j u_{X/S, *}F = 0` for every `j > d` under the local hypothesis. -/
 theorem isZero_higherZariskiDirectImage_of_locally_vanishing

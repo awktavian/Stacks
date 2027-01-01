@@ -47,7 +47,7 @@ namespace AlgebraicGeometry
 /-- The point set of a scheme injects into the power set of its affine opens, because the
 affine opens are a basis and distinct points are separated by a basic open. -/
 theorem mk_scheme_le_two_power_size (X : Scheme.{u}) : #X ≤ 2 ^ X.size := by
-  let f : X → Set X.affineOpens := fun x => {U | x ∈ U.1}
+  let f : X → Set X.affineOpens := fun x => {U | x ∈ U.val}
   have hf : Function.Injective f := by
     intro x y h
     refine Inseparable.eq (X.isBasis_affineOpens.inseparable_iff.2 ?_)
@@ -64,13 +64,13 @@ theorem size_le_of_mono_double_power {X Y : Scheme.{u}} (f : X ⟶ Y) [Mono f] :
   have hYsize : Y.size ≤ μ := (cantor Y.size).le.trans (cantor (2 ^ Y.size)).le
   have hXaff : #X.affineOpens ≤ μ :=
     calc
-      #X.affineOpens ≤ #(Set X) := mk_le_of_injective (f := fun U => (U.1 : Set X))
+      #X.affineOpens ≤ #(Set X) := mk_le_of_injective (f := fun U => (U.val : Set X))
         (fun _ _ h => Subtype.ext (Opens.ext h))
       _ = 2 ^ #X := mk_set
       _ ≤ μ := power_le_power_left two_ne_zero
         ((mk_le_of_injective (Scheme.Hom.injective f)).trans (mk_scheme_le_two_power_size Y))
-  let I := {p : Y.affineOpens × X.affineOpens // p.2.1 ≤ f ⁻¹ᵁ p.1.1}
-  let U : I → X.Opens := fun i => i.1.2.1
+  let I := {p : Y.affineOpens × X.affineOpens // p.2.val ≤ f ⁻¹ᵁ p.1.val}
+  let U : I → X.Opens := fun i => i.val.2.val
   have _ : Nonempty I := ⟨⟨(⟨⊥, isAffineOpen_bot Y⟩, ⟨⊥, isAffineOpen_bot X⟩), bot_le⟩⟩
   have hI : #I ≤ μ :=
     calc
@@ -86,15 +86,15 @@ theorem size_le_of_mono_double_power {X Y : Scheme.{u}} (f : X ⟶ Y) [Mono f] :
       (show x ∈ f ⁻¹ᵁ V from hxV)
     exact Opens.mem_iSup.mpr ⟨⟨(⟨V, hV⟩, ⟨W, hW⟩), hWV⟩, hxW⟩
   have hU (i : I) : (U i).toScheme.size ≤ μ := by
-    let g : (U i).toScheme ⟶ i.1.1.1.toScheme :=
-      IsOpenImmersion.lift i.1.1.1.ι ((U i).ι ≫ f) (by
+    let g : (U i).toScheme ⟶ i.val.1.val.toScheme :=
+      IsOpenImmersion.lift i.val.1.val.ι ((U i).ι ≫ f) (by
         rintro _ ⟨x, rfl⟩
-        exact ⟨⟨f x.1, i.2 x.2⟩, rfl⟩)
+        exact ⟨⟨f x.val, i.property x.property⟩, rfl⟩)
     have _ : Mono g := mono_of_mono_fac (IsOpenImmersion.lift_fac _ _ _)
-    have _ : IsAffine (U i).toScheme := i.1.2.2
-    have _ : IsAffine i.1.1.1.toScheme := i.1.1.2
+    have _ : IsAffine (U i).toScheme := i.val.2.property
+    have _ : IsAffine i.val.1.val.toScheme := i.val.1.property
     exact ((Scheme.size_le_of_mono_quasiCompact g).trans
-      (Scheme.size_coe_opens_le Y i.1.1.1)).trans hYsize
+      (Scheme.size_coe_opens_le Y i.val.1.val)).trans hYsize
   exact (Scheme.size_le_of_iSup_eq_top U hcover).trans
     (max_le hI (ciSup_le' hU))
 

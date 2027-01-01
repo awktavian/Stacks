@@ -179,20 +179,20 @@ theorem exists_opensSupport_eq_zero_of_isZero {X : Scheme.{u}} (U : X.Opens) (η
   -- the directed set of open neighbourhoods of `η`, ordered by reverse inclusion
   let ι := (Subtype fun V : X.Opens => η ∈ V)ᵒᵈ
   have : IsDirected ι (· ≤ ·) := ⟨fun a b =>
-    ⟨OrderDual.toDual ⟨(OrderDual.ofDual a).1 ⊓ (OrderDual.ofDual b).1,
-      ⟨(OrderDual.ofDual a).2, (OrderDual.ofDual b).2⟩⟩,
-      (inf_le_left : (OrderDual.ofDual a).1 ⊓ (OrderDual.ofDual b).1 ≤ _),
-      (inf_le_right : (OrderDual.ofDual a).1 ⊓ (OrderDual.ofDual b).1 ≤ _)⟩⟩
+    ⟨OrderDual.toDual ⟨(OrderDual.ofDual a).val ⊓ (OrderDual.ofDual b).val,
+      ⟨(OrderDual.ofDual a).property, (OrderDual.ofDual b).property⟩⟩,
+      (inf_le_left : (OrderDual.ofDual a).val ⊓ (OrderDual.ofDual b).val ≤ _),
+      (inf_le_right : (OrderDual.ofDual a).val ⊓ (OrderDual.ofDual b).val ≤ _)⟩⟩
   have : Nonempty ι := ⟨OrderDual.toDual ⟨⊤, trivial⟩⟩
   let Φ : ι → Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1} ⥤ AddCommGrpCat.{u + 1} :=
-    fun k => 𝒦 ⋙ opensSections (OrderDual.ofDual k).1
+    fun k => 𝒦 ⋙ opensSections (OrderDual.ofDual k).val
   let sₖ : ∀ k : ι, 𝒦 ⋙ opensSections ⊤ ⟶ Φ k := fun k =>
-    Functor.whiskerLeft 𝒦 (opensSectionsRestrict (le_top : (OrderDual.ofDual k).1 ≤ ⊤))
+    Functor.whiskerLeft 𝒦 (opensSectionsRestrict (le_top : (OrderDual.ofDual k).val ≤ ⊤))
   let ρ : ∀ {k l : ι}, k ≤ l → (Φ k ⟶ Φ l) := fun {k l} h =>
     Functor.whiskerLeft 𝒦 (opensSectionsRestrict
-      (show (OrderDual.ofDual l).1 ≤ (OrderDual.ofDual k).1 from h))
+      (show (OrderDual.ofDual l).val ≤ (OrderDual.ofDual k).val from h))
   let θ' : ∀ k : ι, Φ k ⟶ 𝒦 ⋙ D.Ψ := fun k =>
-    Functor.whiskerLeft 𝒦 (D.θ (OrderDual.ofDual k).1 (OrderDual.ofDual k).2)
+    Functor.whiskerLeft 𝒦 (D.θ (OrderDual.ofDual k).val (OrderDual.ofDual k).property)
   have hsρ : ∀ {k l : ι} (h : k ≤ l), sₖ k ≫ ρ h = sₖ l := fun {k l} h => by
     simp only [sₖ, ρ]
     rw [← Functor.whiskerLeft_comp, opensSectionsRestrict_comp]
@@ -207,19 +207,19 @@ theorem exists_opensSupport_eq_zero_of_isZero {X : Scheme.{u}} (U : X.Opens) (η
   have hker : ∀ (G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (k : ι)
       (x : (Φ k).obj G), (θ' k).app G x = 0 → ∃ (l : ι) (h : k ≤ l), (ρ h).app G x = 0 := by
     intro G k x hx
-    obtain ⟨V', h, hV', hz⟩ := D.ker (𝒦.obj G) _ (OrderDual.ofDual k).2 x hx
+    obtain ⟨V', h, hV', hz⟩ := D.ker (𝒦.obj G) _ (OrderDual.ofDual k).property x hx
     exact ⟨OrderDual.toDual ⟨V', hV'⟩, h, hz⟩
   let α₀ := opensSupportIsoSupportedSubsheaf (U := U) (le_top : U ≤ ⊤) (le_refl U)
     (inf_le_right : ⊤ ⊓ U ≤ U)
   obtain ⟨k, hk⟩ := exists_rightDerived_app_eq_zero_of_isZero (𝒦 ⋙ opensSections ⊤) Φ
     (𝒦 ⋙ D.Ψ) sₖ ρ θ' hsρ hρθ hsurj hker F i hvan ((NatTrans.rightDerived α₀.hom i).app F ξ)
-  let V := (OrderDual.ofDual k).1
+  let V := (OrderDual.ofDual k).val
   let αV := opensSupportIsoSupportedSubsheaf (U := U) (inf_le_left : V ⊓ U ≤ V)
     (inf_le_right : V ⊓ U ≤ U) (le_refl (V ⊓ U))
   have sq := opensSupportRestrict_comp_opensSupportIsoSupportedSubsheaf_hom (U := U)
     (le_top : U ≤ ⊤) (le_refl U) (inf_le_right : ⊤ ⊓ U ≤ U) (inf_le_left : V ⊓ U ≤ V)
     (inf_le_right : V ⊓ U ≤ U) (le_refl (V ⊓ U)) (le_top : V ≤ ⊤) (inf_le_right : V ⊓ U ≤ U)
-  refine ⟨V, (OrderDual.ofDual k).2, ?_⟩
+  refine ⟨V, (OrderDual.ofDual k).property, ?_⟩
   have hiso : IsIso ((NatTrans.rightDerived αV.hom i).app F) :=
     Iso.isIso_hom ((Stacks.Cohomology.CechDelta.rightDerivedIsoOfIso αV i).app F)
   apply ((ConcreteCategory.isIso_iff_bijective _).1 hiso).1

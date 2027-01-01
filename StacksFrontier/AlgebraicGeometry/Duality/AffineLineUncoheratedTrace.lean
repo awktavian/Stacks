@@ -70,6 +70,10 @@ a resolution of `∏_n 𝒪_Y` by Serre vanishing on the affine opens
 * [Stacks Project, Tag 0B6H](https://stacks.math.columbia.edu/tag/0B6H)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -197,7 +201,8 @@ def derivedSheafHomIso :
     @RingedSite.derivedSheafHomComparison Xs
       (inferInstance : HasDerivedCategory (SheafOfModules.{u} (Spec R).ringCatSheaf))
       (RingedSite.freeComplex Xs (ULift.{u} ℕ)) (ProductResolution.J R0)
-      (CochainComplex.isKInjective_of_injective (ProductResolution.J R0) 0) ≪≫
+      (CochainComplex.isKInjective_of_injective (C := SheafOfModules.{u} (Spec R).ringCatSheaf)
+        (ProductResolution.J R0) 0) ≪≫
     DerivedCategory.Q.mapIso (sheafHomComplexFreeIso R (ProductResolution.J R0)) ≪≫
     (asIso (DerivedCategory.Q.map (ProductResolution.piLiftSingle
       (fun _ : ℕ ↦ SheafOfModules.unit (Spec R).ringCatSheaf) (fun _ ↦ ProductResolution.J R0)
@@ -241,7 +246,7 @@ theorem traceSource_mem (M : quasiCoherentDerivedCategory (affineLine R)) :
     (RingedSite.derivedStructureSheafHomIso
       (Stacks.SheafOfModules.ringedSite (affineLine R).sheaf) M.obj)).symm
     fun i ↦ AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_isAffineHom.{u + 1}
-      (structureMorphism R) M.obj M.2 i
+      (structureMorphism R) M.obj M.property i
 
 /-- **The right hand side is not in `D_QCoh` when the product is not quasi-coherent.** Its zeroth
 cohomology sheaf is `∏_{n ≥ 0} 𝒪_Y`. -/
@@ -271,7 +276,7 @@ theorem hpush (K : quasiCoherentDerivedCategory (affineLine R)) (i : ℤ) :
     ((DerivedCategory.homologyFunctor (Spec R).Modules i).obj
       ((derivedPushforward (structureMorphism R)).obj K.obj)).IsQuasicoherent :=
   AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_isAffineHom.{u + 1}
-    (structureMorphism R) K.obj K.2 i
+    (structureMorphism R) K.obj K.property i
 
 open Stacks.Cohomology.ProjectionFormulaInternalHomOnRingedTopoi Stacks.DerivedTensor.RingedSite in
 /-- **The uncoherated trace map of the affine line is not an isomorphism.** When

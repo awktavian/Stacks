@@ -120,15 +120,15 @@ that are themselves contained in `W`. -/
 lemma exists_affineOpens_cover_of_isCompact (X : Scheme) (K : Set X)
     (hK : IsCompact K) (W : X.Opens) (hKW : K ⊆ (W : Set X)) :
     ∃ (m : ℕ) (A : Fin m → X.affineOpens),
-      (∀ j, (A j).1 ≤ W) ∧ K ⊆ ⋃ j : Fin m, ((A j).1 : Set X) := by
-  have hcov : K ⊆ ⋃ A ∈ {A : X.affineOpens | A.1 ≤ W}, (A.1 : Set X) := fun x hx => by
+      (∀ j, (A j).val ≤ W) ∧ K ⊆ ⋃ j : Fin m, ((A j).val : Set X) := by
+  have hcov : K ⊆ ⋃ A ∈ {A : X.affineOpens | A.val ≤ W}, (A.val : Set X) := fun x hx => by
     obtain ⟨s, ⟨A, hAaff, rfl⟩, hxs, hsW⟩ :=
       (Scheme.isBasis_affineOpens X).mem_nhds_iff.mp (W.isOpen.mem_nhds (hKW hx))
     exact Set.mem_biUnion (x := (⟨A, hAaff⟩ : X.affineOpens)) hsW hxs
-  obtain ⟨B, hBW, hBfin, hBcov⟩ := hK.elim_finite_subcover_image (fun A _ => A.1.isOpen) hcov
+  obtain ⟨B, hBW, hBfin, hBcov⟩ := hK.elim_finite_subcover_image (fun A _ => A.val.isOpen) hcov
   set t := hBfin.toFinset
   refine ⟨t.card, fun i => t.equivFin.symm i,
-    fun j => hBW (hBfin.mem_toFinset.mp (t.equivFin.symm j).2), fun x hx => ?_⟩
+    fun j => hBW (hBfin.mem_toFinset.mp (t.equivFin.symm j).property), fun x hx => ?_⟩
   obtain ⟨A, hAB, hxA⟩ := Set.mem_iUnion₂.mp (hBcov hx)
   exact Set.mem_iUnion.mpr ⟨t.equivFin ⟨A, hBfin.mem_toFinset.mpr hAB⟩, by simpa using hxA⟩
 
@@ -171,14 +171,14 @@ private lemma exists_affineOpens_cover_fpqc {X Y : Scheme} (f : X ⟶ Y)
     {J : Type*} (Y' : J → Scheme) (g : ∀ j, Y' j ⟶ Y)
     (hcov : IsFpqcCovering Y' g)
     (h : ∀ j, Y' j ⟶ X) (hh : ∀ j, h j ≫ f = g j) (U : Y.affineOpens) :
-    ∃ (m : ℕ) (A : Fin m → X.affineOpens), (∀ j, (A j).1 ≤ f ⁻¹ᵁ U.1) ∧
-      ∀ y ∈ U.1, ∃ j, ∃ x ∈ (A j).1, f.base x = y ∧
+    ∃ (m : ℕ) (A : Fin m → X.affineOpens), (∀ j, (A j).val ≤ f ⁻¹ᵁ U.val) ∧
+      ∀ y ∈ U.val, ∃ j, ∃ x ∈ (A j).val, f.base x = y ∧
         Function.Injective (ConcreteCategory.hom (f.stalkMap x)) := by
-  obtain ⟨n, a, V, hVaff, hVsub, hVcover⟩ := hcov.covers U.1 U.2
+  obtain ⟨n, a, V, hVaff, hVsub, hVcover⟩ := hcov.covers U.val U.property
   have hcompact : IsCompact (⋃ i : Fin n, (h (a i)) '' (V i : Set (Y' (a i)))) :=
     isCompact_iUnion fun i => (hVaff i).isCompact.image (h (a i)).continuous
   obtain ⟨m, A, hAle, hAcov⟩ := exists_affineOpens_cover_of_isCompact X _ hcompact
-    (f ⁻¹ᵁ U.1) (iUnion_image_subset_preimage f hh hVsub)
+    (f ⁻¹ᵁ U.val) (iUnion_image_subset_preimage f hh hVsub)
   refine ⟨m, A, hAle, fun y hy => ?_⟩
   have hy_union : y ∈ ⋃ i : Fin n, ((g (a i)) '' (V i : Set (Y' (a i))) : Set Y) := by
     rw [← hVcover]; exact hy
@@ -205,8 +205,8 @@ private lemma mk_affineOpens_le_mk_finset_affineOpens {X Y : Scheme} (f : X ⟶ 
     (h : ∀ j, Y' j ⟶ X) (hh : ∀ j, h j ≫ f = g j) :
     #Y.affineOpens ≤ #(Finset X.affineOpens) := by
   have aux : ∀ W : Y.affineOpens, ∃ S : Finset X.affineOpens,
-      (∀ A ∈ S, (A.1 : Set X) ⊆ f.base ⁻¹' (W.1 : Set Y)) ∧
-      (W.1 : Set Y) ⊆ f.base '' (⋃ A ∈ S, (A.1 : Set X)) := by
+      (∀ A ∈ S, (A.val : Set X) ⊆ f.base ⁻¹' (W.val : Set Y)) ∧
+      (W.val : Set Y) ⊆ f.base '' (⋃ A ∈ S, (A.val : Set X)) := by
     intro W
     obtain ⟨m, A, hAle, hA⟩ := exists_affineOpens_cover_fpqc f Y' g hcov h hh W
     refine ⟨Finset.image A Finset.univ, ?_, fun y hy => ?_⟩
@@ -217,7 +217,7 @@ private lemma mk_affineOpens_le_mk_finset_affineOpens {X Y : Scheme} (f : X ⟶ 
       exact ⟨x, Set.mem_biUnion (Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩) hx, rfl⟩
   -- The chosen finite set determines its affine open, because `f` maps it onto it.
   have key : ∀ W : Y.affineOpens,
-      f.base '' (⋃ A ∈ (aux W).choose, (A.1 : Set X)) = (W.1 : Set Y) := fun W => by
+      f.base '' (⋃ A ∈ (aux W).choose, (A.val : Set X)) = (W.val : Set Y) := fun W => by
     obtain ⟨hmem, hsup⟩ := (aux W).choose_spec
     refine Set.Subset.antisymm (Set.image_subset_iff.mpr fun x hx => ?_) hsup
     obtain ⟨A, hA, hxA⟩ := Set.mem_iUnion₂.mp hx
@@ -239,33 +239,33 @@ private lemma exists_affineOpens_mk_sections_le_prod {X Y : Scheme} (f : X ⟶ Y
     (h : ∀ j, Y' j ⟶ X) (hh : ∀ j, h j ≫ f = g j)
     (U : Y.affineOpens) :
     ∃ (n : ℕ) (W : Fin n → X.affineOpens),
-      #Γ(Y, U.1) ≤ ∏ i : Fin n, #Γ(X, (W i).1) := by
+      #Γ(Y, U.val) ≤ ∏ i : Fin n, #Γ(X, (W i).val) := by
   obtain ⟨M, W, hWle, hW⟩ := exists_affineOpens_cover_fpqc f Y' g hcov h hh U
   refine ⟨M, W, ?_⟩
   suffices hinj : Function.Injective
-      (fun s : Γ(Y, U.1) => fun j : Fin M => (f.appLE U.1 (W j).1 (hWle j)) s) by
-    calc #Γ(Y, U.1)
-        ≤ #((j : Fin M) → Γ(X, (W j).1)) := mk_le_of_injective hinj
-      _ = ∏ j : Fin M, #Γ(X, (W j).1) := by rw [mk_pi, prod_eq_of_fintype]; simp
+      (fun s : Γ(Y, U.val) => fun j : Fin M => (f.appLE U.val (W j).val (hWle j)) s) by
+    calc #Γ(Y, U.val)
+        ≤ #((j : Fin M) → Γ(X, (W j).val)) := mk_le_of_injective hinj
+      _ = ∏ j : Fin M, #Γ(X, (W j).val) := by rw [mk_pi, prod_eq_of_fintype]; simp
   intro s t hst
-  have hst' : ∀ j, (ConcreteCategory.hom (f.appLE U.1 (W j).1 (hWle j))) s =
-      (ConcreteCategory.hom (f.appLE U.1 (W j).1 (hWle j))) t := fun j => congr_fun hst j
-  apply TopCat.Presheaf.section_ext Y.sheaf U.1
+  have hst' : ∀ j, (ConcreteCategory.hom (f.appLE U.val (W j).val (hWle j))) s =
+      (ConcreteCategory.hom (f.appLE U.val (W j).val (hWle j))) t := fun j => congr_fun hst j
+  apply TopCat.Presheaf.section_ext Y.sheaf U.val
   intro y hy
   obtain ⟨j, x, hx_mem, rfl, hf_stalk_inj⟩ := hW y hy
   -- The germ at `x` of the restriction of a section along `f` is its germ pushed forward.
-  have key : ∀ r : Γ(Y, U.1), (ConcreteCategory.hom (X.presheaf.germ (W j).1 x hx_mem))
-        ((ConcreteCategory.hom (f.appLE U.1 (W j).1 (hWle j))) r) =
+  have key : ∀ r : Γ(Y, U.val), (ConcreteCategory.hom (X.presheaf.germ (W j).val x hx_mem))
+        ((ConcreteCategory.hom (f.appLE U.val (W j).val (hWle j))) r) =
       (ConcreteCategory.hom (f.stalkMap x))
-        ((ConcreteCategory.hom (Y.presheaf.germ U.1 (f.base x) hy)) r) := fun r => by
+        ((ConcreteCategory.hom (Y.presheaf.germ U.val (f.base x) hy)) r) := fun r => by
     unfold Scheme.Hom.appLE
     simp only [CommRingCat.comp_apply]
     rw [TopCat.Presheaf.germ_res_apply, Scheme.Hom.germ_stalkMap_apply]
   apply hf_stalk_inj
   change (ConcreteCategory.hom (f.stalkMap x))
-      ((ConcreteCategory.hom (Y.presheaf.germ U.1 (f.base x) hy)) s) =
+      ((ConcreteCategory.hom (Y.presheaf.germ U.val (f.base x) hy)) s) =
     (ConcreteCategory.hom (f.stalkMap x))
-      ((ConcreteCategory.hom (Y.presheaf.germ U.1 (f.base x) hy)) t)
+      ((ConcreteCategory.hom (Y.presheaf.germ U.val (f.base x) hy)) t)
   rw [← key s, ← key t, hst' j]
 
 /-- Under the hypotheses of Stacks 0AHK, the supremum of `#Γ(Y, U)` over affine opens `U`
@@ -275,7 +275,7 @@ private lemma iSup_mk_sections_le_size {X Y : Scheme} (f : X ⟶ Y)
     {J : Type*} (Y' : J → Scheme) (g : ∀ j, Y' j ⟶ Y)
     (hcov : IsFpqcCovering Y' g)
     (h : ∀ j, Y' j ⟶ X) (hh : ∀ j, h j ≫ f = g j) :
-    (⨆ U : Y.affineOpens, #Γ(Y, U.1)) ≤ X.size :=
+    (⨆ U : Y.affineOpens, #Γ(Y, U.val)) ≤ X.size :=
   ciSup_le' fun U => by
     obtain ⟨n, W, hle⟩ := exists_affineOpens_mk_sections_le_prod f Y' g hcov h hh U
     exact hle.trans (prod_fin_le X.aleph0_le_size _ fun i => X.mk_sections_le_size (W i))
@@ -356,11 +356,11 @@ the affine opens of the members form an open cover of `T`, and `U` is quasi-comp
 lemma exists_finite_affineOpens_cover (U : T.affineOpens) :
     ∃ (n : ℕ) (a : Fin n → 𝒞.ι) (V : ∀ k, (𝒞.X (a k)).Opens),
       (∀ k, IsAffineOpen (V k)) ∧
-      ⋃ k, (𝒞.f (a k)) '' (V k : Set (𝒞.X (a k))) = (U.1 : Set T) := by
-  have hcov : IsCompactOpenCovered (𝒞.f ·) (U.1 : Set T) :=
+      ⋃ k, (𝒞.f (a k)) '' (V k : Set (𝒞.X (a k))) = (U.val : Set T) := by
+  have hcov : IsCompactOpenCovered (𝒞.f ·) (U.val : Set T) :=
     .of_isOpenMap (fun i => (𝒞.f i).continuous) 𝒞.isOpenMap
       (fun t _ => 𝒞.jointly_surjective t)
-      U.1.isOpen U.2.isCompact
+      U.val.isOpen U.property.isCompact
   exact hcov.exists_mem_of_isBasis (fun i => (𝒞.X i).isBasis_affineOpens)
     fun _ _ hW => hW.isCompact
 

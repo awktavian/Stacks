@@ -186,24 +186,24 @@ public theorem ker_nthOrderToBase (n : ℕ) : (nthOrderToBase i n).ker = i.ker ^
 /-- Over an affine open of `X`, the transition on sections is surjective with kernel generated
 by the `(n+1)`-st power of the ideal of `i`. -/
 public theorem algebraStep_app_surjective_ker (n : ℕ) (U : X.affineOpens) :
-    Function.Surjective ((algebraStep i A n).right.hom.app (op U.1)) ∧
-      RingHom.ker ((algebraStep i A n).right.hom.app (op U.1)).hom =
-        Ideal.map ((toBase i A (n + 1)).app U.1).hom (i.ker.ideal U ^ (n + 1)) := by
+    Function.Surjective ((algebraStep i A n).right.hom.app (op U.val)) ∧
+      RingHom.ker ((algebraStep i A n).right.hom.app (op U.val)).hom =
+        Ideal.map ((toBase i A (n + 1)).app U.val).hom (i.ker.ideal U ^ (n + 1)) := by
   obtain ⟨hs, hk⟩ :=
     AdicFiniteAlgebra.app_surjective_ker_of_isPullback (isPullback_step_toBase i A n) U
   rw [ker_nthOrderToBase] at hk
   have hb := AdicFiniteAlgebra.bijective_presheaf_map_of_eq
-    (Y := (cover i A n).left) (toBase_preimage i A n U.1)
+    (Y := (cover i A n).left) (toBase_preimage i A n U.val)
   rw [algebraStep_app, Scheme.Hom.appLE]
   refine ⟨fun y => ?_, ?_⟩
   · obtain ⟨z, hz⟩ := hb.2 y
     obtain ⟨w, hw⟩ := hs z
     exact ⟨w, (congrArg (fun x => ((cover i A n).left.presheaf.map
-      (homOfLE (toBase_preimage i A n U.1).le).op).hom x) hw).trans hz⟩
-  · have key : ∀ x : Γ((cover i A (n + 1)).left, toBase i A (n + 1) ⁻¹ᵁ U.1),
-        ((cover i A n).left.presheaf.map (homOfLE (toBase_preimage i A n U.1).le).op).hom
-          (((step i A n).app (toBase i A (n + 1) ⁻¹ᵁ U.1)).hom x) = 0 ↔
-        x ∈ Ideal.map ((toBase i A (n + 1)).app U.1).hom (i.ker.ideal U ^ (n + 1)) := by
+      (homOfLE (toBase_preimage i A n U.val).le).op).hom x) hw).trans hz⟩
+  · have key : ∀ x : Γ((cover i A (n + 1)).left, toBase i A (n + 1) ⁻¹ᵁ U.val),
+        ((cover i A n).left.presheaf.map (homOfLE (toBase_preimage i A n U.val).le).op).hom
+          (((step i A n).app (toBase i A (n + 1) ⁻¹ᵁ U.val)).hom x) = 0 ↔
+        x ∈ Ideal.map ((toBase i A (n + 1)).app U.val).hom (i.ker.ideal U ^ (n + 1)) := by
       intro x
       rw [map_eq_zero_iff _ hb.1, ← RingHom.mem_ker, hk]
       rfl
@@ -223,8 +223,8 @@ public instance isQuasicoherent_module (n : ℕ) : (module i A n).IsQuasicoheren
 
 /-- The sections of `(Cₙ ⟶ X)_* 𝒪_{Cₙ}` over an affine open are a finite module. -/
 public theorem moduleFinite_module (n : ℕ) (U : X.affineOpens) :
-    Module.Finite Γ(X, U.1) Γ(module i A n, U.1) :=
-  IsFinite.finite_app (toBase i A n) U.1 U.2
+    Module.Finite Γ(X, U.val) Γ(module i A n, U.val) :=
+  IsFinite.finite_app (toBase i A n) U.val U.property
 
 /-- The module `(Cₙ ⟶ X)_* 𝒪_{Cₙ}` is coherent. -/
 public theorem isCoherent_module [IsLocallyNoetherian X] (n : ℕ) : (module i A n).IsCoherent :=
@@ -251,17 +251,17 @@ public theorem module_smul (n : ℕ) (U : X.Opens) (r : Γ(X, U))
 public theorem idealPowerMultiple_module_eq_bot (n : ℕ) :
     Stacks.Algebraization.idealPowerMultiple i.ker (n + 1) (module i A n) = ⊥ := by
   refine idealPowerMultiple_eq_bot_of_forall_smul_eq_zero _ _ _ fun U a ha m => ?_
-  have h0 : ((nthOrderToBase i n).app U.1).hom a = 0 := by
+  have h0 : ((nthOrderToBase i n).app U.val).hom a = 0 := by
     have h : a ∈ (nthOrderToBase i n).ker.ideal U := by
       rw [ker_nthOrderToBase]
       exact ha
     rw [Scheme.Hom.ker_apply] at h
     exact h
-  obtain ⟨m', rfl⟩ : ∃ m', moduleAddHom i A n U.1 m' = m := ⟨m, rfl⟩
+  obtain ⟨m', rfl⟩ : ∃ m', moduleAddHom i A n U.val m' = m := ⟨m, rfl⟩
   rw [module_smul]
-  have h1 : ((toBase i A n).app U.1).hom a = 0 := by
-    have hc : ((toBase i A n).app U.1).hom a = ((cover i A n).hom.app _).hom
-        (((nthOrderToBase i n).app U.1).hom a) := rfl
+  have h1 : ((toBase i A n).app U.val).hom a = 0 := by
+    have hc : ((toBase i A n).app U.val).hom a = ((cover i A n).hom.app _).hom
+        (((nthOrderToBase i n).app U.val).hom a) := rfl
     rw [hc, h0, map_zero]
     rfl
   rw [h1, zero_mul, map_zero]
@@ -295,12 +295,30 @@ public theorem system_map_succ (n : ℕ) :
     (system i A).map (homOfLE (Nat.le_succ n)).op = moduleStep i A n :=
   Functor.ofOpSequence_map_homOfLE_succ _ n
 
+/-- A system `Functor.ofOpSequence f` is a coherent adic system along `I` as soon as its terms are
+coherent and annihilated by `I ^ (n + 1)`, and each transition `f n` is the quotient map.
+
+The sequence `M` is a variable: a term `(Functor.ofOpSequence f).obj (op n)` reduces to
+`M (unop (op n))` and is compared with `M n` through the index. At the concrete sequence of
+`isCoherentAdicSystem_system` the elaborator instead unfolds both terms, down to the supports
+of the powers of the ideal sheaf. -/
+private theorem isCoherentAdicSystem_ofOpSequence {Y : Scheme.{u}} {I : Y.IdealSheafData}
+    {M : ℕ → Y.Modules} (f : ∀ n, M (n + 1) ⟶ M n)
+    (hcoh : ∀ n, (M n).IsCoherent)
+    (hann : ∀ n, Stacks.Algebraization.idealPowerMultiple I (n + 1) (M n) = ⊥)
+    (hquot : ∀ n, ∃ e : Stacks.Algebraization.idealPowerQuotient I (n + 1) (M (n + 1)) ≅ M n,
+      cokernel.π ((Stacks.Algebraization.idealPowerMultiple I (n + 1) (M (n + 1))).ι) ≫ e.hom =
+        f n) :
+    Stacks.Coherent.IsCoherentAdicSystem I (Functor.ofOpSequence f) :=
+  ⟨hcoh, hann, fun n => (hquot n).imp fun _ he =>
+    he.trans (Functor.ofOpSequence_map_homOfLE_succ f n).symm⟩
+
 /-- **The system is a coherent adic system along the ideal of `i`.** -/
 public theorem isCoherentAdicSystem_system [IsLocallyNoetherian X] :
     Stacks.Coherent.IsCoherentAdicSystem i.ker (system i A) :=
-  ⟨fun n => isCoherent_module i A n, fun n => idealPowerMultiple_module_eq_bot i A n,
-    fun n => ⟨@asIso _ _ _ _ (moduleQuot i A n) (isIso_moduleQuot i A n),
-      (π_moduleQuot i A n).trans (system_map_succ i A n).symm⟩⟩
+  isCoherentAdicSystem_ofOpSequence (moduleStep i A) (isCoherent_module i A)
+    (idealPowerMultiple_module_eq_bot i A) fun n =>
+      ⟨asIso (moduleQuot i A n), π_moduleQuot i A n⟩
 
 /-- The system as an object of `Coh(X, ker i)`. -/
 public def adicSystem [IsLocallyNoetherian X] : Stacks.Coherent.CoherentAdicSystems i.ker :=

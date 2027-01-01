@@ -84,12 +84,12 @@ public theorem eq_sUnion_irreducibleComponents_of_genericPoints {Y : Type*} [Top
   · have hcomp : irreducibleComponent (⟨y, hy⟩ : W) ∈ irreducibleComponents W :=
       irreducibleComponent_mem_irreducibleComponents _
     set point := genericPoints.ofComponent (⟨_, hcomp⟩ : irreducibleComponents W) with hpoint
-    have hspecializes : point.1 ⤳ (⟨y, hy⟩ : W) :=
+    have hspecializes : point.val ⤳ (⟨y, hy⟩ : W) :=
       (genericPoints.isGenericPoint_ofComponent (⟨_, hcomp⟩ : irreducibleComponents W)).specializes
         mem_irreducibleComponent
-    refine Set.mem_sUnion_of_mem ?_ ⟨hgeneric point.1 point.2, ?_⟩
-    · exact specializes_iff_mem_closure.mp (hspecializes.map continuous_subtype_val)
-    · exact hW.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr point.1.2)
+    refine Set.mem_sUnion_of_mem ?_ ⟨hgeneric point.val point.property, ?_⟩
+    · exact specializes_iff_mem_closure.mp (hspecializes.map continuous_subtypeVal)
+    · exact hW.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr point.val.property)
   · rintro y ⟨C, ⟨-, hCW⟩, hyC⟩
     exact hCW hyC
 
@@ -108,13 +108,13 @@ public theorem mem_genericPoints_val_of_eq_sUnion_irreducibleComponents {Y : Typ
     [TopologicalSpace Y] [T0Space Y] [QuasiSober Y] (W : Set Y) (hW : IsClosed W)
     (hcomponents : W = ⋃₀ {C : Set Y | C ∈ irreducibleComponents Y ∧ C ⊆ W})
     (y : W) (hy : y ∈ genericPoints W) : (y : Y) ∈ genericPoints Y := by
-  obtain ⟨C, ⟨hC, hCW⟩, hmem⟩ := (Set.ext_iff.mp hcomponents y.1).mp y.2
+  obtain ⟨C, ⟨hC, hCW⟩, hmem⟩ := (Set.ext_iff.mp hcomponents y.val).mp y.property
   set generic := genericPoints.ofComponent (⟨C, hC⟩ : irreducibleComponents Y) with hgeneric
-  have hspec : generic.1 ⤳ (y : Y) :=
+  have hspec : generic.val ⤳ (y : Y) :=
     (genericPoints.isGenericPoint_ofComponent (⟨C, hC⟩ : irreducibleComponents Y)).specializes hmem
-  have hmemW : generic.1 ∈ W :=
+  have hmemW : generic.val ∈ W :=
     hCW (genericPoints.isGenericPoint_ofComponent (⟨C, hC⟩ : irreducibleComponents Y)).mem
-  exact (eq_of_specializes_of_mem_genericPoints_subtype hW hy hmemW hspec) ▸ generic.2
+  exact (eq_of_specializes_of_mem_genericPoints_subtype hW hy hmemW hspec) ▸ generic.property
 
 /-! ### Transport along maps lifting generalizations -/
 
@@ -138,9 +138,9 @@ public theorem eq_sUnion_irreducibleComponents_preimage_of_generalizingMap {A B 
   refine (mem_genericPoints_iff_forall_specializes_eq (y : A)).2 fun z hz => ?_
   have hzW : z ∈ φ ⁻¹' W := by
     have hzy : φ z = φ (y : A) := eq_of_specializes_of_mem_genericPoints hambient (hz.map hφ)
-    show φ z ∈ W
+    change φ z ∈ W
     rw [hzy]
-    exact y.2
+    exact y.property
   exact eq_of_specializes_of_mem_genericPoints_subtype hpreimage hy hzW hz
 
 /-- The preimage of a closed set with the shape of Stacks 053R along a homeomorphism has it. -/
@@ -163,19 +163,19 @@ public theorem eq_sUnion_irreducibleComponents_of_isOpen_locally {Y : Type*}
         C ⊆ (Subtype.val ⁻¹' W : Set N)}) :
     W = ⋃₀ {C : Set Y | C ∈ irreducibleComponents Y ∧ C ⊆ W} := by
   refine eq_sUnion_irreducibleComponents_of_genericPoints _ hW fun y hy => ?_
-  obtain ⟨N, hNopen, hmem, hcomponents⟩ := hlocal y.1 y.2
-  have hpreimage := hW.preimage (continuous_subtype_val : Continuous ((↑) : N → Y))
+  obtain ⟨N, hNopen, hmem, hcomponents⟩ := hlocal y.val y.property
+  have hpreimage := hW.preimage (continuous_subtypeVal : Continuous ((↑) : N → Y))
   have : QuasiSober N := hNopen.isOpenEmbedding_subtypeVal.quasiSober
   have : QuasiSober (Subtype.val ⁻¹' W : Set N) :=
     hpreimage.isClosedEmbedding_subtypeVal.quasiSober
-  have hlift : (⟨y.1, hmem⟩ : N) ∈ (Subtype.val ⁻¹' W : Set N) := y.2
-  have hgenericLift : (⟨⟨y.1, hmem⟩, hlift⟩ : (Subtype.val ⁻¹' W : Set N)) ∈
+  have hlift : (⟨y.val, hmem⟩ : N) ∈ (Subtype.val ⁻¹' W : Set N) := y.property
+  have hgenericLift : (⟨⟨y.val, hmem⟩, hlift⟩ : (Subtype.val ⁻¹' W : Set N)) ∈
       genericPoints (Subtype.val ⁻¹' W : Set N) := by
     refine (mem_genericPoints_iff_forall_specializes_eq _).2 fun z hz => ?_
-    have hspec : (z.1 : Y) ⤳ (y : Y) :=
-      (hz.map continuous_subtype_val).map continuous_subtype_val
+    have hspec : (z.val : Y) ⤳ (y : Y) :=
+      (hz.map continuous_subtypeVal).map continuous_subtypeVal
     exact Subtype.ext (Subtype.ext
-      (eq_of_specializes_of_mem_genericPoints_subtype hW hy z.2 hspec))
+      (eq_of_specializes_of_mem_genericPoints_subtype hW hy z.property hspec))
   have hambient := mem_genericPoints_val_of_eq_sUnion_irreducibleComponents
     (Subtype.val ⁻¹' W : Set N) hpreimage hcomponents _ hgenericLift
   exact mem_genericPoints_of_generalizingMap
@@ -251,9 +251,9 @@ public theorem fiber_preimage_eq_sUnion_irreducibleComponents_of_openCharts {X S
         Set (Set.range (f.fiberMap i s).base)) =
       e.symm ⁻¹' ((i ≫ f).fiberι s ⁻¹' (i.base ⁻¹' (I.support : Set X))) := by
     ext z
-    show f.fiberι s z.1 ∈ I.support ↔ i ((i ≫ f).fiberι s (e.symm z)) ∈ I.support
+    change f.fiberι s z.val ∈ I.support ↔ i ((i ≫ f).fiberι s (e.symm z)) ∈ I.support
     rw [← f.fiberι_fiberMap i s]
-    have hequal : (f.fiberMap i s) (e.symm z) = z.1 :=
+    have hequal : (f.fiberMap i s) (e.symm z) = z.val :=
       congrArg Subtype.val (e.apply_symm_apply z)
     rw [hequal]
   rw [hclosed]

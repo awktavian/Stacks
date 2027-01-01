@@ -107,11 +107,11 @@ theorem residueFieldMap_rationalFunctionsEquivResidueFieldOfGenericPoint {X : Sc
         ((X.residueFieldCongr hx.symm).hom
           (rationalFunctionsEquivResidueFieldOfGenericPoint V hV hx g)) =
       V.subscheme.residue (genericPoint V.subscheme)
-        ((rationalFunctionsEquivFunctionField V.subscheme).1 g) := by
+        ((rationalFunctionsEquivFunctionField V.subscheme).val g) := by
   subst hx
   exact (RingEquiv.ofBijective (V.subschemeι.residueFieldMap (genericPoint V.subscheme)).hom
     (bijective_residueFieldMap_of_isClosedImmersion V.subschemeι _)).apply_symm_apply
-      ((rationalFunctionsEquivResidueField V.subscheme).1 g)
+      ((rationalFunctionsEquivResidueField V.subscheme).val g)
 
 /-- The function-field map of a dominant morphism of integral schemes, followed by the residue at
 the generic point, is the residue field map at the generic point. -/
@@ -138,16 +138,16 @@ theorem rationalFunctionsEquivResidueFieldOfGenericPoint_dominantFunctionFieldMa
     (hx : genericPointOf V hV = x) (hy : genericPointOf W hW = f.base x)
     (g : rationalFunctions W.subscheme) :
     rationalFunctionsEquivResidueFieldOfGenericPoint V hV hx
-        ((rationalFunctionsEquivFunctionField V.subscheme).1.symm
-          (dominantFunctionFieldMap q ((rationalFunctionsEquivFunctionField W.subscheme).1 g))) =
+        ((rationalFunctionsEquivFunctionField V.subscheme).val.symm
+          (dominantFunctionFieldMap q ((rationalFunctionsEquivFunctionField W.subscheme).val g))) =
       f.residueFieldMap x (rationalFunctionsEquivResidueFieldOfGenericPoint W hW hy g) := by
   subst hx
   have hgen : q.base (genericPoint V.subscheme) = genericPoint W.subscheme :=
     ((tfae_isDominant_of_isIntegral q).out 1 2).mp (inferInstance : IsDominant q)
   apply (V.subschemeι.residueFieldMap (genericPoint V.subscheme)).hom.injective
   have hL := residueFieldMap_rationalFunctionsEquivResidueFieldOfGenericPoint V hV rfl
-    ((rationalFunctionsEquivFunctionField V.subscheme).1.symm
-      (dominantFunctionFieldMap q ((rationalFunctionsEquivFunctionField W.subscheme).1 g)))
+    ((rationalFunctionsEquivFunctionField V.subscheme).val.symm
+      (dominantFunctionFieldMap q ((rationalFunctionsEquivFunctionField W.subscheme).val g)))
   rw [Scheme.residueFieldCongr_refl, RingEquiv.apply_symm_apply] at hL
   have hR := residueFieldMap_rationalFunctionsEquivResidueFieldOfGenericPoint W hW hy g
   have hsq := residueFieldMap_comp_residueFieldMap_of_comm V.subschemeι W.subschemeι f q hq
@@ -184,7 +184,7 @@ theorem genericPointOf_comap_integralComponentAt_of_isAffineSpaceBundle {ξ : X}
     rw [Scheme.IdealSheafData.range_subschemeι, coe_support_comap, Set.mem_preimage,
       hWdef, coe_support_integralComponentAt]
   obtain ⟨z, hz⟩ := (hrange ξ).2 (subset_closure rfl)
-  show (W.comap f).subschemeι.base (genericPoint (W.comap f).subscheme) = ξ
+  change (W.comap f).subschemeι.base (genericPoint (W.comap f).subscheme) = ξ
   set g := (W.comap f).subschemeι.base (genericPoint (W.comap f).subscheme) with hg
   have hgξ : g ⤳ ξ := by
     rw [← hz]
@@ -230,14 +230,14 @@ theorem pointClosureOrd_milnorKTransport_of_isAffineSpaceBundle [LocallyOfFinite
     hξ hW'int
   set gY := integralComponentFunction (f.base ξ)
     (Additive.toMul (milnorKTheoryOneAddEquiv _ u)) with hgY
-  set gg := (rationalFunctionsEquivFunctionField W.subscheme).1
+  set gg := (rationalFunctionsEquivFunctionField W.subscheme).val
     (gY : rationalFunctions W.subscheme) with hggdef
   have hgg : gg ≠ 0 := rationalFunctionsEquivFunctionField_ne_zero _ gY
   set v := Additive.toMul (milnorKTheoryOneAddEquiv _
     (milnorKTransport (f.residueFieldMap ξ).hom 1 u)) with hv
   set g' := (rationalFunctionUnitsEquivOfGenericPoint (W.comap f) hW'int hgen).symm v with hg'def
   -- the pulled-back rational function
-  have hg' : (rationalFunctionsEquivFunctionField (W.comap f).subscheme).1
+  have hg' : (rationalFunctionsEquivFunctionField (W.comap f).subscheme).val
       (g' : rationalFunctions (W.comap f).subscheme) =
         dominantFunctionFieldMap (comapRestrict W f) gg := by
     have hval := rationalFunctionsEquivResidueFieldOfGenericPoint_dominantFunctionFieldMap f
@@ -257,7 +257,7 @@ theorem pointClosureOrd_milnorKTransport_of_isAffineSpaceBundle [LocallyOfFinite
             Y.residueField (f.base ξ)) :=
       congrArg Units.val (integralComponentFunction_value _ _)
     have heq : (g' : rationalFunctions (W.comap f).subscheme) =
-        (rationalFunctionsEquivFunctionField (W.comap f).subscheme).1.symm
+        (rationalFunctionsEquivFunctionField (W.comap f).subscheme).val.symm
           (dominantFunctionFieldMap (comapRestrict W f) gg) :=
       (rationalFunctionsEquivResidueFieldOfGenericPoint (W.comap f) hW'int hgen).injective
         (h1.trans (h2.trans ((congrArg _ h3).symm.trans hval.symm)))
@@ -274,26 +274,26 @@ theorem pointClosureOrd_milnorKTransport_of_isAffineSpaceBundle [LocallyOfFinite
       principalCycle_mem_cyclesOfDimension C (W.subschemeι ≫ sY) hDim gg⟩ with hγ
   have hR : pointClosureOrd C sY (f.base ξ) u (f.base w) * flatPullbackWeight C sX f (k + r) w =
       (flatPullback C sX sY f hbase r hf k
-        (properPushforward C (W.subschemeι ≫ sY) sY W.subschemeι rfl k γ)).1 w := by
+        (properPushforward C (W.subschemeι ≫ sY) sY W.subschemeι rfl k γ)).val w := by
     rw [flatPullback_apply]
     rfl
   rw [hL, hR, flatPullback_properPushforward_comap C sX sY f hbase r hf k W γ]
   have hfp := flatPullback_principalDivisorCycle C ((W.comap f).subschemeι ≫ sX)
     (W.subschemeι ≫ sY) (comapRestrict W f) hbq r hqr hDim gg hgg
   have hdeg : (flatPullback C ((W.comap f).subschemeι ≫ sX) (W.subschemeι ≫ sY)
-      (comapRestrict W f) hbq r hqr k γ).1 =
+      (comapRestrict W f) hbq r hqr k γ).val =
       (flatPullback C ((W.comap f).subschemeι ≫ sX) (W.subschemeι ≫ sY)
         (comapRestrict W f) hbq r hqr (k + 1 - 1)
-        (principalDivisorCycle C (W.subschemeι ≫ sY) hDim gg)).1 := by
+        (principalDivisorCycle C (W.subschemeι ≫ sY) hDim gg)).val := by
     refine Function.locallyFinsuppWithin.ext fun z ↦ ?_
     rw [flatPullback_apply, flatPullback_apply, show k + 1 - 1 + (r : ℤ) = k + r by ring]
     rfl
-  show principalDivisorPushforward C sX (W.comap f) hW'int g' w =
+  change principalDivisorPushforward C sX (W.comap f) hW'int g' w =
     AlgebraicCycle.map (W.comap f).subschemeι
       (relativeDimension C.dimensionFunction ((W.comap f).subschemeι ≫ sX))
       (relativeDimension C.dimensionFunction sX)
       (flatPullback C ((W.comap f).subschemeι ≫ sX) (W.subschemeι ≫ sY)
-        (comapRestrict W f) hbq r hqr k γ).1 w
+        (comapRestrict W f) hbq r hqr k γ).val w
   rw [hdeg, hfp, principalDivisorPushforward, hg']
   rfl
 
@@ -321,52 +321,52 @@ theorem pointwiseDivisorDifferential_bundleChainPullback (k : ℤ) (a : Pointwis
     AddEquiv.symm_apply_apply, pointwiseCycleEquiv_symm_pointwiseDivisorDifferential]
   set b := bundleChainPullback C sX sY f hbase hb (k + 1) (k + r + 1) (by ring) 1 a with hbdef
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun w ↦ ?_)
-  show (pointwiseDivisorSum C sX (k + r) b).1 w =
-    (flatPullback C sX sY f hbase r hf k (pointwiseDivisorSum C sY k a)).1 w
+  change (pointwiseDivisorSum C sX (k + r) b).val w =
+    (flatPullback C sX sY f hbase r hf k (pointwiseDivisorSum C sY k a)).val w
   rw [pointwiseDivisorSum_apply, flatPullback_apply, pointwiseDivisorSum_apply,
     finsum_mul]
   -- the generic points of the fibres over the points of relative dimension `k + 1`
   choose ξf hξf using exists_relativeDimension_eq_add_of_isAffineSpaceBundle C sX sY f hbase hb
-  have hmem : ∀ y : pointsOfDimension C sY (k + 1), ξf y.1 ∈ pointsOfDimension C sX (k + r + 1) :=
+  have hmem : ∀ y : pointsOfDimension C sY (k + 1), ξf y.val ∈ pointsOfDimension C sX (k + r + 1) :=
     fun y ↦ by
-      rw [mem_pointsOfDimension, (hξf y.1).2.1, (mem_pointsOfDimension C sY).mp y.2]
+      rw [mem_pointsOfDimension, (hξf y.val).2.1, (mem_pointsOfDimension C sY).mp y.property]
       ring
   have hdimf : ∀ y : Y, relativeDimension C.dimensionFunction sX (ξf y) =
       relativeDimension C.dimensionFunction sY (f.base (ξf y)) + r := fun y ↦ by
     rw [(hξf y).1]
     exact (hξf y).2.1
   set φ : pointsOfDimension C sY (k + 1) → pointsOfDimension C sX (k + r + 1) :=
-    fun y ↦ ⟨ξf y.1, hmem y⟩ with hφ
+    fun y ↦ ⟨ξf y.val, hmem y⟩ with hφ
   have hφinj : Function.Injective φ := fun y₁ y₂ h ↦ Subtype.ext <| by
-    rw [← (hξf y₁.1).1, ← (hξf y₂.1).1]
-    exact congrArg (fun ξ : pointsOfDimension C sX (k + r + 1) ↦ f.base ξ.1) h
+    rw [← (hξf y₁.val).1, ← (hξf y₂.val).1]
+    exact congrArg (fun ξ : pointsOfDimension C sX (k + r + 1) ↦ f.base ξ.val) h
   have hsupp : ∀ ξ, ξ ∉ Set.range φ → pointwiseDivisorTerm C sX (k + r) b ξ w = 0 := by
     intro ξ hξ
     by_contra hne
-    have hbξ : b.1 ξ ≠ 0 := fun h0 ↦ hne (pointwiseDivisorTerm_apply_of_eq_zero C sX _ b h0 w)
+    have hbξ : b.val ξ ≠ 0 := fun h0 ↦ hne (pointwiseDivisorTerm_apply_of_eq_zero C sX _ b h0 w)
     obtain ⟨hfξ, -⟩ := relativeDimension_eq_add_of_bundleChainPullback_ne_zero C sX sY f hbase hb
       (by ring) a hbξ
-    refine hξ ⟨⟨f.base ξ.1, hfξ⟩, Subtype.ext ?_⟩
+    refine hξ ⟨⟨f.base ξ.val, hfξ⟩, Subtype.ext ?_⟩
     refine eq_of_relativeDimension_eq_add_of_isAffineSpaceBundle C sX sY f hbase hb
-      (hξf (f.base ξ.1)).1 (hdimf _) ?_
-    rw [(mem_pointsOfDimension C sX).mp ξ.2, (mem_pointsOfDimension C sY).mp hfξ]
+      (hξf (f.base ξ.val)).1 (hdimf _) ?_
+    rw [(mem_pointsOfDimension C sX).mp ξ.property, (mem_pointsOfDimension C sY).mp hfξ]
     ring
   rw [finsum_eq_finsum_of_injective φ hφinj _ hsupp]
   refine finsum_congr fun y ↦ ?_
-  have hfy : f.base (φ y).1 ∈ pointsOfDimension C sY (k + 1) := by
-    rw [show f.base (φ y).1 = y.1 from (hξf y.1).1]
-    exact y.2
+  have hfy : f.base (φ y).val ∈ pointsOfDimension C sY (k + 1) := by
+    rw [show f.base (φ y).val = y.val from (hξf y.val).1]
+    exact y.property
   rw [pointwiseDivisorTerm_apply_eq_pointClosureOrd, pointwiseDivisorTerm_apply_eq_pointClosureOrd,
     hbdef, bundleChainPullback_apply_of_mem C sX sY f hbase hb _ a (φ y) hfy,
     pointClosureOrd_milnorKTransport_of_isAffineSpaceBundle C sX sY f hbase hb hf
-      (hdimf y.1) ((mem_pointsOfDimension C sY).mp hfy)]
+      (hdimf y.val) ((mem_pointsOfDimension C sY).mp hfy)]
   have key : ∀ y₁ y₂ : pointsOfDimension C sY (k + 1), y₁ = y₂ →
-      pointClosureOrd C sY y₁.1 (a.1 y₁) (f.base w) =
-        pointClosureOrd C sY y₂.1 (a.1 y₂) (f.base w) := by
+      pointClosureOrd C sY y₁.val (a.val y₁) (f.base w) =
+        pointClosureOrd C sY y₂.val (a.val y₂) (f.base w) := by
     rintro _ _ rfl
     rfl
   exact congrArg (· * flatPullbackWeight C sX f (k + r) w)
-    (key ⟨f.base (φ y).1, hfy⟩ y (Subtype.ext (hξf y.1).1))
+    (key ⟨f.base (φ y).val, hfy⟩ y (Subtype.ext (hξf y.val).1))
 
 end Bundle
 

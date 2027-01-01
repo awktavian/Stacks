@@ -40,6 +40,20 @@ map `g^*f_*𝒢 ⟶ f'_*(g')^*𝒢` of `AlgebraicGeometry.Space.moduleBaseChange
 * [Stacks Project, Tag 0E6Y](https://stacks.math.columbia.edu/tag/0E6Y)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
+attribute [local instance]
+  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedToposModules
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -51,11 +65,8 @@ namespace AlgebraicGeometry.C1764Prereq
 
 open AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [-instance] AlgebraicGeometry.RingedSpace.hasDerivedCategoryOXMod
   Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
-  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
   Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] spaceModulesHasDerivedCategory
@@ -157,7 +168,7 @@ theorem isIso_smallEtaleDerivedModulePullback_map_of_isEtale {Y Z : AlgebraicSpa
 
 /-- The morphism of algebraic spaces from the spectrum of the field of a geometric point `p` of
 `Y'` to `Y'` defined by `p`. -/
-abbrev geometricPointMap {Y' : AlgebraicSpaces B S hS} (p : Space.GeometricPoint B S hS Y'.1) :
+abbrev geometricPointMap {Y' : AlgebraicSpaces B S hS} (p : Space.GeometricPoint B S hS Y'.obj) :
     (schemeSpace p.val.siteObject :
       AlgebraicSpaces B S hS) ⟶ Y' :=
   ObjectProperty.homMk (yonedaEquiv.symm p.val.value)
@@ -168,21 +179,22 @@ let `g : Y' ⟶ Y` be a morphism from an algebraic space with at most one point 
 fibres of `E` at the geometric points of `Y'` have no cohomology outside degree `0`. Then `Lg^*φ`
 is invertible. -/
 theorem isIso_smallEtaleDerivedModulePullback_map_of_geometricFibres
-    {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (hpts : Subsingleton (points B S hS Y'.1))
+    {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (hpts : Subsingleton (points B S hS Y'.obj))
     {A E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
-    (φ : A ⟶ E) (hE : RingedSite.IsPerfect (Space.smallEtaleRingedSite B S hS Y.1 Y.2) E)
+    (φ : A ⟶ E) (hE : RingedSite.IsPerfect (Space.smallEtaleRingedSite B S hS Y.obj Y.property) E)
     (h0 : IsIso ((DerivedCategory.homologyFunctor _ 0).map φ))
     (hA : ∀ n : ℤ, n ≠ 0 → IsZero ((DerivedCategory.homologyFunctor _ n).obj A))
-    (hgeom : ∀ (p : Space.GeometricPoint B S hS Y'.1) (j : ℤ), j ≠ 0 →
+    (hgeom : ∀ (p : Space.GeometricPoint B S hS Y'.obj) (j : ℤ), j ≠ 0 →
       IsZero ((DerivedCategory.homologyFunctor _ j).obj
         ((smallEtaleDerivedModulePullback B S hS (geometricPointMap p ≫ g)).obj E))) :
     IsIso ((smallEtaleDerivedModulePullback B S hS g).map φ) := by
   classical
-  obtain ⟨r, hr⟩ : ∃ r : ℤ, ∀ y : points B S hS Y'.1,
-      pointsMap B S hS Y'.1 g.hom y ∈ singleDegreeFreePoints B S hS E 0 r := by
-    by_cases hne : Nonempty (points B S hS Y'.1)
+  obtain ⟨r, hr⟩ : ∃ r : ℤ, ∀ y : points B S hS Y'.obj,
+      pointsMap B S hS Y'.obj g.hom y ∈ singleDegreeFreePoints B S hS E 0 r := by
+    by_cases hne : Nonempty (points B S hS Y'.obj)
     · obtain ⟨y₀⟩ := hne
-      obtain ⟨p, -⟩ := (geometricPoints_large_enough B S hS Y'.1 Y'.1 Y'.2 Y'.2).1 y₀
+      obtain ⟨p, -⟩ := (geometricPoints_large_enough B S hS Y'.obj Y'.obj Y'.property
+          Y'.property).1 y₀
       obtain ⟨n, hn⟩ := exists_mem_singleDegreeFreePoints_of_isZero_homModule_homology B S hS E
         hE 0 p (geometricPointMap p ≫ g) (fun j hj => Functor.map_isZero _ (hgeom p j hj))
       refine ⟨n, fun y => ?_⟩
@@ -199,7 +211,7 @@ theorem isIso_smallEtaleDerivedModulePullback_map_of_geometricFibres
   let ι := openSubspaceImmersion B S hS U
   have hι : IsIso ((smallEtaleDerivedModulePullback B S hS ι).map φ) := by
     refine isIso_smallEtaleDerivedModulePullback_map_of_isEtale ι
-      (isEtale_ι_of_isOpenSubspace U.2) φ h0 hA fun n hn => ?_
+      (isEtale_ι_of_isOpenSubspace U.property) φ h0 hA fun n hn => ?_
     obtain ⟨M, -, ⟨e⟩⟩ := hU
     exact (isZero_homology_of_isGE_zero_of_isLE_zero _ hn).of_iso
       ((DerivedCategory.homologyFunctor _ n).mapIso e)
@@ -224,7 +236,7 @@ finite presentation and `𝒢` of finite presentation, flat over `Y`, `Lg^*Rf_*�
 theorem nonempty_smallEtaleDerivedModulePullback_derivedModulePushforward_iso
     (hf : Space.IsProper B S hS f.hom) (hfp : Space.IsFinitePresentation B S hS f.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.2 f.hom G)
+    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.property f.hom G)
     (sq : IsPullback g' f' f g) :
     Nonempty ((smallEtaleDerivedModulePullback B S hS g).obj
         ((derivedModulePushforward B S hS f).obj ((DerivedCategory.singleFunctor _ 0).obj G)) ≅
@@ -246,7 +258,7 @@ pullback `Lc^*Rf_*𝒢 ≅ Rf_{Z,*}𝒢_Z` (Stacks 0CTM (2)) has no cohomology i
 theorem isGE_smallEtaleDerivedModulePullback_derivedModulePushforward
     (hf : Space.IsProper B S hS f.hom) (hfp : Space.IsFinitePresentation B S hS f.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.2 f.hom G)
+    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.property f.hom G)
     {Z : AlgebraicSpaces B S hS} (c : Z ⟶ Y) :
     ((smallEtaleDerivedModulePullback B S hS c).obj
         ((derivedModulePushforward B S hS f).obj
@@ -265,10 +277,10 @@ presentation and `𝒢` of finite presentation, flat over `Y` (Stacks 0CTM (2)).
 theorem isLE_smallEtaleDerivedModulePullback_derivedModulePushforward
     (hf : Space.IsProper B S hS f.hom) (hfp : Space.IsFinitePresentation B S hS f.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.2 f.hom G)
+    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.property f.hom G)
     (sq : IsPullback g' f' f g)
     (hvan : ∀ q : ℕ, 0 < q →
-      have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+      have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
       IsZero (((modulePushforward B S hS f').rightDerived q).obj
         ((modulePullback B S hS g').obj G))) :
     ((smallEtaleDerivedModulePullback B S hS g).obj
@@ -279,7 +291,7 @@ theorem isLE_smallEtaleDerivedModulePullback_derivedModulePushforward
   rw [DerivedCategory.isLE_iff]
   intro i hi
   obtain ⟨q, rfl⟩ : ∃ q : ℕ, i = q := ⟨i.toNat, by omega⟩
-  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
   exact (hvan q (by omega)).of_iso ((DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) q).mapIso
     (e ≪≫ (totalRightDerivedModulePushforwardIso B S hS f').symm.app _) ≪≫
@@ -332,13 +344,13 @@ presentation and `𝒢` of finite presentation, flat over `Y` (Stacks 0CTM (2)).
 theorem isZero_homology_geometricFibre_derivedModulePushforward
     (hf : Space.IsProper B S hS f.hom) (hfp : Space.IsFinitePresentation B S hS f.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.2 f.hom G)
+    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.property f.hom G)
     (sq : IsPullback g' f' f g)
     (hvan : ∀ q : ℕ, 0 < q →
-      have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+      have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
       IsZero (((modulePushforward B S hS f').rightDerived q).obj
         ((modulePullback B S hS g').obj G)))
-    (p : Space.GeometricPoint B S hS Y'.1) (j : ℤ) (hj : j ≠ 0) :
+    (p : Space.GeometricPoint B S hS Y'.obj) (j : ℤ) (hj : j ≠ 0) :
     IsZero ((DerivedCategory.homologyFunctor _ j).obj
       ((smallEtaleDerivedModulePullback B S hS (geometricPointMap p ≫ g)).obj
         ((derivedModulePushforward B S hS f).obj
@@ -363,10 +375,10 @@ the unit `f_*𝒢[0] ⟶ Rf_*𝒢[0]` is an isomorphism on degree-zero cohomolog
 theorem isIso_homology_smallEtaleDerivedModulePullback_map_unit_of_isZero_rightDerived
     (hf : Space.IsProper B S hS f.hom) (hfp : Space.IsFinitePresentation B S hS f.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.2 f.hom G)
-    (sq : IsPullback g' f' f g) (hpts : Subsingleton (points B S hS Y'.1))
+    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.property f.hom G)
+    (sq : IsPullback g' f' f g) (hpts : Subsingleton (points B S hS Y'.obj))
     (hvan : ∀ q : ℕ, 0 < q →
-      have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+      have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
       IsZero (((modulePushforward B S hS f').rightDerived q).obj
         ((modulePullback B S hS g').obj G))) :
     IsIso ((DerivedCategory.homologyFunctor _ 0).map
@@ -397,11 +409,11 @@ the spectrum of a field). If the higher direct images `R^q f'_*((g')^*𝒢)`, `q
 the base change map `g^*f_*𝒢 ⟶ f'_*(g')^*𝒢` is an isomorphism. -/
 theorem isIso_moduleBaseChangeMap_app_of_isZero_rightDerived
     (hf : Space.IsProper B S hS f.hom) (hfp : Space.IsFinitePresentation B S hS f.hom)
-    (G : Space.Modules.{u, u} B S hS X.1 X.2)
-    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.2 f.hom G)
-    (sq : IsPullback g' f' f g) (hpts : Subsingleton (points B S hS Y'.1))
+    (G : Space.Modules.{u, u} B S hS X.obj X.property)
+    (hGfp : G.IsFinitePresentation) (hGflat : Space.IsFlatOver B S hS X.property f.hom G)
+    (sq : IsPullback g' f' f g) (hpts : Subsingleton (points B S hS Y'.obj))
     (hvan : ∀ q : ℕ, 0 < q →
-      have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+      have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
       IsZero (((modulePushforward B S hS f').rightDerived q).obj
         ((modulePullback B S hS g').obj G)))
     (w : g' ≫ f = f' ≫ g) :

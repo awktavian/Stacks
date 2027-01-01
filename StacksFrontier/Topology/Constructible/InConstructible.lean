@@ -157,7 +157,7 @@ lemma image_val_eq_union_image_val_inclusion {A B E : Set X} (hA : A ⊆ E) (hB 
         (Subtype.val : ↥B → X) '' (Set.inclusion hB ⁻¹' F) := by
   refine Set.Subset.antisymm ?_ ?_
   · rintro _ ⟨y, hyF, rfl⟩
-    rcases hcover y.2 with hy | hy
+    rcases hcover y.property with hy | hy
     · exact Or.inl ⟨⟨(y : X), hy⟩, hyF, rfl⟩
     · exact Or.inr ⟨⟨(y : X), hy⟩, hyF, rfl⟩
   · rintro _ (⟨z, hzF, rfl⟩ | ⟨z, hzF, rfl⟩)
@@ -181,7 +181,7 @@ lemma isConstructible_image_val_of_eq_inter_compl {U V E : Set X}
     simp
   have himg : IsConstructible (Set.inclusion hsub '' F) :=
     hF.image_of_isClosedEmbedding (.inclusion hsub (hpre ▸ hVopen.isClosed_compl.preimage
-      continuous_subtype_val)) (by rw [hrange]; exact hVretro.preimage_of_isOpenEmbedding hUemb)
+      continuous_subtypeVal)) (by rw [hrange]; exact hVretro.preimage_of_isOpenEmbedding hUemb)
   rw [show (Subtype.val : ↥(U ∩ Vᶜ) → X) '' F
       = (Subtype.val : ↥U → X) '' (Set.inclusion hsub '' F) from by rw [← Set.image_comp]; rfl]
   exact himg.image_of_isOpenEmbedding hUemb (by simpa [Subtype.range_coe] using hUretro)
@@ -193,7 +193,7 @@ private lemma isConstructible_preimage_subtypeVal
     [PrespectralSpace X] {E : Set X} (hE_retro : IsRetrocompact E)
     {E' : Set X} (hE' : IsConstructible E') :
     IsConstructible ((Subtype.val : E → X) ⁻¹' E') :=
-  hE'.preimage continuous_subtype_val
+  hE'.preimage continuous_subtypeVal
     (fun _V hVopen hVcomp ↦ isRetrocompact_preimage_subtypeVal hE_retro hVopen hVcomp)
 
 /-- The subspace of a prespectral space `X` along a retrocompact `E` is also
@@ -214,12 +214,12 @@ private lemma prespectralSpace_subtype_of_isRetrocompact
 /-- For `S ⊆ T ⊆ X`, the homeomorphism `↥S ≃ₜ ↥((Subtype.val : ↥T → X)⁻¹' S)`. -/
 private def subspaceHomeo {T : Set X} {S : Set X} (hST : S ⊆ T) :
     ↥S ≃ₜ ↥((Subtype.val : ↥T → X) ⁻¹' S) where
-  toFun x := ⟨⟨(x : X), hST x.2⟩, x.2⟩
-  invFun y := ⟨(y.1 : X), y.2⟩
+  toFun x := ⟨⟨(x : X), hST x.property⟩, x.property⟩
+  invFun y := ⟨(y.val : X), y.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
-  continuous_toFun := continuous_induced_rng.mpr (continuous_induced_rng.mpr continuous_subtype_val)
-  continuous_invFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := continuous_induced_rng.mpr (continuous_induced_rng.mpr continuous_subtypeVal)
+  continuous_invFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
 
 /-- Let `S ⊆ E` be subsets of a prespectral
 space with `S` constructible in `X` and `E` retrocompact. Then the restriction to `↥S` of a
@@ -277,7 +277,7 @@ private lemma isConstructible_image_aux [PrespectralSpace X] :
   | zero =>
     intro U V _ _ _ _ E hEeq F _
     have himg : (Subtype.val '' F : Set X) = ∅ :=
-      Set.eq_empty_of_forall_notMem fun _ ⟨y, _, _⟩ => by simpa [hEeq] using y.2
+      Set.eq_empty_of_forall_notMem fun _ ⟨y, _, _⟩ => by simpa [hEeq] using y.property
     rw [himg]
     exact IsConstructible.empty
   | succ k ih =>

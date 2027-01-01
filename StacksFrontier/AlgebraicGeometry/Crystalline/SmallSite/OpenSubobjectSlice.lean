@@ -56,6 +56,13 @@ only when the divided power structure of `S'` is induced from that of `S`.
 * [Stacks Project, Tag 04H1](https://stacks.math.columbia.edu/tag/04H1)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite AlgebraicGeometry

@@ -265,16 +265,16 @@ adjunct is one of *presheaves* of modules, which is restriction of sections, and
 `AlgebraicGeometry.Stack.pullbackConstructionComparisonIso`, the sheafification bijection, and
 the comparison of the two pullbacks of presheaves of modules. -/
 public theorem sheafifiedPullbackComparisonAdjunction_homEquiv_val
-    (M : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.1
+    (M : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.obj
       (contains_base B E h S hS p y)))
-    (G : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (G : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)))
     (t : (sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).obj M ⟶ G) :
     ((sheafifiedPullbackComparisonAdjunction B E h S hS p hp τ hτ φ).homEquiv M G t).val =
       (PresheafOfModules.pullbackPushforwardAdjunction.{u}
           (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).homEquiv M.val G.val
         ((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj)).homEquiv _ G t) ≫
       (eqToIso (congrArg (fun k => PresheafOfModules.pushforward.{u} k)
         (smallEtaleStructureComparison_eq_smallEtaleStructureMapRing
@@ -292,7 +292,7 @@ public theorem sheafifiedPullbackComparisonAdjunction_homEquiv_val
         (smallEtaleBaseMorphism B E h S hS p φ)).hom).homEquiv M.val G.val)
     (Adjunction.homEquiv_naturality_left
       (PresheafOfModules.sheafificationAdjunction
-        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
           (contains_base B E h S hS p x)).obj))
       ((smallEtalePullbackComparisonIso B E h S hS p hp τ hτ φ).inv.app M.val) t)) ?_
   exact Stacks.PresheafOfModules.homEquiv_pullbackCongr_inv_app_comp _ _ _ _
@@ -302,15 +302,15 @@ presented as the one the sheafification bijection produces from a morphism of pr
 modules out of the Stacks 06WC pullback.  This is the shape every leg of the identification of
 sections of **Stacks 076T** arrives in, the sheafification unit being invertible there. -/
 public theorem sheafifiedPullbackComparisonAdjunction_homEquiv_symm_val
-    (M : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.1
+    (M : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.obj
       (contains_base B E h S hS p y)))
-    (G : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (G : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)))
     (w : (PresheafOfModules.pullback.{u}
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj M.val ⟶ G.val) :
     ((sheafifiedPullbackComparisonAdjunction B E h S hS p hp τ hτ φ).homEquiv M G
         (((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj)).homEquiv _ G).symm w)).val =
       (PresheafOfModules.pullbackPushforwardAdjunction.{u}
           (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).homEquiv M.val G.val w ≫
@@ -338,9 +338,9 @@ The sections are spelled on the side of the maps `a_{small}^♯` of Stacks 06WC 
 side of the structure maps of `ε`: the two are only definitionally equal, and this is the
 spelling `Stacks.PresheafOfModules.pushforwardCell_bridge` consumes. -/
 public theorem sheafPushforwardCompCell_val_app_apply
-    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)))
-    (W : (SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z))ᵒᵖ)
+    (W : (SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z))ᵒᵖ)
     (m : ((PresheafOfModules.pushforward.{u}
         (SmallEtale.smallEtaleStructureMapRing E
           (smallEtaleBaseMorphism B E h S hS p ψ)).hom).obj
@@ -370,9 +370,9 @@ Together with `AlgebraicGeometry.Stack.sheafPushforwardCompCell_val_app_apply` t
 sheaf-level and presheaf-level composition cells act identically on sections, which is the
 hypothesis of `Stacks.PresheafOfModules.pushforwardCell_bridge`. -/
 public theorem presheafPushforwardCompCell_app_apply
-    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)).obj)
-    (W : (SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z))ᵒᵖ)
+    (W : (SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z))ᵒᵖ)
     (m : ((PresheafOfModules.pushforward.{u}
         (smallEtaleStructureComparison B E h S hS p hp ψ τ hτ)).obj
       ((PresheafOfModules.pushforward.{u}

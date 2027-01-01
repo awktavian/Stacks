@@ -57,10 +57,10 @@ closed immersion with range `closure {x}`. For every ample invertible `𝒪_Z`-m
 public theorem exists_forall_le_finrank_globalSections_of_range_eq_closure (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     {x : X} (hx : ¬ IsClosed ({x} : Set X)) (hrange : Set.range i.base = closure ({x} : Set X))
-    (M : Z.Modules) [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M]
+    (M : Z.Modules) [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property M]
     (hM : Scheme.Modules.IsAmple Z M) (c : ℕ) :
     ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → c ≤ Module.finrank k (globalSectionsOverField k (i ≫ f)
-      (tensorPower Z.presheaf Z.ringCatSheaf.2 M (n : ℤ))) := by
+      (tensorPower Z.presheaf Z.ringCatSheaf.property M (n : ℤ))) := by
   have hone : (1 : WithBot ℕ∞) ≤ topologicalKrullDim Z := by
     rw [← topologicalKrullDim_range_eq i, hrange]
     exact one_le_topologicalKrullDim_closure_singleton hx
@@ -76,14 +76,14 @@ every `c : ℕ` the dimension over `k` of the global sections of `(L|_Z)^{⊗ n}
 all large `n`. -/
 public theorem exists_forall_le_finrank_globalSections_subscheme_closure (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) (x : X) (hx : ¬ IsClosed ({x} : Set X)) (c : ℕ) :
     letI I : X.IdealSheafData :=
       Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X))
-    letI : SheafOfModules.IsInvertible I.subscheme.presheaf I.subscheme.ringCatSheaf.2
+    letI : SheafOfModules.IsInvertible I.subscheme.presheaf I.subscheme.ringCatSheaf.property
         ((Scheme.Modules.pullback I.subschemeι).obj L) := inferInstance
     ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → c ≤ Module.finrank k (globalSectionsOverField k
-      (I.subschemeι ≫ f) (tensorPower I.subscheme.presheaf I.subscheme.ringCatSheaf.2
+      (I.subschemeι ≫ f) (tensorPower I.subscheme.presheaf I.subscheme.ringCatSheaf.property
         ((Scheme.Modules.pullback I.subschemeι).obj L) (n : ℤ))) := by
   set I : X.IdealSheafData :=
     Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X)) with hI

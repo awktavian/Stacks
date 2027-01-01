@@ -148,8 +148,8 @@ public def twoFibreLiftEta (M : SiteModule A B) (d : TwoFibreLift A B S hS toS h
           (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.snd_comp_eq w hw M).obj
           d)) :=
   underFiberHomMk p𝒴 (twoFibreFstImageOver A B S hS toS hA hP w hw)
-    (squareZeroArrow A B S hS toS hA M) ((d.1.right).iso).hom
-    (twoFibreLiftIso_isHomLift A B S hS toS hA hP hQ w hw M d) (d.1.hom).w
+    (squareZeroArrow A B S hS toS hA M) ((d.val.right).iso).hom
+    (twoFibreLiftIso_isHomLift A B S hS toS hA hP hQ w hw M d) (d.val.hom).w
 
 include h𝒴 in
 /-- **The two images in the lifts of `y` of a lift of `w` have the same isomorphism class.**
@@ -222,7 +222,8 @@ public theorem exact_tangentProj_tangentLegDiff (M : SiteModule A B) :
     obtain ⟨ψ⟩ := Quotient.exact hcls
     refine ⟨(TW.liftEquiv M).symm (Quotient.mk _
         (twoFibreLiftGlue A B S hS toS hA w hw M s t (fiberEndRightIso p𝒴 h𝒴 ψ.hom)
-          (underPost_isHomLift_right p𝒴 (𝟙 _) ψ.hom.1 ψ.hom.2) (Under.w ψ.hom.1))), ?_, ?_⟩
+          (underPost_isHomLift_right p𝒴 (𝟙 _) ψ.hom.val ψ.hom.property)
+              (Under.w ψ.hom.val))), ?_, ?_⟩
     · apply (TX.liftEquiv M).injective
       refine Eq.trans (liftEquiv_tangentMapOfOneMorphism A B S hS toS hA
         (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒳
@@ -317,45 +318,45 @@ public theorem exact_boundary_tangentProj
       ζ d hd h2
     obtain ⟨a⟩ := Quotient.exact ha
     obtain ⟨b⟩ := Quotient.exact hb
-    obtain ⟨aI, haI⟩ : ∃ e : (d.1.right).x ≅
-        (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right, e.hom = a.hom.1.right :=
+    obtain ⟨aI, haI⟩ : ∃ e : (d.val.right).x ≅
+        (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right, e.hom = a.hom.val.right :=
       ⟨fiberEndRightIso p𝒳 h𝒳 a.hom, rfl⟩
-    obtain ⟨bI, hbI⟩ : ∃ e : (d.1.right).y ≅
-        (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right, e.hom = b.hom.1.right :=
+    obtain ⟨bI, hbI⟩ : ∃ e : (d.val.right).y ≅
+        (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right, e.hom = b.hom.val.right :=
       ⟨fiberEndRightIso p𝒵 h𝒵 b.hom, rfl⟩
     have hav : p𝒳.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) aI.hom := by
-      rw [haI]; exact underPost_isHomLift_right p𝒳 (𝟙 _) a.hom.1 a.hom.2
+      rw [haI]; exact underPost_isHomLift_right p𝒳 (𝟙 _) a.hom.val a.hom.property
     have hbv : p𝒵.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) bI.hom := by
-      rw [hbI]; exact underPost_isHomLift_right p𝒵 (𝟙 _) b.hom.1 b.hom.2
+      rw [hbI]; exact underPost_isHomLift_right p𝒵 (𝟙 _) b.hom.val b.hom.property
     have havi := isHomLift_inv_vertical p𝒳 (squareZeroOver A B S hS toS M) aI hav
     have hbvi := isHomLift_inv_vertical p𝒵 (squareZeroOver A B S hS toS M) bI hbv
-    have hwa : (d.1.hom).a ≫ aI.hom = (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom := by
-      rw [haI]; exact Under.w a.hom.1
-    have hwb : (d.1.hom).b ≫ bI.hom = (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom := by
-      rw [hbI]; exact Under.w b.hom.1
+    have hwa : (d.val.hom).a ≫ aI.hom = (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom := by
+      rw [haI]; exact Under.w a.hom.val
+    have hwb : (d.val.hom).b ≫ bI.hom = (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom := by
+      rw [hbI]; exact Under.w b.hom.val
     have hPai := lift_map_isHomLift p𝒳 p𝒴 P hP (𝟙 (squareZeroOver A B S hS toS M))
       (underFiber_right_obj p𝒳 (twoFibreFstOver A B S hS toS hA w hw)
         (squareZeroArrow A B S hS toS hA M) (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M))
-      (((d.1.right)).hx.trans (twoFibreLift_base A B S hS toS hA w hw M d)) _ havi
+      (((d.val.right)).hx.trans (twoFibreLift_base A B S hS toS hA w hw M d)) _ havi
     have hQb := lift_map_isHomLift p𝒵 p𝒴 Q hQ (𝟙 (squareZeroOver A B S hS toS M))
-      (((d.1.right)).hy.trans (twoFibreLift_base A B S hS toS hA w hw M d))
+      (((d.val.right)).hy.trans (twoFibreLift_base A B S hS toS hA w hw M d))
       (underFiber_right_obj p𝒵 (twoFibreSndOver A B S hS toS hA w hw)
         (squareZeroArrow A B S hS toS hA M) (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M)) _ hbv
     have hid := P.map_hom_inv' aI
     have hidQ := Q.map_hom_inv' bI
-    have hsq : P.map ((twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom) ≫ (P.map aI.inv ≫
-        ((d.1.right).iso).hom ≫ Q.map bI.hom) = w.iso.hom ≫
-        Q.map ((twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom) := by
-      rw [← hwa, ← hwb, P.map_comp_assoc, reassoc_of% hid, reassoc_of% (d.1.hom).w, Q.map_comp]
+    have hsq : P.map ((twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom) ≫ (P.map aI.inv ≫
+        ((d.val.right).iso).hom ≫ Q.map bI.hom) = w.iso.hom ≫
+        Q.map ((twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom) := by
+      rw [← hwa, ← hwb, P.map_comp_assoc, reassoc_of% hid, reassoc_of% (d.val.hom).w, Q.map_comp]
     have hvψ : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) (P.map aI.inv ≫
-        ((d.1.right).iso).hom ≫ Q.map bI.hom) :=
+        ((d.val.right).iso).hom ≫ Q.map bI.hom) :=
       isHomLift_comp_vertical p𝒴 (squareZeroOver A B S hS toS M) hPai
         (isHomLift_comp_vertical p𝒴 (squareZeroOver A B S hS toS M)
           (twoFibreLiftIso_isHomLift A B S hS toS hA hP hQ w hw M d) hQb)
     have hvβ : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M))
         ((trivialComparisonIso A B S hS toS hA p𝒳 p𝒴 P hP w.x
           (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M).hom ≫
-          (P.map aI.inv ≫ ((d.1.right).iso).hom ≫ Q.map bI.hom) ≫
+          (P.map aI.inv ≫ ((d.val.right).iso).hom ≫ Q.map bI.hom) ≫
               (trivialComparisonIso A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
           (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M).inv ≫
               (trivialTransportComparisonIso A B S hS toS hA p𝒴 (P.obj w.x) (Q.obj w.y)
@@ -389,11 +390,11 @@ public theorem exact_boundary_tangentProj
       (twoFibreFstImageOver A B S hS toS hA hP w hw)
       (twoFibreSndImageOver A B S hS toS hA hQ w hw) w.iso
       (twoFibreIso_isHomLift A B S hS toS hA hP hQ w hw) h𝒴 M
-    have hkey : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.hom ≫
+    have hkey : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.hom ≫
         (trivialComparisonIso A B S hS toS hA p𝒳 p𝒴 P hP w.x
           (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M).hom ≫ (P.map aI.inv ≫
-              ((d.1.right).iso).hom ≫ Q.map bI.hom) =
-        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.hom ≫
+              ((d.val.right).iso).hom ≫ Q.map bI.hom) =
+        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.hom ≫
             (trivialTransportComparisonIso A B S hS toS hA p𝒴 (P.obj w.x) (Q.obj w.y)
           (twoFibreFstImageOver A B S hS toS hA hP w hw)
           (twoFibreSndImageOver A B S hS toS hA hQ w hw) w.iso
@@ -401,24 +402,24 @@ public theorem exact_boundary_tangentProj
               (trivialComparisonIso A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
           (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M).hom := by
       rw [reassoc_of% e1, hsq, reassoc_of% e3, e2]
-    have hcomm : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.hom ≫
+    have hcomm : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.hom ≫
         ((trivialComparisonIso A B S hS toS hA p𝒳 p𝒴 P hP w.x
           (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M).hom ≫
-          (P.map aI.inv ≫ ((d.1.right).iso).hom ≫ Q.map bI.hom) ≫
+          (P.map aI.inv ≫ ((d.val.right).iso).hom ≫ Q.map bI.hom) ≫
               (trivialComparisonIso A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
           (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M).inv ≫
               (trivialTransportComparisonIso A B S hS toS hA p𝒴 (P.obj w.x) (Q.obj w.y)
           (twoFibreFstImageOver A B S hS toS hA hP w hw)
           (twoFibreSndImageOver A B S hS toS hA hQ w hw) w.iso
           (twoFibreIso_isHomLift A B S hS toS hA hP hQ w hw) h𝒴 M).inv) =
-        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.hom := by
+        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.hom := by
       simp only [Category.assoc, reassoc_of% hkey, Iso.hom_inv_id_assoc, Iso.hom_inv_id,
         Category.comp_id]
     obtain ⟨βa, hβr⟩ : ∃ χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M) ⟶
         (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M),
-        χ.1.right = (trivialComparisonIso A B S hS toS hA p𝒳 p𝒴 P hP w.x
+        χ.val.right = (trivialComparisonIso A B S hS toS hA p𝒳 p𝒴 P hP w.x
           (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M).hom ≫
-          (P.map aI.inv ≫ ((d.1.right).iso).hom ≫ Q.map bI.hom) ≫
+          (P.map aI.inv ≫ ((d.val.right).iso).hom ≫ Q.map bI.hom) ≫
               (trivialComparisonIso A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
           (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M).inv ≫
               (trivialTransportComparisonIso A B S hS toS hA p𝒴 (P.obj w.x) (Q.obj w.y)
@@ -428,17 +429,17 @@ public theorem exact_boundary_tangentProj
       ⟨underFiberHomMk p𝒴 (twoFibreFstImageOver A B S hS toS hA hP w hw)
         (squareZeroArrow A B S hS toS hA M) _ hvβ hcomm, rfl⟩
     have hbdry : (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M βa).hom = P.map aI.inv ≫
-        ((d.1.right).iso).hom ≫ Q.map bI.hom := by
+        ((d.val.right).iso).hom ≫ Q.map bI.hom := by
       rw [boundaryIso_hom, hβr]
       simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-    have hsqf : P.map aI.inv ≫ ((d.1.right).iso).hom =
+    have hsqf : P.map aI.inv ≫ ((d.val.right).iso).hom =
         (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M βa).hom ≫ Q.map bI.inv := by
       rw [hbdry]
       simp only [Category.assoc]
       rw [hidQ, Category.comp_id]
-    have hdaf : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom ≫ aI.inv = (d.1.hom).a := by
+    have hdaf : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom ≫ aI.inv = (d.val.hom).a := by
       rw [← hwa, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    have hdbf : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom ≫ bI.inv = (d.1.hom).b := by
+    have hdbf : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom ≫ bI.inv = (d.val.hom).b := by
       rw [← hwb, Category.assoc, Iso.hom_inv_id, Category.comp_id]
     refine ⟨(InfY.autEquiv M).symm βa, ?_⟩
     apply (TW.liftEquiv M).injective

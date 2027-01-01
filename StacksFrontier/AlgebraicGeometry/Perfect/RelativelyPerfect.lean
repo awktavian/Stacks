@@ -61,8 +61,8 @@ abbrev LaterIndex (D : RelativeDescentSituation.{v, u} I) := {i : I // D.descent
 
 /-- The transition morphism `Sᵢ ⟶ S₀` for a stage at or beyond the fixed stage. -/
 abbrev baseMap (D : RelativeDescentSituation.{v, u} I) (i : D.LaterIndex) :
-    D.descent.system.obj (op i.1) ⟶ D.descent.system.obj (op D.descent.base) :=
-  D.descent.system.map (homOfLE i.2).op
+    D.descent.system.obj (op i.val) ⟶ D.descent.system.obj (op D.descent.base) :=
+  D.descent.system.map (homOfLE i.property).op
 
 /-- The scheme `Xᵢ = Sᵢ ×_{S₀} X₀`. -/
 abbrev schemeAt (D : RelativeDescentSituation.{v, u} I) (i : D.LaterIndex) : Scheme.{u} :=
@@ -70,7 +70,7 @@ abbrev schemeAt (D : RelativeDescentSituation.{v, u} I) (i : D.LaterIndex) : Sch
 
 /-- The base change `Xᵢ = Sᵢ ×_{S₀} X₀`, regarded as a scheme over `Sᵢ`. -/
 def overAt (D : RelativeDescentSituation.{v, u} I) (i : D.LaterIndex) :
-    Over (D.descent.system.obj (op i.1)) :=
+    Over (D.descent.system.obj (op i.val)) :=
   Over.mk (pullback.snd D.X₀.hom (D.baseMap i))
 
 /-- The canonical morphism `f_{i0} : Xᵢ ⟶ X₀`. -/
@@ -92,13 +92,13 @@ abbrev limitToFixedStage (D : RelativeDescentSituation.{v, u} I) :
   pullback.fst D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base))
 
 /-- The canonical transition morphism `f_{ji} : Xⱼ ⟶ Xᵢ` for `i ≤ j`. -/
-def transition (D : RelativeDescentSituation.{v, u} I) {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+def transition (D : RelativeDescentSituation.{v, u} I) {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.schemeAt j ⟶ D.schemeAt i :=
   pullback.lift (pullback.fst D.X₀.hom (D.baseMap j))
     (pullback.snd D.X₀.hom (D.baseMap j) ≫ D.descent.system.map (homOfLE h).op)
     (by
       rw [Category.assoc, ← D.descent.system.map_comp,
-        Subsingleton.elim ((homOfLE h).op ≫ (homOfLE i.2).op) (homOfLE j.2).op]
+        Subsingleton.elim ((homOfLE h).op ≫ (homOfLE i.property).op) (homOfLE j.property).op]
       exact pullback.condition)
 
 /-- The canonical projection `fᵢ : X ⟶ Xᵢ`. -/
@@ -106,9 +106,9 @@ def projection (D : RelativeDescentSituation.{v, u} I) (i : D.LaterIndex) :
     D.limitScheme ⟶ D.schemeAt i :=
   pullback.lift (pullback.fst D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base)))
     (pullback.snd D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base)) ≫
-      D.descent.limitCone.π.app (op i.1))
+      D.descent.limitCone.π.app (op i.val))
     (by
-      rw [Category.assoc, D.descent.limitCone.w (homOfLE i.2).op]; exact pullback.condition)
+      rw [Category.assoc, D.descent.limitCone.w (homOfLE i.property).op]; exact pullback.condition)
 
 end RelativeDescentSituation
 

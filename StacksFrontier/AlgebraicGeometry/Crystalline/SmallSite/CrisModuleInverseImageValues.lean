@@ -35,6 +35,15 @@ definition the sections of `i_! ℱ` over `f_CRIS(A')`
 * [Stacks Project, Tag 07IJ](https://stacks.math.columbia.edu/tag/07IJ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
@@ -85,7 +94,7 @@ theorem crisInverseImageRestrict_naturality {A₁ A₂ : CrystallineThickening S
     ((crisModuleInverseImage fS fX hf).obj ((moduleULift S').obj F)).val.restrictₛₗ g'.op
         (crisInverseImageRestrict fS fX hf F τ₂ s) =
       crisInverseImageRestrict fS fX hf F τ₁ (F.val.restrictₛₗ g.op s) := by
-  show ((moduleLowerShriek S').obj ((moduleULift S').obj F)).val.restrictₛₗ
+  change ((moduleLowerShriek S').obj ((moduleULift S').obj F)).val.restrictₛₗ
       ((changeBase S S' fS fX hf).map ((CrystallineThickening.ι S).map g')).op
       (lowerShriekRestrict ((moduleULift S').obj F) τ₂ (upSection F s)) = _
   rw [← lowerShriekRestrict_comp, w, lowerShriekRestrict_comp_ι]

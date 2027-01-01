@@ -107,7 +107,6 @@ namespace Stacks.SheafOfModules
 section AbstractTensor
 
 variable {C : Type u'} [Category.{v'} C] (J : GrothendieckTopology C)
-  [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
   {Osharp : Sheaf J CommRingCat.{u}}
 
@@ -144,7 +143,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 stalk at the geometric point, for values in any universe. -/
 private def fiberColimitEquivStalkSet.{w} (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (x : GeometricPoint B S hS F) (P : (SmallEtale B S hS F)ᵒᵖ ⥤ Type w) :
-    ((CategoryOfElements.π (geometricFiber B S hS F x)).op ⋙ P).ColimitType ≃ stalkSet x P where
+    ((Functor.Elements.π (geometricFiber B S hS F x)).op ⋙ P).ColimitType ≃ stalkSet x P where
   toFun := Quot.map
     (fun a => ⟨op ((fiberElementsToNeighborhood B S hS F x).obj a.1.unop), a.2⟩)
     (by
@@ -169,21 +168,22 @@ never uses the ring. The private `moduleStalkLarge_subsingleton_of_stalkSet` of
 `StacksFrontier/AlgebraicGeometry/Spaces/WeaklyAssociatedSupport.lean` is the case of the
 structure sheaf. -/
 theorem subsingleton_moduleStalkLarge_of_subsingleton_stalkSet
-    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
+    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
     (F : SheafOfModules.{m} (Stacks.commRingSheafToRingSheaf.{u, u + 1, u} O))
     (h : Subsingleton
       (stalkSet x (((SheafOfModules.toSheaf _).obj F).obj ⋙ forget AddCommGrpCat.{m}))) :
-    Subsingleton (Stacks.moduleStalkLarge (etaleSitePoint B S hS X.1 x X.2) O F) := by
+    Subsingleton (Stacks.moduleStalkLarge (etaleSitePoint B S hS X.obj x X.property) O F) := by
   classical
-  let p := etaleSitePoint B S hS X.1 x X.2
-  have hp : p.fiber = geometricFiber B S hS X.1 x := etaleSitePoint_fiber B S hS X.1 x X.2
+  let p := etaleSitePoint B S hS X.obj x X.property
+  have hp : p.fiber = geometricFiber B S hS X.obj x :=
+    etaleSitePoint_fiber B S hS X.obj x X.property
   let D := FinallySmall.FilteredFinalModel.{u} (p.fiber.Elementsᵒᵖ)
   let J : D ⥤ p.fiber.Elementsᵒᵖ := FinallySmall.fromFilteredFinalModel _
   let P0 := F.val.presheaf
   let P := P0 ⋙ AddCommGrpCat.uliftFunctor.{u} ⋙ forget AddCommGrpCat
-  let G := (CategoryOfElements.π p.fiber).op ⋙ P0 ⋙ AddCommGrpCat.uliftFunctor.{u}
-  let GType := (CategoryOfElements.π p.fiber).op ⋙ P
+  let G := (Functor.Elements.π p.fiber).op ⋙ P0 ⋙ AddCommGrpCat.uliftFunctor.{u}
+  let GType := (Functor.Elements.π p.fiber).op ⋙ P
   let _ : HasColimit G := Functor.Final.hasColimit_of_comp J
   let up : stalkSet x (P0 ⋙ forget AddCommGrpCat.{m}) → stalkSet x P :=
     Quot.map (fun a => by
@@ -199,9 +199,9 @@ theorem subsingleton_moduleStalkLarge_of_subsingleton_stalkSet
   have : Subsingleton (stalkSet x (P0 ⋙ forget AddCommGrpCat.{m})) := h
   have hStalk : Subsingleton (stalkSet x P) := hup.subsingleton
   let e : GType.ColimitType ≃ stalkSet x P := by
-    show ((CategoryOfElements.π p.fiber).op ⋙ P).ColimitType ≃ _
+    change ((Functor.Elements.π p.fiber).op ⋙ P).ColimitType ≃ _
     rw [hp]
-    exact fiberColimitEquivStalkSet B S hS X.1 x P
+    exact fiberColimitEquivStalkSet B S hS X.obj x P
   let cG := colimit.cocone G
   have hι (j : p.fiber.Elementsᵒᵖ) (a : G.obj j) : cG.ι.app j a = 0 := by
     have hq : GType.ιColimitType j a = GType.ιColimitType j (0 : G.obj j) :=
@@ -214,7 +214,7 @@ theorem subsingleton_moduleStalkLarge_of_subsingleton_stalkSet
       _ = 0 := by simp
   have hId : (𝟙 cG.pt : cG.pt ⟶ cG.pt) = 0 := colimit.hom_ext fun j ↦ by
     ext a
-    show cG.ι.app j a = 0
+    change cG.ι.app j a = 0
     exact hι j a
   exact ((forget AddCommGrpCat).mapIso
       (Functor.Final.colimitIso J G)).toEquiv.subsingleton_congr.mpr
@@ -229,13 +229,13 @@ and the two comparisons of that stalk with the fibre of `Stacks.sheafModuleFiber
 conclusion over. -/
 theorem subsingleton_sheafModuleFiber_of_subsingleton_sections (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
+    (𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
     (M : SheafOfModules.{u} (Stacks.commRingSheafToRingSheaf.{u, u + 1, u} 𝒜))
-    (hM : ∀ W : SmallEtale B S hS X.1, chartPreimage B S hS i W = ∅ →
+    (hM : ∀ W : SmallEtale B S hS X.obj, chartPreimage B S hS i W = ∅ →
       Subsingleton (M.val.obj (op W)))
-    (x : GeometricPoint B S hS X.1)
-    (hx : x.image ∉ Set.range (pointsMap B S hS Z.1 i.hom)) :
-    Subsingleton ((Stacks.sheafModuleFiber (etaleSitePoint B S hS X.1 x X.2)
+    (x : GeometricPoint B S hS X.obj)
+    (hx : x.image ∉ Set.range (pointsMap B S hS Z.obj i.hom)) :
+    Subsingleton ((Stacks.sheafModuleFiber (etaleSitePoint B S hS X.obj x X.property)
       (Stacks.commRingSheafToRingSheaf.{u, u + 1, u} 𝒜)).obj M) := by
   have hsupp := supportOfSheaf_subset_range_of_subsingleton_sections B S hS i hi
     ((SheafOfModules.toSheaf _).obj M) hM
@@ -244,7 +244,7 @@ theorem subsingleton_sheafModuleFiber_of_subsingleton_sections (i : Z ⟶ X)
     by_contra hns
     exact hx (hsupp ⟨x, rfl, hns⟩)
   have := subsingleton_moduleStalkLarge_of_subsingleton_stalkSet B S hS X x 𝒜 M hst
-  exact ⟨fun _ _ ↦ (Stacks.moduleStalkLargeFiberAddEquiv (etaleSitePoint B S hS X.1 x X.2)
+  exact ⟨fun _ _ ↦ (Stacks.moduleStalkLargeFiberAddEquiv (etaleSitePoint B S hS X.obj x X.property)
     𝒜 M).symm.injective (Subsingleton.elim _ _)⟩
 
 /-- **A direct image along a closed immersion has one section over a chart whose points avoid the
@@ -252,9 +252,9 @@ point set of the closed subspace.** Its sections there are the sections of the o
 over the base-changed chart, which is covered by the empty sieve. -/
 theorem subsingleton_sections_directImageModules_of_chartPreimage_eq_empty (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom)
-    (𝒜 : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u})
+    (𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u})
     (P : SheafOfModules.{u} (inverseImageRingSheaf (smallToposMorphismTypeU B S hS i) 𝒜))
-    (W : SmallEtale B S hS X.1) (hW : chartPreimage B S hS i W = ∅) :
+    (W : SmallEtale B S hS X.obj) (hW : chartPreimage B S hS i W = ∅) :
     Subsingleton
       (((directImageModules (smallToposMorphismTypeU B S hS i) 𝒜).obj P).val.obj (op W)) :=
   subsingleton_smallEtaleDirectImage_sections_of_isEmpty B S hS i hi
@@ -275,10 +275,10 @@ unit into the fibre of `i⁻¹(η)`, which the triangle identity makes a section
 counit, and the counit is invertible for a closed immersion. -/
 theorem isIso_sheafModuleFiber_map_inverseImageUnit (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (𝒜 : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u})
-    (N : SheafOfModules.{u} 𝒜) (z : GeometricPoint B S hS Z.1) :
+    (𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u})
+    (N : SheafOfModules.{u} 𝒜) (z : GeometricPoint B S hS Z.obj) :
     IsIso ((Stacks.sheafModuleFiber
-        (etaleSitePoint B S hS X.1 (geometricPointMap i.hom z) X.2) 𝒜).map
+        (etaleSitePoint B S hS X.obj (geometricPointMap i.hom z) X.property) 𝒜).map
       ((inverseImageAdjDirectImageModules (smallToposMorphismTypeU B S hS i) 𝒜).unit.app N)) := by
   have hff := fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS i hi
   have := hff.full
@@ -289,16 +289,16 @@ theorem isIso_sheafModuleFiber_map_inverseImageUnit (i : Z ⟶ X)
       ((inverseImageAdjDirectImageModules (smallToposMorphismTypeU B S hS i) 𝒜).unit.app N)) :=
     Stacks.isIso_leftAdjoint_map_unit_app _ N (NatIso.isIso_app_of_isIso _ _)
   exact Stacks.isIso_map_of_natIso_of_isIso
-    (stalkNatIso (smallToposMorphismTypeU B S hS i) 𝒜 (etaleSitePoint B S hS Z.1 z Z.2)
-      (etaleSitePoint B S hS X.1 (geometricPointMap i.hom z) X.2)
+    (stalkNatIso (smallToposMorphismTypeU B S hS i) 𝒜 (etaleSitePoint B S hS Z.obj z Z.property)
+      (etaleSitePoint B S hS X.obj (geometricPointMap i.hom z) X.property)
       (smallEtaleInverseImageFiberIso B S hS i z)).symm _
     (Stacks.isIso_functor_map
-      (Stacks.sheafModuleFiber (etaleSitePoint B S hS Z.1 z Z.2)
+      (Stacks.sheafModuleFiber (etaleSitePoint B S hS Z.obj z Z.property)
             (inverseImageRingSheaf (smallToposMorphismTypeU B S hS i) 𝒜) ⋙
           ModuleCat.restrictScalars
             (stalkRingEquiv (smallToposMorphismTypeU B S hS i) 𝒜
-              (etaleSitePoint B S hS Z.1 z Z.2)
-              (etaleSitePoint B S hS X.1 (geometricPointMap i.hom z) X.2)
+              (etaleSitePoint B S hS Z.obj z Z.property)
+              (etaleSitePoint B S hS X.obj (geometricPointMap i.hom z) X.property)
               (smallEtaleInverseImageFiberIso B S hS i z)).toRingHom) _ h1)
 
 /-! ### The unit -/
@@ -313,15 +313,15 @@ the module by hypothesis and the round trip because a direct image has one secti
 chart. -/
 theorem isIso_inverseImageAdjDirectImageModules_unit_of_subsingleton_sections (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
+    (𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
     (N : SheafOfModules.{u} (Stacks.commRingSheafToRingSheaf.{u, u + 1, u} 𝒜))
-    (hN : ∀ W : SmallEtale B S hS X.1, chartPreimage B S hS i W = ∅ →
+    (hN : ∀ W : SmallEtale B S hS X.obj, chartPreimage B S hS i W = ∅ →
       Subsingleton (N.val.obj (op W))) :
     IsIso ((inverseImageAdjDirectImageModules (smallToposMorphismTypeU B S hS i)
       (Stacks.commRingSheafToRingSheaf.{u, u + 1, u} 𝒜)).unit.app N) := by
-  refine isIso_of_isIso_geometricModuleStalk B S hS X.1 X.2
+  refine isIso_of_isIso_geometricModuleStalk B S hS X.obj X.property
     (Stacks.commRingSheafToRingSheaf.{u, u + 1, u} 𝒜) _ fun x ↦ ?_
-  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Z.1 i.hom)
+  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Z.obj i.hom)
   · obtain ⟨z, rfl⟩ := exists_geometricPoint_map_eq_of_mem_range B S hS i hi x hx
     exact isIso_sheafModuleFiber_map_inverseImageUnit B S hS i hi _ N z
   · exact Stacks.isIso_of_subsingleton
@@ -334,7 +334,7 @@ theorem isIso_inverseImageAdjDirectImageModules_unit_of_subsingleton_sections (i
 
 /-- **A chart below one whose points avoid the point set of the closed subspace avoids it too.**
 This is `AlgebraicGeometry.Space.chartPreimage_subset_preimage` read for an empty target. -/
-theorem chartPreimage_eq_empty_of_hom (i : Z ⟶ X) {V W : SmallEtale B S hS X.1} (g : V ⟶ W)
+theorem chartPreimage_eq_empty_of_hom (i : Z ⟶ X) {V W : SmallEtale B S hS X.obj} (g : V ⟶ W)
     (hW : chartPreimage B S hS i W = ∅) : chartPreimage B S hS i V = ∅ :=
   Set.eq_empty_iff_forall_notMem.2 fun _ ht ↦
     Set.eq_empty_iff_forall_notMem.1 hW _ (chartPreimage_subset_preimage B S hS i g ht)

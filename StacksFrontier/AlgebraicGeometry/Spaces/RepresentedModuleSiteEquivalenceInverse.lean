@@ -322,8 +322,8 @@ restriction along the inverse of the unit of the equivalence of sites.**  Over a
 the small étale site of the represented algebraic space the counit is restriction along the unit
 of the equivalence of sites, and that arrow is invertible. -/
 theorem induced_representedModuleSiteEquivalence_counitIso_inv (C : BigFppfOver B S hS)
-    (N : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2)
-    (Z : SmallEtale B S hS (schemeSpace C).1) :
+    (N : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property)
+    (Z : SmallEtale B S hS (schemeSpace C).obj) :
     Stacks.SectionsComponents.Induced N
       ((representedModuleSiteEquivalence B S hS C).counitIso.inv.app N) (op Z) Z
       ((representedSmallEtaleEquivalence B S hS C).inverse.obj

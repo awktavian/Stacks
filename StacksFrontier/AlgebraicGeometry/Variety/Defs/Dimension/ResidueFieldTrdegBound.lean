@@ -53,22 +53,22 @@ theorem exists_trdeg_residueField_le (K : Type u) [Field K] {X : Scheme.{u}}
   let : ∀ y : X, Algebra K (X.residueField y) := fun y =>
     ((Scheme.ΓSpecIso (.of K)).inv ≫ g.appTop ≫ X.Γevaluation y).hom.toAlgebra
   let trdegNat : genericPoints X → ℕ := fun η =>
-    Cardinal.toNat (Algebra.trdeg K (X.residueField η.1))
+    Cardinal.toNat (Algebra.trdeg K (X.residueField η.val))
   refine ⟨Finset.univ.sup trdegNat, fun x => ?_⟩
-  obtain ⟨η, hηx⟩ : ∃ η : genericPoints X, η.1 ⤳ x := by
+  obtain ⟨η, hηx⟩ : ∃ η : genericPoints X, η.val ⤳ x := by
     let C : irreducibleComponents X :=
       ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
     exact ⟨genericPoints.ofComponent C,
       (genericPoints.isGenericPoint_ofComponent C).specializes mem_irreducibleComponent⟩
-  have : FinTrdeg K (X.residueField η.1) := residueField_finTrdeg K g η.1
-  have hηlt : Algebra.trdeg K (X.residueField η.1) < Cardinal.aleph0 :=
-    trdeg_lt_aleph0 K (X.residueField η.1)
-  have hle : Algebra.trdeg K (X.residueField x) ≤ Algebra.trdeg K (X.residueField η.1) := by
-    by_cases hne : η.1 = x
+  have : FinTrdeg K (X.residueField η.val) := residueField_finTrdeg K g η.val
+  have hηlt : Algebra.trdeg K (X.residueField η.val) < Cardinal.aleph0 :=
+    trdeg_lt_aleph0 K (X.residueField η.val)
+  have hle : Algebra.trdeg K (X.residueField x) ≤ Algebra.trdeg K (X.residueField η.val) := by
+    by_cases hne : η.val = x
     · subst x
       exact le_rfl
     · exact (trdeg_residueField_lt_of_specialization K X g hηx hne).le
-  have hs : (Cardinal.toNat (Algebra.trdeg K (X.residueField η.1)) : Cardinal) ≤
+  have hs : (Cardinal.toNat (Algebra.trdeg K (X.residueField η.val)) : Cardinal) ≤
       (Finset.univ.sup trdegNat : ℕ) := by
     exact_mod_cast (Finset.le_sup (f := trdegNat) (Finset.mem_univ η))
   rw [Cardinal.cast_toNat_of_lt_aleph0 hηlt] at hs

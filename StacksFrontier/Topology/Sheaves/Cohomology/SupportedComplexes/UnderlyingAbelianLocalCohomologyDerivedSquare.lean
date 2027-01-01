@@ -111,6 +111,10 @@ of [Stacks, Tag 0G87], and a tag attribute is not placed on a component.
 * [Stacks Project, Lemma 20.34.8 (Tag 0G74)](https://stacks.math.columbia.edu/tag/0G74)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -256,9 +260,9 @@ def forgetComparison
     [RH.IsRightDerivedFunctor aH
       (HomotopyCategory.quasiIso (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
         (ComplexShape.up ℤ))] :
-    RH ⋙ (_root_.SheafOfModules.toSheaf
+    RH ⋙ (_root_.SheafOfModules.toSheaf.{u}
         (structureSheafRing X.toRingedSpace)).mapDerivedCategory ⟶
-      (_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).mapDerivedCategory ⋙
+      (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X.toRingedSpace)).mapDerivedCategory ⋙
         RHab :=
   Stacks.Cohomology.AbelianSupportedCounit.abelianSupportedEndoForgetComparison
     X.toRingedSpace T RHab aHab RH aH
@@ -270,9 +274,9 @@ def forgetComparisonOpen
       (HomotopyCategory.quasiIso
         (_root_.SheafOfModules.{u} (structureSheafRing U.toScheme.toRingedSpace))
         (ComplexShape.up ℤ))] :
-    RH' ⋙ (_root_.SheafOfModules.toSheaf
+    RH' ⋙ (_root_.SheafOfModules.toSheaf.{u}
         (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory ⟶
-      (_root_.SheafOfModules.toSheaf
+      (_root_.SheafOfModules.toSheaf.{u}
           (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory ⋙ RHab' :=
   Stacks.Cohomology.AbelianSupportedCounit.abelianSupportedEndoForgetComparison
     U.toScheme.toRingedSpace (U.ι ⁻¹' T) RHab' aHab' RH' aH'
@@ -296,7 +300,7 @@ added mathematically.  Carrying them is what makes the statement compose with th
 the crossing is a named morphism rather than a definitional identification. -/
 theorem forgetExcisionSquare_app
     (F : _root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) :
-    (_root_.SheafOfModules.toSheaf (structureSheafRing U.toScheme.toRingedSpace)).map
+    (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing U.toScheme.toRingedSpace)).map
           ((supportedSectionsRestrictNatIso T U).hom.app F) ≫
         (abelianSupportedSectionsForgetIso U.toScheme.toRingedSpace (U.ι ⁻¹' T)).hom.app
             ((restrictModules U).obj F) ≫
@@ -305,7 +309,7 @@ theorem forgetExcisionSquare_app
         (restrictAbelian U).map
             ((abelianSupportedSectionsForgetIso X.toRingedSpace T).hom.app F) ≫
           (abelianSupportedSectionsRestrictNatIso (X := X.carrier) T U).hom.app
-            ((_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).obj F) := by
+            ((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X.toRingedSpace)).obj F) := by
   have h := forget_supportedSectionsRestrict_comm T U F
   simp only [restrictForgetIso, forgetRestrictCompIso, Iso.refl_hom]
   exact h
@@ -362,7 +366,7 @@ representing complex.  This is the device of
 theorem forgetExcisionHomotopySquare
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
       (ComplexShape.up ℤ)) :
-    (((_root_.SheafOfModules.toSheaf
+    (((_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing U.toScheme.toRingedSpace)).mapHomotopyCategory
           (ComplexShape.up ℤ)).map ((moduleExcisionHomotopyIso T U).hom.app K)) ≫
         (forgetCompIso U.toScheme.toRingedSpace (U.ι ⁻¹' T)).hom.app
@@ -375,7 +379,7 @@ theorem forgetExcisionHomotopySquare
         ((restrictAbelian U).mapHomotopyCategory (ComplexShape.up ℤ)).map
             ((forgetCompIso X.toRingedSpace T).hom.app K) ≫
           (abelianExcisionHomotopyIso T U).hom.app
-            (((_root_.SheafOfModules.toSheaf
+            (((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing X.toRingedSpace)).mapHomotopyCategory
                 (ComplexShape.up ℤ)).obj K) := by
   refine congrArg (HomotopyCategory.quotient
@@ -425,15 +429,15 @@ def restrictUnit :
 derived functors of restriction and of forgetting, twice over. -/
 def restrictForgetUnit :
     (supportedSectionsFunctor X.toRingedSpace T ⋙ restrictModules U ⋙
-            _root_.SheafOfModules.toSheaf
+            _root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapHomotopyCategory
           (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ RH ⋙ (restrictModules U).mapDerivedCategory ⋙
-        (_root_.SheafOfModules.toSheaf
+        (_root_.SheafOfModules.toSheaf.{u}
           (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory :=
   Stacks.DerivedFunctor.postcomposeUnit
     (supportedSectionsFunctor X.toRingedSpace T ⋙ restrictModules U)
-    (_root_.SheafOfModules.toSheaf (structureSheafRing U.toScheme.toRingedSpace))
+    (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing U.toScheme.toRingedSpace))
     (RH ⋙ (restrictModules U).mapDerivedCategory) (restrictUnit T U RH aH)
 
 variable [hRH : RH.IsRightDerivedFunctor aH
@@ -458,7 +462,7 @@ this file a consequence of the degree-zero square: two morphisms out of a right 
 agree as soon as they agree after the unit. -/
 theorem isRightDerivedFunctor_restrictForget :
     (RH ⋙ (restrictModules U).mapDerivedCategory ⋙
-        (_root_.SheafOfModules.toSheaf
+        (_root_.SheafOfModules.toSheaf.{u}
           (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).IsRightDerivedFunctor
       (restrictForgetUnit T U RH aH)
       (HomotopyCategory.quasiIso (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
@@ -466,7 +470,7 @@ theorem isRightDerivedFunctor_restrictForget :
   let := isRightDerivedFunctor_restrict T U RH aH
   Stacks.DerivedFunctor.isRightDerivedFunctor_postcompose
     (supportedSectionsFunctor X.toRingedSpace T ⋙ restrictModules U)
-    (_root_.SheafOfModules.toSheaf (structureSheafRing U.toScheme.toRingedSpace))
+    (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing U.toScheme.toRingedSpace))
     (RH ⋙ (restrictModules U).mapDerivedCategory) (restrictUnit T U RH aH)
     Stacks.Cohomology.Localization.enoughKInjectives
 
@@ -488,12 +492,12 @@ variable [hRH' : RH'.IsRightDerivedFunctor aH'
 forget". -/
 def excisionThenForget :
     RH ⋙ (restrictModules U).mapDerivedCategory ⋙
-        (_root_.SheafOfModules.toSheaf
+        (_root_.SheafOfModules.toSheaf.{u}
           (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory ⟶
-      (_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).mapDerivedCategory ⋙
+      (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X.toRingedSpace)).mapDerivedCategory ⋙
         (restrictAbelian U).mapDerivedCategory ⋙ RHab' :=
   Functor.whiskerRight (moduleDerivedExcision T U RH aH RH' aH').hom
-      (_root_.SheafOfModules.toSheaf
+      (_root_.SheafOfModules.toSheaf.{u}
         (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory ≫
     Functor.whiskerLeft (restrictModules U).mapDerivedCategory
       (forgetComparisonOpen T U RH' aH' RHab' aHab') ≫
@@ -503,15 +507,15 @@ def excisionThenForget :
 then derived-category excision for abelian sheaves. -/
 def forgetThenExcision :
     RH ⋙ (restrictModules U).mapDerivedCategory ⋙
-        (_root_.SheafOfModules.toSheaf
+        (_root_.SheafOfModules.toSheaf.{u}
           (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory ⟶
-      (_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).mapDerivedCategory ⋙
+      (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X.toRingedSpace)).mapDerivedCategory ⋙
         (restrictAbelian U).mapDerivedCategory ⋙ RHab' :=
   Functor.whiskerLeft RH (derivedRestrictCompToSheafIso U).hom ≫
     Functor.whiskerRight (forgetComparison T RH aH RHab aHab)
       (restrictAbelian U).mapDerivedCategory ≫
     Functor.whiskerLeft
-      (_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).mapDerivedCategory
+      (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X.toRingedSpace)).mapDerivedCategory
       (abelianDerivedExcision T U RHab aHab RHab' aHab').hom
 
 /-! ### What pins the four comparisons down -/
@@ -585,7 +589,7 @@ private theorem abelianSupportedEndoForgetComparison_fac_app_aux (Y : RingedSpac
         (ComplexShape.up ℤ))]
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing Y))
       (ComplexShape.up ℤ)) :
-    ((_root_.SheafOfModules.toSheaf (structureSheafRing Y)).mapDerivedCategory).map (aH.app K) ≫
+    ((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing Y)).mapDerivedCategory).map (aH.app K) ≫
         (abelianSupportedEndoForgetComparison Y S RHab aHab RH aH).app
           (DerivedCategory.Qh.obj K) =
       (abelianSupportedEndoForgetUnit Y S RHab aHab).app K := by
@@ -602,7 +606,8 @@ is the transported underived comparison. -/
 theorem forgetComparison_fac_app
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
       (ComplexShape.up ℤ)) :
-    ((_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).mapDerivedCategory).map
+    ((_root_.SheafOfModules.toSheaf.{u}
+      (structureSheafRing X.toRingedSpace)).mapDerivedCategory).map
           (aH.app K) ≫
         (forgetComparison T RH aH RHab aHab).app (DerivedCategory.Qh.obj K) =
       (abelianSupportedEndoForgetUnit X.toRingedSpace T RHab aHab).app K :=
@@ -613,7 +618,7 @@ omit hRHab' in
 theorem forgetComparisonOpen_fac_app
     (L : HomotopyCategory (_root_.SheafOfModules.{u}
       (structureSheafRing U.toScheme.toRingedSpace)) (ComplexShape.up ℤ)) :
-    ((_root_.SheafOfModules.toSheaf
+    ((_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
           (aH'.app L) ≫
         (forgetComparisonOpen T U RH' aH' RHab' aHab').app (DerivedCategory.Qh.obj L) =
@@ -653,16 +658,16 @@ theorem restrictForgetUnit_app
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
       (ComplexShape.up ℤ)) :
     (restrictForgetUnit T U RH aH).app K =
-      (_root_.SheafOfModules.toSheaf
+      (_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app
           (((supportedSectionsFunctor X.toRingedSpace T ⋙ restrictModules U).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj K) ≫
-        ((_root_.SheafOfModules.toSheaf
+        ((_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
           ((restrictUnit T U RH aH).app K) :=
   Stacks.DerivedFunctor.postcomposeUnit_app
     (supportedSectionsFunctor X.toRingedSpace T ⋙ restrictModules U)
-    (_root_.SheafOfModules.toSheaf (structureSheafRing U.toScheme.toRingedSpace))
+    (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing U.toScheme.toRingedSpace))
     (RH ⋙ (restrictModules U).mapDerivedCategory) (restrictUnit T U RH aH) K
 
 omit hRH' in
@@ -689,16 +694,16 @@ theorem excisionThenForget_unit_app
       (ComplexShape.up ℤ)) :
     (restrictForgetUnit T U RH aH).app K ≫
         (excisionThenForget T U RH aH RH' aH' RHab' aHab').app (DerivedCategory.Qh.obj K) =
-      (_root_.SheafOfModules.toSheaf
+      (_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app
           (((supportedSectionsFunctor X.toRingedSpace T ⋙ restrictModules U).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj K) ≫
-        ((_root_.SheafOfModules.toSheaf
+        ((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
             ((supportedSectionsRestrictHomotopyIso T U).hom.app K) ≫
           (abelianSupportedEndoForgetUnit U.toScheme.toRingedSpace (U.ι ⁻¹' T) RHab' aHab').app
               (((restrictModules U).mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
-            RHab'.map (((_root_.SheafOfModules.toSheaf
+            RHab'.map (((_root_.SheafOfModules.toSheaf.{u}
                 (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
                 ((restrictModules U).mapDerivedCategoryFactorsh.inv.app K)) ≫
               RHab'.map ((derivedRestrictCompToSheafIso U).hom.app
@@ -756,21 +761,21 @@ theorem restrictForgetUnit_app'
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
       (ComplexShape.up ℤ)) :
     (restrictForgetUnit T U RH aH).app K =
-      (_root_.SheafOfModules.toSheaf
+      (_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app
           (((supportedSectionsFunctor X.toRingedSpace T ⋙ restrictModules U).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj K) ≫
-        ((_root_.SheafOfModules.toSheaf
+        ((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
             ((restrictModules U).mapDerivedCategoryFactorsh.inv.app
               (((supportedSectionsFunctor X.toRingedSpace T).mapHomotopyCategory
                 (ComplexShape.up ℤ)).obj K)) ≫
-          ((_root_.SheafOfModules.toSheaf
+          ((_root_.SheafOfModules.toSheaf.{u}
                 (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
               (((restrictModules U).mapDerivedCategory).map (aH.app K)) := by
   refine (restrictForgetUnit_app T U RH aH K).trans
     (comp_tail_rw _ _ _
-      ((congrArg ((_root_.SheafOfModules.toSheaf
+      ((congrArg ((_root_.SheafOfModules.toSheaf.{u}
           (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
         (restrictUnit_app T U RH aH K)).trans (Functor.map_comp _ _ _)))
 
@@ -780,7 +785,7 @@ theorem forgetComparison_fac_app'
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
       (ComplexShape.up ℤ)) :
     ((restrictAbelian U).mapDerivedCategory).map
-          (((_root_.SheafOfModules.toSheaf
+          (((_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing X.toRingedSpace)).mapDerivedCategory).map (aH.app K)) ≫
         ((restrictAbelian U).mapDerivedCategory).map
           ((forgetComparison T RH aH RHab aHab).app (DerivedCategory.Qh.obj K)) =
@@ -796,18 +801,18 @@ theorem abelianSupportedEndoForgetUnit_app_split
     ((restrictAbelian U).mapDerivedCategory).map
         ((abelianSupportedEndoForgetUnit X.toRingedSpace T RHab aHab).app K) =
       ((restrictAbelian U).mapDerivedCategory).map
-          ((_root_.SheafOfModules.toSheaf
+          ((_root_.SheafOfModules.toSheaf.{u}
                 (structureSheafRing X.toRingedSpace)).mapDerivedCategoryFactorsh.hom.app
             (((supportedSectionsFunctor X.toRingedSpace T).mapHomotopyCategory
               (ComplexShape.up ℤ)).obj K)) ≫
         ((restrictAbelian U).mapDerivedCategory).map
             (DerivedCategory.Qh.map ((forgetCompIso X.toRingedSpace T).hom.app K)) ≫
           ((restrictAbelian U).mapDerivedCategory).map
-              (aHab.app (((_root_.SheafOfModules.toSheaf
+              (aHab.app (((_root_.SheafOfModules.toSheaf.{u}
                 (structureSheafRing X.toRingedSpace)).mapHomotopyCategory
                   (ComplexShape.up ℤ)).obj K)) ≫
             ((restrictAbelian U).mapDerivedCategory).map
-              (RHab.map ((_root_.SheafOfModules.toSheaf
+              (RHab.map ((_root_.SheafOfModules.toSheaf.{u}
                 (structureSheafRing X.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app K)) := by
   exact (congrArg ((restrictAbelian U).mapDerivedCategory).map
       (Stacks.Perfect.SupportedEndoForget.abelianSupportedEndoForgetUnit_app
@@ -885,47 +890,47 @@ produces cancelled. -/
 theorem crossing_Qh
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
       (ComplexShape.up ℤ)) :
-    (_root_.SheafOfModules.toSheaf
+    (_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app
           (((restrictModules U).mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
-        ((_root_.SheafOfModules.toSheaf
+        ((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
             ((restrictModules U).mapDerivedCategoryFactorsh.inv.app K) ≫
           (derivedRestrictCompToSheafIso U).hom.app (DerivedCategory.Qh.obj K) =
       DerivedCategory.Qh.map ((restrictForgetHomotopyIso U).hom.app K) ≫
         (restrictAbelian U).mapDerivedCategoryFactorsh.inv.app
-            (((_root_.SheafOfModules.toSheaf
+            (((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing X.toRingedSpace)).mapHomotopyCategory
                 (ComplexShape.up ℤ)).obj K) ≫
           ((restrictAbelian U).mapDerivedCategory).map
-            ((_root_.SheafOfModules.toSheaf
+            ((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing X.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app K) := by
   refine Eq.trans (comp_tail_rw _ _ _
     (comp_tail_rw _ _ _ (derivedRestrictCompToSheafIso_hom_app_Qh U K))) ?_
   exact cancel_round_trip _ _ _ _ _
     (Stacks.DerivedIndexing.map_comp_id _ _ _
       (Iso.inv_hom_id_app (restrictModules U).mapDerivedCategoryFactorsh K))
-    (Iso.inv_hom_id_app (_root_.SheafOfModules.toSheaf
+    (Iso.inv_hom_id_app (_root_.SheafOfModules.toSheaf.{u}
       (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh _)
 
 /-- The crossing under `R𝓗^{ab}_{j⁻¹T}`. -/
 theorem crossing_Qh_under
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
       (ComplexShape.up ℤ)) :
-    RHab'.map ((_root_.SheafOfModules.toSheaf
+    RHab'.map ((_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app
           (((restrictModules U).mapHomotopyCategory (ComplexShape.up ℤ)).obj K)) ≫
-        RHab'.map (((_root_.SheafOfModules.toSheaf
+        RHab'.map (((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
             ((restrictModules U).mapDerivedCategoryFactorsh.inv.app K)) ≫
           RHab'.map ((derivedRestrictCompToSheafIso U).hom.app (DerivedCategory.Qh.obj K)) =
       RHab'.map (DerivedCategory.Qh.map ((restrictForgetHomotopyIso U).hom.app K)) ≫
         RHab'.map ((restrictAbelian U).mapDerivedCategoryFactorsh.inv.app
-            (((_root_.SheafOfModules.toSheaf
+            (((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing X.toRingedSpace)).mapHomotopyCategory
                 (ComplexShape.up ℤ)).obj K)) ≫
           RHab'.map (((restrictAbelian U).mapDerivedCategory).map
-            ((_root_.SheafOfModules.toSheaf
+            ((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing X.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app K)) :=
   ((RHab'.map_comp₃ _ _ _).symm.trans
     (congrArg RHab'.map (crossing_Qh U K))).trans (RHab'.map_comp₃ _ _ _)
@@ -950,10 +955,10 @@ of the forgetful functor on `U` moved across the degree-zero excision by its own
 theorem forgetExcisionQhSquare
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
       (ComplexShape.up ℤ)) :
-    ((_root_.SheafOfModules.toSheaf
+    ((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
           ((supportedSectionsRestrictHomotopyIso T U).hom.app K) ≫
-        (_root_.SheafOfModules.toSheaf
+        (_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh.hom.app
             (((supportedSectionsFunctor U.toScheme.toRingedSpace
               (U.ι ⁻¹' T)).mapHomotopyCategory (ComplexShape.up ℤ)).obj
@@ -963,7 +968,7 @@ theorem forgetExcisionQhSquare
               (((restrictModules U).mapHomotopyCategory (ComplexShape.up ℤ)).obj K)) ≫
             DerivedCategory.Qh.map (((abelianSupportedSections (U.ι ⁻¹' T)).mapHomotopyCategory
               (ComplexShape.up ℤ)).map ((restrictForgetHomotopyIso U).hom.app K)) =
-      (_root_.SheafOfModules.toSheaf
+      (_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh.hom.app
           (((supportedSectionsFunctor X.toRingedSpace T ⋙ restrictModules U).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj K) ≫
@@ -973,10 +978,10 @@ theorem forgetExcisionQhSquare
           DerivedCategory.Qh.map (((restrictAbelian U).mapHomotopyCategory
               (ComplexShape.up ℤ)).map ((forgetCompIso X.toRingedSpace T).hom.app K)) ≫
             (abelianSupportedSectionsRestrictHomotopyIso (X := X.carrier) T U).hom.app
-              (((_root_.SheafOfModules.toSheaf
+              (((_root_.SheafOfModules.toSheaf.{u}
                 (structureSheafRing X.toRingedSpace)).mapHomotopyCategory
                   (ComplexShape.up ℤ)).obj K) := by
-  have hnat := (_root_.SheafOfModules.toSheaf
+  have hnat := (_root_.SheafOfModules.toSheaf.{u}
       (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh.hom.naturality
     ((moduleExcisionHomotopyIso T U).hom.app K)
   exact star2_chase DerivedCategory.Qh _ _ _ _ _ _ _ _ _ hnat
@@ -1063,16 +1068,16 @@ theorem forgetThenExcision_unit_app
       (ComplexShape.up ℤ)) :
     (restrictForgetUnit T U RH aH).app K ≫
         (forgetThenExcision T U RH aH RHab aHab RHab' aHab').app (DerivedCategory.Qh.obj K) =
-      (_root_.SheafOfModules.toSheaf
+      (_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app
           (((supportedSectionsFunctor X.toRingedSpace T ⋙ restrictModules U).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj K) ≫
-        ((_root_.SheafOfModules.toSheaf
+        ((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
             ((supportedSectionsRestrictHomotopyIso T U).hom.app K) ≫
           (abelianSupportedEndoForgetUnit U.toScheme.toRingedSpace (U.ι ⁻¹' T) RHab' aHab').app
               (((restrictModules U).mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
-            RHab'.map (((_root_.SheafOfModules.toSheaf
+            RHab'.map (((_root_.SheafOfModules.toSheaf.{u}
                 (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory).map
                 ((restrictModules U).mapDerivedCategoryFactorsh.inv.app K)) ≫
               RHab'.map ((derivedRestrictCompToSheafIso U).hom.app
@@ -1085,24 +1090,24 @@ theorem forgetThenExcision_unit_app
     (forgetComparison_fac_app' T U RH aH RHab aHab K)
     (abelianSupportedEndoForgetUnit_app_split T U RHab aHab K)
     ((abelianDerivedExcision T U RHab aHab RHab' aHab').hom.naturality
-      ((_root_.SheafOfModules.toSheaf
+      ((_root_.SheafOfModules.toSheaf.{u}
         (structureSheafRing X.toRingedSpace)).mapDerivedCategoryFactorsh.inv.app K))
     (abelianDerivedExcision_hom_app' T U RHab aHab RHab' aHab'
-      (((_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).mapHomotopyCategory
+      (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X.toRingedSpace)).mapHomotopyCategory
         (ComplexShape.up ℤ)).obj K))
     (abelianRestrictUnit'_app T U RHab' aHab'
-      (((_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).mapHomotopyCategory
+      (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X.toRingedSpace)).mapHomotopyCategory
         (ComplexShape.up ℤ)).obj K))
     (crossing_Qh U (((supportedSectionsFunctor X.toRingedSpace T).mapHomotopyCategory
       (ComplexShape.up ℤ)).obj K))
     (Stacks.DerivedIndexing.map_comp_id ((restrictAbelian U).mapDerivedCategory) _ _
-      (Iso.inv_hom_id_app (_root_.SheafOfModules.toSheaf
+      (Iso.inv_hom_id_app (_root_.SheafOfModules.toSheaf.{u}
         (structureSheafRing X.toRingedSpace)).mapDerivedCategoryFactorsh _))
     (((restrictAbelian U).mapDerivedCategoryFactorsh.inv.naturality
       ((forgetCompIso X.toRingedSpace T).hom.app K)).symm)
     (Iso.inv_hom_id_app (restrictAbelian U).mapDerivedCategoryFactorsh _)
     (forgetExcisionQhSquare T U K)
-    (Iso.inv_hom_id_app (_root_.SheafOfModules.toSheaf
+    (Iso.inv_hom_id_app (_root_.SheafOfModules.toSheaf.{u}
       (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategoryFactorsh _)
     (aHab'.naturality ((restrictForgetHomotopyIso U).hom.app K))
     (Stacks.Perfect.SupportedEndoForget.abelianSupportedEndoForgetUnit_app

@@ -110,7 +110,7 @@ theorem isFiniteType_of_restrict_cover {X : Scheme.{u}} (M : X.Modules) [M.IsQua
   classical
   refine Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteType_of_cover_isFiniteTildeOn M
     (ι := {V : X.affineOpens // ∃ i, (V : X.Opens) ≤ U i})
-    (fun V => (V.1 : X.Opens)) (IsOpenCover.mk ?_) (fun V => V.1.2) (fun V => ?_)
+    (fun V => (V.val : X.Opens)) (IsOpenCover.mk ?_) (fun V => V.val.property) (fun V => ?_)
   · refine top_le_iff.1 fun x _ => ?_
     obtain ⟨i, hi⟩ : ∃ i, x ∈ U i := by
       have : x ∈ (⊤ : X.Opens) := trivial
@@ -119,9 +119,9 @@ theorem isFiniteType_of_restrict_cover {X : Scheme.{u}} (M : X.Modules) [M.IsQua
     obtain ⟨W, hW, hxW, hWU⟩ :=
       (Opens.isBasis_iff_nbhd.1 (X.isBasis_affineOpens)) hi
     exact Opens.mem_iSup.2 ⟨⟨⟨W, hW⟩, ⟨i, hWU⟩⟩, hxW⟩
-  · obtain ⟨i, hi⟩ := V.2
-    exact isFiniteTildeOn_of_moduleFinite_sections M V.1
-      (module_finite_sections_of_isFiniteType_restrict M V.1.2
+  · obtain ⟨i, hi⟩ := V.property
+    exact isFiniteTildeOn_of_moduleFinite_sections M V.val
+      (module_finite_sections_of_isFiniteType_restrict M V.val.property
         (isFiniteType_restrict_of_le M hi (hft i)))
 
 /-! ### Opens of an open subscheme -/
@@ -143,7 +143,7 @@ morphism. -/
 theorem quasiCompact_ι [QuasiSeparatedSpace X] (V : X.Opens)
     (hV : IsCompact (V : Set X)) : QuasiCompact V.ι :=
   ⟨fun O hO hOc => isCompact_preimage_ι V ⟨O, hO⟩
-    (QuasiSeparatedSpace.inter_isCompact O V hO hOc V.2 hV)⟩
+    (QuasiSeparatedSpace.inter_isCompact O V hO hOc V.is_open' hV)⟩
 
 /-- Finite type on an open `V` is inherited by the open that `V` cuts out of an open
 subscheme. -/

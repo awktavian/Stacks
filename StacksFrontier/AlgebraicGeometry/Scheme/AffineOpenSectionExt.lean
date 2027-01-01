@@ -34,15 +34,15 @@ namespace AlgebraicGeometry
 inside it.** The affine opens inside an open cover it, the affine opens being a basis of the
 topology, and the structure sheaf is separated. -/
 theorem section_ext_of_affineOpens {X : Scheme.{u}} {V : X.Opens} {s t : Γ(X, V)}
-    (h : ∀ (W : X.affineOpens) (hW : W.1 ≤ V),
+    (h : ∀ (W : X.affineOpens) (hW : W.val ≤ V),
       (X.presheaf.map (homOfLE hW).op).hom s = (X.presheaf.map (homOfLE hW).op).hom t) :
     s = t :=
-  X.sheaf.eq_of_locally_eq' (fun W : {W : X.affineOpens // W.1 ≤ V} => W.val.1) V
+  X.sheaf.eq_of_locally_eq' (fun W : {W : X.affineOpens // W.val ≤ V} => W.val.val) V
     (fun W => homOfLE W.property)
     (fun x hx =>
       have ⟨O, hxO, hOV⟩ := exists_affineOpen_mem_le x V hx
       Opens.mem_iSup.mpr ⟨⟨O, hOV⟩, hxO⟩)
-    s t fun W => h W.1 W.2
+    s t fun W => h W.val W.property
 
 end AlgebraicGeometry
 

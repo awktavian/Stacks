@@ -38,19 +38,19 @@ A degreewise splitting is a `(S.map (eval C (down ℤ) n)).Splitting`, so its fi
 typed at `(S.map (eval C (down ℤ) n)).X₃` and friends, whereas everything else in sight is typed
 at `S.X₃.X n`. The two are definitionally equal but not syntactically equal, and the mismatch
 lands in the *middle object* of every composition built from them, where no type ascription can
-reach it; `Category.assoc` then fails to fire. The cochain half of this file works around it with
-`attribute [local reducible] ShortComplex.map` under `set_option allowUnsafeReducibility true`.
+reach it; `Category.assoc` then fails to fire. The cochain half of this family, in
+`StacksCore.Algebra.Homology.HomotopyCategory.DegreewiseSplit`, `dsimp`s the splitting identities
+into the good spelling before using them.
 
 Here the fix is instead `sectionHom` and `retractionHom`: thin definitions whose *declared* type
 is the good spelling. Because they are declared, the good spelling is what the elaborator writes
 into every composition, and their identities (`sectionHom_g`, `f_retractionHom`, `retractionHom_f`,
 `mono_f_f`, ...) transfer from `ShortComplex.Splitting` by plain definitional unfolding, with no
 tactic at all. This costs two definitions and buys 011D, 011E and 011F with zero `set_option` and
-zero `erw` -- where the cochain half of this family needs `allowUnsafeReducibility`. The device
-does not reach everywhere: `ShortComplex.liftCycles` takes the offending spelling in the *type of
-an argument*, which no declared type can respell, so
-`ChainComplex.liftCycles_homologyπ_homologyShiftIso` still needs one scoped
-`implicit_reducible`.
+zero `erw`. The device does not reach everywhere: `ShortComplex.liftCycles` takes the offending
+spelling in the *type of an argument*, which no declared type can respell, so
+`ChainComplex.liftCycles_homologyπ_homologyShiftIso` relies on Mathlib's `@[implicit_reducible]`
+on `HomologicalComplex.shortComplexFunctor` instead.
 -/
 
 @[expose] public section

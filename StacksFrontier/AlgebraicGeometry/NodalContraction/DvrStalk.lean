@@ -64,7 +64,7 @@ public theorem dvr_prime_cases (R : Type u) [CommRing R] [IsDomain R]
   · exact Or.inl (PrimeSpectrum.ext hp)
   · rcases (IsDiscreteValuationRing.iff_pid_with_one_nonzero_prime R).mp inferInstance with
       ⟨_, P, _, hUnique⟩
-    have hpP : p.asIdeal = P := hUnique p.asIdeal ⟨hp, p.2⟩
+    have hpP : p.asIdeal = P := hUnique p.asIdeal ⟨hp, p.isPrime⟩
     have hmax : IsLocalRing.maximalIdeal R = P :=
       hUnique _ ⟨IsDiscreteValuationRing.not_a_field R, inferInstance⟩
     exact Or.inr (PrimeSpectrum.ext (hpP.trans hmax.symm))

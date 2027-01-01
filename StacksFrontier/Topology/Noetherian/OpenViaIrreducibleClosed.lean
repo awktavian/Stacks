@@ -29,7 +29,7 @@ namespace TopologicalSpace.Closeds
 lemma coe_sSup_of_finite {X : Type*} [TopologicalSpace X] {S : Set (Closeds X)} (hS : S.Finite) :
     (↑(sSup S) : Set X) = ⋃ t ∈ S, (↑t : Set X) := by
   rw [coe_sSup, sUnion_image]
-  exact (Set.Finite.isClosed_biUnion hS fun t _ => t.2).closure_eq
+  exact (Set.Finite.isClosed_biUnion hS fun t _ => t.isClosed').closure_eq
 
 end TopologicalSpace.Closeds
 
@@ -93,7 +93,7 @@ lemma isClosed_biUnion_ne {T : Finset (Closeds X)} {Ycl : Closeds X} :
   refine Set.Finite.isClosed_biUnion T.finite_toSet fun s _ => ?_
   by_cases h : s = Ycl
   · simp [h]
-  · convert s.2 using 1
+  · convert s.isClosed' using 1
     simp [h]
 
 /-- If `Y ⊆ closure Eᶜ` is irreducible, `D` is closed, `closure Eᶜ ⊆ Y ∪ D` and `Y ⊄ D`, then
@@ -137,7 +137,7 @@ lemma isOpen_of_inter_irreducible_closed [NoetherianSpace X] (E : Set X)
   have hEY : (E ∩ (Ycl : Set X)).Nonempty := ⟨x, hxE, hxY⟩
   exact not_exists_isOpen_inter_subset_of_subset_closure_compl hY_irr hY_sub_C
     isClosed_biUnion_ne (subset_union_biUnion_ne_of_subset_biUnion hTcover)
-    (hTirredundant Ycl hYmem) ((H _ Ycl.2 hY_irr).resolve_left hEY.ne_empty)
+    (hTirredundant Ycl hYmem) ((H _ Ycl.isClosed' hY_irr).resolve_left hEY.ne_empty)
 
 /-- **Stacks 0541.** A subset `E` of a Noetherian topological space is open if and only if, for
 every irreducible closed subset `Y`, the intersection `E ∩ Y` is empty or contains a nonempty

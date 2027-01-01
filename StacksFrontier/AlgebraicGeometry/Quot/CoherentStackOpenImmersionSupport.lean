@@ -90,8 +90,9 @@ theorem isSeparated_projection (hsep : IsSeparated B S hS D.f.hom) (T : SchemesO
 
 /-- The map on points of a composite of morphisms of algebraic spaces, for a given composite. -/
 private theorem pointsMap_hom_comp_apply {X Y Z : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y ⟶ Z}
-    {k : X ⟶ Z} (hfg : f ≫ g = k) (w : points B S hS X.1) :
-    pointsMap B S hS Y.1 g.hom (pointsMap B S hS X.1 f.hom w) = pointsMap B S hS X.1 k.hom w := by
+    {k : X ⟶ Z} (hfg : f ≫ g = k) (w : points B S hS X.obj) :
+    pointsMap B S hS Y.obj g.hom (pointsMap B S hS X.obj f.hom
+        w) = pointsMap B S hS X.obj k.hom w := by
   subst hfg
   exact (pointsMap_comp_apply B S hS _ _ w).symm
 
@@ -102,20 +103,20 @@ whose support is closed and proper over `T`, and `Y ⟶ B` separated, the suppor
 contained in the image of `|X_T|`. -/
 theorem supportOfSheaf_modulePushforward_subset_range (hπ : π ≫ D.f = bX)
     (hsep : IsSeparated B S hS D.f.hom) (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (baseChangeSpace bX T).1 (baseChangeSpace bX T).2)
+    (F : Modules.{u, u} B S hS (baseChangeSpace bX T).obj (baseChangeSpace bX T).property)
     (hpX : IsLocallyOfFiniteType B S hS (baseChangeInclusion bX T).hom)
     (hpY : IsLocallyOfFiniteType B S hS (D.projection T).hom)
-    (hU : IsClosed (supportOfSheaf B S hS (baseChangeSpace bX T).1
+    (hU : IsClosed (supportOfSheaf B S hS (baseChangeSpace bX T).obj
       ((SheafOfModules.toSheaf _).obj F)))
-    (hproper : IsProperOver B S hS (baseChangeSpace bX T).2
-      ((schemeSpaceFunctor B S hS).obj T.left).2 (baseChangeInclusion bX T).hom hpX
-      (supportOfSheaf B S hS (baseChangeSpace bX T).1 ((SheafOfModules.toSheaf _).obj F)) hU) :
-    supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj
+    (hproper : IsProperOver B S hS (baseChangeSpace bX T).property
+      ((schemeSpaceFunctor B S hS).obj T.left).property (baseChangeInclusion bX T).hom hpX
+      (supportOfSheaf B S hS (baseChangeSpace bX T).obj ((SheafOfModules.toSheaf _).obj F)) hU) :
+    supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj
         ((modulePushforward B S hS (baseChangeOfMap D hπ T)).obj F)) ⊆
-      Set.range (pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeOfMap D hπ T).hom) :=
+      Set.range (pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeOfMap D hπ T).hom) :=
   supportOfSheaf_modulePushforward_subset_range_of_isClosed_image B S hS _ F
-    (isClosed_image_of_isProperOver B S hS (baseChangeSpace bX T).2 (D.space T).2
-      ((schemeSpaceFunctor B S hS).obj T.left).2 (baseChangeOfMap D hπ T).hom
+    (isClosed_image_of_isProperOver B S hS (baseChangeSpace bX T).property (D.space T).property
+      ((schemeSpaceFunctor B S hS).obj T.left).property (baseChangeOfMap D hπ T).hom
       (baseChangeInclusion bX T).hom (D.projection T).hom
       (congrArg (fun m => m.hom) (baseChangeOfMap_comp_inclusion D hπ T))
       hpX hpY (isSeparated_projection D hsep T) _ hU hproper)
@@ -125,14 +126,14 @@ theorem supportOfSheaf_modulePushforward_subset_range (hπ : π ≫ D.f = bX)
 section Restriction
 
 variable (hπ : π ≫ D.f = bX) (hopen : IsOpenImmersion B S hS π.hom) (T : SchemesOver D.Y)
-  (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+  (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
 
 include hopen in
 /-- **The restriction of a module flat over `T` is flat over `T`**, the open immersion `π_T`
 being flat. -/
 theorem isFlatOver_modulePullback_baseChangeOfMap [G.IsQuasicoherentOnSite]
-    (hflat : IsFlatOver B S hS (D.space T).2 (D.projection T).hom G) :
-    IsFlatOver B S hS (baseChangeSpace bX T).2 (baseChangeInclusion bX T).hom
+    (hflat : IsFlatOver B S hS (D.space T).property (D.projection T).hom G) :
+    IsFlatOver B S hS (baseChangeSpace bX T).property (baseChangeInclusion bX T).hom
       ((modulePullback B S hS (baseChangeOfMap D hπ T)).obj G) := by
   have : ((modulePullback B S hS (baseChangeOfMap D hπ T)).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ G inferInstance
@@ -148,10 +149,10 @@ theorem isFlatOver_modulePullback_baseChangeOfMap [G.IsQuasicoherentOnSite]
 quasi-coherent module of finite type. -/
 theorem supportOfSheaf_modulePullback_baseChangeOfMap [G.IsQuasicoherentOnSite]
     [SheafOfModules.IsFiniteTypeOnSite G] :
-    supportOfSheaf B S hS (baseChangeSpace bX T).1 ((SheafOfModules.toSheaf _).obj
+    supportOfSheaf B S hS (baseChangeSpace bX T).obj ((SheafOfModules.toSheaf _).obj
         ((modulePullback B S hS (baseChangeOfMap D hπ T)).obj G)) =
-      pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeOfMap D hπ T).hom ⁻¹'
-        supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G) :=
+      pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeOfMap D hπ T).hom ⁻¹'
+        supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G) :=
   supportOfSheaf_modulePullback_eq B S hS _ G inferInstance inferInstance
 
 include hopen in
@@ -162,32 +163,36 @@ theorem isProperOver_supportOfSheaf_modulePullback_baseChangeOfMap [G.IsQuasicoh
     [SheafOfModules.IsFiniteTypeOnSite G]
     (hpY : IsLocallyOfFiniteType B S hS (D.projection T).hom)
     (hpX : IsLocallyOfFiniteType B S hS (baseChangeInclusion bX T).hom)
-    (hU : IsClosed (supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G)))
-    (hproper : IsProperOver B S hS (D.space T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+    (hU : IsClosed (supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G)))
+    (hproper : IsProperOver B S hS (D.space T).property
+        ((schemeSpaceFunctor B S hS).obj T.left).property
       (D.projection T).hom hpY
-      (supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G)) hU)
-    (hsupp : supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G) ⊆
-      Set.range (pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeOfMap D hπ T).hom))
-    (hU' : IsClosed (supportOfSheaf B S hS (baseChangeSpace bX T).1
+      (supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G)) hU)
+    (hsupp : supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G) ⊆
+      Set.range (pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeOfMap D hπ T).hom))
+    (hU' : IsClosed (supportOfSheaf B S hS (baseChangeSpace bX T).obj
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS (baseChangeOfMap D hπ T)).obj G)))) :
-    IsProperOver B S hS (baseChangeSpace bX T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+    IsProperOver B S hS (baseChangeSpace bX T).property ((schemeSpaceFunctor B S hS).obj
+        T.left).property
       (baseChangeInclusion bX T).hom hpX
-      (supportOfSheaf B S hS (baseChangeSpace bX T).1 ((SheafOfModules.toSheaf _).obj
+      (supportOfSheaf B S hS (baseChangeSpace bX T).obj ((SheafOfModules.toSheaf _).obj
         ((modulePullback B S hS (baseChangeOfMap D hπ T)).obj G))) hU' := by
   have hcomp : (baseChangeOfMap D hπ T).hom ≫ (D.projection T).hom =
       (baseChangeInclusion bX T).hom :=
     congrArg (fun m => m.hom) (baseChangeOfMap_comp_inclusion D hπ T)
-  have key := isProperOver_preimage_of_isOpenImmersion B S hS (baseChangeSpace bX T).2
-    (D.space T).2 ((schemeSpaceFunctor B S hS).obj T.left).2 (baseChangeOfMap D hπ T).hom
+  have key := isProperOver_preimage_of_isOpenImmersion B S hS (baseChangeSpace bX T).property
+    (D.space T).property ((schemeSpaceFunctor B S hS).obj T.left).property (baseChangeOfMap D
+        hπ T).hom
     (D.projection T).hom (isOpenImmersion_baseChangeOfMap D hπ hopen T) (hcomp ▸ hpX) hpY _ hU
     hsupp hproper
-  have transport : ∀ (q : (baseChangeSpace bX T).1 ⟶ ((schemeSpaceFunctor B S hS).obj T.left).1)
+  have transport : ∀ (q : (baseChangeSpace bX T).obj ⟶ ((schemeSpaceFunctor B S hS).obj T.left).obj)
       (hq : IsLocallyOfFiniteType B S hS q)
-      (Z : Set (points B S hS (baseChangeSpace bX T).1)) (hZ : IsClosed Z),
+      (Z : Set (points B S hS (baseChangeSpace bX T).obj)) (hZ : IsClosed Z),
       q = (baseChangeOfMap D hπ T).hom ≫ (D.projection T).hom →
-      Z = pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeOfMap D hπ T).hom ⁻¹'
-        supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G) →
-      IsProperOver B S hS (baseChangeSpace bX T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+      Z = pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeOfMap D hπ T).hom ⁻¹'
+        supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G) →
+      IsProperOver B S hS (baseChangeSpace bX T).property ((schemeSpaceFunctor B S hS).obj
+          T.left).property
         q hq Z hZ := by
     rintro _ _ _ _ rfl rfl
     exact key
@@ -198,9 +203,9 @@ include hopen in
 /-- **A module supported in `X_T` is the direct image of its restriction.**  If the support of
 `G` is closed and contained in `|X_T|`, the unit `G ⟶ π_{T,*}π_T^*G` is an isomorphism. -/
 theorem isIso_unit_baseChangeOfMap
-    (hU : IsClosed (supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G)))
-    (hsupp : supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G) ⊆
-      Set.range (pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeOfMap D hπ T).hom)) :
+    (hU : IsClosed (supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G)))
+    (hsupp : supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G) ⊆
+      Set.range (pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeOfMap D hπ T).hom)) :
     IsIso ((modulePullbackAdjunction B S hS (baseChangeOfMap D hπ T)).unit.app G) :=
   isIso_modulePullbackAdjunction_unit_of_supportOfSheaf_subset B S hS _
     (isOpenImmersion_baseChangeOfMap D hπ hopen T) G hU hsupp
@@ -223,17 +228,17 @@ theorem baseChangeOfMap_comp_relativeMap (hπ : π ≫ D.f = bX) {T' T : Schemes
 /-- **The locus `{t ∈ |T| : Supp(G) ∩ |Y_t| ⊆ |X_t|}`**: the points of `T` above which every point
 of the support of the `𝒪_{Y_T}`-module `G` lies in `|X_T|`. -/
 def supportLocus (hπ : π ≫ D.f = bX) (T : SchemesOver D.Y)
-    (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
-    Set (points B S hS ((schemeSpaceFunctor B S hS).obj T.left).1) :=
-  {t | ∀ y ∈ supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G),
-    pointsMap B S hS (D.space T).1 (D.projection T).hom y = t →
-      y ∈ Set.range (pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeOfMap D hπ T).hom)}
+    (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
+    Set (points B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj) :=
+  {t | ∀ y ∈ supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G),
+    pointsMap B S hS (D.space T).obj (D.projection T).hom y = t →
+      y ∈ Set.range (pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeOfMap D hπ T).hom)}
 
 /-- The locus is the whole of `|T|` when the support lies in `|X_T|`. -/
 theorem supportLocus_eq_univ (hπ : π ≫ D.f = bX) (T : SchemesOver D.Y)
-    (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
-    (hsupp : supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G) ⊆
-      Set.range (pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeOfMap D hπ T).hom)) :
+    (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (hsupp : supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G) ⊆
+      Set.range (pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeOfMap D hπ T).hom)) :
     supportLocus D hπ T G = Set.univ :=
   Set.eq_univ_of_forall fun _ _ hy _ ↦ hsupp hy
 
@@ -252,7 +257,8 @@ theorem range_pointsMap_ι_supportFactorizationLocus (hπ : π ≫ D.f = bX)
       rwa [range_pointsMap_ι_reducedClosedSubspace]
     exact h z (by rwa [pointsMap_comp])
   · intro h z hz
-    exact h _ ((range_pointsMap_ι_reducedClosedSubspace B S hS (D.space A.T).1 (D.space A.T).2 _
+    exact h _ ((range_pointsMap_ι_reducedClosedSubspace B S hS (D.space A.T).obj
+        (D.space A.T).property _
       hU).subset ⟨z, rfl⟩) (by rwa [pointsMap_comp] at hz)
 
 /-- **The locus is open** (the hint of Stacks 0DNA): it is the set of points of an open
@@ -269,16 +275,16 @@ lies in `|X_{T'}|`: `X_{T'}` is the fibre product of `Y_{T'}` and `X` over `Y`, 
 applies. -/
 theorem preimage_range_baseChangeOfMap_subset (hπ : π ≫ D.f = bX) {T' T : SchemesOver D.Y}
     (h : T' ⟶ T) :
-    pointsMap B S hS (D.space T').1 (D.relativeMap h).hom ⁻¹'
-        Set.range (pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeOfMap D hπ T).hom) ⊆
-      Set.range (pointsMap B S hS (baseChangeSpace bX T').1 (baseChangeOfMap D hπ T').hom) := by
+    pointsMap B S hS (D.space T').obj (D.relativeMap h).hom ⁻¹'
+        Set.range (pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeOfMap D hπ T).hom) ⊆
+      Set.range (pointsMap B S hS (baseChangeSpace bX T').obj (baseChangeOfMap D hπ T').hom) := by
   rintro w ⟨x₀, hx₀⟩
-  have hpt : pointsMap B S hS (D.space T').1 (baseChangeProjection D.f T').hom w =
-      pointsMap B S hS X.1 π.hom
-        (pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeProjection bX T).hom x₀) := by
-    have e1 : pointsMap B S hS (D.space T').1 (baseChangeProjection D.f T').hom w =
-        pointsMap B S hS (D.space T).1 (baseChangeProjection D.f T).hom
-          (pointsMap B S hS (D.space T').1 (D.relativeMap h).hom w) := by
+  have hpt : pointsMap B S hS (D.space T').obj (baseChangeProjection D.f T').hom w =
+      pointsMap B S hS X.obj π.hom
+        (pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeProjection bX T).hom x₀) := by
+    have e1 : pointsMap B S hS (D.space T').obj (baseChangeProjection D.f T').hom w =
+        pointsMap B S hS (D.space T).obj (baseChangeProjection D.f T).hom
+          (pointsMap B S hS (D.space T').obj (D.relativeMap h).hom w) := by
       rw [pointsMap_hom_comp_apply (baseChangeMap_comp_projection D.f h)]
     rw [e1, ← hx₀, pointsMap_hom_comp_apply (baseChangeOfMap_comp_projection D hπ T)]
     exact (pointsMap_hom_comp_apply rfl x₀).symm
@@ -291,33 +297,33 @@ theorem preimage_range_baseChangeOfMap_subset (hπ : π ≫ D.f = bX) {T' T : Sc
 the locus of `G` exactly when the inverse image under `Y_h : Y_{T'} ⟶ Y_T` of the support of `G`
 lies in `|X_{T'}|`. -/
 theorem range_subset_supportLocus_iff (hπ : π ≫ D.f = bX) {T' T : SchemesOver D.Y}
-    (h : T' ⟶ T) (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
-    Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).1
+    (h : T' ⟶ T) (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
+    Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).obj
         ((schemeSpaceFunctor B S hS).map h.left).hom) ⊆ supportLocus D hπ T G ↔
-      pointsMap B S hS (D.space T').1 (D.relativeMap h).hom ⁻¹'
-          supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G) ⊆
-        Set.range (pointsMap B S hS (baseChangeSpace bX T').1
+      pointsMap B S hS (D.space T').obj (D.relativeMap h).hom ⁻¹'
+          supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G) ⊆
+        Set.range (pointsMap B S hS (baseChangeSpace bX T').obj
           (baseChangeOfMap D hπ T').hom) := by
-  have hproj : ∀ w, pointsMap B S hS (D.space T).1 (D.projection T).hom
-      (pointsMap B S hS (D.space T').1 (D.relativeMap h).hom w) =
+  have hproj : ∀ w, pointsMap B S hS (D.space T).obj (D.projection T).hom
+      (pointsMap B S hS (D.space T').obj (D.relativeMap h).hom w) =
         pointsMap B S hS _ ((schemeSpaceFunctor B S hS).map h.left).hom
-          (pointsMap B S hS (D.space T').1 (D.projection T').hom w) := by
+          (pointsMap B S hS (D.space T').obj (D.projection T').hom w) := by
     intro w
     rw [pointsMap_hom_comp_apply (f := D.projection T')
       (g := (schemeSpaceFunctor B S hS).map h.left) rfl]
     exact pointsMap_hom_comp_apply (f := D.relativeMap h) (g := D.projection T)
       (baseChangeMap_comp_inclusion D.f h) w
-  have hcompat : ∀ x, pointsMap B S hS (D.space T').1 (D.relativeMap h).hom
-      (pointsMap B S hS (baseChangeSpace bX T').1 (baseChangeOfMap D hπ T').hom x) =
-        pointsMap B S hS (baseChangeSpace bX T).1 (baseChangeOfMap D hπ T).hom
-          (pointsMap B S hS (baseChangeSpace bX T').1 (baseChangeMap bX h).hom x) := by
+  have hcompat : ∀ x, pointsMap B S hS (D.space T').obj (D.relativeMap h).hom
+      (pointsMap B S hS (baseChangeSpace bX T').obj (baseChangeOfMap D hπ T').hom x) =
+        pointsMap B S hS (baseChangeSpace bX T).obj (baseChangeOfMap D hπ T).hom
+          (pointsMap B S hS (baseChangeSpace bX T').obj (baseChangeMap bX h).hom x) := by
     intro x
     rw [pointsMap_hom_comp_apply (baseChangeOfMap_comp_relativeMap D hπ h),
       pointsMap_hom_comp_apply rfl]
   constructor
   · intro hsub w hw
     exact preimage_range_baseChangeOfMap_subset D hπ h
-      (hsub ⟨pointsMap B S hS (D.space T').1 (D.projection T').hom w, rfl⟩ _ hw (hproj w))
+      (hsub ⟨pointsMap B S hS (D.space T').obj (D.projection T').hom w, rfl⟩ _ hw (hproj w))
   · rintro hsub _ ⟨t', rfl⟩ y hy hyt
     obtain ⟨w, hw, hwt⟩ :=
       exists_point_of_isPullback B S hS (isPullback_baseChangeMap D.f h) y t' hyt

@@ -114,7 +114,7 @@ def chartToProj : U.toScheme ⟶ Proj 𝒜 :=
 theorem chartToProj_base_mem (x : U.toScheme) :
     (R.chartToProj hd).base x ∈ Proj.basicOpen 𝒜 f := by
   rw [← R.chart_ι hd]
-  exact ((R.chart hd).base x).2
+  exact ((R.chart hd).base x).property
 
 /-- **The effect of the chart morphism on global sections is the given ring map.** Composed with
 the canonical isomorphism `Γ(Spec A_{(f)}, ⊤) ≅ A_{(f)}` and with the identification of

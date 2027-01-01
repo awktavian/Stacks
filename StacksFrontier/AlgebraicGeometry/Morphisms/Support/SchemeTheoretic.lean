@@ -73,17 +73,18 @@ variable {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
 /-- **The annihilator of the sections of a finite type quasi-coherent module localizes.** The
 extension of `Ann_{Γ(X, U)} Γ(F, U)` along restriction to a principal open `D(f)` of an affine
 open `U` is `Ann_{Γ(X, D(f))} Γ(F, D(f))`. -/
-theorem map_annihilator_sections_basicOpen (U : X.affineOpens) (f : Γ(X, U.1)) :
-    (Module.annihilator Γ(X, U.1) Γ(F, U.1)).map
+theorem map_annihilator_sections_basicOpen (U : X.affineOpens) (f : Γ(X, U.val)) :
+    (Module.annihilator Γ(X, U.val) Γ(F, U.val)).map
         (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
       Module.annihilator Γ(X, X.basicOpen f) Γ(F, X.basicOpen f) := by
-  have hfin : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_sections_on_affine F U.1 U.2
-  have hring : IsLocalization.Away f Γ(X, X.basicOpen f) := U.2.isLocalization_basicOpen f
+  have hfin : Module.Finite Γ(X, U.val) Γ(F,
+      U.val) := moduleFinite_sections_on_affine F U.val U.property
+  have hring : IsLocalization.Away f Γ(X, X.basicOpen f) := U.property.isLocalization_basicOpen f
   let := moduleOfLE F (X.basicOpen_le f)
-  have htower : IsScalarTower Γ(X, U.1) Γ(X, X.basicOpen f) Γ(F, X.basicOpen f) :=
+  have htower : IsScalarTower Γ(X, U.val) Γ(X, X.basicOpen f) Γ(F, X.basicOpen f) :=
     IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   have hmod : IsLocalizedModule.Away f (restrictₗ F (X.basicOpen_le f)) :=
-    isLocalizedModule_restrictₗ F U.2 f rfl (X.basicOpen_le f)
+    isLocalizedModule_restrictₗ F U.property f rfl (X.basicOpen_le f)
   exact map_annihilator_of_isLocalizedModule (Submonoid.powers f)
     (restrictₗ F (X.basicOpen_le f))
 
@@ -92,7 +93,7 @@ its component at an affine open `U` is the annihilator of the `Γ(X, U)`-module 
 closed subscheme it cuts out is the smallest one from which `F` is a direct image. -/
 @[stacks 05JU "the closed subscheme", stacks 05JV "the scheme-theoretic support"]
 def schemeTheoreticSupport : X.IdealSheafData where
-  ideal U := Module.annihilator Γ(X, U.1) Γ(F, U.1)
+  ideal U := Module.annihilator Γ(X, U.val) Γ(F, U.val)
   map_ideal_basicOpen U f := map_annihilator_sections_basicOpen F U f
 
 /-- On an affine open `U = Spec A` the scheme-theoretic support of `F` is cut out by the
@@ -100,16 +101,16 @@ annihilator of the `A`-module `Γ(F, U)`; equivalently, if `F|_U` is `M~` then t
 scheme-theoretic support meets `U` in `Spec (A / Ann_A M)`. -/
 @[stacks 05JU "part (1): affine annihilator formula"]
 theorem schemeTheoreticSupport_ideal (U : X.affineOpens) :
-    (schemeTheoreticSupport F).ideal U = Module.annihilator Γ(X, U.1) Γ(F, U.1) :=
+    (schemeTheoreticSupport F).ideal U = Module.annihilator Γ(X, U.val) Γ(F, U.val) :=
   rfl
 
 /-! ### `F` is a direct image from its scheme-theoretic support -/
 
 /-- A function on an affine open that vanishes on the scheme-theoretic support of `F`
 annihilates the sections of `F` there. -/
-private theorem mem_annihilator_of_subschemeι_app_eq_zero (V : X.affineOpens) (a : Γ(X, V.1))
-    (ha : ((schemeTheoreticSupport F).subschemeι.app V.1).hom a = 0) :
-    a ∈ Module.annihilator Γ(X, V.1) Γ(F, V.1) := by
+private theorem mem_annihilator_of_subschemeι_app_eq_zero (V : X.affineOpens) (a : Γ(X, V.val))
+    (ha : ((schemeTheoreticSupport F).subschemeι.app V.val).hom a = 0) :
+    a ∈ Module.annihilator Γ(X, V.val) Γ(F, V.val) := by
   rw [← schemeTheoreticSupport_ideal F V, ← (schemeTheoreticSupport F).ker_subschemeι_app V]
   exact RingHom.mem_ker.mpr ha
 
@@ -121,7 +122,7 @@ theorem smul_eq_zero_of_subschemeι_app_eq_zero (U : X.Opens) (a : Γ(X, U))
   let i := (schemeTheoreticSupport F).subschemeι
   refine TopCat.Presheaf.IsSheaf.section_ext (U := op U) F.isSheaf fun x hx ↦ ?_
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   refine ⟨V, hVU, hxV, ?_⟩
   have hpre : i ⁻¹ᵁ V ≤ i ⁻¹ᵁ U := fun z hz ↦ hVU hz
   have hzero : i.appLE V (i ⁻¹ᵁ V) le_rfl (X.presheaf.map (homOfLE hVU).op a) = 0 := by
@@ -194,7 +195,7 @@ theorem schemeTheoreticSupport_isSmallest (J : X.IdealSheafData)
     (Stacks.ClosedImmersion.pushforward_essImage_iff J.subschemeι F).mp ⟨G, ⟨e⟩⟩
   refine Scheme.IdealSheafData.le_def.mpr fun U a ha ↦ ?_
   rw [schemeTheoreticSupport_ideal F U]
-  refine Module.mem_annihilator.mpr fun m ↦ hkill U.1 a ?_ m
+  refine Module.mem_annihilator.mpr fun m ↦ hkill U.val a ?_ m
   exact RingHom.mem_ker.mp (by rwa [J.ker_subschemeι_app U])
 
 /-- A descent of `F` to its scheme-theoretic support is unique up to a unique isomorphism
@@ -234,15 +235,16 @@ theorem module_on_schemeTheoreticSupport_isQuasicoherent
 
 /-- On an affine open, the zero locus of the annihilator of the sections of `F` is the support
 of the module of sections. -/
-lemma mem_zeroLocus_annihilator_iff (U : X.affineOpens) {x : X} (hxU : x ∈ U.1) :
-    x ∈ X.zeroLocus (U := U.1) (Module.annihilator Γ(X, U.1) Γ(F, U.1)) ↔
-      U.2.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.1) Γ(F, U.1) := by
-  have hfin : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_sections_on_affine F U.1 U.2
-  have hpoint : U.2.fromSpec (U.2.primeIdealOf ⟨x, hxU⟩) = x :=
-    U.2.fromSpec_primeIdealOf ⟨x, hxU⟩
-  set p := U.2.primeIdealOf ⟨x, hxU⟩
-  have hbasic (s : Γ(X, U.1)) : x ∈ X.basicOpen s ↔ p ∈ PrimeSpectrum.basicOpen s := by
-    rw [← hpoint, ← U.2.fromSpec_preimage_basicOpen s]
+lemma mem_zeroLocus_annihilator_iff (U : X.affineOpens) {x : X} (hxU : x ∈ U.val) :
+    x ∈ X.zeroLocus (U := U.val) (Module.annihilator Γ(X, U.val) Γ(F, U.val)) ↔
+      U.property.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.val) Γ(F, U.val) := by
+  have hfin : Module.Finite Γ(X, U.val) Γ(F,
+      U.val) := moduleFinite_sections_on_affine F U.val U.property
+  have hpoint : U.property.fromSpec (U.property.primeIdealOf ⟨x, hxU⟩) = x :=
+    U.property.fromSpec_primeIdealOf ⟨x, hxU⟩
+  set p := U.property.primeIdealOf ⟨x, hxU⟩
+  have hbasic (s : Γ(X, U.val)) : x ∈ X.basicOpen s ↔ p ∈ PrimeSpectrum.basicOpen s := by
+    rw [← hpoint, ← U.property.fromSpec_preimage_basicOpen s]
     rfl
   rw [Scheme.mem_zeroLocus_iff, Module.support_eq_zeroLocus, PrimeSpectrum.mem_zeroLocus]
   simp only [SetLike.mem_coe, Set.subset_def]

@@ -80,15 +80,15 @@ theorem curvesProjection_isHomLift_iff {U V : BigFppfOver B integerBase hZ} (a :
 @[simps]
 def curvesOverFiberToFiber (U : BigFppfOver B integerBase hZ) :
     (curvesProjectionOver B hZ).Fiber U ⥤ (curvesProjection B hZ).Fiber U.left where
-  obj x := ⟨x.1, congrArg Comma.left x.2⟩
-  map φ := ⟨φ.1, (curvesProjection_isHomLift_iff B hZ (𝟙 U) φ.1).2 φ.2⟩
+  obj x := ⟨x.val, congrArg Comma.left x.property⟩
+  map φ := ⟨φ.val, (curvesProjection_isHomLift_iff B hZ (𝟙 U) φ.val).2 φ.property⟩
 
 /-- The inverse of `AlgebraicGeometry.curvesOverFiberToFiber`, again the identity on families. -/
 @[simps]
 def curvesFiberToOverFiber (U : BigFppfOver B integerBase hZ) :
     (curvesProjection B hZ).Fiber U.left ⥤ (curvesProjectionOver B hZ).Fiber U where
-  obj x := ⟨x.1, bigFppfOver_integerBase_ext B hZ x.2⟩
-  map φ := ⟨φ.1, (curvesProjection_isHomLift_iff B hZ (𝟙 U) φ.1).1 φ.2⟩
+  obj x := ⟨x.val, bigFppfOver_integerBase_ext B hZ x.property⟩
+  map φ := ⟨φ.val, (curvesProjection_isHomLift_iff B hZ (𝟙 U) φ.val).1 φ.property⟩
 
 /-- The two descriptions of the fibre of the stack of curves are equivalent, by functors which
 are the identity on families and on their morphisms. -/
@@ -128,7 +128,7 @@ def curvesCatPullbackToOver {X Y X' : BigFppfOver B integerBase hZ} {j : X ⟶ Y
     (curvesFiberToOverFiber B hZ X).mapIso x.iso⟩
   map φ := ⟨(curvesFiberToOverFiber B hZ Y).map φ.fst,
     (curvesFiberToOverFiber B hZ X').map φ.snd,
-    Fiber.hom_ext (congrArg (fun m => m.1) φ.w)⟩
+    Fiber.hom_ext (congrArg (fun m => m.val) φ.w)⟩
 
 /-- The functor `AlgebraicGeometry.curvesCatPullbackToOver` between the two-fibre products of
 fibres is an equivalence of categories. -/
@@ -136,11 +136,11 @@ instance {X Y X' : BigFppfOver B integerBase hZ} {j : X ⟶ Y} {i : X ⟶ X'}
     (Fj : CurveBaseChange B hZ j.left) (Fi : CurveBaseChange B hZ i.left) :
     (curvesCatPullbackToOver B hZ Fj Fi).IsEquivalence where
   faithful := ⟨fun {x y} {φ ψ} h => CategoricalPullback.hom_ext
-    (Fiber.hom_ext (congrArg (fun m => m.fst.1) h))
-    (Fiber.hom_ext (congrArg (fun m => m.snd.1) h))⟩
+    (Fiber.hom_ext (congrArg (fun m => m.fst.val) h))
+    (Fiber.hom_ext (congrArg (fun m => m.snd.val) h))⟩
   full := ⟨fun {x y} φ => ⟨⟨(curvesOverFiberToFiber B hZ Y).map φ.fst,
     (curvesOverFiberToFiber B hZ X').map φ.snd,
-    Fiber.hom_ext (congrArg (fun m => m.1) φ.w)⟩, rfl⟩⟩
+    Fiber.hom_ext (congrArg (fun m => m.val) φ.w)⟩, rfl⟩⟩
   essSurj := ⟨fun y => ⟨⟨(curvesOverFiberToFiber B hZ Y).obj y.fst,
     (curvesOverFiberToFiber B hZ X').obj y.snd, (curvesOverFiberToFiber B hZ X).mapIso y.iso⟩,
     ⟨CategoricalPullback.mkIso (Iso.refl _) (Iso.refl _) (by
@@ -157,7 +157,7 @@ private def curvesOverFiberIsoOfIso {V U : BigFppfOver B integerBase hZ}
       curvesOverFiberToFiber B hZ V ⋙ G ⋙ curvesFiberToOverFiber B hZ U :=
   NatIso.ofComponents (fun _ => (curvesFiberToOverFiber B hZ U).mapIso (α.app _))
     (fun φ => Fiber.hom_ext
-      (congrArg (fun m => m.1) (α.hom.naturality ((curvesOverFiberToFiber B hZ V).map φ))))
+      (congrArg (fun m => m.val) (α.hom.naturality ((curvesOverFiberToFiber B hZ V).map φ))))
 
 /-- **(RS) for the stack of curves, from the conclusion of Stacks 0D56.** If restriction of
 families of curves across every affine thickening pushout of schemes of the site is an
@@ -205,7 +205,7 @@ public theorem satisfiesRS_curves_of_curvePushoutEquivalence
     (fun s => D.overlapComparison_canonical (ιZ.obj s)) R
     (curvesOverFiberIsoOfIso B hZ D.restriction_toS)
     (curvesOverFiberIsoOfIso B hZ D.restriction_toT')
-    (fun s => Fiber.hom_ext (congrArg (fun m => m.1) (D.restriction_overlap (ιZ.obj s))))
+    (fun s => Fiber.hom_ext (congrArg (fun m => m.val) (D.restriction_overlap (ιZ.obj s))))
 
 /-- **(RS) for the stack of curves, given that étale charts lift across thickenings.** This is
 `AlgebraicGeometry.satisfiesRS_curves_of_curvePushoutEquivalence` applied to

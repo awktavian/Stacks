@@ -59,7 +59,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section RelativeSpecSection
 
-variable {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+variable {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
   (ε : A ⟶ unitAlgebra B S hS X)
 
 /-- The morphism of algebras `𝒜 ⟶ 𝒪_X ⟶ P_* 𝒪_P` given by `ε : 𝒜 ⟶ 𝒪_X`, into the direct image
@@ -80,23 +80,23 @@ theorem compPushforwardAlgebraMap_augmentationPushforwardAlgebraHom {P Q : Over 
 
 /-- The point of the relative spectrum over a point `x ∈ X(T)` given by `ε : 𝒜 ⟶ 𝒪_X`: the
 morphism of algebras `𝒜 ⟶ 𝒪_X ⟶ x_* 𝒪_T`. -/
-def relativeSpecSectionPoint (T : BigFppfOver B S hS) (x : X.1.obj (op T)) :
+def relativeSpecSectionPoint (T : BigFppfOver B S hS) (x : X.obj.obj (op T)) :
     RelativeSpecPoint B S hS A T :=
   ⟨x, augmentationPushforwardAlgebraHom B S hS A ε (specPointOver B S hS T x)⟩
 
 /-- The points `relativeSpecSectionPoint` are compatible with pullback along `g : T' ⟶ T`: the
 pullback of the point over `x` is the point over the restriction of `x` to `T'`. -/
 theorem relativeSpecSectionPoint_map {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
-    (x : X.1.obj (op T)) :
+    (x : X.obj.obj (op T)) :
     (relativeSpecSectionPoint B S hS A ε T x).map B S hS g =
-      relativeSpecSectionPoint B S hS A ε T' (X.1.map g.op x) := by
+      relativeSpecSectionPoint B S hS A ε T' (X.obj.map g.op x) := by
   rw [relativeSpecSectionPoint, RelativeSpecPoint.map_mk,
     compPushforwardAlgebraMap_augmentationPushforwardAlgebraHom]
   rfl
 
 /-- **The section of the relative spectrum `\underline{Spec}_X(𝒜) ⟶ X` given by a morphism of
 `𝒪_X`-algebras `ε : 𝒜 ⟶ 𝒪_X`.** -/
-def relativeSpecSection : X.1 ⟶ relativeSpecPoints B S hS A where
+def relativeSpecSection : X.obj ⟶ relativeSpecPoints B S hS A where
   app T := ↾fun x => (relativeSpecPointsEquiv B S hS A T.unop).symm
     (relativeSpecSectionPoint B S hS A ε T.unop x)
   naturality T T' g := by
@@ -105,7 +105,7 @@ def relativeSpecSection : X.1 ⟶ relativeSpecPoints B S hS A where
     apply (relativeSpecPointsEquiv B S hS A T'.unop).injective
     change relativeSpecPointsEquiv B S hS A T'.unop
         ((relativeSpecPointsEquiv B S hS A T'.unop).symm
-          (relativeSpecSectionPoint B S hS A ε T'.unop (X.1.map g x))) =
+          (relativeSpecSectionPoint B S hS A ε T'.unop (X.obj.map g x))) =
       relativeSpecPointsEquiv B S hS A T'.unop ((relativeSpecPoints B S hS A).map g.unop.op
         ((relativeSpecPointsEquiv B S hS A T.unop).symm
           (relativeSpecSectionPoint B S hS A ε T.unop x)))
@@ -116,7 +116,7 @@ def relativeSpecSection : X.1 ⟶ relativeSpecPoints B S hS A where
 /-- Under `relativeSpecPointsEquiv`, the section `relativeSpecSection` takes a point `x ∈ X(T)`
 to the point `relativeSpecSectionPoint` over `x`. -/
 theorem relativeSpecPointsEquiv_relativeSpecSection_app (T : BigFppfOver B S hS)
-    (x : X.1.obj (op T)) :
+    (x : X.obj.obj (op T)) :
     relativeSpecPointsEquiv B S hS A T ((relativeSpecSection B S hS A ε).app (op T) x) =
       relativeSpecSectionPoint B S hS A ε T x :=
   Equiv.apply_symm_apply _ _
@@ -124,9 +124,9 @@ theorem relativeSpecPointsEquiv_relativeSpecSection_app (T : BigFppfOver B S hS)
 /-- **A section of the relative spectrum is a section of its projection.** -/
 @[reassoc (attr := simp)]
 theorem relativeSpecSection_comp_π :
-    relativeSpecSection B S hS A ε ≫ relativeSpecPointsπ B S hS A = 𝟙 X.1 := by
+    relativeSpecSection B S hS A ε ≫ relativeSpecPointsπ B S hS A = 𝟙 X.obj := by
   ext T x
-  show (relativeSpecPointsEquiv B S hS A T.unop
+  change (relativeSpecPointsEquiv B S hS A T.unop
     ((relativeSpecSection B S hS A ε).app T x)).pt = x
   rw [relativeSpecPointsEquiv_relativeSpecSection_app]
   rfl
@@ -148,7 +148,7 @@ def vectorBundleAugmentation : symmetricAlgebraSheaf B S hS W F ⟶ unitAlgebra 
 
 /-- **The augmentation vanishes on `ℰ`**: it takes the value `0` on the image in `Sym(ℰ)` of a
 local section of `ℰ`. -/
-theorem vectorBundleAugmentation_ungradedIncl_gen (V : (SmallEtale B S hS W.1)ᵒᵖ)
+theorem vectorBundleAugmentation_ungradedIncl_gen (V : (SmallEtale B S hS W.obj)ᵒᵖ)
     (s : F.val.obj V) :
     ((vectorBundleAugmentation B S hS W F).right.hom.app V).hom
         ((symmetricAlgebra B S hS W F).ungradedIncl 1
@@ -180,15 +180,15 @@ affine and hence separated (Stacks 03KP, part (3)). -/
 theorem isClosedImmersion_vectorBundleZeroSection :
     IsClosedImmersion B S hS (vectorBundleZeroSection B S hS W F).hom :=
   isClosedImmersion_of_isSeparated_of_section B S hS (vectorBundleProjection B S hS W F).hom
-    (isSeparated_of_isAffineHom B S hS _ (vectorBundle B S hS W F).obj.left.2 W.2
+    (isSeparated_of_isAffineHom B S hS _ (vectorBundle B S hS W F).obj.left.property W.property
       (isAffineHom_vectorBundleProjection B S hS W F)) _
     (congrArg (fun f => f.hom) (vectorBundleZeroSection_comp_projection B S hS W F))
 
 /-- **The zero locus `o(W) ⊆ E`**, the image of the zero section, as a closed subspace of the
 vector bundle. -/
-def vectorBundleZeroLocus : ClosedSubspaces B S hS (vectorBundle B S hS W F).obj.left.1 :=
+def vectorBundleZeroLocus : ClosedSubspaces B S hS (vectorBundle B S hS W F).obj.left.obj :=
   ⟨Subfunctor.range (vectorBundleZeroSection B S hS W F).hom,
-    isClosedSubspace_range_of_isClosedImmersion B S hS _ W.2
+    isClosedSubspace_range_of_isClosedImmersion B S hS _ W.property
       (isClosedImmersion_vectorBundleZeroSection B S hS W F)⟩
 
 end AlgebraicGeometry.Space

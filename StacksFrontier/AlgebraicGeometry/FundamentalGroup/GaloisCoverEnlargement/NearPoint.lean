@@ -82,8 +82,8 @@ theorem exists_affineOpenNhds_finiteEtale_model_of_stalk [IsLocallyNoetherian X]
       Set.range (f ⁻¹ᵁ U).ι := by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Opens.range_ι]
-    have hx := x.2
-    change (D.map j.hom ≫ (f ⁻¹ᵁ W₁.opens).ι) x.1 ∈ f ⁻¹ᵁ U at hx
+    have hx := x.property
+    change (D.map j.hom ≫ (f ⁻¹ᵁ W₁.opens).ι) x.val ∈ f ⁻¹ᵁ U at hx
     rw [preimageAffineOpenNhdsDiagram_map_ι] at hx
     exact hx
   let κ (j : Over W₁) : (D.map j.hom ⁻¹ᵁ Ω₁).toScheme ⟶ (f ⁻¹ᵁ U).toScheme :=
@@ -174,10 +174,9 @@ theorem exists_affineOpenNhds_finiteEtale_model_of_stalk [IsLocallyNoetherian X]
   have h2 : κ kk = Dop.map (g ≫ e) ≫ κ j₀ := by
     apply (cancel_mono (f ⁻¹ᵁ U).ι).1
     exact (hκ kk).trans (hκ₀ _ _ _ _ (preimageAffineOpenNhdsDiagram_map_ι f s kk.hom) h1).symm
-
   refine ⟨kk.left, Ω, κ kk, (finiteEtaleBaseChange (D.map kk.hom)).obj F₁, ?_, hκ kk, ⟨?_⟩⟩
   · ext x
-    show (D.map kk.hom ≫ (f ⁻¹ᵁ W₁.opens).ι) x ∈ f ⁻¹ᵁ U ↔ _
+    change (D.map kk.hom ≫ (f ⁻¹ᵁ W₁.opens).ι) x ∈ f ⁻¹ᵁ U ↔ _
     rw [preimageAffineOpenNhdsDiagram_map_ι]
     rfl
   · exact (finiteEtaleBaseChangeComp Ω.ι (D.map kk.hom) _ h1).symm.app F₁ ≪≫
@@ -217,30 +216,30 @@ theorem exists_finiteEtale_extension_of_stalk [IsIntegral S] [IsLocallyNoetheria
       Nonempty (finiteEtaleBaseChange (FiniteEtaleGluing.part OU W').ι).FullyFaithful := by
     intro W'
     refine nonempty_fullyFaithful_finiteEtaleBaseChange_of_isNormal _ fun w ↦ ?_
-    obtain ⟨x', hx'w, hfx'⟩ := Flat.generalizingMap f (genericPoint_specializes (f w.1.1))
-    have hx'U' : x' ∈ f ⁻¹ᵁ U' := hx'w.mem_open (f ⁻¹ᵁ U').isOpen w.1.2
-    have h1 : (⟨x', hx'U'⟩ : X') ⤳ w.1 :=
+    obtain ⟨x', hx'w, hfx'⟩ := Flat.generalizingMap f (genericPoint_specializes (f w.val.val))
+    have hx'U' : x' ∈ f ⁻¹ᵁ U' := hx'w.mem_open (f ⁻¹ᵁ U').isOpen w.val.property
+    have h1 : (⟨x', hx'U'⟩ : X') ⤳ w.val :=
       (Topology.IsInducing.subtypeVal.specializes_iff).mp hx'w
-    have hx'W' : (⟨x', hx'U'⟩ : X') ∈ W' := h1.mem_open W'.isOpen w.2
+    have hx'W' : (⟨x', hx'U'⟩ : X') ∈ W' := h1.mem_open W'.isOpen w.property
     have h2 : (⟨⟨x', hx'U'⟩, hx'W'⟩ : W'.toScheme) ⤳ w :=
       (Topology.IsInducing.subtypeVal.specializes_iff).mp h1
     refine h2.mem_closed isClosed_closure (subset_closure ?_)
-    show f x' ∈ U
+    change f x' ∈ U
     rw [hfx']
     exact hη
   -- every point has a neighbourhood over which `E` extends
   have hloc : ∀ x : X', ∃ W' : X'.Opens, x ∈ W' ∧ Nonempty (FiniteEtaleGluing.Ext OU E W') := by
     intro x
-    rcases x.2 with hxU | hxW
+    rcases x.property with hxU | hxW
     · exact ⟨OU, hxU, ⟨FiniteEtaleGluing.Ext.self E⟩⟩
     refine ⟨OW, hxW, ⟨?_⟩⟩
     let ρ : OW.toScheme ⟶ (f ⁻¹ᵁ W.opens).toScheme := (f ⁻¹ᵁ U').ι ∣_ (f ⁻¹ᵁ W.opens)
     let P := FiniteEtaleGluing.part OU OW
     have hPΩ : P ≤ ρ ⁻¹ᵁ Ω := by
       intro v hv
-      show ρ v ∈ (Ω : Set (f ⁻¹ᵁ W.opens).toScheme)
+      change ρ v ∈ (Ω : Set (f ⁻¹ᵁ W.opens).toScheme)
       rw [hΩ]
-      show (ρ ≫ (f ⁻¹ᵁ W.opens).ι) v ∈ f ⁻¹ᵁ U
+      change (ρ ≫ (f ⁻¹ᵁ W.opens).ι) v ∈ f ⁻¹ᵁ U
       rw [morphismRestrict_ι]
       exact hv
     let τ : P.toScheme ⟶ Ω.toScheme := ρ.resLE Ω P hPΩ
@@ -284,9 +283,9 @@ theorem exists_finiteEtale_extension_of_stalk [IsIntegral S] [IsLocallyNoetheria
   have hj : Set.range j ⊆ Set.range OU.ι := by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Opens.range_ι]
-    show ((X.homOfLE _) ≫ (f ⁻¹ᵁ U').ι) x ∈ f ⁻¹ᵁ U
+    change ((X.homOfLE _) ≫ (f ⁻¹ᵁ U').ι) x ∈ f ⁻¹ᵁ U
     rw [Scheme.homOfLE_ι]
-    exact x.2
+    exact x.property
   let rinv : (f ⁻¹ᵁ U).toScheme ⟶ OU.toScheme := IsOpenImmersion.lift OU.ι j hj
   have hrinv : rinv ≫ OU.ι = j := IsOpenImmersion.lift_fac _ _ _
   have hrr : rinv ≫ r = 𝟙 _ := by

@@ -555,7 +555,7 @@ theorem homEquiv_inverseImageMap_comp_baseChangeSquareMap_f_negOne :
   refine (congrArg _ (conormalSheafMapOfSquare_toAssociatedModule.{u, u, u, u}
     (Opens.grothendieckTopology T') _ _ _ _ _ _ _ _ _ _ _)).trans ?_
   exact congrArg _ (congrArg _ (congrArg (Ideal.toCotangent _) (Subtype.ext (a1 := ⟨_, _⟩)
-    (a2 := ⟨_, _⟩) (congrArg (fun t => (t.hom.app U).hom x.1)
+    (a2 := ⟨_, _⟩) (congrArg (fun t => (t.hom.app U).hom x.val)
       (inverseImagePresentationHom_comp_freeAlgebraMapOfSquare_eq g R₁ B C A₀ b ι ρ hρ _ rfl)))))
 
 include hstr hρ in

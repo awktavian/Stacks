@@ -131,27 +131,27 @@ This is the finite-presentation mirror of
 `AlgebraicGeometry.Space.moduleFinite_sectionsTop_chartSchemeModule`. -/
 theorem finitePresentation_sectionsTop_chartSchemeModule
     (hM : M.IsQuasicoherentOnSite) (hfp : SheafOfModules.IsFinitePresentationOnSite M)
-    (V : SmallEtale B S hS X.1) (hV : IsAffine (chartScheme V)) :
+    (V : SmallEtale B S hS X.obj) (hV : IsAffine (chartScheme V)) :
     Module.FinitePresentation
       ((chartScheme V).ringCatSheaf.obj.obj (op (⊤ : (chartScheme V).Opens)))
       ((chartSchemeModule B S hS X M hM V).val.obj (op (⊤ : (chartScheme V).Opens))) := by
   let U := _root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
     (chartScheme V) (chartFppfObject B S hS X V).left.property ⊤
   have h0 := module_finitePresentation_sections_of_isFinitePresentationOnSite
-    (B := B) (S := S) (hS := hS) (F := X.1) (hF := X.2) M
+    (B := B) (S := S) (hS := hS) (F := X.obj) (hF := X.property) M
     hM hfp (openChartOfComparison B S hS X V ⊤)
     (isAffine_chartScheme_openChartOfComparison_top B S hS X V hV)
   have h1 := Stacks.SheafOfModules.finitePresentation_sections_pushforward
     (𝟙 ((structureRingSheaf B S hS X).over V)) M
-    ((SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor.obj
+    ((SmallEtale.chartLocalizationEquivalence B S hS X.obj V).functor.obj
       ((representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X V)).inverse.obj U))
     Function.bijective_id h0
   have h2 := @Stacks.SheafOfModules.finitePresentation_sections_pushforward
-    (SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))) inferInstance
+    (SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))) inferInstance
     (Over V) inferInstance
-    (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-    ((SmallEtale.topology B S hS X.1).over V)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor
+    (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+    ((SmallEtale.topology B S hS X.obj).over V)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj V).functor
     (chartStructureRingSheaf B S hS X V) ((structureRingSheaf B S hS X).over V)
     (isContinuous_chartLocalization_chartSpace B S hS X V)
     (𝟙 (chartStructureRingSheaf B S hS X V)) (M.over V)

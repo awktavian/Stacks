@@ -50,8 +50,10 @@ sections. -/
 theorem isGrothendieckAbelian : IsGrothendieckAbelian.{w} (Sheaf J (ModuleCat.{w} Λ)) := by
   have : UnivLE.{u, w} := UnivLE.trans.{u, max u v, w}
   have : UnivLE.{v, w} := UnivLE.trans.{v, max u v, w}
-  have : HasCoproducts.{v} (ModuleCat.{w} Λ) := fun J ↦ ModuleCat.hasColimitsOfShape Λ (Discrete J)
-  have : HasCoproducts.{u} (ModuleCat.{w} Λ) := fun J ↦ ModuleCat.hasColimitsOfShape Λ (Discrete J)
+  have : HasCoproducts.{v} (ModuleCat.{w} Λ) :=
+    ⟨fun J ↦ ModuleCat.hasColimitsOfShape Λ (Discrete J)⟩
+  have : HasCoproducts.{u} (ModuleCat.{w} Λ) :=
+    ⟨fun J ↦ ModuleCat.hasColimitsOfShape Λ (Discrete J)⟩
   exact (CategoryTheory.Sheaf.isGrothendieckAbelian_of_small J (ModuleCat.{w} Λ) :
     IsGrothendieckAbelian.{w} (Sheaf J (ModuleCat.{w} Λ)))
 

@@ -17,16 +17,16 @@ localization morphism together with a section of the pulled back sheaf.
 
 * `AlgebraicGeometry.RingedToposHom.TwoIso.inverseImageIso`: the isomorphism of inverse images
   conjugate to a 2-isomorphism of ringed topoi.
-* `AlgebraicGeometry.RingedTopos.localizationTwoIso`: the 2-isomorphism `a ≅ b` of morphisms into
-  a localization.
+* `AlgebraicGeometry.RingedSite.sheafLocalizationTwoIso`: the 2-isomorphism `a ≅ b` of morphisms
+  into a localization.
 
 ## Main results
 
 * `AlgebraicGeometry.RingedToposHom.TwoIso.inverseImageIso_fSharpInverseImage`: the conjugate of
   a 2-isomorphism is compatible with the inverse-image form of the structure maps.
-* `AlgebraicGeometry.RingedTopos.localizationEquivalence_map_tautologicalSection`: under the
+* `AlgebraicGeometry.RingedSite.localizationEquivalence_map_tautologicalSection`: under the
   identification of a localization with a slice topos, the tautological section is the diagonal.
-* `AlgebraicGeometry.RingedTopos.localizedToposMorphism_map_tautologicalSection`: the localized
+* `AlgebraicGeometry.RingedSite.localizedToposMorphism_map_tautologicalSection`: the localized
   morphism of Stacks 04IF preserves the tautological section.
 * `AlgebraicGeometry.RingedToposHom.relocalized_map_tautologicalSection`: the morphism of
   Stacks 04J8 pulls the tautological section of `G` back to `s`.
@@ -41,7 +41,7 @@ namespace AlgebraicGeometry.RingedToposHom.TwoIso
 
 universe v₁ u₁ w₁ v₂ u₂ w₂ v₃ u₃ w₃ v₄ u₄ w₄
 
-variable {A : RingedTopos.{v₁, u₁, w₁}} {B : RingedTopos.{v₂, u₂, w₂}}
+variable {A : RingedSite.{u₁, v₁, w₁}} {B : RingedSite.{u₂, v₂, w₂}}
   [A.J.HasSheafCompose (forget RingCat.{w₁})]
   [B.J.HasSheafCompose (forget RingCat.{w₂})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -94,7 +94,7 @@ theorem inverseImageIso_symm {p q : RingedToposHom A B} (s : TwoIso p q) :
 
 section Whiskering
 
-variable {C : RingedTopos.{v₃, u₃, w₃}} {D : RingedTopos.{v₄, u₄, w₄}}
+variable {C : RingedSite.{u₃, v₃, w₃}} {D : RingedSite.{u₄, v₄, w₄}}
   [C.J.HasSheafCompose (forget RingCat.{w₃})]
   [D.J.HasSheafCompose (forget RingCat.{w₄})]
   [C.J.HasSheafCompose (forget₂ CommRingCat.{w₃} RingCat.{w₃})]
@@ -200,32 +200,32 @@ theorem over_map_diagonal :
 
 end MorphismOfTopoi
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 open RingedToposHom
 
 universe v u w
 
-variable {X : RingedTopos.{v, u, v}} [EssentiallySmall.{v} X.C] {G : X.Topos}
-  {W : RingedTopos.{v, w, v}}
+variable {X : RingedSite.{u, v, v}} [EssentiallySmall.{v} X.C] {G : X.Topos}
+  {W : RingedSite.{w, v, v}}
 
 /-- The tautological section `τ : * ⟶ j⁻¹G` of the localization of `X` at `G`, as a morphism in
 the localized topos. Its value at `(U, s)` is `s`. -/
-noncomputable abbrev tautologicalSection (X : RingedTopos.{v, u, v}) [EssentiallySmall.{v} X.C]
+noncomputable abbrev tautologicalSection (X : RingedSite.{u, v, v}) [EssentiallySmall.{v} X.C]
     (G : X.Topos) :
     CategoryTheory.Stacks.Topos.Localized.terminalFiber X.J G ⟶
-      (X.localizationMorphism G).toToposHom.inverseImage.obj G :=
+      (X.sheafLocalizationMorphism G).toToposHom.inverseImage.obj G :=
   CategoryTheory.Stacks.Topos.Localized.tautologicalSection X.J G
 
 /-- The tautological section's source is terminal. -/
-noncomputable abbrev isTerminalTautologicalSource (X : RingedTopos.{v, u, v}) (G : X.Topos) :
+noncomputable abbrev isTerminalTautologicalSource (X : RingedSite.{u, v, v}) (G : X.Topos) :
     IsTerminal (CategoryTheory.Stacks.Topos.Localized.terminalFiber X.J G) :=
   CategoryTheory.Stacks.Topos.Localized.isTerminalTerminalFiber X.J G
 
 /-- The equivalence of a localization with the slice topos preserves the terminal object
 (supplied directly: instance search for it times out). -/
 noncomputable local instance preservesLimit_empty_localizationEquivalence_functor
-    (X : RingedTopos.{v, u, v}) [EssentiallySmall.{v} X.C] (F : X.Topos) :
+    (X : RingedSite.{u, v, v}) [EssentiallySmall.{v} X.C] (F : X.Topos) :
     PreservesLimit (Functor.empty.{0} (X.localizedRingedTopos F).Topos)
       (localizationEquivalence X F).functor :=
   (Adjunction.isEquivalencePreservesLimits.{0, 0}
@@ -233,7 +233,7 @@ noncomputable local instance preservesLimit_empty_localizationEquivalence_functo
 
 /-- The diagonal `F ⟶ F × F`, as a morphism over `F` from the terminal object `𝟙 F` of the slice
 topos to the product `F × F ⟶ F` that the inverse image of the localization sends `F` to. -/
-noncomputable def diagonalOver {X : RingedTopos.{v, u, v}} (F : X.Topos) :
+noncomputable def diagonalOver {X : RingedSite.{u, v, v}} (F : X.Topos) :
     Over.mk (𝟙 F) ⟶ (toOver F).obj F :=
   Over.homMk (CartesianMonoidalCategory.lift (𝟙 F) (𝟙 F))
     (CartesianMonoidalCategory.lift_snd _ _)
@@ -241,7 +241,7 @@ noncomputable def diagonalOver {X : RingedTopos.{v, u, v}} (F : X.Topos) :
 /-- **The tautological section is the diagonal.** Under the identification of the localization of
 `X` at `F` with the slice topos `Sh(C)/F` (Stacks 04IE), the tautological section `τ : * ⟶ j⁻¹F`
 is the diagonal of `F`. -/
-theorem localizationEquivalence_map_tautologicalSection (X : RingedTopos.{v, u, v})
+theorem localizationEquivalence_map_tautologicalSection (X : RingedSite.{u, v, v})
     [EssentiallySmall.{v} X.C] (F : X.Topos) :
     (localizationEquivalence X F).functor.map (tautologicalSection X F) ≫
         (localizationInverseImageIso X F).hom.app F =
@@ -277,7 +277,7 @@ theorem localizationEquivalence_map_tautologicalSection (X : RingedTopos.{v, u, 
 
 /-- The diagonal of `F`, carried back from the slice topos, is the tautological section. This is
 `localizationEquivalence_map_tautologicalSection` solved for the diagonal. -/
-theorem diagonalOver_comp_localizationInverseImageIso_inv (X : RingedTopos.{v, u, v})
+theorem diagonalOver_comp_localizationInverseImageIso_inv (X : RingedSite.{u, v, v})
     [EssentiallySmall.{v} X.C] (F : X.Topos) :
     diagonalOver F ≫ (localizationInverseImageIso X F).inv.app F =
       ((isTerminalTautologicalSource X F).isTerminalObj
@@ -300,7 +300,7 @@ theorem diagonalOver_comp_localizationInverseImageIso_inv (X : RingedTopos.{v, u
         exact congrArg (T ≫ ·) (Category.comp_id _)
 
 /-- `MorphismOfTopoi.over_map_diagonal` for the diagonal of a sheaf on a ringed topos. -/
-theorem over_map_diagonalOver {X Y : RingedTopos.{v, u, v}} (f : MorphismOfTopoi X.Topos Y.Topos)
+theorem over_map_diagonalOver {X Y : RingedSite.{u, v, v}} (f : MorphismOfTopoi X.Topos Y.Topos)
     (G : Y.Topos) :
     (f.over G).inverseImage.map (diagonalOver G) ≫ (f.inverseImageCompToOverIso G).inv.app G =
       Over.mkIdTerminal.from _ ≫ diagonalOver (f.inverseImage.obj G) :=
@@ -308,7 +308,7 @@ theorem over_map_diagonalOver {X Y : RingedTopos.{v, u, v}} (f : MorphismOfTopoi
 
 /-- The tautological section of `G`, carried to the slice topos, pulled back along `f` and
 carried back to the localization at `f⁻¹G`, is the tautological section of `f⁻¹G`. -/
-theorem over_map_tautologicalSection {X Y : RingedTopos.{v, u, v}}
+theorem over_map_tautologicalSection {X Y : RingedSite.{u, v, v}}
     [EssentiallySmall.{v} X.C] [EssentiallySmall.{v} Y.C] (f : RingedToposHom X Y)
     (G : Y.Topos) :
     (f.toToposHom.over G).inverseImage.map ((localizationEquivalence Y G).functor.map
@@ -333,7 +333,7 @@ theorem over_map_tautologicalSection {X Y : RingedTopos.{v, u, v}}
 ringed topoi `f` and a sheaf `G` on its target, the inverse image of `τ_G` under the localized
 morphism `f'` is, through the inverse-image square of Stacks 04IF, the tautological section of the
 localization at `f⁻¹G`. -/
-theorem localizedToposMorphism_map_tautologicalSection {X Y : RingedTopos.{v, u, v}}
+theorem localizedToposMorphism_map_tautologicalSection {X Y : RingedSite.{u, v, v}}
     [EssentiallySmall.{v} X.C] [EssentiallySmall.{v} Y.C] (f : RingedToposHom X Y)
     (G : Y.Topos) :
     (RingedToposHom.localizedToposMorphism f G).inverseImage.map (tautologicalSection Y G) ≫
@@ -354,17 +354,17 @@ theorem localizedToposMorphism_map_tautologicalSection {X Y : RingedTopos.{v, u,
             (localizationInverseImageIso Y G).hom.app G) ≫
         (f.toToposHom.inverseImageCompToOverIso G).inv.app G ≫
           (localizationInverseImageIso X F').inv.app F') ≫
-        eX.unitIso.inv.app ((X.localizationMorphism F').toToposHom.inverseImage.obj F') := by
+        eX.unitIso.inv.app ((X.sheafLocalizationMorphism F').toToposHom.inverseImage.obj F') := by
     rw [f.inverseImageCompLocalizationIso_inv_app G]
     simp only [Functor.map_comp, Category.assoc]
     rfl
   have h2 : eX.inverse.map (c ≫ eX.functor.map (tautologicalSection X F')) ≫
-        eX.unitIso.inv.app ((X.localizationMorphism F').toToposHom.inverseImage.obj F') =
+        eX.unitIso.inv.app ((X.sheafLocalizationMorphism F').toToposHom.inverseImage.obj F') =
       (eX.inverse.map c ≫ eX.unitIso.inv.app _) ≫ tautologicalSection X F' := by
     rw [Functor.map_comp, Category.assoc, Category.assoc]
     exact congrArg (eX.inverse.map c ≫ ·) (eX.unitIso.inv.naturality (tautologicalSection X F'))
   refine h1.trans ((congrArg (fun x ↦ eX.inverse.map x ≫ eX.unitIso.inv.app
-    ((X.localizationMorphism F').toToposHom.inverseImage.obj F'))
+    ((X.sheafLocalizationMorphism F').toToposHom.inverseImage.obj F'))
     (over_map_tautologicalSection f G)).trans (h2.trans ?_))
   exact congrArg (· ≫ tautologicalSection X F') ((isTerminalTautologicalSource X F').hom_ext _ _)
 
@@ -375,11 +375,11 @@ attribute [local instance] isContinuous_elementPostcomp isCocontinuous_elementPo
 inverse image along the relocalization morphism of Stacks 04J4 of the tautological section of the
 localization at `K` is the tautological section of the localization at `F` followed by `j_F⁻¹(s)`:
 both send a section `t` of `F` over `U` to `s(t)`. -/
-theorem relocalizationMorphismOfTopoi_map_tautologicalSection (X : RingedTopos.{v, u, v})
+theorem relocalizationMorphismOfTopoi_map_tautologicalSection (X : RingedSite.{u, v, v})
     [EssentiallySmall.{v} X.C] {F K : X.Topos} (s : F ⟶ K) :
     (X.relocalizationMorphismOfTopoi s).inverseImage.map (tautologicalSection X K) =
       (isTerminalTautologicalSource X F).from _ ≫ tautologicalSection X F ≫
-        (X.localizationMorphism F).toToposHom.inverseImage.map s := by
+        (X.sheafLocalizationMorphism F).toToposHom.inverseImage.map s := by
   refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
   ext p
   have h1 : p.val = yonedaEquiv (U.unop.hom ≫ s.hom) := p.app_val
@@ -399,12 +399,12 @@ theorem relocalizationMorphismOfTopoi_map_tautologicalSection (X : RingedTopos.{
 tautological section of the localization at `F` followed by `j_F⁻¹(s)` and the comparison
 `j_F⁻¹ f⁻¹ ≅ f_s⁻¹ j_G⁻¹` of the localization square. -/
 theorem _root_.AlgebraicGeometry.RingedToposHom.relocalized_map_tautologicalSection
-    {X Y : RingedTopos.{v, u, v}} [EssentiallySmall.{v} X.C] [EssentiallySmall.{v} Y.C]
+    {X Y : RingedSite.{u, v, v}} [EssentiallySmall.{v} X.C] [EssentiallySmall.{v} Y.C]
     (f : RingedToposHom X Y) {G : Y.Topos} {F : X.Topos}
     (s : F ⟶ f.toToposHom.inverseImage.obj G) :
     (f.relocalized s).toToposHom.inverseImage.map (tautologicalSection Y G) =
       ((isTerminalTautologicalSource X F).from _ ≫ tautologicalSection X F ≫
-          (X.localizationMorphism F).toToposHom.inverseImage.map s) ≫
+          (X.sheafLocalizationMorphism F).toToposHom.inverseImage.map s) ≫
         (X.relocalizationMorphismOfTopoi s).inverseImage.map
           ((f.inverseImageCompLocalizationIso G).hom.app G) := by
   have h1 : (RingedToposHom.localizedToposMorphism f G).inverseImage.map
@@ -422,8 +422,8 @@ theorem _root_.AlgebraicGeometry.RingedToposHom.relocalized_map_tautologicalSect
 
 variable (a b : AlgebraicGeometry.RingedToposHom W (X.localizedRingedTopos G))
   (ε : TwoIso (A := W) (B := X)
-    (comp (X := W) (Y := X.localizedRingedTopos G) (Z := X) (X.localizationMorphism G) a)
-    (comp (X := W) (Y := X.localizedRingedTopos G) (Z := X) (X.localizationMorphism G) b))
+    (comp (X := W) (Y := X.localizedRingedTopos G) (Z := X) (X.sheafLocalizationMorphism G) a)
+    (comp (X := W) (Y := X.localizedRingedTopos G) (Z := X) (X.sheafLocalizationMorphism G) b))
 
 /-- The condition under which a 2-isomorphism `ε : j_G ∘ a ≅ j_G ∘ b` comes from a 2-isomorphism
 `a ≅ b`: its conjugate carries `b⁻¹(τ)` to `a⁻¹(τ)`, for `τ` the tautological section. -/
@@ -455,60 +455,62 @@ theorem localizationLiftInverseImageIso_hom_app_forget (hε : CarriesTautologica
 
 /-- The structure map of a morphism into a localization, on underlying sheaves of sets and in
 inverse-image form, is the structure map of its composite with the localization morphism. -/
-theorem forgetRing_fSharpInverseImage_comp_localizationMorphism
+theorem forgetRing_fSharpInverseImage_comp_sheafLocalizationMorphism
     (c : RingedToposHom W (X.localizedRingedTopos G)) :
     W.forgetRing.map (comp (X := W) (Y := X.localizedRingedTopos G) (Z := X)
-      (X.localizationMorphism G) c).fSharpInverseImage =
+      (X.sheafLocalizationMorphism G) c).fSharpInverseImage =
       W.forgetRing.map c.fSharpInverseImage :=
   (comp_fSharpInverseImage_forget (X := W) (Y := X.localizedRingedTopos G) (Z := X)
-    (X.localizationMorphism G) c).trans
+    (X.sheafLocalizationMorphism G) c).trans
     ((congrArg (· ≫ W.forgetRing.map c.fSharpInverseImage)
       ((congrArg c.toToposHom.inverseImage.map
-        (forgetRing_localizationMorphism_fSharpInverseImage X G)).trans
+        (forgetRing_sheafLocalizationMorphism_fSharpInverseImage X G)).trans
           (c.toToposHom.inverseImage.map_id _))).trans (Category.id_comp _))
 
 /-- A 2-isomorphism of ringed topoi `j_G ∘ c ≅ p` for a morphism `c` into a localization, read off
 an isomorphism of inverse images compatible with the structure map of `c`: the structure map of
 the localization morphism is the identity on underlying sheaves of sets. -/
-noncomputable def compLocalizationMorphismTwoIsoOfInverseImageIso
+noncomputable def compSheafLocalizationMorphismTwoIsoOfInverseImageIso
     (c : RingedToposHom W (X.localizedRingedTopos G)) (p : RingedToposHom W X)
     (α : p.toToposHom.inverseImage ≅
-      (X.localizationMorphism G).toToposHom.inverseImage ⋙ c.toToposHom.inverseImage)
+      (X.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙ c.toToposHom.inverseImage)
     (h : α.hom.app (X.forgetRing.obj X.O) ≫ W.forgetRing.map c.fSharpInverseImage =
       W.forgetRing.map p.fSharpInverseImage) :
     TwoIso (A := W) (B := X)
-      (comp (X := W) (Y := X.localizedRingedTopos G) (Z := X) (X.localizationMorphism G) c) p :=
+      (comp (X := W) (Y := X.localizedRingedTopos G) (Z := X) (X.sheafLocalizationMorphism G) c)
+      p :=
   TwoIso.ofInverseImageIso (A := W) (B := X)
-    (p := comp (X := W) (Y := X.localizedRingedTopos G) (Z := X) (X.localizationMorphism G) c)
+    (p := comp (X := W) (Y := X.localizedRingedTopos G) (Z := X) (X.sheafLocalizationMorphism G) c)
     (q := p) α
     ((congrArg (α.hom.app (X.forgetRing.obj X.O) ≫ ·)
-      (forgetRing_fSharpInverseImage_comp_localizationMorphism c)).trans h)
+      (forgetRing_fSharpInverseImage_comp_sheafLocalizationMorphism c)).trans h)
 
-/-- The conjugate of `compLocalizationMorphismTwoIsoOfInverseImageIso` is the given isomorphism. -/
-theorem compLocalizationMorphismTwoIsoOfInverseImageIso_inverseImageIso
+/-- The conjugate of `compSheafLocalizationMorphismTwoIsoOfInverseImageIso` is the given
+isomorphism. -/
+theorem compSheafLocalizationMorphismTwoIsoOfInverseImageIso_inverseImageIso
     (c : RingedToposHom W (X.localizedRingedTopos G)) (p : RingedToposHom W X)
     (α : p.toToposHom.inverseImage ≅
-      (X.localizationMorphism G).toToposHom.inverseImage ⋙ c.toToposHom.inverseImage)
+      (X.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙ c.toToposHom.inverseImage)
     (h : α.hom.app (X.forgetRing.obj X.O) ≫ W.forgetRing.map c.fSharpInverseImage =
       W.forgetRing.map p.fSharpInverseImage) :
-    (compLocalizationMorphismTwoIsoOfInverseImageIso c p α h).inverseImageIso = α :=
+    (compSheafLocalizationMorphismTwoIsoOfInverseImageIso c p α h).inverseImageIso = α :=
   (conjugateIsoEquiv (comp (X := W) (Y := X.localizedRingedTopos G) (Z := X)
-    (X.localizationMorphism G) c).toToposHom.adj p.toToposHom.adj).symm_apply_apply α
+    (X.sheafLocalizationMorphism G) c).toToposHom.adj p.toToposHom.adj).symm_apply_apply α
 
 /-- **Morphisms into a localization are determined by their composite with the localization
 morphism and the pulled back tautological section.** A 2-isomorphism `ε : j_G ∘ a ≅ j_G ∘ b`
 carrying `b⁻¹(τ)` to `a⁻¹(τ)` comes from a 2-isomorphism `a ≅ b`. -/
-noncomputable def localizationTwoIso (hε : CarriesTautologicalSection a b ε) :
+noncomputable def sheafLocalizationTwoIso (hε : CarriesTautologicalSection a b ε) :
     TwoIso (A := W) (B := X.localizedRingedTopos G) a b :=
   TwoIso.ofInverseImageIso (A := W) (B := X.localizedRingedTopos G) (p := a) (q := b)
     (localizationLiftInverseImageIso hε) (by
     refine (congrArg (· ≫ W.forgetRing.map a.fSharpInverseImage)
       (localizationLiftInverseImageIso_hom_app_forget hε)).trans ?_
     refine (congrArg (ε.inverseImageIso.hom.app (X.forgetRing.obj X.O) ≫ ·)
-      (forgetRing_fSharpInverseImage_comp_localizationMorphism a).symm).trans ?_
+      (forgetRing_fSharpInverseImage_comp_sheafLocalizationMorphism a).symm).trans ?_
     exact (RingedToposHom.TwoIso.inverseImageIso_fSharpInverseImage ε).trans
-      (forgetRing_fSharpInverseImage_comp_localizationMorphism b))
+      (forgetRing_fSharpInverseImage_comp_sheafLocalizationMorphism b))
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

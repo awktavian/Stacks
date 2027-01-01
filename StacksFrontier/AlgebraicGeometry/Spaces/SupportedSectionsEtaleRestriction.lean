@@ -90,6 +90,8 @@ tag — no quasi-coherence, no finitely generated ideal and no ideal-power torsi
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -128,7 +130,7 @@ def supportedSectionsSubmoduleMap (ψ : G₁ ⟶ G₂) :
          (fun _ hx => SectionSupportedIn.map B S hS F hF T ψ V.unop _ hx))
      naturality := fun f => by
        ext x
-       exact Subtype.ext (PresheafOfModules.naturality_apply ψ.val f x.1) }⟩
+       exact Subtype.ext (PresheafOfModules.naturality_apply ψ.val f x.val) }⟩
 
 /-- The induced morphism of supported-section subsheaves is compatible with the inclusions into
 the ambient modules: it is the restriction of `ψ` and nothing else. -/
@@ -202,14 +204,14 @@ Both sides unfold to the same containment of subsets of the points of one and th
 chart, by `AlgebraicGeometry.Space.sectionSupportedOn_etaleAbelianRestriction_iff`: the abelian
 sheaf underlying `f^*G` is the étale restriction of the abelian sheaf underlying `G`. -/
 theorem sectionSupportedIn_etaleModulePullback_iff (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS X.1)
+    (T : Set (points B S hS Y.obj)) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS X.obj)
     (s : ((etaleModulePullback B S hS f hf).obj G).val.obj (op V)) :
-    SectionSupportedIn B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+    SectionSupportedIn B S hS X.obj X.property (pointsMap B S hS X.obj f.hom ⁻¹' T)
         ((etaleModulePullback B S hS f hf).obj G) V s ↔
-      SectionSupportedIn B S hS Y.1 Y.2 T G ((smallEtalePostcomp B S hS f hf).obj V) s :=
+      SectionSupportedIn B S hS Y.obj Y.property T G ((smallEtalePostcomp B S hS f hf).obj V) s :=
   sectionSupportedOn_etaleAbelianRestriction_iff B S hS f hf T
-    (moduleAddSheaf B S hS Y.1 Y.2 G) V s
+    (moduleAddSheaf B S hS Y.obj Y.property G) V s
 
 /-- The étale restriction of the supported-section subsheaf of `G`, as a family of submodules of
 the étale pullback `f^*G` indexed by the étale charts of `X`: its sections over a chart `V` are
@@ -218,11 +220,11 @@ the sections of `G` over the postcomposite chart `V ⟶ X ⟶ Y` that are suppor
 Étale restriction of modules carries `𝒪_Y` to `𝒪_X` with no change of scalars, which is what
 makes this family a family of submodules of `f^*G`. -/
 def etaleRestrictionSupportedSections (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (T : Set (points B S hS Y.obj)) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     ((etaleModulePullback B S hS f hf).obj G).val.Submodule where
-  obj V := (supportedSectionsSubmodule B S hS Y.1 Y.2 T G).toSubmodule.obj
+  obj V := (supportedSectionsSubmodule B S hS Y.obj Y.property T G).toSubmodule.obj
     ((smallEtalePostcomp B S hS f hf).op.obj V)
-  map g := (supportedSectionsSubmodule B S hS Y.1 Y.2 T G).toSubmodule.map
+  map g := (supportedSectionsSubmodule B S hS Y.obj Y.property T G).toSubmodule.map
     ((smallEtalePostcomp B S hS f hf).op.map g)
 
 /-- **The étale restriction of the supported-section subsheaf is the supported-section subsheaf
@@ -230,9 +232,9 @@ of the étale pullback, chartwise.**  This is
 `AlgebraicGeometry.Space.sectionSupportedIn_etaleModulePullback_iff` assembled over all étale
 charts of `X` into an equality of families of submodules of `f^*G`. -/
 theorem etaleRestrictionSupportedSections_eq (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (T : Set (points B S hS Y.obj)) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     etaleRestrictionSupportedSections B S hS f hf T G =
-      (supportedSectionsSubmodule B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+      (supportedSectionsSubmodule B S hS X.obj X.property (pointsMap B S hS X.obj f.hom ⁻¹' T)
         ((etaleModulePullback B S hS f hf).obj G)).toSubmodule :=
   PresheafOfModules.Submodule.ext fun V ↦ by
     ext s
@@ -242,30 +244,30 @@ theorem etaleRestrictionSupportedSections_eq (f : X ⟶ Y) (hf : IsEtale B S hS 
 `f^*G`: membership is local because it is membership in the supported-section subsheaf of
 `f^*G`. -/
 def etaleRestrictionSupportedSectionsSheaf (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (T : Set (points B S hS Y.obj)) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     ((etaleModulePullback B S hS f hf).obj G).Submodule where
   toSubmodule := etaleRestrictionSupportedSections B S hS f hf T G
   isSheaf := by
     rw [etaleRestrictionSupportedSections_eq]
-    exact (supportedSectionsSubmodule B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+    exact (supportedSectionsSubmodule B S hS X.obj X.property (pointsMap B S hS X.obj f.hom ⁻¹' T)
       ((etaleModulePullback B S hS f hf).obj G)).isSheaf
 
 /-- **The étale restriction of the supported-section subsheaf of `G` *is* the supported-section
 subsheaf of `f^*G`**, as an equality of sheaf submodules of `f^*G`. -/
 theorem etaleRestrictionSupportedSectionsSheaf_eq (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (T : Set (points B S hS Y.obj)) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     etaleRestrictionSupportedSectionsSheaf B S hS f hf T G =
-      supportedSectionsSubmodule B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+      supportedSectionsSubmodule B S hS X.obj X.property (pointsMap B S hS X.obj f.hom ⁻¹' T)
         ((etaleModulePullback B S hS f hf).obj G) :=
   SheafOfModules.Submodule.ext (etaleRestrictionSupportedSections_eq B S hS f hf T G)
 
 /-- The étale restriction of the inclusion of the supported-section subsheaf is the inclusion of
 its étale restriction, so the two cokernels are the same object. -/
 theorem cokernel_etaleModulePullback_map_supportedSections_ι (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (T : Set (points B S hS Y.1))
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (hf : IsEtale B S hS f.hom) (T : Set (points B S hS Y.obj))
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     cokernel ((etaleModulePullback.{u, u} B S hS f hf).map
-        (supportedSectionsSubmodule B S hS Y.1 Y.2 T G).ι) =
+        (supportedSectionsSubmodule B S hS Y.obj Y.property T G).ι) =
       cokernel (etaleRestrictionSupportedSectionsSheaf B S hS f hf T G).ι := by
   unfold SheafOfModules.Submodule.ι
   rfl
@@ -274,10 +276,11 @@ theorem cokernel_etaleModulePullback_map_supportedSections_ι (f : X ⟶ Y)
 the supported-section subsheaf of the étale pullback, by
 `AlgebraicGeometry.Space.etaleRestrictionSupportedSectionsSheaf_eq`. -/
 theorem cokernel_etaleRestrictionSupportedSectionsSheaf_ι (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (T : Set (points B S hS Y.1))
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (hf : IsEtale B S hS f.hom) (T : Set (points B S hS Y.obj))
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     cokernel (etaleRestrictionSupportedSectionsSheaf B S hS f hf T G).ι =
-      cokernel (supportedSectionsSubmodule B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+      cokernel (supportedSectionsSubmodule B S hS X.obj X.property
+          (pointsMap B S hS X.obj f.hom ⁻¹' T)
         ((etaleModulePullback B S hS f hf).obj G)).ι :=
   congrArg (fun N : ((etaleModulePullback B S hS f hf).obj G).Submodule => cokernel N.ι)
     (etaleRestrictionSupportedSectionsSheaf_eq B S hS f hf T G)
@@ -286,23 +289,24 @@ theorem cokernel_etaleRestrictionSupportedSectionsSheaf_ι (f : X ⟶ Y)
 subsheaf, because it preserves finite colimits
 (`AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback`) and is additive. -/
 def etaleModulePullbackSupportedSectionsCokernelIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (T : Set (points B S hS Y.obj)) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (etaleModulePullback.{u, u} B S hS f hf).obj
-        (cokernel (supportedSectionsSubmodule B S hS Y.1 Y.2 T G).ι) ≅
+        (cokernel (supportedSectionsSubmodule B S hS Y.obj Y.property T G).ι) ≅
       cokernel ((etaleModulePullback.{u, u} B S hS f hf).map
-        (supportedSectionsSubmodule B S hS Y.1 Y.2 T G).ι) :=
+        (supportedSectionsSubmodule B S hS Y.obj Y.property T G).ι) :=
   have := preservesFiniteColimits_etaleModulePullback B S hS f hf
   PreservesCokernel.iso (etaleModulePullback.{u, u} B S hS f hf)
-    (supportedSectionsSubmodule B S hS Y.1 Y.2 T G).ι
+    (supportedSectionsSubmodule B S hS Y.obj Y.property T G).ι
 
 /-- **The quotient of a module by its sections supported on `T` commutes with étale
 restriction.**  For an étale `f : X ⟶ Y`, the étale restriction of the quotient of `G` by its
 sections supported on `T` is the quotient of `f^*G` by its sections supported on `|f|⁻¹T`. -/
 def etaleSupportedSectionsQuotientIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (T : Set (points B S hS Y.obj)) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (etaleModulePullback.{u, u} B S hS f hf).obj
-        (cokernel (supportedSectionsSubmodule B S hS Y.1 Y.2 T G).ι) ≅
-      cokernel (supportedSectionsSubmodule B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+        (cokernel (supportedSectionsSubmodule B S hS Y.obj Y.property T G).ι) ≅
+      cokernel (supportedSectionsSubmodule B S hS X.obj X.property
+          (pointsMap B S hS X.obj f.hom ⁻¹' T)
         ((etaleModulePullback B S hS f hf).obj G)).ι :=
   (etaleModulePullbackSupportedSectionsCokernelIso B S hS f hf T G).trans
     ((eqToIso (cokernel_etaleModulePullback_map_supportedSections_ι B S hS f hf T G)).trans
@@ -317,15 +321,16 @@ Stacks 03LW, `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`, the
 the ambient module being carried out by
 `AlgebraicGeometry.Space.supportedSectionsQuotientMapIso`. -/
 def modulePullbackSupportedSectionsQuotientIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (T : Set (points B S hS Y.obj)) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).obj
-        (cokernel (supportedSectionsSubmodule B S hS Y.1 Y.2 T G).ι) ≅
-      cokernel (supportedSectionsSubmodule B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+        (cokernel (supportedSectionsSubmodule B S hS Y.obj Y.property T G).ι) ≅
+      cokernel (supportedSectionsSubmodule B S hS X.obj X.property
+          (pointsMap B S hS X.obj f.hom ⁻¹' T)
         ((modulePullback B S hS f).obj G)).ι :=
   (((modulePullbackIsoEtaleModulePullback B S hS f hf).app
-      (cokernel (supportedSectionsSubmodule B S hS Y.1 Y.2 T G).ι)).trans
+      (cokernel (supportedSectionsSubmodule B S hS Y.obj Y.property T G).ι)).trans
     (etaleSupportedSectionsQuotientIso B S hS f hf T G)).trans
-      (supportedSectionsQuotientMapIso B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+      (supportedSectionsQuotientMapIso B S hS X.obj X.property (pointsMap B S hS X.obj f.hom ⁻¹' T)
         ((modulePullbackIsoEtaleModulePullback B S hS f hf).app G).symm)
 
 end EtaleRestriction

@@ -108,7 +108,7 @@ public theorem finite_dualizingModule {A : Type u} {B : Type v}
   let : IsScalarTower A F.middle (Module.Dual A F.middle) :=
     IsScalarTower.of_algebraMap_smul fun a g => by
       ext x
-      show g (algebraMap A F.middle a * x) = a • g x
+      change g (algebraMap A F.middle a * x) = a • g x
       rw [← Algebra.smul_def, map_smul]
   have h2 : Module.Finite F.middle (Module.Dual A F.middle) :=
     Module.Finite.of_restrictScalars_finite A _ _
@@ -181,14 +181,16 @@ the preimage of an affine open `U` of the base, the coordinate-ring map `Γ(X, U
 admits a finite-open factorization. -/
 public theorem nonempty_relativeDualizingChartFactorization {X Y : Scheme.{u}} (f : Y ⟶ X)
     [LocallyOfFiniteType f] [LocallyQuasiFinite f]
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    Nonempty (FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1)) := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  let : Algebra.FiniteType Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.finiteType_algebraMap.mp (LocallyOfFiniteType.finiteType_appLE f U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    Nonempty (FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val)) := by
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  let : Algebra.FiniteType Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.finiteType_algebraMap.mp (LocallyOfFiniteType.finiteType_appLE f U.property
+        V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
   exact nonempty_finiteOpenFactorization
 
 end Stacks.Discriminant

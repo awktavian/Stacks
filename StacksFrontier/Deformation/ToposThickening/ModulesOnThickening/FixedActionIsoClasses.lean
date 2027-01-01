@@ -49,15 +49,15 @@ through `Abelian.Ext.extClass_surjective_and_eq_iff_iso_and_baerSum`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}}
-  {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}}
+  {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -78,7 +78,7 @@ abbrev FixedActionExtension
   { E : Abelian.YonedaExtension
       ((SheafOfModules.restrictScalars (structureRingMap i)).obj F)
       ((SheafOfModules.restrictScalars (structureRingMap i)).obj K) 0 //
-    (extensionActionMap hi E).1 = c }
+    (extensionActionMap hi E).val = c }
 
 namespace FixedActionExtension
 
@@ -91,20 +91,20 @@ variable {hi : FirstOrderThickening i}
 /-- Two extensions are *isomorphic* if there is an isomorphism of their middle terms which is
 compatible with the maps from `K` and the maps to `F`. -/
 def Isomorphic (E E' : FixedActionExtension hi F K c) : Prop :=
-  ∃ φ : E.1.Z.left ≅ E'.1.Z.left, E.1.f ≫ φ.hom = E'.1.f ∧ φ.hom ≫ E'.1.g = E.1.g
+  ∃ φ : E.val.Z.left ≅ E'.val.Z.left, E.val.f ≫ φ.hom = E'.val.f ∧ φ.hom ≫ E'.val.g = E.val.g
 
 /-- Two extensions are isomorphic exactly when they have the same `Ext¹_{O'}` class
 (Stacks 06XV). -/
 theorem isomorphic_iff_extensionClass_eq
     [HasExt.{e} (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))]
     (E E' : FixedActionExtension hi F K c) :
-    Isomorphic E E' ↔ extensionClass.{_, _, _, _, _, _, e} F K E.1 = extensionClass F K E'.1 :=
+    Isomorphic E E' ↔ extensionClass.{_, _, _, _, _, _, e} F K E.val = extensionClass F K E'.val :=
   ((Abelian.Ext.extClass_surjective_and_eq_iff_iso_and_baerSum.{e}
     (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
     ((SheafOfModules.restrictScalars (structureRingMap i)).obj F)
     ((SheafOfModules.restrictScalars (structureRingMap i)).obj K)).2.1
-    E.1.Z.left E'.1.Z.left E.1.f E.1.g _ E'.1.f E'.1.g _
-    (yonedaExtension_shortExact E.1) (yonedaExtension_shortExact E'.1)).symm
+    E.val.Z.left E'.val.Z.left E.val.f E.val.g _ E'.val.f E'.val.g _
+    (yonedaExtension_shortExact E.val) (yonedaExtension_shortExact E'.val)).symm
 
 /-- Isomorphism of extensions is an equivalence relation. -/
 theorem isomorphic_equivalence :
@@ -149,7 +149,7 @@ noncomputable def fixedActionExtensionIsoClassEquiv
     FixedActionExtensionIsoClass hi F K c ≃
       FixedActionExtensionClass.{_, _, _, _, _, _, e} hi F K c :=
   Equiv.ofBijective
-    (Quotient.lift (fun E => ⟨extensionClass F K E.1, E.1, E.2, rfl⟩)
+    (Quotient.lift (fun E => ⟨extensionClass F K E.val, E.val, E.property, rfl⟩)
       fun E E' hE => Subtype.ext
         ((FixedActionExtension.isomorphic_iff_extensionClass_eq.{_, _, _, _, _, _, e} E E').1 hE))
     ⟨fun x y hxy => by
@@ -180,9 +180,9 @@ theorem exists_addTorsor_fixedActionExtensionIsoClass
     ∃ T : AddTorsor (Abelian.Ext.{e} F K 1) (FixedActionExtensionIsoClass hi F K c),
       ∀ (a : Abelian.Ext.{e} F K 1) (E E' : FixedActionExtension hi F K c),
         (T.vadd a ⟦E⟧ = ⟦E'⟧) ↔
-          extensionClass F K E'.1 =
+          extensionClass F K E'.val =
             (SheafOfModules.restrictScalars (structureRingMap i)).mapExtAddHom F K 1 a +
-              extensionClass F K E.1 := by
+              extensionClass F K E.val := by
   classical
   let R := SheafOfModules.restrictScalars.{w'} (structureRingMap i)
   let ff := hi.restrictScalarsFullyFaithful

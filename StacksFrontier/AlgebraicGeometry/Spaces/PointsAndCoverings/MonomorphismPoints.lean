@@ -8,6 +8,7 @@ public import StacksFrontier.AlgebraicGeometry.Scheme.Immersion.Monomorphism
 public import StacksFrontier.AlgebraicGeometry.Size.Pullback
 public import StacksFrontier.AlgebraicGeometry.Spaces.Points
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.RelativeProperties
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Points of an algebraic space represented by a monomorphism

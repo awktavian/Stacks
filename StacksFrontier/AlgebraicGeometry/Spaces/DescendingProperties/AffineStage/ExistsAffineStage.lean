@@ -93,24 +93,24 @@ theorem exists_isAffineSpace_system_obj_of_isTerminal (hterminal : IsTerminal S)
   obtain ⟨m, hm, y, hyt, hyrel⟩ :=
     D.exists_ge_eval₂_map_eq_zero C hchart L hI ⟨j, hj⟩ q x hrelLim
   have hrelGlim : ∀ l, MvPolynomial.eval₂ (D.limitChartHom C hchart L) x
-      ((fun k => MvPolynomial.map (D.modelProjection m.1)
-        (MvPolynomial.map (D.modelTransition j m.1 hm) (q k))) l) = 0 := by
+      ((fun k => MvPolynomial.map (D.modelProjection m.val)
+        (MvPolynomial.map (D.modelTransition j m.val hm) (q k))) l) = 0 := by
     intro l
-    show MvPolynomial.eval₂ _ _ (MvPolynomial.map (D.modelProjection m.1)
-      (MvPolynomial.map (D.modelTransition j m.1 hm) (q l))) = 0
+    change MvPolynomial.eval₂ _ _ (MvPolynomial.map (D.modelProjection m.val)
+      (MvPolynomial.map (D.modelTransition j m.val hm) (q l))) = 0
     rw [MvPolynomial.map_map_eq_of_comp hmodel.hφ hm (q l)]
     exact hrelLim l
   obtain ⟨i, hi, hiaff⟩ := D.exists_isAffineSpace_system_obj_of_presentation C hchart L
     hterminal hchartSurj hI hX m
-    (fun k => MvPolynomial.map (D.modelTransition j m.1 hm) (q k)) y hyrel
+    (fun k => MvPolynomial.map (D.modelTransition j m.val hm) (q k)) y hyrel
     x hyt hrelGlim
     (bijective_coordinateHom_of_algEquiv ealg
       (funext fun k => (MvPolynomial.map_map_eq_of_comp hmodel.hφ hm (q k)).symm) _
       (fun _ => rfl) hrelGlim)
     (etale_presentationAlgebra_map_of_le
-      (f := fun a b (h : a ≤ b) => D.modelTransition a b h) (show j ≤ m.1 from hm) q hqE)
-    (surjective_comap_presentationStructureHom_map (D.modelTransition j m.1 hm) q hqS)
-  exact ⟨i, m.2.trans hi, hiaff⟩
+      (f := fun a b (h : a ≤ b) => D.modelTransition a b h) (show j ≤ m.val from hm) q hqE)
+    (surjective_comap_presentationStructureHom_map (D.modelTransition j m.val hm) q hqS)
+  exact ⟨i, m.property.trans hi, hiaff⟩
 
 /-- **Stacks 07SQ.** In the situation of Stacks 084R, over an arbitrary base scheme, if the limit
 `X` of the inverse system is an affine algebraic space then so is some stage `X_i` with `i` at or

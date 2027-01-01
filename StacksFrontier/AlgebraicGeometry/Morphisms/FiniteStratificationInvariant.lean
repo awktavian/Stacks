@@ -96,32 +96,33 @@ square of rings. The other morphism `g` to the base need not be affine: affinene
 product over `V'` comes from that of `f ⁻¹ᵁ V` over `V`. -/
 theorem isPushout_appLE_of_isPullback {P X T U : Scheme.{u}} {p : P ⟶ X} {q : P ⟶ T} {f : X ⟶ U}
     {g : T ⟶ U} (h : IsPullback p q f g) [IsAffineHom f] (V : U.affineOpens)
-    (V' : T.affineOpens) (hV' : V'.1 ≤ g ⁻¹ᵁ V.1)
-    (e : q ⁻¹ᵁ V'.1 ≤ p ⁻¹ᵁ (f ⁻¹ᵁ V.1)) :
-    IsPushout (f.app V.1) (g.appLE V.1 V'.1 hV')
-      (p.appLE (f ⁻¹ᵁ V.1) (q ⁻¹ᵁ V'.1) e) (q.app V'.1) := by
-  have hsq := Scheme.Hom.isPullback_resLE h (US := V.1) (UT := V'.1)
-    (UX := f ⁻¹ᵁ V.1) hV' le_rfl (inf_eq_right.mpr e).symm
-  have h1 : IsAffine (V.1).toScheme := V.2
-  have h2 : IsAffine (f ⁻¹ᵁ V.1).toScheme := V.2.preimage f
-  have h3 : IsAffine (V'.1).toScheme := V'.2
-  rw [← Scheme.Hom.appLE_eq_app (f := f) (U := V.1),
-    ← Scheme.Hom.appLE_eq_app (f := q) (U := V'.1)]
-  exact (isPushout_appTop_of_isPullback hsq).of_iso' V.1.topIso.symm (f ⁻¹ᵁ V.1).topIso.symm
-    V'.1.topIso.symm (q ⁻¹ᵁ V'.1).topIso.symm (topIso_symm_hom_comp_appTop_resLE f V.1 _ le_rfl)
-    (topIso_symm_hom_comp_appTop_resLE g V.1 _ hV')
-    (topIso_symm_hom_comp_appTop_resLE p (f ⁻¹ᵁ V.1) _ e)
-    (topIso_symm_hom_comp_appTop_resLE q V'.1 _ le_rfl)
+    (V' : T.affineOpens) (hV' : V'.val ≤ g ⁻¹ᵁ V.val)
+    (e : q ⁻¹ᵁ V'.val ≤ p ⁻¹ᵁ (f ⁻¹ᵁ V.val)) :
+    IsPushout (f.app V.val) (g.appLE V.val V'.val hV')
+      (p.appLE (f ⁻¹ᵁ V.val) (q ⁻¹ᵁ V'.val) e) (q.app V'.val) := by
+  have hsq := Scheme.Hom.isPullback_resLE h (US := V.val) (UT := V'.val)
+    (UX := f ⁻¹ᵁ V.val) hV' le_rfl (inf_eq_right.mpr e).symm
+  have h1 : IsAffine (V.val).toScheme := V.property
+  have h2 : IsAffine (f ⁻¹ᵁ V.val).toScheme := V.property.preimage f
+  have h3 : IsAffine (V'.val).toScheme := V'.property
+  rw [← Scheme.Hom.appLE_eq_app (f := f) (U := V.val),
+    ← Scheme.Hom.appLE_eq_app (f := q) (U := V'.val)]
+  exact (isPushout_appTop_of_isPullback hsq).of_iso' V.val.topIso.symm (f ⁻¹ᵁ V.val).topIso.symm
+    V'.val.topIso.symm (q ⁻¹ᵁ V'.val).topIso.symm (topIso_symm_hom_comp_appTop_resLE f V.val
+        _ le_rfl)
+    (topIso_symm_hom_comp_appTop_resLE g V.val _ hV')
+    (topIso_symm_hom_comp_appTop_resLE p (f ⁻¹ᵁ V.val) _ e)
+    (topIso_symm_hom_comp_appTop_resLE q V'.val _ le_rfl)
 
 /-- The previous lemma on the preimage of an affine open of the base under an affine
 morphism `g`, which is the shape the base change of a Fitting ideal sheaf uses. -/
 theorem isPushout_app_of_isPullback {P X T U : Scheme.{u}} {p : P ⟶ X} {q : P ⟶ T} {f : X ⟶ U}
     {g : T ⟶ U} (h : IsPullback p q f g) [IsAffineHom f] [IsAffineHom g] (V : U.affineOpens)
-    (e : q ⁻¹ᵁ (g ⁻¹ᵁ V.1) ≤ p ⁻¹ᵁ (f ⁻¹ᵁ V.1)) :
-    IsPushout (f.app V.1) (g.app V.1)
-      (p.appLE (f ⁻¹ᵁ V.1) (q ⁻¹ᵁ (g ⁻¹ᵁ V.1)) e) (q.app (g ⁻¹ᵁ V.1)) := by
-  rw [← Scheme.Hom.appLE_eq_app (f := g) (U := V.1)]
-  exact isPushout_appLE_of_isPullback h V ⟨g ⁻¹ᵁ V.1, V.2.preimage g⟩ le_rfl e
+    (e : q ⁻¹ᵁ (g ⁻¹ᵁ V.val) ≤ p ⁻¹ᵁ (f ⁻¹ᵁ V.val)) :
+    IsPushout (f.app V.val) (g.app V.val)
+      (p.appLE (f ⁻¹ᵁ V.val) (q ⁻¹ᵁ (g ⁻¹ᵁ V.val)) e) (q.app (g ⁻¹ᵁ V.val)) := by
+  rw [← Scheme.Hom.appLE_eq_app (f := g) (U := V.val)]
+  exact isPushout_appLE_of_isPullback h V ⟨g ⁻¹ᵁ V.val, V.property.preimage g⟩ le_rfl e
 
 end Stacks.Morphisms
 
@@ -139,45 +140,45 @@ theorem comap_idealSheaf_pushforward_of_isPullback {P X T U : Scheme.{u}} {p : P
       idealSheaf (pushforwardStructureSheaf q) k := by
   have hq : IsFinite q := MorphismProperty.of_isPullback (P := @IsFinite) h ‹IsFinite f›
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-    (fun V : U.affineOpens ↦ (⟨g ⁻¹ᵁ V.1, V.2.preimage g⟩ : T.affineOpens))
+    (fun V : U.affineOpens ↦ (⟨g ⁻¹ᵁ V.val, V.property.preimage g⟩ : T.affineOpens))
     (g.iSup_preimage_eq_top (iSup_affineOpens_eq_top U)) fun V ↦ ?_
-  have hfinCD : Module.Finite Γ(T, (⟨g ⁻¹ᵁ V.1, V.2.preimage g⟩ : T.affineOpens).1)
-      Γ(pushforwardStructureSheaf q, (⟨g ⁻¹ᵁ V.1, V.2.preimage g⟩ : T.affineOpens).1) :=
-    module_finite_pushforwardStructureSheaf q ⟨g ⁻¹ᵁ V.1, V.2.preimage g⟩
+  have hfinCD : Module.Finite Γ(T, (⟨g ⁻¹ᵁ V.val, V.property.preimage g⟩ : T.affineOpens).val)
+      Γ(pushforwardStructureSheaf q, (⟨g ⁻¹ᵁ V.val, V.property.preimage g⟩ : T.affineOpens).val) :=
+    module_finite_pushforwardStructureSheaf q ⟨g ⁻¹ᵁ V.val, V.property.preimage g⟩
   rw [ideal_comap_of_isAffineHom, ideal_idealSheaf_pushforward, ideal_idealSheaf_pushforward]
   rcases lt_or_ge k 0 with hk | hk
   · rw [fittingIdeal_eq_bot_of_lt_zero hk, Ideal.map_bot, fittingIdeal_eq_bot_of_lt_zero hk]
   lift k to ℕ using hk with m
-  have e : q ⁻¹ᵁ (g ⁻¹ᵁ V.1) ≤ p ⁻¹ᵁ (f ⁻¹ᵁ V.1) := by
+  have e : q ⁻¹ᵁ (g ⁻¹ᵁ V.val) ≤ p ⁻¹ᵁ (f ⁻¹ᵁ V.val) := by
     rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, h.w]
   have hpo := isPushout_app_of_isPullback h V e
-  let _ : Algebra Γ(U, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
-  let _ : Algebra Γ(U, V.1) Γ(T, g ⁻¹ᵁ V.1) := (g.app V.1).hom.toAlgebra
-  let _ : Algebra Γ(T, g ⁻¹ᵁ V.1) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.1)) := (q.app (g ⁻¹ᵁ V.1)).hom.toAlgebra
-  let _ : Algebra Γ(X, f ⁻¹ᵁ V.1) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.1)) :=
-    (p.appLE (f ⁻¹ᵁ V.1) (q ⁻¹ᵁ (g ⁻¹ᵁ V.1)) e).hom.toAlgebra
-  let _ : Algebra Γ(U, V.1) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.1)) :=
-    (g.app V.1 ≫ q.app (g ⁻¹ᵁ V.1)).hom.toAlgebra
-  have ht1 : IsScalarTower Γ(U, V.1) Γ(T, g ⁻¹ᵁ V.1) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.1)) :=
+  let _ : Algebra Γ(U, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
+  let _ : Algebra Γ(U, V.val) Γ(T, g ⁻¹ᵁ V.val) := (g.app V.val).hom.toAlgebra
+  let _ : Algebra Γ(T, g ⁻¹ᵁ V.val) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.val)) := (q.app (g ⁻¹ᵁ V.val)).hom.toAlgebra
+  let _ : Algebra Γ(X, f ⁻¹ᵁ V.val) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.val)) :=
+    (p.appLE (f ⁻¹ᵁ V.val) (q ⁻¹ᵁ (g ⁻¹ᵁ V.val)) e).hom.toAlgebra
+  let _ : Algebra Γ(U, V.val) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.val)) :=
+    (g.app V.val ≫ q.app (g ⁻¹ᵁ V.val)).hom.toAlgebra
+  have ht1 : IsScalarTower Γ(U, V.val) Γ(T, g ⁻¹ᵁ V.val) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.val)) :=
     IsScalarTower.of_algebraMap_eq' rfl
-  have ht2 : IsScalarTower Γ(U, V.1) Γ(X, f ⁻¹ᵁ V.1) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.1)) := by
+  have ht2 : IsScalarTower Γ(U, V.val) Γ(X, f ⁻¹ᵁ V.val) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.val)) := by
     refine IsScalarTower.of_algebraMap_eq' ?_
     simp only [RingHom.algebraMap_toAlgebra, ← CommRingCat.hom_comp]
     exact congrArg CommRingCat.Hom.hom hpo.w.symm
-  have hpo' : IsPushout (CommRingCat.ofHom (algebraMap Γ(U, V.1) Γ(X, f ⁻¹ᵁ V.1)))
-      (CommRingCat.ofHom (algebraMap Γ(U, V.1) Γ(T, g ⁻¹ᵁ V.1)))
-      (CommRingCat.ofHom (algebraMap Γ(X, f ⁻¹ᵁ V.1) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.1))))
-      (CommRingCat.ofHom (algebraMap Γ(T, g ⁻¹ᵁ V.1) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.1)))) := by
+  have hpo' : IsPushout (CommRingCat.ofHom (algebraMap Γ(U, V.val) Γ(X, f ⁻¹ᵁ V.val)))
+      (CommRingCat.ofHom (algebraMap Γ(U, V.val) Γ(T, g ⁻¹ᵁ V.val)))
+      (CommRingCat.ofHom (algebraMap Γ(X, f ⁻¹ᵁ V.val) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.val))))
+      (CommRingCat.ofHom (algebraMap Γ(T, g ⁻¹ᵁ V.val) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.val)))) := by
     simpa [RingHom.algebraMap_toAlgebra] using hpo
   have hbc := (CommRingCat.isPushout_iff_isPushout.mp hpo').symm.out
-  have hfinCD' : Module.Finite Γ(T, g ⁻¹ᵁ V.1) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.1)) := hfinCD
-  have hfinBA : Module.Finite Γ(U, V.1) Γ(X, f ⁻¹ᵁ V.1) :=
+  have hfinCD' : Module.Finite Γ(T, g ⁻¹ᵁ V.val) Γ(P, q ⁻¹ᵁ (g ⁻¹ᵁ V.val)) := hfinCD
+  have hfinBA : Module.Finite Γ(U, V.val) Γ(X, f ⁻¹ᵁ V.val) :=
     module_finite_pushforwardStructureSheaf f V
-  have hfinT : Module.Finite Γ(T, g ⁻¹ᵁ V.1)
-      (TensorProduct Γ(U, V.1) Γ(T, g ⁻¹ᵁ V.1) Γ(X, f ⁻¹ᵁ V.1)) :=
+  have hfinT : Module.Finite Γ(T, g ⁻¹ᵁ V.val)
+      (TensorProduct Γ(U, V.val) Γ(T, g ⁻¹ᵁ V.val) Γ(X, f ⁻¹ᵁ V.val)) :=
     Module.Finite.equiv hbc.equiv.symm
-  exact ((fittingIdeal_basic_properties.{u, u, u, u} (R := Γ(U, V.1))
-    (M := Γ(X, f ⁻¹ᵁ V.1))).2.2.1 Γ(T, g ⁻¹ᵁ V.1) m).symm.trans
+  exact ((fittingIdeal_basic_properties.{u, u, u, u} (R := Γ(U, V.val))
+    (M := Γ(X, f ⁻¹ᵁ V.val))).2.2.1 Γ(T, g ⁻¹ᵁ V.val) m).symm.trans
     (fittingIdeal_eq_of_linearEquiv hbc.equiv m)
 
 end Stacks.Fitting

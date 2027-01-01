@@ -155,7 +155,6 @@ lemma algebraSourceEquiv_smul (a b : A)
     algebraSourceEquiv R A B ((a ⊗ₜ[R] b) • x) =
       (algebraMap A B a ⊗ₜ[R] b) * algebraSourceEquiv R A B x := by
   induction x with
-  | zero => simp
   | add x y hx hy => rw [smul_add, map_add, hx, hy, map_add, mul_add]
   | tmul n c =>
     rw [sourceTensor_smul_tmul, algebraSourceEquiv_tmul, algebraSourceEquiv_tmul,
@@ -170,7 +169,6 @@ lemma algebraTargetEquiv_smul (a b : A)
     algebraTargetEquiv R A B ((a ⊗ₜ[R] b) • y) =
       (a ⊗ₜ[R] algebraMap A B b) * algebraTargetEquiv R A B y := by
   induction y with
-  | zero => simp
   | add x y hx hy => rw [smul_add, map_add, hx, hy, map_add, mul_add]
   | tmul c n =>
     rw [targetTensor_smul_tmul, algebraTargetEquiv_tmul, algebraTargetEquiv_tmul,
@@ -197,7 +195,6 @@ lemma algebraTransition_smul (τ : (B ⊗[R] A) ≃ₐ[R] (A ⊗[R] B))
     (algebraTargetEquiv R A B).symm (τ (algebraSourceEquiv R A B (s • x))) =
       s • (algebraTargetEquiv R A B).symm (τ (algebraSourceEquiv R A B x)) := by
   induction s with
-  | zero => simp
   | add s t hs ht => simp only [add_smul, map_add, hs, ht]
   | tmul a b => rw [algebraSourceEquiv_smul, map_mul, hτ a b, algebraTargetEquiv_symm_mul]
 
@@ -299,7 +296,7 @@ theorem transition_smul_descentInvariants (τ : (B ⊗[R] A) ≃ₐ[R] (A ⊗[R]
     (hτ : ∀ a b : A, τ (algebraMap A B a ⊗ₜ[R] b) = a ⊗ₜ[R] algebraMap A B b)
     (a b : A) (c : descentInvariants R A B τ) :
     τ ((a • (c : B)) ⊗ₜ[R] b) = a ⊗ₜ[R] (b • (c : B)) := by
-  have hc : τ ((c : B) ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] (c : B) := c.2
+  have hc : τ ((c : B) ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] (c : B) := c.property
   rw [show (a • (c : B)) ⊗ₜ[R] b = (algebraMap A B a ⊗ₜ[R] b) * ((c : B) ⊗ₜ[R] (1 : A)) by
       rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, Algebra.smul_def], map_mul, hτ, hc,
     Algebra.TensorProduct.tmul_mul_tmul, mul_one, ← Algebra.smul_def]
@@ -319,12 +316,12 @@ def descentInvariantsEquiv (τ : (B ⊗[R] A) ≃ₐ[R] (A ⊗[R] B))
       transition02 R A (ModuleCat.of A B) (algebraTransition R A B τ hτ)) :
     (invariantSubmodule R A (descentDataOfAlgebra R A B τ hτ hcoc)) ≃ₗ[R]
       (descentInvariants R A B τ) where
-  toFun x := ⟨show B from x.1,
-    (mem_invariantSubmodule_descentDataOfAlgebra R A B τ hτ hcoc (show B from x.1)).1 x.2⟩
-  invFun y := ⟨show restrictModule R A (ModuleCat.of A B) from y.1,
-    (mem_invariantSubmodule_descentDataOfAlgebra R A B τ hτ hcoc y.1).2 y.2⟩
+  toFun x := ⟨show B from x.val,
+    (mem_invariantSubmodule_descentDataOfAlgebra R A B τ hτ hcoc (show B from x.val)).1 x.property⟩
+  invFun y := ⟨show restrictModule R A (ModuleCat.of A B) from y.val,
+    (mem_invariantSubmodule_descentDataOfAlgebra R A B τ hτ hcoc y.val).2 y.property⟩
   map_add' _ _ := Subtype.ext rfl
-  map_smul' r x := Subtype.ext (IsScalarTower.algebraMap_smul A r (show B from x.1))
+  map_smul' r x := Subtype.ext (IsScalarTower.algebraMap_smul A r (show B from x.val))
   left_inv _ := Subtype.ext rfl
   right_inv _ := Subtype.ext rfl
 
@@ -353,13 +350,12 @@ theorem bijective_productMap_descentInvariants (τ : (B ⊗[R] A) ≃ₐ[R] (A �
       (descentInvariants R A B τ).val (g x) = e x := by
     intro x
     induction x with
-    | zero => simp only [map_zero]; rfl
     | add x y hx hy => simp only [map_add, hx, hy]; rfl
     | tmul a c =>
       rw [hg, TensorProduct.congr_tmul, LinearEquiv.refl_apply,
         Algebra.TensorProduct.productMap_apply_tmul, he,
         DescentData.invariantsBaseChangeEquiv_tmul]
-      exact (Algebra.smul_def a (show B from c.1)).symm
+      exact (Algebra.smul_def a (show B from c.val)).symm
   have hfe : ⇑(Algebra.TensorProduct.productMap
       (IsScalarTower.toAlgHom R A B) (descentInvariants R A B τ).val) = e ∘ g.symm := by
     funext y

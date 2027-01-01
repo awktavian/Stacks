@@ -216,7 +216,8 @@ applying those two lemmas with `exact` — which needs no motive — avoids that
   reconciliations at the isomorphism absorb them.
 
   **`unfold` works, and is the right first move.**
-  `unfold AlgebraicGeometry.Space.conormalEtaleRestrictionTwoStep` is instant.  It is what makes the above possible, because it exposes the body while leaving
+  `unfold AlgebraicGeometry.Space.conormalEtaleRestrictionTwoStep` is instant.  It is what makes the
+  above possible, because it exposes the body while leaving
   the goal's own type in place — so the identification of the type pinned to `(ψ ≫ φ)⁻¹Z` with
   the `q ≫ p` spelling that `modulePullbackCompIso q p` carries is never demanded.  Demanding it
   instead, by `show` or by `Eq.trans` against the composite read as an isomorphism, **does not
@@ -433,7 +434,8 @@ applying those two lemmas with `exact` — which needs no motive — avoids that
   `rw [conormalModuleEtaleRestrictionIso_hom, Functor.map_comp]` is **rejected by the kernel** —
   `(kernel) deterministic timeout` — while the same statement proved by `congrArg` and `Eq.trans`
   is accepted in two seconds, because the kernel re-checks `rw`'s `Eq.mpr` motive without the
-  elaborator's caches.  `unfold` has the same problem and is not the escape it looks like: it is instant
+  elaborator's caches.  `unfold` has the same problem and is not the escape it looks like: it is
+  instant
   for the elaborator, and the declaration whose proof begins with it is rejected by the kernel.
 
   *A named factor cannot be opened.*  Each of the two named factors against **its own body**, with
@@ -462,14 +464,16 @@ applying those two lemmas with `exact` — which needs no motive — avoids that
   there too; `refine` with the conclusion unified first reaches the same wall at the first
   hypothesis.
 
-  **What is cheap, one declaration each in about two seconds**: `(F ⋙ G).obj M` against `G.obj (F.obj M)`; the same with
+  **What is cheap, one declaration each in about two seconds**: `(F ⋙ G).obj M` against
+  `G.obj (F.obj M)`; the same with
   `conormalModule X Z` written for `i_Z^*𝓘_Z` inside it; `i_{ψ⁻¹Z'}^*𝓘_{ψ⁻¹Z'}` against
   `conormalModule V (ψ⁻¹Z')`; transporting an equation of morphisms across any of those; a
   composition written by hand against the library's `CategoryTheory.Functor.map_comp`; and the
   three-factor splitting of the pasting law, **provided its type is inferred and not declared** —
   as a term with no ascription it costs 2.9 s, and the same equation with its type written out
   does not elaborate.  So the cost of the expanded statement in
-  `StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleCompositionSections.lean` does not come from
+  `StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleCompositionSections.lean` does not come
+  from
   mixing the two spellings of one object inside a single composite: the mixing is free, and what
   is not free is declaring the type.
 
@@ -521,13 +525,15 @@ applying those two lemmas with `exact` — which needs no motive — avoids that
   identification of `AlgebraicGeometry.Space.conormalMap` with the isomorphism constructed here,
   which is not proved; that law alone does not give this clause.
 
-  Proving the clause here adds `ConormalModuleCompositionSections` to this file's import closure, for
+  Proving the clause here adds `ConormalModuleCompositionSections` to this file's import closure,
+  for
   the pasting, and `Thickenings/BaseChange`, for the composition law of the projections; the two
   together take the closure to 2359 modules, and there is no cycle.
 
   **The route through Stacks 04CP reaches the clause, and this file cannot host it.**  With
   `AlgebraicGeometry.Space.conormalMap_eq_conormalModuleEtaleRestrictionIso_hom` of
-  `StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleBaseChangeFlat.lean` proved unconditionally,
+  `StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleBaseChangeFlat.lean` proved
+  unconditionally,
   the route the bullet below describes is available in principle: read both sides through that
   identification and the clause becomes part (3) of Stacks 04G2,
   `AlgebraicGeometry.Space.conormalMap_comp`, at the two stacked étale restriction squares.  It is
@@ -572,7 +578,8 @@ applying those two lemmas with `exact` — which needs no motive — avoids that
 
   * `delta AlgebraicGeometry.Space.conormalEtaleRestrictionTwoStep` is instant and leaves the two
     sides printing identically.  Unlike `unfold` it changes the goal's type instead of rewriting
-    through an `Eq.mpr`, so it is not the kernel problem recorded above — it is the right way to open
+    through an `Eq.mpr`, so it is not the kernel problem recorded above — it is the right way to
+    open
     the composite, and it still does not close the goal;
   * `with_reducible rfl` on the opened goal **fails**: the iota sits under
     `CategoryTheory.Functor.map`, which does not cross it;
@@ -630,7 +637,8 @@ applying those two lemmas with `exact` — which needs no motive — avoids that
     `CategoryTheory.NatTrans.app`.  That is the `obj`-versus-`app` law recorded above, now with a
     cause, and it is why naming a factor of such a body buys nothing.
   * *So the definition is a dead end, and not only here.*  In a module that imports
-    `StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/SectionsConormalAction.lean`, the literal
+    `StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/SectionsConormalAction.lean`, the
+    literal
     equation with `AlgebraicGeometry.Space.conormalEtaleRestrictionTwoStep` on the left does not
     close either: `exact` of the proved clause exhausts the budget at `whnf`, `delta` followed by
     `exact` at `isDefEq`, and `(conormalEtaleRestrictionTwoStep.eq_def …).trans` of the proved
@@ -666,11 +674,13 @@ applying those two lemmas with `exact` — which needs no motive — avoids that
   by comparing the transposes along Stacks 03CZ on underlying sheaves of sets.  What remains for
   this bullet is the passage from the structure sheaf to the defining ideal sheaf inside it.
 
-  This identification gives a second route to the functoriality clause above, since the canonical map of Stacks 04CP has a composition law for a pasted square —
+  This identification gives a second route to the functoriality clause above, since the canonical
+  map of Stacks 04CP has a composition law for a pasted square —
   `AlgebraicGeometry.Space.conormalMap_comp` of
   `StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleComposition.lean`, part (3) of
   Stacks 04G2 — which would supply the functoriality without the pasting of square comparisons.
-  As recorded in the bullet above, the identification is proved and the route does reach the clause, and it reaches it in a
+  As recorded in the bullet above, the identification is proved and the route does reach the clause,
+  and it reaches it in a
   module that imports both this file's identification and the composition law — which, the
   identification being downstream of this file, no module this file may import can be.
 
@@ -770,17 +780,17 @@ followed by `φ` is the projection `p : Z_U ⟶ Z` followed by the inclusion of 
 This is `CategoryTheory.Subfunctor.fromPreimage_ι` read in the category of algebraic spaces; it
 is the square that the functoriality of the conormal module of
 [Stacks Project, Tag 04CP] consumes. -/
-theorem conormalEtaleRestrictionSquare (φ : U ⟶ X) (Z : ClosedSubspaces B S hS X.1) :
-    subspaceInclusion B S hS U (⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-          ClosedSubspaces B S hS U.1) ≫ φ =
-      (ObjectProperty.homMk (Z.1.fromPreimage φ.hom) :
-          (⟨(Z.1.preimage φ.hom).toFunctor,
-              (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2).1⟩ :
+theorem conormalEtaleRestrictionSquare (φ : U ⟶ X) (Z : ClosedSubspaces B S hS X.obj) :
+    subspaceInclusion B S hS U (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+          ClosedSubspaces B S hS U.obj) ≫ φ =
+      (ObjectProperty.homMk (Z.val.fromPreimage φ.hom) :
+          (⟨(Z.val.preimage φ.hom).toFunctor,
+              (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property).1⟩ :
             AlgebraicSpaces B S hS) ⟶
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) ≫
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) ≫
         subspaceInclusion B S hS X Z :=
-  ObjectProperty.hom_ext _ (Subfunctor.fromPreimage_ι Z.1 φ.hom).symm
+  ObjectProperty.hom_ext _ (Subfunctor.fromPreimage_ι Z.val φ.hom).symm
 
 /-! ### The three steps of the identification -/
 
@@ -791,37 +801,39 @@ evaluated at the defining ideal sheaf of `Z` this is an isomorphism `p^*i^*𝓘_
 The source is spelled `p^*i^*𝓘_Z` rather than `p^*𝒞_{Z/X}`, which is the same object: that is the
 type the square comparison has on the nose, so the equations below need no transport. -/
 noncomputable def conormalEtaleRestrictionSquareApp (φ : U ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (modulePullback B S hS
-          (ObjectProperty.homMk (Z.1.fromPreimage φ.hom) :
-            (⟨(Z.1.preimage φ.hom).toFunctor,
-                (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2).1⟩ :
+          (ObjectProperty.homMk (Z.val.fromPreimage φ.hom) :
+            (⟨(Z.val.preimage φ.hom).toFunctor,
+                (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property).1⟩ :
               AlgebraicSpaces B S hS) ⟶
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))).obj
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))).obj
         ((modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
           (definingIdealSheaf B S hS X Z).toSheafOfModules) ≅
       (modulePullback B S hS (subspaceInclusion B S hS U
-          (⟨Z.1.preimage φ.hom,
-            isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).obj
+          (⟨Z.val.preimage φ.hom,
+            isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).obj
         ((modulePullback B S hS φ).obj
           (definingIdealSheaf B S hS X Z).toSheafOfModules) :=
   (conormalPullbackCompIso B S hS
-      (⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1) Z φ
-      (ObjectProperty.homMk (Z.1.fromPreimage φ.hom))
+      (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj) Z φ
+      (ObjectProperty.homMk (Z.val.fromPreimage φ.hom))
       (conormalEtaleRestrictionSquare B S hS φ Z)).app
     (definingIdealSheaf B S hS X Z).toSheafOfModules
 
 /-- Step one of `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionIso` *is* the square
 comparison `AlgebraicGeometry.Space.conormalPullbackCompIso` at the defining ideal sheaf. -/
 theorem conormalEtaleRestrictionSquareApp_eq (φ : U ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     conormalEtaleRestrictionSquareApp B S hS φ Z =
       (conormalPullbackCompIso B S hS
-          (⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1) Z φ
-          (ObjectProperty.homMk (Z.1.fromPreimage φ.hom))
+          (⟨Z.val.preimage φ.hom,
+              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj) Z φ
+          (ObjectProperty.homMk (Z.val.fromPreimage φ.hom))
           (conormalEtaleRestrictionSquare B S hS φ Z)).app
         (definingIdealSheaf B S hS X Z).toSheafOfModules :=
   rfl
@@ -829,12 +841,13 @@ theorem conormalEtaleRestrictionSquareApp_eq (φ : U ⟶ X)
 /-- The forward map of step one of
 `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionIso`. -/
 theorem conormalEtaleRestrictionSquareApp_hom (φ : U ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (conormalEtaleRestrictionSquareApp B S hS φ Z).hom =
       (conormalPullbackCompIso B S hS
-          (⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1) Z φ
-          (ObjectProperty.homMk (Z.1.fromPreimage φ.hom))
+          (⟨Z.val.preimage φ.hom,
+              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj) Z φ
+          (ObjectProperty.homMk (Z.val.fromPreimage φ.hom))
           (conormalEtaleRestrictionSquare B S hS φ Z)).hom.app
         (definingIdealSheaf B S hS X Z).toSheafOfModules := by
   rw [conormalEtaleRestrictionSquareApp_eq]
@@ -844,33 +857,35 @@ theorem conormalEtaleRestrictionSquareApp_hom (φ : U ⟶ X)
 inclusion of `Z_U` of the identification of [Stacks Project, Tag 03LW], at the defining ideal
 sheaf of `Z`: an isomorphism `i_U^*φ^*𝓘_Z ≅ i_U^*(𝓘_Z|_U)`. -/
 noncomputable def conormalEtaleRestrictionPullbackComparison (φ : U ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.1) :
+    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.obj) :
     (modulePullback B S hS (subspaceInclusion B S hS U
-          (⟨Z.1.preimage φ.hom,
-            isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).obj
+          (⟨Z.val.preimage φ.hom,
+            isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).obj
         ((modulePullback B S hS φ).obj
           (definingIdealSheaf B S hS X Z).toSheafOfModules) ≅
       (modulePullback B S hS (subspaceInclusion B S hS U
-          (⟨Z.1.preimage φ.hom,
-            isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).obj
+          (⟨Z.val.preimage φ.hom,
+            isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).obj
         ((etaleModulePullback.{u, u} B S hS φ hφ).obj
           (definingIdealSheaf B S hS X Z).toSheafOfModules) :=
   (modulePullback B S hS (subspaceInclusion B S hS U
-      (⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1))).mapIso
+      (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj))).mapIso
     ((modulePullbackIsoEtaleModulePullback B S hS φ hφ).app
       (definingIdealSheaf B S hS X Z).toSheafOfModules)
 
 /-- Step two of `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionIso` *is* the inverse
 image along the inclusion of `Z_U` of the Stacks 03LW comparison at the defining ideal sheaf. -/
 theorem conormalEtaleRestrictionPullbackComparison_eq (φ : U ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.1) :
+    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.obj) :
     conormalEtaleRestrictionPullbackComparison B S hS φ hφ Z =
       (modulePullback B S hS (subspaceInclusion B S hS U
-          (⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).mapIso
+          (⟨Z.val.preimage φ.hom,
+              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).mapIso
         ((modulePullbackIsoEtaleModulePullback B S hS φ hφ).app
           (definingIdealSheaf B S hS X Z).toSheafOfModules) :=
   rfl
@@ -878,11 +893,12 @@ theorem conormalEtaleRestrictionPullbackComparison_eq (φ : U ⟶ X)
 /-- The forward map of step two of
 `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionIso`. -/
 theorem conormalEtaleRestrictionPullbackComparison_hom (φ : U ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.1) :
+    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.obj) :
     (conormalEtaleRestrictionPullbackComparison B S hS φ hφ Z).hom =
       (modulePullback B S hS (subspaceInclusion B S hS U
-          (⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).map
+          (⟨Z.val.preimage φ.hom,
+              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).map
         ((modulePullbackIsoEtaleModulePullback B S hS φ hφ).hom.app
           (definingIdealSheaf B S hS X Z).toSheafOfModules) := by
   rw [conormalEtaleRestrictionPullbackComparison_eq]
@@ -893,45 +909,48 @@ of `Z_U` of the identification `𝓘_Z|_U ≅ 𝓘_{Z_U}` of
 `AlgebraicGeometry.Space.etaleIdealSheafRestrictionIso`: an isomorphism
 `i_U^*(𝓘_Z|_U) ≅ 𝒞_{Z_U/U}`. -/
 noncomputable def conormalEtaleRestrictionIdealIso (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (modulePullback B S hS (subspaceInclusion B S hS U
-          (⟨Z.1.preimage φ.hom,
-            isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).obj
+          (⟨Z.val.preimage φ.hom,
+            isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).obj
         ((etaleModulePullback.{u, u} B S hS φ hφ).obj
           (definingIdealSheaf B S hS X Z).toSheafOfModules) ≅
       (modulePullback B S hS (subspaceInclusion B S hS U
-          (⟨Z.1.preimage φ.hom,
-            isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).obj
-        (definingIdealSheaf B S hS U (⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-          ClosedSubspaces B S hS U.1)).toSheafOfModules :=
+          (⟨Z.val.preimage φ.hom,
+            isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).obj
+        (definingIdealSheaf B S hS U (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+          ClosedSubspaces B S hS U.obj)).toSheafOfModules :=
   (modulePullback B S hS (subspaceInclusion B S hS U
-      (⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1))).mapIso
+      (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj))).mapIso
     (etaleIdealSheafRestrictionIso B S hS φ hφ Z)
 
 /-- Step three of `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionIso` *is* the inverse
 image along the inclusion of `Z_U` of
 `AlgebraicGeometry.Space.etaleIdealSheafRestrictionIso`. -/
 theorem conormalEtaleRestrictionIdealIso_eq (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     conormalEtaleRestrictionIdealIso B S hS φ hφ Z =
       (modulePullback B S hS (subspaceInclusion B S hS U
-          (⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).mapIso
+          (⟨Z.val.preimage φ.hom,
+              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).mapIso
         (etaleIdealSheafRestrictionIso B S hS φ hφ Z) :=
   rfl
 
 /-- The forward map of step three of
 `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionIso`. -/
 theorem conormalEtaleRestrictionIdealIso_hom (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (conormalEtaleRestrictionIdealIso B S hS φ hφ Z).hom =
       (modulePullback B S hS (subspaceInclusion B S hS U
-          (⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).map
+          (⟨Z.val.preimage φ.hom,
+              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).map
         (etaleIdealSheafRestrictionIso B S hS φ hφ Z).hom := by
   rw [conormalEtaleRestrictionIdealIso_eq]
   exact Functor.mapIso_hom _ _
@@ -952,17 +971,17 @@ identification of `φ^*` with étale restriction of [Stacks Project, Tag 03LW], 
 @[stacks 04CO "the conormal module commutes with etale base change",
   sga "3 I 6.8.5" "étale base change"]
 noncomputable def conormalModuleEtaleRestrictionIso (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (modulePullback B S hS
-          (ObjectProperty.homMk (Z.1.fromPreimage φ.hom) :
-            (⟨(Z.1.preimage φ.hom).toFunctor,
-                (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2).1⟩ :
+          (ObjectProperty.homMk (Z.val.fromPreimage φ.hom) :
+            (⟨(Z.val.preimage φ.hom).toFunctor,
+                (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property).1⟩ :
               AlgebraicSpaces B S hS) ⟶
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))).obj
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))).obj
         (conormalModule B S hS X Z) ≅
-      conormalModule B S hS U (⟨Z.1.preimage φ.hom,
-        isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1) :=
+      conormalModule B S hS U (⟨Z.val.preimage φ.hom,
+        isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj) :=
   conormalEtaleRestrictionSquareApp B S hS φ Z ≪≫
     conormalEtaleRestrictionPullbackComparison B S hS φ hφ Z ≪≫
       conormalEtaleRestrictionIdealIso B S hS φ hφ Z
@@ -972,7 +991,7 @@ structural equation of `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionIs
 factors are named, so the equation holds by the definition of `CategoryTheory.Iso.trans` and no
 unfolding of the steps is required. -/
 theorem conormalModuleEtaleRestrictionIso_hom_eq (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (conormalModuleEtaleRestrictionIso B S hS φ hφ Z).hom =
       (conormalEtaleRestrictionSquareApp B S hS φ Z).hom ≫
         (conormalEtaleRestrictionPullbackComparison B S hS φ hφ Z).hom ≫
@@ -988,25 +1007,25 @@ inverse image along the inclusion of `Z_U` of first the Stacks 03LW comparison a
 This is the equation a consumer needs: the isomorphism is otherwise only a term, and nothing can
 be proved about it without a description of its forward map in terms that pre-exist it. -/
 theorem conormalModuleEtaleRestrictionIso_hom (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (conormalModuleEtaleRestrictionIso B S hS φ hφ Z).hom =
       (conormalPullbackCompIso B S hS
-            (⟨Z.1.preimage φ.hom,
-              isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-              ClosedSubspaces B S hS U.1) Z φ
-            (ObjectProperty.homMk (Z.1.fromPreimage φ.hom))
+            (⟨Z.val.preimage φ.hom,
+              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+              ClosedSubspaces B S hS U.obj) Z φ
+            (ObjectProperty.homMk (Z.val.fromPreimage φ.hom))
             (conormalEtaleRestrictionSquare B S hS φ Z)).hom.app
           (definingIdealSheaf B S hS X Z).toSheafOfModules ≫
         (modulePullback B S hS (subspaceInclusion B S hS U
-            (⟨Z.1.preimage φ.hom,
-              isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-              ClosedSubspaces B S hS U.1))).map
+            (⟨Z.val.preimage φ.hom,
+              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+              ClosedSubspaces B S hS U.obj))).map
             ((modulePullbackIsoEtaleModulePullback B S hS φ hφ).hom.app
               (definingIdealSheaf B S hS X Z).toSheafOfModules) ≫
           (modulePullback B S hS (subspaceInclusion B S hS U
-              (⟨Z.1.preimage φ.hom,
-                isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-                ClosedSubspaces B S hS U.1))).map
+              (⟨Z.val.preimage φ.hom,
+                isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+                ClosedSubspaces B S hS U.obj))).map
               (etaleIdealSheafRestrictionIso B S hS φ hφ Z).hom := by
   rw [conormalModuleEtaleRestrictionIso_hom_eq, conormalEtaleRestrictionSquareApp_hom,
     conormalEtaleRestrictionPullbackComparison_hom, conormalEtaleRestrictionIdealIso_hom]
@@ -1022,39 +1041,44 @@ body produces; the two agree by `AlgebraicGeometry.Space.subspaceProjection_comp
 the functoriality equation below be stated at all. -/
 noncomputable def conormalEtaleRestrictionTwoStep (ψ : V ⟶ U) (φ : U ⟶ X)
     (hψ : IsEtale B S hS ψ.hom) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
-    (modulePullback B S hS (ObjectProperty.homMk (Z.1.fromPreimage (ψ ≫ φ).hom) :
-          (⟨(Z.1.preimage (ψ ≫ φ).hom).toFunctor,
-              (isClosedSubspace_preimage B S hS (ψ ≫ φ).hom Z.1 X.2 V.2 Z.2).1⟩ :
+    (Z : ClosedSubspaces B S hS X.obj) :
+    (modulePullback B S hS (ObjectProperty.homMk (Z.val.fromPreimage (ψ ≫ φ).hom) :
+          (⟨(Z.val.preimage (ψ ≫ φ).hom).toFunctor,
+              (isClosedSubspace_preimage B S hS (ψ ≫ φ).hom Z.val X.property V.property
+                  Z.property).1⟩ :
             AlgebraicSpaces B S hS) ⟶
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))).obj (conormalModule B S hS X Z) ⟶
-      conormalModule B S hS V (⟨Z.1.preimage (ψ ≫ φ).hom,
-          isClosedSubspace_preimage B S hS (ψ ≫ φ).hom Z.1 X.2 V.2 Z.2⟩ :
-          ClosedSubspaces B S hS V.1) :=
-  (modulePullbackCompIso B S hS (ObjectProperty.homMk ((Z.1.preimage φ.hom).fromPreimage ψ.hom) :
-          (⟨((Z.1.preimage φ.hom).preimage ψ.hom).toFunctor,
-              (isClosedSubspace_preimage B S hS ψ.hom (Z.1.preimage φ.hom) U.2 V.2
-                (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2)).1⟩ :
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))).obj (conormalModule B S
+              hS X Z) ⟶
+      conormalModule B S hS V (⟨Z.val.preimage (ψ ≫ φ).hom,
+          isClosedSubspace_preimage B S hS (ψ ≫ φ).hom Z.val X.property V.property Z.property⟩ :
+          ClosedSubspaces B S hS V.obj) :=
+  (modulePullbackCompIso B S hS (ObjectProperty.homMk ((Z.val.preimage φ.hom).fromPreimage ψ.hom) :
+          (⟨((Z.val.preimage φ.hom).preimage ψ.hom).toFunctor,
+              (isClosedSubspace_preimage B S hS ψ.hom (Z.val.preimage φ.hom) U.property V.property
+                (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property
+                    Z.property)).1⟩ :
             AlgebraicSpaces B S hS) ⟶
-          (⟨(Z.1.preimage φ.hom).toFunctor,
-              (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2).1⟩ :
-            AlgebraicSpaces B S hS)) (ObjectProperty.homMk (Z.1.fromPreimage φ.hom) :
-          (⟨(Z.1.preimage φ.hom).toFunctor,
-              (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2).1⟩ :
+          (⟨(Z.val.preimage φ.hom).toFunctor,
+              (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property).1⟩ :
+            AlgebraicSpaces B S hS)) (ObjectProperty.homMk (Z.val.fromPreimage φ.hom) :
+          (⟨(Z.val.preimage φ.hom).toFunctor,
+              (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property).1⟩ :
             AlgebraicSpaces B S hS) ⟶
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))).inv.app (conormalModule B S hS X Z) ≫
-    (modulePullback B S hS (ObjectProperty.homMk ((Z.1.preimage φ.hom).fromPreimage ψ.hom) :
-          (⟨((Z.1.preimage φ.hom).preimage ψ.hom).toFunctor,
-              (isClosedSubspace_preimage B S hS ψ.hom (Z.1.preimage φ.hom) U.2 V.2
-                (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2)).1⟩ :
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))).inv.app (conormalModule B S
+              hS X Z) ≫
+    (modulePullback B S hS (ObjectProperty.homMk ((Z.val.preimage φ.hom).fromPreimage ψ.hom) :
+          (⟨((Z.val.preimage φ.hom).preimage ψ.hom).toFunctor,
+              (isClosedSubspace_preimage B S hS ψ.hom (Z.val.preimage φ.hom) U.property V.property
+                (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property
+                    Z.property)).1⟩ :
             AlgebraicSpaces B S hS) ⟶
-          (⟨(Z.1.preimage φ.hom).toFunctor,
-              (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2).1⟩ :
+          (⟨(Z.val.preimage φ.hom).toFunctor,
+              (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property).1⟩ :
             AlgebraicSpaces B S hS))).map
         (conormalModuleEtaleRestrictionIso B S hS φ hφ Z).hom ≫
-      (conormalModuleEtaleRestrictionIso B S hS ψ hψ (⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-          ClosedSubspaces B S hS U.1)).hom
+      (conormalModuleEtaleRestrictionIso B S hS ψ hψ (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+          ClosedSubspaces B S hS U.obj)).hom
 
 /-! ### The fibre of the identification over the lower space -/
 
@@ -1094,7 +1118,7 @@ What the functoriality clause of Stacks 04CO still needs on top of this is recor
 is not proved" below. -/
 theorem modulePullbackIdealSheafRestriction_comp (ψ : V ⟶ U) (φ : U ⟶ X)
     (hψ : IsEtale B S hS ψ.hom) (hφ : IsEtale B S hS φ.hom)
-    (hψφ : IsEtale B S hS (ψ ≫ φ).hom) (Z : ClosedSubspaces B S hS X.1) :
+    (hψφ : IsEtale B S hS (ψ ≫ φ).hom) (Z : ClosedSubspaces B S hS X.obj) :
     (modulePullbackCompIso B S hS ψ φ).inv.app
           (definingIdealSheaf B S hS X Z).toSheafOfModules ≫
         (modulePullback B S hS ψ).map
@@ -1102,12 +1126,12 @@ theorem modulePullbackIdealSheafRestriction_comp (ψ : V ⟶ U) (φ : U ⟶ X)
                 (definingIdealSheaf B S hS X Z).toSheafOfModules ≫
               (etaleIdealSheafRestrictionIso B S hS φ hφ Z).hom) ≫
           (modulePullbackIsoEtaleModulePullback B S hS ψ hψ).hom.app
-              (definingIdealSheaf B S hS U (⟨Z.1.preimage φ.hom,
-                isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-                ClosedSubspaces B S hS U.1)).toSheafOfModules ≫
-            (etaleIdealSheafRestrictionIso B S hS ψ hψ (⟨Z.1.preimage φ.hom,
-              isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-              ClosedSubspaces B S hS U.1)).hom =
+              (definingIdealSheaf B S hS U (⟨Z.val.preimage φ.hom,
+                isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+                ClosedSubspaces B S hS U.obj)).toSheafOfModules ≫
+            (etaleIdealSheafRestrictionIso B S hS ψ hψ (⟨Z.val.preimage φ.hom,
+              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+              ClosedSubspaces B S hS U.obj)).hom =
       (modulePullbackIsoEtaleModulePullback B S hS (ψ ≫ φ) hψφ).hom.app
           (definingIdealSheaf B S hS X Z).toSheafOfModules ≫
         (etaleIdealSheafRestrictionIso B S hS (ψ ≫ φ) hψφ Z).hom :=

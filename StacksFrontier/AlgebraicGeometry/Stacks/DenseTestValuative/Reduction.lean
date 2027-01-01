@@ -113,12 +113,12 @@ theorem isProper_of_denseTestExistence_of_forall_affine
     IsProper B S hS f := by
   let T := BigFppfOver.toScheme B S hS
   obtain ⟨U, bStack, hbsurj, hbsm, hU⟩ := h𝒴
-  let A : (T.obj U).affineOpens → CommRingCat.{u} := fun O => Γ(T.obj U, O.1)
+  let A : (T.obj U).affineOpens → CommRingCat.{u} := fun O => Γ(T.obj U, O.val)
   have hA : ∀ O, B.Contains (Spec (A O)) := fun O => by
-    show (Spec (A O)).size < B.cutoff
-    rw [← Scheme.size_congr O.2.isoSpec]
-    exact (Scheme.size_coe_opens_le (T.obj U) O.1).trans_lt U.left.property
-  let ιO : ∀ O, Spec (A O) ⟶ T.obj U := fun O => O.2.isoSpec.inv ≫ O.1.ι
+    change (Spec (A O)).size < B.cutoff
+    rw [← Scheme.size_congr O.property.isoSpec]
+    exact (Scheme.size_coe_opens_le (T.obj U) O.val).trans_lt U.left.property
+  let ιO : ∀ O, Spec (A O) ⟶ T.obj U := fun O => O.property.isoSpec.inv ≫ O.val.ι
   let aO : ∀ O, Spec (A O) ⟶ S := fun O => ιO O ≫ B.inclusion.map U.hom
   let V : (T.obj U).affineOpens → BigFppfOver B S hS := fun O => siteObject B S hS (hA O) (aO O)
   let jO : ∀ O, V O ⟶ U := fun O => Over.homMk (⟨ιO O⟩ : (V O).left ⟶ U.left) rfl
@@ -126,7 +126,7 @@ theorem isProper_of_denseTestExistence_of_forall_affine
     schemeStackMap.{u, w} B S hS (jO O) ≫ bStack
   have hgO : ∀ O, IsSmooth B S hS (gO O) := fun O =>
     isSmooth_comp B S hS _ _ (isSmooth_schemeStackMap.{u, w} B S hS (jO O)
-      (inferInstanceAs (Smooth (O.2.isoSpec.inv ≫ O.1.ι)))) hbsm
+      (inferInstanceAs (Smooth (O.property.isoSpec.inv ≫ O.val.ι)))) hbsm
   have hAN : ∀ O, IsNoetherianRing (A O) := fun O =>
     IsLocallyNoetherian.component_noetherian (X := T.obj U) O
   refine ⟨hsep, hf, ?_⟩
@@ -138,7 +138,7 @@ theorem isProper_of_denseTestExistence_of_forall_affine
     obtain ⟨O, hO, hzO, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := z) (by simp)
     let O' : (T.obj U).affineOpens := ⟨O, hO⟩
     obtain ⟨z', hz'⟩ : ∃ z' : Spec (A O'), ιO O' z' = z :=
-      ⟨O'.2.isoSpec.hom ⟨z, hzO⟩, congrArg O.ι (Scheme.hom_inv_apply _ _)⟩
+      ⟨O'.property.isoSpec.hom ⟨z, hzO⟩, congrArg O.ι (Scheme.hom_inv_apply _ _)⟩
     obtain ⟨t, ht⟩ := schemePoint_surjective B S hS (V O') z'
     refine ⟨O', t, ?_⟩
     rw [pointsMap_comp, Function.comp_apply, ← hv]

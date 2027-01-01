@@ -153,7 +153,7 @@ public theorem exists_approx_pAdicCompletedTensorPowerEnvelope (n k : ℕ)
       (A := (tensorPowerEnvelope s f n).object) s.p) k b)
   refine ⟨b', ?_⟩
   rw [pAdicIdeal_eq_ker_eval (B := (tensorPowerEnvelope s f n).object) s.p k, RingHom.mem_ker]
-  show (AdicCompletion.evalₐ (DividedPowers.pAdicIdeal
+  change (AdicCompletion.evalₐ (DividedPowers.pAdicIdeal
     (A := (tensorPowerEnvelope s f n).object) s.p) k) _ = 0
   rw [map_sub, AdicCompletion.evalₐ_of, ← hb', sub_self]
 
@@ -167,17 +167,17 @@ public theorem completedEnvelopeDifferential_sub (n : ℕ)
         (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
           (tensorPowerEnvelope s f n).object.dividedPowers s.p
           (polynomialDividedPowerEnvelope_prime_nilpotent s
-            (tensorPowerPresentation s f n))).1 (x - y) =
+            (tensorPowerPresentation s f n))).val (x - y) =
       dividedPowerDifferential (A := (s.A : Type u))
           (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
             (tensorPowerEnvelope s f n).object.dividedPowers s.p
             (polynomialDividedPowerEnvelope_prime_nilpotent s
-              (tensorPowerPresentation s f n))).1 x -
+              (tensorPowerPresentation s f n))).val x -
         dividedPowerDifferential (A := (s.A : Type u))
           (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
             (tensorPowerEnvelope s f n).object.dividedPowers s.p
             (polynomialDividedPowerEnvelope_prime_nilpotent s
-              (tensorPowerPresentation s f n))).1 y := by
+              (tensorPowerPresentation s f n))).val y := by
   let : Algebra (s.A : Type u) (tensorPowerEnvelope s f n).object :=
     (tensorPowerEnvelope s f n).structureMap.toRingHom.toAlgebra
   exact dividedPowerDifferential_sub _ x y
@@ -196,7 +196,7 @@ public theorem completedEnvelopeDifferential_mem_pAdicPow (n k : ℕ)
         (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
           (tensorPowerEnvelope s f n).object.dividedPowers s.p
           (polynomialDividedPowerEnvelope_prime_nilpotent s
-            (tensorPowerPresentation s f n))).1 z ∈
+            (tensorPowerPresentation s f n))).val z ∈
       DividedPowers.pAdicIdeal (A := AdicCompletion (DividedPowers.pAdicIdeal
           (A := (tensorPowerEnvelope s f n).object) s.p)
           (tensorPowerEnvelope s f n).object) s.p ^ k •
@@ -207,7 +207,7 @@ public theorem completedEnvelopeDifferential_mem_pAdicPow (n k : ℕ)
             (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
               (tensorPowerEnvelope s f n).object.dividedPowers s.p
               (polynomialDividedPowerEnvelope_prime_nilpotent s
-                (tensorPowerPresentation s f n))).1)) := by
+                (tensorPowerPresentation s f n))).val)) := by
   let : Algebra (s.A : Type u) (tensorPowerEnvelope s f n).object :=
     (tensorPowerEnvelope s f n).structureMap.toRingHom.toAlgebra
   exact dividedPowerDifferential_mem_pAdicPow _ _ s.p k hz
@@ -226,12 +226,12 @@ public theorem completedEnvelopeDifferential_sub_mem_pAdicPow (n k : ℕ)
           (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
             (tensorPowerEnvelope s f n).object.dividedPowers s.p
             (polynomialDividedPowerEnvelope_prime_nilpotent s
-              (tensorPowerPresentation s f n))).1 x -
+              (tensorPowerPresentation s f n))).val x -
         dividedPowerDifferential (A := (s.A : Type u))
           (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
             (tensorPowerEnvelope s f n).object.dividedPowers s.p
             (polynomialDividedPowerEnvelope_prime_nilpotent s
-              (tensorPowerPresentation s f n))).1 y ∈
+              (tensorPowerPresentation s f n))).val y ∈
       DividedPowers.pAdicIdeal (A := AdicCompletion (DividedPowers.pAdicIdeal
           (A := (tensorPowerEnvelope s f n).object) s.p)
           (tensorPowerEnvelope s f n).object) s.p ^ k •
@@ -242,7 +242,7 @@ public theorem completedEnvelopeDifferential_sub_mem_pAdicPow (n k : ℕ)
             (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
               (tensorPowerEnvelope s f n).object.dividedPowers s.p
               (polynomialDividedPowerEnvelope_prime_nilpotent s
-                (tensorPowerPresentation s f n))).1)) := by
+                (tensorPowerPresentation s f n))).val)) := by
   let : Algebra (s.A : Type u) (tensorPowerEnvelope s f n).object :=
     (tensorPowerEnvelope s f n).structureMap.toRingHom.toAlgebra
   exact Eq.subst (motive := fun wq => wq ∈ _) (completedEnvelopeDifferential_sub s f n x y)
@@ -282,7 +282,7 @@ public noncomputable def tensorPowerDifferentialsToCompletedOfEnvelope (n : ℕ)
         (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
           (tensorPowerEnvelope s f n).object.dividedPowers s.p
           (polynomialDividedPowerEnvelope_prime_nilpotent s
-            (tensorPowerPresentation s f n))).1 →ₗ[pAdicCompletedTensorPowerEnvelope s f hf n]
+            (tensorPowerPresentation s f n))).val →ₗ[pAdicCompletedTensorPowerEnvelope s f hf n]
       completedTensorPowerDifferentials s f n := by
   letI : Algebra (s.A : Type u) (tensorPowerEnvelope s f n).object :=
     (tensorPowerEnvelope s f n).structureMap.toRingHom.toAlgebra
@@ -298,7 +298,7 @@ public theorem tensorPowerDifferentialsToCompletedOfEnvelope_d (n : ℕ)
           (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
             (tensorPowerEnvelope s f n).object.dividedPowers s.p
             (polynomialDividedPowerEnvelope_prime_nilpotent s
-              (tensorPowerPresentation s f n))).1 b) =
+              (tensorPowerPresentation s f n))).val b) =
       tensorPowerDerivation s f hf n b :=
   tensorPowerDifferentialsToCompleted_d s f hf n b
 
@@ -342,7 +342,7 @@ public theorem completedDifferentialsLevelMap_eq_tensorPowerDifferentialsToCompl
   refine LinearMap.ext fun omega => DFunLike.congr_fun (differentials_hom_ext (J := _)
     (delta := (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
       (tensorPowerEnvelope s f n).object.dividedPowers s.p
-      (polynomialDividedPowerEnvelope_prime_nilpotent s (tensorPowerPresentation s f n))).1)
+      (polynomialDividedPowerEnvelope_prime_nilpotent s (tensorPowerPresentation s f n))).val)
     (RingHom.id (pAdicCompletedTensorPowerEnvelope s f hf n))
     (completedDifferentialsLevelMap (A := (s.A : Type u))
         (tensorPowerEnvelope s f n).object.ideal
@@ -385,7 +385,7 @@ public theorem completedDifferentialsLevelMap_eq_tensorPowerDifferentialsToCompl
     ((tensorPowerDifferentialsToCompletedOfEnvelope_d s f hf n
         (AdicCompletion.of (DividedPowers.pAdicIdeal
           (A := (tensorPowerEnvelope s f n).object) s.p) _ b')).trans
-      ((completedTensorPowerDifferential s f hf n).2.2 b'))).trans
+      ((completedTensorPowerDifferential s f hf n).2.property b'))).trans
     (completedTensorPowerDifferentialsMk_apply s f hf n
       ((tensorPowerEnvelopeCompletionComparison s f n).quotientSystem.cutoff + e) _)
   exact heq1.trans ((hbase1.trans hbase2.symm).trans heq2.symm)

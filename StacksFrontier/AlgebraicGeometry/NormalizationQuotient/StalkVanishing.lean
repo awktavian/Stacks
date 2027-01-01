@@ -94,7 +94,8 @@ public theorem normalizationStalkMap_surjective_of_isIntegrallyClosed (X : Schem
       ((TopCat.Presheaf.stalkFunctor CommRingCat x).map (Scheme.normalization X hX).c)) := by
   rw [surjective_normalizationStalkMap_iff_surjective_algebraMap_integralClosure]
   intro b
-  obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff (K := FractionRing (X.presheaf.stalk x))).mp hclosed b.2
+  obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff
+      (K := FractionRing (X.presheaf.stalk x))).mp hclosed b.property
   exact ⟨a, Subtype.ext ha⟩
 
 /-- A surjective normalization stalk map forces the delta invariant of the local ring to vanish:
@@ -151,7 +152,7 @@ public theorem isZero_normalizationQuotientStalk_iff_regular (X : Scheme.{u}) [I
   let A := X.presheaf.stalk x
   let _ : IsReduced A := AlgebraicGeometry.isReduced_stalk_of_isReduced X x
   let hA : IsNagataRing A := stalk_isNagataRing X hX x
-  let _ : IsNoetherianRing A := hA.1
+  let _ : IsNoetherianRing A := hA.isNoetherianRing
   have hdimLE : ringKrullDim A ≤ 1 := by
     have hle := ringKrullDim_stalk_le_topologicalKrullDim X x
     rw [hdim] at hle

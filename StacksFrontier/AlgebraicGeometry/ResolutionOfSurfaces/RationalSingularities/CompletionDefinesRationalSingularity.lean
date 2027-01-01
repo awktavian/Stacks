@@ -162,7 +162,7 @@ public theorem definesRationalSingularity_adicCompletion_maximalIdeal (A : Type 
           (Stacks.puncturedSpectrum (AdicCompletion (maximalIdeal A) A)))
     (hdescend : CompletionVanishingDescends.{u} A) :
     DefinesRationalSingularity (AdicCompletion (maximalIdeal A) A) := by
-  have hNoeth : IsNoetherianRing A := hNagata.1
+  have hNoeth : IsNoetherianRing A := hNagata.isNoetherianRing
   rw [definesRationalSingularity_iff]
   intro Y hY q hq
   obtain ⟨X, Y', f, c, b, g, hadm, hsq, hg⟩ :=

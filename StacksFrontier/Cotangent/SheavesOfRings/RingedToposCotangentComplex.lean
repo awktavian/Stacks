@@ -44,7 +44,7 @@ universe v u w v' u' w' t
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedTopos.{v, u, max u v w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, max u v w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
@@ -63,8 +63,14 @@ noncomputable def cotangentComplex :
 of the derived category of sheaves of `𝒪_C`-modules. -/
 @[stacks 08SU "the derived object"]
 noncomputable abbrev cotangentComplexDerived
-    [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)] :
+    [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+     haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
+     HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)] :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     DerivedCategory (Sheaf.targetModules.{u, v, w} X.J X.O) :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   DerivedCategory.Q.obj f.cotangentComplex
 
 /-- The cotangent complex of a morphism of ringed topoi vanishes in positive cohomological

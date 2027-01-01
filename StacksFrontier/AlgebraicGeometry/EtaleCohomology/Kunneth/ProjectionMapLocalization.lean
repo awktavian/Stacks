@@ -270,7 +270,7 @@ theorem isIso_projectionMap_pullback_singleFunctor_of_forall_isAffine (ℓ : ℕ
       ((pullback (ULift.{u + 1} (ZMod ℓ)) p).obj ((DerivedCategory.singleFunctor _ k).obj M))
       ((pullback (ULift.{u + 1} (ZMod ℓ)) e).obj ((DerivedCategory.singleFunctor _ j).obj G))) := by
   refine isIso_of_forall_isIso_pullback_map ℓ (ι := X.affineOpens)
-    (fun U => (p ⁻¹ᵁ U.1).ι) ?_ _ fun U => ?_
+    (fun U => (p ⁻¹ᵁ U.val).ι) ?_ _ fun U => ?_
   · refine Set.eq_univ_of_forall fun x => ?_
     obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (x := p x) (U := ⊤) trivial
     refine Set.mem_iUnion.2 ⟨⟨U, hU⟩, ?_⟩

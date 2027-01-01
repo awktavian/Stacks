@@ -75,8 +75,6 @@ namespace Stacks.AlgebraicGeometry.ProjTwistSectionRing
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -103,19 +101,19 @@ public def mul (n m : ℕ) (s : twistGlobalSections 𝒮 n) (t : twistGlobalSect
   (associatedModuleSheafSectionsEquiv 𝒮
       (twistGrading (S := S) 𝒮 ((n + m : ℕ) : ℤ)) ⊤).symm
     ⟨fun x => (associatedModuleSheafSectionsEquiv 𝒮
-          (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤ s).1 x *
+          (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤ s).val x *
         (associatedModuleSheafSectionsEquiv 𝒮
-          (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤ t).1 x,
+          (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤ t).val x,
       mul_mem_moduleSections 𝒮 n m _ _⟩
 
 /-- The value of `mul 𝒮 n m s t` at a point is the product of the values of `s` and `t`. -/
 @[simp] public theorem mul_apply (n m : ℕ) (s : twistGlobalSections 𝒮 n)
     (t : twistGlobalSections 𝒮 m) (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
-    (mul 𝒮 n m s t).1 x = s.1 x * t.1 x := rfl
+    (mul 𝒮 n m s t).val x = s.val x * t.val x := rfl
 
 /-- Two global sections of `𝒪(n)` with the same value at every point are equal. -/
 public theorem section_ext {n : ℕ} {s t : twistGlobalSections 𝒮 n}
-    (h : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), s.1 x = t.1 x) : s = t :=
+    (h : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), s.val x = t.val x) : s = t :=
   (associatedModuleSheafSectionsEquiv 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).injective
     (Subtype.ext (funext h))
 
@@ -127,7 +125,7 @@ public def one : twistGlobalSections 𝒮 0 :=
 
 /-- The section `one 𝒮` takes the value `1` at every point. -/
 @[simp] public theorem one_apply (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
-    (one 𝒮).1 x = 1 := by
+    (one 𝒮).val x = 1 := by
   rw [one, degreeSection_apply]
   exact (OreLocalization.one_def ..).symm
 
@@ -137,13 +135,14 @@ public def one : twistGlobalSections 𝒮 0 :=
 section attached to their product. -/
 public theorem mul_degreeSection (n m : ℕ) (a : 𝒮 n) (b : 𝒮 m) :
     mul 𝒮 n m (degreeSection 𝒮 n a) (degreeSection 𝒮 m b) =
-      degreeSection 𝒮 (n + m) ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩ := by
+      degreeSection 𝒮 (n + m) ⟨(a : S) * (b : S),
+          SetLike.mul_mem_graded a.property b.property⟩ := by
   refine section_ext 𝒮 fun x => ?_
   rw [mul_apply, degreeSection_apply, degreeSection_apply, degreeSection_apply]
   have hden : LocalizedModule.mk ((a : S) * (b : S))
-      ((1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) * 1) =
+      ((1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) * 1) =
       LocalizedModule.mk ((a : S) * (b : S))
-        (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+        (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
     congrArg (LocalizedModule.mk ((a : S) * (b : S))) (mul_one 1)
   exact Eq.trans LocalizedModule.mk_mul_mk hden
 

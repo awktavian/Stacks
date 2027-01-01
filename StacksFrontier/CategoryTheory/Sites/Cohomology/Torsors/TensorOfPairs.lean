@@ -118,8 +118,8 @@ theorem rightUnitor_unitSection_tensorSection (U : X.C)
 
 /-- **The trivialization of the `n`-th tensor power of a tensor product of two pairs.** -/
 def tensorTriv (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     tpow X (tensorSheafOfModules X L M) n ≅
@@ -130,8 +130,8 @@ def tensorTriv (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf
 /-- **The trivialization value of the tensor product pair on a tensor product of sections is the
 product of the two trivialization values.** -/
 theorem trivValue_tensorTriv (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C)
     (s : L.val.obj (op U)) (t : M.val.obj (op U)) :
@@ -163,8 +163,8 @@ theorem trivValue_tensorTriv (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Te
 tensor product pair. -/
 theorem tensorSection_mem_normalizedSubfunctor
     (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.Cᵒᵖ)
     (s : (normalizedSubfunctor X L n al).obj U)
@@ -180,8 +180,8 @@ theorem tensorSection_mem_normalizedSubfunctor
 /-- **The tensor product of two trivializations of the two pairs**, as a trivialization of the
 tensor product pair. -/
 def normalizedTensor (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.Cᵒᵖ)
     (s : (normalizedSubfunctor X L n al).obj U)
@@ -193,8 +193,8 @@ def normalizedTensor (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.rin
 
 /-- The underlying section of the tensor product of two trivializations. -/
 theorem normalizedTensor_val (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.Cᵒᵖ)
     (s : (normalizedSubfunctor X L n al).obj U)
@@ -205,8 +205,8 @@ theorem normalizedTensor_val (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Te
 /-- **Tensoring trivializations is a morphism of sheaves of sets** from the product of the two
 sheaves of trivializations to the sheaf of trivializations of the tensor product pair. -/
 def normalizedTensorPairing (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     productPresheaf' (normalizedSheaf X L n al).obj (normalizedSheaf X M n bl).obj ⟶

@@ -82,19 +82,20 @@ theorem locallyOfFinitePresentation_iff_structureSheaf_finitelyPresentedRelative
       IsFinitelyPresentedRelative f (SheafOfModules.unit X.ringCatSheaf) := by
   constructor
   · intro hf
-    refine ⟨S.affineOpens, fun V => V.1, iSup_affineOpens_eq_top S, fun V => V.2, fun V => ?_⟩
-    let I : Type u := {U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ V.1}
-    let U : I → X.Opens := fun i => i.1.1
-    have hU : (⨆ i, U i) = f ⁻¹ᵁ V.1 := by
-      refine le_antisymm (iSup_le fun i => i.2) fun x hx => ?_
+    refine ⟨S.affineOpens, fun V => V.val, iSup_affineOpens_eq_top S, fun V => V.property,
+        fun V => ?_⟩
+    let I : Type u := {U : X.affineOpens // U.val ≤ f ⁻¹ᵁ V.val}
+    let U : I → X.Opens := fun i => i.val.val
+    have hU : (⨆ i, U i) = f ⁻¹ᵁ V.val := by
+      refine le_antisymm (iSup_le fun i => i.property) fun x hx => ?_
       obtain ⟨W, hW, hxW, hWle⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
       exact le_iSup U ⟨⟨W, hW⟩, hWle⟩ hxW
-    refine ⟨I, U, hU, fun i => i.1.2, fun i => ?_⟩
-    let : Algebra Γ(S, V.1) Γ(X, U i) := (f.appLE V.1 (U i) i.2).hom.toAlgebra
-    have : IsAffine V.1 := V.2
-    have : IsAffine (U i) := i.1.2
-    exact (appLE_finitePresentation_iff_unit_relative rfl f V.1 (U i) i.2).mp
-      (hf.finitePresentation_appLE V.2 i.1.2 i.2)
+    refine ⟨I, U, hU, fun i => i.val.property, fun i => ?_⟩
+    let : Algebra Γ(S, V.val) Γ(X, U i) := (f.appLE V.val (U i) i.property).hom.toAlgebra
+    have : IsAffine V.val := V.property
+    have : IsAffine (U i) := i.val.property
+    exact (appLE_finitePresentation_iff_unit_relative rfl f V.val (U i) i.property).mp
+      (hf.finitePresentation_appLE V.property i.val.property i.property)
   · rintro ⟨J, V, hV, hVa, hU⟩
     apply (HasRingHomProperty.iff_exists_appLE (P := @LocallyOfFinitePresentation)
       (Q := RingHom.FinitePresentation)

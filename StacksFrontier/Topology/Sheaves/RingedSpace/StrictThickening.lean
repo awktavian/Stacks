@@ -53,7 +53,7 @@ namespace AlgebraicGeometry.RingedSpaceThickening.MorphismOfThickenings
 /-- A morphism of thickenings is strict if and only if its canonical ideal map `(f')^* J ⟶ I` is
 an epimorphism. -/
 lemma isStrict_iff (D : MorphismOfThickenings.{u}) :
-    D.IsStrict ↔ Epi D.idealMap.1 :=
+    D.IsStrict ↔ Epi D.idealMap.val :=
   Iff.rfl
 
 /-- The canonical ideal map read on the reduced source: `f^* t^* J ⟶ i^* I`, obtained from
@@ -62,7 +62,7 @@ lemma isStrict_iff (D : MorphismOfThickenings.{u}) :
 noncomputable def baseToSourceIdeal (D : MorphismOfThickenings.{u}) :
     (modulePullback D.f).obj ((modulePullback D.t).obj D.idealJ) ⟶
       (modulePullback D.i).obj D.idealI :=
-  D.reducedPullbackComparison.inv ≫ (modulePullback D.i).map D.idealMap.1
+  D.reducedPullbackComparison.inv ≫ (modulePullback D.i).map D.idealMap.val
 
 /-- Module pullback along a morphism of ringed spaces is a left adjoint. -/
 lemma isLeftAdjoint_modulePullback {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
@@ -76,9 +76,9 @@ surjective. -/
 @[stacks 08L1 "surjectivity of the reduced canonical ideal map"]
 theorem epi_baseToSourceIdeal (D : MorphismOfThickenings.{u}) (hs : D.IsStrict) :
     Epi D.baseToSourceIdeal := by
-  have : Epi D.idealMap.1 := hs
+  have : Epi D.idealMap.val := hs
   have : (modulePullback D.i).IsLeftAdjoint := isLeftAdjoint_modulePullback D.i
-  have : Epi ((modulePullback D.i).map D.idealMap.1) :=
+  have : Epi ((modulePullback D.i).map D.idealMap.val) :=
     (modulePullback D.i).map_epi _
   exact epi_comp _ _
 

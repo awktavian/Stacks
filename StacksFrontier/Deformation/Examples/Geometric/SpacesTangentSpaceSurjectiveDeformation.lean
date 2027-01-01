@@ -60,8 +60,8 @@ def spaceSurjFamily
     (hflat : Space.IsFlat B (Spec (.of Λ)) hΛ (spaceSurjToDual B hΛ hSpec X hX toK P).hom) :
     FlatAlgebraicSpaceFamily B hΛ hSpec where
   base := spaceDualNumbers (Λ := Λ) (k := k)
-  space := (spaceSurjAmbient B hΛ hSpec X hX toK P).1
-  algebraic := (spaceSurjAmbient B hΛ hSpec X hX toK P).2
+  space := (spaceSurjAmbient B hΛ hSpec X hX toK P).obj
+  algebraic := (spaceSurjAmbient B hΛ hSpec X hX toK P).property
   toBase := (spaceSurjToDual B hΛ hSpec X hX toK P).hom
   flat := hflat
 

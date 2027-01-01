@@ -107,7 +107,7 @@ spaces, and `AlgebraicGeometry.Space.eq_of_smallEtaleRingedToposHom_twoIso` iden
 there; the full inclusion of the algebraic spaces into the presheaves then gives the equality
 asserted. -/
 theorem eq_of_twoIso_yoneda {Y : AlgebraicSpaces B S hS} {R : BigFppfOver B S hS}
-    (k₁ k₂ : yoneda.obj R ⟶ Y.1)
+    (k₁ k₂ : yoneda.obj R ⟶ Y.obj)
     (t : RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS (ObjectProperty.homMk k₁ :
         (schemeSpace R : AlgebraicSpaces B S hS) ⟶ Y))
@@ -118,7 +118,7 @@ theorem eq_of_twoIso_yoneda {Y : AlgebraicSpaces B S hS} {R : BigFppfOver B S hS
     (ObjectProperty.homMk k₁ :
       (⟨yoneda.obj R, isAlgebraicSpace_yoneda B S hS R⟩ : AlgebraicSpaces B S hS) ⟶ Y)
     (ObjectProperty.homMk k₂) t
-  simpa using congrArg CategoryTheory.InducedCategory.Hom.hom h
+  exact congrArg CategoryTheory.InducedCategory.Hom.hom h
 
 /-- **A morphism out of a surjective étale atlas descends when its two restrictions to a kernel
 pair induce 2-isomorphic morphisms of small étale ringed topoi.**
@@ -133,14 +133,14 @@ form and no generality is lost.
 In the proof of [Stacks Project, Tag 04KL] this is the step which removes the need to recover a
 second morphism of schemes `U ×_X U ⟶ V ×_Y V`; see the module documentation. -/
 theorem existsUnique_hom_of_atlas_twoIso {X Y : AlgebraicSpaces B S hS}
-    {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.1)
+    {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.obj)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf p)
     (hetale : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf p)
-    (k : yoneda.obj U ⟶ Y.1)
+    (k : yoneda.obj U ⟶ Y.obj)
     (hcompat : ∀ (R : BigFppfOver B S hS) (s t : R ⟶ U),
       IsPullback (yoneda.map s) (yoneda.map t) p p →
       Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
@@ -172,7 +172,7 @@ theorem exists_hom_of_chartHoms_twoIso {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
     {Y : AlgebraicSpaces B S hS}
     (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F)
     (k : ∀ T : BigFppfOver B S hS, IsAffineOver B S hS T →
-      ∀ b : yoneda.obj T ⟶ F, IsEtale B S hS b → (yoneda.obj T ⟶ Y.1))
+      ∀ b : yoneda.obj T ⟶ F, IsEtale B S hS b → (yoneda.obj T ⟶ Y.obj))
     (hk : ∀ (T U : BigFppfOver B S hS) (hT : IsAffineOver B S hS T)
       (hU : IsAffineOver B S hS U) (r : T ⟶ U) (b : yoneda.obj U ⟶ F)
       (hb : IsEtale B S hS b) (hrb : IsEtale B S hS (yoneda.map r ≫ b)),
@@ -187,7 +187,7 @@ theorem exists_hom_of_chartHoms_twoIso {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b) :
-    ∃ l : F ⟶ Y.1, ∀ (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T) (r : T ⟶ U)
+    ∃ l : F ⟶ Y.obj, ∀ (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T) (r : T ⟶ U)
       (hrb : IsEtale B S hS (yoneda.map r ≫ b)),
       yoneda.map r ≫ b ≫ l = k T hT (yoneda.map r ≫ b) hrb :=
   exists_hom_of_chartHoms B S hS Y.property.isSheaf k

@@ -50,15 +50,12 @@ morphisms, `AlgebraicGeometry.Space.moduleBaseChangeMap_eq_mateEquiv`.
 * [Stacks Project, Tag 0DNB](https://stacks.math.columbia.edu/tag/0DNB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
-counterpart leave a stuck universe constraint against the modules of the small étale site; the
-abelian structure used here is the one of `StacksFrontier.AlgebraicGeometry.Spaces.ModulesAbelian`. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -94,7 +91,7 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' :
 change map `g^*f_*f^*𝒢 ⟶ f'_*g'^*f^*𝒢` is the unit `g^*𝒢 ⟶ f'_*f'^*g^*𝒢` followed by the direct
 image along `f'` of the comparison `f'^*g^*𝒢 ≅ g'^*f^*𝒢` of the two composite inverse images. -/
 theorem modulePullback_map_unit_comp_moduleBaseChangeMap (comm : g' ≫ f = f' ≫ g)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS g).map ((modulePullbackAdjunction B S hS f).unit.app G) ≫
         (moduleBaseChangeMap f g f' g' comm).app ((modulePullback B S hS f).obj G) =
       (modulePullbackAdjunction B S hS f').unit.app ((modulePullback B S hS g).obj G) ≫
@@ -110,7 +107,7 @@ inverse image along `g` of the unit `𝒢 ⟶ f_*f^*𝒢` is an isomorphism exac
 `g^*𝒢 ⟶ f'_*f'^*g^*𝒢` of the base change is.  The base change map is invertible at the
 quasi-coherent `f^*𝒢` by Stacks 07U8. -/
 theorem isIso_modulePullback_map_unit_iff (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (hf : IsAffineHom B S hS f.hom) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (hG : G.IsQuasicoherentOnSite) :
     IsIso ((modulePullback B S hS g).map ((modulePullbackAdjunction B S hS f).unit.app G)) ↔
       IsIso ((modulePullbackAdjunction B S hS f').unit.app ((modulePullback B S hS g).obj G)) := by
@@ -133,7 +130,7 @@ of `𝒪_X`-modules and any morphism `g : X' ⟶ X`, the inverse image along `g`
 `η` is the cokernel of its kernel, and `g^*` is a left adjoint, so `g^*η` is the cokernel of
 `g^*(ker η ⟶ 𝒢)`; a morphism is zero exactly when its cokernel is invertible. -/
 theorem modulePullback_map_kernel_ι_eq_zero_iff (g : Y ⟶ X)
-    {G Q : Modules.{u, u} B S hS X.1 X.2} (η : G ⟶ Q) [Epi η] :
+    {G Q : Modules.{u, u} B S hS X.obj X.property} (η : G ⟶ Q) [Epi η] :
     (modulePullback B S hS g).map (kernel.ι η) = 0 ↔
       IsIso ((modulePullback B S hS g).map η) := by
   let L := modulePullback B S hS g
@@ -148,14 +145,14 @@ theorem modulePullback_map_kernel_ι_eq_zero_iff (g : Y ⟶ X)
     rw [← Category.assoc, hd, Category.id_comp, Category.comp_id]
   · have hw : L.map (kernel.ι η) ≫ L.map η = 0 :=
       CokernelCofork.condition ((CokernelCofork.ofπ η (kernel.condition η)).map L)
-    exact (cancel_mono (L.map η)).1 (hw.trans (zero_comp).symm)
+    exact (IsIso.mono_of_iso (L.map η)).right_cancellation _ _ (hw.trans zero_comp.symm)
 
 /-- **Vanishing of an inverse image does not see an isomorphism of the source.**  If
 `a = e ≫ b` with `e` an isomorphism of algebraic spaces, then the inverse image of a morphism of
 modules along `a` vanishes exactly when its inverse image along `b` does: `a^* ≅ e^* ∘ b^*` and
 `e^*` is an equivalence. -/
 theorem modulePullback_map_eq_zero_iff_of_iso_comp {X' W : AlgebraicSpaces B S hS} (e : Y ≅ X')
-    (b : X' ⟶ W) {a : Y ⟶ W} (hab : e.hom ≫ b = a) {F G : Modules.{u, u} B S hS W.1 W.2}
+    (b : X' ⟶ W) {a : Y ⟶ W} (hab : e.hom ≫ b = a) {F G : Modules.{u, u} B S hS W.obj W.property}
     (v : F ⟶ G) :
     (modulePullback B S hS a).map v = 0 ↔ (modulePullback B S hS b).map v = 0 := by
   let t := modulePullbackTriangle B S hS hab
@@ -189,7 +186,7 @@ invertibility of `g^*η_𝒢`, and as `η_𝒢` is an epimorphism (Stacks 04CJ) 
 `g^*(ker η_𝒢 ⟶ 𝒢)`. -/
 theorem essImage_modulePushforward_modulePullback_iff (sq : IsPullback g' i' i g)
     (hi : IsClosedImmersion B S hS i.hom) (hi' : IsClosedImmersion B S hS i'.hom)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : G.IsQuasicoherentOnSite) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : G.IsQuasicoherentOnSite) :
     (modulePushforward B S hS i').essImage ((modulePullback B S hS g).obj G) ↔
       (modulePullback B S hS g).map
         (kernel.ι ((modulePullbackAdjunction B S hS i).unit.app G)) = 0 := by

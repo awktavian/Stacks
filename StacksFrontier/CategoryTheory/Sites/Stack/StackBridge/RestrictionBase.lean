@@ -65,7 +65,7 @@ lemma comp_eq_of_isRestrictionOf {Ux Uy V W : 𝒞} {g : W ⟶ V} {fx : V ⟶ Ux
     (h : IsRestrictionOf p g hmx hmy xr yr xrW yrW α β) : e ≫ g = g := by
   have hcy := Restriction.isHomLift_compTo g fy hmy yr yrW
   have hcx := Restriction.isHomLift_compTo g fx hmx xr xrW
-  have hαl : p.IsHomLift (𝟙 V) α := (fibreHomMk hα).2
+  have hαl : p.IsHomLift (𝟙 V) α := (fibreHomMk hα).property
   have h1 : p.IsHomLift (e ≫ g) (β ≫ Restriction.compTo p g fy hmy yr yrW) := inferInstance
   have h2 : p.IsHomLift g (Restriction.compTo p g fx hmx xr xrW ≫ α) :=
     isHomLift_of_eq (n := g ≫ 𝟙 V) inferInstance (by simp)

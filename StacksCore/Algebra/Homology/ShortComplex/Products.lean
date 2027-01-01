@@ -1,7 +1,10 @@
 module
 
 public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Homology.ShortComplex.Abelian
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-! # Homology of a product of short complexes (Stacks 060K, exactness of products)
 
@@ -34,8 +37,7 @@ as a right adjoint and finite colimits by exactness, `Functor.preservesHomologyO
 Mathlib's `ShortComplex.mapHomologyIso`.
 
 Deliberately not done here: the comparison of `pi S` with the categorical product `∏ᶜ S` taken in
-`ShortComplex C`, and the analogous statement for products of `HomologicalComplex`es (at this pin
-the `HomologicalComplex.sc` boundary needs `respectTransparency false` even inside Mathlib). -/
+`ShortComplex C`, and the analogous statement for products of `HomologicalComplex`es. -/
 
 add_to_stacks 060K "products in Ab are exact" instHasExactLimitsOfShapeDiscreteAddCommGrpCat
 add_to_stacks 060K "products in Ab are exact (AB4*)" instAB4StarAddCommGrpCat

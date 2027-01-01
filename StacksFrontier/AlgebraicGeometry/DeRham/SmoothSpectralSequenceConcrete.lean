@@ -64,7 +64,6 @@ open RingedSpaceModuleAdjunction Stacks.Cohomology.FilteredComplex Stacks.DeRham
 universe u
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
 
 
 namespace Stacks.DeRhamSmooth

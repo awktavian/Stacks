@@ -77,11 +77,11 @@ theorem ind_etale_presheafFiber {X₀ : C} (x₀ : Φ.fiber.obj X₀)
     exact DFunLike.congr_fun h p
   -- The relations hold over a smaller neighbourhood.
   obtain ⟨X₂, g₂, x₂, hx₂, hrel⟩ := Φ.exists_map_eq_zero_fin x₁ S.card
-    (fun k => σ₁ (S.equivFin.symm k).1) (fun k => by
+    (fun k => σ₁ (S.equivFin.symm k).val) (fun k => by
       rw [hσ₁]
       change f.right (π _) = 0
       rw [show π _ = 0 from RingHom.mem_ker.mp (show _ ∈ RingHom.ker π.toRingHom from
-        hS ▸ Ideal.subset_span (S.equivFin.symm k).2), map_zero])
+        hS ▸ Ideal.subset_span (S.equivFin.symm k).property), map_zero])
   -- Refine to an étale neighbourhood.
   obtain ⟨X₃, g₃, x₃, hx₃, het⟩ := hgood X₂ (g₂ ≫ g₁) x₂ (by
     rw [Functor.map_comp, types_comp_apply, hx₂, hx₁])

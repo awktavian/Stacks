@@ -96,7 +96,7 @@ theorem IsAffineOpen.inf_preimage (f : X ⟶ S) {W : X.Opens} (hW : IsAffineOpen
   have hrange : Set.range (W.ι ≫ f).base ⊆ Set.range B.ι.base := by
     rw [Scheme.Opens.range_ι]
     rintro y ⟨x, rfl⟩
-    exact hWB x.2
+    exact hWB x.property
   let l : (W : Scheme) ⟶ (B : Scheme) := IsOpenImmersion.lift B.ι (W.ι ≫ f) hrange
   have hfac : l ≫ B.ι = W.ι ≫ f := IsOpenImmersion.lift_fac _ _ _
   have hV' : IsAffineOpen (B.ι ⁻¹ᵁ V) :=
@@ -132,7 +132,7 @@ theorem isCompact_inf_finsetInf (Y : X.Opens) [CompactSpace (Y : Scheme)]
       simpa [Finset.inf_insert] using QuasiSeparatedSpace.inter_isCompact
         ((Y.ι ⁻¹ᵁ U a : (Y : Scheme).Opens) : Set (Y : Scheme))
         ((K.inf fun i ↦ Y.ι ⁻¹ᵁ U i : (Y : Scheme).Opens) : Set (Y : Scheme))
-        (Y.ι ⁻¹ᵁ U a).2 (hUc a) (K.inf fun i ↦ Y.ι ⁻¹ᵁ U i).2 ih
+        (Y.ι ⁻¹ᵁ U a).is_open' (hUc a) (K.inf fun i ↦ Y.ι ⁻¹ᵁ U i).is_open' ih
   have hpre : ∀ K : Finset ι, Y.ι ⁻¹ᵁ K.inf U = K.inf fun i ↦ Y.ι ⁻¹ᵁ U i := by
     intro K
     induction K using Finset.induction_on with

@@ -69,7 +69,7 @@ Stacks 00Y1's equivalence followed by Stacks 04IE's, the inverse image of Stacks
 morphism is `Over.post f^{-1}` read through Stacks 04IE's equivalence
 (`AlgebraicGeometry.RingedToposHom.localizedInverseImageIso`), and the two occurrences of Stacks
 04IE's equivalence at `G` cancel.  In particular no property of
-`AlgebraicGeometry.RingedTopos.localizationEquivalence` beyond its being an equivalence is used,
+`AlgebraicGeometry.RingedSite.localizationEquivalence` beyond its being an equivalence is used,
 which matters because that equivalence is a `Classical.choose`: the mathematical content of the
 comparison is entirely in Stacks 04IU, and the choice cancels.
 
@@ -125,7 +125,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe u
 
-variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
+variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
 
 /-- **The identification that Stacks 04IF's formula for `(f')^♯` ends with.**  The source writes
 ```
@@ -136,7 +136,7 @@ comparison `j_G^{-1}f_* ≅ f'_*j_F^{-1}` of the two direct images, which Stacks
 `localizedPushforwardCommRingIso`, followed by `f'_*` of the identification of `j_F^{-1}O` with
 the localized structure sheaf `O_F`. -/
 noncomputable def localizedStructureIso :
-    (inverseImageCommRingFunctor (Y.localizationMorphism G).toToposHom).obj
+    (inverseImageCommRingFunctor (Y.sheafLocalizationMorphism G).toToposHom).obj
         ((pushforwardCommRingFunctor f.toToposHom).obj X.O) ≅
       (pushforwardCommRingFunctor (localizedToposMorphism f G)).obj
         (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).O :=
@@ -154,13 +154,13 @@ The content of the computation is that the remaining identification that the def
 sets, so that the formula really is `j_G^{-1}` applied to `f^♯`. -/
 theorem forgetFSharp_localized :
     forgetFSharp (localized f G) =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map (forgetFSharp f) ≫
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (forgetFSharp f) ≫
         (Y.localizedRingedTopos G).forgetRing.map (localizedStructureIso f G).hom := by
   have hA : (Y.localizedRingedTopos G).forgetRing.map
       (Y.localizationInverseImageCommRingIso G).inv = 𝟙 _ := rfl
   have hB : (Y.localizedRingedTopos G).forgetRing.map
-        ((inverseImageCommRingFunctor (Y.localizationMorphism G).toToposHom).map f.fSharp) =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map (forgetFSharp f) :=
+        ((inverseImageCommRingFunctor (Y.sheafLocalizationMorphism G).toToposHom).map f.fSharp) =
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (forgetFSharp f) :=
     underlyingRingSheaf_map_pullbackCommRingSheafMap (Y.localizedRingedTopos G).J _ f.fSharp
   refine Eq.trans ((Y.localizedRingedTopos G).forgetRing.map_comp _ _) ?_
   refine Eq.trans (congrArg (fun z => z ≫ _) hA) ?_
@@ -193,13 +193,13 @@ ringed topos `(Sh(C), O)` at `F = f^{-1}h_V^#`, while Stacks 04J3 identifies `Sh
 localization at `h_U^#`; Stacks 04D3's isomorphism `F ≅ h_U^#` identifies the two localizations,
 through Stacks 04IE's identification of each with the corresponding slice topos. -/
 noncomputable def Hom.localizedSourceEquivalence :
-    (RingedTopos.localizedRingedTopos X.ringedTopos
+    (RingedSite.localizedRingedTopos X.ringedTopos
         (f.inverseImageRepresentableSheaf V)).Topos ≌
-      (RingedTopos.localizedRingedTopos X.ringedTopos
+      (RingedSite.localizedRingedTopos X.ringedTopos
         (representableSheaf X (f.u.obj V))).Topos :=
-  (RingedTopos.localizationEquivalence X.ringedTopos (f.inverseImageRepresentableSheaf V)).trans
+  (RingedSite.localizationEquivalence X.ringedTopos (f.inverseImageRepresentableSheaf V)).trans
     ((Over.mapIso (f.inverseImageRepresentableSheafIso V)).trans
-      (RingedTopos.localizationEquivalence X.ringedTopos
+      (RingedSite.localizationEquivalence X.ringedTopos
         (representableSheaf X (f.u.obj V))).symm)
 
 /-- **Stacks 04IU as an isomorphism of functors.** Read through Stacks 00Y1's equivalences
@@ -267,7 +267,7 @@ noncomputable def Hom.localizedRepresentableSliceInverseImageIso :
     (Y.representableLocalizationEquivalence V).functor ⋙
         (RingedToposHom.localizedToposMorphism f.ringedToposHom
             (representableSheaf Y V)).inverseImage ⋙
-          (RingedTopos.localizationEquivalence X.ringedTopos
+          (RingedSite.localizationEquivalence X.ringedTopos
             (f.inverseImageRepresentableSheaf V)).functor ⋙
             Over.map (f.inverseImageRepresentableSheafIso V).hom ≅
       (f.localizedRingedToposHom V).toToposHom.inverseImage ⋙
@@ -281,7 +281,7 @@ noncomputable def Hom.localizedRepresentableSliceInverseImageIso :
     Functor.isoWhiskerRight
       (Functor.associator _ _ _ ≪≫
         Functor.isoWhiskerLeft (CategoryTheory.OverShriek.sheafFunctorToOver (U := V) Y.J)
-          (RingedTopos.localizationEquivalence Y.ringedTopos
+          (RingedSite.localizationEquivalence Y.ringedTopos
             (representableSheaf Y V)).counitIso ≪≫
         Functor.rightUnitor _)
       (Over.post f.toposHom.inverseImage ⋙
@@ -308,7 +308,7 @@ noncomputable def Hom.localizedRepresentableInverseImageIso :
       (Functor.associator _ _ _).symm) ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (f.localizedRepresentableSliceInverseImageIso V)
-      (RingedTopos.localizationEquivalence X.ringedTopos
+      (RingedSite.localizationEquivalence X.ringedTopos
         (representableSheaf X (f.u.obj V))).inverse ≪≫
     Functor.associator _ _ _
 
@@ -351,10 +351,10 @@ theorem Hom.localizedRepresentable_forgetFSharp :
       AlgebraicGeometry.RingedToposHom.forgetFSharp
           (AlgebraicGeometry.RingedToposHom.localized f.ringedToposHom
             (representableSheaf Y V)) =
-        (RingedTopos.localizationMorphism Y.ringedTopos
+        (RingedSite.sheafLocalizationMorphism Y.ringedTopos
               (representableSheaf Y V)).toToposHom.inverseImage.map
             (AlgebraicGeometry.RingedToposHom.forgetFSharp f.ringedToposHom) ≫
-          (RingedTopos.localizedRingedTopos Y.ringedTopos
+          (RingedSite.localizedRingedTopos Y.ringedTopos
               (representableSheaf Y V)).forgetRing.map
             (AlgebraicGeometry.RingedToposHom.localizedStructureIso f.ringedToposHom
               (representableSheaf Y V)).hom :=

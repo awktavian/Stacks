@@ -543,6 +543,13 @@ public theorem ker_app_levelSystem_map_succ (a : ℕ → PlaneRing k) (φ : ℕ 
             (V : (situation k).U.toScheme.Opens))) := by
   obtain ⟨h, g, hg, hVeq⟩ := hV
   rw [levelSystem_map_succ]
+  -- The goal in the spelling of the two kernel lemmas below (`levelSystem_obj`, an `rfl` lemma),
+  -- so that the elaborator identifies the two module objects once instead of once per case.
+  change LinearMap.ker ((levelTransitionOnOpen k a φ (n + 1)).val.app
+      (op (V : (situation k).U.toScheme.Opens))).hom =
+    (idealOnOpen (situation k)).ideal V ^ (n + 1) •
+      (⊤ : Submodule Γ((situation k).U.toScheme, (V : (situation k).U.toScheme.Opens))
+        Γ(levelModuleOnOpen k a φ (n + 1 + 1), (V : (situation k).U.toScheme.Opens)))
   have hpre : levelStructureMap k (n + 2) ⁻¹ᵁ (V : (situation k).U.toScheme.Opens) =
       levelChart k (h * g) (n + 2) :=
     (congrArg (fun W => levelStructureMap k (n + 2) ⁻¹ᵁ W) hVeq).trans

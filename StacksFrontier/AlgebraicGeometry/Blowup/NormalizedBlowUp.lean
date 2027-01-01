@@ -65,14 +65,14 @@ private theorem mem_genericPoints_iff_forall_specializes_eq {A : Scheme.{u}} (a 
     a ∈ genericPoints A ↔ ∀ b : A, b ⤳ a → b = a := by
   refine ⟨fun ha b hba => ?_, fun h => ?_⟩
   · have hback : closure ({b} : Set A) ⊆ closure ({a} : Set A) :=
-      (genericPoints.component ⟨a, ha⟩).2.2 isIrreducible_singleton.closure
+      (genericPoints.component ⟨a, ha⟩).property.2 isIrreducible_singleton.closure
         (specializes_iff_closure_subset.mp hba)
     exact (hba.antisymm (specializes_iff_closure_subset.mpr hback)).eq
   · let Z : irreducibleComponents A :=
       ⟨irreducibleComponent a, irreducibleComponent_mem_irreducibleComponents a⟩
     rw [← h (genericPoints.ofComponent Z)
       ((genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent)]
-    exact (genericPoints.ofComponent Z).2
+    exact (genericPoints.ofComponent Z).property
 
 /-- An open immersion carries generic points to generic points. -/
 private alias mem_genericPoints_of_isOpenImmersion :=
@@ -118,7 +118,7 @@ private theorem mapsTo_injOn_genericPoints_blowUpToBase {X : Scheme.{u}} (I : X.
       Set.InjOn (blowUpToBase I) (genericPoints (blowUp I)) := by
   set W : X.Opens := I.support.compl
   set b : blowUp I ⟶ X := blowUpToBase I
-  have hcomp (z : (b ⁻¹ᵁ W).toScheme) : (W.ι ((b ∣_ W) z) : X) = b z.1 :=
+  have hcomp (z : (b ⁻¹ᵁ W).toScheme) : (W.ι ((b ∣_ W) z) : X) = b z.val :=
     congrArg (fun k : (b ⁻¹ᵁ W).toScheme ⟶ X => k z) (morphismRestrict_ι b W)
   refine ⟨fun y hy => ?_, fun y hy z hz hyz => ?_⟩
   · have hy' := mem_preimage_compl_support_of_mem_genericPoints I hy
@@ -147,7 +147,7 @@ theorem finite_irreducibleComponents_blowUp {X : Scheme.{u}} (I : X.IdealSheafDa
   obtain ⟨hmaps, hinj⟩ := mapsTo_injOn_genericPoints_blowUpToBase I
   set b : blowUp I ⟶ X := blowUpToBase I
   let V (i : X.affineCover.I₀) : X.Opens := (X.affineCover.f i).opensRange
-  have hfiniteV (i : X.affineCover.I₀) : {η : genericPoints X | η.1 ∈ V i}.Finite := by
+  have hfiniteV (i : X.affineCover.I₀) : {η : genericPoints X | η.val ∈ V i}.Finite := by
     have hlocal : (genericPoints (V i : Set X)).Finite :=
       genericPoints.finite (hX (V i) (isAffineOpen_opensRange (X.affineCover.f i)).isCompact)
     exact hlocal.of_injective (Scheme.genericPointsInOpenEquiv X (V i))
@@ -159,17 +159,17 @@ theorem finite_irreducibleComponents_blowUp {X : Scheme.{u}} (I : X.IdealSheafDa
       obtain ⟨i, hi⟩ := X.affineCover.exists_eq (b y)
       exact Set.mem_iUnion.mpr ⟨i, Scheme.Hom.mem_opensRange.mpr hi⟩)
   let S : Set (genericPoints X) :=
-    ⋃ i ∈ (t : Set X.affineCover.I₀), {η : genericPoints X | η.1 ∈ V i}
+    ⋃ i ∈ (t : Set X.affineCover.I₀), {η : genericPoints X | η.val ∈ V i}
   have hS : S.Finite := t.finite_toSet.biUnion fun i _ => hfiniteV i
-  let g : {η : genericPoints (blowUp I) // η.1 ∈ U} → {ξ : genericPoints X // ξ ∈ S} :=
-    fun η => ⟨⟨b η.1.1, hmaps η.1.2⟩, by
-      obtain ⟨i, hi, hiy⟩ := Set.mem_iUnion₂.mp (ht η.2)
+  let g : {η : genericPoints (blowUp I) // η.val ∈ U} → {ξ : genericPoints X // ξ ∈ S} :=
+    fun η => ⟨⟨b η.val.val, hmaps η.val.property⟩, by
+      obtain ⟨i, hi, hiy⟩ := Set.mem_iUnion₂.mp (ht η.property)
       exact Set.mem_iUnion₂.mpr ⟨i, hi, hiy⟩⟩
   have hginj : Function.Injective g := fun η ξ heq =>
-    Subtype.ext (Subtype.ext (hinj η.1.2 ξ.1.2
-      (congrArg (fun z : {ξ : genericPoints X // ξ ∈ S} => z.1.1) heq)))
+    Subtype.ext (Subtype.ext (hinj η.val.property ξ.val.property
+      (congrArg (fun z : {ξ : genericPoints X // ξ ∈ S} => z.val.val) heq)))
   have : Finite {ξ : genericPoints X // ξ ∈ S} := hS.to_subtype
-  have : Finite {η : genericPoints (blowUp I) // η.1 ∈ U} := Finite.of_injective g hginj
+  have : Finite {η : genericPoints (blowUp I) // η.val ∈ U} := Finite.of_injective g hginj
   have : Finite (genericPoints (U : Set (blowUp I))) :=
     Finite.of_equiv _ (Scheme.genericPointsInOpenEquiv (blowUp I) U)
   have : QuasiSober (U : Set (blowUp I)) := U.isOpen.isOpenEmbedding_subtypeVal.quasiSober

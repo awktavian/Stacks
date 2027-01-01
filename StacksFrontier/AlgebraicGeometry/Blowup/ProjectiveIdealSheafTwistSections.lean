@@ -114,8 +114,6 @@ universe u
 namespace Stacks.Blowup
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {A : Type u} [CommRing A] [IsNoetherianRing A] {I : Ideal A} {m : ℕ}
   (x : Fin (m + 1) → A) (hx : ∀ j, x j ∈ I) (hspan : I = Ideal.span (Set.range x))

@@ -210,7 +210,8 @@ noncomputable def mapFiber : LocalPresentation q ((fiberFunctorOfCompEq hK.comp_
     have : q.IsStronglyCartesian f (K.map (P.mor f hf)) :=
       hK.map_isStronglyCartesian f (P.mor f hf) (P.isStronglyCartesian_mor f hf)
     fiberIsoOfCartesian f (K.map (P.mor f hf))
-      (IsPreFibered.pullbackMap ((fiberFunctorOfCompEq hK.comp_eq U).obj x).2 f) inferInstance
+      (IsPreFibered.pullbackMap ((fiberFunctorOfCompEq hK.comp_eq U).obj x).property
+          f) inferInstance
       (IsPreFibered.pullbackMap.IsCartesian _ _)
 
 /-- The presenting objects of the image of a local presentation are the images of the presenting
@@ -377,9 +378,9 @@ of the chosen cartesian lift, is the chosen cartesian lift. -/
 @[reassoc (attr := simp)]
 lemma compPullbackFiberIso_hom_fac {U : 𝒞} (a : p.Fiber U) {V : 𝒞} (f : V ⟶ U) :
     Fiber.fiberInclusion.map (hG.compPullbackFiberIso hK a f).hom ≫
-        K.map (G.map (IsPreFibered.pullbackMap a.2 f)) =
+        K.map (G.map (IsPreFibered.pullbackMap a.property f)) =
       IsPreFibered.pullbackMap ((fiberFunctorOfCompEq hK.comp_eq U).obj
-        ((fiberFunctorOfCompEq hG.comp_eq U).obj a)).2 f := by
+        ((fiberFunctorOfCompEq hG.comp_eq U).obj a)).property f := by
   rw [compPullbackFiberIso_hom_eq, Fiber.fiberInclusion.map_comp, Category.assoc,
     fiberInclusion_map_fiberFunctorOfCompEq_map, ← K.map_comp, mapPullbackFiberIso_hom_fac,
     mapPullbackFiberIso_hom_fac]
@@ -389,8 +390,8 @@ lemma compPullbackFiberIso_hom_fac {U : 𝒞} (a : p.Fiber U) {V : 𝒞} (f : V 
 lemma compPullbackFiberIso_inv_fac {U : 𝒞} (a : p.Fiber U) {V : 𝒞} (f : V ⟶ U) :
     Fiber.fiberInclusion.map (hG.compPullbackFiberIso hK a f).inv ≫
         IsPreFibered.pullbackMap ((fiberFunctorOfCompEq hK.comp_eq U).obj
-          ((fiberFunctorOfCompEq hG.comp_eq U).obj a)).2 f =
-      K.map (G.map (IsPreFibered.pullbackMap a.2 f)) := by
+          ((fiberFunctorOfCompEq hG.comp_eq U).obj a)).property f =
+      K.map (G.map (IsPreFibered.pullbackMap a.property f)) := by
   rw [compPullbackFiberIso_inv_eq, Fiber.fiberInclusion.map_comp, Category.assoc,
     mapPullbackFiberIso_inv_fac, fiberInclusion_map_fiberFunctorOfCompEq_map, ← K.map_comp,
     mapPullbackFiberIso_inv_fac]
@@ -508,11 +509,11 @@ theorem restrict_faithful : (restrictMor (q := q) hG).Faithful where
     intro V g hg
     rw [LocalPresentation.mapFiber_mor]
     have hα : H.functor.map ((locPres hG hobj (selfFiber' X)).mor g hg) ≫ α.trans.app X =
-        α.trans.app (G.obj (locObj hG hobj (selfFiber' X) g hg).1) ≫
+        α.trans.app (G.obj (locObj hG hobj (selfFiber' X) g hg).val) ≫
           H'.functor.map ((locPres hG hobj (selfFiber' X)).mor g hg) :=
       α.trans.naturality _
     have hβ : H.functor.map ((locPres hG hobj (selfFiber' X)).mor g hg) ≫ β.trans.app X =
-        β.trans.app (G.obj (locObj hG hobj (selfFiber' X) g hg).1) ≫
+        β.trans.app (G.obj (locObj hG hobj (selfFiber' X) g hg).val) ≫
           H'.functor.map ((locPres hG hobj (selfFiber' X)).mor g hg) :=
       β.trans.naturality _
     rw [hα, hβ, happ]
@@ -544,15 +545,15 @@ over the same object of `𝒞`. -/
 def transFib {U : 𝒞} (a : p.Fiber U) :
     (fiberFunctorOfCompEq hH.comp_eq U).obj ((fiberFunctorOfCompEq hG.comp_eq U).obj a) ⟶
       (fiberFunctorOfCompEq hH'.comp_eq U).obj ((fiberFunctorOfCompEq hG.comp_eq U).obj a) :=
-  ⟨τ.app a.1, by
-    have h := hτ a.1
-    rwa [a.2] at h⟩
+  ⟨τ.app a.val, by
+    have h := hτ a.val
+    rwa [a.property] at h⟩
 
 omit [p.IsFibered] [p'.IsFibered] [q.IsFibered] in
 /-- The component `transFib`, as a morphism of the total category, is the component of `τ`. -/
 @[simp]
 lemma fiberInclusion_map_transFib {U : 𝒞} (a : p.Fiber U) :
-    Fiber.fiberInclusion.map (transFib hG hH hH' τ hτ a) = τ.app a.1 := rfl
+    Fiber.fiberInclusion.map (transFib hG hH hH' τ hτ a) = τ.app a.val := rfl
 
 omit [p.IsFibered] [p'.IsFibered] [q.IsFibered] in
 /-- The components are natural for the morphisms of the fibres of `𝒮`. -/
@@ -572,12 +573,12 @@ lemma pullbackFiberHom_transFib {U : 𝒞} (a : p.Fiber U) {V : 𝒞} (f : V ⟶
       (hG.compPullbackFiberIso hH a f).hom ≫
         transFib hG hH hH' τ hτ (pullbackFiber p a f) ≫
         (hG.compPullbackFiberIso hH' a f).inv := by
-  have hnat : H.map (G.map (IsPreFibered.pullbackMap a.2 f)) ≫ τ.app a.1 =
-      τ.app (pullbackFiber p a f).1 ≫ H'.map (G.map (IsPreFibered.pullbackMap a.2 f)) :=
+  have hnat : H.map (G.map (IsPreFibered.pullbackMap a.property f)) ≫ τ.app a.val =
+      τ.app (pullbackFiber p a f).val ≫ H'.map (G.map (IsPreFibered.pullbackMap a.property f)) :=
     τ.naturality _
   refine fiber_hom_ext_of_cartesian f
     (IsPreFibered.pullbackMap ((fiberFunctorOfCompEq hH'.comp_eq U).obj
-      ((fiberFunctorOfCompEq hG.comp_eq U).obj a)).2 f)
+      ((fiberFunctorOfCompEq hG.comp_eq U).obj a)).property f)
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   rw [pullbackFiberHom_fac]
   simp only [Fiber.fiberInclusion.map_comp, Category.assoc, fiberInclusion_map_transFib,
@@ -660,7 +661,7 @@ lemma exists_transComponent (X : 𝒮') :
     ∃ m : H.obj X ⟶ H'.obj X, q.IsHomLift (𝟙 (p'.obj X)) m ∧
       ∀ ⦃V : 𝒞⦄ (f : V ⟶ p'.obj X) (hf : (locSieve hG hobj (selfFiber' X)).arrows f),
         H.map ((locPres hG hobj (selfFiber' X)).mor f hf) ≫ m =
-          τ.app (locObj hG hobj (selfFiber' X) f hf).1 ≫
+          τ.app (locObj hG hobj (selfFiber' X) f hf).val ≫
             H'.map ((locPres hG hobj (selfFiber' X)).mor f hf) := by
   obtain ⟨m, hm⟩ := LocalPresentation.exists_hom_of_family
     ((locPres hG hobj (selfFiber' X)).mapFiber hH)
@@ -670,7 +671,7 @@ lemma exists_transComponent (X : 𝒮') :
     (fun ⦃_V _W⦄ f hf γ b hb hb' =>
       isoAlong_comp_transFib hG hmor hqmor hH hH' τ hτ (locObj hG hobj (selfFiber' X))
         (locIso hG hobj (selfFiber' X)) f hf γ b hb hb')
-  refine ⟨Fiber.fiberInclusion.map m, m.2, ?_⟩
+  refine ⟨Fiber.fiberInclusion.map m, m.property, ?_⟩
   intro V f hf
   have h := hm f hf
   rwa [LocalPresentation.mapFiber_mor, LocalPresentation.mapFiber_mor,
@@ -694,7 +695,7 @@ lemma transComponent_spec (X : 𝒮') ⦃V : 𝒞⦄ (f : V ⟶ p'.obj X)
     (hf : (locSieve hG hobj (selfFiber' X)).arrows f) :
     H.map ((locPres hG hobj (selfFiber' X)).mor f hf) ≫
         transComponent hG hmor hqmor hobj hH hH' τ hτ X =
-      τ.app (locObj hG hobj (selfFiber' X) f hf).1 ≫
+      τ.app (locObj hG hobj (selfFiber' X) f hf).val ≫
         H'.map ((locPres hG hobj (selfFiber' X)).mor f hf) :=
   (exists_transComponent hG hmor hqmor hobj hH hH' τ hτ X).choose_spec.2 f hf
 
@@ -702,9 +703,9 @@ include hmor hqmor hobj hH hH' hτ in
 /-- **The component against a morphism out of an image under `G` lying over a member of the chosen
 sieve.** -/
 lemma transComponent_spec_of_mem {W : 𝒞} (w : p.Fiber W) (Y : 𝒮') {h : W ⟶ p'.obj Y}
-    (hh : (locSieve hG hobj (selfFiber' Y)).arrows h) (χ : G.obj w.1 ⟶ Y)
+    (hh : (locSieve hG hobj (selfFiber' Y)).arrows h) (χ : G.obj w.val ⟶ Y)
     (hχ : p'.IsHomLift h χ) :
-    H.map χ ≫ transComponent hG hmor hqmor hobj hH hH' τ hτ Y = τ.app w.1 ≫ H'.map χ := by
+    H.map χ ≫ transComponent hG hmor hqmor hobj hH hH' τ hτ Y = τ.app w.val ≫ H'.map χ := by
   obtain ⟨κ, hfac⟩ : ∃ κ : (fiberFunctorOfCompEq hG.comp_eq W).obj w ⟶
       (locPres hG hobj (selfFiber' Y)).obj h hh,
       Fiber.fiberInclusion.map κ ≫ (locPres hG hobj (selfFiber' Y)).mor h hh = χ := by
@@ -725,15 +726,15 @@ omit [q.IsFibered] in
 lemma presG_pullbackPresentation_mor {U : 𝒞} (a : p.Fiber U) (R : Sieve U) ⦃V : 𝒞⦄ (f : V ⟶ U)
     (hf : R.arrows f) :
     (presG hG (pullbackObjects a R) (pullbackPresentation hG a R)).mor f hf =
-      G.map (IsPreFibered.pullbackMap a.2 f) := by
+      G.map (IsPreFibered.pullbackMap a.property f) := by
   rw [LocalPresentation.mor]
   exact hG.mapPullbackFiberIso_inv_fac a f
 
 include hmor hqmor hobj hH hH' hτ in
 /-- **The component against an arbitrary morphism out of an image under `G`.** -/
 lemma transComponent_spec_of_hom {U : 𝒞} (a : p.Fiber U) (Y : 𝒮') (fb : U ⟶ p'.obj Y)
-    (χ : G.obj a.1 ⟶ Y) (hχ : p'.IsHomLift fb χ) :
-    H.map χ ≫ transComponent hG hmor hqmor hobj hH hH' τ hτ Y = τ.app a.1 ≫ H'.map χ := by
+    (χ : G.obj a.val ⟶ Y) (hχ : p'.IsHomLift fb χ) :
+    H.map χ ≫ transComponent hG hmor hqmor hobj hH hH' τ hτ Y = τ.app a.val ≫ H'.map χ := by
   have := hχ
   have hR₀ : Sieve.pullback fb (locSieve hG hobj (selfFiber' Y)) ∈ J U :=
     J.pullback_stable fb (locSieve_mem hG hobj (selfFiber' Y))
@@ -741,8 +742,8 @@ lemma transComponent_spec_of_hom {U : 𝒞} (a : p.Fiber U) (Y : 𝒮') (fb : U 
     have h1 : q.IsHomLift fb (H.map χ) := isHomLift_map_of_comp_eq hH.comp_eq fb χ
     have h2 := isHomLift_transComponent hG hmor hqmor hobj hH hH' τ hτ Y
     infer_instance
-  have hRt : q.IsHomLift fb (τ.app a.1 ≫ H'.map χ) := by
-    have h1 : q.IsHomLift (𝟙 U) (τ.app a.1) := (transFib hG hH hH' τ hτ a).2
+  have hRt : q.IsHomLift fb (τ.app a.val ≫ H'.map χ) := by
+    have h1 : q.IsHomLift (𝟙 U) (τ.app a.val) := (transFib hG hH hH' τ hτ a).property
     have h2 : q.IsHomLift fb (H'.map χ) := isHomLift_map_of_comp_eq hH'.comp_eq fb χ
     infer_instance
   refine LocalPresentation.hom_ext_of_locally
@@ -750,16 +751,16 @@ lemma transComponent_spec_of_hom {U : 𝒞} (a : p.Fiber U) (Y : 𝒮') (fb : U 
     (x' := (fiberFunctorOfCompEq hH'.comp_eq (p'.obj Y)).obj (selfFiber' Y))
     (hqmor U) hR₀ (fun ⦃_V⦄ ⦃_g⦄ _ => trivial) hL hRt ?_
   intro V g hg
-  have hnat : H.map (G.map (IsPreFibered.pullbackMap a.2 g)) ≫ τ.app a.1 =
-      τ.app (pullbackFiber p a g).1 ≫ H'.map (G.map (IsPreFibered.pullbackMap a.2 g)) :=
+  have hnat : H.map (G.map (IsPreFibered.pullbackMap a.property g)) ≫ τ.app a.val =
+      τ.app (pullbackFiber p a g).val ≫ H'.map (G.map (IsPreFibered.pullbackMap a.property g)) :=
     τ.naturality _
-  have hpb : p.IsHomLift g (IsPreFibered.pullbackMap a.2 g) := inferInstance
-  have hpb' : p'.IsHomLift g (G.map (IsPreFibered.pullbackMap a.2 g)) :=
-    isHomLift_map_of_comp_eq hG.comp_eq g (IsPreFibered.pullbackMap a.2 g)
+  have hpb : p.IsHomLift g (IsPreFibered.pullbackMap a.property g) := inferInstance
+  have hpb' : p'.IsHomLift g (G.map (IsPreFibered.pullbackMap a.property g)) :=
+    isHomLift_map_of_comp_eq hG.comp_eq g (IsPreFibered.pullbackMap a.property g)
   rw [LocalPresentation.mapFiber_mor, presG_pullbackPresentation_mor, ← Category.assoc,
     ← Category.assoc, ← H.map_comp, hnat, Category.assoc, ← H'.map_comp]
   exact transComponent_spec_of_mem hG hmor hqmor hobj hH hH' τ hτ (pullbackFiber p a g) Y hg
-    (G.map (IsPreFibered.pullbackMap a.2 g) ≫ χ) inferInstance
+    (G.map (IsPreFibered.pullbackMap a.property g) ≫ χ) inferInstance
 
 include hmor hqmor hobj hH hH' hτ in
 /-- `CategoryTheory.Functor.Stackification.transComponent_spec_of_hom` at an object of `𝒮`

@@ -91,6 +91,10 @@ The existence of a derived category with hom sets in a fixed universe is an inst
 * [Stacks Project, Tag 03S5](https://stacks.math.columbia.edu/tag/03S5)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -135,7 +139,8 @@ include hij
 right-hand map of the short exact sequence of Stacks Tag 095L. -/
 theorem epi_etaleAbelianInverseImageDirectImageAdj_unit_app
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    Epi ((etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit.app F) := by
+    Epi ((etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit.app F) :=
+  by
   obtain ⟨_, hF⟩ := shortExact_extensionByZero_etaleAbelianDirectImage.{u, v} i j hij F
   exact hF.epi_g
 
@@ -166,7 +171,8 @@ instance etaleAbelianDirectImageOfInverseImage_preservesEpimorphisms :
 being left exact, and it preserves epimorphisms, so it preserves homology and therefore finite
 colimits.  Together with left exactness this says that `i_* i^{-1}` is exact. -/
 instance etaleAbelianDirectImageOfInverseImage_preservesFiniteColimits :
-    PreservesFiniteColimits (etaleAbelianDirectImageOfInverseImage.{u, v} i) := by
+    PreservesFiniteColimits (etaleAbelianDirectImageOfInverseImage.{u, v} i) :=
+  by
   have := Functor.preservesHomology_of_preservesEpis_and_kernels
     (etaleAbelianDirectImageOfInverseImage.{u, v} i)
   exact Functor.preservesFiniteColimits_of_preservesHomology _
@@ -191,8 +197,10 @@ case `Λ = ℤ`, the general case being
 theorem exists_distTriang_extensionByZero_etaleAbelianDirectImage {Z U X : Scheme.{u}}
     (i : Z ⟶ X) [IsClosedImmersion i] (j : U ⟶ X) [IsOpenImmersion j]
     (hij : Set.range j.base = (Set.range i.base)ᶜ)
-    [HasDerivedCategory.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    (K : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasDerivedCategory.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    (K : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
     ∃ δ : (etaleAbelianDirectImageOfInverseImage.{u, v} i).mapDerivedCategory.obj K ⟶
         ((extensionByZeroOfRestriction.{u, v} j).mapDerivedCategory.obj K)⟦(1 : ℤ)⟧,
       Triangle.mk
@@ -201,7 +209,8 @@ theorem exists_distTriang_extensionByZero_etaleAbelianDirectImage {Z U X : Schem
         (((etaleAbelianDirectImageOfInverseImage.{u, v} i).mapDerivedCategoryTransFromId
           (etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit).app K) δ ∈
         distTriang (DerivedCategory
-          (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) := by
+          (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :=
+  by
   refine DerivedCategory.exists_distTriang_of_natTrans_shortExact
     (extensionByZeroOfRestriction.{u, v} j) (etaleAbelianDirectImageOfInverseImage.{u, v} i)
     (extensionByZeroAdj.{u, v} j).counit

@@ -71,7 +71,7 @@ theorem irrelevant_le_map_of_graded_comp_eq_id {R S σ τ : Type u} [CommRing R]
     HomogeneousIdeal.irrelevant ℰ ≤ (HomogeneousIdeal.irrelevant 𝒟).map f := by
   refine (HomogeneousIdeal.irrelevant_le _).2 fun k hk x hx => ?_
   have hxy : f (g x) = x := by
-    show (f.comp g) x = x
+    change (f.comp g) x = x
     rw [hfg]; rfl
   rw [← hxy]
   exact Ideal.mem_map_of_mem f (HomogeneousIdeal.mem_irrelevant_of_mem _ hk (g.map_mem hx))
@@ -119,7 +119,7 @@ theorem bijective_gradedZeroRingHom_freeSituationGradedInv (U : X.Opens) :
     rw [← coe_gradedZeroRingHom_freeSituationGradedInv n U a,
       ← coe_gradedZeroRingHom_freeSituationGradedInv n U b, hab]
   · refine ⟨⟨freeSituationGradedHom n U (z : MvPolynomial (coordIndex n) ↥(siteRing X (op U))),
-      (freeSituationGradedHom n U).map_mem z.2⟩, Subtype.ext ?_⟩
+      (freeSituationGradedHom n U).map_mem z.property⟩, Subtype.ext ?_⟩
     exact (freeSituationSectionsRingEquiv n U).symm_apply_apply
       (z : MvPolynomial (coordIndex n) ↥(siteRing X (op U)))
 
@@ -152,8 +152,8 @@ theorem flat_toSpecZero_freeSituationGrading (U : X.Opens) :
 theorem flat_relativeProjToBase_freeSituation :
     Flat (RelativeProj.Situation.relativeProjToBase (freeSituation X n)) := by
   exact (RelativeProj.Situation.chartData (freeSituation X n)).prop_toBase_of_toSpecZero @Flat
-    (fun U => isIso_sectionRingZeroMap_freeSituation n U.1)
-    (fun U => flat_toSpecZero_freeSituationGrading n U.1)
+    (fun U => isIso_sectionRingZeroMap_freeSituation n U.val)
+    (fun U => flat_toSpecZero_freeSituationGrading n U.val)
 
 /-- **The projection of the projective bundle of `𝒪_X^{n+1}` is flat**, for the relative-`Proj`
 situation presentation of the bundle. -/

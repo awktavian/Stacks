@@ -85,37 +85,37 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Pullback of regular functions along the vertical scheme morphism of a diagram of étale
 scheme charts, as a homomorphism of the sheaves of rings in which the modules are indexed. -/
 noncomputable def chartDiagramPullback (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj (op d.V) ⟶
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj (op d.V) ⟶
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj (op d.U) :=
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj (op d.U) :=
   (forget₂ CommRingCat.{u} RingCat.{u}).map
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op)
 
 /-- A linear map of sections along a morphism `f : X ⟶ Y` of algebraic spaces, evaluated on
 every commutative diagram of étale scheme charts.  The coefficient map is pullback of regular
 functions along the vertical scheme morphism of the diagram. -/
-structure ModuleFMap (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) where
+structure ModuleFMap (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) where
   /-- The map of sections attached to a chart diagram. -/
-  app : (d : ChartDiagram B S hS X.1 Y.1 f.hom) →
+  app : (d : ChartDiagram B S hS X.obj Y.obj f.hom) →
     G.val.obj (op d.V) → F.val.obj (op d.U)
   /-- The maps of sections are compatible with étale restriction of both charts. -/
-  naturality : ∀ (d d' : ChartDiagram B S hS X.1 Y.1 f.hom)
+  naturality : ∀ (d d' : ChartDiagram B S hS X.obj Y.obj f.hom)
       (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V),
-      (SmallEtale.toOver B S hS X.1).map i ≫ d.g =
-        d'.g ≫ (SmallEtale.toOver B S hS Y.1).map j →
+      (SmallEtale.toOver B S hS X.obj).map i ≫ d.g =
+        d'.g ≫ (SmallEtale.toOver B S hS Y.obj).map j →
       ∀ s : G.val.obj (op d.V),
         app d' (G.val.map j.op s) = F.val.map i.op (app d s)
   /-- The maps of sections are additive. -/
-  map_add (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s t : G.val.obj (op d.V)) :
+  map_add (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s t : G.val.obj (op d.V)) :
     app d (s + t) = app d s + app d t
   /-- The maps of sections are semilinear over pullback of regular functions along the vertical
   scheme morphism. -/
-  map_smul (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+  map_smul (d : ChartDiagram B S hS X.obj Y.obj f.hom)
       (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj (op d.V))
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj (op d.V))
       (s : G.val.obj (op d.V)) :
     app d (r • s) = chartDiagramPullback B S hS f d r • app d s
 
@@ -123,25 +123,25 @@ structure ModuleFMap (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
 morphism into the functor to its composite with the counit on scheme charts; its naturality in
 the source module fixes the functor on morphisms as well as on objects. -/
 structure ModulePushforwardPresentation (f : X ⟶ Y)
-    (P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2) where
+    (P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property) where
   /-- The counit: the canonical linear map along `f` from a module to its direct image. -/
   counit (F) : ModuleFMap B S hS f F (P.obj F)
   /-- Module morphisms into the direct image are exactly linear maps along `f`. -/
   homEquiv (F G) : (G ⟶ P.obj F) ≃ ModuleFMap B S hS f F G
   /-- The correspondence is composition with the counit. -/
   homEquiv_apply (F G) (a : G ⟶ P.obj F)
-      (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)) :
+      (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)) :
     (homEquiv F G a).app d s = (counit F).app d (a.val.app (op d.V) s)
   /-- The counit is natural in the source module. -/
   naturality {F F'} (a : F ⟶ F')
-      (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : (P.obj F).val.obj (op d.V)) :
+      (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : (P.obj F).val.obj (op d.V)) :
     (counit F').app d ((P.map a).val.app (op d.V) s) =
       a.val.app (op d.U) ((counit F).app d s)
 
 /-- A linear map along `f` is determined by its values on sections. -/
 @[ext]
-theorem ModuleFMap.ext {f : X ⟶ Y} {F : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Y.1 Y.2}
+theorem ModuleFMap.ext {f : X ⟶ Y} {F : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property}
     {a b : ModuleFMap B S hS f F G} (h : a.app = b.app) : a = b := by
   cases a
   cases b
@@ -150,10 +150,10 @@ theorem ModuleFMap.ext {f : X ⟶ Y} {F : Modules.{u, u} B S hS X.1 X.2}
 
 /-- The inverse of the universal correspondence is computed by the counit. -/
 theorem ModulePushforwardPresentation.homEquiv_symm_apply {f : X ⟶ Y}
-    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
     (hP : ModulePushforwardPresentation B S hS f P)
     (F G) (a : ModuleFMap B S hS f F G)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)) :
     (hP.counit F).app d (((hP.homEquiv F G).symm a).val.app (op d.V) s) = a.app d s := by
   rw [← hP.homEquiv_apply, Equiv.apply_symm_apply]
 
@@ -161,10 +161,10 @@ theorem ModulePushforwardPresentation.homEquiv_symm_apply {f : X ⟶ Y}
 the chartwise universal property of the direct image along `f` are canonically isomorphic on
 every module, by the unique isomorphism matching the two counits. -/
 noncomputable def ModulePushforwardPresentation.objIso {f : X ⟶ Y}
-    {P Q : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {P Q : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hQ : ModulePushforwardPresentation B S hS f Q)
-    (F : Modules.{u, u} B S hS X.1 X.2) : P.obj F ≅ Q.obj F where
+    (F : Modules.{u, u} B S hS X.obj X.property) : P.obj F ≅ Q.obj F where
   hom := (hQ.homEquiv F (P.obj F)).symm (hP.counit F)
   inv := (hP.homEquiv F (Q.obj F)).symm (hQ.counit F)
   hom_inv_id := by
@@ -195,33 +195,33 @@ against the universal property, and the identification of the direct image of mo
 morphism of small étale ringed topoi induced by `f` by the same universal property. -/
 structure ModuleImageData (f : X ⟶ Y) where
   /-- The direct image of modules. -/
-  pushforward : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2
+  pushforward : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property
   /-- It satisfies the chartwise universal property of the direct image. -/
   canonical : ModulePushforwardPresentation B S hS f pushforward
   /-- The direct image is additive. -/
   additive : pushforward.Additive
   /-- The inverse image of modules. -/
-  pullback : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2
+  pullback : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property
   /-- The inverse image is left adjoint to the direct image. -/
   adjunction : pullback ⊣ pushforward
   /-- The inverse image preserves quasi-coherence. -/
-  preservesQuasicoherent : ∀ (F : Modules.{u, u} B S hS Y.1 Y.2),
+  preservesQuasicoherent : ∀ (F : Modules.{u, u} B S hS Y.obj Y.property),
     [F.IsQuasicoherentOnSite] → (pullback.obj F).IsQuasicoherentOnSite
   /-- A composite of direct images satisfies the universal property of the direct image along
   the composite morphism. -/
   compositionPresentation {Z : AlgebraicSpaces B S hS} (g : Y ⟶ Z)
-    (Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2)
+    (Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property)
     (hPg : ModulePushforwardPresentation B S hS g Pg) :
     ModulePushforwardPresentation B S hS (f ≫ g) (pushforward ⋙ Pg)
   /-- The composition comparison, normalized by the universal property of the direct image
   along the composite morphism. -/
   composition {Z : AlgebraicSpaces B S hS} (g : Y ⟶ Z)
-    (Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2)
-    (Pfg : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2)
+    (Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property)
+    (Pfg : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Z.obj Z.property)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
     (hPfg : ModulePushforwardPresentation B S hS (f ≫ g) Pfg) :
     { e : pushforward ⋙ Pg ≅ Pfg //
-      ∀ F : Modules.{u, u} B S hS X.1 X.2,
+      ∀ F : Modules.{u, u} B S hS X.obj X.property,
         (hPfg.homEquiv F ((pushforward ⋙ Pg).obj F)) (e.hom.app F) =
           (compositionPresentation g Pg hPg).counit F }
   /-- The direct image of modules of the morphism of small étale ringed topoi induced by `f`
@@ -231,7 +231,7 @@ structure ModuleImageData (f : X ⟶ Y) where
   /-- The direct image of modules of the morphism of small étale ringed topoi induced by `f`
   has a left adjoint. -/
   ordinaryPullback :
-    Σ F : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2,
+    Σ F : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property,
       F ⊣ (smallEtaleRingedToposHom B S hS f).pushforwardModules
 
 end AlgebraicGeometry.Space

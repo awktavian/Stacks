@@ -80,7 +80,7 @@ private theorem etale_toScheme_pullback_map_iff_isEtale_baseChange (B : BigFppfS
     (X T : Scheme.{u}) (hX : B.Contains X) (hT : B.Contains T) (j : B.obj hT ⟶ B.obj hX)
     {TL TV : BigFppfOver B X hX} (ψ : TL ⟶ TV)
     {L V : AlgebraicSpaces B X hX} (p : L ⟶ V)
-    (eL : L.1 ≅ yoneda.obj TL) (eV : V.1 ≅ yoneda.obj TV)
+    (eL : L.obj ≅ yoneda.obj TL) (eV : V.obj ≅ yoneda.obj TV)
     (hψ : yoneda.map ψ = eL.inv ≫ p.hom ≫ eV.hom) :
     Etale ((BigFppfOver.toScheme B T hT).map ((Over.pullback j).map ψ)) ↔
       AlgebraicGeometry.Space.IsEtale B T hT ((baseChange B T X hT hX j).map p).hom := by
@@ -158,7 +158,7 @@ private theorem etale_overPullback_map_iff_isEtale_baseChange (B : BigFppfSite.{
     (h : Over.mk (B.inclusion.map TL.hom) ⟶ Over.mk (B.inclusion.map TV.hom))
     (hh : h.left = (BigFppfOver.toScheme B X hX).map ψ)
     {L V : AlgebraicSpaces B X hX} (p : L ⟶ V)
-    (eL : L.1 ≅ yoneda.obj TL) (eV : V.1 ≅ yoneda.obj TV)
+    (eL : L.obj ≅ yoneda.obj TL) (eV : V.obj ≅ yoneda.obj TV)
     (hψ : yoneda.map ψ = eL.inv ≫ p.hom ≫ eV.hom) :
     Etale ((Over.pullback ρ).map h).left ↔
       AlgebraicGeometry.Space.IsEtale B T hT ((baseChange B T X hT hX j).map p).hom :=
@@ -183,8 +183,8 @@ theorem isEtale_iff_isEtale_glueingComponents
     (hU : B.Contains (Spec (.of (Localization.Away f))))
     (hX' : B.Contains (Spec (.of R'))) (hX : B.Contains (Spec (.of R)))
     {L V : AlgebraicSpaces B (Spec (.of R)) hX} (p : L ⟶ V)
-    (hLa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX L.1)
-    (hVa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX V.1)
+    (hLa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX L.obj)
+    (hVa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX V.obj)
     (hVg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX V) :
     AlgebraicGeometry.Space.IsEtale B (Spec (.of R)) hX p.hom ↔
       (AlgebraicGeometry.Space.IsEtale B (Spec (.of (Localization.Away f))) hU
@@ -204,8 +204,8 @@ theorem isEtale_iff_isEtale_glueingComponents
   let : Algebra R A := φA.hom.toAlgebra
   let : Algebra R C := φC.hom.toAlgebra
   obtain ⟨eL, eV, ψ, hψ⟩ :
-      ∃ (eL : L.1 ≅ yoneda.obj (BigFppfOver.specOver B hX hA φA))
-        (eV : V.1 ≅ yoneda.obj (BigFppfOver.specOver B hX hC φC))
+      ∃ (eL : L.obj ≅ yoneda.obj (BigFppfOver.specOver B hX hA φA))
+        (eV : V.obj ≅ yoneda.obj (BigFppfOver.specOver B hX hC φC))
         (ψ : BigFppfOver.specOver B hX hA φA ⟶ BigFppfOver.specOver B hX hC φC),
         yoneda.map ψ = eL.inv ≫ p.hom ≫ eV.hom :=
     ⟨eL0 ≪≫ yoneda.mapIso eL1, eV0 ≪≫ yoneda.mapIso eV1,
@@ -333,7 +333,7 @@ theorem beauvilleLaszloGlueingSpaces_map_surjective_of_isGlueable_of_isAffineHom
     ∀ (hcomm : gU ≫ jU = gX' ≫ jX') (Y Z : AlgebraicSpaces B X hX),
       AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX Y →
       AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX Z →
-      AlgebraicGeometry.Space.IsAffineHom B X hX (diag Z.1) →
+      AlgebraicGeometry.Space.IsAffineHom B X hX (diag Z.obj) →
       Function.Surjective (fun (φ : Y ⟶ Z) ↦
         (beauvilleLaszloGlueingSpaces
           B U' U X' X hU' hU hX' hX gU gX' jU jX' hcomm).functor.map φ) := by
@@ -374,8 +374,8 @@ theorem beauvilleLaszloGlueingSpaces_map_bijective_of_isGlueable_of_isAffineHom_
     ∀ (hcomm : gU ≫ jU = gX' ≫ jX') (Y Z : AlgebraicSpaces B X hX),
       AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX Y →
       AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX Z →
-      AlgebraicGeometry.Space.IsAffineHom B X hX (diag Y.1) →
-      AlgebraicGeometry.Space.IsAffineHom B X hX (diag Z.1) →
+      AlgebraicGeometry.Space.IsAffineHom B X hX (diag Y.obj) →
+      AlgebraicGeometry.Space.IsAffineHom B X hX (diag Z.obj) →
       Function.Bijective (fun (φ : Y ⟶ Z) ↦
         (beauvilleLaszloGlueingSpaces
           B U' U X' X hU' hU hX' hX gU gX' jU jX' hcomm).functor.map φ) := by

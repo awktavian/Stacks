@@ -303,7 +303,7 @@ theorem isUnivExact_piPrecompAlgHom [Finite ι] [Finite κ] :
   have hcoe : ∀ (x : ι → R) (i : ι), ((ρ x : A) : ι → R) i = x (sc (toIndexCoeq σ τ i)) :=
     fun x i ↦ rfl
   have hmem : ∀ a : A, ∀ j, (a : ι → R) (σ j) = (a : ι → R) (τ j) :=
-    fun a ↦ (mem_equalizer_piPrecompAlgHom R σ τ (a : ι → R)).mp a.2
+    fun a ↦ (mem_equalizer_piPrecompAlgHom R σ τ (a : ι → R)).mp a.property
   have hretr : ρ ∘ₗ A.val.toLinearMap = LinearMap.id := by
     refine LinearMap.ext fun a ↦ Subtype.ext (funext fun i ↦ ?_)
     exact (hcoe _ i).trans (eq_of_toIndexCoeq_eq σ τ (a : ι → R) (hmem a) (hscπ _))
@@ -312,7 +312,7 @@ theorem isUnivExact_piPrecompAlgHom [Finite ι] [Finite κ] :
     refine LinearMap.ext fun a ↦ ?_
     simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.zero_apply,
       AlgHom.toLinearMap_apply, Subalgebra.coe_val, sub_eq_zero]
-    exact (AlgHom.mem_equalizer _ _ _).mp a.2
+    exact (AlgHom.mem_equalizer _ _ _).mp a.property
   have hcomp : A.val.toLinearMap ∘ₗ ρ
       = (piPrecompAlgHom R (fun i : ι ↦ sc (toIndexCoeq σ τ i))).toLinearMap :=
     LinearMap.ext fun x ↦ funext fun i ↦ hcoe x i
@@ -380,7 +380,7 @@ theorem bijective_tensorEqualizer_of_isStableEqualizer {α β : B →ₐ[R] C}
       rw [LinearMap.lTensor_sub]
       simp only [LinearMap.sub_apply, sub_eq_zero]
       rw [← toLinearMap_tensorProduct_map_id, ← toLinearMap_tensorProduct_map_id]
-      exact (AlgHom.mem_equalizer _ _ _).mp y.2
+      exact (AlgHom.mem_equalizer _ _ _).mp y.property
     obtain ⟨x, hx⟩ := (h2 _).mp hy
     exact ⟨x, Subtype.ext ((hval x).trans hx)⟩
 
@@ -560,7 +560,7 @@ theorem isStableEqualizer_pi [Finite κ] (α β : (ι → T) →ₐ[T] (κ → T
   cases nonempty_fintype κ
   refine IsUnivExact.of_localized_span (Set.range (piRefineIdem α β))
     (span_range_piRefineIdem α β) fun r ↦ ?_
-  obtain ⟨s, hs⟩ := r.2
+  obtain ⟨s, hs⟩ := r.property
   have hinst : IsLocalization.Away (piRefineIdem α β s) (Localization.Away (r : T)) := by
     rw [hs]
     infer_instance
@@ -655,7 +655,7 @@ theorem isStableEqualizer [Module.Finite R B] [Algebra.Etale R B] [Module.Finite
     [Algebra.Etale R C] (α β : B →ₐ[R] C) : IsStableEqualizer α β := by
   refine IsUnivExact.of_localized_span (rankConstantAway R B C)
     (span_rankConstantAway_eq_top R B C) fun r ↦ ?_
-  obtain ⟨n, m, hn, hm⟩ := r.2
+  obtain ⟨n, m, hn, hm⟩ := r.property
   have : Algebra.Etale (Localization.Away (r : R)) (Localization.Away (r : R) ⊗[R] B) :=
     Algebra.Etale.baseChange R B _
   have : Algebra.Etale (Localization.Away (r : R)) (Localization.Away (r : R) ⊗[R] C) :=

@@ -179,17 +179,17 @@ This is the reduction Stacks 0ENC, part (2) is proved through: the pullback of a
 section is computed on a chart diagram, by
 `AlgebraicGeometry.Space.pullbackMeromorphicSection_eval_chartDiagram`, and nowhere else. -/
 theorem isRegularMeromorphicSection_of_chartDiagram
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N : Modules.{u, u} B S hS X.1 X.2)
-    (s : MeromorphicSection.{u, u} B S hS X.1 X.2 N)
-    (h : ∀ d : ChartDiagram B S hS X.1 Y.1 f.hom,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N : Modules.{u, u} B S hS X.obj X.property)
+    (s : MeromorphicSection.{u, u} B S hS X.obj X.property N)
+    (h : ∀ d : ChartDiagram B S hS X.obj Y.obj f.hom,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
       Function.Injective fun r :
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (meromorphicRingedSite B S hS X.1 X.2).O).obj.obj (op d.U) ↦
+            (meromorphicRingedSite B S hS X.obj X.property).O).obj.obj (op d.U) ↦
         r • s.eval (op d.U)) :
-    IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 N s := by
-  refine isRegularMeromorphicSection_of_cover B S hS X.1 X.2 N s fun V ↦ ?_
+    IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property N s := by
+  refine isRegularMeromorphicSection_of_cover B S hS X.obj X.property N s fun V ↦ ?_
   obtain ⟨I, W, a, d, hdU, hUaff, hVaff, hcov⟩ := exists_affine_chartDiagram_ofArrows B S hS f V
   refine ⟨I, W, a, hcov, fun i ↦ ?_⟩
   rw [← hdU i]

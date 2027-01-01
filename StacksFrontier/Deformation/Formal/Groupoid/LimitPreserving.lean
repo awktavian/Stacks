@@ -68,7 +68,7 @@ private noncomputable def sectionCone
     Cone (adicQuotientDiagram S ⋙ G) where
   pt := PUnit.{max v z + 1}
   π := {
-    app := fun i => TypeCat.ofHom (fun _ : PUnit.{max v z + 1} => s.1 i.unop)
+    app := fun i => TypeCat.ofHom (fun _ : PUnit.{max v z + 1} => s.val i.unop)
     naturality := fun _ _ f => TypeCat.Hom.ext <| TypeCat.Fun.ext <| funext fun _ =>
       (completedSections_eval_truncationMapLE
         (artinianToComplete (Λ := Λ) (k := k) ⋙ G) S s f.unop.le).symm }
@@ -78,7 +78,7 @@ the corresponding quotient map. -/
 private theorem unit_app_val
     (G : CompleteLocalAlgCat.{u, v, w} Λ k ⥤ Type (max v z))
     (S : CompleteLocalAlgCat.{u, v, w} Λ k) (x : G.obj S) (n : ℕ) :
-    ((((cofiberedCompletionAdjunction (Λ := Λ) (k := k)).unit.app G).app S) x).1 n =
+    ((((cofiberedCompletionAdjunction (Λ := Λ) (k := k)).unit.app G).app S) x).val n =
       G.map ((adicQuotientCone S).π.app (Opposite.op n)) x := by
   rw [adicQuotientCone_π_app]
   rfl
@@ -108,7 +108,7 @@ private theorem unit_unitInverse
   have hcoord := congrArg (fun f => f PUnit.unit)
     ((isLimitMapAdicQuotientCone S).fac (sectionCone G S s) (Opposite.op n))
   change G.map ((adicQuotientCone S).π.app (Opposite.op n))
-      (unitInverse G S s) = s.1 n at hcoord
+      (unitInverse G S s) = s.val n at hcoord
   exact (unit_app_val G S (unitInverse G S s) n).trans hcoord
 
 /-- The inverse map is a left inverse of the unit. -/

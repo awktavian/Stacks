@@ -81,7 +81,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 identity attached to it. -/
 lemma globalSmul_eq_globalSectionToEnd_app (a : GlobalSectionRing O)
     (M : _root_.SheafOfModules.{m} O) :
-    globalSmul O a M = (globalSectionToEnd O ⟨a.1, a.2⟩).asHom.app M := rfl
+    globalSmul O a M = (globalSectionToEnd O ⟨a.val, a.property⟩).asHom.app M := rfl
 
 /-- **A pushforward of sheaves of modules respects multiplication by global sections** related
 by the ring map: if `φ` carries `b` to `a` objectwise, the pushforward of multiplication by `a`
@@ -89,16 +89,16 @@ is multiplication by `b`. -/
 theorem pushforward_map_globalSmul {F : D ⥤ C} [F.IsContinuous K J]
     (φ : O' ⟶ (F.sheafPushforwardContinuous RingCat.{r} K J).obj O)
     (a : GlobalSectionRing O) (b : GlobalSectionRing O')
-    (hab : ∀ U : Dᵒᵖ, φ.hom.app U (b.1 U) = a.1 (op (F.obj U.unop)))
+    (hab : ∀ U : Dᵒᵖ, φ.hom.app U (b.val U) = a.val (op (F.obj U.unop)))
     (M : _root_.SheafOfModules.{m} O) :
     (_root_.SheafOfModules.pushforward φ).map (globalSmul O a M) =
       globalSmul O' b ((_root_.SheafOfModules.pushforward φ).obj M) := by
   ext U x
   let y : M.val.obj (op (F.obj U.unop)) := x
-  change a.1 (op (F.obj U.unop)) • y =
-    (show O.obj.obj (op (F.obj U.unop)) from φ.hom.app U (b.1 U)) • y
-  rw [show (show O.obj.obj (op (F.obj U.unop)) from φ.hom.app U (b.1 U)) =
-    a.1 (op (F.obj U.unop)) from hab U]
+  change a.val (op (F.obj U.unop)) • y =
+    (show O.obj.obj (op (F.obj U.unop)) from φ.hom.app U (b.val U)) • y
+  rw [show (show O.obj.obj (op (F.obj U.unop)) from φ.hom.app U (b.val U)) =
+    a.val (op (F.obj U.unop)) from hab U]
 
 /-- **A left adjoint of a functor respecting multiplication by global sections respects it
 too.** -/
@@ -109,7 +109,8 @@ theorem map_globalSmul_of_adjunction
     (h : ∀ M, G.map (globalSmul O a M) = globalSmul O' b (G.obj M))
     (N : _root_.SheafOfModules.{m} O') :
     L.map (globalSmul O' b N) = globalSmul O a (L.obj N) :=
-  adj.map_endOfId (a := globalSectionToEnd O' ⟨b.1, b.2⟩) (b := globalSectionToEnd O ⟨a.1, a.2⟩)
+  adj.map_endOfId (a := globalSectionToEnd O' ⟨b.val, b.property⟩) (b :=
+      globalSectionToEnd O ⟨a.val, a.property⟩)
     h N
 
 variable {R : Type*} [CommRing R]
@@ -139,10 +140,10 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 /-- **The ring homomorphism on global sections induced by a morphism of sheaves of rings.** -/
 def globalSectionRingMap (φ : O ⟶ O') : GlobalSectionRing O →+* GlobalSectionRing O' where
-  toFun a := ⟨fun X => φ.hom.app X (a.1 X), fun {X Y} g => by
-    change (φ.hom.app X ≫ O'.obj.map g) (a.1 X) = _
+  toFun a := ⟨fun X => φ.hom.app X (a.val X), fun {X Y} g => by
+    change (φ.hom.app X ≫ O'.obj.map g) (a.val X) = _
     rw [← φ.hom.naturality]
-    exact congrArg (φ.hom.app Y) (a.2 g)⟩
+    exact congrArg (φ.hom.app Y) (a.property g)⟩
   map_one' := Subtype.ext (funext fun X => (φ.hom.app X).hom.map_one)
   map_mul' a b := Subtype.ext (funext fun X => (φ.hom.app X).hom.map_mul _ _)
   map_zero' := Subtype.ext (funext fun X => (φ.hom.app X).hom.map_zero)
@@ -151,7 +152,7 @@ def globalSectionRingMap (φ : O ⟶ O') : GlobalSectionRing O →+* GlobalSecti
 /-- The section of `globalSectionRingMap φ a` over `X` is the image under `φ` of the section of
 `a` over `X`. -/
 lemma globalSectionRingMap_apply (φ : O ⟶ O') (a : GlobalSectionRing O) (X : Cᵒᵖ) :
-    (globalSectionRingMap φ a).1 X = φ.hom.app X (a.1 X) := rfl
+    (globalSectionRingMap φ a).val X = φ.hom.app X (a.val X) := rfl
 
 variable [∀ X : Cᵒᵖ, IsMulCommutative (O.obj.obj X)] [∀ X : Cᵒᵖ, IsMulCommutative (O'.obj.obj X)]
 

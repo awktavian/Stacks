@@ -91,9 +91,11 @@ private lemma isLocalRing_tensorProduct_of_isPurelyInseparable
   apply IsLocalRing.of_unique_max_ideal
   refine ⟨m, hm, fun n hn => ?_⟩
   have hmc : Ideal.comap (algebraMap A (A ⊗[k] K)) m = IsLocalRing.maximalIdeal A :=
-    IsLocalRing.eq_maximalIdeal <| Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m
+    IsLocalRing.eq_maximalIdeal <|
+      Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (hI := hm) m
   have hnc : Ideal.comap (algebraMap A (A ⊗[k] K)) n = IsLocalRing.maximalIdeal A :=
-    IsLocalRing.eq_maximalIdeal <| Ideal.isMaximal_comap_of_isIntegral_of_isMaximal n
+    IsLocalRing.eq_maximalIdeal <|
+      Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (hI := hn) n
   have hspec : PrimeSpectrum.comap (algebraMap A (A ⊗[k] K)) ⟨m, hm.isPrime⟩ =
       PrimeSpectrum.comap (algebraMap A (A ⊗[k] K)) ⟨n, hn.isPrime⟩ :=
     PrimeSpectrum.ext (hmc.trans hnc.symm)
@@ -104,7 +106,7 @@ private lemma isLocalRing_tensorProduct_of_isPurelyInseparable
 private lemma isLocalHom_of_artinian
     {R S : Type u} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [IsArtinianRing R] (f : R →+* S) : IsLocalHom f := by
-  apply ((IsLocalRing.local_hom_TFAE f).out 5 1).mp
+  apply ((IsLocalRing.local_hom_tfae f).out 5 1).mp
   exact IsLocalRing.eq_maximalIdeal (inferInstanceAs
     ((IsLocalRing.maximalIdeal S).comap f).IsMaximal)
 
@@ -151,10 +153,9 @@ private lemma length_tensorProduct_eq_prime_pow_of_isPurelyInseparable
   let : Algebra K A := Algebra.TensorProduct.leftAlgebra
   let : Module.Finite K A := Module.Finite.base_change k K k'
   have hsmul (r : K) (x : A) : r • x = algebraMap K A r * x := by
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul a b =>
-      show r • (a ⊗ₜ[k] b) = algebraMap K A r * (a ⊗ₜ[k] b)
+      change r • (a ⊗ₜ[k] b) = algebraMap K A r * (a ⊗ₜ[k] b)
       rw [TensorProduct.smul_tmul', Algebra.TensorProduct.algebraMap_apply,
         Algebra.TensorProduct.tmul_mul_tmul]
       simp [smul_eq_mul]
@@ -182,7 +183,7 @@ private lemma length_tensorProduct_eq_prime_pow_of_isPurelyInseparable
         (IsLocalRing.ResidueField A)) (eK : K →+* IsLocalRing.ResidueField K) =
       RingHom.comp (RingHom.id _) (algebraMap K (IsLocalRing.ResidueField A)) := by
     ext b
-    show algebraMap (IsLocalRing.ResidueField K) (IsLocalRing.ResidueField A)
+    change algebraMap (IsLocalRing.ResidueField K) (IsLocalRing.ResidueField A)
         (eK b) = IsLocalRing.residue A (algebraMap K A b)
     rw [← IsLocalRing.ResidueField.algebraMap_residue]
     rfl
@@ -282,7 +283,7 @@ private lemma length_eq_prime_pow_of_separable_fibre
     [Algebra A A'] [Module.Finite A A'] [IsPurelyInseparable A A']
     [Algebra k k'] [Module.Finite k k'] [IsPurelyInseparable k k']
     [Algebra k A'] [Algebra k' A'] [IsScalarTower k k' A'] [IsScalarTower k A A']
-    (hsep : Algebra.IsSeparableExtension k' A')
+    (hsep : Algebra.IsTranscendentalSeparable k' A')
     (e : A ⊗[k] K ≃ₐ[A] T) (M : Submonoid T) [IsLocalization M C]
     (p : ℕ) (hp : Nat.Prime p) [ExpChar k p] [ExpChar K p] :
     ∃ n, Module.length C C = (p : ℕ∞) ^ n := by
@@ -295,7 +296,7 @@ private lemma length_eq_prime_pow_of_separable_fibre
   let : IsLocalRing D := isLocalRing_tensorProduct_of_isPurelyInseparable k K k'
   let : Algebra k' D := Algebra.TensorProduct.rightAlgebra
   have hredFiber : IsReduced (A' ⊗[k'] IsLocalRing.ResidueField D) :=
-    Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated
+    Algebra.isReduced_tensorProduct_of_isTranscendentalSeparable_or_isSeparablyGenerated
       (S := IsLocalRing.ResidueField D) (Or.inl hsep)
   let U := A' ⊗[A] T
   let V := A' ⊗[A] C
@@ -306,13 +307,13 @@ private lemma length_eq_prime_pow_of_separable_fibre
   let : Algebra U V := ψ.toRingHom.toAlgebra
   let : IsScalarTower A' U V := ⟨fun a x y => by
     have hinc : ψ (algebraMap A' U a) = algebraMap A' V a := by
-      show ψ (a ⊗ₜ[A] (1 : T)) = a ⊗ₜ[A] (1 : C)
+      change ψ (a ⊗ₜ[A] (1 : T)) = a ⊗ₜ[A] (1 : C)
       rw [Algebra.TensorProduct.map_tmul]
       simp
     rw [Algebra.smul_def (R := A') (A := U) a x,
       Algebra.smul_def (R := U) (A := V) (algebraMap A' U a * x) y,
       Algebra.smul_def (R := A') (A := V) a (x • y), Algebra.smul_def (R := U) (A := V) x y]
-    show ψ (algebraMap A' U a * x) * y = algebraMap A' V a * (ψ x * y)
+    change ψ (algebraMap A' U a * x) * y = algebraMap A' V a * (ψ x * y)
     rw [map_mul, hinc, mul_assoc]⟩
   have hlocV : IsLocalization
       (M.map (Algebra.TensorProduct.includeRight (R := A) (A := A'))) V :=
@@ -366,7 +367,7 @@ private lemma length_localization_tensor_eq_prime_pow
   classical
   let Ω := AlgebraicClosure A
   obtain ⟨A', k', hA'fin, hA'pi, hk'fin, hk'pi, hsep, _⟩ :=
-    exists_isPurelyInseparable_and_isSeparableExtension_of_essFiniteType k A Ω
+    exists_isPurelyInseparable_and_isTranscendentalSeparable_of_essFiniteType k A Ω
   let : Module.Finite A (↥A') := hA'fin
   let : Module.Finite k (↥k') := hk'fin
   let : IsScalarTower k A (↥A') := IsScalarTower.of_algebraMap_eq' rfl
@@ -378,20 +379,22 @@ private lemma length_localization_tensor_eq_prime_pow
 stalk at its generic point as a module over itself. -/
 theorem componentMultiplicity_id {X : Scheme.{u}} (ξ : genericPoints X) :
     componentMultiplicity (𝟙 X) ξ =
-      (@Module.length (X.presheaf.stalk ((𝟙 X : X ⟶ X) ξ.1))
-        (X.presheaf.stalk ξ.1) _ _
-        (Module.compHom (X.presheaf.stalk ξ.1)
-          ((𝟙 X : X ⟶ X).stalkMap ξ.1).hom)).toNat :=
+      (@Module.length (X.presheaf.stalk ((𝟙 X : X ⟶ X) ξ.val))
+        (X.presheaf.stalk ξ.val) _ _
+        (Module.compHom (X.presheaf.stalk ξ.val)
+          ((𝟙 X : X ⟶ X).stalkMap ξ.val).hom)).toNat :=
   rfl
 
 /-- The multiplicity along the identity is the length of the stalk over itself. -/
 private lemma componentMultiplicity_id_eq_length {X : Scheme.{u}} (ξ : genericPoints X) :
     componentMultiplicity (𝟙 X) ξ =
-      (Module.length (X.presheaf.stalk ξ.1) (X.presheaf.stalk ξ.1)).toNat := by
-  have hid : ((𝟙 X : X ⟶ X).stalkMap ξ.1).hom = RingHom.id _ :=
-    congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_id X ξ.1)
+      (Module.length (X.presheaf.stalk ξ.val) (X.presheaf.stalk ξ.val)).toNat := by
+  have hid : ((𝟙 X : X ⟶ X).stalkMap ξ.val).hom = RingHom.id _ :=
+    congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_id X ξ.val)
   rw [componentMultiplicity_id]
-  show ((@Module.length _ _ _ _ (Module.compHom _ ((𝟙 X : X ⟶ X).stalkMap ξ.1).hom)).toNat : ℤ) = _
+  change ((@Module.length _ _ _ _
+      (Module.compHom _ ((𝟙 X : X ⟶ X).stalkMap ξ.val).hom)).toNat : ℤ) =
+    _
   rw [hid]
   rfl
 
@@ -399,14 +402,14 @@ private lemma componentMultiplicity_id_eq_length {X : Scheme.{u}} (ξ : genericP
 point of an irreducible component. -/
 private lemma genericPoint_component_mem_range_ofComponent
     {P X : Scheme.{u}} (p : P ⟶ X) [Flat p] (W : irreducibleComponents P) :
-    ∃ V : irreducibleComponents X, p W.2.1.genericPoint = genericPoints.ofComponent V := by
-  let ξ : P := W.2.1.genericPoint
+    ∃ V : irreducibleComponents X, p W.property.1.genericPoint = genericPoints.ofComponent V := by
+  let ξ : P := W.property.1.genericPoint
   let V : irreducibleComponents X :=
     ⟨irreducibleComponent (p ξ), irreducibleComponent_mem_irreducibleComponents (p ξ)⟩
   let η : X := genericPoints.ofComponent V
   have hWclosed : IsClosed (W : Set P) :=
-    isClosed_of_mem_irreducibleComponents (W : Set P) W.2
-  have hξW : IsGenericPoint ξ (W : Set P) := W.2.1.isGenericPoint_genericPoint hWclosed
+    isClosed_of_mem_irreducibleComponents (W : Set P) W.property
+  have hξW : IsGenericPoint ξ (W : Set P) := W.property.1.isGenericPoint_genericPoint hWclosed
   have hηx : η ⤳ p ξ :=
     (genericPoints.isGenericPoint_ofComponent V).specializes mem_irreducibleComponent
   obtain ⟨ξ', hξ'ξ, hξ'η⟩ := (Flat.generalizingMap p) hηx
@@ -414,7 +417,7 @@ private lemma genericPoint_component_mem_range_ofComponent
     rw [← hξW]
     exact closure_minimal (Set.singleton_subset_iff.mpr hξ'ξ.mem_closure) isClosed_closure
   have hclsub : closure ({ξ'} : Set P) ⊆ (W : Set P) :=
-    W.2.2 isIrreducible_singleton.closure hWsub
+    W.property.2 isIrreducible_singleton.closure hWsub
   have hξ'W : IsGenericPoint ξ' (W : Set P) := Set.Subset.antisymm hclsub hWsub
   have heq : ξ' = ξ := hξ'W.eq hξW
   exact ⟨V, by simpa [ξ, η, heq] using hξ'η⟩
@@ -447,11 +450,11 @@ theorem componentMultiplicity_baseChange_eq_one_or_char_pow
     let : IsReduced ZK :=
       GeometricallyReduced.geometrically_isReduced (f := f) g
         (pullback.fst f g) (pullback.snd f g) (IsPullback.of_hasPullback f g)
-    have hfield : IsField (ZK.presheaf.stalk ξ.1) :=
-      isField_stalk_of_closure_mem_irreducibleComponents ZK ξ.1 ξ.2
+    have hfield : IsField (ZK.presheaf.stalk ξ.val) :=
+      isField_stalk_of_closure_mem_irreducibleComponents ZK ξ.val ξ.property
     rw [componentMultiplicity_id_eq_length]
-    let : Field (ZK.presheaf.stalk ξ.1) := hfield.toField
-    rw [Module.length_eq_one_iff.mpr (inferInstance : IsSimpleModule _ (ZK.presheaf.stalk ξ.1))]
+    let : Field (ZK.presheaf.stalk ξ.val) := hfield.toField
+    rw [Module.length_eq_one_iff.mpr (inferInstance : IsSimpleModule _ (ZK.presheaf.stalk ξ.val))]
     rfl
   · right
     let p := ringChar k
@@ -469,24 +472,24 @@ theorem componentMultiplicity_baseChange_eq_one_or_char_pow
       (RingHom.Flat.of_isField (Field.toIsField k) (algebraMap k K))
     let W : irreducibleComponents ZK := genericPoints.component ξ
     obtain ⟨V, hV⟩ := genericPoint_component_mem_range_ofComponent pX W
-    have hWξ : W.2.1.genericPoint = ξ.1 :=
+    have hWξ : W.property.1.genericPoint = ξ.val :=
       congrArg Subtype.val (genericPoints.ofComponent_component ξ)
-    have hx : pX ξ.1 = genericPoint Z := by
-      have hmem : pX ξ.1 ∈ genericPoints Z := by
+    have hx : pX ξ.val = genericPoint Z := by
+      have hmem : pX ξ.val ∈ genericPoints Z := by
         rw [← hWξ, hV]
-        exact (genericPoints.ofComponent V).2
+        exact (genericPoints.ofComponent V).property
       simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff] using hmem
-    let x := pX ξ.1
-    let y : PrimeSpectrum K := pY ξ.1
-    let z : PrimeSpectrum k := (pX ≫ f).base ξ.1
-    let hbase : (pX ≫ f).base ξ.1 = (pY ≫ g).base ξ.1 :=
-      congrArg (fun q : ZK ⟶ Spec (.of k) => q.base ξ.1) pullback.condition
+    let x := pX ξ.val
+    let y : PrimeSpectrum K := pY ξ.val
+    let z : PrimeSpectrum k := (pX ≫ f).base ξ.val
+    let hbase : (pX ≫ f).base ξ.val = (pY ≫ g).base ξ.val :=
+      congrArg (fun q : ZK ⟶ Spec (.of k) => q.base ξ.val) pullback.condition
     let R := (Spec (.of k)).presheaf.stalk z
     let A := Z.presheaf.stalk x
     let B := (Spec (.of K)).presheaf.stalk y
-    let C := ZK.presheaf.stalk ξ.1
+    let C := ZK.presheaf.stalk ξ.val
     have : Ring.KrullDimLE 0 C := ringKrullDimZero_iff_ringKrullDim_eq_zero.mpr
-      (ringKrullDim_stalk_eq_zero_of_mem_genericPoints ZK ξ.1 ξ.2)
+      (ringKrullDim_stalk_eq_zero_of_mem_genericPoints ZK ξ.val ξ.property)
     have : IsArtinianRing C := IsNoetherianRing.isArtinianRing_of_krullDimLE_zero
     let : z.asIdeal.IsPrime := z.isPrime
     let : y.asIdeal.IsPrime := y.isPrime
@@ -499,19 +502,19 @@ theorem componentMultiplicity_baseChange_eq_one_or_char_pow
     let : IsScalarTower k K B := IsScalarTower.of_algebraMap_eq' rfl
     let : Algebra R B :=
       ((eqToHom (congrArg (Spec (.of k)).presheaf.stalk hbase)) ≫ g.stalkMap y).hom.toAlgebra
-    let : Algebra R C := ((pX ≫ f).stalkMap ξ.1).hom.toAlgebra
+    let : Algebra R C := ((pX ≫ f).stalkMap ξ.val).hom.toAlgebra
     have locR : IsLocalization.AtPrime R z.asIdeal := by
-      show IsLocalization.AtPrime ((structurePresheafInCommRingCat k).stalk z) _
+      change IsLocalization.AtPrime ((structurePresheafInCommRingCat k).stalk z) _
       infer_instance
     have hr : Function.Bijective (algebraMap k R) :=
       Field.localization_map_bijective (M := z.asIdeal.primeCompl) (by simp)
     have locB : IsLocalization.AtPrime B y.asIdeal := by
-      show IsLocalization.AtPrime ((structurePresheafInCommRingCat K).stalk y) _
+      change IsLocalization.AtPrime ((structurePresheafInCommRingCat K).stalk y) _
       infer_instance
     have hb : Function.Bijective (algebraMap K B) :=
       Field.localization_map_bijective (M := y.asIdeal.primeCompl) (by simp)
     let : IsScalarTower k R B := IsScalarTower.of_algebraMap_eq'
-      (stalkMap_spec_comp_algebraMap y ((pX ≫ f).base ξ.1) hbase).symm
+      (stalkMap_spec_comp_algebraMap y ((pX ≫ f).base ξ.val) hbase).symm
     let eB : K ≃ₐ[k] B := AlgEquiv.ofBijective (IsScalarTower.toAlgHom k K B) hb
     let : Field B := (MulEquiv.isField (Field.toIsField K) eB.symm.toMulEquiv).toField
     let : ExpChar B p := expChar_of_injective_ringHom (f := algebraMap K B) hb.1 p
@@ -520,7 +523,7 @@ theorem componentMultiplicity_baseChange_eq_one_or_char_pow
     let e : A ⊗[k] K ≃ₐ[A] A ⊗[R] B :=
       (Algebra.TensorProduct.congr (AlgEquiv.refl : A ≃ₐ[A] A) eB).trans
         (Algebra.TensorProduct.equivOfCompatibleSMul k R A A B).symm
-    obtain ⟨φ, hleft, hright, M, hlocal⟩ := BaseChangeStalk.pullback_stalk_isLocalization f g ξ.1
+    obtain ⟨φ, hleft, hright, M, hlocal⟩ := BaseChangeStalk.pullback_stalk_isLocalization f g ξ.val
     let T := A ⊗[R] B
     let : Algebra T C := φ.toAlgebra
     let : Algebra A T := Algebra.TensorProduct.leftAlgebra
@@ -536,7 +539,7 @@ theorem componentMultiplicity_baseChange_eq_one_or_char_pow
     have hA : Algebra.EssFiniteType k A := Algebra.EssFiniteType.comp k R A
     have hfieldA : IsField A := by
       have hxmem : closure ({x} : Set Z) ∈ irreducibleComponents Z := by
-        show closure ({pX ξ.1} : Set Z) ∈ irreducibleComponents Z
+        change closure ({pX ξ.val} : Set Z) ∈ irreducibleComponents Z
         rw [hx]
         simp [irreducibleComponents_eq_singleton]
       exact isField_stalk_of_closure_mem_irreducibleComponents Z x hxmem

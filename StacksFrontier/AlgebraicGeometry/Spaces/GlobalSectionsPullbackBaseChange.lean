@@ -67,15 +67,15 @@ namespace CategoryTheory.Functor
 @[sga "3 I 2.3.3.1" "partial"]
 theorem bijective_sections_eval_of_isTerminal {C : Type*} [Category* C] (F : Cᵒᵖ ⥤ Type*)
     {V : C} (hV : IsTerminal V) :
-    Function.Bijective (fun s : F.sections ↦ s.1 (op V)) := by
-  have key : ∀ (s : F.sections) (U : Cᵒᵖ), F.map (hV.from U.unop).op (s.1 (op V)) = s.1 U :=
-    fun s U ↦ s.2 (hV.from U.unop).op
+    Function.Bijective (fun s : F.sections ↦ s.val (op V)) := by
+  have key : ∀ (s : F.sections) (U : Cᵒᵖ), F.map (hV.from U.unop).op (s.val (op V)) = s.val U :=
+    fun s U ↦ s.property (hV.from U.unop).op
   refine ⟨fun s t h ↦ Subtype.ext (funext fun U ↦
     (key s U).symm.trans ((congrArg _ h).trans (key t U))), fun x ↦ ?_⟩
   refine ⟨⟨fun U ↦ F.map (hV.from U.unop).op x, fun {U U'} f ↦ ?_⟩, ?_⟩
   · rw [← Functor.map_comp_apply]
     exact congrArg (fun k ↦ F.map k x) (Quiver.Hom.unop_inj (hV.hom_ext _ _))
-  · show F.map (hV.from V).op x = x
+  · change F.map (hV.from V).op x = x
     rw [show hV.from V = 𝟙 V from hV.hom_ext _ _, op_id, Functor.map_id_apply]
 
 end CategoryTheory.Functor
@@ -90,15 +90,16 @@ def sectionsSubringEvalEquiv {C : Type*} [Category* C] (R : Cᵒᵖ ⥤ RingCat.
       (RingCat.sectionsSubring R).subtype) <| by
     have h := Functor.bijective_sections_eval_of_isTerminal (R ⋙ forget RingCat.{u}) hV
     refine ⟨fun a b hab ↦ Subtype.ext ?_, fun x ↦ ?_⟩
-    · exact congrArg Subtype.val (h.injective (a₁ := ⟨a.1, a.2⟩) (a₂ := ⟨b.1, b.2⟩) hab)
+    · exact congrArg Subtype.val (h.injective (a₁ := ⟨a.val, a.property⟩)
+        (a₂ := ⟨b.val, b.property⟩) hab)
     · obtain ⟨s, hs⟩ := h.surjective x
-      exact ⟨⟨s.1, s.2⟩, hs⟩
+      exact ⟨⟨s.val, s.property⟩, hs⟩
 
 /-- The evaluation equivalence `sectionsSubringEvalEquiv R hV` sends a compatible family `a` to its
 value `a.1 (op V)` at the terminal object `V`. -/
 theorem sectionsSubringEvalEquiv_apply {C : Type*} [Category* C] (R : Cᵒᵖ ⥤ RingCat.{u})
     {V : C} (hV : IsTerminal V) (a : RingCat.sectionsSubring R) :
-    sectionsSubringEvalEquiv R hV a = a.1 (op V) :=
+    sectionsSubringEvalEquiv R hV a = a.val (op V) :=
   rfl
 
 /-- Evaluation of global sections of a sheaf of modules at a terminal object, as an additive
@@ -107,7 +108,7 @@ def sectionsEvalAddEquiv {C : Type*} [Category* C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} (M : SheafOfModules.{u} R) {V : C} (hV : IsTerminal V) :
     M.sections ≃+ M.val.obj (op V) :=
   AddEquiv.ofBijective (M := M.sections) (N := M.val.obj (op V))
-    ({ toFun := fun s ↦ s.1 (op V)
+    ({ toFun := fun s ↦ s.val (op V)
        map_zero' := rfl
        map_add' := fun _ _ ↦ rfl } : M.sections →+ M.val.obj (op V))
     (Functor.bijective_sections_eval_of_isTerminal (M.val.presheaf ⋙ forget _) hV)
@@ -116,7 +117,7 @@ def sectionsEvalAddEquiv {C : Type*} [Category* C] {J : GrothendieckTopology C}
 `s.1 (op V)` at the terminal object `V`. -/
 theorem sectionsEvalAddEquiv_apply {C : Type*} [Category* C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} (M : SheafOfModules.{u} R) {V : C} (hV : IsTerminal V)
-    (s : M.sections) : sectionsEvalAddEquiv M hV s = s.1 (op V) :=
+    (s : M.sections) : sectionsEvalAddEquiv M hV s = s.val (op V) :=
   rfl
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -124,22 +125,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The inverse image of global sections**, `Γ(Y, 𝓝) ⟶ Γ(Y', g^*𝓝)`: the unit of
 **Stacks 03LU** on global sections of `Y`, followed by the comparison of **Stacks 0732**. -/
-def globalSectionsPullbackMap (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2) :
+def globalSectionsPullbackMap (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.obj Y.property) :
     (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj N ⟶
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj N ⟶
       (globalSectionsRestrictScalars B S hS g).obj
         ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)).obj
             ((modulePullback B S hS g).obj N)) :=
   (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map
       ((modulePullbackAdjunction B S hS g).unit.app N) ≫
     (globalSectionsPushforwardIsoSite B S hS g).hom.app ((modulePullback B S hS g).obj N)
 
 /-- The inverse image of global sections, as the composite it is defined to be. -/
-theorem globalSectionsPullbackMap_eq (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem globalSectionsPullbackMap_eq (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.obj Y.property) :
     (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map
         ((modulePullbackAdjunction B S hS g).unit.app N) ≫
       (globalSectionsPushforwardIsoSite B S hS g).hom.app ((modulePullback B S hS g).obj N) =
     globalSectionsPullbackMap B S hS g N :=
@@ -147,54 +148,57 @@ theorem globalSectionsPullbackMap_eq (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y
 
 /-- **The extension of scalars of the inverse image of global sections**,
 `Γ(Y', 𝒪_{Y'}) ⊗_{Γ(Y, 𝒪_Y)} Γ(Y, 𝓝) ⟶ Γ(Y', g^*𝓝)`. -/
-def globalSectionsPullbackBaseChange (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2) :
+def globalSectionsPullbackBaseChange (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.obj Y.property) :
     (ModuleCat.extendScalars.{u + 1, u + 1, u + 1} (globalSectionsRingHomSite B S hS g)).obj
         ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj N) ⟶
+          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj N) ⟶
       (globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)).obj
         ((modulePullback B S hS g).obj N) :=
   ((ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
     (globalSectionsRingHomSite B S hS g)).homEquiv _ _).symm (globalSectionsPullbackMap B S hS g N)
 
 /-- The extension of scalars on a pure tensor. -/
-theorem globalSectionsPullbackBaseChange_tmul (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2)
-    (b : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O).obj)
+theorem globalSectionsPullbackBaseChange_tmul (g : Y' ⟶
+    Y) (N : Modules.{u, u} B S hS Y.obj Y.property)
+    (b : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O).obj)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj N) :
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj N) :
     (globalSectionsPullbackBaseChange B S hS g N).hom
-        (b ⊗ₜ[RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj,
+        (b ⊗ₜ[RingCat.sectionsSubring
+            (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj,
           globalSectionsRingHomSite B S hS g] s) =
       b • (globalSectionsPullbackMap B S hS g N).hom s :=
   rfl
 
 /-- **The inverse image of a global section, on a chart diagram.** -/
 theorem globalSectionsPullbackMap_val_chartDiagram (g : Y' ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (N : Modules.{u, u} B S hS Y.obj Y.property)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj N)
-    (d : ChartDiagram B S hS Y'.1 Y.1 g.hom) :
-    ((globalSectionsPullbackMap B S hS g N).hom s).1 (op d.U) =
-      modulePullbackChartSection B S hS g N d (s.1 (op d.V)) :=
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj N)
+    (d : ChartDiagram B S hS Y'.obj Y.obj g.hom) :
+    ((globalSectionsPullbackMap B S hS g N).hom s).val (op d.U) =
+      modulePullbackChartSection B S hS g N d (s.val (op d.V)) :=
   modulePullbackGlobalSection_val_chartDiagram g N s d
 
 section TerminalCharts
 
-variable (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2)
-    (d : ChartDiagram B S hS Y'.1 Y.1 g.hom) (hU : IsTerminal d.U) (hV : IsTerminal d.V)
+variable (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.obj Y.property)
+    (d : ChartDiagram B S hS Y'.obj Y.obj g.hom) (hU : IsTerminal d.U) (hV : IsTerminal d.V)
 
 /-- Evaluation of the global sections of `𝓝` at a terminal chart is semilinear over evaluation of
 global regular functions; stated for the inverse equivalences. -/
-theorem sectionsEvalAddEquiv_symm_smul (r : chartRing B S hS Y.1 Y.2 d.V)
+theorem sectionsEvalAddEquiv_symm_smul (r : chartRing B S hS Y.obj Y.property d.V)
     (x : N.val.obj (op d.V)) :
     (sectionsEvalAddEquiv N hV).symm (r • x) =
-      (sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj hV).symm r •
+      (sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj
+          hV).symm r •
         (sectionsEvalAddEquiv N hV).symm x := by
   refine (sectionsEvalAddEquiv N hV).injective ?_
   rw [AddEquiv.apply_symm_apply]
-  show r • x =
-    (sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj hV)
-        ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj
+  change r • x =
+    (sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj hV)
+        ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj
           hV).symm r) •
       (sectionsEvalAddEquiv N hV) ((sectionsEvalAddEquiv N hV).symm x)
   rw [RingEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
@@ -202,38 +206,41 @@ theorem sectionsEvalAddEquiv_symm_smul (r : chartRing B S hS Y.1 Y.2 d.V)
 /-- The ring map of **Stacks 0732** read through evaluation at terminal charts is pullback of
 regular functions along the chart diagram. -/
 theorem globalSectionsRingHomSite_sectionsSubringEvalEquiv_symm
-    (r : chartRing B S hS Y.1 Y.2 d.V) :
+    (r : chartRing B S hS Y.obj Y.property d.V) :
     globalSectionsRingHomSite B S hS g
-        ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj
+        ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj
           hV).symm r) =
-      (sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O).obj
+      (sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O).obj
           hU).symm (chartDiagramRestrict B S hS g d r) := by
-  refine (sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O).obj
+  refine (sectionsSubringEvalEquiv
+      (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O).obj
     hU).injective ?_
   rw [RingEquiv.apply_symm_apply]
   have h := globalSectionsRingHomSite_val_chartDiagram B S hS g
-    ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj hV).symm r)
+    ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj
+        hV).symm r)
     d
   refine h.trans ?_
-  show chartDiagramRestrict B S hS g d
-    ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj hV)
-      ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj
+  change chartDiagramRestrict B S hS g d
+    ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj hV)
+      ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj
         hV).symm r)) = chartDiagramRestrict B S hS g d r
   rw [RingEquiv.apply_symm_apply]
 
 /-- Evaluation at the terminal chart of `Y'` of global sections of `g^*𝓝` is semilinear over
 evaluation of global regular functions. -/
-theorem sectionsEvalAddEquiv_smul_symm (a : chartRing B S hS Y'.1 Y'.2 d.U)
+theorem sectionsEvalAddEquiv_smul_symm (a : chartRing B S hS Y'.obj Y'.property d.U)
     (p : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)).obj
+      (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)).obj
         ((modulePullback B S hS g).obj N)) :
     sectionsEvalAddEquiv ((modulePullback B S hS g).obj N) hU
-        ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O).obj
+        ((sectionsSubringEvalEquiv
+            (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O).obj
           hU).symm a • p) =
       a • sectionsEvalAddEquiv ((modulePullback B S hS g).obj N) hU p :=
-  congrArg (fun t : chartRing B S hS Y'.1 Y'.2 d.U ↦
+  congrArg (fun t : chartRing B S hS Y'.obj Y'.property d.U ↦
       t • sectionsEvalAddEquiv ((modulePullback B S hS g).obj N) hU p)
-    ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O).obj
+    ((sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O).obj
       hU).apply_symm_apply a)
 
 include hU hV in
@@ -241,16 +248,18 @@ include hU hV in
 image of global sections of a quasi-coherent module is bijective**:
 `Γ(Y', 𝒪_{Y'}) ⊗_{Γ(Y, 𝒪_Y)} Γ(Y, 𝓝) ≅ Γ(Y', g^*𝓝)`. -/
 theorem bijective_globalSectionsPullbackBaseChange (hN : N.IsQuasicoherentOnSite)
-    (haU : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (haU : IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     Function.Bijective (globalSectionsPullbackBaseChange B S hS g N).hom := by
   let := chartDiagramAlgebra B S hS g d
   exact Stacks.ModuleCat.bijective_extendScalars_homEquiv_symm_of_model
     (globalSectionsRingHomSite B S hS g) (globalSectionsPullbackMap B S hS g N)
-    (R := chartRing B S hS Y.1 Y.2 d.V) (R' := chartRing B S hS Y'.1 Y'.2 d.U)
+    (R := chartRing B S hS Y.obj Y.property d.V) (R' := chartRing B S hS Y'.obj Y'.property d.U)
     (Mc := N.val.obj (op d.V))
-    (sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj hV).symm
-    (sectionsSubringEvalEquiv (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O).obj hU).symm
+    (sectionsSubringEvalEquiv
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj hV).symm
+    (sectionsSubringEvalEquiv
+        (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O).obj hU).symm
     (globalSectionsRingHomSite_sectionsSubringEvalEquiv_symm B S hS g d hU hV)
     (sectionsEvalAddEquiv N hV).symm (sectionsEvalAddEquiv_symm_smul B S hS g N d hV)
     (sectionsEvalAddEquiv ((modulePullback B S hS g).obj N) hU)
@@ -267,8 +276,8 @@ include hU hV in
 image of global sections of a quasi-coherent module is an isomorphism**:
 `Γ(Y', 𝒪_{Y'}) ⊗_{Γ(Y, 𝒪_Y)} Γ(Y, 𝓝) ≅ Γ(Y', g^*𝓝)`. -/
 theorem isIso_globalSectionsPullbackBaseChange (hN : N.IsQuasicoherentOnSite)
-    (haU : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (haU : IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     IsIso (globalSectionsPullbackBaseChange B S hS g N) :=
   (ConcreteCategory.isIso_iff_bijective _).2
     (bijective_globalSectionsPullbackBaseChange B S hS g N d hU hV hN haU haV)

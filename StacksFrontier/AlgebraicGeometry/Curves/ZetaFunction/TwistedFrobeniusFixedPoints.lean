@@ -151,15 +151,14 @@ theorem exists_one_le_ord_sub [IsLocallyNoetherian C] {x : C} (hx : IsClosed ({x
     ∃ c : Ω, a = algebraMap Ω C.functionField c ∨
       1 ≤ C.ord (a - algebraMap Ω C.functionField c) x := by
   let := Stacks.BombieriStepanov.functionFieldAlgebra g
-  have hx1 := coheight_eq_one_of_isClosed g hx
   have := IsCurve.isDiscreteValuationRing_stalk_of_isClosed Ω g hx
-  obtain ⟨s, rfl⟩ := Stacks.BombieriStepanov.exists_algebraMap_eq_of_ord_nonneg hx1 ha
+  obtain ⟨s, rfl⟩ := (Scheme.exists_algebraMap_eq_iff_ord_nonneg a).mpr ha
   obtain ⟨c, hc⟩ := (bijective_fieldToResidue g hx).2 (C.residue x s)
   refine ⟨c, ?_⟩
   set d := s - (fieldToStalk g x).hom c with hd
   have hdm : d ∈ IsLocalRing.maximalIdeal (C.presheaf.stalk x) := by
     rw [← IsLocalRing.residue_eq_zero_iff, hd, map_sub, sub_eq_zero]
-    show C.residue x s = (fieldToStalk g x ≫ C.residue x).hom c
+    change C.residue x s = (fieldToStalk g x ≫ C.residue x).hom c
     exact hc.symm
   have heq : algebraMap (C.presheaf.stalk x) C.functionField s - algebraMap Ω C.functionField c =
       algebraMap (C.presheaf.stalk x) C.functionField d := by
@@ -169,7 +168,7 @@ theorem exists_one_le_ord_sub [IsLocallyNoetherian C] {x : C} (hx : IsClosed ({x
     rw [← sub_eq_zero, heq, hd0, map_zero]
   · right
     rw [heq]
-    exact Stacks.BombieriStepanov.one_le_ord_algebraMap hx1 hd0 hdm
+    exact (Scheme.mem_maximalIdeal_iff_one_le_ord hd0).mp hdm
 
 end Curve
 
@@ -179,16 +178,6 @@ variable {Ω : Type u} [Field Ω] [IsAlgClosed Ω] {C : Scheme.{u}} (g : C ⟶ S
   [IsProper g] [Smooth g] [IsCurve Ω g] (p : ℕ) [hp : Fact p.Prime] [CharP Ω p] (n : ℕ)
   (hn : 0 < n) (Ψ : C ≅ C)
   (hΨ : Ψ.hom ≫ g = g ≫ Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p n)))
-
-/-- The order of a power. -/
-theorem ord_pow' [IsIntegral C] [IsLocallyNoetherian C] {f : C.functionField} (hf : f ≠ 0)
-    (x : C) (k : ℕ) : C.ord (f ^ k) x = k * C.ord f x := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, Scheme.ord_mul (pow_ne_zero _ hf) hf, ih]
-    push_cast
-    ring
 
 include hn hΨ in
 /-- **The closed points fixed by a Frobenius-semilinear automorphism of a smooth proper curve
@@ -218,12 +207,10 @@ theorem finite_setOf_isClosed_fixed :
     have := hdvr z hz1
     obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible (C.presheaf.stalk z)
     set u := algebraMap (C.presheaf.stalk z) K π
-    have hu1 : C.ord u z = 1 := Stacks.BombieriStepanov.ord_algebraMap_irreducible hz1 hπ
-    have hu0 : u ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hπ.ne_zero
+    have hu1 : C.ord u z = 1 := Scheme.ord_algebraMap_irreducible hπ
     set w := τ.symm u
-    have hw0 : w ≠ 0 := by simpa [w] using hu0
     have huw : u = w ^ Q := by rw [← hall w, RingEquiv.apply_symm_apply]
-    rw [huw, ord_pow' hw0] at hu1
+    rw [huw, Scheme.ord_pow] at hu1
     have : (Q : ℤ) * C.ord w z = 1 := hu1
     have hQ' : (2 : ℤ) ≤ Q := by exact_mod_cast hQ2
     rcases lt_trichotomy (C.ord w z) 0 with h | h | h
@@ -249,9 +236,6 @@ theorem finite_setOf_isClosed_fixed :
   obtain ⟨c, hc | hc⟩ := exists_one_le_ord_sub g hx (not_lt.1 hax)
   · exact absurd (by rw [hc, hτc]) ha
   set d := a - algebraMap Ω K c
-  have hd0 : d ≠ 0 := fun h0 => by
-    rw [h0] at hc
-    simp at hc
   have hsub : d ^ Q = a ^ Q - algebraMap Ω K c ^ Q := by
     rw [hQ]; exact sub_pow_char_pow (R := K) a (algebraMap Ω K c) n
   have hbd : b = τ d - d ^ Q := by
@@ -260,14 +244,7 @@ theorem finite_setOf_isClosed_fixed :
     ring
   have h1 : 1 ≤ C.ord (τ d) x := by rw [hτord, hfix]; exact hc
   have h2 : 1 ≤ C.ord (-(d ^ Q)) x := by
-    have : -(d ^ Q) = (-1) * d ^ Q := by ring
-    rw [this, Scheme.ord_mul (by simp) (pow_ne_zero _ hd0), ord_pow' hd0]
-    have hm1 : C.ord (-1 : K) x = 0 := by
-      have := Scheme.ord_mul (x := x) (neg_ne_zero.2 (one_ne_zero (α := K)))
-        (neg_ne_zero.2 (one_ne_zero (α := K)))
-      rw [neg_one_mul, neg_neg, Stacks.BombieriStepanov.scheme_ord_one] at this
-      omega
-    rw [hm1, zero_add]
+    rw [Scheme.ord_neg, Scheme.ord_pow]
     have : (1 : ℤ) ≤ Q := by exact_mod_cast (by omega : 1 ≤ Q)
     nlinarith
   have h3 := Scheme.ord_add (x := x) (f := τ d) (g := -(d ^ Q)) (by rwa [← sub_eq_add_neg, ← hbd])

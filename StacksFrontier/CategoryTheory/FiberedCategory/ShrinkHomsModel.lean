@@ -55,7 +55,7 @@ theorem locallySmall_of_small_fiberHom (p : 𝒳 ⥤ 𝒞) [p.IsPreFibered] [Loc
     let F : (a ⟶ b) → Σ φ : p.obj a ⟶ p.obj b, (Fiber.mk (rfl : p.obj a = p.obj a) ⟶ Y φ) :=
       fun α => ⟨p.map α, ⟨lift α, hlift α⟩⟩
     let G : (Σ φ : p.obj a ⟶ p.obj b, (Fiber.mk (rfl : p.obj a = p.obj a) ⟶ Y φ)) → (a ⟶ b) :=
-      fun s => (show a ⟶ IsPreFibered.pullbackObj (rfl : p.obj b = p.obj b) s.1 from s.2.1) ≫
+      fun s => (show a ⟶ IsPreFibered.pullbackObj (rfl : p.obj b = p.obj b) s.1 from s.2.val) ≫
         IsPreFibered.pullbackMap (rfl : p.obj b = p.obj b) s.1
     have (φ : p.obj a ⟶ p.obj b) : Small.{w} (Fiber.mk (rfl : p.obj a = p.obj a) ⟶ Y φ) :=
       h _ _ _

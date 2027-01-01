@@ -250,7 +250,7 @@ over a point `t` of `S'` it is the point of the fibre lying on the graph, with c
 theorem effectiveRelativeCyclesFunctor_map_diagonalRelativeCycle_apply
     {T : LocallyOfFiniteTypeOver S} (e : T ⟶ objOf f) (t : T.obj.left)
     (x : (pullback.snd f T.obj.hom).fiber t) :
-    (((effectiveRelativeCyclesFunctor f 0).map e.op (diagonalRelativeCycle f)).1.1 t :
+    (((effectiveRelativeCyclesFunctor f 0).map e.op (diagonalRelativeCycle f)).val.val t :
         AlgebraicCycle _ ℤ) x =
       open Classical in
       if (pullback.snd f T.obj.hom).fiberι t x = graphSection f e.hom t then 1 else 0 := by

@@ -98,15 +98,15 @@ lemma extensionByZeroConstantCharacterTwistProjection_generator
   have hgen : (((freeAbelianRepresentableSheaf B S hS X).obj W).obj.map φ.op)
       (freeAbelianRepresentableGenerator B S hS X W) =
     (toSheafify (topology B S hS X) (yoneda.obj W ⋙ AddCommGrpCat.free)).app (op V)
-      (FreeAbelianGroup.of φ) := by
+      (FreeAddCommGroup.of φ) := by
     rw [freeAbelianRepresentableGenerator_eq]
     have hnat := NatTrans.naturality_apply
       (toSheafify (topology B S hS X) (yoneda.obj W ⋙ AddCommGrpCat.free)) φ.op
-      (FreeAbelianGroup.of (𝟙 W))
+      (FreeAddCommGroup.of (𝟙 W))
     exact hnat.symm.trans (congrArg
       (fun x => ((toSheafify (topology B S hS X)
         (yoneda.obj W ⋙ AddCommGrpCat.free)).app (op V)) x)
-      (congrArg FreeAbelianGroup.of (Category.comp_id φ)))
+      (congrArg FreeAddCommGroup.of (Category.comp_id φ)))
   have key : ∀ y : (((freeAbelianRepresentableSheaf B S hS X).obj W).obj.obj (op V)),
       ((extensionByZeroConstantCharacterTwistProjection W act χ).hom.app (op V))
           (((freeRepresentableToExtensionByZeroConstant B S hS X W).hom.app (op V)) y) =
@@ -115,7 +115,7 @@ lemma extensionByZeroConstantCharacterTwistProjection_generator
     fun y => congrArg (fun k => (k.hom.app (op V)) y)
       (freeRepresentableToExtensionByZeroConstant_comp_characterTwistProjection W act χ)
   rw [← freeRepresentableToExtensionByZeroConstant_generatorAt B S hS X W V φ, key, hgen]
-  exact (congrArg (fun k => (k.app (op V)) (FreeAbelianGroup.of φ))
+  exact (congrArg (fun k => (k.app (op V)) (FreeAddCommGroup.of φ))
     (toSheafify_naturality (topology B S hS X)
       (freeYonedaCharacterTwistProjectionPresheaf W act χ))).symm
 

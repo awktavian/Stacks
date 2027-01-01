@@ -122,9 +122,9 @@ theorem exists_isAlgClosed_fieldValuedPoint
   obtain ⟨p₀, rfl⟩ := Quotient.exists_rep y
   let K := AlgebraicClosure p₀.carrier
   have hKsite : B.Contains (Spec (.of K)) := by
-    have hb : ((BigFppfOver.toScheme B S hS).obj p₀.base).size < B.cutoff := p₀.base.left.2
+    have hb : ((BigFppfOver.toScheme B S hS).obj p₀.base).size < B.cutoff := p₀.base.left.property
     rw [Scheme.size_congr p₀.isSpec, Scheme.size_Spec] at hb
-    show (Spec (.of K)).size < B.cutoff
+    change (Spec (.of K)).size < B.cutoff
     rw [Scheme.size_Spec]
     exact max_lt B.aleph0_lt_cutoff ((Algebra.IsAlgebraic.cardinalMk_le_max p₀.carrier K).trans_lt
       (max_lt ((le_max_right _ _).trans_lt hb) B.aleph0_lt_cutoff))
@@ -216,25 +216,25 @@ theorem universallyInjective_of_liftsTwoArrowsAtGeometricPoints (f : 𝒳 ⟶ �
 `𝒳 ×_𝒴 𝒳` with values in an algebraically closed field `k` has a `k`-point as soon as it has a
 point: it is an algebraic space locally of finite type over `Spec k` by **Stacks 04XS**. -/
 private theorem nonempty_relVertHomPresheaf_obj_base_of_nonempty_points (f : 𝒳 ⟶ 𝒴) (k : Type u)
-    [Field k] [IsAlgClosed k] (V : BigFppfOver B S hS) (e : V.left.1 ≅ Spec (.of k))
-    (Y : BigFppfOver B V.left.1 V.left.2 ⥤ TwoFibreProductOver 𝒳.val.val.p 𝒳.val.val.p
+    [Field k] [IsAlgClosed k] (V : BigFppfOver B S hS) (e : V.left.obj ≅ Spec (.of k))
+    (Y : BigFppfOver B V.left.obj V.left.property ⥤ TwoFibreProductOver 𝒳.val.val.p 𝒳.val.val.p
       𝒴.val.val.p (CatFiberedInGroupoids.homFunctor f.hom)
       (CatFiberedInGroupoids.homFunctor f.hom))
     (hY : Y ⋙ TwoFibreProductOver.RelativeDiagonalFibre.RelProdP 𝒳.val.val.p 𝒴.val.val.p
       (CatFiberedInGroupoids.homFunctor f.hom) = Over.map V.hom)
-    (hne : Nonempty (Space.points B V.left.1 V.left.2
+    (hne : Nonempty (Space.points B V.left.obj V.left.property
       (TwoFibreProductOver.RelativeDiagonalFibre.relVertHomPresheaf
         𝒴.val.isFiberedInGroupoids 𝒳.val.isFiberedInGroupoids hY f.hom.hom.w))) :
     Nonempty ((TwoFibreProductOver.RelativeDiagonalFibre.relVertHomPresheaf
       𝒴.val.isFiberedInGroupoids 𝒳.val.isFiberedInGroupoids hY f.hom.hom.w).obj
-        (Opposite.op (Over.mk (𝟙 (B.obj V.left.2))))) := by
+        (Opposite.op (Over.mk (𝟙 (B.obj V.left.property))))) := by
   obtain ⟨G, hG, ⟨eG⟩⟩ := isAlgebraicSpace_relVertHomPresheaf_of_isAlgebraicStack.{u, u, u + 1}
-    B S hS 𝒳.val 𝒴.val f.hom 𝒳.2 𝒴.2 V Y hY
-  exact Space.nonempty_obj_base_of_nonempty_points B V.left.1 V.left.2 k e _
-    (isAlgebraicSpace_of_iso B V.left.1 V.left.2
+    B S hS 𝒳.val 𝒴.val f.hom 𝒳.property 𝒴.property V Y hY
+  exact Space.nonempty_obj_base_of_nonempty_points B V.left.obj V.left.property k e _
+    (isAlgebraicSpace_of_iso B V.left.obj V.left.property
       (((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso eG) hG)
     (isLocallyOfFiniteType_relVertHomPresheaf_of_isAlgebraicStack B S hS 𝒳.val 𝒴.val f.hom
-      𝒳.2 𝒴.2 V Y hY) hne
+      𝒳.property 𝒴.property V Y hY) hne
 
 /-- **Stacks 0CPN, the implication (2) `⟹` (3).** A 1-morphism `f : 𝒳 ⟶ 𝒴` of algebraic stacks
 over `S` whose relative diagonal `Δ_f : 𝒳 ⟶ 𝒳 ×_𝒴 𝒳` is surjective lifts 2-arrows at geometric
@@ -288,17 +288,18 @@ theorem liftsTwoArrowsAtGeometricPoints_of_isSurjective_relativeDiagonal (f : �
     TwoFibreProductOver.RelativeDiagonalFibre.exists_nonempty_relVertHom_of_hom
       𝒳.val.isFiberedInGroupoids 𝒴.val.isFiberedInGroupoids hY f.hom.hom.w r.obj (w ≫ ξ.inv)
       (TwoFibreProductOver.exists_map_eq_iso_of_hom_to_diagonal hp hq f.hom.hom.w hu)
-  have hane : Nonempty ((BigFppfOver.toScheme B V.left.1 V.left.2).obj a) := by
-    rw [show (BigFppfOver.toScheme B V.left.1 V.left.2).obj a = B.inclusion.obj a.left from rfl,
+  have hane : Nonempty ((BigFppfOver.toScheme B V.left.obj V.left.property).obj a) := by
+    rw [show (BigFppfOver.toScheme B V.left.obj V.left.property).obj a =
+        B.inclusion.obj a.left from rfl,
       ha, show r.obj.base = r.base from r.over]
     exact ⟨r.isSpec.inv.base (Classical.arbitrary (Spec (CommRingCat.of r.carrier)))⟩
   -- It is nonempty, so it has a `k`-point: a section over the base object of the slice site.
   obtain ⟨m₀⟩ := nonempty_relVertHomPresheaf_obj_base_of_nonempty_points B S hS f k V e Y hY
-    (Space.nonempty_points_of_section B V.left.1 V.left.2 _ a hane m)
+    (Space.nonempty_points_of_section B V.left.obj V.left.property _ a hane m)
   -- Unwinding, that section is the 2-arrow.
   obtain ⟨α, hα⟩ := TwoFibreProductOver.exists_map_eq_iso_of_hom hp hq f.hom.hom.w ξ.inv
     ((TwoFibreProductOver.RelativeDiagonalFibre.nonempty_relVertHom_iff
-      𝒳.val.isFiberedInGroupoids hY f.hom.hom.w (Over.mk (𝟙 V.left))).1 ⟨m₀⟩)
+      hY f.hom.hom.w (Over.mk (𝟙 V.left))).1 ⟨m₀⟩)
   exact ⟨α, TwoFibreProductOver.isHomLift_id_of_map_eq_iso f.hom.hom.w Q α hα, hα⟩
 
 /-- **Stacks 0CPN, parts (1) and (3).** A 1-morphism of algebraic stacks over `S` is universally

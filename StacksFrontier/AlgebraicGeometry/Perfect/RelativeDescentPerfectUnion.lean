@@ -90,19 +90,19 @@ variable (K L M : DerivedCategory (SheafOfModules.{u}
   (structureSheafRing (D.schemeAt i).toRingedSpace)))
 
 /-- The comparison maps out of the stages `k ≥ i` are compatible with the transition maps. -/
-theorem homComparisonAt_homTransitionAt {k l : (D.reindex i).LaterIndex} (h : k.1 ≤ l.1)
+theorem homComparisonAt_homTransitionAt {k l : (D.reindex i).LaterIndex} (h : k.val ≤ l.val)
     (φ : (derivedPullback (D.reindexTransition i k).toLRSHom.toShHom).obj K ⟶
       (derivedPullback (D.reindexTransition i k).toLRSHom.toShHom).obj L) :
     D.homComparisonAt i K L l (D.homTransitionAt i K L h φ) = D.homComparisonAt i K L k φ :=
   Stacks.DerivedPullback.schemeFactorHom_comp (D.projection (D.reindexLater i l))
     (D.transition (i := D.reindexLater i k) (j := D.reindexLater i l) h)
     (D.reindexTransition i k) (D.reindexTransition i l) (D.projection (D.reindexLater i k))
-    (D.projection i) (D.transition_comp_transition k.2 h) (D.projection_comp_transition h)
-    (D.projection_comp_transition k.2) (D.projection_comp_transition l.2) K L φ
+    (D.projection i) (D.transition_comp_transition k.property h) (D.projection_comp_transition h)
+    (D.projection_comp_transition k.property) (D.projection_comp_transition l.property) K L φ
 
 /-- The transition maps of the stages `k ≥ i` compose. -/
-theorem homTransitionAt_homTransitionAt {k l m : (D.reindex i).LaterIndex} (h : k.1 ≤ l.1)
-    (h' : l.1 ≤ m.1)
+theorem homTransitionAt_homTransitionAt {k l m : (D.reindex i).LaterIndex} (h : k.val ≤ l.val)
+    (h' : l.val ≤ m.val)
     (φ : (derivedPullback (D.reindexTransition i k).toLRSHom.toShHom).obj K ⟶
       (derivedPullback (D.reindexTransition i k).toLRSHom.toShHom).obj L) :
     D.homTransitionAt i K L h' (D.homTransitionAt i K L h φ) =
@@ -112,12 +112,12 @@ theorem homTransitionAt_homTransitionAt {k l m : (D.reindex i).LaterIndex} (h : 
     (D.transition (i := D.reindexLater i k) (j := D.reindexLater i l) h)
     (D.reindexTransition i k) (D.reindexTransition i l)
     (D.transition (i := D.reindexLater i k) (j := D.reindexLater i m) (h.trans h'))
-    (D.reindexTransition i m) (D.transition_comp_transition k.2 h)
-    (D.transition_comp_transition h h') (D.transition_comp_transition k.2 (h.trans h'))
-    (D.transition_comp_transition l.2 h') K L φ
+    (D.reindexTransition i m) (D.transition_comp_transition k.property h)
+    (D.transition_comp_transition h h') (D.transition_comp_transition k.property (h.trans h'))
+    (D.transition_comp_transition l.property h') K L φ
 
 /-- The transition maps of the stages `k ≥ i` are compatible with composition. -/
-theorem homTransitionAt_comp {k l : (D.reindex i).LaterIndex} (h : k.1 ≤ l.1)
+theorem homTransitionAt_comp {k l : (D.reindex i).LaterIndex} (h : k.val ≤ l.val)
     (φ : (derivedPullback (D.reindexTransition i k).toLRSHom.toShHom).obj K ⟶
       (derivedPullback (D.reindexTransition i k).toLRSHom.toShHom).obj L)
     (ψ : (derivedPullback (D.reindexTransition i k).toLRSHom.toShHom).obj L ⟶
@@ -137,7 +137,7 @@ theorem homComparisonAt_comp (k : (D.reindex i).LaterIndex)
   Stacks.DerivedPullback.schemeFactorHom_comp_comp _ _ _ _ K L M φ ψ
 
 /-- The transition maps of the stages `k ≥ i` send identities to identities. -/
-theorem homTransitionAt_id {k l : (D.reindex i).LaterIndex} (h : k.1 ≤ l.1) :
+theorem homTransitionAt_id {k l : (D.reindex i).LaterIndex} (h : k.val ≤ l.val) :
     D.homTransitionAt i K K h (𝟙 _) = 𝟙 _ :=
   Stacks.DerivedPullback.schemeFactorHom_id_obj _ _ _ _ K
 
@@ -150,9 +150,9 @@ end At
 
 /-- Two stages of the reindexed situation have a common later stage. -/
 theorem exists_reindex_ge_ge (k l : (D.reindex i).LaterIndex) :
-    ∃ m : (D.reindex i).LaterIndex, k.1 ≤ m.1 ∧ l.1 ≤ m.1 := by
-  obtain ⟨m, hkm, hlm⟩ := directed_of (· ≤ ·) k.1 l.1
-  exact ⟨⟨m, k.2.trans hkm⟩, hkm, hlm⟩
+    ∃ m : (D.reindex i).LaterIndex, k.val ≤ m.val ∧ l.val ≤ m.val := by
+  obtain ⟨m, hkm, hlm⟩ := directed_of (· ≤ ·) k.val l.val
+  exact ⟨⟨m, k.property.trans hkm⟩, hkm, hlm⟩
 
 variable {i} {K L : DerivedCategory (SheafOfModules.{u}
   (structureSheafRing (D.schemeAt i).toRingedSpace))}
@@ -166,8 +166,8 @@ theorem exists_comp_eq_id_homTransitionAt (hKK : D.HomDescentAt i K K)
     (ψ : (derivedPullback (D.reindexTransition i k).toLRSHom.toShHom).obj L ⟶
       (derivedPullback (D.reindexTransition i k).toLRSHom.toShHom).obj K)
     (h : D.homComparisonAt i K L k φ ≫ D.homComparisonAt i L K k ψ = 𝟙 _) :
-    ∃ (l : (D.reindex i).LaterIndex) (hkl : k.1 ≤ l.1),
-      ∀ (m : (D.reindex i).LaterIndex) (hlm : l.1 ≤ m.1),
+    ∃ (l : (D.reindex i).LaterIndex) (hkl : k.val ≤ l.val),
+      ∀ (m : (D.reindex i).LaterIndex) (hlm : l.val ≤ m.val),
         D.homTransitionAt i K L (hkl.trans hlm) φ ≫ D.homTransitionAt i L K (hkl.trans hlm) ψ =
           𝟙 _ := by
   have e : D.homComparisonAt i K K k (φ ≫ ψ) = D.homComparisonAt i K K k (𝟙 _) :=
@@ -400,11 +400,11 @@ theorem homComparisonAt_eq_iff (i : D.LaterIndex)
     D.homComparisonAt i K L k c = ψ ↔
       (factorIso (D.projection (D.reindexLater i k)).toLRSHom.toShHom
           (D.reindexTransition i k).toLRSHom.toShHom (D.projection i).toLRSHom.toShHom
-          (toShHom_comp_eq (D.projection_comp_transition k.2))).inv.app K ≫
+          (toShHom_comp_eq (D.projection_comp_transition k.property))).inv.app K ≫
         (derivedPullback (D.projection (D.reindexLater i k)).toLRSHom.toShHom).map c ≫
         (factorIso (D.projection (D.reindexLater i k)).toLRSHom.toShHom
           (D.reindexTransition i k).toLRSHom.toShHom (D.projection i).toLRSHom.toShHom
-          (toShHom_comp_eq (D.projection_comp_transition k.2))).hom.app L = ψ :=
+          (toShHom_comp_eq (D.projection_comp_transition k.property))).hom.app L = ψ :=
   Iff.rfl
 
 variable (A B : D.X₀.left.Opens) (hA : IsCompact (A : Set D.X₀.left))
@@ -454,15 +454,17 @@ theorem exists_isPerfectAt_iso_of_cover (hAB : A ⊔ B = ⊤)
       ((D.restrict (A ⊓ B) hC).reindexLater i k)).toLRSHom.toShHom :=
     (inferInstance : IsOpenImmersion (D.restrictToAmbient B hB _))
   have t' := exists_glueing_derivedRestrict_iso_of_homCongr _ _ _
-    (toShHom_comp_eq ((D.restrict (A ⊓ B) hC).projection_comp_transition k.2)) _ _ _ _ _ _
-    (toShHom_comp_eq ((D.restrict A hA).projection_comp_transition k.2))
-    (toShHom_comp_eq_comp (D.restrictToLarger_transition A hA (A ⊓ B) hC inf_le_left k.2).symm)
+    (toShHom_comp_eq ((D.restrict (A ⊓ B) hC).projection_comp_transition k.property)) _ _ _ _ _ _
+    (toShHom_comp_eq ((D.restrict A hA).projection_comp_transition k.property))
+    (toShHom_comp_eq_comp
+        (D.restrictToLarger_transition A hA (A ⊓ B) hC inf_le_left k.property).symm)
     (toShHom_comp_eq_comp (D.restrictToLarger_projection A hA (A ⊓ B) hC inf_le_left
       ((D.restrict (A ⊓ B) hC).reindexLater i k)))
     (toShHom_comp_eq_comp (D.restrictToLarger_projection A hA (A ⊓ B) hC inf_le_left i))
     _ _ _ _ _ _
-    (toShHom_comp_eq ((D.restrict B hB).projection_comp_transition k.2))
-    (toShHom_comp_eq_comp (D.restrictToLarger_transition B hB (A ⊓ B) hC inf_le_right k.2).symm)
+    (toShHom_comp_eq ((D.restrict B hB).projection_comp_transition k.property))
+    (toShHom_comp_eq_comp
+        (D.restrictToLarger_transition B hB (A ⊓ B) hC inf_le_right k.property).symm)
     (toShHom_comp_eq_comp (D.restrictToLarger_projection B hB (A ⊓ B) hC inf_le_right
       ((D.restrict (A ⊓ B) hC).reindexLater i k)))
     (toShHom_comp_eq_comp (D.restrictToLarger_projection B hB (A ⊓ B) hC inf_le_right i))
@@ -479,9 +481,9 @@ theorem exists_isPerfectAt_iso_of_cover (hAB : A ⊔ B = ⊤)
   refine ⟨(D.restrict (A ⊓ B) hC).reindexLater i k, G,
     D.isPerfectAt_of_cover A B hA hB hAB _ G ?_ ?_, hG⟩
   · exact Scheme.Hom.isPerfectRelativeTo_canonical_of_iso _ f.symm
-      ((D.restrict A hA).isPerfectRelativeTo_transition k.2 FA hFA)
+      ((D.restrict A hA).isPerfectRelativeTo_transition k.property FA hFA)
   · exact Scheme.Hom.isPerfectRelativeTo_canonical_of_iso _ g.symm
-      ((D.restrict B hB).isPerfectRelativeTo_transition k.2 FB hFB)
+      ((D.restrict B hB).isPerfectRelativeTo_transition k.property FB hFB)
 
 /-- **The union step of the essential-surjectivity half of Stacks 0DI8, for a cover by two
 opens.** Let `A` and `B` be quasi-compact opens covering `X₀`. If every object of `D(𝒪_X)`

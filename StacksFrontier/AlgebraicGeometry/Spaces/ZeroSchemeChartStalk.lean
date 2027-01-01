@@ -69,19 +69,19 @@ the image of the ideal under the germ map
 
 It is the form in which `Stacks.Chow.ord_eq_componentMultiplicity` consumes a local equation. -/
 theorem stalk_chartKer_zeroScheme_eq_span_germ (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : L.sections) (U : SmallEtale B S hS X.1) [IsAffine (chartScheme U)]
+    (s : L.sections) (U : SmallEtale B S hS X.obj) [IsAffine (chartScheme U)]
     (t : ToType (L.val.obj (op U)))
     (l₀ : Module.Dual ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj (op U))
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj (op U))
       (L.val.obj (op U)))
     (hb : ∀ x, l₀ x • t = x) (v : chartScheme U) :
     AlgebraicGeometry.IdealSheafData.stalk
         (chartKer B S hS X (zeroScheme B S hS X L s) U.obj.hom) v =
       Ideal.span {((chartScheme U).presheaf.germ ⊤ v trivial).hom (l₀ (s.eval (op U)))} := by
-  have hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U) :=
+  have hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U) :=
     inferInstanceAs (IsAffine (chartScheme U))
   have hker : chartKer B S hS X (zeroScheme B S hS X L s) U.obj.hom =
       Scheme.IdealSheafData.ofIdealTop

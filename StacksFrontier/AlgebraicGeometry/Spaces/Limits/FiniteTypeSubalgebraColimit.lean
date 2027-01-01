@@ -27,6 +27,9 @@ it is the directed colimit of its finite quasi-coherent subalgebras.
 * [Stacks Project, Tag 082C](https://stacks.math.columbia.edu/tag/082C)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -41,12 +44,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 finite presentation is the colimit of the cocone of its finite type quasi-coherent
 subalgebras. -/
 theorem nonempty_isColimit_finiteTypeSubalgebraCocone_of_presentation
-    (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
+    (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property)
     (hA : A.IsQuasicoherent) {K : Type u} [SmallCategory K] [IsFiltered K]
-    {D : K ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {D : K ⥤ Modules.{u, u} B S hS Y.obj Y.property}
     (φ : D ⟶ (Functor.const K).obj (AlgebraSheaf.underlyingModule A))
     (hfp : ∀ k, (D.obj k).IsFinitePresentation) (hc : IsColimit (Cocone.mk _ φ)) :
-    Nonempty (IsColimit (finiteTypeSubalgebraCocone B S hS Y.1 Y.2 A)) := by
+    Nonempty (IsColimit (finiteTypeSubalgebraCocone B S hS Y.obj Y.property A)) := by
   have := isFiltered_finiteTypeSubalgebra Y A hA
   refine AlgebraSheaf.nonempty_isColimit_of_affineChartSections_of_injective _
     (fun U _ C => AlgebraSheaf.injective_subobject_arrow_app C.obj (.op U)) fun U hU x => ?_
@@ -77,16 +80,17 @@ theorem nonempty_isColimit_finiteTypeSubalgebraCocone_of_presentation
 modules of finite presentation is the directed colimit of its finite quasi-coherent subalgebras:
 these form a filtered category, and their cocone is a colimit. -/
 theorem isFiltered_and_nonempty_isColimit_finiteSubalgebraCocone_of_presentation
-    (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
+    (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property)
     (hA : A.IsQuasicoherent) (hint : A.IsIntegral) {K : Type u} [SmallCategory K]
-    [IsFiltered K] {D : K ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    [IsFiltered K] {D : K ⥤ Modules.{u, u} B S hS Y.obj Y.property}
     (φ : D ⟶ (Functor.const K).obj (AlgebraSheaf.underlyingModule A))
     (hfp : ∀ k, (D.obj k).IsFinitePresentation) (hc : IsColimit (Cocone.mk _ φ)) :
-    IsFiltered (FiniteSubalgebra B S hS Y.1 Y.2 A) ∧
-      Nonempty (IsColimit (finiteSubalgebraCocone B S hS Y.1 Y.2 A)) :=
-  ⟨isFiltered_finiteSubalgebra_of_isFiltered_finiteTypeSubalgebra' B S hS Y.1 Y.2 A hint
+    IsFiltered (FiniteSubalgebra B S hS Y.obj Y.property A) ∧
+      Nonempty (IsColimit (finiteSubalgebraCocone B S hS Y.obj Y.property A)) :=
+  ⟨isFiltered_finiteSubalgebra_of_isFiltered_finiteTypeSubalgebra' B S hS Y.obj Y.property A hint
       (isFiltered_finiteTypeSubalgebra Y A hA),
-    isColimit_finiteSubalgebraCocone_of_isColimit_finiteTypeSubalgebraCocone' B S hS Y.1 Y.2 A
+    isColimit_finiteSubalgebraCocone_of_isColimit_finiteTypeSubalgebraCocone' B S hS Y.obj
+        Y.property A
       hint (nonempty_isColimit_finiteTypeSubalgebraCocone_of_presentation B S hS Y A hA φ hfp hc)⟩
 
 end AlgebraicGeometry.Space

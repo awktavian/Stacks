@@ -95,8 +95,8 @@ tensor analogue of `chartSourceIso` is needed. `comparison_tensor` is not used a
 the structural compatibilities actually used are
 `Stacks.AlgebraicGeometry.TwistMultTransport.comparison_pullbackComp_hom`,
 `Stacks.AlgebraicGeometry.TwistMultCompat.comparison_tensorSheafMap_nat` and
-`Stacks.AlgebraicGeometry.TwistMultTransport.pullbackCongr_rfl_hom_app`, all already available at the
-scheme spelling, and no tensor analogue of `chartSourceIso` exists or is wanted — the tensor
+`Stacks.AlgebraicGeometry.TwistMultTransport.pullbackCongr_rfl_hom_app`, all already available at
+the scheme spelling, and no tensor analogue of `chartSourceIso` exists or is wanted — the tensor
 products are moved by the *generic* lemmas of `TwistMulLeg`, where the chart isomorphisms do not
 occur.
 
@@ -142,8 +142,6 @@ namespace Stacks.AlgebraicGeometry.Tag07ZGTwist
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}}
 
@@ -240,11 +238,9 @@ public def IsMultiplicativeOnSections (m n : ℤ) : Prop :=
           (((GluedTwistAlgebra.twistDataOfGradedAlgebra A).algebra.mul m n).app (op V) s t)) =
       Hom.app (pullbackRelativeTwistMul B ψ.relativeMapDomain.ι m n).val
           (op (relativeMapHom ψ ⁻¹ᵁ V))
-        (Hom.app ((PresheafOfModules.sheafificationAdjunction
-            (R := Stacks.RingedSpace.structureRingSheaf
-            (ψ.relativeMapDomain.toScheme.toRingedSpace))
-            (𝟙 (Stacks.RingedSpace.structureRingSheaf
-            (ψ.relativeMapDomain.toScheme.toRingedSpace)).obj)).unit.app
+        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+            ⟨(ψ.relativeMapDomain.toScheme.toRingedSpace).presheaf,
+             (ψ.relativeMapDomain.toScheme.toRingedSpace).IsSheaf⟩).unit.app
             (PresheafOfModules.tensorObj
             (O := (ψ.relativeMapDomain.toScheme.toRingedSpace).presheaf)
             (((Scheme.Modules.pullback ψ.relativeMapDomain.ι).obj (relativeTwist B m))).val
@@ -269,10 +265,9 @@ public theorem relativeTwistMap_mul_lhs_pullbackUnit (m n : ℤ) (V : (relativeP
               ⟨(((relativeProj A).scheme.toRingedSpace)).presheaf,
               (((relativeProj A).scheme.toRingedSpace)).IsSheaf⟩))).obj
             (relativeTwist A m, relativeTwist A n)) (op V)
-          (Hom.app ((PresheafOfModules.sheafificationAdjunction
-              (R := Stacks.RingedSpace.structureRingSheaf ((relativeProj A).scheme.toRingedSpace))
-              (𝟙 (Stacks.RingedSpace.structureRingSheaf
-              ((relativeProj A).scheme.toRingedSpace)).obj)).unit.app
+          (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+            ⟨((relativeProj A).scheme.toRingedSpace).presheaf,
+             ((relativeProj A).scheme.toRingedSpace).IsSheaf⟩).unit.app
               (PresheafOfModules.tensorObj (O := ((relativeProj A).scheme.toRingedSpace).presheaf)
               ((relativeTwist A m)).val ((relativeTwist A n)).val)) (op V) (s ⊗ₜ t))) =
       Hom.app (relativeTwistMap ψ (m + n)).val (op (relativeMapHom ψ ⁻¹ᵁ V))
@@ -281,10 +276,9 @@ public theorem relativeTwistMap_mul_lhs_pullbackUnit (m n : ℤ) (V : (relativeP
   Eq.trans
     (congrArg (Hom.app (relativeTwistMap ψ (m + n)).val (op (relativeMapHom ψ ⁻¹ᵁ V)))
       (pullbackUnit_naturality (relativeMapHom ψ).toLRSHom.toShHom (relativeTwistMul A m n)
-        (op V) (Hom.app ((PresheafOfModules.sheafificationAdjunction
-            (R := Stacks.RingedSpace.structureRingSheaf ((relativeProj A).scheme.toRingedSpace))
-            (𝟙 (Stacks.RingedSpace.structureRingSheaf
-            ((relativeProj A).scheme.toRingedSpace)).obj)).unit.app
+        (op V) (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+            ⟨((relativeProj A).scheme.toRingedSpace).presheaf,
+             ((relativeProj A).scheme.toRingedSpace).IsSheaf⟩).unit.app
             (PresheafOfModules.tensorObj (O := ((relativeProj A).scheme.toRingedSpace).presheaf)
             ((relativeTwist A m)).val ((relativeTwist A n)).val)) (op V) (s ⊗ₜ t))))
     (congrArg (fun z => Hom.app (relativeTwistMap ψ (m + n)).val
@@ -313,19 +307,16 @@ public theorem relativeTwistMap_mul_rhs_pullbackUnit (m n : ℤ) (V : (relativeP
               ⟨(((relativeProj A).scheme.toRingedSpace)).presheaf,
               (((relativeProj A).scheme.toRingedSpace)).IsSheaf⟩))).obj
             (relativeTwist A m, relativeTwist A n)) (op V)
-          (Hom.app ((PresheafOfModules.sheafificationAdjunction
-              (R := Stacks.RingedSpace.structureRingSheaf ((relativeProj A).scheme.toRingedSpace))
-              (𝟙 (Stacks.RingedSpace.structureRingSheaf
-              ((relativeProj A).scheme.toRingedSpace)).obj)).unit.app
+          (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+            ⟨((relativeProj A).scheme.toRingedSpace).presheaf,
+             ((relativeProj A).scheme.toRingedSpace).IsSheaf⟩).unit.app
               (PresheafOfModules.tensorObj (O := ((relativeProj A).scheme.toRingedSpace).presheaf)
               ((relativeTwist A m)).val ((relativeTwist A n)).val)) (op V) (s ⊗ₜ t))) =
       Hom.app (pullbackRelativeTwistMul B ψ.relativeMapDomain.ι m n).val
           (op (relativeMapHom ψ ⁻¹ᵁ V))
-        (Hom.app ((PresheafOfModules.sheafificationAdjunction
-            (R := Stacks.RingedSpace.structureRingSheaf
-            (ψ.relativeMapDomain.toScheme.toRingedSpace))
-            (𝟙 (Stacks.RingedSpace.structureRingSheaf
-            (ψ.relativeMapDomain.toScheme.toRingedSpace)).obj)).unit.app
+        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+            ⟨(ψ.relativeMapDomain.toScheme.toRingedSpace).presheaf,
+             (ψ.relativeMapDomain.toScheme.toRingedSpace).IsSheaf⟩).unit.app
             (PresheafOfModules.tensorObj
             (O := (ψ.relativeMapDomain.toScheme.toRingedSpace).presheaf)
             (((Scheme.Modules.pullback ψ.relativeMapDomain.ι).obj (relativeTwist B m))).val
@@ -368,9 +359,9 @@ public theorem relativeTwistMap_mul_of_sections (m n : ℤ) (h : IsMultiplicativ
           ((ψ.relativeMapDomain.toScheme.toRingedSpace)).IsSheaf⟩)).map
           (((relativeTwistMap ψ m), (relativeTwistMap ψ n)) : (_, _) ⟶ (_, _))) ≫
         pullbackRelativeTwistMul B ψ.relativeMapDomain.ι m n := by
-  refine (cancel_epi ((Stacks.PullbackTensorIso.pullbackTensorIso
-    (relativeMapHom ψ).toLRSHom.toShHom).hom.app
-      (relativeTwist A m, relativeTwist A n))).mp ?_
+  refine (Iso.cancel_iso_hom_left ((Stacks.PullbackTensorIso.pullbackTensorIso
+    (relativeMapHom ψ).toLRSHom.toShHom).app
+      (relativeTwist A m, relativeTwist A n)) _ _).mp ?_
   refine Eq.trans (Eq.trans (Category.assoc _ _ _).symm
     (congrArg (fun k => k ≫ relativeTwistMap ψ (m + n))
       (comparison_comp_pullbackRelativeTwistMul A (relativeMapHom ψ) m n))) ?_

@@ -91,14 +91,14 @@ variable (hT : IsTerminal (B.obj hS))
 
 /-- The base of a polarized family in the fibre over `V` is `V`. -/
 public theorem base_eq_of_fiber {V : BigFppfOver B S hS}
-    (x : (polarizedSliceProjection B hS hT).Fiber V) : x.1.base = V.left :=
-  congrArg Comma.left x.2
+    (x : (polarizedSliceProjection B hS hT).Fiber V) : x.val.base = V.left :=
+  congrArg Comma.left x.property
 
 /-- The structure morphism `X ⟶ V` of a polarized family in the fibre over `V`. -/
 public abbrev fiberStructure {V : BigFppfOver B S hS}
     (x : (polarizedSliceProjection B hS hT).Fiber V) :
-    x.1.total ⟶ B.inclusion.obj V.left :=
-  x.1.toBase ≫ eqToHom (congrArg B.inclusion.obj (base_eq_of_fiber hT x))
+    x.val.total ⟶ B.inclusion.obj V.left :=
+  x.val.toBase ≫ eqToHom (congrArg B.inclusion.obj (base_eq_of_fiber hT x))
 
 /-- Transport of a cartesian square of structure morphisms along equalities of the bases. -/
 private theorem isPullback_transport {X X' : Scheme.{u}} {Y Y' Z Z' : B.Schemes}
@@ -114,14 +114,14 @@ private theorem isPullback_transport {X X' : Scheme.{u}} {Y Y' Z Z' : B.Schemes}
 morphisms over `g`. -/
 public theorem isPullback_fiberStructure {V W : BigFppfOver B S hS} (g : V ⟶ W)
     (x : (polarizedSliceProjection B hS hT).Fiber V)
-    (x' : (polarizedSliceProjection B hS hT).Fiber W) (φ : x.1 ⟶ x'.1)
+    (x' : (polarizedSliceProjection B hS hT).Fiber W) (φ : x.val ⟶ x'.val)
     (hφ : (polarizedSliceProjection B hS hT).IsHomLift g φ) :
     IsPullback φ.totalMap (fiberStructure hT x) (fiberStructure hT x')
       (B.inclusion.map g.left) := by
   have h₁ : (polarizedProjection B).IsHomLift g.left φ :=
     isHomLift_left_of_sliceAtTerminal (polarizedProjection B) hT g φ hφ
   have hfac := IsHomLift.fac' (polarizedProjection B) g.left φ
-  exact isPullback_transport φ.totalMap x.1.toBase x'.1.toBase φ.baseMap φ.cartesian
+  exact isPullback_transport φ.totalMap x.val.toBase x'.val.toBase φ.baseMap φ.cartesian
     (base_eq_of_fiber hT x) (base_eq_of_fiber hT x') g.left hfac
 
 /-- **The flat deformation underlying a polarized lift.** A morphism `x ⟶ x'` of polarized
@@ -129,13 +129,13 @@ families lying over `Spec A ⟶ Spec A'` makes the total space of `x'` a flat de
 structure morphism of `x` over the thickening `Spec A ⊂ Spec A'`. -/
 public def flatDeformationOfIsHomLift (P : AffineObject B S hS (polarizedSliceProjection B hS hT))
     (t : DeformationSituation B S hS P.alg)
-    (x' : (polarizedSliceProjection B hS hT).Fiber t.top.over) (φ : P.obj.1 ⟶ x'.1)
+    (x' : (polarizedSliceProjection B hS hT).Fiber t.top.over) (φ : P.obj.val ⟶ x'.val)
     (hφ : (polarizedSliceProjection B hS hT).IsHomLift t.hom.specMap φ) :
     Stacks.Thickenings.FlatDeformation (specThickening t) (fiberStructure hT P.obj) where
-  X' := x'.1.total
+  X' := x'.val.total
   f' := fiberStructure hT x'
   flat := by
-    have := x'.1.flat
+    have := x'.val.flat
     infer_instance
   i := φ.totalMap
   isPullback := isPullback_fiberStructure hT t.hom.specMap P.obj x' φ hφ

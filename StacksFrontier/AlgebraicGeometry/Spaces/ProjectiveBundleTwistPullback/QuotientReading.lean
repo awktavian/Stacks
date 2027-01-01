@@ -86,7 +86,7 @@ section Generic
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) (hE : E.IsQuasicoherentOnSite)
+  (E : Modules.{u, u} B S hS X.obj X.property) (hE : E.IsQuasicoherentOnSite)
 
 /-- **The reading of a quotient is preserved by inverse images along a morphism of the site.**
 Let `q : N ⟶ L` on `T` read as `univ` through `ρ : T ⟶ Y`, and let `k : T' ⟶ T` sit in a

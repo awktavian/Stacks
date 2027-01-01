@@ -40,11 +40,11 @@ namespace Stacks.Thickenings.FlatDeformation
 variable {X S S' : Scheme.{u}}
 
 /-- The ringed topos `(X_Zar, 𝒪_X)`. -/
-abbrev sourceTopos (X : Scheme.{u}) : RingedTopos.{u, u, u} :=
+abbrev sourceTopos (X : Scheme.{u}) : RingedSite.{u, u, u} :=
   ⟨X.Opens, Opens.grothendieckTopology X, X.sheaf⟩
 
 /-- The reduced base `(X_Zar, f⁻¹𝒪_S)`. -/
-abbrev reducedBase (f : X ⟶ S) : RingedTopos.{u, u, u} :=
+abbrev reducedBase (f : X ⟶ S) : RingedSite.{u, u, u} :=
   ⟨X.Opens, Opens.grothendieckTopology X,
     Stacks.Sheaves.RingedSpaceDifferentials.inverseImageSheaf f.toLRSHom.toShHom⟩
 
@@ -284,7 +284,7 @@ theorem smul_idealKernel_eq_zero (U : X.Opensᵒᵖ)
     (b : (Stacks.SheafOfModules.Tensor.ringSheaf (rebuilt f (thickenedBaseRing t f))).obj.obj U)
     (hb : b ∈ RingHom.ker ((rebuiltReductionRing t f).hom.app U).hom)
     (m : (idealKernel t f).val.obj U) : b • m = 0 :=
-  Subtype.ext (mul_eq_zero_of_rebuiltReduction t f hst U b m.1 hb m.2)
+  Subtype.ext (mul_eq_zero_of_rebuiltReduction t f hst U b m.val hb m.property)
 
 /-- **The ideal of the thickened base, as a module over the reduced base.** -/
 abbrev ideal :
@@ -302,7 +302,7 @@ abbrev idealInclusion :
 
 /-- On sections, `idealInclusion` is the inclusion of the kernel. -/
 theorem idealInclusion_app (U : X.Opensᵒᵖ) (a : (ideal t f hst).val.obj U) :
-    (idealInclusion t f hst).val.app U a = (show (idealKernel t f).val.obj U from a).1 :=
+    (idealInclusion t f hst).val.app U a = (show (idealKernel t f).val.obj U from a).val :=
   rfl
 
 /-- The module `f^*𝒞_{S/S'}` of the deformation problem. -/
@@ -332,7 +332,7 @@ def problem (c : ideal t f hst ⟶ (SheafOfModules.restrictScalars
   G := conormalModule t f
   idealInclusion := idealInclusion t f hst
   c := c
-  idealZero U a := (show (idealKernel t f).val.obj U from a).2
+  idealZero U a := (show (idealKernel t f).val.obj U from a).property
   idealUniversal U a ha := ⟨⟨a, ha⟩, rfl, fun y hy => Subtype.ext hy⟩
 
 end Problem

@@ -219,7 +219,7 @@ noncomputable def jpShriekFreeYonedaIso (W : Opens (Usp U)) :
 /-- The image in `X` of an open subset of `U` is contained in `U`. -/
 lemma imF_le (W : Opens (Usp U)) : (TopCat.Presheaf.imF U).obj W ≤ U := by
   rintro x ⟨y, _, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- An open of `X` not contained in `U` is not contained in the image of any open of `U`. -/
 lemma not_le_imF {V : Opens X} (hV : ¬ V ≤ U) (W : Opens (Usp U)) :
@@ -268,7 +268,7 @@ lemma isZero_jpShriek_freeYonedaCoproduct (N : PresheafOfModules.{u} (resRing U 
     {V : Opens X} (hV : ¬ V ≤ U) :
     IsZero (((jpShriek U O).obj N.freeYonedaCoproduct).obj (op V)) :=
   isZero_jpShriek_pt_of_isColimit U O (colimit.isColimit _) fun m =>
-    isZero_jpShriek_freeYoneda_obj U O m.as.1.unop hV
+    isZero_jpShriek_freeYoneda_obj U O m.as.obj.unop hV
 
 /-- **`j_{p!}M` has no sections over an open not contained in `U`.** Every presheaf of modules is
 a cokernel of a morphism between coproducts of free Yoneda presheaves, and `j_{p!}` preserves
@@ -289,7 +289,7 @@ point is contained in `U`, so the filtered colimit computing the stalk is a coli
 lemma isZero_stalk_jpShriek (M : PresheafOfModules.{u} (resRing U O).obj) (x : X) (hx : x ∉ U) :
     IsZero (TopCat.Presheaf.stalk (X := X) ((jpShriek U O).obj M).presheaf x) := by
   refine Limits.IsColimit.isZero_pt (Limits.colimit.isColimit _) (Functor.isZero _ fun V => ?_)
-  exact isZero_jpShriek_presheaf_obj U O M fun hle => hx (hle V.unop.2)
+  exact isZero_jpShriek_presheaf_obj U O M fun hle => hx (hle V.unop.property)
 
 /-- The abelian sheaf underlying `j_! F` is the sheafification of the abelian presheaf
 underlying `j_{p!}F`. -/

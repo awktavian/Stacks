@@ -66,6 +66,11 @@ uniqueness of right adjoints.
 * [Stacks Project, Tag 0EZF](https://stacks.math.columbia.edu/tag/0EZF)
 -/
 
+/- The coefficients of this file sit at `max (u + 1) v`, above the universes of the sites, where
+Mathlib's plus construction does not reach: sheafification there is
+`Stacks.SheafOfModules.coefficientSheafification`, installed as a local instance. -/
+attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

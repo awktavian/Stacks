@@ -128,7 +128,7 @@ private lemma finite_support_mem_finiteSupportIdeal {ι : Type*} (K : ι → Typ
     x ∈ finiteSupportIdeal K := by
   classical
   let s := hx.toFinset
-  let y : Π₀ i, K i := DFinsupp.mk s (fun i : (↑s : Set ι) => x i.1)
+  let y : Π₀ i, K i := DFinsupp.mk s (fun i : (↑s : Set ι) => x i.val)
   refine ⟨y, ?_⟩
   ext i
   by_cases hi : i ∈ s
@@ -258,16 +258,16 @@ lemma closure_iUnion_range_residuePairMap_meets_diagonal (_hp : Function.Injecti
   obtain ⟨hL⟩ := exists_common_field_over_finset k K s
   let : Field hL.carrier := hL.fieldInst
   let : Algebra k hL.carrier := hL.algebraInst
-  let nfun : Fin (r + 1) → ℕ+ := fun i => (e.symm i).1
+  let nfun : Fin (r + 1) → ℕ+ := fun i => (e.symm i).val
   let en (i : Fin (r + 1)) : K (nfun i) →ₐ[k] hL.carrier :=
-    hL.emb (nfun i) (e.symm i).2
+    hL.emb (nfun i) (e.symm i).property
   let eval (i : Fin (r + 1)) : A →+* hL.carrier :=
     (en i).toRingHom.comp (ρ (nfun i))
   let av : Fin (r + 1) → Fin r → hL.carrier := fun i t => eval i (a t)
   let bv : Fin (r + 1) → Fin r → hL.carrier := fun i t => eval i (b t)
   have hdiag : ∀ i, (∑ t, av i t * bv i t) ≠ 0 := by
     intro i hzero
-    have hdi : δ x (nfun i) ≠ 0 := hsSub (e.symm i).2
+    have hdi : δ x (nfun i) ≠ 0 := hsSub (e.symm i).property
     have hbase : δ x (nfun i) = ∑ t, ρ (nfun i) (a t) * ρ (nfun i) (b t) := by
       rw [hab]
       change (Pi.evalRingHom K (nfun i)) (δ (∑ t, a t ⊗ₜ[ℤ] b t)) = _

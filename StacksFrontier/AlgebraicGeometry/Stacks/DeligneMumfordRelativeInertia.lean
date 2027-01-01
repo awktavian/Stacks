@@ -122,17 +122,17 @@ The name carries `Relatively` because `AlgebraicGeometry.Stack.IsUnramified` is 
 `AlgebraicGeometry.Stack.IsRelativelyEtale` and `AlgebraicGeometry.Stack.IsRelativelySmooth`. -/
 abbrev IsRelativelyUnramified (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsUnramified B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 end Defn
 

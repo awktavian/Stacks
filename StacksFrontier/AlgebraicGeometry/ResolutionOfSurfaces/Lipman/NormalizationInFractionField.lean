@@ -235,7 +235,7 @@ theorem exists_normal_modification_finite_over (B A : Type u) [CommRing B] [IsDo
   have hπ : IsFinite π := isFinite_fromNormalization ι
     (isNagataScheme_of_locallyOfFiniteType_over_isPrecomplete B g)
     (finite_irreducibleComponents_of_isCompact _) fun x => fg_top_residueFieldMap_of_comp_eq φ
-      (essFiniteType_algebraMap_fractionRing_comp B A) g ι hι x.1
+      (essFiniteType_algebraMap_fractionRing_comp B A) g ι hι x.val
   have : IsNormal (Spec (.of L)) := isNormal_spec_of_isNormalRing
     (IsNormalRing.of_isIntegrallyClosed L)
   have : LocallyOfFiniteType (d ≫ pullback.fst _ _) := hdπ ▸ inferInstance

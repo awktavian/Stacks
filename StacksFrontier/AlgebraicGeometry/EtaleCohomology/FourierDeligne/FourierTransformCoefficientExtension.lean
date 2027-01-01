@@ -85,10 +85,10 @@ variable (k' : Type u) [Field k'] [Fintype k'] (B : BigEtaleSite.{u})
   (hS : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (Polynomial k')))))
   (hL : schemeSizeBelow B.cutoff (Spec (.of (Polynomial k'))))
   (z : GeometricPoint (Spec (.of (Polynomial (Polynomial k')))))
-  (V' : B.Scheme) [ConnectedSpace V'.1]
-  (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL) (xV : GeometricPoint V'.1)
+  (V' : B.Scheme) [ConnectedSpace V'.obj]
+  (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL) (xV : GeometricPoint V'.obj)
 
-omit [ConnectedSpace V'.1] in
+omit [ConnectedSpace V'.obj] in
 /-- **Lattice change for `H¹Φ`**: integral intertwiners `A : σ₁ → σ₂` and `A' : σ₂ → σ₁` with
 `A' A = A A' = n` give an `n`-isogeny between `jV'⁻¹ H¹(Φ_ψ(ℱ_{σ₁}))` and
 `jV'⁻¹ H¹(Φ_ψ(ℱ_{σ₂}))`: the functor `ℱ ↦ jV'⁻¹ H¹(Φ_ψ(ℱ[0]))` is additive and `ℱ_{n • 1}` is
@@ -130,7 +130,7 @@ theorem exists_fourierTransform_isogeny_of_intertwiners (Λ : Type) [CommRing Λ
                   (matrixContinuousModule.{u + 1, u + 1} Λ σ₁ hσ₁)))))),
       f ≫ g = n • 𝟙 _ ∧ g ≫ f = n • 𝟙 _ := by
   let X₁ := Stacks.ArtinSchreier.specObject (Polynomial k') B hL
-  have : ConnectedSpace X₁.1 := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k'))))
+  have : ConnectedSpace X₁.obj := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k'))))
   have := additive_lisseEtaleSheaf B X₁ (z.map (laumonFamilyPr₁ k')) Λ
   let F := lisseEtaleSheaf B X₁ (z.map (laumonFamilyPr₁ k')) Λ ⋙
     DerivedCategory.Plus.singleFunctor _ 0 ⋙ fourierTransform k' Λ ψ B p₀ j ⋙
@@ -167,9 +167,9 @@ theorem exists_fourierTransform_isogeny_of_intertwiners (Λ : Type) [CommRing Λ
 /-- **Lattice change for lisse sheaves**: integral intertwiners `A : τ₁ → τ₂` and `A' : τ₂ → τ₁`
 with `A' A = A A' = n` give an `n`-isogeny between `ℱ_{τ₁}` and `ℱ_{τ₂}`. -/
 theorem exists_lisseEtaleSheaf_isogeny_of_intertwiners (Λ : Type) [CommRing Λ] [Finite Λ]
-    {m : ℕ} {τ₁ τ₂ : EtaleFundamentalGroup V'.1 xV →* GL (Fin m) Λ}
-    (hτ₁ : IsOpen (τ₁.ker : Set (EtaleFundamentalGroup V'.1 xV)))
-    (hτ₂ : IsOpen (τ₂.ker : Set (EtaleFundamentalGroup V'.1 xV)))
+    {m : ℕ} {τ₁ τ₂ : EtaleFundamentalGroup V'.obj xV →* GL (Fin m) Λ}
+    (hτ₁ : IsOpen (τ₁.ker : Set (EtaleFundamentalGroup V'.obj xV)))
+    (hτ₂ : IsOpen (τ₂.ker : Set (EtaleFundamentalGroup V'.obj xV)))
     (A A' : Matrix (Fin m) (Fin m) Λ) (hA : ∀ g, A * (τ₁ g).val = (τ₂ g).val * A)
     (hA' : ∀ g, A' * (τ₂ g).val = (τ₁ g).val * A') {n : ℕ} (hAA' : A' * A = (n : Λ) • 1)
     (hA'A : A * A' = (n : Λ) • 1) :
@@ -179,8 +179,8 @@ theorem exists_lisseEtaleSheaf_isogeny_of_intertwiners (Λ : Type) [CommRing Λ]
         (lisseEtaleSheaf B V' xV Λ).obj (matrixContinuousModule.{u + 1, u + 1} Λ τ₁ hτ₁)),
       f ≫ g = n • 𝟙 _ ∧ g ≫ f = n • 𝟙 _ := by
   let F := lisseEtaleSheaf B V' xV Λ
-  have hn : ∀ {τ : EtaleFundamentalGroup V'.1 xV →* GL (Fin m) Λ}
-      (hτ : IsOpen (τ.ker : Set (EtaleFundamentalGroup V'.1 xV)))
+  have hn : ∀ {τ : EtaleFundamentalGroup V'.obj xV →* GL (Fin m) Λ}
+      (hτ : IsOpen (τ.ker : Set (EtaleFundamentalGroup V'.obj xV)))
       (h : ∀ g, ((n : Λ) • 1 : Matrix (Fin m) (Fin m) Λ) * (τ g).val =
         (τ g).val * ((n : Λ) • 1)),
       F.map (matrixContinuousModuleHom Λ hτ hτ ((n : Λ) • 1) h) = n • 𝟙 _ := by
@@ -196,7 +196,7 @@ theorem exists_lisseEtaleSheaf_isogeny_of_intertwiners (Λ : Type) [CommRing Λ]
     simp only [hA'A]
     exact hn hτ₂ _
 
-omit [ConnectedSpace V'.1] in
+omit [ConnectedSpace V'.obj] in
 attribute [-instance] CategoryTheory.catToReflQuiver in
 /-- **`jV'⁻¹ H¹(Φ_ψ(ℱ_σ)) ≅ jV'⁻¹ R¹pr₂!(ℱ_{pr₁^* σ ⊗ ψ(-χ_{x t})})`**, from
 `Stacks.EtaleCohomology.nonempty_homology_fourierTransform_iso_laumonFamily` and
@@ -235,7 +235,7 @@ theorem nonempty_inverseImage_homology_fourierTransform_lisse_iso (Λ : Type) [C
     (e₁ ≪≫ (lowerShriekHomology Λ (B.inclusion.map (laumonFamilyProjection k' B hS hL)) jg 1).mapIso
       e₂)⟩
 
-omit [Fintype k'] [ConnectedSpace V'.1] in
+omit [Fintype k'] [ConnectedSpace V'.obj] in
 attribute [-instance] CategoryTheory.catToReflQuiver in
 /-- **The scalar splitting of `jV'⁻¹ R¹pr₂!(ℱ_{ρ ∘ Y})` over `jV'⁻¹ R¹pr₂!(ℱ_Y)`**, from that of
 the lisse sheaves (`Stacks.EtaleCohomology.etaleModuleScalarSplitting_lisseEtaleSheaf`), carried
@@ -260,7 +260,7 @@ theorem exists_etaleModuleScalarSplitting_inverseImage_lowerShriekHomology_lisse
           ((lisseEtaleSheaf B (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS)
             z Λ).obj (matrixContinuousModule.{u + 1, u + 1} Λ Y hY)))) π' ι' := by
   let Xp := Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS
-  have : ConnectedSpace Xp.1 :=
+  have : ConnectedSpace Xp.obj :=
     inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial (Polynomial k')))))
   let pr := B.inclusion.map (laumonFamilyProjection k' B hS hL)
   exact ⟨_, _, ((etaleModuleScalarSplitting_lisseEtaleSheaf B Xp z ρ β π h₁ h₂ h₃ hY hY'').map
@@ -291,10 +291,10 @@ theorem exists_fourierTransform_isogeny_coefficientExtension {Λ Λ'' : Type} [C
       (z.map (laumonFamilyPr₁ k')))))
     (hσ'' : IsOpen (((Matrix.GeneralLinearGroup.map ρ).comp σ).ker :
       Set (EtaleFundamentalGroup (Spec (.of (Polynomial k'))) (z.map (laumonFamilyPr₁ k')))))
-    (τ : EtaleFundamentalGroup V'.1 xV →* GL (Fin mτ) Λ)
-    (hτ : IsOpen (τ.ker : Set (EtaleFundamentalGroup V'.1 xV)))
+    (τ : EtaleFundamentalGroup V'.obj xV →* GL (Fin mτ) Λ)
+    (hτ : IsOpen (τ.ker : Set (EtaleFundamentalGroup V'.obj xV)))
     (hτ'' : IsOpen (((Matrix.GeneralLinearGroup.map ρ).comp τ).ker :
-      Set (EtaleFundamentalGroup V'.1 xV)))
+      Set (EtaleFundamentalGroup V'.obj xV)))
     (f : (etaleModuleInverseImage.{u, 0} Λ (B.inclusion.map jV')).obj
         ((DerivedCategory.Plus.homologyFunctor _ 1).obj ((fourierTransform k' Λ ψ B p₀ j).obj
           ((DerivedCategory.Plus.singleFunctor _ 0).obj
@@ -332,7 +332,7 @@ theorem exists_fourierTransform_isogeny_coefficientExtension {Λ Λ'' : Type} [C
                       ((Matrix.GeneralLinearGroup.map ρ).comp σ) hσ'')))))),
       f'' ≫ g'' = n • 𝟙 _ ∧ g'' ≫ f'' = n • 𝟙 _ := by
   let Xp := Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS
-  have : ConnectedSpace Xp.1 :=
+  have : ConnectedSpace Xp.obj :=
     inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial (Polynomial k')))))
   let pr := B.inclusion.map (laumonFamilyProjection k' B hS hL)
   have : CompactSpace (B.inclusion.obj (Stacks.ArtinSchreier.specObject (Polynomial k') B hL)) :=
@@ -351,17 +351,17 @@ theorem exists_fourierTransform_isogeny_coefficientExtension {Λ Λ'' : Type} [C
     (Polynomial.C Polynomial.X * Polynomial.X) ψ'' z pK
   -- the twist over `Λ` and its image over `Λ''`
   let Y := characterTwist (σ.comp φ.toMonoidHom) χ
-  have hY : IsOpen (Y.ker : Set (EtaleFundamentalGroup Xp.1 z)) :=
+  have hY : IsOpen (Y.ker : Set (EtaleFundamentalGroup Xp.obj z)) :=
     isOpen_ker_characterTwist _ _ (hσ.preimage φ.continuous)
       (Stacks.ArtinSchreier.isOpen_ker_artinSchreierCharacter k' _ _ Λ ψ z pK)
   have hY'' : IsOpen (((Matrix.GeneralLinearGroup.map ρ).comp Y).ker :
-      Set (EtaleFundamentalGroup Xp.1 z)) := isOpen_ker_generalLinearGroupMap_comp ρ Y hY
+      Set (EtaleFundamentalGroup Xp.obj z)) := isOpen_ker_generalLinearGroupMap_comp ρ Y hY
   let Y₂ := characterTwist (((Matrix.GeneralLinearGroup.map ρ).comp σ).comp φ.toMonoidHom) χ''
-  have hY₂ : IsOpen (Y₂.ker : Set (EtaleFundamentalGroup Xp.1 z)) :=
+  have hY₂ : IsOpen (Y₂.ker : Set (EtaleFundamentalGroup Xp.obj z)) :=
     isOpen_ker_characterTwist _ _ (hσ''.preimage φ.continuous)
       (Stacks.ArtinSchreier.isOpen_ker_artinSchreierCharacter k' _ _ Λ'' ψ'' z pK)
   let mY := matrixContinuousModuleIsoOfEq Λ'' hY₂ hY'' fun g => by
-    show Y₂ g = ((Matrix.GeneralLinearGroup.map ρ).comp
+    change Y₂ g = ((Matrix.GeneralLinearGroup.map ρ).comp
       (characterTwist (σ.comp φ.toMonoidHom) χ)) g
     rw [map_comp_characterTwist]
     rfl

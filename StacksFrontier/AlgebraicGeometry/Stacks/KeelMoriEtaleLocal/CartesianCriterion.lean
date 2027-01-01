@@ -50,11 +50,11 @@ variable {𝒳 𝒳' : AlgebraicStacks.{u, w} B S hS} (h : 𝒳' ⟶ 𝒳)
   {M M' : AlgebraicSpaces B S hS}
   (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
   (f' : 𝒳' ⟶ algebraicSpaceStack.{u, w} B S hS M'.obj M'.property) (g : M' ⟶ M)
-  (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).1 = h.hom ≫ f.hom)
+  (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).val = h.hom ≫ f.hom)
 
 /-- The commutative square `𝒳' ⟶ 𝒳` over `g : M' ⟶ M`, with first leg `f'` and second leg `h`. -/
 noncomputable abbrev spaceModuliSquare :
-    Bicategory.TwoCommSq (associatedMap B S hS g.hom).1 f.hom :=
+    Bicategory.TwoCommSq (associatedMap B S hS g.hom).val f.hom :=
   ⟨𝒳'.val, f'.hom, h.hom, eqToIso hcomm⟩
 
 /-- The canonical 2-fibre product `M' ×_M 𝒳` in the 2-category of algebraic stacks. -/
@@ -136,48 +136,48 @@ theorem full_geometricFibreFunctor_spaceModuliComparison
     (geometricFibreFunctor B S hS (spaceModuliComparison B S hS h f f' g hcomm) V).Full := by
   constructor
   intro a₁ a₂ Φ
-  have hΦ := Φ.2
-  have ha : (fibredCategory B S hS M'.obj).val.p.IsHomLift (𝟙 V) Φ.1.a :=
+  have hΦ := Φ.property
+  have ha : (fibredCategory B S hS M'.obj).val.p.IsHomLift (𝟙 V) Φ.val.a :=
     Functor.isHomLift_map_of_comp_eq (p := (spaceModuliBaseChange B S hS f g).pt.val.val.p)
-      TwoFibreProductOver.fst_comp_eq (𝟙 V) Φ.1
-  have hb : 𝒳.val.val.p.IsHomLift (𝟙 V) Φ.1.b :=
+      TwoFibreProductOver.fst_comp_eq (𝟙 V) Φ.val
+  have hb : 𝒳.val.val.p.IsHomLift (𝟙 V) Φ.val.b :=
     Functor.isHomLift_map_of_comp_eq (p := (spaceModuliBaseChange B S hS f g).pt.val.val.p)
-      TwoFibreProductOver.snd_comp_eq (𝟙 V) Φ.1
-  have hx : f'.hom.hom.obj a₁.1 = f'.hom.hom.obj a₂.1 :=
+      TwoFibreProductOver.snd_comp_eq (𝟙 V) Φ.val
+  have hx : f'.hom.hom.obj a₁.val = f'.hom.hom.obj a₂.val :=
     fibredCategory_obj_eq_of_isHomLift_id B S hS
-      ((Functor.congr_obj f'.hom.hom.w a₁.1).trans a₁.2)
-      ((Functor.congr_obj f'.hom.hom.w a₂.1).trans a₂.2) Φ.1.a ha
-  obtain ⟨β, hβ⟩ := hinj' k V hV a₁.1 a₂.1 a₁.2 a₂.2 hx
+      ((Functor.congr_obj f'.hom.hom.w a₁.val).trans a₁.property)
+      ((Functor.congr_obj f'.hom.hom.w a₂.val).trans a₂.property) Φ.val.a ha
+  obtain ⟨β, hβ⟩ := hinj' k V hV a₁.val a₂.val a₁.property a₂.property hx
   have hgpd := Functor.IsFiberedInGroupoids.fiber_isGroupoid 𝒳.val.isFiberedInGroupoids V
   have : IsIso (h.hom.hom.map β) := Functor.isIso_of_fiber_isGroupoid hgpd _
     (Functor.isHomLift_map_of_comp_eq h.hom.hom.w (𝟙 V) β)
-  let c : h.hom.hom.obj a₂.1 ⟶ h.hom.hom.obj a₂.1 := inv (h.hom.hom.map β) ≫ Φ.1.b
+  let c : h.hom.hom.obj a₂.val ⟶ h.hom.hom.obj a₂.val := inv (h.hom.hom.map β) ≫ Φ.val.b
   have hc : 𝒳.val.val.p.IsHomLift (𝟙 V) c :=
-    @IsHomLift.comp_of_lift_id _ _ _ _ 𝒳.val.val.p V _ _ _ (inv (h.hom.hom.map β)) Φ.1.b
+    @IsHomLift.comp_of_lift_id _ _ _ _ 𝒳.val.val.p V _ _ _ (inv (h.hom.hom.map β)) Φ.val.b
       inferInstance hb
   have : IsIso c := Functor.isIso_of_fiber_isGroupoid hgpd _ hc
-  let cA : 𝒳.val.val.p.verticalAut (h.hom.hom.obj a₂.1) :=
-    ⟨asIso c, (Functor.mem_verticalAut_iff _ _).2 (by
-      show 𝒳.val.val.p.map c = _
+  let cA : 𝒳.val.val.p.verticalAut (h.hom.hom.obj a₂.val) :=
+    ⟨Aut.of (asIso c), (Functor.mem_verticalAut_iff _ _).2 (by
+      change 𝒳.val.val.p.map c = _
       rw [IsHomLift.fac' 𝒳.val.val.p (𝟙 V) c]
       simp)⟩
-  obtain ⟨γ, hγ⟩ := hAut a₂.1 cA
-  have hγc : h.hom.hom.map (γ : Aut a₂.1).hom = c :=
-    congrArg (fun x => x.1.hom) hγ
-  have hγV : 𝒳'.val.val.p.IsHomLift (𝟙 V) (γ : Aut a₂.1).hom := by
-    refine IsHomLift.of_fac' _ _ _ a₂.2 a₂.2 ?_
+  obtain ⟨γ, hγ⟩ := hAut a₂.val cA
+  have hγc : h.hom.hom.map (γ : Aut a₂.val).asIso.hom = c :=
+    congrArg (fun x => x.val.asIso.hom) hγ
+  have hγV : 𝒳'.val.val.p.IsHomLift (𝟙 V) (γ : Aut a₂.val).asIso.hom := by
+    refine IsHomLift.of_fac' _ _ _ a₂.property a₂.property ?_
     rw [Functor.verticalAut.cond γ]
     simp
-  let α : a₁.1 ⟶ a₂.1 := β ≫ (γ : Aut a₂.1).hom
+  let α : a₁.val ⟶ a₂.val := β ≫ (γ : Aut a₂.val).asIso.hom
   have hα : 𝒳'.val.val.p.IsHomLift (𝟙 V) α :=
-    @IsHomLift.comp_of_lift_id _ _ _ _ 𝒳'.val.val.p V _ _ _ β (γ : Aut a₂.1).hom hβ hγV
-  have hαb : h.hom.hom.map α = Φ.1.b := by
-    show h.hom.hom.map (β ≫ (γ : Aut a₂.1).hom) = Φ.1.b
+    @IsHomLift.comp_of_lift_id _ _ _ _ 𝒳'.val.val.p V _ _ _ β (γ : Aut a₂.val).asIso.hom hβ hγV
+  have hαb : h.hom.hom.map α = Φ.val.b := by
+    change h.hom.hom.map (β ≫ (γ : Aut a₂.val).asIso.hom) = Φ.val.b
     rw [Functor.map_comp, hγc]
-    exact IsIso.hom_inv_id_assoc (h.hom.hom.map β) Φ.1.b
+    exact IsIso.hom_inv_id_assoc (h.hom.hom.map β) Φ.val.b
   have hM'set : (fibredCategory B S hS M'.obj).val.p.IsFiberedInSetoids :=
     PresheafOfCategories.isFiberedInSetoids_discreteProjection M'.obj
-  have hαa : f'.hom.hom.map α = Φ.1.a :=
+  have hαa : f'.hom.hom.map α = Φ.val.a :=
     Functor.hom_unique_of_isFiberedInSetoids (q := (fibredCategory B S hS M'.obj).val.p)
       (𝟙 V) _ _ (Functor.isHomLift_map_of_comp_eq f'.hom.hom.w (𝟙 V) α) ha
   exact ⟨⟨α, hα⟩, Subtype.ext (TwoFibreProductOver.Hom.ext' hαa hαb)⟩
@@ -206,13 +206,13 @@ theorem essSurj_geometricFibreFunctor_spaceModuliComparison
   obtain ⟨y', hy', hfy'⟩ := hsurj' k Q.base hV n
   have hxQ : Q.x = (⟨Q.base, Discrete.mk n⟩ : (fibredCategory B S hS M'.obj).val.obj) :=
     PresheafOfCategories.obj_eq_of_elementOf_eq Q.hx rfl rfl
-  have hgf : (associatedMap B S hS g.hom).1.hom.obj Q.x = f.hom.hom.obj Q.y :=
+  have hgf : (associatedMap B S hS g.hom).val.hom.obj Q.x = f.hom.hom.obj Q.y :=
     fibredCategory_obj_eq_of_isHomLift_id B S hS
-      ((Functor.congr_obj (associatedMap B S hS g.hom).1.hom.w Q.x).trans Q.hx)
+      ((Functor.congr_obj (associatedMap B S hS g.hom).val.hom.w Q.x).trans Q.hx)
       ((Functor.congr_obj f.hom.hom.w Q.y).trans Q.hy) Q.iso.hom Q.vertical
   have h1 : f.hom.hom.obj (h.hom.hom.obj y') = f.hom.hom.obj Q.y := by
     have e1 : f.hom.hom.obj (h.hom.hom.obj y') =
-        (associatedMap B S hS g.hom).1.hom.obj (f'.hom.hom.obj y') :=
+        (associatedMap B S hS g.hom).val.hom.obj (f'.hom.hom.obj y') :=
       (congrArg (fun F => F.hom.obj y') hcomm).symm
     rw [e1, hfy', ← hxQ, hgf]
   obtain ⟨β, hβ⟩ := hinj k Q.base hV (h.hom.hom.obj y') Q.y
@@ -229,11 +229,11 @@ theorem essSurj_geometricFibreFunctor_spaceModuliComparison
   let m : (CatFiberedInGroupoids.homFunctor
       (spaceModuliComparison B S hS h f f' g hcomm).hom).obj y' ⟶ Q :=
     ChartBaseChange.twoFibreProductHomOfSetoids
-      (p𝒮 := (fibredCategory B S hS M.obj).val.p) (associatedMap B S hS g.hom).1.hom.w
+      (p𝒮 := (fibredCategory B S hS M.obj).val.p) (associatedMap B S hS g.hom).val.hom.w
       f.hom.hom.w (eqToHom hy' ≫ 𝟙 Q.base) (eqToHom hxy) β ha hb
   have hm : (spaceModuliBaseChange B S hS f g).pt.val.val.p.IsHomLift (𝟙 Q.base) m :=
     IsHomLift.of_fac _ _ _ hy' rfl (by
-      show 𝟙 Q.base = eqToHom hy'.symm ≫ (eqToHom hy' ≫ 𝟙 Q.base) ≫ eqToHom rfl
+      change 𝟙 Q.base = eqToHom hy'.symm ≫ (eqToHom hy' ≫ 𝟙 Q.base) ≫ eqToHom rfl
       simp)
   let mF : (geometricFibreFunctor B S hS (spaceModuliComparison B S hS h f f' g hcomm)
       Q.base).obj ⟨y', hy'⟩ ⟶ ⟨Q, hQ⟩ := ⟨m, hm⟩

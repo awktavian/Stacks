@@ -75,25 +75,25 @@ cycle formed on `X`.**  The whole of `E = Z(s)` is the top subfunctor of `E`, an
 `[⊤]_k` of Stacks 0EE9 formed on `E` pushes forward along the closed immersion `i : E → X` to the
 cycle `[Z(s)]_k` formed on `X`. -/
 theorem cycleClosedPushforward_topCycleCoeff_eq_zeroSchemeCycleCoeff :
-    cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).2.1
-        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L s).2.2
-        (cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+    cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).property.1
+        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L s).property.2
+        (cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s)
-          (⊤ : Subfunctor (vanishingLocus D sX hX L s).1.toFunctor)
+          (⊤ : Subfunctor (vanishingLocus D sX hX L s).val.toFunctor)
           (isClosedSubspace_top_subfunctor D.site D.base D.base_mem
-            (vanishingLocus D sX hX L s).2.1) k
+            (vanishingLocus D sX hX L s).property.1) k
           (canonicalGeometricPoint D.site D.base D.base_mem
-            (⊤ : Subfunctor (vanishingLocus D sX hX L s).1.toFunctor).toFunctor)) =
+            (⊤ : Subfunctor (vanishingLocus D sX hX L s).val.toFunctor).toFunctor)) =
       zeroSchemeCycleCoeff D sX hX L s k
         (canonicalGeometricPoint D.site D.base D.base_mem
-          (vanishingLocus D sX hX L s).1.toFunctor) :=
-  cycleClosedPushforward_cycleCoeffOfClosedSubspace_eq D sX hX (vanishingLocus D sX hX L s).1
-    (vanishingLocus D sX hX L s).2 (isGood_vanishingLocus D sX hX L s)
-    (⊤ : Subfunctor (vanishingLocus D sX hX L s).1.toFunctor)
+          (vanishingLocus D sX hX L s).val.toFunctor) :=
+  cycleClosedPushforward_cycleCoeffOfClosedSubspace_eq D sX hX (vanishingLocus D sX hX L s).val
+    (vanishingLocus D sX hX L s).property (isGood_vanishingLocus D sX hX L s)
+    (⊤ : Subfunctor (vanishingLocus D sX hX L s).val.toFunctor)
     (isClosedSubspace_top_subfunctor D.site D.base D.base_mem
-      (vanishingLocus D sX hX L s).2.1)
-    (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2
-    (Subfunctor.ι (⊤ : Subfunctor (vanishingLocus D sX hX L s).1.toFunctor)) rfl k
+      (vanishingLocus D sX hX L s).property.1)
+    (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property
+    (Subfunctor.ι (⊤ : Subfunctor (vanishingLocus D sX hX L s).val.toFunctor)) rfl k
 
 /-- **`i_*[E]_{n-1} = div_ℒ(s)`.**  In Situation 0EDT let `X/B` be good and integral with
 `n = dim_δ(X)`, let `ℒ` be invertible and let `s ∈ Γ(X, ℒ)` be a nonzero global section, with
@@ -104,18 +104,18 @@ theorem cycleClosedPushforward_topCycleCoeff_eq_sectionWeilDivisor
     (hint : IsIntegralSpace D.site D.base D.base_mem X) (hL : IsInvertibleSheaf D sX hX L)
     {n : ℤ} (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt))
     (hs : s ≠ 0) :
-    cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).2.1
-        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L s).2.2
-        (cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+    cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).property.1
+        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L s).property.2
+        (cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s)
-          (⊤ : Subfunctor (vanishingLocus D sX hX L s).1.toFunctor)
+          (⊤ : Subfunctor (vanishingLocus D sX hX L s).val.toFunctor)
           (isClosedSubspace_top_subfunctor D.site D.base D.base_mem
-            (vanishingLocus D sX hX L s).2.1) (n - 1)
+            (vanishingLocus D sX hX L s).property.1) (n - 1)
           (canonicalGeometricPoint D.site D.base D.base_mem
-            (⊤ : Subfunctor (vanishingLocus D sX hX L s).1.toFunctor).toFunctor)) =
+            (⊤ : Subfunctor (vanishingLocus D sX hX L s).val.toFunctor).toFunctor)) =
       (sectionWeilDivisor D sX hX hint L hL hn
         (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L s)
-        (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hs)).1 :=
+        (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hs)).val :=
   (cycleClosedPushforward_topCycleCoeff_eq_zeroSchemeCycleCoeff D sX hX L s (n - 1)).trans
     (congrArg Subtype.val
       (sectionWeilDivisor_eq_zeroSchemeCycle_and_weilDivisorOfInvertibleSheaf_eq.{u, u} D sX hX hint
@@ -131,7 +131,7 @@ variable {C : Type*} [Category C] {F : C ⥤ Type*} (G G' : Subfunctor F)
 section of `G` whose image in the ambient functor lies in `G'` is a section of `G ⊓ G'`, and this
 is the resulting morphism of presheaves. -/
 def preimageInfHom : (G'.preimage G.ι).toFunctor ⟶ (G ⊓ G').toFunctor where
-  app _ := ↾fun x => ⟨x.1.1, x.1.2, x.2⟩
+  app _ := ↾fun x => ⟨x.val.val, x.val.property, x.property⟩
   naturality _ _ _ := rfl
 
 /-- The comparison of `G'.preimage G.ι` with `G ⊓ G'` is an isomorphism. -/
@@ -140,7 +140,7 @@ instance : IsIso (preimageInfHom G G') := by
   intro U
   rw [isIso_iff_bijective]
   exact Function.bijective_iff_has_inverse.2
-    ⟨fun z => ⟨⟨z.1, z.2.1⟩, z.2.2⟩, fun _ => rfl, fun _ => rfl⟩
+    ⟨fun z => ⟨⟨z.val, z.property.1⟩, z.property.2⟩, fun _ => rfl, fun _ => rfl⟩
 
 /-- The comparison of `G'.preimage G.ι` with `G ⊓ G'` is a morphism over the ambient functor. -/
 theorem preimageInfHom_comp_ι :
@@ -151,7 +151,7 @@ theorem preimageInfHom_comp_ι :
 `G ⊓ G'` (not `G' ⊓ G`): `AlgebraicGeometry.Space.preimageInfHom` with the two subfunctors
 exchanged. -/
 def preimageInfHom' : (G.preimage G'.ι).toFunctor ⟶ (G ⊓ G').toFunctor where
-  app _ := ↾fun x => ⟨x.1.1, x.2, x.1.2⟩
+  app _ := ↾fun x => ⟨x.val.val, x.property, x.val.property⟩
   naturality _ _ _ := rfl
 
 /-- The comparison of `G.preimage G'.ι` with `G ⊓ G'` is an isomorphism. -/
@@ -160,7 +160,7 @@ instance : IsIso (preimageInfHom' G G') := by
   intro U
   rw [isIso_iff_bijective]
   exact Function.bijective_iff_has_inverse.2
-    ⟨fun z => ⟨⟨z.1, z.2.2⟩, z.2.1⟩, fun _ => rfl, fun _ => rfl⟩
+    ⟨fun z => ⟨⟨z.val, z.property.2⟩, z.property.1⟩, fun _ => rfl, fun _ => rfl⟩
 
 /-- The comparison of `G.preimage G'.ι` with `G ⊓ G'` is a morphism over the ambient functor. -/
 theorem preimageInfHom'_comp_ι :
@@ -178,36 +178,37 @@ image of `E` along `W → X`, which is the zero scheme `Z(s|_W)` of Stacks 0EQL.
 cycle of the intersection `E ⊓ W` formed in `X`. -/
 theorem cycleClosedPushforward_interOnVanishingLocus_eq_cycleClosedPushforward_interOnClosedSubspace
     (W : ClosedSubspaces D.site D.base D.base_mem X) :
-    cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).2.1
-        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L s).2.2
-        (cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
-          (isGood_vanishingLocus D sX hX L s) (W.1.preimage (vanishingLocus D sX hX L s).1.ι)
+    cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).property.1
+        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L s).property.2
+        (cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+          (isGood_vanishingLocus D sX hX L s) (W.val.preimage (vanishingLocus D sX hX L s).val.ι)
           (isClosedSubspace_preimage D.site D.base D.base_mem
-            (vanishingLocus D sX hX L s).1.ι W.1 hX.1
-            (vanishingLocus D sX hX L s).2.1 W.2) k
+            (vanishingLocus D sX hX L s).val.ι W.val hX.1
+            (vanishingLocus D sX hX L s).property.1 W.property) k
           (canonicalGeometricPoint D.site D.base D.base_mem
-            (W.1.preimage (vanishingLocus D sX hX L s).1.ι).toFunctor)) =
-      cycleClosedPushforward D hX.1 W.2.1 (D.isDecentSpace_of_isGood sX hX) W.2.2
-        (cycleCoeffOfClosedSubspace D (W.1.ι ≫ sX) (isGood_closedSubspace D sX hX W)
-          ((vanishingLocus D sX hX L s).1.preimage W.1.ι)
-          (isClosedSubspace_preimage D.site D.base D.base_mem W.1.ι
-            (vanishingLocus D sX hX L s).1 hX.1 W.2.1 (vanishingLocus D sX hX L s).2) k
+            (W.val.preimage (vanishingLocus D sX hX L s).val.ι).toFunctor)) =
+      cycleClosedPushforward D hX.1 W.property.1 (D.isDecentSpace_of_isGood sX hX) W.property.2
+        (cycleCoeffOfClosedSubspace D (W.val.ι ≫ sX) (isGood_closedSubspace D sX hX W)
+          ((vanishingLocus D sX hX L s).val.preimage W.val.ι)
+          (isClosedSubspace_preimage D.site D.base D.base_mem W.val.ι
+            (vanishingLocus D sX hX L s).val hX.1 W.property.1
+                (vanishingLocus D sX hX L s).property) k
           (canonicalGeometricPoint D.site D.base D.base_mem
-            ((vanishingLocus D sX hX L s).1.preimage W.1.ι).toFunctor)) := by
+            ((vanishingLocus D sX hX L s).val.preimage W.val.ι).toFunctor)) := by
   have hinf : IsClosedSubspace D.site D.base D.base_mem
-      ((vanishingLocus D sX hX L s).1 ⊓ W.1) :=
+      ((vanishingLocus D sX hX L s).val ⊓ W.val) :=
     inf_isClosedSubspace D.site D.base D.base_mem X hX.1 (vanishingLocus D sX hX L s) W
   refine (cycleClosedPushforward_cycleCoeffOfClosedSubspace_eq D sX hX
-    (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2
-    (isGood_vanishingLocus D sX hX L s) (W.1.preimage (vanishingLocus D sX hX L s).1.ι) _
-    ((vanishingLocus D sX hX L s).1 ⊓ W.1) hinf
-    (preimageInfHom (vanishingLocus D sX hX L s).1 W.1)
-    (preimageInfHom_comp_ι (vanishingLocus D sX hX L s).1 W.1) k).trans
-    (cycleClosedPushforward_cycleCoeffOfClosedSubspace_eq D sX hX W.1 W.2
-      (isGood_closedSubspace D sX hX W) ((vanishingLocus D sX hX L s).1.preimage W.1.ι) _
-      ((vanishingLocus D sX hX L s).1 ⊓ W.1) hinf
-      (preimageInfHom' (vanishingLocus D sX hX L s).1 W.1)
-      (preimageInfHom'_comp_ι (vanishingLocus D sX hX L s).1 W.1) k).symm
+    (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property
+    (isGood_vanishingLocus D sX hX L s) (W.val.preimage (vanishingLocus D sX hX L s).val.ι) _
+    ((vanishingLocus D sX hX L s).val ⊓ W.val) hinf
+    (preimageInfHom (vanishingLocus D sX hX L s).val W.val)
+    (preimageInfHom_comp_ι (vanishingLocus D sX hX L s).val W.val) k).trans
+    (cycleClosedPushforward_cycleCoeffOfClosedSubspace_eq D sX hX W.val W.property
+      (isGood_closedSubspace D sX hX W) ((vanishingLocus D sX hX L s).val.preimage W.val.ι) _
+      ((vanishingLocus D sX hX L s).val ⊓ W.val) hinf
+      (preimageInfHom' (vanishingLocus D sX hX L s).val W.val)
+      (preimageInfHom'_comp_ι (vanishingLocus D sX hX L s).val W.val) k).symm
 
 end AlgebraicGeometry.Space
 

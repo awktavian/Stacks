@@ -195,7 +195,7 @@ private theorem exists_maximal_prime_notMem {f : A} {p₀ : Ideal A} [hp₀ : p�
     · exact ⟨x, hc hx, fun J hJ ↦ isEmptyElim (⟨J, hJ⟩ : c)⟩
     refine ⟨sSup c, Set.disjoint_left.mpr fun y hy ↦ ?_, fun _ ↦ le_sSup⟩
     obtain ⟨r, hr⟩ := (Submodule.mem_iSup_of_directed _ hc'.directed).mp (sSup_eq_iSup' c ▸ hy)
-    exact Set.disjoint_left.mp (hc r.2) hr
+    exact Set.disjoint_left.mp (hc r.property) hr
   obtain ⟨p, -, hp⟩ := zorn_le_nonempty₀ _ ih p₀ hdisj
   refine ⟨p, Ideal.isPrime_of_maximally_disjoint _ _ hp.1 (fun _ ↦ hp.not_prop_of_gt),
     Set.disjoint_right.mp hp.1 (Submonoid.mem_powers f), fun q hq hlt ↦ ?_⟩
@@ -227,7 +227,7 @@ public theorem forall_le_of_forall_zeroLocus_inter_ne_closedPoint {I : Ideal A} 
   refine Set.mem_singleton_iff.2 (PrimeSpectrum.ext ?_)
   rcases eq_or_lt_of_le hrx with heq | hlt
   · exact absurd (heq ▸ hIx hfI) hfr
-  · exact eq_maximalIdeal_of_maximal_notMem hfm hfr hmax x.2 hlt
+  · exact eq_maximalIdeal_of_maximal_notMem hfm hfr hmax x.isPrime hlt
 
 end Spectrum
 
@@ -249,7 +249,7 @@ private theorem exists_isStabilizingData_maximalIdeal_of_forall_le {I : Ideal A}
     exact le_sInf fun J hJ ↦ h J hJ.2
   obtain ⟨n, hn⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hrad I.fg_of_isNoetherianRing
   have huniv : PrimeSpectrum.zeroLocus (I : Set A) = Set.univ :=
-    Set.eq_univ_of_forall fun p ↦ h p.asIdeal p.2
+    Set.eq_univ_of_forall fun p ↦ h p.asIdeal p.isPrime
   refine ⟨(maximalIdeal A, n), le_rfl, rfl, ?_, ?_⟩
   · intro J hJ hVJ i _
     have hV : PrimeSpectrum.zeroLocus (J : Set A) =
@@ -281,7 +281,7 @@ public theorem exists_isStabilizingData_maximalIdeal (I : Ideal A) (s d : ℤ)
     have hbound := H.dimensionBound p hp hV
     have hnn : (0 : EInt) ≤ krullDimToEInt (ringKrullDim (A ⧸ p.asIdeal)) := by
       have hpos : (0 : WithBot ℕ∞) ≤ ringKrullDim (A ⧸ p.asIdeal) :=
-        have : Nontrivial (A ⧸ p.asIdeal) := Ideal.Quotient.nontrivial_iff.mpr p.2.ne_top
+        have : Nontrivial (A ⧸ p.asIdeal) := Ideal.Quotient.nontrivial_iff.mpr p.isPrime.ne_top
         ringKrullDim_nonneg_of_nontrivial
       revert hpos
       induction ringKrullDim (A ⧸ p.asIdeal) using WithBot.recBotCoe with
@@ -292,7 +292,7 @@ public theorem exists_isStabilizingData_maximalIdeal (I : Ideal A) (s d : ℤ)
         | top => exact le_top
         | coe k =>
           refine le_trans ?_ (le_of_eq (krullDimToEInt_natCast k).symm)
-          exact_mod_cast WithBotTop.coe_le_coe.mpr (by exact_mod_cast Int.ofNat_zero_le k)
+          exact_mod_cast WithBotTop.coe_le_coe.mpr (by exact_mod_cast Int.natCast_nonneg k)
     have hneg : (d : EInt) < 0 := by
       refine lt_of_lt_of_le (WithBotTop.coe_lt_coe.mpr (by exact_mod_cast hd)) (le_of_eq ?_)
       rfl

@@ -56,9 +56,9 @@ namespace AlgebraicGeometry
 inclusion, the family is a jointly surjective family of smooth morphisms of schemes. -/
 public def SmoothCovering (κ : Cardinal.{u})
     (𝒰 : Covering.{u + 1, u, u + 1} (AlgebraicGeometry.SchemeBelow κ)) : Prop :=
-  Presieve.ofArrows (fun i => (𝒰.2.X i).1)
+  Presieve.ofArrows (fun i => (𝒰.2.X i).obj)
       (fun i => (ObjectProperty.ι _).map (𝒰.2.f i)) ∈
-    Scheme.precoverage (@Smooth.{u}) 𝒰.1.1
+    Scheme.precoverage (@Smooth.{u}) 𝒰.1.obj
 
 /-- A big smooth site.
 
@@ -89,7 +89,7 @@ public structure BigSmoothSite where
   initialCoverings_smooth : ∀ 𝒰 ∈ initialCoverings, SmoothCovering cutoff 𝒰
   /-- The target and sources of every prescribed covering belong to `S₀`. -/
   initialCoverings_among_initialSchemes : ∀ 𝒰 ∈ initialCoverings,
-    𝒰.1.1 ∈ initialSchemes ∧ ∀ i, (𝒰.2.X i).1 ∈ initialSchemes
+    𝒰.1.obj ∈ initialSchemes ∧ ∀ i, (𝒰.2.X i).obj ∈ initialSchemes
   /-- The cardinal bound selecting the covering families of the site. -/
   coveringBound : Cardinal.{u + 1}
   /-- The limit ordinal accompanying the selected covering set. -/

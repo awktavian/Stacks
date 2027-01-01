@@ -26,6 +26,13 @@ Stacks 08IR (Stacks 0E6C).
 * `AlgebraicGeometry.Space.RelativeDualizingComplex.baseChange_spec`: **Stacks 0E6C**.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 attribute [local instance] AlgebraicGeometry.Space.sheafTensor_additive_inverseImageRingedSite_over
@@ -39,9 +46,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -53,25 +57,28 @@ section Square
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X} (sq : IsPullback g' f' f g) (hfp : IsFinitePresentation B S hS f.hom)
-  (hY' : IsAffineSpace B S hS Y'.1)
+  (hY' : IsAffineSpace B S hS Y'.obj)
 
 /-- A pair `(ω, τ)` is isomorphic to `(a'(𝒪_{Y'}), Tr)` after base change as soon as `Lg^* τ`,
 read through the base change map, is the trace map up to an automorphism of `𝒪_{Y'}`: the
 automorphism is absorbed by `a'`, the trace map being natural. -/
-theorem isAffineBaseChangePair_of_comp_iso (ω : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (τ : (derivedModulePushforward B S hS f).obj ω ⟶ (derivedStructureSheaf B S hS Y.1 Y.2).obj)
+theorem isAffineBaseChangePair_of_comp_iso (ω : DerivedCategory
+    (Modules.{u, u} B S hS X.obj X.property))
+    (τ : (derivedModulePushforward B S hS f).obj ω ⟶
+        (derivedStructureSheaf B S hS Y.obj Y.property).obj)
     (e : (smallEtaleDerivedModulePullback B S hS g').obj ω ≅
       ((affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-        (derivedStructureSheaf B S hS Y'.1 Y'.2)).obj)
-    (α : (derivedStructureSheaf B S hS Y'.1 Y'.2).obj ≅
-      (derivedStructureSheaf B S hS Y'.1 Y'.2).obj)
+        (derivedStructureSheaf B S hS Y'.obj Y'.property)).obj)
+    (α : (derivedStructureSheaf B S hS Y'.obj Y'.property).obj ≅
+      (derivedStructureSheaf B S hS Y'.obj Y'.property).obj)
     (h : (smallEtaleDerivedModulePullback B S hS g).map τ ≫
         (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) g).hom =
       smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w ω ≫
         (derivedModulePushforward B S hS f').map e.hom ≫ affineBaseChangeTrace hZ sq hfp hY' ≫
           α.hom) :
     IsAffineBaseChangePair hZ sq hfp hY' ω τ := by
-  let αQ : derivedStructureSheaf B S hS Y'.1 Y'.2 ≅ derivedStructureSheaf B S hS Y'.1 Y'.2 :=
+  let αQ : derivedStructureSheaf B S hS Y'.obj Y'.property ≅
+      derivedStructureSheaf B S hS Y'.obj Y'.property :=
     ObjectProperty.isoMk _ α
   refine ⟨e ≪≫ (ObjectProperty.ι _).mapIso
     ((affineBaseChangeRightAdjoint hZ sq hfp hY').mapIso αQ), ?_⟩
@@ -119,7 +126,8 @@ variable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
 
 /-- The complex of a relative dualizing pair lies in `D_QCoh(𝒪_X)`, being pseudo-coherent. -/
 theorem qcohDerived_ω : QcohDerived B S hS X D.ω :=
-  derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 D.ω D.isPerfectRelativeTo.1
+  derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property D.ω
+    D.isPerfectRelativeTo.1
 
 include sq in
 /-- The base change map `Lg^* Rf_* ω ⟶ Rf'_* L(g')^* ω` of a relative dualizing pair is an
@@ -134,7 +142,7 @@ include sq in
 `Lg^* Rf_* ω ≅ Rf'_* L(g')^* ω` and `Lg^* 𝒪_Y ≅ 𝒪_{Y'}`. -/
 def baseChangeTrace :
     (derivedModulePushforward B S hS f').obj ((smallEtaleDerivedModulePullback B S hS g').obj D.ω) ⟶
-      (derivedStructureSheaf B S hS Y'.1 Y'.2).obj :=
+      (derivedStructureSheaf B S hS Y'.obj Y'.property).obj :=
   (@asIso _ _ _ _ (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w D.ω)
       (D.isIso_smallEtaleDerivedBaseChangeMap sq)).inv ≫
     (smallEtaleDerivedModulePullback B S hS g).map D.τ ≫
@@ -166,7 +174,7 @@ composite square to an affine `Y''` is `(a''(𝒪_{Y''}), Tr)`, then so is the b
 theorem isAffineBaseChangePair_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
     ⦃X'' Y'' : AlgebraicSpaces B S hS⦄ (f'' : X'' ⟶ Y'')
     (h : Y'' ⟶ Y') (g'' : X'' ⟶ X') (sq₂ : IsPullback g'' f'' f' h)
-    (hY'' : IsAffineSpace B S hS Y''.1)
+    (hY'' : IsAffineSpace B S hS Y''.obj)
     (h₀ : IsAffineBaseChangePair hZ (sq₂.paste_horiz sq) hfp hY'' D.ω D.τ) :
     IsAffineBaseChangePair hZ sq₂
       ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp) hY''
@@ -193,7 +201,7 @@ theorem isAffineBaseChangePair_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
     (c.hom_inv_id_app ((derivedModulePushforward B S hS f).obj D.ω))
     (Lh.map ((smallEtaleDerivedModulePullback B S hS g).map D.τ)) (Lh.map ug.hom) uh.hom
     ((smallEtaleDerivedModulePullback B S hS (h ≫ g)).map D.τ)
-    (c.inv.app (derivedStructureSheaf B S hS Y.1 Y.2).obj) uhg.hom uhg.inv uhg.hom_inv_id
+    (c.inv.app (derivedStructureSheaf B S hS Y.obj Y.property).obj) uhg.hom uhg.inv uhg.hom_inv_id
     (smallEtaleDerivedModuleBaseChangeMap B S hS f' h f'' g'' sq₂.w
       ((smallEtaleDerivedModulePullback B S hS g').obj D.ω))
     ((derivedModulePushforward B S hS f'').map
@@ -220,7 +228,7 @@ include sq in
 transitivity of fibre products. -/
 theorem isAffineBaseChangePair_baseChange ⦃X'' Y'' : AlgebraicSpaces B S hS⦄ (f'' : X'' ⟶ Y'')
     (h : Y'' ⟶ Y') (g'' : X'' ⟶ X') (sq₂ : IsPullback g'' f'' f' h)
-    (hY'' : IsAffineSpace B S hS Y''.1) :
+    (hY'' : IsAffineSpace B S hS Y''.obj) :
     IsAffineBaseChangePair hZ sq₂
       ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp) hY''
       ((smallEtaleDerivedModulePullback B S hS g').obj D.ω) (D.baseChangeTrace sq) :=
@@ -242,12 +250,12 @@ theorem baseChange_spec :
         ((smallEtaleDerivedModulePullback B S hS g').obj D.ω) ∧
       ∃ τ' : (derivedModulePushforward B S hS f').obj
           ((smallEtaleDerivedModulePullback B S hS g').obj D.ω) ⟶
-            (derivedStructureSheaf B S hS Y'.1 Y'.2).obj,
+            (derivedStructureSheaf B S hS Y'.obj Y'.property).obj,
         smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w D.ω ≫ τ' =
             (smallEtaleDerivedModulePullback B S hS g).map D.τ ≫
               (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) g).hom ∧
           ∀ ⦃X'' Y'' : AlgebraicSpaces B S hS⦄ (f'' : X'' ⟶ Y'') (h : Y'' ⟶ Y')
-            (g'' : X'' ⟶ X') (sq₂ : IsPullback g'' f'' f' h) (hY'' : IsAffineSpace B S hS Y''.1),
+            (g'' : X'' ⟶ X') (sq₂ : IsPullback g'' f'' f' h) (hY'' : IsAffineSpace B S hS Y''.obj),
             IsAffineBaseChangePair hZ sq₂
               ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp)
               hY'' ((smallEtaleDerivedModulePullback B S hS g').obj D.ω) τ' :=

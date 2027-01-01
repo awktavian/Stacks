@@ -74,10 +74,10 @@ of the small étale site. -/
 abbrev IsFirstOrderThickening (i : 𝒳 ⟶ 𝒳') : Prop :=
   IsClosedImmersion B S hS i ∧
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳'.val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳'.val.val.obj)
       (_hy : y ⋙ 𝒳'.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒳'.val.val.p y
           (CatFiberedInGroupoids.homFunctor i.hom))
@@ -86,7 +86,8 @@ abbrev IsFirstOrderThickening (i : 𝒳 ⟶ 𝒳') : Prop :=
         ⟨yoneda.obj (Over.mk U.hom), isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)⟩
         (Subfunctor.range
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom)
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom)
 
 end AlgebraicGeometry.Stack.AlgebraicStacks
 

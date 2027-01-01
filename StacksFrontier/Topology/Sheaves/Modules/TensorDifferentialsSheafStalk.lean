@@ -67,8 +67,7 @@ variable {S : Type u} [CommRing S] (J : Ideal S) {M : Type u} [AddCommGroup M] [
 `S/J`. -/
 theorem quotientMk_smul (r : S) (t : (S ⧸ J) ⊗[S] M) :
     (Ideal.Quotient.mk J r) • t = r • t := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul b m => rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul']; congr 1
   | add y z hy hz => rw [smul_add, smul_add, hy, hz]
 
@@ -141,9 +140,8 @@ theorem germTensorₛₗ_map {U V : Opens X} (i : V ⟶ U) (hV : x ∈ V)
     (t : (tensorPresheafOverSource φ a).obj (op U)) :
     germTensorₛₗ φ a x V hV ((tensorPresheafOverSource φ a).map i.op t) =
       germTensorₛₗ φ a x U (i.le hV) t := by
-  show germTensorₛₗ φ a x V hV (tensorMapₛₗ φ a i.op t) = _
-  induction t using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero, map_zero]
+  change germTensorₛₗ φ a x V hV (tensorMapₛₗ φ a i.op t) = _
+  induction t using TensorProduct.inductionOn with
   | tmul b ω =>
       rw [tensorMapₛₗ, TensorProduct.map_tmul, germTensorₛₗ, germTensorₛₗ, TensorProduct.map_tmul,
         TensorProduct.map_tmul]
@@ -151,7 +149,7 @@ theorem germTensorₛₗ_map {U V : Opens X} (i : V ⟶ U) (hV : x ∈ V)
         (ω : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
           (differentialsPresheaf a).presheaf x)) => q ⊗ₜ[ToType (A.stalk x)] ω) ?_ ?_
       · obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
-        show Ideal.Quotient.mk _ ((A.germ V x hV).hom ((A.map i.op).hom b)) =
+        change Ideal.Quotient.mk _ ((A.germ V x hV).hom ((A.map i.op).hom b)) =
           Ideal.Quotient.mk _ ((A.germ U x (i.le hV)).hom b)
         exact congrArg (Ideal.Quotient.mk (stalkKernelIdeal φ x))
           (TopCat.Presheaf.germ_res_apply A i x hV b)
@@ -180,11 +178,11 @@ def tensorStalkCocone :
       (differentialsPresheaf a).presheaf x))
   ι :=
     { app := fun V => AddCommGrpCat.ofHom
-        (AddMonoidHom.mk' (germTensorₛₗ φ a x V.unop.1 V.unop.2) (map_add _))
+        (AddMonoidHom.mk' (germTensorₛₗ φ a x V.unop.val V.unop.property) (map_add _))
       naturality := by
         intro V W f
         ext t
-        exact germTensorₛₗ_map φ a x ((OpenNhds.inclusion x).map f.unop) W.unop.2 t }
+        exact germTensorₛₗ_map φ a x ((OpenNhds.inclusion x).map f.unop) W.unop.property t }
 
 /-- The comparison homomorphism from the stalk at `x` of the presheaf
 `U ↦ (A(U)/I(U)) ⊗[A(U)] Ω[A(U)/R(U)]` to `(Aₓ/Iₓ) ⊗[Aₓ] Ω(U)ₓ`. -/
@@ -599,7 +597,7 @@ theorem tensorDifferentialsSheafStalkLinearEquiv_germ_tensorDifferential
   have hE := tensorSheafStalkSheafifyLinearEquiv_germ R A B a φ x U hx
     ((1 : A.obj.obj (op U) ⧸ kernelIdeal φ.hom (op U)) ⊗ₜ[A.obj.obj (op U)]
       CommRingCat.KaehlerDifferential.d (f := a.hom.app (op U)) f)
-  show tensorPresheafStalkKaehlerLinearEquiv φ.hom a.hom x
+  change tensorPresheafStalkKaehlerLinearEquiv φ.hom a.hom x
     ((tensorSheafStalkSheafifyLinearEquiv R A B a φ x).symm _) = _
   refine Eq.trans (congrArg (tensorPresheafStalkKaehlerLinearEquiv φ.hom a.hom x)
     ((LinearEquiv.symm_apply_eq _).mpr hE.symm)) ?_
@@ -688,7 +686,7 @@ theorem conormalSequenceStalkMapF_toCotangent (y : stalkKernelIdeal φ.hom x) :
           (y : ToType (TopCat.Presheaf.stalk A.obj x)) := by
   let := Stacks.RelativeDifferentialStalk.algebraStalk a.hom x
   obtain ⟨U, hx, y₀, hy₀, hgy⟩ := exists_germ_eq_of_mem_stalkKernelIdeal φ.hom x
-    (y : ToType (TopCat.Presheaf.stalk A.obj x)) y.2
+    (y : ToType (TopCat.Presheaf.stalk A.obj x)) y.property
   have hc : (conormalSheafStalkLinearEquiv A B φ x).symm
         ((stalkKernelIdeal φ.hom x).toCotangent y) =
       TopCat.Presheaf.germ (C := AddCommGrpCat.{u})

@@ -53,13 +53,13 @@ variable {C : Type*} [Category* C] {J : GrothendieckTopology C} {R : Sheaf J Rin
 its value at `X`. -/
 theorem sections_eval_injective_of_isTerminal {X : C} (hX : IsTerminal X)
     (N : SheafOfModules.{u} R) :
-    Function.Injective (fun s : N.sections => s.1 (op X)) := by
+    Function.Injective (fun s : N.sections => s.val (op X)) := by
   intro s s' h
   apply Subtype.ext
   funext Y
   have key (t : N.sections) :
-      (N.val.presheaf ⋙ CategoryTheory.forget _).map (hX.from Y.unop).op (t.1 (op X)) = t.1 Y :=
-    t.2 _
+      (N.val.presheaf ⋙ CategoryTheory.forget _).map (hX.from Y.unop).op (t.val (op X)) = t.val Y :=
+    t.property _
   rw [← key s, ← key s']
   exact congrArg _ h
 
@@ -128,7 +128,7 @@ theorem exists_injective_endUlift_over (T : (smallEtaleRingedSite B S hS F hF).C
   let N := SheafOfModules.unit
     ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).over T)
   let e := Stacks.SheafOfModules.uliftForPresentationSectionsEquiv N
-  exact ⟨fun x => (e x).1 (op (Over.mk (𝟙 T))),
+  exact ⟨fun x => (e x).val (op (Over.mk (𝟙 T))),
     (SheafOfModules.sections_eval_injective_of_isTerminal Over.mkIdTerminal N).comp e.injective⟩
 
 /-- **The isomorphism classes of finitely presented quasi-coherent modules on the small étale
@@ -139,14 +139,14 @@ theorem exists_code_of_isTerminal (hT : IsTerminal T)
     ∃ c : {G : Modules.{u, u} B S hS F hF //
         G.IsQuasicoherentOnSite ∧ SheafOfModules.IsFinitePresentationOnSite G} →
         (Σ n k : ℕ, Fin k → Fin n → chartRing B S hS F hF T),
-      ∀ G G', c G = c G' → Nonempty (G.1 ≅ G'.1) := by
+      ∀ G G', c G = c G' → Nonempty (G.val ≅ G'.val) := by
   classical
   obtain ⟨f, hf⟩ := exists_injective_endUlift_over hF T
   let d : ∀ G : {G : Modules.{u, u} B S hS F hF //
       G.IsQuasicoherentOnSite ∧ SheafOfModules.IsFinitePresentationOnSite G},
-      SheafOfModules.FinitePresentationData (G.1.over T) := fun G =>
+      SheafOfModules.FinitePresentationData (G.val.over T) := fun G =>
     (SheafOfModules.nonempty_finitePresentationData
-      (hasFiniteGlobalPresentation_over_of_isAffine hF hTa G.1 G.2.1 G.2.2)).some
+      (hasFiniteGlobalPresentation_over_of_isAffine hF hTa G.val G.property.1 G.property.2)).some
   let g : SheafOfModules.PresentationCode
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).over T) →
       (Σ n k : ℕ, Fin k → Fin n → chartRing B S hS F hF T) :=
@@ -195,7 +195,7 @@ theorem exists_injective_hom_of_isTerminal (hT : IsTerminal T)
     (hasFiniteGlobalPresentation_over_of_isAffine hF hTa G hq hfp)
   obtain ⟨u, hu⟩ := d.exists_injective_hom (G'.over T)
   refine ⟨d.n, fun f i => (u ((SheafOfModules.overFunctor
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O) T).map f) i).1
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O) T).map f) i).val
       (op (Over.mk (𝟙 T))), ?_⟩
   intro f g h
   refine overFunctor_map_injective_of_isTerminal hF hT (hu (funext fun i => ?_))

@@ -111,7 +111,7 @@ agrees with the scheme-theoretic fibre over the generic point `⊥` of `Spec(R)`
 public def genericFiberIsoFiberBot :
     S.genericFiber ≅ S.X_to_R.fiber (⊥ : PrimeSpectrum S.R) := by
   let η : Spec (.of S.R) := (⊥ : PrimeSpectrum S.R)
-  let _ : η.asIdeal.IsPrime := η.2
+  let _ : η.asIdeal.IsPrime := η.isPrime
   let e : S.K ≃+* (⊥ : Ideal S.R).ResidueField :=
     IsFractionRing.ringEquivOfRingEquiv (RingEquiv.refl S.R)
   let eCat := e.toCommRingCatIso
@@ -187,8 +187,8 @@ public theorem relativeDimension_model : RelativeDimension S.X_to_R 1 := by
         · subst z; infer_instance
         · subst z; exact hy
       obtain ⟨x⟩ := hne
-      exact ⟨(S.X_to_R.fiberHomeo _ x).1,
-        Set.mem_singleton_iff.mp (Set.mem_preimage.mp (S.X_to_R.fiberHomeo _ x).2)⟩
+      exact ⟨(S.X_to_R.fiberHomeo _ x).val,
+        Set.mem_singleton_iff.mp (Set.mem_preimage.mp (S.X_to_R.fiberHomeo _ x).property)⟩
     have _ : Surjective S.X_to_R := ⟨hsurj⟩
     exact ⟨AlgebraicGeometry.specialFiber_equidimensional S.X_to_R,
       (AlgebraicGeometry.topologicalKrullDim_specialFiber_eq_genericFiber S.X_to_R).trans

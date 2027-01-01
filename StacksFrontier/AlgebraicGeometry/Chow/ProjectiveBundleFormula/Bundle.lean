@@ -30,6 +30,10 @@ operator `c₁(𝒪(1)) ∩ -` on its Chow groups, whose factoring through ratio
 * [Stacks Project, Tag 02TI](https://stacks.math.columbia.edu/tag/02TI)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory

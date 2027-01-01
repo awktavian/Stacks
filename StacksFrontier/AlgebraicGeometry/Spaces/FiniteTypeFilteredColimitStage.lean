@@ -24,6 +24,14 @@ second assertion of Stacks 01BB for algebraic spaces,
 * [Stacks Project, Tag 01BB](https://stacks.math.columbia.edu/tag/01BB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules
@@ -42,25 +50,25 @@ variable {U : AlgebraicSpaces B S hS}
 maps, on a quasi-compact algebraic space, lands in one stage**: every section of the source is
 carried to the image of a section of that stage. -/
 theorem exists_stage_of_isFiniteType_of_isQuasiCompactSpace
-    (hUqc : IsQuasiCompactSpace B S hS U.1) {I : Type u} [SmallCategory I] [IsFiltered I]
-    (D : I ⥤ Modules.{u, u} B S hS U.1 U.2) (c : Cocone D) (hc : IsColimit c)
+    (hUqc : IsQuasiCompactSpace B S hS U.obj) {I : Type u} [SmallCategory I] [IsFiltered I]
+    (D : I ⥤ Modules.{u, u} B S hS U.obj U.property) (c : Cocone D) (hc : IsColimit c)
     (hmono : ∀ {i j : I} (f : i ⟶ j), Mono (D.map f))
-    {G : Modules.{u, u} B S hS U.1 U.2} (m : G ⟶ c.pt) (hft : G.IsFiniteType) :
-    ∃ k, ∀ (Z : (smallEtaleRingedSite B S hS U.1 U.2).Cᵒᵖ) (x : G.val.obj Z),
+    {G : Modules.{u, u} B S hS U.obj U.property} (m : G ⟶ c.pt) (hft : G.IsFiniteType) :
+    ∃ k, ∀ (Z : (smallEtaleRingedSite B S hS U.obj U.property).Cᵒᵖ) (x : G.val.obj Z),
       ∃ y, (c.ι.app k).val.app Z y = m.val.app Z x := by
   classical
   have : ∀ (i j : I) (f : i ⟶ j), Mono (D.map f) := fun _ _ f => hmono f
-  have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS U.1 U.2).C :=
-    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS U.1))
-  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS U.1 U.2) :=
+  have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS U.obj U.property).C :=
+    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS U.obj))
+  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS U.obj U.property) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
   have : G.IsFiniteType := hft
-  set J := (smallEtaleRingedSite B S hS U.1 U.2).J with hJ
+  set J := (smallEtaleRingedSite B S hS U.obj U.property).J with hJ
   obtain ⟨I₀, W, hW, hgen⟩ :=
     (isFiniteTypeSections_of_isFiniteType (J := J) G).exists_generators
   choose n s hs using hgen
   obtain ⟨U₀, φ, haff, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS U.1 U.2).1 hUqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS U.obj U.property).1 hUqc
   have hid : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (𝟙 (yoneda.obj U₀)) := by
@@ -68,17 +76,17 @@ theorem exists_stage_of_isFiniteType_of_isQuasiCompactSpace
       rw [CategoryTheory.Functor.map_id]
       infer_instance
     simpa using (presheaf_yoneda_map_etale_iff B S hS (𝟙 U₀)).2 het₀
-  have hchart : IsEtaleChart B S hS U.1 (CostructuredArrow.mk φ) := by
+  have hchart : IsEtaleChart B S hS U.obj (CostructuredArrow.mk φ) := by
     have h₀ := het U₀ (𝟙 (yoneda.obj U₀)) hid
     rwa [Category.id_comp] at h₀
-  set A : SmallEtale B S hS U.1 := ⟨CostructuredArrow.mk φ, hchart⟩ with hA
+  set A : SmallEtale B S hS U.obj := ⟨CostructuredArrow.mk φ, hchart⟩ with hA
   have hAaff : IsAffine
-      ((SmallEtale.toOver B S hS U.1 ⋙ BigFppfOver.toScheme B S hS).obj A) := haff
+      ((SmallEtale.toOver B S hS U.obj ⋙ BigFppfOver.toScheme B S hS).obj A) := haff
   have hAcov : J.CoversTop (fun _ : PUnit.{u + 2} => A) :=
-    SmallEtale.coversTop_of_isSurjective B S hS U.1 U.2 A
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS U.1 U.2 U₀ φ).1 hsurj)
+    SmallEtale.coversTop_of_isSurjective B S hS U.obj U.property A
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS U.obj U.property U₀ φ).1 hsurj)
   obtain ⟨ι₁, hι₁, V, f₁, hVaff, hle₁, hcov₁⟩ :=
-    SmallEtale.exists_finite_affine_refinement B S hS U.1 A hAaff _ (hW A)
+    SmallEtale.exists_finite_affine_refinement B S hS U.obj A hAaff _ (hW A)
   have := hι₁
   choose b hb using fun t => (Sieve.mem_ofObjects_iff W (f₁ t)).1
     (hle₁ _ (Sieve.ofArrows_mk V f₁ t))
@@ -90,11 +98,11 @@ theorem exists_stage_of_isFiniteType_of_isQuasiCompactSpace
     Stacks.Sites.exists_covering_stage_of_finite_family D c hc
       (fun j => m.val.app _ (G.val.restrictₛₗ (q t).op (s (b t) j)))
   choose ι₂ hι₂ V₂ f₂ hV₂aff hle₂ hcov₂ using fun t =>
-    SmallEtale.exists_finite_affine_refinement B S hS U.1 (V t) (hVaff t) _ (hSv t)
+    SmallEtale.exists_finite_affine_refinement B S hS U.obj (V t) (hVaff t) _ (hSv t)
   have := hι₂
   choose kk zz hzz using fun (t : ι₁) (m : ι₂ t) =>
     hSvlift t (V₂ t m) (f₂ t m) (hle₂ t _ (Sieve.ofArrows_mk _ _ m))
-      (isQuasiCompactObject_of_isAffine B S hS U.1 (V₂ t m) (hV₂aff t m))
+      (isQuasiCompactObject_of_isAffine B S hS U.obj (V₂ t m) (hV₂aff t m))
   obtain ⟨k, hk⟩ :=
     Stacks.Filtered.exists_hom_of_finite (I := I) (fun p : Σ t : ι₁, ι₂ t => kk p.1 p.2)
   have hlift : ∀ (t : ι₁) (l : ι₂ t), ∃ z : Fin (n (b t)) →
@@ -120,7 +128,7 @@ theorem exists_stage_of_isFiniteType_of_isQuasiCompactSpace
   refine ⟨k, fun Z x => ?_⟩
   have : Mono (c.ι.app k) := hc.mono_ι_app_of_isFiltered k
   let N := ImageSubsheaf.monoRangeSubmodule (c.ι.app k)
-  show m.val.app Z x ∈ N.obj Z
+  change m.val.app Z x ∈ N.obj Z
   refine N.isSheaf _ ?_
   refine J.transitive (hcovTop Z.unop) _ fun Y g hg => ?_
   obtain ⟨p, ⟨h⟩⟩ := (Sieve.mem_ofObjects_iff _ g).1 hg

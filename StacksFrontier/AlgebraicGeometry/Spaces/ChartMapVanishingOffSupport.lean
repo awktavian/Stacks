@@ -94,24 +94,24 @@ image contains the point over which — and over every chart over which — the 
 nonzero sections; so `u` vanishes there by
 `AlgebraicGeometry.Space.val_app_eq_zero_of_subsingleton`. -/
 theorem exists_chart_forall_val_app_eq_zero_of_notMem_supportOfSheaf
-    {M N : Modules.{u, u} B S hS X.1 X.2} (hMft : SheafOfModules.IsFiniteTypeOnSite M)
-    (u : M ⟶ N) {x : points B S hS X.1}
-    (hx : x ∉ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M)) :
-    ∃ W : SmallEtale B S hS X.1,
+    {M N : Modules.{u, u} B S hS X.obj X.property} (hMft : SheafOfModules.IsFiniteTypeOnSite M)
+    (u : M ⟶ N) {x : points B S hS X.obj}
+    (hx : x ∉ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M)) :
+    ∃ W : SmallEtale B S hS X.obj,
       x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.1.hom) ∧
-        ∀ (V : SmallEtale B S hS X.1), (V ⟶ W) → u.val.app (op V) = 0 := by
+          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom) ∧
+        ∀ (V : SmallEtale B S hS X.obj), (V ⟶ W) → u.val.app (op V) = 0 := by
   have := hMft
-  obtain ⟨p, hp⟩ := exists_geometricRepresentative B S hS X.1 x
+  obtain ⟨p, hp⟩ := exists_geometricRepresentative B S hS X.obj x
   have hsub : Subsingleton (stalkSet p
       (((SheafOfModules.toSheaf _).obj M).obj ⋙ forget AddCommGrpCat.{u})) := by
     by_contra hc
     exact hx ⟨p, hp, hc⟩
   obtain ⟨W, hW⟩ :=
-    exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.1 X.2 (𝟙 M) p hsub
+    exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.obj X.property (𝟙 M) p hsub
   exact ⟨W.chart,
-    ⟨(neighborhoodPoint B S hS X.1 W).image,
-      (neighborhoodPoint_image B S hS X.1 W).trans hp⟩,
+    ⟨(neighborhoodPoint B S hS X.obj W).image,
+      (neighborhoodPoint_image B S hS X.obj W).trans hp⟩,
     fun V g => val_app_eq_zero_of_subsingleton B S hS u V (hW V g)⟩
 
 /-! ### The base change of a map vanishing on the sections over a chart -/
@@ -125,17 +125,17 @@ of scalars appears on its right-hand side is the map on sections over the chart 
 (`AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_map_val_app_idEtaleChart`), which is
 zero by hypothesis, and the extension of scalars of the zero map is zero. -/
 theorem modulePullback_map_val_app_eq_zero_of_val_app_eq_zero {X' Y : AlgebraicSpaces B S hS}
-    (f : X' ⟶ Y) {M N : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
+    (f : X' ⟶ Y) {M N : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (u : M ⟶ N)
-    (d : ChartDiagram B S hS X'.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (d : ChartDiagram B S hS X'.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (h : u.val.app (op d.V) = 0) :
     ((modulePullback B S hS f).map u).val.app (op d.U) = 0 := by
   let : Algebra
-      (chartRing B S hS (chartSpace B S hS Y d.V).1 (chartSpace B S hS Y d.V).2
+      (chartRing B S hS (chartSpace B S hS Y d.V).obj (chartSpace B S hS Y d.V).property
         (chartSpaceIdChartDiagram B S hS f d).V)
-      (chartRing B S hS X'.1 X'.2 d.U) := chartDiagramAlgebra B S hS f d
+      (chartRing B S hS X'.obj X'.property d.U) := chartDiagramAlgebra B S hS f d
   have key : ((etaleModulePullback B S hS (chartToSpace B S hS Y d.V)
         (isEtale_chartToSpace B S hS Y d.V)).map u).val.app
       (op (chartSpaceIdChartDiagram B S hS f d).V) = 0 :=
@@ -146,7 +146,7 @@ theorem modulePullback_map_val_app_eq_zero_of_val_app_eq_zero {X' Y : AlgebraicS
     rw [key]; rfl
   refine (val_app_eq_zero_iff_lTensor_chartRing B S hS f hM hN u d hU hV).2 ?_
   refine Eq.trans (congrArg (fun φ => LinearMap.lTensor
-    (chartRing B S hS X'.1 X'.2 d.U) φ) hhom) ?_
+    (chartRing B S hS X'.obj X'.property d.U) φ) hhom) ?_
   exact LinearMap.lTensor_zero _
 
 end AlgebraicGeometry.Space

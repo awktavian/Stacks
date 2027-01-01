@@ -105,22 +105,22 @@ theorem isFiniteType_of_finite_sections_affineOpens (F : X.Modules) [F.IsQuasico
 /-- The affine opens of `X` cover `X` and their sections detect finite type: the special case of
 `isFiniteType_of_finite_sections_affineOpens` for the cover by *all* affine opens. -/
 theorem isFiniteType_of_finite_sections (F : X.Modules) [F.IsQuasicoherent]
-    (h : ∀ V : X.affineOpens, Module.Finite Γ(X, V.1) Γ(F, V.1)) : F.IsFiniteType :=
+    (h : ∀ V : X.affineOpens, Module.Finite Γ(X, V.val) Γ(F, V.val)) : F.IsFiniteType :=
   isFiniteType_of_finite_sections_affineOpens F (fun V : X.affineOpens => (V : X.Opens))
-    (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.2) h
+    (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.property) h
 
 /-! ### The finite type of a power of a sheaf of ideals -/
 
 /-- The sections of `Iⁿ` over an affine open `V` are the finite `Γ(X, V)`-module `I(V)ⁿ`, as
 soon as `I(V)` is finitely generated. -/
 theorem finite_sections_idealPow (I : X.IdealSheafData) (n : ℕ) (V : X.affineOpens)
-    (h : (I.ideal V).FG) : Module.Finite Γ(X, V.1) Γ(idealPow I n, V.1) := by
-  have he : (idealPowerMultiple I n (structureModule X)).toSubmodule.obj (op V.1)
-      = (I.ideal V ^ n : Ideal Γ(X, V.1)) := obj_idealPow_affineOpen I n V
-  have hfin : Module.Finite Γ(X, V.1) (I.ideal V ^ n : Ideal Γ(X, V.1)) :=
+    (h : (I.ideal V).FG) : Module.Finite Γ(X, V.val) Γ(idealPow I n, V.val) := by
+  have he : (idealPowerMultiple I n (structureModule X)).toSubmodule.obj (op V.val)
+      = (I.ideal V ^ n : Ideal Γ(X, V.val)) := obj_idealPow_affineOpen I n V
+  have hfin : Module.Finite Γ(X, V.val) (I.ideal V ^ n : Ideal Γ(X, V.val)) :=
     Module.Finite.iff_fg.mpr h.pow
-  exact Module.Finite.equiv (M := (I.ideal V ^ n : Ideal Γ(X, V.1)))
-    (N := Γ(idealPow I n, V.1)) (LinearEquiv.ofEq _ _ he.symm)
+  exact Module.Finite.equiv (M := (I.ideal V ^ n : Ideal Γ(X, V.val)))
+    (N := Γ(idealPow I n, V.val)) (LinearEquiv.ofEq _ _ he.symm)
 
 /-- **The bridge between the two finite type conditions on a sheaf of ideals.**  If the ideal
 `I.ideal V` is finitely generated for every affine open `V` — that is, if `I` is of finite type

@@ -190,11 +190,11 @@ variable {A : Type u} [Category.{v} A] {M : ℕ}
 
 /-- An index out of a simplex, read one truncation level higher. -/
 def EpiOut.raise {S : SimplexCategory} (j : EpiOut M S) : EpiOut (M + 1) S :=
-  ⟨⟨j.target.obj, j.target.property.trans (Nat.le_succ M)⟩, j.hom, j.2.2⟩
+  ⟨⟨j.target.obj, j.target.property.trans (Nat.le_succ M)⟩, j.hom, j.2.property⟩
 
 /-- An index whose target is `M`-truncated, read one truncation level lower. -/
 def EpiOut.lowerOf {S : SimplexCategory} (j : EpiOut (M + 1) S) (h : j.target.obj.len ≤ M) :
-    EpiOut M S := ⟨⟨j.target.obj, h⟩, j.hom, j.2.2⟩
+    EpiOut M S := ⟨⟨j.target.obj, h⟩, j.hom, j.2.property⟩
 
 /-- **For a simplex of dimension at most `M` the indices out of it do not depend on whether the
 ambient truncation level is `M` or `M + 1`**, because an epimorphism cannot raise the dimension. -/
@@ -480,24 +480,24 @@ theorem exists_isCoveringOver_objects_in_cofan (J : Pretopology C) (B : Set C)
         Nonempty (IsColimit (Cofan.cons Z' g z' fun aa ↦ (cofanOfType g).inj aa ≫ s)) := by
   classical
   have hsub : ∀ i : W.I, Subsingleton { k : (cofanOfType g).pt.I // v.f k = i } :=
-    fun i ↦ ⟨fun k k' ↦ Subtype.ext (hv (k.2.trans k'.2.symm))⟩
+    fun i ↦ ⟨fun k k' ↦ Subtype.ext (hv (k.property.trans k'.property.symm))⟩
   choose ι A a hAB hAJ using fun i : W.I ↦
     exists_ofArrows_sum_mem J B hcover hadjoin (hsub i)
-      (fun k : { k : (cofanOfType g).pt.I // v.f k = i } ↦ ((cofanOfType g).pt.obj k.1).left)
-      (fun k ↦ (v.φ k.1).left ≫ eqToHom (congrArg (fun m ↦ (W.obj m).left) k.2))
-      (fun k ↦ hg k.1.1 k.1.2)
+      (fun k : { k : (cofanOfType g).pt.I // v.f k = i } ↦ ((cofanOfType g).pt.obj k.val).left)
+      (fun k ↦ (v.φ k.val).left ≫ eqToHom (congrArg (fun m ↦ (W.obj m).left) k.property))
+      (fun k ↦ hg k.val.1 k.val.2)
   have hdex : ∃ d : ∀ (i : W.I)
         (m : ι i ⊕ { k : (cofanOfType g).pt.I // v.f k = i }),
         Sum.elim (A i)
             (fun k : { k : (cofanOfType g).pt.I // v.f k = i } ↦
-              ((cofanOfType g).pt.obj k.1).left) m ⟶ (W.obj i).left,
+              ((cofanOfType g).pt.obj k.val).left) m ⟶ (W.obj i).left,
       (∀ i, Presieve.ofArrows (Sum.elim (A i)
           (fun k : { k : (cofanOfType g).pt.I // v.f k = i } ↦
-            ((cofanOfType g).pt.obj k.1).left)) (d i) ∈ J (W.obj i).left) ∧
+            ((cofanOfType g).pt.obj k.val).left)) (d i) ∈ J (W.obj i).left) ∧
       (∀ (i : W.I) (k : { k : (cofanOfType g).pt.I // v.f k = i }), d i (Sum.inr k)
-        = (v.φ k.1).left ≫ eqToHom (congrArg (fun m ↦ (W.obj m).left) k.2)) := by
+        = (v.φ k.val).left ≫ eqToHom (congrArg (fun m ↦ (W.obj m).left) k.property)) := by
     refine ⟨fun i ↦ Sum.rec (a i)
-      (fun k ↦ (v.φ k.1).left ≫ eqToHom (congrArg (fun m ↦ (W.obj m).left) k.2)),
+      (fun k ↦ (v.φ k.val).left ≫ eqToHom (congrArg (fun m ↦ (W.obj m).left) k.property)),
       fun i ↦ ?_, fun _ _ ↦ rfl⟩
     refine mem_coverings_of_eq (congrArg (Presieve.ofArrows _) ?_) (hAJ i)
     funext z
@@ -522,11 +522,11 @@ theorem exists_isCoveringOver_objects_in_cofan (J : Pretopology C) (B : Set C)
       fun k ↦ Over.homMk (𝟙 _) ((Category.id_comp _).trans (hwk k))⟩, ?_, ?_, ?_, ?_, ?_⟩
   · rintro ⟨i, m | k⟩
     · exact hAB i m
-    · exact hg k.1.1 k.1.2
+    · exact hg k.val.1 k.val.2
   · rintro ⟨i, m⟩
     exact hAB i m
   · exact isCoveringOver_sigma J W (fun i ↦ ι i ⊕ { k : (cofanOfType g).pt.I // v.f k = i })
-      (fun i ↦ Sum.elim (A i) (fun k ↦ ((cofanOfType g).pt.obj k.1).left)) d hdJ
+      (fun i ↦ Sum.elim (A i) (fun k ↦ ((cofanOfType g).pt.obj k.val).left)) d hdJ
   · refine FormalCoproduct.hom_ext rfl fun k ↦ ?_
     rw [eqToHom_refl, Category.comp_id]
     refine Over.OverMorphism.ext ?_
@@ -536,7 +536,7 @@ theorem exists_isCoveringOver_objects_in_cofan (J : Pretopology C) (B : Set C)
   · refine ⟨isColimitCofanOfBijective _ ?_ ?_⟩
     · constructor
       · refine Function.LeftInverse.injective (g := fun q ↦
-          Sum.elim (fun m ↦ ⟨none, ⟨q.1, m⟩⟩) (fun k ↦ ⟨some k.1.1, k.1.2⟩) q.2) ?_
+          Sum.elim (fun m ↦ ⟨none, ⟨q.1, m⟩⟩) (fun k ↦ ⟨some k.val.1, k.val.2⟩) q.2) ?_
         rintro ⟨_ | aa, k⟩ <;> rfl
       · rintro ⟨i, m | k⟩
         · exact ⟨⟨none, ⟨i, m⟩⟩, rfl⟩

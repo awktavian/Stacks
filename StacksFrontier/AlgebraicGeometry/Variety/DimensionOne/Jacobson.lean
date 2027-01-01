@@ -127,12 +127,11 @@ public lemma exists_algebraMap_eq_pow_mul {K : Type*} [IsDomain A] [Ring.Dimensi
 public lemma isUnit_add_of_isUnit_of_mem_jacobson {a b : A} (ha : IsUnit a)
     (hb : b ∈ Ring.jacobson A) : IsUnit (a + b) := by
   obtain ⟨u, rfl⟩ := ha
-  have hb_bot : b ∈ Ideal.jacobson (⊥ : Ideal A) := by rwa [Ideal.jacobson_bot]
   have hfactor : (u : A) + b = (b * ((u⁻¹ : Aˣ) : A) + 1) * (u : A) := by
     rw [add_mul, mul_assoc, u.inv_mul]
     ring
   rw [hfactor]
-  exact (Ideal.mem_jacobson_bot.mp hb_bot _).mul u.isUnit
+  exact (Ring.mem_jacobson_iff.mp hb _).mul u.isUnit
 
 /-- For an injective integral extension, an element of the base whose image lies in the
 Jacobson radical already lies in the Jacobson radical. -/

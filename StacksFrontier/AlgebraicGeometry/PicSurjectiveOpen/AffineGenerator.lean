@@ -82,7 +82,7 @@ theorem exists_smul_germ_eq_of_surjective_smul (M : X.Modules) [M.IsQuasicoheren
   obtain ⟨r, hr⟩ := hsurj s
   have hcu : IsUnit ((X.presheaf.germ A y hy).hom (c : Γ(X, A))) :=
     (IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk y)
-      (hA.primeIdealOf ⟨y, hy⟩).asIdeal (c : Γ(X, A))).mpr c.2
+      (hA.primeIdealOf ⟨y, hy⟩).asIdeal (c : Γ(X, A))).mpr c.property
   obtain ⟨u, hu⟩ := hcu
   refine ⟨(u⁻¹ : (X.presheaf.stalk y)ˣ) * (X.presheaf.germ A y hy).hom r, ?_⟩
   have hgerm : (Stacks.ModuleStalkSpecialization.germₗ M hy) s
@@ -142,7 +142,7 @@ theorem notMem_maximalIdeal_smul_top_germ_of_bijective_smul (M : X.Modules) [M.I
     show (c : Γ(X, A)) • t = (0 : Γ(X, A)) • t
     rw [zero_smul]
     exact hc
-  exact c.2 (hc0 ▸ (hA.primeIdealOf ⟨y, hy⟩).asIdeal.zero_mem)
+  exact c.property (hc0 ▸ (hA.primeIdealOf ⟨y, hy⟩).asIdeal.zero_mem)
 
 /-- **A free rank-one module of sections on an affine open is a generator.** If `M` is an
 invertible module on a scheme, `A` an affine open and `r ↦ r • t` a bijection

@@ -42,9 +42,12 @@ interchangeable: `HomologicalComplex.mapBifunctorMap` carries `HasMapBifunctor` 
 arguments, and synthesis at the two spellings returns two different instance terms, so an
 instance keyed on one is not found for the other even though the two morphisms are defeq.
 `Stacks.SheafOfModules.KFlatStalkCriterion` makes the same observation about the two spellings
-of the ring sheaf of a ringed space, which is also why the `local instance_reducible` block is
-needed to synthesize `Stacks.SheafOfModules.Tensor.sheafTensor S.sheaf`'s instances for
-`S : AlgebraicGeometry.RingedSpace`.
+of the ring sheaf of a ringed space, which is also why synthesizing
+`Stacks.SheafOfModules.Tensor.sheafTensor S.sheaf`'s instances for
+`S : AlgebraicGeometry.RingedSpace` relies on `TopCat.Sheaf`, `CategoryTheory.sheafCompose` and
+`AlgebraicGeometry.SheafedSpace.sheaf` unfolding at instance transparency. Mathlib declares them
+so (the first is an `abbrev`, the other two are `@[implicit_reducible]`), so this file needs no
+reducibility attribute of its own.
 
 ## References
 
@@ -56,9 +59,6 @@ needed to synthesize `Stacks.SheafOfModules.Tensor.sheafTensor S.sheaf`'s instan
 -/
 
 @[expose] public section
-
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace MonoidalCategory
 
@@ -117,7 +117,7 @@ theorem stalkTensorComplexIso_hom_naturality
   let := fun n : ℤ => stalkFunctor_preservesAntidiagonalCoproducts
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x n
   apply CategoryTheory.Functor.mapBifunctorTotalIso_hom_naturality
-  all_goals exact fun f N => stalkTensorIso_naturality_left (ringedSpaceOfSheaf R) x f N
+  exact fun f N => stalkTensorIso_naturality_left (ringedSpaceOfSheaf R) x f N
 
 /-- **The consequence of [Stacks, Tag 064I] on a ringed space.**  If `a : K ⟶ K'` and
 `b : L ⟶ L'` are morphisms of cochain complexes of `𝒪_X`-modules whose stalk maps at every point

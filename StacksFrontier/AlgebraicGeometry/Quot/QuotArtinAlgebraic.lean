@@ -41,7 +41,7 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (X : AlgebraicSpaces B S hS) (f : X ⟶ schemeSpace (BigFppfOver.terminalObj B S hS))
-  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
   (hF : F.IsQuasicoherentOnSite)
 
 /-- **`Quot_{F/X/S}` is an algebraic space locally of finite presentation over `S`.** Let `S` be
@@ -54,7 +54,7 @@ Artin's axioms (Stacks 07Y1)"]
 theorem isAlgebraicSpace_and_isLocallyOfFinitePresentation_quotOverBase
     [AlgebraicGeometry.IsNoetherian S] (hG : ∀ s : S, IsGRing (S.presheaf.stalk s))
     (hsep : IsSeparated B S hS f.hom) (hFfp : F.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS X.2 f.hom F) :
+    (hflat : IsFlatOver B S hS X.property f.hom F) :
     ∀ N : QuotSitePresheafModel (quotOverBase X f hf F hF),
       IsAlgebraicSpace B S hS N.presheaf ∧ IsLocallyOfFinitePresentation B S hS N.toBase := by
   have halg : IsAlgebraicSpace B S hS (quotOverBasePresheaf X f hf F hF) :=

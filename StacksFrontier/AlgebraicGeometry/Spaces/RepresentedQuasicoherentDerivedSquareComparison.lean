@@ -22,6 +22,12 @@ pullbacks with degreewise pullback it is the class of a degreewise isomorphism.
 * `AlgebraicGeometry.Space.representedZariskiToposDerivedPullbackCompIso_hom_app_comparison`
 -/
 
+open AlgebraicGeometry.Space in
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_representedZariskiCompSmallEtaleHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_zariskiCompRepresentedZariskiHom
+  hasLeftDerivedFunctor_representedZariskiPullbackOnHomotopy
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -36,9 +42,6 @@ open Stacks.Cohomology.DerivedPullbackOfToposHom
 open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace Stacks.Duality
 

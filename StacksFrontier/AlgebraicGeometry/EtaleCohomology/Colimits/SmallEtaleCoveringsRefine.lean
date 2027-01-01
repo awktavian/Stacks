@@ -216,8 +216,8 @@ private theorem exists_finite_affine_refinement_smallEtale [CompactSpace S]
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
     (fun x : B.inclusion.obj (B.obj S hS) => Set.range (B.inclusion.map (Z x).obj.hom)) hopen
     fun x _ => Set.mem_iUnion.2 ⟨x, hZx x⟩
-  refine ⟨{x : B.inclusion.obj (B.obj S hS) // x ∈ s}, inferInstance, fun t => Z t.1,
-    fun t => hZaff t.1, fun t => hZmem t.1, fun x => ?_⟩
+  refine ⟨{x : B.inclusion.obj (B.obj S hS) // x ∈ s}, inferInstance, fun t => Z t.val,
+    fun t => hZaff t.val, fun t => hZmem t.val, fun x => ?_⟩
   obtain ⟨y, hy, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
   exact ⟨⟨y, hy⟩, hx⟩
 

@@ -103,7 +103,7 @@ instance universalQuasiFiniteScheme_irreducibleSpace
   exact Subtype.irreducibleSpace
     ⟨⟨_, specializedFiberRing_mem_universalQuasiFiniteOpen n d
         (Classical.choice inferInstance)⟩,
-      (IrreducibleSpace.isIrreducible_univ _).2.open_subset (universalQuasiFiniteOpen n d).2
+      (IrreducibleSpace.isIrreducible_univ _).2.open_subset (universalQuasiFiniteOpen n d).is_open'
         (Set.subset_univ _)⟩
 
 /-! ### The affine charts of the quasi-finite locus
@@ -181,7 +181,7 @@ private theorem exists_awayLift_eq (y : (universalQuasiFiniteOpen n d).toScheme)
     exact Set.mem_range_self y
   obtain ⟨_, ⟨b, rfl⟩, hmem, hsub⟩ :=
     PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hy
-      (universalQuasiFiniteOpen n d).2
+      (universalQuasiFiniteOpen n d).is_open'
   have hb : AwayCond n d b := by rwa [AwayCond, range_awayChart]
   obtain ⟨z, hz⟩ : (universalQuasiFiniteOpen n d).ι y ∈ Set.range ⇑(awayChart n d b) := by
     rwa [range_awayChart]
@@ -194,8 +194,8 @@ private theorem exists_awayLift_eq (y : (universalQuasiFiniteOpen n d).toScheme)
 /-- The cover of `Y_{n,d}` by the charts `Spec(B_b)` it contains. -/
 private def awayCover : ((universalQuasiFiniteOpen n d).toScheme).OpenCover :=
   Scheme.Cover.mkOfCovers { b : universalQuotientRing n d // AwayCond n d b }
-    (fun b => Spec (.of (Localization.Away b.1)))
-    (fun b => awayLift n d b.1 b.2)
+    (fun b => Spec (.of (Localization.Away b.val)))
+    (fun b => awayLift n d b.val b.property)
     (fun y => by
       obtain ⟨b, hb, z, hz⟩ := exists_awayLift_eq n d y
       exact ⟨⟨b, hb⟩, z, hz⟩)
@@ -345,7 +345,7 @@ private theorem awayCond_universalJacobian : AwayCond n d (universalJacobian n d
     exact (HasRingHomProperty.Spec_iff (P := @LocallyQuasiFinite)).mpr
       (RingHom.quasiFinite_algebraMap.mpr inferInstance)
   rintro _ ⟨z, rfl⟩
-  show (universalAmbientMorphism n d).QuasiFiniteAt _
+  change (universalAmbientMorphism n d).QuasiFiniteAt _
   exact (Scheme.Hom.quasiFiniteAt_comp_iff_of_isOpenImmersion
     (f := awayChart n d (universalJacobian n d))
     (g := universalAmbientMorphism n d)).mp
@@ -362,7 +362,7 @@ private theorem isRegular_toScheme : IsRegular ((universalQuasiFiniteOpen n d).t
   have _ : IsRegularRing (Localization.Away b) :=
     isRegularRing_of_isLocalization (Submonoid.powers b)
   refine ⟨⟨awayLift n d b hb ''ᵁ ⊤, (isAffineOpen_top _).image_of_isOpenImmersion _⟩, ?_, ?_⟩
-  · show y ∈ (awayLift n d b hb ''ᵁ ⊤ : ((universalQuasiFiniteOpen n d).toScheme).Opens)
+  · change y ∈ (awayLift n d b hb ''ᵁ ⊤ : ((universalQuasiFiniteOpen n d).toScheme).Opens)
     rw [Scheme.Hom.image_top_eq_opensRange]
     exact Scheme.Hom.mem_opensRange.mpr ⟨z, hz⟩
   · exact IsRegularRing.of_ringEquiv
@@ -375,9 +375,10 @@ private theorem syntomic_toScheme :
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Syntomic)
   refine (IsZariskiLocalAtSource.iff_of_openCover (P := @Syntomic)
     (awayCover n d)).mpr fun b => ?_
-  show Syntomic (awayLift n d b.1 b.2 ≫
+  change Syntomic (awayLift n d b.val b.property ≫
     (universalQuasiFiniteOpen n d).ι ≫ universalAmbientMorphism n d)
-  exact (awayLift_comp_iff (P := @Syntomic) n d b.1 b.2).mpr (syntomic_away n d b.1 b.2)
+  exact (awayLift_comp_iff (P := @Syntomic) n d b.val b.property).mpr (syntomic_away n d b.val
+      b.property)
 
 private theorem exists_dense_opens_etale_toScheme :
     ∃ V : ((universalQuasiFiniteOpen n d).toScheme).Opens,
@@ -400,7 +401,7 @@ private theorem exists_dense_opens_etale_toScheme :
     exact (awayLift_comp_iff (P := @Etale) n d _ hb).mpr
       (RingHom.etale_algebraMap.mpr (etale_away_universalJacobian n d))
   refine ⟨Scheme.Hom.opensRange (awayLift n d (universalJacobian n d) hb),
-    (Scheme.Hom.opensRange (awayLift n d (universalJacobian n d) hb)).2.dense
+    (Scheme.Hom.opensRange (awayLift n d (universalJacobian n d) hb)).is_open'.dense
       ⟨_, Scheme.Hom.mem_opensRange.mpr ⟨z, rfl⟩⟩, ?_⟩
   have hr : Set.range ⇑(Scheme.Hom.opensRange
       (awayLift n d (universalJacobian n d) hb)).ι =

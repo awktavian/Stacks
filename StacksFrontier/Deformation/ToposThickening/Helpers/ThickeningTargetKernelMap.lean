@@ -30,7 +30,7 @@ This module is a helper and carries no `@[stacks]` attribute.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.SheafOfModules.FlatSquareZero (ringMap reductionTensorMap multiplicationMap)
 
@@ -38,7 +38,7 @@ universe v u v₁ u₁ v₂ u₂ w
 
 namespace Deformation.ToposThickening.ThickeningTargetMorphism
 
-variable {X : RingedTopos.{v, u, w}} {Y₁ : RingedTopos.{v₁, u₁, w}} {Y₂ : RingedTopos.{v₂, u₂, w}}
+variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w}} {Y₂ : RingedSite.{u₂, v₂, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -62,7 +62,7 @@ theorem pushforwardModules_map_f_tensorSectionPairing {F : SheafOfModules.{w}
     (E : Abelian.YonedaExtension ((structureRestrict i₂).obj F)
       ((structureRestrict i₂).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₂)).flip.obj F).obj hi₂.I)) 0)
-    (hE : (extensionActionMap hi₂ E).1 =
+    (hE : (extensionActionMap hi₂ E).val =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₂)).flip.obj F).obj hi₂.I))
     (U : Y₁.Cᵒᵖ) (a : hi₁.I.val.obj U) (x : (D.j.pushforwardModules.obj E.Z.left).val.obj U) :
     (D.j.toToposHom.pushforward ⋙ Sheaf.sectionsFunctor.{w} Y₁.J U).map
@@ -109,12 +109,12 @@ theorem f_comp_eq_idealTensorMap_comp {F₁ : SheafOfModules.{w}
     (E₁ : Abelian.YonedaExtension ((structureRestrict i₁).obj F₁)
       ((structureRestrict i₁).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₁)).flip.obj F₁).obj hi₁.I)) 0)
-    (hE₁ : (extensionActionMap hi₁ E₁).1 =
+    (hE₁ : (extensionActionMap hi₁ E₁).val =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₁)).flip.obj F₁).obj hi₁.I))
     (E₂ : Abelian.YonedaExtension ((structureRestrict i₂).obj F₂)
       ((structureRestrict i₂).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₂)).flip.obj F₂).obj hi₂.I)) 0)
-    (hE₂ : (extensionActionMap hi₂ E₂).1 =
+    (hE₂ : (extensionActionMap hi₂ E₂).val =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₂)).flip.obj F₂).obj hi₂.I))
     (u : E₁.Z.left ⟶ D.j.pushforwardModules.obj E₂.Z.left)
     (hu : u ≫ D.j.pushforwardModules.map E₂.g ≫ (D.restrictIso F₂).hom =

@@ -314,7 +314,7 @@ the transition maps is a theorem about them rather than a hypothesis. -/
 
 section IdealSystem
 
-variable {Y : AlgebraicSpaces B S hS} (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
+variable {Y : AlgebraicSpaces B S hS} (ℬ : AlgebraSheaf.{u, u} B S hS Y.obj Y.property)
     {P : Type u} [SmallCategory P] (ι : P → ℬ.IdealSheaf)
     (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q)
 
@@ -322,7 +322,7 @@ variable {Y : AlgebraicSpaces B S hS} (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
 growing along the index.**  Its transition maps are the comparisons
 `AlgebraicGeometry.Space.AlgebraSheaf.idealQuotientMapOfLE`, and both functor laws are their
 functoriality in the inclusion. -/
-noncomputable def idealQuotientDiagram : P ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2 where
+noncomputable def idealQuotientDiagram : P ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property where
   obj p := ℬ.idealQuotient (ι p)
   map {p q} g := AlgebraSheaf.idealQuotientMapOfLE (hι p q g)
   map_id p := AlgebraSheaf.idealQuotientMapOfLE_refl (ι p) (hι p p (𝟙 p))
@@ -347,7 +347,7 @@ assertion of Stacks 086Z that the quotient construction supplies on its own, and
 `AlgebraicGeometry.Space.AlgebraSheaf.isLocallySurjective_idealQuotientMapOfLE`. -/
 theorem isLocallySurjective_idealQuotientQcohDiagram_map
     (hqcoh : ∀ p, (ℬ.idealQuotient (ι p)).IsQuasicoherent) {p q : P} (g : p ⟶ q) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.1)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.obj)
       ((idealQuotientQcohDiagram ℬ ι hι hqcoh).map g).hom.right.hom :=
   AlgebraSheaf.isLocallySurjective_idealQuotientMapOfLE (hι p q g)
 
@@ -355,7 +355,7 @@ theorem isLocallySurjective_idealQuotientQcohDiagram_map
 `f : ℬ ⟶ A` through `ℬ ⟶ ℬ/ℐ_p`, available because `ℐ_p` is killed by `f`; compatibility is
 `AlgebraicGeometry.Space.AlgebraSheaf.idealQuotientMapOfLE_comp_idealQuotientLift`. -/
 noncomputable def idealQuotientQcohCocone (A : QuasicoherentAlgebra B S hS Y) (f : ℬ ⟶ A.obj)
-    (hkill : ∀ (p : P) (U : (SmallEtale B S hS Y.1)ᵒᵖ) (a : ℬ.right.obj.obj U),
+    (hkill : ∀ (p : P) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (a : ℬ.right.obj.obj U),
       a ∈ (ι p).obj U → (f.right.hom.app U).hom a = 0)
     (hqcoh : ∀ p, (ℬ.idealQuotient (ι p)).IsQuasicoherent) :
     idealQuotientQcohDiagram ℬ ι hι hqcoh ⟶ (Functor.const P).obj A where
@@ -477,12 +477,12 @@ theorem exists_directed_isFinite_isFinitePresentation_locallySurjective
       IsQuasiCompactSpace B S hS Y.obj →
       IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj →
       A.obj.IsFinite →
-        ∃ (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (f : ℬ ⟶ A.obj) (J : Type u)
+        ∃ (ℬ : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (f : ℬ ⟶ A.obj) (J : Type u)
           (inst : SmallCategory J),
           let _ := inst
           ∃ (_ : IsFiltered J) (ι : J → ℬ.IdealSheaf)
             (hι : ∀ j j' : J, (j ⟶ j') → ι j ≤ ι j')
-            (hkill : ∀ (j : J) (U : (SmallEtale B S hS Y.1)ᵒᵖ) (a : ℬ.right.obj.obj U),
+            (hkill : ∀ (j : J) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (a : ℬ.right.obj.obj U),
               a ∈ (ι j).obj U → (f.right.hom.app U).hom a = 0)
             (hqcoh : ∀ j, (ℬ.idealQuotient (ι j)).IsQuasicoherent),
             (∀ j, (ℬ.idealQuotient (ι j)).IsFinitePresentation) ∧

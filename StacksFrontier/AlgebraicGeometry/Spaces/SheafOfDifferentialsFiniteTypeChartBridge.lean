@@ -68,7 +68,7 @@ Three inputs join them, and all three are available.
 The coefficient comparison is proved on *sheaves of sets*, not on sheaves of rings.  The
 adjunction identity it needs is
 `AlgebraicGeometry.RingedToposHom.fSharpInverseImage_forget_homEquiv`, which is stated after
-`AlgebraicGeometry.RingedTopos.forgetRing`, and the chart correspondence
+`AlgebraicGeometry.RingedSite.forgetRing`, and the chart correspondence
 `AlgebraicGeometry.Space.fMapEquivPushforwardHom_ringUniverse` is a bijection of sheaves of sets
 too.  Nothing is lost: the comparison asserts an equality of *elements* of `𝒪_X(V)`, and the
 witness it produces is used only through the ring map `f♯`, whose underlying function is the one
@@ -128,7 +128,7 @@ under `f♯ : f⁻¹𝒪_Y ⟶ 𝒪_X` is the pullback of the regular function a
 the square, which is
 `AlgebraicGeometry.Space.structureSharpInverseImage_chartDiagramInverseImageSection`. -/
 noncomputable def chartDiagramInverseImageSection (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (r : chartRing B S hS Y.1 Y.2 d.V) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (r : chartRing B S hS Y.obj Y.property d.V) :
     inverseImageStructureRing B S hS f d.U :=
   ((fMapEquivPushforwardHom_ringUniverse B S hS f
       ((smallEtaleRingedTopos B S hS X).forgetRing.obj (inverseImageStructureSheaf B S hS f))
@@ -176,7 +176,7 @@ the unit of the adjunction, whose composite is the direct-image form of the stru
 direct-image form is pullback of regular functions along the square, which is Stacks 03G8 in the
 form `AlgebraicGeometry.Space.structureFMap_app`. -/
 theorem structureSharpInverseImage_chartDiagramInverseImageSection (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (r : chartRing B S hS Y.1 Y.2 d.V) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (r : chartRing B S hS Y.obj Y.property d.V) :
     ((structureSharpInverseImage B S hS f).hom.app (op d.U)).hom
         (chartDiagramInverseImageSection B S hS f d r) =
       Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) r := by
@@ -203,12 +203,12 @@ This is `AlgebraicGeometry.Space.exists_adjoin_inverseImage_of_square` with its 
 comparison discharged by
 `AlgebraicGeometry.Space.structureSharpInverseImage_chartDiagramInverseImageSection`. -/
 theorem exists_mem_adjoin_inverseImage_of_chartDiagram (f : X ⟶ Y)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
-    ∃ (n : ℕ) (y : Fin n → chartRing B S hS X.1 X.2 d.U),
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    ∃ (n : ℕ) (y : Fin n → chartRing B S hS X.obj X.property d.U),
       letI := sharpAlgebra B S hS f d.U
-      ∀ z : chartRing B S hS X.1 X.2 d.U,
+      ∀ z : chartRing B S hS X.obj X.property d.U,
         z ∈ Algebra.adjoin (inverseImageStructureRing B S hS f d.U) (Set.range y) :=
   exists_adjoin_inverseImage_of_square B S hS f hf d.U d.V d.g d.comm.symm hU hV
     (fun r ↦ ⟨chartDiagramInverseImageSection B S hS f d r,
@@ -220,13 +220,13 @@ which `AlgebraicGeometry.Space.exists_affine_chartDiagram_ofArrows` delivers its
 and the equation is discharged here by `subst` rather than by rewriting in the goal, where the
 chart occurs in dependent positions. -/
 theorem exists_mem_adjoin_inverseImage_of_eq_chartDiagram (f : X ⟶ Y)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (Z : SmallEtale B S hS X.1) (hZ : d.U = Z)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
-    ∃ (n : ℕ) (y : Fin n → chartRing B S hS X.1 X.2 Z),
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (Z : SmallEtale B S hS X.obj) (hZ : d.U = Z)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    ∃ (n : ℕ) (y : Fin n → chartRing B S hS X.obj X.property Z),
       letI := sharpAlgebra B S hS f Z
-      ∀ z : chartRing B S hS X.1 X.2 Z,
+      ∀ z : chartRing B S hS X.obj X.property Z,
         z ∈ Algebra.adjoin (inverseImageStructureRing B S hS f Z) (Set.range y) := by
   subst hZ
   exact exists_mem_adjoin_inverseImage_of_chartDiagram B S hS f hf d hU hV

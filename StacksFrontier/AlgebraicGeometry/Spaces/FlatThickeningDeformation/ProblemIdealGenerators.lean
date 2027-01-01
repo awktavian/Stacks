@@ -32,10 +32,10 @@ universe u
 namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1) {X : AlgebraicSpaces B S hS}
-  (g : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-  (t : SheafOfModules.unit (structureRingSheaf B S hS (⟨Z.1.toFunctor, Z.2.1⟩ :
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val) {X : AlgebraicSpaces B S hS}
+  (g : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+  (t : SheafOfModules.unit (structureRingSheaf B S hS (⟨Z.val.toFunctor, Z.property.1⟩ :
     AlgebraicSpaces B S hS)) ⟶ conormalModule B S hS Y' Z)
 
 /-- **The section `g⁻¹t` of the ideal of the problem**, as a global section of the field `I` of
@@ -44,7 +44,8 @@ def problemIdealGenerator :
     SheafOfModules.unit ((sheafCompose (smallEtaleRingedTopos B S hS X).J
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((inverseImageCommRingFunctor (problem g hZ).f.toToposHom).obj
-          (smallEtaleRingedTopos B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).O)) ⟶
+          (smallEtaleRingedTopos B S hS
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).O)) ⟶
       (problem g hZ).I :=
   problemIdealSection hZ g t
 

@@ -58,11 +58,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (p : 𝒰 ⥤ BigFppfOver B S hS) (r : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids) (hr : r.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
   (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f)
 
 /-- The coefficient homomorphism of `f^*ℱ|_{U_étale}` is an isomorphism at every chart. -/
-theorem isIso_etaleChartStructureHom_app (Z : (SmallEtale B S hS U.1)ᵒᵖ) :
+theorem isIso_etaleChartStructureHom_app (Z : (SmallEtale B S hS U.obj)ᵒᵖ) :
     IsIso ((etaleChartStructureHom B S hS p r hp hr eU f hf).hom.app Z) := by
   obtain ⟨W⟩ := Z
   rw [etaleChartStructureHom_app]
@@ -78,14 +78,14 @@ theorem isCartesianOnAffineCharts_etaleRestrictedModuleInverseImage
     IsCartesianOnAffineCharts (etaleRestrictedModuleInverseImage B S hS p r hp hr eU f hf
       (FibredSite.restrictSiteModules B S hS r hr .etale ℱ)) := by
   intro V W hV hW g
-  rw [bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange.{u, u} B S hS U.1 U.2,
+  rw [bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange.{u, u} B S hS U.obj U.property,
     ConcreteCategory.isIso_iff_bijective]
   refine (bijective_restrictionBaseChange_restrictScalars_pushforward₀_iff
     (etaleChartToFibred B S hS p eU f) (Stack.fibredRings B S hS r)
-    (structurePresheaf B S hS U.1) (etaleChartStructureHom B S hS p r hp hr eU f hf).hom
+    (structurePresheaf B S hS U.obj) (etaleChartStructureHom B S hS p r hp hr eU f hf).hom
     (isIso_etaleChartStructureHom_app B S hS p r hp hr eU f hf) ℱ.val g.op).2 ?_
   have hc := etaleChartToFibred_comp B S hS p r eU f hf
-  have hAff : ∀ X, IsAffine ((SmallEtale.toOver B S hS U.1 ⋙ BigFppfOver.toScheme B S hS).obj X) →
+  have hAff : ∀ X, IsAffine ((SmallEtale.toOver B S hS U.obj ⋙ BigFppfOver.toScheme B S hS).obj X) →
       IsAffine ((r ⋙ BigFppfOver.toScheme B S hS).obj
         ((etaleChartToFibred B S hS p eU f).obj X)) := fun X hX => by
     have : IsAffine (((etaleChartToFibred B S hS p eU f ⋙ r) ⋙

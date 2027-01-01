@@ -75,7 +75,7 @@ sheaf `𝓘_Z ⊆ 𝒪_X`, where restriction is the inverse image along the incl
 `Z` need not be an effective Cartier divisor. -/
 @[stacks 0B4F "the conormal sheaf is the restriction of the ideal sheaf"]
 noncomputable def conormalModuleIsoPullbackIdealSheaf (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     conormalModule B S hS X Z ≅
       (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
         (idealSheafOfModules B S hS X Z) :=
@@ -85,7 +85,7 @@ noncomputable def conormalModuleIsoPullbackIdealSheaf (X : AlgebraicSpaces B S h
 compares are the same module, not merely isomorphic ones. -/
 @[simp]
 theorem conormalModuleIsoPullbackIdealSheaf_hom (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (conormalModuleIsoPullbackIdealSheaf B S hS X Z).hom = 𝟙 _ :=
   rfl
 
@@ -97,7 +97,7 @@ It is the inverse image along the inclusion `i : D ⟶ X` of the canonical ident
 `𝒪_X(-D) ≅ 𝓘_D` of Stacks 0841, part 3 (`AlgebraicGeometry.Space.negativeDivisorSheafIso`). -/
 @[stacks 0B4F "the restriction of the ideal sheaf is the restriction of the inverse of O_X(D)"]
 noncomputable def pullbackIdealSheafIsoPullbackNegativeDivisorSheaf
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
     (hD : IsEffectiveCartierDivisor B S hS X D) :
     (modulePullback B S hS (subspaceInclusion B S hS X D)).obj
         (idealSheafOfModules B S hS X D) ≅
@@ -109,7 +109,7 @@ noncomputable def pullbackIdealSheafIsoPullbackNegativeDivisorSheaf
 /-- The second identification of Stacks 0B4F **is** the inverse image along the inclusion of the
 identification `𝒪_X(-D) ≅ 𝓘_D` of Stacks 0841, part 3, read in the direction `𝓘_D → 𝒪_X(-D)`. -/
 theorem pullbackIdealSheafIsoPullbackNegativeDivisorSheaf_eq_mapIso_symm
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
     (hD : IsEffectiveCartierDivisor B S hS X D) :
     pullbackIdealSheafIsoPullbackNegativeDivisorSheaf B S hS X D hD =
       ((modulePullback B S hS (subspaceInclusion B S hS X D)).mapIso
@@ -121,7 +121,7 @@ module of an effective Cartier divisor `D ⊆ X` is the restriction to `D` of `�
 the composite of `conormalModuleIsoPullbackIdealSheaf` and
 `pullbackIdealSheafIsoPullbackNegativeDivisorSheaf`. -/
 noncomputable def conormalModuleIsoPullbackNegativeDivisorSheaf
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
     (hD : IsEffectiveCartierDivisor B S hS X D) :
     conormalModule B S hS X D ≅
       (modulePullback B S hS (subspaceInclusion B S hS X D)).obj
@@ -132,7 +132,7 @@ noncomputable def conormalModuleIsoPullbackNegativeDivisorSheaf
 /-- The composite `𝒞_{D/X} ≅ 𝒪_X(D)^{⊗ -1}|_D` of the two identifications of Stacks 0B4F is the
 second identification `pullbackIdealSheafIsoPullbackNegativeDivisorSheaf`. -/
 theorem conormalModuleIsoPullbackNegativeDivisorSheaf_eq
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
     (hD : IsEffectiveCartierDivisor B S hS X D) :
     conormalModuleIsoPullbackNegativeDivisorSheaf B S hS X D hD =
       pullbackIdealSheafIsoPullbackNegativeDivisorSheaf B S hS X D hD :=

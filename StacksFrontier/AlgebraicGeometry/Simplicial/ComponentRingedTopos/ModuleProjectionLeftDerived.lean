@@ -53,6 +53,17 @@ of `Hom(K_i[j], K'_i)` to `Hom(X_i[j], K')` for `X_i = g_{i!}O_i ⊗^L_O K`, and
 * [Stacks Project, Tag 0D9P](https://stacks.math.columbia.edu/tag/0D9P)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.preservesFiniteLimits_componentModuleLowerShriekUnitTensor
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry

@@ -114,6 +114,10 @@ site in this library.
 * [Stacks Project, Tag 080E](https://stacks.math.columbia.edu/tag/080E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -127,7 +131,7 @@ namespace AlgebraicGeometry.Space
 section Conditions
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
+    (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.obj))
 
 /-- An `𝒪_X`-module **has no sections supported on `T`** when every local section of it whose
 support maps into `T` is zero.
@@ -136,9 +140,9 @@ This is the space-level form of the hypothesis `Mono ((restrictAdjunction V.ι).
 the scheme-level `AlgebraicGeometry.Scheme.Modules.exists_cokernelSupportedSectionsIso`, to which
 it is equivalent by
 `AlgebraicGeometry.Scheme.Modules.mono_unit_app_of_supportedSections_eq_zero`. -/
-def HasNoSectionsSupportedIn (G : Modules.{u, u} B S hS X.1 X.2) : Prop :=
-  ∀ (W : SmallEtale B S hS X.1) (s : G.val.obj (op W)),
-    SectionSupportedIn B S hS X.1 X.2 T G W s → s = 0
+def HasNoSectionsSupportedIn (G : Modules.{u, u} B S hS X.obj X.property) : Prop :=
+  ∀ (W : SmallEtale B S hS X.obj) (s : G.val.obj (op W)),
+    SectionSupportedIn B S hS X.obj X.property T G W s → s = 0
 
 /-- A morphism of `𝒪_X`-modules **kills only sections supported on `T`** when every local
 section of its source that it sends to zero has support mapping into `T`.
@@ -147,9 +151,9 @@ This is the space-level form of the hypothesis `Mono ((restrictFunctor V.ι).map
 scheme-level `AlgebraicGeometry.Scheme.Modules.exists_cokernelSupportedSectionsIso`: a section
 killed by `q` restricts to zero on the open complement of the supported set, hence is supported
 there. -/
-def KernelSectionsSupportedIn {F Q : Modules.{u, u} B S hS X.1 X.2} (q : F ⟶ Q) : Prop :=
-  ∀ (W : SmallEtale B S hS X.1) (s : F.val.obj (op W)),
-    q.val.app (op W) s = 0 → SectionSupportedIn B S hS X.1 X.2 T F W s
+def KernelSectionsSupportedIn {F Q : Modules.{u, u} B S hS X.obj X.property} (q : F ⟶ Q) : Prop :=
+  ∀ (W : SmallEtale B S hS X.obj) (s : F.val.obj (op W)),
+    q.val.app (op W) s = 0 → SectionSupportedIn B S hS X.obj X.property T F W s
 
 end Conditions
 
@@ -158,8 +162,8 @@ end Conditions
 section Universal
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X : AlgebraicSpaces B S hS} (T : Set (points B S hS X.1))
-    {F Q : Modules.{u, u} B S hS X.1 X.2} (q : F ⟶ Q)
+    {X : AlgebraicSpaces B S hS} (T : Set (points B S hS X.obj))
+    {F Q : Modules.{u, u} B S hS X.obj X.property} (q : F ⟶ Q)
 
 attribute [local instance] mono_submoduleQuotientShortComplex_f
 
@@ -168,18 +172,18 @@ morphism injective on the sections over every étale chart: a morphism never enl
 of a section, so a supported section of the source becomes a supported section of the target,
 hence zero, hence was zero. -/
 theorem hasNoSectionsSupportedIn_of_injective (φ : F ⟶ Q)
-    (hinj : ∀ W : SmallEtale B S hS X.1, Function.Injective (φ.val.app (op W)))
+    (hinj : ∀ W : SmallEtale B S hS X.obj, Function.Injective (φ.val.app (op W)))
     (hQ : HasNoSectionsSupportedIn B S hS X T Q) :
     HasNoSectionsSupportedIn B S hS X T F := fun W s hs =>
   hinj W ((hQ W _ (sectionSupportedIn_map T φ W s hs)).trans (map_zero _).symm)
 
 /-- A section dies in the quotient by the supported sections exactly when it is supported on `T`. -/
-private theorem cokernelπ_val_app_eq_zero_iff_sectionSupportedIn (W : SmallEtale B S hS X.1)
+private theorem cokernelπ_val_app_eq_zero_iff_sectionSupportedIn (W : SmallEtale B S hS X.obj)
     (s : F.val.obj (op W)) :
-    (cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι).val.app (op W) s = 0 ↔
-      SectionSupportedIn B S hS X.1 X.2 T F W s :=
+    (cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T F).ι).val.app (op W) s = 0 ↔
+      SectionSupportedIn B S hS X.obj X.property T F W s :=
   (cokernelπ_val_app_eq_zero_iff_mem F _ (op W) s).trans
-    (mem_supportedSectionsSubmodule_iff B S hS X.1 X.2 T F W s)
+    (mem_supportedSectionsSubmodule_iff B S hS X.obj X.property T F W s)
 
 /-- **The projection onto the quotient by the sections supported on `T` kills only sections
 supported on `T`**, so the hypotheses of the universal property are satisfied by the projection
@@ -187,23 +191,23 @@ itself.  This is `AlgebraicGeometry.Space.cokernelπ_val_app_eq_zero_iff_mem` re
 direction. -/
 theorem kernelSectionsSupportedIn_cokernelProjection :
     KernelSectionsSupportedIn B S hS X T
-      (cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι) := fun W s hs =>
+      (cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T F).ι) := fun W s hs =>
   (cokernelπ_val_app_eq_zero_iff_sectionSupportedIn T W s).mp hs
 
 /-- A morphism whose target has no sections supported on `T` kills the supported sections of its
 source: a morphism never enlarges the support of a section. -/
 private theorem app_eq_zero_of_mem_supportedSectionsSubmodule
-    (hQ : HasNoSectionsSupportedIn B S hS X T Q) (W : SmallEtale B S hS X.1)
+    (hQ : HasNoSectionsSupportedIn B S hS X T Q) (W : SmallEtale B S hS X.obj)
     (s : F.val.obj (op W))
-    (hs : s ∈ (supportedSectionsSubmodule B S hS X.1 X.2 T F).toSubmodule.obj (op W)) :
+    (hs : s ∈ (supportedSectionsSubmodule B S hS X.obj X.property T F).toSubmodule.obj (op W)) :
     q.val.app (op W) s = 0 :=
   hQ W _ (sectionSupportedIn_map T q W s
-    ((mem_supportedSectionsSubmodule_iff B S hS X.1 X.2 T F W s).mp hs))
+    ((mem_supportedSectionsSubmodule_iff B S hS X.obj X.property T F W s).mp hs))
 
 /-- A morphism whose target has no sections supported on `T` kills the sections of its source
 supported on `T`: a morphism never enlarges the support of a section. -/
 theorem supportedSectionsInclusion_comp_eq_zero (hQ : HasNoSectionsSupportedIn B S hS X T Q) :
-    (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι ≫ q = 0 := by
+    (supportedSectionsSubmodule B S hS X.obj X.property T F).ι ≫ q = 0 := by
   ext W x
   exact app_eq_zero_of_mem_supportedSectionsSubmodule T q hQ W.unop _ x.property
 
@@ -216,13 +220,13 @@ Both directions are elementwise.  One is
 carries supported sections to supported sections; the other is the same equivalence read in the
 opposite direction, fed by the hypothesis on the kernel of `q`. -/
 theorem comp_cokernelProjection_eq_zero_iff (hq : KernelSectionsSupportedIn B S hS X T q)
-    (hQ : HasNoSectionsSupportedIn B S hS X T Q) {A : Modules.{u, u} B S hS X.1 X.2}
+    (hQ : HasNoSectionsSupportedIn B S hS X T Q) {A : Modules.{u, u} B S hS X.obj X.property}
     (k : A ⟶ F) :
-    k ≫ cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι = 0 ↔ k ≫ q = 0 := by
+    k ≫ cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T F).ι = 0 ↔ k ≫ q = 0 := by
   constructor
   · intro h
     ext W a
-    have hka : (cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι).val.app W
+    have hka : (cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T F).ι).val.app W
         (k.val.app W a) = 0 :=
       congrArg (fun m : A ⟶ _ => m.val.app W a) h
     exact app_eq_zero_of_mem_supportedSectionsSubmodule T q hQ W.unop _
@@ -242,10 +246,10 @@ quotient is exact at the middle place; the factorization is unique because the i
 monomorphism. -/
 def isLimit_kernelFork_supportedSectionsInclusion (hq : KernelSectionsSupportedIn B S hS X T q)
     (hQ : HasNoSectionsSupportedIn B S hS X T Q) :
-    IsLimit (KernelFork.ofι (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι
+    IsLimit (KernelFork.ofι (supportedSectionsSubmodule B S hS X.obj X.property T F).ι
       (supportedSectionsInclusion_comp_eq_zero T q hQ)) := by
   have hses := shortExact_submoduleQuotientShortComplex B S hS X F
-    (supportedSectionsSubmodule B S hS X.1 X.2 T F)
+    (supportedSectionsSubmodule B S hS X.obj X.property T F)
   refine KernelFork.IsLimit.ofι' _ _ fun k hk =>
     ⟨hses.exact.lift k ((comp_cokernelProjection_eq_zero_iff T q hq hQ k).mpr hk),
       hses.exact.lift_f k _⟩
@@ -259,9 +263,10 @@ The inclusion of the supported sections is a kernel of `q`, so `q` is a cokernel
 the two colimits are compared. -/
 def supportedQuotientIso (hqe : Epi q) (hq : KernelSectionsSupportedIn B S hS X T q)
     (hQ : HasNoSectionsSupportedIn B S hS X T Q) :
-    cokernel (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι ≅ Q :=
+    cokernel (supportedSectionsSubmodule B S hS X.obj X.property T F).ι ≅ Q :=
   have := hqe
-  (cokernelIsCokernel (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι).coconePointUniqueUpToIso
+  (cokernelIsCokernel
+      (supportedSectionsSubmodule B S hS X.obj X.property T F).ι).coconePointUniqueUpToIso
     (Abelian.epiIsCokernelOfKernel _ (isLimit_kernelFork_supportedSectionsInclusion T q hq hQ))
 
 /-- `AlgebraicGeometry.Space.supportedQuotientIso` is compatible with the projection onto the
@@ -269,11 +274,11 @@ quotient and with `q`. -/
 theorem cokernelProjection_comp_supportedQuotientIso_hom (hqe : Epi q)
     (hq : KernelSectionsSupportedIn B S hS X T q)
     (hQ : HasNoSectionsSupportedIn B S hS X T Q) :
-    cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι ≫
+    cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T F).ι ≫
         (supportedQuotientIso T q hqe hq hQ).hom = q :=
   have := hqe
   IsColimit.comp_coconePointUniqueUpToIso_hom
-    (cokernelIsCokernel (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι)
+    (cokernelIsCokernel (supportedSectionsSubmodule B S hS X.obj X.property T F).ι)
     (Abelian.epiIsCokernelOfKernel _ (isLimit_kernelFork_supportedSectionsInclusion T q hq hQ))
     WalkingParallelPair.one
 
@@ -287,8 +292,8 @@ This is the space-level counterpart of the scheme-level
 theorem exists_supportedQuotientIso (hqe : Epi q)
     (hq : KernelSectionsSupportedIn B S hS X T q)
     (hQ : HasNoSectionsSupportedIn B S hS X T Q) :
-    ∃ e : cokernel (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι ≅ Q,
-      cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι ≫ e.hom = q :=
+    ∃ e : cokernel (supportedSectionsSubmodule B S hS X.obj X.property T F).ι ≅ Q,
+      cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T F).ι ≫ e.hom = q :=
   ⟨supportedQuotientIso T q hqe hq hQ,
     cokernelProjection_comp_supportedQuotientIso_hom T q hqe hq hQ⟩
 
@@ -299,8 +304,8 @@ end Universal
 section StrictTransform
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.1)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The universal property of the strict transform of a module.**  In the situation of Stacks
 0862 — a morphism `b : A' ⟶ A` of algebraic spaces over `S` together with a subspace `E ⊆ A'`,
@@ -314,8 +319,8 @@ instance of `AlgebraicGeometry.Space.exists_supportedQuotientIso` at the base ch
 `X ×_A A'`, the pullback `pr_X^*F` and the exceptional preimage, and carries no `@[stacks]`
 attribute for the reason recorded in the module documentation. -/
 theorem exists_strictTransformSheafIso
-    {Q : Modules.{u, u} B S hS (strictTransformPullback B S hS f b).1
-      (strictTransformPullback B S hS f b).2}
+    {Q : Modules.{u, u} B S hS (strictTransformPullback B S hS f b).obj
+      (strictTransformPullback B S hS f b).property}
     (q : (modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F ⟶ Q)
     (hqe : Epi q)
     (hq : KernelSectionsSupportedIn B S hS (strictTransformPullback B S hS f b)

@@ -44,6 +44,8 @@ induced by restriction of scalars of sheaves of `Λ̲ᵢ`-modules, which
 `Stacks.EtaleCohomology.ChangeOfRings.pushforwardIso` identifies with `res`.
 -/
 
+attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -75,20 +77,36 @@ def pushforwardIsoConj :
     Functor.rightUnitor _
 
 /-- Restriction of scalars of sheaves of `Λ̲₂`-modules is left exact. -/
-instance : PreservesFiniteLimits (coefficientChangeHom.{u, r} φ X).pushforwardTopos :=
+theorem preservesFiniteLimits_coefficientChangeHom_pushforwardTopos :
+    PreservesFiniteLimits (coefficientChangeHom.{u, r} φ X).pushforwardTopos :=
   preservesFiniteLimits_of_natIso (pushforwardIsoConj.{u, r} φ X)
 
+attribute [local instance]
+  Stacks.EtaleCohomology.ChangeOfRings.preservesFiniteLimits_coefficientChangeHom_pushforwardTopos
+
 /-- Restriction of scalars of sheaves of `Λ̲₂`-modules is right exact. -/
-instance : PreservesFiniteColimits (coefficientChangeHom.{u, r} φ X).pushforwardTopos :=
+theorem preservesFiniteColimits_coefficientChangeHom_pushforwardTopos :
+    PreservesFiniteColimits (coefficientChangeHom.{u, r} φ X).pushforwardTopos :=
   preservesFiniteColimits_of_natIso (pushforwardIsoConj.{u, r} φ X)
 
+attribute [local instance]
+  Stacks.EtaleCohomology.ChangeOfRings.preservesFiniteColimits_coefficientChangeHom_pushforwardTopos
+
 /-- Restriction of scalars of sheaves of `Λ̲₂`-modules is additive. -/
-instance : (coefficientChangeHom.{u, r} φ X).pushforwardTopos.Additive :=
+theorem additive_coefficientChangeHom_pushforwardTopos :
+    (coefficientChangeHom.{u, r} φ X).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive _
 
+attribute [local instance]
+  Stacks.EtaleCohomology.ChangeOfRings.additive_coefficientChangeHom_pushforwardTopos
+
 /-- Extension of scalars of sheaves of `Λ̲₁`-modules is additive, being a left adjoint. -/
-instance : (coefficientChangeHom.{u, r} φ X).pullbackTopos.Additive :=
+theorem additive_coefficientChangeHom_pullbackTopos :
+    (coefficientChangeHom.{u, r} φ X).pullbackTopos.Additive :=
   (coefficientChangeHom.{u, r} φ X).pullbackPushforwardAdjunctionTopos.left_adjoint_additive
+
+attribute [local instance]
+  Stacks.EtaleCohomology.ChangeOfRings.additive_coefficientChangeHom_pullbackTopos
 
 /-- The derived change of coefficient rings `- ⊗^L_{Λ̲₁} Λ̲₂` on the constant ringed site. -/
 abbrev ringedDerivedExtendScalars :

@@ -29,6 +29,16 @@ for `𝒢^•` and its degreewise pullback, and passes to `E ⊗^L 𝒢^•`.
 * `AlgebraicGeometry.Space.exists_finiteProjective_model_derivedSections`: Stacks 0A1Q.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -37,8 +47,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Stacks 0A1K for `E ⊗^L 𝒢^•`, with the comparison built from
@@ -52,7 +60,7 @@ private theorem isIso_baseChangeComp_derivedTensor_pullbackQComparison
     (hE : QcohDerived B S hS X E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) :
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' sq.w
       (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))
       (((smallEtaleDerivedTensor B S hS X').obj
@@ -121,7 +129,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_derivedTensor
     (hE : QcohDerived B S hS X E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) :
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' sq.w
       (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))
       (((smallEtaleDerivedTensor B S hS X').obj
@@ -162,10 +170,11 @@ theorem isIso_smallEtaleDerivedBaseChangeMap_of_isFlat
       exact SheafOfModules.IsQuasicoherentOnSite.of_iso e₀.symm
         (SheafOfModules.isQuasicoherentOnSite_unit _)
     · exact SheafOfModules.IsQuasicoherentOnSite.of_isZero (hGz n hn)
-  have hfl' : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n) := fun n => by
+  have hfl' : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n) := fun n => by
     by_cases hn : n = 0
     · subst hn
-      exact IsFlatOver.of_iso B S hS X.2 e₀.symm (isFlatOver_structureSheafModule B S hS f hfl)
+      exact IsFlatOver.of_iso B S hS X.property e₀.symm (isFlatOver_structureSheafModule B S
+          hS f hfl)
     · exact isFlatOver_of_isZero B S hS f (hGz n hn)
   have h := isIso_smallEtaleDerivedBaseChangeComp_derivedTensor sq hfqc hfqs E hE G
     ⟨0, fun i hi => hGz i (by omega)⟩ hq hfl'
@@ -176,7 +185,7 @@ theorem isIso_smallEtaleDerivedBaseChangeMap_of_isFlat
     · subst hj
       exact Stacks.SheafOfModules.FlatRetract.isFlat_of_iso _ e₀.symm
         (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit
-          (Y := smallEtaleRingedSite B S hS X.1 X.2))
+          (Y := smallEtaleRingedSite B S hS X.obj X.property))
     · exact isFlat_of_isZero B S hS (hGz j hj)
   have : CochainComplex.IsStrictlyLE G 0 :=
     (CochainComplex.isStrictlyLE_iff G 0).2 fun i hi => hGz i (by omega)
@@ -219,13 +228,13 @@ flat over `Y`, with support proper over `Y`, `Rf_*(E ⊗^L ℳ[0])` is perfect. 
 theorem isPerfect_derivedModulePushforward_derivedTensor_single (f : X ⟶ Y)
     (hf : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hMfp : M.IsFinitePresentation)
-    (hMflat : IsFlatOver B S hS X.2 f.hom M)
-    (hMsupp : HasProperSupport B S hS X.2 Y.2 f.hom
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hMfp : M.IsFinitePresentation)
+    (hMflat : IsFlatOver B S hS X.property f.hom M)
+    (hMsupp : HasProperSupport B S hS X.property Y.property f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj M)) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj
           ((DerivedCategory.singleFunctor _ 0).obj M))) := by
@@ -249,13 +258,14 @@ theorem isPerfect_derivedModulePushforward_derivedTensor_single (f : X ⟶ Y)
     (fun n => by
       by_cases hn : n = 0
       · subst hn
-        exact IsFlatOver.of_iso B S hS X.2 (HomologicalComplex.singleObjXSelf _ _ _).symm hMflat
+        exact IsFlatOver.of_iso B S hS X.property (HomologicalComplex.singleObjXSelf _ _ _).symm
+          hMflat
       · exact isFlatOver_of_isZero B S hS f (hGz n hn))
     (fun n => by
       by_cases hn : n = 0
       · subst hn
         exact hX ▸ hMsupp
-      · exact hasProperSupport_of_isZero B S hS X.2 Y.2 f.hom _ (hGz n hn))
+      · exact hasProperSupport_of_isZero B S hS X.property Y.property f.hom _ (hGz n hn))
   exact isPerfect_of_iso B S hS h ((derivedModulePushforward B S hS f).mapIso
     (((smallEtaleDerivedTensor B S hS X).obj E).mapIso
       ((DerivedCategory.singleFunctorIsoCompQ _ 0).app M).symm))
@@ -268,14 +278,14 @@ cartesian square, `Lg^*Rf_*(E ⊗^L 𝒢^•) ⟶ Rf'_*(L(g')^*E ⊗^L (g')^*�
 theorem isPerfect_derivedModulePushforward_derivedTensor_and_isIso_baseChange
     (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hGfp : ∀ n, (G.X n).IsFinitePresentation)
-    (hGflat : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hGsupp : ∀ n, HasProperSupport B S hS X.2 Y.2 f.hom
+    (hGflat : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hGsupp : ∀ n, HasProperSupport B S hS X.property Y.property f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj (G.X n))) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
         ((derivedModulePushforward B S hS f).obj
           (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
@@ -317,8 +327,8 @@ theorem exists_finiteProjective_model_derivedSections
     {X : AlgebraicSpaces B S hS} (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
     (hf : IsFinitePresentation B S hS f.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hGfp : G.IsFinitePresentation) (hGflat : IsFlatOver B S hS X.2 f.hom G)
-    (hGsupp : HasProperSupport B S hS X.2 (isAlgebraicSpace_yoneda B S hS U) f.hom
+    (hGfp : G.IsFinitePresentation) (hGflat : IsFlatOver B S hS X.property f.hom G)
+    (hGsupp : HasProperSupport B S hS X.property (isAlgebraicSpace_yoneda B S hS U) f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj G)) :
     ∃ (M : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ) (a b : ℤ),

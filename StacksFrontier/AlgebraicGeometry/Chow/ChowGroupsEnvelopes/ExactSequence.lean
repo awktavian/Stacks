@@ -119,12 +119,12 @@ theorem properPushforward_apply_of_envelopeSubschemeLift_family (C : ChowSituati
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ sX) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) (δ : CycleGroup C (f ≫ sX) k)
-    (hδ : ∀ y : Y, δ.1 y = principalDivisorFamilyCoefficient C (f ≫ sX)
+    (hδ : ∀ y : Y, δ.val y = principalDivisorFamilyCoefficient C (f ≫ sX)
       (fun j ↦ envelopeSubschemeLift f hcd (W j) (hW j))
       (fun j ↦ isIntegral_envelopeSubschemeLift f hcd (W j) (hW j))
       (fun j ↦ envelopeRationalFunctionLift f hcd (W j) (hW j) (g j)) y)
     (x : X) :
-    (properPushforward C (f ≫ sX) sX f rfl k δ).1 x =
+    (properPushforward C (f ≫ sX) sX f rfl k δ).val x =
       principalDivisorFamilyCoefficient C sX W hW g x := by
   classical
   rw [properPushforward_apply]
@@ -138,7 +138,7 @@ theorem properPushforward_apply_of_envelopeSubschemeLift_family (C : ChowSituati
     principalDivisorPushforward C (f ≫ sX) (envelopeSubschemeLift f hcd (W j) (hW j))
       (isIntegral_envelopeSubschemeLift f hcd (W j) (hW j))
       (envelopeRationalFunctionLift f hcd (W j) (hW j) (g j)) with ha
-  have hδ' : ∀ y : Y, δ.1 y = ∑ᶠ j, a j y := hδ
+  have hδ' : ∀ y : Y, δ.val y = ∑ᶠ j, a j y := hδ
   have hVlocal := locallyFinite_envelopeSubschemeLift f hcd W hW hLocal
   set t : Finset J := (hVlocal.finite_nonempty_inter_compact hcompact).toFinset with ht
   set s : Finset Y := t.attach.biUnion fun j ↦
@@ -161,7 +161,7 @@ theorem properPushforward_apply_of_envelopeSubschemeLift_family (C : ChowSituati
     refine Set.mem_prod.mpr ⟨?_, hjt⟩
     refine Finset.mem_coe.mpr (Finset.mem_biUnion.mpr ⟨⟨yj.2, hjt⟩, Finset.mem_attach _ _, ?_⟩)
     exact (Set.Finite.mem_toFinset _).mpr ⟨hyfibre, Function.mem_support.mpr hcoeff⟩
-  have hleft : (∑ᶠ y ∈ fibre, δ.1 y * wt y) = ∑ᶠ y, ∑ᶠ j, G (y, j) := by
+  have hleft : (∑ᶠ y ∈ fibre, δ.val y * wt y) = ∑ᶠ y, ∑ᶠ j, G (y, j) := by
     rw [finsum_mem_def]
     refine finsum_congr fun y ↦ ?_
     by_cases hy : y ∈ fibre
@@ -186,7 +186,7 @@ theorem properPushforward_apply_of_envelopeSubschemeLift_family (C : ChowSituati
     rw [← properPushforward_principalDivisorPushforward_envelopeSubschemeLift f hcd (W j)
       (hW j) C sX (hDim j) (g j),
       algebraicCycle_map_relativeDimension_apply C (f ≫ sX) sX f (a j) x]
-  calc (∑ᶠ y ∈ fibre, δ.1 y * wt y)
+  calc (∑ᶠ y ∈ fibre, δ.val y * wt y)
       = ∑ᶠ y, ∑ᶠ j, G (y, j) := hleft
     _ = ∑ᶠ j, ∑ᶠ y, G (y, j) := finsum_finsum_comm_of_support_subset_prod G s t hGsupp
     _ = ∑ᶠ j, ∑ᶠ y ∈ fibre, a j y * wt y := hright

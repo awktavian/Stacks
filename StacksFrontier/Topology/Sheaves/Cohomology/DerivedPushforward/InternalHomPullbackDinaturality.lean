@@ -33,7 +33,7 @@ transpose of `ψ` with `1 ⊗ φ`.
 ## Main results
 
 * `Stacks.Cohomology.DerivedInternalHomPullback.uncurry_map_id_mkHom`: the uncurrying of a
-  bifunctor at an identity paired with a morphism.
+  bifunctor at an identity paired with a morphism, with its `@[reassoc]` form `…_assoc`.
 * `Stacks.Cohomology.DerivedInternalHomPullback.derivedCurryHomEquiv_dinaturality_uncurried` and
   `…_toEquiv`: Tag 08J8 in its internal-hom variable on a ringed space, at the uncurried spelling
   of the derived tensor product, with the bijection read as an additive equivalence and as a
@@ -88,8 +88,11 @@ elaborator must settle.  Carried out in a single declaration — the shape the s
 that exhausts `maxRecDepth`, and raising the limit is not available.  So the crossings are paid
 one declaration at a time:
 
-1. `derivedCurryHomEquiv_dinaturality_uncurried` pays the object-spelling and uncurrying
-   crossings, by `convert … using 1`;
+1. `derivedCurryHomEquiv_dinaturality_uncurried` pays the uncurrying, by
+   `uncurry_map_id_mkHom_assoc` on its own goal, and the object-spelling crossing, by
+   `convert … using 2`: the instance arguments of its statement are found by this file's
+   instance search, those of `RingedSite.derivedCurryHomEquiv_dinaturality` by its own file's,
+   and the congruence settles them one at a time;
 2. `derivedCurryHomEquiv_dinaturality_uncurried_toEquiv` pays the `AddEquiv`-versus-`Equiv`
    coercion, by `AddEquiv.coe_toEquiv` applied at its argument at each end;
 3. `tensorHomEquivDinatural_ringedSpace` pays the beta-reduction of the predicate's bijection
@@ -167,6 +170,7 @@ difference between the uncurried spelling of the derived tensor product that the
 transpose construction is stated at and the curried spelling that Tag 08J8 is stated at, and
 carried out inside a statement about derived categories of module sheaves it exhausts the
 elaborator's budget, whereas here both sides are small. -/
+@[reassoc]
 theorem uncurry_map_id_mkHom {C D E : Type*} [Category C] [Category D] [Category E]
     (F : C ⥤ D ⥤ E) (A : C) {B B' : D} (φ : B' ⟶ B) :
     (Functor.uncurry.obj F).map ((𝟙 A) ×ₘ φ) = (F.obj A).map φ := by
@@ -179,9 +183,10 @@ section Crossing
 -- The two identities of this section meet the crossing only in implicit and instance-implicit
 -- arguments, where `implicit` transparency is what is used, and they are the largest terms in
 -- the file: unfolding these three for instance search as well sends the congruence `convert`
--- builds for `derivedCurryHomEquiv_dinaturality_uncurried` past `maxRecDepth`.
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+-- builds for `derivedCurryHomEquiv_dinaturality_uncurried` past `maxRecDepth`.  Mathlib marks
+-- `sheafCompose` and `SheafedSpace.sheaf` `@[implicit_reducible]` itself, so only
+-- `structureSheafRing` is listed here.
+attribute [local implicit_reducible] structureSheafRing
 
 /-- **Tag 08J8 in its internal-hom variable, read on a ringed space at the uncurried spelling of
 the derived tensor product.**  Postcomposing `ψ : A ⟶ R𝓗om(B, C)` with the map
@@ -189,10 +194,11 @@ the derived tensor product.**  Postcomposing `ψ : A ⟶ R𝓗om(B, C)` with the
 to precomposing the transpose of `ψ` with `1 ⊗ φ`.
 
 This is `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_dinaturality` at
-`Stacks.SheafOfModules.ringedSite Z.sheaf`, with the curried spelling of the derived tensor
-product traded for the uncurried one by `uncurry_map_id_mkHom`.
+`Stacks.SheafOfModules.ringedSite Z.sheaf`, read at the `Modules` spelling, with the curried
+spelling of the derived tensor product traded for the uncurried one by
+`uncurry_map_id_mkHom_assoc`.
 
-`convert … using 1` rather than `exact`: the two statements differ in the spelling of the
+`convert … using 2` rather than `exact`: the two statements differ in the spelling of the
 category of module sheaves — `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z`
 against `SheafOfModules (Stacks.SheafOfModules.ringedSite Z.sheaf).ringSheaf` — and of the derived
 internal hom, and the congruence `convert` builds settles those argument by argument, whereas
@@ -208,11 +214,9 @@ theorem derivedCurryHomEquiv_dinaturality_uncurried
       (internalHomTensorUncurried Z).map ((𝟙 A) ×ₘ φ) ≫
         RingedSite.derivedCurryHomEquiv
           (Stacks.SheafOfModules.ringedSite Z.sheaf) A B C ψ := by
-  convert (RingedSite.derivedCurryHomEquiv_dinaturality
-        (Stacks.SheafOfModules.ringedSite Z.sheaf) A C φ ψ).trans
-      (congrArg (· ≫ RingedSite.derivedCurryHomEquiv
-          (Stacks.SheafOfModules.ringedSite Z.sheaf) A B C ψ)
-        (uncurry_map_id_mkHom (internalHomTensorProduct Z).tensor A φ)).symm using 2
+  rw [uncurry_map_id_mkHom_assoc]
+  convert RingedSite.derivedCurryHomEquiv_dinaturality
+    (Stacks.SheafOfModules.ringedSite Z.sheaf) A C φ ψ using 2
   -- What `using 2` leaves is the induced map written at the two spellings of the derived
   -- internal hom, `Stacks.SheafOfModules.derivedSheafHom Z.sheaf` against the
   -- `derivedSheafHomBifunctor` of the same ringed site, which is the abbreviation for it.  The
@@ -256,13 +260,13 @@ section Predicate
 -- them asks *instance search* for the additive structure of a group of morphisms of `D(𝒪_Z)` —
 -- the bijection is an `AddEquiv`.  `Tensor.ringSheaf` is a plain `def` and `SheafedSpace.sheaf`
 -- is what exposes the presheaf its constructor shares with `structureSheafRing`, so search
--- reaches `Preadditive` only with these two unfolded at `instances` transparency.
+-- reaches `Preadditive` only with these two unfolded.  Mathlib now marks `SheafedSpace.sheaf`
+-- `@[implicit_reducible]` itself, so only `Tensor.ringSheaf` is listed, at `instances`
+-- transparency.
 -- `structureSheafRing` is left at its own `@[instance_reducible]`: listing it as
 -- `implicit_reducible`, as the section above does, would move it *up* to the level at which
 -- instance search stops seeing it, which is the other half of the same gap.
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **The bijection of Tag 08DI on a ringed space is dinatural in its internal-hom variable.**
 This is `Transpose.TensorHomEquivDinatural` for the bijection of Tag 08DI, the companion of

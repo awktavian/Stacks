@@ -89,7 +89,7 @@ theorem isConstructibleEtaleComplex_derivedLowerShriekUnbounded_restrictOpen_ofI
       (constantEtaleComplexRestrictionIso Λ M jU))
     (isConstructibleEtaleComplex_obj₁_of_distinguished Λ _ hT ?_ ?_)
   · -- the middle term: `R(q̄ ≫ t)_* M̲ = t_* Rq̄_* M̲`
-    show IsConstructibleEtaleComplex Λ ((etaleModuleDerivedDirectImageUnbounded.{u, u + 1} Λ
+    change IsConstructibleEtaleComplex Λ ((etaleModuleDerivedDirectImageUnbounded.{u, u + 1} Λ
       (qbar ≫ t)).obj ((etaleModuleDerivedExtensionByZeroUnbounded.{u, u + 1} Λ (𝟙 Ybar)).obj
         (constantEtaleComplex Λ M Ybar)))
     let e₁ : (etaleModuleDerivedExtensionByZeroUnbounded.{u, u + 1} Λ (𝟙 Ybar)).obj
@@ -118,7 +118,7 @@ theorem isConstructibleEtaleComplex_derivedLowerShriekUnbounded_restrictOpen_ofI
       have hirr := isIrreducible_preimage_singleton_of_smooth qbar s
       have := isIrreducible_iff_irreducibleSpace.1 hirr
       obtain ⟨y, hy⟩ := hjU s
-      exact IsOpen.dense (jU.opensRange.isOpen.preimage continuous_subtype_val)
+      exact IsOpen.dense (jU.opensRange.isOpen.preimage continuous_subtypeVal)
         ⟨⟨jU y, hy⟩, ⟨y, rfl⟩⟩
     have : LocallyQuasiFinite (iZ ≫ qbar) :=
       locallyQuasiFinite_comp_of_dense_fiber qbar hqd jU.opensRange hdense iZ (by
@@ -201,9 +201,9 @@ theorem isConstructibleEtaleComplex_derivedLowerShriekUnbounded_of_curveDiagram_
   · -- the open part: through the thickening `ν⁻¹(W) ⟶ W` and the compactification `Ȳ`
     let τ := ν ∣_ W
     have hτs : Function.Surjective τ.base := fun w ↦ by
-      obtain ⟨y, hy⟩ := ν.surjective w.1
-      exact ⟨⟨y, show ν y ∈ W from hy ▸ w.2⟩, Subtype.ext
-        ((morphismRestrict_base_coe ν W ⟨y, show ν y ∈ W from hy ▸ w.2⟩).trans hy)⟩
+      obtain ⟨y, hy⟩ := ν.surjective w.val
+      exact ⟨⟨y, show ν y ∈ W from hy ▸ w.property⟩, Subtype.ext
+        ((morphismRestrict_base_coe ν W ⟨y, show ν y ∈ W from hy ▸ w.property⟩).trans hy)⟩
     let JW := JV.restrictOpen W.ι
     let jU := (ν ⁻¹ᵁ W).ι ≫ jY
     have hg : τ ≫ W.ι ≫ pV = jU ≫ qbar ≫ t := by
@@ -226,7 +226,7 @@ theorem isConstructibleEtaleComplex_derivedLowerShriekUnbounded_of_curveDiagram_
       (etaleModuleDerivedInverseImageGeneral.{u, u + 1} Λ τ).mapIso
           (constantEtaleComplexRestrictionIso Λ M W.ι) ≪≫
         etaleModuleDerivedInverseImageSingleConstantIso Λ τ M
-    show IsConstructibleEtaleComplex Λ ((derivedLowerShriekUnbounded.{u, u + 1} (τ ≫ W.ι ≫ pV)
+    change IsConstructibleEtaleComplex Λ ((derivedLowerShriekUnbounded.{u, u + 1} (τ ≫ W.ι ≫ pV)
       (JW.restrictClosed τ) Λ).obj ((etaleModuleDerivedInverseImageGeneral.{u, u + 1} Λ τ).obj K₁))
     refine isConstructibleEtaleComplex_of_iso Λ
       ((derivedLowerShriekUnbounded.{u, u + 1} _ _ Λ).mapIso e).symm ?_
@@ -355,8 +355,8 @@ theorem isConstructibleEtaleComplex_derivedLowerShriekUnbounded_constantSheaf_of
   have : IsNoetherian T := isNoetherian_of_isClosedImmersion i
   obtain ⟨x⟩ := hT
   let η := (genericPoints.ofComponent ⟨irreducibleComponent x,
-    irreducibleComponent_mem_irreducibleComponents x⟩).1
-  have hη : η ∈ genericPoints T := (genericPoints.ofComponent _).2
+    irreducibleComponent_mem_irreducibleComponents x⟩).val
+  have hη : η ∈ genericPoints T := (genericPoints.ofComponent _).property
   let sq := IsPullback.of_hasPullback f i
   have : SmoothOfRelativeDimension 1 (pullback.snd f i) :=
     let := smoothOfRelativeDimension_isStableUnderBaseChange 1

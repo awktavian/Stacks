@@ -67,7 +67,7 @@ theorem exists_app_eq_smul_of_bijective {Z : Scheme.{u}} {L : Z.Modules} (φ : L
   obtain ⟨c, hc⟩ := (ha W le_rfl).2 (φ.app W (L.presheaf.map (homOfLE (le_refl W)).op a))
   refine ⟨c, fun V hV t => ?_⟩
   obtain ⟨d, rfl⟩ := (ha V hV).2 t
-  show φ.app V (d • L.presheaf.map (homOfLE hV).op a) =
+  change φ.app V (d • L.presheaf.map (homOfLE hV).op a) =
     Z.presheaf.map (homOfLE hV).op c • d • L.presheaf.map (homOfLE hV).op a
   have e₁ : L.presheaf.map (homOfLE hV).op a = L.presheaf.map (homOfLE hV).op
       (L.presheaf.map (homOfLE (le_refl W)).op a) := by
@@ -89,7 +89,7 @@ theorem exists_app_top_eq_smul_of_isInvertible {Z : Scheme.{u}} (L : Z.Modules)
   choose W hzW a ha using fun z : Z =>
     Stacks.SheafOfModules.exists_bijective_smul_of_isInvertible (X := Z.toRingedSpace) L z
   choose c hloc using fun z => exists_app_eq_smul_of_bijective φ (a z) (ha z)
-  have hcompat : TopCat.Presheaf.IsCompatible Z.sheaf.1 W c := by
+  have hcompat : TopCat.Presheaf.IsCompatible Z.sheaf.obj W c := by
     intro z z'
     set V := W z ⊓ W z'
     have h₁ := hloc z V inf_le_left (L.presheaf.map (homOfLE (inf_le_left : V ≤ W z)).op (a z))

@@ -50,9 +50,13 @@ instance [Normal F E] : Algebra.IsSeparable (perfectClosure F E) E where
     have := adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral (R := F) x)
     suffices IsSeparable (perfectClosure F N) x from this.tower_top _
     have hxN : x ∈ N := le_normalClosure _ <| subset_adjoin _ _ (by simp)
-    suffices Algebra.IsSeparable (perfectClosure F N) N from
-      (Algebra.IsSeparable.isSeparable (perfectClosure F N) (⟨x, hxN⟩ : N)).map
-        (Algebra.algHom _ _ E) (RingHom.injective _)
+    suffices Algebra.IsSeparable (perfectClosure F N) N by
+      -- Elaborated against the goal `IsSeparable _ x`, the `IsSeparable.map` term makes the
+      -- unifier unfold `IsSeparable` and `minpoly` (heartbeat timeout); elaborate it on its own
+      -- and rewrite its point `toAlgHom _ N E ⟨x, hxN⟩` to `x` instead.
+      have hx := (Algebra.IsSeparable.isSeparable (perfectClosure F N) (⟨x, hxN⟩ : N)).map
+        (IsScalarTower.toAlgHom _ _ E) (algebraMap N E).injective
+      rwa [IsScalarTower.toAlgHom_apply, IntermediateField.algebraMap_apply] at hx
     -- then use finite Galois theory
     rw [perfectClosure_eq_fixedField_top_of_normal]
     exact FixedPoints.isSeparable _ _
@@ -101,4 +105,4 @@ theorem separableClosure_sup_perfectClosure [Normal F E] :
   have : Algebra.IsSeparable L E := (perfectClosure_le_iff _).mp (by simp [L])
   have : IsPurelyInseparable L E := (separableClosure_le_iff _ _ _).mp (by simp [L])
   let ⟨x, hx⟩ := IsPurelyInseparable.surjective_algebraMap_of_isSeparable L E x
-  hx ▸ x.2
+  hx ▸ x.property

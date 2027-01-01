@@ -70,16 +70,20 @@ attribute [local instance] Stacks.Cohomology.SiteModules.site_wEqualsLocallyBije
   Stacks.Cohomology.SiteModules.site_hasExt_addCommGrp
 
 /-- The global sections functor on abelian sheaves on the small étale site is additive. -/
-local instance : (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}).Additive :=
+local instance :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}).Additive :=
   Functor.additive_of_preserves_binary_products _
 
 /-- **Global sections commute with forgetting the module structure**: global sections of a sheaf
 of `Λ`-modules, viewed as an abelian group, are the global sections of its underlying abelian
 sheaf. Both are the sections over the final object `X ⟶ X` of the small étale site. -/
 def etaleModuleGlobalSectionsForgetAbIso :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
     etaleModuleGlobalSections.{u, r} Λ X ⋙
         forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r} ≅
       etaleModuleForgetAb.{u, r} Λ X ⋙ Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r} :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
   Functor.isoWhiskerRight
       (Sheaf.ΓNatIsoSheafSections X.smallEtaleTopology (ModuleCat.{max (u + 1) r} Λ)
         (etaleSiteTerminalIsTerminal X)) _ ≪≫
@@ -98,12 +102,15 @@ def etaleModuleGlobalSectionsForgetAbIso :
 sections.** Through the equivalence with sheaves of modules over the constant sheaf of rings
 `Λ̲`, this is the acyclicity of [Stacks, Tag 03FD] at the final object of the small étale site. -/
 theorem rightAcyclic_Γ_etaleModuleForgetAb_obj (I : EtaleModules.{u, r} Λ X) [Injective I] :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
     (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}).rightAcyclic
-      ((etaleModuleForgetAb.{u, r} Λ X).obj I) := by
+      ((etaleModuleForgetAb.{u, r} Λ X).obj I) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  by
   refine (Stacks.Cohomology.rightAcyclic_iff_isZero_rightDerived _ _).2 fun p hp => ?_
   obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
   let E := etaleModuleSheafEquivalence.{u, r} Λ X
-  have : Injective (E.functor.obj I) := E.symm.toAdjunction.map_injective I inferInstance
+  have : Injective (E.functor.obj I) := (E.map_injective_iff I).2 inferInstance
   exact (Cohomology.InjectiveModuleSheafAcyclicity.isZero_rightDerived_sections_toSheaf_succ.{r}
       X.smallEtaleTopology (etaleConstantRingSheaf.{u, r} Λ X) (E.functor.obj I)
       (etaleSiteTerminal X) q).of_iso <|
@@ -118,10 +125,12 @@ theorem rightAcyclic_Γ_etaleModuleForgetAb_obj (I : EtaleModules.{u, r} Λ X) [
 `Λ`-modules on the small étale site of `X`, viewed as an abelian group, is the cohomology
 `H^q(X, F_ab)` of its underlying abelian sheaf, naturally in `F`. -/
 def etaleModuleCohomologyForgetIso (q : ℕ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
     (etaleModuleGlobalSections.{u, r} Λ X).rightDerived q ⋙
         forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r} ≅
       etaleModuleForgetAb.{u, r} Λ X ⋙
         (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}).rightDerived q :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
   have : (forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r}).PreservesHomology :=
     Functor.preservesHomologyOfExact _
   (Functor.rightDerivedCompIso _ _ q).symm ≪≫
@@ -147,6 +156,7 @@ cohomology of a sheaf of `Λ`-modules `F` is the map induced on the cohomology o
 multiplication by `a` on `F`. -/
 theorem etaleModuleCohomologyForgetIso_hom_app_smul (q : ℕ) (F : EtaleModules.{u, r} Λ X)
     (a : Λ) (x : ((etaleModuleGlobalSections.{u, r} Λ X).rightDerived q).obj F) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
     (etaleModuleCohomologyForgetIso.{u, r} Λ X q).hom.app F (a • x) =
       ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}).rightDerived q).map
         ((etaleModuleForgetAb.{u, r} Λ X).map (a • 𝟙 F))

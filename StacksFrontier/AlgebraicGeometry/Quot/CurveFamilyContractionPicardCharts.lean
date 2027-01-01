@@ -37,8 +37,6 @@ namespace AlgebraicGeometry
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace CurveFamily
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
@@ -66,12 +64,12 @@ theorem exists_isOpen_isStructureContraction_of_picardCharts
             (Space.PicardSituation.pullbackObject A
               (X.picardTestSchemeMap y π ≫ eqToHom hA.symm)).IsInAmpleLocus)
     (X Y : CurveFamily B hZ) (hb : Y.base = X.base) (c : X.total ⟶ Y.total)
-    (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase) (s : X.base.left.1)
+    (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase) (s : X.base.left.obj)
     (hs : Space.IsStructureContraction B integerBase hZ
       (Space.structureContractionBaseChange B integerBase hZ c hc
         (schemeSpaceMap (Space.residueFieldMap B integerBase hZ X.base s
           (B.residueField_spec_contains X.base.left.property s))))) :
-    ∃ W : X.base.left.1.Opens, s ∈ W ∧
+    ∃ W : X.base.left.obj.Opens, s ∈ W ∧
       ∀ (T : BigFppfOver B integerBase hZ) (h : T ⟶ X.base),
         (∀ t, ((𝒯).map h).base t ∈ W) →
         ∀ (X' Y' : AlgebraicSpaces B integerBase hZ) (pX' : X' ⟶ X.total)

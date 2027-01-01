@@ -347,7 +347,7 @@ theorem isMRegular_hyperplaneRestriction_of_nonvanishing (k : Type u) [Field k] 
     rw [← Iso.hom_inv_id_apply (twistGammaTopIso k (p + 1))
       (PresheafOfModules.sections.eval s (op ⊤)), h0, map_zero]
     rfl
-  obtain ⟨φ, ⟨eφ⟩, hφover⟩ := exists_iso_zeroScheme_projectiveSpaceOverRing k p l.1 l.2 hl0
+  obtain ⟨φ, ⟨eφ⟩, hφover⟩ := exists_iso_zeroScheme_projectiveSpaceOverRing k p l.val l.property hl0
     (PresheafOfModules.sections.eval s (op ⊤)) hl.symm
   obtain ⟨w, hSE⟩ := exists_shortExact_hyperplaneUnit_of_associatedPoints_subset k (p + 1) F s hs
   exact ⟨⟨w, hSE⟩, ⟨φ, ⟨eφ⟩, hφover⟩, fun ψ ⟨θ1⟩ m hF =>

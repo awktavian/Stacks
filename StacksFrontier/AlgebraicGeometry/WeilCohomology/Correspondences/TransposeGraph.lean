@@ -60,15 +60,15 @@ theorem componentMultiplicity_comp_closedImmersion {X Y Z : Scheme.{u}} (f : Y �
     [IsClosedImmersion f] (i : Z ⟶ Y) [IsClosedImmersion i] (ξ : genericPoints Z) :
     componentMultiplicity (i ≫ f) ξ = componentMultiplicity i ξ := by
   unfold componentMultiplicity
-  let A := X.presheaf.stalk ((i ≫ f) ξ.1)
-  let B := Y.presheaf.stalk (i ξ.1)
-  let M := Z.presheaf.stalk ξ.1
-  let _ : Algebra B M := ((i.stalkMap ξ.1).hom).toAlgebra
-  let _ : Algebra A M := (((i ≫ f).stalkMap ξ.1).hom).toAlgebra
+  let A := X.presheaf.stalk ((i ≫ f) ξ.val)
+  let B := Y.presheaf.stalk (i ξ.val)
+  let M := Z.presheaf.stalk ξ.val
+  let _ : Algebra B M := ((i.stalkMap ξ.val).hom).toAlgebra
+  let _ : Algebra A M := (((i ≫ f).stalkMap ξ.val).hom).toAlgebra
   have hA : Module.length A M = Module.length M M :=
-    Module.length_eq_of_surjective (S := A) ((i ≫ f).stalkMap_surjective ξ.1)
+    Module.length_eq_of_surjective (S := A) ((i ≫ f).stalkMap_surjective ξ.val)
   have hB : Module.length B M = Module.length M M :=
-    Module.length_eq_of_surjective (S := B) (i.stalkMap_surjective ξ.1)
+    Module.length_eq_of_surjective (S := B) (i.stalkMap_surjective ξ.val)
   exact congrArg (fun n : ENat => (n.toNat : ℤ)) (hA.trans hB.symm)
 
 /-- Proper pushforward along an isomorphism over the base carries the cycle of a closed
@@ -90,15 +90,15 @@ theorem properPushforward_cycleAssociatedToClosedSubscheme_of_isIso (C : ChowSit
       relativeDimension C.dimensionFunction sY (e.hom x) := by
     rw [← he]
     exact relativeDimension_comp_closedImmersion C.dimensionFunction e.hom sY x
-  have hcoeff : (cycleAssociatedToClosedSubscheme C sX i k).1 x =
-      (cycleAssociatedToClosedSubscheme C sY (i ≫ e.hom) k).1 (e.hom x) := by
-    show closedSubschemeCycleCoeff C sX i k x =
+  have hcoeff : (cycleAssociatedToClosedSubscheme C sX i k).val x =
+      (cycleAssociatedToClosedSubscheme C sY (i ≫ e.hom) k).val (e.hom x) := by
+    change closedSubschemeCycleCoeff C sX i k x =
       closedSubschemeCycleCoeff C sY (i ≫ e.hom) k (e.hom x)
     unfold closedSubschemeCycleCoeff
     have hexists :
-        (∃ ξ : genericPoints Z, i ξ.1 = x ∧
+        (∃ ξ : genericPoints Z, i ξ.val = x ∧
             relativeDimension C.dimensionFunction sX x = k) ↔
-          (∃ ξ : genericPoints Z, (i ≫ e.hom) ξ.1 = e.hom x ∧
+          (∃ ξ : genericPoints Z, (i ≫ e.hom) ξ.val = e.hom x ∧
             relativeDimension C.dimensionFunction sY (e.hom x) = k) := by
       constructor
       · rintro ⟨ξ, hξ, hξdim⟩
@@ -107,17 +107,17 @@ theorem properPushforward_cycleAssociatedToClosedSubscheme_of_isIso (C : ChowSit
         exact ⟨ξ, e.hom.isClosedEmbedding.injective
           (by simpa [Scheme.Hom.comp_apply] using hξ), hdim.trans hξdim⟩
     by_cases hL : ∃ ξ : genericPoints Z,
-        i ξ.1 = x ∧ relativeDimension C.dimensionFunction sX x = k
+        i ξ.val = x ∧ relativeDimension C.dimensionFunction sX x = k
     · have hR := hexists.mp hL
       rw [dite_eq_left hL, dite_eq_left hR]
       have hchoose : Classical.choose hR = Classical.choose hL := by
         refine Subtype.ext (i.isClosedEmbedding.injective
           (e.hom.isClosedEmbedding.injective ?_))
         calc
-          e.hom (i (Classical.choose hR).1) = (i ≫ e.hom) (Classical.choose hR).1 :=
+          e.hom (i (Classical.choose hR).val) = (i ≫ e.hom) (Classical.choose hR).val :=
             (Scheme.Hom.comp_apply i e.hom _).symm
           _ = e.hom x := (Classical.choose_spec hR).1
-          _ = e.hom (i (Classical.choose hL).1) :=
+          _ = e.hom (i (Classical.choose hL).val) :=
             congrArg e.hom (Classical.choose_spec hL).1.symm
       rw [hchoose]
       exact (componentMultiplicity_comp_closedImmersion e.hom i (Classical.choose hL)).symm

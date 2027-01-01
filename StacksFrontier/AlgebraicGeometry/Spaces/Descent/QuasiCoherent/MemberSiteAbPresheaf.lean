@@ -142,8 +142,8 @@ goal; left implicit it has to be recovered from the type of that section, which 
 of `AlgebraicGeometry.Space.QuasiCoherentDescent.smallEtalePostcomp` under
 `CategoryTheory.Functor.obj` and exhausts the recursion depth. -/
 theorem val_app_apply_of_eq' (C₀ : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS C₀.1 C₀.2} (A A' : M ⟶ N) (hA : A = A')
-    (Z : (smallEtaleRingedSite B S hS C₀.1 C₀.2).Cᵒᵖ) (z : M.val.obj Z) :
+    {M N : Modules.{u, u} B S hS C₀.obj C₀.property} (A A' : M ⟶ N) (hA : A = A')
+    (Z : (smallEtaleRingedSite B S hS C₀.obj C₀.property).Cᵒᵖ) (z : M.val.obj Z) :
     A.val.app Z z = A'.val.app Z z := by
   subst hA
   rfl
@@ -154,8 +154,8 @@ implicit.**  The companion of `.val_app_apply_of_eq'` for a consumer whose secti
 contains, by one assignment, and supplying it explicitly instead makes its own type be checked
 against `(smallEtaleRingedSite …).Cᵒᵖ` and exhausts the recursion depth. -/
 theorem val_app_apply_of_eq_goal (C₀ : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS C₀.1 C₀.2} (A A' : M ⟶ N) (hA : A = A')
-    {Z : (smallEtaleRingedSite B S hS C₀.1 C₀.2).Cᵒᵖ} (z : M.val.obj Z) :
+    {M N : Modules.{u, u} B S hS C₀.obj C₀.property} (A A' : M ⟶ N) (hA : A = A')
+    {Z : (smallEtaleRingedSite B S hS C₀.obj C₀.property).Cᵒᵖ} (z : M.val.obj Z) :
     A.val.app Z z = A'.val.app Z z := by
   subst hA
   rfl
@@ -169,15 +169,15 @@ fixed** morphism: the two identifications a bridge between a named restriction m
 written-out one owes are the morphism and the section, and performing them together exhausts the
 recursion depth. -/
 theorem val_app_apply_congr (C₀ : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS C₀.1 C₀.2} (A : M ⟶ N)
-    (Z : (smallEtaleRingedSite B S hS C₀.1 C₀.2).Cᵒᵖ) (z z' : M.val.obj Z) (hz : z = z') :
+    {M N : Modules.{u, u} B S hS C₀.obj C₀.property} (A : M ⟶ N)
+    (Z : (smallEtaleRingedSite B S hS C₀.obj C₀.property).Cᵒᵖ) (z z' : M.val.obj Z) (hz : z = z') :
     A.val.app Z z = A.val.app Z z' := by
   subst hz
   rfl
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-! ### The two factors of the restriction map, named -/
 

@@ -40,20 +40,30 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_FlatteningFiniteTypeLocal :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_FlatteningFiniteTypeLocal
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Flatness and local finite presentation are fppf local on the target**, for a covering
 indexed by `Bool`: if every base change of `g : P ⟶ Y` along a member of a two-element fppf
 covering of `Y` is flat and locally of finite presentation, so is `g`. -/
 theorem isFlat_and_isLocallyOfFinitePresentation_of_boolCovering {Y P : AlgebraicSpaces B S hS}
-    (g : P ⟶ Y) (Q : Bool → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (e : ∀ j, Q j ⟶ Y.1)
+    (g : P ⟶ Y) (Q : Bool → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (e : ∀ j, Q j ⟶ Y.obj)
     (hcov : IsFppfCovering B S hS Q e)
     (h : ∀ j, ∃ (R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (_ : IsAlgebraicSpace B S hS R)
-      (a : R ⟶ P.1) (q : R ⟶ Q j), IsPullback a q g.hom (e j) ∧ IsFlat B S hS q ∧
+      (a : R ⟶ P.obj) (q : R ⟶ Q j), IsPullback a q g.hom (e j) ∧ IsFlat B S hS q ∧
         IsLocallyOfFinitePresentation B S hS q) :
     IsFlat B S hS g.hom ∧ IsLocallyOfFinitePresentation B S hS g.hom := by
   let Qa : Bool → AlgebraicSpaces B S hS := fun j => ⟨Q j, hcov.source_isAlgebraicSpace j⟩
   let ea : ∀ j, Qa j ⟶ Y := fun j => ObjectProperty.homMk (e j)
   have hR : Presieve.ofArrows Qa ea ∈ Topology.fppf.precoverage.{u, 0} B S hS Y :=
-    ⟨Bool, Qa, ea, rfl, Y.2, fun j => (Qa j).property, hcov⟩
+    ⟨Bool, Qa, ea, rfl, Y.property, fun j => (Qa j).property, hcov⟩
   have key : ∀ (P' : MorphismProperty (AlgebraicSpaces B S hS)),
       P'.IsLocalAtTarget (Topology.fppf.precoverage.{u, 0} B S hS) →
       (∀ {R Q' : AlgebraicSpaces B S hS} (q : R ⟶ Q'), IsFlat B S hS q.hom →
@@ -81,24 +91,25 @@ morphism over `A` (it is unique, by the universal property of `b`).  Then `m` ex
 `V' = V ×_A A'`, and the strict transform of `X_V` along `v'` is the base change along `m` of
 the strict transform of `X` along `b`, compatibly with the projections to `V'` and to `A'`. -/
 theorem exists_isPullback_strictTransformSpaceToBlowUp_of_isEtale
-    {A A' V V' X XV : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS A.1} {b : A' ⟶ A}
+    {A A' V V' X XV : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS A.obj} {b : A' ⟶ A}
     (hb : IsBlowupAlong B S hS Z b) (f : X ⟶ A) {v : V ⟶ A} (hv : IsEtale B S hS v.hom)
     {u : XV ⟶ X} {w : XV ⟶ V} (hu : IsEtale B S hS u.hom) (hU : IsPullback u.hom w.hom f.hom v.hom)
     {v' : V' ⟶ V} (hv' : IsBlowupAlong B S hS (preimageClosedSubspace v Z) v') (m : V' ⟶ A')
     (hm : m ≫ b = v' ≫ v) :
-    ∃ (a : (strictTransformSpace B S hS w v' ((preimageClosedSubspace v Z).1.preimage v'.hom)).1 ⟶
-        (strictTransformSpace B S hS f b (Z.1.preimage b.hom)).1),
+    ∃ (a : (strictTransformSpace B S hS w v'
+        ((preimageClosedSubspace v Z).val.preimage v'.hom)).obj ⟶
+        (strictTransformSpace B S hS f b (Z.val.preimage b.hom)).obj),
       IsPullback v' m v b ∧
         IsPullback a (strictTransformSpaceToBlowUp B S hS w v'
-            ((preimageClosedSubspace v Z).1.preimage v'.hom)).hom
-          (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom m.hom := by
+            ((preimageClosedSubspace v Z).val.preimage v'.hom)).hom
+          (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom m.hom := by
   have hcomm : u ≫ f = w ≫ v := ObjectProperty.hom_ext _ hU.w
   obtain ⟨m₀, can, sqm, -, hcanS, hcanB, -, hpre⟩ :=
     exists_strictTransform_eq_preimage B S hS hb hv hu hcomm hv'
   have hcart : IsPullbackDefined B S hS (v' ≫ v) Z :=
     isEffectiveCartierDivisor_of_subfunctor_eq
       (D' := preimageClosedSubspace v' (preimageClosedSubspace v Z))
-      (Subfunctor.preimage_comp Z.1 v'.hom v.hom)
+      (Subfunctor.preimage_comp Z.val v'.hom v.hom)
       hv'.isPullbackDefined
   have hm₀ : m = m₀ := (hb.existsUnique_lift (v' ≫ v) hcart).unique hm sqm.w.symm
   subst hm₀
@@ -116,10 +127,10 @@ theorem exists_isPullback_strictTransformSpaceToBlowUp_of_isEtale
     IsPullback.of_right houter hcanB' (IsPullback.of_hasPullback f.hom b.hom)
   -- the strict transform of the chart is the preimage of the strict transform
   have key : ∀ T : Subfunctor (pullback w.hom v'.hom), T =
-      (strictTransformSubfunctor B S hS f b (preimageClosedSubspace b Z).1).preimage can.hom →
-      ∃ a : T.toFunctor ⟶ (strictTransformSubfunctor B S hS f b (Z.1.preimage b.hom)).toFunctor,
+      (strictTransformSubfunctor B S hS f b (preimageClosedSubspace b Z).val).preimage can.hom →
+      ∃ a : T.toFunctor ⟶ (strictTransformSubfunctor B S hS f b (Z.val.preimage b.hom)).toFunctor,
         IsPullback a (T.ι ≫ pullback.snd w.hom v'.hom)
-          ((strictTransformSubfunctor B S hS f b (Z.1.preimage b.hom)).ι ≫
+          ((strictTransformSubfunctor B S hS f b (Z.val.preimage b.hom)).ι ≫
             pullback.snd f.hom b.hom) m.hom := by
     rintro T rfl
     exact ⟨_, (Subfunctor.isPullback_preimage can.hom _).paste_vert hcan⟩

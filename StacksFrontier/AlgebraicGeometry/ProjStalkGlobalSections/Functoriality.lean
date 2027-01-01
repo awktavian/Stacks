@@ -53,8 +53,6 @@ namespace Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 universe u v w t t'
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {M N : Type v} {σ : Type w} {τ : Type t} {υ : Type t'}
   [CommRing S] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
@@ -70,8 +68,8 @@ of that map in every homogeneous-prime fiber. -/
 theorem associatedModuleSheafMap_app_apply (φ : M →ₗ[S] N)
     (hφ : ∀ i (m : M), m ∈ 𝒨 i → φ m ∈ 𝒩 i) (U : Opens (ProjectiveSpectrum.top 𝒮))
     (s : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op U)) (x : U) :
-    ((ProjSheafFunctoriality.associatedModuleSheafMap 𝒮 𝒨 𝒩 φ hφ).val.app (op U) s).1 x =
-      LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ (s.1 x) := rfl
+    ((ProjSheafFunctoriality.associatedModuleSheafMap 𝒮 𝒨 𝒩 φ hφ).val.app (op U) s).val x =
+      LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ (s.val x) := rfl
 
 omit [Decomposition 𝒨] [Decomposition 𝒩] in
 /-- The stalk identification intertwines the morphism of associated sheaves induced by a
@@ -110,8 +108,8 @@ theorem associatedModuleSheafMap_stalk (φ : M →ₗ[S] N)
     intro U
     induction U with
     | op V =>
-      let U := V.1
-      let hxU : x ∈ U := V.2
+      let U := V.val
+      let hxU : x ∈ U := V.property
       ext t
       change ((OpenNhds.inclusion x).op ⋙ F).obj (op V) at t
       let tM : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op U) := by
@@ -138,10 +136,10 @@ theorem associatedModuleSheafMap_stalk (φ : M →ₗ[S] N)
       calc
         (associatedModuleSheafStalkEquiv 𝒮 𝒩 x
             (associatedModuleSheafGerm 𝒮 𝒩 x U hxU tN) :
-            ProjectiveSpectrum.Proj.ModuleFiber (M := N) 𝒮 x) = tN.1 ⟨x, hxU⟩ :=
+            ProjectiveSpectrum.Proj.ModuleFiber (M := N) 𝒮 x) = tN.val ⟨x, hxU⟩ :=
           associatedModuleSheafStalkEquiv_germ 𝒮 𝒩 x U hxU tN
         _ = LocalizedModule.map x.asHomogeneousIdeal.toIdeal.primeCompl φ
-            (tM.1 ⟨x, hxU⟩) :=
+            (tM.val ⟨x, hxU⟩) :=
           associatedModuleSheafMap_app_apply 𝒮 𝒨 𝒩 φ hφ U tM ⟨x, hxU⟩
         _ = LocalizedModule.map x.asHomogeneousIdeal.toIdeal.primeCompl φ
             ((associatedModuleSheafStalkEquiv 𝒮 𝒨 x gM : degreeZeroModuleAt 𝒮 𝒨 x) :
@@ -156,7 +154,7 @@ theorem degreeZeroToGlobalSections_naturality (φ : M →ₗ[S] N)
     (hφ : ∀ i (m : M), m ∈ 𝒨 i → φ m ∈ 𝒩 i) (m : 𝒨 0) :
     (ProjSheafFunctoriality.associatedModuleSheafMap 𝒮 𝒨 𝒩 φ hφ).val.app (op ⊤)
       (degreeZeroToGlobalSections 𝒮 𝒨 m) =
-    degreeZeroToGlobalSections 𝒮 𝒩 ⟨φ m.1, hφ 0 m.1 m.2⟩ := by
+    degreeZeroToGlobalSections 𝒮 𝒩 ⟨φ m.val, hφ 0 m.val m.property⟩ := by
   apply Subtype.ext
   funext x
   rw [associatedModuleSheafMap_app_apply, degreeZeroToGlobalSections_apply,

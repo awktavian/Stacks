@@ -77,6 +77,10 @@ generalization.
 * [Stacks Project, Tag 093S](https://stacks.math.columbia.edu/tag/093S)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantFunctorOver_general
+attribute [local instance] Stacks.ConstantRingModules.isLocallyInjective_constantRingedSiteRingMap
+attribute [local instance] Stacks.ConstantRingModules.isLocallySurjective_constantRingedSiteRingMap
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -437,9 +441,9 @@ theorem exists_cover_overPullback_map_eq_constantSheaf_map
   choose S' hS' hg using hB
   let R : Sieve X := Sieve.bind S (fun V f hf => S' V f hf)
   have hR : R ∈ J X := J.bind_covering hS (fun V f hf => hS' V f hf)
-  refine ⟨{p : Σ Y : C, Y ⟶ X // R p.2}, fun p => p.1.1, fun p => p.1.2,
+  refine ⟨{p : Σ Y : C, Y ⟶ X // R p.2}, fun p => p.val.1, fun p => p.val.2,
     J.superset_covering (fun Y k hk => Sieve.ofArrows_mk (fun p : {p : Σ Y : C, Y ⟶ X // R p.2} =>
-      p.1.1) (fun p => p.1.2) ⟨⟨Y, k⟩, hk⟩) hR, ?_⟩
+      p.val.1) (fun p => p.val.2) ⟨⟨Y, k⟩, hk⟩) hR, ?_⟩
   rintro ⟨⟨Y, k⟩, hk⟩
   obtain ⟨Z, h, f, hf, hh, -⟩ := id hk
   change ∃ α : K ⟶ L, (J.overPullback (ModuleCat.{u} Λ) Y).mapDerivedCategory.map φ = _

@@ -41,29 +41,30 @@ scheme chart `g : h_U ⟶ X` of the point set of a closed subspace `Z ⊆ X` cor
 identification of the point space of `h_U` with the space of the scheme `U`, to the support of
 the chart ideal sheaf `AlgebraicGeometry.Space.chartKer` of `Z` on `U`. -/
 theorem image_preimage_subspacePointSet_eq_supportSet_chartKer
-    (Z : ClosedSubspaces B S hS X.1) {U : BigFppfOver B S hS} (g : yoneda.obj U ⟶ X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) {U : BigFppfOver B S hS} (g : yoneda.obj U ⟶ X.obj) :
     pointsToScheme B S hS U ''
-        (pointsMap B S hS (yoneda.obj U) g ⁻¹' subspacePointSet B S hS X.1 Z.1) =
+        (pointsMap B S hS (yoneda.obj U) g ⁻¹' subspacePointSet B S hS X.obj Z.val) =
       (chartKer B S hS X Z g).supportSet := by
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd g)) := Z.2.2.property_snd g
-  rw [preimage_range_pointsMap_eq_range_pointsMap_snd B S hS Z.2.2.rep g]
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd g)) := Z.property.2.property_snd g
+  rw [preimage_range_pointsMap_eq_range_pointsMap_snd B S hS Z.property.2.rep g]
   have hfun : pointsToScheme B S hS U ∘
-      pointsMap B S hS (yoneda.obj (Z.2.2.rep.pullback g))
-        (yoneda.map (Z.2.2.rep.snd g)) =
-      ⇑((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd g)) ∘
-        pointsToScheme B S hS (Z.2.2.rep.pullback g) :=
-    funext fun w => pointsToScheme_pointsMap_yoneda B S hS (Z.2.2.rep.snd g) w
+      pointsMap B S hS (yoneda.obj (Z.property.2.rep.pullback g))
+        (yoneda.map (Z.property.2.rep.snd g)) =
+      ⇑((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd g)) ∘
+        pointsToScheme B S hS (Z.property.2.rep.pullback g) :=
+    funext fun w => pointsToScheme_pointsMap_yoneda B S hS (Z.property.2.rep.snd g) w
   have hclosed : IsClosed
-      (Set.range ⇑((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd g))) :=
+      (Set.range ⇑((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd g))) :=
     (_root_.AlgebraicGeometry.IsClosedImmersion.iff_isPreimmersion.mp hci).2
-  have hrange : Set.range ⇑((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd g)) =
+  have hrange : Set.range ⇑((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd g)) =
       (chartKer B S hS X Z g).supportSet := by
-    have h := Scheme.Hom.support_ker ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd g))
+    have h := Scheme.Hom.support_ker ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd g))
     rw [hclosed.closure_eq] at h
     exact h.symm
   rw [← Set.image_univ, ← Set.image_comp, hfun, Set.image_comp, Set.image_univ,
-    (surjective_pointsToScheme B S hS (Z.2.2.rep.pullback g)).range_eq, Set.image_univ, hrange]
+    (surjective_pointsToScheme B S hS (Z.property.2.rep.pullback g)).range_eq,
+        Set.image_univ, hrange]
 
 end AlgebraicGeometry.Space
 

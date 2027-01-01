@@ -142,8 +142,8 @@ attribute [local instance] MorphismOfTopoi.preservesFiniteLimits
 
 universe w v₁ u₁ v₂ u₂
 
-variable {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {X : AlgebraicGeometry.RingedSite.{u₁, v₁, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -374,28 +374,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section SetLevel
 
-variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (y : GeometricPoint B S hS Y.1)
+variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (y : GeometricPoint B S hS Y.obj)
 
 /-- The unit of the skyscraper adjunction at `ȳ`, at a sheaf of sets `F` on the small étale site
 of `Y`: germ formation at `ȳ`, read as a map into the skyscraper with value the fibre `F_ȳ`. -/
-abbrev fiberSkyscraperUnit (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
-    F ⟶ (etaleSitePoint B S hS Y.1 y Y.2).skyscraperSheafFunctor.obj
-      ((etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.obj F) :=
-  ((etaleSitePoint B S hS Y.1 y Y.2).skyscraperSheafAdjunction (A := Type u)).homEquiv
-    F ((etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.obj F) (𝟙 _)
+abbrev fiberSkyscraperUnit (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
+    F ⟶ (etaleSitePoint B S hS Y.obj y Y.property).skyscraperSheafFunctor.obj
+      ((etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.obj F) :=
+  ((etaleSitePoint B S hS Y.obj y Y.property).skyscraperSheafAdjunction (A := Type u)).homEquiv
+    F ((etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.obj F) (𝟙 _)
 
 /-- The map `f_*F ⟶ x̄_*(F_ȳ)` whose transpose across the skyscraper adjunction at `x̄` is the
 fibre comparison of Stacks 04K2, part (4), followed by the fibre of the counit `f⁻¹f_*F ⟶ F`: the
 direct image of the skyscraper unit at `ȳ`, followed by the skyscraper comparison
 `AlgebraicGeometry.Space.smallEtaleSkyscraperIso`. -/
-abbrev fiberCounitSkyscraperHom (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
+abbrev fiberCounitSkyscraperHom (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
     (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F ⟶
-      (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).skyscraperSheafFunctor.obj
-        ((etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.obj F) :=
+      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y)
+          X.property).skyscraperSheafFunctor.obj
+        ((etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.obj F) :=
   (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
       (fiberSkyscraperUnit B S hS y F) ≫
     (smallEtaleSkyscraperIso B S hS f y).hom.app
-      ((etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.obj F)
+      ((etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.obj F)
 
 /-- **The fibre comparison followed by the fibre of the counit is a transpose.**  For a sheaf of
 sets `F` on the small étale site of `Y`, the fibre comparison `(f_*F)_x̄ ≅ (f⁻¹f_*F)_ȳ` of
@@ -404,20 +405,21 @@ of `AlgebraicGeometry.Space.fiberCounitSkyscraperHom`.  This is
 `CategoryTheory.Adjunction.conjugate_comp`, the fibre comparison being the conjugate of the
 skyscraper comparison. -/
 theorem smallEtaleInverseImageFiberIso_hom_app_comp_map_counit
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
     (smallEtaleInverseImageFiberIso B S hS f y).hom.app
         ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F) ≫
-      (etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.map
+      (etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.map
         ((smallEtaleRingedToposHom B S hS f).toToposHom.adj.counit.app F) =
-    (((etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).skyscraperSheafAdjunction
+    (((etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).skyscraperSheafAdjunction
           (A := Type u)).homEquiv _ _).symm (fiberCounitSkyscraperHom B S hS f y F) := by
   have h := Adjunction.conjugate_comp (smallEtaleRingedToposHom B S hS f).toToposHom.adj
-    ((etaleSitePoint B S hS Y.1 y Y.2).skyscraperSheafAdjunction (A := Type u))
-    ((etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).skyscraperSheafAdjunction
+    ((etaleSitePoint B S hS Y.obj y Y.property).skyscraperSheafAdjunction (A := Type u))
+    ((etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).skyscraperSheafAdjunction
       (A := Type u))
     (smallEtaleSkyscraperIso B S hS f y)
     (𝟙 ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F))
-    (𝟙 ((etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.obj F)) _ (Equiv.apply_symm_apply _ _).symm
+    (𝟙 ((etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.obj F)) _ (Equiv.apply_symm_apply
+        _ _).symm
   rw [Adjunction.homEquiv_symm_id, Category.comp_id] at h
   exact h
 
@@ -428,28 +430,28 @@ carried to the lift of `ȳ` assigned to `u`, the fibre comparison followed by th
 counit `f⁻¹f_*F ⟶ F` carries the germ of `t` at `(U, u)` to the germ at `(W, w)` of the
 restriction of `t` along `h`, read in `F(W)` through the counit of the comparison equivalence. -/
 theorem sheafFiber_map_counit_smallEtaleInverseImageFiberIso_germ
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (U : SmallEtale B S hS X.1)
-    (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U)
-    (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W)
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (U : SmallEtale B S hS X.obj)
+    (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U)
+    (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
     (hw : (spacesEtaleSitePoint y).fiber.map h w =
       (spacesBaseChangeFiberIso B S hS f y).inv.app ((comparisonFunctor B S hS X).obj U) u)
     (t : ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F).obj.obj (op U)) :
-    (etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.map
+    (etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.map
         ((smallEtaleRingedToposHom B S hS f).toToposHom.adj.counit.app F)
       ((smallEtaleInverseImageFiberIso B S hS f y).hom.app
         ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F)
-        ((etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).toPresheafFiber U u
+        ((etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).toPresheafFiber U u
           ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F).obj t)) =
-      (etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w F.obj
+      (etaleSitePoint B S hS Y.obj y Y.property).toPresheafFiber W w F.obj
         (((smallEtaleComparisonRestriction B S hS Y).asEquivalence.counitIso.hom.app F).hom.app
           (op W)
           (((smallEtaleComparisonRestriction B S hS Y).asEquivalence.inverse.obj F).obj.map
             h.op t)) := by
   have := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
-  let M := (etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.obj F
+  let M := (etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.obj F
   let H := (spacesEtaleSitePoint y).skyscraperSheafFunctor.obj M
   let E := (smallEtaleComparisonRestriction B S hS Y).asEquivalence
   -- the map of spaces-étale sheaves `E⁻¹F ⟶ H` underlying the direct image of the unit
@@ -464,7 +466,7 @@ theorem sheafFiber_map_counit_smallEtaleInverseImageFiberIso_germ
   -- step 1: transpose
   have h1 := ConcreteCategory.congr_hom
     (Point.toPresheafFiber_comp_skyscraperSheafAdjunction_homEquiv_symm
-    (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+    (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
     ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F) M
     (fiberCounitSkyscraperHom B S hS f y F) U u) t
   rw [← smallEtaleInverseImageFiberIso_hom_app_comp_map_counit] at h1
@@ -489,12 +491,12 @@ theorem sheafFiber_map_counit_smallEtaleInverseImageFiberIso_germ
   refine (congrArg (Pi.π (fun _ : (spacesEtaleSitePoint y).fiber.obj
     ((comparisonFunctor B S hS Y).obj W) => M) w) h5).trans ?_
   exact ConcreteCategory.congr_hom
-    (Point.skyscraperSheafAdjunction_unit_π (etaleSitePoint B S hS Y.1 y Y.2) F W w) _
+    (Point.skyscraperSheafAdjunction_unit_π (etaleSitePoint B S hS Y.obj y Y.property) F W w) _
 
 /-- The counit of `AlgebraicGeometry.Space.modulePullbackAdjunction`: the pullback of the
 comparison `AlgebraicGeometry.Space.modulePushforwardIso`, followed by the counit of Stacks 03D7
 for the morphism of small étale ringed topoi. -/
-theorem modulePullbackAdjunction_counit_app (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem modulePullbackAdjunction_counit_app (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackAdjunction B S hS f).counit.app M =
       (modulePullback B S hS f).map ((modulePushforwardIso B S hS f).inv.app M) ≫
         (pullbackAdjPushforwardModules (X := smallEtaleRingedTopos B S hS Y)
@@ -506,37 +508,39 @@ theorem modulePullbackAdjunction_counit_app (M : Modules.{u, u} B S hS Y.1 Y.2) 
 of ringed topoi, carried to the fibre of `f_*M` by the comparison
 `AlgebraicGeometry.Space.modulePushforwardIso`, `θ_M` is Stacks 05V5 read backwards on `1 ⊗ m`
 followed by the fibre of the counit of Stacks 03D7 for the morphism of ringed topoi. -/
-theorem directImageFiberMap_app_map_modulePushforwardIso (M : Modules.{u, u} B S hS Y.1 Y.2)
+theorem directImageFiberMap_app_map_modulePushforwardIso (M : Modules.{u, u} B S hS Y.obj
+    Y.property)
     (m : (Stacks.sheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
       (smallEtaleRingedTopos B S hS X).O).obj
         ((pushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).obj M)) :
     ((directImageFiberMap B S hS f y).app M).hom
         ((Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
           (smallEtaleRingedTopos B S hS X).O).map ((modulePushforwardIso B S hS f).hom.app M) m) =
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
           (smallEtaleRingedTopos B S hS Y).O).map
         ((pullbackAdjPushforwardModules (X := smallEtaleRingedTopos B S hS Y)
           (Y := smallEtaleRingedTopos B S hS X)
           (smallEtaleRingedToposModulesHom B S hS f)).counit.app M)
         ((modulePullbackFiberIso B S hS f y).inv.app
           ((pushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).obj M)
-          ((1 : Stacks.ringFiber (etaleSitePoint B S hS Y.1 y Y.2)
+          ((1 : Stacks.ringFiber (etaleSitePoint B S hS Y.obj y Y.property)
               (smallEtaleRingedTopos B S hS Y).O.obj) ⊗ₜ[Stacks.ringFiber
-                (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+                (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
                 (smallEtaleRingedTopos B S hS X).O.obj, smallEtaleStalkPullbackRingMap B S hS f y]
             m)) := by
   let fibX := Stacks.sheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2) (smallEtaleRingedTopos B S hS X).O
-  let fibY := Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property) (smallEtaleRingedTopos B
+          S hS X).O
+  let fibY := Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
       (smallEtaleRingedTopos B S hS Y).O
   let ext := ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS f y)
   let iso := modulePushforwardIso B S hS f
   let x : ext.obj (fibX.obj ((modulePushforward B S hS f).obj M)) :=
-    (1 : Stacks.ringFiber (etaleSitePoint B S hS Y.1 y Y.2)
+    (1 : Stacks.ringFiber (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O.obj) ⊗ₜ[Stacks.ringFiber
-          (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
           (smallEtaleRingedTopos B S hS X).O.obj, smallEtaleStalkPullbackRingMap B S hS f y]
       (fibX.map (iso.hom.app M) m)
   have h0 : ((directImageFiberMap B S hS f y).app M).hom (fibX.map (iso.hom.app M) m) =
@@ -555,23 +559,23 @@ theorem directImageFiberMap_app_map_modulePushforwardIso (M : Modules.{u, u} B S
 /-- The germ of a section of `f_*M` at a lift of `x̄`, read through the comparison
 `AlgebraicGeometry.Space.modulePushforwardIso` of the two direct images of modules, which is
 the identity on sections. -/
-theorem toPresheafModuleFiber_modulePushforward (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (U : SmallEtale B S hS X.1)
-    (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U)
+theorem toPresheafModuleFiber_modulePushforward (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (U : SmallEtale B S hS X.obj)
+    (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U)
     (t : ((modulePushforward B S hS f).obj M).val.obj (op U)) :
     Stacks.toPresheafModuleFiber
-        (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
         ((modulePushforward B S hS f).obj M).val U u t =
       (Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
           (smallEtaleRingedTopos B S hS X).O).map ((modulePushforwardIso B S hS f).hom.app M)
         (Stacks.toPresheafModuleFiber
-          (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
           ((pushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).obj M).val U u t) :=
   ((Stacks.toPresheafModuleFiber_naturality _
     ((modulePushforwardIso B S hS f).hom.app M).val U u t).trans
     (congrArg (Stacks.toPresheafModuleFiber
-      (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
       ((modulePushforward B S hS f).obj M).val U u)
       (modulePushforwardIso_hom_app_val_app B S hS f M (op U) t))).symm
 
@@ -586,19 +590,20 @@ carrying `w` to the lift of `ȳ` that the cartesian square of Stacks 03G2, part 
 `u`, `θ_M` carries the germ of `t` at `(U, u)` to the germ at `(W, w)` of the restriction of `t`
 along `h`, read in `M(W)` through the counit of `E`. -/
 theorem directImageFiberMap_germ {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.1) (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (U : SmallEtale B S hS X.1)
-    (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U)
-    (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W)
+    (y : GeometricPoint B S hS Y.obj) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (U : SmallEtale B S hS X.obj)
+    (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U)
+    (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
     (hw : (spacesEtaleSitePoint y).fiber.map h w =
       (spacesBaseChangeFiberIso B S hS f y).inv.app ((comparisonFunctor B S hS X).obj U) u)
     (t : ((modulePushforward B S hS f).obj M).val.obj (op U)) :
     ((directImageFiberMap B S hS f y).app M).hom
-        (Stacks.toPresheafModuleFiber (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+        (Stacks.toPresheafModuleFiber
+            (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
           ((modulePushforward B S hS f).obj M).val U u t) =
-      Stacks.toPresheafModuleFiber (etaleSitePoint B S hS Y.1 y Y.2) M.val W w
+      Stacks.toPresheafModuleFiber (etaleSitePoint B S hS Y.obj y Y.property) M.val W w
         (((smallEtaleComparisonRestriction B S hS Y).asEquivalence.counitIso.hom.app
             (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS Y) M)).hom.app (op W)
           (((smallEtaleComparisonRestriction B S hS Y).asEquivalence.inverse.obj
@@ -610,15 +615,15 @@ theorem directImageFiberMap_germ {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   open Stacks.Sheaves.StalkPullback in
   refine
     (sheafModuleFiberOfCommRing_map_counit_stalkFunctorIso_inv_app_one_tmul_germ
-      (smallEtaleRingedToposModulesHom B S hS f) (etaleSitePoint B S hS Y.1 y Y.2)
-      (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+      (smallEtaleRingedToposModulesHom B S hS f) (etaleSitePoint B S hS Y.obj y Y.property)
+      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
       (smallEtaleInverseImageFiberIso B S hS f y) (modulePullbackFiberIso B S hS f y) rfl
       M U u t).trans ?_
   refine Eq.trans ?_ (Stacks.Sheaves.StalkTransport.moduleStalkComparison_germ
-    (etaleSitePoint B S hS Y.1 y Y.2)
+    (etaleSitePoint B S hS Y.obj y Y.property)
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O) M W w _)
   refine congrArg (Stacks.Sheaves.StalkTransport.moduleStalkComparison
-    (etaleSitePoint B S hS Y.1 y Y.2)
+    (etaleSitePoint B S hS Y.obj y Y.property)
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O) M) ?_
   exact sheafFiber_map_counit_smallEtaleInverseImageFiberIso_germ B S hS f y _ U u W w h hw t
 

@@ -155,9 +155,9 @@ theorem relativeProperty_of_prop_source
     RelativeProperty.{u, u + 1, u + 1} C S hS P (quotientStackProjectionHom G) := by
   refine relativeProperty_quotientStackProjectionHom_of_representingMap.{u, t} C S hS G P
     (arrowSelfSquare G) (isTwoFibreProduct_arrowSelfSquare G)
-    (associatedMap C S hS G.source.hom).1
+    (associatedMap C S hS G.source.hom).val
     (isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace C S hS
-      (associatedMap C S hS G.source.hom).1
+      (associatedMap C S hS G.source.hom).val
       (isRepresentableByAlgebraicSpace_fibredCategory C S hS _ G.arrows.property)
       (isRepresentableByAlgebraicSpace_fibredCategory C S hS _ G.objects.property))
     (arrowSelfSquareToArrowSpace G) (objectSpaceLiftDown G) (Iso.refl _)
@@ -199,10 +199,10 @@ noncomputable def presentationOfRepresentable (G : GroupoidInAlgebraicSpaces C S
       (isTwoFibreProduct_arrowSelfSquare G) hpi
   arrowStack := fibredCategory C S hS G.arrows.obj
   objectStack := fibredCategory C S hS G.objects.obj
-  leg := (associatedMap C S hS G.source.hom).1
+  leg := (associatedMap C S hS G.source.hom).val
   legRepresentable :=
     isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace C S hS
-      (associatedMap C S hS G.source.hom).1
+      (associatedMap C S hS G.source.hom).val
       (isRepresentableByAlgebraicSpace_fibredCategory C S hS _ G.arrows.property)
       (isRepresentableByAlgebraicSpace_fibredCategory C S hS _ G.objects.property)
   toArrowStack := arrowSelfSquareToArrowSpace G
@@ -221,7 +221,6 @@ spaces over a scheme `S` of a big fppf site and assume its source and target map
 and locally of finite presentation. Then the canonical projection `π : S_U ⟶ [U/R]` of Stacks 044R
 is flat in the sense of Stacks 03YK: every algebraic space representing a base change of `π` along
 a scheme-valued point of `[U/R]` has flat structural morphism. -/
-@[stacks 06FH "flatness"]
 theorem isFlat_relativeProperty (G : GroupoidInAlgebraicSpaces C S hS B)
     (hsflat : Space.IsFlat C S hS G.source.hom)
     (_htflat : Space.IsFlat C S hS G.target.hom)
@@ -238,7 +237,6 @@ target maps `s`, `t` are flat and locally of finite presentation. Then the canon
 `π : S_U ⟶ [U/R]` of Stacks 044R is locally of finite presentation in the sense of Stacks 03YK:
 every algebraic space representing a base change of `π` along a scheme-valued point of `[U/R]` has
 structural morphism locally of finite presentation. -/
-@[stacks 06FH "locally of finite presentation"]
 theorem isLocallyOfFinitePresentation_relativeProperty (G : GroupoidInAlgebraicSpaces C S hS B)
     (_hsflat : Space.IsFlat C S hS G.source.hom)
     (_htflat : Space.IsFlat C S hS G.target.hom)
@@ -255,7 +253,6 @@ algebraic spaces over a scheme `S` of a big fppf site and assume its source and 
 `t` are flat and locally of finite presentation. Then the canonical projection `π : S_U ⟶ [U/R]` of
 Stacks 044R is surjective in the sense of Stacks 03YK: every algebraic space representing a base
 change of `π` along a scheme-valued point of `[U/R]` has surjective structural morphism. -/
-@[stacks 06FH "surjectivity"]
 theorem isSurjective_relativeProperty (G : GroupoidInAlgebraicSpaces C S hS B)
     (_hsflat : Space.IsFlat C S hS G.source.hom)
     (_htflat : Space.IsFlat C S hS G.target.hom)

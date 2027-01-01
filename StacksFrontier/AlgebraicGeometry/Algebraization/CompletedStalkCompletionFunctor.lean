@@ -175,7 +175,7 @@ public theorem limit_π_stalkToCompletionLimit (n : ℕ)
   rw [← Stacks.Coherent.moduleLimitTowerEquiv_apply_coe]
   exact congrArg (fun s : Stacks.Coherent.moduleTowerLimit
       (fun k => (completionStalkTower J F x).obj (op k))
-      (fun k => ((completionStalkTower J F x).map (homOfLE (Nat.le_succ k)).op).hom) => s.1 n)
+      (fun k => ((completionStalkTower J F x).map (homOfLE (Nat.le_succ k)).op).hom) => s.val n)
     ((Stacks.Coherent.moduleLimitTowerEquiv (completionStalkTower J F x)).apply_symm_apply
       (stalkCompletionTowerSection J F x z))
 

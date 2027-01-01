@@ -37,8 +37,6 @@ universe u w
 namespace Stacks.AlgebraicGeometry.ProjTwistBasicOpenDecomposition
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {g : A} {e : ℕ}
@@ -59,7 +57,8 @@ theorem exists_rep (hg : g ∈ 𝒜 e) (he : 0 < e) (n : ℤ)
     ∃ (j N : ℕ) (x : 𝒜 N), n + ((j * e : ℕ) : ℤ) = (N : ℤ) ∧
       (y : LocalizedModule.Away g A)
         = LocalizedModule.mk (x : A) (⟨g ^ j, ⟨j, rfl⟩⟩ : Submonoid.powers g) := by
-  obtain ⟨m, x, hx, hy⟩ := (mem_gradedPiece_iff 𝒜 (integerGrading (S := A) 𝒜) hg n y.1).1 y.2
+  obtain ⟨m, x, hx, hy⟩ :=
+      (mem_gradedPiece_iff 𝒜 (integerGrading (S := A) 𝒜) hg n y.val).1 y.property
   set t : ℕ := (-n).toNat with ht_def
   set j : ℕ := m + t
   have hj : 0 ≤ n + ((j * e : ℕ) : ℤ) := by

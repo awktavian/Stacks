@@ -102,7 +102,7 @@ theorem isCompact_nestedOpenOfLE {X : RingedSpace.{u, u}} (U W : Opens X) (hUW :
 theorem isCompact_inf {Y : TopCat.{u}} [QuasiSeparatedSpace Y] (U V : Opens Y)
     (hU : IsCompact ((U : Opens Y) : Set Y)) (hV : IsCompact ((V : Opens Y) : Set Y)) :
     IsCompact ((U ⊓ V : Opens Y) : Set Y) :=
-  QuasiSeparatedSpace.inter_isCompact _ _ U.2 hU V.2 hV
+  QuasiSeparatedSpace.inter_isCompact _ _ U.is_open' hU V.is_open' hV
 
 /-! ### The inclusion of one open in another -/
 

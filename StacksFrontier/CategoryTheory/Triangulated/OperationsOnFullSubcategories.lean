@@ -5,11 +5,13 @@ public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
 public import Mathlib.Basic.Finite.Sum
+public import Mathlib.CategoryTheory.ObjectProperty.BinaryProductsClosure
 public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import StacksFrontier.CategoryTheory.Triangulated.ZeroRetract
+public import Mathlib.CategoryTheory.ObjectProperty.LimitsClosure
 
 /-!
 # Operations on full subcategories of a triangulated category
@@ -147,7 +149,7 @@ lemma isClosedUnderBinaryProducts_of_prop_prod (Q : ObjectProperty C)
   limitsOfShape_le := by
     rintro X ⟨p⟩
     exact Q.prop_of_iso (IsLimit.conePointUniqueUpToIso (prodIsProd _ _)
-      ((IsLimit.postcomposeHomEquiv (diagramIsoPair p.diag) _).2 p.isLimit))
+      ((IsLimit.postcomposeHomEquiv (diagramIsoPair p.diag) _).invFun p.isLimit))
       (h (p.prop_diag_obj ⟨WalkingPair.left⟩) (p.prop_diag_obj ⟨WalkingPair.right⟩))
 
 /-- The binary product of two retracts. -/
@@ -678,8 +680,6 @@ section
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-
 # Problem Description
 
@@ -761,6 +761,9 @@ def starOp (𝒜 ℬ : Set C) : Set C :=
 
 -- Helper lemmas
 
+-- needed: without it `biproductSumIso` fails (3 sites): `simp [biproduct.ι_desc_assoc]` leaves
+-- the two inverse laws unsolved.
+set_option backward.isDefEq.respectTransparency false in
 /-- Splitting a finite biproduct over a sum index type into a binary biproduct.
 This realizes `⨁ (A_1 ⊕ ⋯) ≅ (⨁ f) ⊞ (⨁ g)` and is the algebraic core behind
 "`add 𝒜` is closed under direct sums" (concatenating two finite families). -/

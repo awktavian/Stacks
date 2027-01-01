@@ -64,10 +64,10 @@ theorem isDenseSubsite_overPost_of_fullyFaithful [G.IsDenseSubsite J K] [G.Full]
     rw [Sieve.overEquiv_iff]
     exact ⟨{ obj := Over.mk (G.preimage (h.map ≫ T.hom))
              lift := Over.homMk h.lift (by
-               show h.lift ≫ G.map (G.preimage (h.map ≫ T.hom)) = f ≫ T.hom
+               change h.lift ≫ G.map (G.preimage (h.map ≫ T.hom)) = f ≫ T.hom
                rw [G.map_preimage, ← Category.assoc, h.fac])
              map := Over.homMk h.map (by
-               show h.map ≫ T.hom = G.map (G.preimage (h.map ≫ T.hom))
+               change h.map ≫ T.hom = G.map (G.preimage (h.map ≫ T.hom))
                exact (G.map_preimage _).symm)
              fac := by
                ext
@@ -136,11 +136,11 @@ theorem isFiniteLocallyConstant_sheafPushforwardContinuous (F : Sheaf K (Type ma
     exact T.downward_closed (h i) k
   have hS : T.functorPullback G ∈ J U := (G.functorPushforward_mem_iff J K).1
     (Functor.IsCoverDense.functorPullback_pushforward_covering ⟨T, hT⟩)
-  refine ⟨Σ W : C, {f : W ⟶ U // (T.functorPullback G) f}, fun a ↦ a.1, fun a ↦ a.2.1, ?_,
+  refine ⟨Σ W : C, {f : W ⟶ U // (T.functorPullback G) f}, fun a ↦ a.1, fun a ↦ a.2.val, ?_,
     fun a ↦ ?_⟩
   · exact J.superset_covering (fun W f hf ↦ Sieve.ofArrows_mk _
-      (fun a : Σ W : C, {f : W ⟶ U // (T.functorPullback G) f} ↦ a.2.1) ⟨W, f, hf⟩) hS
-  · obtain ⟨E, hE, hδ⟩ := a.2.2
+      (fun a : Σ W : C, {f : W ⟶ U // (T.functorPullback G) f} ↦ a.2.val) ⟨W, f, hf⟩) hS
+  · obtain ⟨E, hE, hδ⟩ := a.2.property
     exact ⟨E, hE, nonempty_overPullback_sheafPushforwardContinuous J K G F a.1 E hδ⟩
 
 end Stacks.ConstantSheaf
@@ -181,7 +181,7 @@ theorem exists_isFinite_iso_uliftYoneda_of_isFiniteLocallyConstant {X : Scheme.{
         ext ⟨a⟩
         apply ULift.ext
         apply hG.map_injective
-        show G.map (hG.preimage (G.map g.unop ≫ a)) = G.map (g.unop ≫ hG.preimage a)
+        change G.map (hG.preimage (G.map g.unop ≫ a)) = G.map (g.unop ≫ hG.preimage a)
         rw [hG.map_preimage, G.map_comp, hG.map_preimage]))
   exact ⟨G.obj U, hUfin, ⟨push.preimageIso
     (φ ≪≫ sheafifiedYonedaIsoUliftYoneda _ U ≪≫ e.symm)⟩⟩

@@ -111,7 +111,7 @@ theorem exists_affineOpen_ideal_eq_span_pair (D D' : X.IdealSheafData)
   have hWU : W ≤ (⟨U, hU⟩ : X.affineOpens) := X.affineBasicOpen_le (V := ⟨U, hU⟩) a₀
   have hWV : W ≤ (⟨V, hV⟩ : X.affineOpens) :=
     hab.trans_le (X.affineBasicOpen_le (V := ⟨V, hV⟩) b₀)
-  refine ⟨W.1, W.2, hxW, (X.presheaf.map (homOfLE hWU).op).hom a,
+  refine ⟨W.val, W.property, hxW, (X.presheaf.map (homOfLE hWU).op).hom a,
     (X.presheaf.map (homOfLE hWV).op).hom b, isRegular_res_of_isAffineOpen hU ha hWU,
     isRegular_res_of_isAffineOpen hV hb hWV, ideal_eq_span_res hWU hDa,
     ideal_eq_span_res hWV hDb⟩
@@ -193,7 +193,7 @@ theorem mul_colon_eq_of_isEffectiveCartierDivisor (D Z : X.IdealSheafData)
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
     (fun x : X => (⟨U x, hU x⟩ : X.affineOpens)) ?_ fun x => ?_
   · exact iSup_eq_top_of_mem hxU
-  · show D.ideal ⟨U x, hU x⟩ *
+  · change D.ideal ⟨U x, hU x⟩ *
       (Z.ideal ⟨U x, hU x⟩).colon ((D.ideal ⟨U x, hU x⟩ : Ideal Γ(X, U x)) : Set Γ(X, U x)) = _
     rw [hgen x]
     exact Ideal.span_singleton_mul_colon_eq _ _ (by rw [← hgen x]; exact hZD ⟨U x, hU x⟩)

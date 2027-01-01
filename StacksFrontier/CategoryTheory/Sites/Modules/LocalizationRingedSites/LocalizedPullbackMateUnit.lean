@@ -89,12 +89,14 @@ variable {X Y : RingedSite.{u, u, u}} (f : RingedSite.Hom X Y) (V : Y.C)
 
 /-- The identification `(f_*M)|_V = f'_*(M|_{u(V)})` is an isomorphism, being the identity on
 underlying sheaves of sets. -/
-instance Hom.isIso_localizedPushforwardSquare_app
+theorem Hom.isIso_localizedPushforwardSquare_app
     (M : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O))) :
     IsIso ((f.localizedPushforwardSquare V).app M) :=
   Stacks.Sheaves.PushforwardEssentialImage.isIso_of_isIso_moduleSheafFunctor_map
     ((f.localizedPushforwardSquare V).app M)
     (by rw [f.moduleSheafFunctor_map_localizedPushforwardSquare_app V M]; exact IsIso.id _)
+
+attribute [local instance] AlgebraicGeometry.RingedSite.Hom.isIso_localizedPushforwardSquare_app
 
 variable [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasWeakSheafify (X.J.over (f.u.obj V)) AddCommGrpCat.{u}]

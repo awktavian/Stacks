@@ -66,7 +66,8 @@ would take.
 The argument order is outer-first, `FMap.comp … ξ η` with `ξ` the `g`-map, matching
 `CategoryTheory.MorphismOfTopoi.comp` and `AlgebraicGeometry.RingedToposHom.comp`.  The repo's
 `f`-map composition for *topological* spaces,
-`Stacks.Sheaves.StacksFMap.compPresheaf` (`StacksFrontier/Topology/Sheaves/Functors/FMap/Comp.lean`),
+`Stacks.Sheaves.StacksFMap.compPresheaf`
+(`StacksFrontier/Topology/Sheaves/Functors/FMap/Comp.lean`),
 is inner-first; both conventions are in the repo and the topos one is followed here because the
 definition is transport of composition of direct-image homomorphisms.
 
@@ -210,8 +211,8 @@ This is `AlgebraicGeometry.Space.structureSharpSpaces` with the structure map re
 arbitrary homomorphism; `AlgebraicGeometry.Space.structureSharpSpaces_eq_ranSpacesHom` records that
 it is the same construction. -/
 noncomputable def ranSpacesHom (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
     (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) :
     (smallEtaleComparisonRan B S hS Y).obj Q ⟶
       (spacesDirectImage B S hS f).obj ((smallEtaleComparisonRan B S hS X).obj P) :=
@@ -239,8 +240,8 @@ homomorphism; the two ingredients are
 `AlgebraicGeometry.Space.restriction_map_unitIso_inv` and
 `AlgebraicGeometry.Space.restriction_map_ranIso_inv_comp_counitIso`. -/
 theorem restriction_map_ranSpacesHom (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
     (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) :
     (smallEtaleComparisonRestriction B S hS Y).map (ranSpacesHom B S hS f P Q ψ) =
       (comparisonAdjunction B S hS Y).counit.app Q ≫
@@ -274,9 +275,9 @@ homomorphism itself, precomposed with the counit of the Kan-extension adjunction
 This is `AlgebraicGeometry.Space.structureSharpSpaces_app_chart` for an arbitrary
 homomorphism. -/
 theorem ranSpacesHom_app_chart (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) (V : SmallEtale B S hS Y.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) (V : SmallEtale B S hS Y.obj)
     (q : ((smallEtaleComparisonRan B S hS Y).obj Q).obj.obj
       (op ((comparisonFunctor B S hS Y).obj V))) :
     (ranSpacesHom B S hS f P Q ψ).hom.app (op ((comparisonFunctor B S hS Y).obj V)) q =
@@ -291,8 +292,8 @@ projection of the section.
 This is `AlgebraicGeometry.Space.ranSpacesHom_app_chart` combined with naturality of the
 transported homomorphism. -/
 theorem ranSpacesHom_app_ranProj (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
     (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) (A : SpacesEtale B S hS Y)
     (j : StructuredArrow (op A) (comparisonFunctor B S hS Y).op)
     (σ : ((smallEtaleComparisonRan B S hS Y).obj Q).obj.obj (op A)) :
@@ -308,9 +309,9 @@ theorem ranSpacesHom_app_ranProj (f : X ⟶ Y)
 /-- The homomorphism into the direct image of an `f`-map, read against the Kan-extension form of
 the direct image. -/
 theorem fmapDirectImageEquiv_comp_ranIso (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (η : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (η : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) :
     fmapDirectImageEquiv B S hS f P Q η ≫
         (smallEtaleDirectImageRanIso B S hS f).hom.app P =
       fmapRan B S hS f P Q η := by
@@ -326,11 +327,11 @@ spaces-étale direct image along `g` of the transported homomorphism of the `f`-
 the comparison `AlgebraicGeometry.Space.spacesBaseChange_pushforward_compTypeU` of the iterated
 cartesian direct image with the direct image of the composite. -/
 noncomputable def fmapRanComp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (R : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
-    (ξ : FMap B S hS Y.1 Z.1 g.hom Q.obj R.obj)
-    (η : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (R : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
+    (ξ : FMap B S hS Y.obj Z.obj g.hom Q.obj R.obj)
+    (η : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) :
     R ⟶ (smallEtaleDirectImageRan B S hS (f ≫ g)).obj P :=
   fmapRan B S hS g Q R ξ ≫
     (smallEtaleComparisonRestriction B S hS Z).map
@@ -360,12 +361,12 @@ those want a `AlgebraicGeometry.Space.ModuleFMap`, whose additivity and semiline
 required at *every* chart diagram, while `AlgebraicGeometry.Space.FMap.comp_app` covers only the
 ones that factor through `Y`.  This is the underlying map of sets of that composite. -/
 noncomputable def FMap.comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (R : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
-    (ξ : FMap B S hS Y.1 Z.1 g.hom Q.obj R.obj)
-    (η : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) :
-    FMap B S hS X.1 Z.1 (f ≫ g).hom P.obj R.obj :=
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (R : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
+    (ξ : FMap B S hS Y.obj Z.obj g.hom Q.obj R.obj)
+    (η : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) :
+    FMap B S hS X.obj Z.obj (f ≫ g).hom P.obj R.obj :=
   (fmapDirectImageEquiv B S hS (f ≫ g) P R).symm
     (fmapDirectImageEquiv B S hS g Q R ξ ≫
       (smallEtaleDirectImage B S hS g).map (fmapDirectImageEquiv B S hS f P Q η) ≫
@@ -380,7 +381,7 @@ Mathlib has no `_apply` variant; the same cancellation appears inline in the pro
 `AlgebraicGeometry.Space.structureSharpRanSet_comp`
 (`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleStructureMapComp.lean`). -/
 theorem ranMap_spacesBaseChange_comp_cancel (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS Z.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (W : SmallEtale B S hS Z.obj)
     (τ : ((comparisonFunctor B S hS X).op.ran.obj P.obj).obj
       (op ((spacesBaseChange B S hS f).functor.obj (chartBaseChange B S hS g W)))) :
     ((comparisonFunctor B S hS X).op.ran.obj P.obj).map
@@ -397,7 +398,7 @@ theorem ranMap_spacesBaseChange_comp_cancel (f : X ⟶ Y) (g : Y ⟶ Z)
 `AlgebraicGeometry.Space.chartBaseChangeComp` undoes the comparison of base changes: only the
 cartesian direct image of the chart morphism of `Y` is left. -/
 theorem ranMap_chartBaseChangeComp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS Z.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (τ : ((comparisonFunctor B S hS X).op.ran.obj P.obj).obj
       (op ((spacesBaseChange B S hS f).functor.obj (chartBaseChange B S hS g W)))) :
@@ -414,7 +415,7 @@ theorem ranMap_chartBaseChangeComp (f : X ⟶ Y) (g : Y ⟶ Z)
 chart of `Y` above `Y ×_Z W` by `AlgebraicGeometry.Space.chartBaseChangeComp`, of a section
 produced by the comparison of base changes is the iterated chart projection. -/
 theorem ranProj_spacesBaseChange_comp_inv (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS Z.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
@@ -440,9 +441,9 @@ This is what replaces the identification of the iterated limit over the charts o
 of `X` with the single limit over the charts of `X`: it needs no refinement of charts, only
 `AlgebraicGeometry.Space.spacesBaseChange_comp`. -/
 theorem ranProj_ranSpacesHom_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) (W : SmallEtale B S hS Z.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
@@ -466,9 +467,9 @@ theorem ranProj_ranSpacesHom_comp (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The chart projection of the section `fmapRanApp` of an `f`-map is the component of the
 `f`-map at the chart diagram of the index. -/
 private theorem ranProj_fmapRanApp (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) (V : SmallEtale B S hS Y.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (ξ : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (s : Q.obj.obj (op V)) :
     (ranProj B S hS X (chartBaseChange B S hS f V) j).app P (fmapRanApp B S hS f P Q ξ V s) =
@@ -481,11 +482,11 @@ private theorem ranProj_fmapRanApp (f : X ⟶ Y)
 `f`-map at the chart diagram of the first, applied to the component of the `g`-map at the chart
 diagram of `j`. -/
 theorem ranProj_fmapRanComp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (R : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
-    (ξ : FMap B S hS Y.1 Z.1 g.hom Q.obj R.obj)
-    (η : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) (W : SmallEtale B S hS Z.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (R : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
+    (ξ : FMap B S hS Y.obj Z.obj g.hom Q.obj R.obj)
+    (η : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
@@ -509,8 +510,8 @@ This is `AlgebraicGeometry.Space.forgetRing_comp_structure_formula` for an arbit
 homomorphism in place of the structure map: naturality of the comparison
 `AlgebraicGeometry.Space.spacesBaseChange_pushforward_compTypeU` and nothing else. -/
 theorem ranSpacesHom_comp_formula (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
     (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) :
     (smallEtaleDirectImageRanIso B S hS g).inv.app Q ≫
         (smallEtaleDirectImage B S hS g).map ψ ≫
@@ -546,11 +547,11 @@ identifies as the one induced by cartesian composition.  This is how
 `AlgebraicGeometry.Space.fmapRan_comp` and
 `AlgebraicGeometry.Space.FMap.comp_app` instead. -/
 theorem fmapDirectImageEquiv_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (R : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
-    (ξ : FMap B S hS Y.1 Z.1 g.hom Q.obj R.obj)
-    (η : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (R : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
+    (ξ : FMap B S hS Y.obj Z.obj g.hom Q.obj R.obj)
+    (η : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) :
     fmapDirectImageEquiv B S hS (f ≫ g) P R (FMap.comp B S hS f g P Q R ξ η) =
       fmapDirectImageEquiv B S hS g Q R ξ ≫
         (smallEtaleDirectImage B S hS g).map (fmapDirectImageEquiv B S hS f P Q η) ≫
@@ -566,11 +567,11 @@ the cartesian comparison.
 This is where the passage between the two pictures happens, and it is what the chart formula
 `AlgebraicGeometry.Space.FMap.comp_app` reads chart projections off. -/
 theorem fmapRan_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (R : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
-    (ξ : FMap B S hS Y.1 Z.1 g.hom Q.obj R.obj)
-    (η : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (R : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
+    (ξ : FMap B S hS Y.obj Z.obj g.hom Q.obj R.obj)
+    (η : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) :
     fmapRan B S hS (f ≫ g) P R (FMap.comp B S hS f g P Q R ξ η) =
       fmapRanComp B S hS f g P Q R ξ η := by
   refine Eq.trans (fmapDirectImageEquiv_comp_ranIso B S hS (f ≫ g) P R
@@ -586,11 +587,11 @@ theorem fmapRan_comp (f : X ⟶ Y) (g : Y ⟶ Z)
 `AlgebraicGeometry.Space.fmapRan_comp` read through the bijection, and it is what lets the chart
 formula be computed from `AlgebraicGeometry.Space.ranProj_fmapRanComp`. -/
 theorem FMap.comp_eq_ranFmap (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (R : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
-    (ξ : FMap B S hS Y.1 Z.1 g.hom Q.obj R.obj)
-    (η : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (R : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
+    (ξ : FMap B S hS Y.obj Z.obj g.hom Q.obj R.obj)
+    (η : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) :
     FMap.comp B S hS f g P Q R ξ η =
       ranFmap B S hS (f ≫ g) P R (fmapRanComp B S hS f g P Q R ξ η) :=
   (fmapRanEquiv B S hS (f ≫ g) P R).injective
@@ -602,12 +603,12 @@ theorem FMap.comp_eq_ranFmap (f : X ⟶ Y) (g : Y ⟶ Z)
 direct image is the composite of the two homomorphisms: the chart correspondence of Stacks 03G4
 is a bijection, so this makes the composite a characterization rather than a choice. -/
 theorem FMap.comp_unique (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (R : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
-    (ξ : FMap B S hS Y.1 Z.1 g.hom Q.obj R.obj)
-    (η : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
-    (θ : FMap B S hS X.1 Z.1 (f ≫ g).hom P.obj R.obj)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (R : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
+    (ξ : FMap B S hS Y.obj Z.obj g.hom Q.obj R.obj)
+    (η : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj)
+    (θ : FMap B S hS X.obj Z.obj (f ≫ g).hom P.obj R.obj)
     (h : fmapDirectImageEquiv B S hS (f ≫ g) P R θ =
       fmapDirectImageEquiv B S hS g Q R ξ ≫
         (smallEtaleDirectImage B S hS g).map (fmapDirectImageEquiv B S hS f P Q η) ≫
@@ -621,11 +622,11 @@ theorem FMap.comp_unique (f : X ⟶ Y) (g : Y ⟶ Z)
 section Factor
 
 variable (f : X ⟶ Y) (g : Y ⟶ Z)
-    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
+    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
 
 /-- The chart diagram over `f ≫ g` obtained by composing the vertical scheme morphisms of a
 chart diagram over `f` and a chart diagram over `g` whose source chart is the target chart of
@@ -637,12 +638,12 @@ force a transport, and `AlgebraicGeometry.Space.FMap.comp_app` consumes the unbu
 is chart-diagram API and belongs beside `AlgebraicGeometry.Space.ChartDiagram.ext`
 (`StacksFrontier/AlgebraicGeometry/Spaces/ChartCorrespondence.lean`); it is here only because that
 file is not edited. -/
-def ChartDiagram.comp : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom where
+def ChartDiagram.comp : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom where
   U := U
   V := W
   g := a ≫ b
   comm := by
-    change U.1.hom ≫ f.hom ≫ g.hom = _
+    change U.obj.hom ≫ f.hom ≫ g.hom = _
     rw [← Category.assoc, ha, Category.assoc, hb, CategoryTheory.Functor.map_comp,
       Category.assoc]
 
@@ -664,20 +665,20 @@ theorem chartLift_chartDiagram_comp :
   refine (chartLift_unique B S hS (f ≫ g) (ChartDiagram.comp B S hS f g a b ha hb) _ ?_).symm
   have hproj := spacesBaseChange_comp_projection B S hS f g ((comparisonFunctor B S hS Z).obj W)
   have hnat := (spacesBaseChange B S hS f).projection.naturality
-    (chartLift B S hS g (⟨V, W, b, hb⟩ : ChartDiagram B S hS Y.1 Z.1 g.hom))
-  have h1 := chartLift_projection B S hS f (⟨U, V, a, ha⟩ : ChartDiagram B S hS X.1 Y.1 f.hom)
-  have h2 := chartLift_projection B S hS g (⟨V, W, b, hb⟩ : ChartDiagram B S hS Y.1 Z.1 g.hom)
+    (chartLift B S hS g (⟨V, W, b, hb⟩ : ChartDiagram B S hS Y.obj Z.obj g.hom))
+  have h1 := chartLift_projection B S hS f (⟨U, V, a, ha⟩ : ChartDiagram B S hS X.obj Y.obj f.hom)
+  have h2 := chartLift_projection B S hS g (⟨V, W, b, hb⟩ : ChartDiagram B S hS Y.obj Z.obj g.hom)
   have key := (congrArg (fun m ↦ (SpacesEtale.toSpaces B S hS X).map
-        (chartLift B S hS f (⟨U, V, a, ha⟩ : ChartDiagram B S hS X.1 Y.1 f.hom)) ≫
+        (chartLift B S hS f (⟨U, V, a, ha⟩ : ChartDiagram B S hS X.obj Y.obj f.hom)) ≫
       (SpacesEtale.toSpaces B S hS X).map ((spacesBaseChange B S hS f).functor.map
-        (chartLift B S hS g (⟨V, W, b, hb⟩ : ChartDiagram B S hS Y.1 Z.1 g.hom))) ≫ m)
+        (chartLift B S hS g (⟨V, W, b, hb⟩ : ChartDiagram B S hS Y.obj Z.obj g.hom))) ≫ m)
       hproj).trans
     (congrArg (fun m ↦ (SpacesEtale.toSpaces B S hS X).map
-        (chartLift B S hS f (⟨U, V, a, ha⟩ : ChartDiagram B S hS X.1 Y.1 f.hom)) ≫ m ≫
+        (chartLift B S hS f (⟨U, V, a, ha⟩ : ChartDiagram B S hS X.obj Y.obj f.hom)) ≫ m ≫
       (spacesBaseChange B S hS g).projection.app ((comparisonFunctor B S hS Z).obj W)) hnat)
   have key2 := congrArg₂ (fun p q ↦ p ≫ q) h1 h2
   have key3 : (SpacesEtale.toSpaces B S hS X).map
-        (chartLift B S hS f (⟨U, V, a, ha⟩ : ChartDiagram B S hS X.1 Y.1 f.hom) ≫
+        (chartLift B S hS f (⟨U, V, a, ha⟩ : ChartDiagram B S hS X.obj Y.obj f.hom) ≫
           chartBaseChangeComp B S hS f g W
             (indexOfChartDiagram B S hS g ⟨V, W, b, hb⟩)) ≫
       (spacesBaseChange B S hS (f ≫ g)).projection.app
@@ -709,11 +710,11 @@ of maps of sections makes sense; on a chart diagram that does not factor it is s
 by the iterated-limit identification
 `AlgebraicGeometry.Space.ranProj_ranSpacesHom_comp`. -/
 theorem FMap.comp_app
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (R : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
-    (ξ : FMap B S hS Y.1 Z.1 g.hom Q.obj R.obj)
-    (η : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) (s : R.obj.obj (op W)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (R : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
+    (ξ : FMap B S hS Y.obj Z.obj g.hom Q.obj R.obj)
+    (η : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) (s : R.obj.obj (op W)) :
     (FMap.comp B S hS f g P Q R ξ η).app (ChartDiagram.comp B S hS f g a b ha hb) s =
       η.app ⟨U, V, a, ha⟩ (ξ.app ⟨V, W, b, hb⟩ s) := by
   rw [FMap.comp_eq_ranFmap B S hS f g P Q R ξ η]

@@ -357,7 +357,7 @@ theorem exists_etale_comp_invariantRingMap
   obtain ⟨q, hq⟩ : ∃ q : PrimeSpectrum (invariantRing G),
       (Spec.map (CommRingCat.ofHom (invariantRingMap F))).base p' = q := ⟨_, rfl⟩
   have := q.isPrime
-  obtain ⟨x, hx1, hx2⟩ := exists_point_of_isPullback
+  obtain ⟨x, hx1, hx2⟩ := Scheme.exists_preimage_of_isPullback
     (isPullback_invariantSpectrumMap_tensorBaseRing F
       (StacksDraft.strictHenselizationAtPrime (invariantRing G) q.asIdeal))
     p' (IsLocalRing.closedPoint _)

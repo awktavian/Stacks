@@ -259,7 +259,7 @@ public theorem maximal_or_exists_component_coe_support_componentIdeal_comap {W Y
     intro A D C
     rw [componentIdeal, Scheme.IdealSheafData.coe_support_vanishingIdeal]
     exact (D.subschemeι.isClosedEmbedding.isClosedMap _
-      (isClosed_of_mem_irreducibleComponents _ C.2)).closure_eq
+      (isClosed_of_mem_irreducibleComponents _ C.property)).closure_eq
   set V : Y.Opens := ⟨{w}ᶜ, hw.isOpen_compl⟩
   have hVcoe : (V : Set Y) = ({w} : Set Y)ᶜ := rfl
   have hinj : Set.InjOn f.base ((f.base ⁻¹' {w})ᶜ) := by
@@ -275,7 +275,7 @@ public theorem maximal_or_exists_component_coe_support_componentIdeal_comap {W Y
   have hD : Maximal (fun D : Set W => IsIrreducible D ∧ D ⊆ f.base ⁻¹' (E.support : Set Y))
       ((componentIdeal (E.comap f) C).support : Set W) := by
     have h := maximal_image_of_mem_irreducibleComponents
-      (E.comap f).subschemeι.isClosedEmbedding.isEmbedding C.2
+      (E.comap f).subschemeι.isClosedEmbedding.isEmbedding C.property
     rw [(E.comap f).range_subschemeι, hsupp] at h
     rwa [hcomp]
   obtain hcase | ⟨Cset, hCmax, hEq⟩ :=

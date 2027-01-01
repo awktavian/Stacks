@@ -84,7 +84,7 @@ def PurityReductionAtSpecStalk (P : PrePureSituation.{u, u} B S hS) : Prop :=
             pointsMap B S hS (P.specStalkPointedOver V a v hv).baseChange.X
                   (P.specStalkPointedOver V a v hv).baseChange.f ⁻¹'
                 {(P.specStalkPointedOver V a v hv).baseChange.y} ⊆
-              Set.range (pointsMap B S hS e.X'.1 e.g.hom) ∧
+              Set.range (pointsMap B S hS e.X'.obj e.g.hom) ∧
               IsUniversallyPureAbove e.situation
 
 /-- **The affine local conjunct of the strictly henselian reduction of Stacks 0CW4 is free once

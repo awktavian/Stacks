@@ -94,7 +94,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A row of three identifications of inverse images which returns to its starting point is the
 identity. -/
-private theorem comp₃_pullbackTransport_id (F : Modules.{u, u} B S hS X.1 X.2)
+private theorem comp₃_pullbackTransport_id (F : Modules.{u, u} B S hS X.obj X.property)
     {f g h : T ⟶ X} (h₁ : f = g) (h₂ : g = h) (h₃ : h = f) :
     comp₃ (pullbackTransport F h₁) (pullbackTransport F h₂) (pullbackTransport F h₃) =
       𝟙 ((modulePullback B S hS f).obj F) := by
@@ -103,7 +103,7 @@ private theorem comp₃_pullbackTransport_id (F : Modules.{u, u} B S hS X.1 X.2)
 
 /-- A reindexing of a transition morphism, read between two identifications of its endpoints,
 depends on the morphism it is reindexed along only up to equality of that morphism. -/
-private theorem comp₃_transitionReindex_congr (F : Modules.{u, u} B S hS U.1 U.2)
+private theorem comp₃_transitionReindex_congr (F : Modules.{u, u} B S hS U.obj U.property)
     {t s : V ⟶ U} (α : (modulePullback B S hS t).obj F ⟶ (modulePullback B S hS s).obj F)
     {m m' : W ⟶ V} (hm : m = m') {x y : W ⟶ U} (h₁ : x = m ≫ t) (h₂ : m ≫ s = y)
     (h₁' : x = m' ≫ t) (h₂' : m' ≫ s = y) :
@@ -115,7 +115,7 @@ private theorem comp₃_transitionReindex_congr (F : Modules.{u, u} B S hS U.1 U
 
 /-- `AlgebraicGeometry.Space.transitionComposite` with its inner row composite unfolded, so that
 the two reindexings it is made of are visible. -/
-private theorem transitionComposite_eq₃ (F : Modules.{u, u} B S hS U.1 U.2) {t s : V ⟶ U}
+private theorem transitionComposite_eq₃ (F : Modules.{u, u} B S hS U.obj U.property) {t s : V ⟶ U}
     (α : (modulePullback B S hS t).obj F ⟶ (modulePullback B S hS s).obj F) (p q r : W ⟶ V)
     (ht : r ≫ t = p ≫ t) (hm : p ≫ s = q ≫ t) (hs : r ≫ s = q ≫ s) :
     transitionComposite B S hS F α p q r ht hm hs =

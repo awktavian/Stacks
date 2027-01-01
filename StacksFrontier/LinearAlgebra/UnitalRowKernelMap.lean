@@ -27,17 +27,17 @@ variable {B : Type*} [CommRing B] {ι : Type*} [DecidableEq ι]
 /-- If `α` sends each `v j` to `e_j - x_j e_i`, then every vector annihilated by the row `x` is in
 the image of `α`. -/
 theorem exists_apply_eq_of_unitalRow_eq_zero [Fintype ι] (hx : x i = 1) (α : P →ₗ[B] (ι → B))
-    (v : {j : ι // j ≠ i} → P) (hv : ∀ j, α (v j) = kernelGen x i j.1)
+    (v : {j : ι // j ≠ i} → P) (hv : ∀ j, α (v j) = kernelGen x i j.val)
     {g : ι → B} (hg : unitalRow x g = 0) :
     ∃ p, α p = g := by
-  refine ⟨∑ j : {j : ι // j ≠ i}, g j.1 • v j, ?_⟩
+  refine ⟨∑ j : {j : ι // j ≠ i}, g j.val • v j, ?_⟩
   simp only [map_sum, map_smul, hv]
   rw [← kernelLift_apply]
   exact (eq_kernelLift_of_unitalRow_eq_zero hx hg).symm
 
 /-- If `α` sends each `v j` to `e_j - x_j e_i` and the `v j` span `P`, then `α` is injective. -/
 theorem injective_of_span_eq_top [Finite ι] (hx : x i = 1) (α : P →ₗ[B] (ι → B))
-    (v : {j : ι // j ≠ i} → P) (hv : ∀ j, α (v j) = kernelGen x i j.1)
+    (v : {j : ι // j ≠ i} → P) (hv : ∀ j, α (v j) = kernelGen x i j.val)
     (hspan : Submodule.span B (Set.range v) = ⊤) :
     Function.Injective α := by
   let : Fintype ι := Fintype.ofFinite ι

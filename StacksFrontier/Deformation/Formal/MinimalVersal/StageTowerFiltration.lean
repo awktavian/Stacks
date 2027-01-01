@@ -78,12 +78,12 @@ noncomputable def stageBaseTowerIdealFiltration
     apply RingHom.mem_ker.mpr
     have hzero : inverseLimitProj A f (n + 1) x = 0 :=
       RingHom.mem_ker.mp hx
-    have hzero' : x.1 (n + 1) = 0 := by
-      change x.1 (n + 1) = 0 at hzero
+    have hzero' : x.val (n + 1) = 0 := by
+      change x.val (n + 1) = 0 at hzero
       exact hzero
-    have hcoord : x.1 n = 0 := by
-      rw [← x.2 n, hzero', map_zero]
-    change x.1 n = 0
+    have hcoord : x.val n = 0 := by
+      rw [← x.property n, hzero', map_zero]
+    change x.val n = 0
     exact hcoord
   · intro n
     rw [lt_top_iff_ne_top, Ideal.ne_top_iff_one]
@@ -114,7 +114,7 @@ theorem stageBaseTowerProjection_surjective
   intro b
   obtain ⟨x, hx⟩ := invLimit.proj_surjective (M := fun n => A n) (t := t)
     (stageBaseTowerTransition_surjective hp hS1 ξ) n b
-  exact ⟨⟨x.1, x.2⟩, hx⟩
+  exact ⟨⟨x.val, x.property⟩, hx⟩
 
 /-- The algebra isomorphism between the `n`-th quotient of `stageBaseTowerIdealFiltration` and the
 `n`-th term of `stageBaseTower`. -/
@@ -231,7 +231,7 @@ theorem stageBaseTowerQuotientIso_transition_fac
     rfl
   rw [htr, stageBaseTowerQuotientIso_mk,
     stageBaseTowerQuotientIso_mk]
-  exact (r.2 n).symm
+  exact (r.property n).symm
 
 /-- The inverse of `stageBaseTowerQuotientIso` commutes with the transition maps of the tower and
 of the filtration. -/

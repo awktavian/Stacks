@@ -287,25 +287,20 @@ public theorem sixTermExact_twoFibreProduct
     letI := hlift'
     let w₀' : D𝒲.projection.Fiber (Deformation.residueFieldObject Λ k) :=
       (Classical.choice hD𝒲.predeformation.specialFiber).inverse.obj ⟨PUnit.unit⟩
-    let hw₀ : (mF.toFunctor ⋙ D𝒴.projection).obj (mA.toFunctor.obj w₀'.1) =
+    let hw₀ : (mF.toFunctor ⋙ D𝒴.projection).obj (mA.toFunctor.obj w₀'.val) =
         Deformation.residueFieldObject Λ k :=
-      (Functor.congr_obj mF.projection_comm (mA.toFunctor.obj w₀'.1)).trans
-        ((Functor.congr_obj mA.projection_comm w₀'.1).trans w₀'.2)
+      (Functor.congr_obj mF.projection_comm (mA.toFunctor.obj w₀'.val)).trans
+        ((Functor.congr_obj mA.projection_comm w₀'.val).trans w₀'.property)
     let PW := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-      hD𝒲.predeformation.cofibered w₀'.1
+      hD𝒲.predeformation.cofibered w₀'.val
     let QH := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-      hH'.predeformation.cofibered (mA.toFunctor.obj w₀'.1)
+      hH'.predeformation.cofibered (mA.toFunctor.obj w₀'.val)
     let QG := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-      hG'.predeformation.cofibered (mB.toFunctor.obj w₀'.1)
+      hG'.predeformation.cofibered (mB.toFunctor.obj w₀'.val)
     let PF := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-      hD𝒴.predeformation.cofibered (mF.toFunctor.obj (mA.toFunctor.obj w₀'.1))
+      hD𝒴.predeformation.cofibered (mF.toFunctor.obj (mA.toFunctor.obj w₀'.val))
     let PF' := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-      hD𝒴.predeformation.cofibered (data.rightFunctor.obj (mB.toFunctor.obj w₀'.1))
-    let PL := Deformation.transportChosenPushforwardsAt
-      (TwoFibreProductOver.lift (mF.toFunctor ⋙ D𝒴.projection)
-        (data.rightFunctor ⋙ D𝒴.projection) D𝒴.projection mF.toFunctor data.rightFunctor
-        D𝒲.projection mA.toFunctor mB.toFunctor hA' hB' data.filler data.filler_vertical)
-      (TwoFibreProductOver.lift_comp_structureFunctor ..) w₀'.1 PW
+      hD𝒴.predeformation.cofibered (data.rightFunctor.obj (mB.toFunctor.obj w₀'.val))
     letI := Deformation.naturalLocalizedTangentAddCommGroup PW hD𝒲.satisfiesRS
     letI := Deformation.naturalLocalizedTangentModule PW hD𝒲.satisfiesRS
     letI := Deformation.naturalLocalizedTangentAddCommGroup QH hH'.satisfiesRS
@@ -328,9 +323,9 @@ public theorem sixTermExact_twoFibreProduct
           hG'.satisfiesRS PW QG))
       (Deformation.infLegDiff D𝒴.projection mF.toFunctor data.rightFunctor hH' hG' hD𝒴
         (w₀ :=
-          (⟨D𝒲.projection.obj w₀'.1, mA.toFunctor.obj w₀'.1, mB.toFunctor.obj w₀'.1,
-              Functor.congr_obj hA' w₀'.1, Functor.congr_obj hB' w₀'.1,
-              data.filler.app w₀'.1, data.filler_vertical w₀'.1⟩ :
+          (⟨D𝒲.projection.obj w₀'.val, mA.toFunctor.obj w₀'.val, mB.toFunctor.obj w₀'.val,
+              Functor.congr_obj hA' w₀'.val, Functor.congr_obj hB' w₀'.val,
+              data.filler.app w₀'.val, data.filler_vertical w₀'.val⟩ :
             TwoFibreProductOver (mF.toFunctor ⋙ D𝒴.projection)
               (data.rightFunctor ⋙ D𝒴.projection) D𝒴.projection mF.toFunctor
               data.rightFunctor))
@@ -338,9 +333,9 @@ public theorem sixTermExact_twoFibreProduct
     Function.Exact
       (Deformation.infLegDiff D𝒴.projection mF.toFunctor data.rightFunctor hH' hG' hD𝒴
         (w₀ :=
-          (⟨D𝒲.projection.obj w₀'.1, mA.toFunctor.obj w₀'.1, mB.toFunctor.obj w₀'.1,
-              Functor.congr_obj hA' w₀'.1, Functor.congr_obj hB' w₀'.1,
-              data.filler.app w₀'.1, data.filler_vertical w₀'.1⟩ :
+          (⟨D𝒲.projection.obj w₀'.val, mA.toFunctor.obj w₀'.val, mB.toFunctor.obj w₀'.val,
+              Functor.congr_obj hA' w₀'.val, Functor.congr_obj hB' w₀'.val,
+              data.filler.app w₀'.val, data.filler_vertical w₀'.val⟩ :
             TwoFibreProductOver (mF.toFunctor ⋙ D𝒴.projection)
               (data.rightFunctor ⋙ D𝒴.projection) D𝒴.projection mF.toFunctor
               data.rightFunctor))
@@ -400,12 +395,17 @@ public theorem sixTermExact_twoFibreProduct
               (BasedCategory.ofFunctor (data.rightFunctor ⋙ D𝒴.projection)) hG'
               (FGModuleCat.of k (ULift.{u} k))))) := by
   intro hA hB hF hG hX hZ hY D𝒲 D𝒳 D𝒵 D𝒴 mA mB mF data hD𝒲 hD𝒳 hD𝒵 hD𝒴 hA' hB' hH' hG'
-    hlift' w₀' hw₀ PW QH QG PF PF' PL
+    hlift' w₀' hw₀ PW QH QG PF PF'
   let := D𝒲.category
   let := D𝒳.category
   let := D𝒵.category
   let := D𝒴.category
   let := hlift'
+  let PL := Deformation.transportChosenPushforwardsAt
+    (TwoFibreProductOver.lift (mF.toFunctor ⋙ D𝒴.projection)
+      (data.rightFunctor ⋙ D𝒴.projection) D𝒴.projection mF.toFunctor data.rightFunctor
+      D𝒲.projection mA.toFunctor mB.toFunctor hA' hB' data.filler data.filler_vertical)
+    (TwoFibreProductOver.lift_comp_structureFunctor ..) w₀'.val PW
   let := Deformation.naturalLocalizedTangentAddCommGroup PW hD𝒲.satisfiesRS
   let := Deformation.naturalLocalizedTangentModule PW hD𝒲.satisfiesRS
   let := Deformation.naturalLocalizedTangentAddCommGroup QH hH'.satisfiesRS

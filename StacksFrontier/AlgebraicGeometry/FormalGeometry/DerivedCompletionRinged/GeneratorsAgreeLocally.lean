@@ -112,7 +112,7 @@ theorem exists_coversTop_span_eq
   choose S hS hspan using exists_mem_sieve_span_eq X f g h
   exact ⟨Σ W : X.C, Σ Y : X.C, { a : Y ⟶ W // S W a }, fun i => i.2.1,
     fun W => X.J.superset_covering (fun Y a ha => ⟨⟨W, Y, a, ha⟩, ⟨𝟙 Y⟩⟩) (hS W),
-    fun i _Y b => hspan _ (b ≫ i.2.2.1) ((S i.1).downward_closed i.2.2.2 b)⟩
+    fun i _Y b => hspan _ (b ≫ i.2.2.val) ((S i.1).downward_closed i.2.2.property b)⟩
 
 end Covering
 

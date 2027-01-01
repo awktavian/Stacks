@@ -156,8 +156,6 @@ theorem isCompactObject_of_isCompactObject_obj
     (hK : IsCompactObject.{u}
       ((ιOfLE (quasiCoherentSupported_le_derivedQuasiCoherent Z T)).obj K)) :
     IsCompactObject.{u} K := by
-  have _ : HasCoproducts.{u} (DerivedCategory (SheafOfModules.{u} Z.ringCatSheaf)) := fun J =>
-    Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory _ J
   have _ : ∀ J : Type u,
       (Stacks.Duality.quasiCoherentSupported Z T).IsClosedUnderColimitsOfShape (Discrete J) :=
     quasiCoherentSupported_isClosedUnderCoproducts Z T
@@ -217,10 +215,6 @@ theorem isPerfect_of_isCompactObject_of_generator
   -- spellings `OXMod Z.toRingedSpace` and `SheafOfModules Z.ringCatSheaf` of the modules are the
   -- same by `rfl`, but instance search does not unfold between them, so the three instances are
   -- transported here by an explicit ascription.
-  -- Perfectness is a retract-closed triangulated property of objects of `D(𝒪_Z)`. The two
-  -- spellings `OXMod Z.toRingedSpace` and `SheafOfModules Z.ringCatSheaf` of the modules are the
-  -- same by `rfl`, but instance search does not unfold between them, so the three instances are
-  -- transported here by an explicit ascription.
   let P : ObjectProperty (DerivedCategory (SheafOfModules.{u} Z.ringCatSheaf)) := fun L =>
     Stacks.Cohomology.PerfectComplexes.IsPerfect (X := Z.toRingedSpace) L
   have _ : P.IsClosedUnderIsomorphisms :=
@@ -259,7 +253,7 @@ theorem exists_isCompactObject_isPerfect_isWeakTriangulatedGenerator (hT : IsClo
         (ObjectProperty.singleton E).IsWeakTriangulatedGenerator := by
   obtain ⟨G, hGc, hGT, hGgen⟩ :=
     Stacks.Duality.SupportedGeneration.hasCompactSupportedGenerators X T hT hTc
-  let E : Stacks.Duality.QuasiCoherentSupportedDerivedCategory X T := ⟨G.obj, G.2, hGT⟩
+  let E : Stacks.Duality.QuasiCoherentSupportedDerivedCategory X T := ⟨G.obj, G.property, hGT⟩
   refine ⟨E, isCompactObject_of_isCompactObject_obj X T E hGc,
     Stacks.Duality.SupportedGeneration.isPerfect_of_isCompactObject X G hGc, ?_⟩
   rw [isWeakTriangulatedGenerator_iff]
@@ -272,8 +266,8 @@ theorem exists_isCompactObject_isPerfect_isWeakTriangulatedGenerator (hT : IsClo
       ((shiftFunctorCompIsoId _ n (-n) (add_neg_cancel n)).inv.app E ≫ g⟦-n⟧')
     rw [Preadditive.IsIso.comp_left_eq_zero] at hf
     exact (shiftFunctor _ (-n)).map_injective (by rw [hf, Functor.map_zero])
-  let K' : Stacks.Duality.quasiCoherentDerivedCategory X := ⟨K.obj, K.2.1⟩
-  have hK' : IsZero K' := hGgen K' K.2.2
+  let K' : Stacks.Duality.quasiCoherentDerivedCategory X := ⟨K.obj, K.property.1⟩
+  have hK' : IsZero K' := hGgen K' K.property.2
     ((Stacks.Duality.QcqsGeneration.forall_hom_shift_eq_zero_iff _ G K').2
       ((Stacks.Duality.QcqsGeneration.forall_hom_shift_eq_zero_iff _ E K).1 hEK))
   exact hK (isZero_fullSubcategory_of_isZero_obj ((DerivedCategoryB.derivedCategoryB
@@ -298,7 +292,7 @@ theorem isCompactObject_iff_isPerfect_of_isClosed (hT : IsClosed T) (hTc : IsCom
     IsCompactObject.{u} K ↔
       AlgebraicGeometry.RingedSpace.IsPerfect (X := X.toRingedSpace) K.obj := by
   refine ⟨fun hK => ?_, fun hK => isCompactObject_of_isCompactObject_obj X T K
-    (Stacks.Duality.PerfectCompact.isCompactObject_of_isPerfect X ⟨K.obj, K.2.1⟩ hK)⟩
+    (Stacks.Duality.PerfectCompact.isCompactObject_of_isPerfect X ⟨K.obj, K.property.1⟩ hK)⟩
   obtain ⟨E, hEc, hEperf, hEgen⟩ :=
     exists_isCompactObject_isPerfect_isWeakTriangulatedGenerator X T hT hTc
   exact isPerfect_of_isCompactObject_of_generator X T E hEperf hEgen hEc K hK

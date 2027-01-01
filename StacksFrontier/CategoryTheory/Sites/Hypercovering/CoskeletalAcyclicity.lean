@@ -166,9 +166,9 @@ theorem W_ι_of_isLocallySurjective (J : GrothendieckTopology C) {F : Cᵒᵖ �
       constructor
       · exact fun h => ⟨⟨_, h⟩, rfl⟩
       · rintro ⟨t, ht⟩
-        change t.1 = F.map a.op s at ht
+        change t.val = F.map a.op s at ht
         change F.map a.op s ∈ S.obj (op Y)
-        exact ht ▸ t.2
+        exact ht ▸ t.property
     rw [he]
     exact Presheaf.imageSieve_mem J _ _
   have hiso : IsIso (S.sheafify J).ι := (Subfunctor.eq_top_iff_isIso _).1 htop
@@ -305,13 +305,13 @@ def coskeletalImage
     SimplicialObject (Cᵒᵖ ⥤ Type w) where
   obj m := (coskeletalImageDegree f n m).toFunctor
   map {m m'} θ :=
-    { app X := ↾fun s => ⟨(K.map θ).app X s.1, fun j φ => by
-        simpa using s.2 j (θ ≫ φ)⟩
+    { app X := ↾fun s => ⟨(K.map θ).app X s.val, fun j φ => by
+        simpa using s.property j (θ ≫ φ)⟩
       naturality := by
         intro X Y a
         ext s
         apply Subtype.ext
-        exact NatTrans.naturality_apply (K.map θ) a s.1 }
+        exact NatTrans.naturality_apply (K.map θ) a s.val }
   map_id m := by ext X s; apply Subtype.ext; simp
   map_comp θ φ := by ext X s; apply Subtype.ext; simp
 
@@ -345,9 +345,9 @@ theorem surjective_toCoskeletalImage_app
     (j : ℕ) (hj : j ≤ n) (X : Cᵒᵖ) :
     Function.Surjective (((toCoskeletalImage f n).app (op (SimplexCategory.mk j))).app X) := by
   intro s
-  obtain ⟨t, ht⟩ := s.2 ⟨j, by omega⟩ (𝟙 _)
+  obtain ⟨t, ht⟩ := s.property ⟨j, by omega⟩ (𝟙 _)
   refine ⟨t, Subtype.ext ?_⟩
-  change ((f.app (op (SimplexCategory.mk j))).app X) t = s.1
+  change ((f.app (op (SimplexCategory.mk j))).app X) t = s.val
   simpa using ht
 
 /-- In a degree `j ≤ n` in which `f` is an isomorphism, so is the factorisation `L ⟶ K'`:
@@ -430,9 +430,9 @@ theorem isIso_coskAdj_unit_app_coskeletalImage
     let q : (SimplexCategory.Truncated n)ᵒᵖ := op ⟨SimplexCategory.mk j, hj⟩
     have e := congrFun (congrArg (fun g => (g.app X).hom) (congr_app htr q)) t
     let s := ((ε.app (T.obj S)).app q).app X t
-    change (β.app (op (SimplexCategory.mk j))).app X t = s.1 at e
+    change (β.app (op (SimplexCategory.mk j))).app X t = s.val at e
     rw [e]
-    simpa using s.2 ⟨j, by omega⟩ (𝟙 _)
+    simpa using s.property ⟨j, by omega⟩ (𝟙 _)
   let b := liftCoskeletalImage f n β hβ
   have hb : b ≫ a = β := rfl
   have hn : η.app S ≫ R.map a = a ≫ η.app K := (η.naturality a).symm

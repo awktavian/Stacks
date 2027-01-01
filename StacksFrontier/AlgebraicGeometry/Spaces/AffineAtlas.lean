@@ -53,18 +53,18 @@ namespace AlgebraicGeometry
 /-- Every point of the source of a morphism of schemes `q : X ⟶ Y` has an affine open
 neighbourhood which is contained in the preimage of an affine open of `Y`. -/
 theorem Scheme.exists_affineOpen_le_preimage_affineOpen {X Y : Scheme.{u}} (q : X ⟶ Y)
-    (x : X) : ∃ (A : X.affineOpens) (W : Y.affineOpens), x ∈ A.1 ∧ A.1 ≤ q ⁻¹ᵁ W.1 := by
+    (x : X) : ∃ (A : X.affineOpens) (W : Y.affineOpens), x ∈ A.val ∧ A.val ≤ q ⁻¹ᵁ W.val := by
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
     (a := q x) (Set.mem_univ _) isOpen_univ
   obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-    (a := x) hxW (q ⁻¹ᵁ W : X.Opens).2
+    (a := x) hxW (q ⁻¹ᵁ W : X.Opens).is_open'
   exact ⟨⟨A, hA⟩, ⟨W, hW⟩, hxA, hAW⟩
 
 /-- The affine opens of `X` which are contained in the preimage of an affine open of `Y`
 along a morphism `q : X ⟶ Y` cover `X`. -/
 theorem Scheme.iSup_affineOpens_le_preimage_affineOpens {X Y : Scheme.{u}} (q : X ⟶ Y) :
-    (⨆ A : {A : X.affineOpens // ∃ W : Y.affineOpens, A.1 ≤ q ⁻¹ᵁ W.1},
-      (A.1.1 : X.Opens)) = ⊤ := by
+    (⨆ A : {A : X.affineOpens // ∃ W : Y.affineOpens, A.val ≤ q ⁻¹ᵁ W.val},
+      (A.val.val : X.Opens)) = ⊤ := by
   refine eq_top_iff.mpr fun x _ ↦ ?_
   obtain ⟨A, W, hxA, hAW⟩ := Scheme.exists_affineOpen_le_preimage_affineOpen q x
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨A, W, hAW⟩, hxA⟩
@@ -136,17 +136,17 @@ theorem IsAlgebraicSpace.exists_affine_coproduct_atlas
   obtain ⟨V, p, hpS, hpE⟩ := hF.exists_atlas
   set X : Scheme.{u} := (BigFppfOver.toScheme B S hS).obj V
   set q : X ⟶ S := B.inclusion.map V.hom
-  set I : Type u := {A : X.affineOpens // ∃ W : S.affineOpens, A.1 ≤ q ⁻¹ᵁ W.1}
-  set Y : I → Scheme.{u} := fun i ↦ (i.1.1 : X.Opens)
-  set a : (∐ Y) ⟶ X := Sigma.desc fun i ↦ (i.1.1 : X.Opens).ι with ha
-  have hcover : (⨆ i : I, (i.1.1 : X.Opens)) = ⊤ :=
+  set I : Type u := {A : X.affineOpens // ∃ W : S.affineOpens, A.val ≤ q ⁻¹ᵁ W.val}
+  set Y : I → Scheme.{u} := fun i ↦ (i.val.val : X.Opens)
+  set a : (∐ Y) ⟶ X := Sigma.desc fun i ↦ (i.val.val : X.Opens).ι with ha
+  have hcover : (⨆ i : I, (i.val.val : X.Opens)) = ⊤ :=
     Scheme.iSup_affineOpens_le_preimage_affineOpens q
   have hmkI : Cardinal.mk I ≤ X.size :=
-    (Cardinal.mk_le_of_injective (f := fun i : I ↦ i.1)
+    (Cardinal.mk_le_of_injective (f := fun i : I ↦ i.val)
       fun _ _ hij ↦ Subtype.ext hij).trans (Scheme.mk_affineOpens_le_size X)
   have hZ : (∐ Y).size < B.cutoff :=
     (schemeSize_coproduct_le Y X.size (Scheme.aleph0_le_size X) hmkI
-      fun i ↦ Scheme.size_coe_opens_le X i.1.1).trans_lt V.left.2
+      fun i ↦ Scheme.size_coe_opens_le X i.val.val).trans_lt V.left.property
   set mk : ∀ {T : Scheme.{u}}, B.Contains T → (T ⟶ X) → BigFppfOver B S hS := fun hT h ↦
     Over.mk ((B.inclusion.preimage (X := B.obj hT) (Y := V.left)
       (show B.inclusion.obj (B.obj hT) ⟶ B.inclusion.obj V.left from h)) ≫ V.hom)
@@ -187,12 +187,12 @@ theorem IsAlgebraicSpace.exists_affine_coproduct_atlas
       (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map g) :=
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ g).2 (hgmap ▸ haetale)
   have hYlt : ∀ i : I, B.Contains (Y i) := fun i ↦
-    (Scheme.size_coe_opens_le X i.1.1).trans_lt V.left.2
-  set W : I → BigFppfOver B S hS := fun i ↦ mk (hYlt i) (i.1.1 : X.Opens).ι
+    (Scheme.size_coe_opens_le X i.val.val).trans_lt V.left.property
+  set W : I → BigFppfOver B S hS := fun i ↦ mk (hYlt i) (i.val.val : X.Opens).ι
   have hj : ∀ i : I, ∃ ψ : W i ⟶ U, (BigFppfOver.toScheme B S hS).map ψ = Sigma.ι Y i := by
     intro i
     refine BigFppfOver.exists_hom_of_comp_eq B S hS (X := W i) (Y := U) (Sigma.ι Y i) ?_
-    rw [hmk, hmk, ← Category.assoc, Sigma.ι_desc]
+    rw [hmk, hmk, ← Category.assoc, Sigma.ι_comp_desc]
   choose j hjmap using hj
   have hjimm : ∀ i : I, IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (j i)) := fun i ↦
     (hjmap i) ▸ inferInstance
@@ -200,14 +200,14 @@ theorem IsAlgebraicSpace.exists_affine_coproduct_atlas
     (hjmap i) ▸ inferInstance
   refine ⟨U, yoneda.map g ≫ p, I, W, j, Iso.refl _,
     MorphismProperty.comp_mem _ _ _ hgs hpS, MorphismProperty.comp_mem _ _ _ hge hpE,
-    fun i ↦ i.1.2, fun i ↦ (Category.comp_id _).trans (hjmap i).symm, hjimm, fun i ↦ ?_,
+    fun i ↦ i.val.property, fun i ↦ (Category.comp_id _).trans (hjmap i).symm, hjimm, fun i ↦ ?_,
     fun i ↦ ?_⟩
   · exact MorphismProperty.comp_mem _ _ _
       ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ (j i)).2 (hjetale i))
       (MorphismProperty.comp_mem _ _ _ hge hpE)
-  · obtain ⟨A, hAW⟩ := i.2
-    refine ⟨A.1, A.2, fun y ↦ ?_⟩
-    rw [hjmap, hmk, ← Category.assoc, Sigma.ι_desc]
+  · obtain ⟨A, hAW⟩ := i.property
+    refine ⟨A.val, A.property, fun y ↦ ?_⟩
+    rw [hjmap, hmk, ← Category.assoc, Sigma.ι_comp_desc]
     exact hAW y.property
 
 /-- An algebraic space over `S` has a surjective étale chart whose source is a disjoint union

@@ -46,6 +46,11 @@ Stacks 01PV.
 * [Stacks Project, Tag 01PV](https://stacks.math.columbia.edu/tag/01PV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -63,17 +68,17 @@ space.**  Let `W` be an open set of points of `X`.  If for every étale morphism
 object `V` of the site the points of `V` mapping into `W` form an affine open of `V`, then the
 inclusion of the open subspace cut out by `W` is an affine morphism (Stacks 03WG). -/
 theorem isAffineHom_ι_openSubspaceOfPoints (X : AlgebraicSpaces B S hS)
-    (W : Set (points B S hS X.1)) (hW : IsOpen W)
-    (h : ∀ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ X.1), IsEtale B S hS g →
+    (W : Set (points B S hS X.obj)) (hW : IsOpen W)
+    (h : ∀ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ X.obj), IsEtale B S hS g →
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) →
         ∃ O : ((BigFppfOver.toScheme B S hS).obj V).Opens, IsAffineOpen O ∧
           ∀ t, t ∈ O ↔
             pointsMap B S hS (yoneda.obj V) g ((pointsEquivScheme B S hS V).symm t) ∈ W) :
-    IsAffineHom B S hS (openSubspaceOfPoints B S hS X.1 W).ι := by
-  have hsrc : IsAlgebraicSpace B S hS (openSubspaceOfPoints B S hS X.1 W).toFunctor :=
-    (isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hW).1
-  refine ((isAffineHom_tfae_of_isAlgebraicSpace B S hS (openSubspaceOfPoints B S hS X.1 W).ι
-    hsrc X.2).out 3 2).mp ?_
+    IsAffineHom B S hS (openSubspaceOfPoints B S hS X.obj W).ι := by
+  have hsrc : IsAlgebraicSpace B S hS (openSubspaceOfPoints B S hS X.obj W).toFunctor :=
+    (isOpenSubspace_openSubspaceOfPoints B S hS X.property W hW).1
+  refine ((isAffineHom_tfae_of_isAlgebraicSpace B S hS (openSubspaceOfPoints B S hS X.obj W).ι
+    hsrc X.property).out 3 2).mp ?_
   intro V g hg
   have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj
     ((BigAffineFppf.inclusion B S hS).obj V)) := V.property
@@ -89,7 +94,7 @@ theorem isAffineHom_ι_openSubspaceOfPoints (X : AlgebraicSpaces B S hS)
       (hirange.trans (Scheme.Opens.range_ι _).symm)).hom
   -- The range of the inclusion is the base change of the open subspace.
   have hrange : Subfunctor.range (yoneda.map i) =
-      (openSubspaceOfPoints B S hS X.1 W).preimage g := by
+      (openSubspaceOfPoints B S hS X.obj W).preimage g := by
     refine range_yoneda_map_eq_preimage_openSubspaceOfPoints B S hS _ g i
       (O : Set _) hirange (fun {A'} h hh => hiuniv h hh) fun p => ?_
     refine Iff.trans ?_ (SetLike.mem_coe.trans (hO _)).symm
@@ -100,18 +105,19 @@ theorem isAffineHom_ι_openSubspaceOfPoints (X : AlgebraicSpaces B S hS)
   have hmono : Mono i := (BigFppfOver.toScheme B S hS).mono_of_mono_map
     (inferInstanceAs (Mono ((BigFppfOver.toScheme B S hS).map i)))
   have h2 : ∀ {T} (t : T ⟶ (BigAffineFppf.inclusion B S hS).obj V),
-      X.1.map t.op (yonedaEquiv g) = g.app (op T) t := fun t => by
+      X.obj.map t.op (yonedaEquiv g) = g.app (op T) t := fun t => by
     rw [yonedaEquiv_naturality, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
-  have hmem : X.1.map i.op (yonedaEquiv g) ∈ (openSubspaceOfPoints B S hS X.1 W).obj (op b) := by
+  have hmem : X.obj.map i.op (yonedaEquiv g) ∈ (openSubspaceOfPoints B S hS X.obj
+      W).obj (op b) := by
     have h1 : i ∈ (Subfunctor.range (yoneda.map i)).obj (op b) := ⟨𝟙 b, by simp⟩
     rw [hrange] at h1
     rw [h2]
     exact h1
   refine ⟨⟨b, ‹IsAffine ((BigFppfOver.toScheme B S hS).obj b)›⟩,
-    yonedaEquiv.symm (⟨_, hmem⟩ : (openSubspaceOfPoints B S hS X.1 W).toFunctor.obj (op b)), i,
+    yonedaEquiv.symm (⟨_, hmem⟩ : (openSubspaceOfPoints B S hS X.obj W).toFunctor.obj (op b)), i,
     ?_⟩
   have hsq := Subfunctor.isPullback_yoneda_of_forall_exists
-    (openSubspaceOfPoints B S hS X.1 W) i (yonedaEquiv g) (⟨_, hmem⟩) rfl
+    (openSubspaceOfPoints B S hS X.obj W) i (yonedaEquiv g) (⟨_, hmem⟩) rfl
     (fun T t ht => by
       change t ∈ (Subfunctor.range (yoneda.map i)).obj (op T)
       rw [hrange]
@@ -120,7 +126,6 @@ theorem isAffineHom_ι_openSubspaceOfPoints (X : AlgebraicSpaces B S hS)
 
 section Pullback
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] smallEtaleModulesAbelian
 
 /-- **The generating locus pulls back along étale morphisms**: for an étale `g : Y ⟶ X`, the
@@ -128,10 +133,10 @@ generating locus of the pulled back section `g^* s` of `g^* 𝓜` is the preimag
 locus of `s`.  The pullback is a left adjoint, so it carries the cokernel of `𝒪_X ⟶ 𝓜` to the
 cokernel of `𝒪_Y ⟶ g^* 𝓜`, and supports pull back along étale morphisms (Stacks 04KA). -/
 theorem sectionGeneratingLocus_modulePullback {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
-    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS X.1 X.2) (s : M.sections) :
+    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS X.obj X.property) (s : M.sections) :
     sectionGeneratingLocus B S hS ((modulePullback B S hS g).obj M)
         (modulePullbackSections B S hS g M s) =
-      pointsMap B S hS Y.1 g.hom ⁻¹' sectionGeneratingLocus B S hS M s := by
+      pointsMap B S hS Y.obj g.hom ⁻¹' sectionGeneratingLocus B S hS M s := by
   set φ := M.unitHomEquiv.symm s with hφ
   have hadd : (modulePullback B S hS g).Additive :=
     (modulePullbackAdjunction B S hS g).left_adjoint_additive
@@ -143,12 +148,12 @@ theorem sectionGeneratingLocus_modulePullback {X Y : AlgebraicSpaces B S hS} (g 
     Equiv.symm_apply_apply _ _
   have hepi : Epi (modulePullbackUnitIso B S hS g).inv :=
     @IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_inv _)
-  let I : cokernel (C := Modules.{u, u} B S hS Y.1 Y.2)
+  let I : cokernel (C := Modules.{u, u} B S hS Y.obj Y.property)
       (((modulePullback B S hS g).obj M).unitHomEquiv.symm
         (modulePullbackSections B S hS g M s)) ≅
-      (modulePullback B S hS g).obj (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ) :=
-    cokernelIsoOfEq (C := Modules.{u, u} B S hS Y.1 Y.2) hφ' ≪≫
-      @cokernelEpiComp (Modules.{u, u} B S hS Y.1 Y.2) _ _ _ _ _ _ _ hepi _ ≪≫
+      (modulePullback B S hS g).obj (cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ) :=
+    cokernelIsoOfEq (C := Modules.{u, u} B S hS Y.obj Y.property) hφ' ≪≫
+      cokernelEpiComp (C := Modules.{u, u} B S hS Y.obj Y.property) _ _ ≪≫
       (PreservesCokernel.iso (modulePullback B S hS g) φ).symm
   ext y
   rw [Set.mem_preimage, mem_sectionGeneratingLocus_iff, mem_sectionGeneratingLocus_iff,
@@ -159,9 +164,9 @@ theorem sectionGeneratingLocus_modulePullback {X Y : AlgebraicSpaces B S hS} (g 
 morphism.**  On an affine étale chart `V` the preimage of the generating locus is the nonvanishing
 locus of the restricted section, which is affine by Stacks 01PV. -/
 theorem isAffineHom_ι_generatingSubspace (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsInvertibleModule X M)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsInvertibleModule X M)
     (hMft : SheafOfModules.IsFiniteTypeOnSite M) (s : M.sections) :
-    IsAffineHom B S hS (generatingSubspace B S hS X.2 M s).ι := by
+    IsAffineHom B S hS (generatingSubspace B S hS X.property M s).ι := by
   refine isAffineHom_ι_openSubspaceOfPoints B S hS X _
     (isOpen_sectionGeneratingLocus B S hS M s hMft) ?_
   intro V g hg hVaff

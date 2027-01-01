@@ -144,9 +144,9 @@ fibre functor with a family `μ` of endomorphisms of `M`. -/
 def equivariantFiberHomPresheaf : Cᵒᵖ ⥤ Type max w w' where
   obj U := {g : Φ.fiber.obj U.unop → M // ∀ (σ : G) (p : Φ.fiber.obj U.unop),
     g (ρ σ p) = μ σ (g p)}
-  map f := ↾ fun g => ⟨fun p => g.1 (Φ.fiber.map f.unop p), fun σ p => by
-    change g.1 (Φ.fiber.map f.unop (ρ σ p)) = μ σ (g.1 (Φ.fiber.map f.unop p))
-    rw [hρ σ f.unop p, g.2 σ]⟩
+  map f := ↾ fun g => ⟨fun p => g.val (Φ.fiber.map f.unop p), fun σ p => by
+    change g.val (Φ.fiber.map f.unop (ρ σ p)) = μ σ (g.val (Φ.fiber.map f.unop p))
+    rw [hρ σ f.unop p, g.property σ]⟩
   map_id _ := by ext g p; simp
   map_comp _ _ := by ext g p; simp
 
@@ -155,7 +155,7 @@ underlying map with the map of fibres induced by `f`. -/
 @[simp]
 theorem equivariantFiberHomPresheaf_map_apply_val {U V : Cᵒᵖ} (f : U ⟶ V)
     (g : (equivariantFiberHomPresheaf Φ ρ hρ μ).obj U) (p : Φ.fiber.obj V.unop) :
-    ((equivariantFiberHomPresheaf Φ ρ hρ μ).map f g).1 p = g.1 (Φ.fiber.map f.unop p) :=
+    ((equivariantFiberHomPresheaf Φ ρ hρ μ).map f g).val p = g.val (Φ.fiber.map f.unop p) :=
   rfl
 
 /-- **The presheaf of equivariant maps out of the fibres of a point of a site is a sheaf.** -/
@@ -164,15 +164,15 @@ theorem isSheaf_equivariantFiberHomPresheaf :
   classical
   intro X R hR x hx
   have hx' : Presieve.FamilyOfElements.Compatible
-      (P := fiberHomPresheaf Φ M) (R := R.arrows) (fun _ f hf => (x f hf).1) :=
+      (P := fiberHomPresheaf Φ M) (R := R.arrows) (fun _ f hf => (x f hf).val) :=
     fun _ _ _ g₁ g₂ _ _ h₁ h₂ hcomm => congrArg Subtype.val (hx g₁ g₂ h₁ h₂ hcomm)
   obtain ⟨t, ht, uniq⟩ := isSheaf_fiberHomPresheaf Φ M R hR _ hx'
   have htf : ∀ ⦃V : C⦄ (f : V ⟶ X) (hf : R f) (p : Φ.fiber.obj V),
-      t (Φ.fiber.map f p) = (x f hf).1 p := fun _ f hf p => congrFun (ht f hf) p
+      t (Φ.fiber.map f p) = (x f hf).val p := fun _ f hf p => congrFun (ht f hf) p
   have hequiv : ∀ (σ : G) (p : Φ.fiber.obj X), t (ρ σ p) = μ σ (t p) := by
     intro σ p
     obtain ⟨V, f, hf, q, hq⟩ := Φ.jointly_surjective R hR p
-    rw [← hq, ← hρ σ f q, htf f hf, htf f hf, (x f hf).2 σ q]
+    rw [← hq, ← hρ σ f q, htf f hf, htf f hf, (x f hf).property σ q]
   refine ⟨⟨t, hequiv⟩, fun V f hf => ?_, fun g hg => ?_⟩
   · exact Subtype.ext (funext (htf f hf))
   · exact Subtype.ext (uniq _ fun V f hf => congrArg Subtype.val (hg f hf))

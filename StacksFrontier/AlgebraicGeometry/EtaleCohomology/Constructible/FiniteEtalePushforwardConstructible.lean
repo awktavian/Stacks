@@ -25,9 +25,9 @@ an affine object of the site surjecting onto `S`. The restriction of `p_*ℱ` to
 is the direct image of the restriction of `ℱ` along the base change of `p`
 (`AlgebraicGeometry.smallEtaleRestrictionPushforwardBaseChangeIso`), which is split, so it is a
 finite product of constructible sheaves by
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.SplitPushforwardProduct`. Stacks 095F
-again assembles those into constructibility of the inverse image of `p_*ℱ` on `Z`, and Stacks 095Q
-descends that along the surjection `Z ⟶ S`.
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.SplitPushforwardProduct`. Stacks
+095F again assembles those into constructibility of the inverse image of `p_*ℱ` on `Z`, and Stacks
+095Q descends that along the surjection `Z ⟶ S`.
 
 ## Main results
 
@@ -52,34 +52,33 @@ descends that along the surjection `Z ⟶ S`.
   `AlgebraicGeometry.isConstructibleAbelianSheaf_pushforward_of_compactSpace` and
   `AlgebraicGeometry.isConstructibleModuleSheaf_pushforward_of_compactSpace` — the tag over a
   quasi-compact quasi-separated base.
-* `AlgebraicGeometry.isConstructibleModuleSheaf_pushforward` — **Stacks 095H**, with no
-  hypothesis on `S` or `T`. For sheaves of sets and of abelian groups, with nothing granted, it is
+* `AlgebraicGeometry.isConstructibleModuleSheaf_pushforward` — **Stacks 095H** for sheaves of
+  modules over a Noetherian ring, with no hypothesis on `S` or `T`. The cases of sheaves of sets
+  and of abelian groups are
   `AlgebraicGeometry.isConstructibleSetSheaf_pushforward_unconditional` and
-  `AlgebraicGeometry.isConstructibleAbelianSheaf_pushforward_unconditional`.
-* `AlgebraicGeometry.isConstructibleAbelianSheaf_pushforward` — the special case for sheaves of
-  abelian groups with no hypothesis on `S` or `T`, granted Stacks 095Q (2).
+  `AlgebraicGeometry.isConstructibleAbelianSheaf_pushforward_unconditional`, in the module
+  `FiniteEtalePushforwardConstructibleUnconditional` of this directory.
+* `AlgebraicGeometry.isConstructibleAbelianSheaf_pushforward` — the same reduction for sheaves of
+  abelian groups, with the descent statement Stacks 095Q (2) taken as an argument.
 
-## What is granted, and what is not
+## The descent step
 
-The sheaves-of-modules statement grants **nothing**: the library's Stacks 095Q for sheaves of
-modules, `AlgebraicGeometry.isConstructibleModuleSheaf_pullback_iff_of_surjective`, assumes
-nothing beyond surjectivity and quasi-compactness and quasi-separatedness of source and target,
-and those are supplied here. The Noetherian hypothesis on `Λ` and the finiteness and étaleness of
-`p` are assumed in full and are never dropped.
+The sheaves-of-modules statements use the library's Stacks 095Q for sheaves of modules,
+`AlgebraicGeometry.isConstructibleModuleSheaf_pullback_iff_of_surjective`, which needs only
+surjectivity and quasi-compactness and quasi-separatedness of source and target, and those are
+supplied here. The Noetherian hypothesis on `Λ` and the finiteness and étaleness of `p` are
+assumed in full and are never dropped.
 
-The sheaves-of-sets and sheaves-of-abelian-groups statements carry **one** hypothesis each,
-`AlgebraicGeometry.SetConstructibilityDescendsAlongSurjective` and
-`AlgebraicGeometry.AbelianConstructibilityDescendsAlongSurjective`: the converse halves of
-Stacks 095Q (1) and Stacks 095Q (2). Neither mentions `p` or `ℱ` — each quantifies over the
-surjective morphisms of quasi-compact quasi-separated schemes of `B` and over sheaves on their
-targets — so neither can supply the content of the statements below, which is the reduction of
-Stacks 095H to Stacks 095Q. They are discharged in the library by
-`AlgebraicGeometry.isConstructibleSetSheaf_of_isConstructibleSetSheaf_pullback` and
-`AlgebraicGeometry.isConstructibleAbelianSheaf_of_isConstructibleAbelianSheaf_pullback`, which are
-themselves stated with granted hypotheses (Stacks 0245 for sets; Stacks 093C for torsion abelian
-sheaves, Stacks 03S8 (2) and Stacks 095N for `ℤ`-modules for abelian groups); carrying the descent
-statement itself rather than importing those files keeps this file's dependencies to modules that
-build, and makes the single thing that is assumed visible in each statement.
+The sheaves-of-sets and sheaves-of-abelian-groups reductions in this file take the descent
+statements `AlgebraicGeometry.SetConstructibilityDescendsAlongSurjective` and
+`AlgebraicGeometry.AbelianConstructibilityDescendsAlongSurjective` (the converse halves of
+Stacks 095Q (1) and Stacks 095Q (2)) as arguments. Neither mentions `p` or `ℱ`: each quantifies
+over the surjective morphisms of quasi-compact quasi-separated schemes of `B` and over sheaves on
+their targets. Both are proved in the library, as
+`AlgebraicGeometry.setConstructibilityDescendsAlongSurjective` and
+`AlgebraicGeometry.abelianConstructibilityDescendsAlongSurjective`, and the versions of
+Stacks 095H for sets and for abelian groups without these arguments are the two
+`_unconditional` theorems named above.
 
 ## Implementation notes
 
@@ -107,6 +106,10 @@ cannot solve `max (u + 1) ?w =?= u + 1` on its own.
 * [Stacks Project, Tag 03S3](https://stacks.math.columbia.edu/tag/03S3)
 * [Stacks Project, Tag 03S6](https://stacks.math.columbia.edu/tag/03S6)
 -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -158,7 +161,7 @@ data base changes, and an affine open of a scheme étale over `S` is below the s
 site because étale morphisms are locally of finite type. -/
 public theorem exists_affine_smallEtale_isSplitOver [IsFinite (B.inclusion.map p)]
     [Etale (B.inclusion.map p)] (s : B.inclusion.obj S) :
-    ∃ V : SmallEtale B S.1 S.property,
+    ∃ V : SmallEtale B S.obj S.property,
       IsAffine (B.inclusion.obj V.obj.left) ∧
       s ∈ Set.range (B.inclusion.map V.obj.hom).base ∧
       Nonempty (Stacks.Etale.IsSplitOver (B.inclusion.map p)
@@ -175,12 +178,12 @@ public theorem exists_affine_smallEtale_isSplitOver [IsFinite (B.inclusion.map p
     (Scheme.size_le_of_locallyOfFiniteType (W.affineOpenCover.openCover.f i ≫ g)).trans_lt
       S.property
   refine ⟨⟨Over.mk (ObjectProperty.homMk (W.affineOpenCover.openCover.f i ≫ g) :
-      B.obj _ hWc ⟶ B.obj S.1 S.property), ?_⟩, ?_, ?_, ⟨hsp.comp _⟩⟩
-  · show Etale (W.affineOpenCover.openCover.f i ≫ g)
+      B.obj _ hWc ⟶ B.obj S.obj S.property), ?_⟩, ?_, ?_, ⟨hsp.comp _⟩⟩
+  · change Etale (W.affineOpenCover.openCover.f i ≫ g)
     infer_instance
   · exact ‹IsAffine (W.affineOpenCover.openCover.X i)›
   · refine ⟨y, ?_⟩
-    show g (W.affineOpenCover.openCover.f i y) = s
+    change g (W.affineOpenCover.openCover.f i y) = s
     rw [hy, hw]
 
 /-- **A quasi-compact scheme of the site is covered by finitely many affine étale objects, whose
@@ -192,7 +195,7 @@ finite coproducts. The components are open subschemes of the disjoint union, whi
 Stacks 095F consumes, and the disjoint union surjects onto the base. -/
 public theorem exists_affine_etale_surjection (X : B.Scheme)
     (hXc : CompactSpace (B.inclusion.obj X))
-    (V : B.inclusion.obj X → SmallEtale B X.1 X.property)
+    (V : B.inclusion.obj X → SmallEtale B X.obj X.property)
     (hVa : ∀ s, IsAffine (B.inclusion.obj (V s).obj.left))
     (hVm : ∀ s, s ∈ Set.range (B.inclusion.map (V s).obj.hom).base) :
     ∃ (Z : B.Scheme) (g : Z ⟶ X) (ι : Type u) (_ : Finite ι)
@@ -211,22 +214,22 @@ public theorem exists_affine_etale_surjection (X : B.Scheme)
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
     (fun s : B.inclusion.obj X => Set.range (B.inclusion.map (V s).obj.hom).base) hopen
     fun s _ => Set.mem_iUnion.2 ⟨s, hVm s⟩
-  set Y : {x // x ∈ t} → Scheme.{u} := fun a => B.inclusion.obj (V a.1).obj.left with hY
-  have hYa : ∀ a, IsAffine (Y a) := fun a => hVa a.1
+  set Y : {x // x ∈ t} → Scheme.{u} := fun a => B.inclusion.obj (V a.val).obj.left with hY
+  have hYa : ∀ a, IsAffine (Y a) := fun a => hVa a.val
   have : ∀ a, IsAffine (Y a) := hYa
   have hZ : B.Contains (∐ Y) :=
     Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff B.aleph0_lt_cutoff_cof Cardinal.mk_le_aleph0 Y
-      fun a => (V a.1).obj.left.property
-  have hrange : ⋃ a, Set.range (B.inclusion.map (V (a : {x // x ∈ t}).1).obj.hom).base
+      fun a => (V a.val).obj.left.property
+  have hrange : ⋃ a, Set.range (B.inclusion.map (V (a : {x // x ∈ t}).val).obj.hom).base
       = Set.univ := by
     refine Set.univ_subset_iff.1 fun x _ => ?_
     obtain ⟨s, hs, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact Set.mem_iUnion.2 ⟨⟨s, hs⟩, hx⟩
   have hsurj : Function.Surjective
-      (Limits.Sigma.desc fun a => B.inclusion.map (V (a : {x // x ∈ t}).1).obj.hom).base :=
-    (Surjective.sigmaDesc_of_union_range_eq_univ hrange).1
+      (Limits.Sigma.desc fun a => B.inclusion.map (V (a : {x // x ∈ t}).val).obj.hom).base :=
+    (Surjective.sigmaDesc_of_union_range_eq_univ hrange).surj
   refine ⟨B.obj _ hZ, ObjectProperty.homMk
-      (Limits.Sigma.desc fun a => B.inclusion.map (V (a : {x // x ∈ t}).1).obj.hom),
+      (Limits.Sigma.desc fun a => B.inclusion.map (V (a : {x // x ∈ t}).val).obj.hom),
     {x // x ∈ t}, inferInstance, Subtype.val,
     fun a => ObjectProperty.homMk (Limits.Sigma.ι Y a), ?_, ?_, hsurj, ?_, ?_, ?_⟩
   · exact Scheme.compactSpace_of_isAffine (∐ Y)
@@ -236,7 +239,7 @@ public theorem exists_affine_etale_surjection (X : B.Scheme)
   · intro a
     apply B.inclusion.map_injective
     rw [Functor.map_comp]
-    exact Limits.Sigma.ι_desc _ _
+    exact Limits.Sigma.ι_comp_desc _ _
 
 section Restriction
 
@@ -253,13 +256,13 @@ variable {D : Type w} [Category.{v} D] {FD : D → D → Type*} {CD : D → Type
 03S3 restriction along the structure morphism of `V` is the inverse image along it, and Stacks
 095G says that inverse image preserves constructibility. -/
 public theorem isConstructibleFiniteSheaf_smallEtaleRestriction (X : B.Scheme)
-    (V : SmallEtale B X.1 X.property)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) D)
+    (V : SmallEtale B X.obj X.property)
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) D)
     (hF : IsConstructibleFiniteSheaf B X F) :
     IsConstructibleFiniteSheaf B V.obj.left
-      (((smallEtalePostcompose B X.1 X.property V).sheafPushforwardContinuous D
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-        (SmallEtale.topology B X.1 X.property)).obj F) :=
+      (((smallEtalePostcompose B X.obj X.property V).sheafPushforwardContinuous D
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+        (SmallEtale.topology B X.obj X.property)).obj F) :=
   have : Etale (B.inclusion.map V.obj.hom) := V.property
   isConstructibleFiniteSheaf_congr B V.obj.left
     ((smallInverseImageIsoPostcomposePushforward B V.obj.hom D).app F)
@@ -279,14 +282,14 @@ is split by `Stacks.Etale.IsSplitOver.ofIsPullback`, and the restriction of the 
 constructible by Stacks 095G, so the split case
 `AlgebraicGeometry.isConstructibleSetSheaf_splitPushforward` applies. -/
 public theorem isConstructibleSetSheaf_restriction_pushforward_of_isSplitOver
-    (V : SmallEtale B S.1 S.property)
+    (V : SmallEtale B S.obj S.property)
     (hsp : Stacks.Etale.IsSplitOver (B.inclusion.map p) (B.inclusion.map V.obj.hom))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1)))
     (hF : IsConstructibleSetSheaf B T F) :
     IsConstructibleSetSheaf B V.obj.left
-      (((smallEtalePostcompose B S.1 S.property V).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-        (SmallEtale.topology B S.1 S.property)).obj
+      (((smallEtalePostcompose B S.obj S.property V).sheafPushforwardContinuous (Type (u + 1))
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+        (SmallEtale.topology B S.obj S.property)).obj
           ((B.smallPushforward p (Type (u + 1))).obj F)) := by
   have hEt : Etale (B.inclusion.map (baseChangedEtaleProjection B p V)) :=
     MorphismProperty.of_isPullback (isPullback_splitBaseChange B p V) inferInstance
@@ -303,16 +306,19 @@ argument is that of
 `AlgebraicGeometry.isConstructibleSetSheaf_restriction_pushforward_of_isSplitOver`, with
 `AlgebraicGeometry.isConstructibleAbelianSheaf_splitPushforward` for the split case. -/
 public theorem isConstructibleAbelianSheaf_restriction_pushforward_of_isSplitOver
-    (V : SmallEtale B S.1 S.property)
+    (V : SmallEtale B S.obj S.property)
     (hsp : Stacks.Etale.IsSplitOver (B.inclusion.map p) (B.inclusion.map V.obj.hom))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) AddCommGrpCat.{u + 1})
-    (hF : IsConstructibleAbelianSheaf B T F) :
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) AddCommGrpCat.{u + 1})
+    (hF : haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
+      IsConstructibleAbelianSheaf B T F) :
+    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     IsConstructibleAbelianSheaf B V.obj.left
-      (((smallEtalePostcompose B S.1 S.property V).sheafPushforwardContinuous
+      (((smallEtalePostcompose B S.obj S.property V).sheafPushforwardContinuous
         AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-        (SmallEtale.topology B S.1 S.property)).obj
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+        (SmallEtale.topology B S.obj S.property)).obj
           ((B.smallPushforward p AddCommGrpCat.{u + 1}).obj F)) := by
+  have := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   have hEt : Etale (B.inclusion.map (baseChangedEtaleProjection B p V)) :=
     MorphismProperty.of_isPullback (isPullback_splitBaseChange B p V) inferInstance
   refine isConstructibleAbelianSheaf_congr B V.obj.left
@@ -333,19 +339,20 @@ variable (Λ : Type r) [CommRing Λ] [IsNoetherianRing Λ]
     HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{max (u + 1) w} Λ)]
 
+omit [IsNoetherianRing Λ] in
 /-- **Restriction to an object of the small étale site preserves constructibility of sheaves of
 modules over a Noetherian ring.** By Stacks 03S3 restriction along the structure morphism of `V`
 is the inverse image along it, and Stacks 095G for modules over a Noetherian ring says that
 inverse image preserves constructibility. -/
 public theorem isConstructibleModuleSheaf_smallEtaleRestriction (X : B.Scheme)
-    (V : SmallEtale B X.1 X.property)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) w} Λ))
+    (V : SmallEtale B X.obj X.property)
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) w} Λ))
     (hF : IsConstructibleModuleSheaf B X Λ F) :
     IsConstructibleModuleSheaf B V.obj.left Λ
-      (((smallEtalePostcompose B X.1 X.property V).sheafPushforwardContinuous
+      (((smallEtalePostcompose B X.obj X.property V).sheafPushforwardContinuous
         (ModuleCat.{max (u + 1) w} Λ)
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-        (SmallEtale.topology B X.1 X.property)).obj F) :=
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+        (SmallEtale.topology B X.obj X.property)).obj F) :=
   have : Etale (B.inclusion.map V.obj.hom) := V.property
   isConstructibleModuleSheaf_congr B Λ V.obj.left
     ((smallInverseImageIsoPostcomposePushforward B V.obj.hom
@@ -360,15 +367,15 @@ Noetherian ring.** The argument is that of
 Noetherian hypothesis on `Λ` is the one carried by
 `AlgebraicGeometry.IsConstructibleModuleSheaf` itself and is not dropped. -/
 public theorem isConstructibleModuleSheaf_restriction_pushforward_of_isSplitOver
-    (V : SmallEtale B S.1 S.property)
+    (V : SmallEtale B S.obj S.property)
     (hsp : Stacks.Etale.IsSplitOver (B.inclusion.map p) (B.inclusion.map V.obj.hom))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) (ModuleCat.{max (u + 1) w} Λ))
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) (ModuleCat.{max (u + 1) w} Λ))
     (hF : IsConstructibleModuleSheaf B T Λ F) :
     IsConstructibleModuleSheaf B V.obj.left Λ
-      (((smallEtalePostcompose B S.1 S.property V).sheafPushforwardContinuous
+      (((smallEtalePostcompose B S.obj S.property V).sheafPushforwardContinuous
         (ModuleCat.{max (u + 1) w} Λ)
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-        (SmallEtale.topology B S.1 S.property)).obj
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+        (SmallEtale.topology B S.obj S.property)).obj
           ((B.smallPushforward p (ModuleCat.{max (u + 1) w} Λ)).obj F)) := by
   have hEt : Etale (B.inclusion.map (baseChangedEtaleProjection B p V)) :=
     MorphismProperty.of_isPullback (isPullback_splitBaseChange B p V) inferInstance
@@ -387,7 +394,7 @@ end EtaleLocal
 /-- The affine open subschemes of an object of the site form a Zariski cover by objects of its
 small étale site. -/
 private theorem exists_affine_openCover_smallEtale (X : B.Scheme) :
-    ∃ (ι : Type u) (W : ι → SmallEtale B X.1 X.property),
+    ∃ (ι : Type u) (W : ι → SmallEtale B X.obj X.property),
       (∀ i, IsAffine (B.inclusion.obj (W i).obj.left)) ∧
       (∀ i, IsOpenImmersion (B.inclusion.map (W i).obj.hom)) ∧
       Set.univ = ⋃ i, Set.range (B.inclusion.map (W i).obj.hom).base := by
@@ -399,7 +406,7 @@ private theorem exists_affine_openCover_smallEtale (X : B.Scheme) :
       X.property
   refine ⟨_, fun i => ⟨Over.mk (ObjectProperty.homMk
       ((B.inclusion.obj X).affineOpenCover.openCover.f i) :
-        B.obj _ (hUc i) ⟶ B.obj X.1 X.property), ?_⟩,
+        B.obj _ (hUc i) ⟶ B.obj X.obj X.property), ?_⟩,
     fun i => Scheme.isAffine_affineCover (B.inclusion.obj X) i, hUopen,
     ((B.inclusion.obj X).affineOpenCover.openCover.iUnion_range).symm⟩
   have := hUopen i
@@ -415,7 +422,7 @@ quasi-separated base.** Let `p : T ⟶ S` be a finite étale morphism of a big �
 quasi-compact and quasi-separated, let `Λ` be a Noetherian ring and let `ℱ` be a constructible
 sheaf of `Λ`-modules on `T_étale`. Then `p_*ℱ` is constructible.
 
-Nothing is granted. By Stacks 04HN, in the form
+By Stacks 04HN, in the form
 `AlgebraicGeometry.exists_affine_smallEtale_isSplitOver`, every point of `S` has an affine étale
 neighbourhood `V` in the small étale site of `S` over which `p` becomes split; finitely many of
 those cover `S`, and their disjoint union `Z` is an affine object of the site surjecting onto `S`
@@ -430,7 +437,7 @@ surjectivity and quasi-compactness and quasi-separatedness of `Z` and `S`, desce
 public theorem isConstructibleModuleSheaf_pushforward_of_compactSpace
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
     (hSc : CompactSpace (B.inclusion.obj S)) (hSq : QuasiSeparatedSpace (B.inclusion.obj S))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) (ModuleCat.{u + 1} Λ))
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) (ModuleCat.{u + 1} Λ))
     (hF : IsConstructibleModuleSheaf B T Λ F) :
     IsConstructibleModuleSheaf B S Λ
       ((B.smallPushforward p (ModuleCat.{u + 1} Λ)).obj F) := by
@@ -461,7 +468,7 @@ public theorem isConstructibleModuleSheaf_pushforward_of_compactSpace
 /-- **Stacks 095H for sheaves of modules over a Noetherian ring.** Let `p : T ⟶ S` be a finite
 étale morphism of a big étale site, let `Λ` be a Noetherian ring and let `ℱ` be a constructible
 sheaf of `Λ`-modules on `T_étale`. Then `p_*ℱ` is a constructible sheaf of `Λ`-modules on
-`S_étale`. No hypothesis is imposed on `S` or `T`, and nothing is granted.
+`S_étale`. No hypothesis is imposed on `S` or `T`.
 
 By Stacks 095F constructibility may be checked on an open covering of `S`, and the affine opens
 of `S` are such a covering; the restriction of `p_*ℱ` to an affine open `U` is the direct image,
@@ -470,12 +477,12 @@ along the base change of `p` to `U`, of the restriction of `ℱ`
 finite étale, the restriction of `ℱ` is constructible by Stacks 095G, and `U` is quasi-compact
 and quasi-separated, so
 `AlgebraicGeometry.isConstructibleModuleSheaf_pushforward_of_compactSpace` applies. -/
-@[stacks 095H "sheaves of modules over a Noetherian ring; nothing granted, no hypothesis on S or T",
+@[stacks 095H "sheaves of modules over a Noetherian ring; no hypothesis on S or T",
   sga "4 IX 2.14" "(i), special case",
   sga "5 I 1.14" "b)"]
 public theorem isConstructibleModuleSheaf_pushforward
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) (ModuleCat.{u + 1} Λ))
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) (ModuleCat.{u + 1} Λ))
     (hF : IsConstructibleModuleSheaf B T Λ F) :
     IsConstructibleModuleSheaf B S Λ
       ((B.smallPushforward p (ModuleCat.{u + 1} Λ)).obj F) := by
@@ -515,7 +522,7 @@ public def SetConstructibilityDescendsAlongSurjective (B : BigEtaleSite.{u}) : P
   ∀ (X Y : B.Scheme) (f : X ⟶ Y), Function.Surjective (B.inclusion.map f).base →
     CompactSpace (B.inclusion.obj X) → QuasiSeparatedSpace (B.inclusion.obj X) →
     CompactSpace (B.inclusion.obj Y) → QuasiSeparatedSpace (B.inclusion.obj Y) →
-    ∀ G : Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1)),
+    ∀ G : Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)),
       IsConstructibleSetSheaf B X ((B.smallInverseImage f (Type (u + 1))).obj G) →
         IsConstructibleSetSheaf B Y G
 
@@ -525,10 +532,11 @@ site descends along a surjective morphism of quasi-compact quasi-separated schem
 This is exactly the converse half of Stacks 095Q (2), with no torsion hypothesis. It mentions
 neither the finite étale morphism nor the sheaf of Stacks 095H. -/
 public def AbelianConstructibilityDescendsAlongSurjective (B : BigEtaleSite.{u}) : Prop :=
+  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   ∀ (X Y : B.Scheme) (f : X ⟶ Y), Function.Surjective (B.inclusion.map f).base →
     CompactSpace (B.inclusion.obj X) → QuasiSeparatedSpace (B.inclusion.obj X) →
     CompactSpace (B.inclusion.obj Y) → QuasiSeparatedSpace (B.inclusion.obj Y) →
-    ∀ G : Sheaf (SmallEtale.topology B Y.1 Y.property) AddCommGrpCat.{u + 1},
+    ∀ G : Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{u + 1},
       IsConstructibleAbelianSheaf B X
           ((B.smallInverseImage f AddCommGrpCat.{u + 1}).obj G) →
         IsConstructibleAbelianSheaf B Y G
@@ -554,7 +562,7 @@ public theorem isConstructibleSetSheaf_pushforward_of_compactSpace
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
     (hSc : CompactSpace (B.inclusion.obj S)) (hSq : QuasiSeparatedSpace (B.inclusion.obj S))
     (h095Q : SetConstructibilityDescendsAlongSurjective B)
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1)))
     (hF : IsConstructibleSetSheaf B T F) :
     IsConstructibleSetSheaf B S ((B.smallPushforward p (Type (u + 1))).obj F) := by
   classical
@@ -587,11 +595,14 @@ public theorem isConstructibleAbelianSheaf_pushforward_of_compactSpace
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
     (hSc : CompactSpace (B.inclusion.obj S)) (hSq : QuasiSeparatedSpace (B.inclusion.obj S))
     (h095Q : AbelianConstructibilityDescendsAlongSurjective B)
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) AddCommGrpCat.{u + 1})
-    (hF : IsConstructibleAbelianSheaf B T F) :
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) AddCommGrpCat.{u + 1})
+    (hF : haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
+      IsConstructibleAbelianSheaf B T F) :
+    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     IsConstructibleAbelianSheaf B S
       ((B.smallPushforward p AddCommGrpCat.{u + 1}).obj F) := by
   classical
+  have := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   choose V hVa hVm hVsp using fun s => exists_affine_smallEtale_isSplitOver B p s
   obtain ⟨Z, g, ι, hι, σ, k, hZc, hZq, hgsurj, hko, hkcover, hkg⟩ :=
     exists_affine_etale_surjection B S hSc V hVa hVm
@@ -623,11 +634,14 @@ site. -/
 public theorem isConstructibleAbelianSheaf_pushforward
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
     (h095Q : AbelianConstructibilityDescendsAlongSurjective B)
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) AddCommGrpCat.{u + 1})
-    (hF : IsConstructibleAbelianSheaf B T F) :
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) AddCommGrpCat.{u + 1})
+    (hF : haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
+      IsConstructibleAbelianSheaf B T F) :
+    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     IsConstructibleAbelianSheaf B S
       ((B.smallPushforward p AddCommGrpCat.{u + 1}).obj F) := by
   classical
+  have := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   obtain ⟨ι, W, hWa, hWo, hWc⟩ := exists_affine_openCover_smallEtale B S
   refine isConstructibleFiniteSheaf_of_openCover B S _
     (fun i => (W i).obj.left) (fun i => (W i).obj.hom) hWo hWc fun i => ?_

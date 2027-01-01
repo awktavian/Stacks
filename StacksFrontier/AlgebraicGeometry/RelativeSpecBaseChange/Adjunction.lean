@@ -108,7 +108,7 @@ public noncomputable def rightIso :
           (congrArg (fun k ↦ k ≫ (TopCat.Sheaf.pushforward CommRingCat g.base).map B.hom)
             (unit_comp_map_inverseImageStructureMap g)))))) (by
     intro B B' f
-    ext
+    ext : 1
     exact Eq.trans (Category.comp_id _) (Category.id_comp _).symm)
 
 /-- **Base change of algebras is adjoint to direct image.** A morphism of `𝒪_T`-algebras

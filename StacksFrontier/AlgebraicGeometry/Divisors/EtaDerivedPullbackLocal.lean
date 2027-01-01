@@ -38,8 +38,7 @@ sheaf contained in the structure sheaf.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
   Stacks.SheafOfModules.Tensor.ringSheaf
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -164,7 +163,7 @@ theorem isIso_derivedPullbackEtaCore_of_isOpenCover {X Y : Scheme.{u}} (h : Y �
     Stacks.IdealTorsion.Eta.mono_pullbackIdealIncl _ hflV _ _
   have hlift : Set.range ((V y).ι ≫ h).base ⊆ Set.range (j (h.base y)).base := by
     rintro _ ⟨z, rfl⟩
-    exact z.2
+    exact z.property
   let h'' := IsOpenImmersion.lift (j (h.base y)) ((V y).ι ≫ h) hlift
   have e : (V y).ι.toLRSHom.toShHom ≫ h.toLRSHom.toShHom =
       h''.toLRSHom.toShHom ≫ (j (h.base y)).toLRSHom.toShHom :=

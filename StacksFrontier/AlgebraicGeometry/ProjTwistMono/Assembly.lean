@@ -85,7 +85,7 @@ noncomputable def pullbackTwistIsoUnit {p q : C} {e : ℕ} (hp : p ∈ 𝒞 (e +
       (twistingSheaf 𝒞 n)
       (GoodOpenClose.ratioTriv 𝒞 hp hq (n := n) (c := n)
         (by rw [Nat.cast_one, mul_one]))).comp
-        (homOfLE (preimage_self_eq_top
+        (homOfLE (Scheme.Opens.ι_preimage_self
           (AlgebraicGeometry.Proj.basicOpen 𝒞 (p * q))).ge))
 
 /-- A pair of homogeneous elements with `deg p = deg q + 1` that a point omits puts the point in
@@ -133,7 +133,7 @@ theorem isIso_projMapData_twistMap (ψ : 𝒜 →+*ᵍ ℬ)
       ((ProjTwistCompare.projMapData 𝒜 ℬ ψ).hom.base x)).mp (by
         rw [ratioLocus_eq_top_of_adjoin_coe_degree_one 𝒜 hgen 1]
         exact Opens.mem_top _)
-  have hxU : (ProjShared.mapDomain 𝒜 ℬ ψ).ι.base x ∈ ProjShared.mapDomain 𝒜 ℬ ψ := x.2
+  have hxU : (ProjShared.mapDomain 𝒜 ℬ ψ).ι.base x ∈ ProjShared.mapDomain 𝒜 ℬ ψ := x.property
   obtain ⟨e₂, p₂, q₂, hp₂, hq₂, hp₂x, hq₂x⟩ :=
     (ProjShared.mem_ratioLocus_iff ℬ 1 ((ProjShared.mapDomain 𝒜 ℬ ψ).ι.base x)).mp
       (mapDomain_le_ratioLocus_one 𝒜 ℬ ψ hgen hxU)

@@ -32,6 +32,12 @@ every chart lies in `D^{≤ n}` lies itself in `D^{≤ n}`.
 * [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -42,7 +48,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -52,7 +57,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 Stacks 08I3 at `(E, 𝒪_Y[0])`, followed by `Lf^*𝒪_Y[0] ≅ 𝒪_X[0]`. -/
 def smallEtaleDerivedModulePullbackDualIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) E) :
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) E) :
     (smallEtaleDerivedModulePullback B S hS f).obj (smallEtaleDerivedDual B S hS Y E) ≅
       smallEtaleDerivedDual B S hS X ((smallEtaleDerivedModulePullback B S hS f).obj E) :=
   haveI := isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect f E hE
@@ -71,16 +76,16 @@ each chart space `V` lies in `D^{≤ n}`, then `K` lies in `D^{≤ n}`. -/
 theorem isLE_of_forall_covering_isLE_smallEtaleDerivedModulePullback_chartToSpace
     {X : AlgebraicSpaces B S hS}
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (n : ℤ)
-    (h : ∀ U : SmallEtale B S hS X.1,
-      ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.1 U ∧
-        ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), R g →
+    (h : ∀ U : SmallEtale B S hS X.obj,
+      ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.obj U ∧
+        ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), R g →
           ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj K).IsLE n) :
     K.IsLE n := by
   choose R hR hK using h
   refine isLE_of_isLE_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (V := fun k : Σ U : SmallEtale B S hS X.1, Σ V : SmallEtale B S hS X.1,
-      { g : V ⟶ U // R U g } => k.2.1) (fun W => ?_) K n fun k => hK k.1 k.2.2.1 k.2.2.2
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_ (hR W)
+    (V := fun k : Σ U : SmallEtale B S hS X.obj, Σ V : SmallEtale B S hS X.obj,
+      { g : V ⟶ U // R U g } => k.2.1) (fun W => ?_) K n fun k => hK k.1 k.2.2.val k.2.2.property
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ (hR W)
   rintro Z g ⟨V, a, f, hf, rfl⟩
   exact ⟨⟨W, V, f, hf⟩, ⟨a⟩⟩
 

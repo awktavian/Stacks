@@ -56,7 +56,7 @@ private lemma finiteLength_localizedModule
     (h : ∀ q : Ideal R, q.IsPrime → q ≤ p → Module.annihilator R W ≤ q → q = p) :
     IsFiniteLength (Localization.AtPrime p) (LocalizedModule p.primeCompl W) := by
   refine finiteLength_of_forall_mem_support_eq fun q hq ↦ ?_
-  have hqprime := q.2
+  have hqprime := q.isPrime
   have hann : Module.annihilator (Localization.AtPrime p)
       (LocalizedModule p.primeCompl W) ≤ q.asIdeal :=
     Module.annihilator_le_of_mem_support hq
@@ -119,6 +119,6 @@ theorem isFiniteLength_quotient_range_of_injective
   · have hle : (⟨p, hpM⟩ : Module.support A M) ≤
         ⟨IsLocalRing.closedPoint A, IsLocalRing.closedPoint_mem_support A M⟩ :=
       IsLocalRing.le_maximalIdeal p.isPrime.ne_top
-    exact congrArg (fun x : Module.support A M ↦ x.1.asIdeal) (hmax.eq_of_le hle)
+    exact congrArg (fun x : Module.support A M ↦ x.val.asIdeal) (hmax.eq_of_le hle)
 
 end Module

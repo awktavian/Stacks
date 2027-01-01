@@ -150,61 +150,61 @@ theorem isCompleteIntersection_stalk_iff_isCompleteIntersectionRing
   obtain ⟨-, ⟨U₀, hU₀, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   let U : X.affineOpens := ⟨U₀, hU₀⟩
-  let _ : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := (f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-  let _ : Algebra k Γ(X, U.1) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-  let _ : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-    (X.presheaf.germ U.1 x hxU).hom.toAlgebra
-  have _ : IsScalarTower k Γ(X, U.1) (X.presheaf.stalk x) := by
+  let _ : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.val) := (f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+  let _ : Algebra k Γ(X, U.val) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+  let _ : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
+    (X.presheaf.germ U.val x hxU).hom.toAlgebra
+  have _ : IsScalarTower k Γ(X, U.val) (X.presheaf.stalk x) := by
     apply IsScalarTower.of_algebraMap_eq
     intro z
     simp only [RingHom.algebraMap_toAlgebra]
-    show (X.presheaf.germ ⊤ x (by simp))
+    change (X.presheaf.germ ⊤ x (by simp))
         (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom z) =
-      (X.presheaf.germ U.1 x hxU)
+      (X.presheaf.germ U.val x hxU)
         ((f.appTop ≫ X.presheaf.map (homOfLE le_top).op)
           (((Scheme.ΓSpecIso (.of k)).inv).hom z))
     simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
     rw [← X.presheaf.germ_res_apply (homOfLE le_top) x hxU]
   -- `Γ(X, U)` is of finite type over `k`, through `Γ(Spec k, ⊤)`.
-  have _ : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.1) :=
-    f.finiteType_appLE (isAffineOpen_top _) U.2 (by simp)
+  have _ : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.val) :=
+    f.finiteType_appLE (isAffineOpen_top _) U.property (by simp)
   let _ : Algebra k Γ(Spec (.of k), ⊤) :=
     (CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom.toAlgebra
   have hbij : Function.Bijective (algebraMap k Γ(Spec (.of k), ⊤)) := by
-    show Function.Bijective
+    change Function.Bijective
       (((Scheme.ΓSpecIso (.of k)).inv).hom.comp (RingHom.id k))
     exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k)).inv).comp
       Function.bijective_id
-  have _ : IsScalarTower k Γ(Spec (.of k), ⊤) Γ(X, U.1) := by
+  have _ : IsScalarTower k Γ(Spec (.of k), ⊤) Γ(X, U.val) := by
     apply IsScalarTower.of_algebraMap_eq
     intro z
     simp only [RingHom.algebraMap_toAlgebra]
-    show ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom z =
-      (f.appLE ⊤ U.1 (by simp)).hom
+    change ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom z =
+      (f.appLE ⊤ U.val (by simp)).hom
         ((CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom z)
     simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
     rfl
   have _ : Algebra.FiniteType k Γ(Spec (.of k), ⊤) :=
     RingHom.finiteType_algebraMap.mp
       (RingHom.FiniteType.of_surjective (algebraMap k Γ(Spec (.of k), ⊤)) hbij.2)
-  have _ : Algebra.FiniteType k Γ(X, U.1) :=
+  have _ : Algebra.FiniteType k Γ(X, U.val) :=
     Algebra.FiniteType.trans (inferInstance : Algebra.FiniteType k Γ(Spec (.of k), ⊤))
-      (inferInstance : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.1))
-  let q : Ideal Γ(X, U.1) := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
-  have _ : q.IsPrime := (U.2.primeIdealOf ⟨x, hxU⟩).isPrime
-  have _ : IsLocalization.AtPrime (X.presheaf.stalk x) q := U.2.isLocalization_stalk ⟨x, hxU⟩
-  have _ : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+      (inferInstance : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.val))
+  let q : Ideal Γ(X, U.val) := (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
+  have _ : q.IsPrime := (U.property.primeIdealOf ⟨x, hxU⟩).isPrime
+  have _ : IsLocalization.AtPrime (X.presheaf.stalk x) q := U.property.isLocalization_stalk ⟨x, hxU⟩
+  have _ : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   have _ : IsNoetherianRing (Localization.AtPrime q) :=
     IsLocalization.isNoetherianRing q.primeCompl _ inferInstance
   -- Both predicates transport along the comparison with `Localization.AtPrime q`.
-  let eStalk : X.presheaf.stalk x ≃ₐ[Γ(X, U.1)] Localization.AtPrime q :=
+  let eStalk : X.presheaf.stalk x ≃ₐ[Γ(X, U.val)] Localization.AtPrime q :=
     IsLocalization.algEquiv q.primeCompl (X.presheaf.stalk x) (Localization.AtPrime q)
   have hCI : IsCompleteIntersection k (X.presheaf.stalk x) ↔
       IsCompleteIntersection k (Localization.AtPrime q) :=
-    ((IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.1) q
+    ((IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.val) q
         (X.presheaf.stalk x)).out 1 2).trans
-      ((IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.1) q
+      ((IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.val) q
         (Localization.AtPrime q)).out 1 2).symm
   have hCIR : LocalCompleteIntersection.IsCompleteIntersectionRing (X.presheaf.stalk x) ↔
       LocalCompleteIntersection.IsCompleteIntersectionRing (Localization.AtPrime q) :=
@@ -212,7 +212,7 @@ theorem isCompleteIntersection_stalk_iff_isCompleteIntersectionRing
       LocalCompleteIntersection.isCompleteIntersectionRing_of_ringEquiv eStalk.toRingEquiv.symm⟩
   rw [hCI, hCIR]
   exact LocalCompleteIntersection.isCompleteIntersection_atPrime_iff_isCompleteIntersectionRing
-    k Γ(X, U.1) q
+    k Γ(X, U.val) q
 
 end AlgebraicGeometry
 

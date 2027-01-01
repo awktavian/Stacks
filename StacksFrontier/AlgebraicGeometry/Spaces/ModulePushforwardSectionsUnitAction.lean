@@ -39,18 +39,19 @@ let `c` be a regular function on `U` whose pullback along every chart diagram ov
 target `U` is a unit.  Then `c` acts injectively on the sections of `j_*G` over `U`, for every
 `𝒪_{X'}`-module `G`. -/
 theorem injective_smul_modulePushforward_of_isUnit {X' X : AlgebraicSpaces B S hS} (j : X' ⟶ X)
-    (hj : IsAffineHom B S hS j.hom) (G : Modules.{u, u} B S hS X'.1 X'.2)
-    (U : SmallEtale B S hS X.1) (hU : IsAffine (chartScheme U))
-    (c : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj
+    (hj : IsAffineHom B S hS j.hom) (G : Modules.{u, u} B S hS X'.obj X'.property)
+    (U : SmallEtale B S hS X.obj) (hU : IsAffine (chartScheme U))
+    (c : ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj
       (op U))
-    (hc : ∀ (W : SmallEtale B S hS X'.1)
-      (b : (SmallEtale.toOver B S hS X'.1).obj W ⟶ (SmallEtale.toOver B S hS X.1).obj U)
-      (hb : W.1.hom ≫ j.hom = yoneda.map b ≫ U.1.hom),
+    (hc : ∀ (W : SmallEtale B S hS X'.obj)
+      (b : (SmallEtale.toOver B S hS X'.obj).obj W ⟶ (SmallEtale.toOver B S hS X.obj).obj U)
+      (hb : W.obj.hom ≫ j.hom = yoneda.map b ≫ U.obj.hom),
         IsUnit (chartDiagramPullback B S hS j ⟨W, U, b, hb⟩ c)) :
     Function.Injective fun x : ((modulePushforward B S hS j).obj G).val.obj (op U) => c • x := by
   obtain ⟨W, b, hb, -, hbij, -⟩ :=
     exists_affine_chart_bijective_modulePushforwardCounitApp j hj U hU
-  let d : ChartDiagram B S hS X'.1 X.1 j.hom := ⟨W, U, b, hb⟩
+  let d : ChartDiagram B S hS X'.obj X.obj j.hom := ⟨W, U, b, hb⟩
   intro x y hxy
   apply (hbij G).1
   have h := congrArg (modulePushforwardCounitApp B S hS j G d) hxy

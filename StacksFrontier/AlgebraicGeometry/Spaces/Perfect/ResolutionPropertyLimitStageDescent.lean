@@ -32,8 +32,8 @@ property.  This file carries out the proof of the source that some `X_i` has it:
   1–4, with the clauses of Stacks 07V7, Stacks 0D2X(1), the existence part of Stacks 0GUY with `π`
   of finite presentation as its inputs; the converse of Stacks 0GV1 (with `π_*𝒪_Y` of finite
   presentation) is proved, without Noetherian hypotheses, in
-  `StacksFrontier.AlgebraicGeometry.Spaces.ResolutionPropertyFinitePresentationConverse`.  These inputs
-  are not yet proved here; the theorem carries no `stacks` attribute.
+  `StacksFrontier.AlgebraicGeometry.Spaces.ResolutionPropertyFinitePresentationConverse`.  These
+  inputs are not yet proved here; the theorem carries no `stacks` attribute.
 
 ## References
 
@@ -42,6 +42,10 @@ property.  This file carries out the proof of the source that some `X_i` has it:
 * [Stacks Project, Tag 0D2X](https://stacks.math.columbia.edu/tag/0D2X)
 * [Stacks Project, Tag 0GV1](https://stacks.math.columbia.edu/tag/0GV1)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public section
 
@@ -66,10 +70,10 @@ the comparisons of iterated inverse images, and finite presentation as the prope
 The three clauses of Stacks 07V7 are statements about it. -/
 noncomputable abbrev limitModulePullbackSystem :
     Stacks.ModuleColimit.PullbackSystem.{u, u, u + 1, u + 1} I where
-  C j := Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD j).1
-    (stageAlgebraicSpace B S hS D hD j).2
-  L := Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
-    (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2
+  C j := Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD j).obj
+    (stageAlgebraicSpace B S hS D hD j).property
+  L := Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
+    (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property
   pb e := modulePullback B S hS (stageTransition B S hS D hD e)
   pbL j := modulePullback B S hS (limitProjection B S hS D hSize hHomSize hD hAffine j)
   comp e :=
@@ -92,7 +96,7 @@ theorem modulePullback_preservesColimitsOfShape {X Y : AlgebraicSpaces B S hS} (
 
 /-- Inverse images keep finite local freeness. -/
 theorem isFiniteLocallyFreeOnSite_modulePullback' {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (E : Modules.{u, u} B S hS Y.1 Y.2) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E) :
+    (E : Modules.{u, u} B S hS Y.obj Y.property) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E) :
     SheafOfModules.IsFiniteLocallyFreeOnSite ((modulePullback B S hS f).obj E) :=
   isFiniteLocallyFreeOnSite_modulePullback B S hS f E
     (isQuasicoherentOnSite_of_isFiniteLocallyFreeOnSite E hE) hE
@@ -110,20 +114,21 @@ theorem exists_stage_hasResolutionProperty_of_inputs
     (hqs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i))
     (hF : (limitModulePullbackSystem B S hS D hSize hHomSize hD hAffine).Faithfulness)
     (hFu : (limitModulePullbackSystem B S hS D hSize hHomSize hD hAffine).Fullness)
-    (h0D2X : ∀ F : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
-        (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2,
+    (h0D2X : ∀ F : Modules.{u, u} B S hS
+        (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
+        (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property,
       SheafOfModules.IsFiniteLocallyFreeOnSite F →
         ∃ (i : I) (G : Modules.{u, u} B S hS (D.obj i) (hD i)),
           SheafOfModules.IsFiniteLocallyFreeOnSite G ∧
             Nonempty ((modulePullback B S hS
               (limitProjection B S hS D hSize hHomSize hD hAffine i)).obj G ≅ F))
-    (hsit : ∀ (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-        (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1),
+    (hsit : ∀ (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+        (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj),
       ∃ sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs,
         (pushforwardStructureModule B S hS (πHom B S hS hZ sit)).IsFinitePresentationOnSite)
     (hres : HasResolutionProperty.{u, u} B S hS
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2) :
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property) :
     ∃ i, HasResolutionProperty.{u, u} B S hS (D.obj i) (hD i) := by
   classical
   let A := limitModulePullbackSystem B S hS D hSize hHomSize hD hAffine

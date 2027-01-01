@@ -97,6 +97,8 @@ functor of `A`-linear global sections. -/
 instance cohomologyOverBaseFunctor_additive {A : Type u} [CommRing A] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of A)) (p : ℕ) :
     (cohomologyOverBaseFunctor.{u, v} A f p).Additive :=
+  haveI := Stacks.LargeModuleUniverse.hasSheafify.{v} X
+  haveI := Stacks.LargeModuleUniverse.wEqualsLocallyBijective.{v} X
   rightDerived_additive (sectionsOverBase.{u, v} A f) p
 
 end Stacks.LocalCohomology

@@ -106,7 +106,7 @@ theorem span_maxGens : Ideal.span (maxGens S F B : Set B.R) = IsLocalRing.maxima
 theorem mem_maximalIdeal_of_mem_maxGens (l : maxGens S F B) :
     (l : B.R) ∈ IsLocalRing.maximalIdeal B.R := by
   rw [← span_maxGens S F B]
-  exact Ideal.subset_span l.2
+  exact Ideal.subset_span l.property
 
 /-- The global function on `U` determined by a generator of `𝔪`. -/
 abbrev genSection (l : maxGens S F B) : Γ(S.U.toScheme, ⊤) := scalarMap S (B.φ l)

@@ -133,7 +133,8 @@ theorem derivedBifunctorTensorIso_construction_hom :
       (Stacks.DerivedTensor.RingedSite.derivedTensorProductConstruction R)).hom = 𝟙 _ :=
   Localization.natTrans₂_ext (kFlatComplexQ R) (kFlatComplexQ R)
     (kFlatComplexQuasiIso R) (kFlatComplexQuasiIso R) fun X₁ X₂ =>
-      (derivedBifunctorTensorIso_hom_app_app R _ X₁.1 X₂.1 X₁.2 X₂.2).trans (Iso.hom_inv_id _)
+      (derivedBifunctorTensorIso_hom_app_app R _ X₁.obj X₂.obj X₁.property
+          X₂.property).trans (Iso.hom_inv_id _)
 
 /-- **The two shift data of the canonical derived tensor product agree**: the structure field
 `Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.commShift₂` of the canonical derived tensor

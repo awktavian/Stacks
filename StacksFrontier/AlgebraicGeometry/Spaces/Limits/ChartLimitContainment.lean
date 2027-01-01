@@ -363,13 +363,13 @@ variable {B S hS} {I : Type u} [Preorder I] (a : I)
 
 /-- A stage of the whole index set above a stage `k₀` of the stages above `a`, as a stage above
 `a`. -/
-abbrev restrictOverObj (k₀ : {i : I // a ≤ i}ᵒᵖ) (j : Over (op k₀.unop.1)) : {i : I // a ≤ i} :=
-  ⟨j.left.unop, k₀.unop.2.trans (leOfHom j.hom.unop)⟩
+abbrev restrictOverObj (k₀ : {i : I // a ≤ i}ᵒᵖ) (j : Over (op k₀.unop.val)) : {i : I // a ≤ i} :=
+  ⟨j.left.unop, k₀.unop.property.trans (leOfHom j.hom.unop)⟩
 
 /-- The stages above `k₀` in the whole index set, read as stages above `k₀` in the stages above
 `a`. -/
 noncomputable def restrictOverFunctor (k₀ : {i : I // a ≤ i}ᵒᵖ) :
-    Over (op k₀.unop.1) ⥤ Over k₀ where
+    Over (op k₀.unop.val) ⥤ Over k₀ where
   obj j := Over.mk (show op (restrictOverObj a k₀ j) ⟶ k₀ from
     (homOfLE (show k₀.unop ≤ restrictOverObj a k₀ j from leOfHom j.hom.unop)).op)
   map {j j'} g := Over.homMk (show op (restrictOverObj a k₀ j) ⟶ op (restrictOverObj a k₀ j') from
@@ -387,10 +387,10 @@ noncomputable def restrictOverUnitIso (k₀ : {i : I // a ≤ i}ᵒᵖ) :
     (fun j => Over.isoMk
       { hom := (homOfLE (show restrictOverObj a k₀
             ((Over.post (Subtype.mono_coe fun i => a ≤ i).functor.op).obj j) ≤ j.left.unop from
-            le_refl j.left.unop.1)).op
+            le_refl j.left.unop.val)).op
         inv := (homOfLE (show j.left.unop ≤ restrictOverObj a k₀
             ((Over.post (Subtype.mono_coe fun i => a ≤ i).functor.op).obj j) from
-            le_refl j.left.unop.1)).op
+            le_refl j.left.unop.val)).op
         hom_inv_id := Subsingleton.elim _ _
         inv_hom_id := Subsingleton.elim _ _ }
       (Subsingleton.elim _ _))
@@ -403,7 +403,7 @@ theorem HasContainedChartLimits.restrict {D : Iᵒᵖ ⥤ (BigFppfOver B S hS)�
     HasContainedChartLimits B S hS ((Subtype.mono_coe fun i => a ≤ i).functor.op ⋙ D) := by
   intro k₀ U₀ f₀ V π b hV hpb
   obtain ⟨c, ⟨hc⟩, hcont⟩ :=
-    hD (op k₀.unop.1) U₀ f₀ (restrictOverFunctor a k₀ ⋙ V)
+    hD (op k₀.unop.val) U₀ f₀ (restrictOverFunctor a k₀ ⋙ V)
       (Functor.whiskerLeft (restrictOverFunctor a k₀) π)
       (Functor.whiskerLeft (restrictOverFunctor a k₀) b)
       (fun j => hV ((restrictOverFunctor a k₀).obj j))

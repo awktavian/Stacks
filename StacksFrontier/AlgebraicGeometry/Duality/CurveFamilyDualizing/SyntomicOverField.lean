@@ -322,10 +322,10 @@ theorem exists_derivedPullback_iso_single {U : Scheme.{u}} (f : U ⟶ Spec (Comm
   obtain ⟨i, _, hfac⟩ := exists_isOpenImmersion_comp_ι_eq V U'.ι (by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨w, -, rfl⟩
-    exact w.2)
+    exact w.property)
   have hiW : Set.range i ⊆ (W : Set V) := by
     rintro _ ⟨z, rfl⟩
-    obtain ⟨w, hw, hwz⟩ := z.2
+    obtain ⟨w, hw, hwz⟩ := z.property
     have h₁ : V.ι (i z) = U'.ι z := by
       rw [← Scheme.Hom.comp_apply, hfac]
     obtain rfl : w = i z := V.ι.isOpenEmbedding.injective (hwz.trans h₁.symm)

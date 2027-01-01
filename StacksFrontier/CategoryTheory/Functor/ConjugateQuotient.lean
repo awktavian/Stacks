@@ -83,7 +83,7 @@ private theorem kernelSubobject_comp_cokernel_π_eq_of_epi [Abelian C] {X Y Z W 
     (f : X ⟶ Z) (g : Y ⟶ Z) (ε : X ⟶ Y) [Epi ε] (h : ε ≫ g = f) :
     kernelSubobject (a ≫ cokernel.π g) = kernelSubobject (a ≫ cokernel.π f) := by
   refine kernelSubobject_eq_of_comp_mono _ _
-    ((cokernelIsoOfEq h.symm).hom ≫ (cokernelEpiComp ε g).hom) ?_
+    ((cokernelIsoOfEq h.symm).hom ≫ (cokernelEpiComp g ε).hom) ?_
   rw [Category.assoc, ← Category.assoc (cokernel.π f), π_comp_cokernelIsoOfEq_hom]
   simp
 
@@ -164,7 +164,7 @@ theorem conjSubobject_eq_mk_of_epi (e : P₂ ≅ P₁ ⋙ L) [PreservesFiniteCol
     kernelSubobject_comp_cokernel_π_eq_of_epi _ _ _ ε hε
   have h3 : kernelSubobject (cokernel.π m) =
       kernelSubobject (e.hom.app M ≫ cokernel.π (m ≫ e.hom.app M)) := by
-    refine kernelSubobject_eq_of_comp_mono _ _ (cokernelCompIsIso m (e.hom.app M)).hom ?_
+    refine kernelSubobject_eq_of_comp_mono _ _ (cokernelCompIsIso (e.hom.app M) m).hom ?_
     rw [Category.assoc]
     simp
   have h4 : kernelSubobject (cokernel.π (Subobject.mk m).arrow) =

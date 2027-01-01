@@ -56,7 +56,7 @@ namespace AlgebraicGeometry
 lemma sigmaι_comp_sigmaFromSpecStalk (X : Scheme.{u}) (x : X) :
     Sigma.ι (fun x : X ↦ Spec (X.presheaf.stalk x)) x ≫ sigmaFromSpecStalk X =
       X.fromSpecStalk x :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 /-- `∐_{x ∈ X} Spec 𝒪_{X, x} ⟶ X` is flat, since each `Spec 𝒪_{X, x} ⟶ X` is. -/
 @[stacks 03NY "local_spectra_counterexample"]
@@ -132,11 +132,11 @@ private theorem infinite_primeSpectrum_polynomial :
   rw [← not_finite_iff_infinite]
   intro hfin
   have : Finite {m : Ideal (Polynomial k) // m.IsMaximal} :=
-    .of_injective (fun m ↦ (⟨m.1, m.2.isPrime⟩ : PrimeSpectrum (Polynomial k)))
+    .of_injective (fun m ↦ (⟨m.val, m.property.isPrime⟩ : PrimeSpectrum (Polynomial k)))
       fun _ _ h ↦ Subtype.ext (congrArg PrimeSpectrum.asIdeal h)
   let _ : Fintype {m : Ideal (Polynomial k) // m.IsMaximal} := Fintype.ofFinite _
   choose F hFmem hFdeg using fun m : {m : Ideal (Polynomial k) // m.IsMaximal} ↦
-    exists_mem_natDegree_pos_of_isMaximal m.2
+    exists_mem_natDegree_pos_of_isMaximal m.property
   obtain ⟨m₀, hm₀⟩ := Ideal.exists_maximal (Polynomial k)
   have hgpos : 0 < (∏ m, F m).natDegree := by
     rw [Polynomial.natDegree_prod _ _ fun m _ ↦
@@ -197,7 +197,7 @@ theorem singleton_sigmaFromSpecStalk_notMem_fpqcPrecoverage :
     refine Set.image_subset_iff.2 fun z hz ↦ ?_
     obtain ⟨x, hxs, w, rfl⟩ := Set.mem_iUnion₂.1 (hsub hz)
     refine Set.mem_iUnion₂.2 ⟨x, hxs, ?_⟩
-    show (sigmaFromSpecStalk (Spec (CommRingCat.of (Polynomial k))))
+    change (sigmaFromSpecStalk (Spec (CommRingCat.of (Polynomial k))))
       (Sigma.ι (fun y : ↥(Spec (CommRingCat.of (Polynomial k))) ↦
         Spec ((Spec (CommRingCat.of (Polynomial k))).presheaf.stalk y)) x w) ⤳ x
     rw [← Scheme.Hom.comp_apply, sigmaι_comp_sigmaFromSpecStalk]

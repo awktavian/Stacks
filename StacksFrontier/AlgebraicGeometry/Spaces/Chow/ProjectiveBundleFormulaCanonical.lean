@@ -172,9 +172,9 @@ def bundleFormulaMap (N : ℤ) (d : Fin (n + 1) → ℤ) (hd : ∀ i, d i + (n :
 degrees: the flat pullback. -/
 theorem coe_flatPullbackMap_congr {m m' N N' : ℤ} (hm : m = m') (hN : N = N')
     (h : m + (n : ℤ) = N) (h' : m' + (n : ℤ) = N') (α : CycleGroup D sX m)
-    (α' : CycleGroup D sX m') (hα : α.1 = α'.1) :
-    (flatPullbackMap D sY hY sX hX f hfB n hflat hrel m N h α).1 =
-      (flatPullbackMap D sY hY sX hX f hfB n hflat hrel m' N' h' α').1 := by
+    (α' : CycleGroup D sX m') (hα : α.val = α'.val) :
+    (flatPullbackMap D sY hY sX hX f hfB n hflat hrel m N h α).val =
+      (flatPullbackMap D sY hY sX hX f hfB n hflat hrel m' N' h' α').val := by
   subst hm hN
   rw [Subtype.ext hα]
 
@@ -182,9 +182,9 @@ theorem coe_flatPullbackMap_congr {m m' N N' : ℤ} (hm : m = m') (hN : N = N')
 degrees: the proper pushforward. -/
 theorem coe_properCyclePushforward_congr (hf : IsQuasiCompact D.site D.base D.base_mem f)
     {m m' : ℤ} (hm : m = m') (α : CycleGroup D sY m) (α' : CycleGroup D sY m')
-    (hα : α.1 = α'.1) :
-    (properCyclePushforward D sY hY sX hX hfB hf m α).1 =
-      (properCyclePushforward D sY hY sX hX hfB hf m' α').1 := by
+    (hα : α.val = α'.val) :
+    (properCyclePushforward D sY hY sX hX hfB hf m α).val =
+      (properCyclePushforward D sY hY sX hX hfB hf m' α').val := by
   subst hm
   rw [Subtype.ext hα]
 
@@ -228,14 +228,15 @@ theorem bundleFormulaProjection_cap_pull (hp : IsProper D.site D.base D.base_mem
               (chowClassCanonical.{u + 1} D sX hX (d i) α))) =
         chowClassCanonical.{u + 1} D sX hX (d j)
           (properCyclePushforward D sY hY sX hX hfB hp.2.1.2 (d j) β) ∧
-      β.1 = (firstChernCapPowCycleMap D sY hY L hL (n - (j : ℕ) + (i : ℕ)) (d j)
+      β.val = (firstChernCapPowCycleMap D sY hY L hL (n - (j : ℕ) + (i : ℕ)) (d j)
         (cycleGroupCast D sY (by
           have := hd i
           have := hd j
           have hj := j.isLt
           push_cast [Nat.cast_sub (Nat.le_of_lt_succ hj)]
           omega)
-          (flatPullbackMap D sY hY sX hX f hfB n hflat hrel (d i) (N + (i : ℕ)) (hd i) α))).1 := by
+          (flatPullbackMap D sY hY sX hX f hfB n hflat hrel (d i) (N + (i : ℕ)) (hd i)
+              α))).val := by
   refine ⟨_, rfl, ?_⟩
   have key := firstChernCapPowCycleMap_firstChernCapPowCycleMap D sY hY L hL (n - (j : ℕ)) i (d j)
     (cycleGroupCast D sY (by rw [degree_add_eq hd i j, Nat.cast_add, add_assoc])
@@ -287,7 +288,7 @@ theorem injective_bundleFormulaMap_of_top (hp : IsProper D.site D.base D.base_me
       rw [cycleGroupCast_coe]
       exact coe_flatPullbackMap_congr D sX hX sY hY f hfB n hflat hrel rfl (degree_add_eq hd i j)
         (hd i) _ _ _ rfl
-    show chowClassCanonical.{u + 1} D sX hX (d j) _ = 0
+    change chowClassCanonical.{u + 1} D sX hX (d j) _ = 0
     rw [hβ0, map_zero]
   · intro i x
     obtain ⟨α, rfl⟩ := QuotientAddGroup.mk_surjective x

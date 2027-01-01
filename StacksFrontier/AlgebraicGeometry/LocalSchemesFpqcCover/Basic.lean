@@ -186,7 +186,7 @@ theorem iUnion_image_coverOpens (W : S.Opens) :
       exact hz
     | some i =>
       rintro y ⟨z, -, rfl⟩
-      exact mem_of_specializes_of_isOpen W.2 i.2 (specializes_map_some s hs i.1 z)
+      exact mem_of_specializes_of_isOpen W.is_open' i.property (specializes_map_some s hs i.val z)
   · intro y hy
     by_cases h : ∀ i, y ≠ s i
     · refine Set.mem_iUnion.mpr ⟨none, ?_⟩
@@ -214,7 +214,7 @@ theorem isCompactOpenCovered (W : S.Opens) (hW : IsAffineOpen W) :
     have : QuasiCompact (map s hs none) := hqc
     exact (map s hs none).isCompact_preimage hW.isCompact
   | some i =>
-    change IsCompact (Set.univ : Set (obj s hs (some i.1)))
+    change IsCompact (Set.univ : Set (obj s hs (some i.val)))
     exact CompactSpace.isCompact_univ
 
 /-- The family as a covering family of `S` for the flat precoverage: the members are flat, being

@@ -133,21 +133,22 @@ theorem hasMultiequalizer_index_addCommGrpCat {X : C} [EssentiallySmall.{u} (Ove
   rw [HasMultiequalizer, AddCommGrpCat.hasLimit_iff_small_sections]
   let e := equivSmallModel.{u} (Over X)
   refine small_of_injective (f := fun s (Z : SmallModel.{u} (Over X))
-    (h : S.1 (e.inverse.obj Z).hom) => s.1 (WalkingMulticospan.left (⟨_, _, h⟩ : S.Arrow))) ?_
+    (h : S.val (e.inverse.obj Z).hom) => s.val (WalkingMulticospan.left (⟨_, _, h⟩ : S.Arrow))) ?_
   intro s t hst
-  have hl : ∀ I : S.Arrow, s.1 (.left I) = t.1 (.left I) := by
+  have hl : ∀ I : S.Arrow, s.val (.left I) = t.val (.left I) := by
     intro I
     let i : Over.mk I.f ≅ e.inverse.obj (e.functor.obj (Over.mk I.f)) := e.unitIso.app _
-    have h : S.1 (e.inverse.obj (e.functor.obj (Over.mk I.f))).hom :=
-      (sieve_apply_iff_of_iso S.1 i).1 I.hf
+    have h : S.val (e.inverse.obj (e.functor.obj (Over.mk I.f))).hom :=
+      (sieve_apply_iff_of_iso S.val i).1 I.hf
     let I' : S.Arrow := ⟨_, _, h⟩
     let r : S.Relation := Cover.Relation.mk' (fst := I) (snd := I')
       { Z := I.Y, g₁ := 𝟙 _, g₂ := i.hom.left, w := by simp [I'] }
     have key (x : ((S.index P).multicospan ⋙ forget AddCommGrpCat).sections) :
-        x.1 (.left I) = P.map i.hom.left.op (x.1 (.left I')) := by
+        x.val (.left I) = P.map i.hom.left.op (x.val (.left I')) := by
       have h₁ :=
-        (x.2 (WalkingMulticospan.Hom.fst r)).trans (x.2 (WalkingMulticospan.Hom.snd r)).symm
-      change P.map (𝟙 I.Y).op (x.1 (.left I)) = P.map i.hom.left.op (x.1 (.left I')) at h₁
+        (x.property (WalkingMulticospan.Hom.fst r)).trans (x.property
+            (WalkingMulticospan.Hom.snd r)).symm
+      change P.map (𝟙 I.Y).op (x.val (.left I)) = P.map i.hom.left.op (x.val (.left I')) at h₁
       simp only [op_id, Functor.map_id] at h₁
       exact h₁
     rw [key s, key t]
@@ -156,7 +157,7 @@ theorem hasMultiequalizer_index_addCommGrpCat {X : C} [EssentiallySmall.{u} (Ove
   cases j with
   | left I => exact hl I
   | right r =>
-    rw [← s.2 (WalkingMulticospan.Hom.fst r), ← t.2 (WalkingMulticospan.Hom.fst r)]
+    rw [← s.property (WalkingMulticospan.Hom.fst r), ← t.property (WalkingMulticospan.Hom.fst r)]
     exact congrArg _ (hl _)
 
 section Sheafification
@@ -190,7 +191,8 @@ private theorem isLocallyInjective_toPlus_addCommGrpCat (P : Cᵒᵖ ⥤ AddComm
   equalizerSieve_mem {X} x y h := by
     rw [toPlus_eq_mk, toPlus_eq_mk, eq_mk_iff_exists] at h
     obtain ⟨W, h₁, h₂, eq⟩ := h
-    exact J.superset_covering (fun Y f hf => congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩) W.2
+    exact J.superset_covering (fun Y f hf =>
+        congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩) W.property
 
 /-- The map to the plus construction of a presheaf of abelian groups in `Type u` on a site with
 essentially `u`-small slices is locally surjective. -/
@@ -198,12 +200,12 @@ private theorem isLocallySurjective_toPlus_addCommGrpCat (P : Cᵒᵖ ⥤ AddCom
     IsLocallySurjective J (J.toPlus P) where
   imageSieve_mem x := by
     obtain ⟨S, x, rfl⟩ := exists_rep x
-    refine J.superset_covering (fun Y f hf => ⟨x.1 ⟨Y, f, hf⟩, ?_⟩) S.2
+    refine J.superset_covering (fun Y f hf => ⟨x.val ⟨Y, f, hf⟩, ?_⟩) S.property
     rw [toPlus_eq_mk, res_mk_eq_mk_pullback, eq_mk_iff_exists]
     refine ⟨S.pullback f, homOfLE le_top, 𝟙 _, ?_⟩
     ext ⟨Z, g, hg⟩
     simpa using!
-      x.2 { fst.hf := hf, snd.hf := S.1.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
+      x.property { fst.hf := hf, snd.hf := S.val.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
 
 /-- **Locally bijective maps of abelian presheaves with small sections on a site with essentially
 small slices.** Let `(C, J)` be a site, with objects and morphisms in arbitrary universes, such

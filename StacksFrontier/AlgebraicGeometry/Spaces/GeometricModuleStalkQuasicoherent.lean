@@ -60,16 +60,17 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
 
 /-- **Every element of the étale local ring is a germ** of a regular function on some small
 étale neighbourhood of the geometric point. -/
-theorem exists_etaleLocalRingGerm_eq (a : etaleLocalRing B S hS X.1 x) :
-    ∃ (N : SmallEtaleNeighborhood x) (r : chartRing B S hS X.1 X.2 N.chart),
-      etaleLocalRingGerm B S hS X.1 x (op N) r = a := by
-  obtain ⟨U, v, s, hs⟩ := (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber_jointly_surjective
+theorem exists_etaleLocalRingGerm_eq (a : etaleLocalRing B S hS X.obj x) :
+    ∃ (N : SmallEtaleNeighborhood x) (r : chartRing B S hS X.obj X.property N.chart),
+      etaleLocalRingGerm B S hS X.obj x (op N) r = a := by
+  obtain ⟨U, v, s, hs⟩ := (etaleSitePoint B S hS X.obj x
+      X.property).toPresheafFiber_jointly_surjective
     ((pointStalkRingEquiv B S hS X x).symm a)
-  refine ⟨⟨U, v.1, v.2⟩, s, ?_⟩
+  refine ⟨⟨U, v.val, v.property⟩, s, ?_⟩
   rw [← pointStalkRingEquiv_germ B S hS X x U v s]
   exact (congrArg (pointStalkRingEquiv B S hS X x) hs).trans
     ((pointStalkRingEquiv B S hS X x).apply_symm_apply a)
@@ -78,10 +79,10 @@ theorem exists_etaleLocalRingGerm_eq (a : etaleLocalRing B S hS X.1 x) :
 neighbourhood, through the germ map.  Not an instance: it depends on the neighbourhood. -/
 @[instance_reducible]
 noncomputable def etaleLocalRingChartAlgebra (N : SmallEtaleNeighborhood x) :
-    Algebra (chartRing B S hS X.1 X.2 N.chart) (etaleLocalRing B S hS X.1 x) :=
-  (etaleLocalRingGerm B S hS X.1 x (op N)).toAlgebra
+    Algebra (chartRing B S hS X.obj X.property N.chart) (etaleLocalRing B S hS X.obj x) :=
+  (etaleLocalRingGerm B S hS X.obj x (op N)).toAlgebra
 
-variable (G : Modules.{u, u} B S hS X.1 X.2)
+variable (G : Modules.{u, u} B S hS X.obj X.property)
 
 section Comparison
 
@@ -93,20 +94,23 @@ attribute [local instance] etaleLocalRingChartAlgebra
 restriction of scalars along the germ map. -/
 @[instance_reducible]
 noncomputable def geometricModuleStalkChartModule :
-    Module (chartRing B S hS X.1 X.2 N.chart) (geometricModuleStalk B S hS X x G) :=
-  Module.compHom _ (etaleLocalRingGerm B S hS X.1 x (op N))
+    Module (chartRing B S hS X.obj X.property N.chart) (geometricModuleStalk B S hS X x G) :=
+  Module.compHom _ (etaleLocalRingGerm B S hS X.obj x (op N))
 
 attribute [local instance] geometricModuleStalkChartModule
 
 /-- The scalar actions of `𝒪(U)` and `𝒪_{X, x̄}` on the geometric stalk are compatible through
 the germ map. -/
-instance : IsScalarTower (chartRing B S hS X.1 X.2 N.chart) (etaleLocalRing B S hS X.1 x)
+theorem isScalarTower_chartRing_chart :
+    IsScalarTower (chartRing B S hS X.obj X.property N.chart) (etaleLocalRing B S hS X.obj x)
     (geometricModuleStalk B S hS X x G) :=
   IsScalarTower.of_algebraMap_smul fun _ _ => rfl
 
+attribute [local instance] AlgebraicGeometry.Space.isScalarTower_chartRing_chart
+
 /-- The germ map of a neighbourhood, as a linear map over the regular functions on it. -/
 noncomputable def geometricModuleStalkGermLinear :
-    (G.val.obj (op N.chart) : Type u) →ₗ[chartRing B S hS X.1 X.2 N.chart]
+    (G.val.obj (op N.chart) : Type u) →ₗ[chartRing B S hS X.obj X.property N.chart]
       geometricModuleStalk B S hS X x G where
   toFun := geometricModuleStalkGerm B S hS X x G N
   map_add' := map_add _
@@ -114,19 +118,22 @@ noncomputable def geometricModuleStalkGermLinear :
 
 /-- **The comparison `𝒪_{X, x̄} ⊗_{𝒪(U)} G(U) ⟶ G_{x̄}`**, `a ⊗ s ↦ a · s_{x̄}`. -/
 noncomputable def geometricModuleStalkTensorMap :
-    etaleLocalRing B S hS X.1 x ⊗[chartRing B S hS X.1 X.2 N.chart] (G.val.obj (op N.chart))
-      →ₗ[etaleLocalRing B S hS X.1 x] geometricModuleStalk B S hS X x G :=
+    etaleLocalRing B S hS X.obj x ⊗[chartRing B S hS X.obj X.property N.chart] (G.val.obj
+        (op N.chart))
+      →ₗ[etaleLocalRing B S hS X.obj x] geometricModuleStalk B S hS X x G :=
   LinearMap.liftBaseChange _ (geometricModuleStalkGermLinear X x G N)
 
 /-- The comparison map sends `a ⊗ s` to `a • s_{x̄}`. -/
 @[simp]
-theorem geometricModuleStalkTensorMap_tmul (a : etaleLocalRing B S hS X.1 x)
+theorem geometricModuleStalkTensorMap_tmul (a : etaleLocalRing B S hS X.obj x)
     (s : G.val.obj (op N.chart)) :
     geometricModuleStalkTensorMap X x G N (a ⊗ₜ s) =
       a • geometricModuleStalkGerm B S hS X x G N s :=
   LinearMap.liftBaseChange_tmul _ _ _ _
 
 end Comparison
+
+attribute [local instance] AlgebraicGeometry.Space.isScalarTower_chartRing_chart
 
 section Refinement
 
@@ -135,49 +142,48 @@ variable {N M : SmallEtaleNeighborhood x} (f : M ⟶ N)
 /-- The germ map of a refinement `f : M ⟶ N`, linear over the functions on `N` acting on those
 on `M` by restriction. -/
 noncomputable def etaleLocalRingGermLinear :
-    letI := chartAlgebra (hF := X.2) f.hom
+    letI := chartAlgebra (hF := X.property) f.hom
     letI := etaleLocalRingChartAlgebra X x N
-    chartRing B S hS X.1 X.2 M.chart →ₗ[chartRing B S hS X.1 X.2 N.chart]
-      etaleLocalRing B S hS X.1 x :=
-  letI := chartAlgebra (hF := X.2) f.hom
+    chartRing B S hS X.obj X.property M.chart →ₗ[chartRing B S hS X.obj X.property N.chart]
+      etaleLocalRing B S hS X.obj x :=
+  letI := chartAlgebra (hF := X.property) f.hom
   letI := etaleLocalRingChartAlgebra X x N
-  { toFun := etaleLocalRingGerm B S hS X.1 x (op M)
+  { toFun := etaleLocalRingGerm B S hS X.obj x (op M)
     map_add' := map_add _
     map_smul' r b := by
-      exact ((etaleLocalRingGerm B S hS X.1 x (op M)).map_mul (chartRestrict f.hom r) b).trans
-        (congrArg (· * etaleLocalRingGerm B S hS X.1 x (op M) b)
-          (etaleLocalRingGerm_chartRestrict (hF := X.2) f r)) }
+      exact ((etaleLocalRingGerm B S hS X.obj x (op M)).map_mul (chartRestrict f.hom r) b).trans
+        (congrArg (· * etaleLocalRingGerm B S hS X.obj x (op M) b)
+          (etaleLocalRingGerm_chartRestrict (hF := X.property) f r)) }
 
 /-- On the image of `𝒪(M) ⊗_{𝒪(N)} G(N)`, the comparison is the germ of the base change map
 `𝒪(M) ⊗_{𝒪(N)} G(N) ⟶ G(M)`. -/
-theorem geometricModuleStalkTensorMap_rTensor (w : letI := chartAlgebra (hF := X.2) f.hom
-      chartRing B S hS X.1 X.2 M.chart ⊗[chartRing B S hS X.1 X.2 N.chart]
+theorem geometricModuleStalkTensorMap_rTensor (w : letI := chartAlgebra (hF := X.property) f.hom
+      chartRing B S hS X.obj X.property M.chart ⊗[chartRing B S hS X.obj X.property N.chart]
         (G.val.obj (op N.chart))) :
-    letI := chartAlgebra (hF := X.2) f.hom
+    letI := chartAlgebra (hF := X.property) f.hom
     letI := etaleLocalRingChartAlgebra X x N
     geometricModuleStalkTensorMap X x G N
         (LinearMap.rTensor _ (etaleLocalRingGermLinear X x f) w) =
       geometricModuleStalkGerm B S hS X x G M (sectionsBaseChange G f.hom w) := by
-  let := chartAlgebra (hF := X.2) f.hom
+  let := chartAlgebra (hF := X.property) f.hom
   let := etaleLocalRingChartAlgebra X x N
-  induction w using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction w using TensorProduct.inductionOn with
   | add w w' hw hw' => simp only [map_add, hw, hw']
   | tmul b s =>
     rw [LinearMap.rTensor_tmul, geometricModuleStalkTensorMap_tmul, chartBaseChange_tmul,
       geometricModuleStalkGerm_smul, chartRestrictLinear_apply]
-    show etaleLocalRingGerm B S hS X.1 x (op M) b • _ = _
+    change etaleLocalRingGerm B S hS X.obj x (op M) b • _ = _
     rw [geometricModuleStalkGerm_map B S hS X x G f s]
 
 /-- Restriction of regular functions along `g : M' ⟶ M`, linear over the functions on `N` for
 the algebra structures given by `f` and `g ≫ f`. -/
 noncomputable def chartRestrictLinearOver {M' : SmallEtaleNeighborhood x} (g : M' ⟶ M) :
-    letI := chartAlgebra (hF := X.2) f.hom
-    letI := chartAlgebra (hF := X.2) (g ≫ f).hom
-    chartRing B S hS X.1 X.2 M.chart →ₗ[chartRing B S hS X.1 X.2 N.chart]
-      chartRing B S hS X.1 X.2 M'.chart :=
-  letI := chartAlgebra (hF := X.2) f.hom
-  letI := chartAlgebra (hF := X.2) (g ≫ f).hom
+    letI := chartAlgebra (hF := X.property) f.hom
+    letI := chartAlgebra (hF := X.property) (g ≫ f).hom
+    chartRing B S hS X.obj X.property M.chart →ₗ[chartRing B S hS X.obj X.property N.chart]
+      chartRing B S hS X.obj X.property M'.chart :=
+  letI := chartAlgebra (hF := X.property) f.hom
+  letI := chartAlgebra (hF := X.property) (g ≫ f).hom
   { toFun := chartRestrict g.hom
     map_add' := map_add _
     map_smul' r b := by
@@ -190,18 +196,17 @@ noncomputable def chartRestrictLinearOver {M' : SmallEtaleNeighborhood x} (g : M
 
 /-- The base change map is compatible with restriction to a smaller neighbourhood. -/
 theorem sectionsBaseChange_rTensor_chartRestrictLinearOver {M' : SmallEtaleNeighborhood x}
-    (g : M' ⟶ M) (w : letI := chartAlgebra (hF := X.2) f.hom
-      chartRing B S hS X.1 X.2 M.chart ⊗[chartRing B S hS X.1 X.2 N.chart]
+    (g : M' ⟶ M) (w : letI := chartAlgebra (hF := X.property) f.hom
+      chartRing B S hS X.obj X.property M.chart ⊗[chartRing B S hS X.obj X.property N.chart]
         (G.val.obj (op N.chart))) :
-    letI := chartAlgebra (hF := X.2) f.hom
-    letI := chartAlgebra (hF := X.2) (g ≫ f).hom
+    letI := chartAlgebra (hF := X.property) f.hom
+    letI := chartAlgebra (hF := X.property) (g ≫ f).hom
     sectionsBaseChange G (g ≫ f).hom
         (LinearMap.rTensor _ (chartRestrictLinearOver X x f g) w) =
       G.val.map g.hom.op (sectionsBaseChange G f.hom w) := by
-  let := chartAlgebra (hF := X.2) f.hom
-  let := chartAlgebra (hF := X.2) (g ≫ f).hom
-  induction w using TensorProduct.induction_on with
-  | zero => exact (map_zero _).trans (map_zero _).symm
+  let := chartAlgebra (hF := X.property) f.hom
+  let := chartAlgebra (hF := X.property) (g ≫ f).hom
+  induction w using TensorProduct.inductionOn with
   | add w w' hw hw' =>
     rw [map_add, map_add, hw, hw', map_add]
     exact (map_add (ConcreteCategory.hom (G.val.map g.hom.op)) _ _).symm
@@ -216,21 +221,21 @@ theorem sectionsBaseChange_rTensor_chartRestrictLinearOver {M' : SmallEtaleNeigh
 
 /-- The germ maps of `M` and of a refinement `M'` agree on functions restricted from `M`. -/
 theorem rTensor_etaleLocalRingGermLinear_comp {M' : SmallEtaleNeighborhood x} (g : M' ⟶ M)
-    (w : letI := chartAlgebra (hF := X.2) f.hom
-      chartRing B S hS X.1 X.2 M.chart ⊗[chartRing B S hS X.1 X.2 N.chart]
+    (w : letI := chartAlgebra (hF := X.property) f.hom
+      chartRing B S hS X.obj X.property M.chart ⊗[chartRing B S hS X.obj X.property N.chart]
         (G.val.obj (op N.chart))) :
-    letI := chartAlgebra (hF := X.2) f.hom
-    letI := chartAlgebra (hF := X.2) (g ≫ f).hom
+    letI := chartAlgebra (hF := X.property) f.hom
+    letI := chartAlgebra (hF := X.property) (g ≫ f).hom
     letI := etaleLocalRingChartAlgebra X x N
     LinearMap.rTensor _ (etaleLocalRingGermLinear X x (g ≫ f))
         (LinearMap.rTensor _ (chartRestrictLinearOver X x f g) w) =
       LinearMap.rTensor _ (etaleLocalRingGermLinear X x f) w := by
-  let := chartAlgebra (hF := X.2) f.hom
-  let := chartAlgebra (hF := X.2) (g ≫ f).hom
+  let := chartAlgebra (hF := X.property) f.hom
+  let := chartAlgebra (hF := X.property) (g ≫ f).hom
   let := etaleLocalRingChartAlgebra X x N
   rw [← LinearMap.comp_apply, ← LinearMap.rTensor_comp]
   congr 2
-  exact LinearMap.ext fun b => etaleLocalRingGerm_chartRestrict (hF := X.2) g b
+  exact LinearMap.ext fun b => etaleLocalRingGerm_chartRestrict (hF := X.property) g b
 
 end Refinement
 
@@ -241,43 +246,42 @@ attribute [local instance] etaleLocalRingChartAlgebra
 /-- Every element of `𝒪_{X, x̄} ⊗_{𝒪(U)} G(U)` comes from `𝒪(V) ⊗_{𝒪(U)} G(U)` for some affine
 neighbourhood `V` refining `U`. -/
 theorem exists_isAffine_mem_range_rTensor (N : SmallEtaleNeighborhood x)
-    (z : etaleLocalRing B S hS X.1 x ⊗[chartRing B S hS X.1 X.2 N.chart]
+    (z : etaleLocalRing B S hS X.obj x ⊗[chartRing B S hS X.obj X.property N.chart]
       (G.val.obj (op N.chart))) :
     ∃ (M : SmallEtaleNeighborhood x) (f : M ⟶ N), IsAffine (chartScheme M.chart) ∧
-      letI := chartAlgebra (hF := X.2) f.hom
+      letI := chartAlgebra (hF := X.property) f.hom
       z ∈ LinearMap.range (LinearMap.rTensor (G.val.obj (op N.chart))
         (etaleLocalRingGermLinear X x f)) := by
   classical
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
   -- the property for one neighbourhood propagates to any refinement
   have hmono : ∀ {M M' : SmallEtaleNeighborhood x} (f : M ⟶ N) (g : M' ⟶ M)
-      (z : etaleLocalRing B S hS X.1 x ⊗[chartRing B S hS X.1 X.2 N.chart]
+      (z : etaleLocalRing B S hS X.obj x ⊗[chartRing B S hS X.obj X.property N.chart]
         (G.val.obj (op N.chart))),
-      (letI := chartAlgebra (hF := X.2) f.hom;
+      (letI := chartAlgebra (hF := X.property) f.hom;
         z ∈ LinearMap.range (LinearMap.rTensor (G.val.obj (op N.chart))
           (etaleLocalRingGermLinear X x f))) →
-      letI := chartAlgebra (hF := X.2) (g ≫ f).hom
+      letI := chartAlgebra (hF := X.property) (g ≫ f).hom
       z ∈ LinearMap.range (LinearMap.rTensor (G.val.obj (op N.chart))
         (etaleLocalRingGermLinear X x (g ≫ f))) := by
     rintro M M' f g z ⟨w, rfl⟩
     exact ⟨_, rTensor_etaleLocalRingGermLinear_comp X x G f g w⟩
   suffices h : ∀ z, ∃ (M : SmallEtaleNeighborhood x) (f : M ⟶ N),
-      letI := chartAlgebra (hF := X.2) f.hom
+      letI := chartAlgebra (hF := X.property) f.hom
       z ∈ LinearMap.range (LinearMap.rTensor (G.val.obj (op N.chart))
         (etaleLocalRingGermLinear X x f)) by
     obtain ⟨M, f, hz⟩ := h z
     obtain ⟨M', g, hM'⟩ := exists_smallEtaleNeighborhoodHom_isAffine B S hS X x M
     exact ⟨M', g ≫ f, hM', hmono f g z hz⟩
   intro z
-  induction z using TensorProduct.induction_on with
-  | zero => exact ⟨N, 𝟙 N, Submodule.zero_mem _⟩
+  induction z using TensorProduct.inductionOn with
   | tmul a s =>
     obtain ⟨N', r, rfl⟩ := exists_etaleLocalRingGerm_eq X x a
     obtain ⟨M, f, f', -⟩ := IsCofilteredOrEmpty.cone_objs N N'
-    let := chartAlgebra (hF := X.2) f.hom
+    let := chartAlgebra (hF := X.property) f.hom
     refine ⟨M, f, chartRestrict f'.hom r ⊗ₜ s, ?_⟩
     rw [LinearMap.rTensor_tmul]
-    exact congrArg (· ⊗ₜ s) (etaleLocalRingGerm_chartRestrict (hF := X.2) f' r)
+    exact congrArg (· ⊗ₜ s) (etaleLocalRingGerm_chartRestrict (hF := X.property) f' r)
   | add z z' hz hz' =>
     obtain ⟨M, f, hz⟩ := hz
     obtain ⟨M', f', hz'⟩ := hz'
@@ -296,18 +300,18 @@ theorem bijective_geometricModuleStalkTensorMap (hG : G.IsQuasicoherentOnSite)
     (N : SmallEtaleNeighborhood x) (hN : IsAffine (chartScheme N.chart)) :
     Function.Bijective (geometricModuleStalkTensorMap X x G N) := by
   classical
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
   have hcart : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G hG
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G hG
   constructor
   · rw [injective_iff_map_eq_zero]
     intro z hz
     obtain ⟨M, f, hM, w, rfl⟩ := exists_isAffine_mem_range_rTensor X x G N z
-    let := chartAlgebra (hF := X.2) f.hom
+    let := chartAlgebra (hF := X.property) f.hom
     rw [geometricModuleStalkTensorMap_rTensor] at hz
     obtain ⟨M', g, hg⟩ := (geometricModuleStalkGerm_eq_zero_iff B S hS X x G M _).1 hz
     obtain ⟨M'', g', hM''⟩ := exists_smallEtaleNeighborhoodHom_isAffine B S hS X x M'
-    let := chartAlgebra (hF := X.2) ((g' ≫ g) ≫ f).hom
+    let := chartAlgebra (hF := X.property) ((g' ≫ g) ≫ f).hom
     have h0 : sectionsBaseChange G ((g' ≫ g) ≫ f).hom
         (LinearMap.rTensor _ (chartRestrictLinearOver X x f (g' ≫ g)) w) = 0 := by
       have key : G.val.map (g' ≫ g).hom.op (sectionsBaseChange G f.hom w) =
@@ -322,7 +326,7 @@ theorem bijective_geometricModuleStalkTensorMap (hG : G.IsQuasicoherentOnSite)
     obtain ⟨M, t, rfl⟩ := geometricModuleStalkGerm_jointly_surjective B S hS X x G z
     obtain ⟨P, g, g', -⟩ := IsCofilteredOrEmpty.cone_objs M N
     obtain ⟨Q, k, hQ⟩ := exists_smallEtaleNeighborhoodHom_isAffine B S hS X x P
-    let := chartAlgebra (hF := X.2) (k ≫ g').hom
+    let := chartAlgebra (hF := X.property) (k ≫ g').hom
     obtain ⟨w, hw⟩ := (hcart _ _ hN hQ (k ≫ g').hom).2 (G.val.map (k ≫ g).hom.op t)
     refine ⟨LinearMap.rTensor _ (etaleLocalRingGermLinear X x (k ≫ g')) w, ?_⟩
     rw [geometricModuleStalkTensorMap_rTensor, hw, geometricModuleStalkGerm_map]
@@ -331,15 +335,16 @@ theorem bijective_geometricModuleStalkTensorMap (hG : G.IsQuasicoherentOnSite)
 neighbourhood `U` of `x̄`, as modules over the étale local ring `𝒪_{X, x̄}`. -/
 noncomputable def geometricModuleStalkTensorEquiv (hG : G.IsQuasicoherentOnSite)
     (N : SmallEtaleNeighborhood x) (hN : IsAffine (chartScheme N.chart)) :
-    etaleLocalRing B S hS X.1 x ⊗[chartRing B S hS X.1 X.2 N.chart] (G.val.obj (op N.chart))
-      ≃ₗ[etaleLocalRing B S hS X.1 x] geometricModuleStalk B S hS X x G :=
+    etaleLocalRing B S hS X.obj x ⊗[chartRing B S hS X.obj X.property N.chart] (G.val.obj
+        (op N.chart))
+      ≃ₗ[etaleLocalRing B S hS X.obj x] geometricModuleStalk B S hS X x G :=
   LinearEquiv.ofBijective _ (bijective_geometricModuleStalkTensorMap X x G hG N hN)
 
 /-- The comparison isomorphism sends `a ⊗ s` to `a • s_{x̄}`. -/
 @[simp]
 theorem geometricModuleStalkTensorEquiv_tmul (hG : G.IsQuasicoherentOnSite)
     (N : SmallEtaleNeighborhood x) (hN : IsAffine (chartScheme N.chart))
-    (a : etaleLocalRing B S hS X.1 x) (s : G.val.obj (op N.chart)) :
+    (a : etaleLocalRing B S hS X.obj x) (s : G.val.obj (op N.chart)) :
     geometricModuleStalkTensorEquiv X x G hG N hN (a ⊗ₜ s) =
       a • geometricModuleStalkGerm B S hS X x G N s :=
   geometricModuleStalkTensorMap_tmul X x G N a s

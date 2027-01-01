@@ -55,16 +55,16 @@ summands.** The term `(K.total c₁₂).X i₁₂` is the coproduct of the `(K.X
 `π (i₁, i₂) = i₁₂`, and `HomologicalComplex₂.ιTotal` is the inclusion of a summand. -/
 theorem sigma_desc_ιTotal_comp {Z : C} {i₁₂ : I₁₂} (W : (K.total c₁₂).X i₁₂ ⟶ Z) :
     Sigma.desc (f := K.toGradedObject.mapObjFun (ComplexShape.π c₁ c₂ c₁₂) i₁₂)
-      (fun ij => K.ιTotal c₁₂ ij.1.1 ij.1.2 i₁₂ ij.2 ≫ W) = W := by
+      (fun ij => K.ιTotal c₁₂ ij.val.1 ij.val.2 i₁₂ ij.property ≫ W) = W := by
   refine (Sigma.hom_ext _ _ fun ij => ?_).symm
-  rw [Sigma.ι_desc]
+  rw [Sigma.ι_comp_desc]
   rfl
 
 /-- **The image of a morphism out of a term of a total complex is the least upper bound of the
 images of its restrictions to the summands.** -/
 theorem isLUB_imageSubobject_ιTotal_comp {Z : C} {i₁₂ : I₁₂} (W : (K.total c₁₂).X i₁₂ ⟶ Z) :
     IsLUB (Set.range (fun ij : (ComplexShape.π c₁ c₂ c₁₂) ⁻¹' {i₁₂} =>
-        imageSubobject (K.ιTotal c₁₂ ij.1.1 ij.1.2 i₁₂ ij.2 ≫ W)))
+        imageSubobject (K.ιTotal c₁₂ ij.val.1 ij.val.2 i₁₂ ij.property ≫ W)))
       (imageSubobject W) := by
   refine ⟨?_, fun Q hQ => ?_⟩
   · rintro _ ⟨ij, rfl⟩
@@ -83,9 +83,9 @@ the summand `ij₀` contains the image of every other restriction, then it is th
 theorem imageSubobject_eq_of_isGreatest {Z : C} {i₁₂ : I₁₂} (W : (K.total c₁₂).X i₁₂ ⟶ Z)
     (ij₀ : (ComplexShape.π c₁ c₂ c₁₂) ⁻¹' {i₁₂})
     (h : ∀ ij : (ComplexShape.π c₁ c₂ c₁₂) ⁻¹' {i₁₂},
-      imageSubobject (K.ιTotal c₁₂ ij.1.1 ij.1.2 i₁₂ ij.2 ≫ W) ≤
-        imageSubobject (K.ιTotal c₁₂ ij₀.1.1 ij₀.1.2 i₁₂ ij₀.2 ≫ W)) :
-    imageSubobject W = imageSubobject (K.ιTotal c₁₂ ij₀.1.1 ij₀.1.2 i₁₂ ij₀.2 ≫ W) :=
+      imageSubobject (K.ιTotal c₁₂ ij.val.1 ij.val.2 i₁₂ ij.property ≫ W) ≤
+        imageSubobject (K.ιTotal c₁₂ ij₀.val.1 ij₀.val.2 i₁₂ ij₀.property ≫ W)) :
+    imageSubobject W = imageSubobject (K.ιTotal c₁₂ ij₀.val.1 ij₀.val.2 i₁₂ ij₀.property ≫ W) :=
   (isLUB_imageSubobject_ιTotal_comp K W).unique
     (IsGreatest.isLUB ⟨⟨ij₀, rfl⟩, by rintro _ ⟨ij, rfl⟩; exact h ij⟩)
 

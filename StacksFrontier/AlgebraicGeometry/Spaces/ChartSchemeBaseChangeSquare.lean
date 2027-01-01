@@ -92,11 +92,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 site of the algebraic space that chart represents, at the spelling
 `AlgebraicGeometry.Space.chartSchemeEquivalence` is built from. -/
 noncomputable abbrev chartReprEquivalence {Z : AlgebraicSpaces B S hS}
-    (A : SmallEtale B S hS Z.1) :=
+    (A : SmallEtale B S hS Z.obj) :=
   representedSmallEtaleEquivalence B S hS (chartOverObject B S hS Z A)
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
 
 /-- **Base change of the small étale sites of the two chart schemes**, along the morphism of
 schemes underlying the cartesian projection `ψ : V ×_Y X ⟶ V`. -/
@@ -116,36 +116,36 @@ base-changed chart cancelled between them. -/
 noncomputable def chartSchemeBaseChangeInnerIso :
     (chartReprEquivalence B S hS V).functor ⋙
         ((chartReprEquivalence B S hS V).inverse ⋙
-          ((SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor ⋙
+          ((SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor ⋙
             Over.post (smallBaseChange B S hS f hrep))) ≅
       (chartReprEquivalence B S hS V).functor ⋙
         (chartSchemeBaseChange B S hS f hrep V ⋙
           ((chartReprEquivalence B S hS (baseChangeChart B S hS f hrep V)).inverse ⋙
-            (SmallEtale.chartLocalizationEquivalence B S hS X.1
+            (SmallEtale.chartLocalizationEquivalence B S hS X.obj
               (baseChangeChart B S hS f hrep V)).functor)) :=
   (chartReprEquivalence B S hS V).funInvIdAssoc
-      ((SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor ⋙
+      ((SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor ⋙
         Over.post (smallBaseChange B S hS f hrep)) ≪≫
     chartLocalizationBaseChangeIso B S hS f hrep V ≪≫
     (Functor.isoWhiskerLeft (chartReprBaseChange B S hS f hrep V)
       ((chartReprEquivalence B S hS (baseChangeChart B S hS f hrep V)).funInvIdAssoc
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj
           (baseChangeChart B S hS f hrep V)).functor)).symm ≪≫
     (Functor.associator (chartReprBaseChange B S hS f hrep V)
       (chartReprEquivalence B S hS (baseChangeChart B S hS f hrep V)).functor
       ((chartReprEquivalence B S hS (baseChangeChart B S hS f hrep V)).inverse ⋙
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj
           (baseChangeChart B S hS f hrep V)).functor)).symm ≪≫
     Functor.isoWhiskerRight
       (representedSmallEtaleBaseChangeIso B S hS (baseChangeChartHom B S hS f hrep V)
         (chartProjectionRepresentable B S hS f hrep V))
       ((chartReprEquivalence B S hS (baseChangeChart B S hS f hrep V)).inverse ⋙
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj
           (baseChangeChart B S hS f hrep V)).functor) ≪≫
     Functor.associator (chartReprEquivalence B S hS V).functor
       (chartSchemeBaseChange B S hS f hrep V)
       ((chartReprEquivalence B S hS (baseChangeChart B S hS f hrep V)).inverse ⋙
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj
           (baseChangeChart B S hS f hrep V)).functor)
 
 /-- **The localized chart base change is base change of the small étale sites of the two chart
@@ -158,22 +158,22 @@ The chart-scheme identification is spelled as the composite it is defined to be;
 `AlgebraicGeometry.Space.chartSchemeEquivalenceBaseChangeIso` for the named form. -/
 noncomputable def chartSchemeBaseChangeIso :
     (chartReprEquivalence B S hS V).inverse ⋙
-        ((SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor ⋙
+        ((SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor ⋙
           Over.post (smallBaseChange B S hS f hrep)) ≅
       chartSchemeBaseChange B S hS f hrep V ⋙
         ((chartReprEquivalence B S hS (baseChangeChart B S hS f hrep V)).inverse ⋙
-          (SmallEtale.chartLocalizationEquivalence B S hS X.1
+          (SmallEtale.chartLocalizationEquivalence B S hS X.obj
             (baseChangeChart B S hS f hrep V)).functor) :=
   ((chartReprEquivalence B S hS V).invFunIdAssoc
       ((chartReprEquivalence B S hS V).inverse ⋙
-        ((SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor ⋙
+        ((SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor ⋙
           Over.post (smallBaseChange B S hS f hrep)))).symm ≪≫
     Functor.isoWhiskerLeft (chartReprEquivalence B S hS V).inverse
       (chartSchemeBaseChangeInnerIso B S hS f hrep V) ≪≫
     (chartReprEquivalence B S hS V).invFunIdAssoc
       (chartSchemeBaseChange B S hS f hrep V ⋙
         ((chartReprEquivalence B S hS (baseChangeChart B S hS f hrep V)).inverse ⋙
-          (SmallEtale.chartLocalizationEquivalence B S hS X.1
+          (SmallEtale.chartLocalizationEquivalence B S hS X.obj
             (baseChangeChart B S hS f hrep V)).functor))
 
 /-- **The square of `AlgebraicGeometry.Space.chartSchemeBaseChangeIso` with the chart-scheme

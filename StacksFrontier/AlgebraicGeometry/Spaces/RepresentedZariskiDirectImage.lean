@@ -34,6 +34,9 @@ cover `X_0`.
   the comparison `H^q(ε_* I) ⟶ ε_* H^q(I)` is an isomorphism.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -43,7 +46,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] enoughInjectives_modules_ringUniverse
   isGrothendieckAbelian_modules_ringUniverse
@@ -96,17 +98,23 @@ theorem isAffineChart_representedOpensToSmallEtale_obj_representedZariskiDirectI
   hV
 
 /-- The pushforward `ε_*` of `𝒪_X`-modules along `ε` is an additive functor. -/
-instance additive_representedZariskiModulePushforward_representedZariskiDirectImage :
+theorem additive_representedZariskiModulePushforward :
     (representedZariskiModulePushforwardRepresentedZariskiPullbackExact B S hS U).Additive :=
   RingedToposHom.pushforwardModules_additive
     (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedZariskiModulePushforward
+
 /-- The pushforward `ε_*` of `𝒪_X`-modules along `ε` preserves finite limits. -/
-instance preservesFiniteLimits_representedZariskiModulePushforward_representedZariskiDirectImage :
+theorem preservesFiniteLimits_representedZariskiModulePushforward :
     PreservesFiniteLimits
       (representedZariskiModulePushforwardRepresentedZariskiPullbackExact B S hS U) :=
   RingedToposHom.pushforwardModules_preservesFiniteLimits
     (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePushforward
 
 /-- **The cohomology sheaves of `ε_*` of a K-injective complex with quasi-coherent cohomology.**
 For a K-injective complex `I` of `𝒪_X`-modules whose cohomology sheaves are quasi-coherent, the

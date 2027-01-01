@@ -211,13 +211,13 @@ leaves exactly Saltman's construction,
 @[stacks 0A2L]
 theorem brauerClass_pow_eq_one_of_rank (A : Azumaya S) {d : ℕ}
     (hrank : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank (C := Opens S)
-      (J := Opens.grothendieckTopology S) A.1.X (d ^ 2)) :
+      (J := Opens.grothendieckTopology S) A.val.X (d ^ 2)) :
     brauerClass A ^ d = 1 := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · rw [pow_zero]
   obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, (Nat.succ_pred_eq_of_pos hd).symm⟩
   exact brauerClass_pow_eq_one_of_isTrivialClass_natTensorPow A (n + 1)
-    (isTrivialClass_natTensorPow_of_rank A.2 hrank)
+    (isTrivialClass_natTensorPow_of_rank A.property hrank)
 
 end Stacks.EtaleCohomology.BrauerScheme
 

@@ -129,32 +129,32 @@ theorem cechSign_erase_add_cechSign_insert {B : Finset (Fin r)} {j k : Fin r}
 
 /-- Removing an element of `T` from a subset of cardinality `q` gives one of cardinality `p`,
 for `p + 1 = q`. -/
-def idxErase {p q : ℤ} (T : Idx r q) (k : T.1) (hpq : p + 1 = q) : Idx r p :=
-  ⟨T.1.erase k, by
-    have h := T.2
-    have h1 : 1 ≤ T.1.card := Finset.card_pos.mpr ⟨k.1, k.2⟩
-    rw [Finset.card_erase_of_mem k.2]
+def idxErase {p q : ℤ} (T : Idx r q) (k : T.val) (hpq : p + 1 = q) : Idx r p :=
+  ⟨T.val.erase k, by
+    have h := T.property
+    have h1 : 1 ≤ T.val.card := Finset.card_pos.mpr ⟨k.val, k.property⟩
+    rw [Finset.card_erase_of_mem k.property]
     omega⟩
 
 /-- The underlying subset of `idxErase T k hpq` is `T` with `k` removed. -/
 @[simp]
-theorem val_idxErase {p q : ℤ} (T : Idx r q) (k : T.1) (hpq : p + 1 = q) :
-    (idxErase T k hpq).1 = T.1.erase k :=
+theorem val_idxErase {p q : ℤ} (T : Idx r q) (k : T.val) (hpq : p + 1 = q) :
+    (idxErase T k hpq).val = T.val.erase k :=
   rfl
 
 /-- Adjoining an element not in `A` to a subset of cardinality `q` gives one of cardinality `p`,
 for `q + 1 = p`. -/
-def idxInsert {p q : ℤ} (j : Fin r) (A : Idx r q) (hj : j ∉ A.1) (hqp : q + 1 = p) : Idx r p :=
-  ⟨insert j A.1, by
-    have h := A.2
+def idxInsert {p q : ℤ} (j : Fin r) (A : Idx r q) (hj : j ∉ A.val) (hqp : q + 1 = p) : Idx r p :=
+  ⟨insert j A.val, by
+    have h := A.property
     rw [Finset.card_insert_of_notMem hj]
     push_cast
     omega⟩
 
 /-- The underlying subset of `idxInsert j A hj hqp` is `A` with `j` adjoined. -/
 @[simp]
-theorem val_idxInsert {p q : ℤ} (j : Fin r) (A : Idx r q) (hj : j ∉ A.1) (hqp : q + 1 = p) :
-    (idxInsert j A hj hqp).1 = insert j A.1 :=
+theorem val_idxInsert {p q : ℤ} (j : Fin r) (A : Idx r q) (hj : j ∉ A.val) (hqp : q + 1 = p) :
+    (idxInsert j A hj hqp).val = insert j A.val :=
   rfl
 
 /-- Splitting a sum over the elements of `insert a s` into the term at `a` and the sum over the
@@ -163,21 +163,21 @@ theorem sum_attach_insert {M : Type*} [AddCommMonoid M] {a : Fin r} {s : Finset 
     (ha : a ∉ s) (g : {x // x ∈ insert a s} → M) :
     ∑ k ∈ (insert a s).attach, g k =
       g ⟨a, Finset.mem_insert_self a s⟩ +
-        ∑ k ∈ s.attach, g ⟨k.1, Finset.mem_insert_of_mem k.2⟩ := by
+        ∑ k ∈ s.attach, g ⟨k.val, Finset.mem_insert_of_mem k.property⟩ := by
   classical
   have hinj : ∀ x ∈ s.attach, ∀ y ∈ s.attach,
-      (⟨x.1, Finset.mem_insert_of_mem x.2⟩ : {x // x ∈ insert a s}) =
-        ⟨y.1, Finset.mem_insert_of_mem y.2⟩ → x = y :=
+      (⟨x.val, Finset.mem_insert_of_mem x.property⟩ : {x // x ∈ insert a s}) =
+        ⟨y.val, Finset.mem_insert_of_mem y.property⟩ → x = y :=
     fun x _ y _ h ↦
       Subtype.ext (congrArg (fun z : {x // x ∈ insert a s} => (z : Fin r)) h)
   have hnot : (⟨a, Finset.mem_insert_self a s⟩ : {x // x ∈ insert a s}) ∉
       s.attach.image fun x : {x // x ∈ s} ↦
-        (⟨x.1, Finset.mem_insert_of_mem x.2⟩ : {x // x ∈ insert a s}) := by
+        (⟨x.val, Finset.mem_insert_of_mem x.property⟩ : {x // x ∈ insert a s}) := by
     simp only [Finset.mem_image, not_exists, not_and]
     intro x _ hx
     have hxa : (x : Fin r) = a :=
       congrArg (fun z : {x // x ∈ insert a s} => (z : Fin r)) hx
-    exact ha (by rw [← hxa]; exact x.2)
+    exact ha (by rw [← hxa]; exact x.property)
   rw [Finset.attach_insert, Finset.sum_insert hnot, Finset.sum_image hinj]
 
 /-- `sum_attach_insert` for a subset only propositionally of the form `insert a s`. -/
@@ -185,7 +185,7 @@ theorem sum_attach_insert_of_eq {M : Type*} [AddCommMonoid M] {a : Fin r} {s V :
     (hV : V = insert a s) (ha : a ∉ s) (g : {x // x ∈ V} → M) :
     ∑ k ∈ V.attach, g k =
       g ⟨a, hV ▸ Finset.mem_insert_self a s⟩ +
-        ∑ k ∈ s.attach, g ⟨k.1, hV ▸ Finset.mem_insert_of_mem k.2⟩ := by
+        ∑ k ∈ s.attach, g ⟨k.val, hV ▸ Finset.mem_insert_of_mem k.property⟩ := by
   subst hV
   exact sum_attach_insert ha g
 
@@ -204,26 +204,26 @@ theorem map_homOfLE_comp (F : Finset (Fin r) ⥤ 𝒜) {S T W : Finset (Fin r)} 
 omit [Preadditive 𝒜] in
 /-- A projection followed by a transition map depends on the factor only through its index. -/
 theorem pi_comp_map_congr (F : Finset (Fin r) ⥤ 𝒜) {p : ℤ} {A A' : Idx r p} (hAA' : A = A')
-    {W : Finset (Fin r)} (h : A.1 ⊆ W) (h' : A'.1 ⊆ W) :
-    Pi.π (fun S : Idx r p => F.obj S.1) A ≫ F.map (homOfLE h) =
-      Pi.π (fun S : Idx r p => F.obj S.1) A' ≫ F.map (homOfLE h') := by
+    {W : Finset (Fin r)} (h : A.val ⊆ W) (h' : A'.val ⊆ W) :
+    Pi.π (fun S : Idx r p => F.obj S.val) A ≫ F.map (homOfLE h) =
+      Pi.π (fun S : Idx r p => F.obj S.val) A' ≫ F.map (homOfLE h') := by
   subst hAA'; rfl
 
 /-- The alternating differential `term F p ⟶ term F q` for `p + 1 = q`. It is the differential
 `CategoryTheory.AlternatingCech.d` of the complex, written so that the target degree is an
 argument rather than the expression `p + 1`. -/
 def dAux (F : Finset (Fin r) ⥤ 𝒜) {p q : ℤ} (hpq : p + 1 = q) : term F p ⟶ term F q :=
-  Pi.lift fun T : Idx r q => ∑ k ∈ T.1.attach, Cech.cechSign T.1 k.1 •
+  Pi.lift fun T : Idx r q => ∑ k ∈ T.val.attach, Cech.cechSign T.val k.val •
     proj F (idxErase T k hpq) (Finset.erase_subset _ _)
 
 /-- The component of `dAux` at a subset of cardinality `q`, written with the projections and
 transition maps displayed. -/
 theorem dAux_comp_pi (F : Finset (Fin r) ⥤ 𝒜) {p q : ℤ} (hpq : p + 1 = q) (T : Idx r q) :
-    dAux F hpq ≫ Pi.π (fun S : Idx r q => F.obj S.1) T =
-      ∑ k ∈ T.1.attach, Cech.cechSign T.1 k.1 •
-        (Pi.π (fun S : Idx r p => F.obj S.1) (idxErase T k hpq) ≫
-          F.map (homOfLE (Finset.erase_subset (k : Fin r) T.1))) :=
-  Pi.lift_π _ _
+    dAux F hpq ≫ Pi.π (fun S : Idx r q => F.obj S.val) T =
+      ∑ k ∈ T.val.attach, Cech.cechSign T.val k.val •
+        (Pi.π (fun S : Idx r p => F.obj S.val) (idxErase T k hpq) ≫
+          F.map (homOfLE (Finset.erase_subset (k : Fin r) T.val))) :=
+  Pi.lift_comp_π _ _
 
 /-- `dAux` is the differential of the extended alternating Čech complex. -/
 theorem complex_d_eq (F : Finset (Fin r) ⥤ 𝒜) {p q : ℤ} (hpq : p + 1 = q) :
@@ -243,46 +243,46 @@ include hiso
 
 /-- The inverse of a transition map which only adjoins `j`, read on the factor of the
 degree-`p` term indexed by `B`. -/
-def backMap {p q : ℤ} (A : Idx r q) (B : Idx r p) (hAB : A.1 ⊆ B.1)
-    (hBA : B.1 ⊆ insert j A.1) : term F p ⟶ F.obj A.1 :=
+def backMap {p q : ℤ} (A : Idx r q) (B : Idx r p) (hAB : A.val ⊆ B.val)
+    (hBA : B.val ⊆ insert j A.val) : term F p ⟶ F.obj A.val :=
   letI : IsIso (F.map (homOfLE hAB)) := hiso hAB hBA
-  Pi.π (fun S : Idx r p => F.obj S.1) B ≫ inv (F.map (homOfLE hAB))
+  Pi.π (fun S : Idx r p => F.obj S.val) B ≫ inv (F.map (homOfLE hAB))
 
 omit [Preadditive 𝒜] in
 /-- Following `backMap` by the transition map it inverts gives back the projection. -/
-theorem backMap_comp_map {p q : ℤ} (A : Idx r q) (B : Idx r p) (hAB : A.1 ⊆ B.1)
-    (hBA : B.1 ⊆ insert j A.1) :
+theorem backMap_comp_map {p q : ℤ} (A : Idx r q) (B : Idx r p) (hAB : A.val ⊆ B.val)
+    (hBA : B.val ⊆ insert j A.val) :
     backMap F j hiso A B hAB hBA ≫ F.map (homOfLE hAB) =
-      Pi.π (fun S : Idx r p => F.obj S.1) B := by
+      Pi.π (fun S : Idx r p => F.obj S.val) B := by
   have : IsIso (F.map (homOfLE hAB)) := hiso hAB hBA
-  show (Pi.π (fun S : Idx r p => F.obj S.1) B ≫ inv (F.map (homOfLE hAB))) ≫
+  change (Pi.π (fun S : Idx r p => F.obj S.val) B ≫ inv (F.map (homOfLE hAB))) ≫
     F.map (homOfLE hAB) = _
   rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
 
 omit [Preadditive 𝒜] in
 /-- Following `backMap` by a transition map out of `A` gives the projection onto the factor it
 projects from, followed by the transition map out of that factor. -/
-theorem backMap_comp_map_proj {p q : ℤ} (A : Idx r q) (B : Idx r p) (hAB : A.1 ⊆ B.1)
-    (hBA : B.1 ⊆ insert j A.1) {W : Finset (Fin r)} (hAW : A.1 ⊆ W) (hBW : B.1 ⊆ W) :
+theorem backMap_comp_map_proj {p q : ℤ} (A : Idx r q) (B : Idx r p) (hAB : A.val ⊆ B.val)
+    (hBA : B.val ⊆ insert j A.val) {W : Finset (Fin r)} (hAW : A.val ⊆ W) (hBW : B.val ⊆ W) :
     backMap F j hiso A B hAB hBA ≫ F.map (homOfLE hAW) =
-      Pi.π (fun S : Idx r p => F.obj S.1) B ≫ F.map (homOfLE hBW) := by
+      Pi.π (fun S : Idx r p => F.obj S.val) B ≫ F.map (homOfLE hBW) := by
   rw [← map_homOfLE_comp F hAB hBW hAW, ← Category.assoc, backMap_comp_map]
 
 omit [Preadditive 𝒜] in
 /-- `backMap` depends on the factor it projects from only through its index. -/
 theorem backMap_congr {p q : ℤ} (A : Idx r q) {B B' : Idx r p} (hBB' : B = B')
-    (hAB : A.1 ⊆ B.1) (hBA : B.1 ⊆ insert j A.1)
-    (hAB' : A.1 ⊆ B'.1) (hB'A : B'.1 ⊆ insert j A.1) :
+    (hAB : A.val ⊆ B.val) (hBA : B.val ⊆ insert j A.val)
+    (hAB' : A.val ⊆ B'.val) (hB'A : B'.val ⊆ insert j A.val) :
     backMap F j hiso A B hAB hBA = backMap F j hiso A B' hAB' hB'A := by
   subst hBB'; rfl
 
 omit [Preadditive 𝒜] in
 /-- Following `backMap` by two successive transition maps, the first out of `A`. -/
-theorem backMap_comp_map_comp_map {p q : ℤ} (A : Idx r q) (B : Idx r p) (hAB : A.1 ⊆ B.1)
-    (hBA : B.1 ⊆ insert j A.1) {W V : Finset (Fin r)} (hAW : A.1 ⊆ W) (hWV : W ⊆ V)
-    (hBV : B.1 ⊆ V) :
+theorem backMap_comp_map_comp_map {p q : ℤ} (A : Idx r q) (B : Idx r p) (hAB : A.val ⊆ B.val)
+    (hBA : B.val ⊆ insert j A.val) {W V : Finset (Fin r)} (hAW : A.val ⊆ W) (hWV : W ⊆ V)
+    (hBV : B.val ⊆ V) :
     (backMap F j hiso A B hAB hBA ≫ F.map (homOfLE hAW)) ≫ F.map (homOfLE hWV) =
-      Pi.π (fun S : Idx r p => F.obj S.1) B ≫ F.map (homOfLE hBV) := by
+      Pi.π (fun S : Idx r p => F.obj S.val) B ≫ F.map (homOfLE hBV) := by
   rw [Category.assoc, map_homOfLE_comp F hAW hWV (hAW.trans hWV),
     backMap_comp_map_proj F j hiso A B hAB hBA (hAW.trans hWV) hBV]
 
@@ -290,9 +290,9 @@ omit [Preadditive 𝒜] in
 /-- When the factor `backMap` projects from is identified with another index, following
 `backMap` by the transition map it inverts gives the projection at that other index. -/
 theorem backMap_comp_map_of_eq {p q : ℤ} (A : Idx r q) {B B' : Idx r p} (hB'B : B' = B)
-    (hAB' : A.1 ⊆ B'.1) (hB'A : B'.1 ⊆ insert j A.1) (hAB : A.1 ⊆ B.1) :
+    (hAB' : A.val ⊆ B'.val) (hB'A : B'.val ⊆ insert j A.val) (hAB : A.val ⊆ B.val) :
     backMap F j hiso A B' hAB' hB'A ≫ F.map (homOfLE hAB) =
-      Pi.π (fun S : Idx r p => F.obj S.1) B := by
+      Pi.π (fun S : Idx r p => F.obj S.val) B := by
   subst hB'B
   exact backMap_comp_map F j hiso A B' hAB' hB'A
 
@@ -303,42 +303,42 @@ transition map `F_A ⟶ F_{A ∪ {j}}`, with the sign with which `j` enters `A �
 when `j` already lies in `A`. -/
 def hAux {p q : ℤ} (hqp : q + 1 = p) : term F p ⟶ term F q :=
   Pi.lift fun A : Idx r q =>
-    if hA : j ∈ A.1 then 0
-    else Cech.cechSign A.1 j •
-      backMap F j hiso A (idxInsert j A hA hqp) (Finset.subset_insert j A.1)
+    if hA : j ∈ A.val then 0
+    else Cech.cechSign A.val j •
+      backMap F j hiso A (idxInsert j A hA hqp) (Finset.subset_insert j A.val)
         (Finset.Subset.refl _)
 
 /-- The component of the homotopy at a subset containing `j` vanishes. -/
-theorem hAux_comp_pi_of_mem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∈ A.1) :
-    hAux F j hiso hqp ≫ Pi.π (fun S : Idx r q => F.obj S.1) A = 0 := by
-  rw [hAux, Pi.lift_π, dite_eq_left hA]
+theorem hAux_comp_pi_of_mem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∈ A.val) :
+    hAux F j hiso hqp ≫ Pi.π (fun S : Idx r q => F.obj S.val) A = 0 := by
+  rw [hAux, Pi.lift_comp_π, dite_eq_left hA]
 
 /-- The component of the homotopy at a subset not containing `j`. -/
-theorem hAux_comp_pi_of_notMem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.1) :
-    hAux F j hiso hqp ≫ Pi.π (fun S : Idx r q => F.obj S.1) A =
-      Cech.cechSign A.1 j •
-        backMap F j hiso A (idxInsert j A hA hqp) (Finset.subset_insert j A.1)
+theorem hAux_comp_pi_of_notMem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.val) :
+    hAux F j hiso hqp ≫ Pi.π (fun S : Idx r q => F.obj S.val) A =
+      Cech.cechSign A.val j •
+        backMap F j hiso A (idxInsert j A hA hqp) (Finset.subset_insert j A.val)
           (Finset.Subset.refl _) := by
-  rw [hAux, Pi.lift_π, dite_eq_right hA]
+  rw [hAux, Pi.lift_comp_π, dite_eq_right hA]
 
 /-- The component of the homotopy at a subset not containing `j`, read on a factor whose index
 is only propositionally `A ∪ {j}`. -/
-theorem hAux_comp_pi_of_eq {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.1)
-    (B : Idx r p) (hBA' : B.1 = insert j A.1) (hAB : A.1 ⊆ B.1)
-    (hBA : B.1 ⊆ insert j A.1) :
-    hAux F j hiso hqp ≫ Pi.π (fun S : Idx r q => F.obj S.1) A =
-      Cech.cechSign A.1 j • backMap F j hiso A B hAB hBA := by
+theorem hAux_comp_pi_of_eq {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.val)
+    (B : Idx r p) (hBA' : B.val = insert j A.val) (hAB : A.val ⊆ B.val)
+    (hBA : B.val ⊆ insert j A.val) :
+    hAux F j hiso hqp ≫ Pi.π (fun S : Idx r q => F.obj S.val) A =
+      Cech.cechSign A.val j • backMap F j hiso A B hAB hBA := by
   rw [hAux_comp_pi_of_notMem F j hiso hqp A hA,
     backMap_congr F j hiso A (show idxInsert j A hA hqp = B from Subtype.ext hBA'.symm)
-      (Finset.subset_insert j A.1) (Finset.Subset.refl _) hAB hBA]
+      (Finset.subset_insert j A.val) (Finset.Subset.refl _) hAB hBA]
 
 /-- The homotopy followed by the differential, read on the factor indexed by `B`. -/
 private theorem hAux_comp_dAux_comp_pi {p q : ℤ} (hqp : q + 1 = p) (B : Idx r p) :
-    hAux F j hiso hqp ≫ dAux F hqp ≫ Pi.π (fun S : Idx r p => F.obj S.1) B =
-      ∑ k ∈ B.1.attach, Cech.cechSign B.1 k.1 •
+    hAux F j hiso hqp ≫ dAux F hqp ≫ Pi.π (fun S : Idx r p => F.obj S.val) B =
+      ∑ k ∈ B.val.attach, Cech.cechSign B.val k.val •
         ((hAux F j hiso hqp ≫
-            Pi.π (fun S : Idx r q => F.obj S.1) (idxErase B k hqp)) ≫
-          F.map (homOfLE (Finset.erase_subset (k : Fin r) B.1))) := by
+            Pi.π (fun S : Idx r q => F.obj S.val) (idxErase B k hqp)) ≫
+          F.map (homOfLE (Finset.erase_subset (k : Fin r) B.val))) := by
   rw [dAux_comp_pi F hqp B, Preadditive.comp_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Preadditive.comp_zsmul, ← Category.assoc]
@@ -350,53 +350,54 @@ theorem hAux_comp_dAux_add_dAux_comp_hAux {p q s : ℤ} (hqp : q + 1 = p) (hps :
   classical
   refine Pi.hom_ext _ _ fun B ↦ ?_
   rw [Preadditive.add_comp, Category.id_comp, Category.assoc, Category.assoc]
-  by_cases hB : j ∈ B.1
+  by_cases hB : j ∈ B.val
   · -- Only the composite `h` then `d` contributes, and only through the factor `B ∖ {j}`.
-    have hzero : ∀ b ∈ B.1.attach, b ≠ (⟨j, hB⟩ : {x // x ∈ B.1}) →
-        Cech.cechSign B.1 b.1 • ((hAux F j hiso hqp ≫
-            Pi.π (fun S : Idx r q => F.obj S.1) (idxErase B b hqp)) ≫
-          F.map (homOfLE (Finset.erase_subset (b : Fin r) B.1))) = 0 := by
+    have hzero : ∀ b ∈ B.val.attach, b ≠ (⟨j, hB⟩ : {x // x ∈ B.val}) →
+        Cech.cechSign B.val b.val • ((hAux F j hiso hqp ≫
+            Pi.π (fun S : Idx r q => F.obj S.val) (idxErase B b hqp)) ≫
+          F.map (homOfLE (Finset.erase_subset (b : Fin r) B.val))) = 0 := by
       intro b _ hb
-      have hjb : j ∈ (idxErase B b hqp).1 :=
+      have hjb : j ∈ (idxErase B b hqp).val :=
         Finset.mem_erase.mpr ⟨fun h ↦ hb (Subtype.ext h.symm), hB⟩
       rw [hAux_comp_pi_of_mem F j hiso hqp _ hjb, zero_comp, smul_zero]
-    have hA : j ∉ (idxErase B (⟨j, hB⟩ : {x // x ∈ B.1}) hqp).1 := Finset.notMem_erase j B.1
-    have hidx : idxInsert j (idxErase B (⟨j, hB⟩ : {x // x ∈ B.1}) hqp) hA hqp = B :=
+    have hA : j ∉ (idxErase B (⟨j, hB⟩ : {x // x ∈ B.val}) hqp).val := Finset.notMem_erase j B.val
+    have hidx : idxInsert j (idxErase B (⟨j, hB⟩ : {x // x ∈ B.val}) hqp) hA hqp = B :=
       Subtype.ext (by simpa using Finset.insert_erase hB)
-    have key : backMap F j hiso (idxErase B (⟨j, hB⟩ : {x // x ∈ B.1}) hqp)
-          (idxInsert j (idxErase B (⟨j, hB⟩ : {x // x ∈ B.1}) hqp) hA hqp)
+    have key : backMap F j hiso (idxErase B (⟨j, hB⟩ : {x // x ∈ B.val}) hqp)
+          (idxInsert j (idxErase B (⟨j, hB⟩ : {x // x ∈ B.val}) hqp) hA hqp)
           (Finset.subset_insert j _) (Finset.Subset.refl _) ≫
-          F.map (homOfLE (Finset.erase_subset ((⟨j, hB⟩ : {x // x ∈ B.1}) : Fin r) B.1)) =
-        Pi.π (fun S : Idx r p => F.obj S.1) B :=
+          F.map (homOfLE (Finset.erase_subset ((⟨j, hB⟩ : {x // x ∈ B.val}) : Fin r) B.val)) =
+        Pi.π (fun S : Idx r p => F.obj S.val) B :=
       backMap_comp_map_of_eq F j hiso _ hidx _ _ _
     rw [hAux_comp_pi_of_mem F j hiso hps B hB, comp_zero, add_zero,
       hAux_comp_dAux_comp_pi F j hiso hqp B,
-      Finset.sum_eq_single_of_mem (⟨j, hB⟩ : {x // x ∈ B.1}) (Finset.mem_attach _ _) hzero,
+      Finset.sum_eq_single_of_mem (⟨j, hB⟩ : {x // x ∈ B.val}) (Finset.mem_attach _ _) hzero,
       hAux_comp_pi_of_notMem F j hiso hqp _ hA, Preadditive.zsmul_comp, smul_smul, key,
       val_idxErase, Cech.cechSign_erase, cechSign_mul_self, one_smul]
   · -- The two composites are compared after the invertible transition map `F_B ⟶ F_{B ∪ {j}}`.
-    obtain ⟨T, hTB⟩ : ∃ T : Idx r s, T.1 = insert j B.1 := ⟨idxInsert j B hB hps, rfl⟩
-    have hBT : B.1 ⊆ T.1 := hTB ▸ Finset.subset_insert j B.1
-    have hTins : T.1 ⊆ insert j B.1 := hTB ▸ Finset.Subset.refl _
+    obtain ⟨T, hTB⟩ : ∃ T : Idx r s, T.val = insert j B.val := ⟨idxInsert j B hB hps, rfl⟩
+    have hBT : B.val ⊆ T.val := hTB ▸ Finset.subset_insert j B.val
+    have hTins : T.val ⊆ insert j B.val := hTB ▸ Finset.Subset.refl _
     have hisoBT : IsIso (F.map (homOfLE hBT)) := hiso hBT hTins
-    have hjmem : ∀ k : {x // x ∈ B.1}, j ∉ (idxErase B k hqp).1 := fun k h ↦
+    have hjmem : ∀ k : {x // x ∈ B.val}, j ∉ (idxErase B k hqp).val := fun k h ↦
       hB (Finset.mem_of_mem_erase h)
-    have hsub : ∀ k : {x // x ∈ B.1},
-        (idxInsert j (idxErase B k hqp) (hjmem k) hqp).1 ⊆ T.1 :=
+    have hsub : ∀ k : {x // x ∈ B.val},
+        (idxInsert j (idxErase B k hqp) (hjmem k) hqp).val ⊆ T.val :=
       fun k ↦ hTB ▸ Finset.insert_subset_insert _ (Finset.erase_subset _ _)
-    have hsignj : Cech.cechSign T.1 j = Cech.cechSign B.1 j := by
-      rw [hTB]; exact Cech.cechSign_insert j B.1
-    have hsignT : ∀ k : {x // x ∈ B.1},
-        Cech.cechSign T.1 k.1 = Cech.cechSign (insert j B.1) k.1 := fun k ↦ by rw [hTB]
-    have heraseJ : T.1.erase j = B.1 := by rw [hTB]; exact Finset.erase_insert hB
-    have heraseK : ∀ k : {x // x ∈ B.1}, T.1.erase k.1 = insert j (B.1.erase k.1) := fun k ↦ by
+    have hsignj : Cech.cechSign T.val j = Cech.cechSign B.val j := by
+      rw [hTB]; exact Cech.cechSign_insert j B.val
+    have hsignT : ∀ k : {x // x ∈ B.val},
+        Cech.cechSign T.val k.val = Cech.cechSign (insert j B.val) k.val := fun k ↦ by rw [hTB]
+    have heraseJ : T.val.erase j = B.val := by rw [hTB]; exact Finset.erase_insert hB
+    have heraseK : ∀ k : {x // x ∈ B.val}, T.val.erase k.val = insert j (B.val.erase
+        k.val) := fun k ↦ by
       rw [hTB]
-      exact Finset.erase_insert_of_ne (fun h : j = k.1 ↦ hB (h ▸ k.2))
+      exact Finset.erase_insert_of_ne (fun h : j = k.val ↦ hB (h ▸ k.property))
     have hT1 : (hAux F j hiso hqp ≫ dAux F hqp ≫
-          Pi.π (fun S : Idx r p => F.obj S.1) B) ≫ F.map (homOfLE hBT) =
-        ∑ k ∈ B.1.attach,
-          (Cech.cechSign B.1 k.1 * Cech.cechSign (idxErase B k hqp).1 j) •
-            (Pi.π (fun S : Idx r p => F.obj S.1)
+          Pi.π (fun S : Idx r p => F.obj S.val) B) ≫ F.map (homOfLE hBT) =
+        ∑ k ∈ B.val.attach,
+          (Cech.cechSign B.val k.val * Cech.cechSign (idxErase B k hqp).val j) •
+            (Pi.π (fun S : Idx r p => F.obj S.val)
                 (idxInsert j (idxErase B k hqp) (hjmem k) hqp) ≫
               F.map (homOfLE (hsub k))) := by
       rw [hAux_comp_dAux_comp_pi F j hiso hqp B, Preadditive.sum_comp]
@@ -404,16 +405,16 @@ theorem hAux_comp_dAux_add_dAux_comp_hAux {p q s : ℤ} (hqp : q + 1 = p) (hps :
       rw [Preadditive.zsmul_comp, hAux_comp_pi_of_notMem F j hiso hqp _ (hjmem k),
         Preadditive.zsmul_comp, Preadditive.zsmul_comp, smul_smul]
       exact congrArg
-        (fun z => (Cech.cechSign B.1 k.1 * Cech.cechSign (idxErase B k hqp).1 j) • z)
+        (fun z => (Cech.cechSign B.val k.val * Cech.cechSign (idxErase B k hqp).val j) • z)
         (backMap_comp_map_comp_map F j hiso (idxErase B k hqp)
           (idxInsert j (idxErase B k hqp) (hjmem k) hqp) (Finset.subset_insert j _)
           (Finset.Subset.refl _) (Finset.erase_subset _ _) hBT (hsub k))
     have hT2 : (dAux F hps ≫ hAux F j hiso hps ≫
-          Pi.π (fun S : Idx r p => F.obj S.1) B) ≫ F.map (homOfLE hBT) =
-        (Pi.π (fun S : Idx r p => F.obj S.1) B ≫ F.map (homOfLE hBT)) +
-          ∑ k ∈ B.1.attach,
-            (Cech.cechSign B.1 j * Cech.cechSign T.1 k.1) •
-              (Pi.π (fun S : Idx r p => F.obj S.1)
+          Pi.π (fun S : Idx r p => F.obj S.val) B) ≫ F.map (homOfLE hBT) =
+        (Pi.π (fun S : Idx r p => F.obj S.val) B ≫ F.map (homOfLE hBT)) +
+          ∑ k ∈ B.val.attach,
+            (Cech.cechSign B.val j * Cech.cechSign T.val k.val) •
+              (Pi.π (fun S : Idx r p => F.obj S.val)
                   (idxInsert j (idxErase B k hqp) (hjmem k) hqp) ≫
                 F.map (homOfLE (hsub k))) := by
       rw [hAux_comp_pi_of_eq F j hiso hps B hB T hTB hBT hTins,
@@ -423,13 +424,13 @@ theorem hAux_comp_dAux_add_dAux_comp_hAux {p q s : ℤ} (hqp : q + 1 = p) (hps :
       congr 1
       · rw [smul_smul, hsignj, cechSign_mul_self, one_smul]
         exact pi_comp_map_congr F (show idxErase T
-            (⟨j, hTB ▸ Finset.mem_insert_self j B.1⟩ : {x // x ∈ T.1}) hps = B from
+            (⟨j, hTB ▸ Finset.mem_insert_self j B.val⟩ : {x // x ∈ T.val}) hps = B from
           Subtype.ext heraseJ) _ hBT
       · refine Finset.sum_congr rfl fun k _ ↦ ?_
         rw [smul_smul]
-        exact congrArg (fun z => (Cech.cechSign B.1 j * Cech.cechSign T.1 k.1) • z)
+        exact congrArg (fun z => (Cech.cechSign B.val j * Cech.cechSign T.val k.val) • z)
           (pi_comp_map_congr F (show idxErase T
-              (⟨k.1, hTB ▸ Finset.mem_insert_of_mem k.2⟩ : {x // x ∈ T.1}) hps =
+              (⟨k.val, hTB ▸ Finset.mem_insert_of_mem k.property⟩ : {x // x ∈ T.val}) hps =
                 idxInsert j (idxErase B k hqp) (hjmem k) hqp from
             Subtype.ext (heraseK k)) _ (hsub k))
     rw [← cancel_mono (F.map (homOfLE hBT)), Preadditive.add_comp, hT1, hT2,
@@ -437,7 +438,7 @@ theorem hAux_comp_dAux_add_dAux_comp_hAux {p q s : ℤ} (hqp : q + 1 = p) (hps :
         fun _ a b c ↦ by abel,
       ← Finset.sum_add_distrib,
       Finset.sum_eq_zero (fun k _ ↦ by
-        rw [← add_smul, val_idxErase, hsignT k, cechSign_erase_add_cechSign_insert k.2 hB,
+        rw [← add_smul, val_idxErase, hsignT k, cechSign_erase_add_cechSign_insert k.property hB,
           zero_smul]),
       zero_add]
 

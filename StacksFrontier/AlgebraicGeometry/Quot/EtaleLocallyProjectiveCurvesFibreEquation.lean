@@ -110,9 +110,9 @@ theorem exists_isMaximal_mem_nonZeroDivisors_isolated [IsNoetherianRing R] [IsJa
         exact hcon f hfm
       simpa [Set.Finite.coe_toFinset] using h2
     obtain ⟨P, hP, hmP⟩ := (subset_union_prime (f := id) ⊥ ⊥ (fun P hP _ _ =>
-      ((Set.Finite.mem_toFinset _).1 hP).isPrime)).1 hsub
+      (AssociatedPrimes.mem_iff.1 ((Set.Finite.mem_toFinset _).1 hP)).isPrime)).1 hsub
     rw [Set.Finite.mem_toFinset] at hP
-    exact hmAss (hmax.eq_of_le hP.isPrime.ne_top hmP ▸ hP)
+    exact hmAss (hmax.eq_of_le (AssociatedPrimes.mem_iff.1 hP).isPrime.ne_top hmP ▸ hP)
   obtain ⟨f, hfm, hf⟩ := hf
   -- the zero locus of `f` is a finite set of maximal ideals
   have hmaxf : ∀ P : Ideal R, P.IsPrime → f ∈ P → P.IsMaximal := fun P hP hfP =>
@@ -127,7 +127,7 @@ theorem exists_isMaximal_mem_nonZeroDivisors_isolated [IsNoetherianRing R] [IsJa
     intro hle
     obtain ⟨P, hP, hPm⟩ := exists_mem_le_of_sInf_le hZfin.sdiff hle
     exact hP.2 ((hmaxf P hP.1.1 hP.1.2).eq_of_le hmax.ne_top hPm)
-  obtain ⟨g, hgT, hgm⟩ := SetLike.not_le_iff_exists.1 hnle
+  obtain ⟨g, hgT, hgm⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
   refine ⟨m, hmax, hpm, f, hfm, hf, g, hgm, fun P hP hfP hgP => ?_⟩
   by_contra hPm
   exact hgP (Submodule.mem_sInf.1 hgT P ⟨⟨hP, hfP⟩, hPm⟩)

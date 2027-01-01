@@ -167,9 +167,9 @@ theorem tensorBaseChangeUnitIsoGen_inv_eq :
         (Scheme.Modules.pushforward p).map
           (tensorSheafUnitLeftIso X.toRingedSpace ((Scheme.Modules.pullback p).obj F)).hom :=
   tensorChain_contract (Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨W.toRingedSpace.presheaf, W.toRingedSpace.IsSheaf⟩))
-      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩))
     (Scheme.Modules.pushforward p) _ _ _ _ _ _ _ (eqToHom_refl _ _) (eqToHom_refl _ _) _ _
     (tensorBaseChangeUnitIsoGen_inv φ h F)
@@ -186,12 +186,12 @@ theorem tensorSheaf_map_comp_tensorBaseChangeUnitIsoGen_inv :
       (tensorBaseChangeUnitIsoGen φ h F).inv ≫
         (Scheme.Modules.pushforward p).map (reductionMapGen p (β ≫ p) F β rfl) :=
   tensorChain_change (Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨W.toRingedSpace.presheaf, W.toRingedSpace.IsSheaf⟩))
-      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X'.toRingedSpace.presheaf, X'.toRingedSpace.IsSheaf⟩))
     (Scheme.Modules.pushforward p) (Scheme.Modules.pushforward (β ≫ p))
-    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)) _ _ _ _ _ _ _ _ _ _ _
     (tensorBaseChangeUnitIsoGen_inv_eq φ h F)
     (tensorBaseChangeUnitIsoGen_inv_eq (φ ≫ ψ) h' F)
@@ -331,11 +331,11 @@ theorem tensorBaseChangeIsoGen_comp_inv [IsClosedImmersion i]
         (Scheme.Modules.pushforwardComp i p).hom.app
           ((tensorSheafFunctor π ((Scheme.Modules.pullback (i ≫ p)).obj F)).obj M) :=
   tensorChain_thickening (Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨W.toRingedSpace.presheaf, W.toRingedSpace.IsSheaf⟩))
-      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X'.toRingedSpace.presheaf, X'.toRingedSpace.IsSheaf⟩))
-    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)) (Scheme.Modules.pushforward p)
     (Scheme.Modules.pushforward i)
     (Scheme.Modules.pushforward (i ≫ p)) (Scheme.Modules.pushforwardComp i p).hom

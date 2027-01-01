@@ -41,9 +41,19 @@ Stacks 0E4Q, in case (2) because `R(g')_*𝒪_{X'} = Lf^*g_*𝒪_{S'}` has finit
 * [Stacks Project, Tag 0A8A](https://stacks.math.columbia.edu/tag/0A8A)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 /- Instances that come into scope here only through the base versions of imported modules,
 and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
 attribute [-instance] SheafOfModules.hasBinBiprod
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -53,10 +63,6 @@ open Stacks.Cohomology.DerivedPushforward (derivedPushforward)
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -93,10 +99,10 @@ canonical map `RHom_X(M, K) ⊗^L_R R' ⟶ RHom_{X'}(L(g')^*M, L(g')^*K)` is an 
 theorem isIso_globalDerivedHomBaseChangeMap_of_isPerfect
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
+    (hTor : TorIndependent X.property (isAlgebraicSpace_yoneda B S hS U')
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g).hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M)
+    (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) M)
     (hK : QcohDerived B S hS X K) :
     IsIso (globalDerivedHomBaseChangeMap B S hS g f f' g' sq.w M K) := by
   have hH := qcohDerived_smallEtaleDerivedSheafHom X M K (Or.inr ⟨hM, hK⟩)
@@ -106,7 +112,7 @@ theorem isIso_globalDerivedHomBaseChangeMap_of_isPerfect
   refine isIso_derivedPushforward_map_smallEtaleDerivedPullbackSheafHomMap g' hg'qc hg'qs M K hH hK
     (isIso_leftTensorHomDiagonal_of_model X _ M K ?_)
   rw [← RingedSite.derivedTensorHomDiagonal_eq_leftTensorHomDiagonal]
-  exact isIso_derivedTensorHomDiagonal_of_isPerfect B S hS X.1 X.2 _ _ _
+  exact isIso_derivedTensorHomDiagonal_of_isPerfect B S hS X.obj X.property _ _ _
     (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X M hM)
 
 /-- **Stacks 0E4S, case (2).** Let `g : S' ⟶ S` be a morphism of affine schemes, `R = Γ(S, 𝒪)`,
@@ -118,16 +124,17 @@ theorem isIso_globalDerivedHomBaseChangeMap_of_isPerfect
 theorem isIso_globalDerivedHomBaseChangeMap_of_isPseudoCoherent
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
+    (hTor : TorIndependent X.property (isAlgebraicSpace_yoneda B S hS U')
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g).hom)
     (hR' : AlgebraicGeometry.HasFiniteTorDimensionRingHom
       (representedAffineCommRingCatHom B S hS g).hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hM : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) M)
+    (hM : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) M)
     (hK : DerivedCategoryB.derivedCategoryBPlus
           (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) K) :
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O))) K) :
     IsIso (globalDerivedHomBaseChangeMap B S hS g f f' g' sq.w M K) := by
   have hH := qcohDerived_smallEtaleDerivedSheafHom X M K (Or.inl ⟨hM, hK⟩)
   obtain ⟨hg'qc, hg'qs⟩ := isQuasiCompact_isQuasiSeparated_of_isPullback_affine B S hS g f f' g' sq
@@ -136,7 +143,7 @@ theorem isIso_globalDerivedHomBaseChangeMap_of_isPseudoCoherent
   refine isIso_derivedPushforward_map_smallEtaleDerivedPullbackSheafHomMap g' hg'qc hg'qs M K hH
     hK.2 (isIso_leftTensorHomDiagonal_of_model X _ M K ?_)
   rw [← RingedSite.derivedTensorHomDiagonal_eq_leftTensorHomDiagonal]
-  exact isIso_derivedTensorHomDiagonal_of_isPseudoCoherent B S hS X.1 X.2 _ _ _
+  exact isIso_derivedTensorHomDiagonal_of_isPseudoCoherent B S hS X.obj X.property _ _ _
     (isPseudoCoherent_smallEtaleModelDerivedEquivalence_functor_obj B S hS X M hM)
     (isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj B S hS X K hK.1)
     (hasFiniteTorDimension_canonical_smallEtaleModel_derivedPushforward_structureDerived B S hS

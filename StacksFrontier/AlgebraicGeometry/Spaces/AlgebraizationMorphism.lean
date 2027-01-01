@@ -61,12 +61,12 @@ theorem existsUnique_algebraization_of_closedSubspaceTowerAlgebraizes
     (g : ∀ n, fibreSpace V I fX n ⟶ T)
     (hg : ∀ n, g n ≫ t = fibreInclusion V I fX n ≫ q)
     (hc : ∀ n, fibreTransition V I fX (Nat.le_succ n) ≫ g (n + 1) = g n) :
-    ∃! h : {h : X ⟶ T // h ≫ t = q}, ∀ n, fibreInclusion V I fX n ≫ h.1 = g n := by
+    ∃! h : {h : X ⟶ T // h ≫ t = q}, ∀ n, fibreInclusion V I fX n ≫ h.val = g n := by
   obtain ⟨h, hq, hn⟩ :=
     exists_comp_eq_of_closedSubspaceTowerAlgebraizes h08BG hX htsep htlft hg hc
   refine ⟨⟨h, hq⟩, hn, fun h' hh' => Subtype.ext ?_⟩
-  exact eq_of_forall_fibreInclusion_comp_eq V I fX hX t htsep h'.1 h
-    (h'.2.trans hq.symm) fun n => (hh' n).trans (hn n).symm
+  exact eq_of_forall_fibreInclusion_comp_eq V I fX hX t htsep h'.val h
+    (h'.property.trans hq.symm) fun n => (hh' n).trans (hn n).symm
 
 /-- **Stacks 0A4Z in the tower form of `AlgebraicGeometry.Space.ThickeningMapsAlgebraize`, given
 Stacks 08BG.** -/
@@ -96,7 +96,7 @@ theorem isIso_toRange_yoneda_map_adicCompletionQuotientObjHom (V : BigFppfOver B
 def adicQuotientSubspaceIso (V : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
     (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) (n : ℕ) :
-    (adicQuotientSubspace V I n).1.toFunctor ≅
+    (adicQuotientSubspace V I n).val.toFunctor ≅
       yoneda.obj (adicCompletionQuotientObj B S hS V I n) :=
   (@asIso _ _ _ _ (Subfunctor.toRange (yoneda.map (adicCompletionQuotientObjHom B S hS V I n)))
     (isIso_toRange_yoneda_map_adicCompletionQuotientObjHom V I n)).symm
@@ -107,7 +107,7 @@ theorem adicQuotientSubspaceIso_hom_comp (V : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
     (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) (n : ℕ) :
     (adicQuotientSubspaceIso V I n).hom ≫ yoneda.map (adicCompletionQuotientObjHom B S hS V I n) =
-      (adicQuotientSubspace V I n).1.ι := by
+      (adicQuotientSubspace V I n).val.ι := by
   have := isIso_toRange_yoneda_map_adicCompletionQuotientObjHom V I n
   change inv (Subfunctor.toRange (yoneda.map (adicCompletionQuotientObjHom B S hS V I n))) ≫ _ =
     (Subfunctor.range (yoneda.map (adicCompletionQuotientObjHom B S hS V I n))).ι
@@ -117,9 +117,9 @@ theorem adicQuotientSubspaceIso_hom_comp (V : BigFppfOver B S hS)
 theorem isPullback_fibreInclusion {Y : AlgebraicSpaces B S hS} (p : Y ⟶ schemeSpace V)
     (n : ℕ) :
     IsPullback (fibreInclusion V I p n).hom
-      ((adicQuotientSubspace V I n).1.fromPreimage p.hom ≫ (adicQuotientSubspaceIso V I n).hom)
+      ((adicQuotientSubspace V I n).val.fromPreimage p.hom ≫ (adicQuotientSubspaceIso V I n).hom)
       p.hom (yoneda.map (adicCompletionQuotientObjHom B S hS V I n)) := by
-  refine (Subfunctor.isPullback_preimage p.hom (adicQuotientSubspace V I n).1).flip.of_iso
+  refine (Subfunctor.isPullback_preimage p.hom (adicQuotientSubspace V I n).val).flip.of_iso
     (Iso.refl _) (Iso.refl _) (adicQuotientSubspaceIso V I n) (Iso.refl _) ?_ ?_ ?_ ?_
   · simp
   · exact (Category.id_comp _).symm
@@ -129,7 +129,7 @@ theorem isPullback_fibreInclusion {Y : AlgebraicSpaces B S hS} (p : Y ⟶ scheme
 
 /-- The infinitesimal fibre and the fibre product, identified. -/
 def fibreSpaceIsoPullback {Y : AlgebraicSpaces B S hS} (p : Y ⟶ schemeSpace V) (n : ℕ) :
-    (fibreSpace V I p n).1 ≅
+    (fibreSpace V I p n).obj ≅
       pullback p.hom (yoneda.map (adicCompletionQuotientObjHom B S hS V I n)) :=
   (isPullback_fibreInclusion (I := I) p n).isoPullback
 
@@ -147,7 +147,7 @@ theorem isPullback_fibreInclusion_of_hom {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
     (hY : IsAlgebraicSpace B S hS Y) (p : Y ⟶ yoneda.obj V) (n : ℕ) :
     IsPullback (fibreInclusion V I
         (ObjectProperty.homMk p : (⟨Y, hY⟩ : AlgebraicSpaces B S hS) ⟶ schemeSpace V) n).hom
-      ((adicQuotientSubspace V I n).1.fromPreimage p ≫ (adicQuotientSubspaceIso V I n).hom)
+      ((adicQuotientSubspace V I n).val.fromPreimage p ≫ (adicQuotientSubspaceIso V I n).hom)
       p (yoneda.map (adicCompletionQuotientObjHom B S hS V I n)) :=
   isPullback_fibreInclusion _ n
 
@@ -156,7 +156,7 @@ fibre product. -/
 def fibreSpaceIsoPullbackOfHom {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hY : IsAlgebraicSpace B S hS Y) (p : Y ⟶ yoneda.obj V) (n : ℕ) :
     (fibreSpace V I
-        (ObjectProperty.homMk p : (⟨Y, hY⟩ : AlgebraicSpaces B S hS) ⟶ schemeSpace V) n).1 ≅
+        (ObjectProperty.homMk p : (⟨Y, hY⟩ : AlgebraicSpaces B S hS) ⟶ schemeSpace V) n).obj ≅
       pullback p (yoneda.map (adicCompletionQuotientObjHom B S hS V I n)) :=
   (isPullback_fibreInclusion_of_hom (I := I) hY p n).isoPullback
 

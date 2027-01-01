@@ -53,6 +53,11 @@ tensor factor. Combined with `j^{-1}Rj_* = id`, it gives the identification
 * [Stacks Project, Tag 0GL1](https://stacks.math.columbia.edu/tag/0GL1)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

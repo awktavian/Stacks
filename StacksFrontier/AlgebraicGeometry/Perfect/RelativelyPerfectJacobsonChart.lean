@@ -152,10 +152,10 @@ affine opens cover `X`, and over each the sections are a quotient of a polynomia
 public theorem exists_finset_affineOpens_mvPolynomial_surjective_chartHom
     [LocallyOfFiniteType f] [CompactSpace X] :
     ∃ s : Finset X.affineOpens, (⨆ V ∈ s, (V : X.Opens)) = ⊤ ∧
-      ∀ V ∈ s, ∃ (d : ℕ) (ψ : MvPolynomial (Fin d) R →+* Γ(X, V.1)),
-        Function.Surjective ψ ∧ ψ.comp MvPolynomial.C = chartHom f V.1 := by
+      ∀ V ∈ s, ∃ (d : ℕ) (ψ : MvPolynomial (Fin d) R →+* Γ(X, V.val)),
+        Function.Surjective ψ ∧ ψ.comp MvPolynomial.C = chartHom f V.val := by
   obtain ⟨s, hs⟩ := exists_finset_affineOpens_sup_eq_top (X := X) ⊥
-  exact ⟨s, by simpa using hs, fun V _ => exists_mvPolynomial_surjective_chartHom f V.2⟩
+  exact ⟨s, by simpa using hs, fun V _ => exists_mvPolynomial_surjective_chartHom f V.property⟩
 
 /-- **The covering step of Stacks 0DJZ.** Let `R` be a ring and let `f : X ⟶ Spec R` be
 universally closed and locally of finite type. Then finitely many affine opens cover `X`, and over
@@ -184,8 +184,8 @@ sections over each are a quotient of a polynomial algebra over `R` in finitely m
 public theorem exists_finset_affineOpens_mvPolynomial_surjective_chartHom_of_universallyClosed
     [LocallyOfFiniteType f] [UniversallyClosed f] :
     ∃ s : Finset X.affineOpens, (⨆ V ∈ s, (V : X.Opens)) = ⊤ ∧
-      ∀ V ∈ s, ∃ (d : ℕ) (ψ : MvPolynomial (Fin d) R →+* Γ(X, V.1)),
-        Function.Surjective ψ ∧ ψ.comp MvPolynomial.C = chartHom f V.1 := by
+      ∀ V ∈ s, ∃ (d : ℕ) (ψ : MvPolynomial (Fin d) R →+* Γ(X, V.val)),
+        Function.Surjective ψ ∧ ψ.comp MvPolynomial.C = chartHom f V.val := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   exact exists_finset_affineOpens_mvPolynomial_surjective_chartHom f
 

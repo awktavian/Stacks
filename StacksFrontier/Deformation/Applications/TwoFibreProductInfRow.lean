@@ -168,7 +168,7 @@ public theorem map_eq_id_of_inducedInfinitesimalLinearMapOfEq_eq_zero (Φ : F �
     letI := naturalLocalizedTangentModule Q hq
     ∀ t : localizedAutomorphismFunctorTangent P,
       inducedInfinitesimalLinearMapOfEq Φ hw hp hq P Q t = 0 →
-        Φ.map (localizedTangentEquivKernel P t).1.hom.val = 𝟙 _ := by
+        Φ.map (localizedTangentEquivKernel P t).val.asIso.hom.val = 𝟙 _ := by
   subst hw
   let := naturalLocalizedTangentAddCommGroup P hp
   let := naturalLocalizedTangentModule P hp
@@ -177,19 +177,19 @@ public theorem map_eq_id_of_inducedInfinitesimalLinearMapOfEq_eq_zero (Φ : F �
   intro t ht
   have hz : inducedInfinitesimalLinearMap Φ P Q hp hq t = 0 := ht
   have hval : (localizedTangentEquivKernel Q
-      (inducedInfinitesimalLinearMap Φ P Q hp hq t)).1.hom.val = 𝟙 _ := by
+      (inducedInfinitesimalLinearMap Φ P Q hp hq t)).val.asIso.hom.val = 𝟙 _ := by
     rw [hz, localizedTangentEquivKernel_eq_one Q hq]
     rfl
   rw [inducedInfinitesimalLinearMap_apply Φ P Q hp hq t] at hval
   set U := dualNumbersUnder (p := Φ ⋙ q₁) (x := x₀)
   set cp := comparisonPushforward Φ P Q U
   set ci := comparisonPushforwardInv Φ P Q hq.1 U
-  have hcancel : ci ≫ cp = 𝟙 (Φ.obj (P.obj U).1) :=
+  have hcancel : ci ≫ cp = 𝟙 (Φ.obj (P.obj U).val) :=
     comparisonPushforwardInv_comp Φ P Q hq.1 U
-  calc Φ.map (localizedTangentEquivKernel P t).1.hom.val
-      = (ci ≫ cp) ≫ Φ.map (localizedTangentEquivKernel P t).1.hom.val ≫ (ci ≫ cp) := by
+  calc Φ.map (localizedTangentEquivKernel P t).val.asIso.hom.val
+      = (ci ≫ cp) ≫ Φ.map (localizedTangentEquivKernel P t).val.asIso.hom.val ≫ (ci ≫ cp) := by
         rw [hcancel, Category.id_comp, Category.comp_id]
-    _ = ci ≫ (cp ≫ Φ.map (localizedTangentEquivKernel P t).1.hom.val ≫ ci) ≫ cp := by
+    _ = ci ≫ (cp ≫ Φ.map (localizedTangentEquivKernel P t).val.asIso.hom.val ≫ ci) ≫ cp := by
         simp only [Category.assoc]
     _ = ci ≫ cp := by
         rw [hval]
@@ -222,13 +222,13 @@ public theorem injective_prod_inducedInfinitesimalLinearMapOfEq (Φ₁ : F ⥤ G
   intro t ht
   have h1 : inducedInfinitesimalLinearMapOfEq Φ₁ hw₁ hp hq₁ P Q₁ t = 0 := congrArg Prod.fst ht
   have h2 : inducedInfinitesimalLinearMapOfEq Φ₂ hw₂ hp hq₂ P Q₂ t = 0 := congrArg Prod.snd ht
-  have hg : (localizedTangentEquivKernel P t).1.hom.val = 𝟙 _ :=
+  have hg : (localizedTangentEquivKernel P t).val.asIso.hom.val = 𝟙 _ :=
     hjoint _ _
       (map_eq_id_of_inducedInfinitesimalLinearMapOfEq_eq_zero Φ₁ hw₁ hp hq₁ P Q₁ t h1)
       (map_eq_id_of_inducedInfinitesimalLinearMapOfEq_eq_zero Φ₂ hw₂ hp hq₂ P Q₂ t h2)
   apply (localizedTangentEquivKernel P).injective
   rw [localizedTangentEquivKernel_eq_one P hp]
-  exact Subtype.ext (Aut.ext (Subtype.ext hg))
+  exact Subtype.ext (Aut.ext (Iso.ext (Subtype.ext hg)))
 
 end Pair
 
@@ -392,20 +392,20 @@ public theorem inducedInfinitesimalLinearMapOfEq_spec_iso (Φ : F ⥤ G) {x₀ :
     letI := naturalLocalizedTangentModule P hp
     letI := naturalLocalizedTangentAddCommGroup Q hq
     letI := naturalLocalizedTangentModule Q hq
-    ∃ H : (Q.obj (dualNumbersUnder (p := q) (x := Φ.obj x₀))).1 ≅
-        Φ.obj (P.obj (dualNumbersUnder (p := p) (x := x₀))).1,
+    ∃ H : (Q.obj (dualNumbersUnder (p := q) (x := Φ.obj x₀))).val ≅
+        Φ.obj (P.obj (dualNumbersUnder (p := p) (x := x₀))).val,
       q.IsHomLift (𝟙 (dualNumbersUnder (p := q) (x := Φ.obj x₀)).right) H.hom ∧
         Q.inclusion (dualNumbersUnder (p := q) (x := Φ.obj x₀)) ≫ H.hom =
           Φ.map (P.inclusion (dualNumbersUnder (p := p) (x := x₀))) ∧
         ∀ a, (localizedTangentEquivKernel Q
-            (inducedInfinitesimalLinearMapOfEq Φ hw hp hq P Q a)).1.hom.val ≫ H.hom =
-          H.hom ≫ Φ.map (localizedTangentEquivKernel P a).1.hom.val := by
+            (inducedInfinitesimalLinearMapOfEq Φ hw hp hq P Q a)).val.asIso.hom.val ≫ H.hom =
+          H.hom ≫ Φ.map (localizedTangentEquivKernel P a).val.asIso.hom.val := by
   subst hw
   have hconj : ∀ a, (localizedTangentEquivKernel Q
-      (inducedInfinitesimalLinearMap Φ P Q hp hq a)).1.hom.val ≫
+      (inducedInfinitesimalLinearMap Φ P Q hp hq a)).val.asIso.hom.val ≫
         comparisonPushforward Φ P Q (dualNumbersUnder (p := Φ ⋙ q) (x := x₀)) =
       comparisonPushforward Φ P Q (dualNumbersUnder (p := Φ ⋙ q) (x := x₀)) ≫
-        Φ.map (localizedTangentEquivKernel P a).1.hom.val := by
+        Φ.map (localizedTangentEquivKernel P a).val.asIso.hom.val := by
     intro a
     rw [inducedInfinitesimalLinearMap_apply Φ P Q hp hq a, Category.assoc, Category.assoc,
       comparisonPushforwardInv_comp, Category.comp_id]
@@ -456,23 +456,23 @@ public theorem canonicalLocalizedTangentAutomorphismLinearEquiv_spec (hp : Satis
     letI := naturalLocalizedTangentModule P hp
     letI := naturalLocalizedTangentAddCommGroup Q hp
     letI := naturalLocalizedTangentModule Q hp
-    ∃ (H₀ : (P.obj (specialFibreUnder.{u, v, w, u₁, v₁} (p := p) (x := x))).1 ≅
-          (Q.obj (specialFibreUnder.{u, v, w, u₁, v₁} (p := p) (x := x₀))).1)
-        (Hε : (P.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x))).1 ≅
-          (Q.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x₀))).1),
+    ∃ (H₀ : (P.obj (specialFibreUnder.{u, v, w, u₁, v₁} (p := p) (x := x))).val ≅
+          (Q.obj (specialFibreUnder.{u, v, w, u₁, v₁} (p := p) (x := x₀))).val)
+        (Hε : (P.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x))).val ≅
+          (Q.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x₀))).val),
       (P.inclusion (specialFibreUnder.{u, v, w, u₁, v₁} (p := p) (x := x)) ≫ H₀.hom =
           j ≫ Q.inclusion (specialFibreUnder.{u, v, w, u₁, v₁} (p := p) (x := x₀))) ∧
         (P.inclusion (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x)) ≫ Hε.hom =
           j ≫ Q.inclusion (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x₀))) ∧
         (∀ t : (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x)).right,
-          (eqToHom (P.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x))).2.symm ≫
+          (eqToHom (P.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x))).property.symm ≫
             p.map Hε.hom ≫
               eqToHom (Q.obj
-                (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x₀))).2).hom t = t) ∧
-        (∀ a, (localizedTangentEquivKernel P a).1.hom.val ≫ Hε.hom =
+                (dualNumbersUnder.{u, v, w, u₁, v₁} (p := p) (x := x₀))).property).hom t = t) ∧
+        (∀ a, (localizedTangentEquivKernel P a).val.asIso.hom.val ≫ Hε.hom =
           Hε.hom ≫ (localizedTangentEquivKernel Q
             (canonicalLocalizedTangentAutomorphismLinearEquiv.{u, v, w, u₁, v₁}
-              hp j hbase P Q a)).1.hom.val) :=
+              hp j hbase P Q a)).val.asIso.hom.val) :=
   (Classical.choose_spec
     (existsUnique_localizedTangentAutomorphismLinearEquiv.{u, v, w, u₁, v₁} hp j hbase P Q)).1
 
@@ -528,11 +528,11 @@ public theorem pushforwardIso_eq_comparison_comp
     (PF : ChosenPushforwardsAt pF (f.obj w₀.x)) (PF' : ChosenPushforwardsAt pF (g.obj w₀.y))
     {Uh : Under ((f ⋙ pF).obj w₀.x)} {Ug : Under ((g ⋙ pF).obj w₀.y)}
     {Uw : Under ((TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g).obj w₀)}
-    (H₁ : (QH.obj Uh).1 ≅ (PW.obj Uw).1.x)
-    (H₂ : (QG.obj Ug).1 ≅ (PW.obj Uw).1.y)
-    (H₃ : (PF.obj Uh).1 ≅ f.obj (QH.obj Uh).1)
-    (H₄ : (PF'.obj Ug).1 ≅ g.obj (QG.obj Ug).1)
-    (Hε : (PF'.obj Ug).1 ≅ (PF.obj Uh).1)
+    (H₁ : (QH.obj Uh).val ≅ (PW.obj Uw).val.x)
+    (H₂ : (QG.obj Ug).val ≅ (PW.obj Uw).val.y)
+    (H₃ : (PF.obj Uh).val ≅ f.obj (QH.obj Uh).val)
+    (H₄ : (PF'.obj Ug).val ≅ g.obj (QG.obj Ug).val)
+    (Hε : (PF'.obj Ug).val ≅ (PF.obj Uh).val)
     (hH₁ : QH.inclusion Uh ≫ H₁.hom = (PW.inclusion Uw).a)
     (hH₂ : QG.inclusion Ug ≫ H₂.hom = (PW.inclusion Uw).b)
     (hH₃ : PF.inclusion Uh ≫ H₃.hom = f.map (QH.inclusion Uh))
@@ -543,7 +543,7 @@ public theorem pushforwardIso_eq_comparison_comp
     (hl₃ : pF.IsHomLift (𝟙 Uh.right) H₃.hom)
     (hl₄ : pF.IsHomLift (𝟙 Ug.right) H₄.hom)
     (hlε : pF.IsHomLift (𝟙 Uh.right) Hε.inv) :
-    H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).1.iso.hom = Hε.inv ≫ H₄.hom ≫ g.map H₂.hom := by
+    H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).val.iso.hom = Hε.inv ≫ H₄.hom ≫ g.map H₂.hom := by
   let _ := PF.inclusion_cocartesian Uh
   let _ := hl₃
   let _ := hlε
@@ -552,12 +552,12 @@ public theorem pushforwardIso_eq_comparison_comp
     isHomLift_map_of_comp f (𝟙 Uh.right) H₁.hom hl₁
   let _ : pF.IsHomLift (𝟙 Ug.right) (g.map H₂.hom) :=
     isHomLift_map_of_comp g (𝟙 Ug.right) H₂.hom hl₂
-  let _ : pF.IsHomLift (𝟙 (PW.obj Uw).1.base) (PW.obj Uw).1.iso.hom := (PW.obj Uw).1.vertical
-  let _ : pF.IsHomLift (𝟙 Uh.right) (f.map H₁.hom ≫ (PW.obj Uw).1.iso.hom) :=
+  let _ : pF.IsHomLift (𝟙 (PW.obj Uw).val.base) (PW.obj Uw).val.iso.hom := (PW.obj Uw).val.vertical
+  let _ : pF.IsHomLift (𝟙 Uh.right) (f.map H₁.hom ≫ (PW.obj Uw).val.iso.hom) :=
     IsHomLift.comp_lift_id_right' pF (𝟙 Uh.right) (f.map H₁.hom)
-      (PW.obj Uw).1.base (PW.obj Uw).1.iso.hom
+      (PW.obj Uw).val.base (PW.obj Uw).val.iso.hom
   let _ : pF.IsHomLift (𝟙 Uh.right)
-      (H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).1.iso.hom) := inferInstance
+      (H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).val.iso.hom) := inferInstance
   let _ : pF.IsHomLift (𝟙 Ug.right) (H₄.hom ≫ g.map H₂.hom) := inferInstance
   let _ : pF.IsHomLift (𝟙 Uh.right) (Hε.inv ≫ H₄.hom ≫ g.map H₂.hom) :=
     IsHomLift.comp_lift_id_right' pF (𝟙 Uh.right) Hε.inv Ug.right
@@ -570,10 +570,10 @@ public theorem pushforwardIso_eq_comparison_comp
       _ = w₀.iso.hom ≫ PF'.inclusion Ug := by
           rw [Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   refine Functor.IsStronglyCocartesian.ext pF Uh.hom (PF.inclusion Uh) (𝟙 Uh.right) ?_
-  calc PF.inclusion Uh ≫ H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).1.iso.hom
-      = (PF.inclusion Uh ≫ H₃.hom) ≫ f.map H₁.hom ≫ (PW.obj Uw).1.iso.hom := by
+  calc PF.inclusion Uh ≫ H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).val.iso.hom
+      = (PF.inclusion Uh ≫ H₃.hom) ≫ f.map H₁.hom ≫ (PW.obj Uw).val.iso.hom := by
         rw [Category.assoc]
-    _ = f.map (QH.inclusion Uh ≫ H₁.hom) ≫ (PW.obj Uw).1.iso.hom := by
+    _ = f.map (QH.inclusion Uh ≫ H₁.hom) ≫ (PW.obj Uw).val.iso.hom := by
         rw [hH₃, f.map_comp, Category.assoc]
     _ = w₀.iso.hom ≫ g.map (PW.inclusion Uw).b := by
         rw [hH₁]
@@ -601,14 +601,14 @@ variable {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
   {PF : ChosenPushforwardsAt pF (f.obj w₀.x)} {PF' : ChosenPushforwardsAt pF (g.obj w₀.y)}
   {Uh : Under ((f ⋙ pF).obj w₀.x)} {Ug : Under ((g ⋙ pF).obj w₀.y)}
   {Uw : Under ((TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g).obj w₀)}
-  {H₁ : (QH.obj Uh).1 ≅ (PW.obj Uw).1.x} {H₂ : (QG.obj Ug).1 ≅ (PW.obj Uw).1.y}
-  {H₃ : (PF.obj Uh).1 ≅ f.obj (QH.obj Uh).1} {H₄ : (PF'.obj Ug).1 ≅ g.obj (QG.obj Ug).1}
-  {Hε : (PF'.obj Ug).1 ≅ (PF.obj Uh).1}
+  {H₁ : (QH.obj Uh).val ≅ (PW.obj Uw).val.x} {H₂ : (QG.obj Ug).val ≅ (PW.obj Uw).val.y}
+  {H₃ : (PF.obj Uh).val ≅ f.obj (QH.obj Uh).val} {H₄ : (PF'.obj Ug).val ≅ g.obj (QG.obj Ug).val}
+  {Hε : (PF'.obj Ug).val ≅ (PF.obj Uh).val}
 
 /-- The comparison `Hε` of Tag 06JV (2) intertwines an infinitesimal automorphism at `g(z₀)`
 with its image at `f(y₀)`, read in the other direction. -/
-public theorem inv_comp_eq_of_conjugation {D : (PF'.obj Ug).1 ⟶ (PF'.obj Ug).1}
-    {A : (PF.obj Uh).1 ⟶ (PF.obj Uh).1} (hε : D ≫ Hε.hom = Hε.hom ≫ A) :
+public theorem inv_comp_eq_of_conjugation {D : (PF'.obj Ug).val ⟶ (PF'.obj Ug).val}
+    {A : (PF.obj Uh).val ⟶ (PF.obj Uh).val} (hε : D ≫ Hε.hom = Hε.hom ≫ A) :
     Hε.inv ≫ D = A ≫ Hε.inv := by
   calc Hε.inv ≫ D = Hε.inv ≫ (D ≫ Hε.hom) ≫ Hε.inv := by
         rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
@@ -623,18 +623,18 @@ pushforward of `w₀` intertwines `a` with `b`, and
 `Deformation.pushforwardIso_eq_comparison_comp` identifies the two chains of comparisons with
 it. -/
 public theorem eq_of_conjugation
-    (hkey : H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).1.iso.hom =
+    (hkey : H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).val.iso.hom =
       Hε.inv ≫ H₄.hom ≫ g.map H₂.hom)
-    {A₁ A₂ : (PF.obj Uh).1 ⟶ (PF.obj Uh).1} {D : (PF'.obj Ug).1 ⟶ (PF'.obj Ug).1}
-    {β : (QH.obj Uh).1 ⟶ (QH.obj Uh).1} {γ : (QG.obj Ug).1 ⟶ (QG.obj Ug).1}
-    {a : (PW.obj Uw).1.x ⟶ (PW.obj Uw).1.x} {b : (PW.obj Uw).1.y ⟶ (PW.obj Uw).1.y}
-    (hab : f.map a ≫ (PW.obj Uw).1.iso.hom = (PW.obj Uw).1.iso.hom ≫ g.map b)
+    {A₁ A₂ : (PF.obj Uh).val ⟶ (PF.obj Uh).val} {D : (PF'.obj Ug).val ⟶ (PF'.obj Ug).val}
+    {β : (QH.obj Uh).val ⟶ (QH.obj Uh).val} {γ : (QG.obj Ug).val ⟶ (QG.obj Ug).val}
+    {a : (PW.obj Uw).val.x ⟶ (PW.obj Uw).val.x} {b : (PW.obj Uw).val.y ⟶ (PW.obj Uw).val.y}
+    (hab : f.map a ≫ (PW.obj Uw).val.iso.hom = (PW.obj Uw).val.iso.hom ≫ g.map b)
     (h₃ : A₁ ≫ H₃.hom = H₃.hom ≫ f.map β) (h₁ : β ≫ H₁.hom = H₁.hom ≫ a)
     (h₄ : D ≫ H₄.hom = H₄.hom ≫ g.map γ) (h₂ : γ ≫ H₂.hom = H₂.hom ≫ b)
     (hε : D ≫ Hε.hom = Hε.hom ≫ A₂) :
     A₁ = A₂ := by
   refine (Iso.cancel_iso_hom_right A₁ A₂ (Hε.symm ≪≫ H₄ ≪≫ g.mapIso H₂)).mp ?_
-  show A₁ ≫ Hε.inv ≫ H₄.hom ≫ g.map H₂.hom = A₂ ≫ Hε.inv ≫ H₄.hom ≫ g.map H₂.hom
+  change A₁ ≫ Hε.inv ≫ H₄.hom ≫ g.map H₂.hom = A₂ ≫ Hε.inv ≫ H₄.hom ≫ g.map H₂.hom
   rw [← hkey, reassoc_of% h₃, ← Functor.map_comp_assoc, h₁, Functor.map_comp_assoc, hab,
     reassoc_of% hkey, ← g.map_comp, ← h₂, g.map_comp, ← reassoc_of% h₄,
     reassoc_of% inv_comp_eq_of_conjugation hε, hkey]
@@ -644,18 +644,18 @@ If the images of `β` at `f(y₀)` and of `γ` at `g(z₀)` agree, then the tran
 to the chosen pushforward of `w₀` satisfy the comparison-square condition of a self-arrow of
 the `2`-fibre product. -/
 public theorem square_of_conjugation
-    (hkey : H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).1.iso.hom =
+    (hkey : H₃.hom ≫ f.map H₁.hom ≫ (PW.obj Uw).val.iso.hom =
       Hε.inv ≫ H₄.hom ≫ g.map H₂.hom)
-    {A₁ A₂ : (PF.obj Uh).1 ⟶ (PF.obj Uh).1} {D : (PF'.obj Ug).1 ⟶ (PF'.obj Ug).1}
-    {β : (QH.obj Uh).1 ⟶ (QH.obj Uh).1} {γ : (QG.obj Ug).1 ⟶ (QG.obj Ug).1}
+    {A₁ A₂ : (PF.obj Uh).val ⟶ (PF.obj Uh).val} {D : (PF'.obj Ug).val ⟶ (PF'.obj Ug).val}
+    {β : (QH.obj Uh).val ⟶ (QH.obj Uh).val} {γ : (QG.obj Ug).val ⟶ (QG.obj Ug).val}
     (h₃ : A₁ ≫ H₃.hom = H₃.hom ≫ f.map β)
     (h₄ : D ≫ H₄.hom = H₄.hom ≫ g.map γ)
     (hε : D ≫ Hε.hom = Hε.hom ≫ A₂) (hA : A₁ = A₂) :
-    f.map (H₁.inv ≫ β ≫ H₁.hom) ≫ (PW.obj Uw).1.iso.hom =
-      (PW.obj Uw).1.iso.hom ≫ g.map (H₂.inv ≫ γ ≫ H₂.hom) := by
+    f.map (H₁.inv ≫ β ≫ H₁.hom) ≫ (PW.obj Uw).val.iso.hom =
+      (PW.obj Uw).val.iso.hom ≫ g.map (H₂.inv ≫ γ ≫ H₂.hom) := by
   refine (Iso.cancel_iso_hom_left (H₃ ≪≫ f.mapIso H₁) _ _).mp ?_
-  show (H₃.hom ≫ f.map H₁.hom) ≫ f.map (H₁.inv ≫ β ≫ H₁.hom) ≫ (PW.obj Uw).1.iso.hom =
-    (H₃.hom ≫ f.map H₁.hom) ≫ (PW.obj Uw).1.iso.hom ≫ g.map (H₂.inv ≫ γ ≫ H₂.hom)
+  change (H₃.hom ≫ f.map H₁.hom) ≫ f.map (H₁.inv ≫ β ≫ H₁.hom) ≫ (PW.obj Uw).val.iso.hom =
+    (H₃.hom ≫ f.map H₁.hom) ≫ (PW.obj Uw).val.iso.hom ≫ g.map (H₂.inv ≫ γ ≫ H₂.hom)
   simp only [Category.assoc]
   rw [← Functor.map_comp_assoc, Iso.hom_inv_id_assoc, Functor.map_comp_assoc,
     ← reassoc_of% h₃, hkey, hA, reassoc_of% hkey, ← g.map_comp, Iso.hom_inv_id_assoc,
@@ -688,7 +688,7 @@ public theorem exact_prod_coprod_neg_comp
     obtain ⟨m, h1, h2⟩ := hlift b.1 b.2 (add_neg_eq_zero.mp hb')
     exact ⟨m, Prod.ext h1 h2⟩
   · rintro ⟨m, rfl⟩
-    show s (u m) + -(t (r (v m))) = 0
+    change s (u m) + -(t (r (v m))) = 0
     rw [hcomp m, add_neg_cancel]
 
 /-- Conjugating a vertical self-arrow by a vertical isomorphism gives a vertical arrow. -/
@@ -796,8 +796,8 @@ public theorem exact_infProjPair_infLegDiff
   have hlεhom : pF.IsHomLift
       (𝟙 (dualNumbersUnder.{u, v, w, u₁, v₁} (p := f ⋙ pF) (x := w₀.x)).right) Hε.hom :=
     isHomLift_id_of_map_apply_heq.{u, v, w} Hε.hom
-      (PF'.obj (dualNumbersUnder.{u, v, w, u₂, v₂} (p := g ⋙ pF) (x := w₀.y))).2
-      (PF.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := f ⋙ pF) (x := w₀.x))).2
+      (PF'.obj (dualNumbersUnder.{u, v, w, u₂, v₂} (p := g ⋙ pF) (x := w₀.y))).property
+      (PF.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := f ⋙ pF) (x := w₀.x))).property
       (dualNumbersUnder_right_eq.{u, v, w} (w₀.hy.trans w₀.hx.symm))
       (fun t => heq_of_eq (hcarr t))
   have hlε : pF.IsHomLift
@@ -845,57 +845,61 @@ public theorem exact_infProjPair_infLegDiff
         (secondLegBased.{u, v, w} pF g).w hG.satisfiesRS hF.satisfiesRS QG PF') ?_ ?_
   · -- the two legs agree on the image of an infinitesimal automorphism of `𝒲`
     intro m
-    refine (localizedTangentEquivKernel PF).injective (Subtype.ext (Aut.ext (Subtype.ext ?_)))
+    refine (localizedTangentEquivKernel PF).injective
+      (Subtype.ext (Aut.ext (Iso.ext (Subtype.ext ?_))))
     exact eq_of_conjugation hkey
-      ((localizedTangentEquivKernel PW m).1.hom.val).w (hc₃ _) (hc₁ m) (hc₄ _) (hc₂ m) (hcε _)
+      ((localizedTangentEquivKernel PW m).val.asIso.hom.val).w (hc₃ _) (hc₁ m) (hc₄ _) (hc₂
+          m) (hcε _)
   · -- a pair with equal images is the image of an infinitesimal automorphism of `𝒲`
     intro x y hxy
     have hA : ((localizedTangentEquivKernel PF)
           ((inducedInfinitesimalLinearMapOfEq.{u, v, w, u₁, v₁, u₃, v₃}
             (firstLegBased.{u, v, w} pF f).toFunctor (firstLegBased.{u, v, w} pF f).w
-            hH.satisfiesRS hF.satisfiesRS QH PF) x)).1.hom.val =
+            hH.satisfiesRS hF.satisfiesRS QH PF) x)).val.asIso.hom.val =
         ((localizedTangentEquivKernel PF)
           ((canonicalLocalizedTangentAutomorphismLinearEquiv.{u, v, w, u₃, v₃} hF.satisfiesRS
             w₀.iso.inv hw₀ PF' PF)
             ((inducedInfinitesimalLinearMapOfEq.{u, v, w, u₂, v₂, u₃, v₃}
               (secondLegBased.{u, v, w} pF g).toFunctor (secondLegBased.{u, v, w} pF g).w
-              hG.satisfiesRS hF.satisfiesRS QG PF') y))).1.hom.val :=
-      congrArg (fun z => ((localizedTangentEquivKernel PF) z).1.hom.val) hxy
+              hG.satisfiesRS hF.satisfiesRS QG PF') y))).val.asIso.hom.val :=
+      congrArg (fun z => ((localizedTangentEquivKernel PF) z).val.asIso.hom.val) hxy
     have hsq := square_of_conjugation hkey (hc₃ x) (hc₄ y) (hcε _) hA
     have hvβ : (f ⋙ pF).IsHomLift (𝟙 (dualNumbersUnder
       (p := TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g) (x := w₀)).right)
-        (H₁.inv ≫ (localizedTangentEquivKernel QH x).1.hom.val ≫ H₁.hom) := by
+        (H₁.inv ≫ (localizedTangentEquivKernel QH x).val.asIso.hom.val ≫ H₁.hom) := by
       rw [← hUhw]
-      exact isHomLift_id_inv_comp_comp _ H₁ _ hl₁ (localizedTangentEquivKernel QH x).1.hom.2
+      exact isHomLift_id_inv_comp_comp _ H₁ _ hl₁ (localizedTangentEquivKernel QH
+          x).val.asIso.hom.property
     have hvγ : (g ⋙ pF).IsHomLift (𝟙 (dualNumbersUnder
       (p := TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g) (x := w₀)).right)
-        (H₂.inv ≫ (localizedTangentEquivKernel QG y).1.hom.val ≫ H₂.hom) := by
+        (H₂.inv ≫ (localizedTangentEquivKernel QG y).val.asIso.hom.val ≫ H₂.hom) := by
       rw [← hUgw]
-      exact isHomLift_id_inv_comp_comp _ H₂ _ hl₂ (localizedTangentEquivKernel QG y).1.hom.2
+      exact isHomLift_id_inv_comp_comp _ H₂ _ hl₂ (localizedTangentEquivKernel QG
+          y).val.asIso.hom.property
     have hvτ : (TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g).IsHomLift
         (𝟙 (dualNumbersUnder
       (p := TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g) (x := w₀)).right)
         (TwoFibreProductOver.isoMkVertical
           (P := (PW.obj (dualNumbersUnder
             (p := TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g)
-            (x := w₀))).1)
+            (x := w₀))).val)
           (Q := (PW.obj (dualNumbersUnder
             (p := TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g)
-            (x := w₀))).1)
+            (x := w₀))).val)
           (U := (dualNumbersUnder
       (p := TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g) (x := w₀)).right)
           (H₁.symm ≪≫ Functor.Fiber.fiberInclusion.mapIso
-            (localizedTangentEquivKernel QH x).1 ≪≫ H₁)
+            (localizedTangentEquivKernel QH x).val.asIso ≪≫ H₁)
           (H₂.symm ≪≫ Functor.Fiber.fiberInclusion.mapIso
-            (localizedTangentEquivKernel QG y).1 ≪≫ H₂) hvβ hvγ hsq).hom :=
+            (localizedTangentEquivKernel QG y).val.asIso ≪≫ H₂) hvβ hvγ hsq).hom :=
       TwoFibreProductOver.structureFunctor_isHomLift _ _ hvβ
     obtain ⟨τ, hτa, hτb⟩ : ∃ τ : Aut (PW.obj (dualNumbersUnder
       (p := TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g) (x := w₀))),
-        (productFst.{u, v, w} pF f g).toFunctor.map τ.hom.val =
-            H₁.inv ≫ (localizedTangentEquivKernel QH x).1.hom.val ≫ H₁.hom ∧
-          (productSnd.{u, v, w} pF f g).toFunctor.map τ.hom.val =
-            H₂.inv ≫ (localizedTangentEquivKernel QG y).1.hom.val ≫ H₂.hom :=
-      ⟨fiberIsoOfVertical
+        (productFst.{u, v, w} pF f g).toFunctor.map τ.asIso.hom.val =
+            H₁.inv ≫ (localizedTangentEquivKernel QH x).val.asIso.hom.val ≫ H₁.hom ∧
+          (productSnd.{u, v, w} pF f g).toFunctor.map τ.asIso.hom.val =
+            H₂.inv ≫ (localizedTangentEquivKernel QG y).val.asIso.hom.val ≫ H₂.hom :=
+      ⟨Aut.of <| fiberIsoOfVertical
         (PW.obj (dualNumbersUnder
           (p := TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g) (x := w₀)))
         (PW.obj (dualNumbersUnder
@@ -913,14 +917,14 @@ public theorem exact_infProjPair_infLegDiff
     obtain ⟨t, ht⟩ : ∃ t, (localizedTangentEquivKernel PW) t = ⟨τ, hmem⟩ :=
       ⟨_, Equiv.apply_symm_apply _ _⟩
     refine ⟨t, ?_, ?_⟩
-    · exact (localizedTangentEquivKernel QH).injective (Subtype.ext (Aut.ext (Subtype.ext
+    · exact (localizedTangentEquivKernel QH).injective (Subtype.ext (Aut.ext (Iso.ext (Subtype.ext
         (eq_of_comp_hom_eq_of_eq_conj H₁ (hc₁ t)
-          ((congrArg (fun z => (productFst.{u, v, w} pF f g).toFunctor.map z.1.hom.val)
-            ht).trans hτa)))))
-    · exact (localizedTangentEquivKernel QG).injective (Subtype.ext (Aut.ext (Subtype.ext
+          ((congrArg (fun z => (productFst.{u, v, w} pF f g).toFunctor.map z.val.asIso.hom.val)
+            ht).trans hτa))))))
+    · exact (localizedTangentEquivKernel QG).injective (Subtype.ext (Aut.ext (Iso.ext (Subtype.ext
         (eq_of_comp_hom_eq_of_eq_conj H₂ (hc₂ t)
-          ((congrArg (fun z => (productSnd.{u, v, w} pF f g).toFunctor.map z.1.hom.val)
-            ht).trans hτb)))))
+          ((congrArg (fun z => (productSnd.{u, v, w} pF f g).toFunctor.map z.val.asIso.hom.val)
+            ht).trans hτb))))))
 
 end InfExact
 

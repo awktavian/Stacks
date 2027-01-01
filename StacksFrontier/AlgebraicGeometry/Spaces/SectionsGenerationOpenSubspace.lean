@@ -15,8 +15,13 @@ Let `X` be an algebraic space over a scheme `S` of a big fppf site, `M` a quasi-
 `𝒪_X`-module and `s₀, …, sᵣ` global sections of `M`.  At a scheme point `t : h_T ⟶ X` the module
 and its sections are read on `T` (`AlgebraicGeometry.Space.pointModule`,
 `AlgebraicGeometry.Space.pointGlobalSection`).  This file shows that the scheme points at which the
-read sections do not vanish simultaneously form an open subspace of `X`: the locus `X_s ⊆ X` of
-the source (Stacks 0D2Y, read at the scheme points of `X`).
+read sections do not vanish simultaneously form an open subspace of `X`, the union of the
+nonvanishing loci of Stacks 01CY read at the scheme points of `X`.  This is not the open `U(ψ)`
+of Stacks 0D2Y, which is attached to a homomorphism of graded algebras into the powers of an
+invertible module
+(`AlgebraicGeometry.Space.RelativeProjSituation.InvertibleTwistingRestriction.locus`); for
+`M` invertible it is the special case of that open in which the graded algebra is a polynomial
+algebra and `ψ` sends the variables to `s₀, …, sᵣ`.
 
 ## Main definitions
 
@@ -52,14 +57,14 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
+    {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The nonvanishing locus of a read global section is compatible with base change.** -/
 theorem mem_nonvanishingLocus_pointGlobalSection_iff (hM : M.IsQuasicoherentOnSite)
     {T T' : BigFppfOver B S hS} (h : T' ⟶ T) (k : representedAlgebraicSpace B S hS T ⟶ X)
     (k' : representedAlgebraicSpace B S hS T' ⟶ X) (e : representedMap B S hS h ≫ k = k')
     (σ : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M)
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M)
     (x : (BigFppfOver.toScheme B S hS).obj T') :
     x ∈ Stacks.Ample.nonvanishingLocus (pointModule B S hS M T' k')
         (pointGlobalSection B S hS M T' k' σ) ↔
@@ -75,14 +80,15 @@ theorem mem_nonvanishingLocus_pointGlobalSection_iff (hM : M.IsQuasicoherentOnSi
 
 /-- **The reading of an invertible module at a scheme point is invertible.** -/
 theorem isInvertibleModule_pointModule
-    (hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property M)
+    (hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property M)
     (T : BigFppfOver B S hS) (k : representedAlgebraicSpace B S hS T ⟶ X) :
     Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj T)
       (pointModule B S hS M T k) := by
   have : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj T)
-      (restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS T).1
-        (representedAlgebraicSpace B S hS T).2 ((modulePullback B S hS k).obj M)
+      (restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS T).obj
+        (representedAlgebraicSpace B S hS T).property ((modulePullback B S hS k).obj M)
         (idEtaleChart B S hS T)) :=
     isInvertibleModule_baseChangeModule M hM T k.hom
   exact Stacks.SheafOfModules.Invertible.isInvertible_of_iso _ _
@@ -90,7 +96,7 @@ theorem isInvertibleModule_pointModule
       ((modulePullback B S hS k).obj M) (idEtaleChart B S hS T))
 
 variable {ι : Type*} (s : ι → (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M)
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M)
 
 /-- The read sections of the family `s` along `k : h_T ⟶ X` have no common zero on `T`. -/
 def IsGeneratedReading (T : BigFppfOver B S hS) (k : representedAlgebraicSpace B S hS T ⟶ X) :
@@ -111,20 +117,20 @@ theorem isGeneratedReading_comp_iff (hM : M.IsQuasicoherentOnSite) {T T' : BigFp
     mem_nonvanishingLocus_pointGlobalSection_iff B S hS M hM h k k' e (s i) x
 
 /-- The scheme point of `X` attached to a section of `X` over an object of the site. -/
-abbrev sectionPoint {T : BigFppfOver B S hS} (x : X.1.obj (op T)) :
+abbrev sectionPoint {T : BigFppfOver B S hS} (x : X.obj.obj (op T)) :
     representedAlgebraicSpace B S hS T ⟶ X :=
   ObjectProperty.homMk (yonedaEquiv.symm x)
 
 /-- Precomposing the scheme point of a section `x` with `h : T' ⟶ T` gives the scheme point of the
 restriction of `x` along `h`. -/
 theorem representedMap_comp_sectionPoint {T T' : BigFppfOver B S hS} (h : T' ⟶ T)
-    (x : X.1.obj (op T)) :
-    representedMap B S hS h ≫ sectionPoint B S hS x = sectionPoint B S hS (X.1.map h.op x) :=
+    (x : X.obj.obj (op T)) :
+    representedMap B S hS h ≫ sectionPoint B S hS x = sectionPoint B S hS (X.obj.map h.op x) :=
   ObjectProperty.hom_ext _ (yonedaEquiv_symm_map h.op x).symm
 
 /-- **The subfunctor of the scheme points of `X` at which the read sections of `s` have no common
 zero.** -/
-def sectionsGenerationSubfunctor (hM : M.IsQuasicoherentOnSite) : Subfunctor X.1 where
+def sectionsGenerationSubfunctor (hM : M.IsQuasicoherentOnSite) : Subfunctor X.obj where
   obj T := {x | IsGeneratedReading B S hS M s T.unop (sectionPoint B S hS x)}
   map f x hx := (isGeneratedReading_comp_iff B S hS M s hM f.unop _ _
     (representedMap_comp_sectionPoint B S hS f.unop x)).2 fun _ => hx _
@@ -132,13 +138,14 @@ def sectionsGenerationSubfunctor (hM : M.IsQuasicoherentOnSite) : Subfunctor X.1
 /-- A section `x` of `X` over `T` lies in the generation subfunctor exactly when the read sections
 of `s` along its scheme point have no common zero on `T`. -/
 theorem mem_sectionsGenerationSubfunctor_iff (hM : M.IsQuasicoherentOnSite)
-    {T : BigFppfOver B S hS} (x : X.1.obj (op T)) :
+    {T : BigFppfOver B S hS} (x : X.obj.obj (op T)) :
     x ∈ (sectionsGenerationSubfunctor B S hS M s hM).obj (op T) ↔
       IsGeneratedReading B S hS M s T (sectionPoint B S hS x) :=
   Iff.rfl
 
-variable (hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property M)
+variable (hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property M)
 
 include hinv in
 /-- The union of the nonvanishing loci of the read sections along `k` is open. -/
@@ -152,7 +159,7 @@ theorem isOpen_iUnion_nonvanishingLocus_pointGlobalSection (T : BigFppfOver B S 
 /-- **The preimage of the generation subfunctor along a scheme point is the open subscheme where
 the read sections have no common zero.** -/
 theorem range_yoneda_map_eq_preimage_sectionsGenerationSubfunctor (hM : M.IsQuasicoherentOnSite)
-    {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.1) {b : BigFppfOver B S hS} (i : b ⟶ A)
+    {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.obj) {b : BigFppfOver B S hS} (i : b ⟶ A)
     (hirange : Set.range ((BigFppfOver.toScheme B S hS).map i) =
       ⋃ j, Stacks.Ample.nonvanishingLocus
         (pointModule B S hS M A (ObjectProperty.homMk q))
@@ -176,10 +183,10 @@ theorem range_yoneda_map_eq_preimage_sectionsGenerationSubfunctor (hM : M.IsQuas
     have e : representedMap B S hS g ≫ (ObjectProperty.homMk q :
         representedAlgebraicSpace B S hS A ⟶ X) = sectionPoint B S hS (q.app Y g) := by
       refine ObjectProperty.hom_ext _ ?_
-      show yoneda.map g ≫ q = yonedaEquiv.symm (q.app Y g)
+      change yoneda.map g ≫ q = yonedaEquiv.symm (q.app Y g)
       apply yonedaEquiv.injective
       rw [Equiv.apply_symm_apply, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
-    show IsGeneratedReading B S hS M s Y.unop (sectionPoint B S hS (q.app Y g)) ↔ _
+    change IsGeneratedReading B S hS M s Y.unop (sectionPoint B S hS (q.app Y g)) ↔ _
     rw [isGeneratedReading_comp_iff B S hS M s hM g _ _ e]
     simp only [Set.range_subset_iff, Set.mem_iUnion]
   constructor
@@ -223,7 +230,7 @@ theorem isSheaf_sectionsGenerationSubfunctor (hM : M.IsQuasicoherentOnSite) :
     Presheaf.IsSheaf (BigFppfOver.topology B S hS)
       (sectionsGenerationSubfunctor B S hS M s hM).toFunctor := by
   rw [isSheaf_iff_isSheaf_of_type,
-    Subfunctor.isSheaf_iff _ ((isSheaf_iff_isSheaf_of_type _ _).1 X.2.isSheaf)]
+    Subfunctor.isSheaf_iff _ ((isSheaf_iff_isSheaf_of_type _ _).1 X.property.isSheaf)]
   intro Y x hx z
   obtain ⟨A', h, hh, z', rfl⟩ := BigFppfOver.exists_mem_arrows_mem_range B S hS hx z
   exact (isGeneratedReading_comp_iff B S hS M s hM h _ _
@@ -235,7 +242,7 @@ theorem isOpenSubspace_sectionsGenerationSubfunctor (hM : M.IsQuasicoherentOnSit
     IsOpenSubspace B S hS (sectionsGenerationSubfunctor B S hS M s hM) :=
   have hι := isOpenImmersion_ι_sectionsGenerationSubfunctor B S hS M s hinv hM
   ⟨IsAlgebraicSpace.of_relativelyRepresentable
-    (isSheaf_sectionsGenerationSubfunctor B S hS M s hM) X.2 hι.rep, hι⟩
+    (isSheaf_sectionsGenerationSubfunctor B S hS M s hM) X.property hι.rep, hι⟩
 
 end AlgebraicGeometry.Space
 

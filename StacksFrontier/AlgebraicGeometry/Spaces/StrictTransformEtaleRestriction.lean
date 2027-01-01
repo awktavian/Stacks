@@ -72,6 +72,8 @@ notes of `StacksFrontier/AlgebraicGeometry/Spaces/StrictTransform.lean` record.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -90,23 +92,23 @@ first.**  If `can ≫ pr_{A'} = pr_{V'} ≫ m` and the points of `E'` are the in
 Both sides are computed by `AlgebraicGeometry.Space.exceptionalPreimageSet_eq_preimage` as
 inverse images of the points of `E` along the two equal composites. -/
 theorem exceptionalPreimageSet_eq_preimage_of_comp_eq (f : X ⟶ A) (b : A' ⟶ A)
-    (E : Subfunctor A'.1)
-    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1) (m : V' ⟶ A')
+    (E : Subfunctor A'.obj)
+    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.obj) (m : V' ⟶ A')
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
     (hcanB : can ≫ strictTransformPullbackToBlowUp B S hS f b =
       strictTransformPullbackToBlowUp B S hS w v' ≫ m)
     (hE : Set.range (pointsMap B S hS E'.toFunctor E'.ι) =
-      pointsMap B S hS V'.1 m.hom ⁻¹' Set.range (pointsMap B S hS E.toFunctor E.ι)) :
+      pointsMap B S hS V'.obj m.hom ⁻¹' Set.range (pointsMap B S hS E.toFunctor E.ι)) :
     exceptionalPreimageSet B S hS w v' E' =
-      pointsMap B S hS (strictTransformPullback B S hS w v').1 can.hom ⁻¹'
+      pointsMap B S hS (strictTransformPullback B S hS w v').obj can.hom ⁻¹'
         exceptionalPreimageSet B S hS f b E := by
   rw [exceptionalPreimageSet_eq_preimage, exceptionalPreimageSet_eq_preimage, hE,
     ← Set.preimage_comp, ← Set.preimage_comp,
-    ← pointsMap_comp B S hS (strictTransformPullback B S hS w v').1 can.hom
+    ← pointsMap_comp B S hS (strictTransformPullback B S hS w v').obj can.hom
       (strictTransformPullbackToBlowUp B S hS f b).hom,
-    ← pointsMap_comp B S hS (strictTransformPullback B S hS w v').1
+    ← pointsMap_comp B S hS (strictTransformPullback B S hS w v').obj
       (strictTransformPullbackToBlowUp B S hS w v').hom m.hom]
-  exact congrArg (fun g => pointsMap B S hS (strictTransformPullback B S hS w v').1 g ⁻¹'
+  exact congrArg (fun g => pointsMap B S hS (strictTransformPullback B S hS w v').obj g ⁻¹'
     Set.range (pointsMap B S hS E.toFunctor E.ι))
     (congrArg (fun g : strictTransformPullback B S hS w v' ⟶ A' => g.hom) hcanB).symm
 
@@ -121,7 +123,7 @@ def strictTransformInnerModulePullbackIso (f : X ⟶ A) (b : A' ⟶ A) (u : U �
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
     (hcanS : can ≫ strictTransformPullbackToSource B S hS f b =
       strictTransformPullbackToSource B S hS w v' ≫ u)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS can).obj
         ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F) ≅
       (modulePullback B S hS (strictTransformPullbackToSource B S hS w v')).obj
@@ -143,8 +145,8 @@ under `|m|` of the points of `E`, then pulling the strict transform of `F` back 
 gives the strict transform of `F|_U`.
 
 See the module documentation for the three steps. -/
-def strictTransformSheafEtaleRestrictionIso (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.1)
-    (u : U ⟶ X) (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1) (m : V' ⟶ A')
+def strictTransformSheafEtaleRestrictionIso (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.obj)
+    (u : U ⟶ X) (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.obj) (m : V' ⟶ A')
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
     (hcan : IsEtale B S hS can.hom)
     (hcanS : can ≫ strictTransformPullbackToSource B S hS f b =
@@ -152,24 +154,24 @@ def strictTransformSheafEtaleRestrictionIso (f : X ⟶ A) (b : A' ⟶ A) (E : Su
     (hcanB : can ≫ strictTransformPullbackToBlowUp B S hS f b =
       strictTransformPullbackToBlowUp B S hS w v' ≫ m)
     (hE : Set.range (pointsMap B S hS E'.toFunctor E'.ι) =
-      pointsMap B S hS V'.1 m.hom ⁻¹' Set.range (pointsMap B S hS E.toFunctor E.ι))
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+      pointsMap B S hS V'.obj m.hom ⁻¹' Set.range (pointsMap B S hS E.toFunctor E.ι))
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS can).obj (strictTransformSheaf B S hS f b E F) ≅
       strictTransformSheaf B S hS w v' E' ((modulePullback B S hS u).obj F) :=
   (modulePullbackSupportedSectionsQuotientIso B S hS can hcan
       (exceptionalPreimageSet B S hS f b E)
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F)).trans
-    ((eqToIso (congrArg (fun T₀ : Set (points B S hS (strictTransformPullback B S hS w v').1) =>
+    ((eqToIso (congrArg (fun T₀ : Set (points B S hS (strictTransformPullback B S hS w v').obj) =>
           cokernel (supportedSectionsSubmodule B S hS
-            (strictTransformPullback B S hS w v').1
-            (strictTransformPullback B S hS w v').2 T₀
+            (strictTransformPullback B S hS w v').obj
+            (strictTransformPullback B S hS w v').property T₀
             ((modulePullback B S hS can).obj
               ((modulePullback B S hS
                 (strictTransformPullbackToSource B S hS f b)).obj F))).ι)
         (exceptionalPreimageSet_eq_preimage_of_comp_eq B S hS f b E w v' E' m can hcanB
           hE).symm)).trans
-      (supportedSectionsQuotientMapIso B S hS (strictTransformPullback B S hS w v').1
-        (strictTransformPullback B S hS w v').2 (exceptionalPreimageSet B S hS w v' E')
+      (supportedSectionsQuotientMapIso B S hS (strictTransformPullback B S hS w v').obj
+        (strictTransformPullback B S hS w v').property (exceptionalPreimageSet B S hS w v' E')
         (strictTransformInnerModulePullbackIso B S hS f b u w v' can hcanS F)))
 
 end AlgebraicGeometry.Space

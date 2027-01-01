@@ -40,6 +40,8 @@ because every field-valued point lifts to a member of the covering over the same
 * [Stacks Project, Tag 0E0E](https://stacks.math.columbia.edu/tag/0E0E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

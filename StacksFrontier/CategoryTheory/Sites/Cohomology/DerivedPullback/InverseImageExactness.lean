@@ -113,10 +113,10 @@ asserted about a different morphism of topoi.
 
 **The two `HasSheafCompose` hypotheses that this chain did not previously carry are derivable
 at this size.**  `X.J.HasSheafCompose (forget RingCat)` and `(forget AddCommGrpCat)` are found
-by instance search for a `RingedTopos.{u, u, u}`, so this file adds no instance hypothesis
+by instance search for a `RingedSite.{u, u, u}`, so this file adds no instance hypothesis
 beyond the six that the Stacks 0G6R reduction already carries.
 
-**Universes.**  Everything is at `AlgebraicGeometry.RingedTopos.{u, u, u}`.  The narrowing is
+**Universes.**  Everything is at `AlgebraicGeometry.RingedSite.{u, u, u}`.  The narrowing is
 inherited: it is forced four independent ways on this chain, recorded in the implementation
 notes of the Stacks 05VD reduction, and additionally by
 `CategoryTheory.Functor.IsMorphismOfSites`, which is declared for `{C D : Type u}` with
@@ -158,7 +158,7 @@ noncomputable section
 attribute [local instance]
   AlgebraicGeometry.SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   (f : AlgebraicGeometry.RingedToposSiteHom X Y)
   (hmos : f.u.IsMorphismOfSites Y.J X.J)
 
@@ -451,7 +451,7 @@ end
 
 section Discharge
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

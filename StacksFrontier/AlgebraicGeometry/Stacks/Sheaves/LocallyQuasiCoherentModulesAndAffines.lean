@@ -95,7 +95,7 @@ functor sends every morphism of `U_{affine, étale}` to an arrow lying over an �
 theorem isIso_restrictionBaseChange_affineChartModule (x : AffineCategory B S hS p)
     (F : PresheafOfModules.{u} (affineStructurePresheaf B S hS p))
     (hF : IsEtaleCartesian B S hS p F)
-    {V V' : (SmallAffineEtale E (p.obj x.obj).left.1 (contains_base B E h S hS p x.obj))ᵒᵖ}
+    {V V' : (SmallAffineEtale E (p.obj x.obj).left.obj (contains_base B E h S hS p x.obj))ᵒᵖ}
     (a : V ⟶ V') :
     IsIso (restrictionBaseChange.{u + 1, u, u, u}
         (R := SmallEtale.affineChartRings E _ _) (affineChartModule B E h S hS p hp x F) a) := by
@@ -111,29 +111,29 @@ theorem isIso_restrictionBaseChange_affineChartModule_of_isQuasicoherentOnSite
     (x : AffineCategory B S hS p)
     (F : PresheafOfModules.{u} (affineStructurePresheaf B S hS p))
     (hM : Presheaf.IsSheaf
-      (SmallAffineEtale.topology E (p.obj x.obj).left.1 (contains_base B E h S hS p x.obj))
+      (SmallAffineEtale.topology E (p.obj x.obj).left.obj (contains_base B E h S hS p x.obj))
       (affineChartModule B E h S hS p hp x F).presheaf)
     (hqc : (⟨affineChartModule B E h S hS p hp x F, hM⟩ : SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallAffineEtaleRingedSite E (p.obj x.obj).left.1
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallAffineEtaleRingedSite E (p.obj x.obj).left.obj
         (contains_base B E h S hS p x.obj)).O)).IsQuasicoherentOnSite)
-    {V V' : (SmallAffineEtale E (p.obj x.obj).left.1 (contains_base B E h S hS p x.obj))ᵒᵖ}
+    {V V' : (SmallAffineEtale E (p.obj x.obj).left.obj (contains_base B E h S hS p x.obj))ᵒᵖ}
     (a : V ⟶ V') :
     IsIso (restrictionBaseChange.{u + 1, u, u, u}
       (R := SmallEtale.affineChartRings E _ _) (affineChartModule B E h S hS p hp x F) a) :=
   SmallEtale.isIso_restrictionBaseChange_smallAffineEtale_of_isQuasicoherentOnSite
-    E (p.obj x.obj).left.1 (contains_base B E h S hS p x.obj)
+    E (p.obj x.obj).left.obj (contains_base B E h S hS p x.obj)
     (affineChartModule B E h S hS p hp x F) hM hqc a
 
 /-- The chart of an arrow of the affine subcategory lying over an étale morphism, as an object of
 the small affine étale site of the scheme below its target. -/
 noncomputable abbrev affineEtaleChart {y y' : AffineCategory B S hS p} (f : y ⟶ y')
     (hf : Etale ((p ⋙ BigFppfOver.toScheme B S hS).map f.hom)) :
-    SmallAffineEtale E (p.obj y'.obj).left.1 (contains_base B E h S hS p y'.obj) :=
+    SmallAffineEtale E (p.obj y'.obj).left.obj (contains_base B E h S hS p y'.obj) :=
   ⟨etaleChart B E h S hS p f.hom hf, y.property⟩
 
 /-- The final object of the small affine étale site of the scheme below an affine object. -/
 noncomputable abbrev affineEtaleTop (y' : AffineCategory B S hS p) :
-    SmallAffineEtale E (p.obj y'.obj).left.1 (contains_base B E h S hS p y'.obj) :=
+    SmallAffineEtale E (p.obj y'.obj).left.obj (contains_base B E h S hS p y'.obj) :=
   ⟨etaleTop B E h S hS p y'.obj, y'.property⟩
 
 /-- **Condition (1) from cartesian charts.** If every chart `x^*𝓕|_{U_{affine, étale}}` is
@@ -143,7 +143,7 @@ morphism from its chart to the final object. -/
 theorem isEtaleCartesian_of_isIso_affineChartModule
     (F : PresheafOfModules.{u} (affineStructurePresheaf B S hS p))
     (hF : ∀ (x : AffineCategory B S hS p)
-      {V V' : (SmallAffineEtale E (p.obj x.obj).left.1 (contains_base B E h S hS p x.obj))ᵒᵖ}
+      {V V' : (SmallAffineEtale E (p.obj x.obj).left.obj (contains_base B E h S hS p x.obj))ᵒᵖ}
       (a : V ⟶ V'), IsIso (restrictionBaseChange.{u + 1, u, u, u}
         (R := SmallEtale.affineChartRings E _ _) (affineChartModule B E h S hS p hp x F) a)) :
     IsEtaleCartesian B S hS p F := by
@@ -281,7 +281,7 @@ theorem isCartesianOnAffines_restrictModuleToSmallEtale
     (F : PresheafOfModules.{u} (affineStructurePresheaf B S hS p))
     (e : (PresheafOfModules.pushforward₀ (AffineCategory.inclusion B S hS p) _).obj G.val ≅ F)
     (hF : IsEtaleCartesian B S hS p F) (x : 𝒳) :
-    SmallEtale.IsCartesianOnAffines E (p.obj x).left.1 (contains_base B E h S hS p x)
+    SmallEtale.IsCartesianOnAffines E (p.obj x).left.obj (contains_base B E h S hS p x)
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) G.val,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp x G.val G.isSheaf⟩ := by
@@ -323,11 +323,12 @@ theorem tfae_locallyQuasicoherent_affine
           F.presheaf ∧
         ∀ x : AffineCategory B S hS p,
           ∃ hM : Presheaf.IsSheaf
-              (SmallAffineEtale.topology E (p.obj x.obj).left.1 (contains_base B E h S hS p x.obj))
+              (SmallAffineEtale.topology E (p.obj x.obj).left.obj
+                  (contains_base B E h S hS p x.obj))
               (affineChartModule B E h S hS p hp x F).presheaf,
             (⟨affineChartModule B E h S hS p hp x F, hM⟩ : SheafOfModules.{u}
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallAffineEtaleRingedSite E (p.obj x.obj).left.1
+                (smallAffineEtaleRingedSite E (p.obj x.obj).left.obj
                   (contains_base B E h S hS p x.obj)).O)).IsQuasicoherentOnSite,
       ∃ G : PresheafOfModules.{u}
           (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj,

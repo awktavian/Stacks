@@ -418,14 +418,14 @@ theorem _root_.AlgebraicGeometry.Scheme.Opens.opensRange_ι_morphismRestrict {X 
   constructor
   · rintro ⟨y, rfl⟩
     rw [opensι_morphismRestrict_base]
-    exact ((U.ι ⁻¹ᵁ W).ι.base y).2
+    exact ((U.ι ⁻¹ᵁ W).ι.base y).property
   · intro hx
     obtain ⟨z, hz⟩ : W.ι.base x ∈ Set.range U.ι.base := by rwa [Scheme.Opens.range_ι]
     obtain ⟨y, hy⟩ : z ∈ Set.range (U.ι ⁻¹ᵁ W).ι.base := by
       rw [Scheme.Opens.range_ι]
-      show U.ι.base z ∈ W
+      change U.ι.base z ∈ W
       rw [hz]
-      exact x.2
+      exact x.property
     refine ⟨y, opensι_base_injective W ?_⟩
     rw [opensι_morphismRestrict_base, hy, hz]
 
@@ -614,7 +614,7 @@ theorem isClopenDecomposition_dimPartPieceToPreimage (e : ℕ) :
       (dimPartPieceToPreimage sX sY f d.down e).opensRange := by
   simp only [dimPartPieceToPreimage, Scheme.Opens.opensRange_ι_morphismRestrict]
   have h := (isClopenDecomposition_dimPart sX).preimage (f ⁻¹ᵁ dimPart sY e).ι
-  exact ⟨fun i j hij ↦ h.disjoint _ _ fun h' ↦ hij (ULift.ext _ _ h'),
+  exact ⟨fun i j hij ↦ h.disjoint _ _ fun h' ↦ hij (ULift.ext h'),
     by rw [← h.iSup_eq_top]; exact Equiv.ulift.iSup_comp (g := fun d ↦ _ ⁻¹ᵁ dimPart sX d)⟩
 
 /-- `CH_n(X_d) = ∏_e CH_n(X_{d,e})`, the components being restriction to the pieces
@@ -791,8 +791,8 @@ theorem chowGroupRestrict_cap_smoothGysinClass_fundamentalChowClass (d e : ℕ) 
     (isClopenDecomposition_dimPart sX).isClopen d
   have hYec : IsClopen ((dimPart sY e : Y.Opens) : Set Y) :=
     (isClopenDecomposition_dimPart sY).isClopen e
-  have hxd : π x ∈ dimPart sX d := ((dimPartPiece sX sY f d e).ι x).2
-  have hxe : π x ∈ f ⁻¹ᵁ dimPart sY e := x.2
+  have hxd : π x ∈ dimPart sX d := ((dimPartPiece sX sY f d e).ι x).property
+  have hxe : π x ∈ f ⁻¹ᵁ dimPart sY e := x.property
   -- the Gysin map has degree `e - d` on `X_w`
   have hdw : dd w = (e : ℤ) - d := by
     obtain ⟨ξ, hξ, hξw⟩ := exists_mem_genericPoints_mk_eq w

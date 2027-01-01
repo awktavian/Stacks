@@ -170,7 +170,7 @@ private lemma flatAt_generic :
       genericExtension.{u} := by
   change ((Spec.map.{u} (CommRingCat.ofHom inc.{u})).stalkMap genericExtension.{u}).hom.Flat
   let q := (Spec.map.{u} (CommRingCat.ofHom inc.{u})) genericExtension.{u}
-  let _ : q.asIdeal.IsPrime := q.2
+  let _ : q.asIdeal.IsPrime := q.isPrime
   let e₁ := Spec.stalkIso (CommRingCat.of baseRing.{u}) q
   have hp : q.asIdeal = (⊥ : Ideal baseRing.{u}) := generic_source_ideal
   let e : Localization.AtPrime q.asIdeal ≃+*
@@ -191,8 +191,8 @@ private lemma flatAt_generic :
     ((Spec.map.{u} (CommRingCat.ofHom inc.{u})).stalkMap genericExtension.{u}).hom
 
 /-- Reduction of the base ring modulo a prime `p`. -/
-private def modMap (p : Nat.Primes) : baseRing.{u} →+* ZMod p.1 where
-  toFun x := (x.down : ZMod p.1)
+private def modMap (p : Nat.Primes) : baseRing.{u} →+* ZMod p.val where
+  toFun x := (x.down : ZMod p.val)
   map_one' := by simp
   map_mul' _ _ := by simp
   map_zero' := by simp
@@ -201,28 +201,28 @@ private def modMap (p : Nat.Primes) : baseRing.{u} →+* ZMod p.1 where
 /-- The prime of the extension at which flatness fails for the prime `p`: the contraction of
 the zero ideal of `ℤ/p` along the reduction of the retraction. -/
 private def badPoint (p : Nat.Primes) : PrimeSpectrum (extensionRing.{u}) := by
-  let : Fact p.1.Prime := ⟨p.2⟩
+  let : Fact p.val.Prime := ⟨p.property⟩
   exact PrimeSpectrum.comap ((modMap p).comp proj.{u}) ⟨⊥, Ideal.isPrime_bot⟩
 
 /-- The square-zero element of the extension supported on the summand `ℤ/p`. -/
 private def eps (p : Nat.Primes) : extensionRing.{u} :=
-  ULift.up (TrivSqZeroExt.inr (DirectSum.of (fun q : Nat.Primes => ZMod q.1) p 1) : S₀)
+  ULift.up (TrivSqZeroExt.inr (DirectSum.of (fun q : Nat.Primes => ZMod q.val) p 1) : S₀)
 
 private lemma eps_ne_zero (p : Nat.Primes) : eps.{u} p ≠ 0 := by
   intro h
-  have he : DirectSum.of (fun q : Nat.Primes => ZMod q.1) p 1 = 0 := by
+  have he : DirectSum.of (fun q : Nat.Primes => ZMod q.val) p 1 = 0 := by
     simpa [eps] using congrArg (fun x : extensionRing.{u} => x.down.snd) h
-  have hone : (1 : ZMod p.1) = 0 := by
+  have hone : (1 : ZMod p.val) = 0 := by
     simpa [DirectSum.of_apply] using
-      congrArg (fun x : DirectSum Nat.Primes (fun q : Nat.Primes => ZMod q.1) => x p) he
-  have : Fact p.1.Prime := ⟨p.2⟩
+      congrArg (fun x : DirectSum Nat.Primes (fun q : Nat.Primes => ZMod q.val) => x p) he
+  have : Fact p.val.Prime := ⟨p.property⟩
   exact one_ne_zero hone
 
 private lemma inc_mul_eps (p : Nat.Primes) :
-    inc.{u} (ULift.up (p.1 : ℤ)) * eps.{u} p = 0 := by
+    inc.{u} (ULift.up (p.val : ℤ)) * eps.{u} p = 0 := by
   apply ULift.ext
-  change TrivSqZeroExt.inl (p.1 : ℤ) *
-    TrivSqZeroExt.inr (DirectSum.of (fun q : Nat.Primes => ZMod q.1) p 1) = 0
+  change TrivSqZeroExt.inl (p.val : ℤ) *
+    TrivSqZeroExt.inr (DirectSum.of (fun q : Nat.Primes => ZMod q.val) p 1) = 0
   rw [TrivSqZeroExt.inl_mul_inr]
   apply congrArg TrivSqZeroExt.inr
   ext q
@@ -233,19 +233,19 @@ private lemma inc_mul_eps (p : Nat.Primes) :
 /-- An element of the extension lies in `badPoint p` iff its reduction modulo `p` vanishes. -/
 private lemma mem_badPoint_iff (p : Nat.Primes) (c : extensionRing.{u}) :
     c ∈ (badPoint.{u} p).asIdeal ↔ modMap p (proj.{u} c) = 0 := by
-  change ((modMap p).comp proj.{u}) c ∈ (⊥ : Ideal (ZMod p.1)) ↔ _
+  change ((modMap p).comp proj.{u}) c ∈ (⊥ : Ideal (ZMod p.val)) ↔ _
   simp [RingHom.comp_apply]
 
 private lemma badPoint_product_eps_ne_zero (p : Nat.Primes) (c : extensionRing.{u})
     (hc : c ∉ (badPoint.{u} p).asIdeal) : c * eps.{u} p ≠ 0 := by
   have hmod : modMap p (proj.{u} c) ≠ 0 := by rwa [mem_badPoint_iff] at hc
   intro hz
-  have hsum : (c.down).fst • DirectSum.of (fun q : Nat.Primes => ZMod q.1) p 1 = 0 := by
+  have hsum : (c.down).fst • DirectSum.of (fun q : Nat.Primes => ZMod q.val) p 1 = 0 := by
     simpa [eps, TrivSqZeroExt.snd_mul] using
       congrArg TrivSqZeroExt.snd (congrArg ULift.down hz)
-  have hzero : ((c.down).fst : ZMod p.1) = 0 := by
+  have hzero : ((c.down).fst : ZMod p.val) = 0 := by
     simpa [DirectSum.smul_apply, DirectSum.of_apply] using
-      congrArg (fun x : DirectSum Nat.Primes (fun q : Nat.Primes => ZMod q.1) => x p) hsum
+      congrArg (fun x : DirectSum Nat.Primes (fun q : Nat.Primes => ZMod q.val) => x p) hsum
   apply hmod
   simpa [modMap, proj, proj₀] using hzero
 
@@ -256,7 +256,7 @@ private lemma algebraMap_atPrime_ne_zero {R : Type*} [CommRing R] (P : Ideal R) 
     algebraMap R (Localization.AtPrime P) r ≠ 0 := by
   intro hz
   obtain ⟨c, hc⟩ := (IsLocalization.map_eq_zero_iff P.primeCompl _ r).mp hz
-  exact h c c.2 hc
+  exact h c c.property hc
 
 private lemma badPoint_localized_eps_ne_zero (p : Nat.Primes) :
     algebraMap extensionRing.{u} (Localization.AtPrime (badPoint.{u} p).asIdeal)
@@ -269,9 +269,9 @@ private lemma not_flatAt_badPoint (p : Nat.Primes) :
   intro hflat
   let A := Localization.AtPrime (sourcePoint.{u} (badPoint.{u} p)).asIdeal
   let T := Localization.AtPrime (badPoint.{u} p).asIdeal
-  let r : baseRing.{u} := ULift.up (p.1 : ℤ)
+  let r : baseRing.{u} := ULift.up (p.val : ℤ)
   have hr : r ≠ 0 := fun h =>
-    (by exact_mod_cast p.2.ne_zero : (p.1 : ℤ) ≠ 0) (congrArg ULift.down h)
+    (by exact_mod_cast p.property.ne_zero : (p.val : ℤ) ≠ 0) (congrArg ULift.down h)
   have hrA : algebraMap baseRing.{u} A r ≠ 0 := by
     refine algebraMap_atPrime_ne_zero _ _ fun c hc hmul => hc ?_
     simp [(mul_eq_zero.mp hmul).resolve_right hr]
@@ -286,7 +286,7 @@ private lemma not_flatAt_badPoint (p : Nat.Primes) :
     change localAt.{u} (badPoint.{u} p) (algebraMap baseRing.{u} A r) * z = 0
     rw [hmap, ← map_mul]
     change algebraMap extensionRing.{u} T
-      (inc.{u} (ULift.up (p.1 : ℤ)) * eps.{u} p) = 0
+      (inc.{u} (ULift.up (p.val : ℤ)) * eps.{u} p) = 0
     rw [inc_mul_eps]
     simp
   have : Module.Flat A T := (flatAt_specMap_iff (badPoint.{u} p)).mp hflat
@@ -300,7 +300,7 @@ private lemma exists_badPoint_in_open
   obtain ⟨x, hx⟩ := V.ne_bot_iff_nonempty.mp hV
   obtain ⟨_, ⟨_, ⟨s, rfl⟩, rfl⟩, hxB, hBV⟩ :=
     (PrimeSpectrum.isBasis_basic_opens (R := extensionRing.{u})).exists_subset_of_mem_open
-      hx V.2
+      hx V.is_open'
   have hsnot : s ∉ x.asIdeal := (PrimeSpectrum.mem_basicOpen s x).mp hxB
   have hscalar : (proj.{u} s).down ≠ 0 := by
     intro ha
@@ -313,7 +313,7 @@ private lemma exists_badPoint_in_open
       rw [hsdown]
       simp
     apply hsnot
-    apply x.2.mem_of_pow_mem 2
+    apply x.isPrime.mem_of_pow_mem 2
     simp [pow_two, hsq]
   let a : ℤ := (proj.{u} s).down
   obtain ⟨n, hnle, hnprime⟩ := Nat.exists_infinite_primes (a.natAbs + 2)
@@ -348,14 +348,14 @@ private lemma flat_open_eq_bot (V : (Spec (CommRingCat.of extensionRing.{u})).Op
   obtain ⟨p, hpV⟩ := exists_badPoint_in_open V hne
   exact not_flatAt_badPoint p (flatAt_of_flat_restriction _ hV ⟨badPoint.{u} p, hpV⟩)
 
-/-- **Stacks Project, Tag 04LI (pointwise warning).** For some morphism of
-schemes, its maximal flat open is strictly smaller than its pointwise flat
-locus. -/
-@[stacks 04LI "pointwise_warning"]
+/-- For some morphism of schemes, its maximal flat open is strictly smaller than its pointwise
+flat locus. This is the warning half of Stacks Tag 04LI, which is carried in full by
+`AlgebraicGeometry.flat_maximal_locus_warning` of
+`StacksFrontier.AlgebraicGeometry.Groupoids.More.FlatLocusWarning`. -/
 public theorem exists_flat_locus_not_open :
     ∃ (X Y : Scheme.{u}) (f : X ⟶ Y) (W : X.Opens),
       IsGreatest {V : X.Opens | Flat (V.ι ≫ f)} W ∧
-        (W.1 : Set X) ⊂
+        (W.carrier : Set X) ⊂
           {x : X | IsFlatAt f.toLRSHom.toShHom x} := by
   let X : Scheme.{u} := Spec (CommRingCat.of extensionRing.{u})
   let Y : Scheme.{u} := Spec (CommRingCat.of baseRing.{u})
@@ -364,7 +364,7 @@ public theorem exists_flat_locus_not_open :
   · have hbot : Flat ((⊥ : X.Opens).ι ≫ f) := by
       rw [AlgebraicGeometry.Flat.iff_flat_stalkMap]
       intro x
-      have hx : (x.1 : X) ∈ (⊥ : X.Opens) := x.2
+      have hx : (x.val : X) ∈ (⊥ : X.Opens) := x.property
       simp at hx
     exact ⟨hbot, fun V hV => (flat_open_eq_bot V hV).le⟩
   · change (∅ : Set X) ⊂ {x : X | IsFlatAt f.toLRSHom.toShHom x}

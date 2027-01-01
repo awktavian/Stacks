@@ -111,7 +111,6 @@ universe u w
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 attribute [local instance] Stacks.PullbackGradedAlgebra.monoidalCategory
   Stacks.PullbackTensorCoherence.braidedCategory

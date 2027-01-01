@@ -67,23 +67,24 @@ An isomorphism is flat, so this is
 `AlgebraicGeometry.Space.isRegular_map_etaleLocalRingMap_comp_iff_of_isFlatAt` at `m`, with the
 two germ lists moved through `List.map_ofFn`. -/
 theorem forall_isRegular_etaleLocalRingMap_germ_iff_of_isFlatAt
-    (m : Fs'.1 ⟶ Fs.1) (z : GeometricPoint B S hS Fs'.1)
+    (m : Fs'.obj ⟶ Fs.obj) (z : GeometricPoint B S hS Fs'.obj)
     (hm : IsFlatAt B S hS m z.image) :
     (∀ N : SmallEtaleNeighborhood (geometricPointMap (m ≫ ξ.hom) z),
-        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs'.1 z)
-          (List.ofFn fun i : Fin r => etaleLocalRingMap Fs'.2 (m ≫ ξ.hom) z
-            (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap (m ≫ ξ.hom) z) (op N)
+        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs'.obj z)
+          (List.ofFn fun i : Fin r => etaleLocalRingMap Fs'.property (m ≫ ξ.hom) z
+            (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap (m ≫ ξ.hom) z) (op N)
               ((fs i).eval (op N.chart))))) ↔
       ∀ N : SmallEtaleNeighborhood (geometricPointMap ξ.hom (geometricPointMap m z)),
         RingTheory.Sequence.IsRegular
-            (etaleLocalRing B S hS Fs.1 (geometricPointMap m z))
-          (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.2 ξ.hom (geometricPointMap m z)
-            (etaleLocalRingGerm B S hS Xs.1
+            (etaleLocalRing B S hS Fs.obj (geometricPointMap m z))
+          (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.property ξ.hom (geometricPointMap m z)
+            (etaleLocalRingGerm B S hS Xs.obj
               (geometricPointMap ξ.hom (geometricPointMap m z)) (op N)
               ((fs i).eval (op N.chart)))) := by
   refine forall_congr' fun N => ?_
   exact (iff_of_eq (congrArg _ List.map_ofFn.symm)).trans
-    ((isRegular_map_etaleLocalRingMap_comp_iff_of_isFlatAt B S hS Fs'.2 Fs.2 m ξ.hom z hm _).trans
+    ((isRegular_map_etaleLocalRingMap_comp_iff_of_isFlatAt B S hS Fs'.property Fs.property m ξ.hom z
+        hm _).trans
       (iff_of_eq (congrArg _ List.map_ofFn)))
 
 end AlgebraicGeometry.Space

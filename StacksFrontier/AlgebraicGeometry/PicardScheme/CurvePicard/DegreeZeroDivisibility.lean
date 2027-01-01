@@ -115,12 +115,13 @@ theorem finite_schemePicard_torsion {n : ℕ} (hn : IsUnit (n : k)) :
   have := Stacks.Groupoids.finite_torsionBy_of_isUnit J n hn
   exact Finite.of_injective
     (β := Submodule.torsionBy ℤ (Additive (𝟙_ (Over (Spec (.of k))) ⟶ J)) (n : ℤ))
-    (fun x => ⟨E.symm ⟨x.1, mem_picardDegreeZero_of_nsmul_eq_zero k q hdim
-      hn0 x.1 x.2⟩, by
+    (fun x => ⟨E.symm ⟨x.val, mem_picardDegreeZero_of_nsmul_eq_zero k q hdim
+      hn0 x.val x.property⟩, by
         rw [Submodule.mem_torsionBy_iff, natCast_zsmul, ← map_nsmul, AddEquiv.map_eq_zero_iff]
-        exact Subtype.ext x.2⟩)
+        exact Subtype.ext x.property⟩)
     fun x y hxy => Subtype.ext <| by
-      simpa only [AddEquiv.apply_symm_apply] using congrArg (fun z => (E z.1 : schemePicard Y)) hxy
+      simpa only [AddEquiv.apply_symm_apply] using
+        congrArg (fun z => (E z.val : schemePicard Y)) hxy
 
 /-- **Ingredient (B'') of Case I of Tag 0A5B**: for a smooth proper curve `X` over an
 algebraically closed field `k`, a field extension `K/k` and `n` invertible in `k`, pullback of
@@ -129,7 +130,7 @@ theorem bijective_schemePicardPullbackHom_torsion (K : Type u) [Field K] [Algebr
     (hn : IsUnit (n : k)) :
     Function.Bijective (fun x : {x : schemePicard Y // n • x = 0} =>
       (⟨schemePicardPullbackHom (pullback.fst q (Spec.map (CommRingCat.ofHom (algebraMap k K))))
-          x.1, by rw [← map_nsmul, x.2, map_zero]⟩ :
+          x.val, by rw [← map_nsmul, x.property, map_zero]⟩ :
         {y : schemePicard (pullback q (Spec.map (CommRingCat.ofHom (algebraMap k K)))) //
           n • y = 0})) := by
   have hdim : topologicalKrullDim Y ≤ 1 :=
@@ -142,10 +143,10 @@ theorem bijective_schemePicardPullbackHom_torsion (K : Type u) [Field K] [Algebr
   · intro x y hxy
     have hxy' := congrArg Subtype.val hxy
     simp only at hxy'
-    set px := E.symm ⟨x.1, mem_picardDegreeZero_of_nsmul_eq_zero k q hdim hn0 x.1 x.2⟩
-    set py := E.symm ⟨y.1, mem_picardDegreeZero_of_nsmul_eq_zero k q hdim hn0 y.1 y.2⟩
-    have hx : (E px : schemePicard Y) = x.1 := by simp [px]
-    have hy : (E py : schemePicard Y) = y.1 := by simp [py]
+    set px := E.symm ⟨x.val, mem_picardDegreeZero_of_nsmul_eq_zero k q hdim hn0 x.val x.property⟩
+    set py := E.symm ⟨y.val, mem_picardDegreeZero_of_nsmul_eq_zero k q hdim hn0 y.val y.property⟩
+    have hx : (E px : schemePicard Y) = x.val := by simp [px]
+    have hy : (E py : schemePicard Y) = y.val := by simp [py]
     rw [← hx, ← hy, ← hEK, ← hEK] at hxy'
     have h₁ := Stacks.Groupoids.pointBaseChange_injective J K (EK.injective (Subtype.ext hxy'))
     exact Subtype.ext (by rw [← hx, ← hy, h₁])

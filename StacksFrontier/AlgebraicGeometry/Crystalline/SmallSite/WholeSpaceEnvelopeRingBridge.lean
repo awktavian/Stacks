@@ -72,6 +72,13 @@ them is **not proved here**; it is proved in
 * [Stacks Project, Tag 07LF](https://stacks.math.columbia.edu/tag/07LF)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry

@@ -74,15 +74,15 @@ noncomputable def coverGlueHom (U : ι → Opens X) (hU : ∀ p : X, ∃ i, p �
   TopCat.Sheaf.restrictHomEquivHom F.val.presheaf
     (⟨G.val.presheaf, G.isSheaf⟩ : TopCat.Sheaf AddCommGrpCat.{u} X)
     (isBasis_coverSubsets U hU)
-    { app q := AddCommGrpCat.ofHom (D q.unop.1 (Over.mk (homOfLE q.unop.2.2)))
+    { app q := AddCommGrpCat.ofHom (D q.unop.1 (Over.mk (homOfLE q.unop.2.property)))
       naturality q q' f := by
         ext x
-        exact (congrArg (fun T : F.val.obj (op q'.unop.2.1) →+ G.val.obj (op q'.unop.2.1) ↦
+        exact (congrArg (fun T : F.val.obj (op q'.unop.2.val) →+ G.val.obj (op q'.unop.2.val) ↦
             T (F.val.presheaf.map (homOfLE f.unop.hom.le).op x))
-          (hagree q'.unop.1 q.unop.1 q'.unop.2.1 q'.unop.2.2
-            (f.unop.hom.le.trans q.unop.2.2))).trans
-          (hnat q.unop.1 (Over.mk (homOfLE (f.unop.hom.le.trans q.unop.2.2)))
-            (Over.mk (homOfLE q.unop.2.2)) (Over.homMk (homOfLE f.unop.hom.le)
+          (hagree q'.unop.1 q.unop.1 q'.unop.2.val q'.unop.2.property
+            (f.unop.hom.le.trans q.unop.2.property))).trans
+          (hnat q.unop.1 (Over.mk (homOfLE (f.unop.hom.le.trans q.unop.2.property)))
+            (Over.mk (homOfLE q.unop.2.property)) (Over.homMk (homOfLE f.unop.hom.le)
               (Subsingleton.elim _ _)) x) }
 
 /-- On an open contained in a member of the cover, the glued morphism is the operator of that

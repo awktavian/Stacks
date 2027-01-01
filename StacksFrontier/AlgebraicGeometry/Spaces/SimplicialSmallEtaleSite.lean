@@ -64,9 +64,9 @@ structure Hom (U V : SimplicialSpacesEtaleSite B S hS X) where
   /-- The map `φ : [m] ⟶ [n]` of simplicial degrees. -/
   base : V.degree ⟶ U.degree
   /-- The morphism `f : U ⟶ V` of algebraic spaces. -/
-  hom : U.obj.1.left ⟶ V.obj.1.left
+  hom : U.obj.obj.left ⟶ V.obj.obj.left
   /-- `f` lies over `X(φ)`. -/
-  w : hom ≫ V.obj.1.hom = U.obj.1.hom ≫ X.map base.op
+  w : hom ≫ V.obj.obj.hom = U.obj.obj.hom ≫ X.map base.op
 
 /-- The category structure on the spaces-étale site of a simplicial algebraic space: the identity
 of `U/X_n` is `(𝟙 [n], 𝟙 U)`, and the composite of `(φ, f)` and `(ψ, g)` is `(ψ ≫ φ, f ≫ g)`. -/
@@ -104,7 +104,7 @@ def degreeInclusion (n : SimplexCategory) :
 /-- The underlying algebraic space of an object of the spaces-étale site of `X`. -/
 @[simps]
 def toSpaces : SimplicialSpacesEtaleSite B S hS X ⥤ AlgebraicSpaces B S hS where
-  obj U := U.obj.1.left
+  obj U := U.obj.obj.left
   map f := f.hom
 
 end SimplicialSpacesEtaleSite
@@ -128,10 +128,10 @@ def coveringFamilies (U : SimplicialSpacesEtaleSite B S hS X) : Set (Presieve U)
 noncomputable def baseChangeObj {U U' : SimplicialSpacesEtaleSite B S hS X} (g : U' ⟶ U)
     {V : SpacesEtale B S hS (X.obj (op U.degree))} (a : V ⟶ U.obj) :
     SpacesEtale B S hS (X.obj (op U'.degree)) :=
-  ⟨Over.mk (pullback.snd a.hom.left g.hom ≫ U'.obj.1.hom),
+  ⟨Over.mk (pullback.snd a.hom.left g.hom ≫ U'.obj.obj.hom),
     isEtale_comp B S hS
       (isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback a.hom.left g.hom)
-        (SpacesEtale.isEtale_toSpaces_map B S hS _ a)) U'.obj.2⟩
+        (SpacesEtale.isEtale_toSpaces_map B S hS _ a)) U'.obj.property⟩
 
 /-- The projection `U' ×_U V ⟶ U'` in the spaces-étale site of the degree of `U'`. -/
 noncomputable def baseChangeSnd {U U' : SimplicialSpacesEtaleSite B S hS X} (g : U' ⟶ U)
@@ -145,8 +145,8 @@ noncomputable def baseChangeFst {U U' : SimplicialSpacesEtaleSite B S hS X} (g :
     {V : SpacesEtale B S hS (X.obj (op U.degree))} (a : V ⟶ U.obj) :
     (⟨U'.degree, baseChangeObj g a⟩ : SimplicialSpacesEtaleSite B S hS X) ⟶ ⟨U.degree, V⟩ :=
   ⟨g.base, pullback.fst a.hom.left g.hom, by
-    change pullback.fst a.hom.left g.hom ≫ V.1.hom =
-      (pullback.snd a.hom.left g.hom ≫ U'.obj.1.hom) ≫ X.map g.base.op
+    change pullback.fst a.hom.left g.hom ≫ V.obj.hom =
+      (pullback.snd a.hom.left g.hom ≫ U'.obj.obj.hom) ≫ X.map g.base.op
     rw [← Over.w a.hom, ← Category.assoc, pullback.condition, Category.assoc, g.w,
       Category.assoc]⟩
 
@@ -268,8 +268,8 @@ variable {B S hS} {X Y : SimplicialObject (AlgebraicSpaces B S hS)} (h : X ⟶ Y
 `h_n : X_n ⟶ Y_n`, as an object of the spaces-étale site of `X`. -/
 noncomputable def pullbackObj (V : SimplicialSpacesEtaleSite B S hS Y) :
     SimplicialSpacesEtaleSite B S hS X :=
-  ⟨V.degree, ⟨Over.mk (pullback.snd V.obj.1.hom (h.app (op V.degree))),
-    isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback _ _) V.obj.2⟩⟩
+  ⟨V.degree, ⟨Over.mk (pullback.snd V.obj.obj.hom (h.app (op V.degree))),
+    isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback _ _) V.obj.property⟩⟩
 
 /-- The base change of a morphism `(φ, f)` of the spaces-étale site of `Y` along `h`. -/
 noncomputable def pullbackMap {V W : SimplicialSpacesEtaleSite B S hS Y} (g : V ⟶ W) :
@@ -308,16 +308,16 @@ variable {B S hS} {X Y : SimplicialObject (AlgebraicSpaces B S hS)} (h : X ⟶ Y
 degree `n` of the spaces-étale site of `Y`. -/
 noncomputable def pairObj {n : SimplexCategory} {V A C : SpacesEtale B S hS (Y.obj (op n))}
     (a : A ⟶ V) (c : C ⟶ V) : SimplicialSpacesEtaleSite B S hS Y :=
-  ⟨n, ⟨Over.mk (pullback.fst a.hom.left c.hom.left ≫ A.1.hom),
+  ⟨n, ⟨Over.mk (pullback.fst a.hom.left c.hom.left ≫ A.obj.hom),
     isEtale_comp B S hS
       (isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback a.hom.left c.hom.left).flip
-        (SpacesEtale.isEtale_toSpaces_map B S hS _ c)) A.2⟩⟩
+        (SpacesEtale.isEtale_toSpaces_map B S hS _ c)) A.property⟩⟩
 
 /-- The first projection of `pairObj a c`, over the identity of `[n]`. -/
 noncomputable def pairFst {n : SimplexCategory} {V A C : SpacesEtale B S hS (Y.obj (op n))}
     (a : A ⟶ V) (c : C ⟶ V) : pairObj a c ⟶ (degreeInclusion Y n).obj A :=
   ⟨𝟙 n, pullback.fst a.hom.left c.hom.left, by
-    change _ = (pullback.fst a.hom.left c.hom.left ≫ A.1.hom) ≫ Y.map (𝟙 n).op
+    change _ = (pullback.fst a.hom.left c.hom.left ≫ A.obj.hom) ≫ Y.map (𝟙 n).op
     rw [op_id, Y.map_id, Category.comp_id]
     rfl⟩
 
@@ -325,7 +325,7 @@ noncomputable def pairFst {n : SimplexCategory} {V A C : SpacesEtale B S hS (Y.o
 noncomputable def pairSnd {n : SimplexCategory} {V A C : SpacesEtale B S hS (Y.obj (op n))}
     (a : A ⟶ V) (c : C ⟶ V) : pairObj a c ⟶ (degreeInclusion Y n).obj C :=
   ⟨𝟙 n, pullback.snd a.hom.left c.hom.left, by
-    change _ = (pullback.fst a.hom.left c.hom.left ≫ A.1.hom) ≫ Y.map (𝟙 n).op
+    change _ = (pullback.fst a.hom.left c.hom.left ≫ A.obj.hom) ≫ Y.map (𝟙 n).op
     rw [op_id, Y.map_id, Category.comp_id]
     exact (whisker_eq _ (Over.w c.hom).symm).trans ((Category.assoc _ _ _).symm.trans
       ((eq_whisker pullback.condition.symm _).trans ((Category.assoc _ _ _).trans
@@ -365,17 +365,17 @@ theorem pullbackCover_isCovering {U : SimplicialSpacesEtaleSite B S hS Y}
       ⟨(pullbackObj h U).obj, pullbackCover h E⟩ := by
   intro x
   obtain ⟨i, y, hy⟩ :=
-    hE (pointsMap B S hS _ (pullback.fst U.obj.1.hom (h.app (op U.degree))).hom x)
-  have hm : ((pullbackCover h E).f i).hom.left ≫ pullback.snd U.obj.1.hom (h.app (op U.degree)) =
-      pullback.snd (E.X i).1.hom (h.app (op U.degree)) := Over.w ((pullbackCover h E).f i).hom
+    hE (pointsMap B S hS _ (pullback.fst U.obj.obj.hom (h.app (op U.degree))).hom x)
+  have hm : ((pullbackCover h E).f i).hom.left ≫ pullback.snd U.obj.obj.hom (h.app (op U.degree)) =
+      pullback.snd (E.X i).obj.hom (h.app (op U.degree)) := Over.w ((pullbackCover h E).f i).hom
   have s : IsPullback (((pullbackCover h E).f i).hom.left ≫
-      pullback.snd U.obj.1.hom (h.app (op U.degree)))
-      (pullback.fst (E.X i).1.hom (h.app (op U.degree))) (h.app (op U.degree))
-      ((E.f i).hom.left ≫ U.obj.1.hom) := by
+      pullback.snd U.obj.obj.hom (h.app (op U.degree)))
+      (pullback.fst (E.X i).obj.hom (h.app (op U.degree))) (h.app (op U.degree))
+      ((E.f i).hom.left ≫ U.obj.obj.hom) := by
     rw [hm, Over.w (E.f i).hom]
     exact (IsPullback.of_hasPullback _ _).flip
   have sq := IsPullback.of_right s (pullback.lift_fst _ _ _)
-    (IsPullback.of_hasPullback U.obj.1.hom (h.app (op U.degree))).flip
+    (IsPullback.of_hasPullback U.obj.obj.hom (h.app (op U.degree))).flip
   obtain ⟨w, hw, -⟩ := exists_point_of_isPullback B S hS sq x y hy.symm
   exact ⟨i, w, hw⟩
 
@@ -406,23 +406,26 @@ theorem exists_lift_pullbackFunctor_pair {n : SimplexCategory}
     congrArg Hom.hom w
   have hf : ∀ {D : SpacesEtale B S hS (Y.obj (op n))} (d : D ⟶ V),
       ((pullbackFunctor h).map ((degreeInclusion Y n).map d)).hom ≫
-        pullback.fst V.1.hom (h.app (op n)) = pullback.fst D.1.hom (h.app (op n)) ≫ d.hom.left :=
+        pullback.fst V.obj.hom (h.app (op n)) = pullback.fst D.obj.hom (h.app
+            (op n)) ≫ d.hom.left :=
     fun _ => pullback.lift_fst _ _ _
-  have c₁ : (gi.hom ≫ pullback.fst A.1.hom (h.app (op n))) ≫ a.hom.left =
-      (gj.hom ≫ pullback.fst C.1.hom (h.app (op n))) ≫ c.hom.left :=
+  have c₁ : (gi.hom ≫ pullback.fst A.obj.hom (h.app (op n))) ≫ a.hom.left =
+      (gj.hom ≫ pullback.fst C.obj.hom (h.app (op n))) ≫ c.hom.left :=
     (Category.assoc _ _ _).trans ((whisker_eq _ (hf a).symm).trans
       ((Category.assoc _ _ _).symm.trans ((eq_whisker hw _).trans ((Category.assoc _ _ _).trans
         ((whisker_eq _ (hf c)).trans (Category.assoc _ _ _).symm)))))
-  have c₂ : pullback.lift _ _ c₁ ≫ (pairObj a c).obj.1.hom =
-      (Z.obj.1.hom ≫ X.map gi.base.op) ≫ h.app (op n) :=
+  have c₂ : pullback.lift _ _ c₁ ≫ (pairObj a c).obj.obj.hom =
+      (Z.obj.obj.hom ≫ X.map gi.base.op) ≫ h.app (op n) :=
     (Category.assoc _ _ _).symm.trans ((eq_whisker (pullback.lift_fst _ _ _) _).trans
       ((Category.assoc _ _ _).trans ((whisker_eq _ pullback.condition).trans
         ((Category.assoc _ _ _).symm.trans (eq_whisker gi.w _)))))
-  have hi : (Z.obj.1.hom ≫ X.map gi.base.op) ≫ X.map (𝟙 n).op = Z.obj.1.hom ≫ X.map gi.base.op :=
+  have hi : (Z.obj.obj.hom ≫
+      X.map gi.base.op) ≫ X.map (𝟙 n).op = Z.obj.obj.hom ≫ X.map gi.base.op :=
     (whisker_eq _ (X.map_id _)).trans (Category.comp_id _)
-  have hj : (Z.obj.1.hom ≫ X.map gi.base.op) ≫ X.map (𝟙 n).op = Z.obj.1.hom ≫ X.map gj.base.op :=
-    hi.trans (congrArg (fun t : n ⟶ Z.degree => Z.obj.1.hom ≫ X.map t.op) hb)
-  refine ⟨⟨gi.base, pullback.lift (pullback.lift _ _ c₁) (Z.obj.1.hom ≫ X.map gi.base.op) c₂,
+  have hj : (Z.obj.obj.hom ≫
+      X.map gi.base.op) ≫ X.map (𝟙 n).op = Z.obj.obj.hom ≫ X.map gj.base.op :=
+    hi.trans (congrArg (fun t : n ⟶ Z.degree => Z.obj.obj.hom ≫ X.map t.op) hb)
+  refine ⟨⟨gi.base, pullback.lift (pullback.lift _ _ c₁) (Z.obj.obj.hom ≫ X.map gi.base.op) c₂,
     pullback.lift_snd _ _ _⟩, Hom.ext (Category.id_comp _) ?_,
     Hom.ext ((Category.id_comp _).trans hb) ?_⟩
   all_goals refine pullback.hom_ext ?_ ?_
@@ -468,7 +471,7 @@ theorem isSheaf_pullbackFunctor_op_comp
     (pairFst_comp (E.f i) (E.f j))
   change P.map ((pullbackFunctor h).map (pairFst (E.f i) (E.f j))).op (x i) =
     P.map ((pullbackFunctor h).map (pairSnd (E.f i) (E.f j))).op (x j) at hc
-  rw [← h₁, ← h₂, op_comp, op_comp, FunctorToTypes.map_comp_apply, FunctorToTypes.map_comp_apply,
+  rw [← h₁, ← h₂, op_comp, op_comp, Functor.map_comp_apply, Functor.map_comp_apply,
     hc]
 
 /-- **Stacks 0DE7.** Base change along a morphism `h : X ⟶ Y` of simplicial algebraic spaces is
@@ -476,7 +479,7 @@ continuous for the spaces-étale topologies. -/
 instance pullbackFunctor_isContinuous :
     (pullbackFunctor h).IsContinuous (topology Y) (topology X) where
   op_comp_isSheaf_of_types G :=
-    isSheaf_pullbackFunctor_op_comp h ((isSheaf_iff_isSheaf_of_type _ _).1 G.2)
+    isSheaf_pullbackFunctor_op_comp h ((isSheaf_iff_isSheaf_of_type _ _).1 G.property)
 
 end SimplicialSpacesEtaleSite
 
@@ -490,7 +493,7 @@ variable {B S hS} {X Y : SimplicialObject (AlgebraicSpaces B S hS)} (h : X ⟶ Y
 @[simps]
 noncomputable def pullbackFunctorProjection :
     pullbackFunctor h ⋙ toSpaces X ⟶ toSpaces Y where
-  app V := pullback.fst V.obj.1.hom (h.app (op V.degree))
+  app V := pullback.fst V.obj.obj.hom (h.app (op V.degree))
   naturality _ _ _ := pullback.lift_fst _ _ _
 
 /-- **Stacks 0DE7.** The structure map `h♯ : 𝒪_Y ⟶ h_* 𝒪_X` of a morphism of simplicial

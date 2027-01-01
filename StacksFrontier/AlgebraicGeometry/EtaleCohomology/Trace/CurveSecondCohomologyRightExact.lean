@@ -81,15 +81,15 @@ theorem epi_finiteTypeContinuousModuleCoinvariantsQuotient {G : Type (u + 1)} [G
 
 section Psi
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1] (y : GeometricPoint U.1)
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj] (y : GeometricPoint U.obj)
   [Smooth q] [IsProper q] [Fintype Λ]
   (hn : IsUnit ((Fintype.card Λ : ℕ) : K)) {ζ : K} (hζ : IsPrimitiveRoot ζ (Fintype.card Λ))
-  (jC : U.1 ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
+  (jC : U.obj ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
 
 /-- **`ψ_N` is surjective**: `H²(C, j_!-)` is right exact and `ℱ_N ⟶ (N_π)_U` is an
 epimorphism. -/
 theorem surjective_curveRepresentationCoinvariantsMap
-    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.1 y)) :
+    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.obj y)) :
     Function.Surjective (curveRepresentationCoinvariantsMap B U y q Λ hn hζ jC hfin N) := by
   have := preservesFiniteColimits_representationSheaf B U y Λ
   have := epi_finiteTypeContinuousModuleCoinvariantsQuotient Λ N

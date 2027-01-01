@@ -54,6 +54,19 @@ consumed by `AlgebraicGeometry.Space.bijective_comp_single_limitComparison_baseR
 * [Stacks Project, Tag 09IY](https://stacks.math.columbia.edu/tag/09IY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_baseRingPointModulesEquiv_functor
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.qcohDerivedProp_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -64,11 +77,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 
 section Point
 
@@ -100,7 +110,7 @@ then `K` is perfect (Stacks 08G5): that complex, carried to the point, is strict
 theorem isPerfect_point_of_isPerfect_pointDerivedEquiv
     (K : DerivedCategory (pointRingedTopos (CommRingCat.of R)).Modules)
     (hK : StacksDraft.Perfect.IsPerfect ((pointDerivedEquiv (R := R)).functor.obj K)) :
-    (pointRingedTopos (CommRingCat.of R)).toRingedSite.IsPerfect K := by
+    (pointRingedTopos (CommRingCat.of R)).IsPerfect K := by
   obtain ⟨P, a, b, ha, hb, hfin, hproj, ⟨i⟩⟩ := hK
   let e := baseRingPointModulesEquiv (R := R)
   have hbd : {n : ℤ | ¬ IsZero (P.X n)}.Finite := by
@@ -115,7 +125,7 @@ theorem isPerfect_point_of_isPerfect_pointDerivedEquiv
         (Shrink.linearEquiv R R).toModuleIso).symm ≪≫
         baseRingPointModulesEquivUnitIso.symm) ≪≫ e.unitIso.symm.app _
   obtain ⟨L, hL, ⟨j⟩⟩ := RingedSite.isPerfect_Q_obj_of_isStrictlyPerfect
-    (pointRingedTopos (CommRingCat.of R)).toRingedSite _
+    (pointRingedTopos (CommRingCat.of R)) _
     (Stacks.SheafOfModules.isStrictlyPerfect_mapHomologicalComplex_of_finite_projective
       e.inverse hunit hbd hfin hproj)
   exact ⟨L, hL, ⟨j ≪≫ (e.inverse.mapDerivedCategoryFactors.app P).symm ≪≫
@@ -158,7 +168,7 @@ def singleBaseRingTensorModuleIso (f : X ⟶ schemeSpace T)
 /-- The derived equivalence `D(𝒪_X) ≌ D(spaces-étale model)`, with functor the derived functor of
 the inverse of `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv`. -/
 def spacesEtaleModelDerivedEquivSymm (X : AlgebraicSpaces B S hS) :
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ≌
+    DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ≌
       DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules :=
   Stacks.DerivedGlueing.mapDerivedCategoryEquivalence
     (spacesEtaleModelModulesEquiv B S hS X).inverse
@@ -177,13 +187,13 @@ spaces-étale model, and suppose that `L = RΓ(X, P'^∨)` is perfect on the poi
 def coyonedaSingleBaseRingTensorModuleIso (hZ : B.Contains (⊤_ Scheme.{u}))
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hP : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P)
     (hL : letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT
-      (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+      (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj
-        (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite
+        (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X)
           ((spacesEtaleModelModulesEquiv B S hS X).inverse.mapDerivedCategory.obj P)))) :
     letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT
     baseRingTensorModule B S hS X (baseRingHomOfMap f) ⋙ DerivedCategory.singleFunctor _ 0 ⋙
@@ -191,23 +201,28 @@ def coyonedaSingleBaseRingTensorModuleIso (hZ : B.Contains (⊤_ Scheme.{u}))
       (baseRingPointModulesEquiv (R := baseRing B S hS T)).inverse ⋙
         DerivedCategory.singleFunctor _ 0 ⋙
         coyoneda.obj (op (RingedSite.derivedDual
-          (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite
+          (pointRingedTopos (CommRingCat.of (baseRing B S hS T)))
           ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj
-            (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite
+            (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X)
               ((spacesEtaleModelModulesEquiv B S hS X).inverse.mapDerivedCategory.obj P))))) :=
   letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT
   let f' := spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f)
   let hmos := isMorphismOfSites_spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f)
   let D := spacesEtaleModelDerivedEquivSymm X
   let P' := (spacesEtaleModelModulesEquiv B S hS X).inverse.mapDerivedCategory.obj P
-  have hP' : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect P' :=
+  have hP' : (spacesEtaleModelRingedTopos B S hS X).IsPerfect P' :=
     isPerfect_spacesEtaleModelModulesEquiv_inverse B S hS X P hP
+  haveI := CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+    (spacesEtaleModelRingedTopos B S hS X).J
+  haveI := CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).J
   have hpf : ∀ K, IsIso
       (Stacks.Cohomology.ProjectionFormulaOnRingedTopoi.projectionFormulaMap f' hmos
-        (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite P') K) :=
+        (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X) P') K) :=
     fun K => isIso_projectionFormulaMap_spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f)
       hZ hXqc hXqs _
-      (derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.1 X.2 _
+      (derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.obj
+          X.property _
         (isPerfect_spacesEtaleModelModulesEquiv_functor B S hS X _
           (RingedSite.isPerfect_derivedDual _ _ hP'))) K
   (Functor.associator _ _ _).symm ≪≫
@@ -228,13 +243,13 @@ placing a module in degree zero commutes with countable products. -/
 theorem bijective_comp_single_pi_baseRingTensorModule (hZ : B.Contains (⊤_ Scheme.{u}))
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hP : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P)
     (hL : letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT
-      (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+      (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj
-        (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite
+        (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X)
           ((spacesEtaleModelModulesEquiv B S hS X).inverse.mapDerivedCategory.obj P))))
     (M : ℕ → ModuleCat.{u} (baseRing B S hS T)) :
     Function.Bijective
@@ -243,7 +258,7 @@ theorem bijective_comp_single_pi_baseRingTensorModule (hZ : B.Contains (⊤_ Sch
         fun n : ℕ => a ≫ (DerivedCategory.singleFunctor _ 0).map
           ((baseRingTensorModule B S hS X (baseRingHomOfMap f)).map (Pi.π M n))) := by
   let H := baseRingTensorModule B S hS X (baseRingHomOfMap f) ⋙
-    DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0 ⋙ coyoneda.obj (op P)
+    DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0 ⋙ coyoneda.obj (op P)
   have : PreservesLimitsOfShape (Discrete ℕ)
       (DerivedCategory.singleFunctor
         (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).Modules 0) :=
@@ -286,10 +301,11 @@ theorem bijective_comp_single_limitComparison_baseRingTensorModule_of_isPerfect_
     [HasProduct fun n : ℕ =>
       (baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (Msys.obj ⟨n⟩)]
     [HasLimit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f))]
-    (hpush : ∀ K, (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect K →
-      (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+    (hpush : ∀ K, (spacesEtaleModelRingedTopos B S hS X).IsPerfect K →
+      (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
         ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj K))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : qcohDerivedProp B S hS X E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : qcohDerivedProp B S
+        hS X E) :
     Function.Bijective
       (fun a : E ⟶ (DerivedCategory.singleFunctor _ 0).obj
           ((baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (limit Msys)) =>
@@ -298,7 +314,8 @@ theorem bijective_comp_single_limitComparison_baseRingTensorModule_of_isPerfect_
   obtain ⟨hqc, hqs⟩ := qcqs_of_isFinitePresentation_schemeSpace hZ f hT hfp
   obtain ⟨P, hP, hgen⟩ := exists_isPerfect_isZero_iff_forall_hom_shift_eq_zero B S hS hZ X hqc hqs
   let G : (qcohDerivedProp B S hS X).FullSubcategory :=
-    ⟨P, derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.1 X.2 P hP⟩
+    ⟨P, derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.obj
+        X.property P hP⟩
   have hG : (ObjectProperty.singleton G).IsWeakTriangulatedGenerator := by
     intro K hK
     refine IsZero.of_full_of_faithful_of_isZero (qcohDerivedProp B S hS X).ι K

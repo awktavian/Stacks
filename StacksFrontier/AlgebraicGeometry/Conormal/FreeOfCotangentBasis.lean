@@ -47,8 +47,8 @@ variable {Z X : Scheme.{u}} [IsAffine X] (i : Z ⟶ X) [IsClosedImmersion i] {r 
 
 /-- A closed immersion into an affine scheme restricts to a closed immersion over `⊤`. -/
 theorem isClosedImmersion_resLE_top :
-    IsClosedImmersion (i.resLE (Stacks.Blowup.AffineModel.wholeSpace X).1
-      (i ⁻¹ᵁ (Stacks.Blowup.AffineModel.wholeSpace X).1) le_rfl) := by
+    IsClosedImmersion (i.resLE (Stacks.Blowup.AffineModel.wholeSpace X).val
+      (i ⁻¹ᵁ (Stacks.Blowup.AffineModel.wholeSpace X).val) le_rfl) := by
   rw [Scheme.Hom.resLE_eq_morphismRestrict]
   infer_instance
 
@@ -65,11 +65,11 @@ def conormalSectionOfTop (a : chartIdeal i (Stacks.Blowup.AffineModel.wholeSpace
 /-- The section attached to `c · a` is `c` times the section attached to `a`. -/
 theorem conormalSectionOfTop_smul (c : Γ(X, ⊤))
     (a : chartIdeal i (Stacks.Blowup.AffineModel.wholeSpace X)) :
-    conormalSectionOfTop i ⟨c * a, Ideal.mul_mem_left _ c a.2⟩ =
+    conormalSectionOfTop i ⟨c * a, Ideal.mul_mem_left _ c a.property⟩ =
       (show Γ(Z, ⊤) from (i.app ⊤).hom c) • conormalSectionOfTop i a :=
   (conormalAlgebra i).localMap_smul (Stacks.Blowup.AffineModel.wholeSpace X)
     (isClosedImmersion_resLE_top i) 1 c
-    ⟨a, by simp⟩ ⟨c * a, by simpa using Ideal.mul_mem_left _ c a.2⟩ rfl
+    ⟨a, by simp⟩ ⟨c * a, by simpa using Ideal.mul_mem_left _ c a.property⟩ rfl
 
 /-- `conormalSectionOfTop` is additive. -/
 theorem conormalSectionOfTop_add (a b : chartIdeal i (Stacks.Blowup.AffineModel.wholeSpace X)) :
@@ -92,7 +92,7 @@ theorem conormalSectionOfTop_surjective : Function.Surjective (conormalSectionOf
   obtain ⟨a, ha⟩ :=
     (conormalAlgebra i).localMap_surjective (Stacks.Blowup.AffineModel.wholeSpace X)
       (isClosedImmersion_resLE_top i) 1 t
-  exact ⟨⟨a, by simpa using a.2⟩, ha⟩
+  exact ⟨⟨a, by simpa using a.property⟩, ha⟩
 
 /-- The section attached to `0` is `0`. -/
 theorem conormalSectionOfTop_zero :
@@ -151,7 +151,7 @@ theorem span_conormalSectionOfTop
     Submodule.span Γ(Z, ⊤) (Set.range fun j => conormalSectionOfTop i (y j)) = ⊤ := by
   refine eq_top_iff.2 fun t _ => ?_
   obtain ⟨a, rfl⟩ := conormalSectionOfTop_surjective i t
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 (hspan a.2)
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 (hspan a.property)
   have ha : a = ∑ j, c j • y j :=
     Subtype.ext (by rw [coe_sum_smul_ideal]; exact hc.symm)
   rw [ha, conormalSectionOfTop_finsetSum_smul]

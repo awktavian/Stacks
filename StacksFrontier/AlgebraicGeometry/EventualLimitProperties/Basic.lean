@@ -35,7 +35,6 @@ one affine open of one stage.
 
 ## Main results
 
-* `AlgebraicGeometry.EventualLimit.isAffine_of_isLimit`: a limit of affine schemes is affine.
 * `AlgebraicGeometry.EventualLimit.isLimitPreimageCone`: `preimageCone` is a limit cone.
 * `AlgebraicGeometry.EventualLimit.preimageDiagram_isAffineHom`: a diagram with affine transition
   morphisms has a diagram of preimages with affine transition morphisms.
@@ -69,25 +68,6 @@ of that open subscheme agree. -/
 lemma hom_ext_opens {X Y : Scheme.{u}} {V : Y.Opens} {a b : X ⟶ V.toScheme}
     (h : a ≫ V.ι = b ≫ V.ι) : a = b :=
   (cancel_mono V.ι).mp h
-
-/-- A limit of a diagram of affine schemes is affine.  Unlike the corresponding statement in
-Mathlib there is no restriction on the universe of the index category: the limit cone is given,
-so no large colimit of rings needs to exist. -/
-lemma isAffine_of_isLimit {J : Type w} [Category.{v} J]
-    (F : J ⥤ Scheme.{u}) (c : Cone F) (hc : IsLimit c)
-    [∀ j, IsAffine (F.obj j)] : IsAffine c.pt := by
-  let α : F ⟶ (F ⋙ Scheme.Γ.rightOp) ⋙ Scheme.Spec :=
-    Functor.whiskerLeft F ΓSpec.adjunction.unit
-  have hα (j : J) : IsIso (α.app j) := IsAffine.affine
-  have : IsIso α := NatIso.isIso_of_isIso_app α
-  have hc' : IsLimit ((Cone.postcompose (asIso α).hom).obj c) :=
-    (IsLimit.postcomposeHomEquiv (asIso α) c).symm hc
-  have hcSpec : IsLimit (Scheme.Spec.mapCone (Scheme.Γ.rightOp.mapCone c)) :=
-    isLimitOfPreserves Scheme.Spec (isLimitOfPreserves Scheme.Γ.rightOp hc)
-  have : IsAffine (Scheme.Spec.mapCone (Scheme.Γ.rightOp.mapCone c)).pt := by
-    dsimp
-    infer_instance
-  exact .of_isIso (hc'.conePointUniqueUpToIso hcSpec).hom
 
 /-! ### The diagram of preimages of an open of a stage -/
 
@@ -204,7 +184,7 @@ lemma isAffineOpen_preimage_π_app [IsCofiltered I]
     (c : Cone D) (hc : IsLimit c) (i : I) {U : (D.obj i).Opens} (hU : IsAffineOpen U) :
     IsAffineOpen (c.π.app i ⁻¹ᵁ U) := by
   have := isAffine_preimageDiagram_obj D i hU
-  exact isAffine_of_isLimit _ _ (isLimitPreimageCone D c hc i U)
+  exact Scheme.isAffine_of_isLimit _ (isLimitPreimageCone D c hc i U)
 
 /-- The projections from a cofiltered limit of schemes with affine transition morphisms are
 affine.  This is the universe polymorphic version of `AlgebraicGeometry.isAffineHom_π_app`. -/
@@ -259,7 +239,7 @@ lemma surjective_ι (hsurj : ∀ j, Function.Surjective (F.map (arr j)).hom) :
     ext y
     rfl
   intro z
-  obtain ⟨x, hx⟩ := ((hd.desc e).hom z).2
+  obtain ⟨x, hx⟩ := ((hd.desc e).hom z).property
   refine ⟨x, hx.trans ?_⟩
   have h2 := congrArg (fun q : d.pt ⟶ d.pt => q.hom z) hcomp
   simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply, CommRingCat.hom_id,
@@ -352,14 +332,14 @@ lemma exists_isIso_ι (harr_id : arr j₀ = 𝟙 j₀)
   classical
   have hK := ker_ι_eq_vanishingIdeal hd j₀ arr harr harr_id hsurj
   obtain ⟨σ, hσ⟩ := hfg
-  have hmem (y : {y // y ∈ σ}) : ∃ j, (F.map (arr j)).hom y.1 = 0 := by
-    have h : y.1 ∈ RingHom.ker (d.ι.app j₀).hom := by
+  have hmem (y : {y // y ∈ σ}) : ∃ j, (F.map (arr j)).hom y.val = 0 := by
+    have h : y.val ∈ RingHom.ker (d.ι.app j₀).hom := by
       rw [← hσ]
-      exact Ideal.subset_span y.2
+      exact Ideal.subset_span y.property
     rwa [hK] at h
   choose jy hjy using hmem
   obtain ⟨j₁, hj₁⟩ := IsFiltered.sup_objs_exists (σ.attach.image jy)
-  have hzero (y : {y // y ∈ σ}) : (F.map (arr j₁)).hom y.1 = 0 := by
+  have hzero (y : {y // y ∈ σ}) : (F.map (arr j₁)).hom y.val = 0 := by
     obtain ⟨g⟩ := hj₁ (Finset.mem_image_of_mem jy (Finset.mem_attach _ y))
     exact map_arr_eq_zero j₀ arr harr g (hjy y)
   have hle : RingHom.ker (d.ι.app j₀).hom ≤ RingHom.ker (F.map (arr j₁)).hom := by

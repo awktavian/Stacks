@@ -239,23 +239,23 @@ theorem tag0D2Z_space :
     IsOpenSubspace s.site s.base s.containsBase (ofUnitalHom s f L ψ).locus ∧
     (ofUnitalHom s f L ψ).invertibleMorphism ≫ s.relativeProjπ =
       (ofUnitalHom s f L ψ).locus.ι ≫ f.hom ∧
-    (∀ {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X.1) {k : ℕ}
+    (∀ {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X.obj) {k : ℕ}
       (_ : 0 < k) [Epi (((ofUnitalHom s f L ψ).twisting W w).app (k : ℤ))],
       yonedaEquiv w ∈ (ofUnitalHom s f L ψ).locus.obj (Opposite.op W)) ∧
-    (∀ {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X.1) {k : ℕ}
+    (∀ {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X.obj) {k : ℕ}
       (hk : 0 < k) [Epi (((ofUnitalHom s f L ψ).twisting W w).app (k : ℤ))],
       (ofUnitalHom s f L ψ).factor w (mem_locus_ofUnitalHom_of_epi s f L ψ w hk) ≫
           (ofUnitalHom s f L ψ).invertibleMorphism =
         (ofUnitalHom s f L ψ).quadruplePoint w hk) ∧
     (∀ Φ : (ofUnitalHom s f L ψ).locus.toFunctor ⟶ s.relativeProjFunctor,
       Φ ≫ s.relativeProjπ = (ofUnitalHom s f L ψ).locus.ι ≫ f.hom →
-      (∀ {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X.1) {k : ℕ}
+      (∀ {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X.obj) {k : ℕ}
         (hk : 0 < k) [Epi (((ofUnitalHom s f L ψ).twisting W w).app (k : ℤ))],
         (ofUnitalHom s f L ψ).factor w (mem_locus_ofUnitalHom_of_epi s f L ψ w hk) ≫ Φ =
           (ofUnitalHom s f L ψ).quadruplePoint w hk) →
       Φ = (ofUnitalHom s f L ψ).invertibleMorphism) ∧
-    (∀ {X' Y' : BigFppfOver s.site s.base s.containsBase} (g' : yoneda.obj X' ⟶ X.1)
-      (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.1) (hsq : yoneda.map f' ≫ g = g' ≫ f.hom),
+    (∀ {X' Y' : BigFppfOver s.site s.base s.containsBase} (g' : yoneda.obj X' ⟶ X.obj)
+      (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.obj) (hsq : yoneda.map f' ≫ g = g' ≫ f.hom),
       (ofUnitalHom s f L ψ).locus.preimage g' = subspaceOfOpens s.site s.base s.containsBase X'
           (toGradedPowerMap ((ofUnitalHom s f L ψ).squarePsi g' f' g hsq)).coveringOpen ∧
       ∀ {T : BigFppfOver s.site s.base s.containsBase} (t : T ⟶ X')
@@ -263,7 +263,7 @@ theorem tag0D2Z_space :
         (s.relativeProjPoints.pointEquivProjOver Y' g (t ≫ f')
             ⟨(ofUnitalHom s f L ψ).factor (yoneda.map t ≫ g') ht ≫
                 (ofUnitalHom s f L ψ).invertibleMorphism,
-              (ofUnitalHom s f L ψ).factor_invertibleMorphism_comp_π g' f' g hsq t ht⟩).1 =
+              (ofUnitalHom s f L ψ).factor_invertibleMorphism_comp_π g' f' g hsq t ht⟩).val =
           Stacks.AlgebraicGeometry.RelativeProjInvertibleMorphism.liftOfPreimageEqTop _
               ((BigFppfOver.toScheme s.site s.base s.containsBase).map t)
               ((ofUnitalHom s f L ψ).preimage_coveringOpen_squarePsi_eq_top g' f' g hsq t ht) ≫
@@ -287,8 +287,8 @@ theorem tag0D2Z_space :
                 s.shrink.containsBase T).functor.map
               (chartSchemeTheta s f L ψ (locusPoint w) (locusOpen_locusPoint w) d)).hom ≫
             (chartTargetIso w d).hom) ∧
-      (∀ {X' Y' : BigFppfOver s.site s.base s.containsBase} (g' : yoneda.obj X' ⟶ X.1)
-        (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.1) (hsq : yoneda.map f' ≫ g = g' ≫ f.hom)
+      (∀ {X' Y' : BigFppfOver s.site s.base s.containsBase} (g' : yoneda.obj X' ⟶ X.obj)
+        (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.obj) (hsq : yoneda.map f' ≫ g = g' ≫ f.hom)
         (d : ℤ) {T : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase} (t : T ⟶ X')
         (w : yoneda.obj T ⟶ (locusSpaceOfUnitalHom s f L ψ).obj)
         (hw : yoneda.map t ≫ g' = locusPoint w)

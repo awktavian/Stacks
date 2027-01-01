@@ -151,11 +151,11 @@ private theorem isNoetherianRing_etaleLocalRing_of_hasEtaleLocalProperty
   obtain ⟨U, f, hSurj, hEtale, hUloc⟩ := hNloc
   obtain ⟨⟨V, hVU⟩⟩ := exists_pointed_smallEtaleNeighborhood B S hS F hF x f hSurj hEtale
   have hV : (bigEtaleSiteOfFppfSite B).Contains (chartScheme V.chart) := by
-    show ((BigFppfOver.toScheme B S hS).obj V.chart.obj.left).size < B.cutoff
+    change ((BigFppfOver.toScheme B S hS).obj V.chart.obj.left).size < B.cutoff
     rw [hVU]
     exact U.left.property
   have hVnoeth : IsLocallyNoetherian (chartScheme V.chart) := by
-    show IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V.chart.obj.left)
+    change IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V.chart.obj.left)
     rw [hVU]
     exact hUloc
   let R := (chartScheme V.chart).presheaf.stalk
@@ -186,28 +186,28 @@ dimension zero; being also Noetherian, it is Artinian by Stacks 00KH
 (`isFiniteLength_iff_isNoetherian_isArtinian`). -/
 theorem geometricLength_structureSheafModule_ne_top_and_pos
     (X : AlgebraicSpaces B S hS)
-    (hNloc : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hdec : IsDecentSpace B S hS X.1) (x : GeometricPoint B S hS X.1)
-    (hx : x.image ∈ genericPoints (points B S hS X.1)) :
+    (hNloc : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hdec : IsDecentSpace B S hS X.obj) (x : GeometricPoint B S hS X.obj)
+    (hx : x.image ∈ genericPoints (points B S hS X.obj)) :
     geometricLength B S hS X x (structureSheafModule B S hS X) ≠ ⊤ ∧
       0 < geometricLength B S hS X x (structureSheafModule B S hS X) := by
-  have hloc : IsLocalRing (etaleLocalRing B S hS X.1 x) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 x
-  have hnoeth : IsNoetherianRing (etaleLocalRing B S hS X.1 x) :=
-    isNoetherianRing_etaleLocalRing_of_hasEtaleLocalProperty B S hS X.1 X.2 hNloc x
+  have hloc : IsLocalRing (etaleLocalRing B S hS X.obj x) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property x
+  have hnoeth : IsNoetherianRing (etaleLocalRing B S hS X.obj x) :=
+    isNoetherianRing_etaleLocalRing_of_hasEtaleLocalProperty B S hS X.obj X.property hNloc x
   have hdim0 : localRingDimension B S hS x.image = 0 :=
-    localRingDimension_eq_zero_of_mem_genericPoints B S hS X.2 hdec hx
-  have hkrull0 : ringKrullDim (etaleLocalRing B S hS X.1 x) = 0 := by
-    rw [ringKrullDim_etaleLocalRing_eq_localRingDimension X.2 x, hdim0]
+    localRingDimension_eq_zero_of_mem_genericPoints B S hS X.property hdec hx
+  have hkrull0 : ringKrullDim (etaleLocalRing B S hS X.obj x) = 0 := by
+    rw [ringKrullDim_etaleLocalRing_eq_localRingDimension X.property x, hdim0]
     simp
-  have hKrullDimLE : Ring.KrullDimLE 0 (etaleLocalRing B S hS X.1 x) :=
+  have hKrullDimLE : Ring.KrullDimLE 0 (etaleLocalRing B S hS X.obj x) :=
     ringKrullDimZero_iff_ringKrullDim_eq_zero.mpr hkrull0
-  have hArt : IsArtinianRing (etaleLocalRing B S hS X.1 x) :=
+  have hArt : IsArtinianRing (etaleLocalRing B S hS X.obj x) :=
     isArtinianRing_iff_krullDimLE_zero.mpr hKrullDimLE
-  have hfin : IsFiniteLength (etaleLocalRing B S hS X.1 x) (etaleLocalRing B S hS X.1 x) :=
+  have hfin : IsFiniteLength (etaleLocalRing B S hS X.obj x) (etaleLocalRing B S hS X.obj x) :=
     isFiniteLength_iff_isNoetherian_isArtinian.mpr ⟨inferInstance, inferInstance⟩
   have hlen : geometricLength B S hS X x (structureSheafModule B S hS X) =
-      Module.length (etaleLocalRing B S hS X.1 x) (etaleLocalRing B S hS X.1 x) :=
+      Module.length (etaleLocalRing B S hS X.obj x) (etaleLocalRing B S hS X.obj x) :=
     (structureSheafGeometricStalkEquiv B S hS X x).length_eq
   rw [hlen]
   exact ⟨Module.length_ne_top_iff.mpr hfin, Module.length_pos_iff.mpr hloc.toNontrivial⟩
@@ -219,22 +219,22 @@ section CoherentModule
 variable (X : AlgebraicSpaces B S hS)
 
 /-- A point of an étale scheme chart lies over the point of `|X|` it determines. -/
-theorem chartPoint_chartSchemeToPoints (W : SmallEtale B S hS X.1) (u : chartScheme W) :
-    ChartPoint B S hS W.obj.left W.obj.hom u (chartSchemeToPoints B S hS X.1 W u) :=
+theorem chartPoint_chartSchemeToPoints (W : SmallEtale B S hS X.obj) (u : chartScheme W) :
+    ChartPoint B S hS W.obj.left W.obj.hom u (chartSchemeToPoints B S hS X.obj W u) :=
   ⟨canonicalSiteFieldPoint B S hS W.obj.left u,
     canonicalSiteFieldPoint_point B S hS W.obj.left u, rfl⟩
 
 /-- **A point of an étale scheme chart above the image of a geometric point is the point of a
 small étale neighbourhood of that geometric point with the same chart.**  This is Stacks 05VN
 read on the chart, `AlgebraicGeometry.Space.exists_chartLift_of_chartPoint`. -/
-theorem exists_smallEtaleNeighborhood_chart_eq (xbar : GeometricPoint B S hS X.1)
-    (W : SmallEtale B S hS X.1) (u : chartScheme W)
-    (hu : chartSchemeToPoints B S hS X.1 W u = xbar.image) :
+theorem exists_smallEtaleNeighborhood_chart_eq (xbar : GeometricPoint B S hS X.obj)
+    (W : SmallEtale B S hS X.obj) (u : chartScheme W)
+    (hu : chartSchemeToPoints B S hS X.obj W u = xbar.image) :
     ∃ V : SmallEtaleNeighborhood xbar, ∃ h : V.chart = W,
-      h ▸ chartPoint B S hS X.1 V = u := by
+      h ▸ chartPoint B S hS X.obj V = u := by
   have hcp := chartPoint_chartSchemeToPoints B S hS X W u
   rw [hu] at hcp
-  obtain ⟨q, hq, hqu⟩ := exists_chartLift_of_chartPoint B S hS X.2 xbar W u hcp
+  obtain ⟨q, hq, hqu⟩ := exists_chartLift_of_chartPoint B S hS X.property xbar W u hcp
   exact ⟨⟨W, q, hq⟩, rfl, hqu⟩
 
 /-- **The length of a coherent module at a geometric point is the length of the stalk of its
@@ -247,17 +247,17 @@ The point `u` is the point of a small étale neighbourhood of `x̄` with chart `
 length at `x̄` is the length of the Zariski stalk (Stacks 0EE1,
 `AlgebraicGeometry.Space.geometricLength_eq_chartZariskiLength`), which is the ordinary stalk
 (`AlgebraicGeometry.Space.chartZariskiModuleStalkStalkEquiv`). -/
-theorem geometricLength_eq_length_stalk_restrictToChart (F : Modules.{u, u} B S hS X.1 X.2)
-    [F.IsQuasicoherentOnSite] (xbar : GeometricPoint B S hS X.1) (W : SmallEtale B S hS X.1)
-    (u : chartScheme W) (hu : chartSchemeToPoints B S hS X.1 W u = xbar.image) :
+theorem geometricLength_eq_length_stalk_restrictToChart (F : Modules.{u, u} B S hS X.obj X.property)
+    [F.IsQuasicoherentOnSite] (xbar : GeometricPoint B S hS X.obj) (W : SmallEtale B S hS X.obj)
+    (u : chartScheme W) (hu : chartSchemeToPoints B S hS X.obj W u = xbar.image) :
     geometricLength B S hS X xbar F =
       Module.length ((chartScheme W).presheaf.stalk u)
         (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
-          (restrictToChart B S hS X.2 F W).val.presheaf u) := by
+          (restrictToChart B S hS X.property F W).val.presheaf u) := by
   obtain ⟨V, rfl, rfl⟩ := exists_smallEtaleNeighborhood_chart_eq B S hS X xbar W u hu
-  rw [geometricLength_eq_chartZariskiLength B S hS X.2 V F,
-    chartZariskiLength_chart_chartPoint B S hS X.2 V F]
-  exact (chartZariskiModuleStalkStalkEquiv B S hS X.2 V F).length_eq
+  rw [geometricLength_eq_chartZariskiLength B S hS X.property V F,
+    chartZariskiLength_chart_chartPoint B S hS X.property V F]
+  exact (chartZariskiModuleStalkStalkEquiv B S hS X.property V F).length_eq
 
 /-- **Stacks 0EE4 at one chart point.**  Let `X` be a locally Noetherian algebraic space, let
 `F` be a coherent `𝒪_X`-module, let `u` be a point of an étale scheme chart `W` of `X`, and
@@ -274,30 +274,31 @@ of the components of its support are the points of finite nonzero stalk length
 (`Stacks.Chow.exists_isGenericPoint_component_supp_iff_length`); and that stalk length is the
 length at `x̄` (`AlgebraicGeometry.Space.geometricLength_eq_length_stalk_restrictToChart`). -/
 theorem exists_isGenericPoint_supp_restrictToChart_iff_geometricLength
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F]
-    (W : SmallEtale B S hS X.1) (u : chartScheme W) (xbar : GeometricPoint B S hS X.1)
-    (hu : chartSchemeToPoints B S hS X.1 W u = xbar.image) :
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F]
+    (W : SmallEtale B S hS X.obj) (u : chartScheme W) (xbar : GeometricPoint B S hS X.obj)
+    (hu : chartSchemeToPoints B S hS X.obj W u = xbar.image) :
     (∃ Z : irreducibleComponents
-        (SheafOfModules.supp (restrictToChart B S hS X.2 F W) : Set (chartScheme W)),
-        IsGenericPoint u (Subtype.val '' Z.1)) ↔
+        (SheafOfModules.supp (restrictToChart B S hS X.property F W) : Set (chartScheme W)),
+        IsGenericPoint u (Subtype.val '' Z.val)) ↔
       geometricLength B S hS X xbar F ≠ ⊤ ∧ 0 < geometricLength B S hS X xbar F := by
   have : IsLocallyNoetherian (chartScheme W) := isLocallyNoetherian_chartScheme B S hS X hLN W
-  have : (restrictToChart B S hS X.2 F W).IsQuasicoherent :=
+  have : (restrictToChart B S hS X.property F W).IsQuasicoherent :=
     isQuasicoherent_restrictToChart B S hS X F inferInstance W
-  have : (restrictToChart B S hS X.2 F W).IsFiniteType :=
+  have : (restrictToChart B S hS X.property F W).IsFiniteType :=
     isFiniteType_restrictToChart B S hS X F inferInstance
       (isFiniteTypeOnSite_of_isCoherentOnSite B S hS X F) W
   rw [geometricLength_eq_length_stalk_restrictToChart B S hS X F xbar W u hu]
   exact Stacks.Chow.exists_isGenericPoint_component_supp_iff_length
-    (X := chartScheme W) (restrictToChart B S hS X.2 F W) u
+    (X := chartScheme W) (restrictToChart B S hS X.property F W) u
 
 /-- A point of `|X|` is the image of a point of some étale scheme chart. -/
-theorem exists_chartSchemeToPoints_eq (x : points B S hS X.1) :
-    ∃ (W : SmallEtale B S hS X.1) (u : chartScheme W), chartSchemeToPoints B S hS X.1 W u = x := by
-  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X.1 x
-  obtain ⟨V⟩ := nonempty_smallEtaleNeighborhood X.2 xbar
-  refine ⟨V.chart, chartPoint B S hS X.1 V, ?_⟩
+theorem exists_chartSchemeToPoints_eq (x : points B S hS X.obj) :
+    ∃ (W : SmallEtale B S hS X.obj) (u : chartScheme
+        W), chartSchemeToPoints B S hS X.obj W u = x := by
+  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X.obj x
+  obtain ⟨V⟩ := nonempty_smallEtaleNeighborhood X.property xbar
+  refine ⟨V.chart, chartPoint B S hS X.obj V, ?_⟩
   rw [chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm]
   exact (chartPoint_iff_pointOfEtaleChart_eq B S hS V.chart _ _).mp
     (chartPoint_isChartPoint B S hS xbar V)
@@ -323,21 +324,21 @@ nonzero (`AlgebraicGeometry.Space.exists_isGenericPoint_supp_restrictToChart_iff
 and a chart point above `x` exists. -/
 @[stacks 0EE4 "conditions (1), (2) and (3)"]
 theorem tfae_isGenericPoint_supp_restrictToChart_geometricLength
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F]
-    (x : points B S hS X.1) :
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F]
+    (x : points B S hS X.obj) :
     List.TFAE
-      [∃ (W : SmallEtale B S hS X.1) (u : chartScheme W),
-          chartSchemeToPoints B S hS X.1 W u = x ∧
+      [∃ (W : SmallEtale B S hS X.obj) (u : chartScheme W),
+          chartSchemeToPoints B S hS X.obj W u = x ∧
             ∃ Z : irreducibleComponents
-                (SheafOfModules.supp (restrictToChart B S hS X.2 F W) : Set (chartScheme W)),
-              IsGenericPoint u (Subtype.val '' Z.1),
-        ∀ (W : SmallEtale B S hS X.1) (u : chartScheme W),
-          chartSchemeToPoints B S hS X.1 W u = x →
+                (SheafOfModules.supp (restrictToChart B S hS X.property F W) : Set (chartScheme W)),
+              IsGenericPoint u (Subtype.val '' Z.val),
+        ∀ (W : SmallEtale B S hS X.obj) (u : chartScheme W),
+          chartSchemeToPoints B S hS X.obj W u = x →
             ∃ Z : irreducibleComponents
-                (SheafOfModules.supp (restrictToChart B S hS X.2 F W) : Set (chartScheme W)),
-              IsGenericPoint u (Subtype.val '' Z.1),
-        ∀ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x →
+                (SheafOfModules.supp (restrictToChart B S hS X.property F W) : Set (chartScheme W)),
+              IsGenericPoint u (Subtype.val '' Z.val),
+        ∀ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x →
           geometricLength B S hS X xbar F ≠ ⊤ ∧ 0 < geometricLength B S hS X xbar F] := by
   tfae_have 1 → 3 := by
     rintro ⟨W, u, hu, hZ⟩ xbar hxbar
@@ -345,7 +346,7 @@ theorem tfae_isGenericPoint_supp_restrictToChart_geometricLength
       xbar (hu.trans hxbar.symm)).mp hZ
   tfae_have 3 → 2 := by
     intro h W u hu
-    obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.1 x
+    obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.obj x
     exact (exists_isGenericPoint_supp_restrictToChart_iff_geometricLength B S hS X hLN F W u
       xbar (hu.trans hxbar.symm)).mpr (h xbar hxbar)
   tfae_have 2 → 1 := by
@@ -355,17 +356,18 @@ theorem tfae_isGenericPoint_supp_restrictToChart_geometricLength
   tfae_finish
 
 /-- The support of the chart restriction of a coherent module is the inverse image of the
-support of the module under the map from the chart to `|X|`: this is Stacks 07TZ on the chart,
+support of the module under the map from the chart to `|X|`: this is Stacks 07TY on the chart,
 `AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf`, whose comparison
 hypothesis is Stacks 05VP, `AlgebraicGeometry.Space.isIso_chartStalkTensorComparison`. -/
-theorem supp_restrictToChart_eq_preimage_chartSchemeToPoints (F : Modules.{u, u} B S hS X.1 X.2)
-    [F.IsQuasicoherentOnSite] (W : SmallEtale B S hS X.1) :
-    SheafOfModules.supp (restrictToChart B S hS X.2 F W) =
-      chartSchemeToPoints B S hS X.1 W ⁻¹'
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+theorem supp_restrictToChart_eq_preimage_chartSchemeToPoints (F : Modules.{u, u} B S hS X.obj
+    X.property)
+    [F.IsQuasicoherentOnSite] (W : SmallEtale B S hS X.obj) :
+    SheafOfModules.supp (restrictToChart B S hS X.property F W) =
+      chartSchemeToPoints B S hS X.obj W ⁻¹'
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
   refine (supp_restrictToChart_eq_preimage_supportOfSheaf B S hS X W F fun xbar V => ?_).trans ?_
-  · have := isIso_chartStalkTensorComparison B S hS X.2 V F
-    exact ⟨asIso (chartStalkTensorComparison B S hS X.2 V F)⟩
+  · have := isIso_chartStalkTensorComparison B S hS X.property V F
+    exact ⟨asIso (chartStalkTensorComparison B S hS X.property V F)⟩
   · ext v
     rw [Set.mem_preimage, Set.mem_preimage, chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm]
 
@@ -383,21 +385,21 @@ lift to `W` (Stacks 03K2, `AlgebraicGeometry.Space.exists_specializes_pointsMap_
 and a specialization in `W` between two points with the same image is trivial (Stacks 03K5,
 `AlgebraicGeometry.Space.eq_of_specializes_of_pointsMap_eq_of_hasFiniteChartFibers`). -/
 theorem exists_isGenericPoint_supp_restrictToChart_iff_supportOfSheaf
-    (hdec : IsDecentSpace B S hS X.1) (F : Modules.{u, u} B S hS X.1 X.2)
-    [IsCoherent B S hS X.1 X.2 F] (W : SmallEtale B S hS X.1) (u : chartScheme W) :
+    (hdec : IsDecentSpace B S hS X.obj) (F : Modules.{u, u} B S hS X.obj X.property)
+    [IsCoherent B S hS X.obj X.property F] (W : SmallEtale B S hS X.obj) (u : chartScheme W) :
     (∃ Z : irreducibleComponents
-        (SheafOfModules.supp (restrictToChart B S hS X.2 F W) : Set (chartScheme W)),
-        IsGenericPoint u (Subtype.val '' Z.1)) ↔
-      ∃ Z : irreducibleComponents (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)),
-        IsGenericPoint (chartSchemeToPoints B S hS X.1 W u) (Subtype.val '' Z.1) := by
-  have := t0Space_points_of_isDecentSpace B S hS X.2 hdec
-  have := quasiSober_points_of_isDecentSpace B S hS X.2 hdec
-  have : (restrictToChart B S hS X.2 F W).IsFiniteType :=
+        (SheafOfModules.supp (restrictToChart B S hS X.property F W) : Set (chartScheme W)),
+        IsGenericPoint u (Subtype.val '' Z.val)) ↔
+      ∃ Z : irreducibleComponents (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)),
+        IsGenericPoint (chartSchemeToPoints B S hS X.obj W u) (Subtype.val '' Z.val) := by
+  have := t0Space_points_of_isDecentSpace B S hS X.property hdec
+  have := quasiSober_points_of_isDecentSpace B S hS X.property hdec
+  have : (restrictToChart B S hS X.property F W).IsFiniteType :=
     isFiniteType_restrictToChart B S hS X F inferInstance
       (isFiniteTypeOnSite_of_isCoherentOnSite B S hS X F) W
-  set T := supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) with hTdef
+  set T := supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) with hTdef
   have hT : IsClosed T := isClosed_supportOfSheaf_of_isCoherentOnSite B S hS X F
-  set f := chartSchemeToPoints B S hS X.1 W with hfdef
+  set f := chartSchemeToPoints B S hS X.obj W with hfdef
   set e := schemePointsHomeomorph B S hS W.obj.left with hedef
   have hfe : ∀ v, f (e v) = pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom v := by
     intro v
@@ -418,7 +420,7 @@ theorem exists_isGenericPoint_supp_restrictToChart_iff_supportOfSheaf
   refine and_congr_right fun _ => ⟨fun hmin y hy hyx => ?_, fun hmin y hy hyu => ?_⟩
   · have hv : pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom (e.symm u) = f u := by
       rw [← hfe, e.apply_symm_apply]
-    obtain ⟨v', hv'v, hv'⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS X.2 hyx
+    obtain ⟨v', hv'v, hv'⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS X.property hyx
       (fun V hV ψ hψ => hfin y V hV ψ hψ) W.obj.left W.obj.hom W.property (e.symm u) hv
     have hsp : e v' ⤳ u := by
       simpa only [e.apply_symm_apply] using hv'v.map e.continuous
@@ -430,7 +432,7 @@ theorem exists_isGenericPoint_supp_restrictToChart_iff_supportOfSheaf
     have himg : pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom (e.symm u) =
         pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom (e.symm y) := by
       rw [← hfe, ← hfe, e.apply_symm_apply, e.apply_symm_apply, hfy]
-    have heq := eq_of_specializes_of_pointsMap_eq_of_hasFiniteChartFibers B S hS X.2 hfin
+    have heq := eq_of_specializes_of_pointsMap_eq_of_hasFiniteChartFibers B S hS X.property hfin
       W.obj.left W.obj.hom W.property (e.symm u) (e.symm y) himg (hyu.map e.symm.continuous)
     simpa only [e.apply_symm_apply] using (congrArg e heq).symm
 
@@ -449,25 +451,25 @@ at every chart point above `x`
 (`AlgebraicGeometry.Space.exists_isGenericPoint_supp_restrictToChart_iff_supportOfSheaf`). -/
 @[stacks 0EE4 "conditions (1) to (4), for a decent space"]
 theorem tfae_isGenericPoint_supportOfSheaf_of_isDecentSpace
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hdec : IsDecentSpace B S hS X.1) (F : Modules.{u, u} B S hS X.1 X.2)
-    [IsCoherent B S hS X.1 X.2 F] (x : points B S hS X.1) :
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hdec : IsDecentSpace B S hS X.obj) (F : Modules.{u, u} B S hS X.obj X.property)
+    [IsCoherent B S hS X.obj X.property F] (x : points B S hS X.obj) :
     List.TFAE
-      [∃ (W : SmallEtale B S hS X.1) (u : chartScheme W),
-          chartSchemeToPoints B S hS X.1 W u = x ∧
+      [∃ (W : SmallEtale B S hS X.obj) (u : chartScheme W),
+          chartSchemeToPoints B S hS X.obj W u = x ∧
             ∃ Z : irreducibleComponents
-                (SheafOfModules.supp (restrictToChart B S hS X.2 F W) : Set (chartScheme W)),
-              IsGenericPoint u (Subtype.val '' Z.1),
-        ∀ (W : SmallEtale B S hS X.1) (u : chartScheme W),
-          chartSchemeToPoints B S hS X.1 W u = x →
+                (SheafOfModules.supp (restrictToChart B S hS X.property F W) : Set (chartScheme W)),
+              IsGenericPoint u (Subtype.val '' Z.val),
+        ∀ (W : SmallEtale B S hS X.obj) (u : chartScheme W),
+          chartSchemeToPoints B S hS X.obj W u = x →
             ∃ Z : irreducibleComponents
-                (SheafOfModules.supp (restrictToChart B S hS X.2 F W) : Set (chartScheme W)),
-              IsGenericPoint u (Subtype.val '' Z.1),
-        ∀ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x →
+                (SheafOfModules.supp (restrictToChart B S hS X.property F W) : Set (chartScheme W)),
+              IsGenericPoint u (Subtype.val '' Z.val),
+        ∀ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x →
           geometricLength B S hS X xbar F ≠ ⊤ ∧ 0 < geometricLength B S hS X xbar F,
         ∃ Z : irreducibleComponents
-            (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)),
-          IsGenericPoint x (Subtype.val '' Z.1)] := by
+            (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)),
+          IsGenericPoint x (Subtype.val '' Z.val)] := by
   have h := tfae_isGenericPoint_supp_restrictToChart_geometricLength B S hS X hLN F x
   tfae_have 1 ↔ 2 := h.out 1 2
   tfae_have 2 ↔ 3 := h.out 2 3
@@ -487,14 +489,14 @@ finite and nonzero**, on a decent, locally Noetherian algebraic space: (4) ⇒ (
 `AlgebraicGeometry.Space.tfae_isGenericPoint_supportOfSheaf_of_isDecentSpace`, with the component
 given in the subspace `Supp(F)`, at any geometric point above the generic point. -/
 theorem geometricLength_ne_top_and_pos_of_isGenericPoint_supportOfSheaf
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hdec : IsDecentSpace B S hS X.1) (F : Modules.{u, u} B S hS X.1 X.2)
-    [IsCoherent B S hS X.1 X.2 F] {x : points B S hS X.1}
-    (hx : x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
-    (Z : irreducibleComponents (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)))
-    (hZ : IsGenericPoint (⟨x, hx⟩ : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
-      Z.1)
-    (xbar : GeometricPoint B S hS X.1) (hxbar : xbar.LiesOver x) :
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hdec : IsDecentSpace B S hS X.obj) (F : Modules.{u, u} B S hS X.obj X.property)
+    [IsCoherent B S hS X.obj X.property F] {x : points B S hS X.obj}
+    (hx : x ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))
+    (Z : irreducibleComponents (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)))
+    (hZ : IsGenericPoint (⟨x, hx⟩ : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))
+      Z.val)
+    (xbar : GeometricPoint B S hS X.obj) (hxbar : xbar.LiesOver x) :
     geometricLength B S hS X xbar F ≠ ⊤ ∧ 0 < geometricLength B S hS X xbar F := by
   have hT := isClosed_supportOfSheaf_of_isCoherentOnSite B S hS X F
   have h43 := (tfae_isGenericPoint_supportOfSheaf_of_isDecentSpace B S hS X hLN hdec F x).out 4 3

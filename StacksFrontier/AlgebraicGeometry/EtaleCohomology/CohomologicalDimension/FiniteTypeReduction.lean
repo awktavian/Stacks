@@ -91,12 +91,12 @@ theorem Hom.etaleCohomologicalDimension_lt_top_of_finiteType_of_isAffine
     (isCompact_iff_finite_and_eq_biUnion_affineOpens (X := Y) (U := ⊤)).mp
       (by simpa using (isCompact_univ : IsCompact (Set.univ : Set Y)))
   have : Finite s := hs.to_subtype
-  let V : s → Y.Opens := fun i => i.1.1
+  let V : s → Y.Opens := fun i => i.val.val
   have hV (z : Y) : ∃ i, z ∈ V i := by
     have hz : z ∈ (⨆ i ∈ s, (i : Y.Opens)) := hcover ▸ trivial
     simpa [V] using hz
   refine Hom.etaleCohomologicalDimension_lt_top_of_openCover f V hV fun i => ?_
-  have : IsAffine (V i).toScheme := i.1.2
+  have : IsAffine (V i).toScheme := i.val.property
   have : CompactSpace (f ⁻¹ᵁ V i) :=
     isCompact_iff_compactSpace.mp (TopologicalSpace.NoetherianSpace.isCompact _)
   have hcd := Hom.etaleCohomologicalDimension_lt_top_of_isAffine_source (f ∣_ V i)

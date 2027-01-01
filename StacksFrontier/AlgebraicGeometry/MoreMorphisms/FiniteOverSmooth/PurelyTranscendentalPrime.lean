@@ -115,7 +115,7 @@ private lemma proj_rename (q : MvPolynomial {i : ι // i ∉ s} D) :
   have h : ((fun i => if h : i ∈ s then 0 else X ⟨i, h⟩) ∘ (Subtype.val : _ → ι)) =
       (X : {i : ι // i ∉ s} → MvPolynomial {i : ι // i ∉ s} D) := by
     funext j
-    simp [j.2]
+    simp [j.property]
   rw [proj, aeval_rename, h, aeval_X_left, AlgHom.id_apply]
 
 private lemma proj_surjective : Function.Surjective (proj (D := D) s) :=

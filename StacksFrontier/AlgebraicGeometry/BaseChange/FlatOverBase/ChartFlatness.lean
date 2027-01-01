@@ -61,7 +61,7 @@ theorem kFlat_sectionsComplex_pullback_fromSpec {U : X.Opens} (hU : IsAffineOpen
     ((CochainComplex.restrictScalars (f.appLE V U hUV).hom).obj
       (sectionsComplex (((Scheme.Modules.pullback hU.fromSpec).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj G))).KFlat := by
-  obtain ⟨d, hd⟩ := (CochainComplex.minus_iff G).1 hGminus
+  obtain ⟨d, hd⟩ := (CochainComplex.minus_iff _ G).1 hGminus
   have hflat : ∀ n : ℤ, Module.Flat Γ(S, V)
       (((CochainComplex.restrictScalars (f.appLE V U hUV).hom).obj
         (sectionsComplex (((Scheme.Modules.pullback hU.fromSpec).mapHomologicalComplex

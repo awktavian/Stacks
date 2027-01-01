@@ -58,20 +58,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 image, under the comparison homomorphism of étale local rings of **Stacks 04NG**, of its germ in
 `𝒪_{X, ξ(z̄)}` at the induced étale neighbourhood of the image geometric point. -/
 theorem chartLocalRingToEtaleLocalRing_germ_pullback {Xs Fs : AlgebraicSpaces B S hS}
-    (ξ : Fs ⟶ Xs) {z : GeometricPoint B S hS Fs.1} (N : SmallEtaleNeighborhood z)
-    (Uch : SmallEtale B S hS Xs.1) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
+    (ξ : Fs ⟶ Xs) {z : GeometricPoint B S hS Fs.obj} (N : SmallEtaleNeighborhood z)
+    (Uch : SmallEtale B S hS Xs.obj) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
     (hsq : N.chart.obj.hom ≫ ξ.hom = yoneda.map gNU ≫ Uch.obj.hom)
     (a : Γ(chartScheme Uch, ⊤)) :
-    chartLocalRingToEtaleLocalRing B S hS Fs.1 Fs.2 N
-        ((chartScheme N.chart).presheaf.germ ⊤ (chartPoint B S hS Fs.1 N) trivial
+    chartLocalRingToEtaleLocalRing B S hS Fs.obj Fs.property N
+        ((chartScheme N.chart).presheaf.germ ⊤ (chartPoint B S hS Fs.obj N) trivial
           ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map gNU).op).hom a)) =
-      etaleLocalRingMap Fs.2 ξ.hom z
-        (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom z)
+      etaleLocalRingMap Fs.property ξ.hom z
+        (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom z)
           (op (targetNeighborhood B S hS N Uch gNU hsq)) a) :=
   (etaleLocalRingMap_chartLocalRingToEtaleLocalRing_germ B S hS ξ z N
     (targetNeighborhood B S hS N Uch gNU hsq) gNU hsq rfl a).symm.trans
-      (congrArg (etaleLocalRingMap Fs.2 ξ.hom z)
-        (chartLocalRingToEtaleLocalRing_germ B S hS Xs.1 Xs.2
+      (congrArg (etaleLocalRingMap Fs.property ξ.hom z)
+        (chartLocalRingToEtaleLocalRing_germ B S hS Xs.obj Xs.property
           (targetNeighborhood B S hS N Uch gNU hsq) a))
 
 /-- A regular sequence in the chart local ring has regular image in the étale local ring, read
@@ -94,32 +94,32 @@ point `v` of `N` of their pullbacks form a regular sequence in the ordinary loca
 `𝒪_{V, v}`, then their germs in `𝒪_{X, ξ(z̄)}` have images forming a regular sequence in the
 étale local ring `𝒪_{F, z̄}`. -/
 theorem isRegular_etaleLocalRing_of_isRegular_chartLocalRing {Xs Fs : AlgebraicSpaces B S hS}
-    (ξ : Fs ⟶ Xs) {z : GeometricPoint B S hS Fs.1} (N : SmallEtaleNeighborhood z)
-    (Uch : SmallEtale B S hS Xs.1) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
+    (ξ : Fs ⟶ Xs) {z : GeometricPoint B S hS Fs.obj} (N : SmallEtaleNeighborhood z)
+    (Uch : SmallEtale B S hS Xs.obj) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
     (hsq : N.chart.obj.hom ≫ ξ.hom = yoneda.map gNU ≫ Uch.obj.hom)
     {r : ℕ} (a : Fin r → Γ(chartScheme Uch, ⊤))
-    (hreg : RingTheory.Sequence.IsRegular (chartLocalRing B S hS Fs.1 N)
+    (hreg : RingTheory.Sequence.IsRegular (chartLocalRing B S hS Fs.obj N)
       (List.ofFn fun i : Fin r =>
-        (chartScheme N.chart).presheaf.germ ⊤ (chartPoint B S hS Fs.1 N) trivial
+        (chartScheme N.chart).presheaf.germ ⊤ (chartPoint B S hS Fs.obj N) trivial
           ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map gNU).op).hom (a i)))) :
-    RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 z)
-      (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.2 ξ.hom z
-        (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom z)
+    RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj z)
+      (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.property ξ.hom z
+        (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom z)
           (op (targetNeighborhood B S hS N Uch gNU hsq)) (a i))) := by
-  exact isRegular_ofFn_etaleLocalRing_of_eq B S hS Fs.1 Fs.2 N _ _ hreg fun i =>
+  exact isRegular_ofFn_etaleLocalRing_of_eq B S hS Fs.obj Fs.property N _ _ hreg fun i =>
     chartLocalRingToEtaleLocalRing_germ_pullback B S hS ξ N Uch gNU hsq (a i)
 
 /-- **The image of the germ of a global function in the étale local ring of the source does not
 depend on the étale neighbourhood it is read on.** -/
 theorem etaleLocalRingMap_etaleLocalRingGerm_eval_eq {Xs Fs : AlgebraicSpaces B S hS}
-    (ξ : Fs ⟶ Xs) {z : GeometricPoint B S hS Fs.1} (Nz : SmallEtaleNeighborhood z)
+    (ξ : Fs ⟶ Xs) {z : GeometricPoint B S hS Fs.obj} (Nz : SmallEtaleNeighborhood z)
     (s : (SheafOfModules.unit (structureRingSheaf B S hS Xs)).sections)
     (N N' : SmallEtaleNeighborhood (geometricPointMap ξ.hom z)) :
-    etaleLocalRingMap Fs.2 ξ.hom z
-        (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom z) (op N)
+    etaleLocalRingMap Fs.property ξ.hom z
+        (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom z) (op N)
           (s.eval (op N.chart))) =
-      etaleLocalRingMap Fs.2 ξ.hom z
-        (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom z) (op N')
+      etaleLocalRingMap Fs.property ξ.hom z
+        (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom z) (op N')
           (s.eval (op N'.chart))) :=
   (etaleLocalRingGerm_globalFunctionsMap B S hS ξ s z Nz N).symm.trans
     (etaleLocalRingGerm_globalFunctionsMap B S hS ξ s z Nz N')
@@ -132,23 +132,23 @@ over `ξ`, and let `f₁, …, f_r` be global regular functions on `X`. If the g
 `𝒪_{V, v}`, then **for every** small étale neighbourhood of the image geometric point the images
 of their germs form a regular sequence in the étale local ring `𝒪_{F, z̄}`. -/
 theorem forall_isRegular_etaleLocalRingMap_germ_of_isRegular_chartLocalRing
-    {Xs Fs : AlgebraicSpaces B S hS} (ξ : Fs ⟶ Xs) {z : GeometricPoint B S hS Fs.1}
-    (N : SmallEtaleNeighborhood z) (Uch : SmallEtale B S hS Xs.1)
+    {Xs Fs : AlgebraicSpaces B S hS} (ξ : Fs ⟶ Xs) {z : GeometricPoint B S hS Fs.obj}
+    (N : SmallEtaleNeighborhood z) (Uch : SmallEtale B S hS Xs.obj)
     (gNU : N.chart.obj.left ⟶ Uch.obj.left)
     (hsq : N.chart.obj.hom ≫ ξ.hom = yoneda.map gNU ≫ Uch.obj.hom)
     {r : ℕ} (fs : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS Xs)).sections)
-    (hreg : RingTheory.Sequence.IsRegular (chartLocalRing B S hS Fs.1 N)
+    (hreg : RingTheory.Sequence.IsRegular (chartLocalRing B S hS Fs.obj N)
       (List.ofFn fun i : Fin r =>
-        (chartScheme N.chart).presheaf.germ ⊤ (chartPoint B S hS Fs.1 N) trivial
+        (chartScheme N.chart).presheaf.germ ⊤ (chartPoint B S hS Fs.obj N) trivial
           ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map gNU).op).hom
             ((fs i).eval (op Uch))))) :
     ∀ M : SmallEtaleNeighborhood (geometricPointMap ξ.hom z),
-      RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 z)
-        (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.2 ξ.hom z
-          (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom z) (op M)
+      RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj z)
+        (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.property ξ.hom z
+          (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom z) (op M)
             ((fs i).eval (op M.chart)))) := by
   intro M
-  exact isRegular_ofFn_etaleLocalRing_of_eq B S hS Fs.1 Fs.2 N _ _ hreg fun i =>
+  exact isRegular_ofFn_etaleLocalRing_of_eq B S hS Fs.obj Fs.property N _ _ hreg fun i =>
     (chartLocalRingToEtaleLocalRing_germ_pullback B S hS ξ N Uch gNU hsq
         ((fs i).eval (op Uch))).trans
       (etaleLocalRingMap_etaleLocalRingGerm_eval_eq B S hS ξ N (fs i)
@@ -164,45 +164,46 @@ in the étale local ring `𝒪_{F, z̄}` form a regular sequence **generating** 
 `𝒪_{F, z̄}`. -/
 theorem exists_fn_isRegular_ofList_eq_maximalIdeal_etaleLocalRing_of_unramifiedAt
     {Xs Fs : AlgebraicSpaces B S hS} (ξ : Fs ⟶ Xs)
-    {z : GeometricPoint B S hS Fs.1} (N : SmallEtaleNeighborhood z)
-    (Uch : SmallEtale B S hS Xs.1) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
+    {z : GeometricPoint B S hS Fs.obj} (N : SmallEtaleNeighborhood z)
+    (Uch : SmallEtale B S hS Xs.obj) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
     (hsq : N.chart.obj.hom ≫ ξ.hom = yoneda.map gNU ≫ Uch.obj.hom)
     [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map gNU)]
     (hunr : UnramifiedAt ((BigFppfOver.toScheme B S hS).map gNU)
-      (chartPoint B S hS Fs.1 N))
-    (hregular : IsRegularLocalRing (chartLocalRing B S hS Fs.1 N)) :
-    letI : IsLocalRing (etaleLocalRing B S hS Fs.1 z) :=
-      isLocalRing_etaleLocalRing B S hS Fs.1 Fs.2 z
-    ∃ t : Fin (maximalIdeal (chartLocalRing B S hS Fs.1 N)).spanFinrank →
-        chartLocalRing B S hS Xs.1 (targetNeighborhood B S hS N Uch gNU hsq),
+      (chartPoint B S hS Fs.obj N))
+    (hregular : IsRegularLocalRing (chartLocalRing B S hS Fs.obj N)) :
+    letI : IsLocalRing (etaleLocalRing B S hS Fs.obj z) :=
+      isLocalRing_etaleLocalRing B S hS Fs.obj Fs.property z
+    ∃ t : Fin (maximalIdeal (chartLocalRing B S hS Fs.obj N)).spanFinrank →
+        chartLocalRing B S hS Xs.obj (targetNeighborhood B S hS N Uch gNU hsq),
       (∀ i, t i ∈ maximalIdeal
-        (chartLocalRing B S hS Xs.1 (targetNeighborhood B S hS N Uch gNU hsq))) ∧
-        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 z)
-            (List.ofFn fun i => etaleLocalRingMap Fs.2 ξ.hom z
-              (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2
+        (chartLocalRing B S hS Xs.obj (targetNeighborhood B S hS N Uch gNU hsq))) ∧
+        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj z)
+            (List.ofFn fun i => etaleLocalRingMap Fs.property ξ.hom z
+              (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property
                 (targetNeighborhood B S hS N Uch gNU hsq) (t i))) ∧
-          Ideal.ofList (List.ofFn fun i => etaleLocalRingMap Fs.2 ξ.hom z
-              (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2
+          Ideal.ofList (List.ofFn fun i => etaleLocalRingMap Fs.property ξ.hom z
+              (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property
                 (targetNeighborhood B S hS N Uch gNU hsq) (t i))) =
-            maximalIdeal (etaleLocalRing B S hS Fs.1 z) := by
-  have : IsLocalRing (etaleLocalRing B S hS Fs.1 z) :=
-    isLocalRing_etaleLocalRing B S hS Fs.1 Fs.2 z
+            maximalIdeal (etaleLocalRing B S hS Fs.obj z) := by
+  have : IsLocalRing (etaleLocalRing B S hS Fs.obj z) :=
+    isLocalRing_etaleLocalRing B S hS Fs.obj Fs.property z
   obtain ⟨t, htmem, htreg, htspan⟩ :=
     exists_fn_mem_maximalIdeal_isRegular_ofList_eq_maximalIdeal_stalk_of_unramifiedAt
-      ((BigFppfOver.toScheme B S hS).map gNU) (chartPoint B S hS Fs.1 N) hunr hregular
-  have hlist (i) : chartLocalRingToEtaleLocalRing B S hS Fs.1 Fs.2 N
+      ((BigFppfOver.toScheme B S hS).map gNU) (chartPoint B S hS Fs.obj N) hunr hregular
+  have hlist (i) : chartLocalRingToEtaleLocalRing B S hS Fs.obj Fs.property N
           ((((BigFppfOver.toScheme B S hS).map gNU).stalkMap
-            (chartPoint B S hS Fs.1 N)).hom (t i)) =
-      etaleLocalRingMap Fs.2 ξ.hom z
-        (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2
+            (chartPoint B S hS Fs.obj N)).hom (t i)) =
+      etaleLocalRingMap Fs.property ξ.hom z
+        (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property
           (targetNeighborhood B S hS N Uch gNU hsq) (t i)) :=
     congrArg (fun k => k (t i))
       (etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing B S hS ξ z N Uch gNU hsq)
-  refine ⟨t, htmem, isRegular_ofFn_etaleLocalRing_of_eq B S hS Fs.1 Fs.2 N _ _ htreg hlist, ?_⟩
+  refine ⟨t, htmem,
+      isRegular_ofFn_etaleLocalRing_of_eq B S hS Fs.obj Fs.property N _ _ htreg hlist, ?_⟩
   have hspan := congrArg
-    (Ideal.map (chartLocalRingToEtaleLocalRing B S hS Fs.1 Fs.2 N)) htspan
+    (Ideal.map (chartLocalRingToEtaleLocalRing B S hS Fs.obj Fs.property N)) htspan
   rw [Ideal.map_ofList, List.map_ofFn, Function.comp_def, funext hlist] at hspan
-  exact hspan.trans (map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS Fs.1 Fs.2 N)
+  exact hspan.trans (map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS Fs.obj Fs.property N)
 
 end AlgebraicGeometry.Space
 

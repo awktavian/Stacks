@@ -201,7 +201,7 @@ theorem isClosedUnderDirectSumsQuasicoherent_of_hasAffineChartPresentations
     IsClosedUnderDirectSumsQuasicoherent.{u, m} B S hS X hX := fun _ F _c hc hF ↦
   Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_isColimit_cofan.{u + 1, u, u, m}
     (SmallEtale.coversTop_affineCharts B S hS X) hc
-    fun V i ↦ h (F i) (hF i) V.1 V.2
+    fun V i ↦ h (F i) (hF i) V.val V.property
 
 /-- **Stacks 03DW for the small étale ringed site of an algebraic space**, in the module universe
 enlarged to contain the site: on the slice of the small étale site at an étale chart whose
@@ -239,8 +239,8 @@ theorem isQuasicoherentOnSite_of_isColimit_cokernelCofork
     T.IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_isColimit_cokernelCofork.{u + 1,
       u, u, m}
-    (SmallEtale.coversTop_affineCharts B S hS X) (fun V ↦ hsurj V.1 V.2) hfπ hπ
-    (fun V ↦ h M hM V.1 V.2) fun V ↦ h N hN V.1 V.2
+    (SmallEtale.coversTop_affineCharts B S hS X) (fun V ↦ hsurj V.val V.property) hfπ hπ
+    (fun V ↦ h M hM V.val V.property) fun V ↦ h N hN V.val V.property
 
 /-- **The cokernel clause of Stacks 03M1 for an algebraic space**, in the form of the
 `CategoryTheory.ObjectProperty.IsClosedUnderCokernels` class that the construction of Stacks 04CK
@@ -279,8 +279,8 @@ theorem isQuasicoherentOnSite_of_isColimit
     (hD : ∀ k, (D.obj k).IsQuasicoherentOnSite) :
     c.pt.IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_isColimit.{u + 1, u, u, m}
-    (SmallEtale.coversTop_affineCharts B S hS X) (fun V ↦ hsurj V.1 V.2) hc
-    fun V k ↦ h (D.obj k) (hD k) V.1 V.2
+    (SmallEtale.coversTop_affineCharts B S hS X) (fun V ↦ hsurj V.val V.property) hc
+    fun V k ↦ h (D.obj k) (hD k) V.val V.property
 
 /-- **The colimit clause of Stacks 03M1 for an algebraic space**, in the form of the
 `CategoryTheory.ObjectProperty.IsClosedUnderColimitsOfShape` class that Mathlib's full-subcategory

@@ -164,18 +164,22 @@ in `X`, which lies over `V`.  It is an equivalence of the underlying category of
 `X.zariskiRingedSite.over V` with that of `V.toScheme.zariskiRingedSite`. -/
 
 /-- The forward site functor is continuous, stated at the topologies of the two ringed sites. -/
-instance zariskiOver_isContinuous_functor :
+theorem zariskiOver_isContinuous_functor :
     (Opens.overEquivalence V).functor.IsContinuous (X.zariskiRingedSite.over V).J
       V.toScheme.zariskiRingedSite.J :=
   inferInstanceAs ((Opens.overEquivalence V).functor.IsContinuous
     ((Opens.grothendieckTopology ↥X).over V) (Opens.grothendieckTopology ↥V))
 
+attribute [local instance] AlgebraicGeometry.Scheme.zariskiOver_isContinuous_functor
+
 /-- The inverse site functor is continuous, stated at the topologies of the two ringed sites. -/
-instance zariskiOver_isContinuous_inverse :
+theorem zariskiOver_isContinuous_inverse :
     (Opens.overEquivalence V).inverse.IsContinuous V.toScheme.zariskiRingedSite.J
       (X.zariskiRingedSite.over V).J :=
   inferInstanceAs ((Opens.overEquivalence V).inverse.IsContinuous
     (Opens.grothendieckTopology ↥V) ((Opens.grothendieckTopology ↥X).over V))
+
+attribute [local instance] AlgebraicGeometry.Scheme.zariskiOver_isContinuous_inverse
 
 /-- The site equivalence read in the orientation `V.toScheme.zariskiRingedSite.C ≌
 (X.zariskiRingedSite.over V).C`, which is the one the transports of sheaves of modules along an
@@ -190,27 +194,34 @@ declaration, rather than left to instance search at the use site, because at
 `X.zariskiRingedSite.over V` — whose object universe is `max u u` and not syntactically `u` —
 synthesis of this class inside those transports produces a stuck universe constraint and fails,
 so the instance has to be *passed*. -/
-instance zariskiOver_isContinuous_symm_functor :
+theorem zariskiOver_isContinuous_symm_functor :
     (Opens.overEquivalence V).symm.functor.IsContinuous V.toScheme.zariskiRingedSite.J
       (X.zariskiRingedSite.over V).J :=
   inferInstanceAs ((Opens.overEquivalence V).inverse.IsContinuous
     (Opens.grothendieckTopology ↥V) ((Opens.grothendieckTopology ↥X).over V))
 
+attribute [local instance] AlgebraicGeometry.Scheme.zariskiOver_isContinuous_symm_functor
+
 /-- Continuity of the backward functor in the orientation of
 `AlgebraicGeometry.Scheme.zariskiOver_isContinuous_symm_functor`. -/
-instance zariskiOver_isContinuous_symm_inverse :
+theorem zariskiOver_isContinuous_symm_inverse :
     (Opens.overEquivalence V).symm.inverse.IsContinuous (X.zariskiRingedSite.over V).J
       V.toScheme.zariskiRingedSite.J :=
   inferInstanceAs ((Opens.overEquivalence V).functor.IsContinuous
     ((Opens.grothendieckTopology ↥X).over V) (Opens.grothendieckTopology ↥V))
 
+attribute [local instance] AlgebraicGeometry.Scheme.zariskiOver_isContinuous_symm_inverse
+
 /-- The direct image of sheaves of sets along the inverse site functor is an equivalence, stated
 at the topologies of the two ringed sites. -/
-instance zariskiOver_isEquivalence_sheafPushforwardContinuous :
+theorem zariskiOver_isEquivalence_sheafPushforwardContinuous :
     ((Opens.overEquivalence V).inverse.sheafPushforwardContinuous (Type u)
       V.toScheme.zariskiRingedSite.J (X.zariskiRingedSite.over V).J).IsEquivalence :=
   inferInstanceAs (((Opens.overEquivalence V).inverse.sheafPushforwardContinuous (Type u)
     (Opens.grothendieckTopology ↥V) ((Opens.grothendieckTopology ↥X).over V)).IsEquivalence)
+
+attribute [local instance]
+  AlgebraicGeometry.Scheme.zariskiOver_isEquivalence_sheafPushforwardContinuous
 
 /-- **The inverse site functor is a morphism of sites** in the sense of Stacks 00X1: it is
 continuous, and its direct image on sheaves of sets is an equivalence, being one half of an
@@ -296,7 +307,7 @@ theorem zariskiOverRingedSiteHom_fsharp :
 /-- **The underlying morphism of sites of the identification is an equivalence of sites.**  This
 is the sense in which the two ringed sites are the same ringed site, and not merely related by a
 morphism. -/
-instance zariskiOverRingedSiteHom_u_isEquivalence :
+theorem zariskiOverRingedSiteHom_u_isEquivalence :
     (zariskiOverRingedSiteHom X V).u.IsEquivalence :=
   inferInstanceAs (Opens.overEquivalence V).inverse.IsEquivalence
 

@@ -70,7 +70,7 @@ the direct-image equation it is transposed from.  They are stated here rather th
 The structure-map compatibility is proved on underlying sheaves of sets and then lifted through
 the faithful `CategoryTheory.sheafCompose _ (CategoryTheory.forget CommRingCat)`.  Both steps are
 in term mode: the sheaf of sets underlying the inverse image of a sheaf of commutative rings has
-two spellings — through `AlgebraicGeometry.RingedTopos.Topos` and through the topology of the
+two spellings — through `AlgebraicGeometry.RingedSite.Topos` and through the topology of the
 site — which are definitionally but not syntactically equal, so `rw` produces terms that are not
 type-correct at the implicit transparency level while `exact` accepts them.
 
@@ -185,7 +185,7 @@ theorem smallEtaleRingedToposHom_compInverseImageIso_fSharpInverseImageForget
         (smallEtaleRingedTopos B S hS U).O) =
       (smallToposMorphismTypeU_comp B S hS p f).hom.app (structureSetSheaf B S hS U) :=
     underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS Y.1) _ (smallToposMorphismTypeU_comp B S hS p f)
+      (SmallEtale.topology B S hS Y.obj) _ (smallToposMorphismTypeU_comp B S hS p f)
   have hcomp := congrArg (smallEtaleRingedTopos B S hS Y).forgetRing.map
     (smallEtaleRingedToposHom_comp_fSharp B S hS p f)
   rw [CategoryTheory.Functor.map_comp, hring] at hcomp

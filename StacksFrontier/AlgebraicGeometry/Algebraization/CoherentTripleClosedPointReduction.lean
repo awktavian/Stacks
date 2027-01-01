@@ -173,7 +173,7 @@ public theorem CoherentTriple.notMem_supp_closedPointSubmodule (T : CoherentTrip
     _ T.F₀ hy
   intro hmem
   exact (not_nontrivial_iff_subsingleton.mpr
-      (Stacks.AlgebraicGeometry.EmbeddedPoints.subsingleton_of_isZero h))
+      (ModuleCat.subsingleton_of_isZero h))
     ((SheafOfModules.mem_supp_iff_nontrivial_stalk _ y).mp hmem)
 
 omit [IsNoetherianRing A] in
@@ -187,7 +187,7 @@ public theorem CoherentTriple.isZero_pullback_closedPointSubmodule (hf : f ∈ m
   refine AlgebraicGeometry.isZero_pullback_of_forall_notMem_supp _ _ fun x => ?_
   refine T.notMem_supp_closedPointSubmodule ?_
   have hx : ((puncturedClosedFibre A f).ι x) ∈
-      (puncturedClosedFibre A f : Set (closedFibre A f)) := x.2
+      (puncturedClosedFibre A f : Set (closedFibre A f)) := x.property
   have hset : (puncturedClosedFibre A f : Set (closedFibre A f)) =
       ((Stacks.Divisors.puncturedSpectrum (A ⧸ Ideal.span {f}) :
         (closedFibre A f).Opens) : Set (closedFibre A f)) :=
@@ -322,10 +322,10 @@ punctured-spectrum member vanishes has Euler characteristic `0`: the reduction h
 associated point at the closed point, which is what
 `Stacks.Algebraization.CoherentTriple.eulerCharacteristic_eq_zero_of_isZero_F` needs. -/
 public theorem CoherentTriple.eulerCharacteristic_quotientTriple_eq_zero_of_isZero_F
-    (hf : f ∈ maximalIdeal A) (hreg : IsRegular f) (T : CoherentTriple A f)
+    (hf : f ∈ maximalIdeal A) (T : CoherentTriple A f)
     (hT : IsZero (T.quotientTriple hf).F) :
-    (T.quotientTriple hf).eulerCharacteristic hf hreg = 0 :=
-  CoherentTriple.eulerCharacteristic_eq_zero_of_isZero_F hf hreg (T.quotientTriple hf) hT
+    (T.quotientTriple hf).eulerCharacteristic = 0 :=
+  CoherentTriple.eulerCharacteristic_eq_zero_of_isZero_F hf (T.quotientTriple hf) hT
     (T.not_isAssociatedPoint_closedPoint_quotientTriple hf)
 
 end

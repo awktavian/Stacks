@@ -1,7 +1,7 @@
 module
 
 public import
-  StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.InternalHomOfProductOfUnits
+ StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.InternalHomOfProductOfUnits
 public import
   StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.KoszulDerivedDualNaive
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.StrictlyPerfect.NaiveDualDifferential
@@ -268,7 +268,7 @@ theorem homMap_comp_koszulNaiveDualDegreeIso_hom (n : ℤ) :
         ((koszulPowerComplexMap X f m).f (-n)) =
       AlternatingCech.mapX (koszulPowerTrans X f m) (-n) :=
     piConstTranspose_piMap (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      fun S : AlternatingCech.Idx r (-n) => (koszulPowerTrans X f m).app S.1
+      fun S : AlternatingCech.Idx r (-n) => (koszulPowerTrans X f m).app S.val
   have h₂ := (internalHomPre_comp_internalHomPiUnitIso_hom X (AlternatingCech.Idx r (-n))
       (AlternatingCech.Idx r (-n)) ((koszulPowerComplexMap X f m).f (-n))).trans
     (congrArg (fun z =>

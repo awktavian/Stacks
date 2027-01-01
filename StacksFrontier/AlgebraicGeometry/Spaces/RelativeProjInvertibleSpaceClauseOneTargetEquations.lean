@@ -44,7 +44,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A morphism equal to the inverse comparison `(ι ≫ f)^*M ≅ ι^*f^*M` of Stacks 03LU followed by
 the inverse image `ι^*ψ` of a morphism `ψ : f^*M ⟶ L`, read at variables. -/
 theorem eq_compIso_inv_comp_map {U X Y : AlgebraicSpaces B S hS} {ι : U ⟶ X} {f : X ⟶ Y}
-    {M : Modules.{u, u} B S hS Y.1 Y.2} {Lx : Modules.{u, u} B S hS X.1 X.2}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} {Lx : Modules.{u, u} B S hS X.obj X.property}
     {ψd : (modulePullback B S hS f).obj M ⟶ Lx}
     {b : (modulePullback B S hS (ι ≫ f)).obj M ⟶ (modulePullback B S hS ι).obj Lx}
     (h : b = ((modulePullbackCompIso B S hS ι f).app M).inv ≫ (modulePullback B S hS ι).map ψd) :

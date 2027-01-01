@@ -247,10 +247,10 @@ theorem exists_mem_inter_add_le (hP : IsRegular P) {x y w : P}
     (closure ({(⟨w, hw'⟩ : ↥((I.support : Set P) ∩ (J.support : Set P)))} : Set _))
     isIrreducible_singleton.closure
   have hcl : IsClosed (Subtype.val '' c : Set P) :=
-    (IsClosed.isClosedMap_subtype_val ((I.support.isClosed).inter J.support.isClosed)) c
+    (IsClosed.isClosedMap_subtypeVal ((I.support.isClosed).inter J.support.isClosed)) c
       (isClosed_of_mem_irreducibleComponents c hc)
   have hirr : IsIrreducible (Subtype.val '' c : Set P) :=
-    hc.1.image _ continuous_subtype_val.continuousOn
+    hc.1.image _ continuous_subtypeVal.continuousOn
   set z := hirr.genericPoint with hzdef
   have hzD : closure ({z} : Set P) = Subtype.val '' c := hirr.closure_genericPoint hcl
   have hzF : z ∈ closure ({x} : Set P) ∩ closure ({y} : Set P) := by

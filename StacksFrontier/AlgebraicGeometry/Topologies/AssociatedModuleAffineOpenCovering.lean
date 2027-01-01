@@ -166,7 +166,7 @@ public theorem affineOpenPreimagePresieve_ι {T : Scheme.{u}} (g : T ⟶ S) {V :
     (hV : IsAffineOpen V) : affineOpenPreimagePresieve S g (g ⁻¹ᵁ V).ι := by
   refine ⟨inferInstance, V, hV, ?_⟩
   rintro _ ⟨y, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- **`Stacks.Sites.affineOpenPreimagePresieve` is a Zariski covering.** -/
 public theorem affineOpenPreimagePresieve_mem_zariskiPrecoverage {T : Scheme.{u}} (g : T ⟶ S) :

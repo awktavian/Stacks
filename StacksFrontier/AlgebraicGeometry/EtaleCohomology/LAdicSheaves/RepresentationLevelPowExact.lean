@@ -35,19 +35,19 @@ namespace Stacks.EtaleCohomology
 
 attribute [local instance] moduleCat_hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
-  (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
+  (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
 
 /-- The stalks of the abelian sheaf underlying the `k`-th level of `ℱ_ρ` are `(ℤ/ℓᵏ)^r`. -/
-theorem nonempty_stalk_representationLevelAbelian_addEquiv (k : ℕ) (s : GeometricPoint X.1) :
-    Nonempty ((sheafToPresheaf (SmallEtale.topology B X.1 X.2) AddCommGrpCat.{u + 1} ⋙
-      etaleStalkPresheafFunctor B X.1 X.2 s AddCommGrpCat.{u + 1}).obj
+theorem nonempty_stalk_representationLevelAbelian_addEquiv (k : ℕ) (s : GeometricPoint X.obj) :
+    Nonempty ((sheafToPresheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1} ⋙
+      etaleStalkPresheafFunctor B X.obj X.property s AddCommGrpCat.{u + 1}).obj
         (representationLevelAbelian B X x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ k) ≃+
         (Fin r → ZMod (ℓ ^ k))) := by
-  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso X.1 s x
-  exact ⟨((etaleStalkForget₂Iso B X.1 X.2 s (ZMod (ℓ ^ k)) _).symm ≪≫
+  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso X.obj s x
+  exact ⟨((etaleStalkForget₂Iso B X.obj X.property s (ZMod (ℓ ^ k)) _).symm ≪≫
     representationLevelStalkIso B X x ρ hρ t k).addCommGroupIsoToAddEquiv.trans AddEquiv.ulift⟩
 
 /-- The `m`-th level of `ℱ_ρ` is killed by `ℓ ^ m`. -/
@@ -72,26 +72,27 @@ theorem powExact_representationLevelSheaf (k : ℕ) :
       (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ (k + 1))) = 0 := by
     rw [← CategoryTheory.Functor.map_id, ← Functor.map_nsmul, hX, Functor.map_zero]
   refine powExact_of_exact hA fun a ha => ?_
-  rw [exact_iff_etaleStalk_exact.{u, 0} B X.1 X.2]
+  rw [exact_iff_etaleStalk_exact.{u, 0} B X.obj X.property]
   intro s Φ b
   obtain ⟨e⟩ := nonempty_stalk_representationLevelAbelian_addEquiv B X x ρ hρ (k + 1) s
   have hP : IsPowExact ℓ (k + 1) _ := IsPowExact.of_addEquiv e.symm
     (isPowExact_of_projective (p := ℓ) (m := k + 1) (Fin r → ZMod (ℓ ^ (k + 1))))
-  have hkill : ∀ z : ((sheafToPresheaf (SmallEtale.topology B X.1 X.2) AddCommGrpCat.{u + 1} ⋙
-      etaleStalkPresheafFunctor B X.1 X.2 s AddCommGrpCat.{u + 1}).obj
+  have hkill : ∀ z : ((sheafToPresheaf (SmallEtale.topology B X.obj X.property)
+      AddCommGrpCat.{u + 1} ⋙
+      etaleStalkPresheafFunctor B X.obj X.property s AddCommGrpCat.{u + 1}).obj
         (representationLevelAbelian B X x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ (k + 1))),
       (ℓ ^ (k + 1)) • z = 0 := fun z => e.injective (by
     rw [map_zero, ← ZModModule.char_nsmul_eq_zero (ℓ ^ (k + 1)) (e z)]
     exact map_nsmul e _ z)
-  have : Φ.Additive := abelianEtaleStalkFunctor_additive.{u, u + 1} B X.1 X.2 s
+  have : Φ.Additive := abelianEtaleStalkFunctor_additive.{u, u + 1} B X.obj X.property s
   have hmap : ∀ (n : ℕ) z, (Φ.map (n • 𝟙 ((underlyingLevelFunctor B X ℓ k).obj
       (representationLevelSheaf B X x (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x)
         ρ hρ (k + 1))))).hom z = n • z := by
     intro n z
     rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
     rfl
-  show (Φ.map ((ℓ ^ a) • 𝟙 _)).hom b = 0 ↔ ∃ y, (Φ.map ((ℓ ^ (k + 1 - a)) • 𝟙 _)).hom y = b
+  change (Φ.map ((ℓ ^ a) • 𝟙 _)).hom b = 0 ↔ ∃ y, (Φ.map ((ℓ ^ (k + 1 - a)) • 𝟙 _)).hom y = b
   simp only [hmap]
   refine ⟨hP a ha b, ?_⟩
   rintro ⟨y, rfl⟩
@@ -101,16 +102,16 @@ theorem powExact_representationLevelSheaf (k : ℕ) :
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [IsNoetherian X.1]
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [IsNoetherian X.obj]
 
 /-- **The levels of `ℱ_ρ` are pow-exact on Mathlib's small étale site**: the flatness input of the
 tower of `RΓ_c(X_k̄, ℱ_{ρ,n})`. -/
 theorem powExact_etaleLevel_representationLAdicSheaf (n : ℕ) :
     PowExact ℓ (n + 1) (LAdicSheaf.etaleLevel B X ℓ (representationLAdicSheaf B X x
       (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ) n) := by
-  let E := SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+  let E := SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
   have : E.functor.Additive := Functor.additive_of_preserves_binary_products _
   exact PowExact.map E.functor (nsmul_id_representationLevelSheaf_eq_zero B X x ρ hρ (n + 1))
     (powExact_representationLevelSheaf B X x ρ hρ n)

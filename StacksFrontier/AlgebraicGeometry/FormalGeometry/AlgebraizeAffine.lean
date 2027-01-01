@@ -248,11 +248,11 @@ which dies in the cokernel is in the image: the morphism factors through its ima
 epimorphism, which is surjective on the sections over an affine open. -/
 public theorem affine_sections_cokernel_exact {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (f : M ⟶ N) (U : X.affineOpens) :
-    Function.Exact (f.app U.1) ((cokernel.π (C := X.Modules) f).app U.1) := by
-  let T : X.Modules ⥤ ModuleCat Γ(X, U.1) := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+    Function.Exact (f.app U.val) ((cokernel.π (C := X.Modules) f).app U.val) := by
+  let T : X.Modules ⥤ ModuleCat Γ(X, U.val) := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
   let _ : T.PreservesZeroMorphisms := ⟨by intros; rfl⟩
   let _ : PreservesFiniteLimits T :=
-    SheafOfModules.Finite.evaluationPreservesFiniteLimits X.ringCatSheaf (op U.1)
+    SheafOfModules.Finite.evaluationPreservesFiniteLimits X.ringCatSheaf (op U.val)
   have him : (Abelian.image (C := X.Modules) f).IsQuasicoherent := by
     dsimp [Abelian.image]
     infer_instance
@@ -267,12 +267,12 @@ public theorem affine_sections_cokernel_exact {X : Scheme.{u}} {M N : X.Modules}
     obtain ⟨z, hz⟩ := hh y hy
     obtain ⟨x, hx⟩ := hs z
     refine ⟨x, ?_⟩
-    have he := congrArg (fun g : M ⟶ N => g.app U.1 x) (Abelian.image.fac (C := X.Modules) f)
+    have he := congrArg (fun g : M ⟶ N => g.app U.val x) (Abelian.image.fac (C := X.Modules) f)
     exact he.symm.trans
       ((congrArg (fun z => (kernel.ι (C := X.Modules)
-        (cokernel.π (C := X.Modules) f)).app U.1 z) hx).trans hz)
+        (cokernel.π (C := X.Modules) f)).app U.val z) hx).trans hz)
   · rintro ⟨x, rfl⟩
-    exact cokernel_π_app_comp_app f U.1 x
+    exact cokernel_π_app_comp_app f U.val x
 
 /-- If `𝓘 ^ t` annihilates a module `M` on an affine scheme, then `I ^ t` kills its global
 sections. -/
@@ -508,7 +508,7 @@ public theorem completedModuleMap_isIPowerTorsion_ker
   rw [ideal_smul_top_eq_bot_iff]
   intro r hr z
   exact Subtype.ext (completedModuleHom_smul_eq_zero_of_apply_eq_zero X I I f
-    (fun k => (hkc k).1) hr z.1 (LinearMap.mem_ker.1 z.2))
+    (fun k => (hkc k).1) hr z.val (LinearMap.mem_ker.1 z.property))
 
 /-- **Tag 0888 (1) on the completed module, cokernel half.** Under the same hypothesis the
 cokernel of the induced map of completed modules is `I A^∧`-power torsion: it is a finite module
@@ -705,7 +705,7 @@ public theorem completionModuleEquiv_naturality
       ((AdicCompletion.map I (topSectionsMap a)).restrictScalars Γ(X, ⊤))) ?_) z
   intro s
   refine completedModuleAsBase_ext X I _ fun n => ?_
-  show (Stacks.Coherent.affineLevelProjection X I _ n).hom
+  change (Stacks.Coherent.affineLevelProjection X I _ n).hom
       ((completedModuleHomBase X I
         ((completionFunctor X (Scheme.IdealSheafData.ofIdealTop I)).map a)).hom
           (completionModuleEquiv X I F (AdicCompletion.of I Γ(F.obj, ⊤) s))) =
@@ -817,7 +817,7 @@ public theorem affine_exists_module_algebraization
     · have hx' : E (completedModuleMap X I α' x) = 0 := LinearMap.mem_ker.1 hx
       exact LinearMap.mem_ker.2 (E.injective (hx'.trans (map_zero E).symm))
     · refine LinearMap.mem_ker.2 ?_
-      show E (completedModuleMap X I α' x) = 0
+      change E (completedModuleMap X I α' x) = 0
       rw [LinearMap.mem_ker.1 hx, map_zero]
   have hrangeφ : (LinearMap.range (completedModuleMap X I α')).map E.toLinearMap =
       LinearMap.range φ := (LinearMap.range_comp _ _).symm
@@ -846,7 +846,7 @@ public theorem affine_exists_module_algebraization
       AdicCompletion.ofTensorProduct_tmul, one_smul]
   have hEinv : E.symm ((1 : AdicCompletion I Γ(X, ⊤)) ⊗ₜ[Γ(X, ⊤)] (ψ m)) =
       completionModuleEquiv X I G (AdicCompletion.of I Γ(G.obj, ⊤) (ψ m)) := by
-    show completionModuleEquivₛ X I G
+    change completionModuleEquivₛ X I G
       (AdicCompletion.ofTensorProductEquivOfFiniteNoetherian I N
         ((1 : AdicCompletion I Γ(X, ⊤)) ⊗ₜ[Γ(X, ⊤)] (ψ m))) = _
     rw [hofT, completionModuleEquivₛ_apply]
@@ -1108,14 +1108,14 @@ public theorem isIPowerTorsion_ker_affineSectionMap {X : Scheme.{u}} (I : X.Idea
     (hK : IsPowerAnnihilated I (kernel (C := X.Modules) a)) (U : X.affineOpens) :
     IsIPowerTorsion Γ(X, U) (LinearMap.ker (affineSectionMap a U)) (I.ideal U) := by
   intro z
-  have hz : affineSectionMap a U z.1 = 0 := LinearMap.mem_ker.1 z.2
-  have hz' : a.app U.1 z.1 = 0 := hz
-  obtain ⟨y, hy⟩ := exists_kernel_section a U.1 z.1 hz'
+  have hz : affineSectionMap a U z.val = 0 := LinearMap.mem_ker.1 z.property
+  have hz' : a.app U.val z.val = 0 := hz
+  obtain ⟨y, hy⟩ := exists_kernel_section a U.val z.val hz'
   obtain ⟨n, hn, hkill⟩ := isIPowerTorsion_sections_of_isPowerAnnihilated hK U y
   refine ⟨n, hn, fun r hr => Subtype.ext ?_⟩
   calc
-    r • z.1 = r • (kernel.ι (C := X.Modules) a).app U.1 y := by rw [hy]
-    _ = (kernel.ι (C := X.Modules) a).app U.1 (r • y) :=
+    r • z.val = r • (kernel.ι (C := X.Modules) a).app U.val y := by rw [hy]
+    _ = (kernel.ι (C := X.Modules) a).app U.val (r • y) :=
       (Scheme.Modules.Hom.app_smul _ _ _).symm
     _ = 0 := by rw [hkill r hr, map_zero]
 
@@ -1132,9 +1132,9 @@ public theorem isIPowerTorsion_cokernel_affineSectionMap {X : Scheme.{u}} (I : X
   induction c using Submodule.Quotient.induction_on with
   | H y =>
     obtain ⟨n, hn, hkill⟩ := isIPowerTorsion_sections_of_isPowerAnnihilated hC U
-      ((cokernel.π (C := X.Modules) a).app U.1 y)
+      ((cokernel.π (C := X.Modules) a).app U.val y)
     refine ⟨n, hn, fun r hr => ?_⟩
-    have hzero : (cokernel.π (C := X.Modules) a).app U.1 (r • y) = 0 := by
+    have hzero : (cokernel.π (C := X.Modules) a).app U.val (r • y) = 0 := by
       rw [Scheme.Modules.Hom.app_smul]
       exact hkill r hr
     obtain ⟨x, hx⟩ := (affine_sections_cokernel_exact a U (r • y)).mp hzero
@@ -1235,8 +1235,7 @@ public theorem tensorProduct_linearMap_ext {R : Type*} {S : Type*} [CommRing R] 
     {P : Type*} [AddCommGroup P] [Module S P] (f g : TensorProduct R S M →ₗ[S] P)
     (h : ∀ m : M, f ((1 : S) ⊗ₜ[R] m) = g ((1 : S) ⊗ₜ[R] m)) : f = g := by
   refine LinearMap.ext fun x => ?_
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul s m =>
     have hs : (s ⊗ₜ[R] m : TensorProduct R S M) = s • ((1 : S) ⊗ₜ[R] m) := by
       rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
@@ -1291,7 +1290,7 @@ public theorem affine_exists_algebraization (X : Scheme.{u}) [IsAffine X]
   have hΘval : ∀ m : M₀, Θ₀ (e ((1 : AdicCompletion I Γ(X, ⊤)) ⊗ₜ[Γ(X, ⊤)] m)) =
       completionModuleEquiv X I F (AdicCompletion.of I Γ(F.obj, ⊤) (δ m)) := by
     intro m
-    show completionModuleEquivₛ X I F (AdicCompletion.congr I δ
+    change completionModuleEquivₛ X I F (AdicCompletion.congr I δ
       (AdicCompletion.ofTensorProductEquivOfFiniteNoetherian I M₀
         (e.symm (e ((1 : AdicCompletion I Γ(X, ⊤)) ⊗ₜ[Γ(X, ⊤)] m))))) = _
     rw [e.symm_apply_apply, AdicCompletion.ofTensorProductEquivOfFiniteNoetherian_apply,
@@ -1313,7 +1312,7 @@ public theorem affine_exists_algebraization (X : Scheme.{u}) [IsAffine X]
       have hnat := completionModuleEquiv_naturality X I a
         (AdicCompletion.of I Γ(F.obj, ⊤) (δ m))
       rw [AdicCompletion.map_of, hfac m] at hnat
-      show completedModuleMap X I (ObjectProperty.homMk α)
+      change completedModuleMap X I (ObjectProperty.homMk α)
           (e ((1 : AdicCompletion I Γ(X, ⊤)) ⊗ₜ[Γ(X, ⊤)] m)) =
         completedModuleMap X I
           ((completionFunctor X (Scheme.IdealSheafData.ofIdealTop I)).map a)

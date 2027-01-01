@@ -7,6 +7,7 @@ public import Mathlib.CategoryTheory.FiberedCategory.Fiber
 public import Mathlib.CategoryTheory.FiberedCategory.Fibered
 public import StacksFrontier.AlgebraicTopology.SimplicialObject.Homotopy.Basic
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.FibredCategory.RingedToposOfAFibredCategory
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 
 /-!
 # Fibrewise point resolutions of a fibred category
@@ -94,12 +95,6 @@ abbrev pointZero : (s.Cᵒᵖ ⥤ AddCommGrpCat.{max w uD vD uC vC}) ⥤
     rw [CategoryTheory.Functor.map_comp]
     exact HomologicalComplex.opcyclesMap_comp _ _ 0
 
-/-- The functor `G ↦ (V ↦ G(A_{•,V}))` to complexes is additive. -/
-instance pointMooreComplex_additive : (pointMooreComplex s A).Additive where
-  map_add {G G' f g} := by
-    ext n V : 3
-    rfl
-
 /-- The functor `G ↦ (V ↦ H_0(G(A_{•,V})))` is additive. -/
 instance pointZero_additive : (pointZero s A).Additive where
   map_add {G G' f g} := by
@@ -177,7 +172,7 @@ include hA in
 /-- The cosimplicial structure maps of `A_{•,V}` lie over the identity of `V`. -/
 lemma isHomLift_obj_map (V : s.base.C) {n m : SimplexCategory} (f : n ⟶ m) :
     s.p.IsHomLift (𝟙 V) ((A.obj V).map f) :=
-  ((Functor.Fiber.inducedFunctor (Functor.congr_obj hA V)).map f).2
+  ((Functor.Fiber.inducedFunctor (Functor.congr_obj hA V)).map f).property
 
 include hA in
 /-- The maps `A_{n,V'} ⟶ A_{n,V}` lie over `V' ⟶ V`. -/
@@ -253,9 +248,12 @@ abbrev pointSectionHom (y : s.C) : (A.obj (s.p.obj y)).obj ⦋0⦌ ⟶ y :=
   Functor.Fiber.fiberInclusion.map (pointSection s hA hres y)
 
 /-- The chosen map `A_{0,p(y)} ⟶ y` lies over the identity of `p(y)`. -/
-instance isHomLift_pointSectionHom (y : s.C) :
+theorem isHomLift_pointSectionHom (y : s.C) :
     s.p.IsHomLift (𝟙 (s.p.obj y)) (pointSectionHom s hA hres y) :=
-  (pointSection s hA hres y).2
+  (pointSection s hA hres y).property
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isHomLift_pointSectionHom
 
 variable {s} in
 /-- The map `G ⟶ p^*H` attached to a map out of `V ↦ G(A_{0,V})` killing the degree-one

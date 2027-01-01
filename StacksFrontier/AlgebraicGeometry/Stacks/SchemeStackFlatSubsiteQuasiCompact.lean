@@ -65,7 +65,7 @@ theorem isQuasiCompactObject_of_isCocontinuous (hG : CoverPreserving J K G)
   obtain ⟨𝒱, φ, h𝒱, hfin⟩ := hx _ h₁
   let T : Set 𝒰.I₀ := Set.range φ.s₀
   let 𝒲 : PreZeroHypercover.{max u v} x :=
-    { I₀ := T, X := fun i => 𝒰.X i.1, f := fun i => 𝒰.f i.1 }
+    { I₀ := T, X := fun i => 𝒰.X i.val, f := fun i => 𝒰.f i.val }
   refine ⟨𝒲, { s₀ := Subtype.val, h₀ := fun _ => 𝟙 _, w₀ := fun _ => by simp [𝒲] }, ?_, ?_⟩
   · have h₂ : (𝒲.map G).sieve₀ ∈ K (G.obj x) := by
       refine K.superset_covering ?_ h𝒱
@@ -76,7 +76,7 @@ theorem isQuasiCompactObject_of_isCocontinuous (hG : CoverPreserving J K G)
     rintro Y f ⟨W, h, g, ⟨i⟩, hcomp⟩
     obtain ⟨h', rfl⟩ := G.map_surjective h
     exact ⟨_, h', _, Presieve.ofArrows.mk i, G.map_injective (by rwa [G.map_comp])⟩
-  · show (Set.range (Subtype.val : T → 𝒰.I₀)).Finite
+  · change (Set.range (Subtype.val : T → 𝒰.I₀)).Finite
     rwa [Subtype.range_coe]
 
 end CategoryTheory.Functor
@@ -108,7 +108,7 @@ theorem isQuasiCompactObject_schemeStack_id
     (topology B S hS (schemeStack.{u, w} B S hS U))
     (associatedTopology B S hS (schemeStack.{u, w} B S hS U).val.val.p B.topology)
     (CoverPreserving.of_isContinuous _ _ _) _ ?_
-  show (associatedTopology B S hS (schemeStack.{u, w} B S hS U).val.val.p
+  change (associatedTopology B S hS (schemeStack.{u, w} B S hS U).val.val.p
     B.topology).IsQuasiCompactObject (Over.mk (𝟙 U))
   rw [associatedTopology_schemeStack]
   exact GrothendieckTopology.isQuasiCompactObject_over _ (Over.mk (𝟙 U))
@@ -136,7 +136,7 @@ theorem generate_isAffine_mem_topology_schemeStack
       from inferInstance) x.property
   have hR' : Sieve.ofArrows W w ∈ ((BigFppfOver.topology B S hS).over U) x' := by
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
-    show Sieve.ofArrows Vi ui ∈ B.topology.over (B.obj hS) x'.left
+    change Sieve.ofArrows Vi ui ∈ B.topology.over (B.obj hS) x'.left
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
     apply Precoverage.generate_mem_toGrothendieck
     rw [bigFppfPrecoverage_eq_comap, Precoverage.mem_comap_iff, Presieve.map_ofArrows]
@@ -148,7 +148,7 @@ theorem generate_isAffine_mem_topology_schemeStack
     rw [← iSup_affineOpens_eq_top] at hy
     obtain ⟨V, hV⟩ := TopologicalSpace.Opens.mem_iSup.1 hy
     refine ⟨V, ?_⟩
-    show y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (ui V))
+    change y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (ui V))
     rwa [hrange V]
   have hR : (Sieve.ofArrows W w : Sieve x.obj) ∈ associatedTopology B S hS
       (schemeStack.{u, w} B S hS U).val.val.p B.topology x.obj := by
@@ -168,14 +168,14 @@ theorem flat_structureSheaf_map_schemeStack
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
     (Z : FlatFppf B S hS (schemeStack.{u, w} B S hS U))
     (hZ : IsAffine ((BigFppfOver.toScheme B S hS).obj Z.obj.left)) :
-    ((structureSheaf B S hS (schemeStack.{u, w} B S hS U)).val.map
+    ((structureSheaf B S hS (schemeStack.{u, w} B S hS U)).obj.map
       ((isTerminalFlatObjectSchemeStackId.{u, w} B S hS U).from Z).op).hom.Flat := by
   have hflat : Flat ((BigFppfOver.toScheme B S hS).map Z.obj.hom) :=
     (flatObject_schemeStack_iff.{u, w} B S hS U Z.obj).1 Z.property
   have hleft : ((isTerminalFlatObjectSchemeStackId.{u, w} B S hS U).from Z).hom.left =
       Z.obj.hom := by
     simpa using Over.w ((isTerminalFlatObjectSchemeStackId.{u, w} B S hS U).from Z).hom
-  show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+  change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
     ((isTerminalFlatObjectSchemeStackId.{u, w} B S hS U).from Z).hom.left).op).hom.Flat
   rw [hleft, Scheme.Γ_map_op]
   have := hU
@@ -184,9 +184,6 @@ theorem flat_structureSheaf_map_schemeStack
     (f := (BigFppfOver.toScheme B S hS).map Z.obj.hom)).1 hflat
 
 section FreeResolution
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] hasSheafCompose_forget_ringCat hasSheafCompose_forget_commRingCat
   Stacks.hasSheafCompose_forget₂_commRingCat

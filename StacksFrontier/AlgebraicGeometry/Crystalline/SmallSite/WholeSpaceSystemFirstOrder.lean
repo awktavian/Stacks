@@ -8,10 +8,10 @@ public import StacksFrontier.AlgebraicGeometry.Crystalline.SmallSite.WholeSpaceS
 /-!
 # The affine first-order and second-order results at the cosimplicial system of [Stacks, Tag 07JN]
 
-`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/WholeSpaceSystemAffine.lean` shows that every
-object of the cosimplicial system `(X, T(n)_e, δ(n))` of [Stacks, Proposition 60.20.1, Tag 07JN]
-has affine ambient divided power scheme.  That is the one hypothesis beyond the source's own under
-which the affine results about a crystal are stated:
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/WholeSpaceSystemAffine.lean` shows that
+every object of the cosimplicial system `(X, T(n)_e, δ(n))` of [Stacks, Proposition 60.20.1, Tag
+07JN] has affine ambient divided power scheme.  That is the one hypothesis beyond the source's own
+under which the affine results about a crystal are stated:
 
 * `Crystalline.GlobalCrystallineSituation.bijective_extensionSectionsMap` — the sections of a
   crystal over the first-order universal thickening `(U, T', δ')` of [Stacks, Tag 07J2] are the
@@ -78,6 +78,13 @@ restriction on the coefficient sheaf is still carried and no statement of [Stack
 * [Stacks Project, Lemma 60.15.1, Tag 07J6](https://stacks.math.columbia.edu/tag/07J6)
 * [Stacks Project, Tag 07J2](https://stacks.math.columbia.edu/tag/07J2)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public noncomputable section
 

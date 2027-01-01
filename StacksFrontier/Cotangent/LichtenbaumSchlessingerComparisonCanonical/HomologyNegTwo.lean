@@ -70,7 +70,7 @@ theorem lsBiderivation_neg (x : (𝒫).left.obj (op ⦋1⦌)) :
 theorem lsSection_mem_ker {p : (𝒫).left.obj (op ⦋0⦌)}
     (hp : p ∈ CommAlgCat.augmentationIdeal A (CommAlgCat.of A B) (op ⦋0⦌)) :
     P.lsSection.toRingHom p ∈ P.ker := by
-  show algebraMap P.Ring B (P.lsSection p) = 0
+  change algebraMap P.Ring B (P.lsSection p) = 0
   rw [algebraMap_lsSection]
   exact hp
 
@@ -104,12 +104,13 @@ theorem lsBiderivation_sum_contract
   | empty => simp [lsBiderivation_zero]
   | insert p S hp ih =>
     rw [Finset.sum_insert hp, Finset.sum_insert hp, lsBiderivation_add, ih, map_add, map_add,
-      lsBiderivation_contract_mul _ _ _ p.2.2, idealTensorMap_tmul, kerTensorRelation_comm]
+      lsBiderivation_contract_mul _ _ _ p.2.property, idealTensorMap_tmul, kerTensorRelation_comm]
     congr 1
-    obtain ⟨u, hu⟩ := exists_relationMap_eq P _ (P.lsSection_mem_ker p.2.2)
+    obtain ⟨u, hu⟩ := exists_relationMap_eq P _ (P.lsSection_mem_ker p.2.property)
     rw [kerTensorRelation_tmul P _ _ u hu]
-    refine ker_smul_eq_of_freeQuotientRelationMap_eq P (P.lsSection_mem_ker p.1.2) ?_
-    rw [freeQuotientRelationMap_lsBiderivation_contract _ _ p.2.2, freeQuotientRelationMap_mk, hu]
+    refine ker_smul_eq_of_freeQuotientRelationMap_eq P (P.lsSection_mem_ker p.1.property) ?_
+    rw [freeQuotientRelationMap_lsBiderivation_contract _ _ p.2.property,
+        freeQuotientRelationMap_mk, hu]
     rfl
 
 /-! ### `λ ∘ (d₀ - d₁ + d₂)` kills `J₂²` -/
@@ -165,7 +166,7 @@ theorem augmentation_lsRetraction (x : P.Ring) :
 /-- `φ : P → P₀` maps `I` into the augmentation ideal `J₀`. -/
 theorem lsRetraction_mem {x : P.Ring} (hx : x ∈ P.ker) :
     P.lsRetraction.toRingHom x ∈ CommAlgCat.augmentationIdeal A (CommAlgCat.of A B) (op ⦋0⦌) := by
-  show (𝒫).hom.app (op ⦋0⦌) (P.lsRetraction x) = 0
+  change (𝒫).hom.app (op ⦋0⦌) (P.lsRetraction x) = 0
   rw [augmentation_lsRetraction]
   exact hx
 
@@ -177,7 +178,7 @@ theorem kerTensorRelation_idealTensorMap_lsSection_comp (ξ : P.ker ⊗[P.Ring] 
   have h := idealTensorMap_sub_mem_antisymm (P.lsSection.comp P.lsRetraction) (AlgHom.id A P.Ring)
     (fun a ha => P.lsSection_mem_ker (P.lsRetraction_mem ha)) (fun a ha => ha)
     (fun i => by
-      show algebraMap P.Ring B _ = 0
+      change algebraMap P.Ring B _ = 0
       rw [map_sub, AlgHom.comp_apply, algebraMap_lsSection, augmentation_lsRetraction,
         AlgHom.id_apply, sub_self]) ξ hξ
   have h' := kerTensorRelation_antisymm P h
@@ -210,20 +211,20 @@ theorem squareClass_idealTensorMap_lsRetraction_comp
       MvPolynomial.algHom_ext fun b => h b
     simpa using congrArg (fun k => k (e a)) this
   have hE₀ : ∀ a, (𝒫).left.δ 0 (E a) = φ₁ a := hext (((𝒫).left.δ 0).hom.comp E) φ₁ fun b => by
-    show (𝒫).left.δ 0 (E (e.symm (MvPolynomial.X b))) = _
-    simp only [E, AlgHom.comp_apply, AlgEquiv.coe_algHom,
+    change (𝒫).left.δ 0 (E (e.symm (MvPolynomial.X b))) = _
+    simp only [E, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
       AlgEquiv.apply_symm_apply, MvPolynomial.aeval_X, map_add, map_sub,
       CommAlgCat.standardResolution_δ_zero_X, hs0]
     abel
   have hE₁ : ∀ a, (𝒫).left.δ 1 (E a) = a := hext (((𝒫).left.δ 1).hom.comp E) (AlgHom.id A _)
     fun b => by
-    show (𝒫).left.δ 1 (E (e.symm (MvPolynomial.X b))) = _
-    simp only [E, AlgHom.comp_apply, AlgEquiv.coe_algHom,
+    change (𝒫).left.δ 1 (E (e.symm (MvPolynomial.X b))) = _
+    simp only [E, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
       AlgEquiv.apply_symm_apply, MvPolynomial.aeval_X, map_add, map_sub,
       CommAlgCat.standardResolution_δ_one_X, hs1, AlgHom.id_apply]
     have : CommAlgCat.standardResolutionAugmentationHom A (CommAlgCat.of A B) (op ⦋0⦌) (φ₁ (V b)) =
         CommAlgCat.standardResolutionAugmentationHom A (CommAlgCat.of A B) (op ⦋0⦌) (V b) := by
-      show (𝒫).hom.app (op ⦋0⦌) (P.lsRetraction (P.lsSection (V b))) =
+      change (𝒫).hom.app (op ⦋0⦌) (P.lsRetraction (P.lsSection (V b))) =
         (𝒫).hom.app (op ⦋0⦌) (V b)
       rw [augmentation_lsRetraction, algebraMap_lsSection]
     rw [this, sub_self, zero_add]
@@ -275,7 +276,7 @@ theorem exists_conormal_representative
   rw [conormalMooreComplex_d_two_one] at hc
   have hz : CommAlgCat.faceSumTwo A _ g ∈ CommAlgCat.augmentationIdeal A (CommAlgCat.of A B)
       (op ⦋1⦌) := by
-    show (𝒫).hom.app (op ⦋1⦌) _ = 0
+    change (𝒫).hom.app (op ⦋1⦌) _ = 0
     rw [augmentation_faceSumTwo]
     exact hg
   have e : ((conormalSimplicialModule A (CommAlgCat.of A B)).δ (0 : Fin 3) -
@@ -291,7 +292,7 @@ theorem exists_conormal_representative
       ⟨_, CommAlgCat.delta_mem_augmentationIdeal A _ 1 2 g hg⟩ ⟨_, hz⟩ rfl rfl rfl rfl
   have e' := e.symm.trans hc
   have e'' := (Algebra.Extension.Cotangent.mk_eq_zero_iff _).1 e'
-  show CommAlgCat.faceSumTwo A _ g ∈ (conormalExtension A (CommAlgCat.of A B) (op ⦋1⦌)).ker ^ 2
+  change CommAlgCat.faceSumTwo A _ g ∈ (conormalExtension A (CommAlgCat.of A B) (op ⦋1⦌)).ker ^ 2
   exact e''
 
 local notation "τ" n => CommAlgCat.cotangentTermDifferential A (CommAlgCat.of A B) (op ⦋n⦌)
@@ -312,7 +313,7 @@ theorem cotangentTermDifferential_eq_zero_of_mem_sq (n : ℕ) {u : (𝒫).left.o
   rw [pow_two] at hu
   refine Submodule.mul_induction_on hu (fun a ha b hb => ?_) (fun x y hx hy => ?_)
   · rw [CommAlgCat.cotangentTermDifferential_mul]
-    show (𝒫).hom.app (op ⦋n⦌) a • _ + (𝒫).hom.app (op ⦋n⦌) b • _ = 0
+    change (𝒫).hom.app (op ⦋n⦌) a • _ + (𝒫).hom.app (op ⦋n⦌) b • _ = 0
     rw [show (𝒫).hom.app (op ⦋n⦌) a = 0 from ha, show (𝒫).hom.app (op ⦋n⦌) b = 0 from hb,
       zero_smul, zero_smul, add_zero]
   · rw [CommAlgCat.cotangentTermDifferential_add, hx, hy, add_zero]
@@ -329,7 +330,7 @@ theorem cotangentMooreComplex_d_two_one_differential (p : (𝒫).left.obj (op �
   have hδ : ∀ i : Fin 3, ((CommAlgCat.cotangentSimplicialModule A (CommAlgCat.of A B)).object.δ i)
       ((τ 2) p) = (τ 1) ((𝒫).left.δ i p) := fun i =>
     CommAlgCat.cotangentSimplicialModule_map_differential A _ _ p
-  show ((CommAlgCat.cotangentSimplicialModule A (CommAlgCat.of A B)).object.δ 0) ((τ 2) p) +
+  change ((CommAlgCat.cotangentSimplicialModule A (CommAlgCat.of A B)).object.δ 0) ((τ 2) p) +
       -((CommAlgCat.cotangentSimplicialModule A (CommAlgCat.of A B)).object.δ 1) ((τ 2) p) +
       ((CommAlgCat.cotangentSimplicialModule A (CommAlgCat.of A B)).object.δ 2) ((τ 2) p) = _
   rw [hδ, hδ, hδ, CommAlgCat.faceSumTwo_apply, CommAlgCat.cotangentTermDifferential_add,
@@ -348,7 +349,7 @@ theorem cotangentMooreComplex_d_three_two_differential (p : (𝒫).left.obj (op 
   have hδ : ∀ i : Fin 4, ((CommAlgCat.cotangentSimplicialModule A (CommAlgCat.of A B)).object.δ i)
       ((τ 3) p) = (τ 2) ((𝒫).left.δ i p) := fun i =>
     CommAlgCat.cotangentSimplicialModule_map_differential A _ _ p
-  show (-1 : ℤ) ^ (0 : ℕ) • ((CommAlgCat.cotangentSimplicialModule A _).object.δ 0) ((τ 3) p) +
+  change (-1 : ℤ) ^ (0 : ℕ) • ((CommAlgCat.cotangentSimplicialModule A _).object.δ 0) ((τ 3) p) +
       (-1 : ℤ) ^ (1 : ℕ) • ((CommAlgCat.cotangentSimplicialModule A _).object.δ 1) ((τ 3) p) +
       (-1 : ℤ) ^ (2 : ℕ) • ((CommAlgCat.cotangentSimplicialModule A _).object.δ 2) ((τ 3) p) +
       (-1 : ℤ) ^ (3 : ℕ) • ((CommAlgCat.cotangentSimplicialModule A _).object.δ 3) ((τ 3) p) = _
@@ -433,8 +434,8 @@ theorem exists_cycle_of_relation (r : T →₀ P.Ring) (hr : relationMap P r = 0
     rw [hz]
     refine Ideal.sum_mem _ fun p _ => ?_
     rw [pow_two]
-    exact Ideal.mul_mem_mul (CommAlgCat.standardResolutionContract_mem A _ 0 _ p.1.2)
-      (CommAlgCat.standardResolutionContract_mem A _ 0 _ p.2.2)
+    exact Ideal.mul_mem_mul (CommAlgCat.standardResolutionContract_mem A _ 0 _ p.1.property)
+      (CommAlgCat.standardResolutionContract_mem A _ 0 _ p.2.property)
   have hδ : (𝒫).left.δ (0 : Fin 2) z - (𝒫).left.δ (1 : Fin 2) z = 0 := by
     have h0 : (𝒫).left.δ (0 : Fin 2) z = idealTensorMul _ ξ' := by
       rw [hS, map_sum, hz, map_sum]
@@ -444,12 +445,12 @@ theorem exists_cycle_of_relation (r : T →₀ P.Ring) (hr : relationMap P r = 0
     have h1 : (𝒫).left.δ (1 : Fin 2) z = 0 := by
       rw [hz, map_sum]
       refine Finset.sum_eq_zero fun p _ => ?_
-      rw [map_mul, CommAlgCat.δ_one_standardResolutionContract_zero A _ _ p.2.2, mul_zero]
+      rw [map_mul, CommAlgCat.δ_one_standardResolutionContract_zero A _ _ p.2.property, mul_zero]
     rw [h0, h1, hξ', sub_zero]
   obtain ⟨g, hg⟩ := CommAlgCat.standardResolution_exists_of_delta_sub_delta_eq_zero A _ z hδ
   have hgz : CommAlgCat.faceSumTwo A _ g = z := hg
   refine ⟨g, ?_, hgz ▸ hzJ, ?_⟩
-  · show (𝒫).hom.app (op ⦋2⦌) g = 0
+  · change (𝒫).hom.app (op ⦋2⦌) g = 0
     rw [← augmentation_faceSumTwo, hgz]
     exact Ideal.pow_le_self two_ne_zero hzJ
   · rw [hgz, hz, lsBiderivation_sum_contract, ← hS, ← hξμ,
@@ -505,8 +506,8 @@ theorem cotangentDegreeIsoTwo_hom_apply (m : (𝕂).X (-2)) :
 comparison. -/
 theorem lsSurj_negTwo (y : (lichtenbaumSchlessingerComplex P).complex.X (-2))
     (hy : (lichtenbaumSchlessingerComplex P).complex.d (-2) (-1) y = 0) :
-    ∃ x : (cotangentComplexULift.{u, v, w} A B).X (-2),
-      (cotangentComplexULift.{u, v, w} A B).d (-2) (-1) x = 0 ∧
+    ∃ x : (uliftCotangentComplex.{u, v, w} A B).X (-2),
+      (uliftCotangentComplex.{u, v, w} A B).d (-2) (-1) x = 0 ∧
         y = P.lsChainTwo x := by
   classical
   let _ := relationModule P
@@ -522,7 +523,7 @@ theorem lsSurj_negTwo (y : (lichtenbaumSchlessingerComplex P).complex.X (-2))
     simp only [TensorProduct.finsuppScalarRight_apply_tmul_apply, Algebra.smul_def, mul_one,
       map_zero, Finsupp.coe_zero, Pi.zero_apply] at this
     exact this
-  obtain ⟨g, hg, hgz, hgl⟩ := P.exists_cycle_of_relation r (LinearMap.mem_ker.1 r.2) hrI
+  obtain ⟨g, hg, hgz, hgl⟩ := P.exists_cycle_of_relation r (LinearMap.mem_ker.1 r.property) hrI
   refine ⟨uliftUp.{u, v, w} (A := A) (B := B) (-2)
     ((CommAlgCat.cotangentComplex_degreeIso A (CommAlgCat.of A B) 2).inv ((τ 2) g)), ?_, ?_⟩
   · apply ULift.ext
@@ -580,10 +581,10 @@ theorem eqToHom_cotangentMooreComplex_d_three_two
   exact ConcreteCategory.congr_hom h w
 
 /-- A `(-2)`-cycle of `L_{B/A}` killed by the comparison is a boundary. -/
-theorem lsInj_negTwo (x : (cotangentComplexULift.{u, v, w} A B).X (-2))
-    (hx : (cotangentComplexULift.{u, v, w} A B).d (-2) (-1) x = 0) (hφ : P.lsChainTwo x = 0) :
-    ∃ z : (cotangentComplexULift.{u, v, w} A B).X (-3),
-      (cotangentComplexULift.{u, v, w} A B).d (-3) (-2) z = x := by
+theorem lsInj_negTwo (x : (uliftCotangentComplex.{u, v, w} A B).X (-2))
+    (hx : (uliftCotangentComplex.{u, v, w} A B).d (-2) (-1) x = 0) (hφ : P.lsChainTwo x = 0) :
+    ∃ z : (uliftCotangentComplex.{u, v, w} A B).X (-3),
+      (uliftCotangentComplex.{u, v, w} A B).d (-3) (-2) z = x := by
   let _ := relationModule P
   have hm : (𝕂).d (-2) (-1) x.down = 0 := by
     rw [← cotangentComplexULift_d_apply, hx]; rfl

@@ -80,9 +80,9 @@ theorem isWeaklyRegular_of_isRegularSequenceOn (X : Scheme.{u}) (U : X.Opens)
     RingTheory.Sequence.IsWeaklyRegular Γ(X, U) (List.ofFn f) := by
   rw [isRegularSequenceOn_iff_germ] at h
   refine (RingTheory.Sequence.isWeaklyRegular_iff _ _).mpr fun i hi => ?_
-  obtain ⟨j, rfl⟩ : ∃ j : Fin r, j.1 = i := ⟨⟨i, by simpa using hi⟩, rfl⟩
-  rw [show (List.ofFn f)[j.1] = f j from by simp,
-    show Ideal.ofList ((List.ofFn f).take j.1) • (⊤ : Submodule Γ(X, U) Γ(X, U)) =
+  obtain ⟨j, rfl⟩ : ∃ j : Fin r, j.val = i := ⟨⟨i, by simpa using hi⟩, rfl⟩
+  rw [show (List.ofFn f)[j.val] = f j from by simp,
+    show Ideal.ofList ((List.ofFn f).take j.val) • (⊤ : Submodule Γ(X, U) Γ(X, U)) =
       Jid (precedingFamily f j) from ofList_take_ofFn f j]
   refine isSMulRegular_quotient_of_forall_mul_mem _ _ fun x hx => ?_
   refine hU.mem_ideal_iff.mpr fun y hyU => ?_
@@ -109,11 +109,11 @@ theorem isRegularIdealSheaf_iff_exists_affine_generators (X : Scheme.{u})
     (J : (structureSheafModule X.toRingedSpace).Submodule) :
     IsRegularIdealSheaf X.toRingedSpace J ↔
       ∀ x : X, x ∈ idealQuotientSupport X.toRingedSpace J →
-        ∃ (U : X.affineOpens) (_hx : x ∈ (U : Set X)) (r : ℕ) (f : Fin r → Γ(X, U.1)),
-          IsGeneratedByOn X.toRingedSpace J U.1 f ∧
-            RingTheory.Sequence.IsWeaklyRegular Γ(X, U.1) (List.ofFn f) := by
+        ∃ (U : X.affineOpens) (_hx : x ∈ (U : Set X)) (r : ℕ) (f : Fin r → Γ(X, U.val)),
+          IsGeneratedByOn X.toRingedSpace J U.val f ∧
+            RingTheory.Sequence.IsWeaklyRegular Γ(X, U.val) (List.ofFn f) := by
   refine ⟨fun h x hx => ?_, fun h => isRegularIdealSheaf_of_exists_affine_generators X J
-    fun x hx => let ⟨U, hxU, r, f, hgen, hwr⟩ := h x hx; ⟨U.1, U.2, hxU, r, f, hgen, hwr⟩⟩
+    fun x hx => let ⟨U, hxU, r, f, hgen, hwr⟩ := h x hx; ⟨U.val, U.property, hxU, r, f, hgen, hwr⟩⟩
   obtain ⟨U₀, hxU₀, r, f, hreg, hgen⟩ := h x hx
   obtain ⟨V, hV, hxV, hVU₀⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hxU₀

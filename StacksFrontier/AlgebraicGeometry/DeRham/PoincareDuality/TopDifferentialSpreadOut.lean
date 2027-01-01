@@ -47,6 +47,10 @@ last one supplies it by [Stacks, Tag 0FVV], part (7).
   — the vanishing without `hω`, [Stacks, Tag 0FW6].
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace ModuleCat AlgebraicGeometry
@@ -258,9 +262,9 @@ theorem rightDerived_map_deRham_d_eq_zero_of_smoothOfRelativeDimension
   obtain ⟨s, hs⟩ :=
     Stacks.AlgebraicGeometry.Tag01PFAffineExtend.exists_finset_affineOpens_iSup_eq_top (X := Y)
   let : LinearOrder s := linearOrderOfSTO WellOrderingRel
-  let U : s → Y.Opens := fun i => i.1.1
+  let U : s → Y.Opens := fun i => i.val.val
   have hU : (⊤ : Y.Opens) = ⨆ i, U i := hs.symm.trans iSup_subtype'
-  have hUaff : ∀ i, IsAffineOpen (U i) := fun i => i.1.2
+  have hUaff : ∀ i, IsAffineOpen (U i) := fun i => i.val.property
   have hU' : (⊤ : X.Opens) = ⨆ i, q' ⁻¹ᵁ U i := by
     rw [← Scheme.Hom.preimage_iSup, ← hU, Scheme.Hom.preimage_top]
   rw [rightDerived_map_deRham_d_eq_zero_iff_homologyMap f (fun i => q' ⁻¹ᵁ U i) hU'

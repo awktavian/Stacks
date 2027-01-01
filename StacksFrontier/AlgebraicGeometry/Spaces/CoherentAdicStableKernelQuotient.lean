@@ -73,6 +73,11 @@ spelling `AlgebraicGeometry.Space.IsNoetherian`, together with quasi-coherence o
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.mono_stableKernelImageIncl
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -215,7 +220,7 @@ theorem stableKernelImageQuotientMap_eventually_isIso (α : E ⟶ E') (n : ℕ) 
     ⟨CostructuredArrow.mk f₀, presheaf_etale_of_isEtale B S hS hU₀et⟩
   have hUaff : IsAffine
       ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj U) := hU₀aff
-  have hUsurj : IsSurjective B S hS U.1.hom :=
+  have hUsurj : IsSurjective B S hS U.obj.hom :=
     (presheafSurjective_iff_isSurjective_yoneda B S hS F hF U₀ f₀).1 hU₀surj
   -- refine it by finitely many Noetherian affine charts
   obtain ⟨Sv, hSv, hfac⟩ := exists_covering_through_noetherianAffine B S hS F hF hN.2.2 U

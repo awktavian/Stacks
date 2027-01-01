@@ -60,7 +60,7 @@ theorem exists_injective_hasInvertibleFiltration (𝔚 : ChernSetup.{u, v, v₁,
   have : Fintype I := Fintype.ofFinite I
   generalize hn : ∑ i, r i = n
   induction n using Nat.strong_induction_on generalizing X E r with
-  | h n ih =>
+  | ind n ih =>
     by_cases hr : ∀ i, r i ≤ 1
     · refine ⟨X, 𝟙 X, ?_, ?_, fun i => ?_⟩
       · simpa using (inferInstance : Flat (𝟙 (S.obj X)))

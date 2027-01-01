@@ -83,19 +83,19 @@ about.
 instead of instantiating `AlgebraicGeometry.Stack.HasRelativeProperty` (**Stacks 03YK**), for the
 reason recorded in the file of `AlgebraicGeometry.Stack.UniversallyClosed`: the general notion
 carries the instance arguments `IsStableUnderBaseChange` and locality at the target for the fppf
-precoverage, and the latter for universal openness is Stacks 0421, which this library does not
-have. Writing the quantifier out gives the same proposition with no hypothesis on the property.
-The route below reaches `AlgebraicGeometry.Stack.prop_algebraicSpaceMap_iff`, which needs only
-`RespectsIso`, so Stacks 0421 is not needed for Stacks 06U1 either; the `RespectsIso` witness is
+precoverage, the latter for universal openness being Stacks 041P
+(`AlgebraicGeometry.Space.universallyOpen_isLocalAtTarget_fpqc`, moved to the fppf precoverage
+along Stacks 0DFQ). Writing the quantifier out gives the same proposition with no hypothesis on
+the property. The route below reaches `AlgebraicGeometry.Stack.prop_algebraicSpaceMap_iff`, which
+needs only `RespectsIso`, so no locality is used for Stacks 06U1; the `RespectsIso` witness is
 `AlgebraicGeometry.Stack.universallyOpenMorphismProperty_respectsIso`, which reads universal
 openness as `CategoryTheory.MorphismProperty.universally` of being an open morphism.
 
-The `@[stacks 04XB]` attribute sits on that definition and its clause is restricted: Section 04XB
-introduces its relative property for every one of a list of properties of morphisms of algebraic
-spaces and then proves six lemmas about it (Stacks 04ZP, 04XC, 04XD, 06TY, 06M2, 04Y6), and what
-is delivered here is the section's relative property at the single entry *universally open*, which
-is the notion Stacks 06U1 part (1) refers to. The general relative property is
-`AlgebraicGeometry.Stack.HasRelativeProperty` and carries its own Stacks 03YK attribute.
+That definition is the section's relative property at the single entry *universally open*,
+which is the notion Stacks 06U1 part (1) refers to; it carries no `@[stacks]` attribute. The
+general relative property is `AlgebraicGeometry.Stack.HasRelativeProperty` (Stacks 03YK), and the
+assertions of Section 04XB about it, for every property the section lists, are
+`AlgebraicGeometry.Stack.representableMorphismProperties`, which is the Stacks 04XB registration.
 
 The `@[stacks 06U1]` attribute sits on the equivalence alone, which is that tag's whole covering
 set: both directions are proved, and neither side of it is definitionally the other.
@@ -139,21 +139,20 @@ morphism, read as a morphism of algebraic spaces over `S`. This is the notion of
 It is *not* `AlgebraicGeometry.Stack.AlgebraicStacks.UniversallyOpen`, which is Stacks 06U2
 part (2) and tests openness of base changes on the topological spaces of points; the equivalence
 of the two is Stacks 06U1. -/
-@[stacks 04XB "RESTRICTED: the section's relative property at universal openness"]
 abbrev UniversallyOpen {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)}
     (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.UniversallyOpen B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 /-- Universal openness of morphisms of algebraic spaces over `S`, as a property of morphisms in
 the category of algebraic spaces over `S`, respects isomorphisms: it is
@@ -179,10 +178,10 @@ theorem universallyOpen_iff_forall_relocalize
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴) :
     UniversallyOpen B S hS f ↔
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (_hT : IsAlgebraicSpace B U.left.1 U.left.2 T),
+        (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (_hT : IsAlgebraicSpace B U.left.obj U.left.property T),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
@@ -207,7 +206,7 @@ private theorem isOpenMap_iff_of_isHomeomorph {A C A' C' : Type*} [TopologicalSp
   have himg : ∀ V : Set A, τ '' (p '' V) = q '' (σ '' V) := by
     intro V
     rw [← Set.image_comp, ← Set.image_comp]
-    exact Set.image_congr' hcomm
+    exact Set.image_congr' rfl hcomm
   constructor
   · intro hp T hT
     rw [← Set.image_preimage_eq T hσ.bijective.surjective, ← himg]
@@ -253,9 +252,9 @@ first projection of the canonical 2-fibre product square of `f` and `y` open on 
 private theorem isOpenMap_pointsMap_fst_schemeSliceMap_of_universallyOpen
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     (H : UniversallyOpen B S hS f) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj) (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj) (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
+    (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hT : IsAlgebraicSpace B U.left.obj U.left.property T)
     (eT : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor f))
@@ -275,7 +274,7 @@ private theorem isOpenMap_pointsMap_fst_schemeSliceMap_of_universallyOpen
     (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
       (schemeSliceMap B S hS U y hy) f).pt
     (schemeSlice B S hS U) ((OverShriek.relocalizePresheafFunctor U.hom).obj T) (yoneda.obj U)
-    (isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT)
+    (isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT)
     (isAlgebraicSpace_yoneda B S hS U) (relocalizeFibreEquivalence B S hS U f y T eT)
     (schemeSliceEquivalenceOver B S hS U)
     (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
@@ -285,7 +284,7 @@ private theorem isOpenMap_pointsMap_fst_schemeSliceMap_of_universallyOpen
     ((Space.universallyOpen_iff_universally_isOpenMorphism B S hS
       (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom T) :
         (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj T,
-            isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT⟩ :
+            isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT⟩ :
           AlgebraicSpaces B S hS) ⟶
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS))).mp
       ((universallyOpen_iff_forall_relocalize B S hS f).mp H U y hy T hT ⟨eT⟩))
@@ -413,7 +412,7 @@ private theorem isOpenMorphism_pullback_fst_iff_representingMap_fst
     refine Arrow.isoMk (ObjectProperty.isoMk _ ((Presheaf.fibreProductIsoPullback _ _).symm ≪≫
       fibreProductIsoRepresenting B S hS 𝒳 𝒴 𝒵 F G H eF eG eH f g T eT)) (Iso.refl _) ?_
     apply ObjectProperty.hom_ext
-    show ((Presheaf.fibreProductIsoPullback _ _).symm ≪≫
+    change ((Presheaf.fibreProductIsoPullback _ _).symm ≪≫
         fibreProductIsoRepresenting B S hS 𝒳 𝒴 𝒵 F G H eF eG eH f g T eT).hom ≫
         representingMap B S hS
           (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f g).pt 𝒳 T F eT eF
@@ -490,7 +489,7 @@ theorem universallyOpen_of_isOpenMap_pointsMap_fst
       (schemeSlice B S hS U) hZU.hom Q.fst).IsFibered := R.pt.property.isFibered
   exact (isOpenMorphism_pullback_fst_iff_representingMap_fst B S hS (fibredCategory B S hS Z)
     Q.pt (schemeSlice B S hS U) Z ((OverShriek.relocalizePresheafFunctor U.hom).obj T)
-    (yoneda.obj U) W hZ (isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT)
+    (yoneda.obj U) W hZ (isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT)
     (isAlgebraicSpace_yoneda B S hS U) hW (spaceEquivalenceOver B S hS Z)
     (relocalizeFibreEquivalence B S hS U f.hom y T eT) (schemeSliceEquivalenceOver B S hS U)
     hZU.hom Q.fst eW).mpr

@@ -72,6 +72,11 @@ invertible at `M`, the counit at `M` is an epimorphism
 * [Stacks Project, Tag 03DO](https://stacks.math.columbia.edu/tag/03DO)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -116,7 +121,7 @@ The direct image `f_*` is the direct image over `f_*𝒪_X` followed by the fait
 scalars along `𝒪_Y ⟶ f_*𝒪_X`, and the counit of the adjunction of Stacks 03D4 for the direct
 image over `f_*𝒪_X` is invertible at quasi-coherent modules (Stacks 08AI). -/
 theorem epi_modulePullbackAdjunction_counit_app_of_isAffineHom {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) :
     Epi ((modulePullbackAdjunction B S hS f).counit.app F) := by
   have := isIso_directImageAlgebraPullbackAdjunction_counit_app_of_isAffineHom B S hS f hf F hF
@@ -131,20 +136,15 @@ quasi-compact and quasi-separated: an affine morphism is quasi-compact and separ
 quasi-separated, and both properties pass from the target to the source. -/
 theorem isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isAffineHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :
-    IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
-  ⟨isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 hYqc f.hom
-      (isQuasiCompact_of_isAffineHom' B S hS f.hom X.2 Y.2 hf),
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.2 hYqs
-      (isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isAffineHom B S hS f.hom X.2 Y.2 hf))⟩
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) :
+    IsQuasiCompactSpace B S hS X.obj ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.obj :=
+  ⟨isQuasiCompactSpace_of_isQuasiCompact B S hS Y.property hYqc f.hom
+      (isQuasiCompact_of_isAffineHom' B S hS f.hom X.property Y.property hf),
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.property hYqs
+      (isQuasiSeparated_of_isSeparated B S hS
+          (isSeparated_of_isAffineHom B S hS f.hom X.property Y.property hf))⟩
 
 section Noetherian
-
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` of the cohomology of modules
-leaves a stuck universe constraint against `Modules.{u, u}`; the abelian structure used here is the
-one at the pinned universes, as in the proof of Stacks 07UV. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **The Noetherian case of Stacks 07UW**, Stacks 07UV with Stacks 07UB: on a Noetherian
 algebraic space every quasi-coherent module is a filtered colimit of modules of finite
@@ -155,37 +155,38 @@ presentation (Stacks 07UB, (1) ⟹ (3)); it is reindexed along a small model of 
 coherent submodules, which is essentially small because the modules on the small étale site form
 a well-powered Grothendieck abelian category. -/
 theorem exists_isFiltered_isColimit_isFinitePresentation_of_isNoetherian
-    (Z : AlgebraicSpaces B S hS) (hZN : IsNoetherian B S hS hZ Z.1)
-    (N : Modules.{u, u} B S hS Z.1 Z.2) (hN : N.IsQuasicoherentOnSite) :
+    (Z : AlgebraicSpaces B S hS) (hZN : IsNoetherian B S hS hZ Z.obj)
+    (N : Modules.{u, u} B S hS Z.obj Z.property) (hN : N.IsQuasicoherentOnSite) :
     ∃ (I : Type u) (inst : SmallCategory I),
       let _ := inst
-      ∃ (_ : IsFiltered I) (D : I ⥤ Modules.{u, u} B S hS Z.1 Z.2)
+      ∃ (_ : IsFiltered I) (D : I ⥤ Modules.{u, u} B S hS Z.obj Z.property)
         (φ : D ⟶ (Functor.const I).obj N),
         (∀ i, (D.obj i).IsFinitePresentation) ∧ Nonempty (IsColimit (Cocone.mk N φ)) := by
   have := hN
-  have : Fact (HasEtaleLocalProperty B S hS Z.1
+  have : Fact (HasEtaleLocalProperty B S hS Z.obj
       (fun V : Scheme.{u} => AlgebraicGeometry.IsLocallyNoetherian V)) := ⟨hZN.2.2⟩
   obtain ⟨hfil, ⟨hcol⟩⟩ := isFiltered_and_nonempty_isColimit_coherentSubobjectCocone hZ hZN N
-  have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS Z.1 Z.2).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS Z.1)
+  have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS Z.obj Z.property).C := by
+    change EssentiallySmall.{u} (SmallEtale B S hS Z.obj)
     infer_instance
-  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS Z.1 Z.2) :=
+  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS Z.obj Z.property) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
-  have : Small.{u} (CoherentSubobject B S hS Z.1 Z.2 N) :=
-    small_of_injective (f := fun G : CoherentSubobject B S hS Z.1 Z.2 N => G.obj)
+  have : Small.{u} (CoherentSubobject B S hS Z.obj Z.property N) :=
+    small_of_injective (f := fun G : CoherentSubobject B S hS Z.obj Z.property N => G.obj)
       fun G G' h => by ext1; exact h
-  let e := equivSmallModel.{u} (CoherentSubobject B S hS Z.1 Z.2 N)
-  have : IsFiltered (SmallModel.{u} (CoherentSubobject B S hS Z.1 Z.2 N)) :=
+  let e := equivSmallModel.{u} (CoherentSubobject B S hS Z.obj Z.property N)
+  have : IsFiltered (SmallModel.{u} (CoherentSubobject B S hS Z.obj Z.property N)) :=
     IsFiltered.of_equivalence e
-  refine ⟨SmallModel.{u} (CoherentSubobject B S hS Z.1 Z.2 N), inferInstance, inferInstance,
-    e.inverse ⋙ coherentSubobjectFunctor B S hS Z.1 Z.2 N,
-    ((coherentSubobjectCocone B S hS Z.1 Z.2 N).whisker e.inverse).ι, fun i => ?_,
+  refine ⟨SmallModel.{u} (CoherentSubobject B S hS Z.obj Z.property N), inferInstance,
+      inferInstance,
+    e.inverse ⋙ coherentSubobjectFunctor B S hS Z.obj Z.property N,
+    ((coherentSubobjectCocone B S hS Z.obj Z.property N).whisker e.inverse).ι, fun i => ?_,
     ⟨hcol.whiskerEquivalence e.symm⟩⟩
-  have hcoh : IsCoherent B S hS Z.1 Z.2
-      ((coherentSubobjectFunctor B S hS Z.1 Z.2 N).obj (e.inverse.obj i)) :=
+  have hcoh : IsCoherent B S hS Z.obj Z.property
+      ((coherentSubobjectFunctor B S hS Z.obj Z.property N).obj (e.inverse.obj i)) :=
     (e.inverse.obj i).property
   exact SheafOfModules.isFinitePresentation_of_isFinitePresentationOnSite' _
-    ((isCoherent_iff_isFinitePresentationOnSite B S hS Z.1 Z.2 _).1 hcoh)
+    ((isCoherent_iff_isFinitePresentationOnSite B S hS Z.obj Z.property _).1 hcoh)
 
 end Noetherian
 
@@ -204,15 +205,15 @@ the quasi-compactness and quasi-separatedness of `X`
 The index category is the category of triples `(i, j, α)` that the source's proof constructs,
 whose objects carry a morphism of `𝒪_X`-modules, and so lives in `Type (u + 1)` with Hom-types in
 `Type u`. -/
-@[stacks 07UW "every quasi-coherent 𝒪_X-module is a filtered colimit of finitely presented \
-𝒪_X-modules, for f : X ⟶ Y affine with Y Noetherian"]
+@[stacks 07UW "for an affine morphism f : X ⟶ Y of algebraic spaces over S with Y Noetherian, \
+every quasi-coherent 𝒪_X-module is a filtered colimit of finitely presented 𝒪_X-modules"]
 theorem exists_isFiltered_isColimit_isFinitePresentation_of_isAffineHom_of_isNoetherian
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (hY : IsNoetherian B S hS hZ Y.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (hY : IsNoetherian B S hS hZ Y.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
     ∃ (K : Type (u + 1)) (inst : Category.{u} K),
       let _ := inst
-      ∃ (_ : IsFiltered K) (D : K ⥤ Modules.{u, u} B S hS X.1 X.2)
+      ∃ (_ : IsFiltered K) (D : K ⥤ Modules.{u, u} B S hS X.obj X.property)
         (φ : D ⟶ (Functor.const K).obj F),
         (∀ k, (D.obj k).IsFinitePresentation) ∧ Nonempty (IsColimit (Cocone.mk F φ)) :=
   isFilteredColimit_isFinitePresentation_of_isAffineHom B S hS hZ

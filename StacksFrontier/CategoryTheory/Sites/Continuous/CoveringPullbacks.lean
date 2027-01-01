@@ -252,7 +252,7 @@ theorem exists_preZeroHypercover_le (J : GrothendieckTopology C) (u : C ⥤ D)
       (∀ (j : E.I₀) ⦃W : C⦄ (g : W ⟶ U), HasPullback (E.f j) g) ∧
       (∀ (j : E.I₀) ⦃W : C⦄ (g : W ⟶ U), PreservesLimit (cospan (E.f j) g) u) := by
   obtain ⟨R, hRJ, hRS, hpb⟩ := PreservesCoveringPullbacks.exists_cover (u := u) U S hS
-  have hRmem : ∀ j : R.preZeroHypercover.I₀, R (R.preZeroHypercover.f j) := fun j => j.2
+  have hRmem : ∀ j : R.preZeroHypercover.I₀, R (R.preZeroHypercover.f j) := fun j => j.property
   have hsieve : R.preZeroHypercover.sieve₀ = Sieve.generate R := by
     rw [show R.preZeroHypercover.sieve₀ = Sieve.generate R.preZeroHypercover.presieve₀ from rfl,
       Presieve.presieve₀_preZeroHypercover]

@@ -44,14 +44,14 @@ noncomputable def AlgHom.liftNormalClosure
     {F E N L : Type*} [Field F] [Field E] [Field N] [Field L]
     [Algebra F E] [Algebra F N] [Algebra F L]
     [IsNormalClosure F E N] [Normal F L]
-    (i : E →ₐ[F] L) (j : E →ₐ[F] N) : N →ₐ[F] L := (i.liftNormalClosureAux j).1
+    (i : E →ₐ[F] L) (j : E →ₐ[F] N) : N →ₐ[F] L := (i.liftNormalClosureAux j).val
 
 theorem AlgHom.liftNormalClosure_commutes
     {F E N L : Type*} [Field F] [Field E] [Field N] [Field L]
     [Algebra F E] [Algebra F N] [Algebra F L]
     [IsNormalClosure F E N] [Normal F L]
     (i : E →ₐ[F] L) (j : E →ₐ[F] N) :
-    (i.liftNormalClosure j).comp j = i := (i.liftNormalClosureAux j).2
+    (i.liftNormalClosure j).comp j = i := (i.liftNormalClosureAux j).property
 
 @[simp] theorem AlgHom.liftNormalClosure_commutes'
     {F E N L : Type*} [Field F] [Field E] [Field N] [Field L]
@@ -163,12 +163,14 @@ def piTensorProductEmbeddings (F K L : Type*)
     piTensorProductEmbeddings F K L (tprod F x) = ∏ f : K →ₐ[F] L, f (x f) := by
   simp [piTensorProductEmbeddings]
 
-/-- The map `piTensorProductEmbeddings F K L` sends the generator `of F _ f x` of the
-`f`-indexed tensor factor to `f x`. -/
-@[simp] theorem piTensorProductEmbeddings_of {F K L : Type*}
+/-- The map `piTensorProductEmbeddings F K L` sends the image `singleAlgHom f x` of `x` in the
+`f`-indexed tensor factor to `f x`. Not a `simp` lemma: `simp` unfolds `singleAlgHom f x` to a
+pure tensor with `singleAlgHom_apply` first. -/
+theorem piTensorProductEmbeddings_singleAlgHom {F K L : Type*}
     [CommSemiring F] [Semiring K] [CommSemiring L] [Algebra F K] [Algebra F L]
     [Fintype (K →ₐ[F] L)] [DecidableEq (K →ₐ[F] L)] (f : K →ₐ[F] L) (x : K) :
-    piTensorProductEmbeddings F K L (of F _ f x) = f x := by simp [piTensorProductEmbeddings]
+    piTensorProductEmbeddings F K L (singleAlgHom f x) = f x :=
+  productMap_singleAlgHom id f x
 
 /-- **Stacks 0EXL** (range).
 For an algebraic extension `K/F`, the range of `piTensorProductEmbeddings F K L` as a subalgebra

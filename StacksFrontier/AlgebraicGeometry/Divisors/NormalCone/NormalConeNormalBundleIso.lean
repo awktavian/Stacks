@@ -67,8 +67,9 @@ relative-spectrum comparisons costs one delta step rather than a transport.
 ### No `@[stacks 0637]`
 
 Tag 0637 asserts of `C_ZX ⟶ N_ZX` that it exists, that it is a closed immersion and that it is a
-morphism of cones. The two clauses that are formalized are registered on
-`Stacks.Conormal.normalConeToNormalBundle` and `normalConeToNormalBundle_toBase`. That the
+morphism of cones. It is registered on `Stacks.Conormal.normalConeToNormalBundle`,
+`normalConeToNormalBundle_toBase` and, for all three clauses together,
+`Stacks.Conormal.isClosedImmersion_normalConeToNormalBundle_and_coneHom`. That the
 morphism is an *isomorphism* for an effective Cartier divisor is none of the three: it is the
 input the zero section of the normal line cone of [Stacks, Tag 0FEB] needs, and it is strictly
 stronger than Tag 0637's closed-immersion clause while holding under a strictly stronger
@@ -115,8 +116,6 @@ end Stacks.RelativeSpec
 namespace Stacks.Conormal
 
 variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
-  [Stacks.RelativeSpec.AlgebraSheaf.IsQuasicoherent (normalBundleAlgebra i)]
-  [hc : (conormalAlgebraSheaf i).IsQuasicoherent]
 
 /-- **The canonical map of algebra sheaves `Sym(𝒞_{Z/X}) ⟶ 𝒞_{Z/X,*}` is an isomorphism** when the
 canonical map of graded algebras of [Stacks, Tag 0632] is an isomorphism in every degree. This is
@@ -130,6 +129,8 @@ theorem isIso_conormalSymmetricAlgebraSheafHom
     (Scheme.Modules.symmetricAlgebra_mul_comm Z (conormalSheafDegreeOne i))
     (conormalAlgebra i).mul_comm_int
 
+variable [hc : (conormalAlgebraSheaf i).IsQuasicoherent]
+
 /-- **The canonical morphism `C_ZX ⟶ N_ZX` from the normal cone to the normal bundle is an
 isomorphism** when the canonical map of graded algebras `Sym*(𝒞_{Z/X}) ⟶ 𝒞_{Z/X,*}` of
 [Stacks, Tag 0632] is an isomorphism in every degree.
@@ -142,7 +143,7 @@ comparisons agree by
 `Stacks.RelativeSpec.relativeSpectrumMapOfAlgebraHom_eq_ofAlgebraIso`. -/
 theorem isIso_normalConeToNormalBundle (h : ∀ n, IsIso ((conormalSymmetricHom i).app n)) :
     IsIso (normalConeToNormalBundle i) := by
-  haveI := isIso_conormalSymmetricAlgebraSheafHom i h
+  have := isIso_conormalSymmetricAlgebraSheafHom i h
   have e : normalConeToNormalBundle i =
       Stacks.RelativeSpec.relativeSpectrumMapOfAlgebraIso (normalBundleSituation i)
         (conormalAlgebraSheaf i) hc (asIso (conormalSymmetricAlgebraSheafHom i)) :=

@@ -63,8 +63,9 @@ theorem isPullback_baseChange_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 theorem isSmooth_baseChangeInclusion {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsSmooth B S hS f.hom) (T : SchemesOver Y) :
     IsSmooth B S hS (baseChangeInclusion f T).hom :=
-  isSmooth_of_isPullback (isPullback_baseChange_hom f T).flip (baseChangeSpace f T).2 X.2
-    ((schemeSpaceFunctor B S hS).obj T.left).2 Y.2 hf
+  isSmooth_of_isPullback (isPullback_baseChange_hom f T).flip (baseChangeSpace f
+      T).property X.property
+    ((schemeSpaceFunctor B S hS).obj T.left).property Y.property hf
 
 /-- The base change `X_U ⟶ X_T` along a flat morphism `U ⟶ T` of test schemes is flat. -/
 theorem isFlat_baseChangeMap {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
@@ -73,7 +74,8 @@ theorem isFlat_baseChangeMap {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     IsFlat B S hS (baseChangeMap f g).hom :=
   isFlat_of_isPullback_of_isAlgebraicSpace B S hS
     (AlgebraicSpaces.isPullback_hom B S hS (isPullback_baseChangeMap f g))
-    ((schemeSpaceFunctor B S hS).obj U.left).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+    ((schemeSpaceFunctor B S hS).obj U.left).property ((schemeSpaceFunctor B S hS).obj
+        T.left).property
     (isFlat_yoneda_map B S hS g.left hg)
 
 /-- The base change of a proper, smooth morphism of finite presentation along a test scheme
@@ -83,19 +85,19 @@ theorem baseChangeSpace_separated_noetherian_regular {X Y : AlgebraicSpaces B S 
     (f : X ⟶ Y) (hfp : IsFinitePresentation B S hS f.hom) (hproper : IsProper B S hS f.hom)
     (hsmooth : IsSmooth B S hS f.hom) {K : Type u} [Field K] (T : SchemesOver Y)
     (hT : (BigFppfOver.toScheme B S hS).obj T.left = Spec (.of K)) :
-    IsAbsolutelySeparated B S hS B.contains_terminal (baseChangeSpace f T).1 ∧
-      IsNoetherian B S hS B.contains_terminal (baseChangeSpace f T).1 ∧
-      HasEtaleLocalProperty B S hS (baseChangeSpace f T).1
+    IsAbsolutelySeparated B S hS B.contains_terminal (baseChangeSpace f T).obj ∧
+      IsNoetherian B S hS B.contains_terminal (baseChangeSpace f T).obj ∧
+      HasEtaleLocalProperty B S hS (baseChangeSpace f T).obj
         (fun V : Scheme.{u} => _root_.AlgebraicGeometry.IsRegular V) := by
   have sq := isPullback_baseChange_hom f T
-  have hXT := (baseChangeSpace f T).2
-  have hTsp := ((schemeSpaceFunctor B S hS).obj T.left).2
+  have hXT := (baseChangeSpace f T).property
+  have hTsp := ((schemeSpaceFunctor B S hS).obj T.left).property
   have hpr : IsProper B S hS (baseChangeInclusion f T).hom :=
-    isProper_of_isPullback B S hS hXT X.2 hTsp Y.2 sq hproper
+    isProper_of_isPullback B S hS hXT X.property hTsp Y.property sq hproper
   have hfp' : IsFinitePresentation B S hS (baseChangeInclusion f T).hom :=
-    isFinitePresentation_of_isPullback B S hS hXT X.2 hTsp Y.2 sq hfp
+    isFinitePresentation_of_isPullback B S hS hXT X.property hTsp Y.property sq hfp
   have haff : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left) := hT ▸ inferInstance
-  have hsep : IsAbsolutelySeparated B S hS B.contains_terminal (baseChangeSpace f T).1 :=
+  have hsep : IsAbsolutelySeparated B S hS B.contains_terminal (baseChangeSpace f T).obj :=
     isAbsolutelySeparated_of_isSeparated_to_affine B S hS B.contains_terminal T.left haff
       (baseChangeInclusion f T).hom hpr.1
   refine ⟨hsep, ⟨?_, ?_, ?_⟩, ?_⟩

@@ -34,9 +34,10 @@ assumed. The proof is the source's:
   of other bidegrees contribute nothing;
 * so `∫_X a ∪ b = ∑_j (∫_X a ∪ e_{i,j})(∫_X e'_{2d-i,j} ∪ b)` — the identity the base's
   `Stacks.WeilCohomology.PoincareDualityPushforwardSetup.integration_mul_dualBasis` had to assume
-  — and Poincaré duality (A)(b) makes `e'` the dual basis (`WeilData.traceProj_mul_basis`, from
-  `Stacks.WeilCohomology.dualBasis_of_pairing_decomposition`); graded commutativity gives the
-  sign `(-1)^{i(2d-i)} = (-1)^i`.
+  (that declaration, which carries it as `hdecomp`, is the linear-algebra step only and is not
+  registered for 0FHH) — and Poincaré duality (A)(b) makes `e'` the dual basis
+  (`WeilData.traceProj_mul_basis`, from `Stacks.WeilCohomology.dualBasis_of_pairing_decomposition`);
+  graded commutativity gives the sign `(-1)^{i(2d-i)} = (-1)^i`.
 
 ## Main definitions
 
@@ -160,7 +161,7 @@ theorem traceProj_of_mem_ne (X : (SmoothProjectiveScheme k).FullSubcategory) (d 
 theorem trace_eq_traceProj (X : (SmoothProjectiveScheme k).FullSubcategory) (d : ℕ)
     (hX : IsNonemptyEquidimensional X d) (z : W.Tw X (2 * (d : ℤ)) d) :
     W.trace X d hX z = W.traceProj X d hX (W.twCoord X _ _ z : W.H X) := by
-  rw [W.traceProj_of_mem X d hX (W.twCoord X _ _ z).2]
+  rw [W.traceProj_of_mem X d hX (W.twCoord X _ _ z).property]
   simp
 
 /-- The pairing `(a, b) ↦ ∫_X a ∪ b` of (A)(b) in coordinates. -/
@@ -355,14 +356,14 @@ theorem traceProj_mul_basis (hA : W.PerfectPairing) {X : (SmoothProjectiveScheme
     refine (LinearMap.IsPerfPair.bijective_left (W.pairing X d hX i (2 * d - i) _)).1 ?_
     rw [map_zero]
     refine LinearMap.ext fun a ↦ ?_
-    rw [pairing_eq_traceProj, W.traceProj_mul_comm X d hX b.2 (W.twCoord X _ _ a).2,
+    rw [pairing_eq_traceProj, W.traceProj_mul_comm X d hX b.property (W.twCoord X _ _ a).property,
       LinearMap.zero_apply]
     have := LinearMap.congr_fun hb (W.twCoord X _ _ a)
     simp only [LinearMap.flip_apply, LinearMap.zero_apply] at this
     rw [show W.traceProj X d hX ((W.twCoord X (2 * d - i) d a : W.H X) * b) = 0 from this,
       mul_zero]
   exact Stacks.WeilCohomology.dualBasis_of_pairing_decomposition pair hflip e
-    (fun j ↦ ⟨v j, hv j⟩) (fun a b ↦ hdecomp a a.2 b b.2) j j'
+    (fun j ↦ ⟨v j, hv j⟩) (fun a b ↦ hdecomp a a.property b b.property) j j'
 
 /-! ### Künneth coordinates -/
 
@@ -407,7 +408,7 @@ theorem bidegreeComponent_tmul_of_ne {p q p' q' : ℤ} {u v : W.H X} (hu : u ∈
     (hv : v ∈ W.grade X q') (h : (p', q') ≠ (p, q)) :
     bidegreeComponent X p q (u ⊗ₜ v) = 0 := by
   rw [bidegreeComponent, LinearMap.comp_apply, LinearEquiv.coe_coe,
-    bidegreeEquiv_tmul_of_mem X hu hv, DirectSum.component.of, dif_neg h]
+    bidegreeEquiv_tmul_of_mem X hu hv, DirectSum.component.of, dite_eq_right h]
 
 variable (hBa : W.KunnethIsomorphism)
 
@@ -444,8 +445,7 @@ private theorem map_twCoord_assoc (i j m : ℤ) (t : W.grade X i ⊗[F] W.grade 
     TensorProduct.map LinearMap.id (W.twCoord X j m).toLinearMap
         (TensorProduct.assoc F _ _ _ (t ⊗ₜ l)) =
       tateLineCoordinates (tateLineCoordinate W.finrank_tate) m l • t := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul u v =>
     rw [TensorProduct.assoc_tmul, TensorProduct.map_tmul, LinearMap.id_apply,
       LinearEquiv.coe_coe, twCoord, tateTwistCoordinates_tmul, TensorProduct.tmul_smul]
@@ -458,8 +458,7 @@ theorem map_twCoord_kunnethComponentTw (n m i j : ℤ)
         (kunnethComponentTw X hBa n m i j z) =
       kunnethComponent X hBa i j (W.twCoord _ n m z : W.H
           (SmoothProjectiveScheme.prod X X)) := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul x l =>
     rw [kunnethComponentTw, LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply,
       LinearEquiv.coe_coe, map_twCoord_assoc, twCoord, tateTwistCoordinates_tmul,
@@ -501,8 +500,7 @@ theorem traceProj_mul_kunnethMap (hK : W.KunnethTrace) {i : ℤ} {a b : W.H X}
       (W.pull (SmoothProjectiveScheme.fst X X) a * W.pull (SmoothProjectiveScheme.snd X X) b *
         W.kunnethMap X X x) =
       TensorProduct.lift (tracePairingProduct hX i a b) (bidegreeComponent X i (2 * d - i) x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, mul_add, map_add, hx, hy, map_add, map_add]
   | tmul u v =>
     induction u using DirectSum.Decomposition.inductionOn (W.grade X) with
@@ -518,11 +516,12 @@ theorem traceProj_mul_kunnethMap (hK : W.KunnethTrace) {i : ℤ} {a b : W.H X}
         rw [kunnethMap_tmul]
         by_cases hpq : p = i ∧ q = 2 * d - i
         · obtain ⟨rfl, rfl⟩ := hpq
-          rw [traceProj_externalProduct_mul_externalProduct hK hX ha hb u.2 v.2,
-            bidegreeComponent_tmul_self X u.2 v.2, TensorProduct.lift.tmul,
+          rw [traceProj_externalProduct_mul_externalProduct hK hX ha hb u.property v.property,
+            bidegreeComponent_tmul_self X u.property v.property, TensorProduct.lift.tmul,
             tracePairingProduct_apply]
-        · rw [traceProj_externalProduct_mul_externalProduct_eq_zero hK hX ha hb u.2 v.2
-            (not_and_or.mp hpq), bidegreeComponent_tmul_of_ne X u.2 v.2
+        · rw [traceProj_externalProduct_mul_externalProduct_eq_zero hK hX ha hb u.property
+            v.property
+            (not_and_or.mp hpq), bidegreeComponent_tmul_of_ne X u.property v.property
             (fun h ↦ hpq ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩), map_zero]
 
 /-- `(-1)^{i(2d - i)} = (-1)^i`. -/
@@ -546,8 +545,9 @@ of axiom (B)(a) (`WeilData.kunnethComponentTw`). The proof is the source's: `γ(
 the pushforward and Remark 0FHD; axiom (B)(b) evaluates the same trace on the Künneth decomposition
 as `∑_j (∫_X a ∪ e_{i,j})(∫_X e'_{2d-i,j} ∪ b)`; and Poincaré duality (A)(b) makes `e'` the dual
 basis. -/
-@[stacks 0FHH "the Künneth coordinates e' of the actual cycle class γ([Δ]) of the diagonal \
-  are the signed dual basis; the expansion ∫ a ∪ b = ∑ (∫ a ∪ e)(∫ e' ∪ b) is derived"]
+@[stacks 0FHH "under (D0)–(D3), (A), (B), (C): any family e' with γ([Δ])_(i,2d-i) = ∑ e ⊗ e', \
+  for the actual cycle class γ([Δ]) of the diagonal, is the signed dual basis; the expansion \
+  ∫ a ∪ b = ∑ (∫ a ∪ e)(∫ e' ∪ b) is derived, not assumed"]
 theorem pairing_kunnethComponentTw_diagonal (hA : W.PoincareDuality) (hB : W.Kunneth)
     (hC : W.CycleClassAxiom hA.perfectPairing) (i : ℤ) {J : Type*} [Fintype J]
     [DecidableEq J] (e : Module.Basis J F (W.grade X i)) (e' : J → W.Tw X (2 * d - i) d)
@@ -566,7 +566,7 @@ theorem pairing_kunnethComponentTw_diagonal (hA : W.PoincareDuality) (hB : W.Kun
     (closedSubschemeClass (SmoothProjectiveScheme.prod X X).obj.hom
       (SmoothProjectiveScheme.diag X).hom.left d)
   set G : W.H (SmoothProjectiveScheme.prod X X) :=
-    (W.twCoord (SmoothProjectiveScheme.prod X X) (2 * (d : ℤ)) d γΔ).1
+    (W.twCoord (SmoothProjectiveScheme.prod X X) (2 * (d : ℤ)) d γΔ).val
   -- `γ([Δ])` represents the trace pairing through the diagonal
   have hG : ∀ y ∈ W.grade (SmoothProjectiveScheme.prod X X) (2 * (d : ℤ)),
       W.traceProj X d hX (W.pull (SmoothProjectiveScheme.diag X) y) =
@@ -597,9 +597,10 @@ theorem pairing_kunnethComponentTw_diagonal (hA : W.PoincareDuality) (hB : W.Kun
       traceProj_mul_kunnethMap hX hB.kunnethTrace ha hb, hcomp, map_sum]
     rfl
   have hdual := traceProj_mul_basis hA.perfectPairing hX i e
-    (fun l ↦ (W.twCoord X (2 * d - i) d (e' l) : W.H X)) (fun l ↦ (W.twCoord X _ _ (e' l)).2)
+    (fun l ↦ (W.twCoord X (2 * d - i) d (e' l) : W.H X)) (fun l ↦ (W.twCoord X _ _ (e' l)).property)
     hdecomp j' j
-  rw [pairing_eq_traceProj, W.traceProj_mul_comm X d hX (e j).2 (W.twCoord X _ _ (e' j')).2,
+  rw [pairing_eq_traceProj,
+      W.traceProj_mul_comm X d hX (e j).property (W.twCoord X _ _ (e' j')).property,
     hdual, negOnePow_mul_two_mul_sub]
   by_cases h : j = j'
   · simp [h]
@@ -642,11 +643,12 @@ theorem kunnethComponentTw_diagonal_eq_sum (hBa : W.KunnethIsomorphism) (i : ℤ
 @[stacks 0FHH "the Künneth coordinates of the actual cycle class γ([Δ]) with respect to a basis \
   of H^i(X) are the signed dual basis"]
 theorem pairing_diagonalKunnethCoordinates (hA : W.PoincareDuality) (hB : W.Kunneth)
-    (hC : W.CycleClassAxiom hA.perfectPairing) (i : ℤ) {J : Type*} [Fintype J]
+    (hC : W.CycleClassAxiom hA.perfectPairing) (i : ℤ) {J : Type*} [Finite J]
     [DecidableEq J] (e : Module.Basis J F (W.grade X i)) (j j' : J) :
     W.pairing X d hX i (2 * d - i) (by ring) (e j)
         (W.diagonalKunnethCoordinates hB.kunnethIsomorphism X d i e j') =
       ((i.negOnePow : ℤ) : F) * if j = j' then 1 else 0 :=
+  letI := Fintype.ofFinite J
   pairing_kunnethComponentTw_diagonal hX hA hB hC i e _
     (kunnethComponentTw_diagonal_eq_sum hB.kunnethIsomorphism i e) j j'
 

@@ -39,7 +39,15 @@ source's own hypotheses and with both derived completion functors produced rathe
   reflector onto a class of objects, in the elementary form that
   `CategoryTheory.ObjectProperty.isoOfReflection` consumes.
 * `AlgebraicGeometry.RingedSite.exists_iso_and_pages_derivedCompletion_globalSections`:
-  **[Stacks, Tag 0BLX].**
+  **[Stacks, Tag 0BLX].** It is the only declaration carrying that tag's attribute: the statements
+  it assembles, each one assertion of the tag or a special case of one, are untagged —
+  `exists_spectralSequence_derivedCompletion_globalSections` and
+  `exists_pages_derivedCompletion_globalSections` of `GlobalSectionsCompletion.lean`,
+  `exists_pages_derivedCompletion_globalSections_generatedIdealSheaf` of
+  `GlobalSectionsCompletionGenerated.lean`, and the nilpotent-regime
+  `exists_iso_derivedCompletion_derivedGlobalSections` of `UnboundedGlobalSections.lean` and
+  `exists_pages_derivedCompletion_globalSections_of_forall_isNilpotent` of
+  `UnboundedGlobalSectionsSpectralSequence.lean`.
 
 ## The assembly
 
@@ -195,7 +203,7 @@ theorem nonempty_iso_derivedGlobalSectionsOverUnbounded_of_plus
   obtain ⟨b, _⟩ := (CochainComplex.plus_iff
     (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) K).1 hK
   obtain ⟨R, hRGE, hKI, hunb, hQ⟩ := exists_injectiveResolution_isIso_derivedUnit X A ρ K b
-  have hplusUnit : IsIso ((moduleGlobalSectionsOver X A ρ).rightDerivedFunctorPlusUnit.app
+  have hplusUnit : IsIso ((moduleGlobalSectionsOver X A ρ).rightDerivedFunctorPlusUnith.app
       ((HomotopyCategory.Plus.quotient
         (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).obj
         ⟨R.cocomplex, R.boundedBelow⟩)) := inferInstance
@@ -210,7 +218,7 @@ theorem nonempty_iso_derivedGlobalSectionsOverUnbounded_of_plus
       (HomotopyCategory.Plus.quasiIso
         (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) _
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 (by
-        show QuasiIso R.ι
+        change QuasiIso R.ι
         infer_instance))
   exact ⟨(derivedGlobalSectionsOver X A ρ ⋙ DerivedCategory.Plus.ι).mapIso
       (((DerivedCategory.Plus.quotientCompQhIso

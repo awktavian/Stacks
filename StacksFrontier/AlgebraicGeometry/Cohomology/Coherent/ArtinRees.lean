@@ -96,12 +96,12 @@ theorem submodule_sections_localized {X : Scheme.{u}}
       (restrictₗ M (X.basicOpen_le f)) (H.toSubmodule.obj (.op U))).trans_le
       (Submodule.span_le.mpr ?_)
     rintro y ⟨x, hx, rfl⟩
-    show (M.val.map (homOfLE (X.basicOpen_le f)).op).hom x ∈ _
+    change (M.val.map (homOfLE (X.basicOpen_le f)).op).hom x ∈ _
     exact H.toSubmodule.map_mem (homOfLE (X.basicOpen_le f)).op hx
   · intro y hy
     change y ∈ H.toSubmodule.obj (.op (X.basicOpen f)) at hy
     obtain ⟨⟨x, s⟩, hs⟩ := hH.surj (⟨y, hy⟩ : Γ(H.toSheafOfModules, X.basicOpen f))
-    exact ⟨x.1, x.2, s, IsLocalizedModule.mk'_eq_iff.mpr
+    exact ⟨x.val, x.property, s, IsLocalizedModule.mk'_eq_iff.mpr
       (congrArg (fun z => (H.toSubmodule.ι.app (.op (X.basicOpen f))).hom z) hs.symm)⟩
 
 private noncomputable abbrev sectionsIdeal {X : Scheme.{u}}
@@ -110,63 +110,63 @@ private noncomputable abbrev sectionsIdeal {X : Scheme.{u}}
 
 private noncomputable abbrev idealPowSmulInf {X : Scheme.{u}} (F : X.Modules) (G : F.Submodule)
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule) (a b : ℕ)
-    (U : X.affineOpens) : Submodule Γ(X, U.1) Γ(F, U.1) :=
-  sectionsIdeal I U.1 ^ a •
-    ((sectionsIdeal I U.1 ^ b • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-      G.toSubmodule.obj (op U.1))
+    (U : X.affineOpens) : Submodule Γ(X, U.val) Γ(F, U.val) :=
+  sectionsIdeal I U.val ^ a •
+    ((sectionsIdeal I U.val ^ b • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+      G.toSubmodule.obj (op U.val))
 
 private theorem idealPowSmulInf_basicOpen {X : Scheme.{u}}
     (F : X.Modules) [F.IsQuasicoherent] (G : F.Submodule)
     [G.toSheafOfModules.IsQuasicoherent]
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule)
     [I.toSheafOfModules.IsQuasicoherent] (a b : ℕ)
-    (U : X.affineOpens) (f : Γ(X, U.1)) :
+    (U : X.affineOpens) (f : Γ(X, U.val)) :
     Submodule.span Γ(X, X.basicOpen f)
       (F.presheaf.map (homOfLE (X.basicOpen_le f)).op ''
-        (idealPowSmulInf F G I a b U : Set Γ(F, U.1))) =
+        (idealPowSmulInf F G I a b U : Set Γ(F, U.val))) =
       idealPowSmulInf F G I a b (X.affineBasicOpen f) := by
-  let : IsLocalization.Away f Γ(X, X.basicOpen f) := U.2.isLocalization_basicOpen f
+  let : IsLocalization.Away f Γ(X, X.basicOpen f) := U.property.isLocalization_basicOpen f
   let := moduleOfLE F (X.basicOpen_le f)
   let := isScalarTowerOfLE F (X.basicOpen_le f)
-  let : Module Γ(X, U.1) Γ(F, U.1) := (F.val.obj (.op U.1)).isModule
+  let : Module Γ(X, U.val) Γ(F, U.val) := (F.val.obj (.op U.val)).isModule
   have hF : IsLocalizedModule (Submonoid.powers f) (restrictₗ F (X.basicOpen_le f)) :=
-    isLocalizedModule_restrictₗ F U.2 f rfl (X.basicOpen_le f)
-  have hG := submodule_sections_localized F G U.2 f
+    isLocalizedModule_restrictₗ F U.property f rfl (X.basicOpen_le f)
+  have hG := submodule_sections_localized F G U.property f
   have : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
       (CategoryTheory.Limits.coproductUniqueIso (fun _ : PUnit.{u + 1} =>
         SheafOfModules.unit X.ringCatSheaf))
       (inferInstanceAs
         (SheafOfModules.free (R := X.ringCatSheaf) PUnit.{u + 1}).IsQuasicoherent)
-  have hI := submodule_sections_localized (SheafOfModules.unit X.ringCatSheaf) I U.2 f
-  have hI' : Ideal.map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen f)) (sectionsIdeal I U.1) =
+  have hI := submodule_sections_localized (SheafOfModules.unit X.ringCatSheaf) I U.property f
+  have hI' : Ideal.map (algebraMap Γ(X, U.val) Γ(X, X.basicOpen f)) (sectionsIdeal I U.val) =
       sectionsIdeal I (X.basicOpen f) :=
     (Ideal.localized'_eq_map _ (Submonoid.powers f) _).symm.trans hI
-  have e1 : (sectionsIdeal I U.1 ^ a •
-        ((sectionsIdeal I U.1 ^ b • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          G.toSubmodule.obj (op U.1))).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
+  have e1 : (sectionsIdeal I U.val ^ a •
+        ((sectionsIdeal I U.val ^ b • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+          G.toSubmodule.obj (op U.val))).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
         (restrictₗ F (X.basicOpen_le f)) =
-      (sectionsIdeal I U.1 ^ a).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
+      (sectionsIdeal I U.val ^ a).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
           (Algebra.linearMap _ _) •
-        ((sectionsIdeal I U.1 ^ b • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          G.toSubmodule.obj (op U.1)).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
+        ((sectionsIdeal I U.val ^ b • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+          G.toSubmodule.obj (op U.val)).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
           (restrictₗ F (X.basicOpen_le f)) :=
     Submodule.localized'_smul _ _ _ _ _
   have hmap (k : ℕ) :
-      Ideal.map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen f)) (sectionsIdeal I U.1 ^ k) =
+      Ideal.map (algebraMap Γ(X, U.val) Γ(X, X.basicOpen f)) (sectionsIdeal I U.val ^ k) =
         sectionsIdeal I (X.basicOpen f) ^ k :=
     (Ideal.map_pow _ _ k).trans congr($hI' ^ k)
-  have e2 : ((sectionsIdeal I U.1 ^ b • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-        G.toSubmodule.obj (op U.1)).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
+  have e2 : ((sectionsIdeal I U.val ^ b • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+        G.toSubmodule.obj (op U.val)).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
         (restrictₗ F (X.basicOpen_le f)) =
       sectionsIdeal I (X.basicOpen f) ^ b •
           (⊤ : Submodule Γ(X, X.basicOpen f) Γ(F, X.basicOpen f)) ⊓
         G.toSubmodule.obj (op (X.basicOpen f)) :=
     (Submodule.localized'_inf _ _ _ _ _).trans
-      congr($((Submodule.localized'_smul_top (Submonoid.powers f) (sectionsIdeal I U.1 ^ b)
+      congr($((Submodule.localized'_smul_top (Submonoid.powers f) (sectionsIdeal I U.val ^ b)
           Γ(X, X.basicOpen f) (restrictₗ F (X.basicOpen_le f))).trans
         congr($(hmap b) • (⊤ : Submodule Γ(X, X.basicOpen f) Γ(F, X.basicOpen f)))) ⊓ $hG)
-  have e3 : (sectionsIdeal I U.1 ^ a).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
+  have e3 : (sectionsIdeal I U.val ^ a).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
         (Algebra.linearMap _ _) = sectionsIdeal I (X.basicOpen f) ^ a :=
     (Ideal.localized'_eq_map _ _ _).trans (hmap a)
   exact (Submodule.localized'_eq_span Γ(X, X.basicOpen f) (Submonoid.powers f)
@@ -193,16 +193,17 @@ private lemma moduleFinite_of_isFiniteType_qc (R : CommRingCat.{u})
 finite module over the ring of sections of the structure sheaf. -/
 lemma moduleFinite_sections {X : Scheme.{u}} [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent] (U : X.affineOpens) :
-    Module.Finite Γ(X, U.1) Γ(F, U.1) := by
-  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+    Module.Finite Γ(X, U.val) Γ(F, U.val) := by
+  have : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
   have := (isQuasicoherent_isFiniteType_of_isCoherent F).1
   have := (isQuasicoherent_isFiniteType_of_isCoherent F).2
-  have : (F.restrict U.2.fromSpec).IsQuasicoherent :=
-    Scheme.Modules.isQuasicoherent_restrictFunctor U.2.fromSpec F
-  have : (F.restrict U.2.fromSpec).IsFiniteType := isFiniteType_restrict U.2.fromSpec F
-  have : Module.Finite Γ(X, U.1) Γ(F.restrict U.2.fromSpec, ⊤) :=
-    moduleFinite_of_isFiniteType_qc (CommRingCat.of Γ(X, U.1)) (F.restrict U.2.fromSpec)
-  exact Module.Finite.equiv (affineSectionsLinearEquiv F U.2)
+  have : (F.restrict U.property.fromSpec).IsQuasicoherent :=
+    Scheme.Modules.isQuasicoherent_restrictFunctor U.property.fromSpec F
+  have : (F.restrict U.property.fromSpec).IsFiniteType :=
+      isFiniteType_restrict U.property.fromSpec F
+  have : Module.Finite Γ(X, U.val) Γ(F.restrict U.property.fromSpec, ⊤) :=
+    moduleFinite_of_isFiniteType_qc (CommRingCat.of Γ(X, U.val)) (F.restrict U.property.fromSpec)
+  exact Module.Finite.equiv (affineSectionsLinearEquiv F U.property)
 
 /-! ### A uniform Artin-Rees constant -/
 
@@ -217,17 +218,17 @@ theorem exists_local_shift {X : Scheme.{u}} [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent] (G : F.Submodule)
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule) (U : X.affineOpens) :
     ∃ c : ℕ, ∀ n : ℕ, c ≤ n →
-      (show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ n •
-            (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) ⊓
-          G.toSubmodule.obj (op U.1) =
-        (show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ (n - c) •
-          (((show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ c •
-              (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-            G.toSubmodule.obj (op U.1)) := by
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_sections F U
-  exact Ideal.exists_pow_inf_eq_pow_smul (M := Γ(F, U.1)) (sectionsIdeal I U.1)
-    (G.toSubmodule.obj (op U.1))
+      (show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ n •
+            (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) ⊓
+          G.toSubmodule.obj (op U.val) =
+        (show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ (n - c) •
+          (((show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ c •
+              (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+            G.toSubmodule.obj (op U.val)) := by
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : Module.Finite Γ(X, U.val) Γ(F, U.val) := moduleFinite_sections F U
+  exact Ideal.exists_pow_inf_eq_pow_smul (M := Γ(F, U.val)) (sectionsIdeal I U.val)
+    (G.toSubmodule.obj (op U.val))
 
 /-- An Artin-Rees constant may be enlarged. -/
 private theorem artinRees_enlarge_exponent {R M : Type*} [CommRing R]
@@ -247,15 +248,15 @@ private theorem exists_uniform_shift_on_finite_affine_family
     (F : X.Modules) [F.IsCoherent] (G : F.Submodule)
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule) (U : ι → X.affineOpens) :
     ∃ C : ℕ, ∀ n : ℕ, C ≤ n → ∀ i,
-      sectionsIdeal I (U i).1 ^ n • (⊤ : Submodule Γ(X, (U i).1) Γ(F, (U i).1)) ⊓
-          G.toSubmodule.obj (op (U i).1) =
-        sectionsIdeal I (U i).1 ^ (n - C) •
-          ((sectionsIdeal I (U i).1 ^ C • (⊤ : Submodule Γ(X, (U i).1) Γ(F, (U i).1))) ⊓
-            G.toSubmodule.obj (op (U i).1)) := by
+      sectionsIdeal I (U i).val ^ n • (⊤ : Submodule Γ(X, (U i).val) Γ(F, (U i).val)) ⊓
+          G.toSubmodule.obj (op (U i).val) =
+        sectionsIdeal I (U i).val ^ (n - C) •
+          ((sectionsIdeal I (U i).val ^ C • (⊤ : Submodule Γ(X, (U i).val) Γ(F, (U i).val))) ⊓
+            G.toSubmodule.obj (op (U i).val)) := by
   let := Fintype.ofFinite ι
   choose ci hci using fun i => exists_local_shift F G I (U i)
-  exact ⟨Finset.univ.sup ci, fun n hn i => artinRees_enlarge_exponent (M := Γ(F, (U i).1))
-    (sectionsIdeal I (U i).1) (G.toSubmodule.obj (op (U i).1))
+  exact ⟨Finset.univ.sup ci, fun n hn i => artinRees_enlarge_exponent (M := Γ(F, (U i).val))
+    (sectionsIdeal I (U i).val) (G.toSubmodule.obj (op (U i).val))
     (Finset.le_sup (Finset.mem_univ i)) (hci i) n hn⟩
 
 /-! ### Comparing the two sides on every affine open -/
@@ -264,36 +265,36 @@ private theorem exists_uniform_shift_on_finite_affine_family
 local on spanning families of basic opens, is determined by its values on an affine cover. -/
 private theorem submoduleFamily_eq_of_affine_cover {X : Scheme.{u}}
     (F : X.Modules) [F.IsQuasicoherent]
-    (A B : ∀ U : X.affineOpens, Submodule Γ(X, U.1) Γ(F, U.1))
-    (hA : ∀ (U : X.affineOpens) (f : Γ(X, U.1)),
+    (A B : ∀ U : X.affineOpens, Submodule Γ(X, U.val) Γ(F, U.val))
+    (hA : ∀ (U : X.affineOpens) (f : Γ(X, U.val)),
       Submodule.span Γ(X, X.basicOpen f)
-        (F.presheaf.map (homOfLE (X.basicOpen_le f)).op '' (A U : Set Γ(F, U.1))) =
+        (F.presheaf.map (homOfLE (X.basicOpen_le f)).op '' (A U : Set Γ(F, U.val))) =
           A (X.affineBasicOpen f))
-    (hB : ∀ (U : X.affineOpens) (f : Γ(X, U.1)),
+    (hB : ∀ (U : X.affineOpens) (f : Γ(X, U.val)),
       Submodule.span Γ(X, X.basicOpen f)
-        (F.presheaf.map (homOfLE (X.basicOpen_le f)).op '' (B U : Set Γ(F, U.1))) =
+        (F.presheaf.map (homOfLE (X.basicOpen_le f)).op '' (B U : Set Γ(F, U.val))) =
           B (X.affineBasicOpen f))
-    {ι : Type*} (V : ι → X.affineOpens) (hV : ⨆ i, (V i).1 = ⊤)
+    {ι : Type*} (V : ι → X.affineOpens) (hV : ⨆ i, (V i).val = ⊤)
     (h : ∀ i, A (V i) = B (V i)) (U : X.affineOpens) : A U = B U := by
   refine of_affine_open_cover (P := fun U => A U = B U) V hV U ?_ ?_ h
   · intro W f hW
     rw [← hA W f, ← hB W f, hW]
   · intro W s hs hlocal
-    let (r : (s : Set Γ(X, W.1))) :
-        Module Γ(X, X.basicOpen r.1) Γ(F, X.basicOpen r.1) :=
-      (F.val.obj (.op (X.basicOpen r.1))).isModule
-    let (r : (s : Set Γ(X, W.1))) := moduleOfLE F (X.basicOpen_le r.1)
-    let (r : (s : Set Γ(X, W.1))) := isScalarTowerOfLE F (X.basicOpen_le r.1)
-    let (r : (s : Set Γ(X, W.1))) : IsLocalization.Away r.1 Γ(X, X.basicOpen r.1) :=
-      W.2.isLocalization_basicOpen r.1
-    have (r : (s : Set Γ(X, W.1))) :
-        IsLocalizedModule (Submonoid.powers r.1) (restrictₗ F (X.basicOpen_le r.1)) :=
-      isLocalizedModule_restrictₗ F W.2 r.1 rfl (X.basicOpen_le r.1)
-    refine Submodule.eq_of_isLocalized'_span (s : Set Γ(X, W.1)) hs
-      (fun r => Γ(X, X.basicOpen r.1)) (fun r => Γ(F, X.basicOpen r.1))
-      (fun r => restrictₗ F (X.basicOpen_le r.1)) fun r => ?_
+    let (r : (s : Set Γ(X, W.val))) :
+        Module Γ(X, X.basicOpen r.val) Γ(F, X.basicOpen r.val) :=
+      (F.val.obj (.op (X.basicOpen r.val))).isModule
+    let (r : (s : Set Γ(X, W.val))) := moduleOfLE F (X.basicOpen_le r.val)
+    let (r : (s : Set Γ(X, W.val))) := isScalarTowerOfLE F (X.basicOpen_le r.val)
+    let (r : (s : Set Γ(X, W.val))) : IsLocalization.Away r.val Γ(X, X.basicOpen r.val) :=
+      W.property.isLocalization_basicOpen r.val
+    have (r : (s : Set Γ(X, W.val))) :
+        IsLocalizedModule (Submonoid.powers r.val) (restrictₗ F (X.basicOpen_le r.val)) :=
+      isLocalizedModule_restrictₗ F W.property r.val rfl (X.basicOpen_le r.val)
+    refine Submodule.eq_of_isLocalized'_span (s : Set Γ(X, W.val)) hs
+      (fun r => Γ(X, X.basicOpen r.val)) (fun r => Γ(F, X.basicOpen r.val))
+      (fun r => restrictₗ F (X.basicOpen_le r.val)) fun r => ?_
     rw [Submodule.localized'_eq_span, Submodule.localized'_eq_span]
-    exact (hA W r.1).trans ((hlocal r).trans (hB W r.1).symm)
+    exact (hA W r.val).trans ((hlocal r).trans (hB W r.val).symm)
 
 /-- **Stacks Project, Tag 01YA.** Artin-Rees for a coherent sheaf and a quasi-coherent subsheaf
 on a Noetherian scheme: the equality holds on every affine open with a single constant. -/
@@ -304,25 +305,25 @@ theorem exists_ideal_pow_smul_inf_eq {X : Scheme.{u}} [IsNoetherian X]
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule)
     [I.toSheafOfModules.IsQuasicoherent] :
     ∃ c : ℕ, ∀ n : ℕ, c ≤ n → ∀ U : X.affineOpens,
-      (show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ (n - c) •
-          (((show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ c •
-            (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-            G.toSubmodule.obj (op U.1)) =
-        ((show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ n •
-          (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          G.toSubmodule.obj (op U.1) := by
+      (show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ (n - c) •
+          (((show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ c •
+            (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+            G.toSubmodule.obj (op U.val)) =
+        ((show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ n •
+          (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+          G.toSubmodule.obj (op U.val) := by
   classical
   let 𝒰 := X.affineCover.finiteSubcover
   let V : 𝒰.I₀ → X.affineOpens := fun i =>
     ⟨(𝒰.f i).opensRange, isAffineOpen_opensRange (𝒰.f i)⟩
-  have hV : ⨆ i, (V i).1 = ⊤ := 𝒰.iSup_opensRange
+  have hV : ⨆ i, (V i).val = ⊤ := 𝒰.iSup_opensRange
   obtain ⟨c, hc⟩ := exists_uniform_shift_on_finite_affine_family F G I V
   have := (isQuasicoherent_isFiniteType_of_isCoherent F).1
   refine ⟨c, fun n hn U => ?_⟩
   have h0 (W : X.affineOpens) (k : ℕ) : idealPowSmulInf F G I 0 k W =
-      sectionsIdeal I W.1 ^ k • (⊤ : Submodule Γ(X, W.1) Γ(F, W.1)) ⊓
-        G.toSubmodule.obj (op W.1) := by
-    show sectionsIdeal I W.1 ^ 0 • _ = _
+      sectionsIdeal I W.val ^ k • (⊤ : Submodule Γ(X, W.val) Γ(F, W.val)) ⊓
+        G.toSubmodule.obj (op W.val) := by
+    change sectionsIdeal I W.val ^ 0 • _ = _
     rw [pow_zero, one_smul]
   exact (submoduleFamily_eq_of_affine_cover F
     (idealPowSmulInf F G I 0 n) (idealPowSmulInf F G I (n - c) c)

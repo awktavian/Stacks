@@ -131,8 +131,13 @@ public instance essentiallySmall_over_opens (S : Scheme.{u}) (V : Opens S) :
     EssentiallySmall.{u} (Over V) :=
   essentiallySmall_of_small_of_locallySmall (Over V)
 
-/-- Abelian sheafification exists on every slice of the open-set site of a scheme. -/
-public instance opensOver_hasSheafify (S : Scheme.{u}) (V : Opens S) :
+/-- Abelian sheafification exists on every slice of the open-set site of a scheme.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+public theorem opensOver_hasSheafify (S : Scheme.{u}) (V : Opens S) :
     HasSheafify ((Opens.grothendieckTopology ↥S).over V) AddCommGrpCat.{u} := by
   let : CategoryTheory.Limits.PreservesLimits (forget AddCommGrpCat.{u}) :=
     AddCommGrpCat.forget_preservesLimits
@@ -140,8 +145,13 @@ public instance opensOver_hasSheafify (S : Scheme.{u}) (V : Opens S) :
     AddCommGrpCat.{u}
 
 /-- Abelian sheafification on a slice of the open-set site of a scheme inverts exactly the
-locally bijective morphisms. -/
-public instance opensOver_wEqualsLocallyBijective (S : Scheme.{u}) (V : Opens S) :
+locally bijective morphisms.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+public theorem opensOver_wEqualsLocallyBijective (S : Scheme.{u}) (V : Opens S) :
     ((Opens.grothendieckTopology ↥S).over V).WEqualsLocallyBijective AddCommGrpCat.{u} := by
   let : CategoryTheory.Limits.PreservesLimits (forget AddCommGrpCat.{u}) :=
     AddCommGrpCat.forget_preservesLimits
@@ -158,10 +168,12 @@ public instance levelFunctor_isCocontinuous_opens (k : SimplexCategoryᵒᵖ) :
 
 /-- The identification of the degree-`k` component of `𝒪_X` with the structure sheaf of `X_k` is
 an isomorphism, in the spelling of the degree site that goes through the scheme. -/
-public instance isIso_componentStructureHom_opens (k : SimplexCategoryᵒᵖ) :
+public theorem isIso_componentStructureHom_opens (k : SimplexCategoryᵒᵖ) :
     @IsIso (Sheaf (Opens.grothendieckTopology ↥(X.obj k)) RingCat.{u}) _ _ _
       (componentStructureHom X k) :=
   isIso_componentStructureHom X k
+
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.isIso_componentStructureHom_opens
 
 /-- The inclusion of the degree-`a` component site into the slice of the total Zariski site at
 `(a, W)`: it sends an open `V ≤ W` of `X_a` to the object `(a, V)` over `(a, W)`. -/
@@ -215,10 +227,13 @@ public noncomputable def sliceComponentModuleOverFunctorIso :
   Iso.refl _
 
 /-- The degree-`a` component functor on the slice at `(a, W)` preserves colimits. -/
-public noncomputable instance sliceComponentModule_preservesColimitsOfSize :
+public theorem sliceComponentModule_preservesColimitsOfSize :
     PreservesColimitsOfSize.{u, u} (sliceComponentModule X a W) :=
   Stacks.SheafOfModules.pushforward_preservesColimits (sliceComponentFunctor X a W)
     (SheafOfModules.overComparison (componentStructureHom X a) W)
+
+attribute [local instance]
+  AlgebraicGeometry.SimplicialScheme.sliceComponentModule_preservesColimitsOfSize
 
 section At
 
@@ -289,11 +304,14 @@ public noncomputable abbrev sliceComponentModuleAt {b : SimplexCategoryᵒᵖ} (
   SheafOfModules.pushforward.{u} (sliceComponentStructureHomAt X W φ)
 
 /-- The degree-`φ` component functor on the slice at `(a, W)` preserves colimits. -/
-public noncomputable instance sliceComponentModuleAt_preservesColimitsOfSize
+public theorem sliceComponentModuleAt_preservesColimitsOfSize
     {b : SimplexCategoryᵒᵖ} (φ : b ⟶ a) :
     PreservesColimitsOfSize.{u, u} (sliceComponentModuleAt X W φ) :=
   Stacks.SheafOfModules.pushforward_preservesColimits (sliceComponentFunctorAt X W φ)
     (sliceComponentStructureHomAt X W φ)
+
+attribute [local instance]
+  AlgebraicGeometry.SimplicialScheme.sliceComponentModuleAt_preservesColimitsOfSize
 
 /-- **The degree-`φ` component of the restriction to the slice is the restriction of the
 degree-`b` component.** -/

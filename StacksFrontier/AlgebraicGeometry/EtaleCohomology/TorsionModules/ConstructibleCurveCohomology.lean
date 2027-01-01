@@ -50,6 +50,11 @@ imposes no condition, for part (2), where `X` is proper.
 * [Stacks Project, Tag 03SC](https://stacks.math.columbia.edu/tag/03SC)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -92,10 +97,10 @@ theorem section_eq_zero_of_forall_sieve_map_eq_zero
     (x : G.obj.obj (op V)) (R : Sieve V) (hR : R ∈ X.smallEtaleTopology V)
     (hx : ∀ (W : X.Etale) (f : W ⟶ V), R f → G.obj.map f.op x = 0) : x = 0 := by
   have hG := (isSheaf_iff_isSheaf_of_type X.smallEtaleTopology _).mp
-    (GrothendieckTopology.HasSheafCompose.isSheaf G.obj G.2
+    (GrothendieckTopology.HasSheafCompose.isSheaf G.obj G.property
       (F := forget AddCommGrpCat.{max (u + 1) r}))
   refine (hG.isSeparated _ hR).ext fun W f hf => ?_
-  show G.obj.map f.op x = G.obj.map f.op 0
+  change G.obj.map f.op x = G.obj.map f.op 0
   exact (hx W f hf).trans (map_zero _).symm
 
 /-- If `n i` kills `y`, then so does the product `∏ j, n j`. -/
@@ -160,21 +165,21 @@ def etaleModuleShriekConstantSheafEquivIso (U : SmallEtale B X.obj X.property) :
   let A := ModuleCat.{max (u + 1) r} Λ
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, r} B X Λ
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, r} B U.obj.left Λ
-  let eW := SmallEtale.sheafEquiv B U.obj.left.1 U.obj.left.property A
+  let eW := SmallEtale.sheafEquiv B U.obj.left.obj U.obj.left.property A
   let T := SmallEtale.sheafEquivExtensionByZeroIso B X.obj X.property U A
     (etaleModuleExtensionByZeroAdj.{u, r} Λ (B.inclusion.map U.obj.hom))
     (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
       (smallEtalePostcompose B X.obj X.property U) A
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (SmallEtale.topology B X.obj X.property))
   let rc := (Stacks.Cohomology.DenseSubsiteGlobal.constantSheafRestrictionIso
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
-    U.obj.left.1.smallEtaleTopology
-    (SmallEtale.toEtaleSite B U.obj.left.1 U.obj.left.property) A).app
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    U.obj.left.obj.smallEtaleTopology
+    (SmallEtale.toEtaleSite B U.obj.left.obj U.obj.left.property) A).app
       (ModuleCat.of Λ (ULift.{max (u + 1) r} Λ))
-  let d : eW.functor.obj ((constantSheaf (SmallEtale.topology B U.obj.left.1
+  let d : eW.functor.obj ((constantSheaf (SmallEtale.topology B U.obj.left.obj
         U.obj.left.property) A).obj (ModuleCat.of Λ (ULift.{max (u + 1) r} Λ))) ≅
-      (constantSheaf U.obj.left.1.smallEtaleTopology A).obj
+      (constantSheaf U.obj.left.obj.smallEtaleTopology A).obj
         (ModuleCat.of Λ (ULift.{max (u + 1) r} Λ)) :=
     eW.functor.mapIso rc.symm ≪≫ eW.counitIso.app _
   exact (etaleModuleExtensionByZero.{u, r} Λ _).mapIso d.symm ≪≫ T.app _
@@ -208,7 +213,7 @@ theorem isConstructibleEtaleModule_etaleModuleShriekConstant [CompactSpace X.obj
   have := isWeakSerreClass_isBigSiteConstructibleEtaleModule B X Λ
   refine (IsBigSiteConstructibleEtaleModule B X Λ).prop_of_iso
     (etaleModuleShriekConstantSheafEquivIso B X Λ U).symm ?_
-  show IsConstructibleModuleSheaf B X Λ ((etaleModulesToSmallEtale B X Λ).obj _)
+  change IsConstructibleModuleSheaf B X Λ ((etaleModulesToSmallEtale B X Λ).obj _)
   exact isConstructibleModuleSheaf_congr B Λ X
     ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ)).unitIso.app _)
     (isConstructibleModuleSheaf_moduleShriekConstant B X Λ U)
@@ -249,12 +254,12 @@ theorem exists_nsmul_eq_zero_of_hom_etaleModuleShriekConstant [CompactSpace X]
   refine ⟨N, hN, hNp, (adj.homEquiv _ _).injective (h1.trans (Eq.trans ?_ h0.symm))⟩
   refine ModuleCat.hom_ext (LinearMap.ext fun l => ?_)
   obtain ⟨l⟩ := l
-  show N • ĝ (ULift.up l) = 0
+  change N • ĝ (ULift.up l) = 0
   have hl : (ULift.up l : ULift.{max (u + 1) r} Λ) = l • ULift.up 1 := by
     ext
     simp
   rw [hl, map_smul, smul_comm]
-  show l • (N • ĝ (ULift.up 1)) = 0
+  change l • (N • ĝ (ULift.up 1)) = 0
   rw [show N • ĝ (ULift.up 1) = 0 from hx, smul_zero]
 
 end Exponent
@@ -294,7 +299,8 @@ theorem exists_epi_sigma_smallEtaleShriekGenerator [CompactSpace X.obj]
   let e₂ : E.functor.obj (∐ fun i => moduleShriekConstant.{u, r, r} B X Λ (V i)) ≅
       ∐ fun i => E.functor.obj (moduleShriekConstant.{u, r, r} B X Λ (V i)) :=
     PreservesCoproduct.iso E.functor _
-  have : Epi (E.functor.map f) := E.functor.map_epi f
+  have : Epi (E.functor.map f) :=
+    (Functor.preservesEpimorphisms_of_adjunction E.toAdjunction).preserves f
   exact ⟨n, V, hV, e₁.hom ≫ e₂.inv ≫ E.functor.map f ≫ E.counitIso.hom.app F,
     epi_comp' inferInstance (epi_comp' inferInstance (epi_comp' inferInstance inferInstance))⟩
 
@@ -482,7 +488,7 @@ theorem exists_epi_sigma_cokernel_nsmul_smallEtaleShriekGenerator [CompactSpace 
   let Φ : (∐ Q) ⟶ G := Sigma.desc φ'
   have hfac : Limits.Sigma.map (fun i => cokernel.π (N i • 𝟙 (P i))) ≫ Φ = φ := by
     refine Sigma.hom_ext _ _ fun i => ?_
-    rw [Sigma.ι_map_assoc, Sigma.ι_desc, cokernel.π_desc]
+    rw [Sigma.ι_map_assoc, Sigma.ι_comp_desc, cokernel.π_desc]
   refine ⟨n, V, N, hV, hN0, hNp, Φ, ?_⟩
   rw [← hfac] at hφ
   exact epi_of_epi (Limits.Sigma.map fun i => cokernel.π (N i • 𝟙 (P i))) Φ

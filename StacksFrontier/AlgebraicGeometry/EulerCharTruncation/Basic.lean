@@ -76,7 +76,7 @@ theorem eulerCharacteristic_le_finrank_cohomologyOverField_zero [IsProper f] (F 
 
 /-- **The degree of an invertible sheaf on a curve in terms of `h⁰` and `h¹`.** -/
 theorem invertibleCurveDegree_eq_sub_of_isZero [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hvanL : ∀ m, 2 ≤ m → IsZero (cohomologyOverField k f L m))
     (hvanO : ∀ m, 2 ≤ m →
       IsZero (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) m)) :

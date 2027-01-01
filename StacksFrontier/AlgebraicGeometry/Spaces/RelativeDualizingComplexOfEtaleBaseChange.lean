@@ -25,6 +25,13 @@ relative dualizing complex. This is the last step of the proof of Stacks 0E61 (b
   dualizing complex.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -33,9 +40,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- No global `HasDerivedCategory` instance applies to modules on small étale sites, which are not
 -- `SmallCategory`; at low priority the standard model chooses nothing where a global one exists.
 attribute [local instance low] HasDerivedCategory.standard
@@ -56,7 +60,7 @@ presentation, `ω ∈ D(𝒪_X)` is `Y`-perfect as soon as `L(g')^* ω` is `V`-p
 theorem isPerfectRelativeToCanonical_of_isPullback (sq : IsPullback g' f' f g)
     (hg : IsEtale B S hS g.hom) (hgs : IsSurjective B S hS g.hom) (hfl : IsFlat B S hS f.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (ω : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (ω : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (h : IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f'
       ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq hfl)
       ((isLocallyOfFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hlfp)
@@ -90,9 +94,9 @@ theorem RelativeDualizingPair.isAffineBaseChangePair_of_baseChange_iso {hfl : Is
     {ι : Type u} {Yi : ι → AlgebraicSpaces B S hS} {j : ∀ i, Yi i ⟶ V}
     (hc : IsColimit (Cofan.mk ((algebraicSpacesToSheaf B S hS).obj V)
       fun i => (algebraicSpacesToSheaf B S hS).map (j i)))
-    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).1)
+    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).obj)
     ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f'' : X' ⟶ Y') (h : Y' ⟶ Y) (h' : X' ⟶ X)
-    (sq' : IsPullback h' f'' f h) (hY' : IsAffineSpace B S hS Y'.1) :
+    (sq' : IsPullback h' f'' f h) (hY' : IsAffineSpace B S hS Y'.obj) :
     IsAffineBaseChangePair hZ sq' hfp hY' P.ω P.τ := by
   have sqi : ∀ i, IsPullback (pullback.snd (j i) f') (pullback.fst (j i) f') f' (j i) :=
     fun i => (IsPullback.of_hasPullback (j i) f').flip
@@ -100,8 +104,8 @@ theorem RelativeDualizingPair.isAffineBaseChangePair_of_baseChange_iso {hfl : Is
     fun i => P.isAffineBaseChangePair_paste sq (sqi i) (hYi i)
       (isAffineBaseChangePair_of_iso hZ _ (sqi i) (hYi i) ε hε
         (D.isAffineBaseChangePair _ _ _ (sqi i) (hYi i)))
-  have hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (j i ≫ g).hom) :=
-    ⟨Y.2, fun i => (Yi i).2,
+  have hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (j i ≫ g).hom) :=
+    ⟨Y.property, fun i => (Yi i).property,
       fun i => isEtale_comp B S hS (isEtale_cofanInj_of_isColimit hc i) hg,
       Set.eq_univ_of_forall fun y => by
         obtain ⟨v, rfl⟩ := hgs y
@@ -146,7 +150,7 @@ theorem RelativeDualizingPair.compIso_inv_app_comp_map_comp_eq
     {hfp₀ : IsFinitePresentation B S hS f₀.hom} (P₀ : RelativeDualizingPair f₀ hfl₀ hfp₀)
     (sq₀ : IsPullback a₀ f₀ f b₀) (sq' : IsPullback u f₁ f₀ v) (sq₁ : IsPullback a₁ f₁ f b₁)
     (ha : u ≫ a₀ = a₁) (hb : v ≫ b₀ = b₁)
-    (ω : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (ω : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (ε : (smallEtaleDerivedModulePullback B S hS a₀).obj ω ≅ P₀.ω) :
     (smallEtaleDerivedModulePullbackCompIso B S hS v b₀ ≪≫
         smallEtaleDerivedModulePullbackCongr B S hS hb).inv.app
@@ -157,7 +161,7 @@ theorem RelativeDualizingPair.compIso_inv_app_comp_map_comp_eq
           (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) b₀).inv) ≫
       (smallEtaleDerivedModulePullbackCompIso B S hS v b₀ ≪≫
         smallEtaleDerivedModulePullbackCongr B S hS hb).hom.app
-          (derivedStructureSheaf B S hS Y.1 Y.2).obj =
+          (derivedStructureSheaf B S hS Y.obj Y.property).obj =
     smallEtaleDerivedModuleBaseChangeMap B S hS f b₁ f₁ a₁ sq₁.w ω ≫
       (derivedModulePushforward B S hS f₁).map
         ((smallEtaleDerivedModulePullbackCompIso B S hS u a₀ ≪≫
@@ -177,7 +181,7 @@ theorem RelativeDualizingPair.compIso_inv_app_comp_map_comp_eq
     ((smallEtaleDerivedModulePullback B S hS v).mapIso
       (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) b₀))
     ((smallEtaleDerivedModulePullbackCompIso B S hS v b₀).app
-      (derivedStructureSheaf B S hS Y.1 Y.2).obj)
+      (derivedStructureSheaf B S hS Y.obj Y.property).obj)
     (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) v)
     (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) (v ≫ b₀))
     (smallEtaleDerivedModuleBaseChangeMap B S hS f (v ≫ b₀) f₁ (u ≫ a₀) sq₁.w ω)

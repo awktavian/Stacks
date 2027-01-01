@@ -241,11 +241,11 @@ public theorem coveringOpen_inf_preimage_eq {V : S.Opens} (hV : IsAffineOpen V) 
 of the base are the sources of the [Stacks, Tag 01NK] prescriptions, so a morphism out of `U(ψ)`
 may be prescribed on them. -/
 public theorem iSup_coveringOpenOver_eq_coveringOpen :
-    (⨆ V : {V : S.Opens // IsAffineOpen V}, P.coveringOpenOver V.1) = P.coveringOpen :=
-  le_antisymm (iSup_le fun V => P.coveringOpenOver_le_coveringOpen V.2)
+    (⨆ V : {V : S.Opens // IsAffineOpen V}, P.coveringOpenOver V.val) = P.coveringOpen :=
+  le_antisymm (iSup_le fun V => P.coveringOpenOver_le_coveringOpen V.property)
     (P.coveringOpen_le_iff.2 fun p =>
       le_trans (P.nonvanishingOpenAt_le_coveringOpenOver p.base p.deg p.val)
-        (le_iSup (fun V : {V : S.Opens // IsAffineOpen V} => P.coveringOpenOver V.1)
+        (le_iSup (fun V : {V : S.Opens // IsAffineOpen V} => P.coveringOpenOver V.val)
           ⟨p.base, p.isAffineOpen⟩))
 
 /-- **`U(ψ_V)` is compatible with shrinking the affine open of the base**: for affine opens

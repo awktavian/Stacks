@@ -180,7 +180,7 @@ theorem flatPullbackChow_heq_chowPushforwardOfIso {A B : Scheme.{u}} (sA : A ⟶
   induction α using QuotientAddGroup.induction_on with
   | H c =>
     have degree : ∀ (n : ℤ), n = k → ∀ (x : CycleGroup C sA n) (y : CycleGroup C sA k),
-        x.1 = y.1 → QuotientAddGroup.mk' (rationalEquivalences C sA n) x ≍
+        x.val = y.val → QuotientAddGroup.mk' (rationalEquivalences C sA n) x ≍
           QuotientAddGroup.mk' (rationalEquivalences C sA k) y := by
       intro n hn x y h
       cases hn

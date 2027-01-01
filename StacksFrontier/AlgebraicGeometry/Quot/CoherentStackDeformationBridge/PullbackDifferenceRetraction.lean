@@ -46,7 +46,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe vX uX vY₁ uY₁ vY₂ uY₂ w u vS uS wS vS' uS' wS' vT uT wT vT' uT' wT'
@@ -126,10 +125,10 @@ end AlgebraicGeometry.Space.CoherentSituation
 
 namespace Deformation.ToposThickening.ThickeningTargetMorphism
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 
-variable {X : RingedTopos.{vX, uX, w}} {Y₁ : RingedTopos.{vY₁, uY₁, w}}
-  {Y₂ : RingedTopos.{vY₂, uY₂, w}}
+variable {X : RingedSite.{uX, vX, w}} {Y₁ : RingedSite.{uY₁, vY₁, w}}
+  {Y₂ : RingedSite.{uY₂, vY₂, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -224,14 +223,14 @@ theorem retraction_map_idealTensorMap_comp_eq_of_idealMap
 section IdealSquare
 
 variable [HasSheafify Y₁.J AddCommGrpCat.{w}] [HasSheafify Y₂.J AddCommGrpCat.{w}]
-  {S₁ : RingedTopos.{vS, uS, wS}} {S'₁ : RingedTopos.{vS', uS', wS'}}
+  {S₁ : RingedSite.{uS, vS, wS}} {S'₁ : RingedSite.{uS', vS', wS'}}
   [S₁.J.HasSheafCompose (forget RingCat.{wS})] [S'₁.J.HasSheafCompose (forget RingCat.{wS'})]
   [S₁.J.HasSheafCompose (forget₂ CommRingCat.{wS} RingCat.{wS})]
   [S'₁.J.HasSheafCompose (forget₂ CommRingCat.{wS'} RingCat.{wS'})]
   [S₁.J.HasSheafCompose (forget AddCommGrpCat.{wS})]
   [S'₁.J.HasSheafCompose (forget AddCommGrpCat.{wS'})]
   [HasWeakSheafify S₁.J AddCommGrpCat.{wS}] [S₁.J.WEqualsLocallyBijective AddCommGrpCat.{wS}]
-  {S₂ : RingedTopos.{vT, uT, wT}} {S'₂ : RingedTopos.{vT', uT', wT'}}
+  {S₂ : RingedSite.{uT, vT, wT}} {S'₂ : RingedSite.{uT', vT', wT'}}
   [S₂.J.HasSheafCompose (forget RingCat.{wT})] [S'₂.J.HasSheafCompose (forget RingCat.{wT'})]
   [S₂.J.HasSheafCompose (forget₂ CommRingCat.{wT} RingCat.{wT})]
   [S'₂.J.HasSheafCompose (forget₂ CommRingCat.{wT'} RingCat.{wT'})]
@@ -305,14 +304,14 @@ attribute [local instance 10000] smallEtaleRingedTopos_hasSheafCompose_forget_ri
 variable {X₀ X₁ X₂ : AlgebraicSpaces B S hS} (a : X₀ ⟶ X₂) (b : X₂ ⟶ X₁) (c : X₁ ⟶ X₀)
   {k : X₀ ⟶ X₁} {c₂ : X₂ ⟶ X₀} (e₁ : a ≫ b = k) (e₂ : b ≫ c = c₂) (h₁ : k ≫ c = 𝟙 X₀)
   (h₂ : a ≫ c₂ = 𝟙 X₀)
-  {S₁ : RingedTopos.{vS, uS, wS}} {S'₁ : RingedTopos.{vS', uS', wS'}}
+  {S₁ : RingedSite.{uS, vS, wS}} {S'₁ : RingedSite.{uS', vS', wS'}}
   [S₁.J.HasSheafCompose (forget RingCat.{wS})] [S'₁.J.HasSheafCompose (forget RingCat.{wS'})]
   [S₁.J.HasSheafCompose (forget₂ CommRingCat.{wS} RingCat.{wS})]
   [S'₁.J.HasSheafCompose (forget₂ CommRingCat.{wS'} RingCat.{wS'})]
   [S₁.J.HasSheafCompose (forget AddCommGrpCat.{wS})]
   [S'₁.J.HasSheafCompose (forget AddCommGrpCat.{wS'})]
   [HasWeakSheafify S₁.J AddCommGrpCat.{wS}] [S₁.J.WEqualsLocallyBijective AddCommGrpCat.{wS}]
-  {S₂ : RingedTopos.{vT, uT, wT}} {S'₂ : RingedTopos.{vT', uT', wT'}}
+  {S₂ : RingedSite.{uT, vT, wT}} {S'₂ : RingedSite.{uT', vT', wT'}}
   [S₂.J.HasSheafCompose (forget RingCat.{wT})] [S'₂.J.HasSheafCompose (forget RingCat.{wT'})]
   [S₂.J.HasSheafCompose (forget₂ CommRingCat.{wT} RingCat.{wT})]
   [S'₂.J.HasSheafCompose (forget₂ CommRingCat.{wT'} RingCat.{wT'})]

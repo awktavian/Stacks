@@ -202,7 +202,7 @@ theorem isIso_conormalAlgebraOfImmersionSquareMap_of_isPullback_of_isFlat {i : �
     (hg : IsFlat B S hS g.hom) :
     IsIso (conormalAlgebraOfImmersionSquareMap B S hS hZ hX hZ' hX' i i' f g sq.w hi hi') := by
   have hflat : IsFlat B S hS (immersionAmbientι B S hS i hi ≫ g).hom :=
-    isFlat_comp B S hS (immersionAmbient B S hS hX hZ i.hom hi).2 hX hX' _ _
+    isFlat_comp B S hS (immersionAmbient B S hS hX hZ i.hom hi).property hX hX' _ _
       (isFlat_of_isEtale B S hS (isEtale_immersionAmbientι B S hS i hi)) hg
   have h₃ := isIso_conormalAlgebraSquareMap_of_isPullback_of_isFlat B S hS
     (isPullback_immersionClosedFactorization_comp B S hS hZ hX hZ' hX' sq hi) hi' hflat

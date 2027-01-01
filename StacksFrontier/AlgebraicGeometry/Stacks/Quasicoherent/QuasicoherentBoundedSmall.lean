@@ -134,7 +134,7 @@ theorem exists_epi_boundedUniversalSource (G : quasicoherentModules.{u, u + 1, u
   refine ⟨(boundedUniversalSource B S hS p hp).val.map e'.inv.op
     ((Sigma.ι _ ⟨i, n⟩ : _ ⟶ boundedUniversalSource B S hS p hp).val.app (op (X i))
       (freeYonedaSheafSection B S hS p hp (X i))), ?_⟩
-  rw [PresheafOfModules.naturality_apply, ← SheafOfModules.comp_val_app_apply, Sigma.ι_desc,
+  rw [PresheafOfModules.naturality_apply, ← SheafOfModules.comp_val_app_apply, Sigma.ι_comp_desc,
     freeYonedaSheafDesc_app, hn, ← PresheafOfModules.map_comp_apply, ← op_comp, e'.inv_hom_id,
     op_id, PresheafOfModules.map_id_apply]
 
@@ -161,7 +161,7 @@ theorem essentiallySmall_isAffineBounded :
       (Q := fun M => ∃ f : boundedUniversalSource B S hS p hp ⟶ M, Epi f) ?_) fun Y => ?_
   · rintro Y ⟨G, hG, ⟨e⟩⟩
     obtain ⟨φ, hφ⟩ := exists_epi_boundedUniversalSource B S hS p hp G hG
-    exact ⟨φ ≫ e.hom, epi_comp _ _⟩
+    exact ⟨φ ≫ e.hom, epi_comp' hφ (IsIso.epi_of_iso e.hom)⟩
   · by_cases h : ∃ G₀, (IsAffineBounded B S hS p hp ⊓
         fun G => Nonempty ((ObjectProperty.ι _).obj G ≅ Y)) G₀
     · obtain ⟨G₀, -, ⟨e₀⟩⟩ := h

@@ -114,7 +114,7 @@ private def gluingIdeal (hsmul : ∀ (r : R) (x : S.N), r • x = q r • x) :
   smul_mem' := by
     rintro c _ ⟨z, rfl⟩
     refine ⟨c.fst • z, ?_⟩
-    have hz : q (z : R) = 0 := z.2
+    have hz : q (z : R) = 0 := z.property
     rw [smul_eq_mul]
     apply TrivSqZeroExt.ext
     · simp [TrivSqZeroExt.fst_mul]
@@ -136,7 +136,7 @@ private def fstRingHom (R : Type w) [CommRing R] (N : Type u₄) [AddCommGroup N
 private theorem algebraMap_eq_zero_of_mem_I (S : SquareZeroExtensionProblem.{u₁, u₂, u₃, u₄})
     (i : S.I) : algebraMap S.A' S.A (i : S.A') = 0 := by
   rw [← RingHom.mem_ker, S.kernel_eq]
-  exact i.2
+  exact i.property
 
 /-- **Existence of a solution from a functional on the presentation ideal.**
 If `q : R → B` is a surjective ring map and `Φ` is an `R`-linear map from `ker q` to `N`
@@ -164,7 +164,7 @@ private theorem nonempty_of_functional
   have hfqapply : ∀ v : (TrivSqZeroExt R S.N), fq v = q v.fst := fun _ => rfl
   have hWker : ∀ v ∈ W, fq v = 0 := by
     rintro v ⟨z, rfl⟩
-    have hz : q (z : R) = 0 := z.2
+    have hz : q (z : R) = 0 := z.property
     simpa [hfqapply] using hz
   set toB0 : TrivSqZeroExt R S.N ⧸ W →+* S.B := Ideal.Quotient.lift W fq hWker with htoB0
   have htoB0mk : ∀ v : (TrivSqZeroExt R S.N),
@@ -222,7 +222,7 @@ private theorem nonempty_of_functional
   have hgNsurj : Function.Surjective gN := by
     intro x
     obtain ⟨v, hv0⟩ := Ideal.Quotient.mk_surjective (x : TrivSqZeroExt R S.N ⧸ W)
-    have hv : q v.fst = 0 := (hKiff v).1 (hv0 ▸ x.2)
+    have hv : q v.fst = 0 := (hKiff v).1 (hv0 ▸ x.property)
     refine ⟨v.snd + Φ ⟨v.fst, hv⟩, ?_⟩
     apply Subtype.ext
     simp only [hgN, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
@@ -235,7 +235,7 @@ private theorem nonempty_of_functional
   let smulK : SMul S.B K := ⟨fun b x => e (b • e.symm x)⟩
   have hsmulK : ∀ (b : S.B) (x : K), b • x = e (b • e.symm x) := fun _ _ => rfl
   let modK : Module S.B K :=
-    Function.Injective.module S.B (e.symm : K →+ S.N) e.symm.injective
+    Function.Injective.module S.B e.symm.toAddMonoidHom e.symm.injective
       (fun b x => by rw [hsmulK]; simp)
   have hinrmk : ∀ n : S.N, (e n : TrivSqZeroExt R S.N ⧸ W) =
       Ideal.Quotient.mk W (TrivSqZeroExt.inr n) := fun _ => rfl
@@ -379,8 +379,7 @@ private theorem exists_functional_on_extended_ideal
         TensorProduct.AlgebraTensorModule.map (LinearMap.id : R →ₗ[R] R) S.I.subtype x =
           LinearMap.lTensor R S.I.subtype x := by
       intro x
-      induction x using TensorProduct.induction_on with
-      | zero => simp
+      induction x using TensorProduct.inductionOn with
       | tmul r i => simp
       | add a b ha hb => rw [map_add, map_add, ha, hb]
     intro x y hxy
@@ -393,12 +392,11 @@ private theorem exists_functional_on_extended_ideal
     · rw [LinearMap.range_le_iff_comap]
       apply Submodule.eq_top_iff'.2
       intro x
-      induction x using TensorProduct.induction_on with
-      | zero => simp
+      induction x using TensorProduct.inductionOn with
       | tmul r i =>
           simp only [Submodule.mem_comap]
           rw [hμT]
-          exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ i.2)
+          exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ i.property)
       | add a b ha hb =>
           simp only [Submodule.mem_comap, map_add] at ha hb ⊢
           exact Submodule.add_mem _ ha hb
@@ -498,7 +496,7 @@ private theorem exists_extension_of_koszul
     Module.isTorsionBySet_quotient_ideal_smul _ _
   have htors1 : Module.IsTorsionBySet R ((Ideal.comap π J).Cotangent)
       ((RingHom.ker π : Ideal R) : Set R) :=
-    fun x a => htorsJ' (x := x) (a := ⟨(a : R), hle a.2⟩)
+    fun x a => htorsJ' (x := x) (a := ⟨(a : R), hle a.property⟩)
   let modQ : Module (R ⧸ RingHom.ker π) ((Ideal.comap π J).Cotangent) := htors1.module
   have hmkQsmul : ∀ (r : R) (x : (Ideal.comap π J).Cotangent),
       Ideal.Quotient.mk (RingHom.ker π) r • x = r • x := fun _ _ => rfl
@@ -518,7 +516,7 @@ private theorem exists_extension_of_koszul
     ⟨z, hz, by rw [Ideal.mem_comap, hz]; exact hy⟩
   have htors2 : Module.IsTorsionBySet P ((Ideal.comap π J).Cotangent) (J : Set P) := by
     intro x a
-    obtain ⟨z, hz, hz'⟩ := hlift a a.2
+    obtain ⟨z, hz, hz'⟩ := hlift a a.property
     rw [show ((a : P) • x) = π z • x by rw [hz], hπsmul]
     exact htorsJ' (x := x) (a := ⟨z, hz'⟩)
   let modΛ : Module (P ⧸ J) ((Ideal.comap π J).Cotangent) := htors2.module
@@ -533,7 +531,7 @@ private theorem exists_extension_of_koszul
     Ideal.mapCotangent (Ideal.comap π J) J (Algebra.ofId R P) le_rfl
   have hΛ₁ : ∀ z : ↥(Ideal.comap π J),
       Λ₁ ((Ideal.comap π J).toCotangent z) =
-        J.toCotangent ⟨π (z : R), z.2⟩ := fun _ => rfl
+        J.toCotangent ⟨π (z : R), z.property⟩ := fun _ => rfl
   -- upgrade to a `P ⧸ J`-linear map
   let Λ₂ : (Ideal.comap π J).Cotangent →ₗ[P ⧸ J] J.Cotangent :=
     linearOfSurjective ((Ideal.Quotient.mk J).comp π)
@@ -548,7 +546,7 @@ private theorem exists_extension_of_koszul
   have hΛ₂surj : Function.Surjective Λ₂ := by
     intro y
     obtain ⟨w, rfl⟩ := J.toCotangent_surjective y
-    obtain ⟨z, hz, hz'⟩ := hlift w w.2
+    obtain ⟨z, hz, hz'⟩ := hlift w w.property
     refine ⟨(Ideal.comap π J).toCotangent ⟨z, hz'⟩, ?_⟩
     rw [hΛ₂, hΛ₁]
     congr 1
@@ -590,7 +588,7 @@ private theorem exists_extension_of_koszul
   let X : Submodule R ↥(Ideal.comap π J) :=
     Submodule.comap (Ideal.comap π J).subtype (RingHom.ker π)
   let incl : ↥X →ₗ[R] ↥(RingHom.ker π) :=
-    { toFun := fun x => ⟨((x : ↥(Ideal.comap π J)) : R), x.2⟩
+    { toFun := fun x => ⟨((x : ↥(Ideal.comap π J)) : R), x.property⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   let hmap : ↥X →ₗ[R] (Ideal.comap π J).Cotangent :=
@@ -598,14 +596,14 @@ private theorem exists_extension_of_koszul
   have hmapapply : ∀ x : ↥X, hmap x =
       (Ideal.comap π J).toCotangent (x : ↥(Ideal.comap π J)) := fun _ => rfl
   let θX : ↥X →ₗ[R] N := θ ∘ₗ incl
-  have hθX : ∀ (x : ↥X), θX x = θ ⟨((x : ↥(Ideal.comap π J)) : R), x.2⟩ := fun _ => rfl
+  have hθX : ∀ (x : ↥X), θX x = θ ⟨((x : ↥(Ideal.comap π J)) : R), x.property⟩ := fun _ => rfl
   have hθXker : LinearMap.ker hmap ≤ LinearMap.ker θX := by
     intro x hx
     have hx0 : (Ideal.comap π J).toCotangent (x : ↥(Ideal.comap π J)) = 0 := by
       rwa [LinearMap.mem_ker, hmapapply] at hx
     have h1 : ((x : ↥(Ideal.comap π J)) : R) ∈ (Ideal.comap π J) ^ 2 :=
       ((Ideal.comap π J).toCotangent_eq_zero _).1 hx0
-    have h2 : ((x : ↥(Ideal.comap π J)) : R) ∈ RingHom.ker π := x.2
+    have h2 : ((x : ↥(Ideal.comap π J)) : R) ∈ RingHom.ker π := x.property
     rw [LinearMap.mem_ker, hθX]
     refine hθ _ h2 ?_
     rw [← hinf]
@@ -775,7 +773,7 @@ public theorem nonempty_compatibleExtension_of_isLocalCompleteIntersection
       x ∈ RingHom.ker qU → eU x ∈ RingHom.ker q := fun _ hx => hx
   let ΦU : ↥(RingHom.ker qU) →ₗ[ULift.{max u₂ u₃} (MvPolynomial (Fin n) S.A')] S.N :=
     { toFun := fun x => Φ ⟨eU (x : ULift.{max u₂ u₃} (MvPolynomial (Fin n) S.A')),
-        hkerU _ x.2⟩
+        hkerU _ x.property⟩
       map_add' := fun x y => by
         rw [← map_add]
         congr 1
@@ -783,9 +781,9 @@ public theorem nonempty_compatibleExtension_of_isLocalCompleteIntersection
         dsimp only [RingHom.id_apply]
         have hx : (⟨eU ((r • x : ↥(RingHom.ker qU)) :
               ULift.{max u₂ u₃} (MvPolynomial (Fin n) S.A')),
-            hkerU _ (r • x : ↥(RingHom.ker qU)).2⟩ : ↥(RingHom.ker q)) =
+            hkerU _ (r • x : ↥(RingHom.ker qU)).property⟩ : ↥(RingHom.ker q)) =
               eU r • (⟨eU (x : ULift.{max u₂ u₃} (MvPolynomial (Fin n) S.A')),
-                hkerU _ x.2⟩ : ↥(RingHom.ker q)) := by
+                hkerU _ x.property⟩ : ↥(RingHom.ker q)) := by
           apply Subtype.ext
           change eU (r * (x : ULift.{max u₂ u₃} (MvPolynomial (Fin n) S.A'))) =
             eU r * eU (x : ULift.{max u₂ u₃} (MvPolynomial (Fin n) S.A'))

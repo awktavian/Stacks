@@ -186,13 +186,13 @@ def liftedSpaceStackMap {X Y : AlgebraicSpaces C S hS} (a : X.obj ⟶ Y.obj) :
     liftedSpaceStack X ⟶ liftedSpaceStack Y :=
   Bicategory.InducedBicategory.mkHom
     (BasedFunctor.comp (liftedFibredCategoryDown X)
-      (BasedFunctor.comp (associatedMap C S hS a).1.hom (liftedFibredCategoryUp Y)))
+      (BasedFunctor.comp (associatedMap C S hS a).val.hom (liftedFibredCategoryUp Y)))
 
 /-- The square exhibiting `AlgebraicGeometry.Stack.liftedSpaceStackMap` as a transport of
 `AlgebraicGeometry.Stack.associatedMap` along the two universe lifts. It 2-commutes on the nose,
 because lowering the universe after raising it is the identity functor. -/
 def liftedSpaceStackMapSquareIso {X Y : AlgebraicSpaces C S hS} (a : X.obj ⟶ Y.obj) :
-    BasedFunctor.comp (liftedFibredCategoryDown X) (associatedMap C S hS a).1.hom ≅
+    BasedFunctor.comp (liftedFibredCategoryDown X) (associatedMap C S hS a).val.hom ≅
       BasedFunctor.comp (liftedSpaceStackMap a).hom (liftedFibredCategoryDown Y) :=
   Iso.refl _
 
@@ -200,9 +200,9 @@ def liftedSpaceStackMapSquareIso {X Y : AlgebraicSpaces C S hS} (a : X.obj ⟶ Y
 representable by algebraic spaces: this is **Stacks 02ZZ** against **Stacks 04SV**. -/
 theorem isRepresentableByAlgebraicSpaces_associatedMap {X Y : AlgebraicSpaces C S hS}
     (a : X.obj ⟶ Y.obj) :
-    IsRepresentableByAlgebraicSpaces C S hS (associatedMap C S hS a).1.hom :=
+    IsRepresentableByAlgebraicSpaces C S hS (associatedMap C S hS a).val.hom :=
   isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace C S hS
-    (associatedMap C S hS a).1
+    (associatedMap C S hS a).val
     (isRepresentableByAlgebraicSpace_fibredCategory C S hS X.obj X.property)
     (isRepresentableByAlgebraicSpace_fibredCategory C S hS Y.obj Y.property)
 
@@ -214,7 +214,7 @@ theorem isRepresentableByAlgebraicSpaces_liftedSpaceStackMap {X Y : AlgebraicSpa
   (isRepresentableByAlgebraicSpaces_iff_of_equivalences C S hS
     (𝒳' := liftedSpaceStack X) (𝒳 := fibredCategory C S hS X.obj)
     (𝒴' := liftedSpaceStack Y) (𝒴 := fibredCategory C S hS Y.obj)
-    (liftedSpaceStackMap a).hom (associatedMap C S hS a).1.hom
+    (liftedSpaceStackMap a).hom (associatedMap C S hS a).val.hom
     (liftedFibredCategoryDown X) (liftedFibredCategoryDown Y)
     (liftedSpaceStackMapSquareIso a)).1 (isRepresentableByAlgebraicSpaces_associatedMap a)
 
@@ -236,7 +236,7 @@ theorem hasRelativeProperty_liftedSpaceStackMap
     (𝒳' := liftedSpaceStack X) (𝒴' := liftedSpaceStack Y)
     (𝒜 := fibredCategory C S hS X.obj) (𝒞 := fibredCategory C S hS Y.obj)
     (liftedSpaceStackMap a) (isRepresentableByAlgebraicSpaces_liftedSpaceStackMap a)
-    (associatedMap C S hS a).1 (isRepresentableByAlgebraicSpaces_associatedMap a)
+    (associatedMap C S hS a).val (isRepresentableByAlgebraicSpaces_associatedMap a)
     (liftedFibredCategoryDown X) (liftedFibredCategoryDown Y)
     (liftedSpaceStackMapSquareIso a) X.obj Y.obj X.property Y.property
     (StacksRepresentableCFG.EquivalenceOver.refl _)
@@ -419,17 +419,17 @@ theorem relativeProperty_schemePresentationHom
     (hα : P (ObjectProperty.homMk α : Space.representedAlgebraicSpace C S hS W ⟶ G.objects))
     (hsource : P G.source) :
     ∀ (V : BigFppfOver C S hS)
-      (y : BigFppfOver C V.left.1 V.left.2 ⥤ (quotientStack G).obj)
+      (y : BigFppfOver C V.left.obj V.left.property ⥤ (quotientStack G).obj)
       (_hy : y ⋙ (quotientStack G).p = Over.map V.hom)
-      (F : (BigFppfOver C V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace C V.left.1 V.left.2 F),
+      (F : (BigFppfOver C V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace C V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom)
           (schemeFibredCategory C S hS W).val.p (quotientStack G).p y
           (schemePresentationHom α).toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap C S hS V
-        ((spacesOverSmallerBaseFunctor C V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)) :=
+        ((spacesOverSmallerBaseFunctor C V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)) :=
   relativeProperty_of_equivalences C S hS P
     (𝒳' := schemeFibredCategory C S hS W)
     (𝒳 := liftedSpaceStack (Space.representedAlgebraicSpace C S hS W))

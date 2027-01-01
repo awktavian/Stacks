@@ -30,17 +30,17 @@ variable (A : SimplexCategory ⥤ CommRingCat.{u}) (I : ∀ n : SimplexCategory,
 def idealFunctor : SimplexCategory ⥤ AddCommGrpCat.{u} where
   obj n := AddCommGrpCat.of (I n)
   map φ := AddCommGrpCat.ofHom
-    { toFun := fun x => ⟨(A.map φ).hom x, hI φ x.2⟩
+    { toFun := fun x => ⟨(A.map φ).hom x, hI φ x.property⟩
       map_zero' := Subtype.ext (map_zero _)
       map_add' := fun x y => Subtype.ext (map_add _ _ _) }
   map_id n := by
     ext x
-    change (A.map (𝟙 n)).hom x.1 = x.1
+    change (A.map (𝟙 n)).hom x.val = x.val
     rw [A.map_id]
     rfl
   map_comp φ ψ := by
     ext x
-    change (A.map (φ ≫ ψ)).hom x.1 = (A.map ψ).hom ((A.map φ).hom x.1)
+    change (A.map (φ ≫ ψ)).hom x.val = (A.map ψ).hom ((A.map φ).hom x.val)
     rw [A.map_comp]
     rfl
 
@@ -49,7 +49,7 @@ def idealModule : SheafOfModules.{u} (situation.{u}.totalRingSheaf (ringSheaf A)
   val := @PresheafOfModules.ofPresheaf _ _ _
     (situation.{u}.totalSimplexDegree.op ⋙ unopUnop SimplexCategory ⋙ idealFunctor A I hI)
     (fun X => inferInstanceAs (Module (A.obj X.unop.base.unop) (I X.unop.base.unop)))
-    (fun _ _ f r m => Subtype.ext (map_mul (A.map f.unop.base.unop).hom r m.1))
+    (fun _ _ f r m => Subtype.ext (map_mul (A.map f.unop.base.unop).hom r m.val))
   isSheaf := isSheaf_total _
 
 /-- The structure sheaf, as the quotient module by the zero ideals. -/
@@ -70,11 +70,11 @@ def idealIncl : idealModule A I hI ⟶ unitModule A where
       naturality := fun X Y f => by
         ext x
         rfl }
-    (fun X r m => map_mul (Ideal.Quotient.mk (⊥ : Ideal (A.obj X.unop.base.unop))) r m.1)
+    (fun X r m => map_mul (Ideal.Quotient.mk (⊥ : Ideal (A.obj X.unop.base.unop))) r m.val)
 
 /-- In degree `n` the inclusion of the ideal module sends `x ∈ Iₙ` to its class in `Aₙ ⧸ 0`. -/
 theorem idealIncl_app (n : SimplexCategory) (x : I n) :
-    (idealIncl A I hI).val.app (op (tot n)) x = Ideal.Quotient.mk ⊥ x.1 := rfl
+    (idealIncl A I hI).val.app (op (tot n)) x = Ideal.Quotient.mk ⊥ x.val := rfl
 
 variable {A}
 

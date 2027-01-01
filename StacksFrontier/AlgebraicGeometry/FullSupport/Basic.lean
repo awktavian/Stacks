@@ -91,25 +91,25 @@ theorem support_sections_eq_univ [IsIntegral Z]
 theorem mem_supp_of_ne_zero_sections [IsIntegral Z]
     (N : (SheafOfModules.unit Z.ringCatSheaf).Submodule)
     (hq : (N.toSheafOfModules : Z.Modules).IsQuasicoherent)
-    (V : Z.affineOpens) {y : Z} (hy : y ∈ V.1)
-    (m : Γ(N.toSheafOfModules, V.1)) (hm : m ≠ 0) :
+    (V : Z.affineOpens) {y : Z} (hy : y ∈ V.val)
+    (m : Γ(N.toSheafOfModules, V.val)) (hm : m ≠ 0) :
     y ∈ SheafOfModules.supp N.toSheafOfModules := by
   have := hq
-  have : Nonempty V.1 := ⟨⟨y, hy⟩⟩
+  have : Nonempty V.val := ⟨⟨y, hy⟩⟩
   refine (Scheme.Modules.mem_support_sections_iff_mem_supp
     (N.toSheafOfModules : Z.Modules) V y hy).mp ?_
-  rw [support_sections_eq_univ N V.1 m hm]
+  rw [support_sections_eq_univ N V.val m hm]
   trivial
 
 /-- **An affine open that meets the support is contained in it.** -/
 theorem mem_supp_of_mem_affineOpen [IsIntegral Z]
     (N : (SheafOfModules.unit Z.ringCatSheaf).Submodule)
     (hq : (N.toSheafOfModules : Z.Modules).IsQuasicoherent)
-    (V : Z.affineOpens) {x y : Z} (hx : x ∈ V.1) (hy : y ∈ V.1)
+    (V : Z.affineOpens) {x y : Z} (hx : x ∈ V.val) (hy : y ∈ V.val)
     (hxs : x ∈ SheafOfModules.supp N.toSheafOfModules) :
     y ∈ SheafOfModules.supp N.toSheafOfModules := by
   have := hq
-  have : Nonempty V.1 := ⟨⟨x, hx⟩⟩
+  have : Nonempty V.val := ⟨⟨x, hx⟩⟩
   obtain ⟨m, hm⟩ := exists_ne_zero_of_mem_support
     ((Scheme.Modules.mem_support_sections_iff_mem_supp
       (N.toSheafOfModules : Z.Modules) V x hx).mpr hxs)
@@ -118,15 +118,16 @@ theorem mem_supp_of_mem_affineOpen [IsIntegral Z]
 /-! ### The dichotomy -/
 
 /-- Every point of a scheme lies in some affine open. -/
-theorem exists_affineOpen_mem (x : Z) : ∃ V : Z.affineOpens, x ∈ V.1 := by
+theorem exists_affineOpen_mem (x : Z) : ∃ V : Z.affineOpens, x ∈ V.val := by
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, -⟩ :=
     Z.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   exact ⟨⟨V, hV⟩, hxV⟩
 
 /-- The generic point lies in every affine open of an integral scheme that contains a point. -/
-private theorem genericPoint_mem_of_mem [IsIntegral Z] {V : Z.affineOpens} {x : Z} (hx : x ∈ V.1) :
-    genericPoint Z ∈ V.1 :=
-  ((genericPoint_spec Z).mem_open_set_iff V.1.isOpen).mpr ⟨x, Set.mem_univ x, hx⟩
+private theorem genericPoint_mem_of_mem [IsIntegral Z] {V : Z.affineOpens} {x : Z} (hx : x
+    ∈ V.val) :
+    genericPoint Z ∈ V.val :=
+  ((genericPoint_spec Z).mem_open_set_iff V.val.isOpen).mpr ⟨x, Set.mem_univ x, hx⟩
 
 /-- **The generic point lies in the support as soon as the support is nonempty.** -/
 theorem genericPoint_mem_supp_of_nonempty [IsIntegral Z]
@@ -167,7 +168,7 @@ theorem supp_eq_univ_of_not_isZero [IsIntegral Z]
     (hq : (N.toSheafOfModules : Z.Modules).IsQuasicoherent)
     (hN : ¬ Limits.IsZero (N.toSheafOfModules : Z.Modules)) :
     SheafOfModules.supp N.toSheafOfModules = Set.univ := by
-  refine supp_eq_univ_of_nonempty N hq (Set.nonempty_iff_ne_empty.mpr fun h => hN ?_)
+  refine supp_eq_univ_of_nonempty N hq (Set.ne_empty_iff_nonempty.mp fun h => hN ?_)
   exact DevissageNoetherian.isZero_of_supp_eq_empty (N.toSheafOfModules : Z.Modules) h
 
 /-- **The generic point lies in the support of a nonzero quasi-coherent sheaf of ideals on an

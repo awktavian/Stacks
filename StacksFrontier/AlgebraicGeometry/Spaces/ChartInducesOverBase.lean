@@ -79,20 +79,20 @@ algebraic space of the chart's object of the site.**  It is
 algebraic space by `AlgebraicGeometry.Space.chartSpace_eq_yoneda`, and this is the one in which
 the recovery over the base and the composition law are applied. -/
 noncomputable def chartToSpaceRepresented (X : AlgebraicSpaces B S hS)
-    (T : SmallEtale B S hS X.1) :
+    (T : SmallEtale B S hS X.obj) :
     schemeSpace (chartFppfObject B S hS X T) ⟶ X :=
   chartToSpace B S hS X T
 
 /-- An étale chart's structure morphism is étale, in the representable presentation of its
 source. -/
 theorem isEtale_chartToSpaceRepresented (X : AlgebraicSpaces B S hS)
-    (T : SmallEtale B S hS X.1) :
+    (T : SmallEtale B S hS X.obj) :
     IsEtale B S hS (chartToSpaceRepresented B S hS X T).hom :=
   isEtale_chartToSpace B S hS X T
 
 variable (X Y : AlgebraicSpaces B S hS)
     (ψ : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (T : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+    (T : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
     (s : smallEtaleChartSheaf B S hS X T ⟶
       ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y V))
 
@@ -208,15 +208,15 @@ This is `AlgebraicGeometry.Space.twoIso_of_induces_of_induces` at the two chosen
 the spelling the gluing's hypothesis uses.  The selecting predicate is arbitrary: the coherence
 uses only that both morphisms induce `ψ` after the refined chart. -/
 theorem nonempty_twoIso_chartHoms_of_induces
-    {P : ∀ R : BigFppfOver B S hS, (yoneda.obj R ⟶ X.1) → Prop}
-    (m : ∀ (R : BigFppfOver B S hS) (c : yoneda.obj R ⟶ X.1), P R c →
+    {P : ∀ R : BigFppfOver B S hS, (yoneda.obj R ⟶ X.obj) → Prop}
+    (m : ∀ (R : BigFppfOver B S hS) (c : yoneda.obj R ⟶ X.obj), P R c →
       (schemeSpace R ⟶ Y))
-    (hm : ∀ (R : BigFppfOver B S hS) (c : yoneda.obj R ⟶ X.1) (hP : P R c),
+    (hm : ∀ (R : BigFppfOver B S hS) (c : yoneda.obj R ⟶ X.obj) (hP : P R c),
       Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
         (smallEtaleRingedToposHom B S hS (m R c hP))
         (RingedToposHom.comp.{u, u + 1, u, u, u + 1, u, u, u + 1, u} ψ
           (smallEtaleRingedToposHom B S hS (etaleChartToSpace B S hS c)))))
-    (R R' : BigFppfOver B S hS) (r : R ⟶ R') (c : yoneda.obj R' ⟶ X.1)
+    (R R' : BigFppfOver B S hS) (r : R ⟶ R') (c : yoneda.obj R' ⟶ X.obj)
     (hPc : P R' c) (hPrc : P R (yoneda.map r ≫ c)) :
     Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS
@@ -250,10 +250,10 @@ theorem exists_chartHom_induces_of_hasSomeChartSection {I : Type w'}
       (RingedToposHom.comp.{u, u + 1, u, u, u + 1, u, u, u + 1, u}
         (smallEtaleRingedToposHom B S hS (toBaseSpace B S hS Y)) ψ)
       (smallEtaleRingedToposHom B S hS (toBaseSpace B S hS X)))
-    (W : I → SmallEtale B S hS Y.1)
+    (W : I → SmallEtale B S hS Y.obj)
     (hW : ∀ i, IsAffineOver B S hS (chartFppfObject B S hS Y (W i)))
-    (R : BigFppfOver B S hS) (b : yoneda.obj R ⟶ X.1)
-    (hPb : HasSomeChartSection B S hS X.1
+    (R : BigFppfOver B S hS) (b : yoneda.obj R ⟶ X.obj)
+    (hPb : HasSomeChartSection B S hS X.obj
       (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (W i))) R b) :
     ∃ m : schemeSpace R ⟶ Y,
       Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}

@@ -134,29 +134,29 @@ public lemma genus_eq_of_componentCount_eq_one (T : NumericalType)
 
 /-- The genus formula for an irreducible type, rearranged. -/
 private lemma mul_mul_componentGenus_sub_one_eq (g : ℤ) (T : IrreducibleTypes g) :
-    T.1.multiplicity ⟨0, T.1.componentCount_pos⟩ * T.1.weight ⟨0, T.1.componentCount_pos⟩ *
-      (T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ - 1) = g - 1 := by
-  have heq := genus_eq_of_componentCount_eq_one T.1 T.2.1
-  rw [T.2.2] at heq
+    T.val.multiplicity ⟨0, T.val.componentCount_pos⟩ * T.val.weight ⟨0, T.val.componentCount_pos⟩ *
+      (T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ - 1) = g - 1 := by
+  have heq := genus_eq_of_componentCount_eq_one T.val T.property.1
+  rw [T.property.2] at heq
   omega
 
 /-- In nonpositive genus, the unique component has genus zero. -/
 private lemma componentGenus_eq_zero_of_genus_nonpos (g : ℤ) (hg : g ≤ 0)
-    (T : IrreducibleTypes g) : T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ = 0 := by
+    (T : IrreducibleTypes g) : T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ = 0 := by
   have heq := mul_mul_componentGenus_sub_one_eq g T
-  have hm := T.1.multiplicity_pos ⟨0, T.1.componentCount_pos⟩
-  have hw := T.1.weight_pos ⟨0, T.1.componentCount_pos⟩
-  have hc := T.1.componentGenus_nonneg ⟨0, T.1.componentCount_pos⟩
+  have hm := T.val.multiplicity_pos ⟨0, T.val.componentCount_pos⟩
+  have hw := T.val.weight_pos ⟨0, T.val.componentCount_pos⟩
+  have hc := T.val.componentGenus_nonneg ⟨0, T.val.componentCount_pos⟩
   by_contra hne
   have hp := mul_nonneg (mul_pos hm hw).le
-    (show 0 ≤ T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ - 1 by omega)
+    (show 0 ≤ T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ - 1 by omega)
   omega
 
 /-- In negative genus, the unique component has genus zero. -/
 @[stacks 0C73 "negative genus component"]
 public lemma componentGenus_eq_zero_of_genus_neg (g : ℤ) (hg : g < 0)
     (T : IrreducibleTypes g) :
-    T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ = 0 :=
+    T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ = 0 :=
   componentGenus_eq_zero_of_genus_nonpos g hg.le T
 
 /-- In negative genus, one-component numerical types correspond exactly to
@@ -166,13 +166,13 @@ public lemma irreducibleTypes_equiv_factorizations_of_genus_neg (g : ℤ) (hg : 
     ∃ e : IrreducibleTypes g ≃
         {p : ℤ × ℤ // 0 < p.1 ∧ 0 < p.2 ∧ p.1 * p.2 = 1 - g},
       ∀ T, (e T : ℤ × ℤ) =
-        (T.1.multiplicity ⟨0, T.1.componentCount_pos⟩,
-          T.1.weight ⟨0, T.1.componentCount_pos⟩) := by
+        (T.val.multiplicity ⟨0, T.val.componentCount_pos⟩,
+          T.val.weight ⟨0, T.val.componentCount_pos⟩) := by
   let f : IrreducibleTypes g →
       {p : ℤ × ℤ // 0 < p.1 ∧ 0 < p.2 ∧ p.1 * p.2 = 1 - g} := fun T =>
-    ⟨(T.1.multiplicity ⟨0, T.1.componentCount_pos⟩,
-        T.1.weight ⟨0, T.1.componentCount_pos⟩),
-      T.1.multiplicity_pos _, T.1.weight_pos _, by
+    ⟨(T.val.multiplicity ⟨0, T.val.componentCount_pos⟩,
+        T.val.weight ⟨0, T.val.componentCount_pos⟩),
+      T.val.multiplicity_pos _, T.val.weight_pos _, by
         have h := mul_mul_componentGenus_sub_one_eq g T
         rw [componentGenus_eq_zero_of_genus_neg g hg T] at h
         dsimp only
@@ -181,7 +181,7 @@ public lemma irreducibleTypes_equiv_factorizations_of_genus_neg (g : ℤ) (hg : 
     constructor
     · intro T U h
       apply Subtype.ext
-      apply ext_of_componentCount_eq_one T.1 U.1 T.2.1 U.2.1
+      apply ext_of_componentCount_eq_one T.val U.val T.property.1 U.property.1
       · exact congrArg (fun p => p.1) (congrArg Subtype.val h)
       · exact congrArg (fun p => p.2) (congrArg Subtype.val h)
       · rw [componentGenus_eq_zero_of_genus_neg g hg T,
@@ -219,14 +219,15 @@ public lemma finite_irreducibleTypes_of_genus_neg (g : ℤ) (hg : g < 0) :
     hS.fintype
   let : Fintype (IrreducibleTypes g) := Fintype.ofEquiv _ e.symm
   rw [show {T : NumericalType | T.componentCount = 1 ∧ genus T = g} =
-      Set.range (fun T : IrreducibleTypes g => T.1) by
+      Set.range (fun T : IrreducibleTypes g => T.val) by
     ext T
     simp [IrreducibleTypes]]
   exact Set.finite_range _
 
 /-- In genus zero, the product of the multiplicity and weight is one. -/
 private lemma multiplicity_mul_weight_eq_one_of_genus_zero (T : IrreducibleTypes 0) :
-    T.1.multiplicity ⟨0, T.1.componentCount_pos⟩ * T.1.weight ⟨0, T.1.componentCount_pos⟩ = 1 := by
+    T.val.multiplicity ⟨0, T.val.componentCount_pos⟩ * T.val.weight ⟨0,
+        T.val.componentCount_pos⟩ = 1 := by
   have heq := mul_mul_componentGenus_sub_one_eq 0 T
   rw [componentGenus_eq_zero_of_genus_nonpos 0 le_rfl T] at heq
   omega
@@ -234,30 +235,30 @@ private lemma multiplicity_mul_weight_eq_one_of_genus_zero (T : IrreducibleTypes
 /-- In genus zero, the unique multiplicity is one. -/
 @[stacks 0C73 "genus zero multiplicity"]
 public lemma multiplicity_eq_one_of_genus_zero (T : IrreducibleTypes 0) :
-    T.1.multiplicity ⟨0, T.1.componentCount_pos⟩ = 1 :=
-  Int.eq_one_of_mul_eq_one_right (T.1.multiplicity_pos _).le
+    T.val.multiplicity ⟨0, T.val.componentCount_pos⟩ = 1 :=
+  Int.eq_one_of_mul_eq_one_right (T.val.multiplicity_pos _).le
     (multiplicity_mul_weight_eq_one_of_genus_zero T)
 
 /-- In genus zero, the unique weight is one. -/
 @[stacks 0C73 "genus zero weight"]
 public lemma weight_eq_one_of_genus_zero (T : IrreducibleTypes 0) :
-    T.1.weight ⟨0, T.1.componentCount_pos⟩ = 1 :=
-  Int.eq_one_of_mul_eq_one_left (T.1.weight_pos _).le
+    T.val.weight ⟨0, T.val.componentCount_pos⟩ = 1 :=
+  Int.eq_one_of_mul_eq_one_left (T.val.weight_pos _).le
     (multiplicity_mul_weight_eq_one_of_genus_zero T)
 
 /-- In genus zero, the unique component has genus zero. -/
 @[stacks 0C73 "genus zero component"]
 public lemma componentGenus_eq_zero_of_genus_zero (T : IrreducibleTypes 0) :
-    T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ = 0 :=
+    T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ = 0 :=
   componentGenus_eq_zero_of_genus_nonpos 0 le_rfl T
 
 /-- In genus one, the unique component has genus one. -/
 @[stacks 0C73 "genus one component"]
 public lemma componentGenus_eq_one_of_genus_one (T : IrreducibleTypes 1) :
-    T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ = 1 := by
+    T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ = 1 := by
   have hz := mul_mul_componentGenus_sub_one_eq 1 T
-  have hp := mul_pos (T.1.multiplicity_pos ⟨0, T.1.componentCount_pos⟩)
-    (T.1.weight_pos ⟨0, T.1.componentCount_pos⟩)
+  have hp := mul_pos (T.val.multiplicity_pos ⟨0, T.val.componentCount_pos⟩)
+    (T.val.weight_pos ⟨0, T.val.componentCount_pos⟩)
   have := (mul_eq_zero.mp (hz.trans (sub_self 1))).resolve_left hp.ne'
   omega
 
@@ -267,17 +268,17 @@ integers. -/
 public lemma irreducibleTypes_equiv_positive_pairs_of_genus_one :
     ∃ e : IrreducibleTypes 1 ≃ {p : ℤ × ℤ // 0 < p.1 ∧ 0 < p.2},
       ∀ T, (e T : ℤ × ℤ) =
-        (T.1.multiplicity ⟨0, T.1.componentCount_pos⟩,
-          T.1.weight ⟨0, T.1.componentCount_pos⟩) := by
+        (T.val.multiplicity ⟨0, T.val.componentCount_pos⟩,
+          T.val.weight ⟨0, T.val.componentCount_pos⟩) := by
   let f : IrreducibleTypes 1 → {p : ℤ × ℤ // 0 < p.1 ∧ 0 < p.2} := fun T =>
-    ⟨(T.1.multiplicity ⟨0, T.1.componentCount_pos⟩,
-        T.1.weight ⟨0, T.1.componentCount_pos⟩),
-      T.1.multiplicity_pos _, T.1.weight_pos _⟩
+    ⟨(T.val.multiplicity ⟨0, T.val.componentCount_pos⟩,
+        T.val.weight ⟨0, T.val.componentCount_pos⟩),
+      T.val.multiplicity_pos _, T.val.weight_pos _⟩
   have hf : Function.Bijective f := by
     constructor
     · intro T U h
       apply Subtype.ext
-      apply ext_of_componentCount_eq_one T.1 U.1 T.2.1 U.2.1
+      apply ext_of_componentCount_eq_one T.val U.val T.property.1 U.property.1
       · exact congrArg (fun p => p.1) (congrArg Subtype.val h)
       · exact congrArg (fun p => p.2) (congrArg Subtype.val h)
       · rw [componentGenus_eq_one_of_genus_one T,
@@ -294,13 +295,13 @@ public lemma irreducibleTypes_equiv_positive_pairs_of_genus_one :
 @[stacks 0C73 "positive genus component"]
 public lemma one_lt_componentGenus_of_one_lt_genus (g : ℤ) (hg : 1 < g)
     (T : IrreducibleTypes g) :
-    1 < T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ := by
+    1 < T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ := by
   have heq := mul_mul_componentGenus_sub_one_eq g T
-  have hp := mul_pos (T.1.multiplicity_pos ⟨0, T.1.componentCount_pos⟩)
-    (T.1.weight_pos ⟨0, T.1.componentCount_pos⟩)
+  have hp := mul_pos (T.val.multiplicity_pos ⟨0, T.val.componentCount_pos⟩)
+    (T.val.weight_pos ⟨0, T.val.componentCount_pos⟩)
   by_contra h
   have hnonpos := mul_nonpos_of_nonneg_of_nonpos hp.le (show
-    T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ - 1 ≤ 0 by omega)
+    T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ - 1 ≤ 0 by omega)
   omega
 
 /-- Above genus one, one-component numerical types correspond exactly to
@@ -311,16 +312,16 @@ public lemma irreducibleTypes_equiv_factorizations_of_one_lt_genus (g : ℤ) (hg
         {p : (ℤ × ℤ) × ℤ //
           0 < p.1.1 ∧ 0 < p.1.2 ∧ 0 < p.2 ∧ p.1.1 * p.1.2 * p.2 = g - 1},
       ∀ T, (e T : (ℤ × ℤ) × ℤ) =
-        ((T.1.multiplicity ⟨0, T.1.componentCount_pos⟩,
-            T.1.weight ⟨0, T.1.componentCount_pos⟩),
-          T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ - 1) := by
+        ((T.val.multiplicity ⟨0, T.val.componentCount_pos⟩,
+            T.val.weight ⟨0, T.val.componentCount_pos⟩),
+          T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ - 1) := by
   let f : IrreducibleTypes g →
       {p : (ℤ × ℤ) × ℤ //
         0 < p.1.1 ∧ 0 < p.1.2 ∧ 0 < p.2 ∧ p.1.1 * p.1.2 * p.2 = g - 1} := fun T =>
-    ⟨((T.1.multiplicity ⟨0, T.1.componentCount_pos⟩,
-        T.1.weight ⟨0, T.1.componentCount_pos⟩),
-        T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ - 1),
-      T.1.multiplicity_pos _, T.1.weight_pos _, by
+    ⟨((T.val.multiplicity ⟨0, T.val.componentCount_pos⟩,
+        T.val.weight ⟨0, T.val.componentCount_pos⟩),
+        T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ - 1),
+      T.val.multiplicity_pos _, T.val.weight_pos _, by
         have := one_lt_componentGenus_of_one_lt_genus g hg T
         omega, by
         exact mul_mul_componentGenus_sub_one_eq g T⟩
@@ -328,14 +329,14 @@ public lemma irreducibleTypes_equiv_factorizations_of_one_lt_genus (g : ℤ) (hg
     constructor
     · intro T U h
       have hv := congrArg Subtype.val h
-      change ((T.1.multiplicity ⟨0, T.1.componentCount_pos⟩,
-          T.1.weight ⟨0, T.1.componentCount_pos⟩),
-          T.1.componentGenus ⟨0, T.1.componentCount_pos⟩ - 1) =
-        ((U.1.multiplicity ⟨0, U.1.componentCount_pos⟩,
-          U.1.weight ⟨0, U.1.componentCount_pos⟩),
-          U.1.componentGenus ⟨0, U.1.componentCount_pos⟩ - 1) at hv
+      change ((T.val.multiplicity ⟨0, T.val.componentCount_pos⟩,
+          T.val.weight ⟨0, T.val.componentCount_pos⟩),
+          T.val.componentGenus ⟨0, T.val.componentCount_pos⟩ - 1) =
+        ((U.val.multiplicity ⟨0, U.val.componentCount_pos⟩,
+          U.val.weight ⟨0, U.val.componentCount_pos⟩),
+          U.val.componentGenus ⟨0, U.val.componentCount_pos⟩ - 1) at hv
       apply Subtype.ext
-      apply ext_of_componentCount_eq_one T.1 U.1 T.2.1 U.2.1
+      apply ext_of_componentCount_eq_one T.val U.val T.property.1 U.property.1
       · exact congrArg (fun p => p.1.1) hv
       · exact congrArg (fun p => p.1.2) hv
       · have hc := congrArg (fun p => p.2) hv
@@ -383,7 +384,7 @@ public lemma finite_irreducibleTypes_of_one_lt_genus (g : ℤ) (hg : 1 < g) :
       0 < p.1.1 ∧ 0 < p.1.2 ∧ 0 < p.2 ∧ p.1.1 * p.1.2 * p.2 = g - 1} := hS.fintype
   let : Fintype (IrreducibleTypes g) := Fintype.ofEquiv _ e.symm
   rw [show {T : NumericalType | T.componentCount = 1 ∧ genus T = g} =
-      Set.range (fun T : IrreducibleTypes g => T.1) by
+      Set.range (fun T : IrreducibleTypes g => T.val) by
     ext T
     simp [IrreducibleTypes]]
   exact Set.finite_range _

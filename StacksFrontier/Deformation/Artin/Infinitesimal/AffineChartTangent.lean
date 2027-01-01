@@ -231,18 +231,18 @@ public def chartLiftEquiv [Mono j] :
     { g : squareZeroOver A B S hS toS M ⟶ affineChart Λ P hP j //
         squareZeroArrow A B S hS toS hA M ≫ g = eqToHom hx.symm ≫ x.hom } ≃
       chartDer Λ (chartPoint hx) M.obj where
-  toFun g := chartLiftDer hx M g.2
+  toFun g := chartLiftDer hx M g.property
   invFun D := ⟨chartHomOfDer hx M D, squareZeroArrow_comp_chartHomOfDer hx M D⟩
   left_inv g := by
     apply Subtype.ext
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change Spec.map (CommRingCat.ofHom (chartRingOfDer hx M (chartLiftDer hx M g.2))) =
-      (BigFppfOver.toScheme B S hS).map g.1
+    change Spec.map (CommRingCat.ofHom (chartRingOfDer hx M (chartLiftDer hx M g.property))) =
+      (BigFppfOver.toScheme B S hS).map g.val
     rw [← specMap_chartLiftRing]
     congr 2
     ext a
-    · exact (chartLiftRing_fst hx M g.2 a).symm
+    · exact (chartLiftRing_fst hx M g.property a).symm
     · rfl
   right_inv D := by
     ext a

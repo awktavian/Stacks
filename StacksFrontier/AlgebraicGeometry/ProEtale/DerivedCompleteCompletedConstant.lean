@@ -57,6 +57,8 @@ an element of `I`.
 * [Stacks Project, Tag 093M](https://stacks.math.columbia.edu/tag/093M)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProEtale.constantCoefficientRingMap_isLocallyInjective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -186,7 +188,7 @@ def moduleSheafOverConstantCoefficientsFunctorCompToSheafIso :
           SheafOfModules.toSheaf.{u + 1} _ ≅ _)
 
 /-- **Reading sheaves of `Λ`-modules as sheaves of `Λ̲`-modules preserves small limits.** -/
-instance preservesLimitsOfShape_moduleSheafOverConstantCoefficientsFunctor
+theorem preservesLimitsOfShape_moduleSheafOverConstantCoefficientsFunctor
     (K : Type) [SmallCategory K] :
     PreservesLimitsOfShape K (moduleSheafOverConstantCoefficientsFunctor.{u, u + 1, u} X Λ) := by
   have : PreservesLimitsOfShape K (sheafCompose (Scheme.ProEt.topology X)
@@ -217,9 +219,11 @@ instance preservesLimitsOfShape_moduleSheafOverConstantCoefficientsFunctor
 
 end Comparison
 
-attribute [local instance] AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat_succ
+attribute [local instance]
+  AlgebraicGeometry.ProEtale.preservesLimitsOfShape_moduleSheafOverConstantCoefficientsFunctor
+
+attribute [local instance]
   AlgebraicGeometry.ProEtale.wEqualsLocallyBijective_proetale_addCommGrpCat_succ
-attribute [local instance 2000] SheafOfModules.instAbelian
 
 /-- **The completed constant sheaf `Λ̲^∧ = lim (Λ/Iⁿ)̲` on `X_proétale` is derived complete** along
 the ideal sheaf `IΛ̲`; this is part (3) of [Stacks, Tag 099Q] on the small pro-étale site. Neither

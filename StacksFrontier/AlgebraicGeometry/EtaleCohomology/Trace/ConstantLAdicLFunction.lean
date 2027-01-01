@@ -39,13 +39,13 @@ assertions of Tag 03V8 proved in
 `htrivial` is not one of Lemma 64.23.1's hypotheses: the source assumes only that `X` is a
 smooth, projective, geometrically irreducible curve over a finite field, and the triviality of
 the Galois module `ℱ_x̄ = ℚ_ℓ` is the opening *computation* of §23 for the constant sheaf.  The
-library has no constant `ℓ`-adic sheaf to run that computation on — an object of `LAdicSheaf`
-needs a constructible sheaf of `ℤ/ℓⁿ⁺¹ℤ`-modules at every level with the scalar-reduction maps
-isomorphisms, and the identification of its geometric stalk together with the triviality of the
-action of `π_x^*` there.  So `F` below is an arbitrary `ℚ_ℓ`-sheaf and `htrivial` restricts it;
-Tag 03V8's part (1) is instead registered, in
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.ConstantSheafCurve`, on
-`isRational_constantLFunction`, whose subject is the defined Euler product `constantLFunction`.
+library has the constant `ℓ`-adic sheaf, `Stacks.EtaleCohomology.LAdicSheaf.constantSystem`, but
+not that computation for it: the identification of its rational geometric stalk with `ℚ_ℓ`
+together with the triviality of the action of `π_x^*` there.  So `F` below is an arbitrary
+`ℚ_ℓ`-sheaf and `htrivial` restricts it; Tag 03V8's part (1) is instead registered, in
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.ConstantSheafCurveCohomological`, on
+`LAdicSheaf.isRational_constantLFunction_of_smoothProjectiveCurve`, whose subject is the defined
+Euler product `constantLFunction`.
 
 ## References
 
@@ -69,15 +69,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 variable {k : Type u} [Field k] [Finite k]
 
@@ -97,12 +97,12 @@ characteristic series `1 - T^{deg x}` on the rational stalk — which is what tr
 Galois module `ℱ_x̄ = ℚ_ℓ` says — then the L-function of Tag 03UX is the Euler product
 `∏_{x ∈ |X|} (1 - T^{deg x})⁻¹`. -/
 public theorem LAdicSheaf.rationalLFunction_eq_constantLFunction (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
-    (htrivial : ∀ x : closedPoints X.1,
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+    (htrivial : ∀ x : closedPoints X.obj,
       charPowerSeries
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2))
-          (residueDegree f x.1)
-        = 1 - PowerSeries.X ^ (residueDegree f x.1)) :
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val (finite_residueField f x.val x.property))
+          (residueDegree f x.val)
+        = 1 - PowerSeries.X ^ (residueDegree f x.val)) :
     LAdicSheaf.rationalLFunction B X ℓ F f = constantLFunction f (Padic ℓ) := by
   rw [LAdicSheaf.rationalLFunction, constantLFunction]
   refine FrobeniusMatrices.lFunction_congr _ fun x => ?_
@@ -110,24 +110,25 @@ public theorem LAdicSheaf.rationalLFunction_eq_constantLFunction (F : LAdicSheaf
     localFactor_constantFrobeniusMatrices, localEulerFactor, localCharSeries_one_fin_one]
 
 /-- **Part (1) of Tag 03V8 for `L(X, ℚ_ℓ)` as Tag 03UX defines it.**  The L-function of a
-`ℚ_ℓ`-sheaf whose local factors are those of the constant sheaf, on a smooth, projective,
-geometrically irreducible curve over a finite field, is a rational function: its product with the
-polynomial `(1 - T)(1 - qT)`, whose value at `0` is `1`, is the polynomial
-`det(1 - π_X^* T |_{H^1})`.
+`ℚ_ℓ`-sheaf whose local factors are those of the constant sheaf is a rational function: its
+product with the polynomial `(1 - T)(1 - qT)`, whose value at `0` is `1`, is the polynomial
+`det(1 - A T)`. Nothing here assumes that `X` is a smooth, projective, geometrically irreducible
+curve: what the source deduces from that is supplied as the point count `hcount` and the trace
+identity `hpoint`, in which `A` stands for `π_X^*` on `H^1`.
 
 This carries no Stacks registration: `htrivial` restricts `F` rather than transcribing a
 hypothesis of Lemma 64.23.1, as the module docstring explains. -/
 public theorem LAdicSheaf.isRational_rationalLFunction (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
-    (htrivial : ∀ x : closedPoints X.1,
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+    (htrivial : ∀ x : closedPoints X.obj,
       charPowerSeries
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2))
-          (residueDegree f x.1)
-        = 1 - PowerSeries.X ^ (residueDegree f x.1))
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val (finite_residueField f x.val x.property))
+          (residueDegree f x.val)
+        = 1 - PowerSeries.X ^ (residueDegree f x.val))
     (q : ℕ) {g : ℕ} (A : Matrix (Fin (2 * g)) (Fin (2 * g)) (Padic ℓ)) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
-        residueDegree f x.1)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
+        residueDegree f x.val)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Padic ℓ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Padic ℓ) else -1) *
         ((curveFrobenius q A a) ^ n).trace) :

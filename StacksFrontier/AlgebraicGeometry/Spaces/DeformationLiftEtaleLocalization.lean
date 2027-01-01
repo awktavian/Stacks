@@ -134,9 +134,9 @@ noncomputable def pushLiftSections (hT₂ : IsThickening C S hS T₂' GT₂)
     (U' : (SpacesEtale C S hS T₂')ᵒᵖ)
     (x : liftSections C S hS hT₂ hX₂ rT₂ q₂ a₂ U') :
     liftSections C S hS hT₂ hX₁ (h' ≫ rT₁) q₁ (a₂ ≫ f) U' :=
-  ⟨x.1 ≫ f',
+  ⟨x.val ≫ f',
     isLiftOver_comp_of_thickeningHom C S hS hT₂ hX₁ hX₂ h' f f' a₂ q₁ q₂ ε rT₁ rT₂ cX cB cr
-      (unop U') _ x.2⟩
+      (unop U') _ x.property⟩
 
 /-! ### Pulling a lift back along the left-hand square -/
 
@@ -158,28 +158,28 @@ theorem isLiftOver_precomp_of_thickeningHom (hT₁ : IsThickening C S hS T₁' G
     (ca : a₂ ≫ f = h ≫ a₁)
     (W₁ : SpacesEtale C S hS T₁') (W₂ : SpacesEtale C S hS T₂')
     (w : (SpacesEtale.toSpaces C S hS T₂').obj W₂ ⟶ (SpacesEtale.toSpaces C S hS T₁').obj W₁)
-    (cw : w ≫ W₁.1.hom = W₂.1.hom ≫ h')
+    (cw : w ≫ W₁.obj.hom = W₂.obj.hom ≫ h')
     (c' : (SpacesEtale.toSpaces C S hS T₁').obj W₁ ⟶ X₁')
     (hc' : IsLiftOver C S hS hT₁ hX₁ rT₁ q₁ a₁ W₁ c') :
     IsLiftOver C S hS hT₂ hX₁ (h' ≫ rT₁) q₁ (a₂ ≫ f) W₂ (w ≫ c') := by
   obtain ⟨h1, h2⟩ := hc'
   have sq₁ := (spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₁)).isPullback W₁
   have sq₂ := (spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₂)).isPullback W₂
-  have h1' : c' ≫ q₁ = W₁.1.hom ≫ rT₁ := h1
+  have h1' : c' ≫ q₁ = W₁.obj.hom ≫ rT₁ := h1
   have h2' :
       (spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₁)).projection.app W₁ ≫ c' =
-        ((spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₁)).functor.obj W₁).1.hom ≫
+        ((spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₁)).functor.obj W₁).obj.hom ≫
           a₁ ≫ IsThickening.inclusion C S hS hX₁ := h2
   refine ⟨?_, ?_⟩
-  · show (w ≫ c') ≫ q₁ = W₂.1.hom ≫ h' ≫ rT₁
+  · change (w ≫ c') ≫ q₁ = W₂.obj.hom ≫ h' ≫ rT₁
     rw [Category.assoc, h1', ← Category.assoc, cw, Category.assoc]
-  · show (spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₂)).projection.app W₂ ≫
+  · change (spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₂)).projection.app W₂ ≫
         (w ≫ c') =
-      ((spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₂)).functor.obj W₂).1.hom ≫
+      ((spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₂)).functor.obj W₂).obj.hom ≫
         (a₂ ≫ f) ≫ IsThickening.inclusion C S hS hX₁
     have hv : ((spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₂)).projection.app W₂ ≫
-          w) ≫ W₁.1.hom =
-        (((spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₂)).functor.obj W₂).1.hom ≫
+          w) ≫ W₁.obj.hom =
+        (((spacesBaseChange C S hS (IsThickening.inclusion C S hS hT₂)).functor.obj W₂).obj.hom ≫
           h) ≫ IsThickening.inclusion C S hS hT₁ := by
       rw [Category.assoc, cw, ← Category.assoc, sq₂.w, Category.assoc, cT, Category.assoc]
     have hfst := sq₁.lift_fst _ _ hv
@@ -203,20 +203,20 @@ noncomputable def pullLiftSections (hT₁ : IsThickening C S hS T₁' GT₁)
     (ca : a₂ ≫ f = h ≫ a₁)
     (W₁ : SpacesEtale C S hS T₁') (W₂ : SpacesEtale C S hS T₂')
     (w : (SpacesEtale.toSpaces C S hS T₂').obj W₂ ⟶ (SpacesEtale.toSpaces C S hS T₁').obj W₁)
-    (cw : w ≫ W₁.1.hom = W₂.1.hom ≫ h')
+    (cw : w ≫ W₁.obj.hom = W₂.obj.hom ≫ h')
     (x : liftSections C S hS hT₁ hX₁ rT₁ q₁ a₁ (op W₁)) :
     liftSections C S hS hT₂ hX₁ (h' ≫ rT₁) q₁ (a₂ ≫ f) (op W₂) :=
-  ⟨w ≫ x.1,
+  ⟨w ≫ x.val,
     isLiftOver_precomp_of_thickeningHom C S hS hT₁ hT₂ hX₁ hX₂ h h' f a₁ a₂ q₁ rT₁ cT ca
-      W₁ W₂ w cw _ x.2⟩
+      W₁ W₂ w cw _ x.property⟩
 
 /-- The identity of an algebraic space, as the structure morphism of the terminal object of its
 spaces-étale site, commutes with any morphism: the datum needed to read a morphism `h'` of
 algebraic spaces as a morphism of terminal objects over it. -/
 theorem comm_idObj_hom (h' : T₂' ⟶ T₁') :
-    h' ≫ (SpacesEtale.idObj C S hS T₁').1.hom =
-      (SpacesEtale.idObj C S hS T₂').1.hom ≫ h' := by
-  show h' ≫ 𝟙 T₁' = 𝟙 T₂' ≫ h'
+    h' ≫ (SpacesEtale.idObj C S hS T₁').obj.hom =
+      (SpacesEtale.idObj C S hS T₂').obj.hom ≫ h' := by
+  change h' ≫ 𝟙 T₁' = 𝟙 T₂' ≫ h'
   simp
 
 /-! ### The transported derivation datum -/
@@ -293,7 +293,7 @@ theorem vadd_pullLiftSections
     (act₃ : LiftDerivationAction C S hS hT₂ hX₁ (h' ≫ rT₁) q₁ (a₂ ≫ f) Θ₃)
     (W₁ : SpacesEtale C S hS T₁') (W₂ : SpacesEtale C S hS T₂')
     (w : (SpacesEtale.toSpaces C S hS T₂').obj W₂ ⟶ (SpacesEtale.toSpaces C S hS T₁').obj W₁)
-    (cw : w ≫ W₁.1.hom = W₂.1.hom ≫ h')
+    (cw : w ≫ W₁.obj.hom = W₂.obj.hom ≫ h')
     (ψ : Θ₁.obj (op W₁) ⟶ Θ₃.obj (op W₂))
     (hψ : ∀ x y : liftSections C S hS hT₁ hX₁ rT₁ q₁ a₁ (op W₁),
       act₃.diff (op W₂)

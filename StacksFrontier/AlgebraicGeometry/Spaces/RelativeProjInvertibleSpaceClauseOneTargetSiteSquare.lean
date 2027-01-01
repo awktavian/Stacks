@@ -177,9 +177,6 @@ theorem siteSquare_heq_ρ :
   modulePullbackRepresentedQuasicoherentIso_hom_heq_of_site s.shrink_site.symm s.shrink_base.symm
     HEq.rfl HEq.rfl HEq.rfl HEq.rfl
 
-set_option maxHeartbeats 0 in
--- Carrying the whole square at the chart data from `s.site` to `s.shrink.site` exceeds the
--- default heartbeat budget.
 /-- **The target square of clause (1) at a scheme point `w` of `U(ψ)`, from its reading over
 `s.site`**: the square `K ≫ Ψ ≫ T = w^*b` (the hypothesis `htgt` of
 `…InvertibleTwistingRestriction.clauseOnePoint_of_targetSquare'`, every functor and comparison

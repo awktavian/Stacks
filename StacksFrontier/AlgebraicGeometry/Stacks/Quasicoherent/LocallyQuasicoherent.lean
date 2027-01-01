@@ -78,9 +78,9 @@ fppf site of `U`. Both are the presheaf of global functions on the underlying sc
 theorem smallEtale_structureSheaf_obj_eq {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (x : 𝒳)
     (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology) :
-    (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj =
-      (smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).op ⋙
-        (baseRingStructureSheaf B (p.obj x).left.1 (p.obj x).left.2 τ hτ).obj :=
+    (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj =
+      (smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).op ⋙
+        (baseRingStructureSheaf B (p.obj x).left.obj (p.obj x).left.property τ hτ).obj :=
   rfl
 
 /-- The canonical identification of the structure sheaf of the small étale site of the scheme
@@ -92,12 +92,12 @@ of the schemes over `U`; the identification is the resulting composite. -/
 noncomputable def localStructurePresheafIso {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) (x : 𝒳)
     (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology) :
-    (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj ≅
+    (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj ≅
       restrictToSmallEtale B E h S hS p hp x (ringStructureSheafCore B S hS p hp τ hτ).obj := by
   letI _ := isEquivalence_overPost B S hS p hp x
   let b := Over.post (X := x) (p ⋙ Over.forget (B.obj hS))
-  let i := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)
-  let R := (baseRingStructureSheaf B (p.obj x).left.1 (p.obj x).left.2 τ hτ).obj
+  let i := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)
+  let R := (baseRingStructureSheaf B (p.obj x).left.obj (p.obj x).left.property τ hτ).obj
   have hlast : i.op ⋙ b.inv.op ⋙ b.op ⋙ R =
       restrictToSmallEtale B E h S hS p hp x (ringStructureSheafCore B S hS p hp τ hτ).obj :=
     congrArg (fun T => i.op ⋙ b.inv.op ⋙ T)
@@ -115,10 +115,10 @@ noncomputable def restrictModuleToSmallEtale {𝒳 : Type v} [Category.{w} 𝒳]
     (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology)
     (F : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj) :
     PresheafOfModules.{m}
-      (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj :=
+      (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj :=
   letI _ := isEquivalence_overPost B S hS p hp x
-  let q : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x) ⥤ 𝒳 :=
-    smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+  let q : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x) ⥤ 𝒳 :=
+    smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
       (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
   (PresheafOfModules.pushforward₀ q (ringStructureSheafCore B S hS p hp τ hτ).obj ⋙
     PresheafOfModules.restrictScalars
@@ -151,13 +151,13 @@ noncomputable abbrev IsLocallyQuasicoherent {𝒳 : Type v} [Category.{w} 𝒳]
   Presheaf.IsSheaf (associatedTopology B S hS p (etaleTopology B)) F.presheaf ∧
     ∀ x : 𝒳,
       ∃ hM : Presheaf.IsSheaf
-          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
           (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
             (etaleTopology_le_topology B) F).presheaf,
         (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
             (etaleTopology_le_topology B) F, hM⟩ :
           SheafOfModules
-            (SmallEtale.structureSheaf E (p.obj x).left.1
+            (SmallEtale.structureSheaf E (p.obj x).left.obj
               (contains_base B E h S hS p x))).IsQuasicoherentOnSite
 
 end AlgebraicGeometry.Stack

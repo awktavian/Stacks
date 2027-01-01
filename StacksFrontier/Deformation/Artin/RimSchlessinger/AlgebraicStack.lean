@@ -98,16 +98,16 @@ theorem nonempty_cocone_of_atlas_of_hasLiftsAlong
     {U : BigFppfOver B S hS} (P : Stack.schemeFibredCategory B S hS U ⟶ 𝒳)
     (hrep : Stack.IsRepresentableByAlgebraicSpaces B S hS P.hom)
     (hprop : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
       (_hyv : yv ⋙ 𝒳.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) (Stack.schemeFibredCategory B S hS U).val.p
           𝒳.val.p yv (CatFiberedInGroupoids.homFunctor P))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h))
     (Q : BaseSquare (BigFppfOver B S hS))
     [IsAffine ((BigFppfOver.toScheme B S hS).obj Q.U)]
@@ -193,16 +193,16 @@ theorem nonempty_cocone_of_atlas
     {U : BigFppfOver B S hS} (P : Stack.schemeFibredCategory B S hS U ⟶ 𝒳)
     (hrep : Stack.IsRepresentableByAlgebraicSpaces B S hS P.hom)
     (hprop : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
       (_hyv : yv ⋙ 𝒳.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) (Stack.schemeFibredCategory B S hS U).val.p
           𝒳.val.p yv (CatFiberedInGroupoids.homFunctor P))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h))
     (hFS : Stack.IsFormallySmoothOnObjects B S hS (Stack.schemeFibredCategory B S hS U) 𝒳 P)
     (Q : BaseSquare (BigFppfOver B S hS))
@@ -251,16 +251,16 @@ theorem satisfiesRSStar_of_atlas
     {U : BigFppfOver B S hS} (P : Stack.schemeFibredCategory B S hS U ⟶ 𝒳)
     (hrep : Stack.IsRepresentableByAlgebraicSpaces B S hS P.hom)
     (hprop : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
       (_hyv : yv ⋙ 𝒳.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) (Stack.schemeFibredCategory B S hS U).val.p
           𝒳.val.p yv (CatFiberedInGroupoids.homFunctor P))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h))
     (hFS : Stack.IsFormallySmoothOnObjects B S hS (Stack.schemeFibredCategory B S hS U) 𝒳 P) :
     SatisfiesRSStar B S hS 𝒳.val.p 𝒳.isFiberedInGroupoids := by

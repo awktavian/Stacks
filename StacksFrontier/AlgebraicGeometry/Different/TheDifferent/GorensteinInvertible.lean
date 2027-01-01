@@ -158,47 +158,50 @@ theorem isGorensteinRing_fibers_of_dualizingModule_invertible {A : Type u} {B : 
 private theorem chart_algebra_props {X Y : Scheme.{u}} (f : Y ⟶ X)
     [IsNoetherian X] [IsNoetherian Y] [LocallyOfFiniteType f] [LocallyQuasiFinite f]
     (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    IsNoetherianRing Γ(X, U.1) ∧ IsNoetherianRing Γ(Y, V.1) ∧
-      Algebra.FiniteType Γ(X, U.1) Γ(Y, V.1) ∧ Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+    (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    IsNoetherianRing Γ(X, U.val) ∧ IsNoetherianRing Γ(Y, V.val) ∧
+      Algebra.FiniteType Γ(X, U.val) Γ(Y, V.val) ∧ Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
   ⟨IsLocallyNoetherian.component_noetherian U, IsLocallyNoetherian.component_noetherian V,
-    f.finiteType_appLE U.2 V.2 hVU, LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU⟩
+    f.finiteType_appLE U.property V.property hVU,
+        LocallyQuasiFinite.quasiFinite_appLE U.property V.property hVU⟩
 
 section Schemes
 
 variable {X Y : Scheme.{u}} (f : Y ⟶ X)
   [IsNoetherian X] [IsNoetherian Y]
-  [LocallyOfFiniteType f] [QuasiCompact f] [LocallyQuasiFinite f]
+  [LocallyOfFiniteType f] [LocallyQuasiFinite f]
 
 /-- The fibre ring of a chart of `f` over a prime of the base is Gorenstein as soon as the
 scheme-theoretic fibre of `f` through that prime is a Gorenstein scheme. -/
 theorem isGorensteinRing_fiber_chart [Flat f]
     (hG : ∀ x : X, AlgebraicGeometry.IsGorenstein (f.fiber x))
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
-    (p : PrimeSpectrum Γ(X, U.1)) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    letI : IsNoetherianRing (p.asIdeal.Fiber Γ(Y, V.1)) := by
-      let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-      let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-      let : Algebra.FiniteType Γ(X, U.1) Γ(Y, V.1) := f.finiteType_appLE U.2 V.2 hVU
-      let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-        LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
+    (p : PrimeSpectrum Γ(X, U.val)) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    letI : IsNoetherianRing (p.asIdeal.Fiber Γ(Y, V.val)) := by
+      let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+      let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+      let : Algebra.FiniteType Γ(X, U.val) Γ(Y,
+          V.val) := f.finiteType_appLE U.property V.property hVU
+      let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+        LocallyQuasiFinite.quasiFinite_appLE U.property V.property hVU
       infer_instance
-    Dualizing.IsGorensteinRing (p.asIdeal.Fiber Γ(Y, V.1)) := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    Dualizing.IsGorensteinRing (p.asIdeal.Fiber Γ(Y, V.val)) := by
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   obtain ⟨_, _, _, _⟩ := chart_algebra_props f U V hVU
-  let : Algebra Γ(Y, V.1) (p.asIdeal.Fiber Γ(Y, V.1)) := Algebra.TensorProduct.rightAlgebra
-  let x := U.2.fromSpec p
+  let : Algebra Γ(Y, V.val) (p.asIdeal.Fiber Γ(Y, V.val)) := Algebra.TensorProduct.rightAlgebra
+  let x := U.property.fromSpec p
   let W : (f.fiber x).affineOpens :=
-    ⟨f.fiberι x ⁻¹ᵁ V.1, isAffineOpen_fiber_preimage f U V hVU x (U.2.range_fromSpec.le ⟨p, rfl⟩)⟩
+    ⟨f.fiberι x ⁻¹ᵁ V.val,
+        isAffineOpen_fiber_preimage f U V hVU x (U.property.range_fromSpec.le ⟨p, rfl⟩)⟩
   let : AlgebraicGeometry.IsGorenstein (f.fiber x) := hG x
-  let : IsNoetherianRing Γ(f.fiber x, W.1) := IsLocallyNoetherian.component_noetherian W
-  let : Algebra Γ(Y, V.1) Γ(f.fiber x, W.1) :=
-    ((f.fiberι x).appLE V.1 (f.fiberι x ⁻¹ᵁ V.1) le_rfl).hom.toAlgebra
+  let : IsNoetherianRing Γ(f.fiber x, W.val) := IsLocallyNoetherian.component_noetherian W
+  let : Algebra Γ(Y, V.val) Γ(f.fiber x, W.val) :=
+    ((f.fiberι x).appLE V.val (f.fiberι x ⁻¹ᵁ V.val) le_rfl).hom.toAlgebra
   exact Dualizing.isGorensteinRing_of_ringEquiv
     (algEquivFiberSections f U V hVU p).symm.toRingEquiv
-    (Stacks.Duality.isGorensteinRing_sections W.1 W.2)
+    (Stacks.Duality.isGorensteinRing_sections W.val W.property)
 
 /-- **[Stacks, Tag 0C16], (2) implies (3).** For a quasi-finite flat morphism of Noetherian
 schemes whose fibres are Gorenstein schemes, the relative dualizing module `ω_{Y/X}` is an
@@ -215,9 +218,9 @@ theorem isInvertible_of_isGorenstein_fiber [Flat f] (ω : RelativeDualizingModul
   refine (isInvertible_iff_exists_chart_dualizingModule_invertible ω).mpr fun y => ?_
   obtain ⟨U, V, hVU, hyV⟩ := exists_chart (f := f) y
   refine ⟨U, V, hVU, hyV, fun F => ?_⟩
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   obtain ⟨_, _, _, _⟩ := chart_algebra_props f U V hVU
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) := f.flat_appLE U.2 V.2 hVU
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) := f.flat_appLE U.property V.property hVU
   exact dualizingModule_invertible_of_isGorensteinRing_fibers F
     (isGorensteinRing_fiber_chart f hG U V hVU)
 
@@ -259,37 +262,38 @@ theorem isGorenstein_fiber_of_isInvertible [Flat f] (ω : RelativeDualizingModul
     ⟨isLocallyNoetherian_fiber_of_locallyOfFiniteType f x, fun z => ?_⟩
   have hz : f (f.fiberι x z) = x := (f.fiberHomeo x z).property
   obtain ⟨U, V, hVU, hyV⟩ := exists_chart (f := f) (f.fiberι x z)
-  have hxU : x ∈ U.1 := by
-    have h : f (f.fiberι x z) ∈ U.1 := hVU hyV
+  have hxU : x ∈ U.val := by
+    have h : f (f.fiberι x z) ∈ U.val := hVU hyV
     rwa [hz] at h
-  obtain ⟨p, rfl⟩ : ∃ p : PrimeSpectrum Γ(X, U.1), U.2.fromSpec p = x :=
-    ⟨_, U.2.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  obtain ⟨p, rfl⟩ : ∃ p : PrimeSpectrum Γ(X, U.val), U.property.fromSpec p = x :=
+    ⟨_, U.property.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   obtain ⟨_, _, _, _⟩ := chart_algebra_props f U V hVU
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) := f.flat_appLE U.2 V.2 hVU
-  let : Algebra Γ(Y, V.1) (p.asIdeal.Fiber Γ(Y, V.1)) := Algebra.TensorProduct.rightAlgebra
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) := f.flat_appLE U.property V.property hVU
+  let : Algebra Γ(Y, V.val) (p.asIdeal.Fiber Γ(Y, V.val)) := Algebra.TensorProduct.rightAlgebra
   obtain ⟨F⟩ := nonempty_relativeDualizingChartFactorization f U V hVU
   let := module_invertible_dualizingModule ω U V hVU F
   have hfib := isGorensteinRing_fibers_of_dualizingModule_invertible F p
-  let W : (f.fiber (U.2.fromSpec p)).affineOpens :=
-    ⟨f.fiberι (U.2.fromSpec p) ⁻¹ᵁ V.1,
-      isAffineOpen_fiber_preimage f U V hVU _ (U.2.range_fromSpec.le ⟨p, rfl⟩)⟩
-  let : IsLocallyNoetherian (f.fiber (U.2.fromSpec p)) :=
+  let W : (f.fiber (U.property.fromSpec p)).affineOpens :=
+    ⟨f.fiberι (U.property.fromSpec p) ⁻¹ᵁ V.val,
+      isAffineOpen_fiber_preimage f U V hVU _ (U.property.range_fromSpec.le ⟨p, rfl⟩)⟩
+  let : IsLocallyNoetherian (f.fiber (U.property.fromSpec p)) :=
     isLocallyNoetherian_fiber_of_locallyOfFiniteType f _
-  let : IsNoetherianRing Γ(f.fiber (U.2.fromSpec p), W.1) :=
+  let : IsNoetherianRing Γ(f.fiber (U.property.fromSpec p), W.val) :=
     IsLocallyNoetherian.component_noetherian W
-  let : Algebra Γ(Y, V.1) Γ(f.fiber (U.2.fromSpec p), W.1) :=
-    ((f.fiberι (U.2.fromSpec p)).appLE V.1 W.1 le_rfl).hom.toAlgebra
-  have hW : Dualizing.IsGorensteinRing Γ(f.fiber (U.2.fromSpec p), W.1) :=
+  let : Algebra Γ(Y, V.val) Γ(f.fiber (U.property.fromSpec p), W.val) :=
+    ((f.fiberι (U.property.fromSpec p)).appLE V.val W.val le_rfl).hom.toAlgebra
+  have hW : Dualizing.IsGorensteinRing Γ(f.fiber (U.property.fromSpec p), W.val) :=
     Dualizing.isGorensteinRing_of_ringEquiv (algEquivFiberSections f U V hVU p).toRingEquiv hfib
-  let z' : W.1 := ⟨z, hyV⟩
-  let q := (W.2.primeIdealOf z').asIdeal
-  let : Algebra Γ(f.fiber (U.2.fromSpec p), W.1) ((f.fiber (U.2.fromSpec p)).presheaf.stalk z) :=
-    (f.fiber (U.2.fromSpec p)).presheaf.algebra_section_stalk z'
-  let : IsLocalization.AtPrime ((f.fiber (U.2.fromSpec p)).presheaf.stalk z) q :=
-    W.2.isLocalization_stalk z'
+  let z' : W.val := ⟨z, hyV⟩
+  let q := (W.property.primeIdealOf z').asIdeal
+  let : Algebra Γ(f.fiber (U.property.fromSpec p),
+      W.val) ((f.fiber (U.property.fromSpec p)).presheaf.stalk z) :=
+    (f.fiber (U.property.fromSpec p)).presheaf.algebra_section_stalk z'
+  let : IsLocalization.AtPrime ((f.fiber (U.property.fromSpec p)).presheaf.stalk z) q :=
+    W.property.isLocalization_stalk z'
   exact (Stacks.Duality.isGorensteinLocalRing_ringEquiv_iff
-    (IsLocalization.algEquiv q.primeCompl ((f.fiber (U.2.fromSpec p)).presheaf.stalk z)
+    (IsLocalization.algEquiv q.primeCompl ((f.fiber (U.property.fromSpec p)).presheaf.stalk z)
       (Localization.AtPrime q)).toRingEquiv).mpr (hW q)
 
 /-- **[Stacks, Tag 0C16].** For a quasi-finite morphism `f : Y ⟶ X` of Noetherian schemes the
@@ -311,11 +315,11 @@ theorem isGorenstein_tfae :
       Flat f ∧ ∀ x : X, AlgebraicGeometry.IsGorenstein (f.fiber x),
       Flat f ∧ Stacks.SheafOfModules.IsInvertible Y.presheaf
         (structureSheafRing Y.toRingedSpace).property (relativeDualizingModuleData f).sheaf,
-      ∀ y : Y, ∃ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1), y ∈ V.1 ∧
-        letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-        Module.Flat Γ(X, U.1) Γ(Y, V.1) ∧
-          ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
-            Module.Invertible Γ(Y, V.1) (dualizingModule F)] := by
+      ∀ y : Y, ∃ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val), y ∈ V.val ∧
+        letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+        Module.Flat Γ(X, U.val) Γ(Y, V.val) ∧
+          ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
+            Module.Invertible Γ(Y, V.val) (dualizingModule F)] := by
   tfae_have 1 ↔ 2 := Scheme.Hom.isGorenstein_iff_flat_and_isGorenstein_fiber f _
   tfae_have 2 → 3 := fun ⟨hfl, hG⟩ =>
     ⟨hfl, let := hfl; isInvertible_of_isGorenstein_fiber f _ hG⟩
@@ -327,7 +331,7 @@ theorem isGorenstein_tfae :
     obtain ⟨U, V, hVU, hyV, hF⟩ :=
       (isInvertible_iff_exists_chart_dualizingModule_invertible
         (relativeDualizingModuleData f)).mp hinv y
-    exact ⟨U, V, hVU, hyV, f.flat_appLE U.2 V.2 hVU, hF⟩
+    exact ⟨U, V, hVU, hyV, f.flat_appLE U.property V.property hVU, hF⟩
   tfae_have 4 → 3 := by
     intro h
     refine ⟨(HasRingHomProperty.iff_exists_appLE (P := @Flat)
@@ -349,7 +353,7 @@ section Different
 
 variable {X Y : Scheme.{u}} (f : Y ⟶ X)
   [IsNoetherian X] [IsNoetherian Y]
-  [LocallyOfFiniteType f] [QuasiCompact f] [LocallyQuasiFinite f]
+  [LocallyOfFiniteType f] [LocallyQuasiFinite f]
   (hGor : Scheme.Hom.IsGorenstein f (isLocallyNoetherian_fiber_of_locallyOfFiniteType f))
 
 /-- **[Stacks, Tag 0C17 (1)].** The different of a quasi-finite Gorenstein morphism of Noetherian
@@ -361,7 +365,7 @@ theorem exists_affineOpens_different_isPrincipal_of_isGorenstein
     letI : Flat f := ((Scheme.Hom.isGorenstein_iff_flat_and_isGorenstein_fiber f _).mp hGor).1
     ∀ (τ : RelativeTraceSection ω) (y : Y),
       ∃ V : Y.affineOpens, y ∈ (V : Set Y) ∧
-        (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)).IsPrincipal := by
+        (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)).IsPrincipal := by
   obtain ⟨_, _⟩ := flat_and_isInvertible_of_isGorenstein f hGor ω
   exact fun τ y => exists_affineOpens_different_isPrincipal ω τ y
 
@@ -383,18 +387,19 @@ Noether different of `B` over `A`. -/
 @[stacks 0C17 "(3)"]
 theorem different_sections_eq_noetherDifferent_of_isGorenstein
     (ω : RelativeDualizingModuleData f) (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
     letI : Flat f := ((Scheme.Hom.isGorenstein_iff_flat_and_isGorenstein_fiber f _).mp hGor).1
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-    letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-    letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+    letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+    letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+          V.property hVU)
     ∀ τ : RelativeTraceSection ω,
-      (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
-        noetherDifferent Γ(X, U.1) Γ(Y, V.1) := by
+      (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
+        noetherDifferent Γ(X, U.val) Γ(Y, V.val) := by
   obtain ⟨_, _⟩ := flat_and_isInvertible_of_isGorenstein f hGor ω
   exact fun τ => different_sections_eq_noetherDifferent_of_isInvertible ω τ U V hVU
 
@@ -456,7 +461,7 @@ section BaseChangeGorenstein
 
 variable {X X' Y : Scheme.{u}} (f : Y ⟶ X) (g : X' ⟶ X)
   [IsNoetherian X] [IsNoetherian X'] [IsNoetherian Y]
-  [LocallyOfFiniteType f] [QuasiCompact f] [LocallyQuasiFinite f]
+  [LocallyOfFiniteType f] [LocallyQuasiFinite f]
   (hGor : Scheme.Hom.IsGorenstein f (isLocallyNoetherian_fiber_of_locallyOfFiniteType f))
 
 /-- **[Stacks, Tag 0C17 (4)].** Formation of the closed subscheme `R ⊆ Y` cut out by the

@@ -26,6 +26,11 @@ space represented by `T'`. If the Zariski cohomology `Hⁿ(T', 𝓜|_{T'})` of t
 * [Stacks Project, Tag 01XK](https://stacks.math.columbia.edu/tag/01XK)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -33,8 +38,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.C1764Prereq
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 open AlgebraicGeometry.Space
 

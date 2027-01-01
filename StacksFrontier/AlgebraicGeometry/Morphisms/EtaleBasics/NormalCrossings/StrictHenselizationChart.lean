@@ -91,7 +91,7 @@ private theorem map_stalk_comap_specMap_fromSpecStalk {Y : Scheme.{u}}
     (congrArg (Y.fromSpecStalk x).base.hom
       (AlgebraicGeometry.Spec_closedPoint (f := φ))).trans
       AlgebraicGeometry.Scheme.fromSpecStalk_closedPoint
-  have hgW : (Spec.map φ ≫ Y.fromSpecStalk x) (closedPoint (A : Type u)) ∈ W.1 := by
+  have hgW : (Spec.map φ ≫ Y.fromSpecStalk x) (closedPoint (A : Type u)) ∈ W.val := by
     rw [hgc]; exact hxW
   rw [AlgebraicGeometry.stalk_comap E (Spec.map φ ≫ Y.fromSpecStalk x)
       (closedPoint (A : Type u)),
@@ -100,7 +100,7 @@ private theorem map_stalk_comap_specMap_fromSpecStalk {Y : Scheme.{u}}
     Ideal.map_map, Ideal.map_map, Ideal.map_map]
   congr 1
   have hgerm := AlgebraicGeometry.Scheme.germ_stalkClosedPointTo_Spec_fromSpecStalk
-    (X := Y) (R := A) φ W.1 hgW
+    (X := Y) (R := A) φ W.val hgW
   rw [AlgebraicGeometry.Scheme.stalkClosedPointTo] at hgerm
   have hgerm' := congrArg CommRingCat.Hom.hom hgerm
   simp only [CommRingCat.hom_comp] at hgerm'
@@ -127,7 +127,7 @@ private theorem forall_normal_factorization_restrict {X U : Scheme.{u}}
   have hsupp : W.ι u ∈ (D.comap g).support := by
     rw [Scheme.IdealSheafData.comap_comp, Scheme.IdealSheafData.support_comap] at hu
     exact hu
-  obtain ⟨fs, hfsnor, hfs1, hfsgen⟩ := hfac (W.ι u) u.2 hsupp
+  obtain ⟨fs, hfsnor, hfs1, hfsgen⟩ := hfac (W.ι u) u.property hsupp
   have : IsIso (W.ι.stalkMap u) := inferInstance
   set e : (U.presheaf.stalk (W.ι u) : Type u) ≃+* (W.toScheme.presheaf.stalk u : Type u) :=
     (asIso (W.ι.stalkMap u)).commRingCatIsoToRingEquiv with he
@@ -253,7 +253,7 @@ public theorem exists_etale_chart_forall_normal_factorization
     AlgebraicGeometry.Etale.etale_comp (f := Spec.map φ) ι
   set qS : (Spec (CommRingCat.of B) : Scheme.{u}) := ⟨qi, hqip⟩ with hqS
   have hgq : gmor qS = p := by
-    show ι ((Spec.map φ) qS) = p
+    change ι ((Spec.map φ) qS) = p
     rw [show (Spec.map φ) qS = 𝔭 from PrimeSpectrum.ext hqover]
     exact hιp
   -- The ideal of the inverse image of `D` on the chart.
@@ -285,7 +285,7 @@ public theorem exists_etale_chart_forall_normal_factorization
       ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) qi :=
     StructureSheaf.IsLocalization.to_stalk (CommRingCat.of B) qS
   have hunits : ∀ t : qi.primeCompl, IsUnit ((h : B →+* Λ) (t : B)) := fun t =>
-    IsLocalRing.notMem_maximalIdeal.mp (fun hc => t.2 hc)
+    IsLocalRing.notMem_maximalIdeal.mp (fun hc => t.property hc)
   let algSΛ : Algebra ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) Λ :=
     (IsLocalization.lift (M := qi.primeCompl)
       (S := ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u)) hunits).toAlgebra
@@ -296,7 +296,7 @@ public theorem exists_etale_chart_forall_normal_factorization
     RingHom.ext fun x => IsLocalization.lift_eq hunits x
   have hlocSΛ : IsLocalHom
       (algebraMap ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) Λ) := by
-    refine ((IsLocalRing.local_hom_TFAE
+    refine ((IsLocalRing.local_hom_tfae
       (algebraMap ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) Λ)).out 3 1).mp ?_
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal qi
       ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u), Ideal.map_map, hcompBSΛ,
@@ -323,15 +323,15 @@ public theorem exists_etale_chart_forall_normal_factorization
     CommRingCat.ofHom (algebraMap (X.presheaf.stalk p : Type u) Λ) with hψ'
   have hring : (φ ≫ β) ≫ ψ = γ ≫ ψ' := by
     refine CommRingCat.hom_ext (RingHom.ext fun x => ?_)
-    show (algebraMap ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) Λ)
+    change (algebraMap ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) Λ)
         (β.hom ((algebraMap (R : Type u) B) x))
       = (algebraMap (X.presheaf.stalk p : Type u) Λ) (γ.hom x)
     rw [hγ]
-    show (algebraMap ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) Λ)
+    change (algebraMap ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) Λ)
         ((algebraMap B ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u))
           ((algebraMap (R : Type u) B) x)) = _
     rw [← RingHom.comp_apply, hcompBSΛ]
-    show h ((algebraMap (R : Type u) B) x) = _
+    change h ((algebraMap (R : Type u) B) x) = _
     rw [h.commutes x]
     exact IsScalarTower.algebraMap_apply (R : Type u) (X.presheaf.stalk p : Type u) Λ x
   have hglue : Spec.map ψ ≫ (Spec (CommRingCat.of B)).fromSpecStalk qS ≫ gmor
@@ -358,14 +358,14 @@ public theorem exists_etale_chart_forall_normal_factorization
       rw [← hcp2, hcomapeq, hcp1]
       exact hmapp
     exact h2
-  have hkey2 : (Ideal.span {algebraMap B
-      ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) ys.prod}).map
+  have hkey2 : (Ideal.span {(algebraMap B
+      ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) ys.prod)}).map
       (algebraMap ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) Λ)
       = Ideal.span {(hs.take s).prod} := by
     rw [Ideal.map_span, Set.image_singleton, ← RingHom.comp_apply, hcompBSΛ, hprodys]
   have hstalkq : AlgebraicGeometry.IdealSheafData.stalk (D.comap gmor) qS
-      = Ideal.span {algebraMap B
-        ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) ys.prod} :=
+      = Ideal.span {(algebraMap B
+        ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u) ys.prod)} :=
     Ideal.map_injective_of_faithfullyFlat
       (A := ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u)) (B := Λ)
       (by rw [hkey1, hkey2])
@@ -397,13 +397,13 @@ public theorem exists_etale_chart_forall_normal_factorization
           (Stacks.NormalCrossingsChart.quotPoint y q' hy').asIdeal) :=
     fun y hy => hshrink B hBet y qP (hyq y hy) (hregbranch y hy)
   choose tf htfq htf using hsh
-  set t₁ : B := (ys.attach.map (fun z => tf z.1 z.2)).prod with ht₁
+  set t₁ : B := (ys.attach.map (fun z => tf z.val z.property)).prod with ht₁
   have ht₁mem : t₁ ∈ qi.primeCompl := by
     rw [ht₁]
     refine Submonoid.list_prod_mem _ ?_
     intro x hx
     obtain ⟨z, -, rfl⟩ := List.mem_map.mp hx
-    exact htfq z.1 z.2
+    exact htfq z.val z.property
   have hJmap : J.map (algebraMap B ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u))
       = (Ideal.span {ys.prod}).map
         (algebraMap B ((Spec (CommRingCat.of B)).presheaf.stalk qS : Type u)) := by
@@ -437,8 +437,8 @@ public theorem exists_etale_chart_forall_normal_factorization
       ((Spec (CommRingCat.of B)).presheaf.stalk x : Type u)
       (⟨t₀, ht₀x⟩ : x.asIdeal.primeCompl)
   have hJx : AlgebraicGeometry.IdealSheafData.stalk (D.comap gmor) x
-      = Ideal.span {algebraMap B
-          ((Spec (CommRingCat.of B)).presheaf.stalk x : Type u) ys.prod} := by
+      = Ideal.span {(algebraMap B
+          ((Spec (CommRingCat.of B)).presheaf.stalk x : Type u) ys.prod)} := by
     have e1 : AlgebraicGeometry.IdealSheafData.stalk (D.comap gmor) x
         = J.map (algebraMap B ((Spec (CommRingCat.of B)).presheaf.stalk x : Type u)) :=
       hJstalk x

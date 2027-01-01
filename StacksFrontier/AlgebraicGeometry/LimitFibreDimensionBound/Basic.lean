@@ -94,8 +94,8 @@ public theorem topologicalKrullDimAt_le_of_isInducing {A B : Type*} [Topological
     [TopologicalSpace B] {e : A → B} (he : Topology.IsInducing e) (a : A) :
     topologicalKrullDimAt A a ≤ topologicalKrullDimAt B (e a) := by
   refine le_iInf fun V ↦ ?_
-  refine iInf_le_of_le ⟨e ⁻¹' V.1, V.2.1, V.2.2.preimage he.continuous⟩ ?_
-  exact (he.restrictPreimage V.1).topologicalKrullDim_le
+  refine iInf_le_of_le ⟨e ⁻¹' V.val, V.property.1, V.property.2.preimage he.continuous⟩ ?_
+  exact (he.restrictPreimage V.val).topologicalKrullDim_le
 
 /-! ### Fibre dimension along a closed immersion over a base -/
 
@@ -313,7 +313,7 @@ public theorem exists_forall_topologicalKrullDim_fiber_le_of_isLimit
   have hopen : ∀ i : I,
       IsOpen ((cX.π.app i ⁻¹ᵁ boundedFibreDimension X S f d i : (cX.pt).Opens) :
         Set ↥cX.pt) :=
-    fun i ↦ (cX.π.app i ⁻¹ᵁ boundedFibreDimension X S f d i).2
+    fun i ↦ (cX.π.app i ⁻¹ᵁ boundedFibreDimension X S f d i).is_open'
   have hcover : (Set.univ : Set ↥cX.pt) ⊆
       ⋃ i : I, ((cX.π.app i ⁻¹ᵁ boundedFibreDimension X S f d i : (cX.pt).Opens) :
         Set ↥cX.pt) := by

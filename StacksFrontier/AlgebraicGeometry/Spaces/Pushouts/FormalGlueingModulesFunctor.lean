@@ -268,7 +268,7 @@ abbrev moduleGlueingData :=
 /-- The triple attached to an arbitrary `𝒪_X`-module: its restriction to the open complement
 `U`, its pullback to `Y`, and the canonical comparison of the two on the overlap `V`. -/
 def glueingDiagram :
-    Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2 ⥤
+    Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property ⥤
       Comma (modulePullback B S hS D.overlapRestriction)
         (modulePullback B S hS D.openImmersionOver) :=
   Functor.toComma (modulePullback B S hS D.openImmersion)
@@ -276,31 +276,31 @@ def glueingDiagram :
 
 /-- The first entry of the triple attached to an `𝒪_X`-module is its restriction to `U`. -/
 @[simp]
-theorem glueingDiagram_obj_left (M : Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+theorem glueingDiagram_obj_left (M : Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     (D.glueingDiagram.obj M).left = (modulePullback B S hS D.openImmersion).obj M := rfl
 
 /-- The second entry of the triple attached to an `𝒪_X`-module is its pullback to `Y`. -/
 @[simp]
-theorem glueingDiagram_obj_right (M : Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+theorem glueingDiagram_obj_right (M : Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     (D.glueingDiagram.obj M).right = (modulePullback B S hS D.ambientMorphism).obj M := rfl
 
 /-- The structure arrow of the triple attached to an `𝒪_X`-module is the component at it of
 `overlapPullbackComparison`. -/
 @[simp]
-theorem glueingDiagram_obj_hom (M : Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+theorem glueingDiagram_obj_hom (M : Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     (D.glueingDiagram.obj M).hom = D.overlapPullbackComparison.hom.app M := rfl
 
 /-- The first component of the map of triples induced by a module map is its restriction to
 `U`. -/
 @[simp]
-theorem glueingDiagram_map_left {M N : Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2}
+theorem glueingDiagram_map_left {M N : Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property}
     (a : M ⟶ N) :
     (D.glueingDiagram.map a).left = (modulePullback B S hS D.openImmersion).map a := rfl
 
 /-- The second component of the map of triples induced by a module map is its pullback to
 `Y`. -/
 @[simp]
-theorem glueingDiagram_map_right {M N : Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2}
+theorem glueingDiagram_map_right {M N : Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property}
     (a : M ⟶ N) :
     (D.glueingDiagram.map a).right = (modulePullback B S hS D.ambientMorphism).map a := rfl
 
@@ -308,15 +308,18 @@ theorem glueingDiagram_map_right {M N : Modules.{u, u} B S hS D.spaceX.1 D.space
 
 /-- The structure arrow of the triple attached to an `𝒪_X`-module is the canonical comparison on
 the overlap, and is therefore an isomorphism. -/
-instance isIso_glueingDiagram_obj_hom
-    (M : Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+theorem isIso_glueingDiagram_obj_hom
+    (M : Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     IsIso (D.glueingDiagram.obj M).hom :=
   Functor.isIso_toComma_obj_hom _ _ D.overlapPullbackComparison M
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FormalGlueingSituation.isIso_glueingDiagram_obj_hom
+
 /-- The inclusion of the quasi-coherent `𝒪_X`-modules into all `𝒪_X`-modules. -/
 def ambientInclusion :
-    QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2 ⥤
-      Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2 :=
+    QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property ⥤
+      Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property :=
   ObjectProperty.ι _
 
 /-- The overlap comparison, read on the quasi-coherent `𝒪_X`-modules. -/
@@ -330,7 +333,7 @@ def quasicoherentOverlapComparison :
 /-- The triple attached to a quasi-coherent `𝒪_X`-module, as an object of the comma category of
 the two pullbacks to the overlap. -/
 def quasicoherentGlueingDiagram :
-    QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2 ⥤
+    QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property ⥤
       Comma (modulePullback B S hS D.overlapRestriction)
         (modulePullback B S hS D.openImmersionOver) :=
   Functor.toComma (D.ambientInclusion ⋙ modulePullback B S hS D.openImmersion)
@@ -339,16 +342,19 @@ def quasicoherentGlueingDiagram :
 
 /-- The structure arrow of the triple attached to a quasi-coherent `𝒪_X`-module is an
 isomorphism. -/
-instance isIso_quasicoherentGlueingDiagram_obj_hom
-    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+theorem isIso_quasicoherentGlueingDiagram_obj_hom
+    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     IsIso (D.quasicoherentGlueingDiagram.obj M).hom :=
   Functor.isIso_toComma_obj_hom _ _ D.quasicoherentOverlapComparison M
+
+attribute [local instance]
+  AlgebraicGeometry.Space.FormalGlueingSituation.isIso_quasicoherentGlueingDiagram_obj_hom
 
 /-- **Stacks 03GA for `j`.**  The restriction to the open complement `U` of a quasi-coherent
 `𝒪_X`-module is quasi-coherent, granted the inverse-image factor of Stacks 03DO for `j`. -/
 theorem isQuasicoherentOnSite_quasicoherentGlueingDiagram_obj_left
     (hj : HasLocalInverseImagePresentations B S hS D.openImmersion)
-    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     (D.quasicoherentGlueingDiagram.obj M).left.IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePullback B S hS D.openImmersion hj M.obj M.property
 
@@ -356,7 +362,7 @@ theorem isQuasicoherentOnSite_quasicoherentGlueingDiagram_obj_left
 quasi-coherent, granted the inverse-image factor of Stacks 03DO for `f`. -/
 theorem isQuasicoherentOnSite_quasicoherentGlueingDiagram_obj_right
     (hf : HasLocalInverseImagePresentations B S hS D.ambientMorphism)
-    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     (D.quasicoherentGlueingDiagram.obj M).right.IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePullback B S hS D.ambientMorphism hf M.obj M.property
 
@@ -368,7 +374,7 @@ The two hypotheses are the inverse-image factor of Stacks 03DO for `j` and for `
 Stacks 03GA is available in this development; see the implementation notes. -/
 def glueingModules (hj : HasLocalInverseImagePresentations B S hS D.openImmersion)
     (hf : HasLocalInverseImagePresentations B S hS D.ambientMorphism) :
-    QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2 ⥤ D.moduleGlueingData :=
+    QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property ⥤ D.moduleGlueingData :=
   ObjectProperty.lift _ D.quasicoherentGlueingDiagram fun M ↦
     ⟨D.isIso_quasicoherentGlueingDiagram_obj_hom M,
       D.isQuasicoherentOnSite_quasicoherentGlueingDiagram_obj_left hj M,
@@ -381,14 +387,14 @@ variable (hj : HasLocalInverseImagePresentations B S hS D.openImmersion)
 image under `quasicoherentGlueingDiagram`. -/
 @[simp]
 theorem glueingModules_obj_obj
-    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     ((D.glueingModules hj hf).obj M).obj = D.quasicoherentGlueingDiagram.obj M := rfl
 
 /-- The underlying map of triples of the image of a module map under `glueingModules` is its
 image under `quasicoherentGlueingDiagram`. -/
 @[simp]
 theorem glueingModules_map_hom
-    {M N : QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2} (a : M ⟶ N) :
+    {M N : QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property} (a : M ⟶ N) :
     InducedCategory.Hom.hom ((D.glueingModules hj hf).map a) =
       D.quasicoherentGlueingDiagram.map a :=
   rfl

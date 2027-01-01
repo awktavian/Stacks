@@ -108,12 +108,12 @@ theorem app_d_of_closed {φ : HomogeneousMap M N 0} (hφ : homD φ = 0) {x : C.O
 terms of the two complexes. -/
 def cochainMapComponent (φ : HomogeneousMap M N 0) (X : C.Obj) (i : ℤ) :
     (M.cochainComplex X).X i ⟶ (N.cochainComplex X).X i :=
-  ModuleCat.ofHom (φ.1 ⟨X, i, i, add_zero i⟩)
+  ModuleCat.ofHom (φ.val ⟨X, i, i, add_zero i⟩)
 
 /-- The underlying linear map of `cochainMapComponent φ X i` is the component of `φ` at
 `(X, i, i)`. -/
 @[simp] theorem hom_cochainMapComponent (φ : HomogeneousMap M N 0) (X : C.Obj) (i : ℤ) :
-    (cochainMapComponent φ X i).hom = φ.1 ⟨X, i, i, add_zero i⟩ := rfl
+    (cochainMapComponent φ X i).hom = φ.val ⟨X, i, i, add_zero i⟩ := rfl
 
 /-- `cochainMapComponent φ X i` sends `a` to `app φ (add_zero i) a`. -/
 theorem cochainMapComponent_apply (φ : HomogeneousMap M N 0) (X : C.Obj) (i : ℤ)
@@ -124,16 +124,16 @@ morphism of `Comp(Mod^dg(C))` is a closed degree-zero homogeneous morphism, and 
 commutation with the differentials. -/
 def cochainMap (φ : (rightModuleCategory.{w} C).Cocycle M N) (X : C.Obj) :
     M.cochainComplex X ⟶ N.cochainComplex X where
-  f i := cochainMapComponent φ.1 X i
+  f i := cochainMapComponent φ.val X i
   comm' i j hij := by
     obtain rfl : i + 1 = j := hij
     ext a
     simp only [cochainComplex_d _ X (rfl : i + 1 = i + 1)]
-    exact app_d_of_closed φ.2 (rfl : i + 1 = i + 1) a
+    exact app_d_of_closed φ.property (rfl : i + 1 = i + 1) a
 
 /-- The degree-`i` component of `cochainMap φ X` is `cochainMapComponent φ.1 X i`. -/
 @[simp] theorem cochainMap_f (φ : (rightModuleCategory.{w} C).Cocycle M N) (X : C.Obj) (i : ℤ) :
-    (cochainMap φ X).f i = cochainMapComponent φ.1 X i := rfl
+    (cochainMap φ X).f i = cochainMapComponent φ.val X i := rfl
 
 /-! ### Functoriality on the category of complexes -/
 
@@ -149,7 +149,7 @@ def cochainComplexFunctor (X : C.Obj) :
     exact objCast_rfl (M := M) X a
   map_comp {M N P} φ ψ := by
     ext i a
-    exact app_homComp_zero ψ.1 φ.1 (by omega) i (add_zero i) a
+    exact app_homComp_zero ψ.val φ.val (by omega) i (add_zero i) a
 
 /-- `cochainComplexFunctor X` sends a module `M` to the complex `M.cochainComplex X`. -/
 @[simp] theorem cochainComplexFunctor_obj (X : C.Obj) (M : (rightModuleCategory.{w} C).Comp) :
@@ -165,12 +165,12 @@ def cochainComplexFunctor (X : C.Obj) :
 morphism: its value when `j + 1 = i`, and zero otherwise. -/
 def cochainHomotopyHom (h : HomogeneousMap M N (-1)) (X : C.Obj) (i j : ℤ) :
     (M.cochainComplex X).X i ⟶ (N.cochainComplex X).X j :=
-  if e : j + 1 = i then ModuleCat.ofHom (h.1 ⟨X, i, j, by omega⟩) else 0
+  if e : j + 1 = i then ModuleCat.ofHom (h.val ⟨X, i, j, by omega⟩) else 0
 
 /-- When `j + 1 = i`, the component `cochainHomotopyHom h X i j` is the component of `h` at
 `(X, i, j)`. -/
 theorem cochainHomotopyHom_pos (h : HomogeneousMap M N (-1)) (X : C.Obj) {i j : ℤ}
-    (e : j + 1 = i) : cochainHomotopyHom h X i j = ModuleCat.ofHom (h.1 ⟨X, i, j, by omega⟩) :=
+    (e : j + 1 = i) : cochainHomotopyHom h X i j = ModuleCat.ofHom (h.val ⟨X, i, j, by omega⟩) :=
   dite_eq_left e
 
 /-- **A degree `-1` homogeneous morphism is a homotopy.** If the difference of two closed
@@ -178,21 +178,21 @@ degree-zero morphisms is the coboundary of `h`, then `h`, read at `X`, is a homo
 their maps of complexes: the graded commutator in degree `-1` is `d_N ∘ h + h ∘ d_M`, which is
 `Homotopy.comm`. -/
 def cochainHomotopy {φ ψ : (rightModuleCategory.{w} C).Cocycle M N} (h : HomogeneousMap M N (-1))
-    (hh : φ.1 - ψ.1 = (rightModuleCategory.{w} C).d' (show (-1 : ℤ) + 1 = 0 by omega) h)
+    (hh : φ.val - ψ.val = (rightModuleCategory.{w} C).d' (show (-1 : ℤ) + 1 = 0 by omega) h)
     (X : C.Obj) : Homotopy (cochainMap φ X) (cochainMap ψ X) where
   hom := cochainHomotopyHom h X
   zero i j hij := dite_eq_right hij
   comm i := by
     have hsign : (-1 : R) ^ ((-1 : ℤ)).natAbs = -1 := by norm_num
-    have key : ∀ a : M.obj X i, app φ.1 (add_zero i) a =
+    have key : ∀ a : M.obj X i, app φ.val (add_zero i) a =
         app h (show i + 1 + -1 = i by omega) (M.d rfl a) +
           N.d (show i - 1 + 1 = i by omega) (app h (show i + -1 = i - 1 by omega) a) +
-            app ψ.1 (add_zero i) a := by
+            app ψ.val (add_zero i) a := by
       intro a
       have h1 := congrArg
         (fun χ : (rightModuleCategory.{w} C).Hom M N 0 => app χ (add_zero i) a) hh
       rw [app_dPrime (show (-1 : ℤ) + 1 = 0 by omega) h (add_zero i) a, app_homD] at h1
-      have h2 : app φ.1 (add_zero i) a - app ψ.1 (add_zero i) a =
+      have h2 : app φ.val (add_zero i) a - app ψ.val (add_zero i) a =
           N.d (show i + -1 + 1 = i by omega) (app h rfl a) -
             (-1 : R) ^ ((-1 : ℤ)).natAbs •
               app h (show i + 1 + -1 = i by omega) (M.d rfl a) := h1

@@ -168,14 +168,14 @@ theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_finitePresentatio
         IsAlgebraicSpace B _ hZ X' ∧ IsClosedImmersion B _ hZ i ∧
           IsFinitePresentation B _ hZ f' ∧ i ≫ f' = f)
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
-    ∃ V : Subfunctor Y.1, IsOpenSubspace B S hS V ∧
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
+    ∃ V : Subfunctor Y.obj, IsOpenSubspace B S hS V ∧
       ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
         IsPullback p f' f g →
-          ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+          ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
             IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L)) :=
   exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_closedSubspaceLimits hZ h0872
     (exists_isLimit_closedSubspaces_of_isClosedImmersion B _ hZ B.contains_terminal)
@@ -235,14 +235,14 @@ on `X'/Y'` (Stacks 0D31). -/
 @[stacks 0D3D]
 theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_isProper
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
-    ∃ V : Subfunctor Y.1, IsOpenSubspace B S hS V ∧
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
+    ∃ V : Subfunctor Y.obj, IsOpenSubspace B S hS V ∧
       ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
         IsPullback p f' f g →
-          ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+          ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
             IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L)) :=
   exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_finitePresentationEmbedding
     B.contains_terminal

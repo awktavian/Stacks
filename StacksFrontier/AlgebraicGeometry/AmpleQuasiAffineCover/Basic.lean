@@ -99,7 +99,7 @@ theorem exists_affine_basicOpen_mem_of_isQuasiAffine {X : Scheme.{u}} {U : X.Ope
     (AlgebraicGeometry.Scheme.IsQuasiAffine.isBasis_basicOpen
       U.toScheme).exists_subset_of_mem_open (Set.mem_univ (⟨x, hx⟩ : U.toScheme)) isOpen_univ
   have hinv : U.topIso.inv (U.topIso.hom r) = r := by
-    show (U.topIso.hom ≫ U.topIso.inv) r = r
+    change (U.topIso.hom ≫ U.topIso.inv) r = r
     rw [Iso.hom_inv_id]
     rfl
   refine ⟨U.topIso.hom r, ?_⟩
@@ -169,11 +169,11 @@ theorem isAmple_of_forall_exists_isQuasiAffine_nvOpen [CompactSpace X] [QuasiSep
     fun x _ => Set.mem_iUnion.mpr ⟨x, by simpa [← coe_nvOpen] using hmem x⟩
   obtain ⟨N, c, hN, hc⟩ :=
     Stacks.FinGenFromCover.exists_common_degree_family L (ι := {y : X // y ∈ F})
-      (fun i => d i.1) (fun i => hd i.1) fun i => b i.1
+      (fun i => d i.val) (fun i => hd i.val) fun i => b i.val
   set V : {y : X // y ∈ F} → X.Opens := fun i => nvOpen L (c i) with hVdef
-  have hVeq : ∀ i, V i = nvOpen L (b i.1) := fun i =>
+  have hVeq : ∀ i, V i = nvOpen L (b i.val) := fun i =>
     TopologicalSpace.Opens.ext (by rw [hVdef]; simp only [coe_nvOpen]; exact hc i)
-  have hVqa : ∀ i, (V i).toScheme.IsQuasiAffine := fun i => (hVeq i) ▸ hqa i.1
+  have hVqa : ∀ i, (V i).toScheme.IsQuasiAffine := fun i => (hVeq i) ▸ hqa i.val
   have hVcpt : ∀ i, IsCompact ((V i : X.Opens) : Set X) := fun i => by
     have hq := hVqa i
     rw [isCompact_iff_compactSpace]

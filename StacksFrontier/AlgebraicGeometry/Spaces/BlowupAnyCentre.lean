@@ -80,7 +80,7 @@ chosen presentation of `X`; the three size conditions of that construction hold 
 centre by `AlgebraicGeometry.Space.contains_relativeProj_reesChartSituation` and its two
 companions, and being the blowup is Stacks 085U,
 `AlgebraicGeometry.Space.isBlowupAlong_blowUpAlongHom'`. -/
-theorem exists_isBlowupAlong (Z : ClosedSubspaces B S hS X.1) :
+theorem exists_isBlowupAlong (Z : ClosedSubspaces B S hS X.obj) :
     ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X), IsBlowupAlong B S hS Z b := by
   let : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
     AlgebraicGeometry.hasSheafify_bigFppfOver B S hS
@@ -103,8 +103,8 @@ an effective Cartier divisor.  The proof is
 `AlgebraicGeometry.Space.isPullbackDefined_of_isBlowupAlong`, which compares `b` with the
 blowup constructed in Stacks 085Q; the construction data it asks for is supplied for every
 centre as in `AlgebraicGeometry.Space.exists_isBlowupAlong`. -/
-theorem isPullbackDefined_of_isEffectiveCartierDivisor {Z : ClosedSubspaces B S hS X.1}
-    {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) (D : ClosedSubspaces B S hS X.1)
+theorem isPullbackDefined_of_isEffectiveCartierDivisor {Z : ClosedSubspaces B S hS X.obj}
+    {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) (D : ClosedSubspaces B S hS X.obj)
     (hD : IsEffectiveCartierDivisor B S hS X D) :
     IsPullbackDefined B S hS b D := by
   let : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
@@ -130,7 +130,7 @@ source's: finality of `b' ≫ b` comes from finality of `b` and of `b'`
 `Z + Y` along `b' ≫ b` is the sum of the effective Cartier divisor `b'⁻¹(b⁻¹Y)` and of the
 pullback along `b'` of the effective Cartier divisor `b⁻¹Z`, which is defined by Stacks 085X,
 `AlgebraicGeometry.Space.IsBlowupAlong.isPullbackDefined_of_isEffectiveCartierDivisor`. -/
-theorem comp_sumClosedSubspaces {Z Y : ClosedSubspaces B S hS X.1} {b : X' ⟶ X}
+theorem comp_sumClosedSubspaces {Z Y : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X}
     (hb : IsBlowupAlong B S hS Z b) {b' : X'' ⟶ X'}
     (hb' : IsBlowupAlong B S hS (preimageClosedSubspace b Y) b') :
     IsBlowupAlong B S hS (sumClosedSubspaces B S hS X Z Y) (b' ≫ b) :=
@@ -142,7 +142,7 @@ theorem comp_sumClosedSubspaces {Z Y : ClosedSubspaces B S hS X.1} {b : X' ⟶ X
 `AlgebraicGeometry.Space.IsBlowupAlong.comp_sumClosedSubspaces`, every blowup `c : W ⟶ X` of `X`
 in `Z + Y` is isomorphic to `X''` over `X`, compatibly with `c` and with `b' ≫ b`.  The
 isomorphism is unique, both being final objects of the category of Stacks 085U. -/
-theorem exists_iso_comp_sumClosedSubspaces {Z Y : ClosedSubspaces B S hS X.1} {b : X' ⟶ X}
+theorem exists_iso_comp_sumClosedSubspaces {Z Y : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X}
     (hb : IsBlowupAlong B S hS Z b) {b' : X'' ⟶ X'}
     (hb' : IsBlowupAlong B S hS (preimageClosedSubspace b Y) b')
     {W : AlgebraicSpaces B S hS} {c : W ⟶ X}

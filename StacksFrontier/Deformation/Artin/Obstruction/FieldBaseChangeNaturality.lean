@@ -72,17 +72,17 @@ public theorem exists_isStronglyCartesian_squareLiftClassesEquiv_comm
     {W' Z' : C} (β' : U ⟶ W') (γ' : V ⟶ Z') (δ' : W' ⟶ Z') (hc' : α ≫ γ' = β' ≫ δ')
     (hE' : (fiberSquareComparison q c α β' γ' δ' hc').IsEquivalence)
     (m : Z' ⟶ Z) (m' : W' ⟶ W) (hm' : β' ≫ m' = β) (hsq : δ' ≫ m = m' ≫ δ)
-    (y : q.Fiber V) (a₀ : (Under.post q).Fiber (Under.mk (eqToHom y.2 ≫ γ)))
-    (b₀ : (Under.post q).Fiber (Under.mk (eqToHom y.2 ≫ γ')))
-    (χ : b₀.1.right ⟶ a₀.1.right) (hχ : q.IsStronglyCartesian m χ)
-    (hχfac : b₀.1.hom ≫ χ = a₀.1.hom) :
-    ∃ (a₁ : (Under.post q).Fiber (Under.mk (eqToHom ((c.pullbackFunctor α).obj y).2 ≫ β)))
-      (b₁ : (Under.post q).Fiber (Under.mk (eqToHom ((c.pullbackFunctor α).obj y).2 ≫ β')))
-      (χ' : b₁.1.right ⟶ a₁.1.right),
+    (y : q.Fiber V) (a₀ : (Under.post q).Fiber (Under.mk (eqToHom y.property ≫ γ)))
+    (b₀ : (Under.post q).Fiber (Under.mk (eqToHom y.property ≫ γ')))
+    (χ : b₀.val.right ⟶ a₀.val.right) (hχ : q.IsStronglyCartesian m χ)
+    (hχfac : b₀.val.hom ≫ χ = a₀.val.hom) :
+    ∃ (a₁ : (Under.post q).Fiber (Under.mk (eqToHom ((c.pullbackFunctor α).obj y).property ≫ β)))
+      (b₁ : (Under.post q).Fiber (Under.mk (eqToHom ((c.pullbackFunctor α).obj y).property ≫ β')))
+      (χ' : b₁.val.right ⟶ a₁.val.right),
       squareLiftClassesEquiv q c α β γ δ hc hq hE y (Quotient.mk _ a₀) = Quotient.mk _ a₁ ∧
       squareLiftClassesEquiv q c α β' γ' δ' hc' hq hE' y (Quotient.mk _ b₀) =
         Quotient.mk _ b₁ ∧
-      q.IsStronglyCartesian m' χ' ∧ b₁.1.hom ≫ χ' = a₁.1.hom := by
+      q.IsStronglyCartesian m' χ' ∧ b₁.val.hom ≫ χ' = a₁.val.hom := by
   obtain ⟨a₁, ρa, ha₁, hρa, hρafac⟩ :=
     exists_isStronglyCartesian_squareLiftClassesEquiv_apply q c hq α β γ δ hc hE y a₀
   obtain ⟨b₁, ρb, hb₁, hρb, hρbfac⟩ :=
@@ -91,16 +91,16 @@ public theorem exists_isStronglyCartesian_squareLiftClassesEquiv_comm
     rw [← hsq]
     infer_instance
   obtain ⟨χ', hχ'H, hχ'fac⟩ :
-      ∃ χ' : b₁.1.right ⟶ a₁.1.right, q.IsHomLift m' χ' ∧ χ' ≫ ρa = ρb ≫ χ :=
+      ∃ χ' : b₁.val.right ⟶ a₁.val.right, q.IsHomLift m' χ' ∧ χ' ≫ ρa = ρb ≫ χ :=
     ⟨IsStronglyCartesian.map q δ ρa (rfl : m' ≫ δ = m' ≫ δ) (ρb ≫ χ),
       IsStronglyCartesian.map_isHomLift q δ ρa (rfl : m' ≫ δ = m' ≫ δ) (ρb ≫ χ),
       IsStronglyCartesian.fac q δ ρa (rfl : m' ≫ δ = m' ≫ δ) (ρb ≫ χ)⟩
-  have ha₁H : q.IsHomLift β a₁.1.hom :=
+  have ha₁H : q.IsHomLift β a₁.val.hom :=
     isHomLift_fiberUnder_hom q β ((c.pullbackFunctor α).obj y) a₁
-  have hb₁H : q.IsHomLift β' b₁.1.hom :=
+  have hb₁H : q.IsHomLift β' b₁.val.hom :=
     isHomLift_fiberUnder_hom q β' ((c.pullbackFunctor α).obj y) b₁
-  have hlhsH₀ : q.IsHomLift (β' ≫ m') (b₁.1.hom ≫ χ') := inferInstance
-  have hlhsH : q.IsHomLift β (b₁.1.hom ≫ χ') := hm' ▸ hlhsH₀
+  have hlhsH₀ : q.IsHomLift (β' ≫ m') (b₁.val.hom ≫ χ') := inferInstance
+  have hlhsH : q.IsHomLift β (b₁.val.hom ≫ χ') := hm' ▸ hlhsH₀
   refine ⟨a₁, b₁, χ', ha₁, hb₁, hq.isStronglyCartesian_homLift m' χ', ?_⟩
   refine IsStronglyCartesian.ext q δ ρa β ?_
   refine (Category.assoc _ _ _).trans ?_
@@ -192,9 +192,9 @@ public theorem isPullbackOfSquareZeroLift_baseChangeLiftClassesEquiv
     letI : p.IsFibered := hp.isFibered
     IsPullbackOfSquareZeroLift A' B S hS toS' hA' p
       (((Functor.chosenPullbacks p).pullbackFunctor
-        (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).1
+        (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).val
       (((Functor.chosenPullbacks p).pullbackFunctor
-        (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).2 φ'
+        (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).property φ'
       (baseChangeLiftClassesEquiv f B S hS toS toS' hA hA' hf M N ψ hψ p hp hRS hbij x hx a)
       (baseChangeLiftClassesEquiv f B S hS toS toS' hA hA' hf M' N' ψ' hψ' p hp hRS hbij' x hx
         b) := by

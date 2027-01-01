@@ -24,6 +24,16 @@ object `M` of `D(O_X)`. This file records that `M`, with its summandwise identif
 * `AlgebraicGeometry.RingedSite.CoveringGlueing.exists_summandIdentification`: the object `M`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteColimits
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.RingedSite.CoveringGlueing.overRingedSite_hasPullbacks
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.hasLeftDerivedFunctor_transition
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry

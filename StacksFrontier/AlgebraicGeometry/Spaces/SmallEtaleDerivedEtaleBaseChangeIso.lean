@@ -25,6 +25,11 @@ right derived functors of the direct image) specialised to `spaceDerivedPushforw
 * [Stacks Project, Tag 08GE](https://stacks.math.columbia.edu/tag/08GE)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_spaceDerivedPushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -32,8 +37,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

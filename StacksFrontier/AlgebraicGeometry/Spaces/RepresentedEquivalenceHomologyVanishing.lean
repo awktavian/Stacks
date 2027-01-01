@@ -21,6 +21,10 @@ Let `U` be an object of the big fppf site over `S` with underlying scheme `X_0`,
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -31,9 +35,6 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 

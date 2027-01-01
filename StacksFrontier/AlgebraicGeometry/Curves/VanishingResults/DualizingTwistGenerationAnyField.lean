@@ -93,7 +93,7 @@ This is the source's reduction to the algebraically closed case by base change t
 part (2) of [Stacks, Tag 0E32] proved as `dualizingSheafPullbackIso`. `hFft` is the coherence of
 `ω_X`. -/
 theorem nonempty_generatingSections_dualizing_tensorSheaf_anyField
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hFft : ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ (S.X.presheaf) (forget₂ CommRingCat RingCat)
@@ -105,7 +105,7 @@ theorem nonempty_generatingSections_dualizing_tensorSheaf_anyField
         (S.X.ringCatSheaf.property)⟩).obj
       ((Stacks.Duality.dualizingSheafOverField S.f))).obj (L))).GeneratingSections := by
   let : SheafOfModules.IsInvertible S.algebraicClosure.X.presheaf
-      S.algebraicClosure.X.ringCatSheaf.2
+      S.algebraicClosure.X.ringCatSheaf.property
       ((Scheme.Modules.pullback S.algebraicClosureProj).obj L) :=
     S.isInvertible_pullback_baseChangeProj (AlgebraicClosure S.k) L
   let e := S.dualizingSheafPullbackIso (AlgebraicClosure S.k)

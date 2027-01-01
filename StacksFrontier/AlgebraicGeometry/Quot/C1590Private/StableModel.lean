@@ -60,11 +60,13 @@ which is unconditionally stable under base change.
 * [Stacks Project, Tag 0E7Q](https://stacks.math.columbia.edu/tag/0E7Q)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -77,8 +79,8 @@ variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 /-- `R¹a_*𝒪_A` for a morphism `a : A ⟶ D` of algebraic spaces, as a module on the small étale site
 of `D`. -/
 noncomputable def firstDirectImage {A D : AlgebraicSpaces B integerBase hZ} (a : A ⟶ D) :
-    Space.Modules.{u, u} B integerBase hZ D.1 D.2 :=
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ A.1 A.2
+    Space.Modules.{u, u} B integerBase hZ D.obj D.property :=
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ A.obj A.property
   ((Space.modulePushforward B integerBase hZ a).rightDerived 1).obj
     (Space.structureSheafModule B integerBase hZ A)
 

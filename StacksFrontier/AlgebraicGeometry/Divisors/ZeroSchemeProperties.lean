@@ -52,9 +52,9 @@ section. -/
 theorem zeroScheme_ideal_of_trivialization (X : Scheme.{u}) (L : X.Modules)
     [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) (U : X.affineOpens)
-    (e : Γ(L, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)) (a : Γ(X, U.1))
+    (e : Γ(L, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val)) (a : Γ(X, U.val))
     (he : e (L.presheaf.map (homOfLE le_top).op s) = a) :
-    (zeroScheme X L s).ideal U = Ideal.span ({a} : Set Γ(X, U.1)) := by
+    (zeroScheme X L s).ideal U = Ideal.span ({a} : Set Γ(X, U.val)) := by
   rw [zeroScheme_ideal]
   refine le_antisymm (Ideal.span_le.mpr ?_) (Ideal.span_le.mpr ?_)
   · rintro x ⟨φ, rfl⟩
@@ -62,7 +62,7 @@ theorem zeroScheme_ideal_of_trivialization (X : Scheme.{u}) (L : X.Modules)
       calc φ (L.presheaf.map (homOfLE le_top).op s)
           = φ (e.symm (e (L.presheaf.map (homOfLE le_top).op s))) := by
             rw [e.symm_apply_apply]
-        _ = φ (e.symm (a • (1 : Γ(X, U.1)))) := by
+        _ = φ (e.symm (a • (1 : Γ(X, U.val)))) := by
             rw [he]
             congr 1
             simp
@@ -84,8 +84,8 @@ theorem isLocallyPrincipal_zeroScheme (X : Scheme.{u}) (L : X.Modules)
   intro x
   obtain ⟨U, hxU⟩ := Stacks.Divisors.exists_affineOpens_mem x
   obtain ⟨g, hxg, -, ⟨e⟩⟩ := exists_basicOpen_linearEquiv L U x hxU
-  refine ⟨⟨X.basicOpen g, U.2.basicOpen g⟩, hxg, ?_⟩
-  rw [zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen g, U.2.basicOpen g⟩ e _ rfl]
+  refine ⟨⟨X.basicOpen g, U.property.basicOpen g⟩, hxg, ?_⟩
+  rw [zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen g, U.property.basicOpen g⟩ e _ rfl]
   exact ⟨_, rfl⟩
 
 end AlgebraicGeometry

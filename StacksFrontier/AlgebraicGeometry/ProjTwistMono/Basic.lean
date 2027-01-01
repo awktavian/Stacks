@@ -28,7 +28,8 @@ of `θ n` — and proves everything else the assertion needs.
   `span_coe_degree_one_eq_irrelevant`: the statement's generation hypothesis, at the two spellings
   the existing lemmas want.
 * `Stacks.AlgebraicGeometry.ProjTwistMono.range_coe_degree_one`: the coercion bridge between the
-  statement's generating set `(𝒜 1 : Set A)` and the existing lemma's `Set.range fun f : 𝒜 1 => (f : A)`.
+  statement's generating set `(𝒜 1 : Set A)` and the existing lemma's
+  `Set.range fun f : 𝒜 1 => (f : A)`.
 
 ## The route
 
@@ -125,7 +126,7 @@ theorem span_coe_degree_one_eq_irrelevant
     Ideal.span (𝒜 1 : Set A) = (HomogeneousIdeal.irrelevant 𝒜).toIdeal := by
   rw [← range_coe_degree_one 𝒜] at hgen ⊢
   exact (generates_algebra_iff_generates_irrelevant 𝒜 (fun f : 𝒜 1 => (f : A))
-    (fun _ => 1) (fun _ => Nat.one_pos) (fun f => f.2)).mp hgen
+    (fun _ => 1) (fun _ => Nat.one_pos) (fun f => f.property)).mp hgen
 
 /-! ### The domain of definition lies in the degree-one ratio locus -/
 
@@ -158,7 +159,7 @@ and the twists are invertible after restriction to any open of the ratio locus. 
 theorem isInvertible_target (ψ : 𝒜 →+*ᵍ ℬ)
     (hgen : Algebra.adjoin (𝒜 0) (𝒜 1 : Set A) = ⊤) (n : ℤ) :
     SheafOfModules.IsInvertible (ProjShared.mapDomain 𝒜 ℬ ψ).toScheme.presheaf
-      (ProjShared.mapDomain 𝒜 ℬ ψ).toScheme.ringCatSheaf.2
+      (ProjShared.mapDomain 𝒜 ℬ ψ).toScheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (ProjShared.mapDomain 𝒜 ℬ ψ).ι).obj
         (twistingSheaf ℬ n)) := by
   have h1 : ((1 : ℕ) : ℤ) * n = n := by rw [Nat.cast_one, one_mul]
@@ -181,7 +182,7 @@ theorem isIso_projMapData_twistMap_of_isInvertible_source (ψ : 𝒜 →+*ᵍ �
     (hψ : ∀ᶠ d : ℕ in atTop, Function.Surjective (GradedRingHom.gradedAddHom ψ d))
     (hgen : Algebra.adjoin (𝒜 0) (𝒜 1 : Set A) = ⊤) (n : ℤ)
     (hsrc : SheafOfModules.IsInvertible (ProjShared.mapDomain 𝒜 ℬ ψ).toScheme.presheaf
-      (ProjShared.mapDomain 𝒜 ℬ ψ).toScheme.ringCatSheaf.2
+      (ProjShared.mapDomain 𝒜 ℬ ψ).toScheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (ProjTwistCompare.projMapData 𝒜 ℬ ψ).hom).obj
         (twistingSheaf 𝒜 n))) :
     IsIso ((ProjTwistCompare.projMapData 𝒜 ℬ ψ).twistMap n) := by

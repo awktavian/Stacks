@@ -72,20 +72,20 @@ theorem mem_unitsStabilizer_of_mem {W : Submodule K (m → K)} {g : (Matrix m m 
   obtain ⟨w', hw'⟩ := LinearMap.surjective_of_injective hinj ⟨w, hw⟩
   have h := congrArg (fun x : W => ((g⁻¹ : (Matrix m m K)ˣ) : Matrix m m K) *ᵥ (x : m → K)) hw'
   simp only [stabRestrict_apply, Matrix.mulVec_mulVec, Units.inv_mul, Matrix.one_mulVec] at h
-  exact h ▸ w'.2
+  exact h ▸ w'.property
 
 omit [CharZero K] [CompleteSpace K] in
 /-- The determinant on `W` of an element of `unitsStabilizer W`, as a homomorphism. -/
 def stabDetHom : unitsStabilizer W →* K where
-  toFun g := LinearMap.det (stabRestrict ((g : (Matrix m m K)ˣ) : Matrix m m K) g.2.1)
+  toFun g := LinearMap.det (stabRestrict ((g : (Matrix m m K)ˣ) : Matrix m m K) g.property.1)
   map_one' := by
     rw [show stabRestrict (((1 : unitsStabilizer W) : (Matrix m m K)ˣ) : Matrix m m K)
-        (1 : unitsStabilizer W).2.1 = 1 from
+        (1 : unitsStabilizer W).property.1 = 1 from
       LinearMap.ext fun w => Subtype.ext (by simp [stabRestrict_apply]), map_one]
   map_mul' a b := by
     rw [stabRestrict_congr (show (((a * b : unitsStabilizer W) : (Matrix m m K)ˣ) :
         Matrix m m K) = ((a : (Matrix m m K)ˣ) : Matrix m m K) * ((b : (Matrix m m K)ˣ) :
-          Matrix m m K) by simp) _ (Subalgebra.mul_mem _ a.2.1 b.2.1),
+          Matrix m m K) by simp) _ (Subalgebra.mul_mem _ a.property.1 b.property.1),
       stabRestrict_mul, map_mul]
 
 omit [CharZero K] in
@@ -98,7 +98,8 @@ theorem continuous_det_stabRestrict {X : Type*} [TopologicalSpace X] {W : Submod
   have hb : Continuous (b.equivFun : W → (Fin (Module.finrank K W) → K)) :=
     LinearMap.continuous_of_finiteDimensional b.equivFun.toLinearMap
   have e : ∀ x, LinearMap.det (stabRestrict (F x) (hW x)) =
-      (Matrix.of fun i j => b.equivFun (⟨F x *ᵥ (b j : m → K), hW x _ (b j).2⟩ : W) i).det := by
+      (Matrix.of
+          fun i j => b.equivFun (⟨F x *ᵥ (b j : m → K), hW x _ (b j).property⟩ : W) i).det := by
     intro x
     rw [← LinearMap.det_toMatrix b]
     congr 1
@@ -181,16 +182,17 @@ theorem exists_pow_det_stabRestrict_eq_one (R : Γ →* (Matrix m m K)ˣ)
   set H' : Subgroup S := H.comap S.subtype
   set χ : S →* Kˣ := (stabDetHom W).toHomUnits.comp (R.subgroupComap (unitsStabilizer W))
   have hχ : Continuous fun g => (χ g : K) := continuous_det_stabRestrict (W := W)
-    (fun g : S => (R g : Matrix m m K)) (hR.comp continuous_subtype_val) fun g => g.2.1
+    (fun g : S => (R g : Matrix m m K)) (hR.comp continuous_subtypeVal) fun g => g.property.1
   have hH' : ∀ ψ : H' → K, (∀ a b, ψ (a * b) = ψ a + ψ b) → Continuous ψ →
       (∀ a b : H', (b : S) = ⟨φ, hφS⟩ * a * (⟨φ, hφS⟩ : S)⁻¹ → ψ b = ψ a) → ψ = 0 := by
     intro ψ hadd hcont hinv
-    set ψ₀ : H → K := fun a => ψ ⟨⟨a, hHS a a.2⟩, a.2⟩
-    have h0 : ψ₀ = 0 := hH ψ₀ (fun a b => hadd ⟨⟨a, hHS a a.2⟩, a.2⟩ ⟨⟨b, hHS b b.2⟩, b.2⟩)
-      (hcont.comp ((continuous_subtype_val.subtype_mk _).subtype_mk _))
+    set ψ₀ : H → K := fun a => ψ ⟨⟨a, hHS a a.property⟩, a.property⟩
+    have h0 : ψ₀ = 0 := hH ψ₀
+      (fun a b => hadd ⟨⟨a, hHS a a.property⟩, a.property⟩ ⟨⟨b, hHS b b.property⟩, b.property⟩)
+      (hcont.comp ((continuous_subtypeVal.subtype_mk _).subtype_mk _))
       (fun a b hab => hinv _ _ (Subtype.ext hab))
     funext x
-    exact congrFun h0 ⟨x.1.1, x.2⟩
+    exact congrFun h0 ⟨x.val.val, x.property⟩
   obtain ⟨k, hk, hχk⟩ := exists_pow_eq_one_of_forall_conj_invariant ℓ H' ⟨φ, hφS⟩ hH' χ hχ
   refine ⟨k, hk, fun hh' => ?_⟩
   have := congrArg Units.val (hχk ⟨h, hHS h hh⟩ hh)
@@ -384,19 +386,19 @@ def restrictUnitsHom (Γ : Subgroup (Module.End F V)ˣ) (W : Submodule F V)
     (hW : ∀ γ ∈ Γ, W ≤ W.comap ((γ : (Module.End F V)ˣ) : Module.End F V)) :
     Γ →* (Module.End F W)ˣ where
   toFun γ :=
-    { val := ((γ : (Module.End F V)ˣ) : Module.End F V).restrict (hW γ γ.2)
+    { val := ((γ : (Module.End F V)ˣ) : Module.End F V).restrict (hW γ γ.property)
       inv := (((γ : (Module.End F V)ˣ)⁻¹ : (Module.End F V)ˣ) : Module.End F V).restrict
-        (hW _ (inv_mem γ.2))
+        (hW _ (inv_mem γ.property))
       val_inv := LinearMap.ext fun w => Subtype.ext (by
         change ((γ : (Module.End F V)ˣ) : Module.End F V)
           ((((γ : (Module.End F V)ˣ)⁻¹ : (Module.End F V)ˣ) : Module.End F V) w) = w
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Module.End.one_apply])
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+          one_apply_eq_self])
       inv_val := LinearMap.ext fun w => Subtype.ext (by
         change (((γ : (Module.End F V)ˣ)⁻¹ : (Module.End F V)ˣ) : Module.End F V)
           (((γ : (Module.End F V)ˣ) : Module.End F V) w) = w
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply]) }
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self]) }
   map_one' := Units.ext (LinearMap.ext fun w => Subtype.ext rfl)
   map_mul' _ _ := Units.ext (LinearMap.ext fun w => Subtype.ext rfl)
 
@@ -413,8 +415,8 @@ theorem det_restrict_map_unit {f f' : Module.End F V} {γ : (Module.End F V)ˣ}
     LinearMap.det (f.restrict hX') = LinearMap.det (f'.restrict hX) := by
   have hinj : Function.Injective (γ : Module.End F V) := fun a b hab => by
     have := congrArg ((γ⁻¹ : (Module.End F V)ˣ) : Module.End F V) hab
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, Module.End.one_apply, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_apply_eq_self, one_apply_eq_self] at this
   exact det_restrict_eq_of_injective (j := (γ : Module.End F V)) hinj
     (LinearMap.congr_fun hf) hX hX'
 
@@ -509,18 +511,18 @@ theorem exists_forall_hasEigenvalue_restrict_norm_eq (ι : F →+* ℂ) (S : Set
     exact hdet _ hXS
   · rintro _ ⟨γ, rfl⟩ X hX
     rw [hS', hmapγ]
-    exact hnormal γ γ.2 _ ((hS' X).mp hX)
+    exact hnormal γ γ.property _ ((hS' X).mp hX)
   · rintro _ ⟨γ, rfl⟩ X hX hX'
     have hXS := (hS' X).mp hX
     have hXS' := (hS' _).mp hX'
     rw [det_restrict_restrict hU' _ (hXS' U hUS), det_restrict_restrict hU' _ (hXS U hUS),
       Stacks.EtaleCohomology.norm_det_restrict_congr ι U (hmapγ γ X) _
-        (hnormal γ γ.2 _ hXS U hUS)]
-    exact hconj γ γ.2 _ hXS _
+        (hnormal γ γ.property _ hXS U hUS)]
+    exact hconj γ γ.property _ hXS _
   · intro X hX0 hXΓ
     have hle : X.map W.subtype ≤ W := by
       rintro _ ⟨x, -, rfl⟩
-      exact x.2
+      exact x.property
     have hne : X.map W.subtype ≠ ⊥ := by
       rw [Ne, ← Submodule.map_bot W.subtype]
       exact fun h => hX0 (Submodule.map_injective_of_injective W.injective_subtype h)
@@ -528,7 +530,7 @@ theorem exists_forall_hasEigenvalue_restrict_norm_eq (ι : F →+* ℂ) (S : Set
       (le_comap_restrict_iff (hWΓ γ hγ)).mp (hXΓ _ ⟨⟨γ, hγ⟩, rfl⟩)
     rw [eq_top_iff]
     intro x _
-    have : (x : V) ∈ X.map W.subtype := by rw [hXW]; exact x.2
+    have : (x : V) ∈ X.map W.subtype := by rw [hXW]; exact x.property
     obtain ⟨y, hy, hxy⟩ := this
     rwa [← Subtype.ext hxy]
 
@@ -671,7 +673,7 @@ theorem exists_forall_hasEigenvalue_norm_eq_of_irreducible [IsAlgClosed K] (ι :
     simp only [MonoidHom.comp_apply, coe_unitsToEnd]
     have e : a * (c * h) = c * a := by rw [← hah]; group
     have := congrArg (fun g => Matrix.toLin' (ρ g : Matrix n n K) x) e
-    simpa only [hρmul, Module.End.mul_apply] using this
+    simpa only [hρmul, mul_apply_eq_comp] using this
   have hconj : ∀ γ ∈ Γe, ∀ (X : Submodule K (n → K)) (hX : ∀ s ∈ S, X ≤ X.comap s)
       (hX' : ∀ s ∈ S, X.map (γ : Module.End K (n → K)) ≤
         (X.map (γ : Module.End K (n → K))).comap s),
@@ -836,7 +838,7 @@ theorem det_stabRestrict_span_singleton {M : Matrix m m K} {v : m → K} (hv : v
     LinearMap.det (stabRestrict M hM) = lam := by
   have e : stabRestrict M hM = lam • LinearMap.id := by
     refine LinearMap.ext fun w => Subtype.ext ?_
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp w.2
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp w.property
     rw [stabRestrict_apply, LinearMap.smul_apply, LinearMap.id_apply, Submodule.coe_smul, ← hc,
       Matrix.mulVec_smul, hMv, smul_comm]
   rw [e, LinearMap.det_smul, LinearMap.det_id, mul_one, finrank_span_singleton hv, pow_one]
@@ -914,14 +916,14 @@ theorem exists_monodromy_weights_frobenius [IsAlgClosed K] (ι : K →+* ℂ)
   have hH : ∀ ψ : H → K, (∀ a b, ψ (a * b) = ψ a + ψ b) → Continuous ψ →
       (∀ a b : H, (b : Γ) = φ * a * φ⁻¹ → ψ b = ψ a) → ψ = 0 := by
     intro ψ hadd hcont hinv
-    have hmem : ∀ a : ↥(H ⊓ ⊤), (a : Γ) ∈ H := fun a => a.2.1
+    have hmem : ∀ a : ↥(H ⊓ ⊤), (a : Γ) ∈ H := fun a => a.property.1
     set ψ' : ↥(H ⊓ ⊤) → K := fun a => ψ ⟨a, hmem a⟩
     have h0 := hD1 ⊤ inferInstance isOpen_univ ψ'
       (fun a b => hadd ⟨a, hmem a⟩ ⟨b, hmem b⟩)
-      (hcont.comp (continuous_subtype_val.subtype_mk _))
+      (hcont.comp (continuous_subtypeVal.subtype_mk _))
       (fun a b hab => hinv _ _ (by rwa [Subgroup.index_top, pow_one] at hab))
     funext a
-    exact congrFun h0 ⟨a, a.2, Subgroup.mem_top _⟩
+    exact congrFun h0 ⟨a, a.property, Subgroup.mem_top _⟩
   refine ⟨U.index, hk, N, B, hBn, hBu, fun W hWΓ hirr => ?_⟩
   obtain ⟨hz, hu', r, hr, hdet⟩ := hW W hWΓ hirr
   refine ⟨hz, r, hr, fun g d hg => ?_⟩

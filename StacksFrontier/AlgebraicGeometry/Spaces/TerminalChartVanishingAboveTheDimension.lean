@@ -45,12 +45,13 @@ groups), and the forgetful functors are exact.
 * [Stacks Project, Tag 0E1J](https://stacks.math.columbia.edu/tag/0E1J)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -66,11 +67,11 @@ attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modu
 algebraic space `X` whose scheme has Noetherian underlying space of dimension at most `d`, and let
 `𝓜` be a quasi-coherent `𝒪_X`-module. Then `H^q(A, 𝓜) = 0` for every `q > d`. -/
 theorem isZero_rightDerived_evaluation_of_noetherianSpace_of_dim_le
-    (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.1) [NoetherianSpace (chartScheme A)]
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) {d q : ℕ}
+    (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.obj) [NoetherianSpace (chartScheme A)]
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) {d q : ℕ}
     (hdim : topologicalKrullDim (chartScheme A) ≤ (d : WithBot ℕ∞)) (hq : d < q) :
     IsZero (((SheafOfModules.evaluation
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
         (Opposite.op A)).rightDerived q).obj M) :=
   isZero_rightDerived_evaluation_of_isZero_hgroup B S hS X A M hM q (by omega)
     (Stacks.CohomologyVanishing.isZero_hgroup_top_of_noetherianSpace_of_dim_le _ hdim hq _)
@@ -80,15 +81,16 @@ be an algebraic space with a terminal étale chart `A` (so `X` is the scheme of 
 has Noetherian underlying space of dimension at most `d`, and let `𝓜` be a quasi-coherent
 `𝒪_X`-module. Then `H^q(X, 𝓜) = 0` for every `q > d`. -/
 theorem isZero_rightDerived_globalSectionsFunctor_of_isTerminal_of_dim_le
-    (X : AlgebraicSpaces B S hS) {A : SmallEtale B S hS X.1} (hA : IsTerminal A)
+    (X : AlgebraicSpaces B S hS) {A : SmallEtale B S hS X.obj} (hA : IsTerminal A)
     [NoetherianSpace (chartScheme A)]
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) {d q : ℕ}
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) {d q : ℕ}
     (hdim : topologicalKrullDim (chartScheme A) ≤ (d : WithBot ℕ∞)) (hq : d < q) :
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived
         q).obj M) := by
-  let O := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O
-  let W : (SmallEtale B S hS X.1)ᵒᵖ := Opposite.op A
+  let O := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O
+  let W : (SmallEtale B S hS X.obj)ᵒᵖ := Opposite.op A
   let e := globalSectionsFunctorForgetIsoEvaluation.{u + 1, u, u, u} O W hA.op
   have : (SheafOfModules.evaluation O W).Additive := ⟨fun {_ _ _ _} => rfl⟩
   have h0 : IsZero (((SheafOfModules.evaluation O W).rightDerived q).obj M) :=

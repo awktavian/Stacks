@@ -81,8 +81,8 @@ theorem isIso_counit_app_of_isQuasicoherent [IsAffineHom f]
     (M : SheafOfModules.{u} X.ringCatSheaf) (hM : M.IsQuasicoherent) :
     IsIso ((pullbackPushforwardAdjunction f).counit.app M) := by
   refine QcohRestrictEquiv.isIso_counit_of_isIso_counit_affineOpens f M fun U ↦ ?_
-  have hV : IsAffine (U : S.Opens).toScheme := U.2
-  have hU : IsAffine (f ⁻¹ᵁ (U : S.Opens)).toScheme := U.2.preimage f
+  have hV : IsAffine (U : S.Opens).toScheme := U.property
+  have hU : IsAffine (f ⁻¹ᵁ (U : S.Opens)).toScheme := U.property.preimage f
   have hN : ((restrictOver (f ⁻¹ᵁ (U : S.Opens)) X.ringCatSheaf).obj M).IsQuasicoherent :=
     RestrictEquivalence.isQuasicoherent_restrictOver_structureSheaf
       (f ⁻¹ᵁ (U : S.Opens)) M hM

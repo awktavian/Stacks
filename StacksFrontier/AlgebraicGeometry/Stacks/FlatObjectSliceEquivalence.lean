@@ -76,7 +76,7 @@ private lemma eqToHom_comp_comp_eqToHom_comp_eqToHom {C : Type*} [Category C] {A
 is `a`, up to the identification of `p(a^*y)` with `W`. -/
 lemma sliceLift_comp_overPost_obj_hom (a : Over (𝒳.val.val.p.obj y.obj)) :
     ((sliceLift B S hS y ⋙ Over.post 𝒳.val.val.p).obj a).hom =
-      eqToHom ((ambientChoiceOfPullbacks B S hS 𝒳).obj a.hom ⟨y.obj, rfl⟩).2 ≫ a.hom := by
+      eqToHom ((ambientChoiceOfPullbacks B S hS 𝒳).obj a.hom ⟨y.obj, rfl⟩).property ≫ a.hom := by
   have := ((ambientChoiceOfPullbacks B S hS 𝒳).isStronglyCartesian a.hom ⟨y.obj, rfl⟩).toIsHomLift
   exact (IsHomLift.fac' 𝒳.val.val.p a.hom
     ((ambientChoiceOfPullbacks B S hS 𝒳).map a.hom ⟨y.obj, rfl⟩)).trans (by simp)
@@ -86,8 +86,8 @@ induced morphism `a^*y ⟶ b^*y` is `h`, up to the identifications of `p(a^*y)` 
 the sources of `a` and `b`. -/
 lemma sliceLift_comp_overPost_map_left {a b : Over (𝒳.val.val.p.obj y.obj)} (h : a ⟶ b) :
     ((sliceLift B S hS y ⋙ Over.post 𝒳.val.val.p).map h).left ≫
-        eqToHom ((ambientChoiceOfPullbacks B S hS 𝒳).obj b.hom ⟨y.obj, rfl⟩).2 =
-      eqToHom ((ambientChoiceOfPullbacks B S hS 𝒳).obj a.hom ⟨y.obj, rfl⟩).2 ≫ h.left := by
+        eqToHom ((ambientChoiceOfPullbacks B S hS 𝒳).obj b.hom ⟨y.obj, rfl⟩).property =
+      eqToHom ((ambientChoiceOfPullbacks B S hS 𝒳).obj a.hom ⟨y.obj, rfl⟩).property ≫ h.left := by
   have := Functor.ChoiceOfPullbacks.sliceFunctor_map_isHomLift
     (ambientChoiceOfPullbacks B S hS 𝒳) ⟨y.obj, rfl⟩ h
   have hh := IsHomLift.fac' 𝒳.val.val.p h.left
@@ -100,8 +100,9 @@ lies over `a`. -/
 def sliceLiftCompOverPostIso :
     sliceLift B S hS y ⋙ Over.post 𝒳.val.val.p ≅ 𝟭 (Over (𝒳.val.val.p.obj y.obj)) :=
   NatIso.ofComponents
-    (fun a ↦ Over.isoMk (eqToIso ((ambientChoiceOfPullbacks B S hS 𝒳).obj a.hom ⟨y.obj, rfl⟩).2)
-      (sliceLift_comp_overPost_obj_hom B S hS y a).symm)
+    (fun a ↦
+      Over.isoMk (eqToIso ((ambientChoiceOfPullbacks B S hS 𝒳).obj a.hom ⟨y.obj, rfl⟩).property)
+        (sliceLift_comp_overPost_obj_hom B S hS y a).symm)
     (fun h ↦ Over.OverMorphism.ext (sliceLift_comp_overPost_map_left B S hS y h))
 
 /-- **The lift of the slice 1-morphism is an equivalence** `(Sch/T)_{fppf} ≌ 𝒳/y`: composed with
@@ -234,12 +235,12 @@ theorem exists_sliceLiftEquivalence :
   have htop := Functor.inheritedTopology_overForget_comp 𝒳.val.val.p
     ((B.topology).over (B.obj hS)) y.obj
   refine ⟨CategoryTheory.Equivalence.mk (sliceLift B S hS y) G η.symm ε, rfl, ?_, ?_⟩
-  · show (sliceLift B S hS y).IsContinuous _ _
+  · change (sliceLift B S hS y).IsContinuous _ _
     rw [← htop]
     exact ((Functor.isFibredOneMorphism_of_isFiberedInGroupoids hq
       (sliceLift_comp_forget_comp_p B S hS y)).isContinuous_and_isCocontinuous_inheritedTopology
       _).1
-  · show G.IsContinuous _ _
+  · change G.IsContinuous _ _
     rw [← htop]
     exact ((Functor.isFibredOneMorphism_of_isFiberedInGroupoids hT hG
       ).isContinuous_and_isCocontinuous_inheritedTopology _).1

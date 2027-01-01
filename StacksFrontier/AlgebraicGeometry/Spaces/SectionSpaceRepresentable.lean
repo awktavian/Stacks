@@ -89,9 +89,9 @@ theorem exists_isAffineOpen_finite_sigma {σ : Type u} (g : σ → Scheme.{u})
   choose idx hidx using hidx
   let E : Set σ := idx '' t
   have : Finite E := (ht.image idx).to_subtype
-  let O : E → (∐ g : Scheme.{u}).Opens := fun i ↦ (Sigma.ι g i.1).opensRange
+  let O : E → (∐ g : Scheme.{u}).Opens := fun i ↦ (Sigma.ι g i.val).opensRange
   exact ⟨iSup O, IsAffineOpen.iSup_of_disjoint (fun i ↦ isAffineOpen_opensRange _)
-    (fun i j hij ↦ disjoint_opensRange_sigmaι g i.1 j.1 (fun h ↦ hij (Subtype.ext h))),
+    (fun i j hij ↦ disjoint_opensRange_sigmaι g i.val j.val (fun h ↦ hij (Subtype.ext h))),
     fun x hx ↦ TopologicalSpace.Opens.mem_iSup.2 ⟨⟨idx x, x, hx, rfl⟩, hidx x⟩⟩
 
 /-- A scheme isomorphic to one in which every finite set of points lies in an affine open has
@@ -252,7 +252,7 @@ theorem isPullback_sectionSpace_yoneda {Z V : BigFppfOver B U hU} (v : V ⟶ Z) 
   refine ⟨?_, fun s s' h ↦ Subtype.ext h.1, fun b t hbt ↦
     ⟨⟨b, hbt⟩, rfl, (Over.mkIdTerminal (X := B.obj hU)).hom_ext _ _⟩⟩
   ext s
-  exact s.2
+  exact s.property
 
 /-- **The space of sections of `v : V ⟶ Z` over `U` is an algebraic space** when the structure
 morphism of `Z` is finite locally free and every finite set of points of `V` lies in an affine

@@ -109,11 +109,12 @@ public theorem exists_canonicalTangentMap_eq_of_extends [Mono baseMap] :
     ∀ (w : (Under.post p).Fiber (Under.mk (eqToHom
           (((Functor.chosenPullbacks p).pullbackFunctor
             (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
-              (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).2 ≫
+              (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
+                  ⟨x, hx⟩).property ≫
         squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk
           (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B))))
-      (b : w.1.right ⟶ x),
-      w.1.hom ≫ b = (Functor.chosenPullbacks p).map
+      (b : w.val.right ⟶ x),
+      w.val.hom ≫ b = (Functor.chosenPullbacks p).map
           (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
             (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl) ⟨x, hx⟩ →
         ∃ θ : Ω[A⁄Λ] →ₗ[A] k,
@@ -127,22 +128,22 @@ public theorem exists_canonicalTangentMap_eq_of_extends [Mono baseMap] :
   intro w b hfac
   have hx₀ := (((Functor.chosenPullbacks p).pullbackFunctor
     (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
-      (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).2
-  have hright : p.obj w.1.right =
+      (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).property
+  have hright : p.obj w.val.right =
       squareZeroOver k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS)
         (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B) :=
-    congrArg Comma.right w.2
-  have hhom : p.map w.1.hom ≫ eqToHom hright =
+    congrArg Comma.right w.property
+  have hhom : p.map w.val.hom ≫ eqToHom hright =
       eqToHom hx₀ ≫ squareZeroArrow k B S hS
         (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk
         (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B) :=
-    under_hom_comp_eqToHom w.2
+    under_hom_comp_eqToHom w.property
   -- The representative lies over the square-zero immersion.
   have hwlift : p.IsHomLift
       (squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk
-        (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B)) w.1.hom := by
-    refine IsHomLift.of_fac' p _ w.1.hom hx₀ hright ?_
-    calc p.map w.1.hom = (p.map w.1.hom ≫ eqToHom hright) ≫ eqToHom hright.symm := by simp
+        (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B)) w.val.hom := by
+    refine IsHomLift.of_fac' p _ w.val.hom hx₀ hright ?_
+    calc p.map w.val.hom = (p.map w.val.hom ≫ eqToHom hright) ≫ eqToHom hright.symm := by simp
       _ = (eqToHom hx₀ ≫ squareZeroArrow k B S hS
             (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk
             (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B)) ≫ eqToHom hright.symm :=
@@ -187,7 +188,7 @@ public theorem exists_canonicalTangentMap_eq_of_extends [Mono baseMap] :
         hfac ▸ (inferInstance : p.IsHomLift
           (squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk
               (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B) ≫
-            (eqToHom hright.symm ≫ p.map b ≫ eqToHom hx)) (w.1.hom ≫ b))
+            (eqToHom hright.symm ≫ p.map b ≫ eqToHom hx)) (w.val.hom ≫ b))
       exact (IsHomLift.fac p _ ((Functor.chosenPullbacks p).map
           (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
             (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl) ⟨x, hx⟩)).trans
@@ -202,8 +203,8 @@ public theorem exists_canonicalTangentMap_eq_of_extends [Mono baseMap] :
       (canonicalDualNumbersArrow Λ A k B S hS toS hA p x hx hp hRS hΩ hkk baseMap
         baseFactorization θ) b := hθ ▸ hνb
   refine (canonicalFieldBaseChangeEquiv_canonicalTangentMap_of_fac Λ A k B S hS toS hA hAk p x hx
-    hp hRS hΩ hk hkk baseMap baseFactorization θ w.1.right b hbθ w.1.hom hwlift hfac
-    w.2).trans (congrArg (Quotient.mk _) ?_)
+    hp hRS hΩ hk hkk baseMap baseFactorization θ w.val.right b hbθ w.val.hom hwlift hfac
+    w.property).trans (congrArg (Quotient.mk _) ?_)
   exact Subtype.ext rfl
 
 end Deformation.Artin

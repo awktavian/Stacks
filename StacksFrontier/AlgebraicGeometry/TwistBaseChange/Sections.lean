@@ -64,9 +64,8 @@ open Stacks.AlgebraicGeometry.RelativeProj
 
 namespace Stacks.AlgebraicGeometry.TwistBaseChange
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -87,8 +86,8 @@ public def indexMap (ψ : 𝒜 →+*ᵍ ℬ) (U : (AlgebraicGeometry.Proj 𝒜).
 public theorem twistSection_val' (ψ : 𝒜 →+*ᵍ ℬ) (n : ℤ)
     (U : (AlgebraicGeometry.Proj 𝒜).Opens) (a : (twistingSheaf 𝒜 n).val.obj (.op U))
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U))) :
-    (twistSection 𝒜 ℬ ψ n U a).1 z =
-      twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z) (a.1 (indexMap 𝒜 ℬ ψ U z)) := rfl
+    (twistSection 𝒜 ℬ ψ n U a).val z =
+      twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z) (a.val (indexMap 𝒜 ℬ ψ U z)) := rfl
 
 /-- Every point of an open of `Proj 𝒜` contained in the range of the induced morphism is the
 image of a point of `U(ψ)` lying over that open. -/
@@ -98,11 +97,11 @@ public theorem surjective_indexMap (ψ : 𝒜 →+*ᵍ ℬ) (U : (AlgebraicGeome
   rintro ⟨x, hx⟩
   obtain ⟨y, hy⟩ := hU hx
   have hyU : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ U := show (mapHom 𝒜 ℬ ψ).base y ∈ U from hy ▸ hx
-  refine ⟨⟨(y.1 : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyU⟩, ?_⟩
+  refine ⟨⟨(y.val : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyU⟩, ?_⟩
   refine Subtype.ext ?_
-  show basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ _) = x
+  change basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ _) = x
   have hlift : liftPt 𝒜 ℬ ψ
-      (⟨(y.1 : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyU⟩ :
+      (⟨(y.val : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyU⟩ :
         ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U))) = y := Subtype.ext rfl
   rwa [hlift]
 
@@ -118,7 +117,7 @@ public theorem injective_twistSection (ψ : 𝒜 →+*ᵍ ℬ) (g : A) [Algebra 
   intro a a' haa
   refine Subtype.ext (funext ?_)
   refine (surjective_indexMap 𝒜 ℬ ψ U hU).forall.mpr fun z => ?_
-  have hz : (twistSection 𝒜 ℬ ψ n U a).1 z = (twistSection 𝒜 ℬ ψ n U a').1 z :=
+  have hz : (twistSection 𝒜 ℬ ψ n U a).val z = (twistSection 𝒜 ℬ ψ n U a').val z :=
     congrFun (congrArg Subtype.val haa) z
   rw [twistSection_val', twistSection_val'] at hz
   exact (bijective_twistFibreMap 𝒜 ℬ ψ g halg (liftPt 𝒜 ℬ ψ z)).1 hz
@@ -157,15 +156,15 @@ public theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) (hlift : Fract
     ∃ V : Opens (ProjectiveSpectrum.top 𝒜), V ≤ U ∧ (mapHom 𝒜 ℬ ψ).base y ∈ V ∧
       ∃ s : (twistingSheaf 𝒜 n).val.obj (.op V),
         ∀ (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V)))
-          (hz : (z.1 : AlgebraicGeometry.Proj ℬ) ∈
+          (hz : (z.val : AlgebraicGeometry.Proj ℬ) ∈
             (mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)),
           twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)
-              (s.1 ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩) =
-            t.1 ⟨(z.1 : AlgebraicGeometry.Proj ℬ), hz⟩ := by
+              (s.val ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩) =
+            t.val ⟨(z.val : AlgebraicGeometry.Proj ℬ), hz⟩ := by
   obtain ⟨V₀, hz₀V₀, i₀, k, b, s₀, hb, hs₀, hns₀, heq⟩ :=
-    t.2 ⟨(y.1 : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyU⟩
+    t.property ⟨(y.val : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyU⟩
   have hs₀y : s₀ ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal :=
-    hns₀ ⟨(y.1 : AlgebraicGeometry.Proj ℬ), hz₀V₀⟩
+    hns₀ ⟨(y.val : AlgebraicGeometry.Proj ℬ), hz₀V₀⟩
   obtain ⟨β, c, hβ, hc, hψc, hfrac⟩ := hlift y n k b s₀ hb hs₀ hs₀y
   have hcnm : c ∉ ((mapHom 𝒜 ℬ ψ).base y).asHomogeneousIdeal :=
     notMem_base_of_notMem 𝒜 ℬ ψ hc y hψc
@@ -173,22 +172,22 @@ public theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) (hlift : Fract
     ((mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ V₀)
   have hyW₀ : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ W₀ := by rw [hW₀]; exact hz₀V₀
   have hnv : ∀ w : (W₀ ⊓ U ⊓ Proj.basicOpen 𝒜 c : Opens (ProjectiveSpectrum.top 𝒜)),
-      c ∉ w.1.asHomogeneousIdeal := fun w => (Proj.mem_basicOpen 𝒜 c w.1).mp w.2.2
+      c ∉ w.val.asHomogeneousIdeal := fun w => (Proj.mem_basicOpen 𝒜 c w.val).mp w.property.2
   refine ⟨W₀ ⊓ U ⊓ Proj.basicOpen 𝒜 c, inf_le_left.trans inf_le_right,
     ⟨⟨hyW₀, hyU⟩, (Proj.mem_basicOpen 𝒜 c _).mpr hcnm⟩,
     fractionSection 𝒜 n hβ hc hnv, fun z hz => ?_⟩
-  have hzV₀ : (z.1 : AlgebraicGeometry.Proj ℬ) ∈ V₀ := by
-    obtain ⟨wz, hwz, hwe⟩ := z.2
+  have hzV₀ : (z.val : AlgebraicGeometry.Proj ℬ) ∈ V₀ := by
+    obtain ⟨wz, hwz, hwe⟩ := z.property
     have hw : wz ∈ (mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ V₀ := by rw [← hW₀]; exact hwz.1.1
     exact hwe ▸ hw
   have hψcz : ψ c ∉ (ambientPoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal :=
     notMem_of_notMem 𝒜 ℬ ψ hc (liftPt 𝒜 ℬ ψ z)
       (hnv ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩)
   rw [fractionSection_val, twistFibreMap_mk 𝒜 ℬ ψ _ β c _ hψcz]
-  refine Eq.trans ?_ (heq ⟨(z.1 : AlgebraicGeometry.Proj ℬ), hzV₀⟩).symm
+  refine Eq.trans ?_ (heq ⟨(z.val : AlgebraicGeometry.Proj ℬ), hzV₀⟩).symm
   refine LocalizedModule.mk_eq.mpr ⟨1, ?_⟩
   simp only [one_smul]
-  show s₀ • ψ β = ψ c • b
+  change s₀ • ψ β = ψ c • b
   rw [smul_eq_mul, smul_eq_mul]
   exact hfrac
 

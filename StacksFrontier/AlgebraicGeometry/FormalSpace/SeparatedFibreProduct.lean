@@ -143,7 +143,7 @@ private theorem surjective_specHomOf {R : CommRingCat.{u}} {T : Scheme.{u}} (h :
     [_root_.AlgebraicGeometry.IsClosedImmersion h] :
     Function.Surjective (specHomOf h).hom.toIntAlgHom := by
   obtain ⟨-, hs⟩ := _root_.AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine h
-  show Function.Surjective ((Scheme.ΓSpecIso R).inv ≫ h.appTop).hom
+  change Function.Surjective ((Scheme.ΓSpecIso R).inv ≫ h.appTop).hom
   rw [CommRingCat.hom_comp, RingHom.coe_comp]
   exact hs.comp (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso R).inv).2
 
@@ -162,7 +162,6 @@ private theorem tensorHom_comp {A₁ A₂ : CommRingCat.{u}} {T T' : Scheme.{u}}
     tensorHom (u ≫ h₁) (u ≫ h₂) = u.appTop.hom.comp (tensorHom h₁ h₂) := by
   refine RingHom.ext fun w ↦ ?_
   induction w with
-  | zero => simp only [map_zero]
   | tmul a b =>
     simp only [tensorHom, specHomOf, Scheme.Hom.comp_appTop, CommRingCat.hom_comp,
       AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Algebra.TensorProduct.lift_tmul,
@@ -182,7 +181,6 @@ private theorem tensorHom_comp_eq {A₁ A₂ : CommRingCat.{u}} {T T₁ T₂ : S
         (Algebra.TensorProduct.map (specHomOf k₁).hom.toIntAlgHom
           (specHomOf k₂).hom.toIntAlgHom w) := by
   induction w with
-  | zero => simp only [map_zero]
   | tmul a b =>
     simp only [tensorHom, specHomOf, Scheme.Hom.comp_appTop, CommRingCat.hom_comp,
       AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Algebra.TensorProduct.lift_tmul,
@@ -243,9 +241,6 @@ together with a morphism to the spectrum of a ring through which every closed
 immersion of an affine scheme of the site composes to a closed immersion of schemes. The ring
 witnessing the conclusion is the tensor product over `ℤ` of the two rings witnessing the
 hypotheses, which is the ring the source's proof uses. -/
-@[stacks 0AN3 "clause (2): the fibre product of two McQuillan affine formal algebraic spaces \
-over a separated formal algebraic space is McQuillan affine, with McQuillanness in the form of \
-condition (2) of Stacks 0AIC"]
 theorem hasAffineClosedImmersionCriterion_pullback
     {X Y Z : FppfSheaf B S hS} (p : X ⟶ Z) (q : Y ⟶ Z)
     (hZ : IsFormalAlgebraicSpace B S hS Z)
@@ -288,9 +283,6 @@ conclusion: condition (4) gives condition (2) by
 `AlgebraicGeometry.FormalSpace.hasAffineClosedImmersionCriterion_of_hasSomeSurjectivePresentation`,
 and condition (2) gives condition (4) back by the implications (2) ⟹ (5) ⟹ (4) of
 **Stacks 0AIC**. -/
-@[stacks 0AN3 "clause (2): the fibre product of two McQuillan affine formal algebraic spaces \
-over a separated formal algebraic space is McQuillan affine, with the conclusion in the form of \
-condition (4) of Stacks 0AIC, the predicate Stacks 0AID names McQuillan in this library"]
 theorem hasSomeSurjectivePresentation_pullback
     {X Y Z : FppfSheaf B S hS} (p : X ⟶ Z) (q : Y ⟶ Z)
     (hZ : IsFormalAlgebraicSpace B S hS Z)

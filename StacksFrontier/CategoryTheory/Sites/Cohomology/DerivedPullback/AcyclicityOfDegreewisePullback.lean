@@ -80,7 +80,7 @@ Tag 06YY is the assertion proved here.
 `Stacks.Sheaves.DerivedPullback.KFlatPullback.cyclesIsFlat` carry
 `[(Stacks.SheafOfModules.Tensor.sheafTensor Y.O).Additive]`,
 `[∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor Y.O).obj M).Additive]` and the `HasMapBifunctor`
-family as explicit instance binders.  However, at `RingedTopos.{u, u, u}` all three
+family as explicit instance binders.  However, at `RingedSite.{u, u, u}` all three
 *synthesize* — `Stacks.SheafOfModules.Tensor.sheafTensor_additive`,
 `Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive` and
 `Stacks.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor` are instances — so this file states its
@@ -90,7 +90,7 @@ such binder.  (At a ringed *space* they have to be seated by hand, as the Stacks
 development does, because there the site's object and morphism universes
 coincide and the general instances present search with a stuck `max ?u ?v =?= u`.)
 
-*Universes.*  `RingedTopos.{u, u, u}`, inherited from
+*Universes.*  `RingedSite.{u, u, u}`, inherited from
 `Stacks.Sheaves.DerivedPullback.KFlatPullback` and
 `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction`, which record the three independent
 forcings of that narrowing; nothing is decided here.
@@ -116,7 +116,7 @@ namespace Stacks.Sheaves.RingedToposDerivedPullback
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

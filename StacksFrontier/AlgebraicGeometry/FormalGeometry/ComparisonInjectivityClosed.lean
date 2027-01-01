@@ -128,7 +128,7 @@ theorem mono_comparisonMap_of_associatedPoints_specializes_vanishing [IsNoetheri
     [F.IsCoherent]
     (hAss : ∀ x : (complementZeroLocus A a : Scheme),
       x ∈ Stacks.Divisors.associatedPoints F →
-      ∃ y : (complementZeroLocus A a : Scheme), x ⤳ y ∧ I ≤ y.1.asIdeal) :
+      ∃ y : (complementZeroLocus A a : Scheme), x ⤳ y ∧ I ≤ y.val.asIdeal) :
     Mono (comparisonMap A I a F) := by
   have _ : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   refine mono_comparisonMap_of_forall_germ_eq_zero A I a F fun V s hg => ?_

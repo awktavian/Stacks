@@ -60,9 +60,12 @@ The base change of the compactification is the base's
 
 The statement is made for a chosen compactification `j` of `f`; the existence of one for `f`
 separated of finite type between quasi-compact and quasi-separated schemes is Nagata's theorem
-(Tag 0F41), and the independence of the choice is Tag 0F7I. The compatibility of these
+(Tag 0F41), and the independence of the choice is Tag 0F7I. The compatibility of the base change
 isomorphisms with the composition isomorphisms of Tag 0F7J, the second assertion of Tag 0F7L, is
-`Stacks.EtaleCohomology.derivedLowerShriekUnboundedCompIso_baseChange`.
+`Stacks.EtaleCohomology.derivedLowerShriekUnboundedBaseChange_compIso` on `D(X_étale, Λ)` for a
+torsion ring `Λ` (stated for the base change map
+`Stacks.EtaleCohomology.derivedLowerShriekUnboundedBaseChange`) and
+`Stacks.EtaleCohomology.derivedLowerShriekBaseChange_compIso` on `D⁺_tors(X_étale, Λ)`.
 
 ## References
 
@@ -70,6 +73,10 @@ isomorphisms with the composition isomorphisms of Tag 0F7J, the second assertion
 * [Stacks Project, Tag 0DDE](https://stacks.math.columbia.edu/tag/0DDE)
 * [Stacks Project, Tag 03S6](https://stacks.math.columbia.edu/tag/03S6)
 -/
+
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
 
 @[expose] public noncomputable section
 
@@ -155,7 +162,7 @@ theorem isIso_derivedLowerShriekBaseChange_app_of_cohomologyCommutesWithBaseChan
     (IsPullback.of_hasPullback j.toBase g)
     ((etaleModuleDerivedExtensionByZeroUnbounded.{u, r} Λ j.immersion).obj K) n
     (torsionCohomologyProperty_etaleModuleForgetDerived_extensionByZero.{u, r} Λ j.immersion K hK)
-  show IsIso ((Functor.associator _ _ _).hom.app K ≫
+  change IsIso ((Functor.associator _ _ _).hom.app K ≫
     (etaleModuleDerivedBaseChangeGeneral.{u, r} Λ j.toBase g (pullback.fst j.toBase g)
       (pullback.snd j.toBase g) pullback.condition).app
         ((etaleModuleDerivedExtensionByZeroUnbounded.{u, r} Λ j.immersion).obj K) ≫

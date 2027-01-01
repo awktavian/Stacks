@@ -44,6 +44,10 @@ exact. The two vanishing and surjectivity inputs are proved at `u + 1` and trans
 * [Stacks Project, Tag 03RK](https://stacks.math.columbia.edu/tag/03RK)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

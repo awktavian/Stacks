@@ -96,7 +96,7 @@ private theorem isCohenMacaulayLocalRingPropForm_iff (B : Type*) [CommRing B] [I
 private theorem isCohenMacaulay_self_of_isCohenMacaulayRing (R : Type u) [CommRing R]
     [IsNoetherianRing R] (hR : IsCohenMacaulayRing R) : Module.IsCohenMacaulay R R := by
   intro p _
-  have : p.asIdeal.IsPrime := p.2
+  have : p.asIdeal.IsPrime := p.isPrime
   let e : LocalizedModule p.asIdeal.primeCompl R ≃ₗ[Localization.AtPrime p.asIdeal]
       Localization.AtPrime p.asIdeal :=
     (IsLocalizedModule.linearEquiv p.asIdeal.primeCompl
@@ -144,7 +144,7 @@ private theorem isCohenMacaulayLocalRingPropForm_of_isDomain_of_ringKrullDim_eq_
   have hupp : (Module.depthSup R (IsLocalRing.maximalIdeal R) R : WithBot ℕ∞) ≤ 1 := by
     have h := Module.depth_le_supportDim R (IsLocalRing.maximalIdeal R) R (smul_top_ne_top R)
     rwa [depth_self_eq_depthSup, Module.supportDim_self_eq_ringKrullDim, hR] at h
-  show (localRingDepth R : WithBot ℕ∞) = ringKrullDim R
+  change (localRingDepth R : WithBot ℕ∞) = ringKrullDim R
   rw [localRingDepth_eq_depthSup, le_antisymm hupp hlow, hR]
 
 @[ega "IV 6.11.9" "partial"]
@@ -172,17 +172,17 @@ private theorem isCohenMacaulayRing_of_isDomain_of_ringKrullDim_eq_one (A : Type
 
 private theorem isUniversallyCatenary_of_forall_exists_affineOpen (S : Scheme.{u})
     [IsLocallyNoetherian S]
-    (hS : ∀ x : S, ∃ U : S.affineOpens, x ∈ U.1 ∧ Ring.IsUniversallyCatenary Γ(S, U.1)) :
+    (hS : ∀ x : S, ∃ U : S.affineOpens, x ∈ U.val ∧ Ring.IsUniversallyCatenary Γ(S, U.val)) :
     IsUniversallyCatenary S := by
   rw [isUniversallyCatenary_iff]
   intro X f hf
-  have key : ∀ x : X, ∃ V : X.affineOpens, x ∈ V.1 ∧ Ring.IsCatenary Γ(X, V.1) := by
+  have key : ∀ x : X, ∃ V : X.affineOpens, x ∈ V.val ∧ Ring.IsCatenary Γ(X, V.val) := by
     intro x
     obtain ⟨U, hxU, hU⟩ := hS (f.base x)
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ f ⁻¹ᵁ (U.1 : S.Opens) from hxU) (f ⁻¹ᵁ (U.1 : S.Opens)).isOpen
-    let _ : Algebra Γ(S, U.1) Γ(X, V) := (f.appLE U.1 V hVU).hom.toAlgebra
-    have : Algebra.FiniteType Γ(S, U.1) Γ(X, V) :=
+      (show x ∈ f ⁻¹ᵁ (U.val : S.Opens) from hxU) (f ⁻¹ᵁ (U.val : S.Opens)).isOpen
+    let _ : Algebra Γ(S, U.val) Γ(X, V) := (f.appLE U.val V hVU).hom.toAlgebra
+    have : Algebra.FiniteType Γ(S, U.val) Γ(X, V) :=
       HasRingHomProperty.appLE @LocallyOfFiniteType f hf U ⟨V, hV⟩ hVU
     exact ⟨⟨V, hV⟩, hxV, hU Γ(X, V)⟩
   choose V hxV hVcat using key
@@ -232,7 +232,7 @@ theorem isUniversallyCatenary_of_locallyOfFiniteType_over_isCohenMacaulay {X S :
   refine isUniversallyCatenary_of_locallyOfFiniteType f
     (isUniversallyCatenary_of_forall_exists_affineOpen S fun x => ?_)
   obtain ⟨U, hxU, hN, hCM⟩ := hS.exists_affineOpen x
-  exact ⟨U, hxU, @isUniversallyCatenary_of_isCohenMacaulayRing Γ(S, U.1) _ hN hCM⟩
+  exact ⟨U, hxU, @isUniversallyCatenary_of_isCohenMacaulayRing Γ(S, U.val) _ hN hCM⟩
 
 /-- The integers, lifted to an arbitrary universe, are universally catenary: `ULift ℤ` is a
 finite module algebra over `ℤ`, hence of finite type over it, and the integers are excellent. -/

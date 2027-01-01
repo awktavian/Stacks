@@ -390,7 +390,7 @@ theorem surjective_toCechCocycleZero {U W V : C} (h : W ⟶ U) (q₁ q₂ : V �
     (hd₀ : ∀ x, P.cechDiff₀ q₁ q₂ (eW x) = eV (Module.Descent.amitsurDiff₀ A B M x)) :
     Function.Surjective (P.toCechCocycleZero h q₁ q₂ hq) := fun x =>
   (P.exists_restrictₛₗ_eq_of_cechDiff₀_eq_zero A B M h q₁ q₂ eU eW eV heW heV haug hd₀
-    (AddMonoidHom.mem_ker.1 x.2)).imp fun _ hn => Subtype.ext hn
+    (AddMonoidHom.mem_ker.1 x.property)).imp fun _ hn => Subtype.ext hn
 
 omit [Module.FaithfullyFlat A B] in
 /-- **The identification forces the Čech complex to be a complex**, with no hypothesis on the
@@ -465,7 +465,7 @@ theorem surjective_toCechCocycleOne {W V V₃ : C} (q₁ q₂ : V ⟶ W) (t₁�
     (hd₁ : ∀ x, P.cechDiff₁ t₁₂ t₁₃ t₂₃ (eV x) = eV₃ (Module.Descent.amitsurDiff₁ A B M x)) :
     Function.Surjective (P.toCechCocycleOne q₁ q₂ t₁₂ t₁₃ t₂₃ hq₁ hq₂ hq₃) := fun x =>
   (P.exists_cechDiff₀_eq A B M q₁ q₂ t₁₂ t₁₃ t₂₃ eW eV eV₃ heV heV₃ hd₀ hd₁
-    (AddMonoidHom.mem_ker.1 x.2)).imp fun _ hp => Subtype.ext hp
+    (AddMonoidHom.mem_ker.1 x.property)).imp fun _ hp => Subtype.ext hp
 
 /-- **The Čech complex of a one-element covering is exact in degree one**, the statement of
 `PresheafOfModules.exists_cechDiff₀_eq` together with

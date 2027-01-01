@@ -119,31 +119,31 @@ def smashClosedImmersionAux : (n : ℕ) →
   | n + 1 =>
     let j := smashClosedImmersionAux n
     ⟨pullback.map (smashPointDifference k (ι ≫ f) xC xC' hxC hxC' n).Y.hom (ι ≫ f)
-        (smashPointDifference k f x x' hx hx' n).Y.hom f j.1 ι (𝟙 _)
-        (by rw [Category.comp_id, j.2.1]) (Category.comp_id _), by
+        (smashPointDifference k f x x' hx hx' n).Y.hom f j.val ι (𝟙 _)
+        (by rw [Category.comp_id, j.property.1]) (Category.comp_id _), by
       change pullback.map _ _ _ _ _ _ _ _ _ ≫ pullback.fst _ _ ≫ _ = pullback.fst _ _ ≫ _
-      rw [pullback.lift_fst_assoc, Category.assoc, j.2.1], by
+      rw [pullback.lift_fst_assoc, Category.assoc, j.property.1], by
       have : MorphismProperty.IsStableUnderComposition @IsClosedImmersion.{u} :=
         MorphismProperty.IsMultiplicative.toIsStableUnderComposition
-      exact MorphismProperty.pullbackMap (P := @IsClosedImmersion) j.2.2 inferInstance
-        j.2.1.symm rfl⟩
+      exact MorphismProperty.pullbackMap (P := @IsClosedImmersion) j.property.2 inferInstance
+        j.property.1.symm rfl⟩
 
 /-- The closed immersion `ι^n : C^n ⟶ X^n`. -/
 def smashClosedImmersion (n : ℕ) :
     (smashPointDifference k (ι ≫ f) xC xC' hxC hxC' n).Y.left ⟶
       (smashPointDifference k f x x' hx hx' n).Y.left :=
-  (smashClosedImmersionAux k f ι x x' hx hx' xC xC' hxC hxC' n).1
+  (smashClosedImmersionAux k f ι x x' hx hx' xC xC' hxC hxC' n).val
 
 /-- `ι^n` is a morphism over `k`. -/
 theorem smashClosedImmersion_comp (n : ℕ) :
     smashClosedImmersion k f ι x x' hx hx' xC xC' hxC hxC' n ≫
         (smashPointDifference k f x x' hx hx' n).Y.hom =
       (smashPointDifference k (ι ≫ f) xC xC' hxC hxC' n).Y.hom :=
-  (smashClosedImmersionAux k f ι x x' hx hx' xC xC' hxC hxC' n).2.1
+  (smashClosedImmersionAux k f ι x x' hx hx' xC xC' hxC hxC' n).property.1
 
 /-- `ι^n` is a closed immersion. -/
 instance (n : ℕ) : IsClosedImmersion (smashClosedImmersion k f ι x x' hx hx' xC xC' hxC hxC' n) :=
-  (smashClosedImmersionAux k f ι x x' hx hx' xC xC' hxC hxC' n).2.2
+  (smashClosedImmersionAux k f ι x x' hx hx' xC xC' hxC hxC' n).property.2
 
 /-- The recursion defining `ι^n`: `ι^{n+1} = ι^n × ι`. -/
 theorem smashClosedImmersion_succ (n : ℕ) :
@@ -251,17 +251,17 @@ def smashBaseChangeProjectionAux : (n : ℕ) →
     let pr := smashBaseChangeProjectionAux n
     ⟨pullback.map (smashPointDifferenceBaseChange k K f x x' hx hx' n).Y.hom
         (pullback.snd f (fieldExtensionBaseChangeSituation k K).g)
-        (smashPointDifference k f x x' hx hx' n).Y.hom f pr.1
+        (smashPointDifference k f x x' hx hx' n).Y.hom f pr.val
         (pullback.fst f (fieldExtensionBaseChangeSituation k K).g)
-        (fieldExtensionBaseChangeSituation k K).g pr.2.symm pullback.condition.symm, by
+        (fieldExtensionBaseChangeSituation k K).g pr.property.symm pullback.condition.symm, by
       change pullback.map _ _ _ _ _ _ _ _ _ ≫ pullback.fst _ _ ≫ _ = (pullback.fst _ _ ≫ _) ≫ _
-      rw [pullback.lift_fst_assoc, Category.assoc, pr.2, Category.assoc]⟩
+      rw [pullback.lift_fst_assoc, Category.assoc, pr.property, Category.assoc]⟩
 
 /-- The projection `(X_K)^n ⟶ X^n`. -/
 def smashBaseChangeProjection (n : ℕ) :
     (smashPointDifferenceBaseChange k K f x x' hx hx' n).Y.left ⟶
       (smashPointDifference k f x x' hx hx' n).Y.left :=
-  (smashBaseChangeProjectionAux k K f x x' hx hx' n).1
+  (smashBaseChangeProjectionAux k K f x x' hx hx' n).val
 
 /-- The projection `(X_K)^n ⟶ X^n` lies over `Spec K ⟶ Spec k`. -/
 theorem smashBaseChangeProjection_comp (n : ℕ) :
@@ -269,7 +269,7 @@ theorem smashBaseChangeProjection_comp (n : ℕ) :
         (smashPointDifference k f x x' hx hx' n).Y.hom =
       (smashPointDifferenceBaseChange k K f x x' hx hx' n).Y.hom ≫
         (fieldExtensionBaseChangeSituation k K).g :=
-  (smashBaseChangeProjectionAux k K f x x' hx hx' n).2
+  (smashBaseChangeProjectionAux k K f x x' hx hx' n).property
 
 /-- **`(X_K)^n` is the base change of `X^n`.** The square formed by the projection
 `(X_K)^n ⟶ X^n`, the two structure morphisms and `Spec K ⟶ Spec k` is cartesian. -/
@@ -417,11 +417,11 @@ theorem isOfFinAddOrder_smashPointDifference_of_baseChange [Algebra.IsAlgebraic 
     rw [map_nsmul, baseChangeChowPullbackOfIsPullback_smashPointDifference, ← map_nsmul, hm0,
       map_zero, zero_smul]
   obtain ⟨E, δ, hE⟩ := exists_finiteSubextension_baseChangeChowPullback_eq_zsmul k K Y 0 0 _ 0 hbc
-  have : FiniteDimensional k E.1 := E.2
+  have : FiniteDimensional k E.val := E.property
   obtain ⟨β, hβ⟩ := exists_finrank_zsmul_eq_zsmul_of_baseChangeChowPullbackOfIsPullback_eq_zsmul
-    k E.1 Y.hom 0 0 _ δ hE
+    k E.val Y.hom 0 0 _ δ hE
   refine isOfFinAddOrder_iff_nsmul_eq_zero.2
-    ⟨Module.finrank k E.1 * m, Nat.mul_pos Module.finrank_pos hm, ?_⟩
+    ⟨Module.finrank k E.val * m, Nat.mul_pos Module.finrank_pos hm, ?_⟩
   rwa [zero_smul, natCast_zsmul, ← mul_nsmul'] at hβ
 
 end BaseChange

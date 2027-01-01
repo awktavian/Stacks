@@ -44,16 +44,16 @@ theorem isOpenImmersion_cofanInj_of_isColimit (i : ι) : IsOpenImmersion B S hS 
 
 /-- The injections of a disjoint union of algebraic spaces form an étale covering. -/
 theorem isEtaleCovering_cofanInj_of_isColimit :
-    IsEtaleCovering B S hS (fun i => (X i).1) (fun i => (j i).hom) :=
-  FormalSpace.isEtaleCovering_of_isColimit_cofan (fun i => (X i).2) Z.2 _ hc
+    IsEtaleCovering B S hS (fun i => (X i).obj) (fun i => (j i).hom) :=
+  FormalSpace.isEtaleCovering_of_isColimit_cofan (fun i => (X i).property) Z.property _ hc
 
 /-- The injections of a disjoint union of algebraic spaces are étale. -/
 theorem isEtale_cofanInj_of_isColimit (i : ι) : IsEtale B S hS (j i).hom :=
   (isEtaleCovering_cofanInj_of_isColimit hc).etale i
 
 /-- Every point of a disjoint union of algebraic spaces comes from one of the summands. -/
-theorem exists_pointsMap_cofanInj_eq_of_isColimit (x : points B S hS Z.1) :
-    ∃ i, ∃ y : points B S hS (X i).1, pointsMap B S hS _ (j i).hom y = x :=
+theorem exists_pointsMap_cofanInj_eq_of_isColimit (x : points B S hS Z.obj) :
+    ∃ i, ∃ y : points B S hS (X i).obj, pointsMap B S hS _ (j i).hom y = x :=
   Set.mem_iUnion.1 ((isEtaleCovering_cofanInj_of_isColimit hc).jointly_surjective.symm ▸
     Set.mem_univ x)
 

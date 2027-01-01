@@ -206,10 +206,10 @@ def unitComplexHomEquivCocycles (U : X.C) :
     (X.restrictComplex (structureSheafComplex X) U ⟶ X.restrictComplex A U) ≃
       {s : (A.X 0).val.obj (op U) // (A.d 0 1).val.app (op U) s = 0} where
   toFun β := ⟨cocycleOfUnitComplexHom X β, cocycleOfUnitComplexHom_d X β⟩
-  invFun s := unitComplexHomOfCocycle X s.1 s.2
+  invFun s := unitComplexHomOfCocycle X s.val s.property
   left_inv β := unitComplexHom_ext X
     (cocycleOfUnitComplexHom_unitComplexHomOfCocycle X _ (cocycleOfUnitComplexHom_d X β))
-  right_inv s := Subtype.ext (cocycleOfUnitComplexHom_unitComplexHomOfCocycle X s.1 s.2)
+  right_inv s := Subtype.ext (cocycleOfUnitComplexHom_unitComplexHomOfCocycle X s.val s.property)
 
 /-- The comparison of a restriction to the slice over `U` followed by restriction along
 `g : V ⟶ U` with the restriction to the slice over `V`, degreewise on complexes. This is

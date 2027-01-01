@@ -80,8 +80,8 @@ space `G` over `U` is finite when its structure morphism `G ⟶ U` is a finite m
 algebraic spaces (Stacks 03ZP). Read at the automorphism group algebraic space of a point, this
 is the phrase "the automorphism group is finite" of Remark 0DTU. -/
 abbrev IsFiniteOverBase (U : BigFppfOver B S hS)
-    (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u) : Prop :=
-  Space.IsFinite B U.left.1 U.left.2 ((isTerminal_siteTerminalSpace B S hS U).from G)
+    (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u) : Prop :=
+  Space.IsFinite B U.left.obj U.left.property ((isTerminal_siteTerminalSpace B S hS U).from G)
 
 /-- **The étale local chart of a quasi-DM stack with separated diagonal at a point `x`.**
 
@@ -233,13 +233,14 @@ represented by an object `V` of the site of `U`. If `G` is finite over `U`
 points. This is how the finiteness of an automorphism group in the sense of Remark 0DTU is read
 off a scheme representing it. -/
 theorem finite_of_isFiniteOverBase_of_iso (U : BigFppfOver B S hS)
-    [IsAffine U.left.1] [Finite U.left.1]
-    (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u) (V : BigFppfOver B U.left.1 U.left.2)
+    [IsAffine U.left.obj] [Finite U.left.obj]
+    (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u) (V : BigFppfOver B U.left.obj
+        U.left.property)
     (eV : G ≅ yoneda.obj V) (hG : IsFiniteOverBase B S hS U G) :
-    Finite V.left.1 := by
-  let U' : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 _)
-  have hU' : IsAffine ((BigFppfOver.toScheme B U.left.1 U.left.2).obj U') :=
-    inferInstanceAs (IsAffine U.left.1)
+    Finite V.left.obj := by
+  let U' : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 _)
+  have hU' : IsAffine ((BigFppfOver.toScheme B U.left.obj U.left.property).obj U') :=
+    inferInstanceAs (IsAffine U.left.obj)
   let ξ : yoneda.obj U' ⟶ siteTerminalSpace B S hS U := yoneda.map (terminal.from U')
   have : IsIso ξ := by
     have : IsIso (terminal.from U') :=
@@ -250,13 +251,13 @@ theorem finite_of_isFiniteOverBase_of_iso (U : BigFppfOver B S hS)
   let eYo : yoneda.obj V' ≅ yoneda.obj V := asIso i ≪≫ eV
   let eVV : V' ≅ V := Yoneda.fullyFaithful.preimageIso eYo
   have := hfin
-  have : Finite ((BigFppfOver.toScheme B U.left.1 U.left.2).obj V') := by
-    have h := ((BigFppfOver.toScheme B U.left.1 U.left.2).map q).finite_preimage
-      (Set.finite_univ : (Set.univ : Set U.left.1).Finite)
+  have : Finite ((BigFppfOver.toScheme B U.left.obj U.left.property).obj V') := by
+    have h := ((BigFppfOver.toScheme B U.left.obj U.left.property).map q).finite_preimage
+      (Set.finite_univ : (Set.univ : Set U.left.obj).Finite)
     rw [Set.preimage_univ] at h
     exact Set.finite_univ_iff.mp h
   exact Finite.of_equiv _
-    ((BigFppfOver.toScheme B U.left.1 U.left.2).mapIso eVV).hom.homeomorph.toEquiv
+    ((BigFppfOver.toScheme B U.left.obj U.left.property).mapIso eVV).hom.homeomorph.toEquiv
 
 end AlgebraicGeometry.Stack.EtaleLocalStructure
 

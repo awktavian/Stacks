@@ -74,11 +74,11 @@ theorem projective_linearPairPullback_unit :
 /-- **The higher `Ext` out of `V` into `ψ_A^* G̲` vanish**, by the adjunction `φ_A^* ⊣ ψ_A^*`
 and the projectivity of `φ_A^* V`. -/
 theorem subsingleton_ext_tautological_symPairExtension_unit
-    [HasExt.{t} (PairModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)]
+    [HasExt.{t} (PresheafOfModules.{max (u + 1) (v + 1) w} (pairRingDiagram.{v} A))]
     (G : ModuleCat.{max (u + 1) (v + 1) w} A) (n : ℕ) :
     Subsingleton (Ext.{t} (tautologicalPairModule.{w, v} A)
       (symPairExtension.{w, v} (unitPairModule.{v} A) G) (n + 1)) := by
-  let := HasExt.standard (ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)
+  let := HasExt.standard (PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
   have : Projective ((PresheafOfModules.pushforward.{max (u + 1) (v + 1) w}
       (linearPairRingHom.{v, u} (A := A) (unitPairModule.{v} A))).obj
         (tautologicalPairModule.{w, v} A)) := projective_linearPairPullback_unit
@@ -100,7 +100,7 @@ variable {A : Type u} [CommRing A]
 /-- **The higher `Ext` out of `V` into `ψ_N^* M̲` vanish.** Every class is fixed by the
 weight-one projection, which factors through `ψ_A^* (N ⊗ M)̲`. -/
 theorem subsingleton_ext_tautological_symPairExtension
-    [HasExt.{t} (PairModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)]
+    [HasExt.{t} (PresheafOfModules.{max (u + 1) (v + 1) w} (pairRingDiagram.{v} A))]
     (N : Type (max u v)) [AddCommGroup N] [Module A N]
     (M : ModuleCat.{max (u + 1) (v + 1) w} A) (n : ℕ) :
     Subsingleton (Ext.{t} (tautologicalPairModule.{w, v} A) (symPairExtension.{w, v} N M)
@@ -122,12 +122,13 @@ theorem subsingleton_ext_tautological_symPairExtension
 
 /-- **The higher `Ext` from a linearly adequate functor into `M̲` vanish**, in every degree. -/
 theorem subsingleton_ext_isLinearlyAdequate_moduleExtension
-    [HasExt.{t} (ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)]
-    (L : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (hL : IsLinearlyAdequate (𝟭 _) L)
+    [HasExt.{t} (PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))]
+    (L : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
+    (hL : IsLinearlyAdequate (𝟭 _) L)
     (M : ModuleCat.{max (u + 1) (v + 1) w} A) (n : ℕ) :
     Subsingleton (Ext.{t} L (moduleExtension.{max (u + 1) (v + 1) w, v} A M) (n + 1)) := by
   obtain ⟨N, _, _, -, ⟨e⟩⟩ := exists_iso_linearPairPullback L hL
-  let := HasExt.standard (PairModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)
+  let := HasExt.standard (PresheafOfModules.{max (u + 1) (v + 1) w} (pairRingDiagram.{v} A))
   have := subsingleton_ext_tautological_symPairExtension N M n
   have : Subsingleton (Ext.{t} ((PresheafOfModules.pushforward.{max (u + 1) (v + 1) w}
       (linearPairRingHom.{v, u} (A := A) N)).obj (tautologicalPairModule.{w, v} A))
@@ -156,7 +157,7 @@ theorem subsingleton_zExt_moduleExtension_of_finitePresentation
       (moduleExtension.{max (u + 1) (v + 1) w, v} A M) i) := by
   refine subsingleton_zExt_moduleExtension_of_linearlyAdequate.{v, u, max (u + 1) (v + 1) w}
     A M P (fun L hL k => ?_) i hi
-  let := HasExt.standard (ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)
+  let := HasExt.standard (PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
   have := subsingleton_ext_isLinearlyAdequate_moduleExtension L hL M k
   exact (Abelian.Ext.homAddEquiv (X := L)
     (Y := moduleExtension.{max (u + 1) (v + 1) w, v} A M) (n := k + 1)).symm.subsingleton
@@ -175,7 +176,8 @@ module-valued functor on the commutative `A`-algebras. Then `Ext^i(L, M̲) = 0` 
 where `M̲` is `B ↦ B ⊗[A] M`. -/
 @[stacks 06ZH "every degree i > 0, by the source's two dimension shifts from Tag 06ZG"]
 theorem subsingleton_zExt_isLinearlyAdequate_moduleExtension
-    (L : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (hL : IsLinearlyAdequate (𝟭 _) L)
+    (L : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
+    (hL : IsLinearlyAdequate (𝟭 _) L)
     (M : ModuleCat.{max (u + 1) (v + 1) w} A) (i : ℤ) (hi : 0 < i) :
     Subsingleton (Abelian.zExt L (moduleExtension.{max (u + 1) (v + 1) w, v} A M) i) :=
   subsingleton_zExt_of_isLinearlyAdequate.{u, v, max (u + 1) (v + 1) w} L hL M
@@ -186,7 +188,8 @@ the adequate module-valued functors vanish: `R^p Q(F) = 0` for every `p > 0` and
 functor `F`. -/
 @[stacks 06ZI "every degree p > 0 and every adequate F"]
 theorem isZero_rightDerivedPlus_adequateCoreflection_of_isAdequate
-    (F : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (hF : IsAdequate (𝟭 _) F)
+    (F : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
+    (hF : IsAdequate (𝟭 _) F)
     (p : ℤ) (hp : 0 < p) :
     IsZero (((adequateCoreflection.{u, v, w} A).rightDerivedPlus p).obj F) :=
   isZero_rightDerivedPlus_adequateCoreflection.{u, v, w} A

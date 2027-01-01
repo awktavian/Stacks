@@ -76,7 +76,7 @@ public def hEtaleCohomologyComparison (B : BigHSite.{u}) :
     Stacks.ComparingTopologies.CohomologyComparison (hAssociatedBigEtaleSite B).Scheme :=
   properEtaleCohomologyComparison (hAssociatedBigEtaleSite B) B.precoverage
     (BigHSite.etalePrecoverage_le_precoverage B)
-    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.1 X.2 F).1)
+    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.obj X.property F).1)
     (BigHSite.properDirectImageComparison B)
     (BigHSite.exists_properRefinement B)
 

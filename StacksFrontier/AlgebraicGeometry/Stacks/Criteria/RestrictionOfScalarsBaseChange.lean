@@ -2,6 +2,7 @@ module
 
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Stacks.Criteria.RestrictionOfScalars
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Base change for restriction of scalars
@@ -311,14 +312,15 @@ private theorem RestrictionPair.baseChange_injective
   let c₁ : conv := ⟨p₁.baseChange hZ hX, rfl⟩
   let c₂ : conv := ⟨p₂.baseChange hZ hX, by rw [RestrictionPair.baseChange_base, hbase]⟩
   have hc : c₁ = c₂ := Subtype.ext h
-  have h₁ : RestrictionPair.baseChangeInv hZ hX p₁.base c₁.1 c₁.2 = p₁ :=
+  have h₁ : RestrictionPair.baseChangeInv hZ hX p₁.base c₁.val c₁.property = p₁ :=
     RestrictionPair.baseChangeInv_baseChange hZ hX p₁
-  have h₂ : RestrictionPair.baseChangeInv hZ hX p₁.base c₂.1 c₂.2 = p₂ :=
-    (RestrictionPair.baseChangeInv_congr hZ hX p₁.base p₂.base _ c₂.2
+  have h₂ : RestrictionPair.baseChangeInv hZ hX p₁.base c₂.val c₂.property = p₂ :=
+    (RestrictionPair.baseChangeInv_congr hZ hX p₁.base p₂.base _ c₂.property
         (by rw [RestrictionPair.baseChange_base]) hbase).trans
       (RestrictionPair.baseChangeInv_baseChange hZ hX p₂)
   exact h₁.symm.trans
-    ((congrArg (fun q : conv => RestrictionPair.baseChangeInv hZ hX p₁.base q.1 q.2) hc).trans h₂)
+    ((congrArg (fun q : conv => RestrictionPair.baseChangeInv hZ hX p₁.base q.val q.property)
+        hc).trans h₂)
 
 /-- **Base change of pairs preserves being a base change along a morphism of test presheaves.**
 This is what makes the comparison of the two restriction-of-scalars presheaves natural. -/
@@ -368,7 +370,7 @@ of that section. -/
 private theorem projection_comp_baseChangeMap :
     r'.projection ≫ b.hom = baseChangeMap hZ hX r r' ≫ r.projection := by
   ext I v
-  show b.hom.app I (r'.projection.app I v) =
+  change b.hom.app I (r'.projection.app I v) =
     r.projection.app I ((baseChangeMap hZ hX r r').app I v)
   rw [projection_app_apply r' I v,
     projection_app_apply r I ((baseChangeMap hZ hX r r').app I v),

@@ -29,6 +29,11 @@ and 06YR.
 * `AlgebraicGeometry.Space.exists_quasiIso_isKFlat_extensionByZero`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_smallEtalePostcomp
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

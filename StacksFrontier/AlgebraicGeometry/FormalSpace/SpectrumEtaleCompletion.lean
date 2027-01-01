@@ -167,8 +167,8 @@ definition `J` of `R` and the kernel of the projection of `A^∧` onto `A ⧸ JA
 of the étale ring map `R ⧸ J → A^∧ ⧸ ker (A^∧ → A ⧸ JA)`. -/
 theorem etale_quotientMap_kerProjectionIdeal_of_eq (f : R →+* A) (hf : f.Etale)
     (φ : R →+* CompletionOver f) (hφ : φ = canonicalMap f) (J : WeakIdealOfDefinitionIndex R)
-    (hJK : J.1 ≤ Ideal.comap φ (kerProjectionIdeal f J).1) :
-    RingHom.Etale (Ideal.quotientMap (kerProjectionIdeal f J).1 φ hJK) := by
+    (hJK : J.val ≤ Ideal.comap φ (kerProjectionIdeal f J).val) :
+    RingHom.Etale (Ideal.quotientMap (kerProjectionIdeal f J).val φ hJK) := by
   subst hφ
   exact etale_quotientMap_canonicalMap hf J
 
@@ -180,11 +180,11 @@ theorem etale_toScheme_map_stageMap_kerProjectionIdeal (f : R →+* A) (hf : f.E
     {D : QuotientSystem B S hS R} {E : QuotientSystem B S hS (CompletionOver f)}
     (g : ContinuousHom D E) (hg : g.toRingHom = canonicalMap f)
     (J : WeakIdealOfDefinitionIndex R)
-    (hJK : J.1 ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).1) :
+    (hJK : J.val ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).val) :
     AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map
       ((BigAffineFppf.inclusion B S hS).map (g.stageMap J (kerProjectionIdeal f J) hJK))) := by
   change AlgebraicGeometry.Etale (Spec.map (CommRingCat.ofHom
-    (Ideal.quotientMap (kerProjectionIdeal f J).1 g.toRingHom hJK)))
+    (Ideal.quotientMap (kerProjectionIdeal f J).val g.toRingHom hJK)))
   exact (AlgebraicGeometry.HasRingHomProperty.Spec_iff (P := @AlgebraicGeometry.Etale.{u})).mpr
     (etale_quotientMap_kerProjectionIdeal_of_eq f hf g.toRingHom hg J hJK)
 
@@ -243,7 +243,7 @@ theorem relative_etale_formalSpectrumMap_completionOver (f : R →+* A) (hf : f.
     (relative_isAffineHom_formalSpectrumMap_completionOver hR f
       (finiteType_of_etale f hf) D hD E g hg).rep fun T W hT t a q hpb ↦ ?_
   obtain ⟨J, pJ, hpJ⟩ := exists_factorsThroughStage_of_compactSpace hR.1 D T hT t
-  have hJK : J.1 ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).1 :=
+  have hJK : J.val ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).val :=
     le_comap_kerProjectionIdeal f g hg J
   have hinner := IsPullback.of_hasPullback
     ((BigAffineFppf.inclusion B S hS).map (g.stageMap J (kerProjectionIdeal f J) hJK)) pJ
@@ -310,10 +310,10 @@ theorem exists_iso_of_isPullback_stage (D : QuotientSystem B S hS R)
   let P₀ : I ⥤ BigFppfOver B S hS := ι ⋙ D.diagram ⋙ BigAffineFppf.inclusion B S hS
   let cι : (P₀ ⋙ Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)) ⟶
       (Functor.const I).obj (formalSpectrum D) :=
-    { app := fun i ↦ formalSpectrumInclusion D i.1
+    { app := fun i ↦ formalSpectrumInclusion D i.val
       naturality := fun i j g ↦ by
         change (formalSpectrumDiagram D).map (ι.map g) ≫
-          formalSpectrumInclusion D j.1 = formalSpectrumInclusion D i.1 ≫ 𝟙 _
+          formalSpectrumInclusion D j.val = formalSpectrumInclusion D i.val ≫ 𝟙 _
         rw [Category.comp_id]
         exact colimit.w (formalSpectrumDiagram D) (ι.map g) }
   have hcw : IsColimit ((colimit.cocone (formalSpectrumDiagram D)).whisker ι) :=
@@ -325,7 +325,8 @@ theorem exists_iso_of_isPullback_stage (D : QuotientSystem B S hS R)
       (P₀ ⋙ Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS))).of_iso
       ((colimit.isColimit _).uniqueUpToIso hcc)
   exact exists_iso_of_isPullback_least_stage B S hS (⟨OrderDual.toDual J₀, le_rfl⟩ : I)
-    (fun i ↦ i.2) P₀ (fun _ _ g ↦ quotientSystem_transition_isThickening' D (leOfHom (ι.map g)))
+    (fun i ↦ i.property) P₀ (fun _ _ g ↦
+        quotientSystem_transition_isThickening' D (leOfHom (ι.map g)))
     (Cocone.mk (formalSpectrum D) cι) hc p q hpEt hqEt hX hZ
 
 end Completion

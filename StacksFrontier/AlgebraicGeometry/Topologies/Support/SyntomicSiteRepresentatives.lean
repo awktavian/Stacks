@@ -77,8 +77,8 @@ private lemma isSyntomicCovering_shrink {T : Scheme.{u}}
     IsSyntomicCovering U.shrink.X U.shrink.f := by
   classical
   refine ⟨fun i => ?_, Set.eq_univ_iff_forall.mpr fun x => ?_⟩
-  · obtain ⟨j, hX, hf⟩ := Presieve.ofArrows_surj U.f _ i.2
-    change Syntomic i.1.2
+  · obtain ⟨j, hX, hf⟩ := Presieve.ofArrows_surj U.f _ i.property
+    change Syntomic i.val.2
     rw [hf]
     exact MorphismProperty.comp_mem (@Syntomic) (eqToHom hX.symm) (U.f j)
       ((isSyntomicCovering_singleton_of_isIso (eqToHom hX.symm)).1 ()) (hU.1 j)
@@ -93,7 +93,7 @@ private lemma shrink_source_iso {B : BigSyntomicSite.{u}} {T : Scheme.{u}}
     (i : U.shrink.I₀) :
     ∃ V : B.category, Nonempty (U.shrink.X i ≅ B.inclusion.obj V) := by
   classical
-  obtain ⟨j, hX, -⟩ := Presieve.ofArrows_surj U.f _ i.2
+  obtain ⟨j, hX, -⟩ := Presieve.ofArrows_surj U.f _ i.property
   obtain ⟨V, ⟨e⟩⟩ := hrep j
   exact ⟨V, ⟨(eqToIso hX.symm) ≪≫ e⟩⟩
 
@@ -105,7 +105,7 @@ private lemma tautologicallyEquivalent_shrink {S : Scheme.{u}}
   · refine ⟨E.toShrink.s₀, fun i => ⟨Iso.refl _, ?_⟩⟩
     simpa [PreZeroHypercover.toShrink] using E.toShrink.w₀ i
   · refine ⟨E.fromShrink.s₀, fun i => ⟨eqToIso (show E.shrink.X i = E.X (E.fromShrink.s₀ i) from
-      (Presieve.ofArrows_surj E.f _ i.2).choose_spec.1.symm), ?_⟩⟩
+      (Presieve.ofArrows_surj E.f _ i.property).choose_spec.1.symm), ?_⟩⟩
     convert E.fromShrink.w₀ i using 1
     rfl
 

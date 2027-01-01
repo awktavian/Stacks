@@ -230,7 +230,7 @@ theorem affineRestrictCover_coe {S : GlobalCrystallineSituation.{u}}
     (A : CrystallineThickening S) {I : Type (u + 1)}
     (V : I → A.obj.thickening.target.scheme.Opens)
     (hcov : ∀ x : A.obj.thickening.target.scheme, ∃ i, x ∈ V i) :
-    (affineRestrictCover A V hcov).1 = A.restrictOpenCover V :=
+    (affineRestrictCover A V hcov).val = A.restrictOpenCover V :=
   rfl
 
 /-- **The system of coverings of the small crystalline site by restrictions to affine opens**, in
@@ -241,7 +241,7 @@ def affineRestrictCoverings {S : GlobalCrystallineSituation.{u}} (A : Crystallin
     Set { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A } :=
   {E | ∃ (I : Type (u + 1)) (V : I → A.obj.thickening.target.scheme.Opens),
     (∀ i, IsAffineOpen (V i)) ∧ (∀ x : A.obj.thickening.target.scheme, ∃ i, x ∈ V i) ∧
-      E.1 = A.restrictOpenCover V}
+      E.val = A.restrictOpenCover V}
 
 /-- **A family of restrictions of `A` to affine opens covering its ambient scheme belongs to the
 system `affineRestrictCoverings`.** -/
@@ -261,7 +261,7 @@ theorem affineRestrictCoverings_cofinal (S : GlobalCrystallineSituation.{u})
     (B : Set (CrystallineThickening S)) :
     ∀ A ∈ B, ∀ R ∈ smallTopology S A,
       ∃ E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A },
-        E ∈ affineRestrictCoverings A ∧ E.1.sieve₀ ≤ R := by
+        E ∈ affineRestrictCoverings A ∧ E.val.sieve₀ ≤ R := by
   intro A _ R hR
   obtain ⟨V, hVaff, hVcov, hVle⟩ :=
     CrystallineThickening.exists_isAffineOpen_restrictOpenCover_le hR
@@ -276,8 +276,8 @@ slice category `Over A`.  This is the hypothesis `hProducts` of
 theorem hasProduct_of_mem_affineRestrictCoverings {S : GlobalCrystallineSituation.{u}}
     {A : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A })
-    (hE : E ∈ affineRestrictCoverings A) (p : ℕ) (i : Fin (p + 1) → E.1.I₀) :
-    HasProduct fun a ↦ Over.mk (E.1.f (i a)) := by
+    (hE : E ∈ affineRestrictCoverings A) (p : ℕ) (i : Fin (p + 1) → E.val.I₀) :
+    HasProduct fun a ↦ Over.mk (E.val.f (i a)) := by
   obtain ⟨E, hEcov⟩ := E
   obtain ⟨I, V, -, -, rfl⟩ := hE
   exact CrystallineThickening.hasProduct_restrictOpenCover A V p i

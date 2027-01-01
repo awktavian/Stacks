@@ -82,7 +82,7 @@ private theorem exists_comp_natIso_retraction {C D E : Type*} [Category C] [Cate
     (r : F.obj B ⟶ F.obj A) (hr : F.map f ≫ r = 𝟙 _) :
     ∃ r' : G.obj B ⟶ G.obj A, G.map f ≫ r' = 𝟙 _ := by
   refine ⟨α.inv.app B ≫ K.map r ≫ α.hom.app A, natIso_retraction α f (K.map r) ?_⟩
-  show K.map (F.map f) ≫ K.map r = 𝟙 _
+  change K.map (F.map f) ≫ K.map r = 𝟙 _
   rw [← K.map_comp, hr, K.map_id]
 
 /-- **A retraction of the slice restriction of a map gives one of its open-subscheme
@@ -180,11 +180,11 @@ theorem exists_opens_isRegularImmersion_of_factors_of_split (i : Z ⟶ Y) (j : Y
   have hY : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian j
   have hzW' : z ∈ W ⊓ U := ⟨hzW, hzU⟩
   have hregW' : IsRegularImmersion ((W ⊓ U).ι ≫ i) :=
-    isRegularImmersion_comp_of_isOpenImmersion_le (W ⊓ U).ι i (fun w => w.2.1) hregW
+    isRegularImmersion_comp_of_isOpenImmersion_le (W ⊓ U).ι i (fun w => w.property.1) hregW
   have hji' : ∃ U' : (W ⊓ U).toScheme.Opens, (⟨z, hzW'⟩ : (W ⊓ U).toScheme) ∈ U' ∧
       IsRegularImmersion (U'.ι ≫ (((W ⊓ U).ι ≫ i) ≫ j)) :=
     ⟨⊤, trivial, isRegularImmersion_comp_of_isOpenImmersion_le
-      ((⊤ : (W ⊓ U).toScheme.Opens).ι ≫ (W ⊓ U).ι) (i ≫ j) (fun w => w.1.2.2) hregU⟩
+      ((⊤ : (W ⊓ U).toScheme.Opens).ι ≫ (W ⊓ U).ι) (i ≫ j) (fun w => w.val.property.2) hregU⟩
   exact ⟨⟨W, hzW, hregW⟩, (exists_opens_isRegularImmersion_of_split ((W ⊓ U).ι ≫ i) j
     (isSplitExactConormalSequence_of_isRegularImmersion ((W ⊓ U).ι ≫ i) j hregW')
     ⟨z, hzW'⟩ hji').2⟩

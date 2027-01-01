@@ -177,14 +177,14 @@ private lemma exists_finiteType_cycle_subobject_epi
     { app := fun i => factorThruImage (α'.app i)
       naturality := by
         intro i j f
-        show D'.map f ≫ factorThruImage (α'.app j) =
+        change D'.map f ≫ factorThruImage (α'.app j) =
           factorThruImage (α'.app i) ≫ image.map (A'.map f)
         exact (image.factor_map (A'.map f)).symm }
   let μ : I ⟶ (Functor.const ι).obj H :=
     { app := fun i => image.ι (α'.app i)
       naturality := by
         intro i j f
-        show image.map (A'.map f) ≫ image.ι (α'.app j) =
+        change image.map (A'.map f) ≫ image.ι (α'.app j) =
           image.ι (α'.app i) ≫ 𝟙 H
         calc
           image.map (A'.map f) ≫ image.ι (α'.app j) =
@@ -198,7 +198,7 @@ private lemma exists_finiteType_cycle_subobject_epi
   have hιμ : ∀ i : ι, colimit.ι I i ≫ (colim (J := ι) (C := X.Modules)).map μ =
       μ.app i ≫ colimit.ι ((Functor.const ι).obj H) i := fun i => ι_colimMap μ i
   have hμapp : ∀ i : ι, Mono (μ.app i) := fun i => by
-    show Mono (image.ι (α'.app i)); infer_instance
+    change Mono (image.ι (α'.app i)); infer_instance
   have hμmono : Mono μ := NatTrans.mono_of_mono_app μ
   have hgmono : Mono g := by
     have : IsFiltered ι := isFiltered_of_directed_le_nonempty ι
@@ -385,10 +385,10 @@ private lemma exists_quasiIso_from_shifted_mappingCone
   let φ : T₁ ⟶ T₂ :=
     completeDistinguishedTriangleMorphism T₁ T₂ hT₁ hT₂ (q.map g) (𝟙 _) key
   have h₁ : IsIso (DerivedCategory.Qh.map φ.hom₁) := by
-    show IsIso (DerivedCategory.Qh.map (q.map g))
+    change IsIso (DerivedCategory.Qh.map (q.map g))
     exact (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso C) g).mpr inferInstance
   have h₂ : IsIso (DerivedCategory.Qh.map φ.hom₂) := by
-    show IsIso (DerivedCategory.Qh.map (𝟙 _))
+    change IsIso (DerivedCategory.Qh.map (𝟙 _))
     infer_instance
   have h₃ : IsIso (DerivedCategory.Qh.map φ.hom₃) :=
     isIso₃_of_isIso₁₂ (DerivedCategory.Qh.mapTriangle.map φ)
@@ -399,7 +399,7 @@ private lemma exists_quasiIso_from_shifted_mappingCone
   have hf : QuasiIso f := by
     apply (DerivedCategory.isIso_Q_map_iff_quasiIso C f).mp
     apply (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso C) f).mp
-    show IsIso (DerivedCategory.Qh.map (q.map f))
+    change IsIso (DerivedCategory.Qh.map (q.map f))
     rwa [hmap]
   have hfin : QuasiIso (f⟦(-1 : ℤ)⟧' ≫ (shiftShiftNeg F (1 : ℤ)).hom) := inferInstance
   exact ⟨f⟦(-1 : ℤ)⟧' ≫ (shiftShiftNeg F (1 : ℤ)).hom, hfin⟩
@@ -417,7 +417,7 @@ private lemma isZero_homology_mappingCone_of_epi
   have hT := DerivedCategory.mappingCone_triangle_distinguished α
   have hex := homologyMap_exact₃_of_distTriang T hT n (n + 1) rfl
   refine hex.isZero_X₂ ?_ (hA.eq_of_tgt _ _)
-  show HomologicalComplex.homologyMap (mappingCone.inr α) n = 0
+  change HomologicalComplex.homologyMap (mappingCone.inr α) n = 0
   rw [← cancel_epi (HomologicalComplex.homologyMap α n), comp_zero]
   exact homologyMap_comp_eq_zero_of_distTriang T hT n
 
@@ -732,19 +732,19 @@ private lemma exists_reindexed_cover_uniform_interval
     Opens.mem_iSup.mp (show x ∈ iSup U from by rw [hU]; trivial)
   choose ix hix using hpt
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun x : T => (U (ix x) : Set T))
-    (fun x => (U (ix x)).2) (fun x _ => Set.mem_iUnion.mpr ⟨x, hix x⟩)
+    (fun x => (U (ix x)).is_open') (fun x _ => Set.mem_iUnion.mpr ⟨x, hix x⟩)
   refine ⟨-(s.sup fun y => (a (ix y)).natAbs : ℕ), (s.sup fun y => (b (ix y)).natAbs : ℕ),
-    {y : T // y ∈ s}, fun y => ix y.1, ?_, fun y => ?_⟩
+    {y : T // y ∈ s}, fun y => ix y.val, ?_, fun y => ?_⟩
   · refine le_antisymm le_top fun x _ => Opens.mem_iSup.mpr ?_
     have hx := hs (Set.mem_univ x)
     simp only [Set.mem_iUnion, exists_prop] at hx
     obtain ⟨y, hy, hxy⟩ := hx
     exact ⟨⟨y, hy⟩, hxy⟩
   · dsimp only
-    have h₁ : ((a (ix y.1)).natAbs : ℤ) ≤ ((s.sup fun z => (a (ix z)).natAbs : ℕ) : ℤ) :=
-      Int.ofNat_le.mpr (Finset.le_sup (f := fun z => (a (ix z)).natAbs) y.2)
-    have h₂ : ((b (ix y.1)).natAbs : ℤ) ≤ ((s.sup fun z => (b (ix z)).natAbs : ℕ) : ℤ) :=
-      Int.ofNat_le.mpr (Finset.le_sup (f := fun z => (b (ix z)).natAbs) y.2)
+    have h₁ : ((a (ix y.val)).natAbs : ℤ) ≤ ((s.sup fun z => (a (ix z)).natAbs : ℕ) : ℤ) :=
+      Int.ofNat_le.mpr (Finset.le_sup (f := fun z => (a (ix z)).natAbs) y.property)
+    have h₂ : ((b (ix y.val)).natAbs : ℤ) ≤ ((s.sup fun z => (b (ix z)).natAbs : ℕ) : ℤ) :=
+      Int.ofNat_le.mpr (Finset.le_sup (f := fun z => (b (ix z)).natAbs) y.property)
     omega
 
 /-- **A perfect object of `D(O_X)` on a quasi-compact ringed space has Tor amplitude in a single
@@ -882,7 +882,7 @@ private lemma isQuasicoherent_of_isFiniteLocallyFree (X : Scheme.{u}) (M : X.Mod
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.mk.{u, u, u}
       hM.exists_isFiniteLocallyFreeData
   have hfpM : M.IsFinitePresentation := Stacks.FiniteLocallyFree.isFinitePresentation M
-  obtain ⟨σ, -⟩ := hfpM.1
+  obtain ⟨σ, -⟩ := hfpM.exists_quasicoherentData
   exact σ.isQuasicoherent
 
 /-- **The resolution property applied to the cycles.** A finite locally free module maps to the

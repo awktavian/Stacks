@@ -28,6 +28,11 @@ distinguished squares of [Stacks, Tag 08GP].
   étale monomorphism the counit `(Rj_* E)|_U ⟶ E` is invertible on `D_QCoh`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -35,8 +40,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -46,14 +49,19 @@ attribute [local instance] etaleModulePullback_additive
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
 
 /-- The restricted étale restriction functor commutes with the shift. -/
-instance commShift_quasicoherentDerivedEtalePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
+@[instance_reducible]
+def commShift_quasicoherentDerivedEtalePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (quasicoherentDerivedEtalePullback B S hS f hf).CommShift ℤ :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).CommShift ℤ)
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedEtalePullback
+
 /-- The restricted étale restriction functor is triangulated. -/
-instance isTriangulated_quasicoherentDerivedEtalePullback (f : X ⟶ Y)
+theorem isTriangulated_quasicoherentDerivedEtalePullback (f : X ⟶ Y)
     (hf : IsEtale B S hS f.hom) : (quasicoherentDerivedEtalePullback B S hS f hf).IsTriangulated :=
   inferInstanceAs (ObjectProperty.lift _ _ _).IsTriangulated
+
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedEtalePullback
 
 /-- For an étale morphism the restricted derived pullback is the restricted étale restriction. -/
 def quasicoherentDerivedModulePullbackIsoEtale (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
@@ -85,7 +93,7 @@ def quasicoherentDerivedPushforwardFullyFaithfulOfMono (j : X ⟶ Y) (hj : IsEta
 
 /-- The counit `(Rj_* E)|_U ⟶ E` is invertible on `D_QCoh` for an étale monomorphism `j`, that is
 for an open immersion. -/
-instance isIso_quasicoherentDerivedEtaleAdjunction_counit_of_mono (j : X ⟶ Y)
+theorem isIso_quasicoherentDerivedEtaleAdjunction_counit_of_mono (j : X ⟶ Y)
     (hj : IsEtale B S hS j.hom) [Mono j] (hjqc : IsQuasiCompact B S hS j.hom)
     (hjqs : IsQuasiSeparated B S hS j.hom) :
     IsIso (quasicoherentDerivedEtaleAdjunction B S hS j hj hjqc hjqs).counit :=
@@ -93,11 +101,15 @@ instance isIso_quasicoherentDerivedEtaleAdjunction_counit_of_mono (j : X ⟶ Y)
   haveI := (quasicoherentDerivedPushforwardFullyFaithfulOfMono B S hS j hj hjqc hjqs).faithful
   inferInstance
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isIso_quasicoherentDerivedEtaleAdjunction_counit_of_mono
+
 /-- The counit of `f^* ⊣ Rf_*` on `D_QCoh` is invertible at an object `N` of `D_QCoh(𝒪_X)` at
 which the counit of `AlgebraicGeometry.Space.etaleDerivedModuleAdjunction` is invertible. -/
 theorem isIso_quasicoherentDerivedEtaleAdjunction_counit_app (f : X ⟶ Y)
     (hf : IsEtale B S hS f.hom) (hfqc : IsQuasiCompact B S hS f.hom)
-    (hfqs : IsQuasiSeparated B S hS f.hom) (N : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (hfqs : IsQuasiSeparated B S hS f.hom) (N : QuasicoherentDerivedCategory.{u, u} B S hS X.obj
+        X.property)
     (h : IsIso ((etaleDerivedModuleAdjunction B S hS f hf).counit.app N.obj)) :
     IsIso ((quasicoherentDerivedEtaleAdjunction B S hS f hf hfqc hfqs).counit.app N) := by
   have h' := (Adjunction.isIso_counit_app_iff_bijective_map

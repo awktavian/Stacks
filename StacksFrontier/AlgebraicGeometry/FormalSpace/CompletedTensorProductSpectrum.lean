@@ -93,16 +93,17 @@ omit [IsTopologicalRing A] [IsLinearTopology A A] in
 theorem quotientMap_comp_overS_eq
     (K : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I })
     (J J' : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-    (hJ : J.1 ≤ Ideal.comap ι K.1) (hJ' : J'.1 ≤ Ideal.comap ι K.1) :
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 ι hJ)) ≫ DA.overS J =
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 ι hJ')) ≫ DA.overS J' := by
+    (hJ : J.val ≤ Ideal.comap ι K.val) (hJ' : J'.val ≤ Ideal.comap ι K.val) :
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val ι hJ)) ≫ DA.overS J =
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val ι hJ')) ≫ DA.overS J' := by
   let M : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    ⟨J.1 ⊓ J'.1, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 J'.2.1⟩
-  have hM : M.1 ≤ Ideal.comap ι K.1 := inf_le_left.trans hJ
+    ⟨J.val ⊓ J'.val,
+        TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property J'.property.1⟩
+  have hM : M.val ≤ Ideal.comap ι K.val := inf_le_left.trans hJ
   have key : ∀ (L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      (hL : L.1 ≤ Ideal.comap ι K.1) (hML : M.1 ≤ L.1),
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 ι hL)) ≫ DA.overS L =
-        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 ι hM)) ≫ DA.overS M := by
+      (hL : L.val ≤ Ideal.comap ι K.val) (hML : M.val ≤ L.val),
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val ι hL)) ≫ DA.overS L =
+        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val ι hM)) ≫ DA.overS M := by
     intro L hL hML
     rw [← DA.compatible M L hML, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     congr 3
@@ -115,7 +116,8 @@ include hA hι in
 /-- Every weak ideal of definition of `T` contains the image of one of `A`. -/
 theorem exists_weakIdeal_le_comap
     (K : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    ∃ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }, J.1 ≤ Ideal.comap ι K.1 :=
+    ∃ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
+      J.val ≤ Ideal.comap ι K.val :=
   exists_weakIdeal_below_comap hA ι hι K
 
 /-- **The quotient system induced along a continuous ring map.** Given a ring `A` over `S` and a
@@ -124,7 +126,7 @@ definition maps to `S` through the spectrum of any quotient of `A` mapping to it
 the site is taken from a given quotient system `D₀` on `T`. -/
 def QuotientSystem.induced (D₀ : QuotientSystem 𝔅 S hS T) : QuotientSystem 𝔅 S hS T where
   inSite := D₀.inSite
-  overS K := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 ι
+  overS K := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val ι
       (exists_weakIdeal_le_comap hA ι hι K).choose_spec)) ≫
     DA.overS (exists_weakIdeal_le_comap hA ι hι K).choose
   compatible K L h := by
@@ -142,9 +144,9 @@ structure map of `Spec (A ⧸ J)`. -/
 theorem QuotientSystem.induced_overS (D₀ : QuotientSystem 𝔅 S hS T)
     (K : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I })
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-    (hJ : J.1 ≤ Ideal.comap ι K.1) :
+    (hJ : J.val ≤ Ideal.comap ι K.val) :
     (QuotientSystem.induced hA DA ι hι D₀).overS K =
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 ι hJ)) ≫ DA.overS J :=
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val ι hJ)) ≫ DA.overS J :=
   quotientMap_comp_overS_eq DA ι K _ J _ hJ
 
 /-- The map along which a quotient system is induced is a continuous homomorphism over `S`. -/
@@ -178,16 +180,17 @@ def QuotientSystem.inducedHomOfComp :
     obtain ⟨L₁, hL₁⟩ := exists_weakIdeal_below_comap hR φA.toRingHom φA.continuous JA
     obtain ⟨L₂, hL₂⟩ := exists_weakIdeal_below_comap hR φC.toRingHom φC.continuous J
     let L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
-      ⟨L₁.1 ⊓ L₂.1, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right L₁.2 L₂.2.1⟩
-    have hLA : L.1 ≤ Ideal.comap φA.toRingHom JA.1 := inf_le_left.trans hL₁
-    have hLC : L.1 ≤ Ideal.comap φC.toRingHom J.1 := inf_le_right.trans hL₂
+      ⟨L₁.val ⊓ L₂.val,
+          TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right L₁.property L₂.property.1⟩
+    have hLA : L.val ≤ Ideal.comap φA.toRingHom JA.val := inf_le_left.trans hL₁
+    have hLC : L.val ≤ Ideal.comap φC.toRingHom J.val := inf_le_right.trans hL₂
     rw [QuotientSystem.induced_overS hA DA ιA hιA D₀ K JA hJA, ← φA.overS L JA hLA,
       ← φC.overS L J hLC, ← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp,
       ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
     congr 3
     apply Ideal.Quotient.ringHom_ext
     ext r
-    exact congrArg (Ideal.Quotient.mk K.1) (RingHom.congr_fun hcomp r).symm
+    exact congrArg (Ideal.Quotient.mk K.val) (RingHom.congr_fun hcomp r).symm
 
 /-- The underlying ring map of `QuotientSystem.inducedHomOfComp` is `ιC`. -/
 theorem QuotientSystem.inducedHomOfComp_toRingHom :
@@ -274,11 +277,11 @@ theorem exists_formalSpectrum_completedTensorProduct_iso_snd
   have hτA : τ.toRingHom.comp γA.toRingHom = ιA :=
     congrArg ContinuousHom.toRingHom (continuousHom_eq_of_formalSpectrumMap_eq hA hT
       (y₁ := ContinuousHom.comp hT hA τ γA) (y₂ := iA)
-      (by rw [← formalSpectrumMap_comp_eq, hτ, hγA]; simp [κ, pullback.lift_fst_assoc]))
+      (by rw [← formalSpectrumMap_comp_eq, hτ, hγA]; simp [κ]))
   have hτC : τ.toRingHom.comp γC.toRingHom = ιC :=
     congrArg ContinuousHom.toRingHom (continuousHom_eq_of_formalSpectrumMap_eq hC hT
       (y₁ := ContinuousHom.comp hT hC τ γC) (y₂ := iC)
-      (by rw [← formalSpectrumMap_comp_eq, hτ, hγC]; simp [κ, pullback.lift_snd_assoc]))
+      (by rw [← formalSpectrumMap_comp_eq, hτ, hγC]; simp [κ]))
   have hγR : γA.toRingHom.comp (algebraMap R A) = γC.toRingHom.comp (algebraMap R C) :=
     congrArg ContinuousHom.toRingHom (continuousHom_eq_of_formalSpectrumMap_eq hR hT
       (y₁ := ContinuousHom.comp hA hR γA φA) (y₂ := ContinuousHom.comp hC hR γC φC)
@@ -297,16 +300,16 @@ theorem exists_formalSpectrum_completedTensorProduct_iso_snd
       continuous := hσ
       overS := fun K' K h ↦ by
         obtain ⟨J, hJ⟩ := exists_weakIdeal_le_comap hA ιA hιA K'
-        have hJK : J.1 ≤ Ideal.comap γA.toRingHom K.1 := fun x hx ↦ by
+        have hJK : J.val ≤ Ideal.comap γA.toRingHom K.val := fun x hx ↦ by
           rw [Ideal.mem_comap, ← hσA]
           exact h (hJ hx)
-        show _ ≫ (QuotientSystem.induced hA DA ιA hιA D₀).overS K' = _
+        change _ ≫ (QuotientSystem.induced hA DA ιA hιA D₀).overS K' = _
         rw [QuotientSystem.induced_overS hA DA ιA hιA D₀ K' J hJ, ← γA.overS J K hJK,
           ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
         congr 3
         apply Ideal.Quotient.ringHom_ext
         ext a
-        exact congrArg (Ideal.Quotient.mk K.1) (RingHom.congr_fun hσA a) }
+        exact congrArg (Ideal.Quotient.mk K.val) (RingHom.congr_fun hσA a) }
   have hsκ : formalSpectrumMap hT sS ≫ κ = e₀.inv := by
     refine pullback.hom_ext ?_ ?_
     · have h : ContinuousHom.comp hT hA sS iA = γA := ContinuousHom.ext_toRingHom hσA
@@ -318,6 +321,11 @@ theorem exists_formalSpectrum_completedTensorProduct_iso_snd
       rw [← Category.assoc, formalSpectrumMap_comp_eq, h, hγC]
       simp
   have hτσ : τ.toRingHom.comp σ = RingHom.id T := by
+    have : T2Space (TopologicalRing.CompletedTensorProduct (R := R) (M := A) (N := C)) :=
+      @T25Space.t2Space _ _ (@T3Space.t25Space _ _ (@instT3Space _ _
+        (@UniformSpace.Completion.t0Space _
+          (TopologicalRing.tensorProductUniformSpace (R := R) (M := A) (N := C)))
+        UniformSpace.to_regularSpace))
     refine TopologicalRing.completedTensorProduct_ringHom_ext (τ.continuous.comp hσ)
       continuous_id ?_ ?_
     · rw [RingHom.comp_assoc, hσA, hτA]; rfl
@@ -332,8 +340,8 @@ theorem exists_formalSpectrum_completedTensorProduct_iso_snd
       inv_hom_id := by rw [← Category.assoc, ← hτ, hτs] }
   refine ⟨DT, iC, E, hT, rfl, ?_⟩
   have hκC : formalSpectrumMap hC iC = E.inv ≫ pullback.snd f g ≫ eY.hom := by
-    show _ = κ ≫ pullback.snd f g ≫ eY.hom
-    simp [κ, pullback.lift_snd_assoc]
+    change _ = κ ≫ pullback.snd f g ≫ eY.hom
+    simp [κ]
   rw [hκC, Iso.hom_inv_id_assoc]
 
 end FibreProduct

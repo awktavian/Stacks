@@ -166,7 +166,7 @@ private theorem exists_isAffine_opens_le_preimage {X T : Scheme.{u}} (f : X ⟶ 
     T.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨-, ⟨X₀, hX₀, rfl⟩, hxX₀, hle⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ (f ⁻¹ᵁ T₀ : Set _) from hxT₀) (f ⁻¹ᵁ T₀).2
+      (show x ∈ (f ⁻¹ᵁ T₀ : Set _) from hxT₀) (f ⁻¹ᵁ T₀).is_open'
   exact ⟨T₀, X₀, hT₀, hX₀, hxT₀, hxX₀, hle⟩
 
 /-- **A morphism from a scheme to an algebraic space locally of finite presentation over `S`
@@ -212,7 +212,7 @@ theorem exists_affine_isLocallyOfFinitePresentation_factorization_of_terminal
   -- the affine open of `S` as a spectrum
   let R : CommRingCat.{u} := Γ(S₀.toScheme, ⊤)
   have hR : B.Contains (Spec R) := by
-    show (Spec R).size < B.cutoff
+    change (Spec R).size < B.cutoff
     rw [← Scheme.size_congr S₀.toScheme.isoSpec]
     exact Scheme.size_lt_of_isOpenImmersion S₀.ι hS
   let r : Spec R ⟶ S := S₀.toScheme.isoSpec.inv ≫ S₀.ι
@@ -223,7 +223,7 @@ theorem exists_affine_isLocallyOfFinitePresentation_factorization_of_terminal
   have hq : q ≫ r = B.inclusion.map V.hom := show q ≫ r = VO.ι ≫ πZ by
     simp only [q, r, Category.assoc, Iso.hom_inv_id_assoc, Scheme.Hom.resLE_comp_ι]
   -- `V` as a cofiltered limit of affine objects locally of finite presentation over `S`
-  have : IsAffine V.left.1 := hVaff
+  have : IsAffine V.left.obj := hVaff
   obtain ⟨I, hI, hco, D, c', e, ⟨hc'⟩, hfp⟩ :=
     Stack.exists_isLimit_affine_locallyOfFinitePresentation B S hS V R hR r q hq
   let D' : I ⥤ BigFppfOver B S hS := D ⋙ BigAffineFppf.inclusion B S hS

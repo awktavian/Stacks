@@ -190,10 +190,10 @@ theorem isOpenImmersion_map (hf : ℬ₊ ≤ 𝒜₊.map f)
     (H : IsBaseChangeOnCharts f) : IsOpenImmersion (Proj.map f hf) := by
   refine IsZariskiLocalAtTarget.of_openCover (affineOpenCover 𝒜).openCover ?_
   rintro ⟨i, a⟩
-  have hsq := (isPullback_awayι_map f hf i.2 (a : A) a.2).flip
-  show IsOpenImmersion (pullback.snd (Proj.map f hf) (awayι 𝒜 (a : A) a.2 i.2))
+  have hsq := (isPullback_awayι_map f hf i.property (a : A) a.property).flip
+  change IsOpenImmersion (pullback.snd (Proj.map f hf) (awayι 𝒜 (a : A) a.property i.property))
   exact prop_pullback_snd_of_isPullback (P := @IsOpenImmersion) hsq
-    (isOpenImmersion_SpecMap_awayMap H i.2 (a : A) a.2)
+    (isOpenImmersion_SpecMap_awayMap H i.property (a : A) a.property)
 
 /-- The part of the image of `Proj.map f` visible in the standard affine chart of a homogeneous
 `s` is the image of the chart comparison. This is unconditional once `Proj.map f` is known to be
@@ -251,65 +251,66 @@ theorem isPullback_toSpecZero_map (hf : ℬ₊ ≤ 𝒜₊.map f) (H : IsBaseCha
   have hcsnd : c ≫ pullback.snd (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom))
       (toSpecZero 𝒜) = Proj.map f hf := pullback.lift_snd _ _ _
   have hiso : IsIso c := by
-    show (MorphismProperty.isomorphisms Scheme) c
+    change (MorphismProperty.isomorphisms Scheme) c
     refine IsZariskiLocalAtTarget.of_openCover
       (((affineOpenCover 𝒜).openCover).pullback₁ (pullback.snd
         (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜))) ?_
     rintro ⟨i, a⟩
-    show (MorphismProperty.isomorphisms Scheme)
+    change (MorphismProperty.isomorphisms Scheme)
       (pullback.snd c (pullback.fst (pullback.snd
         (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜))
-        (awayι 𝒜 (a : A) a.2 i.2)))
-    have S2 := (isPullback_awayι_map f hf i.2 (a : A) a.2).flip
+        (awayι 𝒜 (a : A) a.property i.property)))
+    have S2 := (isPullback_awayι_map f hf i.property (a : A) a.property).flip
     have B := IsPullback.of_hasPullback (pullback.snd
       (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜))
-      (awayι 𝒜 (a : A) a.2 i.2)
-    have hγcomm : (awayι ℬ (f (a : A)) (map_mem f a.2) i.2 ≫ c) ≫ pullback.snd
+      (awayι 𝒜 (a : A) a.property i.property)
+    have hγcomm : (awayι ℬ (f (a : A)) (map_mem f a.property) i.property ≫ c) ≫ pullback.snd
         (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜) =
-        Spec.map (CommRingCat.ofHom (Away.map f (a : A))) ≫ awayι 𝒜 (a : A) a.2 i.2 := by
+        Spec.map (CommRingCat.ofHom
+            (Away.map f (a : A))) ≫ awayι 𝒜 (a : A) a.property i.property := by
       rw [Category.assoc, hcsnd]
-      exact awayι_comp_map f hf i.2 (a : A) a.2
-    set γ := pullback.lift (awayι ℬ (f (a : A)) (map_mem f a.2) i.2 ≫ c)
+      exact awayι_comp_map f hf i.property (a : A) a.property
+    set γ := pullback.lift (awayι ℬ (f (a : A)) (map_mem f a.property) i.property ≫ c)
       (Spec.map (CommRingCat.ofHom (Away.map f (a : A)))) hγcomm with hγdef
     have hγfst : γ ≫ pullback.fst (pullback.snd
         (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜))
-        (awayι 𝒜 (a : A) a.2 i.2) =
-        awayι ℬ (f (a : A)) (map_mem f a.2) i.2 ≫ c := pullback.lift_fst _ _ _
+        (awayι 𝒜 (a : A) a.property i.property) =
+        awayι ℬ (f (a : A)) (map_mem f a.property) i.property ≫ c := pullback.lift_fst _ _ _
     have hγsnd : γ ≫ pullback.snd (pullback.snd
         (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜))
-        (awayι 𝒜 (a : A) a.2 i.2) =
+        (awayι 𝒜 (a : A) a.property i.property) =
         Spec.map (CommRingCat.ofHom (Away.map f (a : A))) := pullback.lift_snd _ _ _
-    have T : IsPullback (awayι ℬ (f (a : A)) (map_mem f a.2) i.2) γ c
+    have T : IsPullback (awayι ℬ (f (a : A)) (map_mem f a.property) i.property) γ c
         (pullback.fst (pullback.snd
           (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜))
-          (awayι 𝒜 (a : A) a.2 i.2)) := by
+          (awayι 𝒜 (a : A) a.property i.property)) := by
       refine IsPullback.of_bot ?_ hγfst.symm B
       rw [hγsnd, hcsnd]
       exact S2
-    have P1 := H i.2 (a : A) a.2
+    have P1 := H i.property (a : A) a.property
     have P2 : IsPullback
         (pullback.snd (pullback.snd
           (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜))
-          (awayι 𝒜 (a : A) a.2 i.2))
+          (awayι 𝒜 (a : A) a.property i.property))
         (pullback.fst (pullback.snd
           (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜))
-          (awayι 𝒜 (a : A) a.2 i.2) ≫
+          (awayι 𝒜 (a : A) a.property i.property) ≫
           pullback.fst (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) (toSpecZero 𝒜))
-        (awayι 𝒜 (a : A) a.2 i.2 ≫ toSpecZero 𝒜)
+        (awayι 𝒜 (a : A) a.property i.property ≫ toSpecZero 𝒜)
         (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) :=
       IsPullback.paste_vert B.flip HQ.flip
     have P1' : IsPullback (Spec.map (CommRingCat.ofHom (Away.map f (a : A))))
         (Spec.map (CommRingCat.ofHom (fromZeroRingHom ℬ (Submonoid.powers (f (a : A))))))
-        (awayι 𝒜 (a : A) a.2 i.2 ≫ toSpecZero 𝒜)
+        (awayι 𝒜 (a : A) a.property i.property ≫ toSpecZero 𝒜)
         (Spec.map (CommRingCat.ofHom f.gradedZeroRingHom)) := by
-      rw [awayι_toSpecZero 𝒜 (a : A) a.2 i.2]; exact P1
+      rw [awayι_toSpecZero 𝒜 (a : A) a.property i.property]; exact P1
     have hγiso : IsIso γ := by
       have he : γ = P1'.isoPullback.hom ≫ P2.isoPullback.inv := by
         refine P2.hom_ext ?_ ?_
         · rw [hγsnd, Category.assoc, P2.isoPullback_inv_fst, P1'.isoPullback_hom_fst]
         · rw [Category.assoc, P2.isoPullback_inv_snd, P1'.isoPullback_hom_snd,
             ← Category.assoc, hγfst, Category.assoc, hcfst]
-          exact awayι_toSpecZero ℬ (f (a : A)) (map_mem f a.2) i.2
+          exact awayι_toSpecZero ℬ (f (a : A)) (map_mem f a.property) i.property
       rw [he]
       infer_instance
     exact prop_pullback_snd_of_isPullback (P := MorphismProperty.isomorphisms Scheme) T hγiso

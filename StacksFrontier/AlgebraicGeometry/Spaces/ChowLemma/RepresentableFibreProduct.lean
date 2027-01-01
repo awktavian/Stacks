@@ -92,10 +92,10 @@ end Presheaf
 /-- The presheaf underlying a fibre product of algebraic spaces over `S` with representable
 factors is representable. -/
 theorem isRepresentable_pullback_algebraicSpaces {F G H : AlgebraicSpaces B S hS}
-    (hF : F.1.IsRepresentable) (hG : G.1.IsRepresentable) (f : F ⟶ H) (g : G ⟶ H) :
-    (pullback f g).1.IsRepresentable :=
+    (hF : F.obj.IsRepresentable) (hG : G.obj.IsRepresentable) (f : F ⟶ H) (g : G ⟶ H) :
+    (pullback f g).obj.IsRepresentable :=
   isRepresentable_of_iso B S hS
-    (isRepresentable_pullback B S hS H.2 hF hG f.hom g.hom)
+    (isRepresentable_pullback B S hS H.property hF hG f.hom g.hom)
     (pullbackFiberProductIso B S hS f g).symm
 
 namespace SpacesEtale
@@ -114,9 +114,9 @@ site-representable: if the algebraic spaces underlying `U` and `V` are represent
 the big fppf site, then so is the algebraic space underlying the fibre product `U ×_W V` computed
 in the spaces-étale site of `X`. -/
 theorem isRepresentable_underlying_pullback {U V W : SpacesEtale B S hS X}
-    (hU : (underlying B S hS X U).1.IsRepresentable)
-    (hV : (underlying B S hS X V).1.IsRepresentable) (f : U ⟶ W) (g : V ⟶ W) :
-    (underlying B S hS X (pullback f g)).1.IsRepresentable :=
+    (hU : (underlying B S hS X U).obj.IsRepresentable)
+    (hV : (underlying B S hS X V).obj.IsRepresentable) (f : U ⟶ W) (g : V ⟶ W) :
+    (underlying B S hS X (pullback f g)).obj.IsRepresentable :=
   isRepresentable_of_iso B S hS
     (isRepresentable_pullback_algebraicSpaces B S hS hU hV
       ((toSpaces B S hS X).map f) ((toSpaces B S hS X).map g))

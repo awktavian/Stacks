@@ -50,11 +50,11 @@ theorem isFinitePresentationOnSite_of_finitePresentation_sections (G : Modules.{
     G.IsFinitePresentationOnSite := by
   have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS F hF G hG
   refine ⟨fun U => ?_⟩
-  refine ⟨Σ W : SmallEtale B S hS F, {a : W ⟶ U // P W}, fun i => i.1, fun i => i.2.1, ?_,
+  refine ⟨Σ W : SmallEtale B S hS F, {a : W ⟶ U // P W}, fun i => i.1, fun i => i.2.val, ?_,
     fun i => ?_⟩
   · exact hcov U _ fun W a hW => Sieve.ofArrows_mk _ _ (⟨W, a, hW⟩ : Σ W : SmallEtale B S hS F,
       {a : W ⟶ U // P W})
-  · obtain ⟨hWaff, hWfp⟩ := hP i.1 i.2.2
+  · obtain ⟨hWaff, hWfp⟩ := hP i.1 i.2.property
     have := hWfp
     exact hasFiniteGlobalPresentation_over_of_finitePresentation G hcart hWaff
 

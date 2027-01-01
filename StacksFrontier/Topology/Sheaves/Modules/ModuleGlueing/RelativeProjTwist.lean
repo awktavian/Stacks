@@ -71,8 +71,8 @@ variable (s : Situation.{u}) (n : ℤ)
 `W` of the base: the absolute twisting sheaf `O(n)` of Stacks 01MN on
 `Proj (s.sectionRingGrading W)`. -/
 noncomputable abbrev twistChart (W : s.base.affineOpens) :
-    (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).Modules :=
-  ProjectiveSpectrum.Proj.twistingSheaf (s.sectionRingGrading W.1) n
+    (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).Modules :=
+  ProjectiveSpectrum.Proj.twistingSheaf (s.sectionRingGrading W.val) n
 
 /-- Transition data for the twisting sheaves of a relative projective spectrum: for each pair of
 charts and each open `V` of the relative `Proj` contained in the images of both, a comparison of

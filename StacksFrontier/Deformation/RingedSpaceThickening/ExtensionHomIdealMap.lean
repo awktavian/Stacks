@@ -57,7 +57,7 @@ theorem hom_idealIncl_eq (U : (Opens X.carrier)ᵒᵖ) (n : G₁.val.obj U) :
 /-- The induced map sends `n` to the preimage of any element of the ideal that `n` is sent to. -/
 private theorem idealMapApp_eq_ideal_app (U : (Opens X.carrier)ᵒᵖ) (n : G₁.val.obj U)
     (x : ↥(kernelIdeal P₂.reduction.hom U))
-    (h : (β.hom.app U).hom (P₁.idealIncl hP₁ U n) = x.1) :
+    (h : (β.hom.app U).hom (P₁.idealIncl hP₁ U n) = x.val) :
     P₁.idealMapApp P₂ hP₁ β hβ U n = P₂.ideal.app U x :=
   congrArg (P₂.ideal.app U) (Subtype.ext h)
 
@@ -103,7 +103,7 @@ theorem idealMapApp_smul (U : (Opens X.carrier)ᵒᵖ)
   obtain ⟨U⟩ := U
   have hsurj := (TopCat.Presheaf.isLocallySurjective_iff P₁.reduction.hom).1
     P₁.reduction_surjective U (show ↥(X.sheaf.obj.obj (op U)) from a)
-  choose V hVU hV hxV using fun x : U => hsurj x.1 x.2
+  choose V hVU hV hxV using fun x : U => hsurj x.val x.property
   choose b hb using hV
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨G₂.val.presheaf, G₂.isSheaf⟩ V U (fun x => homOfLE (hVU x))
     (fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, hxV _⟩) _ _ (fun x => ?_)

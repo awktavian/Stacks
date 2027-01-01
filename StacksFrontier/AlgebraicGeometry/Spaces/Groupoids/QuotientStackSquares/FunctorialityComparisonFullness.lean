@@ -149,7 +149,7 @@ theorem map_ι (α : F ⟶ F') (T : 𝒮) {a b : F.obj ⟨op T⟩} (arr : a ⟶ 
     (CoGrothendieck.map α).map ((CoGrothendieck.ι F T).map arr) =
       (CoGrothendieck.ι F' T).map ((α.app ⟨op T⟩).toFunctor.map arr) := by
   refine hom_ext_heq _ _ rfl (heq_of_eq ?_)
-  show (α.app ⟨op T⟩).toFunctor.map (arr ≫ (F.mapId ⟨op T⟩).inv.toNatTrans.app b) ≫
+  change (α.app ⟨op T⟩).toFunctor.map (arr ≫ (F.mapId ⟨op T⟩).inv.toNatTrans.app b) ≫
       (α.naturality (𝟙 (⟨op T⟩ : LocallyDiscrete 𝒮ᵒᵖ))).hom.toNatTrans.app b =
     (α.app ⟨op T⟩).toFunctor.map arr ≫
       (F'.mapId ⟨op T⟩).inv.toNatTrans.app ((α.app ⟨op T⟩).toFunctor.obj b)
@@ -335,14 +335,14 @@ private theorem exists_hom_of_hbase_eq_id (φ : Hom G G')
   have hev := Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow φ.toGroupoidHom (op T) arr
   have hid := evaluationArrow_eqToHom_identity G'.toGroupoidInFunctors (op T) hv
   set e := G.toGroupoidInFunctors.evaluationArrowEquiv (op T) u₁ u₂ arr with he
-  have hs := e.2.1
-  have ht := e.2.2
-  have hyp : φ.toGroupoidHom.mapArrows.app (op T) e.1 =
+  have hs := e.property.1
+  have ht := e.property.2
+  have hyp : φ.toGroupoidHom.mapArrows.app (op T) e.val =
       (identityArrow G').hom.app (op T)
-        (φ.toGroupoidHom.mapObjects.app (op T) (G.source.hom.app (op T) e.1)) :=
+        (φ.toGroupoidHom.mapObjects.app (op T) (G.source.hom.app (op T) e.val)) :=
     (hev.symm.trans ((congrArg (fun k => ((G'.toGroupoidInFunctors.evaluationArrowEquiv (op T)
       (φ.toGroupoidHom.mapObjects.app (op T) u₁)
-      (φ.toGroupoidHom.mapObjects.app (op T) u₂)) k).1) harr2).trans hid)).trans
+      (φ.toGroupoidHom.mapObjects.app (op T) u₂)) k).val) harr2).trans hid)).trans
       ((congrArg (fun y => G'.toGroupoidInFunctors.identity (op T)
         (φ.toGroupoidHom.mapObjects.app (op T) y)) hs.symm).trans
       (identityArrow_hom_app G' (op T) _).symm)
@@ -361,7 +361,7 @@ private theorem exists_hom_of_hbase_eq_id (φ : Hom G G')
     exact (congrArg (fun k => (pointwiseToQuotientStack G).map k)
       (CategoryTheory.Functor.map_id _ _)).trans (CategoryTheory.Functor.map_id _ _)
   have hΦb' : Φ.b = 𝟙 _ :=
-    ULift.ext _ _ (Pseudofunctor.CoGrothendieck.Hom.ext _ _ hbbase Discrete.hom_eq)
+    ULift.ext (Pseudofunctor.CoGrothendieck.Hom.ext _ _ hbbase Discrete.hom_eq)
   exact ⟨𝟙 _, (CategoryTheory.Functor.map_id (functorialityComparison φ) _).trans
     (TwoFibreProductOver.Hom.ext' hΦa'.symm hΦb'.symm)⟩
 
@@ -382,7 +382,7 @@ private theorem full_fiber_functorialityComparison (φ : Hom G G')
   have e₂ : b₂ = b₁ := h₂
   subst e₂
   have hlift : (functorialityTwoFibreProduct φ).IsHomLift (𝟙 b₂)
-    (Functor.Fiber.fiberInclusion.map Ψ) := Ψ.2
+    (Functor.Fiber.fiberInclusion.map Ψ) := Ψ.property
   have hb : (Functor.Fiber.fiberInclusion.map Ψ).hbase = 𝟙 b₂ :=
     (map_eq_eqToHom_of_isHomLift (functorialityTwoFibreProduct φ)
       (Functor.Fiber.fiberInclusion.map Ψ) (𝟙 b₂) hlift rfl rfl rfl).trans

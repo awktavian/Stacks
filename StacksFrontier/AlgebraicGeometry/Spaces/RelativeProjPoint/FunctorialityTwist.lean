@@ -82,7 +82,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : P ⟶ X.obj}
   (d : RelativeProjPoints B S hS π) (Px : Presentation B S hS X.obj X.property)
   (hP : IsAlgebraicSpace B S hS P)
-  {Y : AlgebraicSpaces B S hS} (f : Y ⟶ ⟨P, hP⟩) (P' : Presentation B S hS Y.1 Y.2)
+  {Y : AlgebraicSpaces B S hS} (f : Y ⟶ ⟨P, hP⟩) (P' : Presentation B S hS Y.obj Y.property)
   (fU : P'.U ⟶ d.fibre Px.U Px.toSpace) (fR : P'.R ⟶ d.fibre Px.R (relationPoint Px))
   (hsq : P'.atlas ≫ f = representedSpaceMap B S hS fU ≫
     presentationAtlas (d.spacePresentation Px hP))
@@ -195,20 +195,20 @@ open QuasiCoherentDescent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
-  (Px : Presentation B S hS X.1 X.2)
+  (Px : Presentation B S hS X.obj X.property)
 
 local notation "𝔰₁" => RelativeProjSituation.mk B S hS X 𝒜₁ h₁c h₁n h₁q h₁k
 local notation "𝔰₂" => RelativeProjSituation.mk B S hS X 𝒜₂ h₂c h₂n h₂q h₂k
@@ -227,7 +227,7 @@ variable (s : RelativeProjSituation.{u, m})
   (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property) (n : ℤ)
   {Y : AlgebraicSpaces s.site s.base s.containsBase}
   (f : Y ⟶ ⟨s.relativeProjFunctor, s.isAlgebraicSpace_relativeProjFunctor⟩)
-  (P' : Presentation s.site s.base s.containsBase Y.1 Y.2)
+  (P' : Presentation s.site s.base s.containsBase Y.obj Y.property)
   (fU : P'.U ⟶ s.relativeProjPoints.fibre Px.U Px.toSpace)
   (fR : P'.R ⟶ s.relativeProjPoints.fibre Px.R (RelativeProjPoints.relationPoint Px))
   (hsq : P'.atlas ≫ f = representedSpaceMap s.site s.base s.containsBase fU ≫

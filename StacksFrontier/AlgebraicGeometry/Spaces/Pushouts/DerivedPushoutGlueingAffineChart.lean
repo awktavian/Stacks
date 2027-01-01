@@ -76,11 +76,16 @@ abstract categories.
 * [Stacks Project, Tag 08GE](https://stacks.math.columbia.edu/tag/08GE)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace Stacks.CategoryTheory.BaseChange
 
@@ -128,8 +133,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Detection
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {T Y' : AlgebraicSpaces B S hS} (p : T ⟶ Y')
 
 /-- **Isomorphisms in `D(𝒪_T)` are étale local on `Y'`, at arbitrary models.** For a morphism
@@ -145,7 +148,7 @@ theorem isIso_of_forall_isIso_smallEtaleDerivedModulePullbackOfModels_pullbackFs
         (pullback.fst p (chartToSpace B S hS Y' W)) (mTW W) mT).map φ)) :
     IsIso φ := by
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS T))
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS T.1 T.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS T.obj T.property)
   let e := StacksDraft.DerivedModel.modelEquiv
     (HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS T))) mT
   suffices hφ : IsIso (e.inverse.map φ) from isIso_of_reflects_iso φ e.inverse
@@ -157,7 +160,7 @@ theorem isIso_of_forall_isIso_smallEtaleDerivedModulePullbackOfModels_pullbackFs
   let := HasDerivedCategory.standard (SheafOfModules.{u}
     (ringedToposStructureRingSheaf B S hS (pullback p (chartToSpace B S hS Y' W))))
   let := HasDerivedCategory.standard (Modules.{u, u} B S hS
-    (pullback p (chartToSpace B S hS Y' W)).1 (pullback p (chartToSpace B S hS Y' W)).2)
+    (pullback p (chartToSpace B S hS Y' W)).obj (pullback p (chartToSpace B S hS Y' W)).property)
   let eW := StacksDraft.DerivedModel.modelEquiv (HasDerivedCategory.standard (SheafOfModules.{u}
     (ringedToposStructureRingSheaf B S hS (pullback p (chartToSpace B S hS Y' W))))) (mTW W)
   have : (etaleModulePullback.{u, u} B S hS a ha).Additive :=
@@ -174,15 +177,15 @@ theorem isIso_of_forall_isIso_smallEtaleDerivedModulePullbackOfModels_pullbackFs
       (e.inverse.map φ)) :=
     (NatIso.isIso_map_iff (smallEtaleDerivedModulePullbackIsoEtale B S hS a ha) _).1 h₀
   rw [DerivedCategory.isIso_iff] at h₁
-  let φ' : (show DerivedCategory (Modules.{u, u} B S hS T.1 T.2) from e.inverse.obj K) ⟶
-      (show DerivedCategory (Modules.{u, u} B S hS T.1 T.2) from e.inverse.obj L) :=
+  let φ' : (show DerivedCategory (Modules.{u, u} B S hS T.obj T.property) from e.inverse.obj K) ⟶
+      (show DerivedCategory (Modules.{u, u} B S hS T.obj T.property) from e.inverse.obj L) :=
     e.inverse.map φ
   have h₂ : IsIso ((etaleModulePullback.{u, u} B S hS a ha).map
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS T.1 T.2) n).map φ')) :=
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS T.obj T.property) n).map φ')) :=
     (Functor.isIso_homologyFunctor_map_mapDerivedCategory_map_iff
-      (C₁ := Modules.{u, u} B S hS T.1 T.2)
-      (C₂ := Modules.{u, u} B S hS (pullback p (chartToSpace B S hS Y' W)).1
-        (pullback p (chartToSpace B S hS Y' W)).2)
+      (C₁ := Modules.{u, u} B S hS T.obj T.property)
+      (C₂ := Modules.{u, u} B S hS (pullback p (chartToSpace B S hS Y' W)).obj
+        (pullback p (chartToSpace B S hS Y' W)).property)
       (etaleModulePullback.{u, u} B S hS a ha) φ' n).1 (h₁ n)
   exact (NatIso.isIso_map_iff (modulePullbackIsoEtaleModulePullback B S hS a ha) _).2 h₂
 
@@ -199,11 +202,13 @@ theorem isPseudoCoherent_smallEtaleDerivedModulePullbackOfModels {X Y : Algebrai
     (mY : HasDerivedCategory.{w'} (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (E : @DerivedCategory _ _ _ mY)
     (hE : letI : HasDerivedCategory.{w'} (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) := mY
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent E) :
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)) := mY
+      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent E) :
     letI : HasDerivedCategory.{w} (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) := mX
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) := mX
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent
       ((smallEtaleDerivedModulePullbackOfModels B S hS g mX mY).obj E) := by
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
@@ -230,7 +235,9 @@ open Stacks.CategoryTheory.BaseChange MilnorPatching
 abbrev commShift_smallEtaleDerivedModulePullbackOfModels {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y)
     (mX : HasDerivedCategory.{w} (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (mY : HasDerivedCategory.{w'} (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :=
+    (mY : HasDerivedCategory.{w'} (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
+    ((smallEtaleStdModelEquiv Y mY).inverse ⋙ smallEtaleDerivedModulePullback B S hS f ⋙
+      (smallEtaleStdModelEquiv X mX).functor).CommShift ℤ :=
   conjCommShift (smallEtaleStdModelEquiv Y mY) (smallEtaleStdModelEquiv X mX)
     (smallEtaleDerivedModulePullback B S hS f) (commShift_smallEtaleDerivedModulePullback B S hS f)
     (StacksDraft.Perfect.derivedEquivalenceCommShift (HasDerivedCategory.standard
@@ -464,19 +471,22 @@ def DerivedPushoutGlueingIsIsoOnAffineChart : Prop :=
       (M : @DerivedCategory _ _ _ mYW) (K' : @DerivedCategory _ _ _ mX'W),
       (letI : HasDerivedCategory.{t₂} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B S hS
-            (pullback (pushout.inr i f) (chartToSpace B S hS (pushout i f) W)).1
-            (pullback (pushout.inr i f) (chartToSpace B S hS (pushout i f) W)).2).O)) := mYW;
+            (pullback (pushout.inr i f) (chartToSpace B S hS (pushout i f) W)).obj
+            (pullback (pushout.inr i f) (chartToSpace B S hS (pushout i f) W)).property).O)) := mYW;
         (smallEtaleRingedSite B S hS
-          (pullback (pushout.inr i f) (chartToSpace B S hS (pushout i f) W)).1
-          (pullback (pushout.inr i f) (chartToSpace B S hS (pushout i f) W)).2).IsPseudoCoherent
+          (pullback (pushout.inr i f) (chartToSpace B S hS (pushout i f) W)).obj
+          (pullback (pushout.inr i f)
+              (chartToSpace B S hS (pushout i f) W)).property).IsPseudoCoherent
             M) →
       (letI : HasDerivedCategory.{t₄} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B S hS
-            (pullback (pushout.inl i f) (chartToSpace B S hS (pushout i f) W)).1
-            (pullback (pushout.inl i f) (chartToSpace B S hS (pushout i f) W)).2).O)) := mX'W;
+            (pullback (pushout.inl i f) (chartToSpace B S hS (pushout i f) W)).obj
+            (pullback (pushout.inl i f)
+                (chartToSpace B S hS (pushout i f) W)).property).O)) := mX'W;
         (smallEtaleRingedSite B S hS
-          (pullback (pushout.inl i f) (chartToSpace B S hS (pushout i f) W)).1
-          (pullback (pushout.inl i f) (chartToSpace B S hS (pushout i f) W)).2).IsPseudoCoherent
+          (pullback (pushout.inl i f) (chartToSpace B S hS (pushout i f) W)).obj
+          (pullback (pushout.inl i f)
+              (chartToSpace B S hS (pushout i f) W)).property).IsPseudoCoherent
             K') →
       ∀ α : (smallEtaleDerivedModulePullbackOfModels B S hS
           (pullback.snd f (pullback.fst (pushout.inr i f) (chartToSpace B S hS (pushout i f) W)))

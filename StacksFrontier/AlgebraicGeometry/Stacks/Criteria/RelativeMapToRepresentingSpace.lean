@@ -60,7 +60,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : BasedCategory.{v₁, w₁} (BigFppfOver B S hS)}
   {𝒴 : BasedCategory.{v₂, w₂} (BigFppfOver B S hS)}
   (F : 𝒳 ⥤ᵇ 𝒴) {U : BigFppfOver B S hS}
-  (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj)
+  (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj)
 
 /-! ### The object of the 2-fibre product -/
 
@@ -69,7 +69,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 and an isomorphism `α : y|_Z ⟶ F(x)` vertical over `Z`. It lies over `Z` for the first
 projection. -/
 @[stacks 06CK "the object (Z, Z → U, x, α) of the 2-fibre product"]
-def relativeObj (Z : BigFppfOver B U.left.1 U.left.2) (x : 𝒳.obj)
+def relativeObj (Z : BigFppfOver B U.left.obj U.left.property) (x : 𝒳.obj)
     (hx : 𝒳.p.obj x = (Over.map U.hom).obj Z) (α : y.obj Z ≅ F.toFunctor.obj x)
     (hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom) :
     TwoFibreProductOver (Over.map U.hom) 𝒳.p 𝒴.p y F.toFunctor where
@@ -85,35 +85,35 @@ variable {F y}
 
 /-- `ξ` lies over the scheme `Z` read as a scheme over `S`. -/
 @[simp]
-lemma relativeObj_base {Z : BigFppfOver B U.left.1 U.left.2} {x : 𝒳.obj}
+lemma relativeObj_base {Z : BigFppfOver B U.left.obj U.left.property} {x : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {α : y.obj Z ≅ F.toFunctor.obj x}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom} :
     (relativeObj F y Z x hx α hα).base = (Over.map U.hom).obj Z := rfl
 
 /-- The first component of `ξ` is the scheme `Z` over `U`. -/
 @[simp]
-lemma relativeObj_x {Z : BigFppfOver B U.left.1 U.left.2} {x : 𝒳.obj}
+lemma relativeObj_x {Z : BigFppfOver B U.left.obj U.left.property} {x : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {α : y.obj Z ≅ F.toFunctor.obj x}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom} :
     (relativeObj F y Z x hx α hα).x = Z := rfl
 
 /-- The second component of `ξ` is the object `x` of `𝒳`. -/
 @[simp]
-lemma relativeObj_y {Z : BigFppfOver B U.left.1 U.left.2} {x : 𝒳.obj}
+lemma relativeObj_y {Z : BigFppfOver B U.left.obj U.left.property} {x : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {α : y.obj Z ≅ F.toFunctor.obj x}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom} :
     (relativeObj F y Z x hx α hα).y = x := rfl
 
 /-- The comparison isomorphism of `ξ` is `α`. -/
 @[simp]
-lemma relativeObj_iso {Z : BigFppfOver B U.left.1 U.left.2} {x : 𝒳.obj}
+lemma relativeObj_iso {Z : BigFppfOver B U.left.obj U.left.property} {x : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {α : y.obj Z ≅ F.toFunctor.obj x}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom} :
     (relativeObj F y Z x hx α hα).iso = α := rfl
 
 /-- The 2-cell filling the 2-fibre product square, which compares the composite to `𝒴` through
 `y` with the composite through `F`, has the given isomorphism `α` for its component at `ξ`. -/
-lemma psiIso_hom_app_relativeObj {Z : BigFppfOver B U.left.1 U.left.2} {x : 𝒳.obj}
+lemma psiIso_hom_app_relativeObj {Z : BigFppfOver B U.left.obj U.left.property} {x : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {α : y.obj Z ≅ F.toFunctor.obj x}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom} :
     (TwoFibreProductOver.psiIso (Over.map U.hom) 𝒳.p 𝒴.p y F.toFunctor).hom.app
@@ -122,7 +122,7 @@ lemma psiIso_hom_app_relativeObj {Z : BigFppfOver B U.left.1 U.left.2} {x : 𝒳
 /-- A morphism `g : Z' ⟶ Z` of schemes over `U` together with a morphism `a : x' ⟶ x` of `𝒳`
 lying over `g` and compatible with the two comparison isomorphisms, read as a morphism
 `ξ' ⟶ ξ` of the 2-fibre product. -/
-def relativeObjHom {Z Z' : BigFppfOver B U.left.1 U.left.2} {x x' : 𝒳.obj}
+def relativeObjHom {Z Z' : BigFppfOver B U.left.obj U.left.property} {x x' : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {hx' : 𝒳.p.obj x' = (Over.map U.hom).obj Z'}
     {α : y.obj Z ≅ F.toFunctor.obj x} {α' : y.obj Z' ≅ F.toFunctor.obj x'}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom}
@@ -139,7 +139,7 @@ def relativeObjHom {Z Z' : BigFppfOver B U.left.1 U.left.2} {x x' : 𝒳.obj}
 
 /-- The first component of the induced morphism is `g`. -/
 @[simp]
-lemma relativeObjHom_a {Z Z' : BigFppfOver B U.left.1 U.left.2} {x x' : 𝒳.obj}
+lemma relativeObjHom_a {Z Z' : BigFppfOver B U.left.obj U.left.property} {x x' : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {hx' : 𝒳.p.obj x' = (Over.map U.hom).obj Z'}
     {α : y.obj Z ≅ F.toFunctor.obj x} {α' : y.obj Z' ≅ F.toFunctor.obj x'}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom}
@@ -150,7 +150,7 @@ lemma relativeObjHom_a {Z Z' : BigFppfOver B U.left.1 U.left.2} {x x' : 𝒳.obj
 
 /-- The second component of the induced morphism is `a`. -/
 @[simp]
-lemma relativeObjHom_b {Z Z' : BigFppfOver B U.left.1 U.left.2} {x x' : 𝒳.obj}
+lemma relativeObjHom_b {Z Z' : BigFppfOver B U.left.obj U.left.property} {x x' : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {hx' : 𝒳.p.obj x' = (Over.map U.hom).obj Z'}
     {α : y.obj Z ≅ F.toFunctor.obj x} {α' : y.obj Z' ≅ F.toFunctor.obj x'}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom}
@@ -161,7 +161,7 @@ lemma relativeObjHom_b {Z Z' : BigFppfOver B U.left.1 U.left.2} {x x' : 𝒳.obj
 
 /-! ### The relative map -/
 
-variable (F y) {Xy : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+variable (F y) {Xy : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
 
 variable (e : StacksRepresentableCFG.EquivalenceOver
   (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y F.toFunctor)
@@ -170,7 +170,7 @@ variable (e : StacksRepresentableCFG.EquivalenceOver
 /-- The section of `X_y` over `Z` named by the object `ξ = (Z, Z → U, x, α)`: carry `ξ` through
 the equivalence exhibiting `X_y` as representing the 2-fibre product and read off the element of
 `X_y(Z)` that its image names. -/
-def relativeSection (Z : BigFppfOver B U.left.1 U.left.2) (x : 𝒳.obj)
+def relativeSection (Z : BigFppfOver B U.left.obj U.left.property) (x : 𝒳.obj)
     (hx : 𝒳.p.obj x = (Over.map U.hom).obj Z) (α : y.obj Z ≅ F.toFunctor.obj x)
     (hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom) : Xy.obj (op Z) :=
   PresheafOfCategories.sectionOfObj e (relativeObj F y Z x hx α hα) rfl
@@ -180,7 +180,7 @@ variable {F y e}
 /-- **The section named by `ξ` is compatible with restriction.** A morphism
 `g : Z' ⟶ Z` of schemes over `U` and a morphism `a : x' ⟶ x` of `𝒳` over it, compatible with the
 two comparison isomorphisms, carry the section named by `ξ` to the section named by `ξ'`. -/
-theorem relativeSection_map {Z Z' : BigFppfOver B U.left.1 U.left.2} {x x' : 𝒳.obj}
+theorem relativeSection_map {Z Z' : BigFppfOver B U.left.obj U.left.property} {x x' : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {hx' : 𝒳.p.obj x' = (Over.map U.hom).obj Z'}
     {α : y.obj Z ≅ F.toFunctor.obj x} {α' : y.obj Z' ≅ F.toFunctor.obj x'}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom}
@@ -195,7 +195,7 @@ theorem relativeSection_map {Z Z' : BigFppfOver B U.left.1 U.left.2} {x x' : �
 /-- **The section named by `ξ` depends only on the isomorphism class of `ξ`.** Two sets of
 data over the same `Z` related by a vertical morphism of `𝒳` compatible with the comparison
 isomorphisms name the same section of `X_y`. -/
-theorem relativeSection_eq_of_vertical {Z : BigFppfOver B U.left.1 U.left.2} {x x' : 𝒳.obj}
+theorem relativeSection_eq_of_vertical {Z : BigFppfOver B U.left.obj U.left.property} {x x' : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {hx' : 𝒳.p.obj x' = (Over.map U.hom).obj Z}
     {α : y.obj Z ≅ F.toFunctor.obj x} {α' : y.obj Z ≅ F.toFunctor.obj x'}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom}
@@ -211,23 +211,23 @@ scheme `Z` over `U`, an object `x` of `𝒳` over `Z` and an isomorphism `α : y
 over `Z`: the morphism of presheaves on the big fppf site of `U` named, under the Yoneda lemma,
 by the section of `X_y` over `Z` that `ξ = (Z, Z → U, x, α)` names. -/
 @[stacks 06CK "the morphism x_α of the left-hand diagram"]
-def relativeMap (F : 𝒳 ⥤ᵇ 𝒴) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj)
+def relativeMap (F : 𝒳 ⥤ᵇ 𝒴) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y F.toFunctor)
       (presheafOfCategories (Xy ⋙ typeToCat)).p)
-    (hXy : IsAlgebraicSpace B U.left.1 U.left.2 Xy)
-    (Z : BigFppfOver B U.left.1 U.left.2) (x : 𝒳.obj)
+    (hXy : IsAlgebraicSpace B U.left.obj U.left.property Xy)
+    (Z : BigFppfOver B U.left.obj U.left.property) (x : 𝒳.obj)
     (hx : 𝒳.p.obj x = (Over.map U.hom).obj Z) (α : y.obj Z ≅ F.toFunctor.obj x)
     (hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom) :
-    (⟨yoneda.obj Z, isAlgebraicSpace_yoneda B U.left.1 U.left.2 Z⟩ :
-        AlgebraicSpaces B U.left.1 U.left.2) ⟶ ⟨Xy, hXy⟩ :=
+    (⟨yoneda.obj Z, isAlgebraicSpace_yoneda B U.left.obj U.left.property Z⟩ :
+        AlgebraicSpaces B U.left.obj U.left.property) ⟶ ⟨Xy, hXy⟩ :=
   ObjectProperty.homMk (yonedaEquiv.symm (relativeSection F y e Z x hx α hα))
 
 /-- The section of `X_y` over `Z` named by `x_α` under the Yoneda lemma is the section named by
 `ξ = (Z, Z → U, x, α)`. -/
 @[simp]
-lemma yonedaEquiv_relativeMap_hom {hXy : IsAlgebraicSpace B U.left.1 U.left.2 Xy}
-    {Z : BigFppfOver B U.left.1 U.left.2} {x : 𝒳.obj}
+lemma yonedaEquiv_relativeMap_hom {hXy : IsAlgebraicSpace B U.left.obj U.left.property Xy}
+    {Z : BigFppfOver B U.left.obj U.left.property} {x : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {α : y.obj Z ≅ F.toFunctor.obj x}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom} :
     yonedaEquiv (relativeMap F y e hXy Z x hx α hα).hom =

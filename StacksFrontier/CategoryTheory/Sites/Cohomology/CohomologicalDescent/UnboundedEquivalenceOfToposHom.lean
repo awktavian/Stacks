@@ -3,11 +3,9 @@ module
 import StacksCore.Tactic.StacksAttribute
 public import
   StacksFrontier.CategoryTheory.Sites.Cohomology.CohomologicalDescent.AdjunctionUnboundedEquivalence
-public import
-  StacksFrontier.CategoryTheory.Sites.Cohomology.CohomologicalDescent.BoundedBelowEquivalenceOfToposHom
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.CohomologicalDescent.BoundedBelowEquivalenceOfToposHom
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CohomologicalDescent.UnboundedEquivalence
-public import
-  StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
 
 /-!
 # Derived pullback along a morphism of ringed topoi as an equivalence of unbounded derived
@@ -49,7 +47,7 @@ universe w
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{w, w, w}}
+variable {X Y : RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -75,6 +73,7 @@ omit
   [A'.IsWeakSerreClass] in
 /-- **Stacks 0D7V for a morphism of ringed topoi**, the assertion that derived pullback
 restricts: for a flat `f` with `f^*𝒜' ⊂ 𝒜`, `Lf^*` carries `D_{𝒜'}(𝒪')` into `D_𝒜(𝒪)`. -/
+@[stacks 0D7V "derived pullback"]
 theorem derivedCategoryB_derivedPullback_obj
     (K : DerivedCategory
       (SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O))))
@@ -93,21 +92,21 @@ variable
       (SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O))) 0).obj M)))
   (B : Set X.C)
   (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
-  (degreeBound : ∀ V : X.C, B V → ℤ)
-  (coverings : ∀ V : X.C, B V → Stacks.Cohomology.CofinalCoveringSystem X.J V)
-  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{w} V),
-    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, 𝒰.X i ∈ B)
+  (degreeBound : ∀ V : X.C, V ∈ B → ℤ)
+  (coverings : ∀ V : X.C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem X.J V)
+  (vanishing : ∀ (V : X.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{w} V),
+    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)), A F →
         IsZero (Stacks.Cohomology.moduleCohomology
           ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)) (𝒰.X i) p F))
   (B' : Set Y.C)
   (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
-  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
-  (coverings' : ∀ V : Y.C, B' V → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
-  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{w} V),
-    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, 𝒰.X i ∈ B')
+  (degreeBound' : ∀ V : Y.C, V ∈ B' → ℤ)
+  (coverings' : ∀ V : Y.C, V ∈ B' → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
+  (vanishing' : ∀ (V : Y.C) (hV : V ∈ B') (𝒰 : PreZeroHypercover.{w} V),
+    𝒰 ∈ (coverings' V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O)), A' F →
         IsZero (Stacks.Cohomology.moduleCohomology
           ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O)) (𝒰.X i) p F))
@@ -115,6 +114,7 @@ variable
 include hf hA hEquiv hUnit basisCover vanishing basisCover' vanishing' in
 /-- **Stacks 0D7V for a morphism of ringed topoi**, the assertion that derived pushforward
 restricts: under the hypotheses of the source, `Rf_*` carries `D_𝒜(𝒪)` into `D_{𝒜'}(𝒪')`. -/
+@[stacks 0D7V "derived pushforward"]
 theorem derivedCategoryB_derivedPushforward_obj :
     ∀ K : DerivedCategory
         (SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O))),
@@ -135,6 +135,7 @@ let `𝒜 ⊂ Mod(𝒪)`, `𝒜' ⊂ Mod(𝒪')` be weak Serre subcategories suc
 equivalence `𝒜' ⟶ 𝒜` and the unit `ℱ' ⟶ Rf_*f^*ℱ'` is invertible for every `ℱ'` of `𝒜'`, and
 assume that `C, 𝒪, 𝒜` and `C', 𝒪', 𝒜'` both satisfy the standing hypothesis of Tag 0D6R. Then
 the derived pullback is an **equivalence** `D_{𝒜'}(𝒪') ≌ D_𝒜(𝒪)`. -/
+@[stacks 0D7V "equivalence"]
 def derivedPullbackEquivalenceUnbounded :
     (DerivedCategoryB.derivedCategoryB A').FullSubcategory ≌
       (DerivedCategoryB.derivedCategoryB A).FullSubcategory :=
@@ -149,6 +150,7 @@ def derivedPullbackEquivalenceUnbounded :
 
 /-- **Stacks 0D7V for a morphism of ringed topoi**, the identification of the forward functor of
 the equivalence with the restriction of the derived pullback. -/
+@[stacks 0D7V "forward functor"]
 theorem derivedPullbackEquivalenceUnbounded_functor :
     (derivedPullbackEquivalenceUnbounded f hf A A' hA hEquiv hUnit
       B basisCover degreeBound coverings vanishing
@@ -160,6 +162,7 @@ theorem derivedPullbackEquivalenceUnbounded_functor :
 
 /-- **Stacks 0D7V for a morphism of ringed topoi**, the identification of the quasi-inverse of
 the equivalence with the restriction of the derived pushforward. -/
+@[stacks 0D7V "quasi-inverse"]
 theorem derivedPullbackEquivalenceUnbounded_inverse :
     (derivedPullbackEquivalenceUnbounded f hf A A' hA hEquiv hUnit
       B basisCover degreeBound coverings vanishing

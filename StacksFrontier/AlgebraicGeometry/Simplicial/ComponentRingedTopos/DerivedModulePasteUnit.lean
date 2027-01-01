@@ -24,6 +24,9 @@ simplex map on either side is `u`.
 * `CategoryTheory.SimplicialSiteSituation.derivedModulePasteIsoOfEq_id_comp`: left unit law.
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

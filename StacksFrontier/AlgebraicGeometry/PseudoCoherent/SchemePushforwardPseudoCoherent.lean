@@ -187,35 +187,35 @@ This is
 `𝔸ⁿ_V ⟶ V` is locally of finite presentation and `V ⟶ S` is an open immersion. The source
 assumes `V` is a standard open; this step does not need that. -/
 public theorem exists_isPseudoCoherentFromAfterPushforward_of_affineOpen {S X : Scheme.{u}}
-    [IsAffine S] (V : S.affineOpens) (f : X ⟶ (V.1 : Scheme.{u}))
-    (hO : ∀ (n N : ℕ) (p : AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u}) ⟶
+    [IsAffine S] (V : S.affineOpens) (f : X ⟶ (V.val : Scheme.{u}))
+    (hO : ∀ (n N : ℕ) (p : AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u}) ⟶
         AffineSpace (ULift.{u} (Fin N)) S), IsClosedImmersion p →
       RingedSpace.IsPseudoCoherent (X := (AffineSpace (ULift.{u} (Fin N)) S).toRingedSpace)
         ((DerivedCategory.singleFunctor (AffineSpace (ULift.{u} (Fin N)) S).Modules 0).obj
           ((pushforward p).obj
             (SheafOfModules.unit
-              (AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).ringCatSheaf))))
+              (AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})).ringCatSheaf))))
     (E : DerivedCategory X.Modules) (m : ℤ)
-    (h : ∃ (n : ℕ) (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})),
+    (h : ∃ (n : ℕ) (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})),
       IsClosedImmersion i ∧
-        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom = f ∧
+        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom = f ∧
           IsPseudoCoherentFromAfterPushforward i E m) :
     ∃ (N : ℕ) (j : X ⟶ AffineSpace (ULift.{u} (Fin N)) S),
       IsClosedImmersion j ∧
-        j ≫ (AffineSpace.over (ULift.{u} (Fin N)) S).hom = f ≫ V.1.ι ∧
+        j ≫ (AffineSpace.over (ULift.{u} (Fin N)) S).hom = f ≫ V.val.ι ∧
           IsPseudoCoherentFromAfterPushforward j E m := by
   obtain ⟨n, i, hi, hio, hpc⟩ := h
   have := hi
   have hover : LocallyOfFiniteType
-      ((AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom) := by
+      ((AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom) := by
     rw [AffineSpace.over_hom_eq]
     infer_instance
   have hg : LocallyOfFiniteType
-      ((AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom ≫ V.1.ι) :=
+      ((AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom ≫ V.val.ι) :=
     MorphismProperty.comp_mem _ _ _ hover inferInstance
   obtain ⟨N, j, hj, hjo, hjpc⟩ :=
     exists_isPseudoCoherentFromAfterPushforward_of_comp i
-      ((AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom ≫ V.1.ι) (hO n) E m hpc
+      ((AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom ≫ V.val.ι) (hO n) E m hpc
   exact ⟨N, j, hj, by rw [hjo, ← Category.assoc, hio], hjpc⟩
 
 /-- **Stacks 09VC, with the forward half of Stacks 09VA discharged.** Let `f : X ⟶ S` be a

@@ -46,7 +46,8 @@ be rechecked, membership in the two submodules being the same predicate on the s
   `AlgebraicGeometry.Space.AlgebraSheaf.isLocallySurjective_idealQuotientMapOfLE`: the quotient
   morphism `A ⟶ A/I` and the comparison `A/I ⟶ A/I'` of an inclusion of sheaves of ideals are
   locally surjective.  These two are stated here rather than in
-  `StacksFrontier.AlgebraicGeometry.Spaces.Limits.FiniteAlgebraSurjectiveSystem`, since the epimorphism they produce is what the bridge runs on.
+  `StacksFrontier.AlgebraicGeometry.Spaces.Limits.FiniteAlgebraSurjectiveSystem`, since the
+  epimorphism they produce is what the bridge runs on.
 * `AlgebraicGeometry.Space.AlgebraSheaf.exact_idealQuotientShortComplex`: `I ⟶ A ⟶ A/I` is
   exact.
 * `AlgebraicGeometry.Space.AlgebraSheaf.isQuasicoherent_idealQuotient`: **`A/I` is quasi-coherent
@@ -114,6 +115,10 @@ a numbered statement of either, and nothing of either tag becomes provable here 
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -173,9 +178,11 @@ def idealModuleι (A : AlgebraSheaf.{u, u} B S hS F hF) (I : A.IdealSheaf) :
 
 /-- The inclusion of a sheaf of ideals is a monomorphism of `𝒪_F`-modules: it is sectionwise
 injective. -/
-instance (A : AlgebraSheaf.{u, u} B S hS F hF) (I : A.IdealSheaf) :
+theorem mono_idealModule (A : AlgebraSheaf.{u, u} B S hS F hF) (I : A.IdealSheaf) :
     Mono (idealModuleι A I) :=
   inferInstanceAs (Mono (idealSubmodule A I).ι)
+
+attribute [local instance] AlgebraicGeometry.Space.AlgebraSheaf.mono_idealModule
 
 /-! ### The ideal is the kernel of the quotient morphism -/
 
@@ -257,7 +264,7 @@ theorem isLocallySurjective_toIdealQuotient (A : AlgebraSheaf.{u, u} B S hS F hF
       (Stacks.Sites.toQuotientPresheaf.{u, u + 1, u} I) :=
     Presheaf.isLocallySurjective_of_surjective _ _
       (Stacks.Sites.toQuotientPresheaf_app_surjective.{u, u + 1, u} I)
-  show Presheaf.IsLocallySurjective _
+  change Presheaf.IsLocallySurjective _
     (Stacks.Sites.toQuotientPresheaf.{u, u + 1, u} I ≫
       toSheafify (SmallEtale.topology B S hS F)
         (Stacks.Sites.quotientPresheaf.{u, u + 1, u} I))
@@ -291,7 +298,6 @@ theorem epi_underlyingModuleMap_toIdealQuotient (A : AlgebraSheaf.{u, u} B S hS 
 
 /-! ### The bridge: the underlying module of `A/I` is the cokernel of `I` -/
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian in
 /-- **The short complex `I ⟶ A ⟶ A/I` of `𝒪_F`-modules is exact.**  Its first map is a kernel of
 its second, which is the statement that the quotient morphism kills exactly the sections of
 `I`. -/
@@ -299,7 +305,6 @@ theorem exact_idealQuotientShortComplex (A : AlgebraSheaf.{u, u} B S hS F hF)
     (I : A.IdealSheaf) : (idealQuotientShortComplex A I).Exact :=
   ShortComplex.exact_of_f_is_kernel _ (isLimitKernelForkIdealModuleι A I)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian in
 /-- **The underlying `𝒪_F`-module of `A/I` is the cokernel of the inclusion of `I` into the
 underlying `𝒪_F`-module of `A`.**
 
@@ -330,7 +335,6 @@ def underlyingModuleIdealQuotientCokernelIso (A : AlgebraSheaf.{u, u} B S hS F h
 
 /-! ### Quasi-coherence of the quotient -/
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian in
 /-- **The quotient of a quasi-coherent algebra sheaf by a quasi-coherent sheaf of ideals is
 quasi-coherent.**
 

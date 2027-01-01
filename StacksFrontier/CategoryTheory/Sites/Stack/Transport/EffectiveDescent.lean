@@ -67,18 +67,18 @@ theorem hasEffectiveDescent [𝒳.p.IsFibered] [𝒴.p.IsFibered] (J : Grothendi
     (h : HasEffectiveDescent 𝒳.p J) : HasEffectiveDescent 𝒴.p J := by
   intro U R hR D
   obtain ⟨x, ζ, hζcart, hglue⟩ := h R hR (SieveDescentDatum.mapEquiv e.symm D)
-  refine ⟨e.fiberMap x, fun V f hf => e.counitInv (D.obj f hf).1 ≫ e.functor.map (ζ f hf), ?_, ?_⟩
+  refine ⟨e.fiberMap x, fun V f hf => e.counitInv (D.obj f hf).val ≫ e.functor.map (ζ f hf), ?_, ?_⟩
   · intro V f hf
     have := hζcart f hf
     have : 𝒳.p.IsStronglyCartesian f (ζ f hf) := inferInstance
     have := e.isStronglyCartesian_map f (ζ f hf)
-    have : 𝒴.p.IsHomLift (𝟙 V) (e.counitInv (D.obj f hf).1) := by
-      have h0 := e.isHomLift_counitInv (D.obj f hf).1
-      rwa [(D.obj f hf).2] at h0
-    have : 𝒴.p.IsStronglyCartesian (𝟙 V) (e.counitInv (D.obj f hf).1) :=
+    have : 𝒴.p.IsHomLift (𝟙 V) (e.counitInv (D.obj f hf).val) := by
+      have h0 := e.isHomLift_counitInv (D.obj f hf).val
+      rwa [(D.obj f hf).property] at h0
+    have : 𝒴.p.IsStronglyCartesian (𝟙 V) (e.counitInv (D.obj f hf).val) :=
       IsStronglyCartesian.of_isIso 𝒴.p (𝟙 V) _
     have hcomp : 𝒴.p.IsStronglyCartesian (𝟙 V ≫ f)
-        (e.counitInv (D.obj f hf).1 ≫ e.functor.map (ζ f hf)) := IsStronglyCartesian.comp 𝒴.p
+        (e.counitInv (D.obj f hf).val ≫ e.functor.map (ζ f hf)) := IsStronglyCartesian.comp 𝒴.p
     rw [Category.id_comp] at hcomp
     exact inferInstance
   · intro V W Z f hf g hg ε ε' heq
@@ -89,31 +89,31 @@ theorem hasEffectiveDescent [𝒳.p.IsFibered] [𝒴.p.IsFibered] (J : Grothendi
       fiberInclusion_map_pullbackFiberFunctorFiberIso_inv, fiberInclusion_map_fiberMapFunctor_map,
       Iso.hom_inv_id_assoc, symm_functor, pullbackFiberFunctorIso_hom_fac_assoc] at hg'
     calc Functor.Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-            IsPreFibered.pullbackMap (D.obj g hg).2 ε' ≫
-            (e.counitInv (D.obj g hg).1 ≫ e.functor.map (ζ g hg))
+            IsPreFibered.pullbackMap (D.obj g hg).property ε' ≫
+            (e.counitInv (D.obj g hg).val ≫ e.functor.map (ζ g hg))
         = (Functor.Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-            IsPreFibered.pullbackMap (D.obj g hg).2 ε' ≫
-            e.counitInv (D.obj g hg).1) ≫ e.functor.map (ζ g hg) := by
+            IsPreFibered.pullbackMap (D.obj g hg).property ε' ≫
+            e.counitInv (D.obj g hg).val) ≫ e.functor.map (ζ g hg) := by
           simp [Category.assoc]
-      _ = (e.counitInv (Functor.pullbackFiber 𝒴.p (D.obj f hf) ε).1 ≫
+      _ = (e.counitInv (Functor.pullbackFiber 𝒴.p (D.obj f hf) ε).val ≫
             e.functor.map (e.inverse.map (Functor.Fiber.fiberInclusion.map
               (D.iso hf hg ε ε' heq).hom ≫
-              IsPreFibered.pullbackMap (D.obj g hg).2 ε'))) ≫ e.functor.map (ζ g hg) := by
+              IsPreFibered.pullbackMap (D.obj g hg).property ε'))) ≫ e.functor.map (ζ g hg) := by
           rw [← Category.assoc, e.counitInv_naturality]
           rfl
-      _ = e.counitInv (Functor.pullbackFiber 𝒴.p (D.obj f hf) ε).1 ≫
+      _ = e.counitInv (Functor.pullbackFiber 𝒴.p (D.obj f hf) ε).val ≫
             e.functor.map (e.inverse.map (Functor.Fiber.fiberInclusion.map
               (D.iso hf hg ε ε' heq).hom ≫
-              IsPreFibered.pullbackMap (D.obj g hg).2 ε') ≫ ζ g hg) := by
+              IsPreFibered.pullbackMap (D.obj g hg).property ε') ≫ ζ g hg) := by
           rw [Category.assoc, ← Functor.map_comp]
-      _ = e.counitInv (Functor.pullbackFiber 𝒴.p (D.obj f hf) ε).1 ≫
-            e.functor.map (e.inverse.map (IsPreFibered.pullbackMap (D.obj f hf).2 ε) ≫
+      _ = e.counitInv (Functor.pullbackFiber 𝒴.p (D.obj f hf) ε).val ≫
+            e.functor.map (e.inverse.map (IsPreFibered.pullbackMap (D.obj f hf).property ε) ≫
               ζ f hf) := by
           congr 2
           rw [Functor.map_comp, Category.assoc]
           exact hg'
-      _ = IsPreFibered.pullbackMap (D.obj f hf).2 ε ≫
-            (e.counitInv (D.obj f hf).1 ≫ e.functor.map (ζ f hf)) := by
+      _ = IsPreFibered.pullbackMap (D.obj f hf).property ε ≫
+            (e.counitInv (D.obj f hf).val ≫ e.functor.map (ζ f hf)) := by
           rw [Functor.map_comp, ← Category.assoc, ← e.counitInv_naturality]
           simp [Category.assoc]
 

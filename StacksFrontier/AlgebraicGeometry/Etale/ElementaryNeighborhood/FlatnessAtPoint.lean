@@ -86,7 +86,7 @@ theorem exists_elementaryEtaleNeighborhood_open_flat
   by
     obtain ⟨U, hU, V, v, hfiber, hflat⟩ :=
       AlgebraicGeometry.existsElementaryEtaleNeighborhoodFlatOver f F x hF
-    refine ⟨U, hU, V.ι v, ?_, ?_, V, v.2, hflat⟩
+    refine ⟨U, hU, V.ι v, ?_, ?_, V, v.property, hflat⟩
     · have hmem : (V.ι v : ↥(pullback f
           (U.scheme.fromSpecStalk U.point ≫ U.toBase))) ∈
             pullback.fst f (U.scheme.fromSpecStalk U.point ≫ U.toBase) ⁻¹' {x} := by

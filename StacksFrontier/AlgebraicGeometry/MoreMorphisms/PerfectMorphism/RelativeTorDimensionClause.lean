@@ -167,7 +167,7 @@ theorem locallyHasFiniteRelativeTorDimension_of_forall_affineOpen
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open
     (Set.mem_univ (f.base x)) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-    hxV (f ⁻¹ᵁ V).2
+    hxV (f ⁻¹ᵁ V).is_open'
   obtain ⟨a, b, hamp⟩ := hchart U hU V hV hUV
   exact ⟨U, hxU, a, b, hamp⟩
 

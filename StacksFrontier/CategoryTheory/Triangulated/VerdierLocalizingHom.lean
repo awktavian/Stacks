@@ -60,7 +60,7 @@ lies in `A ⊓ N` and let `Q : C ⥤ C/N` be the Verdier quotient functor. Then 
 @[sga "4½ Etat_0 2.4.2" "special case"]
 noncomputable def homEquivVerdierEmbeddingShift [A.IsVerdierLeftLocalizing N]
     (x y : A.FullSubcategory) (n : ℤ) :
-    (L.obj x ⟶ (L.obj y)⟦n⟧) ≃ (N.trW.Q.obj x.1 ⟶ (N.trW.Q.obj y.1)⟦n⟧) :=
+    (L.obj x ⟶ (L.obj y)⟦n⟧) ≃ (N.trW.Q.obj x.obj ⟶ (N.trW.Q.obj y.obj)⟦n⟧) :=
   letI := Functor.commShiftOfLocalization L (N.inverseImage A.ι).trW ℤ
     (A.ι ⋙ N.trW.Q) (verdierEmbedding A N L)
   (fullyFaithfulVerdierEmbedding A N L).homEquiv.trans

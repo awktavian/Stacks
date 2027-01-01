@@ -36,7 +36,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
+variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -46,7 +46,7 @@ variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)]
   (f : RingedToposHom X Y)
-  (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
+  (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
 
 /-- The functor `𝒩 ↦ 𝒢 ⊗_O f^*𝒩`. -/
 abbrev tensorPullback (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :

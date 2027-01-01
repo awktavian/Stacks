@@ -75,6 +75,8 @@ No `@[stacks]` attribute is attached. Nothing here is an assertion of 09BD or of
 * [Stacks Project, Tag 09BE](https://stacks.math.columbia.edu/tag/09BE)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantFunctorOver_general
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -105,6 +107,8 @@ hand because the equivalence is a composite of two `def`s that instance search d
 unfold. -/
 local instance additive_constantRingedSiteModuleEquivalence_functor :
     (constantRingedSiteModuleEquivalence J Λ U).functor.Additive :=
+  have := Functor.preservesZeroMorphisms_of_isLeftAdjoint
+    (constantRingedSiteModuleEquivalence J Λ U).functor
   let := preservesBinaryBiproducts_of_preservesBinaryCoproducts
     (constantRingedSiteModuleEquivalence J Λ U).functor
   Functor.additive_of_preservesBinaryBiproducts _

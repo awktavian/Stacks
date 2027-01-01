@@ -185,7 +185,7 @@ public theorem smul_globalSections_eq (F : X.Modules) (c : k)
 section.** -/
 public theorem exists_eval_top_ne_zero_of_invertibleCurveDegree_pos [IsProper f]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (hdim : topologicalKrullDim X ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hgenus : genus f = 0) (hpos : 0 < invertibleCurveDegree k f hdim L) :
     ∃ s : L.sections, s.eval (op ⊤) ≠ 0 := by
   have hRR := finrank_sub_finrank_eq_invertibleCurveDegree_add_genus k f hdim L
@@ -211,7 +211,7 @@ curve over a field `k` with `H⁰(X, 𝒪_X) = k` and genus zero, and let `ℒ` 
 public theorem isZero_cohomologyOverField_one_of_genus_zero_of_degree_pos [IsProper f]
     [IsIntegral X] [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)]
     (hdim : topologicalKrullDim X ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hgenus : genus f = 0) (hpos : 0 < invertibleCurveDegree k f hdim L) :
     IsZero (cohomologyOverField k f L 1) := by
   obtain ⟨s, hs⟩ := exists_eval_top_ne_zero_of_invertibleCurveDegree_pos k f hdim L hgenus hpos
@@ -247,7 +247,7 @@ degree `d` is positive has `dim_k H⁰(X, ℒ) = d + 1`. -/
 public theorem finrank_cohomologyOverField_zero_eq_degree_add_one_of_genus_zero
     [IsProper f] [IsIntegral X] [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hgenus : genus f = 0) (hpos : 0 < invertibleCurveDegree k f hdim L) :
     (Module.finrank k (cohomologyOverField k f L 0) : ℤ) =
       invertibleCurveDegree k f hdim L + 1 := by
@@ -268,7 +268,7 @@ the `k`-vector space `Γ(ℒ, ⊤)`, with `k` acting through the structure morph
 public theorem finrank_globalSections_eq_invertibleCurveDegree_add_one [IsProper f]
     [IsIntegral X] [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hgenus : genus f = 0) (hpos : 0 < invertibleCurveDegree k f hdim L) :
     (Module.finrank k ((restrictScalarsOverBase k f).obj
       ((SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens))).obj L)) : ℤ) =

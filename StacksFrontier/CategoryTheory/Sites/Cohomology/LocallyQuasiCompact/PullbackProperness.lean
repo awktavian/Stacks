@@ -47,9 +47,9 @@ theorem isProperMap_subtype_fst {U : Type uU} {X : Type uX} {Y : Type uY} [Topol
       (isClosed_eq (hj.comp continuous_fst) (hf.continuous.comp continuous_snd))
   have heq : (fun a : U => (a, j a)) ∘ (fun w : {w : U × X // j w.1 = f w.2} => (w : U × X).1)
       = fun w : {w : U × X // j w.1 = f w.2} => Prod.map (id : U → U) f (w : U × X) :=
-    funext fun w => Prod.ext rfl w.2
+    funext fun w => Prod.ext rfl w.property
   have hγ : Continuous (fun a : U => (a, j a)) := continuous_id.prodMk hj
-  refine isProperMap_of_comp_of_t2 (continuous_fst.comp continuous_subtype_val) hγ ?_
+  refine isProperMap_of_comp_of_t2 (continuous_fst.comp continuous_subtypeVal) hγ ?_
   rwa [heq]
 
 namespace LocallyQuasiCompactZariskiSituation

@@ -110,7 +110,8 @@ theorem exists_isClosed_isFiniteTypePoint_dim_eq
   have hlocal : (d : WithBot ℕ∞) ≤ topologicalKrullDimAt X x := by
     unfold topologicalKrullDimAt
     exact le_iInf fun U => by
-      simpa [hp] using length_le_topologicalKrullDim_of_head_mem p hx U.1 U.2.2 U.2.1
+      simpa [hp] using
+        length_le_topologicalKrullDim_of_head_mem p hx U.val U.property.2 U.property.1
   refine ⟨x, hxclosed, isFiniteTypePoint_of_isClosed hxclosed, ?_⟩
   apply le_antisymm (topologicalKrullDimAt_le_topologicalKrullDim x)
   rwa [hX]
@@ -137,7 +138,7 @@ theorem exists_isLocallyClosed_topologicalKrullDimAt_eq (X : Scheme.{u})
   set U : X.Opens := ⟨V ∩ W, hVopen.inter hW⟩
   have hxU : x ∈ U := ⟨hxV, hxW⟩
   have hUdim : topologicalKrullDimAt X x = topologicalKrullDim U.toScheme :=
-    le_antisymm (hleast ⟨(U : Set X), hxU, U.2, rfl⟩)
+    le_antisymm (hleast ⟨(U : Set X), hxU, U.is_open', rfl⟩)
       ((topologicalKrullDim_le_of_subset Set.inter_subset_left).trans hVdim.ge)
   have : IsLocallyNoetherian U.toScheme := isLocallyNoetherian_of_isOpenImmersion U.ι
   have hopen : topologicalKrullDimAt X x = topologicalKrullDimAt U.toScheme ⟨x, hxU⟩ :=
@@ -168,7 +169,7 @@ theorem exists_isLocallyClosed_topologicalKrullDimAt_eq (X : Scheme.{u})
   · have hmem : (U.ι p : X) ∈ (U : Set X) := U.range_ι ▸ Set.mem_range_self p
     exact hmem.2
   · have himg := hpclosed.isLocallyClosed.image U.ι.isOpenEmbedding.isEmbedding.isInducing
-      (by rw [Scheme.Opens.range_ι]; exact U.2.isLocallyClosed)
+      (by rw [Scheme.Opens.range_ι]; exact U.is_open'.isLocallyClosed)
     rwa [Set.image_singleton] at himg
 
 end AlgebraicGeometry

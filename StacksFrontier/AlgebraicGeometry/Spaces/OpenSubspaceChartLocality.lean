@@ -40,33 +40,34 @@ universe u v
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X : AlgebraicSpaces B S hS} {U : Subfunctor X.1}
+  {X : AlgebraicSpaces B S hS} {U : Subfunctor X.obj}
   {ι : Type v}
 
 /-- The image of the étale chart `c` in the points of `X`. -/
-abbrev chartPointsRange (c : SmallEtale B S hS X.1) : Set (points B S hS X.1) :=
-  Set.range (pointsMap B S hS (chartSpace B S hS X c).1 (chartToSpace B S hS X c).hom)
+abbrev chartPointsRange (c : SmallEtale B S hS X.obj) : Set (points B S hS X.obj) :=
+  Set.range (pointsMap B S hS (chartSpace B S hS X c).obj (chartToSpace B S hS X c).hom)
 
 /-- An étale chart whose image lies in an open subspace factors through it. -/
-theorem exists_lift_chart (hU : IsOpenSubspace B S hS U) (c : ι → SmallEtale B S hS X.1) (j : ι)
+theorem exists_lift_chart (hU : IsOpenSubspace B S hS U) (c : ι → SmallEtale B S hS X.obj) (j : ι)
     (hcU : chartPointsRange (c j) ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι)) :
-    ∃ g : yoneda.obj (c j).1.left ⟶ U.toFunctor, g ≫ U.ι = (c j).1.hom :=
-  (factorsThrough_openSubspace_iff_points B S hS X.2 (chartSpace B S hS X (c j)).2 U hU
-    (c j).1.hom).2 hcU
+    ∃ g : yoneda.obj (c j).obj.left ⟶ U.toFunctor, g ≫ U.ι = (c j).obj.hom :=
+  (factorsThrough_openSubspace_iff_points B S hS X.property
+      (chartSpace B S hS X (c j)).property U hU
+    (c j).obj.hom).2 hcU
 
-variable (hU : IsOpenSubspace B S hS U) {c : ι → SmallEtale B S hS X.1}
+variable (hU : IsOpenSubspace B S hS U) {c : ι → SmallEtale B S hS X.obj}
 
 /-- The étale chart `cⱼ` of `X`, read as an étale chart of the open subspace `U` through which
 it factors. -/
 def liftChart (hcU : ∀ j, chartPointsRange (c j) ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι))
-    (j : ι) : SmallEtale B S hS (openSubspaceSpace B S hS U hU).1 :=
+    (j : ι) : SmallEtale B S hS (openSubspaceSpace B S hS U hU).obj :=
   ⟨CostructuredArrow.mk (exists_lift_chart hU c j (hcU j)).choose,
     isEtaleChart_of_comp_etale B S hS (openSubspaceHom B S hS U hU)
       (isEtale_openSubspaceHom B S hS U hU) _ (by
-        change IsEtaleChart B S hS X.1
+        change IsEtaleChart B S hS X.obj
           (CostructuredArrow.mk ((exists_lift_chart hU c j (hcU j)).choose ≫ U.ι))
         rw [(exists_lift_chart hU c j (hcU j)).choose_spec]
-        exact (c j).2)⟩
+        exact (c j).property)⟩
 
 /-- The chart `cⱼ` read through `U` and carried back to `X` is `cⱼ`. -/
 def postcompLiftChartIso
@@ -74,12 +75,12 @@ def postcompLiftChartIso
     (smallEtalePostcomp B S hS (openSubspaceHom B S hS U hU)
       (isEtale_openSubspaceHom B S hS U hU)).obj (liftChart hU hcU j) ≅ c j where
   hom := ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _) (by
-    have h : ∀ {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : yoneda.obj (c j).1.left ⟶ Y),
-        yoneda.map (𝟙 (c j).1.left) ≫ f = f := fun f => by simp
+    have h : ∀ {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : yoneda.obj (c j).obj.left ⟶ Y),
+        yoneda.map (𝟙 (c j).obj.left) ≫ f = f := fun f => by simp
     exact (h _).trans (exists_lift_chart hU c j (hcU j)).choose_spec.symm))
   inv := ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _) (by
-    have h : ∀ {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : yoneda.obj (c j).1.left ⟶ Y),
-        yoneda.map (𝟙 (c j).1.left) ≫ f = f := fun f => by simp
+    have h : ∀ {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : yoneda.obj (c j).obj.left ⟶ Y),
+        yoneda.map (𝟙 (c j).obj.left) ≫ f = f := fun f => by simp
     exact (h _).trans (exists_lift_chart hU c j (hcU j)).choose_spec))
   hom_inv_id := ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (Category.comp_id _))
   inv_hom_id := ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (Category.comp_id _))
@@ -88,7 +89,7 @@ def postcompLiftChartIso
 theorem coversTop_liftChart
     (hcU : ∀ j, chartPointsRange (c j) ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι))
     (hUc : Set.range (pointsMap B S hS U.toFunctor U.ι) ⊆ ⋃ j, chartPointsRange (c j)) :
-    (SmallEtale.topology B S hS (openSubspaceSpace B S hS U hU).1).CoversTop
+    (SmallEtale.topology B S hS (openSubspaceSpace B S hS U hU).obj).CoversTop
       (liftChart hU hcU) := by
   refine SmallEtale.coversTop_of_iUnion_range_eq_univ B S hS _ _ ?_
   refine Set.eq_univ_of_forall fun w => ?_
@@ -103,7 +104,8 @@ theorem coversTop_liftChart
 /-- A morphism of lifted charts, carried back to `X`, gives a morphism to the original chart. -/
 private def postcomp_hom_chart
     (hcU : ∀ j, chartPointsRange (c j) ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι))
-    {j : ι} {A : SmallEtale B S hS (openSubspaceSpace B S hS U hU).1} (g : A ⟶ liftChart hU hcU j) :
+    {j : ι} {A : SmallEtale B S hS (openSubspaceSpace B S hS U hU).obj} (g : A ⟶
+        liftChart hU hcU j) :
     (smallEtalePostcomp B S hS (openSubspaceHom B S hS U hU)
       (isEtale_openSubspaceHom B S hS U hU)).obj A ⟶ c j :=
   (smallEtalePostcomp B S hS (openSubspaceHom B S hS U hU)
@@ -115,8 +117,8 @@ some `cⱼ` are isomorphisms, then the restriction of `φ` to `U` is an isomorph
 theorem isIso_etaleModulePullback_map_openSubspaceHom_of_forall
     (hcU : ∀ j, chartPointsRange (c j) ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι))
     (hUc : Set.range (pointsMap B S hS U.toFunctor U.ι) ⊆ ⋃ j, chartPointsRange (c j))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
-    (h : ∀ (j : ι) (T : SmallEtale B S hS X.1), (T ⟶ c j) → IsIso (φ.val.app (op T))) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (h : ∀ (j : ι) (T : SmallEtale B S hS X.obj), (T ⟶ c j) → IsIso (φ.val.app (op T))) :
     IsIso ((etaleModulePullback B S hS (openSubspaceHom B S hS U hU)
       (isEtale_openSubspaceHom B S hS U hU)).map φ) :=
   Stacks.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_coversTop
@@ -130,8 +132,8 @@ at all charts of `X` over some `cⱼ` are. -/
 theorem isIso_modulePullback_map_openSubspaceHom_of_forall
     (hcU : ∀ j, chartPointsRange (c j) ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι))
     (hUc : Set.range (pointsMap B S hS U.toFunctor U.ι) ⊆ ⋃ j, chartPointsRange (c j))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
-    (h : ∀ (j : ι) (T : SmallEtale B S hS X.1), (T ⟶ c j) → IsIso (φ.val.app (op T))) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (h : ∀ (j : ι) (T : SmallEtale B S hS X.obj), (T ⟶ c j) → IsIso (φ.val.app (op T))) :
     IsIso ((modulePullback B S hS (openSubspaceHom B S hS U hU)).map φ) :=
   (NatIso.isIso_map_iff (modulePullbackIsoEtaleModulePullback B S hS
     (openSubspaceHom B S hS U hU) (isEtale_openSubspaceHom B S hS U hU)) φ).2
@@ -141,8 +143,8 @@ theorem isIso_modulePullback_map_openSubspaceHom_of_forall
 theorem isZero_modulePullback_obj_openSubspaceHom_of_forall
     (hcU : ∀ j, chartPointsRange (c j) ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι))
     (hUc : Set.range (pointsMap B S hS U.toFunctor U.ι) ⊆ ⋃ j, chartPointsRange (c j))
-    (M : Modules.{u, u} B S hS X.1 X.2)
-    (h : ∀ (j : ι) (T : SmallEtale B S hS X.1), (T ⟶ c j) → IsZero (M.val.obj (op T))) :
+    (M : Modules.{u, u} B S hS X.obj X.property)
+    (h : ∀ (j : ι) (T : SmallEtale B S hS X.obj), (T ⟶ c j) → IsZero (M.val.obj (op T))) :
     IsZero ((modulePullback B S hS (openSubspaceHom B S hS U hU)).obj M) := by
   set N := (etaleModulePullback B S hS (openSubspaceHom B S hS U hU)
     (isEtale_openSubspaceHom B S hS U hU)).obj M
@@ -160,10 +162,10 @@ theorem isZero_modulePullback_obj_openSubspaceHom_of_forall
 
 /-- **The image of a base-changed chart is the preimage of the image of the chart.** -/
 theorem chartPointsRange_smallBaseChange {X' : AlgebraicSpaces B S hS} (f : X' ⟶ X)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS X.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS X.obj) :
     chartPointsRange ((smallBaseChange B S hS f hf).obj V) =
-      pointsMap B S hS X'.1 f.hom ⁻¹' chartPointsRange V := by
-  have h := preimage_image_pointsMap_of_isPullback B S hS (hf.isPullback V.1.hom).flip Set.univ
+      pointsMap B S hS X'.obj f.hom ⁻¹' chartPointsRange V := by
+  have h := preimage_image_pointsMap_of_isPullback B S hS (hf.isPullback V.obj.hom).flip Set.univ
   simp only [Set.image_univ, Set.preimage_univ] at h
   exact h.symm
 
@@ -176,8 +178,8 @@ theorem isIso_modulePullback_map_preimage_of_forall {X' : AlgebraicSpaces B S hS
     (hU' : IsOpenSubspace B S hS (U.preimage f.hom))
     (hcU : ∀ j, chartPointsRange (c j) ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι))
     (hUc : Set.range (pointsMap B S hS U.toFunctor U.ι) ⊆ ⋃ j, chartPointsRange (c j))
-    {M N : Modules.{u, u} B S hS X'.1 X'.2} (φ : M ⟶ N)
-    (h : ∀ (j : ι) (T : SmallEtale B S hS X'.1), (T ⟶ (smallBaseChange B S hS f hf).obj (c j)) →
+    {M N : Modules.{u, u} B S hS X'.obj X'.property} (φ : M ⟶ N)
+    (h : ∀ (j : ι) (T : SmallEtale B S hS X'.obj), (T ⟶ (smallBaseChange B S hS f hf).obj (c j)) →
       IsIso (φ.val.app (op T))) :
     IsIso ((modulePullback B S hS (openSubspaceHom B S hS (U.preimage f.hom) hU')).map φ) := by
   refine isIso_modulePullback_map_openSubspaceHom_of_forall hU'
@@ -196,10 +198,11 @@ restricts to a module of finite presentation on `U`. -/
 theorem isFinitePresentationOnSite_modulePullback_openSubspaceHom_of_forall
     (hcU : ∀ j, chartPointsRange (c j) ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι))
     (hUc : Set.range (pointsMap B S hS U.toFunctor U.ι) ⊆ ⋃ j, chartPointsRange (c j))
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (h : ∀ (j : ι) (T : SmallEtale B S hS X.1),
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj T) →
-        (T ⟶ c j) → Module.FinitePresentation (chartRing B S hS X.1 X.2 T) (M.val.obj (op T))) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (h : ∀ (j : ι) (T : SmallEtale B S hS X.obj),
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj T) →
+        (T ⟶ c j) →
+            Module.FinitePresentation (chartRing B S hS X.obj X.property T) (M.val.obj (op T))) :
     ((modulePullback B S hS (openSubspaceHom B S hS U hU)).obj M).IsFinitePresentationOnSite := by
   classical
   set Us := openSubspaceSpace B S hS U hU
@@ -209,39 +212,39 @@ theorem isFinitePresentationOnSite_modulePullback_openSubspaceHom_of_forall
   have hPq : P.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f M hM
   have hPc : IsCartesianOnAffineCharts P :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Us.1 Us.2 P hPq
-  have hfp : ∀ (A : SmallEtale B S hS Us.1)
-      (_ : IsAffine ((SmallEtale.toOver B S hS Us.1 ⋙ BigFppfOver.toScheme B S hS).obj A))
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Us.obj Us.property P hPq
+  have hfp : ∀ (A : SmallEtale B S hS Us.obj)
+      (_ : IsAffine ((SmallEtale.toOver B S hS Us.obj ⋙ BigFppfOver.toScheme B S hS).obj A))
       (j : ι), (A ⟶ liftChart hU hcU j) →
-        Module.FinitePresentation (chartRing B S hS Us.1 Us.2 A) (P.val.obj (op A)) := by
+        Module.FinitePresentation (chartRing B S hS Us.obj Us.property A) (P.val.obj (op A)) := by
     intro A hA j g
     have h₁ := h j ((smallEtalePostcomp B S hS f hf).obj A) (by exact hA)
       (postcomp_hom_chart hU hcU g)
-    have h₀ : Module.FinitePresentation (chartRing B S hS Us.1 Us.2 A)
+    have h₀ : Module.FinitePresentation (chartRing B S hS Us.obj Us.property A)
         (((etaleModulePullback B S hS f hf).obj M).val.obj (op A)) := h₁
     let e : (((etaleModulePullback B S hS f hf).obj M).val.obj (op A)) ≃ₗ[
-        chartRing B S hS Us.1 Us.2 A] (P.val.obj (op A)) :=
+        chartRing B S hS Us.obj Us.property A] (P.val.obj (op A)) :=
       ((PresheafOfModules.evaluation _ (op A)).mapIso ((SheafOfModules.forget _).mapIso
         ((modulePullbackIsoEtaleModulePullback B S hS f hf).app M).symm)).toLinearEquiv
     exact Module.FinitePresentation.of_equiv e
   refine ⟨fun V => ?_⟩
   have hcov := coversTop_liftChart hU hcU hUc V
-  choose I Y a hYaff hY _ using fun (Z : SmallEtale B S hS Us.1) =>
-    SmallEtale.exists_affine_etale_ofArrows B S hS Us.1 Z
-  let ι' := {q : Σ (A : SmallEtale B S hS Us.1), (A ⟶ V) //
-    IsAffine ((SmallEtale.toOver B S hS Us.1 ⋙ BigFppfOver.toScheme B S hS).obj q.1) ∧
+  choose I Y a hYaff hY _ using fun (Z : SmallEtale B S hS Us.obj) =>
+    SmallEtale.exists_affine_etale_ofArrows B S hS Us.obj Z
+  let ι' := {q : Σ (A : SmallEtale B S hS Us.obj), (A ⟶ V) //
+    IsAffine ((SmallEtale.toOver B S hS Us.obj ⋙ BigFppfOver.toScheme B S hS).obj q.1) ∧
       ∃ j, Nonempty (q.1 ⟶ liftChart hU hcU j)}
-  refine ⟨ι', fun q => q.1.1, fun q => q.1.2, ?_, fun q => ?_⟩
-  · refine (SmallEtale.topology B S hS Us.1).superset_covering ?_
-      ((SmallEtale.topology B S hS Us.1).bind_covering hcov
+  refine ⟨ι', fun q => q.val.1, fun q => q.val.2, ?_, fun q => ?_⟩
+  · refine (SmallEtale.topology B S hS Us.obj).superset_covering ?_
+      ((SmallEtale.topology B S hS Us.obj).bind_covering hcov
         (fun Z g _ => hY Z))
     rintro W e ⟨Z, g, h', hg, hh, rfl⟩
     obtain ⟨j, ⟨b⟩⟩ := (Sieve.mem_ofObjects_iff _ h').1 hg
     obtain ⟨k, t, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ g).1 hh
     exact ⟨_, t, _, ⟨(⟨⟨Y Z k, a Z k ≫ h'⟩, hYaff Z k, j, ⟨a Z k ≫ b⟩⟩ : ι')⟩,
       (Category.assoc _ _ _).symm⟩
-  · obtain ⟨hA, j, ⟨b⟩⟩ := q.2
-    have := hfp q.1.1 hA j b
+  · obtain ⟨hA, j, ⟨b⟩⟩ := q.property
+    have := hfp q.val.1 hA j b
     exact hasFiniteGlobalPresentation_over_of_finitePresentation P hPc hA
 
 end AlgebraicGeometry.Space

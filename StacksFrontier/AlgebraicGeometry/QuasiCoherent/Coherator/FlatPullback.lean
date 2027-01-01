@@ -60,7 +60,7 @@ public noncomputable def quasicoherentPullback {X Y : Scheme.{u}} (f : X ⟶ Y) 
     Scheme.QuasicoherentModules Y ⥤ Scheme.QuasicoherentModules X :=
   ObjectProperty.lift (SheafOfModules.isQuasicoherent X.ringCatSheaf)
     ((SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι ⋙ Scheme.Modules.pullback f)
-    (fun M => have := M.2
+    (fun M => have := M.property
       Stacks.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback f M.obj)
 
 /-- **Pullback is left adjoint to pushforward on quasi-coherent modules.**  The adjunction

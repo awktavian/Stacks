@@ -26,8 +26,6 @@ Nothing here is registered.
 
 @[expose] public noncomputable section
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 open CategoryTheory
 
 universe d₀ u

@@ -107,7 +107,7 @@ private def piDelta (A : ι) : g A ⟶ ∏ᶜ g :=
 
 private theorem piDelta_comp_π (A B : ι) :
     piDelta g A ≫ Pi.π g B = if h : A = B then eqToHom (congrArg g h) else 0 :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 private theorem piDelta_comp_π_self (A : ι) : piDelta g A ≫ Pi.π g A = 𝟙 (g A) := by
   rw [piDelta_comp_π]
@@ -167,7 +167,7 @@ theorem koszulPowerComplexMap_comp_koszulCechComplexMap (n : ℕ) :
     koszulPowerComplexMap X f n ≫ koszulCechComplexMap X f (n + 1) =
       koszulCechComplexMap X f n := by
   refine HomologicalComplex.hom_ext _ _ fun p => ?_
-  show CategoryTheory.AlternatingCech.mapX (koszulPowerTrans X f n) p ≫
+  change CategoryTheory.AlternatingCech.mapX (koszulPowerTrans X f n) p ≫
       CategoryTheory.AlternatingCech.mapX (koszulCechTrans X f (n + 1)) p =
     CategoryTheory.AlternatingCech.mapX (koszulCechTrans X f n) p
   rw [CategoryTheory.AlternatingCech.mapX_comp, koszulPowerTrans_comp_koszulCechTrans]
@@ -217,35 +217,35 @@ on the `(n+1)`-st powers. -/
 private def koszulDelta (n : ℕ) (A : Idx r p) :
     SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⟶
       term (koszulPowerFunctor X f n) p :=
-  piDelta (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.1) A
+  piDelta (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.val) A
 
 /-- The inclusion of the factor indexed by `A` into the degree-`p` term of the extended
 alternating Čech complex. -/
 private def cechDelta (A : Idx r p) :
-    awayModule X (prodGlobalSection f A.1) ⟶ term (awayLocalizationFunctor X f) p :=
-  piDelta (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.1) A
+    awayModule X (prodGlobalSection f A.val) ⟶ term (awayLocalizationFunctor X f) p :=
+  piDelta (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.val) A
 
 omit [HasWeakSheafify X.J CommRingCat.{u}] in
 private theorem koszulDelta_comp_mapX_koszulPowerTrans (n : ℕ) (A : Idx r p) :
     koszulDelta X f p n A ≫ mapX (koszulPowerTrans X f n) p =
-      koszulScalar X f (koszulIndicator A.1 1) ≫ koszulDelta X f p (n + 1) A :=
-  piDelta_comp_map _ (fun S : Idx r p => (koszulPowerTrans X f n).app S.1) A
+      koszulScalar X f (koszulIndicator A.val 1) ≫ koszulDelta X f p (n + 1) A :=
+  piDelta_comp_map _ (fun S : Idx r p => (koszulPowerTrans X f n).app S.val) A
 
 private theorem koszulDelta_comp_mapX_koszulCechTrans (n : ℕ) (A : Idx r p) :
     koszulDelta X f p n A ≫ mapX (koszulCechTrans X f n) p =
-      awayModuleCoconeι X (prodGlobalSection f A.1) (n + 1) ≫ cechDelta X f p A :=
-  piDelta_comp_map _ (fun S : Idx r p => (koszulCechTrans X f n).app S.1) A
+      awayModuleCoconeι X (prodGlobalSection f A.val) (n + 1) ≫ cechDelta X f p A :=
+  piDelta_comp_map _ (fun S : Idx r p => (koszulCechTrans X f n).app S.val) A
 
 omit [HasWeakSheafify X.J CommRingCat.{u}] in
 private theorem koszul_pi_total (n : ℕ) :
-    ∑ A : Idx r p, Pi.π (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.1) A ≫
+    ∑ A : Idx r p, Pi.π (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.val) A ≫
         koszulDelta X f p n A = 𝟙 (term (koszulPowerFunctor X f n) p) :=
-  pi_total (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.1)
+  pi_total (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.val)
 
 private theorem cech_pi_total :
-    ∑ A : Idx r p, Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.1) A ≫
+    ∑ A : Idx r p, Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.val) A ≫
         cechDelta X f p A = 𝟙 (term (awayLocalizationFunctor X f) p) :=
-  pi_total (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.1)
+  pi_total (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.val)
 
 variable (c : Cocone (koszulPowerSystem X f ⋙
   HomologicalComplex.eval (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -254,10 +254,10 @@ variable (c : Cocone (koszulPowerSystem X f ⋙
 /-- The cocone over `𝒪 --f_A--> 𝒪 --f_A--> ⋯` induced at the factor `A` by a cocone over the
 degree-`p` terms of the Koszul complexes. -/
 private def termDescCocone (A : Idx r p) :
-    Cocone (awaySequence X (koszulScalar X f (koszulIndicator A.1 1))) where
+    Cocone (awaySequence X (koszulScalar X f (koszulIndicator A.val 1))) where
   pt := c.pt
   ι := NatTrans.ofSequence (fun n => koszulDelta X f p n A ≫ c.ι.app n) (fun n => by
-    have hd : koszulScalar X f (koszulIndicator A.1 1) ≫ koszulDelta X f p (n + 1) A =
+    have hd : koszulScalar X f (koszulIndicator A.val 1) ≫ koszulDelta X f p (n + 1) A =
         koszulDelta X f p n A ≫
           (koszulPowerSystem X f ⋙ HomologicalComplex.eval
             (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -267,9 +267,9 @@ private def termDescCocone (A : Idx r p) :
       exact (koszulDelta_comp_mapX_koszulPowerTrans X f p n A).symm
     rw [awaySequence_map_succ]
     refine Eq.trans ?_ (Category.comp_id _).symm
-    calc koszulScalar X f (koszulIndicator A.1 1) ≫
+    calc koszulScalar X f (koszulIndicator A.val 1) ≫
             koszulDelta X f p (n + 1) A ≫ c.ι.app (n + 1)
-        = (koszulScalar X f (koszulIndicator A.1 1) ≫ koszulDelta X f p (n + 1) A) ≫
+        = (koszulScalar X f (koszulIndicator A.val 1) ≫ koszulDelta X f p (n + 1) A) ≫
             c.ι.app (n + 1) := (Category.assoc _ _ _).symm
       _ = (koszulDelta X f p n A ≫
             (koszulPowerSystem X f ⋙ HomologicalComplex.eval
@@ -293,40 +293,40 @@ private theorem termDescCocone_ι_app (A : Idx r p) (n : ℕ) :
   rfl
 
 /-- The descent of a cocone over the degree-`p` terms, factor by factor. -/
-private def termDescApp (A : Idx r p) : (awayLocalizationFunctor X f).obj A.1 ⟶ c.pt :=
-  (isColimitAwayModuleShiftCocone X (prodGlobalSection f A.1)
-      (koszulScalar X f (koszulIndicator A.1 1))
-      (koszulScalar_koszulIndicator_one_app_apply X f A.1)).desc (termDescCocone X f p c A)
+private def termDescApp (A : Idx r p) : (awayLocalizationFunctor X f).obj A.val ⟶ c.pt :=
+  (isColimitAwayModuleShiftCocone X (prodGlobalSection f A.val)
+      (koszulScalar X f (koszulIndicator A.val 1))
+      (koszulScalar_koszulIndicator_one_app_apply X f A.val)).desc (termDescCocone X f p c A)
 
 private theorem termDescApp_fac (A : Idx r p) (n : ℕ) :
-    awayModuleCoconeι X (prodGlobalSection f A.1) (n + 1) ≫ termDescApp X f p c A =
+    awayModuleCoconeι X (prodGlobalSection f A.val) (n + 1) ≫ termDescApp X f p c A =
       koszulDelta X f p n A ≫ c.ι.app n :=
-  (isColimitAwayModuleShiftCocone X (prodGlobalSection f A.1)
-      (koszulScalar X f (koszulIndicator A.1 1))
-      (koszulScalar_koszulIndicator_one_app_apply X f A.1)).fac
+  (isColimitAwayModuleShiftCocone X (prodGlobalSection f A.val)
+      (koszulScalar X f (koszulIndicator A.val 1))
+      (koszulScalar_koszulIndicator_one_app_apply X f A.val)).fac
     (termDescCocone X f p c A) n
 
 /-- The descent of a cocone over the degree-`p` terms: the sum over the subsets of cardinality
 `p` of the projection followed by the descent at that factor. -/
 private def termDesc : term (awayLocalizationFunctor X f) p ⟶ c.pt :=
-  ∑ A : Idx r p, Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.1) A ≫
+  ∑ A : Idx r p, Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.val) A ≫
     termDescApp X f p c A
 
 private theorem termDesc_fac (n : ℕ) :
     mapX (koszulCechTrans X f n) p ≫ termDesc X f p c = c.ι.app n := by
   have step : ∀ A : Idx r p, mapX (koszulCechTrans X f n) p ≫
-      (Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.1) A ≫
+      (Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.val) A ≫
         termDescApp X f p c A) =
-      (Pi.π (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.1) A ≫
+      (Pi.π (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.val) A ≫
         koszulDelta X f p n A) ≫ c.ι.app n := by
     intro A
-    have hfac : (koszulCechTrans X f n).app A.1 ≫ termDescApp X f p c A =
+    have hfac : (koszulCechTrans X f n).app A.val ≫ termDescApp X f p c A =
         koszulDelta X f p n A ≫ c.ι.app n := termDescApp_fac X f p c A n
     rw [← Category.assoc, mapX_comp_pi, Category.assoc, hfac]
     exact (Category.assoc _ _ _).symm
   rw [termDesc, Preadditive.comp_sum, Finset.sum_congr rfl (fun A _ => step A),
     ← Preadditive.sum_comp Finset.univ
-      (fun A : Idx r p => Pi.π (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.1) A ≫
+      (fun A : Idx r p => Pi.π (fun S : Idx r p => (koszulPowerFunctor X f n).obj S.val) A ≫
         koszulDelta X f p n A) (c.ι.app n),
     koszul_pi_total]
   exact Category.id_comp _
@@ -336,25 +336,25 @@ private theorem termDesc_uniq (m : term (awayLocalizationFunctor X f) p ⟶ c.pt
     m = termDesc X f p c := by
   have hA : ∀ A : Idx r p, cechDelta X f p A ≫ m = termDescApp X f p c A := by
     intro A
-    refine (isColimitAwayModuleShiftCocone X (prodGlobalSection f A.1)
-      (koszulScalar X f (koszulIndicator A.1 1))
-      (koszulScalar_koszulIndicator_one_app_apply X f A.1)).hom_ext fun n => ?_
-    show awayModuleCoconeι X (prodGlobalSection f A.1) (n + 1) ≫
+    refine (isColimitAwayModuleShiftCocone X (prodGlobalSection f A.val)
+      (koszulScalar X f (koszulIndicator A.val 1))
+      (koszulScalar_koszulIndicator_one_app_apply X f A.val)).hom_ext fun n => ?_
+    change awayModuleCoconeι X (prodGlobalSection f A.val) (n + 1) ≫
         cechDelta X f p A ≫ m =
-      awayModuleCoconeι X (prodGlobalSection f A.1) (n + 1) ≫ termDescApp X f p c A
+      awayModuleCoconeι X (prodGlobalSection f A.val) (n + 1) ≫ termDescApp X f p c A
     rw [← Category.assoc, ← koszulDelta_comp_mapX_koszulCechTrans, Category.assoc, hm,
       termDescApp_fac]
   calc m = 𝟙 (term (awayLocalizationFunctor X f) p) ≫ m := (Category.id_comp _).symm
-    _ = (∑ A : Idx r p, Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.1) A ≫
+    _ = (∑ A : Idx r p, Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.val) A ≫
           cechDelta X f p A) ≫ m := by rw [cech_pi_total]
-    _ = ∑ A : Idx r p, Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.1) A ≫
+    _ = ∑ A : Idx r p, Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.val) A ≫
           cechDelta X f p A ≫ m := by
         rw [Preadditive.sum_comp]
         exact Finset.sum_congr rfl fun A _ => Category.assoc _ _ _
     _ = termDesc X f p c := by
         rw [termDesc]
         exact Finset.sum_congr rfl fun A _ => congrArg (fun k =>
-          Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.1) A ≫ k) (hA A)
+          Pi.π (fun S : Idx r p => (awayLocalizationFunctor X f).obj S.val) A ≫ k) (hA A)
 
 /-- **The degree-`p` term of the Čech complex is the colimit of the degree-`p` terms of the
 Koszul complexes.** A finite product is a coproduct in a preadditive category, so the descent

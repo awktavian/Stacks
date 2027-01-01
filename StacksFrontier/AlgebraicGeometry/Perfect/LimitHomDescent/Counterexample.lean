@@ -128,11 +128,11 @@ theorem exists_not_isHomColimit :
     (isZero_unitObj D.limitScheme).of_iso (pbUnitObjIso _)
   obtain ⟨j, hij, hj⟩ := h.exists_trans_eq ⟨D.base, le_rfl⟩ (𝟙 _) 0 (hlim.eq_of_src _ _)
   have h0 : homTransition (D := D) (unitObj _) (unitObj _) _ j hij 0 = 0 :=
-    inv_comp_comp_hom_of_eq_zero (C := Stacks.LimitHomDescent.DMod (D.stage j.1)) _ _ _
+    inv_comp_comp_hom_of_eq_zero (C := Stacks.LimitHomDescent.DMod (D.stage j.val)) _ _ _
       (Functor.map_zero _ _ _)
   have h1 : homTransition (D := D) (unitObj _) (unitObj _) _ j hij (𝟙 _) = 𝟙 _ :=
     inv_comp_comp_hom_of_eq_id _ _ (CategoryTheory.Functor.map_id _ _)
-  exact not_isZero_unitObj (D.stage j.1)
+  exact not_isZero_unitObj (D.stage j.val)
     (((IsZero.iff_id_eq_zero _).2 (h1.symm.trans (hj.trans h0))).of_iso (pbUnitObjIso _).symm)
 
 end AlgebraicGeometry.DescentSituation

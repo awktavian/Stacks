@@ -42,7 +42,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.Tensor.ringSheaf
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
@@ -80,13 +79,16 @@ abbrev sliceEquivTransport :
   SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U ⋙
     sliceEquivPushforward U eqv φ
 
+omit hI in
 /-- Restriction to the slice followed by transport along the equivalence is additive. -/
-instance sliceEquivTransport_additive : (sliceEquivTransport U eqv φ).Additive :=
+theorem sliceEquivTransport_additive : (sliceEquivTransport U eqv φ).Additive :=
   haveI :
       (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).Additive :=
     SheafOfModules.overFunctor_additive _ _
   haveI := pushforward_additive (X := X.over U) (Y := Y) eqv φ
   Functor.instAdditiveComp _ _
+
+attribute [local instance] AlgebraicGeometry.RingedSite.sliceEquivTransport_additive
 
 variable [hφ : IsIso φ]
   [hl : PreservesFiniteLimits

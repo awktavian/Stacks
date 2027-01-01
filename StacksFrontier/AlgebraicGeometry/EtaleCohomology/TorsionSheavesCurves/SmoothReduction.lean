@@ -42,6 +42,10 @@ The zero-dimensional components need no input: on a finite scheme over a separab
 every sheaf satisfies the statements (`Stacks.EtaleCohomology.curveStatements_of_finite`).
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme
@@ -108,7 +112,7 @@ theorem exists_integral_isCompl_cover (X : Scheme.{u}) [IsNoetherian X] [IsNorma
     inferInstance
   let Z : ι → X.Opens := fun i ↦ (Sigma.ι Y i ≫ e.inv).opensRange
   have hdisj : Pairwise fun i j ↦ Disjoint (Z i) (Z j) := fun i j hij ↦ by
-    show Disjoint (Z i) (Z j)
+    change Disjoint (Z i) (Z j)
     rw [disjoint_iff]
     ext x
     simp only [TopologicalSpace.Opens.coe_inf, Set.mem_inter_iff, SetLike.mem_coe,
@@ -135,7 +139,7 @@ theorem exists_integral_isCompl_cover (X : Scheme.{u}) [IsNoetherian X] [IsNorma
       ⟨(Sigma.ι Y i ≫ e.inv).isoOpensRange.hom.base (Nonempty.some IsIntegral.nonempty)⟩
     exact isIntegral_of_isOpenImmersion (Sigma.ι Y i ≫ e.inv).isoOpensRange.inv
   · rw [disjoint_iSup_iff]
-    exact fun j ↦ hdisj (Ne.symm j.2)
+    exact fun j ↦ hdisj (Ne.symm j.property)
   · rw [codisjoint_iff, eq_top_iff]
     intro x _
     obtain ⟨j, hj⟩ := hcov x

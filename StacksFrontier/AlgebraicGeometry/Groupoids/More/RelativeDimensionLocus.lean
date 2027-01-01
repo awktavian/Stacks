@@ -130,9 +130,9 @@ public theorem exists_open_with_preimage_maximal_relativeDimensionLE
     constructor
     · intro x
       rw [relativeDimensionLEAt_iff, fiberDimensionAt_comp_openImmersion (p ⁻¹ᵁ V).ι f' x]
-      change topologicalKrullDimAt (f'.fiber (f' x.1)) (f'.asFiber x.1) ≤ (d : WithBot ℕ∞)
-      rw [topologicalKrullDimAt_fiber_eq_of_isPullback hp x.1]
-      exact (greatest_relativeDimensionLE_locus_mem_iff f d V hV (p x.1)).mp x.property
+      change topologicalKrullDimAt (f'.fiber (f' x.val)) (f'.asFiber x.val) ≤ (d : WithBot ℕ∞)
+      rw [topologicalKrullDimAt_fiber_eq_of_isPullback hp x.val]
+      exact (greatest_relativeDimensionLE_locus_mem_iff f d V hV (p x.val)).mp x.property
     · intro W hW x hx
       apply (greatest_relativeDimensionLE_locus_mem_iff f d V hV (p x)).mpr
       rw [← topologicalKrullDimAt_fiber_eq_of_isPullback hp x]

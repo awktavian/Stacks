@@ -4,6 +4,7 @@ public import StacksFrontier.CategoryTheory.Sites.CoequalizerOfEpi
 public import StacksFrontier.CategoryTheory.Sites.GlobalSections.AsEqualizer
 public import StacksFrontier.CategoryTheory.Sites.GlobalSections.EqualizerOverAnAtlas
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The coequalizer hypothesis of Stacks 0792, and the lemma instantiated

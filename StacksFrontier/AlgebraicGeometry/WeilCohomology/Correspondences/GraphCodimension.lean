@@ -209,9 +209,9 @@ theorem range_graphPartMorphism_comp_partProductι (sX : X ⟶ Spec (.of k))
       rw [← hw, ← Scheme.Hom.comp_apply, partProductι_fst]
       rfl
     have hyV : y ∈ (f ⁻¹ᵁ U : Y.Opens) := by
-      show f.base y ∈ U
+      change f.base y ∈ U
       rw [← h1, h2]
-      exact ((pullback.fst (U.ι ≫ sX) sY).base w).2
+      exact ((pullback.fst (U.ι ≫ sX) sY).base w).property
     refine ⟨(⟨y, hyV⟩ : (f ⁻¹ᵁ U).toScheme), ?_⟩
     rw [graphPartMorphism_comp_partProductι]
     exact hy
@@ -254,12 +254,12 @@ theorem mem_genericPoints_val_of_isClopen {α : Type*} [TopologicalSpace α] {S 
     ({(ξ : α)} : Set α) isIrreducible_singleton
   have hyC' : (ξ : α) ∈ C := hyC rfl
   have hCclosed : IsClosed C := isClosed_of_mem_irreducibleComponents C hC
-  have hCS : C ⊆ S := hC.1.2.subset_of_isClopen hS hyC' ξ.2
+  have hCS : C ⊆ S := hC.1.2.subset_of_isClopen hS hyC' ξ.property
   have hpre : (Subtype.val ⁻¹' C) ∈ irreducibleComponents S :=
     preimage_mem_irreducibleComponents hC hS.2.isOpenEmbedding_subtypeVal
       ⟨(ξ : α), hyC', ⟨ξ, rfl⟩⟩
   have hsub : closure ({ξ} : Set S) ⊆ Subtype.val ⁻¹' C :=
-    closure_minimal (Set.singleton_subset_iff.2 hyC') (hCclosed.preimage continuous_subtype_val)
+    closure_minimal (Set.singleton_subset_iff.2 hyC') (hCclosed.preimage continuous_subtypeVal)
   have heq : closure ({ξ} : Set S) = Subtype.val ⁻¹' C :=
     Set.Subset.antisymm hsub (hξ.2 hpre.1 hsub)
   have hce : Topology.IsClosedEmbedding (Subtype.val : S → α) :=
@@ -291,7 +291,7 @@ theorem relativeDimension_graphPartMorphism (hU : IsClopen (U : Set X))
     (ξ : (f ⁻¹ᵁ U).toScheme) :
     relativeDimension (fieldChowSituation k).dimensionFunction
         (pullback.snd (U.ι ≫ sX) sY ≫ sY) ((graphPartMorphism sX sY f hf U).base ξ) =
-      relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.1 := by
+      relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.val := by
   have hγ : IsClosedImmersion (graphPartMorphism sX sY f hf U) :=
     isClosedImmersion_graphPartMorphism sX sY f hf hU
   have hι : IsClosedImmersion (f ⁻¹ᵁ U).ι :=
@@ -316,33 +316,34 @@ theorem deltaDimension_irreducibleComponent_of_mem_graphPart (hU : IsClopen (U :
     (T : irreducibleComponents (pullback (U.ι ≫ sX) sY : Scheme.{u}))
     (hzT : (graphPartMorphism sX sY f hf U).base ξ ∈ (T : Set _)) :
     deltaDimension (fieldChowSituation k) (pullback.snd (U.ι ≫ sX) sY ≫ sY)
-        ⟨(T : Set _), T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ =
-      relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.1 + (d : ℤ) := by
+        ⟨(T : Set _), T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ =
+      relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.val + (d : ℤ) := by
   have hrel' : AlgebraicGeometry.RelativeDimension (pullback.snd (U.ι ≫ sX) sY) d :=
     relativeDimension_pullback_snd (U.ι ≫ sX) sY d hrel
-  have hy : (pullback.snd (U.ι ≫ sX) sY).base ((graphPartMorphism sX sY f hf U).base ξ) = ξ.1 := by
+  have hy : (pullback.snd (U.ι ≫ sX) sY).base ((graphPartMorphism sX sY f hf U).base
+      ξ) = ξ.val := by
     rw [← Scheme.Hom.comp_apply, graphPartMorphism_snd]
     rfl
-  have hygen : closure ({ξ.1} : Set Y) ∈ irreducibleComponents Y :=
+  have hygen : closure ({ξ.val} : Set Y) ∈ irreducibleComponents Y :=
     mem_genericPoints_val_of_isClopen (isClopen_preimage f hU) ξ hξ
   obtain ⟨V', hV'⟩ := exists_irreducibleComponent_map_genericPoint
     (pullback.snd (U.ι ≫ sX) sY) T
-  have hηz : T.2.1.genericPoint ⤳ (graphPartMorphism sX sY f hf U).base ξ :=
-    (T.2.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ T.2)).specializes hzT
-  have hspec : (pullback.snd (U.ι ≫ sX) sY).base T.2.1.genericPoint ⤳ ξ.1 := by
+  have hηz : T.property.1.genericPoint ⤳ (graphPartMorphism sX sY f hf U).base ξ :=
+    (T.property.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents _ T.property)).specializes hzT
+  have hspec : (pullback.snd (U.ι ≫ sX) sY).base T.property.1.genericPoint ⤳ ξ.val := by
     rw [← hy]
     exact hηz.map (pullback.snd (U.ι ≫ sX) sY).continuous
-  have hyV' : ξ.1 ∈ (V' : Set Y) := by
+  have hyV' : ξ.val ∈ (V' : Set Y) := by
     rw [hV'] at hspec
     have h2 := hspec.mem_closure
     rwa [(genericPoints.isGenericPoint_ofComponent V').def] at h2
-  have hsub : closure ({ξ.1} : Set Y) ⊆ (V' : Set Y) :=
+  have hsub : closure ({ξ.val} : Set Y) ⊆ (V' : Set Y) :=
     closure_minimal (Set.singleton_subset_iff.2 hyV')
-      (isClosed_of_mem_irreducibleComponents _ V'.2)
-  have hV'eq : (V' : Set Y) = closure ({ξ.1} : Set Y) :=
-    Set.Subset.antisymm (hygen.2 V'.2.1 hsub) hsub
-  have hgenV' : ((genericPoints.ofComponent V' : genericPoints Y) : Y) = ξ.1 :=
+      (isClosed_of_mem_irreducibleComponents _ V'.property)
+  have hV'eq : (V' : Set Y) = closure ({ξ.val} : Set Y) :=
+    Set.Subset.antisymm (hygen.2 V'.property.1 hsub) hsub
+  have hgenV' : ((genericPoints.ofComponent V' : genericPoints Y) : Y) = ξ.val :=
     (genericPoints.isGenericPoint_ofComponent V').eq (by rw [hV'eq]; exact isGenericPoint_closure)
   rw [deltaDimension_irreducibleComponent_eq_add (fieldChowSituation k)
     (pullback.snd (U.ι ≫ sX) sY) sY d hrel' T V' hV']
@@ -360,7 +361,7 @@ private theorem eq_of_natCast_add_eq {m d : ℕ} {c : ℕ∞}
       push_cast at h ⊢
       exact h
     exact_mod_cast h2
-  exact (WithTop.add_left_cancel (ENat.coe_ne_top m) h1).symm
+  exact (WithTop.add_left_cancel (ENat.natCast_ne_top m) h1).symm
 
 /-- **Stacks 0FG1: the intersection `Γ_f ∩ (X_d × Y)` has pure codimension `d`.**
 
@@ -382,11 +383,11 @@ theorem codimension_graphPartMorphism (hU : IsClopen (U : Set X)) (d : ℕ)
     (hrel : AlgebraicGeometry.RelativeDimension (U.ι ≫ sX) d) (ξ : (f ⁻¹ᵁ U).toScheme)
     (hξ : closure ({ξ} : Set (f ⁻¹ᵁ U).toScheme) ∈ irreducibleComponents (f ⁻¹ᵁ U).toScheme) :
     codimension (closureSingleton ((graphPartMorphism sX sY f hf U).base ξ)) = (d : ℕ∞) := by
-  have ha0 : 0 ≤ relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.1 :=
-    relativeDimension_fieldChowSituation_nonneg k sY ξ.1
+  have ha0 : 0 ≤ relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.val :=
+    relativeDimension_fieldChowSituation_nonneg k sY ξ.val
   have hAz : relativeDimension (fieldChowSituation k).dimensionFunction
       (pullback.snd (U.ι ≫ sX) sY ≫ sY) ((graphPartMorphism sX sY f hf U).base ξ) =
-      relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.1 :=
+      relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.val :=
     relativeDimension_graphPartMorphism sX sY f hf hU ξ
   obtain ⟨T, hT, hzT, hTdim⟩ :=
     exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt k
@@ -395,7 +396,7 @@ theorem codimension_graphPartMorphism (hU : IsClopen (U : Set X)) (d : ℕ)
   have hTdelta := deltaDimension_irreducibleComponent_of_mem_graphPart sX sY f hf hU d hrel ξ hξ
     ⟨T, hT⟩ hzT
   have hTtop : topologicalKrullDim T =
-      (((relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.1 + d).toNat :
+      (((relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.val + d).toNat :
         ℕ) : WithBot ℕ∞) :=
     Stacks.Intersection.CycleFlatPullback.topologicalKrullDim_coe_eq k
       (pullback.snd (U.ι ≫ sX) sY ≫ sY)
@@ -403,7 +404,7 @@ theorem codimension_graphPartMorphism (hU : IsClopen (U : Set X)) (d : ℕ)
   have hzclosure : topologicalKrullDim
       (closure ({(graphPartMorphism sX sY f hf U).base ξ} :
         Set (pullback (U.ι ≫ sX) sY : Scheme.{u}))) =
-      (((relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.1).toNat :
+      (((relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.val).toNat :
         ℕ) : WithBot ℕ∞) := by
     rw [Stacks.Chow.topologicalKrullDim_closure_singleton_eq k
       (pullback.snd (U.ι ≫ sX) sY ≫ sY) ((graphPartMorphism sX sY f hf U).base ξ), hAz]
@@ -413,9 +414,9 @@ theorem codimension_graphPartMorphism (hU : IsClopen (U : Set X)) (d : ℕ)
     ← codimension_closureSingleton_eq_ringKrullDim_stalk
       ((graphPartMorphism sX sY f hf U).base ξ)] at hformula
   refine eq_of_natCast_add_eq (m := (relativeDimension (fieldChowSituation k).dimensionFunction
-    sY ξ.1).toNat) ?_
-  rw [show ((relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.1).toNat + d : ℕ) =
-      ((relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.1 + d).toNat : ℕ) from
+    sY ξ.val).toNat) ?_
+  rw [show ((relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.val).toNat + d : ℕ) =
+      ((relativeDimension (fieldChowSituation k).dimensionFunction sY ξ.val + d).toNat : ℕ) from
     by omega]
   exact hformula
 
@@ -469,12 +470,12 @@ theorem cycleAssociatedToClosedSubscheme_graphMorphism_eq_zero (e : ℤ)
     cycleAssociatedToClosedSubscheme (fieldChowSituation k) (pullback.fst sX sY ≫ sX)
       (graphMorphism sX sY f hf) m = 0 := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-  show (cycleAssociatedToClosedSubscheme (fieldChowSituation k) (pullback.fst sX sY ≫ sX)
-    (graphMorphism sX sY f hf) m).1 x = 0
+  change (cycleAssociatedToClosedSubscheme (fieldChowSituation k) (pullback.fst sX sY ≫ sX)
+    (graphMorphism sX sY f hf) m).val x = 0
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero _ _ _ _ x ?_
   rintro ⟨ξ, hξ, hdim⟩
-  rw [← hξ, relativeDimension_graphMorphism sX sY f hf ξ.1] at hdim
-  exact hm (hdim.symm.trans (hY ξ.1 ξ.2))
+  rw [← hξ, relativeDimension_graphMorphism sX sY f hf ξ.val] at hdim
+  exact hm (hdim.symm.trans (hY ξ.val ξ.property))
 
 /-- **Stacks 0FG1.** The graph of `f` as a correspondence of degree zero from `X` to a target
 equidimensional of dimension `e`: the class of the cycle `[Γ_f]` of the graph on `X ×_k Y`, with

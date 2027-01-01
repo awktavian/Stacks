@@ -63,7 +63,8 @@ quasi-coherent — for an arbitrary index type and with no hypothesis on `f`.
   it is `𝒢 ↦ 𝒜 ⊗_{𝒪_X} 𝒢` — preserves quasi-coherence.  That statement is clause (5) of Stacks
   03M1 once the two constructions of the tensor product are identified, by
   `AlgebraicGeometry.Space.restrictScalarsExtendScalarsIsoTensorModule`
-  (`StacksFrontier/AlgebraicGeometry/Spaces/DirectImageAlgebraExtendScalarsTensor.lean`).  The result
+  (`StacksFrontier/AlgebraicGeometry/Spaces/DirectImageAlgebraExtendScalarsTensor.lean`).  The
+  result
   is `AlgebraicGeometry.Space.isQuasicoherentOnSite_directImageAlgebraPullback`, which is what
   `AlgebraicGeometry.Space.affineDirectImageEquivalence_of_isIso_unit_counit` below takes for its
   `hL`.
@@ -145,7 +146,7 @@ quasi-coherent `𝒜`-modules to the quasi-coherent `𝒪_Y`-modules. -/
 noncomputable def quasicoherentDirectImagePullback :
     (SheafOfModules.isQuasicoherentOnSite
         (structureRingSheafDirectImage B S hS f)).FullSubcategory ⥤
-      QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 :=
+      QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ directImageAlgebraPullback B S hS f)
     fun G ↦ hL G.obj G.property
 
@@ -167,7 +168,7 @@ noncomputable def quasicoherentDirectImageUnitIso
 /-- The counit of the adjunction of Stacks 03D4, at quasi-coherent modules, as an isomorphism of
 functors between the quasi-coherent subcategories. -/
 noncomputable def quasicoherentDirectImageCounitIso
-    (hcounit : ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
+    (hcounit : ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
       IsIso ((directImageAlgebraPullbackAdjunction B S hS f).counit.app M)) :
     quasicoherentDirectImage B S hS f hqc ⋙
       quasicoherentDirectImagePullback B S hS f hL ≅ 𝟭 _ :=
@@ -194,7 +195,7 @@ theorem isEquivalence_quasicoherentDirectImage
     (hunit : ∀ G : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f),
       G.IsQuasicoherentOnSite →
         IsIso ((directImageAlgebraPullbackAdjunction B S hS f).unit.app G))
-    (hcounit : ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
+    (hcounit : ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
       IsIso ((directImageAlgebraPullbackAdjunction B S hS f).counit.app M)) :
     (quasicoherentDirectImage B S hS f hqc).IsEquivalence :=
   (CategoryTheory.Equivalence.mk (quasicoherentDirectImage B S hS f hqc)
@@ -217,7 +218,7 @@ theorem affineDirectImageEquivalence_of_isIso_unit_counit (hf : IsAffineHom B S 
     (hunit : ∀ G : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f),
       G.IsQuasicoherentOnSite →
         IsIso ((directImageAlgebraPullbackAdjunction B S hS f).unit.app G))
-    (hcounit : ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
+    (hcounit : ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
       IsIso ((directImageAlgebraPullbackAdjunction B S hS f).counit.app M)) :
     AffineDirectImageEquivalence B S hS f :=
   ⟨directImagePreservesQuasicoherence B S hS f hf,

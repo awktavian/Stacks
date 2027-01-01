@@ -121,7 +121,7 @@ theorem etale_chartSquare_of_isEtale {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
     (U : ElementaryEtaleNeighborhood B S hS X hX x)
     (V : ElementaryEtaleNeighborhood B S hS Y hY y)
     (j : U.scheme ⟶ V.scheme) (hsq : yoneda.map j ≫ V.toSpace = U.toSpace ≫ f) :
-    AlgebraicGeometry.Etale j.left.1 := by
+    AlgebraicGeometry.Etale j.left.hom := by
   have hUY : IsEtale B S hS (U.toSpace ≫ f) := isEtale_comp B S hS U.etale_toSpace hf
   have hetV : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -151,14 +151,14 @@ theorem map_maximalIdeal_of_chartSquare {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     {x : points B S hS X} {y : points B S hS Y}
     (U : ElementaryEtaleNeighborhood B S hS X hX x)
     (V : ElementaryEtaleNeighborhood B S hS Y hY y)
-    (j : U.scheme ⟶ V.scheme) [AlgebraicGeometry.Etale j.left.1]
-    (hj : j.left.1 U.point = V.point)
+    (j : U.scheme ⟶ V.scheme) [AlgebraicGeometry.Etale j.left.hom]
+    (hj : j.left.hom U.point = V.point)
     (φ : (henselianLocalRing B S hS Y hY y hYd : Type (u + 1)) →+*
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)))
     (hcompat : ∀ a, φ (stalkToHenselianLocalRing B S hS Y hY y hYd V a) =
       stalkToHenselianLocalRing B S hS X hX x hXd U
-        (((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-          j.left.1.stalkMap U.point).hom a)) :
+        (((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+          j.left.hom.stalkMap U.point).hom a)) :
     letI := henselianLocalRing_isLocalRing B S hS Y hY y hYd
     letI := henselianLocalRing_isLocalRing B S hS X hX x hXd
     Ideal.map φ (maximalIdeal (henselianLocalRing B S hS Y hY y hYd : Type (u + 1))) =
@@ -167,11 +167,11 @@ theorem map_maximalIdeal_of_chartSquare {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   let := henselianLocalRing_isLocalRing B S hS X hX x hXd
   have hcomp : φ.comp (stalkToHenselianLocalRing B S hS Y hY y hYd V) =
       (stalkToHenselianLocalRing B S hS X hX x hXd U).comp
-        ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-          j.left.1.stalkMap U.point).hom :=
+        ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+          j.left.hom.stalkMap U.point).hom :=
     RingHom.ext hcompat
   rw [← map_maximalIdeal_stalkToHenselianLocalRing B S hS Y hY y hYd V, Ideal.map_map, hcomp,
-    ← Ideal.map_map, map_maximalIdeal_chartStalkMap_of_etale j.left.1 hj,
+    ← Ideal.map_map, map_maximalIdeal_chartStalkMap_of_etale j.left.hom hj,
     map_maximalIdeal_stalkToHenselianLocalRing B S hS X hX x hXd U]
 
 /-- **The map of henselian local rings induced by an étale morphism of decent algebraic spaces
@@ -198,18 +198,18 @@ theorem exists_henselianLocalRingHom_chartSquare_map_maximalIdeal_of_isEtale
     letI := henselianLocalRing_isLocalRing B S hS X hX x hXd
     ∃ (V : ElementaryEtaleNeighborhood B S hS Y hY (pointsMap B S hS X f x))
       (U : ElementaryEtaleNeighborhood B S hS X hX x) (j : U.scheme ⟶ V.scheme)
-      (hj : j.left.1 U.point = V.point)
+      (hj : j.left.hom U.point = V.point)
       (φ : (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1)) →+*
         (henselianLocalRing B S hS X hX x hXd : Type (u + 1))),
       yoneda.map j ≫ V.toSpace = U.toSpace ≫ f ∧
-        IsAffine V.scheme.left.1 ∧
+        IsAffine V.scheme.left.obj ∧
         IsLocalHom φ ∧
         (∀ a, φ (stalkToHenselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd V a) =
           stalkToHenselianLocalRing B S hS X hX x hXd U
-            (((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-              j.left.1.stalkMap U.point).hom a)) ∧
+            (((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+              j.left.hom.stalkMap U.point).hom a)) ∧
         φ.Flat ∧
-        AlgebraicGeometry.Etale j.left.1 ∧
+        AlgebraicGeometry.Etale j.left.hom ∧
         Ideal.map φ
             (maximalIdeal
               (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1))) =
@@ -218,7 +218,7 @@ theorem exists_henselianLocalRingHom_chartSquare_map_maximalIdeal_of_isEtale
   let := henselianLocalRing_isLocalRing B S hS X hX x hXd
   obtain ⟨V, U, j, hj, φ, hsq, hVaff, hφloc, hcompat, hφflat⟩ :=
     exists_henselianLocalRingHom_affineChartSquare B S hS hX hXd hY hYd f x
-  have : AlgebraicGeometry.Etale j.left.1 :=
+  have : AlgebraicGeometry.Etale j.left.hom :=
     etale_chartSquare_of_isEtale B S hS hX hY f hf U V j hsq
   exact ⟨V, U, j, hj, φ, hsq, hVaff, hφloc, hcompat, hφflat (isFlat_of_isEtale B S hS hf),
     inferInstance,

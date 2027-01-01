@@ -104,6 +104,10 @@ underlying torsion sheaves, so the bound of Tag 095U is the cohomological dimens
 * [Stacks Project, Tag 0D6J](https://stacks.math.columbia.edu/tag/0D6J)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -526,23 +530,23 @@ theorem isIso_etaleAbelianDerivedBaseChange_zmod_of_affineOpens {f : X ⟶ Y}
     (hf : CohomologyCommutesWithBaseChange.{u, v} f) {g : Y' ⟶ Y} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     (sq : IsPullback g' f' f g) {n : ℕ} (hn : 0 < n)
     (hcd : ∀ V : Y'.affineOpens, ∃ d : ℕ,
-      ∀ F : Sheaf (f' ⁻¹ᵁ V.1).toScheme.smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
-        Stacks.Torsion.torsionSheafProperty (f' ⁻¹ᵁ V.1).toScheme.smallEtaleTopology F →
+      ∀ F : Sheaf (f' ⁻¹ᵁ V.val).toScheme.smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
+        Stacks.Torsion.torsionSheafProperty (f' ⁻¹ᵁ V.val).toScheme.smallEtaleTopology F →
           ∀ q : ℕ, d < q →
-            IsZero (((etaleAbelianDirectImage.{u, v} (f' ∣_ V.1)).rightDerived q).obj F))
+            IsZero (((etaleAbelianDirectImage.{u, v} (f' ∣_ V.val)).rightDerived q).obj F))
     (E : DerivedCategory (SheafOfModules.{max (u + 1) v}
       (zmodRingSheaf.{max (u + 1) v} X.smallEtaleTopology n))) :
     IsIso ((etaleAbelianDerivedBaseChange.{u, v} f g g' f' sq.w).app
       ((zmodToSheaf.{u, v} X n).mapDerivedCategory.obj E)) := by
-  refine isIso_of_isIso_etaleAbelianDerivedInverseImage (fun V : Y'.affineOpens ↦ V.1.ι)
+  refine isIso_of_isIso_etaleAbelianDerivedInverseImage (fun V : Y'.affineOpens ↦ V.val.ι)
     (fun y ↦ ?_) _ fun V ↦ ?_
   · obtain ⟨_, ⟨V, hV, rfl⟩, hy, -⟩ := Y'.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ y) isOpen_univ
     exact ⟨⟨V, hV⟩, ⟨y, hy⟩, rfl⟩
-  let j := V.1.ι
-  let jX := (f' ⁻¹ᵁ V.1).ι
-  let fV := f' ∣_ V.1
-  have hVsq : IsPullback jX fV f' j := (isPullback_morphismRestrict f' V.1).flip
+  let j := V.val.ι
+  let jX := (f' ⁻¹ᵁ V.val).ι
+  let fV := f' ∣_ V.val
+  have hVsq : IsPullback jX fV f' j := (isPullback_morphismRestrict f' V.val).flip
   have outer : IsPullback (jX ≫ g') fV f (j ≫ g) := hVsq.paste_horiz sq
   let K := (zmodToSheaf.{u, v} X n).mapDerivedCategory.obj E
   have hA := etaleAbelianDerivedBaseChange_comp_app.{u, v} g f f' g' j fV jX sq.w hVsq.w
@@ -596,8 +600,8 @@ theorem isIso_etaleAbelianDerivedBaseChange_zmod_of_cohomologyCommutesWithBaseCh
   have : IsProper f' := MorphismProperty.of_isPullback (P := @IsProper) sq ‹IsProper f›
   refine isIso_etaleAbelianDerivedBaseChange_zmod_of_affineOpens.{u, v} h095T sq hn
     (fun V ↦ ?_) E
-  obtain ⟨N, hN⟩ := exists_topologicalKrullDim_fiber_le (f' ∣_ V.1)
-  exact ⟨2 * N, fun F hF q hq ↦ h095U (f' ∣_ V.1) N hN F hF q hq⟩
+  obtain ⟨N, hN⟩ := exists_topologicalKrullDim_fiber_le (f' ∣_ V.val)
+  exact ⟨2 * N, fun F hF q hq ↦ h095U (f' ∣_ V.val) N hN F hF q hq⟩
 
 end Main
 

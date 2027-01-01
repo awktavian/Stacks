@@ -140,7 +140,7 @@ theorem chowDegree_invertibleCurveChowZeroClass (hdim : topologicalKrullDim X â‰
     chowDegree (fieldChowSituation k) (fieldChowSituation_dimensionFunction_eq_zero k) f
         (IsLocalRing.closedPoint k) (invertibleCurveChowZeroClass k f L) =
       @invertibleCurveDegree k _ X f _ hdim L hL := by
-  have hL' : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have hL' : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
   have : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
     SheafOfModules.isFiniteLocallyFreeOfRank_one_of_isInvertible X L
   have h1 : @invertibleCurveDegree k _ X f _ hdim L hL = curveDegree k f hdim L 1 :=

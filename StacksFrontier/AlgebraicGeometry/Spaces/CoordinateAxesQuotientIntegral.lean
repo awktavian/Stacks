@@ -65,7 +65,7 @@ theorem isRelPrime_X_false_X_true :
     IsRelPrime (MvPolynomial.X false : MvPolynomial Bool k) (MvPolynomial.X true) := by
   intro d hd0 hd1
   obtain ⟨e, he⟩ := hd0
-  rcases (MvPolynomial.X_prime (i := false) (R := k)).irreducible.isUnit_or_isUnit he with
+  rcases (MvPolynomial.prime_X (i := false) (R := k)).irreducible.isUnit_or_isUnit he with
     hu | hu
   · exact hu
   · exfalso
@@ -80,9 +80,9 @@ theorem isReduced_nodalRing : _root_.IsReduced (NodalRing k) := by
   have hrad : IsRadical ((MvPolynomial.X false : MvPolynomial Bool k) * MvPolynomial.X true) := by
     intro n y hy
     refine (isRelPrime_X_false_X_true k).mul_dvd ?_ ?_
-    · exact (MvPolynomial.X_prime (i := false) (R := k)).dvd_of_dvd_pow
+    · exact (MvPolynomial.prime_X (i := false) (R := k)).dvd_of_dvd_pow
         ((dvd_mul_right _ _).trans hy)
-    · exact (MvPolynomial.X_prime (i := true) (R := k)).dvd_of_dvd_pow
+    · exact (MvPolynomial.prime_X (i := true) (R := k)).dvd_of_dvd_pow
         ((dvd_mul_left _ _).trans hy)
   exact (Ideal.isRadical_iff_quotient_reduced _).mp (isRadical_iff_span_singleton.mp hrad)
 

@@ -95,7 +95,7 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] enoughInjectives_sheaf_smallEtale hasExt_sheaf_smallEtale
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
   (hG : IsFirstOrderThickening B S hS X G)
 
 /-- The closed member of a first-order thickening, as an algebraic space. -/

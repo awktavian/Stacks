@@ -264,16 +264,16 @@ theorem mem_annihilator_tor_pow_of_span_singleton {I : Ideal A} {a : A}
     intro y
     have hy : (y : A) ∈ Ideal.span {a ^ q} := by
       rw [← Ideal.span_singleton_pow, ← hI]
-      exact y.2
+      exact y.property
     obtain ⟨x, hx⟩ := Ideal.mem_span_singleton'.mp hy
     exact ⟨x, Subtype.ext (by rw [hφapp, hx])⟩
   have hann : a ^ q₀ ∈ Module.annihilator A (ModuleCat.of A ↥(LinearMap.ker φ)) := by
     refine Module.mem_annihilator.mpr fun x => ?_
     have hx : (x : A) * a ^ q = 0 := by
       rw [← hφapp]
-      exact congrArg Subtype.val (LinearMap.mem_ker.mp x.2)
+      exact congrArg Subtype.val (LinearMap.mem_ker.mp x.property)
     exact Subtype.ext (by
-      show a ^ q₀ * (x : A) = 0
+      change a ^ q₀ * (x : A) = 0
       rw [mul_comm]
       exact hstab _ hx)
   exact mem_annihilator_tor_of_iso_quotient

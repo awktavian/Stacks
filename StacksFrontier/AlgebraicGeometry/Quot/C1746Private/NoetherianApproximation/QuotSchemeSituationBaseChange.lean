@@ -48,11 +48,11 @@ identification of the two inverse images of `𝒪(1)`.
 * [Stacks Project, Tag 0DP5](https://stacks.math.columbia.edu/tag/0DP5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.QuotSituation.isInvertible_projectiveTwist
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -84,7 +84,7 @@ fibre product `Z' ×_{W'} W`. -/
 theorem isRepresentedSeparatedFinitePresentation_baseChangeSubfunctor
     {U' W' W : BigFppfOver B integerBase ℤS} {q' : U' ⟶ W'}
     {hq' : IsFinitePresentation B integerBase ℤS (schemeSpaceMap q').hom}
-    {F' : Modules.{u, u} B integerBase ℤS (schemeSpace U').1 (schemeSpace U').2}
+    {F' : Modules.{u, u} B integerBase ℤS (schemeSpace U').obj (schemeSpace U').property}
     {hF' : F'.IsQuasicoherentOnSite} (w : W ⟶ W')
     {Q : Subfunctor (schemeQuotSituation q' hq' F' hF').quotSitePresheaf}
     (hQ : (schemeQuotSituation q' hq' F' hF').IsRepresentedSeparatedFinitePresentation W' (𝟙 _)
@@ -161,11 +161,11 @@ represented by a scheme separated and of finite presentation over `W`. -/
 theorem isRepresentedSeparatedFinitePresentation_of_isPullback
     {W U W' U' : BigFppfOver B integerBase ℤS} {n : ℕ}
     {q : U ⟶ W} (hq : IsFinitePresentation B integerBase ℤS (schemeSpaceMap q).hom)
-    {F : Modules.{u, u} B integerBase ℤS (schemeSpace U).1 (schemeSpace U).2}
+    {F : Modules.{u, u} B integerBase ℤS (schemeSpace U).obj (schemeSpace U).property}
     (hF : F.IsQuasicoherentOnSite) (i : U ⟶ projectiveSite B n W)
     {q' : U' ⟶ W'} (hq' : IsFinitePresentation B integerBase ℤS (schemeSpaceMap q').hom)
     (hsep' : _root_.AlgebraicGeometry.IsSeparated ((𝒯).map q'))
-    {F' : Modules.{u, u} B integerBase ℤS (schemeSpace U').1 (schemeSpace U').2}
+    {F' : Modules.{u, u} B integerBase ℤS (schemeSpace U').obj (schemeSpace U').property}
     (hF' : F'.IsQuasicoherentOnSite) (i' : U' ⟶ projectiveSite B n W')
     (w : W ⟶ W') (g : U ⟶ U') (hsq : IsPullback g q q' w)
     (hi : g ≫ i' = i ≫ projectiveSiteMap B n w)
@@ -207,7 +207,8 @@ theorem isRepresentedSeparatedFinitePresentation_of_isPullback
       F := D''.F
       quasicoherent := D''.quasicoherent
       affine := isAffineHom_of_isClosedImmersion B integerBase ℤS ι.hom.hom hιci
-      quasiFinite := isQuasiFinite_of_isFinite B integerBase ℤS ι.hom.hom D''.X.2 (schemeSpace U).2
+      quasiFinite := isQuasiFinite_of_isFinite B integerBase ℤS ι.hom.hom D''.X.property
+        (schemeSpace U).property
         (isFinite_of_isClosedImmersion B integerBase ℤS ι.hom.hom hιci)
       separatedX := hsepW
       separatedY := hsepU
@@ -220,7 +221,7 @@ theorem isRepresentedSeparatedFinitePresentation_of_isPullback
     rw [← hι₁, Category.assoc]
     congr 1
     refine ObjectProperty.hom_ext _ ?_
-    show yoneda.map (i ≫ _) = yoneda.map g ≫ yoneda.map (i' ≫ _)
+    change yoneda.map (i ≫ _) = yoneda.map g ≫ yoneda.map (i' ≫ _)
     rw [← yoneda.map_comp, ← Category.assoc, hi, Category.assoc,
       projectiveSiteMap_comp_toSiteBase]
   let O := twistingModuleBase B n

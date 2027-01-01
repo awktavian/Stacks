@@ -171,13 +171,13 @@ theorem liftToS_injective : Function.Injective (liftToS R S) := by
     have hab : eval R S ((a : MvPolynomial S R) - (b : MvPolynomial S R)) = 0 := by
       rw [map_sub, sub_eq_zero]
       exact hzw
-    have hmem : ∀ g ∈ i.1.2 ∪ {(a : MvPolynomial S R) - (b : MvPolynomial S R)},
-        g ∈ varSubalg R S i.1.1 ∧ eval R S g = 0 := by
+    have hmem : ∀ g ∈ i.val.2 ∪ {(a : MvPolynomial S R) - (b : MvPolynomial S R)},
+        g ∈ varSubalg R S i.val.1 ∧ eval R S g = 0 := by
       rintro g (hg | rfl)
-      · exact i.2.2.2 g hg
-      · exact ⟨sub_mem a.2 b.2, hab⟩
-    refine Quotient.sound ⟨⟨(i.1.1, i.1.2 ∪ {(a : MvPolynomial S R) - (b : MvPolynomial S R)}),
-      i.2.1, i.2.2.1.union (Set.finite_singleton _), hmem⟩,
+      · exact i.property.2.2 g hg
+      · exact ⟨sub_mem a.property b.property, hab⟩
+    refine Quotient.sound ⟨⟨(i.val.1, i.val.2 ∪ {(a : MvPolynomial S R) - (b : MvPolynomial S R)}),
+      i.property.1, i.property.2.1.union (Set.finite_singleton _), hmem⟩,
       ⟨subset_rfl, Set.subset_union_left⟩, ⟨subset_rfl, Set.subset_union_left⟩,
       system_mk_eq_system_mk _ a b (Or.inl (Set.mem_union_right _ rfl))⟩
 

@@ -82,16 +82,16 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (C : BigFppfSite.{u}) (S : Scheme.{u}) (hS : C.Contains S)
-  {X' : AlgebraicSpaces C S hS} {G : Subfunctor X'.1}
+  {X' : AlgebraicSpaces C S hS} {G : Subfunctor X'.obj}
 
 /-- **A sheaf of modules on the subspace of a thickening, read as a sheaf of abelian groups on
 the small étale site of the ambient space.**  The two steps are the forgetful functor to sheaves
 of abelian groups and Equation [Stacks Project, Tag 05ZL] for abelian sheaves in its chart form,
 `AlgebraicGeometry.Space.smallEtaleAbelianSheafEquiv_of_isThickening`. -/
 def chartAbelianSheafOnAmbient (hG : IsThickening C S hS X' G)
-    (M : Modules.{u, u + 1} C S hS (IsThickening.space C S hS hG).1
-      (IsThickening.space C S hS hG).2) :
-    Sheaf (SmallEtale.topology C S hS X'.1) AddCommGrpCat.{u + 1} :=
+    (M : Modules.{u, u + 1} C S hS (IsThickening.space C S hS hG).obj
+      (IsThickening.space C S hS hG).property) :
+    Sheaf (SmallEtale.topology C S hS X'.obj) AddCommGrpCat.{u + 1} :=
   (smallEtaleAbelianSheafEquiv_of_isThickening C S hS hG).inverse.obj
     ((SheafOfModules.toSheaf _).obj M)
 
@@ -102,8 +102,8 @@ The inverse of a dense-subsite equivalence is restriction along the inclusion of
 which is precomposition; so this is an equality and not a comparison.  It is the abelian reading
 of `AlgebraicGeometry.Space.smallEtaleRingSheafEquiv_inverse_obj_obj`. -/
 theorem chartAbelianSheafOnAmbient_obj_obj (hG : IsThickening C S hS X' G)
-    (M : Modules.{u, u + 1} C S hS (IsThickening.space C S hS hG).1
-      (IsThickening.space C S hS hG).2) (V : (SmallEtale C S hS X'.1)ᵒᵖ) :
+    (M : Modules.{u, u + 1} C S hS (IsThickening.space C S hS hG).obj
+      (IsThickening.space C S hS hG).property) (V : (SmallEtale C S hS X'.obj)ᵒᵖ) :
     (chartAbelianSheafOnAmbient C S hS hG M).obj.obj V =
       M.val.presheaf.obj (op ((thickeningChartBaseChange C S hS hG).obj V.unop)) := rfl
 
@@ -112,8 +112,8 @@ the spaces-étale site of the ambient space.**  This is
 `AlgebraicGeometry.Space.chartAbelianSheafOnAmbient` carried along the comparison equivalence of
 [Stacks Project, Tag 03G1] between the small étale and spaces-étale sites of `X'`. -/
 def abelianSheafOnAmbient (hG : IsThickening C S hS X' G)
-    (M : Modules.{u, u + 1} C S hS (IsThickening.space C S hS hG).1
-      (IsThickening.space C S hS hG).2) :
+    (M : Modules.{u, u + 1} C S hS (IsThickening.space C S hS hG).obj
+      (IsThickening.space C S hS hG).property) :
     Sheaf (SpacesEtale.topology C S hS X') AddCommGrpCat.{u + 1} :=
   (smallEtaleAbelianSheafComparisonEquiv C S hS X').inverse.obj
     (chartAbelianSheafOnAmbient C S hS hG M)

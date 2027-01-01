@@ -73,12 +73,12 @@ legs. -/
 instance essSurj_spacesBaseChange_of_isIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) [IsIso f] :
     (spacesBaseChange B S hS f).functor.EssSurj where
   mem_essImage V := by
-    refine ⟨⟨(Over.map f).obj V.1, isEtaleOver_overMap_of_isIso B S hS f V.1 V.property⟩, ⟨?_⟩⟩
+    refine ⟨⟨(Over.map f).obj V.obj, isEtaleOver_overMap_of_isIso B S hS f V.obj V.property⟩, ⟨?_⟩⟩
     refine (SpacesEtale.inclusion B S hS X).preimageIso ?_
-    have hsq : IsPullback (𝟙 V.1.left) V.1.hom (V.1.hom ≫ f) f :=
+    have hsq : IsPullback (𝟙 V.obj.left) V.obj.hom (V.obj.hom ≫ f) f :=
       IsPullback.of_horiz_isIso ⟨by simp⟩
     refine Over.isoMk hsq.isoPullback.symm ?_
-    change hsq.isoPullback.inv ≫ V.1.hom = pullback.snd (V.1.hom ≫ f) f
+    change hsq.isoPullback.inv ≫ V.obj.hom = pullback.snd (V.obj.hom ≫ f) f
     rw [Iso.inv_comp_eq]
     exact hsq.isoPullback_hom_snd.symm
 

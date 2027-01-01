@@ -43,28 +43,28 @@ chart, has rank `r` exactly when the restriction to the slice of the small étal
 has. -/
 @[stacks 03DM "the rank clause of 0409, at the localization of 04M0 at a chart"]
 theorem isFiniteLocallyFreeOfRank_chartSmallEtaleRestriction_iff (X : AlgebraicSpaces B S hS)
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.1) (r : ℕ) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.obj) (r : ℕ) :
     RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2)
+        (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property)
         (chartSmallEtaleRestriction B S hS X M U) r ↔
-      RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS X.1 X.2).over U)
+      RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS X.obj X.property).over U)
         (M.over U) r := by
-  have h₁ : (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).J :=
+  have h₁ : (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.IsContinuous
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).J :=
     isContinuous_chartLocalization_chartSpace B S hS X U
-  have h₃ : (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.IsDenseSubsite
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).J
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1) :=
+  have h₃ : (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse.IsDenseSubsite
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).J
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) :=
     isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U
-  have h₂ : (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).J
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1) :=
+  have h₂ : (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse.IsContinuous
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).J
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) :=
     @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _ h₃
   exact @RingedSite.isFiniteLocallyFreeOfRank_reindex_iff
-    ((smallEtaleRingedSite B S hS X.1 X.2).over U) _ _
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U) h₁ h₂ h₃ (M.over U) r
+    ((smallEtaleRingedSite B S hS X.obj X.property).over U) _ _
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U) h₁ h₂ h₃ (M.over U) r
 
 /-- **The rank clause of Stacks 0409 is invariant under the comparison equivalence of
 Stacks 03DX (2) at a representable algebraic space.** -/
@@ -88,10 +88,10 @@ theorem isFiniteLocallyFreeOfRank_representedSmallEtaleModule_iff (U : BigFppfOv
 to the slice at the chart has rank `r` on the site.** -/
 theorem isFiniteLocallyFreeOfRank_over_of_isFiniteLocallyFreeOfRank_chartSchemeModule
     (X : AlgebraicSpaces B S hS) (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) (r : ℕ)
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj) (r : ℕ)
     (h : RingedSite.IsFiniteLocallyFreeOfRank (chartScheme A).zariskiRingedSite
       (chartSchemeModule B S hS X M hM A) r) :
-    RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS X.1 X.2).over A)
+    RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS X.obj X.property).over A)
       (M.over A) r := by
   rw [← isFiniteLocallyFreeOfRank_chartSmallEtaleRestriction_iff]
   refine RingedSite.IsFiniteLocallyFreeOfRank.of_iso _ _
@@ -101,7 +101,7 @@ theorem isFiniteLocallyFreeOfRank_over_of_isFiniteLocallyFreeOfRank_chartSchemeM
     (associatedModuleChartSchemeModuleIso B S hS X M hM A)
     (_root_.AlgebraicGeometry.SmallEtale.isFiniteLocallyFreeOfRank_associatedModule
       (associatedBigEtaleSite B) (chartScheme A)
-      ((SmallEtale.toOver B S hS X.1).obj A).left.property _ r h)
+      ((SmallEtale.toOver B S hS X.obj).obj A).left.property _ r h)
 
 end AlgebraicGeometry.Space
 

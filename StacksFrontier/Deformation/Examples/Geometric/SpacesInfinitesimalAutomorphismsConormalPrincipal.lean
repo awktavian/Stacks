@@ -31,19 +31,19 @@ through `Z`, Stacks 03MB), so `i^*m` is the cokernel of a zero map.
 * [Stacks Project, Tag 04CN](https://stacks.math.columbia.edu/tag/04CN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-variable (Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS Y.1)
+variable (Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS Y.obj)
 
 /-- **The inverse image along the inclusion of a closed subspace kills the inclusion of its
 defining ideal**: the inclusion factors through the subspace (Stacks 03MB). -/
@@ -79,7 +79,7 @@ theorem isIso_modulePullback_map_of_isColimit (hc : IsColimit (CokernelCofork.of
 one**: `𝒞_{Z/Y} = i^*𝓘 ≅ i^*𝒪_Y ≅ 𝒪_Z`. -/
 def conormalModuleIsoUnitOfIsColimit (hc : IsColimit (CokernelCofork.ofπ m hm)) :
     conormalModule B S hS Y Z ≅
-      SheafOfModules.unit (structureRingSheaf B S hS (⟨Z.1.toFunctor, Z.2.1⟩ :
+      SheafOfModules.unit (structureRingSheaf B S hS (⟨Z.val.toFunctor, Z.property.1⟩ :
         AlgebraicSpaces B S hS)) :=
   haveI := isIso_modulePullback_map_of_isColimit B S hS m hm hc
   (asIso ((modulePullback B S hS (subspaceInclusion B S hS Y Z)).map m)).symm ≪≫

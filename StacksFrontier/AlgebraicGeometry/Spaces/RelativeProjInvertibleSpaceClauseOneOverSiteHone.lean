@@ -60,9 +60,6 @@ variable {s : RelativeProjSituation.{u, m}}
   {W : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase}
   (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) (d : ℕ)
 
-set_option maxHeartbeats 0 in
--- Unifying the long chain of `HEq.rfl` site transports between `s` and `s.shrink` needs deep
--- definitional unfolding, beyond the default heartbeat bound.
 /-- **Clause (1) of [Stacks, Tag 0D2Z] at a scheme point `w : W ⟶ U(ψ)`**: the inverse image along
 `w` of the `ψ_P` leg followed by the chart map `χ_w` is the inverse image along `w` of the `ψ` leg
 (the hypothesis `hone` of

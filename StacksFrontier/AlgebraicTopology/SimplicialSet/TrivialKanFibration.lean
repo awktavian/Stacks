@@ -459,7 +459,7 @@ public theorem CategoryTheory.MorphismProperty.rlp_limit_π_zero {C : Type u} [C
       (⟨v, by rw [← sq.w]⟩ : {x : B ⟶ F.obj (Opposite.op 0) // g ≫ x = u ≫ pi 0})
       (fun t prev ↦
         have := hfib t
-        ⟨(stepSq t prev.1 prev.2).lift, (stepSq t prev.1 prev.2).fac_left⟩)
+        ⟨(stepSq t prev.val prev.property).lift, (stepSq t prev.val prev.property).fac_left⟩)
       t
   have hcompat : ∀ t, (l (t + 1)).val ≫ q t = (l t).val := fun t ↦
     have := hfib t
@@ -549,7 +549,7 @@ def Homotopy.ofEnds {X Y : SSet.{u}} {f g : X ⟶ Y} (k : X ⊗ Δ[1] ⟶ Y) (hk
   { h := k, h₀ := hk₀, h₁ := hk₁,
     rel := by
       ext m ⟨x, a⟩
-      exact x.2.elim }
+      exact x.property.elim }
 
 /-- A trivial Kan fibration of simplicial sets admits a section. -/
 theorem exists_section_of_trivialKanFibrations {X Y : SSet.{u}} (f : X ⟶ Y)

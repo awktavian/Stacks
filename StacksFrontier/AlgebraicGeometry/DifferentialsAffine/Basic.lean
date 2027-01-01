@@ -163,7 +163,7 @@ variable {X : Scheme.{u}} {M : X.Modules}
 
 /-- The basic opens of an affine open `U` that are contained in an open `W ⊆ U` cover `W`. -/
 theorem le_iSup_basicOpen {U W : X.Opens} (hU : IsAffineOpen U) (hW : W ≤ U) :
-    W ≤ ⨆ i : {f : Γ(X, U) // X.basicOpen f ≤ W}, X.basicOpen i.1 := by
+    W ≤ ⨆ i : {f : Γ(X, U) // X.basicOpen f ≤ W}, X.basicOpen i.val := by
   intro x hx
   obtain ⟨f, hf1, hf2⟩ := hU.exists_basicOpen_le (V := W) ⟨x, hx⟩ (hW hx)
   exact Opens.mem_iSup.mpr ⟨⟨f, hf1⟩, hf2⟩
@@ -176,8 +176,9 @@ theorem eq_of_eq_on_basicOpens {U W : X.Opens} (hU : IsAffineOpen U) (hW : W ≤
       M.presheaf.map (homOfLE hf).op t = M.presheaf.map (homOfLE hf).op t') :
     t = t' :=
   TopCat.Sheaf.eq_of_locally_eq' (⟨M.presheaf, M.isSheaf⟩ : TopCat.Sheaf Ab X)
-    (fun i : {f : Γ(X, U) // X.basicOpen f ≤ W} => X.basicOpen i.1) W (fun i => homOfLE i.2)
-    (le_iSup_basicOpen hU hW) t t' (fun i => h i.1 i.2)
+    (fun i : {f : Γ(X, U) // X.basicOpen f ≤ W} => X.basicOpen i.val) W (fun i =>
+        homOfLE i.property)
+    (le_iSup_basicOpen hU hW) t t' (fun i => h i.val i.property)
 
 end Locality
 
@@ -299,21 +300,22 @@ theorem exists_gluing {W : X.Opens} (hW : W ≤ U) (s : Γ(X, W)) :
       M.presheaf.map (homOfLE hf).op t = E f (X.presheaf.map (homOfLE hf).op s) := by
   have hcompat : TopCat.Presheaf.IsCompatible
       (⟨M.presheaf, M.isSheaf⟩ : TopCat.Sheaf Ab X).obj
-      (fun i : {f : Γ(X, U) // X.basicOpen f ≤ W} => X.basicOpen i.1)
-      (fun i => E i.1 (X.presheaf.map (homOfLE i.2).op s)) := by
+      (fun i : {f : Γ(X, U) // X.basicOpen f ≤ W} => X.basicOpen i.val)
+      (fun i => E i.val (X.presheaf.map (homOfLE i.property).op s)) := by
     intro i j
     have hxy : X.presheaf.map (homOfLE (inf_le_left :
-          X.basicOpen i.1 ⊓ X.basicOpen j.1 ≤ X.basicOpen i.1)).op
-            (X.presheaf.map (homOfLE i.2).op s) =
+          X.basicOpen i.val ⊓ X.basicOpen j.val ≤ X.basicOpen i.val)).op
+            (X.presheaf.map (homOfLE i.property).op s) =
         X.presheaf.map (homOfLE (inf_le_right :
-          X.basicOpen i.1 ⊓ X.basicOpen j.1 ≤ X.basicOpen j.1)).op
-            (X.presheaf.map (homOfLE j.2).op s) := by
+          X.basicOpen i.val ⊓ X.basicOpen j.val ≤ X.basicOpen j.val)).op
+            (X.presheaf.map (homOfLE j.property).op s) := by
       rw [presheaf_restrict_restrict, presheaf_restrict_restrict]
     exact restrict_extension_eq hU D E hE1 hE2
-      (le_trans (inf_le_left.trans i.2) hW) i.1 j.1 inf_le_left inf_le_right _ _ hxy
+      (le_trans (inf_le_left.trans i.property) hW) i.val j.val inf_le_left inf_le_right _ _ hxy
   obtain ⟨t, ht, -⟩ := TopCat.Sheaf.existsUnique_gluing'
     (⟨M.presheaf, M.isSheaf⟩ : TopCat.Sheaf Ab X)
-    (fun i : {f : Γ(X, U) // X.basicOpen f ≤ W} => X.basicOpen i.1) W (fun i => homOfLE i.2)
+    (fun i : {f : Γ(X, U) // X.basicOpen f ≤ W} => X.basicOpen i.val) W (fun i =>
+        homOfLE i.property)
     (le_iSup_basicOpen hU hW) _ hcompat
   exact ⟨t, fun f hf => ht ⟨f, hf⟩⟩
 

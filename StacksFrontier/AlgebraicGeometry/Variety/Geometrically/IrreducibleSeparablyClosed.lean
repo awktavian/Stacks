@@ -83,6 +83,6 @@ public theorem bijOn_irreducibleComponents_baseChange_of_isSepClosed
   exact Set.InvOn.bijOn (f' := (p.base ⁻¹' ·))
     ⟨fun _ hZ => congrArg Subtype.val (e.symm_apply_apply ⟨_, hZ⟩),
       fun _ _ => Set.image_preimage_eq _ p.surjective⟩
-    (fun _ hZ => (e ⟨_, hZ⟩).2) fun _ hT => (e.symm ⟨_, hT⟩).2
+    (fun _ hZ => (e ⟨_, hZ⟩).property) fun _ hT => (e.symm ⟨_, hT⟩).property
 
 end AlgebraicGeometry

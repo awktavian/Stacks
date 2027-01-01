@@ -30,6 +30,17 @@ No tag is placed: these are steps of the proof of Stacks 08JY.
 * [Stacks Project, Tag 08JQ](https://stacks.math.columbia.edu/tag/08JQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.toposPullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -39,9 +50,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -202,15 +210,15 @@ theorem bijective_stageComparison_app (T : v.SchemesOver) (h₁ : v.StageTriangl
 /-- The degreewise hypotheses of Stacks 08JQ for `𝒢[0]`: quasi-coherent and flat over the base in
 every degree. -/
 theorem single_X_isQuasicoherentOnSite_and_isFlatOver
-    (hGfl : IsFlatOver B S hS v.X.2 v.f.hom v.G) (n : ℤ) :
+    (hGfl : IsFlatOver B S hS v.X.property v.f.hom v.G) (n : ℤ) :
     (((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj v.G).X n).IsQuasicoherentOnSite ∧
-      IsFlatOver B S hS v.X.2 v.f.hom
+      IsFlatOver B S hS v.X.property v.f.hom
         (((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj v.G).X n) := by
   by_cases hn : n = 0
   · subst hn
     exact ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso
         (HomologicalComplex.singleObjXSelf _ _ v.G).symm v.quasicoherent_G,
-      IsFlatOver.of_iso B S hS v.X.2 (HomologicalComplex.singleObjXSelf _ _ v.G).symm hGfl⟩
+      IsFlatOver.of_iso B S hS v.X.property (HomologicalComplex.singleObjXSelf _ _ v.G).symm hGfl⟩
   · exact ⟨SheafOfModules.IsQuasicoherentOnSite.of_isZero
         (HomologicalComplex.isZero_single_obj_X _ _ _ _ hn),
       isFlatOver_of_isZero B S hS v.f (HomologicalComplex.isZero_single_obj_X _ _ _ _ hn)⟩
@@ -219,9 +227,9 @@ theorem single_X_isQuasicoherentOnSite_and_isFlatOver
 quasi-separated and `𝒢` flat over the base: at every test scheme it is bijective, the base change
 map of Stacks 08JQ there being an isomorphism by Stacks 08JQ, part (1). -/
 theorem isIso_stageComparison
-    (hPm : (smallEtaleRingedSite B S hS v.X.1 v.X.2).IsPerfect Pm)
+    (hPm : (smallEtaleRingedSite B S hS v.X.obj v.X.property).IsPerfect Pm)
     (hfqc : IsQuasiCompact B S hS v.f.hom) (hfqs : IsQuasiSeparated B S hS v.f.hom)
-    (hGfl : IsFlatOver B S hS v.X.2 v.f.hom v.G) :
+    (hGfl : IsFlatOver B S hS v.X.property v.f.hom v.G) :
     IsIso (v.stageComparison α hiso hepi) := by
   have h : ∀ T : v.SchemesOverᵒᵖ, IsIso ((v.stageComparison α hiso hepi).app T) := fun T => by
     refine (isIso_iff_bijective _).2 (v.bijective_stageComparison_app α hiso hepi T.unop

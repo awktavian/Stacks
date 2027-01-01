@@ -202,8 +202,8 @@ def piWeakIdealsOrderIso [Finite κ] :
 /-- The coordinate at `c` of a weak ideal of definition of the product ring: its image under
 the projection, which is a weak ideal of definition of the factor. -/
 abbrev piCoordWeakIdeal [Finite κ] (J : WeakIdeals (∀ c, A c)) (c : κ) : WeakIdeals (A c) :=
-  ⟨Ideal.map (Pi.evalRingHom A c) J.1,
-    TopologicalRing.isWeakIdealOfDefinition_map_evalRingHom' J.2 c⟩
+  ⟨Ideal.map (Pi.evalRingHom A c) J.val,
+    TopologicalRing.isWeakIdealOfDefinition_map_evalRingHom' J.property c⟩
 
 /-- The coordinates of the index of the product presentation are the coordinates of the weak
 ideal of definition. -/
@@ -215,10 +215,10 @@ theorem coord_piWeakIdealsOrderIso [Finite κ] (J : WeakIdeals (∀ c, A c))
 /-- The quotient of a finite product ring by a weak ideal of definition is the product of the
 quotients of the factors by its coordinates. -/
 def piQuotRingIso [Finite κ] (J : WeakIdeals (∀ c, A c)) :
-    ((∀ c, A c) ⧸ J.1) ≃+*
-      ∀ c, A c ⧸ (piCoordWeakIdeal A J c).1 :=
-  (Ideal.quotEquivOfEq (show Ideal.pi (fun c ↦ J.1.map (Pi.evalRingHom A c)) = J.1 from
-    Ideal.piOrderIso.symm_apply_apply J.1).symm).trans
+    ((∀ c, A c) ⧸ J.val) ≃+*
+      ∀ c, A c ⧸ (piCoordWeakIdeal A J c).val :=
+  (Ideal.quotEquivOfEq (show Ideal.pi (fun c ↦ J.val.map (Pi.evalRingHom A c)) = J.val from
+    Ideal.piOrderIso.symm_apply_apply J.val).symm).trans
     (TopologicalRing.piQuotEquiv _)
 
 /-- The isomorphism `piQuotRingIso A J` sends the class of `x` to the family of classes of its
@@ -232,13 +232,13 @@ theorem piQuotRingIso_mk [Finite κ] (J : WeakIdeals (∀ c, A c)) (x : ∀ c, A
 quotient of a factor commutes with the transition maps of both quotient systems: both
 composites send the class of an element to the class of its coordinate. -/
 theorem factor_comp_eval_comp_piQuotRingIso [Finite κ]
-    {J K : WeakIdeals (∀ c, A c)} (h : K.1 ≤ J.1)
+    {J K : WeakIdeals (∀ c, A c)} (h : K.val ≤ J.val)
     (c : κ) :
     (Ideal.Quotient.factor (Ideal.map_mono h :
-          (piCoordWeakIdeal A K c).1 ≤ (piCoordWeakIdeal A J c).1)).comp
-        ((Pi.evalRingHom (fun d ↦ A d ⧸ (piCoordWeakIdeal A K d).1) c).comp
+          (piCoordWeakIdeal A K c).val ≤ (piCoordWeakIdeal A J c).val)).comp
+        ((Pi.evalRingHom (fun d ↦ A d ⧸ (piCoordWeakIdeal A K d).val) c).comp
           (piQuotRingIso A K).toRingHom) =
-      ((Pi.evalRingHom (fun d ↦ A d ⧸ (piCoordWeakIdeal A J d).1) c).comp
+      ((Pi.evalRingHom (fun d ↦ A d ⧸ (piCoordWeakIdeal A J d).val) c).comp
           (piQuotRingIso A J).toRingHom).comp (Ideal.Quotient.factor h) := by
   refine Ideal.Quotient.ringHom_ext (RingHom.ext fun x ↦ ?_)
   simp [Ideal.Quotient.factor_mk, piCoordWeakIdeal]
@@ -264,7 +264,7 @@ def piCoproductDiagram (i : ULift.{u + 1} κ) :
 /-- The quotient of the factor at `c` by the coordinate at `c` of a weak ideal of definition of
 the product ring. -/
 abbrev piQuotRing [Finite κ] (J : WeakIdeals (∀ c, A c)) (c : κ) : CommRingCat.{u} :=
-  CommRingCat.of (A c ⧸ (piCoordWeakIdeal A J c).1)
+  CommRingCat.of (A c ⧸ (piCoordWeakIdeal A J c).val)
 
 /-- The stage at `i` of the coproduct of the stages of the factors over a weak ideal of
 definition of the product ring. -/
@@ -278,7 +278,7 @@ the coproduct of the spectra of the quotients `A c ⧸ J c`, which is the spectr
 of those quotients, and that product is the quotient of `∀ c, A c` by `J`. -/
 def piStageSchemeIso [Finite κ] (J : WeakIdeals (∀ c, A c)) :
     (BigAffineFppf.toScheme B S hS).obj (∐ fun i ↦ piStageObj B S hS A Z P J i) ≅
-      Spec (.of ((∀ c, A c) ⧸ J.1)) :=
+      Spec (.of ((∀ c, A c) ⧸ J.val)) :=
   (toSchemeSigmaIso B S hS fun i ↦ piStageObj B S hS A Z P J i).symm ≪≫
     Sigma.mapIso (g := fun i : ULift.{u + 1} κ ↦ Spec (piQuotRing A J i.down))
       (fun i ↦ (P i).quotientIso (piCoordWeakIdeal A J i.down)) ≪≫
@@ -333,7 +333,7 @@ theorem piStageSchemeIso_natural [Finite κ] {J K : WeakIdeals (∀ c, A c)} (f 
         (piStageSchemeIso B S hS A Z P K).hom =
       (piStageSchemeIso B S hS A Z P J).hom ≫
         Spec.map (CommRingCat.ofHom
-          (Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom f))) := by
+          (Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom f))) := by
   refine (cancel_epi (toSchemeSigmaIso B S hS fun i ↦ piStageObj B S hS A Z P J i).hom).mp ?_
   refine Sigma.hom_ext _ _ fun i ↦ ?_
   rw [sigmaι_comp_toSchemeSigmaIso_hom_comp, sigmaι_comp_toSchemeSigmaIso_hom_comp,
@@ -344,7 +344,7 @@ theorem piStageSchemeIso_natural [Finite κ] {J K : WeakIdeals (∀ c, A c)} (f 
     ← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
   congr 2
   exact congrArg CommRingCat.ofHom
-    (factor_comp_eval_comp_piQuotRingIso A (show K.1 ≤ J.1 from leOfHom f) i.down)
+    (factor_comp_eval_comp_piQuotRingIso A (show K.val ≤ J.val from leOfHom f) i.down)
 
 /-- The diagram of the product presentation: the product diagram
 `AlgebraicGeometry.FormalSpace.sigmaStage` of the diagrams presenting the factors, reindexed by

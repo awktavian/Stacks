@@ -74,7 +74,7 @@ theorem isIso_restrict_of_isSheafOfDifferentialsMap
     IsIso ((modulePullback B S hS (universalThickeningInclusion B S hS hZ)).map c) := by
   refine (isIso_restrict_iff_bijective_pushforwardDerivationRestriction B S hS hZ p hc).2
     fun F => ?_
-  have hG : ∀ (U : SmallEtale B S hS Z'.1) (x : chartFunctionRing B S hS U),
+  have hG : ∀ (U : SmallEtale B S hS Z'.obj) (x : chartFunctionRing B S hS U),
       x ∈ definingIdealAt B S hS Z' (hZ.closedSub B S hS) (op U) →
       ∀ m : ((modulePushforward B S hS (universalThickeningInclusion B S hS hZ)).obj F).val.obj
         (op U), x • m = 0 :=

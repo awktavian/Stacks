@@ -49,7 +49,7 @@ namespace QuasiCoherentDescent
 /-- **The reading of the inverse image of an isomorphism is the inverse image along the
 composite.** -/
 theorem readIso_mapIso {Z W Y : AlgebraicSpaces B S hS} (c : Z ⟶ W) (a : W ⟶ Y) (v : Z ⟶ Y)
-    (h : c ≫ a = v) {M N : Modules.{u, u} B S hS Y.1 Y.2} (φ : M ≅ N) :
+    (h : c ≫ a = v) {M N : Modules.{u, u} B S hS Y.obj Y.property} (φ : M ≅ N) :
     readIso c h h ((modulePullback B S hS a).mapIso φ) = (modulePullback B S hS v).mapIso φ := by
   apply Iso.ext
   simp only [readIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
@@ -202,7 +202,7 @@ compatible with the comparison of the overlap, read on a space `P` isomorphic to
 -/
 theorem comp_eq_comp_of_readIso {A₁ A₂ Q : PicardObject s} (g₁ : A₁.T ⟶ T₀) (g₂ : A₂.T ⟶ T₀)
     (π : PicardHom Q A₁) (ξ : PicardHom Q A₂) (hπξ : π.base ≫ g₁ = ξ.base ≫ g₂)
-    (M : Modules.{u, u} B S hS (baseChangeSpace s.f T₀).1 (baseChangeSpace s.f T₀).2)
+    (M : Modules.{u, u} B S hS (baseChangeSpace s.f T₀).obj (baseChangeSpace s.f T₀).property)
     (hM : IsInvertibleModule (baseChangeSpace s.f T₀) M)
     (ε₁ : A₁.lineBundle ≅ (modulePullback B S hS (baseChangeMap s.f g₁)).obj M)
     (ε₂ : A₂.lineBundle ≅ (modulePullback B S hS (baseChangeMap s.f g₂)).obj M)
@@ -296,11 +296,11 @@ def descentDatumOfOverlaps :
   F i := (A i).lineBundle
   quasicoherent i := isQuasicoherentOnSite_of_isInvertibleModule _ _ (A i).invertible
   transition i j := pairTransition g i j (π i j) (ξ i j) (hQ i j)
-  cocycle i j k T vi vj vk vij vjk vik hij₀ hij₁ hjk₀ hjk₁ hik₀ hik₁ :=
+  cocycle i j k _ _ _ _ vij vjk vik hij₀ hij₁ hjk₀ hjk₁ hik₀ hik₁ :=
     readIso_theta_cocycle (π i j) (ξ i j) (π j k) (ξ j k) (π i k) (ξ i k) (σ₁ i j k)
       (σ₂ i j k) (σ₃ i j k) (ρ₁₂ i j k) (ρ₂₃ i j k) (ρ₁₃ i j k) (h12a i j k) (h12b i j k)
       (h23a i j k) (h23b i j k) (h13a i j k) (h13b i j k) (hR i j k)
-      (fun x y h₁ h₂ => (hQ i k).hom_ext h₁ h₂) _ _ _
+      (fun _ _ => (hQ i k).hom_ext) _ _ _
       (pairIso_hom_fst g i j _ _ (hQ i j)) (pairIso_hom_snd g i j _ _ (hQ i j))
       (pairIso_hom_fst g j k _ _ (hQ j k)) (pairIso_hom_snd g j k _ _ (hQ j k))
       (pairIso_hom_fst g i k _ _ (hQ i k)) (pairIso_hom_snd g i k _ _ (hQ i k))
@@ -329,7 +329,7 @@ invertible module `L` on `X_{T₀}` and morphisms `κ i : A i ⟶ (T₀, L)` ove
 theorem exists_picardObject_of_isFpqcCovering
     (hcov : IsFpqcCovering B S hS fun i => (baseChangeMap s.f (g i)).hom)
     (hπξ : ∀ i j, (π i j).base ≫ g i = (ξ i j).base ≫ g j) :
-    ∃ (L : Modules.{u, u} B S hS (baseChangeSpace s.f T₀).1 (baseChangeSpace s.f T₀).2)
+    ∃ (L : Modules.{u, u} B S hS (baseChangeSpace s.f T₀).obj (baseChangeSpace s.f T₀).property)
       (hL : IsInvertibleModule (baseChangeSpace s.f T₀) L)
       (κ : ∀ i, PicardHom (A i) ⟨T₀, L, hL⟩),
       (∀ i, (κ i).base = g i) ∧ ∀ i j, (π i j).comp (κ i) = (ξ i j).comp (κ j) := by

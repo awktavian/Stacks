@@ -75,7 +75,7 @@ theorem residue_coords_ne_zero {T : Scheme.{u}} {n : ℕ} (c : Fin n → Γ(T, �
   have hz : ρ.appTop (c j) = 0 := congrFun h0 j
   rw [hz, Scheme.basicOpen_zero] at hpre
   have : (IsLocalRing.closedPoint (T.residueField t)) ∈ ρ ⁻¹ᵁ T.basicOpen (c j) := by
-    show ρ _ ∈ T.basicOpen (c j)
+    change ρ _ ∈ T.basicOpen (c j)
     rw [show ρ (IsLocalRing.closedPoint (T.residueField t)) = t from
       Scheme.fromSpecResidueField_apply t _]
     exact hj
@@ -120,8 +120,6 @@ private theorem curve_instances [IsAlgClosed k] [IsProjectiveVariety k f] :
 
 variable [IsAlgClosed k] [IsCurve k f] [IsProjectiveVariety k f] [Smooth f]
 
-include k f in
-omit [IsAlgClosed k] [IsCurve k f] [IsProjectiveVariety k f] [Smooth f] in
 /-- An invertible module on a smooth projective curve over `k` is quasi-coherent. -/
 theorem isQuasicoherent_of_curve : L.IsQuasicoherent := isQuasicoherent_of_isInvertible L
 
@@ -238,9 +236,9 @@ theorem isFiniteLocallyFreeOfRank_zeroScheme_coordSection_field {K : Type u} [Fi
     (topologicalKrullDim_baseChange k K P Q f H).trans_le hdim
   refine isFiniteLocallyFreeOfRank_zeroScheme_of_field Q hdimF _ _
     (coordSection_ne_zero_of_isPullback H L w c hc) ?_
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
     ‹SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L›
-  have : SheafOfModules.IsInvertible F.presheaf F.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible F.presheaf F.ringCatSheaf.property
       ((Scheme.Modules.pullback P).obj L) :=
     Stacks.Divisors.pullback_isInvertible P L
   exact ((invertibleCurveDegree_eq_curveDegree_one K Q hdimF _).trans

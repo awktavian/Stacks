@@ -330,7 +330,6 @@ private lemma ofSequence_map_comp_eq_comp_truncationTransition
   have hstep : (Functor.ofSequence g).map (homOfLE (Nat.le_succ n)) ≫ f (n + 1) =
       g n ≫ f (n + 1) := by
     rw [Functor.ofSequence_map_homOfLE_succ]
-    rfl
   exact (hstep =≫ _).trans <| (Category.assoc _ _ _).trans <| (hladder n).trans <|
     (f n ≫= truncationTransition_comp_ιTruncLE G n).symm.trans (Category.assoc _ _ _).symm
 

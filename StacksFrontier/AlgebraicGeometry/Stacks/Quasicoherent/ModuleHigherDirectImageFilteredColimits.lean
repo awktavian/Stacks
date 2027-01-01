@@ -76,10 +76,6 @@ universe u w
 
 namespace AlgebraicGeometry.Stack
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (k : 𝒳 ⟶ 𝒴)
 
@@ -406,7 +402,7 @@ theorem preservesColimitsOfShape_discrete_fppfModulesHigherDirectImage (n : ℕ)
       ((fppfModulesPushforward B S hS k).rightDerived n) :=
     preservesColimitsOfShape_fppfModulesHigherDirectImage_of_isFiltered k hfqc hfqs n
       (Finset (Discrete α))
-  have hCo : HasCoproducts.{u} (fppfModules B S hS 𝒳) := fun _ => hC.has_colimits_of_shape _
+  have hCo : HasCoproducts.{u} (fppfModules B S hS 𝒳) := ⟨fun _ => hC.has_colimits_of_shape _⟩
   exact @Stacks.CoproductsFromFiltered.preservesColimitsOfShape_discrete _ _ _ _
     ((fppfModulesPushforward B S hS k).rightDerived n) α
     (@hasFiniteCoproducts_of_hasCoproducts.{u} _ _ hCo) hCo (hC.has_colimits_of_shape _)

@@ -39,7 +39,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 def C1573.immersionSiteObject {U : BigFppfOver B S hS} {W : Scheme.{u}}
     (i : W ⟶ (BigFppfOver.toScheme B S hS).obj U) [_root_.AlgebraicGeometry.IsImmersion i] :
     BigFppfOver B S hS :=
-  Over.mk (⟨i ≫ U.hom.hom⟩ : B.obj (contains_of_isImmersion B U.left.2 i) ⟶ B.obj hS)
+  Over.mk (⟨i ≫ U.hom.hom⟩ : B.obj (contains_of_isImmersion B U.left.property i) ⟶ B.obj hS)
 
 /-- An immersion into the scheme of an object of the site, as a morphism of the site. -/
 def C1573.immersionSiteHom {U : BigFppfOver B S hS} {W : Scheme.{u}}

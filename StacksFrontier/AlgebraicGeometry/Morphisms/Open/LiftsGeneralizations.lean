@@ -13,18 +13,18 @@ open.
 
 ## Main results
 
-* `AlgebraicGeometry.isOpenMap_of_liftsGeneralizations`: part (1) of the tag.
-* `AlgebraicGeometry.universallyOpen_of_universally_liftsGeneralizations`: part (2) of the tag.
+* `AlgebraicGeometry.universallyOpen_of_universally_generalizingMap`: part (2) of the tag.
+
+Part (1) is Mathlib's `AlgebraicGeometry.isOpenMap_of_generalizingMap`, which carries the tag.
 
 ## Implementation notes
 
-The Stacks condition that generalizations lift along a map is `LiftsGeneralizations` of Tag 0063,
-which agrees with Mathlib's `GeneralizingMap`; part (1) is therefore Mathlib's
-`AlgebraicGeometry.isOpenMap_of_generalizingMap`, whose proof reduces to the affine case and
-applies going-down for a ring map of finite presentation. Lifting generalizations along every base
-change is the universal closure
-`MorphismProperty.universally (topologically @LiftsGeneralizations)` of the corresponding
-topological morphism property, matching Mathlib's formulation of
+The Stacks condition that generalizations lift along a map (Tag 0063) is Mathlib's
+`GeneralizingMap`, by `generalizingMap_iff_forall_exists_specializes`; part (1) is therefore
+Mathlib's `AlgebraicGeometry.isOpenMap_of_generalizingMap`, whose proof reduces to the affine case
+and applies going-down for a ring map of finite presentation. Lifting generalizations along every
+base change is the universal closure `MorphismProperty.universally (topologically @GeneralizingMap)`
+of the corresponding topological morphism property, matching Mathlib's formulation of
 `AlgebraicGeometry.UniversallyOpen`; part (2) follows by applying part (1) to each base change,
 which is again locally of finite presentation.
 
@@ -42,24 +42,15 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 01U1**, part (1). A morphism of schemes which is locally of finite
-presentation and along which generalizations lift is open. -/
-@[stacks 01U1 "part (1): locally of finite presentation and generalizations lift implies open",
-  ega "IV 1.10.4" "b) ⇒ a)",
-  ega "IV 14.1.6" "partial"]
-public lemma isOpenMap_of_liftsGeneralizations {X S : Scheme.{u}} (f : X ⟶ S)
-    [LocallyOfFinitePresentation f] (hf : LiftsGeneralizations f) : IsOpenMap f :=
-  isOpenMap_of_generalizingMap f ((liftsGeneralizations_iff_generalizingMap f).mp hf)
-
 /-- **Stacks Project, Tag 01U1**, part (2). A morphism of schemes which is locally of finite
 presentation and along every base change of which generalizations lift is universally open. -/
 @[stacks 01U1 "part (2): lfp and generalizations lift along every base change implies univ. open",
   ega "IV 1.10.4" "b) ⇒ a), special case"]
-public lemma universallyOpen_of_universally_liftsGeneralizations {X S : Scheme.{u}} (f : X ⟶ S)
+public lemma universallyOpen_of_universally_generalizingMap {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFinitePresentation f]
-    (hf : universally (topologically @LiftsGeneralizations) f) : UniversallyOpen f := by
+    (hf : universally (topologically @GeneralizingMap) f) : UniversallyOpen f := by
   refine ⟨universally_mk' (topologically @IsOpenMap) f fun {T} g _ => ?_⟩
-  exact isOpenMap_of_liftsGeneralizations (pullback.fst g f)
+  exact isOpenMap_of_generalizingMap (pullback.fst g f)
     (hf (pullback.snd g f) g (pullback.fst g f) (IsPullback.of_hasPullback g f))
 
 end AlgebraicGeometry

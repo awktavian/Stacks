@@ -58,7 +58,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 the comparison of iterated inverse images of
 `AlgebraicGeometry.Space.QuasiCoherentDescent.pullbackComparison`. -/
 theorem modulePullbackTriangle_app {X Y Z : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y ⟶ Z}
-    {k : X ⟶ Z} (hk : f ≫ g = k) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    {k : X ⟶ Z} (hk : f ≫ g = k) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullbackTriangle B S hS hk).app M =
       QuasiCoherentDescent.pullbackComparison B S hS f g k hk M := by
   subst hk

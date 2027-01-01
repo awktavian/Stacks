@@ -55,6 +55,10 @@ which restriction to the small model induces.
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory

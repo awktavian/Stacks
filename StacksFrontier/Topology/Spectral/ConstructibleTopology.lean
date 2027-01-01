@@ -154,15 +154,6 @@ theorem IsClosed.isClosed_constructibleTopology [PrespectralSpace X] {s : Set X}
   (@isOpen_compl_iff X s (constructibleTopology X)).mp
     (constructibleTopology_le X _ hs.isOpen_compl)
 
-/-- A quasi-compact open set is clopen in the constructible topology: it is a subbasic open, and
-so is its complement. -/
-theorem IsCompact.isClopen_constructibleTopology {s : Set X} (hs : IsCompact s) (ho : IsOpen s) :
-    @IsClopen X (constructibleTopology X) s :=
-  ⟨(@isOpen_compl_iff X s (constructibleTopology X)).mp
-      (IsCompact.isOpen_constructibleTopology_of_isClosed (s := sᶜ) (by rwa [compl_compl])
-        ho.isClosed_compl),
-    hs.isOpen_constructibleTopology_of_isOpen ho⟩
-
 /-- In a prespectral space, an open neighbourhood of a point contains a quasi-compact open one. -/
 private theorem exists_isOpen_isCompact_mem_subset [PrespectralSpace X] {U : Set X}
     (hU : IsOpen U) {z : X} (hz : z ∈ U) : ∃ V : Set X, (IsOpen V ∧ IsCompact V) ∧ z ∈ V ∧ V ⊆ U :=
@@ -175,7 +166,7 @@ theorem exists_isClopen_constructibleTopology_of_mem_isOpen [PrespectralSpace X]
     (hU : IsOpen U) {z w : X} (hz : z ∈ U) (hw : w ∉ U) :
     ∃ V : Set X, @IsClopen X (constructibleTopology X) V ∧ z ∈ V ∧ w ∉ V := by
   obtain ⟨V, ⟨hVo, hVc⟩, hzV, hVU⟩ := exists_isOpen_isCompact_mem_subset hU hz
-  exact ⟨V, hVc.isClopen_constructibleTopology hVo, hzV, fun h => hw (hVU h)⟩
+  exact ⟨V, hVc.isClopen_constructibleTopology_of_isOpen hVo, hzV, fun h => hw (hVU h)⟩
 
 open WithConstructibleTopology in
 /-- The constructible topology is Hausdorff. Together with
@@ -275,40 +266,40 @@ and irreducible because the quasi-compact opens meeting it are closed under inte
 `𝒰`. Its generic point, supplied by soberness, is the required point. -/
 theorem exists_forall_isCompact_isOpen_mem_iff (X : Type*) [TopologicalSpace X] [SpectralSpace X]
     (𝒰 : Ultrafilter X) :
-    ∃ x : X, ∀ U : Set X, IsOpen U → IsCompact U → (x ∈ U ↔ U ∈ 𝒰.1) := by
-  set Z : Set X := ⋂ (U : Set X) (_ : IsOpen U ∧ IsCompact U ∧ U ∉ 𝒰.1), Uᶜ with hZ_def
+    ∃ x : X, ∀ U : Set X, IsOpen U → IsCompact U → (x ∈ U ↔ U ∈ 𝒰.toFilter) := by
+  set Z : Set X := ⋂ (U : Set X) (_ : IsOpen U ∧ IsCompact U ∧ U ∉ 𝒰.toFilter), Uᶜ with hZ_def
   have hZ_closed : IsClosed Z :=
     isClosed_iInter fun _ => isClosed_iInter fun ⟨hUo, _, _⟩ => hUo.isClosed_compl
-  have hZ_mem' : ∀ x, x ∈ Z ↔ ∀ U, IsOpen U → IsCompact U → x ∈ U → U ∈ 𝒰.1 := by
+  have hZ_mem' : ∀ x, x ∈ Z ↔ ∀ U, IsOpen U → IsCompact U → x ∈ U → U ∈ 𝒰.toFilter := by
     intro x
     simp only [Z, Set.mem_iInter, Set.mem_compl_iff]
     exact ⟨fun h U hUo hUc hxU => by by_contra hU; exact h U ⟨hUo, hUc, hU⟩ hxU,
       fun h U ⟨hUo, hUc, hU⟩ hxU => hU (h U hUo hUc hxU)⟩
-  have hFinUnion : ∀ (S : Finset {V : Set X // IsOpen V ∧ IsCompact V ∧ V ∉ 𝒰.1}),
-      (⋃ i ∈ S, (i : Set X)) ∉ 𝒰.1 := by
+  have hFinUnion : ∀ (S : Finset {V : Set X // IsOpen V ∧ IsCompact V ∧ V ∉ 𝒰.toFilter}),
+      (⋃ i ∈ S, (i : Set X)) ∉ 𝒰.toFilter := by
     intro S
     induction S using Finset.induction_on with
     | empty => simp
     | @insert a S' _ ih =>
-      obtain ⟨-, -, ha⟩ := a.2
+      obtain ⟨-, -, ha⟩ := a.property
       rw [Finset.set_biUnion_insert]
       exact fun h => (Ultrafilter.union_mem_iff.mp h).elim ha ih
-  have hZ_meets : ∀ U, IsOpen U → IsCompact U → U ∈ 𝒰.1 → (Z ∩ U).Nonempty := by
+  have hZ_meets : ∀ U, IsOpen U → IsCompact U → U ∈ 𝒰.toFilter → (Z ∩ U).Nonempty := by
     intro U hUo hUc hU_mem
-    rw [Set.inter_comm, show Z = ⋂ (i : {V : Set X // IsOpen V ∧ IsCompact V ∧ V ∉ 𝒰.1}),
+    rw [Set.inter_comm, show Z = ⋂ (i : {V : Set X // IsOpen V ∧ IsCompact V ∧ V ∉ 𝒰.toFilter}),
       (i : Set X)ᶜ from by ext x; simp [Z, Set.mem_iInter]]
     refine hUc.inter_iInter_nonempty _ (fun ⟨_, hVo, _, _⟩ => hVo.isClosed_compl) fun S => ?_
     rw [show U ∩ ⋂ i ∈ S, (i : Set X)ᶜ = U \ ⋃ i ∈ S, (i : Set X) from by
       ext x; simp [Set.mem_inter_iff, Set.mem_iInter, Set.mem_compl_iff, Set.mem_iUnion]]
     exact 𝒰.nonempty_of_mem
-      (𝒰.1.inter_mem hU_mem (Ultrafilter.compl_mem_iff_notMem.mpr (hFinUnion S)))
+      (𝒰.toFilter.inter_mem hU_mem (Ultrafilter.compl_mem_iff_notMem.mpr (hFinUnion S)))
   have hZ_irred : IsIrreducible Z := by
     refine ⟨?_, fun V₁ V₂ hV₁o hV₂o ⟨z₁, hz₁Z, hz₁V₁⟩ ⟨z₂, hz₂Z, hz₂V₂⟩ => ?_⟩
-    · simpa using hZ_meets Set.univ isOpen_univ isCompact_univ 𝒰.1.univ_mem
+    · simpa using hZ_meets Set.univ isOpen_univ isCompact_univ 𝒰.toFilter.univ_mem
     · obtain ⟨W₁, ⟨hW₁o, hW₁c⟩, hz₁W₁, hW₁V₁⟩ := exists_isOpen_isCompact_mem_subset hV₁o hz₁V₁
       obtain ⟨W₂, ⟨hW₂o, hW₂c⟩, hz₂W₂, hW₂V₂⟩ := exists_isOpen_isCompact_mem_subset hV₂o hz₂V₂
       refine (hZ_meets (W₁ ∩ W₂) (hW₁o.inter hW₂o) (hW₁c.inter_of_isOpen hW₂c hW₁o hW₂o)
-        (𝒰.1.inter_mem ((hZ_mem' z₁).mp hz₁Z W₁ hW₁o hW₁c hz₁W₁)
+        (𝒰.toFilter.inter_mem ((hZ_mem' z₁).mp hz₁Z W₁ hW₁o hW₁c hz₁W₁)
           ((hZ_mem' z₂).mp hz₂Z W₂ hW₂o hW₂c hz₂W₂))).mono ?_
       rintro _ ⟨hxZ, hxW₁, hxW₂⟩
       exact ⟨hxZ, hW₁V₁ hxW₁, hW₂V₂ hxW₂⟩

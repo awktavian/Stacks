@@ -47,6 +47,8 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DI8](https://stacks.math.columbia.edu/tag/0DI8)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -62,7 +64,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Clause (1) of Stacks 0DKW, from Stacks 0DKT** (`h0DKT`, not yet proved here):
 the transition functors `Lf_{ji}^*` carry `Yᵢ`-perfect objects to `Yⱼ`-perfect objects. -/
 theorem isStagePerfect_transition (h0DKT : RelativelyPerfectBaseChangeStable B S hS)
-    {i j : D.LaterIndex} (h : i.1 ≤ j.1) (E : derivedModules B S hS (D.stageSource i))
+    {i j : D.LaterIndex} (h : i.val ≤ j.val) (E : derivedModules B S hS (D.stageSource i))
     (hE : D.IsStagePerfect i E) :
     D.IsStagePerfect j (((smallEtaleDerivedPullbackData B S hS).pull
       (D.sourceTransition h)).obj E) :=
@@ -96,7 +98,7 @@ def RelativelyPerfectFullyFaithful : Prop :=
       D.IsStagePerfect i E → D.IsStagePerfect i E' →
       ∀ φ : ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection i)).obj E ⟶
           ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection i)).obj E',
-        ∃ (j : D.LaterIndex) (h : i.1 ≤ j.1)
+        ∃ (j : D.LaterIndex) (h : i.val ≤ j.val)
           (ψ : ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceTransition h)).obj E ⟶
             ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceTransition h)).obj E'),
           φ = Functor.conjHom (D.projectionComparison h) ψ) ∧
@@ -105,7 +107,7 @@ def RelativelyPerfectFullyFaithful : Prop :=
       ∀ ψ ψ' : E ⟶ E',
         ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection i)).map ψ =
             ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection i)).map ψ' →
-          ∃ (j : D.LaterIndex) (h : i.1 ≤ j.1),
+          ∃ (j : D.LaterIndex) (h : i.val ≤ j.val),
             ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceTransition h)).map ψ =
               ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceTransition h)).map ψ')
 

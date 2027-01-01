@@ -77,7 +77,7 @@ theorem targetSquareSite_hsite :
         (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y)
         (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS Y))
         (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite) (T : BigFppfOver B S hS)
-        (x : yoneda.obj T ⟶ X.1) (n : ℤ) =>
+        (x : yoneda.obj T ⟶ X.obj) (n : ℤ) =>
       modulePullback_map_comp_idIso_app_hom_comp_id_eqToHom (pointHom (x ≫ f.hom)) (A.piece n)
         (zariskiReadingQuasicoherentIso T _
           (isQuasicoherentOnSite_etalePointAlgebra_piece A hA (x ≫ f.hom) n)))
@@ -87,7 +87,7 @@ theorem targetSquareSite_hsite :
       (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y)
       (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS Y))
       (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite) (T : BigFppfOver B S hS)
-      (x : yoneda.obj T ⟶ X.1) (n : ℤ) =>
+      (x : yoneda.obj T ⟶ X.obj) (n : ℤ) =>
     modulePullback_map_comp_idIso_app_hom_comp_id_eqToHom (pointHom (x ≫ f.hom)) (A.piece n)
       (zariskiReadingQuasicoherentIso T _
         (isQuasicoherentOnSite_etalePointAlgebra_piece A hA (x ≫ f.hom) n)))

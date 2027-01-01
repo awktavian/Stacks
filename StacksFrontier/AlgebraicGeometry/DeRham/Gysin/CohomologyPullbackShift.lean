@@ -134,7 +134,16 @@ theorem homologyTotalRightDerivedSingleShiftIso_comp_eq (F₁ : A ⥤ B) [F₁.A
     exact iso_cancel_helper' ((RF₁.commShiftIso (-a)).app _) _ _
       (CategoryTheory.Functor.map_id RF₁ _)
   have hnat := (DerivedCategory.homologyFunctor B 0).shiftIso_hom_naturality (-a) m n (by omega) Ψ₀
-  exact helper_shift _ _ _ _ key hnat
+  have h := helper_shift
+    (((DerivedCategory.homologyFunctor B 0).shiftIso (-a) m n (by omega)).app
+      (RF₁.obj ((DerivedCategory.singleFunctor A 0).obj M)))
+    (((DerivedCategory.homologyFunctor B 0).shiftIso (-a) m n (by omega)).app
+      (RF₂.obj ((DerivedCategory.singleFunctor A' 0).obj M')))
+    (Stacks.DerivedFunctor.homologyTotalRightDerivedSingleIso F₁ RF₁ α₁ hres₁ M n)
+    (Stacks.DerivedFunctor.homologyTotalRightDerivedSingleIso F₂ RF₂ α₂ hres₂ M' n) key hnat
+  simp only [Iso.trans_inv, Iso.trans_hom, Iso.app_hom, Iso.app_inv, Iso.symm_inv, Iso.symm_hom,
+    Category.assoc] at h ⊢
+  exact h
 
 end Generic
 

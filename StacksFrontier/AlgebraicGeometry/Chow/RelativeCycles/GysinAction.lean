@@ -171,21 +171,21 @@ theorem isRelativeCycle_restrictedFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
     (j : U ⟶ X) [IsOpenImmersion j] (i : V ⟶ S) [IsOpenImmersion i] (h : j ≫ f = fU ≫ i)
     (r : ℕ) {α : FamilyOfCycles f r} (hα : IsRelativeCycle f r α) :
     letI : IsLocallyNoetherian V := isLocallyNoetherian_of_isOpenImmersion i
-    IsRelativeCycle fU r (restrictedFamily f fU j i h r α).1 := by
+    IsRelativeCycle fU r (restrictedFamily f fU j i h r α).val := by
   let : IsLocallyNoetherian V := isLocallyNoetherian_of_isOpenImmersion i
   have hres : ∀ t : V, IsIso (i.residueFieldMap t) := fun t => by
     let : IsIso (i.stalkMap t) :=
       (IsOpenImmersion.iff_isIso_stalkMap.mp (inferInstance : IsOpenImmersion i)).2 t
     exact (IsLocalRing.ResidueField.mapEquiv
       (asIso (i.stalkMap t)).commRingCatIsoToRingEquiv).toCommRingCatIso.isIso_hom
-  have heq : (restrictedFamily f fU j i h r α).1 = fun t =>
+  have heq : (restrictedFamily f fU j i h r α).val = fun t =>
       fiberCycleRestrict (pullback.snd f i) fU (pullback.lift j fU h) (pullback.lift_snd _ _ _) t r
         (baseChangeFamily f i r α t) := by
     funext t
     apply Subtype.ext
     apply Function.locallyFinsuppWithin.ext
     intro x
-    rw [(restrictedFamily f fU j i h r α).2 t x, fiberCycleRestrict_apply,
+    rw [(restrictedFamily f fU j i h r α).property t x, fiberCycleRestrict_apply,
       baseChangeFamily_eq_baseChangeFamilyOfResidueIso f i hres r α,
       baseChangeFamilyOfResidueIso_apply, ← Scheme.Hom.comp_apply,
       fiberRestrict_pullbackLift_comp_restrictedFiberMap]
@@ -246,14 +246,14 @@ include hzero in
 `Stacks.Chow.gysinCycleMapPushforward_eq_zero_of_support_subset`, the right because `α ∩ β` is
 then supported in `E = p⁻¹ D`. -/
 theorem cap_gysin_of_support_subset (α : FamilyOfCycles p r) (β : CycleGroup C sY (e + 1))
-    (hβ : Function.support β.1 ⊆ ((Stacks.Divisors.zeroScheme Y L s).support : Set Y)) :
+    (hβ : Function.support β.val ⊆ ((Stacks.Divisors.zeroScheme Y L s).support : Set Y)) :
     cap C sY p α (gysinCycleMapPushforward C sY e L s htriv β) =
       gysinCycleMapPushforward C (p ≫ sY) ((r : ℤ) + e) L' s' htriv'
         (cycleGroupCongr C (p ≫ sY) (by ring) (cap C sY p α β)) := by
   rw [gysinCycleMapPushforward_eq_zero_of_support_subset C sY e L s htriv β hβ,
     cap_zero_right, gysinCycleMapPushforward_eq_zero_of_support_subset]
   intro x hx
-  have hx' : β.1 (p x) * (α (p x) : AlgebraicCycle (p.fiber (p x)) ℤ) (p.asFiber x) ≠ 0 := hx
+  have hx' : β.val (p x) * (α (p x) : AlgebraicCycle (p.fiber (p x)) ℤ) (p.asFiber x) ≠ 0 := hx
   rw [hzero, Scheme.IdealSheafData.support_comap]
   exact hβ (left_ne_zero_of_mul hx')
 
@@ -370,7 +370,7 @@ subschemes with fibres of dimension at most `r`, and on a quasi-compact scheme e
 finite sum of fundamental cycles of integral closed subschemes, so this is
 `Stacks.Chow.cap_gysin_familyAssociatedToClosedSubscheme`. -/
 theorem capCommutesWithGysin_cycleClassMap [CompactSpace Y] [LocallyOfFinitePresentation p]
-    (c : FreeAbelianGroup (HilbertCycleDatum p r)) :
+    (c : FreeAddCommGroup (HilbertCycleDatum p r)) :
     CapCommutesWithGysin C sY p r e L s htriv L' s' htriv' (cycleClassMap p r c) := by
   let R := (gysinCycleMapPushforward C (p ≫ sY) ((r : ℤ) + e) L' s' htriv').comp
     (cycleGroupCongr C (p ≫ sY) (show (r : ℤ) + (e + 1) = (r : ℤ) + e + 1 by ring)).toAddMonoidHom
@@ -391,11 +391,11 @@ theorem capCommutesWithGysin_cycleClassMap [CompactSpace Y] [LocallyOfFinitePres
       ((capL (e + 1) (cycleAssociatedToClosedSubscheme C sY W.subschemeι (e + 1))).comp
         (cycleClassMap p r))
     have hF : F₁ = F₂ := by
-      refine FreeAbelianGroup.lift_ext F₁ F₂ fun Z ↦ ?_
-      change cap C sY p (cycleClassMap p r (FreeAbelianGroup.of Z)) _ =
+      refine FreeAddCommGroup.lift_ext F₁ F₂ fun Z ↦ ?_
+      change cap C sY p (cycleClassMap p r (FreeAddCommGroup.of Z)) _ =
         gysinCycleMapPushforward C (p ≫ sY) ((r : ℤ) + e) L' s' htriv'
           (cycleGroupCongr C (p ≫ sY) (by ring)
-            (cap C sY p (cycleClassMap p r (FreeAbelianGroup.of Z)) _))
+            (cap C sY p (cycleClassMap p r (FreeAddCommGroup.of Z)) _))
       rw [cycleClassMap_of, Z.cycleFamily_eq_familyAssociatedToClosedSubscheme p]
       have : Flat (Z.ideal.subschemeι ≫ p) := Z.flat
       exact cap_gysin_familyAssociatedToClosedSubscheme C sY p r e L s htriv L' s' htriv' hzero
@@ -413,7 +413,7 @@ theorem capCommutesWithGysin_cycleClassMap [CompactSpace Y] [LocallyOfFinitePres
   congr 1
   exact hprime _ (isIntegral_integralComponentAt x)
     (schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C sY x
-      ((mem_cyclesOfDimension_iff_forall_point C sY (e + 1) β.1).mp β.2 x
+      ((mem_cyclesOfDimension_iff_forall_point C sY (e + 1) β.val).mp β.property x
         (hfin.mem_toFinset.mp hx)))
 
 omit hzero in
@@ -503,7 +503,7 @@ theorem capCommutesWithGysin_of_isRelativeCycle (α : FamilyOfCycles p r)
   let : IsLocallyNoetherian V.toScheme := isLocallyNoetherian_of_isOpenImmersion V.ι
   let : IsNoetherian V.toScheme := ⟨⟩
   let : QuasiCompact fU := inferInstance
-  set αU := (restrictedFamily p fU U.ι V.ι hsq r α).1 with hαU_def
+  set αU := (restrictedFamily p fU U.ι V.ι hsq r α).val with hαU_def
   have hαU : IsRelativeCycle fU r αU := isRelativeCycle_restrictedFamily p fU U.ι V.ι hsq r hα
   have hzloc : Stacks.Divisors.zeroScheme U ((Scheme.Modules.pullback U.ι).obj L')
       (pullbackGlobalSections U.ι L' s') =
@@ -524,13 +524,13 @@ theorem capCommutesWithGysin_of_isRelativeCycle (α : FamilyOfCycles p r)
   let x' : U.toScheme := ⟨x, hxU⟩
   have hx' : U.ι.base x' = x := rfl
   -- the left side, restricted to `U`
-  have hL := congrArg (fun c : CycleGroup C (fU ≫ V.ι ≫ sY) ((r : ℤ) + e) ↦ c.1 x')
+  have hL := congrArg (fun c : CycleGroup C (fU ≫ V.ι ≫ sY) ((r : ℤ) + e) ↦ c.val x')
     (hcap e (gysinCycleMapPushforward C sY e L s htriv β))
   simp only [cycleGroupRestrict_apply, hx'] at hL
   rw [hL, cycleGroupRestrict_gysinCycleMapPushforward C sY e L s htriv V.ι
     (Stacks.Divisors.isTrivial_pullback_zeroScheme_pullbackGlobalSections V.ι L s htriv), hloc]
   -- the right side, restricted to `U`
-  have hR := congrArg (fun c : CycleGroup C (U.ι ≫ p ≫ sY) ((r : ℤ) + e) ↦ c.1 x')
+  have hR := congrArg (fun c : CycleGroup C (U.ι ≫ p ≫ sY) ((r : ℤ) + e) ↦ c.val x')
     (cycleGroupRestrict_gysinCycleMapPushforward C (p ≫ sY) ((r : ℤ) + e) L' s' htriv' U.ι
       (Stacks.Divisors.isTrivial_pullback_zeroScheme_pullbackGlobalSections U.ι L' s' htriv')
       (cycleGroupCongr C (p ≫ sY) (by ring) (cap C sY p α β)))
@@ -541,7 +541,7 @@ theorem capCommutesWithGysin_of_isRelativeCycle (α : FamilyOfCycles p r)
     Category.assoc]) _ _ ?_).symm
   apply Function.locallyFinsuppWithin.ext
   intro z
-  have hz := congrArg (fun c : CycleGroup C (fU ≫ V.ι ≫ sY) ((r : ℤ) + (e + 1)) ↦ c.1 z)
+  have hz := congrArg (fun c : CycleGroup C (fU ≫ V.ι ≫ sY) ((r : ℤ) + (e + 1)) ↦ c.val z)
     (hcap (e + 1) β)
   simp only [cycleGroupRestrict_apply] at hz
   simp only [cycleGroupCongr_apply_coe, cycleGroupRestrict_apply]

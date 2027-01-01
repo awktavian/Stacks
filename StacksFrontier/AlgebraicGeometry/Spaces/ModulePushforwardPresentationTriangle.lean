@@ -159,13 +159,13 @@ type written as `M ⟶ h_*(h^*M)` rather than as
 
 The two spellings are definitionally equal, and the uncomposed one is what a consumer typing its
 arrow arguments as `M ⟶ p.obj N` needs; see this file's implementation notes. -/
-def modulePullbackUnitApp (h : R ⟶ U) (M : Modules.{u, u} B S hS U.1 U.2) :
+def modulePullbackUnitApp (h : R ⟶ U) (M : Modules.{u, u} B S hS U.obj U.property) :
     M ⟶ (modulePushforward B S hS h).obj ((modulePullback B S hS h).obj M) :=
   (modulePullbackAdjunction B S hS h).unit.app M
 
 /-- `AlgebraicGeometry.Space.modulePullbackUnitApp` is the unit of
 `AlgebraicGeometry.Space.modulePullbackAdjunction`. -/
-theorem modulePullbackUnitApp_eq (h : R ⟶ U) (M : Modules.{u, u} B S hS U.1 U.2) :
+theorem modulePullbackUnitApp_eq (h : R ⟶ U) (M : Modules.{u, u} B S hS U.obj U.property) :
     modulePullbackUnitApp B S hS h M = (modulePullbackAdjunction B S hS h).unit.app M := rfl
 
 /-- **The comparison `h^*(τ^*F) ⟶ ρ^*F` of inverse images of Stacks 03LU at a single module**, for
@@ -174,7 +174,7 @@ a morphism `ρ : R ⟶ X` with `h ≫ τ = ρ`, with its type written as `h^*(τ
 
 It is `AlgebraicGeometry.Space.modulePullbackTriangle` read at `F`. -/
 def modulePullbackTriangleInvApp (τ : U ⟶ X) (h : R ⟶ U) {ρ : R ⟶ X} (hρ : h ≫ τ = ρ)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS h).obj ((modulePullback B S hS τ).obj F) ⟶
       (modulePullback B S hS ρ).obj F :=
   (modulePullbackTriangle B S hS hρ).inv.app F
@@ -182,7 +182,7 @@ def modulePullbackTriangleInvApp (τ : U ⟶ X) (h : R ⟶ U) {ρ : R ⟶ X} (h�
 /-- `AlgebraicGeometry.Space.modulePullbackTriangleInvApp` is
 `AlgebraicGeometry.Space.modulePullbackTriangle` read at a module. -/
 theorem modulePullbackTriangleInvApp_eq (τ : U ⟶ X) (h : R ⟶ U) {ρ : R ⟶ X} (hρ : h ≫ τ = ρ)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     modulePullbackTriangleInvApp B S hS τ h hρ F =
       (modulePullbackTriangle B S hS hρ).inv.app F := rfl
 
@@ -208,7 +208,7 @@ and with the unit and the inverse-image comparison passed in their composed spel
 does not terminate either.  Both measurements are in this file's implementation notes. -/
 theorem modulePushforwardPresentationTail (f : X ⟶ Y) (τ : U ⟶ X) (h : R ⟶ U) {ρ : R ⟶ X}
     (hρ : h ≫ τ = ρ) {a : U ⟶ Y} (ha : τ ≫ f = a) {b : R ⟶ Y} (hb : h ≫ a = b) (hb' : ρ ≫ f = b)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforwardTriangle B S hS ha).hom.app ((modulePullback B S hS τ).obj F) ≫
         ((modulePushforward B S hS a).map
               (modulePullbackUnitApp B S hS h ((modulePullback B S hS τ).obj F)) ≫
@@ -240,7 +240,7 @@ the comparison `h^*(τ^*F) ⟶ ρ^*F` of inverse images, is the unit at `ρ`.
 It is `AlgebraicGeometry.Space.modulePullbackAdjunction_unit_comp_app`, the same law with the
 composite written out, read through the two triangles at the composite itself. -/
 theorem modulePullbackUnitApp_comp (τ : U ⟶ X) (h : R ⟶ U) {ρ : R ⟶ X} (hρ : h ≫ τ = ρ)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     modulePullbackUnitApp B S hS τ F ≫
         ((modulePushforward B S hS τ).map
               (modulePullbackUnitApp B S hS h ((modulePullback B S hS τ).obj F)) ≫
@@ -267,7 +267,7 @@ It is `AlgebraicGeometry.Space.modulePushforwardPresentationTail` followed by
 `AlgebraicGeometry.Space.modulePullbackUnitApp_comp` under the direct image along `f`. -/
 theorem modulePushforwardPresentationComplex (f : X ⟶ Y) (τ : U ⟶ X) (h : R ⟶ U) {ρ : R ⟶ X}
     (hρ : h ≫ τ = ρ) {a : U ⟶ Y} (ha : τ ≫ f = a) {b : R ⟶ Y} (hb : h ≫ a = b) (hb' : ρ ≫ f = b)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePushforward B S hS f).map (modulePullbackUnitApp B S hS τ F) ≫
           (modulePushforwardTriangle B S hS ha).hom.app ((modulePullback B S hS τ).obj F)) ≫
         ((modulePushforward B S hS a).map
@@ -301,7 +301,7 @@ composites are the first arrow attached to `ρ`, by
 theorem modulePushforwardPresentationFork (f : X ⟶ Y) (τ : U ⟶ X) (t s : R ⟶ U) {ρ : R ⟶ X}
     (hρt : t ≫ τ = ρ) (hρs : s ≫ τ = ρ) {a : U ⟶ Y} (ha : τ ≫ f = a) {b : R ⟶ Y}
     (hbt : t ≫ a = b) (hbs : s ≫ a = b) (hb' : ρ ≫ f = b)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePushforward B S hS f).map (modulePullbackUnitApp B S hS τ F) ≫
           (modulePushforwardTriangle B S hS ha).hom.app ((modulePullback B S hS τ).obj F)) ≫
         ((modulePushforward B S hS a).map

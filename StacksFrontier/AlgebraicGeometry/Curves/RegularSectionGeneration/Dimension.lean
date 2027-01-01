@@ -61,8 +61,8 @@ theorem exists_ne_zero_mul_eq_zero (R : Type u) [CommRing R] [IsLocalRing R] [Is
     ∃ c : R, c ≠ 0 ∧ ∀ r ∈ IsLocalRing.maximalIdeal R, c * r = 0 := by
   classical
   have hnil : IsNilpotent (IsLocalRing.maximalIdeal R) := by
-    have h := IsArtinianRing.isNilpotent_jacobson_bot (R := R)
-    rwa [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] at h
+    have h := IsArtinianRing.isNilpotent_jacobson R
+    rwa [IsLocalRing.ringJacobson_eq_maximalIdeal] at h
   have hex : ∃ N : ℕ, IsLocalRing.maximalIdeal R ^ N = ⊥ := hnil
   set N := Nat.find hex
   have hNspec : IsLocalRing.maximalIdeal R ^ N = ⊥ := Nat.find_spec hex
@@ -176,9 +176,9 @@ theorem topologicalKrullDim_supp_quot_le_zero [IsLocallyNoetherian X]
     refine Set.eq_empty_iff_forall_notMem.mpr fun x hx => ?_
     let η : genericPoints X := genericPoints.ofComponent ⟨irreducibleComponent x,
       irreducibleComponent_mem_irreducibleComponents x⟩
-    have hηx : η.1 ⤳ x :=
+    have hηx : η.val ⤳ x :=
       (genericPoints.isGenericPoint_ofComponent _).specializes mem_irreducibleComponent
-    exact notMem_supp_quot_of_mem_nvLocus σ (mem_nvLocus_of_mem_genericPoints L σ η.2) 1
+    exact notMem_supp_quot_of_mem_nvLocus σ (mem_nvLocus_of_mem_genericPoints L σ η.property) 1
       (interior_subset (hηx.mem_open isOpen_interior hx))
   have h1 : topologicalKrullDim (SheafOfModules.supp (quot σ 1)) ≤ ((0 : ℕ) : WithBot ℕ∞) :=
     hnd.topologicalKrullDim_le_of_le_natCast_succ hclosed 0 (by simpa using hdim)

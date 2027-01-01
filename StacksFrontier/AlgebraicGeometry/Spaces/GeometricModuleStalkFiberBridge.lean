@@ -108,99 +108,104 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The fibre and the geometric module stalk are the same additive group.** -/
-def fiberStalkAddEquiv (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
-    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+def fiberStalkAddEquiv (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).obj F ≃+ geometricModuleStalk B S hS X x F :=
-  (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+  (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O F).symm.toAddEquiv.trans
     (geometricModuleStalkAddEquiv B S hS X x F)
 
 /-- `AlgebraicGeometry.Space.fiberStalkAddEquiv` sends a fibre element `m` to `1 ⊗ m'`, where `m'`
 is the element of the large module stalk corresponding to `m`. -/
-theorem fiberStalkAddEquiv_apply (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2)
-    (m : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+theorem fiberStalkAddEquiv_apply (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property)
+    (m : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).obj F) :
     fiberStalkAddEquiv B S hS X x F m =
-      (1 : etaleLocalRing B S hS X.1 x) ⊗ₜ[_, (pointStalkRingEquiv B S hS X x).toRingHom]
-        (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+      (1 : etaleLocalRing B S hS X.obj x) ⊗ₜ[_, (pointStalkRingEquiv B S hS X x).toRingHom]
+        (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O F).symm m :=
   ModuleCat.extendScalarsRingEquivAddEquiv_apply _ _ _
 
 /-- **The identification of the fibre with the geometric module stalk is natural.** -/
 theorem fiberStalkAddEquiv_naturality (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G)
-    (m : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+    (x : GeometricPoint B S hS X.obj) {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G)
+    (m : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).obj F) :
     fiberStalkAddEquiv B S hS X x G
-        ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+        ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O).map φ m) =
       geometricModuleStalkMap B S hS X x φ (fiberStalkAddEquiv B S hS X x F m) := by
-  obtain ⟨z, rfl⟩ := (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+  obtain ⟨z, rfl⟩ := (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O F).surjective m
   obtain ⟨U, ξ, s, rfl⟩ := Stacks.moduleStalkLargeGerm_jointly_surjective
-    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O F z
-  have e1 := Stacks.moduleStalkLargeLinearEquiv_germ (etaleSitePoint B S hS X.1 x X.2)
+    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O F z
+  have e1 := Stacks.moduleStalkLargeLinearEquiv_germ (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O F U ξ s
-  have e2 := Stacks.moduleStalkLargeLinearEquiv_germ (etaleSitePoint B S hS X.1 x X.2)
+  have e2 := Stacks.moduleStalkLargeLinearEquiv_germ (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O G U ξ ((φ.val.app (op U)).hom s)
-  have e3 := Stacks.toPresheafModuleFiber_naturality (etaleSitePoint B S hS X.1 x X.2) φ.val U ξ s
-  have h1 : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+  have e3 := Stacks.toPresheafModuleFiber_naturality (etaleSitePoint B S hS X.obj x
+      X.property) φ.val U ξ s
+  have h1 : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).map φ
-        ((Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+        ((Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O F)
-          (Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+          (Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O F U ξ s)) =
-      (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O G)
-        (Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+        (Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O G U ξ ((φ.val.app (op U)).hom s)) :=
-    ((congrArg (fun w => (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+    ((congrArg
+        (fun w => (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).map φ w) e1).trans e3).trans e2.symm
   refine (congrArg (fiberStalkAddEquiv B S hS X x G) h1).trans ?_
   refine (congrArg (geometricModuleStalkAddEquiv B S hS X x G)
     (LinearEquiv.symm_apply_apply _ _)).trans ?_
   refine (congrArg (geometricModuleStalkAddEquiv B S hS X x G)
-    (Stacks.moduleStalkLargeAddMap_germ (etaleSitePoint B S hS X.1 x X.2)
+    (Stacks.moduleStalkLargeAddMap_germ (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O φ U ξ s).symm).trans ?_
   refine (congrArg (fun w => geometricModuleStalkAddEquiv B S hS X x G
-    (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.1 x X.2)
+    (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O φ w))
     ((geometricModuleStalkAddEquiv B S hS X x F).symm_apply_apply _).symm).trans ?_
   exact congrArg (fun w => geometricModuleStalkMap B S hS X x φ
     (geometricModuleStalkAddEquiv B S hS X x F w)) (LinearEquiv.symm_apply_apply _ _).symm
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
-  (G : Modules.{u, u} B S hS Y.1 Y.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
+  (G : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- The base-change isomorphism of geometric module stalks, in the shape of
 `ModuleCat.baseChangeComparison_hom_tmul`. -/
 theorem geometricModuleStalkPullbackIso_eq :
     geometricModuleStalkPullbackIso B S hS f x G =
       (ModuleCat.extendScalars (pointStalkRingEquiv B S hS X x).toRingHom).mapIso
-          (Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.1 x X.2)
+          (Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.obj x X.property)
               (smallEtaleRingedTopos B S hS X).O ((modulePullback B S hS f).obj G) ≪≫
             (stalkFunctorIso (smallEtaleRingedToposModulesHom B S hS f)
-              (etaleSitePoint B S hS X.1 x X.2)
-              (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+              (etaleSitePoint B S hS X.obj x X.property)
+              (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
               (smallEtaleInverseImageFiberIso B S hS f x)).app G ≪≫
             (ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS f x)).mapIso
               (Stacks.moduleStalkLargeIso
-                (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+                (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
                 (smallEtaleRingedTopos B S hS Y).O G).symm) ≪≫
         ModuleCat.extendScalarsCompObjIso.{u, u, u + 1, u}
           (smallEtaleStalkPullbackRingMap B S hS f x) (pointStalkRingEquiv B S hS X x).toRingHom
-          (Stacks.moduleStalkLarge (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+          (Stacks.moduleStalkLarge
+              (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
             (smallEtaleRingedTopos B S hS Y).O G) ≪≫
         eqToIso (congrArg (fun φ => (ModuleCat.extendScalars φ).obj
-          (Stacks.moduleStalkLarge (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+          (Stacks.moduleStalkLarge
+              (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
             (smallEtaleRingedTopos B S hS Y).O G))
           (pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS f x)) ≪≫
         (ModuleCat.extendScalarsCompObjIso.{u, u + 1, u + 1, u}
           (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom
-          (etaleLocalRingMap X.2 f.hom x)
-          (Stacks.moduleStalkLarge (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+          (etaleLocalRingMap X.property f.hom x)
+          (Stacks.moduleStalkLarge
+              (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
             (smallEtaleRingedTopos B S hS Y).O G)).symm := rfl
 
 /-- **Stacks 05V5 and Stacks 05VQ correspond.**  The base-change isomorphism of geometric module
@@ -209,36 +214,36 @@ of fibres applied to `1 ⊗ m` — to `1 ⊗ m`, both read through
 `AlgebraicGeometry.Space.fiberStalkAddEquiv`. -/
 theorem geometricModuleStalkPullbackIso_hom_fiberStalkAddEquiv
     (m : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleRingedTopos B S hS Y).O).obj G) :
     (geometricModuleStalkPullbackIso B S hS f x G).hom
         (ModuleCat.extendScalarsRingEquivAddEquiv (pointStalkRingEquiv B S hS X x) _
-          ((Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.1 x X.2)
+          ((Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O ((modulePullback B S hS f).obj G)).inv
           (((stalkFunctorIso (smallEtaleRingedToposModulesHom B S hS f)
-            (etaleSitePoint B S hS X.1 x X.2)
-            (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+            (etaleSitePoint B S hS X.obj x X.property)
+            (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
             (smallEtaleInverseImageFiberIso B S hS f x)).app G).inv
-            ((1 : Stacks.ringFiber (etaleSitePoint B S hS X.1 x X.2)
+            ((1 : Stacks.ringFiber (etaleSitePoint B S hS X.obj x X.property)
               (smallEtaleRingedTopos B S hS X).O.obj) ⊗ₜ[_,
                 smallEtaleStalkPullbackRingMap B S hS f x] m)))) =
-      (1 : etaleLocalRing B S hS X.1 x) ⊗ₜ[_, etaleLocalRingMap X.2 f.hom x]
+      (1 : etaleLocalRing B S hS X.obj x) ⊗ₜ[_, etaleLocalRingMap X.property f.hom x]
         ModuleCat.extendScalarsRingEquivAddEquiv
           (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)) _
           ((Stacks.moduleStalkLargeIso
-            (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+            (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
             (smallEtaleRingedTopos B S hS Y).O G).inv m) := by
   have key := ModuleCat.baseChangeComparison_hom_tmul (smallEtaleStalkPullbackRingMap B S hS f x)
-    (etaleLocalRingMap X.2 f.hom x) (pointStalkRingEquiv B S hS X x)
+    (etaleLocalRingMap X.property f.hom x) (pointStalkRingEquiv B S hS X x)
     (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x))
     (pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS f x)
-    (Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.1 x X.2)
+    (Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O ((modulePullback B S hS f).obj G))
-    (Stacks.moduleStalkLargeIso (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+    (Stacks.moduleStalkLargeIso (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
       (smallEtaleRingedTopos B S hS Y).O G)
     ((stalkFunctorIso (smallEtaleRingedToposModulesHom B S hS f)
-      (etaleSitePoint B S hS X.1 x X.2)
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+      (etaleSitePoint B S hS X.obj x X.property)
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
       (smallEtaleInverseImageFiberIso B S hS f x)).app G) m
   rw [geometricModuleStalkPullbackIso_eq]
   exact key
@@ -246,23 +251,23 @@ theorem geometricModuleStalkPullbackIso_hom_fiberStalkAddEquiv
 /-- **Stacks 05V5 and Stacks 05VQ correspond**, inverse form. -/
 theorem geometricModuleStalkPullbackIso_inv_tmul'
     (m : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleRingedTopos B S hS Y).O).obj G) :
     (geometricModuleStalkPullbackIso B S hS f x G).inv
-        ((1 : etaleLocalRing B S hS X.1 x) ⊗ₜ[_, etaleLocalRingMap X.2 f.hom x]
+        ((1 : etaleLocalRing B S hS X.obj x) ⊗ₜ[_, etaleLocalRingMap X.property f.hom x]
           ModuleCat.extendScalarsRingEquivAddEquiv
             (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)) _
             ((Stacks.moduleStalkLargeIso
-              (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+              (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
               (smallEtaleRingedTopos B S hS Y).O G).inv m)) =
       ModuleCat.extendScalarsRingEquivAddEquiv (pointStalkRingEquiv B S hS X x) _
-          ((Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.1 x X.2)
+          ((Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O ((modulePullback B S hS f).obj G)).inv
           (((stalkFunctorIso (smallEtaleRingedToposModulesHom B S hS f)
-            (etaleSitePoint B S hS X.1 x X.2)
-            (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+            (etaleSitePoint B S hS X.obj x X.property)
+            (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
             (smallEtaleInverseImageFiberIso B S hS f x)).app G).inv
-            ((1 : Stacks.ringFiber (etaleSitePoint B S hS X.1 x X.2)
+            ((1 : Stacks.ringFiber (etaleSitePoint B S hS X.obj x X.property)
               (smallEtaleRingedTopos B S hS X).O.obj) ⊗ₜ[_,
                 smallEtaleStalkPullbackRingMap B S hS f x] m))) :=
   (congrArg (geometricModuleStalkPullbackIso B S hS f x G).inv
@@ -274,49 +279,49 @@ inverse of the fibre comparison `stalkFunctorIso` of the inverse image of module
 theorem modulePullbackFiberIso_inv_app :
     (modulePullbackFiberIso B S hS f x).inv.app G =
       ((stalkFunctorIso (smallEtaleRingedToposModulesHom B S hS f)
-        (etaleSitePoint B S hS X.1 x X.2)
-        (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+        (etaleSitePoint B S hS X.obj x X.property)
+        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleInverseImageFiberIso B S hS f x)).app G).inv := rfl
 
 /-- `AlgebraicGeometry.Space.fiberStalkAddEquiv` is the inverse of the large module stalk
 isomorphism followed by extension of scalars along the stalk ring equivalence. -/
-theorem fiberStalkAddEquiv_eq (F : Modules.{u, u} B S hS X.1 X.2)
-    (m : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+theorem fiberStalkAddEquiv_eq (F : Modules.{u, u} B S hS X.obj X.property)
+    (m : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).obj F) :
     fiberStalkAddEquiv B S hS X x F m =
       ModuleCat.extendScalarsRingEquivAddEquiv (pointStalkRingEquiv B S hS X x) _
-        ((Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.1 x X.2)
+        ((Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O F).inv m) := rfl
 
 /-- `AlgebraicGeometry.Space.fiberStalkAddEquiv_eq` under `1 ⊗ -`, base changed along the map of
 étale local rings. -/
 theorem tmul_fiberStalkAddEquiv_eq
     (m : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleRingedTopos B S hS Y).O).obj G) :
-    ((1 : etaleLocalRing B S hS X.1 x) ⊗ₜ[_, etaleLocalRingMap X.2 f.hom x]
+    ((1 : etaleLocalRing B S hS X.obj x) ⊗ₜ[_, etaleLocalRingMap X.property f.hom x]
           fiberStalkAddEquiv B S hS Y (geometricPointMap f.hom x) G m :
-        (ModuleCat.extendScalars (etaleLocalRingMap X.2 f.hom x)).obj
+        (ModuleCat.extendScalars (etaleLocalRingMap X.property f.hom x)).obj
           (geometricModuleStalk B S hS Y (geometricPointMap f.hom x) G)) =
-      (1 : etaleLocalRing B S hS X.1 x) ⊗ₜ[_, etaleLocalRingMap X.2 f.hom x]
+      (1 : etaleLocalRing B S hS X.obj x) ⊗ₜ[_, etaleLocalRingMap X.property f.hom x]
         ModuleCat.extendScalarsRingEquivAddEquiv
           (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)) _
           ((Stacks.moduleStalkLargeIso
-            (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+            (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
             (smallEtaleRingedTopos B S hS Y).O G).inv m) := rfl
 
 /-- **Stacks 05V5 and Stacks 05VQ correspond**, inverse form, through
 `AlgebraicGeometry.Space.fiberStalkAddEquiv`. -/
 theorem geometricModuleStalkPullbackIso_inv_tmul
     (m : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleRingedTopos B S hS Y).O).obj G) :
     (geometricModuleStalkPullbackIso B S hS f x G).inv
-        ((1 : etaleLocalRing B S hS X.1 x) ⊗ₜ[_, etaleLocalRingMap X.2 f.hom x]
+        ((1 : etaleLocalRing B S hS X.obj x) ⊗ₜ[_, etaleLocalRingMap X.property f.hom x]
           fiberStalkAddEquiv B S hS Y (geometricPointMap f.hom x) G m) =
       fiberStalkAddEquiv B S hS X x ((modulePullback B S hS f).obj G)
         ((modulePullbackFiberIso B S hS f x).inv.app G
-          ((1 : Stacks.ringFiber (etaleSitePoint B S hS X.1 x X.2)
+          ((1 : Stacks.ringFiber (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O.obj) ⊗ₜ[_, smallEtaleStalkPullbackRingMap B S hS f x]
               m)) := by
   rw [tmul_fiberStalkAddEquiv_eq, fiberStalkAddEquiv_eq, modulePullbackFiberIso_inv_app]

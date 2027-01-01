@@ -528,6 +528,9 @@ lemma hypercoverPresheafAbutmentIso_hom_app
         (presheafSectionsRightDerivedNatIso J G K n).hom.app F :=
   rfl
 
+set_option maxHeartbeats 1600000 in
+-- elaborating `comparisonMapP_naturality` on the hypercover double complexes and the `rw`s
+-- through the comparison isomorphisms
 /-- **The comparison of [Stacks, Tag 0133] forms a cocone on the hypercoverings of `G`**: the
 comparison isomorphism of `L` followed by the Čech pullback along `ψ : K ⟶ L` is the comparison
 isomorphism of `K`.
@@ -567,6 +570,8 @@ theorem HypercoveringOf.Hom.totalComparison_comp_homologyMap_filteredMap
     HypercoveringOf.Hom.filteredMap_hom]
   exact h
 
+set_option maxHeartbeats 1600000 in
+-- the `rfl` for `hRD` and the `rw`s through the abutment and comparison isomorphisms
 /-- **The abutment identification of [Stacks, Tag 09VX] forms a cocone on the hypercoverings of
 `G`**: the Čech pullback along `ψ : K ⟶ L` followed by the identification of `K` is the
 identification of `L`.
@@ -1149,10 +1154,10 @@ theorem HypercoveringOf.Hom.globalBottomRowEdge_comp
       (globalCohomologyAbutmentIso J L i).hom.app F :=
     congrArg (fun t ↦ NatTrans.app t F)
       (congrArg Iso.hom (globalCohomologyAbutmentIso_eq J L K i))
-  exact (_ ≫= globalBottomRowEdge_app J K i F).trans
-    ((Category.assoc _ _ _).symm.trans
-      ((ψ.spectralSequenceFunctorMap_comp_bottomRowEdge J (⊤_ (Cᵒᵖ ⥤ Type v)) i F =≫ _).trans
-        ((_ ≫= hG).trans (globalBottomRowEdge_app J L i F).symm)))
+  rw [globalBottomRowEdge_app J K i F, ← Category.assoc,
+    ψ.spectralSequenceFunctorMap_comp_bottomRowEdge J (⊤_ (Cᵒᵖ ⥤ Type v)) i F, hG,
+    globalBottomRowEdge_app J L i F]
+  rfl
 
 /-- The value of the global edge map of [Stacks, Tag 09VY] at a sheaf, as the composite of its
 three factors: the degree-zero coefficient identification, the second-page identification and the
@@ -1221,17 +1226,16 @@ lemma globalCechEdge_square {K L : HypercoveringOfTerminal.{w} J}
       ((sheafToPresheaf J.toGrothendieck
         AddCommGrpCat.{max (max u v) (max v w)}).rightDerivedZeroIsoSelf.inv.app F)).symm
   have hB := (StacksDraft.DerivedSectionsComparison.inv_comp_eq_comp_inv
-    ((hypercoverPresheafPageTwoIso J (⊤_ (Cᵒᵖ ⥤ Type v)) L i 0).app F)
-    ((hypercoverPresheafPageTwoIso J (⊤_ (Cᵒᵖ ⥤ Type v)) K i 0).app F)
-    ((((hypercoverPresheafSpectralSequenceFunctorMap.{v, w, v, u} J (⊤_ (Cᵒᵖ ⥤ Type v))
+    ((hypercoverPresheafPageTwoIso J _ L i 0).app F)
+    ((hypercoverPresheafPageTwoIso J _ K i 0).app F)
+    ((((hypercoverPresheafSpectralSequenceFunctorMap.{v, w, v, u} J _
         ψ.simplicialHom).app F).hom 2).f (i, 0))
-    ((presheafCechCohomologyFunctorMap J (⊤_ (Cᵒᵖ ⥤ Type v)) ψ i).app
+    ((presheafCechCohomologyFunctorMap J _ ψ i).app
         (((sheafToPresheaf J.toGrothendieck
           AddCommGrpCat.{max (max u v) (max v w)}).rightDerived 0).obj F))
-    (ψ.hypercoverPresheafPageTwoIso_naturality J (⊤_ (Cᵒᵖ ⥤ Type v)) i 0 F)).symm
+    (ψ.hypercoverPresheafPageTwoIso_naturality J _ i 0 F)).symm
   rw [← Category.assoc, hA, Category.assoc, reassoc_of% hB,
     ← ψ.globalBottomRowEdge_comp J i F]
-  exact _ ≫= Category.assoc _ _ _
 
 /-- **The global edge map `Ȟ^i(K, 𝓕) ⟶ H^i(𝓕)` of [Stacks, Tag 09VY] forms a cocone on the
 hypercoverings of the final presheaf, in every degree**: a morphism of hypercoverings

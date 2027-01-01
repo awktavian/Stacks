@@ -92,7 +92,7 @@ theorem of_genericLocalConstancy
   -- `U` is smooth over `k`, so its étale covers are normal
   have hsm : Smooth (U.ι ≫ g) := by
     rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq]
-    exact eq_top_iff.mpr fun x _ => hUN x.2
+    exact eq_top_iff.mpr fun x _ => hUN x.property
   have hnormal : ∀ (T : Scheme.{u}) (t : T ⟶ (U : Scheme.{u})), Etale t → IsNormal T := by
     intro T t ht
     have : Smooth (t ≫ U.ι ≫ g) := inferInstance

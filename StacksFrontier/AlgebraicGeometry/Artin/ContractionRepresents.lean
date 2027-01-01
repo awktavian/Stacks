@@ -107,7 +107,10 @@ theorem complToSituationOpen_comp_ι_comp_f :
 /-- The composite `U' ⟶ X' ⟶ X` of the inclusion of `U'` with `f` is a monomorphism. -/
 instance mono_U'_ι_comp_f : Mono (c.U'.ι ≫ s.f) := by
   rw [← s.isoU_comp_ι]
-  infer_instance
+  have hι : Mono s.U.ι := ⟨fun _ _ e => NatTrans.ext <| funext fun V =>
+    ConcreteCategory.hom_ext _ _ fun x => Subtype.ext <|
+      ConcreteCategory.congr_hom (congr_app e V) x⟩
+  exact mono_comp' (IsIso.mono_of_iso _) hι
 
 include hU in
 /-- When `|U| = |X| ∖ T`, the open subspace `U'` is the inverse image of `U` under `f`: the
@@ -146,7 +149,7 @@ private theorem hasEtaleLocalProperty_yoneda (V : BigFppfOver B S hS)
 variable (V : BigFppfOver B S hS) (x : yoneda.obj V ⟶ X)
 
 /-- The closed subset `Z = x⁻¹T ⊆ |V|` of the triple of `x : V ⟶ X`. -/
-abbrev preT : Set (Space.points B S hS (yoneda.obj V)) :=
+noncomputable abbrev preT : Set (Space.points B S hS (yoneda.obj V)) :=
   Space.pointsMap B S hS (yoneda.obj V) x ⁻¹' s.T
 
 /-- The restriction `V ∖ Z ⟶ X ∖ T` of `x : V ⟶ X`. -/
@@ -400,6 +403,8 @@ theorem completionMap_comp_formalOfTriple (t : Triple c V)
   have : IsIso ((BigFppfOver.topology B S hS).toSheafify (X ⋙ uliftFunctor.{u + 1})) :=
     (BigFppfOver.topology B S hS).isIso_toSheafify
       (FormalSpace.isSheaf_comp_uliftFunctor B S hS s.isAlgebraicSpace_X)
+  have : Mono ((BigFppfOver.topology B S hS).toSheafify (X ⋙ uliftFunctor.{u + 1})) :=
+    IsIso.mono_of_iso _
   rw [← cancel_mono ((BigFppfOver.topology B S hS).toSheafify (X ⋙ uliftFunctor.{u + 1})),
     Category.assoc, formalOfTriple_comp_toSheafify, Category.assoc,
     ← toSheafify_comp_completionSheafInclusion, ← completionSheafMap_comp_xhat s t ω]
@@ -451,10 +456,10 @@ theorem subset_preT_of_ι_whiskerRight_eq {Z : Set (Space.points B S hS (yoneda.
     rw [Space.hasImageIn_iff_range_subset]
     rintro _ ⟨z, rfl⟩
     rwa [Space.FieldValuedPoint.pointsMap_eq_class]
-  have happ : ULift.up (x.app (op N) q.value) = (φ.app (op N) ⟨ULift.up q.value, hn⟩).1 :=
+  have happ : ULift.up (x.app (op N) q.value) = (φ.app (op N) ⟨ULift.up q.value, hn⟩).val :=
     congrArg (fun ψ => ψ.app (op N) ⟨ULift.up q.value, hn⟩) h
   have hmem : Space.HasImageIn B S hS X s.T N (x.app (op N) q.value) := by
-    have hprop := (φ.app (op N) ⟨ULift.up q.value, hn⟩).2
+    have hprop := (φ.app (op N) ⟨ULift.up q.value, hn⟩).property
     rwa [← happ] at hprop
   rw [Space.hasImageIn_iff_range_subset, ← yonedaEquiv_symm_naturality_right] at hmem
   let z : Space.points B S hS (yoneda.obj N) :=
@@ -522,7 +527,7 @@ noncomputable def homToTriple : morOnLocallyNoetherian B S hS X ⟶ contractionF
 theorem homToTriple_app_injective (V : (LocallyNoetherianOver B S hS)ᵒᵖ) :
     Function.Injective ((s.homToTriple hU).app V) := by
   intro y₁ y₂ h
-  exact ULift.ext _ _ (yonedaEquiv.symm.injective
+  exact ULift.ext (yonedaEquiv.symm.injective
     (s.tripleOfHom_injective hU V.unop.obj V.unop.property
       (h : s.tripleOfHom hU V.unop.obj (yonedaEquiv.symm y₁.down) =
         s.tripleOfHom hU V.unop.obj (yonedaEquiv.symm y₂.down))))

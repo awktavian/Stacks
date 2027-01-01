@@ -93,7 +93,7 @@ private theorem finite_tensorCoefficientField {k K A : Type u} [Field k] [Field 
   classical
   have halg : Algebra.IsAlgebraic k K := IsSepClosure.separable.isAlgebraic
   exact IntermediateField.finiteDimensional_adjoin
-    (S := (↑(s.biUnion tensorCoefficients) : Set K)) fun x _ => (halg.isIntegral).1 x
+    (S := (↑(s.biUnion tensorCoefficients) : Set K)) fun x _ => (halg.isIntegral).isIntegral x
 
 /-- A finite set of elements of `A ⊗[k] K` is fixed by all `k`-automorphisms of `K`
 fixing a suitable finite intermediate field. -/
@@ -134,7 +134,7 @@ private theorem exists_finite_field_fixing_tensor_fg_ideal {k K A : Type u} [Fie
     rw [← hs, Ideal.map_span]
     refine congrArg _ (Set.eq_of_subset_of_subset ?_ ?_)
     · rintro _ ⟨y, hy, rfl⟩
-      show (tensorGaloisAut k K A σ).symm y ∈ (↑s : Set (A ⊗[k] K))
+      change (tensorGaloisAut k K A σ).symm y ∈ (↑s : Set (A ⊗[k] K))
       rw [hsymm y hy]
       exact hy
     · exact fun x hx => ⟨x, hx, hsymm x hx⟩
@@ -187,14 +187,16 @@ private theorem galoisBaseChangeMap_image_eq_of_genericPoint
     (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) (σ : K ≃ₐ[k] K)
     (Z : irreducibleComponents
       (pullback (C := Scheme.{u}) f (Spec.map (CommRingCat.ofHom (algebraMap k K)))))
-    (hZ : (galoisBaseChangeMap k K X f σ).base Z.2.1.genericPoint = Z.2.1.genericPoint) :
+    (hZ : (galoisBaseChangeMap k K X f σ).base Z.property.1.genericPoint =
+        Z.property.1.genericPoint) :
     (galoisBaseChangeMap k K X f σ).base '' (Z : Set _) = Z := by
-  have hcl := Z.2.1.closure_genericPoint (isClosed_of_mem_irreducibleComponents Z.1 Z.2)
+  have hcl := Z.property.1.closure_genericPoint (isClosed_of_mem_irreducibleComponents Z.val
+      Z.property)
   let a := Scheme.homeoOfIso
-    ((galoisActionOnBaseChange k K (Over.mk f)).ρAut (MulOpposite.op σ))
+    ((galoisActionOnBaseChange k K (Over.mk f)).ρAut (MulOpposite.op σ)).asIso
   have ha : ∀ x, (galoisBaseChangeMap k K X f σ).base x = a x := fun _ => rfl
-  rw [← hcl, Set.image_congr' ha, a.image_closure, Set.image_singleton,
-    show a Z.2.1.genericPoint = _ from (ha _).symm.trans hZ, hcl]
+  rw [← hcl, Set.image_congr fun x _ => ha x, a.image_closure, Set.image_singleton,
+    show a Z.property.1.genericPoint = _ from (ha _).symm.trans hZ, hcl]
 
 /-- Every point of the base change to `K` of the spectrum of a `k`-algebra of finite type is
 fixed by the automorphisms of `K` fixing a suitable finite intermediate extension. -/
@@ -246,7 +248,7 @@ private theorem exists_finite_field_stabilizing_component
   let Y := pullback (C := Scheme.{u}) f
     (Spec.map (CommRingCat.ofHom (algebraMap k K)))
   let q := pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
-  let η := Z.2.1.genericPoint
+  let η := Z.property.1.genericPoint
   obtain ⟨R, i, hi, y, hy⟩ := Scheme.exists_Spec_apply_eq (q.base η)
   let φ : CommRingCat.of k ⟶ R := Spec.preimage (i ≫ f)
   have hφ : Spec.map φ = i ≫ f := Spec.map_preimage _
@@ -267,7 +269,7 @@ private theorem exists_finite_field_stabilizing_component
     (Spec.map (CommRingCat.ofHom (algebraMap k R))) g f g i (𝟙 _)
     (𝟙 _) (by rw [Category.comp_id, hbase]) (by simp)
   have hmrange : Set.range m.base = q.base ⁻¹' Set.range i.base := by
-    show Set.range (pullback.map
+    change Set.range (pullback.map
       (Spec.map (CommRingCat.ofHom (algebraMap k R))) g f g i (𝟙 _) (𝟙 _) _ _).base = _
     rw [Scheme.Pullback.range_map]
     simp [q, g]
@@ -393,13 +395,13 @@ private theorem galoisBaseChangeMap_image_preimage_of_iso
       e.hom.base ((galoisBaseChangeMap E K Y fE σ).base x) := by
     simpa [Scheme.Hom.comp_base, TopCat.coe_comp] using congrArg (fun r => r.base x) hc
   apply e.schemeIsoToHomeo.injective.image_injective
-  show e.hom.base '' _ = e.hom.base '' _
+  change e.hom.base '' _ = e.hom.base '' _
   rw [Set.image_preimage_eq Z hsurj]
   calc e.hom.base '' ((galoisBaseChangeMap E K Y fE σ).base '' (e.hom.base ⁻¹' Z))
       = (galoisBaseChangeMap k K X f (σ.restrictScalars k)).base ''
           (e.hom.base '' (e.hom.base ⁻¹' Z)) := by
         rw [Set.image_image, Set.image_image]
-        exact Set.image_congr' fun x => (hpt x).symm
+        exact Set.image_congr fun x _ => (hpt x).symm
     _ = Z := by rw [Set.image_preimage_eq Z hsurj, hZ]
 
 /-- **Stacks Project, Tag 04KZ.** Every irreducible component after extension to a separable
@@ -438,10 +440,10 @@ public theorem exists_finite_subextension_defining_component
   let qT := pullback.fst fE gEK
   let e := baseChangeTowerIso f gE gEK gK hcomp
   let Tbar : (galoisActionOnGeometricIrreducibleComponents E K (Over.mk fE)).V :=
-    ⟨e.hom.base ⁻¹' (Z : Set Y), preimage_mem_irreducibleComponents_of_iso e Z.2⟩
+    ⟨e.hom.base ⁻¹' (Z : Set Y), preimage_mem_irreducibleComponents_of_iso e Z.property⟩
   have hfixedE : ∀ σop : MulOpposite (K ≃ₐ[E] K),
       ConcreteCategory.hom
-        ((galoisActionOnGeometricIrreducibleComponents E K (Over.mk fE)).ρ σop) Tbar =
+        ((galoisActionOnGeometricIrreducibleComponents E K (Over.mk fE)).ρ σop).asHom Tbar =
         Tbar := by
     intro σop
     apply Subtype.ext
@@ -464,7 +466,7 @@ public theorem exists_finite_subextension_defining_component
     baseChangeTowerIso_comp_of_projection f gE gEK gK hcomp p hp₁ hp₂
   have hpre : e.hom.base ⁻¹' (p.base ⁻¹' (T : Set YE)) = e.hom.base ⁻¹' (Z : Set Y) := by
     ext x
-    show p.base (e.hom.base x) ∈ (T : Set YE) ↔ e.hom.base x ∈ (Z : Set Y)
+    change p.base (e.hom.base x) ∈ (T : Set YE) ↔ e.hom.base x ∈ (Z : Set Y)
     have hx : p.base (e.hom.base x) = qT.base x := by
       simpa [Scheme.Hom.comp_base, TopCat.coe_comp] using
         congrArg (fun r : Scheme.Hom YEK YE => r.base x) hecomp
@@ -486,18 +488,16 @@ private theorem galoisActionOnBaseChange_ρ_comp_eq_of_fixed
       pullback.snd X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) ≫
         Spec.map (CommRingCat.ofHom E.val))
     (σ : K ≃ₐ[k] K) (hσ : ∀ x : E, σ x = x) :
-    (galoisActionOnBaseChange k K X).ρ (MulOpposite.op σ) ≫ p = p := by
-  let q := (galoisActionOnBaseChange k K X).ρ (MulOpposite.op σ)
+    ((galoisActionOnBaseChange k K X).ρ (MulOpposite.op σ)).asHom ≫ p = p := by
+  let q := ((galoisActionOnBaseChange k K X).ρ (MulOpposite.op σ)).asHom
   have hqfst : q ≫ pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) =
       pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) := by
-    simp [q, galoisActionOnBaseChange, CategoryTheory.Limits.pullback.map,
-      CategoryTheory.Limits.pullback.lift_fst]
+    simp [q, galoisActionOnBaseChange, CategoryTheory.Limits.pullback.map]
   have hqsnd : q ≫ pullback.snd X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) =
       pullback.snd X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) ≫
         specMapAlgAut k K σ := by
-    simp [q, galoisActionOnBaseChange, CategoryTheory.Limits.pullback.map,
-      CategoryTheory.Limits.pullback.lift_snd]
-  show q ≫ p = p
+    simp [q, galoisActionOnBaseChange, CategoryTheory.Limits.pullback.map]
+  change q ≫ p = p
   refine pullback.hom_ext ?_ ?_
   · rw [Category.assoc, hp1, hqfst]
   · rw [Category.assoc, hp2, ← Category.assoc, hqsnd, Category.assoc]
@@ -518,15 +518,15 @@ public theorem exists_finite_subextension_stabilizing_irreducible_component
       ∀ σ : K ≃ₐ[k] K, (∀ x : E, σ x = x) →
         ConcreteCategory.hom
           ((galoisActionOnGeometricIrreducibleComponents k K X).ρ
-            (MulOpposite.op σ)) T = T := by
+            (MulOpposite.op σ)).asHom T = T := by
   classical
   obtain ⟨E, hE, T', p, hp1, hp2, hpT⟩ :=
     exists_finite_subextension_defining_component X.left X.hom T
   refine ⟨E, hE, fun σ hσ => Subtype.ext ?_⟩
-  let q := (galoisActionOnBaseChange k K X).ρ (MulOpposite.op σ)
+  let q := ((galoisActionOnBaseChange k K X).ρ (MulOpposite.op σ)).asHom
   have hqp : q ≫ p = p := galoisActionOnBaseChange_ρ_comp_eq_of_fixed X E p hp1 hp2 σ hσ
   have hsurj : Function.Surjective q.base :=
-    (Scheme.homeoOfIso ((galoisActionOnBaseChange k K X).ρAut (MulOpposite.op σ))).surjective
+    (Scheme.homeoOfIso ((galoisActionOnBaseChange k K X).ρAut (MulOpposite.op σ)).asIso).surjective
   rw [galoisActionOnGeometricIrreducibleComponents_ρ_apply_coe, ← hpT]
   have hpre : q.base ⁻¹' (p.base ⁻¹' (T' : Set _)) = p.base ⁻¹' (T' : Set _) := by
     rw [← Set.preimage_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base, hqp]

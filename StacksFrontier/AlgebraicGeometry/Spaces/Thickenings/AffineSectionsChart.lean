@@ -54,7 +54,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-! ### Affineness of a representable ambient space -/
 
@@ -111,7 +111,7 @@ applies to the cartesian projection, which is a closed immersion by
 surjective on points by
 `AlgebraicGeometry.Space.bijective_pointsMap_spacesBaseChange_projection_of_isThickening`. -/
 theorem isAffineSpace_chart_of_isThickening_of_isAffineSpace_baseChange
-    (hG : IsThickening B S hS X G) (U : SmallEtale B S hS X.1)
+    (hG : IsThickening B S hS X G) (U : SmallEtale B S hS X.obj)
     (hU : IsAffineSpace B S hS
       ((SpacesEtale.toSpaces B S hS (IsThickening.space B S hS hG)).obj
         ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.obj
@@ -123,7 +123,7 @@ theorem isAffineSpace_chart_of_isThickening_of_isAffineSpace_baseChange
       ((comparisonFunctor B S hS X).obj U))
     (isClosedImmersion_spacesBaseChange_projection_of_isThickening B S hS hG _)
     (bijective_pointsMap_spacesBaseChange_projection_of_isThickening B S hS hG _).2
-    (T := (SmallEtale.toOver B S hS X.1).obj U) (Iso.refl _) hU
+    (T := (SmallEtale.toOver B S hS X.obj).obj U) (Iso.refl _) hU
 
 /-- **Stacks 05ZQ for an étale scheme chart, at a thickening of arbitrary order.** Let
 `G ⊂ X` be a thickening of algebraic spaces over `S` and let `U` be an object of the small
@@ -141,7 +141,7 @@ This is the case of a scheme chart of the statement registered as Stacks 05ZQ,
 `AlgebraicGeometry.Space.surjective_globalFunctionsMap_of_isThickening`, and it carries no
 registration of its own. -/
 theorem surjective_globalFunctionsMap_chart_projection_of_isThickening
-    (hG : IsThickening B S hS X G) (U : SmallEtale B S hS X.1)
+    (hG : IsThickening B S hS X G) (U : SmallEtale B S hS X.obj)
     (hU : IsAffineSpace B S hS
       ((SpacesEtale.toSpaces B S hS (IsThickening.space B S hS hG)).obj
         ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.obj

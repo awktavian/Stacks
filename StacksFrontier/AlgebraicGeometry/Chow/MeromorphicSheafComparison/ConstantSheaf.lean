@@ -64,7 +64,7 @@ theorem bijective_germ_of_bijective_stalkSpecializes (hG : G.IsSheaf)
       ∃ t : G.obj (op W), ∀ hηW : η ∈ W, G.germ W η hηW t = a := by
     intro x
     obtain ⟨b, hb⟩ := (hbij x).surjective a
-    obtain ⟨W, hWU, hxW, t, ht⟩ := G.exists_le_germ_eq b x.2
+    obtain ⟨W, hWU, hxW, t, ht⟩ := G.exists_le_germ_eq b x.property
     refine ⟨W, hWU, hxW, t, fun hηW => ?_⟩
     rw [← hb, ← ht]
     exact (TopCat.Presheaf.germ_stalkSpecializes_apply (F := G) (U := W) hxW

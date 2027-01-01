@@ -43,6 +43,23 @@ shows `e ∘ d_n ≅ g_n ∘ realize_n` (Stacks 0DE7), on derived pullbacks
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite in
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+  strictRingedToposHom_pushforward_isEquivalence
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite CategoryTheory.Limits AlgebraicGeometry.RingedToposHom
@@ -69,13 +86,15 @@ theorem forgetFSharp_componentRingedToposHom_eq_unit_simplicialSmallEtaleStrictD
     (Adjunction.homEquiv_leftAdjointUniq_hom_app _ _ _)
 
 /-- The derived pullback along a component morphism of ringed topoi exists. -/
-instance
-  hasLeftDerivedFunctor_pullbackOnHomotopy_componentRingedToposHom_simplicialSmallEtaleStrictDegree
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_componentRingedToposHom
     (S : SimplicialSiteSituation.{u}) (O : Sheaf S.totalTopology CommRingCat.{u})
     (n : SimplexCategory) :
     (pullbackOnHomotopy (S.componentRingedToposHom O n)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := S.totalRingedTopos O)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (S.componentRingedToposHom O n)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (S.componentRingedToposHom O n)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_componentRingedToposHom
 
 /-- **The derived pullback along `g_n` is the derived restriction to the component**:
 `Lg_n^* ≅ D(g_n^{-1})`, restriction being exact. -/
@@ -91,6 +110,9 @@ def derivedPullbackComponentIsoSimplicialSmallEtaleStrictDegree (S : SimplicialS
     (S.componentPullbackModulesRestrictionIso O n)
 
 end CategoryTheory.SimplicialSiteSituation
+
+attribute [local instance]
+  SimplicialSiteSituation.hasLeftDerivedFunctor_pullbackOnHomotopy_componentRingedToposHom
 
 namespace AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
 
@@ -128,7 +150,7 @@ def componentRealizeSquare (n : SimplexCategory) :
 
 /-- The square of the realization commutes up to an isomorphism. -/
 instance componentRealizeSquare_isIso (n : SimplexCategory) :
-    IsIso (componentRealizeSquare X n).natTrans :=
+    IsIso (componentRealizeSquare X n) :=
   inferInstanceAs (IsIso (NatIso.ofComponents (F := componentRealize X n ⋙ degreeInclusion X n)
     (G := SimplicialSiteSituation.componentFunctor (strictSituation X) n ⋙
       componentTotalComparison X) (fun _ ↦ Iso.refl _) (fun g ↦
@@ -229,16 +251,22 @@ def strictDegreeTwoIso (n : SimplexCategory) :
     exact key
 
 /-- The derived pullback along the comparison with the strict total site exists. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom :
     (pullbackOnHomotopy (strictRingedToposHom X)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := strictRingedTopos X)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictRingedToposHom X)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictRingedToposHom X)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom
 
 /-- The derived pullback along the inclusion of a degree exists. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_degreeRingedToposHom (n : SimplexCategory) :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_degreeRingedToposHom (n : SimplexCategory) :
     (pullbackOnHomotopy (degreeRingedToposHom X n)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := ringedTopos X)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (degreeRingedToposHom X n)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (degreeRingedToposHom X n)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_degreeRingedToposHom
 
 /-- **The strict comparison restricts degreewise on derived pullbacks**:
 `Le^* ⋙ Ld_n^* ≅ D(g_n^{-1}) ⋙ L realize_n^*`, from `strictDegreeTwoIso` and Stacks 0D6D. -/
@@ -250,11 +278,11 @@ def strictDegreeDerivedIso (n : SimplexCategory) :
         derivedPullback (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
           (Y := (strictSituation X).componentRingedTopos (strictStructureSheaf X) n)
           (strictComponentRingedToposHom X n) :=
-  haveI := hasLeftDerivedFunctor_pullbackOnHomotopy
+  haveI := Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposHom.comp (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
         (Y := ringedTopos X) (Z := strictRingedTopos X)
         (strictRingedToposHom X) (degreeRingedToposHom X n))
-  haveI := hasLeftDerivedFunctor_pullbackOnHomotopy
+  haveI := Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposHom.comp (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
         (Y := (strictSituation X).componentRingedTopos (strictStructureSheaf X) n)
         (Z := strictRingedTopos X)
@@ -300,16 +328,22 @@ def strictAugmentationTwoIso :
     (strictRingedToposHom X)
 
 /-- The derived pullback along the augmentation of the strict total site exists. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom :
     (pullbackOnHomotopy (strictAugmentationRingedToposHom a)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Z)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictAugmentationRingedToposHom a)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictAugmentationRingedToposHom a)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom
 
 /-- The derived pullback along the augmentation of `X` exists. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationRingedToposHom :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationRingedToposHom :
     (pullbackOnHomotopy (augmentationRingedToposHom a)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Z)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (augmentationRingedToposHom a)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (augmentationRingedToposHom a)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationRingedToposHom
 
 /-- **The components of `Lb^*K` realize to `La_n^*K`**:
 `Lb^* ⋙ D(g_n^{-1}) ⋙ L realize_n^* ≅ La_n^*` for the augmentation `b = a ∘ e⁻¹` of the strict
@@ -323,11 +357,11 @@ def strictAugmentationDegreeDerivedIso (n : SimplexCategory) :
           (strictComponentRingedToposHom X n) ≅
       derivedPullback (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
         (Y := spacesEtaleRingedTopos B S hS Z) (spacesEtaleRingedToposHom (a.app (op n))) :=
-  haveI := hasLeftDerivedFunctor_pullbackOnHomotopy
+  haveI := Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposHom.comp (X := ringedTopos X) (Y := strictRingedTopos X)
         (Z := spacesEtaleRingedTopos B S hS Z) (strictAugmentationRingedToposHom a)
         (strictRingedToposHom X))
-  haveI := hasLeftDerivedFunctor_pullbackOnHomotopy
+  haveI := Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposHom.comp (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
         (Y := ringedTopos X) (Z := spacesEtaleRingedTopos B S hS Z)
         (augmentationRingedToposHom a) (degreeRingedToposHom X n))

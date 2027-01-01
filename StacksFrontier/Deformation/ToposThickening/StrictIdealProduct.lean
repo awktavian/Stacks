@@ -109,7 +109,7 @@ two upper topoi at one section universe, which is what that definition is stated
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.SheafOfModules (imageProductSubmodule imageProductSubmodule_congr_range
   imageProductSubmodule_comp_of_epi)
 open Stacks.Sheaves.RingedToposModules (inverseImageModules fSharpCommRing
@@ -122,7 +122,7 @@ namespace Deformation.ToposThickening
 
 section Ideal
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -155,8 +155,8 @@ namespace MorphismOfThickenings
 
 section Strict
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w'}}
-  {S : RingedTopos.{v'', u'', w''}} {S' : RingedTopos.{v''', u''', w'''}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w'}}
+  {S : RingedSite.{u'', v'', w''}} {S' : RingedSite.{u''', v''', w'''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w'})]
   [S.J.HasSheafCompose (forget RingCat.{w''})] [S'.J.HasSheafCompose (forget RingCat.{w'''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -272,8 +272,8 @@ end Strict
 
 section FirstOrder
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{v'', u'', w''}} {S' : RingedTopos.{v''', u''', w'''}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{u'', v'', w''}} {S' : RingedSite.{u''', v''', w'''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{w''})] [S'.J.HasSheafCompose (forget RingCat.{w'''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

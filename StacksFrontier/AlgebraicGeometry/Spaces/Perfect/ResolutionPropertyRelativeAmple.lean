@@ -51,9 +51,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 the base with a morphism to `Y`, and a cartesian square presenting the fibre product as a
 scheme `U`, the pullback of `L` to `U` is invertible and ample. -/
 theorem isAmple_baseChangeModule_of_isRelativelyAmple {X Y : AlgebraicSpaces B S hS}
-    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.1 X.2} (hL : IsRelativelyAmple B S hS f L)
+    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.obj X.property} (hL : IsRelativelyAmple B S hS f L)
     (T U : BigFppfOver B S hS) (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (g : yoneda.obj T ⟶ Y.1) (p : yoneda.obj U ⟶ X.1) (q : U ⟶ T)
+    (g : yoneda.obj T ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj) (q : U ⟶ T)
     (hsq : IsPullback p (yoneda.map q) f.hom g) :
     ∃ hinv : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U p),
@@ -67,9 +67,9 @@ theorem isAmple_baseChangeModule_of_isRelativelyAmple {X Y : AlgebraicSpaces B S
 /-- **A scheme fibre product of a relatively ample morphism over an affine base has the
 resolution property.** -/
 theorem hasResolutionProperty_baseChange_of_isRelativelyAmple {X Y : AlgebraicSpaces B S hS}
-    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.1 X.2} (hL : IsRelativelyAmple B S hS f L)
+    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.obj X.property} (hL : IsRelativelyAmple B S hS f L)
     (T U : BigFppfOver B S hS) (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (g : yoneda.obj T ⟶ Y.1) (p : yoneda.obj U ⟶ X.1) (q : U ⟶ T)
+    (g : yoneda.obj T ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj) (q : U ⟶ T)
     (hsq : IsPullback p (yoneda.map q) f.hom g) :
     _root_.AlgebraicGeometry.HasResolutionProperty
       ((BigFppfOver.toScheme B S hS).obj U) := by
@@ -85,15 +85,15 @@ resolution property. -/
 @[stacks 0GUT "the first step of the proof: an affine surjective étale chart of the target over
 which the scheme fibre product carries an ample module and has the resolution property"]
 theorem exists_affine_etale_cover_hasResolutionProperty_of_isRelativelyAmple
-    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : IsRelativelyAmple B S hS f L) (hY : IsQuasiCompactSpace B S hS Y.1) :
-    ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.1),
+    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : IsRelativelyAmple B S hS f L) (hY : IsQuasiCompactSpace B S hS Y.obj) :
+    ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
         (MorphismProperty.inverseImage
           (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf g ∧
         IsEtale B S hS g ∧
-        ∃ (U : BigFppfOver B S hS) (q : U ⟶ V) (p : yoneda.obj U ⟶ X.1),
+        ∃ (U : BigFppfOver B S hS) (q : U ⟶ V) (p : yoneda.obj U ⟶ X.obj),
           IsPullback p (yoneda.map q) f.hom g ∧
             (∃ hinv : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
                 (baseChangeModule B S hS L U p),
@@ -102,7 +102,7 @@ theorem exists_affine_etale_cover_hasResolutionProperty_of_isRelativelyAmple
             _root_.AlgebraicGeometry.HasResolutionProperty
               ((BigFppfOver.toScheme B S hS).obj U) := by
   obtain ⟨V, g, hVaff, hVsurj, hVet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.1 Y.2).mp hY
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.obj Y.property).mp hY
   obtain ⟨U, q, p, hsq⟩ := hL.relativelyRepresentable g
   exact ⟨V, g, hVaff, hVsurj, hVet, U, q, p, hsq,
     isAmple_baseChangeModule_of_isRelativelyAmple hL V U hVaff g p q hsq,

@@ -41,11 +41,16 @@ naturality is the coherence of the derived pullback pseudofunctor, through the t
 * [Stacks Project, Tag 0DKT](https://stacks.math.columbia.edu/tag/0DKT)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -188,9 +193,9 @@ theorem RelativeDerivedHomRepresentableOfFibres.relativeDerivedHomRepresentableO
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback hsqW hfp
   have hrep : yoneda.relativelyRepresentable pW.hom :=
     (Functor.relativelyRepresentable.isStableUnderBaseChange yoneda).of_isPullback
-      (AlgebraicSpaces.isPullback_hom B S hS hsqW).flip W.2.2.rep
-  have hKW : (smallEtaleRingedSite B S hS (overBaseChange f OW).1
-      (overBaseChange f OW).2).IsPseudoCoherent
+      (AlgebraicSpaces.isPullback_hom B S hS hsqW).flip W.property.2.rep
+  have hKW : (smallEtaleRingedSite B S hS (overBaseChange f OW).obj
+      (overBaseChange f OW).property).IsPseudoCoherent
       (((smallEtaleDerivedPullbackData B S hS).pull pW).obj K) :=
     isPseudoCoherent_smallEtaleDerivedModulePullback_of_representable B S hS pW hrep K hK
   have hEW :=

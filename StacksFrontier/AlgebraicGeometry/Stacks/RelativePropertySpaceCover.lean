@@ -62,7 +62,7 @@ theorem hasRelativeProperty_of_prop_representingMap_of_localEssSurj
     (hg : ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒲.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1,
+          ∃ z : 𝒲.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val,
             𝒴.val.p.IsHomLift k φ)
     (Q : Bicategory.TwoCommSq g f) (hQ : Bicategory.IsTwoFibreProduct Q)
     (V W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -87,7 +87,7 @@ theorem hasRelativeProperty_iff_prop_representingMap_of_localEssSurj
     (hg : ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒲.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1,
+          ∃ z : 𝒲.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val,
             𝒴.val.p.IsHomLift k φ)
     (Q : Bicategory.TwoCommSq g f) (hQ : Bicategory.IsTwoFibreProduct Q)
     (V W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)

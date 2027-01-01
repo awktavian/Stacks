@@ -46,7 +46,7 @@ namespace Stacks.PurityRamification
 private theorem isCohenMacaulayLocalRing_stalk_iff {X : Scheme.{u}} [IsLocallyNoetherian X]
     (U : X.Opens) (y : U.toScheme) :
     IsCohenMacaulayLocalRing (U.toScheme.presheaf.stalk y) ↔
-      IsCohenMacaulayLocalRing (X.presheaf.stalk y.1) :=
+      IsCohenMacaulayLocalRing (X.presheaf.stalk y.val) :=
   _root_.isCohenMacaulayLocalRing_iff_of_ringEquiv (U.stalkIso y).commRingCatIsoToRingEquiv
 
 /-- **An affine Cohen–Macaulay neighbourhood.** Let `A` be a regular local ring, `f : X ⟶ Spec A`
@@ -77,10 +77,10 @@ theorem exists_isAffineOpen_isCohenMacaulay {A : Type u} [CommRing A] [IsRegular
   refine ⟨U, hU, hxU, ?_⟩
   have h := (AlgebraicGeometry.isCohenMacaulay_tfae_stalk U.toScheme).out 1 2
   refine h.mpr ⟨inferInstance, fun y => ⟨inferInstance, ?_⟩⟩
-  obtain ⟨y₀, hy₀, hy₀y⟩ := hUsub y.2
-  have hy : IsCohenMacaulayLocalRing (X.presheaf.stalk y.1) := by
+  obtain ⟨y₀, hy₀, hy₀y⟩ := hUsub y.property
+  have hy : IsCohenMacaulayLocalRing (X.presheaf.stalk y.val) := by
     have := (isCohenMacaulayLocalRing_stalk_iff U₀ y₀).mp hy₀
-    rwa [show y₀.1 = y.1 from hy₀y] at this
+    rwa [show y₀.val = y.val from hy₀y] at this
   exact (isCohenMacaulayLocalRing_stalk_iff U y).mpr hy
 
 /-- **`f` is étale at the points of dimension at most one.** If `𝒪_{X, x}` has dimension at least

@@ -163,41 +163,41 @@ public theorem isConstructibleModuleSheaf_restrictScalars_of_isFG
     {R : Type r} {S : Type s} [Ring R] [Ring S] (f : R →+* S)
     (hfg : ∀ E : ModuleCat.{max r s w} S, ModuleCat.isFG S E →
       ModuleCat.isFG R ((ModuleCat.restrictScalars.{max r s w, r, s} f).obj E))
-    [HasWeakSheafify (SmallEtale.topology B X.1 X.property) (ModuleCat.{max r s w} R)]
+    [HasWeakSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{max r s w} R)]
     [∀ (A T : B.Scheme) (g : T ⟶ A),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{max r s w} R)
-        (SmallEtale.topology B A.1 A.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B A.obj A.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{max r s w} R)]
     [∀ (A T : B.Scheme) (g : T ⟶ A),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{max r s w} S)
-        (SmallEtale.topology B A.1 A.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B A.obj A.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{max r s w} S)]
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max r s w} S))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max r s w} S))
     (hF : IsConstructibleModuleSheaf B X S F) :
     IsConstructibleModuleSheaf B X R
-      ((restrictScalarsSheafNoncomm.{w} f (SmallEtale.topology B X.1 X.property)).obj F) := by
+      ((restrictScalarsSheafNoncomm.{w} f (SmallEtale.topology B X.obj X.property)).obj F) := by
   intro U
   rcases hF U with ⟨stratification, hstratification⟩
   refine ⟨stratification, fun i => ?_⟩
-  let J := SmallEtale.topology B (stratification.piece i).1 (stratification.piece i).property
-  let V := SmallEtale.final B (stratification.piece i).1 (stratification.piece i).property
+  let J := SmallEtale.topology B (stratification.piece i).obj (stratification.piece i).property
+  let V := SmallEtale.final B (stratification.piece i).obj (stratification.piece i).property
   have : HasWeakSheafify J (ModuleCat.{max r s w} R) :=
     AlgebraicGeometry.SmallEtale.hasWeakSheafify_of_overTerminal J V
-      (SmallEtale.finalIsTerminal B (stratification.piece i).1 (stratification.piece i).property)
+      (SmallEtale.finalIsTerminal B (stratification.piece i).obj (stratification.piece i).property)
   have hᵢ := isFiniteTypeLocallyConstant_restrictScalarsSheafNoncomm f J hfg _
     (hstratification i)
   exact Stacks.ConstantSheaf.isFiniteTypeLocallyConstant_congr J R
     (sheafPullbackRestrictScalarsSheafNoncommIso f
       (AlgebraicGeometry.smallEtaleBaseChange B (stratification.inclusion i))
-      (SmallEtale.topology B X.1 X.property) J F) hᵢ
+      (SmallEtale.topology B X.obj X.property) J F) hᵢ
 
 /-- A finitely generated module over a finite ring is finitely generated over `ℤ`. -/
 theorem isFG_restrictScalars_int_of_finite (Λ : Type s) [Ring Λ] [Finite Λ]
@@ -212,28 +212,28 @@ theorem isFG_restrictScalars_int_of_finite (Λ : Type s) [Ring Λ] [Finite Λ]
 /-- **Restriction of scalars from a finite ring to `ℤ` preserves constructibility.** -/
 public theorem isConstructibleModuleSheaf_restrictScalarsInt
     (B : BigEtaleSite.{u}) (X : B.Scheme) (Λ : Type s) [Ring Λ] [Finite Λ]
-    [HasWeakSheafify (SmallEtale.topology B X.1 X.property) (ModuleCat.{max s w} ℤ)]
+    [HasWeakSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{max s w} ℤ)]
     [∀ (A T : B.Scheme) (g : T ⟶ A),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{max s w} ℤ)
-        (SmallEtale.topology B A.1 A.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B A.obj A.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{max s w} ℤ)]
     [∀ (A T : B.Scheme) (g : T ⟶ A),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{max s w} Λ)
-        (SmallEtale.topology B A.1 A.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B A.obj A.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{max s w} Λ)]
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max s w} Λ))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max s w} Λ))
     (hF : IsConstructibleModuleSheaf B X Λ F) :
     IsConstructibleModuleSheaf B X ℤ
       ((restrictScalarsSheafNoncomm.{w} (Int.castRingHom Λ)
-        (SmallEtale.topology B X.1 X.property)).obj F) :=
+        (SmallEtale.topology B X.obj X.property)).obj F) :=
   isConstructibleModuleSheaf_restrictScalars_of_isFG.{u, w, 0, s} B X (Int.castRingHom Λ)
     (isFG_restrictScalars_int_of_finite Λ) F hF
 

@@ -116,7 +116,7 @@ theorem HasConstituentsIn.of_extension (U : Submodule A M) (hU : HasConstituents
     intro s
     have hs : s ∈ WU.map q := by simp [h1]
     obtain ⟨x, hxU, rfl⟩ := hs
-    exact ⟨⟨⟨(x : M), hxU⟩, x.2⟩, rfl⟩
+    exact ⟨⟨⟨(x : M), hxU⟩, x.property⟩, rfl⟩
 
 /-- **Isomorphisms**: constituents pass along a linear equivalence. -/
 theorem HasConstituentsIn.of_linearEquiv (e : M ≃ₗ[A] N) (h : HasConstituentsIn A 𝓜 M) :

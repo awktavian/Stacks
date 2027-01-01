@@ -420,14 +420,14 @@ public theorem zGen_mul_zGen :
     zGen k d lam * zGen k d lam = binaryForm k d lam (branchForm k d lam) := by
   rw [← sq, zGen_sq_eq_prod, branchForm, map_prod]
   refine Finset.prod_congr rfl fun i _ => ?_
-  simp [binaryForm, Algebra.algebraMap_eq_smul_one, smul_mul_assoc]
+  simp [binaryForm, Algebra.algebraMap_eq_smul_one]
 
 /-- **The inverse of the splitting**, `p + q ω ↦ p + q Z`. -/
 public def unsplit : Splitting k d lam →+* ring k d lam where
   toFun x := binaryForm k d lam x.re + binaryForm k d lam x.im * zGen k d lam
   map_one' := by simp [QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
   map_mul' x y := by
-    simp only [QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul, map_add, map_mul, map_zero,
+    simp only [QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul, map_add, map_mul,
       zero_mul, add_zero]
     linear_combination (binaryForm k d lam x.im * binaryForm k d lam y.im) *
       (zGen_mul_zGen k d lam).symm
@@ -480,7 +480,7 @@ public theorem mul_mem_zCoeffSubmodule {N M : ℕ} {p q : MvPolynomial (Fin 2) k
     p * q ∈ zCoeffSubmodule k d (N + M) := by
   unfold zCoeffSubmodule at hq ⊢
   split_ifs at hq with hM
-  · rw [if_pos (by omega)]
+  · rw [ite_eq_left (by omega)]
     rw [mem_homogeneousSubmodule] at hp hq ⊢
     have := hp.mul hq
     rwa [show N + (M - d) = N + M - d by omega] at this
@@ -532,7 +532,7 @@ public theorem IsSplitHomogeneous.smul {N : ℕ} (c : k) {x : Splitting k d lam}
   · simpa using Submodule.smul_mem _ c hx.2
 
 public theorem isSplitHomogeneous_zero (N : ℕ) : IsSplitHomogeneous k d lam N 0 :=
-  ⟨by simpa using Submodule.zero_mem _, by simpa using Submodule.zero_mem _⟩
+  ⟨by simp, by simp⟩
 
 public theorem isSplitHomogeneous_one : IsSplitHomogeneous k d lam 0 1 := by
   refine ⟨?_, ?_⟩
@@ -546,14 +546,14 @@ public theorem isSplitHomogeneous_splitVar (i : Vars) :
   cases i with
   | u => exact ⟨by simpa [splitVar, mem_homogeneousSubmodule, weight,
             QuadraticAlgebra.algebraMap_re] using isHomogeneous_X k (0 : Fin 2),
-          by simpa [splitVar, QuadraticAlgebra.algebraMap_im] using Submodule.zero_mem _⟩
+          by simp [splitVar, QuadraticAlgebra.algebraMap_im]⟩
   | v => exact ⟨by simpa [splitVar, mem_homogeneousSubmodule, weight,
             QuadraticAlgebra.algebraMap_re] using isHomogeneous_X k (1 : Fin 2),
-          by simpa [splitVar, QuadraticAlgebra.algebraMap_im] using Submodule.zero_mem _⟩
+          by simp [splitVar, QuadraticAlgebra.algebraMap_im]⟩
   | z =>
-      refine ⟨by simpa [splitVar, QuadraticAlgebra.re_omega] using Submodule.zero_mem _, ?_⟩
+      refine ⟨by simp [splitVar, QuadraticAlgebra.re_omega], ?_⟩
       simp only [splitVar, QuadraticAlgebra.im_omega, zCoeffSubmodule, weight, le_refl,
-        if_true, Nat.sub_self, mem_homogeneousSubmodule]
+        ite_true, Nat.sub_self, mem_homogeneousSubmodule]
       exact isHomogeneous_one (Fin 2) k
 
 /-- **The splitting respects degrees.** -/
@@ -605,9 +605,9 @@ public theorem eq_zero_of_mul_X_pow_eq {D K M : ℕ} {i j : Fin 2} (hij : i ≠ 
   classical
   by_contra hne
   obtain ⟨s, hs⟩ := MvPolynomial.ne_zero_iff.mp hne
-  have h1 : coeff (s + Finsupp.single i M) (q * X i ^ M) = coeff s q := by
+  have h1 : (q * X i ^ M).coeff (s + Finsupp.single i M) = q.coeff s := by
     rw [X_pow_eq_monomial, coeff_mul_monomial, mul_one]
-  have h2 : coeff (s + Finsupp.single i M) (q' * X j ^ K) ≠ 0 := by
+  have h2 : (q' * X j ^ K).coeff (s + Finsupp.single i M) ≠ 0 := by
     rw [← h, h1]
     exact hs
   rw [X_pow_eq_monomial, coeff_mul_monomial'] at h2
@@ -664,11 +664,11 @@ public theorem exists_twoChart_fraction {n : ℤ} (hn : n < d)
       (split k d lam a).re * X 0 ^ M = (split k d lam b).re * X 1 ^ N ∧
       (∀ (y : AlgebraicGeometry.Proj (grading k d lam))
         (hy : vGen k d lam ∉ y.asHomogeneousIdeal),
-        t.1 ⟨y, trivial⟩ = LocalizedModule.mk a
+        t.val ⟨y, trivial⟩ = LocalizedModule.mk a
           ⟨vGen k d lam ^ N, y.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy N⟩) ∧
       (∀ (y : AlgebraicGeometry.Proj (grading k d lam))
         (hy : uGen k d lam ∉ y.asHomogeneousIdeal),
-        t.1 ⟨y, trivial⟩ = LocalizedModule.mk b
+        t.val ⟨y, trivial⟩ = LocalizedModule.mk b
           ⟨uGen k d lam ^ M, y.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy M⟩) := by
   obtain ⟨N, m, a, hm, ha, hva⟩ :=
     Stacks.ProjMorphismRatios.exists_eq_mk_of_mem_degreeOne (vGen_mem k d lam) t
@@ -685,8 +685,7 @@ public theorem exists_twoChart_fraction {n : ℤ} (hn : n < d)
   have hre := congrArg QuadraticAlgebra.re hsplit
   simp only [QuadraticAlgebra.im_mul, QuadraticAlgebra.re_mul, QuadraticAlgebra.im_sub,
     QuadraticAlgebra.re_sub, QuadraticAlgebra.algebraMap_re, QuadraticAlgebra.algebraMap_im,
-    QuadraticAlgebra.im_zero, QuadraticAlgebra.re_zero, mul_zero, zero_mul, add_zero,
-    sub_zero, zero_add] at him hre
+    QuadraticAlgebra.im_zero, QuadraticAlgebra.re_zero, mul_zero, zero_mul, add_zero] at him hre
   have him' := sub_eq_zero.mp ((mul_eq_zero.mp him).resolve_left hne)
   have hre' := sub_eq_zero.mp ((mul_eq_zero.mp hre).resolve_left hne)
   have hoa : (split k d lam a).im = 0 :=
@@ -709,7 +708,7 @@ public theorem exists_eq_mk_split_im_eq_zero {n : ℤ} (hn : n < d)
       (split k d lam a).im = 0 ∧
       ∀ (y : AlgebraicGeometry.Proj (grading k d lam))
         (hy : vGen k d lam ∉ y.asHomogeneousIdeal),
-        t.1 ⟨y, trivial⟩ = LocalizedModule.mk a
+        t.val ⟨y, trivial⟩ = LocalizedModule.mk a
           ⟨vGen k d lam ^ N, y.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy N⟩ := by
   obtain ⟨N, -, m, -, a, -, hm, -, ha, -, hoa, -, -, hva, -⟩ :=
     exists_twoChart_fraction k d lam hn t
@@ -748,27 +747,28 @@ binary form `p` of degree `n` to the global section `p / 1` of `𝒪_{X_d}(n)` i
 public theorem bijective_degreeSection_binaryForm (hd : 0 < d) {n : ℕ} (hn : n < d) :
     Function.Bijective fun p : homogeneousSubmodule (Fin 2) k n =>
       AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (grading k d lam) n
-        ⟨binaryForm k d lam p, binaryForm_mem k d lam ((mem_homogeneousSubmodule _ _).mp p.2)⟩ := by
+        ⟨binaryForm k d lam p,
+            binaryForm_mem k d lam ((mem_homogeneousSubmodule _ _).mp p.property)⟩ := by
   have hval : ∀ (p : homogeneousSubmodule (Fin 2) k n)
       (y : AlgebraicGeometry.Proj (grading k d lam)),
       (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (grading k d lam) n
         ⟨binaryForm k d lam p, binaryForm_mem k d lam
-          ((mem_homogeneousSubmodule _ _).mp p.2)⟩).1 ⟨y, trivial⟩ =
+          ((mem_homogeneousSubmodule _ _).mp p.property)⟩).val ⟨y, trivial⟩ =
         LocalizedModule.mk (binaryForm k d lam p) 1 := fun _ _ => rfl
   refine ⟨fun p p' hpp' => ?_, fun s => ?_⟩
   · -- injectivity: the difference is killed by a power of `V`
     have hδ : binaryForm k d lam p - binaryForm k d lam p' ∈ grading k d lam n :=
-      sub_mem (binaryForm_mem k d lam ((mem_homogeneousSubmodule _ _).mp p.2))
-        (binaryForm_mem k d lam ((mem_homogeneousSubmodule _ _).mp p'.2))
+      sub_mem (binaryForm_mem k d lam ((mem_homogeneousSubmodule _ _).mp p.property))
+        (binaryForm_mem k d lam ((mem_homogeneousSubmodule _ _).mp p'.property))
     obtain ⟨K, hK⟩ := ProjectiveSpectrum.exists_pow_mul_eq_zero_of_forall_mem_basicOpen
       one_pos (vGen_mem k d lam) hδ fun y hy => by
         have h : (LocalizedModule.mk (binaryForm k d lam p) 1 :
             LocalizedModule y.asHomogeneousIdeal.toIdeal.primeCompl (ring k d lam)) =
             LocalizedModule.mk (binaryForm k d lam p') 1 :=
-          (hval p y).symm.trans ((congrArg (fun z => z.1 ⟨y, trivial⟩) hpp').trans (hval p' y))
+          (hval p y).symm.trans ((congrArg (fun z => z.val ⟨y, trivial⟩) hpp').trans (hval p' y))
         rw [LocalizedModule.mk_eq] at h
         obtain ⟨c, hc⟩ := h
-        refine ⟨c, c.2, ?_⟩
+        refine ⟨c, c.property, ?_⟩
         simp only [one_smul, Submonoid.smul_def, smul_eq_mul] at hc
         rw [mul_sub, hc, sub_self]
     have h := congrArg (fun z => (split k d lam z).re) hK
@@ -787,8 +787,8 @@ public theorem bijective_degreeSection_binaryForm (hd : 0 < d) {n : ℕ} (hn : n
     have ha' := hbin a hoa
     have hb' := hbin b hob
     have hX : ¬ (X 1 : MvPolynomial (Fin 2) k) ∣ X 0 ^ M := fun h =>
-      absurd (X_dvd_X.mp (X_prime.dvd_of_dvd_pow h)) (by decide)
-    obtain ⟨p, hp⟩ := (X_prime.pow_dvd_of_dvd_mul_right N hX
+      absurd (X_dvd_X.mp (prime_X.dvd_of_dvd_pow h)) (by decide)
+    obtain ⟨p, hp⟩ := (prime_X.pow_dvd_of_dvd_mul_right N hX
       ⟨_, hrel.trans (mul_comm _ _)⟩ : (X 1 : MvPolynomial (Fin 2) k) ^ N ∣
         (split k d lam a).re)
     have hmN : m = N + n := by omega
@@ -796,13 +796,13 @@ public theorem bijective_degreeSection_binaryForm (hd : 0 < d) {n : ℕ} (hn : n
       intro s hs
       have hra := (isSplitHomogeneous_split k d lam ha).1
       rw [mem_homogeneousSubmodule, hp] at hra
-      have hc : coeff (s + Finsupp.single 1 N) (X 1 ^ N * p) ≠ 0 := by
+      have hc : (X 1 ^ N * p).coeff (s + Finsupp.single 1 N) ≠ 0 := by
         rw [X_pow_eq_monomial, mul_comm, coeff_mul_monomial, mul_one]; exact hs
       have hws : ∀ s : Fin 2 →₀ ℕ, Finsupp.weight 1 s = s 0 + s 1 := fun s => by
         simp [Finsupp.weight_apply, Finsupp.sum_fintype, Fin.sum_univ_two]
       have := hra hc
       rw [hws] at this ⊢
-      simp [Finsupp.single_apply] at this
+      simp at this
       omega
     have hrb : (split k d lam b).re = p * X 0 ^ M := by
       apply mul_right_cancel₀ (pow_ne_zero N (X_ne_zero (1 : Fin 2)) :
@@ -812,23 +812,23 @@ public theorem bijective_degreeSection_binaryForm (hd : 0 < d) {n : ℕ} (hn : n
     refine ⟨⟨p, (mem_homogeneousSubmodule _ _).mpr hpn⟩, ?_⟩
     apply Subtype.ext
     funext y
-    have hy : y.1 ∈ Proj.basicOpen (grading k d lam) (uGen k d lam) ⊔
+    have hy : y.val ∈ Proj.basicOpen (grading k d lam) (uGen k d lam) ⊔
         Proj.basicOpen (grading k d lam) (vGen k d lam) := by
       rw [sup_basicOpen_eq_top k d lam hd]; trivial
-    haveI := y.1.isPrime
+    have := y.val.isPrime
     rcases hy with hy | hy
-    · have h1 := hub y.1 hy
+    · have h1 := hub y.val hy
       have h2 : (LocalizedModule.mk b ⟨uGen k d lam ^ M,
-          y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy M⟩ :
-            LocalizedModule y.1.asHomogeneousIdeal.toIdeal.primeCompl (ring k d lam)) =
+          y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy M⟩ :
+            LocalizedModule y.val.asHomogeneousIdeal.toIdeal.primeCompl (ring k d lam)) =
           LocalizedModule.mk (binaryForm k d lam p) 1 := by
         rw [hb', hrb, map_mul, map_pow, binaryForm, aeval_X]
         exact mk_mul_pow_eq_mk_one hy _ _
       exact h2.symm.trans h1.symm
-    · have h1 := hva y.1 hy
+    · have h1 := hva y.val hy
       have h2 : (LocalizedModule.mk a ⟨vGen k d lam ^ N,
-          y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy N⟩ :
-            LocalizedModule y.1.asHomogeneousIdeal.toIdeal.primeCompl (ring k d lam)) =
+          y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy N⟩ :
+            LocalizedModule y.val.asHomogeneousIdeal.toIdeal.primeCompl (ring k d lam)) =
           LocalizedModule.mk (binaryForm k d lam p) 1 := by
         rw [ha', hp, map_mul, map_pow, binaryForm, aeval_X, mul_comm]
         exact mk_mul_pow_eq_mk_one hy _ _
@@ -861,7 +861,7 @@ public def tangentEval (hd : 0 < d) : Splitting k d lam →+* DualNumber k where
     · simp [QuadraticAlgebra.re_mul, eval_branchForm k d lam hd]
     · simp [QuadraticAlgebra.im_mul]
   map_zero' := by ext <;> simp
-  map_add' x y := by ext <;> simp <;> ring
+  map_add' x y := by ext <;> simp
 
 /-- **The vertical tangent vector at the branch point**, `A_d → k[ε]`, `U ↦ λ₁, V ↦ 1, Z ↦ ε`. -/
 public def tangent (hd : 0 < d) : ring k d lam →+* DualNumber k :=
@@ -992,7 +992,7 @@ public theorem isUnit_awayHom (hd : 0 < d) (ρ : ring k d lam →+* DualNumber k
   obtain ⟨z, rfl⟩ := HomogeneousLocalization.mk_surjective y
   have hy' := (AlgebraicGeometry.ProjectiveSpectrum.Proj.mk_mem_toSpec_base_apply _ _ z).not.mp hy
   rw [awayHom_mk']
-  exact isUnit_apply_of_notMem_branchPoint k d lam hd hρ z.num.2 hy'
+  exact isUnit_apply_of_notMem_branchPoint k d lam hd hρ z.num.property hy'
 
 open HomogeneousLocalization in
 /-- **The local homomorphism out of the homogeneous localization at the branch point** induced by
@@ -1021,7 +1021,7 @@ public def localHom (hd : 0 < d) (ρ : ring k d lam →+* DualNumber k)
   IsLocalization.lift (M := ((AlgebraicGeometry.ProjectiveSpectrum.Proj.toSpec (grading k d lam)
       (vGen k d lam)).base ⟨branchPoint k d lam hd,
         vGen_notMem_branchPoint k d lam hd⟩).asIdeal.primeCompl)
-    (g := awayHom k d lam ρ hρV) fun y => isUnit_awayHom k d lam hd ρ hρV hρ y.1 y.2
+    (g := awayHom k d lam ρ hρV) fun y => isUnit_awayHom k d lam hd ρ hρV hρ y.val y.property
 
 open HomogeneousLocalization in
 public theorem localHom_mapId (hd : 0 < d) (ρ : ring k d lam →+* DualNumber k)
@@ -1030,16 +1030,16 @@ public theorem localHom_mapId (hd : 0 < d) (ρ : ring k d lam →+* DualNumber k
     localHom k d lam hd ρ hρV hρ (HomogeneousLocalization.mapId (grading k d lam)
       (Submonoid.powers_le.mpr (vGen_mem_primeCompl k d lam hd)) w) =
       awayHom k d lam ρ hρV w := by
-  haveI : ((AlgebraicGeometry.ProjectiveSpectrum.Proj.toSpec (grading k d lam)
+  have : ((AlgebraicGeometry.ProjectiveSpectrum.Proj.toSpec (grading k d lam)
       (vGen k d lam)).base ⟨branchPoint k d lam hd,
         vGen_notMem_branchPoint k d lam hd⟩).asIdeal.IsPrime :=
     ((AlgebraicGeometry.ProjectiveSpectrum.Proj.toSpec (grading k d lam)
       (vGen k d lam)).base ⟨branchPoint k d lam hd, vGen_notMem_branchPoint k d lam hd⟩).isPrime
-  letI _inst : Algebra (Away (grading k d lam) (vGen k d lam))
+  let _inst : Algebra (Away (grading k d lam) (vGen k d lam))
       (AtPrime (grading k d lam) (branchPoint k d lam hd).asHomogeneousIdeal.toIdeal) :=
     (HomogeneousLocalization.mapId (grading k d lam)
       (Submonoid.powers_le.mpr (vGen_mem_primeCompl k d lam hd))).toAlgebra
-  haveI _hloc : @IsLocalization (Away (grading k d lam) (vGen k d lam)) _
+  have _hloc : @IsLocalization (Away (grading k d lam) (vGen k d lam)) _
       ((AlgebraicGeometry.ProjectiveSpectrum.Proj.toSpec (grading k d lam)
         (vGen k d lam)).base ⟨branchPoint k d lam hd,
           vGen_notMem_branchPoint k d lam hd⟩).asIdeal.primeCompl
@@ -1057,8 +1057,8 @@ public theorem localHom_mk_mul (hd : 0 < d) (ρ : ring k d lam →+* DualNumber 
     (z : NumDenSameDeg (grading k d lam)
       (branchPoint k d lam hd).asHomogeneousIdeal.toIdeal.primeCompl) :
     localHom k d lam hd ρ hρV hρ (HomogeneousLocalization.mk z) * ρ z.den = ρ z.num := by
-  have hc : (z.num : ring k d lam) ∈ grading k d lam (z.deg • 1) := by simpa using z.num.2
-  have he : (z.den : ring k d lam) ∈ grading k d lam (z.deg • 1) := by simpa using z.den.2
+  have hc : (z.num : ring k d lam) ∈ grading k d lam (z.deg • 1) := by simp
+  have he : (z.den : ring k d lam) ∈ grading k d lam (z.deg • 1) := by simp
   have hP := vGen_mem_primeCompl k d lam hd
   have key : HomogeneousLocalization.mk z * HomogeneousLocalization.mapId (grading k d lam)
       (Submonoid.powers_le.mpr hP)
@@ -1084,11 +1084,11 @@ public theorem isLocalHom_localHom (hd : 0 < d) (ρ : ring k d lam →+* DualNum
   obtain ⟨z, rfl⟩ := HomogeneousLocalization.mk_surjective r
   have hc : IsUnit (ρ z.num) := by
     rw [← localHom_mk_mul k d lam hd ρ hρV hρ z]
-    exact hr.mul (isUnit_apply_of_notMem_branchPoint k d lam hd hρ z.den.2 z.den_mem)
+    exact hr.mul (isUnit_apply_of_notMem_branchPoint k d lam hd hρ z.den.property z.den_mem)
   rw [TrivSqZeroExt.isUnit_iff_isUnit_fst, hρ, isUnit_iff_ne_zero] at hc
   have hcP : (z.num : ring k d lam) ∈
       (branchPoint k d lam hd).asHomogeneousIdeal.toIdeal.primeCompl :=
-    (notMem_branchPoint_iff k d lam hd z.num.2).mpr hc
+    (notMem_branchPoint_iff k d lam hd z.num.property).mpr hc
   refine ⟨⟨HomogeneousLocalization.mk z,
     HomogeneousLocalization.mk ⟨z.deg, z.den, z.num, hcP⟩, ?_, ?_⟩, rfl⟩
   all_goals
@@ -1123,8 +1123,8 @@ public theorem stalkHom_stalkIso'_symm (hd : 0 < d) (ρ : ring k d lam →+* Dua
 public instance isLocalHom_stalkHom (hd : 0 < d) (ρ : ring k d lam →+* DualNumber k)
     (hρV : ρ (vGen k d lam) = 1) (hρ : ∀ a, (ρ a).fst = branchEval k d lam hd a) :
     IsLocalHom (stalkHom k d lam hd ρ hρV hρ).hom := by
-  haveI := isLocalHom_localHom k d lam hd ρ hρV hρ
-  haveI := isLocalHom_of_iso (AlgebraicGeometry.Proj.stalkIso (grading k d lam)
+  have := isLocalHom_localHom k d lam hd ρ hρV hρ
+  have := isLocalHom_of_iso (AlgebraicGeometry.Proj.stalkIso (grading k d lam)
     (branchPoint k d lam hd))
   exact CommRingCat.isLocalHom_comp _ _
 
@@ -1166,8 +1166,8 @@ public theorem localHom_eq_of_smul_eq (hd : 0 < d) {n : ℤ} (hn : n < d)
       Stacks.Ample.nonvanishingLocus (Stacks.ProjTwistSection.twistingModule (grading k d lam) n) t)
     (r : HomogeneousLocalization.AtPrime (grading k d lam)
       (branchPoint k d lam hd).asHomogeneousIdeal.toIdeal)
-    (hr : r.val • t.1 ⟨branchPoint k d lam hd, trivial⟩ =
-      s.1 ⟨branchPoint k d lam hd, trivial⟩) :
+    (hr : r.val • t.val ⟨branchPoint k d lam hd, trivial⟩ =
+      s.val ⟨branchPoint k d lam hd, trivial⟩) :
     localHom k d lam hd (tangent k d lam hd) (tangent_vGen k d lam hd) (tangent_fst k d lam hd) r =
       localHom k d lam hd (tangentZero k d lam hd) (tangentZero_vGen k d lam hd)
         (tangentZero_fst k d lam hd) r := by
@@ -1188,14 +1188,14 @@ public theorem localHom_eq_of_smul_eq (hd : 0 < d) {n : ℤ} (hn : n < d)
   have hδmem : δ ∈ grading k d lam (Ns + z.deg + mt) := by
     have hV : ∀ N : ℕ, vGen k d lam ^ N ∈ grading k d lam N := fun N => by
       simpa using SetLike.pow_mem_graded N (vGen_mem k d lam)
-    refine sub_mem (SetLike.mul_mem_graded (SetLike.mul_mem_graded (hV Ns) z.num.2) hat) ?_
+    refine sub_mem (SetLike.mul_mem_graded (SetLike.mul_mem_graded (hV Ns) z.num.property) hat) ?_
     rw [show Ns + z.deg + mt = z.deg + Nt + ms by omega]
-    exact SetLike.mul_mem_graded (SetLike.mul_mem_graded z.den.2 (hV Nt)) has
+    exact SetLike.mul_mem_graded (SetLike.mul_mem_graded z.den.property (hV Nt)) has
   have huδ : (u : ring k d lam) * δ = 0 := by
     rw [hδ]
     linear_combination hu
   obtain ⟨j, hj, hjδ⟩ := HomogeneousIdeal.exists_decompose_notMem_mul_eq_zero
-    (branchPoint k d lam hd).asHomogeneousIdeal hδmem u.2 huδ
+    (branchPoint k d lam hd).asHomogeneousIdeal hδmem u.property huδ
   have key : ∀ (ρ : ring k d lam →+* DualNumber k) (hρV : ρ (vGen k d lam) = 1)
       (hρ : ∀ a, (ρ a).fst = branchEval k d lam hd a)
       (_hρ0 : ∀ a, (split k d lam a).im = 0 → ρ a = TrivSqZeroExt.inl (branchEval k d lam hd a)),
@@ -1204,7 +1204,7 @@ public theorem localHom_eq_of_smul_eq (hd : 0 < d) {n : ℤ} (hn : n < d)
         TrivSqZeroExt.inl (branchEval k d lam hd aS) := by
     intro ρ hρV hρ hρ0
     have huj := isUnit_apply_of_notMem_branchPoint k d lam hd hρ
-      (DirectSum.decompose (grading k d lam) (u : ring k d lam) j).2 hj
+      (DirectSum.decompose (grading k d lam) (u : ring k d lam) j).property hj
     have hρδ : ρ δ = 0 := by
       have := congrArg ρ hjδ
       rw [map_mul, map_zero] at this
@@ -1213,7 +1213,7 @@ public theorem localHom_eq_of_smul_eq (hd : 0 < d) {n : ℤ} (hn : n < d)
       rw [hδ] at hρδ
       simp only [map_sub, map_mul, map_pow, hρV, one_pow, one_mul, mul_one] at hρδ
       linear_combination hρδ
-    have he := isUnit_apply_of_notMem_branchPoint k d lam hd hρ z.den.2 z.den_mem
+    have he := isUnit_apply_of_notMem_branchPoint k d lam hd hρ z.den.property z.den_mem
     have hmul := localHom_mk_mul k d lam hd ρ hρV hρ z
     rw [hρ0 _ hot, hρ0 _ hos] at hre
     apply he.mul_left_cancel
@@ -1251,7 +1251,7 @@ public theorem le_of_isRelativelyVeryAmple (hd : 0 < d) {S : Scheme.{u}} [IsAffi
     (d : ℤ) ≤ n := by
   by_contra hn
   push Not at hn
-  haveI := isInvertible_twistingSheaf k d lam hd n
+  have := isInvertible_twistingSheaf k d lam hd n
   obtain ⟨E, hE, α, hα, -, ⟨e⟩⟩ :=
     Stacks.VeryAmpleAffineBase.exists_immersion_proj_of_isRelativelyVeryAmple
       (isAffineOpen_top S) f _ h

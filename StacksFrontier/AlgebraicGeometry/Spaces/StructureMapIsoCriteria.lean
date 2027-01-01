@@ -102,7 +102,7 @@ theorem isIso_fSharp_of_isIso_pushforwardAlgebraMap_overHomToId {T Y : Algebraic
     (q : Y ⟶ T) [IsIso (pushforwardAlgebraMap B S hS (overHomToId B S hS q))] :
     IsIso (smallEtaleRingedToposHom B S hS q).fSharp := by
   let e := asIso (pushforwardAlgebraMap B S hS (overHomToId B S hS q))
-  have hbij : ∀ U : (SmallEtale B S hS T.1)ᵒᵖ,
+  have hbij : ∀ U : (SmallEtale B S hS T.obj)ᵒᵖ,
       Function.Bijective ((smallEtaleRingedToposHom B S hS q).fSharp.hom.app U) := by
     intro U
     have hb : Function.Bijective (e.hom.right.hom.app U) :=

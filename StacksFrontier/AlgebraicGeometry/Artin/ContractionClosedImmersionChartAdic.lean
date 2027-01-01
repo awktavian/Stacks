@@ -118,13 +118,13 @@ theorem exists_stage_factor (n : ℕ) {V : BigFppfOver B S hS} (v : V ⟶ affine
           (adicCompletionPowStageIdeal I hI n) = v ∧
         ∀ a : A, ((BigFppfOver.toScheme B S hS).map v').appTop
           ((Scheme.ΓSpecIso
-              (CommRingCat.of (AdicCompletion I A ⧸ (adicCompletionPowStageIdeal I hI n).1))).inv
-            (Ideal.Quotient.mk (adicCompletionPowStageIdeal I hI n).1
+              (CommRingCat.of (AdicCompletion I A ⧸ (adicCompletionPowStageIdeal I hI n).val))).inv
+            (Ideal.Quotient.mk (adicCompletionPowStageIdeal I hI n).val
               (algebraMap A (AdicCompletion I A) a))) =
           chartRing v a := by
   let J := adicCompletionPowStageIdeal I hI n
-  let q : A →+* AdicCompletion I A ⧸ J.1 :=
-    (Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A))
+  let q : A →+* AdicCompletion I A ⧸ J.val :=
+    (Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A))
   have hq : Function.Surjective q := by
     intro y
     obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective y
@@ -134,7 +134,8 @@ theorem exists_stage_factor (n : ℕ) {V : BigFppfOver B S hS} (v : V ⟶ affine
     hv a (mem_pow_of_algebraMap_mem_map_pow I (n + 1) (Ideal.Quotient.eq_zero_iff_mem.1 ha))
   let ψ := q.liftOfSurjective hq ⟨chartRing v, hker⟩
   have hψ : ψ.comp q = chartRing v := q.liftOfSurjective_comp hq ⟨chartRing v, hker⟩
-  let g : (BigFppfOver.toScheme B S hS).obj V ⟶ Spec (CommRingCat.of (AdicCompletion I A ⧸ J.1)) :=
+  let g : (BigFppfOver.toScheme B S hS).obj V ⟶ Spec (CommRingCat.of
+      (AdicCompletion I A ⧸ J.val)) :=
     ((BigFppfOver.toScheme B S hS).obj V).toSpecΓ ≫ Spec.map (CommRingCat.ofHom ψ)
   have hg : g ≫ Spec.map (CommRingCat.ofHom q) = (BigFppfOver.toScheme B S hS).map v := by
     rw [Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hψ]
@@ -154,7 +155,7 @@ theorem exists_stage_factor (n : ℕ) {V : BigFppfOver B S hS} (v : V ⟶ affine
     apply ObjectProperty.hom_ext
     exact hg
   · have key : (Spec.map (CommRingCat.ofHom q)).appTop ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a)
-        = (Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ J.1))).inv (q a) :=
+        = (Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ J.val))).inv (q a) :=
       (congrArg (fun φ => φ.hom a) (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom q))).symm
     have e : chartRing v a = ((BigFppfOver.toScheme B S hS).map v').appTop
         ((Spec.map (CommRingCat.ofHom q)).appTop ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a)) := by

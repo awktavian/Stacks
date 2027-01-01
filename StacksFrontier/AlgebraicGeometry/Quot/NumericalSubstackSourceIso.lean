@@ -39,6 +39,15 @@ morphism `X ⟶ B` with the base change `X_i ×_{Spec Λ_i} Spec Λ` of its Noet
 * [Stacks Project, Tag 0DNC](https://stacks.math.columbia.edu/tag/0DNC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -71,7 +80,6 @@ theorem IsOpenAndClosedCondition.of_sourceIso {Q : CoherentObject D → Prop}
 
 end CoherentSituation
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -82,31 +90,31 @@ open CoherentSituation
 variable {D : CoherentSituation B S hS} {X' : AlgebraicSpaces B S hS} {f' : X' ⟶ D.Y}
   (hf' : IsFinitePresentation B S hS f'.hom) (e : X' ≅ D.X) (he : e.hom ≫ D.f = f')
   (hs : IsSeparated B S hS D.f.hom) (hs' : IsSeparated B S hS f'.hom)
-  {r : ℕ} (E : Fin r → @DerivedCategory (Modules.{u, u} B S hS D.X.1 D.X.2) _ _
+  {r : ℕ} (E : Fin r → @DerivedCategory (Modules.{u, u} B S hS D.X.obj D.X.property) _ _
     (HasDerivedCategory.standard _))
-  (hE : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-    (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect (E j))
+  (hE : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+    (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect (E j))
   (P : (Fin r → ℤ) → ℤ)
 
 /-- The perfect objects `Le^*E_j` on `X'`. -/
 abbrev sourceIsoObjects :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
-    Fin r → @DerivedCategory (Modules.{u, u} B S hS X'.1 X'.2) _ _
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
+    Fin r → @DerivedCategory (Modules.{u, u} B S hS X'.obj X'.property) _ _
       (HasDerivedCategory.standard _) :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
   fun j => (smallEtaleDerivedModulePullback B S hS e.hom).obj (E j)
 
 omit hf' he in
 include hE in
 /-- The objects `Le^*E_j` are perfect (Stacks 08H6). -/
 theorem isPerfect_sourceIsoObjects (j : Fin r) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
-    (smallEtaleRingedSite B S hS X'.1 X'.2).IsPerfect (sourceIsoObjects e E j) :=
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
+    (smallEtaleRingedSite B S hS X'.obj X'.property).IsPerfect (sourceIsoObjects e E j) :=
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
   isPerfect_smallEtaleDerivedModulePullback _ _ (hE j)
 
 /-- **The objects `(E^{⊗ n})_T ⊗^𝐋 𝓕` along the comparison `e_T`**: the object on `X'_T` for the
@@ -114,23 +122,27 @@ perfect objects `Le^*E_j` is the derived pullback along `e_T` of the object on `
 transported object and the perfect objects `E_j`. -/
 def numericalTensorSourceIsoIso (A : CoherentObject (isoSituation D f' hf'))
     (n : Fin r → ℤ) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
     letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS (baseChangeSpace f' A.T).1 (baseChangeSpace f' A.T).2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).1 (testSpace A).2)
+      (Modules.{u, u} B S hS (baseChangeSpace f' A.T).obj (baseChangeSpace f' A.T).property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).obj
+        (D.space A.T).property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).obj
+        (testSpace A).property)
     (ofDerivedTensorPowerProducts (D := isoSituation D f' hf') hs' (sourceIsoObjects e E)
         (isPerfect_sourceIsoObjects e E hE) P).numericalTensor A n ≅
       (smallEtaleDerivedModulePullback B S hS (isoSpaceIso e he A.T).hom).obj
         ((ofDerivedTensorPowerProducts hs E hE P).numericalTensor
           (isoObject hf' e he (modulePullbackStabilityOfFinitePresentation B S hS) A) n) :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
   letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS (baseChangeSpace f' A.T).1 (baseChangeSpace f' A.T).2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).1 (testSpace A).2)
+      (Modules.{u, u} B S hS (baseChangeSpace f' A.T).obj (baseChangeSpace f' A.T).property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).obj
+      (D.space A.T).property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).obj
+      (testSpace A).property)
   let ι := isoSpaceIso e he A.T
   let eE : (smallEtaleDerivedModulePullback B S hS (baseChangeProjection f' A.T)).obj
         (derivedTensorPowerProduct B S hS _ _ (sourceIsoObjects e E) n) ≅
@@ -152,30 +164,34 @@ def numericalTensorSourceIsoIso (A : CoherentObject (isoSituation D f' hf'))
 perfect objects `Le^*E_j` is isomorphic to the object `K_n` of `(T, (e_T⁻¹)^*𝓕)` for the `E_j`. -/
 def numericalDirectImageSourceIsoIso (A : CoherentObject (isoSituation D f' hf'))
     (n : Fin r → ℤ) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
     letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS (baseChangeSpace f' A.T).1 (baseChangeSpace f' A.T).2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).1 (testSpace A).2)
+      (Modules.{u, u} B S hS (baseChangeSpace f' A.T).obj (baseChangeSpace f' A.T).property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).obj
+        (D.space A.T).property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).obj
+        (testSpace A).property)
     (ofDerivedTensorPowerProducts (D := isoSituation D f' hf') hs' (sourceIsoObjects e E)
         (isPerfect_sourceIsoObjects e E hE) P).numericalDirectImage A n ≅
       (ofDerivedTensorPowerProducts hs E hE P).numericalDirectImage
         (isoObject hf' e he (modulePullbackStabilityOfFinitePresentation B S hS) A) n :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
   letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS (baseChangeSpace f' A.T).1 (baseChangeSpace f' A.T).2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).1 (testSpace A).2)
+      (Modules.{u, u} B S hS (baseChangeSpace f' A.T).obj (baseChangeSpace f' A.T).property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).obj
+      (D.space A.T).property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).obj
+      (testSpace A).property)
   (Stacks.DerivedFunctor.totalRightDerived
       (modulePushforward B S hS ((isoSituation D f' hf').projection A.T))).mapIso
       (numericalTensorSourceIsoIso hf' e he hs hs' E hE P A n) ≪≫
     (eqToIso (congrArg (fun k => (Stacks.DerivedFunctor.totalRightDerived
       (modulePushforward B S hS k) : DerivedCategory (Modules.{u, u} B S hS
-        (baseChangeSpace f' A.T).1 (baseChangeSpace f' A.T).2) ⥤
-          DerivedCategory (Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).1
-            ((schemeSpaceFunctor B S hS).obj A.T.left).2)))
+        (baseChangeSpace f' A.T).obj (baseChangeSpace f' A.T).property) ⥤
+          DerivedCategory (Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj
+            ((schemeSpaceFunctor B S hS).obj A.T.left).property)))
       (isoSpaceIso_hom_inclusion e he A.T).symm)).app _ ≪≫
     derivedModulePushforwardCompPullbackIsoOfIso (isoSpaceIso e he A.T)
       (D.projection A.T) _

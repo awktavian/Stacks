@@ -66,15 +66,15 @@ noncomputable abbrev changeBaseToAlgebraicSpace {𝒳 : AlgebraicStacks.{u, w} B
 equivalence. -/
 theorem isEquivalence_associatedMap_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (e : F ≅ G) :
-    Functor.IsEquivalence (associatedMap B S hS e.hom).1.hom.toFunctor := by
-  have h₁ : (associatedMap B S hS e.hom).1 ≫ (associatedMap B S hS e.inv).1 = 𝟙 _ := by
+    Functor.IsEquivalence (associatedMap B S hS e.hom).val.hom.toFunctor := by
+  have h₁ : (associatedMap B S hS e.hom).val ≫ (associatedMap B S hS e.inv).val = 𝟙 _ := by
     rw [← associatedMap_comp, e.hom_inv_id]
     exact hom_ext_of_obj B S hS fun x => rfl
-  have h₂ : (associatedMap B S hS e.inv).1 ≫ (associatedMap B S hS e.hom).1 = 𝟙 _ := by
+  have h₂ : (associatedMap B S hS e.inv).val ≫ (associatedMap B S hS e.hom).val = 𝟙 _ := by
     rw [← associatedMap_comp, e.inv_hom_id]
     exact hom_ext_of_obj B S hS fun x => rfl
-  exact (CategoryTheory.Equivalence.mk (associatedMap B S hS e.hom).1.hom.toFunctor
-    (associatedMap B S hS e.inv).1.hom.toFunctor
+  exact (CategoryTheory.Equivalence.mk (associatedMap B S hS e.hom).val.hom.toFunctor
+    (associatedMap B S hS e.inv).val.hom.toFunctor
     (eqToIso (congrArg (fun k => k.hom.toFunctor) h₁).symm)
     (eqToIso (congrArg (fun k => k.hom.toFunctor) h₂))).isEquivalence_functor
 
@@ -92,8 +92,8 @@ private theorem comp_comp_comp_eq_of_eq {C₁ C₂ C₃ C₄ C₅ C₆ C₇ : Ty
 /-- The underlying functor of `associatedMap` is compatible with composition. -/
 private theorem associatedMap_comp_toFunctor {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (a : F ⟶ G) (b : G ⟶ H) :
-    (associatedMap B S hS (a ≫ b)).1.hom.toFunctor =
-      (associatedMap B S hS a).1.hom.toFunctor ⋙ (associatedMap B S hS b).1.hom.toFunctor :=
+    (associatedMap B S hS (a ≫ b)).val.hom.toFunctor =
+      (associatedMap B S hS a).val.hom.toFunctor ⋙ (associatedMap B S hS b).val.hom.toFunctor :=
   congrArg (fun q => q.hom.toFunctor) (associatedMap_comp B S hS a b)
 
 /-- The underlying functor of a 1-morphism over `S'` out of `Λ_g X₀`, followed by `f`, is that of
@@ -111,19 +111,19 @@ theorem changeBaseFibredCategoryHom_comp_eq_associatedMap {𝒳 : AlgebraicStack
     (hΛ : (OverShriek.relocalizePresheafFunctor g).map (i₀ ≫ g₀) = θ.hom ≫ i ≫ gb)
     (hea' : a.hom.hom.toFunctor ⋙ f.hom.hom.toFunctor ⋙
       (changeBaseFibredCategoryHom B S S' hS hS' g Y).toFunctor =
-      (associatedMap B S' hS' (i ≫ gb)).1.hom.toFunctor) :
+      (associatedMap B S' hS' (i ≫ gb)).val.hom.toFunctor) :
     ((changeBaseFibredCategoryHom B S S' hS hS' g X₀).toFunctor ⋙
-      (associatedMap B S' hS' θ.hom).1.hom.toFunctor ⋙ a.hom.hom.toFunctor) ⋙
-        f.hom.hom.toFunctor = (associatedMap B S hS (i₀ ≫ g₀)).1.hom.toFunctor := by
+      (associatedMap B S' hS' θ.hom).val.hom.toFunctor ⋙ a.hom.hom.toFunctor) ⋙
+        f.hom.hom.toFunctor = (associatedMap B S hS (i₀ ≫ g₀)).val.hom.toFunctor := by
   let EX := (changeBaseFibredCategoryHom B S S' hS hS' g X₀).toFunctor
   let EY := (changeBaseFibredCategoryHom B S S' hS hS' g Y).toFunctor
   let EY' := (changeBaseFibredCategoryInv B S S' hS hS' g Y).toFunctor
-  let Aθ := (associatedMap B S' hS' θ.hom).1.hom.toFunctor
-  let A₀ := (associatedMap B S hS (i₀ ≫ g₀)).1.hom.toFunctor
+  let Aθ := (associatedMap B S' hS' θ.hom).val.hom.toFunctor
+  let A₀ := (associatedMap B S hS (i₀ ≫ g₀)).val.hom.toFunctor
   have hEE : EY ⋙ EY' = 𝟭 _ :=
     congrArg (fun q => q.toFunctor) (changeBaseFibredCategoryHom_comp_inv B S S' hS hS' g Y)
   have hnat : A₀ ⋙ EY = EX ⋙ (associatedMap B S' hS' ((OverShriek.relocalizePresheafFunctor g).map
-      (i₀ ≫ g₀))).1.hom.toFunctor :=
+      (i₀ ≫ g₀))).val.hom.toFunctor :=
     congrArg (fun q => q.toFunctor)
       (changeBaseFunctor_associatedMap_comp B S S' hS hS' g (i₀ ≫ g₀))
   have h1 : ((EX ⋙ Aθ ⋙ a.hom.hom.toFunctor) ⋙ f.hom.hom.toFunctor) =
@@ -132,11 +132,11 @@ theorem changeBaseFibredCategoryHom_comp_eq_associatedMap {𝒳 : AlgebraicStack
       (congrArg (fun G => (EX ⋙ Aθ ⋙ a.hom.hom.toFunctor) ⋙ f.hom.hom.toFunctor ⋙ G)
         hEE.symm)
   have h2 : EX ⋙ Aθ ⋙ (a.hom.hom.toFunctor ⋙ f.hom.hom.toFunctor ⋙ EY) ⋙ EY' =
-      EX ⋙ (associatedMap B S' hS' (θ.hom ≫ i ≫ gb)).1.hom.toFunctor ⋙ EY' :=
+      EX ⋙ (associatedMap B S' hS' (θ.hom ≫ i ≫ gb)).val.hom.toFunctor ⋙ EY' :=
     comp_comp_comp_eq_of_eq (associatedMap_comp_toFunctor B S' hS' _ _) hea'
-  have h3 : EX ⋙ (associatedMap B S' hS' (θ.hom ≫ i ≫ gb)).1.hom.toFunctor ⋙ EY' =
+  have h3 : EX ⋙ (associatedMap B S' hS' (θ.hom ≫ i ≫ gb)).val.hom.toFunctor ⋙ EY' =
       (A₀ ⋙ EY) ⋙ EY' :=
-    (congrArg (fun m => EX ⋙ (associatedMap B S' hS' m).1.hom.toFunctor ⋙ EY') hΛ.symm).trans
+    (congrArg (fun m => EX ⋙ (associatedMap B S' hS' m).val.hom.toFunctor ⋙ EY') hΛ.symm).trans
       (congrArg (fun G => G ⋙ EY') hnat.symm)
   exact h1.trans (h2.trans (h3.trans ((congrArg (fun G => A₀ ⋙ G) hEE).trans (Functor.comp_id _))))
 
@@ -156,7 +156,7 @@ theorem changeBaseStructureHom_comp_eq {𝒳 : AlgebraicStacks.{u, w} B S hS}
     (hΛ : (OverShriek.relocalizePresheafFunctor g).map (i₀ ≫ g₀) = θ.hom ≫ i ≫ gb)
     (hea' : a.hom.hom.toFunctor ⋙ f.hom.hom.toFunctor ⋙
       (changeBaseFibredCategoryHom B S S' hS hS' g Y).toFunctor =
-      (associatedMap B S' hS' (i ≫ gb)).1.hom.toFunctor) :
+      (associatedMap B S' hS' (i ≫ gb)).val.hom.toFunctor) :
     ((changeBaseAlgebraicSpaceStackHom.{u, w} B S S' hS hS' g hX₀ ≫
       algebraicSpaceStackMap.{u, w} B S' hS' (isAlgebraicSpace_viewOver B S S' hS hS' g X₀ hX₀)
         hX θ.hom) ≫ a).hom ≫ changeBaseStructureHom B S S' hS hS' g 𝒳 =
@@ -166,7 +166,7 @@ theorem changeBaseStructureHom_comp_eq {𝒳 : AlgebraicStacks.{u, w} B S hS}
   let EY := (changeBaseFibredCategoryHom B S S' hS hS' g Y).toFunctor
   let σY := (relocalizeElementsStructureHom B S S' hS hS' g Y).toFunctor
   let σX := (relocalizeElementsStructureHom B S S' hS hS' g X₀).toFunctor
-  let Aθ := (associatedMap B S' hS' θ.hom).1.hom.toFunctor
+  let Aθ := (associatedMap B S' hS' θ.hom).val.hom.toFunctor
   let ι := Over.iteratedSliceBackward (Over.mk g)
   have hf : f.hom.hom.toFunctor ⋙ (fibredCategory B S hS Y).val.p = 𝒳.val.val.p :=
     f.hom.hom.w
@@ -180,7 +180,7 @@ theorem changeBaseStructureHom_comp_eq {𝒳 : AlgebraicStacks.{u, w} B S hS}
       OverShriek.relocalizeToYoneda g X₀ := by
     rw [← hΛ]
     exact relocalizeToYoneda_naturality B S S' hS hS' g (i₀ ≫ g₀)
-  have hL3 : (associatedMap B S' hS' (θ.hom ≫ i ≫ gb)).1.hom.toFunctor ⋙ σY = σX :=
+  have hL3 : (associatedMap B S' hS' (θ.hom ≫ i ≫ gb)).val.hom.toFunctor ⋙ σY = σX :=
     congrArg (fun q => q.toFunctor) (associatedMap_comp_structureHom B S S' hS hS' g
       (θ.hom ≫ i ≫ gb) hm)
   have h1 : (EX ⋙ Aθ ⋙ a.hom.hom.toFunctor) ⋙ 𝒳.val.val.p ⋙ ι =
@@ -189,7 +189,7 @@ theorem changeBaseStructureHom_comp_eq {𝒳 : AlgebraicStacks.{u, w} B S hS}
       (congrArg (fun G => (EX ⋙ Aθ ⋙ a.hom.hom.toFunctor) ⋙ f.hom.hom.toFunctor ⋙ G)
         hLY.symm)
   have h2 : EX ⋙ Aθ ⋙ (a.hom.hom.toFunctor ⋙ f.hom.hom.toFunctor ⋙ EY) ⋙ σY =
-      EX ⋙ (associatedMap B S' hS' (θ.hom ≫ i ≫ gb)).1.hom.toFunctor ⋙ σY :=
+      EX ⋙ (associatedMap B S' hS' (θ.hom ≫ i ≫ gb)).val.hom.toFunctor ⋙ σY :=
     comp_comp_comp_eq_of_eq (associatedMap_comp_toFunctor B S' hS' _ _) hea'
   exact h1.trans (h2.trans ((congrArg (fun G => EX ⋙ G) hL3).trans hLX))
 
@@ -226,14 +226,14 @@ theorem hasChowCover_of_changeBase {𝒳 : AlgebraicStacks.{u, w} B S hS}
     have := isEquivalence_associatedMap_of_iso B S' hS' θ
     exact (inferInstance : Functor.IsEquivalence
       ((changeBaseFibredCategoryHom B S S' hS hS' g X₀).toFunctor ⋙
-        (associatedMap B S' hS' θ.hom).1.hom.toFunctor))
+        (associatedMap B S' hS' θ.hom).val.hom.toFunctor))
   have hea : (a ≫ changeBaseToAlgebraicSpace.{u, w} B S S' hS hS' g hY f).hom =
       (algebraicSpaceStackMap.{u, w} B S' hS' hX
         (isAlgebraicSpace_viewOver B S S' hS hS' g Y hY) (i ≫ gb)).hom :=
     hom_eq_of_hom₂ B S' hS' (Bicategory.InducedBicategory.isoHom ea).hom
   have hea' : a.hom.hom.toFunctor ⋙ f.hom.hom.toFunctor ⋙
       (changeBaseFibredCategoryHom B S S' hS hS' g Y).toFunctor =
-      (associatedMap B S' hS' (i ≫ gb)).1.hom.toFunctor :=
+      (associatedMap B S' hS' (i ≫ gb)).val.hom.toFunctor :=
     congrArg (fun q => q.hom.toFunctor) hea
   let a₀ : algebraicSpaceStack.{u, w} B S hS X₀ hX₀ ⟶ 𝒳 :=
     (algebraicStackConstructionHomEquiv B S S' hS hS' g _ 𝒳).symm

@@ -84,7 +84,7 @@ theorem isSmoothLocallyPolarized_of (X : CurveFamily B hZ)
         t ∈ Set.range ((BigFppfOver.toScheme B integerBase hZ).map π) ∧
         ∃ (Xs : AlgebraicSpaces B integerBase hZ) (p : Xs ⟶ X.total) (q : Xs ⟶ schemeSpace T'),
           IsPullback p q X.toBase (schemeSpaceMap π) ∧
-          ∃ L : Space.Modules.{u, u} B integerBase hZ Xs.1 Xs.2,
+          ∃ L : Space.Modules.{u, u} B integerBase hZ Xs.obj Xs.property,
             Space.IsRelativelyAmple B integerBase hZ q L) :
     X.IsSmoothLocallyPolarized := by
   intro t

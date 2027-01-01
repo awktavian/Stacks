@@ -20,6 +20,9 @@ pullbacks of modules along them exact. This file states it with that exactness a
 * [Stacks Project, Tag 0D7L](https://stacks.math.columbia.edu/tag/0D7L)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

@@ -128,7 +128,7 @@ theorem isPushoutOfRestrictions_flatLfp (hatlas : HasThickeningAffineAtlases B S
   obtain ⟨A⟩ := hatlas _ _ hi' hf'
   obtain ⟨Epo, aY, bY, qm, hpush, hqm, hqmS, hqmE, haX', hbYc⟩ :=
     exists_pushout_chart_of_thickeningAffineAtlas B S₀ hS₀ A hi'
-  let eP : Epo.1 ≅ (schemeSpace S').1 :=
+  let eP : Epo.obj ≅ (schemeSpace S').obj :=
     { hom := (hpush.isoIsPushout _ _ hE).hom.hom
       inv := (hpush.isoIsPushout _ _ hE).inv.hom
       hom_inv_id := congrArg (fun φ => φ.hom) (hpush.isoIsPushout _ _ hE).hom_inv_id

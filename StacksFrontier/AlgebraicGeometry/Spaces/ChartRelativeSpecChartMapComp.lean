@@ -138,8 +138,8 @@ end OpenRestrict
 section Comparison
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {V'' V' V : SmallEtale B S hS X.1} (h' : V'' ⟶ V') (h : V' ⟶ V)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {V'' V' V : SmallEtale B S hS X.obj} (h' : V'' ⟶ V') (h : V' ⟶ V)
 
 /-- **The direct-image chart comparison of an algebra sheaf is functorial in the chart.**  Over
 a Zariski open the comparison is the restriction map of `A` along the morphism of étale charts
@@ -153,13 +153,13 @@ theorem chartSchemeAlgebraPushforwardComparison_comp :
           (chartSchemeAlgebraPushforwardComparison B S hS X A h') := by
   refine Sheaf.hom_ext (NatTrans.ext (funext fun Oop => ?_))
   obtain ⟨O⟩ := Oop
-  change A.right.obj.map ((openChartRestrictNatTrans B S hS X.1 (h' ≫ h)).app O).op =
-    A.right.obj.map ((openChartRestrictNatTrans B S hS X.1 h).app O).op ≫
-      A.right.obj.map ((openChartRestrictNatTrans B S hS X.1 h').app
+  change A.right.obj.map ((openChartRestrictNatTrans B S hS X.obj (h' ≫ h)).app O).op =
+    A.right.obj.map ((openChartRestrictNatTrans B S hS X.obj h).app O).op ≫
+      A.right.obj.map ((openChartRestrictNatTrans B S hS X.obj h').app
         (chartSchemeMap h ⁻¹ᵁ O)).op
-  rw [show (openChartRestrictNatTrans B S hS X.1 (h' ≫ h)).app O =
-      openChartRestrict B S hS X.1 h' (chartSchemeMap h ⁻¹ᵁ O) ≫
-        openChartRestrict B S hS X.1 h O from openChartRestrict_comp h' h O]
+  rw [show (openChartRestrictNatTrans B S hS X.obj (h' ≫ h)).app O =
+      openChartRestrict B S hS X.obj h' (chartSchemeMap h ⁻¹ᵁ O) ≫
+        openChartRestrict B S hS X.obj h O from openChartRestrict_comp h' h O]
   exact A.right.obj.map_comp _ _
 
 /-- **The chart comparison of an algebra sheaf as a morphism of algebra sheaves**
@@ -220,8 +220,8 @@ end Comparison
 section ComparisonNaturality
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) {A C : AlgebraSheaf.{u, u} B S hS X.1 X.2} (α : A ⟶ C)
-    {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V)
+    (X : AlgebraicSpaces B S hS) {A C : AlgebraSheaf.{u, u} B S hS X.obj X.property} (α : A ⟶ C)
+    {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V)
 
 /-- **The direct-image chart comparison is natural in the algebra sheaf.**  Over a Zariski open
 both composites are the component of `α` at an étale chart of `X` followed by, or preceded by,
@@ -234,12 +234,12 @@ theorem chartSchemeAlgebraPushforwardComparison_naturality :
           ((chartSchemeCommRingRestriction B S hS X V').map α.right) := by
   refine Sheaf.hom_ext (NatTrans.ext (funext fun Oop => ?_))
   obtain ⟨O⟩ := Oop
-  change α.right.hom.app (op ((openChartFunctor B S hS X.1 V).obj O)) ≫
-      C.right.obj.map ((openChartRestrictNatTrans B S hS X.1 h).app O).op =
-    A.right.obj.map ((openChartRestrictNatTrans B S hS X.1 h).app O).op ≫
-      α.right.hom.app (op ((openChartFunctor B S hS X.1 V').obj
+  change α.right.hom.app (op ((openChartFunctor B S hS X.obj V).obj O)) ≫
+      C.right.obj.map ((openChartRestrictNatTrans B S hS X.obj h).app O).op =
+    A.right.obj.map ((openChartRestrictNatTrans B S hS X.obj h).app O).op ≫
+      α.right.hom.app (op ((openChartFunctor B S hS X.obj V').obj
         ((Opens.map (chartSchemeMap h).base).obj O)))
-  exact (α.right.hom.naturality ((openChartRestrictNatTrans B S hS X.1 h).app O).op).symm
+  exact (α.right.hom.naturality ((openChartRestrictNatTrans B S hS X.obj h).app O).op).symm
 
 /-- **The algebra-level chart comparison is natural in the algebra sheaf.**
 
@@ -277,7 +277,7 @@ end ComparisonNaturality
 section Cocycle
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
     (hA : A.IsQuasicoherent)
 
 /-- **The morphism of relative spectra attached to a morphism of étale charts is the rigid
@@ -290,7 +290,7 @@ fibre product; by
 composite is the morphism which the universal property of the relative spectrum over a varying
 base attaches to the adjunct of the algebra comparison, and the adjunct is
 `AlgebraicGeometry.Space.chartSchemeAlgebraPushforwardHom` by definition. -/
-theorem chartRelativeSpecChartMap_eq {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem chartRelativeSpecChartMap_eq {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     haveI := isQuasicoherent_chartSchemeAlgebra B S hS X A hA V
     haveI := isQuasicoherent_chartSchemeAlgebra B S hS X A hA V'
     chartRelativeSpecChartMap B S hS X A hA h =
@@ -309,7 +309,7 @@ morphisms of étale charts is the composite of the morphisms attached to the fac
 This is the identity the atlas construction of Stacks 081V needs and which the cartesian squares
 of `AlgebraicGeometry.Space.isPullback_chartRelativeSpecChartMap` cannot supply; see the
 implementation notes.  Nothing beyond quasi-coherence of `A` is assumed. -/
-theorem chartRelativeSpecChartMap_comp {V'' V' V : SmallEtale B S hS X.1}
+theorem chartRelativeSpecChartMap_comp {V'' V' V : SmallEtale B S hS X.obj}
     (h' : V'' ⟶ V') (h : V' ⟶ V) :
     chartRelativeSpecChartMap B S hS X A hA (h' ≫ h) =
       chartRelativeSpecChartMap B S hS X A hA h' ≫
@@ -335,7 +335,7 @@ identity.**
 It is idempotent by `AlgebraicGeometry.Space.chartRelativeSpecChartMap_comp` and invertible
 because `AlgebraicGeometry.Space.chartRelativeSpecChartMap_of_isStableUnderBaseChange` makes it a
 base change of `chartSchemeMap (𝟙 V) = 𝟙`, and an idempotent isomorphism is the identity. -/
-theorem chartRelativeSpecChartMap_id (V : SmallEtale B S hS X.1) :
+theorem chartRelativeSpecChartMap_id (V : SmallEtale B S hS X.obj) :
     chartRelativeSpecChartMap B S hS X A hA (𝟙 V) =
       𝟙 (chartRelativeSpec B S hS X A hA V) := by
   have : IsIso (chartRelativeSpecChartMap B S hS X A hA (𝟙 V)) :=

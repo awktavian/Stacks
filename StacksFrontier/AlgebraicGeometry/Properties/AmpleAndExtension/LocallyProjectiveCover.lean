@@ -138,7 +138,7 @@ private lemma projective_localizedModule_of_projective_sections {X : Scheme.{u}}
   let : Module (Localization.Away f) P := Module.compHom P (algebraMap _ B)
   let : IsScalarTower R (Localization.Away f) P :=
     IsScalarTower.of_algebraMap_smul fun r m => by
-      show e (algebraMap R (Localization.Away f) r) • m = algebraMap R B r • m
+      change e (algebraMap R (Localization.Away f) r) • m = algebraMap R B r • m
       rw [e.commutes r]
   let : Module R N := inferInstance
   let q : N →ₗ[R] P := Scheme.Modules.restrictionLinearMap M
@@ -167,8 +167,8 @@ theorem isLocallyProjective_iff_exists_affineOpen_cover {X : Scheme.{u}} (M : X.
           (∀ i, IsAffineOpen (U i)) ∧
           ∀ i, Module.Projective Γ(X, U i) Γ(M, U i) := by
   classical
-  refine ⟨fun h => ⟨X.affineOpens, fun U => U.1, IsOpenCover.mk (iSup_affineOpens_eq_top X),
-    fun U => U.2, fun U => h U.1 U.2⟩, ?_⟩
+  refine ⟨fun h => ⟨X.affineOpens, fun U => U.val, IsOpenCover.mk (iSup_affineOpens_eq_top X),
+    fun U => U.property, fun U => h U.val U.property⟩, ?_⟩
   rintro ⟨ι, U, hcover, hUaff, hUproj⟩ V hV
   have htop : ⨆ i, U i = ⊤ := hcover
   obtain ⟨n, f, a, g, hstandard, hcoverV, heq⟩ :=

@@ -48,8 +48,8 @@ obstruction: after this, the carrier universe of `Crystalline.envelopeStructureD
 the universe the reduction asks for.  A `Crystalline.CosimplicialCompletedPair` for a general
 crystal now exists, as `...SmallSite.crystalCosimplicialPair` of
 `SmallSite/CrystalCosimplicialPair.lean`, and [Stacks, Tag 07LG] itself is proved from it, as
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`SmallSite/CrystalDeRhamComputesCohomology.lean`, without going through this reduction.
+`...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`SmallSite/CrystalDeRhamDerived07LG.lean`, without going through this reduction.
 
 ## Main result
 
@@ -62,7 +62,7 @@ crystal now exists, as `...SmallSite.crystalCosimplicialPair` of
   for a general crystal, being constant in `ℱ`.
 
 No tag attribute is placed: this is a reduction with named hypotheses, exactly as the original
-is; the tag is on `...SmallSite.crystalPairDeRhamComplex_computesCohomology`.
+is; the tag is on `...SmallSite.crystalPairDeRhamDerivedPlusIso`.
 
 ## References
 
@@ -70,6 +70,13 @@ is; the tag is on `...SmallSite.crystalPairDeRhamComplex_computesCohomology`.
 * [Stacks Project, Proposition 60.20.1, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 * [Stacks Project, Lemma 60.21.2, Tag 07LD](https://stacks.math.columbia.edu/tag/07LD)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 
@@ -136,16 +143,16 @@ public theorem computes07LG_of_doubleComplexSmall
         AddCommGrpCat.uliftFunctor.{u + 1, u}.obj
           (((cosimplicialDoubleComplexFunctor.obj (K F hF)).flip.X 0).homology (j : ℤ))))
     (hcolumn0 : ∀ (F : SheafOfModules.{u} (structureSheaf S)) (hF : F.IsQuasicoherentOnSite),
-      IsCrystalLevelQuotient (wholeSpaceSystem S hp) (abelianSheaf F).val
+      IsCrystalLevelQuotient (wholeSpaceSystem S hp) (abelianSheaf F).obj
           (wholeSpaceLevelExponent hp) →
         ∀ j : ℕ, Nonempty (AddCommGrpCat.uliftFunctor.{u + 1, u}.obj
             (((alternatingCofaceMapComplex AddCommGrpCat.{u}).obj
               ((K F hF).X 0)).homology j) ≅
           (sectionsComplex (wholeSpaceSystem S hp) (abelianSheaf F).obj).homology j))
     (hker : ∀ (F : SheafOfModules.{u} (structureSheaf S)) (_hF : F.IsQuasicoherentOnSite)
-      (n e : ℕ) (x : (abelianSheaf F).val.obj
+      (n e : ℕ) (x : (abelianSheaf F).obj.obj
         (op (((wholeSpaceSystem S hp).obj (op ⦋n⦌)).obj (e + 1)))),
-      levelMap (wholeSpaceSystem S hp) (abelianSheaf F).val n e x = 0 →
+      levelMap (wholeSpaceSystem S hp) (abelianSheaf F).obj n e x = 0 →
         ∃ y, x = S.p ^ wholeSpaceLevelExponent hp e • y) :
     Computes07LG S A Dr g Om der p dx wedge deRham hleib hp R h07IT hsq := by
   refine computes07LG_of_sectionsComplexHomologyIso S A Dr g Om der p dx wedge deRham hleib hp R

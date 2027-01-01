@@ -55,7 +55,7 @@ public theorem sheaf_nsmul_app
     {R : Type u₂} [Ring R] {P Q : Sheaf J (ModuleCat.{u₃} R)}
     (f : P ⟶ Q) (r : ℕ) (U : Cᵒᵖ) (x : P.obj.obj U) :
     ((r • f).hom.app U).hom x = r • (f.hom.app U).hom x := by
-  show ((((sheafToPresheaf J (ModuleCat.{u₃} R)).map (r • f)).app U).hom x) = _
+  change ((((sheafToPresheaf J (ModuleCat.{u₃} R)).map (r • f)).app U).hom x) = _
   rw [Functor.map_nsmul]
   rfl
 
@@ -183,13 +183,13 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- Restriction of scalars along the quotient of consecutive coefficient rings is full. -/
@@ -210,10 +210,10 @@ public instance restrictScalarsFunctor_isLeftAdjoint (n : ℕ) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The unit of the scalar reduction/restriction adjunction kills `ℓⁿ⁺¹`. -/
 public theorem scalarAdjunction_unit_condition (n : ℕ)
@@ -229,7 +229,7 @@ public def scalarAdjunction_unit_isCokernel (n : ℕ)
     IsColimit (CokernelCofork.ofπ ((scalarAdjunction B X ℓ n).unit.app M)
       (scalarAdjunction_unit_condition B X ℓ n M)) := by
   let r := ℓ ^ (n + 1)
-  let J := SmallEtale.topology B X.1 X.property
+  let J := SmallEtale.topology B X.obj X.property
   let Q := cokernel (r • (𝟙 M))
   have hQ : ∀ U (x : Q.obj.obj U), r • x = 0 := by
     intro U x
@@ -265,17 +265,17 @@ public def scalarAdjunction_unit_isCokernel (n : ℕ)
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The unit of the scalar reduction/restriction adjunction is an epimorphism. -/
 public theorem scalarAdjunction_unit_epi (n : ℕ) (M : FiniteLevelSheaf B X ℓ (n + 1)) :
     Epi ((scalarAdjunction B X ℓ n).unit.app M) :=
   Cofork.IsColimit.epi (scalarAdjunction_unit_isCokernel B X ℓ n M)
 
-variable [Fact ℓ.Prime] [IsNoetherian X.1]
+variable [Fact ℓ.Prime] [IsNoetherian X.obj]
 
 namespace LAdicSheaf
 
@@ -323,13 +323,13 @@ factors through the transition map. -/
 public def verschiebung (F : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ) :
     (restrictScalarsFunctor B X ℓ n).obj (F.level n) ⟶ F.level (n + 1) :=
   (CokernelCofork.IsColimit.desc' (transition_isCokernel F n) (ℓ • (𝟙 (F.level (n + 1))))
-    (verschiebung_condition F n)).1
+    (verschiebung_condition F n)).val
 
 /-- The transition map followed by the Verschiebung is multiplication by `ℓ`. -/
 public theorem transition_verschiebung (F : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ) :
     F.transition n ≫ verschiebung F n = ℓ • (𝟙 (F.level (n + 1))) :=
   (CokernelCofork.IsColimit.desc' (transition_isCokernel F n) (ℓ • (𝟙 (F.level (n + 1))))
-    (verschiebung_condition F n)).2
+    (verschiebung_condition F n)).property
 
 /-- The Verschiebung followed by the transition map is multiplication by `ℓ`. -/
 public theorem verschiebung_transition (F : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ) :

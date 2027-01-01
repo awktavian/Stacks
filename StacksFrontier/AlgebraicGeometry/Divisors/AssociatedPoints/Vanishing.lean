@@ -66,11 +66,11 @@ theorem isZero_iff_weaklyAssociatedPoints_eq_empty {X : Scheme.{u}} (F : X.Modul
           have hpy : (hV.primeIdealOf y).asIdeal = p := by
             have hi : hV.isoSpec.hom (hV.isoSpec.inv ⟨p, hp.isPrime⟩) =
                 (⟨p, hp.isPrime⟩ : PrimeSpectrum Γ(X, V)) := by
-              show (hV.isoSpec.inv ≫ hV.isoSpec.hom) ⟨p, hp.isPrime⟩ = _
+              change (hV.isoSpec.inv ≫ hV.isoSpec.hom) ⟨p, hp.isPrime⟩ = _
               rw [hV.isoSpec.inv_hom_id]
               rfl
             simpa [IsAffineOpen.primeIdealOf, y] using congrArg (fun q => q.asIdeal) hi
-          have hy : y.1 ∈ Stacks.Divisors.weaklyAssociatedPoints F :=
+          have hy : y.val ∈ Stacks.Divisors.weaklyAssociatedPoints F :=
             (isWeaklyAssociatedPrime_iff_isWeaklyAssociatedPoint F V hV y y.property).mp
               (hpy ▸ hp)
           simp [h] at hy

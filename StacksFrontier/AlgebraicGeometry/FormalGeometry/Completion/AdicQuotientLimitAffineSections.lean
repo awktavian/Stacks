@@ -81,10 +81,10 @@ public def adicQuotientLimitSectionsEquiv (X : Scheme.{u}) [IsLocallyNoetherian 
     (I : X.IdealSheafData)
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (U : X.affineOpens) :
     AdicCompletion (I.ideal U) Γ(F.obj, U) ≃ₗ[Γ(X, U)]
-      Γ((show X.Modules from limit (C := X.Modules) (adicQuotientSystem I F.obj)), U.1) :=
+      Γ((show X.Modules from limit (C := X.Modules) (adicQuotientSystem I F.obj)), U.val) :=
   (completionSectionsEquiv X I F U).trans
     (AlgebraicGeometry.sectionsLinearEquivOfIso
-      (NeighbourhoodHoms.adicCompletionLimitIso I F) U.1).symm
+      (NeighbourhoodHoms.adicCompletionLimitIso I F) U.val).symm
 
 /-- **The canonical map `ℱ ⟶ lim ℱ/𝓘ⁿℱ`**, in the indexing of
 `Stacks.Algebraization.adicQuotientSystem`. It is the canonical map
@@ -109,9 +109,9 @@ public theorem adicQuotientLimitSectionsEquiv_of (X : Scheme.{u}) [IsLocallyNoet
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (U : X.affineOpens)
     (s : Γ(F.obj, U)) :
     adicQuotientLimitSectionsEquiv X I F U (AdicCompletion.of (I.ideal U) Γ(F.obj, U) s) =
-      Scheme.Modules.Hom.app (adicQuotientLimitComparison X I F) U.1 s := by
-  show (AlgebraicGeometry.sectionsLinearEquivOfIso
-      (NeighbourhoodHoms.adicCompletionLimitIso I F) U.1).symm
+      Scheme.Modules.Hom.app (adicQuotientLimitComparison X I F) U.val s := by
+  change (AlgebraicGeometry.sectionsLinearEquivOfIso
+      (NeighbourhoodHoms.adicCompletionLimitIso I F) U.val).symm
       (completionSectionsEquiv X I F U (AdicCompletion.of (I.ideal U) Γ(F.obj, U) s)) = _
   rw [completionSectionsEquiv_of]
   rfl

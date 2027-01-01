@@ -140,7 +140,7 @@ theorem mem_span_compHom_of_surjective_chain {R T P Q M X N K : Type*} [Semiring
 section Square
 
 variable {X' X Y' Y : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y}
-  {g : Y' ⟶ Y} (hsq : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
+  {g : Y' ⟶ Y} (hsq : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.obj X.property)
   [hF : F.IsQuasicoherentOnSite]
 
 omit hF in
@@ -150,11 +150,11 @@ pullback of `ν` along `g`, read on `X'` through Stacks 0732 for `f'`, is the pu
 the section of `𝓕` that `ν` is by Stacks 0732 for `f`. -/
 theorem globalSectionsPushforwardIsoSite_baseChange_pullbackMap
     (ν : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj
         ((modulePushforward B S hS f).obj F)) :
     ((globalSectionsPushforwardIsoSite B S hS f').hom.app ((modulePullback B S hS g').obj F)).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)).map
           ((Stacks.Cohomology.BaseChange.mate (modulePullbackAdjunction B S hS g)
             (modulePullbackAdjunction B S hS g') (modulePushforward B S hS f)
             (modulePushforward B S hS f')
@@ -174,7 +174,7 @@ theorem globalSectionsPushforwardIsoSite_baseChange_pullbackMap
       (modulePushforward B S hS f')
       (modulePushforwardSquareComparisonIso f g f' g' hsq.w)).app F)
     (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map
         ((modulePullbackAdjunction B S hS g).unit.app
           ((modulePushforward B S hS f).obj F))).hom ν)
   have e2 := globalSectionsFunctor_map_comp_apply
@@ -190,7 +190,7 @@ theorem globalSectionsPushforwardIsoSite_baseChange_pullbackMap
       ((modulePullback B S hS g').obj F)) ν
   have e4 := globalSectionsPushforwardIsoSite_squareComparison f g f' g' hsq.w
     ((modulePullback B S hS g').obj F) (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map
         ((modulePushforward B S hS f).map
           ((modulePullbackAdjunction B S hS g').unit.app F))).hom ν)
   have e5 := globalSectionsPushforwardIsoSite_hom_app_naturality_apply f
@@ -200,11 +200,11 @@ theorem globalSectionsPushforwardIsoSite_baseChange_pullbackMap
     (((globalSectionsPushforwardIsoSite B S hS f).hom.app F).hom ν)
   exact eq_of_chain _ _ _ _ _ ν _ _ _ _ _ _ _ _ _ _ _ e0 e1 e2
     (congrArg (fun m => ⇑(((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map m).hom)) hu) e3
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map m).hom)) hu) e3
           (by convert e4 using 4) e5 e6
 
-variable (V₀ : SmallEtale B S hS Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
-  (V₀' : SmallEtale B S hS Y'.1) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')]
+variable (V₀ : SmallEtale B S hS Y.obj) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
+  (V₀' : SmallEtale B S hS Y'.obj) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')]
 
 include hsq V₀ V₀' in
 /-- **After a flat base change over affine bases, global sections are spanned by pullbacks.**
@@ -214,10 +214,10 @@ lies in the `Γ(X', 𝒪)`-submodule spanned by the pullbacks along `g'` of the 
 theorem mem_span_range_pullbackSection (hg : IsFlat B S hS g.hom)
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj
+      (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj
           ((modulePullback B S hS g').obj F)) :
     s ∈ Submodule.span (RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj)
+        (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj)
       (Set.range (globalSectionsPullbackMap B S hS g' F).hom) := by
   have hN := isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS f hqc hqs F
     hF
@@ -234,7 +234,7 @@ theorem mem_span_range_pullbackSection (hg : IsFlat B S hS g.hom)
     rwa [moduleBaseChangeMap_eq_mate] at this
   have h₂' := (ConcreteCategory.isIso_iff_bijective _).mp (Functor.map_isIso
     (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O))
+      (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O))
       ((Stacks.Cohomology.BaseChange.mate (modulePullbackAdjunction B S hS g)
       (modulePullbackAdjunction B S hS g') (modulePushforward B S hS f)
       (modulePushforward B S hS f')
@@ -245,19 +245,20 @@ theorem mem_span_range_pullbackSection (hg : IsFlat B S hS g.hom)
   exact mem_span_of_surjective_chain
     (T := (ModuleCat.extendScalars.{u + 1, u + 1, u + 1} (globalSectionsRingHomSite B S hS g)).obj
         ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj
             ((modulePushforward B S hS f).obj F)))
     (M := (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj ((modulePullback B S hS g').obj F))
+      (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj
+          ((modulePullback B S hS g').obj F))
     (globalSectionsRingHomSite B S hS f')
     (fun b ν => b ⊗ₜ[RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj,
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj,
           globalSectionsRingHomSite B S hS g] ν)
-    (fun p h0 h1 h2 z => TensorProduct.induction_on z h0 h1 h2)
+    (fun p h0 h1 h2 z => TensorProduct.inductionOn z h1 h2)
     (globalSectionsPullbackBaseChange B S hS g
       ((modulePushforward B S hS f).obj F)).hom.toAddMonoidHom
     ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)).map
       ((Stacks.Cohomology.BaseChange.mate (modulePullbackAdjunction B S hS g)
       (modulePullbackAdjunction B S hS g') (modulePushforward B S hS f)
       (modulePushforward B S hS f')
@@ -268,7 +269,7 @@ theorem mem_span_range_pullbackSection (hg : IsFlat B S hS g.hom)
     (globalSectionsPullbackMap B S hS g ((modulePushforward B S hS f).obj F)).hom
     (fun b ν => globalSectionsPullbackBaseChange_tmul B S hS g _ b ν)
     (fun b x => LinearMap.map_smul ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)).map
       ((Stacks.Cohomology.BaseChange.mate (modulePullbackAdjunction B S hS g)
       (modulePullbackAdjunction B S hS g') (modulePushforward B S hS f)
       (modulePushforward B S hS f')
@@ -290,15 +291,15 @@ lies in the `Γ(X', 𝒪)`-submodule spanned by the pullbacks along `g'` of the 
 theorem mem_span_baseScalars_range_pullbackSection (hg : IsFlat B S hS g.hom)
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj
+      (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj
           ((modulePullback B S hS g').obj F)) :
     letI := Module.compHom ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj
+      (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj
           ((modulePullback B S hS g').obj F)) (globalSectionsRingHomSite B S hS f')
     s ∈ Submodule.span (RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O).obj)
+        (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O).obj)
       (Set.range fun σ => @id ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj
             ((modulePullback B S hS g').obj F)) ((globalSectionsPullbackMap B S hS g' F).hom σ)) :=
                 by
   have hN := isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS f hqc hqs F
@@ -316,7 +317,7 @@ theorem mem_span_baseScalars_range_pullbackSection (hg : IsFlat B S hS g.hom)
     rwa [moduleBaseChangeMap_eq_mate] at this
   have h₂' := (ConcreteCategory.isIso_iff_bijective _).mp (Functor.map_isIso
     (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O))
+      (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O))
       ((Stacks.Cohomology.BaseChange.mate (modulePullbackAdjunction B S hS g)
       (modulePullbackAdjunction B S hS g') (modulePushforward B S hS f)
       (modulePushforward B S hS f')
@@ -327,19 +328,20 @@ theorem mem_span_baseScalars_range_pullbackSection (hg : IsFlat B S hS g.hom)
   exact mem_span_compHom_of_surjective_chain
     (T := (ModuleCat.extendScalars.{u + 1, u + 1, u + 1} (globalSectionsRingHomSite B S hS g)).obj
         ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj
             ((modulePushforward B S hS f).obj F)))
     (M := (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj ((modulePullback B S hS g').obj F))
+      (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj
+          ((modulePullback B S hS g').obj F))
     (globalSectionsRingHomSite B S hS f')
     (fun b ν => b ⊗ₜ[RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj,
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj,
           globalSectionsRingHomSite B S hS g] ν)
-    (fun p h0 h1 h2 z => TensorProduct.induction_on z h0 h1 h2)
+    (fun p h0 h1 h2 z => TensorProduct.inductionOn z h1 h2)
     (globalSectionsPullbackBaseChange B S hS g
       ((modulePushforward B S hS f).obj F)).hom.toAddMonoidHom
     ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)).map
       ((Stacks.Cohomology.BaseChange.mate (modulePullbackAdjunction B S hS g)
       (modulePullbackAdjunction B S hS g') (modulePushforward B S hS f)
       (modulePushforward B S hS f')
@@ -350,7 +352,7 @@ theorem mem_span_baseScalars_range_pullbackSection (hg : IsFlat B S hS g.hom)
     (globalSectionsPullbackMap B S hS g ((modulePushforward B S hS f).obj F)).hom
     (fun b ν => globalSectionsPullbackBaseChange_tmul B S hS g _ b ν)
     (fun b x => LinearMap.map_smul ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)).map
       ((Stacks.Cohomology.BaseChange.mate (modulePullbackAdjunction B S hS g)
       (modulePullbackAdjunction B S hS g') (modulePushforward B S hS f)
       (modulePushforward B S hS f')

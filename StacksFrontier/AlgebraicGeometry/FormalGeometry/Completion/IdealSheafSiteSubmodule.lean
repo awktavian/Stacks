@@ -83,8 +83,8 @@ def idealSheafSiteSubmodule (I : X.IdealSheafData) :
 
 /-- **The sections of the sheaf of ideals over an affine open are the ideal there.** -/
 theorem idealSheafSiteSubmodule_obj_affine (I : X.IdealSheafData) (U : X.affineOpens) :
-    ((idealSheafSiteSubmodule I).toSubmodule.obj (op U.1) :
-        Submodule Γ(X, U.1) Γ(X, U.1)) = I.ideal U := by
+    ((idealSheafSiteSubmodule I).toSubmodule.obj (op U.val) :
+        Submodule Γ(X, U.val) Γ(X, U.val)) = I.ideal U := by
   refine Eq.trans ?_ (pow_one (I.ideal U))
   exact idealPowerMultiple_unit_toSubmodule_obj_affine I 1 U
 
@@ -92,10 +92,10 @@ theorem idealSheafSiteSubmodule_obj_affine (I : X.IdealSheafData) (U : X.affineO
 is the form the quantifier `∀ U, ∀ f ∈ ℐ(U), …` of
 `AlgebraicGeometry.RingedSite.IsDerivedComplete` consumes. -/
 theorem mem_idealSheafSiteSubmodule_obj_affine (I : X.IdealSheafData) (U : X.affineOpens)
-    (f : Γ(X, U.1)) :
-    f ∈ (idealSheafSiteSubmodule I).toSubmodule.obj (op U.1) ↔ f ∈ I.ideal U := by
-  rw [show ((idealSheafSiteSubmodule I).toSubmodule.obj (op U.1) :
-    Submodule Γ(X, U.1) Γ(X, U.1)) = I.ideal U from
+    (f : Γ(X, U.val)) :
+    f ∈ (idealSheafSiteSubmodule I).toSubmodule.obj (op U.val) ↔ f ∈ I.ideal U := by
+  rw [show ((idealSheafSiteSubmodule I).toSubmodule.obj (op U.val) :
+    Submodule Γ(X, U.val) Γ(X, U.val)) = I.ideal U from
       idealSheafSiteSubmodule_obj_affine I U]
   exact Iff.rfl
 

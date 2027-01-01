@@ -67,6 +67,9 @@ of the site underlying `Spec A ⟶ Spec R` along the projection of the test sche
 * [Stacks Project, Tag 0DM4](https://stacks.math.columbia.edu/tag/0DM4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_modulePullback_id
+attribute [local instance] AlgebraicGeometry.Space.reflectsIsomorphisms_modulePullback_id
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -76,16 +79,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- The counit of the adjunction of Stacks 03LU along an identity is an isomorphism: the direct
-image along an identity is isomorphic to the identity functor, hence fully faithful. -/
-instance isIso_modulePullbackAdjunction_id_counit (X : AlgebraicSpaces B S hS) :
-    IsIso (modulePullbackAdjunction B S hS (𝟙 X)).counit :=
-  haveI : (modulePushforward B S hS (𝟙 X)).Full :=
-    Functor.Full.of_iso (modulePushforwardIdIso B S hS X).symm
-  haveI : (modulePushforward B S hS (𝟙 X)).Faithful :=
-    Functor.Faithful.of_iso (modulePushforwardIdIso B S hS X).symm
-  inferInstance
 
 /-- **Inverse image after direct image along an affine monomorphism.**  For an affine
 monomorphism `j : X' ⟶ X` of algebraic spaces and a quasi-coherent `𝒪_{X'}`-module `F`, the
@@ -97,7 +90,7 @@ change map `j^*j_*F ⟶ (𝟙)_*(𝟙)^*F` invertible; under the adjunction of t
 the inverse image along the identity of the counit of `j`. -/
 theorem isIso_modulePullbackAdjunction_counit_app_of_mono_of_isAffineHom
     {X' X : AlgebraicSpaces B S hS} (j : X' ⟶ X) [Mono j] (hj : IsAffineHom B S hS j.hom)
-    (F : Modules.{u, u} B S hS X'.1 X'.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X'.obj X'.property) (hF : F.IsQuasicoherentOnSite) :
     IsIso ((modulePullbackAdjunction B S hS j).counit.app F) := by
   have sq : IsPullback (𝟙 X') (𝟙 X') j j := IsKernelPair.id_of_mono j
   have := isIso_moduleBaseChangeMap_app_of_isAffineHom sq hj F hF
@@ -111,7 +104,7 @@ theorem isIso_modulePullbackAdjunction_counit_app_of_mono_of_isAffineHom
 Stacks 03LU, for every quasi-coherent `𝒪_{X'}`-module `F`. -/
 def modulePullbackModulePushforwardIsoOfMonoOfIsAffineHom
     {X' X : AlgebraicSpaces B S hS} (j : X' ⟶ X) [Mono j] (hj : IsAffineHom B S hS j.hom)
-    (F : Modules.{u, u} B S hS X'.1 X'.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X'.obj X'.property) (hF : F.IsQuasicoherentOnSite) :
     (modulePullback B S hS j).obj ((modulePushforward B S hS j).obj F) ≅ F :=
   haveI := isIso_modulePullbackAdjunction_counit_app_of_mono_of_isAffineHom j hj F hF
   asIso ((modulePullbackAdjunction B S hS j).counit.app F)
@@ -160,7 +153,7 @@ theorem isIso_modulePullbackAdjunction_counit_app_baseChangeMap_of_mono
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U.left)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)]
     [Mono ((BigFppfOver.toScheme B S hS).map h.left)]
-    (F : Modules.{u, u} B S hS (baseChangeSpace f U).1 (baseChangeSpace f U).2)
+    (F : Modules.{u, u} B S hS (baseChangeSpace f U).obj (baseChangeSpace f U).property)
     (hF : F.IsQuasicoherentOnSite) :
     IsIso ((modulePullbackAdjunction B S hS (baseChangeMap f h)).counit.app F) :=
   have := mono_baseChangeMap_of_mono f h
@@ -219,7 +212,7 @@ theorem isQuasicoherentOnSite_modulePushforward_baseChangeMap_of_isHomLift
       (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A)))) :
         siteObject B S hS hA (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ b) ⟶
           siteObject B S hS hR b) h)
-    (F : Modules.{u, u} B S hS (baseChangeSpace f U).1 (baseChangeSpace f U).2)
+    (F : Modules.{u, u} B S hS (baseChangeSpace f U).obj (baseChangeSpace f U).property)
     (hF : F.IsQuasicoherentOnSite) :
     ((modulePushforward B S hS (baseChangeMap f h)).obj F).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePushforward_isAffineHom B S hS _
@@ -243,7 +236,7 @@ theorem mono_baseChangeMap_of_isHomLift [Algebra.IsEpi R A]
         siteObject B S hS hR b :=
       Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A))))
     have hfac := IsHomLift.fac' (CostructuredArrow.proj (schemeSpaceFunctor B S hS) Y) φ h
-    show Mono ((BigFppfOver.toScheme B S hS).map
+    change Mono ((BigFppfOver.toScheme B S hS).map
       ((CostructuredArrow.proj (schemeSpaceFunctor B S hS) Y).map h))
     rw [hfac, Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
     exact inferInstanceAs (Mono (_ ≫ Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ _))
@@ -261,7 +254,7 @@ theorem isIso_modulePullbackAdjunction_counit_app_baseChangeMap_of_epi [Algebra.
       (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A)))) :
         siteObject B S hS hA (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ b) ⟶
           siteObject B S hS hR b) h)
-    (F : Modules.{u, u} B S hS (baseChangeSpace f U).1 (baseChangeSpace f U).2)
+    (F : Modules.{u, u} B S hS (baseChangeSpace f U).obj (baseChangeSpace f U).property)
     (hF : F.IsQuasicoherentOnSite) :
     IsIso ((modulePullbackAdjunction B S hS (baseChangeMap f h)).counit.app F) :=
   have := mono_baseChangeMap_of_isHomLift f R A h hh
@@ -285,7 +278,7 @@ def baseChangeMapCounitIsoOfIsFractionRing
       (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R K)))) :
         siteObject B S hS hK (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b) ⟶
           siteObject B S hS hR b) h)
-    (F : Modules.{u, u} B S hS (baseChangeSpace f U).1 (baseChangeSpace f U).2)
+    (F : Modules.{u, u} B S hS (baseChangeSpace f U).obj (baseChangeSpace f U).property)
     (hF : F.IsQuasicoherentOnSite) :
     (modulePullback B S hS (baseChangeMap f h)).obj
         ((modulePushforward B S hS (baseChangeMap f h)).obj F) ≅ F :=

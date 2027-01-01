@@ -119,7 +119,7 @@ Stacks 03HE that its base change along such a morphism is quasi-compact. -/
 theorem isQuasiCompactSpace_baseChangeSpace (D : FlatnessSituation.{u} B S hS)
     (hqc : IsQuasiCompact B S hS D.f.hom) (T : SchemesOver D.Y)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)) :
-    IsQuasiCompactSpace B S hS (baseChangeSpace D.f T).1 := by
+    IsQuasiCompactSpace B S hS (baseChangeSpace D.f T).obj := by
   have := hT
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj T.left) :=
     Scheme.compactSpace_of_isAffine _
@@ -159,7 +159,7 @@ theorem exists_affine_testChart (D : FlatnessSituation.{u} B S hS)
       LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map C.down) := by
   obtain ⟨U, a, hUaff, hasurj, haet⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS
-      (baseChangeSpace D.f T).1 (baseChangeSpace D.f T).2).mp
+      (baseChangeSpace D.f T).obj (baseChangeSpace D.f T).property).mp
       (D.isQuasiCompactSpace_baseChangeSpace hqc T hT)
   obtain ⟨α, hα⟩ : ∃ α : U ⟶ T.left,
       a ≫ (baseChangeInclusion D.f T).hom = yoneda.map α :=
@@ -170,7 +170,7 @@ theorem exists_affine_testChart (D : FlatnessSituation.{u} B S hS)
             down := α
             etale := haet
             surjective := (presheafSurjective_iff_isSurjective_yoneda B S hS _
-              (baseChangeSpace D.f T).2 U a).mp hasurj
+              (baseChangeSpace D.f T).property U a).mp hasurj
             comm := hα }, hUaff, ?_⟩
   exact prop_toScheme_map_of_holdsOnEveryEtaleChart B S hS
     (D.isLocallyOfFinitePresentation_baseChangeInclusion hlfp T) a
@@ -184,7 +184,7 @@ theorem isFinitePresentation_restrictToChartModule (D : FlatnessSituation.{u} B 
     (hFfp : SheafOfModules.IsFinitePresentationOnSite D.F) {T : SchemesOver D.Y}
     (C : TestChart D T) :
     SheafOfModules.IsFinitePresentation
-      (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+      (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
         (etaleChartOfIsEtale B S hS C.chart C.etale)) :=
   isFinitePresentation_restrictToChart B S hS (baseChangeSpace D.f T) (D.baseChangeModule T)
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
@@ -243,13 +243,13 @@ theorem flatFunctor_limitPreserving (D : FlatnessSituation.{u} B S hS)
   have : SheafOfModules.IsQuasicoherent
       (R := _root_.structureSheafRing
         ((BigFppfOver.toScheme B S hS).obj C.obj).toRingedSpace)
-      (restrictToChart B S hS (baseChangeSpace D.f (E.obj i₀)).2
+      (restrictToChart B S hS (baseChangeSpace D.f (E.obj i₀)).property
         (D.baseChangeModule (E.obj i₀)) (etaleChartOfIsEtale B S hS C.chart C.etale)) :=
     C.isQuasicoherent_restrictToChartModule
   have : SheafOfModules.IsFinitePresentation
       (R := _root_.structureSheafRing
         ((BigFppfOver.toScheme B S hS).obj C.obj).toRingedSpace)
-      (restrictToChart B S hS (baseChangeSpace D.f (E.obj i₀)).2
+      (restrictToChart B S hS (baseChangeSpace D.f (E.obj i₀)).property
         (D.baseChangeModule (E.obj i₀)) (etaleChartOfIsEtale B S hS C.chart C.etale)) :=
     D.isFinitePresentation_restrictToChartModule hFfp C
   obtain ⟨j, e, hj⟩ := eventually_isFlatOver_modulePullback (E ⋙ D.testScheme)
@@ -258,7 +258,7 @@ theorem flatFunctor_limitPreserving (D : FlatnessSituation.{u} B S hS)
     (Over.mk (𝟙 ((E ⋙ D.testScheme).obj i₀)))
     hXfp hYfp
     (Over.homMk ((BigFppfOver.toScheme B S hS).map C.down))
-    (restrictToChart B S hS (baseChangeSpace D.f (E.obj i₀)).2
+    (restrictToChart B S hS (baseChangeSpace D.f (E.obj i₀)).property
       (D.baseChangeModule (E.obj i₀)) (etaleChartOfIsEtale B S hS C.chart C.etale))
     ((isFlatOver_overPullback_map_iff
       (Over.mk ((BigFppfOver.toScheme B S hS).map C.down))

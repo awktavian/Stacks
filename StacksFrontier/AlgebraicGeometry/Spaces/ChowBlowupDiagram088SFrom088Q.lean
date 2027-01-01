@@ -42,7 +42,7 @@ theorem exists_denseOpen_hasChowBlowupDiagram_of_commonAdmissibleBlowup
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hcommon : ∀ {Y U X₁ X₂ : AlgebraicSpaces B S hS}
       (f₁ : X₁ ⟶ Y) (f₂ : X₂ ⟶ Y) (j₁ : U ⟶ X₁) (j₂ : U ⟶ X₂),
-      IsQuasiCompactSpace B S hS Y.1 → IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →
+      IsQuasiCompactSpace B S hS Y.obj → IsAbsolutelyQuasiSeparated B S hS hZ Y.obj →
       ∀ (hj₁ : IsOpenImmersion B S hS j₁.hom) (hj₂ : IsOpenImmersion B S hS j₂.hom),
       j₁ ≫ f₁ = j₂ ≫ f₂ →
       IsFiniteType B S hS (j₁ ≫ f₁).hom → IsSeparated B S hS (j₁ ≫ f₁).hom →
@@ -51,9 +51,9 @@ theorem exists_denseOpen_hasChowBlowupDiagram_of_commonAdmissibleBlowup
       ∃ (X₁' X₂' X : AlgebraicSpaces B S hS) (b₁ : X₁' ⟶ X₁) (b₂ : X₂' ⟶ X₂)
         (i₁ : X₁' ⟶ X) (i₂ : X₂' ⟶ X) (g : X ⟶ Y) (u₁ : U ⟶ X₁') (u₂ : U ⟶ X₂'),
         IsAdmissibleBlowup B S hS ⟨Subfunctor.range j₁.hom, @isOpenSubspace_range_of_open B S hS
-          _ _ j₁.hom (mono_of_isOpenImmersion B S hS _ hj₁) U.2 hj₁⟩ b₁ ∧
+          _ _ j₁.hom (mono_of_isOpenImmersion B S hS _ hj₁) U.property hj₁⟩ b₁ ∧
         IsAdmissibleBlowup B S hS ⟨Subfunctor.range j₂.hom, @isOpenSubspace_range_of_open B S hS
-          _ _ j₂.hom (mono_of_isOpenImmersion B S hS _ hj₂) U.2 hj₂⟩ b₂ ∧
+          _ _ j₂.hom (mono_of_isOpenImmersion B S hS _ hj₂) U.property hj₂⟩ b₂ ∧
         IsOpenImmersion B S hS i₁.hom ∧ IsOpenImmersion B S hS i₂.hom ∧
         IsSeparated B S hS g.hom ∧ IsFiniteType B S hS g.hom ∧
         i₁ ≫ g = b₁ ≫ f₁ ∧ i₂ ≫ g = b₂ ≫ f₂ ∧

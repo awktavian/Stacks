@@ -72,8 +72,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    {hqc : IsQuasiCompactSpace B S hS X.1}
-    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1}
+    {hqc : IsQuasiCompactSpace B S hS X.obj}
+    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj}
 
 /-- Composing an epimorphism with an isomorphism gives an epimorphism. -/
 private theorem epi_comp_hom_of_epi {C : Type*} [Category C] {X Y Z : C} {p : X ⟶ Y} (_ : Epi p)
@@ -96,9 +96,10 @@ def idealDirectImageIsoModulePushforwardIdeal :
 /-- `π_*ℐ` is the quotient of a finite locally free `𝒪_X`-module in the spelling
 `idealDirectImage` if and only if it is in the spelling `modulePushforwardIdeal`. -/
 theorem exists_epi_idealDirectImage_iff :
-    (∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (∃ (E : Modules.{u, u} B S hS X.obj X.property) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
         (p : E ⟶ idealDirectImage B S hS hZ sit), Epi p) ↔
-      ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+      ∃ (E : Modules.{u, u} B S hS X.obj
+          X.property) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
         (p : E ⟶ modulePushforwardIdeal B S hS hZ X hqc hqs sit), Epi p := by
   constructor
   · rintro ⟨E, hE, p, hp⟩
@@ -116,10 +117,11 @@ end ResolutionPropertyDescentSituation
 resolution property. -/
 theorem hasResolutionProperty_of_exists_epi_idealDirectImage_of_isNoetherian
     (sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
-    (hX : IsNoetherian B S hS hZ X.1)
-    (h : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (hX : IsNoetherian B S hS hZ X.obj)
+    (h : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ sit.idealDirectImage B S hS hZ), Epi p) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 :=
+    HasResolutionProperty.{u, u} B S hS X.obj X.property :=
   hasResolutionProperty_of_exists_epi_modulePushforwardIdeal B S hS hZ X hqc hqs sit hX
     ((sit.exists_epi_idealDirectImage_iff B S hS hZ).1 h)
 
@@ -133,18 +135,18 @@ This assembles the situation of Stacks 0GUY from its data and applies Stacks 0GV
 image is the submodule `AlgebraicGeometry.Space.pushforwardSubmodule`, which is the form in which
 `AlgebraicGeometry.Space.exists_ideal_pushforwardSubmodule_eq` produces it. -/
 theorem hasResolutionProperty_of_epi_pushforwardSubmodule_of_isNoetherian
-    (hX : IsNoetherian B S hS hZ X.1)
+    (hX : IsNoetherian B S hS hZ X.obj)
     (V : BigFppfOver B S hS) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    (φ : yoneda.obj V ⟶ X.1) (hφs : IsSurjective B S hS φ) (hφe : IsEtale B S hS φ)
-    (Y : AlgebraicSpaces B S hS) (j : yoneda.obj V ⟶ Y.1) (π : Y ⟶ X)
+    (φ : yoneda.obj V ⟶ X.obj) (hφs : IsSurjective B S hS φ) (hφe : IsEtale B S hS φ)
+    (Y : AlgebraicSpaces B S hS) (j : yoneda.obj V ⟶ Y.obj) (π : Y ⟶ X)
     (hj : IsOpenImmersion B S hS j) (hπ : IsFinite B S hS π.hom) (hcomp : j ≫ π.hom = φ)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS Y I)
     (hIV : idealZeroLocus B S hS Y I = (Set.range (pointsMap B S hS (yoneda.obj V) j))ᶜ)
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
     (p : E ⟶ (pushforwardSubmodule B S hS π (relativelyRepresentable_hom_of_isFinite B S hS π hπ)
       _ I).toSheafOfModules) [Epi p] :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 := by
+    HasResolutionProperty.{u, u} B S hS X.obj X.property := by
   let sit : ResolutionPropertyDescentSituation B S hS hZ X hX.1 hX.2.1 :=
     { V := V, isAffine_V := hV, φ := φ, isSurjective_φ := hφs, isEtale_φ := hφe, Y := Y, j := j,
       π := π.hom, isOpenImmersion_j := hj, isFinite_π := hπ, comp_eq := hcomp, I := I,
@@ -157,20 +159,20 @@ theorem hasResolutionProperty_of_epi_pushforwardSubmodule_of_isNoetherian
 suffices that the direct image `π_*ℐ ⊆ π_*𝒪_Y` is the image of a map `ℰ ⟶ π_*𝒪_Y` from a finite
 locally free module: `ℰ` surjects onto its image. -/
 theorem hasResolutionProperty_of_pushforwardSubmodule_eq_imageSubmodule_of_isNoetherian
-    (hX : IsNoetherian B S hS hZ X.1)
+    (hX : IsNoetherian B S hS hZ X.obj)
     (V : BigFppfOver B S hS) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    (φ : yoneda.obj V ⟶ X.1) (hφs : IsSurjective B S hS φ) (hφe : IsEtale B S hS φ)
-    (Y : AlgebraicSpaces B S hS) (j : yoneda.obj V ⟶ Y.1) (π : Y ⟶ X)
+    (φ : yoneda.obj V ⟶ X.obj) (hφs : IsSurjective B S hS φ) (hφe : IsEtale B S hS φ)
+    (Y : AlgebraicSpaces B S hS) (j : yoneda.obj V ⟶ Y.obj) (π : Y ⟶ X)
     (hj : IsOpenImmersion B S hS j) (hπ : IsFinite B S hS π.hom) (hcomp : j ≫ π.hom = φ)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS Y I)
     (hIV : idealZeroLocus B S hS Y I = (Set.range (pointsMap B S hS (yoneda.obj V) j))ᶜ)
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
     (f : E ⟶ (smallBaseChangeModulePushforward.{u, u} B S hS π
       (relativelyRepresentable_hom_of_isFinite B S hS π hπ)).obj (SheafOfModules.unit _))
     (h : pushforwardSubmodule B S hS π (relativelyRepresentable_hom_of_isFinite B S hS π hπ) _ I =
       Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule f) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 := by
+    HasResolutionProperty.{u, u} B S hS X.obj X.property := by
   have heq : (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule f).toSheafOfModules =
       (pushforwardSubmodule B S hS π (relativelyRepresentable_hom_of_isFinite B S hS π hπ)
         _ I).toSheafOfModules :=
@@ -188,14 +190,14 @@ the resolution property then so does `X`: the projection `X ⟶ X_i` is affine
 quasi-compact and quasi-separated. -/
 theorem hasResolutionProperty_of_hasResolutionProperty_noetherianApproximation_stage
     {X : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ}
-    (A : NoetherianApproximation B (⊤_ Scheme.{u}) hZ hZ X.1)
+    (A : NoetherianApproximation B (⊤_ Scheme.{u}) hZ hZ X.obj)
     (hconv : letI := A.preorder; letI := A.nonempty; letI := A.isDirected
       SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) hZ A.diagram)
     (i : letI := A.preorder; (A.I)ᵒᵖ)
     (hi : letI := A.preorder
       HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) hZ (A.diagram.obj i)
         (A.isAlgebraicSpace i)) :
-    HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) hZ X.1 X.2 := by
+    HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) hZ X.obj X.property := by
   let := A.preorder
   let := A.nonempty
   let := A.isDirected
@@ -216,40 +218,41 @@ property holds for every situation of Stacks 0GUY over `Spec ℤ`, it holds over
 `S`. -/
 theorem hasResolutionProperty_of_exists_epi_idealDirectImage_of_forall_integers
     (hTop : ∀ (X' : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ)
-      (hqc' : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X'.1)
-      (hqs' : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X'.1)
+      (hqc' : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X'.obj)
+      (hqs' : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X'.obj)
       (sit' : ResolutionPropertyDescentSituation B (⊤_ Scheme.{u}) hZ hZ X' hqc' hqs'),
-      (∃ (E : Modules.{u, u} B (⊤_ Scheme.{u}) hZ X'.1 X'.2)
+      (∃ (E : Modules.{u, u} B (⊤_ Scheme.{u}) hZ X'.obj X'.property)
           (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
           (p : E ⟶ sit'.idealDirectImage B (⊤_ Scheme.{u}) hZ hZ), Epi p) →
-        HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) hZ X'.1 X'.2)
+        HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) hZ X'.obj X'.property)
     (sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
-    (h : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (h : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ sit.idealDirectImage B S hS hZ), Epi p) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 := by
-  have hqc' : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1) :=
+    HasResolutionProperty.{u, u} B S hS X.obj X.property := by
+  have hqc' : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj) :=
     isQuasiCompactSpace_relocalize B S hS hZ (integersMap B S hS hZ) hqc
-  have hqs' := isAbsolutelyQuasiSeparated_viewOverIntegers B S hS hZ X.1 hqs
+  have hqs' := isAbsolutelyQuasiSeparated_viewOverIntegers B S hS hZ X.obj hqs
   obtain ⟨sit', E', hE', p', hp'⟩ :=
     ResolutionPropertyDescentSituation.exists_viewOverIntegers_of_exists_epi_idealDirectImage
       B S hS hZ X hqc hqs sit hqc' hqs' h
-  have hres := hTop ⟨viewOverIntegers B S hS hZ X.1, isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u})
-    hS hZ (integersMap B S hS hZ) X.1 X.2⟩ hqc' hqs' sit' ⟨E', hE', p', hp'⟩
-  exact (hasResolutionProperty_viewOverIntegers_iff B hS hZ X.1 X.2).1 hres
+  have hres := hTop ⟨viewOverIntegers B S hS hZ X.obj, isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u})
+    hS hZ (integersMap B S hS hZ) X.obj X.property⟩ hqc' hqs' sit' ⟨E', hE', p', hp'⟩
+  exact (hasResolutionProperty_viewOverIntegers_iff B hS hZ X.obj X.property).1 hres
 
 /-- **The second paragraph of the proof of Stacks 0GV1.**  In the situation of Stacks 0GUY over
 `Spec ℤ` with `π : Y ⟶ X` of finite presentation, if `π_*ℐ` is the quotient of a finite locally
 free `𝒪_X`-module then `X` has the resolution property. -/
 theorem hasResolutionProperty_of_exists_epi_idealDirectImage_of_isFinitePresentation
     {X : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ}
-    {hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.1}
-    {hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X.1}
+    {hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.obj}
+    {hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X.obj}
     (sit : ResolutionPropertyDescentSituation B (⊤_ Scheme.{u}) hZ hZ X hqc hqs)
     (hfp : IsFinitePresentation B (⊤_ Scheme.{u}) hZ sit.π)
-    (h : ∃ (E : Modules.{u, u} B (⊤_ Scheme.{u}) hZ X.1 X.2)
+    (h : ∃ (E : Modules.{u, u} B (⊤_ Scheme.{u}) hZ X.obj X.property)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ sit.idealDirectImage B (⊤_ Scheme.{u}) hZ hZ), Epi p) :
-    HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) hZ X.1 X.2 := by
+    HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) hZ X.obj X.property := by
   obtain ⟨A, hconv, i, sit', E', hE', f, hf⟩ :=
     exists_noetherianApproximation_stage_of_isFinitePresentation B hZ sit hfp h
   let := A.preorder
@@ -268,8 +271,9 @@ and only if `π_*ℐ` is the quotient of a finite locally free `𝒪_X`-module. 
 @[stacks 0GV1]
 theorem hasResolutionProperty_iff_exists_epi_idealDirectImage
     (sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 ↔
-      ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    HasResolutionProperty.{u, u} B S hS X.obj X.property ↔
+      ∃ (E : Modules.{u, u} B S hS X.obj
+          X.property) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
         (p : E ⟶ sit.idealDirectImage B S hS hZ), Epi p :=
   ⟨sit.exists_isFiniteLocallyFreeOnSite_epi_idealDirectImage_of_hasResolutionProperty B S hS hZ,
     hasResolutionProperty_of_exists_epi_idealDirectImage_of_forall_integers B S hS hZ

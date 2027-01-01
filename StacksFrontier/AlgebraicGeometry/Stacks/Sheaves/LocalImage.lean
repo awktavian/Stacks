@@ -86,10 +86,10 @@ def localImagePresheaf
     {F G : 𝒳ᵒᵖ ⥤ Ab.{a}} (f : F ⟶ G) : 𝒳ᵒᵖ ⥤ Ab.{a} where
   obj U := AddCommGrpCat.of (localImageSubgroup J f U)
   map {U V} i := AddCommGrpCat.ofHom {
-    toFun := fun x => ⟨G.map i x.1, by
+    toFun := fun x => ⟨G.map i x.val, by
       change (Subfunctor.range (Functor.whiskerRight f (forget Ab))).sieveOfSection
-        (G.map i x.1) ∈ J V.unop
-      exact (Subfunctor.range (Functor.whiskerRight f (forget Ab))).sheafify J |>.map i x.2⟩
+        (G.map i x.val) ∈ J V.unop
+      exact (Subfunctor.range (Functor.whiskerRight f (forget Ab))).sheafify J |>.map i x.property⟩
     map_zero' := by ext; simp
     map_add' := by intros; ext; simp }
   map_id _ := by ext; simp
@@ -124,14 +124,14 @@ lemma kernel_section_lift
     map_add' := by intro m n; simp [add_zsmul] }
   have hs : s ≫ E.map g = 0 := by
     ext n
-    show (ConcreteCategory.hom (g.hom.app U)) ((n.down : ℤ) • x) = 0
+    change (ConcreteCategory.hom (g.hom.app U)) ((n.down : ℤ) • x) = 0
     rw [map_zsmul, hx]
     simp
   let f := hE'.lift (KernelFork.ofι s hs)
   refine ⟨(ConcreteCategory.hom f) (ULift.up 1), ?_⟩
   have hf' := ConcreteCategory.congr_hom
     (hE'.fac (KernelFork.ofι s hs) WalkingParallelPair.zero) (ULift.up 1)
-  show (ConcreteCategory.hom ((kernel.ι g).hom.app U))
+  change (ConcreteCategory.hom ((kernel.ι g).hom.app U))
       ((ConcreteCategory.hom f) (ULift.up 1)) = x
   calc
     _ = (ConcreteCategory.hom (E.map (kernel.ι g)))
@@ -162,7 +162,7 @@ lemma rawRangePreimage
     {𝒳 : Type vₓ} [Category.{wₓ} 𝒳] {F G : 𝒳ᵒᵖ ⥤ Ab.{a}}
     (f : F ⟶ G) (U : 𝒳ᵒᵖ)
     (s : (Subfunctor.range (Functor.whiskerRight f (forget Ab))).obj U) :
-    ∃ x, (ConcreteCategory.hom (f.app U)) x = s.1 := by
+    ∃ x, (ConcreteCategory.hom (f.app U)) x = s.val := by
   simpa [Subfunctor.range_obj] using s.property
 
 /-- On a section already lying in the subfunctor, the extension to its sheafification agrees
@@ -203,14 +203,14 @@ noncomputable def localImageRawDesc
   · intro U V i
     ext s
     let x := Classical.choose (rawRangePreimage S.g.hom U s)
-    have hx : (ConcreteCategory.hom (S.g.hom.app U)) x = s.1 :=
+    have hx : (ConcreteCategory.hom (S.g.hom.app U)) x = s.val :=
       Classical.choose_spec (rawRangePreimage S.g.hom U s)
     let si := R.toFunctor.map i s
     let y := Classical.choose (rawRangePreimage S.g.hom V si)
     have hgy : (ConcreteCategory.hom (S.g.hom.app V)) y =
         (ConcreteCategory.hom (S.g.hom.app V)) ((S.X₂.obj.map i) x) := by
       calc
-        _ = (ConcreteCategory.hom (S.X₃.obj.map i)) s.1 :=
+        _ = (ConcreteCategory.hom (S.X₃.obj.map i)) s.val :=
           Classical.choose_spec (rawRangePreimage S.g.hom V si)
         _ = (ConcreteCategory.hom (S.X₃.obj.map i))
               ((ConcreteCategory.hom (S.g.hom.app U)) x) := by rw [hx]
@@ -232,7 +232,7 @@ private theorem localImageRawDesc_app_eq
     (hker : Epi (kernel.lift S.g S.f S.zero))
     {A : Sheaf J Ab.{a}} (k : S.X₂ ⟶ A) (hk : S.f ≫ k = 0) (U : 𝒳ᵒᵖ)
     (s : (Subfunctor.range (Functor.whiskerRight S.g.hom (forget Ab))).obj U)
-    {x : S.X₂.obj.obj U} (hx : (ConcreteCategory.hom (S.g.hom.app U)) x = s.1) :
+    {x : S.X₂.obj.obj U} (hx : (ConcreteCategory.hom (S.g.hom.app U)) x = s.val) :
     (localImageRawDesc S hker k hk).app U s = (ConcreteCategory.hom (k.hom.app U)) x :=
   map_sections_eq_of_map_g_eq S.g k (hker.left_cancellation _ _ (by simp [hk])) U
     ((Classical.choose_spec (rawRangePreimage S.g.hom U s)).trans hx.symm)
@@ -244,7 +244,7 @@ lemma localImageRawDesc_zero
     (hker : Epi (kernel.lift S.g S.f S.zero))
     {A : Sheaf J Ab.{a}} (k : S.X₂ ⟶ A) (hk : S.f ≫ k = 0)
     (U : 𝒳ᵒᵖ)
-    (h0 : (Subfunctor.range (Functor.whiskerRight S.g.hom (forget Ab))).obj U 0) :
+    (h0 : 0 ∈ (Subfunctor.range (Functor.whiskerRight S.g.hom (forget Ab))).obj U) :
     (localImageRawDesc S hker k hk).app U ⟨0, h0⟩ = 0 := by
   rw [localImageRawDesc_app_eq S hker k hk U ⟨0, h0⟩ (x := 0) (map_zero _), map_zero]
   rfl
@@ -257,9 +257,9 @@ lemma localImageRawDesc_add
     {A : Sheaf J Ab.{a}} (k : S.X₂ ⟶ A) (hk : S.f ≫ k = 0)
     (U : 𝒳ᵒᵖ)
     (x y : (Subfunctor.range (Functor.whiskerRight S.g.hom (forget Ab))).obj U)
-    (hxy : x.1 + y.1 ∈
+    (hxy : x.val + y.val ∈
       (Subfunctor.range (Functor.whiskerRight S.g.hom (forget Ab))).obj U) :
-    (localImageRawDesc S hker k hk).app U ⟨x.1 + y.1, hxy⟩ =
+    (localImageRawDesc S hker k hk).app U ⟨x.val + y.val, hxy⟩ =
       (localImageRawDesc S hker k hk).app U x +
         (localImageRawDesc S hker k hk).app U y := by
   obtain ⟨x₀, hx₀⟩ := rawRangePreimage S.g.hom U x
@@ -297,21 +297,21 @@ noncomputable def localImageDesc
     rw [sheafifyLift_app_of_mem R r hA U 0 h0]
     exact localImageRawDesc_zero S hker k hk U h0
   · intro x y
-    have hSx : R.sieveOfSection x.1 ∈ J U.unop := by
-      simpa [localImageSubgroup, R] using x.2
-    have hSy : R.sieveOfSection y.1 ∈ J U.unop := by
-      simpa [localImageSubgroup, R] using y.2
+    have hSx : R.sieveOfSection x.val ∈ J U.unop := by
+      simpa [localImageSubgroup, R] using x.property
+    have hSy : R.sieveOfSection y.val ∈ J U.unop := by
+      simpa [localImageSubgroup, R] using y.property
     apply (hA.isSeparated _ (J.intersection_covering hSx hSy)).ext
     intro V i hi
-    change R.sieveOfSection x.1 i ∧ R.sieveOfSection y.1 i at hi
-    have hxV : ((S.X₃.obj ⋙ forget Ab).map i.op) x.1 ∈ R.obj (op V) := hi.1
-    have hyV : ((S.X₃.obj ⋙ forget Ab).map i.op) y.1 ∈ R.obj (op V) := hi.2
-    have hsum : ((S.X₃.obj ⋙ forget Ab).map i.op) x.1 +
-        ((S.X₃.obj ⋙ forget Ab).map i.op) y.1 ∈ R.obj (op V) := by
+    change R.sieveOfSection x.val i ∧ R.sieveOfSection y.val i at hi
+    have hxV : ((S.X₃.obj ⋙ forget Ab).map i.op) x.val ∈ R.obj (op V) := hi.1
+    have hyV : ((S.X₃.obj ⋙ forget Ab).map i.op) y.val ∈ R.obj (op V) := hi.2
+    have hsum : ((S.X₃.obj ⋙ forget Ab).map i.op) x.val +
+        ((S.X₃.obj ⋙ forget Ab).map i.op) y.val ∈ R.obj (op V) := by
       obtain ⟨u, hu⟩ := rawRangePreimage S.g.hom (op V) ⟨_, hxV⟩
       obtain ⟨v, hv⟩ := rawRangePreimage S.g.hom (op V) ⟨_, hyV⟩
       change ∃ z, (ConcreteCategory.hom (S.g.hom.app (op V))) z =
-        ((S.X₃.obj ⋙ forget Ab).map i.op) x.1 + ((S.X₃.obj ⋙ forget Ab).map i.op) y.1
+        ((S.X₃.obj ⋙ forget Ab).map i.op) x.val + ((S.X₃.obj ⋙ forget Ab).map i.op) y.val
       exact ⟨u + v, by rw [map_add, hu, hv]; rfl⟩
     have hres : ∀ z : (R.sheafify J).toFunctor.obj U,
         (A.obj ⋙ forget Ab).map i.op (r'.app U z) =
@@ -323,7 +323,7 @@ noncomputable def localImageDesc
       Subtype.ext rfl
     have hxy' : (R.sheafify J).toFunctor.map i.op (x + y) =
         ⟨_, R.le_sheafify J (op V) hsum⟩ :=
-      Subtype.ext (map_add (ConcreteCategory.hom (S.X₃.obj.map i.op)) x.1 y.1)
+      Subtype.ext (map_add (ConcreteCategory.hom (S.X₃.obj.map i.op)) x.val y.val)
     calc
       _ = r'.app (op V) ((R.sheafify J).toFunctor.map i.op (x + y)) := hres _
       _ = r'.app (op V) ((R.sheafify J).toFunctor.map i.op x) +

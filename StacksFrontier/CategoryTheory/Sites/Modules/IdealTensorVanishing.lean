@@ -88,7 +88,7 @@ theorem whiskerRight_ι_eq_zero
   rw [_root_.PresheafOfModules.zero_app]
   refine ModuleCat.MonoidalCategory.tensor_ext fun x y => ?_
   exact Stacks.tmul_eq_zero_of_smul_eq_zero
-    (A := ToType ((R ⋙ forget₂ CommRingCat RingCat).obj U)) x.val y (h U x.val x.2 y)
+    (A := ToType ((R ⋙ forget₂ CommRingCat RingCat).obj U)) x.val y (h U x.val x.property y)
 
 end Stacks.PresheafOfModules.Submodule
 
@@ -170,7 +170,7 @@ theorem smul_cokernelπ_homOfLE_app_eq_zero (V : X.Cᵒᵖ)
   rw [← map_smul]
   exact Stacks.SheafOfModules.val_app_apply_eq_zero _ _
     (idealSmul_homOfLE_comp_cokernelπ I h hs) V
-    ⟨a • t.val, smul_mem_idealSmul I ha t.2⟩
+    ⟨a • t.val, smul_mem_idealSmul I ha t.property⟩
 
 /-- **The sections of a sheaf of ideals kill the sections of such a quotient.** A section of
 `N/N'` is, after restriction along the arrows of some covering sieve, the image of a section of

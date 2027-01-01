@@ -78,10 +78,6 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 attribute [local instance] hasSheafify_fppfAssociatedTopology_succ
   wEqualsLocallyBijective_fppfAssociatedTopology_succ
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
   (S : Scheme.{u}) (hS : B.Contains S) {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
 

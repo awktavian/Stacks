@@ -43,6 +43,10 @@ formal one of `Stacks.ChaoticSite.derivedCompositeOfCellularImage`.
 * [Stacks Project, Tag 0794](https://stacks.math.columbia.edu/tag/0794)
 -/
 
+attribute [local instance] CommAlgCat.hasSheafify_polynomialTopology
+attribute [local instance] CommAlgCat.hasSheafify_polynomialTowerTopology
+attribute [local instance] CommAlgCat.polynomialTowerThird_isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

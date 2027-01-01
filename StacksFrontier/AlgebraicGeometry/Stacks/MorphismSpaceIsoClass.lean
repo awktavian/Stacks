@@ -76,11 +76,12 @@ theorem morphismSpaceEquiv_app_isoClassSection
         (PresheafOfCategories.isoClassSection eX W c) =
       PresheafOfCategories.isoClassSection eY W
         ((Functor.isoClassMap (p := 𝒳.val.p) (q := 𝒴.val.p)
-          (Functor.isFibredOneMorphism_of_isFiberedInGroupoids 𝒴.property Φ.2)).app (op W) c) := by
+          (Functor.isFibredOneMorphism_of_isFiberedInGroupoids 𝒴.property Φ.property)).app
+              (op W) c) := by
   let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
   let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   induction c using _root_.Quotient.ind with
-  | _ x => exact morphismSpaceEquiv_app_sectionOfObj B S hS 𝒳 𝒴 F G eX eY Φ x.1 x.2
+  | _ x => exact morphismSpaceEquiv_app_sectionOfObj B S hS 𝒳 𝒴 F G eX eY Φ x.val x.property
 
 /-- A morphism `m : F ⟶ G` of the representing presheaves which carries the section named by
 every object `z` of `𝒳` to the section named by `Φ z` is the morphism induced by `Φ`. -/
@@ -88,8 +89,8 @@ theorem morphismSpaceEquiv_eq_of_sectionOfObj
     (Φ : {H : 𝒳.val.obj ⥤ 𝒴.val.obj // H ⋙ 𝒴.val.p = 𝒳.val.p}) (m : F ⟶ G)
     (h : ∀ (z : 𝒳.val.obj) (W : BigFppfOver B S hS) (hz : 𝒳.val.p.obj z = W),
       m.app (op W) (PresheafOfCategories.sectionOfObj eX z hz) =
-        PresheafOfCategories.sectionOfObj eY (Φ.1.obj z)
-          ((Functor.congr_obj Φ.2 z).trans hz)) :
+        PresheafOfCategories.sectionOfObj eY (Φ.val.obj z)
+          ((Functor.congr_obj Φ.property z).trans hz)) :
     morphismSpaceEquiv B S hS 𝒳 𝒴 F G eX eY (Quotient.mk _ Φ) = m := by
   refine natTrans_eq_of_forall_sectionOfObj B S hS 𝒳 F G eX _ m (fun z W hz => ?_)
   rw [morphismSpaceEquiv_app_sectionOfObj]
@@ -101,11 +102,11 @@ morphism induced by `Φ`. This is the form the criterion is applied in: the comm
 usually an identity of functors. -/
 theorem morphismSpaceEquiv_eq_of_comp_eq
     (Φ : {H : 𝒳.val.obj ⥤ 𝒴.val.obj // H ⋙ 𝒴.val.p = 𝒳.val.p}) (m : F ⟶ G)
-    (h : eX.hom.functor ⋙ PresheafOfCategories.elementsMap m = Φ.1 ⋙ eY.hom.functor) :
+    (h : eX.hom.functor ⋙ PresheafOfCategories.elementsMap m = Φ.val ⋙ eY.hom.functor) :
     morphismSpaceEquiv B S hS 𝒳 𝒴 F G eX eY (Quotient.mk _ Φ) = m :=
   morphismSpaceEquiv_eq_of_sectionOfObj B S hS 𝒳 𝒴 F G eX eY Φ m
     (fun z _ hz =>
-      PresheafOfCategories.natTrans_app_sectionOfObj_of_comp_eq m eX eY Φ.1 h z hz _)
+      PresheafOfCategories.natTrans_app_sectionOfObj_of_comp_eq m eX eY Φ.val h z hz _)
 
 end AlgebraicGeometry.Stack
 

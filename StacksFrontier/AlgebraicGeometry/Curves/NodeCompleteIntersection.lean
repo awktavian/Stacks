@@ -232,40 +232,40 @@ theorem isCompleteIntersection_stalk_of_isNode (k : Type u) [Field k] (X : Schem
   obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   let U : X.affineOpens := ⟨U₀, hU₀⟩
-  let _ : Algebra k Γ(X, U.1) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-  have _ : Algebra.FiniteType k Γ(X, U.1) := by
-    show (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom).FiniteType
-    exact (f.finiteType_appLE (isAffineOpen_top _) U.2 _).comp
+  let _ : Algebra k Γ(X, U.val) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+  have _ : Algebra.FiniteType k Γ(X, U.val) := by
+    change (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom).FiniteType
+    exact (f.finiteType_appLE (isAffineOpen_top _) U.property _).comp
       (RingHom.FiniteType.of_surjective _
         (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv.surjective)
-  let _ : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-    (X.presheaf.germ U.1 x hxU).hom.toAlgebra
-  have _ : IsScalarTower k Γ(X, U.1) (X.presheaf.stalk x) := by
+  let _ : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
+    (X.presheaf.germ U.val x hxU).hom.toAlgebra
+  have _ : IsScalarTower k Γ(X, U.val) (X.presheaf.stalk x) := by
     apply IsScalarTower.of_algebraMap_eq
     intro a
     simp only [RingHom.algebraMap_toAlgebra]
-    show (X.presheaf.germ ⊤ x (by simp))
+    change (X.presheaf.germ ⊤ x (by simp))
         (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom a) =
-      (X.presheaf.germ U.1 x hxU)
+      (X.presheaf.germ U.val x hxU)
         ((f.appTop ≫ X.presheaf.map (homOfLE le_top).op)
           (((Scheme.ΓSpecIso (.of k)).inv).hom a))
     simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
     rw [← X.presheaf.germ_res_apply (homOfLE le_top) x hxU]
-  let q : Ideal Γ(X, U.1) := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
-  have _ : q.IsPrime := (U.2.primeIdealOf ⟨x, hxU⟩).isPrime
+  let q : Ideal Γ(X, U.val) := (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
+  have _ : q.IsPrime := (U.property.primeIdealOf ⟨x, hxU⟩).isPrime
   have _ : IsLocalization.AtPrime (X.presheaf.stalk x) q :=
-    U.2.isLocalization_stalk ⟨x, hxU⟩
-  have _ : IsNoetherianRing Γ(X, U.1) := Algebra.FiniteType.isNoetherianRing k Γ(X, U.1)
+    U.property.isLocalization_stalk ⟨x, hxU⟩
+  have _ : IsNoetherianRing Γ(X, U.val) := Algebra.FiniteType.isNoetherianRing k Γ(X, U.val)
   have _ : IsNoetherianRing (Localization.AtPrime q) :=
     IsLocalization.isNoetherianRing q.primeCompl _ inferInstance
   have _ : IsLocalRing (Localization.AtPrime q) :=
     IsLocalization.AtPrime.isLocalRing (Localization.AtPrime q) q
-  let e : Localization.AtPrime q ≃ₐ[Γ(X, U.1)] X.presheaf.stalk x :=
+  let e : Localization.AtPrime q ≃ₐ[Γ(X, U.val)] X.presheaf.stalk x :=
     IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) (X.presheaf.stalk x)
   exact LocalCompleteIntersection.isCompleteIntersection_of_algEquiv k (e.restrictScalars k)
     ((LocalCompleteIntersection.isCompleteIntersection_atPrime_iff_isCompleteIntersectionRing
-      k Γ(X, U.1) q).mpr
+      k Γ(X, U.val) q).mpr
       (LocalCompleteIntersection.isCompleteIntersectionRing_of_ringEquiv e.symm.toRingEquiv hCIR))
 
 end Stacks.Curves

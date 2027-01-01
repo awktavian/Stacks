@@ -68,7 +68,7 @@ theorem exists_etale_isPullback_of_isThickening {U₀ U Q₀ : BigFppfOver B S h
   have : _root_.AlgebraicGeometry.IsClosedImmersion (F.map i₀) := hi.1
   obtain ⟨P', q', hq', e, he, hP'⟩ :=
     Stacks.Etale.exists_etale_pullback_iso_contains_of_isClosedImmersion_of_surjective B
-      (F.map i₀) hi.2 U.left.2 (F.obj Q₀) Q₀.left.2 (F.map q) hq
+      (F.map i₀) hi.2 U.left.property (F.obj Q₀) Q₀.left.property (F.map q) hq
   let P : BigFppfOver B S hS := siteObject B S hS hP' (q' ≫ B.inclusion.map U.hom)
   let p : P ⟶ U := BigFppfOver.homOfCompEq B S hS (T := P) (W := U) q' rfl
   have hp : F.map p = q' := BigFppfOver.toScheme_map_homOfCompEq B S hS _ _
@@ -76,7 +76,7 @@ theorem exists_etale_isPullback_of_isThickening {U₀ U Q₀ : BigFppfOver B S h
     rw [← he, Iso.inv_hom_id_assoc]
   have hk : (e.inv ≫ pullback.fst q' (F.map i₀)) ≫ B.inclusion.map P.hom =
       B.inclusion.map Q₀.hom := by
-    show (e.inv ≫ pullback.fst q' (F.map i₀)) ≫ q' ≫ B.inclusion.map U.hom = _
+    change (e.inv ≫ pullback.fst q' (F.map i₀)) ≫ q' ≫ B.inclusion.map U.hom = _
     rw [Category.assoc, reassoc_of% pullback.condition, reassoc_of% he',
       BigFppfOver.toScheme_map_comp_hom, BigFppfOver.toScheme_map_comp_hom]
   let k : Q₀ ⟶ P := BigFppfOver.homOfCompEq B S hS _ hk
@@ -84,7 +84,7 @@ theorem exists_etale_isPullback_of_isThickening {U₀ U Q₀ : BigFppfOver B S h
     BigFppfOver.toScheme_map_homOfCompEq B S hS _ _
   have hw : k ≫ p = q ≫ i₀ := by
     apply BigFppfOver.map_toScheme_injective B S hS
-    show F.map (k ≫ p) = F.map (q ≫ i₀)
+    change F.map (k ≫ p) = F.map (q ≫ i₀)
     rw [F.map_comp, F.map_comp, hkF, hp, Category.assoc, pullback.condition,
       ← Category.assoc, he']
   have hsq : IsPullback (F.map k) (F.map q) (F.map p) (F.map i₀) := by
@@ -157,8 +157,8 @@ def thickeningPushforward : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (u + 1) where
   obj T := { p : X.obj T × (∀ T' : BigFppfOver B S hS, (T' ⟶ T.unop) →
       X₀.obj (Opposite.op T') → Set (E.obj (Opposite.op T'))) //
     IsPushforwardSection ι c p.1 p.2 }
-  map {T₁ T₂} f := ↾fun p ↦ ⟨(X.map f p.1.1, fun T' g z ↦ p.1.2 T' (g ≫ f.unop) z),
-    p.2.restrict f.unop⟩
+  map {T₁ T₂} f := ↾fun p ↦ ⟨(X.map f p.val.1, fun T' g z ↦ p.val.2 T' (g ≫ f.unop) z),
+    p.property.restrict f.unop⟩
   map_id T := by
     ext p <;> simp
   map_comp f g := by
@@ -166,7 +166,7 @@ def thickeningPushforward : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (u + 1) where
 
 /-- The projection of the pushforward to `X`. -/
 def thickeningPushforwardπ : thickeningPushforward ι c ⟶ X where
-  app _ := ↾fun p ↦ p.1.1
+  app _ := ↾fun p ↦ p.val.1
   naturality _ _ _ := rfl
 
 variable {ι c}
@@ -203,29 +203,29 @@ def thickeningPushforwardι (hinj : ∀ T, Function.Injective (ι.app T)) :
 theorem isPullback_thickeningPushforwardι (hinj : ∀ T, Function.Injective (ι.app T)) :
     IsPullback (thickeningPushforwardι hinj) c (thickeningPushforwardπ ι c) ι := by
   refine isPullback_of_existsUnique_app (by ext; rfl) fun T w z hwz ↦ ?_
-  have hz : ι.app _ z = X.map (𝟙 T.unop).op w.1.1 := by
+  have hz : ι.app _ z = X.map (𝟙 T.unop).op w.val.1 := by
     rw [← hwz]
-    simp only [op_id, FunctorToTypes.map_id_apply]
+    simp only [op_id, Functor.map_id_apply]
     rfl
-  obtain ⟨e, he⟩ := w.2.nonempty T.unop (𝟙 _) z hz
-  have hce : c.app T e = z := (w.2.mem _ _ _ e he).2
+  obtain ⟨e, he⟩ := w.property.nonempty T.unop (𝟙 _) z hz
+  have hce : c.app T e = z := (w.property.mem _ _ _ e he).2
   refine ⟨e, ⟨?_, hce⟩, fun e' ⟨he'w, he'z⟩ ↦ ?_⟩
   · refine Subtype.ext (Prod.ext ?_ ?_)
-    · show ι.app T (c.app T e) = w.1.1
+    · change ι.app T (c.app T e) = w.val.1
       rw [hce]
       exact hwz.symm
     · refine IsPushforwardSection.eq_of_subset
-        (x := w.1.1) ?_ w.2 fun T' g z' e' he' ↦ ?_
-      · have := ((thickeningPushforwardι (c := c) hinj).app T e).2
+        (x := w.val.1) ?_ w.property fun T' g z' e' he' ↦ ?_
+      · have := ((thickeningPushforwardι (c := c) hinj).app T e).property
         change IsPushforwardSection ι c (ι.app T (c.app T e)) _ at this
         rwa [hce, ← hwz] at this
       · obtain ⟨rfl, rfl⟩ := he'
-        have := w.2.map T.unop T' g (𝟙 _) z e he
+        have := w.property.map T.unop T' g (𝟙 _) z e he
         rwa [Category.comp_id, ← hce] at this
-  · have h₁ : e' ∈ w.1.2 T.unop (𝟙 _) z := by
+  · have h₁ : e' ∈ w.val.2 T.unop (𝟙 _) z := by
       rw [← he'w]
       exact ⟨by simp, by rw [← he'z]; simp⟩
-    exact w.2.subsingleton _ _ _ h₁ he
+    exact w.property.subsingleton _ _ _ h₁ he
 
 /-- A natural transformation out of a universe-lifted representable presheaf, evaluated at a
 composite. -/
@@ -346,7 +346,7 @@ theorem existsUnique_map_pushforwardGraph
     (hi : Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme B S hS).map i₀))
     (hp : Etale ((BigFppfOver.toScheme B S hS).map p)) {T : BigFppfOver B S hS}
     (w : (thickeningPushforward ι c).obj (Opposite.op T)) (a : T ⟶ U)
-    (hwa : w.1.1 = ξ.app _ ⟨a⟩) :
+    (hwa : w.val.1 = ξ.app _ ⟨a⟩) :
     ∃! b : T ⟶ P, (thickeningPushforward ι c).map b.op
       ⟨(ξ.app _ ⟨p⟩, pushforwardGraph fst₀ fst₁ q k),
         isPushforwardSection_pushforwardGraph hsq₀ hsq₁ hsq⟩ = w ∧ b ≫ p = a := by
@@ -355,25 +355,25 @@ theorem existsUnique_map_pushforwardGraph
   let t' := pullback.fst a i₀
   let t₀ := pullback.snd a i₀
   let z₀ := fst₀.app (Opposite.op (pullback a i₀)) ⟨t₀⟩
-  have hz₀ : ι.app _ z₀ = X.map t'.op w.1.1 := by
+  have hz₀ : ι.app _ z₀ = X.map t'.op w.val.1 := by
     refine (app_eq_of_isPullback hsq₀ t₀).trans ?_
     rw [← pullback.condition, app_up_comp, hwa]
-  obtain ⟨e₀, he₀⟩ := w.2.nonempty _ t' z₀ hz₀
-  have hce₀ : c.app _ e₀ = z₀ := (w.2.mem _ _ _ _ he₀).2
+  obtain ⟨e₀, he₀⟩ := w.property.nonempty _ t' z₀ hz₀
+  have hce₀ : c.app _ e₀ = z₀ := (w.property.mem _ _ _ _ he₀).2
   obtain ⟨m₀, hm₀e, hm₀q'⟩ := exists_lift_of_isPullback hsq₁ e₀ t₀ hce₀
   obtain ⟨ψ, ⟨hψp, hψk⟩, hψuniq⟩ :=
     uniqueLiftingAlong_bigFppfOver B S hS i₀ a p
       (Stacks.Etale.universalHomeomorphism_of_isClosedImmersion_of_surjective _ hi.2) hp t' t₀ k q
       (IsPullback.of_hasPullback a i₀) hsq m₀ hm₀q'
-  have hψ₁ : X.map ψ.op (ξ.app _ ⟨p⟩) = w.1.1 := by
+  have hψ₁ : X.map ψ.op (ξ.app _ ⟨p⟩) = w.val.1 := by
     rw [← app_up_comp, hψp, hwa]
   refine ⟨ψ, ⟨Subtype.ext (Prod.ext hψ₁ ?_), hψp⟩, fun b ⟨hbw, hbp⟩ ↦ hψuniq b ⟨hbp, ?_⟩⟩
-  · exact pushforwardGraph_restrict_eq hsq₀ hsq₁ hsq hψp hψk hm₀q' w.2 hψ₁
+  · exact pushforwardGraph_restrict_eq hsq₀ hsq₁ hsq hψp hψk hm₀q' w.property hψ₁
       (by rwa [hm₀e])
   · have he₀' : e₀ ∈ pushforwardGraph fst₀ fst₁ q k _ (t' ≫ b) z₀ := by
-      show e₀ ∈ (fun T' g z ↦ pushforwardGraph fst₀ fst₁ q k T' (g ≫ b) z) _ t' z₀
-      rwa [show (fun T' g z ↦ pushforwardGraph fst₀ fst₁ q k T' (g ≫ b) z) = w.1.2 from
-        congrArg (fun v ↦ v.1.2) hbw]
+      change e₀ ∈ (fun T' g z ↦ pushforwardGraph fst₀ fst₁ q k T' (g ≫ b) z) _ t' z₀
+      rwa [show (fun T' g z ↦ pushforwardGraph fst₀ fst₁ q k T' (g ≫ b) z) = w.val.2 from
+        congrArg (fun v ↦ v.val.2) hbw]
     obtain ⟨m, hmk, hmz, hme⟩ := he₀'
     have hmq : m ≫ q = t₀ := eq_of_isPullback hsq₀ hmz (by
       rw [Category.assoc, ← hsq.w, ← Category.assoc, hmk, Category.assoc, hbp,
@@ -408,7 +408,7 @@ theorem exists_isPullback_thickeningPushforwardπ
   refine ⟨P, p, uliftYonedaEquiv.symm r₀, hp,
     isPullback_of_existsUnique_app ?_ fun T w a hwa ↦ ?_⟩
   · ext T ⟨b⟩
-    show X.map b.op (ξ.app _ ⟨p⟩) = ξ.app T ⟨b ≫ p⟩
+    change X.map b.op (ξ.app _ ⟨p⟩) = ξ.app T ⟨b ≫ p⟩
     rw [app_up_comp]
   · obtain ⟨T⟩ := T
     obtain ⟨a⟩ := a
@@ -460,7 +460,7 @@ theorem existsUnique_isAmalgamation_of_isPullback_uliftYoneda
     ULift.up (l f hf)
   have hlf : lf.Compatible := by
     intro Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hcomm
-    show (⟨g₁ ≫ l f₁ h₁⟩ : ULift.{u + 1} (Z ⟶ P)) = ⟨g₂ ≫ l f₂ h₂⟩
+    change (⟨g₁ ≫ l f₁ h₁⟩ : ULift.{u + 1} (Z ⟶ P)) = ⟨g₂ ≫ l f₂ h₂⟩
     refine congrArg ULift.up (eq_of_isPullback_uliftYoneda hpb ?_ ?_)
     · rw [app_up_comp, app_up_comp, hl₁, hl₁]
       exact hs g₁ g₂ h₁ h₂ hcomm
@@ -476,7 +476,7 @@ theorem existsUnique_isAmalgamation_of_isPullback_uliftYoneda
       (by rw [htx, hξ]; simp)
     have hl't : lf.IsAmalgamation ⟨l'⟩ := by
       intro Y f hf
-      show (⟨f ≫ l'⟩ : ULift.{u + 1} (Y ⟶ P)) = ⟨l f hf⟩
+      change (⟨f ≫ l'⟩ : ULift.{u + 1} (Y ⟶ P)) = ⟨l f hf⟩
       refine congrArg ULift.up (eq_of_isPullback_uliftYoneda hpb ?_ ?_)
       · rw [app_up_comp, hl₁, hl'₁]
         exact ht f hf

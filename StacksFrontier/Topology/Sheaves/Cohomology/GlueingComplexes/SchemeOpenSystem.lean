@@ -307,7 +307,7 @@ def SolutionOver.mono {Y Y' : X.Opens} (sol : S.SolutionOver Y) (h : Y' ≤ Y) :
 
 /-- An open contained in the empty open is an empty scheme. -/
 theorem isEmpty_toScheme_of_le_bot {W : X.Opens} (h : W ≤ ⊥) : IsEmpty W.toScheme :=
-  ⟨fun x => by simpa using h x.2⟩
+  ⟨fun x => by simpa using h x.property⟩
 
 variable (S) in
 /-- The solution over the empty open. -/

@@ -45,7 +45,7 @@ structure FlatBaseChangeSituation where
   /-- On every generic point of an irreducible component of a fibre, the new dimension function
   is the old one plus `c`. -/
   dimensionFunction_eq_add : ∀ (s : base.S) (s' : genericPoints (g ⁻¹' {s} : Set baseChange.S)),
-    baseChange.dimensionFunction s'.1.1 = base.dimensionFunction s + c
+    baseChange.dimensionFunction s'.val.val = base.dimensionFunction s + c
 
 attribute [instance] FlatBaseChangeSituation.flat
 

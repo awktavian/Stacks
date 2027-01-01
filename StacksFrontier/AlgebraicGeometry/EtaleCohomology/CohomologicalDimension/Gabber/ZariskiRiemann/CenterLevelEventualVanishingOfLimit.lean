@@ -9,8 +9,8 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.CohomologicalDime
 This file proves `AlgebraicGeometry.Scheme.ZariskiRiemann.CenterLevelEventualVanishing`, the limit
 layer of Gabber's germ-killing step at a valuation ring `V` of `K = Frac B` containing `B`
 (Travaux de Gabber, Exposé XVIII-A, last remark of §2, Steps 2
-and 4 of the proof). For a center range system `R_a` over the images `A_a ⊆ V` of the local rings at the
-centers, the levels `η ×_{Spec A_a} Spec R_a` are identified with
+and 4 of the proof). For a center range system `R_a` over the images `A_a ⊆ V` of the local rings at
+the centers, the levels `η ×_{Spec A_a} Spec R_a` are identified with
 `Spec R_a ×_{Spec B} Spec K`
 (`AlgebraicGeometry.Scheme.ZariskiRiemann.CenterRangeSystem.levelComparison`): both are the
 spectrum of the localization of `R_a` at the image of `B ∖ 0`, as `K` is the localization of `A_a`
@@ -77,7 +77,7 @@ theorem isLocalization_map_nonZeroDivisors :
     exact IsLocalization.map_units (FractionRing B) (⟨b, hb⟩ : nonZeroDivisors B)
   · intro z
     obtain ⟨⟨x, y⟩, h⟩ := IsLocalization.surj (nonZeroDivisors B) z
-    refine ⟨⟨β x, ⟨β y, y, y.2, rfl⟩⟩, ?_⟩
+    refine ⟨⟨β x, ⟨β y, y, y.property, rfl⟩⟩, ?_⟩
     change z * algebraMap A (FractionRing B) (β y) = algebraMap A (FractionRing B) (β x)
     rw [hβ, hβ]
     exact h
@@ -163,7 +163,7 @@ theorem levelComparison_w (a : centerRanges V hV) :
       S.levelToGeneric a ≫ Spec.map (CommRingCat.ofHom (algebraMap B (FractionRing B))) := by
   have h := congrArg (· ≫ Spec.map (CommRingCat.ofHom (centerRangesBaseMap V hV a)))
     (pullback.condition (f := Spec.map (CommRingCat.ofHom (toFractionRing a)))
-      (g := Spec.map (CommRingCat.ofHom (algebraMap a.1 (S.R a))))).symm
+      (g := Spec.map (CommRingCat.ofHom (algebraMap a.val (S.R a))))).symm
   simp only [Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp] at h
   exact h
 
@@ -187,33 +187,33 @@ theorem levelComparison_levelToGeneric (a : centerRanges V hV) :
 /-- **The comparison of levels is an isomorphism**: through `pullbackSpecIso` it is the spectrum
 of `K ⊗_{A_a} R_a ≅ R_a ⊗_{A_a} K ≅ R_a ⊗_B K` (`tensorBaseChangeEquiv`). -/
 instance isIso_levelComparison (a : centerRanges V hV) : IsIso (S.levelComparison a) := by
-  let : Algebra a.1 (FractionRing B) := (toFractionRing a).toAlgebra
+  let : Algebra a.val (FractionRing B) := (toFractionRing a).toAlgebra
   let : Algebra B (S.R a) := (levelBaseMap V hV S.R a).toAlgebra
-  have hβ : ∀ b, algebraMap a.1 (FractionRing B) (centerRangesBaseMap V hV a b) =
+  have hβ : ∀ b, algebraMap a.val (FractionRing B) (centerRangesBaseMap V hV a b) =
       algebraMap B (FractionRing B) b := fun _ => rfl
-  have hinj : Function.Injective (algebraMap a.1 (FractionRing B)) :=
+  have hinj : Function.Injective (algebraMap a.val (FractionRing B)) :=
     fun x y h => Subtype.ext (Subtype.ext h)
-  have hR : ∀ b, algebraMap B (S.R a) b = algebraMap a.1 (S.R a) (centerRangesBaseMap V hV a b) :=
+  have hR : ∀ b, algebraMap B (S.R a) b = algebraMap a.val (S.R a) (centerRangesBaseMap V hV a b) :=
     fun _ => rfl
   let χ := tensorBaseChangeEquiv (centerRangesBaseMap V hV a) hβ hinj (S.R a) hR
-  let θ : S.R a ⊗[B] FractionRing B ≃+* FractionRing B ⊗[a.1] S.R a :=
+  let θ : S.R a ⊗[B] FractionRing B ≃+* FractionRing B ⊗[a.val] S.R a :=
     χ.symm.toRingEquiv.trans
-      (Algebra.TensorProduct.comm a.1 (S.R a) (FractionRing B)).toRingEquiv
+      (Algebra.TensorProduct.comm a.val (S.R a) (FractionRing B)).toRingEquiv
   have hθ1 : ∀ r : S.R a, θ (r ⊗ₜ 1) = 1 ⊗ₜ r := fun r => by
-    have h1 : χ.symm (r ⊗ₜ[B] (1 : FractionRing B)) = r ⊗ₜ[a.1] (1 : FractionRing B) :=
+    have h1 : χ.symm (r ⊗ₜ[B] (1 : FractionRing B)) = r ⊗ₜ[a.val] (1 : FractionRing B) :=
       χ.symm.commutes r
-    change Algebra.TensorProduct.comm a.1 (S.R a) (FractionRing B) (χ.symm (r ⊗ₜ 1)) = 1 ⊗ₜ r
+    change Algebra.TensorProduct.comm a.val (S.R a) (FractionRing B) (χ.symm (r ⊗ₜ 1)) = 1 ⊗ₜ r
     rw [h1, Algebra.TensorProduct.comm_tmul]
   have hθ2 : ∀ k : FractionRing B, θ (1 ⊗ₜ k) = k ⊗ₜ 1 := fun k => by
-    have h2 : χ.symm ((1 : S.R a) ⊗ₜ[B] k) = (1 : S.R a) ⊗ₜ[a.1] k := by
+    have h2 : χ.symm ((1 : S.R a) ⊗ₜ[B] k) = (1 : S.R a) ⊗ₜ[a.val] k := by
       rw [AlgEquiv.symm_apply_eq]
       exact (tensorBaseChangeEquiv_one_tmul _ hβ hinj (S.R a) hR k).symm
-    change Algebra.TensorProduct.comm a.1 (S.R a) (FractionRing B) (χ.symm (1 ⊗ₜ k)) = k ⊗ₜ 1
+    change Algebra.TensorProduct.comm a.val (S.R a) (FractionRing B) (χ.symm (1 ⊗ₜ k)) = k ⊗ₜ 1
     rw [h2, Algebra.TensorProduct.comm_tmul]
   let φ : CommRingCat.of (S.R a ⊗[B] FractionRing B) ⟶
-      CommRingCat.of (FractionRing B ⊗[a.1] S.R a) :=
+      CommRingCat.of (FractionRing B ⊗[a.val] S.R a) :=
     CommRingCat.ofHom θ.toRingHom
-  let ψ : CommRingCat.of (FractionRing B ⊗[a.1] S.R a) ⟶
+  let ψ : CommRingCat.of (FractionRing B ⊗[a.val] S.R a) ⟶
       CommRingCat.of (S.R a ⊗[B] FractionRing B) :=
     CommRingCat.ofHom θ.symm.toRingHom
   have e1 : φ ≫ ψ = 𝟙 _ := CommRingCat.hom_ext (RingHom.ext fun x => θ.symm_apply_apply x)
@@ -221,7 +221,7 @@ instance isIso_levelComparison (a : centerRanges V hV) : IsIso (S.levelCompariso
   have : IsIso (Spec.map φ) :=
     ⟨⟨Spec.map ψ, by rw [← Spec.map_comp, e2, Spec.map_id],
       by rw [← Spec.map_comp, e1, Spec.map_id]⟩⟩
-  let P := pullbackSpecIso a.1 (FractionRing B) (S.R a)
+  let P := pullbackSpecIso a.val (FractionRing B) (S.R a)
   let Q := pullbackSpecIso B (S.R a) (FractionRing B)
   have hI : IsIso (P.hom ≫ Spec.map φ ≫ Q.inv) := inferInstance
   have key : S.levelComparison a = P.hom ≫ Spec.map φ ≫ Q.inv := by
@@ -231,16 +231,16 @@ instance isIso_levelComparison (a : centerRanges V hV) : IsIso (S.levelCompariso
       have h3 : CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom :
             S.R a →+* S.R a ⊗[B] FractionRing B) ≫ φ =
           CommRingCat.ofHom ((Algebra.TensorProduct.includeRight :
-            S.R a →ₐ[a.1] FractionRing B ⊗[a.1] S.R a) :
-              S.R a →+* FractionRing B ⊗[a.1] S.R a) :=
+            S.R a →ₐ[a.val] FractionRing B ⊗[a.val] S.R a) :
+              S.R a →+* FractionRing B ⊗[a.val] S.R a) :=
         CommRingCat.hom_ext (RingHom.ext hθ1)
-      refine (pullbackSpecIso_hom_snd a.1 (FractionRing B) (S.R a)).symm.trans
+      refine (pullbackSpecIso_hom_snd a.val (FractionRing B) (S.R a)).symm.trans
         (Eq.trans ?_ ((Category.assoc _ _ _).trans (congrArg (P.hom ≫ ·)
           (Category.assoc _ _ _))).symm)
       calc P.hom ≫ Spec.map (CommRingCat.ofHom
             ((Algebra.TensorProduct.includeRight :
-              S.R a →ₐ[a.1] FractionRing B ⊗[a.1] S.R a) :
-                S.R a →+* FractionRing B ⊗[a.1] S.R a))
+              S.R a →ₐ[a.val] FractionRing B ⊗[a.val] S.R a) :
+                S.R a →+* FractionRing B ⊗[a.val] S.R a))
         _ = P.hom ≫ Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom :
             S.R a →+* S.R a ⊗[B] FractionRing B) ≫ φ) :=
             congrArg (fun t => P.hom ≫ Spec.map t) h3.symm
@@ -256,14 +256,14 @@ instance isIso_levelComparison (a : centerRanges V hV) : IsIso (S.levelCompariso
             FractionRing B →ₐ[B] S.R a ⊗[B] FractionRing B) :
               FractionRing B →+* S.R a ⊗[B] FractionRing B) ≫ φ =
           CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom :
-            FractionRing B →+* FractionRing B ⊗[a.1] S.R a) :=
+            FractionRing B →+* FractionRing B ⊗[a.val] S.R a) :=
         CommRingCat.hom_ext (RingHom.ext hθ2)
-      refine (pullbackSpecIso_hom_fst a.1 (FractionRing B) (S.R a)).symm.trans
+      refine (pullbackSpecIso_hom_fst a.val (FractionRing B) (S.R a)).symm.trans
         (Eq.trans ?_ ((Category.assoc _ _ _).trans (congrArg (P.hom ≫ ·)
           (Category.assoc _ _ _))).symm)
       calc P.hom ≫ Spec.map (CommRingCat.ofHom
             (Algebra.TensorProduct.includeLeftRingHom :
-              FractionRing B →+* FractionRing B ⊗[a.1] S.R a))
+              FractionRing B →+* FractionRing B ⊗[a.val] S.R a))
         _ = P.hom ≫ Spec.map (CommRingCat.ofHom ((Algebra.TensorProduct.includeRight :
             FractionRing B →ₐ[B] S.R a ⊗[B] FractionRing B) :
               FractionRing B →+* S.R a ⊗[B] FractionRing B) ≫ φ) :=
@@ -325,8 +325,8 @@ def levelDiagramIso : S.levelDiagram ≅
     (fun {a b} h => S.levelMap_levelComparison b.unop a.unop h.unop.le)
 
 variable [Algebra V S.colimit]
-  (hpin : ∀ (a : centerRanges V hV) (x : a.1), algebraMap V S.colimit x =
-    Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a (algebraMap a.1 (S.R a) x))
+  (hpin : ∀ (a : centerRanges V hV) (x : a.val), algebraMap V S.colimit x =
+    Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a (algebraMap a.val (S.R a) x))
 
 /-- The limit cone of the levels, with apex `Spec (colim R_a) ×_{Spec B} Spec K`. -/
 def levelCone : Cone S.levelDiagram :=

@@ -92,7 +92,7 @@ theorem affineQuasicoherentPushforwardEquivalence_functor (X : AlgebraicSpaces B
 /-- Bracketing a morphism of algebra sheaves between identities does not change the map it
 induces on underlying sheaves of rings. -/
 theorem id_comp_comp_id_right {X : AlgebraicSpaces B S hS}
-    {A C : AlgebraSheaf.{u, u} B S hS X.1 X.2} (g : A ⟶ C) :
+    {A C : AlgebraSheaf.{u, u} B S hS X.obj X.property} (g : A ⟶ C) :
     (𝟙 A ≫ g ≫ 𝟙 C).right = g.right :=
   congrArg (fun k : A ⟶ C => k.right) ((Category.id_comp _).trans (Category.comp_id g))
 

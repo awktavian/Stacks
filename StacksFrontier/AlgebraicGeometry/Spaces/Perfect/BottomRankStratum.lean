@@ -180,7 +180,7 @@ def IsUniversallyFreeBottom (hL : HasDerivedModulePullbacks B S hS)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (a : ℤ) (r : ℕ) {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) : Prop :=
   ∀ (Y' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y),
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.1 Y'.2)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.obj Y'.property)
       (pullbackHomology hL E a (g ≫ f)) r
 
 /-- **The derived-pullback computation.** Rank `r` local freeness of `H^a(Lf^* E)` passes to
@@ -196,9 +196,9 @@ def BottomRankBaseChange (hL : HasDerivedModulePullbacks B S hS)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (a : ℤ) (r : ℕ) : Prop :=
   ∀ {Y Y' : AlgebraicSpaces B S hS} (f : Y ⟶ X) (g : Y' ⟶ Y),
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property)
       (pullbackHomology hL E a f) r →
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.1 Y'.2)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.obj Y'.property)
       (pullbackHomology hL E a (g ≫ f)) r
 
 variable {hL : HasDerivedModulePullbacks B S hS} {X : AlgebraicSpaces B S hS}
@@ -218,7 +218,7 @@ theorem IsUniversallyFreeBottom.comp {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ 
 `r`.** This is the condition at the identity. -/
 theorem IsUniversallyFreeBottom.self {Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     (h : IsUniversallyFreeBottom hL E a r f) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property)
       (pullbackHomology hL E a f) r := by
   simpa only [Category.id_comp] using h Y (𝟙 Y)
 
@@ -228,7 +228,7 @@ as rank `r` local freeness of the bottom cohomology is inherited by further pull
 theorem isUniversallyFreeBottom_iff (hbc : BottomRankBaseChange hL E a r)
     {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
     IsUniversallyFreeBottom hL E a r f ↔
-      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2)
+      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property)
         (pullbackHomology hL E a f) r :=
   ⟨fun h => h.self, fun h _ g => hbc f g h⟩
 
@@ -249,7 +249,7 @@ structure IsBottomRankStratum (hL : HasDerivedModulePullbacks B S hS)
   /-- `j` is an immersion, so `Z` is a locally closed subspace of `X`. -/
   isImmersion : IsImmersion B S hS j.hom
   /-- Description (1): `H^a(Lj^* E)` is finite locally free of rank `r`. -/
-  freeRank : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2)
+  freeRank : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property)
     (pullbackHomology hL E a j) r
   /-- Description (2): a morphism factors through `j` exactly when it is universally of bottom
   rank `r`. -/
@@ -315,7 +315,7 @@ theorem isBottomRankStratum_of_factorsThrough_iff (hbc : BottomRankBaseChange hL
     {Z : AlgebraicSpaces B S hS} {j : Z ⟶ X} (hj : IsImmersion B S hS j.hom)
     (hfactor : ∀ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ X),
       (∃ g : Y ⟶ Z, g ≫ j = f) ↔
-        RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2)
+        RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property)
           (pullbackHomology hL E a f) r) :
     IsBottomRankStratum hL E a r j where
   isImmersion := hj
@@ -349,7 +349,7 @@ This is the degenerate case `Z = X` of [stacks 0D21]. The hypothesis is phrased 
 than at `E` itself because this development has no identity isomorphism for the derived pullback
 of an algebraic space: `H^a(L(𝟙_X)^* E)` is not known here to be `H^a(E)`. -/
 theorem isBottomRankStratum_id (hbc : BottomRankBaseChange hL E a r)
-    (hE : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
+    (hE : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
       (pullbackHomology hL E a (𝟙 X)) r) :
     IsBottomRankStratum hL E a r (𝟙 X) where
   isImmersion := isImmersion_id _

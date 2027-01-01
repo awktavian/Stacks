@@ -65,7 +65,7 @@ evaluation at `X` preserves coproducts, and each summand has free modules of sec
 instance projective_freeYonedaCoproduct_obj (M : PresheafOfModules.{u} R) (X : Cᵒᵖ) :
     Projective (M.freeYonedaCoproduct.obj X) := by
   have : ∀ m : M.Elements, Projective ((evaluation R X).obj (Elements.freeYoneda m)) :=
-    fun m ↦ projective_free_obj (R := R) (yoneda.obj m.1.unop) X
+    fun m ↦ projective_free_obj (R := R) (yoneda.obj m.obj.unop) X
   exact Projective.of_iso
     (PreservesCoproduct.iso (evaluation R X) (Elements.freeYoneda (M := M))).symm inferInstance
 

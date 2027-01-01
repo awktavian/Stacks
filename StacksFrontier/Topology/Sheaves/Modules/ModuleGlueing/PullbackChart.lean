@@ -68,7 +68,7 @@ theorem exists_factorization_of_iSup_opensRange_eq_top {ι : Type u} {W : ι →
     ∃ (i : ι) (V : T.Opens) (g : (V : Scheme.{u}) ⟶ W i), t ∈ V ∧ V.ι ≫ h = g ≫ f i := by
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hcover.ge (show h.base t ∈ (⊤ : S.Opens) from trivial))
   exact ⟨i, h ⁻¹ᵁ (f i).opensRange, IsOpenImmersion.lift (f i)
-    ((h ⁻¹ᵁ (f i).opensRange).ι ≫ h) (by rintro _ ⟨v, rfl⟩; exact v.2), hi,
+    ((h ⁻¹ᵁ (f i).opensRange).ι ≫ h) (by rintro _ ⟨v, rfl⟩; exact v.property), hi,
     (IsOpenImmersion.lift_fac _ _ _).symm⟩
 
 end AlgebraicGeometry.Scheme.Modules

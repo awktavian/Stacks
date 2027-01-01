@@ -39,16 +39,17 @@ and target; `f ≫ g` is `g` after `f`. -/
 instance Groupoid.instGroupoidPt (C : SmallAlg A' κ) : CategoryTheory.Groupoid.{u} (G.Pt C) where
   Hom x y := {g : G.arr.obj C // G.src g = x.pt ∧ G.tgt g = y.pt}
   id x := ⟨G.idt x.pt, G.src_idt _, G.tgt_idt _⟩
-  comp f g := ⟨G.comp g.1 f.1 (g.2.1.trans f.2.2.symm), (G.src_comp _ _ _).trans f.2.1,
-    (G.tgt_comp _ _ _).trans g.2.2⟩
-  id_comp f := Subtype.ext ((G.comp_eq' rfl (congrArg G.idt f.2.1.symm) _
-    (G.tgt_idt _).symm).trans (G.comp_idt f.1))
-  comp_id f := Subtype.ext ((G.comp_eq' (congrArg G.idt f.2.2.symm) rfl _
-    (G.src_idt _)).trans (G.idt_comp f.1))
-  assoc f g h := Subtype.ext (G.assoc h.1 g.1 f.1 _ _).symm
-  inv f := ⟨G.inv f.1, (G.src_inv _).trans f.2.2, (G.tgt_inv _).trans f.2.1⟩
-  inv_comp f := Subtype.ext ((G.comp_inv f.1).trans (congrArg G.idt f.2.2))
-  comp_inv f := Subtype.ext ((G.inv_comp f.1).trans (congrArg G.idt f.2.1))
+  comp f g := ⟨G.comp g.val f.val (g.property.1.trans f.property.2.symm),
+      (G.src_comp _ _ _).trans f.property.1,
+    (G.tgt_comp _ _ _).trans g.property.2⟩
+  id_comp f := Subtype.ext ((G.comp_eq' rfl (congrArg G.idt f.property.1.symm) _
+    (G.tgt_idt _).symm).trans (G.comp_idt f.val))
+  comp_id f := Subtype.ext ((G.comp_eq' (congrArg G.idt f.property.2.symm) rfl _
+    (G.src_idt _)).trans (G.idt_comp f.val))
+  assoc f g h := Subtype.ext (G.assoc h.val g.val f.val _ _).symm
+  inv f := ⟨G.inv f.val, (G.src_inv _).trans f.property.2, (G.tgt_inv _).trans f.property.1⟩
+  inv_comp f := Subtype.ext ((G.comp_inv f.val).trans (congrArg G.idt f.property.2))
+  comp_inv f := Subtype.ext ((G.inv_comp f.val).trans (congrArg G.idt f.property.1))
 
 /-- An arrow of `G` as a morphism between its source and target. -/
 def Groupoid.toHom {x y : G.Pt C} (g : G.arr.obj C) (hs : G.src g = x.pt) (ht : G.tgt g = y.pt) :
@@ -58,7 +59,7 @@ def Groupoid.toHom {x y : G.Pt C} (g : G.arr.obj C) (hs : G.src g = x.pt) (ht : 
 /-- The underlying arrow of `G.toHom g hs ht` is `g`. -/
 @[simp]
 theorem Groupoid.toHom_val {x y : G.Pt C} (g : G.arr.obj C) (hs : G.src g = x.pt)
-    (ht : G.tgt g = y.pt) : (G.toHom g hs ht).1 = g := rfl
+    (ht : G.tgt g = y.pt) : (G.toHom g hs ht).val = g := rfl
 
 /-- Equal arrows give equal morphisms under `Groupoid.toHom`, whatever the endpoint proofs. -/
 theorem Groupoid.toHom_congr {x y : G.Pt C} {g g' : G.arr.obj C} (h : g = g')
@@ -68,34 +69,34 @@ theorem Groupoid.toHom_congr {x y : G.Pt C} {g g' : G.arr.obj C} (h : g = g')
 
 /-- The underlying arrow of `f ≫ g` is the composite of `g` after `f` in `G`. -/
 theorem Groupoid.comp_val {x y z : G.Pt C} (f : x ⟶ y) (g : y ⟶ z) :
-    (f ≫ g).1 = G.comp g.1 f.1 (g.2.1.trans f.2.2.symm) := rfl
+    (f ≫ g).val = G.comp g.val f.val (g.property.1.trans f.property.2.symm) := rfl
 
 /-- The underlying arrow of the inverse of `f` is the inverse of `f` in `G`. -/
 theorem Groupoid.inv_val {x y : G.Pt C} (f : x ⟶ y) :
-    (CategoryTheory.Groupoid.inv f).1 = G.inv f.1 := rfl
+    (CategoryTheory.Groupoid.inv f).val = G.inv f.val := rfl
 
 /-- The underlying arrow of the identity of `x` is the identity arrow of `G` at `x.pt`. -/
-theorem Groupoid.id_val (x : G.Pt C) : (𝟙 x : x ⟶ x).1 = G.idt x.pt := rfl
+theorem Groupoid.id_val (x : G.Pt C) : (𝟙 x : x ⟶ x).val = G.idt x.pt := rfl
 
 /-- The source of the underlying arrow of a morphism `x ⟶ y` is `x.pt`. -/
-theorem Groupoid.src_val {x y : G.Pt C} (f : x ⟶ y) : G.src f.1 = x.pt := f.2.1
+theorem Groupoid.src_val {x y : G.Pt C} (f : x ⟶ y) : G.src f.val = x.pt := f.property.1
 
 /-- The target of the underlying arrow of a morphism `x ⟶ y` is `y.pt`. -/
-theorem Groupoid.tgt_val {x y : G.Pt C} (f : x ⟶ y) : G.tgt f.1 = y.pt := f.2.2
+theorem Groupoid.tgt_val {x y : G.Pt C} (f : x ⟶ y) : G.tgt f.val = y.pt := f.property.2
 
 /-- Pulling the underlying arrow of `f ≫ g` back along `φ` gives the composite of the pulled-back
 arrows. -/
 theorem Groupoid.map_comp_val {D : SmallAlg A' κ} (φ : C ⟶ D) {x y z : G.Pt C} (f : x ⟶ y)
     (g : y ⟶ z) :
-    G.arr.map φ (f ≫ g).1 = G.comp (G.arr.map φ g.1) (G.arr.map φ f.1)
-      (by rw [G.src_map, G.tgt_map, g.2.1, f.2.2]) :=
-  G.comp_map φ g.1 f.1 _
+    G.arr.map φ (f ≫ g).val = G.comp (G.arr.map φ g.val) (G.arr.map φ f.val)
+      (by rw [G.src_map, G.tgt_map, g.property.1, f.property.2]) :=
+  G.comp_map φ g.val f.val _
 
 /-- Pulling the underlying arrow of the inverse of `f` back along `φ` gives the inverse of the
 pulled-back arrow. -/
 theorem Groupoid.map_inv_val {D : SmallAlg A' κ} (φ : C ⟶ D) {x y : G.Pt C} (f : x ⟶ y) :
-    G.arr.map φ (CategoryTheory.Groupoid.inv f).1 = G.inv (G.arr.map φ f.1) :=
-  G.inv_map φ f.1
+    G.arr.map φ (CategoryTheory.Groupoid.inv f).val = G.inv (G.arr.map φ f.val) :=
+  G.inv_map φ f.val
 
 /-- An arrow after another one after the inverse of their composite is an identity. -/
 theorem Groupoid.comp_comp_inv_comp (a b : G.arr.obj C) (h : G.src a = G.tgt b)

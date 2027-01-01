@@ -46,7 +46,7 @@ site being essentially small there, and an abelian category is balanced. -/
 schemes and with no assumed inputs: the balancedness of the category of modules that the \
 general form takes as an instance hypothesis is discharged here"]
 theorem weaklyAssociatedPoints_subset_union_of_shortExact_unconditional
-    (σ : ShortComplex (Modules.{u, max u m} B S hS X.1 X.2)) (hσ : σ.ShortExact) :
+    (σ : ShortComplex (Modules.{u, max u m} B S hS X.obj X.property)) (hσ : σ.ShortExact) :
     weaklyAssociatedPoints B S hS X σ.X₂ ⊆
       weaklyAssociatedPoints B S hS X σ.X₁ ∪ weaklyAssociatedPoints B S hS X σ.X₃ := by
   have := balanced_modules_max.{u, m} B S hS X

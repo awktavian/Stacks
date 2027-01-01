@@ -459,7 +459,7 @@ def quillenGradedCompare (p : ℕ) :
       (smallPolynomialAugmentationIdealPowMap A B κ (Nat.le_succ p)))
     (quillenFiltrationTruncι A B κ U ((p : ℤ) + 1))
     (quillenFiltrationTruncι A B κ U (p : ℤ))
-    (quillenFiltrationMap_comp_truncι A B κ U (show (p : ℤ) ≤ (p : ℤ) + 1 by omega))
+    (quillenFiltrationMap_comp_truncι A B κ U (show (p : ℤ) ≤ (p : ℤ) + 1 by omega)).symm
 
 /-- **The comparison of the graded pieces is a quasi-isomorphism**, by
 `CochainComplex.quasiIso_cokernelMap` and the two quasi-isomorphisms

@@ -60,6 +60,9 @@ two quasi-isomorphisms `A|_V ⟶ E'|_V ⟵ P`.  No naturality of any comparison 
 * [Stacks Project, Tag 06YQ](https://stacks.math.columbia.edu/tag/06YQ)
 -/
 
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_restriction
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

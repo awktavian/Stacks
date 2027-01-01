@@ -85,6 +85,10 @@ spellings within its budget.
 * [Stacks Project, Tag 0A3V](https://stacks.math.columbia.edu/tag/0A3V)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -92,16 +96,14 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme
 
 attribute [local instance] HasDerivedCategory.standard
 
-/- The abelian proper base change statements this file instantiates find the sheafification of
-abelian presheaves on small étale sites through
-`AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology` and the additivity of direct image as
-`Stacks.EtaleCohomology.additive_etaleAbelianDirectImage`; the two instances switched off here
-would give the terms built in this file different (propositionally equal) instance arguments,
-which the kernel can only compare by unfolding, as in
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.ModuleDerivedProperBaseChange`. -/
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
+/- The abelian proper base change statements this file instantiates find the additivity of
+direct image as `Stacks.EtaleCohomology.additive_etaleAbelianDirectImage`;
+`Stacks.EtaleCohomology.etaleAbelianDirectImage_additive` would give the terms built in this file a
+different (propositionally equal) instance argument, which the kernel can only compare by
+unfolding, as in
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.ModuleDerivedProperBaseChange`.
+-/
 attribute [-instance] Stacks.EtaleCohomology.etaleAbelianDirectImage_additive
-attribute [-instance] AlgebraicGeometry.RingedSite.moduleHasSheafify
 attribute [-instance] Stacks.EtaleCohomology.hasSheafifyEtale
   Stacks.EtaleCohomology.hasWeakSheafifyOverEtale
 
@@ -123,7 +125,7 @@ theorem torsionSheafProperty_etaleModuleForgetUniv_obj (Λ : Type w) [Ring Λ]
   obtain ⟨n, hn, hΛ⟩ := hΛ
   intro V x
   refine ⟨⊤, X.smallEtaleTopology.top_mem V, fun W φ _ ↦ ⟨n, hn, ?_⟩⟩
-  show n • (M.obj.map φ.op).hom x = 0
+  change n • (M.obj.map φ.op).hom x = 0
   rw [← Nat.cast_smul_eq_nsmul Λ, hΛ, zero_smul]
 
 /-! ### Forgetting the module structure -/
@@ -359,6 +361,8 @@ theorem isIso_etaleModuleDerivedBaseChangeUnbounded_of_cohomologyCommutesWithBas
 
 end Main
 
+section FiniteCohomologicalDimension
+
 /-- **Finite cohomological dimension of proper direct images over a quasi-compact base**, for
 sheaves of `Λ`-modules with `n = 0` in `Λ` for some `n > 0`: a proper morphism to a
 quasi-compact scheme has fibres of bounded dimension ([Stacks, Tag 0A3V]), so its higher direct
@@ -369,9 +373,14 @@ theorem exists_isZero_rightDerived_etaleModuleDirectImage_of_isProper (Λ : Type
     [CompactSpace S] :
     ∃ N : ℕ, ∀ G : EtaleModules Λ T,
       IsZero (((etaleModuleDirectImage Λ h).rightDerived N).obj G) := by
+  have : LocallyOfFiniteType h := IsProper.toLocallyOfFiniteType
+  have : UniversallyClosed h := IsProper.toUniversallyClosed
+  have : QuasiCompact h := inferInstance
   obtain ⟨d, hd⟩ := AlgebraicGeometry.exists_topologicalKrullDim_fiber_le h
   exact ⟨2 * d + 1, fun G ↦ isZero_rightDerived_etaleModuleDirectImage_of_isProper Λ h d hd G
     (torsionSheafProperty_etaleModuleForgetUniv_obj Λ hΛ G) _ (by omega)⟩
+
+end FiniteCohomologicalDimension
 
 /-- **Stacks Project, Tag 0F0C.** Let `f : X ⟶ Y` be a proper morphism of schemes, `g : Y' ⟶ Y`
 a morphism of schemes, and `X' = Y' ×_Y X`, given as a cartesian square `sq` with projections

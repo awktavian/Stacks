@@ -160,7 +160,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 module `ℱᵢ` of Stacks 07SI over the chart of the stage carried by the chart system of an étale
 chart of the chosen stage. -/
 noncomputable abbrev chartStageSections (i : A.Stages) : Type u :=
-  (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.obj
+  (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.obj
     (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i))
 
 /-- **The group `ℱ(U)` of the equalizer presentation of Stacks 07SG at the limit**: the sections
@@ -174,7 +174,7 @@ noncomputable abbrev chartLimitSections (hX : IsAlgebraicSpace B S hS X)
 over the chart of the stage carried by the chart system of the relation. -/
 noncomputable abbrev relationStageSections (hpb : IsPullback t (yoneda.map s) f₀ f₀)
     (i : A.Stages) : Type u :=
-  (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.obj
+  (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.obj
     (op (A.stagesEtaleChart (A.chartSystem R₀ (t ≫ f₀))
       (isEtaleChart_comp_of_isPullback hf₀ hpb) i))
 
@@ -194,7 +194,7 @@ noncomputable def chartStageRelationRestriction
     (hpb : IsPullback t (yoneda.map s) f₀ f₀) {τ : _}
     (hτ : τ ≫ f₀ = t ≫ f₀) (i : A.Stages) :
     A.chartStageSections F₀ hf₀ i → A.relationStageSections F₀ hf₀ hpb i := fun y =>
-  (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.map
+  (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.map
     (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem R₀ (t ≫ f₀))
       (isEtaleChart_comp_of_isPullback hf₀ hpb) hτ i).op y
 

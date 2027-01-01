@@ -37,8 +37,8 @@ universe u
 namespace Stacks.Cohomology.RelativeExt
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing TopCat.Sheaf TopCat.Presheaf.IsSheaf
-  Stacks.SheafOfModules.Tensor.ringSheaf AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   (G : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ)

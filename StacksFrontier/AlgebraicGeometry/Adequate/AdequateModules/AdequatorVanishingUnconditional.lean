@@ -34,13 +34,14 @@ are taken with respect to the injective resolutions supplied by
 * [Stacks Project, Tag 06ZH](https://stacks.math.columbia.edu/tag/06ZH)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 universe u
 

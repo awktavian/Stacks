@@ -204,7 +204,7 @@ This is full faithfulness of the direct image read through the adjunction of Sta
 counit of an adjunction is an isomorphism exactly when its right adjoint is fully faithful. -/
 @[stacks 04CJ "part (2): inverse image is a left inverse of direct image"]
 theorem isIso_modulePullbackAdjunction_counit (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom)
-    (G : Modules.{u, u} B S hS X.1 X.2) :
+    (G : Modules.{u, u} B S hS X.obj X.property) :
     IsIso ((modulePullbackAdjunction B S hS f).counit.app G) :=
   have := (fullyFaithfulModulePushforward B S hS f hf).full
   have := (fullyFaithfulModulePushforward B S hS f hf).faithful
@@ -217,7 +217,7 @@ natural isomorphism `f_* ⋙ f^* ≅ 𝟭`. This is the functorial form of
 @[stacks 04CJ "part (2): inverse image is a left inverse of direct image"]
 def modulePullbackCounitIso (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom) :
     modulePushforward B S hS f ⋙ modulePullback B S hS f ≅
-      𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+      𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
   have := (fullyFaithfulModulePushforward B S hS f hf).full
   have := (fullyFaithfulModulePushforward B S hS f hf).faithful
   asIso (modulePullbackAdjunction B S hS f).counit
@@ -239,8 +239,8 @@ carried by the section module's own structure only after that `def` is unfolded,
 search — working at `instances` transparency — will not do. The bound value is term-identical to
 the canonical instance, so no second module structure exists, and `letI` zeta-reduces, so the
 proposition is the same one. -/
-def AnnihilatedByKerIdeal (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) : Prop :=
-  ∀ (U : (SmallEtale B S hS Y.1)ᵒᵖ) (a : (structureRingSheaf B S hS Y).obj.obj U),
+def AnnihilatedByKerIdeal (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property) : Prop :=
+  ∀ (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (a : (structureRingSheaf B S hS Y).obj.obj U),
     a ∈ (SheafOfModules.kerIdeal (structureSharp B S hS f)).obj U →
       letI : Module ((structureRingSheaf B S hS Y).obj.obj U) (M.val.obj U) :=
         (M.val.obj U).isModule
@@ -248,7 +248,8 @@ def AnnihilatedByKerIdeal (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) : Pr
 
 /-- Annihilation by the ideal cutting out the closed subspace, as a property of objects of the
 category of `𝒪_Y`-modules. -/
-abbrev annihilatedByKerIdeal (f : X ⟶ Y) : ObjectProperty (Modules.{u, u} B S hS Y.1 Y.2) :=
+abbrev annihilatedByKerIdeal (f : X ⟶
+    Y) : ObjectProperty (Modules.{u, u} B S hS Y.obj Y.property) :=
   AnnihilatedByKerIdeal B S hS f
 
 /-- **Stacks 04CJ, part (3)**, half of the essential-image assertion: the ideal cutting out the
@@ -267,7 +268,7 @@ carries no tag of its own, and the reverse inclusion is
 hypothesis beyond the closed immersion. -/
 @[stacks 04CJ "part (3): the essential image is annihilated by the defining ideal"]
 theorem annihilatedByKerIdeal_modulePushforward (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS X.1 X.2) :
+    (G : Modules.{u, u} B S hS X.obj X.property) :
     AnnihilatedByKerIdeal B S hS f ((modulePushforward B S hS f).obj G) :=
   fun U a ha m ↦ Stacks.Sheaves.PushforwardEssentialImage.smul_restrictScalars_eq_zero
     (structureSharp B S hS f) ((moduleDirectImage B S hS f).obj G) U a
@@ -283,7 +284,7 @@ Stacks 08KS for algebraic spaces, whose tag is carried by
 `StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionModulePushforwardExactness.lean`. -/
 @[stacks 04CJ "part (3): the essential image is annihilated by the defining ideal"]
 theorem annihilatedByKerIdeal_of_essImage_modulePushforward (f : X ⟶ Y)
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (hG : (modulePushforward B S hS f).essImage G) :
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (hG : (modulePushforward B S hS f).essImage G) :
     AnnihilatedByKerIdeal B S hS f G :=
   fun U a ha m ↦
     Stacks.Sheaves.PushforwardEssentialImage.smul_eq_zero_of_essImage_restrictScalars
@@ -297,7 +298,7 @@ Stacks 04CJ, part (3) has `QCoh(𝒪_Y)` for target; that functor takes the clos
 hypothesis, which this one does not, and is
 `AlgebraicGeometry.Space.quasicoherentDirectImageOfClosedImmersion`. -/
 def quasicoherentModulePushforward (f : X ⟶ Y) :
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤
+    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤
       (annihilatedByKerIdeal B S hS f).FullSubcategory :=
   (annihilatedByKerIdeal B S hS f).lift (ObjectProperty.ι _ ⋙ modulePushforward B S hS f)
     fun M ↦ annihilatedByKerIdeal_modulePushforward B S hS f M.obj
@@ -338,7 +339,7 @@ The source states the target as the *coherent* `𝒪_Y`-modules annihilated by `
 coherence of `f_*` of a coherent module; see the implementation notes. -/
 @[stacks 08AM "the induced functor into the modules annihilated by the ideal"]
 def coherentModulePushforward (f : X ⟶ Y) :
-    CoherentModules.{u, u} B S hS X.1 X.2 ⥤
+    CoherentModules.{u, u} B S hS X.obj X.property ⥤
       (annihilatedByKerIdeal B S hS f).FullSubcategory :=
   (annihilatedByKerIdeal B S hS f).lift (ObjectProperty.ι _ ⋙ modulePushforward B S hS f)
     fun M ↦ annihilatedByKerIdeal_modulePushforward B S hS f M.obj
@@ -379,7 +380,7 @@ This is the first of the two steps of the essential-image converse of Stacks 04C
 second is the hypothesis of
 `AlgebraicGeometry.Space.essImage_modulePushforward_iff_of_essSurj`. -/
 theorem essImage_restrictScalars_structureSharp_of_annihilatedByKerIdeal (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (hG : AnnihilatedByKerIdeal B S hS f G) :
     (SheafOfModules.restrictScalars (structureSharp B S hS f)).essImage G :=
   let _hls : Sheaf.IsLocallySurjective (structureSharp B S hS f) :=
@@ -400,7 +401,7 @@ theorem essImage_modulePushforward_iff_of_essSurj (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom)
     (hsurj : ∀ M : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f),
       (moduleDirectImage B S hS f).essImage M)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePushforward B S hS f).essImage G ↔ AnnihilatedByKerIdeal B S hS f G := by
   let _hls : Sheaf.IsLocallySurjective
       (show structureRingSheaf B S hS Y ⟶

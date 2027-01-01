@@ -15,8 +15,8 @@ canonical comparison `u_p [U/R] ⟶ [f⁻¹U/f⁻¹R]`: every morphism between i
 covering sieve of the base, the image of a morphism of `u_p [U/R]`.
 
 The generic reduction of
-`StacksFrontier.CategoryTheory.Sites.Stack.Functoriality.PullbackComparisonFull` turns that statement
-into one about a strongly cartesian morphism `μ : z ⟶ F(x₀)` of `[f⁻¹U/f⁻¹R]` over
+`StacksFrontier.CategoryTheory.Sites.Stack.Functoriality.PullbackComparisonFull` turns that
+statement into one about a strongly cartesian morphism `μ : z ⟶ F(x₀)` of `[f⁻¹U/f⁻¹R]` over
 `φ : V ⟶ i(p x₀)` and an arbitrary `Θ : z ⟶ F(y)`. What remains is geometry. The morphism `Θ` lies
 over some `ψ : V ⟶ i(p y)`, and `φ` and `ψ` factor through the image of a single test object of the
 smaller site, over which — locally on `V`, by part (1) of Stacks 044X — both `x₀` and `y` are
@@ -84,7 +84,7 @@ theorem changeBigSitePointwiseMap_map_cartesianLift {W W₂ : BigFppfOver B S hS
         (CoGrothendieck.cartesianLift (F := (evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙
           Grpd.forgetToCat).toPseudofunctor') a d) =
       CoGrothendieck.homOf ((inclusionOver h S hS).map d) (eqToHom pf) := by
-  obtain ⟨hgeq, hnat⟩ := (pointwiseMapData (changeBigSiteGroupoidHom B B' h S hS G)).2.2
+  obtain ⟨hgeq, hnat⟩ := (pointwiseMapData (changeBigSiteGroupoidHom B B' h S hS G)).property.2
     (Quiver.Hom.toLoc (op d))
   refine ⟨changeBigSiteSectionEquiv_restrict B B' h S hS G.objects d a, ?_⟩
   refine CoGrothendieck.Hom.ext _ _ rfl ?_
@@ -229,10 +229,10 @@ theorem exists_frameChange_changeBigSitePointwiseMap
       (((evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙ Grpd.forgetToCat).toPseudofunctor').map
         d₂.op.toLoc).toFunctor.obj a')
     (r₀ : G.arrows.obj.obj (op W₂))
-    (hδ₀ : (G.toGroupoidInFunctors.evaluationArrowEquiv (op W₂) _ _ δ₀).1 = r₀)
+    (hδ₀ : (G.toGroupoidInFunctors.evaluationArrowEquiv (op W₂) _ _ δ₀).val = r₀)
     (hres : ((changeBigSite B B' h S hS).obj G.arrows).obj.map β'.op
           ((changeBigSiteGroupoid B B' h S hS G).toGroupoidInFunctors.evaluationArrowEquiv
-            (op V₁) _ _ γ).1 =
+            (op V₁) _ _ γ).val =
         ((changeBigSite B B' h S hS).obj G.arrows).obj.map χ₂.op
           (changeBigSiteSectionEquiv B B' h S hS G.arrows W₂ r₀)) :
     ∃ v₀ : CoGrothendieck.domainCartesianLift
@@ -328,12 +328,12 @@ theorem exists_frameChange_changeBigSitePointwiseMap
   have hceq : ((changeBigSiteGroupoid B B' h S hS G).toGroupoidInFunctors.evaluationArrowEquiv
         (op V') _ _ (((((evaluationGroupoidFunctor (changeBigSiteGroupoid B B' h S hS
           G).toGroupoidInFunctors ⋙ Grpd.forgetToCat).toPseudofunctor').map
-          β'.op.toLoc).toFunctor).map γ)).1 =
+          β'.op.toLoc).toFunctor).map γ)).val =
       ((changeBigSiteGroupoid B B' h S hS G).toGroupoidInFunctors.evaluationArrowEquiv
         (op V') _ _ (((((evaluationGroupoidFunctor (changeBigSiteGroupoid B B' h S hS
           G).toGroupoidInFunctors ⋙ Grpd.forgetToCat).toPseudofunctor').map
           χ₂.op.toLoc).toFunctor).map (((changeBigSiteGroupoidHom B B' h S hS G).evaluation (op
-          W₂)).map δ₀))).1 := by
+          W₂)).map δ₀))).val := by
     refine Eq.trans (Deformation.evaluationMap_map_arrow
       (changeBigSiteGroupoid B B' h S hS G).toGroupoidInFunctors β'.op γ) ?_
     refine Eq.trans hres ?_
@@ -620,18 +620,18 @@ theorem hfullCore_changeBigSiteQuotientMap
     -- the section of the arrow space that the resulting arrow of the groupoid of points gives
     have hsrcr : ((changeBigSite B B' h S hS).map G.source).hom.app (op V₁)
         ((changeBigSiteGroupoid B B' h S hS G).toGroupoidInFunctors.evaluationArrowEquiv
-          (op V₁) _ _ γ).1 =
+          (op V₁) _ _ γ).val =
         ((changeBigSite B B' h S hS).obj G.objects).obj.map χ.op
           (changeBigSiteSectionEquiv B B' h S hS G.objects W a) :=
       ((changeBigSiteGroupoid B B' h S hS G).toGroupoidInFunctors.evaluationArrowEquiv
-        (op V₁) _ _ γ).2.1
+        (op V₁) _ _ γ).property.1
     have htgtr : ((changeBigSite B B' h S hS).map G.target).hom.app (op V₁)
         ((changeBigSiteGroupoid B B' h S hS G).toGroupoidInFunctors.evaluationArrowEquiv
-          (op V₁) _ _ γ).1 =
+          (op V₁) _ _ γ).val =
         ((changeBigSite B B' h S hS).obj G.objects).obj.map χ.op
           (changeBigSiteSectionEquiv B B' h S hS G.objects W a') :=
       ((changeBigSiteGroupoid B B' h S hS G).toGroupoidInFunctors.evaluationArrowEquiv
-        (op V₁) _ _ γ).2.2
+        (op V₁) _ _ γ).property.2
     obtain ⟨R, hR, hspec⟩ := Space.exists_covering_arrow_restrict B B' h S hS G W a a' V₁ χ
       _ htgtr hsrcr
     refine ⟨R, hR, ?_⟩
@@ -642,7 +642,7 @@ theorem hfullCore_changeBigSiteQuotientMap
           Grpd.forgetToCat).toPseudofunctor'.map d₂.op.toLoc).toFunctor.obj a) ⟶
         (((evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙
           Grpd.forgetToCat).toPseudofunctor'.map d₂.op.toLoc).toFunctor.obj a'),
-        (G.toGroupoidInFunctors.evaluationArrowEquiv (op W₂) _ _ δ₀).1 = r₀ :=
+        (G.toGroupoidInFunctors.evaluationArrowEquiv (op W₂) _ _ δ₀).val = r₀ :=
       ⟨(G.toGroupoidInFunctors.evaluationArrowEquiv (op W₂) _ _).symm ⟨r₀, hsrc₀, htgt₀⟩,
         congrArg Subtype.val (Equiv.apply_symm_apply _ _)⟩
     -- the chosen cartesian lift of `d₂` at the presenting point, and the presentation it gives

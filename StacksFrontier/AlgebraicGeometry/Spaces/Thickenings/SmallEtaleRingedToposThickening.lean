@@ -68,7 +68,7 @@ variable {B S hS}
 /-- An étale chart of `X` lying entirely off the image of a surjective morphism `i : Z ⟶ X` is
 empty. -/
 theorem isEmpty_chartSch_of_chartPreimage_eq_empty {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X)
-    (hi : Function.Surjective (pointsMap B S hS Z.1 i.hom)) (V : SmallEtale B S hS X.1)
+    (hi : Function.Surjective (pointsMap B S hS Z.obj i.hom)) (V : SmallEtale B S hS X.obj)
     (hV : chartPreimage B S hS i V = ∅) :
     IsEmpty ((BigFppfOver.toScheme B S hS).obj V.obj.left) := by
   refine ⟨fun z => ?_⟩
@@ -93,7 +93,7 @@ theorem isEquivalence_smallEtalePushforward_of_isThickeningHom {Z X : AlgebraicS
     refine (smallEtalePushforward_essImage_iff_of_isClosedImmersion B S hS i hci F).2 ?_
     intro V hV
     have := isEmpty_chartSch_of_chartPreimage_eq_empty i hi.surjective_pointsMap V hV
-    exact ⟨F.isTerminalOfBotCover _ (SmallEtale.bot_mem_topology B S hS X.1 V this)⟩
+    exact ⟨F.isTerminalOfBotCover _ (SmallEtale.bot_mem_topology B S hS X.obj V this)⟩
   exact { }
 
 /-! ### The structure map is surjective -/
@@ -104,7 +104,7 @@ theorem isEquivalence_smallEtalePushforward_of_isThickeningHom {Z X : AlgebraicS
 underlying map of sheaves of sets. -/
 theorem isLocallySurjective_fSharp_of_isClosedImmersion {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.1)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.obj)
       (smallEtaleRingedToposHom B S hS f).fSharp.hom := by
   have h := isLocallySurjective_structureSharp B S hS f hf
   rw [← forgetCommRingSheaf_map_fSharp B S hS f] at h
@@ -118,14 +118,14 @@ theorem isLocallySurjective_fSharp_of_isClosedImmersion {X Y : AlgebraicSpaces B
 on `V` killed by the structure map pulls back to zero along the cartesian projection
 `X ×_Y V ⟶ V`. -/
 theorem appTop_snd_eq_zero_of_fSharp_app_eq_zero {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
     (a : ToType ((smallEtaleRingedTopos B S hS Y).O.obj.obj (op V)))
     (ha : (smallEtaleRingedToposHom B S hS f).fSharp.hom.app (op V) a = 0) :
-    ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).appTop a = 0 := by
+    ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).appTop a = 0 := by
   have hcomp : ∀ g, (chartProjection B S hS f V
       (chartBaseChangeArrow B S hS f hf V)).app (structureSetSheaf B S hS X)
         (structureMapApp B S hS f V g) =
-      ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).appTop g := by
+      ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).appTop g := by
     intro g
     refine (chartProjection_structureMapApp B S hS f V
       (chartBaseChangeArrow B S hS f hf V) g).trans ?_
@@ -179,24 +179,24 @@ theorem hasLocallyNilpotentKernel_of_isThickeningHom {Z X : AlgebraicSpaces B S 
       (smallEtaleRingedToposHom B S hS i) := by
   have hci := hi.isClosedImmersion
   have hsurj := hi.surjective
-  have : (AffineEtale.inclusion B S hS X.1).IsCoverDense (SmallEtale.topology B S hS X.1) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.1 X.2).2.isCoverDense'
+  have : (AffineEtale.inclusion B S hS X.obj).IsCoverDense (SmallEtale.topology B S hS X.obj) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.obj X.property).2.isCoverDense'
   rintro ⟨U⟩ a ha
-  refine ⟨_, (AffineEtale.inclusion B S hS X.1).is_cover_of_isCoverDense
-    (SmallEtale.topology B S hS X.1) U, ?_⟩
+  refine ⟨_, (AffineEtale.inclusion B S hS X.obj).is_cover_of_isCoverDense
+    (SmallEtale.topology B S hS X.obj) U, ?_⟩
   rintro W p ⟨⟨A, l, m, rfl⟩⟩
   have hnat := ConcreteCategory.congr_hom
     ((smallEtaleRingedToposHom B S hS i).fSharp.hom.naturality m.op) a
   have hm : (smallEtaleRingedToposHom B S hS i).fSharp.hom.app
-      (op ((AffineEtale.inclusion B S hS X.1).obj A))
+      (op ((AffineEtale.inclusion B S hS X.obj).obj A))
       ((smallEtaleRingedTopos B S hS X).O.obj.map m.op a) = 0 := by
     rw [← CategoryTheory.comp_apply, hnat, CategoryTheory.comp_apply, ha]
     exact RingHom.map_zero _
-  have hA : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.1.left) := A.2
+  have hA : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.obj.left) := A.property
   have h0 := appTop_snd_eq_zero_of_fSharp_app_eq_zero i hci.rep _ _ hm
   have hs : Function.Surjective
       ((BigFppfOver.toScheme B S hS).map
-        (hci.rep.snd A.1.1.hom)).base :=
+        (hci.rep.snd A.obj.obj.hom)).base :=
     (hsurj.property_snd _).surj
   have hnil := isNilpotent_of_appTop_eq_zero_of_surjective _ hs _ h0
   rw [op_comp, Functor.map_comp]

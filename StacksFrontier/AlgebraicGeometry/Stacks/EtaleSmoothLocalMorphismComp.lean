@@ -31,7 +31,9 @@ its apex is an étale chart of `𝒳 ×_𝒵 W`, obtained by pasting the two inn
 * `AlgebraicGeometry.Stack.isRelativelyEtale_preHom_diagramCone_of_chart`: the comparison
   1-morphisms of a diagram of Stacks 06FM cut out by an étale chart of a 2-fibre product are
   étale.
-* `AlgebraicGeometry.Stack.hasEtaleSmoothLocalProperty_comp`: **Stacks 0CIH**.
+* `AlgebraicGeometry.Stack.hasEtaleSmoothLocalProperty_comp`: the argument of **Stacks 0CIH**,
+  over the forward direction of Stacks 06N3 as the argument `hForward`; **Stacks 0CIH** itself is
+  `AlgebraicGeometry.Stack.hasEtaleSmoothLocalProperty_comp_of_isEtaleSmoothLocal`.
 
 ## Implementation notes
 
@@ -56,9 +58,9 @@ The 2-fibre products of Stacks 0CIA are taken in the orientation `𝒳 ×_𝒴 V
 `CategoryTheory.Bicategory.TwoCommSq.swap`, which keeps the apex on the nose; so the
 Deligne–Mumford condition Stacks 0CIA supplies needs no transport.
 
-The substantial direction of **Stacks 06N3** is carried as the explicit hypothesis `hForward`,
-exactly as in `StacksFrontier.AlgebraicGeometry.Stacks.DeligneMumfordSpecialPresentation`, since the
-structure theorem behind it is not in this library; it enters only through Stacks 0CIA.
+The forward direction of **Stacks 06N3** is the argument `hForward`, as in
+`StacksFrontier.AlgebraicGeometry.Stacks.DeligneMumfordSpecialPresentation`; it enters only through
+Stacks 0CIA, and `AlgebraicGeometry.Stack.existsEtalePresentationOfIsAbsolutelyDM` proves it.
 
 ## References
 
@@ -93,7 +95,7 @@ reads off, and the 2-isomorphism is the uniqueness clause of that tag through
 private theorem exists_associatedMap_twoIso
     (U V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (k : fibredCategory B S hS U ⟶ fibredCategory B S hS V) :
-    ∃ h : U ⟶ V, Nonempty ((associatedMap B S hS h).1 ≅ k) := by
+    ∃ h : U ⟶ V, Nonempty ((associatedMap B S hS h).val ≅ k) := by
   classical
   refine ⟨representingMap B S hS (fibredCategory B S hS U) (fibredCategory B S hS V) U V
     (StacksRepresentableCFG.EquivalenceOver.refl _)
@@ -141,7 +143,7 @@ private theorem exists_etaleChart_diagram
       (cc : fibredCategory B S hS U ⟶
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f.hom b.hom).pt)
       (h : U ⟶ V)
-      (_e : (associatedMap B S hS h).1 ≅
+      (_e : (associatedMap B S hS h).val ≅
         cc ≫ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f.hom b.hom).snd),
       IsRelativelyEtale B S hS cc ∧
       IsSurjectiveOnObjects B S hS (fibredCategory B S hS U).val.p
@@ -168,7 +170,7 @@ private theorem exists_etaleChart_diagram
   let aInv : fibredCategory B S hS (yoneda.obj Wsch) ⟶ schemeFibredCategory B S hS Wsch :=
     equivalenceOverInvMap B S hS (yoneda.obj Wsch) eU
   have haInvEquiv : Functor.IsEquivalence aInv.hom.toFunctor := by
-    show Functor.IsEquivalence eU.inv.functor
+    change Functor.IsEquivalence eU.inv.functor
     exact eU.toEquivalence.symm.isEquivalence_functor
   let cc : fibredCategory B S hS (yoneda.obj Wsch) ⟶ J₀.pt := aInv ≫ pres
   have hccet : IsRelativelyEtale B S hS cc :=
@@ -200,11 +202,11 @@ is stable under composition.
 The composite is Deligne–Mumford by **Stacks 050K**. For the diagram test, take a smooth chart
 `W ⟶ 𝒵` surjective on objects, an étale chart `V ⟶ 𝒴 ×_𝒵 W` and an étale chart `U ⟶ 𝒳 ×_𝒴 V`,
 the last two by **Stacks 0CIA**; the morphisms `V ⟶ W` and `U ⟶ V` have `P`, hence so does
-`U ⟶ W`, and pasting the two 2-fibre products exhibits `U` as an étale chart of `𝒳 ×_𝒵 W`. -/
-@[stacks 0CIH "with the substantial direction of Stacks 06N3 as the explicit hypothesis hForward
-  (the structure theorem behind it, Stacks 06MD, 06N0, 06N2, 06G2, 06G3, is absent from the
-  library); it enters only through Stacks 0CIA, which supplies the surjective etale presentations
-  of the two 2-fibre products the source's argument chooses"]
+`U ⟶ W`, and pasting the two 2-fibre products exhibits `U` as an étale chart of `𝒳 ×_𝒵 W`.
+
+The forward direction of **Stacks 06N3** enters as the argument `hForward`, through Stacks 0CIA;
+it is discharged by `AlgebraicGeometry.Stack.existsEtalePresentationOfIsAbsolutelyDM` in
+`AlgebraicGeometry.Stack.hasEtaleSmoothLocalProperty_comp_of_isEtaleSmoothLocal`. -/
 theorem hasEtaleSmoothLocalProperty_comp
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     (hP : Space.IsEtaleSmoothLocalOnSourceAndTarget B S hS P)
@@ -288,9 +290,9 @@ theorem hasEtaleSmoothLocalProperty_comp
   have hccOutet : IsRelativelyEtale B S hS ccOut :=
     isRelativelyEtale_comp B S hS k₂.hom outer.snd hk₂et houtersndet
   -- the top horizontal morphism of the outer rectangle is `h₂ ≫ h₁`
-  let eOut : (associatedMap B S hS (h₂ ≫ h₁)).1 ≅ ccOut ≫ Kout.fst :=
+  let eOut : (associatedMap B S hS (h₂ ≫ h₁)).val ≅ ccOut ≫ Kout.fst :=
     eqToIso (associatedMap_comp B S hS h₂ h₁) ≪≫
-      Bicategory.whiskerLeftIso (associatedMap B S hS h₂).1 e₁ ≪≫
+      Bicategory.whiskerLeftIso (associatedMap B S hS h₂).val e₁ ≪≫
       Bicategory.whiskerRightIso k₂.isoFst (cc₁ ≫ Jg.snd) ≪≫
       Bicategory.whiskerRightIso (Bicategory.whiskerLeftIso k₂.hom outer.iso) Jg.snd
   have hPout : P ((ObjectProperty.homMk h₂ :
@@ -317,7 +319,7 @@ theorem hasEtaleSmoothLocalProperty_comp
   have hpt : AlgebraicStacks.pointsMap B S hS a₂S = AlgebraicStacks.pointsMap B S hS aOut :=
     AlgebraicStacks.pointsMap_eq_of_hom₂ B S hS
       (Bicategory.InducedBicategory.isoMk (f := a₂S) (g := aOut) k₂.isoSnd).hom
-  show Function.Surjective (AlgebraicStacks.pointsMap B S hS aOut)
+  change Function.Surjective (AlgebraicStacks.pointsMap B S hS aOut)
   rw [← hpt]
   exact pointsMap_surjective_of_isSurjectiveOnObjects B S hS a₂S hsu
 

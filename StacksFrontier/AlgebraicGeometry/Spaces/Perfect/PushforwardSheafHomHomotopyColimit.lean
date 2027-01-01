@@ -51,12 +51,15 @@ inverse, being a right adjoint, carries derived limits to derived limits
 * [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -66,25 +69,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- `D(𝒪_X)` has countable products: it is the derived category of a Grothendieck abelian
 category ([Stacks, Tag 07D9]). -/
-instance hasProducts_derivedModules (X : AlgebraicSpaces B S hS) :
+theorem hasProducts_derivedModules (X : AlgebraicSpaces B S hS) :
     HasProducts.{0} (derivedModules B S hS X) :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-  haveI : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+  haveI : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
     isGrothendieckAbelian_ringedToposStructureRingSheaf B S hS X
   haveI : HasProducts.{u} (derivedModules B S hS X) :=
     (Stacks.Injectives.hasProducts_derivedCategory _ : HasProducts.{u} _)
   hasProducts_shrink.{0, u}
 
+attribute [local instance] AlgebraicGeometry.Space.hasProducts_derivedModules
+
 /-- `D(𝒪_X)` has countable direct sums: it is the derived category of a Grothendieck abelian
 category ([Stacks, Tag 07D9]). -/
-instance hasCoproducts_derivedModules (X : AlgebraicSpaces B S hS) :
+theorem hasCoproducts_derivedModules (X : AlgebraicSpaces B S hS) :
     HasCoproducts.{0} (derivedModules B S hS X) :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-  haveI : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+  haveI : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
     isGrothendieckAbelian_ringedToposStructureRingSheaf B S hS X
   haveI : HasCoproducts.{u} (derivedModules B S hS X) :=
     (Stacks.Injectives.hasCoproducts_derivedCategory _ : HasCoproducts.{u} _)
   hasCoproducts_shrink.{0, u}
+
+attribute [local instance] AlgebraicGeometry.Space.hasCoproducts_derivedModules
 
 section SheafHom
 
@@ -107,20 +114,21 @@ theorem isDerivedLimit_smallEtaleDerivedSheafHom_of_isHomotopyColimit
     (hK : IsHomotopyColimit F K) :
     IsDerivedLimit (smallEtaleDerivedSheafHomSystem B S hS F E)
       (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj E) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   let := HasDerivedCategory.standard (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O))
-  have : (modulesEquivModelModules B S hS X.1 X.2).functor.Additive :=
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.obj X.property).O))
+  have : (modulesEquivModelModules B S hS X.obj X.property).functor.Additive :=
     Functor.additive_of_preserves_binary_products _
   have h₁ := RingedSite.isDerivedLimit_derivedSheafHom_of_isHomotopyColimit'
-    (smallEtaleModelRingedSite B S hS X.1 X.2) _
-    ((modulesEquivModelModules B S hS X.1 X.2).functor.mapDerivedCategory.obj E)
-    (hK.map (modulesEquivModelModules B S hS X.1 X.2).functor.mapDerivedCategory)
-  have : (modulesEquivModelModules B S hS X.1 X.2).inverse.mapDerivedCategory.IsRightAdjoint :=
+    (smallEtaleModelRingedSite B S hS X.obj X.property) _
+    ((modulesEquivModelModules B S hS X.obj X.property).functor.mapDerivedCategory.obj E)
+    (hK.map (modulesEquivModelModules B S hS X.obj X.property).functor.mapDerivedCategory)
+  have : (modulesEquivModelModules B S hS X.obj
+      X.property).inverse.mapDerivedCategory.IsRightAdjoint :=
     (Stacks.DerivedQCoh.Equivalence.mapDerivedCategory
-      (modulesEquivModelModules B S hS X.1 X.2)).toAdjunction.isRightAdjoint
+      (modulesEquivModelModules B S hS X.obj X.property)).toAdjunction.isRightAdjoint
   obtain ⟨_, h₂⟩ := Stacks.Injectives.isDerivedLimit_map_rightAdjoint
-    (modulesEquivModelModules B S hS X.1 X.2).inverse.mapDerivedCategory _ _ h₁
+    (modulesEquivModelModules B S hS X.obj X.property).inverse.mapDerivedCategory _ _ h₁
   exact h₂
 
 end SheafHom

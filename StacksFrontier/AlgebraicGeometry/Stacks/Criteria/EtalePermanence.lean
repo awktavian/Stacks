@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.RelativePropertyComp
 public import StacksFrontier.AlgebraicGeometry.Stacks.RepresentabilityPostcomp
 public import StacksFrontier.CategoryTheory.FiberedInGroupoids.Representability.SliceBaseChangePoint
 public import StacksFrontier.CategoryTheory.TwoFibreProduct.OverCompositeBaseChangeRepresentable
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Étaleness and representability are cancelled by an étale second factor (Stacks 05XK)
@@ -119,38 +120,39 @@ theorem isEtale_algebraicSpaceMap_of_comp
     (hfg : IsRepresentableByAlgebraicSpaces B S hS (f ≫ g).hom)
     (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hEfg : ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
+      (z : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
       (_hz : z ⋙ 𝒵.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒵.val.p z
           (CatFiberedInGroupoids.homFunctor (f ≫ g)))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsEtale B S hS (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom)
     (hEg : ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
+      (z : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
       (_hz : z ⋙ 𝒵.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒴.val.p 𝒵.val.p z
           (CatFiberedInGroupoids.homFunctor g))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsEtale B S hS (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom) :
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsEtale B S hS (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨F, hF⟩)).hom := by
   classical
   intro U y hy Fk hFk hEK
   obtain ⟨EK⟩ := hEK
@@ -201,8 +203,8 @@ theorem isEtale_algebraicSpaceMap_of_comp
     (y ⋙ CatFiberedInGroupoids.homFunctor g) hff E EG hgg hz
     𝒳.property 𝒴.property 𝒵.property U.hom _ hw
   -- That presheaf represents the base change along `y` itself, so it is `Fk` up to isomorphism.
-  have hfibAlg : IsAlgebraicSpace B U.left.1 U.left.2 fib :=
-    isAlgebraicSpace_of_iso B U.left.1 U.left.2 (isoOfEquivalenceOver Efib EK) hFk
+  have hfibAlg : IsAlgebraicSpace B U.left.obj U.left.property fib :=
+    isAlgebraicSpace_of_iso B U.left.obj U.left.property (isoOfEquivalenceOver Efib EK) hFk
   have hΛfib := Space.isAlgebraicSpace_relocalizePresheaf B S hS U fib hfibAlg
   have hsq : IsPullback
       (ObjectProperty.homMk c :

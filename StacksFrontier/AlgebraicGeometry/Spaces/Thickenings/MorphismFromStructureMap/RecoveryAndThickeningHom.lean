@@ -45,7 +45,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- 2-isomorphisms of morphisms of the small étale ringed topoi of algebraic spaces over `S`.
 This is `AlgebraicGeometry.RingedToposHom.TwoIso` with the two ringed topoi named, which is what
 pins down its universe parameters: the small étale ringed topos of an algebraic space is a
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, and left to inference the parameters default. -/
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`, and left to inference the parameters default. -/
 abbrev SmallEtaleTwoIso {P Q : AlgebraicSpaces B S hS}
     (ψ χ : RingedToposHom (smallEtaleRingedTopos B S hS P) (smallEtaleRingedTopos B S hS Q)) :=
   RingedToposHom.TwoIso (A := smallEtaleRingedTopos B S hS P)
@@ -82,7 +82,7 @@ noncomputable def smallEtaleRingedToposHomCompTwoIso (f : X ⟶ Y) (g : Y ⟶ Z)
           (smallEtaleRingedTopos B S hS X).O) =
         (smallToposMorphismTypeU_comp B S hS f g).hom.app (structureSetSheaf B S hS X) :=
       underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-        (SmallEtale.topology B S hS Z.1) _ (smallToposMorphismTypeU_comp B S hS f g)
+        (SmallEtale.topology B S hS Z.obj) _ (smallToposMorphismTypeU_comp B S hS f g)
     have h := congrArg (smallEtaleRingedTopos B S hS Z).forgetRing.map
       (smallEtaleRingedToposHom_comp_fSharp B S hS f g)
     rw [CategoryTheory.Functor.map_comp, h2] at h
@@ -344,7 +344,7 @@ the presheaf represented by the terminal object of the site is terminal
 (`AlgebraicGeometry.Space.isTerminal_yoneda_obj_base`) and the algebraic spaces are a full
 subcategory of the presheaves. -/
 noncomputable def toBaseSpace (A : AlgebraicSpaces B S hS) : A ⟶ baseSpace B S hS :=
-  ObjectProperty.homMk ((isTerminal_yoneda_obj_base B S hS).from A.1)
+  ObjectProperty.homMk ((isTerminal_yoneda_obj_base B S hS).from A.obj)
 
 /-- **Stacks 04KL over the base alone implies Stacks 04KL over every base.**  This is
 `AlgebraicGeometry.Space.isRecoveredFromSmallEtale_of_isRecoveredFromSmallEtaleOver` with the
@@ -432,7 +432,7 @@ theorem isRecoveredFromSmallEtale_of_mono_toSpecΓ (hSmono : Mono S.toSpecΓ) :
 
 section Thickenings
 
-variable {T X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.1} {H : Subfunctor Y'.1}
+variable {T X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj}
 
 /-- **The locally ringed condition of [Stacks Project, Tag 05ZN] is automatic.**  A morphism
 `Φ = (f_{spaces,étale}, α)` of the small étale ringed topoi of the two ambient spaces which fits

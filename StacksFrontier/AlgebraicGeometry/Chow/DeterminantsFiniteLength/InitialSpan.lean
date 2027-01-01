@@ -185,45 +185,45 @@ earlier entries, where the replacement is itself admissible at that index, yield
 admissible sequence. -/
 public lemma admissible_update (e : AdmissibleSequence R M)
     (i : Fin (moduleLength R M)) (x y : M) (a : Rˣ)
-    (hi : e.1 i = (a : R) • x + y) (hy : y ∈ initialSpan (R := R) e.1 i.val)
-    (hx : ∀ r, r ∈ IsLocalRing.maximalIdeal R → r • x ∈ initialSpan (R := R) e.1 i.val) :
-    IsAdmissibleSequence (R := R) (Function.update e.1 i x) := by
+    (hi : e.val i = (a : R) • x + y) (hy : y ∈ initialSpan (R := R) e.val i.val)
+    (hx : ∀ r, r ∈ IsLocalRing.maximalIdeal R → r • x ∈ initialSpan (R := R) e.val i.val) :
+    IsAdmissibleSequence (R := R) (Function.update e.val i x) := by
   classical
   intro j r hr
-  change r • Function.update e.1 i x j ∈ initialSpan (R := R) (Function.update e.1 i x) j.val
-  rw [initialSpan_update e.1 i x y a hi hy]
+  change r • Function.update e.val i x j ∈ initialSpan (R := R) (Function.update e.val i x) j.val
+  rw [initialSpan_update e.val i x y a hi hy]
   by_cases h : j = i
   · subst j
     simpa using hx r hr
-  · simpa [Function.update_of_ne h, initialSpan, spanBefore, Set.Iio] using e.2 j r hr
+  · simpa [Function.update_of_ne h, initialSpan, spanBefore, Set.Iio] using e.property j r hr
 
 /-- The first initial span of an admissible spanning sequence that contains `x` meets it in
 an entry whose coefficient on `x` is a unit: a nonunit coefficient would already place `x`
 in the previous initial span. -/
 public lemma exists_unit_entry (e : AdmissibleSequence R M)
-    (he : initialSpan (R := R) e.1 (moduleLength R M) = ⊤)
-    (x : M) {j : ℕ} (hx : x ∉ initialSpan (R := R) e.1 j) :
+    (he : initialSpan (R := R) e.val (moduleLength R M) = ⊤)
+    (x : M) {j : ℕ} (hx : x ∉ initialSpan (R := R) e.val j) :
     ∃ (i : Fin (moduleLength R M)) (a : Rˣ) (y : M),
-      j ≤ i.val ∧ e.1 i = (a : R) • x + y ∧ y ∈ initialSpan (R := R) e.1 i.val := by
+      j ≤ i.val ∧ e.val i = (a : R) • x + y ∧ y ∈ initialSpan (R := R) e.val i.val := by
   classical
-  have hex : ∃ k, x ∈ initialSpan (R := R) e.1 k := ⟨_, he ▸ Submodule.mem_top⟩
+  have hex : ∃ k, x ∈ initialSpan (R := R) e.val k := ⟨_, he ▸ Submodule.mem_top⟩
   let k := Nat.find hex
-  have hk : x ∈ initialSpan (R := R) e.1 k := Nat.find_spec hex
+  have hk : x ∈ initialSpan (R := R) e.val k := Nat.find_spec hex
   have hkn : k ≤ moduleLength R M := Nat.find_min' hex (he ▸ Submodule.mem_top)
-  have hjk : j < k := not_le.mp fun h ↦ hx (initialSpan_mono e.1 h hk)
+  have hjk : j < k := not_le.mp fun h ↦ hx (initialSpan_mono e.val h hk)
   let i : Fin (moduleLength R M) := ⟨k - 1, by omega⟩
   have hik : i.val + 1 = k := by dsimp [i]; omega
-  have hxmin : x ∉ initialSpan (R := R) e.1 i.val := Nat.find_min hex (by dsimp [i]; omega)
+  have hxmin : x ∉ initialSpan (R := R) e.val i.val := Nat.find_min hex (by dsimp [i]; omega)
   rw [← hik, initialSpan_succ] at hk
   obtain ⟨r, y, hy, hxy⟩ := Submodule.mem_span_insert.mp hk
   have hr : IsUnit r := by
     by_contra hr
-    exact hxmin (hxy ▸ (initialSpan (R := R) e.1 i.val).add_mem (e.2 i r hr) hy)
+    exact hxmin (hxy ▸ (initialSpan (R := R) e.val i.val).add_mem (e.property i r hr) hy)
   obtain ⟨a, rfl⟩ := hr
   refine ⟨i, a⁻¹, -(↑a⁻¹ : R) • y, by dsimp [i]; omega, ?_, ?_⟩
   · rw [hxy, smul_add, smul_smul, Units.inv_mul, one_smul, neg_smul]
     simp
-  · exact (initialSpan (R := R) e.1 i.val).smul_mem _ hy
+  · exact (initialSpan (R := R) e.val i.val).smul_mem _ hy
 
 /-- The sequence `e` with its entries at `a` and `b` exchanged. -/
 public def swapEntries {n : ℕ} (e : Fin n → M) (a b : Fin n) : Fin n → M :=
@@ -264,38 +264,38 @@ later entry is already admissible with respect to the entries preceding the earl
 public lemma admissible_swap (e : AdmissibleSequence R M)
     (a b : Fin (moduleLength R M)) (hba : b.val + 1 = a.val)
     (ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.1 a ∈ initialSpan (R := R) e.1 b.val) :
-    IsAdmissibleSequence (R := R) (swapEntries e.1 a b) := by
+      r • e.val a ∈ initialSpan (R := R) e.val b.val) :
+    IsAdmissibleSequence (R := R) (swapEntries e.val a b) := by
   classical
-  have hp : initialSpan (R := R) (swapEntries e.1 a b) b.val = initialSpan e.1 b.val :=
+  have hp : initialSpan (R := R) (swapEntries e.val a b) b.val = initialSpan e.val b.val :=
     initialSpan_swap _ _ _ (by omega)
   intro i r hr
-  change r • swapEntries e.1 a b i ∈ initialSpan (R := R) (swapEntries e.1 a b) i.val
+  change r • swapEntries e.val a b i ∈ initialSpan (R := R) (swapEntries e.val a b) i.val
   by_cases hib : i = b
   · subst i
     rw [hp]
     simpa [swapEntries] using ha r hr
   by_cases hia : i = a
   · subst i
-    rw [show swapEntries e.1 a b a = e.1 b by simp [swapEntries]]
+    rw [show swapEntries e.val a b a = e.val b by simp [swapEntries]]
     apply initialSpan_mono _ (show b.val ≤ a.val by omega)
     rw [hp]
-    exact e.2 b r hr
+    exact e.property b r hr
   · rw [initialSpan_swap _ _ _ (by
       have := Fin.val_ne_of_ne hia
       have := Fin.val_ne_of_ne hib
       omega)]
     simpa [swapEntries, Equiv.swap_apply_of_ne_of_ne hia hib, initialSpan, spanBefore,
-      Set.Iio] using e.2 i r hr
+      Set.Iio] using e.property i r hr
 
 /-- Exchanging two adjacent entries negates the symbol. -/
 public lemma symbol_swap_entries (e : AdmissibleSequence R M)
     (a b : Fin (moduleLength R M)) (hba : b.val + 1 = a.val)
     (ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.1 a ∈ initialSpan (R := R) e.1 b.val) :
-    symbol e = -symbol ⟨swapEntries e.1 a b, admissible_swap e a b hba ha⟩ := by
+      r • e.val a ∈ initialSpan (R := R) e.val b.val) :
+    symbol e = -symbol ⟨swapEntries e.val a b, admissible_swap e a b hba ha⟩ := by
   have hs := symbol_swap e a b hba ha
-    (swapEntries_eq_update e.1 a b ▸ admissible_swap e a b hba ha)
+    (swapEntries_eq_update e.val a b ▸ admissible_swap e a b hba ha)
   simpa only [swapEntries_eq_update] using hs
 
 /-- The symbol of a sequence obtained by exchanging two adjacent entries stays in the line
@@ -303,8 +303,8 @@ spanned by the original symbol. -/
 public lemma symbol_swap_mem (e : AdmissibleSequence R M)
     (a b : Fin (moduleLength R M)) (hba : b.val + 1 = a.val)
     (ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.1 a ∈ initialSpan (R := R) e.1 b.val) :
-    symbol (⟨swapEntries e.1 a b, admissible_swap e a b hba ha⟩ : AdmissibleSequence R M) ∈
+      r • e.val a ∈ initialSpan (R := R) e.val b.val) :
+    symbol (⟨swapEntries e.val a b, admissible_swap e a b hba ha⟩ : AdmissibleSequence R M) ∈
       (IsLocalRing.ResidueField R) ∙ symbol e := by
   simpa only [symbol_swap_entries e a b hba ha, neg_neg] using
     (IsLocalRing.ResidueField R ∙ symbol e).neg_mem
@@ -331,19 +331,19 @@ public lemma eq_top_of_symbols_mem
 span of its predecessors: otherwise its initial spans form a strictly increasing chain of
 length `moduleLength R M` inside a proper submodule. -/
 public lemma exists_dependent_of_span_ne_top (hM : IsFiniteLength R M)
-    (e : AdmissibleSequence R M) (he : Submodule.span R (Set.range e.1) ≠ ⊤) :
-    ∃ i, e.1 i ∈ spanBefore (R := R) e.1 i := by
+    (e : AdmissibleSequence R M) (he : Submodule.span R (Set.range e.val) ≠ ⊤) :
+    ∃ i, e.val i ∈ spanBefore (R := R) e.val i := by
   classical
   by_contra h
   push Not at h
   let s : LTSeries (Submodule R M) := {
     length := moduleLength R M
-    toFun := fun i ↦ initialSpan e.1 i.val
-    step := fun i ↦ lt_of_le_not_ge (initialSpan_mono e.1 (by simp)) (by
+    toFun := fun i ↦ initialSpan e.val i.val
+    step := fun i ↦ lt_of_le_not_ge (initialSpan_mono e.val (by simp)) (by
       intro hle
-      exact h i (hle (entry_mem_initialSpan e.1 i (by simp)))) }
+      exact h i (hle (entry_mem_initialSpan e.val i (by simp)))) }
   have hs : (moduleLength R M : ℕ∞) ≤
-      Order.height (initialSpan (R := R) e.1 (moduleLength R M)) :=
+      Order.height (initialSpan (R := R) e.val (moduleLength R M)) :=
     Order.length_le_height_last (p := s)
   rw [initialSpan_all, ← Module.length_submodule] at hs
   have := (isFiniteLength_iff_isNoetherian_isArtinian.mp hM).1
@@ -356,7 +356,7 @@ public lemma exists_dependent_of_span_ne_top (hM : IsFiniteLength R M)
 /-- An admissible sequence with nonzero symbol spans. -/
 public lemma span_eq_top_of_symbol_ne_zero (hM : IsFiniteLength R M)
     (e : AdmissibleSequence R M) (he : symbol e ≠ 0) :
-    Submodule.span R (Set.range e.1) = ⊤ := by
+    Submodule.span R (Set.range e.val) = ⊤ := by
   by_contra hspan
   obtain ⟨i, hi⟩ := exists_dependent_of_span_ne_top hM e hspan
   exact he (symbol_eq_zero_of_mem_spanBefore e i hi)

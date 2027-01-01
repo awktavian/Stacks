@@ -101,7 +101,7 @@ theorem classDirectImageSummand_classPow (t : ℕ) :
         ShiftedHom.negIterate d (classDirectImageEndo f g d ξ) t := by
   have h := SheafOfModules.iterate_deRhamClassMorphism (Scheme.Hom.deRhamAlgebras (f ≫ g))
     (SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras (f ≫ g))) d ξ t
-  rw [ShiftedHom.negIterate_eq, classDirectImageEndo, ← ShiftedHom.map_iterate,
+  simp only [ShiftedHom.negIterate_eq, classDirectImageEndo, ← ShiftedHom.map_iterate,
     show ShiftedHom.iterate d (classMorphism (f ≫ g) d ξ) t =
       classMorphism (f ≫ g) _ (classPow (f ≫ g) d ξ t) from h]
   simp only [classDirectImageSummand, classDirectImageMorphism, ShiftedHom.map, Functor.map_comp,
@@ -116,8 +116,8 @@ theorem classDirectImageSummand_classPow_comp (t : ℕ) :
           (by push_cast; ring)).hom.app (deRhamObject g) ≫
         (classDirectImageSummand f g ((d * (t + 1) : ℕ) : ℤ)
           (classPow (f ≫ g) d ξ (t + 1)))⟦(d : ℤ)⟧' := by
-  rw [classDirectImageSummand_classPow, classDirectImageSummand_classPow, Category.assoc,
-    ShiftedHom.negIterate_comp, Functor.map_comp]
+  simp only [classDirectImageSummand_classPow, Category.assoc, ShiftedHom.negIterate_comp,
+    Functor.map_comp]
   exact (shiftFunctorAdd' _ _ _ _ _).hom.naturality_assoc (deRhamDirectImageMap f g) _
 
 /-! ### The morphism `ξ̃` for `ξ^0, …, ξ^{r - 1}` -/
@@ -140,7 +140,7 @@ theorem ι_lerayHirschPowerMorphism (t : Fin r) :
         lerayHirschPowerMorphism f g d ξ r =
       (deRhamDirectImageMap f g)⟦-((d * (t : ℕ) : ℕ) : ℤ)⟧' ≫
         ShiftedHom.negIterate d (classDirectImageEndo f g d ξ) t := by
-  rw [lerayHirschPowerMorphism, lerayHirschMorphism, biproduct.ι_desc]
+  simp only [lerayHirschPowerMorphism, lerayHirschMorphism, biproduct.ι_desc]
   exact classDirectImageSummand_classPow f g d ξ t
 
 /-- **The summand `t = 0` of `ξ̃` is the canonical map `c : Ω^•_{Y/S} ⟶ Rf_*Ω^•_{X/S}`**, read on
@@ -152,7 +152,7 @@ theorem ι_lerayHirschPowerMorphism_zero (hr : 0 < r) :
         lerayHirschPowerMorphism f g d ξ r =
       (shiftFunctorZero' _ (-((d * 0 : ℕ) : ℤ)) (by simp)).hom.app (deRhamObject g) ≫
         deRhamDirectImageMap f g := by
-  rw [ι_lerayHirschPowerMorphism]
+  simp only [ι_lerayHirschPowerMorphism]
   exact (shiftFunctorZero' _ _ _).hom.naturality (deRhamDirectImageMap f g)
 
 /-- **`M = ⨁_{1 ≤ t < r} Ω^•_{Y/S}[-dt]`**, indexed by `t - 1`. -/
@@ -194,10 +194,10 @@ theorem lerayHirschPowerMorphism_comp_classDirectImageEndo :
         (powerSummandsTailι g d r ≫ lerayHirschPowerMorphism f g d ξ r)⟦(d : ℤ)⟧' := by
   refine biproduct.hom_ext' _ _ fun t => ?_
   simp only [powerSummandsInitι, powerSummandsInitIso, biproduct.ι_desc_assoc, Category.assoc]
-  rw [← Functor.map_comp, ← Category.assoc (biproduct.ι _ t), powerSummandsTailι,
-    biproduct.ι_desc, ← Category.assoc, ι_lerayHirschPowerMorphism, ι_lerayHirschPowerMorphism,
-    ← classDirectImageSummand_classPow, ← classDirectImageSummand_classPow]
-  exact classDirectImageSummand_classPow_comp f g d ξ t
+  simp only [← Functor.map_comp, powerSummandsTailι, biproduct.ι_desc_assoc,
+    reassoc_of% (ι_lerayHirschPowerMorphism f g d ξ r), ι_lerayHirschPowerMorphism]
+  simpa only [classDirectImageSummand_classPow, Category.assoc] using
+    classDirectImageSummand_classPow_comp f g d ξ t
 
 /-- The projection of the source `⨁_{t < r} Ω^•_{Y/S}[-dt]` of `ξ̃` onto `M`. -/
 def powerSummandsTailπ :
@@ -210,16 +210,16 @@ theorem powerSummandsTailι_π_zero (hr : 0 < r) :
     powerSummandsTailι g d r ≫
       biproduct.π (fun t : Fin r => (deRhamObject g)⟦-((d * (t : ℕ) : ℕ) : ℤ)⟧) ⟨0, hr⟩ = 0 := by
   refine biproduct.hom_ext' _ _ fun s => ?_
-  rw [powerSummandsTailι, biproduct.ι_desc_assoc, Limits.comp_zero,
-    biproduct.ι_π_ne _ (by simp [Fin.ext_iff])]
+  simp only [powerSummandsTailι, biproduct.ι_desc_assoc, Limits.comp_zero,
+    biproduct.ι_π_ne _ (show (⟨(s : ℕ) + 1, by omega⟩ : Fin r) ≠ ⟨0, hr⟩ by simp [Fin.ext_iff])]
 
 /-- The inclusion of the summand `t = 0` followed by the projection onto `M` is zero. -/
 theorem ι_zero_powerSummandsTailπ (hr : 0 < r) :
     biproduct.ι (fun t : Fin r => (deRhamObject g)⟦-((d * (t : ℕ) : ℕ) : ℤ)⟧) ⟨0, hr⟩ ≫
       powerSummandsTailπ g d r = 0 := by
   refine biproduct.hom_ext _ _ fun s => ?_
-  rw [powerSummandsTailπ, Category.assoc, biproduct.lift_π, Limits.zero_comp,
-    biproduct.ι_π_ne _ (by simp [Fin.ext_iff])]
+  simp only [powerSummandsTailπ, Category.assoc, biproduct.lift_π, Limits.zero_comp,
+    biproduct.ι_π_ne _ (show (⟨0, hr⟩ : Fin r) ≠ ⟨(s : ℕ) + 1, by omega⟩ by simp [Fin.ext_iff])]
 
 /-- The inclusion of the summand `s + 1` followed by the projection onto `M` is the inclusion of
 the summand of `M` indexed by `s`. -/
@@ -228,17 +228,20 @@ theorem ι_succ_powerSummandsTailπ (s : Fin (r - 1)) :
         ⟨(s : ℕ) + 1, by omega⟩ ≫ powerSummandsTailπ g d r =
       biproduct.ι (fun t : Fin (r - 1) => (deRhamObject g)⟦-((d * ((t : ℕ) + 1) : ℕ) : ℤ)⟧) s := by
   refine biproduct.hom_ext _ _ fun s' => ?_
-  rw [powerSummandsTailπ, Category.assoc, biproduct.lift_π]
+  simp only [powerSummandsTailπ, Category.assoc, biproduct.lift_π]
   by_cases h : s = s'
   · subst h
-    rw [biproduct.ι_π_self, biproduct.ι_π_self]
-  · rw [biproduct.ι_π_ne _ h, biproduct.ι_π_ne _ (by simpa [Fin.ext_iff] using h)]
+    simp only [biproduct.ι_π_self]
+  · simp only [biproduct.ι_π_ne _ h, biproduct.ι_π_ne _
+      (show (⟨(s : ℕ) + 1, by omega⟩ : Fin r) ≠ ⟨(s' : ℕ) + 1, by omega⟩ by
+        simpa [Fin.ext_iff] using h)]
 
 /-- The projection onto `M` is a retraction of the inclusion of `M`. -/
 theorem powerSummandsTailι_π :
     powerSummandsTailι g d r ≫ powerSummandsTailπ g d r = 𝟙 _ := by
   refine biproduct.hom_ext' _ _ fun s => ?_
-  rw [powerSummandsTailι, biproduct.ι_desc_assoc, ι_succ_powerSummandsTailπ, Category.comp_id]
+  simp only [powerSummandsTailι, biproduct.ι_desc_assoc, ι_succ_powerSummandsTailπ,
+    Category.comp_id]
 
 /-- The source `⨁_{t < r} Ω^•_{Y/S}[-dt]` of `ξ̃` is the sum of its summand `t = 0`, read as
 `Ω^•_{Y/S}`, and of `M`. -/
@@ -255,28 +258,28 @@ def powerSummandsSplit (hr : 0 < r) :
     (powerSummandsTailπ g d r)
   hom_inv_id := by
     refine biprod.hom_ext' _ _ ?_ ?_
-    · rw [biprod.inl_desc_assoc, Category.comp_id]
+    · simp only [biprod.inl_desc_assoc, Category.comp_id]
       refine biprod.hom_ext _ _ ?_ ?_
-      · rw [Category.assoc, Category.assoc, biprod.lift_fst, biproduct.ι_π_self_assoc,
+      · simp only [Category.assoc, biprod.lift_fst, biproduct.ι_π_self_assoc,
           Iso.inv_hom_id_app, biprod.inl_fst]
         rfl
-      · rw [Category.assoc, Category.assoc, biprod.lift_snd, ι_zero_powerSummandsTailπ,
+      · simp only [Category.assoc, biprod.lift_snd, ι_zero_powerSummandsTailπ,
           Limits.comp_zero, biprod.inl_snd]
-    · rw [biprod.inr_desc_assoc, Category.comp_id]
+    · simp only [biprod.inr_desc_assoc, Category.comp_id]
       refine biprod.hom_ext _ _ ?_ ?_
-      · rw [Category.assoc, biprod.lift_fst, reassoc_of% powerSummandsTailι_π_zero,
-          Limits.zero_comp, biprod.inr_fst]
-      · rw [Category.assoc, biprod.lift_snd, powerSummandsTailι_π, biprod.inr_snd]
+      · simp only [Category.assoc, biprod.lift_fst,
+          reassoc_of% (powerSummandsTailι_π_zero g d r hr), Limits.zero_comp, biprod.inr_fst]
+      · simp only [Category.assoc, biprod.lift_snd, powerSummandsTailι_π, biprod.inr_snd]
   inv_hom_id := by
     refine biproduct.hom_ext' _ _ fun t => ?_
-    rw [biprod.lift_desc, Category.comp_id, Preadditive.comp_add]
+    simp only [biprod.lift_desc, Category.comp_id, Preadditive.comp_add]
     obtain ⟨t, ht⟩ := t
     rcases t with _ | t
+    · simp only [Category.assoc, biproduct.ι_π_self_assoc, Iso.hom_inv_id_app_assoc,
+        reassoc_of% (ι_zero_powerSummandsTailπ g d r hr), Limits.zero_comp, add_zero]
     · simp only [Category.assoc]
-      rw [biproduct.ι_π_self_assoc, Iso.hom_inv_id_app_assoc,
-        reassoc_of% ι_zero_powerSummandsTailπ, Limits.zero_comp, add_zero]
-    · simp only [Category.assoc]
-      rw [biproduct.ι_π_ne_assoc _ (by simp [Fin.ext_iff]), Limits.zero_comp, zero_add,
+      simp only [biproduct.ι_π_ne_assoc _
+          (show (⟨t + 1, ht⟩ : Fin r) ≠ ⟨0, hr⟩ by simp [Fin.ext_iff]), Limits.zero_comp, zero_add,
         reassoc_of% ι_succ_powerSummandsTailπ g d r ⟨t, by omega⟩, powerSummandsTailι,
         biproduct.ι_desc]
 
@@ -289,7 +292,7 @@ theorem biprodDesc_eq_powerSummandsSplit_hom_comp (hr : 0 < r) :
   refine biprod.hom_ext' _ _ ?_ ?_
   · simp only [biprod.inl_desc, powerSummandsSplit, biprod.inl_desc_assoc, Category.assoc,
       ι_lerayHirschPowerMorphism_zero f g d ξ r hr, Iso.inv_hom_id_app_assoc]
-  · rw [biprod.inr_desc, powerSummandsSplit, biprod.inr_desc_assoc]
+  · simp only [biprod.inr_desc, powerSummandsSplit, biprod.inr_desc_assoc]
 
 /-- **`c ⊕ ξ̃|_M : Ω^•_{Y/S} ⊕ M ⟶ Rf_*Ω^•_{X/S}` is an isomorphism** when `ξ̃` is one and
 `r ≥ 1`. -/

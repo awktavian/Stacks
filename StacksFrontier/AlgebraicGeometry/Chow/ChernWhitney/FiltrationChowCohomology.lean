@@ -223,7 +223,7 @@ theorem isFiniteLocallyFreeOfRank_of_filtration {r : ℕ} (E : Y.Modules) (L : F
     (e : ∀ i : Fin r,
       cokernel (Subobject.ofLE (F i.castSucc) (F i.succ) (hF i.castSucc_le_succ)) ≅ L i) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E r :=
-  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
     (@asIso _ _ _ _ (F (Fin.last r)).arrow ((Subobject.isIso_arrow_iff_eq_top _).mpr hr))
     (isFiniteLocallyFreeOfRank_of_chain r (fun i ↦ (F i : Y.Modules)) L
       (fun i ↦ Subobject.ofLE _ _ (hF i.castSucc_le_succ)) (fun i ↦ cokernel.π _ ≫ (e i).hom) _

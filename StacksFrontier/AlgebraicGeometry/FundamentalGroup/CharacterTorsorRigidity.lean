@@ -55,14 +55,14 @@ variable {X : Scheme.{u}} [ConnectedSpace X] {x : GeometricPoint X}
 theorem finiteEtaleFiberFunctor_map_smul {Y Z : FiniteEtaleOver X} (f : Y ⟶ Z)
     (σ : EtaleFundamentalGroup X x) (y : (finiteEtaleFiberFunctor x).obj Y) :
     (finiteEtaleFiberFunctor x).map f (σ • y) = σ • (finiteEtaleFiberFunctor x).map f y :=
-  (NatTrans.naturality_apply σ.hom f y).symm
+  (NatTrans.naturality_apply σ.asIso.hom f y).symm
 
 omit [ConnectedSpace X] in
 /-- The image of a fibre point `y` under the fibre functor's map along `f` is `y` composed with
 `f.left`. -/
 theorem finiteEtaleFiberFunctor_map_val {Y Z : FiniteEtaleOver X} (f : Y ⟶ Z)
     (y : (finiteEtaleFiberFunctor x).obj Y) :
-    ((finiteEtaleFiberFunctor x).map f y).1 = y.1 ≫ f.left := rfl
+    ((finiteEtaleFiberFunctor x).map f y).val = y.val ≫ f.left := rfl
 
 /-- A finite étale cover of a finite étale cover, as a finite étale cover of the base. -/
 abbrev FiniteEtaleOver.overComp {Y : FiniteEtaleOver X} {Z : Scheme.{u}} (g : Z ⟶ Y.left)
@@ -112,17 +112,17 @@ abbrev baseChangeSnd {Z : Scheme.{u}} (g : Z ⟶ Y.left) (hg : finiteEtale g) :
 /-- The point `(t, e)` of the fibre of the base change. -/
 def basePoint {Z : Scheme.{u}} (g : Z ⟶ Y.left) (hg : finiteEtale g)
     (t : (finiteEtaleFiberFunctor x).obj D.T) (e : x.source ⟶ Z)
-    (h : t.1 ≫ D.q.left = e ≫ g) : (finiteEtaleFiberFunctor x).obj (D.baseChangeX g hg) :=
-  ⟨pullback.lift t.1 e h, by
-    change pullback.lift t.1 e h ≫ pullback.snd D.q.left g ≫ g ≫ Y.hom = x.hom
+    (h : t.val ≫ D.q.left = e ≫ g) : (finiteEtaleFiberFunctor x).obj (D.baseChangeX g hg) :=
+  ⟨pullback.lift t.val e h, by
+    change pullback.lift t.val e h ≫ pullback.snd D.q.left g ≫ g ≫ Y.hom = x.hom
     rw [pullback.lift_snd_assoc, ← reassoc_of% h, MorphismProperty.Over.w D.q]
-    exact t.2⟩
+    exact t.property⟩
 
 /-- A fibre point of the torsor cover lying over the base coset maps under `q` to the point of the
 fibre of `Y` corresponding to the base coset. -/
 theorem q_basePoint_val (t : (finiteEtaleFiberFunctor x).obj D.T)
     (ht : InducedTorsor.proj (D.eT t) = QuotientGroup.mk 1) :
-    t.1 ≫ D.q.left = (eY.symm (QuotientGroup.mk 1)).1 := by
+    t.val ≫ D.q.left = (eY.symm (QuotientGroup.mk 1)).val := by
   have : (finiteEtaleFiberFunctor x).map D.q t = eY.symm (QuotientGroup.mk 1) := by
     apply eY.injective
     rw [D.q_apply, ht, Equiv.apply_symm_apply]
@@ -135,7 +135,7 @@ def fiberPoint (a : ZMod n) : (finiteEtaleFiberFunctor x).obj D.T :=
 /-- The fibre point with coordinate `a` maps under `q` to the point of the fibre of `Y`
 corresponding to the base coset. -/
 theorem fiberPoint_q (a : ZMod n) :
-    (D.fiberPoint a).1 ≫ D.q.left = (eY.symm (QuotientGroup.mk 1)).1 :=
+    (D.fiberPoint a).val ≫ D.q.left = (eY.symm (QuotientGroup.mk 1)).val :=
   D.q_basePoint_val _ (by rw [fiberPoint, Equiv.apply_symm_apply, InducedTorsor.proj_mk])
 
 /-- The translation by `b` sends the fibre point with coordinate `a` to the one with coordinate
@@ -162,17 +162,17 @@ theorem τX_comp_baseChangeFst {Z : Scheme.{u}} (g : Z ⟶ Y.left) (hg : finiteE
 
 /-- The translation by `b` of the base change sends the point `(t_a, e)` to `(t_{a + b}, e)`. -/
 theorem map_τX_basePoint {Z : Scheme.{u}} (g : Z ⟶ Y.left) (hg : finiteEtale g)
-    (e : x.source ⟶ Z) (he : e ≫ g = (eY.symm (QuotientGroup.mk 1)).1) (a b : ZMod n) :
+    (e : x.source ⟶ Z) (he : e ≫ g = (eY.symm (QuotientGroup.mk 1)).val) (a b : ZMod n) :
     D.basePoint g hg (D.fiberPoint (a + b)) e ((D.fiberPoint_q _).trans he.symm) =
       (finiteEtaleFiberFunctor x).map (D.τX g hg b)
         (D.basePoint g hg (D.fiberPoint a) e ((D.fiberPoint_q _).trans he.symm)) := by
   refine Subtype.ext (pullback.hom_ext ?_ ?_)
-  · show pullback.lift _ _ _ ≫ pullback.fst _ _ =
+  · change pullback.lift _ _ _ ≫ pullback.fst _ _ =
       (pullback.lift _ _ _ ≫ D.τZ g b) ≫ pullback.fst _ _
     rw [Category.assoc, baseChangeTranslation_fst, pullback.lift_fst, pullback.lift_fst_assoc,
       ← D.map_τ_fiberPoint a b]
     rfl
-  · show pullback.lift _ _ _ ≫ pullback.snd _ _ =
+  · change pullback.lift _ _ _ ≫ pullback.snd _ _ =
       (pullback.lift _ _ _ ≫ D.τZ g b) ≫ pullback.snd _ _
     rw [Category.assoc, baseChangeTranslation_snd, pullback.lift_snd, pullback.lift_snd]
 
@@ -188,12 +188,12 @@ end CharacterTorsorData
 
 /-- A point of `Z` over the base coset, as a point of the fibre of `Z` at `x`. -/
 def exPoint {Z : Scheme.{u}} (g : Z ⟶ Y.left) (hg : finiteEtale g) (e : x.source ⟶ Z)
-    (he : e ≫ g = (eY.symm (QuotientGroup.mk 1)).1) :
+    (he : e ≫ g = (eY.symm (QuotientGroup.mk 1)).val) :
     (finiteEtaleFiberFunctor x).obj (FiniteEtaleOver.overComp g hg) :=
   ⟨e, by
     change e ≫ g ≫ Y.hom = x.hom
     rw [reassoc_of% he]
-    exact (eY.symm (QuotientGroup.mk 1)).2⟩
+    exact (eY.symm (QuotientGroup.mk 1)).property⟩
 
 namespace CharacterTorsorData
 
@@ -202,7 +202,7 @@ variable {χ : V → ZMod n} {hadd : ∀ a b, χ (a * b) = χ a + χ b}
 
 /-- If `v ∈ V` fixes `e`, it moves the point `(t_0, e)` of the base change to `(t_{χ v}, e)`. -/
 theorem basePoint_fiberPoint_smul {Z : Scheme.{u}} (g : Z ⟶ Y.left) (hg : finiteEtale g)
-    (e : x.source ⟶ Z) (he : e ≫ g = (eY.symm (QuotientGroup.mk 1)).1) (v : V)
+    (e : x.source ⟶ Z) (he : e ≫ g = (eY.symm (QuotientGroup.mk 1)).val) (v : V)
     (hv : (v : EtaleFundamentalGroup X x) • exPoint g hg e he = exPoint g hg e he) :
     D.basePoint g hg (D.fiberPoint (χ v)) e ((D.fiberPoint_q _).trans he.symm) =
       (v : EtaleFundamentalGroup X x) •
@@ -235,12 +235,12 @@ theorem CharacterTorsorData.eq_of_hom_baseChange (D₁ : CharacterTorsorData x �
     (hg : finiteEtale g) (ψ : pullback D₁.q.left g ⟶ pullback D₂.q.left g)
     (hΨsnd : ψ ≫ pullback.snd D₂.q.left g = pullback.snd D₁.q.left g)
     (hψ : ∀ a, D₁.τZ g a ≫ ψ = ψ ≫ D₂.τZ g a)
-    (e : x.source ⟶ Z) (he : e ≫ g = (eY.symm (QuotientGroup.mk 1)).1) (v : V)
+    (e : x.source ⟶ Z) (he : e ≫ g = (eY.symm (QuotientGroup.mk 1)).val) (v : V)
     (hv : (v : EtaleFundamentalGroup X x) • exPoint g hg e he = exPoint g hg e he) :
     χ₁ v = χ₂ v := by
   let Ψ : D₁.baseChangeX g hg ⟶ D₂.baseChangeX g hg :=
     MorphismProperty.Over.homMk ψ (by
-      show ψ ≫ pullback.snd D₂.q.left g ≫ g ≫ Y.hom = pullback.snd D₁.q.left g ≫ g ≫ Y.hom
+      change ψ ≫ pullback.snd D₂.q.left g ≫ g ≫ Y.hom = pullback.snd D₁.q.left g ≫ g ≫ Y.hom
       rw [reassoc_of% hΨsnd])
   have hΨτ : ∀ a, D₁.τX g hg a ≫ Ψ = Ψ ≫ D₂.τX g hg a := fun a => by
     apply MorphismProperty.Over.Hom.ext
@@ -254,21 +254,21 @@ theorem CharacterTorsorData.eq_of_hom_baseChange (D₁ : CharacterTorsorData x �
   · have hmor : D₁.τX g hg b ≫ Ψ ≫ D₂.baseChangeFst g hg =
         (Ψ ≫ D₂.baseChangeFst g hg) ≫ D₂.τ b := by
       rw [← Category.assoc, hΨτ, Category.assoc, D₂.τX_comp_baseChangeFst, Category.assoc]
-    show D₂.eT _ = _
+    change D₂.eT _ = _
     rw [D₁.map_τX_basePoint g hg e he a b, ← Functor.map_comp_apply, hmor,
       Functor.map_comp_apply, D₂.τ_apply]
-  · show InducedTorsor.proj (D₂.eT _) = _
+  · change InducedTorsor.proj (D₂.eT _) = _
     rw [← D₂.q_apply]
     have : (finiteEtaleFiberFunctor x).map D₂.q ((finiteEtaleFiberFunctor x).map
         (Ψ ≫ D₂.baseChangeFst g hg)
           (D₁.basePoint g hg (D₁.fiberPoint 0) e ((D₁.fiberPoint_q _).trans he.symm))) =
         eY.symm (QuotientGroup.mk 1) := by
       refine Subtype.ext ?_
-      show ((pullback.lift _ _ _ ≫ ψ) ≫ pullback.fst _ _) ≫ D₂.q.left = _
+      change ((pullback.lift _ _ _ ≫ ψ) ≫ pullback.fst _ _) ≫ D₂.q.left = _
       rw [Category.assoc, Category.assoc, pullback.condition, reassoc_of% hΨsnd,
         pullback.lift_snd_assoc, he]
     rw [this, Equiv.apply_symm_apply]
-  · show D₂.eT _ = _
+  · change D₂.eT _ = _
     rw [D₁.basePoint_fiberPoint_smul g hg e he v hv, finiteEtaleFiberFunctor_map_smul,
       D₂.eT_smul]
 

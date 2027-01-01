@@ -36,20 +36,20 @@ attribute [local instance] discreteForget₂AddCommGrpCat
 
 namespace Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
-  (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
+  (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1]
+  [IsNoetherian X.obj]
 
 /-- `ℓⁿ` is nonzero, for the finiteness of `ℤ/ℓⁿ`. -/
 local instance neZero_pow_representationFlatModelLevelZero (n : ℕ) : NeZero (ℓ ^ n) :=
@@ -60,7 +60,7 @@ acting through `ρ` modulo `ℓ`, read as a sheaf of `ℤ_ℓ`-modules on Mathli
 def representationLAdicSheafFlatModelLevelZeroIso :
     towerObj (LAdicSheaf.padicTower B X ℓ (LAdicSheaf.flatModel B ℓ (representationLAdicSheaf B X x
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ))) 0 ≅
-      (etaleModuleRestrictScalars (PadicInt.toZModPow (0 + 1)) X.1).obj
+      (etaleModuleRestrictScalars (PadicInt.toZModPow (0 + 1)) X.obj).obj
         ((lisseEtaleSheaf B X x (ZMod (ℓ ^ (0 + 1)))).obj
           (levelModule.{u + 1, u + 1} ρ hρ (0 + 1))) :=
   letI F := representationLAdicSheaf B X x
@@ -70,13 +70,13 @@ def representationLAdicSheafFlatModelLevelZeroIso :
         (LAdicSheaf.powExact_underlyingLAdicLevel_representationLAdicSheaf B X x ρ hρ) _) :
       towerObj (LAdicSheaf.padicTower B X ℓ (LAdicSheaf.flatModel B ℓ F)) 0 ≅
         towerObj (LAdicSheaf.padicTower B X ℓ F) 0) ≪≫
-    (((sheafEquivRestrictScalarsIso B X.1 X.property (PadicInt.toZModPow (0 + 1))).app
+    (((sheafEquivRestrictScalarsIso B X.obj X.property (PadicInt.toZModPow (0 + 1))).app
       (F.level 0)).symm :
       towerObj (LAdicSheaf.padicTower B X ℓ F) 0 ≅
-        (etaleModuleRestrictScalars (PadicInt.toZModPow (0 + 1)) X.1).obj
+        (etaleModuleRestrictScalars (PadicInt.toZModPow (0 + 1)) X.obj).obj
           (LAdicSheaf.etaleLevel B X ℓ F 0)) ≪≫
-    (etaleModuleRestrictScalars (PadicInt.toZModPow (0 + 1)) X.1).mapIso
-      ((SmallEtale.sheafEquiv B X.1 X.property
+    (etaleModuleRestrictScalars (PadicInt.toZModPow (0 + 1)) X.obj).mapIso
+      ((SmallEtale.sheafEquiv B X.obj X.property
           (ModuleCat.{u + 1} (ZMod (ℓ ^ (0 + 1))))).functor.mapIso
         (eqToIso (lisseSheaf_obj_levelModule B X x ρ hρ (0 + 1)).symm))
 

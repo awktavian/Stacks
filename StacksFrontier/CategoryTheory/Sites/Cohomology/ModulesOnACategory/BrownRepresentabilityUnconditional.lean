@@ -4,7 +4,6 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.ModulesOnACategory.
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ModulesOnACategory.CartesianBrownRepresentability
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ModulesOnACategory.CartesianEnlargementExists
 public import StacksFrontier.CategoryTheory.Triangulated.BrownRepresentability
-public import StacksFrontier.CategoryTheory.Triangulated.CoproductComparison
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -50,8 +49,8 @@ conclusion with the direct sums of the *ambient* `D(O)`, because that is where t
 `derivedObjectSize` lives, while Stacks 0GYG asks for a factorization of a morphism into a direct
 sum formed *inside* `QC(O)`. The inclusion preserves direct sums — `QC(O)` is closed under them
 by Stacks 0GYW — so the comparison morphism `CategoryTheory.Limits.sigmaComparison (QCι bc)` is
-invertible, and `CategoryTheory.Limits.sigmaComparison_naturality` carries the factorization
-across.
+invertible, and `exists_cardinal_qc_nonzero_map_and_factorization` carries the factorization
+across along it.
 
 The hypothesis `hO` that the sections of `O` commute is that of
 `exists_cardinal_small_nonzero_map_and_factorization` (Stacks 0GYZ). The cardinal `κ` appears in
@@ -77,16 +76,6 @@ namespace Stacks.ModulesOnACategory.QuasiCoherentEquivalence
 universe w u v r u'
 
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ RingCat.{r}} (bc : BaseChangeData.{w} O)
-
-/-! ### Direct sums of cartesian objects, inside and outside `QC(O)` -/
-
-/-- **The direct sum of cartesian objects is their direct sum in `D(O)`.** `QC(O)` is closed under
-direct sums ([Stacks, Tag 0GYW]), so the inclusion preserves them and the comparison morphism from
-the direct sum of the underlying objects to the underlying object of the direct sum is
-invertible. -/
-instance isIso_sigmaQCComparison (K : ℕ → QC.{w} bc) :
-    IsIso (sigmaComparison (QCι.{w} bc) K) :=
-  isIso_sigmaComparison_of_preservesColimit _ K inferInstance
 
 /-! ### The generating family of Stacks 0GYG -/
 
@@ -141,6 +130,7 @@ theorem exists_isTriangulated_rightAdjoint
     [∀ α : Type (max u v r w), PreservesColimitsOfShape (Discrete α) F] :
     ∃ (G : D' ⥤ QC.{w} bc) (adj : F ⊣ G) (_ : G.CommShift ℤ), adj.IsTriangulated := by
   obtain ⟨ι, E, hE, hE'⟩ := exists_small_generating_family.{w} bc hO
+  have := hasCoproducts_qc.{w} bc
   exact Pretriangulated.exists_isTriangulated_rightAdjoint_of_generating_of_factorsThroughSigma
     F E hE hE'
 

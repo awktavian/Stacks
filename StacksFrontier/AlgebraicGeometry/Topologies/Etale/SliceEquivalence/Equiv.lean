@@ -63,7 +63,7 @@ variable (B : AlgebraicGeometry.BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Conta
 
 /-- The object of the slice `(X_ét)/U` attached to an étale scheme `V` over `U`: compose its
 structure morphism with `U ⟶ X`, and retain its morphism to `U`. -/
-public def smallEtaleOverObject (V : SmallEtale B U.obj.left.1 U.obj.left.property) : Over U :=
+public def smallEtaleOverObject (V : SmallEtale B U.obj.left.obj U.obj.left.property) : Over U :=
   let W : SmallEtale B X hX :=
     ⟨(Over.map U.obj.hom).obj V.obj,
       B.etale_map_comp V.obj.hom U.obj.hom V.property U.property⟩
@@ -73,7 +73,7 @@ public def smallEtaleOverObject (V : SmallEtale B U.obj.left.1 U.obj.left.proper
 The equivalence of categories between the small étale site of an object `U` of the small étale
 site of `X` and the slice of the latter over `U`. -/
 public noncomputable def smallEtaleEquivalenceOver :
-    SmallEtale B U.obj.left.1 U.obj.left.property ≌ Over U := by
+    SmallEtale B U.obj.left.obj U.obj.left.property ≌ Over U := by
   let F := Over.lift (smallEtalePostcompose B X hX U) {
     app := fun V => ObjectProperty.homMk (Over.homMk V.obj.hom (by cat_disch))
     naturality V W f := by
@@ -81,14 +81,14 @@ public noncomputable def smallEtaleEquivalenceOver :
       exact congrArg (fun g => g.hom) f.hom.w }
   let GBase := Over.post (X := U)
     (SmallEtale.inclusion B X hX ⋙ BigEtaleOver.forget B X hX)
-  let G := (BigEtaleOver.IsEtaleOver B U.obj.left.1 U.obj.left.property).lift GBase fun V =>
+  let G := (BigEtaleOver.IsEtaleOver B U.obj.left.obj U.obj.left.property).lift GBase fun V =>
     B.etale_map_of_postcomp (GBase.obj V).hom U.obj.hom V.left.obj.hom
       V.left.property U.property (by simp [GBase, Over.post])
   exact
     { functor := F
       inverse := G
       unitIso := NatIso.ofComponents fun V =>
-        ObjectProperty.isoMk (BigEtaleOver.IsEtaleOver B U.obj.left.1 U.obj.left.property)
+        ObjectProperty.isoMk (BigEtaleOver.IsEtaleOver B U.obj.left.obj U.obj.left.property)
           (Over.isoMk (Iso.refl V.obj.left) (by rfl))
       counitIso := NatIso.ofComponents fun V =>
         Over.isoMk
@@ -102,13 +102,13 @@ public noncomputable def smallEtaleEquivalenceOver :
 /-- The equivalence sends an étale scheme `V` over `U` to the composite `V ⟶ U ⟶ X` equipped
 with the original arrow `V ⟶ U`. -/
 public theorem smallEtaleEquivalenceOver_obj
-    (V : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (V : SmallEtale B U.obj.left.obj U.obj.left.property) :
     (smallEtaleEquivalenceOver B X hX U).functor.obj V = smallEtaleOverObject B X hX U V :=
   rfl
 
 /-- On morphisms the equivalence retains the original morphism of schemes. -/
 public theorem smallEtaleEquivalenceOver_map
-    {V W : SmallEtale B U.obj.left.1 U.obj.left.property} (f : V ⟶ W) :
+    {V W : SmallEtale B U.obj.left.obj U.obj.left.property} (f : V ⟶ W) :
     HEq ((smallEtaleEquivalenceOver B X hX U).functor.map f).left.hom.left f.hom.left :=
   HEq.rfl
 

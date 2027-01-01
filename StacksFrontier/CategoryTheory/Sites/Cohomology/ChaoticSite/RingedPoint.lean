@@ -89,6 +89,8 @@ instance pointFunctor_isFibered (C : Type u) [Category.{v} C] :
   exact ⟨a, 𝟙 a, Functor.IsStronglyCartesian.of_isIso
     (p := Functor.star C) (f := 𝟙 _) (φ := 𝟙 a)⟩
 
+-- `checkUnivs` false positive: it flags the projection `B`, whose type meets the structure
+-- only through the self-reference that the linter ignores.
 set_option linter.checkUnivs false in
 /-- A category with its chaotic topology and a ring on the point. -/
 @[stacks 08PF "ringed_point"]

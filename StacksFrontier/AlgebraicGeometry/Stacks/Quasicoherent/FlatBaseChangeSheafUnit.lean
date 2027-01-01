@@ -98,7 +98,7 @@ On sections over an étale `U`-scheme it is the identification of structure shea
 Stacks 06W9, `AlgebraicGeometry.Stack.localStructurePresheafIso`. -/
 noncomputable def unitRestrictSheafToSmallEtaleIso (x : 𝒳) :
     SheafOfModules.unit
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)) ≅
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)) ≅
       (restrictSheafToSmallEtale.{u, v, w, u} B E h S hS p hp x).obj
         (SheafOfModules.unit (ringStructureSheafCore B S hS p hp (etaleTopology B)
           (etaleTopology_le_topology B))) :=
@@ -112,7 +112,7 @@ object to a final object. -/
 theorem final_smallEtaleBaseChange {x y : 𝒳} (φ : x ⟶ y) :
     (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).Final := by
   let F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)
-  let c := SmallEtale.final E (p.obj y).left.1 (contains_base B E h S hS p y)
+  let c := SmallEtale.final E (p.obj y).left.obj (contains_base B E h S hS p y)
   have : (Functor.fromPUnit.{0} c).Final :=
     Functor.final_fromPUnit_of_isTerminal (SmallEtale.finalIsTerminal E _ _)
   have : (Functor.fromPUnit.{0} (F.obj c)).Final :=

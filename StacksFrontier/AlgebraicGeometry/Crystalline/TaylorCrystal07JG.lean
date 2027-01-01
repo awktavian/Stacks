@@ -141,6 +141,13 @@ which comes from invertibility of the comparison map of *presheaves* of modules,
 * [Stacks Project, Algebra Lemma 10.98.2, Tag 09B8](https://stacks.math.columbia.edu/tag/09B8)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory

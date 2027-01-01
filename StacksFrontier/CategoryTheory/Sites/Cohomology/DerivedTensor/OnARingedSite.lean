@@ -156,7 +156,7 @@ variable
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R).obj M).Additive]
   [∀ (K L : CochainComplex (Modules R) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K L
+    HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ)]
 
 /-- Data characterizing the derived tensor product. -/
@@ -179,7 +179,7 @@ structure DerivedTensorProduct where
         (comparison K' L' hK' hL').hom =
       (comparison K L hK hL).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg f g
+          (HomologicalComplex.mapBifunctorMap f g
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ))
   /-- A K-flat right factor computes the tensor product with any left complex. -/
   comparisonRight (K L : CochainComplex (Modules R) ℤ)
@@ -196,7 +196,7 @@ structure DerivedTensorProduct where
         (comparisonRight K' L' hL').hom =
       (comparisonRight K L hL).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg f g
+          (HomologicalComplex.mapBifunctorMap f g
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ))
   /-- On two K-flat complexes the right comparison is the existing comparison. -/
   comparisonRight_eq_comparison
@@ -218,7 +218,7 @@ structure DerivedTensorProduct where
         (comparisonLeft K' L' hK').hom =
       (comparisonLeft K L hK).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg f g
+          (HomologicalComplex.mapBifunctorMap f g
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ))
   /-- On two K-flat complexes the left comparison is the existing comparison. -/
   comparisonLeft_eq_comparison
@@ -238,7 +238,7 @@ structure DerivedTensorProduct where
         toTensor K' L' =
       toTensor K L ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg f g
+          (HomologicalComplex.mapBifunctorMap f g
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ))
   /-- If the right factor is K-flat, the canonical map is the right comparison. -/
   toTensor_eq_comparisonRight
@@ -307,7 +307,7 @@ theorem toTensor_comp_augmentations
         T.toTensor K L =
       (T.comparison P Q hP hQ).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg p q
+          (HomologicalComplex.mapBifunctorMap p q
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ)) := by
   rw [T.toTensor_naturality p q, T.toTensor_eq_comparison P Q hP hQ]
 
@@ -321,7 +321,7 @@ theorem toTensor_eq_of_resolutions
         inv ((T.tensor.map (DerivedCategory.Q.map p)).app (DerivedCategory.Q.obj Q)) ≫
         (T.comparison P Q hP hQ).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg p q
+          (HomologicalComplex.mapBifunctorMap p q
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ)) :=
   (IsIso.eq_inv_comp _).2
     ((IsIso.eq_inv_comp _).2 (T.toTensor_comp_augmentations p q hP hQ))
@@ -336,7 +336,7 @@ theorem comparisonRight_comp_augmentation
         (T.comparisonRight K L hL).hom =
       (T.comparison P L hP hL).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg p (𝟙 L)
+          (HomologicalComplex.mapBifunctorMap p (𝟙 L)
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ)) := by
   simpa [T.toTensor_eq_comparisonRight K L hL] using
     T.toTensor_comp_augmentations p (𝟙 L) hP hL
@@ -351,7 +351,7 @@ theorem comparisonLeft_comp_augmentation
         (T.comparisonLeft K L hK).hom =
       (T.comparison K P hK hP).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg (𝟙 K) p
+          (HomologicalComplex.mapBifunctorMap (𝟙 K) p
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ)) := by
   simpa [T.toTensor_eq_comparisonLeft K L hK] using
     T.toTensor_comp_augmentations (𝟙 K) p hK hP
@@ -366,7 +366,7 @@ theorem comparisonRight_eq_of_resolution
       inv ((T.tensor.map (DerivedCategory.Q.map p)).app (DerivedCategory.Q.obj L)) ≫
         (T.comparison P L hP hL).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg p (𝟙 L)
+          (HomologicalComplex.mapBifunctorMap p (𝟙 L)
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ)) :=
   (IsIso.eq_inv_comp _).2 (T.comparisonRight_comp_augmentation p hP hL)
 
@@ -380,7 +380,7 @@ theorem comparisonLeft_eq_of_resolution
       inv ((T.tensor.obj (DerivedCategory.Q.obj K)).map (DerivedCategory.Q.map p)) ≫
         (T.comparison K P hK hP).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg (𝟙 K) p
+          (HomologicalComplex.mapBifunctorMap (𝟙 K) p
             (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ)) :=
   (IsIso.eq_inv_comp _).2 (T.comparisonLeft_comp_augmentation p hK hP)
 

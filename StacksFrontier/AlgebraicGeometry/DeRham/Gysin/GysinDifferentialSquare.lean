@@ -264,7 +264,7 @@ of coefficient modules. -/
 public def cokernelLastDifMap {F G : X.Modules} (φ : F ⟶ G) :
     cokernel (lastDif f F) ⟶ cokernel (lastDif f G) :=
   cokernel.map (lastDif f F) (lastDif f G) ((cplxMap f φ).f d) (prodMap f φ d)
-    (lastDif_comp_prodMap f φ)
+    (lastDif_comp_prodMap f φ).symm
 
 /-- The defining property of `cokernelLastDifMap`: it is compatible with the canonical
 epimorphisms onto the two cokernels. -/

@@ -116,7 +116,7 @@ theorem existsValuationCenter : ExistsValuationCenter.{u} := by
     have hx : ¬ IsUnit x := by
       rintro ⟨w, hw⟩
       obtain ⟨b, hb⟩ : ((↑w⁻¹ : (LocalSubring.range σ.hom).toSubring) : FractionRing B) ∈
-          σ.hom.range := (↑w⁻¹ : (LocalSubring.range σ.hom).toSubring).2
+          σ.hom.range := (↑w⁻¹ : (LocalSubring.range σ.hom).toSubring).property
       have hmul : σ.hom a * σ.hom b = 1 := by
         have hw' : ((w : (LocalSubring.range σ.hom).toSubring) : FractionRing B) = σ.hom a :=
           congrArg Subtype.val hw

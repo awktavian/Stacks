@@ -72,14 +72,14 @@ instance isRightAdjoint_pushforward_smallEtaleStructureComparison_univLE [UnivLE
       (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ))
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).IsRightAdjoint :=
   haveI hES : EssentiallySmall.{u}
-      (SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)) := inferInstance
+      (SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)) := inferInstance
   haveI hLS : LocallySmall.{u}
-      (SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) := inferInstance
+      (SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) := inferInstance
   haveI : EssentiallySmall.{m}
-      (SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)) :=
+      (SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)) :=
     essentiallySmall_trans_univLE hES
   haveI : LocallySmall.{m}
-      (SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :=
+      (SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :=
     locallySmall_trans_univLE hLS
   PresheafOfModules.isRightAdjoint_pushforward_of_essentiallySmall_univLE.{m}
     (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)

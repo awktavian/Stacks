@@ -124,6 +124,8 @@ functor.
   modules along a morphism of algebraic spaces.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -146,7 +148,7 @@ theorem isZero_of_isZero_modulePullback_chart {X : AlgebraicSpaces B S hS}
     (U : BigFppfOver B S hS) (i : schemeSpace U ⟶ X) (hi : IsEtale B S hS i.hom)
     (hs : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
       (BigFppfOver.toScheme B S hS)).presheaf i.hom)
-    {M : Modules.{u, u} B S hS X.1 X.2}
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (hM : IsZero ((modulePullback B S hS i).obj M)) : IsZero M := by
   have := faithful_modulePullback B S hS U i hi hs
   exact (IsZero.iff_id_eq_zero M).mpr ((modulePullback B S hS i).map_injective (hM.eq_of_src _ _))
@@ -169,7 +171,7 @@ follows from the `mp` half alone by
 `AlgebraicGeometry.Space.SheafOfDifferentialsChartComparisonMp` and is what a new consumer should
 assume. -/
 abbrev SheafOfDifferentialsChartComparison {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Prop :=
-  ∀ (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) (b : yoneda.obj V ⟶ Y.1) (ψ : U ⟶ V),
+  ∀ (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) (b : yoneda.obj V ⟶ Y.obj) (ψ : U ⟶ V),
     (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a →
     (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -238,15 +240,16 @@ theorem formallyUnramified_iff_isZero_sheafOfDifferentials_of_chart
     FormallyUnramified f.hom ↔ IsZero (sheafOfDifferentials B S hS f) := by
   refine ⟨fun hf => ?_, fun hzero => ?_⟩
   · obtain ⟨U, V, a, b, ψ, haEtale, hbEtale, haSurj, -, hdiag, hψ⟩ :=
-      (formallyUnramified_iff_surjectiveEtaleChart B S hS X.2 Y.2 f.hom).mp hf
+      (formallyUnramified_iff_surjectiveEtaleChart B S hS X.property Y.property f.hom).mp hf
     exact isZero_of_isZero_modulePullback_chart B S hS U (ObjectProperty.homMk a)
       (isEtale_of_presheaf_etale B S hS haEtale) haSurj
       ((hchart U V a b ψ haEtale hbEtale haSurj hdiag).mpr
         ((Scheme.Hom.formallyUnramified_iff_isZero_relativeDifferentials _).mp hψ))
-  · obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.2.exists_atlas
+  · obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.property.exists_atlas
     obtain ⟨U, a, ψ, hdiag, haSurj, haEtale⟩ :=
-      exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V b hbSurj hbEtale
-    refine (formallyUnramified_iff_surjectiveEtaleChart B S hS X.2 Y.2 f.hom).mpr
+      exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V b hbSurj
+        hbEtale
+    refine (formallyUnramified_iff_surjectiveEtaleChart B S hS X.property Y.property f.hom).mpr
       ⟨U, V, a, b, ψ, haEtale, hbEtale, haSurj, hbSurj, hdiag.symm, ?_⟩
     refine (Scheme.Hom.formallyUnramified_iff_isZero_relativeDifferentials _).mpr
       ((hchart U V a b ψ haEtale hbEtale haSurj hdiag.symm).mp ?_)

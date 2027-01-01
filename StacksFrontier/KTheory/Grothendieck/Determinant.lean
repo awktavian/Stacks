@@ -91,7 +91,7 @@ private noncomputable def detModuleEquivDirectSum
   exact (TensorProduct.congr eM eN).trans
     ((ProjectiveDeterminant.determinantTensorDeterminantEquiv_of_exact (LinearMap.inl R _ _)
       (LinearMap.snd R _ _) LinearMap.inl_injective Function.Exact.inl_snd
-      LinearMap.snd_surjective).1.trans eMN.symm)
+      LinearMap.snd_surjective).val.trans eMN.symm)
 
 private noncomputable def detClass {R : Type u} [CommRing R] (M : FGProj R) :
     Additive (CommRing.Pic R) := by
@@ -126,16 +126,16 @@ private lemma detClass_eq_of_iso {R : Type u} [CommRing R] (M N : FGProj R)
 
 private noncomputable def determinantHom {R : Type u} [CommRing R] :
     K0 R →+ Additive (CommRing.Pic R) := by
-  let F : FreeAbelianGroup (FGProj R) →+ Additive (CommRing.Pic R) :=
-    FreeAbelianGroup.lift detClass
+  let F : FreeAddCommGroup (FGProj R) →+ Additive (CommRing.Pic R) :=
+    FreeAddCommGroup.lift detClass
   refine QuotientAddGroup.lift (K0.rels R) F ?_
   intro x hx
   refine AddSubgroup.closure_induction (p := fun x _ => F x = 0) ?_ ?_ ?_ ?_ hx
   · rintro y (⟨M, N, rfl⟩ | ⟨M, N, ⟨e⟩, rfl⟩)
-    · simp only [F, map_sub, FreeAbelianGroup.lift_apply_of]
+    · simp only [F, map_sub, FreeAddCommGroup.lift_apply_of]
       rw [detClass_directSum]
       simp
-    · simp only [F, map_sub, FreeAbelianGroup.lift_apply_of]
+    · simp only [F, map_sub, FreeAddCommGroup.lift_apply_of]
       rw [detClass_eq_of_iso M N e]
       simp
   · exact map_zero F
@@ -146,7 +146,7 @@ private noncomputable def determinantHom {R : Type u} [CommRing R] :
 
 private lemma determinantHom_mk {R : Type u} [CommRing R] (M : FGProj R) :
     determinantHom (R := R) (K0.mk M) = detClass M :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- **Stacks 0AFX.** The determinant gives a homomorphism from `K₀(R)` to the Picard group.
 For a finite locally free module of constant rank `n`, it sends its class to the class of its

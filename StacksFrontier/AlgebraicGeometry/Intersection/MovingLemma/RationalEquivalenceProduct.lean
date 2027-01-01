@@ -60,9 +60,10 @@ open scoped Classical in
 theorem torFormulaCycleIntersectionProduct_mem_ratCycles_of_isOpenImmersion (r s : ℕ)
     (α : CycleGroup (fieldChowSituation k) p r)
     (hα : α ∈ rationalEquivalences (fieldChowSituation k) p r)
-    (β : CycleGroup (fieldChowSituation k) p s) (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) :
+    (β : CycleGroup (fieldChowSituation k) p s) (hαβ : AlgebraicCycle.IntersectProperly
+        α.val β.val) :
     haveI : IsLocallyNoetherian Y := isLocallyNoetherian_of_isRegular hY
-    torFormulaCycleIntersectionProduct (fieldChowSituation k) p hY ((r : ℤ) + s - n) α.1 β.1 ∈
+    torFormulaCycleIntersectionProduct (fieldChowSituation k) p hY ((r : ℤ) + s - n) α.val β.val ∈
       ratCycles (fieldChowSituation k) p ((r : ℤ) + s - n) := by
   have : IsLocallyNoetherian Y := isLocallyNoetherian_of_isRegular hY
   have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace p
@@ -83,14 +84,14 @@ theorem torFormulaCycleIntersectionProduct_mem_ratCycles_of_isOpenImmersion (r s
   -- the presentation of `α` by fibre differences (Tag 0AZI)
   obtain ⟨M, cc, δ, hδ, hαeq⟩ :=
     exists_fibreDifferences_sum (fieldChowSituation k) p k rfl (r : ℤ) α hα
-  simp only [fibreDifferences, Set.mem_setOf_eq] at hδ
+  simp only [fibreDifferences, Set.mem_ofPred_eq] at hδ
   choose W hWint hWdim hW0 hWinf hWeq using hδ
   have : ∀ i, IsIntegral (W i).subscheme := hWint
-  have hα1 : α.1 = ∑ i, cc i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-      (zeroFiber p (W i)).subschemeι r).1 -
+  have hα1 : α.val = ∑ i, cc i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
+      (zeroFiber p (W i)).subschemeι r).val -
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-        (infinityFiber p (W i)).subschemeι r).1) := by
-    rw [hαeq, AddSubgroup.val_finset_sum]
+        (infinityFiber p (W i)).subschemeι r).val) := by
+    rw [hαeq, AddSubgroup.val_finsetSum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [AddSubgroup.coe_zsmul, hWeq i, AddSubgroup.coe_sub]
   rw [hα1] at hαβ ⊢
@@ -114,18 +115,18 @@ subvariety of dimension `n` and `Y ⊆ X̄` an open subvariety contained in the 
 properly, then `α · β` is a rationally trivial `(r + s - n)`-cycle. -/
 theorem torFormulaCycleIntersectionProduct_mem_rationalEquivalences_of_isOpenImmersion {r s : ℤ}
     (α : CycleGroup (fieldChowSituation k) p r) (β : CycleGroup (fieldChowSituation k) p s)
-    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1)
+    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val)
     (hα : α ∈ rationalEquivalences (fieldChowSituation k) p r) :
     haveI : IsLocallyNoetherian Y := isLocallyNoetherian_of_isRegular hY
-    (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) p hY (r + s - n) α.1 β.1,
+    (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) p hY (r + s - n) α.val β.val,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation k) p hY
-          (r + s - n) α.1 β.1⟩ :
+          (r + s - n) α.val β.val⟩ :
       CycleGroup (fieldChowSituation k) p (r + s - n)) ∈
       rationalEquivalences (fieldChowSituation k) p (r + s - n) := by
   have : IsLocallyNoetherian Y := isLocallyNoetherian_of_isRegular hY
   have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace p
   by_cases hneg : r < 0 ∨ s < 0
-  · have h0 : torFormulaCycleIntersectionProduct (fieldChowSituation k) p hY (r + s - n) α.1 β.1
+  · have h0 : torFormulaCycleIntersectionProduct (fieldChowSituation k) p hY (r + s - n) α.val β.val
         = 0 := by
       rcases hneg with hr | hs
       · rw [cycleGroup_eq_zero_of_neg k p hr α]
@@ -161,12 +162,12 @@ theorem torFormulaCycleIntersectionProduct_mem_rationalEquivalences (k : Type u)
     [IsAlgClosed k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [IsProjectiveVariety k p]
     (hX : IsRegular X) {n : ℕ} (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) {r s : ℤ}
     (α : CycleGroup (fieldChowSituation k) p r) (β : CycleGroup (fieldChowSituation k) p s)
-    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1)
+    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val)
     (hα : α ∈ rationalEquivalences (fieldChowSituation k) p r) :
     haveI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
-    (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) p hX (r + s - n) α.1 β.1,
+    (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) p hX (r + s - n) α.val β.val,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation k) p hX
-          (r + s - n) α.1 β.1⟩ :
+          (r + s - n) α.val β.val⟩ :
       CycleGroup (fieldChowSituation k) p (r + s - n)) ∈
       rationalEquivalences (fieldChowSituation k) p (r + s - n) := by
   obtain ⟨N, iX, hiX, hiXp, -⟩ :=
@@ -198,12 +199,12 @@ theorem torFormulaCycleIntersectionProduct_mem_rationalEquivalences_of_isQuasiPr
     [IsQuasiProjectiveVariety k p] (hX : IsRegular X) {n : ℕ}
     (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) {r s : ℤ}
     (α : CycleGroup (fieldChowSituation k) p r) (β : CycleGroup (fieldChowSituation k) p s)
-    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1)
+    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val)
     (hα : α ∈ rationalEquivalences (fieldChowSituation k) p r) :
     haveI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
-    (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) p hX (r + s - n) α.1 β.1,
+    (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) p hX (r + s - n) α.val β.val,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation k) p hX
-          (r + s - n) α.1 β.1⟩ :
+          (r + s - n) α.val β.val⟩ :
       CycleGroup (fieldChowSituation k) p (r + s - n)) ∈
       rationalEquivalences (fieldChowSituation k) p (r + s - n) := by
   obtain ⟨N, Xb, iX, j₀, hiX, hvar, hj₀, hj₀s, hdim, -⟩ :=

@@ -146,7 +146,7 @@ theorem exists_scheme_lift_of_isSmooth_at_point
       Set.range (AlgebraicStacks.pointsMap B S hS f)) :
     ∃ (T : B.Schemes) (m : T ⟶ U.left), Smooth (B.inclusion.map m) ∧
       pointsHomeomorphScheme B S hS U z ∈ Set.range (B.inclusion.map m) ∧
-      ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.1),
+      ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.val),
         𝒴.val.val.p.IsHomLift
           (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α := by
   classical
@@ -182,7 +182,7 @@ theorem exists_scheme_lift_of_isSmooth_at_point
         (Over.mk (𝟙 U))).isStronglyCartesian.toIsHomLift)
       ((Bicategory.whiskerLeft c P.iso.inv).hom.hom ≫
         (Bicategory.whiskerRight e.hom b.hom).hom)
-    exact ⟨x.1, α, isHomLift_homMk_left B S hS 𝒴.val.val.p q α hα⟩
+    exact ⟨x.val, α, isHomLift_homMk_left B S hS 𝒴.val.val.p q α hα⟩
 
 /-- **The smooth analogue of Stacks 07AN.** Let `f j : 𝒳 j ⟶ 𝒴`, `j ∈ J`, be a family of
 1-morphisms of algebraic stacks over `S` which are each smooth and which are jointly surjective,
@@ -207,7 +207,7 @@ theorem exists_etaleCovering_family_fibre_lift {J : Type v}
       (∀ i, Etale (B.inclusion.map (e i))) ∧
         (∀ x : (B.inclusion.obj U.left), ∃ i, x ∈ Set.range (B.inclusion.map (e i))) ∧
           ∀ i, ∃ (x : (𝒳 (a i)).val.val.obj)
-            (α : (CatFiberedInGroupoids.homFunctor (f (a i)).hom).obj x ⟶ y.1),
+            (α : (CatFiberedInGroupoids.homFunctor (f (a i)).hom).obj x ⟶ y.val),
             𝒴.val.val.p.IsHomLift
               (Over.homMk (e i) rfl :
                 (Over.mk (e i ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α := by
@@ -215,7 +215,7 @@ theorem exists_etaleCovering_family_fibre_lift {J : Type v}
   have key : ∀ x : (B.inclusion.obj U.left), ∃ (j : J) (W : B.Schemes) (e : W ⟶ U.left),
       Etale (B.inclusion.map e) ∧ x ∈ Set.range (B.inclusion.map e) ∧
         ∃ (x' : (𝒳 j).val.val.obj)
-          (α : (CatFiberedInGroupoids.homFunctor (f j).hom).obj x' ⟶ y.1),
+          (α : (CatFiberedInGroupoids.homFunctor (f j).hom).obj x' ⟶ y.val),
           𝒴.val.val.p.IsHomLift
             (Over.homMk e rfl : (Over.mk (e ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α := by
     intro x

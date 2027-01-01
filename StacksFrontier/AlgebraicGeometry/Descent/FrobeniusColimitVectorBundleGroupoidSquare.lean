@@ -52,7 +52,7 @@ open Stacks.Frobenius
 
 namespace AlgebraicGeometry
 
-universe u
+universe v₂ u₂ u
 
 variable (B : BigHSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (p : ℕ) [Fact p.Prime]
   (hpS : IsInCharacteristic S p)
@@ -115,8 +115,22 @@ lemma frobeniusColimitModuleCorePseudofunctor_mapComp'_inv_app_iso_hom
   subst h
   rfl
 
+/-- The composition constraint of the pseudofunctor of all modules at two arrows of the site is
+the inverse of the composition comparison of the transition functors of the underlying morphisms
+of schemes. -/
+lemma frobeniusColimitModulePseudofunctor_mapComp_op_toLoc
+    {U V W : BigHOver B S hS} (f : V ⟶ U) (g : W ⟶ V) :
+    (frobeniusColimitModulePseudofunctor B S hS p hpS).mapComp f.op.toLoc g.op.toLoc =
+      Cat.Hom.isoMk (frobeniusColimitPullbackComp p ((BigHOver.toScheme B S hS).map g)
+        ((BigHOver.toScheme B S hS).map f)
+        (isInCharacteristic_bigHOver B S hS p hpS W)
+        (isInCharacteristic_bigHOver B S hS p hpS V)
+        (isInCharacteristic_bigHOver B S hS p hpS U)).symm :=
+  rfl
+
 /-- The composition constraint of the pseudofunctor of all modules is the inverse of the
-composition comparison of the transition functors of the underlying morphisms of schemes. -/
+composition comparison of the transition functors of the underlying morphisms of schemes, on
+objects. -/
 lemma frobeniusColimitModulePseudofunctor_mapComp_hom_app
     {U V W : BigHOver B S hS} (f : V ⟶ U) (g : W ⟶ V)
     (N : (frobeniusColimitModulePseudofunctor B S hS p hpS).obj ⟨op U⟩) :
@@ -126,7 +140,8 @@ lemma frobeniusColimitModulePseudofunctor_mapComp_hom_app
         ((BigHOver.toScheme B S hS).map f)
         (isInCharacteristic_bigHOver B S hS p hpS W)
         (isInCharacteristic_bigHOver B S hS p hpS V)
-        (isInCharacteristic_bigHOver B S hS p hpS U)).inv.app N :=
+        (isInCharacteristic_bigHOver B S hS p hpS U)).inv.app N := by
+  rw [frobeniusColimitModulePseudofunctor_mapComp_op_toLoc hpS]
   rfl
 
 /-- The inverse of the composition constraint of the pseudofunctor of all modules is the
@@ -140,7 +155,8 @@ lemma frobeniusColimitModulePseudofunctor_mapComp_inv_app
         ((BigHOver.toScheme B S hS).map f)
         (isInCharacteristic_bigHOver B S hS p hpS W)
         (isInCharacteristic_bigHOver B S hS p hpS V)
-        (isInCharacteristic_bigHOver B S hS p hpS U)).hom.app N :=
+        (isInCharacteristic_bigHOver B S hS p hpS U)).hom.app N := by
+  rw [frobeniusColimitModulePseudofunctor_mapComp_op_toLoc hpS]
   rfl
 
 /-- The composition constraint of the pseudofunctor in groupoids has the composition constraint
@@ -166,6 +182,20 @@ lemma frobeniusVectorBundleGroupoidPseudofunctor_mapComp'_inv_app_hom
         X.obj := by
   subst h
   rfl
+
+/-- The composition constraint of the pseudofunctor in groupoids at any composite `n` with
+`f ≫ g = n`, on underlying morphisms of sheaves of modules: the transport along `n = f ≫ g`
+followed by the composition constraint at the literal composite. -/
+lemma frobeniusVectorBundleGroupoidPseudofunctor_mapComp'_hom_app_hom_iso_hom_eq_eqToHom_comp
+    {a b c : LocallyDiscrete (BigHOver B S hS)ᵒᵖ} (f : a ⟶ b) (g : b ⟶ c) (n : a ⟶ c)
+    (h : f ≫ g = n) (X : (frobeniusVectorBundleGroupoidPseudofunctor B S hS p hpS).obj a) :
+    (((frobeniusVectorBundleGroupoidPseudofunctor B S hS p hpS).mapComp' f g n h).hom.toNatTrans.app
+      X).hom.iso.hom =
+      eqToHom (by rw [h]) ≫
+        (((frobeniusVectorBundleGroupoidPseudofunctor B S hS p hpS).mapComp f g).hom.toNatTrans.app
+          X).hom.iso.hom := by
+  subst h
+  rw [Pseudofunctor.mapComp'_eq_mapComp, eqToHom_refl, Category.id_comp]
 
 /-- The inverse of the composition constraint of the pseudofunctor in groupoids, on underlying
 morphisms of sheaves of modules. -/
@@ -266,6 +296,34 @@ lemma frobeniusVectorBundleGroupoidPseudofunctor_mapComp'_inv_app_hom_iso_hom
     frobeniusVectorBundleGroupoidPseudofunctor_mapComp_inv_app_hom_iso_hom,
     frobeniusColimitPullbackTriangleIso_map_comp hpS]
 
+omit hpS in
+/-- The square comparison of a commutative square of schemes, on a sheaf of modules: the
+composition comparison along the first route, the transport along the square, and the inverse of
+the composition comparison along the second route. -/
+lemma frobeniusColimitPullbackSquareIso_hom_app_eq_comp_eqToHom_comp {X X' Z E : Scheme.{u}}
+    (b : X' ⟶ X) (z : Z ⟶ X) (q : E ⟶ X') (e : E ⟶ Z) (hX : IsInCharacteristic X p)
+    (hX' : IsInCharacteristic X' p) (hZ : IsInCharacteristic Z p) (hE : IsInCharacteristic E p)
+    (hw : q ≫ b = e ≫ z) (N : _root_.SheafOfModules.{u} (frobeniusColimitRingSheaf X p hX)) :
+    (frobeniusColimitPullbackSquareIso p b z q e hX hX' hZ hE hw).hom.app N =
+      (frobeniusColimitPullbackComp p e z hE hZ hX).hom.app N ≫ eqToHom (by rw [hw]) ≫
+        (frobeniusColimitPullbackComp p q b hE hX' hX).inv.app N := by
+  simp only [frobeniusColimitPullbackSquareIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+    eqToIso.hom, eqToHom_app]
+
+omit hpS in
+/-- The structural isomorphism `AlgebraicGeometry.BigHOver.pseudofunctorSquareIso` of any
+pseudofunctor, on an object: the inverse of the composition constraint along `z` and `e`, followed
+by the composition constraint along `b` and `d` read at the composite `e ≫ z`. -/
+lemma BigHOver.pseudofunctorSquareIso_hom_app
+    (F : Pseudofunctor (LocallyDiscrete (BigHOver B S hS)ᵒᵖ) Cat.{v₂, u₂})
+    {X X' Z E : BigHOver B S hS} (b : X' ⟶ X) (z : Z ⟶ X) (d : E ⟶ X') (e : E ⟶ Z)
+    (hw : e ≫ z = d ≫ b) (M : F.obj ⟨op X⟩) :
+    (BigHOver.pseudofunctorSquareIso F b z d e hw).hom.app M =
+      (F.mapComp z.op.toLoc e.op.toLoc).inv.toNatTrans.app M ≫
+        (F.mapComp' b.op.toLoc d.op.toLoc (e ≫ z).op.toLoc
+          (by rw [hw]; rfl)).hom.toNatTrans.app M :=
+  rfl
+
 /-- The structural isomorphism of the groupoid comparison functor, split into its two
 composition constraints, on underlying morphisms. -/
 lemma pseudofunctorSquareIso_frobeniusVectorBundleGroupoid_hom_app_split
@@ -277,7 +335,8 @@ lemma pseudofunctorSquareIso_frobeniusVectorBundleGroupoid_hom_app_split
       (((frobeniusVectorBundleGroupoidPseudofunctor B S hS p hpS).mapComp z.op.toLoc
         e.op.toLoc).inv.toNatTrans.app M).hom.iso.hom ≫
       (((frobeniusVectorBundleGroupoidPseudofunctor B S hS p hpS).mapComp' b.op.toLoc
-        d.op.toLoc (e ≫ z).op.toLoc (by rw [hw]; rfl)).hom.toNatTrans.app M).hom.iso.hom :=
+        d.op.toLoc (e ≫ z).op.toLoc (by rw [hw]; rfl)).hom.toNatTrans.app M).hom.iso.hom := by
+  rw [BigHOver.pseudofunctorSquareIso_hom_app]
   rfl
 
 /-- **The structural isomorphism of the groupoid comparison functor at a commutative square of the
@@ -296,30 +355,13 @@ theorem pseudofunctorSquareIso_frobeniusVectorBundleGroupoid_hom_app_hom_iso_hom
         ((BigHOver.toScheme B S hS).map e) (isInCharacteristic_bigHOver B S hS p hpS X)
         (isInCharacteristic_bigHOver B S hS p hpS X') (isInCharacteristic_bigHOver B S hS p hpS Z)
         (isInCharacteristic_bigHOver B S hS p hpS E) hw').hom.app M.obj.of := by
-  have hT := frobeniusColimitPullbackSquareIso_hom_app_comp_triangleIso p
-    ((BigHOver.toScheme B S hS).map d) ((BigHOver.toScheme B S hS).map b)
-    ((BigHOver.toScheme B S hS).map e) ((BigHOver.toScheme B S hS).map z)
-    (isInCharacteristic_bigHOver B S hS p hpS E) (isInCharacteristic_bigHOver B S hS p hpS X')
-    (isInCharacteristic_bigHOver B S hS p hpS Z) (isInCharacteristic_bigHOver B S hS p hpS X) hw'
-    ((BigHOver.toScheme B S hS).map (e ≫ z))
-    (((BigHOver.toScheme B S hS).map_comp d b).symm.trans
-      (congrArg (BigHOver.toScheme B S hS).map hw.symm)) M.obj.of
-  rw [pseudofunctorSquareIso_frobeniusVectorBundleGroupoid_hom_app_split hpS,
+  rw [frobeniusColimitPullbackSquareIso_hom_app_eq_comp_eqToHom_comp,
+    pseudofunctorSquareIso_frobeniusVectorBundleGroupoid_hom_app_split hpS,
     frobeniusVectorBundleGroupoidPseudofunctor_mapComp_inv_app_hom_iso_hom,
-    frobeniusVectorBundleGroupoidPseudofunctor_mapComp'_hom_app_hom_iso_hom hpS b d (e ≫ z)
-      hw.symm M]
-  have hA : (frobeniusColimitPullbackComp p ((BigHOver.toScheme B S hS).map e)
-      ((BigHOver.toScheme B S hS).map z) (isInCharacteristic_bigHOver B S hS p hpS E)
-      (isInCharacteristic_bigHOver B S hS p hpS Z)
-      (isInCharacteristic_bigHOver B S hS p hpS X)).hom.app M.obj.of =
-      (frobeniusColimitPullbackTriangleIso p ((BigHOver.toScheme B S hS).map e)
-        ((BigHOver.toScheme B S hS).map z) ((BigHOver.toScheme B S hS).map (e ≫ z))
-        (isInCharacteristic_bigHOver B S hS p hpS E) (isInCharacteristic_bigHOver B S hS p hpS Z)
-        (isInCharacteristic_bigHOver B S hS p hpS X)
-        (((BigHOver.toScheme B S hS).map_comp e z).symm.trans rfl)).hom.app M.obj.of := by
-    rw [frobeniusColimitPullbackTriangleIso_map_comp hpS]
-  exact (congrArg (· ≫ _) (hA.trans hT.symm)).trans ((Category.assoc _ _ _).trans
-    ((congrArg (_ ≫ ·) (Iso.hom_inv_id_app _ _)).trans (Category.comp_id _)))
+    frobeniusVectorBundleGroupoidPseudofunctor_mapComp'_hom_app_hom_iso_hom_eq_eqToHom_comp hpS,
+    frobeniusVectorBundleGroupoidPseudofunctor_mapComp_hom_app_hom_iso_hom]
+  refine whisker_eq _ (eq_whisker ?_ _)
+  rfl
 
 end MapComp
 
@@ -457,7 +499,7 @@ lemma frobeniusVectorBundleGroupoid_squareComparison_iso_hom_hom
         b z d e hw).hom.app M).hom.iso.hom := by
   simp only [frobeniusVectorBundleGroupoidTwoFibreProductInclusion,
     CategoricalPullback.map_obj_iso_hom, ObjectProperty.FullSubcategory.comp_hom]
-  rfl
+  exact (Category.id_comp _).trans ((Category.comp_id _).trans rfl)
 
 variable {B S hS p} in
 /-- The structural isomorphisms of the two comparison functors agree, as an isomorphism in the
@@ -488,10 +530,15 @@ def frobeniusVectorBundleGroupoidSquareComparisonObjIso
           ((frobeniusVectorBundleGroupoidInclusion B S hS p hpS X).obj M)))
     (by
       apply ObjectProperty.hom_ext
+      -- `M.obj.of` and `((frobeniusVectorBundleGroupoidInclusion ..).obj M).obj` are the same
+      -- sheaf. They meet as arguments of `Iso.app`, where they are compared directly; as
+      -- arguments of `NatTrans.app`, the square comparison would be unfolded first.
       have key := (frobeniusVectorBundleGroupoid_squareComparison_iso_hom_hom hpS b z d e hw hw'
         M).trans ((pseudofunctorSquareIso_frobeniusVectorBundleGroupoid_hom_app_hom_iso_hom hpS
-        b z d e hw hw' M).trans (frobeniusColimitVectorBundlesSquareIso_hom_app_hom p _ _ _ _ _ _ _
-          _ hw' ((frobeniusVectorBundleGroupoidInclusion B S hS p hpS X).obj M)).symm)
+        b z d e hw hw' M).trans ((Iso.app_hom _ _).symm.trans ((Iso.app_hom _
+          ((frobeniusVectorBundleGroupoidInclusion B S hS p hpS X).obj M).obj).trans
+          (frobeniusColimitVectorBundlesSquareIso_hom_app_hom p _ _ _ _ _ _ _ _ hw'
+            ((frobeniusVectorBundleGroupoidInclusion B S hS p hpS X).obj M)).symm)))
       refine ((congrArg (· ≫ _) (congrArg InducedCategory.Hom.hom
         (CategoryTheory.Functor.map_id _ _))).trans (Category.id_comp _)).trans ?_
       refine Eq.trans ?_ ((congrArg (_ ≫ ·) (congrArg InducedCategory.Hom.hom

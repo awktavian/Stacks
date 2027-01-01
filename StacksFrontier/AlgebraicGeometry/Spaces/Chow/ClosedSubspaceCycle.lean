@@ -195,7 +195,7 @@ of `|Y|`. -/
 theorem closedSubspaceCycle_coe (sX : X ⟶ D.space) (hX : D.IsGood sX) (Y : Subfunctor X)
     (hY : IsClosedSubspace D.site D.base D.base_mem Y) (k : ℤ)
     (hdim : deltaDimensionSubspace D sX hX Y hY ≤ (k : EInt)) :
-    (closedSubspaceCycle D sX hX Y hY k hdim).1 =
+    (closedSubspaceCycle D sX hX Y hY k hdim).val =
       cycleCoeffOfClosedSubspace D sX hX Y hY k
         (canonicalGeometricPoint D.site D.base D.base_mem Y.toFunctor) :=
   rfl
@@ -207,7 +207,7 @@ theorem closedSubspaceCycle_apply_closedSubspaceComponentImage (sX : X ⟶ D.spa
     (hY : IsClosedSubspace D.site D.base D.base_mem Y) (k : ℤ)
     (hdim : deltaDimensionSubspace D sX hX Y hY ≤ (k : EInt))
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y.toFunctor) :
-    (closedSubspaceCycle D sX hX Y hY k hdim).1
+    (closedSubspaceCycle D sX hX Y hY k hdim).val
         (closedSubspaceComponentImage D sX hX Y hY W) =
       if deltaDimension D sX (closedSubspaceComponentImage D sX hX Y hY W) = k then
         ((geometricLength D.site D.base D.base_mem ⟨Y.toFunctor, hY.1⟩
@@ -226,7 +226,7 @@ theorem closedSubspaceCycle_apply_eq_zero_of_forall_ne (sX : X ⟶ D.space) (hX 
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem Y.toFunctor,
       closedSubspaceComponentImage D sX hX Y hY W ≠ Z) :
-    (closedSubspaceCycle D sX hX Y hY k hdim).1 Z = 0 :=
+    (closedSubspaceCycle D sX hX Y hY k hdim).val Z = 0 :=
   cycleCoeffOfClosedSubspace_eq_zero D sX hX Y hY k
     (canonicalGeometricPoint D.site D.base D.base_mem Y.toFunctor) Z hZ
 
@@ -237,7 +237,7 @@ theorem subspacePointSet_subset_of_closedSubspaceCycle_ne_zero (sX : X ⟶ D.spa
     (hY : IsClosedSubspace D.site D.base D.base_mem Y) (k : ℤ)
     (hdim : deltaDimensionSubspace D sX hX Y hY ≤ (k : EInt))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : (closedSubspaceCycle D sX hX Y hY k hdim).1 Z ≠ 0) :
+    (hZ : (closedSubspaceCycle D sX hX Y hY k hdim).val Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
       subspacePointSet D.site D.base D.base_mem X Y :=
   subspacePointSet_subset_of_coeffOfClosedSubspace_ne_zero D sX hX Y hY k

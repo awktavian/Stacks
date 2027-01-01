@@ -109,22 +109,22 @@ theorem nonempty_twoIso_recoveredHom' {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS
     {X Y : AlgebraicSpaces B S hS}
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
     (hover : IsChartOverBase g)
-    (hRS : ∀ (x : GeometricPoint B S hS X.1) {V₀ V' : SmallEtale B S hS Y.1}
+    (hRS : ∀ (x : GeometricPoint B S hS X.obj) {V₀ V' : SmallEtale B S hS Y.obj}
       [IsAffine (chartSch V₀)] [IsAffine (chartSch V')] (c : V' ⟶ V₀),
       RelSurjAt' x (isChartCompatible_recoveredHom' g hover) c)
-    (hRI : ∀ (x : GeometricPoint B S hS X.1) {V₀ V' : SmallEtale B S hS Y.1}
+    (hRI : ∀ (x : GeometricPoint B S hS X.obj) {V₀ V' : SmallEtale B S hS Y.obj}
       [IsAffine (chartSch V₀)] [IsAffine (chartSch V')] (c : V' ⟶ V₀),
       RelInjAt' x (isChartCompatible_recoveredHom' g hover) c)
-    (hT1 : ∀ (x : GeometricPoint B S hS X.1) (P : SmallEtale B S hS Y.1)
-      (τ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj P)),
-      ∃ (O : ((BigFppfOver.toScheme B S hS).obj P.1.left).affineOpens)
-        (τ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj
-          (chartOpenRestriction B S hS Y.1 P O.1))),
-        (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map
-          (chartOpenRestrictionHom B S hS Y.1 P O.1)) τ' = τ)
-    (hT6 : ∀ x : GeometricPoint B S hS X.1, ∃ (V₀ : SmallEtale B S hS Y.1)
+    (hT1 : ∀ (x : GeometricPoint B S hS X.obj) (P : SmallEtale B S hS Y.obj)
+      (τ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj P)),
+      ∃ (O : ((BigFppfOver.toScheme B S hS).obj P.obj.left).affineOpens)
+        (τ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj
+          (chartOpenRestriction B S hS Y.obj P O.val))),
+        (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map
+          (chartOpenRestrictionHom B S hS Y.obj P O.val)) τ' = τ)
+    (hT6 : ∀ x : GeometricPoint B S hS X.obj, ∃ (V₀ : SmallEtale B S hS Y.obj)
       (_ : IsAffine (chartSch V₀)),
-      Nonempty ((invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V₀))) :
+      Nonempty ((invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V₀))) :
     Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u} g
       (smallEtaleRingedToposHom B S hS (recoveredHom' g hover))) :=
   ⟨twoIsoOfChartComparison' (isChartCompatible_recoveredHom' g hover) fun V _ ↦
@@ -139,7 +139,7 @@ theorem relSurjAt_of_isLocallyRinged' {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS
     {g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)}
     {hover : IsChartOverBase g}
     (hg : g.IsLocallyRinged) {f : X ⟶ Y} (hf : OverBase.IsChartCompatible hover f)
-    (x : GeometricPoint B S hS X.1) {V₀ V' : SmallEtale B S hS Y.1}
+    (x : GeometricPoint B S hS X.obj) {V₀ V' : SmallEtale B S hS Y.obj}
     [IsAffine (chartSch V₀)] [IsAffine (chartSch V')] (c : V' ⟶ V₀) :
     RelSurjAt' x hf c := by
   obtain ⟨n, P, ⟨pres⟩, hP⟩ := Stacks.EtaleCohomology.exists_standardPresentationOver
@@ -154,7 +154,7 @@ theorem relInjAt_of_isLocallyRinged' {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS 
     {g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)}
     {hover : IsChartOverBase g}
     (hg : g.IsLocallyRinged) {f : X ⟶ Y} (hf : OverBase.IsChartCompatible hover f)
-    (x : GeometricPoint B S hS X.1) {V₀ V' : SmallEtale B S hS Y.1}
+    (x : GeometricPoint B S hS X.obj) {V₀ V' : SmallEtale B S hS Y.obj}
     [IsAffine (chartSch V₀)] [IsAffine (chartSch V')] (c : V' ⟶ V₀) :
     RelInjAt' x hf c := by
   obtain ⟨n, P, ⟨pres⟩, hP⟩ := Stacks.EtaleCohomology.exists_standardPresentationOver
@@ -194,8 +194,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X Y : Algeb
 2-isomorphism (Stacks 04IC). -/
 def locallyRingedTwoIsoSetoid : Setoid {h : RingedToposHom (smallEtaleRingedTopos B S hS X)
     (smallEtaleRingedTopos B S hS Y) // h.IsLocallyRinged} where
-  r a b := Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u} a.1 b.1)
-  iseqv := ⟨fun a ↦ ⟨RingedToposHom.TwoIso.refl a.1⟩, fun ⟨t⟩ ↦ ⟨t.symm⟩,
+  r a b := Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u} a.val b.val)
+  iseqv := ⟨fun a ↦ ⟨RingedToposHom.TwoIso.refl a.val⟩, fun ⟨t⟩ ↦ ⟨t.symm⟩,
     fun ⟨t⟩ ⟨t'⟩ ↦ ⟨t.trans t'⟩⟩
 
 /-- The class, up to 2-isomorphism, of the morphism of locally ringed topoi `(f_small, f♯)` of a
@@ -222,7 +222,7 @@ theorem bijective_smallEtaleLocallyRingedClass (B : BigFppfSite.{u})
     exact eq_of_smallEtaleRingedToposHom_twoIso B _ hZ a b t
   · induction q using Quotient.inductionOn with
     | h g =>
-      obtain ⟨f, ⟨t⟩, -⟩ := existsUnique_spaceHom_twoIso_of_isLocallyRinged B hZ g.1 g.2
+      obtain ⟨f, ⟨t⟩, -⟩ := existsUnique_spaceHom_twoIso_of_isLocallyRinged B hZ g.val g.property
       exact ⟨f, Quotient.sound ⟨t.symm⟩⟩
 
 /-! ### The original forms, over a terminal base
@@ -243,22 +243,22 @@ not all vanish, is 2-isomorphic to `(f_small, f♯)` for the recovered morphism 
 theorem nonempty_twoIso_recoveredHom {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (hS₀ : IsTerminal S) {X Y : AlgebraicSpaces B S hS}
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (hRS : ∀ (x : GeometricPoint B S hS X.1) {V₀ V' : SmallEtale B S hS Y.1}
+    (hRS : ∀ (x : GeometricPoint B S hS X.obj) {V₀ V' : SmallEtale B S hS Y.obj}
       [IsAffine (chartSch V₀)] [IsAffine (chartSch V')] (c : V' ⟶ V₀),
       RelSurjAt x (isChartCompatible_recoveredHom hS₀ g) c)
-    (hRI : ∀ (x : GeometricPoint B S hS X.1) {V₀ V' : SmallEtale B S hS Y.1}
+    (hRI : ∀ (x : GeometricPoint B S hS X.obj) {V₀ V' : SmallEtale B S hS Y.obj}
       [IsAffine (chartSch V₀)] [IsAffine (chartSch V')] (c : V' ⟶ V₀),
       RelInjAt x (isChartCompatible_recoveredHom hS₀ g) c)
-    (hT1 : ∀ (x : GeometricPoint B S hS X.1) (P : SmallEtale B S hS Y.1)
-      (τ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj P)),
-      ∃ (O : ((BigFppfOver.toScheme B S hS).obj P.1.left).affineOpens)
-        (τ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj
-          (chartOpenRestriction B S hS Y.1 P O.1))),
-        (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map
-          (chartOpenRestrictionHom B S hS Y.1 P O.1)) τ' = τ)
-    (hT6 : ∀ x : GeometricPoint B S hS X.1, ∃ (V₀ : SmallEtale B S hS Y.1)
+    (hT1 : ∀ (x : GeometricPoint B S hS X.obj) (P : SmallEtale B S hS Y.obj)
+      (τ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj P)),
+      ∃ (O : ((BigFppfOver.toScheme B S hS).obj P.obj.left).affineOpens)
+        (τ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj
+          (chartOpenRestriction B S hS Y.obj P O.val))),
+        (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map
+          (chartOpenRestrictionHom B S hS Y.obj P O.val)) τ' = τ)
+    (hT6 : ∀ x : GeometricPoint B S hS X.obj, ∃ (V₀ : SmallEtale B S hS Y.obj)
       (_ : IsAffine (chartSch V₀)),
-      Nonempty ((invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V₀))) :
+      Nonempty ((invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V₀))) :
     Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u} g
       (smallEtaleRingedToposHom B S hS (recoveredHom hS₀ g))) :=
   nonempty_twoIso_recoveredHom' g (isChartOverBase_of_isTerminal hS₀ g) hRS hRI hT1 hT6
@@ -269,7 +269,7 @@ theorem relSurjAt_of_isLocallyRinged {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS 
     {hS₀ : IsTerminal S} {X Y : AlgebraicSpaces B S hS}
     {g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)}
     (hg : g.IsLocallyRinged) {f : X ⟶ Y} (hf : IsChartCompatible hS₀ g f)
-    (x : GeometricPoint B S hS X.1) {V₀ V' : SmallEtale B S hS Y.1}
+    (x : GeometricPoint B S hS X.obj) {V₀ V' : SmallEtale B S hS Y.obj}
     [IsAffine (chartSch V₀)] [IsAffine (chartSch V')] (c : V' ⟶ V₀) :
     RelSurjAt x hf c := by
   exact relSurjAt_of_isLocallyRinged' (hover := isChartOverBase_of_isTerminal hS₀ g) hg hf x c
@@ -280,7 +280,7 @@ theorem relInjAt_of_isLocallyRinged {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS :
     {hS₀ : IsTerminal S} {X Y : AlgebraicSpaces B S hS}
     {g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)}
     (hg : g.IsLocallyRinged) {f : X ⟶ Y} (hf : IsChartCompatible hS₀ g f)
-    (x : GeometricPoint B S hS X.1) {V₀ V' : SmallEtale B S hS Y.1}
+    (x : GeometricPoint B S hS X.obj) {V₀ V' : SmallEtale B S hS Y.obj}
     [IsAffine (chartSch V₀)] [IsAffine (chartSch V')] (c : V' ⟶ V₀) :
     RelInjAt x hf c := by
   exact relInjAt_of_isLocallyRinged' (hover := isChartOverBase_of_isTerminal hS₀ g) hg hf x c

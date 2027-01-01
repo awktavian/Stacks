@@ -35,6 +35,8 @@ the source's object, and the transition maps induced by the morphisms of the sit
 * [Stacks Project, Tag 0G2C](https://stacks.math.columbia.edu/tag/0G2C)
 -/
 
+attribute [local instance] Stacks.EtaleCohomology.affineEtaleAbelian_hasSheafify
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

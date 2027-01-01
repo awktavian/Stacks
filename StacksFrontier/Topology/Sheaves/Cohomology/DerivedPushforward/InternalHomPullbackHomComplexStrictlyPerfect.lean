@@ -42,7 +42,6 @@ namespace Stacks.Cohomology.DerivedInternalHomPullback
 universe u
 
 attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
 
 attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricModules
   monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
@@ -100,7 +99,7 @@ instance isEquivalence_tensorRightOf_pullbackShiftedUnit (m : ℤ) :
       ((pullbackComplex h).obj ((𝟙_ (CochainComplex
         (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ))⟦m⟧))).IsEquivalence :=
   Functor.isEquivalence_tensorRightOf_of_iso
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).map₂HomologicalComplexReg
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).map₂HomologicalComplex
       (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ))
     (pullbackShiftedUnitIso h m) inferInstance
 
@@ -128,7 +127,7 @@ theorem isIso_pullbackHomComplexMap_shiftedUnit (m : ℤ)
             AlgebraicGeometry.RingedSite.curryHomEquivPair
               (AlgebraicGeometry.RingedSpace.ringedSite Y) target factor result homMorphism)
             (CategoryTheory.uncurry_map_mkHom_id
-              (Functor.map₂HomologicalComplexReg
+              (Functor.map₂HomologicalComplex
                 (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)
                 (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ))
               sourceHom factor)).symm)
@@ -139,7 +138,7 @@ theorem isIso_pullbackHomComplexMap_shiftedUnit (m : ℤ)
             AlgebraicGeometry.RingedSite.curryHomEquivPair
               (AlgebraicGeometry.RingedSpace.ringedSite X) target factor result homMorphism)
             (CategoryTheory.uncurry_map_mkHom_id
-              (Functor.map₂HomologicalComplexReg
+              (Functor.map₂HomologicalComplex
                 (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf)
                 (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ))
               sourceHom factor)).symm)

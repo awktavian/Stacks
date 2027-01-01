@@ -155,7 +155,7 @@ private theorem hasLocalFactorizations_of_atlas
     (hcov : ∀ (U : BigFppfOver B S hS) (z : 𝒜.val.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.baseOverTopology B S hS τ U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ (x : Over U₀) (α : (CatFiberedInGroupoids.homFunctor a.hom).obj x ⟶ z.1),
+          ∃ (x : Over U₀) (α : (CatFiberedInGroupoids.homFunctor a.hom).obj x ⟶ z.val),
             𝒜.val.val.p.IsHomLift k α) :
     Stacks.Sites.HasLocalFactorizations
       (BigFppfOver.associatedTopology B S hS 𝒜.val.val.p τ) P.ι := by

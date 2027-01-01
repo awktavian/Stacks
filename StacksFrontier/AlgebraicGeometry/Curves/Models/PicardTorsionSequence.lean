@@ -195,7 +195,8 @@ theorem injective_zsmulTorsionRestrict (ρ : PX →+ PC) (deg : PX →+ (ι → 
     Function.Injective (Stacks.Picard.zsmulTorsionRestrict ρ (h : ℤ)) := by
   exact (injective_iff_map_eq_zero _).2 fun x hx => Subtype.ext
     (eq_zero_of_zsmul_eq_zero_of_map_eq_zero m ρ deg htriv hh hcop
-      ((Submodule.mem_torsionBy_iff _ _).mp x.2) ((zsmulTorsionRestrict_eq_zero_iff _ _ _).1 hx))
+      ((Submodule.mem_torsionBy_iff _ _).mp x.property)
+          ((zsmulTorsionRestrict_eq_zero_iff _ _ _).1 hx))
 
 /-- **Exactness at `PC[h]` for abstract carriers**: the kernel of `PC[h] ⟶ PT[h]` is the image
 of `PX[h] ⟶ PC[h]`, under the hypotheses of
@@ -208,14 +209,14 @@ theorem exact_zsmulTorsionRestrict (ρ : PX →+ PC) (p : PC →+ PT) (deg : PX 
       (Stacks.Picard.zsmulTorsionRestrict p (h : ℤ)) := by
   intro ξ
   have hmain := map_eq_zero_iff_of_zsmul_eq_zero m ρ p deg hker htriv hh hcop
-    ((Submodule.mem_torsionBy_iff _ _).mp ξ.2)
+    ((Submodule.mem_torsionBy_iff _ _).mp ξ.property)
   constructor
   · intro hp
     obtain ⟨x, hx, hρ⟩ := hmain.1 ((zsmulTorsionRestrict_eq_zero_iff _ _ _).1 hp)
     exact ⟨⟨x, (Submodule.mem_torsionBy_iff _ _).mpr hx⟩, Subtype.ext hρ⟩
   · rintro ⟨x, hx⟩
     exact (zsmulTorsionRestrict_eq_zero_iff _ _ _).2
-      (hmain.2 ⟨(x : PX), (Submodule.mem_torsionBy_iff _ _).mp x.2, congrArg Subtype.val hx⟩)
+      (hmain.2 ⟨(x : PX), (Submodule.mem_torsionBy_iff _ _).mp x.property, congrArg Subtype.val hx⟩)
 
 end Abstract
 

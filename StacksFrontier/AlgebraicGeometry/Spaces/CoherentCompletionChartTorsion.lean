@@ -53,6 +53,8 @@ the kernel of the map on sections.
 * [Stacks Project, Tag 05E6](https://stacks.math.columbia.edu/tag/05E6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -150,7 +152,7 @@ theorem isIPowerTorsion_ker_chartCompletedComparison {t : ℕ} (ht0 : 0 < t)
   have hy : chartCompletedComparisonLinear B S hS F hF 𝓘 hIcart hE G hG α hV
       (y : chartCompletedSections B S hS F hF 𝓘 E V) = 0 :=
     (chartCompletedComparison_apply B S hS F hF 𝓘 hIcart hE G hG α hV _).symm.trans
-      (LinearMap.mem_ker.mp y.2)
+      (LinearMap.mem_ker.mp y.property)
   exact Submodule.coe_eq_zero.mp ((Submodule.coe_smul a y).trans
     (smul_eq_zero_of_mem_map_pow (fun r hrmem =>
       smul_eq_zero_of_chartCompletedComparisonLinear_eq_zero B S hS F hF 𝓘 hIcart hE G hG α hV

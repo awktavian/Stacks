@@ -128,7 +128,7 @@ variable {R : Type u} [CommRing R] (M : Type u) [AddCommGroup M] [Module R M]
 theorem exists_smul_oneG (t : gradedPiece (R := R) M 0) : ∃ r : R, r • oneG M = t := by
   have h0 : (t : SymmetricAlgebra R M) ∈ (1 : Submodule R (SymmetricAlgebra R M)) := by
     rw [← gradedPiece_zero (R := R) (M := M)]
-    exact t.2
+    exact t.property
   obtain ⟨r, hr⟩ := Submodule.mem_one.mp h0
   exact ⟨r, Subtype.ext ((Algebra.algebraMap_eq_smul_one r).symm.trans hr)⟩
 
@@ -137,7 +137,7 @@ family of the module.** -/
 theorem exists_sum_smul_ιG {k : ℕ} (g : Fin k → M) (hg : Submodule.span R (Set.range g) = ⊤)
     (t : gradedPiece (R := R) M 1) : ∃ c : Fin k → R, t = ∑ j, c j • ιG M (g j) := by
   have hmem : (t : SymmetricAlgebra R M) ∈ LinearMap.range (SymmetricAlgebra.ι R M) := by
-    have h : (t : SymmetricAlgebra R M) ∈ SymPow.symmetricPower 1 R M := t.2
+    have h : (t : SymmetricAlgebra R M) ∈ SymPow.symmetricPower 1 R M := t.property
     rwa [SymPow.symmetricPower, pow_one] at h
   obtain ⟨m, hm⟩ := hmem
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun R).mp
@@ -275,20 +275,20 @@ theorem isLocallyProjectiveMorphism_of_isLocallyProjective (hf : IsLocallyProjec
     IsLocallyProjectiveMorphism f := by
   obtain ⟨ι, U, hU, hP⟩ := hf
   refine ⟨Scheme.Cover.mkOfCovers (Σ i : ι, (U i).toScheme.affineOpens)
-    (fun p => ((U p.1).ι ''ᵁ (p.2.1 : (U p.1).toScheme.Opens)).toScheme)
-    (fun p => ((U p.1).ι ''ᵁ (p.2.1 : (U p.1).toScheme.Opens)).ι) (fun x => ?_), fun p => ?_⟩
+    (fun p => ((U p.1).ι ''ᵁ (p.2.val : (U p.1).toScheme.Opens)).toScheme)
+    (fun p => ((U p.1).ι ''ᵁ (p.2.val : (U p.1).toScheme.Opens)).ι) (fun x => ?_), fun p => ?_⟩
   · have hxtop : x ∈ ⨆ i, U i := by rw [hU]; trivial
     obtain ⟨i, hx⟩ := TopologicalSpace.Opens.mem_iSup.mp hxtop
     have hytop : (⟨x, hx⟩ : (U i).toScheme) ∈
-        ⨆ V : (U i).toScheme.affineOpens, (V.1 : (U i).toScheme.Opens) := by
+        ⨆ V : (U i).toScheme.affineOpens, (V.val : (U i).toScheme.Opens) := by
       rw [iSup_affineOpens_eq_top]; trivial
     obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp hytop
     exact ⟨⟨i, V⟩, ⟨x, ⟨⟨x, hx⟩, hxV, rfl⟩⟩, rfl⟩
   · obtain ⟨i, V⟩ := p
-    have h1 : IsProjectiveMorphism ((f ∣_ U i) ∣_ (V.1 : (U i).toScheme.Opens)) :=
-      isProjectiveMorphism_morphismRestrict_of_isProjective (hP i) V.2
-    have e := morphismRestrictRestrict f (U i) (V.1 : (U i).toScheme.Opens)
-    have h2 : IsProjectiveMorphism (f ∣_ (U i).ι ''ᵁ (V.1 : (U i).toScheme.Opens)) :=
+    have h1 : IsProjectiveMorphism ((f ∣_ U i) ∣_ (V.val : (U i).toScheme.Opens)) :=
+      isProjectiveMorphism_morphismRestrict_of_isProjective (hP i) V.property
+    have e := morphismRestrictRestrict f (U i) (V.val : (U i).toScheme.Opens)
+    have h2 : IsProjectiveMorphism (f ∣_ (U i).ι ''ᵁ (V.val : (U i).toScheme.Opens)) :=
       h1.of_iso (Arrow.leftFunc.mapIso e) (Arrow.rightFunc.mapIso e) (Arrow.w e.hom)
     exact (isProjectiveMorphism_pullback_snd_iff f _).mpr h2
 

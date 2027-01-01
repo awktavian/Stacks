@@ -105,19 +105,13 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance]
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
--- The ambient-universe instances of `Stacks.Cohomology.SiteModules` are stated at
--- `SheafOfModules.{max u v r w}` and leave instance search with a stuck universe constraint at
--- the free universes of this file; the abelian structure comes from `HasSheafify` instead.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-! ### The structure sheaf in degree zero -/
 
 section Unit
 
 universe v₀ u₀ w₀
 
-variable (Y : RingedTopos.{v₀, u₀, w₀})
+variable (Y : RingedSite.{u₀, v₀, w₀})
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w₀} RingCat.{w₀})]
   [HasSheafify Y.J AddCommGrpCat.{w₀}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w₀}]
 
@@ -134,9 +128,8 @@ theorem isFlat_single_unit_X (i : ℤ) :
     exact Stacks.SheafOfModules.FlatRetract.isFlat_of_iso Y.O
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (0 : ℤ)
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).symm
-      (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit (Y := ⟨Y.C, Y.J, Y.O⟩))
-  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero
-      (Y := ⟨Y.C, Y.J, Y.O⟩) _
+      (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit (Y := Y))
+  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero (Y := Y) _
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ i h)
 
 omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{w₀} RingCat.{w₀})] in
@@ -159,7 +152,7 @@ end Unit
 
 section Leray
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -467,7 +460,7 @@ end Leray
 
 section LerayIso
 
-variable {X : RingedTopos.{v, max u t, max w t s}} {Y : RingedTopos.{v', max u s, max w t s}}
+variable {X : RingedSite.{max u t, v, max w t s}} {Y : RingedSite.{max u s, v', max w t s}}
   [X.J.HasSheafCompose (forget RingCat.{max w t s})]
   [Y.J.HasSheafCompose (forget RingCat.{max w t s})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max w t s} RingCat.{max w t s})]
@@ -485,6 +478,11 @@ variable {X : RingedTopos.{v, max u t, max w t s}} {Y : RingedTopos.{v', max u s
       (SheafOfModules.{max w t s} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O))]
   (f : RingedToposHom X Y)
 
+-- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
+-- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
+-- and their common section universe), which make both module universes `max u w t s`. Merging
+-- them into one universe would force the two ringed topoi to have equal object universes.
+set_option linter.checkUnivs false in
 /-- **The underived identity behind the global-sections clause of Stacks 0D6H:**
 `Γ(D, f_* M) = Γ(C, M)` as `Γ(𝒪_D)`-modules, naturally in the `𝒪_C`-module `M`, the right hand
 side read through restriction of scalars along `toposGlobalSectionsRingHom f`. It is
@@ -500,6 +498,11 @@ def pushforwardModulesCompGlobalSectionsIso :
 
 variable {R : Type r} [Ring R] [HasDerivedCategory (ModuleCat.{max u w t s} R)]
 
+-- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
+-- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
+-- and their common section universe), which make both module universes `max u w t s`. Merging
+-- them into one universe would force the two ringed topoi to have equal object universes.
+set_option linter.checkUnivs false in
 /-- **Stacks 0D6H, the global-sections clause, for a morphism of ringed topoi.** Let
 `f : (Sh(C), 𝒪_C) ⟶ (Sh(D), 𝒪_D)` be a morphism of ringed topoi and `ψ : R ⟶ Γ(𝒪_D)` a ring
 map. Then `RΓ(D, -) ∘ Rf_* = RΓ(C, -)` as functors `D(𝒪_C) ⟶ D(R)`: derived global sections
@@ -540,6 +543,11 @@ variable {R' : Type r'} [Ring R'] [HasDerivedCategory (ModuleCat.{max u w t s} R
       ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O).obj) (ρ : R' →+* R)
   (h : (toposGlobalSectionsRingHom f).comp ψ' = ψ.comp ρ)
 
+-- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
+-- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
+-- and their common section universe), which make both module universes `max u w t s`. Merging
+-- them into one universe would force the two ringed topoi to have equal object universes.
+set_option linter.checkUnivs false in
 /-- Derived global sections followed by restriction of scalars along `ρ`, read on the derived
 category: `RΓ(C, -)` over `R` followed by the exact functor `ρ_*`, is `RΓ(C, -)` over `R'` along
 the composite ring map `(toposGlobalSectionsRingHom f).comp ψ' = ψ.comp ρ`. -/
@@ -560,6 +568,11 @@ def derivedGlobalSectionsRestrictScalarsIso :
           ModuleCat.restrictScalars ψ)
       (ModuleCat.restrictScalars ρ)).symm
 
+-- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
+-- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
+-- and their common section universe), which make both module universes `max u w t s`. Merging
+-- them into one universe would force the two ringed topoi to have equal object universes.
+set_option linter.checkUnivs false in
 /-- **The semilinear comparison on derived global sections along `f`**:
 `RΓ(D, K) ⟶ ρ_* RΓ(C, Lf^* K)` in `D(R')`, for `K ∈ D(𝒪_D)`. It is `RΓ(D, -)` of the unit
 `K ⟶ Rf_* Lf^* K` of the derived adjunction of Stacks 07A6, followed by the global-sections
@@ -589,6 +602,11 @@ variable {L : DerivedCategory (ModuleCat.{max u w t s} R') ⥤
     DerivedCategory (ModuleCat.{max u w t s} R)}
   (adj : L ⊣ (ModuleCat.restrictScalars ρ).mapDerivedCategory)
 
+-- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
+-- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
+-- and their common section universe), which make both module universes `max u w t s`. Merging
+-- them into one universe would force the two ringed topoi to have equal object universes.
+set_option linter.checkUnivs false in
 /-- **The canonical base change map on global sections along a morphism of ringed topoi**:
 
 `RΓ(D, K) ⊗^L_{R'} R ⟶ RΓ(C, Lf^* K)`   in `D(R)`,

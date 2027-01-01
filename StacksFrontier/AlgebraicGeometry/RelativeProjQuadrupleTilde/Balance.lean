@@ -30,8 +30,6 @@ open Stacks.AlgebraicGeometry.AffineOpenHomRecovery (pullbackSection_add pullbac
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 attribute [local instance] Stacks.PullbackGradedAlgebra.monoidalCategory
@@ -84,15 +82,11 @@ theorem tmul_restrict (A B : SheafOfModules.{u} (structureRingSheaf Z))
     (b : B.val.obj V) :
     (A ⊗ B).val.map e (tmul Z A B V a b) = tmul Z A B V' (A.val.map e a) (B.val.map e b) :=
   (PresheafOfModules.naturality_apply
-    ((PresheafOfModules.sheafificationAdjunction
-      (R := Stacks.RingedSpace.structureRingSheaf (Z))
-      (𝟙 (Stacks.RingedSpace.structureRingSheaf (Z)).obj)).unit.app
-        (PresheafOfModules.tensorObj (O := (Z).presheaf) (A).val (B).val)) e (a ⊗ₜ b)).symm.trans
-    (congrArg (fun w => ((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.RingedSpace.structureRingSheaf (Z))
-        (𝟙 (Stacks.RingedSpace.structureRingSheaf (Z)).obj)).unit.app
-          (PresheafOfModules.tensorObj (O := (Z).presheaf) (A).val (B).val)).app V' w)
-      (PresheafOfModules.Monoidal.tensorObj_map_tmul e a b))
+    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).unit.app
+        (PresheafOfModules.tensorObj (O := Z.presheaf) A.val B.val)) e (a ⊗ₜ b)).symm.trans
+    (congrArg (fun w => ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).unit.app
+          (PresheafOfModules.tensorObj (O := Z.presheaf) A.val B.val)).app V' w)
+      (PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul e a b))
 
 /-- **The comparison of Tag 01CD on the pullbacks of a pure tensor of sections over an open**,
 read on the sections over the whole of the source. -/
@@ -121,139 +115,140 @@ section Chart
 variable {s : Stacks.RelativeProj.Situation.{u}}
   (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)
   [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent]
-  (U : s.base.affineOpens) {d : ℕ} (c : s.sectionPieces U.1 d)
-  {T : Scheme.{u}} (f : T ⟶ s.base) (hf : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U.1)
-  (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.1))
-  (hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))
-  (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.1),
-    f.appLE U.1 ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
+  (U : s.base.affineOpens) {d : ℕ} (c : s.sectionPieces U.val d)
+  {T : Scheme.{u}} (f : T ⟶ s.base) (hf : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U.val)
+  (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.val))
+  (hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))
+  (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.val),
+    f.appLE U.val ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
 
 /-- The product of the image of a function on `U` with a homogeneous section of the algebra is the
 homogeneous section of the module action. -/
-theorem sectionRingBaseMap_mul_of (r : s.base.ringCatSheaf.obj.obj (op U.1)) (n : ℕ)
-    (a : s.sectionPieces U.1 n) :
-    s.sectionRingBaseMap U.1 r * DirectSum.of (s.sectionPieces U.1) n a =
-      DirectSum.of (s.sectionPieces U.1) n (r • a) := by
-  rw [show s.sectionRingBaseMap U.1 r = _ from (sectionRingStructure s).baseMap_apply U.1 r,
+theorem sectionRingBaseMap_mul_of (r : s.base.ringCatSheaf.obj.obj (op U.val)) (n : ℕ)
+    (a : s.sectionPieces U.val n) :
+    s.sectionRingBaseMap U.val r * DirectSum.of (s.sectionPieces U.val) n a =
+      DirectSum.of (s.sectionPieces U.val) n (r • a) := by
+  rw [show s.sectionRingBaseMap U.val r = _ from (sectionRingStructure s).baseMap_apply U.val r,
     DirectSum.of_mul_of]
   refine DirectSum.of_eq_of_gradedMonoid_eq (Sigma.ext (zero_add n) ?_)
   rw [sectionPieces_mul_eq]
-  have hleft : (s.algebra.mul ((0 : ℕ) : ℤ) (n : ℤ)).app (op U.1)
-        (r • s.algebra.one.eval (op U.1)) a
-      = r • (s.algebra.mul ((0 : ℕ) : ℤ) (n : ℤ)).app (op U.1) (s.algebra.one.eval (op U.1)) a :=
+  have hleft : (s.algebra.mul ((0 : ℕ) : ℤ) (n : ℤ)).app (op U.val)
+        (r • s.algebra.one.eval (op U.val)) a
+      = r • (s.algebra.mul ((0 : ℕ) : ℤ) (n : ℤ)).app (op U.val) (s.algebra.one.eval
+          (op U.val)) a :=
     (s.algebra.mul _ _).map_smul_left _ r _ a
   refine (heq_of_eq hleft).trans ?_
-  have key : ∀ (k : ℤ) (_ : k = (n : ℤ)) (y : (s.algebra.piece k).val.obj (op U.1)),
+  have key : ∀ (k : ℤ) (_ : k = (n : ℤ)) (y : (s.algebra.piece k).val.obj (op U.val)),
       HEq y a → HEq (r • y) (r • a) := by
     rintro k rfl y hy
     rw [eq_of_heq hy]
-  exact key _ (zero_add _) _ (s.algebra.one_mul (n : ℤ) (op U.1) a)
+  exact key _ (zero_add _) _ (s.algebra.one_mul (n : ℤ) (op U.val) a)
 
 /-- The fraction `a / c^i` of a section `a` of `𝒜_{id}` over `U`. -/
-abbrev algFrac (i : ℕ) (a : s.sectionPieces U.1 (i * d)) :
-    HomogeneousLocalization.Away (s.sectionRingGrading U.1) (cHom U.1 c) :=
-  HomogeneousLocalization.Away.mk (s.sectionRingGrading U.1) (cHom_mem U.1 c) i
-    (DirectSum.of (s.sectionPieces U.1) (i * d) a) ⟨a, rfl⟩
+abbrev algFrac (i : ℕ) (a : s.sectionPieces U.val (i * d)) :
+    HomogeneousLocalization.Away (s.sectionRingGrading U.val) (cHom U.val c) :=
+  HomogeneousLocalization.Away.mk (s.sectionRingGrading U.val) (cHom_mem U.val c) i
+    (DirectSum.of (s.sectionPieces U.val) (i * d) a) ⟨a, rfl⟩
 
 /-- The fraction `a / c^i` is additive in `a`. -/
-theorem algFrac_add (i : ℕ) (a b : s.sectionPieces U.1 (i * d)) :
+theorem algFrac_add (i : ℕ) (a b : s.sectionPieces U.val (i * d)) :
     algFrac U c i (a + b) = algFrac U c i a + algFrac U c i b := by
   apply HomogeneousLocalization.val_injective
   rw [HomogeneousLocalization.val_add]
-  show (Localization.mk (DirectSum.of (s.sectionPieces U.1) (i * d) (a + b))
-      (⟨(cHom U.1 c) ^ i, i, rfl⟩ : Submonoid.powers (cHom U.1 c)) : Localization.Away _) =
-    Localization.mk (DirectSum.of (s.sectionPieces U.1) (i * d) a)
-        (⟨(cHom U.1 c) ^ i, i, rfl⟩ : Submonoid.powers (cHom U.1 c)) +
-      Localization.mk (DirectSum.of (s.sectionPieces U.1) (i * d) b)
-        (⟨(cHom U.1 c) ^ i, i, rfl⟩ : Submonoid.powers (cHom U.1 c))
+  change (Localization.mk (DirectSum.of (s.sectionPieces U.val) (i * d) (a + b))
+      (⟨(cHom U.val c) ^ i, i, rfl⟩ : Submonoid.powers (cHom U.val c)) : Localization.Away _) =
+    Localization.mk (DirectSum.of (s.sectionPieces U.val) (i * d) a)
+        (⟨(cHom U.val c) ^ i, i, rfl⟩ : Submonoid.powers (cHom U.val c)) +
+      Localization.mk (DirectSum.of (s.sectionPieces U.val) (i * d) b)
+        (⟨(cHom U.val c) ^ i, i, rfl⟩ : Submonoid.powers (cHom U.val c))
   rw [map_add, Localization.add_mk_self]
 
 /-- The fraction `(r • a) / c^i` is the product of `r / 1` and `a / c^i`. -/
-theorem algFrac_smul (i : ℕ) (r : s.base.ringCatSheaf.obj.obj (op U.1))
-    (a : s.sectionPieces U.1 (i * d)) :
+theorem algFrac_smul (i : ℕ) (r : s.base.ringCatSheaf.obj.obj (op U.val))
+    (a : s.sectionPieces U.val (i * d)) :
     algFrac U c i (r • a) = baseFrac U c r * algFrac U c i a := by
   apply HomogeneousLocalization.val_injective
   simp only [algFrac, baseFrac, HomogeneousLocalization.Away.val_mk,
-    HomogeneousLocalization.val_mul, Localization.mk_mul, ← sectionRingBaseMap_mul_of]
+    HomogeneousLocalization.val_mul, ← sectionRingBaseMap_mul_of]
   congr 1
   exact Subtype.ext (by simp)
 
 /-- The function `g^♯(a / c^i)` on `T`, additive in `a`. -/
-def kappaSec (i : ℕ) : s.sectionPieces U.1 (i * d) →+ T.ringCatSheaf.obj.obj (op ⊤) where
+def kappaSec (i : ℕ) : s.sectionPieces U.val (i * d) →+ T.ringCatSheaf.obj.obj (op ⊤) where
   toFun a := g.appLE _ ⊤ hg (Proj.awayToSection _ _ (algFrac U c i a))
   map_zero' := by
     rw [show algFrac U c i 0 = 0 by simpa using algFrac_add U c i 0 0, map_zero, map_zero]
-    rfl
   map_add' a b := by
     rw [algFrac_add, map_add, map_add]
-    rfl
 
 include hgf in
 /-- The function `g^♯((r • a) / c^i)` is `f^♯(r)` times `g^♯(a / c^i)`. -/
-theorem kappaSec_smul (i : ℕ) (r : s.base.ringCatSheaf.obj.obj (op U.1))
-    (a : s.sectionPieces U.1 (i * d)) :
+theorem kappaSec_smul (i : ℕ) (r : s.base.ringCatSheaf.obj.obj (op U.val))
+    (a : s.sectionPieces U.val (i * d)) :
     kappaSec U c g hg i (r • a) =
-      (show T.ringCatSheaf.obj.obj (op ⊤) from f.appLE U.1 ⊤ hf r) • kappaSec U c g hg i a := by
-  show g.appLE _ ⊤ hg (Proj.awayToSection _ _ (algFrac U c i (r • a))) =
-    f.appLE U.1 ⊤ hf r * g.appLE _ ⊤ hg (Proj.awayToSection _ _ (algFrac U c i a))
+      (show T.ringCatSheaf.obj.obj (op ⊤) from f.appLE U.val ⊤ hf r) • kappaSec U c g hg i a := by
+  change g.appLE _ ⊤ hg (Proj.awayToSection _ _ (algFrac U c i (r • a))) =
+    f.appLE U.val ⊤ hf r * g.appLE _ ⊤ hg (Proj.awayToSection _ _ (algFrac U c i a))
   rw [algFrac_smul, map_mul, map_mul, hgf r]
 
 /-- **The morphism `κ_i : f^*𝒜_{id} ⟶ 𝒪_T`, `a ↦ g^♯(a / c^i)`.** -/
 def kappa (i : ℕ) :
     (Scheme.Modules.pullback f).obj (s.algebra.piece ((i * d : ℕ) : ℤ)) ⟶
       (𝟙_ (SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)) : T.Modules) :=
-  AffineOpenHomRecovery.homOfSections f U.1 hf (s.algebra.piece ((i * d : ℕ) : ℤ)) U.2
+  AffineOpenHomRecovery.homOfSections f U.val hf (s.algebra.piece ((i * d : ℕ) : ℤ)) U.property
     (𝟙_ (SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)) : T.Modules)
     (kappaSec U c g hg i) (kappaSec_smul U c f hf g hg hgf i)
 
 /-- The morphism `κ_i` sends the pullback of a section `a` of `𝒜_{id}` over `U` to
 `g^♯(a / c^i)`. -/
-theorem kappa_pullbackSection (i : ℕ) (a : s.sectionPieces U.1 (i * d)) :
+theorem kappa_pullbackSection (i : ℕ) (a : s.sectionPieces U.val (i * d)) :
     (kappa U c f hf g hg hgf i).val.app (op ⊤)
-        (Scheme.Modules.pullbackSection f _ U.1 ⊤ hf a) = kappaSec U c g hg i a :=
-  AffineOpenHomRecovery.homOfSections_pullbackSection f U.1 hf
-    (s.algebra.piece ((i * d : ℕ) : ℤ)) U.2
+        (Scheme.Modules.pullbackSection f _ U.val ⊤ hf a) = kappaSec U c g hg i a :=
+  AffineOpenHomRecovery.homOfSections_pullbackSection f U.val hf
+    (s.algebra.piece ((i * d : ℕ) : ℤ)) U.property
     (𝟙_ (SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)) : T.Modules)
     (kappaSec U c g hg i) (kappaSec_smul U c f hf g hg hgf i) a
 
+omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] in
 /-- **The pulled-back fraction carries the action of `a` to multiplication by `g^♯(a / c^i)`.** -/
-theorem fracPull_smul (m : ℤ) (i : ℕ) (a : s.sectionPieces U.1 (i * d))
-    (x : sectionModulePieces ℳ U.1 (m * d)) (y : sectionModulePieces ℳ U.1 ((m + i) * d))
-    (hy : DirectSum.of (sectionModulePieces ℳ U.1) ((m + i) * d) y =
-      DirectSum.of (s.sectionPieces U.1) (i * d) a •
-        DirectSum.of (sectionModulePieces ℳ U.1) (m * d) x) :
+theorem fracPull_smul (m : ℤ) (i : ℕ) (a : s.sectionPieces U.val (i * d))
+    (x : sectionModulePieces ℳ U.val (m * d)) (y : sectionModulePieces ℳ U.val ((m + i) * d))
+    (hy : DirectSum.of (sectionModulePieces ℳ U.val) ((m + i) * d) y =
+      DirectSum.of (s.sectionPieces U.val) (i * d) a •
+        DirectSum.of (sectionModulePieces ℳ U.val) (m * d) x) :
     fracPull ℳ U c g hg (m + i) y =
       (show T.ringCatSheaf.obj.obj (op ⊤) from kappaSec U c g hg i a) •
         fracPull ℳ U c g hg m x := by
   have h1 : fracChart ℳ U c (m + i) y =
-      (show (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).ringCatSheaf.obj.obj
-          (op (Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))) from
+      (show (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).ringCatSheaf.obj.obj
+          (op (Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))) from
         Proj.awayToSection _ _ (algFrac U c i a)) • fracChart ℳ U c m x :=
-    (congrArg (degreeZeroToSection (s.sectionRingGrading U.1) (sectionModuleGrading ℳ U.1)
-      (cHom U.1 c)) (fracElt_smul ℳ U.1 c m i a x y hy)).trans (map_smul _ _ _)
+    (congrArg (degreeZeroToSection (s.sectionRingGrading U.val) (sectionModuleGrading ℳ U.val)
+      (cHom U.val c)) (fracElt_smul ℳ U.val c m i a x y hy)).trans (map_smul _ _ _)
   exact (congrArg (Scheme.Modules.pullbackSection g (moduleChart ℳ U) _ ⊤ hg) h1).trans
     (pullbackSection_smul g _ _ ⊤ hg _ _)
 
+omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] in
 /-- The homogeneous product presented by the right action of the right graded module read off
 `ℳ`, transported to the degree `(m + i)d`. -/
-theorem of_act (m : ℤ) (i : ℕ) (x : sectionModulePieces ℳ U.1 (m * d))
-    (a : s.sectionPieces U.1 (i * d)) :
-    DirectSum.of (sectionModulePieces ℳ U.1) ((m + i) * d)
+theorem of_act (m : ℤ) (i : ℕ) (x : sectionModulePieces ℳ U.val (m * d))
+    (a : s.sectionPieces U.val (i * d)) :
+    DirectSum.of (sectionModulePieces ℳ U.val) ((m + i) * d)
         ((eqToHom (congrArg ℳ.piece (by ring : m * d + (i : ℤ) * d = (m + i) * d))).val.app
-          (op U.1) ((ℳ.toGradedModule s.mul_comm).smul (m * d) ((i : ℤ) * d) (op U.1) x a)) =
-      DirectSum.of (s.sectionPieces U.1) (i * d) a •
-        DirectSum.of (sectionModulePieces ℳ U.1) (m * d) x := by
+          (op U.val) ((ℳ.toGradedModule s.mul_comm).smul (m * d) ((i : ℤ) * d) (op U.val) x a)) =
+      DirectSum.of (s.sectionPieces U.val) (i * d) a •
+        DirectSum.of (sectionModulePieces ℳ U.val) (m * d) x := by
   rw [sectionModule_of_smul_of]
-  have key : ∀ (k k' : ℤ) (hk : k = k') (z : sectionModulePieces ℳ U.1 k),
-      DirectSum.of (sectionModulePieces ℳ U.1) k'
-          ((eqToHom (congrArg ℳ.piece hk)).val.app (op U.1) z) =
-        DirectSum.of (sectionModulePieces ℳ U.1) k z := by
+  have key : ∀ (k k' : ℤ) (hk : k = k') (z : sectionModulePieces ℳ U.val k),
+      DirectSum.of (sectionModulePieces ℳ U.val) k'
+          ((eqToHom (congrArg ℳ.piece hk)).val.app (op U.val) z) =
+        DirectSum.of (sectionModulePieces ℳ U.val) k z := by
     rintro k k' rfl z
     rfl
   refine (key _ _ (by ring) _).trans ?_
   exact DirectSum.of_eq_of_gradedMonoid_eq (Sigma.ext
     (show m * (d : ℤ) + (i : ℤ) * d = ((i * d : ℕ) : ℤ) + m * d by push_cast; ring)
-    (SheafOfModules.LeftGradedModule.toGradedModule_smul_heq ℳ s.mul_comm _ _ (op U.1) x a))
+    (SheafOfModules.LeftGradedModule.toGradedModule_smul_heq ℳ s.mul_comm _ _ (op U.val) x a))
 
 /-- The target `g^*ℳ̃(U)` of the comparison, in the spelling of the monoidal structure. -/
 abbrev tgt : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace) :=
@@ -286,47 +281,49 @@ theorem act_beta (m : ℤ) (i : ℕ) :
     exact (Category.assoc _ _ _).trans ((congrArg (fun z => inv (pullbackTensorComparison
       (ringedSpaceHom f) ((ℳ.toGradedModule s.mul_comm).piece (m * d))
         (s.algebra.piece ((i : ℤ) * d))) ≫ z) h).trans (IsIso.inv_hom_id_assoc _ _))
-  refine AffineOpenHomRecovery.hom_ext_tensor f U.1 hf U.2 _ (ℳ.piece (m * d))
+  refine AffineOpenHomRecovery.hom_ext_tensor f U.val hf U.property _ (ℳ.piece (m * d))
     (s.algebra.piece ((i : ℤ) * d)) fun x a => ?_
   let t := AffineOpenTensorSections.gammaTmul (ℳ.piece (m * d)) (s.algebra.piece ((i : ℤ) * d))
-    U.1 x a
+    U.val x a
   have hL : ((pullbackFunctor (ringedSpaceHom f)).map φ ≫
           betaS ℳ U c f hf g hg hgf (m + i)).val.app (op ⊤)
-        (Scheme.Modules.pullbackSection f _ U.1 ⊤ hf t) =
+        (Scheme.Modules.pullbackSection f _ U.val ⊤ hf t) =
       fracPull ℳ U c g hg (m + i)
         ((eqToHom (congrArg ℳ.piece (by ring : m * d + (i : ℤ) * d = (m + i) * d))).val.app
-          (op U.1) ((ℳ.toGradedModule s.mul_comm).smul (m * d) ((i : ℤ) * d) (op U.1) x a)) := by
-    show (betaS ℳ U c f hf g hg hgf (m + i)).val.app (op ⊤)
+          (op U.val)
+              ((ℳ.toGradedModule s.mul_comm).smul (m * d) ((i : ℤ) * d) (op U.val) x a)) := by
+    change (betaS ℳ U c f hf g hg hgf (m + i)).val.app (op ⊤)
       (((Scheme.Modules.pullback f).map φ).val.app (op ⊤)
-        (Scheme.Modules.pullbackSection f _ U.1 ⊤ hf t)) = _
+        (Scheme.Modules.pullbackSection f _ U.val ⊤ hf t)) = _
     have e1 := Scheme.Modules.pullbackSection_naturality f
       (F := AffineOpenTensorSections.tensorMod (ℳ.piece (m * d)) (s.algebra.piece ((i : ℤ) * d)))
-      (G := ℳ.piece ((m + i) * d)) φ U.1 ⊤ hf t
+      (G := ℳ.piece ((m + i) * d)) φ U.val ⊤ hf t
     refine (congrArg (fun z => (betaS ℳ U c f hf g hg hgf (m + i)).val.app (op ⊤) z) e1).trans ?_
-    have e2 : φ.val.app (op U.1) t =
+    have e2 : φ.val.app (op U.val) t =
         (eqToHom (congrArg ℳ.piece (by ring : m * d + (i : ℤ) * d = (m + i) * d))).val.app
-          (op U.1) ((ℳ.toGradedModule s.mul_comm).smul (m * d) ((i : ℤ) * d) (op U.1) x a) :=
+          (op U.val) ((ℳ.toGradedModule s.mul_comm).smul (m * d) ((i : ℤ) * d) (op U.val) x a) :=
       congrArg (fun z => (eqToHom (congrArg ℳ.piece
-          (by ring : m * d + (i : ℤ) * d = (m + i) * d))).val.app (op U.1) z)
-        (SheafOfModules.GradedModule.smulSheaf_unit (ℳ.toGradedModule s.mul_comm) _ _ (op U.1) x a)
+          (by ring : m * d + (i : ℤ) * d = (m + i) * d))).val.app (op U.val) z)
+        (SheafOfModules.GradedModule.smulSheaf_unit (ℳ.toGradedModule s.mul_comm) _ _
+            (op U.val) x a)
     refine (congrArg (fun z => (betaS ℳ U c f hf g hg hgf (m + i)).val.app (op ⊤)
-      (Scheme.Modules.pullbackSection f _ U.1 ⊤ hf z)) e2).trans ?_
+      (Scheme.Modules.pullbackSection f _ U.val ⊤ hf z)) e2).trans ?_
     exact beta_pullbackSection ℳ U c f hf g hg hgf (m + i) _
   have hR : (pullbackTensorComparison (ringedSpaceHom f)
         ((ℳ.toGradedModule s.mul_comm).piece (m * d)) (s.algebra.piece ((i : ℤ) * d)) ≫
           (betaS ℳ U c f hf g hg hgf m ⊗ₘ kappaS U c f hf g hg hgf i) ≫ (ρ_ _).hom).val.app
-        (op ⊤) (Scheme.Modules.pullbackSection f _ U.1 ⊤ hf t) =
+        (op ⊤) (Scheme.Modules.pullbackSection f _ U.val ⊤ hf t) =
       (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from kappaSec U c g hg i a) •
         fracPull ℳ U c g hg m x := by
-    show (ρ_ (tgt ℳ U g)).hom.val.app (op ⊤)
+    change (ρ_ (tgt ℳ U g)).hom.val.app (op ⊤)
       ((betaS ℳ U c f hf g hg hgf m ⊗ₘ kappaS U c f hf g hg hgf i).val.app (op ⊤)
         ((pullbackTensorComparison (ringedSpaceHom f) (ℳ.piece (m * d))
           (s.algebra.piece ((i : ℤ) * d))).val.app (op ⊤)
           (Scheme.Modules.pullbackSection f
             (AffineOpenTensorSections.tensorMod (ℳ.piece (m * d)) (s.algebra.piece ((i : ℤ) * d)))
-            U.1 ⊤ hf t))) = _
+            U.val ⊤ hf t))) = _
     have e1 := pullbackTensorComparison_pullbackSection f (ℳ.piece (m * d))
-      (s.algebra.piece ((i : ℤ) * d)) U.1 hf x a
+      (s.algebra.piece ((i : ℤ) * d)) U.val hf x a
     refine (congrArg (fun z => (ρ_ (tgt ℳ U g)).hom.val.app (op ⊤)
       ((betaS ℳ U c f hf g hg hgf m ⊗ₘ kappaS U c f hf g hg hgf i).val.app (op ⊤) z)) e1).trans ?_
     refine (congrArg (fun z => (ρ_ (tgt ℳ U g)).hom.val.app (op ⊤) z)
@@ -340,8 +337,8 @@ theorem act_beta (m : ℤ) (i : ℕ) :
 variable {L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)}
   [Stacks.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
   (ψ : Twisting f s.algebra (d : ℤ) L) (w : (LaurentSections.Ring L (op ⊤))ˣ)
-  (hCP : ∀ (i : ℕ) (a : s.sectionPieces U.1 (i * d)),
-    ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.1) a) =
+  (hCP : ∀ (i : ℕ) (a : s.sectionPieces U.val (i * d)),
+    ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.val) a) =
       (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from kappaSec U c g hg i a) •
         LaurentSections.pw w i)
 
@@ -350,26 +347,26 @@ include hCP in
 theorem twisting_app_eq (i : ℕ) :
     ψ.app i = kappa U c f hf g hg hgf i ≫
       LaurentSections.secHom ((laurent L).piece i) (LaurentSections.pw w i) := by
-  refine AffineOpenHomRecovery.hom_ext f U.1 hf (s.algebra.piece ((i * d : ℕ) : ℤ)) U.2
+  refine AffineOpenHomRecovery.hom_ext f U.val hf (s.algebra.piece ((i * d : ℕ) : ℤ)) U.property
     ((laurent L).piece i) fun a => ?_
-  have e1 : (ψ.app i).val.app (op ⊤) (Scheme.Modules.pullbackSection f _ U.1 ⊤ hf a) =
-      ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.1) a) :=
+  have e1 : (ψ.app i).val.app (op ⊤) (Scheme.Modules.pullbackSection f _ U.val ⊤ hf a) =
+      ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.val) a) :=
     PresheafOfModules.naturality_apply (ψ.app i).val (homOfLE hf).op _
   have etop : ∀ x : ((laurent L).piece i).val.obj (op ⊤),
       ((laurent L).piece i).val.restrictₛₗ (LaurentSections.topRes T (op ⊤)) x = x := by
     intro x
     have h1 : LaurentSections.topRes T (op ⊤) = 𝟙 _ := Subsingleton.elim _ _
-    show ((laurent L).piece i).val.map (LaurentSections.topRes T (op ⊤)) x = x
+    change ((laurent L).piece i).val.map (LaurentSections.topRes T (op ⊤)) x = x
     rw [h1, PresheafOfModules.map_id]
     rfl
   have e2 : (kappa U c f hf g hg hgf i ≫
       LaurentSections.secHom ((laurent L).piece i) (LaurentSections.pw w i)).val.app (op ⊤)
-        (Scheme.Modules.pullbackSection f _ U.1 ⊤ hf a) =
+        (Scheme.Modules.pullbackSection f _ U.val ⊤ hf a) =
       (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from kappaSec U c g hg i a) •
         LaurentSections.pw w i := by
-    show (LaurentSections.secHom ((laurent L).piece i) (LaurentSections.pw w i)).val.app (op ⊤)
+    change (LaurentSections.secHom ((laurent L).piece i) (LaurentSections.pw w i)).val.app (op ⊤)
       ((kappa U c f hf g hg hgf i).val.app (op ⊤)
-        (Scheme.Modules.pullbackSection f _ U.1 ⊤ hf a)) = _
+        (Scheme.Modules.pullbackSection f _ U.val ⊤ hf a)) = _
     rw [kappa_pullbackSection]
     exact (LaurentSections.secHom_app _ _ _ _).trans (congrArg _ (etop _))
   exact e1.trans ((hCP i a).trans e2.symm)
@@ -406,7 +403,7 @@ theorem bmap_balanced_nat (m : ℤ) (i : ℕ) :
         ((kappaS U c f hf g hg hgf i ▷ (laurent L).piece (-(m + i))) ≫ (λ_ _).hom ≫
           LaurentSections.coord w (m + i))) ≫ (ρ_ _).hom := by
     rw [← h3]
-    show ((α_ _ _ _).hom ≫ _ ◁ ((ψ.app (i : ℤ) ▷ (laurent L).piece (-(m + i))) ≫
+    change ((α_ _ _ _).hom ≫ _ ◁ ((ψ.app (i : ℤ) ▷ (laurent L).piece (-(m + i))) ≫
         mulHom (laurent L) i (-(m + i)) ≫ eqToHom (congrArg (laurent L).piece
           (by ring : (i : ℤ) + -(m + i) = -m)))) ≫
       (betaS ℳ U c f hf g hg hgf m ⊗ₘ LaurentSections.coord w m) ≫ (ρ_ _).hom = _

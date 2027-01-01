@@ -376,7 +376,7 @@ theorem veroneseSections_chartTwisting_toFun_comap
     (y : A.grading (U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier)) (n * k)) :
     (veroneseSections (chartTwisting A Z gZ χZ)).toFun n
         ⟨A.res hZU (y : A.sectionRing (U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier))),
-          GradedRingHom.map_mem (A.res hZU) y.2⟩
+          GradedRingHom.map_mem (A.res hZU) y.property⟩
       = (veroneseSections (chartTwisting A U gU χU)).toFun n y :=
   veroneseSections_chartTwisting_toFun_res A gZ gU hZU hbase χU χZ hχ n y _
     (A.resRingHom_apply hZU

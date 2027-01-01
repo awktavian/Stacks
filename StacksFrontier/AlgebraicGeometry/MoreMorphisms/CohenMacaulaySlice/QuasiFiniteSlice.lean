@@ -30,7 +30,7 @@ whose fibre over `f x` is the single point `x`.
 
 ## References
 
-* [Stacks Project, Lemma 37.22.3 (Tag 0570)](https://stacks.math.columbia.edu/tag/0570)
+* [Stacks Project, Lemma 37.23.4 (Tag 0570)](https://stacks.math.columbia.edu/tag/0570)
 * [EGA IV, Proposition 17.16.1]
 -/
 
@@ -64,7 +64,7 @@ private theorem stalkCongr_inv_eq_cast {T : TopCat.{u}} (F : T.Presheaf CommRing
 mapping to its image. -/
 private theorem exists_open_nhds_unique_in_fibre {U X : Scheme.{u}} (g : U ⟶ X) (u : U)
     (hiso : IsOpen ({g.asFiber u} : Set (g.fiber (g u)))) :
-    ∃ W : U.Opens, u ∈ W.1 ∧ ∀ z ∈ W.1, g z = g u → z = u := by
+    ∃ W : U.Opens, u ∈ W.carrier ∧ ∀ z ∈ W.carrier, g z = g u → z = u := by
   let e := g.fiberHomeo (g u)
   let F : Set U := g ⁻¹' {g u}
   have hsub : IsOpen (Set.singleton (⟨u, rfl⟩ : F)) := by
@@ -81,7 +81,7 @@ private theorem exists_open_nhds_unique_in_fibre {U X : Scheme.{u}} (g : U ⟶ X
   · have hmem : (⟨u, rfl⟩ : F) ∈ Subtype.val ⁻¹' W := by
       rw [hWpre]
       exact Set.mem_singleton_iff.mpr rfl
-    show u ∈ W
+    change u ∈ W
     simpa using hmem
   · intro z hz hzg
     have hz' : (⟨z, hzg⟩ : F) ∈ Subtype.val ⁻¹' W := hz
@@ -95,7 +95,7 @@ private theorem exists_open_restriction_singleton_fiber {X S Z : Scheme.{u}} (f 
     (i : Z ⟶ X) (z : Z) (hi : IsImmersion i) (hregular : IsRegularImmersion i)
     (hflat : Flat (i ≫ f)) (hlfp : LocallyOfFinitePresentation (i ≫ f))
     (hqf : quasiFiniteAt (i ≫ f) z) :
-    ∃ (W : Z.Opens) (hz : z ∈ W.1),
+    ∃ (W : Z.Opens) (hz : z ∈ W.carrier),
       let j : W.toScheme ⟶ X := W.ι ≫ i
       letI : IsImmersion j := by infer_instance
       IsRegularImmersion j ∧ Flat (j ≫ f) ∧
@@ -106,15 +106,15 @@ private theorem exists_open_restriction_singleton_fiber {X S Z : Scheme.{u}} (f 
   let : LocallyOfFinitePresentation g := hlfp
   let : LocallyOfFiniteType g := inferInstance
   let Wqf := quasiFiniteLocus g
-  have hzqf : z ∈ Wqf.1 := (mem_quasiFiniteLocus_iff g z).2 hqf
+  have hzqf : z ∈ Wqf.carrier := (mem_quasiFiniteLocus_iff g z).2 hqf
   have hqfpoint : g.QuasiFiniteAt z := by simpa [g] using hqf.2
   have hiso : IsOpen ({g.asFiber z} : Set (g.fiber (g z))) :=
     Scheme.Hom.quasiFiniteAt_iff_isOpen_singleton_asFiber.mp hqfpoint
   obtain ⟨Wiso, hziso, hsingle⟩ := exists_open_nhds_unique_in_fibre g z hiso
   let W : Z.Opens := Wqf ⊓ Wiso
-  have hz : z ∈ W.1 := ⟨hzqf, hziso⟩
-  have hWqf : W.1 ≤ Wqf.1 := inf_le_left
-  have hWiso : W.1 ≤ Wiso.1 := inf_le_right
+  have hz : z ∈ W.carrier := ⟨hzqf, hziso⟩
+  have hWqf : W.carrier ≤ Wqf.carrier := inf_le_left
+  have hWiso : W.carrier ≤ Wiso.carrier := inf_le_right
   let : IsImmersion i := hi
   let j : W.toScheme ⟶ X := W.ι ≫ i
   have hj : IsImmersion j := inferInstance
@@ -149,18 +149,18 @@ abbrev RelativeRegularSliceStatement : Prop :=
     RingTheory.Sequence.IsRegular ((f.fiber (f x)).presheaf.stalk (f.asFiber x))
       (List.ofFn fun i : Fin r =>
         ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom ((f.fiberι_asFiber x).symm ▸ h i)) →
-    ∃ (U : X.affineOpens) (hx : x ∈ U.1) (a : Fin r → Γ(U.1.toScheme, ⊤)),
-      let y : U.1.toScheme := ⟨x, hx⟩
-      let I : U.1.toScheme.IdealSheafData :=
+    ∃ (U : X.affineOpens) (hx : x ∈ U.val) (a : Fin r → Γ(U.val.toScheme, ⊤)),
+      let y : U.val.toScheme := ⟨x, hx⟩
+      let I : U.val.toScheme.IdealSheafData :=
         Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a))
-      (∀ i : Fin r, (U.1.ι.stalkMap y).hom ((show U.1.ι y = x by rfl).symm ▸ h i) =
-          U.1.toScheme.presheaf.germ ⊤ y (by trivial) (a i)) ∧
+      (∀ i : Fin r, (U.val.ι.stalkMap y).hom ((show U.val.ι y = x by rfl).symm ▸ h i) =
+          U.val.toScheme.presheaf.germ ⊤ y (by trivial) (a i)) ∧
       y ∈ I.support ∧
       IsRegularImmersion I.subschemeι ∧
-      Flat (I.subschemeι ≫ U.1.ι ≫ f) ∧
-      LocallyOfFinitePresentation (I.subschemeι ≫ U.1.ι ≫ f) ∧
+      Flat (I.subschemeι ≫ U.val.ι ≫ f) ∧
+      LocallyOfFinitePresentation (I.subschemeι ≫ U.val.ι ≫ f) ∧
       ∀ (S' : Scheme.{u}) (g : S' ⟶ S),
-        IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (U.1.ι ≫ f) g))
+        IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (U.val.ι ≫ f) g))
 
 /-- **Stacks Project, Tag 0570, conditional on Tag 06LI.**  A Cohen–Macaulay point closed in its
 fibre lies on a regular immersed, flat, locally finitely presented, locally quasi-finite slice
@@ -183,20 +183,20 @@ theorem exists_regularImmersion_flat_locallyQuasiFinite_singleton_fiber
   obtain ⟨r, h, hdim, hreg⟩ :=
     exists_lift_fibre_isRegular_of_isCohenMacaulayLocalRing f x hf hCM.2
   obtain ⟨U, hxU, a, hdata⟩ := hslice f x h hCM.1 hreg
-  let y : U.1.toScheme := ⟨x, hxU⟩
-  let I : U.1.toScheme.IdealSheafData :=
+  let y : U.val.toScheme := ⟨x, hxU⟩
+  let I : U.val.toScheme.IdealSheafData :=
     Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a))
   obtain ⟨z, hz⟩ : y ∈ Set.range I.subschemeι := by
     rw [Scheme.IdealSheafData.range_subschemeι]
     exact hdata.2.1
-  let i : I.subscheme ⟶ X := I.subschemeι ≫ U.1.ι
+  let i : I.subscheme ⟶ X := I.subschemeι ≫ U.val.ι
   have hi : IsImmersion i := inferInstance
   have hix : i z = x := by
-    show U.1.ι (I.subschemeι z) = x
+    change U.val.ι (I.subschemeι z) = x
     rw [hz]
     rfl
   have hregular : IsRegularImmersion i :=
-    isRegularImmersion_comp I.subschemeι U.1.ι hdata.2.2.1 (isRegularImmersion_ι U.1)
+    isRegularImmersion_comp I.subschemeι U.val.ι hdata.2.2.1 (isRegularImmersion_ι U.val)
   rcases hdata with ⟨hsections, -, -, hflatData, hlfpData, -⟩
   subst hix
   let g := i ≫ f
@@ -212,7 +212,7 @@ theorem exists_regularImmersion_flat_locallyQuasiFinite_singleton_fiber
   have hw : (i ≫ f).fiberι (f (i z)) w = z := by
     dsimp [w]
     cases hbase
-    show (i ≫ f).fiberι (f (i z)) ((i ≫ f).asFiber z) = z
+    change (i ≫ f).fiberι (f (i z)) ((i ≫ f).asFiber z) = z
     exact Scheme.Hom.fiberι_asFiber (i ≫ f) z
   have hsource : f.fiberι (f (i z)) (j w) = i z := by
     simpa only [Scheme.Hom.comp_apply, hw] using (congrArg (fun k => k w) hpb.w).symm
@@ -247,40 +247,40 @@ theorem exists_regularImmersion_flat_locallyQuasiFinite_singleton_fiber
     intro q
     obtain ⟨q', hq'⟩ := j.stalkMap_surjective w q
     refine ⟨e.inv.hom q', ?_⟩
-    show (j.stalkMap w).hom (e.hom.hom (e.inv.hom q')) = q
+    change (j.stalkMap w).hom (e.hom.hom (e.inv.hom q')) = q
     rw [e.inv_hom_id_apply, hq']
   have hzeroi (k : Fin r) : (i.stalkMap z).hom (h k) = 0 := by
     rw [Scheme.Hom.stalkMap_comp]
-    show (I.subschemeι.stalkMap z).hom
-      ((U.1.ι.stalkMap (I.subschemeι z)).hom
-        ((show U.1.ι (I.subschemeι z) = i z by dsimp [i]).symm ▸ h k)) = 0
-    have hsectionAt : (U.1.ι.stalkMap (I.subschemeι z)).hom
-        ((show U.1.ι (I.subschemeι z) = i z by dsimp [i]).symm ▸ h k) =
-          U.1.toScheme.presheaf.germ ⊤ (I.subschemeι z) (by simp) (a k) := by
+    change (I.subschemeι.stalkMap z).hom
+      ((U.val.ι.stalkMap (I.subschemeι z)).hom
+        ((show U.val.ι (I.subschemeι z) = i z by dsimp [i]).symm ▸ h k)) = 0
+    have hsectionAt : (U.val.ι.stalkMap (I.subschemeι z)).hom
+        ((show U.val.ι (I.subschemeι z) = i z by dsimp [i]).symm ▸ h k) =
+          U.val.toScheme.presheaf.germ ⊤ (I.subschemeι z) (by simp) (a k) := by
       convert hsections k using 1
-      · exact congrArg (fun p => ↥(U.1.toScheme.presheaf.stalk p)) hz
+      · exact congrArg (fun p => ↥(U.val.toScheme.presheaf.stalk p)) hz
       all_goals
         cases hz
         exact HEq.rfl
     rw [hsectionAt]
-    let Utop : U.1.toScheme.affineOpens := ⟨⊤, isAffineOpen_top _⟩
-    let ρ : Γ(U.1.toScheme, ⊤) →+* Γ(U.1.toScheme, Utop.1) :=
-      (U.1.toScheme.presheaf.map (homOfLE le_top).op).hom
+    let Utop : U.val.toScheme.affineOpens := ⟨⊤, isAffineOpen_top _⟩
+    let ρ : Γ(U.val.toScheme, ⊤) →+* Γ(U.val.toScheme, Utop.val) :=
+      (U.val.toScheme.presheaf.map (homOfLE le_top).op).hom
     have hmap : ρ (a k) ∈ Ideal.map ρ (Ideal.ofList (List.ofFn a)) :=
       Ideal.mem_map_of_mem ρ (Ideal.subset_span (List.mem_ofFn.mpr ⟨k, rfl⟩))
     have hρ : ρ = RingHom.id _ := by
       ext t
       dsimp [ρ, Utop]
-      show (X.presheaf.map ((Scheme.Hom.opensFunctor U.1.ι).map (𝟙 ⊤)).op).hom t = t
-      have hopen : (Scheme.Hom.opensFunctor U.1.ι).map (𝟙 ⊤) = 𝟙 _ := Subsingleton.elim _ _
+      change (X.presheaf.map ((Scheme.Hom.opensFunctor U.val.ι).map (𝟙 ⊤)).op).hom t = t
+      have hopen : (Scheme.Hom.opensFunctor U.val.ι).map (𝟙 ⊤) = 𝟙 _ := Subsingleton.elim _ _
       rw [hopen]
       simp
       rfl
     have hmem : a k ∈ I.ideal Utop := by
-      show a k ∈
+      change a k ∈
         (Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a))).ideal Utop
       rw [Scheme.IdealSheafData.ofIdealTop_ideal]
-      show a k ∈ Ideal.map ρ (Ideal.ofList (List.ofFn a))
+      change a k ∈ Ideal.map ρ (Ideal.ofList (List.ofFn a))
       have hρk : ρ (a k) = a k := by rw [hρ]; rfl
       rwa [← hρk]
     have happzero : (I.subschemeι.app Utop).hom (a k) = 0 := by
@@ -337,7 +337,7 @@ theorem exists_regularImmersion_flat_locallyQuasiFinite_singleton_fiber
     have h2 := stalkCongr_hom_eq_cast X.presheaf hpt
       (heq ▸ ((f.fiberι_asFiber (i z)).symm ▸ h k))
     have h3 := stalkCongr_inv_eq_cast X.presheaf (congrArg i hw) (h k)
-    show eX2.hom.hom (eX1.hom.hom ((f.fiberι_asFiber (i z)).symm ▸ h k)) = eX.inv.hom (h k)
+    change eX2.hom.hom (eX1.hom.hom ((f.fiberι_asFiber (i z)).symm ▸ h k)) = eX.inv.hom (h k)
     have hc1 : heq ▸ (f.fiberι_asFiber (i z)).symm ▸ h k =
         ((f.fiberι_asFiber (i z)).symm.trans heq) ▸ h k :=
       cast_cast_eq (β := fun p : X => X.presheaf.stalk p)
@@ -359,7 +359,7 @@ theorem exists_regularImmersion_flat_locallyQuasiFinite_singleton_fiber
   have hkill : ∀ b ∈ ss, φ b = 0 := by
     intro b hb
     rcases List.mem_ofFn.mp hb with ⟨k, rfl⟩
-    show ((e.hom ≫ j.stalkMap w).hom)
+    change ((e.hom ≫ j.stalkMap w).hom)
       (((f.fiberι (f (i z))).stalkMap (f.asFiber (i z))).hom
         ((f.fiberι_asFiber (i z)).symm ▸ h k)) = 0
     have hval := congrArg (fun m :
@@ -380,7 +380,7 @@ theorem exists_regularImmersion_flat_locallyQuasiFinite_singleton_fiber
     exact hringdim
   have : IsLocallyNoetherian (g.fiber (g z)) := by
     have : LocallyOfFiniteType (g.fiberToSpecResidueField (g z)) := by
-      show LocallyOfFiniteType (pullback.snd g (S.fromSpecResidueField (g z)))
+      change LocallyOfFiniteType (pullback.snd g (S.fromSpecResidueField (g z)))
       infer_instance
     exact LocallyOfFiniteType.isLocallyNoetherian (g.fiberToSpecResidueField (g z))
   have hdimfiber : topologicalKrullDimAt (g.fiber (g z)) (g.asFiber z) = 0 := by

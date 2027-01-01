@@ -244,7 +244,7 @@ theorem bijective_forgetToTop_morphism_over
     [IsIso (inverseImageStructureMap p)] :
     Function.Bijective
       (fun f : {f : Z ⟶ Y // f ≫ p = q} ↦
-        (⟨f.1.base, congrArg (fun k : Z ⟶ X ↦ k.base) f.2⟩ :
+        (⟨f.val.base, congrArg (fun k : Z ⟶ X ↦ k.base) f.property⟩ :
           {g : Z.toTopCat ⟶ Y.toTopCat // g ≫ p.base = q.base})) := by
   classical
   let ei := asIso (inverseImageStructureMap p)
@@ -254,7 +254,7 @@ theorem bijective_forgetToTop_morphism_over
       congrArg InducedCategory.Hom.hom ei.inv_hom_id⟩⟩
   let A (f : {f : Z ⟶ Y // f ≫ p = q}) :
       {g : Z.toTopCat ⟶ Y.toTopCat // g ≫ p.base = q.base} :=
-    ⟨f.1.base, congrArg (fun k : Z ⟶ X ↦ k.base) f.2⟩
+    ⟨f.val.base, congrArg (fun k : Z ⟶ X ↦ k.base) f.property⟩
   have hA : Function.Injective A := by
     intro f g h
     rcases f with ⟨f, hf⟩
@@ -292,30 +292,30 @@ theorem bijective_forgetToTop_morphism_over
   have hsurj : Function.Surjective A := by
     intro g
     let e := inverseImageStructureMap p
-    have hmap : (TopologicalSpace.Opens.map (g.1 ≫ p.base)).op =
+    have hmap : (TopologicalSpace.Opens.map (g.val ≫ p.base)).op =
         (TopologicalSpace.Opens.map q.base).op := by
-      rw [g.2]
+      rw [g.property]
     let b : X.𝒪 ⟶
         (TopCat.Sheaf.pushforward CommRingCat p.base).obj
-          ((TopCat.Sheaf.pushforward CommRingCat g.1).obj Z.𝒪) :=
+          ((TopCat.Sheaf.pushforward CommRingCat g.val).obj Z.𝒪) :=
       InducedCategory.homMk
         (q.c ≫ Functor.whiskerRight (eqToHom hmap.symm) Z.presheaf)
     let a : (TopCat.Sheaf.pullback CommRingCat p.base).obj X.𝒪 ⟶
-        (TopCat.Sheaf.pushforward CommRingCat g.1).obj Z.𝒪 :=
+        (TopCat.Sheaf.pushforward CommRingCat g.val).obj Z.𝒪 :=
       (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat p.base).homEquiv _ _ |>.symm b
-    let c : Y.𝒪 ⟶ (TopCat.Sheaf.pushforward CommRingCat g.1).obj Z.𝒪 := inv e ≫ a
-    let F : Z.toPresheafedSpace ⟶ Y.toPresheafedSpace := { base := g.1, c := c.hom }
+    let c : Y.𝒪 ⟶ (TopCat.Sheaf.pushforward CommRingCat g.val).obj Z.𝒪 := inv e ≫ a
+    let F : Z.toPresheafedSpace ⟶ Y.toPresheafedSpace := { base := g.val, c := c.hom }
     have hcomp : F ≫ p.toHom = q.toHom := by
-      have hw : (F ≫ p.toHom).base = q.base := g.2
+      have hw : (F ≫ p.toHom).base = q.base := g.property
       apply PresheafedSpace.ext _ _ hw
       have hsheaf : asSheafHom p ≫
           (TopCat.Sheaf.pushforward CommRingCat p.base).map c = b := by
         calc
           _ = (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat p.base).homEquiv
-              X.𝒪 ((TopCat.Sheaf.pushforward CommRingCat g.1).obj Z.𝒪)
-              (e ≫ c) := (adjunct_structure_comp p g.1 c).symm
+              X.𝒪 ((TopCat.Sheaf.pushforward CommRingCat g.val).obj Z.𝒪)
+              (e ≫ c) := (adjunct_structure_comp p g.val c).symm
           _ = (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat p.base).homEquiv
-              X.𝒪 ((TopCat.Sheaf.pushforward CommRingCat g.1).obj Z.𝒪) a := by
+              X.𝒪 ((TopCat.Sheaf.pushforward CommRingCat g.val).obj Z.𝒪) a := by
             simp [c, e]
           _ = b := by simp [a]
       change (PresheafedSpace.comp F p.toHom).c ≫ _ = q.c
@@ -335,7 +335,7 @@ theorem bijective_forgetToTop_morphism_over
       rw [hcast]
       exact Category.comp_id q.c
     let f : Z ⟶ Y :=
-      LocallyRingedSpace.Hom.mk { base := g.1, c := c.hom } (by
+      LocallyRingedSpace.Hom.mk { base := g.val, c := c.hom } (by
         intro x
         change IsLocalHom (F.stalkMap x).hom
         have hc : IsLocalHom ((F ≫ p.toHom).stalkMap x).hom := by
@@ -343,16 +343,16 @@ theorem bijective_forgetToTop_morphism_over
           infer_instance
         rw [PresheafedSpace.stalkMap.comp] at hc
         change IsLocalHom ((F.stalkMap x).hom.comp
-          (p.stalkMap (g.1 x)).hom) at hc
-        have hpiso : IsIso (p.stalkMap (g.1 x)) :=
-          structureMap_stalk_isIso p (g.1 x)
-        let ei := asIso (p.stalkMap (g.1 x))
+          (p.stalkMap (g.val x)).hom) at hc
+        have hpiso : IsIso (p.stalkMap (g.val x)) :=
+          structureMap_stalk_isIso p (g.val x)
+        let ei := asIso (p.stalkMap (g.val x))
         have heiinv : IsLocalHom ei.inv.hom := IsLocalHom.of_surjective ei.inv.hom
           (ConcreteCategory.bijective_of_isIso ei.inv).2
         have hcancel :
-            ((F.stalkMap x).hom.comp (p.stalkMap (g.1 x)).hom).comp ei.inv.hom =
+            ((F.stalkMap x).hom.comp (p.stalkMap (g.val x)).hom).comp ei.inv.hom =
               (F.stalkMap x).hom := by
-          have hp : (p.stalkMap (g.1 x)).hom.comp ei.inv.hom = RingHom.id _ :=
+          have hp : (p.stalkMap (g.val x)).hom.comp ei.inv.hom = RingHom.id _ :=
             congrArg CommRingCat.Hom.hom ei.inv_hom_id
           rw [RingHom.comp_assoc, hp, RingHom.comp_id]
         exact hcancel ▸ (RingHom.isLocalHom_comp _ _))

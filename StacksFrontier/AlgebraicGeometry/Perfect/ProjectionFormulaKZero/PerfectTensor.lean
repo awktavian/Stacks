@@ -240,13 +240,13 @@ Noetherian scheme this is the class of `P ⊗^𝐋 ℱ` in `K₀(D^b_Coh(𝒪_X)
 bilinear, additivity in the first variable being encoded in the outer homomorphism. -/
 def perfectCoherentSMul [IsLocallyNoetherian X] :
     PerfectKZero X →+ CoherentKZero X →+ CoherentKZero X :=
-  QuotientAddGroup.lift _ (FreeAbelianGroup.lift (perfectCoherentSMulAux X)) fun a ha => by
+  QuotientAddGroup.lift _ (FreeAddCommGroup.lift (perfectCoherentSMulAux X)) fun a ha => by
     refine (AddSubgroup.closure_le
-      (K := (FreeAbelianGroup.lift (perfectCoherentSMulAux X)).ker)).2 ?_ ha
+      (K := (FreeAddCommGroup.lift (perfectCoherentSMulAux X)).ker)).2 ?_ ha
     rintro _ ⟨T, hT, rfl⟩
     rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub,
-      FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of, perfectCoherentSMulAux_obj₂ T hT]
+      FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of,
+      FreeAddCommGroup.lift_apply_of, perfectCoherentSMulAux_obj₂ T hT]
     abel
 
 /-- **The value of the product on classes**: `[P] · [ℱ] = χ(P ⊗^𝐋 ℱ)`. -/
@@ -257,7 +257,7 @@ theorem perfectCoherentSMul_cls_mk [IsLocallyNoetherian X]
       (((TorFormula.derivedTensor X).obj P.obj).obj
         ((DerivedCategory.singleFunctor X.Modules 0).obj F.obj)) := by
   simp only [perfectCoherentSMul, Pretriangulated.K0.cls]
-  rw [QuotientAddGroup.lift_mk, FreeAbelianGroup.lift_apply_of]
+  rw [QuotientAddGroup.lift_mk, FreeAddCommGroup.lift_apply_of]
   exact perfectCoherentSMulAux_mk P F
 
 end AlgebraicGeometry.ParityEulerClass

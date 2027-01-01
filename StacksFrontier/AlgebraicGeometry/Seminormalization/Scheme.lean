@@ -89,39 +89,39 @@ variable {X : Scheme.{u}}
 
 /-- Seminormality of the sections over an affine open passes to a basic open of it: the
 sections there are a localization away from a single section. -/
-theorem isSeminormalRing_sections_affineBasicOpen (U : X.affineOpens) (f : Γ(X, U.1))
-    (hU : IsSeminormalRing Γ(X, U.1)) : IsSeminormalRing Γ(X, X.basicOpen f) := by
-  have := U.2.isLocalization_basicOpen f
+theorem isSeminormalRing_sections_affineBasicOpen (U : X.affineOpens) (f : Γ(X, U.val))
+    (hU : IsSeminormalRing Γ(X, U.val)) : IsSeminormalRing Γ(X, X.basicOpen f) := by
+  have := U.property.isLocalization_basicOpen f
   exact hU.localizationAway f
 
 /-- Seminormality of the sections over an affine open descends from a family of basic opens
 whose defining sections span the unit ideal. -/
-theorem isSeminormalRing_sections_of_span_eq_top (U : X.affineOpens) {s : Set Γ(X, U.1)}
+theorem isSeminormalRing_sections_of_span_eq_top (U : X.affineOpens) {s : Set Γ(X, U.val)}
     (hs : Ideal.span s = ⊤)
-    (h : ∀ f : s, IsSeminormalRing Γ(X, X.basicOpen (f : Γ(X, U.1)))) :
-    IsSeminormalRing Γ(X, U.1) := by
+    (h : ∀ f : s, IsSeminormalRing Γ(X, X.basicOpen (f : Γ(X, U.val)))) :
+    IsSeminormalRing Γ(X, U.val) := by
   refine isSeminormalRing_of_span_eq_top hs fun f => ?_
-  have := U.2.isLocalization_basicOpen (f : Γ(X, U.1))
-  exact IsSeminormalRing.ofIsLocalization (Submonoid.powers (f : Γ(X, U.1))) (h f)
+  have := U.property.isLocalization_basicOpen (f : Γ(X, U.val))
+  exact IsSeminormalRing.ofIsLocalization (Submonoid.powers (f : Γ(X, U.val))) (h f)
 
 /-- On a seminormal scheme the ring of sections over *every* affine open is seminormal.  This
 is the seminormal half of [Stacks, Tag 0EUP](https://stacks.math.columbia.edu/tag/0EUP). -/
 theorem IsSeminormal.isSeminormalRing_sections (hX : IsSeminormal X) (V : X.affineOpens) :
-    IsSeminormalRing Γ(X, V.1) := by
+    IsSeminormalRing Γ(X, V.val) := by
   choose U hUmem hUsn using hX
   have hsup : (⨆ x : X, (U x : X.Opens)) = ⊤ :=
     top_le_iff.mp fun x _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hUmem x⟩
   induction V using of_affine_open_cover U hsup with
   | basicOpen W f hW => exact isSeminormalRing_sections_affineBasicOpen W f hW
   | openCover W s hs h =>
-    exact isSeminormalRing_sections_of_span_eq_top W (s := (s : Set Γ(X, W.1))) hs
-      fun f => h ⟨f.1, by simp⟩
+    exact isSeminormalRing_sections_of_span_eq_top W (s := (s : Set Γ(X, W.val))) hs
+      fun f => h ⟨f.val, by simp⟩
   | hU x => exact hUsn x
 
 /-- A scheme is seminormal exactly when the ring of sections over every affine open is
 seminormal. -/
 theorem isSeminormal_iff_forall_affineOpens :
-    IsSeminormal X ↔ ∀ V : X.affineOpens, IsSeminormalRing Γ(X, V.1) := by
+    IsSeminormal X ↔ ∀ V : X.affineOpens, IsSeminormalRing Γ(X, V.val) := by
   refine ⟨fun hX => hX.isSeminormalRing_sections, fun h x => ?_⟩
   obtain ⟨W, hW, hxW, -⟩ :=
     AlgebraicGeometry.exists_isAffineOpen_mem_and_subset (TopologicalSpace.Opens.mem_top x)
@@ -130,7 +130,7 @@ theorem isSeminormal_iff_forall_affineOpens :
 /-- A seminormal scheme is reduced: its sections over every affine open form a reduced ring.
 This is the scheme half of [Stacks, Tag 0EUQ](https://stacks.math.columbia.edu/tag/0EUQ). -/
 theorem IsSeminormal.isReduced (hX : IsSeminormal X) (V : X.affineOpens) :
-    IsReduced Γ(X, V.1) :=
+    IsReduced Γ(X, V.val) :=
   (hX.isSeminormalRing_sections V).isReduced
 
 /-- Every open subscheme of a seminormal scheme is seminormal.  This is the last assertion of
@@ -140,8 +140,8 @@ theorem IsSeminormal.restrict (hX : IsSeminormal X) (U : X.Opens) :
   rw [isSeminormal_iff_forall_affineOpens]
   intro V
   exact (hX.isSeminormalRing_sections
-      ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion U.ι⟩).of_ringEquiv
-    (U.ι.appIso V.1).commRingCatIsoToRingEquiv
+      ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion U.ι⟩).of_ringEquiv
+    (U.ι.appIso V.val).commRingCatIsoToRingEquiv
 
 end Stacks.AlgebraicGeometry.Seminormal
 

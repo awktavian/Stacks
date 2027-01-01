@@ -417,8 +417,7 @@ private theorem baseChangeCompIso_inv_fst (B : BigEtaleSite.{u}) {T X Y : B.Sche
   have h := conjugateEquiv_counit (Over.mapPullbackAdj (j ≫ f))
     ((Over.mapPullbackAdj j).comp (Over.mapPullbackAdj f))
     (Over.mapComp j f).inv V.obj
-  simpa [Over.pullbackComp, Adjunction.comp_counit_app] using
-    congrArg (fun a => a.left) h
+  simp [Over.pullbackComp]
 
 /-- The canonical map from the proper-support direct image of a restriction to a smaller open
 subscheme factors through the one for a larger open subscheme, by transitivity of extension by
@@ -943,7 +942,7 @@ private def isColimit_of_locally_lifting_of_univLE {C : Type u} [Category.{v} C]
   · intro i
     have hmi : Mono (c.ι.app i) := hm i
     refine Sheaf.mono_of_injective _ fun V a b h => ?_
-    exact ULift.ext _ _ <| injective_app_of_mono (c.ι.app i) V (congrArg ULift.down h)
+    exact ULift.ext <| injective_app_of_mono (c.ι.app i) V (congrArg ULift.down h)
   · intro V s
     obtain ⟨R, hR, h⟩ := hl V s.down
     refine ⟨R, hR, fun W a ha => ?_⟩

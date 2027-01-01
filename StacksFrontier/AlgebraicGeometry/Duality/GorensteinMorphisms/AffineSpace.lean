@@ -92,7 +92,7 @@ theorem isGorensteinAt_tfae {X S : Scheme.{u}} (f : X ⟶ S) [Flat f]
   -- for a morphism to affine space flat at a point, its Gorensteinness is that of `f`
   have hcrit (U : X.Opens) (g : U.toScheme ⟶ P) (hg : g ≫ (P ↘ S) = U.ι ≫ f) (z : U.toScheme)
       (hflat : IsFlatAt g.toLRSHom.toShHom z) :
-      g.IsGorensteinAt (isLocallyNoetherian_fiber_of_comp_eq hg) z ↔ f.IsGorensteinAt hf z.1 :=
+      g.IsGorensteinAt (isLocallyNoetherian_fiber_of_comp_eq hg) z ↔ f.IsGorensteinAt hf z.val :=
     (isGorensteinAt_iff_of_flat_of_comp_eq g (P ↘ S) (U.ι ≫ f) hg _
         (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation _) z hflat).trans
       (isGorensteinAt_comp_iff_of_isOpenImmersion_left U.ι f hf _ z)
@@ -124,7 +124,7 @@ theorem isGorensteinAt_tfae {X S : Scheme.{u}} (f : X ⟶ S) [Flat f]
     have : LocallyQuasiFinite g' := inferInstanceAs (LocallyQuasiFinite (i ≫ g))
     have : Flat g' := inferInstanceAs (Flat (i ≫ g))
     exact ⟨U', ⟨hx, hG⟩, g', hg', ⟨inferInstance, inferInstance⟩,
-      fun z => (hcrit U' g' hg' z (Flat.stalkMap g' z)).mpr z.2.2⟩
+      fun z => (hcrit U' g' hg' z (Flat.stalkMap g' z)).mpr z.property.2⟩
   tfae_have 3 → 2 := by
     rintro ⟨U, hx, g, hg, hprops, hG⟩
     exact ⟨U, hx, g, hg, hprops, hG ⟨x, hx⟩⟩

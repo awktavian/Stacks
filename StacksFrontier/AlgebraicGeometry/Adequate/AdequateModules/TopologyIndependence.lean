@@ -137,6 +137,12 @@ assertion of the remark, that the two derived categories are canonically isomorp
 * [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.enoughInjectives_sheaf_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -227,7 +233,7 @@ hypothesis `hB` of `Stacks.Cohomology.CompareTopologies.isWeakSerre_imageOfLE`, 
 shape, at the coarser topology of the coarsening and the affine objects of the site. -/
 public abbrev AffineCoarseCovering : Prop :=
   ∀ U : B.category, ∃ 𝒰 : PreZeroHypercover.{u + 1} U,
-    𝒰.sieve₀ ∈ c.topology U ∧ ∀ i, B.affineObjects (𝒰.X i)
+    𝒰.sieve₀ ∈ c.topology U ∧ ∀ i, 𝒰.X i ∈ B.affineObjects
 
 /-! ### Adequacy does not depend on the topology -/
 
@@ -365,7 +371,7 @@ public def derivedAdequateEquivalence
       [HasDerivedCategory.{d} (SheafOfModules.{u} R)]
       [HasDerivedCategory.{d} (SheafOfModules.{u} (R.ofLE h))]
       (A : ObjectProperty (SheafOfModules.{u} R)) (ℬ : Set C), A.IsWeakSerreClass →
-        (∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u + 1} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, ℬ (𝒰.X i)) →
+        (∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u + 1} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ ℬ) →
         (∀ U ∈ ℬ, ∀ p : ℕ, 0 < p → ∀ F, A F →
           IsZero ((((sheafSections J AddCommGrpCat.{u}).obj (op U)).rightDerived p).obj
             ((SheafOfModules.toSheaf R).obj F))) →

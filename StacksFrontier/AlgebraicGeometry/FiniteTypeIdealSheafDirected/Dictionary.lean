@@ -79,7 +79,7 @@ theorem isFiniteType_unitSubmodule (I : X.IdealSheafData) (hI : I.IsFiniteType) 
     I.unitSubmodule.toSheafOfModules.IsFiniteType := by
   refine Stacks.AlgebraicGeometry.FiniteTypeBridge.isFiniteType_of_finite_sections _
     fun V ↦ (Module.Finite.iff_fg
-      (N := I.unitSubmodule.toSubmodule.obj (op V.1))).mpr ?_
+      (N := I.unitSubmodule.toSubmodule.obj (op V.val))).mpr ?_
   rw [I.unitSubmodule_obj_affine V]
   exact hI V
 
@@ -91,15 +91,15 @@ is that `M` is declared here at type `AlgebraicGeometry.Scheme.Modules`, so inst
 `N.toSheafOfModules` substitutes the module structure on the sections instead of asking for it
 to be synthesized at a spelling where it is not found. -/
 private lemma moduleFinite_sections_affine (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
-    (U : X.affineOpens) : Module.Finite Γ(X, U.1) Γ(M, U.1) :=
-  AlgebraicGeometry.moduleFinite_sections_on_affine M U.1 U.2
+    (U : X.affineOpens) : Module.Finite Γ(X, U.val) Γ(M, U.val) :=
+  AlgebraicGeometry.moduleFinite_sections_on_affine M U.val U.property
 
 /-- **The converse.** If the submodule of the structure sheaf determined by `I` is of finite
 type then its sections over every affine open are a finite module, and they are the ideal
 `I.ideal U`. -/
 theorem isFiniteType_of_isFiniteType_unitSubmodule (I : X.IdealSheafData)
     [I.unitSubmodule.toSheafOfModules.IsFiniteType] : I.IsFiniteType := fun V ↦ by
-  have hsub : (I.unitSubmodule.toSubmodule.obj (op V.1)).FG :=
+  have hsub : (I.unitSubmodule.toSubmodule.obj (op V.val)).FG :=
     Module.Finite.iff_fg.mp (moduleFinite_sections_affine I.unitSubmodule.toSheafOfModules V)
   rwa [I.unitSubmodule_obj_affine V] at hsub
 

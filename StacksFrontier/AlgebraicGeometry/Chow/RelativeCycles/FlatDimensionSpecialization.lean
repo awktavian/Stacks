@@ -234,7 +234,7 @@ theorem specializationCycle_familyAssociatedToModule_of_isFlatOverInDimensionsGE
     intro w
     rw [← AlgebraicGeometry.isFlatOverAt_iff_of_moduleIso (j ≫ p).toLRSHom.toShHom
       ((Scheme.Modules.restrictFunctorIsoPullback j).app G) w]
-    exact (AlgebraicGeometry.isFlatOverAt_restrict_iff j p G w).mpr w.2
+    exact (AlgebraicGeometry.isFlatOverAt_restrict_iff j p G w).mpr w.property
   exact specializationCycle_familyAssociatedToModule_of_complementFibreDimensionLT p (j ≫ p) j
     rfl G r hdim hcomp hflatU
 

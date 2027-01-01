@@ -123,7 +123,7 @@ theorem contains_cover (T : BigFppfOver 𝒞 S hS)
   have hfin : IsFinite (cover ((BigFppfOver.toScheme 𝒞 S hS).obj T) m).hom :=
     Stacks.Morphisms.IsFiniteLocallyFree.isFinite _
   exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact
-    (cover ((BigFppfOver.toScheme 𝒞 S hS).obj T) m).hom T.left.2
+    (cover ((BigFppfOver.toScheme 𝒞 S hS).obj T) m).hom T.left.property
 
 /-- The cover attached to a free `d`-dimensional structure, as an object of the big fppf site. -/
 noncomputable def coverSiteObj (T : BigFppfOver 𝒞 S hS)

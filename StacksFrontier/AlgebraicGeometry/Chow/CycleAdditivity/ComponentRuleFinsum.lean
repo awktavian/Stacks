@@ -86,10 +86,10 @@ whose supports lie in the locally finite family `E`, then the induced homomorphi
 values it takes on the `D j`. -/
 theorem IntegralComponentRule.extendCycleGroup_finsum (R : IntegralComponentRule C p q g k)
     {J : Type*} (D : J → CycleGroup C p (k + 1)) (E : J → Set X) (hE : LocallyFinite E)
-    (hDE : ∀ j, Function.support (D j).1 ⊆ E j) (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, (D j).1 x) (y : Y) :
-    (R.extendCycleGroup α).1 y = ∑ᶠ j : J, (R.extendCycleGroup (D j)).1 y :=
-  R.toComponentRule.extendCoeff_finsum (fun j ↦ (D j).1) E hE hDE α.1 hα y
+    (hDE : ∀ j, Function.support (D j).val ⊆ E j) (α : CycleGroup C p (k + 1))
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, (D j).val x) (y : Y) :
+    (R.extendCycleGroup α).val y = ∑ᶠ j : J, (R.extendCycleGroup (D j)).val y :=
+  R.toComponentRule.extendCoeff_finsum (fun j ↦ (D j).val) E hE hDE α.val hα y
 
 end IntegralComponentRule
 

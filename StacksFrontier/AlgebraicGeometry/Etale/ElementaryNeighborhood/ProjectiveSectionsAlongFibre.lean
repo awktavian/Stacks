@@ -30,8 +30,9 @@ commutative square
   ↓    ↓
   S ← S'
 ```
-whose upper arrow `g : X' ⟶ X` is étale, with `X'` and `S'` affine, with `X_s ⊆ g(X')`, and with
-`Γ(X', g^*F)` a projective `Γ(S', 𝒪_{S'})`-module.
+whose upper arrow `g : X' ⟶ X` is étale, such that the image of `X' ⟶ X ×_S S'` contains the
+fibre `(X ×_S S')_{s'}`, with `X'` and `S'` affine, and with `Γ(X', g^*F)` a projective
+`Γ(S', 𝒪_{S'})`-module.
 
 The source deduces this from Tag 05ID, which gives such a square one point of the fibre at a time:
 the image of each chart meets the fibre in an open neighbourhood of its point, the fibre is
@@ -55,15 +56,17 @@ stages of the deduction can be stated relative to it.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections_along_fibre` is
-  Tag 05KW, from Tag 05ID.
+* `AlgebraicGeometry.exists_elementary_pointed_projective_cover`: Tag 05KW from Tag 05ID as a
+  proposition, with every point of `X_s` hit by a point of `X'` lying over `s'`.
+* `AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections_along_fibre`: the form
+  whose covering clause is only `X_s ⊆ g(X')`.
+
+The full statement of Tag 05KW, with the image of `X' ⟶ X ×_S S'` containing the fibre
+`(X ×_S S')_{s'}`, is
+`AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections_image_contains_fibre`
+in the module `ProjectiveSectionsImageContainsFibre` beside this one.
 
 ## Implementation notes
-
-The inclusion `X_s ⊆ g(X')` is stated as `f ⁻¹' {s} ⊆ Set.range g`. The construction produces
-more, namely that each point of `X_s` is hit by a point of `X'` lying over the distinguished point
-`s'`; that sharper form is
-`AlgebraicGeometry.exists_elementary_pointed_projective_cover`.
 
 The `Γ(S', 𝒪_{S'})`-module structure on `Γ(X', g^*F)` is restriction of scalars along the map on
 global sections induced by the vertical morphism `X' ⟶ S'`, as in Tag 05ID.
@@ -112,7 +115,7 @@ lemma sigma_sections_bijective {ι : Type u} (B : ι → Scheme.{u})
   let G : TopCat.Sheaf Ab (∐ B).toTopCat := ⟨M.presheaf, M.isSheaf⟩
   have : Subsingleton Γ(M, ⊥) := subsingleton_sections_bot _ M
   have hcompat (sf : ∀ i, Γ(M, O i)) :
-      TopCat.Presheaf.IsCompatible G.1 O sf := by
+      TopCat.Presheaf.IsCompatible G.obj O sf := by
     intro i j
     by_cases hij : i = j
     · subst hij
@@ -200,7 +203,7 @@ lemma componentSectionIso_smul {ι : Type u} (Y : ι → Scheme.{u})
   let j : Y i ⟶ ∐ Y := Sigma.ι Y i
   let M := (Scheme.Modules.pullback (Sigma.desc g₀)).obj F
   let e := componentModuleIso Y g₀ F i
-  show (e.hom.app ⊤) ((M.restrictAppIso j ⊤).inv (r • x)) =
+  change (e.hom.app ⊤) ((M.restrictAppIso j ⊤).inv (r • x)) =
     (j.appIso ⊤).hom r • (e.hom.app ⊤) ((M.restrictAppIso j ⊤).inv x)
   rw [Scheme.Modules.smul_restrictAppIso_inv_apply, Scheme.Modules.Hom.app_smul]
 
@@ -226,7 +229,7 @@ lemma componentSectionMap_smul {ι : Type u} (Y : ι → Scheme.{u})
   let res : Γ(M, ⊤) ⟶ Γ(M, O) := M.presheaf.map (homOfLE (le_top : O ≤ ⊤)).op
   let resR : Γ(∐ Y, ⊤) ⟶ Γ(∐ Y, O) := (∐ Y).presheaf.map (homOfLE (le_top : O ≤ ⊤)).op
   let e := componentSectionIso Y g₀ F i
-  show e.hom (res (h.appTop.hom r • x)) =
+  change e.hom (res (h.appTop.hom r • x)) =
     k.appTop.hom (b.appTop.hom r) • e.hom (res x)
   have hring : (j.appIso ⊤).hom (resR (h.appTop.hom r)) =
       k.appTop.hom (b.appTop.hom r) := by
@@ -296,7 +299,7 @@ private theorem projective_sections_sigma
     funext i
     have hi := componentSectionMap_smul Y g₀ F h (h₀ i) (𝟙 T)
       (by simp [h]) r x
-    show (componentSectionIso Y g₀ F i).hom
+    change (componentSectionIso Y g₀ F i).hom
       (M.presheaf.map (homOfLE (le_top : Sigma.ι Y i ''ᵁ ⊤ ≤ ⊤)).op
         (h.appTop.hom r • x)) =
       (h₀ i).appTop.hom r •
@@ -353,7 +356,7 @@ private theorem projective_sections_affineBaseChange
     refine (isLocallyProjective_iff_exists_affineOpen_cover pushM).2
       ⟨PUnit, fun _ => ⊤, TopologicalSpace.IsOpenCover.mk (by simp),
         fun _ => isAffineOpen_top _, fun _ => ?_⟩
-    show Module.Projective Γ(B, ⊤) Γ(M, ⊤)
+    change Module.Projective Γ(B, ⊤) Γ(M, ⊤)
     exact hproj
   exact Scheme.Modules.isLocallyProjective_of_iso
     (Stacks.AlgebraicGeometry.AffineBaseChangeLocality.baseChangeIso
@@ -413,7 +416,7 @@ private theorem elementaryNeighborhood_finiteCommonAffineRefinement
       map_point := V.obj.map_point }
   have hAelementary : A.IsElementary := by
     rw [A.isElementary_iff]
-    show IsIso ((O.ι ≫ V.obj.toBase).residueFieldMap A.point)
+    change IsIso ((O.ι ≫ V.obj.toBase).residueFieldMap A.point)
     rw [Scheme.residueFieldMap_comp]
     exact IsIso.comp_isIso' ((V.obj.isElementary_iff).mp V.property) inferInstance
   refine ⟨A, hAelementary, hA, fun i hi => ?_⟩
@@ -487,17 +490,17 @@ private theorem finite_pointed_projective_charts
   let W (x : f.fiber s) : Set (f.fiber s) :=
     (f.fiberι s) ⁻¹' ((U₀ x).toBase '' ((p₀ x) ⁻¹' (O x : Set (V₀ x).scheme)))
   have hopen (x : f.fiber s) : IsOpen (W x) :=
-    ((U₀ x).toBase.isOpenMap _ ((O x).2.preimage (p₀ x).continuous)).preimage
+    ((U₀ x).toBase.isOpenMap _ ((O x).is_open'.preimage (p₀ x).continuous)).preimage
       (f.fiberι s).continuous
   have hmem (x : f.fiber s) : x ∈ W x := by
     refine ⟨(U₀ x).point, ?_, (U₀ x).map_point⟩
-    show p₀ x (U₀ x).point ∈ O x
+    change p₀ x (U₀ x).point ∈ O x
     rw [(h₀ x).2.2.2.1]
     exact hOmem x
   obtain ⟨t, ht⟩ := finite_fibre_subcover f s W hopen hmem
-  refine ⟨t, fun i => V₀ i.1, fun i => (U₀ i.1).scheme, fun i => p₀ i.1,
-    fun i => (U₀ i.1).toBase, fun i => ?_, fun x => ?_⟩
-  · obtain ⟨hV, -, hc, -, hY, hVaff, hproj⟩ := h₀ i.1
+  refine ⟨t, fun i => V₀ i.val, fun i => (U₀ i.val).scheme, fun i => p₀ i.val,
+    fun i => (U₀ i.val).toBase, fun i => ?_, fun x => ?_⟩
+  · obtain ⟨hV, -, hc, -, hY, hVaff, hproj⟩ := h₀ i.val
     exact ⟨hV, hVaff, hY, inferInstance, hc, hproj⟩
   · have hx : x ∈ ⋃ i ∈ t, W i := by
       rw [ht]
@@ -599,23 +602,23 @@ theorem exists_elementary_pointed_projective_cover
   obtain ⟨w, hwz, hwA⟩ := Scheme.Pullback.exists_preimage_pullback
     z A.point (hpz.trans (hpa i).symm)
   refine ⟨Sigma.ι Y₁ i w, ?_, ?_⟩
-  · show (Sigma.ι Y₁ i ≫ g) w = f.fiberι s x
-    rw [Sigma.ι_desc]
+  · change (Sigma.ι Y₁ i ≫ g) w = f.fiberι s x
+    rw [Sigma.ι_comp_desc]
     exact (congrArg (g₀ i) hwz).trans hgz
-  · show (Sigma.ι Y₁ i ≫ h) w = A.point
-    rw [Sigma.ι_desc]
+  · change (Sigma.ι Y₁ i ≫ h) w = A.point
+    rw [Sigma.ι_comp_desc]
     exact hwA
 
-/-- **Stacks Project, Tag 05KW.** Let `f : X ⟶ S` be of finite presentation, let `F` be a
-quasi-coherent `𝒪_X`-module of finite presentation and let `s ∈ S` be such that `F` is flat over
-`S` at every point of the fibre `X_s`. Then there is an elementary étale neighbourhood
-`(S', s') ⟶ (S, s)` and a commutative square whose upper arrow `g : X' ⟶ X` is étale, with `X'`
-and `S'` affine, with `X_s ⊆ g(X')`, and with `Γ(X', g^*F)` a projective
-`Γ(S', 𝒪_{S'})`-module.
+/-- A form of Tag 05KW whose covering clause is the inclusion `X_s ⊆ g(X')` only. Let
+`f : X ⟶ S` be of finite presentation, let `F` be a quasi-coherent `𝒪_X`-module of finite
+presentation and let `s ∈ S` be such that `F` is flat over `S` at every point of the fibre `X_s`.
+Then there is an elementary étale neighbourhood `(S', s') ⟶ (S, s)` and a commutative square whose
+upper arrow `g : X' ⟶ X` is étale, with `X'` and `S'` affine, with `X_s ⊆ g(X')`, and with
+`Γ(X', g^*F)` a projective `Γ(S', 𝒪_{S'})`-module.
 
-Tag 05ID enters as
-`AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt`. -/
-@[stacks 05KW]
+Tag 05KW asserts more: the image of `X' ⟶ X ×_S S'` contains the fibre `(X ×_S S')_{s'}`. The
+statement with that conclusion is
+`AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections_image_contains_fibre`. -/
 theorem exists_elementaryEtaleNeighborhood_projective_sections_along_fibre
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (s : S)
     (hf : FinitePresentation f)

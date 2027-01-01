@@ -89,7 +89,7 @@ theorem isPullback_liftOver_baseChange {p : X' ⟶ X} {f' : X' ⟶ S'} {f : X �
         Stacks.AmpleProjectiveImmersion.liftOver_fst, Category.assoc, hover]
       exact hbc.w.symm
     · rw [Category.assoc]
-      show i' ≫ projectiveSpaceOverMap n g ≫
+      change i' ≫ projectiveSpaceOverMap n g ≫
         projectiveSpaceOver.toIntegralAtUniverse n S = _
       rw [projectiveSpaceOverMap_snd, hi',
         Stacks.AmpleProjectiveImmersion.liftOver_snd, Category.assoc]
@@ -129,13 +129,13 @@ invertible `𝒪_X`-module very ample relative to `f`, and let `X' = X ×_S S'` 
 @[ega "II 4.4.10" "(iii)"]
 theorem isRelativelyVeryAmple_baseChange [IsAffine S] [IsAffine S'] {p : X' ⟶ X} {f' : X' ⟶ S'}
     {f : X ⟶ S} {g : S' ⟶ S} (hbc : IsPullback p f' f g) [LocallyOfFiniteType f] [QuasiCompact f]
-    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hva : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple f L) :
     @Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S' X' f'
       ((Scheme.Modules.pullback p).obj L)
       (Stacks.RingedSpace.modulePullback_isInvertible_algebraicGeometry
         p.toLRSHom.toShHom L hL) := by
-  let : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+  let : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       ((Scheme.Modules.pullback p).obj L) :=
     Stacks.RingedSpace.modulePullback_isInvertible_algebraicGeometry p.toLRSHom.toShHom L hL
   obtain ⟨m, i', hi', hover', ⟨e'⟩⟩ := hasImmersionTwistOver_baseChange hbc L
@@ -149,7 +149,7 @@ of a very ample `ℒ` along `AlgebraicGeometry.pullback.snd` is very ample relat
 @[ega "II 4.4.10" "(iii)"]
 theorem isRelativelyVeryAmple_baseChange_fst [IsAffine S] [IsAffine S'] (f : X ⟶ S) (g : S' ⟶ S)
     [LocallyOfFiniteType f] [QuasiCompact f] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hva : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple f L) :
     @Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S' (pullback g f) (pullback.fst g f)
       ((Scheme.Modules.pullback (pullback.snd g f)).obj L)

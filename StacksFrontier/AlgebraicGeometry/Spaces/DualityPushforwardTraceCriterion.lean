@@ -37,6 +37,13 @@ bounded below and `L` and `Rf_*L` are pseudo-coherent (Stacks 0GG4).
 * [Stacks Project, Tag 0GG4](https://stacks.math.columbia.edu/tag/0GG4)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -45,37 +52,36 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
-  (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.1)
-  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+  (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
 
 /-- **Stacks 0GG4, the identification of the coherators.** For right adjoints `DQ_X`, `DQ_Y` of
 the inclusions `D_QCoh ⟶ D`, `DQ_Y(Rf_*R𝓗om(L, a(K))) ≅ Rf_*DQ_X(R𝓗om(L, a(K)))` (Stacks 0CR5). -/
 @[stacks 0GG4 "the identification of the coherators by Stacks 0CR5"]
 def coheratorPushforwardSheafHomIso
-    {DQX : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
-    {DQY : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2}
+    {DQX : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property}
+    {DQY : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property}
     (adjX : (QcohDerived B S hS X).ι ⊣ DQX) (adjY : (QcohDerived B S hS Y).ι ⊣ DQY)
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     DQY.obj ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op L.obj)).obj
           ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj)) ≅
       (quasicoherentDerivedPushforward B S hS f
-          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom)).obj
+          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs
+              f.hom)).obj
         (DQX.obj (((smallEtaleDerivedSheafHom B S hS X).obj (op L.obj)).obj
           ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj)) :=
   ((quasicoherentDerivedPushforwardCompCoheratorIso B S hS f
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom)
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom)
     adjX adjY).app _).symm
 
 /-- **Stacks 0GG4, erasing the coherator on the source.** If `R𝓗om(L, a(K))` has
@@ -83,11 +89,11 @@ quasi-coherent cohomology, then `DQ_Y(Rf_*R𝓗om(L, a(K))) ⟶ Rf_*R𝓗om(L, a
 isomorphism. -/
 @[stacks 0GG4 "erasing the coherator on the source of the map of Stacks 0E58"]
 theorem isIso_coherator_counit_pushforward_sheafHom
-    {DQ : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2}
+    {DQ : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property}
     (adjQ : (QcohDerived B S hS Y).ι ⊣ DQ)
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
     (h : QcohDerived B S hS X (((smallEtaleDerivedSheafHom B S hS X).obj (op L.obj)).obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj)) :
     IsIso (adjQ.counit.app ((derivedModulePushforward B S hS f).obj
@@ -95,18 +101,18 @@ theorem isIso_coherator_counit_pushforward_sheafHom
         ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj))) :=
   Stacks.Duality.isIso_counit_app_of_prop adjQ
     (qcohDerived_derivedModulePushforward_obj B S hS f
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom) _ h)
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom) _ h)
 
 /-- **Stacks 0GG4, erasing the coherator on the target.** If `R𝓗om(Rf_*L, K)` has
 quasi-coherent cohomology, then `DQ_Y(R𝓗om(Rf_*L, K)) ⟶ R𝓗om(Rf_*L, K)` is an isomorphism. -/
 @[stacks 0GG4 "erasing the coherator on the target of the map of Stacks 0E58"]
 theorem isIso_coherator_counit_sheafHom_pushforward
-    {DQ : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2}
+    {DQ : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property}
     (adjQ : (QcohDerived B S hS Y).ι ⊣ DQ)
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
     (h : QcohDerived B S hS Y (((smallEtaleDerivedSheafHom B S hS Y).obj
       (op ((derivedModulePushforward B S hS f).obj L.obj))).obj K.obj)) :
     IsIso (adjQ.counit.app (((smallEtaleDerivedSheafHom B S hS Y).obj
@@ -119,9 +125,9 @@ Stacks 0E57 is an isomorphism. -/
 @[stacks 0GG4 "the map of Stacks 0E57 is an isomorphism if both sides have quasi-coherent \
 cohomology"]
 theorem isIso_smallEtalePushforwardTrace_of_qcohDerived
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
     (hA : QcohDerived B S hS X (((smallEtaleDerivedSheafHom B S hS X).obj (op L.obj)).obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj))
     (hB : QcohDerived B S hS Y (((smallEtaleDerivedSheafHom B S hS Y).obj
@@ -138,11 +144,11 @@ theorem isIso_smallEtalePushforwardTrace_of_qcohDerived
 `Rf_*R𝓗om(L, a(K)) ⟶ R𝓗om(Rf_*L, K)` of Stacks 0E57 is an isomorphism. -/
 @[stacks 0GG4 "(1)"]
 theorem isIso_smallEtalePushforwardTrace_of_isPerfect
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hL : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) L.obj)
-    (hfL : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hL : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) L.obj)
+    (hfL : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj L.obj)) :
     IsIso (smallEtalePushforwardTrace hZ f hXqc hXqs hYqs L K) :=
   isIso_smallEtalePushforwardTrace_of_qcohDerived hZ f hXqc hXqs hYqs L K hYqc
@@ -154,12 +160,12 @@ theorem isIso_smallEtalePushforwardTrace_of_isPerfect
 the map `Rf_*R𝓗om(L, a(K)) ⟶ R𝓗om(Rf_*L, K)` of Stacks 0E57 is an isomorphism. -/
 @[stacks 0GG4 "(2)"]
 theorem isIso_smallEtalePushforwardTrace_of_isPseudoCoherent
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
     (hK : DerivedCategoryB.IsBoundedBelow K.obj)
-    (hL : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) L.obj)
-    (hfL : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hL : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) L.obj)
+    (hfL : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj L.obj)) :
     IsIso (smallEtalePushforwardTrace hZ f hXqc hXqs hYqs L K) :=
   isIso_smallEtalePushforwardTrace_of_qcohDerived hZ f hXqc hXqs hYqs L K hYqc

@@ -57,7 +57,7 @@ theorem small_fiberHom_of_hasRepresentableDiagonal
   have hpf : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   obtain ⟨F, -, ⟨e⟩⟩ := (hasRepresentableDiagonal_iff_isAlgebraicSpaceIsomPresheaf B S hS 𝒳).mp
     h U x y
-  let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 _)
+  let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 _)
   let O₁ : Over U := (Over.iteratedSliceBackward U).obj T₀
   let O₀ : Over U := Over.mk (𝟙 U)
   let ι : O₁ ≅ O₀ :=

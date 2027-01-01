@@ -73,26 +73,26 @@ It is one on underlying sheaves of sets by Stacks 04E5, part (1), and
 `CategoryTheory.sheafCompose _ (forget CommRingCat)` reflects isomorphisms. -/
 theorem isIso_commRingCounit_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (A : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}) :
+    (A : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}) :
     IsIso ((commRingImageAdjunction (smallToposMorphismTypeU B S hS i)).counit.app A) := by
   have := (fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS i hi).full
   have := (fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS i hi).faithful
   have ht : IsIso ((smallToposMorphismTypeU B S hS i).adj.counit.app
-      ((sheafCompose (SmallEtale.topology B S hS Z.1) (forget CommRingCat.{u})).obj A)) :=
+      ((sheafCompose (SmallEtale.topology B S hS Z.obj) (forget CommRingCat.{u})).obj A)) :=
     inferInstance
-  have hm : IsIso ((sheafCompose (SmallEtale.topology B S hS Z.1)
+  have hm : IsIso ((sheafCompose (SmallEtale.topology B S hS Z.obj)
       (forget CommRingCat.{u})).map
         ((commRingImageAdjunction (smallToposMorphismTypeU B S hS i)).counit.app A)) :=
     (commRingImageAdjunction_counit_forget (smallToposMorphismTypeU B S hS i) A).symm ▸ ht
   exact isIso_of_reflects_iso
     ((commRingImageAdjunction (smallToposMorphismTypeU B S hS i)).counit.app A)
-    (sheafCompose (SmallEtale.topology B S hS Z.1) (forget CommRingCat.{u}))
+    (sheafCompose (SmallEtale.topology B S hS Z.obj) (forget CommRingCat.{u}))
 
 /-- **`i⁻¹i_*𝒜 ≅ 𝒜` for a closed immersion**, as sheaves of commutative rings on the small étale
 site of `Z`: the counit of `Stacks.Sheaves.ToposPushforward.commRingImageAdjunction`, which is
 invertible by `AlgebraicGeometry.Space.isIso_commRingCounit_of_isClosedImmersion`. -/
 noncomputable def commRingCounitIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (A : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}) :
+    (A : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}) :
     (inverseImageCommRingFunctor (smallToposMorphismTypeU B S hS i)).obj
         ((pushforwardCommRingFunctor (smallToposMorphismTypeU B S hS i)).obj A) ≅ A :=
   have := isIso_commRingCounit_of_isClosedImmersion B S hS i hi A

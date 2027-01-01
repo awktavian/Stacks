@@ -100,7 +100,7 @@ theorem pushforwardCommRingCompNatIso_app (O : Sheaf J CommRingCat.{ww}) :
 
 end Stacks.Sheaves.ToposPushforward
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor inverseImageCommRingFunctor
   commRingImageAdjunction pushforwardCommRingFunctor_isEquivalence)
 open Stacks.SheafOfModules.FlatSquareZero (ringMap)
@@ -111,8 +111,8 @@ namespace Deformation.ToposThickening
 
 section RelativeBase
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, w}} {S' : RingedTopos.{vS', uS', w}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, w}} {S' : RingedSite.{uS', vS', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{w})] [S'.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

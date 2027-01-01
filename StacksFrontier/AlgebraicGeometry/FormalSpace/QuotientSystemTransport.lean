@@ -67,29 +67,29 @@ variable (e : A ≃+* A') (he : Continuous e) (he' : Continuous e.symm)
 def weakIdealComapOfRingEquiv
     (J : { I : Ideal A' // TopologicalRing.IsWeakIdealOfDefinition I }) :
     { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-  ⟨Ideal.comap (e : A →+* A') J.1, J.2.1.preimage he, fun x hx ↦ by
-    simpa using (J.2.2 (e x) hx).map he'⟩
+  ⟨Ideal.comap (e : A →+* A') J.val, J.property.1.preimage he, fun x hx ↦ by
+    simpa using (J.property.2 (e x) hx).map he'⟩
 
 /-- The ideal underlying `weakIdealComapOfRingEquiv e he he' J` is the preimage of `J`
 under `e`. -/
 theorem weakIdealComapOfRingEquiv_coe
     (J : { I : Ideal A' // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    (weakIdealComapOfRingEquiv e he he' J).1 = Ideal.comap (e : A →+* A') J.1 := rfl
+    (weakIdealComapOfRingEquiv e he he' J).val = Ideal.comap (e : A →+* A') J.val := rfl
 
 /-- The isomorphism of quotient stages induced by a bicontinuous ring isomorphism. -/
 def quotientEquivOfRingEquiv
     (J : { I : Ideal A' // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    (A ⧸ (weakIdealComapOfRingEquiv e he he' J).1) ≃+* A' ⧸ J.1 :=
-  Ideal.quotientEquiv _ J.1 e
-    (Ideal.map_comap_of_surjective (e : A →+* A') e.surjective J.1).symm
+    (A ⧸ (weakIdealComapOfRingEquiv e he he' J).val) ≃+* A' ⧸ J.val :=
+  Ideal.quotientEquiv _ J.val e
+    (Ideal.map_comap_of_surjective (e : A →+* A') e.surjective J.val).symm
 
 /-- `quotientEquivOfRingEquiv e he he' J` sends the class of `a` to the class of `e a`. -/
 @[simp]
 theorem quotientEquivOfRingEquiv_mk
     (J : { I : Ideal A' // TopologicalRing.IsWeakIdealOfDefinition I }) (a : A) :
     quotientEquivOfRingEquiv e he he' J
-        (Ideal.Quotient.mk (weakIdealComapOfRingEquiv e he he' J).1 a) =
-      Ideal.Quotient.mk J.1 (e a) := rfl
+        (Ideal.Quotient.mk (weakIdealComapOfRingEquiv e he he' J).val a) =
+      Ideal.Quotient.mk J.val (e a) := rfl
 
 /-- **The quotient system transported along a bicontinuous ring isomorphism.** A quotient
 system over `S` for a topological ring is one for any ring bicontinuously isomorphic to it: the
@@ -97,17 +97,17 @@ weak ideals of definition correspond under preimage, and the quotient stages are
 rings, so their spectra are isomorphic schemes carrying the same structure morphism to `S`. -/
 def quotientSystemOfRingEquiv (D : QuotientSystem B S hS A) : QuotientSystem B S hS A' where
   inSite J := by
-    have hiso : Spec (.of (A' ⧸ J.1)) ≅
-        Spec (.of (A ⧸ (weakIdealComapOfRingEquiv e he he' J).1)) :=
+    have hiso : Spec (.of (A' ⧸ J.val)) ≅
+        Spec (.of (A ⧸ (weakIdealComapOfRingEquiv e he he' J).val)) :=
       Scheme.Spec.mapIso (quotientEquivOfRingEquiv e he he' J).toCommRingCatIso.op
-    have hsize : (Spec (.of (A ⧸ (weakIdealComapOfRingEquiv e he he' J).1))).size < B.cutoff :=
+    have hsize : (Spec (.of (A ⧸ (weakIdealComapOfRingEquiv e he he' J).val))).size < B.cutoff :=
       D.inSite _
     rwa [← Scheme.size_congr hiso] at hsize
   overS J := Spec.map (CommRingCat.ofHom (quotientEquivOfRingEquiv e he he' J).toRingHom) ≫
     D.overS (weakIdealComapOfRingEquiv e he he' J)
   compatible J L h := by
-    have hc : (weakIdealComapOfRingEquiv e he he' J).1 ≤
-      (weakIdealComapOfRingEquiv e he he' L).1 := Ideal.comap_mono h
+    have hc : (weakIdealComapOfRingEquiv e he he' J).val ≤
+      (weakIdealComapOfRingEquiv e he he' L).val := Ideal.comap_mono h
     have hring : (Ideal.Quotient.factor h).comp
           (quotientEquivOfRingEquiv e he he' J).toRingHom =
         (quotientEquivOfRingEquiv e he he' L).toRingHom.comp (Ideal.Quotient.factor hc) := by
@@ -161,16 +161,16 @@ def continuousHomOfRingEquiv (D : QuotientSystem B S hS A) :
   toRingHom := (e : A →+* A')
   continuous := he
   overS J K h := by
-    have hring : Ideal.quotientMap K.1 (e : A →+* A') h =
+    have hring : Ideal.quotientMap K.val (e : A →+* A') h =
         (quotientEquivOfRingEquiv e he he' K).toRingHom.comp (Ideal.Quotient.factor h) := by
       refine RingHom.ext fun x ↦ ?_
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
       rfl
-    have hcr : CommRingCat.ofHom (Ideal.quotientMap K.1 (e : A →+* A') h) =
+    have hcr : CommRingCat.ofHom (Ideal.quotientMap K.val (e : A →+* A') h) =
         CommRingCat.ofHom (Ideal.Quotient.factor h) ≫
           CommRingCat.ofHom (quotientEquivOfRingEquiv e he he' K).toRingHom :=
       CommRingCat.hom_ext hring
-    have h2 : Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 (e : A →+* A') h)) =
+    have h2 : Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val (e : A →+* A') h)) =
         Spec.map (CommRingCat.ofHom (quotientEquivOfRingEquiv e he he' K).toRingHom) ≫
           Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) :=
       (congrArg (fun f ↦ Spec.map f) hcr).trans (Spec.map_comp _ _)
@@ -188,22 +188,22 @@ def continuousHomOfRingEquivSymm (D : QuotientSystem B S hS A) :
   toRingHom := (e.symm : A' →+* A)
   continuous := he'
   overS J K h := by
-    have hle : (weakIdealComapOfRingEquiv e he he' J).1 ≤ K.1 := by
+    have hle : (weakIdealComapOfRingEquiv e he he' J).val ≤ K.val := by
       intro a ha
-      have : e.symm (e a) ∈ K.1 := h ha
+      have : e.symm (e a) ∈ K.val := h ha
       simpa using this
-    have hring : (Ideal.quotientMap K.1 (e.symm : A' →+* A) h).comp
+    have hring : (Ideal.quotientMap K.val (e.symm : A' →+* A) h).comp
           (quotientEquivOfRingEquiv e he he' J).toRingHom =
         Ideal.Quotient.factor hle := by
       refine RingHom.ext fun x ↦ ?_
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-      change Ideal.Quotient.mk K.1 (e.symm (e a)) = Ideal.Quotient.mk K.1 a
+      change Ideal.Quotient.mk K.val (e.symm (e a)) = Ideal.Quotient.mk K.val a
       rw [e.symm_apply_apply]
     have hcr : CommRingCat.ofHom (quotientEquivOfRingEquiv e he he' J).toRingHom ≫
-          CommRingCat.ofHom (Ideal.quotientMap K.1 (e.symm : A' →+* A) h) =
+          CommRingCat.ofHom (Ideal.quotientMap K.val (e.symm : A' →+* A) h) =
         CommRingCat.ofHom (Ideal.Quotient.factor hle) :=
       CommRingCat.hom_ext hring
-    have h2 : Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 (e.symm : A' →+* A) h)) ≫
+    have h2 : Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val (e.symm : A' →+* A) h)) ≫
           Spec.map (CommRingCat.ofHom (quotientEquivOfRingEquiv e he he' J).toRingHom) =
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hle)) :=
       (Spec.map_comp _ _).symm.trans (congrArg (fun f ↦ Spec.map f) hcr)

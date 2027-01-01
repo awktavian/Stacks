@@ -48,14 +48,14 @@ public instance genericPointResidueSpectrum_isNormal (X : Scheme.{u}) :
   intro y
   unfold genericPointResidueSpectrum at y ⊢
   obtain ⟨⟨η, z⟩, rfl⟩ := (sigmaMk
-    (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1)))).surjective y
+    (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val)))).surjective y
   rw [sigmaMk_mk]
   let e := (asIso ((Sigma.ι (fun η : genericPoints X ↦
-    Spec (.of (X.residueField η.1))) η).stalkMap z)).commRingCatIsoToRingEquiv
-  let e' := (Spec.stalkIso (.of (X.residueField η.1)) z).commRingCatIsoToRingEquiv
-  have : IsDomain ((Spec (.of (X.residueField η.1))).presheaf.stalk z) :=
+    Spec (.of (X.residueField η.val))) η).stalkMap z)).commRingCatIsoToRingEquiv
+  let e' := (Spec.stalkIso (.of (X.residueField η.val)) z).commRingCatIsoToRingEquiv
+  have : IsDomain ((Spec (.of (X.residueField η.val))).presheaf.stalk z) :=
     Function.Injective.isDomain e' e'.injective
-  have : IsIntegrallyClosed ((Spec (.of (X.residueField η.1))).presheaf.stalk z) :=
+  have : IsIntegrallyClosed ((Spec (.of (X.residueField η.val))).presheaf.stalk z) :=
     IsIntegrallyClosed.of_equiv e'.symm
   have : IsDomain _ := Function.Injective.isDomain e e.injective
   exact ⟨this, IsIntegrallyClosed.of_equiv e.symm⟩

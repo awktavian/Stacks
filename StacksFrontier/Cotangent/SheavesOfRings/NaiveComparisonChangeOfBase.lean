@@ -97,7 +97,10 @@ theorem towerFunctorialitySquare_resolution_zero_comp_resolutionZeroIsoFreeAlgeb
             (standardResolutionComonad J A : Under A ⥤ Under A).map u ≫
               (standardResolutionComonadSquareHom.{u, v, w} J g).app Z := by
         intro X Z u
-        simp [Functor.iterateCompHomObj, Functor.iterateCompHom, Functor.iterate]
+        simp only [Functor.iterate, Functor.comp_obj, Functor.id_obj, Functor.iterateCompHomObj,
+          Functor.comp_map, Functor.id_map, Functor.iterateCompHom, Nat.reduceAdd,
+          NatTrans.comp_app, Functor.whiskerLeft_app]
+        erw [Functor.whiskerRight_app, NatTrans.id_app, Functor.map_id, Category.id_comp]
       have hU : (resolutionZeroIsoFreeAlgebraUnder.{u, v, w} J (g ≫ h)).inv ≫
           squareResolutionTermMap.{u, v, w} J g (𝟙 D) (by simp) 0 ≫
             (squareAlgebras J g).map (resolutionZeroIsoFreeAlgebraUnder.{u, v, w} J h).hom =
@@ -226,7 +229,7 @@ theorem naiveCotangentConormalMapOfBase_conormalClass (X : C₁ᵒᵖ)
             (Stacks.Sites.Conormal.hom_of_square
               (Stacks.SheafOfModules.freeAlgebraMapOfSquare_comp_canonicalPresentation K A₀ A₀'
                 B₀ B₀ a a' f (𝟙 B₀) (Stacks.SheafOfModules.comp_id_eq_comp_of_fac K A₀ B₀ a A₀'
-                  a' f hf))) X x.2⟩ :=
+                  a' f hf))) X x.property⟩ :=
   Stacks.Sites.Conormal.conormalSheafMapOfSquare_conormalClass.{v₁, u₁, w₁, z₁} K A₀ A₀' _ _ B₀
     B₀ _ _ _ _ _ _ _ X x
 
@@ -316,6 +319,8 @@ theorem naiveCotangentComplexXZeroIso_inv_comp_isoCanonical :
       (naiveTensorIso.{u, v, w} J f).hom ≫
         eqToHom (Stacks.SheafOfModules.naiveCotangentComplex_X_zero.{v, u, max u v w, u}
           J A' B' f).symm := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [naiveCotangentComplexIsoCanonical, HomologicalComplex.doubleIsoOfIso_hom,
     HomologicalComplex.doubleMap_f₁, naiveCotangentComplexXZeroIso]
   exact (Iso.inv_hom_id_assoc (HomologicalComplex.doubleXIso₁ (naiveSequence.{u, v, w} J f).f

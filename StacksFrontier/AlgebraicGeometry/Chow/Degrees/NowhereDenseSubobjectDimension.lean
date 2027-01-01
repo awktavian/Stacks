@@ -134,8 +134,8 @@ theorem relativeDimension_le_of_mem_supp_isNowhereDenseCoherentSubobject (C : Ch
   rw [schemeDeltaDimension_eq_iSup] at hdim
   have hWle : relativeDimension C.dimensionFunction (ι ≫ f) hW.1.genericPoint ≤ k + 1 := by
     have hle := WithBotTop.coe_le_coe.mp ((le_iSup
-      (fun V : irreducibleComponents Y => (deltaDimension C (ι ≫ f) ⟨(V : Set Y), V.2.1,
-        isClosed_of_mem_irreducibleComponents (V : Set Y) V.2⟩ : EInt))
+      (fun V : irreducibleComponents Y => (deltaDimension C (ι ≫ f) ⟨(V : Set Y), V.property.1,
+        isClosed_of_mem_irreducibleComponents (V : Set Y) V.property⟩ : EInt))
       (⟨W, hW⟩ : irreducibleComponents Y)).trans hdim)
     rwa [deltaDimension_eq_of_isGenericPoint C (ι ≫ f) _ _ hgen] at hle
   have hlt := d.strictAnti_specializes (hgen.specializes hyW) hne

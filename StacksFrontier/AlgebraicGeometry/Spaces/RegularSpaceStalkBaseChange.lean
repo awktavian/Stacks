@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeNormalization
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Regularity of an algebraic space under base change along a flat preimmersion

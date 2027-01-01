@@ -52,14 +52,12 @@ quasi-separatedness, which separatedness implies.
 * [Stacks Project, Tag 071N](https://stacks.math.columbia.edu/tag/071N)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 

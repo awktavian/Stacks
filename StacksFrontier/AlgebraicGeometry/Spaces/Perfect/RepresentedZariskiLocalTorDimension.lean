@@ -11,6 +11,13 @@ at the points of the scheme in the image of the slice, and part (2) of Stacks 0D
 part (1) by covering arguments.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
@@ -18,9 +25,6 @@ attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 open CategoryTheory CategoryTheory.Limits Opposite StacksDraft.TorAmplitude
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -167,7 +171,7 @@ theorem locallyHasFiniteTorDimension_derivedScalarRestriction_iff_representedZar
     refine ⟨(chartOpens B S hS W).obj O, chartOpensι W O,
       Sieve.le_generate R _ _ ⟨i, fun v => ?_⟩, ⟨⟨z, hi⟩, rfl⟩⟩
     have hv := congrArg (fun φ => φ.base v) (representedChartSchemeMap_chartOpens (T := T) W O)
-    exact (congrArg (· ∈ U i) hv).mpr v.2
+    exact (congrArg (· ∈ U i) hv).mpr v.property
   · obtain ⟨R, hR, hfin⟩ := h (idEtaleChart B S hS T)
     have hcov := (SmallEtale.mem_topology_iff_exists_mem_range B S hS (yoneda.obj T) _).1 hR
     have key : ∀ y : representedSchemeRepresentedZariskiRingedToposHom B S hS T,

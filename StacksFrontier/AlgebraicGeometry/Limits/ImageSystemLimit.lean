@@ -64,7 +64,7 @@ extension of the chart of the original ideal sheaf. -/
 private lemma map_ideal_le_ideal_comap (p : Y ⟶ Z) [IsAffineHom p] (J : Z.IdealSheafData)
     (U : Z.affineOpens) :
     Ideal.map (p.app (U : Z.Opens)).hom (J.ideal U) ≤
-      (J.comap p).ideal ⟨p ⁻¹ᵁ (U : Z.Opens), U.2.preimage p⟩ := by
+      (J.comap p).ideal ⟨p ⁻¹ᵁ (U : Z.Opens), U.property.preimage p⟩ := by
   refine Ideal.map_le_iff_le_comap.mpr ?_
   have h := Scheme.IdealSheafData.ideal_mono (Scheme.IdealSheafData.le_map_comap J p) U
   rwa [Scheme.IdealSheafData.ideal_map_of_isAffineHom] at h
@@ -114,12 +114,12 @@ private lemma exists_appLE_eq (hc : IsLimit c) (k₀ : K) (V : (N.obj k₀).affi
         (c.π.app k₀ ⁻¹ᵁ (V : (N.obj k₀).Opens))
         (preimage_π_app_eq c k₀ (V : (N.obj k₀).Opens) b).le).hom y = x := by
   classical
-  have hEaff (b : Over k₀) : IsAffine ((EventualLimit.preimageDiagram N k₀ V.1).obj b) :=
-    EventualLimit.isAffine_preimageDiagram_obj N k₀ V.2 b
+  have hEaff (b : Over k₀) : IsAffine ((EventualLimit.preimageDiagram N k₀ V.val).obj b) :=
+    EventualLimit.isAffine_preimageDiagram_obj N k₀ V.property b
   have hEaff' (b : (Over k₀)ᵒᵖ) :
-      IsAffine (((EventualLimit.preimageDiagram N k₀ V.1).op.obj b).unop) := hEaff b.unop
-  have hΓ : IsColimit (Scheme.Γ.mapCocone (EventualLimit.preimageCone N c k₀ V.1).op) :=
-    isColimitOfPreserves Scheme.Γ (EventualLimit.isLimitPreimageCone N c hc k₀ V.1).op
+      IsAffine (((EventualLimit.preimageDiagram N k₀ V.val).op.obj b).unop) := hEaff b.unop
+  have hΓ : IsColimit (Scheme.Γ.mapCocone (EventualLimit.preimageCone N c k₀ V.val).op) :=
+    isColimitOfPreserves Scheme.Γ (EventualLimit.isLimitPreimageCone N c hc k₀ V.val).op
   obtain ⟨b, y, hy⟩ := exists_eq_ι_app_of_isColimit _ hΓ
     ((c.π.app k₀ ⁻¹ᵁ (V : (N.obj k₀).Opens)).topIso.inv.hom x)
   have hy' : ((N.map b.unop.hom ⁻¹ᵁ (V : (N.obj k₀).Opens)).topIso.hom ≫
@@ -148,19 +148,19 @@ lemma le_iSup_comap_map_of_isLimit (hc : IsLimit c) (I : c.pt.IdealSheafData) :
   obtain ⟨k₀⟩ : Nonempty K := IsCofiltered.nonempty
   refine Scheme.IdealSheafData.le_of_iSup_eq_top
     (fun V : (N.obj k₀).affineOpens => ⟨c.π.app k₀ ⁻¹ᵁ (V : (N.obj k₀).Opens),
-      EventualLimit.isAffineOpen_preimage_π_app N c hc k₀ V.2⟩)
+      EventualLimit.isAffineOpen_preimage_π_app N c hc k₀ V.property⟩)
     (Scheme.Hom.iSup_preimage_eq_top _ (iSup_affineOpens_eq_top _)) (fun V x hx => ?_)
   obtain ⟨b, y, hy⟩ := exists_appLE_eq N c hc k₀ V x
   have hLaff : IsAffineOpen (c.π.app k₀ ⁻¹ᵁ (V : (N.obj k₀).Opens)) :=
-    EventualLimit.isAffineOpen_preimage_π_app N c hc k₀ V.2
+    EventualLimit.isAffineOpen_preimage_π_app N c hc k₀ V.property
   have hy' : y ∈ (I.map (c.π.app b.left)).ideal
-      ⟨N.map b.hom ⁻¹ᵁ (V : (N.obj k₀).Opens), V.2.preimage _⟩ := by
-    rw [ideal_map_appLE (c.π.app b.left) I _ (V.2.preimage _) _
+      ⟨N.map b.hom ⁻¹ᵁ (V : (N.obj k₀).Opens), V.property.preimage _⟩ := by
+    rw [ideal_map_appLE (c.π.app b.left) I _ (V.property.preimage _) _
       (preimage_π_app_eq c k₀ (V : (N.obj k₀).Opens) b) hLaff]
     rw [Ideal.mem_comap, hy]
     exact hx
   have hstep := map_appLE_ideal_le_ideal_comap (c.π.app b.left) (I.map (c.π.app b.left))
-    _ (V.2.preimage (N.map b.hom)) _
+    _ (V.property.preimage (N.map b.hom)) _
     (preimage_π_app_eq c k₀ (V : (N.obj k₀).Opens) b) hLaff
   have hsup := Scheme.IdealSheafData.ideal_mono
     (le_iSup (fun k : K => (I.map (c.π.app k)).comap (c.π.app k)) b.left)

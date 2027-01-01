@@ -95,10 +95,10 @@ private theorem isIso_third_of_id_first_second
   have h00 : (0 : ℤ) + 0 = 0 := by omega
   have hdneg {p q : A.Obj} {n : ℤ} (g : A.Hom p q n) : A.d (-g) = -A.d g := by
     rw [show -g = (-1 : R) • g by rw [neg_one_smul], A.d_smul, neg_one_smul]
-  have hsub_closed (a b : A.Cocycle (S.cone f) (S.cone f)) : A.d (a.1 - b.1) = 0 := by
-    rw [sub_eq_add_neg, A.d_add, hdneg, a.2, b.2]
+  have hsub_closed (a b : A.Cocycle (S.cone f) (S.cone f)) : A.d (a.val - b.val) = 0 := by
+    rw [sub_eq_add_neg, A.d_add, hdneg, a.property, b.property]
     simp
-  let e : A.Cocycle (S.cone f) (S.cone f) := ⟨c.1 - ι.1, hsub_closed c ι⟩
+  let e : A.Cocycle (S.cone f) (S.cone f) := ⟨c.val - ι.val, hsub_closed c ι⟩
   have h : (CategoryTheory.shiftFunctor A.K (1 : ℤ)).obj xK = zK := by
     change (CategoryTheory.shiftFunctor A.K (1 : ℤ)).obj xK =
       ((S.shift.shiftFunctor 1).onK).obj xK
@@ -124,53 +124,53 @@ private theorem isIso_third_of_id_first_second
     rw [hc, ← hcomm]
   have hright₀ : A.Homotopic (A.compCocycle E.b c) E.b :=
     Quotient.exact (show qC ≫ qB = qB from hrightK)
-  have hzero {p q : A.Obj} (u v w : A.Cocycle p q) (hw : w.1 = u.1 - v.1)
+  have hzero {p q : A.Obj} (u v w : A.Cocycle p q) (hw : w.val = u.val - v.val)
       (huv : A.Homotopic u v) : A.Homotopic w ⟨0, A.d_zero⟩ := by
     obtain ⟨g, hg⟩ := huv
     refine ⟨g, ?_⟩
-    change w.1 - 0 = A.d' (show (-1 : ℤ) + 1 = 0 by omega) g
+    change w.val - 0 = A.d' (show (-1 : ℤ) + 1 = 0 by omega) g
     rwa [hw, sub_zero]
   have hleft : A.Homotopic (A.compCocycle e E.a) ⟨0, A.d_zero⟩ :=
     hzero (A.compCocycle c E.a) E.a _
       (by
-        change A.comp h00 e.1 E.a.1 = A.comp h00 c.1 E.a.1 - E.a.1
-        rw [show e.1 = c.1 - ι.1 by rfl, A.comp_sub_left h00, A.id_comp]) hleft₀
+        change A.comp h00 e.val E.a.val = A.comp h00 c.val E.a.val - E.a.val
+        rw [show e.val = c.val - ι.val by rfl, A.comp_sub_left h00, A.id_comp]) hleft₀
   have hright : A.Homotopic (A.compCocycle E.b e) ⟨0, A.d_zero⟩ :=
     hzero (A.compCocycle E.b c) E.b _
       (by
-        change A.comp h00 E.b.1 e.1 = A.comp h00 E.b.1 c.1 - E.b.1
-        rw [show e.1 = c.1 - ι.1 by rfl, A.comp_sub_right h00, A.comp_id]) hright₀
+        change A.comp h00 E.b.val e.val = A.comp h00 E.b.val c.val - E.b.val
+        rw [show e.val = c.val - ι.val by rfl, A.comp_sub_right h00, A.comp_id]) hright₀
   have hnil : A.Homotopic (A.compCocycle e e) ⟨0, A.d_zero⟩ :=
     comp_homotopic_zero_of_gradedSplitShortExact E e e hright hleft
   let r : A.Cocycle (S.cone f) (S.cone f) :=
-    ⟨ι.1 - (A.compCocycle e e).1, hsub_closed ι (A.compCocycle e e)⟩
+    ⟨ι.val - (A.compCocycle e e).val, hsub_closed ι (A.compCocycle e e)⟩
   have hnil' : A.Homotopic r ι := by
     obtain ⟨g, hg⟩ := hnil
     refine ⟨-g, ?_⟩
-    change (ι.1 - (A.compCocycle e e).1) - ι.1 =
+    change (ι.val - (A.compCocycle e e).val) - ι.val =
       A.d' (show (-1 : ℤ) + 1 = 0 by omega) (-g)
     simp only [DGCategory.d', hdneg] at hg ⊢
     rw [← hg]
     simp
-  let d : A.Cocycle (S.cone f) (S.cone f) := ⟨ι.1 - e.1, hsub_closed ι e⟩
-  have hee : A.comp h00 e.1 e.1 = A.comp h00 c.1 c.1 - c.1 - c.1 + ι.1 := by
-    change A.comp h00 (c.1 - ι.1) (c.1 - ι.1) = _
+  let d : A.Cocycle (S.cone f) (S.cone f) := ⟨ι.val - e.val, hsub_closed ι e⟩
+  have hee : A.comp h00 e.val e.val = A.comp h00 c.val c.val - c.val - c.val + ι.val := by
+    change A.comp h00 (c.val - ι.val) (c.val - ι.val) = _
     rw [A.comp_sub_left h00, A.comp_sub_right h00, A.comp_sub_right h00,
       A.comp_id, A.id_comp, A.id_comp]
     abel
-  have hcalc₁ : A.comp h00 d.1 c.1 = ι.1 - A.comp h00 e.1 e.1 := by
-    change A.comp h00 (ι.1 - e.1) c.1 = _
-    rw [A.comp_sub_left h00, A.id_comp, show e.1 = c.1 - ι.1 by rfl,
+  have hcalc₁ : A.comp h00 d.val c.val = ι.val - A.comp h00 e.val e.val := by
+    change A.comp h00 (ι.val - e.val) c.val = _
+    rw [A.comp_sub_left h00, A.id_comp, show e.val = c.val - ι.val by rfl,
       A.comp_sub_left h00, A.id_comp, hee]
     abel
-  have hcalc₂ : A.comp h00 c.1 d.1 = ι.1 - A.comp h00 e.1 e.1 := by
-    change A.comp h00 c.1 (ι.1 - e.1) = _
-    rw [A.comp_sub_right h00, A.comp_id, show e.1 = c.1 - ι.1 by rfl,
+  have hcalc₂ : A.comp h00 c.val d.val = ι.val - A.comp h00 e.val e.val := by
+    change A.comp h00 c.val (ι.val - e.val) = _
+    rw [A.comp_sub_right h00, A.comp_id, show e.val = c.val - ι.val by rfl,
       A.comp_sub_right h00, A.comp_id, hee]
     abel
   let qd : cK ⟶ cK := Quotient.mk _ d
   have hinvK (a b : A.Cocycle (S.cone f) (S.cone f))
-      (hab : A.comp h00 a.1 b.1 = ι.1 - A.comp h00 e.1 e.1) :
+      (hab : A.comp h00 a.val b.val = ι.val - A.comp h00 e.val e.val) :
       Quotient.mk (A.homotopySetoid (S.cone f) (S.cone f)) b ≫
         Quotient.mk (A.homotopySetoid (S.cone f) (S.cone f)) a = 𝟙 cK := by
     change A.compK (Quotient.mk _ a) (Quotient.mk _ b) =

@@ -47,6 +47,9 @@ relative to `T`, `Stacks.AmpleExternalTensor.isRelativelyAmple_tensorModules_of_
 * [Stacks Project, Tag 0D34](https://stacks.math.columbia.edu/tag/0D34)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -75,11 +78,11 @@ abbrev graphAmbientSnd : graphAmbient B S hS z x hZ hX hQ ⟶ (⟨X, hX⟩ : Alg
 /-- **The module `ℳ = pr₁^* 𝒩 ⊗ pr₂^* ℒ` of Stacks 0DPR** on the ambient space `Z ×_Q X` of the
 graph construction, for an `𝒪_Z`-module `𝒩` and an `𝒪_X`-module `ℒ`. -/
 def graphAmbientTensor (N : Modules.{u, u} B S hS Z hZ) (L : Modules.{u, u} B S hS X hX) :
-    Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).1
-      (graphAmbient B S hS z x hZ hX hQ).2 :=
+    Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).obj
+      (graphAmbient B S hS z x hZ hX hQ).property :=
   ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (graphAmbient B S hS z x hZ hX hQ).1
-        (graphAmbient B S hS z x hZ hX hQ).2).O).obj
+      (smallEtaleRingedSite B S hS (graphAmbient B S hS z x hZ hX hQ).obj
+        (graphAmbient B S hS z x hZ hX hQ).property).O).obj
     ((modulePullback B S hS (graphAmbientFst z x hZ hX hQ)).obj N)).obj
     ((modulePullback B S hS (graphAmbientSnd z x hZ hX hQ)).obj L)
 
@@ -96,23 +99,24 @@ modules are invertible (Stacks 0B8P), and so is a tensor product of invertible m
 (Stacks 01CT). -/
 instance isInvertible_graphAmbientTensor :
     Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).1)
+      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (graphAmbient B S hS z x hZ hX hQ).1 (graphAmbient B S hS z x hZ hX hQ).2).O)).property
+        (graphAmbient B S hS z x hZ hX hQ).obj
+            (graphAmbient B S hS z x hZ hX hQ).property).O)).property
       (graphAmbientTensor z x hZ hX hQ N L) := by
   have h₁ : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).1)
-      (structureRingPresheaf_isSheaf B S hS _ (graphAmbient B S hS z x hZ hX hQ).2)
+      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).obj)
+      (structureRingPresheaf_isSheaf B S hS _ (graphAmbient B S hS z x hZ hX hQ).property)
       ((modulePullback B S hS (graphAmbientFst z x hZ hX hQ)).obj N) :=
     stacksIsInvertible_modulePullback_obj B S hS (graphAmbientFst z x hZ hX hQ) N
   have h₂ : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).1)
-      (structureRingPresheaf_isSheaf B S hS _ (graphAmbient B S hS z x hZ hX hQ).2)
+      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).obj)
+      (structureRingPresheaf_isSheaf B S hS _ (graphAmbient B S hS z x hZ hX hQ).property)
       ((modulePullback B S hS (graphAmbientSnd z x hZ hX hQ)).obj L) :=
     stacksIsInvertible_modulePullback_obj B S hS (graphAmbientSnd z x hZ hX hQ) L
   exact Stacks.SheafOfModules.isInvertible_tensorSheaf.{u, u + 1, u}
-    (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).1)
-    (structureRingPresheaf_isSheaf B S hS _ (graphAmbient B S hS z x hZ hX hQ).2) _ _
+    (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).obj)
+    (structureRingPresheaf_isSheaf B S hS _ (graphAmbient B S hS z x hZ hX hQ).property) _ _
 
 include hNi hLi in
 /-- The reading of `pr₁^* 𝒩 ⊗ pr₂^* ℒ` on a scheme `U` over `Z ×_Q X`, along `p`, is the tensor
@@ -120,7 +124,7 @@ product of the readings of `𝒩` along `p ≫ pr₁` and of `ℒ` along `p ≫ 
 commutes with tensor products (Stacks 03EL), and so does the reading on the scheme `U` of
 quasi-coherent modules. -/
 def baseChangeModuleGraphAmbientTensorIso (U : BigFppfOver B S hS)
-    (p : yoneda.obj U ⟶ (graphAmbient B S hS z x hZ hX hQ).1) :
+    (p : yoneda.obj U ⟶ (graphAmbient B S hS z x hZ hX hQ).obj) :
     baseChangeModule B S hS (graphAmbientTensor z x hZ hX hQ N L) U p ≅
       Stacks.RelativeVeryAmple.tensorModules _
         (baseChangeModule B S hS (X := ⟨Z, hZ⟩) N U (p ≫ pullback.fst z x))

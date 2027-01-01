@@ -129,17 +129,20 @@ of the system at a subset, and they have to be composable with endomorphisms of 
   map_comp {S T V} g g' := by
     rw [hσadd, koszulExp_add (leOfHom g) (leOfHom g')]
 
+omit [Preadditive 𝒜] [HasFiniteProducts 𝒜] in
 /-- The constant Koszul system takes the value `Y` at every subset. -/
 @[simp]
 theorem constSystem_obj (n : ℕ) (S : Finset (Fin r)) :
     (constSystem σ hσ0 hσadd n).obj S = Y :=
   rfl
 
+omit [Preadditive 𝒜] [HasFiniteProducts 𝒜] in
 /-- The transition map of the constant Koszul system along `S ⊆ T` is `σ (koszulExp n S T)`. -/
 theorem constSystem_map (n : ℕ) {S T : Finset (Fin r)} (g : S ⟶ T) :
     (constSystem σ hσ0 hσadd n).map g = σ (koszulExp n S T) :=
   rfl
 
+omit [Preadditive 𝒜] [HasFiniteProducts 𝒜] in
 /-- A transition map of the constant Koszul system across a single new index `k` is the monomial
 concentrated at `k`. -/
 theorem constSystem_map_single (n : ℕ) {S T : Finset (Fin r)} (h : S ⊆ T) {k : Fin r}
@@ -154,9 +157,10 @@ def constSmulNat (n : ℕ) (e : Fin r → ℕ) :
     constSystem σ hσ0 hσadd n ⟶ constSystem σ hσ0 hσadd n where
   app _ := σ e
   naturality {S T} _ := by
-    show σ (koszulExp n S T) ≫ σ e = σ e ≫ σ (koszulExp n S T)
+    change σ (koszulExp n S T) ≫ σ e = σ e ≫ σ (koszulExp n S T)
     rw [hσadd, hσadd, add_comm]
 
+omit [Preadditive 𝒜] [HasFiniteProducts 𝒜] in
 /-- The component of `constSmulNat` at every subset is `σ e`. -/
 @[simp]
 theorem constSmulNat_app (n : ℕ) (e : Fin r → ℕ) (S : Finset (Fin r)) :
@@ -169,12 +173,13 @@ def constSmulTerm (n : ℕ) (e : Fin r → ℕ) (p : ℤ) :
     term (constSystem σ hσ0 hσadd n) p ⟶ term (constSystem σ hσ0 hσadd n) p :=
   mapX (constSmulNat σ hσ0 hσadd n e) p
 
+omit [Preadditive 𝒜] in
 /-- Each component of `constSmulTerm` is the projection followed by `σ e`. -/
 @[simp]
 theorem constSmulTerm_comp_pi (n : ℕ) (e : Fin r → ℕ) (p : ℤ) (A : Idx r p) :
     constSmulTerm σ hσ0 hσadd n e p ≫
-        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) A =
-      Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) A ≫ σ e :=
+        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) A =
+      Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) A ≫ σ e :=
   mapX_comp_pi (constSmulNat σ hσ0 hσadd n e) A
 
 /-- **Multiplication by the monomial `σ e`, as an endomorphism of the Koszul complex.** -/
@@ -204,33 +209,33 @@ the sign with which `j` enters `A ∪ {j}`, and is zero when `j` already lies in
 def constHtpy {p q : ℤ} (hqp : q + 1 = p) :
     term (constSystem σ hσ0 hσadd n) p ⟶ term (constSystem σ hσ0 hσadd n) q :=
   Pi.lift fun A : Idx r q =>
-    if hA : j ∈ A.1 then 0
-    else Cech.cechSign A.1 j •
-      Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) (idxInsert j A hA hqp)
+    if hA : j ∈ A.val then 0
+    else Cech.cechSign A.val j •
+      Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) (idxInsert j A hA hqp)
 
 /-- The component of the homotopy at a subset containing `j` vanishes. -/
-theorem constHtpy_comp_pi_of_mem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∈ A.1) :
+theorem constHtpy_comp_pi_of_mem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∈ A.val) :
     constHtpy σ hσ0 hσadd j n hqp ≫
-        Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.1) A = 0 := by
-  rw [constHtpy, Pi.lift_π, dite_eq_left hA]
+        Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.val) A = 0 := by
+  rw [constHtpy, Pi.lift_comp_π, dite_eq_left hA]
 
 /-- The component of the homotopy at a subset not containing `j`. -/
-theorem constHtpy_comp_pi_of_notMem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.1) :
+theorem constHtpy_comp_pi_of_notMem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.val) :
     constHtpy σ hσ0 hσadd j n hqp ≫
-        Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.1) A =
-      Cech.cechSign A.1 j •
-        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1)
+        Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.val) A =
+      Cech.cechSign A.val j •
+        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val)
           (idxInsert j A hA hqp) := by
-  rw [constHtpy, Pi.lift_π, dite_eq_right hA]
+  rw [constHtpy, Pi.lift_comp_π, dite_eq_right hA]
 
 /-- The component of the homotopy at a subset not containing `j`, read on a factor whose index
 is only propositionally `A ∪ {j}`. -/
-theorem constHtpy_comp_pi_of_eq {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.1)
-    (B : Idx r p) (hBA : B.1 = insert j A.1) :
+theorem constHtpy_comp_pi_of_eq {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.val)
+    (B : Idx r p) (hBA : B.val = insert j A.val) :
     constHtpy σ hσ0 hσadd j n hqp ≫
-        Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.1) A =
-      Cech.cechSign A.1 j •
-        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) B := by
+        Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.val) A =
+      Cech.cechSign A.val j •
+        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) B := by
   rw [constHtpy_comp_pi_of_notMem σ hσ0 hσadd j n hqp A hA]
   congr 2
   exact Subtype.ext hBA.symm
@@ -238,13 +243,13 @@ theorem constHtpy_comp_pi_of_eq {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA 
 /-- The homotopy followed by the differential, read on the factor indexed by `B`. -/
 private theorem constHtpy_comp_dAux_comp_pi {p q : ℤ} (hqp : q + 1 = p) (B : Idx r p) :
     constHtpy σ hσ0 hσadd j n hqp ≫ dAux (constSystem σ hσ0 hσadd n) hqp ≫
-        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) B =
-      ∑ k ∈ B.1.attach, Cech.cechSign B.1 k.1 •
+        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) B =
+      ∑ k ∈ B.val.attach, Cech.cechSign B.val k.val •
         ((constHtpy σ hσ0 hσadd j n hqp ≫
-            Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.1)
+            Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.val)
               (idxErase B k hqp)) ≫
           (constSystem σ hσ0 hσadd n).map
-            (homOfLE (Finset.erase_subset (k : Fin r) B.1))) := by
+            (homOfLE (Finset.erase_subset (k : Fin r) B.val))) := by
   rw [dAux_comp_pi (constSystem σ hσ0 hσadd n) hqp B, Preadditive.comp_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Preadditive.comp_zsmul, ← Category.assoc]
@@ -252,35 +257,35 @@ private theorem constHtpy_comp_dAux_comp_pi {p q : ℤ} (hqp : q + 1 = p) (B : I
 /-- The homotopy followed by the differential, read on the factor indexed by a subset `B`
 containing `j`, is multiplication by the monomial concentrated at `j`. -/
 private theorem constHtpy_comp_dAux_comp_pi_of_mem {p q : ℤ} (hqp : q + 1 = p) (B : Idx r p)
-    (hB : j ∈ B.1) :
+    (hB : j ∈ B.val) :
     constHtpy σ hσ0 hσadd j n hqp ≫ dAux (constSystem σ hσ0 hσadd n) hqp ≫
-        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) B =
-      Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) B ≫ σ (singleExp j n) := by
+        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) B =
+      Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) B ≫ σ (singleExp j n) := by
   classical
-  have hzero : ∀ b ∈ B.1.attach, b ≠ (⟨j, hB⟩ : {x // x ∈ B.1}) →
-      Cech.cechSign B.1 b.1 • ((constHtpy σ hσ0 hσadd j n hqp ≫
-          Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.1)
+  have hzero : ∀ b ∈ B.val.attach, b ≠ (⟨j, hB⟩ : {x // x ∈ B.val}) →
+      Cech.cechSign B.val b.val • ((constHtpy σ hσ0 hσadd j n hqp ≫
+          Pi.π (fun S : Idx r q => (constSystem σ hσ0 hσadd n).obj S.val)
             (idxErase B b hqp)) ≫
         (constSystem σ hσ0 hσadd n).map
-          (homOfLE (Finset.erase_subset (b : Fin r) B.1))) = 0 := by
+          (homOfLE (Finset.erase_subset (b : Fin r) B.val))) = 0 := by
     intro b _ hb
-    have hjb : j ∈ (idxErase B b hqp).1 := by
+    have hjb : j ∈ (idxErase B b hqp).val := by
       rw [val_idxErase]
       exact Finset.mem_erase.mpr ⟨fun h => hb (Subtype.ext h.symm), hB⟩
     rw [constHtpy_comp_pi_of_mem σ hσ0 hσadd j n hqp _ hjb, zero_comp, smul_zero]
-  have hA : j ∉ (idxErase B (⟨j, hB⟩ : {x // x ∈ B.1}) hqp).1 := by
+  have hA : j ∉ (idxErase B (⟨j, hB⟩ : {x // x ∈ B.val}) hqp).val := by
     rw [val_idxErase]
-    exact Finset.notMem_erase j B.1
+    exact Finset.notMem_erase j B.val
   rw [constHtpy_comp_dAux_comp_pi σ hσ0 hσadd j n hqp B,
-    Finset.sum_eq_single_of_mem (⟨j, hB⟩ : {x // x ∈ B.1}) (Finset.mem_attach _ _) hzero,
+    Finset.sum_eq_single_of_mem (⟨j, hB⟩ : {x // x ∈ B.val}) (Finset.mem_attach _ _) hzero,
     constHtpy_comp_pi_of_eq σ hσ0 hσadd j n hqp _ hA B (by
       rw [val_idxErase]
       exact (Finset.insert_erase hB).symm),
     Preadditive.zsmul_comp, smul_smul,
-    show Cech.cechSign B.1 ((⟨j, hB⟩ : {x // x ∈ B.1}) : Fin r) *
-          Cech.cechSign ((idxErase B (⟨j, hB⟩ : {x // x ∈ B.1}) hqp).1) j = 1 by
+    show Cech.cechSign B.val ((⟨j, hB⟩ : {x // x ∈ B.val}) : Fin r) *
+          Cech.cechSign ((idxErase B (⟨j, hB⟩ : {x // x ∈ B.val}) hqp).val) j = 1 by
       rw [val_idxErase, Cech.cechSign_erase]
-      exact cechSign_mul_self B.1 j,
+      exact cechSign_mul_self B.val j,
     one_smul]
   congr 1
   exact constSystem_map_single σ hσ0 hσadd n _ (Finset.sdiff_erase_self hB)
@@ -288,66 +293,69 @@ private theorem constHtpy_comp_dAux_comp_pi_of_mem {p q : ℤ} (hqp : q + 1 = p)
 /-- The homotopy followed by the differential, read on the factor indexed by a subset `B` not
 containing `j`, as a signed sum over the elements of `B`. -/
 private theorem constHtpy_comp_dAux_comp_pi_of_notMem {p q : ℤ} (hqp : q + 1 = p)
-    (B : Idx r p) (hjmem : ∀ k : {x // x ∈ B.1}, j ∉ (idxErase B k hqp).1) :
+    (B : Idx r p) (hjmem : ∀ k : {x // x ∈ B.val}, j ∉ (idxErase B k hqp).val) :
     constHtpy σ hσ0 hσadd j n hqp ≫ dAux (constSystem σ hσ0 hσadd n) hqp ≫
-        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) B =
-      ∑ k ∈ B.1.attach, (Cech.cechSign B.1 k.1 * Cech.cechSign (B.1.erase k.1) j) •
-        (Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1)
-            (idxInsert j (idxErase B k hqp) (hjmem k) hqp) ≫ σ (singleExp k.1 n)) := by
+        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) B =
+      ∑ k ∈ B.val.attach, (Cech.cechSign B.val k.val * Cech.cechSign (B.val.erase k.val) j) •
+        (Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val)
+            (idxInsert j (idxErase B k hqp) (hjmem k) hqp) ≫ σ (singleExp k.val n)) := by
   classical
   rw [constHtpy_comp_dAux_comp_pi σ hσ0 hσadd j n hqp B]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [constHtpy_comp_pi_of_notMem σ hσ0 hσadd j n hqp _ (hjmem k),
     Preadditive.zsmul_comp, smul_smul,
-    show Cech.cechSign B.1 (k : Fin r) *
-          Cech.cechSign ((idxErase B k hqp).1) j =
-        Cech.cechSign B.1 (k : Fin r) * Cech.cechSign (B.1.erase (k : Fin r)) j by
+    show Cech.cechSign B.val (k : Fin r) *
+          Cech.cechSign ((idxErase B k hqp).val) j =
+        Cech.cechSign B.val (k : Fin r) * Cech.cechSign (B.val.erase (k : Fin r)) j by
       rw [val_idxErase]]
   congr 2
-  exact constSystem_map_single σ hσ0 hσadd n _ (Finset.sdiff_erase_self k.2)
+  exact constSystem_map_single σ hσ0 hσadd n _ (Finset.sdiff_erase_self k.property)
 
 /-- The differential followed by the homotopy, read on the factor indexed by a subset `B` not
 containing `j`: multiplication by the monomial at `j` plus a signed sum over the elements
 of `B`. -/
 private theorem dAux_comp_constHtpy_comp_pi_of_notMem {p q s : ℤ} (hqp : q + 1 = p)
-    (hps : p + 1 = s) (B : Idx r p) (hB : j ∉ B.1)
-    (hjmem : ∀ k : {x // x ∈ B.1}, j ∉ (idxErase B k hqp).1)
-    (T : Idx r s) (hTB : T.1 = insert j B.1) :
+    (hps : p + 1 = s) (B : Idx r p) (hB : j ∉ B.val)
+    (hjmem : ∀ k : {x // x ∈ B.val}, j ∉ (idxErase B k hqp).val)
+    (T : Idx r s) (hTB : T.val = insert j B.val) :
     dAux (constSystem σ hσ0 hσadd n) hps ≫ constHtpy σ hσ0 hσadd j n hps ≫
-        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) B =
-      (Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) B ≫
+        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) B =
+      (Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) B ≫
           σ (singleExp j n)) +
-        ∑ k ∈ B.1.attach, (Cech.cechSign B.1 j * Cech.cechSign (insert j B.1) k.1) •
-          (Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1)
-              (idxInsert j (idxErase B k hqp) (hjmem k) hqp) ≫ σ (singleExp k.1 n)) := by
+        ∑ k ∈ B.val.attach, (Cech.cechSign B.val j * Cech.cechSign (insert j B.val) k.val) •
+          (Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val)
+              (idxInsert j (idxErase B k hqp) (hjmem k) hqp) ≫ σ (singleExp k.val n)) := by
   classical
-  have hTj : T.1.erase j = B.1 := by rw [hTB, Finset.erase_insert hB]
-  have hTk : ∀ k : {x // x ∈ B.1}, T.1.erase k.1 = insert j (B.1.erase k.1) := fun k => by
+  have hTj : T.val.erase j = B.val := by rw [hTB, Finset.erase_insert hB]
+  have hTk : ∀ k : {x // x ∈ B.val}, T.val.erase k.val = insert j (B.val.erase k.val) := fun k => by
     rw [hTB]
-    exact Finset.erase_insert_of_ne (fun h : j = k.1 => hB (h ▸ k.2))
+    exact Finset.erase_insert_of_ne (fun h : j = k.val => hB (h ▸ k.property))
   rw [constHtpy_comp_pi_of_eq σ hσ0 hσadd j n hps B hB T hTB, Preadditive.comp_zsmul,
     dAux_comp_pi (constSystem σ hσ0 hσadd n) hps T, Finset.smul_sum,
     sum_attach_insert_of_eq hTB hB]
-  have hsignj : Cech.cechSign B.1 j * Cech.cechSign T.1 j = 1 := by
+  have hsignj : Cech.cechSign B.val j * Cech.cechSign T.val j = 1 := by
     rw [hTB, Cech.cechSign_insert]
-    exact cechSign_mul_self B.1 j
-  have hsignk : ∀ k : Fin r, Cech.cechSign T.1 k = Cech.cechSign (insert j B.1) k :=
+    exact cechSign_mul_self B.val j
+  have hsignk : ∀ k : Fin r, Cech.cechSign T.val k = Cech.cechSign (insert j B.val) k :=
     fun k => by rw [hTB]
-  have hEsub : ∀ m : {x // x ∈ T.1}, (idxErase T m hps).1 ⊆ T.1 := fun m => by
+  have hEsub : ∀ m : {x // x ∈ T.val}, (idxErase T m hps).val ⊆ T.val := fun m => by
     rw [val_idxErase]
     exact Finset.erase_subset _ _
-  have key : ∀ m : {x // x ∈ T.1},
-      Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) (idxErase T m hps) ≫
+  have key : ∀ m : {x // x ∈ T.val},
+      Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) (idxErase T m hps) ≫
           (constSystem σ hσ0 hσadd n).map (homOfLE (hEsub m)) =
-        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.1) (idxErase T m hps) ≫
-          σ (singleExp m.1 n) := fun m => by
-    rw [constSystem_map_single σ hσ0 hσadd n (hEsub m) (k := m.1)
-      (by rw [val_idxErase]; exact Finset.sdiff_erase_self m.2)]
+        Pi.π (fun S : Idx r p => (constSystem σ hσ0 hσadd n).obj S.val) (idxErase T m hps) ≫
+          σ (singleExp m.val n) := fun m => by
+    rw [constSystem_map_single σ hσ0 hσadd n (hEsub m) (k := m.val)
+      (by rw [val_idxErase]; exact Finset.sdiff_erase_self m.property)]
   congr 1
-  · rw [key, show idxErase T (⟨j, hTB ▸ Finset.mem_insert_self j B.1⟩ : {x // x ∈ T.1}) hps = B from
+  · rw [key,
+      show idxErase T (⟨j, hTB ▸ Finset.mem_insert_self j B.val⟩ : {x // x ∈ T.val}) hps = B from
       Subtype.ext (by rw [val_idxErase, hTj]), smul_smul, hsignj, one_smul]
   · refine Finset.sum_congr rfl fun k _ => ?_
-    rw [key, show idxErase T (⟨k.1, hTB ▸ Finset.mem_insert_of_mem k.2⟩ : {x // x ∈ T.1}) hps =
+    rw [key,
+        show idxErase T
+        (⟨k.val, hTB ▸ Finset.mem_insert_of_mem k.property⟩ : {x // x ∈ T.val}) hps =
         idxInsert j (idxErase B k hqp) (hjmem k) hqp from
       Subtype.ext (by rw [val_idxErase, hTk k, val_idxInsert, val_idxErase]), smul_smul, hsignk]
 
@@ -362,10 +370,10 @@ theorem constHtpy_comp_dAux_add_dAux_comp_constHtpy {p q s : ℤ} (hqp : q + 1 =
   classical
   refine Pi.hom_ext _ _ fun B => ?_
   rw [Preadditive.add_comp, Category.assoc, Category.assoc, constSmulTerm_comp_pi]
-  by_cases hB : j ∈ B.1
+  by_cases hB : j ∈ B.val
   · rw [constHtpy_comp_pi_of_mem σ hσ0 hσadd j n hps B hB, comp_zero, add_zero]
     exact constHtpy_comp_dAux_comp_pi_of_mem σ hσ0 hσadd j n hqp B hB
-  · have hjmem : ∀ k : {x // x ∈ B.1}, j ∉ (idxErase B k hqp).1 := fun k h => by
+  · have hjmem : ∀ k : {x // x ∈ B.val}, j ∉ (idxErase B k hqp).val := fun k h => by
       rw [val_idxErase] at h
       exact hB (Finset.mem_of_mem_erase h)
     rw [constHtpy_comp_dAux_comp_pi_of_notMem σ hσ0 hσadd j n hqp B hjmem,
@@ -375,7 +383,7 @@ theorem constHtpy_comp_dAux_add_dAux_comp_constHtpy {p q s : ℤ} (hqp : q + 1 =
           a + (b + c) = (a + c) + b from
         fun _ a b c => by rw [add_comm b c, ← add_assoc], ← Finset.sum_add_distrib,
       Finset.sum_eq_zero (fun k _ => by
-        rw [← add_smul, cechSign_erase_add_cechSign_insert k.2 hB, zero_smul]),
+        rw [← add_smul, cechSign_erase_add_cechSign_insert k.property hB, zero_smul]),
       zero_add]
 
 /-- **Multiplication by the monomial `f_j^{n+1}` is null-homotopic on the Koszul complex on the
@@ -420,17 +428,18 @@ def constDownNat {m n : ℕ} (hnm : n ≤ m) :
     constSystem σ hσ0 hσadd m ⟶ constSystem σ hσ0 hσadd n where
   app S := σ (downExp m n S)
   naturality {S T} g := by
-    show σ (koszulExp m S T) ≫ σ (downExp m n T) = σ (downExp m n S) ≫ σ (koszulExp n S T)
+    change σ (koszulExp m S T) ≫ σ (downExp m n T) = σ (downExp m n S) ≫ σ (koszulExp n S T)
     rw [hσadd, hσadd]
     refine congrArg σ (funext fun i => ?_)
     by_cases hiS : i ∈ S
     · simp [koszulExp, downExp, Finset.mem_sdiff, hiS, leOfHom g hiS]
     · by_cases hiT : i ∈ T
-      · simp only [koszulExp, downExp, Finset.mem_sdiff, hiS, hiT, Pi.add_apply, if_true,
-          if_false, and_true, not_false_eq_true]
+      · simp only [koszulExp, downExp, Finset.mem_sdiff, hiS, hiT, Pi.add_apply, ite_true,
+          ite_false, and_true, not_false_eq_true]
         omega
       · simp [koszulExp, downExp, Finset.mem_sdiff, hiS, hiT, Pi.add_apply]
 
+omit [Preadditive 𝒜] [HasFiniteProducts 𝒜] in
 /-- The component of `constDownNat` at a subset `S` is `σ (downExp m n S)`. -/
 @[simp]
 theorem constDownNat_app {m n : ℕ} (hnm : n ≤ m) (S : Finset (Fin r)) :
@@ -450,6 +459,7 @@ theorem constDownMap_f {m n : ℕ} (hnm : n ≤ m) (p : ℤ) :
     (constDownMap σ hσ0 hσadd hnm).f p = mapX (constDownNat σ hσ0 hσadd hnm) p :=
   rfl
 
+omit [Preadditive 𝒜] [HasFiniteProducts 𝒜] in
 /-- **The downward transitions compose.** Going down from the `(m₂+1)`-st to the `(m₁+1)`-st and
 then to the `(n+1)`-st powers is going down from the `(m₂+1)`-st to the `(n+1)`-st, because the
 exponents `m₂ - m₁` and `m₁ - n` add to `m₂ - n`. -/
@@ -457,20 +467,21 @@ theorem constDownNat_comp {m₁ m₂ n : ℕ} (h₁ : m₁ ≤ m₂) (h₂ : n �
     constDownNat σ hσ0 hσadd h₁ ≫ constDownNat σ hσ0 hσadd h₂ =
       constDownNat σ hσ0 hσadd (h₂.trans h₁) := by
   refine NatTrans.ext (funext fun S => ?_)
-  show σ (downExp m₂ m₁ S) ≫ σ (downExp m₁ n S) = σ (downExp m₂ n S)
+  change σ (downExp m₂ m₁ S) ≫ σ (downExp m₁ n S) = σ (downExp m₂ n S)
   rw [hσadd]
   refine congrArg σ (funext fun i => ?_)
   by_cases hiS : i ∈ S
   · simp [downExp, hiS, Pi.add_apply]
-  · simp only [downExp, hiS, if_false, Pi.add_apply]
+  · simp only [downExp, hiS, ite_false, Pi.add_apply]
     omega
 
+omit [Preadditive 𝒜] [HasFiniteProducts 𝒜] in
 /-- **The downward transition at a level to itself is the identity**: its exponent vector is
 zero. -/
 theorem constDownNat_self (n : ℕ) :
     constDownNat σ hσ0 hσadd (le_refl n) = 𝟙 (constSystem σ hσ0 hσadd n) := by
   refine NatTrans.ext (funext fun S => ?_)
-  show σ (downExp n n S) = 𝟙 Y
+  change σ (downExp n n S) = 𝟙 Y
   rw [show downExp n n S = 0 from funext fun i => by simp [downExp]]
   exact hσ0
 
@@ -506,7 +517,7 @@ def biproductIota (i : ι) : f i ⟶ ∏ᶜ f :=
 is `CategoryTheory.Limits.biproduct.total`, transported to the product. -/
 theorem total_biproductIota : ∑ i, Pi.π f i ≫ biproductIota f i = 𝟙 (∏ᶜ f) := by
   have h : ∀ i, Pi.π f i = (biproduct.isoProduct f).inv ≫ biproduct.π f i := fun i => by
-    rw [Iso.eq_inv_comp, biproduct.isoProduct_hom, Pi.lift_π]
+    rw [Iso.eq_inv_comp, biproduct.isoProduct_hom, Pi.lift_comp_π]
   calc ∑ i, Pi.π f i ≫ biproductIota f i
       = ∑ i, ((biproduct.isoProduct f).inv ≫ (biproduct.π f i ≫ biproduct.ι f i)) ≫
           (biproduct.isoProduct f).hom := by
@@ -562,14 +573,14 @@ endomorphisms: at the exponent vector `e` it is multiplication by `∏_i a_i^{e_
 
 /-- The monomial multiplication at the zero exponent vector is the identity. -/
 theorem smulFam_zero : smulFam a N 0 = 𝟙 N := by
-  show moduleKoszulValue a 0 • 𝟙 N = 𝟙 N
+  change moduleKoszulValue a 0 • 𝟙 N = 𝟙 N
   rw [moduleKoszulValue_zero, one_smul]
 
 /-- The monomial multiplications are multiplicative: the composite at `e` and `e'` is the
 multiplication at `e + e'`. -/
 theorem smulFam_add (e e' : Fin r → ℕ) :
     smulFam a N e ≫ smulFam a N e' = smulFam a N (e + e') := by
-  show (moduleKoszulValue a e • 𝟙 N) ≫ (moduleKoszulValue a e' • 𝟙 N) =
+  change (moduleKoszulValue a e • 𝟙 N) ≫ (moduleKoszulValue a e' • 𝟙 N) =
     moduleKoszulValue a (e + e') • 𝟙 N
   rw [Linear.smul_comp, Category.id_comp, smul_smul, moduleKoszulValue_add]
 
@@ -593,11 +604,11 @@ theorem modComplex_eq (n : ℕ) : modComplex a N n = moduleKoszulPowerComplex a 
 /-- The monomial concentrated at the single index `j` is the `(n+1)`-st power of `a j`. -/
 theorem moduleKoszulValue_singleExp (j : Fin r) (n : ℕ) :
     moduleKoszulValue a (singleExp j n) = a j ^ (n + 1) := by
-  show (∏ i, a i ^ singleExp j n i) = a j ^ (n + 1)
+  change (∏ i, a i ^ singleExp j n i) = a j ^ (n + 1)
   refine (Finset.prod_eq_single j (fun i _ hij => ?_)
     (fun h => absurd (Finset.mem_univ j) h)).trans ?_
-  · rw [show singleExp j n i = 0 from if_neg hij, pow_zero]
-  · rw [show singleExp j n j = n + 1 from if_pos rfl]
+  · rw [show singleExp j n i = 0 from ite_eq_right hij, pow_zero]
+  · rw [show singleExp j n j = n + 1 from ite_eq_left rfl]
 
 /-- Multiplication by the monomial `∏_i a_i^{e_i}` on the Koszul complex is the scalar action of
 that monomial. -/
@@ -605,11 +616,11 @@ theorem constSmulMap_modComplex (n : ℕ) (e : Fin r → ℕ) :
     constSmulMap (smulFam a N) (smulFam_zero a N) (smulFam_add a N) n e =
       moduleKoszulValue a e • 𝟙 (modComplex a N n) := by
   refine HomologicalComplex.hom_ext _ _ fun q => ?_
-  show constSmulTerm (smulFam a N) (smulFam_zero a N) (smulFam_add a N) n e q =
+  change constSmulTerm (smulFam a N) (smulFam_zero a N) (smulFam_add a N) n e q =
     moduleKoszulValue a e • 𝟙 (term (modSystem a N n) q)
   refine Pi.hom_ext _ _ fun B => ?_
   rw [constSmulTerm_comp_pi, Linear.smul_comp, Category.id_comp]
-  show _ ≫ (moduleKoszulValue a e • 𝟙 N) = _
+  change _ ≫ (moduleKoszulValue a e • 𝟙 N) = _
   rw [Linear.comp_smul, Category.comp_id]
 
 /-- **[Stacks, Tag 0663] with coefficients, in the subset-product model.** The ideal generated by
@@ -638,11 +649,11 @@ def modDown {m n : ℕ} (hnm : n ≤ m) : modComplex a N m ⟶ modComplex a N n 
   constDownMap (smulFam a N) (smulFam_zero a N) (smulFam_add a N) hnm
 
 /-- A subset of `Fin r` of cardinality less than `r` misses an index. -/
-theorem exists_notMem_of_card_lt {p : ℤ} (hp : p < r) (S : Idx r p) : ∃ i : Fin r, i ∉ S.1 := by
+theorem exists_notMem_of_card_lt {p : ℤ} (hp : p < r) (S : Idx r p) : ∃ i : Fin r, i ∉ S.val := by
   by_contra hcon
-  have huniv : S.1 = Finset.univ :=
+  have huniv : S.val = Finset.univ :=
     Finset.eq_univ_iff_forall.2 fun i => not_not.1 fun h => hcon ⟨i, h⟩
-  have hcard := S.2
+  have hcard := S.property
   rw [huniv, Finset.card_univ, Fintype.card_fin] at hcard
   omega
 
@@ -656,32 +667,32 @@ theorem range_modDown_le_ideal_smul (n k : ℕ) {m : ℕ} (hm : m = n + (n + 1) 
       (Ideal.span (Set.range fun i => a i ^ (n + 1))) ^ k •
         (⊤ : Submodule A ((modComplex a N n).X p)) := by
   classical
-  show LinearMap.range ((modDown a N hnm).f p).hom ≤
+  change LinearMap.range ((modDown a N hnm).f p).hom ≤
       (Ideal.span (Set.range fun i => a i ^ (n + 1))) ^ k •
         (⊤ : Submodule A ↥(term (modSystem a N n) p))
   refine range_le_ideal_smul_of_total _ _ Finset.univ
-    (fun S : Idx r p => Pi.π (fun T : Idx r p => (modSystem a N n).obj T.1) S)
-    (fun S : Idx r p => Pi.biproductIota (fun T : Idx r p => (modSystem a N n).obj T.1) S)
+    (fun S : Idx r p => Pi.π (fun T : Idx r p => (modSystem a N n).obj T.val) S)
+    (fun S : Idx r p => Pi.biproductIota (fun T : Idx r p => (modSystem a N n).obj T.val) S)
     (Pi.total_biproductIota _)
-    (fun S : Idx r p => moduleKoszulValue a (downExp m n S.1)) (fun S _ => ?_)
-    (fun S : Idx r p => Pi.π (fun T : Idx r p => (modSystem a N m).obj T.1) S) (fun S _ => ?_)
+    (fun S : Idx r p => moduleKoszulValue a (downExp m n S.val)) (fun S _ => ?_)
+    (fun S : Idx r p => Pi.π (fun T : Idx r p => (modSystem a N m).obj T.val) S) (fun S _ => ?_)
   · obtain ⟨i, hi⟩ := exists_notMem_of_card_lt hp S
     have hpow : a i ^ ((n + (n + 1) * k) - n) ∈
         (Ideal.span (Set.range fun j => a j ^ (n + 1))) ^ k :=
       NoetherianKoszulProIso.power_generator_mem_span_pow a n k i
-    have hval : downExp m n S.1 i = (n + (n + 1) * k) - n := by
-      rw [downExp, if_neg hi, hm]
-    show (∏ j, a j ^ downExp m n S.1 j) ∈ _
-    rw [← Finset.mul_prod_erase Finset.univ (fun j => a j ^ downExp m n S.1 j)
+    have hval : downExp m n S.val i = (n + (n + 1) * k) - n := by
+      rw [downExp, ite_eq_right hi, hm]
+    change (∏ j, a j ^ downExp m n S.val j) ∈ _
+    rw [← Finset.mul_prod_erase Finset.univ (fun j => a j ^ downExp m n S.val j)
       (Finset.mem_univ i), hval]
     exact Ideal.mul_mem_right _ _ hpow
   · have h1 : (modDown a N hnm).f p ≫
-        Pi.π (fun T : Idx r p => (modSystem a N n).obj T.1) S =
-        Pi.π (fun T : Idx r p => (modSystem a N m).obj T.1) S ≫ smulFam a N (downExp m n S.1) :=
+        Pi.π (fun T : Idx r p => (modSystem a N n).obj T.val) S =
+        Pi.π (fun T : Idx r p => (modSystem a N m).obj T.val) S ≫ smulFam a N (downExp m n S.val) :=
       mapX_comp_pi
         (constDownNat (smulFam a N) (smulFam_zero a N) (smulFam_add a N) hnm) S
     rw [h1]
-    show _ ≫ (moduleKoszulValue a (downExp m n S.1) • 𝟙 N) = _
+    change _ ≫ (moduleKoszulValue a (downExp m n S.val) • 𝟙 N) = _
     rw [Linear.comp_smul, Category.comp_id]
     rfl
 
@@ -726,10 +737,10 @@ theorem exists_modDown_cocyclesIntoCoboundaries [IsNoetherianRing A] [Module.Fin
   classical
   have hnext : (ComplexShape.up ℤ).next p = p + 1 := ComplexShape.next_eq' _ rfl
   have hprev : (ComplexShape.up ℤ).prev p = p - 1 :=
-    ComplexShape.prev_eq' (ComplexShape.up ℤ) (i := p) (j := p - 1) (by show p - 1 + 1 = p; omega)
+    ComplexShape.prev_eq' (ComplexShape.up ℤ) (i := p) (j := p - 1) (by change p - 1 + 1 = p; omega)
   have hfin : Module.Finite A (((modComplex a N n).sc p).X₂ : Type u) :=
     Module.Finite.equiv
-      (ModuleCat.piIsoPi (fun T : Idx r p => (modSystem a N n).obj T.1)).symm.toLinearEquiv
+      (ModuleCat.piIsoPi (fun T : Idx r p => (modSystem a N n).obj T.val)).symm.toLinearEquiv
   have hann : Ideal.span (Set.range fun i => a i ^ (n + 1)) ≤
       Module.annihilator A ((modComplex a N n).sc p).homology :=
     span_le_annihilator_homology_modComplex a N n p
@@ -742,7 +753,7 @@ theorem exists_modDown_cocyclesIntoCoboundaries [IsNoetherianRing A] [Module.Fin
   have hnm' : n ≤ n + (n + 1) * k := by omega
   refine ⟨n + (n + 1) * k, hnm', fun x hx => ?_⟩
   have hx' : (((modComplex a N (n + (n + 1) * k)).sc p).g).hom x = 0 := by
-    show ((modComplex a N (n + (n + 1) * k)).d p ((ComplexShape.up ℤ).next p)).hom x = 0
+    change ((modComplex a N (n + (n + 1) * k)).d p ((ComplexShape.up ℤ).next p)).hom x = 0
     rwa [hnext]
   have h : (((modComplex a N n).sc p).g).hom (((modDown a N hnm').f p).hom x) =
       ((modDown a N hnm').f ((ComplexShape.up ℤ).next p)).hom

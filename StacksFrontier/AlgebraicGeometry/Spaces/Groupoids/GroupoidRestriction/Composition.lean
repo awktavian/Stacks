@@ -78,15 +78,15 @@ public noncomputable def restrictionArrowDataEquiv
   refine
     { toFun := fun z =>
         let v := e₀ z
-        let a := e₁ v.1.1
-        let b := e₂ v.1.2
-        have hmid : a.1.2 = b.1.1 := by
+        let a := e₁ v.val.1
+        let b := e₂ v.val.2
+        have hmid : a.val.2 = b.val.1 := by
           calc
-            a.1.2 = p.app T v.1.1 := pullbackAppEquiv_snd g.hom G.target.hom T v.1.1
-            _ = q.app T v.1.2 := v.2
-            _ = b.1.1 := (pullbackAppEquiv_fst G.source.hom g.hom T v.1.2).symm
-        ⟨b.1.2, a.1.2, a.1.1, a.2,
-          (congrArg (G.source.hom.app T) hmid).trans b.2⟩
+            a.val.2 = p.app T v.val.1 := pullbackAppEquiv_snd g.hom G.target.hom T v.val.1
+            _ = q.app T v.val.2 := v.property
+            _ = b.val.1 := (pullbackAppEquiv_fst G.source.hom g.hom T v.val.2).symm
+        ⟨b.val.2, a.val.2, a.val.1, a.property,
+          (congrArg (G.source.hom.app T) hmid).trans b.property⟩
       invFun := fun d => by
         let a := e₁.symm ⟨(d.targetLift, d.arrow), d.target_eq⟩
         let b := e₂.symm ⟨(d.arrow, d.sourceLift), d.source_eq⟩
@@ -101,13 +101,13 @@ public noncomputable def restrictionArrowDataEquiv
       right_inv := ?_ }
   · intro z
     let v := e₀ z
-    let a := e₁ v.1.1
-    let b := e₂ v.1.2
-    have hmid : a.1.2 = b.1.1 := by
+    let a := e₁ v.val.1
+    let b := e₂ v.val.2
+    have hmid : a.val.2 = b.val.1 := by
       calc
-        a.1.2 = p.app T v.1.1 := pullbackAppEquiv_snd g.hom G.target.hom T v.1.1
-        _ = q.app T v.1.2 := v.2
-        _ = b.1.1 := (pullbackAppEquiv_fst G.source.hom g.hom T v.1.2).symm
+        a.val.2 = p.app T v.val.1 := pullbackAppEquiv_snd g.hom G.target.hom T v.val.1
+        _ = q.app T v.val.2 := v.property
+        _ = b.val.1 := (pullbackAppEquiv_fst G.source.hom g.hom T v.val.2).symm
     apply e₀.injective
     simp only [Equiv.apply_symm_apply]
     apply Subtype.ext
@@ -140,8 +140,8 @@ public theorem restrictionArrowDataEquiv_source
   rw [← h₀] at h₂
   unfold restrictionArrowDataEquiv
   calc
-    (e₂ ((e₀ z).1.2)).1.2 =
-        (pullback.snd G.source.hom g.hom).app T ((e₀ z).1.2) := h₂
+    (e₂ ((e₀ z).val.2)).val.2 =
+        (pullback.snd G.source.hom g.hom).app T ((e₀ z).val.2) := h₂
     _ = (pullback.snd G.source.hom g.hom).app T ((pullback.snd p q).app T z) :=
       congrArg (fun r => (pullback.snd G.source.hom g.hom).app T r) h₀
     _ = (restrictionSource G g).hom.app T z := rfl
@@ -164,8 +164,8 @@ public theorem restrictionArrowDataEquiv_target
   rw [← h₀] at h₁
   unfold restrictionArrowDataEquiv
   calc
-    (e₁ ((e₀ z).1.1)).1.1 =
-        (pullback.fst g.hom G.target.hom).app T ((e₀ z).1.1) := h₁
+    (e₁ ((e₀ z).val.1)).val.1 =
+        (pullback.fst g.hom G.target.hom).app T ((e₀ z).val.1) := h₁
     _ = (pullback.fst g.hom G.target.hom).app T ((pullback.fst p q).app T z) :=
       congrArg (fun r => (pullback.fst g.hom G.target.hom).app T r) h₀
     _ = (restrictionTarget G g).hom.app T z := rfl
@@ -187,7 +187,7 @@ public theorem restrictionArrowDataEquiv_arrow
   have h₁ := pullbackAppEquiv_snd g.hom G.target.hom T
     ((pullback.fst p q).app T z)
   unfold restrictionArrowDataEquiv
-  show (e₁ ((e₀ z).1.1)).1.2 = _
+  change (e₁ ((e₀ z).val.1)).val.2 = _
   calc
     _ = (pullback.snd g.hom G.target.hom).app T
         ((pullback.fst p q).app T z) := by
@@ -219,7 +219,7 @@ public noncomputable def restrictionHomEquiv
     toFun := fun f => by
       let a := q f
       let d : RestrictionArrowData G g T :=
-        ⟨x, a.1, y, a.2.2.symm, a.2.1⟩
+        ⟨x, a.val, y, a.property.2.symm, a.property.1⟩
       refine ⟨e.symm d, ?_⟩
       constructor
       · rw [← restrictionArrowDataEquiv_source]
@@ -227,11 +227,11 @@ public noncomputable def restrictionHomEquiv
       · rw [← restrictionArrowDataEquiv_target]
         simp [d, e, GroupoidInAlgebraicSpaces.toGroupoidInFunctors]
     invFun := fun z => by
-      let d := e z.1
+      let d := e z.val
       have hx : d.sourceLift = x :=
-        (restrictionArrowDataEquiv_source G g T z.1).trans z.2.1
+        (restrictionArrowDataEquiv_source G g T z.val).trans z.property.1
       have hy : d.targetLift = y :=
-        (restrictionArrowDataEquiv_target G g T z.1).trans z.2.2
+        (restrictionArrowDataEquiv_target G g T z.val).trans z.property.2
       exact q.symm ⟨d.arrow,
         d.source_eq.trans (congrArg (g.hom.app T) hx),
         d.target_eq.symm.trans (congrArg (g.hom.app T) hy)⟩
@@ -244,23 +244,23 @@ public noncomputable def restrictionHomEquiv
       intro z
       apply Subtype.ext
       apply e.injective
-      let d := e z.1
+      let d := e z.val
       have hx : d.sourceLift = x :=
-        (restrictionArrowDataEquiv_source G g T z.1).trans z.2.1
+        (restrictionArrowDataEquiv_source G g T z.val).trans z.property.1
       have hy : d.targetLift = y :=
-        (restrictionArrowDataEquiv_target G g T z.1).trans z.2.2
+        (restrictionArrowDataEquiv_target G g T z.val).trans z.property.2
       let hs' := d.source_eq.trans (congrArg (g.hom.app T) hx)
       let ht' := d.target_eq.symm.trans (congrArg (g.hom.app T) hy)
-      have ha : (q (q.symm ⟨d.arrow, hs', ht'⟩)).1 = d.arrow :=
+      have ha : (q (q.symm ⟨d.arrow, hs', ht'⟩)).val = d.arrow :=
         congrArg Subtype.val (q.apply_symm_apply ⟨d.arrow, hs', ht'⟩)
       let d' : RestrictionArrowData G g T :=
-        ⟨x, (q (q.symm ⟨d.arrow, hs', ht'⟩)).1, y,
-          (q (q.symm ⟨d.arrow, hs', ht'⟩)).2.2.symm,
-          (q (q.symm ⟨d.arrow, hs', ht'⟩)).2.1⟩
+        ⟨x, (q (q.symm ⟨d.arrow, hs', ht'⟩)).val, y,
+          (q (q.symm ⟨d.arrow, hs', ht'⟩)).property.2.symm,
+          (q (q.symm ⟨d.arrow, hs', ht'⟩)).property.1⟩
       have hd : d' = d := RestrictionArrowData.ext hx.symm ha hy.symm
       calc
         e (e.symm d') = d' := e.apply_symm_apply d'
-        _ = e z.1 := by simpa [d] using hd }
+        _ = e z.val := by simpa [d] using hd }
 
 
 /-- The composition law of a restriction, together with the composite arrow of `G` underlying

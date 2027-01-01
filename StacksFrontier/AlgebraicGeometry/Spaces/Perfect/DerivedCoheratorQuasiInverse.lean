@@ -156,6 +156,19 @@ with affine source and quasi-compact target — is quantified over as well, sinc
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_quasicoherentSheaves
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_quasicoherentSheaves
+attribute [local instance] AlgebraicGeometry.Space.quasicoherentPushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -195,37 +208,37 @@ ambient derived categories, and the preservation of quasi-coherence by `j_*` (St
 quantified over, being what makes `j_* : QCoh(𝒪_V) ⥤ QCoh(𝒪_W)` exist. -/
 def AffineEtaleDerivedPushforwardCompatible : Prop :=
   ∀ (W : AlgebraicSpaces B S hS) (jW : W ⟶ (⟨F, hF⟩ : AlgebraicSpaces B S hS)),
-    IsOpenImmersion B S hS jW.hom → IsQuasiCompactSpace B S hS W.1 →
+    IsOpenImmersion B S hS jW.hom → IsQuasiCompactSpace B S hS W.obj →
     ∀ (V : AlgebraicSpaces B S hS) (j : V ⟶ W), IsEtale B S hS j.hom →
-      IsAffineSpace B S hS V.1 →
+      IsAffineSpace B S hS V.obj →
       ∀ hpush : PushforwardPreservesQuasicoherence B S hS j,
-      ∃ (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-            DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+      ∃ (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+            DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
         (ηj : (modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-            DerivedCategory.Q (C := Modules.{u, u} B S hS W.1 W.2) ⟶
-          DerivedCategory.Q (C := Modules.{u, u} B S hS V.1 V.2) ⋙ Rj)
-        (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS V.1 V.2) ⥤
-            DerivedCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2))
+            DerivedCategory.Q (C := Modules.{u, u} B S hS W.obj W.property) ⟶
+          DerivedCategory.Q (C := Modules.{u, u} B S hS V.obj V.property) ⋙ Rj)
+        (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS V.obj V.property) ⥤
+            DerivedCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property))
         (ηΦ : (quasicoherentPushforward B S hS j hpush).mapHomologicalComplex
               (ComplexShape.up ℤ) ⋙
-            DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ⟶
-          DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS V.1 V.2) ⋙ Φ),
+            DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ⟶
+          DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS V.obj V.property) ⋙ Φ),
         Rj.IsRightDerivedFunctor ηj
-            (HomologicalComplex.quasiIso (Modules.{u, u} B S hS V.1 V.2)
+            (HomologicalComplex.quasiIso (Modules.{u, u} B S hS V.obj V.property)
               (ComplexShape.up ℤ)) ∧
           Φ.IsRightDerivedFunctor ηΦ
-            (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS V.1 V.2)
+            (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS V.obj V.property)
               (ComplexShape.up ℤ)) ∧
-          Nonempty (Φ ⋙ quasicoherentDerivedComparison B S hS W.1 W.2 ⋙
+          Nonempty (Φ ⋙ quasicoherentDerivedComparison B S hS W.obj W.property ⋙
               (DerivedCategoryB.derivedCategoryB
                 (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
                   ((Stacks.SheafOfModules.Tensor.ringSheaf
-                    (smallEtaleRingedSite B S hS W.1 W.2).O)))).ι ≅
-            quasicoherentDerivedComparison B S hS V.1 V.2 ⋙
+                    (smallEtaleRingedSite B S hS W.obj W.property).O)))).ι ≅
+            quasicoherentDerivedComparison B S hS V.obj V.property ⋙
               (DerivedCategoryB.derivedCategoryB
                 (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
                   ((Stacks.SheafOfModules.Tensor.ringSheaf
-                    (smallEtaleRingedSite B S hS V.1 V.2).O)))).ι ⋙ Rj)
+                    (smallEtaleRingedSite B S hS V.obj V.property).O)))).ι ⋙ Rj)
 
 end Hypothesis
 

@@ -73,7 +73,7 @@ noncomputable def pushforwardSetCompNatIso (f : X ⟶ Y) (g : Y ⟶ Z) :
 /-- `AlgebraicGeometry.Space.pushforwardSetCompNatIso` is
 `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp`, componentwise. -/
 theorem pushforwardSetCompNatIso_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (T : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (T : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     (pushforwardSetCompNatIso B S hS f g).hom.app T =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app T := rfl
 

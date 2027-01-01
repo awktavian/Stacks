@@ -30,9 +30,6 @@ morphisms out of the free module of rank one.
 open CategoryTheory
 open Stacks.Cohomology.SiteModules
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -52,7 +49,7 @@ the section `1 ⊗ m` of the base-ring tensor module of the model. -/
 theorem moduleResUnitHom_baseRingTensorSection_comp_modelBaseRingTensorCounitIso_hom
     (M : ModuleCat.{u} R) (m : M) :
     moduleResUnitHom (X := smallEtaleRingedTopos B S hS X) (T := (smallEtaleRingedTopos B S hS X).O)
-        (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X)
+        (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X)
         (baseRingTensorSection B S hS X φ M m) ≫
           (ProperFlatLift.modelBaseRingTensorCounitIso X φ M).hom =
       (SheafOfModules.unitHomEquiv ((baseRingTensorFunctor.{u, u, u, u} φ).obj M)).symm
@@ -61,7 +58,7 @@ theorem moduleResUnitHom_baseRingTensorSection_comp_modelBaseRingTensorCounitIso
     ((congrArg (((ProperFlatLift.modelBaseRingTensorCounitIso X φ M).hom).val.app U)
       (moduleResUnitHom_val_app_one (X := smallEtaleRingedTopos B S hS X)
         (T := (smallEtaleRingedTopos B S hS X).O)
-        (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X)
+        (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X)
         (baseRingTensorSection B S hS X φ M m) U)).trans
       (counitIso_hom_val_app_baseRingTensorSection X φ M m U)).trans
       (unitHomEquiv_symm_val_app_one _ U).symm
@@ -69,30 +66,31 @@ theorem moduleResUnitHom_baseRingTensorSection_comp_modelBaseRingTensorCounitIso
 /-- **A restricted global section through `G^s(b) ≪≫ c`**, for modules on the small étale site of
 the algebraic space `X` (`Deformation.ToposThickening.moduleResUnitHom_comp_mapIso_trans_hom`
 for `𝒪_X`-modules). -/
-theorem moduleResUnitHom_comp_mapIso_trans_hom_of_modules {M N : Modules.{u, u} B S hS X.1 X.2}
-    {P : SheafOfModules.{u} ((sheafCompose (smallEtaleModelTopology B S hS X.1)
+theorem moduleResUnitHom_comp_mapIso_trans_hom_of_modules
+    {M N : Modules.{u, u} B S hS X.obj X.property}
+    {P : SheafOfModules.{u} ((sheafCompose (smallEtaleModelTopology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj
-        ((Deformation.AlgebraExtension.ringRes (smallEtaleModelTopology B S hS X.1)
+        ((Deformation.AlgebraExtension.ringRes (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X).inverse).obj (smallEtaleRingedTopos B S hS X).O))}
     (τ : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ M) (b : M ≅ N)
-    (c : (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS X.1)
+    (c : (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS X.obj)
       (smallEtaleModelEquiv B S hS X).inverse (smallEtaleRingedTopos B S hS X).O).obj N ≅ P)
     {σ : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ N}
-    {d : SheafOfModules.unit ((sheafCompose (smallEtaleModelTopology B S hS X.1)
+    {d : SheafOfModules.unit ((sheafCompose (smallEtaleModelTopology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj
-        ((Deformation.AlgebraExtension.ringRes (smallEtaleModelTopology B S hS X.1)
+        ((Deformation.AlgebraExtension.ringRes (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X).inverse).obj (smallEtaleRingedTopos B S hS X).O)) ⟶ P}
     (hσ : τ ≫ b.hom = σ)
     (hd : moduleResUnitHom (X := smallEtaleRingedTopos B S hS X)
-      (T := (smallEtaleRingedTopos B S hS X).O) (smallEtaleModelTopology B S hS X.1)
+      (T := (smallEtaleRingedTopos B S hS X).O) (smallEtaleModelTopology B S hS X.obj)
       (smallEtaleModelEquiv B S hS X) σ ≫ c.hom = d) :
     moduleResUnitHom (X := smallEtaleRingedTopos B S hS X) (T := (smallEtaleRingedTopos B S hS X).O)
-        (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X) τ ≫
-      ((Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS X.1)
+        (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X) τ ≫
+      ((Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS X.obj)
         (smallEtaleModelEquiv B S hS X).inverse (smallEtaleRingedTopos B S hS X).O).mapIso b ≪≫
           c).hom = d :=
   moduleResUnitHom_comp_mapIso_trans_hom (X := smallEtaleRingedTopos B S hS X)
-    (T := (smallEtaleRingedTopos B S hS X).O) (smallEtaleModelTopology B S hS X.1)
+    (T := (smallEtaleRingedTopos B S hS X).O) (smallEtaleModelTopology B S hS X.obj)
     (smallEtaleModelEquiv B S hS X) τ b c hσ hd
 
 end Model

@@ -31,6 +31,8 @@ image of `c ⊗ m` with `c` a unit of `𝒦_F(V)` and `m` a free generator of `L
 * [Stacks Project, Tag 0ENC](https://stacks.math.columbia.edu/tag/0ENC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public section
 
 open CategoryTheory Opposite TensorProduct

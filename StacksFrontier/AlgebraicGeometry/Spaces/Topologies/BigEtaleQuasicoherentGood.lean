@@ -26,6 +26,11 @@ faithful, and they and their fppf sheafifications have no higher cohomology on a
   sheaves of `π_Y^*C`, for a complex `C` of quasi-coherent modules, are `LocallyGood`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.fppfToSpacesEtale_pullbackTopos_additive
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.spacesEtaleRestriction_pullbackTopos_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

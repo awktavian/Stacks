@@ -58,9 +58,6 @@ them.
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Functor.LaxMonoidal
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u w w'
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
@@ -162,7 +159,7 @@ theorem eq_and_exists_iso_of_coherentPointPullback_iso
             (coherentPointPullbackCompIso B S hS 𝒳 x₂ _).hom := by
   have := preservesColimitsOfSize_pointPullback B S hS 𝒳 (x := x₁) (overSpecIso B S hS 𝒳 hx₁)
   have := preservesColimitsOfSize_pointPullback B S hS 𝒳 (x := x₂) (overSpecIso B S hS 𝒳 hx₂)
-  let κ : P.FullSubcategory → Coh.{u, u, w} B S hS 𝒳 := fun M ↦ ⟨M.obj.obj, (hPcoh _).1 M.2⟩
+  let κ : P.FullSubcategory → Coh.{u, u, w} B S hS 𝒳 := fun M ↦ ⟨M.obj.obj, (hPcoh _).1 M.property⟩
   let κmap : ∀ {M N : P.FullSubcategory}, (M ⟶ N) → (κ M ⟶ κ N) :=
     fun f ↦ ObjectProperty.homMk f.hom.hom
   let τ₀ : P.ι ⋙ pointPullback B S hS 𝒳 x₁ (overSpecIso B S hS 𝒳 hx₁) ⟶
@@ -211,13 +208,13 @@ theorem eq_and_exists_iso_of_coherentPointPullback_iso
             (μ (coherentPointPullback B S hS 𝒳 x₂ (overSpecIso B S hS 𝒳 hx₂)) (κ M) (κ N)).hom :=
         congrArg InducedCategory.Hom.hom (NatTrans.IsMonoidal.tensor (τ := E.hom) (κ M) (κ N))
       rw [coherentPointPullback_μ_hom, coherentPointPullback_μ_hom] at h
-      rwa [hφM M, hφM N, hφM ⟨_, (hPcoh (M.obj ⊗ N.obj)).2 (κ M ⊗ κ N).2⟩]
+      rwa [hφM M, hφM N, hφM ⟨_, (hPcoh (M.obj ⊗ N.obj)).2 (κ M ⊗ κ N).property⟩]
   obtain ⟨hq, a, ha, hat⟩ := eq_and_exists_iso_pointPullbackTransportIso_eq B S hS hΔ hx₁ hx₂ t
   refine ⟨hq, a, ha, ?_⟩
   rw [hat]
   refine NatTrans.ext (funext fun M ↦ ?_)
   simp only [coherentPointPullbackCompIso, Iso.refl_hom, Iso.refl_inv, Functor.whiskerLeft_app]
-  exact hφM ⟨_, (hPcoh ((coherentQuasicoherentInclusion B S hS 𝒳).obj M)).2 M.2⟩
+  exact hφM ⟨_, (hPcoh ((coherentQuasicoherentInclusion B S hS 𝒳).obj M)).2 M.property⟩
 
 /-- **The uniqueness half of Stacks 0GRR.** Let `𝒳` be an algebraic stack with affine diagonal
 (over `Spec ℤ`) in which coherent modules are categorically compact in `QCoh(𝒪_𝒳)` (`hP`) and

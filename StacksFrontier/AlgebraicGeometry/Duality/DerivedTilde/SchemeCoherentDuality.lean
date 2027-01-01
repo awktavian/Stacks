@@ -203,16 +203,16 @@ theorem isCoherent_homology_derivedSheafHom_of_isDualizingComplex
   refine AlgebraicGeometry.Modules.isCoherent_of_restrict _
     (fun U : X.affineOpens => (U : X.Opens)) (iSup_affineOpens_eq_top X) fun U => ?_
   have hR : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian U
-  have hM := exists_finite_iso_restrictFunctor_of_isCoherent (U : X.Opens) U.2 L hL
-  have hω := exists_isDualizingComplex_iso_restrictFunctor (U : X.Opens) U.2 hK
+  have hM := exists_finite_iso_restrictFunctor_of_isCoherent (U : X.Opens) U.property L hL
+  have hω := exists_isDualizingComplex_iso_restrictFunctor (U : X.Opens) U.property hK
   exact isCoherent_of_modulesIso
     (((DerivedCategoryB.mapDerivedCategoryHomologyIso
         (Scheme.Modules.restrictFunctor (U : X.Opens).ι) i).app _).symm ≪≫
       (DerivedCategory.homologyFunctor (U : X.Opens).toScheme.Modules i).mapIso
-        (restrictDerivedSheafHomIsoOfModels (U : X.Opens) U.2 hM.choose_spec.2.some
+        (restrictDerivedSheafHomIsoOfModels (U : X.Opens) U.property hM.choose_spec.2.some
           hω.choose_spec.2.some) ≪≫
       (DerivedCategoryB.mapDerivedCategoryHomologyIso
-        (Scheme.Modules.restrictFunctor (U.2.isoSpec).hom) i).app _).symm
+        (Scheme.Modules.restrictFunctor (U.property.isoSpec).hom) i).app _).symm
     (isCoherent_restrict_of_isOpenImmersion _ _
       (isCoherent_homology_derivedSheafHom_derivedTilde Γ(X, U) hω.choose hM.choose
         hω.choose_spec.1 hM.choose_spec.1 i))

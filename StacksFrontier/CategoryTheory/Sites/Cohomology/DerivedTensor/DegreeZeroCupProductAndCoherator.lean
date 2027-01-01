@@ -123,7 +123,7 @@ end Abstract
 
 universe w w' v u v' u'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -221,7 +221,7 @@ end Coherator
 /-- The data carried in place of the coherator is realized by the pullback-pushforward
 adjunction of a second morphism of ringed topoi together with the comparison of Tag 03EL, for
 which neither of the two functors is an equivalence. -/
-example {Z : RingedTopos.{v', u', w'}}
+example {Z : RingedSite.{u', v', w'}}
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
     [Z.J.HasSheafCompose (forget RingCat.{w'})] [Z.J.HasSheafCompose (forget AddCommGrpCat.{w'})]
     [HasWeakSheafify Z.J AddCommGrpCat.{w'}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]

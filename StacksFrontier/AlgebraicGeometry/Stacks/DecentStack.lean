@@ -68,10 +68,10 @@ abbrev IsQuasiCompactFieldValuedPoint (p : FieldValuedPoint B S hS 𝒳.val) : P
   ∃ _hf : IsRepresentableByAlgebraicSpaces B S hS
       (fieldValuedPointMorphism B S hS 𝒳 p).hom,
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.obj)
       (_hy : y ⋙ 𝒳.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (schemeFibredCategory B S hS p.base).val.p 𝒳.val.p y
@@ -79,7 +79,8 @@ abbrev IsQuasiCompactFieldValuedPoint (p : FieldValuedPoint B S hS 𝒳.val) : P
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsQuasiCompact B S hS
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom
 
 /-- `AlgebraicGeometry.Stack.IsQuasiCompactFieldValuedPoint` is the relative property
 `AlgebraicGeometry.Stack.HasRelativeProperty` for quasi-compactness of morphisms of algebraic

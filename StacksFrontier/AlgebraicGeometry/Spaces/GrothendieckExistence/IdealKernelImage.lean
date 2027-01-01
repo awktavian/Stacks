@@ -27,14 +27,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {A : Type u} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.1 X.2).O)))) (J : Ideal A)
+    (smallEtaleRingedSite B S hS X.obj X.property).O)))) (J : Ideal A)
 
 /-- **`J 𝒪_X` is the sheaf image of the inclusion of `J 𝒪_X`.** -/
 theorem imageSubmodule_idealMultipleι_eq_idealKernel :
@@ -42,9 +38,9 @@ theorem imageSubmodule_idealMultipleι_eq_idealKernel :
         (idealMultipleι φ (structureSheafModule B S hS X) J) = idealKernel φ J := by
   refine le_antisymm (fun U x hx => ?_) (fun U x hx => ?_)
   · refine (idealKernel φ J).isSheaf x ?_
-    refine (SmallEtale.topology B S hS X.1).superset_covering (fun W g hg => ?_) hx
+    refine (SmallEtale.topology B S hS X.obj).superset_covering (fun W g hg => ?_) hx
     obtain ⟨m, hm⟩ := hg
-    show _ ∈ (idealKernel φ J).obj (op W)
+    change _ ∈ (idealKernel φ J).obj (op W)
     refine (SheafOfModules.Submodule.mem_ker _ (op W) _).2 ?_
     have h0 : ((idealMultipleι φ (structureSheafModule B S hS X) J) ≫
         idealQuotientπ φ (structureSheafModule B S hS X) J).val.app (op W) m = 0 := by

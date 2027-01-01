@@ -57,7 +57,7 @@ theorem isLocallyNoetherianSpace_of_isLocallyNoetherian
   obtain ⟨i, y, rfl⟩ := X.affineCover.exists_eq x
   let f := X.affineCover.f i
   let _ := IsLocallyNoetherian.component_noetherian ⟨_, isAffineOpen_opensRange f⟩
-  refine ⟨_, f.opensRange.2, ⟨y, rfl⟩, ?_⟩
+  refine ⟨_, f.opensRange.is_open', ⟨y, rfl⟩, ?_⟩
   convert! noetherianSpace_of_isAffineOpen f.opensRange (isAffineOpen_opensRange f)
 
 /-- A quasi-compact open of a locally Noetherian scheme has finitely many irreducible

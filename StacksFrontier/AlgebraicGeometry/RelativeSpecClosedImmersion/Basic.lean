@@ -135,7 +135,7 @@ theorem isClosedImmersion_relativeSpecMapOfAlgebraHom
     ((relativeSpecToBase A).iSup_preimage_eq_top (iSup_affineOpens_eq_top S)) fun U => ?_
   refine Stacks.FiniteFactorization.isClosedImmersion_morphismRestrict _ _
     (isAffineOpen_preimage_relativeSpecToBase A U) ?_
-    (surjective_app_relativeSpecMapOfAlgebraHom A B φ hφ U.2)
+    (surjective_app_relativeSpecMapOfAlgebraHom A B φ hφ U.property)
   rw [preimage_relativeSpecMapOfAlgebraHom A B φ (U : S.Opens)]
   exact isAffineOpen_preimage_relativeSpecToBase B U
 

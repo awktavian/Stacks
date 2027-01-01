@@ -259,7 +259,7 @@ theorem firstChernComponentCycle_of_deltaDimension_ne
 immersion of `W`, hence carried by the point set of `W`. -/
 theorem subspacePointSet_subset_of_firstChernComponentCycle_ne_zero
     (W Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : (firstChernComponentCycle D sX hX k chern W).1 Z ≠ 0) :
+    (hZ : (firstChernComponentCycle D sX hX k chern W).val Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
       subspacePointSet D.site D.base D.base_mem X W.subspace := by
   by_cases hW : deltaDimension D sX W = k + 1
@@ -276,7 +276,7 @@ of `n_W` times the coefficient of the component cycle of `W` at `Z`. -/
 def firstChernCapCoeff (α : CycleGroup D sX (k + 1))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) : ℤ :=
   ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-    α.1 W * (firstChernComponentCycle D sX hX k chern W).1 Z
+    α.val W * (firstChernComponentCycle D sX hX k chern W).val Z
 
 /-- The coefficient at `Z` of the additive extension of the component rule over
 `α = ∑ n_W [W]` is the sum of `n_W` times the coefficient of the component cycle of `W` at `Z`. -/
@@ -284,7 +284,7 @@ theorem firstChernCapCoeff_def (α : CycleGroup D sX (k + 1))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     firstChernCapCoeff D sX hX k chern α Z =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        α.1 W * (firstChernComponentCycle D sX hX k chern W).1 Z :=
+        α.val W * (firstChernComponentCycle D sX hX k chern W).val Z :=
   rfl
 
 /-- A finite sum of products vanishes if no index has both factors nonzero. -/
@@ -301,7 +301,7 @@ theorem exists_ne_zero_of_firstChernCapCoeff_ne_zero (α : CycleGroup D sX (k + 
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : firstChernCapCoeff D sX hX k chern α Z ≠ 0) :
     ∃ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-      α.1 W ≠ 0 ∧ (firstChernComponentCycle D sX hX k chern W).1 Z ≠ 0 := by
+      α.val W ≠ 0 ∧ (firstChernComponentCycle D sX hX k chern W).val Z ≠ 0 := by
   by_contra hall
   refine hZ ?_
   rw [firstChernCapCoeff_def]
@@ -314,17 +314,17 @@ subspaces occurring in `α` meet a neighbourhood of that point. -/
 theorem hasFiniteSupport_firstChernCapCoeff (α : CycleGroup D sX (k + 1))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     Function.HasFiniteSupport fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      α.1 W * (firstChernComponentCycle D sX hX k chern W).1 Z := by
+      α.val W * (firstChernComponentCycle D sX hX k chern W).val Z := by
   set ξ : points D.site D.base D.base_mem X :=
     pointsMap D.site D.base D.base_mem Z.subspace.toFunctor Z.subspace.ι
       (Z.genericPoint D.site D.base D.base_mem)
   have hξZ : ξ ∈ subspacePointSet D.site D.base D.base_mem X Z.subspace := ⟨_, rfl⟩
-  obtain ⟨V, hV, hVfin⟩ := α.2.1 ξ
+  obtain ⟨V, hV, hVfin⟩ := α.property.1 ξ
   refine hVfin.subset fun W hW => ?_
-  have hprod : α.1 W * (firstChernComponentCycle D sX hX k chern W).1 Z ≠ 0 :=
+  have hprod : α.val W * (firstChernComponentCycle D sX hX k chern W).val Z ≠ 0 :=
     Function.mem_support.1 hW
-  have hWne : α.1 W ≠ 0 := left_ne_zero_of_mul hprod
-  have hcomp : (firstChernComponentCycle D sX hX k chern W).1 Z ≠ 0 := right_ne_zero_of_mul hprod
+  have hWne : α.val W ≠ 0 := left_ne_zero_of_mul hprod
+  have hcomp : (firstChernComponentCycle D sX hX k chern W).val Z ≠ 0 := right_ne_zero_of_mul hprod
   refine ⟨ξ, ?_, mem_of_mem_nhds hV⟩
   have hsub := subspacePointSet_subset_of_firstChernComponentCycle_ne_zero D sX hX k chern W Z
     hcomp hξZ
@@ -342,11 +342,11 @@ holds for the component cycle it comes from. -/
 theorem firstChernCapCoeff_mem_cyclesOfDimension (α : CycleGroup D sX (k + 1)) :
     firstChernCapCoeff D sX hX k chern α ∈ cyclesOfDimension D sX k := by
   refine ⟨fun x => ?_, fun Z hZ => ?_⟩
-  · obtain ⟨V, hV, hVfin⟩ := α.2.1 x
+  · obtain ⟨V, hV, hVfin⟩ := α.property.1 x
     choose U hU hUfin using fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      (firstChernComponentCycle D sX hX k chern W).2.1 x
+      (firstChernComponentCycle D sX hX k chern W).property.1 x
     set F : Set (IntegralClosedSubspace D.site D.base D.base_mem X) :=
-      {W | ((if α.1 W = 0 then (∅ : Set (points D.site D.base D.base_mem X))
+      {W | ((if α.val W = 0 then (∅ : Set (points D.site D.base D.base_mem X))
         else subspacePointSet D.site D.base D.base_mem X W.subspace) ∩ V).Nonempty}
     refine ⟨V ∩ (⋂ W ∈ F, U W),
       Filter.inter_mem hV ((Filter.biInter_mem hVfin).2 fun W _ => hU W), ?_⟩
@@ -368,7 +368,7 @@ theorem firstChernCapCoeff_mem_cyclesOfDimension (α : CycleGroup D sX (k + 1)) 
     simpa [hcomp] using hqZ'
   · obtain ⟨W, -, hcomp⟩ :=
       exists_ne_zero_of_firstChernCapCoeff_ne_zero D sX hX k chern α Z hZ
-    exact (firstChernComponentCycle D sX hX k chern W).2.2 Z hcomp
+    exact (firstChernComponentCycle D sX hX k chern W).property.2 Z hcomp
 
 /-- The extension of the component rule over the zero cycle is zero. -/
 theorem firstChernCapCoeff_zero : firstChernCapCoeff D sX hX k chern 0 = 0 := by
@@ -388,7 +388,7 @@ theorem firstChernCapCoeff_add (α β : CycleGroup D sX (k + 1)) :
     ← finsum_add_distrib (hasFiniteSupport_firstChernCapCoeff D sX hX k chern α Z)
       (hasFiniteSupport_firstChernCapCoeff D sX hX k chern β Z)]
   refine finsum_congr fun W => ?_
-  have hadd : (α + β).1 W = α.1 W + β.1 W := rfl
+  have hadd : (α + β).val W = α.val W + β.val W := rfl
   rw [hadd, add_mul]
 
 /-- **Stacks 0EQJ, cases (1) and (2), at the level of cycles.** The additive extension of the
@@ -405,9 +405,9 @@ sum of `n_W` times the coefficient of the component cycle of `W` at `Z`. -/
 @[simp]
 theorem firstChernCapCycleMap_apply (α : CycleGroup D sX (k + 1))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (firstChernCapCycleMap D sX hX k chern α).1 Z =
+    (firstChernCapCycleMap D sX hX k chern α).val Z =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        α.1 W * (firstChernComponentCycle D sX hX k chern W).1 Z :=
+        α.val W * (firstChernComponentCycle D sX hX k chern W).val Z :=
   rfl
 
 /-- **Stacks 0EQJ, case (1), at the level of cycles.** On the cycle `[W]` of a single integral
@@ -504,7 +504,7 @@ abbrev ComponentsOfDeltaDimension (n : ℤ) :=
 `|X|`. -/
 def ComponentsOfDeltaDimension.points (n : ℤ) (W : ComponentsOfDeltaDimension D sX hX n) :
     irreducibleComponents (Space.points D.site D.base D.base_mem X) :=
-  ⟨subspacePointSet D.site D.base D.base_mem X W.1.subspace, W.2.1.2.2⟩
+  ⟨subspacePointSet D.site D.base D.base_mem X W.val.subspace, W.property.1.2.2⟩
 
 /-- An irreducible component of `X` is determined by its set of points, by Stacks 0ENF. -/
 theorem injective_componentsOfDeltaDimension_points (n : ℤ) :
@@ -569,9 +569,9 @@ every irreducible component `X_i ⊆ X` of δ-dimension `k + 1`. -/
 abbrev ComponentGeometricRepresentatives :=
   ∀ W : ComponentsOfDeltaDimension D sX hX (k + 1),
     Space.points D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W.1).1.toFunctor →
+        (componentVanishingLocus D sX hX L s W.val).val.toFunctor →
       GeometricPoint D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W.1).1.toFunctor
+        (componentVanishingLocus D sX hX L s W.val).val.toFunctor
 
 /-- The coefficient family on `X` of the `k`-cycle `[Z(s|_W)]_k` of the zero scheme of the
 restriction of `s` to an integral closed subspace `W ⊆ X`, pushed forward along the closed
@@ -582,15 +582,15 @@ The cycle on `W` is the one of Stacks 0EE9, read coefficientwise as in
 pushforward of coefficient families along a closed immersion. -/
 def componentZeroCycleCoeff (W : IntegralClosedSubspace D.site D.base D.base_mem X)
     (γ : Space.points D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W).1.toFunctor →
+        (componentVanishingLocus D sX hX L s W).val.toFunctor →
       GeometricPoint D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W).1.toFunctor) :
+        (componentVanishingLocus D sX hX L s W).val.toFunctor) :
     IntegralClosedSubspace D.site D.base D.base_mem X → ℤ :=
   cycleClosedPushforward D hX.1 W.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX)
     W.isClosedSubspace.2
     (cycleCoeffOfClosedSubspace D (W.subspace.ι ≫ sX)
-      (isGood_integralClosedSubspace D sX hX W) (componentVanishingLocus D sX hX L s W).1
-      (componentVanishingLocus D sX hX L s W).2 k γ)
+      (isGood_integralClosedSubspace D sX hX W) (componentVanishingLocus D sX hX L s W).val
+      (componentVanishingLocus D sX hX L s W).property k γ)
 
 /-- **Only the subspaces of `Y` occur in `[Y]_k`.** An integral closed subspace of `X` with a
 nonzero coefficient in the cycle of a closed subspace `Y ⊆ X` is contained in `Y`. -/
@@ -614,9 +614,9 @@ integral closed subspace of `W`. -/
 private theorem exists_pushforward_eq_of_componentZeroCycleCoeff_ne_zero
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
     (γ : Space.points D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W).1.toFunctor →
+        (componentVanishingLocus D sX hX L s W).val.toFunctor →
       GeometricPoint D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W).1.toFunctor)
+        (componentVanishingLocus D sX hX L s W).val.toFunctor)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : componentZeroCycleCoeff D sX hX L s k W γ Z ≠ 0) :
     ∃ Z', IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
@@ -630,9 +630,9 @@ only at an integral closed subspace of `X` contained in `W`. -/
 theorem subspacePointSet_subset_of_componentZeroCycleCoeff_ne_zero
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
     (γ : Space.points D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W).1.toFunctor →
+        (componentVanishingLocus D sX hX L s W).val.toFunctor →
       GeometricPoint D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W).1.toFunctor)
+        (componentVanishingLocus D sX hX L s W).val.toFunctor)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : componentZeroCycleCoeff D sX hX L s k W γ Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
@@ -648,9 +648,9 @@ subspace, by Stacks 0EDX. -/
 theorem deltaDimension_eq_of_componentZeroCycleCoeff_ne_zero
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
     (γ : Space.points D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W).1.toFunctor →
+        (componentVanishingLocus D sX hX L s W).val.toFunctor →
       GeometricPoint D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W).1.toFunctor)
+        (componentVanishingLocus D sX hX L s W).val.toFunctor)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : componentZeroCycleCoeff D sX hX L s k W γ Z ≠ 0) :
     deltaDimension D sX Z = k := by
@@ -685,8 +685,8 @@ def componentZeroCycleSumCoeff
     (γW : ComponentGeometricRepresentatives D sX hX L s k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) : ℤ :=
   ∑ᶠ W : ComponentsOfDeltaDimension D sX hX (k + 1),
-    fundamentalCycleCoeff D sX hX (k + 1) γ W.1 *
-      componentZeroCycleCoeff D sX hX L s k W.1 (γW W) Z
+    fundamentalCycleCoeff D sX hX (k + 1) γ W.val *
+      componentZeroCycleCoeff D sX hX L s k W.val (γW W) Z
 
 /-- At a fixed integral closed subspace `Z ⊆ X` only finitely many components contribute to
 `∑ n_i [Z(s|_{X_i})]_k`, so that sum is the finite sum of the source: a contributing
@@ -699,12 +699,12 @@ theorem hasFiniteSupport_componentZeroCycleSumCoeff
     (γW : ComponentGeometricRepresentatives D sX hX L s k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     Function.HasFiniteSupport fun W : ComponentsOfDeltaDimension D sX hX (k + 1) =>
-      fundamentalCycleCoeff D sX hX (k + 1) γ W.1 *
-        componentZeroCycleCoeff D sX hX L s k W.1 (γW W) Z := by
+      fundamentalCycleCoeff D sX hX (k + 1) γ W.val *
+        componentZeroCycleCoeff D sX hX L s k W.val (γW W) Z := by
   obtain ⟨V, hV, hVfin⟩ := locallyFinite_irreducibleComponents_points D sX hX
     (Z.ambientGenericPoint D.site D.base D.base_mem)
   have hfin : {W : ComponentsOfDeltaDimension D sX hX (k + 1) |
-      (subspacePointSet D.site D.base D.base_mem X W.1.subspace ∩ V).Nonempty}.Finite := by
+      (subspacePointSet D.site D.base D.base_mem X W.val.subspace ∩ V).Nonempty}.Finite := by
     refine Set.Finite.of_finite_image
       (f := ComponentsOfDeltaDimension.points D sX hX (k + 1)) (hVfin.subset ?_)
       ((injective_componentsOfDeltaDimension_points D sX hX (k + 1)).injOn)
@@ -713,7 +713,7 @@ theorem hasFiniteSupport_componentZeroCycleSumCoeff
   refine hfin.subset fun W hW => ?_
   have hcomp := right_ne_zero_of_mul (Function.mem_support.1 hW)
   exact ⟨Z.ambientGenericPoint D.site D.base D.base_mem,
-    subspacePointSet_subset_of_componentZeroCycleCoeff_ne_zero D sX hX L s k W.1 (γW W) Z
+    subspacePointSet_subset_of_componentZeroCycleCoeff_ne_zero D sX hX L s k W.val (γW W) Z
       hcomp ⟨Z.genericPoint D.site D.base D.base_mem, rfl⟩,
     mem_of_mem_nhds hV⟩
 
@@ -727,7 +727,7 @@ theorem componentZeroCycleSumCoeff_eq_zero_of_deltaDimension_ne
     (hZ : deltaDimension D sX Z ≠ k) :
     componentZeroCycleSumCoeff D sX hX L s k γ γW Z = 0 := by
   exact finsum_mul_eq_zero_of_forall _ _ fun W _ h =>
-    hZ (deltaDimension_eq_of_componentZeroCycleCoeff_ne_zero D sX hX L s k W.1 (γW W) Z h)
+    hZ (deltaDimension_eq_of_componentZeroCycleCoeff_ne_zero D sX hX L s k W.val (γW W) Z h)
 
 /-- The compatibility of the zero scheme of Stacks 0845 with restriction to an irreducible
 component, read on points: a point of `Z(s|_{X_i})` lies over a point of `Z(s)`.
@@ -740,12 +740,12 @@ of evaluation at the section, for want of quasi-coherent ideals on an algebraic 
 abbrev ComponentVanishingLocusOver : Prop :=
   ∀ (W : ComponentsOfDeltaDimension D sX hX (k + 1))
       (x : Space.points D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W.1).1.toFunctor),
-    pointsMap D.site D.base D.base_mem W.1.subspace.toFunctor W.1.subspace.ι
+        (componentVanishingLocus D sX hX L s W.val).val.toFunctor),
+    pointsMap D.site D.base D.base_mem W.val.subspace.toFunctor W.val.subspace.ι
         (pointsMap D.site D.base D.base_mem
-          (componentVanishingLocus D sX hX L s W.1).1.toFunctor
-          (componentVanishingLocus D sX hX L s W.1).1.ι x) ∈
-      subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).1
+          (componentVanishingLocus D sX hX L s W.val).val.toFunctor
+          (componentVanishingLocus D sX hX L s W.val).val.ι x) ∈
+      subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).val
 
 /-- Granting the compatibility of zero schemes with restriction, the component
 `[Z(s|_{X_i})]_k` contributes only at integral closed subspaces of `X` contained in `Z(s)`:
@@ -754,20 +754,20 @@ theorem subspacePointSet_subset_vanishingLocus_of_componentZeroCycleCoeff_ne_zer
     (hover : ComponentVanishingLocusOver D sX hX L s k)
     (W : ComponentsOfDeltaDimension D sX hX (k + 1))
     (γ : Space.points D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W.1).1.toFunctor →
+        (componentVanishingLocus D sX hX L s W.val).val.toFunctor →
       GeometricPoint D.site D.base D.base_mem
-        (componentVanishingLocus D sX hX L s W.1).1.toFunctor)
+        (componentVanishingLocus D sX hX L s W.val).val.toFunctor)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : componentZeroCycleCoeff D sX hX L s k W.1 γ Z ≠ 0) :
+    (hZ : componentZeroCycleCoeff D sX hX L s k W.val γ Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
-      subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).1 := by
+      subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).val := by
   obtain ⟨Z', rfl⟩ :=
-    exists_pushforward_eq_of_componentZeroCycleCoeff_ne_zero D sX hX L s k W.1 γ Z hZ
+    exists_pushforward_eq_of_componentZeroCycleCoeff_ne_zero D sX hX L s k W.val γ Z hZ
   rw [componentZeroCycleCoeff, cycleClosedPushforward_apply_pushforward] at hZ
   have hsub := subspacePointSet_subset_of_cycleCoeffOfClosedSubspace_ne_zero D
-    (W.1.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.1) k
-    (componentVanishingLocus D sX hX L s W.1).1
-    (componentVanishingLocus D sX hX L s W.1).2 γ Z' hZ
+    (W.val.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.val) k
+    (componentVanishingLocus D sX hX L s W.val).val
+    (componentVanishingLocus D sX hX L s W.val).property γ Z' hZ
   rw [IntegralClosedSubspace.subspacePointSet_pushforward]
   rintro x ⟨y, hy, rfl⟩
   obtain ⟨z, rfl⟩ := hsub hy
@@ -838,29 +838,29 @@ theorem cycleCoeffOfClosedSubspace_vanishingLocus_eq_componentZeroCycleSumCoeff
     (γ : Space.points D.site D.base D.base_mem X →
       GeometricPoint D.site D.base D.base_mem X)
     (γW : ComponentGeometricRepresentatives D sX hX L s k)
-    (γZ : Space.points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
+    (γZ : Space.points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
     (hover : ComponentVanishingLocusOver D sX hX L s k)
     (hlocal : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
       deltaDimension D sX Z = k →
         subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
-          subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).1 →
-        cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).1
-            (vanishingLocus D sX hX L s).2 k γZ Z =
+          subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).val →
+        cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).val
+            (vanishingLocus D sX hX L s).property k γZ Z =
           componentZeroCycleSumCoeff D sX hX L s k γ γW Z) :
-    cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).1
-        (vanishingLocus D sX hX L s).2 k γZ =
+    cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).val
+        (vanishingLocus D sX hX L s).property k γZ =
       componentZeroCycleSumCoeff D sX hX L s k γ γW := by
   funext Z
   by_cases h : deltaDimension D sX Z = k
   · by_cases hsub : subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).1
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).val
     · exact hlocal Z h hsub
-    · have hzero : cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).1
-          (vanishingLocus D sX hX L s).2 k γZ Z = 0 := by
+    · have hzero : cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).val
+          (vanishingLocus D sX hX L s).property k γZ Z = 0 := by
         by_contra hne
         exact hsub (subspacePointSet_subset_of_cycleCoeffOfClosedSubspace_ne_zero D sX hX k
-          (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 γZ Z hne)
+          (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property γZ Z hne)
       have hzero' : componentZeroCycleSumCoeff D sX hX L s k γ γW Z = 0 := by
         exact finsum_mul_eq_zero_of_forall _ _ fun W _ hw => hsub
           (subspacePointSet_subset_vanishingLocus_of_componentZeroCycleCoeff_ne_zero D sX hX
@@ -875,15 +875,15 @@ theorem forall_cycleCoeffOfClosedSubspace_eq_of_isEmpty_points
     (γ : Space.points D.site D.base D.base_mem X →
       GeometricPoint D.site D.base D.base_mem X)
     (γW : ComponentGeometricRepresentatives D sX hX L s k)
-    (γZ : Space.points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
+    (γZ : Space.points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
     (hempty : IsEmpty (Space.points D.site D.base D.base_mem X)) :
     ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
       deltaDimension D sX Z = k →
         subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
-          subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).1 →
-        cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).1
-            (vanishingLocus D sX hX L s).2 k γZ Z =
+          subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).val →
+        cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).val
+            (vanishingLocus D sX hX L s).property k γZ Z =
           componentZeroCycleSumCoeff D sX hX L s k γ γW Z :=
   fun Z _ _ => (hempty.false (Z.ambientGenericPoint D.site D.base D.base_mem)).elim
 
@@ -893,7 +893,7 @@ point. -/
 theorem componentVanishingLocusOver_of_isEmpty_points
     (hempty : IsEmpty (Space.points D.site D.base D.base_mem X)) :
     ComponentVanishingLocusOver D sX hX L s k :=
-  fun W _ => (hempty.false (W.1.ambientGenericPoint D.site D.base D.base_mem)).elim
+  fun W _ => (hempty.false (W.val.ambientGenericPoint D.site D.base D.base_mem)).elim
 
 end ZeroCycleOfSection
 

@@ -172,7 +172,7 @@ section Source
 
 variable {X' : AlgebraicSpaces B S hS} (pU : X' ⟶ X) (f : X ⟶ Y)
     (hU : IsEtale B S hS pU.hom) (k : X' ⟶ Y) (hk : pU ≫ f = k)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- **A chart diagram over `k = p_U ≫ f`, with its chart of `X'` postcomposed with the étale
 `p_U`, is a chart diagram over `f`.**
@@ -181,14 +181,14 @@ Postcomposition `AlgebraicGeometry.Space.smallEtalePostcomp` leaves the underlyi
 big fppf site of a chart unchanged, so the vertical scheme morphism and the chart of `Y` are
 carried over unchanged, and the commutation is the commutation of the given diagram with the
 composite read through `hk`. -/
-@[reducible] def ChartDiagram.postcompSource (e : ChartDiagram B S hS X'.1 Y.1 k.hom) :
-    ChartDiagram B S hS X.1 Y.1 f.hom where
+@[reducible] def ChartDiagram.postcompSource (e : ChartDiagram B S hS X'.obj Y.obj k.hom) :
+    ChartDiagram B S hS X.obj Y.obj f.hom where
   U := (smallEtalePostcomp B S hS pU hU).obj e.U
   V := e.V
   g := e.g
   comm := by
     subst hk
-    change (e.U.1.hom ≫ pU.hom) ≫ f.hom = yoneda.map e.g ≫ e.V.1.hom
+    change (e.U.obj.hom ≫ pU.hom) ≫ f.hom = yoneda.map e.g ≫ e.V.obj.hom
     exact (Category.assoc _ _ _).trans e.comm
 
 /-- **The chart sections of `f`, read as a linear map of sections along `k`.**  The sections of
@@ -216,7 +216,7 @@ noncomputable def modulePullbackEtaleSourceFMap :
 
 /-- The values of that linear map of sections are the chart sections of `f` at the
 source-postcomposed chart diagrams. -/
-theorem modulePullbackEtaleSourceFMap_app (e : ChartDiagram B S hS X'.1 Y.1 k.hom)
+theorem modulePullbackEtaleSourceFMap_app (e : ChartDiagram B S hS X'.obj Y.obj k.hom)
     (s : M.val.obj (op e.V)) :
     (modulePullbackEtaleSourceFMap B S hS pU f hU k hk M).app e s =
       modulePullbackChartSection B S hS f M
@@ -254,9 +254,9 @@ theorem modulePullbackHomFMap_modulePullbackEtaleSourceComparison :
 /-- The value of a morphism out of a pullback of modules on a chart section is the value of its
 chartwise transpose. -/
 private theorem modulePullback_hom_val_app_chartSection {X'' Y'' : AlgebraicSpaces B S hS}
-    (g : X'' ⟶ Y'') (M' : Modules.{u, u} B S hS Y''.1 Y''.2)
-    (N : Modules.{u, u} B S hS X''.1 X''.2) (u : (modulePullback B S hS g).obj M' ⟶ N)
-    (e : ChartDiagram B S hS X''.1 Y''.1 g.hom) (s : M'.val.obj (op e.V)) :
+    (g : X'' ⟶ Y'') (M' : Modules.{u, u} B S hS Y''.obj Y''.property)
+    (N : Modules.{u, u} B S hS X''.obj X''.property) (u : (modulePullback B S hS g).obj M' ⟶ N)
+    (e : ChartDiagram B S hS X''.obj Y''.obj g.hom) (s : M'.val.obj (op e.V)) :
     u.val.app (op e.U) (modulePullbackChartSection B S hS g M' e s) =
       (modulePullbackHomFMap B S hS g M' N u).app e s :=
   (congrArg (fun w ↦ u.val.app (op e.U) w)
@@ -272,7 +272,7 @@ chart sections (`AlgebraicGeometry.Space.modulePullbackHomFMap_app`, through
 chartwise transpose of the mixed comparison is the chart section of `f` at the
 source-postcomposed diagram. -/
 theorem modulePullbackEtaleSourceComparison_chartSection
-    (e : ChartDiagram B S hS X'.1 Y.1 k.hom) (s : M.val.obj (op e.V)) :
+    (e : ChartDiagram B S hS X'.obj Y.obj k.hom) (s : M.val.obj (op e.V)) :
     (modulePullbackEtaleSourceComparison B S hS pU f hU k hk M).val.app (op e.U)
         (modulePullbackChartSection B S hS k M e s) =
       modulePullbackChartSection B S hS f M
@@ -289,21 +289,21 @@ end Source
 section Coherence
 
 variable {X' : AlgebraicSpaces B S hS} (pU : X' ⟶ X) (f : X ⟶ Y)
-    (hU : IsEtale B S hS pU.hom) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (hU : IsEtale B S hS pU.hom) (M : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- **The chart diagram over an étale `p_U` with identity vertical morphism at a chart `W` of
 `X'`**: the chart `W` of `X'` above its own postcomposition, which is a chart of `X`.
 
 This is the diagram at which the chart section of `p_U^*` is the canonical image of a section of
 a module on `X` over the composite chart. -/
-@[reducible] def ChartDiagram.etaleUnit (W : SmallEtale B S hS X'.1) :
-    ChartDiagram B S hS X'.1 X.1 pU.hom where
+@[reducible] def ChartDiagram.etaleUnit (W : SmallEtale B S hS X'.obj) :
+    ChartDiagram B S hS X'.obj X.obj pU.hom where
   U := W
   V := (smallEtalePostcomp B S hS pU hU).obj W
   g := 𝟙 _
   comm := by
-    change W.1.hom ≫ pU.hom =
-      yoneda.map (𝟙 ((SmallEtale.toOver B S hS X'.1).obj W)) ≫ W.1.hom ≫ pU.hom
+    change W.obj.hom ≫ pU.hom =
+      yoneda.map (𝟙 ((SmallEtale.toOver B S hS X'.obj).obj W)) ≫ W.obj.hom ≫ pU.hom
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- **The two coherences of the comparisons of Stacks 03LU and Stacks 03LW with the chart
@@ -350,7 +350,7 @@ structure ModulePullbackEtaleSourceCoherence : Prop where
   docstring records both halves.  The field is kept here, rather than replaced by that
   residue, because the step from the residue to the general coherence is not proved; once it
   is, this field follows from it. -/
-  comp : ∀ (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)),
+  comp : ∀ (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)),
     ((modulePullbackCompIso B S hS pU f).hom.app M).val.app (op e.U)
         (modulePullbackChartSection B S hS pU ((modulePullback B S hS f).obj M)
           (ChartDiagram.etaleUnit B S hS pU hU e.U)
@@ -361,7 +361,7 @@ structure ModulePullbackEtaleSourceCoherence : Prop where
   diagram back to the section it came from.**  In the notation of
   `AlgebraicGeometry.Space.QuasiCoherentDescent.etaleSect` this says
   `etaleSect p_U (chartSection p_U N (etaleUnit W) t) = t`. -/
-  restrict : ∀ (W : SmallEtale B S hS X'.1)
+  restrict : ∀ (W : SmallEtale B S hS X'.obj)
       (t : ((modulePullback B S hS f).obj M).val.obj
         (op ((smallEtalePostcomp B S hS pU hU).obj W))),
     ((modulePullbackIsoEtaleModulePullback B S hS pU hU).hom.app
@@ -386,9 +386,9 @@ comparison equivalence of Stacks 03G1 rather than through the right Kan extensio
 `AlgebraicGeometry.Space.ranChartCone_π_ranIso_hom`, and it is the spelling in which the chart
 formula for the unit of étale restriction of sheaves of sets is stated.  Neither étaleness nor
 representability enters. -/
-private theorem moduleChartProjection_app_counitIso_hom (V : SmallEtale B S hS X.1)
+private theorem moduleChartProjection_app_counitIso_hom (V : SmallEtale B S hS X.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS pU V)) (comparisonFunctor B S hS X').op)
-    (P : Sheaf (SmallEtale.topology B S hS X'.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u))
     (x : ((smallEtaleDirectImage B S hS pU).obj P).obj.obj (op V)) :
     (moduleChartProjection B S hS pU V j).app P x =
       ((smallEtaleComparisonRestriction B S hS X').asEquivalence.counitIso.hom.app P).hom.app
@@ -404,7 +404,7 @@ chart morphism of the index of `AlgebraicGeometry.Space.ChartDiagram.etaleUnit` 
 `𝟙`: its image under `AlgebraicGeometry.Space.SmallEtale.toOver` is the vertical morphism of
 that diagram, which is the identity by construction, and a morphism of étale charts is
 determined by its underlying morphism of the big fppf site. -/
-private theorem eq_id_of_etaleUnit_index (W : SmallEtale B S hS X'.1)
+private theorem eq_id_of_etaleUnit_index (W : SmallEtale B S hS X'.obj)
     (nu : (smallEtalePostcomp B S hS pU hU).obj
         (indexOfChartDiagram B S hS pU (ChartDiagram.etaleUnit B S hS pU hU W)).right.unop ⟶
       (smallEtalePostcomp B S hS pU hU).obj W)
@@ -414,15 +414,15 @@ private theorem eq_id_of_etaleUnit_index (W : SmallEtale B S hS X'.1)
         (spacesEtalePostcompBaseChangeAdjunction B S hS pU hU).counit.app
           ((comparisonFunctor B S hS X).obj ((smallEtalePostcomp B S hS pU hU).obj W))) :
     nu = 𝟙 ((smallEtalePostcomp B S hS pU hU).obj W) :=
-  have h : (SmallEtale.toOver B S hS X.1).map nu =
-      𝟙 ((SmallEtale.toOver B S hS X'.1).obj W) :=
+  have h : (SmallEtale.toOver B S hS X.obj).map nu =
+      𝟙 ((SmallEtale.toOver B S hS X'.obj).obj W) :=
     (toOver_map_eq_chartBaseChangeMap B S hS pU hU
         ((smallEtalePostcomp B S hS pU hU).obj W)
         (indexOfChartDiagram B S hS pU (ChartDiagram.etaleUnit B S hS pU hU W)) nu hnu).trans
       (chartBaseChangeMap_indexOfChartDiagram B S hS pU
         (ChartDiagram.etaleUnit B S hS pU hU W))
   postcompLeft_injective B S hS pU hU W ((smallEtalePostcomp B S hS pU hU).obj W)
-    (h.trans ((SmallEtale.toOver B S hS X.1).map_id
+    (h.trans ((SmallEtale.toOver B S hS X.obj).map_id
       ((smallEtalePostcomp B S hS pU hU).obj W)).symm)
 
 /-- **The chart projection at the identity-vertical diagram of the unit of étale restriction of
@@ -434,7 +434,7 @@ sections along a morphism `ν` of charts, and at this index `ν = 𝟙`.
 The morphism `ν` exists because the comparison functor of Stacks 03G1 is full
 (`AlgebraicGeometry.Space.comparisonFunctor_full`). -/
 theorem moduleChartProjection_etaleUnit_setRestrictionAdjunction_unit
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS X'.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (W : SmallEtale B S hS X'.obj)
     (t : P.obj.obj (op ((smallEtalePostcomp B S hS pU hU).obj W))) :
     (moduleChartProjection B S hS pU ((smallEtalePostcomp B S hS pU hU).obj W)
           (indexOfChartDiagram B S hS pU (ChartDiagram.etaleUnit B S hS pU hU W))).app
@@ -470,7 +470,7 @@ module spelling.  This is a declaration of its own only so that the identificati
 `moduleSetSheaf` is spent once; a declaration that also crosses the unit exhausts the heartbeat
 budget at `whnf`. -/
 private theorem modulePushforwardCounitApp_etaleUnit_setRestrictionAdjunction_unit
-    (N : Modules.{u, u} B S hS X.1 X.2) (W : SmallEtale B S hS X'.1)
+    (N : Modules.{u, u} B S hS X.obj X.property) (W : SmallEtale B S hS X'.obj)
     (t : N.val.obj (op ((smallEtalePostcomp B S hS pU hU).obj W))) :
     modulePushforwardCounitApp B S hS pU
         ((etaleModulePullback.{u, u} B S hS pU hU).obj N)
@@ -486,7 +486,7 @@ private theorem modulePushforwardCounitApp_etaleUnit_setRestrictionAdjunction_un
 `AlgebraicGeometry.Space.etaleModulePullbackAdjunction` is, on sections, the unit of étale
 restriction of sheaves of sets, and for that the previous theorem applies. -/
 theorem modulePushforwardCounitApp_etaleUnit_unit
-    (N : Modules.{u, u} B S hS X.1 X.2) (W : SmallEtale B S hS X'.1)
+    (N : Modules.{u, u} B S hS X.obj X.property) (W : SmallEtale B S hS X'.obj)
     (t : N.val.obj (op ((smallEtalePostcomp B S hS pU hU).obj W))) :
     modulePushforwardCounitApp B S hS pU
         ((etaleModulePullback.{u, u} B S hS pU hU).obj N)
@@ -514,7 +514,7 @@ the direct image of the comparison is the unit of the transported adjunction
 (`CategoryTheory.Adjunction.ofNatIsoLeft_unit_app`).  What is left is
 `AlgebraicGeometry.Space.modulePushforwardCounitApp_etaleUnit_unit`. -/
 theorem modulePullbackIsoEtaleModulePullback_hom_modulePullbackChartSection_etaleUnit
-    (N : Modules.{u, u} B S hS X.1 X.2) (W : SmallEtale B S hS X'.1)
+    (N : Modules.{u, u} B S hS X.obj X.property) (W : SmallEtale B S hS X'.obj)
     (t : N.val.obj (op ((smallEtalePostcomp B S hS pU hU).obj W))) :
     ((modulePullbackIsoEtaleModulePullback B S hS pU hU).hom.app N).val.app (op W)
         (modulePullbackChartSection B S hS pU N
@@ -573,7 +573,7 @@ field holds for every étale `p_U` by
 so a consumer of `AlgebraicGeometry.Space.ModulePullbackEtaleSourceCoherence` need only produce
 the comparison of Stacks 03LU on chart sections. -/
 theorem ModulePullbackEtaleSourceCoherence.of_comp
-    (hcomp : ∀ (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)),
+    (hcomp : ∀ (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)),
       ((modulePullbackCompIso B S hS pU f).hom.app M).val.app (op e.U)
           (modulePullbackChartSection B S hS pU ((modulePullback B S hS f).obj M)
             (ChartDiagram.etaleUnit B S hS pU hU e.U)
@@ -588,8 +588,9 @@ theorem ModulePullbackEtaleSourceCoherence.of_comp
 
 /-- A natural isomorphism of functors of modules, read on sections, undoes itself. -/
 private theorem natIso_inv_hom_apply {C D : AlgebraicSpaces B S hS}
-    {F G : Modules.{u, u} B S hS C.1 C.2 ⥤ Modules.{u, u} B S hS D.1 D.2} (e : F ≅ G)
-    (N : Modules.{u, u} B S hS C.1 C.2) (W : SmallEtale B S hS D.1)
+    {F G : Modules.{u, u} B S hS C.obj C.property ⥤ Modules.{u, u} B S hS D.obj D.property}
+    (e : F ≅ G)
+    (N : Modules.{u, u} B S hS C.obj C.property) (W : SmallEtale B S hS D.obj)
     (m : (F.obj N).val.obj (op W)) :
     (e.inv.app N).val.app (op W) ((e.hom.app N).val.app (op W) m) = m :=
   CategoryTheory.congr_fun
@@ -598,7 +599,7 @@ private theorem natIso_inv_hom_apply {C D : AlgebraicSpaces B S hS}
 /-- The first coherence, read through the inverse of the comparison of Stacks 03LU. -/
 private theorem modulePullbackCompIso_inv_chartSection
     (hco : ModulePullbackEtaleSourceCoherence B S hS pU f hU M)
-    (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
+    (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
     ((modulePullbackCompIso B S hS pU f).inv.app M).val.app (op e.U)
         (modulePullbackChartSection B S hS (pU ≫ f) M e s) =
       modulePullbackChartSection B S hS pU ((modulePullback B S hS f).obj M)
@@ -613,10 +614,10 @@ private theorem modulePullbackCompIso_inv_chartSection
 /-- **Two morphisms out of a pullback of modules which agree on the chart sections are equal.**
 The chartwise transpose is injective and its values are the values on the chart sections. -/
 private theorem modulePullback_hom_ext_chartSection {X'' Y'' : AlgebraicSpaces B S hS}
-    (g : X'' ⟶ Y'') (M' : Modules.{u, u} B S hS Y''.1 Y''.2)
-    (N : Modules.{u, u} B S hS X''.1 X''.2)
+    (g : X'' ⟶ Y'') (M' : Modules.{u, u} B S hS Y''.obj Y''.property)
+    (N : Modules.{u, u} B S hS X''.obj X''.property)
     (u v : (modulePullback B S hS g).obj M' ⟶ N)
-    (h : ∀ (e : ChartDiagram B S hS X''.1 Y''.1 g.hom) (s : M'.val.obj (op e.V)),
+    (h : ∀ (e : ChartDiagram B S hS X''.obj Y''.obj g.hom) (s : M'.val.obj (op e.V)),
       u.val.app (op e.U) (modulePullbackChartSection B S hS g M' e s) =
         v.val.app (op e.U) (modulePullbackChartSection B S hS g M' e s)) :
     u = v := by
@@ -630,9 +631,9 @@ factors so that the two concrete morphisms are matched first-order against it; a
 `AlgebraicGeometry.Space.comp_val_app_apply` to them directly exhausts the recursion depth, the
 middle module having to be unified through the composite of the two pullback functors. -/
 private theorem comp_chartSection_eq {X'' Y'' : AlgebraicSpaces B S hS} (g : X'' ⟶ Y'')
-    (M' : Modules.{u, u} B S hS Y''.1 Y''.2)
-    {N P : Modules.{u, u} B S hS X''.1 X''.2} (u : (modulePullback B S hS g).obj M' ⟶ N)
-    (v : N ⟶ P) (e : ChartDiagram B S hS X''.1 Y''.1 g.hom) (s : M'.val.obj (op e.V))
+    (M' : Modules.{u, u} B S hS Y''.obj Y''.property)
+    {N P : Modules.{u, u} B S hS X''.obj X''.property} (u : (modulePullback B S hS g).obj M' ⟶ N)
+    (v : N ⟶ P) (e : ChartDiagram B S hS X''.obj Y''.obj g.hom) (s : M'.val.obj (op e.V))
     (y : N.val.obj (op e.U)) (z : P.val.obj (op e.U))
     (hu : u.val.app (op e.U) (modulePullbackChartSection B S hS g M' e s) = y)
     (hv : v.val.app (op e.U) y = z) :
@@ -646,7 +647,7 @@ identification of Stacks 03LW carries the chart section of `p_U ≫ f` to the ch
 `f` — which is the defining property of the mixed comparison. -/
 private theorem modulePullbackCompIso_inv_comp_etale_chartSection
     (hco : ModulePullbackEtaleSourceCoherence B S hS pU f hU M)
-    (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
+    (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
     ((modulePullbackCompIso B S hS pU f).inv.app M ≫
           (modulePullbackIsoEtaleModulePullback B S hS pU hU).hom.app
             ((modulePullback B S hS f).obj M)).val.app (op e.U)
@@ -691,7 +692,7 @@ theorem isIso_modulePullbackEtaleSourceComparison_of_coherence (k : X' ⟶ Y)
 chart.** -/
 theorem bijective_modulePullbackEtaleSourceComparison_val_app_of_coherence (k : X' ⟶ Y)
     (hk : pU ≫ f = k) (hco : ModulePullbackEtaleSourceCoherence B S hS pU f hU M)
-    (W : SmallEtale B S hS X'.1) :
+    (W : SmallEtale B S hS X'.obj) :
     Function.Bijective
       ((modulePullbackEtaleSourceComparison B S hS pU f hU k hk M).val.app (op W)) :=
   have := isIso_modulePullbackEtaleSourceComparison_of_coherence B S hS pU f hU M k hk hco
@@ -706,7 +707,7 @@ section Square
 
 variable {X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (a : X' ⟶ Y') (pU : X' ⟶ X)
     (pV : Y' ⟶ Y) (hU : IsEtale B S hS pU.hom) (hV : IsEtale B S hS pV.hom)
-    (hsq : a ≫ pV = pU ≫ f) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (hsq : a ≫ pV = pU ≫ f) (M : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- **Postcomposing the chart of `X'` of a target-postcomposed diagram postcomposes both
 charts.**  Both sides have `AlgebraicGeometry.Space.smallEtalePostcomp` of the chart of `X'` as
@@ -716,7 +717,7 @@ the given diagram.
 This is the one definitional identification the factorization below needs, isolated so that it is
 performed once. -/
 theorem ChartDiagram.postcompSource_postcompTarget
-    (e : ChartDiagram B S hS X'.1 Y'.1 a.hom) :
+    (e : ChartDiagram B S hS X'.obj Y'.obj a.hom) :
     ChartDiagram.postcompSource B S hS pU f hU (a ≫ pV) hsq.symm
         (e.postcompTarget B S hS a pV hV) =
       ChartDiagram.postcomp B S hS f a pU pV hU hV hsq e :=
@@ -758,7 +759,7 @@ the same sections.**  The comparison of the étale target is an isomorphism, so 
 the sections over every chart, and the factorization identifies the one map with the other
 composed with it. -/
 theorem bijective_modulePullbackEtaleSquareComparison_val_app_iff
-    (hrep : yoneda.relativelyRepresentable pV.hom) (W : SmallEtale B S hS X'.1) :
+    (hrep : yoneda.relativelyRepresentable pV.hom) (W : SmallEtale B S hS X'.obj) :
     Function.Bijective
         ((modulePullbackEtaleSquareComparison B S hS f a pU pV hU hV hsq M).val.app (op W)) ↔
       Function.Bijective
@@ -793,10 +794,10 @@ holds because `AlgebraicGeometry.Space.chartToSpace` is relatively representable
 algebraic space, and the former is absorbed into the morphism the mixed comparison is taken
 at. -/
 theorem bijective_modulePullbackChartBaseChange_of_bijective_etaleSource (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (hcomp : Function.Bijective
       ((modulePullbackEtaleSourceComparison B S hS (chartToSpace B S hS X d.U) f
         (isEtale_chartToSpace B S hS X d.U)
@@ -810,7 +811,7 @@ theorem bijective_modulePullbackChartBaseChange_of_bijective_etaleSource (f : X 
       (chartSpaceMapOver B S hS d.g) (chartToSpace B S hS X d.U) (chartToSpace B S hS Y d.V)
       (isEtale_chartToSpace B S hS X d.U) (isEtale_chartToSpace B S hS Y d.V)
       (chartSpaceMapOver_comp_chartToSpace B S hS f d.g d.comm.symm) M
-      (Functor.relativelyRepresentable.of_diag Y.2.diagonal_representable
+      (Functor.relativelyRepresentable.of_diag Y.property.diagonal_representable
         (chartToSpace B S hS Y d.V).hom)
       (chartSpaceIdChartDiagram B S hS f d).U).2 hcomp)
 
@@ -825,10 +826,10 @@ two equations of `AlgebraicGeometry.Space.ModulePullbackEtaleSourceCoherence` ho
 structure morphism of `d.U` and `f`.  No presentation of `M` is assumed, no square appears, and
 the only unproved input is a pair of equations between sections over a chart. -/
 theorem bijective_modulePullbackChartBaseChange_of_coherence (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (hco : ModulePullbackEtaleSourceCoherence B S hS (chartToSpace B S hS X d.U) f
       (isEtale_chartToSpace B S hS X d.U) M) :
     letI := chartDiagramAlgebra B S hS f d

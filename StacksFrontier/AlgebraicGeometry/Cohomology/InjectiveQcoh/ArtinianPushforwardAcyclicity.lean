@@ -62,12 +62,13 @@ abelian group is.
 * [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -76,6 +77,13 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Pullbacks of presheaves on the big fppf site over `S`, supplied directly: instance search
+for them now times out. -/
+local instance (priority := high) hasLimit_cospan_presheaf_ArtinianPushforwardAcyclicity
+    {Z₁ Z₂ Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Z₁ ⟶ Z) (f : Z₂ ⟶ Z) :
+    HasLimit (cospan g f) :=
+  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
 
 /-- A module is zero as soon as its underlying abelian group is. -/
 theorem isZero_of_isZero_forget₂_addCommGrpCat {R : Type*} [Ring R] {M : ModuleCat.{u + 1} R}
@@ -104,9 +112,11 @@ cohomology on the affine `T` by
 theorem isZero_rightDerived_globalSectionsFunctor_of_iso_schemeSpace
     {P : AlgebraicSpaces B S hS} (T : BigFppfOver B S hS)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (ε : P ≅ schemeSpace T)
-    (M : Modules.{u, u} B S hS P.1 P.2) (hM : M.IsQuasicoherentOnSite) (n : ℕ) (hn : 0 < n) :
+    (M : Modules.{u, u} B S hS P.obj P.property) (hM : M.IsQuasicoherentOnSite) (n : ℕ)
+        (hn : 0 < n) :
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS P.1 P.2).O)).rightDerived
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS P.obj P.property).O)).rightDerived
         n).obj M) := by
   have : IsIso ε.hom.hom := (ObjectProperty.ι _).map_isIso ε.hom
   have hε : IsAffineHom B S hS ε.hom.hom := isAffineHom_of_isIso ε.hom.hom
@@ -123,10 +133,10 @@ space and `ℱ` a quasi-coherent `𝒪_X`-module of the form `(Z ⟶ X)_*𝒢` w
 an Artinian ring and `𝒢` coherent.  Then `H^p(U, ℱ|_U) = 0` for `p > 0`. -/
 theorem isZero_etaleRestrictionCohomology_of_isArtinianPushforward
     (hZ : B.Contains (⊤_ Scheme.{u})) {X U : AlgebraicSpaces B S hS}
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (g : U ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hUqc : IsQuasiCompactSpace B S hS U.1) (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1)
-    (p : ℕ) (hp : 0 < p) (M : QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
+    (hUqc : IsQuasiCompactSpace B S hS U.obj) (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.obj)
+    (p : ℕ) (hp : 0 < p) (M : QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
     (hM : IsArtinianPushforward B S hS X M.obj) :
     IsZero ((etaleRestrictionCohomology B S hS g hg p).obj M) := by
   obtain ⟨Z, hZaff, hZart, gZ, G, hG, ⟨e⟩⟩ := hM
@@ -138,19 +148,20 @@ theorem isZero_etaleRestrictionCohomology_of_isArtinianPushforward
   let snd : P ⟶ U := ObjectProperty.homMk (pullback.snd gZ.hom g.hom)
   have hfst : IsEtale B S hS fst.hom := isEtale_of_isPullback B S hS snd fst g gZ sq.flip hg
   have hgZ : IsAffineHom B S hS gZ.hom :=
-    isAffineHom_of_isLocallyArtinian B S hS hZ X.2 hXqs Z gZ.hom
+    isAffineHom_of_isLocallyArtinian B S hS hZ X.property hXqs Z gZ.hom
   have hsnd : IsAffineHom B S hS snd.hom :=
     IsAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS sq) hgZ
   -- `P` is quasi-compact and quasi-separated, being affine over `U`
-  have hPqc : IsQuasiCompactSpace B S hS P.1 :=
-    isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 U.1) snd.hom))
-      (isQuasiCompact_of_isAffineHom' B S hS snd.hom P.2 U.2 hsnd U.1 U.2 hUqc (𝟙 U.1))
-  have hPqs : IsAbsolutelyQuasiSeparated B S hS hZ P.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ P.2 hUqs
-      (isQuasiSeparated_of_isAffineHom B S hS snd.hom P.2 U.2 hsnd)
+  have hPqc : IsQuasiCompactSpace B S hS P.obj :=
+    isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 U.obj) snd.hom))
+      (isQuasiCompact_of_isAffineHom' B S hS snd.hom P.property U.property hsnd U.obj U.property
+          hUqc (𝟙 U.obj))
+  have hPqs : IsAbsolutelyQuasiSeparated B S hS hZ P.obj :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ P.property hUqs
+      (isQuasiSeparated_of_isAffineHom B S hS snd.hom P.property U.property hsnd)
   -- hence affine, being étale over the spectrum of an Artinian ring
   obtain ⟨T, eT, hT⟩ := exists_iso_yoneda_isAffine_of_etale_over_isLocallyArtinian B S hS hZ
-    P.2 fst.hom hfst hPqc hPqs
+    P.property fst.hom hfst hPqc hPqs
   let ε : P ≅ schemeSpace T := (ObjectProperty.fullyFaithfulι _).preimageIso eT
   -- the restriction of `𝒢` to `P` is quasi-coherent
   have hG' : ((etaleModulePullback B S hS fst hfst).obj G).IsQuasicoherentOnSite :=
@@ -162,7 +173,7 @@ theorem isZero_etaleRestrictionCohomology_of_isArtinianPushforward
       ((modulePushforwardEtaleBaseChangeIso B S hS fst snd gZ g sq hg).app G).symm
   refine IsZero.of_iso ?_ (((globalSectionsFunctor.{u + 1, u, u, u}
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS U.1 U.2).O)).rightDerived p).mapIso b)
+      (smallEtaleRingedSite B S hS U.obj U.property).O)).rightDerived p).mapIso b)
   refine isZero_of_isZero_forget₂_addCommGrpCat ?_
   refine IsZero.of_iso ?_ (cohomologyIsoOfIsAffineHom B S hS snd hsnd _ hG' p).symm
   exact (forget₂ _ AddCommGrpCat.{u + 1}).map_isZero
@@ -172,9 +183,9 @@ theorem isZero_etaleRestrictionCohomology_of_isArtinianPushforward
 quasi-separated `X` and a quasi-compact and quasi-separated `U` étale over it. -/
 theorem isZeroEtaleRestrictionCohomologyOfArtinian
     (hZ : B.Contains (⊤_ Scheme.{u})) {X U : AlgebraicSpaces B S hS}
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (g : U ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hUqc : IsQuasiCompactSpace B S hS U.1) (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1)
+    (hUqc : IsQuasiCompactSpace B S hS U.obj) (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.obj)
     (p : ℕ) : IsZeroEtaleRestrictionCohomologyOfArtinian B S hS g hg p :=
   fun hp M hM =>
     isZero_etaleRestrictionCohomology_of_isArtinianPushforward B S hS hZ hXqs g hg hUqc hUqs p hp

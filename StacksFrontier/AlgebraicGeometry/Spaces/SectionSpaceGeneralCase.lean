@@ -165,7 +165,7 @@ theorem isEtale_of_isEtale_terminal_from {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ T
   exact etale_of_etale_over ((BigFppfOver.toScheme B S hS).map m)
     (p := B.inclusion.map A.hom) (q := B.inclusion.map C.hom)
     (by
-      show B.inclusion.map m.left ≫ B.inclusion.map C.hom = B.inclusion.map A.hom
+      change B.inclusion.map m.left ≫ B.inclusion.map C.hom = B.inclusion.map A.hom
       rw [← B.inclusion.map_comp]
       exact congrArg B.inclusion.map (Over.w m))
 
@@ -231,6 +231,18 @@ end Relocalize
 
 /-! ### The kernel pair of a comparison of spaces of sections -/
 
+/-- Pullbacks of presheaves on the big fppf site over `U` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_SectionSpaceGeneralCase {B : BigFppfSite.{u}}
+    {U : Scheme.{u}} {hU : B.Contains U} :
+    HasPullbacks ((BigFppfOver B U hU)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_SectionSpaceGeneralCase
+    {B : BigFppfSite.{u}} {U : Scheme.{u}} {hU : B.Contains U}
+    {X Y Z : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section KernelPair
 
 variable {B : BigFppfSite.{u}} {U : Scheme.{u}} {hU : B.Contains U}
@@ -246,24 +258,24 @@ theorem pullback_fst_comp_eq_snd_comp (hp : p ≫ w = w₁) :
 /-- The section of `W₁ ×_W W₁ ⟶ Z` over `T` determined by two sections of `W₁ ⟶ Z` whose
 postcompositions with `p` agree. -/
 noncomputable def SectionsOver.pullbackLift (_hp : p ≫ w = w₁) {T : BigFppfOver B U hU}
-    (σ τ : SectionsOver B U hU Z T W₁ w₁) (h : σ.1 ≫ p = τ.1 ≫ p) :
+    (σ τ : SectionsOver B U hU Z T W₁ w₁) (h : σ.val ≫ p = τ.val ≫ p) :
     SectionsOver B U hU Z T (pullback p p) (pullback.snd p p ≫ w₁) :=
-  ⟨pullback.lift σ.1 τ.1 h, by
+  ⟨pullback.lift σ.val τ.val h, by
     rw [← Category.assoc, pullback.lift_snd]
-    exact τ.2⟩
+    exact τ.property⟩
 
 /-- The morphism `T ⟶ W₁ ×_W W₁` underlying `SectionsOver.pullbackLift hp σ τ h` is
 `pullback.lift σ.1 τ.1 h`. -/
 @[simp]
 theorem SectionsOver.pullbackLift_coe (hp : p ≫ w = w₁) {T : BigFppfOver B U hU}
-    (σ τ : SectionsOver B U hU Z T W₁ w₁) (h : σ.1 ≫ p = τ.1 ≫ p) :
-    (SectionsOver.pullbackLift hp σ τ h).1 = pullback.lift σ.1 τ.1 h :=
+    (σ τ : SectionsOver B U hU Z T W₁ w₁) (h : σ.val ≫ p = τ.val ≫ p) :
+    (SectionsOver.pullbackLift hp σ τ h).val = pullback.lift σ.val τ.val h :=
   rfl
 
 /-- Taking the section of `W₁ ×_W W₁ ⟶ Z` determined by two sections commutes with restriction. -/
 theorem SectionsOver.restrict_pullbackLift (hp : p ≫ w = w₁) {T T' : BigFppfOver B U hU}
-    (f : T' ⟶ T) (σ τ : SectionsOver B U hU Z T W₁ w₁) (h : σ.1 ≫ p = τ.1 ≫ p)
-    (h' : (SectionsOver.restrict f σ).1 ≫ p = (SectionsOver.restrict f τ).1 ≫ p) :
+    (f : T' ⟶ T) (σ τ : SectionsOver B U hU Z T W₁ w₁) (h : σ.val ≫ p = τ.val ≫ p)
+    (h' : (SectionsOver.restrict f σ).val ≫ p = (SectionsOver.restrict f τ).val ≫ p) :
     SectionsOver.restrict f (SectionsOver.pullbackLift hp σ τ h) =
       SectionsOver.pullbackLift hp (SectionsOver.restrict f σ) (SectionsOver.restrict f τ) h' := by
   refine Subtype.ext ?_
@@ -277,8 +289,8 @@ space of sections of `w₁` whose postcompositions with the comparison morphism 
 private noncomputable def sectionSpacePairLift (hp : p ≫ w = w₁)
     {A : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u} (a b : A ⟶ sectionSpace B U hU Z W₁ w₁)
     (key : ∀ (T : BigFppfOver B U hU) (ξ : A.obj (op T)),
-      (sectionSpaceEquiv B U hU Z T W₁ w₁ (a.app (op T) ξ)).1 ≫ p =
-        (sectionSpaceEquiv B U hU Z T W₁ w₁ (b.app (op T) ξ)).1 ≫ p) :
+      (sectionSpaceEquiv B U hU Z T W₁ w₁ (a.app (op T) ξ)).val ≫ p =
+        (sectionSpaceEquiv B U hU Z T W₁ w₁ (b.app (op T) ξ)).val ≫ p) :
     A ⟶ sectionSpace B U hU Z (pullback p p) (pullback.snd p p ≫ w₁) where
   app T₀ := ↾fun ξ =>
       (sectionSpaceEquiv B U hU Z T₀.unop (pullback p p) (pullback.snd p p ≫ w₁)).symm
@@ -307,9 +319,9 @@ private noncomputable def sectionSpacePairLift (hp : p ≫ w = w₁)
             (sectionSpaceEquiv B U hU Z T W₁ w₁ (b.app (op T) ξ)) (key T ξ)))
     apply (sectionSpaceEquiv B U hU Z T' (pullback p p) (pullback.snd p p ≫ w₁)).injective
     have hres : (SectionsOver.restrict f.unop
-          (sectionSpaceEquiv B U hU Z T W₁ w₁ (a.app (op T) ξ))).1 ≫ p =
+          (sectionSpaceEquiv B U hU Z T W₁ w₁ (a.app (op T) ξ))).val ≫ p =
         (SectionsOver.restrict f.unop
-          (sectionSpaceEquiv B U hU Z T W₁ w₁ (b.app (op T) ξ))).1 ≫ p := by
+          (sectionSpaceEquiv B U hU Z T W₁ w₁ (b.app (op T) ξ))).val ≫ p := by
       rw [← hnat a T T' f.unop ξ, ← hnat b T T' f.unop ξ]
       exact key T' (A.map f.unop.op ξ)
     rw [Equiv.apply_symm_apply, sectionSpaceEquiv_restrict, Equiv.apply_symm_apply,
@@ -326,8 +338,8 @@ private noncomputable def sectionSpacePairLift (hp : p ≫ w = w₁)
 private theorem sectionSpaceEquiv_sectionSpacePairLift (hp : p ≫ w = w₁)
     {A : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u} (a b : A ⟶ sectionSpace B U hU Z W₁ w₁)
     (key : ∀ (T : BigFppfOver B U hU) (ξ : A.obj (op T)),
-      (sectionSpaceEquiv B U hU Z T W₁ w₁ (a.app (op T) ξ)).1 ≫ p =
-        (sectionSpaceEquiv B U hU Z T W₁ w₁ (b.app (op T) ξ)).1 ≫ p)
+      (sectionSpaceEquiv B U hU Z T W₁ w₁ (a.app (op T) ξ)).val ≫ p =
+        (sectionSpaceEquiv B U hU Z T W₁ w₁ (b.app (op T) ξ)).val ≫ p)
     (T : BigFppfOver B U hU) (ξ : A.obj (op T)) :
     sectionSpaceEquiv B U hU Z T (pullback p p) (pullback.snd p p ≫ w₁)
         ((sectionSpacePairLift hp a b key).app (op T) ξ) =
@@ -350,20 +362,20 @@ theorem isPullback_sectionSpaceMap_self (hp : p ≫ w = w₁) :
       {y : Y ⟶ yoneda.obj Z} {g : X ⟶ Y} (hg : g ≫ y = x) {A : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u}
       {a b : A ⟶ sectionSpace B U hU Z X x}, a ≫ sectionSpaceMap hg = b ≫ sectionSpaceMap hg →
       ∀ (T : BigFppfOver B U hU) (ξ : A.obj (op T)),
-        (sectionSpaceEquiv B U hU Z T X x (a.app (op T) ξ)).1 ≫ g =
-          (sectionSpaceEquiv B U hU Z T X x (b.app (op T) ξ)).1 ≫ g := by
+        (sectionSpaceEquiv B U hU Z T X x (a.app (op T) ξ)).val ≫ g =
+          (sectionSpaceEquiv B U hU Z T X x (b.app (op T) ξ)).val ≫ g := by
     intro X Y x y g hg A a b hab T ξ
     have h : (sectionSpaceMap hg).app (op T) (a.app (op T) ξ) =
         (sectionSpaceMap hg).app (op T) (b.app (op T) ξ) :=
       ConcreteCategory.congr_hom (NatTrans.congr_app hab (op T)) ξ
-    have h' := congrArg (fun t => (sectionSpaceEquiv B U hU Z T Y y t).1) h
+    have h' := congrArg (fun t => (sectionSpaceEquiv B U hU Z T Y y t).val) h
     rwa [sectionSpaceEquiv_sectionSpaceMap, sectionSpaceEquiv_sectionSpaceMap,
       SectionsOver.pushforward_coe, SectionsOver.pushforward_coe] at h'
   refine IsPullback.mk' ?_ ?_ ?_
   · refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun s => ?_)
     obtain ⟨T⟩ := T₀
     apply (sectionSpaceEquiv B U hU Z T W w).injective
-    show sectionSpaceEquiv B U hU Z T W w ((sectionSpaceMap hp).app (op T)
+    change sectionSpaceEquiv B U hU Z T W w ((sectionSpaceMap hp).app (op T)
         ((sectionSpaceMap (pullback_fst_comp_eq_snd_comp hp)).app (op T) s)) =
       sectionSpaceEquiv B U hU Z T W w ((sectionSpaceMap hp).app (op T)
         ((sectionSpaceMap (rfl : pullback.snd p p ≫ w₁ = pullback.snd p p ≫ w₁)).app (op T) s))
@@ -386,7 +398,7 @@ theorem isPullback_sectionSpaceMap_self (hp : p ≫ w = w₁) :
     · refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun ξ => ?_)
       obtain ⟨T⟩ := T₀
       apply (sectionSpaceEquiv B U hU Z T W₁ w₁).injective
-      show sectionSpaceEquiv B U hU Z T W₁ w₁
+      change sectionSpaceEquiv B U hU Z T W₁ w₁
           ((sectionSpaceMap (pullback_fst_comp_eq_snd_comp hp)).app (op T)
             ((sectionSpacePairLift hp a b key).app (op T) ξ)) = _
       rw [sectionSpaceEquiv_sectionSpaceMap, sectionSpaceEquiv_sectionSpacePairLift]
@@ -395,7 +407,7 @@ theorem isPullback_sectionSpaceMap_self (hp : p ≫ w = w₁) :
     · refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun ξ => ?_)
       obtain ⟨T⟩ := T₀
       apply (sectionSpaceEquiv B U hU Z T W₁ w₁).injective
-      show sectionSpaceEquiv B U hU Z T W₁ w₁
+      change sectionSpaceEquiv B U hU Z T W₁ w₁
           ((sectionSpaceMap (rfl : pullback.snd p p ≫ w₁ = pullback.snd p p ≫ w₁)).app (op T)
             ((sectionSpacePairLift hp a b key).app (op T) ξ)) = _
       rw [sectionSpaceEquiv_sectionSpaceMap, sectionSpaceEquiv_sectionSpacePairLift]
@@ -521,7 +533,7 @@ theorem sectionSpaceMap_diagonal_comp_snd (hp : p ≫ w = v) :
   refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun s => ?_)
   obtain ⟨T⟩ := T₀
   apply (sectionSpaceEquiv B U hU Z T (yoneda.obj V) v).injective
-  show sectionSpaceEquiv B U hU Z T (yoneda.obj V) v
+  change sectionSpaceEquiv B U hU Z T (yoneda.obj V) v
       ((sectionSpaceMap (rfl : pullback.snd p p ≫ v = pullback.snd p p ≫ v)).app (op T)
         ((sectionSpaceMap (diagonal_comp_snd_comp hp)).app (op T) s)) =
       sectionSpaceEquiv B U hU Z T (yoneda.obj V) v s
@@ -538,7 +550,7 @@ theorem sectionSpaceMap_diagonal_comp_fst (hp : p ≫ w = v) :
   refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun s => ?_)
   obtain ⟨T⟩ := T₀
   apply (sectionSpaceEquiv B U hU Z T (yoneda.obj V) v).injective
-  show sectionSpaceEquiv B U hU Z T (yoneda.obj V) v
+  change sectionSpaceEquiv B U hU Z T (yoneda.obj V) v
       ((sectionSpaceMap (pullback_fst_comp_eq_snd_comp hp)).app (op T)
         ((sectionSpaceMap (diagonal_comp_snd_comp hp)).app (op T) s)) =
       sectionSpaceEquiv B U hU Z T (yoneda.obj V) v s

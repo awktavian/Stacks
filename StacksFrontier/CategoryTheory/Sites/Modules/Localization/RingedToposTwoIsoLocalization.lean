@@ -53,10 +53,10 @@ isomorphic sheaves are two different ringed topoi with equivalent, not equal, si
 Identifying the two localizations along that isomorphism is `Stacks 04J4`'s relocalization, and
 would give a bona fide `TwoIso` between `f.localized G` and the composite of `g.localized G`
 with it. That is unavailable here for a universe reason, not a mathematical one:
-`AlgebraicGeometry.RingedTopos.relocalizationMorphism` factors through
-`AlgebraicGeometry.RingedTopos.toStacks04H9` and so exists only for a `RingedTopos.{u, u, u}`,
-whereas Stacks 04I7's small étale ringed topoi are `RingedTopos.{u, u + 1, u}` — exactly the
-generality at which `localized` was made available and `relocalizationMorphism` was not. The
+`AlgebraicGeometry.RingedSite.sheafRelocalizationMorphism` factors through
+`AlgebraicGeometry.RingedSite.toStacks04H9` and so exists only for a `RingedSite.{u, u, u}`,
+whereas Stacks 04I7's small étale ringed topoi are `RingedSite.{u + 1, u, u}` — exactly the
+generality at which `localized` was made available and `sheafRelocalizationMorphism` was not. The
 blocking piece is `Stacks.Sheaves.LocalizedRingedTopos.elementPostcomp` together with its
 continuity and cocontinuity, in
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardRightExact.lean`, stated at a single
@@ -106,7 +106,7 @@ descent recorded as missing in the implementation notes of
 
 **Universes.** As for `localized`: the morphisms of the two sites and the sections of their
 structure sheaves lie in one universe `v`, their objects in an independent universe `u`, and both
-sites are essentially `v`-small. At `RingedTopos.{u, u + 1, u}` the smallness instances are
+sites are essentially `v`-small. At `RingedSite.{u + 1, u, u}` the smallness instances are
 discharged by `AlgebraicGeometry.SmallEtale.essentiallySmall`, so `localized` applies verbatim to
 a 2-isomorphism of the morphisms of small étale ringed topoi of two morphisms of schemes, which
 is the generality Stacks 04I7 needs.
@@ -127,7 +127,7 @@ universe v u
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X Y : RingedTopos.{v, u, v}} [EssentiallySmall.{v} X.C] [EssentiallySmall.{v} Y.C]
+variable {X Y : RingedSite.{u, v, v}} [EssentiallySmall.{v} X.C] [EssentiallySmall.{v} Y.C]
   [X.J.HasSheafCompose (forget RingCat.{v})]
   [Y.J.HasSheafCompose (forget RingCat.{v})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{v} RingCat.{v})]
@@ -152,12 +152,12 @@ localization of `X` at `f⁻¹G` — so `TwoIso (f.localized G) (g.localized G)`
 implementation notes of this file explain why, and why the identification needed to make it one
 is unavailable at these universes. -/
 noncomputable def TwoIso.localized {f g : RingedToposHom X Y} (t : TwoIso f g) (G : Y.Topos) :
-    (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
+    (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
         (f.localized G).toToposHom.pushforward ≅
-      (X.localizationMorphism (g.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
+      (X.sheafLocalizationMorphism (g.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
         (g.localized G).toToposHom.pushforward :=
   f.localizationCompPushforwardIso G ≪≫
-    Functor.isoWhiskerRight t.e (Y.localizationMorphism G).toToposHom.inverseImage ≪≫
+    Functor.isoWhiskerRight t.e (Y.sheafLocalizationMorphism G).toToposHom.inverseImage ≪≫
     (g.localizationCompPushforwardIso G).symm
 
 namespace TwoIso
@@ -169,7 +169,7 @@ theorem localized_hom_app {f g : RingedToposHom X Y} (t : TwoIso f g) (G : Y.Top
     (H : X.Topos) :
     (t.localized G).hom.app H =
       (f.localizationCompPushforwardIso G).hom.app H ≫
-        (Y.localizationMorphism G).toToposHom.inverseImage.map (t.e.hom.app H) ≫
+        (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (t.e.hom.app H) ≫
         (g.localizationCompPushforwardIso G).inv.app H :=
   rfl
 
@@ -178,10 +178,10 @@ theorem localized_inv_app {f g : RingedToposHom X Y} (t : TwoIso f g) (G : Y.Top
     (H : X.Topos) :
     (t.localized G).inv.app H =
       (g.localizationCompPushforwardIso G).hom.app H ≫
-        (Y.localizationMorphism G).toToposHom.inverseImage.map (t.e.inv.app H) ≫
+        (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (t.e.inv.app H) ≫
         (f.localizationCompPushforwardIso G).inv.app H := by
   change ((g.localizationCompPushforwardIso G).hom.app H ≫
-      (Y.localizationMorphism G).toToposHom.inverseImage.map (t.e.inv.app H)) ≫
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (t.e.inv.app H)) ≫
     (f.localizationCompPushforwardIso G).inv.app H = _
   rw [Category.assoc]
 
@@ -192,11 +192,11 @@ of the target. This is the statement that `localized` carries no information bey
 theorem localized_conjugate {f g : RingedToposHom X Y} (t : TwoIso f g) (G : Y.Topos) :
     (f.localizationCompPushforwardIso G).inv ≫ (t.localized G).hom ≫
         (g.localizationCompPushforwardIso G).hom =
-      Functor.whiskerRight t.e.hom (Y.localizationMorphism G).toToposHom.inverseImage := by
+      Functor.whiskerRight t.e.hom (Y.sheafLocalizationMorphism G).toToposHom.inverseImage := by
   refine NatTrans.ext (funext fun H => ?_)
   change (f.localizationCompPushforwardIso G).inv.app H ≫
       (t.localized G).hom.app H ≫ (g.localizationCompPushforwardIso G).hom.app H =
-    (Y.localizationMorphism G).toToposHom.inverseImage.map (t.e.hom.app H)
+    (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (t.e.hom.app H)
   rw [localized_hom_app]
   simp
 
@@ -210,12 +210,12 @@ This is the compatibility in the form the restricted comparison of `localized_co
 Reading it against the structure map of `f.localized G` itself needs the compatibility of
 Stacks 04IF's square with the three structure maps, which this repository does not carry. -/
 theorem localized_commutes {f g : RingedToposHom X Y} (t : TwoIso f g) (G : Y.Topos) :
-    (Y.localizationMorphism G).toToposHom.inverseImage.map (forgetFSharp f) ≫
+    (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (forgetFSharp f) ≫
         (Functor.whiskerRight t.e.hom
-          (Y.localizationMorphism G).toToposHom.inverseImage).app (X.forgetRing.obj X.O) =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map (forgetFSharp g) :=
-  ((Y.localizationMorphism G).toToposHom.inverseImage.map_comp _ _).symm.trans
-    (congrArg (Y.localizationMorphism G).toToposHom.inverseImage.map t.commutes)
+          (Y.sheafLocalizationMorphism G).toToposHom.inverseImage).app (X.forgetRing.obj X.O) =
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (forgetFSharp g) :=
+  ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map_comp _ _).symm.trans
+    (congrArg (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map t.commutes)
 
 /-- Restriction takes the identity 2-isomorphism to the identity. -/
 theorem localized_refl (f : RingedToposHom X Y) (G : Y.Topos) :
@@ -252,7 +252,7 @@ hypothesis is the sheaf-theoretic statement that the family covers, and holds in
 setting for a jointly surjective family — see the implementation notes of this file. -/
 theorem eq_of_forall_localized_eq {f g : RingedToposHom X Y} {ι : Type*} (Gi : ι → Y.Topos)
     (hfaithful : JointlyFaithful
-      (fun i => (Y.localizationMorphism (Gi i)).toToposHom.inverseImage))
+      (fun i => (Y.sheafLocalizationMorphism (Gi i)).toToposHom.inverseImage))
     {t t' : TwoIso f g} (h : ∀ i, t.localized (Gi i) = t'.localized (Gi i)) :
     t = t' := by
   suffices he : t.e = t'.e by

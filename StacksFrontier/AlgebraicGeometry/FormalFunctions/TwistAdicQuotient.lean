@@ -145,7 +145,7 @@ public lemma idealPowerMultiple_eq_bot_of_baseScalar_eq_zero (I : Ideal A) (k : 
       Ideal.map_le_iff_le_comap]
     intro a ha
     refine Ideal.mem_comap.2 (Module.mem_annihilator.2 fun y => ?_)
-    have h0 : ((AlgebraicGeometry.baseScalar A (Over.mk f) a).app M).val.app (op U.1) y = 0 := by
+    have h0 : ((AlgebraicGeometry.baseScalar A (Over.mk f) a).app M).val.app (op U.val) y = 0 := by
       rw [h a ha]; rfl
     exact h0
   exact Module.mem_annihilator.1 (hle hr) x

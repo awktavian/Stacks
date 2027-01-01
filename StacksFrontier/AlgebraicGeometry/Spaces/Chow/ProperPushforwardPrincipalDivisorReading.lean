@@ -64,24 +64,24 @@ its image in `Q(Γ(V, 𝒪))`.** For an affine reduced locally Noetherian étale
 a point `w` of `V` over the generic point of `X` with `𝒪_{V, w}` a field, evaluation at the field
 point `Spec κ(w) ⟶ V ⟶ X` is `Q(Γ(V, 𝒪)) → κ(w)` composed with the first half of Stacks 0ENK. -/
 theorem evalRingHom_chartSchemeFieldValuedPoint (V : SmallEtale B S hS X)
-    [IsAffine V.obj.left.left.1] [IsReduced V.obj.left.left.1]
-    [IsLocallyNoetherian V.obj.left.left.1] (w : chartScheme V)
+    [IsAffine V.obj.left.left.obj] [IsReduced V.obj.left.left.obj]
+    [IsLocallyNoetherian V.obj.left.left.obj] (w : chartScheme V)
     (hw : IsField ((chartScheme V).presheaf.stalk w))
     (hwgen : (chartSchemeFieldValuedPoint B S hS X V w).class B S hS X =
       genericPoint B S hS hX hInt)
     (g : rationalFunctions B S hS hX) :
     evalRingHom B S hS hX hInt (chartSchemeFieldValuedPoint B S hS X V w) hwgen g =
-      Scheme.totalFractionRingToResidueField (T := V.obj.left.left.1) w hw
+      Scheme.totalFractionRingToResidueField (T := V.obj.left.left.obj) w hw
         (rationalFunctionsToTotalFractionRing B S hS hX V.obj.left V.obj.hom
           ((isEtale_iff_presheaf_of_yoneda B S hS V.obj.hom).2 V.property) g) := by
   have hfac := Scheme.fromSpecResidueField_eq_SpecMap_comp_fromSpecTotalFractionRing
-    (T := V.obj.left.left.1) w hw
+    (T := V.obj.left.left.obj) w hw
   have hw' : Spec.map (CommRingCat.ofHom
-      (Scheme.totalFractionRingToResidueField (T := V.obj.left.left.1) w hw)) ≫
+      (Scheme.totalFractionRingToResidueField (T := V.obj.left.left.obj) w hw)) ≫
       B.inclusion.map (totalFractionObject B S hS V.obj.left).hom =
       B.inclusion.map ((chartSchemeFieldValuedPoint B S hS X V w).siteObject B S hS X).hom := by
     have e3 : B.inclusion.map ((chartSchemeFieldValuedPoint B S hS X V w).siteObject B S hS
-        X).hom = V.obj.left.left.1.fromSpecResidueField w ≫ B.inclusion.map V.obj.left.hom :=
+        X).hom = V.obj.left.left.obj.fromSpecResidueField w ≫ B.inclusion.map V.obj.left.hom :=
       (Functor.map_comp _ _ _).trans (congrArg (· ≫ _) (map_siteMapOfSchemeMap B S hS _ _ _))
     refine Eq.trans ?_ e3.symm
     refine Eq.trans ?_ (congrArg (· ≫ B.inclusion.map V.obj.left.hom) hfac.symm)
@@ -114,8 +114,8 @@ theorem evalSiteRingHom_fieldMorphism (q : FieldValuedPoint B S hS X)
 point over the generic point and the spectrum of the total ring of fractions of an affine
 chart agree.** -/
 theorem appTop_evalRingHom_eq_appTop_rationalFunctionsToTotalFractionRing
-    (U : BigFppfOver B S hS) [IsAffine U.left.1] [IsReduced U.left.1]
-    [IsLocallyNoetherian U.left.1] (c : yoneda.obj U ⟶ X) (hc : IsEtale B S hS c)
+    (U : BigFppfOver B S hS) [IsAffine U.left.obj] [IsReduced U.left.obj]
+    [IsLocallyNoetherian U.left.obj] (c : yoneda.obj U ⟶ X) (hc : IsEtale B S hS c)
     {G : BigFppfOver B S hS} (k : G ⟶ totalFractionObject B S hS U)
     (q : FieldValuedPoint B S hS X) (hq : q.class B S hS X = genericPoint B S hS hX hInt)
     (r : G ⟶ q.siteObject B S hS X)
@@ -125,11 +125,11 @@ theorem appTop_evalRingHom_eq_appTop_rationalFunctionsToTotalFractionRing
     ((BigFppfOver.toScheme B S hS).map r).appTop
         ((Scheme.ΓSpecIso (CommRingCat.of q.carrier)).inv (evalRingHom B S hS hX hInt q hq g)) =
       ((BigFppfOver.toScheme B S hS).map k).appTop
-        ((Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.1, ⊤)))).inv
+        ((Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤)))).inv
           (rationalFunctionsToTotalFractionRing B S hS hX U c hc g)) := by
   have hm₁ := factorsThroughDenseOpens_fieldMorphism B S hS hX hInt q hq
   have hm₂ := factorsThroughDenseOpens_totalFractionObject B S hS hX U c hc
-  have hinv : (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.1, ⊤)))).inv
+  have hinv : (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤)))).inv
       (rationalFunctionsToTotalFractionRing B S hS hX U c hc g) =
         evalSiteRingHom B S hS hX hm₂ g := by
     rw [rationalFunctionsToTotalFractionRing_eq_ΓSpecIso B S hS hX U c hc hm₂]

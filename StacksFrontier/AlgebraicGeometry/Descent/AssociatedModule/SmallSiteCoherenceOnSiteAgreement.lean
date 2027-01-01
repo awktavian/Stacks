@@ -73,7 +73,7 @@ theorem sieve_generate_isAffineOpen_mem_grothendieckTopology (W : S.Opens) :
       Opens.grothendieckTopology S W := by
   intro x hx
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-    S.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+    S.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
   exact ⟨V, homOfLE hVW, ⟨V, 𝟙 V, homOfLE hVW, hV, Category.id_comp _⟩, hxV⟩
 
 /-- **The structure sheaf of a locally Noetherian scheme is coherent in the sense of Modules on

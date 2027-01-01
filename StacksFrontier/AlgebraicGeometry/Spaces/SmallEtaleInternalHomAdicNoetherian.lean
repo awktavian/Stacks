@@ -49,6 +49,15 @@ The cokernels the ideal-power quotients are formed with, in `Modules.{u, u}` for
 and `AlgebraicGeometry.Space.hasCokernels_modules_succ`, made local instances here.  They are not
 hypotheses.
 
+`AlgebraicGeometry.Space.smallEtaleInternalHomAdicEquivOfNoetherian` passes `X.property` to
+`AlgebraicGeometry.Space.smallEtaleInternalHomAdicEquiv` through a local `hF`, and `h0882` through
+`AlgebraicGeometry.Space.bijective_adicSectionsMapAt_smallEtaleInternalHomAdic_of_isNoetherian'`,
+which is stated at an arbitrary proof `hF`.  The elaborator moves the proof `X.property` in the
+body of a definition into an auxiliary theorem.  A hypothesis stated at `X.property` would then
+meet that theorem in the binder `h0882`, and the kernel would compare the two proofs of
+`AlgebraicGeometry.Space.smallEtaleInternalHomAdicComparison_compat` through their statements,
+evaluating the composites in them.
+
 ## References
 
 * [Stacks Project, Tag 08B6](https://stacks.math.columbia.edu/tag/08B6)
@@ -69,8 +78,9 @@ attribute [local instance] hasCokernels_modules hasCokernels_modules_succ
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
     (𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
-    (M N : Modules.{u, u} B S hS X.1 X.2)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
+    (M N : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The chartwise hypothesis `h0882` of Stacks 08B6, over every étale chart**, from the
 hypotheses of Stacks 08B6 and nothing else:
@@ -86,35 +96,58 @@ Noetherian ring comes from `AlgebraicGeometry.Space.isNoetherianAffineChart_of_i
 over an arbitrary chart it is that statement plus the sheaf condition, which is
 `AlgebraicGeometry.Space.bijective_adicSectionsMapAt_of_isAffine`. -/
 theorem bijective_adicSectionsMapAt_smallEtaleInternalHomAdic_of_isNoetherian
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hFN : IsNoetherian B S hS hZ X.1)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hFN : IsNoetherian B S hS hZ X.obj)
     (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite)
-    (hM : IsCoherent B S hS X.1 X.2 M) (hN : IsCoherent B S hS X.1 X.2 N)
-    (U : ((smallEtaleRingedSite B S hS X.1 X.2).C)ᵒᵖ) :
-    Function.Bijective (adicSectionsMapAt B S hS X.1 X.2
-      (fun n => smallEtaleAdicQuotient B S hS X.1 X.2 𝓘 (n + 1)
-        (smallEtaleInternalHom B S hS X.1 X.2 M N))
-      (fun n => smallEtaleInternalHom B S hS X.1 X.2 M
-        (smallEtaleAdicQuotient B S hS X.1 X.2 𝓘 (n + 1) N))
-      (fun n => smallEtaleAdicQuotientTransition B S hS X.1 X.2 𝓘 (n + 1)
-        (smallEtaleInternalHom B S hS X.1 X.2 M N))
-      (fun n => smallEtaleInternalHomMapRight B S hS X.1 X.2 M
-        (smallEtaleAdicQuotientTransition B S hS X.1 X.2 𝓘 (n + 1) N))
-      (smallEtaleInternalHomAdicComparisonApp B S hS X.1 X.2 𝓘 M N)
-      (smallEtaleInternalHomAdicComparison_compat B S hS X.1 X.2 𝓘 M N) U) :=
-  bijective_adicSectionsMapAt_of_isAffine B S hS X.1 X.2
-    (fun n => smallEtaleAdicQuotient B S hS X.1 X.2 𝓘 (n + 1)
-      (smallEtaleInternalHom B S hS X.1 X.2 M N))
-    (fun n => smallEtaleInternalHom B S hS X.1 X.2 M
-      (smallEtaleAdicQuotient B S hS X.1 X.2 𝓘 (n + 1) N))
-    (fun n => smallEtaleAdicQuotientTransition B S hS X.1 X.2 𝓘 (n + 1)
-      (smallEtaleInternalHom B S hS X.1 X.2 M N))
-    (fun n => smallEtaleInternalHomMapRight B S hS X.1 X.2 M
-      (smallEtaleAdicQuotientTransition B S hS X.1 X.2 𝓘 (n + 1) N))
-    (smallEtaleInternalHomAdicComparisonApp B S hS X.1 X.2 𝓘 M N)
-    (smallEtaleInternalHomAdicComparison_compat B S hS X.1 X.2 𝓘 M N)
+    (hM : IsCoherent B S hS X.obj X.property M) (hN : IsCoherent B S hS X.obj X.property N)
+    (U : ((smallEtaleRingedSite B S hS X.obj X.property).C)ᵒᵖ) :
+    Function.Bijective (adicSectionsMapAt B S hS X.obj X.property
+      (fun n => smallEtaleAdicQuotient B S hS X.obj X.property 𝓘 (n + 1)
+        (smallEtaleInternalHom B S hS X.obj X.property M N))
+      (fun n => smallEtaleInternalHom B S hS X.obj X.property M
+        (smallEtaleAdicQuotient B S hS X.obj X.property 𝓘 (n + 1) N))
+      (fun n => smallEtaleAdicQuotientTransition B S hS X.obj X.property 𝓘 (n + 1)
+        (smallEtaleInternalHom B S hS X.obj X.property M N))
+      (fun n => smallEtaleInternalHomMapRight B S hS X.obj X.property M
+        (smallEtaleAdicQuotientTransition B S hS X.obj X.property 𝓘 (n + 1) N))
+      (smallEtaleInternalHomAdicComparisonApp B S hS X.obj X.property 𝓘 M N)
+      (smallEtaleInternalHomAdicComparison_compat B S hS X.obj X.property 𝓘 M N) U) :=
+  bijective_adicSectionsMapAt_of_isAffine B S hS X.obj X.property
+    (fun n => smallEtaleAdicQuotient B S hS X.obj X.property 𝓘 (n + 1)
+      (smallEtaleInternalHom B S hS X.obj X.property M N))
+    (fun n => smallEtaleInternalHom B S hS X.obj X.property M
+      (smallEtaleAdicQuotient B S hS X.obj X.property 𝓘 (n + 1) N))
+    (fun n => smallEtaleAdicQuotientTransition B S hS X.obj X.property 𝓘 (n + 1)
+      (smallEtaleInternalHom B S hS X.obj X.property M N))
+    (fun n => smallEtaleInternalHomMapRight B S hS X.obj X.property M
+      (smallEtaleAdicQuotientTransition B S hS X.obj X.property 𝓘 (n + 1) N))
+    (smallEtaleInternalHomAdicComparisonApp B S hS X.obj X.property 𝓘 M N)
+    (smallEtaleInternalHomAdicComparison_compat B S hS X.obj X.property 𝓘 M N)
     (fun W hW => bijective_adicSectionsMapAt_smallEtaleInternalHomAdicComparison B S hS X 𝓘 M N
       hI hM hN hW
       (isNoetherianAffineChart_of_isAffineChart B S hS X hZ hFN W hW).2) U
+
+/-- `AlgebraicGeometry.Space.bijective_adicSectionsMapAt_smallEtaleInternalHomAdic_of_isNoetherian`
+at an arbitrary proof `hF` that `X.obj` is an algebraic space, in the form of the hypothesis
+`h0882` of `AlgebraicGeometry.Space.smallEtaleInternalHomAdicEquiv`. -/
+theorem bijective_adicSectionsMapAt_smallEtaleInternalHomAdic_of_isNoetherian'
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hFN : IsNoetherian B S hS hZ X.obj)
+    (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite)
+    (hM : IsCoherent B S hS X.obj X.property M) (hN : IsCoherent B S hS X.obj X.property N)
+    (hF : IsAlgebraicSpace B S hS X.obj) :
+    ∀ U, Function.Bijective (adicSectionsMapAt B S hS X.obj hF
+      (fun n => smallEtaleAdicQuotient B S hS X.obj hF 𝓘 (n + 1)
+        (smallEtaleInternalHom B S hS X.obj hF M N))
+      (fun n => smallEtaleInternalHom B S hS X.obj hF M
+        (smallEtaleAdicQuotient B S hS X.obj hF 𝓘 (n + 1) N))
+      (fun n => smallEtaleAdicQuotientTransition B S hS X.obj hF 𝓘 (n + 1)
+        (smallEtaleInternalHom B S hS X.obj hF M N))
+      (fun n => smallEtaleInternalHomMapRight B S hS X.obj hF M
+        (smallEtaleAdicQuotientTransition B S hS X.obj hF 𝓘 (n + 1) N))
+      (smallEtaleInternalHomAdicComparisonApp B S hS X.obj hF 𝓘 M N)
+      (smallEtaleInternalHomAdicComparison_compat B S hS X.obj hF 𝓘 M N) U) := by
+  obtain rfl : X.property = hF := rfl
+  exact bijective_adicSectionsMapAt_smallEtaleInternalHomAdic_of_isNoetherian B S hS X 𝓘 M N
+    hZ hFN hI hM hN
 
 /-- **Stacks 08B6.**  Let `X` be a Noetherian algebraic space over a scheme `S`, let `𝓘 ⊆ 𝒪_X` be
 a quasi-coherent sheaf of ideals and let `M`, `N` be coherent `𝒪_X`-modules.  Put
@@ -130,28 +163,27 @@ This is `AlgebraicGeometry.Space.smallEtaleInternalHomAdicEquiv` with its assume
 quasi-coherence of `𝓘`, coherence of `M` and of `N`.
 
 The tag is registered here, bare, because this is where the source's identity is proved outright
-under the source's own hypotheses and nothing else.  The two registrations on
-`StacksFrontier/AlgebraicGeometry/Spaces/CoherentAdicInternalHom.lean` carry clause strings naming
-the two steps proved there — the pro-isomorphism step and the morphism step — and stay as they
-are; by the covering-set rule they and this one together carry the tag.  No registration is
-placed on `AlgebraicGeometry.Space.smallEtaleInternalHomAdicEquiv` itself, which still takes
-`h0882` as an assumed input: a tag may not sit on a declaration that assumes the thing it
-asserts. -/
+under the source's own hypotheses and nothing else.  The two step registrations in
+`StacksFrontier/AlgebraicGeometry/Spaces/CoherentAdicInternalHomProIso.lean` carry clause strings
+naming the pro-isomorphism step and the morphism step.  No registration is placed on
+`AlgebraicGeometry.Space.smallEtaleInternalHomAdicEquiv` itself, which takes `h0882` as a
+hypothesis; this declaration is that one with `h0882` proved. -/
 @[stacks 08B6]
 def smallEtaleInternalHomAdicEquivOfNoetherian
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hFN : IsNoetherian B S hS hZ X.1)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hFN : IsNoetherian B S hS hZ X.obj)
     (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite)
-    (hM : IsCoherent B S hS X.1 X.2 M) (hN : IsCoherent B S hS X.1 X.2 N) :
-    adicSections B S hS X.1 X.2
-        (fun n => smallEtaleAdicQuotient B S hS X.1 X.2 𝓘 (n + 1)
-          (smallEtaleInternalHom B S hS X.1 X.2 M N))
-        (fun n => smallEtaleAdicQuotientTransition B S hS X.1 X.2 𝓘 (n + 1)
-          (smallEtaleInternalHom B S hS X.1 X.2 M N)) ≃
-      (smallEtaleAdicQuotientSystem B S hS X.1 X.2 𝓘 M ⟶
-        smallEtaleAdicQuotientSystem B S hS X.1 X.2 𝓘 N) :=
-  smallEtaleInternalHomAdicEquiv B S hS X.1 X.2 𝓘 M N
-    (bijective_adicSectionsMapAt_smallEtaleInternalHomAdic_of_isNoetherian
-      B S hS X 𝓘 M N hZ hFN hI hM hN)
+    (hM : IsCoherent B S hS X.obj X.property M) (hN : IsCoherent B S hS X.obj X.property N) :
+    adicSections B S hS X.obj X.property
+        (fun n => smallEtaleAdicQuotient B S hS X.obj X.property 𝓘 (n + 1)
+          (smallEtaleInternalHom B S hS X.obj X.property M N))
+        (fun n => smallEtaleAdicQuotientTransition B S hS X.obj X.property 𝓘 (n + 1)
+          (smallEtaleInternalHom B S hS X.obj X.property M N)) ≃
+      (smallEtaleAdicQuotientSystem B S hS X.obj X.property 𝓘 M ⟶
+        smallEtaleAdicQuotientSystem B S hS X.obj X.property 𝓘 N) :=
+  have hF : IsAlgebraicSpace B S hS X.obj := X.property
+  smallEtaleInternalHomAdicEquiv B S hS X.obj hF 𝓘 M N
+    (bijective_adicSectionsMapAt_smallEtaleInternalHomAdic_of_isNoetherian'
+      B S hS X 𝓘 M N hZ hFN hI hM hN hF)
 
 end AlgebraicGeometry.Space
 

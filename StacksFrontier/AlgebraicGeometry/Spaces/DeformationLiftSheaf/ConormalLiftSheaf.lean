@@ -43,10 +43,10 @@ theorem conormalMap_restriction_map_eq_of_heq
     (r : Z₂s ⟶ Z₁s) (p : Z₁s ⟶ ZGs) (q : Z₂s ⟶ ZGs) (α : ZGs ⟶ YHs)
     (pa : Z₁s ⟶ YHs) (qa : Z₂s ⟶ YHs)
     (hr : r ≫ p = q) (hpa : p ≫ α = pa) (hqa : r ≫ pa = qa)
-    (MH : Modules.{u, u} C S hS YHs.1 YHs.2)
-    (NG : Modules.{u, u} C S hS ZGs.1 ZGs.2)
-    (M₂ : Modules.{u, u} C S hS Z₂s.1 Z₂s.2)
-    (M₁ : Modules.{u, u} C S hS Z₁s.1 Z₁s.2)
+    (MH : Modules.{u, u} C S hS YHs.obj YHs.property)
+    (NG : Modules.{u, u} C S hS ZGs.obj ZGs.property)
+    (M₂ : Modules.{u, u} C S hS Z₂s.obj Z₂s.property)
+    (M₁ : Modules.{u, u} C S hS Z₁s.obj Z₁s.property)
     (A : (modulePullback C S hS α).obj MH ⟶ NG)
     (cmO : (modulePullback C S hS qa).obj MH ⟶ M₂)
     (cmG : (modulePullback C S hS q).obj NG ⟶ M₂)
@@ -83,16 +83,16 @@ variable {W₂ : AlgebraicSpaces C S hS}
 for every `i` the morphism `ψ i ≫ a'` induces `A` on conormal modules over `ψ i ≫ φ`, then `a'`
 induces `A` over `φ`. -/
 theorem conormalMap_eq_of_isEtaleCovering (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj)
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (A : (modulePullback C S hS α).obj (conormalModule C S hS Y' ZH) ⟶
       conormalModule C S hS X' Z)
     (a' : W ⟶ Y')
     (hsq : subspaceInclusion C S hS W (preimageSubspace C S hS φ Z) ≫ a' =
       (preimageProjection C S hS φ Z ≫ α) ≫ subspaceInclusion C S hS Y' ZH)
     {I : Type v} (Wi : I → AlgebraicSpaces C S hS) (ψ : ∀ i, Wi i ⟶ W)
-    (hcov : IsEtaleCovering C S hS (fun i => (Wi i).1) (fun i => (ψ i).hom))
+    (hcov : IsEtaleCovering C S hS (fun i => (Wi i).obj) (fun i => (ψ i).hom))
     (hsq₂ : ∀ i, subspaceInclusion C S hS (Wi i) (preimageSubspace C S hS (ψ i ≫ φ) Z) ≫
         ψ i ≫ a' =
       (preimageProjection C S hS (ψ i ≫ φ) Z ≫ α) ≫ subspaceInclusion C S hS Y' ZH)
@@ -113,22 +113,26 @@ theorem conormalMap_eq_of_isEtaleCovering (φ : W ⟶ X')
             (preimageProjection C S hS φ Z)
             (conormalEtaleRestrictionSquare C S hS φ Z) := by
   have key := QuasiCoherentDescent.modulePullback_map_injective_of_isEtaleCovering.{u, v} C S hS
-    (X := (⟨(Z.1.preimage φ.hom).toFunctor,
-      (isClosedSubspace_preimage C S hS φ.hom Z.1 X'.2 W.2 Z.2).1⟩ : AlgebraicSpaces C S hS))
-    (fun i => (⟨(Z.1.preimage (ψ i ≫ φ).hom).toFunctor,
-      (isClosedSubspace_preimage C S hS (ψ i ≫ φ).hom Z.1 X'.2 (Wi i).2 Z.2).1⟩ :
+    (X := (⟨(Z.val.preimage φ.hom).toFunctor,
+      (isClosedSubspace_preimage C S hS φ.hom Z.val X'.property W.property
+          Z.property).1⟩ : AlgebraicSpaces C S hS))
+    (fun i => (⟨(Z.val.preimage (ψ i ≫ φ).hom).toFunctor,
+      (isClosedSubspace_preimage C S hS (ψ i ≫ φ).hom Z.val X'.property (Wi i).property
+          Z.property).1⟩ :
       AlgebraicSpaces C S hS))
     (fun i => restrictionProjection C S hS (ψ i) φ Z)
     (isEtaleCovering_preimageProjection C S hS Wi ψ hcov (preimageSubspace C S hS φ Z))
     (h := fun i =>
     conormalMap_restriction_map_eq_of_heq C S hS
-      (Z₂s := (⟨(Z.1.preimage (ψ i ≫ φ).hom).toFunctor,
-        (isClosedSubspace_preimage C S hS (ψ i ≫ φ).hom Z.1 X'.2 (Wi i).2 Z.2).1⟩ :
+      (Z₂s := (⟨(Z.val.preimage (ψ i ≫ φ).hom).toFunctor,
+        (isClosedSubspace_preimage C S hS (ψ i ≫ φ).hom Z.val X'.property (Wi i).property
+            Z.property).1⟩ :
         AlgebraicSpaces C S hS))
-      (Z₁s := (⟨(Z.1.preimage φ.hom).toFunctor,
-        (isClosedSubspace_preimage C S hS φ.hom Z.1 X'.2 W.2 Z.2).1⟩ : AlgebraicSpaces C S hS))
-      (ZGs := (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS))
-      (YHs := (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+      (Z₁s := (⟨(Z.val.preimage φ.hom).toFunctor,
+        (isClosedSubspace_preimage C S hS φ.hom Z.val X'.property W.property
+            Z.property).1⟩ : AlgebraicSpaces C S hS))
+      (ZGs := (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS))
+      (YHs := (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
       (r := (restrictionProjection C S hS (ψ i) φ Z))
       (p := (preimageProjection C S hS φ Z))
       (q := (preimageProjection C S hS (ψ i ≫ φ) Z))
@@ -166,12 +170,14 @@ theorem conormalMap_eq_of_isEtaleCovering (φ : W ⟶ X')
         (restrictionProjection C S hS (ψ i) φ Z) (preimageProjection C S hS φ Z ≫ α)
         (conormalEtaleRestrictionSquare C S hS (ψ i) (preimageSubspace C S hS φ Z)) hsq
         (preimageProjection C S hS (ψ i ≫ φ) Z ≫ α) (hsq₂ i)
-        (⟨(Z.1.preimage (ψ i ≫ φ).hom).toFunctor,
-          (isClosedSubspace_preimage C S hS (ψ i ≫ φ).hom Z.1 X'.2 (Wi i).2 Z.2).1⟩ :
+        (⟨(Z.val.preimage (ψ i ≫ φ).hom).toFunctor,
+          (isClosedSubspace_preimage C S hS (ψ i ≫ φ).hom Z.val X'.property (Wi i).property
+              Z.property).1⟩ :
           AlgebraicSpaces C S hS)
-        (⟨(Z.1.preimage φ.hom).toFunctor,
-          (isClosedSubspace_preimage C S hS φ.hom Z.1 X'.2 W.2 Z.2).1⟩ : AlgebraicSpaces C S hS)
-        (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
+        (⟨(Z.val.preimage φ.hom).toFunctor,
+          (isClosedSubspace_preimage C S hS φ.hom Z.val X'.property W.property
+              Z.property).1⟩ : AlgebraicSpaces C S hS)
+        (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
         (restrictionProjection C S hS (ψ i) φ Z) (preimageProjection C S hS φ Z ≫ α)
         (preimageProjection C S hS (ψ i ≫ φ) Z ≫ α)
         (restrictionProjection_comp_assoc C S hS (ψ i) φ Z α)
@@ -190,12 +196,14 @@ theorem conormalMap_eq_of_isEtaleCovering (φ : W ⟶ X')
         (conormalEtaleRestrictionSquare C S hS φ Z)
         (preimageProjection C S hS (ψ i ≫ φ) Z)
         (conormalEtaleRestrictionSquare C S hS (ψ i ≫ φ) Z)
-        (⟨(Z.1.preimage (ψ i ≫ φ).hom).toFunctor,
-          (isClosedSubspace_preimage C S hS (ψ i ≫ φ).hom Z.1 X'.2 (Wi i).2 Z.2).1⟩ :
+        (⟨(Z.val.preimage (ψ i ≫ φ).hom).toFunctor,
+          (isClosedSubspace_preimage C S hS (ψ i ≫ φ).hom Z.val X'.property (Wi i).property
+              Z.property).1⟩ :
           AlgebraicSpaces C S hS)
-        (⟨(Z.1.preimage φ.hom).toFunctor,
-          (isClosedSubspace_preimage C S hS φ.hom Z.1 X'.2 W.2 Z.2).1⟩ : AlgebraicSpaces C S hS)
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
+        (⟨(Z.val.preimage φ.hom).toFunctor,
+          (isClosedSubspace_preimage C S hS φ.hom Z.val X'.property W.property
+              Z.property).1⟩ : AlgebraicSpaces C S hS)
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
         (restrictionProjection C S hS (ψ i) φ Z) (preimageProjection C S hS φ Z)
         (preimageProjection C S hS (ψ i ≫ φ) Z) (restrictionProjection_comp C S hS (ψ i) φ Z)
         (conormalMap C S hS (preimageSubspace C S hS (ψ i ≫ φ) Z)
@@ -238,9 +246,9 @@ closed subspaces `Z ⊆ X'` and `ZH ⊆ Y'`, then the square above `ψ ≫ φ` c
 the inverse image of `Z` along `ψ ≫ φ` is the inverse image along `ψ` of the one along `φ`, and
 the two squares paste. -/
 theorem preimageSquare_comp (ψ : W₂ ⟶ W) (φ : W ⟶ X') (a' : W ⟶ Y')
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj)
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (hsq : subspaceInclusion C S hS W (preimageSubspace C S hS φ Z) ≫ a' =
       (preimageProjection C S hS φ Z ≫ α) ≫ subspaceInclusion C S hS Y' ZH) :
     subspaceInclusion C S hS W₂ (preimageSubspace C S hS (ψ ≫ φ) Z) ≫ ψ ≫ a' =
@@ -273,10 +281,10 @@ the square of `φ` itself.
 The source's condition is the case `Z := ⟨G, hG.1⟩`, `ZH := ⟨H, hH.1⟩` and `α := a` for the two
 thickenings, the prescribed `a` and the prescribed `A`, with `φ` the structure morphism
 `U' ⟶ X'`. -/
-structure IsConormalLiftAtSubspace (Z : ClosedSubspaces C S hS X'.1)
-    (ZH : ClosedSubspaces C S hS Y'.1)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+structure IsConormalLiftAtSubspace (Z : ClosedSubspaces C S hS X'.obj)
+    (ZH : ClosedSubspaces C S hS Y'.obj)
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (A : (modulePullback C S hS α).obj (conormalModule C S hS Y' ZH) ⟶
       conormalModule C S hS X' Z)
     (φ : W ⟶ X') (a' : W ⟶ Y') : Prop where
@@ -297,9 +305,9 @@ structure IsConormalLiftAtSubspace (Z : ClosedSubspaces C S hS X'.1)
 subspaces.**  If `a' : W ⟶ Y'` induces the prescribed map `A` on conormal modules over
 `φ : W ⟶ X'`, then `ψ ≫ a'` induces `A` over `ψ ≫ φ`, for every `ψ : W₂ ⟶ W`. -/
 theorem IsConormalLiftAtSubspace.comp (ψ : W₂ ⟶ W) (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj)
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (A : (modulePullback C S hS α).obj (conormalModule C S hS Y' ZH) ⟶
       conormalModule C S hS X' Z)
     (a' : W ⟶ Y') (h : IsConormalLiftAtSubspace C S hS Z ZH α A φ a') :
@@ -312,16 +320,16 @@ theorem IsConormalLiftAtSubspace.comp (ψ : W₂ ⟶ W) (φ : W ⟶ X')
 `(ψ i : W i ⟶ W)` is an étale covering, the square of inclusions over `a'` above `φ` commutes,
 and every `ψ i ≫ a'` induces the prescribed `A` over `ψ i ≫ φ`, then `a'` induces `A` over `φ`. -/
 theorem IsConormalLiftAtSubspace.of_isEtaleCovering (φ : W ⟶ X')
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj)
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (A : (modulePullback C S hS α).obj (conormalModule C S hS Y' ZH) ⟶
       conormalModule C S hS X' Z)
     (a' : W ⟶ Y')
     (hsq : subspaceInclusion C S hS W (preimageSubspace C S hS φ Z) ≫ a' =
       (preimageProjection C S hS φ Z ≫ α) ≫ subspaceInclusion C S hS Y' ZH)
     {I : Type v} (Wi : I → AlgebraicSpaces C S hS) (ψ : ∀ i, Wi i ⟶ W)
-    (hcov : IsEtaleCovering C S hS (fun i => (Wi i).1) (fun i => (ψ i).hom))
+    (hcov : IsEtaleCovering C S hS (fun i => (Wi i).obj) (fun i => (ψ i).hom))
     (h : ∀ i, IsConormalLiftAtSubspace C S hS Z ZH α A (ψ i ≫ φ) (ψ i ≫ a')) :
     IsConormalLiftAtSubspace C S hS Z ZH α A φ a' where
   square := hsq
@@ -436,7 +444,7 @@ spaces-étale site of `X'` and `a' : U' ⟶ Y'` a lift in the sense of condition
 every restriction `a'|_{U'ᵢ}` satisfies condition (3), then so does `a'`. -/
 theorem isConormalLiftAtSubspace_of_isEtaleCovering {U' : SpacesEtale C S hS X'}
     {I : Type (u + 1)} (Xi : I → SpacesEtale C S hS X') (f : ∀ i, Xi i ⟶ U')
-    (hcov : IsEtaleCovering C S hS (fun i => ((SpacesEtale.toSpaces C S hS X').obj (Xi i)).1)
+    (hcov : IsEtaleCovering C S hS (fun i => ((SpacesEtale.toSpaces C S hS X').obj (Xi i)).obj)
       (fun i => ((SpacesEtale.toSpaces C S hS X').map (f i)).hom))
     (a' : (SpacesEtale.toSpaces C S hS X').obj U' ⟶ Y')
     (ha' : IsLiftOver C S hS hG hH pX' pY' a U' a')
@@ -478,16 +486,16 @@ theorem isSheaf_conormalLiftSubfunctor :
   refine ⟨.of_mono L.ι hFR.isSeparatedFor, fun x hx => ?_⟩
   obtain ⟨t, ht, -⟩ := hFR (x.map L.ι) (hx.map L.ι)
   obtain ⟨t', ht', -⟩ := hLR (x.map (Subfunctor.homOfLe hle)) (hx.map _)
-  have htt : t'.1 = t := hFR.isSeparatedFor (x.map L.ι) t'.1 t
+  have htt : t'.val = t := hFR.isSeparatedFor (x.map L.ι) t'.val t
     (fun W r hr => congrArg Subtype.val (ht' r hr)) ht
-  have hlift : IsLiftOver C S hS hG hH pX' pY' a V t := htt ▸ t'.2
+  have hlift : IsLiftOver C S hS hG hH pX' pY' a V t := htt ▸ t'.property
   refine ⟨⟨t, hlift, isConormalLiftAtSubspace_of_isEtaleCovering C S hS hG hH pX' pY' a A
     E.X E.f (SpacesEtale.isEtaleCovering_of_isCovering C S hS X' E.X E.f hE) t hlift
     fun i => ?_⟩, .of_mono _ ht⟩
   have hti : (SpacesEtale.toSpaces C S hS X').map (E.f i) ≫ t =
-      (x (E.f i) (Presieve.ofArrows.mk i)).1 := ht (E.f i) (Presieve.ofArrows.mk i)
+      (x (E.f i) (Presieve.ofArrows.mk i)).val := ht (E.f i) (Presieve.ofArrows.mk i)
   rw [hti]
-  exact (x (E.f i) (Presieve.ofArrows.mk i)).2.2
+  exact (x (E.f i) (Presieve.ofArrows.mk i)).property.2
 
 end ConormalLiftRule
 

@@ -124,13 +124,13 @@ theorem isOpenMap_spacePointMap_id (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
         (BasedFunctor.id (fibredCategory B S hS F).val)) := by
   intro V hV
   refine (isOpen_pointTopology_iff B S hS (fibredCategory B S hS F) _).2 fun c => ?_
-  have hfac : spacePointMap B S hS c.1.1 (fibredCategory B S hS F) c.2 =
+  have hfac : spacePointMap B S hS c.1.val (fibredCategory B S hS F) c.2 =
       spacePointMap B S hS F (fibredCategory B S hS F)
         (BasedFunctor.id (fibredCategory B S hS F).val) ∘
-      Space.pointsMap B S hS c.1.1 (presheafMapOfBasedFunctor c.2) := by
+      Space.pointsMap B S hS c.1.val (presheafMapOfBasedFunctor c.2) := by
     funext p
-    have hcomp := congrFun (spacePointMap_comp B S hS c.1.1 (fibredCategory B S hS c.1.1)
-      (fibredCategory B S hS F) (BasedFunctor.id (fibredCategory B S hS c.1.1).val) c.2) p
+    have hcomp := congrFun (spacePointMap_comp B S hS c.1.val (fibredCategory B S hS c.1.val)
+      (fibredCategory B S hS F) (BasedFunctor.id (fibredCategory B S hS c.1.val).val) c.2) p
     rw [BasedFunctor.id_comp] at hcomp
     rw [Function.comp_apply, spacePointMap_presheafMapOfBasedFunctor]
     exact hcomp
@@ -243,7 +243,8 @@ theorem exists_isOpenSubspace_property_eq_essImage
       exact associatedMap_obj B S hS _ _
     · obtain ⟨y, ⟨e⟩⟩ := hx
       refine Y.strictlyFull.of_iso e ?_
-      exact (Y.mem_openSubspaceOfPoints_pointSet_iff B S hS y.base y.fiber.as.1).1 y.fiber.as.2
+      exact (Y.mem_openSubspaceOfPoints_pointSet_iff B S hS y.base
+          y.fiber.as.val).1 y.fiber.as.property
   · rw [Space.range_pointsMap_ι_openSubspaceOfPoints,
       Set.image_preimage_eq _ (spacePointMap_id_bijective B S hS F).surjective]
 

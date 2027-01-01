@@ -13,6 +13,7 @@ public import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomolog
 public import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.SectionsOverAnOpen
 public import StacksFrontier.Topology.Sheaves.Functors.Module.RingedSpace
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # The canonical comparison of module and abelian-sheaf cohomology

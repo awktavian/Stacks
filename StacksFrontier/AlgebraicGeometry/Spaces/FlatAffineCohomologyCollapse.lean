@@ -29,13 +29,15 @@ the derived functors of `Γ(Y, f_*−)` evaluated at `𝓕` are the cohomology o
 * [Stacks Project, Lemma 21.13.3 (Tag 072Z)](https://stacks.math.columbia.edu/tag/072Z)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -62,30 +64,32 @@ theorem preservesInjectiveObjects_modulePushforward_of_isFlat (f : X ⟶ Y)
 `𝒪_X`-module has vanishing higher cohomology on `Y`. -/
 theorem acyclicPushforwardOfInjective_of_isFlat (f : X ⟶ Y) (hf : IsFlat B S hS f.hom) :
     AcyclicPushforwardOfInjective B S hS f := by
-  have henough := enoughInjectives_modules B S hS Y.1 Y.2
+  have henough := enoughInjectives_modules B S hS Y.obj Y.property
   have := preservesInjectiveObjects_modulePushforward_of_isFlat B S hS f hf
   intro Z (_ : Injective Z)
   have := Functor.injective_obj (modulePushforward B S hS f) Z
   exact Stacks.RightDerivedComp.acyclic_of_injective (globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) _
+    (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)) _
 
 /-- Let `f : X ⟶ Y` be a flat affine morphism of algebraic spaces over `S` and `𝓕` a
 quasi-coherent `𝒪_X`-module. Then for every `i` the `i`-th right derived functor of `Γ(Y, f_*−)`
-at `𝓕` is isomorphic to the `i`-th cohomology of `f_*𝓕` on `Y`. -/
-@[stacks 0D2U "for a FLAT affine morphism, with both of 0D2U's hypotheses discharged;
-  flatness is not the source's hypothesis and is used only to reach 072Z's conclusion
-  through 0730 instead -- see the notes"]
+at `𝓕` is isomorphic to the `i`-th cohomology of `f_*𝓕` on `Y`.
+
+Here the acyclicity of the direct image of an injective module is reached through Stacks 0730;
+it holds without flatness (`AlgebraicGeometry.Space.acyclicPushforwardOfInjective`), and the
+isomorphism for any affine morphism is `AlgebraicGeometry.Space.cohomologyCollapseIsoOfIsAffineHom`
+(Stacks 0D2U). -/
 def cohomologyCollapseIsoOfIsFlatOfIsAffineHom (f : X ⟶ Y) (haff : IsAffineHom B S hS f.hom)
-    (hflat : IsFlat B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hflat : IsFlat B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    have := enoughInjectives_modules B S hS Y.1 Y.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    have := enoughInjectives_modules B S hS Y.obj Y.property
     (((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).rightDerived i).obj F ≅
+          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).rightDerived i).obj F ≅
       ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).rightDerived i).obj
+          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).rightDerived i).obj
         ((modulePushforward B S hS f).obj F)) :=
-  cohomologyCollapseIsoOfIsAffineHom B S hS f haff F
+  cohomologyCollapseIsoOfIsAffineHomOfChartwise B S hS f haff F
     (fun n hn => chartwiseIsZeroHigherDirectImage_of_isAffineHom B S hS f haff
       (relativelyRepresentable_of_isAffineHom B S hS f haff) F hF n hn)
     (acyclicPushforwardOfInjective_of_isFlat B S hS f hflat) i

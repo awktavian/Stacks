@@ -36,6 +36,8 @@ affine open whose image lies in an affine open.
   from the affine chart diagrams.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -51,17 +53,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 affine, `M` is flat over `Y` on `d` exactly when `M(d.U)` is a flat module over `Γ(d.V)`, the
 scalars acting through the pullback of functions along the vertical morphism of `d`. -/
 theorem isFlatOverOnChartDiagram_iff_flat_sections (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (hU : IsAffine (chartScheme d.U))
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (hU : IsAffine (chartScheme d.U))
     (hV : IsAffine (chartScheme d.V)) :
-    IsFlatOverOnChartDiagram B S hS X.2 M d ↔
+    IsFlatOverOnChartDiagram B S hS X.property M d ↔
       letI : Module Γ(chartScheme d.V, ⊤) (M.val.obj (op d.U)) :=
         Module.compHom _ ((BigFppfOver.toScheme B S hS).map d.g).appTop.hom
       Module.Flat Γ(chartScheme d.V, ⊤) (M.val.obj (op d.U)) := by
   have : SheafOfModules.IsQuasicoherent (chartRestrictionSheaf B S hS X M d.U) :=
     isQuasicoherent_chartRestrictionSheaf B S hS X M hM d.U
   let φ : chartScheme d.U ⟶ chartScheme d.V := (BigFppfOver.toScheme B S hS).map d.g
-  have h1 : IsFlatOverOnChartDiagram B S hS X.2 M d ↔
+  have h1 : IsFlatOverOnChartDiagram B S hS X.property M d ↔
       AlgebraicGeometry.IsFlatOver φ.toLRSHom.toShHom (chartRestrictionSheaf B S hS X M d.U) :=
     AlgebraicGeometry.isFlatOver_iff_of_moduleIso _
       (restrictToChartIsoChartRestrictionSheaf B S hS X M d.U)
@@ -94,16 +96,16 @@ theorem pointOfEtaleChart_openChart {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (u : etaleChartScheme B S hS (openChart B S hS Z U O)) :
     pointOfEtaleChart B S hS (openChart B S hS Z U O) u =
       pointOfEtaleChart B S hS U ((BigFppfOver.toScheme B S hS).map (openSubHom _ O) u) := by
-  refine (pointsMap_comp_apply B S hS (yoneda.map (openSubHom _ O)) U.1.hom _).trans ?_
-  exact congrArg (pointsMap B S hS _ U.1.hom) (pointsMap_yoneda_map_symm B S hS _ u)
+  refine (pointsMap_comp_apply B S hS (yoneda.map (openSubHom _ O)) U.obj.hom _).trans ?_
+  exact congrArg (pointsMap B S hS _ U.obj.hom) (pointsMap_yoneda_map_symm B S hS _ u)
 
 /-- **Flatness over the target is tested on the affine chart diagrams**, for a quasi-coherent
 module. -/
 theorem isFlatOver_of_forall_isAffine_chartDiagram (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (h : ∀ d : ChartDiagram B S hS X.1 Y.1 f.hom, IsAffine (chartScheme d.U) →
-      IsAffine (chartScheme d.V) → IsFlatOverOnChartDiagram B S hS X.2 M d) :
-    IsFlatOver B S hS X.2 f.hom M := by
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (h : ∀ d : ChartDiagram B S hS X.obj Y.obj f.hom, IsAffine (chartScheme d.U) →
+      IsAffine (chartScheme d.V) → IsFlatOverOnChartDiagram B S hS X.property M d) :
+    IsFlatOver B S hS X.property f.hom M := by
   intro d u
   refine (isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram B S hS f M hM d u).mp ?_
   obtain ⟨P, hP, hvP, -⟩ := exists_isAffineOpen_mem_and_subset
@@ -111,7 +113,7 @@ theorem isFlatOver_of_forall_isAffine_chartDiagram (f : X ⟶ Y)
   obtain ⟨O, hO, huO, hsub⟩ := exists_isAffineOpen_mem_and_subset
     (show u ∈ (BigFppfOver.toScheme B S hS).map d.g ⁻¹ᵁ P from hvP)
   obtain ⟨y, hy⟩ := (Scheme.Opens.range_ι (X := (BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS X.1).obj d.U)) O).ge huO
+    ((SmallEtale.toOver B S hS X.obj).obj d.U)) O).ge huO
   have hO' : IsAffine (chartScheme (d.restrictOpens O P hsub).U) := hO
   have hP' : IsAffine (chartScheme (d.restrictOpens O P hsub).V) := hP
   have hflat := (isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram B S hS f M hM

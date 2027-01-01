@@ -405,7 +405,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 /-- **The multiplication `(x^*ℒ)^{⊗ i} ⊗ (x^*ℒ)^{⊗ j} ⟶ (x^*ℒ)^{⊗ (i + j)}`** of the Laurent
 algebra of the restriction `x^*ℒ` of `ℒ` to a scheme point `x : T ⟶ X`, as a morphism of
 quasi-coherent modules on `T`. -/
-def pointLaurentPieceMul (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (i j : ℤ) :
+def pointLaurentPieceMul (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (i j : ℤ) :
     quasicoherentTensorObj B S hS T (pointLaurentPieceQcoh L T x i)
         (pointLaurentPieceQcoh L T x j) ⟶
       pointLaurentPieceQcoh L T x (i + j) :=
@@ -413,7 +413,7 @@ def pointLaurentPieceMul (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (i 
     (SheafOfModules.GradedAlgebra.mulSheaf (laurent (pointLine B S hS L T x)) i j)
 
 /-- The underlying morphism of `AlgebraicGeometry.Space.pointLaurentPieceMul`. -/
-theorem pointLaurentPieceMul_hom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (i j : ℤ) :
+theorem pointLaurentPieceMul_hom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (i j : ℤ) :
     (pointLaurentPieceMul L T x i j).hom =
       SheafOfModules.GradedAlgebra.mulSheaf (laurent (pointLine B S hS L T x)) i j :=
   ObjectProperty.homMk_hom _
@@ -427,7 +427,7 @@ open Stacks.AlgebraicGeometry.RelativeProjInvertibleMorphism
 section Restriction
 
 variable {s : RelativeProjSituation.{u, m}}
-  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.1}
+  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.obj}
   (R : s.InvertibleTwistingRestriction f)
   {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X) (hw : R.locusOpen W w = ⊤)
 
@@ -631,7 +631,7 @@ open Stacks.AlgebraicGeometry.RelativeProjInvertibleMorphism
 section RestrictionUnit
 
 variable {s : RelativeProjSituation.{u, m}}
-  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.1}
+  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.obj}
   (R : s.InvertibleTwistingRestriction f)
   {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X) (hw : R.locusOpen W w = ⊤)
 

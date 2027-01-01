@@ -123,7 +123,7 @@ theorem residueFieldVanishingBound_of_ringKrullDim_eq_zero {S : Scheme.{u}} (A :
     intro s
     have hx : e.hom.base s = IsLocalRing.closedPoint A :=
       PrimeSpectrum.ext (IsLocalRing.eq_maximalIdeal
-        (Ideal.IsPrime.isMaximal' (e.hom.base s).2))
+        (Ideal.IsPrime.isMaximal' (e.hom.base s).isPrime))
     rw [← hx]
     exact (Scheme.hom_inv_apply e s).symm
   exact residueFieldVanishingBound_of_forall_ne A hk e hn fun s hs => absurd (hall s) hs

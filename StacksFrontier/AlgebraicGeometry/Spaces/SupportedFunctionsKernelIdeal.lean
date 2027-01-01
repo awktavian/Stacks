@@ -77,51 +77,51 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 and let `p : a ⟶ U` be a morphism of the site, not necessarily étale over `W`, such that no point
 of `a` maps into `T`. Then the pullback of `s` along `p` is zero. -/
 theorem eq_zero_of_sectionSupportedIn_of_range_subset_compl
-    (W : AlgebraicSpaces B S hS) (T : Set (points B S hS W.1)) (hT : IsClosed T)
-    (U : SmallEtale B S hS W.1)
+    (W : AlgebraicSpaces B S hS) (T : Set (points B S hS W.obj)) (hT : IsClosed T)
+    (U : SmallEtale B S hS W.obj)
     (s : ToType ((SheafOfModules.unit (structureRingSheaf B S hS W)).val.obj (op U)))
-    (hs : SectionSupportedIn B S hS W.1 W.2 T
+    (hs : SectionSupportedIn B S hS W.obj W.property T
       (SheafOfModules.unit (structureRingSheaf B S hS W)) U s)
-    {a : BigFppfOver B S hS} (p : a ⟶ (SmallEtale.toOver B S hS W.1).obj U)
-    (hp : Set.range (pointsMap B S hS (yoneda.obj a) (yoneda.map p ≫ U.1.hom)) ⊆ Tᶜ) :
+    {a : BigFppfOver B S hS} (p : a ⟶ (SmallEtale.toOver B S hS W.obj).obj U)
+    (hp : Set.range (pointsMap B S hS (yoneda.obj a) (yoneda.map p ≫ U.obj.hom)) ⊆ Tᶜ) :
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map p).op).hom s = 0 := by
   obtain ⟨U₀, i, hioi, hirange⟩ := exists_openSubchart B S hS W U
-    (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS W.1).obj U)) U.1.hom ⁻¹' Tᶜ)
+    (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS W.obj).obj U)) U.obj.hom ⁻¹' Tᶜ)
     (hT.isOpen_compl.preimage ((pointTopologyFamily B S hS).continuous
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _) W.2 U.1.hom))
-  replace hioi : IsOpenImmersion B S hS (yoneda.map ((SmallEtale.toOver B S hS W.1).map i)) :=
+      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _) W.property U.obj.hom))
+  replace hioi : IsOpenImmersion B S hS (yoneda.map ((SmallEtale.toOver B S hS W.obj).map i)) :=
     hioi
-  have himage : ImageInOpen B S hS W.1
-      (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS W.1).obj U)) U.1.hom ⁻¹' Tᶜ) i :=
+  have himage : ImageInOpen B S hS W.obj
+      (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS W.obj).obj U)) U.obj.hom ⁻¹' Tᶜ) i :=
     fun y => hirange ▸ Set.mem_range_self y
   have hzero : (SheafOfModules.unit (structureRingSheaf B S hS W)).val.map i.op s = 0 :=
     restrict_eq_zero_of_sectionSupportedIn_of_imageInOpen B S hS W T _ U s hs U₀ i himage
-  have _ : Mono (yoneda.map ((SmallEtale.toOver B S hS W.1).map i)) :=
+  have _ : Mono (yoneda.map ((SmallEtale.toOver B S hS W.obj).map i)) :=
     mono_of_presheaf_isOpenImmersion hioi
   have hle : Set.range (pointsMap B S hS (yoneda.obj a) (yoneda.map p)) ⊆
       Set.range (pointsMap B S hS _
-        (Subfunctor.range (yoneda.map ((SmallEtale.toOver B S hS W.1).map i))).ι) := by
+        (Subfunctor.range (yoneda.map ((SmallEtale.toOver B S hS W.obj).map i))).ι) := by
     rw [range_pointsMap_ι_range B S hS _, hirange]
     rintro y ⟨z, rfl⟩
-    have h1 : pointsMap B S hS (yoneda.obj a) (yoneda.map p ≫ U.1.hom) z ∈ Tᶜ := hp ⟨z, rfl⟩
+    have h1 : pointsMap B S hS (yoneda.obj a) (yoneda.map p ≫ U.obj.hom) z ∈ Tᶜ := hp ⟨z, rfl⟩
     rw [pointsMap_comp] at h1
     exact h1
   obtain ⟨h, hh⟩ := (factorsThrough_openSubspace_iff_points B S hS
     (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _)
     (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS a) _
     (isOpenSubspace_range_of_isOpenImmersion _ _ hioi) (yoneda.map p)).2 hle
-  set e := rangeIsoOfIsOpenImmersion _ (yoneda.map ((SmallEtale.toOver B S hS W.1).map i))
+  set e := rangeIsoOfIsOpenImmersion _ (yoneda.map ((SmallEtale.toOver B S hS W.obj).map i))
     hioi with he
   have hei := e.inv_comp_eq.2
-    (Subfunctor.toRange_ι (yoneda.map ((SmallEtale.toOver B S hS W.1).map i))).symm
-  obtain ⟨p', hp'⟩ : ∃ p' : a ⟶ (SmallEtale.toOver B S hS W.1).obj U₀,
+    (Subfunctor.toRange_ι (yoneda.map ((SmallEtale.toOver B S hS W.obj).map i))).symm
+  obtain ⟨p', hp'⟩ : ∃ p' : a ⟶ (SmallEtale.toOver B S hS W.obj).obj U₀,
       yoneda.map p' = h ≫ e.inv :=
     ⟨Functor.preimage _ (h ≫ e.inv), Functor.map_preimage _ _⟩
-  have hfac : p' ≫ (SmallEtale.toOver B S hS W.1).map i = p :=
+  have hfac : p' ≫ (SmallEtale.toOver B S hS W.obj).map i = p :=
     Functor.map_injective yoneda
       (by rw [Functor.map_comp, hp', Category.assoc, hei, hh])
   rw [← hfac]
-  exact ker_le_ker_comp B S hS p' ((SmallEtale.toOver B S hS W.1).map i) hzero
+  exact ker_le_ker_comp B S hS p' ((SmallEtale.toOver B S hS W.obj).map i) hzero
 
 private theorem gamma_map_comp_apply {T₁ T₂ T₃ : BigFppfOver B S hS} (m : T₁ ⟶ T₂) (n : T₂ ⟶ T₃)
     (x : ToType (Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj T₃)))) :
@@ -136,52 +136,52 @@ private theorem gamma_map_comp_apply {T₁ T₂ T₃ : BigFppfOver B S hS} (m : 
 `W'` lying over `n`. Then the pullback of `s` along `k` is supported on `|n|⁻¹ T`. -/
 theorem sectionSupportedIn_gamma_map_of_comp_eq
     {W' W : AlgebraicSpaces B S hS} (n : W' ⟶ W)
-    (T : Set (points B S hS W.1)) (hT : IsClosed T)
-    (U : SmallEtale B S hS W.1)
+    (T : Set (points B S hS W.obj)) (hT : IsClosed T)
+    (U : SmallEtale B S hS W.obj)
     (s : ToType ((SheafOfModules.unit (structureRingSheaf B S hS W)).val.obj (op U)))
-    (hs : SectionSupportedIn B S hS W.1 W.2 T
+    (hs : SectionSupportedIn B S hS W.obj W.property T
       (SheafOfModules.unit (structureRingSheaf B S hS W)) U s)
-    (V : SmallEtale B S hS W'.1)
-    (k : (SmallEtale.toOver B S hS W'.1).obj V ⟶ (SmallEtale.toOver B S hS W.1).obj U)
-    (hk : yoneda.map k ≫ U.1.hom = V.1.hom ≫ n.hom) :
-    SectionSupportedIn B S hS W'.1 W'.2 (pointsMap B S hS W'.1 n.hom ⁻¹' T)
+    (V : SmallEtale B S hS W'.obj)
+    (k : (SmallEtale.toOver B S hS W'.obj).obj V ⟶ (SmallEtale.toOver B S hS W.obj).obj U)
+    (hk : yoneda.map k ≫ U.obj.hom = V.obj.hom ≫ n.hom) :
+    SectionSupportedIn B S hS W'.obj W'.property (pointsMap B S hS W'.obj n.hom ⁻¹' T)
       (SheafOfModules.unit (structureRingSheaf B S hS W')) V
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom s) := by
   refine sectionSupportedIn_of_restrict_eq_zero_of_imageInOpen B S hS W' _
-    (hT.preimage ((pointTopologyFamily B S hS).continuous W'.2 W.2 n.hom)) _ V _
+    (hT.preimage ((pointTopologyFamily B S hS).continuous W'.property W.property n.hom)) _ V _
     fun V₀ i hi => ?_
   have h0 : (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS W'.1).map i ≫ k)).op).hom s = 0 := by
+      ((SmallEtale.toOver B S hS W'.obj).map i ≫ k)).op).hom s = 0 := by
     refine eq_zero_of_sectionSupportedIn_of_range_subset_compl B S hS W T hT U s hs _ ?_
     rintro y ⟨z, rfl⟩
-    have hcomp : yoneda.map ((SmallEtale.toOver B S hS W'.1).map i ≫ k) ≫ U.1.hom =
-        yoneda.map ((SmallEtale.toOver B S hS W'.1).map i) ≫ V.1.hom ≫ n.hom := by
+    have hcomp : yoneda.map ((SmallEtale.toOver B S hS W'.obj).map i ≫ k) ≫ U.obj.hom =
+        yoneda.map ((SmallEtale.toOver B S hS W'.obj).map i) ≫ V.obj.hom ≫ n.hom := by
       rw [Functor.map_comp, Category.assoc, hk]
     have hz := hi z
     rw [Set.mem_preimage] at hz
-    have hz' : pointsMap B S hS W'.1 n.hom
-        (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS W'.1).obj V)) V.1.hom
-          (pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS W'.1).map i)) z)) ∉ T :=
+    have hz' : pointsMap B S hS W'.obj n.hom
+        (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS W'.obj).obj V)) V.obj.hom
+          (pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS W'.obj).map i)) z)) ∉ T :=
       fun hmem => hz (Set.mem_preimage.2 hmem)
     rw [hcomp, pointsMap_comp, Function.comp_apply, pointsMap_comp, Function.comp_apply]
     exact hz'
-  exact (gamma_map_comp_apply B S hS ((SmallEtale.toOver B S hS W'.1).map i) k s).symm.trans h0
+  exact (gamma_map_comp_apply B S hS ((SmallEtale.toOver B S hS W'.obj).map i) k s).symm.trans h0
 
 /-- Let `n : W' ⟶ W` be a morphism of algebraic spaces and `T` a closed set of points of `W`. If
 `𝒪_{W'}` has no nonzero local section supported on `|n|⁻¹ T`, then on every étale chart of `W` the
 sections of `𝒪_W` supported on `T` lie in the kernel ideal sheaf of `n`. -/
 theorem supportedSectionsSubmodule_le_kernelIdealSheaf
     {W' W : AlgebraicSpaces B S hS} (n : W' ⟶ W)
-    (T : Set (points B S hS W.1)) (hT : IsClosed T)
-    (hW' : HasNoSectionsSupportedIn B S hS W' (pointsMap B S hS W'.1 n.hom ⁻¹' T)
+    (T : Set (points B S hS W.obj)) (hT : IsClosed T)
+    (hW' : HasNoSectionsSupportedIn B S hS W' (pointsMap B S hS W'.obj n.hom ⁻¹' T)
       (SheafOfModules.unit (structureRingSheaf B S hS W')))
-    (U : (SmallEtale B S hS W.1)ᵒᵖ) :
-    (supportedSectionsSubmodule B S hS W.1 W.2 T
+    (U : (SmallEtale B S hS W.obj)ᵒᵖ) :
+    (supportedSectionsSubmodule B S hS W.obj W.property T
         (SheafOfModules.unit (structureRingSheaf B S hS W))).toSubmodule.obj U ≤
       (kernelIdealSheaf B S hS n).toSubmodule.obj U := by
   intro s hs
   refine (mem_ker_structureSharp_iff B S hS n U.unop s).2 fun j => ?_
-  have hsupp := (mem_supportedSectionsSubmodule_iff B S hS W.1 W.2 T
+  have hsupp := (mem_supportedSectionsSubmodule_iff B S hS W.obj W.property T
     (SheafOfModules.unit (structureRingSheaf B S hS W)) U.unop s).1 hs
   exact hW' j.right.unop _ (sectionSupportedIn_gamma_map_of_comp_eq B S hS n T hT U.unop s hsupp
     j.right.unop (chartBaseChangeMap B S hS n U.unop j)

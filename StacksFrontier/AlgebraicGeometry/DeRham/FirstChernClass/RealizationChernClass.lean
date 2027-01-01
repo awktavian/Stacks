@@ -54,6 +54,10 @@ projection.
 * [Stacks Project, Tag 0FME](https://stacks.math.columbia.edu/tag/0FME)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
@@ -64,8 +68,7 @@ open Stacks.Cech.Hypercohomology (truncPlus singlePlus truncSC ιTruncPlus hyper
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.SheafOfModules
 
@@ -139,7 +142,7 @@ theorem deRhamAbelianTruncationPlusIso_hom_ι (p : ℤ) :
         (HomologicalComplex.ιStupidTrunc (deRhamComplexInt (X := X) B D) (embeddingUpIntGE p)) =
       HomologicalComplex.ιStupidTrunc _ (embeddingUpIntGE p) :=
     (IsIso.inv_comp_eq _).2 (HomologicalComplex.mapStupidTruncGEComparison_ι _ _ _).symm
-  rw [Category.assoc, h, HomologicalComplex.stupidTruncMap_ιStupidTrunc]
+  rw [Category.assoc, h, HomologicalComplex.ιStupidTrunc_naturality]
 
 /-! ### The graded piece `Ω¹[-1]` -/
 

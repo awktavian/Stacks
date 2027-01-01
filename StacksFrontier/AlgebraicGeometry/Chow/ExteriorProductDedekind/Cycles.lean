@@ -106,7 +106,7 @@ def exteriorProductDedekindTerm (α : CycleGroup C f n) (β : CycleGroup C g m)
     (z : (pullback f g : Scheme.{u})) (p : X × Y) : ℤ :=
   open Classical in
   if DominatesBaseComponent C f p.1 ∨ DominatesBaseComponent C g p.2 then
-    α.1 p.1 * β.1 p.2 *
+    α.val p.1 * β.val p.2 *
       closedSubschemeCycleCoeff C (pullback.fst f g ≫ f)
         (exteriorProductIdeal f g p.1 p.2).subschemeι (n + m - 1) z
   else 0
@@ -151,7 +151,7 @@ theorem exteriorProductDedekindCoeff_eq_zero_of_relativeDimension_ne (α : Cycle
 private theorem coeff_mul_ne_zero_and_cycleCoeff_ne_zero_of_exteriorProductDedekindTerm_ne_zero
     (α : CycleGroup C f n) (β : CycleGroup C g m) (z : (pullback f g : Scheme.{u})) (p : X × Y)
     (hp : exteriorProductDedekindTerm C f g n m α β z p ≠ 0) :
-    α.1 p.1 * β.1 p.2 ≠ 0 ∧ closedSubschemeCycleCoeff C (pullback.fst f g ≫ f)
+    α.val p.1 * β.val p.2 ≠ 0 ∧ closedSubschemeCycleCoeff C (pullback.fst f g ≫ f)
       (exteriorProductIdeal f g p.1 p.2).subschemeι (n + m - 1) z ≠ 0 := by
   classical
   unfold exteriorProductDedekindTerm at hp
@@ -174,7 +174,7 @@ theorem mem_closure_of_exteriorProductDedekindTerm_ne_zero (α : CycleGroup C f 
     unfold closedSubschemeCycleCoeff at hcoeff
     split_ifs at hcoeff with h
     · obtain ⟨w, hw⟩ := h
-      exact ⟨w.1, hw.1⟩
+      exact ⟨w.val, hw.1⟩
     · exact absurd rfl hcoeff
   rwa [Scheme.IdealSheafData.range_subschemeι, exteriorProductIdeal,
     Scheme.IdealSheafData.support_sup, Scheme.IdealSheafData.support_comap,
@@ -195,9 +195,9 @@ private theorem exists_open_finset_exteriorProductDedekindTerm (α : CycleGroup 
         exteriorProductDedekindTerm C f g n m α β w p ≠ 0 → p ∈ s := by
   classical
   obtain ⟨V, hV, hVfin⟩ :=
-    Function.locallyFinsupp.locallyFiniteSupport α.1 ((pullback.fst f g).base z)
+    Function.locallyFinsupp.locallyFiniteSupport α.val ((pullback.fst f g).base z)
   obtain ⟨W, hW, hWfin⟩ :=
-    Function.locallyFinsupp.locallyFiniteSupport β.1 ((pullback.snd f g).base z)
+    Function.locallyFinsupp.locallyFiniteSupport β.val ((pullback.snd f g).base z)
   obtain ⟨V₀, hV₀V, hV₀open, hzV₀⟩ := mem_nhds_iff.1 hV
   obtain ⟨W₀, hW₀W, hW₀open, hzW₀⟩ := mem_nhds_iff.1 hW
   refine ⟨(pullback.fst f g).base ⁻¹' V₀ ∩ (pullback.snd f g).base ⁻¹' W₀,
@@ -248,14 +248,14 @@ theorem exteriorProductDedekindCoeff_locallyFiniteSupport (α : CycleGroup C f n
         refine ⟨hvN', fun hzero ↦ hvsupp ?_⟩
         unfold exteriorProductDedekindTerm
         split_ifs with hdom
-        · show α.1 p.1 * β.1 p.2 * _ = 0
+        · change α.val p.1 * β.val p.2 * _ = 0
           rw [hzero, mul_zero]
         · rfl)
       z
   refine ⟨N ∩ M, Filter.inter_mem hN hM, hMfin.subset ?_⟩
   rintro w ⟨⟨hwN, hwM⟩, hwsupp⟩
   refine ⟨hwM, ?_⟩
-  show ∃ p ∈ s, exteriorProductDedekindTerm C f g n m α β w p ≠ 0
+  change ∃ p ∈ s, exteriorProductDedekindTerm C f g n m α β w p ≠ 0
   by_contra hforall
   push Not at hforall
   exact hwsupp (finsum_eq_zero_of_forall_eq_zero fun p ↦
@@ -290,7 +290,7 @@ private theorem exteriorProductDedekindTerm_add_right (α : CycleGroup C f n)
   classical
   unfold exteriorProductDedekindTerm
   split_ifs with h
-  · show α.1 p.1 * (β.1 p.2 + γ.1 p.2) * _ = _
+  · change α.val p.1 * (β.val p.2 + γ.val p.2) * _ = _
     ring
   · rw [add_zero]
 
@@ -303,7 +303,7 @@ private theorem exteriorProductDedekindTerm_add_left (α α' : CycleGroup C f n)
   classical
   unfold exteriorProductDedekindTerm
   split_ifs with h
-  · show (α.1 p.1 + α'.1 p.1) * β.1 p.2 * _ = _
+  · change (α.val p.1 + α'.val p.1) * β.val p.2 * _ = _
     ring
   · rw [add_zero]
 
@@ -374,7 +374,7 @@ def exteriorProductDedekindCycles :
 @[simp]
 theorem exteriorProductDedekindCycles_apply (α : CycleGroup C f n) (β : CycleGroup C g m)
     (z : (pullback f g : Scheme.{u})) :
-    (exteriorProductDedekindCycles C f g n m α β).1 z =
+    (exteriorProductDedekindCycles C f g n m α β).val z =
       ∑ᶠ p : X × Y, exteriorProductDedekindTerm C f g n m α β z p :=
   rfl
 

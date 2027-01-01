@@ -236,7 +236,7 @@ theorem hasAtWorstNodalSingularities_of_isLocalCompleteIntersectionOverField
         X.presheaf.germ ⊤ x (by simp)).hom).toAlgebra
     have hsepk : Algebra.IsSeparable k (X.residueField x) :=
       (isSeparable_residueField_base_iff k (X ↘ AlgebraicGeometry.Spec (.of k)) x).mp hsep
-    have hc₅ := And.intro (Algebra.IsSeparableExtension.of_isSeparable k (X.residueField x))
+    have hc₅ := And.intro (Algebra.IsTranscendentalSeparable.of_isSeparable k (X.residueField x))
       (And.intro hdepth hfit)
     exact ((isNode_tfae_of_isClosed k X hdim x hx).out 5 1).mp hc₅
 
@@ -300,11 +300,11 @@ theorem unramified_relativeSingularIdeal_of_hasAtWorstNodalSingularities
       (finite_residueField_base_iff k f (I.subschemeι.base z)).mpr
         (residueField_finite_of_closed_point k f _ (hnodez z).1)
     exact Module.Finite.equiv (subschemeResidueFieldAlgEquiv f I z).toLinearEquiv
-  · have := isSeparableExtension_residueField_of_isNode k X hdim _ (hnodez z)
+  · have := isTranscendentalSeparable_residueField_of_isNode k X hdim _ (hnodez z)
     have : Module.Finite k (X.residueField (I.subschemeι.base z)) :=
       residueField_finite_of_closed_point k f _ (hnodez z).1
     have hsepk : Algebra.IsSeparable k (X.residueField (I.subschemeι.base z)) :=
-      Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isSeparableExtension k _
+      Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isTranscendentalSeparable k _
     have hsepR : Algebra.IsSeparable
         ((AlgebraicGeometry.Spec (.of k)).residueField ((I.subschemeι ≫ f).base z))
         (X.residueField (I.subschemeι.base z)) :=

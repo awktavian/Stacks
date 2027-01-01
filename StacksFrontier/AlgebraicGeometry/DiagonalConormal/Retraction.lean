@@ -232,7 +232,7 @@ theorem image_le_of_le_preimage {P : Scheme.{u}} {O : P.Opens} {A : O.toScheme.O
 /-- Every open of the source of a closed immersion is the preimage of an open of the target. -/
 theorem exists_preimage_eq {X Y : Scheme.{u}} (g : X ⟶ Y) [IsClosedImmersion g] (U : X.Opens) :
     ∃ V : Y.Opens, g ⁻¹ᵁ V = U := by
-  obtain ⟨t, ht, hts⟩ := (g.isClosedEmbedding.isInducing.isOpen_iff (s := U.1)).1 U.2
+  obtain ⟨t, ht, hts⟩ := (g.isClosedEmbedding.isInducing.isOpen_iff (s := U.carrier)).1 U.is_open'
   exact ⟨⟨t, ht⟩, TopologicalSpace.Opens.ext hts⟩
 
 /-- Every open `U` of `X` is the preimage, under the canonical closed factorization of the

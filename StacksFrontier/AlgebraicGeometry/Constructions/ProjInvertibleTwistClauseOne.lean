@@ -149,6 +149,8 @@ include tw h𝓛
 
 /-! ### A degree-one element is trivializing wherever its comparison is defined -/
 
+omit [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
+  [GradedAlgebra 𝒜] [GradedAlgebra ℬ] tw in
 /-- **A degree-one element is a sum of a trivializing family's elements with coefficients its
 own values under their functionals.** For `∑ μ_i m_i = 1` and any `ℓ ∈ 𝓛 1` the symmetry
 `μ x • y = μ y • x` gives `ℓ = ∑ μ_i(ℓ) • m_i`. -/
@@ -185,7 +187,7 @@ theorem exists_dual_notMem [Module.Invertible R ↥(𝓛 1)] (hℓ : ℓ ∈ �
   obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by omega⟩
   have hMmem : ∀ p : (Module.Dual R (𝓛 1)) × (𝓛 1), ℓ ^ e * (p.2 : T) ∈ 𝓛 (e + 1) := fun p => by
     rw [← h𝓛.mul_eq e 1]
-    exact Submodule.mul_mem_mul (h𝓛.pow_mem hℓ e) p.2.2
+    exact Submodule.mul_mem_mul (h𝓛.pow_mem hℓ e) p.2.property
   have hL : (⟨ℓ ^ (e + 1), h𝓛.pow_mem hℓ (e + 1)⟩ : 𝓛 (e + 1)) =
       ∑ p ∈ s, (p.1 ⟨ℓ, hℓ⟩) • (⟨ℓ ^ e * (p.2 : T), hMmem p⟩ : 𝓛 (e + 1)) := by
     refine Subtype.ext ?_
@@ -197,11 +199,11 @@ theorem exists_dual_notMem [Module.Invertible R ↥(𝓛 1)] (hℓ : ℓ ∈ �
           ℓ ^ e * ((p.1 ⟨ℓ, hℓ⟩) • (p.2 : T)) := by
       intro p
       rw [Submodule.coe_smul]
-      show (p.1 ⟨ℓ, hℓ⟩) • (ℓ ^ e * (p.2 : T)) = _
+      change (p.1 ⟨ℓ, hℓ⟩) • (ℓ ^ e * (p.2 : T)) = _
       rw [Algebra.smul_def, Algebra.smul_def]
       ring
     rw [Finset.sum_congr rfl fun p _ => hterm p, ← Finset.mul_sum,
-      tw.sum_dual_smul_eq h𝓛 hℓ s hs, pow_succ]
+      sum_dual_smul_eq h𝓛 hℓ s hs, pow_succ]
   refine hfq ?_
   rw [tw.twistHomOf_apply_of_mem h𝓛 hℓ hf, hL]
   have hexp : (tw.piece (e + 1) (⟨f, hf⟩ ⊗ₜ[R]
@@ -228,7 +230,7 @@ theorem exists_smul_pow_eq_twistHomOf (μ : (𝓛 1) →ₗ[R] R) (hℓ : ℓ �
   classical
   have key : ∀ d : ℕ, ∃ x : A, x ∈ 𝒜 d ∧
       (μ ⟨ℓ, hℓ⟩) ^ d • ((DirectSum.decompose ℬ b d : ℬ d) : B) = tw.twistHomOf h𝓛 hℓ x :=
-    fun d => tw.exists_mem_twistHomOf_eq_smul h𝓛 μ hℓ d (DirectSum.decompose ℬ b d).2
+    fun d => tw.exists_mem_twistHomOf_eq_smul h𝓛 μ hℓ d (DirectSum.decompose ℬ b d).property
   choose x hx hxe using key
   set S := (DirectSum.decompose ℬ b).support with hS
   refine ⟨S.sup id, ∑ d ∈ S, (μ ⟨ℓ, hℓ⟩) ^ (S.sup id - d) • x d, ?_⟩
@@ -257,7 +259,7 @@ theorem exists_smul_pow_eq_zero (μ : (𝓛 1) →ₗ[R] R) (hℓ : ℓ ∈ 𝓛
     rw [GradedRingHom.map_directSumDecompose, ha]
     simp
   have hd0 := tw.smul_pow_eq_zero_of_twistHomOf_eq_zero h𝓛 μ hℓ
-    (DirectSum.decompose 𝒜 a d).2 hzero
+    (DirectSum.decompose 𝒜 a d).property hzero
   rw [show S.sup id = (S.sup id - d) + d by omega, pow_add, ← smul_smul, hd0, smul_zero]
 
 /-! ### The fibre comparison is injective -/
@@ -328,7 +330,7 @@ theorem injective_twistFibreMap [Module.Invertible R ↥(𝓛 1)] (hℓ : ℓ �
     have hta : (u : B) * tw.twistHomOf h𝓛 hℓ (s' * a - s * a') = 0 := by
       rw [map_sub, map_mul, map_mul, mul_sub, hu, sub_self]
     obtain ⟨v, hv1, hv2⟩ := tw.exists_notMem_mul_eq_zero h𝓛 hℓ
-      (ambientPoint 𝒜 ℬ (tw.twistHomOf h𝓛 hℓ) y) y.2 u.2 hta
+      (ambientPoint 𝒜 ℬ (tw.twistHomOf h𝓛 hℓ) y) y.property u.property hta
     refine LocalizedModule.mk_eq.mpr ⟨⟨v, (hcomap v).mpr hv1⟩, ?_⟩
     simp only [Submonoid.smul_def, smul_eq_mul]
     linear_combination hv2
@@ -342,7 +344,8 @@ that the numerator keeps its twisted degree and the denominator its degree. -/
 theorem fractionLift [Module.Invertible R ↥(𝓛 1)] (hℓ : ℓ ∈ 𝓛 1) :
     FractionLift 𝒜 ℬ (tw.twistHomOf h𝓛 hℓ) := by
   intro y m K b s hb hs hsy
-  obtain ⟨μ, hμ⟩ := tw.exists_dual_notMem h𝓛 hℓ (ambientPoint 𝒜 ℬ (tw.twistHomOf h𝓛 hℓ) y) y.2
+  obtain ⟨μ, hμ⟩ :=
+      tw.exists_dual_notMem h𝓛 hℓ (ambientPoint 𝒜 ℬ (tw.twistHomOf h𝓛 hℓ) y) y.property
   obtain ⟨γ, hγ, hγe⟩ := tw.exists_mem_twistHomOf_eq_smul h𝓛 μ hℓ K hs
   have halg : ∀ k : ℕ, algebraMap R A (μ ⟨ℓ, hℓ⟩ ^ k) ∈ 𝒜 0 := fun k => by
     have h : algebraMap R A (μ ⟨ℓ, hℓ⟩ ^ k) = (μ ⟨ℓ, hℓ⟩ ^ k) • (1 : A) := by
@@ -422,11 +425,11 @@ For a twisting module with a global generator a single `ℓ` suffices, which is
 `Stacks.GradedRing.InvertibleTwist.mapDomain_twistHom_eq_top`; for a merely invertible one no
 single `ℓ` need do, and this is what replaces it. -/
 theorem iSup_mapDomain_twistHomOf_eq_top [Module.Invertible R ↥(𝓛 1)] :
-    (⨆ x : 𝓛 1, mapDomain 𝒜 ℬ (tw.twistHomOf h𝓛 x.2)) = ⊤ := by
+    (⨆ x : 𝓛 1, mapDomain 𝒜 ℬ (tw.twistHomOf h𝓛 x.property)) = ⊤ := by
   refine top_le_iff.mp ?_
   rw [← tw.iSup_basicOpen_twistHomOf_eq_top h𝓛]
   refine iSup_le fun p => le_trans ?_ (le_iSup _ p.1)
-  exact tw.basicOpen_le_mapDomain_twistHomOf h𝓛 p.1.2 p.2.2.2.1 p.2.2.2.2
+  exact tw.basicOpen_le_mapDomain_twistHomOf h𝓛 p.1.property p.2.2.2.1 p.2.2.2.2
 
 end Stacks.GradedRing.InvertibleTwist
 

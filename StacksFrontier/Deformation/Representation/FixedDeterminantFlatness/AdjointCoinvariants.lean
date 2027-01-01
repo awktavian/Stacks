@@ -78,7 +78,7 @@ theorem exists_trace_mul_eq (hn : ¬ ℓ ∣ n) (φ : AdZero ρ →ₗ[ZMod ℓ]
   have hY' : ∀ A, ψ A = (Y' * A).trace := by
     intro A
     conv_lhs => rw [matrix_eq_sum_single A]
-    simp only [map_sum, trace, mul_apply, diag_apply, Y', of_apply]
+    simp only [map_sum, trace, Matrix.mul_apply, diag_apply, Y', of_apply]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     rw [show single j i (A j i) = A j i • single j i (1 : ZMod ℓ) by

@@ -26,6 +26,9 @@ Stacks 07V9 for `X` as an argument; the argument is not used, Stacks 07V9 being
 * [Stacks Project, Tag 07V9](https://stacks.math.columbia.edu/tag/07V9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -49,27 +52,28 @@ to prefer.  It carries no `stacks` attribute. -/
 theorem exists_finiteTypeQuasicoherentSubobject_extension_of_07V9
     {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
     (hj : IsOpenImmersion B S hS j.hom)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hUqc : IsQuasiCompactSpace B S hS U.1)
-    (_h07V9 : IsQuasiCompactSpace B S hS X.1 → IsAbsolutelyQuasiSeparated B S hS hZ X.1 →
-      ∀ M : Modules.{u, u} B S hS X.1 X.2, M.IsQuasicoherentOnSite →
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (hUqc : IsQuasiCompactSpace B S hS U.obj)
+    (_h07V9 : IsQuasiCompactSpace B S hS X.obj → IsAbsolutelyQuasiSeparated B S hS hZ X.obj →
+      ∀ M : Modules.{u, u} B S hS X.obj X.property, M.IsQuasicoherentOnSite →
         ∃ (I : Type u) (inst : SmallCategory I),
           let _ := inst
-          ∃ (_ : IsFiltered I) (D : I ⥤ Modules.{u, u} B S hS X.1 X.2)
+          ∃ (_ : IsFiltered I) (D : I ⥤ Modules.{u, u} B S hS X.obj X.property)
             (φ : D ⟶ (Functor.const I).obj M),
             (∀ i, (D.obj i).IsFinitePresentationOnSite) ∧
               Nonempty (IsColimit (Cocone.mk M φ)))
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
     (G : Subobject ((etaleModulePullback.{u, u} B S hS j
       (isEtale_of_isOpenImmersion B S hS hj)).obj F))
-    [(G : Modules.{u, u} B S hS U.1 U.2).IsQuasicoherentOnSite]
-    [(G : Modules.{u, u} B S hS U.1 U.2).IsFiniteType] :
-    ∃ G' : Subobject F, (G' : Modules.{u, u} B S hS X.1 X.2).IsQuasicoherentOnSite ∧
-      (G' : Modules.{u, u} B S hS X.1 X.2).IsFiniteType ∧
+    [(G : Modules.{u, u} B S hS U.obj U.property).IsQuasicoherentOnSite]
+    [(G : Modules.{u, u} B S hS U.obj U.property).IsFiniteType] :
+    ∃ G' : Subobject F, (G' : Modules.{u, u} B S hS X.obj X.property).IsQuasicoherentOnSite ∧
+      (G' : Modules.{u, u} B S hS X.obj X.property).IsFiniteType ∧
       ∃ e : (etaleModulePullback.{u, u} B S hS j
             (isEtale_of_isOpenImmersion B S hS hj)).obj
-          (G' : Modules.{u, u} B S hS X.1 X.2) ≅ (G : Modules.{u, u} B S hS U.1 U.2),
+          (G' : Modules.{u, u} B S hS X.obj X.property) ≅ (G : Modules.{u, u} B S hS U.obj
+              U.property),
         (etaleModulePullback.{u, u} B S hS j
             (isEtale_of_isOpenImmersion B S hS hj)).map G'.arrow = e.hom ≫ G.arrow :=
   exists_finiteTypeQuasicoherentSubobject_extension B S hS hZ j hj hXqc hXqs hUqc F G

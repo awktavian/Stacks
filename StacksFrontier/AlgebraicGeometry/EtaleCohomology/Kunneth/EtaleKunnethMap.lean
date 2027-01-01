@@ -120,7 +120,7 @@ theorem structureMap_comp (p : W ⟶ X) (f : X ⟶ S) :
   have hn := (toSheafify (topology W) ((Functor.const _).obj (CommRingCat.of Λ))).naturality
     ((baseChangeComp p f).hom.app V.unop).op
   simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp] at hn
-  show (toSheafify (topology S) ((Functor.const _).obj (CommRingCat.of Λ))).app V ≫
+  change (toSheafify (topology S) ((Functor.const _).obj (CommRingCat.of Λ))).app V ≫
       (structureMap Λ f).hom.app V ≫
       (structureMap Λ p).hom.app (Opposite.op ((baseChange f).obj V.unop)) ≫
       (sheafify (topology W) ((Functor.const _).obj (CommRingCat.of Λ))).map
@@ -151,34 +151,43 @@ abbrev DerivedModules (X : Scheme.{u}) : Type _ :=
     (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ X).O))
 
 /-- The tensor product of sheaves of `Λ̲`-modules is additive in the first variable. -/
-instance sheafTensor_additive (X : Scheme.{u}) :
+theorem sheafTensor_additive (X : Scheme.{u}) :
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u + 1, u + 1, u + 1, u + 1}
       (ringedTopos Λ X).O).Additive :=
   Stacks.SheafOfModules.Tensor.sheafTensor_additive _
 
+attribute [local instance] sheafTensor_additive
+
 /-- The tensor product of sheaves of `Λ̲`-modules is additive in the second variable. -/
-instance sheafTensor_obj_additive (X : Scheme.{u})
+theorem sheafTensor_obj_additive (X : Scheme.{u})
     (M : SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ X).O)) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u + 1, u + 1, u + 1, u + 1}
       (ringedTopos Λ X).O).obj M).Additive :=
   Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive _ M
 
+attribute [local instance] sheafTensor_obj_additive
+
 /-- Total tensor complexes of complexes of sheaves of `Λ̲`-modules exist. -/
-instance hasMapBifunctor_sheafTensor (X : Scheme.{u})
+theorem hasMapBifunctor_sheafTensor (X : Scheme.{u})
     (A B : CochainComplex (SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ X).O)) ℤ) :
     HomologicalComplex.HasMapBifunctor A B
       (Stacks.SheafOfModules.Tensor.sheafTensor (ringedTopos Λ X).O) (ComplexShape.up ℤ) :=
   Stacks.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor _ A B
 
+attribute [local instance] hasMapBifunctor_sheafTensor
+
 /-- The derived pullback along the morphism of ringed topoi of a morphism of schemes exists
 (Stacks 06YY). -/
-instance hasLeftDerivedFunctor_ringedToposHom {X Y : Scheme.{u}} (f : X ⟶ Y) :
+theorem hasLeftDerivedFunctor_ringedToposHom {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (pullbackOnHomotopy (ringedToposHom Λ f)).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u + 1}
         (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ Y).O)) (ComplexShape.up ℤ)) :=
   Stacks.Cohomology.DerivedPullbackOnRingedTopoi.hasLeftDerivedFunctor_pullbackOnHomotopy
     (X := ringedTopos Λ X) (Y := ringedTopos Λ Y) _ (isMorphismOfSites_ringedToposHom Λ f)
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
 
 /-- **The derived tensor product** `⊗^L_Λ` on `D(X_étale, Λ)` (Stacks 06YU). -/
 abbrev tensor (X : Scheme.{u}) : DerivedModules Λ X ⥤ DerivedModules Λ X ⥤ DerivedModules Λ X :=
@@ -226,6 +235,21 @@ def pullbackCompIso {W : Scheme.{u}} (p : W ⟶ X) (f : X ⟶ Y) :
     derivedPullbackIsoOfIso (fSharpCompatible_comp Λ p f)
 
 end Derived
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.hasMapBifunctor_sheafTensor
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.hasMapBifunctor_sheafTensor
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
 
 /-! ### The three canonical maps -/
 

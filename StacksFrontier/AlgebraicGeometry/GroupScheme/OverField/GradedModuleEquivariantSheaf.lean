@@ -206,7 +206,6 @@ variable {S : Scheme.{u}} (Y : Over S) (G X : Over Y.left) [GrpObj G] [ModObj G 
 
 section
 
-attribute [local implicit_reducible] Over.Hom
 
 /-- Applying a descent morphism to the two arrows of a composable pair in succession, and
 applying it to their composite, agree on a section which it scales by a global function of the
@@ -269,7 +268,6 @@ theorem identityAction_apply_of_eigensection {F : X.left.Modules}
 
 section
 
-attribute [local implicit_reducible] Over.Hom
 
 /-- The cocycle law holds for a descent morphism which scales a generating family of sections
 by global functions of the scheme of arrows which are multiplicative on composable pairs. -/
@@ -486,7 +484,7 @@ theorem gradedSectionAddHom_homogeneous (ℳ : ℤ → τ) [DirectSum.Decomposit
     gradedSectionAddHom ℳ g c (m : M) = c n • pullbackSection g (tilde (moduleOf A M))
       (tilde.toOpen (moduleOf A M) ⊤ (m : M)) := by
   simp only [gradedSectionAddHom, Functor.id_obj, Functor.comp_obj, AddEquiv.toAddMonoidHom_eq_coe,
-    AddMonoidHom.coe_comp, AddMonoidHom.coe_coe, Function.comp_apply,
+    AddMonoidHom.coe_comp, AddMonoidHom.coe_ofClass, Function.comp_apply,
     DirectSum.decomposeAddEquiv_apply, DirectSum.decompose_coe, DirectSum.toAddMonoid_of,
     AddMonoidHom.coe_mk, ZeroHom.coe_mk]
   rfl
@@ -519,7 +517,7 @@ theorem gradedSectionAddHom_smul (ℳ : ℤ → τ) [DirectSum.Decomposition ℳ
     | add m k hm hk => simp [smul_add, hm, hk]
     | homogeneous m =>
       rw [gradedSectionAddHom_homogeneous ℳ g c
-          (⟨(a : A) • (m : M), SetLike.GradedSMul.smul_mem a.2 m.2⟩ : ℳ (_ + _)),
+          (⟨(a : A) • (m : M), SetLike.GradedSMul.smul_mem a.property m.property⟩ : ℳ (_ + _)),
         gradedSectionAddHom_homogeneous, pullbackSection_toOpen_smul, hc, hf]
       simp only [smul_smul]
       congr 1
@@ -556,7 +554,7 @@ noncomputable def gradedDescentMorphism :
       (gradedGmAction 𝒜).action.smul.left (snd gm.{u} (specAOver A)).left
       (laurentCoordinate A)
       (fun i j ↦ laurentCoordinate_add (A := A) i j)
-      (fun i a ↦ action_appTop_eq_laurentCoordinate_mul 𝒜 i (a : A) a.2))
+      (fun i a ↦ action_appTop_eq_laurentCoordinate_mul 𝒜 i (a : A) a.property))
 
 /-- On the canonical pullback of a homogeneous section of degree `n` along the action, the
 descent morphism is multiplication by the character `xⁿ`. -/

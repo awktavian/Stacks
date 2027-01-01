@@ -143,7 +143,7 @@ private lemma residueField_bijective_of_square_le_maximal (R C : Type*)
       Function.Bijective (IsLocalRing.ResidueField.map (algebraMap R C)) := by
   have : IsLocalRing C := isLocalRing_of_square_le_maximal R C J hJ hcover hne
   have : IsLocalHom (algebraMap R C) :=
-    ((IsLocalRing.local_hom_TFAE (algebraMap R C)).out 5 1).mp
+    ((IsLocalRing.local_hom_tfae (algebraMap R C)).out 5 1).mp
       (comap_eq_maximalIdeal_of_isMaximal R C _ (IsLocalRing.maximalIdeal.isMaximal C))
   have hJmax := le_of_mul_self_le_map_maximalIdeal R C J hJ _
     (IsLocalRing.maximalIdeal.isMaximal C)
@@ -270,7 +270,7 @@ private lemma boundedDenominatorProjection_isLocalization
       rw [map_sub, hxy, sub_self]
     obtain ⟨n, hn⟩ := (x - y).property
     obtain ⟨v, hv⟩ := boundedDenominator_projection_kernel_torsion
-      t q hq hq_ne hq_inj hV Bᵢ hinj i n (x - y).1 hn
+      t q hq hq_ne hq_inj hV Bᵢ hinj i n (x - y).val hn
       (by simpa [ambientProjection_apply, boundedDenominatorProjection_apply, f] using hz)
     refine ⟨⟨algebraMap A D v, ⟨v, v.property, rfl⟩⟩, ?_⟩
     apply sub_eq_zero.mp
@@ -287,7 +287,7 @@ private lemma common_denominator_of_fg
   classical
   obtain ⟨E, hE, hspan⟩ := Submodule.fg_def.mp hN
   let : Fintype E := hE.fintype
-  choose s hs using fun x : E => h x.1 (hspan ▸ Submodule.subset_span x.property)
+  choose s hs using fun x : E => h x.val (hspan ▸ Submodule.subset_span x.property)
   let z : S := ∏ x : E, s x
   refine ⟨z, fun x hx => ?_⟩
   rw [← hspan] at hx

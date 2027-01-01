@@ -174,7 +174,7 @@ private theorem exists_isProper_range_eq_image_projection [FiniteDimensional k V
     simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
   · refine Topology.IsInducing.topologicalKrullDim_le (f := fun x : I.subscheme =>
       (⟨I.subschemeι.base x, hrange ▸ Set.mem_range_self x⟩ : ↥C)) ?_
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
     exact I.subschemeι.isClosedEmbedding.isInducing
 
 /-- **The image of a closed subset under the linear projection is closed.** A closed subset of
@@ -259,14 +259,14 @@ private theorem topologicalKrullDim_image_projection_le [FiniteDimensional k V] 
     Topology.IsClosedEmbedding.quasiSober hmclosed.isClosed_range.isClosedEmbedding_subtypeVal
   refine Topology.topologicalKrullDim_le_of_surjective_of_specializingMap_or_generalizingMap
     (fun x => (⟨f.base x, ⟨x, rfl⟩⟩ : ↥(Set.range f.base)))
-    (by fun_prop) (fun z => ⟨z.2.choose, Subtype.ext z.2.choose_spec⟩) (Or.inl ?_)
+    (by fun_prop) (fun z => ⟨z.property.choose, Subtype.ext z.property.choose_spec⟩) (Or.inl ?_)
   refine IsClosedMap.specializingMap fun F hF => ?_
   have himg : (fun x => (⟨f.base x, ⟨x, rfl⟩⟩ : ↥(Set.range f.base))) '' F =
       Subtype.val ⁻¹' (f.base '' F) := by
     ext z
     simp only [Set.mem_image, Set.mem_preimage, Subtype.ext_iff]
   rw [himg]
-  exact (hmclosed F hF).preimage continuous_subtype_val
+  exact (hmclosed F hF).preimage continuous_subtypeVal
 
 /-- **A proper closed subset of `𝐏(V)` misses a closed point.** The closed subset is the zero
 locus of its vanishing ideal, which therefore has an element that some nonzero linear functional
@@ -298,10 +298,10 @@ public theorem exists_linearFunctionalPoint_notMem_of_ne_univ [IsAlgClosed k]
 are the vectors of `W` whose images vanish at the point itself. -/
 public theorem mem_pointSubmodule_projection_iff {k V : Type u} [Field k] [AddCommGroup V]
     [Module k V] {W : Submodule k V} (x : (projectionDomain k V W).toScheme) (w : ↥W) :
-    w ∈ pointSubmodule k ↥W ((projection k V W).base x) ↔ (w : V) ∈ pointSubmodule k V x.1 := by
+    w ∈ pointSubmodule k ↥W ((projection k V W).base x) ↔ (w : V) ∈ pointSubmodule k V x.val := by
   rw [mem_pointSubmodule_iff, mem_projection_iff k V W x Nat.one_pos (by simp),
     SymPow.symAlgMap_ι]
-  exact (mem_pointSubmodule_iff k V x.1 (w : V)).symm
+  exact (mem_pointSubmodule_iff k V x.val (w : V)).symm
 
 /-- **The projection away from `W` is constant on a linear subspace through the centre.** A point
 of the domain of definition lying on a linear subspace whose equations contain every vector of
@@ -455,7 +455,7 @@ private theorem lineSubmodule_spec [IsAlgClosed k] [FiniteDimensional k V]
     coe_mapDomain_pointSubmodule k V p hp
   have hymem : (y.val : projectiveSpaceOfModule k V) ∈
       ((projectionDomain k V (pointSubmodule k V p) :
-        (projectiveSpaceOfModule k V).Opens) : Set (projectiveSpaceOfModule k V)) := y.2
+        (projectiveSpaceOfModule k V).Opens) : Set (projectiveSpaceOfModule k V)) := y.property
   rw [hDp] at hymem
   obtain ⟨f, hf, hfy⟩ := exists_eq_linearFunctionalPoint k V y.val hyc
   have hgne : f ∘ₗ (pointSubmodule k V p).subtype ≠ 0 := by
@@ -484,7 +484,7 @@ private theorem lineSubmodule_spec [IsAlgClosed k] [FiniteDimensional k V]
   rw [hyproj]
   refine projection_eq_linearFunctionalPoint_of_mem k V (pointSubmodule k V p) ⟨z, hzD⟩ _ hgne
     (lineSubmodule k V p y.val) (fun v hv => ?_) hzL
-  refine Submodule.mem_inf.mpr ⟨v.2, ?_⟩
+  refine Submodule.mem_inf.mpr ⟨v.property, ?_⟩
   rw [hfy, pointSubmodule_linearFunctionalPoint]
   exact LinearMap.mem_ker.mpr hv
 
@@ -522,7 +522,7 @@ private theorem exists_closedPoint_projection_notMem_image [IsAlgClosed k]
     rw [coe_mapDomain_subtype]
     intro hmem
     refine hg (LinearMap.ext fun w => ?_)
-    have hw := (mem_linearSubspace_iff k V (pointSubmodule k V p) _).mp hmem w.2
+    have hw := (mem_linearSubspace_iff k V (pointSubmodule k V p) _).mp hmem w.property
     rw [pointSubmodule_linearFunctionalPoint] at hw
     exact LinearMap.mem_ker.mp hw
   obtain ⟨y, hy⟩ : ∃ y : (projectionDomain k V (pointSubmodule k V p)).toScheme,

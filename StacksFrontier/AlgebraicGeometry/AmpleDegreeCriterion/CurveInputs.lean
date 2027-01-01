@@ -189,7 +189,7 @@ whole space.
 This is the `hpos` of `AlgebraicGeometry.isAmple_iff_degree_pos`. -/
 public theorem invertibleCurveDegree_tensorPower_pos_of_nonvanishingLocus_ne_univ [IsCurve k f]
     [IsProper f] (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     ∀ n : ℕ, 1 ≤ n → ∀ s : (tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
         (∃ x : X, x ∈ nonvanishingLocus (X := X.toLocallyRingedSpace.toRingedSpace)
@@ -217,7 +217,7 @@ inputs supplied by the theorems above, so the invertible case of [Stacks, Tag 0A
 with nothing assumed. -/
 public theorem invertibleCurveDegree_tensorPower_eq_mul_of_isCurve [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (n : ℤ) :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (n : ℤ) :
     @invertibleCurveDegree k _ X f _ hdim
         (tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L n)
@@ -240,7 +240,7 @@ The converse implication is `AlgebraicGeometry.isAmple_iff_invertibleCurveDegree
 own; both directions are registered on `isAmple_iff_invertibleCurveDegree_pos`"]
 public theorem invertibleCurveDegree_pos_of_isAmple_of_isCurve [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) :
     0 < invertibleCurveDegree k f hdim L :=
   invertibleCurveDegree_pos_of_isAmple_of_devissage k f (coherentDevissage_of_isCurve k f)
@@ -253,7 +253,7 @@ public theorem invertibleCurveDegree_pos_of_isAmple_of_isCurve [IsCurve k f] [Is
 statements of `./Components.lean` that take it as a hypothesis hold outright. -/
 public theorem hasCurveDegreePositivityInputs_of_isCurve {C : Scheme.{u}} (g : C ⟶ Spec (.of k))
     [IsCurve k g] [IsProper g] (hdim : topologicalKrullDim C ≤ 1) (M : C.Modules)
-    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 M] :
+    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property M] :
     HasCurveDegreePositivityInputs k g hdim M :=
   ⟨coherentDevissage_of_isCurve k g, finiteDimensional_cohomologyOverField_of_closed_supp k g,
     forall_finiteDimensional_cohomologyOverField_unit_of_isProper k g,
@@ -266,7 +266,7 @@ positive, given that positivity of the degree yields, for every closed subscheme
 power of `𝓛` killing `H¹` of that subscheme's ideal sheaf twisted by the same power. -/
 public theorem isAmple_iff_degree_pos_of_vanishing [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hvan : 0 < invertibleCurveDegree k f hdim L →
       ∀ {Z : Scheme.{u}} (i : Z ⟶ X), IsClosedImmersion i → ∃ n : ℕ, 1 ≤ n ∧
         IsZero (((moduleGlobalSections X).rightDerived 1).obj
@@ -306,7 +306,7 @@ and `𝓛^{⊗ n}` has a nonzero global section for every large `n`.
 Nothing is assumed. -/
 public theorem le_finrank_cohomologyOverField_zero_tensorPower [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (n : ℤ) :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (n : ℤ) :
     n * invertibleCurveDegree k f hdim L +
           (Module.finrank k
             (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 0) : ℤ) -

@@ -124,7 +124,6 @@ open AlgebraicGeometry DirectSum
 -- explicit-constructor projection, so the module structures on stalks below need this Mathlib
 -- definition unfolded to be found by instance search. The same attribute is set, for the same
 -- reason, in `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.AlgebraStalkUngraded`.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
 
 universe u
 
@@ -570,8 +569,8 @@ complexes of stalks. -/
 def homComplexStalkCoconeApp (U : (OpenNhds x)ᵒᵖ) :
     ((OpenNhds.inclusion x).op ⋙ (commVal (Rc := Rc) (H.obj.X n)).presheaf).obj U ⟶
       AddCommGrpCat.of (Cochain (modStalkComplex E x) (modStalkComplex F x) n) :=
-  (H.sectionsIso U.unop.1).hom.f n ≫
-    AddCommGrpCat.ofHom (cochainStalkAddHom (E := E) (F := F) U.unop.2 n)
+  (H.sectionsIso U.unop.val).hom.f n ≫
+    AddCommGrpCat.ofHom (cochainStalkAddHom (E := E) (F := F) U.unop.property n)
 
 /-- The cocone on the diagram computing the stalk of the degree-`n` term of the internal Hom
 complex, with vertex the degree-`n` term of the naive Hom complex of the complexes of stalks. -/
@@ -583,7 +582,7 @@ def homComplexStalkCocone :
       naturality := by
         intro U V f
         ext s
-        exact cochainStalk_restrict H f.unop.le V.unop.2 n s }
+        exact cochainStalk_restrict H f.unop.le V.unop.property n s }
 
 /-- **The degree-`n` comparison.** The canonical map from the stalk at `x` of the degree-`n`
 term of the internal Hom complex `SheafHom(E, F)` to the degree-`n` term of the naive Hom

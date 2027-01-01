@@ -244,7 +244,7 @@ private theorem isSmooth_comp_of_isEquivalence {𝒰 𝒴 𝒵 : AlgebraicStacks
   obtain ⟨U, V, hU, hV, p, q, h, ⟨η⟩, hp, hpsurj, hq, hPh⟩ := ha
   refine ⟨U, V, hU, hV, p, q ≫ e.hom, h, ⟨?_⟩, hp, hpsurj,
     isRelativelySmooth_comp_of_isEquivalence B S hS q e.hom he hq, hPh⟩
-  exact (α_ (associatedMap B S hS h).1 q e.hom).symm ≪≫
+  exact (α_ (associatedMap B S hS h).val q e.hom).symm ≪≫
     Bicategory.whiskerRightIso η e.hom ≪≫ α_ p a.hom e.hom
 
 /-- **Reducedness of an algebraic stack over `S` transports along a 1-morphism whose underlying
@@ -259,7 +259,7 @@ theorem isReducedStack_of_isEquivalence_stackMorphism {𝒴 𝒵 : AlgebraicStac
     IsReducedStack B S hS 𝒵 := by
   obtain ⟨U, a, hasurj, hasmooth, hU⟩ := h𝒴
   refine ⟨U, a ≫ e, ?_, isSmooth_comp_of_isEquivalence a e he hasmooth, hU⟩
-  show Function.Surjective (AlgebraicStacks.pointsMap B S hS (a ≫ e))
+  change Function.Surjective (AlgebraicStacks.pointsMap B S hS (a ≫ e))
   rw [AlgebraicStacks.pointsMap_comp]
   exact hesurj.comp hasurj
 

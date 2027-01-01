@@ -183,13 +183,13 @@ private theorem topologicalKrullDim_pullback_eq_add_snd (K : Type u) [Field K] {
 closed subscheme has delta-dimension at most `d`. -/
 private theorem exists_nat_eq_and_deltaDimension_le (K : Type u) [Field K] {X : Scheme.{u}}
     (sX : X ⟶ Spec (.of K)) [IsVariety K sX] {d : ℤ} (z : CycleGroup (fieldChowSituation K) sX d)
-    {v : X} (hv : v ∈ Function.support z.1) :
+    {v : X} (hv : v ∈ Function.support z.val) :
     ∃ d' : ℕ, d = d' ∧
       topologicalKrullDim ((integralComponentAt v).support : Set X) ≤ (d' : WithBot ℕ∞) ∧
       schemeDeltaDimension (fieldChowSituation K) ((integralComponentAt v).subschemeι ≫ sX) ≤
         ((d' : ℤ) : EInt) := by
   have hvd : relativeDimension (fieldChowSituation K).dimensionFunction sX v = d :=
-    (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sX d z.1).1 z.2 v hv
+    (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sX d z.val).1 z.property v hv
   obtain ⟨d', rfl⟩ : ∃ d' : ℕ, d = (d' : ℤ) :=
     ⟨d.toNat, by
       have := relativeDimension_nonneg (fieldChowSituation K) (fun _ _ => rfl) sX v
@@ -210,13 +210,13 @@ private theorem torFormulaCycleIntersectionProduct_eq_of_primeCycles (K : Type u
     (A : CycleGroup (fieldChowSituation K) sX d →+ CycleGroup (fieldChowSituation K) sP d')
     (B : CycleGroup (fieldChowSituation K) sX d →+ CycleGroup (fieldChowSituation K) sP m)
     (Γ : AlgebraicCycle P ℤ) (z : CycleGroup (fieldChowSituation K) sX d)
-    (hz : (Function.support z.1).Finite)
+    (hz : (Function.support z.val).Finite)
     (h : ∀ v ∈ hz.toFinset, torFormulaCycleIntersectionProduct (fieldChowSituation K) sP hP m
       (A (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX
-        (integralComponentAt v).subschemeι d)).1 Γ =
+        (integralComponentAt v).subschemeι d)).val Γ =
       (B (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX
-        (integralComponentAt v).subschemeι d)).1) :
-    torFormulaCycleIntersectionProduct (fieldChowSituation K) sP hP m (A z).1 Γ = (B z).1 := by
+        (integralComponentAt v).subschemeι d)).val) :
+    torFormulaCycleIntersectionProduct (fieldChowSituation K) sP hP m (A z).val Γ = (B z).val := by
   classical
   rw [cycle_eq_sum_zsmul_primeCycles z hz, map_sum, map_sum]
   simp only [map_zsmul, AddSubgroup.val_finsetSum, AddSubgroup.coe_zsmul]
@@ -296,17 +296,17 @@ theorem torFormulaCycleIntersectionProduct_flatPullback_fst_graph (d : ℤ)
     torFormulaCycleIntersectionProduct (fieldChowSituation K) (pullback.fst sX sY ≫ sX)
         (isRegular_pullback_of_isRegular sX sY hX hY) d
         (flatPullback (fieldChowSituation K) (pullback.fst sX sY ≫ sX) sX (pullback.fst sX sY) rfl
-          dY (ExteriorProductProjections.relativeDimension_pullbackFst sX sY dY hdY) d z).1
+          dY (ExteriorProductProjections.relativeDimension_pullbackFst sX sY dY hdY) d z).val
         (cycleAssociatedToClosedSubscheme (fieldChowSituation K) (pullback.fst sX sY ≫ sX)
-          (graph f hf) (dX : ℤ)).1 =
+          (graph f hf) (dX : ℤ)).val =
       (properPushforward (fieldChowSituation K) sX (pullback.fst sX sY ≫ sX) (graph f hf)
-        (graph_comp_structure f hf) d z).1 := by
+        (graph_comp_structure f hf) d z).val := by
   have hP := isRegular_pullback_of_isRegular sX sY hX hY
   let : IsLocallyNoetherian (pullback sX sY : Scheme.{u}) := isLocallyNoetherian_of_isRegular hP
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace sX
   have : CompactSpace (pullback sX sY : Scheme.{u}) :=
     QuasiCompact.compactSpace_of_compactSpace (pullback.fst sX sY ≫ sX)
-  have hz : (Function.support z.1).Finite := finite_support_of_compactSpace z.1
+  have hz : (Function.support z.val).Finite := finite_support_of_compactSpace z.val
   have hdP := eq_natCast_add_of_eq_add (topologicalKrullDim_pullback_eq_add_fst K sX sY hdY) hdX
   have hep := topologicalKrullDim_pullback_eq_add_fst K sX sY hdY
   have heq : topologicalKrullDim X = topologicalKrullDim X + ((0 : ℕ) : WithBot ℕ∞) := by simp
@@ -315,13 +315,13 @@ theorem torFormulaCycleIntersectionProduct_flatPullback_fst_graph (d : ℤ)
           (flatPullback (fieldChowSituation K) (pullback.fst sX sY ≫ sX) sX (pullback.fst sX sY)
             rfl dY (ExteriorProductProjections.relativeDimension_pullbackFst sX sY dY hdY) d
             (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX
-              (integralComponentAt v).subschemeι d)).1
+              (integralComponentAt v).subschemeι d)).val
           (cycleAssociatedToClosedSubscheme (fieldChowSituation K) (pullback.fst sX sY ≫ sX)
-            (graph f hf) (dX : ℤ)).1 =
+            (graph f hf) (dX : ℤ)).val =
         (properPushforward (fieldChowSituation K) sX (pullback.fst sX sY ≫ sX) (graph f hf)
           (graph_comp_structure f hf) d
           (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX
-            (integralComponentAt v).subschemeι d)).1 := by
+            (integralComponentAt v).subschemeι d)).val := by
     intro v hv
     obtain ⟨d', rfl, hsupp, hδ⟩ := exists_nat_eq_and_deltaDimension_le K sX z (hz.mem_toFinset.1 hv)
     rw [flatPullback_cycleAssociatedToClosedSubscheme_comap_of_le _ _ _ _ _ _ _ _ _ hδ]
@@ -341,9 +341,9 @@ theorem intersectProperly_flatPullback_fst_graph (d : ℤ)
     (z : CycleGroup (fieldChowSituation K) sX d) :
     AlgebraicCycle.IntersectProperly
       (flatPullback (fieldChowSituation K) (pullback.fst sX sY ≫ sX) sX (pullback.fst sX sY) rfl
-          dY (ExteriorProductProjections.relativeDimension_pullbackFst sX sY dY hdY) d z).1
+          dY (ExteriorProductProjections.relativeDimension_pullbackFst sX sY dY hdY) d z).val
       (cycleAssociatedToClosedSubscheme (fieldChowSituation K) (pullback.fst sX sY ≫ sX)
-          (graph f hf) (dX : ℤ)).1 := by
+          (graph f hf) (dX : ℤ)).val := by
   have hdP := eq_natCast_add_of_eq_add (topologicalKrullDim_pullback_eq_add_fst K sX sY hdY) hdX
   have hep := topologicalKrullDim_pullback_eq_add_fst K sX sY hdY
   have heq : topologicalKrullDim X = topologicalKrullDim X + ((0 : ℕ) : WithBot ℕ∞) := by simp
@@ -359,9 +359,9 @@ theorem intersectProperly_flatPullback_snd_graph [Flat f] (e : ℕ)
     AlgebraicCycle.IntersectProperly
       (flatPullback (fieldChowSituation K) (pullback.fst sX sY ≫ sX) sY (pullback.snd sX sY)
           pullback.condition.symm dX
-          (ExteriorProductProjections.relativeDimension_pullbackSnd sX sY dX hdX) d w).1
+          (ExteriorProductProjections.relativeDimension_pullbackSnd sX sY dX hdX) d w).val
       (cycleAssociatedToClosedSubscheme (fieldChowSituation K) (pullback.fst sX sY ≫ sX)
-          (graph f hf) (dX : ℤ)).1 := by
+          (graph f hf) (dX : ℤ)).val := by
   have : Flat (graph f hf ≫ pullback.snd sX sY) := by rw [graph_snd]; infer_instance
   have hdP := eq_natCast_add_of_eq_add (topologicalKrullDim_pullback_eq_add_fst K sX sY hdY) hdX
   have hep := topologicalKrullDim_pullback_eq_add_snd K sX sY hdX
@@ -382,13 +382,13 @@ theorem torFormulaCycleIntersectionProduct_flatPullback_snd_graph [Flat f] (e : 
         (isRegular_pullback_of_isRegular sX sY hX hY) (d + (e : ℤ))
         (flatPullback (fieldChowSituation K) (pullback.fst sX sY ≫ sX) sY (pullback.snd sX sY)
           pullback.condition.symm dX
-          (ExteriorProductProjections.relativeDimension_pullbackSnd sX sY dX hdX) d w).1
+          (ExteriorProductProjections.relativeDimension_pullbackSnd sX sY dX hdX) d w).val
         (cycleAssociatedToClosedSubscheme (fieldChowSituation K) (pullback.fst sX sY ≫ sX)
-          (graph f hf) (dX : ℤ)).1 =
+          (graph f hf) (dX : ℤ)).val =
       (properPushforward (fieldChowSituation K) sX (pullback.fst sX sY ≫ sX) (graph f hf)
         (graph_comp_structure f hf) (d + (e : ℤ))
         (flatPullback (fieldChowSituation K) sX sY f hf e
-          (relativeDimension_of_flat_of_isVariety K sX sY f hf e he) d w)).1 := by
+          (relativeDimension_of_flat_of_isVariety K sX sY f hf e he) d w)).val := by
   have hP := isRegular_pullback_of_isRegular sX sY hX hY
   let : IsLocallyNoetherian (pullback sX sY : Scheme.{u}) := isLocallyNoetherian_of_isRegular hP
   let : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hf
@@ -396,7 +396,7 @@ theorem torFormulaCycleIntersectionProduct_flatPullback_snd_graph [Flat f] (e : 
   have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace sY
   have : CompactSpace (pullback sX sY : Scheme.{u}) :=
     QuasiCompact.compactSpace_of_compactSpace (pullback.fst sX sY ≫ sX)
-  have hw : (Function.support w.1).Finite := finite_support_of_compactSpace w.1
+  have hw : (Function.support w.val).Finite := finite_support_of_compactSpace w.val
   have hdP := eq_natCast_add_of_eq_add (topologicalKrullDim_pullback_eq_add_fst K sX sY hdY) hdX
   have hep := topologicalKrullDim_pullback_eq_add_snd K sX sY hdX
   have hprime : ∀ v ∈ hw.toFinset,
@@ -406,15 +406,15 @@ theorem torFormulaCycleIntersectionProduct_flatPullback_snd_graph [Flat f] (e : 
             pullback.condition.symm dX
             (ExteriorProductProjections.relativeDimension_pullbackSnd sX sY dX hdX) d
             (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sY
-              (integralComponentAt v).subschemeι d)).1
+              (integralComponentAt v).subschemeι d)).val
           (cycleAssociatedToClosedSubscheme (fieldChowSituation K) (pullback.fst sX sY ≫ sX)
-            (graph f hf) (dX : ℤ)).1 =
+            (graph f hf) (dX : ℤ)).val =
         (properPushforward (fieldChowSituation K) sX (pullback.fst sX sY ≫ sX) (graph f hf)
           (graph_comp_structure f hf) (d + (e : ℤ))
           (flatPullback (fieldChowSituation K) sX sY f hf e
             (relativeDimension_of_flat_of_isVariety K sX sY f hf e he) d
             (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sY
-              (integralComponentAt v).subschemeι d))).1 := by
+              (integralComponentAt v).subschemeι d))).val := by
     intro v hv
     obtain ⟨d', rfl, hsupp, hδ⟩ := exists_nat_eq_and_deltaDimension_le K sY w (hw.mem_toFinset.1 hv)
     rw [flatPullback_cycleAssociatedToClosedSubscheme_comap_of_le _ _ _ _ _ _ _ _ _ hδ,
@@ -481,7 +481,7 @@ theorem flatPullbackChow_chowMulFun {r s m : ℤ} (hm : r + s = dY + m)
   obtain ⟨s', rfl⟩ : ∃ s' : ℕ, s = s' := ⟨s.toNat, by omega⟩
   obtain ⟨β, rfl⟩ := QuotientAddGroup.mk'_surjective _ b
   obtain ⟨α, rfl, hαβ⟩ := exists_mk_eq_intersectProperly (hX := hY) a (fun _ : Unit => β)
-  have hαβ' : AlgebraicCycle.IntersectProperly α.1 β.1 := hαβ ()
+  have hαβ' : AlgebraicCycle.IntersectProperly α.val β.val := hαβ ()
   have hpαβ := Stacks.Intersection.CycleFlatPullback.intersectProperly_flatPullback K sP sY p hp e
     he r' s' α β hαβ'
   rw [chowMulFun_mk hdY hm α β hαβ', flatPullbackChowOfRelativeDimension_mk,
@@ -663,11 +663,11 @@ theorem chowMulFun_graphClass_eq_graphPush {s m : ℤ} (hm : (dX : ℤ) + s = ((
   set Γc := cycleAssociatedToClosedSubscheme (fieldChowSituation K) (pullback.fst sX sY ≫ sX)
     (graph f hf) (dX : ℤ)
   obtain ⟨ω, rfl, hω⟩ := exists_mk_eq_intersectProperly (hX := hP) w (fun _ : Unit => Γc)
-  have hΓω : AlgebraicCycle.IntersectProperly Γc.1 ω.1 :=
+  have hΓω : AlgebraicCycle.IntersectProperly Γc.val ω.val :=
     Stacks.Intersection.ReductionToDiagonal.cycle_intersectProperly_symm (hω ())
   rw [graphClass, chowMulFun_mk hdP hm _ _ hΓω]
-  set c := mulCycle K (pullback.fst sX sY ≫ sX) hP m Γc.1 ω.1
-  have hc : ∀ z, z ∉ Set.range (graph f hf).base → c.1 z = 0 := by
+  set c := mulCycle K (pullback.fst sX sY ≫ sX) hP m Γc.val ω.val
+  have hc : ∀ z, z ∉ Set.range (graph f hf).base → c.val z = 0 := by
     intro z hz
     by_contra hcz
     obtain ⟨x, y, hx, -, hzx, -⟩ :=

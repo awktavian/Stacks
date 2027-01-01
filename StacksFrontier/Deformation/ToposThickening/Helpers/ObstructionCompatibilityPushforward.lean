@@ -49,14 +49,14 @@ This module is a helper and carries no `@[stacks]` attribute.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 
 universe v u v₁ u₁ v₂ u₂ w e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y₁ : RingedTopos.{v₁, u₁, w}} {Y₂ : RingedTopos.{v₂, u₂, w}}
+variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w}} {Y₂ : RingedSite.{u₂, v₂, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -150,11 +150,11 @@ theorem universalClass_pushforward_eq_comp
   have hfull : (structureRestrict i₁).Full := hi₁.restrictScalarsFullyFaithful.full
   have hfaith : (structureRestrict i₁).Faithful := hi₁.restrictScalarsFullyFaithful.faithful
   -- the action maps: `d ≫ γ = θ_F ≫ Ψ₀(d₂)`
-  have hd : (extensionActionMap hi₁ E).1 ≫ γ =
-      D.idealTensorMap hi₁ hi₂ F ≫ D.basePushforward.map (extensionActionMap hi₂ E₂).1 :=
+  have hd : (extensionActionMap hi₁ E).val ≫ γ =
+      D.idealTensorMap hi₁ hi₂ F ≫ D.basePushforward.map (extensionActionMap hi₂ E₂).val :=
     (extensionActionMap_comp_of_hom hi₁ E (D.pushedExtension hj E₂) γ u hu hg).trans
       (D.pushedExtension_actionMap hi₁ hi₂ hj E₂)
-  have hzero : (extensionActionMap hi₁ E).1 ≫ γ ≫ D.basePushforward.map P₂.proj = 0 := by
+  have hzero : (extensionActionMap hi₁ E).val ≫ γ ≫ D.basePushforward.map P₂.proj = 0 := by
     rw [← Category.assoc, hd, Category.assoc, ← Functor.map_comp, P₂.zero, Functor.map_zero,
       comp_zero]
   have hepi : Epi P.proj := P.shortExact.epi_g
@@ -193,8 +193,8 @@ theorem universalClass_pushforward_eq_comp
     Abelian.Ext.mapExactFunctor_extClass, Abelian.Ext.mapExactFunctor_extClass]
   exact Abelian.comp_extClass_naturality hS₂ P.shortExact
     (⟨D.idealTensorMap hi₁ hi₂ F, γ, cbar, hd.symm, hbar.symm⟩ :
-      ShortComplex.mk (extensionActionMap hi₁ E).1 P.proj P.zero ⟶
-        (ShortComplex.mk (extensionActionMap hi₂ E₂).1 P₂.proj P₂.zero).map D.basePushforward)
+      ShortComplex.mk (extensionActionMap hi₁ E).val P.proj P.zero ⟶
+        (ShortComplex.mk (extensionActionMap hi₂ E₂).val P₂.proj P₂.zero).map D.basePushforward)
     (yonedaExtension_shortExact D₂).extClass (yonedaExtension_shortExact P.descent).extClass hξ
 
 /-- **The obstruction classes of two thickenings related by a morphism of their targets are
@@ -226,14 +226,14 @@ theorem baseExtMap_existenceObstructionClass
   obtain ⟨Q₁, E₁, ⟨P₁⟩⟩ := exists_extension_monoActionPresentation hi₁ (D.basePushforward.obj F)
   obtain ⟨E₃, u₁, u₂, ⟨hu₁, hg₁⟩, hu₂, hg₂⟩ :=
     exists_extension_hom_pair_of_extensions E₁ (D.pushedExtension hj E₂)
-  have hd₁ : (extensionActionMap hi₁ E₃).1 ≫ biprod.fst = (extensionActionMap hi₁ E₁).1 :=
+  have hd₁ : (extensionActionMap hi₁ E₃).val ≫ biprod.fst = (extensionActionMap hi₁ E₁).val :=
     extensionActionMap_comp_of_hom hi₁ E₃ E₁ biprod.fst u₁ hu₁ hg₁
-  have : Mono (extensionActionMap hi₁ E₁).1 := P₁.shortExact.mono_f
+  have : Mono (extensionActionMap hi₁ E₁).val := P₁.shortExact.mono_f
   obtain ⟨P₃⟩ := exists_monoActionPresentation hi₁ E₃ (mono_of_mono_fac hd₁)
   have huniv := D.universalClass_pushforward_eq_comp hi₁ hi₂ hj P₂ P₃ biprod.snd u₂ hu₂ hg₂
   rw [existenceObstructionClass_eq_obstruction hi₁ (D.basePushforward.obj F) K₁ c₁ P₃,
     existenceObstructionClass_eq_obstruction hi₂ F K₂ c₂ P₂]
-  show D.baseExtMap hj F K₂ 2 (P₂.universalClass.comp (Abelian.Ext.mk₀ c₂) (add_zero 2)) =
+  change D.baseExtMap hj F K₂ 2 (P₂.universalClass.comp (Abelian.Ext.mk₀ c₂) (add_zero 2)) =
     (P₃.universalClass.comp (Abelian.Ext.mk₀ c₁) (add_zero 2)).comp
       (Abelian.Ext.mk₀ κ) (add_zero 2)
   rw [baseExtMap_apply, Abelian.Ext.mapExactFunctor_comp, Abelian.Ext.mapExactFunctor_mk₀,

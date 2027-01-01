@@ -66,6 +66,9 @@ locally Noetherian (Stacks 0CUY).
 * [Stacks Project, Tag 03GA](https://stacks.math.columbia.edu/tag/03GA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory MonoidalCategory
@@ -82,7 +85,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A morphism of algebraic spaces which is locally of finite type induces a morphism of chart
 schemes which is locally of finite type, on every chart diagram (Stacks 03XF (1)). -/
 theorem locallyOfFiniteType_chartDiagramSchemeMap (f : X ⟶ Y)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     LocallyOfFiniteType (chartDiagramSchemeMap B S hS f d) :=
   hf _ _ d.U.obj.hom d.V.obj.hom d.g d.U.property d.V.property d.comm.symm
 
@@ -99,12 +102,12 @@ the sense of Stacks 05VV, that is `x ∈ AlgebraicGeometry.Space.flatLocus`. The
 diagram `d` for `f`, at every point `w` of the source chart scheme over `x`, the chart
 restriction `𝓕|_U` is flat over the target chart at `w` (Stacks 05VU). -/
 theorem isFlatOverAt_chartDiagram_of_mem_flatLocus (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (w : chartScheme d.U)
-    (hw : chartSchemeToPoints B S hS X.1 d.U w ∈ flatLocus B S hS X.2 f.hom F) :
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (w : chartScheme d.U)
+    (hw : chartSchemeToPoints B S hS X.obj d.U w ∈ flatLocus B S hS X.property f.hom F) :
     IsFlatOverAt (chartDiagramSchemeMap B S hS f d).toLRSHom.toShHom
       (chartDiagramRestrictSource B S hS f F d) w := by
-  have h : IsFlatOverAtOnChartDiagram B S hS X.2 F d w :=
+  have h : IsFlatOverAtOnChartDiagram B S hS X.property F d w :=
     (isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f F d w).2
       (by rw [pointOfEtaleChart_eq_chartSchemeToPoints]; exact hw)
   exact h
@@ -117,15 +120,15 @@ chart diagram through `x`, with a projective chart stalk of `𝓕`, `x` is weakl
 `x ∈ WeakAss_{X/Y}(𝓕)`. -/
 theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_projective_stalk (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (hpb : HasLocalInverseImagePresentations B S hS f) [G.IsQuasicoherentOnSite]
-    [F.IsQuasicoherentOnSite] [F.IsFiniteType] (x : points B S hS X.1)
-    (hflat : x ∈ flatLocus B S hS X.2 f.hom F)
-    (hchart : ∃ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (w : chartScheme d.U),
-      chartSchemeToPoints B S hS X.1 d.U w = x ∧
+    [F.IsQuasicoherentOnSite] [F.IsFiniteType] (x : points B S hS X.obj)
+    (hflat : x ∈ flatLocus B S hS X.property f.hom F)
+    (hchart : ∃ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (w : chartScheme d.U),
+      chartSchemeToPoints B S hS X.obj d.U w = x ∧
       (IsLocalRing.maximalIdeal ((chartScheme d.V).presheaf.stalk
         (chartDiagramSchemeMap B S hS f d w))).FG ∧
-      Nonempty (restrictToChart B S hS X.2 (F ⊗ (modulePullback B S hS f).obj G) d.U ≅
+      Nonempty (restrictToChart B S hS X.property (F ⊗ (modulePullback B S hS f).obj G) d.U ≅
         chartDiagramTensorPullback B S hS f F G d) ∧
       (w ∈ Stacks.Divisors.relativeAssassin (chartDiagramSchemeMap B S hS f d)
             (chartDiagramRestrictSource B S hS f F d) ↔
@@ -140,7 +143,7 @@ theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_projective_stalk (f
           Module.Projective ((chartScheme d.V).presheaf.stalk
             (chartDiagramSchemeMap B S hS f d w)) N)) :
     IsWeaklyAssociatedPoint B S hS X (F ⊗ (modulePullback B S hS f).obj G) x ↔
-      (IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.1 f.hom x) ∧
+      (IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.obj f.hom x) ∧
         x ∈ relativeWeaklyAssociatedPoints B S hS f F) := by
   obtain ⟨d, w, rfl, hfgV, ⟨cmp⟩, hrel, hlfp, hfp, hproj⟩ := hchart
   have := hlfp
@@ -161,15 +164,15 @@ with projectivity of the chart stalk of `𝓕` replaced by its finiteness over t
 the target chart. -/
 theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_finite_stalk (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (hpb : HasLocalInverseImagePresentations B S hS f) [G.IsQuasicoherentOnSite]
-    [F.IsQuasicoherentOnSite] [F.IsFiniteType] (x : points B S hS X.1)
-    (hflat : x ∈ flatLocus B S hS X.2 f.hom F)
-    (hchart : ∃ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (w : chartScheme d.U),
-      chartSchemeToPoints B S hS X.1 d.U w = x ∧
+    [F.IsQuasicoherentOnSite] [F.IsFiniteType] (x : points B S hS X.obj)
+    (hflat : x ∈ flatLocus B S hS X.property f.hom F)
+    (hchart : ∃ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (w : chartScheme d.U),
+      chartSchemeToPoints B S hS X.obj d.U w = x ∧
       (IsLocalRing.maximalIdeal ((chartScheme d.V).presheaf.stalk
         (chartDiagramSchemeMap B S hS f d w))).FG ∧
-      Nonempty (restrictToChart B S hS X.2 (F ⊗ (modulePullback B S hS f).obj G) d.U ≅
+      Nonempty (restrictToChart B S hS X.property (F ⊗ (modulePullback B S hS f).obj G) d.U ≅
         chartDiagramTensorPullback B S hS f F G d) ∧
       (w ∈ Stacks.Divisors.relativeAssassin (chartDiagramSchemeMap B S hS f d)
             (chartDiagramRestrictSource B S hS f F d) ↔
@@ -184,7 +187,7 @@ theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_finite_stalk (f : X
           Module.Finite ((chartScheme d.V).presheaf.stalk
             (chartDiagramSchemeMap B S hS f d w)) N)) :
     IsWeaklyAssociatedPoint B S hS X (F ⊗ (modulePullback B S hS f).obj G) x ↔
-      (IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.1 f.hom x) ∧
+      (IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.obj f.hom x) ∧
         x ∈ relativeWeaklyAssociatedPoints B S hS f F) := by
   obtain ⟨d, w, rfl, hfgV, ⟨cmp⟩, hrel, hlfp, hfp, hfin⟩ := hchart
   have := hlfp

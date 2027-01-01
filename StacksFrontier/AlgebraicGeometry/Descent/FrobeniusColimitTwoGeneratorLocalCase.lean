@@ -150,7 +150,7 @@ theorem exists_cover_free_center_twoGeneratorFrobeniusColimitLoc
         isFiniteLocallyFreeFrobeniusColimitFree p
           (isInCharacteristic_twoGeneratorCenter (Localization.Away a) _ _ p
             (natCast_eq_zero_of_algebra A p hpA _)) I⟩)
-  refine ⟨{a : A // Good a}, Subtype.val, ?_, fun s => s.2⟩
+  refine ⟨{a : A // Good a}, Subtype.val, ?_, fun s => s.property⟩
   have hZ := isInCharacteristic_twoGeneratorCenter A f₁ f₂ p hpA
   have hgood_unit : ∀ a : A, (IsUnit (algebraMap A (Localization.Away a) f₁) ∨
       IsUnit (algebraMap A (Localization.Away a) f₂)) → Good a := by

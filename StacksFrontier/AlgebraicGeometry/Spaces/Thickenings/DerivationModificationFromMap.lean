@@ -120,8 +120,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X' Y' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.1)
-  (hZ : IsFirstOrderThickening B S hS X' Z.1) (a' : X' ⟶ Y')
+  {X' Y' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.obj)
+  (hZ : IsFirstOrderThickening B S hS X' Z.val) (a' : X' ⟶ Y')
 
 section Chain
 
@@ -140,16 +140,16 @@ takes its values in the defining ideal.**  By construction
 `AlgebraicGeometry.Space.firstOrderConormalModuleIso` followed by the inclusion of the defining
 ideal sheaf, so a value of it is the coercion of a section of that subsheaf. -/
 theorem firstOrderConormalModuleι_app_mem_definingIdealAt
-    (U : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (s : ((modulePullback B S hS (subspaceInclusion B S hS X' Z) ⋙
       modulePushforward B S hS (subspaceInclusion B S hS X' Z)).obj
         (definingIdealSheaf B S hS X' Z).toSheafOfModules).val.obj U) :
     ((firstOrderConormalModuleι B S hS Z hZ).val.app U) s ∈
       definingIdealAt B S hS X' Z U :=
-  (((firstOrderConormalModuleIso B S hS Z hZ).inv.val.app U) s).2
+  (((firstOrderConormalModuleIso B S hS Z hZ).inv.val.app U) s).property
 
-variable {T : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS Y'.1) (p : Y' ⟶ T)
-  (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨W.1.toFunctor, W.2.1⟩)
+variable {T : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS Y'.obj) (p : Y' ⟶ T)
+  (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨W.val.toFunctor, W.property.1⟩)
 
 /-- `θ` read as a map out of the inverse image along `X ⟶ Y'` of `Ω_{Y'/T}`. -/
 noncomputable def thickeningDerivationMapOfAmbient
@@ -174,8 +174,9 @@ variable (hcompat : subspaceInclusion B S hS X' Z ≫ a' = a ≫ subspaceInclusi
 
 /-- Equation (0619) at `X ⟶ Y'`: the `𝒪_T`-derivation of `𝒪_{Y'}` attached to `θ`. -/
 noncomputable def thickeningDerivation :
-    ((modulePushforward B S hS (subspaceInclusion B S hS X' Z ≫ a')).obj
-        (conormalModule B S hS X' Z)).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation'
+      ((modulePushforward B S hS (subspaceInclusion B S hS X' Z ≫ a')).obj
+        (conormalModule B S hS X' Z)).val
       (structureSharpInverseImage B S hS p).hom :=
   derivationDirectImageEquiv B S hS (subspaceInclusion B S hS X' Z ≫ a') p
     (conormalModule B S hS X' Z)
@@ -186,9 +187,10 @@ noncomputable def thickeningDerivation :
 `AlgebraicGeometry.Space.thickeningDerivation` moved across the composition comparison of
 direct images of Stacks 03LU. -/
 noncomputable def thickeningConormalDerivation :
-    ((modulePushforward B S hS a').obj
+    PresheafOfModulesOfCommRing.Derivation'
+      ((modulePushforward B S hS a').obj
         ((modulePushforward B S hS (subspaceInclusion B S hS X' Z)).obj
-          (conormalModule B S hS X' Z))).val.Derivation'
+          (conormalModule B S hS X' Z))).val
       (structureSharpInverseImage B S hS p).hom :=
   (thickeningDerivation B S hS Z a' W p a hcompat θ).postcomp
     ((modulePushforwardCompIso B S hS (subspaceInclusion B S hS X' Z) a').inv.app
@@ -196,13 +198,14 @@ noncomputable def thickeningConormalDerivation :
 
 /-- The derivation `D : 𝒪_{Y'} ⟶ (a')_*𝒪_{X'}` of [Stacks Project, Tag 04D0]. -/
 noncomputable def thickeningStructureDerivation :
-    ((modulePushforward B S hS a').obj (structureUnitModule B S hS X')).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation'
+      ((modulePushforward B S hS a').obj (structureUnitModule B S hS X')).val
       (structureSharpInverseImage B S hS p).hom :=
   (thickeningConormalDerivation B S hS Z a' W p a hcompat θ).postcomp
     ((modulePushforward B S hS a').map (firstOrderConormalModuleι B S hS Z hZ)).val
 
 /-- The sectionwise family `D` of [Stacks Project, Tag 04D0]. -/
-noncomputable def thickeningDerivationFun (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
+noncomputable def thickeningDerivationFun (V' : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (x : (structureRingSheaf B S hS Y').obj.obj V') :
     ToType ((structureRingSheafDirectImage B S hS a').obj.obj V') :=
   (thickeningStructureDerivation B S hS Z hZ a' W p a hcompat θ).d x
@@ -212,19 +215,19 @@ end Chain
 section Generic
 
 variable {Y'' T'' : AlgebraicSpaces B S hS} (q : Y'' ⟶ T'')
-  (N : Modules.{u, u} B S hS Y''.1 Y''.2)
-  (D : N.val.Derivation' (structureSharpInverseImage B S hS q).hom)
+  (N : Modules.{u, u} B S hS Y''.obj Y''.property)
+  (D : PresheafOfModulesOfCommRing.Derivation' N.val (structureSharpInverseImage B S hS q).hom)
 
 /-- **A derivation commutes with restriction**, at a variable module and a variable derivation.
 This is `Derivation.d_map`. -/
-theorem derivation_d_map {V' V'' : (SmallEtale B S hS Y''.1)ᵒᵖ} (h : V' ⟶ V'')
+theorem derivation_d_map {V' V'' : (SmallEtale B S hS Y''.obj)ᵒᵖ} (h : V' ⟶ V'')
     (x : (structureRingSheaf B S hS Y'').obj.obj V') :
     D.d (((structureRingSheaf B S hS Y'').obj.map h).hom x) = (N.val.map h) (D.d x) :=
   D.d_map h x
 
 /-- The Leibniz rule, at a variable module and a variable derivation, for the canonical module
 structure `CategoryTheory.ModuleCat.isModule` of the section module. -/
-theorem derivation_d_mul {V' : (SmallEtale B S hS Y''.1)ᵒᵖ}
+theorem derivation_d_mul {V' : (SmallEtale B S hS Y''.obj)ᵒᵖ}
     (x y : (structureRingSheaf B S hS Y'').obj.obj V') :
     letI : Module ((structureRingSheaf B S hS Y'').obj.obj V') (N.val.obj V') :=
       (N.val.obj V').isModule
@@ -233,7 +236,7 @@ theorem derivation_d_mul {V' : (SmallEtale B S hS Y''.1)ᵒᵖ}
 
 /-- **A derivation kills the image of the inverse image of `𝒪_T`**, at a variable module and a
 variable derivation.  This is `Derivation.d_app`. -/
-theorem derivation_d_app {V' : (SmallEtale B S hS Y''.1)ᵒᵖ}
+theorem derivation_d_app {V' : (SmallEtale B S hS Y''.obj)ᵒᵖ}
     (t : (inverseImageStructureSheaf B S hS q).obj.obj V') :
     D.d ((structureSharpInverseImage B S hS q).hom.app V' t) = 0 :=
   D.d_app t
@@ -242,10 +245,10 @@ end Generic
 
 section Fields
 
-variable {X' Y' T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.1)
-  (hZ : IsFirstOrderThickening B S hS X' Z.1) (a' : X' ⟶ Y')
-  (W : ClosedSubspaces B S hS Y'.1) (p : Y' ⟶ T)
-  (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨W.1.toFunctor, W.2.1⟩)
+variable {X' Y' T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.obj)
+  (hZ : IsFirstOrderThickening B S hS X' Z.val) (a' : X' ⟶ Y')
+  (W : ClosedSubspaces B S hS Y'.obj) (p : Y' ⟶ T)
+  (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨W.val.toFunctor, W.property.1⟩)
   (hcompat : subspaceInclusion B S hS X' Z ≫ a' = a ≫ subspaceInclusion B S hS Y' W)
   (θ : (modulePullback B S hS a).obj
       (sheafOfDifferentials B S hS (subspaceInclusion B S hS Y' W ≫ p)) ⟶
@@ -253,7 +256,7 @@ variable {X' Y' T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.1)
 
 /-- **Additivity** of the sectionwise family `D` of [Stacks Project, Tag 04D0]: the first
 equation of `Stacks.Sites.RingSheafDerivation`. -/
-theorem thickeningDerivationFun_add (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
+theorem thickeningDerivationFun_add (V' : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (x y : (structureRingSheaf B S hS Y').obj.obj V') :
     thickeningDerivationFun B S hS Z hZ a' W p a hcompat θ V' (x + y) =
       thickeningDerivationFun B S hS Z hZ a' W p a hcompat θ V' x +
@@ -264,7 +267,7 @@ theorem thickeningDerivationFun_add (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
 read as a sheaf of `𝒪_{Y'}`-modules through `AlgebraicGeometry.Space.modulePushforward` at the
 unit module or as the sheaf of rings `(a')_*𝒪_{X'}` of Stacks 03G8. -/
 theorem modulePushforward_structureUnitModule_val_map_apply
-    {V' V'' : (SmallEtale B S hS Y'.1)ᵒᵖ} (h : V' ⟶ V'')
+    {V' V'' : (SmallEtale B S hS Y'.obj)ᵒᵖ} (h : V' ⟶ V'')
     (n : ((modulePushforward B S hS a').obj (structureUnitModule B S hS X')).val.obj V') :
     ((((modulePushforward B S hS a').obj
         (structureUnitModule B S hS X')).val.map h) n :
@@ -274,7 +277,7 @@ theorem modulePushforward_structureUnitModule_val_map_apply
 /-- **Compatibility with restriction** of the sectionwise family `D` of
 [Stacks Project, Tag 04D0]: the second equation of `Stacks.Sites.RingSheafDerivation`, read in the
 `RingCat` spelling of `(a')_*𝒪_{X'}`. -/
-theorem thickeningDerivationFun_naturality {V' V'' : (SmallEtale B S hS Y'.1)ᵒᵖ} (h : V' ⟶ V'')
+theorem thickeningDerivationFun_naturality {V' V'' : (SmallEtale B S hS Y'.obj)ᵒᵖ} (h : V' ⟶ V'')
     (x : (structureRingSheaf B S hS Y').obj.obj V') :
     (((structureRingSheafDirectImage B S hS a').obj.map h).hom
         (thickeningDerivationFun B S hS Z hZ a' W p a hcompat θ V' x)) =
@@ -289,7 +292,7 @@ theorem thickeningDerivationFun_naturality {V' V'' : (SmallEtale B S hS Y'.1)ᵒ
 /-- **The Leibniz rule** for the sectionwise family `D` of [Stacks Project, Tag 04D0]:
 `D(xy) = (a')^♯(x) D(y) + (a')^♯(y) D(x)`, the third equation of
 `Stacks.Sites.RingSheafDerivation`. -/
-theorem thickeningDerivationFun_leibniz (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
+theorem thickeningDerivationFun_leibniz (V' : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (x y : (structureRingSheaf B S hS Y').obj.obj V') :
     thickeningDerivationFun B S hS Z hZ a' W p a hcompat θ V' (x * y) =
       ((structureSharp B S hS a').hom.app V').hom x *
@@ -302,22 +305,22 @@ theorem thickeningDerivationFun_leibniz (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
 
 /-- **The derivation's values come from the conormal module**, read through the direct image of
 sheaves of sets. -/
-theorem thickeningDerivationFun_eq_map (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
+theorem thickeningDerivationFun_eq_map (V' : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (x : (structureRingSheaf B S hS Y').obj.obj V') :
     thickeningDerivationFun B S hS Z hZ a' W p a hcompat θ V' x =
       (smallEtaleDirectImage B S hS a' ⋙
-          CategoryTheory.Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y'.1) V').map
+          CategoryTheory.Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y'.obj) V').map
         ((CategoryTheory.Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).map
           (firstOrderConormalModuleι B S hS Z hZ))
         ((thickeningConormalDerivation B S hS Z a' W p a hcompat θ).d x) :=
   Stacks.Sheaves.ToposPullback.pullbackModuleMap_val_app_apply
-    (SmallEtale.topology B S hS Y'.1) (smallEtaleDirectImage B S hS a')
+    (SmallEtale.topology B S hS Y'.obj) (smallEtaleDirectImage B S hS a')
     (structureRingSheaf B S hS X') (firstOrderConormalModuleι B S hS Z hZ) V'
     ((thickeningConormalDerivation B S hS Z a' W p a hcompat θ).d x)
 
 /-- **The sectionwise family `D` of [Stacks Project, Tag 04D0] is `𝒪_T`-linear**: it kills the
 image of a section of the inverse image of `𝒪_T` under `p^♯`. -/
-theorem thickeningDerivationFun_structureSharpInverseImage (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
+theorem thickeningDerivationFun_structureSharpInverseImage (V' : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (t : (inverseImageStructureSheaf B S hS p).obj.obj V') :
     thickeningDerivationFun B S hS Z hZ a' W p a hcompat θ V'
         ((structureSharpInverseImage B S hS p).hom.app V' t) = 0 :=
@@ -329,7 +332,7 @@ theorem thickeningDerivationFun_structureSharpInverseImage (V' : (SmallEtale B S
 `Stacks.Sites.RingSheafDerivation` and the one where the first order hypothesis enters: both
 values come from the conormal module, whose sections lie in the defining ideal, which squares to
 zero on a first order thickening. -/
-theorem thickeningDerivationFun_mul_eq_zero (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
+theorem thickeningDerivationFun_mul_eq_zero (V' : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (x y : (structureRingSheaf B S hS Y').obj.obj V') :
     thickeningDerivationFun B S hS Z hZ a' W p a hcompat θ V' x *
         thickeningDerivationFun B S hS Z hZ a' W p a hcompat θ V' y = 0 := by
@@ -337,7 +340,7 @@ theorem thickeningDerivationFun_mul_eq_zero (V' : (SmallEtale B S hS Y'.1)ᵒᵖ
     thickeningDerivationFun_eq_map B S hS Z hZ a' W p a hcompat θ V' y]
   exact CategoryTheory.Sheaf.ringMulObj_map_eq_zero (structureRingSheaf B S hS X')
     (smallEtaleDirectImage B S hS a' ⋙
-      CategoryTheory.Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y'.1) V')
+      CategoryTheory.Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y'.obj) V')
     ((CategoryTheory.Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).map
       (firstOrderConormalModuleι B S hS Z hZ))
     (fun U s s' => mul_eq_zero_of_mem_definingIdealAt B S hS Z hZ
@@ -351,7 +354,7 @@ the module structure of the direct image is defined over.  This is
 `AlgebraicGeometry.Space.structureSharpCommRing_app_apply` at the `fSharp` spelling. -/
 theorem smallEtaleRingedToposHom_fSharp_app_apply
     {X'' Y'' : AlgebraicSpaces B S hS} (f : X'' ⟶ Y'')
-    (V' : (SmallEtale B S hS Y''.1)ᵒᵖ)
+    (V' : (SmallEtale B S hS Y''.obj)ᵒᵖ)
     (x : (structureRingSheaf B S hS Y'').obj.obj V') :
     ((smallEtaleRingedToposHom B S hS f).fSharp.hom.app V').hom x =
       ((structureSharp B S hS f).hom.app V').hom x :=

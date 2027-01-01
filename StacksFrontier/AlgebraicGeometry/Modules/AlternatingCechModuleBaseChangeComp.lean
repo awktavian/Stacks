@@ -168,7 +168,7 @@ def alternatingCechModuleObjMap (t : G ⟶ H) (p : ℕ) :
 tuple. -/
 theorem alternatingCechModuleObjMap_apply (t : G ⟶ H) (p : ℕ)
     (s : alternatingCechModuleObj f U G p) (i : Fin (p + 1) → I) :
-    (alternatingCechModuleObjMap f U t p s).1 i = t.app (CechCochains.inter U i) (s.1 i) := rfl
+    (alternatingCechModuleObjMap f U t p s).val i = t.app (CechCochains.inter U i) (s.val i) := rfl
 
 /-- **The alternating Čech complex of `A`-modules is functorial in the module.** -/
 def alternatingCechModuleComplexMap (t : G ⟶ H) :
@@ -176,7 +176,7 @@ def alternatingCechModuleComplexMap (t : G ⟶ H) :
   CochainComplex.ofHom (fun p ↦ alternatingCechModuleObjMap f U t p) (fun p ↦ by
     rw [alternatingCechModuleComplex_d, alternatingCechModuleComplex_d]
     ext s
-    exact Subtype.ext (cochainMap_cechD U t.mapPresheaf p s.1).symm)
+    exact Subtype.ext (cochainMap_cechD U t.mapPresheaf p s.val).symm)
 
 /-- In each degree the induced morphism of complexes is the degreewise one. -/
 @[simp]
@@ -388,7 +388,7 @@ theorem alternatingCechModuleObjBaseChangeIso_comp (p : ℕ) :
   refine Eq.trans ?_ (alternatingCechModuleObjBaseChangeIso_hom_one_tmul (g' ≫ g) U U''
     (Equiv.refl I) F (preimage_trans g g' U U' U'' hU' hU'') (ψ.comp φ) f f'' hbase'' hsq''
     hUaff p s).symm
-  exact Subtype.ext (cochainBaseChange_comp g g' F U U' U'' hU' hU'' p s.1)
+  exact Subtype.ext (cochainBaseChange_comp g g' F U U' U'' hU' hU'' p s.val)
 
 /-- **The cocycle identity for the Čech base-change comparison.** Extending the scalars along
 `ψ` of the comparison for `φ` and `g`, following it by the comparison for `ψ` and `g'` and then

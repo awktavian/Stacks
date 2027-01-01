@@ -87,7 +87,7 @@ theorem flatPullbackWeight_eq_one_of_isAffineSpaceBundle {ξ : X}
       ((𝟙 (W.comap f).subscheme : (W.comap f).subscheme ⟶ _).base
         (genericPoint (W.comap f).subscheme)) =
         relativeDimension C.dimensionFunction sX ξ := by
-    show relativeDimension C.dimensionFunction ((W.comap f).subschemeι ≫ sX)
+    change relativeDimension C.dimensionFunction ((W.comap f).subschemeι ≫ sX)
       (genericPoint (W.comap f).subscheme) = _
     rw [relativeDimension_comp_of_bijective_residueFieldMap C.dimensionFunction
         (W.comap f).subschemeι sX _ (bijective_residueFieldMap_of_isClosedImmersion _ _),
@@ -105,20 +105,20 @@ theorem pointwiseCycleEquiv_flatPullback_of_isAffineSpaceBundle [LocallyOfFinite
     pointwiseCycleEquiv C sX (k + r) (flatPullback C sX sY f hbase r hf k c) =
       bundleChainPullback C sX sY f hbase hb k (k + r) rfl 0 (pointwiseCycleEquiv C sY k c) := by
   refine Subtype.ext (funext fun ξ ↦ ?_)
-  apply (milnorKTheoryZeroAddEquiv (X.residueField ξ.1)).injective
+  apply (milnorKTheoryZeroAddEquiv (X.residueField ξ.val)).injective
   rw [pointwiseCycleEquiv_apply, flatPullback_apply]
-  by_cases h : f.base ξ.1 ∈ pointsOfDimension C sY k
+  by_cases h : f.base ξ.val ∈ pointsOfDimension C sY k
   · rw [bundleChainPullback_apply_of_mem C sX sY f hbase hb rfl _ ξ h,
       milnorKTheoryZeroAddEquiv_milnorKTransport]
-    have hξ : relativeDimension C.dimensionFunction sX ξ.1 =
-        relativeDimension C.dimensionFunction sY (f.base ξ.1) + r := by
-      rw [(mem_pointsOfDimension C sX).mp ξ.2, (mem_pointsOfDimension C sY).mp h]
+    have hξ : relativeDimension C.dimensionFunction sX ξ.val =
+        relativeDimension C.dimensionFunction sY (f.base ξ.val) + r := by
+      rw [(mem_pointsOfDimension C sX).mp ξ.property, (mem_pointsOfDimension C sY).mp h]
     have hw := flatPullbackWeight_eq_one_of_isAffineSpaceBundle C sX sY f hbase hb hξ
-    rw [(mem_pointsOfDimension C sX).mp ξ.2] at hw
+    rw [(mem_pointsOfDimension C sX).mp ξ.property] at hw
     rw [hw, mul_one]
     exact (pointwiseCycleEquiv_apply C sY k c ⟨_, h⟩).symm
   · rw [bundleChainPullback_apply_of_notMem C sX sY f hbase hb rfl _ ξ h, map_zero]
-    have hc : c.1 (f.base ξ.1) = 0 := by
+    have hc : c.val (f.base ξ.val) = 0 := by
       by_contra hne
       exact h (mem_pointsOfDimension_of_apply_ne_zero C sY c hne)
     rw [hc, zero_mul]

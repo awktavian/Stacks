@@ -57,7 +57,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A section of the structure sheaf of `U` over an étale chart `V`, read as a section of the
 structure sheaf of `Y` over the postcomposed chart `V ⟶ U ⟶ Y`; the two rings of regular
 functions are the same, and this is the identity function. -/
-def etaleRestrictionSection (V : SmallEtale B S hS U.1)
+def etaleRestrictionSection (V : SmallEtale B S hS U.obj)
     (x : ToType ((structureRingSheaf B S hS U).obj.obj (op V))) :
     ToType ((structureRingSheaf B S hS Y).obj.obj
       (op ((smallEtalePostcomp B S hS φ hφ).obj V))) :=
@@ -69,7 +69,7 @@ section Sieves
 
 variable (𝓘 : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
     (𝓙 : (SheafOfModules.unit (structureRingSheaf B S hS U)).Submodule)
-    (h : ∀ W : SmallEtale B S hS U.1,
+    (h : ∀ W : SmallEtale B S hS U.obj,
       SheafOfModules.idealAt 𝓙 (op W) =
         SheafOfModules.idealAt 𝓘 (op ((smallEtalePostcomp B S hS φ hφ).obj W)))
 
@@ -78,7 +78,7 @@ include h
 /-- A section of `𝒪_U` over an étale chart `V` of `U` restricts into the `n`-th power of the ideal
 of sections of `𝓙` over a chart `W ⟶ V` exactly when it restricts into the `n`-th power of the
 ideal of sections of `𝓘` over the postcomposed chart. -/
-theorem mem_powSieve_etaleRestriction_iff (n : ℕ) {V W : SmallEtale B S hS U.1} (g : W ⟶ V)
+theorem mem_powSieve_etaleRestriction_iff (n : ℕ) {V W : SmallEtale B S hS U.obj} (g : W ⟶ V)
     (x : ToType ((structureRingSheaf B S hS U).obj.obj (op V))) :
     SheafOfModules.powSieve 𝓙 n x g ↔
       SheafOfModules.powSieve 𝓘 n (etaleRestrictionSection B S hS φ hφ V x)
@@ -88,7 +88,7 @@ theorem mem_powSieve_etaleRestriction_iff (n : ℕ) {V W : SmallEtale B S hS U.1
 
 /-- The membership sieve of a power of `𝓙` is the pullback of the membership sieve of the same
 power of `𝓘` along postcomposition with `φ`. -/
-theorem powSieve_etaleRestriction (n : ℕ) (V : SmallEtale B S hS U.1)
+theorem powSieve_etaleRestriction (n : ℕ) (V : SmallEtale B S hS U.obj)
     (x : ToType ((structureRingSheaf B S hS U).obj.obj (op V))) :
     SheafOfModules.powSieve 𝓙 n x =
       (SheafOfModules.powSieve 𝓘 n
@@ -98,7 +98,7 @@ theorem powSieve_etaleRestriction (n : ℕ) (V : SmallEtale B S hS U.1)
 
 /-- Membership in a power of `𝓙` over an étale chart of `U` is membership in the same power of
 `𝓘` over the postcomposed chart of `Y`. -/
-theorem mem_idealSheafPow_etaleRestriction_iff (n : ℕ) (V : SmallEtale B S hS U.1)
+theorem mem_idealSheafPow_etaleRestriction_iff (n : ℕ) (V : SmallEtale B S hS U.obj)
     (x : ToType ((structureRingSheaf B S hS U).obj.obj (op V))) :
     x ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow 𝓙 n) (op V) ↔
       etaleRestrictionSection B S hS φ hφ V x ∈
@@ -106,20 +106,20 @@ theorem mem_idealSheafPow_etaleRestriction_iff (n : ℕ) (V : SmallEtale B S hS 
           (op ((smallEtalePostcomp B S hS φ hφ).obj V)) := by
   rw [SheafOfModules.mem_idealSheafPow_iff, SheafOfModules.mem_idealSheafPow_iff]
   refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
-  · refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
+  · refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
       ((SmallEtale.coverPreserving_smallEtalePostcomp B S hS φ hφ).cover_preserve hx)
     rintro A f ⟨W, g, k, hg, rfl⟩
     exact (SheafOfModules.powSieve 𝓘 n
       (etaleRestrictionSection B S hS φ hφ V x)).downward_closed
       ((mem_powSieve_etaleRestriction_iff B S hS φ hφ 𝓘 𝓙 h n g x).1 hg) k
-  · refine (SmallEtale.topology B S hS U.1).superset_covering ?_
+  · refine (SmallEtale.topology B S hS U.obj).superset_covering ?_
       (SmallEtale.smallEtalePostcomp_cover_lift B S hS φ hφ V _ hx)
     intro W g hg
     exact (mem_powSieve_etaleRestriction_iff B S hS φ hφ 𝓘 𝓙 h n g x).2 hg
 
 /-- The ideal of sections of `𝓙ⁿ` over an étale chart `V` of `U` is the ideal of sections of `𝓘ⁿ`
 over the composite chart `V ⟶ U ⟶ Y`. -/
-theorem idealAt_idealSheafPow_etaleRestriction (n : ℕ) (V : SmallEtale B S hS U.1) :
+theorem idealAt_idealSheafPow_etaleRestriction (n : ℕ) (V : SmallEtale B S hS U.obj) :
     SheafOfModules.idealAt (SheafOfModules.idealSheafPow 𝓙 n) (op V) =
       SheafOfModules.idealAt (SheafOfModules.idealSheafPow 𝓘 n)
         (op ((smallEtalePostcomp B S hS φ hφ).obj V)) :=
@@ -127,7 +127,7 @@ theorem idealAt_idealSheafPow_etaleRestriction (n : ℕ) (V : SmallEtale B S hS 
 
 /-- For an integer `n`, the ideal of sections of `𝓙ⁿ` over an étale chart `V` of `U` is the ideal
 of sections of `𝓘ⁿ` over the composite chart `V ⟶ U ⟶ Y`. -/
-theorem idealAt_idealSheafZPow_etaleRestriction (n : ℤ) (V : SmallEtale B S hS U.1) :
+theorem idealAt_idealSheafZPow_etaleRestriction (n : ℤ) (V : SmallEtale B S hS U.obj) :
     SheafOfModules.idealAt (SheafOfModules.idealSheafZPow 𝓙 n) (op V) =
       SheafOfModules.idealAt (SheafOfModules.idealSheafZPow 𝓘 n)
         (op ((smallEtalePostcomp B S hS φ hφ).obj V)) := by
@@ -158,7 +158,7 @@ noncomputable def etaleRestrictionIdealSheafZPow (n : ℤ) :
     ((smallEtalePostcomp B S hS φ hφ).op.map f)
 
 variable (𝓙 : (SheafOfModules.unit (structureRingSheaf B S hS U)).Submodule)
-    (h : ∀ W : SmallEtale B S hS U.1,
+    (h : ∀ W : SmallEtale B S hS U.obj,
       SheafOfModules.idealAt 𝓙 (op W) =
         SheafOfModules.idealAt 𝓘 (op ((smallEtalePostcomp B S hS φ hφ).obj W)))
 

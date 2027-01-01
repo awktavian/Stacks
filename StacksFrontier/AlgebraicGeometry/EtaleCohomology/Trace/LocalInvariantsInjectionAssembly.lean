@@ -109,6 +109,8 @@ private theorem square_paste {C : Type*} [Category* C] {a b c a' b' c' : C} (x :
 
 attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 
+set_option maxHeartbeats 800000 in
+-- one long proof assembling the three inputs over many local instances and derived categories
 /-- **The local invariants inject into `H¹_c`** (Weil II 1.8, `H⁰_loc ⊆ H¹_c`), from
 `H⁰_c(W_k̄, j_* G) = 0` on an affine curve, the embedding of the stalk at a closed point of the
 complement into `H⁰_c(W_k̄, i_* i⁻¹ -)`, and the identification of the stalks of `j_*` of the
@@ -123,40 +125,41 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
   subst hjW
   classical
   -- the geometry of `V ⊆ W ⊆ 𝔸¹_k`
-  have : Nonempty V.1 := ⟨genericPoint V.1⟩
-  have : Nonempty W.1 := ⟨y⟩
+  have : Nonempty V.obj := ⟨genericPoint V.obj⟩
+  have : Nonempty W.obj := ⟨y⟩
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
-  have : IrreducibleSpace W.1 := irreducibleSpace_of_isOpenImmersion_affineLine eW
+  have : IrreducibleSpace W.obj := irreducibleSpace_of_isOpenImmersion_affineLine eW
   have : IsCurve k fW := isCurve_of_isOpenImmersion_affineLine fW eW
   have : Smooth fW := SmoothOfRelativeDimension.smooth 1 fW
-  have : IsAffine W.1 := isAffine_of_isOpenImmersion_affineLine fW eW heW
-  have hdimW : topologicalKrullDim W.1 ≤ 1 :=
+  have : IsAffine W.obj := isAffine_of_isOpenImmersion_affineLine fW eW heW
+  have hdimW : topologicalKrullDim W.obj ≤ 1 :=
     (topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field 1 fW).le
   have : IsFinite (closedComplementι jW ≫ fW) :=
     isFinite_closedComplementι_comp_of_irreducibleSpace fW jW hdimW
   have hij := range_eq_compl_range_closedComplementι jW
   have hyZ := mem_range_closedComplementι jW hyV
   let eR := IsLocalRing.ResidueField.mapEquiv eA
-  have : Finite (W.1.residueField y) := Finite.of_equiv _ eR.toEquiv
+  have : Finite (W.obj.residueField y) := Finite.of_equiv _ eR.toEquiv
   obtain ⟨jWb⟩ : Nonempty (CompactificationOf (Over.mk fW)) := IsCofiltered.nonempty
   obtain ⟨dy, hdy, hcardy, s, hs, hsF⟩ :=
     h3 fW jWb kbar p q hcard (closedComplementι jW) y hyZ ℤ_[ℓ]
   have hcardA : Nat.card (IsLocalRing.ResidueField A) = (p ^ q) ^ dy :=
     (Nat.card_congr eR.toEquiv).trans hcardy
   -- the integral model and the levels
-  let x : GeometricPoint V.1 := (algebraicClosureGeometricPoint
-    (V.1.residueField (genericPoint V.1)) Ω).map (V.1.fromSpecResidueField (genericPoint V.1))
-  have := compactSpace_etaleFundamentalGroup V.1 x
+  let x : GeometricPoint V.obj := (algebraicClosureGeometricPoint
+    (V.obj.residueField (genericPoint V.obj)) Ω).map (V.obj.fromSpecResidueField
+        (genericPoint V.obj))
+  have := compactSpace_etaleFundamentalGroup V.obj x
   let ρ₀ := integralModel (restrictScalarsRep b τ) hτ
   have hρ₀ : Continuous ρ₀ := continuous_integralModel (restrictScalarsRep b τ) hτ
-  obtain ⟨ε, hεi, hεs, hεt, hεM, hεF, hεI⟩ := h46 B V ℓ k (jW ≫ fW) j kbar p q hcard hℓp W fW eW
-    heW jW rfl y hyc hyV hy L Ω A eA hA P Fr hFrD hFr (m * d) ρ₀ hρ₀
+  obtain ⟨ε, hεi, hεs, hεt, hεM, hεF, hεI⟩ := h46 B V ℓ k (jW ≫ fW) kbar p hℓp W fW eW
+    heW jW rfl y hyc hyV hy L Ω A eA hA P Fr hFr (m * d) ρ₀ hρ₀
   let F := restrictScalarsRepCoefficientSheaf B V x b τ hτ
   let ℱ := F.toLAdicSheaf
-  let Seq := (SmallEtale.sheafEquiv B V.1 V.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor
-  let G : ℕ → EtaleModules.{u, 0} ℤ_[ℓ] V.1 := fun N => Seq.obj (LAdicSheaf.padicLevel B V ℓ ℱ N)
-  let fib : Sheaf W.1.smallEtaleTopology (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤ ModuleCat.{u + 1} ℤ_[ℓ] :=
-    (Scheme.pointSmallEtale (Stacks.Frobenius.geometricPointAt W.1 y).hom).sheafFiber
+  let Seq := (SmallEtale.sheafEquiv B V.obj V.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor
+  let G : ℕ → EtaleModules.{u, 0} ℤ_[ℓ] V.obj := fun N => Seq.obj (LAdicSheaf.padicLevel B V ℓ ℱ N)
+  let fib : Sheaf W.obj.smallEtaleTopology (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤ ModuleCat.{u + 1} ℤ_[ℓ] :=
+    (Scheme.pointSmallEtale (Stacks.Frobenius.geometricPointAt W.obj y).hom).sheafFiber
   let DW := etaleModuleDirectImage.{u, 0} ℤ_[ℓ] jW
   let S : ℕ → ModuleCat.{u + 1} ℤ_[ℓ] := fun N => fib.obj (DW.obj (G N))
   let C := LAdicSheaf.geometricCompactlySupportedCohomologySystem B V ℓ (jW ≫ fW) j kbar ℱ 1
@@ -179,24 +182,24 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
     intro N
     have : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩
     let ρ := PadicInt.toZModPow (p := ℓ) (N + 1)
-    let M := (SmallEtale.sheafEquiv B V.1 V.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ (N + 1))))).functor.obj
-      (ℱ.level N)
+    let M := (SmallEtale.sheafEquiv B V.obj V.property
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (N + 1))))).functor.obj (ℱ.level N)
     have hM : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (N + 1)))
-        V.1.smallEtaleTopology M :=
+        V.obj.smallEtaleTopology M :=
       (isFiniteTypeLocallyConstant_sheafEquiv_functor_iff B V (ZMod (ℓ ^ (N + 1)))
         (ℱ.level N)).2 (isFiniteTypeLocallyConstant_representationLevelSheaf B V x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B V x) ρ₀ hρ₀ (N + 1))
     have h := h2 fW jWb kbar jW (ZMod (ℓ ^ (N + 1))) M hM
-    let e₁ : DW.obj (G N) ≅ (etaleModuleRestrictScalars ρ W.1).obj
+    let e₁ : DW.obj (G N) ≅ (etaleModuleRestrictScalars ρ W.obj).obj
         ((etaleModuleDirectImage.{u, 0} (ZMod (ℓ ^ (N + 1))) jW).obj M) :=
-      DW.mapIso ((sheafEquivRestrictScalarsIso B V.1 V.2 ρ).app (ℱ.level N)).symm
+      DW.mapIso ((sheafEquivRestrictScalarsIso B V.obj V.property ρ).app (ℱ.level N)).symm
     let K := (sheafSingleComplex (ZMod (ℓ ^ (N + 1)))).obj
       ((etaleModuleDirectImage.{u, 0} (ZMod (ℓ ^ (N + 1))) jW).obj M)
-    let e₂ : (sheafSingleComplex ℤ_[ℓ]).obj ((etaleModuleRestrictScalars ρ W.1).obj
+    let e₂ : (sheafSingleComplex ℤ_[ℓ]).obj ((etaleModuleRestrictScalars ρ W.obj).obj
         ((etaleModuleDirectImage.{u, 0} (ZMod (ℓ ^ (N + 1))) jW).obj M)) ≅
-        (etaleModuleRestrictScalars ρ W.1).mapCochainComplexPlus.obj K :=
+        (etaleModuleRestrictScalars ρ W.obj).mapCochainComplexPlus.obj K :=
       ObjectProperty.isoMk _ ((HomologicalComplex.singleMapHomologicalComplex
-        (etaleModuleRestrictScalars ρ W.1) (ComplexShape.up ℤ) 0).app _).symm
+        (etaleModuleRestrictScalars ρ W.obj) (ComplexShape.up ℤ) 0).app _).symm
     refine IsZero.of_iso ?_ ((compactSupportSheafCohomology ℤ_[ℓ] fW jWb kbar 0).mapIso e₁)
     refine IsZero.of_iso ((ModuleCat.restrictScalars.{u + 1} ρ).map_isZero h) ?_
     exact (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} ℤ_[ℓ]) 0).mapIso
@@ -205,7 +208,7 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
   -- the levels `Ψₙ : (j_* ℱₙ)_ȳ ⟶ H¹_c(V_k̄, ℱₙ)`
   have hΨi : ∀ N, Function.Injective (Ψ N).hom := by
     intro N
-    show Function.Injective (SC N ≫ (cI N).hom).hom
+    change Function.Injective (SC N ≫ (cI N).hom).hom
     rw [ModuleCat.hom_comp, LinearMap.coe_comp]
     exact ((ModuleCat.mono_iff_injective (cI N).hom).1 inferInstance).comp
       (injective_stalkConnecting ℤ_[ℓ] fW jWb kbar p q hcard jW (closedComplementι jW) hij y s
@@ -220,17 +223,17 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
     rw [LAdicSheaf.geometricCompactlySupportedCohomologySystem_map_succ]
     exact hnat _
   -- the integral inertia invariants into the limit
-  let Inr := Stacks.FundamentalGroup.curvePointInertia V.1 L Ω A P
-  let ρq : EtaleFundamentalGroup V.1 x → Matrix (Fin (m * d)) (Fin (m * d)) ℚ_[ℓ] := fun g =>
+  let Inr := Stacks.FundamentalGroup.curvePointInertia V.obj L Ω A P
+  let ρq : EtaleFundamentalGroup V.obj x → Matrix (Fin (m * d)) (Fin (m * d)) ℚ_[ℓ] := fun g =>
     (ρ₀ g).val.map (algebraMap ℤ_[ℓ] ℚ_[ℓ])
   let Irat : Submodule ℚ_[ℓ] (Fin (m * d) → ℚ_[ℓ]) :=
     { carrier := {z | ∀ σ ∈ Inr, ρq σ *ᵥ z = z}
       add_mem' := fun {a b} ha hb σ hσ => by
-        show ρq σ *ᵥ (a + b) = a + b
+        change ρq σ *ᵥ (a + b) = a + b
         rw [Matrix.mulVec_add, ha σ hσ, hb σ hσ]
       zero_mem' := fun σ _ => Matrix.mulVec_zero _
       smul_mem' := fun c z hz σ hσ => by
-        show ρq σ *ᵥ (c • z) = c • z
+        change ρq σ *ᵥ (c • z) = c • z
         rw [Matrix.mulVec_smul, hz σ hσ] }
   have hI : ∀ v ∈ integralSubmodule Irat, ∀ N,
       (fun i => PadicInt.toZModPow (N + 1) (v i)) ∈ Set.range (ε N) := fun v hv =>
@@ -254,7 +257,7 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
     intro z σ hσ
     rw [← conjRestrictScalarsCoords_mulVec b Pc _ _ (hconj σ)]
     congr 1
-    exact (Representation.mem_invariants _ _).1 z.2 ⟨σ, hσ⟩
+    exact (Representation.mem_invariants _ _).1 z.property ⟨σ, hσ⟩
   let Φ : inv →ₗ[ℚ_[ℓ]] Irat := LinearMap.codRestrict Irat
     ((conjRestrictScalarsCoords b Pc).comp (inv.subtype.restrictScalars ℚ_[ℓ])) hΦ
   have hΦi : Function.Injective Φ := fun z z' h =>
@@ -269,30 +272,34 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
     let Mo := conjIntegralLift Pc (restrictScalarsScalarAlgHom b m) o
     have hΦo : ((Φ (algebraMap O E o • z) : Irat) : Fin (m * d) → ℚ_[ℓ]) =
         Mo.map (algebraMap ℤ_[ℓ] ℚ_[ℓ]) *ᵥ ((Φ z : Irat) : Fin (m * d) → ℚ_[ℓ]) := by
-      show conjRestrictScalarsCoords b Pc ((algebraMap O E o) • (z : Fin m → E)) = _
+      change conjRestrictScalarsCoords b Pc ((algebraMap O E o) • (z : Fin m → E)) = _
       rw [← scalar_mulVec_eq_smul]
       exact conjRestrictScalarsCoords_mulVec b Pc _ _
         (mapMatrix_conjIntegralLift Pc (restrictScalarsScalarAlgHom b m) o).symm _
     have hz : Mo.map (algebraMap ℤ_[ℓ] ℚ_[ℓ]) *ᵥ ((Φ z : Irat) : Fin (m * d) → ℚ_[ℓ]) ∈ Irat :=
-      hΦo ▸ (Φ (algebraMap O E o • z)).2
+      hΦo ▸ (Φ (algebraMap O E o • z)).property
     have hM : ∀ g, Mo * (ρ₀ g).val = (ρ₀ g).val * Mo := fun g =>
       conjIntegralLift_mul_integralModel B V x (restrictScalarsRep b τ) hτ
         (restrictScalarsScalarAlgHom b m) (restrictScalarsScalarAlgHom_commute b τ) o g
-    show Jrat (Φ (algebraMap O E o • z)) = _
+    change Jrat (Φ (algebraMap O E o • z)) = _
     rw [show Φ (algebraMap O E o • z) = ⟨_, hz⟩ from Subtype.ext hΦo]
-    refine rationalLift_mulVec H Jint Mo
-      (LAdicSheaf.geometricCompactlySupportedCohomologyMap (jW ≫ fW) j kbar (F.act o) 1)
-      (fun v hv => ?_) (Φ z) hz
+    refine (rationalLift_mulVec H Jint Mo
+      (LAdicSheaf.geometricCompactlySupportedCohomologyMap (jW ≫ fW) j kbar (F.act o).asHom 1)
+      (fun v hv => ?_) (Φ z) hz).trans ?_
+    swap
+    · rfl
     exact towerLimitLift_mulVec ε hεi hεs _ hI t hεt C Ψ hΨ Mo
-      (fun N => fib.map (DW.map (Seq.map (LAdicSheaf.padicLevelMap (F.act o) N))))
+      (fun N => fib.map (DW.map (Seq.map (LAdicSheaf.padicLevelMap (F.act o).asHom N))))
       (fun N w => hεM Mo hM N w)
-      (LAdicSheaf.geometricCompactlySupportedCohomologyMap (jW ≫ fW) j kbar (F.act o) 1).hom
+      (LAdicSheaf.geometricCompactlySupportedCohomologyMap (jW ≫ fW) j kbar
+        (F.act o).asHom 1).hom
       (fun N => ((geometricCompactSupportPadicCohomology B V ℓ (jW ≫ fW) j kbar 1).map
-        (LAdicSheaf.padicLevelMap (F.act o) N)).hom)
+        (LAdicSheaf.padicLevelMap (F.act o).asHom N)).hom)
       (fun N y' => congrArg (fun φ => φ.hom y')
-        (LAdicSheaf.geometricCompactlySupportedCohomologyMap_π (jW ≫ fW) j kbar (F.act o) 1 N))
+        (LAdicSheaf.geometricCompactlySupportedCohomologyMap_π (jW ≫ fW) j kbar
+          (F.act o).asHom 1 N))
       (fun N w => congrArg (fun φ => φ.hom w)
-        (hnat (Seq.map (LAdicSheaf.padicLevelMap (F.act o) N)))) v hv
+        (hnat (Seq.map (LAdicSheaf.padicLevelMap (F.act o).asHom N)))) v hv
   have hℓ0 : ℓ ≠ 0 := (Fact.out : ℓ.Prime).ne_zero
   have hE : ∀ (e : E) (z : inv), Jl (e • z) = F.rationalRingHom (jW ≫ fW) j kbar 1 E e (Jl z) := by
     intro e z
@@ -314,11 +321,11 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
           rw [F.rationalRingHom_algebraMap_apply]
       _ = F.rationalRingHom (jW ≫ fW) j kbar 1 E e
             (F.rationalRingHom (jW ≫ fW) j kbar 1 E (algebraMap O E ((ℓ : O) ^ k')) (Jl z)) := by
-          rw [← he, map_mul, Module.End.mul_apply]
+          rw [← he, map_mul, mul_apply_eq_comp]
       _ = (ℓ ^ k') • F.rationalRingHom (jW ≫ fW) j kbar 1 E e (Jl z) := by
-          rw [hR, Module.End.natCast_apply, map_nsmul]
+          rw [hR, natCast_apply_eq_smul, map_nsmul]
   -- the Frobenius
-  let g₀ := (galoisToFundamentalGroup V.1 L Ω).toMonoidHom Fr⁻¹
+  let g₀ := (galoisToFundamentalGroup V.obj L Ω).toMonoidHom Fr⁻¹
   let Frob := LAdicSheaf.geometricCompactlySupportedFrobenius B V ℓ (jW ≫ fW) j kbar p q hcard ℱ 1
   let frobN : ∀ N : ℕ, C.obj (op N) ⟶ C.obj (op N) := fun N =>
     (compactSupportSheafFrobenius ℤ_[ℓ] (jW ≫ fW) j kbar p q hcard 1).app (G N)
@@ -331,7 +338,7 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
         (jW ≫ fW) j kbar p q hcard ℱ 1 N)).symm
     exact (LinearMap.congr_fun (Module.End.commute_pow_left_of_commute h1 dy) y').symm
   have hac : ∀ N (w : S N), (Ψ N).hom ((Stacks.Frobenius.frobeniusStalk (ModuleCat.{u + 1} ℤ_[ℓ])
-      W.1 y (DW.obj (G N))).hom w) = ((frobN N).hom ^ dy) ((Ψ N).hom w) := by
+      W.obj y (DW.obj (G N))).hom w) = ((frobN N).hom ^ dy) ((Ψ N).hom w) := by
     intro N w
     have h1 := stalkConnecting_frobenius ℤ_[ℓ] fW jWb kbar p q hcard jW (closedComplementι jW) hij y
       s (G N) dy (hsF _)
@@ -342,14 +349,14 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
         ℤ_[ℓ] (jW ≫ fW) kbar lW j p q hcard (G N) _ (hpos N) (hkill N) 1)).symm
     have h3 := LinearMap.congr_fun (Module.End.commute_pow_left_of_commute h2 dy)
       ((SC N).hom w)
-    show (cI N).hom.hom ((SC N).hom _) = _
+    change (cI N).hom.hom ((SC N).hom _) = _
     exact (congrArg (cI N).hom.hom (LinearMap.congr_fun h1 w)).trans h3.symm
   have hFrob : ∀ (z : Irat) (hz : ρq g₀ *ᵥ (z : Fin (m * d) → ℚ_[ℓ]) ∈ Irat),
       Jrat ⟨_, hz⟩ = ((ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
         (ModuleCat.ofHom (Frob.hom ^ dy))).hom (Jrat z) := fun z hz =>
     rationalLift_mulVec H Jint (ρ₀ g₀).val (ModuleCat.ofHom (Frob.hom ^ dy))
       (fun v hv => towerLimitLift_mulVec ε hεi hεs _ hI t hεt C Ψ hΨ (ρ₀ g₀).val
-        (fun N => Stacks.Frobenius.frobeniusStalk (ModuleCat.{u + 1} ℤ_[ℓ]) W.1 y (DW.obj (G N)))
+        (fun N => Stacks.Frobenius.frobeniusStalk (ModuleCat.{u + 1} ℤ_[ℓ]) W.obj y (DW.obj (G N)))
         (fun N w => hεF N w) (Frob.hom ^ dy) (fun N => (frobN N).hom ^ dy) hπ hac v hv) z hz
   -- the `E`-linear injection
   let := F.rationalCohomologyModule (jW ≫ fW) j kbar 1 E
@@ -362,17 +369,17 @@ public theorem curveLocalInvariantsInjectionInput_of_inputs
   refine LinearMap.ext fun z => ?_
   have hΦT : ((Φ ((Matrix.toLin' ((τ g₀ : GL (Fin m) E) : Matrix (Fin m) (Fin m) E)).restrict
       (toLin'_mem_invariants_of_mem_normalizer τ Inr
-        (map_inv_mem_normalizer_map_inertia A (V.1.residueField (genericPoint V.1)) L P
-          (galoisToFundamentalGroup V.1 L Ω).toMonoidHom Fr hFrD)) z) : Irat) :
+        (map_inv_mem_normalizer_map_inertia A (V.obj.residueField (genericPoint V.obj)) L P
+          (galoisToFundamentalGroup V.obj L Ω).toMonoidHom Fr hFrD)) z) : Irat) :
         Fin (m * d) → ℚ_[ℓ]) = ρq g₀ *ᵥ ((Φ z : Irat) : Fin (m * d) → ℚ_[ℓ]) := by
-    show conjRestrictScalarsCoords b Pc ((τ g₀ : GL (Fin m) E).val *ᵥ (z : Fin m → E)) = _
+    change conjRestrictScalarsCoords b Pc ((τ g₀ : GL (Fin m) E).val *ᵥ (z : Fin m → E)) = _
     exact conjRestrictScalarsCoords_mulVec b Pc _ _ (hconj g₀) _
-  have hz : ρq g₀ *ᵥ ((Φ z : Irat) : Fin (m * d) → ℚ_[ℓ]) ∈ Irat := hΦT ▸ (Φ _).2
-  show Jrat (Φ _) = _
+  have hz : ρq g₀ *ᵥ ((Φ z : Irat) : Fin (m * d) → ℚ_[ℓ]) ∈ Irat := hΦT ▸ (Φ _).property
+  change Jrat (Φ _) = _
   rw [show Φ _ = ⟨_, hz⟩ from Subtype.ext hΦT, hFrob (Φ z) hz, LinearMap.comp_apply,
-    Module.End.pow_apply]
-  show extendScalarsEndRingHom H (Frob.hom ^ dy) (Jrat (Φ z)) = _
-  rw [map_pow, Module.End.pow_apply]
+    pow_apply_eq_iterate]
+  change extendScalarsEndRingHom H (Frob.hom ^ dy) (Jrat (Φ z)) = _
+  rw [map_pow, pow_apply_eq_iterate]
   rfl
 
 end Stacks.EtaleCohomology

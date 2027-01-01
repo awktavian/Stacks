@@ -47,6 +47,15 @@ computes `RΓ(U, -)` on `X` through `Rj_*𝒪_U`. It is the instance at the situ
   `c_U` is an isomorphism as soon as the maps of [Stacks, Tag 0CX6] (1) at level `n` are.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -56,9 +65,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 namespace FlatSheafExistenceSituation
@@ -127,7 +133,7 @@ abbrev etaleStageBaseChangeMap (hjqc : IsQuasiCompact D.B D.S D.containsLimitBas
 /-- `stageTensorSectionsNatTransOf` is the instance of `tensorSingleSectionsNatTrans` at the
 situation. -/
 theorem stageTensorSectionsNatTransOf_eq_tensorSingleSectionsNatTrans
-    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).1 (D.stage n).2)
+    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).obj (D.stage n).property)
     (hH : H.IsQuasicoherentOnSite) :
     D.stageTensorSectionsNatTransOf n H hH =
       tensorSingleSectionsNatTrans D.B D.S D.containsLimitBase
@@ -158,8 +164,8 @@ theorem stageTensorSectionsMap_eq_tensorSingleSectionsNatTrans_app
 étale with `U` quasi-compact and quasi-separated. -/
 private theorem isFinitePresentation_toBase_of_isEtale
     (hj : IsEtale D.B D.S D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.1)
-    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.1) :
+    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.obj)
+    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.obj) :
     IsFinitePresentation D.B D.S D.containsLimitBase
         (DerivedChow.toBase D.B (limitBase D.system) D.containsLimitBase D.X.left).hom ∧
       IsFinitePresentation D.B D.S D.containsLimitBase
@@ -180,8 +186,8 @@ private theorem isFinitePresentation_toBase_of_isEtale
 quasi-separated**: `U` and `X` are of finite presentation over `A`. -/
 theorem isQuasiCompact_isQuasiSeparated_of_isEtale
     (hj : IsEtale D.B D.S D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.1)
-    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.1) :
+    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.obj)
+    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.obj) :
     IsQuasiCompact D.B D.S D.containsLimitBase j.hom ∧
       IsQuasiSeparated D.B D.S D.containsLimitBase j.hom := by
   obtain ⟨hXfp, hUfp⟩ := D.isFinitePresentation_toBase_of_isEtale j hj hUqc hUqs
@@ -195,8 +201,8 @@ input from [Stacks, Tag 0CRW] is a presentation `Rj_*𝒪_U = hocolim Eₘ` by p
 (`exists_isHomotopyColimit_isPerfect_derivedPushforward_of_isFlat`); the comparison is
 `isIso_etaleTensorSectionsBaseChangeMap`. -/
 theorem isIso_etaleStageBaseChangeMap_of_isIso (hj : IsEtale D.B D.S D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.1)
-    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.1)
+    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.obj)
+    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.obj)
     (hjqc : IsQuasiCompact D.B D.S D.containsLimitBase j.hom)
     (hjqs : IsQuasiSeparated D.B D.S D.containsLimitBase j.hom)
     {DQ : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left ⥤

@@ -272,13 +272,13 @@ private theorem chartSummand_comp_eq {p n e f}
 /-- The target projection sends the summand indexed by `(n, m)` to the `n`-th coordinate. -/
 theorem chartSummand_comp_chartTarget (p : OffDiagonal) :
     chartSummand k B hS hR p ≫ chartTarget k B hS hU hR =
-      chartCoordinate k B hS hU p.1.1 :=
+      chartCoordinate k B hS hU p.val.1 :=
   chartSummand_comp_eq k B hS hU hR (post_chartTarget ..) (ι_inr_relationTarget k p)
 
 /-- The source projection sends the summand indexed by `(n, m)` to the `m`-th coordinate. -/
 theorem chartSummand_comp_chartSource (p : OffDiagonal) :
     chartSummand k B hS hR p ≫ chartSource k B hS hU hR =
-      chartCoordinate k B hS hU p.1.2 :=
+      chartCoordinate k B hS hU p.val.2 :=
   chartSummand_comp_eq k B hS hU hR (post_chartSource ..) (ι_inr_relationSource k p)
 
 section CoordinatePoint

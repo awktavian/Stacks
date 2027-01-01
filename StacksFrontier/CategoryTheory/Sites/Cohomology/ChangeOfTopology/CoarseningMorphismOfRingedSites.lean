@@ -155,13 +155,16 @@ instance preservesFiniteLimits_pullbackTopos_coarseningHom :
     (PresheafOfModules.sheafification.{u} (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf S.O).obj))
 
 /-- `ε^*` preserves finite colimits, being a left adjoint. -/
-instance preservesFiniteColimits_pullbackTopos_coarseningHom :
+theorem preservesFiniteColimits_pullbackTopos_coarseningHom :
     PreservesFiniteColimits (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos :=
   have : PreservesColimitsOfSize.{0, 0}
       (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos :=
     Adjunction.leftAdjoint_preservesColimits
       (S.coarseningHom h).toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos
   inferInstance
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_pullbackTopos_coarseningHom
 
 /-- **The derived pullback `Lε^*` exists**, because `ε^*` is exact. -/
 theorem hasLeftDerivedFunctor_pullbackOnHomotopy_coarseningHom
@@ -177,6 +180,9 @@ theorem hasLeftDerivedFunctor_pullbackOnHomotopy_coarseningHom
 end Pullback
 
 end AlgebraicGeometry.RingedSite
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_pullbackTopos_coarseningHom
 
 namespace Stacks.Cohomology.CompareTopologies
 
@@ -196,8 +202,8 @@ every `U` in `B`, then the degree-`p` cohomology of `Rε_*` applied to `M` place
 vanishes. No positivity of `p` is needed. -/
 theorem isZero_homology_derivedPushforwardCoarsening_obj (p : ℕ)
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.O)) (B : Set S.C)
-    (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : S.C, B U →
+    (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : S.C, U ∈ B →
       IsZero (Stacks.Cohomology.moduleCohomology
         (Stacks.SheafOfModules.Tensor.ringSheaf S.O) U p M)) :
     IsZero ((DerivedCategory.homologyFunctor

@@ -45,7 +45,7 @@ determinant over the residue field. -/
 public theorem exists_span_eq_top_and_span_symbol_eq_top
     {R : Type u} {M : Type v} [CommRing R] [IsLocalRing R]
     [AddCommGroup M] [Module R M] (hM : IsFiniteLength R M) :
-    ∃ e : AdmissibleSequence R M, Submodule.span R (Set.range e.1) = ⊤ ∧
+    ∃ e : AdmissibleSequence R M, Submodule.span R (Set.range e.val) = ⊤ ∧
       (IsLocalRing.ResidueField R) ∙ symbol e = ⊤ := by
   obtain ⟨e, he⟩ := exists_admissible_generator hM
   exact ⟨e, he, span_symbol_eq_top hM e he⟩

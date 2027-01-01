@@ -79,24 +79,24 @@ private def affineIndEtaleModelData [IsAffine S.obj] (Y : Scheme.{u}) :=
 private noncomputable def affineIndEtaleModel [IsAffine S.obj] {Y : Scheme.{u}}
     (d : affineIndEtaleModelData B S Y) :
   AffineIndEtaleProetale B S := by
-  let yB : B.Scheme := ⟨Y, d.2.2.1⟩
+  let yB : B.Scheme := ⟨Y, d.property.2.1⟩
   let fB : yB ⟶ S := B.inclusion.preimage
-    (show B.inclusion.obj yB ⟶ B.inclusion.obj S from d.1)
-  have hfB : B.inclusion.map fB = d.1 :=
-    B.inclusion.map_preimage (show B.inclusion.obj yB ⟶ B.inclusion.obj S from d.1)
+    (show B.inclusion.obj yB ⟶ B.inclusion.obj S from d.val)
+  have hfB : B.inclusion.map fB = d.val :=
+    B.inclusion.map_preimage (show B.inclusion.obj yB ⟶ B.inclusion.obj S from d.val)
   let W : SmallProetale B S.obj S.property :=
     ⟨Over.mk fB, by
       change WeaklyEtale (B.inclusion.map fB)
       rw [hfB]
-      exact d.2.2.2.1⟩
+      exact d.property.2.2.1⟩
   refine ⟨W, ?_⟩
   constructor
-  · exact d.2.1
+  · exact d.property.1
   · change ObjectProperty.ind.{u}
       (fun C : Under Γ(S.obj, ⊤) ↦ C.hom.hom.Etale)
       (Under.mk (B.inclusion.map fB).appTop)
     rw [hfB]
-    exact d.2.2.2.2
+    exact d.property.2.2.2
 
 private theorem affineIndEtaleFiber_essentiallySmall [IsAffine S.obj] (Y : Scheme.{u}) :
     ObjectProperty.EssentiallySmall.{max u v}

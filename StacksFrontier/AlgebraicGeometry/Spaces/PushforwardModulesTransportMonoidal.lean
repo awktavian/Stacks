@@ -41,7 +41,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe v₁ u₁ w₁ v₂ u₂
 
-variable {X : RingedTopos.{v₁, u₁, w₁}} {Y : RingedTopos.{v₂, u₂, w₁}}
+variable {X : RingedSite.{u₁, v₁, w₁}} {Y : RingedSite.{u₂, v₂, w₁}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
   [X.J.HasSheafCompose (forget RingCat.{w₁})] [Y.J.HasSheafCompose (forget RingCat.{w₁})]
@@ -231,8 +231,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : AlgebraicGeometry.RingedTopos.{u, c, u}}
-  {Y : AlgebraicGeometry.RingedTopos.{u, c', u}}
+variable {X : AlgebraicGeometry.RingedSite.{c, u, u}}
+  {Y : AlgebraicGeometry.RingedSite.{c', u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -245,8 +245,8 @@ variable {X : AlgebraicGeometry.RingedTopos.{u, c, u}}
   (he : F.fSharpRing ≫
     pullbackRingSheafMapOfNatTrans Y.J ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O))
       e.hom = H.fSharpRing)
-  (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
+  (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
 
 /-- **Stacks 07A4 along the transport of pullbacks along a 2-isomorphism** of morphisms of ringed
 topoi. -/

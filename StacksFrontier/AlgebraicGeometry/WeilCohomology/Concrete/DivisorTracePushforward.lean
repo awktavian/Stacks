@@ -72,12 +72,12 @@ theorem poincareDuality : 𝔚.toWeilData.PoincareDuality :=
 theorem untwistTrace_twCoord (X : (SmoothProjectiveScheme k).FullSubcategory) (d : ℕ)
     (lam : tateTwist F 𝔚.tate (𝔚.grade X (2 * (d : ℤ))) d →ₗ[F] F)
     (x : 𝔚.toWeilData.Tw X (2 * (d : ℤ)) d) :
-    𝔚.untwistTrace X d lam (𝔚.toWeilData.twCoord X (2 * (d : ℤ)) d x).1 = lam x := by
+    𝔚.untwistTrace X d lam (𝔚.toWeilData.twCoord X (2 * (d : ℤ)) d x).val = lam x := by
   let c : 𝔚.grade X (2 * (d : ℤ)) := 𝔚.toWeilData.twCoord X (2 * (d : ℤ)) d x
-  have hp : 𝔚.projGrade X (2 * (d : ℤ)) c.1 = c :=
+  have hp : 𝔚.projGrade X (2 * (d : ℤ)) c.val = c :=
     Subtype.ext ((FirstChernClassData.coe_projGrade _ _ _ _).trans
-      (DirectSum.decompose_of_mem_same _ c.2))
-  change lam ((tateTwistCoordinates 𝔚.coord (d : ℤ)).symm (𝔚.projGrade X (2 * (d : ℤ)) c.1)) =
+      (DirectSum.decompose_of_mem_same _ c.property))
+  change lam ((tateTwistCoordinates 𝔚.coord (d : ℤ)).symm (𝔚.projGrade X (2 * (d : ℤ)) c.val)) =
     lam x
   rw [hp]
   exact congrArg lam (LinearEquiv.symm_apply_apply _ x)
@@ -110,7 +110,7 @@ theorem cupTw_cycleClass_eq_pullTw_of_heq {X X' : (SmoothProjectiveScheme k).Ful
   have hl : (𝔚.toWeilData.twCoord X' (2 * (r : ℤ)) r (𝔚.toWeilData.cupTw X'
       (2 * ((r - 1 : ℕ) : ℤ)) (2 * 1) (2 * (r : ℤ)) (by omega) ((r - 1 : ℕ) : ℤ) 1 r (by omega)
         (𝔚.toWeilData.cycleClass X' ((r - 1 : ℕ) : ℤ) θ)
-        (𝔚.toWeilData.cycleClass X' 1 gE))).1 =
+        (𝔚.toWeilData.cycleClass X' 1 gE))).val =
       𝔚.κ X' (r - 1 : ℕ) (𝔚.γ X' (r - 1) θ) * 𝔚.κ X' (1 : ℕ) (𝔚.γ X' 1 gE) :=
     (congrArg Subtype.val (WeilData.twCoord_cupTw _ _ _ _ _ _ _ _ _ _ _ _)).trans
       (congrArg₂ (· * ·) (𝔚.isCohomologicalChernCharacter.coe_twCoord_toWeilData_cycleClass
@@ -118,7 +118,7 @@ theorem cupTw_cycleClass_eq_pullTw_of_heq {X X' : (SmoothProjectiveScheme k).Ful
         (𝔚.isCohomologicalChernCharacter.coe_twCoord_toWeilData_cycleClass
         𝔚.coproduct 𝔚.projectiveBundle 𝔚.kunneth 𝔚.trace X' 1 gE))
   have hr : (𝔚.toWeilData.twCoord X' (2 * (r : ℤ)) r
-      (𝔚.toWeilData.pullTw b _ _ (𝔚.toWeilData.cycleClass X r gZ))).1 =
+      (𝔚.toWeilData.pullTw b _ _ (𝔚.toWeilData.cycleClass X r gZ))).val =
       𝔚.κ X' r (𝔚.γ X' r (codimensionGysin X'.obj.hom X.obj.hom (Over.w b.hom) (r : ℤ) gZ)) := by
     refine (congrArg Subtype.val (WeilData.twCoord_pullTw _ b _ _ _)).trans ?_
     refine (congrArg (𝔚.pull b)

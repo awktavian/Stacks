@@ -75,7 +75,7 @@ every fibre `Z_u` is the dualizing sheaf of `Z_u` over `κ(u)` (Stacks 0E6P, 0E6
 def HasNodalRelativeDualizingSheaf : Prop :=
   ∀ ⦃Z U : Scheme.{u}⦄ (q : Z ⟶ U) [IsAffine U] [IsProper q] [Flat q]
     [LocallyOfFinitePresentation q], IsAtWorstNodalOfRelativeDimensionOne q →
-    ∃ (ω : Z.Modules) (_ : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 ω),
+    ∃ (ω : Z.Modules) (_ : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property ω),
       ∀ u : U, Nonempty ((Scheme.Modules.pullback (q.fiberι u)).obj ω ≅
         Stacks.Duality.dualizingSheafOverField (k := U.residueField u)
           (q.fiberToSpecResidueField u))
@@ -115,7 +115,7 @@ theorem exists_isOpen_hasStableFibresAt_of_isAffine (hω : HasNodalRelativeDuali
   let ρ : ∀ u' : T.obj U, (residueFieldValuedPoint U u').siteObject ⟶ U := fun u' =>
     (residueFieldValuedPoint U u').value
   have hQ : ∀ u' x, T.map (Q u').value x = T.map φ u' := fun u' x => by
-    show T.map φ ((T.obj U).fromSpecResidueField u' x) = _
+    change T.map φ ((T.obj U).fromSpecResidueField u' x) = _
     exact congrArg _ ((T.obj U).fromSpecResidueField_apply u' x)
   have hval : ∀ u', yonedaEquiv.symm (Q u').value = yoneda.map (ρ u' ≫ φ) := fun u' => by
     ext W f
@@ -173,7 +173,7 @@ theorem exists_isOpen_hasStableFibresAt_of_chart (hω : HasNodalRelativeDualizin
   obtain ⟨A, hA, huA, -⟩ := exists_isAffineOpen_mem_and_subset (X := T.obj U) (x := u) (U := ⊤)
     trivial
   have : IsAffine A.toScheme := hA
-  have hAc : B.Contains A.toScheme := B.contains_of_mono A.ι U.left.2
+  have hAc : B.Contains A.toScheme := B.contains_of_mono A.ι U.left.property
   -- the chart restricted to `A`
   let ι : BigFppfOver.siteObjectOver B integerBase hZ U hAc A.ι ⟶ U :=
     BigFppfOver.siteMapOver B integerBase hZ U hAc A.ι
@@ -201,7 +201,7 @@ theorem exists_isOpen_hasStableFibresAt (h0E6F : HasEtaleLocalSchemeCharts B hZ)
   obtain ⟨U, Z, φ, q, p, hφ, ⟨u, hu⟩, hsq⟩ := h0E6F G s
   have : Etale (T.map φ) := hφ
   obtain ⟨N, huN, hN⟩ := exists_isOpen_hasStableFibresAt_of_chart hω hG hsq u (hu ▸ hs)
-  refine ⟨⟨T.map φ '' N, (T.map φ).isOpenMap _ N.2⟩, ⟨u, huN, hu⟩, ?_⟩
+  refine ⟨⟨T.map φ '' N, (T.map φ).isOpenMap _ N.is_open'⟩, ⟨u, huN, hu⟩, ?_⟩
   rintro _ ⟨u', hu', rfl⟩
   exact hN u' hu'
 
@@ -243,7 +243,7 @@ theorem isOpen_setOf_hasStableFibresAt (h0E6F : HasEtaleLocalSchemeCharts B hZ)
     IsOpen {s : (BigFppfOver.toScheme B integerBase hZ).obj G.base | HasStableFibresAt G s} := by
   refine isOpen_iff_forall_mem_open.2 fun s hs => ?_
   obtain ⟨N, hsN, hN⟩ := exists_isOpen_hasStableFibresAt h0E6F hω hG s hs
-  exact ⟨N, fun s' hs' => hN s' hs', N.2, hsN⟩
+  exact ⟨N, fun s' hs' => hN s' hs', N.is_open', hsN⟩
 
 /-- **Stable fibres are read on the stable fibre locus.** A family of curves `F` mapping to a
 prestable family `G` has stable fibres (condition (2) of Stacks 0E75) exactly when its morphism
@@ -269,7 +269,7 @@ theorem stableFibres_iff_range_subset {F G : CurveFamily B hZ}
         (residueFieldValuedPoint F.base x).value
         (IsLocalRing.closedPoint (residueFieldValuedPoint F.base x).carrier) = x :=
       ((BigFppfOver.toScheme B integerBase hZ).obj F.base).fromSpecResidueField_apply x _
-    show HasStableFibresAt G ((BigFppfOver.toScheme B integerBase hZ).map a.baseMap x)
+    change HasStableFibresAt G ((BigFppfOver.toScheme B integerBase hZ).map a.baseMap x)
     exact hasStableFibresAt_of_isStableCurveOver hG
       ((BigFppfOver.toScheme B integerBase hZ).map a.baseMap x)
       (Space.FieldValuedPoint.map B integerBase hZ _ (schemeSpaceMap a.baseMap).hom

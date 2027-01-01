@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.MorphismProperty.Limits
 public import Mathlib.CategoryTheory.MorphismProperty.Representable
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The relative diagonal of a representable transformation

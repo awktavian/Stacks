@@ -16,9 +16,11 @@ import StacksCore.Tactic.StacksAttribute
 Let `X` be a Noetherian algebraic space over a scheme `S` and let `𝒥` be an injective object of
 the category `QCoh(𝒪_X)` of quasi-coherent modules on the small étale site of `X`.  Then
 `H^p(U, 𝒥|_U) = 0` for `p > 0` and every quasi-compact and quasi-separated algebraic space `U`
-étale over `X`.  This is Stacks 09TL, part (1), and the one input left assumed is Stacks 07U6 at
-an affine surjective étale chart `j : W ⟶ X` of Stacks 03H6: that `j_*` preserves filtered
-colimits of quasi-coherent modules.
+étale over `X`.  This is Stacks 09TL, part (1), here reduced to one input, Stacks 07U6 at an
+affine surjective étale chart `j : W ⟶ X` of Stacks 03H6: that `j_*` preserves filtered colimits
+of quasi-coherent modules.  That input is proved in
+`StacksFrontier/AlgebraicGeometry/Cohomology/InjectiveQcoh/UnconditionalArtinianPresentation.lean`,
+which states Stacks 09TJ and Stacks 09TL, part (1), without it.
 
 ## Main results
 
@@ -37,7 +39,7 @@ precomposed with étale restriction along `g : U ⟶ X`; this is the arrangement
 universes are discussed.
 
 Of the four fields of `AlgebraicGeometry.Space.ChartArtinianPresentation`, which is the
-hypothesis of Stacks 09TJ
+hypothesis of the chart reduction of Stacks 09TJ
 (`AlgebraicGeometry.Space.exists_filtered_colimit_artinian_pushforwards_retract`):
 
 * `pushforwardQuasicoherent`, Stacks 03M9 for the chart, is
@@ -54,11 +56,9 @@ hypothesis of Stacks 09TJ
   produces the colimit isomorphic to the given injective object; an isomorphism is in particular
   a retract.
 * `pushforwardPreservesFilteredColimits`, Stacks 07U6 for the chart read in `QCoh`, is the one
-  field carried as a hypothesis.  The library's Stacks 07U6,
-  `AlgebraicGeometry.Space.isIso_colimit_post_rightDerived_smallEtaleAbelianPushforward`, is
-  about the higher direct images of abelian sheaves on the small étale site and says nothing
-  about filtered colimits in `QCoh`, whose comparison with the ambient colimits of `Mod(𝒪_X)`
-  along a non-étale morphism this library does not have.
+  field carried as a hypothesis here.  It is proved in `UnconditionalArtinianPresentation.lean`
+  of this directory, which imports this file, as
+`AlgebraicGeometry.Space.preservesFilteredColimitsOfSize_chartQuasicoherentPushforward_of_isAffine`.
 
 The retract of Stacks 09TJ is then turned into the vanishing by
 `AlgebraicGeometry.Space.isZero_etaleRestrictionCohomology_of_retract_colimit`: the colimit is
@@ -87,8 +87,6 @@ is not stated here.
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 noncomputable section
 
 universe u
@@ -103,21 +101,21 @@ affine locally Noetherian scheme of the site.  Granted Stacks 07U6 for `j` read 
 quasi-coherent categories, the chart carries an
 `AlgebraicGeometry.Space.ChartArtinianPresentation`. -/
 theorem chartArtinianPresentation_of_isAffine (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    {X : AlgebraicSpaces B S hS} (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (W : BigFppfOver B S hS) (j : schemeSpace W ⟶ X)
     (hWaff : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
     (hWnoeth : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W))
     (hChartFilteredColimits : ∀ hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS
-        (schemeSpace W).1 (schemeSpace W).2,
+        (schemeSpace W).obj (schemeSpace W).property,
         ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite,
       PreservesFilteredColimitsOfSize.{u, u}
         (chartQuasicoherentPushforward B S hS j hqc)) :
     ChartArtinianPresentation B S hS X (schemeSpace W) j := by
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hXqs
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS W hWaff) j.hom
   have hjqs : IsQuasiSeparated B S hS j.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (schemeSpace W).2
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (schemeSpace W).property
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
         (isAffineSpace_yoneda B S hS W hWaff)) j.hom
   refine
@@ -142,7 +140,7 @@ modules.  The unconditional form is
 `AlgebraicGeometry.Space.isZero_etaleRestrictionCohomology_of_injective_of_isNoetherian`. -/
 theorem isZero_etaleRestrictionCohomology_of_injective_of_pushforwardColimits
     (hZ : B.Contains (⊤_ Scheme.{u})) {X U : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS hZ X.1)
+    (hX : IsNoetherian B S hS hZ X.obj)
     (hChartFilteredColimits : ∀ (W : BigFppfOver B S hS) (j : schemeSpace W ⟶ X),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) →
       IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W) →
@@ -150,14 +148,14 @@ theorem isZero_etaleRestrictionCohomology_of_injective_of_pushforwardColimits
         (BigFppfOver.toScheme B S hS)).presheaf j.hom →
       IsEtale B S hS j.hom →
       ∀ hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS
-          (schemeSpace W).1 (schemeSpace W).2,
+          (schemeSpace W).obj (schemeSpace W).property,
           ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite,
         PreservesFilteredColimitsOfSize.{u, u}
           (chartQuasicoherentPushforward B S hS j hqc))
-    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) [Injective J]
+    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) [Injective J]
     (g : U ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hUqc : IsQuasiCompactSpace B S hS U.1)
-    (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1)
+    (hUqc : IsQuasiCompactSpace B S hS U.obj)
+    (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.obj)
     (p : ℕ) (hp : 0 < p) :
     IsZero ((etaleRestrictionCohomology B S hS g hg p).obj J) := by
   obtain ⟨I, inst, hfilt, D, c, hart, ⟨hc⟩, ⟨r⟩⟩ :=

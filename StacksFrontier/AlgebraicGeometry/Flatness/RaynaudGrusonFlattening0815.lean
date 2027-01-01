@@ -151,9 +151,9 @@ theorem isZero_toSheafOfModules_supportedSectionsSubmodule {X : Scheme.{u}} {Z :
     IsZero (supportedSectionsSubmodule Z F).toSheafOfModules := by
   rw [IsZero.iff_id_eq_zero]
   ext U x
-  have hx : (x.1 : F.val.obj U) = 0 :=
+  have hx : (x.val : F.val.obj U) = 0 :=
     TopCat.Presheaf.section_ext ⟨F.val.presheaf, F.isSheaf⟩ (unop U) _ 0 fun y hy ↦
-      (x.2 y hy (hZ ▸ Set.notMem_empty y)).trans (map_zero _).symm
+      (x.property y hy (hZ ▸ Set.notMem_empty y)).trans (map_zero _).symm
   simp [show x = 0 from Subtype.ext hx]
 
 /-- Dividing a module by its submodule of sections supported on an empty subset changes

@@ -58,12 +58,12 @@ and the choice of a derived category are carried as hypotheses, exactly as they 
 the existence statement itself.
 
 `Stacks.SheafOfModules.Tensor.ringSheaf` supplies its own `HasSheafCompose` instance by a
-`letI`, while `AlgebraicGeometry.RingedTopos.ringSheaf` takes one from the context.  The two
+`letI`, while `AlgebraicGeometry.RingedSite.ringSheaf` takes one from the context.  The two
 resulting sheaves of rings have the same underlying presheaf and their sheaf conditions are
 proofs of one proposition, so `ringSheaf_auxTopos` is `rfl` and nothing has to be transported
 between the two spellings.
 
-**Universes.**  Everything is at `AlgebraicGeometry.RingedTopos.{u, u, u}`, with the site
+**Universes.**  Everything is at `AlgebraicGeometry.RingedSite.{u, u, u}`, with the site
 small in the universe of the sections of the structure sheaves.  This narrowing is inherited
 rather than chosen here: it is forced both by `StacksPullbackFactorization` and by
 `Stacks.DerivedTensor.RingedSite.exists_derivedTensorProduct`, whose own implementation notes
@@ -96,7 +96,7 @@ open StacksPullbackFactorization
 attribute [local instance]
   AlgebraicGeometry.SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

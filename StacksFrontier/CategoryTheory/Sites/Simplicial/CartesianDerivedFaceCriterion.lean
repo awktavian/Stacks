@@ -3,6 +3,7 @@ module
 public import Mathlib.AlgebraicTopology.SimplexCategory.MorphismProperty
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.AssociatedDerivedSystem
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cartesian objects of `D(C_total)` are detected by the face maps

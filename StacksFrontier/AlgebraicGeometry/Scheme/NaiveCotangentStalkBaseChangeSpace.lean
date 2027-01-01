@@ -31,18 +31,17 @@ spellings differ by a single delta step and `spaceBaseChangeNaiveCotangentMap_eq
 makes that `rfl` worth recording is that it cannot be stated in the ambient instance
 environment.
 
-`CategoryTheory.Sheaf.hasWeakSheafifyCommRingCat`, `hasSheafifyAddCommGrpCat` and
-`wEqualsLocallyBijectiveAddCommGrpCat` are declared for an arbitrary site, so wherever they are
-in scope they take precedence over the instances Mathlib provides directly for a small site, and
-three of the four instance arguments of `baseChangeNaiveCotangentMap` change accordingly.  They
-reach sheafification through an essentially small model of the site, hence through a choice of
-left adjoint, so reducing a term that mentions them unfolds `Classical.indefiniteDescription`,
-and a *proposition* about such a term is already beyond the heartbeat budget — which is why the
+`CategoryTheory.Sheaf.hasWeakSheafifyCommRingCat` is declared for an arbitrary site, so wherever
+it is in scope it takes precedence over the instance Mathlib provides directly for a small site,
+and an instance argument of `baseChangeNaiveCotangentMap` changes accordingly.  It reaches
+sheafification through an essentially small model of the site, hence through a choice of left
+adjoint, so reducing a term that mentions it unfolds `Classical.indefiniteDescription`, and a
+*proposition* about such a term is already beyond the heartbeat budget — which is why the
 equation below, and not its proof, is the obstruction.  The topology of opens of a space is
-itself small, so Mathlib's direct instances apply to it, and the `attribute [local instance]`
-block demotes the arbitrary-site ones for this file alone so that they do.  The two instance
-sets are definitionally equal for free, all three classes being `Prop`-valued; that is why these
-restatements need no bridging beyond rewriting along `spaceBaseChangeNaiveCotangentMap_f`.
+itself small, so Mathlib's direct instance applies to it, and the `attribute [local instance]`
+line demotes the arbitrary-site one for this file alone so that it does.  The two instances are
+definitionally equal for free, the class being `Prop`-valued; that is why these restatements
+need no bridging beyond rewriting along `spaceBaseChangeNaiveCotangentMap_f`.
 
 The rewrite is what keeps the two restatements shallow.  Discharging either of them by applying
 the corresponding result of the clean spelling directly makes the unifier descend through the
@@ -72,10 +71,7 @@ namespace Stacks.NaiveCotangentStalkBaseChange
 open Stacks.SheafOfModules Stacks.NaiveCotangentAffineStalkLegs
 open Stacks.RelativeDifferentialStalk (algebraStalk)
 
-attribute [local instance 1]
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 variable {T : TopCat.{u}}
   (A B C : CategoryTheory.Sheaf (Opens.grothendieckTopology T) CommRingCat.{u})

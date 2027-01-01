@@ -130,16 +130,16 @@ theorem mem_span_singleton_of_forall_chartAppTop
   choose c hc using fun i => Ideal.mem_span_singleton'.1 (hmem (z i) (φ i) (hmemR i))
   exact Ideal.mem_span_singleton'.2 ⟨fun i => c i, funext fun i => hc i⟩
 
-variable (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+variable (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The regular function underlying a section of the defining ideal sheaf over an étale
 chart.**  A section of `𝓘_Z` over a chart `W` is a global regular function on the chart scheme
 lying in the defining ideal there, and this is that function; the ascription is what keeps the
 rings of the two spellings — the sections of the structure sheaf of the small étale site and the
 global functions of the chart scheme — apart for instance search. -/
-abbrev definingIdealFun {W : SmallEtale B S hS X.1}
+abbrev definingIdealFun {W : SmallEtale B S hS X.obj}
     (t : ToType (((definingIdealSheaf B S hS X Z).toSheafOfModules).val.obj (op W))) :
-    Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W), ⊤) := t.1
+    Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W), ⊤) := t.val
 
 /-- **A single section which generates the defining ideal sheaf locally on the small étale site
 generates the defining ideal of an affine étale chart on the nose.**  The elementwise form of
@@ -147,16 +147,16 @@ generation says that every section of `𝓘_Z` becomes a multiple of `s default`
 étale covering, and membership in the principal ideal it generates descends along such a
 covering by `AlgebraicGeometry.Space.mem_span_singleton_of_forall_chartAppTop`. -/
 theorem definingIdealAt_eq_span_of_generatesLocally
-    (W : SmallEtale B S hS X.1)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left))
+    (W : SmallEtale B S hS X.obj)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left))
     {I : Type u} [Fintype I] [Unique I]
     (s : I → ToType (((definingIdealSheaf B S hS X Z).toSheafOfModules).val.obj (op W)))
-    (hGL : Stacks.SheafOfModules.GeneratesLocally (SmallEtale.topology B S hS X.1)
+    (hGL : Stacks.SheafOfModules.GeneratesLocally (SmallEtale.topology B S hS X.obj)
       ((definingIdealSheaf B S hS X Z).toSheafOfModules).val s) :
     definingIdealAt B S hS X Z (op W) =
       Ideal.span {definingIdealFun B S hS X Z (s default)} := by
   refine le_antisymm (fun t ht => ?_)
-    (Ideal.span_le.2 (Set.singleton_subset_iff.2 (s default).2))
+    (Ideal.span_le.2 (Set.singleton_subset_iff.2 (s default).property))
   obtain ⟨R, hR, hcoef⟩ := hGL W (𝟙 W) ⟨t, ht⟩
   refine mem_span_singleton_of_forall_chartAppTop B S hS W hW
     (definingIdealFun B S hS X Z (s default)) t R hR fun W' g hg => ?_
@@ -167,8 +167,8 @@ theorem definingIdealAt_eq_span_of_generatesLocally
 /-- **A singleton family of generating sections of the defining ideal sheaf on an affine étale
 chart exhibits the defining ideal there as a principal ideal.** -/
 theorem exists_eq_span_definingIdealAt_of_generatingSections
-    (W : SmallEtale B S hS X.1)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left))
+    (W : SmallEtale B S hS X.obj)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left))
     (σ : (((definingIdealSheaf B S hS X Z).toSheafOfModules).over W).GeneratingSections)
     (e : σ.I ≃ Fin 1) :
     ∃ a ∈ definingIdealAt B S hS X Z (op W),

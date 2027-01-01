@@ -191,12 +191,12 @@ twisted pullback of. -/
 /-- The first term of `resShortComplex` is the `A`-module underlying the kernel of the chosen
 presentation, which is again an `(A, n, c)`-module (`ANCPresentation.kernelANC`). -/
 @[simp] theorem resShortComplex_X₁ (P : ANCPresentation I n c M) :
-    P.resShortComplex.X₁ = resModule I n P.kernelANC.1 := rfl
+    P.resShortComplex.X₁ = resModule I n P.kernelANC.val := rfl
 
 omit [IsNoetherianRing A] in
 /-- The last term of `resShortComplex` is the `A`-module underlying `M`. -/
 @[simp] theorem resShortComplex_X₃ (P : ANCPresentation I n c M) :
-    P.resShortComplex.X₃ = resModule I n M.1 := rfl
+    P.resShortComplex.X₃ = resModule I n M.val := rfl
 
 omit [IsNoetherianRing A] in
 /-- **The chosen presentation is short exact over `A`.** Restriction of scalars does not change
@@ -255,7 +255,7 @@ def blowupModuleSituationOf (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c : ℕ
   toSituation := blowupSituationOf I q₀ h
   exponent_le := hcn
   pres := blowupANCPres I n c
-  H M i q := blowupHmodTwistedPullback I (resModule I n M.1) i q
+  H M i q := blowupHmodTwistedPullback I (resModule I n M.val) i q
   Hfree M i q := blowupHmodTwistedPullback I
     (ModuleCat.of A (Fin (blowupANCPres I n c M).rank → A ⧸ I ^ n)) i q
   HG M i q := blowupHmod I i (twistedPullbackImage I q (S := blowupPresShortComplex I n c M))
@@ -263,7 +263,7 @@ def blowupModuleSituationOf (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c : ℕ
   freeIso M i q := blowupFreeIsoSituationOf I q₀ h n (blowupANCPres I n c M).rank i q
   subsingleton_Hdiv_zero i q := subsingleton_blowupHmod_thickeningTwist_zero I i q
   vanishing_H M i q hi := subsingleton_blowupHmodTwistedPullback_blowupSituationOf I q₀ h
-    (resModule I n M.1) i q hi
+    (resModule I n M.val) i q hi
   vanishing_HG _M i q hi := subsingleton_blowupHmod_twistedPullbackImage I q i hi
   vanishing_HF _M i q hi := subsingleton_blowupHmod_twistedPullbackSupported I q i hi
   freeToPullback M i q := (blowupHmodMap I i
@@ -299,7 +299,7 @@ statement is now about the blowup's own cohomology rather than about an abstract
 theorem subsingleton_blowupHmodTwistedPullback_top (q₀ : ℕ) (h : IsBaseThreshold I q₀)
     (n c : ℕ) (hcn : c ≤ n) (M : ANCModule I n c) {q : ℤ}
     (hd : 1 ≤ (exists_forall_subsingleton_blowupH I).choose) (hq : (q₀ : ℤ) ≤ q) :
-    Subsingleton (blowupHmodTwistedPullback I (resModule I n M.1)
+    Subsingleton (blowupHmodTwistedPullback I (resModule I n M.val)
       (exists_forall_subsingleton_blowupH I).choose q) :=
   (blowupModuleSituationOf I q₀ h n c hcn).subsingleton_H_top M hd hq
 
@@ -309,7 +309,7 @@ is written `i + 1 = d` to avoid a truncated subtraction. -/
 theorem subsingleton_blowupHmodTwistedPullback_next (q₀ : ℕ) (h : IsBaseThreshold I q₀)
     (n c : ℕ) (hcn : c ≤ n) (M : ANCModule I n c) {i : ℕ} {q : ℤ} (hi : 1 ≤ i)
     (hid : i + 1 = (exists_forall_subsingleton_blowupH I).choose) (hq : (q₀ : ℤ) ≤ q) :
-    Subsingleton (blowupHmodTwistedPullback I (resModule I n M.1) i q) :=
+    Subsingleton (blowupHmodTwistedPullback I (resModule I n M.val) i q) :=
   (blowupModuleSituationOf I q₀ h n c hcn).subsingleton_H_next M hi hid hq
 
 end Witness

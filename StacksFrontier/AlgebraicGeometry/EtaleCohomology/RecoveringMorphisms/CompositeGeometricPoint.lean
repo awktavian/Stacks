@@ -34,8 +34,8 @@ lifts of a geometric point of `Y`, so that the solution-set computation of
 `AlgebraicGeometry.exists_geometricPoint_inverseImage_iso` already says that every point of the
 small étale topos has a geometric stalk functor as its inverse image.  It is stated at the
 coefficient universe `Type (u + 1)`, because the reconstruction of a point of a site from a point
-of a topos (Stacks 00YA (2)) is formalized asking `Small.{w}` of the site, and the small étale site —
-objects in `Type (u + 1)`, morphisms in `Type u` — is `Small.{w}` only for `w = u + 1`.
+of a topos (Stacks 00YA (2)) is formalized asking `Small.{w}` of the site, and the small étale
+site — objects in `Type (u + 1)`, morphisms in `Type u` — is `Small.{w}` only for `w = u + 1`.
 
 The comparison of Stacks 04I6 lives one universe down: the representable sheaves
 `(SmallEtale.topology B Y.obj Y.property).yoneda.obj V` take values in `Type u`, because the
@@ -136,7 +136,7 @@ Both halves are available: direction (1) ⇒ (3) of Stacks 04H9 for a morphism o
 `AlgebraicGeometry.RingedToposHom.reflectsUnitsObj_of_isLocallyRinged`, applied to the geometric
 stalk functor, which is left exact because it is the inverse image of a point of the site; and the
 passage from reflection of units to locality of the stalk map is
-`AlgebraicGeometry.RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj`. -/
+`AlgebraicGeometry.RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj`. -/
 @[sga "4 IV 13.9" "c), special case"]
 theorem isLocalHom_geometricSheafFiber_fSharpInverseImage {X Y : B.Scheme}
     (g : RingedToposHom
@@ -145,7 +145,7 @@ theorem isLocalHom_geometricSheafFiber_fSharpInverseImage {X Y : B.Scheme}
     (hg : g.IsLocallyRinged) (x : GeometricPoint X.obj) :
     IsLocalHom (((geometricPointSitePoint B X.obj X.property x).sheafFiber
       (A := CommRingCat.{u})).map g.fSharpInverseImage).hom :=
-  RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj _ _
+  RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj _ _
     (g.reflectsUnitsObj_of_isLocallyRinged hg
       ((geometricPointSitePoint B X.obj X.property x).sheafFiber (A := Type u)))
 

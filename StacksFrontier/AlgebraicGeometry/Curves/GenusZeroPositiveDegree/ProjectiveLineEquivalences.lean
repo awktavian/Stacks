@@ -55,22 +55,22 @@ theorem projectiveLine_tfae [IsCurve k f] [IsProper f] :
       ∃ e : X ≅ AlgebraicGeometry.Proj (Stacks.AlgebraicGeometry.ProjPolyChart.polyGrading k 1),
         e.hom ≫ Stacks.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff k 1 = f,
       Smooth f ∧ GeometricallyIrreducible f ∧ genus f = 0 ∧
-        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
           Odd (invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (f := f)).le L),
       GeometricallyIntegral f ∧ genus f = 0 ∧ IsGorenstein X ∧
-        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
           Odd (invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (f := f)).le L),
       IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) ∧ genus f = 0 ∧ IsGorenstein X ∧
-        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
           Odd (invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (f := f)).le L),
       GeometricallyIntegral f ∧ genus f = 0 ∧
-        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
           invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (f := f)).le L = 1,
       IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) ∧ genus f = 0 ∧
-        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
           invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (f := f)).le L = 1,
       IsZero (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 1) ∧
-        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
           invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (f := f)).le L = 1,
       IsZero (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 1) ∧
         ∃ (n : ℕ) (x : Fin n → X), (∀ i, IsClosed ({x i} : Set X)) ∧

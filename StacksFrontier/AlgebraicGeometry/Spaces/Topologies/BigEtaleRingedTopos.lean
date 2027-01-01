@@ -66,7 +66,7 @@ variable {S : Scheme.{u}} (T : BigEtaleSpaceSite S)
 
 /-- The big étale site of an algebraic space together with its sheaf of global regular
 functions, as a ringed topos. -/
-noncomputable abbrev bigEtaleRingedTopos (X : T.Spaces) : RingedTopos where
+noncomputable abbrev bigEtaleRingedTopos (X : T.Spaces) : RingedSite where
   C := Over X
   J := T.bigEtaleTopology X
   O := T.structureSheaf X

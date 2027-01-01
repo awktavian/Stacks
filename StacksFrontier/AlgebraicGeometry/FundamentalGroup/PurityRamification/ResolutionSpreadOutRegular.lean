@@ -43,15 +43,15 @@ namespace AlgebraicGeometry
 theorem isIso_pullback_snd_model_shrink (X : Scheme.{u}) (x : X) (V : X.Opens)
     {j k : AffineOpenNhds X x} (h : k ⟶ j) {Z : Scheme.{u}}
     (b : Z ⟶ (affineOpenNhdsDiagram X x).obj j)
-    (hb : IsIso (pullback.snd b (Scheme.Opens.ι (X := X) j.obj.1 ⁻¹ᵁ V).ι)) :
+    (hb : IsIso (pullback.snd b (Scheme.Opens.ι (X := X) j.obj.val ⁻¹ᵁ V).ι)) :
     IsIso (pullback.snd (pullback.snd b ((affineOpenNhdsDiagram X x).map h))
-      (Scheme.Opens.ι (X := X) k.obj.1 ⁻¹ᵁ V).ι) := by
+      (Scheme.Opens.ι (X := X) k.obj.val ⁻¹ᵁ V).ι) := by
   let D := affineOpenNhdsDiagram X x
-  let Oj : (D.obj j).Opens := Scheme.Opens.ι (X := X) j.obj.1 ⁻¹ᵁ V
-  let Ok : (D.obj k).Opens := Scheme.Opens.ι (X := X) k.obj.1 ⁻¹ᵁ V
-  have e' : (k.obj.1 : X.Opens) ≤ j.obj.1 := leOfHom ((affineOpenNhds X x).ι.map h)
+  let Oj : (D.obj j).Opens := Scheme.Opens.ι (X := X) j.obj.val ⁻¹ᵁ V
+  let Ok : (D.obj k).Opens := Scheme.Opens.ι (X := X) k.obj.val ⁻¹ᵁ V
+  have e' : (k.obj.val : X.Opens) ≤ j.obj.val := leOfHom ((affineOpenNhds X x).ι.map h)
   have hQ : D.map h ⁻¹ᵁ Oj = Ok := by
-    have h1 := Scheme.Hom.comp_preimage (X.homOfLE e') (Scheme.Opens.ι (X := X) j.obj.1) V
+    have h1 := Scheme.Hom.comp_preimage (X.homOfLE e') (Scheme.Opens.ι (X := X) j.obj.val) V
     rw [Scheme.homOfLE_ι] at h1
     exact h1.symm
   let σ : Ok.toScheme ⟶ Oj.toScheme := (D.map h).resLE Oj Ok hQ.ge
@@ -114,7 +114,7 @@ private theorem mem_regularLocus_of_map_eq_closedPoint (X : Scheme.{u}) (x : X) 
       ((isRegular_iff_regular_stalks W).mp hW).2 (e.inv.left z)
     exact IsRegularLocalRing.of_ringEquiv
       (asIso (e.inv.left.stalkMap z)).commRingCatIsoToRingEquiv
-  show IsRegularLocalRing (Z.left.presheaf.stalk y)
+  change IsRegularLocalRing (Z.left.presheaf.stalk y)
   rw [← hz]
   exact IsRegularLocalRing.of_ringEquiv
     (asIso ((pullback.fst Z.hom (c.π.app j)).stalkMap z)).commRingCatIsoToRingEquiv.symm
@@ -133,8 +133,8 @@ theorem exists_hom_isRegular_model (X : Scheme.{u}) [IsLocallyNoetherian X] (hJ 
       IsRegular (pullback Z.hom ((affineOpenNhdsDiagram X x).map h)) := by
   let D := affineOpenNhdsDiagram X x
   let c := specStalkCone X x
-  let ιj : (affineOpenNhdsDiagram X x).obj j ⟶ X := Scheme.Opens.ι (X := X) j.obj.1
-  have : IsOpenImmersion ιj := inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι (X := X) j.obj.1))
+  let ιj : (affineOpenNhdsDiagram X x).obj j ⟶ X := Scheme.Opens.ι (X := X) j.obj.val
+  have : IsOpenImmersion ιj := inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι (X := X) j.obj.val))
   have : LocallyOfFiniteType (Z.hom ≫ ιj) := inferInstance
   have : IsLocallyNoetherian Z.left := LocallyOfFiniteType.isLocallyNoetherian (Z.hom ≫ ιj)
   have hopen : IsOpen (regularLocus Z.left) := hJ.isOpen_regularLocus (Z.hom ≫ ιj)
@@ -145,16 +145,16 @@ theorem exists_hom_isRegular_model (X : Scheme.{u}) [IsLocallyNoetherian X] (hJ 
     exact hy (mem_regularLocus_of_map_eq_closedPoint X x g hW Z e hyx)
   have hxU : x ∈ ιj ''ᵁ O := by
     refine ⟨_, hxO, ?_⟩
-    show (c.π.app j ≫ ιj) _ = x
+    change (c.π.app j ≫ ιj) _ = x
     rw [show c.π.app j ≫ ιj = X.fromSpecStalk x from Scheme.Opens.fromSpecStalkOfMem_ι _ _ _]
     exact Scheme.fromSpecStalk_closedPoint
   obtain ⟨k, hk⟩ := exists_affineOpenNhds_le (X := X) (x := x) ⟨ιj ''ᵁ O, hxU⟩
-  have hkj : (k.obj.1 : X.Opens) ≤ j.obj.1 :=
+  have hkj : (k.obj.val : X.Opens) ≤ j.obj.val :=
     hk.trans (Scheme.Hom.image_le_opensRange ιj O |>.trans (by simp [ιj]))
   let h : k ⟶ j := ObjectProperty.homMk (homOfLE (show k.obj ≤ j.obj from hkj))
   have : IsOpenImmersion (D.map h) := inferInstanceAs (IsOpenImmersion (X.homOfLE hkj))
-  let ιk : (affineOpenNhdsDiagram X x).obj k ⟶ X := Scheme.Opens.ι (X := X) k.obj.1
-  have : IsOpenImmersion ιk := inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι (X := X) k.obj.1))
+  let ιk : (affineOpenNhdsDiagram X x).obj k ⟶ X := Scheme.Opens.ι (X := X) k.obj.val
+  have : IsOpenImmersion ιk := inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι (X := X) k.obj.val))
   have : LocallyOfFiniteType (pullback.snd Z.hom (D.map h) ≫ ιk) := inferInstance
   have : IsLocallyNoetherian (pullback Z.hom (D.map h)) :=
     LocallyOfFiniteType.isLocallyNoetherian (pullback.snd Z.hom (D.map h) ≫ ιk)
@@ -164,11 +164,11 @@ theorem exists_hom_isRegular_model (X : Scheme.{u}) [IsLocallyNoetherian X] (hJ 
   have hmem : Z.hom (pullback.fst Z.hom (D.map h) p) ∉ O := fun hO => hO ⟨_, hreg, rfl⟩
   apply hmem
   rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
-  obtain ⟨q, hqO, hq⟩ := hk (pullback.snd Z.hom (D.map h) p).2
+  obtain ⟨q, hqO, hq⟩ := hk (pullback.snd Z.hom (D.map h) p).property
   have : D.map h (pullback.snd Z.hom (D.map h) p) = q := by
     apply ιj.isOpenEmbedding.injective
     refine Eq.trans ?_ hq.symm
-    show (D.map h ≫ ιj) _ = _
+    change (D.map h ≫ ιj) _ = _
     rw [show D.map h ≫ ιj = ιk from Scheme.homOfLE_ι X hkj]
     rfl
   rwa [this]

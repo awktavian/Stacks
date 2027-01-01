@@ -123,33 +123,33 @@ By `Ideal.mem_iInf_smul_pow_eq_bot_iff` the function is fixed by some `r` in the
 of the support `r` lies in the maximal ideal of the local ring, so `1 - r` is a unit there and
 kills the germ. -/
 private lemma germ_eq_zero_of_forall_mem_pow_smul {X : Scheme.{u}} [IsLocallyNoetherian X]
-    (J : X.IdealSheafData) (W : X.affineOpens) (s : Γ(X, W.1))
-    (hs : ∀ n : ℕ, s ∈ (J.ideal W) ^ n • (⊤ : Submodule Γ(X, W.1) Γ(X, W.1)))
-    {x : X} (hx : x ∈ W.1) (hxJ : x ∈ J.support) :
-    X.presheaf.germ W.1 x hx s = 0 := by
-  have : IsNoetherianRing Γ(X, W.1) := IsLocallyNoetherian.component_noetherian W
+    (J : X.IdealSheafData) (W : X.affineOpens) (s : Γ(X, W.val))
+    (hs : ∀ n : ℕ, s ∈ (J.ideal W) ^ n • (⊤ : Submodule Γ(X, W.val) Γ(X, W.val)))
+    {x : X} (hx : x ∈ W.val) (hxJ : x ∈ J.support) :
+    X.presheaf.germ W.val x hx s = 0 := by
+  have : IsNoetherianRing Γ(X, W.val) := IsLocallyNoetherian.component_noetherian W
   obtain ⟨r, hr⟩ := (Ideal.mem_iInf_smul_pow_eq_bot_iff (J.ideal W) s).mp
     ((Submodule.mem_iInf _).mpr hs)
-  have hnr : ¬ IsUnit (X.presheaf.germ W.1 x hx r.1) := by
+  have hnr : ¬ IsUnit (X.presheaf.germ W.val x hx r.val) := by
     have h := (J.mem_support_iff_of_mem (U := W) hx).mp hxJ
     intro hu
-    exact (X.mem_zeroLocus_iff _ x).mp h r.1 r.2 ((X.mem_basicOpen _ x hx).mpr hu)
-  have hunit : IsUnit (1 - X.presheaf.germ W.1 x hx r.1) :=
+    exact (X.mem_zeroLocus_iff _ x).mp h r.val r.property ((X.mem_basicOpen _ x hx).mpr hu)
+  have hunit : IsUnit (1 - X.presheaf.germ W.val x hx r.val) :=
     (IsLocalRing.isUnit_or_isUnit_one_sub_self _).resolve_left hnr
-  have heq : (1 - X.presheaf.germ W.1 x hx r.1) * X.presheaf.germ W.1 x hx s = 0 := by
+  have heq : (1 - X.presheaf.germ W.val x hx r.val) * X.presheaf.germ W.val x hx s = 0 := by
     rw [sub_mul, one_mul, ← map_mul]
-    show X.presheaf.germ W.1 x hx s - X.presheaf.germ W.1 x hx (r.1 • s) = 0
+    change X.presheaf.germ W.val x hx s - X.presheaf.germ W.val x hx (r.val • s) = 0
     rw [hr, sub_self]
   exact hunit.mul_left_cancel (by simpa using heq :
-    (1 - X.presheaf.germ W.1 x hx r.1) * X.presheaf.germ W.1 x hx s =
-      (1 - X.presheaf.germ W.1 x hx r.1) * 0)
+    (1 - X.presheaf.germ W.val x hx r.val) * X.presheaf.germ W.val x hx s =
+      (1 - X.presheaf.germ W.val x hx r.val) * 0)
 
 /-- A function on an affine open killed by `𝒪 ⟶ 𝒪 / Jⁿ 𝒪` for every `n` lies in every power of
 the ideal sheaf there. -/
 private lemma mem_pow_smul_of_adicProj_app_eq_zero {X : Scheme.{u}} [IsLocallyNoetherian X]
-    (J : X.IdealSheafData) (W : X.affineOpens) (s : ToType Γ(unitModule X, W.1))
-    (hs : ∀ n : ℕ, (adicProj J (unitModule X) (op n)).app W.1 s = 0) (n : ℕ) :
-    (s : Γ(X, W.1)) ∈ (J.ideal W) ^ n • (⊤ : Submodule Γ(X, W.1) Γ(X, W.1)) := by
+    (J : X.IdealSheafData) (W : X.affineOpens) (s : ToType Γ(unitModule X, W.val))
+    (hs : ∀ n : ℕ, (adicProj J (unitModule X) (op n)).app W.val s = 0) (n : ℕ) :
+    (s : Γ(X, W.val)) ∈ (J.ideal W) ^ n • (⊤ : Submodule Γ(X, W.val) Γ(X, W.val)) := by
   have h := hs n
   rw [adicProj_app_apply_eq_zero_iff, idealPowerMultiple_toSubmodule_obj_affine] at h
   exact h
@@ -171,7 +171,7 @@ private lemma isOpen_germ_eq {X : Scheme.{u}} (V : X.Opens) (s t : Γ(X, V)) :
   rw [isOpen_iff_forall_mem_open]
   rintro x ⟨hx, hst⟩
   obtain ⟨W, hxW, i, j, heq⟩ := X.presheaf.germ_eq x hx hx s t hst
-  refine ⟨W, ?_, W.2, hxW⟩
+  refine ⟨W, ?_, W.is_open', hxW⟩
   intro y hy
   refine ⟨(leOfHom i) hy, ?_⟩
   have h := congrArg (X.presheaf.germ W y hy) heq
@@ -194,18 +194,18 @@ private lemma map_map {X : TopCat.{u}} (P : TopCat.Presheaf Ab.{u} X)
 /-- Two sections of the structure sheaf with the same image in `𝒪 / Jⁿ 𝒪` for every `n` have the
 same germ at every point of the support of `J`. -/
 private lemma germ_eq_of_forall_adicProj_app_eq {X : Scheme.{u}} [IsLocallyNoetherian X]
-    (J : X.IdealSheafData) (W : X.affineOpens) (s t : Γ(X, W.1))
-    (h : ∀ n : ℕ, (adicProj J (unitModule X) (op n)).app W.1 s =
-      (adicProj J (unitModule X) (op n)).app W.1 t)
-    {x : X} (hx : x ∈ W.1) (hxJ : x ∈ J.support) :
-    X.presheaf.germ W.1 x hx s = X.presheaf.germ W.1 x hx t := by
-  have hz : ∀ n : ℕ, (adicProj J (unitModule X) (op n)).app W.1 (s - t) = 0 := by
+    (J : X.IdealSheafData) (W : X.affineOpens) (s t : Γ(X, W.val))
+    (h : ∀ n : ℕ, (adicProj J (unitModule X) (op n)).app W.val s =
+      (adicProj J (unitModule X) (op n)).app W.val t)
+    {x : X} (hx : x ∈ W.val) (hxJ : x ∈ J.support) :
+    X.presheaf.germ W.val x hx s = X.presheaf.germ W.val x hx t := by
+  have hz : ∀ n : ℕ, (adicProj J (unitModule X) (op n)).app W.val (s - t) = 0 := by
     intro n
-    have hms : (adicProj J (unitModule X) (op n)).app W.1 (s - t) =
-        (adicProj J (unitModule X) (op n)).app W.1 s -
-          (adicProj J (unitModule X) (op n)).app W.1 t :=
-      map_sub (ConcreteCategory.hom ((adicProj J (unitModule X) (op n)).app W.1))
-        (s : ToType Γ(unitModule X, W.1)) (t : ToType Γ(unitModule X, W.1))
+    have hms : (adicProj J (unitModule X) (op n)).app W.val (s - t) =
+        (adicProj J (unitModule X) (op n)).app W.val s -
+          (adicProj J (unitModule X) (op n)).app W.val t :=
+      map_sub (ConcreteCategory.hom ((adicProj J (unitModule X) (op n)).app W.val))
+        (s : ToType Γ(unitModule X, W.val)) (t : ToType Γ(unitModule X, W.val))
     rw [hms, h n, sub_self]
   have hg := germ_eq_zero_of_forall_mem_pow_smul J W (s - t)
     (mem_pow_smul_of_adicProj_app_eq_zero J W (s - t) hz) hx hxJ
@@ -364,15 +364,15 @@ private lemma isPreconnected_support_of_realizable {X : Scheme.{u}} [IsLocallyNo
   push Not at hT
   obtain ⟨P, Q, hP, hQ, hcover, hPne, hQne, hPQ⟩ := hT
   let V₁ : X.Opens := ⟨((J.support : Set X) \ P)ᶜ,
-    (J.support.2.inter hP.isClosed_compl).isOpen_compl⟩
+    (J.support.isClosed'.inter hP.isClosed_compl).isOpen_compl⟩
   let V₂ : X.Opens := ⟨((J.support : Set X) \ Q)ᶜ,
-    (J.support.2.inter hQ.isClosed_compl).isOpen_compl⟩
+    (J.support.isClosed'.inter hQ.isClosed_compl).isOpen_compl⟩
   have hkey : ∀ (R : Set X) {x : X}, x ∈ (J.support : Set X) →
       (x ∉ (J.support : Set X) \ R ↔ x ∈ R) := fun R _ hx => by simp [hx]
   have hV : V₁ ⊔ V₂ = ⊤ := by
     refine top_le_iff.mp fun x _ => ?_
     have hc := @hcover x
-    show x ∉ (J.support : Set X) \ P ∨ x ∉ (J.support : Set X) \ Q
+    change x ∉ (J.support : Set X) \ P ∨ x ∉ (J.support : Set X) \ Q
     simp only [Set.mem_sdiff, Set.mem_union] at hc ⊢
     tauto
   have hdisj : Disjoint ((V₁ ⊓ V₂ : X.Opens) : Set X) (J.support : Set X) := by
@@ -417,7 +417,7 @@ private lemma isPreconnected_support_of_realizable {X : Scheme.{u}} [IsLocallyNo
   obtain ⟨y, hyJ, hyQ⟩ := hQne
   have hxV₁ : x ∈ V₁ := (hkey P hxJ).mpr hxP
   have hyV₂ : y ∈ V₂ := (hkey Q hyJ).mpr hyQ
-  obtain ⟨z, _, hz₁, hz₀⟩ := hopen (E₁ ⊔ E₀) hJE E₁ E₀ E₁.2 E₀.2 (by rfl)
+  obtain ⟨z, _, hz₁, hz₀⟩ := hopen (E₁ ⊔ E₀) hJE E₁ E₀ E₁.is_open' E₀.is_open' (by rfl)
     ⟨x, Or.inl (h₁ x hxJ hxV₁), h₁ x hxJ hxV₁⟩ ⟨y, Or.inr (h₀ y hyJ hyV₂), h₀ y hyJ hyV₂⟩
   exact Set.disjoint_left.mp hEdisj hz₁ hz₀
 
@@ -443,7 +443,7 @@ private lemma exists_realization_of_isIso_comparisonMap (A : Type u) [CommRing A
   let E := Types.isLimitEquivSections (isLimitOfPreserves (forget Ab) (limit.isLimit D))
   let z : ToType (limit D) := E.symm t
   have hz : ∀ n : ℕᵒᵖ, limit.π D n z = f n := fun n =>
-    congrArg (fun t : (D ⋙ forget Ab).sections => t.1 n) (E.apply_symm_apply t)
+    congrArg (fun t : (D ⋙ forget Ab).sections => t.val n) (E.apply_symm_apply t)
   let g := comparisonMap A I a F
   obtain ⟨V, e, he⟩ := Concrete.colimit_exists_rep (sectionsNearVanishing A I a F) (inv g z)
   have hg : g (colimit.ι (sectionsNearVanishing A I a F) V e) = z := by
@@ -490,16 +490,16 @@ private lemma closureLocalDimension_quotientMk {A : Type u} [CommRing A]
   let e' : {r : PrimeSpectrum (A ⧸ nilradical A) //
         p.asIdeal ≤ r.asIdeal ∧ r.asIdeal ≤ q.asIdeal} ≃o
       {r : PrimeSpectrum A // (e p).asIdeal ≤ r.asIdeal ∧ r.asIdeal ≤ (e q).asIdeal} :=
-    { toFun := fun r => ⟨e r.1, (hmono p r.1).mp r.2.1, (hmono r.1 q).mp r.2.2⟩
-      invFun := fun r => ⟨e.symm r.1, by
-          refine ⟨(hmono p (e.symm r.1)).mpr ?_, (hmono (e.symm r.1) q).mpr ?_⟩
-          · simpa only [e.apply_symm_apply] using r.2.1
-          · simpa only [e.apply_symm_apply] using r.2.2⟩
-      left_inv := fun r => Subtype.ext (e.symm_apply_apply r.1)
-      right_inv := fun r => Subtype.ext (e.apply_symm_apply r.1)
+    { toFun := fun r => ⟨e r.val, (hmono p r.val).mp r.property.1, (hmono r.val q).mp r.property.2⟩
+      invFun := fun r => ⟨e.symm r.val, by
+          refine ⟨(hmono p (e.symm r.val)).mpr ?_, (hmono (e.symm r.val) q).mpr ?_⟩
+          · simpa only [e.apply_symm_apply] using r.property.1
+          · simpa only [e.apply_symm_apply] using r.property.2⟩
+      left_inv := fun r => Subtype.ext (e.symm_apply_apply r.val)
+      right_inv := fun r => Subtype.ext (e.apply_symm_apply r.val)
       map_rel_iff' := by
         intro r s
-        show e r.1 ≤ e s.1 ↔ r.1 ≤ s.1
+        change e r.val ≤ e s.val ↔ r.val ≤ s.val
         exact e.le_iff_le }
   exact Order.krullDim_eq_of_orderIso e'
 
@@ -515,9 +515,8 @@ complete. -/
 public lemma isAdicComplete_map_quotient (A : Type u) [CommRing A] [IsNoetherianRing A]
     (I J : Ideal A) [IsAdicComplete I A] :
     IsAdicComplete (I.map (algebraMap A (A ⧸ J))) (A ⧸ J) := by
-  have hI : I ≤ Ideal.jacobson (⊥ : Ideal A) := IsAdicComplete.le_jacobson_bot I
   have hsep : (⨅ n : ℕ, I ^ n • (⊤ : Submodule A (A ⧸ J))) = ⊥ :=
-    Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I hI
+    Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson I)
   have hmod : IsAdicComplete I (A ⧸ J) := isAdicComplete_of_iInf_smul_eq_bot I hsep
   exact (IsAdicComplete.map_algebraMap_iff (R := A) (S := A ⧸ J) (M := A ⧸ J) I).mpr hmod
 
@@ -571,7 +570,7 @@ private lemma mem_minimalPrimes_of_mem_associatedPoints_unitModule (A : Type u) 
     [IsNoetherianRing A] [_root_.IsReduced A] (a : Ideal A)
     (x : (complementZeroLocus A a : Scheme))
     (hx : x ∈ Stacks.Divisors.associatedPoints (unitModule (complementZeroLocus A a : Scheme))) :
-    x.1.asIdeal ∈ minimalPrimes A := by
+    x.val.asIdeal ∈ minimalPrimes A := by
   have hw : x ∈ Stacks.Divisors.schemeWeaklyAssociatedPoints
       (complementZeroLocus A a : Scheme) := by
     rwa [AlgebraicGeometry.associatedPoints_eq_weaklyAssociatedPoints] at hx
@@ -607,7 +606,7 @@ private lemma image_support_idealSheafNearVanishing (A : Type u) [CommRing A] (I
   ext p
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨support_baseIdealSheaf_le I (complementZeroLocus A a).ι hx, x.2⟩
+    exact ⟨support_baseIdealSheaf_le I (complementZeroLocus A a).ι hx, x.property⟩
   · rintro ⟨hpI, hpa⟩
     exact ⟨⟨p, hpa⟩, mem_support_baseIdealSheaf I (complementZeroLocus A a).ι hpI, rfl⟩
 
@@ -635,13 +634,13 @@ private lemma isPreconnected_zeroLocus_sdiff_of_isIso (A : Type u) [CommRing A]
       refine (complementZeroLocus A a).isOpenEmbedding'.isInducing.isPreconnected_image.mp ?_
       by_cases hne : (Subtype.val '' (V : Set (complementZeroLocus A a : Scheme))).Nonempty
       · refine (hconn (Subtype.val '' (V : Set (complementZeroLocus A a : Scheme)))
-          ((complementZeroLocus A a).isOpenEmbedding'.isOpenMap _ V.2) hne ?_).2
+          ((complementZeroLocus A a).isOpenEmbedding'.isOpenMap _ V.is_open') hne ?_).2
         rw [← himage]
         exact Set.image_mono hJV
       · rw [Set.not_nonempty_iff_eq_empty.mp hne]
         exact isPreconnected_empty
   rw [← himage]
-  exact hpre.image Subtype.val continuous_subtype_val.continuousOn
+  exact hpre.image Subtype.val continuous_subtypeVal.continuousOn
 
 /-- **Stacks 0EG5 for a reduced ring.** For a reduced Noetherian ring the dimension hypothesis
 at the minimal primes is exactly condition (2) of Stacks 0EG2 for the structure sheaf of
@@ -662,7 +661,7 @@ private lemma isPreconnected_zeroLocus_sdiff_of_isReduced (A : Type u) [CommRing
       (PrimeSpectrum.zeroLocus (I : Set A) \ PrimeSpectrum.zeroLocus (a : Set A)) := by
   have hboot : BootstrapHypotheses A I a (unitModule (complementZeroLocus A a : Scheme)) :=
     ⟨hIa, inferInstance, ⟨K, hK⟩, fun x hx hxI _ z hxz haz =>
-      hdim x.1 z (mem_minimalPrimes_of_mem_associatedPoints_unitModule A a x hx) hxI hxz haz⟩
+      hdim x.val z (mem_minimalPrimes_of_mem_associatedPoints_unitModule A a x hx) hxI hxz haz⟩
   have _ : IsIso (comparisonMap A I a (unitModule (complementZeroLocus A a : Scheme))) :=
     isIso_comparisonMap A I a _ hboot hcmp.serreOneAlternative middleComparisonOfShortExact
       (associatedPointSplitting A I a)
@@ -734,7 +733,7 @@ public theorem eq_empty_or_isConnected_zeroLocus_sdiff (A : Type u) [CommRing A]
         H p ∈ PrimeSpectrum.zeroLocus (I : Set A) \
           PrimeSpectrum.zeroLocus (a : Set A) := by
     intro p
-    show (I.map φ ≤ p.asIdeal ∧ ¬ a.map φ ≤ p.asIdeal) ↔
+    change (I.map φ ≤ p.asIdeal ∧ ¬ a.map φ ≤ p.asIdeal) ↔
       (I ≤ p.asIdeal.comap φ ∧ ¬ a ≤ p.asIdeal.comap φ)
     simp only [Ideal.map_le_iff_le_comap]
   have himage : H '' (PrimeSpectrum.zeroLocus ((I.map φ : Ideal B) : Set B) \

@@ -123,26 +123,26 @@ theorem relativeProperty_comp_of_equivalence_target
     (f' : 𝒳.val ⥤ᵇ 𝒴'.val) (b : 𝒴'.val ⥤ᵇ 𝒴.val)
     [Functor.IsEquivalence b.toFunctor]
     (hP' : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴'.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴'.val.obj)
       (_hy : y ⋙ 𝒴'.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴'.val.p y f'.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (BasedFunctor.comp f' b).toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
   relativeProperty_of_equivalences_symm B S hS P f' (BasedFunctor.comp f' b)
     (BasedFunctor.id 𝒳.val) b (Iso.refl _) hP'
 
@@ -158,26 +158,26 @@ theorem relativeProperty_comp_of_equivalence_source
     (a : 𝒳'.val ⥤ᵇ 𝒳.val) (f : 𝒳.val ⥤ᵇ 𝒴.val)
     [Functor.IsEquivalence a.toFunctor]
     (hP : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y f.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳'.val.p 𝒴.val.p y
           (BasedFunctor.comp a f).toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
   relativeProperty_of_equivalences B S hS P (BasedFunctor.comp a f) f a
     (BasedFunctor.id 𝒴.val) (compIdSquareIso a f) hP
 
@@ -314,17 +314,17 @@ theorem relativeProperty_surjective_flat_locallyOfFinitePresentation_of_fieldSpe
     (hflat : AlgebraicStacks.IsFlat B S hS ξ)
     (hlfp : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS ξ) :
     ∀ (T : BigFppfOver B S hS)
-      (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒵.val.val.obj)
+      (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒵.val.val.obj)
       (_hy : y ⋙ 𝒵.val.val.p = Over.map T.hom)
-      (F : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B T.left.1 T.left.2 F),
+      (F : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B T.left.obj T.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map T.hom)
           (schemeStack.{u, w} B S hS W).val.val.p 𝒵.val.val.p y
           (CatFiberedInGroupoids.homFunctor ξ.hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let a := algebraicSpaceMap B S hS T
-        ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)
+        ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩)
       Space.IsSurjective B S hS a.hom ∧ Space.IsFlat B S hS a.hom ∧
         Space.IsLocallyOfFinitePresentation B S hS a.hom) := by
   have hξrep : IsRepresentableByAlgebraicSpaces B S hS ξ.hom.hom :=

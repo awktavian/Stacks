@@ -74,10 +74,11 @@ theorem exists_basis_pow [IsNoetherianRing R] :
     obtain ⟨s, hs⟩ := (IsNoetherian.noetherian (m ^ (n + 1)) : (m ^ (n + 1)).FG)
     refine ⟨s.card, fun k => (s.equivFin.symm k : R), fun k => ?_, ?_⟩
     · rw [← hs]
-      exact Ideal.subset_span (s.equivFin.symm k).2
+      exact Ideal.subset_span (s.equivFin.symm k).property
     · have hrange : Set.range (fun k => (s.equivFin.symm k : R)) = (s : Set R) := by
         ext x
-        exact ⟨fun ⟨k, hk⟩ => hk ▸ (s.equivFin.symm k).2, fun hx => ⟨s.equivFin ⟨x, hx⟩, by simp⟩⟩
+        exact ⟨fun ⟨k, hk⟩ => hk ▸ (s.equivFin.symm k).property,
+            fun hx => ⟨s.equivFin ⟨x, hx⟩, by simp⟩⟩
       rw [hrange, Ideal.span, hs]
       exact le_sup_left
   obtain ⟨r, hr, hspan⟩ := Nat.find_spec hP
@@ -119,11 +120,11 @@ theorem quoDrop_quoDropOne (n : ℕ) :
 /-- **Every section of `ℱ / 𝔪ℱ` lifts to every `ℱ / 𝔪ⁿ⁺¹ℱ`**, under the hypotheses of
 `Stacks.CubeOpenAtUnit.surjective_quoDrop_app_top` at every exponent. -/
 theorem exists_lift_of_faces
-    (hflat : ∀ U : X.affineOpens, (baseSectionHom R g U.1).Flat ∧
-      Module.Flat Γ(X, U.1) Γ(G, U.1))
+    (hflat : ∀ U : X.affineOpens, (baseSectionHom R g U.val).Flat ∧
+      Module.Flat Γ(X, U.val) Γ(G, U.val))
     {ι : Type*} (φ : ι → Face G)
-    (hflatF : ∀ i, ∀ U : (φ i).F.affineOpens, (baseSectionHom R ((φ i).j ≫ g) U.1).Flat ∧
-      Module.Flat Γ((φ i).F, U.1) Γ((φ i).G', U.1))
+    (hflatF : ∀ i, ∀ U : (φ i).F.affineOpens, (baseSectionHom R ((φ i).j ≫ g) U.val).Flat ∧
+      Module.Flat Γ((φ i).F, U.val) Γ((φ i).G', U.val))
     (hsurj : ∀ n i, Function.Surjective ((quoDrop ((φ i).j ≫ g) m (φ i).G' (n + 1)).app ⊤))
     (hinj : ∀ c : (H X 1).obj (quo g m G 1),
       (∀ i, ((H X 1).map ((φ i).quoMap 1)).hom c = 0) → c = 0)

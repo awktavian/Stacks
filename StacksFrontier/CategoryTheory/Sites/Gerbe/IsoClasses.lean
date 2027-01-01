@@ -122,7 +122,7 @@ variable [p.IsFibered] [q.IsFibered]
 /-- Restricting the class of `x` along `f` gives the class of the source of any lift of `f`. -/
 private theorem isoClassPresheaf_map_isoClassMk_eq_of_isHomLift {𝒮' : Type u₂} [Category.{v₁} 𝒮']
     {p' : 𝒮' ⥤ 𝒞} [p'.IsFibered] (hp : p'.IsFiberedInGroupoids) {U V : 𝒞} (f : V ⟶ U)
-    (x : p'.Fiber U) (y : p'.Fiber V) (φ : y.1 ⟶ x.1) (hφ : p'.IsHomLift f φ) :
+    (x : p'.Fiber U) (y : p'.Fiber V) (φ : y.val ⟶ x.val) (hφ : p'.IsHomLift f φ) :
     p'.isoClassPresheaf.map f.op (Functor.isoClassMk p' x) = Functor.isoClassMk p' y := by
   have := hp.isStronglyCartesian_homLift f φ
   exact (Functor.isoClassMk_eq_pullbackFiber_of_isCartesian f x y φ hφ inferInstance).symm
@@ -138,7 +138,7 @@ theorem isLocallySurjective_isoClassMap (hG : IsGerbeOver J q G)
   constructor
   intro U c
   obtain ⟨y, rfl⟩ := Functor.isoClassMk_surjective (p := q) c
-  obtain ⟨S, hS, hcov⟩ := hG.locally_essSurj y.1 y.2
+  obtain ⟨S, hS, hcov⟩ := hG.locally_essSurj y.val y.property
   refine J.superset_covering ?_ hS
   intro V f hf
   obtain ⟨x, ψ, hψ⟩ := hcov f hf
@@ -175,7 +175,7 @@ theorem isLocallyInjective_isoClassMap (hG : IsGerbeOver J q G)
           (Functor.isoClassMap hm).app (op U) (Functor.isoClassMk p d) := hcd
       rw [Functor.isoClassMap_app_isoClassMk, Functor.isoClassMap_app_isoClassMk] at hcd'
       obtain ⟨i⟩ := Functor.exists_iso_of_isoClassMk_eq hcd'
-      have hb : q.IsHomLift (𝟙 U) (Functor.Fiber.fiberInclusion.map i.hom) := i.hom.2
+      have hb : q.IsHomLift (𝟙 U) (Functor.Fiber.fiberInclusion.map i.hom) := i.hom.property
       obtain ⟨S, hS, hcov⟩ := hG.locally_full (Functor.Fiber.fiberInclusion.map i.hom) hb
       refine J.superset_covering ?_ hS
       intro V f hf

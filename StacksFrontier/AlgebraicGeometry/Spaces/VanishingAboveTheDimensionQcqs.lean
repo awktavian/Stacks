@@ -68,6 +68,10 @@ from (1) and (2) by the long exact sequence of the pair, as in the source.
 * [Stacks Project, Tag 0A4R](https://stacks.math.columbia.edu/tag/0A4R)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_restrictPushGlobalSectionsAb
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -99,8 +103,6 @@ theorem isEmpty_points_of_dimension_le_bot (B : BigFppfSite.{u}) (S : Scheme.{u}
   have h0 : (0 : WithBot ℕ∞) ≤ ⊥ := Order.krullDim_nonneg.trans hk
   simp at h0
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 
 open Stacks.Cohomology.SiteModules in
@@ -119,17 +121,17 @@ underlying abelian group does. -/
 @[stacks 0A4R "part (1)"]
 theorem isZero_rightDerived_globalSectionsFunctor_of_dimension_le (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) (d : WithBot ℕ∞)
-    (hdim : dimension B S hS X.1 X.2 ≤ d) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) (d : WithBot ℕ∞)
+    (hdim : dimension B S hS X.obj X.property ≤ d) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (q : ℕ) (hq : d < q) :
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived q).obj F) := by
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived q).obj F) := by
   rw [← isZero_rightDerived_globalSectionsAb_iff]
   induction d using WithBot.recBotCoe with
   | bot =>
     exact isZero_rightDerived_globalSectionsAb_of_isEmpty_points B S hS X
-      (isEmpty_points_of_dimension_le_bot B S hS X.1 X.2 hXqs hdim) F q
+      (isEmpty_points_of_dimension_le_bot B S hS X.obj X.property hXqs hdim) F q
   | coe e =>
     induction e using WithTop.recTopCoe with
     | top => exact absurd hq (not_lt.2 (by exact_mod_cast le_top))
@@ -161,11 +163,11 @@ excision of Stacks 0A4P. -/
 @[stacks 0A4R "part (2)"]
 theorem surjective_cohomologyRestriction_of_dimension_le (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) (d : ℕ)
-    (hdim : dimension B S hS X.1 X.2 ≤ d) {U : AlgebraicSpaces B S hS} (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (hUqc : IsQuasiCompactSpace B S hS U.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) (d : ℕ)
+    (hdim : dimension B S hS X.obj X.property ≤ d) {U : AlgebraicSpaces B S hS} (j : U ⟶ X)
+    (hj : IsOpenImmersion B S hS j.hom) (hUqc : IsQuasiCompactSpace B S hS U.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
     Function.Surjective
       (cohomologyRestriction B S hS j (isEtale_of_isOpenImmersion B S hS hj) F d) :=
   (AddCommGrpCat.epi_iff_surjective _).1 ((epi_cohomologyRestriction_iff B S hS j _ F d).2
@@ -192,17 +194,18 @@ vanishes by clause (1) on the quasi-compact quasi-separated space `U` when `q - 
 @[stacks 0A4R "part (3)"]
 theorem isZero_rightDerived_globalSectionsAbRestrictionKer_of_dimension_le (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) (d : WithBot ℕ∞)
-    (hdim : dimension B S hS X.1 X.2 ≤ d) {U : AlgebraicSpaces B S hS} (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (hUqc : IsQuasiCompactSpace B S hS U.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (q : ℕ) (hq : d < q) :
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) (d : WithBot ℕ∞)
+    (hdim : dimension B S hS X.obj X.property ≤ d) {U : AlgebraicSpaces B S hS} (j : U ⟶ X)
+    (hj : IsOpenImmersion B S hS j.hom) (hUqc : IsQuasiCompactSpace B S hS U.obj)
+    (F : Modules.{u, u} B S hS X.obj
+        X.property) (hF : F.IsQuasicoherentOnSite) (q : ℕ) (hq : d < q) :
     IsZero (((globalSectionsAbRestrictionKer B S hS j
       (isEtale_of_isOpenImmersion B S hS hj)).rightDerived q).obj F) := by
   induction d using WithBot.recBotCoe with
   | bot =>
     exact Functor.map_isZero _ (isZero_modules_of_isEmpty_points B S hS X
-      (isEmpty_points_of_dimension_le_bot B S hS X.1 X.2 hXqs hdim) F)
+      (isEmpty_points_of_dimension_le_bot B S hS X.obj X.property hXqs hdim) F)
   | coe e =>
     induction e using WithTop.recTopCoe with
     | top => exact absurd hq (not_lt.2 (by exact_mod_cast le_top))
@@ -214,13 +217,13 @@ theorem isZero_rightDerived_globalSectionsAbRestrictionKer_of_dimension_le (B : 
         (isZero_rightDerived_globalSectionsAb_of_dimension_le B S hS n X hXqc hXqs hdim F hF
           (m + 1) (by omega)) ?_
       rcases Nat.lt_or_ge n m with hnm | hnm
-      · have hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.1 :=
-          isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal U.2 hXqs
+      · have hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.obj :=
+          isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal U.property hXqs
             (isQuasiSeparated_of_mono B S hS j.hom (mono_of_presheaf_isOpenImmersion hj))
         exact epi_rightDerived_globalSectionsAbRestriction_of_isZero B S hS j
           (isEtale_of_isOpenImmersion B S hS hj) F m
           (isZero_rightDerived_globalSectionsAb_of_dimension_le B S hS n U hUqc hUqs
-            ((dimension_le_of_isEtale B S hS U.2 X.2 _
+            ((dimension_le_of_isEtale B S hS U.property X.property _
               (isEtale_of_isOpenImmersion B S hS hj)).trans hdim) _
             (isQuasicoherentOnSite_etaleModulePullback B S hS _
               (isEtale_of_isOpenImmersion B S hS hj) F hF) m hnm)

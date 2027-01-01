@@ -40,7 +40,7 @@ functor, base change along an identity being an identity.
 Both `π_X⁻¹` and `π_{X,*}` are exact, so neither needs a derived functor of its own: they act
 on the derived categories through `CategoryTheory.Functor.mapDerivedCategory`, and
 `Rπ_{X,*} = π_{X,*}` there. The map of the source is the unit of the derived adjunction, and it
-is an isomorphism by `Stacks.Adjunction.isIso_unit_of_comp_iso_id` — the composite being
+is an isomorphism by `CategoryTheory.Adjunction.isIso_unit_of_iso` — the composite being
 isomorphic to the identity is enough, the isomorphism need not be known to be the inverse of
 the unit.
 
@@ -147,7 +147,7 @@ theorem isIso_bigToSmallEtaleDerivedAdjunction_unit
     IsIso ((bigToSmallEtaleDerivedAdjunction T X).unit.app K) := by
   have hθ := ProEtale.derivedCompIso (bigToSmall_abelianInverseImage_comp_restrictionIso T X)
   have h : IsIso (bigToSmallEtaleDerivedAdjunction T X).unit :=
-    Stacks.Adjunction.isIso_unit_of_comp_iso_id (bigToSmallEtaleDerivedAdjunction T X)
+    CategoryTheory.Adjunction.isIso_unit_of_iso (bigToSmallEtaleDerivedAdjunction T X)
       (hθ ≪≫ ProEtale.derivedIdIso)
   let _ := h
   infer_instance

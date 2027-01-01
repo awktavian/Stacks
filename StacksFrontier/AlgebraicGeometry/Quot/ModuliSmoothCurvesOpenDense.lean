@@ -135,7 +135,7 @@ theorem exists_curveFamilyOfScheme_hom
     ⟨e.hom.baseMap, congrArg CurveFamily.Hom.baseMap e.inv_hom_id,
       congrArg CurveFamily.Hom.baseMap e.hom_inv_id⟩
   refine ⟨p.carrier, inferInstance, hK, X, inferInstance, hdim, e.inv ≫ ψ, ?_, ?_⟩
-  · show IsIso (e.inv.baseMap ≫ ψ.baseMap)
+  · change IsIso (e.inv.baseMap ≫ ψ.baseMap)
     infer_instance
   · refine (Stack.class_eq_class_iff_hasCommonExtension B integerBase hZ _ _ _ _).2
       ⟨curvesFieldPoint hK (curveFamilyOfScheme X B hZ hK hdim) rfl, ⟨𝟙 _⟩, ⟨?_⟩⟩
@@ -337,14 +337,14 @@ theorem curvesPointSet_moduliSmoothOfGenus_isOpen_dense_in_stableOfGenus
         Subtype.val ⁻¹' curvesPointSet B hZ (IsSmoothFamily B hZ) := by
       ext x
       rw [Set.mem_preimage, Set.mem_preimage, curvesPointSet_isSmoothH0FamilyOfGenus_eq hg]
-      exact ⟨fun h => h.1, fun h => ⟨h, x.2⟩⟩
-    show IsOpen (Subtype.val ⁻¹' curvesPointSet B hZ (IsSmoothH0FamilyOfGenus g) :
+      exact ⟨fun h => h.1, fun h => ⟨h, x.property⟩⟩
+    change IsOpen (Subtype.val ⁻¹' curvesPointSet B hZ (IsSmoothH0FamilyOfGenus g) :
       Set (curvesPointSet B hZ (IsStableCurveFamilyOfGenus B hZ g)))
     rw [heq]
     exact (isOpen_curvesPointSet (isOpenCurvesLocus_isSmoothFamily B hZ)).preimage
-      continuous_subtype_val
+      continuous_subtypeVal
   · rw [closure_subtype, Subtype.image_preimage_coe, Set.inter_eq_right.2 hsub]
-    exact mem_closure_curvesPointSet_isSmoothH0FamilyOfGenus hg x.2
+    exact mem_closure_curvesPointSet_isSmoothH0FamilyOfGenus hg x.property
 
 end AlgebraicGeometry
 

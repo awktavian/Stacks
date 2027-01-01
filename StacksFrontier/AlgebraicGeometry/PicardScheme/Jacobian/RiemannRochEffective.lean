@@ -83,7 +83,7 @@ one over a field whose only global functions are the constants, an invertible mo
 least the genus has `h⁰(ℒ) ≥ 1 + h¹(ℒ)`. -/
 theorem one_le_finrank_h0_of_genus_le_invertibleCurveDegree
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : (genus f : ℤ) ≤ @invertibleCurveDegree k _ X f _ hdim L hL) :
     1 + Module.finrank k (cohomologyOverField k f L 1) ≤
       Module.finrank k (cohomologyOverField k f L 0) := by
@@ -99,7 +99,7 @@ the existence half of the Riemann-Roch formula on a proper scheme of dimension a
 field whose only global regular functions are the constants. -/
 theorem exists_section_ne_zero_of_genus_le_invertibleCurveDegree
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : (genus f : ℤ) ≤ @invertibleCurveDegree k _ X f _ hdim L hL) :
     ∃ s : L.sections, s.eval (op ⊤) ≠ 0 :=
   exists_eval_top_ne_zero_of_nontrivial_h0 k f L
@@ -120,7 +120,7 @@ theorem exists_isEffectiveCartierDivisor_picardClass_eq [IsIntegral X]
       Stacks.Morphisms.IsFiniteLocallyFreeOfRank (D.subschemeι ≫ f) d ∧
       (d : ℤ) = invertibleCurveDegreeHom k f hdim c ∧ Stacks.Divisors.picardClass D = c := by
   set L := Stacks.Picard.picardRepresentative X.toRingedSpace c
-  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L.obj := L.property
+  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L.obj := L.property
   obtain ⟨s, hs⟩ := exists_section_ne_zero_of_genus_le_invertibleCurveDegree k f hdim L.obj hc
   have hL' : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L.obj := hL
   set D := zeroScheme X L.obj (s.eval (op ⊤))

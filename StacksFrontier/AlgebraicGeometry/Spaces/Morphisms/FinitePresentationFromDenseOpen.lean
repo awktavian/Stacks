@@ -176,15 +176,15 @@ inverse image: the two differ by the isomorphism
 `AlgebraicGeometry.Space.preimageIso`, which is surjective on points. -/
 private theorem range_pointsMap_yoneda_snd (V : Subfunctor X) (hV : IsOpenSubspace B S hS V)
     (U : SmallEtale B S hS X) :
-    Set.range (pointsMap B S hS (yoneda.obj (hV.2.rep.pullback U.1.hom))
-        (yoneda.map (hV.2.rep.snd U.1.hom))) =
-      Set.range (pointsMap B S hS (V.preimage U.1.hom).toFunctor (V.preimage U.1.hom).ι) := by
+    Set.range (pointsMap B S hS (yoneda.obj (hV.2.rep.pullback U.obj.hom))
+        (yoneda.map (hV.2.rep.snd U.obj.hom))) =
+      Set.range (pointsMap B S hS (V.preimage U.obj.hom).toFunctor (V.preimage U.obj.hom).ι) := by
   have hsurj : Function.Surjective (pointsMap B S hS
-      (yoneda.obj (hV.2.rep.pullback U.1.hom))
-      (preimageIso B S hS V hV.2.rep U.1.hom).hom) := fun y =>
-    ⟨pointsMap B S hS _ (preimageIso B S hS V hV.2.rep U.1.hom).inv y, by
+      (yoneda.obj (hV.2.rep.pullback U.obj.hom))
+      (preimageIso B S hS V hV.2.rep U.obj.hom).hom) := fun y =>
+    ⟨pointsMap B S hS _ (preimageIso B S hS V hV.2.rep U.obj.hom).inv y, by
       rw [← pointsMap_comp_apply, Iso.inv_hom_id, pointsMap_id, id_eq]⟩
-  rw [← preimageIso_hom_ι B S hS V hV.2.rep U.1.hom, pointsMap_comp, Set.range_comp,
+  rw [← preimageIso_hom_ι B S hS V hV.2.rep U.obj.hom, pointsMap_comp, Set.range_comp,
     hsurj.range_eq, Set.image_univ]
 
 /-- **The open subscheme of a chart cut out by an open subspace is the image of the morphism of
@@ -199,25 +199,25 @@ other. -/
 theorem opensRange_snd_eq_chartOpenOfOpenSubspace (V : Subfunctor X)
     (hV : IsOpenSubspace B S hS V) (U : SmallEtale B S hS X)
     [AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd U.1.hom))] :
-    ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd U.1.hom)).opensRange =
+      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd U.obj.hom))] :
+    ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd U.obj.hom)).opensRange =
       chartOpenOfOpenSubspace B S hS V hV U := by
-  have hset : Set.range ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd U.1.hom)) =
-      pointsToScheme B S hS U.1.left ''
-        (pointsMap B S hS (yoneda.obj U.1.left) U.1.hom ⁻¹'
+  have hset : Set.range ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd U.obj.hom)) =
+      pointsToScheme B S hS U.obj.left ''
+        (pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom ⁻¹'
           Set.range (pointsMap B S hS V.toFunctor V.ι)) := by
     rw [← image_pointsToScheme_range, range_pointsMap_yoneda_snd B S hS V hV U,
-      range_pointsMap_preimage B S hS U.1.hom V]
+      range_pointsMap_preimage B S hS U.obj.hom V]
   refine TopologicalSpace.Opens.ext (Set.ext fun u => ?_)
   rw [Scheme.Hom.coe_opensRange, hset, SetLike.mem_coe, mem_chartOpenOfOpenSubspace_iff]
-  refine ⟨?_, fun hu => ⟨(pointsEquivScheme B S hS U.1.left).symm u, hu,
-    (pointsEquivScheme B S hS U.1.left).apply_symm_apply u⟩⟩
+  refine ⟨?_, fun hu => ⟨(pointsEquivScheme B S hS U.obj.left).symm u, hu,
+    (pointsEquivScheme B S hS U.obj.left).apply_symm_apply u⟩⟩
   rintro ⟨w, hw, rfl⟩
-  have hww : (pointsEquivScheme B S hS U.1.left).symm
-      (pointsToScheme B S hS U.1.left w) = w :=
-    (pointsEquivScheme B S hS U.1.left).symm_apply_apply w
-  change pointsMap B S hS (yoneda.obj U.1.left) U.1.hom
-    ((pointsEquivScheme B S hS U.1.left).symm _) ∈ _
+  have hww : (pointsEquivScheme B S hS U.obj.left).symm
+      (pointsToScheme B S hS U.obj.left w) = w :=
+    (pointsEquivScheme B S hS U.obj.left).symm_apply_apply w
+  change pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
+    ((pointsEquivScheme B S hS U.obj.left).symm _) ∈ _
   rwa [hww]
 
 end ChartOpen
@@ -323,12 +323,12 @@ theorem isSchemeTheoreticallyDenseOnCharts_of_isSchemeTheoreticallyDense (V : Su
     IsSchemeTheoreticallyDenseOnCharts B S hS V hV := by
   intro W
   have hdom : ∀ W' : SmallEtale B S hS Y, IsSchemeTheoreticallyDominant
-      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd W'.1.hom)) := fun W' =>
-    (schemeTheoreticImageSubfunctor_preimage_eq_top_iff B S hS hV.2 W'.1.hom).mp
+      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd W'.obj.hom)) := fun W' =>
+    (schemeTheoreticImageSubfunctor_preimage_eq_top_iff B S hS hV.2 W'.obj.hom).mp
       ((isSchemeTheoreticallyDense_iff_forall_chart B S hS V).mp hdense W')
   have hoi : AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd W.1.hom)) :=
-    hV.2.property_snd W.1.hom
+      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd W.obj.hom)) :=
+    hV.2.property_snd W.obj.hom
   rw [← opensRange_snd_eq_chartOpenOfOpenSubspace B S hS V hV W]
   exact (isSchemeTheoreticallyDense_opensRange_iff_mono _).mpr
     ((forall_mono_c_iff_forall_isSchemeTheoreticallyDominant B S hS hV.2).mpr hdom W)
@@ -359,12 +359,12 @@ theorem isRetrocompactOnCharts_of_isQuasiCompact (V : Subfunctor Y)
     IsRetrocompactOnCharts B S hS V hV := by
   intro W
   have hoi : AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd W.1.hom)) :=
-    hV.2.property_snd W.1.hom
+      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd W.obj.hom)) :=
+    hV.2.property_snd W.obj.hom
   have hQC : AlgebraicGeometry.QuasiCompact
-      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd W.1.hom)) :=
-    (presheaf_quasiCompact_of_isQuasiCompact B S hS hV.2.rep hVqc).property W.1.hom _ _
-      (hV.2.rep.isPullback W.1.hom)
+      ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd W.obj.hom)) :=
+    (presheaf_quasiCompact_of_isQuasiCompact B S hS hV.2.rep hVqc).property W.obj.hom _ _
+      (hV.2.rep.isPullback W.obj.hom)
   rw [← opensRange_snd_eq_chartOpenOfOpenSubspace B S hS V hV W]
   exact isRetrocompact_opensRange_of_quasiCompact _
 

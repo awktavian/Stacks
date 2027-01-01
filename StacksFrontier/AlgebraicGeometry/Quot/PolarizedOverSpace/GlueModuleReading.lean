@@ -36,7 +36,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 canonical comparison of Stacks 04W5. -/
 theorem transitionOn_canonicalDescentDatum {I : Type v} {X : AlgebraicSpaces B S hS}
     (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
-    (L : Modules.{u, u} B S hS X.1 X.2) (hL : L.IsQuasicoherentOnSite) (i j : I)
+    (L : Modules.{u, u} B S hS X.obj X.property) (hL : L.IsQuasicoherentOnSite) (i j : I)
     {T : AlgebraicSpaces B S hS} (v : T ⟶ pair B S hS Y f i j) (vi : T ⟶ Y i) (vj : T ⟶ Y j)
     (hi : v ≫ pairFst B S hS Y f i j = vi) (hj : v ≫ pairSnd B S hS Y f i j = vj)
     (h : vi ≫ f i = vj ≫ f j) :
@@ -50,7 +50,7 @@ intertwines the pairwise isomorphisms of `D`, read on any algebraic space, with 
 comparisons of Stacks 04W5.** -/
 theorem appIso_transitionOn {I : Type v} {X : AlgebraicSpaces B S hS}
     (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) (D : DescentDatum B S hS Y f)
-    {L : Modules.{u, u} B S hS X.1 X.2} (hL : L.IsQuasicoherentOnSite)
+    {L : Modules.{u, u} B S hS X.obj X.property} (hL : L.IsQuasicoherentOnSite)
     (e : D ≅ canonicalDescentDatum B S hS Y f L hL) (i j : I)
     {T : AlgebraicSpaces B S hS} (v : T ⟶ pair B S hS Y f i j) (vi : T ⟶ Y i) (vj : T ⟶ Y j)
     (hi : v ≫ pairFst B S hS Y f i j = vi) (hj : v ≫ pairSnd B S hS Y f i j = vj)
@@ -74,9 +74,9 @@ again as `Y₀`, `s₀`, `M₀`, `τ`, `v₁`, `v₂` and `R`, with the equaliti
 the identification is made here, at variable level, by substitution. -/
 theorem appIso_transitionOn_of_heq {I : Type v} {X : AlgebraicSpaces B S hS}
     (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) (D : DescentDatum B S hS Y f)
-    {L : Modules.{u, u} B S hS X.1 X.2} (hL : L.IsQuasicoherentOnSite)
+    {L : Modules.{u, u} B S hS X.obj X.property} (hL : L.IsQuasicoherentOnSite)
     (e : D ≅ canonicalDescentDatum B S hS Y f L hL) (i : I)
-    {Y₀ : AlgebraicSpaces B S hS} {s₀ : Y₀ ⟶ X} {M₀ : Modules.{u, u} B S hS Y₀.1 Y₀.2}
+    {Y₀ : AlgebraicSpaces B S hS} {s₀ : Y₀ ⟶ X} {M₀ : Modules.{u, u} B S hS Y₀.obj Y₀.property}
     {τ : M₀ ≅ (modulePullback B S hS s₀).obj L}
     (hY : Y i = Y₀) (hs : HEq (f i) s₀) (hM : HEq (D.F i) M₀)
     (hτ : HEq (DescentDatum.appIso B S hS e i) τ)
@@ -100,9 +100,10 @@ theorem appIso_transitionOn_of_heq {I : Type v} {X : AlgebraicSpaces B S hS}
 `y`, is the reading through `y ≫ A`**, given the composition law of the isomorphisms of
 modules. -/
 theorem reading_comp {X Y₀ Yx Yx' : AlgebraicSpaces B S hS} {s₀ : Y₀ ⟶ X}
-    {L : Modules.{u, u} B S hS X.1 X.2} {M₀ : Modules.{u, u} B S hS Y₀.1 Y₀.2}
-    (τ : M₀ ≅ (modulePullback B S hS s₀).obj L) {Mx : Modules.{u, u} B S hS Yx.1 Yx.2}
-    {Mx' : Modules.{u, u} B S hS Yx'.1 Yx'.2} (A : Yx ⟶ Y₀) (sx : Yx ⟶ X) (hA : A ≫ s₀ = sx)
+    {L : Modules.{u, u} B S hS X.obj X.property} {M₀ : Modules.{u, u} B S hS Y₀.obj Y₀.property}
+    (τ : M₀ ≅ (modulePullback B S hS s₀).obj L) {Mx : Modules.{u, u} B S hS Yx.obj Yx.property}
+    {Mx' : Modules.{u, u} B S hS Yx'.obj Yx'.property} (A : Yx ⟶ Y₀) (sx : Yx ⟶
+        X) (hA : A ≫ s₀ = sx)
     (f : Mx ≅ (modulePullback B S hS A).obj M₀) (y : Yx' ⟶ Yx) (sx' : Yx' ⟶ X)
     (hy : y ≫ sx = sx') (fy : Mx' ≅ (modulePullback B S hS y).obj Mx) (A' : Yx' ⟶ Y₀)
     (hyA : y ≫ A = A') (hA' : A' ≫ s₀ = sx') (f' : Mx' ≅ (modulePullback B S hS A').obj M₀)
@@ -130,8 +131,8 @@ theorem reading_comp {X Y₀ Yx Yx' : AlgebraicSpaces B S hS} {s₀ : Y₀ ⟶ X
 /-- **The reading along `R : Q ⟶ Zd` of `κ⁻¹ ≫ ρ`**, for `κ : Md ≅ E^* M` and `ρ : Md ≅ sd^* L`,
 is `μ⁻¹ ≫ ρ_Q` as soon as `κ` and `ρ` pulled back along `R` are `μ` and `ρ_Q`. -/
 theorem readIso_reading {X Za Zd Q : AlgebraicSpaces B S hS} {sa : Za ⟶ X}
-    {L : Modules.{u, u} B S hS X.1 X.2} {M : Modules.{u, u} B S hS Za.1 Za.2}
-    {Md : Modules.{u, u} B S hS Zd.1 Zd.2} {MQ : Modules.{u, u} B S hS Q.1 Q.2}
+    {L : Modules.{u, u} B S hS X.obj X.property} {M : Modules.{u, u} B S hS Za.obj Za.property}
+    {Md : Modules.{u, u} B S hS Zd.obj Zd.property} {MQ : Modules.{u, u} B S hS Q.obj Q.property}
     (E : Zd ⟶ Za) (sd : Zd ⟶ X) (hE : E ≫ sa = sd)
     (κ : Md ≅ (modulePullback B S hS E).obj M) (ρ : Md ≅ (modulePullback B S hS sd).obj L)
     (R : Q ⟶ Zd) (q : Q ⟶ Za) (hq : R ≫ E = q) (sQ : Q ⟶ X) (hR : R ≫ sd = sQ)
@@ -158,7 +159,7 @@ theorem readIso_reading {X Za Zd Q : AlgebraicSpaces B S hS} {sa : Za ⟶ X}
 /-- **The pairwise condition of Stacks 04W3 at a pair `a, b : P ⟶ Zd` through which a pair
 `R₁, R₂ : Q ⟶ Zd` with equal readings of `Ψ` factors.** -/
 theorem compat_of_readIso_factor {Za Zd Q P : AlgebraicSpaces B S hS} {E : Zd ⟶ Za}
-    {M N : Modules.{u, u} B S hS Za.1 Za.2}
+    {M N : Modules.{u, u} B S hS Za.obj Za.property}
     (Ψ : (modulePullback B S hS E).obj M ≅ (modulePullback B S hS E).obj N) (R₁ R₂ : Q ⟶ Zd)
     (q : Q ⟶ Za) (hq₁ : R₁ ≫ E = q) (hq₂ : R₂ ≫ E = q)
     (H : readIso R₁ hq₁ hq₁ Ψ = readIso R₂ hq₂ hq₂ Ψ)
@@ -353,7 +354,7 @@ theorem gluePsi_compat (P : AlgebraicSpaces B integerBase (hZ B))
 `Z₀ ⟶ X`. -/
 theorem isEtaleCovering_glueCover :
     Space.IsEtaleCovering B integerBase (hZ B)
-      (fun _ : Unit => (chart G (prodPoint a (atlasPoint T))).1)
+      (fun _ : Unit => (chart G (prodPoint a (atlasPoint T))).obj)
       (fun _ => (glueCover G a).hom) :=
   isEtaleCovering_fst_of_isPullback (isPullback_famMap_prodPoint (glueFamilies G) a (atlasPoint T))
     (isAlgebraicSpace_yoneda B integerBase (hZ B) _)

@@ -56,18 +56,18 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 private noncomputable def stalkSystem
-    (F : LAdicSheaf B X ℓ) (x : GeometricPoint X.1) :
+    (F : LAdicSheaf B X ℓ) (x : GeometricPoint X.obj) :
     Stacks.AdicCompletion.InverseLimit.InverseSystem
       (Ideal.span ({(ℓ : PadicInt ℓ)} : Set (PadicInt ℓ))) := by
   classical
@@ -124,7 +124,7 @@ private noncomputable def stalkSystem
       rfl
 
 private noncomputable def stalkSystemLimitEquiv
-    (F : LAdicSheaf B X ℓ) (x : GeometricPoint X.1) :
+    (F : LAdicSheaf B X ℓ) (x : GeometricPoint X.obj) :
     LAdicSheaf.stalk B X ℓ F x ≃ₗ[PadicInt ℓ]
       (stalkSystem B X ℓ F x).limit := by
   classical
@@ -137,31 +137,31 @@ private noncomputable def stalkSystemLimitEquiv
     { toFun := fun a =>
         ⟨(fun n => match n with
             | 0 => 0
-            | n + 1 => a.1 n), by
+            | n + 1 => a.val n), by
           intro n
           cases n with
           | zero => exact Subsingleton.elim _ _
           | succ n =>
             change LAdicSheaf.stalkTransition B X ℓ F x n
-                (a.1 (n + 1)) = a.1 n
-            exact a.2 n⟩
+                (a.val (n + 1)) = a.val n
+            exact a.property n⟩
       map_add' := by
         intro a b; ext n
         cases n <;> first | exact Subsingleton.elim _ _ | rfl
       map_smul' := by
         intro c a; ext n
         cases n <;> first | exact Subsingleton.elim _ _ | rfl }
-  refine LinearEquiv.ofBijective f ⟨fun a b hab => ?_, fun a => ⟨⟨fun n => a.1 (n + 1),
-    fun n => a.2 (n + 1)⟩, ?_⟩⟩
+  refine LinearEquiv.ofBijective f ⟨fun a b hab => ?_, fun a => ⟨⟨fun n => a.val (n + 1),
+    fun n => a.property (n + 1)⟩, ?_⟩⟩
   · ext n
-    exact congrArg (fun z : S.limit => z.1 (n + 1)) hab
+    exact congrArg (fun z : S.limit => z.val (n + 1)) hab
   · ext n
     cases n <;> first | exact Subsingleton.elim _ _ | rfl
 
 /-- The stalk of an ℓ-adic sheaf is finite over the ℓ-adic integers. -/
 @[stacks 03UQ "finite_limit_stalk"]
 public instance LAdicSheaf.finite_stalk
-    (F : LAdicSheaf B X ℓ) (x : GeometricPoint X.1) :
+    (F : LAdicSheaf B X ℓ) (x : GeometricPoint X.obj) :
     Module.Finite (PadicInt ℓ)
       (LAdicSheaf.stalk B X ℓ F x) := by
   classical
@@ -187,7 +187,7 @@ public instance LAdicSheaf.finite_stalk
 /-- A stalk of an ℓ-adic sheaf is a sum of free and prime-power cyclic modules. -/
 @[stacks 03UQ "stalk_structure"]
 public theorem LAdicSheaf.stalk_equiv_free_prod_torsion
-    (F : LAdicSheaf B X ℓ) (x : GeometricPoint X.1) :
+    (F : LAdicSheaf B X ℓ) (x : GeometricPoint X.obj) :
     ∃ (r t : ℕ) (e : Fin t → ℕ),
       (∀ i, 1 ≤ e i) ∧
       Nonempty (LAdicSheaf.stalk B X ℓ F x ≃ₗ[PadicInt ℓ]
@@ -213,8 +213,8 @@ public theorem LAdicSheaf.stalk_equiv_free_prod_torsion
   let cyc : ι → Type := fun i => R ⧸ R ∙ (ℓ : R) ^ e i
   let good : Type := {i : ι // 0 < e i}
   let _ : Fintype good := Fintype.ofFinite good
-  let piRestrict : ((i : ι) → cyc i) ≃ₗ[R] ((i : good) → cyc i.1) :=
-    { toFun := fun f i => f i.1
+  let piRestrict : ((i : ι) → cyc i) ≃ₗ[R] ((i : good) → cyc i.val) :=
+    { toFun := fun f i => f i.val
       invFun := fun f i => if hi : 0 < e i then f ⟨i, hi⟩ else 0
       left_inv := by
         intro f
@@ -224,18 +224,18 @@ public theorem LAdicSheaf.stalk_equiv_free_prod_torsion
         · have : Subsingleton (cyc i) :=
             Submodule.Quotient.subsingleton_iff.2 (by simp [Nat.eq_zero_of_not_pos hi])
           exact Subsingleton.elim _ _
-      right_inv := fun f => funext fun i => dif_pos i.2
+      right_inv := fun f => funext fun i => dite_eq_left i.property
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   let eFin : Fin (Fintype.card good) ≃ good := (Fintype.equivFin good).symm
   let hDS : DirectSum ι (fun i => R ⧸ R ∙ p i ^ e i) ≃ₗ[R]
       DirectSum (Fin (Fintype.card good))
-        (fun i => R ⧸ R ∙ (ℓ : R) ^ e (eFin i).1) :=
+        (fun i => R ⧸ R ∙ (ℓ : R) ^ e (eFin i).val) :=
     (DirectSum.linearEquivFunOnFintype R ι (fun i => R ⧸ R ∙ p i ^ e i)).trans
       ((LinearEquiv.piCongrRight (R := R) hquot).trans (piRestrict.trans
-        ((DirectSum.linearEquivFunOnFintype R good (fun i => cyc i.1)).symm.trans
+        ((DirectSum.linearEquivFunOnFintype R good (fun i => cyc i.val)).symm.trans
           (DirectSum.lequivCongrLeft R eFin.symm))))
-  exact ⟨r, Fintype.card good, (fun i => e (eFin i).1), (fun i => (eFin i).2),
+  exact ⟨r, Fintype.card good, (fun i => e (eFin i).val), (fun i => (eFin i).property),
     ⟨hM.trans (LinearEquiv.prodCongr (LinearEquiv.refl _ _) hDS)⟩⟩
 
 end Stacks.EtaleCohomology

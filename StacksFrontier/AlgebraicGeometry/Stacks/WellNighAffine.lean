@@ -90,17 +90,17 @@ algebraic spaces over `S`. -/
 abbrev IsFinite (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∃ _hf : Stack.IsRepresentableByAlgebraicSpaces B S hS f.hom.hom,
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
       (_hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
           (CatFiberedInGroupoids.homFunctor f.hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsFinite B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 /-- **Stacks 03YK at Stacks 03XP, part (3).** A 1-morphism of algebraic stacks over `S` *is of
 finite presentation* when it is representable by algebraic spaces and every algebraic space
@@ -114,17 +114,17 @@ both are kept. -/
 abbrev IsRelativelyFinitePresentation (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∃ _hf : Stack.IsRepresentableByAlgebraicSpaces B S hS f.hom.hom,
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
       (_hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
           (CatFiberedInGroupoids.homFunctor f.hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsFinitePresentation B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 end AlgebraicStacks
 

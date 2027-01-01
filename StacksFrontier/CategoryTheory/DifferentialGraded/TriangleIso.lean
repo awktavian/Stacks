@@ -128,17 +128,17 @@ theorem connecting_comp_zero_in_K {x y z : A.Obj}
   apply Quotient.sound
   refine ⟨-S.toShift 1 y x (-1) (-E.π), ?_⟩
   change A.comp (by omega : (0 : ℤ) + 0 = 0)
-      (S.toShift 1 z x 0 (connectingHom E)) E.b.1 - 0 =
+      (S.toShift 1 z x 0 (connectingHom E)) E.b.val - 0 =
     A.d' (by omega : (-1 : ℤ) + 1 = 0) (-S.toShift 1 y x (-1) (-E.π))
   simp only [sub_zero]
   calc
     A.comp (by omega : (0 : ℤ) + 0 = 0)
-        (S.toShift 1 z x 0 (connectingHom E)) E.b.1 =
+        (S.toShift 1 z x 0 (connectingHom E)) E.b.val =
       S.toShift 1 y x 0
-        (A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) E.b.1) := by
+        (A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) E.b.val) := by
       simpa using
         (S.toShift_comp_right (n := 1) (x := y) (y := z) (z := x)
-          (m := 0) (l := 0) (g := connectingHom E) (f := E.b.1)).symm
+          (m := 0) (l := 0) (g := connectingHom E) (f := E.b.val)).symm
     _ = S.toShift 1 y x 0 (A.d (-E.π)) := by rw [connectingHom_comp]
     _ = _ := S.toShift_d_eq_d'_neg _
 
@@ -156,15 +156,15 @@ theorem comp_connecting_zero_in_K {x y z : A.Obj}
   apply Quotient.sound
   refine ⟨-S.toShift 1 z y (-1) E.s, ?_⟩
   change A.comp (by omega : (0 : ℤ) + 0 = 0)
-      ((S.shiftFunctor 1).map E.a.1) ((S.toShift 1 z x 0) (connectingHom E)) - 0 =
+      ((S.shiftFunctor 1).map E.a.val) ((S.toShift 1 z x 0) (connectingHom E)) - 0 =
     A.d' (by omega : (-1 : ℤ) + 1 = 0) (-S.toShift 1 z y (-1) E.s)
   simp only [sub_zero]
   calc
     A.comp (by omega : (0 : ℤ) + 0 = 0)
-        ((S.shiftFunctor 1).map E.a.1) ((S.toShift 1 z x 0) (connectingHom E)) =
+        ((S.shiftFunctor 1).map E.a.val) ((S.toShift 1 z x 0) (connectingHom E)) =
       S.toShift 1 z y 0
-        (A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.1 (connectingHom E)) := by
-      simpa using (S.toShift_comp_left 1 (m := 0) (l := 0) E.a.1 (connectingHom E)).symm
+        (A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.val (connectingHom E)) := by
+      simpa using (S.toShift_comp_left 1 (m := 0) (l := 0) E.a.val (connectingHom E)).symm
     _ = S.toShift 1 z y 0 (A.d E.s) := by rw [comp_connectingHom]
     _ = _ := S.toShift_d_eq_d'_neg E.s
 
@@ -179,51 +179,51 @@ theorem shifted_connecting_comp_zero_in_K {x y z : A.Obj}
   set F := S.shiftFunctor (-1) with hF
   set G := S.shiftFunctor 1 with hG
   obtain ⟨t, ht⟩ := Quotient.exact (S.comp_connecting_zero_in_K E)
-  change A.comp (by omega : (0 : ℤ) + 0 = 0) (G.map E.a.1)
-      ((S.connectingCocycle E).1) - 0 =
+  change A.comp (by omega : (0 : ℤ) + 0 = 0) (G.map E.a.val)
+      ((S.connectingCocycle E).val) - 0 =
     A.d' (by omega : (-1 : ℤ) + 1 = 0) t at ht
   rw [sub_zero] at ht
   change Quotient.mk (A.homotopySetoid (F.obj z) y)
       (A.compCocycle E.a (S.shiftedConnecting E)) = _
   apply Quotient.sound
-  refine ⟨A.comp (by omega : (0 : ℤ) + (-1) = -1) (S.unshiftIso y).hom.1 (F.map t), ?_⟩
-  change A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.1 (S.shiftedConnecting E).1 - 0 =
+  refine ⟨A.comp (by omega : (0 : ℤ) + (-1) = -1) (S.unshiftIso y).hom.val (F.map t), ?_⟩
+  change A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.val (S.shiftedConnecting E).val - 0 =
     A.d' (by omega : (-1 : ℤ) + 1 = 0)
-      (A.comp (by omega : (0 : ℤ) + (-1) = -1) (S.unshiftIso y).hom.1 (F.map t))
+      (A.comp (by omega : (0 : ℤ) + (-1) = -1) (S.unshiftIso y).hom.val (F.map t))
   rw [sub_zero]
   calc
-    A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.1 (S.shiftedConnecting E).1 =
+    A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.val (S.shiftedConnecting E).val =
         A.comp (by omega : (0 : ℤ) + 0 = 0)
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.1 (S.unshiftIso x).hom.1)
-          (F.map (S.connectingCocycle E).1) :=
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.val (S.unshiftIso x).hom.val)
+          (F.map (S.connectingCocycle E).val) :=
       A.assoc (by omega : (0 : ℤ) + 0 = 0) (by omega : (0 : ℤ) + 0 = 0)
-        (by omega : (0 : ℤ) + 0 = 0) (by omega : (0 : ℤ) + 0 = 0) E.a.1
-        (S.unshiftIso x).hom.1 (F.map (S.connectingCocycle E).1)
+        (by omega : (0 : ℤ) + 0 = 0) (by omega : (0 : ℤ) + 0 = 0) E.a.val
+        (S.unshiftIso x).hom.val (F.map (S.connectingCocycle E).val)
     _ = A.comp (by omega : (0 : ℤ) + 0 = 0)
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.1
-            (F.map (G.map E.a.1)))
-          (F.map (S.connectingCocycle E).1) := by
-      rw [S.unshiftIso_natural E.a.1]
-    _ = A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.1
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) (F.map (G.map E.a.1))
-            (F.map (S.connectingCocycle E).1)) :=
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.val
+            (F.map (G.map E.a.val)))
+          (F.map (S.connectingCocycle E).val) := by
+      rw [S.unshiftIso_natural E.a.val]
+    _ = A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.val
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) (F.map (G.map E.a.val))
+            (F.map (S.connectingCocycle E).val)) :=
       (A.assoc (by omega : (0 : ℤ) + 0 = 0) (by omega : (0 : ℤ) + 0 = 0)
         (by omega : (0 : ℤ) + 0 = 0) (by omega : (0 : ℤ) + 0 = 0)
-        (S.unshiftIso y).hom.1 (F.map (G.map E.a.1))
-        (F.map (S.connectingCocycle E).1)).symm
-    _ = A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.1
-          (F.map (A.comp (by omega : (0 : ℤ) + 0 = 0) (G.map E.a.1)
-            (S.connectingCocycle E).1)) := by
+        (S.unshiftIso y).hom.val (F.map (G.map E.a.val))
+        (F.map (S.connectingCocycle E).val)).symm
+    _ = A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.val
+          (F.map (A.comp (by omega : (0 : ℤ) + 0 = 0) (G.map E.a.val)
+            (S.connectingCocycle E).val)) := by
       rw [F.map_comp]
-    _ = A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.1
+    _ = A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.val
           (F.map (A.d' (by omega : (-1 : ℤ) + 1 = 0) t)) := by
       rw [ht]
-    _ = A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.1
+    _ = A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso y).hom.val
           (A.d' (by omega : (-1 : ℤ) + 1 = 0) (F.map t)) := by
       rw [DGFunctor.map_d']
     _ = A.d' (by omega : (-1 : ℤ) + 1 = 0)
-          (A.comp (by omega : (0 : ℤ) + (-1) = -1) (S.unshiftIso y).hom.1 (F.map t)) :=
-      A.comp_dboundary_right (S.unshiftIso y).hom.1 (S.unshiftIso y).hom.2 (F.map t)
+          (A.comp (by omega : (0 : ℤ) + (-1) = -1) (S.unshiftIso y).hom.val (F.map t)) :=
+      A.comp_dboundary_right (S.unshiftIso y).hom.val (S.unshiftIso y).hom.property (F.map t)
 
 end ShiftAxiomBIso
 

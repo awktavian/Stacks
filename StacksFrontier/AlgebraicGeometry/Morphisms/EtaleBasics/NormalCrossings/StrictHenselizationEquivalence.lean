@@ -130,29 +130,29 @@ public theorem isNormalCrossingsDivisor_iff_isStrictNormalCrossingsAtStrictHense
     fun y => ?_⟩
   have hp : D.subschemeι y ∈ D.support :=
     (Scheme.IdealSheafData.range_subschemeι (I := D)).le ⟨y, rfl⟩
-  obtain ⟨V, hpV, hshrink⟩ : ∃ (V : X.affineOpens) (_ : D.subschemeι y ∈ V.1),
-      ChartShrink (Γ(X, V.1) : Type u) := by
+  obtain ⟨V, hpV, hshrink⟩ : ∃ (V : X.affineOpens) (_ : D.subschemeι y ∈ V.val),
+      ChartShrink (Γ(X, V.val) : Type u) := by
     cases hX with
     | inl hJ2 =>
       obtain ⟨V, hpV⟩ := exists_affineOpens_mem (D.subschemeι y)
-      have := V.2.isOpenImmersion_fromSpec
-      exact ⟨V, hpV, chartShrink_of_isJ2 hJ2 Γ(X, V.1) V.2.fromSpec⟩
+      have := V.property.isOpenImmersion_fromSpec
+      exact ⟨V, hpV, chartShrink_of_isJ2 hJ2 Γ(X, V.val) V.property.fromSpec⟩
     | inr hNag =>
       obtain ⟨V, hpV, hNagR⟩ := hNag (D.subschemeι y)
       exact ⟨V, hpV, chartShrink_of_isNagataRing hNagR⟩
-  have : IsNoetherianRing (Γ(X, V.1) : Type u) := IsLocallyNoetherian.component_noetherian V
-  have := V.2.isOpenImmersion_fromSpec
-  let algRA : Algebra (Γ(X, V.1) : Type u) (X.presheaf.stalk (D.subschemeι y)) :=
+  have : IsNoetherianRing (Γ(X, V.val) : Type u) := IsLocallyNoetherian.component_noetherian V
+  have := V.property.isOpenImmersion_fromSpec
+  let algRA : Algebra (Γ(X, V.val) : Type u) (X.presheaf.stalk (D.subschemeι y)) :=
     X.presheaf.algebra_section_stalk ⟨D.subschemeι y, hpV⟩
   have hlocA : IsLocalization.AtPrime (X.presheaf.stalk (D.subschemeι y))
-      (V.2.primeIdealOf ⟨D.subschemeι y, hpV⟩).asIdeal :=
-    V.2.isLocalization_stalk ⟨D.subschemeι y, hpV⟩
+      (V.property.primeIdealOf ⟨D.subschemeι y, hpV⟩).asIdeal :=
+    V.property.isLocalization_stalk ⟨D.subschemeι y, hpV⟩
   obtain ⟨U, g, hU, hg, ⟨u, hgu⟩, hfac⟩ :=
-    exists_etale_chart_forall_normal_factorization D hD (D.subschemeι y) hp Γ(X, V.1)
-      V.2.fromSpec (V.2.primeIdealOf ⟨D.subschemeι y, hpV⟩)
-      (V.2.fromSpec_primeIdealOf ⟨D.subschemeι y, hpV⟩)
-      (X.presheaf.germ V.1 (D.subschemeι y) hpV) rfl
-      (V.2.fromSpecStalk_eq_fromSpecStalk hpV).symm hshrink
+    exists_etale_chart_forall_normal_factorization D hD (D.subschemeι y) hp Γ(X, V.val)
+      V.property.fromSpec (V.property.primeIdealOf ⟨D.subschemeι y, hpV⟩)
+      (V.property.fromSpec_primeIdealOf ⟨D.subschemeι y, hpV⟩)
+      (X.presheaf.germ V.val (D.subschemeι y) hpV) rfl
+      (V.property.fromSpecStalk_eq_fromSpecStalk hpV).symm hshrink
   have := hg
   have := hU
   exact ⟨U, g, hU, hg, ⟨u, hgu⟩,

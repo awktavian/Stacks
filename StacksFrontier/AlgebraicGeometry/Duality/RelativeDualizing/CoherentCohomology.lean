@@ -60,10 +60,9 @@ namespace is not the same constant as the unqualified name — see the implement
 
 **No `@[stacks]` attribute is placed.** None of these is the statement of a tag.
 `isCoherent_homology_of_isDualizingComplex` is the globalisation of condition (2) of
-[Stacks, Tag 0A7B], and it discharges the "coherence" member of Tag 0AWI's five-declaration
-covering set only *conditionally*, on the hypothesis that `f^! ω_S` is a dualizing complex —
-which is [Stacks, Tag 0AU3] and is absent from this repository. An attribute on a conditional
-form would wrongly present all of Tag 0AWI as formalized.
+[Stacks, Tag 0A7B]; it supplies the coherence of `ω_X` in
+`Stacks.Duality.isDualizingModuleOf_relativeDualizingModule`, which proves [Stacks, Tag 0AWI]
+and carries that tag.
 
 ## References
 
@@ -112,14 +111,14 @@ theorem isCoherent_homology_of_isDualizingComplex {K : DerivedCategory X.Modules
     (hK : IsDualizingComplex K) (i : ℤ) :
     _root_.SheafOfModules.IsCoherent ((DerivedCategory.homologyFunctor X.Modules i).obj K) := by
   set F := (DerivedCategory.homologyFunctor X.Modules i).obj K with hF
-  have hcov : TopologicalSpace.IsOpenCover (fun V : X.affineOpens => V.1) :=
+  have hcov : TopologicalSpace.IsOpenCover (fun V : X.affineOpens => V.val) :=
     iSup_affineOpens_eq_top X
-  have hfin : ∀ V : X.affineOpens, IsFiniteTildeOn F V.1 V.2 := fun V =>
-    isFiniteTildeOn_homology_of_hasDualizingModelOn (hK V.1 V.2) i
+  have hfin : ∀ V : X.affineOpens, IsFiniteTildeOn F V.val V.property := fun V =>
+    isFiniteTildeOn_homology_of_hasDualizingModelOn (hK V.val V.property) i
   have _ : F.IsQuasicoherent :=
-    isQuasicoherent_of_cover_isFiniteTildeOn F _ hcov (fun V => V.2) hfin
+    isQuasicoherent_of_cover_isFiniteTildeOn F _ hcov (fun V => V.property) hfin
   have _ : F.IsFiniteType :=
-    isFiniteType_of_cover_isFiniteTildeOn F _ hcov (fun V => V.2) hfin
+    isFiniteType_of_cover_isFiniteTildeOn F _ hcov (fun V => V.property) hfin
   exact isCoherent_of_isQuasicoherent_of_isFiniteType F
 
 /-- `Stacks.Duality.isCoherent_homology_of_isDualizingComplex` for the second coherence predicate

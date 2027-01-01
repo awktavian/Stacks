@@ -135,7 +135,7 @@ public theorem isLocallySurjective_structureSheafProjection :
   rw [Opens.mem_grothendieckTopology]
   intro x hx
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   exact ⟨V, homOfLE hVU, I.subschemeι_app_surjective ⟨V, hV⟩ _, hxV⟩
 
 /-- **The structure sheaf of a closed subscheme is a quotient of `𝒪_X`.** -/

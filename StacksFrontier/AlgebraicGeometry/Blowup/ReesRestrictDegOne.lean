@@ -35,14 +35,14 @@ variable {S : Scheme.{u}} (ℐ : S.IdealSheafData)
 
 /-- The restriction of a section of `ℐ(V)` to a smaller affine open is a section of `ℐ(U)`. -/
 theorem sheafRestrict_mem_ideal {U V : S.affineOpens} (h : U ≤ V) (a : ℐ.ideal V) :
-    (sheafRestrict h).hom (a : Γ(S, V.1)) ∈ ℐ.ideal U := by
+    (sheafRestrict h).hom (a : Γ(S, V.val)) ∈ ℐ.ideal U := by
   rw [← ℐ.map_ideal h]
-  exact Ideal.mem_map_of_mem _ a.2
+  exact Ideal.mem_map_of_mem _ a.property
 
 /-- The restriction homomorphism of Rees algebras carries the degree-one element of a section to
 the degree-one element of its restriction. -/
 theorem reesRestrict_reesDegOne {U V : S.affineOpens} (h : U ≤ V) (a : ℐ.ideal V) :
-    reesRestrict ℐ h (reesDegOne (ℐ.ideal V) a.2)
+    reesRestrict ℐ h (reesDegOne (ℐ.ideal V) a.property)
       = reesDegOne (ℐ.ideal U) (sheafRestrict_mem_ideal ℐ h a) :=
   Subtype.ext (by rw [coe_reesRestrict, coe_reesDegOne, coe_reesDegOne, map_monomial])
 

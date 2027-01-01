@@ -70,7 +70,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Finite local freeness on the site is invariant under isomorphism of modules. -/
 private theorem isFiniteLocallyFreeOnSite_iff_of_iso {B : BigFppfSite.{u}} {S : Scheme.{u}}
-    {hS : B.Contains S} {X : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS X.1 X.2}
+    {hS : B.Contains S} {X : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS X.obj X.property}
     (e : M ≅ N) :
     SheafOfModules.IsFiniteLocallyFreeOnSite M ↔ SheafOfModules.IsFiniteLocallyFreeOnSite N :=
   ⟨SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso e,
@@ -82,7 +82,7 @@ freeness read along such a morphism, transported across Equation 03LW from étal
 the inverse image of modules of Stacks 03LU. -/
 public theorem isFiniteLocallyFreeOnSite_modulePullback_iff {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (hsurj : IsSurjective B S hS f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     SheafOfModules.IsFiniteLocallyFreeOnSite M ↔
       SheafOfModules.IsFiniteLocallyFreeOnSite ((modulePullback B S hS f).obj M) :=
   (isFiniteLocallyFreeOnSite_etaleModulePullback_iff B S hS f hf hsurj M).trans
@@ -119,38 +119,38 @@ The projection of the inverse image is a base change of `g`, hence étale and su
 points, and Stacks 060D (3) identifies the inverse image of `𝒞_{Z/X'}` along it with the
 conormal module of the inverse image. -/
 public theorem isFiniteLocallyFreeOnSite_conormalModule_preimage_iff
-    {X' V' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.1)
+    {X' V' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.obj)
     (g : V' ⟶ X') (hg : IsEtale B S hS g.hom) (hgsurj : IsSurjective B S hS g.hom) :
     SheafOfModules.IsFiniteLocallyFreeOnSite (conormalModule B S hS X' Z) ↔
       SheafOfModules.IsFiniteLocallyFreeOnSite (conormalModule B S hS V'
-        ⟨Z.1.preimage g.hom,
-          isClosedSubspace_preimage B S hS g.hom Z.1 X'.2 V'.2 Z.2⟩) := by
-  have hW : IsClosedSubspace B S hS (Z.1.preimage g.hom) :=
-    isClosedSubspace_preimage B S hS g.hom Z.1 X'.2 V'.2 Z.2
-  have hsq : IsPullback (Z.1.fromPreimage g.hom) (Z.1.preimage g.hom).ι Z.1.ι g.hom :=
-    Subfunctor.isPullback_preimage g.hom Z.1
+        ⟨Z.val.preimage g.hom,
+          isClosedSubspace_preimage B S hS g.hom Z.val X'.property V'.property Z.property⟩) := by
+  have hW : IsClosedSubspace B S hS (Z.val.preimage g.hom) :=
+    isClosedSubspace_preimage B S hS g.hom Z.val X'.property V'.property Z.property
+  have hsq : IsPullback (Z.val.fromPreimage g.hom) (Z.val.preimage g.hom).ι Z.val.ι g.hom :=
+    Subfunctor.isPullback_preimage g.hom Z.val
   have hsqS : IsPullback
-      (ObjectProperty.homMk (Z.1.fromPreimage g.hom) :
-        (⟨(Z.1.preimage g.hom).toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-      (ObjectProperty.homMk (Z.1.preimage g.hom).ι)
-      (ObjectProperty.homMk Z.1.ι) g :=
+      (ObjectProperty.homMk (Z.val.fromPreimage g.hom) :
+        (⟨(Z.val.preimage g.hom).toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+      (ObjectProperty.homMk (Z.val.preimage g.hom).ι)
+      (ObjectProperty.homMk Z.val.ι) g :=
     IsPullback.of_map_of_faithful (ObjectProperty.ι (IsAlgebraicSpace B S hS)) hsq
   have hc : IsEtale B S hS
-      (ObjectProperty.homMk (Z.1.fromPreimage g.hom) :
-        (⟨(Z.1.preimage g.hom).toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).hom :=
+      (ObjectProperty.homMk (Z.val.fromPreimage g.hom) :
+        (⟨(Z.val.preimage g.hom).toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).hom :=
     isEtale_of_isPullback B S hS _ _ g _ hsqS.flip hg
   have hcsurj : IsSurjective B S hS
-      (ObjectProperty.homMk (Z.1.fromPreimage g.hom) :
-        (⟨(Z.1.preimage g.hom).toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).hom :=
+      (ObjectProperty.homMk (Z.val.fromPreimage g.hom) :
+        (⟨(Z.val.preimage g.hom).toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).hom :=
     isSurjective_of_isPullback B S hS hsqS.flip hgsurj
   refine (isFiniteLocallyFreeOnSite_modulePullback_iff B S hS _ hc hcsurj
     (conormalModule B S hS X' Z)).trans ?_
   exact isFiniteLocallyFreeOnSite_iff_of_iso
-    (conormalModuleEtaleLocalizationIso B S hS Z g hg (Z.1.preimage g.hom) hW
-      (Z.1.fromPreimage g.hom) hsq)
+    (conormalModuleEtaleLocalizationIso B S hS Z g hg (Z.val.preimage g.hom) hW
+      (Z.val.fromPreimage g.hom) hsq)
 
 end AlgebraicGeometry.Space
 

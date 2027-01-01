@@ -286,7 +286,7 @@ theorem isOpen_setOf_invertible_localizedModule {B M : Type u} [CommRing B] [Add
       (LocalizedModule q.asIdeal.primeCompl M)} := by
   have hset : {q : PrimeSpectrum B | Module.Invertible (Localization.AtPrime q.asIdeal)
       (LocalizedModule q.asIdeal.primeCompl M)} =
-      Subtype.val '' {x : Module.freeLocus B M | Module.rankAtStalk M x.1 = 1} := by
+      Subtype.val '' {x : Module.freeLocus B M | Module.rankAtStalk M x.val = 1} := by
     ext q
     constructor
     · intro h
@@ -302,7 +302,7 @@ theorem isOpen_setOf_invertible_localizedModule {B M : Type u} [CommRing B] [Add
       exact Module.Invertible.congr (LinearEquiv.ofFinrankEq _ _
         (by rw [Module.finrank_self]; exact hr.symm))
   rw [hset]
-  exact Module.isOpen_freeLocus.isOpenMap_subtype_val _
+  exact Module.isOpen_freeLocus.isOpenMap_subtypeVal _
     (Module.isLocallyConstant_rankAtStalk_freeLocus.isOpen_fiber 1)
 
 /-- **The Gorenstein locus of a flat quasi-finite algebra is open.** Let `A → B` be a flat

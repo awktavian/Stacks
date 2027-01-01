@@ -19,6 +19,12 @@ homomorphisms `q^*E_i ⟶ N` killing the `q^*κ_{i, r}` descends uniquely to `q^
   uniquely to the pullback of `F`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -31,42 +37,42 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 
 section ModuleLevel
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-variable {I : Type u} [SmallCategory I] [IsFiltered I] (E : I ⥤ Modules.{u, u} B S hS X.1 X.2)
-  {F : Modules.{u, u} B S hS X.1 X.2} (π : E ⟶ (Functor.const I).obj F)
-  (hπ : ∀ {N : Modules.{u, u} B S hS X.1 X.2} (g : F ⟶ N), (∀ i, π.app i ≫ g = 0) → g = 0)
-  {R : I → Type u} (P : ∀ i, R i → Modules.{u, u} B S hS X.1 X.2) (κ : ∀ i r, P i r ⟶ E.obj i)
+variable {I : Type u} [SmallCategory I] [IsFiltered I] (E : I ⥤ Modules.{u, u} B S hS X.obj
+    X.property)
+  {F : Modules.{u, u} B S hS X.obj X.property} (π : E ⟶ (Functor.const I).obj F)
+  (hπ : ∀ {N : Modules.{u, u} B S hS X.obj X.property} (g : F ⟶ N), (∀ i, π.app i ≫ g = 0) → g = 0)
+  {R : I → Type u} (P : ∀ i, R i → Modules.{u, u} B S hS X.obj X.property) (κ : ∀ i r,
+      P i r ⟶ E.obj i)
   (hκπ : ∀ i r, κ i r ≫ π.app i = 0)
-  (hκ : ∀ i {N : Modules.{u, u} B S hS X.1 X.2} (g : kernel (π.app i) ⟶ N),
+  (hκ : ∀ i {N : Modules.{u, u} B S hS X.obj X.property} (g : kernel (π.app i) ⟶ N),
     (∀ r, kernel.lift (π.app i) (κ i r) (hκπ i r) ≫ g = 0) → g = 0)
 
 include hπ hκ in
 /-- A compatible family of homomorphisms out of the pullbacks of the `E_i`, killing the pullbacks
 of the relations, descends uniquely to the pullback of `F`. -/
 theorem existsUnique_modulePullback_desc_of_relations {W : AlgebraicSpaces B S hS} (q : W ⟶ X)
-    (N : Modules.{u, u} B S hS W.1 W.2)
+    (N : Modules.{u, u} B S hS W.obj W.property)
     (ψ : ∀ i, (modulePullback B S hS q).obj (E.obj i) ⟶ N)
     (hcompat : ∀ {i j : I} (f : i ⟶ j), (modulePullback B S hS q).map (E.map f) ≫ ψ j = ψ i)
     (hkill : ∀ i r, (modulePullback B S hS q).map (κ i r) ≫ ψ i = 0) :
     ∃! φ : (modulePullback B S hS q).obj F ⟶ N,
       ∀ i, (modulePullback B S hS q).map (π.app i) ≫ φ = ψ i := by
-  let := isGrothendieckAbelian_modules B S hS X.1 X.2
+  let := isGrothendieckAbelian_modules B S hS X.obj X.property
   have : IsConnected I := IsFiltered.isConnected I
   let adj := modulePullbackAdjunction B S hS q
   let ψ' : E ⟶ (Functor.const I).obj ((modulePushforward B S hS q).obj N) :=
     { app := fun i => adj.homEquiv _ _ (ψ i)
       naturality := fun i j f => by
-        show E.map f ≫ adj.homEquiv _ _ (ψ j) = adj.homEquiv _ _ (ψ i) ≫ 𝟙 _
+        change E.map f ≫ adj.homEquiv _ _ (ψ j) = adj.homEquiv _ _ (ψ i) ≫ 𝟙 _
         rw [Category.comp_id, ← adj.homEquiv_naturality_left, hcompat] }
   have : (modulePullback B S hS q).IsLeftAdjoint := ⟨_, ⟨adj⟩⟩
-  have hzero : ∀ {A : Modules.{u, u} B S hS X.1 X.2},
+  have hzero : ∀ {A : Modules.{u, u} B S hS X.obj X.property},
       adj.homEquiv A _ (0 : (modulePullback B S hS q).obj A ⟶ N) = 0 := by
     intro A
     have h := adj.homEquiv_naturality_left (0 : A ⟶ A) (0 : (modulePullback B S hS q).obj A ⟶ N)
     rwa [zero_comp, Functor.map_zero, zero_comp] at h
   have hψ' : ∀ i r, κ i r ≫ ψ'.app i = 0 := fun i r => by
-    show κ i r ≫ adj.homEquiv _ _ (ψ i) = 0
+    change κ i r ≫ adj.homEquiv _ _ (ψ i) = 0
     rw [← adj.homEquiv_naturality_left, hkill, hzero]
   obtain ⟨φ', hφ', huniq⟩ :=
     Abelian.existsUnique_desc_of_relations E π hπ P κ hκπ hκ ψ' hψ'

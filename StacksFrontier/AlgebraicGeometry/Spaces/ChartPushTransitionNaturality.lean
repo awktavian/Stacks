@@ -54,7 +54,8 @@ direct-image spellings of the chart restriction** — the remaining leg of
 `AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush` is
 `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule` followed by the
 `CategoryTheory.eqToIso` of the equality of the two spellings of the chart restriction, and the
-implementation notes of `StacksFrontier/AlgebraicGeometry/Spaces/ChartAlphaBaseCase.lean` record that
+implementation notes of `StacksFrontier/AlgebraicGeometry/Spaces/ChartAlphaBaseCase.lean` record
+that
 a composite with that isomorphism as its *second* factor cannot have its `val` field projected
 inside the heartbeat budget.  Here too the transport of the fourfold-versus-single pushforward
 across that equality, read on morphisms, times out in every spelling considered, including
@@ -184,7 +185,7 @@ This is `AlgebraicGeometry.Space.chartPushEquiv_chartPushι_apply` for an arbitr
 place of the inclusion `ℐᵏ𝒢 ⟶ 𝒢`. -/
 theorem chartPushEquiv_pushforward_map_apply
     (M N : SheafOfModules.{u} (structureRingSheaf B S hS X)) (f : M ⟶ N)
-    (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
+    (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens)
     (y : (chartPush B S hS X M A).val.obj (op V)) :
     chartPushEquiv B S hS X N A V
         ((((SheafOfModules.pushforward.{u} (chartComparisonRingMap B S hS X A)).map f).val.app
@@ -195,7 +196,7 @@ theorem chartPushEquiv_pushforward_map_apply
 /-- **The naturality of the chart transport isomorphism, read on a section.**  This is
 `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule_naturality` — an equality of morphisms
 of sheaves — evaluated at a Zariski open of the chart's scheme and a section there. -/
-theorem chartSchemeModuleIsoRestrictModule_naturality_val_app_apply (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleIsoRestrictModule_naturality_val_app_apply (A : SmallEtale B S hS X.obj)
     {M' L' : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (u : M' ⟶ L')
     (V : (chartScheme A).Opens)
@@ -211,7 +212,7 @@ theorem chartSchemeModuleIsoRestrictModule_naturality_val_app_apply (A : SmallEt
     ((congrArg
         (fun m : chartSchemeModule B S hS X M'.obj M'.property A ⟶
             (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
-                (chartScheme A) ((SmallEtale.toOver B S hS X.1).obj A).left.property).obj
+                (chartScheme A) ((SmallEtale.toOver B S hS X.obj).obj A).left.property).obj
               (chartSchemeEtaleModule B S hS X L'.obj L'.property A) =>
           (m.val.app (op V)).hom x)
         (chartSchemeModuleIsoRestrictModule_naturality B S hS X A u)).trans
@@ -228,7 +229,7 @@ identification.**  The two halves are the naturality of
 sections identification, `AlgebraicGeometry.Space.chartSectionsLinearEquiv_naturality_apply`;
 `AlgebraicGeometry.Space.chartPushEquiv_chartSchemeModuleIsoChartPush_apply` passes between the
 two sections identifications. -/
-theorem chartPushEquiv_chartSchemeModuleIsoChartPush_naturality_apply (A : SmallEtale B S hS X.1)
+theorem chartPushEquiv_chartSchemeModuleIsoChartPush_naturality_apply (A : SmallEtale B S hS X.obj)
     {M' L' : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (u : M' ⟶ L')
     (V : (chartScheme A).Opens)
@@ -259,7 +260,7 @@ theorem chartPushEquiv_chartSchemeModuleIsoChartPush_naturality_apply (A : Small
 
 /-- **The naturality of the comparison with the direct-image spelling, on a section.**  The
 sections identification of the direct-image spelling is injective, so it cancels. -/
-theorem chartSchemeModuleIsoChartPush_naturality_val_app_apply (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleIsoChartPush_naturality_val_app_apply (A : SmallEtale B S hS X.obj)
     {M' L' : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (u : M' ⟶ L')
     (V : (chartScheme A).Opens)
@@ -286,7 +287,7 @@ This is what the tree did not have: `AlgebraicGeometry.Space.chartSchemeModuleIs
 the second cannot be matched against a decomposition at the chart.  It is therefore proved on
 sections, where the transport is the chart sections identification and its naturality is
 available. -/
-theorem chartSchemeModuleIsoChartPush_naturality (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleIsoChartPush_naturality (A : SmallEtale B S hS X.obj)
     {M' L' : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (u : M' ⟶ L') :
     (chartSchemeModuleFunctor B S hS X A).map u ≫
@@ -303,9 +304,9 @@ theorem chartSchemeModuleIsoChartPush_naturality (A : SmallEtale B S hS X.1)
 
 section KIncrease
 
-variable (I : IdealSheaves B S hS X.1 X.2)
+variable (I : IdealSheaves B S hS X.obj X.property)
     (hIc : IsCartesianOnAffineCharts I.toSheafOfModules)
-    (G F : Modules.{u, u} B S hS X.1 X.2)
+    (G F : Modules.{u, u} B S hS X.obj X.property)
 
 /-- Factoring at `n` and lowering the exponent on the chart's scheme, read after the comparison
 with the direct-image spelling.  This is
@@ -313,7 +314,7 @@ with the direct-image spelling.  This is
 theorem chartSchemeModuleIsoChartPush_hom_comp_chartPushFactor_comp_idealPowSmulMap
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
     (hGq : G.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) {k n : ℕ} (h : k ≤ n)
+    (A : SmallEtale B S hS X.obj) {k n : ℕ} (h : k ≤ n)
     (hqn : (idealPowModule I n G).IsQuasicoherentOnSite) :
     (chartSchemeModuleIsoChartPush B S hS X (idealPowModule I n G) hqn A).hom ≫
         chartPushFactor B S hS X I hIc G hIq hGq A n ≫
@@ -332,7 +333,7 @@ with the factorization at `k`. -/
 theorem chartSchemeModuleIsoChartPush_hom_comp_chartPushHomOfLE_comp_chartPushFactor
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
     (hGq : G.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) {k n : ℕ} (h : k ≤ n)
+    (A : SmallEtale B S hS X.obj) {k n : ℕ} (h : k ≤ n)
     (hqn : (idealPowModule I n G).IsQuasicoherentOnSite)
     (hqk : (idealPowModule I k G).IsQuasicoherentOnSite) :
     (chartSchemeModuleIsoChartPush B S hS X (idealPowModule I n G) hqn A).hom ≫
@@ -374,7 +375,7 @@ system*; the degreewise identification is
 theorem chartSchemeModuleIsoChartPush_hom_comp_chartPushFactor_transition
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
     (hGq : G.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) {k n : ℕ} (h : k ≤ n)
+    (A : SmallEtale B S hS X.obj) {k n : ℕ} (h : k ≤ n)
     (hqn : (idealPowModule I n G).IsQuasicoherentOnSite)
     (hqk : (idealPowModule I k G).IsQuasicoherentOnSite) :
     (chartSchemeModuleIsoChartPush B S hS X (idealPowModule I n G) hqn A).hom ≫
@@ -401,7 +402,7 @@ theorem chartSchemeModuleIsoChartPush_hom_comp_chartPushFactor_transition
 /-- The transition intertwining, postcomposed with an arbitrary morphism. -/
 theorem chartPushFactor_transition_comp_right (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
     (hGq : G.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) {k n : ℕ} (h : k ≤ n)
+    (A : SmallEtale B S hS X.obj) {k n : ℕ} (h : k ≤ n)
     (hqn : (idealPowModule I n G).IsQuasicoherentOnSite)
     (hqk : (idealPowModule I k G).IsQuasicoherentOnSite)
     (t : Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
@@ -431,7 +432,7 @@ theorem chartPushFactor_transition_comp_right (hIq : I.toSheafOfModules.IsQuasic
 theorem chartSchemeModuleIsoChartPush_hom_comp_chartPushFactor_transition_comp
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
     (hGq : G.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) {k n : ℕ} (h : k ≤ n)
+    (A : SmallEtale B S hS X.obj) {k n : ℕ} (h : k ≤ n)
     (hqn : (idealPowModule I n G).IsQuasicoherentOnSite)
     (hqk : (idealPowModule I k G).IsQuasicoherentOnSite)
     (t : Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
@@ -460,9 +461,9 @@ theorem chartSchemeModuleIsoChartPush_hom_comp_chartPushFactor_transition_comp
 from.**  `AlgebraicGeometry.Space.chartAlpha` is the inverse Hom-set transport of that composite,
 so this is `CategoryTheory.Equiv.apply_symm_apply`. -/
 theorem chartSchemeModuleHomEquiv_chartAlpha (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZ X.1)
+    (hN : IsNoetherian B S hS hZ X.obj)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
-    (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
+    (hG : IsCoherent B S hS X.obj X.property G) (A : SmallEtale B S hS X.obj) (k : ℕ)
     (φ : Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
         (idealSheafDataOfChart B S hS X I hIc A) k (chartPush B S hS X G A) ⟶
       chartPush B S hS X F A) :
@@ -487,9 +488,9 @@ in the colimit does not hold at the degree a given `k` names; what this says is 
 systems are identified *as direct systems*, so that an agreement obtained at a higher degree on
 the chart's scheme can be read back on the slice at the chart. -/
 theorem chartAlpha_idealPowSmulMap_comp (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZ X.1)
+    (hN : IsNoetherian B S hS hZ X.obj)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
-    (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) {k n : ℕ} (h : k ≤ n)
+    (hG : IsCoherent B S hS X.obj X.property G) (A : SmallEtale B S hS X.obj) {k n : ℕ} (h : k ≤ n)
     (φ : Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
         (idealSheafDataOfChart B S hS X I hIc A) k (chartPush B S hS X G A) ⟶
       chartPush B S hS X F A) :

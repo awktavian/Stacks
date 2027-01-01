@@ -130,6 +130,8 @@ two diagram chases.
 * [Stacks Project, Tag 0152](https://stacks.math.columbia.edu/tag/0152)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory Category Limits Pretriangulated
@@ -499,8 +501,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-! #### The library's extension by zero at the three morphisms of the square -/
 
@@ -548,7 +550,7 @@ limit, while the same statements with the terms written out elaborate at once. -
 
 /-- The Mayer–Vietoris complex of direct images of Stacks 08GW part (1) is a complex, at the
 library's extension by zero. -/
-theorem zero_edsRestrictPushMayerVietorisLowerShriek (F : Modules.{u, u} B S hS W.1 W.2) :
+theorem zero_edsRestrictPushMayerVietorisLowerShriek (F : Modules.{u, u} B S hS W.obj W.property) :
     biprod.lift ((edsAdjOpen B S hS hsq).unit.app F)
         ((edsAdjEtale B S hS hsq).unit.app F) ≫
       biprod.desc ((conjugateEquiv ((edsAdjOpen B S hS hsq).comp
@@ -596,7 +598,7 @@ of Stacks 08GV is
 is `AlgebraicGeometry.Space.epi_edsRestrictPushMayerVietorisComparison`. -/
 @[stacks 08GW "part (1)"]
 theorem shortExact_edsRestrictPushMayerVietorisLowerShriek
-    (F : Modules.{u, u} B S hS W.1 W.2) :
+    (F : Modules.{u, u} B S hS W.obj W.property) :
     (ShortComplex.mk
       (biprod.lift ((edsAdjOpen B S hS hsq).unit.app F)
         ((edsAdjEtale B S hS hsq).unit.app F))
@@ -621,29 +623,29 @@ theorem shortExact_edsRestrictPushMayerVietorisLowerShriek
 `AlgebraicGeometry.Space.edsRestrictPushOpen`.  It exists by
 `AlgebraicGeometry.Space.hasRightDerivedFunctor_mapHomotopyCategory_modules`. -/
 abbrev edsDerivedRestrictPushOpen :
-    DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2) :=
+    DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property) :=
   ((edsRestrictPushOpen B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
 
 /-- `Rj_{V,*}((-)|_V)`: the chosen total right derived functor of
 `AlgebraicGeometry.Space.edsRestrictPushEtale`. -/
 abbrev edsDerivedRestrictPushEtale :
-    DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2) :=
+    DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property) :=
   ((edsRestrictPushEtale B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
 
 /-- `Rj_{P,*}((-)|_P)`: the chosen total right derived functor of
 `AlgebraicGeometry.Space.edsRestrictPushInter`. -/
 abbrev edsDerivedRestrictPushInter :
-    DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2) :=
+    DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property) :=
   ((edsRestrictPushInter B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
 
 /-- The canonical comparison exhibiting `AlgebraicGeometry.Space.edsDerivedRestrictPushOpen` as
 a right derived functor of `AlgebraicGeometry.Space.edsRestrictPushOpen`. -/
@@ -653,7 +655,7 @@ abbrev edsTotalRightDerivedUnitOpen :
       DerivedCategory.Qh ⋙ edsDerivedRestrictPushOpen B S hS hsq :=
   ((edsRestrictPushOpen B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
 
 /-- The canonical comparison exhibiting `AlgebraicGeometry.Space.edsDerivedRestrictPushEtale` as
 a right derived functor of `AlgebraicGeometry.Space.edsRestrictPushEtale`. -/
@@ -663,7 +665,7 @@ abbrev edsTotalRightDerivedUnitEtale :
       DerivedCategory.Qh ⋙ edsDerivedRestrictPushEtale B S hS hsq :=
   ((edsRestrictPushEtale B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
 
 /-- The canonical comparison exhibiting `AlgebraicGeometry.Space.edsDerivedRestrictPushInter` as
 a right derived functor of `AlgebraicGeometry.Space.edsRestrictPushInter`. -/
@@ -673,7 +675,7 @@ abbrev edsTotalRightDerivedUnitInter :
       DerivedCategory.Qh ⋙ edsDerivedRestrictPushInter B S hS hsq :=
   ((edsRestrictPushInter B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
 
 /-! #### Part (2) -/
 
@@ -702,7 +704,7 @@ and the three derived functors are the chosen ones, which exist by
 `AlgebraicGeometry.Space.hasRightDerivedFunctor_mapHomotopyCategory_modules`. -/
 @[stacks 08GW "part (2)"]
 theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisLowerShriek
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ δ, Triangle.mk
         (biprod.lift
           ((derivedUnitOfNatTrans (edsAdjOpen B S hS hsq).unit
@@ -716,7 +718,7 @@ theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisLowerShriek
             (edsDerivedRestrictPushInter B S hS hsq)
             (edsTotalRightDerivedUnitOpen B S hS hsq)
             (edsTotalRightDerivedUnitInter B S hS hsq)
-            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
             (Functor.whiskerRight (NatTrans.mapHomotopyCategory
               (conjugateEquiv ((edsAdjOpen B S hS hsq).comp
                   (edsLowerShriekAdjOpen B S hS hsq))
@@ -728,7 +730,7 @@ theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisLowerShriek
             (edsDerivedRestrictPushInter B S hS hsq)
             (edsTotalRightDerivedUnitEtale B S hS hsq)
             (edsTotalRightDerivedUnitInter B S hS hsq)
-            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
             (Functor.whiskerRight (NatTrans.mapHomotopyCategory
               (conjugateEquiv ((edsAdjEtale B S hS hsq).comp
                   (edsLowerShriekAdjEtale B S hS hsq))
@@ -736,9 +738,9 @@ theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisLowerShriek
                 (edsShriekEtaleComparison B S hS hsq (edsLowerShriekAdjEtale B S hS hsq)
                   (edsLowerShriekAdjInter B S hS hsq)))
               (ComplexShape.up ℤ)) DerivedCategory.Qh)).app E))) δ ∈
-      distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :=
+      distTriang (DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :=
   exists_mem_distTriang_derivedUnitBiprod
-    (exists_quasiIso_isKInjective_modules B S hS W.1 W.2)
+    (exists_quasiIso_isKInjective_modules B S hS W.obj W.property)
     (edsAdjOpen B S hS hsq).unit (edsAdjEtale B S hS hsq).unit
     (conjugateEquiv ((edsAdjOpen B S hS hsq).comp (edsLowerShriekAdjOpen B S hS hsq))
       ((edsAdjInter B S hS hsq).comp (edsLowerShriekAdjInter B S hS hsq))

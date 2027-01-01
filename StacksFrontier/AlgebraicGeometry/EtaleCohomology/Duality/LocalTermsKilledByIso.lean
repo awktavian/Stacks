@@ -33,21 +33,21 @@ variable {B : BigEtaleSite.{u}} {U : B.Scheme} {ℓ : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.1 U.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.obj U.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian U.1] [Fact ℓ.Prime]
-  {k : Type u} [Field k] {f : U.1 ⟶ Spec (.of k)} {j : CompactificationOf (Over.mk f)}
+  [IsNoetherian U.obj] [Fact ℓ.Prime]
+  {k : Type u} [Field k] {f : U.obj ⟶ Spec (.of k)} {j : CompactificationOf (Over.mk f)}
   {kbar : Type u} [Field kbar] [Algebra k kbar]
 
 /-- The level `Fₙ ≅ Gₙ` of an isomorphism of ℓ-adic sheaves, on Mathlib's small étale site. -/
 def LAdicSheaf.etaleLevelIso {F G : LAdicSheaf.{u, u + 1} B U ℓ} (e : F ≅ G) (n : ℕ) :
     LAdicSheaf.etaleLevel B U ℓ F n ≅ LAdicSheaf.etaleLevel B U ℓ G n :=
-  (SmallEtale.sheafEquiv B U.1 U.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.mapIso
+  (SmallEtale.sheafEquiv B U.obj U.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.mapIso
     { hom := e.hom.app n
       inv := e.inv.app n
       hom_inv_id := congrArg (fun φ : F ⟶ F => φ.app n) e.hom_inv_id

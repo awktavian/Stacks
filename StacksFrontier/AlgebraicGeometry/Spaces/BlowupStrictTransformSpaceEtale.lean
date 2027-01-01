@@ -195,7 +195,7 @@ infimum defining `X'`.  The reverse inclusion needs the strict transform of `X` 
 cut out by that ideal; see
 `AlgebraicGeometry.Space.exists_strictTransform_eq_preimage_of_isAffineHom`. -/
 theorem exists_strictTransform_le_preimage_of_isEtale
-    {Z : ClosedSubspaces B S hS Bl.1} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
+    {Z : ClosedSubspaces B S hS Bl.obj} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
     {f : X ⟶ Bl} {v : Vv ⟶ Bl} (hv : IsEtale B S hS v.hom)
     {u : U ⟶ X} (hu : IsEtale B S hS u.hom) {w : U ⟶ Vv} (hcomm : u ≫ f = w ≫ v)
     {v' : V' ⟶ Vv} (hv' : IsBlowupAlong B S hS (preimageClosedSubspace v Z) v') :
@@ -209,9 +209,9 @@ theorem exists_strictTransform_le_preimage_of_isEtale
         IsPullback can (strictTransformPullbackToSource B S hS w v')
           (strictTransformPullbackToSource B S hS f b) u ∧
         strictTransformSubfunctor B S hS w v'
-            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1 ≤
+            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).val ≤
           (strictTransformSubfunctor B S hS f b
-            (preimageClosedSubspace b Z).1).preimage can.hom := by
+            (preimageClosedSubspace b Z).val).preimage can.hom := by
   obtain ⟨m, sqm, -, can, hcanS, hcanB, hcan⟩ :=
     isEtale_baseChange_blowup_of_isEtale hb hv hu hcomm hv'
       (AlgebraicSpaces.isPullback_fiberProduct B S hS f b)
@@ -233,13 +233,13 @@ The hypothesis is about the first situation alone.  See
 `AlgebraicGeometry.Space.exists_strictTransform_eq_preimage_of_isAffineHom` for the version
 whose hypothesis is geometric. -/
 theorem exists_strictTransform_eq_preimage_of_isEtale
-    {Z : ClosedSubspaces B S hS Bl.1} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
+    {Z : ClosedSubspaces B S hS Bl.obj} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
     {f : X ⟶ Bl} {v : Vv ⟶ Bl} (hv : IsEtale B S hS v.hom)
     {u : U ⟶ X} (hu : IsEtale B S hS u.hom) {w : U ⟶ Vv} (hcomm : u ≫ f = w ≫ v)
     {v' : V' ⟶ Vv} (hv' : IsBlowupAlong B S hS (preimageClosedSubspace v Z) v')
-    (hex : ∃ Z₀ : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1,
+    (hex : ∃ Z₀ : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj,
       definingIdealSheaf B S hS (strictTransformPullback B S hS f b) Z₀ =
-        strictTransformIdealSubmodule B S hS f b (preimageClosedSubspace b Z).1) :
+        strictTransformIdealSubmodule B S hS f b (preimageClosedSubspace b Z).val) :
     ∃ (m : V' ⟶ B') (can : strictTransformPullback B S hS w v' ⟶
         strictTransformPullback B S hS f b),
       IsPullback v' m v b ∧ IsEtale B S hS can.hom ∧
@@ -250,9 +250,9 @@ theorem exists_strictTransform_eq_preimage_of_isEtale
         IsPullback can (strictTransformPullbackToSource B S hS w v')
           (strictTransformPullbackToSource B S hS f b) u ∧
         strictTransformSubfunctor B S hS w v'
-            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1 =
+            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).val =
           (strictTransformSubfunctor B S hS f b
-            (preimageClosedSubspace b Z).1).preimage can.hom := by
+            (preimageClosedSubspace b Z).val).preimage can.hom := by
   obtain ⟨m, sqm, -, can, hcanS, hcanB, hcan⟩ :=
     isEtale_baseChange_blowup_of_isEtale hb hv hu hcomm hv'
       (AlgebraicSpaces.isPullback_fiberProduct B S hS f b)
@@ -288,12 +288,12 @@ the conclusion.  See the module documentation for what would discharge it.
 Without `haff` one inclusion still holds, with no hypothesis beyond the source's:
 `AlgebraicGeometry.Space.exists_strictTransform_le_preimage_of_isEtale`. -/
 theorem exists_strictTransform_eq_preimage_of_isAffineHom
-    {Z : ClosedSubspaces B S hS Bl.1} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
+    {Z : ClosedSubspaces B S hS Bl.obj} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
     {f : X ⟶ Bl} {v : Vv ⟶ Bl} (hv : IsEtale B S hS v.hom)
     {u : U ⟶ X} (hu : IsEtale B S hS u.hom) {w : U ⟶ Vv} (hcomm : u ≫ f = w ≫ v)
     {v' : V' ⟶ Vv} (hv' : IsBlowupAlong B S hS (preimageClosedSubspace v Z) v')
     (haff : IsAffineHom B S hS (openComplement B S hS
-      (exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).1)).ι) :
+      (exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).val)).ι) :
     ∃ (m : V' ⟶ B') (can : strictTransformPullback B S hS w v' ⟶
         strictTransformPullback B S hS f b),
       IsPullback v' m v b ∧ IsEtale B S hS can.hom ∧
@@ -304,12 +304,12 @@ theorem exists_strictTransform_eq_preimage_of_isAffineHom
         IsPullback can (strictTransformPullbackToSource B S hS w v')
           (strictTransformPullbackToSource B S hS f b) u ∧
         strictTransformSubfunctor B S hS w v'
-            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1 =
+            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).val =
           (strictTransformSubfunctor B S hS f b
-            (preimageClosedSubspace b Z).1).preimage can.hom :=
+            (preimageClosedSubspace b Z).val).preimage can.hom :=
   exists_strictTransform_eq_preimage_of_isEtale B S hS hb hv hu hcomm hv'
     (strictTransform_exists_of_isAffineHom_openComplement B S hS f b
-      (preimageClosedSubspace b Z).1 (preimageClosedSubspace b Z).2 haff)
+      (preimageClosedSubspace b Z).val (preimageClosedSubspace b Z).property haff)
 
 end Part2
 
@@ -395,9 +395,9 @@ theorem exists_strictTransform_eq_preimage_of_isBlowupAlong
             (blowUpAlongHom' (preimageClosedSubspace v Z) P' hcU' hcR' hcRR')
             (preimageClosedSubspace
               (blowUpAlongHom' (preimageClosedSubspace v Z) P' hcU' hcR' hcRR')
-              (preimageClosedSubspace v Z)).1 =
+              (preimageClosedSubspace v Z)).val =
           (strictTransformSubfunctor B S hS f (blowUpAlongHom' Z P hcU hcR hcRR)
-            (preimageClosedSubspace (blowUpAlongHom' Z P hcU hcR hcRR) Z).1).preimage
+            (preimageClosedSubspace (blowUpAlongHom' Z P hcU hcR hcRR) Z).val).preimage
             can.hom := by
   have hb : IsBlowupAlong B S hS Z (blowUpAlongHom' Z P hcU hcR hcRR) :=
     isBlowupAlong_blowUpAlongHom' Z P hcU hcR hcRR

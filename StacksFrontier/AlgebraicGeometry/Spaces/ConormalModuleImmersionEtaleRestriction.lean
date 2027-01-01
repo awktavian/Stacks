@@ -192,34 +192,34 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 morphism of algebraic spaces: the ambient space in which `i` is a closed immersion, by
 Stacks 04CE. -/
 noncomputable def immersionAmbientInclusion (i : Z ⟶ X) (hi : IsImmersion B S hS i.hom) :
-    immersionAmbient B S hS X.2 Z.2 i.hom hi ⟶ X :=
+    immersionAmbient B S hS X.property Z.property i.hom hi ⟶ X :=
   ObjectProperty.homMk
-    (boundaryComplement B S hS X.1 (Set.range (pointsMap B S hS Z.1 i.hom))).ι
+    (boundaryComplement B S hS X.obj (Set.range (pointsMap B S hS Z.obj i.hom))).ι
 
 /-- **The inclusion of the ambient open subspace of an immersion is étale.**  It is the inclusion
 of an open subspace, and an open immersion is étale. -/
 theorem isEtale_immersionAmbientInclusion (i : Z ⟶ X) (hi : IsImmersion B S hS i.hom) :
     IsEtale B S hS (immersionAmbientInclusion B S hS i hi).hom :=
   isEtale_of_isOpenImmersion B S hS
-    (isOpenSubspace_boundaryComplement B S hS X.2
-      (isLocallyClosed_range_pointsMap_of_isImmersion B S hS X.2 i.hom hi)).2
+    (isOpenSubspace_boundaryComplement B S hS X.property
+      (isLocallyClosed_range_pointsMap_of_isImmersion B S hS X.property i.hom hi)).2
 
 /-- **Stacks 04CE as a factorisation of morphisms of algebraic spaces.**  The closed
 factorisation of an immersion followed by the inclusion of the complement of its boundary is the
 immersion. -/
 theorem immersionClosedFactorization_comp_immersionAmbientInclusion
     (i : Z ⟶ X) (hi : IsImmersion B S hS i.hom) :
-    immersionClosedFactorization B S hS X.2 Z.2 i.hom hi ≫
+    immersionClosedFactorization B S hS X.property Z.property i.hom hi ≫
         immersionAmbientInclusion B S hS i hi = i :=
-  ObjectProperty.hom_ext _ (boundaryComplementLift_comp_ι B S hS X.2 Z.2 i.hom hi)
+  ObjectProperty.hom_ext _ (boundaryComplementLift_comp_ι B S hS X.property Z.property i.hom hi)
 
 /-- The inclusion of the ambient open subspace of an immersion is a monomorphism: it is the
 inclusion of a subfunctor, and the forgetful functor to presheaves is faithful. -/
 theorem mono_immersionAmbientInclusion (i : Z ⟶ X) (hi : IsImmersion B S hS i.hom) :
     Mono (immersionAmbientInclusion B S hS i hi) :=
   ⟨fun _a _b hab ↦ ObjectProperty.hom_ext _
-    ((cancel_mono (boundaryComplement B S hS X.1
-        (Set.range (pointsMap B S hS Z.1 i.hom))).ι).mp
+    ((cancel_mono (boundaryComplement B S hS X.obj
+        (Set.range (pointsMap B S hS Z.obj i.hom))).ι).mp
       (congrArg (fun k ↦ k.hom) hab))⟩
 
 /-- **The closed factorisation of an immersion is a base change of the immersion itself.**  The
@@ -231,7 +231,7 @@ This is what lets the conormal module taken through the factorisation be compare
 `i^*Ker(i^♯)` by the étale-localization isomorphism of Stacks 09RR. -/
 theorem isPullback_closedFactorization_ambientInclusion (i : Z ⟶ X)
     (hi : IsImmersion B S hS i.hom) :
-    IsPullback (𝟙 Z) (immersionClosedFactorization B S hS X.2 Z.2 i.hom hi) i
+    IsPullback (𝟙 Z) (immersionClosedFactorization B S hS X.property Z.property i.hom hi) i
       (immersionAmbientInclusion B S hS i hi) :=
   have := mono_immersionAmbientInclusion B S hS i hi
   IsPullback.of_horiz_isIso_mono
@@ -254,8 +254,8 @@ there.  The inverse-image construction `AlgebraicGeometry.Space.conormalModuleOf
 this abbreviation reads it as the degree-one piece on the nose, for an immersion between
 bundled algebraic spaces. -/
 noncomputable abbrev immersionConormalModule (i : Z ⟶ X) (hi : IsImmersion B S hS i.hom) :
-    Modules.{u, u} B S hS Z.1 Z.2 :=
-  (conormalAlgebraOfImmersion B S hS X.2 Z.2 i.hom hi).piece 1
+    Modules.{u, u} B S hS Z.obj Z.property :=
+  (conormalAlgebraOfImmersion B S hS X.property Z.property i.hom hi).piece 1
 
 /-- **The conormal algebra of an immersion is the conormal algebra of the immersion itself.**
 For an immersion `i : Z ⟶ X` the degree-`n` piece of the conormal algebra of the closed
@@ -269,10 +269,10 @@ along `𝟙 Z` is stripped by the unit law of Stacks 03LU. -/
 noncomputable def conormalAlgebraOfImmersionPieceIso (i : Z ⟶ X)
     (hi : IsImmersion B S hS i.hom) (n : ℤ) :
     (conormalAlgebra B S hS i).piece n ≅
-      (conormalAlgebraOfImmersion B S hS X.2 Z.2 i.hom hi).piece n :=
+      (conormalAlgebraOfImmersion B S hS X.property Z.property i.hom hi).piece n :=
   ((modulePullbackIdIso B S hS Z).app ((conormalAlgebra B S hS i).piece n)).symm ≪≫
     conormalAlgebraEtaleRestrictionPieceIso B S hS (𝟙 Z)
-      (immersionClosedFactorization B S hS X.2 Z.2 i.hom hi) i
+      (immersionClosedFactorization B S hS X.property Z.property i.hom hi) i
       (immersionAmbientInclusion B S hS i hi)
       (isPullback_closedFactorization_ambientInclusion B S hS i hi)
       (isEtale_immersionAmbientInclusion B S hS i hi) n
@@ -308,7 +308,7 @@ algebraic spaces over `S` and a subspace `Z` of `X`, the square formed by the in
 
 This is `CategoryTheory.Subfunctor.isPullback_preimage` read in the category of algebraic
 spaces, the two algebraicity hypotheses being what makes the four corners objects of it. -/
-theorem isPullback_fromPreimage (φ : U ⟶ X) (Z : Subfunctor X.1)
+theorem isPullback_fromPreimage (φ : U ⟶ X) (Z : Subfunctor X.obj)
     (hZ : IsAlgebraicSpace B S hS Z.toFunctor)
     (hP : IsAlgebraicSpace B S hS (Z.preimage φ.hom).toFunctor) :
     IsPullback
@@ -318,7 +318,7 @@ theorem isPullback_fromPreimage (φ : U ⟶ X) (Z : Subfunctor X.1)
       (ObjectProperty.homMk (Z.preimage φ.hom).ι :
         (⟨(Z.preimage φ.hom).toFunctor, hP⟩ : AlgebraicSpaces B S hS) ⟶ U)
       (ObjectProperty.homMk Z.ι : (⟨Z.toFunctor, hZ⟩ : AlgebraicSpaces B S hS) ⟶ X) φ :=
-  isPullback_homMk_preimage B S hS φ.hom Z X.2 U.2 hZ hP
+  isPullback_homMk_preimage B S hS φ.hom Z X.property U.property hZ hP
 
 /-- **Stacks 04CO in the shape the source states it.**  Let `Z` be a locally closed subspace of
 an algebraic space `X` over `S`, let `φ : U ⟶ X` be étale and let `Z_U = U ×_X Z` be the inverse
@@ -332,11 +332,11 @@ square of Stacks 083Q, the inverse image being the fibre product by
 `CategoryTheory.Subfunctor.isPullback_preimage`. -/
 @[stacks 04CO "the conormal module of a locally closed subspace commutes with etale localisation"]
 noncomputable def conormalModuleSubspaceEtaleRestrictionIso (φ : U ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (Z : Subfunctor X.1)
+    (hφ : IsEtale B S hS φ.hom) (Z : Subfunctor X.obj)
     (hZ : IsLocallyClosedSubspace B S hS Z) :
     (modulePullback B S hS (ObjectProperty.homMk (Z.fromPreimage φ.hom) :
           (⟨(Z.preimage φ.hom).toFunctor,
-              (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.2 U.2 hZ).1⟩ :
+              (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.property U.property hZ).1⟩ :
             AlgebraicSpaces B S hS) ⟶
           (⟨Z.toFunctor, hZ.1⟩ : AlgebraicSpaces B S hS))).obj
         (immersionConormalModule B S hS
@@ -345,23 +345,23 @@ noncomputable def conormalModuleSubspaceEtaleRestrictionIso (φ : U ⟶ X)
       immersionConormalModule B S hS
         (ObjectProperty.homMk (Z.preimage φ.hom).ι :
           (⟨(Z.preimage φ.hom).toFunctor,
-              (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.2 U.2 hZ).1⟩ :
+              (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.property U.property hZ).1⟩ :
             AlgebraicSpaces B S hS) ⟶ U)
-        (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.2 U.2 hZ).2 :=
+        (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.property U.property hZ).2 :=
   conormalModuleOfImmersionEtaleRestrictionIso B S hS
     (p := (ObjectProperty.homMk (Z.fromPreimage φ.hom) :
       (⟨(Z.preimage φ.hom).toFunctor,
-          (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.2 U.2 hZ).1⟩ :
+          (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.property U.property hZ).1⟩ :
         AlgebraicSpaces B S hS) ⟶ (⟨Z.toFunctor, hZ.1⟩ : AlgebraicSpaces B S hS)))
     (iU := (ObjectProperty.homMk (Z.preimage φ.hom).ι :
       (⟨(Z.preimage φ.hom).toFunctor,
-          (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.2 U.2 hZ).1⟩ :
+          (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.property U.property hZ).1⟩ :
         AlgebraicSpaces B S hS) ⟶ U))
     (i := (ObjectProperty.homMk Z.ι :
       (⟨Z.toFunctor, hZ.1⟩ : AlgebraicSpaces B S hS) ⟶ X))
     (φ := φ)
     (sq := isPullback_fromPreimage B S hS φ Z hZ.1
-      (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.2 U.2 hZ).1)
+      (isLocallyClosedSubspace_preimage B S hS φ.hom Z X.property U.property hZ).1)
     (hi := hZ.2) (hφ := hφ)
 
 /-! ### Functoriality of the identification of ideal sheaves -/

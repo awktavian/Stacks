@@ -47,7 +47,7 @@ variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClas
 homogeneous elements of positive degree, so some such element does not vanish at it. -/
 @[ega "II 3.1.6" "special case"]
 public theorem iSup_basicOpen_positiveElem_eq_top :
-    (⨆ p : PositiveElem 𝒮, AlgebraicGeometry.Proj.basicOpen 𝒮 p.1) = ⊤ := by
+    (⨆ p : PositiveElem 𝒮, AlgebraicGeometry.Proj.basicOpen 𝒮 p.val) = ⊤ := by
   refine top_le_iff.mp fun x _ => ?_
   by_contra hx
   refine x.not_irrelevant_le ((HomogeneousIdeal.irrelevant_le 𝒮).mpr fun d hd z hz => ?_)
@@ -60,16 +60,17 @@ public theorem iSup_basicOpen_positiveElem_eq_top :
 them again, hence quasi-compact. -/
 public instance quasiSeparatedSpace_proj : QuasiSeparatedSpace (AlgebraicGeometry.Proj 𝒮) := by
   refine Scheme.quasiSeparatedSpace_of_isOpenCover
-    (fun p : PositiveElem 𝒮 => AlgebraicGeometry.Proj.basicOpen 𝒮 p.1)
+    (fun p : PositiveElem 𝒮 => AlgebraicGeometry.Proj.basicOpen 𝒮 p.val)
     (IsOpenCover.mk (iSup_basicOpen_positiveElem_eq_top 𝒮))
-    (fun p => AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒮 p.1 p.2.choose_spec.2
-      p.2.choose_spec.1)
+    (fun p => AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒮 p.val p.property.choose_spec.2
+      p.property.choose_spec.1)
     fun p q => ?_
-  have hmul : (p.1 * q.1) ∈ 𝒮 (p.2.choose + q.2.choose) :=
-    SetLike.mul_mem_graded p.2.choose_spec.2 q.2.choose_spec.2
-  have hpos : 0 < p.2.choose + q.2.choose := Nat.add_pos_left p.2.choose_spec.1 _
-  have hcpt := (AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒮 (p.1 * q.1) hmul hpos).isCompact
-  rwa [AlgebraicGeometry.Proj.basicOpen_mul 𝒮 p.1 q.1, TopologicalSpace.Opens.coe_inf] at hcpt
+  have hmul : (p.val * q.val) ∈ 𝒮 (p.property.choose + q.property.choose) :=
+    SetLike.mul_mem_graded p.property.choose_spec.2 q.property.choose_spec.2
+  have hpos : 0 < p.property.choose + q.property.choose :=
+      Nat.add_pos_left p.property.choose_spec.1 _
+  have hcpt := (AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒮 (p.val * q.val) hmul hpos).isCompact
+  rwa [AlgebraicGeometry.Proj.basicOpen_mul 𝒮 p.val q.val, TopologicalSpace.Opens.coe_inf] at hcpt
 
 end Stacks.AlgebraicGeometry.ProjQuasiSeparated
 

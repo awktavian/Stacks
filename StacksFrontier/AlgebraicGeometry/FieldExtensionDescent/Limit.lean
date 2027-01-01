@@ -80,13 +80,13 @@ public instance : Nonempty (FGSubalgebra k K) := ⟨⟨⊥, Subalgebra.fg_bot⟩
 
 /-- Two finitely generated subalgebras are contained in a third, namely their join. -/
 public instance : IsDirected (FGSubalgebra k K) (· ≤ ·) :=
-  ⟨fun i j => ⟨⟨i.1 ⊔ j.1, i.2.sup j.2⟩,
+  ⟨fun i j => ⟨⟨i.val ⊔ j.val, i.property.sup j.property⟩,
     Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩⟩
 
 /-- The diagram of finitely generated `k`-subalgebras of `K` and the inclusions between them. -/
 @[simps]
 public def subalgebraDiagram : FGSubalgebra k K ⥤ CommAlgCat.{u} k where
-  obj i := CommAlgCat.of k i.1
+  obj i := CommAlgCat.of k i.val
   map {i j} h := CommAlgCat.ofHom (Subalgebra.inclusion h.le)
   map_id i := by apply CommAlgCat.hom_ext; ext x; rfl
   map_comp {i j l} h g := by apply CommAlgCat.hom_ext; ext x; rfl
@@ -97,7 +97,7 @@ the inclusions into `K`. -/
 public def subalgebraCocone : Cocone (subalgebraDiagram k K) where
   pt := CommAlgCat.of k K
   ι :=
-    { app := fun i => CommAlgCat.ofHom (Subalgebra.val i.1)
+    { app := fun i => CommAlgCat.ofHom (Subalgebra.val i.val)
       naturality := by intro i j h; apply CommAlgCat.hom_ext; ext x; rfl }
 
 /-- The finitely generated `k`-subalgebras of `K` form a directed family. -/
@@ -260,7 +260,7 @@ public instance quasiSeparatedSpace_baseChangeDiagram_obj [QuasiSeparatedSpace X
 /-- A finitely generated `k`-subalgebra of `K` is of finite type over `k`. -/
 public instance finiteType_coe (i : FGSubalgebra k K) :
     Algebra.FiniteType k (i : Subalgebra k K) :=
-  (Subalgebra.fg_iff_finiteType _).1 i.2
+  (Subalgebra.fg_iff_finiteType _).1 i.property
 
 /-- The residue field of a finitely generated `k`-subalgebra of `K` at a maximal ideal is a finite
 extension of `k` (Zariski's lemma, [Stacks, Tag 00FV]). -/

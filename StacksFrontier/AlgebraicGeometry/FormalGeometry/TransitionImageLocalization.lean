@@ -70,7 +70,7 @@ theorem subsingleton_localizedAway_transitionImage (G : ℕ ⥤ ModuleCat.{u} A)
         (G.map (homOfLE hmn)).hom) : Type u)) := by
   rw [LocalizedModule.subsingleton_iff]
   intro y
-  obtain ⟨w, hw⟩ := LinearMap.mem_range.mp y.2
+  obtain ⟨w, hw⟩ := LinearMap.mem_range.mp y.property
   -- the image of `w` in `G n` lies in the localization of `im(G a → G n)`, by the hypothesis
   have hmem : LocalizedModule.mkLinearMap (Submonoid.powers g) (G.obj n)
         ((G.map (homOfLE hmn)).hom w) ∈
@@ -81,7 +81,7 @@ theorem subsingleton_localizedAway_transitionImage (G : ℕ ⥤ ModuleCat.{u} A)
   rw [h] at hmem
   obtain ⟨t, ht⟩ := Submodule.exists_smul_mem_of_mem_localized₀ (Submonoid.powers g)
     (LocalizedModule.mkLinearMap (Submonoid.powers g) (G.obj n)) hmem
-  refine ⟨(t : A), t.2, Subtype.ext ?_⟩
+  refine ⟨(t : A), t.property, Subtype.ext ?_⟩
   rw [SetLike.val_smul, ZeroMemClass.coe_zero, ← hw, LinearMap.comp_apply, ← map_smul,
     Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
   exact ht

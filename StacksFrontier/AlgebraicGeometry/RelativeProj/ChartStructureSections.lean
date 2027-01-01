@@ -78,7 +78,7 @@ isomorphism onto the sections of `Proj (s.sectionRingGrading W)` over the preima
 def chartSectionsIso {V : s.relativeProj.Opens}
     (hV : V ≤ (relativeProjChart s W).opensRange) :
     Γ(relativeProj s, V) ≅
-      Γ(AlgebraicGeometry.Proj (s.sectionRingGrading W.1), relativeProjChart s W ⁻¹ᵁ V) :=
+      Γ(AlgebraicGeometry.Proj (s.sectionRingGrading W.val), relativeProjChart s W ⁻¹ᵁ V) :=
   @asIso _ _ _ _ ((relativeProjChart s W).app V)
     (Scheme.Hom.isIso_app_of_le_opensRange (relativeProjChart s W) hV)
 
@@ -90,7 +90,7 @@ theorem chartSectionsIso_hom {V : s.relativeProj.Opens}
 /-- The chart reads the section that `chartSectionsIso` produces as the section it came from. -/
 theorem chartSectionsIso_hom_inv_apply {V : s.relativeProj.Opens}
     (hV : V ≤ (relativeProjChart s W).opensRange)
-    (z : Γ(AlgebraicGeometry.Proj (s.sectionRingGrading W.1),
+    (z : Γ(AlgebraicGeometry.Proj (s.sectionRingGrading W.val),
       relativeProjChart s W ⁻¹ᵁ V)) :
     ((relativeProjChart s W).app V).hom ((chartSectionsIso s W hV).inv.hom z) = z := by
   exact (chartSectionsIso s W hV).inv_hom_id_apply z
@@ -112,35 +112,34 @@ theorem injective_app_relativeProjChart {V : s.relativeProj.Opens}
 /-- **`chartSectionsIso` commutes with the restriction maps.** Restricting a section of the
 relative `Proj` and then reading it on the chart is the same as reading it on the chart and then
 restricting. -/
-theorem map_chartSectionsIso_hom {V V' : s.relativeProj.Opens}
-    (hV : V ≤ (relativeProjChart s W).opensRange) (hV'V : V' ≤ V)
+theorem map_chartSectionsIso_hom {V V' : s.relativeProj.Opens} (hV'V : V' ≤ V)
     (x : Γ(relativeProj s, V)) :
     ((relativeProjChart s W).app V').hom
         ((s.relativeProj.presheaf.map (homOfLE hV'V).op).hom x)
-      = ((AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).presheaf.map
+      = ((AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).presheaf.map
           (homOfLE (Scheme.Hom.preimage_mono (relativeProjChart s W) hV'V)).op).hom
           (((relativeProjChart s W).app V).hom x) := by
   have h := (relativeProjChart s W).naturality (homOfLE hV'V).op
   have h' := DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp h) x
   simp only [CommRingCat.hom_comp, RingHom.comp_apply] at h'
   refine h'.trans (congrArg
-    (fun g => (((AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).presheaf.map g).hom)
+    (fun g => (((AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).presheaf.map g).hom)
       (((relativeProjChart s W).app V).hom x)) (Subsingleton.elim _ _))
 
 /-- **The inverse of `chartSectionsIso` commutes with the restriction maps.** -/
 theorem chartSectionsIso_inv_map {V V' : s.relativeProj.Opens}
     (hV : V ≤ (relativeProjChart s W).opensRange) (hV'V : V' ≤ V)
-    (z : Γ(AlgebraicGeometry.Proj (s.sectionRingGrading W.1),
+    (z : Γ(AlgebraicGeometry.Proj (s.sectionRingGrading W.val),
       relativeProjChart s W ⁻¹ᵁ V)) :
     (chartSectionsIso s W (hV'V.trans hV)).inv.hom
-        (((AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).presheaf.map
+        (((AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).presheaf.map
           (homOfLE (Scheme.Hom.preimage_mono (relativeProjChart s W) hV'V)).op).hom z)
       = (s.relativeProj.presheaf.map (homOfLE hV'V).op).hom
           ((chartSectionsIso s W hV).inv.hom z) := by
   refine injective_app_relativeProjChart s W (hV'V.trans hV) ?_
   refine (chartSectionsIso_hom_inv_apply s W (hV'V.trans hV) _).trans ?_
-  refine Eq.symm ((map_chartSectionsIso_hom s W hV hV'V _).trans ?_)
-  exact congrArg (((AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).presheaf.map
+  refine Eq.symm ((map_chartSectionsIso_hom s W hV'V _).trans ?_)
+  exact congrArg (((AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).presheaf.map
       (homOfLE (Scheme.Hom.preimage_mono (relativeProjChart s W) hV'V)).op).hom)
     (chartSectionsIso_hom_inv_apply s W hV z)
 

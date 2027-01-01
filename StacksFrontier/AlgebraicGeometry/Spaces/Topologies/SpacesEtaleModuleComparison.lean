@@ -73,26 +73,26 @@ chart `U` it is the inverse of `Γ(h_U, 𝒪) ≅ Γ(U, 𝒪_U)`. -/
 noncomputable def comparisonRingIso :
     (Stacks.SheafOfModules.Tensor.ringSheaf
       (Stacks.SheafOfModules.CoherentLift.liftRingedSite.{u + 1, u, u}
-        (smallEtaleRingedSite B S hS X.1 X.2)).O) ≅
-      Stacks.DenseSubsiteModules.ringRestriction (SmallEtale.topology B S hS X.1)
+        (smallEtaleRingedSite B S hS X.obj X.property)).O) ≅
+      Stacks.DenseSubsiteModules.ringRestriction (SmallEtale.topology B S hS X.obj)
         (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O) :=
   ObjectProperty.isoMk _ (NatIso.ofComponents
     (fun U => (forget₂ CommRingCat RingCat).mapIso
-      (globalFunctionsSchemeSpaceIso B S hS ((SmallEtale.toOver B S hS X.1).obj U.unop)).symm)
+      (globalFunctionsSchemeSpaceIso B S hS ((SmallEtale.toOver B S hS X.obj).obj U.unop)).symm)
     (by
       intro U V g
       have h := globalFunctionsSchemeSpaceIso_naturality B S hS
-        ((SmallEtale.toOver B S hS X.1).map g.unop)
+        ((SmallEtale.toOver B S hS X.obj).map g.unop)
       have h2 : (globalFunctionsSchemeSpaceIso B S hS
-            ((SmallEtale.toOver B S hS X.1).obj U.unop)).inv ≫
+            ((SmallEtale.toOver B S hS X.obj).obj U.unop)).inv ≫
           (globalFunctionsPresheaf B S hS).map
-            ((schemeSpaceFunctor B S hS).map ((SmallEtale.toOver B S hS X.1).map g.unop)).op =
+            ((schemeSpaceFunctor B S hS).map ((SmallEtale.toOver B S hS X.obj).map g.unop)).op =
           CommRingCat.ofHom (RingHom.ulift.{u + 1, u + 1, u, u} (CommRingCat.Hom.hom
             (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-              ((SmallEtale.toOver B S hS X.1).map g.unop)).op))) ≫
+              ((SmallEtale.toOver B S hS X.obj).map g.unop)).op))) ≫
           (globalFunctionsSchemeSpaceIso B S hS
-            ((SmallEtale.toOver B S hS X.1).obj V.unop)).inv := by
+            ((SmallEtale.toOver B S hS X.obj).obj V.unop)).inv := by
         rw [Iso.inv_comp_eq, ← Category.assoc, ← h, Category.assoc, Iso.hom_inv_id,
           Category.comp_id]
       have h3 := congrArg (forget₂ CommRingCat RingCat).map h2
@@ -103,7 +103,7 @@ noncomputable def comparisonRingIso :
 `X_{spaces,étale}`: restriction along the comparison functor is an equivalence. -/
 instance comparisonFunctor_sheafEquivalence_addCommGrp :
     ((comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).IsEquivalence :=
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).IsEquivalence :=
   inferInstance
 
 /-- **Stacks 03G1 for `𝒪`-modules.** Restricting to scheme charts gives an equivalence between
@@ -115,8 +115,8 @@ noncomputable def comparisonModuleEquivalence :
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O) ≌
       SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
         (Stacks.SheafOfModules.CoherentLift.liftRingedSite.{u + 1, u, u}
-          (smallEtaleRingedSite B S hS X.1 X.2)).O) :=
-  (Stacks.DenseSubsiteModules.moduleRestrictionEquivalence (SmallEtale.topology B S hS X.1)
+          (smallEtaleRingedSite B S hS X.obj X.property)).O) :=
+  (Stacks.DenseSubsiteModules.moduleRestrictionEquivalence (SmallEtale.topology B S hS X.obj)
       (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O)).trans
     (Stacks.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso (comparisonRingIso B S hS X).symm)
@@ -126,11 +126,11 @@ An `𝒪_X`-module on `X_étale` (étale scheme charts, sections in `Type u`) is
 universe, and then extended to `X_{spaces,étale}` through the equivalence
 `AlgebraicGeometry.Space.comparisonModuleEquivalence`. -/
 noncomputable def toSpacesEtaleModules :
-    Modules.{u, u} B S hS X.1 X.2 ⥤
+    Modules.{u, u} B S hS X.obj X.property ⥤
       SheafOfModules.{u + 1}
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O) :=
   Stacks.SheafOfModules.CoherentLift.liftModuleFunctor.{u + 1, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2) ⋙
+      (smallEtaleRingedSite B S hS X.obj X.property) ⋙
     (comparisonModuleEquivalence B S hS X).inverse
 
 /-- **`ι` is fully faithful**: the universe lift of `𝒪_X`-modules is fully faithful and the
@@ -138,14 +138,14 @@ second step is an equivalence. -/
 noncomputable def fullyFaithfulToSpacesEtaleModules :
     (toSpacesEtaleModules B S hS X).FullyFaithful :=
   (Stacks.SheafOfModules.CoherentLift.fullyFaithfulLiftModuleFunctor.{u + 1, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2)).comp
+      (smallEtaleRingedSite B S hS X.obj X.property)).comp
     (comparisonModuleEquivalence B S hS X).fullyFaithfulInverse
 
 /-- Restricting `ι𝓕` back to the scheme charts gives the universe lift of `𝓕`. -/
 noncomputable def toSpacesEtaleModulesRestrictionIso :
     toSpacesEtaleModules B S hS X ⋙ (comparisonModuleEquivalence B S hS X).functor ≅
       Stacks.SheafOfModules.CoherentLift.liftModuleFunctor.{u + 1, u, u}
-        (smallEtaleRingedSite B S hS X.1 X.2) :=
+        (smallEtaleRingedSite B S hS X.obj X.property) :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (comparisonModuleEquivalence B S hS X).counitIso ≪≫
       Functor.rightUnitor _

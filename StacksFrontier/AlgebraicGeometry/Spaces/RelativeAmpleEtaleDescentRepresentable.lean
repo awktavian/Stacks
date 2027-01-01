@@ -40,6 +40,24 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high) hasPullbacks_presheaf_relativeAmpleEtaleDescentRepresentable :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+/-- Discrete limits of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high)
+    hasLimitsOfShape_discrete_presheaf_relativeAmpleEtaleDescentRepresentable (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+private instance (priority := high) hasPullback_presheaf_relativeAmpleEtaleDescentRepresentable
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Relative ampleness descends along a surjective étale morphism of affine bases, for a
 representable source.** Let `g : V ⟶ U` be a morphism of algebraic spaces which are the affine
 schemes `V₀` and `U₀`, induced by a surjective étale `h₀ : V₀ ⟶ U₀`, let `f : X ⟶ U` be a
@@ -48,24 +66,25 @@ let `pr : Y ⟶ X`, `f' : Y ⟶ V` present `Y` as `V ×_U X`. If the pullback of
 on `Y/V`, then `L` is ample on `X/U`. -/
 theorem isRelativelyAmple_of_baseChange_etale_of_isRepresentable
     {U V X Y : AlgebraicSpaces B S hS} {f : X ⟶ U} {g : V ⟶ U} {f' : Y ⟶ V} {pr : Y ⟶ X}
-    (hsq : IsPullback pr f' f g) (L : Modules.{u, u} B S hS X.1 X.2)
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
+    (hsq : IsPullback pr f' f g) (L : Modules.{u, u} B S hS X.obj X.property)
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
     (U₀ V₀ : BigFppfOver B S hS) (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀))
     (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀))
-    (eU : U.1 ≅ yoneda.obj U₀) (eV : V.1 ≅ yoneda.obj V₀)
+    (eU : U.obj ≅ yoneda.obj U₀) (eV : V.obj ≅ yoneda.obj V₀)
     (h₀ : V₀ ⟶ U₀) (hg : g.hom ≫ eU.hom = eV.hom ≫ yoneda.map h₀)
     (hsurj : Surjective ((BigFppfOver.toScheme B S hS).map h₀))
     (hetale : Etale ((BigFppfOver.toScheme B S hS).map h₀))
-    (hX : X.1.IsRepresentable)
+    (hX : X.obj.IsRepresentable)
     (hN : IsRelativelyAmple B S hS f' ((modulePullback B S hS pr).obj L)) :
     IsRelativelyAmple B S hS f L := by
   obtain ⟨Y₀, eY, hNinv, hNamp⟩ := hN.exists_scheme V₀ eV
   have := hX
   refine isRelativelyAmple_of_exists_scheme f L hLinv U₀ eU
-    ⟨X.1.reprX, X.1.reprW, ?_⟩
-  have hpr : yoneda.map (yoneda.preimage (eY.hom ≫ pr.hom ≫ X.1.reprW.inv)) ≫
-      X.1.reprW.hom = eY.hom ≫ pr.hom := by simp
+    ⟨X.obj.reprX, X.obj.reprW, ?_⟩
+  have hpr : yoneda.map (yoneda.preimage (eY.hom ≫ pr.hom ≫ X.obj.reprW.inv)) ≫
+      X.obj.reprW.hom = eY.hom ≫ pr.hom := by simp
   -- the given square, read on the underlying presheaves
   have hpre : IsPullback pr.hom f'.hom f.hom g.hom := by
     have hcan := AlgebraicSpaces.isPullback_fiberProduct B S hS f g
@@ -73,16 +92,16 @@ theorem isRelativelyAmple_of_baseChange_etale_of_isRepresentable
       ((ObjectProperty.ι _).mapIso (hsq.isoIsPullback _ _ hcan))
       (congrArg InducedCategory.Hom.hom (hsq.isoIsPullback_hom_fst _ _ hcan))
       (congrArg InducedCategory.Hom.hom (hsq.isoIsPullback_hom_snd _ _ hcan))
-  have hsq₁ : IsPullback (yoneda.map (yoneda.preimage (eY.hom ≫ pr.hom ≫ X.1.reprW.inv)))
+  have hsq₁ : IsPullback (yoneda.map (yoneda.preimage (eY.hom ≫ pr.hom ≫ X.obj.reprW.inv)))
       (yoneda.map (yoneda.preimage (eY.hom ≫ f'.hom ≫ eV.hom)))
-      (yoneda.map (yoneda.preimage (X.1.reprW.hom ≫ f.hom ≫ eU.hom))) (yoneda.map h₀) :=
-    hpre.of_iso eY.symm X.1.reprW.symm eV eU
+      (yoneda.map (yoneda.preimage (X.obj.reprW.hom ≫ f.hom ≫ eU.hom))) (yoneda.map h₀) :=
+    hpre.of_iso eY.symm X.obj.reprW.symm eV eU
       (by simp) (by simp) (by simp) hg
   have hsq₂ := IsPullback.of_map yoneda (yoneda.map_injective (by simpa using hsq₁.w)) hsq₁
-  obtain ⟨e⟩ := nonempty_baseChangeModule_baseChange_of_isInvertible L hLinv X.1.reprX Y₀
-    X.1.reprW.hom (yoneda.preimage (eY.hom ≫ pr.hom ≫ X.1.reprW.inv))
+  obtain ⟨e⟩ := nonempty_baseChangeModule_baseChange_of_isInvertible L hLinv X.obj.reprX Y₀
+    X.obj.reprW.hom (yoneda.preimage (eY.hom ≫ pr.hom ≫ X.obj.reprW.inv))
   rw [hpr] at e
-  have hMinv := isInvertibleModule_baseChangeModule L hLinv X.1.reprX X.1.reprW.hom
+  have hMinv := isInvertibleModule_baseChangeModule L hLinv X.obj.reprX X.obj.reprW.hom
   have := hNinv
   have := hU₀
   have := hV₀

@@ -258,7 +258,9 @@ def towerSuccHom {Y : Scheme.{u}} (s : Y ⟶ Spec (.of k)) [Smooth s] (hp : IsPr
   have h : 𝟙 (tower (m + 1) E).1 ≫ (kernelTower m E).2 ≫ bundleProj E ≫ s =
       (tower (m + 1) E).2 ≫ s :=
     (Category.id_comp _).trans (Category.assoc (kernelTower m E).2 (bundleProj E) s).symm
-  SmoothProjectiveScheme.homMk (𝟙 (tower (m + 1) E).1) h
+  -- the source and target named: unifying `h` through the expected type times out
+  SmoothProjectiveScheme.homMk (X := towerObj s hp (m + 1) E (r + 1) hE hm)
+    (Y := kernelTowerObj s hp m E r hm) (𝟙 (tower (m + 1) E).1) h
 
 /-- The inverse of `towerSuccHom`. -/
 def towerSuccInv {Y : Scheme.{u}} (s : Y ⟶ Spec (.of k)) [Smooth s] (hp : IsProjective s)
@@ -271,7 +273,9 @@ def towerSuccInv {Y : Scheme.{u}} (s : Y ⟶ Spec (.of k)) [Smooth s] (hp : IsPr
   have h : 𝟙 (tower (m + 1) E).1 ≫ (tower (m + 1) E).2 ≫ s =
       (kernelTower m E).2 ≫ bundleProj E ≫ s :=
     (Category.id_comp _).trans (Category.assoc (kernelTower m E).2 (bundleProj E) s)
-  SmoothProjectiveScheme.homMk (𝟙 (tower (m + 1) E).1) h
+  -- the source and target named, as in `towerSuccHom`
+  SmoothProjectiveScheme.homMk (X := kernelTowerObj s hp m E r hm)
+    (Y := towerObj s hp (m + 1) E (r + 1) hE hm) (𝟙 (tower (m + 1) E).1) h
 
 /-- `towerSuccInv` is a left inverse of `towerSuccHom`. -/
 theorem towerSuccHom_inv {Y : Scheme.{u}} (s : Y ⟶ Spec (.of k)) [Smooth s] (hp : IsProjective s)

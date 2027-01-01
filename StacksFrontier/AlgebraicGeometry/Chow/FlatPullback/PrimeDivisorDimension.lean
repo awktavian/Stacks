@@ -1,6 +1,6 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Chow.FirstChernClass.PrimeDivisor
+public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.Chow.FlatPullback.ExtendedIntegers
 public import StacksFrontier.AlgebraicGeometry.Chow.PrincipalDivisorPushforward.Codimension
 public import StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartier.Codimension
@@ -66,7 +66,7 @@ divisor, read through the presentation of an integral closed subscheme by its id
 @[stacks 02RK "prime_divisor_iff_delta_dimension"]
 theorem exists_primeDivisor_iff_codimension_one {X : Scheme.{u}} (I : X.IdealSheafData)
     (hI : IsIntegral I.subscheme) :
-    (∃ D : Stacks.Divisors.PrimeDivisor X, D.idealSheaf = I) ↔
+    (∃ D : AlgebraicGeometry.PrimeDivisor X, D.idealSheaf = I) ↔
       codimension (IrreducibleCloseds.closureSingleton (genericPointOf I hI)) = 1 := by
   refine ⟨?_, fun h ↦ ⟨⟨I, hI, h⟩, rfl⟩⟩
   rintro ⟨D, rfl⟩
@@ -100,7 +100,7 @@ theorem codimension_one_iff_schemeDeltaDimension (C : ChowSituation.{u}) {X : Sc
     (hI : IsIntegral I.subscheme) :
     codimension (IrreducibleCloseds.closureSingleton (genericPointOf I hI)) = 1 ↔
       schemeDeltaDimension C (I.subschemeι ≫ f) = schemeDeltaDimension C f + (-1 : ℤ) := by
-  rw [Stacks.Divisors.PrimeDivisor.codimension_closureSingleton,
+  rw [← AlgebraicGeometry.coheight_eq_codimension_closureSingleton,
     schemeDeltaDimension_subschemeι_comp C f I hI, schemeDeltaDimension_add_neg_one_eq C f,
     ← relativeDimension_eq_sub_one_iff_coheight_eq_one C f
       (schemeDeltaDimension_eq_genericPoint C f) (genericPointOf I hI)]
@@ -116,16 +116,17 @@ Stacks 02RK. -/
 theorem deltaDimension_irreducibleComponent_of_coheight_eq_one (C : ChowSituation.{u})
     {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] [IsIntegral X]
     (D : X.IdealSheafData) (Z : irreducibleComponents D.subscheme)
-    (hZ : coheight (D.subschemeι.base Z.2.1.genericPoint) = 1) :
+    (hZ : coheight (D.subschemeι.base Z.property.1.genericPoint) = 1) :
     (deltaDimension C (D.subschemeι ≫ f)
-        ⟨Z, Z.2.1, isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.2⟩ : EInt) =
+        ⟨Z, Z.property.1,
+            isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.property⟩ : EInt) =
       schemeDeltaDimension C f + (-1 : ℤ) := by
   have hval : deltaDimension C (D.subschemeι ≫ f)
-      ⟨Z, Z.2.1, isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.2⟩ =
-      relativeDimension C.dimensionFunction f (D.subschemeι.base Z.2.1.genericPoint) := by
-    rw [deltaDimension_eq_of_isGenericPoint C (D.subschemeι ≫ f) _ Z.2.1.genericPoint
-      (Z.2.1.isGenericPoint_genericPoint
-        (isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.2)),
+      ⟨Z, Z.property.1, isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.property⟩ =
+      relativeDimension C.dimensionFunction f (D.subschemeι.base Z.property.1.genericPoint) := by
+    rw [deltaDimension_eq_of_isGenericPoint C (D.subschemeι ≫ f) _ Z.property.1.genericPoint
+      (Z.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.property)),
       relativeDimension_comp_closedImmersion]
   rw [hval, relativeDimension_eq_sub_one_of_coheight_eq_one C f
     (schemeDeltaDimension_eq_genericPoint C f) hZ, schemeDeltaDimension_add_neg_one_eq]
@@ -143,15 +144,16 @@ theorem deltaDimension_irreducibleComponent_isEffectiveCartierDivisor (C : ChowS
     (D : X.IdealSheafData) (hD : Stacks.Divisors.IsEffectiveCartierDivisor D)
     (Z : irreducibleComponents D.subscheme) :
     (deltaDimension C (D.subschemeι ≫ f)
-        ⟨Z, Z.2.1, isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.2⟩ : EInt) =
+        ⟨Z, Z.property.1,
+            isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.property⟩ : EInt) =
       schemeDeltaDimension C f + (-1 : ℤ) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   refine deltaDimension_irreducibleComponent_of_coheight_eq_one C f D Z ?_
   exact_mod_cast
-    (ringKrullDim_stalk_eq_coheight (D.subschemeι.base Z.2.1.genericPoint)).symm.trans
-      (ringKrullDim_stalk_eq_one_of_isEffectiveCartierDivisor D hD Z.2.1.genericPoint
-        ⟨Z, Z.2.1.isGenericPoint_genericPoint
-          (isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.2)⟩)
+    (ringKrullDim_stalk_eq_coheight (D.subschemeι.base Z.property.1.genericPoint)).symm.trans
+      (ringKrullDim_stalk_eq_one_of_isEffectiveCartierDivisor D hD Z.property.1.genericPoint
+        ⟨Z, Z.property.1.isGenericPoint_genericPoint
+          (isClosed_of_mem_irreducibleComponents (Z : Set D.subscheme) Z.property)⟩)
 
 end Stacks.Chow
 

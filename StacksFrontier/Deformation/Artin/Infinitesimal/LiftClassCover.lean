@@ -35,14 +35,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T' : BigFpp
 /-- A morphism of lifts over the identity gives equal classes. -/
 theorem underFiberClass_eq_of_hom {U V : BigFppfOver B S hS} {x : 𝒳.val.obj}
     (hx : 𝒳.val.p.obj x = U) (aa : U ⟶ V)
-    (s t : (Under.post 𝒳.val.p).Fiber (Under.mk (eqToHom hx ≫ aa))) (θ : s.1.right ⟶ t.1.right)
-    (hθ : 𝒳.val.p.IsHomLift (𝟙 V) θ) (hw : s.1.hom ≫ θ = t.1.hom) :
+    (s t : (Under.post 𝒳.val.p).Fiber (Under.mk (eqToHom hx ≫ aa))) (θ : s.val.right ⟶ t.val.right)
+    (hθ : 𝒳.val.p.IsHomLift (𝟙 V) θ) (hw : s.val.hom ≫ θ = t.val.hom) :
     (Quotient.mk (isIsomorphicSetoid _) s) = Quotient.mk _ t := by
   have : IsIso θ := 𝒳.isFiberedInGroupoids.isIso_of_isHomLift_id θ hθ
   have hinv : 𝒳.val.p.IsHomLift (𝟙 V) (CategoryTheory.inv θ) := by
     have := IsHomLift.inv 𝒳.val.p (𝟙 V) θ
     simpa using this
-  have hw' : t.1.hom ≫ CategoryTheory.inv θ = s.1.hom := by
+  have hw' : t.val.hom ≫ CategoryTheory.inv θ = s.val.hom := by
     rw [IsIso.comp_inv_eq]
     exact hw.symm
   let φ : s ⟶ t := underFiberHomMk 𝒳.val.p hx aa θ hθ hw
@@ -72,15 +72,16 @@ theorem injective_underFiberClassPullback_of_cover (h𝒳 : IsAlgebraicStack.{u,
   obtain ⟨u₂, v₂, hu₂, hv₂, ρ₂, hρ₂, hw₂⟩ :=
     exists_cartesian_underFiberClassPullback 𝒳.val.p 𝒳.isFiberedInGroupoids k hpb.w α hα t₂
   obtain ⟨e⟩ := Quotient.exact (hv₁.trans (h.trans hv₂.symm))
-  have hθv : v₁.1.hom ≫ e.hom.1.right = v₂.1.hom := Under.w e.hom.1
-  have hθvl : 𝒳.val.p.IsHomLift (𝟙 c') e.hom.1.right :=
-    underPost_isHomLift_right 𝒳.val.p _ e.hom.1 e.hom.2
+  have hθv : v₁.val.hom ≫ e.hom.val.right = v₂.val.hom := Under.w e.hom.val
+  have hθvl : 𝒳.val.p.IsHomLift (𝟙 c') e.hom.val.right :=
+    underPost_isHomLift_right 𝒳.val.p _ e.hom.val e.hom.property
   have := hρ₁.toIsHomLift
   have := hρ₂.toIsHomLift
   obtain ⟨θ, hθ, hφθ⟩ := exists_hom_of_cover_of_arrSpace h𝒳 harr i hi j l k hpb hkf hks hkp hx α
     hα
-    v₁.1.hom (underFiber_isHomLift 𝒳.val.p hy l v₁) u₁.1.hom (underFiber_isHomLift 𝒳.val.p hx i u₁)
-    u₂.1.hom (underFiber_isHomLift 𝒳.val.p hx i u₂) ρ₁ inferInstance (e.hom.1.right ≫ ρ₂)
+    v₁.val.hom (underFiber_isHomLift 𝒳.val.p hy l v₁) u₁.val.hom (underFiber_isHomLift
+        𝒳.val.p hx i u₁)
+    u₂.val.hom (underFiber_isHomLift 𝒳.val.p hx i u₂) ρ₁ inferInstance (e.hom.val.right ≫ ρ₂)
     (GroupoidLift.StackChart.isHomLift_of_eq (Category.id_comp k) inferInstance) hw₁
     (by rw [← Category.assoc, hθv, hw₂])
   rw [← hu₁, ← hu₂]
@@ -138,26 +139,26 @@ theorem underFiberClassPullback_eq_iff_of_cover (h𝒳 : IsAlgebraicStack.{u, w}
     obtain ⟨ea⟩ := Quotient.exact hva'
     obtain ⟨eb⟩ := Quotient.exact hvb'
     obtain ⟨θ⟩ := Quotient.exact (hva.trans (heq.trans hvb.symm))
-    have : 𝒳.val.p.IsHomLift (𝟙 c') ea.hom.1.right :=
-      underPost_isHomLift_right 𝒳.val.p _ ea.hom.1 ea.hom.2
-    have : 𝒳.val.p.IsHomLift (𝟙 c') eb.hom.1.right :=
-      underPost_isHomLift_right 𝒳.val.p _ eb.hom.1 eb.hom.2
-    have : 𝒳.val.p.IsHomLift (𝟙 c'') θ.hom.1.right :=
-      underPost_isHomLift_right 𝒳.val.p _ θ.hom.1 θ.hom.2
+    have : 𝒳.val.p.IsHomLift (𝟙 c') ea.hom.val.right :=
+      underPost_isHomLift_right 𝒳.val.p _ ea.hom.val ea.hom.property
+    have : 𝒳.val.p.IsHomLift (𝟙 c') eb.hom.val.right :=
+      underPost_isHomLift_right 𝒳.val.p _ eb.hom.val eb.hom.property
+    have : 𝒳.val.p.IsHomLift (𝟙 c'') θ.hom.val.right :=
+      underPost_isHomLift_right 𝒳.val.p _ θ.hom.val θ.hom.property
     have := hρa.toIsHomLift
     have := hρb.toIsHomLift
     obtain ⟨z, hz, φ, ρ, hφ, hρ, hw⟩ := exists_lift_of_cover_of_arrSpace h𝒳 harr i hi j l k hpb
       hl hkf hks hkp
-      k₁ k₂ hpb₂ j₂ l₂ hpb₃ h₁ h₂ hh₁ hh₂ hh₁j hh₂j hx α hα v.1.hom
-      (underFiber_isHomLift 𝒳.val.p hy l v) γ₁ γ₂ hγ₁ hγ₂ hγ (ρa ≫ ea.hom.1.right)
-      (θ.hom.1.right ≫ ρb ≫ eb.hom.1.right)
+      k₁ k₂ hpb₂ j₂ l₂ hpb₃ h₁ h₂ hh₁ hh₂ hh₁j hh₂j hx α hα v.val.hom
+      (underFiber_isHomLift 𝒳.val.p hy l v) γ₁ γ₂ hγ₁ hγ₂ hγ (ρa ≫ ea.hom.val.right)
+      (θ.hom.val.right ≫ ρb ≫ eb.hom.val.right)
       (GroupoidLift.StackChart.isHomLift_of_eq (Category.comp_id k₁) inferInstance)
       (GroupoidLift.StackChart.isHomLift_of_eq (by rw [Category.id_comp, Category.comp_id])
-        (inferInstance : 𝒳.val.p.IsHomLift (𝟙 c'' ≫ k₂ ≫ 𝟙 c') _)) va.1.hom
+        (inferInstance : 𝒳.val.p.IsHomLift (𝟙 c'' ≫ k₂ ≫ 𝟙 c') _)) va.val.hom
       (underFiber_isHomLift 𝒳.val.p hy₂ l₂ va)
-      (by rw [← Category.assoc, hwa, Category.assoc, Under.w ea.hom.1])
-      (by rw [← Category.assoc, Under.w θ.hom.1, ← Category.assoc, hwb, Category.assoc,
-        Under.w eb.hom.1])
+      (by rw [← Category.assoc, hwa, Category.assoc, Under.w ea.hom.val])
+      (by rw [← Category.assoc, Under.w θ.hom.val, ← Category.assoc, hwb, Category.assoc,
+        Under.w eb.hom.val])
     exact ⟨_, (eq_underFiberClassPullback_of_cartesian 𝒳.val.p hp k hpb.w α hα
       (underFiberObjMk 𝒳.val.p hx i φ hφ) v rfl rfl ρ (hp.isStronglyCartesian_homLift k ρ) hw).symm⟩
   · rintro ⟨s, rfl⟩

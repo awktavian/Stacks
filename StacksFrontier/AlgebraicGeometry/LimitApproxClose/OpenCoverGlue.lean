@@ -86,24 +86,24 @@ lemma gluePairInr_gluePairOpensHom :
 
 /-- The canonical morphism sends a point of the first leg to the underlying point of `S`. -/
 lemma gluePairOpensHom_inl_apply (p : (U₁ : Scheme.{u})) :
-    gluePairOpensHom S U₁ U₂ (gluePairInl _ _ p) = p.1 :=
+    gluePairOpensHom S U₁ U₂ (gluePairInl _ _ p) = p.val :=
   congrArg (fun k : (U₁ : Scheme.{u}) ⟶ S ↦ k p) (gluePairInl_gluePairOpensHom S U₁ U₂)
 
 /-- The canonical morphism sends a point of the second leg to the underlying point of `S`. -/
 lemma gluePairOpensHom_inr_apply (q : (U₂ : Scheme.{u})) :
-    gluePairOpensHom S U₁ U₂ (gluePairInr _ _ q) = q.1 :=
+    gluePairOpensHom S U₁ U₂ (gluePairInr _ _ q) = q.val :=
   congrArg (fun k : (U₂ : Scheme.{u}) ⟶ S ↦ k q) (gluePairInr_gluePairOpensHom S U₁ U₂)
 
 /-- **Two points of the two opens with the same image are already identified in the glueing.** -/
 lemma gluePairInl_eq_gluePairInr_of_val_eq (p : (U₁ : Scheme.{u})) (q : (U₂ : Scheme.{u}))
-    (hpq : p.1 = q.1) :
+    (hpq : p.val = q.val) :
     gluePairInl (S.homOfLE (inf_le_left : U₁ ⊓ U₂ ≤ U₁))
         (S.homOfLE (inf_le_right : U₁ ⊓ U₂ ≤ U₂)) p =
       gluePairInr (S.homOfLE (inf_le_left : U₁ ⊓ U₂ ≤ U₁))
         (S.homOfLE (inf_le_right : U₁ ⊓ U₂ ≤ U₂)) q := by
-  have hp2 : p.1 ∈ U₂ := by rw [hpq]; exact q.2
+  have hp2 : p.val ∈ U₂ := by rw [hpq]; exact q.property
   refine (gluePairInl_eq_gluePairInr_iff _ _).mpr
-    ⟨⟨p.1, ⟨p.2, hp2⟩⟩, Subtype.ext ?_, Subtype.ext ?_⟩
+    ⟨⟨p.val, ⟨p.property, hp2⟩⟩, Subtype.ext ?_, Subtype.ext ?_⟩
   · exact Scheme.homOfLE_apply _ _
   · exact (Scheme.homOfLE_apply _ _).trans hpq
 
@@ -137,8 +137,8 @@ lemma opensRange_gluePairOpensHom : (gluePairOpensHom S U₁ U₂).opensRange = 
   refine le_antisymm (fun x hx ↦ ?_) (fun x hx ↦ ?_)
   · obtain ⟨t, rfl⟩ := hx
     obtain ⟨p, rfl⟩ | ⟨q, rfl⟩ := gluePair_jointly_surjective _ _ t
-    · exact Opens.mem_sup.mpr (Or.inl ((gluePairOpensHom_inl_apply S U₁ U₂ p) ▸ p.2))
-    · exact Opens.mem_sup.mpr (Or.inr ((gluePairOpensHom_inr_apply S U₁ U₂ q) ▸ q.2))
+    · exact Opens.mem_sup.mpr (Or.inl ((gluePairOpensHom_inl_apply S U₁ U₂ p) ▸ p.property))
+    · exact Opens.mem_sup.mpr (Or.inr ((gluePairOpensHom_inr_apply S U₁ U₂ q) ▸ q.property))
   · rcases Opens.mem_sup.mp hx with h | h
     · exact ⟨gluePairInl _ _ ⟨x, h⟩, gluePairOpensHom_inl_apply S U₁ U₂ ⟨x, h⟩⟩
     · exact ⟨gluePairInr _ _ ⟨x, h⟩, gluePairOpensHom_inr_apply S U₁ U₂ ⟨x, h⟩⟩
@@ -166,12 +166,12 @@ lemma preimage_gluePairOpensHom_left :
   refine le_antisymm (fun t ht ↦ ?_) (fun t ht ↦ ?_)
   · obtain ⟨p, rfl⟩ | ⟨q, rfl⟩ := gluePair_jointly_surjective _ _ t
     · exact ⟨p, rfl⟩
-    · have hq : q.1 ∈ U₁ := (gluePairOpensHom_inr_apply S U₁ U₂ q) ▸ ht
-      exact ⟨⟨q.1, hq⟩, gluePairInl_eq_gluePairInr_of_val_eq S U₁ U₂ ⟨q.1, hq⟩ q rfl⟩
+    · have hq : q.val ∈ U₁ := (gluePairOpensHom_inr_apply S U₁ U₂ q) ▸ ht
+      exact ⟨⟨q.val, hq⟩, gluePairInl_eq_gluePairInr_of_val_eq S U₁ U₂ ⟨q.val, hq⟩ q rfl⟩
   · obtain ⟨p, rfl⟩ := ht
-    show gluePairOpensHom S U₁ U₂ (gluePairInl _ _ p) ∈ U₁
+    change gluePairOpensHom S U₁ U₂ (gluePairInl _ _ p) ∈ U₁
     rw [gluePairOpensHom_inl_apply]
-    exact p.2
+    exact p.property
 
 /-- **The second open is the preimage of the image of the second leg.** -/
 lemma preimage_gluePairOpensHom_right :
@@ -180,12 +180,12 @@ lemma preimage_gluePairOpensHom_right :
         (S.homOfLE (inf_le_right : U₁ ⊓ U₂ ≤ U₂))).opensRange := by
   refine le_antisymm (fun t ht ↦ ?_) (fun t ht ↦ ?_)
   · obtain ⟨p, rfl⟩ | ⟨q, rfl⟩ := gluePair_jointly_surjective _ _ t
-    · have hp : p.1 ∈ U₂ := (gluePairOpensHom_inl_apply S U₁ U₂ p) ▸ ht
-      exact ⟨⟨p.1, hp⟩, (gluePairInl_eq_gluePairInr_of_val_eq S U₁ U₂ p ⟨p.1, hp⟩ rfl).symm⟩
+    · have hp : p.val ∈ U₂ := (gluePairOpensHom_inl_apply S U₁ U₂ p) ▸ ht
+      exact ⟨⟨p.val, hp⟩, (gluePairInl_eq_gluePairInr_of_val_eq S U₁ U₂ p ⟨p.val, hp⟩ rfl).symm⟩
     · exact ⟨q, rfl⟩
   · obtain ⟨q, rfl⟩ := ht
-    show gluePairOpensHom S U₁ U₂ (gluePairInr _ _ q) ∈ U₂
+    change gluePairOpensHom S U₁ U₂ (gluePairInr _ _ q) ∈ U₂
     rw [gluePairOpensHom_inr_apply]
-    exact q.2
+    exact q.property
 
 end AlgebraicGeometry.Scheme

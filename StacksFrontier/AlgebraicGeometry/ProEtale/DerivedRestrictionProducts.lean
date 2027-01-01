@@ -43,29 +43,34 @@ namespace AlgebraicGeometry.ProEtale
 
 attribute [local instance] HasDerivedCategory.standard
 
--- The universe-polymorphic instance `hasSheafify_proetale_addCommGrpCat` asks instance search to
--- solve `max (u + 1) ?v` against the value universe `max (u + 1) r w` of the modules here, which
--- the universe unifier cannot do; the sheafification it would supply is found without it.
-attribute [-instance] AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat
-
 variable (X : Scheme.{u}) (Λ : Type r) [CommRing Λ]
 
 /-- Countable products of sheaves of modules over the constant coefficient ring sheaf on
 `X_proét` are exact (Stacks 0947 (4)). -/
-instance hasExactLimitsOfShape_discrete_nat_modules :
+theorem hasExactLimitsOfShape_discrete_nat_modules :
     HasExactLimitsOfShape (Discrete ℕ) (RingedSite.Modules.{u + 1, u, max (u + 1) r w}
       (constantCoefficientRingedSite.{u, r, w} X Λ)) :=
+  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
+  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
   let h := Scheme.ProEt.testingFamily.{max (u + 1) r w} X
   Stacks.SheafOfModules.WeaklyContractible.hasExactLimitsOfShape_discrete_nat.{max (u + 1) r w}
     (R := (Stacks.SheafOfModules.Tensor.ringSheaf (constantCoefficientRingedSite.{u, r, w} X Λ).O))
     h.B h.hasEnoughObjects fun _ hU _ _ φ hφ => h.surjective_app hU φ hφ
 
+attribute [local instance] AlgebraicGeometry.ProEtale.hasExactLimitsOfShape_discrete_nat_modules
+
 /-- Countable products of sheaves of modules over the restriction of the constant coefficient
 ring sheaf to an object of `X_proét` are exact (Stacks 0947 (4)). -/
-instance hasExactLimitsOfShape_discrete_nat_modules_over (V : X.ProEt) :
+theorem hasExactLimitsOfShape_discrete_nat_modules_over (V : X.ProEt) :
     HasExactLimitsOfShape (Discrete ℕ) (SheafOfModules.{max (u + 1) r w}
       (((Stacks.SheafOfModules.Tensor.ringSheaf
         (constantCoefficientRingedSite.{u, r, w} X Λ).O)).over V)) :=
+  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+    ((constantCoefficientRingedSite.{u, r, w} X Λ).J.over V)
+  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+    ((constantCoefficientRingedSite.{u, r, w} X Λ).J.over V)
   let h := Stacks.WeaklyContractible.SliceTestingFamily.over _
     (Scheme.ProEt.testingFamily.{max (u + 1) r w} X) V
   Stacks.SheafOfModules.WeaklyContractible.hasExactLimitsOfShape_discrete_nat.{max (u + 1) r w}
@@ -73,12 +78,24 @@ instance hasExactLimitsOfShape_discrete_nat_modules_over (V : X.ProEt) :
       (constantCoefficientRingedSite.{u, r, w} X Λ).O)).over V)
     h.B h.hasEnoughObjects fun _ hU _ _ φ hφ => h.surjective_app hU φ hφ
 
+attribute [local instance]
+  AlgebraicGeometry.ProEtale.hasExactLimitsOfShape_discrete_nat_modules_over
+
 /-- **Restriction to an object of `X_proét` commutes with countable products in the derived
 categories.** The restriction of sheaves of modules to the slice site over `V` is exact and
 commutes with products, and countable products are exact on both sites, so they are computed
 termwise in both derived categories. -/
 theorem preservesLimitsOfShape_overRestrictionDerived (V : X.ProEt) :
-    PreservesLimitsOfShape (Discrete ℕ) (overRestrictionDerived.{u, r, w} X Λ V) := by
+    PreservesLimitsOfShape (Discrete ℕ) (overRestrictionDerived.{u, r, w} X Λ V) :=
+  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
+  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
+  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+    ((constantCoefficientRingedSite.{u, r, w} X Λ).J.over V)
+  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+    ((constantCoefficientRingedSite.{u, r, w} X Λ).J.over V)
+  by
   let : PreservesFiniteLimits (SheafOfModules.overFunctor.{max (u + 1) r w}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
         (constantCoefficientRingedSite.{u, r, w} X Λ).O)) V) :=

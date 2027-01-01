@@ -51,21 +51,21 @@ lemma exists_pow_le_of_support_le [IsNoetherian X] {I J : X.IdealSheafData}
     rw [← Scheme.IdealSheafData.vanishingIdeal_support]
     exact Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal.mp h
   have hpow : ∀ U : X.affineOpens, ∃ n : ℕ, I.ideal U ^ n ≤ J.ideal U := fun U =>
-    have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
     Ideal.exists_pow_le_of_le_radical_of_fg (Scheme.IdealSheafData.le_def.mp hrad U)
       (Ideal.fg_of_isNoetherianRing _)
   choose n hn using hpow
-  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U.1 : Set X))
-    (fun U ↦ U.1.2) fun x _ ↦ by
+  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U.val : Set X))
+    (fun U ↦ U.val.is_open') fun x _ ↦ by
       obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp
         ((iSup_affineOpens_eq_top X).ge (Set.mem_univ x))
       exact Set.mem_iUnion.mpr ⟨U, hU⟩
-  refine ⟨s.sup n, Scheme.IdealSheafData.le_of_iSup_eq_top (fun U : s ↦ U.1) ?_ fun U ↦ ?_⟩
+  refine ⟨s.sup n, Scheme.IdealSheafData.le_of_iSup_eq_top (fun U : s ↦ U.val) ?_ fun U ↦ ?_⟩
   · refine top_le_iff.mp fun x _ ↦ ?_
     obtain ⟨U, hU⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU.1⟩, hU.2⟩
   · simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply]
-    exact (Ideal.pow_le_pow_right (Finset.le_sup U.2)).trans (hn U.1)
+    exact (Ideal.pow_le_pow_right (Finset.le_sup U.property)).trans (hn U.val)
 
 /-- If `𝓘^c ⊆ 𝓙`, then `𝓘^{cn} M ⊆ 𝓙^n M` for every sheaf of modules `M`. -/
 lemma idealPowerMultiple_mul_le {I J : X.IdealSheafData} {c : ℕ} (h : I ^ c ≤ J) (n : ℕ)

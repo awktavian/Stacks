@@ -31,6 +31,8 @@ which `AlgebraicGeometry.Space.restrictSectionAlong` is spelled, and the compari
 spellings of the same terms meet inside large terms, which the elaborator compares slowly.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -51,7 +53,7 @@ theorem exists_iso_hom_eq {C : Type*} [Category* C] {X Y : C} (f : X ⟶ Y) [IsI
 
 /-- The chart restriction of a morphism of modules, on the reading of a section over the chart. -/
 theorem chartRestrictionSheafMap_app_top_topEquiv {X : AlgebraicSpaces B S hS}
-    {G G' : Modules.{u, u} B S hS X.1 X.2} (κ : G ⟶ G') (A : SmallEtale B S hS X.1)
+    {G G' : Modules.{u, u} B S hS X.obj X.property} (κ : G ⟶ G') (A : SmallEtale B S hS X.obj)
     (x : G.val.obj (op A)) :
     Scheme.Modules.Hom.app (chartRestrictionSheafMap B S hS X κ A) ⊤
         (chartRestrictionSheafTopEquiv B S hS X G A x) =
@@ -61,13 +63,13 @@ theorem chartRestrictionSheafMap_app_top_topEquiv {X : AlgebraicSpaces B S hS}
 /-- The comparison of Stacks 03LU at a module, in the spelling
 `AlgebraicGeometry.Space.modulePullbackCompIsoHomApp`, is an isomorphism. -/
 theorem isIso_modulePullbackCompIsoHomApp {X Y Z : AlgebraicSpaces B S hS} (k : Z ⟶ Y) (p : Y ⟶ X)
-    (G : Modules.{u, u} B S hS X.1 X.2) : IsIso (modulePullbackCompIsoHomApp k p G) :=
+    (G : Modules.{u, u} B S hS X.obj X.property) : IsIso (modulePullbackCompIsoHomApp k p G) :=
   inferInstanceAs (IsIso ((modulePullbackCompIso B S hS k p).app G).hom)
 
 /-- The chart restriction of an isomorphism of modules, followed by the identification of chart
 restrictions with restrictions to the chart scheme, on the reading of a global section. -/
 theorem chartRestrictionSheafMapIso_trans_hom_app_topEquiv {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (κ : M ≅ N) (A : SmallEtale B S hS Z.1)
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (κ : M ≅ N) (A : SmallEtale B S hS Z.obj)
     (y : M.val.obj (op A)) :
     Scheme.Modules.Hom.app (chartRestrictionSheafMapIso B S hS κ A ≪≫
         (restrictToChartSchemeIsoChartRestrictionSheaf B S hS Z N A).symm).hom ⊤
@@ -79,41 +81,43 @@ theorem chartRestrictionSheafMapIso_trans_hom_app_topEquiv {Z : AlgebraicSpaces 
 
 /-- `AlgebraicGeometry.Space.pointGlobalSection`, unfolded. -/
 theorem pointGlobalSection_eq_topEquiv {XV : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS XV.1 XV.2) (U : BigFppfOver B S hS)
+    (M : Modules.{u, u} B S hS XV.obj XV.property) (U : BigFppfOver B S hS)
     (k : representedAlgebraicSpace B S hS U ⟶ XV)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS XV.1 XV.2).O)).obj M) :
+      (ringSheaf (smallEtaleRingedSite B S hS XV.obj XV.property).O)).obj M) :
     pointGlobalSection B S hS M U k s =
       chartRestrictionSheafTopEquiv B S hS (representedAlgebraicSpace B S hS U)
         ((modulePullback B S hS k).obj M) (idEtaleChart B S hS U)
-        (((globalSectionsPullbackMap B S hS k M).hom s).1 (op (idEtaleChart B S hS U))) :=
+        (((globalSectionsPullbackMap B S hS k M).hom s).val (op (idEtaleChart B S hS U))) :=
   rfl
 
 /-- `AlgebraicGeometry.Space.chartRestrictionSheafMapIso_trans_hom_app_topEquiv` on the
 pair-reading of a section along a scheme point. -/
 theorem chartRestrictionSheafMapIso_trans_hom_app_pointGlobalSection {XV : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS XV.1 XV.2) (U : BigFppfOver B S hS)
+    (M : Modules.{u, u} B S hS XV.obj XV.property) (U : BigFppfOver B S hS)
     (k : representedAlgebraicSpace B S hS U ⟶ XV)
-    {N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).1
-      (representedAlgebraicSpace B S hS U).2}
+    {N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).obj
+      (representedAlgebraicSpace B S hS U).property}
     (κ : (modulePullback B S hS k).obj M ≅ N)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS XV.1 XV.2).O)).obj M) :
+      (ringSheaf (smallEtaleRingedSite B S hS XV.obj XV.property).O)).obj M) :
     Scheme.Modules.Hom.app (chartRestrictionSheafMapIso B S hS κ (idEtaleChart B S hS U) ≪≫
         (restrictToChartSchemeIsoChartRestrictionSheaf B S hS (representedAlgebraicSpace B S hS U)
           N (idEtaleChart B S hS U)).symm).hom ⊤ (pointGlobalSection B S hS M U k s) =
       (restrictToChartSchemeTopSectionsAddEquiv B S hS (representedAlgebraicSpace B S hS U) N
         (idEtaleChart B S hS U)).symm
         (κ.hom.val.app (op (idEtaleChart B S hS U))
-          (((globalSectionsPullbackMap B S hS k M).hom s).1 (op (idEtaleChart B S hS U)))) := by
+          (((globalSectionsPullbackMap B S hS k M).hom s).val (op (idEtaleChart B S hS U)))) := by
   rw [pointGlobalSection_eq_topEquiv]
   exact chartRestrictionSheafMapIso_trans_hom_app_topEquiv κ (idEtaleChart B S hS U) _
 
 /-- An isomorphism of modules gives an isomorphism of chart restrictions, compatible with the
 readings of global sections. -/
 private theorem exists_chartRestrictionIso_of_isIso {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (A : SmallEtale B S hS Z.1) (f : M ⟶ N) [IsIso f] :
-    ∃ β : chartRestrictionSheaf B S hS Z M A ≅ restrictToChartSchemeModules B S hS Z.1 Z.2 N A,
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (A : SmallEtale B S hS Z.obj) (f : M ⟶
+        N) [IsIso f] :
+    ∃ β : chartRestrictionSheaf B S hS Z M A ≅
+      restrictToChartSchemeModules B S hS Z.obj Z.property N A,
       ∀ y, Scheme.Modules.Hom.app β.hom ⊤ (chartRestrictionSheafTopEquiv B S hS Z M A y) =
         (restrictToChartSchemeTopSectionsAddEquiv B S hS Z N A).symm (f.val.app (op A) y) := by
   obtain ⟨e, he⟩ := exists_iso_hom_eq f
@@ -129,12 +133,13 @@ global sections this identification carries the pair-reading of a section `s` to
 its image `(j ≫ p_V)^* s`.  By `AlgebraicGeometry.Space.restrictSectionAlong_eq` that image is the
 restriction of `s` to the fibre, up to the identification along `j ≫ p_V = p`. -/
 theorem exists_pointReadingIso {X XV : AlgebraicSpaces B S hS} (pV : XV ⟶ X)
-    (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶ XV.1) (G : Modules.{u, u} B S hS X.1 X.2) :
+    (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶
+        XV.obj) (G : Modules.{u, u} B S hS X.obj X.property) :
     ∃ β : chartRestrictionSheaf B S hS (representedAlgebraicSpace B S hS U)
           ((modulePullback B S hS (representedPointHom U jV)).obj
             ((modulePullback B S hS pV).obj G)) (idEtaleChart B S hS U) ≅
-        restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).1
-          (representedAlgebraicSpace B S hS U).2
+        restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).obj
+          (representedAlgebraicSpace B S hS U).property
           ((modulePullback B S hS (representedPointHom U jV ≫ pV)).obj G)
           (idEtaleChart B S hS U),
       ∀ y, Scheme.Modules.Hom.app β.hom ⊤
@@ -153,16 +158,17 @@ theorem exists_pointReadingIso {X XV : AlgebraicSpaces B S hS} (pV : XV ⟶ X)
 /-- `Γ` of a morphism followed by an identification of sections along an equality of morphisms,
 on a section, evaluated at an étale chart. -/
 theorem spaceModuleSectionsPullbackCongr_hom_map_val {Z Z' : AlgebraicSpaces B S hS}
-    {g g' : Z' ⟶ Z} (e : g = g') (G : Modules.{u, u} B S hS Z.1 Z.2)
-    {N : Modules.{u, u} B S hS Z'.1 Z'.2} (a : N ⟶ (modulePullback B S hS g).obj G)
+    {g g' : Z' ⟶ Z} (e : g = g') (G : Modules.{u, u} B S hS Z.obj Z.property)
+    {N : Modules.{u, u} B S hS Z'.obj Z'.property} (a : N ⟶ (modulePullback B S hS g).obj G)
     (x : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Z'.1 Z'.2).O)).obj N)
-    (A : SmallEtale B S hS Z'.1) :
+      (ringSheaf (smallEtaleRingedSite B S hS Z'.obj Z'.property).O)).obj N)
+    (A : SmallEtale B S hS Z'.obj) :
     ((spaceModuleSectionsPullbackCongr e G).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Z'.1 Z'.2).O)).map a).hom x)).1 (op A) =
+          (ringSheaf (smallEtaleRingedSite B S hS Z'.obj Z'.property).O)).map a).hom
+              x)).val (op A) =
       (eqToHom (congrArg (fun k ↦ (modulePullback B S hS k).obj G) e)).val.app (op A)
-        (a.val.app (op A) (x.1 (op A))) := by
+        (a.val.app (op A) (x.val (op A))) := by
   subst e
   rfl
 
@@ -170,10 +176,10 @@ theorem spaceModuleSectionsPullbackCongr_hom_map_val {Z Z' : AlgebraicSpaces B S
 Stacks 03LU applied to the value of the inverse image of the section, followed by the
 identification along `j ≫ p_V = p`. -/
 theorem restrictSectionAlong_val_idEtaleChart {X XV : AlgebraicSpaces B S hS} (pV : XV ⟶ X)
-    (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶ XV.1) (p : yoneda.obj U ⟶ X.1)
-    (h : jV ≫ pV.hom = p) (G : Modules.{u, u} B S hS X.1 X.2)
+    (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶ XV.obj) (p : yoneda.obj U ⟶ X.obj)
+    (h : jV ≫ pV.hom = p) (G : Modules.{u, u} B S hS X.obj X.property)
     (s : spaceModuleSections XV ((modulePullback B S hS pV).obj G)) :
-    (restrictSectionAlong pV U jV p h G s).1 (op (idEtaleChart B S hS U)) =
+    (restrictSectionAlong pV U jV p h G s).val (op (idEtaleChart B S hS U)) =
       (eqToHom (congrArg (fun k ↦ (modulePullback B S hS k).obj G)
         (ObjectProperty.hom_ext _ h :
           representedPointHom U jV ≫ pV = ObjectProperty.homMk p))).val.app
@@ -181,30 +187,16 @@ theorem restrictSectionAlong_val_idEtaleChart {X XV : AlgebraicSpaces B S hS} (p
         ((modulePullbackCompIsoHomApp (representedPointHom U jV) pV G).val.app
           (op (idEtaleChart B S hS U))
           (((globalSectionsPullbackMap B S hS (representedPointHom U jV)
-            ((modulePullback B S hS pV).obj G)).hom s).1 (op (idEtaleChart B S hS U)))) := by
+            ((modulePullback B S hS pV).obj G)).hom s).val (op (idEtaleChart B S hS U)))) := by
   rw [restrictSectionAlong_eq]
   exact spaceModuleSectionsPullbackCongr_hom_map_val _ G _ _ _
-
-/-- The sections map of a composite of isomorphisms of modules on a scheme. -/
-theorem scheme_modules_iso_trans_hom_app {Z : Scheme.{u}} {P Q R : Z.Modules} (e : P ≅ Q)
-    (e' : Q ≅ R) (U : Z.Opens) (x : Γ(P, U)) :
-    Scheme.Modules.Hom.app (e ≪≫ e').hom U x =
-      Scheme.Modules.Hom.app e'.hom U (Scheme.Modules.Hom.app e.hom U x) :=
-  rfl
-
-/-- An isomorphism of modules on a scheme undoes its inverse on sections. -/
-theorem scheme_modules_iso_hom_app_inv_app {Z : Scheme.{u}} {P Q : Z.Modules} (e : P ≅ Q)
-    (U : Z.Opens) (y : Γ(Q, U)) :
-    Scheme.Modules.Hom.app e.hom U (Scheme.Modules.Hom.app e.inv U y) = y := by
-  rw [← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, e.inv_hom_id]
-  rfl
 
 /-- **Passing from the chart reading to the reading at a scheme point.**  An isomorphism out of
 the restriction of `k^*M` to the identity chart of `h_U`, computed on chart readings of sections,
 is an isomorphism out of `AlgebraicGeometry.Space.pointModule` computed on pair-readings.  Stated
 for variables, so that the two spellings of the scheme of `U` are compared on small terms. -/
 theorem exists_pointModule_iso_of_chartRestriction {XV : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS XV.1 XV.2) (U : BigFppfOver B S hS)
+    (M : Modules.{u, u} B S hS XV.obj XV.property) (U : BigFppfOver B S hS)
     (k : representedAlgebraicSpace B S hS U ⟶ XV)
     {N : ((BigFppfOver.toScheme B S hS).obj U).Modules}
     (Ψ : chartRestrictionSheaf B S hS (representedAlgebraicSpace B S hS U)
@@ -213,7 +205,7 @@ theorem exists_pointModule_iso_of_chartRestriction {XV : AlgebraicSpaces B S hS}
     (h : ∀ i, Scheme.Modules.Hom.app Ψ.hom ⊤
       (chartRestrictionSheafTopEquiv B S hS (representedAlgebraicSpace B S hS U)
         ((modulePullback B S hS k).obj M) (idEtaleChart B S hS U)
-        (((globalSectionsPullbackMap B S hS k M).hom (s i)).1
+        (((globalSectionsPullbackMap B S hS k M).hom (s i)).val
           (op (idEtaleChart B S hS U)))) = t i) :
     ∃ Φ : pointModule B S hS M U k ≅ N,
       ∀ i, Scheme.Modules.Hom.app Φ.hom ⊤ (pointGlobalSection B S hS M U k (s i)) = t i :=
@@ -225,16 +217,16 @@ on `U`, and let the sections `s_i` of `p_V^*𝒢` restrict on the fibre to the s
 corresponding under `E` to sections `t_i` of `N`.  Then the reading of `p_V^*𝒢` along `j` is
 identified with `N` by an isomorphism carrying the pair-readings of the `s_i` to the `t_i`. -/
 theorem exists_pointModule_iso_of_restrictSectionAlong {X XV : AlgebraicSpaces B S hS}
-    (pV : XV ⟶ X) (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶ XV.1) (p : yoneda.obj U ⟶ X.1)
-    (h : jV ≫ pV.hom = p) (G : Modules.{u, u} B S hS X.1 X.2)
+    (pV : XV ⟶ X) (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶ XV.obj) (p : yoneda.obj U ⟶ X.obj)
+    (h : jV ≫ pV.hom = p) (G : Modules.{u, u} B S hS X.obj X.property)
     {N : ((BigFppfOver.toScheme B S hS).obj U).Modules}
-    (E : restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).1
-      (representedAlgebraicSpace B S hS U).2
+    (E : restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).obj
+      (representedAlgebraicSpace B S hS U).property
       ((modulePullback B S hS (ObjectProperty.homMk p :
         representedAlgebraicSpace B S hS U ⟶ X)).obj G) (idEtaleChart B S hS U) ≅ N)
     {ι : Type*} (s : ι → spaceModuleSections XV ((modulePullback B S hS pV).obj G))
     (t : ι → Γ(N, ⊤))
-    (hst : ∀ i, (restrictSectionAlong pV U jV p h G (s i)).1 (op (idEtaleChart B S hS U)) =
+    (hst : ∀ i, (restrictSectionAlong pV U jV p h G (s i)).val (op (idEtaleChart B S hS U)) =
       restrictToChartSchemeTopSectionsAddEquiv B S hS (representedAlgebraicSpace B S hS U)
         ((modulePullback B S hS (ObjectProperty.homMk p :
           representedAlgebraicSpace B S hS U ⟶ X)).obj G) (idEtaleChart B S hS U)
@@ -262,9 +254,10 @@ theorem exists_pointModule_iso_of_restrictSectionAlong {X XV : AlgebraicSpaces B
 
 section Generic
 
-variable {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
-  (hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property M)
+variable {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
+  (hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property M)
   {r : ℕ} (s : Fin (r + 1) → spaceModuleSections X M)
 
 /-- The read sections have no common zero at a scheme point whose reading is identified with an
@@ -286,15 +279,15 @@ given sections is that pair. -/
 theorem isomorphic_pointGeneratingTuple_of_iso (U : BigFppfOver B S hS)
     (x : (sectionsGenerationLocus B S hS M hinv s).toFunctor.obj (op U))
     {N : ((BigFppfOver.toScheme B S hS).obj U).Modules} [hN : Stacks.Ample.IsInvertibleModule _ N]
-    (Φ : pointModule B S hS M U (sectionPoint B S hS x.1) ≅ N) (t : Fin (r + 1) → Γ(N, ⊤))
+    (Φ : pointModule B S hS M U (sectionPoint B S hS x.val) ≅ N) (t : Fin (r + 1) → Γ(N, ⊤))
     (ht : Stacks.ProjectiveFromSections.GeneratesStalks t)
     (hΦ : ∀ i, Scheme.Modules.Hom.app Φ.hom ⊤
-      (pointGlobalSection B S hS M U (sectionPoint B S hS x.1) (s i)) = t i) :
+      (pointGlobalSection B S hS M U (sectionPoint B S hS x.val) (s i)) = t i) :
     Stacks.ProjectiveSpaceModuli.Isomorphic (pointGeneratingTuple B S hS M hinv s U x)
       ⟨N, hN, t, ht⟩ := by
   refine ⟨pointBundleIso B S hS M U _ ≪≫ Φ, fun i ↦ ?_⟩
   change Scheme.Modules.Hom.app (pointBundleIso B S hS M U _ ≪≫ Φ).hom ⊤
-    (pointBundleSection B S hS M U (sectionPoint B S hS x.1) (s i)) = t i
+    (pointBundleSection B S hS M U (sectionPoint B S hS x.val) (s i)) = t i
   rw [pointBundleSection_def, scheme_modules_iso_trans_hom_app, ← hΦ i]
   exact congrArg (Scheme.Modules.Hom.app Φ.hom ⊤)
     (scheme_modules_iso_hom_app_inv_app (pointBundleIso B S hS M U _) ⊤ _)
@@ -307,20 +300,21 @@ under `E` to generating sections `t_i` of an invertible module `N` on `U`.  Then
 have no common zero at `x₀`, and the component of `φ` at `x₀` is the morphism `φ_{(N, t)}` of
 Stacks 01ND. -/
 theorem exists_mem_sectionsGenerationLocus_pointClassifyingMap_eq {X XV : AlgebraicSpaces B S hS}
-    (pV : XV ⟶ X) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1)
-    (G : Modules.{u, u} B S hS X.1 X.2)
-    (hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS XV.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS XV.1 XV.2).O)).property
+    (pV : XV ⟶ X) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj)
+    (G : Modules.{u, u} B S hS X.obj X.property)
+    (hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS XV.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS XV.obj XV.property).O)).property
         ((modulePullback B S hS pV).obj G))
     {r : ℕ} (s : Fin (r + 1) → spaceModuleSections XV ((modulePullback B S hS pV).obj G))
-    (x₀ : XV.1.obj (op U)) (h : yonedaEquiv.symm x₀ ≫ pV.hom = p)
+    (x₀ : XV.obj.obj (op U)) (h : yonedaEquiv.symm x₀ ≫ pV.hom = p)
     {N : ((BigFppfOver.toScheme B S hS).obj U).Modules} [hN : Stacks.Ample.IsInvertibleModule _ N]
-    (E : restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).1
-      (representedAlgebraicSpace B S hS U).2
+    (E : restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).obj
+      (representedAlgebraicSpace B S hS U).property
       ((modulePullback B S hS (ObjectProperty.homMk p :
         representedAlgebraicSpace B S hS U ⟶ X)).obj G) (idEtaleChart B S hS U) ≅ N)
     (t : Fin (r + 1) → Γ(N, ⊤)) (ht : Stacks.ProjectiveFromSections.GeneratesStalks t)
-    (hst : ∀ i, (restrictSectionAlong pV U (yonedaEquiv.symm x₀) p h G (s i)).1
+    (hst : ∀ i, (restrictSectionAlong pV U (yonedaEquiv.symm x₀) p h G (s i)).val
         (op (idEtaleChart B S hS U)) =
       restrictToChartSchemeTopSectionsAddEquiv B S hS (representedAlgebraicSpace B S hS U)
         ((modulePullback B S hS (ObjectProperty.homMk p :

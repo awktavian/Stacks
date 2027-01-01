@@ -30,6 +30,13 @@ sides of `Stacks.EtaleCohomology.etaleModulesEquivalence` by
 * `isTorsionEtaleModule_homology_etaleDerivedTensor`: the statement above.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -103,7 +110,6 @@ theorem isTorsionEtaleModule_homology_etaleDerivedTensor
     (forget₂ (ModuleCat.{u + 1} ℤ) AddCommGrpCat.{u + 1}).asEquivalence
   let G := eM.symm.trans Φ
   have : G.functor.Additive := Functor.additive_of_preserves_binary_products _
-  have : G.inverse.Additive := Functor.additive_of_preserves_binary_products _
   have hE' : ∀ m : ℤ, torsionSheafProperty X.smallEtaleTopology
       (G.functor.obj ((DerivedCategory.homologyFunctor _ m).obj (eD.functor.obj E))) := fun m =>
     isTorsionEtaleModule_of_iso (eM.inverse.mapIso

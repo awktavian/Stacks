@@ -130,13 +130,13 @@ instance (M N : RightModuleCat 𝒜) (n : ℤ) : AddCommGroup (HomogeneousMap M 
 /-- A homogeneous map sends the degree-`i` piece into the degree-`i + n` piece. -/
 theorem HomogeneousMap.map_grade {M N : RightModuleCat 𝒜} {n i : ℤ}
     (f : HomogeneousMap M N n) {x : M.Total} (hx : x ∈ M.grade i) :
-    f.1 x ∈ N.grade (i + n) := f.2.1 i x hx
+    f.val x ∈ N.grade (i + n) := f.property.1 i x hx
 
 /-- A homogeneous map is right-linear, without a sign in the action. -/
 @[simp]
 theorem HomogeneousMap.map_rightMul {M N : RightModuleCat 𝒜} {n : ℤ}
     (f : HomogeneousMap M N n) (j : ℤ) (a : 𝒜.piece j) (x : M.Total) :
-    f.1 (rightMul M j a x) = rightMul N j a (f.1 x) := f.2.2 j a x
+    f.val (rightMul M j a x) = rightMul N j a (f.val x) := f.property.2 j a x
 
 /-- Morphisms in the graded module category are finite sums of homogeneous maps. -/
 @[ega "II 2.1.2" "Hom_S(M"]
@@ -151,28 +151,29 @@ def toLinearMap (M N : RightModuleCat 𝒜) :
 /-- The single homogeneous summand `f` evaluates to the underlying linear map of `f`. -/
 @[simp]
 theorem toLinearMap_of {M N : RightModuleCat 𝒜} {n : ℤ} (f : HomogeneousMap M N n) :
-    toLinearMap M N (DirectSum.of _ n f) = f.1 :=
+    toLinearMap M N (DirectSum.of _ n f) = f.val :=
   DirectSum.toModule_lof R (φ := fun k ↦ (homogeneousMapSubmodule M N k).subtype) n f
 
 /-- Composition of homogeneous maps; degrees add. -/
 @[implicit_reducible]
 def HomogeneousMap.comp {M N P : RightModuleCat 𝒜} {m n : ℤ}
     (f : HomogeneousMap M N m) (g : HomogeneousMap N P n) : HomogeneousMap M P (m + n) :=
-  ⟨g.1.comp f.1, fun i x hx ↦ by
-      simpa only [LinearMap.comp_apply, add_assoc] using g.2.1 (i + m) (f.1 x) (f.2.1 i x hx),
-    fun j a x ↦ by rw [LinearMap.comp_apply, LinearMap.comp_apply, f.2.2, g.2.2]⟩
+  ⟨g.val.comp f.val, fun i x hx ↦ by
+      simpa only [LinearMap.comp_apply,
+          add_assoc] using g.property.1 (i + m) (f.val x) (f.property.1 i x hx),
+    fun j a x ↦ by rw [LinearMap.comp_apply, LinearMap.comp_apply, f.property.2, g.property.2]⟩
 
 /-- The underlying linear map of a composite of homogeneous maps is the composite of the
 underlying linear maps. -/
 @[simp]
 theorem HomogeneousMap.comp_val {M N P : RightModuleCat 𝒜} {m n : ℤ}
     (f : HomogeneousMap M N m) (g : HomogeneousMap N P n) :
-    (HomogeneousMap.comp f g).1 = g.1.comp f.1 := rfl
+    (HomogeneousMap.comp f g).val = g.val.comp f.val := rfl
 
 /-- Two homogeneous maps of the same degree are equal if they agree on every element. -/
 @[ext]
 theorem HomogeneousMap.ext {M N : RightModuleCat 𝒜} {n : ℤ}
-    (f g : HomogeneousMap M N n) (h : ∀ x, f.1 x = g.1 x) : f = g :=
+    (f g : HomogeneousMap M N n) (h : ∀ x, f.val x = g.val x) : f = g :=
   Subtype.ext (LinearMap.ext h)
 
 /-- Identity as a homogeneous map of degree zero. -/
@@ -183,7 +184,7 @@ def HomogeneousMap.id (M : RightModuleCat 𝒜) : HomogeneousMap M M 0 :=
 /-- The underlying linear map of the identity homogeneous map is the identity. -/
 @[simp]
 theorem HomogeneousMap.id_val (M : RightModuleCat 𝒜) :
-    (HomogeneousMap.id M).1 = LinearMap.id := rfl
+    (HomogeneousMap.id M).val = LinearMap.id := rfl
 
 /-- Homogeneous composition, bundled as an additive map in both variables. -/
 @[implicit_reducible]
@@ -241,7 +242,7 @@ theorem toLinearMap_id (M : RightModuleCat 𝒜) :
 
 private theorem of_eq_of_val_eq {M N : RightModuleCat 𝒜} {m n : ℤ}
     (f : HomogeneousMap M N m) (g : HomogeneousMap M N n) (h : m = n)
-    (hfg : f.1 = g.1) : DirectSum.of (fun k ↦ HomogeneousMap M N k) m f =
+    (hfg : f.val = g.val) : DirectSum.of (fun k ↦ HomogeneousMap M N k) m f =
       DirectSum.of (fun k ↦ HomogeneousMap M N k) n g := by
   subst h
   exact congrArg (DirectSum.of _ m) (Subtype.ext hfg)
@@ -380,11 +381,11 @@ theorem mem_grade_iff {M N : RightModuleCat 𝒜} {n : ℤ} {f : M ⟶ N} :
 noncomputable def degreeZeroHomEquiv (𝒜 : ExternallyGradedAlgebra.{u, v} R)
     (M N : RightModuleCat.{u, v, w} 𝒜) :
     { e : GradedCategory.DegreeZero.Hom R (RightModuleCat 𝒜) M N ≃ HomogeneousMap M N 0 //
-      ∀ f, (e f).1 = toLinearMap M N f.1 } :=
+      ∀ f, (e f).val = toLinearMap M N f.val } :=
   let hmem : ∀ f : GradedCategory.DegreeZero.Hom R (RightModuleCat 𝒜) M N,
       ∃ g : HomogeneousMap M N 0,
-        DirectSum.of (fun n ↦ HomogeneousMap M N n) 0 g = f.1 :=
-    fun f => (mem_grade_iff (R := R) (M := M) (N := N)).mp f.2
+        DirectSum.of (fun n ↦ HomogeneousMap M N n) 0 g = f.val :=
+    fun f => (mem_grade_iff (R := R) (M := M) (N := N)).mp f.property
   let e : GradedCategory.DegreeZero.Hom R (RightModuleCat 𝒜) M N ≃ HomogeneousMap M N 0 :=
     { toFun := fun f => Classical.choose (hmem f)
       invFun := fun g => ⟨DirectSum.of (fun n ↦ HomogeneousMap M N n) 0 g,
@@ -395,18 +396,18 @@ noncomputable def degreeZeroHomEquiv (𝒜 : ExternallyGradedAlgebra.{u, v} R)
           ⟨DirectSum.of (fun n ↦ HomogeneousMap M N n) 0 g,
             (mem_grade_iff (R := R) (M := M) (N := N)).mpr ⟨g, rfl⟩⟩)) }
   ⟨e, fun f => by
-    change (Classical.choose (hmem f)).1 = toLinearMap M N f.1
+    change (Classical.choose (hmem f)).val = toLinearMap M N f.val
     simpa only [toLinearMap_of] using congrArg (toLinearMap M N) (Classical.choose_spec (hmem f))⟩
 
 /-- Under the canonical identification, the identity is the identity homogeneous map. -/
 @[stacks 09MN "identities"]
 theorem degreeZeroHomEquiv_id (𝒜 : ExternallyGradedAlgebra.{u, v} R)
     (M : RightModuleCat.{u, v, w} 𝒜) :
-    ((degreeZeroHomEquiv 𝒜 M M).1
+    ((degreeZeroHomEquiv 𝒜 M M).val
       (GradedCategory.DegreeZero.identity R (RightModuleCat 𝒜) M)) =
       HomogeneousMap.id M := by
   refine HomogeneousMap.ext _ _ fun x ↦ ?_
-  rw [(degreeZeroHomEquiv 𝒜 M M).2]
+  rw [(degreeZeroHomEquiv 𝒜 M M).property]
   simp [GradedCategory.DegreeZero.identity, toLinearMap_category_id]
 
 /-- Under the canonical identification, composition is composition of homogeneous maps. -/
@@ -415,15 +416,15 @@ theorem degreeZeroHomEquiv_comp (𝒜 : ExternallyGradedAlgebra.{u, v} R)
     {M N P : RightModuleCat.{u, v, w} 𝒜}
     (f : GradedCategory.DegreeZero.Hom R (RightModuleCat 𝒜) M N)
     (g : GradedCategory.DegreeZero.Hom R (RightModuleCat 𝒜) N P) :
-    (degreeZeroHomEquiv 𝒜 M P).1
+    (degreeZeroHomEquiv 𝒜 M P).val
       (GradedCategory.DegreeZero.comp R (RightModuleCat 𝒜) f g) =
-      HomogeneousMap.comp ((degreeZeroHomEquiv 𝒜 M N).1 f)
-        ((degreeZeroHomEquiv 𝒜 N P).1 g) := by
+      HomogeneousMap.comp ((degreeZeroHomEquiv 𝒜 M N).val f)
+        ((degreeZeroHomEquiv 𝒜 N P).val g) := by
   refine HomogeneousMap.ext _ _ fun x ↦ ?_
-  rw [(degreeZeroHomEquiv 𝒜 M P).2]
+  rw [(degreeZeroHomEquiv 𝒜 M P).property]
   simp only [GradedCategory.DegreeZero.comp, toLinearMap_category_comp,
     LinearMap.comp_apply, HomogeneousMap.comp_val]
-  rw [(degreeZeroHomEquiv 𝒜 M N).2, (degreeZeroHomEquiv 𝒜 N P).2]
+  rw [(degreeZeroHomEquiv 𝒜 M N).property, (degreeZeroHomEquiv 𝒜 N P).property]
 
 end RightModuleCat
 

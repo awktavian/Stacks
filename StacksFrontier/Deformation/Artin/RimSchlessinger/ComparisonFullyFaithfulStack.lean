@@ -129,8 +129,8 @@ corner the terminal object `Over.mk (𝟙 Y')`; `hIsom` is condition (2) of
 isomorphism it provides and along `CategoryTheory.Over.iteratedSliceEquiv`. -/
 public theorem presheafGluesAt_isomPresheaf
     (hIsom : ∀ (U : BigFppfOver B S hS) (x y : p.Fiber U),
-      ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-        IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+      ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+        IsAlgebraicSpace B U.left.obj U.left.property F ∧
           Nonempty (F ⋙ uliftFunctor.{v, u} ≅
             ((Over.iteratedSliceBackward U).op ⋙ p.isomPresheaf x y) ⋙ uliftFunctor.{u, v}))
     {X X' Y Y' : BigFppfOver B S hS} (i : X ⟶ X') (f : X ⟶ Y) (a : X' ⟶ Y') (b : Y ⟶ Y')
@@ -147,12 +147,12 @@ public theorem presheafGluesAt_isomPresheaf
       (Over.homMk f rfl : Over.mk (f ≫ b) ⟶ Over.mk b)
       (overArrow a) (overArrow b) := by
   obtain ⟨F, hF, ⟨e⟩⟩ := hIsom Y' x y
-  have : IsAffineHom ((BigFppfOver.toScheme B Y'.left.1 Y'.left.2).map
+  have : IsAffineHom ((BigFppfOver.toScheme B Y'.left.obj Y'.left.property).map
       ((Over.iteratedSliceForward Y').map
         (Over.homMk f rfl : Over.mk (f ≫ b) ⟶ Over.mk b))) :=
     inferInstanceAs (IsAffineHom ((BigFppfOver.toScheme B S hS).map f))
   have hFglue := AlgebraicGeometry.Space.existsUnique_section_of_isThickening_of_isAffineHom
-    B Y'.left.1 Y'.left.2
+    B Y'.left.obj Y'.left.property
     ((Over.iteratedSliceForward Y').map (Over.homMk i w : Over.mk (f ≫ b) ⟶ Over.mk a))
     ((Over.iteratedSliceForward Y').map (Over.homMk f rfl : Over.mk (f ≫ b) ⟶ Over.mk b))
     ((Over.iteratedSliceForward Y').map (overArrow a))
@@ -173,8 +173,8 @@ private theorem overArrow_square {X X' Y Y' : BigFppfOver B S hS} (i : X ⟶ X')
 gives the base change of `γ` along `k`. -/
 private theorem isomPresheaf_map_overArrow_val {Y' V : BigFppfOver B S hS} (x y : p.Fiber Y')
     (γ : x ⟶ y) (k : V ⟶ Y') (s : (p.isomPresheaf x y).obj (op (Over.mk (𝟙 Y'))))
-    (hs : morSection p x y γ = s.1) :
-    ((p.isomPresheaf x y).map (overArrow k).op s).1 = (chosenPullbacks p).homMap k γ := by
+    (hs : morSection p x y γ = s.val) :
+    ((p.isomPresheaf x y).map (overArrow k).op s).val = (chosenPullbacks p).homMap k γ := by
   obtain ⟨s, hm⟩ := s
   cases hs
   change morRestrict p x y (overArrow k) (morSection p x y γ) = _
@@ -201,8 +201,8 @@ private theorem conj_inv_hom_eq {D : Type*} [Category* D] {A₁ A₂ B₁ B₂ T
 public theorem faithful_fiberSquareComparison_of_isomPresheafAlgebraic
     (hp : p.IsFiberedInGroupoids)
     (hIsom : ∀ (U : BigFppfOver B S hS) (x y : p.Fiber U),
-      ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-        IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+      ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+        IsAlgebraicSpace B U.left.obj U.left.property F ∧
           Nonempty (F ⋙ uliftFunctor.{v, u} ≅
             ((Over.iteratedSliceBackward U).op ⋙ p.isomPresheaf x y) ⋙ uliftFunctor.{u, v}))
     {X X' Y Y' : BigFppfOver B S hS} (i : X ⟶ X') (f : X ⟶ Y) (a : X' ⟶ Y') (b : Y ⟶ Y')
@@ -255,8 +255,8 @@ the fibre over `Y'` whose two chosen restrictions they are. -/
 public theorem full_fiberSquareComparison_of_isomPresheafAlgebraic
     (hp : p.IsFiberedInGroupoids)
     (hIsom : ∀ (U : BigFppfOver B S hS) (x y : p.Fiber U),
-      ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-        IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+      ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+        IsAlgebraicSpace B U.left.obj U.left.property F ∧
           Nonempty (F ⋙ uliftFunctor.{v, u} ≅
             ((Over.iteratedSliceBackward U).op ⋙ p.isomPresheaf x y) ⋙ uliftFunctor.{u, v}))
     {X X' Y Y' : BigFppfOver B S hS} (i : X ⟶ X') (f : X ⟶ Y) (a : X' ⟶ Y') (b : Y ⟶ Y')
@@ -302,9 +302,9 @@ public theorem full_fiberSquareComparison_of_isomPresheafAlgebraic
     presheafGluesAt_isomPresheaf B S hS p hIsom i f a b w hi hpush x y
       (sec (Over.mk a) β) (sec (Over.mk b) α) (Subtype.ext hcompat')
   have hsec : morSection p x y
-      ((pullbackFiberIdIso x).inv ≫ s.1 ≫ (pullbackFiberIdIso y).hom) = s.1 := by
+      ((pullbackFiberIdIso x).inv ≫ s.val ≫ (pullbackFiberIdIso y).hom) = s.val := by
     simp [morSection]
-  refine ⟨(pullbackFiberIdIso x).inv ≫ s.1 ≫ (pullbackFiberIdIso y).hom, ?_, ?_⟩
+  refine ⟨(pullbackFiberIdIso x).inv ≫ s.val ≫ (pullbackFiberIdIso y).hom, ?_, ?_⟩
   · exact (isomPresheaf_map_overArrow_val B S hS p x y _ b s hsec).symm.trans
       (congrArg Subtype.val hsb)
   · exact (isomPresheaf_map_overArrow_val B S hS p x y _ a s hsec).symm.trans
@@ -316,8 +316,8 @@ remaining half, essential surjectivity, is not proved here, so no tag is claimed
 public noncomputable def fullyFaithful_fiberSquareComparison_of_isomPresheafAlgebraic
     (hp : p.IsFiberedInGroupoids)
     (hIsom : ∀ (U : BigFppfOver B S hS) (x y : p.Fiber U),
-      ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-        IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+      ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+        IsAlgebraicSpace B U.left.obj U.left.property F ∧
           Nonempty (F ⋙ uliftFunctor.{v, u} ≅
             ((Over.iteratedSliceBackward U).op ⋙ p.isomPresheaf x y) ⋙ uliftFunctor.{u, v}))
     {X X' Y Y' : BigFppfOver B S hS} (i : X ⟶ X') (f : X ⟶ Y) (a : X' ⟶ Y') (b : Y ⟶ Y')

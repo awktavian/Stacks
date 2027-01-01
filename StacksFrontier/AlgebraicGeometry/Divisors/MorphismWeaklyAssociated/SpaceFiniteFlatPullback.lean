@@ -59,16 +59,16 @@ The source takes `G` quasi-coherent; that hypothesis is not needed. -/
 @[stacks 0CUT]
 theorem isWeaklyAssociatedPoint_modulePullback_iff_of_isFinite_of_isFlat (f : X ⟶ Y)
     (hfinite : IsFinite B S hS f.hom) (hflat : IsFlat B S hS f.hom)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (x : points B S hS X.1) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (x : points B S hS X.obj) :
     IsWeaklyAssociatedPoint B S hS X ((modulePullback B S hS f).obj G) x ↔
-      IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.1 f.hom x) := by
-  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X.1 x
+      IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.obj f.hom x) := by
+  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X.obj x
   exact (isWeaklyAssociatedPoint_iff_isWeaklyAssociatedPrime B S hS X
       ((modulePullback B S hS f).obj G) xbar.image xbar rfl).trans
     ((isWeaklyAssociatedPrime_geometricModuleStalk_modulePullback_iff B S hS f hfinite hflat
       xbar G).symm.trans
     (isWeaklyAssociatedPoint_iff_isWeaklyAssociatedPrime B S hS Y G
-      (pointsMap B S hS X.1 f.hom xbar.image) (geometricPointMap f.hom xbar) rfl).symm)
+      (pointsMap B S hS X.obj f.hom xbar.image) (geometricPointMap f.hom xbar) rfl).symm)
 
 end AlgebraicGeometry.Space
 

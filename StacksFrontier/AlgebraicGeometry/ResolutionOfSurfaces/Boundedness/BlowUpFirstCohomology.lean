@@ -29,6 +29,10 @@ combination of the monomials `fⁱ g²ᵏ⁻ⁱ / (fg)ᵏ`, each of which lies i
 * [Stacks Project, Tag 0AGS](https://stacks.math.columbia.edu/tag/0AGS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace HomogeneousLocalization
@@ -65,7 +69,7 @@ theorem exists_awayMapAdd_val_eq
         simpa using SetLike.mul_mem_graded ha (SetLike.pow_mem_graded e hf)
       refine ⟨(0, Away.mk 𝒜 hg e (a * f ^ e) hb), ?_⟩
       simp only [awayMapAdd, AddMonoidHom.coprod_apply, map_zero, zero_add,
-        RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe]
+        RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_ofClass]
       rw [Away.mk, val_awayMap_mk, Localization.mk_eq_mk_iff, Localization.r_iff_exists]
       refine ⟨1, ?_⟩
       simp only [OneMemClass.coe_one, one_mul]
@@ -76,7 +80,7 @@ theorem exists_awayMapAdd_val_eq
         simpa using SetLike.mul_mem_graded ha (SetLike.pow_mem_graded e hg)
       refine ⟨(Away.mk 𝒜 hf e (a * g ^ e) hb, 0), ?_⟩
       simp only [awayMapAdd, AddMonoidHom.coprod_apply, map_zero, add_zero,
-        RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe]
+        RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_ofClass]
       rw [Away.mk, val_awayMap_mk, Localization.mk_eq_mk_iff, Localization.r_iff_exists]
       refine ⟨1, ?_⟩
       simp only [OneMemClass.coe_one, one_mul]
@@ -88,8 +92,8 @@ theorem exists_awayMapAdd_val_eq
       rw [← DirectSum.decompose_of_mem_same 𝒜 ha, ← hrs, DirectSum.decompose_add,
         DirectSum.add_apply, AddMemClass.coe_add, DirectSum.coe_decompose_mul_add_of_right_mem 𝒜 hf,
         DirectSum.coe_decompose_mul_add_of_right_mem 𝒜 hg]
-    obtain ⟨z₁, hz₁⟩ := ih _ (DirectSum.decompose 𝒜 r n).2 (p + 1) q k (by omega)
-    obtain ⟨z₂, hz₂⟩ := ih _ (DirectSum.decompose 𝒜 s n).2 p (q + 1) k (by omega)
+    obtain ⟨z₁, hz₁⟩ := ih _ (DirectSum.decompose 𝒜 r n).property (p + 1) q k (by omega)
+    obtain ⟨z₂, hz₂⟩ := ih _ (DirectSum.decompose 𝒜 s n).property p (q + 1) k (by omega)
     refine ⟨z₁ + z₂, ?_⟩
     rw [map_add, val_add, hz₁, hz₂, Localization.add_mk_self, ha']
     congr 1
@@ -132,7 +136,7 @@ theorem exists_sections_eq_add (hspan : ∀ n, 0 < n → ∀ a ∈ 𝒜 n, a ∈
   simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
     CommRingCat.hom_ofHom] at e₁ e₂
   simp only [awayMapAdd, AddMonoidHom.coprod_apply, RingHom.toAddMonoidHom_eq_coe,
-    AddMonoidHom.coe_coe, map_add]
+    AddMonoidHom.coe_ofClass, map_add]
   rw [e₁, e₂]
 
 end AlgebraicGeometry.Proj
@@ -282,7 +286,6 @@ namespace Proj
 variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f g : A} (hf : f ∈ 𝒜 1) (hg : g ∈ 𝒜 1)
 
-include hf hg in
 /-- `D₊(f)` and `D₊(g)` cover `Proj A` when every homogeneous element of positive degree lies in
 `(f, g)`. -/
 theorem basicOpen_sup_basicOpen_eq_top
@@ -309,7 +312,7 @@ theorem subsingleton_cohomologyPresheaf_one_top
     (hspan : ∀ n, 0 < n → ∀ a ∈ 𝒜 n, a ∈ Ideal.span {f, g}) :
     Subsingleton (((structureAbelianSheaf (Proj 𝒜)).cohomologyPresheaf.{u} 1).obj
       (op (⊤ : (Proj 𝒜).Opens))) := by
-  rw [← basicOpen_sup_basicOpen_eq_top 𝒜 hf hg hspan]
+  rw [← basicOpen_sup_basicOpen_eq_top 𝒜 hspan]
   exact subsingleton_cohomologyPresheaf_one_sup_of_isAffineOpen
     (isAffineOpen_basicOpen 𝒜 f hf one_pos) (isAffineOpen_basicOpen 𝒜 g hg one_pos)
     (exists_sections_eq_add 𝒜 hf hg hspan _ (basicOpen_mul 𝒜 f g) inf_le_left inf_le_right)
@@ -329,28 +332,28 @@ by two sections `x, y`. Then the part `b⁻¹(V)` of the blowup lying over `V` h
 `H¹(b⁻¹(V), 𝒪) = 0`: it is the `Proj` of the Rees algebra of `I(V)`, which is generated in degree
 one by `x` and `y`. -/
 theorem subsingleton_cohomologyPresheaf_one_preimage_blowUp {X : Scheme.{u}}
-    (I : X.IdealSheafData) (V : X.affineOpens) (x y : Γ(X, V.1))
+    (I : X.IdealSheafData) (V : X.affineOpens) (x y : Γ(X, V.val))
     (hxy : I.ideal V = Ideal.span {x, y})
     [HasExt.{u} (Sheaf (Opens.grothendieckTopology (blowUp I)) Ab.{u})] :
     Subsingleton (((structureAbelianSheaf (blowUp I)).cohomologyPresheaf.{u} 1).obj
-      (op (blowUpToBase I ⁻¹ᵁ V.1))) := by
+      (op (blowUpToBase I ⁻¹ᵁ V.val))) := by
   let c := (reesSituation I).relativeProjChart V
   have hpb := (reesSituation I).relativeProjChart_isPullback V
-  have hrange : c ''ᵁ ⊤ = blowUpToBase I ⁻¹ᵁ V.1 := by
-    have : HasPullback (blowUpToBase I) V.1.ι := hpb.hasPullback
+  have hrange : c ''ᵁ ⊤ = blowUpToBase I ⁻¹ᵁ V.val := by
+    have : HasPullback (blowUpToBase I) V.val.ι := hpb.hasPullback
     calc c ''ᵁ ⊤ = c.opensRange := Scheme.Hom.image_top_eq_opensRange c
-      _ = (hpb.isoPullback.hom ≫ pullback.fst (blowUpToBase I) V.1.ι).opensRange := by
+      _ = (hpb.isoPullback.hom ≫ pullback.fst (blowUpToBase I) V.val.ι).opensRange := by
           simp only [hpb.isoPullback_hom_fst]
           rfl
-      _ = (pullback.fst (blowUpToBase I) V.1.ι).opensRange :=
+      _ = (pullback.fst (blowUpToBase I) V.val.ι).opensRange :=
           Scheme.Hom.opensRange_comp_of_isIso _ _
-      _ = blowUpToBase I ⁻¹ᵁ V.1.ι.opensRange := Scheme.Hom.opensRange_pullbackFst _ _
-      _ = blowUpToBase I ⁻¹ᵁ V.1 := by rw [Scheme.Opens.opensRange_ι]
+      _ = blowUpToBase I ⁻¹ᵁ V.val.ι.opensRange := Scheme.Hom.opensRange_pullbackFst _ _
+      _ = blowUpToBase I ⁻¹ᵁ V.val := by rw [Scheme.Opens.opensRange_ι]
   have hx : x ∈ I.ideal V := hxy ▸ Ideal.subset_span (by simp)
   have hy : y ∈ I.ideal V := hxy ▸ Ideal.subset_span (by simp)
-  let P := (reesSituation I).sectionRingGrading V.1
+  let P := (reesSituation I).sectionRingGrading V.val
   have hspan : ∀ n, 0 < n → ∀ a ∈ P n, a ∈ Ideal.span
-      {(reesDegreeOne I V ⟨x, hx⟩).1, (reesDegreeOne I V ⟨y, hy⟩).1} := by
+      {(reesDegreeOne I V ⟨x, hx⟩).val, (reesDegreeOne I V ⟨y, hy⟩).val} := by
     intro n hn a ha
     refine rees_homogeneous_mem_ideal I V _ (fun b => ?_) n hn a ha
     refine reesDegreeOne_mem_of_span I V ![x, y] (fun j => by fin_cases j <;> assumption)
@@ -360,8 +363,8 @@ theorem subsingleton_cohomologyPresheaf_one_preimage_blowUp {X : Scheme.{u}}
         exacts [Ideal.subset_span ⟨0, rfl⟩, Ideal.subset_span ⟨1, rfl⟩]) _ (fun j => ?_) b
     fin_cases j <;> exact Ideal.subset_span (by simp)
   have := hasExt_sheaf_opens_ab (Proj P)
-  have h := Proj.subsingleton_cohomologyPresheaf_one_top P (reesDegreeOne I V ⟨x, hx⟩).2
-    (reesDegreeOne I V ⟨y, hy⟩).2 hspan
+  have h := Proj.subsingleton_cohomologyPresheaf_one_top P (reesDegreeOne I V ⟨x, hx⟩).property
+    (reesDegreeOne I V ⟨y, hy⟩).property hspan
   rw [← hrange]
   exact ((c.structureSheafCohomologyPresheafIso.{u} 1).app (op ⊤)).addCommGroupIsoToAddEquiv
     |>.toEquiv.subsingleton
@@ -529,7 +532,7 @@ theorem isZeroFirstStructureSheafCohomology_blowUp_of_isRegularLocalRing {W : Sc
       IdealSheafData.stalk_vanishingIdeal_singleton w hw, ← hspan]
     congr 1
     ext z
-    simp [Matrix.range_cons, Matrix.range_empty, Set.union_empty, or_comm]
+    simp [Matrix.range_cons, Matrix.range_empty, or_comm]
   obtain ⟨V, hwV, a, ha, -⟩ :=
     Stacks.AlgebraicGeometry.RegularIdealSheaf.exists_affineOpen_span_eq_ideal_isRegular_germ M w
       hwM ![x, y] hstalk (by simpa using hregxy)
@@ -540,7 +543,7 @@ theorem isZeroFirstStructureSheafCohomology_blowUp_of_isRegularLocalRing {W : Sc
     simp [Fin.exists_fin_two, eq_comm]
   let U : W.Opens := ⟨M.supportᶜ, M.support.isClosed.isOpen_compl⟩
   have : IsIso (blowUpToBase M ∣_ U) := isIso_blowUp_restrict_compl_support M
-  have hUV : V.1 ⊔ U = ⊤ := by
+  have hUV : V.val ⊔ U = ⊤ := by
     refine top_le_iff.mp fun z _ => ?_
     by_cases hz : z = w
     · exact Or.inl (hz ▸ hwV)
@@ -550,7 +553,7 @@ theorem isZeroFirstStructureSheafCohomology_blowUp_of_isRegularLocalRing {W : Sc
   have := hasExt_sheaf_opens_ab W
   have := hasExt_sheaf_opens_ab (blowUp M)
   exact (Stacks.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top _ 1).2 <|
-    subsingleton_cohomologyPresheaf_one_top_of_isIso_morphismRestrict (blowUpToBase M) U V.1
+    subsingleton_cohomologyPresheaf_one_top_of_isIso_morphismRestrict (blowUpToBase M) U V.val
       hUV ((Stacks.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top _ 1).1 hW)
       (subsingleton_cohomologyPresheaf_one_preimage_blowUp M V (a 0) (a 1) ha')
 

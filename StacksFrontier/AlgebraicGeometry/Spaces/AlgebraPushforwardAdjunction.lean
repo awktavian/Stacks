@@ -83,7 +83,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The direct image `g_* 𝒞` of a sheaf of `𝒪_Y`-algebras along `g : Y ⟶ X`, as a sheaf of
 `𝒪_X`-algebras through `g♯ : 𝒪_X ⟶ g_* 𝒪_Y`. -/
 def algebraPushforward (g : Y ⟶ X) :
-    AlgebraSheaf.{u, u} B S hS Y.1 Y.2 ⥤ AlgebraSheaf.{u, u} B S hS X.1 X.2 where
+    AlgebraSheaf.{u, u} B S hS Y.obj Y.property ⥤ AlgebraSheaf.{u, u} B S hS X.obj X.property where
   obj C := AlgebraSheaf.ofHom ((smallEtaleRingedToposHom B S hS g).fSharp ≫
     (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS g).toToposHom).map C.hom)
   map {C D} φ := AlgebraSheaf.ofHomMap
@@ -98,7 +98,7 @@ def algebraPushforward (g : Y ⟶ X) :
 
 /-- The underlying sheaf of rings of `g_* 𝒞` is the direct image of that of `𝒞`. -/
 @[simp]
-theorem algebraPushforward_obj_right (g : Y ⟶ X) (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) :
+theorem algebraPushforward_obj_right (g : Y ⟶ X) (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) :
     ((algebraPushforward B S hS g).obj C).right =
       (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS g).toToposHom).obj
         C.right :=
@@ -107,7 +107,7 @@ theorem algebraPushforward_obj_right (g : Y ⟶ X) (C : AlgebraSheaf.{u, u} B S 
 /-- The structure map of `g_* 𝒞` is `g♯` followed by the direct image of the structure map
 of `𝒞`. -/
 @[simp]
-theorem algebraPushforward_obj_hom (g : Y ⟶ X) (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) :
+theorem algebraPushforward_obj_hom (g : Y ⟶ X) (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) :
     ((algebraPushforward B S hS g).obj C).hom =
       (smallEtaleRingedToposHom B S hS g).fSharp ≫
         (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS g).toToposHom).map
@@ -117,7 +117,7 @@ theorem algebraPushforward_obj_hom (g : Y ⟶ X) (C : AlgebraSheaf.{u, u} B S hS
 /-- The underlying morphism of sheaves of rings of `g_* φ` is the direct image of that of
 `φ`. -/
 @[simp]
-theorem algebraPushforward_map_right (g : Y ⟶ X) {C D : AlgebraSheaf.{u, u} B S hS Y.1 Y.2}
+theorem algebraPushforward_map_right (g : Y ⟶ X) {C D : AlgebraSheaf.{u, u} B S hS Y.obj Y.property}
     (φ : C ⟶ D) :
     ((algebraPushforward B S hS g).map φ).right =
       (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS g).toToposHom).map
@@ -133,7 +133,7 @@ variable {B S hS}
 /-- The ring-level transpose of `g♯`, followed by the structure map of `𝒞`, is the transpose of
 the structure map of `g_* 𝒞`. -/
 theorem commRingImageAdjunction_homEquiv_structure (g : Y ⟶ X)
-    (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) :
+    (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) :
     (commRingImageAdjunction (smallEtaleRingedToposHom B S hS g).toToposHom).homEquiv _ _
         (structurePullbackMap B S hS g ≫ C.hom) =
       ((algebraPushforward B S hS g).obj C).hom :=
@@ -147,7 +147,8 @@ theorem commRingImageAdjunction_homEquiv_structure (g : Y ⟶ X)
 /-- A morphism `g^* 𝒜 ⟶ 𝒞` of algebra sheaves, restricted to `g⁻¹𝒜`, restricts further on
 `g⁻¹𝒪_X` to the inverse-image structure map followed by the structure map of `𝒞`. -/
 theorem ringSheafPullback_map_hom_comp_algebraPullbackMap (g : Y ⟶ X)
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} {C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2}
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property}
     (φ : (algebraPullback B S hS g).obj A ⟶ C) :
     (ringSheafPullback B S hS g).map A.hom ≫ (algebraPullbackMap B S hS g).app A ≫ φ.right =
       structurePullbackMap B S hS g ≫ C.hom :=
@@ -155,8 +156,8 @@ theorem ringSheafPullback_map_hom_comp_algebraPullbackMap (g : Y ⟶ X)
     (congrArg (structurePullbackMap B S hS g ≫ ·) (AlgebraSheaf.hom_comp_right φ))
 
 /-- The forward direction of the adjunction: transpose the restriction of `φ` to `g⁻¹𝒜`. -/
-def algebraPullbackHomEquivToFun (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (φ : (algebraPullback B S hS g).obj A ⟶ C) :
+def algebraPullbackHomEquivToFun (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (φ : (algebraPullback B S hS g).obj A ⟶ C) :
     A ⟶ (algebraPushforward B S hS g).obj C :=
   AlgebraSheaf.homMk
     ((commRingImageAdjunction (smallEtaleRingedToposHom B S hS g).toToposHom).homEquiv _ _
@@ -172,7 +173,8 @@ def algebraPullbackHomEquivToFun (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X
 /-- The transpose of a morphism `𝒜 ⟶ g_* 𝒞` of algebra sheaves, restricted on `g⁻¹𝒪_X`, is the
 inverse-image structure map followed by the structure map of `𝒞`. -/
 theorem ringSheafPullback_map_hom_comp_homEquiv_symm (g : Y ⟶ X)
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} {C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2}
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property}
     (ψ : A ⟶ (algebraPushforward B S hS g).obj C) :
     (ringSheafPullback B S hS g).map A.hom ≫
         ((commRingImageAdjunction (smallEtaleRingedToposHom B S hS g).toToposHom).homEquiv
@@ -189,8 +191,9 @@ theorem ringSheafPullback_map_hom_comp_homEquiv_symm (g : Y ⟶ X)
 
 /-- The inverse direction of the adjunction: the pushout map out of `𝒪_Y ⊗_{g⁻¹𝒪_X} g⁻¹𝒜`
 given by the transpose of `ψ` and the structure map of `𝒞`. -/
-def algebraPullbackHomEquivInvFun (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (ψ : A ⟶ (algebraPushforward B S hS g).obj C) :
+def algebraPullbackHomEquivInvFun (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (ψ : A ⟶
+        (algebraPushforward B S hS g).obj C) :
     (algebraPullback B S hS g).obj A ⟶ C :=
   AlgebraSheaf.homMk
     ((algebraPullback_isPushout B S hS g A).desc
@@ -201,8 +204,8 @@ def algebraPullbackHomEquivInvFun (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS 
 
 /-- **Pullback of algebra sheaves is left adjoint to direct image**: algebra maps
 `g^* 𝒜 ⟶ 𝒞` correspond to algebra maps `𝒜 ⟶ g_* 𝒞`. -/
-def algebraPullbackHomEquiv (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) :
+def algebraPullbackHomEquiv (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) :
     ((algebraPullback B S hS g).obj A ⟶ C) ≃ (A ⟶ (algebraPushforward B S hS g).obj C) where
   toFun := algebraPullbackHomEquivToFun g A C
   invFun := algebraPullbackHomEquivInvFun g A C
@@ -218,7 +221,8 @@ def algebraPullbackHomEquiv (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.
 /-- The adjunction bijection on underlying sheaves of rings: the ring-level transpose of the
 restriction to `g⁻¹𝒜`. -/
 theorem algebraPullbackHomEquiv_apply_right (g : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (C : AlgebraSheaf.{u, u} B S hS Y.obj
+        Y.property)
     (φ : (algebraPullback B S hS g).obj A ⟶ C) :
     (algebraPullbackHomEquiv g A C φ).right =
       (commRingImageAdjunction (smallEtaleRingedToposHom B S hS g).toToposHom).homEquiv _ _
@@ -228,7 +232,8 @@ theorem algebraPullbackHomEquiv_apply_right (g : Y ⟶ X)
 /-- The inverse of the adjunction bijection, restricted to `g⁻¹𝒜`, is the ring-level inverse
 transpose. -/
 theorem algebraPullbackMap_app_comp_algebraPullbackHomEquiv_symm_right (g : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (C : AlgebraSheaf.{u, u} B S hS Y.obj
+        Y.property)
     (ψ : A ⟶ (algebraPushforward B S hS g).obj C) :
     (algebraPullbackMap B S hS g).app A ≫ ((algebraPullbackHomEquiv g A C).symm ψ).right =
       ((commRingImageAdjunction (smallEtaleRingedToposHom B S hS g).toToposHom).homEquiv
@@ -238,7 +243,8 @@ theorem algebraPullbackMap_app_comp_algebraPullbackHomEquiv_symm_right (g : Y �
 /-- The inverse of the adjunction bijection is natural in the algebra on `X`, on the restriction
 to the inverse image `g⁻¹𝒜`. -/
 theorem algebraPullbackMap_app_comp_algebraPullbackHomEquiv_symm_comp (g : Y ⟶ X)
-    {A A' : AlgebraSheaf.{u, u} B S hS X.1 X.2} {C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2}
+    {A A' : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property}
     (f : A ⟶ A') (ψ : A' ⟶ (algebraPushforward B S hS g).obj C) :
     (algebraPullbackMap B S hS g).app A ≫ ((algebraPullbackHomEquiv g A C).symm (f ≫ ψ)).right =
       (algebraPullbackMap B S hS g).app A ≫
@@ -308,7 +314,7 @@ pullback**: for `g : Y ⟶ X`, `W` an algebraic space over `Y` and `𝒜` a shea
 transpose by which the points of a relative spectrum over `X` lying over a chart `Y` are read
 as points of the relative spectrum over `Y` of the pullback. -/
 def pushforwardAlgebraCompHomEquiv (g : Y ⟶ X) (W : Over Y)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
     (A ⟶ pushforwardAlgebra B S hS (Over.mk (W.hom ≫ g))) ≃
       ((algebraPullback B S hS g).obj A ⟶ pushforwardAlgebra B S hS W) :=
   ((algebraPushforwardPushforwardAlgebraIso B S hS g W).homToEquiv).symm.trans

@@ -142,7 +142,7 @@ public theorem genericPoint_mem_supp_of_mono_of_isTorsionFree {X : Scheme.{u}}
     (hF : F.IsCoherent) (hTF : Stacks.AlgebraicGeometry.ReflexiveModules.IsTorsionFree F)
     (u : M ⟶ F) [Mono u] (hM : ¬ IsZero M) : genericPoint X ∈ SheafOfModules.supp M := by
   obtain ⟨x, hx⟩ : (Stacks.Divisors.associatedPoints M).Nonempty :=
-    Set.nonempty_iff_ne_empty.mpr fun h => hM ((isZero_iff_associatedPoints_eq_empty X M).mpr h)
+    Set.ne_empty_iff_nonempty.mp fun h => hM ((isZero_iff_associatedPoints_eq_empty X M).mpr h)
   have hxF := associatedPoints_subset_of_mono u hx
   have hsupp : (SheafOfModules.supp F).Nonempty := ⟨x, associatedPoints_subset_support F hxF⟩
   have h12 := ((Stacks.AlgebraicGeometry.ReflexiveModules.isTorsionFree_tfae X F hsupp).out

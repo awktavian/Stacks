@@ -65,7 +65,7 @@ public theorem coe_mem_chartIdealSpan_of_mem_map (I : Ideal A) (S : Subalgebra A
     simpa using algebraMap_mul_mem_chartIdealSpan (S := S) ha (one_mem S)
   | zero => simp
   | add u v _ _ hu hv => simpa using Submodule.add_mem _ hu hv
-  | smul c u _ hu => simpa using mul_mem_chartIdealSpan c.2 hu
+  | smul c u _ hu => simpa using mul_mem_chartIdealSpan c.property hu
 
 /-- The extended ideal `I·S`, read inside `K`, is contained in the image of the extension of `I`
 to an ideal of `S`. -/
@@ -97,7 +97,7 @@ public theorem exists_eq_mul_pow_of_mem_chartIdealSpan (I : Ideal A) (S : Subalg
   have hzS : z ∈ S := mem_of_mem_chartIdealSpan hz
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.1
     (h ((coe_mem_chartIdealSpan_iff I S ⟨z, hzS⟩).1 hz))
-  exact ⟨(c : K), c.2, by simpa [pow_succ, mul_comm] using congrArg Subtype.val hc.symm⟩
+  exact ⟨(c : K), c.property, by simpa [pow_succ, mul_comm] using congrArg Subtype.val hc.symm⟩
 
 end Stacks.ResolutionOfSurfaces.CartierDescent
 

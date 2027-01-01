@@ -158,8 +158,7 @@ def freeSituationPieceRingEquiv (U : X.Opens) :
       rw [coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv]
       change _ = _ * _
       rw [coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv,
-        coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv, SetLike.coe_gMul, map_mul]
-      rfl)
+        coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv, SetLike.coe_gMul, map_mul])
 
 /-- `freeSituationPieceRingEquiv` on a homogeneous element is the degreewise comparison
 `chartPieceEquiv`, placed in its degree. -/
@@ -235,7 +234,7 @@ theorem freeSituationSectionsRingEquiv_symm_mem (U : X.Opens) {k : ℕ}
   rw [← freeSituationSectionsRingEquiv_coe_of_eq n U _
     ((chartPieceEquiv n U k).apply_symm_apply y),
     (freeSituationSectionsRingEquiv n U).symm_apply_apply]
-  exact ((chartPieceEquiv n U k).symm y).2
+  exact ((chartPieceEquiv n U k).symm y).property
 
 /-- **The comparison as a homomorphism of graded rings.** -/
 def freeSituationGradedHom (U : X.Opens) :

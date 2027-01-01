@@ -98,8 +98,8 @@ theorem map_inl_mul_map_inr_comm :
               (ExteriorAlgebra.map (LinearMap.inl R M N)) (a : ExteriorAlgebra R M)) := by
   intro i j a b
   exact exteriorPower_mul_comm_aux _
-    (map_mem_extPow_aux (R := R) (N₂ := M × N) (LinearMap.inl R M N) i _ a.2) _
-    (map_mem_extPow_aux (R := R) (N₂ := M × N) (LinearMap.inr R M N) j _ b.2)
+    (map_mem_extPow_aux (R := R) (N₂ := M × N) (LinearMap.inl R M N) i _ a.property) _
+    (map_mem_extPow_aux (R := R) (N₂ := M × N) (LinearMap.inr R M N) j _ b.property)
 
 /-- The backward `R`-algebra hom `Λ M ⊗̂ Λ N → Λ(M × N)`,
 `x ⊗ y ↦ (Λ inl) x * (Λ inr) y`. -/
@@ -226,7 +226,7 @@ noncomputable def prodDecomposition :
 into `Λ(M × N)`, apply `prodDecomposition`, and project onto the `{p + q = n}` block. -/
 noncomputable def prodToDirectSum (n : ℕ) :
     (⋀[R]^n (M × N)) →ₗ[R] DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) :=
+      (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) :=
   (blockProj n (fun pq => TensorProduct R (⋀[R]^pq.1 M) (⋀[R]^pq.2 N))).comp
     (prodDecomposition.toLinearMap.comp (Submodule.subtype (⋀[R]^n (M × N))))
 
@@ -238,7 +238,7 @@ theorem prodDecomposition_symm_lof_tmul (n p q : ℕ) (h : p + q = n)
     prodDecomposition.symm (blockIncl (R := R) n
         (fun pq => TensorProduct R (⋀[R]^pq.1 M) (⋀[R]^pq.2 N))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N))
+          (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)))
       = (ExteriorAlgebra.map (LinearMap.inl R M N)) (a : ExteriorAlgebra R M)
           * (ExteriorAlgebra.map (LinearMap.inr R M N)) (b : ExteriorAlgebra R N) := by
@@ -246,7 +246,7 @@ theorem prodDecomposition_symm_lof_tmul (n p q : ℕ) (h : p + q = n)
       (blockIncl (R := R) n
         (fun pq => TensorProduct R (⋀[R]^pq.1 M) (⋀[R]^pq.2 N))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N))
+          (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)))
       = (GradedTensorProduct.tmul R (a : ExteriorAlgebra R M) (b : ExteriorAlgebra R N)
           : ExteriorAlgebra.gradedTensorProd R M N) := by
@@ -264,23 +264,23 @@ theorem prodDecomposition_symm_lof_tmul_mem (n p q : ℕ) (h : p + q = n)
     prodDecomposition.symm (blockIncl (R := R) n
         (fun pq => TensorProduct R (⋀[R]^pq.1 M) (⋀[R]^pq.2 N))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N))
+          (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)))
       ∈ (⋀[R]^n (M × N)) := by
   rw [prodDecomposition_symm_lof_tmul]
   subst h
   exact ExteriorAlgebra.mul_mem_extPow
-    (map_mem_extPow_aux (R := R) (N₂ := M × N) (LinearMap.inl R M N) p _ a.2)
-    (map_mem_extPow_aux (R := R) (N₂ := M × N) (LinearMap.inr R M N) q _ b.2)
+    (map_mem_extPow_aux (R := R) (N₂ := M × N) (LinearMap.inl R M N) p _ a.property)
+    (map_mem_extPow_aux (R := R) (N₂ := M × N) (LinearMap.inr R M N) q _ b.property)
 
 /-- The preimage under `prodDecomposition` of a single block generator lies in `⋀ⁿ (M × N)`. -/
 theorem prodDecomposition_symm_blockIncl_mem (n : ℕ)
     (pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n})
-    (t : TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) :
+    (t : TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) :
     prodDecomposition.symm (blockIncl (R := R) n
         (fun pq => TensorProduct R (⋀[R]^pq.1 M) (⋀[R]^pq.2 N))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) pq t))
+          (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) pq t))
       ∈ (⋀[R]^n (M × N)) := by
   obtain ⟨⟨p, q⟩, h⟩ := pq
   induction t using TensorProduct.inductionOn with
@@ -292,7 +292,7 @@ theorem prodDecomposition_symm_blockIncl_mem (n : ℕ)
 /-- `prodToDirectSum` maps the preimage of a block element (when in `⋀ⁿ (M × N)`) back to it. -/
 private theorem prodToDirectSum_symm_blockIncl (n : ℕ)
     (y : DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)))
+      (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)))
     (hy : prodDecomposition.symm (blockIncl (R := R) n
         (fun pq => TensorProduct R (⋀[R]^pq.1 M) (⋀[R]^pq.2 N)) y) ∈ (⋀[R]^n (M × N))) :
     prodToDirectSum (R := R) (M := M) (N := N) n
@@ -310,7 +310,7 @@ theorem prodToDirectSum_surjective (n : ℕ) :
     Function.Surjective (prodToDirectSum (R := R) (M := M) (N := N) n) := by
   intro y
   have hmem : ∀ z : DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)),
+      (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)),
       prodDecomposition.symm (blockIncl (R := R) n
           (fun pq => TensorProduct R (⋀[R]^pq.1 M) (⋀[R]^pq.2 N)) z)
         ∈ (⋀[R]^n (M × N)) := by
@@ -355,7 +355,7 @@ theorem gradedTensorProdDecomposition_bidegSpanProd_le (k : ℕ) :
   rintro _ ⟨z, ⟨p, q, h, a, b, rfl⟩, rfl⟩
   rw [SetLike.mem_coe, LinearEquiv.coe_toLinearMap, gradedTensorProdDecomposition_tmul]
   refine ⟨DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = k}
-      (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) ⟨(p, q), h⟩ (a ⊗ₜ[R] b), ?_⟩
+      (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) ⟨(p, q), h⟩ (a ⊗ₜ[R] b), ?_⟩
   simp only [blockIncl, DirectSum.toModule_lof]
 
 /-- `1` lies in the bidegree-`0` span. -/
@@ -383,9 +383,9 @@ theorem bidegSpanProd_mul_le (p q : ℕ) :
           rw [GradedTensorProduct.tmul_coe_mul_coe_tmul]
           have hmem := tmul_mem_bidegSpanProd
             (⟨(a : ExteriorAlgebra R M) * (a' : ExteriorAlgebra R M),
-              ExteriorAlgebra.mul_mem_extPow a.2 a'.2⟩ : ⋀[R]^(i + i') M)
+              ExteriorAlgebra.mul_mem_extPow a.property a'.property⟩ : ⋀[R]^(i + i') M)
             (⟨(b : ExteriorAlgebra R N) * (b' : ExteriorAlgebra R N),
-              ExteriorAlgebra.mul_mem_extPow b.2 b'.2⟩ : ⋀[R]^(j + j') N)
+              ExteriorAlgebra.mul_mem_extPow b.property b'.property⟩ : ⋀[R]^(j + j') N)
           rw [show (i + i') + (j + j') = (i + j) + (i' + j') by lia] at hmem
           exact Submodule.smul_mem _ _ hmem
       | zero => rw [mul_zero]; exact Submodule.zero_mem _
@@ -447,7 +447,7 @@ theorem prodToDirectSum_injective (n : ℕ) :
         (fun pq => TensorProduct R (⋀[R]^pq.1 M) (⋀[R]^pq.2 N))) := by
     have halg : ExteriorAlgebra.prodToGradedTensorProd (x : ExteriorAlgebra R (M × N))
         ∈ bidegSpanProd (R := R) (M := M) (N := N) n :=
-      prodToGradedTensorProd_mem_bidegSpanProd _ x.2
+      prodToGradedTensorProd_mem_bidegSpanProd _ x.property
     have hmap : prodDecomposition (x : ExteriorAlgebra R (M × N))
         = gradedTensorProdDecomposition
             (ExteriorAlgebra.prodToGradedTensorProd (x : ExteriorAlgebra R (M × N))) := by
@@ -477,7 +477,7 @@ algebra isomorphism `Λ(M × N) ≅ Λ M ⊗̂ Λ N`. -/
 @[sga "5 III 6.9" "6.9.0", sga "6 V 2.2.1" "special case"]
 noncomputable def prodEquivDirectSum (n : ℕ) :
     (⋀[R]^n (M × N)) ≃ₗ[R] DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) :=
+      (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) :=
   LinearEquiv.ofBijective (prodToDirectSum n)
     ⟨prodToDirectSum_injective n, prodToDirectSum_surjective n⟩
 
@@ -492,12 +492,12 @@ theorem prodEquivDirectSum_symm_lof_tmul_coe (n p q : ℕ) (h : p + q = n)
     (a : (⋀[R]^p M)) (b : (⋀[R]^q N)) :
     (((prodEquivDirectSum (R := R) (M := M) (N := N) n).symm
           (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-            (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N))
+            (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N))
             ⟨(p, q), h⟩ (a ⊗ₜ[R] b)) : ⋀[R]^n (M × N)) : ExteriorAlgebra R (M × N))
       = (ExteriorAlgebra.map (LinearMap.inl R M N)) (a : ExteriorAlgebra R M)
           * (ExteriorAlgebra.map (LinearMap.inr R M N)) (b : ExteriorAlgebra R N) := by
   set y := DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-    (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) ⟨(p, q), h⟩ (a ⊗ₜ[R] b) with hy
+    (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) ⟨(p, q), h⟩ (a ⊗ₜ[R] b) with hy
   have hmem := prodDecomposition_symm_lof_tmul_mem (R := R) n p q h a b
   rw [← hy] at hmem
   have hsymm : ((prodEquivDirectSum (R := R) (M := M) (N := N) n).symm y)

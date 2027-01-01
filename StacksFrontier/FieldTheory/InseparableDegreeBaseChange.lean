@@ -86,8 +86,8 @@ private noncomputable def quotLocalizationEquiv {R : Type u} [CommRing R] (I P :
     rw [isLocalization_iff]
     refine ⟨?_, ?_, ?_⟩
     · intro y
-      obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective y.1
-      have hxP : x ∉ P := fun hp => y.2 (hx ▸ (hmem x).mpr hp)
+      obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective y.val
+      have hxP : x ∉ P := fun hp => y.property (hx ▸ (hmem x).mpr hp)
       rw [show (y : R ⧸ I) = Ideal.Quotient.mk I x from hx.symm]
       exact (IsLocalization.map_units (Localization.AtPrime P)
         (⟨x, hxP⟩ : P.primeCompl)).map
@@ -95,7 +95,7 @@ private noncomputable def quotLocalizationEquiv {R : Type u} [CommRing R] (I P :
     · intro z
       obtain ⟨v, rfl⟩ := Ideal.Quotient.mk_surjective z
       obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective P.primeCompl v
-      have hsq : Ideal.Quotient.mk I (s : R) ∉ q := fun hh => s.2 ((hmem _).mp hh)
+      have hsq : Ideal.Quotient.mk I (s : R) ∉ q := fun hh => s.property ((hmem _).mp hh)
       refine ⟨⟨Ideal.Quotient.mk I a, ⟨Ideal.Quotient.mk I (s : R), hsq⟩⟩, ?_⟩
       change Ideal.Quotient.mk _ (IsLocalization.mk' (Localization.AtPrime P) a s) *
           Ideal.Quotient.mk _ (algebraMap R (Localization.AtPrime P) (s : R)) =

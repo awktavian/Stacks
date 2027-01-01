@@ -82,7 +82,7 @@ theorem syntomic_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     ⟨fun hf U hU V hV hUV => (RingHom.syntomic_iff _).mp
         ((HasRingHomProperty.iff_appLE (P := @Syntomic) (f := f)).mp hf ⟨V, hV⟩ ⟨U, hU⟩ hUV),
       fun h => (HasRingHomProperty.iff_appLE (P := @Syntomic) (f := f)).mpr
-        fun V U hUV => (RingHom.syntomic_iff _).mpr (h U.1 U.2 V.1 V.2 hUV)⟩
+        fun V U hUV => (RingHom.syntomic_iff _).mpr (h U.val U.property V.val V.property hUV)⟩
   tfae_have 1 ↔ 3 := by
     constructor
     · intro hf
@@ -99,16 +99,16 @@ theorem syntomic_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
       exact ⟨V j, U i, hxi, (le_iSup U i).trans hU.le, hUi i⟩
   tfae_have 1 → 4 := by
     intro hf
-    let V : S.affineOpens → S.Opens := fun j => j.1
-    refine ⟨S.affineOpens, V, iSup_affineOpens_eq_top S, fun j => j.2, fun j => ?_⟩
-    let U : {U : X.affineOpens // (U : X.Opens) ≤ f ⁻¹ᵁ V j} → X.Opens := fun i => i.1.1
+    let V : S.affineOpens → S.Opens := fun j => j.val
+    refine ⟨S.affineOpens, V, iSup_affineOpens_eq_top S, fun j => j.property, fun j => ?_⟩
+    let U : {U : X.affineOpens // (U : X.Opens) ≤ f ⁻¹ᵁ V j} → X.Opens := fun i => i.val.val
     have hU : (⨆ i, U i) = f ⁻¹ᵁ V j := by
-      refine le_antisymm (iSup_le fun i => i.2) fun x hx => ?_
+      refine le_antisymm (iSup_le fun i => i.property) fun x hx => ?_
       obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWle⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open hx (f ⁻¹ᵁ V j).isOpen
       exact Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWle⟩, hxW⟩
-    refine ⟨_, U, hU, fun i => i.1.2, fun i => ?_⟩
-    exact tfae_1_iff_2.mp hf _ i.1.2 _ j.2 _
+    refine ⟨_, U, hU, fun i => i.val.property, fun i => ?_⟩
+    exact tfae_1_iff_2.mp hf _ i.val.property _ j.property _
   tfae_have 4 → 3 := by
     rintro ⟨J, V, hV, hVaff, hProp⟩
     refine ⟨J, V, hV, fun j => ?_⟩

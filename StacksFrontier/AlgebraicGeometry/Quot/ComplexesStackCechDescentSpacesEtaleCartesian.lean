@@ -47,6 +47,15 @@ comparison `e`.
 * [Stacks Project, Tag 03DO](https://stacks.math.columbia.edu/tag/03DO)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -55,12 +64,14 @@ namespace AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 open Stacks.Cohomology.DerivedPullbackOfToposHom Stacks.CategoryTheory.Hypercovering
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom
+attribute [local instance] strictComponentRingedToposHom_isIso_fSharp
+attribute [local instance] strictComponentRingedToposHom_pushforward_isEquivalence
+attribute [local instance] strictRingedToposHom_pushforward_isEquivalence
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -141,8 +152,9 @@ theorem preservesFiniteLimits_strictTransitionPullbackModules_of_isFlat
     (hφ : IsFlat B S hS (X.map φ.op).hom) :
     PreservesFiniteLimits ((strictSituation X).transitionRingedToposHom (strictStructureSheaf X)
       φ).toModulesHom.pullbackModules := by
-  have := preservesFiniteLimits_spacesEtaleRingedToposHom_pullbackModules_spacesEtaleModulePullbackFlatExact
-    (X.map φ.op) hφ
+  have := (
+  preservesFiniteLimits_spacesEtaleRingedToposHom_pullbackModules_spacesEtaleModulePullbackFlatExact
+    (X.map φ.op) hφ)
   let e := (RingedToposHom.pullbackModulesCompIso (strictComponentRingedToposHom X n)
       ((strictSituation X).transitionRingedToposHom (strictStructureSheaf X) φ)).symm ≪≫
     strictComponentPullbackModulesTransitionIso X φ ≪≫

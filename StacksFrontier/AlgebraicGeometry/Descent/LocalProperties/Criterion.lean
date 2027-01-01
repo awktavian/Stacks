@@ -199,7 +199,7 @@ lemma range_ι_comp {X Y : Scheme.{u}} (U : X.Opens) (f : X ⟶ Y) :
     Set.range (U.ι ≫ f) = f '' (U : Set X) := by
   ext x
   simp only [Scheme.Hom.comp_apply, Set.mem_range, Set.mem_image, SetLike.mem_coe]
-  exact ⟨fun ⟨y, hy⟩ => ⟨y.1, y.2, hy⟩, fun ⟨y, hy, hyx⟩ => ⟨⟨y, hy⟩, by simpa using hyx⟩⟩
+  exact ⟨fun ⟨y, hy⟩ => ⟨y.val, y.property, hy⟩, fun ⟨y, hy, hyx⟩ => ⟨⟨y, hy⟩, by simpa using hyx⟩⟩
 
 /-- **Stacks Project, Tag 0349.** A Zariski-local property of schemes which ascends along
 flat morphisms of affine schemes and descends along the surjective ones is fpqc local. -/

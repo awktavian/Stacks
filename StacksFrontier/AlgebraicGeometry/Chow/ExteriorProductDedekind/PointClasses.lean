@@ -59,12 +59,12 @@ cycle: let `X` be a scheme locally of finite type over a Dedekind base, lying ov
 coefficients, `n = r`. There are a scheme `W`, a proper morphism `g : W ⟶ X` with `W` flat of
 relative dimension `r` over the base, and `g_*[W]_n = b`. -/
 theorem exists_properPushforward_fundamentalCycle_eq_of_mem_clopenPoints (n : ℤ) (r : ℕ)
-    (hrn : (r : ℤ) = n) (b : CycleGroup C sX n) (hb : ∀ x, 0 ≤ b.1 x) :
+    (hrn : (r : ℤ) = n) (b : CycleGroup C sX n) (hb : ∀ x, 0 ≤ b.val x) :
     ∃ (W : Scheme.{u}) (g : W ⟶ X) (_ : IsProper g) (_ : LocallyOfFiniteType (g ≫ sX))
       (_ : Flat (g ≫ sX)), AlgebraicGeometry.RelativeDimension (g ≫ sX) r ∧
         properPushforward C (g ≫ sX) sX g rfl n (fundamentalCycle C (g ≫ sX) n) = b := by
   classical
-  let J : Type u := Σ x : ↥(Function.support (b.1 : X → ℤ)), Fin (b.1 x).toNat
+  let J : Type u := Σ x : ↥(Function.support (b.val : X → ℤ)), Fin (b.val x).toNat
   let Z : J → Scheme.{u} := fun j ↦ (integralComponentAt (j.1 : X)).subscheme
   let v : ∀ j, Z j ⟶ X := fun j ↦ (integralComponentAt (j.1 : X)).subschemeι
   have hZint : ∀ j, IsIntegral (Z j) := fun j ↦ isIntegral_integralComponentAt (j.1 : X)
@@ -72,15 +72,15 @@ theorem exists_properPushforward_fundamentalCycle_eq_of_mem_clopenPoints (n : �
     genericPointOf_integralComponentAt (j.1 : X)
   have hlf : LocallyFinite fun j : J ↦ Set.range (v j) :=
     LocallyFinite.sigma_fin (locallyFinite_range_subschemeι_support C sX n b)
-      (fun x ↦ (b.1 x).toNat)
+      (fun x ↦ (b.val x).toNat)
   have hproper : IsProper (Sigma.desc v) := isProper_sigmaDesc_of_locallyFinite Z v hlf
   set g := Sigma.desc v with hgdef
   have hlft : LocallyOfFiniteType (g ≫ sX) := inferInstance
   have hdimx : ∀ j : J,
       relativeDimension C.dimensionFunction sX (j.1 : X) = n := fun j ↦
-    (mem_cyclesOfDimension_iff_forall_point C sX n b.1).1 b.2 _ j.1.2
+    (mem_cyclesOfDimension_iff_forall_point C sX n b.val).1 b.property _ j.1.property
   have hιg : ∀ j, Sigma.ι Z j ≫ g ≫ sX = v j ≫ sX := fun j ↦ by
-    rw [hgdef, Sigma.ι_desc_assoc]
+    rw [hgdef, Sigma.ι_comp_desc_assoc]
   have hdimη : ∀ j, relativeDimension C.dimensionFunction (Sigma.ι Z j ≫ g ≫ sX)
       (genericPoint (Z j)) = n := fun j ↦ by
     rw [hιg, relativeDimension_comp_closedImmersion, hvgen, hdimx]
@@ -128,7 +128,7 @@ theorem exists_properPushforward_fundamentalCycle_eq_of_mem_clopenPoints (n : �
     infer_instance
   refine ⟨∐ Z, g, hproper, hlft, hflat, hrel, ?_⟩
   have hfund : ∀ j (z : Z j),
-      (fundamentalCycle C (g ≫ sX) n).1 (Sigma.ι Z j z) =
+      (fundamentalCycle C (g ≫ sX) n).val (Sigma.ι Z j z) =
         if z = genericPoint (Z j) then 1 else 0 := by
     intro j z
     have h1 := cycleAssociatedToClosedSubscheme_apply_of_isOpenImmersion C
@@ -139,7 +139,7 @@ theorem exists_properPushforward_fundamentalCycle_eq_of_mem_clopenPoints (n : �
         obtain ⟨j', z', rfl⟩ := exists_mem_range_sigmaι Z w
         exact hdimle j' z')
       (fun x ↦ relativeDimension_comp_isOpenImmersion _ _ _ x) z
-    show (fundamentalCycle C (g ≫ sX) n).1 (Sigma.ι Z j z) = _
+    change (fundamentalCycle C (g ≫ sX) n).val (Sigma.ι Z j z) = _
     rw [fundamentalCycle, ← h1]
     exact fundamentalCycle_apply_of_isIntegral C (Sigma.ι Z j ≫ g ≫ sX)
       (hdimZ j) z
@@ -151,11 +151,11 @@ theorem exists_properPushforward_fundamentalCycle_eq_of_mem_clopenPoints (n : �
   apply Function.locallyFinsuppWithin.ext
   intro y
   have hterm : ∀ w : (∐ Z : Scheme.{u}),
-      (fundamentalCycle C (g ≫ sX) n).1 w *
+      (fundamentalCycle C (g ≫ sX) n).val w *
         (if relativeDimension C.dimensionFunction (g ≫ sX) w =
             relativeDimension C.dimensionFunction sX (g.base w) then
           (g.residueDegree w : ℤ) else 0) =
-        (fundamentalCycle C (g ≫ sX) n).1 w := by
+        (fundamentalCycle C (g ≫ sX) n).val w := by
     intro w
     rw [relativeDimension_comp_of_bijective_residueFieldMap
         C.dimensionFunction g sX w (hres w),
@@ -163,21 +163,21 @@ theorem exists_properPushforward_fundamentalCycle_eq_of_mem_clopenPoints (n : �
     simp
   rw [properPushforward_apply, finsum_mem_congr rfl (fun w _ ↦ hterm w)]
   set F : (∐ Z : Scheme.{u}) → ℤ :=
-    fun w ↦ (fundamentalCycle C (g ≫ sX) n).1 w with hF
+    fun w ↦ (fundamentalCycle C (g ≫ sX) n).val w with hF
   have hgη : ∀ j, g.base (Sigma.ι Z j (genericPoint (Z j))) = (j.1 : X) := fun j ↦ by
-    rw [← hvgen, ← Scheme.Hom.comp_apply, hgdef, Sigma.ι_desc]
-  by_cases hy : b.1 y = 0
+    rw [← hvgen, ← Scheme.Hom.comp_apply, hgdef, Sigma.ι_comp_desc]
+  by_cases hy : b.val y = 0
   · rw [hy]
     refine finsum_mem_eq_zero_of_forall_eq_zero fun w hw ↦ ?_
     obtain ⟨j, z, rfl⟩ := exists_mem_range_sigmaι Z w
-    show (fundamentalCycle C (g ≫ sX) n).1 (Sigma.ι Z j z) = 0
+    change (fundamentalCycle C (g ≫ sX) n).val (Sigma.ι Z j z) = 0
     rw [hfund]
     split_ifs with hz
     · subst hz
-      exact absurd ((hgη j).symm.trans hw ▸ j.1.2) (by simpa using hy)
+      exact absurd ((hgη j).symm.trans hw ▸ j.1.property) (by simpa using hy)
     · rfl
-  · set y' : ↥(Function.support (b.1 : X → ℤ)) := ⟨y, hy⟩
-    let e : Fin (b.1 y).toNat → (∐ Z : Scheme.{u}) := fun i ↦
+  · set y' : ↥(Function.support (b.val : X → ℤ)) := ⟨y, hy⟩
+    let e : Fin (b.val y).toNat → (∐ Z : Scheme.{u}) := fun i ↦
       Sigma.ι Z ⟨y', i⟩ (genericPoint (Z ⟨y', i⟩))
     have he_inj : Function.Injective e := by
       intro i i' hii'
@@ -210,8 +210,8 @@ theorem exists_properPushforward_fundamentalCycle_eq_of_mem_clopenPoints (n : �
       ← Set.image_univ, finsum_mem_image he_inj.injOn]
     have hone : ∀ i, F (e i) = 1 := fun i ↦ by
       rw [hF]
-      show (fundamentalCycle C (g ≫ sX) n).1 (Sigma.ι Z ⟨y', i⟩ _) = 1
-      rw [hfund, if_pos rfl]
+      change (fundamentalCycle C (g ≫ sX) n).val (Sigma.ι Z ⟨y', i⟩ _) = 1
+      rw [hfund, ite_eq_left rfl]
     simp only [hone]
     rw [finsum_mem_univ, finsum_eq_sum_of_fintype, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul, mul_one]
@@ -350,7 +350,7 @@ theorem properFlatPullbackClass_cap_fundamentalChowClass :
         rw [relativeDimension_id,
           hC.dimensionFunction_eq_zero_of_mem_clopenPoints (ι_mem_clopenPoints w)]
   rw [properFlatPullbackClass_cap]
-  show properChowPushforward C _ _ _ _ _ _ (chowGroupDegreeEquiv C _ _ (flatPullbackChow C _ _
+  change properChowPushforward C _ _ _ _ _ _ (chowGroupDegreeEquiv C _ _ (flatPullbackChow C _ _
     _ _ r _ 0 _ (fundamentalChowClass C ((clopenPoints C).ι ≫ 𝟙 C.S) 0))) = _
   rw [flatPullbackChow_fundamentalChowClass C _ _ _ _ r _ 0 _ hdimD,
     chowGroupDegreeEquiv_fundamentalChowClass]

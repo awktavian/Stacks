@@ -168,7 +168,7 @@ theorem coheight_eq_componentRank_ofIsRegularImmersion {X U : Scheme.{u}} [IsLoc
   change ((r : ℕ) : ℕ∞) = (Scheme.Modules.fiberRank
     (Stacks.AlgebraicGeometry.ReflexiveModules.dualSheaf (conormalModule i)) ξ : ℕ∞)
   rw [AlgebraicGeometry.Scheme.Modules.fiberRank_dualSheaf _ hC ξ]
-  exact_mod_cast (Stacks.Conormal.fiberRank_conormalSheaf_eq_of_isQuasiRegular i V.2
+  exact_mod_cast (Stacks.Conormal.fiberRank_conormalSheaf_eq_of_isQuasiRegular i V.property
     (by rw [Stacks.Conormal.coborderRange_eq_top i]; exact le_top) f hq hker hzV).symm
 
 end Stacks.Chow

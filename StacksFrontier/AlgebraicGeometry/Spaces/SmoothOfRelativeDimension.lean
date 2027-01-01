@@ -111,7 +111,7 @@ instance smoothOfRelativeDimension_isLocalAtTarget_fppf (d : ℕ) :
     obtain ⟨I, Yi, g, hRg, -, -, hcover⟩ := fppfPrecoverage_le_fpqcPrecoverage B S hS Y hR
     obtain ⟨i, yi, hyi⟩ := (isJointlySurjective_iff B S hS _ _).1
       (isJointlySurjective_of_isFpqcCovering B S hS (fun i => (g i).hom) hcover)
-      (pointsMap B S hS X.1 f.hom x)
+      (pointsMap B S hS X.obj f.hom x)
     have hmem : R (g i) := by
       rw [hRg]
       exact ⟨i⟩

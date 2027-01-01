@@ -124,7 +124,7 @@ def zariskiPolarizedSpaceModuleIso :
 
 /-- The Zariski restriction of the polarization read on the small étale site is invertible. -/
 theorem isInvertible_zariskiPolarizedSpaceModule :
-    SheafOfModules.IsInvertible P.total.presheaf P.total.ringCatSheaf.2
+    SheafOfModules.IsInvertible P.total.presheaf P.total.ringCatSheaf.property
       ((zariskiRestriction (polarizedArrow P)).obj
         ((etaleInverse (polarizedArrow P)).obj (polarizedSpaceModule P))) :=
   Stacks.Picard.isInvertible_of_iso (zariskiPolarizedSpaceModuleIso P).symm P.invertible
@@ -138,8 +138,8 @@ def representedOfPolarized : RepresentedPolarized B :=
       quasicoherent := isQuasicoherentOnSite_polarizedSpaceModule P
       invertible := isInvertible_zariskiPolarizedSpaceModule P
       relativelyAmple := by
-        letI := P.invertible
-        letI := isInvertible_zariskiPolarizedSpaceModule P
+        let := P.invertible
+        let := isInvertible_zariskiPolarizedSpaceModule P
         exact (Stacks.RelativeVeryAmple.isRelativelyAmple_congr P.toBase _ _
           (zariskiPolarizedSpaceModuleIso P)).mpr P.relativelyAmple }⟩⟩
 

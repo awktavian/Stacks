@@ -51,9 +51,7 @@ namespace Stacks.AlgebraicGeometry.ModuleTwistIso
 
 universe u w t
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S M : Type u} {σ : Type w} {τ : Type t} [CommRing S] [AddCommGroup M] [Module S M]
   [SetLike σ S] [AddSubgroupClass σ S] (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -79,14 +77,14 @@ theorem moduleTwistMap_tmul_degreeSection (i : ℕ) (n : ℤ) (a : 𝒮 i)
         (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
           (AlgebraicGeometry.Proj 𝒮).toRingedSpace
           (associatedModuleSheaf 𝒮 (shiftedGrading 𝒨 n)) (twistingSheaf 𝒮 (i : ℤ)) (op ⊤)
-          (s ⊗ₜ[_] degreeSection 𝒮 i a))).1 x =
-      (a : S) • s.1 x := by
-  have hvalue : (degreeSection 𝒮 i a).1 x =
-      LocalizedModule.mk (a : S) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+          (s ⊗ₜ[_] degreeSection 𝒮 i a))).val x =
+      (a : S) • s.val x := by
+  have hvalue : (degreeSection 𝒮 i a).val x =
+      LocalizedModule.mk (a : S) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
     Stacks.AlgebraicGeometry.ProjTwistSections.degreeSection_apply 𝒮 i a x
   refine (moduleTwistMap_tmul 𝒮 (shiftedGrading 𝒨 n) (i : ℤ) ⊤ s
     (degreeSection 𝒮 i a) x).trans ?_
-  exact (congrArg (fun r => r • s.1 x) hvalue).trans (mk_one_smul (M := M) _ _ _)
+  exact (congrArg (fun r => r • s.val x) hvalue).trans (mk_one_smul (M := M) _ _ _)
 
 /-- At every point of `Proj 𝒮`, the comparison `M(n)~ ⊗ 𝒪(i) ⟶ M(n)(i)~` evaluated on `s ⊗ t`,
 where `t` is the global section of `𝒪(i)` given by a homogeneous element `a` of degree `i`, has
@@ -98,9 +96,9 @@ theorem moduleTwistMap_tmul_eq_homogeneousScalar (i : ℕ) (n : ℤ) (a : 𝒮 i
         (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
           (AlgebraicGeometry.Proj 𝒮).toRingedSpace
           (associatedModuleSheaf 𝒮 (shiftedGrading 𝒨 n)) (twistingSheaf 𝒮 (i : ℤ)) (op ⊤)
-          (s ⊗ₜ[_] degreeSection 𝒮 i a))).1 x =
+          (s ⊗ₜ[_] degreeSection 𝒮 i a))).val x =
       ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 ((i : ℤ) + n)) ⊤).toFun
-        (homogeneousScalarGlobalSections 𝒮 𝒨 i n a s)).1 x :=
+        (homogeneousScalarGlobalSections 𝒮 𝒨 i n a s)).val x :=
   (moduleTwistMap_tmul_degreeSection 𝒮 𝒨 i n a s x).trans
     (homogeneousScalarGlobalSections_apply 𝒮 𝒨 i n a s x).symm
 
@@ -115,13 +113,13 @@ theorem moduleTwistMap_tmul_degreeNToGlobalSections (i : ℕ) (n : ℤ) (a : �
         (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
           (AlgebraicGeometry.Proj 𝒮).toRingedSpace
           (associatedModuleSheaf 𝒮 (shiftedGrading 𝒨 n)) (twistingSheaf 𝒮 (i : ℤ)) (op ⊤)
-          (degreeNToGlobalSections 𝒮 𝒨 n m ⊗ₜ[_] degreeSection 𝒮 i a))).1 x =
+          (degreeNToGlobalSections 𝒮 𝒨 n m ⊗ₜ[_] degreeSection 𝒮 i a))).val x =
       ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 ((i : ℤ) + n)) ⊤).toFun
-        (degreeNToGlobalSections 𝒮 𝒨 ((i : ℤ) + n) am)).1 x := by
+        (degreeNToGlobalSections 𝒮 𝒨 ((i : ℤ) + n) am)).val x := by
   refine (moduleTwistMap_tmul_degreeSection 𝒮 𝒨 i n a
     (degreeNToGlobalSections 𝒮 𝒨 n m) x).trans ?_
-  refine (congrArg (fun z => (a : S) • z) (degreeNToGlobalSections_apply 𝒮 𝒨 n m x.1)).trans
-    ((degreeNToGlobalSections_apply 𝒮 𝒨 ((i : ℤ) + n) am x.1).trans ?_).symm
+  refine (congrArg (fun z => (a : S) • z) (degreeNToGlobalSections_apply 𝒮 𝒨 n m x.val)).trans
+    ((degreeNToGlobalSections_apply 𝒮 𝒨 ((i : ℤ) + n) am x.val).trans ?_).symm
   rw [ham]
   exact (LocalizedModule.smul'_mk (a : S) (m : M) _).symm
 

@@ -57,6 +57,11 @@ Stacks 0DDJ: for `f` finite it is an isomorphism on the whole unbounded derived 
 * [Stacks Project, Tag 03QP](https://stacks.math.columbia.edu/tag/03QP)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
@@ -66,10 +71,6 @@ open Stacks.Cohomology.ZModSheaf (zmodRingSheaf)
 universe u v w₁ w₂ w₃ w₄
 
 namespace AlgebraicGeometry
-
--- The site-modules `Abelian` instance is stated in a `max` universe; on the `ℤ/nℤ`-module sheaves
--- of the small étale site it leaves a universe metavariable unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigEtaleSite.{u})
 
@@ -355,6 +356,17 @@ private instance toEtaleSiteRestriction_additive (X : B.Scheme) :
       X.obj.smallEtaleTopology).Additive where
   map_add := by intros; rfl
 
+/-- The comparison of the bounded small étale site with Mathlib's, on abelian sheaves, preserves
+zero morphisms, being full. Instance search times out before it reaches
+`Functor.preservesZeroMorphisms_of_full`: the goal `HasZeroObject (Sheaf _ _)` of
+`preservesZeroMorphisms_of_preserves_initial_object` (a sheaf category is now a full subcategory of
+presheaves) runs through the `ObjectProperty.ContainsZero` instances. The public statements below
+need the instance, so it is public. -/
+instance sheafEquiv_functor_preservesZeroMorphisms (X : B.Scheme) :
+    (SmallEtale.sheafEquiv B X.obj X.property
+      AddCommGrpCat.{u + 1}).functor.PreservesZeroMorphisms :=
+  Functor.preservesZeroMorphisms_of_full _
+
 /-- The comparison of the bounded small étale site with Mathlib's, on abelian sheaves, is
 additive. -/
 private instance sheafEquiv_functor_additive (X : B.Scheme) :
@@ -397,7 +409,7 @@ public theorem isIso_derivedBaseChangeMap_bounded_app_of_isIso_etaleAbelianDeriv
       ((mateEquiv (B.smallPullbackAdjunction g' AddCommGrpCat.{u + 1})
         (B.smallPullbackAdjunction g AddCommGrpCat.{u + 1})).symm
         (SmallEtale.boundedBaseChangeMate B AddCommGrpCat.{u + 1} f g g' f' (g' ≫ f) rfl
-          h.symm)).natTrans).app
+          h.symm))).app
         (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) := by
   let e := SmallEtale.sheafEquiv B X.obj X.property AddCommGrpCat.{u + 1}
   let IM := (e.functor.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
@@ -445,20 +457,20 @@ public theorem isIso_derivedBaseChangeMap_bounded_app_of_isIso_etaleAbelianDeriv
     (etaleAbelianDerivedDirectImageUnit.{u, 0} (B.inclusion.map f))
     (etaleAbelianDerivedDirectImageUnit.{u, 0} (B.inclusion.map f'))
     ((mateEquiv adjUg' adjUg).symm (SmallEtale.unboundedBaseChangeMate B AddCommGrpCat.{u + 1}
-      f g g' f' (g' ≫ f) rfl h.symm)).natTrans
+      f g g' f' (g' ≫ f) rfl h.symm))
     (B.smallInverseImage g' AddCommGrpCat.{u + 1}) (B.smallInverseImage g AddCommGrpCat.{u + 1})
     (B.smallPushforward f AddCommGrpCat.{u + 1}) (B.smallPushforward f' AddCommGrpCat.{u + 1})
     RF RF' αF αF'
     ((mateEquiv (B.smallPullbackAdjunction g' AddCommGrpCat.{u + 1})
       (B.smallPullbackAdjunction g AddCommGrpCat.{u + 1})).symm
       (SmallEtale.boundedBaseChangeMate B AddCommGrpCat.{u + 1} f g g' f' (g' ≫ f) rfl
-        h.symm)).natTrans
+        h.symm))
     _ _ _ _ _ _ _ _ hcube (hKinj X') IM hIM (hKinj X _ hIM)
   have hθ : etaleAbelianBaseChange.{u, 0} (B.inclusion.map f) (B.inclusion.map g)
       (B.inclusion.map g') (B.inclusion.map f')
       (by rw [← B.inclusion.map_comp, ← B.inclusion.map_comp, h]) =
       ((mateEquiv adjUg' adjUg).symm (SmallEtale.unboundedBaseChangeMate B AddCommGrpCat.{u + 1}
-        f g g' f' (g' ≫ f) rfl h.symm)).natTrans := by
+        f g g' f' (g' ≫ f) rfl h.symm)) := by
     rw [etaleAbelianBaseChange_eq_mateEquiv_symm_directImageCompIso.{u, 0}
       (B.inclusion.map f) (B.inclusion.map g) (B.inclusion.map g') (B.inclusion.map f') _
       (B.inclusion.map (g' ≫ f)) (B.inclusion.map_comp g' f)
@@ -578,7 +590,7 @@ public theorem isIso_bigSmallEtaleDerivedBaseChange_app_of_forall_isIso
           (B.smallPullbackAdjunction U.hom AddCommGrpCat.{u + 1})).symm
           (SmallEtale.boundedBaseChangeMate B AddCommGrpCat.{u + 1} f U.hom
             ((Over.pullback f).obj U).hom (bigEtaleFibreFst B f U)
-            (((Over.pullback f).obj U).hom ≫ f) rfl pullback.condition)).natTrans).app
+            (((Over.pullback f).obj U).hom ≫ f) rfl pullback.condition))).app
           (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)))) :
     IsIso ((bigSmallEtaleDerivedBaseChange B f RfSmall RfBig αSmall αBig).app
       (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) := by
@@ -643,7 +655,7 @@ public theorem isIso_derivedBaseChangeMap_bounded_app_of_cohomologyCommutesWithB
       ((mateEquiv (B.smallPullbackAdjunction g' AddCommGrpCat.{u + 1})
         (B.smallPullbackAdjunction g AddCommGrpCat.{u + 1})).symm
         (SmallEtale.boundedBaseChangeMate B AddCommGrpCat.{u + 1} f g g' f' (g' ≫ f) rfl
-          h.symm)).natTrans).app K) := by
+          h.symm))).app K) := by
   refine isIso_app_of_forall_isKInjective_iso _ K fun I hI e ↦ ?_
   refine isIso_derivedBaseChangeMap_bounded_app_of_isIso_etaleAbelianDerivedBaseChange B f g g' f'
     h _ _ _ _ I hI ?_

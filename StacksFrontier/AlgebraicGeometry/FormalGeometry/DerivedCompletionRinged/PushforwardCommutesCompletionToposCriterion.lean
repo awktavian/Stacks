@@ -45,16 +45,15 @@ because orthogonality to the derived-complete objects is the vanishing of the de
 and an isomorphism of objects transports a vanishing however it is built. The statement below is
 the input that argument needs on the topos side.
 
-Transporting that argument itself to a morphism of ringed topoi is not done here, and two
-concrete instance obligations are what stand in the way: `Rf_*` for a `RingedToposHom` has no
-`CategoryTheory.Functor.IsTriangulated` instance (the generic
+Transporting that argument itself to a morphism of ringed topoi is not done here. It needs
+`Rf_*` for a `RingedToposHom` to be triangulated, and there is no
+`CategoryTheory.Functor.IsTriangulated` instance for it (the generic
 `Stacks.Injectives.rightDerivedFunctor_isTriangulated` applies, with the unit
-`Stacks.Cohomology.DerivedPushforward.derivedPushforwardUnit'`, but has to be instantiated), and
-`ObjectProperty.IsStableUnderShift (RingedSite.IsDerivedComplete X.toRingedSite I) ℤ` is not found
-at a ringed site presented as `X.toRingedSite`, although `CompleteShift.lean` declares it at a
-bare `AlgebraicGeometry.RingedSite`.
+`Stacks.Cohomology.DerivedPushforward.derivedPushforwardUnit'`, but has to be instantiated); the
+other instance it needs, `ObjectProperty.IsStableUnderShift (RingedSite.IsDerivedComplete X I) ℤ`,
+is the one `CompleteShift.lean` declares, a ringed topos being the ringed site presenting it.
 
-Beyond those, reaching the tag at this generality still needs a topos-level form of the ideal
+Beyond that, reaching the tag at this generality still needs a topos-level form of the ideal
 sheaf `ℐ' = f^{-1}ℐ · 𝒪_X` — the site-level
 `AlgebraicGeometry.RingedSite.inverseImageIdealSheaf` is built from the functor `u`, while
 `AlgebraicGeometry.RingedToposHom.pullbackUnitStructureMap` and
@@ -87,14 +86,14 @@ namespace AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
+variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y)
   (I : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.toRingedSite.O))))
+    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O))))
   (I' : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O))))
+    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
   (hI : IdealCompatible f I I')
-  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I')).IsRightAdjoint]
-  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I)).IsRightAdjoint]
+  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} X I')).IsRightAdjoint]
+  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} Y I)).IsRightAdjoint]
 
 /-- **[Stacks, Tag 0A0G] as a universal property, for a morphism of ringed topoi.** The
 comparison map `(Rf_*K)^∧ ⟶ Rf_*(K^∧)` is invertible at `K` if and only if `Rf_*(K^∧)`, with the
@@ -103,45 +102,45 @@ composition with `Rf_*(K ⟶ K^∧)` is a bijection `Hom(Rf_*(K^∧), N) ≃ Hom
 derived-complete `N`. -/
 theorem isIso_derivedCompletionPushforwardComparison_iff_bijective
     (K : DerivedCategory (SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O)))) :
+      ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
     IsIso ((derivedCompletionPushforwardComparison f I I' hI).app K) ↔
       ∀ N : DerivedCategory (SheafOfModules.{u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf Y.toRingedSite.O))),
-        RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I N →
+          ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O))),
+        RingedSite.IsDerivedComplete.{u, u, u, u} Y I N →
           Function.Bijective (fun φ : (DerivedPushforward.derivedPushforward (X := X) (Y := Y)
-              f).obj ((RingedSite.derivedCompletion X.toRingedSite I').obj K) ⟶ N ↦
+              f).obj ((RingedSite.derivedCompletion X I').obj K) ⟶ N ↦
             (DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).map
-              ((RingedSite.derivedCompletionUnit X.toRingedSite I').app K) ≫ φ) := by
+              ((RingedSite.derivedCompletionUnit X I').app K) ≫ φ) := by
   constructor
   · intro hc N hN
     have key : (fun φ : (DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj
-          ((RingedSite.derivedCompletion X.toRingedSite I').obj K) ⟶ N ↦
+          ((RingedSite.derivedCompletion X I').obj K) ⟶ N ↦
         (DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).map
-          ((RingedSite.derivedCompletionUnit X.toRingedSite I').app K) ≫ φ) =
-        (fun ψ : (RingedSite.derivedCompletion Y.toRingedSite I).obj
+          ((RingedSite.derivedCompletionUnit X I').app K) ≫ φ) =
+        (fun ψ : (RingedSite.derivedCompletion Y I).obj
             ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj K) ⟶ N ↦
-          (RingedSite.derivedCompletionUnit Y.toRingedSite I).app
+          (RingedSite.derivedCompletionUnit Y I).app
             ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj K) ≫ ψ) ∘
         (fun φ : (DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj
-            ((RingedSite.derivedCompletion X.toRingedSite I').obj K) ⟶ N ↦
+            ((RingedSite.derivedCompletion X I').obj K) ⟶ N ↦
           (derivedCompletionPushforwardComparison f I I' hI).app K ≫ φ) := by
       funext φ
       dsimp only [Function.comp_apply]
       rw [← Category.assoc,
         derivedCompletionUnit_comp_derivedCompletionPushforwardComparison f I I' hI K]
     rw [key]
-    exact (RingedSite.bijective_derivedCompletionUnit_comp Y.toRingedSite I hN).comp
+    exact (RingedSite.bijective_derivedCompletionUnit_comp Y I hN).comp
       ⟨fun a b e ↦ (cancel_epi ((derivedCompletionPushforwardComparison f I I' hI).app K)).mp e,
         fun ψ ↦ ⟨inv ((derivedCompletionPushforwardComparison f I I' hI).app K) ≫ ψ, by simp⟩⟩
   · intro hb
-    have hd := RingedSite.isDerivedComplete_derivedCompletion_obj Y.toRingedSite I
+    have hd := RingedSite.isDerivedComplete_derivedCompletion_obj Y I
       ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj K)
     obtain ⟨ψ, hψ⟩ := (hb _ hd).2
-      ((RingedSite.derivedCompletionUnit Y.toRingedSite I).app
+      ((RingedSite.derivedCompletionUnit Y I).app
         ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj K))
     beta_reduce at hψ
     refine ⟨ψ, ?_, ?_⟩
-    · refine RingedSite.derivedCompletion_hom_ext Y.toRingedSite I hd ?_
+    · refine RingedSite.derivedCompletion_hom_ext Y I hd ?_
       rw [← Category.assoc,
         derivedCompletionUnit_comp_derivedCompletionPushforwardComparison f I I' hI K, hψ]
       exact (Category.comp_id _).symm

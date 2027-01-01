@@ -32,7 +32,7 @@ universe u
 namespace AlgebraicGeometry.Space.StageFullness
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable {Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS Z.1 Z.2}
+variable {Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS Z.obj Z.property}
 
 /-- **The restriction is conjugation by the comparison
 `AlgebraicGeometry.Space.modulePullbackTriangle`.** -/

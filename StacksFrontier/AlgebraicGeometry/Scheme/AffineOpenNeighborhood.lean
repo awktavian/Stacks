@@ -18,7 +18,7 @@ namespace AlgebraicGeometry
 
 /-- An affine open neighbourhood of a point inside a given open neighbourhood. -/
 theorem exists_affineOpen_mem_le {X : Scheme.{u}} (x : X) (U : X.Opens) (hx : x ∈ U) :
-    ∃ V : X.affineOpens, x ∈ V.1 ∧ V.1 ≤ U := by
+    ∃ V : X.affineOpens, x ∈ V.val ∧ V.val ≤ U := by
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWle⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hx U.isOpen
   exact ⟨⟨W, hW⟩, hxW, hWle⟩

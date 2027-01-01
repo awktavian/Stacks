@@ -75,12 +75,12 @@ and a closed subspace `Z ⊆ Y`, the defining ideal of `g⁻¹(Z)` on an étale 
 `V` is the defining ideal of `Z` on the chart `g ∘ W` of `Y`: both are the kernel of pullback of
 regular functions along the canonical base change of `Z` formed along `W ⟶ V ⟶ Y`. -/
 theorem definingIdealAt_preimage_eq_definingIdealAt_smallEtalePostcomp
-    (g : V ⟶ Y) (hg : IsEtale B S hS g.hom) (Z : ClosedSubspaces B S hS Y.1)
-    (W : SmallEtale B S hS V.1) :
+    (g : V ⟶ Y) (hg : IsEtale B S hS g.hom) (Z : ClosedSubspaces B S hS Y.obj)
+    (W : SmallEtale B S hS V.obj) :
     definingIdealAt B S hS Y Z (op ((smallEtalePostcomp B S hS g hg).obj W)) =
-      definingIdealAt B S hS V (⟨Z.1.preimage g.hom,
-        isClosedSubspace_preimage B S hS g.hom Z.1 Y.2 V.2 Z.2⟩ :
-        ClosedSubspaces B S hS V.1) (op W) :=
+      definingIdealAt B S hS V (⟨Z.val.preimage g.hom,
+        isClosedSubspace_preimage B S hS g.hom Z.val Y.property V.property Z.property⟩ :
+        ClosedSubspaces B S hS V.obj) (op W) :=
   (definingIdealAt_eq_ker B S hS Y Z ((smallEtalePostcomp B S hS g hg).obj W)).trans
     (definingIdealAt_preimage B S hS g Z W).symm
 
@@ -100,15 +100,15 @@ theorem schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_isQuasiCompact
       (schemeTheoreticImageSubfunctor B S hS f.hom).preimage g.hom := by
   have hf' : IsQuasiCompact B S hS (pullback.snd f.hom g.hom) :=
     isQuasiCompact_of_isPullback B S hS (IsPullback.of_hasPullback f.hom g.hom) hf
-  have hpt : ∀ W : (SmallEtale B S hS V.1)ᵒᵖ,
+  have hpt : ∀ W : (SmallEtale B S hS V.obj)ᵒᵖ,
       definingIdealAt B S hS V (⟨schemeTheoreticImageSubfunctor B S hS
             (pullback.snd f.hom g.hom),
           isClosedSubspace_schemeTheoreticImageSubfunctor B S hS
-            (pullback.snd f.hom g.hom) V.2⟩ : ClosedSubspaces B S hS V.1) W =
+            (pullback.snd f.hom g.hom) V.property⟩ : ClosedSubspaces B S hS V.obj) W =
         definingIdealAt B S hS V (⟨(schemeTheoreticImageSubfunctor B S hS f.hom).preimage g.hom,
-          isClosedSubspace_preimage B S hS g.hom _ Y.2 V.2
-            (isClosedSubspace_schemeTheoreticImageSubfunctor B S hS f.hom Y.2)⟩ :
-          ClosedSubspaces B S hS V.1) W := fun W =>
+          isClosedSubspace_preimage B S hS g.hom _ Y.property V.property
+            (isClosedSubspace_schemeTheoreticImageSubfunctor B S hS f.hom Y.property)⟩ :
+          ClosedSubspaces B S hS V.obj) W := fun W =>
     (congrArg (fun N : (SheafOfModules.unit (structureRingSheaf B S hS V)).Submodule => N.obj W)
           (definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf B S hS
             (ObjectProperty.homMk (pullback.snd f.hom g.hom) :
@@ -118,7 +118,7 @@ theorem schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_isQuasiCompact
               N.obj (op ((smallEtalePostcomp B S hS g hg).obj W.unop)))
             (definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf B S hS f hf).symm).trans
           (definingIdealAt_preimage_eq_definingIdealAt_smallEtalePostcomp B S hS g hg
-            (schemeTheoreticImage B S hS f.hom Y.2) W.unop)))
+            (schemeTheoreticImage B S hS f.hom Y.property) W.unop)))
   exact congrArg Subtype.val (definingIdealSheaf_injective B S hS V
     (le_antisymm (fun W => (hpt W).le) fun W => (hpt W).ge))
 

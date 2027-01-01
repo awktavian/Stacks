@@ -56,7 +56,7 @@ private lemma isUnit_germToFunctionField_denominator (X : Scheme.{u}) [IsIntegra
     (U : X.Opens) [Nonempty U] (y : totalQuotientDenominators X U) :
     IsUnit ((X.germToFunctionField U).hom y) :=
   isUnit_iff_ne_zero.mpr (mem_nonZeroDivisors_iff_ne_zero.mp
-    ((Submonoid.mem_iInf.mp y.2) ⟨genericPoint X, genericPoint_mem_of_nonempty X U⟩))
+    ((Submonoid.mem_iInf.mp y.property) ⟨genericPoint X, genericPoint_mem_of_nonempty X U⟩))
 
 private lemma totalQuotientDenominators_eq_nonZeroDivisors (X : Scheme.{u})
     [IsIntegral X] (U : X.Opens) [Nonempty U] :
@@ -72,7 +72,7 @@ private lemma totalQuotientDenominators_eq_nonZeroDivisors (X : Scheme.{u})
   · intro hs hzero
     exact hs ⟨genericPoint X, genericPoint_mem_of_nonempty X U⟩ (by simp [hzero])
   · intro hs x
-    exact fun hx ↦ hs (AlgebraicGeometry.germ_injective_of_isIntegral X x.1 x.2
+    exact fun hx ↦ hs (AlgebraicGeometry.germ_injective_of_isIntegral X x.val x.property
       (by simpa using hx))
 
 private noncomputable def totalQuotientOpenFunctionFieldEquiv (X : Scheme.{u})
@@ -170,14 +170,17 @@ private noncomputable def totalQuotientGenericStalkCocone (X : Scheme.{u})
     pt := X.functionField
     ι := {
       app := fun U => by
-        letI : Nonempty U.unop.1 := by
-          simpa using ((genericPoint_spec X).mem_open_set_iff U.unop.1.2).mp U.unop.2
-        exact totalQuotientOpenToFunctionField X U.unop.1
+        letI : Nonempty U.unop.val := by
+          simpa using ((genericPoint_spec X).mem_open_set_iff
+              U.unop.val.is_open').mp U.unop.property
+        exact totalQuotientOpenToFunctionField X U.unop.val
       naturality := fun U V inc => by
-        let : Nonempty U.unop.1 := by
-          simpa using ((genericPoint_spec X).mem_open_set_iff U.unop.1.2).mp U.unop.2
-        let : Nonempty V.unop.1 := by
-          simpa using ((genericPoint_spec X).mem_open_set_iff V.unop.1.2).mp V.unop.2
+        let : Nonempty U.unop.val := by
+          simpa using ((genericPoint_spec X).mem_open_set_iff
+              U.unop.val.is_open').mp U.unop.property
+        let : Nonempty V.unop.val := by
+          simpa using ((genericPoint_spec X).mem_open_set_iff
+              V.unop.val.is_open').mp V.unop.property
         apply CommRingCat.hom_ext
         exact totalQuotientOpenToFunctionField_naturality X inc.unop.le
     }

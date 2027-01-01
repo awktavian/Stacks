@@ -166,12 +166,12 @@ theorem exact_of_exact_sections {E F G : Y.Modules} (f : E ⟶ F) (g : F ⟶ G) 
       have e := congr($(g.mapPresheaf.naturality (homOfLE (hVW'.trans i₁.le)).op) s)
       have hW'' : G.presheaf.map i₁.op (g.app W s) = G.presheaf.map i₂.op 0 := hW'
       refine e.trans ?_
-      show G.presheaf.map (homOfLE (hVW'.trans i₁.le)).op (g.app W s) = 0
+      change G.presheaf.map (homOfLE (hVW'.trans i₁.le)).op (g.app W s) = 0
       rw [← res_comp G (homOfLE hVW') i₁ (homOfLE (hVW'.trans i₁.le)), hW'', map_zero, map_zero]
     obtain ⟨t, ht⟩ := h ⟨V, hV⟩ _ hgs
     refine ⟨(TopCat.Presheaf.germ E.val.presheaf V x hxV).hom t, ?_⟩
     refine (AlgebraicGeometry.SheafOfModules.stalkMap_germ _ x f V hxV t).trans ?_
-    show (TopCat.Presheaf.germ F.val.presheaf V x hxV).hom (f.app V t) = _
+    change (TopCat.Presheaf.germ F.val.presheaf V x hxV).hom (f.app V t) = _
     rw [ht]
     exact TopCat.Presheaf.germ_res_apply _ _ _ _ _
   exact hS
@@ -274,7 +274,7 @@ lemma isBaseChangeAlong_chartSectionₛₗ (U : Y.affineOpens) (M : ModuleCat.{u
     (Y.presheaf.map (homOfLE (Y.basicOpen_le g)).op).hom
   let : IsScalarTower Γ(Y, U) Γ(Y, Y.basicOpen g) Γ(chartSheaf U M, Y.basicOpen g) :=
     IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  have : IsLocalization.Away g Γ(Y, Y.basicOpen g) := U.2.isLocalization_basicOpen g
+  have : IsLocalization.Away g Γ(Y, Y.basicOpen g) := U.property.isLocalization_basicOpen g
   have : IsLocalizedModule (Submonoid.powers g)
       (semilinearToLinear _ (chartSectionₛₗ U M (Y.basicOpen_le g))) :=
     isLocalizedModule_chartSectionBasicOpen U M g
@@ -320,7 +320,7 @@ lemma chartEquiv_chartSection (U V : Y.affineOpens) (hV : IsBasicIn (U : Y.Opens
   have hα : IsBaseChange Γ(Y, V) (semilinearToLinear _ (chartSectionₛₗ U (T.obj U) hV.le)) :=
     isBaseChangeAlong_chartSectionₛₗ_of_isBasicIn U (T.obj U) hV
   have hβ : IsBaseChange Γ(Y, V) (semilinearToLinear _ (T.map hV.le)) := T.isBaseChange hV.le
-  show hβ.equiv (hα.equiv.symm (semilinearToLinear _ (chartSectionₛₗ U (T.obj U) hV.le) m)) = _
+  change hβ.equiv (hα.equiv.symm (semilinearToLinear _ (chartSectionₛₗ U (T.obj U) hV.le) m)) = _
   rw [hα.equiv_symm_apply, hβ.equiv_tmul, one_smul]
   rfl
 
@@ -337,9 +337,8 @@ lemma chartEquiv_res (U V W : Y.affineOpens) (hV : IsBasicIn (U : Y.Opens) V)
   have hα : IsBaseChange Γ(Y, V) (semilinearToLinear _ (chartSectionₛₗ U (T.obj U) hV.le)) :=
     isBaseChangeAlong_chartSectionₛₗ_of_isBasicIn U (T.obj U) hV
   induction s using hα.inductionOn with
-  | zero => simp only [map_zero]
   | tmul m =>
-    show T.chartEquiv U W hW (chartSection U (T.obj U) W m) =
+    change T.chartEquiv U W hW (chartSection U (T.obj U) W m) =
       T.map hWV (T.chartEquiv U V hV (chartSection U (T.obj U) V m))
     rw [chartEquiv_chartSection, chartEquiv_chartSection, T.map_comp]
   | smul a n ih =>
@@ -389,11 +388,12 @@ theorem exists_transData :
     (fun k : Y.affineOpens => (k : Y.Opens)) (fun k i => IsBasicIn (i : Y.Opens) k)
     (fun _ _ h => h.le)
     (fun i j V hV x hx => by
-      obtain ⟨k, hk, hk', hxk, hkV⟩ := exists_isBasicIn_pair i.2 j.2 hV hx
-      exact ⟨⟨k, hk.isAffineOpen i.2⟩, hk, hk', hxk, hkV⟩)
+      obtain ⟨k, hk, hk', hxk, hkV⟩ := exists_isBasicIn_pair i.property j.property hV hx
+      exact ⟨⟨k, hk.isAffineOpen i.property⟩, hk, hk', hxk, hkV⟩)
     (fun i j m V hV x hx => by
-      obtain ⟨k, hk, hk', hk'', hxk, hkV⟩ := exists_isBasicIn_triple i.2 j.2 m.2 hV hx
-      exact ⟨⟨k, hk.isAffineOpen i.2⟩, hk, hk', hk'', hxk, hkV⟩)
+      obtain ⟨k, hk, hk', hk'', hxk, hkV⟩ :=
+        exists_isBasicIn_triple i.property j.property m.property hV hx
+      exact ⟨⟨k, hk.isAffineOpen i.property⟩, hk, hk', hk'', hxk, hkV⟩)
     (fun k i j hi hj => T.chartTrans k i j hi hj)
     (fun k l i j hki hkj hli hlj h s => T.chartTrans_res k l i j hki hkj hli hlj h s)
     (fun k i j m hi hj hm s => T.chartTrans_trans k i j m hi hj hm s)
@@ -454,7 +454,7 @@ lemma sectionsEquiv_res_of_isBasicIn {U V : Y.affineOpens} (hV : IsBasicIn (U : 
         (T.sheafChartEquiv U hV.le (T.sheaf.presheaf.map (homOfLE hV.le).op s)) := by
     rw [show (le_rfl : (V : Y.Opens) ≤ V) = (isBasicIn_self (V : Y.Opens)).le from rfl, h1]
     simp only [chartTrans, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
-  show T.chartEquiv V V (isBasicIn_self _)
+  change T.chartEquiv V V (isBasicIn_self _)
       (T.sheafChartEquiv V le_rfl (T.sheaf.presheaf.map (homOfLE hV.le).op s)) = _
   rw [h2, show hV.le = hV.le.trans (le_rfl : (U : Y.Opens) ≤ U) from rfl,
     T.sheafChartEquiv_res U le_rfl hV.le s, T.chartEquiv_res U U V (isBasicIn_self _) hV hV.le]
@@ -470,13 +470,15 @@ lemma ext_of_map_eq {U V : Y.affineOpens} (hVU : (V : Y.Opens) ≤ U) {a b : T.o
   suffices x = y by rw [this]
   refine sections_eq_of_basis
     (κ := {W : Y.affineOpens // IsBasicIn (V : Y.Opens) W ∧ IsBasicIn (U : Y.Opens) W})
-    (W := fun k => (k.1 : Y.Opens)) T.sheaf (T := (V : Y.Opens)) (fun V' hV' z hz => ?_)
+    (W := fun k => (k.val : Y.Opens)) T.sheaf (T := (V : Y.Opens)) (fun V' hV' z hz => ?_)
     le_rfl x y (fun k hk => ?_)
-  · obtain ⟨k, hk, hk', hzk, hkV⟩ := exists_isBasicIn_pair V.2 U.2 (V := V')
+  · obtain ⟨k, hk, hk', hzk, hkV⟩ := exists_isBasicIn_pair V.property U.property (V := V')
       (fun w hw => ⟨hV' hw, hVU (hV' hw)⟩) hz
-    exact ⟨⟨⟨k, hk.isAffineOpen V.2⟩, hk, hk'⟩, hzk, hkV⟩
-  · exact (T.sectionsEquiv k.1).injective <| (T.sectionsEquiv_res_of_isBasicIn k.2.1 x).trans
-      ((h k.1 k.2.1 k.2.2).trans (T.sectionsEquiv_res_of_isBasicIn k.2.1 y).symm)
+    exact ⟨⟨⟨k, hk.isAffineOpen V.property⟩, hk, hk'⟩, hzk, hkV⟩
+  · exact (T.sectionsEquiv k.val).injective <| (T.sectionsEquiv_res_of_isBasicIn
+      k.property.1 x).trans
+      ((h k.val k.property.1 k.property.2).trans
+          (T.sectionsEquiv_res_of_isBasicIn k.property.1 y).symm)
 
 /-- **`sectionsEquiv` is compatible with the restriction maps** of `T̃` and of `T`, between any
 two affine opens `V ≤ U`. -/
@@ -558,7 +560,7 @@ lemma sheafMapApp_compatible (f : T ⟶ T') :
       (fun U : Y.affineOpens => (U : Y.Opens)) (sheafMapApp f) := by
   intro U V (h : (V : Y.Opens) ≤ U) (s : Γ(T.sheaf, (U : Y.Opens)))
   apply (T'.sectionsEquiv V).injective
-  show T'.sectionsEquiv V ((T'.sectionsEquiv V).symm (f.app V (T.sectionsEquiv V
+  change T'.sectionsEquiv V ((T'.sectionsEquiv V).symm (f.app V (T.sectionsEquiv V
       (T.sheaf.presheaf.map (homOfLE h).op s)))) =
     T'.sectionsEquiv V (T'.sheaf.presheaf.map (homOfLE h).op
       ((T'.sectionsEquiv U).symm (f.app U (T.sectionsEquiv U s))))
@@ -578,9 +580,9 @@ theorem sectionsEquiv_sheafMap_app (f : T ⟶ T') (U : Y.affineOpens) (s : Γ(T.
   have h := Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis_app T.sheaf T'.sheaf
     (fun U : Y.affineOpens => (U : Y.Opens)) (sheafMapApp f) isBasis_range_affineOpens
     (sheafMapApp_compatible f) U
-  show T'.sectionsEquiv U ((sheafMap f).val.app (op (U : Y.Opens)) s) = _
+  change T'.sectionsEquiv U ((sheafMap f).val.app (op (U : Y.Opens)) s) = _
   rw [show (sheafMap f).val.app (op (U : Y.Opens)) = sheafMapApp f U from h]
-  show T'.sectionsEquiv U ((T'.sectionsEquiv U).symm _) = _
+  change T'.sectionsEquiv U ((T'.sectionsEquiv U).symm _) = _
   rw [LinearEquiv.apply_symm_apply]
   rfl
 
@@ -601,7 +603,7 @@ lemma sheafMap_id : sheafMap (𝟙 T) = 𝟙 T.sheaf :=
 lemma sheafMap_comp (f : T ⟶ T') (g : T' ⟶ T'') :
     sheafMap (f ≫ g) = sheafMap f ≫ sheafMap g :=
   T.sheaf_hom_ext fun U s => by
-    show _ = (sheafMap g).app U ((sheafMap f).app U s)
+    change _ = (sheafMap g).app U ((sheafMap f).app U s)
     rw [sheafMap_app, sheafMap_app, sheafMap_app, comp_app, LinearEquiv.apply_symm_apply]
 
 variable (Y) in
@@ -630,7 +632,7 @@ lemma sheafMap_comp_eq_zero (f : T₁ ⟶ T₂) (g : T₂ ⟶ T₃)
     sheafMap f ≫ sheafMap g = 0 :=
   T₁.sheaf_hom_ext fun U s => by
     apply (T₃.sectionsEquiv U).injective
-    show T₃.sectionsEquiv U ((sheafMap g).app U ((sheafMap f).app U s)) =
+    change T₃.sectionsEquiv U ((sheafMap g).app U ((sheafMap f).app U s)) =
       T₃.sectionsEquiv U 0
     rw [sectionsEquiv_sheafMap_app, sectionsEquiv_sheafMap_app, hfg, map_zero]
 
@@ -689,7 +691,7 @@ theorem shortExact_sheafMap (f : T₁ ⟶ T₂) (g : T₂ ⟶ T₃)
 /-- **Support.** If for every affine open `U` the support of `T.obj U` in `Spec Γ(Y, U)` lies over
 `Z ∩ U` under `Spec Γ(Y, U) ≅ U`, then the support of `T̃` is contained in `Z`. -/
 theorem supp_sheaf_subset (T : AffineSystem Y) {Z : Set Y}
-    (hZ : ∀ U : Y.affineOpens, Module.support Γ(Y, U) (T.obj U) ⊆ U.2.fromSpec ⁻¹' Z) :
+    (hZ : ∀ U : Y.affineOpens, Module.support Γ(Y, U) (T.obj U) ⊆ U.property.fromSpec ⁻¹' Z) :
     SheafOfModules.supp T.sheaf ⊆ Z := by
   rintro y ⟨m, hm⟩
   by_contra hyZ
@@ -737,7 +739,7 @@ def ofQuasicoherent (F : Y.Modules) [F.IsQuasicoherent] : AffineSystem Y where
     rfl
   map_comp h₁ h₂ x := res_comp F (homOfLE h₂) (homOfLE h₁) (homOfLE (h₂.trans h₁)) x
   isBaseChange {U V} h := Stacks.AlgebraicGeometry.QuasicoherentBaseChange.isBaseChange_restrictₗ
-    F V.2 U.2 h
+    F V.property U.property h
 
 /-- The modules of `ofQuasicoherent F` are the sections of `F`. -/
 @[simp]
@@ -763,7 +765,7 @@ def ofQuasicoherentIso (F : Y.Modules) [F.IsQuasicoherent] : (ofQuasicoherent F)
 lemma ofQuasicoherentIso_hom_app (F : Y.Modules) [F.IsQuasicoherent] (U : Y.affineOpens)
     (s : Γ((ofQuasicoherent F).sheaf, U)) :
     (ofQuasicoherentIso F).hom.app U s = (ofQuasicoherent F).sectionsEquiv U s := by
-  show (ofQuasicoherentIso F).hom.val.app (op (U : Y.Opens)) s = _
+  change (ofQuasicoherentIso F).hom.val.app (op (U : Y.Opens)) s = _
   rw [show (ofQuasicoherentIso F).hom.val.app (op (U : Y.Opens)) = _ from
     Stacks.BasisRestriction.moduleSheafIsoOfSectionIsoOnBasis_hom_app (𝒪 := Y.ringCatSheaf)
       (ofQuasicoherent F).sheaf F (fun U : Y.affineOpens => (U : Y.Opens))

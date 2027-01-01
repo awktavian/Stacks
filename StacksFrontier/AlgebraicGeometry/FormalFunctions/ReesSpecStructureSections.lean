@@ -125,6 +125,15 @@ def reesClosedImmersionOver :
       (reesAlgebraSheaf (baseIdealSheaf A I X.hom)) (baseReesComapPullbackHom I X) ≫
     (reesPullbackRelativeSpecIso I X).inv
 
+/-- `reesClosedImmersionOver` is the relative spectrum of `ψ` followed by the inverse of the
+comparison `reesPullbackRelativeSpecIso`. -/
+theorem reesClosedImmersionOver_eq :
+    reesClosedImmersionOver I X =
+      relativeSpecMapOfAlgebraHom (reesPullbackAlgebra I X)
+          (reesAlgebraSheaf (baseIdealSheaf A I X.hom)) (baseReesComapPullbackHom I X) ≫
+        (reesPullbackRelativeSpecIso I X).inv :=
+  rfl
+
 /-- **`X' ⟶ Spec(B) ×_{Spec A} X`.** -/
 def reesClosedImmersion : (reesRelativeSpec I X).left ⟶ pullback (reesSpecToBase I) X.hom :=
   (reesClosedImmersionOver I X).left
@@ -158,7 +167,8 @@ theorem pushforwardAlgebraMap_reesClosedImmersionOver_comp :
       pushforwardAlgebraMap ((reesPullbackRelativeSpecIso I X).inv) ≫
         pushforwardAlgebraMap (relativeSpecMapOfAlgebraHom (reesPullbackAlgebra I X)
           (reesAlgebraSheaf (baseIdealSheaf A I X.hom)) (baseReesComapPullbackHom I X)) :=
-  pushforwardAlgebraMap_comp _ _
+  (congrArg pushforwardAlgebraMap (reesClosedImmersionOver_eq I X)).trans
+    (pushforwardAlgebraMap_comp _ _)
 
 /-- The algebra map of the comparison with the relative spectrum of `f^* B̃`. -/
 theorem pushforwardAlgebraMap_reesPullbackRelativeSpecIso_inv :

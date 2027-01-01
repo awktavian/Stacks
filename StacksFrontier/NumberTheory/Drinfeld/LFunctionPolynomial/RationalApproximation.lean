@@ -197,7 +197,7 @@ theorem exists_polynomial_coeff_mul_eq_zero (fK : K⟦X⟧) (a b : ℕ)
   obtain ⟨p, hp, hp0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (hker N₀)
   have hp0' : (p : K[X]) ≠ 0 := fun h => hp0 (Subtype.ext h)
   refine ⟨p, hp0', ?_, fun i hi => ?_⟩
-  · have := p.2
+  · have := p.property
     rw [mem_degreeLT] at this
     have h := (natDegree_lt_iff_degree_lt hp0').2 this
     omega

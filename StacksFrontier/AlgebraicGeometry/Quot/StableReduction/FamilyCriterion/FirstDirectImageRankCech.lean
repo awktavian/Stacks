@@ -294,16 +294,16 @@ theorem isFiniteLocallyFreeOfRank_homology_one [IsProper f] [Flat f]
     Module.IsFiniteLocallyFreeOfRank A
       ((baseAlternatingCechComplex f U hU (SheafOfModules.unit X.ringCatSheaf)).homology 1) r := by
   classical
-  have hloc : ∀ m : {m : Ideal A // m.IsMaximal}, ∃ a : A, a ∉ m.1 ∧
+  have hloc : ∀ m : {m : Ideal A // m.IsMaximal}, ∃ a : A, a ∉ m.val ∧
       Nonempty (Module.Basis (Fin r) (Localization.Away a) (LocalizedModule (Submonoid.powers a)
         ((baseAlternatingCechComplex f U hU (SheafOfModules.unit X.ringCatSheaf)).homology 1))) :=
     fun m => by
-      have := m.2.isPrime
+      have := m.property.isPrime
       have hsq := IsPullback.of_hasPullback f
-        (Spec.map (CommRingCat.ofHom (algebraMap A m.1.ResidueField)))
-      obtain ⟨a, ha, hb⟩ := exists_away_basis_homology_one f U hU hUaff haff m.1 hsq
-        (hfib m.1) (hvan m.1)
-      rw [finrank_homology_one_extendScalarsCx_eq_genus f _ hsq U hU hUaff, hr m.1] at hb
+        (Spec.map (CommRingCat.ofHom (algebraMap A m.val.ResidueField)))
+      obtain ⟨a, ha, hb⟩ := exists_away_basis_homology_one f U hU hUaff haff m.val hsq
+        (hfib m.val) (hvan m.val)
+      rw [finrank_homology_one_extendScalarsCx_eq_genus f _ hsq U hU hUaff, hr m.val] at hb
       exact ⟨a, ha, hb⟩
   choose a ha hb using hloc
   refine ⟨{m : Ideal A // m.IsMaximal}, a, ?_, hb⟩

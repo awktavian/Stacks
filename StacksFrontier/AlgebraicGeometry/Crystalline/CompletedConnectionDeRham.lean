@@ -60,8 +60,8 @@ differential is not `D`-linear — already the Leibniz rule forbids it — so it
 ## What is and is not proved
 
 **No `@[stacks 07LG]` attribute is placed in this module.**  [Stacks, Tag 07LG] is
-`Crystalline.GlobalCrystallineSituation.SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/CrystalDeRhamComputesCohomology.lean`,
+`Crystalline.GlobalCrystallineSituation.SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/CrystalDeRhamDerived07LG.lean`,
 stated for the pair `(M, ∇)` that the functor of [Stacks, Tag 07JG]
 (`...SmallSite.crystalPairFunctor`) attaches to a crystal in quasi-coherent modules, over the
 completed envelope of any surjective polynomial presentation.  What this module proves is
@@ -106,7 +106,7 @@ columns are the complex `M(0) → M(1) → ⋯` of
 `...SmallSite.computesCohomology_wholeSpaceSystem_of_isSurjectiveComparison` of
 `SmallSite/WholeSpaceSystemCohomology.lean`, and [Stacks, Tag 07LA] is
 `Crystalline.id_completedTensorCompletedForms_homotopic_zero`; both enter the proof of
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology`.
+`...SmallSite.crystalPairDeRhamDerivedPlusIso`.
 
 The graded family `Ω^i_D` is carried as a parameter `Om : ℕ → Type u` with its wedge product and
 its de Rham differential, subject to the Leibniz rule; the degree-one member `Om 1` is the module
@@ -154,6 +154,13 @@ Leibniz field.  The proposition asserts nothing for a family of forms that is no
 * [Stacks Project, Lemma 60.14.3, Tag 07IT](https://stacks.math.columbia.edu/tag/07IT)
 * [Stacks Project, Tag 07LA](https://stacks.math.columbia.edu/tag/07LA)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 
@@ -559,7 +566,8 @@ The named inputs are, besides the forms data:
   [Stacks, Tag 07JN] rather than an arbitrary one.  Quantifying over a datum without that field
   would not be this tag: the field's absence made the hypothesis satisfiable over the empty open
   of `X`, where a zero complex would "compute" a nonzero cohomology.  The module `M` of the pair
-  is `lim_e Γ(T_e, ℱ_{T_e})`, a module over the completed envelope `D`.  The sections are not taken over one
+  is `lim_e Γ(T_e, ℱ_{T_e})`, a module over the completed envelope `D`.
+  The sections are not taken over one
   object: that would make the complex below the complex of a pair over one level `D_e`.
 * `hleib`, the Leibniz rule for the de Rham differential of the forms.
 * `h07IT`, the implication (1) ⟹ (2) of [Stacks, Tag 07IT], carried so that the hypothesis on

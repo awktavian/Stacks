@@ -72,7 +72,7 @@ variable {V W : FGModuleCat.{u} k}
     ((squareZeroExtensionArtinian Λ k).obj V)}
   {y : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber
     ((squareZeroExtensionArtinian Λ k).obj W)}
-  (g : V ⟶ W) (φ : x.1 ⟶ y.1)
+  (g : V ⟶ W) (φ : x.val ⟶ y.val)
   (hφ : φ.left.base = eqToHom (spaceFiber_base_eq B hΛ hSpec X hX toK x) ≫
     (squareZeroExtensionArtinian Λ k).map g ≫
       eqToHom (spaceFiber_base_eq B hΛ hSpec X hX toK y).symm)
@@ -144,18 +144,18 @@ def spaceTangentMapAlong :
 variable (x) in
 /-- The element of `Γ(Spec A)` given by `v ∈ V`, for a point over `A = k[V]`. -/
 abbrev spaceTangentFunction (v : (forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).obj V) :
-    baseRing B (Spec (.of Λ)) hΛ (spaceBaseOver B hΛ hSpec x.1.left.base) :=
+    baseRing B (Spec (.of Λ)) hΛ (spaceBaseOver B hΛ hSpec x.val.left.base) :=
   ((RingHom.squareZeroKerRingEquivIso _ _
-    (spaceDefoAlgebraEquiv (B := B) (hΛ := hΛ) (hSpec := hSpec) x.1.left.base)
+    (spaceDefoAlgebraEquiv (B := B) (hΛ := hΛ) (hSpec := hSpec) x.val.left.base)
     (spaceDefoAlgebraEquiv (B := B) (hΛ := hΛ) (hSpec := hSpec) (residueFieldBase Λ k))
-    (spaceDefoBaseImmersion_Γ_comp B hΛ hSpec X hX toK x.1)
-    (spaceDefoBaseImmersion_Γ_surjective B hΛ hSpec X hX toK x.1)
-    (spaceDefoBaseImmersion_Γ_ker_sq B hΛ hSpec X hX toK x.1
+    (spaceDefoBaseImmersion_Γ_comp B hΛ hSpec X hX toK x.val)
+    (spaceDefoBaseImmersion_Γ_surjective B hΛ hSpec X hX toK x.val)
+    (spaceDefoBaseImmersion_Γ_ker_sq B hΛ hSpec X hX toK x.val
       (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x))
-    (residueMap_surjective' x.1.left.base)
+    (residueMap_surjective' x.val.left.base)
     (ker_residueMap_sq_of_maximalIdeal_sq
       (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x))).inv.hom
-    ((spaceTangentKernelIso B hΛ hSpec X hX toK x).inv.hom v)).1
+    ((spaceTangentKernelIso B hΛ hSpec X hX toK x).inv.hom v)).val
 
 variable (x) in
 /-- **The section `1 ⊗ v` of `𝒪_X ⊗_k V` in the extension of a point over `k[V]`**, sectionwise:
@@ -171,7 +171,7 @@ theorem spaceTangentExtension_incl_baseRingTensorSection
           (spaceDefoFieldHom B hΛ hSpec X hX toK)
           ((forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).obj V) v).val.app U
           (1 : (structureRingSheaf B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).obj.obj U)) =
-      (sectionsFunctor _ U).map (spaceDefoFunctionSection B hΛ hSpec X hX toK x.1
+      (sectionsFunctor _ U).map (spaceDefoFunctionSection B hΛ hSpec X hX toK x.val
         (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x)
         (spaceTangentFunction B hΛ hSpec X hX toK x v)) p := by
   have hm := baseRingTensorSection_map B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)
@@ -197,7 +197,7 @@ theorem spaceTangentExtension_incl_baseRingTensorSection
       (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x)
       (spaceTangentRetraction B hΛ hSpec X hX toK x)
       (spaceDefoBaseImmersion_comp_spaceTangentRetraction B hΛ hSpec X hX toK x))
-    (spaceDefoTensorLinearIdealIso B hΛ hSpec X hX toK x.1
+    (spaceDefoTensorLinearIdealIso B hΛ hSpec X hX toK x.val
       (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x))
     (((baseRingTensorModule B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)
       (spaceDefoFieldHom B hΛ hSpec X hX toK)).map
@@ -214,10 +214,10 @@ theorem spaceTangentExtension_incl_baseRingTensorSection
   have h3 := SheafOfModules.comp_val_app_apply
     (baseRingTensorSection B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)
       (spaceDefoFieldHom B hΛ hSpec X hX toK)
-      (RingHom.squareZeroKer (residueMap x.1.left.base) (residueMap_surjective' x.1.left.base)
+      (RingHom.squareZeroKer (residueMap x.val.left.base) (residueMap_surjective' x.val.left.base)
         (ker_residueMap_sq_of_maximalIdeal_sq (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x)))
       ((spaceTangentKernelIso B hΛ hSpec X hX toK x).inv.hom v))
-    (spaceDefoTensorLinearIdealIso B hΛ hSpec X hX toK x.1
+    (spaceDefoTensorLinearIdealIso B hΛ hSpec X hX toK x.val
       (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x)).inv U
     (1 : (structureRingSheaf B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).obj.obj U)
   have h4 := SheafOfModules.comp_val_app_apply
@@ -230,7 +230,7 @@ theorem spaceTangentExtension_incl_baseRingTensorSection
     (1 : (structureRingSheaf B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).obj.obj U)
   have h5 := congrArg (fun t => t.val.app U
     (1 : (structureRingSheaf B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).obj.obj U)) hm
-  exact (congrArg ((spaceDefoTensorLinearIdealIso B hΛ hSpec X hX toK x.1
+  exact (congrArg ((spaceDefoTensorLinearIdealIso B hΛ hSpec X hX toK x.val
     (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x)).inv.val.app U) (h4.symm.trans h5)).trans
     h3.symm
 
@@ -238,11 +238,11 @@ variable (x) in
 /-- The function of the base given by `v ∈ V` is the image of `ε v ∈ k[V]` in `Γ(Spec A)`. -/
 theorem spaceTangentFunction_eq (v : (forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).obj V) :
     spaceTangentFunction B hΛ hSpec X hX toK x v =
-      spaceDefoAlgebraEquiv (B := B) (hΛ := hΛ) (hSpec := hSpec) x.1.left.base
+      spaceDefoAlgebraEquiv (B := B) (hΛ := hΛ) (hSpec := hSpec) x.val.left.base
         ((eqToHom (spaceFiber_base_eq B hΛ hSpec X hX toK x).symm).hom.toRingHom
           (TrivSqZeroExt.inr (R := k) (M := V.obj) v)) :=
-  congrArg (spaceDefoAlgebraEquiv (B := B) (hΛ := hΛ) (hSpec := hSpec) x.1.left.base)
-    (squareZeroKerOfEqIso_inv_apply_coe x.1.left.base V
+  congrArg (spaceDefoAlgebraEquiv (B := B) (hΛ := hΛ) (hSpec := hSpec) x.val.left.base)
+    (squareZeroKerOfEqIso_inv_apply_coe x.val.left.base V
       (spaceFiber_base_eq B hΛ hSpec X hX toK x) _ v)
 
 include hφ in
@@ -256,7 +256,7 @@ theorem Γ_map_spaceTangentFunction (v : (forget₂ (FGModuleCat.{u} k) (ModuleC
         (((forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).map g).hom v) := by
   rw [spaceTangentFunction_eq, spaceTangentFunction_eq,
     Γ_map_spaceBaseOverMap_spaceDefoAlgebraEquiv]
-  refine congrArg (spaceDefoAlgebraEquiv (B := B) (hΛ := hΛ) (hSpec := hSpec) y.1.left.base) ?_
+  refine congrArg (spaceDefoAlgebraEquiv (B := B) (hΛ := hΛ) (hSpec := hSpec) y.val.left.base) ?_
   have key : ∀ (A A' : ArtinianLocalAlgCat.{u, u, u} Λ k)
       (h : A = (squareZeroExtensionArtinian Λ k).obj V)
       (h' : A' = (squareZeroExtensionArtinian Λ k).obj W) (ρ : A ⟶ A')
@@ -270,7 +270,7 @@ theorem Γ_map_spaceTangentFunction (v : (forget₂ (FGModuleCat.{u} k) (ModuleC
     change ((squareZeroExtensionArtinian Λ k).map g).hom (TrivSqZeroExt.inr v) =
       TrivSqZeroExt.inr _
     exact TrivSqZeroExt.map_inr (f := g.hom.hom) v
-  exact key x.1.left.base y.1.left.base (spaceFiber_base_eq B hΛ hSpec X hX toK x)
+  exact key x.val.left.base y.val.left.base (spaceFiber_base_eq B hΛ hSpec X hX toK x)
     (spaceFiber_base_eq B hΛ hSpec X hX toK y) φ.left.base hφ
 
 /-- Sectionwise, `1 ⊗ v` in the extension of a point is the global section given by the function
@@ -287,11 +287,11 @@ private theorem incl_baseRingTensorSection_eq_functionSectionE
           (spaceDefoFieldHom B hΛ hSpec X hX toK)
           ((forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).obj V) v).val.app U
           (1 : (structureRingSheaf B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).obj.obj U)) =
-      (sectionsFunctor _ U).map (spaceDefoFunctionSectionE B hΛ hSpec X hX toK x.1
+      (sectionsFunctor _ U).map (spaceDefoFunctionSectionE B hΛ hSpec X hX toK x.val
         (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x)
         (spaceTangentFunction B hΛ hSpec X hX toK x v)) p :=
   (spaceTangentExtension_incl_baseRingTensorSection B hΛ hSpec X hX toK x v U p).trans
-    (sectionsFunctor_map_congr (spaceDefoFunctionSection_eq B hΛ hSpec X hX toK x.1
+    (sectionsFunctor_map_congr (spaceDefoFunctionSection_eq B hΛ hSpec X hX toK x.val
       (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x)
       (spaceTangentFunction B hΛ hSpec X hX toK x v)) U p)
 
@@ -331,7 +331,7 @@ theorem spaceTangentKernelMap_eq :
     (spaceTangentMiddleMap B hΛ hSpec X hX toK φ)
     (spaceTangentMiddleMap_comp_reduction B hΛ hSpec X hX toK φ) _ _ _ p h3 hz).trans ?_
   exact (congrArg (fun t => (sectionsFunctor _ U).map
-    (spaceDefoFunctionSectionE B hΛ hSpec X hX toK y.1
+    (spaceDefoFunctionSectionE B hΛ hSpec X hX toK y.val
       (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK y) t) p) h5).trans h6.symm
 
 include hφ in

@@ -103,18 +103,19 @@ private noncomputable abbrev constComplex : ShortComplex (J ⥤ C) :=
 private noncomputable def constComplex_fIsKernel (hS : S.ShortExact) :
     IsLimit (KernelFork.ofι (constComplex (S := S) (J := J)).f
       (constComplex (S := S) (J := J)).zero) :=
-  evaluationJointlyReflectsLimits _ fun _ => (KernelFork.isLimitMapConeEquiv _ _).2 hS.fIsKernel
+  evaluationJointlyReflectsLimits _ fun _ => (KernelFork.isLimitMapConeEquiv _
+      _).invFun hS.fIsKernel
 
 /-- The comparison from the diagram of kernels to the constant diagram at `S.X₁`. -/
 private noncomputable def kerToX₁ (hS : S.ShortExact) :
     kernel (toQuot κ) ⟶ (Functor.const J).obj S.X₁ :=
   (KernelFork.IsLimit.lift' (constComplex_fIsKernel (S := S) (J := J) hS)
-    (kernel.ι (toQuot κ) ≫ κ) (by rw [Category.assoc]; exact kernel.condition _)).1
+    (kernel.ι (toQuot κ) ≫ κ) (by rw [Category.assoc]; exact kernel.condition _)).val
 
 private lemma kerToX₁_comp (hS : S.ShortExact) :
     kerToX₁ κ hS ≫ (constComplex (S := S) (J := J)).f = kernel.ι (toQuot κ) ≫ κ :=
   (KernelFork.IsLimit.lift' (constComplex_fIsKernel (S := S) (J := J) hS)
-    (kernel.ι (toQuot κ) ≫ κ) (by rw [Category.assoc]; exact kernel.condition _)).2
+    (kernel.ι (toQuot κ) ≫ κ) (by rw [Category.assoc]; exact kernel.condition _)).property
 
 private lemma kerToX₁_app_comp (hS : S.ShortExact) (j : J) :
     (kerToX₁ κ hS).app j ≫ S.f = (kernel.ι (toQuot κ)).app j ≫ κ.app j := by
@@ -239,7 +240,7 @@ private lemma isIso_colim_kerToX₁ (hS : S.ShortExact) (hκ : IsColimit (Cocone
   have := isIso_colimDesc κ hκ
   have h3 := (KernelFork.isLimitMapConeEquiv
       (KernelFork.ofι (kernel.ι (toQuot κ)) (kernel.condition (toQuot κ)))
-      (colim (J := J) (C := C))).1
+      (colim (J := J) (C := C))).toFun
       (isLimitOfPreserves (colim (J := J) (C := C)) (kernelIsKernel (toQuot κ)))
   have h4 := isKernelCompMono h3 (constColimIso (J := J) S.X₃).hom (colimDesc_comp_g κ)
   have : Mono (colim.map (kernel.ι (toQuot κ))) := mono_of_isLimit_fork h4
@@ -266,7 +267,7 @@ private lemma isIso_colim_cokToX₃ (hS : S.ShortExact) (hκ : IsColimit (Cocone
   have := isIso_colim_kerToX₁ κ hS hκ
   have g3 := (CokernelCofork.isColimitMapCoconeEquiv
       (CokernelCofork.ofπ (cokernel.π (kernel.ι (toQuot κ))) (cokernel.condition _))
-      (colim (J := J) (C := C))).1
+      (colim (J := J) (C := C))).toFun
       (isColimitOfPreserves (colim (J := J) (C := C))
         (cokernelIsCokernel (kernel.ι (toQuot κ))))
   have : Epi (colim.map (cokernel.π (kernel.ι (toQuot κ)))) := epi_of_isColimit_cofork g3
@@ -366,7 +367,7 @@ theorem exists_filtered_coherent_shortExact_approximation
   have hκ : IsColimit (Cocone.mk S.X₂ κ) := hcD
   refine ⟨SmallModel.{u} (FiniteTypeQuasicoherentSubobject S.X₂), inferInstance, hJ,
     stageDiagram κ, stageCocone κ hS, rfl, ⟨isColimitStageCocone κ hS hκ⟩, fun j => ?_⟩
-  have hprop := (e.symm.functor.obj j).2
+  have hprop := (e.symm.functor.obj j).property
   have hqc₂ : (D.obj j).IsQuasicoherent := hprop.1
   have hft₂ : (D.obj j).IsFiniteType := hprop.2
   have hX₂ : ((stageDiagram κ).obj j).X₂.IsCoherent :=

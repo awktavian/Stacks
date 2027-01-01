@@ -132,7 +132,7 @@ public theorem eq_of_fiberPointLift_mem_of_preimage_singleton (V : SmallEtale B 
         {(O.ι ≫ B.inclusion.map (pullback.fst V.obj.hom f)).base z} = {z})
     (hpure : RingHom.IsPurelyInseparable
       ((O.ι ≫ B.inclusion.map (pullback.fst V.obj.hom f)).residueFieldMap z).hom)
-    (hz : (O.ι ≫ B.inclusion.map (pullback.fst V.obj.hom f)).base z = u.1.base default)
+    (hz : (O.ι ≫ B.inclusion.map (pullback.fst V.obj.hom f)).base z = u.val.base default)
     (x x' : GeometricFiberPoint B f s)
     (hx : (fiberPointLift B f s V u x).base default ∈
       (O : Set ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V))))
@@ -144,12 +144,12 @@ public theorem eq_of_fiberPointLift_mem_of_preimage_singleton (V : SmallEtale B 
       (fiberPointLift B f s V u y).base default ∈
         (O : Set ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V))) →
       ∃ l : s.source ⟶ O.toScheme, l ≫ O.ι = fiberPointLift B f s V u y ∧
-        l ≫ g = u.1 ∧ l.base (IsLocalRing.closedPoint s.residueField) = z := by
+        l ≫ g = u.val ∧ l.base (IsLocalRing.closedPoint s.residueField) = z := by
     intro y hy
     set l := IsOpenImmersion.lift O.ι (fiberPointLift B f s V u y)
       (fiberPointLift_range_subset_opens B f s V u y O hy) with hl
     have hlO : l ≫ O.ι = fiberPointLift B f s V u y := IsOpenImmersion.lift_fac _ _ _
-    have hlg : l ≫ g = u.1 := by
+    have hlg : l ≫ g = u.val := by
       rw [hg, ← Category.assoc, hlO]
       exact fiberPointLift_comp_fst B f s V u y
     refine ⟨l, hlO, hlg, ?_⟩
@@ -158,7 +158,7 @@ public theorem eq_of_fiberPointLift_mem_of_preimage_singleton (V : SmallEtale B 
       rw [hz]
       exact (congrArg (fun m : s.source ⟶ (SmallEtale.toScheme B Y.obj Y.property).obj V =>
         m.base (IsLocalRing.closedPoint s.residueField)) hlg).trans
-        (congrArg u.1.base (Subsingleton.elim _ _))
+        (congrArg u.val.base (Subsingleton.elim _ _))
     rwa [hfib] at hmem
   obtain ⟨l, hl, hlg, hlz⟩ := key x hx
   obtain ⟨l', hl', hl'g, hl'z⟩ := key x' hx'
@@ -197,7 +197,7 @@ public theorem fiberStalkComponent_openSupport (V : SmallEtale B Y.obj Y.propert
     (p : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).obj
       (openObject B X.obj X.property (baseChange B f V) O))
     (hτ : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).map τ p = q)
-    (hp : p.1 ≫ O.ι = fiberPointLift B f s V u x) :
+    (hp : p.val ≫ O.ι = fiberPointLift B f s V u x) :
     fiberStalkComponent B f s F V u ⟨(O : Set _), hO⟩
         ((supportedSectionsOpenEquivSections B X.obj X.property F (baseChange B f V) O
           (finiteSupport_isLocallyClosed B f V ⟨(O : Set _), hO⟩)).symm
@@ -210,7 +210,7 @@ public theorem fiberStalkComponent_openSupport (V : SmallEtale B Y.obj Y.propert
   have hle : O ≤ finiteSupportOpen B f V E :=
     subset_supportOpen B X.obj X.property (baseChange B f V) (O : Set _) hZ
   have hmem : HasFiberLift B f s V u E x := by
-    exact hle (base_mem_opens_of_comp_eq O p.1 _ hp _)
+    exact hle (base_mem_opens_of_comp_eq O p.val _ hp _)
   rw [fiberStalkComponent_of_hasFiberLift B f s F V u E a x hmem]
   have hmap : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).map
       (openObjectHomOfLE B X.obj X.property (baseChange B f V) hle) p =
@@ -220,7 +220,7 @@ public theorem fiberStalkComponent_openSupport (V : SmallEtale B Y.obj Y.propert
       (baseChange B f V) (finiteSupportOpen B f V E) _ _ ?_
     refine Eq.trans ?_ (openObjectLift_comp_ι B X.obj X.property (x.toGeometricPoint B f s)
       (baseChange B f V) (fiberPointElement B f s V u x) (finiteSupportOpen B f V E) hmem).symm
-    show (p.1 ≫ (SmallEtale.toScheme B X.obj X.property).map
+    change (p.val ≫ (SmallEtale.toScheme B X.obj X.property).map
       (openObjectHomOfLE B X.obj X.property (baseChange B f V) hle)) ≫
       (finiteSupportOpen B f V E).ι = fiberPointLift B f s V u x
     rw [openObjectHomOfLE_map, Category.assoc, Scheme.homOfLE_ι]
@@ -246,11 +246,11 @@ open Classical in
 a section supported on it is concentrated in that summand. -/
 public theorem fiberStalkSum_eq_of_unique (V : SmallEtale B Y.obj Y.property)
     (u : (geometricPointFiber B Y.obj Y.property s).obj V) (E : FiniteSupport B f V)
-    (a : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (a : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E))
     (x : GeometricFiberPoint B f s)
     (huniq : ∀ x' : GeometricFiberPoint B f s,
-      (fiberPointLift B f s V u x').base default ∈ E.1 → x' = x) :
+      (fiberPointLift B f s V u x').base default ∈ E.val → x' = x) :
     fiberStalkSum B f s F V u E a =
       DirectSum.of (fun y : GeometricFiberPoint B f s =>
         ↑(etaleStalk B X.obj X.property (y.toGeometricPoint B f s) F.obj)) x
@@ -277,58 +277,59 @@ public theorem exists_preimage_of_openFiniteSupport
     (q : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).obj W)
     (a₀ : F.obj.obj (op W))
     (U : (geometricPointFiber B Y.obj Y.property s).Elements)
-    (O : ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f U.1)).Opens)
+    (O : ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f U.obj)).Opens)
     (z : O.toScheme)
-    (τ : openObject B X.obj X.property (baseChange B f U.1) O ⟶ W)
+    (τ : openObject B X.obj X.property (baseChange B f U.obj) O ⟶ W)
     (p : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).obj
-      (openObject B X.obj X.property (baseChange B f U.1) O))
-    (hfin : IsFinite (O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)))
-    (hfib : (O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)).base ⁻¹'
-      {(O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)).base z} = {z})
-    (hz : (O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)).base z = U.2.1.base default)
+      (openObject B X.obj X.property (baseChange B f U.obj) O))
+    (hfin : IsFinite (O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)))
+    (hfib : (O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)).base ⁻¹'
+      {(O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)).base z} = {z})
+    (hz : (O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)).base z = U.val.val.base default)
     (hpure : RingHom.IsPurelyInseparable
-      ((O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)).residueFieldMap z).hom)
+      ((O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)).residueFieldMap z).hom)
     (hτ : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).map τ p = q)
-    (hp : p.1 ≫ O.ι = fiberPointLift B f s U.1 U.2 x) :
+    (hp : p.val ≫ O.ι = fiberPointLift B f s U.obj U.val x) :
     ∃ g, finiteSupportStalkToFiberStalks B f s F hsmall g =
       DirectSum.of (fun y : GeometricFiberPoint B f s =>
         ↑(etaleStalk B X.obj X.property (y.toGeometricPoint B f s) F.obj)) x
         (etaleGerm B X.obj X.property (x.toGeometricPoint B f s) F.obj W q a₀) := by
-  have hO : IsFiniteSupport B f U.1
-      (O : Set ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f U.1))) :=
-    isFiniteSupport_of_isFinite_opens B f U.1 O hfin
-  set E : FiniteSupport B f U.1 := ⟨(O : Set _), hO⟩ with hE
-  set a := (supportedSectionsOpenEquivSections B X.obj X.property F (baseChange B f U.1) O
-    (finiteSupport_isLocallyClosed B f U.1 E)).symm (F.obj.map τ.op a₀) with hadef
-  have hxmem : (fiberPointLift B f s U.1 U.2 x).base default ∈ E.1 := by
-    exact base_mem_opens_of_comp_eq O p.1 _ hp _
+  have hO : IsFiniteSupport B f U.obj
+      (O : Set ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f U.obj))) :=
+    isFiniteSupport_of_isFinite_opens B f U.obj O hfin
+  set E : FiniteSupport B f U.obj := ⟨(O : Set _), hO⟩ with hE
+  set a := (supportedSectionsOpenEquivSections B X.obj X.property F (baseChange B f U.obj) O
+    (finiteSupport_isLocallyClosed B f U.obj E)).symm (F.obj.map τ.op a₀) with hadef
+  have hxmem : (fiberPointLift B f s U.obj U.val x).base default ∈ E.val := by
+    exact base_mem_opens_of_comp_eq O p.val _ hp _
   have huniq : ∀ x' : GeometricFiberPoint B f s,
-      (fiberPointLift B f s U.1 U.2 x').base default ∈ E.1 → x' = x := fun x' hx' =>
-    eq_of_fiberPointLift_mem_of_preimage_singleton B f s U.1 U.2 O z hfib hpure hz x' x hx' hxmem
-  have hcomp : (colimit.ι (finiteSupportDiagram B f F U.1) E ≫
-      (eqToHom ((finiteSupportPushforward B f hsmall).2.obj_eq F U.1).symm ≫
+      (fiberPointLift B f s U.obj U.val x').base default ∈ E.val → x' = x := fun x' hx' =>
+    eq_of_fiberPointLift_mem_of_preimage_singleton B f s U.obj U.val O z hfib hpure hz x' x hx'
+      hxmem
+  have hcomp : (colimit.ι (finiteSupportDiagram B f F U.obj) E ≫
+      (eqToHom ((finiteSupportPushforward B f hsmall).property.obj_eq F U.obj).symm ≫
       colimit.ι (etaleStalkDiagram B Y.obj Y.property s
-        ((finiteSupportPushforward B f hsmall).1.obj F)) (op U))) ≫
-      finiteSupportStalkToFiberStalks B f s F hsmall = fiberStalkHom B f s F U.1 U.2 E :=
+        ((finiteSupportPushforward B f hsmall).val.obj F)) (op U))) ≫
+      finiteSupportStalkToFiberStalks B f s F hsmall = fiberStalkHom B f s F U.obj U.val E :=
     ((Category.assoc _ _ _).trans
-      (congrArg (fun m => colimit.ι (finiteSupportDiagram B f F U.1) E ≫ m)
+      (congrArg (fun m => colimit.ι (finiteSupportDiagram B f F U.obj) E ≫ m)
         (Category.assoc _ _ _))).trans
       (finiteSupportStalkToFiberStalks_generator B f s F hsmall U E)
-  refine ⟨(colimit.ι (finiteSupportDiagram B f F U.1) E ≫
-    (eqToHom ((finiteSupportPushforward B f hsmall).2.obj_eq F U.1).symm ≫
+  refine ⟨(colimit.ι (finiteSupportDiagram B f F U.obj) E ≫
+    (eqToHom ((finiteSupportPushforward B f hsmall).property.obj_eq F U.obj).symm ≫
     colimit.ι (etaleStalkDiagram B Y.obj Y.property s
-      ((finiteSupportPushforward B f hsmall).1.obj F)) (op U))) a, ?_⟩
+      ((finiteSupportPushforward B f hsmall).val.obj F)) (op U))) a, ?_⟩
   have h4 : finiteSupportStalkToFiberStalks B f s F hsmall
-      ((colimit.ι (finiteSupportDiagram B f F U.1) E ≫
-        (eqToHom ((finiteSupportPushforward B f hsmall).2.obj_eq F U.1).symm ≫
+      ((colimit.ι (finiteSupportDiagram B f F U.obj) E ≫
+        (eqToHom ((finiteSupportPushforward B f hsmall).property.obj_eq F U.obj).symm ≫
         colimit.ι (etaleStalkDiagram B Y.obj Y.property s
-          ((finiteSupportPushforward B f hsmall).1.obj F)) (op U))) a) =
-      fiberStalkHom B f s F U.1 U.2 E a :=
+          ((finiteSupportPushforward B f hsmall).val.obj F)) (op U))) a) =
+      fiberStalkHom B f s F U.obj U.val E a :=
     ConcreteCategory.congr_hom hcomp a
-  rw [h4, fiberStalkHom_apply, fiberStalkSum_eq_of_unique B f s F U.1 U.2 E a x huniq]
+  rw [h4, fiberStalkHom_apply, fiberStalkSum_eq_of_unique B f s F U.obj U.val E a x huniq]
   exact congrArg (DirectSum.of (fun y : GeometricFiberPoint B f s =>
     ↑(etaleStalk B X.obj X.property (y.toGeometricPoint B f s) F.obj)) x)
-    (fiberStalkComponent_openSupport B f s F U.1 U.2 O hO x W q a₀ τ p hτ hp)
+    (fiberStalkComponent_openSupport B f s F U.obj U.val O hO x W q a₀ τ p hτ hp)
 
 open Classical in
 /-- **The surjectivity half of Stacks 0F6P, reduced to one scheme-theoretic statement.** The germ
@@ -340,19 +341,19 @@ public theorem surjective_finiteSupportStalkToFiberStalks_of_exists_openSupport
     (hgeom : ∀ (x : GeometricFiberPoint B f s) (W : SmallEtale B X.obj X.property)
       (q : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).obj W),
       ∃ (U : (geometricPointFiber B Y.obj Y.property s).Elements)
-        (O : ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f U.1)).Opens)
+        (O : ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f U.obj)).Opens)
         (z : O.toScheme)
-        (τ : openObject B X.obj X.property (baseChange B f U.1) O ⟶ W)
+        (τ : openObject B X.obj X.property (baseChange B f U.obj) O ⟶ W)
         (p : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).obj
-          (openObject B X.obj X.property (baseChange B f U.1) O)),
-        IsFinite (O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)) ∧
-        (O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)).base ⁻¹'
-            {(O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)).base z} = {z} ∧
-        (O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)).base z = U.2.1.base default ∧
+          (openObject B X.obj X.property (baseChange B f U.obj) O)),
+        IsFinite (O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)) ∧
+        (O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)).base ⁻¹'
+            {(O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)).base z} = {z} ∧
+        (O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)).base z = U.val.val.base default ∧
         RingHom.IsPurelyInseparable
-          ((O.ι ≫ B.inclusion.map (pullback.fst U.1.obj.hom f)).residueFieldMap z).hom ∧
+          ((O.ι ≫ B.inclusion.map (pullback.fst U.obj.obj.hom f)).residueFieldMap z).hom ∧
         (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).map τ p = q ∧
-        p.1 ≫ O.ι = fiberPointLift B f s U.1 U.2 x) :
+        p.val ≫ O.ι = fiberPointLift B f s U.obj U.val x) :
     Function.Surjective (finiteSupportStalkToFiberStalks B f s F hsmall) := by
   refine surjective_finiteSupportStalkToFiberStalks_of_exists_preimage B f s F hsmall ?_
   intro x W q a₀
@@ -367,40 +368,40 @@ element. This is the description of an element of the stalk that the injectivity
 0F6P starts from. -/
 public theorem exists_listSum_generators_eq_etaleStalk
     (hsmall : ∀ V : SmallEtale B Y.obj Y.property, Small.{max u v} (FiniteSupport B f V))
-    (g : ↑(etaleStalk B Y.obj Y.property s ((finiteSupportPushforward B f hsmall).1.obj F))) :
+    (g : ↑(etaleStalk B Y.obj Y.property s ((finiteSupportPushforward B f hsmall).val.obj F))) :
     ∃ (U : (geometricPointFiber B Y.obj Y.property s).Elements)
-      (l : List ((E : FiniteSupport B f U.1) × ↑((finiteSupportDiagram B f F U.1).obj E))),
-      (l.map (fun pr => (colimit.ι (finiteSupportDiagram B f F U.1) pr.1 ≫
-        eqToHom ((finiteSupportPushforward B f hsmall).2.obj_eq F U.1).symm ≫
+      (l : List ((E : FiniteSupport B f U.obj) × ↑((finiteSupportDiagram B f F U.obj).obj E))),
+      (l.map (fun pr => (colimit.ι (finiteSupportDiagram B f F U.obj) pr.1 ≫
+        eqToHom ((finiteSupportPushforward B f hsmall).property.obj_eq F U.obj).symm ≫
         colimit.ι (etaleStalkDiagram B Y.obj Y.property s
-          ((finiteSupportPushforward B f hsmall).1.obj F)) (op U)) pr.2)).sum = g := by
+          ((finiteSupportPushforward B f hsmall).val.obj F)) (op U)) pr.2)).sum = g := by
   obtain ⟨V, u, c, hc⟩ := exists_etaleGerm_eq B Y.obj Y.property s
-    ((finiteSupportPushforward B f hsmall).1.obj F) g
+    ((finiteSupportPushforward B f hsmall).val.obj F) g
   let : Small.{max u v} (FiniteSupport B f V) := hsmall V
   obtain ⟨l, hl⟩ := exists_colimitListSum_finiteSupportDiagram B f F V
-    (eqToHom ((finiteSupportPushforward B f hsmall).2.obj_eq F V) c)
-  refine ⟨⟨V, u⟩, l, ?_⟩
-  have hcl : (eqToHom ((finiteSupportPushforward B f hsmall).2.obj_eq F V).symm ≫
+    (eqToHom ((finiteSupportPushforward B f hsmall).property.obj_eq F V) c)
+  refine ⟨Functor.elementsMk _ V u, l, ?_⟩
+  have hcl : (eqToHom ((finiteSupportPushforward B f hsmall).property.obj_eq F V).symm ≫
       colimit.ι (etaleStalkDiagram B Y.obj Y.property s
-        ((finiteSupportPushforward B f hsmall).1.obj F))
-        (op (⟨V, u⟩ : (geometricPointFiber B Y.obj Y.property s).Elements)))
+        ((finiteSupportPushforward B f hsmall).val.obj F))
+        (op (Functor.elementsMk (geometricPointFiber B Y.obj Y.property s) V u)))
       (AddCommGrpCat.colimitListSum (finiteSupportDiagram B f F V) l) = g := by
     rw [hl]
     refine Eq.trans ?_ hc
-    have h0 : eqToHom ((finiteSupportPushforward B f hsmall).2.obj_eq F V) ≫
-        eqToHom ((finiteSupportPushforward B f hsmall).2.obj_eq F V).symm = 𝟙 _ := by
+    have h0 : eqToHom ((finiteSupportPushforward B f hsmall).property.obj_eq F V) ≫
+        eqToHom ((finiteSupportPushforward B f hsmall).property.obj_eq F V).symm = 𝟙 _ := by
       rw [eqToHom_trans, eqToHom_refl]
     exact congrArg (colimit.ι (etaleStalkDiagram B Y.obj Y.property s
-      ((finiteSupportPushforward B f hsmall).1.obj F))
-      (op (⟨V, u⟩ : (geometricPointFiber B Y.obj Y.property s).Elements)))
+      ((finiteSupportPushforward B f hsmall).val.obj F))
+      (op (Functor.elementsMk (geometricPointFiber B Y.obj Y.property s) V u)))
       (ConcreteCategory.congr_hom h0 c)
   refine Eq.trans ?_ hcl
   rw [AddCommGrpCat.colimitListSum_eq]
   refine Eq.trans ?_ (map_list_sum
-    (eqToHom ((finiteSupportPushforward B f hsmall).2.obj_eq F V).symm ≫
+    (eqToHom ((finiteSupportPushforward B f hsmall).property.obj_eq F V).symm ≫
       colimit.ι (etaleStalkDiagram B Y.obj Y.property s
-        ((finiteSupportPushforward B f hsmall).1.obj F))
-        (op (⟨V, u⟩ : (geometricPointFiber B Y.obj Y.property s).Elements))).hom
+        ((finiteSupportPushforward B f hsmall).val.obj F))
+        (op (Functor.elementsMk (geometricPointFiber B Y.obj Y.property s) V u))).hom
     (l.map (fun pr => (colimit.ι (finiteSupportDiagram B f F V) pr.1) pr.2))).symm
   rw [List.map_map]
   rfl

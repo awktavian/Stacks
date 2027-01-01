@@ -108,7 +108,7 @@ private theorem isEquivalence_curry_uncurry_flip_obj_of_iso_shift_unit {K : Deri
 
 end Site
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -135,14 +135,14 @@ presented by a morphism of sites, every `E ∈ D(𝒪_C)` and every `K ∈ D(�
 theorem isIso_projectionFormulaMap_of_iso_shift_unit
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     {K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))}
-    (n : ℤ) (e : K ≅ (unitObject ⟨Y.C, Y.J, Y.O⟩)⟦n⟧) :
+    (n : ℤ) (e : K ≅ (unitObject Y)⟦n⟧) :
     IsIso (ProjectionFormulaOnRingedTopoi.projectionFormulaMap f hmos E K) := by
   let := DerivedPullbackOnRingedTopoi.derivedPullbackCommShift f hmos
-  let e' : (derivedPullback f).obj K ≅ (unitObject ⟨X.C, X.J, X.O⟩)⟦n⟧ :=
+  let e' : (derivedPullback f).obj K ≅ (unitObject X)⟦n⟧ :=
     (derivedPullback f).mapIso e ≪≫ ((derivedPullback f).commShiftIso n).app _ ≪≫
       (shiftFunctor _ n).mapIso (Stacks.Sheaves.DerivedPullback.derivedPullbackUnitIso f hmos)
-  have := isEquivalence_curry_uncurry_flip_obj_of_iso_shift_unit ⟨Y.C, Y.J, Y.O⟩ n e
-  have := isEquivalence_curry_uncurry_flip_obj_of_iso_shift_unit ⟨X.C, X.J, X.O⟩ n e'
+  have := isEquivalence_curry_uncurry_flip_obj_of_iso_shift_unit Y n e
+  have := isEquivalence_curry_uncurry_flip_obj_of_iso_shift_unit X n e'
   exact isIso_adjunctionTensorMap_of_isEquivalence
     (DerivedPullbackOnRingedTopoi.derivedAdjunction f hmos)
     (Functor.uncurry.obj (derivedTensorProductFunctor Y.O))
@@ -152,8 +152,7 @@ theorem isIso_projectionFormulaMap_of_iso_shift_unit
 /-- The structure sheaf placed in degree `i` and shifted by `n` is the structure sheaf in degree
 zero shifted by `n - i`. -/
 def singleUnitShiftUnitIso (i n : ℤ) :
-    (ProjectionFormulaPerfectDevissage.singleUnit Y.O i)⟦n⟧ ≅
-      (unitObject ⟨Y.C, Y.J, Y.O⟩)⟦n - i⟧ :=
+    (ProjectionFormulaPerfectDevissage.singleUnit Y.O i)⟦n⟧ ≅ (unitObject Y)⟦n - i⟧ :=
   ProjectionFormulaPerfectDevissage.singleUnitShiftIso Y.O i n ≪≫
     eqToIso (by congr 1; omega) ≪≫
       (ProjectionFormulaPerfectDevissage.singleUnitShiftIso Y.O 0 (n - i)).symm

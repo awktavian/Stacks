@@ -55,7 +55,8 @@ theorem isNoetherianRing_globalSections_schemeSpace (T : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)] :
     IsNoetherianRing (RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2).O).obj) := by
+      (ringSheaf
+          (smallEtaleRingedSite B S hS (schemeSpace T).obj (schemeSpace T).property).O).obj) := by
   have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
     _root_.AlgebraicGeometry.IsLocallyNoetherian.component_noetherian
       ⟨⊤, isAffineOpen_top _⟩
@@ -70,12 +71,13 @@ theorem isNoetherian_of_isProper_schemeSpace (hZtop : B.Contains (⊤_ Scheme.{u
     (hTa : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
     (hTn : _root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T))
     (f : X ⟶ schemeSpace T) (hf : IsProper B S hS f.hom) :
-    IsNoetherian B S hS hZtop X.1 :=
+    IsNoetherian B S hS hZtop X.obj :=
   ⟨isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS f.hom
       (isAffineSpace_yoneda B S hS T hTa) hf.2.1.2,
-    isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZtop X.1
+    isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZtop X.obj
       (isAbsolutelySeparated_of_isSeparated_to_affine B S hS hZtop T hTa f.hom hf.1),
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (schemeSpace T).2 f.hom hf.2.1.1
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property (schemeSpace T).property
+        f.hom hf.2.1.1
       (hasEtaleLocalProperty_of_representable B S hS _ _ T (Iso.refl _) hTn)⟩
 
 /-- **The cohomology of a coherent module on an algebraic space proper over an affine Noetherian
@@ -87,7 +89,7 @@ theorem hasFiniteGlobalCohomologyOver_of_isProper (hZtop : B.Contains (⊤_ Sche
     [hTa : IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [hTn : _root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (f : X ⟶ schemeSpace T) (hf : IsProper B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F) :
     HasFiniteGlobalCohomologyOver B S hS f F :=
   have := isNoetherianRing_globalSections_schemeSpace B S hS T
   hasFiniteGlobalCohomologyOver_of_witness B S hS f hZtop

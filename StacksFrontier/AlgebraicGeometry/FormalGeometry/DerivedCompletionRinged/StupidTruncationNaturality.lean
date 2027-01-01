@@ -32,8 +32,6 @@ universe u v
 
 variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasZeroObject C]
 
-attribute [local instance] mono_ιStupidTrunc
-
 /-- **The restriction of a map of complexes to the stupid truncations commutes with the
 inclusions of the stupid filtration.** Both composites become the restriction of the map to
 `σ^{≥b}K` after the inclusion into `L`, which is a monomorphism. -/
@@ -43,8 +41,8 @@ theorem stupidTruncMap_comp_stupidTruncGEMapLE {K L : CochainComplex C ℤ} (φ 
     stupidTruncMap φ (embeddingUpIntGE b) ≫ stupidTruncGEMapLE L h =
       stupidTruncGEMapLE K h ≫ stupidTruncMap φ (embeddingUpIntGE a) := by
   apply (cancel_mono (ιStupidTrunc L (embeddingUpIntGE a))).1
-  rw [Category.assoc, Category.assoc, stupidTruncGEMapLE_ι, stupidTruncMap_ιStupidTrunc,
-    stupidTruncMap_ιStupidTrunc, ← Category.assoc, stupidTruncGEMapLE_ι]
+  rw [Category.assoc, Category.assoc, stupidTruncGEMapLE_ι, ιStupidTrunc_naturality,
+    ιStupidTrunc_naturality, ← Category.assoc, stupidTruncGEMapLE_ι]
 
 /-- **The projection of the truncation `σ^{≥p}K` onto its bottom term `Kᵖ[-p]` is natural in
 `K`**: a map of complexes `φ` induces `(φᵖ)[-p]` on the quotient. -/
@@ -53,7 +51,7 @@ theorem stupidTruncMap_comp_stupidTruncGEπ {K L : CochainComplex C ℤ} (φ : K
     stupidTruncMap φ (embeddingUpIntGE p) ≫ stupidTruncGEπ L p =
       stupidTruncGEπ K p ≫ (single C (.up ℤ) p).map (φ.f p) := by
   apply to_single_hom_ext
-  have h := congrArg (fun g => g.f p) (stupidTruncMap_ιStupidTrunc (e := embeddingUpIntGE p) φ)
+  have h := congrArg (fun g => g.f p) (ιStupidTrunc_naturality φ (embeddingUpIntGE p))
   simp only [comp_f, ιStupidTruncGE_f _ p p le_rfl] at h
   rw [comp_f, comp_f, stupidTruncGEπ_f, stupidTruncGEπ_f, single_map_f_self, ← Category.assoc, h,
     Category.assoc, Category.assoc, Iso.inv_hom_id_assoc]

@@ -55,7 +55,7 @@ theorem isLocallyClosed_levelSet_of_lowerSemicontinuous {T : Type*} [Topological
     IsLocallyClosed {y | F y = d} := by
   have heq : {y | F y = d} = F ⁻¹' Set.Ioi (d - 1) ∩ F ⁻¹' Set.Iic d := by
     ext y
-    simp only [Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_preimage, Set.mem_Ioi, Set.mem_Iic]
+    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage, Set.mem_Ioi, Set.mem_Iic]
     omega
   rw [heq]
   exact (hF.isOpen_preimage _).isLocallyClosed.inter (hF.isClosed_preimage _).isLocallyClosed
@@ -85,13 +85,13 @@ theorem affineStratificationNumber_le_ncard_of_isAffine_levelSet
   set s := hfinite.toFinset with hs
   set e := s.orderIsoOfFin (rfl : s.card = s.card) with he
   set strata : Fin (s.card + 1) → Set Y :=
-    Fin.cases ∅ (fun i ↦ {y | F y = (e i).1}) with hstrata
+    Fin.cases ∅ (fun i ↦ {y | F y = (e i).val}) with hstrata
   have hLC : ∀ i, IsLocallyClosed (strata i) := by
     intro i
     refine Fin.cases ?_ (fun j ↦ ?_) i
     · exact isOpen_empty.isLocallyClosed
     · exact isLocallyClosed_levelSet_of_lowerSemicontinuous hF _
-  have hex : ∀ y : Y, ∃ k, (e k).1 = F y := fun y ↦
+  have hex : ∀ y : Y, ∃ k, (e k).val = F y := fun y ↦
     (e.surjective ⟨F y, hfinite.mem_toFinset.mpr ⟨y, rfl⟩⟩).imp fun _ h ↦ congrArg Subtype.val h
   have hcover : ⋃ i, strata i = Set.univ := by
     refine Set.eq_univ_of_forall fun y ↦ ?_
@@ -111,15 +111,16 @@ theorem affineStratificationNumber_le_ncard_of_isAffine_levelSet
       · simp [hstrata]
       · intro y hy
         obtain ⟨k, hk⟩ := hex y
-        have hkj : k ≤ j := e.le_iff_le.mp (show (e k).1 ≤ (e j).1 from hk ▸
-          (hF.isClosed_preimage (e j).1).closure_subset_iff.mpr (fun _ h ↦ h.le) hy)
+        have hkj : k ≤ j := e.le_iff_le.mp (show (e k).val ≤ (e j).val from hk ▸
+          (hF.isClosed_preimage (e j).val).closure_subset_iff.mpr
+            (fun _ (h : _ ∈ strata j.succ) ↦ h.le) hy)
         exact Set.mem_iUnion.mpr ⟨k.succ,
           Set.mem_iUnion.mpr ⟨Fin.succ_le_succ_iff.mpr hkj, hk.symm⟩⟩
   have haffine' : ∀ i, IsAffine (reducedInducedScheme (strata i) (hLC i)) := by
     intro i
     refine Fin.cases ?_ (fun j ↦ ?_) i
     · exact isAffine_reducedInduced_empty Y _
-    · exact haffine (e j).1
+    · exact haffine (e j).val
   let A : AffineStratification Y (Fin (s.card + 1)) :=
     { strata := strata
       isLocallyFiniteStratification := hstrat

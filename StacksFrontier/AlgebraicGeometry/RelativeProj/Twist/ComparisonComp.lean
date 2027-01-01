@@ -73,7 +73,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 universe u
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjTwistComparison
 
@@ -118,7 +117,7 @@ public theorem pushforwardTwistMap_comp_of_eq (hc : χ = ψ.comp φ) :
   subst hc
   ext U a
   refine Subtype.ext (funext fun y => ?_)
-  exact (fibreMap_comp φ hφ ψ hψ hχ y.1 _).symm
+  exact (fibreMap_comp φ hφ ψ hψ hχ y.val _).symm
 
 /-- **The comparisons of inverse images compose.** The inverse image along the first `Proj.map` of
 the second comparison, followed by the first comparison, is the comparison attached to the

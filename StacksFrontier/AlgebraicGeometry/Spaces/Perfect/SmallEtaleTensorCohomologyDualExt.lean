@@ -38,6 +38,14 @@ the shifted third morphism of a triangle, so their composite does.
 * [Stacks Project, Tag 08JR](https://stacks.math.columbia.edu/tag/08JR)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -51,9 +59,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- One standard-model line, scoped to this file: the base declarations
 -- `AlgebraicGeometry.Space.smallEtaleTensorCohomology` and
 -- `AlgebraicGeometry.Space.smallEtaleDualExtAddEquiv` are stated in the model
@@ -69,7 +74,7 @@ corepresented by `𝒪_Y` (`AlgebraicGeometry.Space.cohomologyIsoUnitHomShift`),
 `Hom(𝒪_Y, (K ⊗^L ℱ)[i]) ≅ Hom(K^∨, ℱ[i])` (`AlgebraicGeometry.Space.smallEtaleDualExtAddEquiv`). -/
 def smallEtaleTensorCohomologyDualExtAddEquiv
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K)
     (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (i : ℤ) :
     smallEtaleTensorCohomology B S hS K F i ≃+
       (smallEtaleDerivedDual B S hS Y K ⟶
@@ -88,7 +93,7 @@ image under `AlgebraicGeometry.Space.smallEtaleDualExtAddEquiv` of the morphism
 `AlgebraicGeometry.Space.cohomologyIsoUnitHomShift`. -/
 theorem smallEtaleTensorCohomologyDualExtAddEquiv_apply
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K)
     (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (i : ℤ)
     (y : smallEtaleTensorCohomology B S hS K F i) :
     smallEtaleTensorCohomologyDualExtAddEquiv B S hS K hK F i y =
@@ -100,7 +105,7 @@ theorem smallEtaleTensorCohomologyDualExtAddEquiv_apply
 /-- **`AlgebraicGeometry.Space.smallEtaleTensorCohomologyDualExtAddEquiv` is natural in `ℱ`.** -/
 theorem smallEtaleTensorCohomologyDualExtAddEquiv_naturality
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K)
     {F F' : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)} (q : F ⟶ F') (i : ℤ)
     (y : smallEtaleTensorCohomology B S hS K F i) :
     smallEtaleTensorCohomologyDualExtAddEquiv B S hS K hK F' i
@@ -137,7 +142,7 @@ boundary maps**: the boundary map `H^1(Y, K ⊗^L ℱ₃) ⟶ H^2(Y, K ⊗^L ℱ
 one. -/
 theorem smallEtaleTensorCohomologyDualExtAddEquiv_delta
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K)
     {T : ShortComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (hT : T.ShortExact) (y : smallEtaleTensorCohomology B S hS K T.X₃ 1) :
     smallEtaleTensorCohomologyDualExtAddEquiv B S hS K hK T.X₁ 2
@@ -186,7 +191,7 @@ the boundary maps**, as an existence statement:
 compatibility with the boundary maps. -/
 theorem exists_smallEtaleTensorCohomology_addEquiv_dualExt
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K) :
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K) :
     ∃ E : ∀ (F : (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (i : ℤ),
         smallEtaleTensorCohomology B S hS K F i ≃+
           (smallEtaleDerivedDual B S hS Y K ⟶

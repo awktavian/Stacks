@@ -209,7 +209,7 @@ private theorem exists_retraction_of_iso_comp {C D : Type*} [Category* C] [Categ
     {F G : C ⥤ D} (e : F ≅ G) {A B : C} (a : A ⟶ B) {T : D} (b : G.obj B ⟶ T) (c : G.obj A ⟶ T)
     (hc : IsIso c) (hkey : G.map a ≫ b = c) :
     ∃ r : F.obj B ⟶ F.obj A, F.map a ≫ r = 𝟙 _ := by
-  obtain ⟨ρ, hρ, -⟩ := hc.1
+  obtain ⟨ρ, hρ, -⟩ := hc.out
   refine ⟨e.hom.app B ≫ b ≫ ρ ≫ e.inv.app A, ?_⟩
   rw [e.hom.naturality_assoc, ← Category.assoc (G.map a) b, hkey, ← Category.assoc c ρ, hρ]
   simp
@@ -557,7 +557,7 @@ private theorem idealSection_kernelSubmoduleIso_hom (V : Opens i.coborderRange.t
     Stacks.Conormal.idealSection i.liftCoborder V
         ((Stacks.AlgebraicGeometry.kernelSubmoduleIso
           (structureSheafModuleHom i.liftCoborder.toLRSHom.toShHom)).hom.val.app (op V) s) =
-      s.1 :=
+      s.val :=
   congr($(Stacks.AlgebraicGeometry.kernelSubmoduleIso_hom_comp_ι
     (structureSheafModuleHom i.liftCoborder.toLRSHom.toShHom)).val.app (op V) s)
 
@@ -567,7 +567,7 @@ private theorem conormalSheafStalkEquivCotangent_germRegularClass (z : Z)
     (s : (definingIdeal i).toSheafOfModules.val.obj (op V)) :
     Stacks.Conormal.conormalSheafStalkEquivCotangent i z (germRegularClass i z V hzV s) =
       (RingHom.ker (i.liftCoborder.stalkMap z).hom).toCotangent
-        ⟨i.coborderRange.toScheme.presheaf.germ V (i.liftCoborder.base z) hzV s.1,
+        ⟨i.coborderRange.toScheme.presheaf.germ V (i.liftCoborder.base z) hzV s.val,
           germ_mem_ker_stalkMap i.liftCoborder z V hzV s⟩ := by
   refine Eq.trans (congrArg (Stacks.Conormal.conormalSheafStalkEquivCotangent i z)
     (congrArg (TopCat.Presheaf.germ (C := Ab.{u}) (conormalMod i).val.presheaf
@@ -582,7 +582,7 @@ private theorem exists_germRegularClass_eq (z : Z) (A : X.Opens) (hA : z ∈ i �
     (y : (idealSheaf i.toLRSHom.toShHom).val.obj (op A)) :
     ∃ (V : Opens i.coborderRange.toScheme) (hzV : i.liftCoborder.base z ∈ V)
       (s : (definingIdeal i).toSheafOfModules.val.obj (op V)),
-      i.coborderRange.toScheme.presheaf.germ V (i.liftCoborder.base z) hzV s.1 =
+      i.coborderRange.toScheme.presheaf.germ V (i.liftCoborder.base z) hzV s.val =
           (Stacks.Conormal.coborderStalkEquiv i z).hom.hom
             (X.presheaf.germ A (i.base z) hA (Stacks.Conormal.idealSection i A y)) ∧
         TopCat.Presheaf.germ (C := Ab.{u}) (conormalMod i).val.presheaf (i ⁻¹ᵁ A) z hA
@@ -620,7 +620,7 @@ private theorem stalkAb_secondArrow_germRegularClass (z : Z)
           (i.liftCoborder ⁻¹ᵁ V) z hzV
           (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
               (Scheme.Hom.relativeDifferentials (i.coborderRange.ι ≫ p))).val.app (op V)
-            ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ p)).d s.1))) := by
+            ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ p)).d s.val))) := by
   have hcancel : (conormalSheafComparisonIso i).hom ≫ secondArrow i p =
       conormalDifferential i p :=
     Iso.hom_inv_id_assoc (conormalSheafComparisonIso i) (conormalDifferential i p)
@@ -671,7 +671,7 @@ private theorem exists_eq_germRegularClass (z : Z)
       m = germRegularClass i z V hzV s := by
   obtain ⟨w, hw⟩ := Ideal.toCotangent_surjective (RingHom.ker (i.liftCoborder.stalkMap z).hom)
     (Stacks.Conormal.conormalSheafStalkEquivCotangent i z m)
-  obtain ⟨V, hzV, s, hgerm⟩ := exists_germ_eq_of_mem_ker i.liftCoborder z w.1 w.2
+  obtain ⟨V, hzV, s, hgerm⟩ := exists_germ_eq_of_mem_ker i.liftCoborder z w.val w.property
   refine ⟨V, hzV, s, (Stacks.Conormal.conormalSheafStalkEquivCotangent i z).injective ?_⟩
   refine Eq.trans hw.symm (Eq.trans ?_
     (conormalSheafStalkEquivCotangent_germRegularClass i z V hzV s).symm)
@@ -687,7 +687,7 @@ variable {Z X Y : Scheme.{u}} (i : Z ⟶ X) (j : Z ⟶ Y) (p : X ⟶ Y)
 omit [IsImmersion i] [IsImmersion j] in
 private theorem preimage_eq_of_triangle (h : i ≫ p = j) (A : Y.Opens) :
     j ⁻¹ᵁ A = i ⁻¹ᵁ (p ⁻¹ᵁ A) := by
-  show _ = (i ≫ p) ⁻¹ᵁ A
+  change _ = (i ≫ p) ⁻¹ᵁ A
   rw [h]
 
 /-- **A section of the ideal sheaf of `g` pulls back along `q` to one of the ideal sheaf of `f`.**
@@ -789,7 +789,7 @@ private theorem secondArrow_canonicalConormalQuotientMap_eq_zero (A : Y.Opens) (
   obtain ⟨eM, heMgerm, -⟩ := Scheme.Hom.exists_relativeDifferentialsPullbackStalkEquiv
     i.liftCoborder (i.coborderRange.ι ≫ p) z
   have hmemcob := Stacks.Conormal.mem_coborder_preimage i z (p ⁻¹ᵁ A) hz
-  have hgerm_s : i.coborderRange.toScheme.presheaf.germ V (i.liftCoborder.base z) hzV s.1 =
+  have hgerm_s : i.coborderRange.toScheme.presheaf.germ V (i.liftCoborder.base z) hzV s.val =
       algebraMap R B (Y.presheaf.germ A
         ((i.coborderRange.ι ≫ p).base (i.liftCoborder.base z)) hmemcob a) := by
     refine hgermV.trans ?_
@@ -802,8 +802,8 @@ private theorem secondArrow_canonicalConormalQuotientMap_eq_zero (A : Y.Opens) (
       (i.liftCoborder ⁻¹ᵁ V) z hzV
       (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
           (Scheme.Hom.relativeDifferentials (i.coborderRange.ι ≫ p))).val.app (op V)
-        ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ p)).d s.1)) = 0 := by
-    refine eM.injective (Eq.trans ((heMgerm V hzV s.1).trans ?_) (map_zero eM).symm)
+        ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ p)).d s.val)) = 0 := by
+    refine eM.injective (Eq.trans ((heMgerm V hzV s.val).trans ?_) (map_zero eM).symm)
     refine Eq.trans (congrArg (fun x => (1 : C) ⊗ₜ[B] (KaehlerDifferential.D R B x)) hgerm_s) ?_
     refine Eq.trans (congrArg (fun y => (1 : C) ⊗ₜ[B] y)
       ((KaehlerDifferential.D R B).map_algebraMap _)) ?_
@@ -859,7 +859,7 @@ private theorem exists_stalkAb_firstArrowPullback_eq (j : Z ⟶ Y) [IsImmersion 
     i.liftCoborder (i.coborderRange.ι ≫ p) z
   have hem : Stacks.Conormal.conormalSheafStalkEquivCotangent i z m =
       (RingHom.ker (i.liftCoborder.stalkMap z).hom).toCotangent
-        ⟨i.coborderRange.toScheme.presheaf.germ V₀ (i.liftCoborder.base z) hzV₀ s₀.1,
+        ⟨i.coborderRange.toScheme.presheaf.germ V₀ (i.liftCoborder.base z) hzV₀ s₀.val,
           germ_mem_ker_stalkMap i.liftCoborder z V₀ hzV₀ s₀⟩ :=
     (congrArg (Stacks.Conormal.conormalSheafStalkEquivCotangent i z) hm0).trans
       (conormalSheafStalkEquivCotangent_germRegularClass i z V₀ hzV₀ s₀)
@@ -870,7 +870,7 @@ private theorem exists_stalkAb_firstArrowPullback_eq (j : Z ⟶ Y) [IsImmersion 
       (i.liftCoborder ⁻¹ᵁ V₀) z hzV₀
       (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
           (Scheme.Hom.relativeDifferentials (i.coborderRange.ι ≫ p))).val.app (op V₀)
-        ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ p)).d s₀.1)) = 0 := by
+        ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ p)).d s₀.val)) = 0 := by
     have hmid : (stalkAb Z z).map (coborderPullbackDifferentialsIso i p).hom _ = 0 :=
       ((stalkAb_secondArrow_germRegularClass i p z V₀ hzV₀ s₀).symm.trans
         (congrArg ((stalkAb Z z).map (secondArrow i p)) hm0.symm)).trans hm
@@ -882,23 +882,23 @@ private theorem exists_stalkAb_firstArrowPullback_eq (j : Z ⟶ Y) [IsImmersion 
       (Stacks.Conormal.conormalSheafStalkEquivCotangent i z m) = 0 := by
     refine Eq.trans (congrArg (KaehlerDifferential.kerCotangentToTensor R B C) hem) ?_
     refine Eq.trans (KaehlerDifferential.kerCotangentToTensor_toCotangent R B C _) ?_
-    refine Eq.trans (heMgerm V₀ hzV₀ s₀.1).symm ?_
+    refine Eq.trans (heMgerm V₀ hzV₀ s₀.val).symm ?_
     exact (congrArg eM hdzero).trans (map_zero eM)
   obtain ⟨v, hv⟩ := ((exact_mapCotangent_kerCotangentToTensor_and_surjective
     R B C hsurjRC hle).1 _).mp hker
   obtain ⟨yy, hyy⟩ := Ideal.toCotangent_surjective (RingHom.ker (algebraMap R C)) v
   obtain ⟨A, hA, sy, hsy⟩ :=
-    exists_germ_eq_of_mem_ker (i.liftCoborder ≫ (i.coborderRange.ι ≫ p)) z yy.1 yy.2
+    exists_germ_eq_of_mem_ker (i.liftCoborder ≫ (i.coborderRange.ι ≫ p)) z yy.val yy.property
   have hAj : z ∈ j ⁻¹ᵁ A := hqj ▸ hA
   have hzi : z ∈ i ⁻¹ᵁ (p ⁻¹ᵁ A) := le_of_eq (preimage_eq_of_triangle i j p h A) hAj
-  have h0 : (structureSheafModuleHom j.toLRSHom.toShHom).val.app (op A) sy.1 = 0 := by
-    rw [← hqj]; exact sy.2
-  obtain ⟨y, hyeq⟩ := exists_idealSheaf_section_of_app_eq_zero j.toLRSHom.toShHom A sy.1 h0
+  have h0 : (structureSheafModuleHom j.toLRSHom.toShHom).val.app (op A) sy.val = 0 := by
+    rw [← hqj]; exact sy.property
+  obtain ⟨y, hyeq⟩ := exists_idealSheaf_section_of_app_eq_zero j.toLRSHom.toShHom A sy.val h0
   obtain ⟨E, hE⟩ := exists_idealSheaf_section_map i j p h A y
   have hEeq := hE.trans (congrArg (fun c => (p.app A).hom c) hyeq)
   have hmv : Stacks.Conormal.conormalSheafStalkEquivCotangent i z m =
       (RingHom.ker (i.liftCoborder.stalkMap z).hom).toCotangent
-        ⟨Algebra.ofId R B yy.1, hle yy.2⟩ :=
+        ⟨Algebra.ofId R B yy.val, hle yy.property⟩ :=
     hv.symm.trans ((congrArg (Ideal.mapCotangent (RingHom.ker (algebraMap R C))
       (RingHom.ker (algebraMap B C)) (Algebra.ofId R B) hle) hyy.symm).trans
       (Ideal.mapCotangent_toCotangent _ _ _ _ yy))
@@ -910,7 +910,7 @@ private theorem exists_stalkAb_firstArrowPullback_eq (j : Z ⟶ Y) [IsImmersion 
   refine congrArg (Ideal.toCotangent _) (Subtype.ext ?_)
   refine Eq.trans (congrArg (fun c => (Stacks.Conormal.coborderStalkEquiv i z).hom.hom
     ((X.presheaf.germ (p ⁻¹ᵁ A) (i.base z) hzi) c)) hEeq) ?_
-  refine (coborderStalkEquiv_germ_app i p z A hzi hmemcob sy.1).trans ?_
+  refine (coborderStalkEquiv_germ_app i p z A hzi hmemcob sy.val).trans ?_
   exact congrArg (fun c => algebraMap R B c) hsy
 
 
@@ -926,12 +926,13 @@ private theorem exists_eq_germ_canonicalConormalQuotientMap {Z X : Scheme.{u}} (
         ((canonicalConormalQuotientMap f).val.app (op A) y) := by
   obtain ⟨w, hw⟩ := Ideal.toCotangent_surjective (RingHom.ker (f.liftCoborder.stalkMap z).hom)
     (Stacks.Conormal.conormalSheafStalkEquivCotangent f z m)
-  have hc : (Stacks.Conormal.coborderStalkEquiv f z).inv.hom w.1 ∈
+  have hc : (Stacks.Conormal.coborderStalkEquiv f z).inv.hom w.val ∈
       RingHom.ker (f.stalkMap z).hom := by
-    rw [RingHom.mem_ker, stalkMap_coborderStalkEquiv_inv_apply f z w.1]
-    exact w.2
+    rw [RingHom.mem_ker, stalkMap_coborderStalkEquiv_inv_apply f z w.val]
+    exact w.property
   obtain ⟨A, hA, sj, hsj⟩ := exists_germ_eq_of_mem_ker f z _ hc
-  obtain ⟨y, hyeq⟩ := exists_idealSheaf_section_of_app_eq_zero f.toLRSHom.toShHom A sj.1 sj.2
+  obtain ⟨y,
+      hyeq⟩ := exists_idealSheaf_section_of_app_eq_zero f.toLRSHom.toShHom A sj.val sj.property
   refine ⟨A, hA, y, (Stacks.Conormal.conormalSheafStalkEquivCotangent f z).injective ?_⟩
   refine Eq.trans hw.symm (Eq.trans ?_
     (Stacks.Conormal.germ_canonicalConormalQuotientMap f z A hA y).symm)
@@ -939,7 +940,7 @@ private theorem exists_eq_germ_canonicalConormalQuotientMap {Z X : Scheme.{u}} (
   refine Eq.symm (Eq.trans (congrArg (fun c => (Stacks.Conormal.coborderStalkEquiv f z).hom.hom
     ((X.presheaf.germ A (f.base z) hA) c)) hyeq) ?_)
   exact (congrArg (fun c => (Stacks.Conormal.coborderStalkEquiv f z).hom.hom c) hsj).trans
-    (Iso.inv_hom_id_apply (Stacks.Conormal.coborderStalkEquiv f z) w.1)
+    (Iso.inv_hom_id_apply (Stacks.Conormal.coborderStalkEquiv f z) w.val)
 
 section Transpose
 
@@ -1099,7 +1100,7 @@ theorem epi_conormalSequenceSecondArrow (h : i ≫ p = j) :
         (universalFirstOrderThickening i).inclusion (universalFirstOrderThickening j).inclusion
         (thickeningComparison i j p h) (inclusion_comp_thickeningComparison i j p h))
   have h0 : Epi (thirdTermIso i j p h).inv := IsIso.epi_of_iso _
-  show Epi (secondArrow (universalFirstOrderThickening i).inclusion
+  change Epi (secondArrow (universalFirstOrderThickening i).inclusion
     (thickeningComparison i j p h) ≫ (thirdTermIso i j p h).inv)
   exact epi_comp' hsa h0
 

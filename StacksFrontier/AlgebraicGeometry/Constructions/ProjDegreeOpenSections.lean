@@ -11,18 +11,20 @@ public import StacksFrontier.AlgebraicGeometry.RelativeProj.Twist.Multiplication
 public import StacksFrontier.RingTheory.GradedAlgebra.VeroneseGrading
 
 /-!
-# The graded ring map `ψ^d : S^(d) ⟶ Γ_*(U_d, 𝒪_{U_d}(d))`
+# The twist form of the graded ring map `ψ^d : S^(d) ⟶ Γ_*(U_d, 𝒪_{U_d}(d))`
 
 Let `S = ⨁_{k ≥ 0} 𝒮 k` be a graded ring, `X = Proj 𝒮`, and `d ≥ 1`. On the degree `d` open
 `U_d = ⋃_{f ∈ 𝒮 d} D₊(f)` the sections of the twists `𝒪(k)` form a graded ring under pointwise
 multiplication of local fractions, and its `d`-th Veronese part
 
-  `Γ_*(U_d, 𝒪_{U_d}(d)) = ⨁_{n ≥ 0} Γ(U_d, 𝒪_{U_d}(nd))`
+  `⨁_{n ≥ 0} Γ(U_d, 𝒪_{U_d}(nd))`
 
 receives the `d`-th Veronese subring `S^(d) = ⨁_{n ≥ 0} 𝒮 (nd)` by restricting to `U_d` the
 graded ring map `S ⟶ ⨁_k Γ(X, 𝒪_X(k))` on global sections: a homogeneous element of degree `nd`
 gives a global section of `𝒪_X(nd)`, which restricts to a section over `U_d`. That restriction is
-the map `ψ^d`.
+the twist form of the map `ψ^d`. Stacks Equation 01N6 has as target the graded ring
+`Γ_*(U_d, 𝒪_{U_d}(d)) = ⨁_{n ≥ 0} Γ(U_d, 𝒪_{U_d}(d)^{⊗ n})` of [Stacks, Tag 01CV]; that map is
+`Stacks.AlgebraicGeometry.ProjDegreeOpenPsiTensor.psiTensor`.
 
 The `d`-th twist is invertible on `U_d`, with no quasi-compactness hypothesis: `U_d` is contained
 in the locus where the ratios of homogeneous elements whose degrees differ by `d` trivialize every
@@ -45,8 +47,10 @@ the graded section ring of an invertible sheaf; see the implementation notes.
   the section of `𝒪(nd)` over `Y` attached to a homogeneous element of degree `nd`.
 * `Stacks.AlgebraicGeometry.ProjDegreeOpenSections.veroneseSumHom` — the ring map
   `⨁_n 𝒮 (nd) ⟶ Γ_*(Y, 𝒪_Y(d))` assembled from those degreewise maps.
-* `Stacks.AlgebraicGeometry.ProjDegreeOpenSections.psi` — **the graded ring homomorphism
-  `ψ^d : S^(d) ⟶ Γ_*(U_d, 𝒪_{U_d}(d))`.**
+* `Stacks.AlgebraicGeometry.ProjDegreeOpenSections.psi` — the graded ring homomorphism
+  `S^(d) ⟶ ⨁_n Γ(Y, 𝒪(nd))`, the twist form of `ψ^d`. The map `ψ^d` of Equation 01N6, into the
+  section ring of the tensor powers of `𝒪_{U_d}(d)`, is
+  `Stacks.AlgebraicGeometry.ProjDegreeOpenPsiTensor.psiTensor`.
 
 ## Main results
 
@@ -119,8 +123,6 @@ open scoped DirectSum
 namespace Stacks.AlgebraicGeometry.ProjDegreeOpenSections
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 universe u w
 
@@ -134,7 +136,7 @@ degrees differ by `d` trivializes the `d`-divisible twists: a homogeneous `f` of
 contributes the pair `(f, 1)`. -/
 public theorem degreeOpen_le_ratioLocus (d : ℕ) :
     Proj.degreeOpen 𝒮 d ≤ ProjShared.ratioLocus 𝒮 d :=
-  iSup_le fun f => ProjShared.basicOpen_le_ratioLocus 𝒮 dvd_rfl f.2
+  iSup_le fun f => ProjShared.basicOpen_le_ratioLocus 𝒮 dvd_rfl f.property
 
 /-- **The degree `d` open is a good open for `d`**: every twist `𝒪(dn)` restricts to an
 invertible module on it and every multiplication map between those twists restricts to an
@@ -158,21 +160,21 @@ public abbrev twistSections (k : ℕ) : Type u :=
 
 /-- The value of a sum of sections at a point is the sum of the values. -/
 @[simp] public theorem add_apply (k : ℕ) (s t : twistSections 𝒮 Y k) (x : Y) :
-    (s + t).1 x = s.1 x + t.1 x := rfl
+    (s + t).val x = s.val x + t.val x := rfl
 
 /-- The zero section has value zero at every point. -/
 @[simp] public theorem zero_apply (k : ℕ) (x : Y) :
-    (0 : twistSections 𝒮 Y k).1 x = 0 := rfl
+    (0 : twistSections 𝒮 Y k).val x = 0 := rfl
 
 /-- Transporting a section along an equality of twist degrees does not change its values. -/
 @[simp] public theorem cast_apply {k l : ℕ} (h : k = l) (s : twistSections 𝒮 Y k) (x : Y) :
-    (cast (congrArg (twistSections 𝒮 Y) h) s).1 x = s.1 x := by
+    (cast (congrArg (twistSections 𝒮 Y) h) s).val x = s.val x := by
   cases h
   rfl
 
 /-- Two sections of the same twist with the same value at every point are equal. -/
 public theorem section_ext {k : ℕ} {s t : twistSections 𝒮 Y k}
-    (h : ∀ x : Y, s.1 x = t.1 x) : s = t :=
+    (h : ∀ x : Y, s.val x = t.val x) : s = t :=
   (associatedModuleSheafSectionsEquiv 𝒮 (twistGrading (S := S) 𝒮 (k : ℤ)) Y).injective
     (Subtype.ext (funext h))
 
@@ -182,7 +184,7 @@ public def restrict (k : ℕ) (s : twistGlobalSections 𝒮 k) : twistSections �
 
 /-- The restriction of a global section has the same value at every point of `Y`. -/
 @[simp] public theorem restrict_apply (k : ℕ) (s : twistGlobalSections 𝒮 k) (x : Y) :
-    (restrict 𝒮 Y k s).1 x = s.1 ⟨x.1, trivial⟩ := rfl
+    (restrict 𝒮 Y k s).val x = s.val ⟨x.val, trivial⟩ := rfl
 
 /-- Restriction to `Y` as an additive homomorphism. -/
 public def restrictHom (k : ℕ) : twistGlobalSections 𝒮 k →+ twistSections 𝒮 Y k where
@@ -203,13 +205,13 @@ of `𝒪(k + l)`: at each point the two local fractions multiply. -/
 public def mul (k l : ℕ) (s : twistSections 𝒮 Y k) (t : twistSections 𝒮 Y l) :
     twistSections 𝒮 Y (k + l) :=
   (associatedModuleSheafSectionsEquiv 𝒮 (twistGrading (S := S) 𝒮 ((k + l : ℕ) : ℤ)) Y).symm
-    ⟨fun x => s.1 x * t.1 x, by
+    ⟨fun x => s.val x * t.val x, by
       rw [show ((k + l : ℕ) : ℤ) = (k : ℤ) + (l : ℤ) from by push_cast; ring]
       exact Stacks.ProjTwistMultiplication.mul_mem_moduleSections 𝒮 s t⟩
 
 /-- The pointwise product has the product of the values at every point. -/
 @[simp] public theorem mul_apply (k l : ℕ) (s : twistSections 𝒮 Y k) (t : twistSections 𝒮 Y l)
-    (x : Y) : (mul 𝒮 Y k l s t).1 x = s.1 x * t.1 x := rfl
+    (x : Y) : (mul 𝒮 Y k l s t).val x = s.val x * t.val x := rfl
 
 /-- Restriction to `Y` carries the product of two global sections to the product of their
 restrictions. -/
@@ -232,7 +234,7 @@ public abbrev veroneseTwistSections (n : ℕ) : Type u := twistSections 𝒮 Y (
 /-- Transporting a section along an equality of Veronese degrees does not change its values. -/
 @[simp] public theorem veroneseCast_apply {n m : ℕ} (h : n = m)
     (s : veroneseTwistSections 𝒮 Y d n) (x : Y) :
-    (cast (congrArg (veroneseTwistSections 𝒮 Y d) h) s).1 x = s.1 x := by
+    (cast (congrArg (veroneseTwistSections 𝒮 Y d) h) s).val x = s.val x := by
   cases h
   rfl
 
@@ -245,7 +247,7 @@ public def veroneseMul (n m : ℕ) (s : veroneseTwistSections 𝒮 Y d n)
 /-- The Veronese product has the product of the values at every point. -/
 @[simp] public theorem veroneseMul_apply (n m : ℕ) (s : veroneseTwistSections 𝒮 Y d n)
     (t : veroneseTwistSections 𝒮 Y d m) (x : Y) :
-    (veroneseMul 𝒮 Y d n m s t).1 x = s.1 x * t.1 x := by
+    (veroneseMul 𝒮 Y d n m s t).val x = s.val x * t.val x := by
   rw [veroneseMul, cast_apply 𝒮 Y (add_mul n m d).symm, mul_apply]
 
 /-- The section of `𝒪(nd)` over `Y` attached to a homogeneous element of degree `nd`: the global
@@ -255,8 +257,8 @@ public def veroneseSection (n : ℕ) (f : 𝒮 (n * d)) : veroneseTwistSections 
 
 /-- The section attached to `f` has value the fraction `f / 1` at every point. -/
 @[simp] public theorem veroneseSection_apply (n : ℕ) (f : 𝒮 (n * d)) (x : Y) :
-    (veroneseSection 𝒮 Y d n f).1 x =
-      LocalizedModule.mk (f : S) (1 : (x.1).asHomogeneousIdeal.toIdeal.primeCompl) := by
+    (veroneseSection 𝒮 Y d n f).val x =
+      LocalizedModule.mk (f : S) (1 : (x.val).asHomogeneousIdeal.toIdeal.primeCompl) := by
   rw [veroneseSection, restrict_apply, degreeSection_apply]
 
 /-- The unit of the `d`-th Veronese section ring: the section attached to `1`, of degree `0`. -/
@@ -264,7 +266,7 @@ public def veroneseOne : veroneseTwistSections 𝒮 Y d 0 :=
   veroneseSection 𝒮 Y d 0 ⟨1, by rw [zero_mul]; exact SetLike.one_mem_graded 𝒮⟩
 
 /-- The unit section has value `1` at every point. -/
-@[simp] public theorem veroneseOne_apply (x : Y) : (veroneseOne 𝒮 Y d).1 x = 1 := by
+@[simp] public theorem veroneseOne_apply (x : Y) : (veroneseOne 𝒮 Y d).val x = 1 := by
   rw [veroneseOne, veroneseSection_apply]
   exact (OreLocalization.one_def ..).symm
 
@@ -396,9 +398,9 @@ public theorem veroneseSectionRingGrading_gradedMonoid :
 
 /-- At a point of `Y`, the product of the fractions `p / 1` and `q / 1` is `p * q / 1`. -/
 private theorem mk_one_mul_mk_one (x : Y) (p q : S) :
-    (LocalizedModule.mk p (1 : (x.1).asHomogeneousIdeal.toIdeal.primeCompl)) *
-        LocalizedModule.mk q (1 : (x.1).asHomogeneousIdeal.toIdeal.primeCompl) =
-      LocalizedModule.mk (p * q) (1 : (x.1).asHomogeneousIdeal.toIdeal.primeCompl) :=
+    (LocalizedModule.mk p (1 : (x.val).asHomogeneousIdeal.toIdeal.primeCompl)) *
+        LocalizedModule.mk q (1 : (x.val).asHomogeneousIdeal.toIdeal.primeCompl) =
+      LocalizedModule.mk (p * q) (1 : (x.val).asHomogeneousIdeal.toIdeal.primeCompl) :=
   Eq.trans LocalizedModule.mk_mul_mk
     (congrArg (LocalizedModule.mk (p * q)) (mul_one 1))
 
@@ -407,14 +409,14 @@ private theorem mk_one_mul_mk_one (x : Y) (p q : S) :
 public theorem veroneseMul_veroneseSection (n m : ℕ) (f : 𝒮 (n * d)) (g : 𝒮 (m * d)) :
     veroneseMul 𝒮 Y d n m (veroneseSection 𝒮 Y d n f) (veroneseSection 𝒮 Y d m g) =
       veroneseSection 𝒮 Y d (n + m)
-        ⟨(f : S) * (g : S), by rw [add_mul]; exact SetLike.mul_mem_graded f.2 g.2⟩ :=
+        ⟨(f : S) * (g : S), by rw [add_mul]; exact SetLike.mul_mem_graded f.property g.property⟩ :=
   section_ext 𝒮 Y fun x => by
     rw [veroneseMul_apply, veroneseSection_apply, veroneseSection_apply, veroneseSection_apply]
     exact mk_one_mul_mk_one 𝒮 Y x _ _
 
 /-- The degree `n` piece of the Veronese subring is the degree `nd` piece of `S`. -/
 public def veroneseGradingHom (n : ℕ) : veroneseGrading 𝒮 d n →+ 𝒮 (n * d) where
-  toFun a := ⟨((a : veroneseSubring 𝒮 d) : S), a.2⟩
+  toFun a := ⟨((a : veroneseSubring 𝒮 d) : S), a.property⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -477,10 +479,14 @@ public theorem veroneseSumHom_of (n : ℕ) (a : veroneseGrading 𝒮 d n) :
     (fun n => (DirectSum.of (veroneseTwistSections 𝒮 Y d) n).comp (veroneseSectionHom 𝒮 Y d n))
     n a
 
-/-- The graded ring homomorphism `ψ^d : S^(d) ⟶ Γ_*(Y, 𝒪_Y(d))`, sending a homogeneous element
-of degree `nd` to the restriction to `Y` of the global section of `𝒪(nd)` it determines. Taken at
-`Y = U_d` this is `ψ^d : S^(d) ⟶ Γ_*(U_d, 𝒪_{U_d}(d))`. -/
-@[stacks 01N6]
+/-- The graded ring homomorphism `S^(d) ⟶ ⨁_{n ≥ 0} Γ(Y, 𝒪(nd))`, sending a homogeneous
+element of degree `nd` to the restriction to `Y` of the global section of `𝒪(nd)` it determines.
+
+This is the twist form of the map `ψ^d` of Stacks Equation 01N6: its degree `n` target is the
+group of sections of the twist `𝒪(nd)` itself, not of the `n`-th tensor power of `𝒪_{U_d}(d)`,
+so its target is not the graded ring `Γ_*(U_d, 𝒪_{U_d}(d))` of [Stacks, Tag 01CV]. The map of
+Equation 01N6, into that ring, is
+`Stacks.AlgebraicGeometry.ProjDegreeOpenPsiTensor.psiTensor`. -/
 public def psi (hd : 0 < d) :
     letI := veroneseGradingGradedRing 𝒮 d hd
     letI := veroneseGradedRing 𝒮 Y d
@@ -506,7 +512,7 @@ public theorem psi_apply_homogeneous (hd : 0 < d) (n : ℕ) (a : veroneseGrading
   let := veroneseGradingGradedRing 𝒮 d hd
   let := veroneseGradedRing 𝒮 Y d
   Eq.trans
-    (congrArg (veroneseSumHom 𝒮 Y d) (DirectSum.decompose_of_mem (veroneseGrading 𝒮 d) a.2))
+    (congrArg (veroneseSumHom 𝒮 Y d) (DirectSum.decompose_of_mem (veroneseGrading 𝒮 d) a.property))
     (veroneseSumHom_of 𝒮 Y d n a)
 
 /-! ### Global generation in degree one -/

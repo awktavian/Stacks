@@ -8,6 +8,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresented
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsTopologyUnique
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Universal closedness of a representable morphism of algebraic spaces (Stacks 03XD)

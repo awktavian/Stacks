@@ -160,7 +160,7 @@ theorem exists_open_isRepresentable_of_forall_mem_schematicLocus (X : CurveFamil
   set Sch := schematicLocus B integerBase hZ X.total.obj
   obtain ⟨hSchO, hSchR⟩ :=
     isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B integerBase hZ
-      X.total.2
+      X.total.property
   set Ssch := Set.range (pointsMap B integerBase hZ Sch.toFunctor Sch.ι)
   have hSopen : IsOpen Ssch := isOpen_range_pointsMap_of_isOpenImmersion B integerBase hZ _ hSchO.2
   have hfcl : IsClosedMap (pointsMap B integerBase hZ X.total.obj X.toBase.hom) :=
@@ -219,7 +219,8 @@ theorem exists_open_isRepresentable_of_forall_mem_schematicLocus (X : CurveFamil
       AlgebraicSpaces.isPullback_hom B integerBase hZ φ.cartesian
     set P' := Sch.preimage φ.totalMap.hom
     have hP'O : IsOpenSubspace B integerBase hZ P' :=
-      isOpenSubspace_preimage B integerBase hZ φ.totalMap.hom Sch X.total.2 Y.total.2 hSchO
+      isOpenSubspace_preimage B integerBase hZ φ.totalMap.hom Sch X.total.property
+        Y.total.property hSchO
     have hP'R : P'.toFunctor.IsRepresentable := by
       have sq := (Subfunctor.isPullback_preimage φ.totalMap.hom Sch).paste_vert sqY
       have _ := hSchR
@@ -230,7 +231,7 @@ theorem exists_open_isRepresentable_of_forall_mem_schematicLocus (X : CurveFamil
       exact @isRepresentable_of_natIso _ _ _ _ sq.isoPullback.symm hpb
     have hle : P' ≤ schematicLocus B integerBase hZ Y.total.obj :=
       le_schematicLocus B integerBase hZ _ P' hP'O hP'R
-    apply isRepresentable_of_surjective_pointsMap_schematicLocus B integerBase hZ Y.total.2
+    apply isRepresentable_of_surjective_pointsMap_schematicLocus B integerBase hZ Y.total.property
     intro y
     have hy : pointsMap B integerBase hZ _ φ.totalMap.hom y ∈ Ssch := by
       by_contra hns
@@ -251,7 +252,7 @@ theorem exists_open_isRepresentable_of_forall_mem_schematicLocus (X : CurveFamil
             (pointsMap B integerBase hZ _ Y.toBase.hom y)) ∈ O := by
         rw [pointsToScheme_pointsMap_yoneda, Functor.map_comp, Scheme.Hom.comp_apply]
         exact ((BigFppfOver.toScheme B integerBase hZ).map k (pointsToScheme B integerBase hZ
-          Y.base (pointsMap B integerBase hZ _ Y.toBase.hom y))).2
+          Y.base (pointsMap B integerBase hZ _ Y.toBase.hom y))).property
       exact hmemO ⟨_, hz, rfl⟩
     have hy' : y ∈ Set.range (pointsMap B integerBase hZ P'.toFunctor P'.ι) := by
       rw [range_pointsMap_preimage_ι]
@@ -280,8 +281,8 @@ def SchemeNearFibreOfGoodDivisors
     (E₁ E₂ : ((BigFppfOver.toScheme B integerBase hZ).obj V).IdealSheafData),
     Space.IsRelativeEffectiveCartierDivisor B integerBase hZ X.toBase D₁ →
     Space.IsRelativeEffectiveCartierDivisor B integerBase hZ X.toBase D₂ →
-    D₁.1.preimage q = (Space.closedSubspaceOfIdeal V E₁).1 →
-    D₂.1.preimage q = (Space.closedSubspaceOfIdeal V E₂).1 →
+    D₁.val.preimage q = (Space.closedSubspaceOfIdeal V E₁).val →
+    D₂.val.preimage q = (Space.closedSubspaceOfIdeal V E₂).val →
     Disjoint (E₁.support : Set ((BigFppfOver.toScheme B integerBase hZ).obj V))
       E₂.support → Good V E₁ → Good V E₂ →
     ∃ (U' : BigFppfOver B integerBase hZ) (j : U' ⟶ X.base),
@@ -294,7 +295,6 @@ section Proof
 
 variable {B hZ}
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] Space.hasInjectiveResolutions_modules
 
 open Opposite TopologicalSpace Space
@@ -322,12 +322,12 @@ theorem hasRelativeDimensionAt_zero_of_fibre (X : CurveFamily B hZ)
       (BigFppfOver.toScheme B integerBase hZ).obj T)
     (hζ1 : LocallyOfFiniteType ζ) (hζ2 : LocallyQuasiFinite ζ)
     (hζ : ∀ (A : Space.SmallEtale B integerBase hZ (yoneda.obj Vo))
-      (C : Space.SmallEtale B integerBase hZ G.toFunctor) (k : A.1.left ⟶ C.1.left),
-      IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj A.1.left) →
-      IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj C.1.left) →
-      yoneda.map k ≫ C.1.hom = A.1.hom ≫ φ →
-      (BigFppfOver.toScheme B integerBase hZ).map (k ≫ yoneda.preimage (C.1.hom ≫ g)) =
-        (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom) ≫ ζ)
+      (C : Space.SmallEtale B integerBase hZ G.toFunctor) (k : A.obj.left ⟶ C.obj.left),
+      IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj A.obj.left) →
+      IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj C.obj.left) →
+      yoneda.map k ≫ C.obj.hom = A.obj.hom ≫ φ →
+      (BigFppfOver.toScheme B integerBase hZ).map (k ≫ yoneda.preimage (C.obj.hom ≫ g)) =
+        (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom) ≫ ζ)
     (y₀ : points B integerBase hZ (yoneda.obj Vo)) :
     HasRelativeDimensionAt 0 B integerBase hZ g (pointsMap B integerBase hZ _ φ y₀) := by
   classical
@@ -359,7 +359,7 @@ theorem hasRelativeDimensionAt_zero_of_fibre (X : CurveFamily B hZ)
       rw [← hx]
       change q.app a ((yoneda.map ι).app a x) ∈ G.obj a
       rw [← NatTrans.comp_app_apply, ← hφ, NatTrans.comp_app_apply]
-      exact (φ.app a x).2)
+      exact (φ.app a x).property)
   have hcφ : c ≫ G.fromPreimage q = φ := by
     rw [← cancel_mono G.ι, Category.assoc, Subfunctor.fromPreimage_ι, ← Category.assoc]
     exact hφ.symm
@@ -369,14 +369,14 @@ theorem hasRelativeDimensionAt_zero_of_fibre (X : CurveFamily B hZ)
       exists_hasAffineChartDiagram B integerBase hZ
       (X := schemeSpace Vo) (X' := ⟨G.toFunctor, hG.1⟩) (ObjectProperty.homMk φ)
       (idEtaleChart B integerBase hZ Vo) (pointsToScheme B integerBase hZ Vo y₀)
-    let y'' := (pointsEquivScheme B integerBase hZ A.1.left).symm z'
-    have hAhom : A.1.hom = yoneda.map a.hom.left :=
+    let y'' := (pointsEquivScheme B integerBase hZ A.obj.left).symm z'
+    have hAhom : A.obj.hom = yoneda.map a.hom.left :=
       a.hom.w.symm.trans (Category.comp_id _)
-    have hAy : pointsMap B integerBase hZ _ A.1.hom y'' = y₀ := by
+    have hAy : pointsMap B integerBase hZ _ A.obj.hom y'' = y₀ := by
       apply injective_pointsToScheme B integerBase hZ Vo
       have h1 := pointsToScheme_pointsMap_yoneda B integerBase hZ a.hom.left y''
-      have h2 : pointsToScheme B integerBase hZ A.1.left y'' = z' :=
-        (pointsEquivScheme B integerBase hZ A.1.left).apply_symm_apply z'
+      have h2 : pointsToScheme B integerBase hZ A.obj.left y'' = z' :=
+        (pointsEquivScheme B integerBase hZ A.obj.left).apply_symm_apply z'
       refine (congrArg (fun m => pointsToScheme B integerBase hZ Vo
         (pointsMap B integerBase hZ _ m y'')) hAhom).trans (h1.trans ?_)
       rw [h2]
@@ -385,47 +385,47 @@ theorem hasRelativeDimensionAt_zero_of_fibre (X : CurveFamily B hZ)
       isOpenImmersion_of_comp_mono B integerBase hZ c GP.ι
         (isOpenImmersion_yoneda_map B integerBase hZ ι hι)
     have hc' : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B integerBase hZ)).presheaf (A.1.hom ≫ c) :=
-      (isMultiplicative_presheaf_etale B integerBase hZ).comp_mem _ _ A.2
+        (BigFppfOver.toScheme B integerBase hZ)).presheaf (A.obj.hom ≫ c) :=
+      (isMultiplicative_presheaf_etale B integerBase hZ).comp_mem _ _ A.property
         (presheaf_etale_of_isOpenImmersion B integerBase hZ hcO)
-    have key := (hasRelativeDimensionAt_comp_iff B integerBase hZ 0 (A.1.hom ≫ c) g' hc'
-      (isAlgebraicSpace_yoneda _ _ _ A.1.left) hTP y'').1 ?_
-    · have e : pointsMap B integerBase hZ _ (A.1.hom ≫ c) y'' =
+    have key := (hasRelativeDimensionAt_comp_iff B integerBase hZ 0 (A.obj.hom ≫ c) g' hc'
+      (isAlgebraicSpace_yoneda _ _ _ A.obj.left) hTP y'').1 ?_
+    · have e : pointsMap B integerBase hZ _ (A.obj.hom ≫ c) y'' =
           pointsMap B integerBase hZ _ c y₀ :=
-        (congrFun (pointsMap_comp B integerBase hZ _ A.1.hom c) y'').trans
+        (congrFun (pointsMap_comp B integerBase hZ _ A.obj.hom c) y'').trans
           (congrArg (pointsMap B integerBase hZ _ c) hAy)
       exact e ▸ key
     have hg'fst : g' ≫ pullback.fst (yoneda.map πT) (yoneda.map pv) = G.fromPreimage q ≫ g :=
       pullback.lift_fst _ _ _
-    have hfac : ((A.1.hom ≫ c) ≫ g') ≫ pullback.fst (yoneda.map πT) (yoneda.map pv) =
-        yoneda.map (k ≫ yoneda.preimage (C.1.hom ≫ g)) := by
-      have h3 : (A.1.hom ≫ c) ≫ G.fromPreimage q = A.1.hom ≫ φ := by
+    have hfac : ((A.obj.hom ≫ c) ≫ g') ≫ pullback.fst (yoneda.map πT) (yoneda.map pv) =
+        yoneda.map (k ≫ yoneda.preimage (C.obj.hom ≫ g)) := by
+      have h3 : (A.obj.hom ≫ c) ≫ G.fromPreimage q = A.obj.hom ≫ φ := by
         rw [← hcφ]; exact Category.assoc _ _ _
       rw [Category.assoc, hg'fst, ← Category.assoc, h3,
-        show A.1.hom ≫ φ = yoneda.map k ≫ C.1.hom from hk.symm, Functor.map_comp,
+        show A.obj.hom ≫ φ = yoneda.map k ≫ C.obj.hom from hk.symm, Functor.map_comp,
         Functor.map_preimage, Category.assoc]
     have hAet : Etale ((BigFppfOver.toScheme B integerBase hZ).map
-        (yoneda.preimage A.1.hom)) := by
+        (yoneda.preimage A.obj.hom)) := by
       have h2 : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B integerBase hZ)).presheaf (yoneda.map a.hom.left) :=
-        hAhom ▸ A.2
-      have h4 : yoneda.preimage A.1.hom = a.hom.left :=
+        hAhom ▸ A.property
+      have h4 : yoneda.preimage A.obj.hom = a.hom.left :=
         yoneda.map_injective ((Functor.map_preimage _ _).trans hAhom)
       rw [h4]
       exact (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B integerBase hZ _ _).1 h2
     have hZζ := hζ A C k hAaff hCaff hk
     have hlqfS : LocallyQuasiFinite ((BigFppfOver.toScheme B integerBase hZ).map
-        (k ≫ yoneda.preimage (C.1.hom ≫ g))) := by
+        (k ≫ yoneda.preimage (C.obj.hom ≫ g))) := by
       rw [hZζ]; infer_instance
     have hlftS : LocallyOfFiniteType ((BigFppfOver.toScheme B integerBase hZ).map
-        (k ≫ yoneda.preimage (C.1.hom ≫ g))) := by
+        (k ≫ yoneda.preimage (C.obj.hom ≫ g))) := by
       rw [hZζ]; infer_instance
-    have hlqf : IsLocallyQuasiFinite B integerBase hZ ((A.1.hom ≫ c) ≫ g') := by
+    have hlqf : IsLocallyQuasiFinite B integerBase hZ ((A.obj.hom ≫ c) ≫ g') := by
       refine isLocallyQuasiFinite_of_comp B integerBase hZ (isAlgebraicSpace_yoneda _ _ _ _) hTP
         (isAlgebraicSpace_yoneda _ _ _ T) _ (pullback.fst (yoneda.map πT) (yoneda.map pv)) ?_
       rw [hfac]
       exact (isLocallyQuasiFinite_yoneda_map_iff B integerBase hZ _).2 ⟨hlftS, hlqfS⟩
-    have hlft : IsLocallyOfFiniteType B integerBase hZ ((A.1.hom ≫ c) ≫ g') := by
+    have hlft : IsLocallyOfFiniteType B integerBase hZ ((A.obj.hom ≫ c) ≫ g') := by
       refine Space.isLocallyOfFiniteType_of_comp B integerBase hZ
         (isAlgebraicSpace_yoneda _ _ _ _) hTP (isAlgebraicSpace_yoneda _ _ _ T) _
         (pullback.fst (yoneda.map πT) (yoneda.map pv)) ?_
@@ -458,35 +458,36 @@ theorem restrict_ratioAt_eq_appLE (Y : AlgebraicSpaces B integerBase hZ)
     (Uo : ((BigFppfOver.toScheme B integerBase hZ).obj V).Opens)
     (t : (globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase hZ
-        Y.1 Y.2).O)).obj (Space.associatedInvertibleSheaf B integerBase hZ Y D hD))
+        Y.obj Y.property).O)).obj (Space.associatedInvertibleSheaf B integerBase hZ Y D hD))
     (f : Γ((BigFppfOver.toScheme B integerBase hZ).obj V, Uo))
     (hσ : ∀ (A : Space.SmallEtale B integerBase hZ (yoneda.obj V))
-      (hA : ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom) ⁻¹ᵁ Uo),
+      (hA : ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom) ⁻¹ᵁ Uo),
       (show ((Space.modulePullback B integerBase hZ
             (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
             (Space.associatedInvertibleSheaf B integerBase hZ Y D hD)).val.obj (op A) from
         ((Space.globalSectionsPullbackMap B integerBase hZ
-          (ObjectProperty.homMk q : schemeSpace V ⟶ Y) _).hom t).1 (op A)) =
-        (show Space.chartRing B integerBase hZ (schemeSpace V).1 (schemeSpace V).2 A from
-          ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom)).appLE
+          (ObjectProperty.homMk q : schemeSpace V ⟶ Y) _).hom t).val (op A)) =
+        (show Space.chartRing B integerBase hZ (schemeSpace V).obj (schemeSpace V).property A from
+          ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom)).appLE
             Uo ⊤ hA f) •
           (show ((Space.modulePullback B integerBase hZ
               (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
               (Space.associatedInvertibleSheaf B integerBase hZ Y D hD)).val.obj (op A) from
             ((Space.globalSectionsPullbackMap B integerBase hZ
               (ObjectProperty.homMk q : schemeSpace V ⟶ Y) _).hom
-              (Space.canonicalSection B integerBase hZ Y D hD)).1 (op A)))
+              (Space.canonicalSection B integerBase hZ Y D hD)).val (op A)))
     (A : Space.SmallEtale B integerBase hZ (yoneda.obj V))
-    (C : Space.SmallEtale B integerBase hZ (openComplementSpace B integerBase hZ Y D).1)
-    (k : A.1.left ⟶ C.1.left)
-    (hAaff : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj A.1.left))
-    (hCaff : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj C.1.left))
-    (hk : A.1.hom ≫ q = yoneda.map k ≫ ((complementChart B integerBase hZ Y D).obj C).1.hom)
-    (hA : ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom) ⁻¹ᵁ Uo) :
+    (C : Space.SmallEtale B integerBase hZ (openComplementSpace B integerBase hZ Y D).obj)
+    (k : A.obj.left ⟶ C.obj.left)
+    (hAaff : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj A.obj.left))
+    (hCaff : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj C.obj.left))
+    (hk : A.obj.hom ≫ q = yoneda.map k ≫ ((complementChart B integerBase hZ Y D).obj C).obj.hom)
+    (hA : ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom) ⁻¹ᵁ Uo) :
     (Scheme.Γ.map ((BigFppfOver.toScheme B integerBase hZ).map k).op).hom
         (ratioAt B integerBase hZ Y D hD t C) =
-      ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom)).appLE Uo ⊤ hA f := by
-  let d : ChartDiagram B integerBase hZ (schemeSpace V).1 Y.1
+      ((BigFppfOver.toScheme B integerBase hZ).map
+          (yoneda.preimage A.obj.hom)).appLE Uo ⊤ hA f := by
+  let d : ChartDiagram B integerBase hZ (schemeSpace V).obj Y.obj
       (ObjectProperty.homMk q : schemeSpace V ⟶ Y).hom :=
     ⟨A, (complementChart B integerBase hZ Y D).obj C, k, hk⟩
   have hM : (Space.associatedInvertibleSheaf B integerBase hZ Y D hD).IsQuasicoherentOnSite :=
@@ -518,8 +519,8 @@ theorem restrict_ratioAt_eq_appLE (Y : AlgebraicSpaces B integerBase hZ)
   have e2 := congrArg (fun x : ((Space.modulePullback B integerBase hZ
       (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
       (Space.associatedInvertibleSheaf B integerBase hZ Y D hD)).val.obj (op A) =>
-    (show Space.chartRing B integerBase hZ (schemeSpace V).1 (schemeSpace V).2 A from
-      ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom)).appLE
+    (show Space.chartRing B integerBase hZ (schemeSpace V).obj (schemeSpace V).property A from
+      ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom)).appLE
         Uo ⊤ hA f) • x) h2
   exact (e1.trans h1.symm).trans (h5.trans e2)
 
@@ -542,7 +543,7 @@ theorem mem_schematicLocus_of_isGoodDivisor (hc : FibreDivisorSheafComparison B 
     (D : Space.ClosedSubspaces B integerBase hZ X.total.obj)
     (hD : Space.IsRelativeEffectiveCartierDivisor B integerBase hZ X.toBase D)
     (E : ((BigFppfOver.toScheme B integerBase hZ).obj V).IdealSheafData)
-    (hDE : D.1.preimage q = (Space.closedSubspaceOfIdeal V E).1)
+    (hDE : D.val.preimage q = (Space.closedSubspaceOfIdeal V E).val)
     (hgood : IsGoodDivisor ((BigFppfOver.toScheme B integerBase hZ).obj V) E)
     (y : points B integerBase hZ (yoneda.obj V))
     (hy : pointsToScheme B integerBase hZ V y ∈ E.support.compl) :
@@ -562,12 +563,12 @@ theorem mem_schematicLocus_of_isGoodDivisor (hc : FibreDivisorSheafComparison B 
   have := hA
   let W := openComplementSpace B integerBase hZ X.total D
   let iW := openComplementHom B integerBase hZ X.total D
-  let r : Fin n → globalFunctions B integerBase hZ W.1 :=
+  let r : Fin n → globalFunctions B integerBase hZ W.obj :=
     fun i => ratio B integerBase hZ X.total D hD.1 (tl i)
   let p := iW ≫ X.toBase
   let g := ratioMap X.base W p r
   have hp1 : IsLocallyOfFiniteType B integerBase hZ p.hom :=
-    isLocallyOfFiniteType_comp B integerBase hZ W.2 X.total.2
+    isLocallyOfFiniteType_comp B integerBase hZ W.property X.total.property
       (isAlgebraicSpace_yoneda B integerBase hZ X.base) iW.hom X.toBase.hom
       (isLocallyOfFiniteType_of_isEtale' B integerBase hZ _
         (isEtale_openComplementHom B integerBase hZ X.total D))
@@ -576,10 +577,10 @@ theorem mem_schematicLocus_of_isGoodDivisor (hc : FibreDivisorSheafComparison B 
   have hp2 : Space.IsSeparated B integerBase hZ p.hom :=
     isSeparated_comp B integerBase hZ iW.hom X.toBase.hom
       (Space.isSeparated_of_mono (B := B) (S := integerBase) (hS := hZ) iW.hom
-        (inferInstanceAs (Mono (openComplement B integerBase hZ D.1).ι))) X.proper.1
+        (inferInstanceAs (Mono (openComplement B integerBase hZ D.val).ι))) X.proper.1
   have hg1 := isLocallyOfFiniteType_ratioMap X.base W p r hp1
   have hg2 := isSeparated_ratioMap X.base W p r hp2
-  obtain ⟨w, hw, hwq⟩ : ∃ w : points B integerBase hZ W.1,
+  obtain ⟨w, hw, hwq⟩ : ∃ w : points B integerBase hZ W.obj,
       HasRelativeDimensionAt 0 B integerBase hZ g.hom w ∧
         pointsMap B integerBase hZ _ iW.hom w = pointsMap B integerBase hZ _ q y := by
     -- the complement `V° = V ∖ E` as an object of the site
@@ -592,8 +593,8 @@ theorem mem_schematicLocus_of_isGoodDivisor (hc : FibreDivisorSheafComparison B 
     have hι : ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map ι ⁻¹ᵁ E.support.compl :=
       (Scheme.Opens.ι_preimage_self U).ge
     have hQ := hQ2 X.total V q D E hDE Vo ι hι
-    let φW : yoneda.obj Vo ⟶ W.1 :=
-      Subfunctor.lift (yoneda.map ι ≫ q) (G := openComplement B integerBase hZ D.1)
+    let φW : yoneda.obj Vo ⟶ W.obj :=
+      Subfunctor.lift (yoneda.map ι ≫ q) (G := openComplement B integerBase hZ D.val)
         (fun a _ ⟨x, hx⟩ => hx ▸ hQ a x)
     -- the point of `V°` over `y`
     obtain ⟨y₀, hy₀⟩ : y ∈ Set.range (pointsMap B integerBase hZ _ (yoneda.map ι)) := by
@@ -651,54 +652,55 @@ theorem mem_schematicLocus_of_isGoodDivisor (hc : FibreDivisorSheafComparison B 
         rw [IsAffineOpen.isoSpec_hom_appTop, CommRingCat.comp_apply]
         exact congrArg U.topIso.inv.hom e
       have hgπ : g.hom ≫ yoneda.map (affineSpaceOverProj X.base n) =
-          (openComplement B integerBase hZ D.1).ι ≫ X.toBase.hom :=
+          (openComplement B integerBase hZ D.val).ι ≫ X.toBase.hom :=
         congrArg (fun m => m.hom) (ratioMap_comp_proj X.base W p r)
       have hιO :
           AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map ι) :=
         inferInstanceAs (AlgebraicGeometry.IsOpenImmersion U.ι)
-      refine hasRelativeDimensionAt_zero_of_fibre X P V v q hq (openComplement B integerBase hZ D.1)
-        (isOpenSubspace_openComplement B integerBase hZ X.total.2 D.1 D.2)
+      refine hasRelativeDimensionAt_zero_of_fibre X P V v q hq (openComplement B integerBase
+          hZ D.val)
+        (isOpenSubspace_openComplement B integerBase hZ X.total.property D.val D.property)
         (affineSpaceOver X.base n) (affineSpaceOverProj X.base n) g.hom hgπ hg1 Vo ι hιO φW rfl
         ζ hζ1 hζ2 ?_ y₀
       intro A C k hAaff hCaff hk
       have := hAaff
       -- `A` read as an étale chart of `V`
       let A' : Space.SmallEtale B integerBase hZ (yoneda.obj V) :=
-        ⟨CostructuredArrow.mk (A.1.hom ≫ yoneda.map ι),
-          (isMultiplicative_presheaf_etale B integerBase hZ).comp_mem _ _ A.2
+        ⟨CostructuredArrow.mk (A.obj.hom ≫ yoneda.map ι),
+          (isMultiplicative_presheaf_etale B integerBase hZ).comp_mem _ _ A.property
             (presheaf_etale_of_isOpenImmersion B integerBase hZ
               (isOpenImmersion_yoneda_map B integerBase hZ ι hιO))⟩
-      have hA'pre : yoneda.preimage A'.1.hom = yoneda.preimage A.1.hom ≫ ι :=
+      have hA'pre : yoneda.preimage A'.obj.hom = yoneda.preimage A.obj.hom ≫ ι :=
         yoneda.map_injective (by
           rw [Functor.map_preimage, Functor.map_comp, Functor.map_preimage]; rfl)
-      have hA'map : (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A'.1.hom) =
-          (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom) ≫ U.ι := by
+      have hA'map : (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A'.obj.hom) =
+          (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom) ≫ U.ι := by
         rw [hA'pre, Functor.map_comp]; rfl
-      have hA' : ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A'.1.hom) ⁻¹ᵁ
+      have hA' : ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A'.obj.hom) ⁻¹ᵁ
           E.support.compl := by
         rw [hA'map]
         intro x _
-        exact ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom) x).2
-      have hkA' : A'.1.hom ≫ q =
-          yoneda.map k ≫ ((complementChart B integerBase hZ X.total D).obj C).1.hom := by
-        change (A.1.hom ≫ yoneda.map ι) ≫ q =
-          yoneda.map k ≫ C.1.hom ≫ (openComplement B integerBase hZ D.1).ι
+        exact ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom) x).property
+      have hkA' : A'.obj.hom ≫ q =
+          yoneda.map k ≫ ((complementChart B integerBase hZ X.total D).obj C).obj.hom := by
+        change (A.obj.hom ≫ yoneda.map ι) ≫ q =
+          yoneda.map k ≫ C.obj.hom ≫ (openComplement B integerBase hZ D.val).ι
         rw [← Category.assoc (yoneda.map k), hk, Category.assoc, Category.assoc]
         rfl
       have hID := fun j => restrict_ratioAt_eq_appLE X.total V q D hD.1 E.support.compl (tl j)
         (f j) (fun A₀ hA₀ => by rw [htl j]; exact hσ j A₀ hA₀) A' C k hAaff hCaff hkA' hA'
       -- the restriction `Γ(V, V°) → Γ(A)` along `A ⟶ V° ⊆ V`
-      have hgen' : ∀ (a b : (BigFppfOver.toScheme B integerBase hZ).obj A.1.left ⟶
+      have hgen' : ∀ (a b : (BigFppfOver.toScheme B integerBase hZ).obj A.obj.left ⟶
           (BigFppfOver.toScheme B integerBase hZ).obj V) (h : a = b) (e : ⊤ ≤ a ⁻¹ᵁ U),
           a.appLE U ⊤ e = b.appLE U ⊤ (h ▸ e) := by
         intro a b h e; subst h; rfl
-      have hres : ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A'.1.hom)).appLE
+      have hres : ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A'.obj.hom)).appLE
           E.support.compl ⊤ hA' =
           U.topIso.inv ≫ ((BigFppfOver.toScheme B integerBase hZ).map
-            (yoneda.preimage A.1.hom)).appTop := by
+            (yoneda.preimage A.obj.hom)).appTop := by
         rw [hgen' _ _ hA'map hA']
         refine (Scheme.Hom.appLE_comp_appLE
-          ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom)) U.ι U ⊤ ⊤
+          ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom)) U.ι U ⊤ ⊤
           (Scheme.Opens.ι_preimage_self U).ge (fun _ _ => trivial)).symm.trans ?_
         congr 1
         · refine (Scheme.Opens.ι_appLE U U ⊤ _).trans ?_
@@ -706,52 +708,52 @@ theorem mem_schematicLocus_of_isGoodDivisor (hc : FibreDivisorSheafComparison B 
           exact congrArg _ (congrArg _ (Subsingleton.elim _ _))
         · exact Scheme.Hom.appLE_eq_app _
       -- the site morphism `A ⟶ C ⟶ Sb` is `A ⟶ V° ⟶ V ⟶ P ⟶ Sb`
-      have hsite : k ≫ yoneda.preimage (C.1.hom ≫ p.hom) =
-          yoneda.preimage A.1.hom ≫ ι ≫ v ≫ pv := by
+      have hsite : k ≫ yoneda.preimage (C.obj.hom ≫ p.hom) =
+          yoneda.preimage A.obj.hom ≫ ι ≫ v ≫ pv := by
         apply yoneda.map_injective
         rw [Functor.map_comp, Functor.map_preimage, Functor.map_comp, Functor.map_preimage,
           Functor.map_comp, Functor.map_comp]
         have e := congrArg (· ≫ p.hom) hk
         exact (Category.assoc _ _ _).symm.trans (e.trans ((Category.assoc _ _ _).trans
-          (congrArg (A.1.hom ≫ ·) (congrArg (yoneda.map ι ≫ ·) hq'.w))))
+          (congrArg (A.obj.hom ≫ ·) (congrArg (yoneda.map ι ≫ ·) hq'.w))))
       have key1 : ∀ s, ((BigFppfOver.toScheme B integerBase hZ).map
-          (yoneda.preimage (C.1.hom ≫ g.hom))).appTop s =
+          (yoneda.preimage (C.obj.hom ≫ g.hom))).appTop s =
           (MvPolynomial.eval₂Hom (pullbackToGlobalFunctions B integerBase hZ W X.base p) r
-            ((Scheme.ΓSpecIso _).hom s)).1 (op C) := fun s =>
-        congrArg (fun φ => (φ s).1 (op C)) (pullbackToGlobalFunctions_ratioMap X.base W p r)
+            ((Scheme.ΓSpecIso _).hom s)).val (op C) := fun s =>
+        congrArg (fun φ => (φ s).val (op C)) (pullbackToGlobalFunctions_ratioMap X.base W p r)
       have key2 : ∀ P', ((BigFppfOver.toScheme B integerBase hZ).map
-          (k ≫ yoneda.preimage (C.1.hom ≫ g.hom))).appTop ((Scheme.ΓSpecIso _).inv P') =
+          (k ≫ yoneda.preimage (C.obj.hom ≫ g.hom))).appTop ((Scheme.ΓSpecIso _).inv P') =
           ((BigFppfOver.toScheme B integerBase hZ).map k).appTop
             ((MvPolynomial.eval₂Hom (pullbackToGlobalFunctions B integerBase hZ W X.base p) r
-              P').1 (op C)) := by
+              P').val (op C)) := by
         intro P'
         rw [Functor.map_comp]
         change ((BigFppfOver.toScheme B integerBase hZ).map k).appTop
           (((BigFppfOver.toScheme B integerBase hZ).map
-            (yoneda.preimage (C.1.hom ≫ g.hom))).appTop _) = _
+            (yoneda.preimage (C.obj.hom ≫ g.hom))).appTop _) = _
         refine congrArg (fun x => ((BigFppfOver.toScheme B integerBase hZ).map k).appTop x)
           ((key1 _).trans ?_)
         rw [Iso.inv_hom_id_apply]
       have hring : ((BigFppfOver.toScheme B integerBase hZ).map
-            (k ≫ yoneda.preimage (C.1.hom ≫ g.hom))).appTop.hom.comp
+            (k ≫ yoneda.preimage (C.obj.hom ≫ g.hom))).appTop.hom.comp
             (Scheme.ΓSpecIso _).inv.hom =
-          ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom) ≫
+          ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom) ≫
             ζ).appTop.hom.comp
             (Scheme.ΓSpecIso _).inv.hom := by
         apply MvPolynomial.ringHom_ext
         · intro a
           have l1 : ((BigFppfOver.toScheme B integerBase hZ).map
-              (k ≫ yoneda.preimage (C.1.hom ≫ g.hom))).appTop
+              (k ≫ yoneda.preimage (C.obj.hom ≫ g.hom))).appTop
               ((Scheme.ΓSpecIso _).inv (MvPolynomial.C a)) =
               ((BigFppfOver.toScheme B integerBase hZ).map k).appTop
                 (((BigFppfOver.toScheme B integerBase hZ).map
-                  (yoneda.preimage (C.1.hom ≫ p.hom))).appTop a) := by
+                  (yoneda.preimage (C.obj.hom ≫ p.hom))).appTop a) := by
             rw [key2, MvPolynomial.eval₂Hom_C]
             rfl
           have l2 : ((BigFppfOver.toScheme B integerBase hZ).map k).appTop
                 (((BigFppfOver.toScheme B integerBase hZ).map
-                  (yoneda.preimage (C.1.hom ≫ p.hom))).appTop a) =
-              ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom)).appTop
+                  (yoneda.preimage (C.obj.hom ≫ p.hom))).appTop a) =
+              ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.obj.hom)).appTop
                 (U.ι.appTop (((BigFppfOver.toScheme B integerBase hZ).map v).appTop
                   (((BigFppfOver.toScheme B integerBase hZ).map pv).appTop a))) := by
             rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, ← Functor.map_comp, hsite]
@@ -764,13 +766,14 @@ theorem mem_schematicLocus_of_isGoodDivisor (hc : FibreDivisorSheafComparison B 
               Scheme.Opens.ι_appTop]
             exact presheaf_map_map_apply _ _ _ _ _
           refine l1.trans (l2.trans ?_)
-          change _ = ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage A.1.hom)).appTop
+          change _ = ((BigFppfOver.toScheme B integerBase hZ).map
+              (yoneda.preimage A.obj.hom)).appTop
             (ζ.appTop _)
           exact congrArg (fun x => ((BigFppfOver.toScheme B integerBase hZ).map
-            (yoneda.preimage A.1.hom)).appTop x) ((hζapp _).trans l4).symm
+            (yoneda.preimage A.obj.hom)).appTop x) ((hζapp _).trans l4).symm
         · intro j
           have m1 : ((BigFppfOver.toScheme B integerBase hZ).map
-              (k ≫ yoneda.preimage (C.1.hom ≫ g.hom))).appTop
+              (k ≫ yoneda.preimage (C.obj.hom ≫ g.hom))).appTop
               ((Scheme.ΓSpecIso _).inv (MvPolynomial.X j)) =
               (Scheme.Γ.map ((BigFppfOver.toScheme B integerBase hZ).map k).op).hom
                 (ratioAt B integerBase hZ X.total D hD.1 (tl j) C) := by
@@ -778,7 +781,7 @@ theorem mem_schematicLocus_of_isGoodDivisor (hc : FibreDivisorSheafComparison B 
             rfl
           refine m1.trans ((hID j).trans ((congrArg (fun φ => φ.hom (f j)) hres).trans ?_))
           exact congrArg (fun x => ((BigFppfOver.toScheme B integerBase hZ).map
-            (yoneda.preimage A.1.hom)).appTop x)
+            (yoneda.preimage A.obj.hom)).appTop x)
             ((hζapp _).trans (congrArg _ (MvPolynomial.eval₂Hom_X' _ _ _))).symm
       apply ext_of_isAffine
       refine (cancel_epi (Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial (Fin n)
@@ -788,11 +791,12 @@ theorem mem_schematicLocus_of_isGoodDivisor (hc : FibreDivisorSheafComparison B 
       have e1 := congrFun (pointsMap_comp B integerBase hZ _ φW iW.hom) y₀
       have e2 := congrFun (pointsMap_comp B integerBase hZ _ (yoneda.map ι) q) y₀
       exact e1.symm.trans e2
-  have h1 := mem_schematicLocus_of_hasRelativeDimensionAt_zero B integerBase hZ W.2
+  have h1 := mem_schematicLocus_of_hasRelativeDimensionAt_zero B integerBase hZ W.property
     (affineSpaceOver X.base n) g.hom hg1 hg2 w hw
   rw [← hwq]
-  exact mem_range_pointsMap_schematicLocus_of_isOpenImmersion B integerBase hZ X.total.2 W.2
-    iW.hom (isOpenSubspace_openComplement B integerBase hZ X.total.2 D.1 D.2).2 h1
+  exact mem_range_pointsMap_schematicLocus_of_isOpenImmersion B integerBase hZ X.total.property
+    W.property iW.hom
+    (isOpenSubspace_openComplement B integerBase hZ X.total.property D.val D.property).2 h1
 end Proof
 
 open Space in

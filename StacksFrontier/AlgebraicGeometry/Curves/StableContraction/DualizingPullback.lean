@@ -435,7 +435,7 @@ def pullbackTensorSheafNPowIso (c : X ⟶ Y) (N : Y.Modules) :
 the projection formula of [Stacks, Tag 01E8] takes. -/
 theorem isInvertible_of_isFiniteLocallyFreeOfRank_one (Z : Scheme.{u}) (M : Z.Modules)
     [h : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M 1] :
-    Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M :=
+    Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property M :=
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
     (Stacks.ModuleDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one Z M h)
 
@@ -682,16 +682,17 @@ theorem eulerCharacteristic_dualizingSheafOverField [IsProper f]
   let := modulesLinearOverField k f
   have hc := isCoherent_unit k f
   have hωc := isCoherent_of_isFiniteLocallyFreeOfRank k f (dualizingSheafOverField f) 1
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (dualizingSheafOverField f) :=
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      (dualizingSheafOverField f) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
       (isInvertible_of_isFiniteLocallyFreeOfRank_one X _)
   have := forall_finiteDimensional_cohomologyOverField_of_isProper k f _ hωc 1
   have := forall_finiteDimensional_cohomologyOverField_of_isProper k f _ hc 0
   let e : (Scheme.Modules.tensorLeft (dualizingSheafOverField f)).obj (structureSheafModule X) ≅
       dualizingSheafOverField f :=
-    (Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight X.presheaf X.ringCatSheaf.2
+    (Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight X.presheaf X.ringCatSheaf.property
       _).app _ ≪≫ Stacks.SheafOfModules.TensorPower.tensorPowerOneIso X.presheaf
-        X.ringCatSheaf.2 _
+        X.ringCatSheaf.property _
   let E : (dualizingSheafOverField f ⟶ dualizingSheafOverField f) ≃ₗ[k]
       (structureSheafModule X ⟶ structureSheafModule X) :=
     ((tensorLeftHomLinearEquiv k f (dualizingSheafOverField f) (structureSheafModule X)

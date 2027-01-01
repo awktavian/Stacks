@@ -236,8 +236,8 @@ the site is the unit law of 03LU, transported along `representedSpaceMap_id`, fo
 associated module of the inverse of the Zariski unit law. -/
 theorem representedAssociatedModulePullbackIso_id_of_unitLaws
     (hm : ∀ Z : Modules.{u, u} B S hS
-        (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).1
-        (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).2,
+        (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).obj
+        (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).property,
       (modulePullbackCompIso B S hS (representedSpaceMap B S hS (𝟙 T))
             (representedSpaceMap B S hS (𝟙 T))).hom.app Z =
         (eqToIso (congrArg (modulePullback B S hS) (representedSpaceMap_id B S hS T)) ≪≫
@@ -305,8 +305,8 @@ also why the leading `CategoryTheory.Category.comp_id` closes against the reflex
 of the instantiated statement. -/
 theorem modulePullbackCompIso_hom_app_representedSpaceMap_id
     (Z : Modules.{u, u} B S hS
-      (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).1
-      (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).2) :
+      (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).obj
+      (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).property) :
     (modulePullbackCompIso B S hS (representedSpaceMap B S hS (𝟙 T))
           (representedSpaceMap B S hS (𝟙 T))).hom.app Z =
       (eqToIso (congrArg (modulePullback B S hS) (representedSpaceMap_id B S hS T)) ≪≫

@@ -32,6 +32,10 @@ points of `X` rather than through the base changes of a situation of Stacks 083F
 * [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -44,25 +48,25 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
-variable {X : AlgebraicSpaces B S hS} {𝓖 𝓕 : Modules.{u, u} B S hS X.1 X.2} (u : 𝓖 ⟶ 𝓕)
+variable {X : AlgebraicSpaces B S hS} {𝓖 𝓕 : Modules.{u, u} B S hS X.obj X.property} (u : 𝓖 ⟶ 𝓕)
 
 /-- The cokernel of `u`, as an `𝒪_X`-module. Naming it fixes the module universe before the
 cokernel is formed. -/
-abbrev surjectivityCokernel : Modules.{u, u} B S hS X.1 X.2 := cokernel u
+abbrev surjectivityCokernel : Modules.{u, u} B S hS X.obj X.property := cokernel u
 
 /-- The open subspace of `X` on which the map `u` is surjective: the subspace cut out by the
 complement of the support of the cokernel of `u`. -/
-def surjectivityLocus : Subfunctor X.1 :=
-  openSubspaceOfPoints B S hS X.1
-    (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (surjectivityCokernel u)))ᶜ
+def surjectivityLocus : Subfunctor X.obj :=
+  openSubspaceOfPoints B S hS X.obj
+    (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (surjectivityCokernel u)))ᶜ
 
 /-- The surjectivity locus of a map of quasi-coherent modules with target of finite type is an
 open subspace. -/
 theorem isOpenSubspace_surjectivityLocus (h𝓕 : SheafOfModules.IsFiniteTypeOnSite 𝓕) :
     IsOpenSubspace B S hS (surjectivityLocus u) := by
-  have := isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.1 X.2 u h𝓕
-  exact isOpenSubspace_openSubspaceOfPoints B S hS X.2 _
-    (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2
+  have := isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.obj X.property u h𝓕
+  exact isOpenSubspace_openSubspaceOfPoints B S hS X.property _
+    (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property
       (surjectivityCokernel u)).isOpen_compl
 
 /-- **A scheme over `X` factors through the surjectivity locus exactly when the pullback of the map
@@ -76,22 +80,22 @@ module is zero exactly when its support is empty, and `t^*Coker u = Coker(t^*u)`
 is a left adjoint. -/
 theorem exists_factor_surjectivityLocus_iff [𝓖.IsQuasicoherentOnSite]
     [𝓕.IsQuasicoherentOnSite] (h𝓕 : SheafOfModules.IsFiniteTypeOnSite 𝓕)
-    {A : BigFppfOver B S hS} (t : yoneda.obj A ⟶ X.1) :
+    {A : BigFppfOver B S hS} (t : yoneda.obj A ⟶ X.obj) :
     (∃ k : yoneda.obj A ⟶ (surjectivityLocus u).toFunctor, k ≫ (surjectivityLocus u).ι = t) ↔
       Epi ((modulePullback B S hS (ObjectProperty.homMk t :
         (⟨yoneda.obj A, isAlgebraicSpace_yoneda B S hS A⟩ : AlgebraicSpaces B S hS) ⟶ X)).map
           u) := by
   set g : (⟨yoneda.obj A, isAlgebraicSpace_yoneda B S hS A⟩ : AlgebraicSpaces B S hS) ⟶ X :=
     ObjectProperty.homMk t with hg
-  have hft := isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.1 X.2 u h𝓕
+  have hft := isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.obj X.property u h𝓕
   have hqc : (surjectivityCokernel u).IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_cokernel_unconditional B S hS X.1 X.2 u
+    isQuasicoherentOnSite_cokernel_unconditional B S hS X.obj X.property u
   have hset : ∀ {α β : Type _} (f : α → β) (s : Set β), Set.range f ⊆ sᶜ ↔ f ⁻¹' s = ∅ :=
     fun f s => by rw [Set.range_subset_iff, Set.eq_empty_iff_forall_notMem]; rfl
   rw [surjectivityLocus, exists_factor_openSubspaceOfPoints_iff, hset]
   have hsupp := supportOfSheaf_modulePullback_eq B S hS g (surjectivityCokernel u) hqc hft
   have hpts : pointsMap B S hS (yoneda.obj A) t = pointsMap B S hS
-      (⟨yoneda.obj A, isAlgebraicSpace_yoneda B S hS A⟩ : AlgebraicSpaces B S hS).1 g.hom := rfl
+      (⟨yoneda.obj A, isAlgebraicSpace_yoneda B S hS A⟩ : AlgebraicSpaces B S hS).obj g.hom := rfl
   rw [hpts, ← hsupp, supportOfSheaf_eq_empty_iff_isZero]
   have hadj := modulePullbackAdjunction B S hS g
   have := hadj.isLeftAdjoint

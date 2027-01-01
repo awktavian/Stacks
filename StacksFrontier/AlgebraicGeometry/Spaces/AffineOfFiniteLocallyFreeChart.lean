@@ -126,7 +126,7 @@ theorem exists_iso_yoneda_of_isPullback_of_isFiniteLocallyFree
   have hwp : tf ≫ pf = sf ≫ pf := by
     apply Sheaf.hom_ext
     ext V g
-    show p.app V ((yoneda.map t).app V g) = p.app V ((yoneda.map s).app V g)
+    change p.app V ((yoneda.map t).app V g) = p.app V ((yoneda.map s).app V g)
     obtain ⟨V⟩ := V
     rw [show ((yoneda.map t).app (op V) g) = g ≫ t from rfl,
       show ((yoneda.map s).app (op V) g) = g ≫ s from rfl]
@@ -141,7 +141,7 @@ theorem exists_iso_yoneda_of_isPullback_of_isFiniteLocallyFree
       ((Over.post B.inclusion).op.whiskerLeft (yoneda.map π)) :=
     isLocallySurjective_pointsMap_of_flat_locallyOfFinitePresentation_surjective B S hS π
   have hlocsurj : Presheaf.IsLocallySurjective J pf.hom := by
-    show Presheaf.IsLocallySurjective J p
+    change Presheaf.IsLocallySurjective J p
     rw [hp]
     infer_instance
   obtain ⟨hcolimM⟩ := Sheaf.nonempty_isColimitCoforkOfKernelPair tf sf pf hwp hker hlocsurj
@@ -200,7 +200,7 @@ theorem isAffineSpace_of_isFiniteLocallyFree_affineChart
   obtain ⟨A, _, g, π, hsize, hflf, hsurjπ, hpb⟩ :=
     exists_quotient_of_isFiniteLocallyFree_relation S
       ((Over.post B.inclusion).map t) ((Over.post B.inclusion).map s)
-  have hAcontains : B.Contains (Spec (CommRingCat.of A)) := lt_of_le_of_lt hsize U.left.2
+  have hAcontains : B.Contains (Spec (CommRingCat.of A)) := lt_of_le_of_lt hsize U.left.property
   have _ := hflf
   obtain ⟨m, e, -, -⟩ :=
     exists_iso_yoneda_of_isPullback_of_isFiniteLocallyFree B S hS hF q t s hR hqsurj hqflf

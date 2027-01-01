@@ -8,8 +8,9 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.TorsionComp
 /-!
 # Stacks 0GKY, 0GKZ and 0GL0, and the constructibility of `Rf_!`
 
-The results of `StacksFrontier.AlgebraicGeometry.EtaleCohomology.DerivedLowerShriek.FullConstructible`
-with their two hypotheses discharged: Stacks 0GKV over a Noetherian base
+The results of
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.DerivedLowerShriek.FullConstructible` with their
+two hypotheses discharged: Stacks 0GKV over a Noetherian base
 (`Stacks.EtaleCohomology.isConstructibleEtaleModule_rightDerivedConstantUnit_of_isNoetherian`) and
 Stacks 09YU, essential surjectivity
 (`AlgebraicGeometry.smallEtaleStagesEssSurj_isConstructibleModuleSheaf_of_ringEquiv`, along
@@ -22,8 +23,8 @@ The statements are made in the standard model of the derived category
 ## Main results
 
 * `Stacks.EtaleCohomology.lowerShriekConstructibilityInput`.
-* `Stacks.EtaleCohomology.isConstructibleEtaleModule_homology_derivedLowerShriek_of_isConstructible`:
-  Stacks 0GL0.
+* `Stacks.EtaleCohomology.isConstructibleEtaleModule_homology_derivedLowerShriek_of_isConstructible`
+  : Stacks 0GL0.
 * `Stacks.EtaleCohomology.isConstructibleEtaleModule_homology_derivedLowerShriek_affineLine`:
   Stacks 0GKZ.
 * `Stacks.EtaleCohomology.isConstructibleEtaleModule_homology_derivedLowerShriek_openAffineLine`:
@@ -47,16 +48,6 @@ attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 
 attribute [-instance] hasSheafifyEtale
 
-attribute [-instance] Stacks.Models.RegularModelSituation.commRingR
-  Stacks.Models.RegularModelSituation.isDomainR
-  Stacks.Models.RegularModelSituation.isDiscreteValuationRingR
-  Stacks.Models.RegularModelSituation.fieldK Stacks.Models.RegularModelSituation.algebraRK
-  Stacks.Models.RegularModelSituation.isFractionRingRK Stacks.Models.RegularModelSituation.fieldk
-  Stacks.Models.RegularModelSituation.algebraRk Stacks.Models.RegularModelSituation.isCurve
-  Stacks.Models.RegularModelSituation.smooth Stacks.Models.RegularModelSituation.flat
-  Stacks.Models.RegularModelSituation.locallyOfFiniteType
-  Stacks.Models.RegularModelSituation.quasiCompact
-
 /-- Stacks 0GKV over a Noetherian base
 (`Stacks.EtaleCohomology.isConstructibleEtaleModule_rightDerivedConstantUnit_of_isNoetherian`), in
 the form of the hypothesis `h0GKV` of the constructibility results. -/
@@ -70,7 +61,7 @@ local macro "h0GKV%" : term =>
 `ULift Λ ≃ Λ`), in the form of the hypothesis `h09YU` of the constructibility results. -/
 local macro "h09YU%" : term =>
   `(fun Λ _ _ _ _ _ _ Dg c hX hc haff hqc hqs => by
-    haveI := Stacks.ULiftTransport.isNoetherianRing_ulift (R := Λ)
+    have := Stacks.ULiftTransport.isNoetherianRing_ulift (R := Λ)
     exact smallEtaleStagesEssSurj_isConstructibleModuleSheaf_of_ringEquiv _ Λ ULift.ringEquiv Dg c
       hX hc haff hqc hqs)
 
@@ -109,7 +100,8 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_isConstructibl
             K))) ∧
     ((∃ m : ℕ, 0 < m ∧ (m : Λ) = 0) →
       ∀ K : DerivedCategory (EtaleModules.{u, 0} Λ X.obj),
-        (∀ q : ℤ, IsBigSiteConstructibleEtaleModule B X Λ ((DerivedCategory.homologyFunctor _ q).obj K)) →
+        (∀ q : ℤ, IsBigSiteConstructibleEtaleModule B X Λ
+          ((DerivedCategory.homologyFunctor _ q).obj K)) →
         ∀ n : ℤ, IsBigSiteConstructibleEtaleModule B Y Λ ((DerivedCategory.homologyFunctor _ n).obj
           ((derivedLowerShriekUnbounded.{u, 0} f j Λ).obj K))) :=
   ⟨fun K hK n => isConstructibleEtaleModule_homology_derivedLowerShriek_plus_of_stages B
@@ -122,8 +114,9 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_isConstructibl
 `f = ι ≫ (𝔸¹_Y ⟶ Y)` the structure morphism, `j` a compactification of `f`, and `F` a
 constructible sheaf of `Λ`-modules on `X = 𝔸¹_Y` which is torsion. Then every cohomology sheaf of
 `Rf_! F` is constructible. -/
-@[stacks 0GKZ "A¹_Y given as X with an isomorphism ι : X ≅ A¹_Y; Rf_! through any \
-compactification j of f"]
+@[stacks 0GKZ "Y affine, Λ Noetherian, F constructible and torsion, with no condition on the \
+torsion order or the residue characteristics of Y; A¹_Y given as X with an isomorphism \
+ι : X ≅ A¹_Y; Rf_! through any compactification j of f"]
 theorem isConstructibleEtaleModule_homology_derivedLowerShriek_affineLine
     (Y : B.Scheme) [IsAffine Y.obj] (X : B.Scheme)
     (ι : X.obj ⟶ AffineSpace (ULift.{u} (Fin 1)) Y.obj) [IsIso ι]

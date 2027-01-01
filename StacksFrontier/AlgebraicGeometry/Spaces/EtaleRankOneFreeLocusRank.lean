@@ -88,31 +88,32 @@ family (`AlgebraicGeometry.RingedSite.isFiniteLocallyFreeOfRank_iff_exists_cover
 member the rank is read back on the neighbourhood by the slice comparison of Stacks 04M0 along
 an étale morphism. -/
 theorem isFiniteLocallyFreeOfRank_one_of_forall_mem_etaleRankOneFreeLocus
-    {Z : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS Z.1 Z.2)
-    (h : ∀ x : points B S hS Z.1, x ∈ etaleRankOneFreeLocus B S hS F) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2) F 1 := by
+    {Z : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS Z.obj Z.property)
+    (h : ∀ x : points B S hS Z.obj, x ∈ etaleRankOneFreeLocus B S hS F) :
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property) F 1 := by
   classical
   choose V a hae hrange he using h
-  have hcov : IsEtaleCovering B S hS (fun x => (V x).1) (fun x => (a x).hom) :=
-    { target_isAlgebraicSpace := Z.2
-      source_isAlgebraicSpace := fun x => (V x).2
+  have hcov : IsEtaleCovering B S hS (fun x => (V x).obj) (fun x => (a x).hom) :=
+    { target_isAlgebraicSpace := Z.property
+      source_isAlgebraicSpace := fun x => (V x).property
       etale := hae
       jointly_surjective :=
         Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ⟨x, hrange x⟩ }
   refine (RingedSite.isFiniteLocallyFreeOfRank_iff_exists_cover
-    (smallEtaleRingedSite B S hS Z.1 Z.2) F 1).2
+    (smallEtaleRingedSite B S hS Z.obj Z.property) F 1).2
     ⟨_, memberChart B S hS V a hcov.etale, coversTop_of_isEtaleCovering B S hS V a hcov, ?_⟩
   rintro ⟨x, W⟩
   refine (isFiniteLocallyFreeOfRank_over_etaleModulePullback_iff B S hS (a x) (hae x) F W 1).1 ?_
   refine RingedSite.IsFiniteLocallyFreeOfRank.of_iso _ _
     ((SheafOfModules.overFunctor
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (V x).1 (V x).2).O) W).mapIso
+          (smallEtaleRingedSite B S hS (V x).obj (V x).property).O) W).mapIso
       (((modulePullbackIsoEtaleModulePullback B S hS (a x) (hae x)).app F).symm ≪≫
         (he x).some)).symm ?_
   exact RingedSite.IsFiniteLocallyFreeOfRank.over
-    (smallEtaleRingedSite B S hS (V x).1 (V x).2) _
-    (RingedSite.isFiniteLocallyFreeOfRank_unit (smallEtaleRingedSite B S hS (V x).1 (V x).2)) W
+    (smallEtaleRingedSite B S hS (V x).obj (V x).property) _
+    (RingedSite.isFiniteLocallyFreeOfRank_unit
+        (smallEtaleRingedSite B S hS (V x).obj (V x).property)) W
 
 end AlgebraicGeometry.Space
 

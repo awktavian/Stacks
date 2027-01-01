@@ -93,18 +93,18 @@ theorem exists_isOpenImmersion_cover_essSurj_proetaleModuleInverseImage {Z X : S
       (∀ z, ∃ a, z ∈ Set.range (j a)) ∧
       ∀ a, (proetaleModuleInverseImage.{u, v, w} (j a ≫ i) Λ).EssSurj := by
   let c := i.liftCoborder
-  let j (a : (i.coborderRange : Scheme).affineOpens) : (c ⁻¹ᵁ a.1 : Scheme) ⟶ Z := (c ⁻¹ᵁ a.1).ι
+  let j (a : (i.coborderRange : Scheme).affineOpens) : (c ⁻¹ᵁ a.val : Scheme) ⟶ Z := (c ⁻¹ᵁ a.val).ι
   refine ⟨_, _, j, fun a => inferInstance, fun z => ?_, fun a => ?_⟩
   · obtain ⟨V, hV, hzV, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
       (i.coborderRange : Scheme).isBasis_affineOpens
       (show c z ∈ (⊤ : (i.coborderRange : Scheme).Opens) from trivial)
     exact ⟨⟨V, hV⟩, by rwa [Scheme.Opens.range_ι]⟩
-  · have : IsAffine (a.1 : Scheme) := a.2
-    let t := c ∣_ a.1
-    let o := a.1.ι ≫ i.coborderRange.ι
-    have : IsAffine (c ⁻¹ᵁ a.1 : Scheme) := isAffine_of_isAffineHom t
+  · have : IsAffine (a.val : Scheme) := a.property
+    let t := c ∣_ a.val
+    let o := a.val.ι ≫ i.coborderRange.ι
+    have : IsAffine (c ⁻¹ᵁ a.val : Scheme) := isAffine_of_isAffineHom t
     have hfac : j a ≫ i = t ≫ o := by
-      calc j a ≫ i = (c ⁻¹ᵁ a.1).ι ≫ c ≫ i.coborderRange.ι := by
+      calc j a ≫ i = (c ⁻¹ᵁ a.val).ι ≫ c ≫ i.coborderRange.ι := by
             rw [Scheme.Hom.liftCoborder_ι i]
         _ = t ≫ o := by rw [← Category.assoc, ← morphismRestrict_ι, Category.assoc]
     rw [hfac]

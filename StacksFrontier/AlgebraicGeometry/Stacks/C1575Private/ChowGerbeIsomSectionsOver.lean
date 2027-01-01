@@ -44,27 +44,27 @@ variable {T Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (q : T ⟶ Z)
 /-- The pullback `q^*F` of a presheaf on `El Z` to `El T` along the functor of `q : T ⟶ Z`: its
 value at `(V, t)` is `F(V, q t)`. -/
 abbrev elementsPullback : ((presheafOfCategories (T ⋙ typeToCat)).obj)ᵒᵖ ⥤ Type u :=
-  (associatedMap B S hS q).1.hom.toFunctor.op ⋙ F
+  (associatedMap B S hS q).val.hom.toFunctor.op ⋙ F
 
 /-- **The lift of `q` along `Σ_Z F ⟶ Z` of a global section of `q^*F`**: it sends `t ∈ T(V)` to
 the pair `(q t, s(V, t))`. -/
 def sectionOverOf (t : ElementsGlobalSection T (elementsPullback q F)) :
     T ⟶ elementsTotalPresheaf Z F where
-  app V := ↾fun z => ⟨q.app V z, t.1 (elementsPoint T (V := V.unop) z)⟩
+  app V := ↾fun z => ⟨q.app V z, t.val (elementsPoint T (V := V.unop) z)⟩
   naturality V W f := by
     ext z
-    change (⟨q.app W (T.map f z), t.1 (elementsPoint T (T.map f z))⟩ :
+    change (⟨q.app W (T.map f z), t.val (elementsPoint T (T.map f z))⟩ :
         Σ y : Z.obj W, F.obj (op (elementsPoint Z y))) =
       ⟨Z.map f (q.app V z), F.map (elementsRestrict Z f (q.app V z)).op
-        (t.1 (elementsPoint T (V := V.unop) z))⟩
-    rw [← t.2 (elementsRestrict T f z)]
+        (t.val (elementsPoint T (V := V.unop) z))⟩
+    rw [← t.property (elementsRestrict T f z)]
     exact totalMk_eq Z F _ _ _ rfl
 
 /-- The lift `sectionOverOf q F t` sends `z ∈ T(V)` to the pair `(q z, t(V, z))`. -/
 @[simp]
 lemma sectionOverOf_app (t : ElementsGlobalSection T (elementsPullback q F))
     (V : (BigFppfOver B S hS)ᵒᵖ) (z : T.obj V) :
-    (sectionOverOf q F t).app V z = ⟨q.app V z, t.1 (elementsPoint T (V := V.unop) z)⟩ :=
+    (sectionOverOf q F t).app V z = ⟨q.app V z, t.val (elementsPoint T (V := V.unop) z)⟩ :=
   rfl
 
 /-- The morphism `sectionOverOf q F t` is a lift of `q` along `Σ_Z F ⟶ Z`. -/
@@ -104,7 +104,7 @@ lemma valueOver_map {σ : T ⟶ elementsTotalPresheaf Z F} (hσ : σ ≫ element
       ⟨Z.map m.base.op (q.app (op Q.base) Q.fiber.as),
         F.map (elementsRestrict Z m.base.op (q.app (op Q.base) Q.fiber.as)).op
           (valueOver hσ Q.fiber.as)⟩ :=
-    totalMk_eq Z F (valueOver hσ Q.fiber.as) ((associatedMap B S hS q).1.hom.map m)
+    totalMk_eq Z F (valueOver hσ Q.fiber.as) ((associatedMap B S hS q).val.hom.map m)
       (elementsRestrict Z m.base.op _) rfl
   have h2 : σ.app (op P.base) (T.map m.base.op Q.fiber.as) =
       (elementsTotalPresheaf Z F).map m.base.op (σ.app (op Q.base) Q.fiber.as) :=
@@ -128,12 +128,12 @@ variable (q F)
 def sectionOverEquiv :
     {σ : T ⟶ elementsTotalPresheaf Z F // σ ≫ elementsTotalProj Z F = q} ≃
       ElementsGlobalSection T (elementsPullback q F) where
-  toFun σ := globalSectionOfLift σ.2
+  toFun σ := globalSectionOfLift σ.property
   invFun t := ⟨sectionOverOf q F t, sectionOverOf_comp_elementsTotalProj q F t⟩
   left_inv σ := by
     refine Subtype.ext (NatTrans.ext (funext fun V => ?_))
     ext z
-    exact (app_eq_of_comp_eq σ.2 (V := V.unop) z).symm
+    exact (app_eq_of_comp_eq σ.property (V := V.unop) z).symm
   right_inv t := by
     refine Subtype.ext (funext fun P => ?_)
     have h := app_eq_of_comp_eq (sectionOverOf_comp_elementsTotalProj q F t)
@@ -146,13 +146,13 @@ def sectionOverEquiv :
 lemma sectionOverEquiv_apply_coe
     (σ : {σ : T ⟶ elementsTotalPresheaf Z F // σ ≫ elementsTotalProj Z F = q})
     (P : (presheafOfCategories (T ⋙ typeToCat)).obj) :
-    (sectionOverEquiv q F σ).1 P = valueOver σ.2 P.fiber.as :=
+    (sectionOverEquiv q F σ).val P = valueOver σ.property P.fiber.as :=
   rfl
 
 /-- The lift of `q` attached to a global section `t` of `q^*F` is `sectionOverOf q F t`. -/
 @[simp]
 lemma sectionOverEquiv_symm_apply_coe (t : ElementsGlobalSection T (elementsPullback q F)) :
-    ((sectionOverEquiv q F).symm t).1 = sectionOverOf q F t :=
+    ((sectionOverEquiv q F).symm t).val = sectionOverOf q F t :=
   rfl
 
 /-! ### Lifts of `q` along the sheaf of isomorphisms -/
@@ -170,7 +170,7 @@ variable {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS}
 /-- The point `T ⟶ Z ⟶ 𝒳 ×_𝒴 𝒳` of the twisted point `(x₁, x₂, α)` restricted along `q`. -/
 noncomputable abbrev twistedPointOver (hZ : IsAlgebraicSpace B S hS Z) (f : 𝒳 ⟶ 𝒴)
     (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳) (α : x₁ ≫ f ⟶ x₂ ≫ f) :=
-  (associatedMap B S hS q).1.hom.toFunctor ⋙
+  (associatedMap B S hS q).val.hom.toFunctor ⋙
     (relativeIsomorphismTwistedPoint B S hS Z hZ f x₁ x₂ α).toFunctor
 
 /-- The composite of `twistedPointOver q hZ f x₁ x₂ α` with the projection of the relative
@@ -181,9 +181,9 @@ lemma twistedPointOver_comp (hZ : IsAlgebraicSpace B S hS Z) (f : 𝒳 ⟶ 𝒴)
         RelProdP 𝒳.val.val.p 𝒴.val.val.p f.hom.hom.toFunctor =
       (fibredCategory B S hS T).val.p :=
   (Functor.assoc _ _ _).trans
-    ((congrArg ((associatedMap B S hS q).1.hom.toFunctor ⋙ ·)
+    ((congrArg ((associatedMap B S hS q).val.hom.toFunctor ⋙ ·)
       (relativeIsomorphismTwistedPoint B S hS Z hZ f x₁ x₂ α).w).trans
-      (associatedMap B S hS q).1.hom.w)
+      (associatedMap B S hS q).val.hom.w)
 
 /-- **Lifts of `q : T ⟶ Z` along `Isom^α_{𝒳/𝒴}(x₁, x₂) ⟶ Z` are natural families of vertical
 morphisms `x₁(q t) ⟶ x₂(q t)` over the components of `α`**, indexed by the points `t` of `T`.
@@ -209,9 +209,9 @@ noncomputable def twoMorphismOfRelVertFamily (hT : IsAlgebraicSpace B S hS T)
     algebraicSpaceStackMap.{u, w} B S hS hT hZ q ≫ x₁ ⟶
       algebraicSpaceStackMap.{u, w} B S hS hT hZ q ≫ x₂ :=
   Bicategory.InducedBicategory.mkHom₂ (Bicategory.InducedBicategory.mkHom₂
-    { app := fun a => ψ.1 a
-      naturality := fun _ _ h => (ψ.2.2.2 h).symm
-      isHomLift' := ψ.2.1 })
+    { app := fun a => ψ.val a
+      naturality := fun _ _ h => (ψ.property.2.2 h).symm
+      isHomLift' := ψ.property.1 })
 
 /-- The component of `twoMorphismOfRelVertFamily q hT hZ f x₁ x₂ α ψ` at `a` is `ψ a`. -/
 @[simp]
@@ -221,7 +221,7 @@ lemma twoMorphismOfRelVertFamily_app (hT : IsAlgebraicSpace B S hS T)
     (α : x₁ ≫ f ⟶ x₂ ≫ f)
     (ψ : RelVertFamily (fibredCategory B S hS T).val.p (twistedPointOver q hZ f x₁ x₂ α))
     (a : (fibredCategory B S hS T).val.obj) :
-    (twoMorphismOfRelVertFamily q hT hZ f x₁ x₂ α ψ).hom.hom.toNatTrans.app a = ψ.1 a :=
+    (twoMorphismOfRelVertFamily q hT hZ f x₁ x₂ α ψ).hom.hom.toNatTrans.app a = ψ.val a :=
   rfl
 
 /-- **The natural family of vertical morphisms of a 2-morphism over `α`.** A 2-morphism

@@ -321,7 +321,7 @@ public theorem range_openSubObj_hom_subset (T : BigFppfOver B S hS) {V : T.left.
     {U : S.Opens} (hVU : V ≤ T.hom.hom ⁻¹ᵁ U) :
     Set.range ⇑(openSubObj B S hS T V).hom.hom ⊆ (U : Set S) := by
   rintro z ⟨w, rfl⟩
-  exact hVU w.2
+  exact hVU w.property
 
 /-- **The source of the transpose.**  The pullback presheaf of the big site, read as a presheaf of
 modules on the small Zariski site of the underlying scheme of `T` along

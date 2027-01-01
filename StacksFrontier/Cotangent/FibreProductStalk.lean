@@ -161,8 +161,8 @@ public theorem nonempty_derivedBaseChangeObj_cotangentComplexDerived_iso_of_hens
     [IsLocalRing.IsHenselization (A ⊗[R] B) L C] [Algebra R C]
     [IsScalarTower R (A ⊗[R] B) C] (hQX : HasEtaleDiagonalTriangle.{u} (A ⊗[R] B))
     {α : fundamentalVertex₁.{u, u} R (A ⊗[R] B) C ⟶ fundamentalVertex₂.{u, u} R C}
-    {β : fundamentalVertex₂.{u, u} R C ⟶ fundamentalVertex₃.{u, u} (A ⊗[R] B) C}
-    {γ : fundamentalVertex₃.{u, u} (A ⊗[R] B) C ⟶
+    {β : fundamentalVertex₂.{u, u} R C ⟶ fundamentalVertex₃.{u} (A ⊗[R] B) C}
+    {γ : fundamentalVertex₃.{u} (A ⊗[R] B) C ⟶
       (fundamentalVertex₁.{u, u} R (A ⊗[R] B) C)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} C))) :
     Nonempty (derivedBaseChangeObj C

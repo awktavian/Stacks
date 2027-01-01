@@ -117,8 +117,8 @@ variable {Λ : Type u} [PartialOrder Λ] [IsDirectedOrder Λ]
 /-- The set of indices above a given one in a directed poset is directed. -/
 lemma isDirectedOrder_Ici (l₀ : Λ) : IsDirectedOrder ↥(Set.Ici l₀) :=
   ⟨fun a b => by
-    obtain ⟨m, ham, hbm⟩ := exists_ge_ge a.1 b.1
-    exact ⟨⟨m, le_trans a.2 ham⟩, ham, hbm⟩⟩
+    obtain ⟨m, ham, hbm⟩ := exists_ge_ge a.val b.val
+    exact ⟨⟨m, le_trans a.property ham⟩, ham, hbm⟩⟩
 
 /-- The inclusion of the indices above a given one into a directed poset. -/
 def iciIncl (l₀ : Λ) : ↥(Set.Ici l₀) ⥤ Λ :=
@@ -314,7 +314,7 @@ theorem exists_openPresentation (hP1 : HasAffineOpens P)
         = ((e l).some.inv ≫ overOpenι (D.obj l).obj (openAt W l.unop))
           ≫ (D ⋙ (lfpPart P).ι).map φ := by
     intro l m φ
-    show ((e l).some.inv ≫ _ ≫ (e m).some.hom) ≫ _ = _
+    change ((e l).some.inv ≫ _ ≫ (e m).some.hom) ≫ _ = _
     refine Eq.trans (Category.assoc _ _ _) ?_
     refine Eq.trans ?_ (Category.assoc _ _ _).symm
     refine congrArg (fun k => (e l).some.inv ≫ k) ?_

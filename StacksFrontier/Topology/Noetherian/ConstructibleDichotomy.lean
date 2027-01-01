@@ -231,7 +231,7 @@ closure of each point has constructible level sets. -/
 @[ega "0 9.2.3" "partial", ega "0 9.3.2" "sufficiency direction", sga "1 IV 6.1" "special case"]
 lemma isConstructible_of_constant_near_genericPoints {T : Type*} [TopologicalSpace T]
     [NoetherianSpace T] [QuasiSober T] {A : Type*} (g : T → A)
-    (h : ∀ y : T, ∃ V : Opens (closure ({y} : Set T)), Nonempty V ∧ ∃ a, ∀ z : V, g z.1.1 = a)
+    (h : ∀ y : T, ∃ V : Opens (closure ({y} : Set T)), Nonempty V ∧ ∃ a, ∀ z : V, g z.val.val = a)
     (a : A) : IsConstructible {y | g y = a} := by
   have H : IsConstructibleSet {y | g y = a} := by
     refine (constructible_iff_dichotomy_irreducible_closed _).2 fun Z hZ hcZ ↦ ?_
@@ -239,8 +239,8 @@ lemma isConstructible_of_constant_near_genericPoints {T : Type*} [TopologicalSpa
     have e := hZ.closure_genericPoint hcZ
     obtain ⟨U, hU, he⟩ := isOpen_induced_iff.mp V.isOpen
     obtain ⟨z⟩ := hV
-    have hzZ : z.1.1 ∈ Z := by simpa only [e] using z.1.2
-    have hzU : z.1.1 ∈ U := (Set.ext_iff.mp he z.1).mpr z.2
+    have hzZ : z.val.val ∈ Z := by simpa only [e] using z.val.property
+    have hzU : z.val.val ∈ U := (Set.ext_iff.mp he z.val).mpr z.property
     have hUb : ∀ x ∈ U ∩ Z, g x = b := fun x hx ↦
       hb ⟨⟨x, by simpa only [e] using hx.2⟩, (Set.ext_iff.mp he _).mp hx.1⟩
     by_cases hab : b = a

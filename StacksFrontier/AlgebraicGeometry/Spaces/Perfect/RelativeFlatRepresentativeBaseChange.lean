@@ -58,6 +58,10 @@ of the base.
 * [Stacks Project, Tag 08IS](https://stacks.math.columbia.edu/tag/08IS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -176,7 +180,7 @@ theorem relativeRingIso_ring_structureMap (hi : IsEtale B S hS i.hom)
     Stacks.Sheaves.ToposPullback.pullbackRingIsoMap
       (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage
       (inverseImageStructureSheaf B S hS f) e ≫
-        Stacks.Sheaves.ToposPullback.pullbackRingSheafMap (SmallEtale.topology B S hS X'.1)
+        Stacks.Sheaves.ToposPullback.pullbackRingSheafMap (SmallEtale.topology B S hS X'.obj)
           (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage
           (inverseImageStructureMap B S hS f) =
       inverseImageStructureMap B S hS f' ≫
@@ -187,18 +191,19 @@ theorem relativeRingIso_ring_structureMap (hi : IsEtale B S hS i.hom)
           (etaleInverseImageStructureSheafIso B S hS i hi).inv := by
     rw [← he, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have h' := congrArg
-    (fun φ => (sheafCompose (SmallEtale.topology B S hS X'.1)
+    (fun φ => (sheafCompose (SmallEtale.topology B S hS X'.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).map φ) h₂
   simp only [Functor.map_comp] at h'
-  have e₁ : Stacks.Sheaves.ToposPullback.pullbackRingSheafMap (SmallEtale.topology B S hS X'.1)
+  have e₁ : Stacks.Sheaves.ToposPullback.pullbackRingSheafMap (SmallEtale.topology B S hS X'.obj)
       (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage
       (inverseImageStructureMap B S hS f) =
-        (sheafCompose (SmallEtale.topology B S hS X'.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS X'.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
           ((smallEtaleInverseImageRing B S hS i).map (structureSharpInverseImage B S hS f)) :=
     (Stacks.Sheaves.ToposPullback.forgetCommRingSheaf_map_pullbackCommRingSheafMap
-      (SmallEtale.topology B S hS X'.1) (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage
+      (SmallEtale.topology B S hS X'.obj)
+          (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage
       (structureSharpInverseImage B S hS f)).symm
-  exact (congrArg (fun φ => (sheafCompose (SmallEtale.topology B S hS X'.1)
+  exact (congrArg (fun φ => (sheafCompose (SmallEtale.topology B S hS X'.obj)
     (forget₂ CommRingCat.{u} RingCat.{u})).map e.hom ≫ φ) e₁).trans h'
 
 variable (e : inverseImageStructureSheaf B S hS f' ≅
@@ -209,7 +214,7 @@ isomorphism `f'⁻¹𝒪_{Y'} ≅ i⁻¹f⁻¹𝒪_Y`. -/
 abbrev relativeRingIsoModules :
     RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f) ⥤
       RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f') :=
-  Stacks.Sheaves.ToposPullback.pullbackModuleFunctor (SmallEtale.topology B S hS X'.1)
+  Stacks.Sheaves.ToposPullback.pullbackModuleFunctor (SmallEtale.topology B S hS X'.obj)
       (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage
       (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageStructureSheaf B S hS f)) ⋙
     SheafOfModules.restrictScalars (Stacks.Sheaves.ToposPullback.pullbackRingIsoMap
@@ -225,20 +230,21 @@ def relativeRingIsoModulesIso (hi : IsEtale B S hS i.hom) (he : e.hom ≫
     scalarRestriction B S hS f ⋙ relativeRingIsoModules B S hS e ≅
       etaleModulePullback.{u, u} B S hS i hi ⋙ scalarRestriction B S hS f' :=
   let α : (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f).O :
-      Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) ⟶ structureRingSheaf B S hS X :=
+      Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) ⟶ structureRingSheaf B S hS X :=
     inverseImageStructureMap B S hS f
   let t := Stacks.Sheaves.ToposPullback.pullbackModuleFunctorRestrictScalarsIso
-    (SmallEtale.topology B S hS X'.1) (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage α
+    (SmallEtale.topology B S hS X'.obj) (smallEtaleRingedToposHom B S hS
+        i).toToposHom.inverseImage α
   let r₁ := SheafOfModules.restrictScalars.{u}
-    ((sheafCompose (SmallEtale.topology B S hS X'.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS X'.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         e.hom)
   let α' : (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f').O :
-      Sheaf (SmallEtale.topology B S hS X'.1) RingCat.{u}) ⟶ structureRingSheaf B S hS X' :=
+      Sheaf (SmallEtale.topology B S hS X'.obj) RingCat.{u}) ⟶ structureRingSheaf B S hS X' :=
     inverseImageStructureMap B S hS f'
   let q := Stacks.Sheaves.RingedPoint.sheafRestrictScalarsSquareIso
-    ((sheafCompose (SmallEtale.topology B S hS X'.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS X'.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         e.hom)
-    (Stacks.Sheaves.ToposPullback.pullbackRingSheafMap (SmallEtale.topology B S hS X'.1)
+    (Stacks.Sheaves.ToposPullback.pullbackRingSheafMap (SmallEtale.topology B S hS X'.obj)
       (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage α)
     α' (etaleStructureRingSheafIso B S hS i hi).inv
     (relativeRingIso_ring_structureMap B S hS hi e he)
@@ -256,7 +262,7 @@ theorem isFlat_relativeRingIsoModules
       ((SheafOfModules.restrictScalars (Stacks.Sheaves.ToposPullback.pullbackRingIsoMap
         (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage
         (inverseImageStructureSheaf B S hS f) e)).obj
-        ((Stacks.Sheaves.ToposPullback.pullbackModuleFunctor (SmallEtale.topology B S hS X'.1)
+        ((Stacks.Sheaves.ToposPullback.pullbackModuleFunctor (SmallEtale.topology B S hS X'.obj)
           (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage
           (Stacks.SheafOfModules.Tensor.ringSheaf
             (inverseImageStructureSheaf B S hS f))).obj G)) := by
@@ -281,7 +287,7 @@ theorem exists_flatRepresentative_of_relativeRingIso (hi : IsEtale B S hS i.hom)
     (he : e.hom ≫
       (smallEtaleInverseImageRing B S hS i).map (structureSharpInverseImage B S hS f) ≫
         (etaleInverseImageStructureSheafIso B S hS i hi).hom = structureSharpInverseImage B S hS f')
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (K : CochainComplex (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f)) ℤ)
     (hK : ∀ n : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat
       (O := (inverseImageRingedSite B S hS f).O) (K.X n))
@@ -293,7 +299,7 @@ theorem exists_flatRepresentative_of_relativeRingIso (hi : IsEtale B S hS i.hom)
       (∀ n : ℤ, n ∉ Set.Icc a b → IsZero (K'.X n)) ∧
       Nonempty (DerivedCategory.Q.obj K' ≅ (derivedScalarRestriction B S hS f').obj
         ((etaleModulePullback.{u, u} B S hS i hi).mapDerivedCategory.obj E)) := by
-  let P₁ := Stacks.Sheaves.ToposPullback.pullbackModuleFunctor (SmallEtale.topology B S hS X'.1)
+  let P₁ := Stacks.Sheaves.ToposPullback.pullbackModuleFunctor (SmallEtale.topology B S hS X'.obj)
       (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage
       (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageStructureSheaf B S hS f))
   let P₂ := SheafOfModules.restrictScalars (Stacks.Sheaves.ToposPullback.pullbackRingIsoMap
@@ -337,7 +343,7 @@ include sq hg in
 square with `g` étale, if `E` read in `D(f⁻¹𝒪_Y)` is represented by a complex of flat modules
 concentrated in `[a, b]`, then so is `E|_{X'}` read in `D(f'⁻¹𝒪_{Y'})`. -/
 theorem exists_flatRepresentative_etaleModulePullback (hi : IsEtale B S hS i.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (K : CochainComplex (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f)) ℤ)
     (hK : ∀ n : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat
       (O := (inverseImageRingedSite B S hS f).O) (K.X n))
@@ -357,7 +363,7 @@ theorem exists_flatRepresentative_etaleModulePullback (hi : IsEtale B S hS i.hom
 concentrated in `[a, b]`, then so is `E|_{X'}` read in `D((i ≫ f)⁻¹𝒪_Y)`. -/
 theorem exists_flatRepresentative_etaleModulePullback_comp {X Y X' : AlgebraicSpaces B S hS}
     (i : X' ⟶ X) (f : X ⟶ Y) (hi : IsEtale B S hS i.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (K : CochainComplex (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f)) ℤ)
     (hK : ∀ n : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat
       (O := (inverseImageRingedSite B S hS f).O) (K.X n))

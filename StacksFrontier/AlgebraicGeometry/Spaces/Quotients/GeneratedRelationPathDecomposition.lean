@@ -97,14 +97,9 @@ theorem isUniversalColimit_cofan_over {I : Type v} [Small.{u} I] [Countable I]
   refine IsUniversalColimit.of_mapCocone K ?_
   let e : Discrete.functor (fun i => K.obj (X i)) ≅ Discrete.functor X ⋙ K :=
     (Discrete.natIsoFunctor (F := Discrete.functor X ⋙ K)).symm
-  have hu : IsUniversalColimit ((Cocone.precompose e.inv).obj
-      (Sigma.cocone (Discrete.functor (fun i => K.obj (X i))))) :=
-    (IsVanKampenColimit.precompose_isIso e.inv
-      (SemiRepresentable.isVanKampenColimit_sheafCoproduct _
-        (fun i => K.obj (X i)))).isUniversal
-  exact hu.of_iso (Cocone.ext
-    (hu.isColimit.coconePointUniqueUpToIso (isColimitOfPreserves K hc)) fun i =>
-      hu.isColimit.comp_coconePointUniqueUpToIso_hom (isColimitOfPreserves K hc) i)
+  have hVK := SemiRepresentable.isVanKampenColimit_sheafCoproduct _
+    ((IsColimit.precomposeHomEquiv e _).symm (isColimitOfPreserves K hc))
+  exact ((IsVanKampenColimit.precompose_isIso_iff e.hom).mp hVK).isUniversal
 
 variable {R U : Over B} {j : PreRelation R U}
 
@@ -183,21 +178,21 @@ noncomputable def homPathEquivFinitePath (P : PathConstruction j) (T : Over B) (
             composable := fun i => p.composable i.succ }
         let tq := ih q
         have hcomp : p.link 0 ≫ (P.pathRelation 0).source =
-            tq.1 ≫ (P.pathRelation m).target := by
+            tq.val ≫ (P.pathRelation m).target := by
           calc
             p.link 0 ≫ (P.pathRelation 0).source =
                 p.link (0 : Fin (m + 1 + 1)) ≫ (P.pathRelation 0).source := rfl
             _ = p.link (Fin.succ 0) ≫ (P.pathRelation 0).target := p.composable 0
             _ = q.link 0 ≫ (P.pathRelation 0).target := rfl
-            _ = tq.1 ≫ (P.pathRelation m).target := tq.2.1.symm
-        let g := (P.successorIsPullback m).lift (p.link 0) tq.1 hcomp
+            _ = tq.val ≫ (P.pathRelation m).target := tq.property.1.symm
+        let g := (P.successorIsPullback m).lift (p.link 0) tq.val hcomp
         refine ⟨g, ?_, ?_⟩
         · rw [P.successorEndpoints]
           simp [g]
         · rw [P.successorEndpoints]
           have hlast : Fin.last (m + 1) = Fin.succ (Fin.last m) := Fin.ext rfl
           rw [hlast]
-          simp [g, q, tq.2.2])
+          simp [g, q, tq.property.2])
       m
   exact
     { toFun := fun f => ⟨pathLink P n f, by
@@ -221,7 +216,7 @@ noncomputable def homPathEquivFinitePath (P : PathConstruction j) (T : Over B) (
                       (P.pathRelation 0).target := pathLink_target P m _
               · simpa [pathLink] using ih (g ≫ P.remainingPath m) i
         exact hc n f⟩
-      invFun := fun p => (buildData n p).1
+      invFun := fun p => (buildData n p).val
       left_inv := by
         intro f
         induction n with

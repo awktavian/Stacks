@@ -118,16 +118,16 @@ theorem componentIdeal_le_iff_componentOfFlatBranch
     (q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}) :
     (RingHom.ker ((closedSubspaceBaseChangeChartProj B S hS hX Y hY W).stalkMap w').hom).map
         (algebraMap ((chartScheme W).presheaf.stalk
-          (closedSubspaceBaseChangeChartProj B S hS hX Y hY W w')) A) ≤ q.1.asIdeal ↔
+          (closedSubspaceBaseChangeChartProj B S hS hX Y hY W w')) A) ≤ q.val.asIdeal ↔
       ((componentOfFlatBranch B S hS hX hdec W
-          (closedSubspaceBaseChangeChartProj B S hS hX Y hY W w') A q).1 :
-        irreducibleComponents (points B S hS X)).1 = subspacePointSet B S hS X Y := by
+          (closedSubspaceBaseChangeChartProj B S hS hX Y hY W w') A q).val :
+        irreducibleComponents (points B S hS X)).val = subspacePointSet B S hS X Y := by
   have hp : (PrimeSpectrum.comap (algebraMap ((chartScheme W).presheaf.stalk
-      (closedSubspaceBaseChangeChartProj B S hS hX Y hY W w')) A) q.1).asIdeal ∈
+      (closedSubspaceBaseChangeChartProj B S hS hX Y hY W w')) A) q.val).asIdeal ∈
       minimalPrimes ((chartScheme W).presheaf.stalk
         (closedSubspaceBaseChangeChartProj B S hS hX Y hY W w')) :=
     StacksDraft.comap_mem_minimalPrimes_of_ringHom_flat _
-      (RingHom.flat_algebraMap_iff.2 inferInstance) q.2
+      (RingHom.flat_algebraMap_iff.2 inferInstance) q.property
   rw [Ideal.map_le_iff_le_comap, componentOfFlatBranch]
   exact ker_stalkMap_closedSubspaceBaseChangeChartProj_le_iff B S hS hX hdec Y hY hYcomp W w'
     ⟨_, hp⟩
@@ -152,9 +152,9 @@ theorem componentIdeal_le_iff_componentOfFlatBranch_of_proj_eq (u : chartScheme 
     (q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}) :
     (RingHom.ker (((chartScheme W).presheaf.stalkCongr (.of_eq hu.symm)).hom ≫
         (closedSubspaceBaseChangeChartProj B S hS hX Y hY W).stalkMap w').hom).map
-        (algebraMap ((chartScheme W).presheaf.stalk u) A) ≤ q.1.asIdeal ↔
-      ((componentOfFlatBranch B S hS hX hdec W u A q).1 :
-        irreducibleComponents (points B S hS X)).1 = subspacePointSet B S hS X Y := by
+        (algebraMap ((chartScheme W).presheaf.stalk u) A) ≤ q.val.asIdeal ↔
+      ((componentOfFlatBranch B S hS hX hdec W u A q).val :
+        irreducibleComponents (points B S hS X)).val = subspacePointSet B S hS X Y := by
   cases hu
   rw [show (((chartScheme W).presheaf.stalkCongr
       (Inseparable.of_eq (Eq.symm (rfl :
@@ -190,9 +190,9 @@ theorem exists_componentIdeal_le_iff_componentOfFlatBranch
     (hYcomp : subspacePointSet B S hS X Y ∈ irreducibleComponents (points B S hS X))
     (hu : chartSchemeToPoints B S hS X W u ∈ subspacePointSet B S hS X Y) :
     ∃ I : Ideal A, ∀ q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
-      I ≤ q.1.asIdeal ↔
-        ((componentOfFlatBranch B S hS hX hdec W u A q).1 :
-          irreducibleComponents (points B S hS X)).1 = subspacePointSet B S hS X Y := by
+      I ≤ q.val.asIdeal ↔
+        ((componentOfFlatBranch B S hS hX hdec W u A q).val :
+          irreducibleComponents (points B S hS X)).val = subspacePointSet B S hS X Y := by
   obtain ⟨w', hw'⟩ := exists_closedSubspaceBaseChangeChartProj_eq B S hS hX Y hY W u hu
   subst hw'
   exact ⟨_, componentIdeal_le_iff_componentOfFlatBranch B S hS hX hdec Y hY hYcomp W w' A⟩
@@ -217,9 +217,9 @@ theorem exists_componentIdealFamily_le_iff_componentOfFlatBranch {ι : Type*}
       irreducibleComponents (points B S hS X))
     (hu : ∀ i, chartSchemeToPoints B S hS X W u ∈ subspacePointSet B S hS X (Y i)) :
     ∃ I : ι → Ideal A, ∀ (i : ι) (q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}),
-      I i ≤ q.1.asIdeal ↔
-        ((componentOfFlatBranch B S hS hX hdec W u A q).1 :
-          irreducibleComponents (points B S hS X)).1 = subspacePointSet B S hS X (Y i) :=
+      I i ≤ q.val.asIdeal ↔
+        ((componentOfFlatBranch B S hS hX hdec W u A q).val :
+          irreducibleComponents (points B S hS X)).val = subspacePointSet B S hS X (Y i) :=
   by
   choose I hI using fun i => exists_componentIdeal_le_iff_componentOfFlatBranch B S hS hX hdec W u
     A (Y i) (hY i) (hYcomp i) (hu i)
@@ -250,22 +250,22 @@ theorem exists_componentIdealFamily_le_iff_eq :
       ∀ (i : {V : irreducibleComponents (points B S hS X) //
           chartSchemeToPoints B S hS X W u ∈ (V : Set (points B S hS X))})
         (q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}),
-        I i ≤ q.1.asIdeal ↔ componentOfFlatBranch B S hS hX hdec W u A q = i := by
+        I i ≤ q.val.asIdeal ↔ componentOfFlatBranch B S hS hX hdec W u A q = i := by
   obtain ⟨I, hI⟩ := exists_componentIdealFamily_le_iff_componentOfFlatBranch B S hS hX hdec W u A
     (fun i : {V : irreducibleComponents (points B S hS X) //
         chartSchemeToPoints B S hS X W u ∈ (V : Set (points B S hS X))} =>
-      (integralClosedSubspaceOfComponent B S hS hX hdec i.1).subspace)
-    (fun i => (integralClosedSubspaceOfComponent B S hS hX hdec i.1).isClosedSubspace)
+      (integralClosedSubspaceOfComponent B S hS hX hdec i.val).subspace)
+    (fun i => (integralClosedSubspaceOfComponent B S hS hX hdec i.val).isClosedSubspace)
     (fun i => by
       rw [subspacePointSet_integralClosedSubspaceOfComponent]
-      exact i.1.2)
+      exact i.val.property)
     (fun i => by
       rw [subspacePointSet_integralClosedSubspaceOfComponent]
-      exact i.2)
+      exact i.property)
   refine ⟨I, fun i q => (hI i q).trans ?_⟩
   rw [subspacePointSet_integralClosedSubspaceOfComponent]
-  exact ⟨fun h => Subtype.ext (Subtype.ext h), fun h => congrArg (fun V => (V.1 :
-    irreducibleComponents (points B S hS X)).1) h⟩
+  exact ⟨fun h => Subtype.ext (Subtype.ext h), fun h => congrArg (fun V => (V.val :
+    irreducibleComponents (points B S hS X)).val) h⟩
 
 end AtPoint
 

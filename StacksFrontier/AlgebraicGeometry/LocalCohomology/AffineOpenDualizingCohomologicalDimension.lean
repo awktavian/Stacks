@@ -66,30 +66,30 @@ be a quasi-coherent sheaf of ideals such that every point has an affine neighbou
 theorem exists_affineOpen_isDualizingComplex_cohomologicalDimension_le {X : Scheme.{u}}
     [IsLocallyNoetherian X] (hdual : HasDualizingComplexOnAffineCover X)
     (I : X.IdealSheafData) (d : ℤ)
-    (hcd : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
-      letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-      Stacks.LocalCohomology.cohomologicalDimension Γ(X, U.1) (I.ideal U)
+    (hcd : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
+      letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+      Stacks.LocalCohomology.cohomologicalDimension Γ(X, U.val) (I.ideal U)
         (Ideal.fg_of_isNoetherianRing _) ≤ d)
     (x : X) :
-    ∃ U : X.affineOpens, x ∈ U.1 ∧
-      letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-      (∃ ω : DerivedCategory (ModuleCat.{u} Γ(X, U.1)), Dualizing.IsDualizingComplex ω) ∧
-      Stacks.LocalCohomology.cohomologicalDimension Γ(X, U.1) (I.ideal U)
+    ∃ U : X.affineOpens, x ∈ U.val ∧
+      letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+      (∃ ω : DerivedCategory (ModuleCat.{u} Γ(X, U.val)), Dualizing.IsDualizingComplex ω) ∧
+      Stacks.LocalCohomology.cohomologicalDimension Γ(X, U.val) (I.ideal U)
         (Ideal.fg_of_isNoetherianRing _) ≤ d := by
   obtain ⟨V, hxV, hV⟩ := hdual x
   obtain ⟨W, hxW, hW⟩ := hcd x
-  obtain ⟨f, g, hfg, hxf⟩ := exists_basicOpen_le_affine_inter V.2 W.2 x ⟨hxV, hxW⟩
+  obtain ⟨f, g, hfg, hxf⟩ := exists_basicOpen_le_affine_inter V.property W.property x ⟨hxV, hxW⟩
   let U : X.affineOpens := X.affineBasicOpen f
   have hUW : U ≤ W := hfg.trans_le (X.basicOpen_le g)
-  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
-  have : IsNoetherianRing Γ(X, W.1) := IsLocallyNoetherian.component_noetherian W
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+  have : IsNoetherianRing Γ(X, W.val) := IsLocallyNoetherian.component_noetherian W
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   refine ⟨U, hxf, ?_, ?_⟩
   · obtain ⟨ω, hω⟩ := hV
-    have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.2.isLocalization_basicOpen f
+    have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.property.isLocalization_basicOpen f
     exact ⟨_, Dualizing.isDualizingComplex_localization (B := Γ(X, X.basicOpen f))
       (Submonoid.powers f) ω hω⟩
-  · let ρ := (X.presheaf.map (homOfLE (show U.1 ≤ W.1 from hUW)).op).hom
+  · let ρ := (X.presheaf.map (homOfLE (show U.val ≤ W.val from hUW)).op).hom
     have hmap : (I.ideal W).map ρ = I.ideal U := I.map_ideal hUW
     have hle := Stacks.LocalCohomology.cohomologicalDimension_map_le ρ (I.ideal W)
       (Ideal.fg_of_isNoetherianRing _)

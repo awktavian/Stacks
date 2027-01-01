@@ -89,10 +89,10 @@ abbrev overOpens (U : DiagramOpen X) (φ : Over U.index) : Opens (X.obj φ.left)
 
 /-- An arrow of the slice category carries the open `(X φ)⁻¹W` into the open `(X ψ)⁻¹W`. -/
 theorem overSpace_mapsTo {U : DiagramOpen X} {φ ψ : Over U.index} (h : φ ⟶ ψ)
-    (x : ↥(overOpens U φ)) : X.map h.left x.1 ∈ overOpens U ψ := by
-  show X.map ψ.hom (X.map h.left x.1) ∈ U.toOpens
+    (x : ↥(overOpens U φ)) : X.map h.left x.val ∈ overOpens U ψ := by
+  change X.map ψ.hom (X.map h.left x.val) ∈ U.toOpens
   rw [← Functor.map_comp_apply, Over.w h]
-  exact x.2
+  exact x.property
 
 /-- **The diagram of spaces over an object of the total site.** At an index `φ : m ⟶ n` of the
 slice category `A/n` it is the open subspace `(X φ)⁻¹W` of `X_m`, and an arrow of the slice acts
@@ -100,18 +100,18 @@ by restricting the corresponding map of the diagram. -/
 def overSpace (X : A ⥤ TopCat.{u}) (U : DiagramOpen X) : Over U.index ⥤ TopCat.{u} where
   obj φ := TopCat.of ↥(overOpens U φ)
   map h := TopCat.ofHom
-    ⟨fun x => ⟨X.map h.left x.1, overSpace_mapsTo h x⟩,
-      Continuous.subtype_mk ((X.map h.left).hom.continuous.comp continuous_subtype_val)
+    ⟨fun x => ⟨X.map h.left x.val, overSpace_mapsTo h x⟩,
+      Continuous.subtype_mk ((X.map h.left).hom.continuous.comp continuous_subtypeVal)
         (overSpace_mapsTo h)⟩
   map_id φ := TopCat.hom_ext (ContinuousMap.ext fun x =>
-    Subtype.ext (ConcreteCategory.congr_hom (X.map_id φ.left) x.1))
+    Subtype.ext (ConcreteCategory.congr_hom (X.map_id φ.left) x.val))
   map_comp h k := TopCat.hom_ext (ContinuousMap.ext fun x =>
-    Subtype.ext (Functor.map_comp_apply X h.left k.left x.1))
+    Subtype.ext (Functor.map_comp_apply X h.left k.left x.val))
 
 /-- The underlying point of `X_m` of a point of the space of the over-diagram at `φ`. -/
 abbrev overPt (U : DiagramOpen X) (φ : Over U.index) (x : (overSpace X U).obj φ) :
     X.obj φ.left :=
-  (x : ↥(overOpens U φ)).1
+  (x : ↥(overOpens U φ)).val
 
 /-- A point of `X_m` lying in `(X φ)⁻¹W`, as a point of the space of the over-diagram at `φ`. -/
 abbrev overMk (U : DiagramOpen X) (φ : Over U.index) (y : X.obj φ.left)
@@ -121,7 +121,7 @@ abbrev overMk (U : DiagramOpen X) (φ : Over U.index) (y : X.obj φ.left)
 /-- The underlying point of a point of the space of the over-diagram at `φ` lies in `(X φ)⁻¹W`. -/
 theorem overPt_mem (U : DiagramOpen X) (φ : Over U.index) (x : (overSpace X U).obj φ) :
     overPt U φ x ∈ overOpens U φ :=
-  (x : ↥(overOpens U φ)).2
+  (x : ↥(overOpens U φ)).property
 
 /-- Passing to the underlying point of `X_m` is injective. -/
 theorem overPt_injective (U : DiagramOpen X) (φ : Over U.index) :
@@ -142,13 +142,13 @@ variable {U : DiagramOpen X}
 /-- The open of `X_m` underlying an open of the space of the over-diagram at `φ`. -/
 def sliceImage (φ : Over U.index) (P : Opens ((overSpace X U).obj φ)) :
     Opens (X.obj φ.left) :=
-  ⟨overPt U φ '' P.1,
+  ⟨overPt U φ '' P.carrier,
     ((overOpens U φ).isOpenEmbedding'.isOpen_iff_image_isOpen).1 P.isOpen⟩
 
 /-- The open of the space of the over-diagram at `φ` cut out by an open of `X_m`. -/
 def slicePreimage (φ : Over U.index) (V : Opens (X.obj φ.left)) :
     Opens ((overSpace X U).obj φ) :=
-  ⟨overPt U φ ⁻¹' V.1, V.isOpen.preimage continuous_subtype_val⟩
+  ⟨overPt U φ ⁻¹' V.carrier, V.isOpen.preimage continuous_subtypeVal⟩
 
 /-- A point lies in `slicePreimage φ V` if and only if its underlying point lies in `V`. -/
 @[simp]
@@ -337,7 +337,7 @@ private theorem functorPushforward_mem_of_mem_over [IsoRigid A] {V : Over U} {S 
         ((sliceEquivalence X U).functor.obj V).index.hom :=
       (Category.id_comp _).trans (Category.id_comp _)
     refine { base := Over.homMk (𝟙 V.left.index) hw, le := fun z hz => ?_ }
-    show X.map (𝟙 V.left.index) (overPt U (Over.mk V.hom.base) z) ∈ V₀
+    change X.map (𝟙 V.left.index) (overPt U (Over.mk V.hom.base) z) ∈ V₀
     rw [ConcreteCategory.congr_hom (X.map_id V.left.index)]
     exact hz
   · exact Hom.ext _ _ (Over.OverMorphism.ext (Category.id_comp _).symm)

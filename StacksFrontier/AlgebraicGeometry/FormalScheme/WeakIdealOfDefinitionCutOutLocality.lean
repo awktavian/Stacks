@@ -79,11 +79,11 @@ theorem isWeakIdealOfDefinition_of_le_of_isCutOutOn
   let J := weakChartIdeal A hA χ (I.ideal V) hJ
   let z := weakChartPoint A hA χ J
   have hzV : Set.range z.toHom.base ⊆ (V : Set X) := range_weakChartPoint_subset A hA χ J
-  have hzI : ∀ t ∈ I.ideal V, (z.toHom.c.app (op V)).1 t = 0 := by
+  have hzI : ∀ t ∈ I.ideal V, (z.toHom.c.app (op V)).val t = 0 := by
     intro t ht
     obtain ⟨a, rfl⟩ := (weakChartSectionsRingEquiv A hA χ).surjective t
     exact (weakChartPoint_c_app_weakChartSections_eq_zero_iff A hA χ J a).2 ht
-  have key : ∀ s, s ∈ I.ideal W ↔ (z.toHom.c.app (op W)).1 s = 0 := by
+  have key : ∀ s, s ∈ I.ideal W ↔ (z.toHom.c.app (op W)).val s = 0 := by
     intro s
     refine ⟨fun hs => (hC V hV W hWV s).1 hs _ z hzV hzI, fun hs => (hC V hV W hWV s).2 ?_⟩
     intro T f hf hfI
@@ -100,15 +100,16 @@ theorem isWeakIdealOfDefinition_of_le_of_isCutOutOn
     (isCompact_preimage_spfOfQuotientOn A J
       ((Opens.map (weakChartEmbedding A hA χ).toHom.base).obj W) hQ)
   let g := schemeToLTRS.map P.ι ≫ z
-  have hgW : Set.range g.toHom.base ⊆ (W : Set X) := Set.range_subset_iff.2 fun y => y.2
+  have hgW : Set.range g.toHom.base ⊆ (W : Set X) := Set.range_subset_iff.2 fun y => y.property
   let B := hW.chart.ring.α
   let hB := hW.chart.admissible
   let ψ := hW.chart.iso
   obtain ⟨L, hL⟩ := exists_weakIdeal_kill_weakChartSections B hB ψ g hgW
   obtain ⟨b₀, hb₀, -⟩ := existsUnique_weakChartPoint_factor B hB ψ L g hgW hL
   let K : Ideal B := Ideal.comap (weakChartSectionsRingEquiv B hB ψ) (I.ideal W)
-  have hK (b : B) : b ∈ K ↔ (z.toHom.c.app (op W)).1 ((weakChartSections B hB ψ).1 b) = 0 := key _
-  have hLK : L.1 ≤ K := fun b hb => (hK b).2 (mem_ker_iff.1
+  have hK (b : B) : b ∈ K ↔ (z.toHom.c.app (op W)).val ((weakChartSections B hB ψ).val
+      b) = 0 := key _
+  have hLK : L.val ≤ K := fun b hb => (hK b).2 (mem_ker_iff.1
     (mem_ker_of_mem_ker_schemeToLTRS_map_ι_comp z P le_rfl (mem_ker_iff.2 (hL b hb))))
   have hsurj : Function.Surjective b₀ := by
     intro y
@@ -128,11 +129,11 @@ theorem isWeakIdealOfDefinition_of_le_of_isCutOutOn
       (mem_ker_iff.1 (ker_le_ker_comp (schemeToLTRS.map P.ι) z W (mem_ker_iff.2 ((hK b).1 hb))))
     rw [spfPointGammaHomOn_comp_spfwQuotientPoint] at h2
     have h3 : b₀.appTop ((Scheme.ΓSpecIso (spfQuotientOn B L)).inv
-        (Ideal.Quotient.mk L.1 b)) = 0 := h2
+        (Ideal.Quotient.mk L.val b)) = 0 := h2
     obtain ⟨n, hn⟩ := isNilpotent_of_surjective_of_appTop_eq_zero b₀ hsurj h3
     rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem] at hn
-    exact IsTopologicallyNilpotent.of_pow (L.2.2 _ hn)
-  have hKopen : IsOpen (K : Set B) := Submodule.isOpen_mono hLK L.2.1
+    exact IsTopologicallyNilpotent.of_pow (L.property.2 _ hn)
+  have hKopen : IsOpen (K : Set B) := Submodule.isOpen_mono hLK L.property.1
   have hsymm {s} (hs : s ∈ I.ideal W) : (weakChartSectionsRingEquiv B hB ψ).symm s ∈ K := by
     change (weakChartSectionsRingEquiv B hB ψ) _ ∈ I.ideal W
     rwa [RingEquiv.apply_symm_apply]
@@ -152,15 +153,15 @@ theorem isWeakIdealOfDefinition_of_le_of_isCutOutOn
 restriction to `W`: the preimages of `W` and `V` agree. -/
 theorem c_app_eq_zero_of_range_subset_of_le {Y : LTRS.{u}} (f : Y ⟶ X) {V W : Opens X}
     (hWV : W ≤ V) (hf : Set.range f.toHom.base ⊆ (W : Set X)) {t : (X.presheaf.obj (op V)).α}
-    (h : (f.toHom.c.app (op W)).1 ((X.presheaf.map (homOfLE hWV).op).1 t) = 0) :
-    (f.toHom.c.app (op V)).1 t = 0 := by
+    (h : (f.toHom.c.app (op W)).val ((X.presheaf.map (homOfLE hWV).op).val t) = 0) :
+    (f.toHom.c.app (op V)).val t = 0 := by
   have heq : (Opens.map f.toHom.base).obj W = (Opens.map f.toHom.base).obj V :=
     Opens.ext (Set.ext fun y => ⟨fun hy => hWV hy, fun _ => hf (Set.mem_range_self y)⟩)
-  have hnat := congrArg (fun φ => φ.1 t) (f.toHom.c.naturality (homOfLE hWV).op)
+  have hnat := congrArg (fun φ => φ.val t) (f.toHom.c.naturality (homOfLE hWV).op)
   have hiso := isIso_presheaf_map_of_opens_eq Y.presheaf heq.symm
     ((Opens.map f.toHom.base).op.map (homOfLE hWV).op)
   have hinj : Function.Injective (Y.presheaf.map
-      ((Opens.map f.toHom.base).op.map (homOfLE hWV).op)).1 :=
+      ((Opens.map f.toHom.base).op.map (homOfLE hWV).op)).val :=
     (TopCat.homeoOfIso ((forget₂ TopCommRingCat TopCat).mapIso (asIso _))).injective
   exact hinj ((hnat.symm.trans h).trans (map_zero _).symm)
 
@@ -199,27 +200,27 @@ theorem hasBasis_of_le_of_isCutOutOn (𝒮 : Set (IdealSheaf X))
     (by rwa [weakChartSectionsHomeomorph_apply, map_zero])
   obtain ⟨O, hO, hOt⟩ := (IsLinearTopology.hasBasis_ideal (R := B)).mem_iff.mp ht'
   let L₀ := weaklyPreAdmissibleSpfIndex B hB.1
-  have hNopen : IsOpen ((O ⊓ L₀.1 : Ideal B) : Set B) := by
+  have hNopen : IsOpen ((O ⊓ L₀.val : Ideal B) : Set B) := by
     rw [Submodule.coe_inf]
-    exact (O.toAddSubgroup.isOpen_of_mem_nhds hO).inter L₀.2.1
-  let N : WeakIdealsOfDefinition B := ⟨O ⊓ L₀.1, hNopen, fun x hx => L₀.2.2 x hx.2⟩
+    exact (O.toAddSubgroup.isOpen_of_mem_nhds hO).inter L₀.property.1
+  let N : WeakIdealsOfDefinition B := ⟨O ⊓ L₀.val, hNopen, fun x hx => L₀.property.2 x hx.2⟩
   let res := X.presheaf.map (homOfLE hWV).op
-  have hS : (fun t' => e.symm (res.1 t')) ⁻¹' (N.1 : Set B) ∈
+  have hS : (fun t' => e.symm (res.val t')) ⁻¹' (N.val : Set B) ∈
       nhds (0 : (X.presheaf.obj (op V)).α) := by
-    refine (h.symm.continuous.comp res.2).continuousAt.preimage_mem_nhds (hNopen.mem_nhds ?_)
-    change e.symm (res.1 0) ∈ N.1
+    refine (h.symm.continuous.comp res.property).continuousAt.preimage_mem_nhds (hNopen.mem_nhds ?_)
+    change e.symm (res.val 0) ∈ N.val
     rw [map_zero, map_zero]
     exact Submodule.zero_mem _
   obtain ⟨I, hI, hIS⟩ := hbasis.mem_iff.mp hS
   refine ⟨I, hI, fun s hs => ?_⟩
   let f := weakChartPoint B hB ψ N
   have hfW : Set.range f.toHom.base ⊆ (W : Set X) := range_weakChartPoint_subset B hB ψ N
-  have hsec : ∀ x : (X.presheaf.obj (op W)).α, (weakChartSections B hB ψ).1 (e.symm x) = x :=
+  have hsec : ∀ x : (X.presheaf.obj (op W)).α, (weakChartSections B hB ψ).val (e.symm x) = x :=
     e.apply_symm_apply
-  have hkill : ∀ t' ∈ I.ideal V, (f.toHom.c.app (op V)).1 t' = 0 := by
+  have hkill : ∀ t' ∈ I.ideal V, (f.toHom.c.app (op V)).val t' = 0 := by
     intro t' ht'
     refine c_app_eq_zero_of_range_subset_of_le f hWV hfW ?_
-    rw [← hsec (res.1 t')]
+    rw [← hsec (res.val t')]
     exact (weakChartPoint_c_app_weakChartSections_eq_zero_iff B hB ψ N _).2 (hIS ht')
   have hs0 := (hC I hI V hV W hWV s).1 hs _ f (hfW.trans hWV) hkill
   rw [← hsec s] at hs0

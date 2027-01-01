@@ -535,7 +535,7 @@ public theorem exists_stage_map_eq_member (hc : IsLimit c)
     (memberConeIsLimit B Dg c hX i W hc) (memberSystem_isAffineHom haff)
     (memberSystem_compactSpace haff hWc) (memberSystem_quasiSeparatedSpace haff hWq) P hloc hinj
     ⟨i, le_rfl⟩ hE _ _ hX'
-  refine ⟨j.1, j.2, fun J h hjJ => (key _).mpr ?_⟩
+  refine ⟨j.val, j.property, fun J h hjJ => (key _).mpr ?_⟩
   have hfst : memberSystemHom B Dg i W (show j ≤ ⟨J, h⟩ from hjJ) ≫
       memberSystemHom B Dg i W hj ≫ pullback.fst W.obj.hom (systemStageHom B Dg (le_refl i)) =
       pullback.fst W.obj.hom (systemStageHom B Dg h) := by
@@ -587,15 +587,19 @@ public theorem exists_stage_restrict_eq_member (hc : IsLimit c)
     hE ((smallEtaleTrivAlong B A φ (pullback.fst W.obj.hom (coneStageHom B Dg c hX i)) _ rfl).inv ≫
       x ≫ (smallEtaleTrivAlong B A ψ (pullback.fst W.obj.hom (coneStageHom B Dg c hX i)) _ rfl).hom)
     ⟨i, le_rfl⟩
-  refine ⟨j.1, j.2,
-    (smallEtaleTrivAlong B A φ (pullback.fst W.obj.hom (systemStageHom B Dg j.2)) _ rfl).hom ≫ b ≫
-      (smallEtaleTrivAlong B A ψ (pullback.fst W.obj.hom (systemStageHom B Dg j.2)) _ rfl).inv,
+  refine ⟨j.val, j.property,
+    (smallEtaleTrivAlong B A φ (pullback.fst W.obj.hom (systemStageHom B Dg j.property)) _
+        rfl).hom ≫ b ≫
+      (smallEtaleTrivAlong B A ψ (pullback.fst W.obj.hom (systemStageHom B Dg j.property)) _
+          rfl).inv,
     ?_⟩
   have h := smallEtaleTrivAlong_restrict B A φ ψ _ _ _ rfl rfl
     (memberConeHom B Dg c hX i W j) _ _ _ rfl rfl (memberConeHom_fst B Dg c hX i W j)
     (memberConeHom_fst B Dg c hX i W j) (memberConeHom_fst_assoc B Dg c hX i W j W.obj.hom)
-    ((smallEtaleTrivAlong B A φ (pullback.fst W.obj.hom (systemStageHom B Dg j.2)) _ rfl).hom ≫ b ≫
-      (smallEtaleTrivAlong B A ψ (pullback.fst W.obj.hom (systemStageHom B Dg j.2)) _ rfl).inv)
+    ((smallEtaleTrivAlong B A φ (pullback.fst W.obj.hom (systemStageHom B Dg j.property)) _
+        rfl).hom ≫ b ≫
+      (smallEtaleTrivAlong B A ψ (pullback.fst W.obj.hom (systemStageHom B Dg j.property)) _
+          rfl).inv)
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc] at h
   have hb' : smallEtaleConstantTransport B A (memberConeHom B Dg c hX i W j) b = _ := hb
   rw [hb'] at h
@@ -780,13 +784,13 @@ public theorem exists_stage_restrict_eq_overlap (hc : IsLimit c)
   -- read back at the stage `J₂`
   have hnJ : memberSystemHom B Dg i W₁₂ hJ₂ ≫
       pullback.fst W₁₂.obj.hom (systemStageHom B Dg hiJ₁) ≫ W₁₂.obj.hom =
-      pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.2) ≫ W₁₂.obj.hom :=
+      pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.property) ≫ W₁₂.obj.hom :=
     memberSystemHom_fst_assoc B Dg i W₁₂ hJ₂ W₁₂.obj.hom
   have hr := fun x => smallEtaleTrivAlong_restrict B A φ₁ ψ₂ _ _ _ eu₁ eu₂
     (memberSystemHom B Dg i W₁₂ hJ₂)
-    (pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.2) ≫ pr₁)
-    (pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.2) ≫ pr₂)
-    (pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.2) ≫ W₁₂.obj.hom)
+    (pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.property) ≫ pr₁)
+    (pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.property) ≫ pr₂)
+    (pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.property) ≫ W₁₂.obj.hom)
     (by rw [Category.assoc, h₁₂]) (by rw [Category.assoc, h₂₁])
     (memberSystemHom_fst_assoc B Dg i W₁₂ hJ₂ pr₁)
     (memberSystemHom_fst_assoc B Dg i W₁₂ hJ₂ pr₂) hnJ x
@@ -798,15 +802,15 @@ public theorem exists_stage_restrict_eq_overlap (hc : IsLimit c)
     rw [← cancel_epi (smallEtaleTrivAlong B A φ₁ _ _ (by rw [Category.assoc, h₁₂])).inv,
       ← cancel_mono (smallEtaleTrivAlong B A ψ₂ _ _ (by rw [Category.assoc, h₂₁])).hom]
     simpa only [Category.assoc] using h
-  refine ⟨J₂.1, hj₁J₁.trans hJ₂, hj₂J₁.trans hJ₂, fun J hJ T g₁ g₂ v hg₁ hg₂ sT e₁ e₂ => ?_⟩
+  refine ⟨J₂.val, hj₁J₁.trans hJ₂, hj₂J₁.trans hJ₂, fun J hJ T g₁ g₂ v hg₁ hg₂ sT e₁ e₂ => ?_⟩
   -- a scheme mapping to both maps to the overlap at the stage `J₂`
   have hcomm : (g₁ ≫ pullback.fst W₁.obj.hom (systemStageHom B Dg h₁)) ≫ W₁.obj.hom =
       (g₂ ≫ pullback.fst W₂.obj.hom (systemStageHom B Dg h₂)) ≫ W₂.obj.hom := by
     rw [Category.assoc, Category.assoc, pullback.condition, pullback.condition, reassoc_of% hg₁,
       reassoc_of% hg₂, systemStageHom_comp, systemStageHom_comp]
-  obtain ⟨m, hmf, hms⟩ : ∃ m : T ⟶ pullback W₁₂.obj.hom (systemStageHom B Dg J₂.2),
-      m ≫ pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.2) = hpb.lift _ _ hcomm ∧
-      m ≫ pullback.snd W₁₂.obj.hom (systemStageHom B Dg J₂.2) = v ≫ systemStageHom B Dg hJ :=
+  obtain ⟨m, hmf, hms⟩ : ∃ m : T ⟶ pullback W₁₂.obj.hom (systemStageHom B Dg J₂.property),
+      m ≫ pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.property) = hpb.lift _ _ hcomm ∧
+      m ≫ pullback.snd W₁₂.obj.hom (systemStageHom B Dg J₂.property) = v ≫ systemStageHom B Dg hJ :=
     ⟨pullback.lift _ _ (by rw [← h₁₂, hpb.lift_fst_assoc, Category.assoc, pullback.condition,
       reassoc_of% hg₁, Category.assoc, systemStageHom_comp, systemStageHom_comp]),
       pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
@@ -822,7 +826,7 @@ public theorem exists_stage_restrict_eq_overlap (hc : IsLimit c)
         hpb.lift_snd]
     · rw [Category.assoc, Category.assoc, hγ₂s, memberSystemHom_snd_assoc, reassoc_of% hms,
         systemStageHom_comp, systemStageHom_comp, hg₂]
-  have hs : m ≫ pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.2) ≫ W₁₂.obj.hom = sT := by
+  have hs : m ≫ pullback.fst W₁₂.obj.hom (systemStageHom B Dg J₂.property) ≫ W₁₂.obj.hom = sT := by
     rw [← e₁, ← hg₁', Category.assoc, Category.assoc, eγ₁, hnJ]
   have k₁ := (smallEtaleHomRestrict_restrict B A (f := γ₁) (e := eγ₁)
       (f' := memberSystemHom B Dg i W₁₂ hJ₂) (e' := hnJ)
@@ -1157,6 +1161,18 @@ public theorem smallEtaleStagesFull_of_isTrivialized (hc : IsLimit c)
 end General
 
 section Concrete
+
+/-- Weak sheafification of `Λ`-modules over the slices of a small étale site, at the coefficient
+universe of the site, with every universe fixed: instance search for it otherwise meets the
+unsolved constraint `u + 1 =?= max (u + 1) ?w` and overflows the stack while elaborating
+the public statements below. -/
+public theorem SmallEtale.hasWeakSheafify_over_moduleCat_site (B : BigEtaleSite.{u})
+    (Λ : Type (u + 1)) [CommRing Λ] (X : B.Scheme) (V : SmallEtale B X.obj X.property) :
+    HasWeakSheafify ((SmallEtale.topology B X.obj X.property).over V) (ModuleCat.{u + 1} Λ) :=
+  (Stacks.ConstantSheaf.hasSheafify_moduleCat_of_univLE.{u + 1, u, u + 1, u + 1}
+    ((SmallEtale.topology B X.obj X.property).over V) Λ).isRightAdjoint
+
+attribute [local instance high] SmallEtale.hasWeakSheafify_over_moduleCat_site
 
 attribute [local instance] SmallEtale.isRightAdjointPushforward_type
   SmallEtale.isRightAdjointPushforward_addCommGrpCat

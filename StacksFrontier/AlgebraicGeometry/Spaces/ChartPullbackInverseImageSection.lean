@@ -78,12 +78,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The section of `f^{-1}𝒪_Y` over an étale scheme chart of `X` attached to a regular
 function on an étale scheme chart of `Y`:** the unit of `f^{-1} ⊣ f_*` at the function,
 projected to the chart. -/
-noncomputable def chartPullbackInverseImageSection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+noncomputable def chartPullbackInverseImageSection (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     (structureRingSheaf B S hS Y).obj.obj (op V) ⟶
       (structureRingSheafInverseImage B S hS f).obj.obj j.right :=
   (ringUnit (smallToposMorphismTypeU B S hS f) (structureRingSheaf B S hS Y)).hom.app (op V) ≫
-    pullbackRingSectionsHom (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
+    pullbackRingSectionsHom (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)
       (smallEtaleDirectImage B S hS f) (structureRingSheafInverseImage B S hS f) (op V) j.right
       (directImageChartProjection B S hS f V j)
 
@@ -91,7 +91,7 @@ noncomputable def chartPullbackInverseImageSection (f : X ⟶ Y) (V : SmallEtale
 function.**  So a regular function read from a chart of `Y` is, over the chart of `X`, a value
 of `f^♯ : f^{-1}𝒪_Y ⟶ 𝒪_X` — on the nose, with no passage to a covering sieve. -/
 theorem structureSharpRingInverseImage_chartPullbackInverseImageSection (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
     (structureSharpRingInverseImage B S hS f).hom.app j.right
@@ -112,7 +112,7 @@ theorem structureSharpRingInverseImage_chartPullbackInverseImageSection (f : X �
 sharp over the chart of `X`.**  This is the form a statement about a derivation annihilating the
 functions read from the base consumes. -/
 theorem exists_app_structureSharpRingInverseImage_eq_chartPullbackRingHom (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
     ∃ s : ToType ((structureRingSheafInverseImage B S hS f).obj.obj j.right),

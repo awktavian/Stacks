@@ -85,16 +85,6 @@ attribute [local instance 2000] etaleModules_enoughInjectives
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.Models.RegularModelSituation.commRingR
-  Stacks.Models.RegularModelSituation.isDomainR
-  Stacks.Models.RegularModelSituation.isDiscreteValuationRingR
-  Stacks.Models.RegularModelSituation.fieldK Stacks.Models.RegularModelSituation.algebraRK
-  Stacks.Models.RegularModelSituation.isFractionRingRK Stacks.Models.RegularModelSituation.fieldk
-  Stacks.Models.RegularModelSituation.algebraRk Stacks.Models.RegularModelSituation.isCurve
-  Stacks.Models.RegularModelSituation.smooth Stacks.Models.RegularModelSituation.flat
-  Stacks.Models.RegularModelSituation.locallyOfFiniteType
-  Stacks.Models.RegularModelSituation.quasiCompact
-
 variable (Λ : Type w) [Ring Λ] (hΛ : ∃ m : ℕ, 0 < m ∧ (m : Λ) = 0)
 
 /-! ### The open immersion case of [Stacks, Tag 0F7B] on sheaves, over a torsion ring -/

@@ -183,7 +183,7 @@ theorem isRationallyEquivalentToZeroCanonical_finsum_of_canonicallyWithin {I : T
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (β : I → CycleGroup D sX k)
     (hβ : ∀ i, IsCanonicallyRationallyEquivalentToZeroWithin.{u, v} D sX hX k (β i) (T i))
-    {α : CycleGroup D sX k} (hα : ∀ Z, α.1 Z = ∑ᶠ i : I, (β i).1 Z) :
+    {α : CycleGroup D sX k} (hα : ∀ Z, α.val Z = ∑ᶠ i : I, (β i).val Z) :
     IsRationallyEquivalentToZeroCanonical.{max w v} D sX hX k α :=
   IsCanonicallyRationallyEquivalentToZeroWithin.isRationallyEquivalentToZeroCanonical
     (isCycleFamilySumWithin_finsum D sX hX k T hT β hβ hα)
@@ -274,17 +274,17 @@ theorem exists_integralClosedSubspacePushforward_eq_cycleGroupClosedPushforward
     rw [← IntegralClosedSubspace.isoPushforward_hom_comp_ι hX.1 hT.1 hdec hj V,
       Iso.inv_hom_id_assoc]
   refine Subtype.ext ?_
-  show cycleClosedPushforward D hX.1 hT.1 hdec hj
+  change cycleClosedPushforward D hX.1 hT.1 hdec hj
       (cycleClosedPushforward D hT.1 hV.1 (D.isDecentSpace_of_isGood sT hT) V.isClosedSubspace.2
         (canonicalPrincipalDivisorCycleAt D _ hV V.isIntegralSpace
-          (Units.map (rationalFunctionsMapIso hV.1 φ.symm : _ →* _) f) hk').1) =
+          (Units.map (rationalFunctionsMapIso hV.1 φ.symm : _ →* _) f) hk').val) =
     cycleClosedPushforward D hX.1 hV'.1 hdec V'.isClosedSubspace.2
-      (canonicalPrincipalDivisorCycleAt D _ hV' V'.isIntegralSpace f hk).1
+      (canonicalPrincipalDivisorCycleAt D _ hV' V'.isIntegralSpace f hk).val
   rw [cycleClosedPushforward_cycleClosedPushforward D hX.1 hT.1 hV.1 hdec
       (D.isDecentSpace_of_isGood sT hT) rfl V.isClosedSubspace.2 hj hc₁]
   have h2 := cycleClosedPushforward_cycleClosedPushforward D hX.1 hV.1 hV'.1 hdec hdecV hφ
     (isClosedImmersion_of_isIso D.site D.base D.base_mem φ.inv) hc₁ V'.isClosedSubspace.2
-    (canonicalPrincipalDivisorCycleAt D _ hV' V'.isIntegralSpace f hk).1
+    (canonicalPrincipalDivisorCycleAt D _ hV' V'.isIntegralSpace f hk).val
   refine Eq.trans ?_ h2
   exact congrArg _ hiso.symm
 
@@ -311,8 +311,8 @@ theorem cycleGroupClosedPushforward_cycleFamilySum {I : Type w}
         D.base_mem hX.1 hT.1 (D.isDecentSpace_of_isGood sX hX) hj (V i)) hV' k c' := by
   have hdec := D.isDecentSpace_of_isGood sX hX
   refine Subtype.ext (funext fun Z => ?_)
-  show cycleClosedPushforward D hX.1 hT.1 hdec hj (cycleFamilySum D sT hT V hV k c).1 Z =
-    (cycleFamilySum D sX hX _ hV' k c').1 Z
+  change cycleClosedPushforward D hX.1 hT.1 hdec hj (cycleFamilySum D sT hT V hV k c).val Z =
+    (cycleFamilySum D sX hX _ hV' k c').val Z
   rw [cycleFamilySum_apply]
   simp_rw [← hc]
   by_cases hZ : ∃ Z₀, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hT.1 hdec

@@ -25,7 +25,7 @@ finite sequence of blowups at closed points `Xₙ → … → X₁ → X` along 
 
 This is [Stacks, Tag 0BIB](https://stacks.math.columbia.edu/tag/0BIB), proved from the
 principalization of [Stacks, Tag 0AHH](https://stacks.math.columbia.edu/tag/0AHH),
-`Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_principalizing`, with no local splitting
+`Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_principalizing`, with no descent
 hypothesis of the kind that the earlier form
 `Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_comap_isEffectiveCartierDivisor` carries.
 
@@ -102,15 +102,15 @@ public theorem support_colon_subset_sdiff_of_comap_eq {X : Scheme.{u}} (Z E : X.
     (show Z ≤ Z.colon E hE from fun _ => Ideal.le_colon) hx, fun hxU => ?_⟩
   obtain ⟨V₀, hV, hxV, hVU₀⟩ := exists_isAffineOpen_mem_and_subset hxU
   set V : X.affineOpens := ⟨V₀, hV⟩ with hVdef
-  have hVU : V.1 ≤ U := hVU₀
-  have hxV' : x ∈ V.1 := hxV
+  have hVU : V.val ≤ U := hVU₀
+  have hxV' : x ∈ V.val := hxV
   clear_value V
   have heq : Z.ideal V = E.ideal V := by
-    have hV' : Z.comap V.1.ι = E.comap V.1.ι := by
+    have hV' : Z.comap V.val.ι = E.comap V.val.ι := by
       have := congrArg (fun K => K.comap (X.homOfLE hVU)) h
       simpa only [← Scheme.IdealSheafData.comap_comp, Scheme.homOfLE_ι] using this
     have hv := congrArg
-      (fun K : V.1.toScheme.IdealSheafData => K.ideal ⟨⊤, isAffineOpen_top _⟩) hV'
+      (fun K : V.val.toScheme.IdealSheafData => K.ideal ⟨⊤, isAffineOpen_top _⟩) hV'
     exact eq_of_heq ((Stacks.Divisors.ideal_comap_top_heq Z V).symm.trans
       ((heq_of_eq hv).trans (Stacks.Divisors.ideal_comap_top_heq E V)))
   have htop : (Z.colon E hE).ideal V = ⊤ := by
@@ -135,7 +135,7 @@ private theorem exists_blowUpToBase_eq_of_mem_compl_support {X : Scheme.{u}}
     (M : X.IdealSheafData) {y : X} (hy : y ∈ (M.support.compl : X.Opens)) :
     ∃ z, blowUpToBase M z = y := by
   obtain ⟨z, hz⟩ := (blowUpToBase M ∣_ M.support.compl).surjective ⟨y, hy⟩
-  refine ⟨z.1, ?_⟩
+  refine ⟨z.val, ?_⟩
   have := congrArg Subtype.val hz
   rwa [morphismRestrict_base_coe] at this
 
@@ -270,12 +270,12 @@ public theorem exists_pointBlowupChain_comap_isEffectiveCartierDivisor_of_isNowh
   obtain ⟨D, Z', hD, hZ', hcover⟩ :=
     AlgebraicGeometry.exists_integral_effectiveCartierDivisors_cover X Z hZ (Or.inr hX)
   have hcover' : (Z.support : Set X) ⊆
-      (Z' : Set X) ∪ ⋃ I : D, ((I.1 : X.IdealSheafData).support : Set X) := by
+      (Z' : Set X) ∪ ⋃ I : D, ((I.val : X.IdealSheafData).support : Set X) := by
     simpa only [Set.iUnion_subtype] using hcover
   obtain ⟨a, hE, hZE, U, hU, hcodim⟩ :=
     AlgebraicGeometry.exists_effectiveCartierDivisor_agree_off_codimension_two X Z
-      (fun I : D => (I.1 : X.IdealSheafData)) Z' (fun I => hD I.1 I.2) hZ' hcover'
-  set E : X.IdealSheafData := a.prod fun I n => (I.1 : X.IdealSheafData) ^ n with hEdef
+      (fun I : D => (I.val : X.IdealSheafData)) Z' (fun I => hD I.val I.property) hZ' hcover'
+  set E : X.IdealSheafData := a.prod fun I n => (I.val : X.IdealSheafData) ^ n with hEdef
   set Q : X.IdealSheafData :=
     Z.colon E (AlgebraicGeometry.fg_ideal_of_isEffectiveCartierDivisor E hE) with hQ
   have hfactor : E * Q = Z :=
@@ -355,7 +355,7 @@ public theorem isOpenImmersion_blowUpToBase_of_isClopen {X : Scheme.{u}} {x : X}
     refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsOpenImmersion) V hV fun i => ?_
     cases i
     · have : IsEmpty ((blowUpToBase M) ⁻¹ᵁ V false).toScheme :=
-        ⟨fun z => hne z.1 z.2⟩
+        ⟨fun z => hne z.val z.property⟩
       exact isOpenImmersion_of_isEmpty _
     · change IsOpenImmersion (blowUpToBase M ∣_ M.support.compl)
       infer_instance
@@ -370,7 +370,7 @@ private theorem finite_of_isOpen_of_forall_isOpen_singleton {X : Type*} [Topolog
     [NoetherianSpace X] {S : Set X} (_hS : IsOpen S) (h : ∀ x ∈ S, IsOpen ({x} : Set X)) :
     S.Finite := by
   obtain ⟨t, ht⟩ := (NoetherianSpace.isCompact S).elim_finite_subcover
-    (fun x : S => ({x.1} : Set X)) (fun x => h x.1 x.2)
+    (fun x : S => ({x.val} : Set X)) (fun x => h x.val x.property)
     fun y hy => Set.mem_iUnion.mpr ⟨⟨y, hy⟩, rfl⟩
   refine (t.finite_toSet.image Subtype.val).subset fun y hy => ?_
   obtain ⟨i, hi, hyi⟩ := Set.mem_iUnion₂.mp (ht hy)

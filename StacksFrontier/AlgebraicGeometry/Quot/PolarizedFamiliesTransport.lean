@@ -42,21 +42,40 @@ theorem comp_lineBundleIso_hom {x y z : PolarizedFamily B} (φ : x ⟶ y) (ψ : 
         (Scheme.Modules.pullback φ.totalMap).map ψ.lineBundleIso.hom ≫ φ.lineBundleIso.hom :=
   rfl
 
+/-- The comparison of polarizations of an identity morphism of polarized families. -/
+theorem id_lineBundleIso_hom (x : PolarizedFamily B) :
+    (𝟙 x : x ⟶ x).lineBundleIso.hom =
+      (Scheme.Modules.pullbackId x.total).hom.app x.lineBundle :=
+  rfl
+
+/-- Two morphisms of polarized families with the same base map and the same map of total spaces
+are equal as soon as their comparisons of polarizations are equal as arrows.
+
+This is the form proved by cases, and
+`AlgebraicGeometry.PolarizedFamily.Hom.ext_of_lineBundleIso_hom` is derived from it, not the
+other way round: from that lemma the proof has to identify two composites
+`eqToHom w ≫ ψ.lineBundleIso.hom` that differ only in the proof `w`, and the kernel checks that
+identification by unfolding the composition of modules on the total space (about 43,000
+heartbeats), whereas the two `eqToHom`s alone are equal by proof irrelevance at no cost. -/
+theorem Hom.ext_of_arrow_mk_lineBundleIso_hom {z y : PolarizedFamily B} {φ ψ : z ⟶ y}
+    (hb : φ.baseMap = ψ.baseMap) (ht : φ.totalMap = ψ.totalMap)
+    (hl : Arrow.mk φ.lineBundleIso.hom = Arrow.mk ψ.lineBundleIso.hom) : φ = ψ := by
+  obtain ⟨b, t, _, l⟩ := φ
+  obtain ⟨b', t', _, l'⟩ := ψ
+  obtain rfl : b = b' := hb
+  obtain rfl : t = t' := ht
+  obtain rfl : l = l' := Iso.ext ((Arrow.mk_inj _ _).1 hl)
+  rfl
+
 /-- Two morphisms of polarized families with the same base map and the same map of total spaces
 are equal as soon as their comparisons of polarizations agree up to the transport between the two
 pullbacks of the polarization. -/
 theorem Hom.ext_of_lineBundleIso_hom {z y : PolarizedFamily B} {φ ψ : z ⟶ y}
     (hb : φ.baseMap = ψ.baseMap) (ht : φ.totalMap = ψ.totalMap)
     (hl : φ.lineBundleIso.hom = eqToHom (congrArg (fun k : z.total ⟶ y.total ↦
-      (Scheme.Modules.pullback k).obj y.lineBundle) ht) ≫ ψ.lineBundleIso.hom) : φ = ψ := by
-  obtain ⟨b, t, c, l⟩ := φ
-  obtain ⟨b', t', c', l'⟩ := ψ
-  change b = b' at hb
-  change t = t' at ht
-  subst hb ht
-  have : l = l' := Iso.ext (hl.trans (Category.id_comp _))
-  subst this
-  rfl
+      (Scheme.Modules.pullback k).obj y.lineBundle) ht) ≫ ψ.lineBundleIso.hom) : φ = ψ :=
+  Hom.ext_of_arrow_mk_lineBundleIso_hom hb ht
+    ((congrArg Arrow.mk hl).trans (Arrow.arrow_mk_eqToHom_comp _ _))
 
 section OfIsPullback
 
@@ -65,7 +84,7 @@ variable (x : PolarizedFamily B) {V : B.Schemes} (k : V ⟶ x.base) {Z : Scheme.
 
 /-- The polarization stays invertible after pullback along any morphism of total spaces. -/
 theorem isInvertible_pullback_of_hom (a : Z ⟶ x.total) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+    AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
       ((Scheme.Modules.pullback a).obj x.lineBundle) :=
   have := x.invertible
   Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback a.toLRSHom.toShHom
@@ -212,19 +231,9 @@ identity. -/
 @[simp]
 theorem transportTotalHom_comp_transportTotalInv :
     x.transportTotalHom e ≫ x.transportTotalInv e = 𝟙 x := by
-  refine Hom.ext (Category.comp_id _) e.hom_inv_id ?_
-  have hobj : (Scheme.Modules.pullback (e.hom ≫ e.inv)).obj x.lineBundle =
-      (Scheme.Modules.pullback (𝟙 x.total)).obj x.lineBundle := by rw [e.hom_inv_id]
-  have key : Hom.lineBundleIso (x.transportTotalHom e ≫ x.transportTotalInv e) =
-      eqToIso hobj ≪≫ (Scheme.Modules.pullbackId x.total).app x.lineBundle := by
-    refine Iso.ext ?_
-    show (Scheme.Modules.pullbackComp e.hom e.inv).inv.app x.lineBundle ≫
-      (Scheme.Modules.pullback e.hom).map (𝟙 _) ≫
-        ((Scheme.Modules.pullbackComp e.hom e.inv).hom.app x.lineBundle ≫
-          (Scheme.Modules.pullbackCongr e.hom_inv_id).hom.app x.lineBundle ≫
-          (Scheme.Modules.pullbackId x.total).hom.app x.lineBundle) = _
-    simp [Scheme.Modules.pullbackCongr]
-  exact (heq_of_eq key).trans (eqToIso_trans_heq hobj _)
+  refine Hom.ext_of_arrow_mk_lineBundleIso_hom (Category.comp_id _) e.hom_inv_id ?_
+  rw [comp_lineBundleIso_hom, id_lineBundleIso_hom]
+  simp [transportTotalHom, transportTotalInv, Scheme.Modules.pullbackCongr]
 
 end Transport
 

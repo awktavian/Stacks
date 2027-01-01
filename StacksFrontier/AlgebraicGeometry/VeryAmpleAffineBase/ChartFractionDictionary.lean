@@ -94,7 +94,7 @@ private theorem pullbackAway_mk_one_eq_resO (hgen : Algebra.adjoin (𝒜 0) ((�
     (e : pullbackTwistOne 𝒜 α ≅ L) {ι : Type*} (y : ι → 𝒜 1) (s : ι → Γ(L, ⊤))
     (hs : ∀ j, s j = e.hom.app ⊤ (coordSection 𝒜 α (y j))) (i j : ι) {W : X.Opens}
     (hle : W ≤ α ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 ((y i : A))) :
-    pullbackAway 𝒜 α hle (Away.mk 𝒜 (y i).2 1 ((y j : A)) (by simp)) =
+    pullbackAway 𝒜 α hle (Away.mk 𝒜 (y i).property 1 ((y j : A)) (by simp)) =
       resO (hle.trans (preimage_basicOpen_le_nvCover 𝒜 α hgen e y s hs i)) (ratio s i j) := by
   rw [resO_ratio_eq_pullbackAwayCoord_of_le_preimage 𝒜 α hgen e y s hs i j hle]
   rfl
@@ -115,11 +115,12 @@ theorem pullbackAway_mk_finsuppProd (hgen : Algebra.adjoin (𝒜 0) ((𝒜 1 : S
     (m : ι →₀ ℕ) {N : ℕ} (hN : N = m.sum fun _ k => k)
     (h : (m.prod fun j k => ((y j : A)) ^ k) ∈ 𝒜 (N • 1)) :
     pullbackAway 𝒜 α hle
-        (Away.mk 𝒜 (y i).2 N (m.prod fun j k => ((y j : A)) ^ k) h) =
+        (Away.mk 𝒜 (y i).property N (m.prod fun j k => ((y j : A)) ^ k) h) =
       m.prod fun j k =>
         resO (hle.trans (preimage_basicOpen_le_nvCover 𝒜 α hgen e y s hs i))
           (ratio s i j) ^ k := by
-  rw [Stacks.AwayFraction.mk_finsuppProd 𝒜 (fun j => ((y j : A))) (fun j => (y j).2) i m hN h,
+  rw [Stacks.AwayFraction.mk_finsuppProd 𝒜 (fun j => ((y j : A))) (fun j => (y j).property)
+      i m hN h,
     Finsupp.prod, Finsupp.prod, map_prod]
   refine Finset.prod_congr rfl fun j _ => ?_
   rw [map_pow]
@@ -146,7 +147,7 @@ theorem pullbackAway_mk_mem_closure (hgen : Algebra.adjoin (𝒜 0) ((𝒜 1 : S
     (hle : W ≤ α ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 ((y i : A)))
     {D : ℕ} {b : A} (hb : b ∈ 𝒜 D)
     (hbmem : b ∈ Algebra.adjoin (𝒜 0) (Set.range fun j => ((y j : A)))) :
-    pullbackAway 𝒜 α hle (Away.mk 𝒜 (y i).2 D b (by simpa using hb)) ∈
+    pullbackAway 𝒜 α hle (Away.mk 𝒜 (y i).property D b (by simpa using hb)) ∈
       Subring.closure
         (Set.range (fun r : 𝒜 0 => pullbackAway 𝒜 α hle
             (algebraMap (𝒜 0) (Away 𝒜 ((y i : A))) r)) ∪
@@ -155,7 +156,7 @@ theorem pullbackAway_mk_mem_closure (hgen : Algebra.adjoin (𝒜 0) ((𝒜 1 : S
               (ratio s i k)) := by
   have h := Subring.mem_closure_image_of (pullbackAway 𝒜 α hle)
     (Stacks.AwayFraction.mk_mem_closure_of_mem_adjoin 𝒜 (fun j => ((y j : A)))
-      (fun j => (y j).2) i hb hbmem)
+      (fun j => (y j).property) i hb hbmem)
   refine Subring.closure_mono ?_ h
   rintro _ ⟨z, (⟨r, rfl⟩ | ⟨j, rfl⟩), rfl⟩
   · exact Or.inl ⟨r, rfl⟩

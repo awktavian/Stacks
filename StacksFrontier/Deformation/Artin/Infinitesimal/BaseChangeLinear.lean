@@ -72,7 +72,6 @@ namespace Deformation.Artin
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
-  CategoryTheory.Under.post
 
 /-! ### Composing the transition with a pullback along a module map -/
 
@@ -114,15 +113,15 @@ public theorem isSiteSquareZeroLiftBaseChange_comp_target
   obtain ⟨a₁, b₁, ha₁, hb₁, g₁, ⟨e₁, he₁, hge₁⟩, φ₁, hφ₁, hcc₁⟩ := hb
   obtain ⟨c₁, c₂, hc₁, hc₂, φ₂, hφ₂, hcc₂⟩ := hc
   obtain ⟨α⟩ := Quotient.exact (hb₁.trans hc₁.symm)
-  have hαlift : p.IsHomLift (𝟙 (squareZeroOver C B S hS toSC N)) α.inv.1.right :=
-    underPost_isHomLift_right p (𝟙 _) α.inv.1 α.inv.2
-  have hwi : c₁.1.hom ≫ α.inv.1.right = b₁.1.hom := Under.w α.inv.1
+  have hαlift : p.IsHomLift (𝟙 (squareZeroOver C B S hS toSC N)) α.inv.val.right :=
+    underPost_isHomLift_right p (𝟙 _) α.inv.val α.inv.property
+  have hwi : c₁.val.hom ≫ α.inv.val.right = b₁.val.hom := Under.w α.inv.val
   have h₁ : p.IsHomLift g₁ φ₁ := hφ₁.toIsHomLift
   have h₂ : p.IsHomLift (squareZeroOverMap C B S hS toSC χ) φ₂ := hφ₂.toIsHomLift
   have hlift := isHomLift_comp_comp_of_id h₂ hαlift h₁
   refine ⟨a₁, c₂, ha₁, hc₂, squareZeroOverMap C B S hS toSC χ ≫ g₁,
     ⟨((TrivSqZeroExt.map χ.hom.hom).toRingHom).comp e₁, fun z => ?_, ?_⟩,
-    φ₂ ≫ α.inv.1.right ≫ φ₁, hp.isStronglyCartesian_homLift _ _, ?_⟩
+    φ₂ ≫ α.inv.val.right ≫ φ₁, hp.isStronglyCartesian_homLift _ _, ?_⟩
   · change TrivSqZeroExt.map χ.hom.hom (e₁ z) = _
     rw [he₁ z]
     exact TrivSqZeroExt.ext (TrivSqZeroExt.fst_map _ _) (TrivSqZeroExt.snd_map _ _)
@@ -148,15 +147,15 @@ public theorem isSiteSquareZeroLiftBaseChange_comp_source
   obtain ⟨a₁, a₂, ha₁, ha₂, φξ, hφξ, hcca⟩ := ha
   obtain ⟨a₃, b₁, ha₃, hb₁, g₁, ⟨e₁, he₁, hge₁⟩, φ₁, hφ₁, hcc₁⟩ := hb
   obtain ⟨α⟩ := Quotient.exact (ha₃.trans ha₂.symm)
-  have hαlift : p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M')) α.hom.1.right :=
-    underPost_isHomLift_right p (𝟙 _) α.hom.1 α.hom.2
-  have hwh : a₃.1.hom ≫ α.hom.1.right = a₂.1.hom := Under.w α.hom.1
+  have hαlift : p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M')) α.hom.val.right :=
+    underPost_isHomLift_right p (𝟙 _) α.hom.val α.hom.property
+  have hwh : a₃.val.hom ≫ α.hom.val.right = a₂.val.hom := Under.w α.hom.val
   have h₁ : p.IsHomLift g₁ φ₁ := hφ₁.toIsHomLift
   have h₂ : p.IsHomLift (squareZeroOverMap A B S hS toS ξ) φξ := hφξ.toIsHomLift
   have hlift := isHomLift_comp_comp_of_id h₁ hαlift h₂
   refine ⟨a₁, b₁, ha₁, hb₁, g₁ ≫ squareZeroOverMap A B S hS toS ξ,
     ⟨e₁.comp (TrivSqZeroExt.map ξ.hom.hom).toRingHom, fun z => ?_, ?_⟩,
-    φ₁ ≫ α.hom.1.right ≫ φξ, hp.isStronglyCartesian_homLift _ _, ?_⟩
+    φ₁ ≫ α.hom.val.right ≫ φξ, hp.isStronglyCartesian_homLift _ _, ?_⟩
   · change e₁ (TrivSqZeroExt.map ξ.hom.hom z) = _
     rw [he₁ (TrivSqZeroExt.map ξ.hom.hom z)]
     exact TrivSqZeroExt.ext (congrArg f (TrivSqZeroExt.fst_map _ _))
@@ -165,7 +164,7 @@ public theorem isSiteSquareZeroLiftBaseChange_comp_source
         Spec.map (CommRingCat.ofHom (TrivSqZeroExt.map ξ.hom.hom).toRingHom) := rfl
     rw [(BigFppfOver.toScheme B S hS).map_comp, hge₁, hmap]
     exact (Spec.map_comp _ _).symm.trans (congrArg Spec.map (CommRingCat.ofHom_comp _ _).symm)
-  · have hcompat : a₃.1.hom ≫ α.hom.1.right ≫ φξ = a₁.1.hom := by
+  · have hcompat : a₃.val.hom ≫ α.hom.val.right ≫ φξ = a₁.val.hom := by
       rw [← Category.assoc, hwh, hcca]
     rw [← Category.assoc, hcc₁, Category.assoc, hcompat]
 

@@ -81,7 +81,7 @@ theorem TrivialRankOneStep.stable {H : Subgroup G} {ρ : Representation (ZMod �
 private def quotMulAction {H : Subgroup G} (ρ : Representation (ZMod ℓ) G V)
     {W : Submodule (ZMod ℓ) V} (hW : ∀ g ∈ H, ∀ x ∈ W, ρ g x ∈ W) :
     MulAction H (V ⧸ W) where
-  smul g q := W.mapQ W (ρ g) (fun x hx ↦ hW g g.2 x hx) q
+  smul g q := W.mapQ W (ρ g) (fun x hx ↦ hW g g.property x hx) q
   one_smul q := by
     induction q using Submodule.Quotient.induction_on with
     | H x =>
@@ -129,7 +129,7 @@ private theorem card_sup_span_singleton [Fact ℓ.Prime] [Finite V]
       by_contra hc
       have hcx : c • x ∈ W := by
         rw [eq_neg_of_add_eq_zero_right h0]
-        exact W.neg_mem w.2
+        exact W.neg_mem w.property
       exact hx ((W.smul_mem_iff hc).1 hcx)
     subst hc
     simp only [zero_smul, add_zero] at h0
@@ -141,7 +141,7 @@ private theorem card_sup_span_singleton [Fact ℓ.Prime] [Finite V]
     apply le_antisymm
     · rintro _ ⟨⟨w, c⟩, rfl⟩
       rw [happ]
-      exact Submodule.add_mem _ (Submodule.mem_sup_left w.2)
+      exact Submodule.add_mem _ (Submodule.mem_sup_left w.property)
         (Submodule.mem_sup_right (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self x)))
     · refine sup_le (fun w hw ↦ ⟨(⟨w, hw⟩, 0), by simp [happ]⟩) ?_
       rw [Submodule.span_le, Set.singleton_subset_iff]
@@ -233,7 +233,7 @@ theorem exists_sylow_relSeries_trivialRankOneStep (hℓ : ℓ.Prime) [Finite G] 
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨P⟩ : Nonempty (Sylow ℓ G) := inferInstance
   exact ⟨(P : Subgroup G), P.not_dvd_index,
-    exists_relSeries_trivialRankOneStep hℓ P.isPGroup' ρ⟩
+    exists_relSeries_trivialRankOneStep hℓ P.isPGroup ρ⟩
 
 end Representation
 

@@ -61,7 +61,7 @@ public theorem nonempty_topDimIntegralSubscheme {X : Scheme.{u}} (F : X.Modules)
   have hCdim : topologicalKrullDim (C : Set S) = (d : WithBot ℕ∞) :=
     (topologicalKrullDim_irreducibleCloseds C).trans
       (LTSeries.height_last_longestOf.trans hdim)
-  set D : IrreducibleCloseds X := IrreducibleCloseds.map Subtype.val continuous_subtype_val C
+  set D : IrreducibleCloseds X := IrreducibleCloseds.map Subtype.val continuous_subtypeVal C
     with hDdef
   have hD : (D : Set X) = Subtype.val '' (C : Set S) :=
     (hclosed.isClosedEmbedding_subtypeVal.isClosed_iff_image_isClosed.mp C.isClosed).closure_eq
@@ -79,7 +79,7 @@ public theorem nonempty_topDimIntegralSubscheme {X : Scheme.{u}} (F : X.Modules)
   have hCsub : (D : Set X) ⊆ S := by
     rw [hD]
     rintro _ ⟨x, -, rfl⟩
-    exact x.2
+    exact x.property
   refine ⟨⟨I, inferInstance, by rw [hsupp]; exact hCsub, ?_⟩⟩
   rw [← topologicalKrullDim_support_eq, hsupp, hD, hdim]
   exact ((Topology.IsEmbedding.subtypeVal (p := fun x => x ∈ S)).homeomorphImage
@@ -90,9 +90,9 @@ public theorem nonempty_topDimIntegralSubscheme {X : Scheme.{u}} (F : X.Modules)
 /-- The generic point of a top-dimensional integral component of `Supp ℱ` lies in the support of
 that component. -/
 public theorem genericPt_mem_support {X : Scheme.{u}} {F : X.Modules}
-    (W : TopDimIntegralSubscheme F) : W.genericPt ∈ (W.1.support : Set X) := by
-  have := W.2.1
-  rw [← W.1.range_subschemeι]
+    (W : TopDimIntegralSubscheme F) : W.genericPt ∈ (W.val.support : Set X) := by
+  have := W.property.1
+  rw [← W.val.range_subschemeι]
   exact ⟨_, rfl⟩
 
 /-- The multiplicity of a coherent module at the generic point of a top-dimensional component of
@@ -102,19 +102,19 @@ public theorem sheafMultiplicity_genericPt_pos (k : Type u) [Field k] {X : Schem
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (F : X.Modules) [F.IsCoherent]
     (W : TopDimIntegralSubscheme F) : 0 < Stacks.Chow.sheafMultiplicity F W.genericPt := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have := W.2.1
+  have := W.property.1
   have hmem : W.genericPt ∈ _root_.SheafOfModules.supp F :=
-    W.2.2.1 (genericPt_mem_support W)
+    W.property.2.1 (genericPt_mem_support W)
   have himg : (Subtype.val : _root_.SheafOfModules.supp F → X) ''
-      ((Subtype.val : _root_.SheafOfModules.supp F → X) ⁻¹' (W.1.support : Set X)) =
-      (W.1.support : Set X) := by
+      ((Subtype.val : _root_.SheafOfModules.supp F → X) ⁻¹' (W.val.support : Set X)) =
+      (W.val.support : Set X) := by
     rw [Set.image_preimage_eq_inter_range, Subtype.range_coe_subtype]
-    exact Set.inter_eq_left.mpr W.2.2.1
+    exact Set.inter_eq_left.mpr W.property.2.1
   refine Stacks.Chow.sheafMultiplicity_pos_of_mem_supp F
     (Stacks.Chow.isFiniteLength_stalk_of_isGenericPoint_component_supp F
       ⟨_, mem_irreducibleComponents_preimage_support k f F W⟩ W.genericPt ?_) hmem
   rw [himg]
-  exact Stacks.AlgebraicGeometry.CoherentDevissageGlue.isGenericPoint_subschemeι_genericPoint W.1
+  exact Stacks.AlgebraicGeometry.CoherentDevissageGlue.isGenericPoint_subschemeι_genericPoint W.val
 
 /-! ### Positivity of a weighted sum -/
 
@@ -136,10 +136,10 @@ Let `X` be proper over a field `k` and `Z ⊆ X` a closed subscheme of dimension
 public theorem intersectionNumber_pos_of_pos_topDimComponents (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z = (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
     (hpos : ∀ W : TopDimIntegralSubscheme
         ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)),
-        0 < intersectionNumber k f W.1.subschemeι d
+        0 < intersectionNumber k f W.val.subschemeι d
           (topologicalKrullDim_subscheme_le_of_topDimIntegralSubscheme i hd W) L) :
     0 < intersectionNumber k f i d hd.le L := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f

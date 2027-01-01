@@ -63,8 +63,7 @@ theorem hasPropertyOnEveryEtaleDiagram_of_hasEtaleSmoothLocalProperty
   intro U V hU hV a b h η hk
   let C := AlgebraicStacks.twoFibreProductSquare B S hS f b
   have hg' : HasEtaleSmoothLocalProperty B S hS P C.snd :=
-    hasEtaleSmoothLocalProperty_baseChange.{u, w} B S hS P hP B.contains_terminal
-      (existsEtalePresentationOfIsAbsolutelyDM.{u, w} B S hS B.contains_terminal) f b hf
+    hasEtaleSmoothLocalProperty_baseChange.{u, w} B S hS P hP f b hf
   let Cu := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f.hom b.hom
   have hCu : Bicategory.IsTwoFibreProduct Cu :=
     CatFiberedInGroupoids.isTwoFibreProduct_twoFibreProductSquare.{u, u, u + 1, u + 1} _ _
@@ -72,7 +71,7 @@ theorem hasPropertyOnEveryEtaleDiagram_of_hasEtaleSmoothLocalProperty
     (diagramCone B S hS f.hom a.hom b.hom h η)
   let a' : algebraicSpaceStack.{u, w} B S hS U hU ⟶ C.pt := Bicategory.InducedBicategory.mkHom k.hom
   let 𝒱 := algebraicSpaceStack.{u, w} B S hS V hV
-  let η' : (associatedMap B S hS h).1 ≫ (𝟙 𝒱 : 𝒱 ⟶ 𝒱).hom ≅ a'.hom ≫ C.snd.hom :=
+  let η' : (associatedMap B S hS h).val ≫ (𝟙 𝒱 : 𝒱 ⟶ 𝒱).hom ≅ a'.hom ≫ C.snd.hom :=
     Bicategory.rightUnitor _ ≪≫ k.isoFst
   exact hg'.2 U V hU hV a' (𝟙 _) h η'
     (isRelativelySmooth_id B S hS (isRepresentableByAlgebraicSpace_fibredCategory B S hS V hV))

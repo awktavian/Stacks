@@ -57,6 +57,12 @@ The proof is the source's, with the generators made explicit.
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

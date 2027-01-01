@@ -33,7 +33,7 @@ theorem Polynomial.Separable.exists_pow_eq_of_coeff {p : ℕ}
   obtain ⟨f, rfl⟩ : f ∈ lifts (frobenius K p) := by simpa [lifts_iff_coeff_lifts, frobenius_def]
   rw [coe_mapRingHom] at h₁ h₂
   rw [separable_map, ← separable_map (algebraMap K L)] at h₁
-  have := Fact.mk (X_pow_sub_C_irreducible_of_prime hp hx)
+  have := Fact.mk (irreducible_X_pow_sub_C_of_prime hp hx)
   set y := AdjoinRoot.root (X ^ p - C x)
   have := charP_of_injective_algebraMap' L (A := AdjoinRoot (X ^ p - C x)) p
   have hyx : y ^ p = x := by

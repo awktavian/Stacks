@@ -52,6 +52,11 @@ All agreements are checked on germ sets at geometric points of `W`, with
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -68,8 +73,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 type of the restriction of a quasi-coherent `𝒪_Y`-module to a quasi-compact open subspace is the
 restriction of a quasi-coherent submodule of finite type of the module. -/
 def ExtensionProperty (Y : AlgebraicSpaces B S hS) : Prop :=
-  ∀ (F : Modules.{u, u} B S hS Y.1 Y.2), F.IsQuasicoherentOnSite →
-    ∀ (U : Subfunctor Y.1) (hU : IsOpenSubspace B S hS U),
+  ∀ (F : Modules.{u, u} B S hS Y.obj Y.property), F.IsQuasicoherentOnSite →
+    ∀ (U : Subfunctor Y.obj) (hU : IsOpenSubspace B S hS U),
       IsQuasiCompactSpace B S hS U.toFunctor →
       ∀ G : ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS U hU)
         (isEtale_openSubspaceHom B S hS U hU)).obj F).Submodule,
@@ -80,19 +85,19 @@ def ExtensionProperty (Y : AlgebraicSpaces B S hS) : Prop :=
 
 /-- **The affine case of the extension property.** -/
 theorem extensionProperty_of_isAffineSpace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (V : AlgebraicSpaces B S hS) (hVa : IsAffineSpace B S hS V.1) :
+    (V : AlgebraicSpaces B S hS) (hVa : IsAffineSpace B S hS V.obj) :
     ExtensionProperty B S hS V :=
   fun F hF U hU hUqc G hGq hGf =>
     exists_etaleSubmodule_extension_of_isAffineSpace B S hS hZ V hVa U hU hUqc F hF G hGq hGf
 
 /-- **Finite type is preserved by étale restriction.** -/
 theorem isFiniteType_etaleModulePullback {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
-    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsFiniteType) :
+    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsFiniteType) :
     ((etaleModulePullback.{u, u} B S hS g hg).obj M).IsFiniteType :=
   let e := (modulePullbackIsoEtaleModulePullback B S hS g hg).app M
   have : Epi e.hom := ⟨fun a b hab => by simpa using congrArg (e.inv ≫ ·) hab⟩
   Stacks.SheafOfModules.isFiniteType_of_epi
-    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
     e.hom
     (Stacks.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite _
       (isFiniteTypeOnSite_modulePullback B S hS g _
@@ -102,8 +107,8 @@ theorem isFiniteType_etaleModulePullback {X Y : AlgebraicSpaces B S hS} (g : Y �
 theorem isQuasicoherentOnSite_isFiniteType_of_etaleSubmoduleRestrict {X : AlgebraicSpaces B S hS}
     {I : Type u} (Yi : I → AlgebraicSpaces B S hS) (f : ∀ i, Yi i ⟶ X)
     (hf : ∀ i, IsEtale B S hS (f i).hom)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
-    {M : Modules.{u, u} B S hS X.1 X.2} (K : M.Submodule)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
+    {M : Modules.{u, u} B S hS X.obj X.property} (K : M.Submodule)
     (h : ∀ i,
       (etaleSubmoduleRestrict B S hS (f i) (hf i) K).toSheafOfModules.IsQuasicoherentOnSite ∧
       (etaleSubmoduleRestrict B S hS (f i) (hf i) K).toSheafOfModules.IsFiniteType) :
@@ -118,12 +123,12 @@ theorem isQuasicoherentOnSite_isFiniteType_of_etaleSubmoduleRestrict {X : Algebr
     have : Epi e.hom := ⟨fun g k hgk => by simpa using congrArg (e.inv ≫ ·) hgk⟩
     exact Stacks.SheafOfModules.isFiniteType_of_epi
       (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).O))
+        (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).O))
       e.hom (h i).2
 
 section TwoOpens
 
-variable {W : AlgebraicSpaces B S hS} {U₁ U₂ : Subfunctor W.1}
+variable {W : AlgebraicSpaces B S hS} {U₁ U₂ : Subfunctor W.obj}
   (hU₁ : IsOpenSubspace B S hS U₁) (hU₂ : IsOpenSubspace B S hS U₂)
 
 /-- The two members of a pair of open subspaces. -/
@@ -141,7 +146,7 @@ theorem isEtale_twoOpenMemberHom : ∀ b, IsEtale B S hS (twoOpenMemberHom B S h
   | ⟨true⟩ => isEtale_openSubspaceHom B S hS U₁ hU₁
   | ⟨false⟩ => isEtale_openSubspaceHom B S hS U₂ hU₂
 
-variable {F : Modules.{u, u} B S hS W.1 W.2}
+variable {F : Modules.{u, u} B S hS W.obj W.property}
 
 /-- The submodules over the two members of a pair of open subspaces. -/
 def twoOpenMemberSubmodule
@@ -161,7 +166,7 @@ theorem exists_etaleSubmodule_twoOpen_glue
       (isEtale_openSubspaceHom B S hS U₁ hU₁)).obj F).Submodule)
     (G₂ : ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS U₂ hU₂)
       (isEtale_openSubspaceHom B S hS U₂ hU₂)).obj F).Submodule)
-    (h : ∀ (x : GeometricPoint B S hS W.1)
+    (h : ∀ (x : GeometricPoint B S hS W.obj)
       (t₁ : GeometricPointLift B S hS (openSubspaceHom B S hS U₁ hU₁).hom x)
       (t₂ : GeometricPointLift B S hS (openSubspaceHom B S hS U₂ hU₂).hom x),
       etaleGermSet B S hS _ (isEtale_openSubspaceHom B S hS U₁ hU₁) G₁ t₁ =
@@ -196,17 +201,18 @@ theorem exists_etaleSubmodule_twoOpen_glue
 end TwoOpens
 
 /-- Finite type is invariant under isomorphism. -/
-theorem isFiniteType_of_iso' {Y : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS Y.1 Y.2}
+theorem isFiniteType_of_iso' {Y : AlgebraicSpaces B S hS}
+    {M N : Modules.{u, u} B S hS Y.obj Y.property}
     (e : M ≅ N) (h : M.IsFiniteType) : N.IsFiniteType :=
   have : Epi e.hom := ⟨fun a b hab => by simpa using congrArg (e.inv ≫ ·) hab⟩
   Stacks.SheafOfModules.isFiniteType_of_epi
-    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
     e.hom h
 
 /-- Quasi-coherence and finite type of the restriction of a submodule along `k` to a submodule
 of the étale pullback, from those of the submodule. -/
 theorem etaleSubmoduleAlong_isQuasicoherentOnSite_isFiniteType {X Y Z : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS X.1 X.2} (k : Y ⟶ Z) (hk : IsEtale B S hS k.hom)
+    {M : Modules.{u, u} B S hS X.obj X.property} (k : Y ⟶ Z) (hk : IsEtale B S hS k.hom)
     (h : Z ⟶ X) (hh : IsEtale B S hS h.hom) (hkh : IsEtale B S hS (k ≫ h).hom)
     (N : ((etaleModulePullback.{u, u} B S hS h hh).obj M).Submodule)
     (hNq : N.toSheafOfModules.IsQuasicoherentOnSite) (hNf : N.toSheafOfModules.IsFiniteType) :
@@ -220,33 +226,33 @@ theorem etaleSubmoduleAlong_isQuasicoherentOnSite_isFiniteType {X Y Z : Algebrai
 
 /-- A geometric point lifts along the inclusion of an open subspace exactly when its section lies
 in the subspace. -/
-def openSubspaceLift {W : AlgebraicSpaces B S hS} (U : Subfunctor W.1)
-    (hU : IsOpenSubspace B S hS U) {x : GeometricPoint B S hS W.1}
-    (hx : x.val.value ∈ U.obj (op (x.val.siteObject B S hS W.1))) :
+def openSubspaceLift {W : AlgebraicSpaces B S hS} (U : Subfunctor W.obj)
+    (hU : IsOpenSubspace B S hS U) {x : GeometricPoint B S hS W.obj}
+    (hx : x.val.value ∈ U.obj (op (x.val.siteObject B S hS W.obj))) :
     GeometricPointLift B S hS (openSubspaceHom B S hS U hU).hom x :=
   ⟨⟨x.val.value, hx⟩, rfl⟩
 
 /-- If a geometric point lifts along the inclusion of an open subspace, then its section lies
 in the subspace. -/
-theorem value_mem_of_geometricPointLift {W : AlgebraicSpaces B S hS} (U : Subfunctor W.1)
-    (hU : IsOpenSubspace B S hS U) {x : GeometricPoint B S hS W.1}
+theorem value_mem_of_geometricPointLift {W : AlgebraicSpaces B S hS} (U : Subfunctor W.obj)
+    (hU : IsOpenSubspace B S hS U) {x : GeometricPoint B S hS W.obj}
     (t : GeometricPointLift B S hS (openSubspaceHom B S hS U hU).hom x) :
-    x.val.value ∈ U.obj (op (x.val.siteObject B S hS W.1)) := by
-  rw [← t.2]
-  exact t.1.2
+    x.val.value ∈ U.obj (op (x.val.siteObject B S hS W.obj)) := by
+  rw [← t.property]
+  exact t.val.property
 
 /-- The covering of the target of an elementary distinguished square by its open subspace and its
 étale algebraic space. -/
 theorem points_covered_of_isElementaryDistinguishedSquare {W : AlgebraicSpaces B S hS}
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV) (x : points B S hS W.1) :
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV) (x : points B S hS W.obj) :
     x ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) ∨
       ∃ y : points B S hS V, pointsMap B S hS V fV y = x := by
   classical
   by_cases hx : x ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)
   · exact Or.inl hx
   · right
-    let D := reducedClosedSubspace B S hS W.1 W.2
+    let D := reducedClosedSubspace B S hS W.obj W.property
       (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ hsq.isClosedComplement
     have hxD : x ∈ Set.range (pointsMap B S hS D.toFunctor D.ι) := by
       rw [range_pointsMap_ι_reducedClosedSubspace]
@@ -272,9 +278,9 @@ def pairMemberHom {Y Y₁ Y₂ : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Y) (g�
 morphisms.** -/
 theorem isQuasicoherentOnSite_isFiniteType_of_pair {Y Y₁ Y₂ : AlgebraicSpaces B S hS}
     (g₁ : Y₁ ⟶ Y) (g₂ : Y₂ ⟶ Y) (hg₁ : IsEtale B S hS g₁.hom) (hg₂ : IsEtale B S hS g₂.hom)
-    (hcov : ∀ z : points B S hS Y.1, z ∈ Set.range (pointsMap B S hS Y₁.1 g₁.hom) ∨
-      z ∈ Set.range (pointsMap B S hS Y₂.1 g₂.hom))
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (K : M.Submodule)
+    (hcov : ∀ z : points B S hS Y.obj, z ∈ Set.range (pointsMap B S hS Y₁.obj g₁.hom) ∨
+      z ∈ Set.range (pointsMap B S hS Y₂.obj g₂.hom))
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (K : M.Submodule)
     (h₁ : (etaleSubmoduleRestrict B S hS g₁ hg₁ K).toSheafOfModules.IsQuasicoherentOnSite ∧
       (etaleSubmoduleRestrict B S hS g₁ hg₁ K).toSheafOfModules.IsFiniteType)
     (h₂ : (etaleSubmoduleRestrict B S hS g₂ hg₂ K).toSheafOfModules.IsQuasicoherentOnSite ∧
@@ -285,7 +291,7 @@ theorem isQuasicoherentOnSite_isFiniteType_of_pair {Y Y₁ Y₂ : AlgebraicSpace
     | ⟨false⟩ => hg₂
   refine isQuasicoherentOnSite_isFiniteType_of_etaleSubmoduleRestrict B S hS
     (pairMember B S hS Y₁ Y₂) (pairMemberHom B S hS g₁ g₂) hg
-    ⟨Y.2, fun b => (pairMember B S hS Y₁ Y₂ b).2, hg, ?_⟩ K ?_
+    ⟨Y.property, fun b => (pairMember B S hS Y₁ Y₂ b).property, hg, ?_⟩ K ?_
   · refine Set.eq_univ_iff_forall.mpr fun z => ?_
     rcases hcov z with hz | hz
     · exact Set.mem_iUnion.mpr ⟨⟨true⟩, hz⟩
@@ -300,13 +306,13 @@ affine with the extension property, and let `U'' ⊇ Uo` be a quasi-compact open
 every quasi-coherent submodule of finite type over `U''` extends to `W`. -/
 theorem extension_of_isElementaryDistinguishedSquare_of_le (hZ : B.Contains (⊤_ Scheme.{u}))
     {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1) (hVa : IsAffineSpace B S hS V)
+    {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj) (hVa : IsAffineSpace B S hS V)
     (hPV : ExtensionProperty B S hS (edsEtale B S hS hsq))
-    (U'' : Subfunctor W.1) (hU'' : IsOpenSubspace B S hS U'') (hUoU'' : Uo ≤ U'')
+    (U'' : Subfunctor W.obj) (hU'' : IsOpenSubspace B S hS U'') (hUoU'' : Uo ≤ U'')
     (hU''qc : IsQuasiCompactSpace B S hS U''.toFunctor)
-    (F : Modules.{u, u} B S hS W.1 W.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS W.obj W.property) (hF : F.IsQuasicoherentOnSite)
     (G'' : ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS U'' hU'')
       (isEtale_openSubspaceHom B S hS U'' hU'')).obj F).Submodule)
     (hG''q : G''.toSheafOfModules.IsQuasicoherentOnSite)
@@ -328,12 +334,13 @@ theorem extension_of_isElementaryDistinguishedSquare_of_le (hZ : B.Contains (⊤
     ⟨hG''q, hG''f⟩
   let Vs := edsEtale B S hS hsq
   have hfqc : IsQuasiCompact B S hS fV :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.2 hWqs hVqc fV
-  let V₁ : Subfunctor Vs.1 := U''.preimage fV
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.property hWqs hVqc fV
+  let V₁ : Subfunctor Vs.obj := U''.preimage fV
   have hV₁ : IsOpenSubspace B S hS V₁ :=
-    isOpenSubspace_preimage B S hS fV U'' W.2 hsq.isAlgebraicSpace hU''
+    isOpenSubspace_preimage B S hS fV U'' W.property hsq.isAlgebraicSpace hU''
   have hV₁qc : IsQuasiCompactSpace B S hS V₁.toFunctor :=
-    isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS W.2 hsq.isAlgebraicSpace fV hfqc hU''
+    isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS W.property hsq.isAlgebraicSpace fV
+      hfqc hU''
       hU''qc
   let ι₁ := openSubspaceHom B S hS (W := Vs) V₁ hV₁
   have hι₁ : IsEtale B S hS ι₁.hom := isEtale_openSubspaceHom B S hS (W := Vs) V₁ hV₁
@@ -362,16 +369,16 @@ theorem extension_of_isElementaryDistinguishedSquare_of_le (hZ : B.Contains (⊤
   have hagree : EdsGermAgree B S hS hsq U'' hU'' G'' Bm := by
     intro x t u
     have hu := value_mem_of_geometricPointLift B S hS U'' hU'' u
-    have hmem : t.1 ∈ V₁.obj (op (x.val.siteObject B S hS W.1)) := by
-      have h := t.2
-      change fV.app _ t.1 = x.val.value at h
-      show fV.app _ t.1 ∈ U''.obj _
+    have hmem : t.val ∈ V₁.obj (op (x.val.siteObject B S hS W.obj)) := by
+      have h := t.property
+      change fV.app _ t.val = x.val.value at h
+      change fV.app _ t.val ∈ U''.obj _
       rw [h]
       exact hu
     let t₁ : GeometricPointLift B S hS ι₁.hom (liftGeometricPoint B S hS f t) :=
-      ⟨⟨t.1, hmem⟩, rfl⟩
+      ⟨⟨t.val, hmem⟩, rfl⟩
     let p : GeometricPointLift B S hS σ₁.hom (liftGeometricPoint B S hS j'' u) :=
-      ⟨⟨t.1, hmem⟩, Subtype.ext (t.2.trans u.2.symm)⟩
+      ⟨⟨t.val, hmem⟩, Subtype.ext (t.property.trans u.property.symm)⟩
     calc etaleGermSet B S hS f hf Bm t
         = etaleGermSet B S hS (ι₁ ≫ f) hι₁f (etaleSubmoduleAlong B S hS ι₁ hι₁ f hf hι₁f Bm)
             (GeometricPointLift.comp B S hS f ι₁ t t₁) :=
@@ -403,9 +410,9 @@ theorem extension_of_isElementaryDistinguishedSquare_of_le (hZ : B.Contains (⊤
 property, so does `W`. -/
 theorem extensionProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains (⊤_ Scheme.{u}))
     {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
+    {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
     (hUoqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (hVa : IsAffineSpace B S hS V)
     (hPU : ExtensionProperty B S hS (openSubspaceSpace B S hS Uo hsq.isOpenSubspace))
     (hPV : ExtensionProperty B S hS (edsEtale B S hS hsq)) :
@@ -420,15 +427,15 @@ theorem extensionProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains (�
   let ι' := openSubspaceHom B S hS U' hU'
   have hι' : IsEtale B S hS ι'.hom := isEtale_openSubspaceHom B S hS U' hU'
   have hjqc : IsQuasiCompact B S hS Uo.ι :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.2 hWqs hUoqc Uo.ι
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.property hWqs hUoqc Uo.ι
   have hVqc : IsQuasiCompactSpace B S hS V := by
     obtain ⟨T, hT, ⟨e⟩⟩ := hVa
     exact IsQuasiCompactSpace.of_iso B S hS (isQuasiCompactSpace_yoneda_of_isAffine B S hS T hT)
       e.symm
   let U₀ : Subfunctor Uo.toFunctor := U'.preimage Uo.ι
-  have hU₀ : IsOpenSubspace B S hS U₀ := isOpenSubspace_preimage B S hS Uo.ι U' W.2 hUo.1 hU'
+  have hU₀ : IsOpenSubspace B S hS U₀ := isOpenSubspace_preimage B S hS Uo.ι U' W.property hUo.1 hU'
   have hU₀qc : IsQuasiCompactSpace B S hS U₀.toFunctor :=
-    isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS W.2 hUo.1 Uo.ι hjqc hU' hU'qc
+    isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS W.property hUo.1 Uo.ι hjqc hU' hU'qc
   let Uos := openSubspaceSpace B S hS Uo hUo
   let k₀ : openSubspaceSpace B S hS (W := Uos) U₀ hU₀ ⟶ Uos :=
     openSubspaceHom B S hS (W := Uos) U₀ hU₀
@@ -457,20 +464,21 @@ theorem extensionProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains (�
   have hA' : etaleSubmoduleAlong B S hS k₀ hk₀ j hj hkj A = G₀W := by
     have := congrArg (etaleSubmoduleIterToComp B S hS k₀ hk₀ j hj hkj) hA
     exact this
-  have hAG : ∀ (x : GeometricPoint B S hS W.1) (t₁ : GeometricPointLift B S hS j.hom x)
+  have hAG : ∀ (x : GeometricPoint B S hS W.obj) (t₁ : GeometricPointLift B S hS j.hom x)
       (t₂ : GeometricPointLift B S hS ι'.hom x),
       etaleGermSet B S hS j hj A t₁ = etaleGermSet B S hS ι' hι' G t₂ := by
     intro x t₁ t₂
     have hx₂ := value_mem_of_geometricPointLift B S hS U' hU' t₂
-    have hmem : t₁.1 ∈ U₀.obj (op (x.val.siteObject B S hS W.1)) := by
-      have h := t₁.2
-      change Uo.ι.app _ t₁.1 = x.val.value at h
-      show Uo.ι.app _ t₁.1 ∈ U'.obj _
+    have hmem : t₁.val ∈ U₀.obj (op (x.val.siteObject B S hS W.obj)) := by
+      have h := t₁.property
+      change Uo.ι.app _ t₁.val = x.val.value at h
+      change Uo.ι.app _ t₁.val ∈ U'.obj _
       rw [h]
       exact hx₂
-    let p : GeometricPointLift B S hS k₀.hom (liftGeometricPoint B S hS j t₁) := ⟨⟨t₁.1, hmem⟩, rfl⟩
+    let p : GeometricPointLift B S hS k₀.hom (liftGeometricPoint B S hS j
+        t₁) := ⟨⟨t₁.val, hmem⟩, rfl⟩
     let p' : GeometricPointLift B S hS m₀.hom (liftGeometricPoint B S hS ι' t₂) :=
-      ⟨⟨t₁.1, hmem⟩, Subtype.ext (t₁.2.trans t₂.2.symm)⟩
+      ⟨⟨t₁.val, hmem⟩, Subtype.ext (t₁.property.trans t₂.property.symm)⟩
     calc etaleGermSet B S hS j hj A t₁
         = etaleGermSet B S hS (k₀ ≫ j) hkj (etaleSubmoduleAlong B S hS k₀ hk₀ j hj hkj A)
             (GeometricPointLift.comp B S hS j k₀ t₁ p) :=
@@ -483,9 +491,9 @@ theorem extensionProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains (�
       _ = etaleGermSet B S hS ι' hι' G t₂ := etaleGermSet_along B S hS ι' hι' m₀ hm₀ hmι G t₂ p'
   obtain ⟨NW, hNWj, hNWι⟩ := exists_etaleSubmodule_twoOpen_glue B S hS hUo hU' A G hAG
   obtain ⟨U'', hU'', hUoU'', hU'U'', hrange''⟩ :=
-    exists_openSubspace_range_eq_union B S hS W.2 hUo hU'
+    exists_openSubspace_range_eq_union B S hS W.property hUo hU'
   have hU''qc : IsQuasiCompactSpace B S hS U''.toFunctor := by
-    refine isQuasiCompactSpace_of_isCompact_range B S hS W.2 hU'' ?_
+    refine isQuasiCompactSpace_of_isCompact_range B S hS W.property hU'' ?_
     rw [hrange'']
     exact (isCompact_range_of_isQuasiCompactSpace B S hS hUo hUoqc).union
       (isCompact_range_of_isQuasiCompactSpace B S hS hU' hU'qc)
@@ -513,11 +521,11 @@ theorem extensionProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains (�
       have hinj := pointsMap_injective_of_mono B S hS (U''.ι)
       rcases hz with ⟨w, hw⟩ | ⟨w, hw⟩
       · refine Or.inl ⟨w, hinj ((pointsMap_comp_apply B S hS aUo.hom U''.ι w).symm.trans ?_)⟩
-        show pointsMap B S hS Uo.toFunctor (Subfunctor.homOfLe hUoU'' ≫ U''.ι) w = _
+        change pointsMap B S hS Uo.toFunctor (Subfunctor.homOfLe hUoU'' ≫ U''.ι) w = _
         rw [Subfunctor.homOfLe_ι]
         exact hw
       · refine Or.inr ⟨w, hinj ((pointsMap_comp_apply B S hS aU'.hom U''.ι w).symm.trans ?_)⟩
-        show pointsMap B S hS U'.toFunctor (Subfunctor.homOfLe hU'U'' ≫ U''.ι) w = _
+        change pointsMap B S hS U'.toFunctor (Subfunctor.homOfLe hU'U'' ≫ U''.ι) w = _
         rw [Subfunctor.homOfLe_ι]
         exact hw
     · have h1 :

@@ -101,7 +101,7 @@ lemma moduleRestrictionMap_fraction {R : Type u} [CommRing R]
   let : IsScalarTower R (Localization.Away r)
       (LocalizedModule.Away (R := R) (r * s) M) :=
     IsScalarTower.of_algebraMap_smul fun a z => by
-      show φ (algebraMap R (Localization.Away r) a) • z = a • z
+      change φ (algebraMap R (Localization.Away r) a) • z = a • z
       rw [φ.commutes]
       exact IsScalarTower.algebraMap_smul (Localization.Away (r * s)) a z
   let F : LocalizedModule.Away (R := R) r M →ₗ[Localization.Away r]
@@ -136,7 +136,7 @@ lemma moduleRestrictionMap_fraction {R : Type u} [CommRing R]
       LocalizedModule.mk_smul_mk, one_mul]
     have hs : (⟨r * s, Submonoid.mem_powers (r * s)⟩ :
         Submonoid.powers (r * s)) • m = r • (s • m) := by
-      show (r * s) • m = r • (s • m)
+      change (r * s) • m = r • (s • m)
       rw [mul_smul]
     rw [← hs, LocalizedModule.mk_cancel]
   exact hlocal.smul_bijective.injective (hleft.trans hright.symm)
@@ -207,7 +207,7 @@ lemma liftedTwoGeneratorIdeal_eq (k : Type u) [Field k] :
     liftedIdeal.{u, u} (counterexampleRing k) (twoGeneratorIdeal k) =
       Ideal.span {(ULift.up (f k) : ULift.{u, u} (counterexampleRing k)),
         (ULift.up (g k) : ULift.{u, u} (counterexampleRing k))} := by
-  show (Ideal.span {f k, g k}).comap
+  change (Ideal.span {f k, g k}).comap
       (ULift.ringEquiv : ULift.{u, u} (counterexampleRing k) ≃+* counterexampleRing k) = _
   rw [← Ideal.map_symm (ULift.ringEquiv :
     ULift.{u, u} (counterexampleRing k) ≃+* counterexampleRing k), Ideal.map_span]
@@ -221,30 +221,30 @@ lemma complement_eq_basicOpen_sup (k : Type u) [Field k] :
       PrimeSpectrum.basicOpen (ULift.up (f k) : ULift.{u, u} (counterexampleRing k)) ⊔
     PrimeSpectrum.basicOpen (ULift.up (g k) : ULift.{u, u} (counterexampleRing k)) := by
   ext p
-  show ¬ (liftedIdeal.{u, u} (counterexampleRing k) (twoGeneratorIdeal k) : Ideal
-      (ULift.{u, u} (counterexampleRing k))) ≤ p.1 ↔
-    (ULift.up (f k) : ULift.{u, u} (counterexampleRing k)) ∉ p.1 ∨
-      (ULift.up (g k) : ULift.{u, u} (counterexampleRing k)) ∉ p.1
+  change ¬ (liftedIdeal.{u, u} (counterexampleRing k) (twoGeneratorIdeal k) : Ideal
+      (ULift.{u, u} (counterexampleRing k))) ≤ p.asIdeal ↔
+    (ULift.up (f k) : ULift.{u, u} (counterexampleRing k)) ∉ p.asIdeal ∨
+      (ULift.up (g k) : ULift.{u, u} (counterexampleRing k)) ∉ p.asIdeal
   rw [liftedTwoGeneratorIdeal_eq]
   have hspan :
     ({(ULift.up (f k) : ULift.{u, u} (counterexampleRing k)),
         (ULift.up (g k) : ULift.{u, u} (counterexampleRing k))} :
-          Set (ULift.{u, u} (counterexampleRing k))) ⊆ p.1 ↔
-        ULift.up (f k) ∈ p.1 ∧ ULift.up (g k) ∈ p.1 := Set.pair_subset_iff
+          Set (ULift.{u, u} (counterexampleRing k))) ⊆ p.asIdeal ↔
+        ULift.up (f k) ∈ p.asIdeal ∧ ULift.up (g k) ∈ p.asIdeal := Set.pair_subset_iff
   rw [Ideal.span_le, hspan]
-  by_cases hf : (ULift.up (f k) : ULift.{u, u} (counterexampleRing k)) ∈ p.1
+  by_cases hf : (ULift.up (f k) : ULift.{u, u} (counterexampleRing k)) ∈ p.asIdeal
   · simp [hf]
   · simp [hf]
 
 /-- The first defining relation of the counterexample ring: `f y = g x`. -/
 lemma f_mul_y_eq_g_mul_x (k : Type u) [Field k] :
     f k * y k = g k * x k := by
-  show Ideal.Quotient.mk (relationIdeal k)
+  change Ideal.Quotient.mk (relationIdeal k)
       (MvPolynomial.X (Sum.inl (0 : Fin 4)) * MvPolynomial.X (Sum.inl (3 : Fin 4))) =
     Ideal.Quotient.mk (relationIdeal k)
       (MvPolynomial.X (Sum.inl (1 : Fin 4)) * MvPolynomial.X (Sum.inl (2 : Fin 4)))
   apply Ideal.Quotient.eq.mpr
-  show _ - _ ∈ relationIdeal k
+  change _ - _ ∈ relationIdeal k
   rw [relationIdeal]
   apply Ideal.subset_span
   exact Set.mem_insert_iff.mpr (Or.inl rfl)
@@ -253,7 +253,7 @@ lemma f_mul_y_eq_g_mul_x (k : Type u) [Field k] :
 lemma relation_at_index (k : Type u) [Field k] (n : ℕ) :
     a k n * f k ^ (n + 1) + b k n * g k ^ (n + 1) = 0 := by
   apply Ideal.Quotient.eq_zero_iff_mem.mpr
-  show _ ∈ relationIdeal k
+  change _ ∈ relationIdeal k
   rw [relationIdeal]
   apply Ideal.subset_span
   right
@@ -279,10 +279,10 @@ private lemma obstruction_ne_zero (k : Type u) [Field k] (q : ℕ) :
     intro p hp
     rcases Set.mem_insert_iff.mp hp with hp | hp
     · subst p
-      show ev _ = 0
+      change ev _ = 0
       simp [ev, vars]
     · rcases hp with ⟨n, rfl⟩
-      show ev _ = 0
+      change ev _ = 0
       by_cases hn : n = q
       · subst n
         simp [ev, vars, ht]
@@ -383,7 +383,7 @@ noncomputable def gluedFractionSection_aux :
       G.map (homOfLE (le_iSup U i)).op
           (StructureSheaf.toOpenₗ B B (iSup U) m) =
         StructureSheaf.const m 1 (PrimeSpectrum.basicOpen (v i)) (by simp) := by
-    change (structureSheafInType B B).1.map
+    change (structureSheafInType B B).obj.map
         (homOfLE (le_iSup U i)).op
         (StructureSheaf.toOpenₗ B B (iSup U) m) = _
     rw [StructureSheaf.toOpenₗ_eq_const, StructureSheaf.res_const]
@@ -459,7 +459,7 @@ noncomputable def gluedFractionSection_aux :
         (liftedIdeal.{u, u} A (twoGeneratorIdeal k))) x' := by
     with_unfolding_all
       rw [← map_smul, hfx]
-      change (structureSheafInType B B).1.map c.op
+      change (structureSheafInType B B).obj.map c.op
         (StructureSheaf.toOpenₗ B B (iSup U) x') = _
       rw [StructureSheaf.toOpenₗ_eq_const]
       exact (StructureSheaf.res_const x' 1 (iSup U) (htop _) _ (htop _) c.op).trans
@@ -469,7 +469,7 @@ noncomputable def gluedFractionSection_aux :
         (liftedIdeal.{u, u} A (twoGeneratorIdeal k))) y' := by
     with_unfolding_all
       rw [← map_smul, hgy]
-      change (structureSheafInType B B).1.map c.op
+      change (structureSheafInType B B).obj.map c.op
         (StructureSheaf.toOpenₗ B B (iSup U) y') = _
       rw [StructureSheaf.toOpenₗ_eq_const]
       exact (StructureSheaf.res_const y' 1 (iSup U) (htop _) _ (htop _) c.op).trans
@@ -547,21 +547,21 @@ noncomputable def gluedFractionSection_aux :
 @[stacks 01PN "two_generator_counterexample"]
 noncomputable def gluedFractionSection :
     sectionsOnComplement (counterexampleRing k) (twoGeneratorIdeal k)
-      (counterexampleRing k) := (gluedFractionSection_aux k).1
+      (counterexampleRing k) := (gluedFractionSection_aux k).val
 
 /-- `f` times the glued section is `x`, i.e. the section restricts to `x/f` on `D(f)`. -/
 @[stacks 01PN "two_generator_counterexample"]
 theorem gluedFractionSection_f :
     f k • gluedFractionSection k =
       toComplement (counterexampleRing k) (twoGeneratorIdeal k)
-        (counterexampleRing k) (x k) := (gluedFractionSection_aux k).2.1
+        (counterexampleRing k) (x k) := (gluedFractionSection_aux k).property.1
 
 /-- `g` times the glued section is `y`, i.e. the section restricts to `y/g` on `D(g)`. -/
 @[stacks 01PN "two_generator_counterexample"]
 theorem gluedFractionSection_g :
     g k • gluedFractionSection k =
       toComplement (counterexampleRing k) (twoGeneratorIdeal k)
-        (counterexampleRing k) (y k) := (gluedFractionSection_aux k).2.2
+        (counterexampleRing k) (y k) := (gluedFractionSection_aux k).property.2
 
 /-- Restricting the section of `𝒪` on the complement of `V(I)` attached to `m` down to a standard
 open `D(f)` with `f ∈ I` gives the image of `m` under the canonical map to sections on `D(f)`. -/
@@ -577,7 +577,7 @@ lemma restrictToBasicOpen_toComplement_local (A : Type u) [CommRing A]
   let f' : B := ULift.up.{u, u} f
   let V := PrimeSpectrum.basicOpen f'
   have hf' : f' ∈ liftedIdeal A I := by
-    show ULift.ringEquiv f' ∈ I
+    change ULift.ringEquiv f' ∈ I
     simpa [ULift.ringEquiv] using hf
   have hUV : V ≤ U := Stacks.AlgebraicGeometry.IdealPowerSections.basicOpen_le_complementVanishing
     B (liftedIdeal A I) f' hf'
@@ -587,7 +587,7 @@ lemma restrictToBasicOpen_toComplement_local (A : Type u) [CommRing A]
   change ((modulesSpecToSheaf.obj (tilde M)).presheaf.map (homOfLE hUV).op)
       ((tilde.toOpen M U).hom (ULift.up.{u, u} m)) =
         (tilde.toOpen M V).hom (ULift.up.{u, u} m) at h
-  show ((modulesSpecToSheaf.obj (tilde M)).presheaf.map (homOfLE hUV).op)
+  change ((modulesSpecToSheaf.obj (tilde M)).presheaf.map (homOfLE hUV).op)
       ((tilde.toOpen M U).hom (ULift.up.{u, u} m)) =
         (tilde.toOpen M V).hom (ULift.up.{u, u} m)
   exact h
@@ -654,7 +654,7 @@ private lemma exists_pow_mul_eq_of_smul_eq {A : Type u} [CommRing A] {I : Ideal 
     rw [hconvert, hsymm, hsymmOpen] at h2
     exact h2
   obtain ⟨c, hc⟩ := LocalizedModule.mk_eq.mp hlocMk
-  obtain ⟨e, he⟩ := (Submonoid.mem_powers_iff (c : B) h').mp c.2
+  obtain ⟨e, he⟩ := (Submonoid.mem_powers_iff (c : B) h').mp c.property
   refine ⟨e + 1, fun d hd => ?_⟩
   have hc' := hc
   simp only [Submonoid.smul_def, one_smul, smul_eq_mul] at hc'

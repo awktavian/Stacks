@@ -56,7 +56,7 @@ def HasWellNighAffineModuliPieces {𝒳 : AlgebraicStacks.{u, w} B S hS}
       algebraicSpaceStack.{u, w} B S hS (yoneda.obj (Mj j)) (isAlgebraicSpace_yoneda B S hS (Mj j)))
     (bj : ∀ j, (⟨yoneda.obj (Mj j), isAlgebraicSpace_yoneda B S hS (Mj j)⟩ :
       AlgebraicSpaces B S hS) ⟶ M)
-    (hcommj : ∀ j, (fj j).hom ≫ (associatedMap B S hS (bj j).hom).1 = (gj j).hom ≫ f.hom),
+    (hcommj : ∀ j, (fj j).hom ≫ (associatedMap B S hS (bj j).hom).val = (gj j).hom ≫ f.hom),
     (∀ j, IsWellNighAffine.{u, w} B S hS (𝒳j j)) ∧
     (∀ j, IsUniformCategoricalModuliSpace B S hS
       ⟨yoneda.obj (Mj j), isAlgebraicSpace_yoneda B S hS (Mj j)⟩ (fj j).hom) ∧
@@ -81,12 +81,12 @@ theorem exists_isTwoFibreProduct_of_hasWellNighAffineModuliPieces
     (hf : UniversalHomeomorphism B S hS f) (hfp : HasWellNighAffineModuliPieces B S hS f)
     (hf' : IsUniformCategoricalModuliSpace B S hS M' f'.hom)
     (hf'u : UniversalHomeomorphism B S hS f') :
-    ∃ (g : M' ⟶ M) (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).1 = h.hom ≫ f.hom),
+    ∃ (g : M' ⟶ M) (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).val = h.hom ≫ f.hom),
       Space.IsEtale B S hS g.hom ∧ Space.IsSeparated B S hS g.hom ∧
         Nonempty (Bicategory.IsTwoFibreProduct (spaceModuliSquare B S hS h f f' g hcomm)) := by
   obtain ⟨g, ⟨e⟩, -⟩ := (isCategoricalModuliSpace_of_isUniformCategoricalModuliSpace B S hS hf')
     M (h.hom ≫ f.hom)
-  have hcomm : f'.hom ≫ (associatedMap B S hS g.hom).1 = h.hom ≫ f.hom :=
+  have hcomm : f'.hom ≫ (associatedMap B S hS g.hom).val = h.hom ≫ f.hom :=
     hom_eq_of_hom₂ B S hS e.hom
   obtain ⟨J, 𝒳j, gj, Mj, fj, bj, hcommj, hwna, hfj, hbj, hcover, hcart⟩ := hfp
   obtain ⟨hgE, hgS⟩ := isEtale_and_isSeparated_of_wellNighAffinePieces B S hS h f f' g hcomm he

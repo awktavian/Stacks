@@ -131,7 +131,7 @@ theorem exists_elementaryChart (X : CurveFamily B hZ)
     (hXaff : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj X.base))
     (ξ : Space.points B integerBase hZ X.total.obj) :
     ∃ (N : BigFppfOver B integerBase hZ) (c : yoneda.obj N ⟶ X.total.obj) (π' : N ⟶ X.base)
-      (w : N.left.1) (hw : B.Contains (Spec (.of (N.left.1.residueField w)))),
+      (w : N.left.obj) (hw : B.Contains (Spec (.of (N.left.obj.residueField w)))),
       Space.IsEtale B integerBase hZ c ∧ yoneda.map π' = c ≫ X.toBase.hom ∧
       IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj N) ∧
       Flat ((BigFppfOver.toScheme B integerBase hZ).map π') ∧
@@ -155,7 +155,7 @@ theorem exists_elementaryChart (X : CurveFamily B hZ)
     (Space.isEtale_iff_presheaf_of_yoneda B integerBase hZ E₀.toSpace).1 E₀.etale_toSpace
   let π' : E₀.scheme ⟶ X.base := yoneda.preimage (E₀.toSpace ≫ X.toBase.hom)
   have hπ' : yoneda.map π' = E₀.toSpace ≫ X.toBase.hom := yoneda.map_preimage _
-  have hid := (Space.idEtaleChart B integerBase hZ X.base).2
+  have hid := (Space.idEtaleChart B integerBase hZ X.base).property
   refine ⟨E₀.scheme, E₀.toSpace, π', E₀.point, E₀.residueField_contained, E₀.etale_toSpace, hπ',
     hNaff, X.flat _ _ _ _ π' hc hid ((Category.comp_id _).trans hπ'),
     X.finitePresentation.1 _ _ _ _ π' hc hid ((Category.comp_id _).trans hπ'), E₀.map_point,
@@ -225,8 +225,8 @@ theorem exists_fibreChart_point (X : CurveFamily B hZ) {V N G₀ : BigFppfOver B
     (q : yoneda.obj V ⟶ X.total.obj) (c : yoneda.obj N ⟶ X.total.obj) (gN : G₀ ⟶ N)
     (gV : G₀ ⟶ V) (hpb : IsPullback (yoneda.map gN) (yoneda.map gV) c q)
     (hgN : IsClosedImmersion ((BigFppfOver.toScheme B integerBase hZ).map gN))
-    (x : V.left.1) (hx : B.Contains (Spec (.of (V.left.1.residueField x))))
-    (w : N.left.1) (hw : B.Contains (Spec (.of (N.left.1.residueField w))))
+    (x : V.left.obj) (hx : B.Contains (Spec (.of (V.left.obj.residueField x))))
+    (w : N.left.obj) (hw : B.Contains (Spec (.of (N.left.obj.residueField w))))
     (hpt : Space.pointsMap B integerBase hZ (yoneda.obj N) c
       (Space.presheafPoint B integerBase hZ N w hw) =
       Space.pointsMap B integerBase hZ (yoneda.obj V) q
@@ -245,10 +245,10 @@ theorem exists_fibreChart_point (X : CurveFamily B hZ) {V N G₀ : BigFppfOver B
   set T := BigFppfOver.toScheme B integerBase hZ
   -- the two residue-field points of `ξ`
   let pw : Space.FieldValuedPoint B integerBase hZ X.total.obj :=
-    ⟨N.left.1.residueField w, hw, N.left.1.fromSpecResidueField w ≫ N.hom.1,
+    ⟨N.left.obj.residueField w, hw, N.left.obj.fromSpecResidueField w ≫ N.hom.hom,
       c.app _ (Space.residueFieldMap B integerBase hZ N w hw)⟩
   let px : Space.FieldValuedPoint B integerBase hZ X.total.obj :=
-    ⟨V.left.1.residueField x, hx, V.left.1.fromSpecResidueField x ≫ V.hom.1,
+    ⟨V.left.obj.residueField x, hx, V.left.obj.fromSpecResidueField x ≫ V.hom.hom,
       q.app _ (Space.residueFieldMap B integerBase hZ V x hx)⟩
   let rW : pw.siteObject ⟶ N := Space.residueFieldMap B integerBase hZ N w hw
   let rX : px.siteObject ⟶ V := Space.residueFieldMap B integerBase hZ V x hx
@@ -269,7 +269,7 @@ theorem exists_fibreChart_point (X : CurveFamily B hZ) {V N G₀ : BigFppfOver B
   let ℓ' := yoneda.preimage ℓ
   have hℓV : ℓ' ≫ gV = rX := yoneda.map_injective (by simp [ℓ', ℓ])
   have hℓN : ℓ' ≫ gN = f ≫ rW := yoneda.map_injective (by simp [ℓ', ℓ])
-  let pt : T.obj px.siteObject := IsLocalRing.closedPoint (V.left.1.residueField x)
+  let pt : T.obj px.siteObject := IsLocalRing.closedPoint (V.left.obj.residueField x)
   set g₀ := T.map ℓ' pt with hg₀
   have hg₀V : T.map gV g₀ = x := by
     rw [hg₀, ← Scheme.Hom.comp_apply, ← T.map_comp, hℓV]
@@ -281,16 +281,16 @@ theorem exists_fibreChart_point (X : CurveFamily B hZ) {V N G₀ : BigFppfOver B
   have hover : ∀ g, T.map gV g = x → T.map gN g = w := by
     intro g hg
     have hg' : B.Contains (Spec (.of ((T.obj G₀).residueField g))) :=
-      B.residueField_spec_contains G₀.left.2 g
+      B.residueField_spec_contains G₀.left.property g
     have h1 := Space.pointsMap_presheafPoint B integerBase hZ G₀ N gN g hg'
-      (B.residueField_spec_contains N.left.2 _)
+      (B.residueField_spec_contains N.left.property _)
     have h2 := Space.pointsMap_presheafPoint B integerBase hZ G₀ V gV g hg'
-      (B.residueField_spec_contains V.left.2 _)
+      (B.residueField_spec_contains V.left.property _)
     have hcomm := congrFun (congrArg (Space.pointsMap B integerBase hZ (yoneda.obj G₀)) hpb.w)
       (Space.presheafPoint B integerBase hZ G₀ g hg')
     simp only [Space.pointsMap_comp, Function.comp_apply, h1, h2] at hcomm
-    have hgV : gV.left.1 g = x := hg
-    have hcongr : ∀ (y : V.left.1) (hy : B.Contains (Spec (.of (V.left.1.residueField y)))),
+    have hgV : gV.left.hom g = x := hg
+    have hcongr : ∀ (y : V.left.obj) (hy : B.Contains (Spec (.of (V.left.obj.residueField y)))),
         y = x → Space.presheafPoint B integerBase hZ V y hy =
           Space.presheafPoint B integerBase hZ V x hx := by
       rintro y _ rfl; rfl
@@ -392,7 +392,7 @@ theorem exists_chartDivisorDescends_input (X : CurveFamily B hZ)
     (V : BigFppfOver B integerBase hZ) (v : V ⟶ P.siteObject) (q : yoneda.obj V ⟶ X.total.obj)
     (hV : IsPullback q (yoneda.map v) X.toBase.hom (yonedaEquiv.symm P.value))
     (E : ((BigFppfOver.toScheme B integerBase hZ).obj V).IdealSheafData)
-    (hE : Stacks.Divisors.IsEffectiveCartierDivisor E) (x : V.left.1)
+    (hE : Stacks.Divisors.IsEffectiveCartierDivisor E) (x : V.left.obj)
     (hx : (E.support : Set ((BigFppfOver.toScheme B integerBase hZ).obj V)) = {x}) :
     ∃ (Y : CurveFamily B hZ) (φ : Y ⟶ X) (t : P.siteObject ⟶ Y.base)
       (q' : yoneda.obj V ⟶ Y.total.obj),
@@ -414,8 +414,8 @@ theorem exists_chartDivisorDescends_input (X : CurveFamily B hZ)
           (BigFppfOver.toScheme B integerBase hZ).map gV) ∧
         ((E.comap ((BigFppfOver.toScheme B integerBase hZ).map gV)).subschemeι ≫
           (BigFppfOver.toScheme B integerBase hZ).map gV).ker = E := by
-  have hκx : B.Contains (Spec (.of (V.left.1.residueField x))) :=
-    B.residueField_spec_contains V.left.2 x
+  have hκx : B.Contains (Spec (.of (V.left.obj.residueField x))) :=
+    B.residueField_spec_contains V.left.property x
   obtain ⟨N, c, π', w, hκw, hc, hπ', hNaff, hflat, hlfp, hcw, huniqN, hmono⟩ :=
     exists_elementaryChart X hXaff (Space.pointsMap B integerBase hZ _ q
       (Space.presheafPoint B integerBase hZ V x hκx))
@@ -772,7 +772,7 @@ theorem exists_divisorLift_of_support_eq_singleton (X : CurveFamily B hZ)
       IsPullback q' (yoneda.map v) Y.toBase.hom (yoneda.map t) ∧ q' ≫ φ.totalMap.hom = q ∧
       IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Y.base) ∧
       Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y.toBase D ∧
-      D.1.preimage q' = (Space.closedSubspaceOfIdeal V E).1 := by
+      D.val.preimage q' = (Space.closedSubspaceOfIdeal V E).val := by
   obtain ⟨x, hx⟩ := hsupp
   obtain ⟨Y, φ, t, q', hφ, ht, htci, hq'pb, hq'q, hYaff, O, c, b, D, G, gO, gV, hc, hb, hrel, hfin,
     hG, hcomap, hci, hker⟩ := exists_chartDivisorDescends_input X hXaff P hP V v q hV E hE x hx

@@ -60,21 +60,21 @@ theorem Algebra.FiniteType.of_quotient_of_fg_of_le_nilradical {R A : Type*} [Com
   classical
   obtain ⟨s, rfl⟩ := hfg
   let C : Subalgebra R A := Algebra.adjoin R (s : Set A)
-  let gen : s → C := fun x ↦ ⟨x, Algebra.subset_adjoin x.2⟩
+  let gen : s → C := fun x ↦ ⟨x, Algebra.subset_adjoin x.property⟩
   let I : Ideal C := Ideal.span (Set.range gen)
   have hImap : I.map (algebraMap C A) = Ideal.span (s : Set A) := by
     rw [Ideal.map_span]
     congr 1
     ext x
     simp only [Set.mem_image, Set.mem_range]
-    exact ⟨by rintro ⟨_, ⟨y, rfl⟩, rfl⟩; exact y.2, fun hx ↦ ⟨_, ⟨⟨x, hx⟩, rfl⟩, rfl⟩⟩
+    exact ⟨by rintro ⟨_, ⟨y, rfl⟩, rfl⟩; exact y.property, fun hx ↦ ⟨_, ⟨⟨x, hx⟩, rfl⟩, rfl⟩⟩
   have hInil : IsNilpotent I := by
     refine (Ideal.FG.isNilpotent_iff_le_nilradical
       (show I.FG from Submodule.fg_span (Set.finite_range gen))).mpr ?_
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨x, rfl⟩
     refine mem_nilradical.mpr ((IsNilpotent.map_iff (f := C.val) Subtype.val_injective).mp ?_)
-    exact mem_nilradical.mp (hK (Ideal.subset_span x.2))
+    exact mem_nilradical.mp (hK (Ideal.subset_span x.property))
   have hRq : Algebra.FiniteType R (A ⧸ I.map (algebraMap C A)) := by
     rw [hImap]
     infer_instance
@@ -117,11 +117,11 @@ theorem locallyOfFiniteType_of_nilradical_subschemeι_comp {X Y : Scheme.{u}}
   rw [HasRingHomProperty.iff_appLE (P := @LocallyOfFiniteType)] at h ⊢
   intro U V e
   let i := X.nilradical.subschemeι
-  have hV' : IsAffineOpen (i ⁻¹ᵁ V.1) := V.2.preimage i
-  have key := Scheme.Hom.appLE_comp_appLE i f U V (i ⁻¹ᵁ V.1) e le_rfl
+  have hV' : IsAffineOpen (i ⁻¹ᵁ V.val) := V.property.preimage i
+  have key := Scheme.Hom.appLE_comp_appLE i f U V (i ⁻¹ᵁ V.val) e le_rfl
   have hc := h U ⟨_, hV'⟩ ((TopologicalSpace.Opens.map i.base).monotone e)
   rw [← key, ← Scheme.Hom.app_eq_appLE, CommRingCat.hom_comp] at hc
-  have hnoeth : IsNoetherianRing Γ(X, V.1) :=
+  have hnoeth : IsNoetherianRing Γ(X, V.val) :=
     _root_.AlgebraicGeometry.IsLocallyNoetherian.component_noetherian V
   exact RingHom.FiniteType.of_comp_of_surjective_of_ker_le_nilradical _ _
     (X.nilradical.subschemeι_app_surjective V) (IsNoetherian.noetherian _)

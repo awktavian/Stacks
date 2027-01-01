@@ -143,14 +143,14 @@ public theorem exists_admissibleBlowup_finite_cover_restrict_factors
           Stacks.Blowup.IsAdmissibleBlowup (c s ⁻¹ᵁ ((W s).ι ⁻¹ᵁ U)) r := by
   classical
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover (fun s : S ↦ ((W s : S.Opens) : Set S))
-    (fun s ↦ (W s).2) fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hWmem x⟩
+    (fun s ↦ (W s).is_open') fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hWmem x⟩
   have hcover : ∀ x : S, ∃ s ∈ F, x ∈ W s := by
     intro x
     obtain ⟨s, hs, hx⟩ := Set.mem_iUnion₂.mp (hF (Set.mem_univ x))
     exact ⟨s, hs, hx⟩
   obtain ⟨S', p, hp, hfac⟩ :=
-    exists_admissibleBlowup_forall_restrict_factors U hU (fun s : {s : S // s ∈ F} ↦ W s.1)
-      (fun s ↦ hW s.1) (fun s ↦ V s.1) (fun s ↦ c s.1) fun s ↦ hc s.1
+    exists_admissibleBlowup_forall_restrict_factors U hU (fun s : {s : S // s ∈ F} ↦ W s.val)
+      (fun s ↦ hW s.val) (fun s ↦ V s.val) (fun s ↦ c s.val) fun s ↦ hc s.val
   exact ⟨F, S', p, hcover, hp, fun s hs ↦ hfac ⟨s, hs⟩⟩
 
 end AlgebraicGeometry

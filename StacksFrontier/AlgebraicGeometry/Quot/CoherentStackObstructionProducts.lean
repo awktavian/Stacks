@@ -26,18 +26,15 @@ proof of Stacks 08WA for assumption (5) of Stacks 0CYF.
   bijective.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] HasDerivedCategory.standard
 

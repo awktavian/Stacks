@@ -80,7 +80,7 @@ thickening of `Z` over `h_U` for a morphism `r : T ⟶ U`.  Then `j` is a univer
 thickening of `Z₀` over `U`. -/
 theorem isUniversalFirstOrderThickening_representedClosedHom {T U : BigFppfOver B S hS}
     (Zc : ClosedSubspaces B S hS (yoneda.obj T)) (r : T ⟶ U)
-    (hU : IsUniversalFirstOrderThickening B S hS Zc.1 (schemeSpaceMap r)) :
+    (hU : IsUniversalFirstOrderThickening B S hS Zc.val (schemeSpaceMap r)) :
     Stacks.Thickenings.IsUniversalFirstOrderThickening
       ((BigFppfOver.toScheme B S hS).map (representedClosedHom B S hS T Zc ≫ r))
       ((BigFppfOver.toScheme B S hS).map (representedClosedHom B S hS T Zc))
@@ -89,16 +89,17 @@ theorem isUniversalFirstOrderThickening_representedClosedHom {T U : BigFppfOver 
   -- structure morphism of a universal first-order thickening (Stacks 0609)
   have hmono : Mono (yoneda.map (representedClosedHom B S hS T Zc)) := by
     rw [yoneda_map_representedClosedHom]
-    have : IsIso (Zc.2.2.rep.fst (idEtaleChart B S hS T).1.hom) :=
+    have : IsIso (Zc.property.2.rep.fst (idEtaleChart B S hS T).obj.hom) :=
       isIso_representedClosedMap_hom B S hS T Zc
-    exact mono_comp (Zc.2.2.rep.fst (idEtaleChart B S hS T).1.hom) Zc.1.ι
+    have : Mono (Zc.property.2.rep.fst (idEtaleChart B S hS T).obj.hom) := IsIso.mono_of_iso _
+    exact mono_comp (Zc.property.2.rep.fst (idEtaleChart B S hS T).obj.hom) Zc.val.ι
   have hfu' : FormallyUnramified
       ((schemeSpaceFunctor B S hS).map (representedClosedHom B S hS T Zc ≫ r)).hom := by
-    show FormallyUnramified (yoneda.map (representedClosedHom B S hS T Zc ≫ r))
+    change FormallyUnramified (yoneda.map (representedClosedHom B S hS T Zc ≫ r))
     rw [yoneda.map_comp]
     exact formallyUnramified_comp _ _
       (formallyUnramified_of_mono (yoneda.map (representedClosedHom B S hS T Zc)))
-      (formallyUnramified_of_isUniversalFirstOrderThickening B S hS Zc.1 (schemeSpaceMap r) hU)
+      (formallyUnramified_of_isUniversalFirstOrderThickening B S hS Zc.val (schemeSpaceMap r) hU)
   have : _root_.AlgebraicGeometry.FormallyUnramified
       ((BigFppfOver.toScheme B S hS).map (representedClosedHom B S hS T Zc ≫ r)) :=
     formallyUnramified_map_of_formallyUnramified B S hS _ hfu'
@@ -108,12 +109,12 @@ theorem isUniversalFirstOrderThickening_representedClosedHom {T U : BigFppfOver 
     { formallyUnramified := hfu'
       ambient := schemeSpace T
       toBase := schemeSpaceMap r
-      sub := Zc.1
+      sub := Zc.val
       isUniversal := hU
       sourceIso := @asIso _ _ _ _ (representedClosedMap B S hS T Zc).hom
         (isIso_representedClosedMap_hom B S hS T Zc)
       sourceIso_ι_toBase := by
-        show (Zc.2.2.rep.fst (idEtaleChart B S hS T).1.hom ≫ Zc.1.ι) ≫ yoneda.map r = _
+        change (Zc.property.2.rep.fst (idEtaleChart B S hS T).obj.hom ≫ Zc.val.ι) ≫ yoneda.map r = _
         rw [← yoneda_map_representedClosedHom]
         exact (yoneda.map_comp _ _).symm }
   have ht := isUniversal_siteThickening B S hS (representedClosedHom B S hS T Zc ≫ r)

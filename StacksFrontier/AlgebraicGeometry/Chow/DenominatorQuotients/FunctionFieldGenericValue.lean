@@ -231,7 +231,7 @@ variable [IsLocallyNoetherian X]
 the meromorphic section of `𝒪_X` attached to `g` is the order of vanishing of `g` at the generic
 point of `Z`. -/
 theorem orderOfVanishingMeromorphic_meromorphicSectionOfFunctionField
-    (Z : Stacks.Divisors.PrimeDivisor X) :
+    (Z : AlgebraicGeometry.PrimeDivisor X) :
     Stacks.Divisors.orderOfVanishingMeromorphic X (unitModule X)
         (meromorphicSectionOfFunctionField X g)
         (isRegularMeromorphicSection_meromorphicSectionOfFunctionField X g) Z =
@@ -248,7 +248,7 @@ This is the orientation that the distance function of Stacks 02MG actually gives
 along `𝒪_X ⊇ I, gI` reads `d(𝒪_X, gI) − d(𝒪_X, I) = d(I, gI) = ord(g)`. The source states the
 difference the other way round. -/
 theorem sheafMultiplicity_denominator_sub_eq_orderOfVanishing
-    (Z : Stacks.Divisors.PrimeDivisor X) :
+    (Z : AlgebraicGeometry.PrimeDivisor X) :
     Stacks.Chow.sheafMultiplicity (cokernel (denominatorIdealMul X (unitModule X)
           (meromorphicSectionOfFunctionField X g))) Z.genericPoint -
         Stacks.Chow.sheafMultiplicity (cokernel (denominatorIdealι X (unitModule X)

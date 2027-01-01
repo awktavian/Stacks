@@ -70,10 +70,10 @@ universe w w' v u v' u'
 
 namespace Stacks.Cohomology.SiteModules
 
-open _root_.AlgebraicGeometry (RingedTopos)
+open _root_.AlgebraicGeometry (RingedSite)
 open Stacks.Sheaves.RingedToposModules (pushforwardModules)
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -117,7 +117,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 structure sheaf act the same way on a morphism of modules.  Stated at a variable morphism, where
 the identification of the two spellings is between small terms. -/
 theorem moduleSetSheafFunctor_map_eq_topos {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) :
     (moduleSetSheafFunctor B S hS Z).map φ =
       (Sheaf.moduleSheafFunctor
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Z).O)).map φ :=
@@ -126,7 +126,7 @@ theorem moduleSetSheafFunctor_map_eq_topos {Z : AlgebraicSpaces B S hS}
 /-- The inverse of a component of `AlgebraicGeometry.Space.modulePushforwardIso` is the identity
 on sections. -/
 theorem modulePushforwardIso_inv_app_val_app {Z W : AlgebraicSpaces B S hS} (k : Z ⟶ W)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (V : (SmallEtale B S hS W.1)ᵒᵖ)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (V : (SmallEtale B S hS W.obj)ᵒᵖ)
     (y : ((modulePushforward B S hS k).obj M).val.obj V) :
     ((modulePushforwardIso B S hS k).inv.app M).val.app V y = y :=
   (modulePushforwardIso_hom_app_val_app B S hS k M V
@@ -136,7 +136,7 @@ theorem modulePushforwardIso_inv_app_val_app {Z W : AlgebraicSpaces B S hS} (k :
 /-- **The inverse comparison of the two direct images of modules is the identity on underlying
 sheaves of sets.** -/
 theorem moduleSheafFunctor_map_modulePushforwardIso_inv_app {Z W : AlgebraicSpaces B S hS}
-    (k : Z ⟶ W) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (k : Z ⟶ W) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (Sheaf.moduleSheafFunctor
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS W).O)).map
         ((modulePushforwardIso B S hS k).inv.app M) =
@@ -147,7 +147,7 @@ theorem moduleSheafFunctor_map_modulePushforwardIso_inv_app {Z W : AlgebraicSpac
 /-- The global sections of the direct image of a module, as global sections of the geometric
 direct image of its underlying sheaf of sets. -/
 abbrev modulePushforwardSectionsEquivToposPushforward {Z W : AlgebraicSpaces B S hS}
-    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.1 Z.2) :
+    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.obj Z.property) :
     ((modulePushforward B S hS k).obj N).sections ≃
       ((smallEtaleRingedToposModulesHom B S hS k).toToposHom.pushforward.obj
         ((Sheaf.moduleSheafFunctor
@@ -158,7 +158,7 @@ abbrev modulePushforwardSectionsEquivToposPushforward {Z W : AlgebraicSpaces B S
 /-- **Stacks 0732 at the module spelling of the direct image, on global sections**, is the
 geometric comparison of the global sections of the underlying sheaves of sets. -/
 theorem globalSectionsPushforwardIsoSite_hom_app_apply {Z W : AlgebraicSpaces B S hS}
-    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.1 Z.2)
+    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.obj Z.property)
     (s : ((modulePushforward B S hS k).obj N).sections) :
     ((globalSectionsPushforwardIsoSite B S hS k).hom.app N).hom s =
       terminalHomEquivSections ((Sheaf.moduleSheafFunctor
@@ -170,7 +170,7 @@ theorem globalSectionsPushforwardIsoSite_hom_app_apply {Z W : AlgebraicSpaces B 
       Stacks.Cohomology.SiteModules.globalSectionsPushforwardEquiv
         (smallEtaleRingedToposModulesHom B S hS k) N
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)).map
           ((modulePushforwardIso B S hS k).inv.app N)).hom s) := rfl
   have hsec : (terminalHomEquivSections
         ((smallEtaleRingedToposModulesHom B S hS k).toToposHom.pushforward.obj
@@ -178,7 +178,7 @@ theorem globalSectionsPushforwardIsoSite_hom_app_apply {Z W : AlgebraicSpaces B 
             (Stacks.SheafOfModules.Tensor.ringSheaf
               (smallEtaleRingedTopos B S hS Z).O)).obj N))).symm
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)).map
           ((modulePushforwardIso B S hS k).inv.app N)).hom s) =
       (terminalHomEquivSections _).symm (modulePushforwardSectionsEquivToposPushforward k N s) :=
     Sheaf.hom_ext_sections fun V _ ↦ modulePushforwardIso_inv_app_val_app k N V (s.val V)
@@ -192,7 +192,7 @@ theorem globalSectionsPushforwardIsoSite_hom_app_apply {Z W : AlgebraicSpaces B 
 /-- `globalSectionsPushforwardIsoSite_hom_app_apply` with the underlying sheaves of sets at the
 pinned forgetful functor `AlgebraicGeometry.Space.moduleSetSheafFunctor`. -/
 theorem globalSectionsPushforwardIsoSite_hom_app_apply_set {Z W : AlgebraicSpaces B S hS}
-    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.1 Z.2)
+    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.obj Z.property)
     (s : ((modulePushforward B S hS k).obj N).sections) :
     ((globalSectionsPushforwardIsoSite B S hS k).hom.app N).hom s =
       terminalHomEquivSections ((moduleSetSheafFunctor B S hS Z).obj N)
@@ -206,8 +206,8 @@ variable (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
 /-- `pushforwardTerminalHomEquiv_comp_eqToHom` with the equality of direct images spelled
 through `AlgebraicGeometry.Space.smallEtaleDirectImage`. -/
 theorem pushforwardTerminalHomEquiv_comp_eqToHom {Z W : AlgebraicSpaces B S hS} {k k' : Z ⟶ W}
-    (h : k = k') (F : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
-    (c : ⊤_ (Sheaf (SmallEtale.topology B S hS W.1) (Type u)) ⟶
+    (h : k = k') (F : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
+    (c : ⊤_ (Sheaf (SmallEtale.topology B S hS W.obj) (Type u)) ⟶
       (smallEtaleDirectImage B S hS k).obj F) :
     (smallEtaleRingedToposModulesHom B S hS k').toToposHom.pushforwardTerminalHomEquiv F
         (c ≫ (eqToHom (congrArg (fun m : Z ⟶ W ↦ smallEtaleDirectImage B S hS m) h)).app F) =
@@ -218,8 +218,8 @@ theorem pushforwardTerminalHomEquiv_comp_eqToHom {Z W : AlgebraicSpaces B S hS} 
 /-- `pushforwardTerminalHomEquiv_squareComparison` with the comparison of **Stacks 03G2**,
 part (3), spelled through `AlgebraicGeometry.Space.smallEtaleDirectImageCompIso`. -/
 theorem pushforwardTerminalHomEquiv_squareComparison (comm : g' ≫ f = f' ≫ g)
-    (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u))
-    (x : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶
+    (E : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u))
+    (x : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) ⟶
       (smallEtaleDirectImage B S hS f).obj ((smallEtaleDirectImage B S hS g').obj E)) :
     (smallEtaleRingedToposModulesHom B S hS f').toToposHom.pushforwardTerminalHomEquiv E
         ((smallEtaleRingedToposModulesHom B S hS g).toToposHom.pushforwardTerminalHomEquiv
@@ -256,8 +256,8 @@ theorem pushforwardTerminalHomEquiv_squareComparison (comm : g' ≫ f = f' ≫ g
 /-- Reading a global section of the underlying sheaf of `k_*N` as one of the geometric direct
 image of the underlying sheaf of `N`, and back, is the identity, at the pinned spelling. -/
 theorem terminalHomEquivSections_symm_modulePushforwardSections {Z W : AlgebraicSpaces B S hS}
-    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.1 Z.2)
-    (z : ⊤_ (Sheaf (SmallEtale.topology B S hS W.1) (Type u)) ⟶
+    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.obj Z.property)
+    (z : ⊤_ (Sheaf (SmallEtale.topology B S hS W.obj) (Type u)) ⟶
       (moduleSetSheafFunctor B S hS W).obj ((modulePushforward B S hS k).obj N)) :
     (terminalHomEquivSections ((smallEtaleDirectImage B S hS k).obj
         ((moduleSetSheafFunctor B S hS Z).obj N))).symm
@@ -267,12 +267,13 @@ theorem terminalHomEquivSections_symm_modulePushforwardSections {Z W : Algebraic
 /-- The global sections of a morphism of modules into a direct image, read on the underlying
 sheaves of sets, at the pinned spelling. -/
 theorem terminalHomEquivSections_symm_globalSectionsFunctor_map {Z W : AlgebraicSpaces B S hS}
-    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.1 Z.2) {M : Modules.{u, u} B S hS W.1 W.2}
+    (k : Z ⟶
+        W) (N : Modules.{u, u} B S hS Z.obj Z.property) {M : Modules.{u, u} B S hS W.obj W.property}
     (φ : M ⟶ (modulePushforward B S hS k).obj N) (s : M.sections) :
     (terminalHomEquivSections ((smallEtaleDirectImage B S hS k).obj
         ((moduleSetSheafFunctor B S hS Z).obj N))).symm
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).map φ).hom s) =
+          (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)).map φ).hom s) =
       (terminalHomEquivSections ((moduleSetSheafFunctor B S hS W).obj M)).symm s ≫
         (moduleSetSheafFunctor B S hS W).map φ :=
   rfl
@@ -280,8 +281,8 @@ theorem terminalHomEquivSections_symm_globalSectionsFunctor_map {Z W : Algebraic
 /-- `pushforwardTerminalHomEquiv_squareComparison` read on compatible families of sections, for a
 morphism `m` known to be the comparison of **Stacks 03G2**, part (3), around the square. -/
 theorem terminalHomEquivSections_squareComparison (comm : g' ≫ f = f' ≫ g)
-    (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u))
-    (x : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶
+    (E : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u))
+    (x : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) ⟶
       (smallEtaleDirectImage B S hS f).obj ((smallEtaleDirectImage B S hS g').obj E))
     (m : (smallEtaleDirectImage B S hS f).obj ((smallEtaleDirectImage B S hS g').obj E) ⟶
       (smallEtaleDirectImage B S hS g).obj ((smallEtaleDirectImage B S hS f').obj E))
@@ -302,7 +303,8 @@ theorem terminalHomEquivSections_squareComparison (comm : g' ≫ f = f' ≫ g)
 
 /-- Stacks 0732 for two composable direct images of modules, on underlying sheaves of sets. -/
 private theorem globalSectionsPushforwardIsoSite_hom_app_comp_apply
-    {Z W V : AlgebraicSpaces B S hS} (k : Z ⟶ W) (j : W ⟶ V) (N : Modules.{u, u} B S hS Z.1 Z.2)
+    {Z W V : AlgebraicSpaces B S hS} (k : Z ⟶ W) (j : W ⟶
+        V) (N : Modules.{u, u} B S hS Z.obj Z.property)
     (t : ((modulePushforward B S hS j).obj ((modulePushforward B S hS k).obj N)).sections) :
     ((globalSectionsPushforwardIsoSite B S hS k).hom.app N).hom
         (((globalSectionsPushforwardIsoSite B S hS j).hom.app
@@ -327,7 +329,7 @@ private theorem globalSectionsPushforwardIsoSite_hom_app_comp_apply
 /-- One side of `globalSectionsPushforwardIsoSite_squareComparison`, on underlying sheaves of
 sets. -/
 theorem globalSectionsPushforwardIsoSite_squareComparison_right
-    (N : Modules.{u, u} B S hS X'.1 X'.2)
+    (N : Modules.{u, u} B S hS X'.obj X'.property)
     (s : ((modulePushforward B S hS f).obj ((modulePushforward B S hS g').obj N)).sections) :
     ((globalSectionsPushforwardIsoSite B S hS g').hom.app N).hom
         (((globalSectionsPushforwardIsoSite B S hS f).hom.app
@@ -345,13 +347,13 @@ theorem globalSectionsPushforwardIsoSite_squareComparison_right
 /-- The other side of `globalSectionsPushforwardIsoSite_squareComparison`, on underlying sheaves
 of sets. -/
 theorem globalSectionsPushforwardIsoSite_squareComparison_left (comm : g' ≫ f = f' ≫ g)
-    (N : Modules.{u, u} B S hS X'.1 X'.2)
+    (N : Modules.{u, u} B S hS X'.obj X'.property)
     (s : ((modulePushforward B S hS f).obj ((modulePushforward B S hS g').obj N)).sections) :
     ((globalSectionsPushforwardIsoSite B S hS f').hom.app N).hom
         (((globalSectionsPushforwardIsoSite B S hS g).hom.app
           ((modulePushforward B S hS f').obj N)).hom
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map
+            (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map
             ((modulePushforwardSquareComparison B S hS g' f' f g comm).app N)).hom s)) =
       terminalHomEquivSections ((moduleSetSheafFunctor B S hS X').obj N)
         ((smallEtaleRingedToposModulesHom B S hS f').toToposHom.pushforwardTerminalHomEquiv
@@ -382,13 +384,13 @@ On underlying sheaves of sets the comparison of the composite direct images is t
 Stacks 0732 is the geometric comparison of global sections, which is compatible with composites
 (`MorphismOfTopoi.pushforwardTerminalHomEquiv_natTrans`). -/
 theorem globalSectionsPushforwardIsoSite_squareComparison (comm : g' ≫ f = f' ≫ g)
-    (N : Modules.{u, u} B S hS X'.1 X'.2)
+    (N : Modules.{u, u} B S hS X'.obj X'.property)
     (s : ((modulePushforward B S hS f).obj ((modulePushforward B S hS g').obj N)).sections) :
     ((globalSectionsPushforwardIsoSite B S hS f').hom.app N).hom
         (((globalSectionsPushforwardIsoSite B S hS g).hom.app
           ((modulePushforward B S hS f').obj N)).hom
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map
+            (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map
             ((modulePushforwardSquareComparison B S hS g' f' f g comm).app N)).hom s)) =
       ((globalSectionsPushforwardIsoSite B S hS g').hom.app N).hom
         (((globalSectionsPushforwardIsoSite B S hS f).hom.app

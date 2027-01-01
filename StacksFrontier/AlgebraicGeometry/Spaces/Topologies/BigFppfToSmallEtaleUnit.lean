@@ -75,7 +75,7 @@ whose underlying presheaf, read on the big fppf slice at `X`, is an fppf sheaf. 
 theorem isIso_fppfToBigEtaleMorphism_unit_app_of_isSheaf (X : T.Spaces)
     (K : Sheaf (E.bigEtaleTopology (etaleSpace T E h X)) (Type (u + 1)))
     (hK : Presheaf.IsSheaf (BigFppfSpaceOver.topology T X)
-      ((Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).functor.op ⋙ K.obj)) :
+      ((Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).functor.op ⋙ K.obj)) :
     IsIso ((fppfToBigEtaleMorphism T E h X).adj.unit.app K) := by
   cases T with
   | mk tScheme tSchemeMem tInitial tInitialSmall tInitialFppf tBound tOrdinal tOrdinalLim
@@ -100,12 +100,12 @@ theorem isIso_fppfToSmallEtaleMorphism_unit_app_of_isSheaf (X : T.Spaces)
     (G : Sheaf (Space.SpacesEtale.topology E.fppfSite S E.fppf_mem (etaleSpace T E h X))
       (Type (u + 1)))
     (hG : Presheaf.IsSheaf (BigFppfSpaceOver.topology T X)
-      ((Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).functor.op ⋙
+      ((Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).functor.op ⋙
         ((E.bigToSmallEtaleMorphism (etaleSpace T E h X)).inverseImage.obj G).obj)) :
     IsIso ((fppfToSmallEtaleMorphism T E h X).adj.unit.app G) := by
   have := E.isIso_bigToSmallEtaleMorphism_unit (etaleSpace T E h X)
   have := isIso_fppfToBigEtaleMorphism_unit_app_of_isSheaf T E h X _ hG
-  show IsIso (((E.bigToSmallEtaleMorphism (etaleSpace T E h X)).adj.comp
+  change IsIso (((E.bigToSmallEtaleMorphism (etaleSpace T E h X)).adj.comp
     (fppfToBigEtaleMorphism T E h X).adj).unit.app G)
   rw [Adjunction.comp_unit_app]
   infer_instance

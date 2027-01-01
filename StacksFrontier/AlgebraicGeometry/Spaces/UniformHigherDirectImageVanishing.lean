@@ -42,9 +42,14 @@ not assumed.
   algebraic space is a representable algebraic space.
 * `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_schemeBase`: the reduction,
   at a fixed bound `N`.
-* `AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_modulePushforward`:
-  **[Stacks, Tag 073G]** in its existential form, with the quantifiers of the source — one `N`,
-  then every base change, then every quasi-coherent module, then every degree `≥ N`.
+* `AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_modulePushforward`: the
+  reduction in the quantifier order of [Stacks, Tag 073G] — one `N`, then every base change,
+  then every quasi-coherent module, then every degree `≥ N`.
+
+[Stacks, Tag 073G] itself is
+`AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_modulePushforward_of_qcqs` of
+`StacksFrontier/AlgebraicGeometry/Spaces/HigherDirectImageUniformBound.lean`, proved there by a
+different route; the statements of this file record the source's step (2).
 
 ## Implementation notes
 
@@ -59,14 +64,11 @@ form that makes step (1) unnecessary: étale scheme charts of `Y'` are a detecti
 zero module (`AlgebraicGeometry.Space.isZero_iff_forall_isZero_etaleModulePullback_chartToSpace`),
 so no surjective étale cover of `Y` has to be chosen and [Stacks, Tag 03H6] is not used.  Steps
 (3) and (4) — everything that produces a number — are the hypothesis
-`AlgebraicGeometry.Space.SchemeBaseUniformVanishing`, which is **not** proved here.  Its ingredient
-[Stacks, Tag 072C] is in this development only with its own `h072B` carried
-(`AlgebraicGeometry.Space.exists_forall_isZero_cohomologyOverBase_of_isQuasiCompactSpace`), its
-ingredient [Stacks, Tag 0720] only up to its affine-base case
-(`AlgebraicGeometry.Space.isQuasicoherentOnSite_rightDerived_of_forall_affine_chart`) and its
-ingredient [Stacks, Tag 0733] only with three hypotheses carried
-(`AlgebraicGeometry.Space.cohomologyChartIsoSectionsHigherDirectImage`), so the affine case of the
-bound cannot be assembled here.
+`AlgebraicGeometry.Space.SchemeBaseUniformVanishing` of this file.  That hypothesis holds for
+every quasi-compact and quasi-separated `f` with `Y` quasi-compact: it is a special case of
+`AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_modulePushforward_of_qcqs`, which
+proves [Stacks, Tag 073G] along the induction principle of [Stacks, Tag 08GP] instead of
+through [Stacks, Tag 072C], [Stacks, Tag 0720] and [Stacks, Tag 0733].
 
 **The reduction is to schemes, not to affine schemes.**  The source reduces to an affine base;
 the detecting family used here is all étale scheme charts, so the hypothesis carried below is
@@ -81,11 +83,12 @@ chart base change along a non-representable `f'` the top arrow `V' ×_{Y'} X' �
 morphism of algebraic spaces and not the structure morphism of a scheme chart, so the
 injective-preservation half of [Stacks, Tag 03F3], part (1), is needed for an arbitrary étale
 morphism rather than in the chart form
-`AlgebraicGeometry.Space.preservesInjectiveObjects_etaleModulePullback_chartToSpace`.  It is
-carried as `h03F3` in the statements below, in the form of a statement about every étale
-morphism of algebraic spaces over `S`; it is discharged by
-`AlgebraicGeometry.Space.preservesInjectiveObjects_etaleModulePullback`, and the conditional
-form of the clause that consumes it is
+`AlgebraicGeometry.Space.preservesInjectiveObjects_etaleModulePullback_chartToSpace`.  It is a
+hypothesis `h03F3` of the statements below, in the form of a statement about every étale
+morphism of algebraic spaces over `S`; it is proved as
+`AlgebraicGeometry.Space.preservesInjectiveObjects_etaleModulePullback` (supplied in
+`StacksFrontier/AlgebraicGeometry/Spaces/UniformHigherDirectImageVanishingEtalePullback.lean`), and
+the form of the clause that consumes it is
 `AlgebraicGeometry.Space.moduleHigherPushforwardEtaleBaseChangeIso_of_preservesInjectives`.
 
 **Quasi-compactness of `Y` is not assumed.**  Hypothesis (2) of the source is used only in its
@@ -118,11 +121,13 @@ site.
 * [Stacks Project, Tag 025Z](https://stacks.math.columbia.edu/tag/025Z)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -140,14 +145,14 @@ is isomorphic to the presheaf represented by an object of the big fppf site over
 Every such presheaf is an algebraic space, by [Stacks, Tag 025Z]; the condition is stated up to
 isomorphism because being a scheme is invariant under isomorphism of algebraic spaces. -/
 def IsRepresentableSpace (Y : AlgebraicSpaces B S hS) : Prop :=
-  ∃ T : BigFppfOver B S hS, Nonempty (Y.1 ≅ yoneda.obj T)
+  ∃ T : BigFppfOver B S hS, Nonempty (Y.obj ≅ yoneda.obj T)
 
 /-- An étale scheme chart of an algebraic space is a representable algebraic space: the presheaf
 of `AlgebraicGeometry.Space.chartSpace` is by definition the one represented by the scheme
 underlying the chart. -/
 theorem isRepresentableSpace_chartSpace (Z : AlgebraicSpaces B S hS)
-    (V : SmallEtale B S hS Z.1) : IsRepresentableSpace B S hS (chartSpace B S hS Z V) :=
-  ⟨(SmallEtale.toOver B S hS Z.1).obj V, ⟨Iso.refl _⟩⟩
+    (V : SmallEtale B S hS Z.obj) : IsRepresentableSpace B S hS (chartSpace B S hS Z V) :=
+  ⟨(SmallEtale.toOver B S hS Z.obj).obj V, ⟨Iso.refl _⟩⟩
 
 /-! ### The carried hypothesis: the vanishing bound over a scheme base -/
 
@@ -164,14 +169,15 @@ quasi-coherence of the higher direct images, [Stacks, Tag 0720], and the identif
 `H^i(X'', 𝓕'') = H^0(Y'', R^i f''_*𝓕'')` of [Stacks, Tag 0733], reduce the vanishing to that of
 `H^i(X'', 𝓕'')`, which holds above the bound `max (p + d_p)` read off from the choices of
 [Stacks, Tag 072C] — choices which survive base change, which is why the resulting integer
-depends on `f` alone.  None of those three tags is available unconditionally in this
-development; see the implementation notes of this file. -/
+depends on `f` alone.  The hypothesis holds whenever `f` is quasi-compact and quasi-separated
+and `Y` is quasi-compact, by
+`AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_modulePushforward_of_qcqs`. -/
 def SchemeBaseUniformVanishing {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N : ℕ) : Prop :=
   ∀ (Y'' X'' : AlgebraicSpaces B S hS) (g : Y'' ⟶ Y) (i : X'' ⟶ X) (f'' : X'' ⟶ Y''),
     IsPullback i f'' f g → IsRepresentableSpace B S hS Y'' →
     IsQuasiCompact B S hS f''.hom → IsQuasiSeparated B S hS f''.hom →
-    ∀ F : Modules.{u, u} B S hS X''.1 X''.2, F.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
-      have := hasInjectiveResolutions_modules B S hS X''.1 X''.2
+    ∀ F : Modules.{u, u} B S hS X''.obj X''.property, F.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
+      have := hasInjectiveResolutions_modules B S hS X''.obj X''.property
       IsZero (((modulePushforward B S hS f'').rightDerived q).obj F)
 
 /-! ### The reduction of an arbitrary base to a scheme base -/
@@ -193,9 +199,9 @@ its coefficient module is quasi-coherent because quasi-coherence is inherited by
 so `hscheme` applies to it.
 
 `h03F3` is the injective-preservation half of [Stacks, Tag 03F3], part (1), for the modules on
-the small étale sites: it is what the cited clause of [Stacks, Tag 03LX] needs and this
-development does not prove.  Quasi-compactness of `Y`, hypothesis (2) of the source, is not
-needed and not assumed. -/
+the small étale sites: it is what the cited clause of [Stacks, Tag 03LX] needs, and it is proved
+as `AlgebraicGeometry.Space.preservesInjectiveObjects_etaleModulePullback`.  Quasi-compactness of
+`Y`, hypothesis (2) of the source, is not needed and not assumed. -/
 theorem isZero_rightDerived_modulePushforward_of_schemeBase {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (N : ℕ)
@@ -203,18 +209,18 @@ theorem isZero_rightDerived_modulePushforward_of_schemeBase {X Y : AlgebraicSpac
       (etaleModulePullback.{u, u} B S hS i hi).PreservesInjectiveObjects)
     (hscheme : SchemeBaseUniformVanishing B S hS f N)
     (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y')
-    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.1 X'.2)
+    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.obj X'.property)
     (hF' : F'.IsQuasicoherentOnSite) (q : ℕ) (hq : N ≤ q) :
-    have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+    have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
     IsZero (((modulePushforward B S hS f').rightDerived q).obj F') := by
-  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
   rw [isZero_iff_forall_isZero_etaleModulePullback_chartToSpace]
   intro V'
   have hpaste : IsPullback (chartBaseChangeInclusion B S hS f' V' ≫ i')
       (chartBaseChangeProjection B S hS f' V') f (chartToSpace B S hS Y' V' ≫ g) :=
     (isPullback_chartBaseChangeInclusion B S hS f' V').paste_horiz sq
-  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f' V').1
-    (chartBaseChangeSpace B S hS f' V').2
+  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f' V').obj
+    (chartBaseChangeSpace B S hS f' V').property
   refine IsZero.of_iso ?_
     ((moduleHigherPushforwardEtaleBaseChangeIso_of_preservesInjectives B S hS
       (chartBaseChangeInclusion B S hS f' V')
@@ -233,22 +239,18 @@ theorem isZero_rightDerived_modulePushforward_of_schemeBase {X Y : AlgebraicSpac
 
 /-! ### Stacks 073G -/
 
-/-- **[Stacks, Tag 073G], with the scheme-base case carried.**  Let `f : X ⟶ Y` be a
-quasi-compact and quasi-separated morphism of algebraic spaces over `S`.  Then there is a single
-degree `n(X → Y)` such that for every algebraic space `Y'`, every morphism `Y' ⟶ Y`, every
-algebraic space `X'` making `X' ⟶ X`, `X' ⟶ Y'` a cartesian square over `f`, and every
-quasi-coherent `𝒪_{X'}`-module `𝓕'`, the higher direct images `R^q f'_*𝓕'` vanish for
-`q ≥ n(X → Y)`.
+/-- **Step (2) of the proof of [Stacks, Tag 073G], in the quantifier order of its statement.**
+Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces over `S`.
+Then there is a single degree `n(X → Y)` such that for every algebraic space `Y'`, every
+morphism `Y' ⟶ Y`, every algebraic space `X'` making `X' ⟶ X`, `X' ⟶ Y'` a cartesian square
+over `f`, and every quasi-coherent `𝒪_{X'}`-module `𝓕'`, the higher direct images `R^q f'_*𝓕'`
+vanish for `q ≥ n(X → Y)`.
 
 The quantifiers are the source's and in the source's order: `n(X → Y)` is produced once and for
 all from `f`, before any base change and before any coefficient module.  The uniformity in `Y'`
 is what `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_schemeBase` supplies;
-the integer itself comes from `hscheme`, the case of a base which is a scheme, which is **not**
-proved in this development. -/
-@[stacks 073G "the source's quantifier order -- one n from f alone, outside the base change, \
-the module and the degree -- and step (2) of its proof, the reduction of an arbitrary base to a \
-scheme base. No number is produced: hscheme (that bound over a scheme base: Stacks 0720, 0733 \
-and 072C) and h03F3 (Stacks 03F3(1), needed by 03LX) are carried; Y quasi-compact not assumed"]
+the integer itself comes from `hscheme`, the case of a base which is a scheme.  [Stacks, Tag 073G]
+itself is `AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_modulePushforward_of_qcqs`. -/
 theorem exists_forall_isZero_rightDerived_modulePushforward {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (h03F3 : ∀ (Z W : AlgebraicSpaces B S hS) (i : W ⟶ Z) (hi : IsEtale B S hS i.hom),
@@ -256,8 +258,8 @@ theorem exists_forall_isZero_rightDerived_modulePushforward {X Y : AlgebraicSpac
     (hscheme : ∃ N : ℕ, SchemeBaseUniformVanishing B S hS f N) :
     ∃ N : ℕ, ∀ (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback i' f' f g →
-      ∀ F' : Modules.{u, u} B S hS X'.1 X'.2, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
-        have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+      ∀ F' : Modules.{u, u} B S hS X'.obj X'.property, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
+        have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
         IsZero (((modulePushforward B S hS f').rightDerived q).obj F') := by
   obtain ⟨N, hN⟩ := hscheme
   exact ⟨N, fun Y' X' g i' f' sq F' hF' q hq =>
@@ -286,11 +288,11 @@ theorem isZero_rightDerived_modulePushforward_of_schemeBase_of_representable
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) (N : ℕ)
     (hscheme : SchemeBaseUniformVanishing B S hS f N)
     (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y')
-    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.1 X'.2)
+    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.obj X'.property)
     (hF' : F'.IsQuasicoherentOnSite) (q : ℕ) (hq : N ≤ q) :
-    have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+    have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
     IsZero (((modulePushforward B S hS f').rightDerived q).obj F') := by
-  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
   have hf' : yoneda.relativelyRepresentable f'.hom :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (AlgebraicSpaces.isPullback_hom _ _ _ sq) hf
@@ -301,8 +303,8 @@ theorem isZero_rightDerived_modulePushforward_of_schemeBase_of_representable
       (smallBaseChangeChartMap B S hS f' hf' V') f (chartToSpace B S hS Y' V' ≫ g) :=
     (isPullback_smallBaseChangeChart B S hS f' hf' V').paste_horiz sq
   have := hasInjectiveResolutions_modules B S hS
-    (chartSpace B S hS X' ((smallBaseChange B S hS f' hf').obj V')).1
-    (chartSpace B S hS X' ((smallBaseChange B S hS f' hf').obj V')).2
+    (chartSpace B S hS X' ((smallBaseChange B S hS f' hf').obj V')).obj
+    (chartSpace B S hS X' ((smallBaseChange B S hS f' hf').obj V')).property
   refine IsZero.of_iso ?_
     ((moduleHigherPushforwardChartBaseChangeIso B S hS f' hf' V' q).app F').symm
   exact hscheme (chartSpace B S hS Y' V')
@@ -319,24 +321,22 @@ theorem isZero_rightDerived_modulePushforward_of_schemeBase_of_representable
     (isQuasicoherentOnSite_etaleModulePullback B S hS _
       (isEtale_chartToSpace B S hS X' ((smallBaseChange B S hS f' hf').obj V')) F' hF') q hq
 
-/-- **[Stacks, Tag 073G] for a representable morphism, with only the scheme-base case carried.**
+/-- **Step (2) of the proof of [Stacks, Tag 073G] for a representable morphism.**
 Let `f : X ⟶ Y` be a representable, quasi-compact and quasi-separated morphism of algebraic
 spaces over `S`.  Then there is a single degree `n(X → Y)` above which every higher direct image
 of every quasi-coherent module along every base change of `f` vanishes.
 
 This is `AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_modulePushforward` with the
-injective-preservation hypothesis `h03F3` discharged by representability. -/
-@[stacks 073G "the same for a REPRESENTABLE f, with h03F3 discharged: there the chartwise \
-identification is Stacks 071Z, which proves Stacks 03F3(1). hscheme is still carried and Y \
-quasi-compact is still not assumed"]
+injective-preservation hypothesis `h03F3` discharged by representability.  [Stacks, Tag 073G]
+itself is `AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_modulePushforward_of_qcqs`. -/
 theorem exists_forall_isZero_rightDerived_modulePushforward_of_representable
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hscheme : ∃ N : ℕ, SchemeBaseUniformVanishing B S hS f N) :
     ∃ N : ℕ, ∀ (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback i' f' f g →
-      ∀ F' : Modules.{u, u} B S hS X'.1 X'.2, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
-        have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+      ∀ F' : Modules.{u, u} B S hS X'.obj X'.property, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
+        have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
         IsZero (((modulePushforward B S hS f').rightDerived q).obj F') := by
   obtain ⟨N, hN⟩ := hscheme
   exact ⟨N, fun Y' X' g i' f' sq F' hF' q hq =>

@@ -198,7 +198,7 @@ noncomputable def gluedRestrictLeftHomSub (jU : U ⟶ Z) :
     pullback (gluedOverToBase hU hW hV φ Z) (yoneda.map jU) ⟶ A.left where
   app X := ↾fun z => A.left.map (prod.lift
       ((pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X z) (𝟙 X.unop)).op
-    (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X z).1.1.1)
+    (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X z).1.val.1)
   naturality X Y h := ConcreteCategory.hom_ext _ _ fun z => by
     have hs := NatTrans.naturality_apply
       (pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)) h z
@@ -231,7 +231,7 @@ theorem gluedRestrictLeftHomSub_app_apply (jU : U ⟶ Z) (X : Cᵒᵖ)
       A.left.map (prod.lift
           ((pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X z)
           (𝟙 X.unop)).op
-        (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X z).1.1.1) :=
+        (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X z).1.val.1) :=
   rfl
 
 /-- The comparison of `CategoryTheory.SubterminalGlueing.gluedRestrictLeftHomSub`, as a
@@ -336,7 +336,7 @@ theorem gluedRestrictRightIsoSub_hom_left_app {jU : U ⟶ Z} {jW : W ⟶ Z}
       Bb.left.map (prod.lift
           ((pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jW)).app X z)
           (𝟙 X.unop)).op
-        (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jW)).app X z).1.1.2) := by
+        (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jW)).app X z).1.val.2) := by
   have hfst : (pullback.fst (gluedOverToBase hW hU hV φ.symm Z) (yoneda.map jW)).app X
         (((Over.pullback (yoneda.map jW)).map
           (gluedOverSubSymmIso hU hW hV φ Z).hom).left.app X z) =
@@ -449,12 +449,12 @@ theorem gluedRestrictSub_comm {jU : U ⟶ Z} {jW : W ⟶ Z} (hVp : IsPullback iU
             (yoneda.map iU)).app X r ≫ iW) (𝟙 X.unop)).op
         (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X
           ((pullback.fst (pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU))
-            (yoneda.map iU)).app X r)).1.1.2) := by
+            (yoneda.map iU)).app X r)).1.val.2) := by
     rw [hfstW, gluedRestrictRightIsoSub_hom_left_app, hsqf]
     exact congrArg (fun q => Bb.left.map (prod.lift q (𝟙 X.unop)).op
       (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X
         ((pullback.fst (pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU))
-          (yoneda.map iU)).app X r)).1.1.2)) (hW _ _)
+          (yoneda.map iU)).app X r)).1.val.2)) (hW _ _)
   have hz : (pullback.fst A.hom (yoneda.map iU)).app X
         (((Over.pullback (yoneda.map iU)).map
           (gluedRestrictLeftIsoSub hU hW hV φ hZ hVp).hom).left.app X r) =
@@ -463,24 +463,24 @@ theorem gluedRestrictSub_comm {jU : U ⟶ Z} {jW : W ⟶ Z} (hVp : IsPullback iU
             (yoneda.map iU)).app X r ≫ iU) (𝟙 X.unop)).op
         (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X
           ((pullback.fst (pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU))
-            (yoneda.map iU)).app X r)).1.1.1) := by
+            (yoneda.map iU)).app X r)).1.val.1) := by
     rw [hfstU, gluedRestrictLeftHomSub_app_apply]
     exact congrArg (fun q => A.left.map (prod.lift q (𝟙 X.unop)).op
       (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X
         ((pullback.fst (pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU))
-          (yoneda.map iU)).app X r)).1.1.1)) (hU _ _)
+          (yoneda.map iU)).app X r)).1.val.1)) (hU _ _)
   exact (pullback_fst_app_hom_left hU hW hV φ
     ((pullback.snd (pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU))
       (yoneda.map iU)).app X r)
     (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X
       ((pullback.fst (pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU))
-        (yoneda.map iU)).app X r)).1.1.1)
+        (yoneda.map iU)).app X r)).1.val.1)
     (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X
       ((pullback.fst (pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU))
-        (yoneda.map iU)).app X r)).1.1.2)
+        (yoneda.map iU)).app X r)).1.val.2)
     (((pullback.fst (gluedOverToBase hU hW hV φ Z) (yoneda.map jU)).app X
       ((pullback.fst (pullback.snd (gluedOverToBase hU hW hV φ Z) (yoneda.map jU))
-        (yoneda.map iU)).app X r)).1.2) _ hz).trans hright.symm
+        (yoneda.map iU)).app X r)).1.property) _ hz).trans hright.symm
 
 end Restrict
 

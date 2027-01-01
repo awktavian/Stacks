@@ -129,14 +129,16 @@ gives a monomorphism.** -/
 lemma mono_whiskerRight_abelianSheaf_of_isTorsionFree (M : Sheaf J AddCommGrpCat.{u})
     (hM : ∀ V, Module.IsTorsionFree ℤ (M.obj.obj V))
     {X Y : Sheaf J AddCommGrpCat.{u}} (i : X ⟶ Y) (hi : Mono i) : Mono (i ▷ M) := by
-  have : Mono ((presheafToSheaf J AddCommGrpCat.{u}).map (i.hom ▷ M.obj)) := by
+  have h₁ : Mono ((presheafToSheaf J AddCommGrpCat.{u}).map (i.hom ▷ M.obj)) := by
     have := mono_whiskerRight_presheaf_of_isTorsionFree M.obj hM i.hom inferInstance
     infer_instance
   have : Mono (((presheafToSheaf J AddCommGrpCat.{u}).map i.hom ▷
       (presheafToSheaf J AddCommGrpCat.{u}).obj M.obj) ≫
       Functor.LaxMonoidal.μ (presheafToSheaf J AddCommGrpCat.{u}) Y.obj M.obj) := by
     rw [Functor.LaxMonoidal.μ_natural_left]
-    infer_instance
+    have hμ : IsIso (Functor.LaxMonoidal.μ (presheafToSheaf J AddCommGrpCat.{u}) X.obj M.obj) :=
+      (Functor.Monoidal.μIso (presheafToSheaf J AddCommGrpCat.{u}) X.obj M.obj).isIso_hom
+    exact @mono_comp _ _ _ _ _ _ (@IsIso.mono_of_iso _ _ _ _ _ hμ) _ h₁
   have : Mono ((presheafToSheaf J AddCommGrpCat.{u}).map i.hom ▷
       (presheafToSheaf J AddCommGrpCat.{u}).obj M.obj) :=
     mono_of_mono _ (Functor.LaxMonoidal.μ (presheafToSheaf J AddCommGrpCat.{u}) Y.obj M.obj)
@@ -153,7 +155,7 @@ lemma mono_whiskerRight_abelianSheaf_of_isTorsionFree (M : Sheaf J AddCommGrpCat
       ((presheafToSheaf J AddCommGrpCat.{u}).map i.hom ▷ M)) := by
     rw [hex]
     infer_instance
-  have : Mono ((presheafToSheaf J AddCommGrpCat.{u}).map i.hom ▷ M) :=
+  have h₂ : Mono ((presheafToSheaf J AddCommGrpCat.{u}).map i.hom ▷ M) :=
     (mono_comp_iff_of_isIso _ _).mp this
   have hnat : (presheafToSheaf J AddCommGrpCat.{u}).map i.hom ≫
       (sheafificationAdjunction J AddCommGrpCat.{u}).counit.app Y =
@@ -161,7 +163,9 @@ lemma mono_whiskerRight_abelianSheaf_of_isTorsionFree (M : Sheaf J AddCommGrpCat
     (sheafificationAdjunction J AddCommGrpCat.{u}).counit.naturality i
   have : Mono (((sheafificationAdjunction J AddCommGrpCat.{u}).counit.app X ▷ M) ≫ (i ▷ M)) := by
     rw [← MonoidalCategory.comp_whiskerRight, ← hnat, MonoidalCategory.comp_whiskerRight]
-    infer_instance
+    have hc : IsIso ((sheafificationAdjunction J AddCommGrpCat.{u}).counit.app Y ▷ M) :=
+      MonoidalCategory.whiskerRight_isIso _ _
+    exact @mono_comp _ _ _ _ _ _ h₂ _ (@IsIso.mono_of_iso _ _ _ _ _ hc)
   exact (mono_comp_iff_of_isIso _ _).mp this
 
 /-- **A sectionwise torsion-free abelian sheaf is flat: tensoring with it preserves finite
@@ -204,14 +208,28 @@ theorem kFlat_single_of_mono_of_isTorsionFree (N : Sheaf J AddCommGrpCat.{u})
   kFlat_single_of_isTorsionFree J M
     (fun V => ModuleSheafCohomology.isTorsionFree_of_mono J i hN V) q
 
+end Site
+
 /-! ### The canonical truncation of a K-flat complex with torsion-free terms -/
 
-omit [HasSheafify J AddCommGrpCat.{u}] in
+section Truncation
+
+variable {C : Type u} [SmallCategory.{u} C] (J : GrothendieckTopology C)
+
+attribute [local instance] Sheaf.monoidalCategory Sheaf.symmetricCategory
+
+/- The next lemma does not take `[HasSheafify J AddCommGrpCat.{u}]`, so it is stated before that
+variable. An `omit` of the variable does not suffice: the monoidal structure of abelian sheaves
+asks instance search for sheafification, which reads it off the section variable while it is in
+scope. -/
+
 /-- **Tensoring with a fixed abelian sheaf commutes with sequential colimits.** -/
 lemma hF_curriedTensor_abelianSheaves :
     ∀ X : Sheaf J AddCommGrpCat.{u},
       PreservesColimitsOfShape ℕ ((curriedTensor (Sheaf J AddCommGrpCat.{u})).obj X) :=
   fun _ => ⟨fun {_} => inferInstance⟩
+
+variable [HasSheafify J AddCommGrpCat.{u}]
 
 /-- **A sequential colimit of acyclic complexes of abelian sheaves is acyclic**, stated at an
 arbitrary colimit cocone. -/
@@ -244,7 +262,7 @@ theorem kFlat_truncGE_of_isTorsionFree_terms (m : ℤ)
     (fun N j hj => kFlat_single_of_mono_of_isTorsionFree J (P.X (m + 1))
       (hterms (m + 1) le_rfl) m N j hj)
 
-end Site
+end Truncation
 
 end Stacks.Cohomology
 

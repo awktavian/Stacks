@@ -43,7 +43,6 @@ universe u
 
 namespace Stacks.ProjectiveBundle
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 open Stacks.RelativeProj.Situation (relativeProjChart gradedSectionRestriction
   irrelevant_le_map_gradedSectionRestriction projMap_comp_relativeProjChart twistSheaf
@@ -57,15 +56,15 @@ nested-chart hypothesis, for the inverse comparison of presentations, is the cha
 theorem glueTargetLeLHS_presentation {W W' : (symSituation E).base.affineOpens} (h : W' ≤ W) :
     glueTargetLeLHS (presInv E hqc) (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)
       (schemeSheafGradedAlgebra E hqc) (toBaseAffine E)
-      (fun W => (relativeProj (schemeSheafGradedAlgebra E hqc)).chart (toBaseAffine E W).1
-        (toBaseAffine E W).2) ((1 : ℕ) : ℤ)
-      (fun W => Stacks.Chow.GenuineChern.chartTwistIso E hqc (toBaseAffine E W).1
-        (toBaseAffine E W).2)
+      (fun W => (relativeProj (schemeSheafGradedAlgebra E hqc)).chart (toBaseAffine E W).val
+        (toBaseAffine E W).property) ((1 : ℕ) : ℤ)
+      (fun W => Stacks.Chow.GenuineChern.chartTwistIso E hqc (toBaseAffine E W).val
+        (toBaseAffine E W).property)
       (presGradedHom E hqc) (irrelevant_le_map_situationGradedHom E hqc)
       (relativeProjChart_comp_presentationIso_inv_eq E hqc) h =
     chartFactorTwistHom hqc (relativeProjChart (symSituation E) W') (presInv E hqc)
-        (toBaseAffine E W).2
-        (mixedGradedHom (schemeSheafGradedAlgebra E hqc) (toBaseAffine E W).1 h
+        (toBaseAffine E W).property
+        (mixedGradedHom (schemeSheafGradedAlgebra E hqc) (toBaseAffine E W).val h
           (presGradedHom E hqc W)) (irrelevant_le_map_situationGradedHom_comp E hqc h)
         (relativeProjChart_comp_presentationIso_inv_eq_of_le E hqc h) := rfl
 
@@ -75,14 +74,14 @@ chart of `W'`. -/
 theorem glueTargetLeRHS_presentation (W' : (symSituation E).base.affineOpens) :
     glueTargetLeRHS (presInv E hqc) (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)
       (schemeSheafGradedAlgebra E hqc) (toBaseAffine E)
-      (fun W => (relativeProj (schemeSheafGradedAlgebra E hqc)).chart (toBaseAffine E W).1
-        (toBaseAffine E W).2) ((1 : ℕ) : ℤ)
-      (fun W => Stacks.Chow.GenuineChern.chartTwistIso E hqc (toBaseAffine E W).1
-        (toBaseAffine E W).2)
+      (fun W => (relativeProj (schemeSheafGradedAlgebra E hqc)).chart (toBaseAffine E W).val
+        (toBaseAffine E W).property) ((1 : ℕ) : ℤ)
+      (fun W => Stacks.Chow.GenuineChern.chartTwistIso E hqc (toBaseAffine E W).val
+        (toBaseAffine E W).property)
       (presGradedHom E hqc) (irrelevant_le_map_situationGradedHom E hqc)
       (relativeProjChart_comp_presentationIso_inv_eq E hqc) W' =
     chartFactorTwistHom hqc (relativeProjChart (symSituation E) W') (presInv E hqc)
-        (toBaseAffine E W').2 (presGradedHom E hqc W')
+        (toBaseAffine E W').property (presGradedHom E hqc W')
         (irrelevant_le_map_situationGradedHom E hqc W')
         (relativeProjChart_comp_presentationIso_inv_eq E hqc W') := rfl
 
@@ -92,10 +91,10 @@ read at the bare chart data of the glueing. -/
 theorem glueTargetLe_presentation :
     GlueTargetLe (presInv E hqc) (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)
       (schemeSheafGradedAlgebra E hqc) (toBaseAffine E)
-      (fun W => (relativeProj (schemeSheafGradedAlgebra E hqc)).chart (toBaseAffine E W).1
-        (toBaseAffine E W).2) ((1 : ℕ) : ℤ)
-      (fun W => Stacks.Chow.GenuineChern.chartTwistIso E hqc (toBaseAffine E W).1
-        (toBaseAffine E W).2)
+      (fun W => (relativeProj (schemeSheafGradedAlgebra E hqc)).chart (toBaseAffine E W).val
+        (toBaseAffine E W).property) ((1 : ℕ) : ℤ)
+      (fun W => Stacks.Chow.GenuineChern.chartTwistIso E hqc (toBaseAffine E W).val
+        (toBaseAffine E W).property)
       (presGradedHom E hqc) (irrelevant_le_map_situationGradedHom E hqc)
       (relativeProjChart_comp_presentationIso_inv_eq E hqc) :=
   fun {_ W'} h =>
@@ -112,10 +111,10 @@ theorem nonempty_presentationTwistIso :
       twistSheaf (symSituation E) ((1 : ℕ) : ℤ)) :=
   nonempty_glueTwistIso (presInv E hqc) (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)
     (schemeSheafGradedAlgebra E hqc) (toBaseAffine E)
-    (fun W => (relativeProj (schemeSheafGradedAlgebra E hqc)).chart (toBaseAffine E W).1
-        (toBaseAffine E W).2) ((1 : ℕ) : ℤ)
-    (fun W => Stacks.Chow.GenuineChern.chartTwistIso E hqc (toBaseAffine E W).1
-        (toBaseAffine E W).2)
+    (fun W => (relativeProj (schemeSheafGradedAlgebra E hqc)).chart (toBaseAffine E W).val
+        (toBaseAffine E W).property) ((1 : ℕ) : ℤ)
+    (fun W => Stacks.Chow.GenuineChern.chartTwistIso E hqc (toBaseAffine E W).val
+        (toBaseAffine E W).property)
     (presGradedHom E hqc) (irrelevant_le_map_situationGradedHom E hqc)
     (relativeProjChart_comp_presentationIso_inv_eq E hqc) (glueTargetLe_presentation E hqc)
     (fun W => isIso_twistMap_presGradedHom E hqc W)

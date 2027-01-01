@@ -4,7 +4,6 @@ public import Mathlib.Algebra.Category.Grp.Adjunctions
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homotopy
 public import Mathlib.CategoryTheory.Functor.Currying
 public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
-public import Mathlib.CategoryTheory.Limits.Presheaf
 public import Mathlib.CategoryTheory.Sites.Over
 public import Mathlib.CategoryTheory.Sites.Point.Presheaf
 public import Mathlib.CategoryTheory.Sites.Pullback
@@ -57,7 +56,7 @@ not by `CategoryTheory.Functor.ext`: the two functors agree on objects only prop
 
 `replacementTermIso_generator` and `directSumFreeEquiv_of` are applied with all their arguments
 given, and `replacementMap_generator` writes its summand index out, because the coercion
-`↑((yoneda.obj U ⋙ AddCommGrpCat.free).obj (op y.right))` and `FreeAbelianGroup (y.right ⟶ U)`
+`↑((yoneda.obj U ⋙ AddCommGrpCat.free).obj (op y.right))` and `FreeAddCommGroup (y.right ⟶ U)`
 are defeq but not syntactically equal, so the rewrites do not fire otherwise.
 
 ## References
@@ -213,22 +212,22 @@ def integerExtensionByZero_iso_freeYoneda :
 /-- The direct sum of free abelian groups on a family of types is the free abelian group on
 the sigma type of the family. -/
 def directSumFreeEquiv {I : Type*} (A : I → Type*) :
-    (⨁ i, FreeAbelianGroup (A i)) ≃+ FreeAbelianGroup (Σ i, A i) := by
+    (⨁ i, FreeAddCommGroup (A i)) ≃+ FreeAddCommGroup (Σ i, A i) := by
   classical
-  let f : (⨁ i, FreeAbelianGroup (A i)) →+ FreeAbelianGroup (Σ i, A i) :=
-    DirectSum.toAddMonoid fun i => FreeAbelianGroup.map (Sigma.mk i)
-  let g : FreeAbelianGroup (Σ i, A i) →+ (⨁ i, FreeAbelianGroup (A i)) :=
-    FreeAbelianGroup.lift fun a => DirectSum.of _ a.1 (FreeAbelianGroup.of a.2)
+  let f : (⨁ i, FreeAddCommGroup (A i)) →+ FreeAddCommGroup (Σ i, A i) :=
+    DirectSum.toAddMonoid fun i => FreeAddCommGroup.map (Sigma.mk i)
+  let g : FreeAddCommGroup (Σ i, A i) →+ (⨁ i, FreeAddCommGroup (A i)) :=
+    FreeAddCommGroup.lift fun a => DirectSum.of _ a.1 (FreeAddCommGroup.of a.2)
   refine { f with toFun := f, invFun := g, left_inv := ?_, right_inv := ?_ }
   · have h : g.comp f = AddMonoidHom.id _ := by
       apply DirectSum.addHom_ext'
       intro i
-      apply FreeAbelianGroup.lift_ext
+      apply FreeAddCommGroup.lift_ext
       intro a
       simp [f, g]
     exact DFunLike.congr_fun h
   · have h : f.comp g = AddMonoidHom.id _ := by
-      apply FreeAbelianGroup.lift_ext
+      apply FreeAddCommGroup.lift_ext
       rintro ⟨i, a⟩
       simp [f, g]
     exact DFunLike.congr_fun h
@@ -237,10 +236,10 @@ def directSumFreeEquiv {I : Type*} (A : I → Type*) :
 `⟨i, a⟩`. -/
 lemma directSumFreeEquiv_of {I : Type*} (A : I → Type*)
     [DecidableEq I] (i : I) (a : A i) :
-    directSumFreeEquiv A (DirectSum.of _ i (FreeAbelianGroup.of a)) =
-      FreeAbelianGroup.of ⟨i, a⟩ := by
-  change (DirectSum.toAddMonoid (fun i => FreeAbelianGroup.map (Sigma.mk i : A i → Σ i, A i)))
-    (DirectSum.of (fun i => FreeAbelianGroup (A i)) i (FreeAbelianGroup.of a)) = _
+    directSumFreeEquiv A (DirectSum.of _ i (FreeAddCommGroup.of a)) =
+      FreeAddCommGroup.of ⟨i, a⟩ := by
+  change (DirectSum.toAddMonoid (fun i => FreeAddCommGroup.map (Sigma.mk i : A i → Σ i, A i)))
+    (DirectSum.of (fun i => FreeAddCommGroup (A i)) i (FreeAddCommGroup.of a)) = _
   rw [DirectSum.toAddMonoid_of]
   rfl
 
@@ -265,7 +264,7 @@ def replacementTermIso (F : Cᵒᵖ ⥤ AddCommGrpCat.{u})
     (DFinsupp.mapRange.addEquiv fun x : ComposableArrows C n =>
       (e.app (op x.right)).addCommGroupIsoToAddEquiv).trans
       ((directSumFreeEquiv (fun x : ComposableArrows C n => x.right ⟶ U)).trans
-        (FreeAbelianGroup.equivOfEquiv (overSimplexEquiv U n)))
+        (FreeAddCommGroup.equivOfEquiv (overSimplexEquiv U n)))
 
 /-- `replacementTermIso` sends the generator indexed by a string `x` and an arrow `f` to `U`
 to the corresponding simplex `overSimplexEquiv U n ⟨x, f⟩`. -/
@@ -274,23 +273,23 @@ lemma replacementTermIso_generator (F : Cᵒᵖ ⥤ AddCommGrpCat.{u})
     (x : ComposableArrows C n) (f : x.right ⟶ U) :
     (replacementTermIso U F e n).hom
       ((@DirectSum.of _ _ _ (Classical.decEq _) x)
-        ((e.inv.app (op x.right)) (FreeAbelianGroup.of f))) =
-      FreeAbelianGroup.of (overSimplexEquiv U n ⟨x, f⟩) := by
+        ((e.inv.app (op x.right)) (FreeAddCommGroup.of f))) =
+      FreeAddCommGroup.of (overSimplexEquiv U n ⟨x, f⟩) := by
   classical
-  change FreeAbelianGroup.equivOfEquiv (overSimplexEquiv U n)
+  change FreeAddCommGroup.equivOfEquiv (overSimplexEquiv U n)
     (directSumFreeEquiv _ (DFinsupp.mapRange.addEquiv
       (fun y : ComposableArrows C n => (e.app (op y.right)).addCommGroupIsoToAddEquiv)
-      (DirectSum.of _ x ((e.inv.app (op x.right)) (FreeAbelianGroup.of f))))) = _
+      (DirectSum.of _ x ((e.inv.app (op x.right)) (FreeAddCommGroup.of f))))) = _
   rw [mapRangeAddEquiv_of]
   have h : (e.app (op x.right)).addCommGroupIsoToAddEquiv
-      ((e.inv.app (op x.right)) (FreeAbelianGroup.of f)) = FreeAbelianGroup.of f :=
+      ((e.inv.app (op x.right)) (FreeAddCommGroup.of f)) = FreeAddCommGroup.of f :=
     (e.app (op x.right)).addCommGroupIsoToAddEquiv.apply_symm_apply _
   rw [h]
-  change FreeAbelianGroup.equivOfEquiv (overSimplexEquiv U n)
+  change FreeAddCommGroup.equivOfEquiv (overSimplexEquiv U n)
     (directSumFreeEquiv (fun y : ComposableArrows C n => y.right ⟶ U)
       ((@DirectSum.of (ComposableArrows C n)
-        (fun y => FreeAbelianGroup (y.right ⟶ U)) _ (Classical.decEq _) x)
-        (FreeAbelianGroup.of f))) = _
+        (fun y => FreeAddCommGroup (y.right ⟶ U)) _ (Classical.decEq _) x)
+        (FreeAddCommGroup.of f))) = _
   rw [directSumFreeEquiv_of (fun y : ComposableArrows C n => y.right ⟶ U) x f]
   rfl
 
@@ -313,20 +312,20 @@ lemma replacementMap_generator (F : Cᵒᵖ ⥤ AddCommGrpCat.{u})
     (x : ComposableArrows C Δ.unop.len) (f : x.right ⟶ U) :
     replacementMap F g
       ((@DirectSum.of _ _ _ (Classical.decEq _) x)
-        ((e.inv.app (op x.right)) (FreeAbelianGroup.of f))) =
+        ((e.inv.app (op x.right)) (FreeAddCommGroup.of f))) =
       (@DirectSum.of _ _ _ (Classical.decEq _)
         (x.whiskerLeft (simplexIndexMap g.unop)))
         ((e.inv.app (op (x.whiskerLeft (simplexIndexMap g.unop)).right))
-          (FreeAbelianGroup.of
+          (FreeAddCommGroup.of
             (x.map (homOfLE (Fin.le_last
               ((simplexIndexMap g.unop).obj (Fin.last Γ.unop.len)))) ≫ f))) := by
   classical
-  rw [replacementMap_on_generator F g x ((e.inv.app (op x.right)) (FreeAbelianGroup.of f))]
+  rw [replacementMap_on_generator F g x ((e.inv.app (op x.right)) (FreeAddCommGroup.of f))]
   refine congrArg _ ?_
   have h := ConcreteCategory.congr_hom
     (e.inv.naturality (op (x.map (homOfLE (Fin.le_last
       ((simplexIndexMap g.unop).obj (Fin.last Γ.unop.len)))))))
-    (FreeAbelianGroup.of f)
+    (FreeAddCommGroup.of f)
   exact h.symm
 
 /-- For a presheaf `F` isomorphic to the free abelian presheaf on `yoneda.obj U`, the
@@ -345,21 +344,21 @@ def replacementIsoFreeNerve (F : Cᵒᵖ ⥤ AddCommGrpCat.{u})
     apply (AddMonoidHom.cancel_right
       (f := (e.inv.app (op x.right)).hom)
       (e.app (op x.right)).addCommGroupIsoToAddEquiv.symm.surjective).mp
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro f
     change (replacementTermIso U F e Γ.unop.len).hom
       (replacementMap F g
-        (DirectSum.of _ x ((e.inv.app _) (FreeAbelianGroup.of f)))) =
+        (DirectSum.of _ x ((e.inv.app _) (FreeAddCommGroup.of f)))) =
       (AddCommGrpCat.free.map ((nerve (Over U)).map g))
         ((replacementTermIso U F e Δ.unop.len).hom
-          (DirectSum.of _ x ((e.inv.app _) (FreeAbelianGroup.of f))))
+          (DirectSum.of _ x ((e.inv.app _) (FreeAddCommGroup.of f))))
     rw [replacementMap_generator,
       replacementTermIso_generator U F e Γ.unop.len
         (x.whiskerLeft (simplexIndexMap g.unop))
         (x.map (homOfLE (Fin.le_last
           ((simplexIndexMap g.unop).obj (Fin.last Γ.unop.len)))) ≫ f),
       replacementTermIso_generator U F e Δ.unop.len x f]
-    change FreeAbelianGroup.of _ = FreeAbelianGroup.of _
+    change FreeAddCommGroup.of _ = FreeAddCommGroup.of _
     congr 1
     exact overSimplexEquiv_whisker U _ x f)
 
@@ -387,8 +386,8 @@ theorem representableReplacementComplexIsoFreeNerve_generator
           AddCommGrpCat.{u}).obj (integerExtensionByZero U)).obj (op y.right))
         _ (Classical.decEq _) x)
         (((integerExtensionByZero_iso_freeYoneda U).inv.app (op x.right))
-          (FreeAbelianGroup.of f))) =
-      FreeAbelianGroup.of (overSimplexEquiv U n ⟨x, f⟩) :=
+          (FreeAddCommGroup.of f))) =
+      FreeAddCommGroup.of (overSimplexEquiv U n ⟨x, f⟩) :=
   replacementTermIso_generator U _ (integerExtensionByZero_iso_freeYoneda U) n x f
 
 /-- The functor `Fin 2 × D ⥤ D` given by the natural transformation from the identity to the

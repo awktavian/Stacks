@@ -27,6 +27,9 @@ triangulated subcategory of `D(O)` which is closed under direct sums and contain
 * [Stacks Project, Tag 0FQE](https://stacks.math.columbia.edu/tag/0FQE)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

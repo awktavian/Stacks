@@ -88,15 +88,23 @@ family with `p ≥ 1` is what the source calls the higher direct images. -/
   sga "4½ Arcata 2.3" "R^p f_* definition",
   sga "4½ Arcata 2.3.3" "higher direct images"]
 abbrev etaleAbelianHigherDirectImage (p : ℕ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (etaleAbelianDirectImage.{u, v} f).rightDerived p
 
 /-- The higher direct images of an injective abelian sheaf on the small étale site vanish in
 positive degrees: an injective object is its own injective resolution. -/
 theorem isZero_etaleAbelianHigherDirectImage_injective_succ (p : ℕ)
     (I : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) [Injective I] :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     IsZero ((etaleAbelianHigherDirectImage.{u, v} f (p + 1)).obj I) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   Functor.isZero_rightDerived_obj_injective_succ _ _ _
 
 end Stacks.EtaleCohomology

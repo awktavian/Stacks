@@ -38,13 +38,13 @@ variable {𝒞 : Type*} [Category* 𝒞] {𝒮 : Type*} [Category* 𝒮] (p : �
 /-- The value of a family of elements on an object of a fibre, transported to the base of the
 fibre. -/
 def fiberClassValue {V : 𝒞} (P : p.Fiber V) : X.obj (op V) :=
-  X.map (eqToHom P.2.symm).op (κ₀ P.1)
+  X.map (eqToHom P.property.symm).op (κ₀ P.val)
 
 /-- Two objects of a fibre with the same value: the value of the second, carried back along the
 identification of their underlying objects of the base, is the value of the first. -/
 theorem map_eqToHom_of_fiberClassValue_eq {V : 𝒞} (P Q : p.Fiber V)
     (h : fiberClassValue p X κ₀ P = fiberClassValue p X κ₀ Q) :
-    X.map (eqToHom (P.2.trans Q.2.symm)).op (κ₀ Q.1) = κ₀ P.1 := by
+    X.map (eqToHom (P.property.trans Q.property.symm)).op (κ₀ Q.val) = κ₀ P.val := by
   obtain ⟨P, hP⟩ := P
   obtain ⟨Q, hQ⟩ := Q
   change p.obj P = V at hP
@@ -60,7 +60,7 @@ variable (hκ : ∀ {P Q : 𝒮} (φ : P ⟶ Q), X.map (p.map φ).op (κ₀ Q) =
 include hκ in
 /-- A morphism `φ : P ⟶ Q` of `𝒮` over `f` relates the values transported to the bases. -/
 theorem fiberClassValue_of_isHomLift {V W : 𝒞} (f : V ⟶ W) (P : p.Fiber V) (Q : p.Fiber W)
-    (φ : P.1 ⟶ Q.1) (hφ : p.IsHomLift f φ) :
+    (φ : P.val ⟶ Q.val) (hφ : p.IsHomLift f φ) :
     fiberClassValue p X κ₀ P = X.map f.op (fiberClassValue p X κ₀ Q) := by
   have hfac := IsHomLift.fac' p f φ
   obtain ⟨P, hP⟩ := P
@@ -76,7 +76,7 @@ include hκ in
 /-- Isomorphic objects of a fibre have the same value. -/
 theorem fiberClassValue_eq_of_hom {V : 𝒞} {P Q : p.Fiber V} (i : P ⟶ Q) :
     fiberClassValue p X κ₀ P = fiberClassValue p X κ₀ Q := by
-  rw [fiberClassValue_of_isHomLift hκ (𝟙 V) P Q (Fiber.fiberInclusion.map i) i.2, op_id,
+  rw [fiberClassValue_of_isHomLift hκ (𝟙 V) P Q (Fiber.fiberInclusion.map i) i.property, op_id,
     CategoryTheory.Functor.map_id, types_id_apply]
 
 /-- **The map on isomorphism classes induced by a compatible family.** -/
@@ -97,10 +97,10 @@ theorem isoClassLiftOfCompatible_naturality [p.IsFibered] {V W : 𝒞} (f : V �
       X.map f.op (isoClassLiftOfCompatible hκ W c) := by
   induction c using _root_.Quotient.ind with
   | _ x =>
-    show isoClassLiftOfCompatible hκ V (p.isoClassPresheaf.map f.op (isoClassMk p x)) = _
+    change isoClassLiftOfCompatible hκ V (p.isoClassPresheaf.map f.op (isoClassMk p x)) = _
     rw [isoClassPresheaf_map_isoClassMk, isoClassLiftOfCompatible_mk]
-    exact fiberClassValue_of_isHomLift hκ f _ x (IsPreFibered.pullbackMap x.2 f)
-      (IsPreFibered.pullbackMap.IsCartesian x.2 f).toIsHomLift
+    exact fiberClassValue_of_isHomLift hκ f _ x (IsPreFibered.pullbackMap x.property f)
+      (IsPreFibered.pullbackMap.IsCartesian x.property f).toIsHomLift
 
 omit p in
 /-- A composite of three `eqToHom`s is an `eqToHom`. -/
@@ -255,62 +255,64 @@ theorem nonempty_iso_of_fiberClassValue_eq
       Functor.fiberClassValue _ _ (fibreTrivialization σ hσ hc P𝒯 y) Q) :
     Nonempty (P ≅ Q) := by
   have hv := Functor.map_eqToHom_of_fiberClassValue_eq _ _ _ P Q h
-  set e : P.1.x = Q.1.x := P.2.trans Q.2.symm
+  set e : P.val.x = Q.val.x := P.property.trans Q.property.symm
   have h2 := (trivializationsAlong_map_apply σ hσ hc y.obj (familyMap hc y) (familyMap_id hc y)
-    (familyMap_comp hc y) (eqToHom e).op (fibreTrivialization σ hσ hc P𝒯 y Q.1)).symm.trans hv
+    (familyMap_comp hc y) (eqToHom e).op (fibreTrivialization σ hσ hc P𝒯 y Q.val)).symm.trans hv
   have h3 := (PicardSituation.transportTrivializationIso_hom (σ := σ) (hσ := hσ) _ _).symm.trans
     (congrArg Iso.hom h2)
   have hcompat : PicardSituation.transportTrivialization (σ := σ) (hσ := hσ)
       (PicardHom.comp (familyMap hc y (eqToHom e).op.unop)
-        (show PicardHom (y.obj Q.1.x) Q.1.y.toPicardObject from Q.1.iso.hom))
-      Q.1.y.trivialization.hom =
+        (show PicardHom (y.obj Q.val.x) Q.val.y.toPicardObject from Q.val.iso.hom))
+      Q.val.y.trivialization.hom =
     PicardSituation.transportTrivialization (σ := σ) (hσ := hσ)
-      (show PicardHom (y.obj P.1.x) P.1.y.toPicardObject from P.1.iso.hom)
-      P.1.y.trivialization.hom :=
+      (show PicardHom (y.obj P.val.x) P.val.y.toPicardObject from P.val.iso.hom)
+      P.val.y.trivialization.hom :=
     (PicardSituation.sectionTransportCoherence_transport_comp σ hσ hc _ _ _).trans
-      ((congrArg _ (fibreTrivialization_hom σ hσ hc P𝒯 y Q.1).symm).trans
-        (h3.trans (fibreTrivialization_hom σ hσ hc P𝒯 y P.1)))
-  let m : PicardHom P.1.y.toPicardObject Q.1.y.toPicardObject :=
-    PicardHom.comp (show PicardHom P.1.y.toPicardObject (y.obj P.1.x) from P.1.iso.inv)
+      ((congrArg _ (fibreTrivialization_hom σ hσ hc P𝒯 y Q.val).symm).trans
+        (h3.trans (fibreTrivialization_hom σ hσ hc P𝒯 y P.val)))
+  let m : PicardHom P.val.y.toPicardObject Q.val.y.toPicardObject :=
+    PicardHom.comp (show PicardHom P.val.y.toPicardObject (y.obj P.val.x) from P.val.iso.inv)
       (PicardHom.comp (familyMap hc y (eqToHom e).op.unop)
-        (show PicardHom (y.obj Q.1.x) Q.1.y.toPicardObject from Q.1.iso.hom))
+        (show PicardHom (y.obj Q.val.x) Q.val.y.toPicardObject from Q.val.iso.hom))
   have hm : PicardSituation.transportTrivialization (σ := σ) (hσ := hσ) m
-      Q.1.y.trivialization.hom = P.1.y.trivialization.hom := by
+      Q.val.y.trivialization.hom = P.val.y.trivialization.hom := by
     refine (PicardSituation.sectionTransportCoherence_transport_comp σ hσ hc _ _ _).trans ?_
     rw [hcompat]
     refine (PicardSituation.sectionTransportCoherence_transport_comp σ hσ hc _ _ _).symm.trans ?_
-    have hinv : PicardHom.comp (show PicardHom P.1.y.toPicardObject (y.obj P.1.x) from P.1.iso.inv)
-        (show PicardHom (y.obj P.1.x) P.1.y.toPicardObject from P.1.iso.hom) =
-          PicardHom.id hc P.1.y.toPicardObject := P.1.iso.inv_hom_id
+    have hinv : PicardHom.comp (show PicardHom P.val.y.toPicardObject (y.obj P.val.x)
+        from P.val.iso.inv)
+        (show PicardHom (y.obj P.val.x) P.val.y.toPicardObject from P.val.iso.hom) =
+          PicardHom.id hc P.val.y.toPicardObject := P.val.iso.inv_hom_id
     rw [hinv]
     exact PicardSituation.sectionTransportCoherence_transport_id σ hσ hc _ _
-  let b : P.1.y ⟶ Q.1.y := (⟨m, hm⟩ : PicardSituation.SectionedPicardHom P.1.y Q.1.y)
-  obtain ⟨hP, hvP, hvP'⟩ := Functor.exists_map_eq_eqToHom_of_isHomLift_id P.1.iso P.1.vertical
-  obtain ⟨hQ, hvQ, -⟩ := Functor.exists_map_eq_eqToHom_of_isHomLift_id Q.1.iso Q.1.vertical
+  let b : P.val.y ⟶ Q.val.y := (⟨m, hm⟩ : PicardSituation.SectionedPicardHom P.val.y Q.val.y)
+  obtain ⟨hP, hvP, hvP'⟩ := Functor.exists_map_eq_eqToHom_of_isHomLift_id P.val.iso P.val.vertical
+  obtain ⟨hQ, hvQ, -⟩ := Functor.exists_map_eq_eqToHom_of_isHomLift_id Q.val.iso Q.val.vertical
   have hb' : ((sectionedPicardCFG hc (sectionTransportCoherence hc σ hσ)).val.p).map b =
-      ((picardCFG hc s).val.p).map P.1.iso.inv ≫
+      ((picardCFG hc s).val.p).map P.val.iso.inv ≫
         ((picardCFG hc s).val.p).map (y.map (eqToHom e)) ≫
-          ((picardCFG hc s).val.p).map Q.1.iso.hom := by
+          ((picardCFG hc s).val.p).map Q.val.iso.hom := by
     rw [← Functor.map_comp, ← Functor.map_comp]
     rfl
-  have hbe : ((picardCFG hc s).val.p).map P.1.iso.inv ≫
+  have hbe : ((picardCFG hc s).val.p).map P.val.iso.inv ≫
       ((picardCFG hc s).val.p).map (y.map (eqToHom e)) ≫
-        ((picardCFG hc s).val.p).map Q.1.iso.hom =
+        ((picardCFG hc s).val.p).map Q.val.iso.hom =
       eqToHom (hP.symm.trans ((congrArg (fun x ↦ ((picardCFG hc s).val.p).obj (y.obj x)) e).trans
         hQ)) := by
     rw [hvP', hvQ, eqToHom_map, eqToHom_map]
     simp
-  let ψ : P.1 ⟶ Q.1 := TwoFibreProductOver.Hom.mk' (eqToHom e) b (by
-      refine (congrArg (fun k ↦ eqToHom P.1.hy.symm ≫ k ≫ eqToHom Q.1.hy) (hb'.trans hbe)).trans ?_
+  let ψ : P.val ⟶ Q.val := TwoFibreProductOver.Hom.mk' (eqToHom e) b (by
+      refine (congrArg (fun k ↦ eqToHom P.val.hy.symm ≫ k ≫ eqToHom Q.val.hy)
+        (hb'.trans hbe)).trans ?_
       refine (eqToHom_comp_eqToHom_comp_eqToHom _ _ _).trans ?_
       rw [eqToHom_map]
       simp) (by
-      show y.map (eqToHom e) ≫ Q.1.iso.hom =
-        P.1.iso.hom ≫ (P.1.iso.inv ≫ y.map (eqToHom e) ≫ Q.1.iso.hom)
+      change y.map (eqToHom e) ≫ Q.val.iso.hom =
+        P.val.iso.hom ≫ (P.val.iso.inv ≫ y.map (eqToHom e) ≫ Q.val.iso.hom)
       rw [Iso.hom_inv_id_assoc])
   have hψ : (forgetTrivializationFibreFst σ hσ hc P𝒯 y).IsHomLift (𝟙 V) ψ :=
-    IsHomLift.of_fac' _ _ _ P.2 Q.2 (by
-      show eqToHom e = _
+    IsHomLift.of_fac' _ _ _ P.property Q.property (by
+      change eqToHom e = _
       rw [Category.id_comp, eqToHom_trans]
       rfl)
   have : IsIso ψ := by
@@ -332,7 +334,7 @@ theorem bijective_forgetTrivializationIsoClassMap
     obtain ⟨i⟩ := nonempty_iso_of_fiberClassValue_eq σ hσ hc P𝒯 y hfib P Q hcd
     exact Functor.isoClassMk_eq_of_iso i
   · refine ⟨Functor.isoClassMk _ ⟨fibreObjectOfTrivialization σ hσ hc hy V β, rfl⟩, ?_⟩
-    show (trivializationsAlongFamily σ hσ hc y).map (eqToHom rfl).op
+    change (trivializationsAlongFamily σ hσ hc y).map (eqToHom rfl).op
       (fibreTrivialization σ hσ hc P𝒯 y (fibreObjectOfTrivialization σ hσ hc hy V β)) = β
     rw [eqToHom_refl, op_id, CategoryTheory.Functor.map_id, types_id_apply]
     exact fibreTrivialization_fibreObjectOfTrivialization σ hσ hc hy V β

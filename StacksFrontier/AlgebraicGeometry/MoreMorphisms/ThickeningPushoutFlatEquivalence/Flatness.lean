@@ -88,7 +88,7 @@ noncomputable def compatibleSectionsSnd :
 theorem compatibleSections_condition :
     compatibleSectionsFst u v U ≫ (moduleSections Z U).map u =
       compatibleSectionsSnd u v U ≫ (moduleSections Z U).map v :=
-  ModuleCat.hom_ext (LinearMap.ext fun p ↦ (mem_compatibleSections u v U p.1).mp p.2)
+  ModuleCat.hom_ext (LinearMap.ext fun p ↦ (mem_compatibleSections u v U p.val).mp p.property)
 
 /-- The compatible pairs of sections are the fibre product of the sections. -/
 noncomputable def compatibleSectionsIsLimit :
@@ -182,7 +182,7 @@ theorem flat_of_ringEquiv_base {R R' S M : Type u} [CommRing R] [CommRing R'] [C
   let : Module R' M := Module.compHom M φ
   let : Module R M := Module.compHom M (φ.comp eR.toRingHom)
   let : IsScalarTower R R' M := ⟨fun r r' m ↦ by
-    show (φ ((eR r) * r')) • m = φ (eR r) • (φ r' • m)
+    change (φ ((eR r) * r')) • m = φ (eR r) • (φ r' • m)
     rw [map_mul, mul_smul]⟩
   let : Module.Flat R R' :=
     Module.Flat.of_linearEquiv
@@ -522,9 +522,9 @@ theorem exists_chartGluingSectionsCompatiblePairsLinearEquiv (hi : IsThickening 
         (∀ (z : s.D) (n : Xc.fst), eD (z • n) = kD z • eD n) ∧
         (∀ m m' : Xc.snd, eA (m + m') = eA m + eA m') ∧
         (∀ (z : s.C') (m : Xc.snd), eA (z • m) = kC' z • eA m) ∧
-        (∀ z, eD (E z).1.1 = (pullback.fst ((glueTargetNat i f g).app T)
+        (∀ z, eD (E z).val.1 = (pullback.fst ((glueTargetNat i f g).app T)
             ((glueAmbientNat i f g).app T)).app U z) ∧
-          (∀ z, eA (E z).1.2 = (pullback.snd ((glueTargetNat i f g).app T)
+          (∀ z, eA (E z).val.2 = (pullback.snd ((glueTargetNat i f g).app T)
             ((glueAmbientNat i f g).app T)).app U z) := by
   refine Exists.elim (exists_chartCompatibleModules i f g hi T hU s kD kC' kC hD hC')
     fun Xc h2 => Exists.elim h2 fun eD h3 => Exists.elim h3 fun eA hXc => ?_

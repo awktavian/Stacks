@@ -307,23 +307,23 @@ fppf site of `S` satisfies the site's size cutoff: it is quasi-compact, so Stack
 its size by that of the object. -/
 private theorem contains_coe_affineOpens {V : BigFppfOver B S hS} {Z : Scheme.{u}}
     (z : Z ⟶ (BigFppfOver.toScheme B S hS).obj V) [LocallyOfFiniteType z]
-    (W : Z.affineOpens) : B.Contains (W.1 : Scheme.{u}) :=
-  have : IsAffine (W.1 : Scheme.{u}) := W.2
-  (Scheme.size_le_of_locallyOfFiniteType (W.1.ι ≫ z)).trans_lt V.left.property
+    (W : Z.affineOpens) : B.Contains (W.val : Scheme.{u}) :=
+  have : IsAffine (W.val : Scheme.{u}) := W.property
+  (Scheme.size_le_of_locallyOfFiniteType (W.val.ι ≫ z)).trans_lt V.left.property
 
 /-- An affine open of a scheme locally of finite type over the scheme of an object `V` of the
 big fppf site of `S`, regarded again as an object of that site over `V`. -/
 private noncomputable def affineOpensObj {V : BigFppfOver B S hS} {Z : Scheme.{u}}
     (z : Z ⟶ (BigFppfOver.toScheme B S hS).obj V) [LocallyOfFiniteType z]
     (W : Z.affineOpens) : BigFppfOver B S hS :=
-  Over.mk (⟨(W.1.ι ≫ z) ≫ V.hom.hom⟩ :
+  Over.mk (⟨(W.val.ι ≫ z) ≫ V.hom.hom⟩ :
     B.obj (contains_coe_affineOpens B S hS z W) ⟶ B.obj hS)
 
 /-- The canonical morphism of the site from an affine open of `Z` to `V`. -/
 private noncomputable def affineOpensHom {V : BigFppfOver B S hS} {Z : Scheme.{u}}
     (z : Z ⟶ (BigFppfOver.toScheme B S hS).obj V) [LocallyOfFiniteType z]
     (W : Z.affineOpens) : affineOpensObj B S hS z W ⟶ V :=
-  Over.homMk ⟨W.1.ι ≫ z⟩ rfl
+  Over.homMk ⟨W.val.ι ≫ z⟩ rfl
 
 /-- `AlgebraicGeometry.Space.affineOpensHom` is locally of finite type: the morphism of
 schemes underlying it is the inclusion of the affine open followed by the given morphism, and
@@ -334,7 +334,7 @@ private theorem isLocallyOfFiniteType_yoneda_map_affineOpensHom {V : BigFppfOver
     IsLocallyOfFiniteType B S hS (yoneda.map (affineOpensHom B S hS z W)) :=
   (holdsOnEveryEtaleChart_yoneda_map_iff B S hS
       LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget (affineOpensHom B S hS z W)).mpr
-    (show LocallyOfFiniteType (W.1.ι ≫ z) from inferInstance)
+    (show LocallyOfFiniteType (W.val.ι ≫ z) from inferInstance)
 
 /-- **The scheme notion of universal catenarity on an étale chart.** Let `Y` be a universally
 catenary algebraic space over `S` in the sense of Stacks 0ED7 and let `φ : h_V ⟶ Y` be an
@@ -358,7 +358,7 @@ theorem isUniversallyCatenary_chart_of_isUniversallyCatenary
     Scheme.IsUniversallyCatenary ((BigFppfOver.toScheme B S hS).obj V) := by
   intro Z z hz
   refine (CatenaryTopologicalSpace.isCatenary_iff_hasOpenCoveringByCatenarySpaces Z).mpr
-    ⟨Z.affineOpens, fun W => (W.1 : Set Z), fun W => W.1.isOpen, ?_, fun W => ?_⟩
+    ⟨Z.affineOpens, fun W => (W.val : Set Z), fun W => W.val.isOpen, ?_, fun W => ?_⟩
   · exact Set.eq_univ_of_forall fun x => Set.mem_iUnion.mpr
       (TopologicalSpace.Opens.mem_iSup.mp ((iSup_affineOpens_eq_top Z).ge (Set.mem_univ x)))
   · -- The affine open, as an object of the site, is locally of finite type over `Y`.
@@ -370,14 +370,14 @@ theorem isUniversallyCatenary_chart_of_isUniversallyCatenary
         (isLocallyOfFiniteType_yoneda_map_affineOpensHom B S hS z W)
         (isLocallyOfFiniteType_of_isEtale B S hS hY hφ)
     -- Universal catenarity of `Y` therefore makes it catenary.
-    have hcat : IrreducibleClosedsCodim.IsCatenarySpace (W.1 : Scheme.{u}) :=
+    have hcat : IrreducibleClosedsCodim.IsCatenarySpace (W.val : Scheme.{u}) :=
       CatenaryTopologicalSpace.isCatenary_of_homeomorph
         (schemePointsHomeomorph B S hS (affineOpensObj B S hS z W))
         (hYcat (yoneda.obj (affineOpensObj B S hS z W))
           (isAlgebraicSpace_yoneda B S hS _) (isDecentSpace_yoneda B S hS _) _ hlft)
     exact CatenaryTopologicalSpace.isCatenary_of_homeomorph
-      (W.1.ι.isOpenEmbedding.isEmbedding.toHomeomorph.trans
-        (Homeomorph.setCongr (Scheme.Opens.range_ι (U := W.1)))) hcat
+      (W.val.ι.isOpenEmbedding.isEmbedding.toHomeomorph.trans
+        (Homeomorph.setCongr (Scheme.Opens.range_ι (U := W.val)))) hcat
 
 /-- On an étale chart of a decent space that is locally Noetherian and universally catenary,
 the value of the pulled-back function plus the transcendence degree of a morphism locally of

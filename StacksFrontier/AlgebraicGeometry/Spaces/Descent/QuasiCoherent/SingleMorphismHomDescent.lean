@@ -108,30 +108,30 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- The algebraic space represented by the source of an étale chart of `Y`.  This is the test
 space at which the compatibility of a morphism of inverse images with the canonical comparison
 of Stacks 04W5 is read; see the module documentation. -/
-abbrev chartTestSpace (V : SmallEtale B S hS Y.1) : AlgebraicSpaces B S hS :=
-  ⟨yoneda.obj V.1.left, isAlgebraicSpace_yoneda B S hS V.1.left⟩
+abbrev chartTestSpace (V : SmallEtale B S hS Y.obj) : AlgebraicSpaces B S hS :=
+  ⟨yoneda.obj V.obj.left, isAlgebraicSpace_yoneda B S hS V.obj.left⟩
 
 /-- The first leg: the structure morphism of the chart, as a morphism of algebraic spaces. -/
-def chartLegFst (V : SmallEtale B S hS Y.1) : chartTestSpace B S hS V ⟶ Y :=
-  ObjectProperty.homMk V.1.hom
+def chartLegFst (V : SmallEtale B S hS Y.obj) : chartTestSpace B S hS V ⟶ Y :=
+  ObjectProperty.homMk V.obj.hom
 
 /-- The first leg is étale: it is the structure morphism of an étale chart. -/
-theorem isEtale_chartLegFst (V : SmallEtale B S hS Y.1) :
+theorem isEtale_chartLegFst (V : SmallEtale B S hS Y.obj) :
     IsEtale B S hS (chartLegFst B S hS V).hom :=
-  (isEtale_iff_presheaf_of_yoneda B S hS V.1.hom).2 V.2
+  (isEtale_iff_presheaf_of_yoneda B S hS V.obj.hom).2 V.property
 
 variable (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
 
 /-- The second leg: the morphism of the two chart sources underlying a morphism of the induced
 charts of `X`, followed by the structure morphism of the second chart. -/
-def chartLegSnd {V V' : SmallEtale B S hS Y.1}
+def chartLegSnd {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') :
     chartTestSpace B S hS V ⟶ Y :=
-  ObjectProperty.homMk (yoneda.map k.hom.left ≫ V'.1.hom)
+  ObjectProperty.homMk (yoneda.map k.hom.left ≫ V'.obj.hom)
 
 /-- **The two legs have equal composites to `X`**: that is the triangle over `X` of the given
 morphism of the induced charts. -/
-theorem chartLeg_condition {V V' : SmallEtale B S hS Y.1}
+theorem chartLeg_condition {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') :
     chartLegFst B S hS V ≫ g = chartLegSnd B S hS g hg k ≫ g := by
   apply ObjectProperty.hom_ext
@@ -139,33 +139,34 @@ theorem chartLeg_condition {V V' : SmallEtale B S hS Y.1}
 
 /-- The second leg is étale, by cancellation: its composite with `g` is the composite of the
 first leg with `g`, which is the structure morphism of an étale chart of `X`. -/
-theorem isEtale_chartLegSnd {V V' : SmallEtale B S hS Y.1}
+theorem isEtale_chartLegSnd {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') :
     IsEtale B S hS (chartLegSnd B S hS g hg k).hom := by
-  refine isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS V.1.left) Y.2 X.2
+  refine isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS
+      V.obj.left) Y.property X.property
     (chartLegSnd B S hS g hg k).hom ((chartLegSnd B S hS g hg k).hom ≫ g.hom) g.hom ?_ hg rfl
   exact congrArg (fun m : chartTestSpace B S hS V ⟶ X => IsEtale B S hS m.hom)
       (chartLeg_condition B S hS g hg k) ▸
     isEtale_comp B S hS (isEtale_chartLegFst B S hS V) hg
 
 /-- The identity chart of the test space. -/
-abbrev chartTestUnit (V : SmallEtale B S hS Y.1) :
-    SmallEtale B S hS (chartTestSpace B S hS V).1 :=
-  selfChart B S hS V.1.left
+abbrev chartTestUnit (V : SmallEtale B S hS Y.obj) :
+    SmallEtale B S hS (chartTestSpace B S hS V).obj :=
+  selfChart B S hS V.obj.left
 
 /-! ### Relative representability of a leg -/
 
 /-- A morphism to `Y` out of the space represented by the source of a chart is relatively
 representable: its source is a represented presheaf. -/
-theorem relativelyRepresentable_legToY (V : SmallEtale B S hS Y.1)
+theorem relativelyRepresentable_legToY (V : SmallEtale B S hS Y.obj)
     (a : chartTestSpace B S hS V ⟶ Y) : yoneda.relativelyRepresentable a.hom :=
-  relativelyRepresentable_of_isAlgebraicSpace B S hS Y.2 a.hom
+  relativelyRepresentable_of_isAlgebraicSpace B S hS Y.property a.hom
 
 /-- A morphism to `X` out of the space represented by the source of a chart is relatively
 representable. -/
-theorem relativelyRepresentable_legToX (V : SmallEtale B S hS Y.1)
+theorem relativelyRepresentable_legToX (V : SmallEtale B S hS Y.obj)
     (a : chartTestSpace B S hS V ⟶ X) : yoneda.relativelyRepresentable a.hom :=
-  relativelyRepresentable_of_isAlgebraicSpace B S hS X.2 a.hom
+  relativelyRepresentable_of_isAlgebraicSpace B S hS X.property a.hom
 
 /-! ### The two charts of `X` induced by a chart of a test space -/
 
@@ -173,7 +174,7 @@ theorem relativelyRepresentable_legToX (V : SmallEtale B S hS Y.1)
 to `X` are equal. -/
 theorem postcomp_leg_eq {P : AlgebraicSpaces B S hS} {a b : P ⟶ Y}
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (hab : a ≫ g = b ≫ g)
-    (Z : SmallEtale B S hS P.1) :
+    (Z : SmallEtale B S hS P.obj) :
     (smallEtalePostcomp B S hS (a ≫ g) (isEtale_comp B S hS ha hg)).obj Z =
       (smallEtalePostcomp B S hS (b ≫ g) (isEtale_comp B S hS hb hg)).obj Z :=
   smallEtalePostcomp_obj_congr B S hS (isEtale_comp B S hS ha hg)
@@ -183,7 +184,7 @@ theorem postcomp_leg_eq {P : AlgebraicSpaces B S hS} {a b : P ⟶ Y}
 
 /-- The equality of the two charts of `X` that the identity chart of the test space induces along
 the two legs attached to `k`. -/
-theorem postcomp_chartUnit_eq {V V' : SmallEtale B S hS Y.1}
+theorem postcomp_chartUnit_eq {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') :
     (smallEtalePostcomp B S hS (chartLegFst B S hS V ≫ g)
         (isEtale_comp B S hS (isEtale_chartLegFst B S hS V) hg)).obj
@@ -198,7 +199,7 @@ theorem postcomp_chartUnit_eq {V V' : SmallEtale B S hS Y.1}
 /-- The same equality, written at the iterated postcompositions rather than at the composite
 morphisms.  The two shapes are definitionally equal and both are needed; see the implementation
 notes. -/
-theorem postcomp_chartUnitIter_eq {V V' : SmallEtale B S hS Y.1}
+theorem postcomp_chartUnitIter_eq {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') :
     (smallEtalePostcomp B S hS g hg).obj
         ((smallEtalePostcomp B S hS (chartLegFst B S hS V)
@@ -210,34 +211,34 @@ theorem postcomp_chartUnitIter_eq {V V' : SmallEtale B S hS Y.1}
 
 /-- The chart of `Y` that the identity chart of the test space induces along the first leg maps
 to the chart `V` it was built from, by the identity on underlying objects. -/
-def chartUnitFst (V : SmallEtale B S hS Y.1) :
+def chartUnitFst (V : SmallEtale B S hS Y.obj) :
     (smallEtalePostcomp B S hS (chartLegFst B S hS V)
         (isEtale_chartLegFst B S hS V)).obj (chartTestUnit B S hS V) ⟶ V :=
-  ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 V.1.left)
-    (congrArg (fun t => t ≫ V.1.hom) (yoneda.map_id V.1.left)))
+  ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 V.obj.left)
+    (congrArg (fun t => t ≫ V.obj.hom) (yoneda.map_id V.obj.left)))
 
 /-- That comparison is invertible, by the identity on underlying objects. -/
-instance isIso_chartUnitFst (V : SmallEtale B S hS Y.1) :
+instance isIso_chartUnitFst (V : SmallEtale B S hS Y.obj) :
     IsIso (chartUnitFst B S hS V) := by
-  refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 V.1.left)
-    (((congrArg (fun t => t ≫ 𝟙 (yoneda.obj V.1.left) ≫ V.1.hom)
-          (yoneda.map_id V.1.left)).trans (Category.id_comp _)).trans
-      (Category.id_comp V.1.hom))), ?_, ?_⟩ <;>
+  refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 V.obj.left)
+    (((congrArg (fun t => t ≫ 𝟙 (yoneda.obj V.obj.left) ≫ V.obj.hom)
+          (yoneda.map_id V.obj.left)).trans (Category.id_comp _)).trans
+      (Category.id_comp V.obj.hom))), ?_, ?_⟩ <;>
     apply ObjectProperty.hom_ext <;> apply CostructuredArrow.hom_ext <;>
     exact Category.id_comp _
 
 /-- The chart of `Y` that the identity chart of the test space induces along the second leg maps
 to the chart `V'`, by the morphism of chart sources underlying `k`. -/
-def chartUnitSnd {V V' : SmallEtale B S hS Y.1}
+def chartUnitSnd {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') :
     (smallEtalePostcomp B S hS (chartLegSnd B S hS g hg k)
         (isEtale_chartLegSnd B S hS g hg k)).obj (chartTestUnit B S hS V) ⟶ V' :=
   ObjectProperty.homMk (CostructuredArrow.homMk k.hom.left
-    (Category.id_comp (yoneda.map k.hom.left ≫ V'.1.hom)).symm)
+    (Category.id_comp (yoneda.map k.hom.left ≫ V'.obj.hom)).symm)
 
 /-- The identification of the two charts of `X` induced by the identity chart of the test space,
 as a *morphism* of charts. -/
-def chartMid {V V' : SmallEtale B S hS Y.1}
+def chartMid {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') :
     (smallEtalePostcomp B S hS g hg).obj
         ((smallEtalePostcomp B S hS (chartLegFst B S hS V)
@@ -249,7 +250,7 @@ def chartMid {V V' : SmallEtale B S hS Y.1}
 
 /-- The two comparisons factor the given morphism `k` of charts of `X` through the identification
 of the two induced charts. -/
-theorem postcomp_chartUnitFst_comp {V V' : SmallEtale B S hS Y.1}
+theorem postcomp_chartUnitFst_comp {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') :
     (smallEtalePostcomp B S hS g hg).map (chartUnitFst B S hS V) ≫ k =
       chartMid B S hS g hg k ≫
@@ -261,13 +262,13 @@ theorem postcomp_chartUnitFst_comp {V V' : SmallEtale B S hS Y.1}
 
 /-- Transport along the equality of the two induced charts of `X` undoes restriction along
 `AlgebraicGeometry.Space.QuasiCoherentDescent.chartMid`. -/
-theorem eqToHom_val_map_chartMid {V V' : SmallEtale B S hS Y.1}
+theorem eqToHom_val_map_chartMid {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V')
-    (M : Modules.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (z : M.val.obj (.op ((smallEtalePostcomp B S hS (chartLegSnd B S hS g hg k ≫ g)
       (isEtale_comp B S hS (isEtale_chartLegSnd B S hS g hg k) hg)).obj
         (chartTestUnit B S hS V)))) :
-    eqToHom (congrArg (fun W : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op W))
+    eqToHom (congrArg (fun W : SmallEtale B S hS X.obj => M.val.presheaf.obj (.op W))
         (postcomp_chartUnit_eq B S hS g hg k))
       (M.val.map (chartMid B S hS g hg k).op z) = z :=
   eqToHom_val_map_eqToHom_of_eq B S hS (postcomp_chartUnitIter_eq B S hS g hg k)
@@ -275,14 +276,14 @@ theorem eqToHom_val_map_chartMid {V V' : SmallEtale B S hS Y.1}
 
 /-- Restriction along `AlgebraicGeometry.Space.QuasiCoherentDescent.chartMid` undoes the
 transport along the equality of the two induced charts of `X`. -/
-theorem val_map_chartMid_eqToHom {V V' : SmallEtale B S hS Y.1}
+theorem val_map_chartMid_eqToHom {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V')
-    (M : Modules.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (t : M.val.obj (.op ((smallEtalePostcomp B S hS (chartLegFst B S hS V ≫ g)
       (isEtale_comp B S hS (isEtale_chartLegFst B S hS V) hg)).obj
         (chartTestUnit B S hS V)))) :
     M.val.map (chartMid B S hS g hg k).op
-      (eqToHom (congrArg (fun W : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op W))
+      (eqToHom (congrArg (fun W : SmallEtale B S hS X.obj => M.val.presheaf.obj (.op W))
         (postcomp_chartUnit_eq B S hS g hg k)) t) = t :=
   val_map_eqToHom_eqToHom_of_eq B S hS (postcomp_chartUnitIter_eq B S hS g hg k)
     (postcomp_chartUnit_eq B S hS g hg k) M t
@@ -297,7 +298,7 @@ of the two charts of `X` that the chart induces, and the factorization of `k`.
 
 The declarations below mention only a variable of this structure and its fields; see the
 implementation notes. -/
-structure LegChartData (V V' : SmallEtale B S hS Y.1)
+structure LegChartData (V V' : SmallEtale B S hS Y.obj)
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') where
   /-- The test space. -/
   space : AlgebraicSpaces B S hS
@@ -318,7 +319,7 @@ structure LegChartData (V V' : SmallEtale B S hS Y.1)
   restrictionComp_legSnd : EtaleRestrictionComp B S hS legSnd g isEtale_legSnd hg
     (isEtale_comp B S hS isEtale_legSnd hg)
   /-- The chart of the test space. -/
-  obj : SmallEtale B S hS space.1
+  obj : SmallEtale B S hS space.obj
   /-- Its comparison, through the first leg, with the given chart `V`. -/
   fst : (smallEtalePostcomp B S hS legFst isEtale_legFst).obj obj ⟶ V
   /-- Its comparison, through the second leg, with the given chart `V'`. -/
@@ -335,17 +336,17 @@ structure LegChartData (V V' : SmallEtale B S hS Y.1)
   postcomp_comp : (smallEtalePostcomp B S hS g hg).map fst ≫ k =
       mid ≫ (smallEtalePostcomp B S hS g hg).map snd
   /-- Transport along the equality of the two charts of `X` undoes restriction along `mid`. -/
-  eqToHom_val_map_mid : ∀ (M : Modules.{u, u} B S hS X.1 X.2)
+  eqToHom_val_map_mid : ∀ (M : Modules.{u, u} B S hS X.obj X.property)
       (z : M.val.obj (.op ((smallEtalePostcomp B S hS (legSnd ≫ g)
         (isEtale_comp B S hS isEtale_legSnd hg)).obj obj))),
-    eqToHom (congrArg (fun W : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op W))
+    eqToHom (congrArg (fun W : SmallEtale B S hS X.obj => M.val.presheaf.obj (.op W))
         (postcomp_leg_eq B S hS g hg isEtale_legFst isEtale_legSnd leg_condition obj))
       (M.val.map mid.op z) = z
   /-- Restriction along `mid` undoes the transport along the equality of the two charts. -/
-  val_map_mid_eqToHom : ∀ (M : Modules.{u, u} B S hS X.1 X.2)
+  val_map_mid_eqToHom : ∀ (M : Modules.{u, u} B S hS X.obj X.property)
       (t : M.val.obj (.op ((smallEtalePostcomp B S hS (legFst ≫ g)
         (isEtale_comp B S hS isEtale_legFst hg)).obj obj))),
-    M.val.map mid.op (eqToHom (congrArg (fun W : SmallEtale B S hS X.1 =>
+    M.val.map mid.op (eqToHom (congrArg (fun W : SmallEtale B S hS X.obj =>
       M.val.presheaf.obj (.op W))
         (postcomp_leg_eq B S hS g hg isEtale_legFst isEtale_legSnd leg_condition obj)) t) = t
 
@@ -357,7 +358,7 @@ chart itself.**  The test space is the algebraic space represented by the source
 legs are `AlgebraicGeometry.Space.QuasiCoherentDescent.chartLegFst` and `…chartLegSnd`, and the
 chart is the identity chart; the comparison with `V` is the identity on underlying objects, hence
 invertible. -/
-theorem nonempty_legChartData {V V' : SmallEtale B S hS Y.1}
+theorem nonempty_legChartData {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V') :
     Nonempty (LegChartData B S hS g hg V V' k) :=
   have restrictionComp (a : chartTestSpace B S hS V ⟶ Y) (ha : IsEtale B S hS a.hom) :
@@ -384,14 +385,14 @@ theorem nonempty_legChartData {V V' : SmallEtale B S hS Y.1}
 
 /-! ### Naturality of the étale form -/
 
-variable {M N : Modules.{u, u} B S hS X.1 X.2}
+variable {M N : Modules.{u, u} B S hS X.obj X.property}
 
 /-- **The compatibility with the canonical comparison of Stacks 04W5 at the two legs, read on
 sections over the factoring chart.**  The two readings of the étale form of `ψ` agree, once the
 two charts of `X` that the factoring chart induces are identified. -/
 theorem etaleForm_compat_legChartData
     (ψ : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
-    {V V' : SmallEtale B S hS Y.1}
+    {V V' : SmallEtale B S hS Y.obj}
     {k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V'}
     (cd : LegChartData B S hS g hg V V' k)
     (hψ : ∀ x : ((modulePullback B S hS cd.legFst).obj
@@ -403,14 +404,14 @@ theorem etaleForm_compat_legChartData
             (.op cd.obj) x))
     (t : M.val.obj (.op ((smallEtalePostcomp B S hS g hg).obj
       ((smallEtalePostcomp B S hS cd.legFst cd.isEtale_legFst).obj cd.obj)))) :
-    eqToHom (congrArg (fun W : SmallEtale B S hS X.1 => N.val.presheaf.obj (.op W))
+    eqToHom (congrArg (fun W : SmallEtale B S hS X.obj => N.val.presheaf.obj (.op W))
           (postcomp_leg_eq B S hS g hg cd.isEtale_legFst cd.isEtale_legSnd cd.leg_condition
             cd.obj))
         ((etaleForm B S hS g hg ψ).val.app
           (.op ((smallEtalePostcomp B S hS cd.legFst cd.isEtale_legFst).obj cd.obj)) t) =
       (etaleForm B S hS g hg ψ).val.app
         (.op ((smallEtalePostcomp B S hS cd.legSnd cd.isEtale_legSnd).obj cd.obj))
-        (eqToHom (congrArg (fun W : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op W))
+        (eqToHom (congrArg (fun W : SmallEtale B S hS X.obj => M.val.presheaf.obj (.op W))
           (postcomp_leg_eq B S hS g hg cd.isEtale_legFst cd.isEtale_legSnd cd.leg_condition
             cd.obj)) t) := by
   obtain ⟨x, rfl⟩ : ∃ x, etaleSect₂ B S hS cd.legFst cd.isEtale_legFst g hg M cd.obj x = t :=
@@ -425,8 +426,8 @@ theorem etaleForm_compat_legChartData
 /-- Restricting a section first along the morphism `k` of charts of `X` and then along the
 comparison with `V` is restricting it along the comparison with `V'` and then along the
 identification of the two induced charts. -/
-theorem val_map_fst_comp_of_legChartData (M' : Modules.{u, u} B S hS X.1 X.2)
-    {V V' : SmallEtale B S hS Y.1}
+theorem val_map_fst_comp_of_legChartData (M' : Modules.{u, u} B S hS X.obj X.property)
+    {V V' : SmallEtale B S hS Y.obj}
     {k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V'}
     (cd : LegChartData B S hS g hg V V' k)
     (t : M'.val.obj (.op ((smallEtalePostcomp B S hS g hg).obj V'))) :
@@ -441,7 +442,7 @@ theorem val_map_fst_comp_of_legChartData (M' : Modules.{u, u} B S hS X.1 X.2)
 form read over the chart of `Y` the factoring chart induces along the first leg. -/
 theorem etaleForm_restrict_fst_of_legChartData
     (ψ : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
-    {V V' : SmallEtale B S hS Y.1}
+    {V V' : SmallEtale B S hS Y.obj}
     {k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V'}
     (cd : LegChartData B S hS g hg V V' k)
     (s : M.val.obj (.op ((smallEtalePostcomp B S hS g hg).obj V'))) :
@@ -461,7 +462,7 @@ restricted along the identification of the two induced charts of `X`, is that fo
 chart `V'` and restricted along `k` and the comparison with `V`. -/
 theorem etaleForm_restrict_snd_of_legChartData
     (ψ : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
-    {V V' : SmallEtale B S hS Y.1}
+    {V V' : SmallEtale B S hS Y.obj}
     {k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V'}
     (cd : LegChartData B S hS g hg V V' k)
     (s : M.val.obj (.op ((smallEtalePostcomp B S hS g hg).obj V'))) :
@@ -478,7 +479,7 @@ theorem etaleForm_restrict_snd_of_legChartData
 /-- **The compatibility read along the identification of the two induced charts of `X`.** -/
 theorem etaleForm_compat_mid_of_legChartData
     (ψ : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
-    {V V' : SmallEtale B S hS Y.1}
+    {V V' : SmallEtale B S hS Y.obj}
     {k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V'}
     (cd : LegChartData B S hS g hg V V' k)
     (hψ : ∀ x : ((modulePullback B S hS cd.legFst).obj
@@ -503,7 +504,7 @@ theorem etaleForm_compat_mid_of_legChartData
 /-- **The compatibility, transferred along a factoring chart.** -/
 theorem etaleForm_naturality_of_legChartData
     (ψ : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
-    {V V' : SmallEtale B S hS Y.1}
+    {V V' : SmallEtale B S hS Y.obj}
     {k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V'}
     (cd : LegChartData B S hS g hg V V' k)
     (hψ : ∀ x : ((modulePullback B S hS cd.legFst).obj
@@ -538,7 +539,7 @@ theorem etaleForm_naturality_of_dominated
     (hcompat : ∀ (P : AlgebraicSpaces B S hS) (a b : P ⟶ Y) (hab : a ≫ g = b ≫ g),
       (modulePullback B S hS a).map ψ ≫ (canonicalComparison a b g g hab N).hom =
         (canonicalComparison a b g g hab M).hom ≫ (modulePullback B S hS b).map ψ)
-    {V V' : SmallEtale B S hS Y.1}
+    {V V' : SmallEtale B S hS Y.obj}
     (k : (smallEtalePostcomp B S hS g hg).obj V ⟶ (smallEtalePostcomp B S hS g hg).obj V')
     (s : M.val.obj (.op ((smallEtalePostcomp B S hS g hg).obj V'))) :
     (etaleForm B S hS g hg ψ).val.app (.op V) (M.val.map k.op s) =
@@ -560,7 +561,7 @@ general statement of that half takes as a hypothesis, is a theorem at the pairs 
 the condition at, because relative representability of `g` makes both legs out of a chart
 relatively representable. -/
 theorem exists_modulePullback_map_eq_of_dominated
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Y.1) (fun _ => g.hom))
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Y.obj) (fun _ => g.hom))
     (ψ : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
     (hcompat : ∀ (P : AlgebraicSpaces B S hS) (a b : P ⟶ Y) (hab : a ≫ g = b ≫ g),
       (modulePullback B S hS a).map ψ ≫ (canonicalComparison a b g g hab N).hom =

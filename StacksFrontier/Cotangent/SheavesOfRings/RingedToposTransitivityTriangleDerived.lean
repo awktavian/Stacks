@@ -112,7 +112,7 @@ section CompositeVertex
 
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingComp)
 
-variable {X Y : RingedTopos.{v, u, max u v w}} {Z : RingedTopos.{v'', u'', max u v w}}
+variable {X Y : RingedSite.{u, v, max u v w}} {Z : RingedSite.{u'', v'', max u v w}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Z.J.HasSheafCompose (forget RingCat.{max u v w})]
@@ -151,8 +151,8 @@ end CompositeVertex
 
 section Triangle
 
-variable {X : RingedTopos.{v, u, max u v w}} {Y : RingedTopos.{v', u', max u' v' w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, max u v w}} {Y : RingedSite.{u', v', max u' v' w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{max u' v' w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
@@ -207,12 +207,6 @@ section DerivedPullback
 
 variable [Y.J.HasSheafCompose (forget AddCommGrpCat.{max u' v' w'})]
   [HasSheafify X.J (Type (max u v w))] [HasSheafify Y.J (Type (max u' v' w'))]
-
-/-- The derived pullback along `f` exists (Tag 06YY). -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy :
-    (Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy G).HasLeftDerivedFunctor
-      (Stacks.Cohomology.DerivedPullbackOfToposHom.quasiIsoTarget (Y := Y)) :=
-  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy G
 
 /-- The derived pullback `Lf^* : D(𝒪₂) ⥤ D(𝒪₁)` of Tag 06YY. -/
 abbrev derivedPullback :
@@ -277,7 +271,7 @@ end Triangle
 
 section Transitivity
 
-variable {X Y : RingedTopos.{v, u, max u v w}} {Z : RingedTopos.{v'', u'', max u v w}}
+variable {X Y : RingedSite.{u, v, max u v w}} {Z : RingedSite.{u'', v'', max u v w}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Z.J.HasSheafCompose (forget RingCat.{max u v w})]

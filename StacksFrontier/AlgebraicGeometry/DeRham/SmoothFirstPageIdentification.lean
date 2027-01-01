@@ -38,6 +38,10 @@ This file carries that computation out.
 * [Stacks Project, Tag 0FML](https://stacks.math.columbia.edu/tag/0FML)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace AlgebraicGeometry
@@ -48,9 +52,8 @@ open Stacks.Cohomology.FilteredComplex (higherDirectImage)
 universe u
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+attribute [local implicit_reducible] structureSheafRing
   Stacks.SheafOfModules.Tensor.ringSheaf
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 attribute [local instance] Stacks.DeRhamDirectImage.abelian_modules
 
 namespace Stacks.DeRhamSmooth

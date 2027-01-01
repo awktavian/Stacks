@@ -51,11 +51,6 @@ The construction itself is Mathlib's `CategoryTheory.Bicategory.Pith`, and that 
 lemma applied to the `2`-category in question; the content of the tag is that these three
 `2`-categories are available and strict, so that the construction applies to them.
 
-## Main definitions
-
-* `CategoryTheory.CatGroupoids`: the `2`-category of groupoids, i.e. the full sub-`2`-category of
-  the `2`-category `Cat` of categories (Stacks 003J) spanned by the groupoids.
-
 ## Main results
 
 * `CategoryTheory.isTwoOneCategory_pith_catGroupoids`, Stacks 003M for groupoids;
@@ -66,12 +61,14 @@ lemma applied to the `2`-category in question; the content of the tag is that th
 
 ## Implementation notes
 
-The `2`-category of groupoids is built the way the other full sub-`2`-categories of this
+The `2`-category of groupoids, the full sub-`2`-category of the `2`-category `Cat` of categories
+(Stacks 003J) spanned by the groupoids, is built the way the other full sub-`2`-categories of this
 development are — `CategoryTheory.CatFiberedInGroupoids` (Stacks 02XS),
 `CategoryTheory.StackInGroupoids` (Stacks 02ZK) — namely with Mathlib's
 `CategoryTheory.Bicategory.InducedBicategory`, here applied to the inclusion
-`CategoryTheory.Grpd.forgetToCat` of groupoids into categories. Its `1`-morphisms are therefore all
-functors and its `2`-morphisms all morphisms of functors, as in the source, and it is strict
+`CategoryTheory.Grpd.forgetToCat` of groupoids into categories, and it is written out in the
+statement of `CategoryTheory.isTwoOneCategory_pith_catGroupoids`. Its `1`-morphisms are therefore
+all functors and its `2`-morphisms all morphisms of functors, as in the source, and it is strict
 because `Cat` is.
 -/
 
@@ -83,18 +80,16 @@ open _root_.CategoryTheory.Bicategory
 
 universe v₁ v₂ u₁ u₂
 
-set_option linter.checkUnivs false in
-/-- The `2`-category of groupoids: the full sub-`2`-category of the `2`-category `Cat` of
-categories (Stacks 003J) spanned by the groupoids. Its objects are the groupoids, its
-`1`-morphisms all functors between them, and its `2`-morphisms all morphisms of functors. -/
-abbrev CatGroupoids :=
-  Bicategory.InducedBicategory Cat.{v₁, u₁} (fun 𝒢 : Grpd.{v₁, u₁} ↦ Grpd.forgetToCat.obj 𝒢)
-
 /-- **Stacks 003M**, the variant for groupoids: the `2`-category of groupoids becomes a
-`(2,1)`-category once only the isomorphisms of functors are allowed as `2`-morphisms. -/
+`(2,1)`-category once only the isomorphisms of functors are allowed as `2`-morphisms. The
+`2`-category of groupoids is the full sub-`2`-category of the `2`-category `Cat` of categories
+(Stacks 003J) spanned by the groupoids, `InducedBicategory Cat Grpd.forgetToCat.obj`: its objects
+are the groupoids, its `1`-morphisms all functors between them, and its `2`-morphisms all
+morphisms of functors. -/
 @[stacks 003M "the 2-category of groupoids"]
 lemma isTwoOneCategory_pith_catGroupoids :
-    IsTwoOneCategory (Pith CatGroupoids.{v₁, u₁}) :=
+    IsTwoOneCategory (Pith (Bicategory.InducedBicategory Cat.{v₁, u₁}
+      (fun 𝒢 : Grpd.{v₁, u₁} ↦ Grpd.forgetToCat.obj 𝒢))) :=
   isTwoOneCategory_pith _
 
 /-- **Stacks 003M**, the variant for categories fibred in groupoids over a fixed category: the

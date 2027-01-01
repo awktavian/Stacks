@@ -198,7 +198,7 @@ def localCohomologyAdicConeIso (J : Ideal A) (hJ : J.FG) (I : Ideal A) (i : ℤ)
     (Cone.postcompose (localCohomologyAdicTowerIso A J hJ I i M).hom).obj
         (localCohomologyAdicCone.{u, u} A (PrimeSpectrum.zeroLocus (J : Set A)) I i M) ≅
       Stacks.Algebraization.localCohomologyAdicQuotientCone A I J hJ M i :=
-  Cones.ext ((localCohomologyWithSupportInModuleFunctorIso A J hJ i).app M) fun n =>
+  Cone.ext ((localCohomologyWithSupportInModuleFunctorIso A J hJ i).app M) fun n =>
     (localCohomologyWithSupportInModuleFunctorIso A J hJ i).hom.naturality
       (Dualizing.adicQuotientProjection A I M n.unop)
 
@@ -356,7 +356,7 @@ theorem hasStableImageIdealPowerCohomology_of_range_le
           (((localCohomologyWithSupportInModuleFunctor.{u, u} A T j).map
             ((idealPowerTower.{u, u} I M).map (homOfLE hmk).op)).hom x) = 0 := hx
     rw [h1, Functor.map_comp, Functor.map_comp]
-    show ((localCohomologyWithSupportInModuleFunctor.{u, u} A T j).map
+    change ((localCohomologyWithSupportInModuleFunctor.{u, u} A T j).map
         (idealPowerInclusion.{u, u} I M m₀)).hom
         (((localCohomologyWithSupportInModuleFunctor.{u, u} A T j).map
           ((idealPowerTower.{u, u} I M).map (homOfLE hm₀m).op)).hom
@@ -366,7 +366,7 @@ theorem hasStableImageIdealPowerCohomology_of_range_le
   obtain ⟨y, hy⟩ := (ShortComplex.moduleCat_exact_iff _).mp
     (localCohomology_exact₁.{u, u} T
       (idealPowerShortComplex_shortExact.{u, u} I M k) (j - 1) j hji) x hα
-  show ((localCohomologyWithSupportInModuleFunctor.{u, u} A T j).map
+  change ((localCohomologyWithSupportInModuleFunctor.{u, u} A T j).map
       ((idealPowerTower.{u, u} I M).map (homOfLE hmk).op)).hom x = 0
   rw [← hy]
   exact map_idealPowerTower_localCohomologyδ_eq_zero T I M (j - 1) j hji hmk y
@@ -519,7 +519,8 @@ which the source gets by transporting the vanishing to the finite Ext modules
 the per-prime input of that argument at a single prime, since
 `Stacks.Algebraization.BootstrapSituation.localize` and
 `Stacks.Algebraization.BootstrapSituation.shrink` turn a situation and a `𝔮 ∈ T` into a situation
-over `A_𝔮` with locus the closed point. -/
+over `A_𝔮` with locus the closed point. The general case is
+`Stacks.Algebraization.isProZeroIdealPowerCohomology`. -/
 @[stacks 0EFX "the pro-zero assertion for i ≤ s at T = {𝔪} over a Noetherian local ring in \
 Situation 0EFU"]
 theorem exists_map_idealPowerTower_eq_zero_closedPoint [IsLocalRing S.A]
@@ -550,7 +551,8 @@ Artinianness of the terms turns it into the containment of the stable images in 
 
 As with the pro-zero assertion, the general specialization-stable `T` needs the uniformity in
 `𝔮 ∈ T` of the source's last paragraph; see
-`exists_map_idealPowerTower_eq_zero_closedPoint`. -/
+`exists_map_idealPowerTower_eq_zero_closedPoint`. The general case is
+`Stacks.Algebraization.exists_hasStableImageIdealPowerCohomology`. -/
 @[stacks 0EFX "the stable-image assertion in degree s + 1 at T = {𝔪} over a Noetherian local \
 ring in Situation 0EFU"]
 theorem hasStableImageIdealPowerCohomology_closedPoint [IsLocalRing S.A]

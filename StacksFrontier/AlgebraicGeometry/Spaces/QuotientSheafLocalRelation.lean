@@ -172,7 +172,7 @@ theorem toQuotientSheaf_apply_eq_of_relSieve_mem (J : GrothendieckTopology C)
   intro Y f hf
   rw [← NatTrans.naturality_apply (toQuotientSheaf J F j) f.op a,
     ← NatTrans.naturality_apply (toQuotientSheaf J F j) f.op b]
-  show (toQuotientPresheaf F j ≫ toSheafify J (quotientPresheaf F j)).app (op Y)
+  change (toQuotientPresheaf F j ≫ toSheafify J (quotientPresheaf F j)).app (op Y)
       ((points F U).map f.op a) = _
   simp only [NatTrans.comp_app, ConcreteCategory.comp_apply]
   exact congrArg _ (toQuotientPresheaf_apply_eq_of_rel F j Y hf)
@@ -200,7 +200,7 @@ theorem toQuotientSheaf_apply_eq_iff_exists_cover (J : GrothendieckTopology C)
         ∃ r : F.obj Y ⟶ R, r ≫ j.target = F.map f ≫ a ∧ r ≫ j.source = F.map f ≫ b := by
   rw [toQuotientSheaf_apply_eq_iff_relSieve_mem F j J hj]
   refine ⟨fun h => ⟨⟨relSieveOfPoints F j a b, h⟩, fun _ _ hf => hf⟩, fun ⟨W, hW⟩ => ?_⟩
-  exact J.superset_covering (fun _ f hf => hW f hf) W.2
+  exact J.superset_covering (fun _ f hf => hW f hf) W.property
 
 end Stacks.Groupoids
 

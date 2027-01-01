@@ -698,7 +698,7 @@ private theorem hasEnoughPoints_of_exists_finite_refinement_proof [HasPullbacks 
   classical
   have : ∀ Z : C, Small.{w} (Sieve Z) := fun Z ↦ small_sieve Z
   choose pt xs hxs using fun (t : Σ Z : C, { S : Sieve Z // S ∉ J Z }) ↦
-    exists_point_of_notMem J h t.2.1 t.2.2
+    exists_point_of_notMem J h t.2.val t.2.property
   refine ⟨⟨ObjectProperty.ofObj pt, inferInstance, ?_⟩⟩
   refine ObjectProperty.IsConservativeFamilyOfPoints.mk' (fun {Z} T hT ↦ ?_)
   by_contra hmem

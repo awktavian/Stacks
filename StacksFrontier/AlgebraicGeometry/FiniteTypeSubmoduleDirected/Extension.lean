@@ -73,11 +73,11 @@ of `N`: over an object its sections are the sections of `N` which lie in `P`. -/
 def asSubmoduleOf (N P : M.Submodule) (_h : P ≤ N) : N.toSheafOfModules.Submodule where
   obj U := (P.obj U).comap (N.obj U).subtype
   map g := fun _ hs => P.map_mem g hs
-  isSheaf := fun _ s hs => P.isSheaf s.1 hs
+  isSheaf := fun _ s hs => P.isSheaf s.val hs
 
 /-- A section of `N` lies in `asSubmoduleOf N P h` if and only if it lies in `P`. -/
 theorem mem_asSubmoduleOf_iff (N P : M.Submodule) (h : P ≤ N) (U : Cᵒᵖ) (s : ↥(N.obj U)) :
-    s ∈ (asSubmoduleOf N P h).obj U ↔ s.1 ∈ P.obj U :=
+    s ∈ (asSubmoduleOf N P h).obj U ↔ s.val ∈ P.obj U :=
   Iff.rfl
 
 /-- **Composing back gives the submodule one started from.** -/

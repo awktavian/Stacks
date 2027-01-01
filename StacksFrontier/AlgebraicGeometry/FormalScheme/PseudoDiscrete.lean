@@ -96,7 +96,7 @@ sections over `U` along restriction. -/
 @[instance_reducible]
 def pseudoDiscreteFamily (F : X.Presheaf CommRingCat.{u}) {U : Opens X} (V : CompactOpenLE U) :
     TopologicalSpace (F.obj (op U)) :=
-  TopologicalSpace.induced (F.map (homOfLE V.2.2).op).hom ⊥
+  TopologicalSpace.induced (F.map (homOfLE V.property.2).op).hom ⊥
 
 /-- The *pseudo-discrete topology* on the sections of a presheaf of rings over an open `U`: the
 topology induced from the product of the discrete topologies on the sections over the
@@ -112,8 +112,8 @@ topology. -/
 instance isTopologicalRing_pseudoDiscreteFamily (F : X.Presheaf CommRingCat.{u}) {U : Opens X}
     (V : CompactOpenLE U) :
     @IsTopologicalRing (F.obj (op U)) (pseudoDiscreteFamily F V) _ := by
-  let _ : TopologicalSpace (F.obj (op V.1)) := ⊥
-  have : DiscreteTopology (F.obj (op V.1)) := discreteTopology_bot _
+  let _ : TopologicalSpace (F.obj (op V.val)) := ⊥
+  have : DiscreteTopology (F.obj (op V.val)) := discreteTopology_bot _
   exact IsTopologicalRing.induced _
 
 /-- The pseudo-discrete topology is a ring topology, being an infimum of ring topologies. -/
@@ -164,12 +164,12 @@ theorem continuous_pseudoDiscreteTopology_map (F : X.Presheaf CommRingCat.{u}) {
       (F.map (homOfLE h).op).hom := by
   refine continuous_iInf_rng.2 fun W => ?_
   rw [pseudoDiscreteFamily, continuous_induced_rng]
-  have hfun : ⇑(F.map (homOfLE W.2.2).op).hom ∘ ⇑(F.map (homOfLE h).op).hom
-      = ⇑(F.map (homOfLE (W.2.2.trans h)).op).hom := by
+  have hfun : ⇑(F.map (homOfLE W.property.2).op).hom ∘ ⇑(F.map (homOfLE h).op).hom
+      = ⇑(F.map (homOfLE (W.property.2.trans h)).op).hom := by
     ext s
-    exact congrArg (fun g : F.obj (op U) ⟶ F.obj (op W.1) => g.hom s) (F.map_comp _ _).symm
+    exact congrArg (fun g : F.obj (op U) ⟶ F.obj (op W.val) => g.hom s) (F.map_comp _ _).symm
   rw [hfun]
-  exact continuous_pseudoDiscreteTopology_restrict F W.2.1 (W.2.2.trans h)
+  exact continuous_pseudoDiscreteTopology_restrict F W.property.1 (W.property.2.trans h)
 
 /-! ### The pseudo-discrete presheaf of topological rings -/
 
@@ -197,7 +197,7 @@ theorem pseudoDiscrete_obj_α (F : X.Presheaf CommRingCat.{u}) (U : (Opens X)ᵒ
 /-- The restriction maps of the pseudo-discretisation of `F` are those of `F`. -/
 @[simp]
 theorem pseudoDiscrete_map_val (F : X.Presheaf CommRingCat.{u}) {U V : (Opens X)ᵒᵖ} (i : U ⟶ V) :
-    ((pseudoDiscrete F).map i).1 = (F.map i).hom := rfl
+    ((pseudoDiscrete F).map i).val = (F.map i).hom := rfl
 
 /-- The pseudo-discrete presheaf of topological rings attached to a presheaf of rings is indeed
 pseudo-discrete. -/
@@ -211,13 +211,13 @@ theorem continuous_pseudoDiscreteTopology_app {F G : X.Presheaf CommRingCat.{u}}
     (U : Opens X) :
     Continuous[pseudoDiscreteTopology F U, pseudoDiscreteTopology G U] (η.app (op U)).hom := by
   refine continuous_iInf_rng.2 fun V => continuous_induced_rng.2 ?_
-  have hfun : ⇑(G.map (homOfLE V.2.2).op).hom ∘ ⇑(η.app (op U)).hom
-      = ⇑(η.app (op V.1)).hom ∘ ⇑(F.map (homOfLE V.2.2).op).hom := by
+  have hfun : ⇑(G.map (homOfLE V.property.2).op).hom ∘ ⇑(η.app (op U)).hom
+      = ⇑(η.app (op V.val)).hom ∘ ⇑(F.map (homOfLE V.property.2).op).hom := by
     ext s
-    exact congrArg (fun g : F.obj (op U) ⟶ G.obj (op V.1) => g.hom s)
-      (η.naturality (homOfLE V.2.2).op).symm
+    exact congrArg (fun g : F.obj (op U) ⟶ G.obj (op V.val) => g.hom s)
+      (η.naturality (homOfLE V.property.2).op).symm
   rw [hfun]
-  exact continuous_pseudoDiscreteTopology_comp_restrict F V.2.1 V.2.2 _
+  exact continuous_pseudoDiscreteTopology_comp_restrict F V.property.1 V.property.2 _
 
 /-- Pseudo-discretisation as a functor from presheaves of rings to presheaves of topological
 rings. -/
@@ -281,7 +281,7 @@ def forgetPseudoDiscreteHom {Y Z : PresheafedSpace CommRingCat.{u}}
     (g : pseudoDiscreteSpace Y ⟶ pseudoDiscreteSpace Z) : Y ⟶ Z where
   base := g.base
   c :=
-    { app := fun V => CommRingCat.ofHom (g.c.app V).1
+    { app := fun V => CommRingCat.ofHom (g.c.app V).val
       naturality := fun _ _ i => congrArg (fun k => CommRingCat.ofHom (Subtype.val k))
         (g.c.naturality i) }
 
@@ -317,7 +317,7 @@ theorem stalkMap_forgetPseudoDiscreteHom {Y Z : PresheafedSpace CommRingCat.{u}}
 exactly when the stalk map of the underlying morphism of presheafed spaces of rings is. -/
 theorem isLocalHom_stalkMap_iff {Y Z : PresheafedSpace CommRingCat.{u}}
     (g : pseudoDiscreteSpace Y ⟶ pseudoDiscreteSpace Z) (y : Y) :
-    IsLocalHom (g.stalkMap y).1 ↔ IsLocalHom ((forgetPseudoDiscreteHom g).stalkMap y).hom := by
+    IsLocalHom (g.stalkMap y).val ↔ IsLocalHom ((forgetPseudoDiscreteHom g).stalkMap y).hom := by
   have hsi : IsLocalHom (pseudoDiscreteStalkIso Z.presheaf (g.base y)).inv.hom :=
     isLocalHom_of_iso (pseudoDiscreteStalkIso Z.presheaf (g.base y)).symm
   have hs : IsLocalHom (pseudoDiscreteStalkIso Z.presheaf (g.base y)).hom.hom :=
@@ -368,18 +368,18 @@ noncomputable def pseudoDiscreteWhiskerIso {S T : TopCat.{u}} (e : S ⟶ T)
       Continuous[pseudoDiscreteTopology (h.functor.op ⋙ F) U,
         pseudoDiscreteTopology F (h.functor.obj U)] (fun sectionValue => sectionValue) := by
     refine continuous_iInf_rng.2 fun compactOpen => continuous_induced_rng.2 ?_
-    have hcontained : (compactOpen.1 : Set T) ⊆ Set.range e :=
-      fun _ hp => Set.image_subset_range _ _ (compactOpen.2.2 hp)
-    have hcompact : IsCompact (((Opens.map e).obj compactOpen.1 : Opens S) : Set S) :=
-      h.isInducing.isCompact_preimage' compactOpen.2.1 hcontained
-    have hle : (Opens.map e).obj compactOpen.1 ≤ U := by
+    have hcontained : (compactOpen.val : Set T) ⊆ Set.range e :=
+      fun _ hp => Set.image_subset_range _ _ (compactOpen.property.2 hp)
+    have hcompact : IsCompact (((Opens.map e).obj compactOpen.val : Opens S) : Set S) :=
+      h.isInducing.isCompact_preimage' compactOpen.property.1 hcontained
+    have hle : (Opens.map e).obj compactOpen.val ≤ U := by
       intro point hpoint
-      obtain ⟨source, hsource, heq⟩ := compactOpen.2.2 hpoint
+      obtain ⟨source, hsource, heq⟩ := compactOpen.property.2 hpoint
       exact h.injective heq ▸ hsource
-    have heq : h.functor.obj ((Opens.map e).obj compactOpen.1) = compactOpen.1 :=
+    have heq : h.functor.obj ((Opens.map e).obj compactOpen.val) = compactOpen.val :=
       Opens.ext (Set.image_preimage_eq_of_subset hcontained)
     have restrictionEquality :
-        (F.map (homOfLE compactOpen.2.2).op).hom =
+        (F.map (homOfLE compactOpen.property.2).op).hom =
           (F.map (eqToHom heq.symm).op).hom.comp
             ((h.functor.op ⋙ F).map (homOfLE hle).op).hom := by
       rw [← CommRingCat.hom_comp]
@@ -387,12 +387,12 @@ noncomputable def pseudoDiscreteWhiskerIso {S T : TopCat.{u}} (e : S ⟶ T)
       rw [← F.map_comp]
       congr 2
     change Continuous[pseudoDiscreteTopology (h.functor.op ⋙ F) U, ⊥]
-      (F.map (homOfLE compactOpen.2.2).op).hom
+      (F.map (homOfLE compactOpen.property.2).op).hom
     rw [restrictionEquality]
     let _ : TopologicalSpace ((h.functor.op ⋙ F).obj (op U)) :=
       pseudoDiscreteTopology (h.functor.op ⋙ F) U
-    let _ : TopologicalSpace (F.obj (op (h.functor.obj ((Opens.map e).obj compactOpen.1)))) := ⊥
-    let _ : TopologicalSpace (F.obj (op compactOpen.1)) := ⊥
+    let _ : TopologicalSpace (F.obj (op (h.functor.obj ((Opens.map e).obj compactOpen.val)))) := ⊥
+    let _ : TopologicalSpace (F.obj (op compactOpen.val)) := ⊥
     exact (@continuous_of_discreteTopology _ ⊥ (discreteTopology_bot _) _ ⊥
       (F.map (eqToHom heq.symm).op).hom).comp
       (continuous_pseudoDiscreteTopology_restrict (h.functor.op ⋙ F) hcompact hle)
@@ -401,7 +401,8 @@ noncomputable def pseudoDiscreteWhiskerIso {S T : TopCat.{u}} (e : S ⟶ T)
         pseudoDiscreteTopology (h.functor.op ⋙ F) U] (fun sectionValue => sectionValue) :=
     continuous_iInf_rng.2 fun compactOpen => continuous_induced_rng.2 <|
       continuous_pseudoDiscreteTopology_restrict F
-        (compactOpen.2.1.image h.continuous) (leOfHom (h.functor.map (homOfLE compactOpen.2.2)))
+        (compactOpen.property.1.image h.continuous) (leOfHom
+            (h.functor.map (homOfLE compactOpen.property.2)))
   exact NatIso.ofComponents (fun U =>
     { hom := ⟨RingHom.id _, forward U.unop⟩
       inv := ⟨RingHom.id _, backward U.unop⟩
@@ -417,17 +418,17 @@ theorem continuous_pseudoDiscrete_embedding {Y Z : PresheafedSpace CommRingCat.{
       pseudoDiscreteTopology Y.presheaf ((Opens.map f.base).obj V)]
       (f.c.app (op V)).hom := by
   refine continuous_iInf_rng.2 fun compactOpen => continuous_induced_rng.2 ?_
-  have hcompact : IsCompact ((hf.functor.obj compactOpen.1 : Opens Z) : Set Z) :=
-    compactOpen.2.1.image hf.continuous
-  have hle : hf.functor.obj compactOpen.1 ≤ V := by
+  have hcompact : IsCompact ((hf.functor.obj compactOpen.val : Opens Z) : Set Z) :=
+    compactOpen.property.1.image hf.continuous
+  have hle : hf.functor.obj compactOpen.val ≤ V := by
     rintro _ ⟨point, hpoint, rfl⟩
-    exact compactOpen.2.2 hpoint
-  have hpreimage : (Opens.map f.base).obj (hf.functor.obj compactOpen.1) = compactOpen.1 :=
+    exact compactOpen.property.2 hpoint
+  have hpreimage : (Opens.map f.base).obj (hf.functor.obj compactOpen.val) = compactOpen.val :=
     Opens.ext (Set.preimage_image_eq _ hf.injective)
-  have heq : (Y.presheaf.map (homOfLE compactOpen.2.2).op).hom.comp
+  have heq : (Y.presheaf.map (homOfLE compactOpen.property.2).op).hom.comp
       (f.c.app (op V)).hom =
       (Y.presheaf.map (eqToHom hpreimage.symm).op).hom.comp
-        ((f.c.app (op (hf.functor.obj compactOpen.1))).hom.comp
+        ((f.c.app (op (hf.functor.obj compactOpen.val))).hom.comp
           (Z.presheaf.map (homOfLE hle).op).hom) := by
     rw [← CommRingCat.hom_comp, ← CommRingCat.hom_comp, ← CommRingCat.hom_comp,
       f.c.naturality, Category.assoc]
@@ -436,11 +437,11 @@ theorem continuous_pseudoDiscrete_embedding {Y Z : PresheafedSpace CommRingCat.{
     rw [← Y.presheaf.map_comp]
     congr 2
   change Continuous[pseudoDiscreteTopology Z.presheaf V, ⊥]
-    ((Y.presheaf.map (homOfLE compactOpen.2.2).op).hom.comp (f.c.app (op V)).hom)
+    ((Y.presheaf.map (homOfLE compactOpen.property.2).op).hom.comp (f.c.app (op V)).hom)
   rw [heq]
   exact continuous_pseudoDiscreteTopology_comp_restrict Z.presheaf hcompact hle
     ((Y.presheaf.map (eqToHom hpreimage.symm).op).hom.comp
-      (f.c.app (op (hf.functor.obj compactOpen.1))).hom)
+      (f.c.app (op (hf.functor.obj compactOpen.val))).hom)
 
 /-- Pseudo-discretisation carries an isomorphism of presheafed spaces of rings to an isomorphism
 of presheafed spaces of topological rings. -/

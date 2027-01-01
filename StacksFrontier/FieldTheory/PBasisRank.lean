@@ -52,7 +52,7 @@ what `PerfectField k` supplies in characteristic `p`.
 /-- The bounded exponent functions on a finite index type `I` are the functions `I → Fin p`. -/
 noncomputable def boundedExpEquivPi {I : Type*} [Finite I] (p : ℕ) :
     BoundedExp I p ≃ (I → Fin p) where
-  toFun E i := ⟨E.1 i, E.2 i⟩
+  toFun E i := ⟨E.val i, E.property i⟩
   invFun f := ⟨Finsupp.equivFunOnFinite.symm fun i ↦ ((f i : ℕ)), fun i ↦ by simp⟩
   left_inv E := by
     apply Subtype.ext

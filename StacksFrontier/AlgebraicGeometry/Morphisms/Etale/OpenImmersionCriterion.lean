@@ -74,7 +74,7 @@ theorem tfae_isOpenImmersion {X Y : Scheme.{u}} (f : X ⟶ Y) :
     have hunr : Unramified f := inferInstance
     have hoi : IsOpenImmersion (pullback.diagonal f) := inferInstance
     have hepi : Epi (pullback.diagonal f).base :=
-      (TopCat.epi_iff_surjective _).mpr ((UniversallyInjective.iff_diagonal f).mp hui).1
+      (TopCat.epi_iff_surjective _).mpr ((UniversallyInjective.iff_diagonal f).mp hui).surj
     have : IsIso (pullback.diagonal f) :=
       (isIso_iff_isOpenImmersion_and_epi_base _).mpr ⟨hoi, hepi⟩
     exact ⟨inferInstance, (pullback.isIso_diagonal_iff f).mp inferInstance, inferInstance⟩

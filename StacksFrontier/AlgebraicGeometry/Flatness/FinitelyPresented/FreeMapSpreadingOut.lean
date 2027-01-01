@@ -213,7 +213,8 @@ private lemma isLocalizedModule_lift_of_le {S : Type*} [CommRing S] {W₁ W : Su
     have key : h ((t₂ : S) • x₁) = h ((t₁ : S) • x₂) := by
       rw [map_smul, map_smul, e₁, e₂, hz, smul_smul, smul_smul, mul_comm]
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := W) (f := h) key
-    refine ⟨⟨(c : S) * t₁ * t₂, mul_mem (mul_mem c.2 (hle t₁.2)) (hle t₂.2)⟩, ?_⟩
+    refine ⟨⟨(c : S) * t₁ * t₂,
+        mul_mem (mul_mem c.property (hle t₁.property)) (hle t₂.property)⟩, ?_⟩
     have hfc : (c : S) • (t₂ : S) • f x₁ = (c : S) • (t₁ : S) • f x₂ := by
       simpa only [Submonoid.smul_def, map_smul] using congrArg f hc
     calc ((c : S) * t₁ * t₂) • z₁
@@ -259,10 +260,10 @@ private lemma injective_rTensor_localizedMap_of_algebraMapSubmonoid_le
       ).restrictScalars R) hsq1 Q h
   have hu : ∀ x : Algebra.algebraMapSubmonoid S W₁,
       IsUnit ((algebraMap S (Module.End S (LocalizedModule W M))) (x : S)) := fun x =>
-    IsLocalizedModule.map_units (LocalizedModule.mkLinearMap W M) ⟨(x : S), hle x.2⟩
+    IsLocalizedModule.map_units (LocalizedModule.mkLinearMap W M) ⟨(x : S), hle x.property⟩
   have hu' : ∀ x : Algebra.algebraMapSubmonoid S W₁,
       IsUnit ((algebraMap S (Module.End S (LocalizedModule W M'))) (x : S)) := fun x =>
-    IsLocalizedModule.map_units (LocalizedModule.mkLinearMap W M') ⟨(x : S), hle x.2⟩
+    IsLocalizedModule.map_units (LocalizedModule.mkLinearMap W M') ⟨(x : S), hle x.property⟩
   have ig : IsLocalizedModule W (IsLocalizedModule.lift (Algebra.algebraMapSubmonoid S W₁)
       (LocalizedModule.mkLinearMap (Algebra.algebraMapSubmonoid S W₁) M)
       (LocalizedModule.mkLinearMap W M) hu) := isLocalizedModule_lift_of_le hle _ _ hu
@@ -341,13 +342,13 @@ private lemma exists_smul_eq_smul {S : Type*} [CommRing S] (T : Submonoid S) (Sf
   have key : algebraMap S Sf a = algebraMap S Sf (t : S) * (w : Sf) := by
     rw [← ha, mul_comm, IsLocalization.mk'_spec]
   have hmem : a ∈ (Q'.comap (algebraMap S Sf)).primeCompl := by
-    show algebraMap S Sf a ∈ Q'.primeCompl
+    change algebraMap S Sf a ∈ Q'.primeCompl
     rw [key]
     exact fun hm => (‹Q'.IsPrime›.mem_or_mem hm).elim
-      (IsLocalization.algebraMap_mem_primeCompl T Sf Q' t) w.2
+      (IsLocalization.algebraMap_mem_primeCompl T Sf Q' t) w.property
   refine ⟨⟨a, hmem⟩, t, fun x => ?_⟩
   rw [← algebraMap_smul (A := Sf) (a : S) x]
-  show algebraMap S Sf a • x = _
+  change algebraMap S Sf a • x = _
   rw [key, mul_smul, algebraMap_smul]
 
 /-- Localizing at `T ⊆ S` and then at the complement of a prime `Q'` of `S[T⁻¹]` is the same as
@@ -364,7 +365,7 @@ public theorem IsLocalizedModule.comp_atPrime_of_isLocalization {S : Type*} [Com
       ((g₂.restrictScalars S) ∘ₗ g₁) where
   map_units a := by
     have hb := (Module.End.isUnit_iff _).mp (IsLocalizedModule.map_units g₂
-      (⟨algebraMap S Sf (a : S), a.2⟩ : Q'.primeCompl))
+      (⟨algebraMap S Sf (a : S), a.property⟩ : Q'.primeCompl))
     have hfun : (⇑(algebraMap S (Module.End S P) (a : S)) : P → P)
         = ⇑(algebraMap Sf (Module.End Sf P) (algebraMap S Sf (a : S))) := by
       funext x
@@ -375,10 +376,10 @@ public theorem IsLocalizedModule.comp_atPrime_of_isLocalization {S : Type*} [Com
     obtain ⟨⟨n, w⟩, hw⟩ := IsLocalizedModule.surj Q'.primeCompl g₂ y
     obtain ⟨a, t₀, hat⟩ := exists_smul_eq_smul T Sf Q' w P
     obtain ⟨⟨m, t⟩, ht⟩ := IsLocalizedModule.surj T g₁ n
-    refine ⟨⟨(t₀ : S) • m, a * ⟨(t : S), le_primeCompl_comap T Sf Q' t.2⟩⟩, ?_⟩
+    refine ⟨⟨(t₀ : S) • m, a * ⟨(t : S), le_primeCompl_comap T Sf Q' t.property⟩⟩, ?_⟩
     have hay : (a : S) • y = (t₀ : S) • g₂ n := by
       rw [hat y, show (w : Sf) • y = g₂ n from hw]
-    show ((a : S) * (t : S)) • y = g₂ (g₁ ((t₀ : S) • m))
+    change ((a : S) * (t : S)) • y = g₂ (g₁ ((t₀ : S) • m))
     rw [mul_comm, mul_smul, hay, g₁.map_smul, ← ht,
       g₂.map_smul_of_tower, g₂.map_smul_of_tower]
     exact smul_comm _ _ _
@@ -390,8 +391,8 @@ public theorem IsLocalizedModule.comp_atPrime_of_isLocalization {S : Type*} [Com
       rw [map_smul, map_smul, hat, hat,
         show (w : Sf) • g₁ x₁ = (w : Sf) • g₁ x₂ from hw]
     obtain ⟨t, ht⟩ := IsLocalizedModule.exists_of_eq (S := T) (f := g₁) ha
-    refine ⟨⟨(t : S), le_primeCompl_comap T Sf Q' t.2⟩ * a, ?_⟩
-    show ((t : S) * (a : S)) • x₁ = ((t : S) * (a : S)) • x₂
+    refine ⟨⟨(t : S), le_primeCompl_comap T Sf Q' t.property⟩ * a, ?_⟩
+    change ((t : S) * (a : S)) • x₁ = ((t : S) * (a : S)) • x₂
     rw [mul_smul, mul_smul]
     exact ht
 
@@ -577,10 +578,10 @@ private theorem mapQ_aux (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
     intro s
     have hs : IsUnit (algebraMap S (Ideal.map (algebraMap R S) (q.under R)).ResidueField
         (s : S)) := by
-      refine isUnit_iff_ne_zero.mpr fun h => s.2 (hpq ?_)
+      refine isUnit_iff_ne_zero.mpr fun h => s.property (hpq ?_)
       exact Ideal.algebraMap_residueField_eq_zero.mp h
     refine (Module.End.isUnit_iff _).mpr ?_
-    show Function.Bijective
+    change Function.Bijective
       (fun z : (Ideal.map (algebraMap R S) (q.under R)).ResidueField ⊗[S] N => (s : S) • z)
     have he : (fun z : (Ideal.map (algebraMap R S) (q.under R)).ResidueField ⊗[S] N =>
           (s : S) • z) =
@@ -1038,7 +1039,7 @@ private lemma exists_mem_smul_eq_zero_of_mk_one_eq_zero {S : Type*} [CommRing S]
     (hmk : (LocalizedModule.mk z 1 : LocalizedModule W M) = 0) : ∃ c ∈ W, c • z = 0 := by
   rw [← LocalizedModule.zero_mk (1 : W), LocalizedModule.mk_eq] at hmk
   obtain ⟨u, hu⟩ := hmk
-  exact ⟨(u : S), u.2, by simpa only [Submonoid.smul_def, one_smul, smul_zero] using hu⟩
+  exact ⟨(u : S), u.property, by simpa only [Submonoid.smul_def, one_smul, smul_zero] using hu⟩
 
 /-- The kernel of a map whose localization at `W` is injective is `W`-torsion: an element killed
 by the map is killed by an element of `W`. -/
@@ -1065,7 +1066,7 @@ private lemma injective_localizedMap_of_forall_exists_mem_smul_eq_zero {S : Type
       simpa only [Submonoid.smul_def, one_smul, smul_zero, map_smul] using hu
     obtain ⟨c, hc, hcz⟩ := h _ hz
     rw [← LocalizedModule.zero_mk (1 : W), LocalizedModule.mk_eq]
-    refine ⟨⟨c * (u : S), mul_mem hc u.2⟩, ?_⟩
+    refine ⟨⟨c * (u : S), mul_mem hc u.property⟩, ?_⟩
     simp only [Submonoid.smul_def, one_smul, smul_zero]
     rw [mul_smul]
     exact hcz

@@ -100,11 +100,6 @@ end ModuleCat.ExtendScalars
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits

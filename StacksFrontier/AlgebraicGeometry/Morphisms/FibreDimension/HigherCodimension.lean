@@ -378,7 +378,7 @@ theorem topologicalKrullDimAt_fiber_eq_of_target_dim_le_one (f : X ⟶ Y) [Local
     set η : X := (genericPoints.ofComponent Z : X)
     have hηx : η ⤳ x :=
       (genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent
-    rw [← hgeneric η (genericPoints.ofComponent Z).2 (specializes_iff_mem_closure.mp hηx)]
+    rw [← hgeneric η (genericPoints.ofComponent Z).property (specializes_iff_mem_closure.mp hηx)]
     exact fiberDimensionAt_le_of_specializes f hηx
 
 end AlgebraicGeometry

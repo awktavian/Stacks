@@ -49,6 +49,10 @@ generators over `O j` are combinations of restrictions of finitely many sections
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules.ImageSubsheaf
@@ -58,6 +62,16 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_FiniteTypeSubmoduleSquareExtension :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_FiniteTypeSubmoduleSquareExtension
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-! ### Sections of a submodule over a smaller affine chart -/
 
@@ -81,11 +95,9 @@ theorem obj_le_span_chartRes_of_isCartesianOnAffineCharts (G : Modules.{u, u} B 
     rfl
   rw [hgu]
   clear hgu hu0
-  induction u using TensorProduct.induction_on with
-  | zero =>
-    exact mem_of_eq_of_mem ((congrArg _ (map_zero _)).trans (map_zero _)) (zero_mem _)
+  induction u using TensorProduct.inductionOn with
   | tmul r k =>
-    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨k.1, k.2, rfl⟩)
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨k.val, k.property, rfl⟩)
   | add u v hu hv =>
     exact mem_of_eq_of_mem ((congrArg _ (map_add _ u v)).trans (map_add _ _ _)) (add_mem hu hv)
 
@@ -107,7 +119,8 @@ theorem isQuasicoherentOnSite_finset_inf {G : Modules.{u, u} B S hS F hF}
 private theorem mem_obj_of_forall_openChartInclusion {G : Modules.{u, u} B S hS F hF}
     (K : G.Submodule) (Q : SmallEtale B S hS F) (x : G.val.obj (op Q))
     (h : ∀ O : (chartScheme Q).affineOpens,
-      G.val.map (openChartInclusion B S hS F Q O.1).op x ∈ K.obj (op (openChart B S hS F Q O.1))) :
+      G.val.map (openChartInclusion B S hS F Q O.val).op x ∈
+          K.obj (op (openChart B S hS F Q O.val))) :
     x ∈ K.obj (op Q) := by
   refine K.isSheaf x ((SmallEtale.topology B S hS F).superset_covering ?_
     (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS F Q))
@@ -125,12 +138,12 @@ theorem imageSubmodule_terminalSectionsHom_le (G : Modules.{u, u} B S hS F hF)
   obtain ⟨T⟩ := T
   refine mem_obj_of_forall_openChartInclusion K T x fun O => ?_
   have hO := (imageSubmodule (terminalSectionsHom G hT₀ a)).map_mem
-    (openChartInclusion B S hS F T O.1).op hx
+    (openChartInclusion B S hS F T O.val).op hx
   replace hO := (imageSubmodule_terminalSectionsHom_obj_eq_span G hG hT₀ a _
     (isAffine_chartScheme_openChart B S hS F T O)).le hO
-  have hspan : Submodule.span (chartRing B S hS F hF (openChart B S hS F T O.1))
-      (Set.range fun i => chartRestrictLinear G (hT₀.from (openChart B S hS F T O.1))
-        (a i)) ≤ K.obj (op (openChart B S hS F T O.1)) :=
+  have hspan : Submodule.span (chartRing B S hS F hF (openChart B S hS F T O.val))
+      (Set.range fun i => chartRestrictLinear G (hT₀.from (openChart B S hS F T O.val))
+        (a i)) ≤ K.obj (op (openChart B S hS F T O.val)) :=
     Submodule.span_le.2 (by
       rintro _ ⟨i, rfl⟩
       exact K.map_mem _ (ha i))
@@ -156,10 +169,10 @@ theorem exists_finset_subset_mem_span_image {R A P : Type*} [Semiring R] [AddCom
   classical
   obtain ⟨T, hT, hxT⟩ := Submodule.mem_span_finite_of_mem_span hx
   choose g hgs hgf using fun t (ht : t ∈ T) => hT ht
-  refine ⟨T.attach.image (fun t => g t.1 t.2), ?_, Submodule.span_mono ?_ hxT⟩
+  refine ⟨T.attach.image (fun t => g t.val t.property), ?_, Submodule.span_mono ?_ hxT⟩
   · intro m hm
     obtain ⟨t, -, rfl⟩ := Finset.mem_image.1 hm
-    exact hgs t.1 t.2
+    exact hgs t.val t.property
   · intro t ht
     exact ⟨g t ht, Finset.mem_image_of_mem _ (Finset.mem_attach T ⟨t, ht⟩), hgf t ht⟩
 
@@ -184,12 +197,12 @@ theorem presheafOfModules_map_map_map_eq {C : Type*} [Category C]
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
+  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
 
 /-- A chart of `V` whose composite to `W` factors through the open subspace `U` gives an étale
 morphism to `U`. -/
 theorem isEtale_of_comp_ι_eq (hfV : IsEtale B S hS fV) (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV) :
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV) :
     IsEtale B S hS c :=
   isEtale_of_comp_mono B S hS c Uo.ι (by
     rw [hc]
@@ -198,24 +211,24 @@ theorem isEtale_of_comp_ι_eq (hfV : IsEtale B S hS fV) (Y : SmallEtale B S hS V
 /-- A factorization through `U` of the composite to `W` of a chart of `V` lifts to any chart
 mapping to it. -/
 theorem comp_ι_eq_of_hom {Y Z : SmallEtale B S hS Ve} (q : Y ⟶ Z)
-    {c : yoneda.obj Z.1.left ⟶ Uo.toFunctor} (hc : c ≫ Uo.ι = Z.1.hom ≫ fV) :
-    (yoneda.map q.hom.left ≫ c) ≫ Uo.ι = Y.1.hom ≫ fV := by
+    {c : yoneda.obj Z.obj.left ⟶ Uo.toFunctor} (hc : c ≫ Uo.ι = Z.obj.hom ≫ fV) :
+    (yoneda.map q.hom.left ≫ c) ≫ Uo.ι = Y.obj.hom ≫ fV := by
   rw [Category.assoc, hc, ← Category.assoc, CostructuredArrow.w q.hom]
 
-variable (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+variable (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **A chart of the étale member lying over the open member, read as a chart of the open
 member.** -/
-def edsOpenChartOfFactor (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor)
-    (hc : c ≫ Uo.ι = Y.1.hom ≫ fV) :
-    (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).C :=
+def edsOpenChartOfFactor (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor)
+    (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV) :
+    (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property).C :=
   ⟨CostructuredArrow.mk c, (isEtale_iff_presheaf_of_yoneda B S hS c).1
     (isEtale_of_comp_ι_eq hsq.isEtale Y c hc)⟩
 
 /-- The identification of the composite chart of `W` of a chart of `V` lying over `U` with the
 composite chart of its reading as a chart of `U`. -/
-def edsToOpenChart (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor)
-    (hc : c ≫ Uo.ι = Y.1.hom ≫ fV) :
+def edsToOpenChart (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor)
+    (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV) :
     (ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)).obj Y ⟶
       (ringedSitePostcomp B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)).obj
         (edsOpenChartOfFactor hsq Y c hc) :=
@@ -223,39 +236,39 @@ def edsToOpenChart (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.1.left ⟶ Uo.to
     ((congrArg (· ≫ c ≫ Uo.ι) (yoneda.map_id _)).trans ((Category.id_comp _).trans hc)))
 
 /-- The inverse of `AlgebraicGeometry.Space.edsToOpenChart`. -/
-def edsFromOpenChart (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor)
-    (hc : c ≫ Uo.ι = Y.1.hom ≫ fV) :
+def edsFromOpenChart (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor)
+    (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV) :
     (ringedSitePostcomp B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)).obj
         (edsOpenChartOfFactor hsq Y c hc) ⟶
       (ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)).obj
         Y :=
   ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _)
-    ((congrArg (· ≫ Y.1.hom ≫ fV) (yoneda.map_id _)).trans
+    ((congrArg (· ≫ Y.obj.hom ≫ fV) (yoneda.map_id _)).trans
       ((Category.id_comp _).trans hc.symm)))
 
 /-- `AlgebraicGeometry.Space.edsToOpenChart` followed by
 `AlgebraicGeometry.Space.edsFromOpenChart` is the identity. -/
 theorem edsToOpenChart_comp_edsFromOpenChart (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV) :
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV) :
     edsToOpenChart hsq Y c hc ≫ edsFromOpenChart hsq Y c hc = 𝟙 _ :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (Category.comp_id _))
 
 /-- `AlgebraicGeometry.Space.edsFromOpenChart` followed by
 `AlgebraicGeometry.Space.edsToOpenChart` is the identity. -/
 theorem edsFromOpenChart_comp_edsToOpenChart (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV) :
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV) :
     edsFromOpenChart hsq Y c hc ≫ edsToOpenChart hsq Y c hc = 𝟙 _ :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (Category.comp_id _))
 
-variable {M : Modules.{u, u} B S hS W.1 W.2}
+variable {M : Modules.{u, u} B S hS W.obj W.property}
   (N₀ : ((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq)).obj M).Submodule)
 
 /-- **Over a chart of `V` lying over `U`, the pullback to `V` of the pushforward of `N₀` is
 `N₀`.** -/
 theorem mem_etaleSubmoduleRestrict_etaleSubmodulePushforward_iff_of_factor
-    (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor)
-    (hc : c ≫ Uo.ι = Y.1.hom ≫ fV)
+    (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor)
+    (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV)
     (y : M.val.obj (op ((ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).obj Y))) :
     y ∈ (etaleSubmoduleRestrict B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)
@@ -289,7 +302,7 @@ theorem mem_etaleSubmoduleRestrict_etaleSubmodulePushforward_iff_of_factor
 /-- A section of `N₀` restricted along a morphism to its composite chart from the composite
 chart of a chart of `V` lies in the pullback to `V` of the pushforward of `N₀`. -/
 theorem map_mem_etaleSubmoduleRestrict_etaleSubmodulePushforward
-    (T : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).C)
+    (T : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property).C)
     (T' : SmallEtale B S hS Ve)
     (g : (ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).obj T' ⟶ (ringedSitePostcomp B S hS
@@ -316,33 +329,33 @@ theorem map_mem_etaleSubmoduleRestrict_etaleSubmodulePushforward
 /-- **The part over `U` of a chart `Z` of `V`**: the open subscheme of the chart scheme cut out
 by the open subspace `U`, as a chart of `V`. -/
 def edsOverPart (Z : SmallEtale B S hS Ve) : SmallEtale B S hS Ve :=
-  ⟨CostructuredArrow.mk (yoneda.map (hsq.isOpenSubspace.2.rep.snd (Z.1.hom ≫ fV)) ≫ Z.1.hom),
-    etale_comp_of_scheme B S hS _ Z.1.hom (by
+  ⟨CostructuredArrow.mk (yoneda.map (hsq.isOpenSubspace.2.rep.snd (Z.obj.hom ≫ fV)) ≫ Z.obj.hom),
+    etale_comp_of_scheme B S hS _ Z.obj.hom (by
       have : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
-          (hsq.isOpenSubspace.2.rep.snd (Z.1.hom ≫ fV))) :=
-        hsq.isOpenSubspace.2.property_snd (Z.1.hom ≫ fV)
+          (hsq.isOpenSubspace.2.rep.snd (Z.obj.hom ≫ fV))) :=
+        hsq.isOpenSubspace.2.property_snd (Z.obj.hom ≫ fV)
       infer_instance) Z.property⟩
 
 /-- The part over `U` of a chart lies over `U`. -/
 theorem edsOverPart_comp_ι_eq (Z : SmallEtale B S hS Ve) :
-    hsq.isOpenSubspace.2.rep.fst (Z.1.hom ≫ fV) ≫ Uo.ι = (edsOverPart hsq Z).1.hom ≫ fV := by
+    hsq.isOpenSubspace.2.rep.fst (Z.obj.hom ≫ fV) ≫ Uo.ι = (edsOverPart hsq Z).obj.hom ≫ fV := by
   rw [hsq.isOpenSubspace.2.rep.w]
-  change _ = (yoneda.map _ ≫ Z.1.hom) ≫ fV
+  change _ = (yoneda.map _ ≫ Z.obj.hom) ≫ fV
   rw [Category.assoc]
 
 /-- The morphism of schemes underlying `AlgebraicGeometry.Space.edsToOverPart`. -/
 def edsLiftOverPart {Y Z : SmallEtale B S hS Ve} (q : Y ⟶ Z)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV) :
-    Y.1.left ⟶ hsq.isOpenSubspace.2.rep.pullback (Z.1.hom ≫ fV) :=
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV) :
+    Y.obj.left ⟶ hsq.isOpenSubspace.2.rep.pullback (Z.obj.hom ≫ fV) :=
   hsq.isOpenSubspace.2.rep.lift c q.hom.left (by
     rw [hc, ← CostructuredArrow.w q.hom, Category.assoc])
 
 /-- A chart of `V` mapping to `Z` and lying over `U` maps to the part of `Z` over `U`. -/
 def edsToOverPart {Y Z : SmallEtale B S hS Ve} (q : Y ⟶ Z)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV) :
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV) :
     Y ⟶ edsOverPart hsq Z :=
   ObjectProperty.homMk (CostructuredArrow.homMk (edsLiftOverPart hsq q c hc)
-    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ Z.1.hom)
+    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ Z.obj.hom)
       ((yoneda.map_comp _ _).symm.trans (congrArg yoneda.map
         (Functor.relativelyRepresentable.lift_snd _ _ _ _)))).trans
           (CostructuredArrow.w q.hom))))
@@ -354,8 +367,8 @@ private theorem mem_obj_of_forall_map_mem_of_cover {hV : IsAlgebraicSpace B S hS
     (hTV : IsTerminal TV) {κ : Type*} (O : κ → SmallEtale B S hS Ve)
     (ι : ∀ j, O j ⟶ edsOverPart hsq TV)
     (hcov : Sieve.ofArrows O ι ∈ SmallEtale.topology B S hS Ve (edsOverPart hsq TV))
-    {Y : SmallEtale B S hS Ve} (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor)
-    (hc : c ≫ Uo.ι = Y.1.hom ≫ fV) (y : G.val.obj (op Y))
+    {Y : SmallEtale B S hS Ve} (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor)
+    (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV) (y : G.val.obj (op Y))
     (h : ∀ (j : κ) (Q : SmallEtale B S hS Ve) (p : Q ⟶ Y), (Q ⟶ O j) →
       G.val.map p.op y ∈ K.obj (op Q)) : y ∈ K.obj (op Y) := by
   refine K.isSheaf y ((SmallEtale.topology B S hS Ve).superset_covering
@@ -367,20 +380,20 @@ private theorem mem_obj_of_forall_map_mem_of_cover {hV : IsAlgebraicSpace B S hS
 /-- **The part over `U` of an affine chart of `V` is quasi-compact**, `W` being
 quasi-separated and `U` quasi-compact. -/
 theorem compactSpace_edsOverPart (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (Z : SmallEtale B S hS Ve)
     (hZa : IsAffine (chartScheme Z)) : CompactSpace (chartScheme (edsOverPart hsq Z)) :=
   compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS
     (isQuasiCompactSpace_of_iso B S hS
-      (hsq.isOpenSubspace.2.rep.isPullback (Z.1.hom ≫ fV)).flip.isoPullback.symm
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.2 hWqs hUqc Uo.ι
-        (yoneda.obj Z.1.left) (isAlgebraicSpace_yoneda B S hS _)
+      (hsq.isOpenSubspace.2.rep.isPullback (Z.obj.hom ≫ fV)).flip.isoPullback.symm
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.property hWqs hUqc Uo.ι
+        (yoneda.obj Z.obj.left) (isAlgebraicSpace_yoneda B S hS _)
         (isQuasiCompact_yoneda_of_compact B S hS _ (inferInstanceAs (CompactSpace (chartScheme Z))))
-        (Z.1.hom ≫ fV)))
+        (Z.obj.hom ≫ fV)))
 
 /-- **The part over `U` of an affine chart of `V` is covered by finitely many affine charts.** -/
 theorem exists_finite_affine_cover_edsOverPart (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (Z : SmallEtale B S hS Ve)
     (hZa : IsAffine (chartScheme Z)) :
     ∃ (κ : Type u) (_ : Finite κ) (O : κ → SmallEtale B S hS Ve)
@@ -393,8 +406,9 @@ theorem exists_finite_affine_cover_edsOverPart (hZ : B.Contains (⊤_ Scheme.{u}
     exact isCompact_univ
   obtain ⟨s, hs, hsU⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens
     (X := chartScheme (edsOverPart hsq Z)) (U := ⊤)).1 hcomp
-  refine ⟨s, hs.to_subtype, fun i => openChart B S hS Ve (edsOverPart hsq Z) i.1.1,
-    fun i => openChartInclusion B S hS Ve (edsOverPart hsq Z) i.1.1, fun i => i.1.2, ?_⟩
+  refine ⟨s, hs.to_subtype, fun i => openChart B S hS Ve (edsOverPart hsq Z) i.val.val,
+    fun i => openChartInclusion B S hS Ve (edsOverPart hsq Z) i.val.val,
+        fun i => i.val.property, ?_⟩
   apply ofArrows_openChartInclusion_mem_topology
   rw [hsU, iSup_subtype']
 
@@ -403,7 +417,7 @@ theorem exists_finite_affine_cover_edsOverPart (hZ : B.Contains (⊤_ Scheme.{u}
 /-- Restricting a section of `M` along `AlgebraicGeometry.Space.edsToOpenChart` and then along
 `AlgebraicGeometry.Space.edsFromOpenChart` returns it. -/
 theorem map_edsFromOpenChart_map_edsToOpenChart (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV)
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV)
     (x : M.val.obj (op ((ringedSitePostcomp B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj (edsOpenChartOfFactor hsq Y c hc)))) :
     M.val.map (edsFromOpenChart hsq Y c hc).op (M.val.map (edsToOpenChart hsq Y c hc).op x) =
@@ -414,7 +428,7 @@ theorem map_edsFromOpenChart_map_edsToOpenChart (Y : SmallEtale B S hS Ve)
 /-- Restricting a section of `M` along `AlgebraicGeometry.Space.edsFromOpenChart` and then along
 `AlgebraicGeometry.Space.edsToOpenChart` returns it. -/
 theorem map_edsToOpenChart_map_edsFromOpenChart (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV)
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV)
     (y : M.val.obj (op ((ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).obj Y))) :
     M.val.map (edsToOpenChart hsq Y c hc).op (M.val.map (edsFromOpenChart hsq Y c hc).op y) =
@@ -425,7 +439,7 @@ theorem map_edsToOpenChart_map_edsFromOpenChart (Y : SmallEtale B S hS Ve)
 /-- The sections of `M|_U` over the reading on `U` of a chart of `V` lying over `U`, read as
 sections of `M|_V`. -/
 def edsReadOnEtale (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV)
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV)
     (z : ((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj M).val.obj (op (edsOpenChartOfFactor hsq Y c hc))) :
     ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
@@ -435,7 +449,7 @@ def edsReadOnEtale (Y : SmallEtale B S hS Ve)
 /-- The sections of `M|_V` over a chart of `V` lying over `U`, read as sections of `M|_U` over
 its reading on `U`; the inverse of `AlgebraicGeometry.Space.edsReadOnEtale`. -/
 def edsReadOnOpen (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV)
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV)
     (y : ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).obj M).val.obj (op Y)) :
     ((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
@@ -445,7 +459,7 @@ def edsReadOnOpen (Y : SmallEtale B S hS Ve)
 /-- `AlgebraicGeometry.Space.edsReadOnEtale` is a left inverse of
 `AlgebraicGeometry.Space.edsReadOnOpen`. -/
 theorem edsReadOnEtale_edsReadOnOpen (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV)
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV)
     (y : ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).obj M).val.obj (op Y)) :
     edsReadOnEtale hsq Y c hc (edsReadOnOpen hsq Y c hc y) = y :=
@@ -454,7 +468,7 @@ theorem edsReadOnEtale_edsReadOnOpen (Y : SmallEtale B S hS Ve)
 /-- `AlgebraicGeometry.Space.edsReadOnOpen` is a left inverse of
 `AlgebraicGeometry.Space.edsReadOnEtale`. -/
 theorem edsReadOnOpen_edsReadOnEtale (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV)
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV)
     (z : ((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj M).val.obj (op (edsOpenChartOfFactor hsq Y c hc))) :
     edsReadOnOpen hsq Y c hc (edsReadOnEtale hsq Y c hc z) = z :=
@@ -462,22 +476,24 @@ theorem edsReadOnOpen_edsReadOnEtale (Y : SmallEtale B S hS Ve)
 
 /-- Reading a span over a chart of `U` on the corresponding chart of `V`. -/
 theorem edsReadOnEtale_mem_span (Y : SmallEtale B S hS Ve)
-    (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV)
+    (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV)
     {s : Set (((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj M).val.obj (op (edsOpenChartOfFactor hsq Y c hc)))}
     {z : ((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj M).val.obj (op (edsOpenChartOfFactor hsq Y c hc))}
-    (hz : z ∈ Submodule.span (chartRing B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
+    (hz : z ∈
+        Submodule.span (chartRing B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property
       (edsOpenChartOfFactor hsq Y c hc)) s) :
     edsReadOnEtale hsq Y c hc z ∈
-      Submodule.span (chartRing B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 Y)
+      Submodule.span (chartRing B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property Y)
         (edsReadOnEtale hsq Y c hc '' s) := by
   induction hz using Submodule.span_induction with
   | mem w hw => exact Submodule.subset_span ⟨w, hw, rfl⟩
   | zero => exact mem_of_eq_of_mem (map_zero _) (zero_mem _)
   | add w w' _ _ hw hw' => exact mem_of_eq_of_mem (map_add _ w w') (add_mem hw hw')
   | smul r w _ hw =>
-    obtain ⟨r', hr'⟩ : ∃ r' : chartRing B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 Y,
+    obtain ⟨r', hr'⟩ : ∃ r' : chartRing B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS
+        hsq).property Y,
         edsReadOnEtale hsq Y c hc (r • w) = r' • edsReadOnEtale hsq Y c hc w :=
       ⟨_, M.val.map_smul (edsToOpenChart hsq Y c hc).op r w⟩
     exact mem_of_eq_of_mem hr' (Submodule.smul_mem _ _ hw)
@@ -510,18 +526,18 @@ theorem mem_etaleSubmoduleRestrict_etaleSubmodulePushforward_of_forall
       N₀ ((smallEtalePostcomp B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS
         hsq)).obj Z) y).2 fun T g => ?_)
   obtain ⟨Y, q, c, hc, k, hk⟩ : ∃ (Y : SmallEtale B S hS Ve) (q : Y ⟶ Z)
-      (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.1.hom ≫ fV)
+      (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor) (hc : c ≫ Uo.ι = Y.obj.hom ≫ fV)
       (k : T ⟶ edsOpenChartOfFactor hsq Y c hc),
       (smallEtalePostcomp B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)).map k ≫
         edsFromOpenChart hsq Y c hc ≫ (smallEtalePostcomp B S hS (edsEtaleHom B S hS hsq)
           (isEtale_edsEtaleHom B S hS hsq)).map q = g :=
-    ⟨⟨CostructuredArrow.mk (yoneda.map g.hom.left ≫ Z.1.hom),
-        etale_comp_of_scheme B S hS g.hom.left Z.1.hom
-          (etale_toScheme_toOver_map B S hS W.1 g) Z.property⟩,
-      ObjectProperty.homMk (CostructuredArrow.homMk g.hom.left rfl), T.1.hom,
+    ⟨⟨CostructuredArrow.mk (yoneda.map g.hom.left ≫ Z.obj.hom),
+        etale_comp_of_scheme B S hS g.hom.left Z.obj.hom
+          (etale_toScheme_toOver_map B S hS W.obj g) Z.property⟩,
+      ObjectProperty.homMk (CostructuredArrow.homMk g.hom.left rfl), T.obj.hom,
       (CostructuredArrow.w g.hom).symm.trans (Category.assoc _ _ _).symm,
       ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _)
-        ((congrArg (· ≫ T.1.hom) (yoneda.map_id _)).trans (Category.id_comp _))),
+        ((congrArg (· ≫ T.obj.hom) (yoneda.map_id _)).trans (Category.id_comp _))),
       ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (by
         change 𝟙 _ ≫ 𝟙 _ ≫ g.hom.left = g.hom.left
         rw [Category.id_comp, Category.id_comp]))⟩
@@ -552,12 +568,12 @@ of the pushforward of `N₀` lies in the span of the restrictions of generators 
 being cartesian on affine charts. -/
 theorem mem_chartSpan_of_mem_etaleSubmoduleRestrict_etaleSubmodulePushforward
     (hN₀c : IsCartesianOnAffineCharts N₀.toSheafOfModules) (O : SmallEtale B S hS Ve)
-    (cO : yoneda.obj O.1.left ⟶ Uo.toFunctor) (hcO : cO ≫ Uo.ι = O.1.hom ≫ fV)
+    (cO : yoneda.obj O.obj.left ⟶ Uo.toFunctor) (hcO : cO ≫ Uo.ι = O.obj.hom ≫ fV)
     (hOa : IsAffine (chartScheme O)) {r : ℕ}
     (n : Fin r → ((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj M).val.obj (op (edsOpenChartOfFactor hsq O cO hcO)))
     (hn : N₀.obj (op (edsOpenChartOfFactor hsq O cO hcO)) ≤
-      Submodule.span (chartRing B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
+      Submodule.span (chartRing B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property
         (edsOpenChartOfFactor hsq O cO hcO)) (Set.range n))
     {Y : SmallEtale B S hS Ve} (hYa : IsAffine (chartScheme Y)) (d : Y ⟶ O)
     {y : ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
@@ -567,10 +583,11 @@ theorem mem_chartSpan_of_mem_etaleSubmoduleRestrict_etaleSubmodulePushforward
         (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq) N₀)).obj (op Y)) :
     y ∈ chartSpan ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).obj M) d
-        (Submodule.span (chartRing B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 O)
+        (Submodule.span
+            (chartRing B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property O)
           (Set.range fun l => edsReadOnEtale hsq O cO hcO (n l))) := by
-  obtain ⟨cY, hcY, hcYd⟩ : ∃ (cY : yoneda.obj Y.1.left ⟶ Uo.toFunctor)
-      (_ : cY ≫ Uo.ι = Y.1.hom ≫ fV), cY = yoneda.map d.hom.left ≫ cO :=
+  obtain ⟨cY, hcY, hcYd⟩ : ∃ (cY : yoneda.obj Y.obj.left ⟶ Uo.toFunctor)
+      (_ : cY ≫ Uo.ι = Y.obj.hom ≫ fV), cY = yoneda.map d.hom.left ≫ cO :=
     ⟨_, comp_ι_eq_of_hom d hcO, rfl⟩
   obtain ⟨dU, hdU⟩ : ∃ dU : edsOpenChartOfFactor hsq Y cY hcY ⟶ edsOpenChartOfFactor hsq O cO hcO,
       dU.hom.left = d.hom.left :=
@@ -579,7 +596,7 @@ theorem mem_chartSpan_of_mem_etaleSubmoduleRestrict_etaleSubmodulePushforward
     y).1 hy
   have h1 := obj_le_span_chartRes_of_isCartesianOnAffineCharts _ N₀ hN₀c hOa hYa dU hy'
   have h2 : edsReadOnOpen hsq Y cY hcY y ∈
-      Submodule.span (chartRing B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
+      Submodule.span (chartRing B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property
         (edsOpenChartOfFactor hsq Y cY hcY))
         ((fun x => chartRes ((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
           (isEtale_edsOpenHom B S hS hsq)).obj M) dU x) '' Set.range n) := by
@@ -630,7 +647,8 @@ theorem exists_isFiniteType_le_etaleSubmoduleRestrict_etaleSubmodulePushforward
     {κ : Type u} [Finite κ] (O : κ → SmallEtale B S hS Ve) (ι : ∀ j, O j ⟶ edsOverPart hsq TV)
     (hOa : ∀ j, IsAffine (chartScheme (O j)))
     (hcov : Sieve.ofArrows O ι ∈ SmallEtale.topology B S hS Ve (edsOverPart hsq TV))
-    (cO : ∀ j, yoneda.obj (O j).1.left ⟶ Uo.toFunctor) (hcO : ∀ j, cO j ≫ Uo.ι = (O j).1.hom ≫ fV)
+    (cO : ∀ j, yoneda.obj (O j).obj.left ⟶ Uo.toFunctor) (hcO : ∀ j,
+        cO j ≫ Uo.ι = (O j).obj.hom ≫ fV)
     {I : Type*} [Finite I] (a : I → ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).obj M).val.obj (op TV))
     (ha : ∀ i, a i ∈ (etaleSubmoduleRestrict B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B
@@ -642,8 +660,8 @@ theorem exists_isFiniteType_le_etaleSubmoduleRestrict_etaleSubmodulePushforward
           TV)) ∧ N ≤ (etaleSubmoduleRestrict B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B
               S hS hsq) (etaleSubmodulePushforward B S hS (edsOpenHom B S hS hsq)
               (isEtale_edsOpenHom B S hS hsq) N₀)) ∧
-      ∀ (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.1.left ⟶ Uo.toFunctor),
-        c ≫ Uo.ι = Y.1.hom ≫ fV → (etaleSubmoduleRestrict B S hS (edsEtaleHom B S hS hsq)
+      ∀ (Y : SmallEtale B S hS Ve) (c : yoneda.obj Y.obj.left ⟶ Uo.toFunctor),
+        c ≫ Uo.ι = Y.obj.hom ≫ fV → (etaleSubmoduleRestrict B S hS (edsEtaleHom B S hS hsq)
             (isEtale_edsEtaleHom B S hS hsq) (etaleSubmodulePushforward B S hS (edsOpenHom B S hS
             hsq) (isEtale_edsOpenHom B S hS hsq) N₀)).obj (op Y) ≤ N.obj (op Y) := by
   classical
@@ -662,22 +680,23 @@ theorem exists_isFiniteType_le_etaleSubmoduleRestrict_etaleSubmodulePushforward
       (isEtale_edsOpenHom B S hS hsq)).obj M).val.obj
         (op (edsOpenChartOfFactor hsq (O j) (cO j) (hcO j)))),
       N₀.obj (op (edsOpenChartOfFactor hsq (O j) (cO j) (hcO j))) ≤
-        Submodule.span (chartRing B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
+        Submodule.span (chartRing B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property
           (edsOpenChartOfFactor hsq (O j) (cO j) (hcO j))) (Set.range n) ∧
       ∀ l, n l ∈ N₀.obj (op (edsOpenChartOfFactor hsq (O j) (cO j) (hcO j))) := by
     intro j
     have hfin := (isFiniteTypeOnSite_iff_forall_affine_moduleFinite B S hS _ _ _ hN₀c).1 hN₀f
       (edsOpenChartOfFactor hsq (O j) (cO j) (hcO j)) (hOa j)
     obtain ⟨r, g, hg⟩ := @Module.Finite.exists_fin _ _ _ _ _ hfin
-    refine ⟨r, fun l => (g l).1, fun x hx => ?_, fun l => (g l).2⟩
+    refine ⟨r, fun l => (g l).val, fun x hx => ?_, fun l => (g l).property⟩
     have hx' : (⟨x, hx⟩ : N₀.toSheafOfModules.val.obj
         (op (edsOpenChartOfFactor hsq (O j) (cO j) (hcO j)))) ∈
         Submodule.span _ (Set.range g) := hg ▸ Submodule.mem_top
     clear hfin hg
-    suffices key : ∀ z ∈ Submodule.span (chartRing B S hS (edsOpen B S hS hsq).1
-        (edsOpen B S hS hsq).2 (edsOpenChartOfFactor hsq (O j) (cO j) (hcO j))) (Set.range g),
-        z.1 ∈
-          Submodule.span _ (Set.range fun l => (g l).1) from key _ hx'
+    suffices key : ∀ z ∈ Submodule.span (chartRing B S hS (edsOpen B S hS hsq).obj
+        (edsOpen B S hS hsq).property
+            (edsOpenChartOfFactor hsq (O j) (cO j) (hcO j))) (Set.range g),
+        z.val ∈
+          Submodule.span _ (Set.range fun l => (g l).val) from key _ hx'
     intro z hz
     induction hz using Submodule.span_induction with
     | mem w hw =>
@@ -687,8 +706,8 @@ theorem exists_isFiniteType_le_etaleSubmoduleRestrict_etaleSubmodulePushforward
     | add w w' _ _ h h' => exact add_mem h h'
     | smul r w _ h => exact Submodule.smul_mem _ r h
   choose r n hn hnN using hgen
-  obtain ⟨M', hM'⟩ : ∃ M' : ∀ j, Submodule (chartRing B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2 (O j)) (((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
+  obtain ⟨M', hM'⟩ : ∃ M' : ∀ j, Submodule (chartRing B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property (O j)) (((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
           (isEtale_edsEtaleHom B S hS hsq)).obj M).val.obj (op (O j))),
       ∀ j, M' j = Submodule.span _
         (Set.range fun l => edsReadOnEtale hsq (O j) (cO j) (hcO j) (n j l)) :=
@@ -731,7 +750,7 @@ theorem exists_isFiniteType_le_etaleSubmoduleRestrict_etaleSubmodulePushforward
     exact hF2 j (isAffine_chartScheme_openChart B S hS Ve Q O''.down) _
       ((etaleSubmoduleRestrict B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)
           (etaleSubmodulePushforward B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)
-          N₀)).map_mem (openChartInclusion B S hS Ve Q O''.down.1 ≫ a).op hy)
+          N₀)).map_mem (openChartInclusion B S hS Ve Q O''.down.val ≫ a).op hy)
   have hKq : ∀ j, (chartSpanSubmodule ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).obj M) (M' j)).toSheafOfModules.IsQuasicoherentOnSite :=
     fun j => isQuasicoherentOnSite_of_isCartesianOnAffineCharts _
@@ -788,7 +807,8 @@ theorem exists_isFiniteType_le_etaleSubmoduleRestrict_etaleSubmodulePushforward
               S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)).obj M).val.obj (op
               TV))) ∧
       edsReadOnEtale hsq (O j) (cO j) (hcO j) (n j l) ∈
-        Submodule.span (chartRing B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 (O j))
+        Submodule.span (chartRing B S hS (edsEtale B S hS hsq).obj
+            (edsEtale B S hS hsq).property (O j))
           ((fun x => chartRes ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
               (isEtale_edsEtaleHom B S hS
               hsq)).obj M) (hTV.from (O j)) x) '' (F : Set (((etaleModulePullback B S hS
@@ -846,17 +866,17 @@ theorem exists_isFiniteType_le_etaleSubmoduleRestrict_etaleSubmodulePushforward
     hφ ▸ imageSubmodule_terminalSectionsHom_le ((etaleModulePullback B S hS (edsEtaleHom B S hS
         hsq) (isEtale_edsEtaleHom B S hS hsq)).obj M) hMV hTV _ (etaleSubmoduleRestrict B S hS
             (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq) (etaleSubmodulePushforward B
-            S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq) N₀)) fun x => hFallG x.1
-            x.2
+            S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq) N₀)) fun x => hFallG x.val
+            x.property
   refine ⟨imageSubmodule φ, hNq, hNf, fun i => hφmem ⟨a i, hFall2 i⟩, hNG,
     fun Y c hc y hy => ?_⟩
   refine mem_obj_of_forall_map_mem_of_cover hsq _ hTV O ι hcov c hc y fun j Q p h => ?_
   refine mem_obj_of_forall_openChartInclusion _ Q _ fun O'' => ?_
   change ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS
-      hsq)).obj M).val.map (openChartInclusion B S hS Ve Q O''.1).op (((etaleModulePullback B
+      hsq)).obj M).val.map (openChartInclusion B S hS Ve Q O''.val).op (((etaleModulePullback B
           S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)).obj M).val.map p.op y) ∈ _
   exact chartSpan_le_obj ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom
-      B S hS hsq)).obj M) _ (openChartInclusion B S hS Ve Q O''.1 ≫ h) (hNO j)
+      B S hS hsq)).obj M) _ (openChartInclusion B S hS Ve Q O''.val ≫ h) (hNO j)
     (hF2 j (isAffine_chartScheme_openChart B S hS Ve Q O'') _
       ((etaleSubmoduleRestrict B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)
           (etaleSubmodulePushforward B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)

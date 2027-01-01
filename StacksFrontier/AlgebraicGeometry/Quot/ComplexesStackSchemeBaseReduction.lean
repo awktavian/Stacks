@@ -132,10 +132,10 @@ theorem isAlgebraicStack_of_isAlgebraicStack_schemeBase
     (D : ComplexesSituation B S hS) :
     Stack.IsAlgebraicStack.{u, z, u + 1, u + 1} B S hS (complexesBasedCategory D) := by
   -- a surjective étale atlas of the base by a scheme
-  obtain ⟨T, a, hsurjp, hetalep⟩ := D.Y.2.exists_atlas
+  obtain ⟨T, a, hsurjp, hetalep⟩ := D.Y.property.exists_atlas
   let g : (schemeSpaceFunctor B S hS).obj T ⟶ D.Y := ObjectProperty.homMk a
   have hgsurj : Space.surjectiveMorphismProperty B S hS g :=
-    (Space.surjective_iff_surjective_pointsMap B S hS D.Y.obj D.Y.2 T a).1 hsurjp
+    (Space.surjective_iff_surjective_pointsMap B S hS D.Y.obj D.Y.property T a).1 hsurjp
   have hgetale : Space.etaleMorphisms B S hS g :=
     (Space.isEtale_iff_presheaf_of_yoneda B S hS a).2 hetalep
   -- the square of Remark 0DLI, read in the 2-category of categories fibred in groupoids

@@ -80,13 +80,13 @@ variable {S : Scheme.{u}}
 opens are a basis of the topology (`AlgebraicGeometry.Scheme.isBasis_affineOpens`), so a point of
 `V ⊓ V'` has an affine neighbourhood inside `V ⊓ V'`. -/
 public theorem inf_le_iSup_affineOpens (m m' : S.affineOpens) :
-    (m.1 : S.Opens) ⊓ (m'.1 : S.Opens)
-      ≤ ⨆ r : {r : S.affineOpens // r.1 ≤ m.1 ∧ r.1 ≤ m'.1}, (r.1.1 : S.Opens) := by
+    (m.val : S.Opens) ⊓ (m'.val : S.Opens)
+      ≤ ⨆ r : {r : S.affineOpens // r.val ≤ m.val ∧ r.val ≤ m'.val}, (r.val.val : S.Opens) := by
   intro x hx
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVle⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open hx
-      ((m.1 : S.Opens) ⊓ (m'.1 : S.Opens)).2
-  have hle : (V : S.Opens) ≤ (m.1 : S.Opens) ⊓ (m'.1 : S.Opens) := hVle
+      ((m.val : S.Opens) ⊓ (m'.val : S.Opens)).is_open'
+  have hle : (V : S.Opens) ≤ (m.val : S.Opens) ⊓ (m'.val : S.Opens) := hVle
   exact TopologicalSpace.Opens.mem_iSup.mpr
     ⟨⟨⟨V, hV⟩, hle.trans inf_le_left, hle.trans inf_le_right⟩, hxV⟩
 
@@ -96,7 +96,7 @@ section Generic
 
 variable {X : Scheme.{u}} (p : X ⟶ S) {Z : S.affineOpens → Scheme.{u}}
   (g : ∀ m : S.affineOpens, Z m ⟶ X) [∀ m : S.affineOpens, IsOpenImmersion (g m)]
-  (hg : ∀ m : S.affineOpens, g m ''ᵁ (⊤ : (Z m).Opens) = p ⁻¹ᵁ (m.1 : S.Opens))
+  (hg : ∀ m : S.affineOpens, g m ''ᵁ (⊤ : (Z m).Opens) = p ⁻¹ᵁ (m.val : S.Opens))
 
 include hg
 
@@ -115,14 +115,15 @@ that intersection. This is the shape
 `Stacks.AlgebraicGeometry.Tag07ZGTwist.localApp_eq_of_refine` consumes. -/
 public theorem image_top_inf_le_iSup (m m' : S.affineOpens) :
     g m ''ᵁ (⊤ : (Z m).Opens) ⊓ g m' ''ᵁ (⊤ : (Z m').Opens)
-      ≤ ⨆ r : {r : S.affineOpens // r.1 ≤ m.1 ∧ r.1 ≤ m'.1},
-          g r.1 ''ᵁ (⊤ : (Z r.1).Opens) := by
-  rw [hg m, hg m', iSup_congr fun r : {r : S.affineOpens // r.1 ≤ m.1 ∧ r.1 ≤ m'.1} => hg r.1,
+      ≤ ⨆ r : {r : S.affineOpens // r.val ≤ m.val ∧ r.val ≤ m'.val},
+          g r.val ''ᵁ (⊤ : (Z r.val).Opens) := by
+  rw [hg m, hg m',
+      iSup_congr fun r : {r : S.affineOpens // r.val ≤ m.val ∧ r.val ≤ m'.val} => hg r.val,
     ← Scheme.Hom.preimage_inf, ← Scheme.Hom.preimage_iSup]
   exact Scheme.Hom.preimage_mono p (inf_le_iSup_affineOpens m m')
 
 variable {M N : X.Modules} (Θ : ∀ m : S.affineOpens, M.restrict (g m) ⟶ N.restrict (g m))
-  (hnest : ∀ m m' : S.affineOpens, m'.1 ≤ m.1 →
+  (hnest : ∀ m m' : S.affineOpens, m'.val ≤ m.val →
     ∀ (V : X.Opens) (W₁ : (Z m).Opens) (W₂ : (Z m').Opens)
       (h₁ : g m ''ᵁ W₁ = V) (h₂ : g m' ''ᵁ W₂ = V),
       localApp (g m) (Θ m) h₁ = localApp (g m') (Θ m') h₂)
@@ -141,9 +142,9 @@ public theorem localApp_eq_of_nested_affineOpens (m m' : S.affineOpens)
     (h₁ : g m ''ᵁ W₁ = V) (h₂ : g m' ''ᵁ W₂ = V) :
     localApp (g m) (Θ m) h₁ = localApp (g m') (Θ m') h₂ :=
   Stacks.AlgebraicGeometry.Tag07ZGTwist.localApp_eq_of_refine g Θ
-    (κ := fun m m' => {r : S.affineOpens // r.1 ≤ m.1 ∧ r.1 ≤ m'.1})
-    (fun _ _ r => r.1) (fun m m' => m'.1 ≤ m.1)
-    (fun _ _ r => r.2.1) (fun _ _ r => r.2.2)
+    (κ := fun m m' => {r : S.affineOpens // r.val ≤ m.val ∧ r.val ≤ m'.val})
+    (fun _ _ r => r.val) (fun m m' => m'.val ≤ m.val)
+    (fun _ _ r => r.property.1) (fun _ _ r => r.property.2)
     (image_top_inf_le_iSup p g hg) hnest m m' W₁ W₂ V h₁ h₂
 
 /-- **Local data on a cover indexed by the affine opens of a base, compatible along the inclusions
@@ -169,35 +170,36 @@ variable {A : SheafGradedAlgebra.{u} S} (rp : RelativeProjData A)
 open presented as a member of `Scheme.affineOpens`, at which spelling that instance does not fire
 — it is keyed on `rp.chart U hU` with the open and its affineness separate. -/
 public instance isOpenImmersion_chart_affineOpens (m : S.affineOpens) :
-    IsOpenImmersion (rp.chart (m.1 : S.Opens) m.2) :=
-  RelativeProjTwistGlue.isOpenImmersion_chart rp (m.1 : S.Opens) m.2
+    IsOpenImmersion (rp.chart (m.val : S.Opens) m.property) :=
+  RelativeProjTwistGlue.isOpenImmersion_chart rp (m.val : S.Opens) m.property
 
 /-- The chart images of a relative `Proj` are the inverse images of the affine opens of the base,
 which is the hypothesis the generic statements of this file take. -/
 public theorem chart_image_top_affineOpens (m : S.affineOpens) :
-    rp.chart (m.1 : S.Opens) m.2 ''ᵁ
-        (⊤ : (AlgebraicGeometry.Proj (A.grading (m.1 : S.Opens))).Opens)
-      = rp.toBase ⁻¹ᵁ (m.1 : S.Opens) :=
-  RelativeProjTwistGlue.chart_image_top rp (m.1 : S.Opens) m.2
+    rp.chart (m.val : S.Opens) m.property ''ᵁ
+        (⊤ : (AlgebraicGeometry.Proj (A.grading (m.val : S.Opens))).Opens)
+      = rp.toBase ⁻¹ᵁ (m.val : S.Opens) :=
+  RelativeProjTwistGlue.chart_image_top rp (m.val : S.Opens) m.property
 
 /-- **Chart data on a relative `Proj` compatible along the inclusions between the affine opens of
 the base come from exactly one morphism of sheaves of modules.** The instance of
 `…existsUnique_hom_of_nested_affineOpens` at the chart cover of [Stacks, Tag 01NQ]. -/
 public theorem existsUnique_hom_of_chart_nested {M N : rp.scheme.Modules}
     (Θ : ∀ m : S.affineOpens,
-      M.restrict (rp.chart (m.1 : S.Opens) m.2) ⟶ N.restrict (rp.chart (m.1 : S.Opens) m.2))
-    (hnest : ∀ m m' : S.affineOpens, m'.1 ≤ m.1 →
+      M.restrict (rp.chart (m.val : S.Opens) m.property) ⟶
+          N.restrict (rp.chart (m.val : S.Opens) m.property))
+    (hnest : ∀ m m' : S.affineOpens, m'.val ≤ m.val →
       ∀ (V : rp.scheme.Opens)
-        (W₁ : (AlgebraicGeometry.Proj (A.grading (m.1 : S.Opens))).Opens)
-        (W₂ : (AlgebraicGeometry.Proj (A.grading (m'.1 : S.Opens))).Opens)
-        (h₁ : rp.chart (m.1 : S.Opens) m.2 ''ᵁ W₁ = V)
-        (h₂ : rp.chart (m'.1 : S.Opens) m'.2 ''ᵁ W₂ = V),
-        localApp (rp.chart (m.1 : S.Opens) m.2) (Θ m) h₁
-          = localApp (rp.chart (m'.1 : S.Opens) m'.2) (Θ m') h₂) :
+        (W₁ : (AlgebraicGeometry.Proj (A.grading (m.val : S.Opens))).Opens)
+        (W₂ : (AlgebraicGeometry.Proj (A.grading (m'.val : S.Opens))).Opens)
+        (h₁ : rp.chart (m.val : S.Opens) m.property ''ᵁ W₁ = V)
+        (h₂ : rp.chart (m'.val : S.Opens) m'.property ''ᵁ W₂ = V),
+        localApp (rp.chart (m.val : S.Opens) m.property) (Θ m) h₁
+          = localApp (rp.chart (m'.val : S.Opens) m'.property) (Θ m') h₂) :
     ∃! φ : M ⟶ N, ∀ m : S.affineOpens,
-      (Scheme.Modules.restrictFunctor (rp.chart (m.1 : S.Opens) m.2)).map φ = Θ m :=
+      (Scheme.Modules.restrictFunctor (rp.chart (m.val : S.Opens) m.property)).map φ = Θ m :=
   existsUnique_hom_of_nested_affineOpens rp.toBase
-    (fun m : S.affineOpens => rp.chart (m.1 : S.Opens) m.2)
+    (fun m : S.affineOpens => rp.chart (m.val : S.Opens) m.property)
     (chart_image_top_affineOpens rp) Θ hnest
 
 end Chart
@@ -211,8 +213,8 @@ variable {X : Scheme.{u}} (p : X ⟶ S)
 /-- The inverse images of the affine opens of the base are the images of the top opens of
 themselves, which is the hypothesis the generic statements of this file take. -/
 public theorem preimage_image_top_affineOpens (m : S.affineOpens) :
-    (p ⁻¹ᵁ (m.1 : S.Opens)).ι ''ᵁ (⊤ : (p ⁻¹ᵁ (m.1 : S.Opens)).toScheme.Opens)
-      = p ⁻¹ᵁ (m.1 : S.Opens) :=
+    (p ⁻¹ᵁ (m.val : S.Opens)).ι ''ᵁ (⊤ : (p ⁻¹ᵁ (m.val : S.Opens)).toScheme.Opens)
+      = p ⁻¹ᵁ (m.val : S.Opens) :=
   Scheme.Opens.ι_image_top _
 
 /-- **Data on the inverse images of the affine opens of the base, compatible along the inclusions
@@ -221,19 +223,19 @@ instance of `…existsUnique_hom_of_nested_affineOpens` at the cover over which
 `AlgebraicGeometry.Scheme.glueOverAffinePreimages` glues a morphism, hence at the cover of `U(ψ)`
 over which the `θ` of [Stacks, Tag 01O9] is assembled. -/
 public theorem existsUnique_hom_of_preimage_nested {M N : X.Modules}
-    (Θ : ∀ m : S.affineOpens, M.restrict (p ⁻¹ᵁ (m.1 : S.Opens)).ι
-      ⟶ N.restrict (p ⁻¹ᵁ (m.1 : S.Opens)).ι)
-    (hnest : ∀ m m' : S.affineOpens, m'.1 ≤ m.1 →
-      ∀ (V : X.Opens) (W₁ : (p ⁻¹ᵁ (m.1 : S.Opens)).toScheme.Opens)
-        (W₂ : (p ⁻¹ᵁ (m'.1 : S.Opens)).toScheme.Opens)
-        (h₁ : (p ⁻¹ᵁ (m.1 : S.Opens)).ι ''ᵁ W₁ = V)
-        (h₂ : (p ⁻¹ᵁ (m'.1 : S.Opens)).ι ''ᵁ W₂ = V),
-        localApp (p ⁻¹ᵁ (m.1 : S.Opens)).ι (Θ m) h₁
-          = localApp (p ⁻¹ᵁ (m'.1 : S.Opens)).ι (Θ m') h₂) :
+    (Θ : ∀ m : S.affineOpens, M.restrict (p ⁻¹ᵁ (m.val : S.Opens)).ι
+      ⟶ N.restrict (p ⁻¹ᵁ (m.val : S.Opens)).ι)
+    (hnest : ∀ m m' : S.affineOpens, m'.val ≤ m.val →
+      ∀ (V : X.Opens) (W₁ : (p ⁻¹ᵁ (m.val : S.Opens)).toScheme.Opens)
+        (W₂ : (p ⁻¹ᵁ (m'.val : S.Opens)).toScheme.Opens)
+        (h₁ : (p ⁻¹ᵁ (m.val : S.Opens)).ι ''ᵁ W₁ = V)
+        (h₂ : (p ⁻¹ᵁ (m'.val : S.Opens)).ι ''ᵁ W₂ = V),
+        localApp (p ⁻¹ᵁ (m.val : S.Opens)).ι (Θ m) h₁
+          = localApp (p ⁻¹ᵁ (m'.val : S.Opens)).ι (Θ m') h₂) :
     ∃! φ : M ⟶ N, ∀ m : S.affineOpens,
-      (Scheme.Modules.restrictFunctor (p ⁻¹ᵁ (m.1 : S.Opens)).ι).map φ = Θ m :=
+      (Scheme.Modules.restrictFunctor (p ⁻¹ᵁ (m.val : S.Opens)).ι).map φ = Θ m :=
   existsUnique_hom_of_nested_affineOpens p
-    (fun m : S.affineOpens => (p ⁻¹ᵁ (m.1 : S.Opens)).ι)
+    (fun m : S.affineOpens => (p ⁻¹ᵁ (m.val : S.Opens)).ι)
     (preimage_image_top_affineOpens p) Θ hnest
 
 end Preimage

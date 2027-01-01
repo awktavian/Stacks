@@ -228,7 +228,7 @@ degree-`i+1` opcycles: that map and the differential `d^i` have the same cokerne
 projection onto the opcycles being an epimorphism. -/
 private def cokernelFromOpcyclesIso (i : ℤ) :
     cokernel (K.fromOpcycles i (i + 1)) ≅ K.opcycles (i + 1) :=
-  (cokernelEpiComp (K.pOpcycles i) (K.fromOpcycles i (i + 1))).symm ≪≫
+  (cokernelEpiComp (K.fromOpcycles i (i + 1)) (K.pOpcycles i)).symm ≪≫
     cokernelIsoOfEq (K.p_fromOpcycles i (i + 1)) ≪≫
     IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel (K.d i (i + 1)))
       (K.opcyclesIsCokernel i (i + 1) (by rw [CochainComplex.prev]; omega))
@@ -641,27 +641,27 @@ private theorem freeAndFiniteStalk_restrictModules_iff
     [hloc : ∀ w : X.carrier, IsLocalRing (ToType (X.presheaf.stalk w))]
     (M : OXMod.{u, u} X) (V : Opens X.carrier)
     (z : (X.restrict V.isOpenEmbedding).carrier) :
-    FreeAndFiniteStalk ((restrictModules X V).obj M) z ↔ FreeAndFiniteStalk M z.1 := by
+    FreeAndFiniteStalk ((restrictModules X V).obj M) z ↔ FreeAndFiniteStalk M z.val := by
   classical
   have hlocS : ∀ w : X.carrier,
       IsLocalRing (ToType (TopCat.Presheaf.stalk X.sheaf.obj w)) := hloc
-  let instA : Module (ToType (TopCat.Presheaf.stalk X.sheaf.obj z.1))
-      (ToType (TopCat.Presheaf.stalk M.val.presheaf z.1)) :=
-    LocallyFreeRank.instModuleStalkF X.carrier X.sheaf M z.1
-  let instB : Module (LocallyFreeRank.restrictStalkRing X.carrier X.sheaf z.1 V z.2)
-      (ToType (TopCat.Presheaf.stalk M.val.presheaf z.1)) :=
+  let instA : Module (ToType (TopCat.Presheaf.stalk X.sheaf.obj z.val))
+      (ToType (TopCat.Presheaf.stalk M.val.presheaf z.val)) :=
+    LocallyFreeRank.instModuleStalkF X.carrier X.sheaf M z.val
+  let instB : Module (LocallyFreeRank.restrictStalkRing X.carrier X.sheaf z.val V z.property)
+      (ToType (TopCat.Presheaf.stalk M.val.presheaf z.val)) :=
     Module.compHom _
-      (LocallyFreeRank.restrictStalkRingEquiv X.carrier X.sheaf z.1 z.2).toRingHom
-  let instC := LocallyFreeRank.instModuleStalkRestrictMod X.carrier X.sheaf M z.1 V z.2
+      (LocallyFreeRank.restrictStalkRingEquiv X.carrier X.sheaf z.val z.property).toRingHom
+  let instC := LocallyFreeRank.instModuleStalkRestrictMod X.carrier X.sheaf M z.val V z.property
   obtain ⟨ea⟩ := LocallyFreeRank.Trivialization.stalk_restrictMod_linearEquiv
-    X.carrier X.sheaf M z.1 z.2
+    X.carrier X.sheaf M z.val z.property
   have _ : Nontrivial (ringCatStalk (X.restrict V.isOpenEmbedding) z) :=
-    (LocallyFreeRank.restrictStalkRingEquiv X.carrier X.sheaf z.1 z.2).toEquiv.nontrivial
+    (LocallyFreeRank.restrictStalkRingEquiv X.carrier X.sheaf z.val z.property).toEquiv.nontrivial
   have _ : Nontrivial (ToType ((X.restrict V.isOpenEmbedding).presheaf.stalk z)) :=
     (ringCatStalkEquiv (X.restrict V.isOpenEmbedding) z).symm.toEquiv.nontrivial
   rw [freeAndFiniteStalk_iff]
   exact freeAndFinite_iff_of_ringEquiv (instMRA := instC) (instMRB := instB)
-    (instMSB := instA) (LocallyFreeRank.restrictStalkRingEquiv X.carrier X.sheaf z.1 z.2)
+    (instMSB := instA) (LocallyFreeRank.restrictStalkRingEquiv X.carrier X.sheaf z.val z.property)
     (fun _ _ => rfl) ea
 
 /-- **The cohomology of a local model computes the restricted cohomology sheaf.** A

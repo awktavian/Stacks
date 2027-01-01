@@ -105,8 +105,11 @@ from;  `0897(1) → 02O8 → 02OA → 02OB → 02OC` is joined in
 sheaf is `Stacks.FormalFunctions.isFormalFunctionsStalk_of_isProper`, reached by identifying the
 infinitesimal neighbourhoods of the fibre with the ideal-power subschemes of
 `X ×_Y Spec 𝒪_{Y,y}` (`StacksFrontier/AlgebraicGeometry/FormalFunctions/InfinitesimalBaseIdeal.lean`
-and `StacksFrontier/AlgebraicGeometry/FormalFunctions/InfinitesimalBaseIdealSections.lean`) and by degree-zero flat base change along
-`Spec 𝒪_{Y,y} ⟶ Y` (`StacksFrontier/AlgebraicGeometry/FormalFunctions/StalkBaseChangeComparison.lean`);  and the general case follows from the
+and `StacksFrontier/AlgebraicGeometry/FormalFunctions/InfinitesimalBaseIdealSections.lean`) and by
+degree-zero flat base change along
+`Spec 𝒪_{Y,y} ⟶ Y`
+(`StacksFrontier/AlgebraicGeometry/FormalFunctions/StalkBaseChangeComparison.lean`);
+and the general case follows from the
 locally Noetherian one by the [Stacks, Tag 0A0P] limit argument of
 `StacksFrontier/AlgebraicGeometry/Fibres/IdempotentExtensionApproximation.lean`.
 
@@ -214,7 +217,7 @@ public theorem isFinite_fromNormalization : IsFinite f.fromNormalization := by
   rw [isFinite_iff]
   refine ⟨inferInstance, fun U hU => ?_⟩
   have hopen : f.toNormalization ⁻¹ᵁ f.fromNormalization ⁻¹ᵁ U = f ⁻¹ᵁ U := by
-    rw [← Scheme.Hom.comp_preimage, toNormalization_fromNormalization f]
+    rw [← Scheme.Hom.comp_preimage, Scheme.Hom.toNormalization_fromNormalization f]
   have hiso :
       IsIso (f.toNormalization.appLE (f.fromNormalization ⁻¹ᵁ U) (f ⁻¹ᵁ U) hopen.ge) := by
     have h0 : IsIso (f.toNormalization.app (f.fromNormalization ⁻¹ᵁ U)) :=
@@ -224,7 +227,7 @@ public theorem isFinite_fromNormalization : IsFinite f.fromNormalization := by
   have hfac : f.fromNormalization.app U ≫
       f.toNormalization.appLE (f.fromNormalization ⁻¹ᵁ U) (f ⁻¹ᵁ U) hopen.ge = f.app U := by
     rw [Scheme.Hom.app_eq_appLE f.fromNormalization, Scheme.Hom.appLE_comp_appLE,
-      appLE_congr_hom (toNormalization_fromNormalization f), Scheme.Hom.appLE_eq_app]
+      appLE_congr_hom (Scheme.Hom.toNormalization_fromNormalization f), Scheme.Hom.appLE_eq_app]
   have hfin : (f.fromNormalization.app U ≫
       f.toNormalization.appLE (f.fromNormalization ⁻¹ᵁ U) (f ⁻¹ᵁ U) hopen.ge).hom.Finite := by
     rw [hfac]
@@ -274,7 +277,7 @@ public theorem eq_zero_or_one_of_clopenSplitting
   obtain ⟨U, hU, V₁, V₂, hle₁, hle₂, hcover, hdisj, htrace⟩ := hsplit g t c hc
   have hne : ∀ V : Y.Opens, V ≠ ⊥ → ((V : Set Y)).Nonempty := by
     intro V hV
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     simpa using hV
   have hbot : V₁ = ⊥ ∨ V₂ = ⊥ := by
     by_contra hcon
@@ -372,7 +375,7 @@ X --f'--> S' --π--> S with S' the normalization of S in X (Stacks 035H), f' = f
 and π = f.fromNormalization.  No carried hypothesis"]
 public theorem toNormalization_fromNormalization_of_isLocallyNoetherian :
     f.toNormalization ≫ f.fromNormalization = f :=
-  toNormalization_fromNormalization f
+  Scheme.Hom.toNormalization_fromNormalization f
 
 omit [IsLocallyNoetherian S] in
 /-- **Stacks Project, Tag 03H0, clause (1), properness half.**  The first factor
@@ -483,7 +486,7 @@ public theorem exists_isSteinFactorization
     (f : X ⟶ S) [IsLocallyNoetherian S] [IsProper f] :
     ∃ (S' : Scheme.{u}) (f' : X ⟶ S') (π : S' ⟶ S), Nonempty (IsSteinFactorization f f' π) :=
   ⟨f.normalization, f.toNormalization, f.fromNormalization,
-    ⟨{ comp := toNormalization_fromNormalization f
+    ⟨{ comp := Scheme.Hom.toNormalization_fromNormalization f
        isProper := isProper_toNormalization f
        geometricallyConnected := geometricallyConnected_toNormalization f
        isFinite := isFinite_fromNormalization f

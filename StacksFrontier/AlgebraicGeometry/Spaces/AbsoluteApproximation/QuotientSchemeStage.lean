@@ -363,21 +363,21 @@ instance Tail.nonempty : Nonempty (Tail k) := ⟨⟨k, le_rfl⟩⟩
 /-- The tail of a directed preorder is directed. -/
 instance Tail.isDirected [IsDirected I (· ≤ ·)] : IsDirected (Tail k) (· ≤ ·) where
   directed a b := by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
-    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
+    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩
 
 /-- The tail `{i | k ≤ i}`, as a system of stages over `k` in the opposite category. -/
 @[simps]
 def tailToOver : (Tail k)ᵒᵈ ⥤ Over (op k) where
-  obj i := Over.mk (homOfLE (OrderDual.ofDual i).2).op
+  obj i := Over.mk (homOfLE (OrderDual.ofDual i).property).op
   map {i j} f := Over.homMk
-    (homOfLE (show (OrderDual.ofDual j).1 ≤ (OrderDual.ofDual i).1 from leOfHom f)).op
+    (homOfLE (show (OrderDual.ofDual j).val ≤ (OrderDual.ofDual i).val from leOfHom f)).op
     (by apply Quiver.Hom.unop_inj; exact Subsingleton.elim _ _)
 
 /-- The functor `tailToOver k` is full. -/
 instance : (tailToOver k).Full where
   map_surjective {i j} f :=
-    ⟨homOfLE (show (OrderDual.ofDual j).1 ≤ (OrderDual.ofDual i).1 from leOfHom f.left.unop),
+    ⟨homOfLE (show (OrderDual.ofDual j).val ≤ (OrderDual.ofDual i).val from leOfHom f.left.unop),
       by ext1; apply Quiver.Hom.unop_inj; exact Subsingleton.elim _ _⟩
 
 /-- The functor `tailToOver k` is faithful. -/

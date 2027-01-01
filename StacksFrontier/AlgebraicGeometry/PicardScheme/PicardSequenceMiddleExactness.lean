@@ -554,7 +554,7 @@ theorem isInvertible_of_descentIso (hE : BigFppfOver.IsCovering B S hS ⟨T, E�
     (ε : (modulePullbackPseudofunctor.toDescentData
         (schemeHypercover B hS T E).f).obj M₀.obj ≅ middleDatum B hX hS f hOiso E N α) :
     Stacks.SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj T).presheaf
-      ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2 M₀.obj := by
+      ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property M₀.obj := by
   refine Stacks.Picard.isInvertible_of_pullback_fpqcCover M₀.obj M₀.property
     ⟨schemeHypercover B hS T E,
       schemeHypercover_presieve_mem_fpqcPrecoverage B hS T E hE⟩ fun i => ?_
@@ -601,17 +601,17 @@ pulled back from `Pic(T)`.** -/
 theorem exists_schemePullbackClass_baseChangeProj_eq
     (hE : BigFppfOver.IsCovering B S hS ⟨T, E⟩)
     (hNinv : Stacks.SheafOfModules.IsInvertible (baseChange B hX hS f T).presheaf
-      (baseChange B hX hS f T).ringCatSheaf.2 N) :
+      (baseChange B hX hS f T).ringCatSheaf.property N) :
     ∃ P : Stacks.Picard.ofScheme ((BigFppfOver.toScheme B S hS).obj T),
       Stacks.Picard.schemePullbackClass (baseChangeProj B hX hS f T) P =
         Stacks.SheafOfModules.picardClass (baseChange B hX hS f T).presheaf
-          (baseChange B hX hS f T).ringCatSheaf.2 N hNinv := by
+          (baseChange B hX hS f T).ringCatSheaf.property N hNinv := by
   obtain ⟨M₀, ⟨ε⟩⟩ := exists_descentModule B hX hS f hOiso E N α hE
   obtain ⟨iso⟩ := nonempty_iso_baseChangeProj B hX hS f hOiso E N α hE
     (Stacks.Picard.isQuasicoherent_of_isInvertible N hNinv) M₀ ε
   have hMinv := isInvertible_of_descentIso B hX hS f hOiso E N α hE M₀ ε
   refine ⟨Stacks.SheafOfModules.picardClass ((BigFppfOver.toScheme B S hS).obj T).presheaf
-    ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2 M₀.obj hMinv, ?_⟩
+    ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property M₀.obj hMinv, ?_⟩
   exact (Stacks.Picard.pullbackClass_classOf (baseChangeProj B hX hS f T).toLRSHom.toShHom
       M₀.obj hMinv).trans
     ((Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).2 ⟨iso⟩)

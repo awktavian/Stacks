@@ -58,7 +58,7 @@ public lemma small_generated_obj (s : Finset (Σ a, P.obj a)) (a : A) :
       P.map q.2 (q.1 : Σ a, P.obj a).2 ∈ (generated P s).obj a := by
     intro q
     have hle : ofSectionGen (P := P) (q.1 : Σ a, P.obj a).2 ≤ generated P s :=
-      le_iSup₂_of_le (q.1 : Σ a, P.obj a) q.1.2 le_rfl
+      le_iSup₂_of_le (q.1 : Σ a, P.obj a) q.1.property le_rfl
     exact hle a ⟨q.2, rfl⟩
   refine small_of_surjective (f := fun q => (⟨_, hmem q⟩ : (generated P s).obj a)) ?_
   rintro ⟨u, hu⟩

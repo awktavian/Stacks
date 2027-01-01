@@ -50,13 +50,13 @@ open Stacks.RelativeProj
 variable {s : Situation.{u}} (A : SheafGradedAlgebra s.base) (n : ℤ)
   (c : relativeProj s ⟶
     (Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).scheme)
-  (ι : ∀ W : s.base.affineOpens, A.grading W.1 →+*ᵍ s.sectionRingGrading W.1)
-  (hι : ∀ W : s.base.affineOpens, (s.sectionRingGrading W.1)₊ ≤ (A.grading W.1)₊.map (ι W))
+  (ι : ∀ W : s.base.affineOpens, A.grading W.val →+*ᵍ s.sectionRingGrading W.val)
+  (hι : ∀ W : s.base.affineOpens, (s.sectionRingGrading W.val)₊ ≤ (A.grading W.val)₊.map (ι W))
   (hfac : ∀ W : s.base.affineOpens, relativeProjChart s W ≫ c
     = AlgebraicGeometry.Proj.map (ι W) (hι W)
-      ≫ (Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).chart W.1 W.2)
+      ≫ (Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).chart W.val W.property)
   (hnest : ∀ {W W' : s.base.affineOpens} (h : W' ≤ W),
-    (gradedSectionRestriction s W'.1 W.1 h).comp (ι W) = (ι W').comp (A.res h))
+    (gradedSectionRestriction s W'.val W.val h).comp (ι W) = (ι W').comp (A.res h))
 
 include A ι hι hfac hnest in
 /-- **The relative twist of a quasi-coherent graded algebra, transported to the twisting sheaf of a
@@ -71,11 +71,11 @@ data read off `Stacks.AlgebraicGeometry.RelativeProj.relativeProj` and
 public def twistSheafAlgebraComparisonIso
     (hinv : ∀ W : s.base.affineOpens, IsIso (twistMap (ι W) (hι W) n)) :
     (Scheme.Modules.pullback c).obj (relativeTwist A n) ≅ twistSheaf s n :=
-  chartComparisonIso c (fun W => A.grading W.1) (relativeTwist A n)
-    (fun W => (Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).chart W.1 W.2) n
+  chartComparisonIso c (fun W => A.grading W.val) (relativeTwist A n)
+    (fun W => (Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).chart W.val W.property) n
     (fun W => chartRestrictTwistIso A n W)
     (fun {_ _} h => A.res h)
-    (fun {W W'} h => irrelevant_le_map_res A W'.1 W.1 h W'.2 W.2)
+    (fun {W W'} h => irrelevant_le_map_res A W'.val W.val h W'.property W.property)
     (fun {W W'} h => projMap_res_comp_chart A W' W h)
     (fun {W W'} h => pullbackIsoOfRestrictIso_comp_twistMap_relativeTwist A n W' W h)
     ι hι hfac hnest hinv

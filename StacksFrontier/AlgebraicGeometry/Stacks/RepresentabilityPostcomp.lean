@@ -149,7 +149,7 @@ theorem isRepresentableByAlgebraicSpaces_of_postcomp
   intro U
   dsimp only
   intro x hx
-  set 𝒰 := BigFppfOver B U.left.1 U.left.2 with h𝒰
+  set 𝒰 := BigFppfOver B U.left.obj U.left.property with h𝒰
   set p𝒰 : 𝒰 ⥤ BigFppfOver B S hS := Over.map U.hom with hp𝒰
   set A₀ := a.toFunctor with hA₀
   set B₀ := b.toFunctor with hB₀

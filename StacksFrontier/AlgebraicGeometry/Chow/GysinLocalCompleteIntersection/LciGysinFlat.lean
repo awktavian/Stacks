@@ -220,29 +220,29 @@ theorem BivariantClass.eq_of_capFundamentalFormula_of_flat {r : ℕ}
     Flat.isStableUnderBaseChange.of_isPullback (IsPullback.of_hasPullback f t) inferInstance
   have hT : ∀ W : irreducibleComponents T,
       deltaDimension C (t ≫ sY)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.2⟩ = k := by
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.property⟩ = k := by
     intro W
     have hW : (W : Set T) = Set.univ :=
-      Set.eq_univ_of_univ_subset (W.2.2 (IrreducibleSpace.isIrreducible_univ T)
+      Set.eq_univ_of_univ_subset (W.property.2 (IrreducibleSpace.isIrreducible_univ T)
         (Set.subset_univ _))
     have hgen : IsGenericPoint (genericPoint T) (W : Set T) := by
       rw [hW]
       exact genericPoint_spec T
     rw [deltaDimension_eq_of_isGenericPoint C (t ≫ sY)
-      ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.2⟩ _ hgen, hk]
+      ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.property⟩ _ hgen, hk]
   have hstr : pullback.snd f t ≫ (t ≫ sY) = pullback.fst f t ≫ sX :=
     pullbackSnd_comp_structureMorphism hf t
   have hpure : ∀ W : irreducibleComponents (pullback f t : Scheme.{u}),
-      relativeDimension C.dimensionFunction (pullback.fst f t ≫ sX) W.2.1.genericPoint =
+      relativeDimension C.dimensionFunction (pullback.fst f t ≫ sX) W.property.1.genericPoint =
         k + r := by
     intro W
     have h := deltaDimension_irreducibleComponent_eq_add_of_irreducible C (pullback.snd f t)
       (t ≫ sY) r (relativeDimension_pullbackSnd f hr t) W
     rw [deltaDimension_eq_of_isGenericPoint C _ ⟨Set.univ, IrreducibleSpace.isIrreducible_univ T,
         isClosed_univ⟩ (genericPoint T) (genericPoint_spec T), hk,
-      deltaDimension_eq_of_isGenericPoint C _ _ W.2.1.genericPoint
-        (W.2.1.isGenericPoint_genericPoint
-          (isClosed_of_mem_irreducibleComponents (W : Set (pullback f t : Scheme.{u})) W.2)),
+      deltaDimension_eq_of_isGenericPoint C _ _ W.property.1.genericPoint
+        (W.property.1.isGenericPoint_genericPoint
+          (isClosed_of_mem_irreducibleComponents (W : Set (pullback f t : Scheme.{u})) W.property)),
       hstr] at h
     exact h
   have hdim : schemeDeltaDimension C (pullback.fst f t ≫ sX) ≤ ((k - -(r : ℤ) : ℤ) : EInt) := by

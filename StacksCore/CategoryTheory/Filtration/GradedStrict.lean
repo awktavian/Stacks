@@ -287,7 +287,7 @@ instance preservesLimit_parallelPair_grMap_of_isStrict [IsStrict f] :
       (by rw [← Functor.map_comp, kernel.condition, Functor.map_zero])).Exact :=
     (exact_grMap_kernel_ι_iff_mono f φ).2 inferInstance
   preservesLimit_of_preserves_limit_cone (kernelIsKernel f)
-    ((KernelFork.isLimitMapConeEquiv _ _).2 hex.fIsKernel)
+    ((KernelFork.isLimitMapConeEquiv _ _).invFun hex.fIsKernel)
 
 /-- Stacks 0127, (1) ⇒ (5) in Mathlib's language: `gr_φ` preserves the cokernel of a strict
 morphism `f`, along any index arrow `φ`. By Stacks 05SI the comparison `Coim f ⟶ Im f` is an
@@ -301,7 +301,7 @@ instance preservesColimit_parallelPair_grMap_of_isStrict [IsStrict f] :
       (by rw [← Functor.map_comp, cokernel.condition, Functor.map_zero])).Exact :=
     (exact_grMap_cokernel_π_iff_epi f φ).2 inferInstance
   preservesColimit_of_preserves_colimit_cocone (cokernelIsCokernel f)
-    ((CokernelCofork.isColimitMapCoconeEquiv _ _).2 hex.gIsCokernel)
+    ((CokernelCofork.isColimitMapCoconeEquiv _ _).invFun hex.gIsCokernel)
 
 /-- For a strict `f`, `gr_φ(Ker f) ⟶ gr_φ(A)` is a kernel of `gr_φ(f)`, on the explicit model
 `kernelObj f` (`Ker(f.hom)` with the induced filtration): `gr_φ` of the kernel fork

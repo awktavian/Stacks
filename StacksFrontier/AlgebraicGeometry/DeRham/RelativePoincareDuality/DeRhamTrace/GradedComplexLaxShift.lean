@@ -128,7 +128,7 @@ theorem mapBifunctorMap_commShiftIso_rightShift_eq_of_lax {K : CochainComplex C�
     Functor.mapHomologicalComplex_commShiftIso_hom_app_f, shiftFunctor_obj_X, shiftFunctorObjXIso,
     HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Iso.refl_inv, Category.comp_id, Category.id_comp,
     Linear.units_smul_comp, Functor.map_units_smul, Functor.map_comp, Linear.comp_units_smul]
-  refine (Linear.units_smul_comp _ _ _).trans (congrArg ((i * m).negOnePow • ·) ?_)
+  congr 1
   exact (hg i (j + m) (k + m) (by omega)).trans (congrArg (_ ≫ ·) (G.map_comp _ _))
 
 end CochainComplex

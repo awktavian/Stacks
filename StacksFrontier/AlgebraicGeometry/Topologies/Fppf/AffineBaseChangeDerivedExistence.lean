@@ -43,15 +43,6 @@ category, in particular of global sections, and Mathlib's
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 
--- The same ambient-universe instances that
--- `StacksFrontier/AlgebraicGeometry/Topologies/Fppf/AffineBaseChangeDerived.lean` removes: the
--- sheaves of modules here have their sections a universe below the objects of the site, which
--- those instances cannot describe, and left in place they leave the universe of every statement
--- about them unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 universe u
 
 namespace AlgebraicGeometry.BigAffineFppf

@@ -116,8 +116,10 @@ injectives, are the sheaves `π_X^{-1} J` with `J` injective, so the complex com
 `R f_{Zar,*}` as soon as each of its terms does, which is the hypothesis of
 `isIso_properDerivedImageComparison_of_properMap`. -/
 theorem isIso_properDerivedImageComparison_of_rightAcyclic
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (hac : ∀ J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v},
       Injective J →
         ((Over.pullback f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
@@ -136,8 +138,10 @@ small Zariski site of `X`.
 Right acyclicity for a left exact functor is exactly that vanishing ([Stacks, Tag 015C] part (2)),
 and `f_{Zar,*}` is left exact by `preservesFiniteLimits_zariskiSlicePushforward`. -/
 theorem isIso_properDerivedImageComparison_of_isZero_rightDerivedPlus
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (hac : ∀ J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v},
       Injective J → ∀ i > 0, IsZero ((((Over.pullback f).sheafPushforwardContinuous
           AddCommGrpCat.{max (u + 1) v} (S.zariskiTopology.over Y)

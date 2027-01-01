@@ -93,8 +93,8 @@ theorem mem_gradedCechTerm_one_iff {R : Type*} [CommRing R] {σ' τ' : Type*} [S
 /-- Two degree-one cocycles with the same coordinates are equal. -/
 theorem kerCechDOne_ext {R : Type*} [CommRing R] {r : ℕ} (f : Fin r → R) (M : ModuleCat R)
     {x y : LinearMap.ker (Cech.cechD f (M : Type _) 1)}
-    (h : ∀ j, Stacks.LocalCohomology.cechTermOneEquiv f M x.1 j =
-      Stacks.LocalCohomology.cechTermOneEquiv f M y.1 j) : x = y :=
+    (h : ∀ j, Stacks.LocalCohomology.cechTermOneEquiv f M x.val j =
+      Stacks.LocalCohomology.cechTermOneEquiv f M y.val j) : x = y :=
   Subtype.ext ((Stacks.LocalCohomology.cechTermOneEquiv f M).injective (funext h))
 
 /-- Restriction along an equality of opens is injective. -/
@@ -119,7 +119,7 @@ theorem globalCechCoords_mem_cechCompatible (m : ℕ) (σ : Γ(natTensorPow L m,
     globalCechCoords L hL fam m σ ∈
       Stacks.LocalCohomology.cechCompatible (famRing L fam) (sectionRingModule (L := L)) := by
   refine mem_cechCompatible_of_pairs _ _ _ fun a b hab => ?_
-  show Cech.cechι _ _ _ (singletonChart L hL fam a m _) =
+  change Cech.cechι _ _ _ (singletonChart L hL fam a m _) =
     Cech.cechι _ _ _ (singletonChart L hL fam b m _)
   rw [cechι_singletonChart_left L hL fam hab, cechι_singletonChart_right L hL fam hab,
     presheaf_map_homOfLE_comp, presheaf_map_homOfLE_comp]
@@ -135,8 +135,8 @@ def globalCechSection (m : ℕ) (σ : Γ(natTensorPow L m, ⊤)) :
 /-- The coordinates of the Čech cocycle of a global section are its charts. -/
 theorem cechTermOneEquiv_globalCechSection (m : ℕ) (σ : Γ(natTensorPow L m, ⊤)) (j : Fin r) :
     Stacks.LocalCohomology.cechTermOneEquiv (famRing L fam) (sectionRingModule (L := L))
-        (globalCechSection L hL fam m σ).1 j = globalCechCoords L hL fam m σ j := by
-  show Stacks.LocalCohomology.cechTermOneEquiv _ _
+        (globalCechSection L hL fam m σ).val j = globalCechCoords L hL fam m σ j := by
+  change Stacks.LocalCohomology.cechTermOneEquiv _ _
       ((Stacks.LocalCohomology.cechTermOneEquiv _ _).symm _) j = _
   rw [LinearEquiv.apply_symm_apply]
 
@@ -145,7 +145,7 @@ theorem globalCechSection_mem_kerDegree (m : ℕ) (σ : Γ(natTensorPow L m, ⊤
     globalCechSection L hL fam m σ ∈ kerDegree (grading L) (famRing L fam)
       (sectionRingModule (L := L)) (integerGrading (S := sectionRing L) (grading L)) (m : ℤ) := by
   refine (mem_gradedCechTerm_one_iff _ _ _ _ _ _).2 fun j => ?_
-  show Stacks.LocalCohomology.cechTermOneEquiv _ _ (globalCechSection L hL fam m σ).1 j ∈ _
+  change Stacks.LocalCohomology.cechTermOneEquiv _ _ (globalCechSection L hL fam m σ).val j ∈ _
   rw [cechTermOneEquiv_globalCechSection]
   exact singletonChart_mem L hL fam j m _
 
@@ -157,7 +157,7 @@ theorem globalCechSection_injective (hcov : ⨆ j, nvOpen L (fam j) = ⊤) (m : 
     (natTensorPow L m).isSheaf⟩) (fun j => nvOpen L (fam j)) ⊤ (fun j => homOfLE le_top)
     hcov.ge σ σ' fun j => ?_
   have hj := congrArg (fun x => Stacks.LocalCohomology.cechTermOneEquiv (famRing L fam)
-    (sectionRingModule (L := L)) x.1 j) h
+    (sectionRingModule (L := L)) x.val j) h
   simp only [cechTermOneEquiv_globalCechSection] at hj
   exact singletonChart_injective L hL fam j m hj
 
@@ -170,15 +170,15 @@ theorem exists_globalCechSection_eq (hcov : ⨆ j, nvOpen L (fam j) = ⊤) (m : 
     ∃ σ, globalCechSection L hL fam m σ = x := by
   set e := Stacks.LocalCohomology.cechTermOneEquiv (famRing L fam) (sectionRingModule (L := L))
   replace hx := (mem_gradedCechTerm_one_iff _ _ _ _ _ _).1 hx
-  choose σs hσs using fun j => exists_singletonChart_eq L hL fam j m (e x.1 j) (hx j)
+  choose σs hσs using fun j => exists_singletonChart_eq L hL fam j m (e x.val j) (hx j)
   have hcompat := (Stacks.LocalCohomology.mem_ker_cechD_one_iff (famRing L fam)
-    (sectionRingModule (L := L)) x.1).1 x.2
+    (sectionRingModule (L := L)) x.val).1 x.property
   have hglue : TopCat.Presheaf.IsCompatible (natTensorPow L m).presheaf
       (fun j => nvOpen L (fam j)) σs := by
     intro a b
     obtain rfl | hab := eq_or_ne a b
     · rfl
-    show (natTensorPow L m).presheaf.map (homOfLE inf_le_left).op (σs a) =
+    change (natTensorPow L m).presheaf.map (homOfLE inf_le_left).op (σs a) =
       (natTensorPow L m).presheaf.map (homOfLE inf_le_right).op (σs b)
     apply presheaf_map_homOfLE_injective_of_eq (natTensorPow L m)
       (Stacks.SectionRingChartMap.nvOpen_mul L (fam a) (fam b))
@@ -193,7 +193,7 @@ theorem exists_globalCechSection_eq (hcov : ⨆ j, nvOpen L (fam j) = ⊤) (m : 
     hcov.ge σs hglue
   refine ⟨σ, kerCechDOne_ext _ _ fun j => ?_⟩
   rw [cechTermOneEquiv_globalCechSection, globalCechCoords]
-  show singletonChart L hL fam j m ((natTensorPow L m).presheaf.map (homOfLE le_top).op σ) = _
+  change singletonChart L hL fam j m ((natTensorPow L m).presheaf.map (homOfLE le_top).op σ) = _
   rw [hσ j, hσs j]
 
 end Stacks.Algebraization.SectionRingCone

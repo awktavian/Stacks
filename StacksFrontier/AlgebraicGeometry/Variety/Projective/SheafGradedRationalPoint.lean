@@ -59,7 +59,7 @@ degree-zero part: multiplication inside the graded ring. -/
 @[instance_reducible]
 def degreeOneSMul : SMul k ↥(𝒜 1) :=
   ⟨fun c v => ⟨(γ c : A) * (v : A), by
-    have h := SetLike.mul_mem_graded (γ c).2 v.2
+    have h := SetLike.mul_mem_graded (γ c).property v.property
     rwa [zero_add] at h⟩⟩
 
 /-- The `k`-module structure on the degree-one part determined by a ring homomorphism
@@ -196,7 +196,7 @@ theorem exists_mem_degreeOne_forall_notMem [Infinite k]
     (fun x => AlgebraicGeometry.ProjectiveSpectrum.Proj.exists_mem_degreeOne_notMem
       (A.grading (⊤ : (Spec (CommRingCat.of k)).Opens)) hgen x.not_irrelevant_le)
     q τ (by rw [toSpecBase_gamma_eq A hS]; exact hsec) hpt qs hne
-  exact ⟨v, v.2, hvq, hvqs⟩
+  exact ⟨v, v.property, hvq, hvqs⟩
 
 end Stacks.SheafGradedRationalPoint
 

@@ -152,7 +152,7 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property N]
     (hNtriv : ∀ x : X, Stacks.Divisors.IsTrivializedNear N x)
     (t : N.presheaf.stalk (genericPoint X)) (ht : t ≠ 0) (divN : CycleGroup C p (k + 1))
-    (hdivN : divN.1 =
+    (hdivN : divN.val =
       Stacks.Chow.weilDivisorAlgebraicCycle
         (Stacks.Divisors.weilDivisorOfMeromorphicSection hNtriv t))
     (fund : CycleGroup C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) (k + 1))
@@ -187,7 +187,7 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
     ℱ.orderL_eq_zero_of_ratioL_eq_one (hratio i hi)
   have hsubtype : ∀ g : ℱ.Index → ℤ, ∑ᶠ i, ℱ.orderL i * g i =
       ∑ᶠ i : {i : ℱ.Index // Stacks.Divisors.zeroScheme X L s ≤
-        integralComponentAt (ℱ.componentPoint i)}, ℱ.orderL i.1 * g i.1 := fun g ↦
+        integralComponentAt (ℱ.componentPoint i)}, ℱ.orderL i.val * g i.val := fun g ↦
     finsum_eq_finsum_subtype (fun i ↦ ℱ.orderL i * g i)
       (fun i hi ↦ by rw [horderL i hi, zero_mul])
   have hdimX : ∀ i : ℱ.Index,
@@ -200,9 +200,9 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
       (isIntegral_integralComponentAt _) (hdimX i)
     rwa [genericPointOf_integralComponentAt] at h
   -- the divisor cycle of `t`, presented by the family
-  have hdivNpres : ∀ x : X, divN.1 x = ∑ᶠ i, ℱ.orderN i *
+  have hdivNpres : ∀ x : X, divN.val x = ∑ᶠ i, ℱ.orderN i *
       (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).1 x := fun x ↦ by
+        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).val x := fun x ↦ by
     rw [hdivN]
     exact ℱ.weilDivisorAlgebraicCycle_weilDivisorN_apply C p k hn x
   obtain ⟨β, hβcls, hβ⟩ := gysinHomomorphismOfInvertible_finsum C p k L s
@@ -220,19 +220,19 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
   -- the members of the family contained in the divisor, and the points of `D` under them
   have hmem : ∀ i : {i : ℱ.Index // Stacks.Divisors.zeroScheme X L s ≤
       integralComponentAt (ℱ.componentPoint i)},
-      ℱ.componentPoint i.1 ∈ Set.range (Stacks.Divisors.zeroScheme X L s).subschemeι.base :=
+      ℱ.componentPoint i.val ∈ Set.range (Stacks.Divisors.zeroScheme X L s).subschemeι.base :=
     fun i ↦ by
       rw [Scheme.IdealSheafData.range_subschemeι]
-      exact (le_integralComponentAt_iff_mem_support _ _).1 i.2
+      exact (le_integralComponentAt_iff_mem_support _ _).1 i.property
   obtain ⟨zPt, hzPtEq⟩ : ∃ z : {i : ℱ.Index // Stacks.Divisors.zeroScheme X L s ≤
         integralComponentAt (ℱ.componentPoint i)} →
         (Stacks.Divisors.zeroScheme X L s).subscheme,
-      ∀ i, (Stacks.Divisors.zeroScheme X L s).subschemeι.base (z i) = ℱ.componentPoint i.1 :=
+      ∀ i, (Stacks.Divisors.zeroScheme X L s).subschemeι.base (z i) = ℱ.componentPoint i.val :=
     ⟨fun i ↦ (hmem i).choose, fun i ↦ (hmem i).choose_spec⟩
   have hrelp : ∀ i, relativeDimension C.dimensionFunction p
       ((Stacks.Divisors.zeroScheme X L s).subschemeι.base (zPt i)) = k + 1 := fun i ↦ by
     rw [hzPtEq i]
-    exact hrelX i.1
+    exact hrelX i.val
   have hrelD : ∀ i, relativeDimension C.dimensionFunction
       ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) (zPt i) = k + 1 := fun i ↦ by
     rw [relativeDimension_comp_closedImmersion]
@@ -250,8 +250,8 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
         (Stacks.Divisors.zeroScheme X L s).subschemeι.continuous
     refine (h0.comp_injective Subtype.val_injective).subset fun i z hz ↦ ?_
     rw [coe_support_integralComponentAt] at hz
-    show (Stacks.Divisors.zeroScheme X L s).subschemeι.base z ∈
-      (((integralComponentAt (ℱ.componentPoint i.1)).support) : Set X)
+    change (Stacks.Divisors.zeroScheme X L s).subschemeι.base z ∈
+      (((integralComponentAt (ℱ.componentPoint i.val)).support) : Set X)
     rw [coe_support_integralComponentAt, ← hzPtEq i]
     exact specializes_iff_mem_closure.mp ((specializes_iff_mem_closure.mpr hz).map
       (Stacks.Divisors.zeroScheme X L s).subschemeι.continuous)
@@ -263,7 +263,7 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
           (integralComponentAt (zPt i)).subschemeι (k + 1)) =
       cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint i.1)).subschemeι (k + 1) := by
+        (integralComponentAt (ℱ.componentPoint i.val)).subschemeι (k + 1) := by
     intro i
     have key : properPushforward C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
           (Stacks.Divisors.zeroScheme X L s).subschemeι rfl (k + 1)
@@ -284,7 +284,7 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
     rw [hzPtEq i] at key
     exact key
   have hzeroCycle : ∀ x : X, (cycleAssociatedToClosedSubscheme C p
-      (Stacks.Divisors.zeroScheme X L s).subschemeι (k + 1)).1 x =
+      (Stacks.Divisors.zeroScheme X L s).subschemeι (k + 1)).val x =
       weilDivisorAlgebraicCycle ℱ.weilDivisorL x := by
     have hq1 : schemeDeltaDimension C p = (((k + 1) + 1 : ℤ) : EInt) := by
       rw [hn, show (k + 1 + 1 : ℤ) = k + 2 from by ring]
@@ -297,27 +297,27 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
     intro x
     rw [← h, hwL]
     rfl
-  have hfundpres : ∀ z : (Stacks.Divisors.zeroScheme X L s).subscheme, fund.1 z =
+  have hfundpres : ∀ z : (Stacks.Divisors.zeroScheme X L s).subscheme, fund.val z =
       ∑ᶠ i : {i : ℱ.Index // Stacks.Divisors.zeroScheme X L s ≤
-        integralComponentAt (ℱ.componentPoint i)}, ℱ.orderL i.1 *
+        integralComponentAt (ℱ.componentPoint i)}, ℱ.orderL i.val *
         (cycleAssociatedToClosedSubscheme C
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
-          (integralComponentAt (zPt i)).subschemeι (k + 1)).1 z := by
+          (integralComponentAt (zPt i)).subschemeι (k + 1)).val z := by
     intro z
-    have h1 : fund.1 z = (cycleAssociatedToClosedSubscheme C p
-        (Stacks.Divisors.zeroScheme X L s).subschemeι (k + 1)).1
+    have h1 : fund.val z = (cycleAssociatedToClosedSubscheme C p
+        (Stacks.Divisors.zeroScheme X L s).subschemeι (k + 1)).val
           ((Stacks.Divisors.zeroScheme X L s).subschemeι.base z) := by
       rw [← hfund, properPushforward_apply_image_of_isClosedImmersion]
     rw [h1, hzeroCycle, ℱ.weilDivisorAlgebraicCycle_weilDivisorL_apply C p k hn,
       hsubtype fun i ↦ (cycleAssociatedToClosedSubscheme C p
-          (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).1
+          (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).val
             ((Stacks.Divisors.zeroScheme X L s).subschemeι.base z)]
     refine finsum_congr fun i ↦ ?_
     rw [← hVpush i, properPushforward_apply_image_of_isClosedImmersion]
   obtain ⟨γ, hγcls, hγ⟩ := firstChernClassCap_finsum C
     ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k chernD
     (fun i ↦ integralComponentAt (zPt i)) (fun i ↦ isIntegral_integralComponentAt _) hVdim
-    hVlocal (fun i ↦ ℱ.orderL i.1) fund hfundpres
+    hVlocal (fun i ↦ ℱ.orderL i.val) fund hfundpres
   -- the pushforward of the component cycles of the transported rule
   set cycN : ℱ.Index → CycleGroup C p k := fun i ↦
     properPushforward C ((integralComponentAt (ℱ.componentPoint i)).subschemeι ≫ p) p
@@ -337,8 +337,8 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
         (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k
         (firstChernComponentCycle C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k chernD
           (integralComponentAt (zPt i)) (isIntegral_integralComponentAt _) (hVdim i)) =
-      firstChernComponentCycle C p k chernX (integralComponentAt (ℱ.componentPoint i.1))
-        (isIntegral_integralComponentAt _) (hdimX i.1) := by
+      firstChernComponentCycle C p k chernX (integralComponentAt (ℱ.componentPoint i.val))
+        (isIntegral_integralComponentAt _) (hdimX i.val) := by
     intro i
     rw [← firstChernComponentCycleAt_eq C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k
       chernD (hrelD i), hchernD,
@@ -351,35 +351,35 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible
   -- the pushforward of `γ` is the cycle the Gysin comparison asks for
   have hδ : ∀ x : X, (properPushforward C
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
-        (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k γ).1 x =
-      ∑ᶠ i : ℱ.Index, ℱ.orderL i * (cycN i).1 x := by
+        (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k γ).val x =
+      ∑ᶠ i : ℱ.Index, ℱ.orderL i * (cycN i).val x := by
     intro x
-    rw [hsubtype fun i ↦ (cycN i).1 x]
+    rw [hsubtype fun i ↦ (cycN i).val x]
     by_cases hr : x ∈ Set.range (Stacks.Divisors.zeroScheme X L s).subschemeι.base
     · obtain ⟨z, rfl⟩ := hr
       rw [properPushforward_apply_image_of_isClosedImmersion, hγ z]
       refine finsum_congr fun i ↦ ?_
-      rw [← hfccX i.1, ← hpushfcc i, properPushforward_apply_image_of_isClosedImmersion]
+      rw [← hfccX i.val, ← hpushfcc i, properPushforward_apply_image_of_isClosedImmersion]
     · rw [properPushforward_apply_of_notMem_range C
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
         (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k _ hr]
       refine ((finsum_congr fun i ↦ ?_).trans finsum_zero).symm
-      have hx : x ∉ (((integralComponentAt (ℱ.componentPoint i.1)).support) : Set X) := by
+      have hx : x ∉ (((integralComponentAt (ℱ.componentPoint i.val)).support) : Set X) := by
         intro hmemx
         refine hr ?_
         rw [Scheme.IdealSheafData.range_subschemeι]
         exact ((Stacks.Divisors.zeroScheme X L s).support.isClosed.closure_subset_iff).mpr
           (Set.singleton_subset_iff.mpr
-            ((le_integralComponentAt_iff_mem_support _ _).1 i.2))
+            ((le_integralComponentAt_iff_mem_support _ _).1 i.property))
           (by rwa [coe_support_integralComponentAt] at hmemx)
-      have hsupp : x ∉ Function.support fun y ↦ (cycN i.1).1 y := fun hy ↦ hx (by
+      have hsupp : x ∉ Function.support fun y ↦ (cycN i.val).val y := fun hy ↦ hx (by
         rw [← Scheme.IdealSheafData.range_subschemeι]
         exact support_properPushforward_subset C
-          ((integralComponentAt (ℱ.componentPoint i.1)).subschemeι ≫ p) p
-          (integralComponentAt (ℱ.componentPoint i.1)).subschemeι rfl k _ hy)
+          ((integralComponentAt (ℱ.componentPoint i.val)).subschemeι ≫ p) p
+          (integralComponentAt (ℱ.componentPoint i.val)).subschemeι rfl k _ hy)
       rw [Function.notMem_support.1 hsupp, mul_zero]
   -- the Gysin comparison, descended into the divisor
-  have hwithin := isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub C p hn s hs
+  have hwithin := isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub C p hn s
     ℱ hratio hgenL β hβ (properPushforward C
       ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
       (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k γ) hδ

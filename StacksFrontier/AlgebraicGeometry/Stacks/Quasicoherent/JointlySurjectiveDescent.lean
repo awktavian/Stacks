@@ -126,7 +126,7 @@ theorem isQuasicoherentOnSite_of_presentedSieve_mem (M : SheafOfModules.{t} R)
     (h : ∀ x : C, presentedSieve M x ∈ J x) : M.IsQuasicoherentOnSite where
   locally_hasGlobalPresentation x := by
     refine ⟨Σ y : C, {g : y ⟶ x // (M.over y).HasGlobalPresentation},
-      fun i => i.1, fun i => i.2.1, ?_, fun i => i.2.2⟩
+      fun i => i.1, fun i => i.2.val, ?_, fun i => i.2.property⟩
     refine J.superset_covering (fun Y g hg => ?_) (h x)
     exact Sieve.ofArrows_mk _ _ (⟨Y, g, hg⟩ :
       Σ y : C, {g : y ⟶ x // (M.over y).HasGlobalPresentation})
@@ -284,7 +284,7 @@ theorem isQuasicoherentOnSite_of_familyFibreLift
               (fun i => (Over.homMk (m i) : Over.mk (m i ≫ U.hom) ⟶ U))
             ∈ τ.over (B.obj hS) U ∧
           ∀ i, ∃ (z : (𝒵 (a i)).val.val.obj)
-            (α : (CatFiberedInGroupoids.homFunctor (f (a i)).hom).obj z ⟶ y.1),
+            (α : (CatFiberedInGroupoids.homFunctor (f (a i)).hom).obj z ⟶ y.val),
             𝒳.val.val.p.IsHomLift
               (Over.homMk (m i) rfl :
                 (Over.mk (m i ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α) :

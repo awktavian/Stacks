@@ -179,13 +179,14 @@ public theorem locallyHasFiniteTorDimension_of_forall_chart
       (RingedSpace.inverseImage S.toRingedSpace f.base) D
       ((derivedScalarRestriction f).obj E) := by
   refine locallyHasFiniteTorDimension_of_isOpenCover f D E
-    (Σ V : S.affineOpens, {U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.Opens)})
-    (fun p => (p.2.1.1 : X.Opens)) ?_ fun p => h _ p.2.1.2 _ p.1.2 p.2.2
+    (Σ V : S.affineOpens, {U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.Opens)})
+    (fun p => (p.2.val.val : X.Opens)) ?_ fun p => h _ p.2.val.property _ p.1.property p.2.property
   refine le_antisymm le_top fun x _ => ?_
   have hx : f.base x ∈ (⨆ V : S.affineOpens, (V : S.Opens)) := by
     rw [iSup_affineOpens_eq_top S]; trivial
   obtain ⟨V, hV⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
-  have hx' : x ∈ (⨆ U : {U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.Opens)}, (U.1.1 : X.Opens)) := by
+  have hx' : x ∈ (⨆ U : {U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.Opens)},
+      (U.val.val : X.Opens)) := by
     rw [iSup_affineOpens_subtype_eq]; exact hV
   obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp hx'
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨V, U⟩, hU⟩
@@ -210,8 +211,8 @@ public theorem locallyHasFiniteTorDimension_of_exists_affineCovering
     (h : ∃ (ι : Type u) (V : ι → S.affineOpens),
       (⨆ i, (V i : S.Opens)) = ⊤ ∧
         ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens),
-          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
-            ∀ j, ChartHasFiniteTorDimension f D E (U j).1) :
+          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
+            ∀ j, ChartHasFiniteTorDimension f D E (U j).val) :
     RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage S.toRingedSpace f.base) D
       ((derivedScalarRestriction f).obj E) := by

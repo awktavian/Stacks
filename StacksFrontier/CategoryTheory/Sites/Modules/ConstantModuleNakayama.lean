@@ -270,25 +270,25 @@ theorem acyclic_sectionsFunctor_tensor (U : C) (K : CochainComplex (Sheaf J (Mod
   let B := (((sheafTensor J Λ).mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
     (ComplexShape.up ℤ)).obj K).obj P
   have hfin : ∀ n : ℤ, ∃ s : Finset ↥(ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-      (ComplexShape.up ℤ) ⁻¹' {n}), ∀ i ∉ s, IsZero ((B.X i.1.1).X i.1.2) := fun n => by
+      (ComplexShape.up ℤ) ⁻¹' {n}), ∀ i ∉ s, IsZero ((B.X i.val.1).X i.val.2) := fun n => by
     refine ⟨(Finset.Icc a b).image fun q => ⟨(n - q, q), by
       change (n - q) + q = n
       omega⟩, fun i hi => ?_⟩
-    have hq : i.1.2 ∉ Finset.Icc a b := fun hq => hi (Finset.mem_image.2 ⟨i.1.2, hq, by
-      have h2 := i.2
+    have hq : i.val.2 ∉ Finset.Icc a b := fun hq => hi (Finset.mem_image.2 ⟨i.val.2, hq, by
+      have h2 := i.property
       simp only [Set.mem_preimage, Set.mem_singleton_iff] at h2
-      change i.1.1 + i.1.2 = n at h2
+      change i.val.1 + i.val.2 = n at h2
       apply Subtype.ext
       ext
-      · change n - i.1.2 = i.1.1
+      · change n - i.val.2 = i.val.1
         omega
       · rfl⟩)
-    have hz : IsZero (P.X i.1.2) := by
+    have hz : IsZero (P.X i.val.2) := by
       rw [Finset.mem_Icc, not_and_or, not_le, not_le] at hq
       rcases hq with hq | hq
       · exact P.isZero_of_isStrictlyGE a _ hq
       · exact P.isZero_of_isStrictlyLE b _ hq
-    exact ((sheafTensor J Λ).obj (K.X i.1.1)).map_isZero hz
+    exact ((sheafTensor J Λ).obj (K.X i.val.1)).map_isZero hz
   have hiso := HomologicalComplex₂.isIso_totalMap_of_finite_support (c₁₂ := ComplexShape.up ℤ)
     (sectionsFunctor J Λ U) B hfin
   exact HomologicalComplex.acyclic_of_iso'

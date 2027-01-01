@@ -179,7 +179,7 @@ theorem isPullback_fibreInclusion_adicThickeningMap
     IsPullback (fibreInclusion (baseObject A B hS) (adicBaseIdeal A I B hS)
         (ObjectProperty.homMk fX : (⟨X, hX⟩ : AlgebraicSpaces B (Spec (.of A)) hS) ⟶
           schemeSpace (baseObject A B hS)) (n + 1)).hom
-      (((adicQuotientSubspace (baseObject A B hS) (adicBaseIdeal A I B hS) (n + 1)).1.fromPreimage
+      (((adicQuotientSubspace (baseObject A B hS) (adicBaseIdeal A I B hS) (n + 1)).val.fromPreimage
           fX ≫ (adicQuotientSubspaceIso (baseObject A B hS) (adicBaseIdeal A I B hS) (n + 1)).hom) ≫
         yoneda.map (adicThickeningIsoQuotient A I B hS hSn n).inv)
       fX (yoneda.map (adicThickeningMap A I B hS hSn n)) := by
@@ -196,7 +196,7 @@ def fibreSpaceIsoAdicFibre {X : (BigFppfOver B (Spec (.of A)) hS)ᵒᵖ ⥤ Type
     (n : ℕ) :
     (fibreSpace (baseObject A B hS) (adicBaseIdeal A I B hS)
         (ObjectProperty.homMk fX : (⟨X, hX⟩ : AlgebraicSpaces B (Spec (.of A)) hS) ⟶
-          schemeSpace (baseObject A B hS)) (n + 1)).1 ≅ adicFibre A I B hS hSn fX n :=
+          schemeSpace (baseObject A B hS)) (n + 1)).obj ≅ adicFibre A I B hS hSn fX n :=
   (isPullback_fibreInclusion_adicThickeningMap A I B hS hSn hX fX n).isoPullback
 
 /-- `fibreSpaceIsoAdicFibre` followed by the first projection is the fibre inclusion. -/
@@ -396,7 +396,7 @@ theorem existsUnique_algebraization_of_adicFibre_of_closedSubspaceTowerAlgebraiz
     (g_compatible : ∀ n,
       adicFibreSucc A I B hS hSn fX n ≫ g (n + 1) = g n ≫ adicFibreSucc A I B hS hSn fY n) :
     ∃! algebraization : {f : X ⟶ Y // f ≫ fY = fX},
-      ∀ n, adicFibreMap A I B hS hSn algebraization.1 algebraization.2 n = g n := by
+      ∀ n, adicFibreMap A I B hS hSn algebraization.val algebraization.property n = g n := by
   have : IsNoetherianRing
       Γ((BigFppfOver.toScheme B (Spec (.of A)) hS).obj (baseObject A B hS), ⊤) :=
     isNoetherianRing_of_ringEquiv A (baseRingEquiv A B hS)

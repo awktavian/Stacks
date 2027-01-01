@@ -27,13 +27,15 @@ multiplications only; an equivalence preserves both.
   is compatible with the projections from `Φ M`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -63,7 +65,7 @@ theorem map_idealMultipleι_comp_idealQuotientπ :
   rw [comp_zero, ← Category.assoc, ← Φ.map_comp, Abelian.image.fac]
   refine (cancel_epi (sigmaComparison Φ (fun _ : ↥J => M))).1 (Sigma.hom_ext _ _ fun a => ?_)
   rw [comp_zero, comp_zero, ← Category.assoc, ι_comp_sigmaComparison, ← Φ.map_comp_assoc,
-    ι_idealMultipleHom, hΦ, ← idealMultipleFactor_ι φ₂ _ J a.2, Category.assoc,
+    ι_idealMultipleHom, hΦ, ← idealMultipleFactor_ι φ₂ _ J a.property, Category.assoc,
     idealMultipleι_idealQuotientπ, comp_zero]
 
 include hΦ in

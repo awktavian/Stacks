@@ -98,7 +98,7 @@ private theorem exists_iso_idealSheaf_inverseSheaf
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
     (s : L.sections) (hmono : Mono (L.unitHomEquiv.symm s)) :
-    ∃ (D : ClosedSubspaces B S hS X.1) (_ : IsEffectiveCartierDivisor B S hS X D)
+    ∃ (D : ClosedSubspaces B S hS X.obj) (_ : IsEffectiveCartierDivisor B S hS X D)
       (h₀ : idealSheafOfModules B S hS X D ≅
         inverseSheaf (structureCommRings B S hS X) (structureRingSheaf B S hS X).property L),
       h₀.hom ≫ sectionContraction (structureCommRings B S hS X)
@@ -170,11 +170,11 @@ theorem exists_unique_isEffectiveCartierDivisor_iso_canonicalSectionHom_comp
     (s : L.sections)
     (hs : AlgebraicGeometry.IsRegularSection (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property s) :
-    ∃ (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D)
+    ∃ (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D)
       (i : associatedInvertibleSheaf B S hS X D hD ≅ L),
       D = zeroScheme B S hS X L s ∧
       canonicalSectionHom B S hS X D hD ≫ i.hom = L.unitHomEquiv.symm s ∧
-      (∀ (D' : ClosedSubspaces B S hS X.1) (hD' : IsEffectiveCartierDivisor B S hS X D')
+      (∀ (D' : ClosedSubspaces B S hS X.obj) (hD' : IsEffectiveCartierDivisor B S hS X D')
           (i' : associatedInvertibleSheaf B S hS X D' hD' ≅ L),
         canonicalSectionHom B S hS X D' hD' ≫ i'.hom = L.unitHomEquiv.symm s → D' = D) ∧
       ∀ i' : associatedInvertibleSheaf B S hS X D hD ≅ L,
@@ -219,7 +219,7 @@ lands in the effective Cartier divisors and that the round trip
 inverse, hence a bijection between the effective Cartier divisors and the pairs of an \
 invertible module with a regular global section taken up to isomorphism; with no assumed inputs"]
 theorem effectiveCartierDivisor_regularSectionPair_mutuallyInverse :
-    (∀ (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D),
+    (∀ (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D),
         AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
             (structureRingSheaf B S hS X).property (associatedInvertibleSheaf B S hS X D hD) ∧
           AlgebraicGeometry.IsRegularSection (structureCommRings B S hS X)

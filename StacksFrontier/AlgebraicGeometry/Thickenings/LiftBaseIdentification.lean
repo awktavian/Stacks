@@ -220,7 +220,7 @@ theorem mapDifferenceApp_leibniz [AlgebraicGeometry.IsClosedImmersion i] (hsq : 
         ∈ RingHom.ker (i.app (a' ⁻¹ᵁ V)).hom := by
     intro z
     rw [RingHom.mem_ker, ← Scheme.Hom.appLE_eq_app]
-    exact (mapDifferenceApp hi comm_a comm_b V z).2
+    exact (mapDifferenceApp hi comm_a comm_b V z).property
   have hz := mul_eq_zero_of_app_eq_zero_of_ker_sq_eq_bot i hsq (a' ⁻¹ᵁ V) _ _
     (RingHom.mem_ker.mp (hker x)) (RingHom.mem_ker.mp (hker y))
   rw [mapDifferenceApp_coe, mapDifferenceApp_coe, mapDifferenceApp_coe, map_mul, map_mul]

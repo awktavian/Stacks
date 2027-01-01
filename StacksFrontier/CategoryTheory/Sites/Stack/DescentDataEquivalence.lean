@@ -104,7 +104,8 @@ lemma pullbackPseudofunctor_mapComp'_hom_app {U V Z : 𝒮} (f : V ⟶ U) (ε : 
   simp only [op_comp, Quiver.Hom.comp_toLoc]
   rw [mapComp'_eq_mapComp, pullbackFiberCompIso'_rfl]
   refine fiber_hom_ext_of_cartesian (p := p) (ε ≫ f)
-    (IsPreFibered.pullbackMap (pullbackFiber p x f).2 ε ≫ IsPreFibered.pullbackMap x.2 f)
+    (IsPreFibered.pullbackMap (pullbackFiber p x f).property ε ≫
+        IsPreFibered.pullbackMap x.property f)
     (isCartesian_pullbackMap_comp_pullbackMap x f ε (ε ≫ f) rfl) _ _ ?_
   rw [pullbackFiberCompIso_inv_fac]
   exact pullbackPseudofunctor_mapComp_compatible p f.op.toLoc ε.op.toLoc x
@@ -133,7 +134,8 @@ lemma pullbackFiberCompIso'_hom_comp_inv {U V W Z : 𝒮} (x : p.Fiber U) (f : V
       (pullbackFiberComparison x ε ε' heq).hom := by
   subst hf
   refine fiber_hom_ext_of_cartesian (p := p) (ε ≫ f)
-    (IsPreFibered.pullbackMap (pullbackFiber p x g).2 ε' ≫ IsPreFibered.pullbackMap x.2 g)
+    (IsPreFibered.pullbackMap (pullbackFiber p x g).property ε' ≫
+        IsPreFibered.pullbackMap x.property g)
     (isCartesian_pullbackMap_comp_pullbackMap x g ε' (ε ≫ f) hg) _ _ ?_
   rw [Functor.map_comp, Category.assoc, pullbackFiberCompIso'_inv_fac,
     pullbackFiberCompIso'_hom_fac]
@@ -270,15 +272,16 @@ lemma isEffective_of_iso_toFamily (D : SieveDescentDatum p R) (x : p.Fiber U)
       by rw [← Pseudofunctor.DescentData.comp_hom, α.hom_inv_id,
         Pseudofunctor.DescentData.id_hom]⟩
   refine ⟨x, fun {V} f hf => Fiber.fiberInclusion.map (α.inv.hom (R.arrows.categoryMk f hf)) ≫
-    IsPreFibered.pullbackMap x.2 f, fun {V} f hf => ?_, fun {V W Z} {f} hf {g} hg ε ε' heq => ?_⟩
+    IsPreFibered.pullbackMap x.property f, fun {V} f hf => ?_,
+        fun {V W Z} {f} hf {g} hg ε ε' heq => ?_⟩
   · have := hinv (R.arrows.categoryMk f hf)
     have : p.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map (α.inv.hom (R.arrows.categoryMk f hf))) :=
-      (α.inv.hom (R.arrows.categoryMk f hf)).2
-    have : p.IsCartesian f (IsPreFibered.pullbackMap x.2 f) :=
-      IsPreFibered.pullbackMap.IsCartesian x.2 f
+      (α.inv.hom (R.arrows.categoryMk f hf)).property
+    have : p.IsCartesian f (IsPreFibered.pullbackMap x.property f) :=
+      IsPreFibered.pullbackMap.IsCartesian x.property f
     have h : p.IsCartesian (𝟙 V ≫ f)
         (Fiber.fiberInclusion.map (α.inv.hom (R.arrows.categoryMk f hf)) ≫
-          IsPreFibered.pullbackMap x.2 f) := inferInstance
+          IsPreFibered.pullbackMap x.property f) := inferInstance
     rwa [Category.id_comp] at h
   · have hc := α.inv.comm (i₁ := R.arrows.categoryMk f hf) (i₂ := R.arrows.categoryMk g hg)
       (ε ≫ f) ε ε' rfl heq.symm
@@ -287,11 +290,14 @@ lemma isEffective_of_iso_toFamily (D : SieveDescentDatum p R) (x : p.Fiber U)
         (i₁ := R.arrows.categoryMk f hf) (i₂ := R.arrows.categoryMk g hg) (ε ≫ f) ε ε' rfl
         heq.symm heq] at hc
     have h2 := congrArg Fiber.fiberInclusion.map hc =≫
-      (IsPreFibered.pullbackMap (pullbackFiber p x g).2 ε' ≫ IsPreFibered.pullbackMap x.2 g)
+      (IsPreFibered.pullbackMap (pullbackFiber p x g).property ε' ≫
+          IsPreFibered.pullbackMap x.property g)
     simp only [Functor.map_comp, Category.assoc] at h2
     have key : Fiber.fiberInclusion.map (pullbackFiberComparison x ε ε' heq).hom ≫
-        IsPreFibered.pullbackMap (pullbackFiber p x g).2 ε' ≫ IsPreFibered.pullbackMap x.2 g =
-          IsPreFibered.pullbackMap (pullbackFiber p x f).2 ε ≫ IsPreFibered.pullbackMap x.2 f :=
+        IsPreFibered.pullbackMap (pullbackFiber p x
+            g).property ε' ≫ IsPreFibered.pullbackMap x.property g =
+          IsPreFibered.pullbackMap (pullbackFiber p x
+              f).property ε ≫ IsPreFibered.pullbackMap x.property f :=
       pullbackFiberComparison_hom_fac x ε ε' heq
     rw [key, pullbackFiberHom_fac_assoc, pullbackFiberHom_fac_assoc] at h2
     exact h2.symm
@@ -306,7 +312,7 @@ lemma exists_iso_toDescentData_of_isEffective_ofFamily
       (fun (i : R.arrows.category) => i.obj.hom)).obj x ≅ D) := by
   obtain ⟨x, ζ, hcart, hcompat⟩ := hD
   refine ⟨x, ⟨Pseudofunctor.DescentData.isoMk (fun i => fiberIsoOfCartesian i.obj.hom
-    (IsPreFibered.pullbackMap x.2 i.obj.hom) (ζ i.obj.hom i.property)
+    (IsPreFibered.pullbackMap x.property i.obj.hom) (ζ i.obj.hom i.property)
     (IsPreFibered.pullbackMap.IsCartesian _ _) (hcart i.obj.hom i.property)) ?_⟩⟩
   intro Y q i₁ i₂ f₁ f₂ hf₁ hf₂
   rw [pullbackPseudofunctor_map_map, pullbackPseudofunctor_map_map,
@@ -315,17 +321,18 @@ lemma exists_iso_toDescentData_of_isEffective_ofFamily
     descentData_hom_congr_base p D (i₁ := i₁) (i₂ := i₂) q (f₁ ≫ i₁.obj.hom) f₁ f₂ hf₁ hf₂ rfl
       (by rw [hf₂, ← hf₁])]
   refine fiber_hom_ext_of_cartesian (p := p) q
-    (IsPreFibered.pullbackMap (D.obj i₂).2 f₂ ≫ ζ i₂.obj.hom i₂.property) ?_ _ _ ?_
-  · have : p.IsCartesian f₂ (IsPreFibered.pullbackMap (D.obj i₂).2 f₂) :=
+    (IsPreFibered.pullbackMap (D.obj i₂).property f₂ ≫ ζ i₂.obj.hom i₂.property) ?_ _ _ ?_
+  · have : p.IsCartesian f₂ (IsPreFibered.pullbackMap (D.obj i₂).property f₂) :=
       IsPreFibered.pullbackMap.IsCartesian _ _
     have : p.IsCartesian i₂.obj.hom (ζ i₂.obj.hom i₂.property) := hcart i₂.obj.hom i₂.property
     have h : p.IsCartesian (f₂ ≫ i₂.obj.hom)
-        (IsPreFibered.pullbackMap (D.obj i₂).2 f₂ ≫ ζ i₂.obj.hom i₂.property) := inferInstance
+        (IsPreFibered.pullbackMap (D.obj i₂).property f₂ ≫
+            ζ i₂.obj.hom i₂.property) := inferInstance
     rwa [hf₂] at h
   · have hcp : Fiber.fiberInclusion.map (D.hom (i₁ := i₁) (i₂ := i₂) (f₁ ≫ i₁.obj.hom) f₁ f₂ rfl
           (by rw [hf₂, ← hf₁])) ≫
-        IsPreFibered.pullbackMap (D.obj i₂).2 f₂ ≫ ζ i₂.obj.hom i₂.property =
-          IsPreFibered.pullbackMap (D.obj i₁).2 f₁ ≫ ζ i₁.obj.hom i₁.property :=
+        IsPreFibered.pullbackMap (D.obj i₂).property f₂ ≫ ζ i₂.obj.hom i₂.property =
+          IsPreFibered.pullbackMap (D.obj i₁).property f₁ ≫ ζ i₁.obj.hom i₁.property :=
       hcompat i₁.property i₂.property f₁ f₂ (by rw [hf₁, hf₂])
     simp only [Functor.map_comp, Category.assoc]
     rw [hcp]

@@ -17,6 +17,12 @@ The associativity of `⊗^L` followed by
   functors, `AlgebraicGeometry.Space.smallEtaleUnitTensorDualAssocNatIso`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -25,9 +31,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
@@ -47,7 +50,7 @@ def smallEtaleDerivedTensorAssocNatIso
 /-- **`Hom(𝒪_X, (E^∨ ⊗^L P) ⊗^L N) ≃+ Hom(E, P ⊗^L N)` for a perfect `E`.** -/
 def smallEtaleHomAddEquivUnitTensorDualAssoc
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (P N : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (structureDerived X ⟶ ((smallEtaleDerivedTensor B S hS X).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X E)).obj P)).obj
@@ -61,7 +64,7 @@ def smallEtaleHomAddEquivUnitTensorDualAssoc
 /-- The identification `smallEtaleHomAddEquivUnitTensorDualAssoc` is natural in `N`. -/
 theorem smallEtaleHomAddEquivUnitTensorDualAssoc_naturality
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     {N N' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (q : N ⟶ N')
@@ -86,7 +89,7 @@ theorem smallEtaleHomAddEquivUnitTensorDualAssoc_naturality
 functors `D(𝒪_X) ⥤ Ab`. -/
 def smallEtaleUnitTensorDualAssocNatIso
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleDerivedTensor B S hS X).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X E)).obj P) ⋙

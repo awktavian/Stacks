@@ -51,7 +51,6 @@ universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance 0] HomogeneousLocalization.instSMul
 
 variable (R : Type u) [CommRing R] (n : ℕ) (i : Fin (n + 1))

@@ -52,7 +52,8 @@ It is the equivalence `AlgebraicGeometry.Space.chartModuleGlueingEquivalence` of
 cut down to the quasi-coherent objects on both sides. -/
 @[stacks 03LZ "quasi-coherent modules are the chartwise quasi-coherent glueing data"]
 def quasicoherentChartModuleGlueingEquivalence :
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ≌ QuasicoherentChartModuleGlueingData B S hS X :=
+    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ≌
+      QuasicoherentChartModuleGlueingData B S hS X :=
   (chartModuleGlueingEquivalence B S hS X).congrFullSubcategory
     (inverseImage_isChartwiseQuasicoherent B S hS X)
 

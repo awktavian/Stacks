@@ -22,6 +22,22 @@ restriction of an object of `D(O_X)`.
   objects with cartesian cohomology are restrictions.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteColimits
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.RingedSite.CoveringGlueing.overRingedSite_hasPullbacks
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.hasLeftDerivedFunctor_transition
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.totalRestrictionModules_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.totalRestrictionModules_preservesFiniteLimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry

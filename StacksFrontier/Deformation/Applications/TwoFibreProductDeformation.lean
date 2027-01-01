@@ -90,7 +90,7 @@ variable {C : Type uC} [Category.{vC} C] {X : Type uX} [Category.{vX} X]
 `U` lies over `𝟙 U`, since it lies over the identity of that object's own base. -/
 private lemma isHomLift_fibreObj_iso_hom
     (P : (TwoFibreProductOver.structureFunctor pX pY pS Φ Ψ).Fiber U) :
-    pS.IsHomLift (𝟙 U) P.1.iso.hom := by
+    pS.IsHomLift (𝟙 U) P.val.iso.hom := by
   obtain ⟨P, rfl⟩ := P
   exact P.vertical
 
@@ -99,14 +99,14 @@ of the fibre of `pX` over `U`. -/
 @[implicit_reducible]
 private def fibreFst (P : (TwoFibreProductOver.structureFunctor pX pY pS Φ Ψ).Fiber U) :
     pX.Fiber U :=
-  ⟨P.1.x, P.1.hx.trans P.2⟩
+  ⟨P.val.x, P.val.hx.trans P.property⟩
 
 /-- The `Y`-component of an object of the fibre of the `2`-fibre product over `U`, as an object
 of the fibre of `pY` over `U`. -/
 @[implicit_reducible]
 private def fibreSnd (P : (TwoFibreProductOver.structureFunctor pX pY pS Φ Ψ).Fiber U) :
     pY.Fiber U :=
-  ⟨P.1.y, P.1.hy.trans P.2⟩
+  ⟨P.val.y, P.val.hy.trans P.property⟩
 
 /-- The `X`-component of a morphism of the fibre of the `2`-fibre product over `U`, as a
 morphism of the fibre of `pX` over `U`. -/
@@ -114,7 +114,7 @@ morphism of the fibre of `pX` over `U`. -/
 private def fibreFstHom
     {P Q : (TwoFibreProductOver.structureFunctor pX pY pS Φ Ψ).Fiber U} (m : P ⟶ Q) :
     fibreFst P ⟶ fibreFst Q :=
-  ⟨m.1.a, TwoFibreProductOver.isHomLift_a m.1 (𝟙 U) m.2⟩
+  ⟨m.val.a, TwoFibreProductOver.isHomLift_a m.val (𝟙 U) m.property⟩
 
 /-- The `Y`-component of a morphism of the fibre of the `2`-fibre product over `U`, as a
 morphism of the fibre of `pY` over `U`. -/
@@ -122,7 +122,7 @@ morphism of the fibre of `pY` over `U`. -/
 private def fibreSndHom
     {P Q : (TwoFibreProductOver.structureFunctor pX pY pS Φ Ψ).Fiber U} (m : P ⟶ Q) :
     fibreSnd P ⟶ fibreSnd Q :=
-  ⟨m.1.b, TwoFibreProductOver.isHomLift_b m.1 (𝟙 U) m.2⟩
+  ⟨m.val.b, TwoFibreProductOver.isHomLift_b m.val (𝟙 U) m.property⟩
 
 section fibreHomMk
 
@@ -136,23 +136,23 @@ commutes, read as a morphism of the fibre of the `2`-fibre product over `U`. -/
 private def fibreHomMk
     {P Q : (TwoFibreProductOver.structureFunctor pX pY pS Φ Ψ).Fiber U}
     (α : fibreFst P ⟶ fibreFst Q) (β : fibreSnd P ⟶ fibreSnd Q)
-    (w : Φ.map α.1 ≫ Q.1.iso.hom = P.1.iso.hom ≫ Ψ.map β.1) : P ⟶ Q :=
-  ⟨{ hbase := eqToHom P.2 ≫ eqToHom Q.2.symm
-     a := α.1
-     b := β.1
+    (w : Φ.map α.val ≫ Q.val.iso.hom = P.val.iso.hom ≫ Ψ.map β.val) : P ⟶ Q :=
+  ⟨{ hbase := eqToHom P.property ≫ eqToHom Q.property.symm
+     a := α.val
+     b := β.val
      ha := by
-       have := α.2
-       refine IsHomLift.of_fac' pX _ α.1 P.1.hx Q.1.hx ?_
-       rw [IsHomLift.fac' pX (𝟙 U) α.1]
+       have := α.property
+       refine IsHomLift.of_fac' pX _ α.val P.val.hx Q.val.hx ?_
+       rw [IsHomLift.fac' pX (𝟙 U) α.val]
        simp
      hb := by
-       have := β.2
-       refine IsHomLift.of_fac' pY _ β.1 P.1.hy Q.1.hy ?_
-       rw [IsHomLift.fac' pY (𝟙 U) β.1]
+       have := β.property
+       refine IsHomLift.of_fac' pY _ β.val P.val.hy Q.val.hy ?_
+       rw [IsHomLift.fac' pY (𝟙 U) β.val]
        simp
      w := w },
     IsHomLift.of_fac' (TwoFibreProductOver.structureFunctor pX pY pS Φ Ψ) (𝟙 U) _
-      P.2 Q.2 (by simp)⟩
+      P.property Q.property (by simp)⟩
 
 end fibreHomMk
 
@@ -189,20 +189,20 @@ private lemma nonempty_fibre_twoFibreProductOver
     Nonempty ((TwoFibreProductOver.structureFunctor pX pY pS Φ Ψ).Fiber U) := by
   obtain ⟨x₀⟩ := hX
   obtain ⟨y₀⟩ := hY
-  let A : pS.Fiber U := ⟨Φ.obj x₀.1, (Functor.congr_obj hΦ x₀.1).trans x₀.2⟩
-  let B : pS.Fiber U := ⟨Ψ.obj y₀.1, (Functor.congr_obj hΨ y₀.1).trans y₀.2⟩
+  let A : pS.Fiber U := ⟨Φ.obj x₀.val, (Functor.congr_obj hΦ x₀.val).trans x₀.property⟩
+  let B : pS.Fiber U := ⟨Ψ.obj y₀.val, (Functor.congr_obj hΨ y₀.val).trans y₀.property⟩
   obtain ⟨_uAB⟩ := hS A B
   obtain ⟨_uBA⟩ := hS B A
   obtain ⟨_uAA⟩ := hS A A
   obtain ⟨_uBB⟩ := hS B B
   let e : A ≅ B := ⟨default, default, Subsingleton.elim _ _, Subsingleton.elim _ _⟩
   exact ⟨⟨{ base := U
-            x := x₀.1
-            y := y₀.1
-            hx := x₀.2
-            hy := y₀.2
+            x := x₀.val
+            y := y₀.val
+            hx := x₀.property
+            hy := y₀.property
             iso := Fiber.fiberInclusion.mapIso e
-            vertical := e.hom.2 }, rfl⟩⟩
+            vertical := e.hom.property }, rfl⟩⟩
 
 /-- If the fibres of `pX`, `pY` and `pS` over `U` each have a unique morphism between any two
 objects, then so does the fibre of the `2`-fibre product over `U`.
@@ -222,22 +222,22 @@ private lemma unique_fibre_hom_twoFibreProductOver
   obtain ⟨_uY⟩ := hY (fibreSnd P) (fibreSnd Q)
   let α : fibreFst P ⟶ fibreFst Q := default
   let β : fibreSnd P ⟶ fibreSnd Q := default
-  let A : pS.Fiber U := ⟨Φ.obj P.1.x, (Functor.congr_obj hΦ P.1.x).trans (fibreFst P).2⟩
-  let B : pS.Fiber U := ⟨Ψ.obj Q.1.y, (Functor.congr_obj hΨ Q.1.y).trans (fibreSnd Q).2⟩
+  let A : pS.Fiber U := ⟨Φ.obj P.val.x, (Functor.congr_obj hΦ P.val.x).trans (fibreFst P).property⟩
+  let B : pS.Fiber U := ⟨Ψ.obj Q.val.y, (Functor.congr_obj hΨ Q.val.y).trans (fibreSnd Q).property⟩
   -- The two composites of the comparison square are morphisms of the fibre of `pS` over `U`.
-  have hΦα : pS.IsHomLift (𝟙 U) (Φ.map α.1) := by
-    have := α.2
-    exact Functor.isHomLift_map_of_comp_eq hΦ (𝟙 U) α.1
-  have hΨβ : pS.IsHomLift (𝟙 U) (Ψ.map β.1) := by
-    have := β.2
-    exact Functor.isHomLift_map_of_comp_eq hΨ (𝟙 U) β.1
-  have hleft : pS.IsHomLift (𝟙 U) (Φ.map α.1 ≫ Q.1.iso.hom) :=
+  have hΦα : pS.IsHomLift (𝟙 U) (Φ.map α.val) := by
+    have := α.property
+    exact Functor.isHomLift_map_of_comp_eq hΦ (𝟙 U) α.val
+  have hΨβ : pS.IsHomLift (𝟙 U) (Ψ.map β.val) := by
+    have := β.property
+    exact Functor.isHomLift_map_of_comp_eq hΨ (𝟙 U) β.val
+  have hleft : pS.IsHomLift (𝟙 U) (Φ.map α.val ≫ Q.val.iso.hom) :=
     @IsHomLift.comp_of_lift_id _ _ _ _ pS U _ _ _ _ _ hΦα (isHomLift_fibreObj_iso_hom Q)
-  have hright : pS.IsHomLift (𝟙 U) (P.1.iso.hom ≫ Ψ.map β.1) :=
+  have hright : pS.IsHomLift (𝟙 U) (P.val.iso.hom ≫ Ψ.map β.val) :=
     @IsHomLift.comp_of_lift_id _ _ _ _ pS U _ _ _ _ _ (isHomLift_fibreObj_iso_hom P) hΨβ
   obtain ⟨_uAB⟩ := hS A B
   -- Hence they agree, so the square commutes and the pair `(α, β)` is a morphism `P ⟶ Q`.
-  have w : Φ.map α.1 ≫ Q.1.iso.hom = P.1.iso.hom ≫ Ψ.map β.1 :=
+  have w : Φ.map α.val ≫ Q.val.iso.hom = P.val.iso.hom ≫ Ψ.map β.val :=
     congrArg Subtype.val
       (Subsingleton.elim (⟨_, hleft⟩ : A ⟶ B) (⟨_, hright⟩ : A ⟶ B))
   have := subsingleton_fibre_hom_twoFibreProductOver P Q
@@ -336,11 +336,11 @@ theorem infinitesimalAutomorphisms_eq_bot_of_isThin
     {x₀ : p.Fiber A₀} {xε : p.Fiber Aε}
     (hp : IsCofiberedInGroupoids p)
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀) (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i)
+    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
     (hthin : Quiver.IsThin (p.Fiber Aε)) :
     infinitesimalAutomorphisms hp g e hpair i hi = ⊥ := by
   have := hthin xε xε
-  exact (Subgroup.eq_bot_iff_forall _).2 fun a _ => Iso.ext (Subsingleton.elim _ _)
+  exact (Subgroup.eq_bot_iff_forall _).2 fun a _ => Aut.ext (Iso.ext (Subsingleton.elim _ _))
 
 end Vanishing
 
@@ -376,22 +376,22 @@ theorem isDeformationFunctor_twoFibreProductOver_self
     {F : Type u₃} [Category.{v₃} F]
     (pF : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k)
     (f : U.Elements ⥤ F)
-    (hf : f ⋙ pF = CategoryOfElements.π U)
+    (hf : f ⋙ pF = Functor.Elements.π U)
     (hU : IsDeformationFunctor U)
     (hF : IsDeformationCategory pF) :
     let p𝒲 := TwoFibreProductOver.structureFunctor
-      (CategoryOfElements.π U) (CategoryOfElements.π U) pF f f
+      (Functor.Elements.π U) (Functor.Elements.π U) pF f f
     IsDeformationCategory p𝒲 ∧
       ∀ (hcof : IsCofiberedInGroupoids p𝒲)
         {A₀ Aε : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
         {w₀ : p𝒲.Fiber A₀} {wε : p𝒲.Fiber Aε}
         (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀) (hpair : IsCanonicalDualNumberPair g e)
-        (i : w₀.1 ⟶ wε.1) (hi : p𝒲.IsHomLift g i),
+        (i : w₀.val ⟶ wε.val) (hi : p𝒲.IsHomLift g i),
         infinitesimalAutomorphisms hcof g e hpair i hi = ⊥ := by
-  have hπU : IsDeformationCategory (CategoryOfElements.π U) :=
+  have hπU : IsDeformationCategory (Functor.Elements.π U) :=
     (isDeformationCategory_iff U).mpr hU
-  refine ⟨isDeformationCategory_twoFibreProductOver (CategoryOfElements.π U)
-    (CategoryOfElements.π U) pF f f hf hf hπU hπU hF, ?_⟩
+  refine ⟨isDeformationCategory_twoFibreProductOver (Functor.Elements.π U)
+    (Functor.Elements.π U) pF f f hf hf hπU hπU hF, ?_⟩
   intro hcof _ Aε _ _ g e hpair i hi
   exact infinitesimalAutomorphisms_eq_bot_of_isThin hcof g e hpair i hi
     (isThin_fibre_twoFibreProductOver (elementsFiber_isThin U Aε) (elementsFiber_isThin U Aε))

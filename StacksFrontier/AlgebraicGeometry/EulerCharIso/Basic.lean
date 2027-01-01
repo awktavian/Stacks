@@ -97,8 +97,8 @@ theorem curveDegree_eq_of_iso [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
 
 /-- **The degree of an invertible sheaf is an isomorphism invariant.** -/
 theorem invertibleCurveDegree_eq_of_iso [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
-    {L L' : X.Modules} [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L'] (e : L ≅ L') :
+    {L L' : X.Modules} [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L'] (e : L ≅ L') :
     invertibleCurveDegree k f hdim L = invertibleCurveDegree k f hdim L' := by
   simp only [invertibleCurveDegree, finrank_cohomologyOverField_eq_of_iso k f e]
 

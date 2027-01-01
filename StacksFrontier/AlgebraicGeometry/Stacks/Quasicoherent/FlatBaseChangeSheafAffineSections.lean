@@ -52,25 +52,25 @@ variable {x y : 𝒳} (φ : x ⟶ y)
 /-- The final object of the small étale site of the scheme below `x` obtained by base change of
 the final object below `y`. -/
 noncomputable abbrev finalBaseChange :
-    SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x) :=
+    SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x) :=
   (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj
-    (SmallEtale.final E (p.obj y).left.1 (contains_base B E h S hS p y))
+    (SmallEtale.final E (p.obj y).left.obj (contains_base B E h S hS p y))
 
 /-- The map of rings of global functions `Γ(V, 𝒪) ⟶ Γ(U, 𝒪)` below `φ`, at the final objects. -/
 noncomputable abbrev finalRingMap :
-    (SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y)).obj.obj
-        (op (SmallEtale.final E (p.obj y).left.1 (contains_base B E h S hS p y))) →+*
-      (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj.obj
+    (SmallEtale.structureSheaf E (p.obj y).left.obj (contains_base B E h S hS p y)).obj.obj
+        (op (SmallEtale.final E (p.obj y).left.obj (contains_base B E h S hS p y))) →+*
+      (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj.obj
         (op (finalBaseChange B E h S hS p φ)) :=
   ((SmallEtale.smallEtaleStructureMapRing E (smallEtaleBaseMorphism B E h S hS p φ)).hom.app
-    (op (SmallEtale.final E (p.obj y).left.1 (contains_base B E h S hS p y)))).hom
+    (op (SmallEtale.final E (p.obj y).left.obj (contains_base B E h S hS p y)))).hom
 
 /-- Global sections of the direct image along `a_{small}` are the global sections upstairs,
 read through `Γ(V, 𝒪) ⟶ Γ(U, 𝒪)`. -/
 noncomputable def pushforwardFinalSectionsIso :
     SheafOfModules.pushforward.{u + 1}
         (SmallEtale.smallEtaleStructureMapRing E (smallEtaleBaseMorphism B E h S hS p φ)) ⋙
-        SmallEtale.sectionsSucc (t := SmallEtale.final E (p.obj y).left.1
+        SmallEtale.sectionsSucc (t := SmallEtale.final E (p.obj y).left.obj
           (contains_base B E h S hS p y)) ≅
       SmallEtale.sectionsSucc (t := finalBaseChange B E h S hS p φ) ⋙
         ModuleCat.restrictScalars.{u + 1} (finalRingMap B E h S hS p φ) :=
@@ -82,25 +82,26 @@ noncomputable abbrev finalBaseChangeIsTerminal :
   smallEtaleBaseChange_finalIsTerminal E (smallEtaleBaseMorphism B E h S hS p φ)
 
 /-- The scheme underlying the base-changed final object is affine when the scheme below `x` is. -/
-theorem isAffine_finalBaseChange (hx : IsAffine (p.obj x).left.1) (hy : IsAffine (p.obj y).left.1) :
+theorem isAffine_finalBaseChange (hx : IsAffine (p.obj x).left.obj) (hy : IsAffine
+    (p.obj y).left.obj) :
     IsAffine ((SmallEtale.toScheme E _ _).obj (finalBaseChange B E h S hS p φ)) := by
-  have : IsAffine (E.inclusion.obj (E.obj (p.obj x).left.1 (contains_base B E h S hS p x))) := hx
-  have : IsAffine (E.inclusion.obj (E.obj (p.obj y).left.1 (contains_base B E h S hS p y))) := hy
+  have : IsAffine (E.inclusion.obj (E.obj (p.obj x).left.obj (contains_base B E h S hS p x))) := hx
+  have : IsAffine (E.inclusion.obj (E.obj (p.obj y).left.obj (contains_base B E h S hS p y))) := hy
   exact SmallEtale.isAffine_toScheme_smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)
-    (SmallEtale.final E (p.obj y).left.1 (contains_base B E h S hS p y)) hy
+    (SmallEtale.final E (p.obj y).left.obj (contains_base B E h S hS p y)) hy
 
 /-- The transpose of the comparison map `c_φ` on global sections, as a map of
 `Γ(V, 𝒪)`-modules `Γ(V, ℱ) ⟶ Γ(U, ℱ)`. -/
 noncomputable abbrev finalSectionsTranspose
     (F : SheafOfModules.{u + 1} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B))) :
-    (SmallEtale.sectionsSucc (t := SmallEtale.final E (p.obj y).left.1
+    (SmallEtale.sectionsSucc (t := SmallEtale.final E (p.obj y).left.obj
         (contains_base B E h S hS p y))).obj
         ((restrictSheafToSmallEtale.{u, v, w, u + 1} B E h S hS p hp y).obj F) ⟶
       (ModuleCat.restrictScalars.{u + 1} (finalRingMap B E h S hS p φ)).obj
         ((SmallEtale.sectionsSucc (t := finalBaseChange B E h S hS p φ)).obj
           ((restrictSheafToSmallEtale.{u, v, w, u + 1} B E h S hS p hp x).obj F)) :=
-  (SmallEtale.sectionsSucc (t := SmallEtale.final E (p.obj y).left.1
+  (SmallEtale.sectionsSucc (t := SmallEtale.final E (p.obj y).left.obj
       (contains_base B E h S hS p y))).map
     ((sheafifiedPullbackComparisonAdjunctionUnivLE.{u, v, w, u + 1} B E h S hS p hp
       (etaleTopology B) (etaleTopology_le_topology B) φ).homEquiv _ _
@@ -113,7 +114,7 @@ of modules `ℱ` whose restrictions below `x` and `y` are quasi-coherent, `c_φ`
 if and only if the base change `Γ(U, 𝒪) ⊗_{Γ(V, 𝒪)} Γ(V, ℱ) ⟶ Γ(U, ℱ)` of the transpose of
 `c_φ` on global sections is. -/
 theorem isIso_restrictSheafPullbackComparison_iff_isIso_finalBaseChange
-    (hx : IsAffine (p.obj x).left.1) (hy : IsAffine (p.obj y).left.1)
+    (hx : IsAffine (p.obj x).left.obj) (hy : IsAffine (p.obj y).left.obj)
     (F : SheafOfModules.{u + 1} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)))
     (hFx : ((restrictSheafToSmallEtale.{u, v, w, u + 1} B E h S hS p hp
@@ -124,19 +125,19 @@ theorem isIso_restrictSheafPullbackComparison_iff_isIso_finalBaseChange
       IsIso (((ModuleCat.extendRestrictScalarsAdj.{u + 1} (finalRingMap B E h S hS p φ)).homEquiv
         _ _).symm (finalSectionsTranspose B E h S hS p hp φ F)) := by
   let adj := SmallEtale.sheafifiedBaseChangeAdjSucc
-    (SmallEtale.finalIsTerminal E (p.obj y).left.1 (contains_base B E h S hS p y))
+    (SmallEtale.finalIsTerminal E (p.obj y).left.obj (contains_base B E h S hS p y))
   let adj' := SmallEtale.sheafifiedBaseChangeAdjSucc (finalBaseChangeIsTerminal B E h S hS p φ)
   have hyA : IsAffine ((SmallEtale.toScheme E _ _).obj
-      (SmallEtale.final E (p.obj y).left.1 (contains_base B E h S hS p y))) := hy
+      (SmallEtale.final E (p.obj y).left.obj (contains_base B E h S hS p y))) := hy
   have hxA := isAffine_finalBaseChange B E h S hS p φ hx hy
   have := SmallEtale.isIso_sheafifiedBaseChangeAdjSucc_counit_app
-    (SmallEtale.finalIsTerminal E (p.obj y).left.1 (contains_base B E h S hS p y)) hyA _ hFy
+    (SmallEtale.finalIsTerminal E (p.obj y).left.obj (contains_base B E h S hS p y)) hyA _ hFy
   have := SmallEtale.isIso_sheafifiedBaseChangeAdjSucc_counit_app
     (finalBaseChangeIsTerminal B E h S hS p φ) hxA _ hFx
   have := SmallEtale.isIso_sheafifiedBaseChangeAdjSucc_unit_app
     (finalBaseChangeIsTerminal B E h S hS p φ) hxA
     ((ModuleCat.extendScalars.{u, u, u + 1} (finalRingMap B E h S hS p φ)).obj
-      ((SmallEtale.sectionsSucc (t := SmallEtale.final E (p.obj y).left.1
+      ((SmallEtale.sectionsSucc (t := SmallEtale.final E (p.obj y).left.obj
         (contains_base B E h S hS p y))).obj
         ((restrictSheafToSmallEtale.{u, v, w, u + 1} B E h S hS p hp y).obj F)))
   exact Adjunction.isIso_iff_isIso_baseChangeTranspose adj adj'
@@ -210,13 +211,11 @@ private theorem _root_.ModuleCat.exists_tensorProduct_addEquiv_of_ringEquiv {A A
   obtain ⟨τ', hτ'⟩ := ModuleCat.exists_tensorProduct_addMonoidHom b s α.symm β.symm hsq'
     (P := N) eN.symm.toAddMonoidHom hNs
   have hττ' : ∀ z, τ' (τ z) = z := fun z => by
-    induction z using TensorProduct.induction_on with
-    | zero => rw [map_zero, map_zero]
+    induction z using TensorProduct.inductionOn with
     | tmul c n => rw [hτ, hτ']; simp
     | add z z' hz hz' => rw [map_add, map_add, hz, hz']
   have hτ'τ : ∀ z, τ (τ' z) = z := fun z => by
-    induction z using TensorProduct.induction_on with
-    | zero => rw [map_zero, map_zero]
+    induction z using TensorProduct.inductionOn with
     | tmul c n => rw [hτ', hτ]; simp
     | add z z' hz hz' => rw [map_add, map_add, hz, hz']
   exact ⟨AddEquiv.mk ⟨τ, τ', hττ', hτ'τ⟩ (map_add τ), hτ⟩
@@ -250,10 +249,7 @@ theorem _root_.ModuleCat.bijective_homEquiv_symm_iff_of_ringEquiv {A A' B B' : T
       c • (show P' from k.hom n) := ModuleCat.extendRestrictScalarsAdj_homEquiv_symm_hom_tmul b k
   obtain ⟨τ, hτ⟩ := ModuleCat.exists_tensorProduct_addEquiv_of_ringEquiv s b α β hsq eN hN
   have hcomp : ∀ z, Tk.hom (τ z) = eN' (Tg.hom z) := fun z => by
-    induction z using TensorProduct.induction_on with
-    | zero =>
-      exact (congrArg Tk.hom (map_zero τ)).trans ((map_zero Tk.hom).trans
-        ((congrArg eN' (map_zero Tg.hom)).trans (map_zero eN')).symm)
+    induction z using TensorProduct.inductionOn with
     | tmul c n =>
       refine (congrArg Tk.hom (hτ c n)).trans ((hTk (β c) (eN n)).trans ?_)
       refine Eq.trans ?_ (congrArg eN' (hTg c n)).symm
@@ -299,11 +295,16 @@ theorem _root_.Stacks.PresheafOfModules.bijective_restrictionBaseChange_iff_of_a
   · change M.map β (M.map g n) = M.map g₁ (M.map α n)
     rw [← PresheafOfModules.map_comp_apply, ← PresheafOfModules.map_comp_apply, hsq]
 
+end AlgebraicGeometry.Stack
+
+namespace Stacks.PresheafOfModules
+
 /-- **The base-change comparison after restriction along a functor and an isomorphism of rings**,
 for modules with sections in `Type (u + 1)` over presheaves of commutative rings in `Type u`.
-This is `Stacks.PresheafOfModules.bijective_restrictionBaseChange_restrictScalars_pushforward₀_iff`
+This is
+`Stacks.PresheafOfModules.bijective_restrictionBaseChange_restrictScalars_pushforward₀_iff`
 with the sections in the universe above that of the rings. -/
-theorem _root_.Stacks.PresheafOfModules.bijective_restrictionBaseChange_restrictScalars_pushforward₀_iff_succ
+theorem bijective_restrictionBaseChange_restrictScalars_pushforward₀_iff_succ
     {C : Type v} [Category.{w} C] {D : Type u₂} [Category.{v₂} D]
     (q : D ⥤ C) (R : Cᵒᵖ ⥤ CommRingCat.{u}) (R' : Dᵒᵖ ⥤ CommRingCat.{u})
     (ψ : R' ⋙ forget₂ CommRingCat RingCat ⟶ q.op ⋙ R ⋙ forget₂ CommRingCat RingCat)
@@ -323,6 +324,16 @@ theorem _root_.Stacks.PresheafOfModules.bijective_restrictionBaseChange_restrict
     _ (M.map (q.op.map g)) (AddEquiv.refl _) (AddEquiv.refl _)
     (fun _ _ => rfl) (fun _ _ => rfl) (fun _ => rfl)
 
+end Stacks.PresheafOfModules
+
+namespace AlgebraicGeometry.Stack
+
+variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
+  (S : Scheme.{u}) (hS : B.Contains S)
+  {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids)
+
+variable {x y : 𝒳} (φ : x ⟶ y)
+
 /-- **The restriction of Stacks 06WJ is cartesian over a morphism `g` of the small étale site
 exactly when the module is cartesian over the image of `g` under the index functor**, for modules
 with sections in `Type (u + 1)`. This is
@@ -331,10 +342,10 @@ universe up. -/
 theorem bijective_restrictionBaseChange_restrictModuleToSmallEtale_iff_succ
     (G : PresheafOfModules.{u + 1}
       (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
-    (x : 𝒳) {T T' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+    (x : 𝒳) {T T' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
     (g : T ⟶ T') :
     Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{u + 1, u, u, u + 1}
-        (R := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (R := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
         (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
           (etaleTopology_le_topology B) G) g.op).hom ↔
       Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{v, w, u, u + 1}
@@ -343,7 +354,7 @@ theorem bijective_restrictionBaseChange_restrictModuleToSmallEtale_iff_succ
   Stacks.PresheafOfModules.bijective_restrictionBaseChange_restrictScalars_pushforward₀_iff_succ
     (etaleIndex B E h S hS p hp x)
     (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj
-    (SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+    (SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
     (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B)).hom
     (fun Z => ((localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
@@ -383,8 +394,8 @@ theorem bijective_finalBaseChange_iff
       Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{v, w, u, u + 1}
         (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
         F.val (sliceComparisonLift B E h S hS p hp φ
-          (SmallEtale.final E (p.obj y).left.1 (contains_base B E h S hS p y))).left.op) := by
-  let fV := SmallEtale.final E (p.obj y).left.1 (contains_base B E h S hS p y)
+          (SmallEtale.final E (p.obj y).left.obj (contains_base B E h S hS p y))).left.op) := by
+  let fV := SmallEtale.final E (p.obj y).left.obj (contains_base B E h S hS p y)
   let t' := finalBaseChange B E h S hS p φ
   let ξ := (sliceComparisonLift B E h S hS p hp φ fV).left
   let R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj
@@ -425,17 +436,17 @@ theorem _root_.CategoryTheory.Over.isTerminal_of_isIso_hom {C : Type*} [Category
 /-- The structure map to `z` of the object of `𝒳/z` attached to a terminal small étale object
 `T` (one whose image in the slice of schemes is terminal) is an isomorphism. -/
 theorem isIso_smallEtaleToSlice_hom (z : 𝒳)
-    (T : SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z))
-    (hT : IsTerminal ((SmallEtale.inclusion E (p.obj z).left.1
+    (T : SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z))
+    (hT : IsTerminal ((SmallEtale.inclusion E (p.obj z).left.obj
       (contains_base B E h S hS p z)).obj T)) :
     IsIso ((smallEtaleToSlice B E h S hS p hp z).obj T).hom := by
   let := isEquivalence_overPost B S hS p hp z
   have := Over.isIso_hom_of_isTerminal hT
-  have : IsIso ((smallEtaleInclusion B E h (p.obj z).left.1
+  have : IsIso ((smallEtaleInclusion B E h (p.obj z).left.obj
       (contains_base B E h S hS p z)).obj T).hom :=
     (ObjectProperty.ιOfLE (P := schemeSizeBelow E.cutoff) (P' := schemeSizeBelow B.cutoff)
       fun X hX => by simpa [h] using hX).map_isIso _
-  obtain ⟨h2⟩ := Over.isTerminal_of_isIso_hom ((smallEtaleInclusion B E h (p.obj z).left.1
+  obtain ⟨h2⟩ := Over.isTerminal_of_isIso_hom ((smallEtaleInclusion B E h (p.obj z).left.obj
     (contains_base B E h S hS p z)).obj T)
   exact Over.isIso_hom_of_isTerminal
     (h2.isTerminalObj (Over.post (X := z) (p ⋙ Over.forget (B.obj hS))).inv)
@@ -446,7 +457,7 @@ whose restrictions below `x` and `y` are quasi-coherent, the comparison map `c_�
 is an isomorphism exactly when the base-change comparison `𝒪(x) ⊗_{𝒪(y)} ℱ(y) ⟶ ℱ(x)` of the
 restriction map of `ℱ` along `φ` is bijective. -/
 theorem isIso_restrictSheafPullbackComparison_iff_bijective_restrictionBaseChange
-    (hx : IsAffine (p.obj x).left.1) (hy : IsAffine (p.obj y).left.1)
+    (hx : IsAffine (p.obj x).left.obj) (hy : IsAffine (p.obj y).left.obj)
     (F : SheafOfModules.{u + 1} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)))
     (hFx : ((restrictSheafToSmallEtale.{u, v, w, u + 1} B E h S hS p hp
@@ -457,14 +468,14 @@ theorem isIso_restrictSheafPullbackComparison_iff_bijective_restrictionBaseChang
       Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{v, w, u, u + 1}
         (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
         F.val φ.op).hom := by
-  let fV := SmallEtale.final E (p.obj y).left.1 (contains_base B E h S hS p y)
+  let fV := SmallEtale.final E (p.obj y).left.obj (contains_base B E h S hS p y)
   let ℓ := sliceComparisonLift B E h S hS p hp φ fV
   have hy' : IsIso ((smallEtaleToSlice B E h S hS p hp y).obj fV).hom :=
     isIso_smallEtaleToSlice_hom B E h S hS p hp y fV Over.mkIdTerminal
   have hx' : IsIso ((smallEtaleToSlice B E h S hS p hp x).obj
       (finalBaseChange B E h S hS p φ)).hom :=
     isIso_smallEtaleToSlice_hom B E h S hS p hp x _
-      ((Over.mkIdTerminal : IsTerminal (Over.mk (𝟙 (E.obj (p.obj y).left.1
+      ((Over.mkIdTerminal : IsTerminal (Over.mk (𝟙 (E.obj (p.obj y).left.obj
         (contains_base B E h S hS p y))))).isTerminalObj
         (Over.pullback (smallEtaleBaseMorphism B E h S hS p φ)) _)
   have hw : ℓ.left ≫ ((smallEtaleToSlice B E h S hS p hp y).obj fV).hom =
@@ -488,7 +499,7 @@ theorem hasFlatBaseChangePropertySheaf_of_affine [UnivLE.{u, m}]
     (F : SheafOfModules.{m} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)))
     (hF : ∀ {x y : 𝒳} (φ : x ⟶ y), Flat (B.inclusion.map (p.map φ).left) →
-      IsAffine (p.obj x).left.1 → IsAffine (p.obj y).left.1 →
+      IsAffine (p.obj x).left.obj → IsAffine (p.obj y).left.obj →
         IsIso (restrictSheafPullbackComparison B E h S hS p hp φ F)) :
     HasFlatBaseChangePropertySheafUnivLE B E h S hS p hp F := by
   intro x y φ hφ

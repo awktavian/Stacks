@@ -38,8 +38,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : Alge
 
 /-- `productChartPairMap` is unchanged when `g` is replaced by an equal morphism. -/
 theorem productChartPairMap_congr {T₀ U₀ R₀ : BigFppfOver B S hS}
-    (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1) {g g' : R₀ ⟶ U₀} (hgg : g = g')
-    (a₁ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).1) (h : yoneda.map g ≫ a₀ = a₁)
+    (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).obj) {g g' : R₀ ⟶ U₀} (hgg : g = g')
+    (a₁ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).obj) (h : yoneda.map g ≫ a₀ = a₁)
     (h' : yoneda.map g' ≫ a₀ = a₁) {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     productChartPairMap X₀ a₀ g a₁ h k = productChartPairMap X₀ a₀ g' a₁ h' k := by
   subst hgg
@@ -48,9 +48,9 @@ theorem productChartPairMap_congr {T₀ U₀ R₀ : BigFppfOver B S hS}
 /-- The morphisms of base changes induced by `g₁` and by `g₀` compose to the one induced by
 `g₁ ≫ g₀`. -/
 theorem productChartPairMap_comp_productChartPairMap {T₀ U₀ R₀ K₀ : BigFppfOver B S hS}
-    (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1) (g₀ : R₀ ⟶ U₀)
-    (a₁ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).1) (h₀ : yoneda.map g₀ ≫ a₀ = a₁) (g₁ : K₀ ⟶ R₀)
-    (a₂ : yoneda.obj K₀ ⟶ (productSpace X₀ T₀).1) (h₁ : yoneda.map g₁ ≫ a₁ = a₂)
+    (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).obj) (g₀ : R₀ ⟶ U₀)
+    (a₁ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).obj) (h₀ : yoneda.map g₀ ≫ a₀ = a₁) (g₁ : K₀ ⟶ R₀)
+    (a₂ : yoneda.obj K₀ ⟶ (productSpace X₀ T₀).obj) (h₁ : yoneda.map g₁ ≫ a₁ = a₂)
     (h : yoneda.map (g₁ ≫ g₀) ≫ a₀ = a₂) {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     productChartPairMap X₀ a₁ g₁ a₂ h₁ k ≫ productChartPairMap X₀ a₀ g₀ a₁ h₀ k =
       productChartPairMap X₀ a₀ (g₁ ≫ g₀) a₂ h k := by
@@ -64,13 +64,13 @@ variable {X₀} {I : Type u} [Category.{u} I] {T : I ⥤ BigFppfOver B S hS} {i�
   (D : ProductChartData X₀ T i₀)
 
 /-- The base of the kernel pair. -/
-abbrev a₁ : yoneda.obj D.R₀ ⟶ (productSpace X₀ (T.obj i₀)).1 := yoneda.map D.t₀ ≫ D.a₀
+abbrev a₁ : yoneda.obj D.R₀ ⟶ (productSpace X₀ (T.obj i₀)).obj := yoneda.map D.t₀ ≫ D.a₀
 
 /-- The chart composed with the source of the kernel pair is also `a₁`. -/
 theorem s_a₁ : yoneda.map D.s₀ ≫ D.a₀ = D.a₁ := D.isPullback.w.symm
 
 /-- The base of the composable pairs. -/
-abbrev a₂ : yoneda.obj D.K₀ ⟶ (productSpace X₀ (T.obj i₀)).1 := yoneda.map D.p₀ ≫ D.a₁
+abbrev a₂ : yoneda.obj D.K₀ ⟶ (productSpace X₀ (T.obj i₀)).obj := yoneda.map D.p₀ ≫ D.a₁
 
 /-- The chart composed with `p₀ ≫ t₀` is `a₂`. -/
 theorem pt_a₂ : yoneda.map (D.p₀ ≫ D.t₀) ≫ D.a₀ = D.a₂ :=

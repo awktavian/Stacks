@@ -24,6 +24,15 @@ hypothesis extends to pseudo-coherent `E` (Stacks 0CWH), and Stacks 0CTT applies
   for every perfect `E`, then `K` is pseudo-coherent relative to `A`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -36,9 +45,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -54,18 +60,18 @@ theorem isRelativelyPseudoCoherent_of_isPseudoCoherent_derivedSections_tensor_pe
     {X : AlgebraicSpaces B (Spec (CommRingCat.of A)) hA}
     (hsep : IsSeparated B _ hA (toBase B _ hA X).hom)
     (hfp : IsFinitePresentation B _ hA (toBase B _ hA X).hom)
-    (K : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2)) (hK : QcohDerived B _ hA X K)
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2),
-      (smallEtaleRingedSite B _ hA X.1 X.2).IsPerfect E →
+    (K : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property)) (hK : QcohDerived B _ hA X K)
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property),
+      (smallEtaleRingedSite B _ hA X.obj X.property).IsPerfect E →
         StacksDraft.PseudoCoherence.IsPseudoCoherent
           ((representedAffineDerivedSections B _ hA (baseSiteObj B _ hA)).obj
             ((derivedModulePushforward B _ hA (toBase B _ hA X)).obj
               (((smallEtaleDerivedTensor B _ hA X).obj E).obj K)))) :
-    IsRelativelyPseudoCoherent B _ hA X.1 X.2 (toBase B _ hA X).hom
+    IsRelativelyPseudoCoherent B _ hA X.obj X.property (toBase B _ hA X).hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B _ hA hfp.1) ⟨K, hK⟩ := by
   obtain ⟨hYqc, hYqs⟩ := isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_yoneda_of_isAffine
     (B := B) (S := Spec (CommRingCat.of A)) (hS := hA) (U := baseSiteObj B _ hA)
-  obtain ⟨hqc, hqs⟩ := qcqs_of_isFinitePresentation B _ hA B.contains_terminal X.2
+  obtain ⟨hqc, hqs⟩ := qcqs_of_isFinitePresentation B _ hA B.contains_terminal X.property
     (isAlgebraicSpace_yoneda B _ hA _) hYqc hYqs hfp
   obtain ⟨G, hG, hgen⟩ := exists_isPerfect_generator X hqc hqs
   obtain ⟨a, ha⟩ := (h _ (isPerfect_smallEtaleDerivedDual B _ hA X G hG)).exists_isLE

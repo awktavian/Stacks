@@ -62,7 +62,7 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
 eligible support to the extension by zero of the supported section to `X_V`. -/
 public theorem finiteSupportPushforwardIso_generator (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     ((fShriekSubsheaf B f F).val.arrow.hom.app (op V)).hom
         ((((finiteSupportPushforwardIso.{u, max (u + 1) v} B f).val.hom.app F).app
@@ -101,10 +101,10 @@ on `X_V` of that section read on the whole source. -/
 public theorem eq_finiteSupportExtension_of_unit_eq (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V)
     (a : supportedSections B X'.obj X'.property ((openRestriction.{u, v} B j).obj F)
-      (baseChange B (j ≫ f) V) E.1 (finiteSupport_isLocallyClosed B (j ≫ f) V E))
+      (baseChange B (j ≫ f) V) E.val (finiteSupport_isLocallyClosed B (j ≫ f) V E))
     (t : F.obj.obj (op (baseChange B f V)))
     (hsub : supportSection B X.obj X.property F (baseChange B f V) t ⊆
-      (imageFiniteSupport B j f V E).1)
+      (imageFiniteSupport B j f V E).val)
     (hres : (((smallEtaleBaseChange B j).sheafAdjunctionContinuous
           AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B X.obj X.property)
           (SmallEtale.topology B X'.obj X'.property)).unit.app F).hom.app
@@ -174,8 +174,8 @@ public theorem eq_finiteSupportExtension_of_unit_eq (V : SmallEtale B Y.obj Y.pr
       sectionsSupportedOn B X.obj X.property F
         (openCovarianceSupportObject B f V (imageFiniteSupport B j f V E))
         ((openCovarianceSupportOpen B f V (imageFiniteSupport B j f V E)).ι.base ⁻¹'
-          (imageFiniteSupport B j f V E).1) := by
-    show supportSection B X.obj X.property F _ _ ⊆ _
+          (imageFiniteSupport B j f V E).val) := by
+    change supportSection B X.obj X.property F _ _ ⊆ _
     rw [supportSection_map, openObjectι_map]
     exact Set.preimage_mono hsub
   have hcomp : F.obj.map (covarianceTargetOpenMap B j f V E
@@ -201,7 +201,7 @@ on the whole source. -/
 public theorem openInclusionShriekMap_finiteSupportExtension
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B (j ≫ f) V)
     (a : supportedSections B X'.obj X'.property ((openRestriction.{u, v} B j).obj F)
-      (baseChange B (j ≫ f) V) E.1 (finiteSupport_isLocallyClosed B (j ≫ f) V E))
+      (baseChange B (j ≫ f) V) E.val (finiteSupport_isLocallyClosed B (j ≫ f) V E))
     (x : (fShriekSubsheaf B (j ≫ f) ((openRestriction.{u, v} B j).obj F)).val.obj.left.obj.obj
       (op V))
     (hx : ((fShriekSubsheaf B (j ≫ f) ((openRestriction.{u, v} B j).obj F)).val.arrow.hom.app
@@ -213,7 +213,7 @@ public theorem openInclusionShriekMap_finiteSupportExtension
         (covarianceSectionMap B j f F V E _ (imageFiniteSupport_coe B j f V E) a) := by
   classical
   obtain ⟨hres, hsupp⟩ := (openInclusionShriekMap.{u, max (u + 1) v} B j f F).property.2 V x
-  have hD : (imageFiniteSupport B j f V E).1 = (openBaseChangeHom B j f V).base '' E.1 :=
+  have hD : (imageFiniteSupport B j f V E).val = (openBaseChangeHom B j f V).base '' E.val :=
     imageFiniteSupport_coe B j f V E
   have hobc : openBaseChangeHom B j f V =
       (SmallEtale.toScheme B X'.obj X'.property).map
@@ -232,14 +232,14 @@ public theorem openInclusionShriekMap_finiteSupportExtension
   have hs'supp : supportSection B X'.obj X'.property ((openRestriction.{u, v} B j).obj F)
       (baseChange B (j ≫ f) V)
       (((fShriekSubsheaf B (j ≫ f) ((openRestriction.{u, v} B j).obj F)).val.arrow.hom.app
-        (op V)).hom x) ⊆ E.1 := by
+        (op V)).hom x) ⊆ E.val := by
     rw [hx]
     exact supportSection_finiteSupportExtension_subset B (j ≫ f)
       ((openRestriction.{u, v} B j).obj F) V E a
   have hsubset : supportSection B X.obj X.property F (baseChange B f V)
         (((fShriekSubsheaf B f F).val.arrow.hom.app (op V)).hom
           (((openInclusionShriekMap.{u, max (u + 1) v} B j f F).val.hom.app (op V)).hom x)) ⊆
-      (imageFiniteSupport B j f V E).1 := by
+      (imageFiniteSupport B j f V E).val := by
     intro z hz
     obtain ⟨y, hy, rfl⟩ := hsupp.subset hz
     rw [hD]
@@ -269,7 +269,7 @@ public theorem openCovariancePresheafMap_comp_finiteSupportPushforwardIso :
   obtain ⟨V⟩ := V
   apply finiteSupportPushforwardGenerator_hom_ext B (j ≫ f) ((openRestriction B j).obj F) V
   intro E
-  show finiteSupportPushforwardGenerator B (j ≫ f) ((openRestriction B j).obj F) V E ≫
+  change finiteSupportPushforwardGenerator B (j ≫ f) ((openRestriction B j).obj F) V E ≫
       covariancePresheafApp B j f F V ≫
         ((finiteSupportPushforwardIso.{u, max (u + 1) v} B f).val.hom.app F).app (op V) =
     finiteSupportPushforwardGenerator B (j ≫ f) ((openRestriction B j).obj F) V E ≫

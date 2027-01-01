@@ -45,8 +45,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-add_to_stacks 07V6 "first sentence: a quasi-compact and quasi-separated algebraic space is affine iff \
-the higher cohomology of its quasi-coherent modules vanishes"
+add_to_stacks 07V6 "first sentence: a quasi-compact and quasi-separated algebraic space is \
+affine iff the higher cohomology of its quasi-coherent modules vanishes"
   AlgebraicGeometry.Space.isAffineSpace_iff_forall_isZero_rightDerived
 
 add_to_stacks 0D2V
@@ -61,7 +61,7 @@ affine scheme: it is represented by an object of the site over the base whose un
 is affine. -/
 @[stacks 07V6 "more precisely: an algebraic space as in Situation 07UY is an affine scheme"]
 theorem isAffineSpace (T : CohomologyVanishingSituation.{u, u}) :
-    IsAffineSpace T.site T.base T.containsBase T.space.1 :=
+    IsAffineSpace T.site T.base T.containsBase T.space.obj :=
   isAffineSpace_of_surjective_sectionsMap T.site T.base T.containsBase T.containsTerminal
     (fun _ _ g hg hM hN => T.surjective_sectionsMap_of_epi_of_isQuasicoherentOnSite g hg hM hN)
     T.quasiCompact T.quasiSeparated

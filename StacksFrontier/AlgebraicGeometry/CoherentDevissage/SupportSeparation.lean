@@ -58,8 +58,8 @@ source phrases the second step: the uniform exponent that [Stacks, Tag 01Y9] alr
 closure — which it is here, through `CoherentSubquotients.Basic`. The predicate used is the one
 [Stacks, Tag 01Y9] and the dévissage engine are stated with.
 
-**Three consequences of `AlgebraicGeometry.Scheme.Modules` being a plain `def`**: instance search does not see
-through it to `SheafOfModules X.ringCatSheaf`, where the relevant instances live.
+**Three consequences of `AlgebraicGeometry.Scheme.Modules` being a plain `def`**: instance search
+does not see through it to `SheafOfModules X.ringCatSheaf`, where the relevant instances live.
 
 * `Mono N.ι` is **not** synthesized for a submodule `N` of an `X.Modules`. It is obtained by
   reflecting the monomorphism along the forgetful functor, which is also why it appears in the
@@ -108,7 +108,7 @@ enough that every section of `I(U) ^ n` annihilate every section of `M` over eve
 implementation notes. -/
 public theorem idealPowerMultiple_eq_bot_of_forall_smul_eq_zero (I : X.IdealSheafData) (n : ℕ)
     (M : X.Modules) [M.IsQuasicoherent]
-    (h : ∀ U : X.affineOpens, ∀ a ∈ I.ideal U ^ n, ∀ m : Γ(M, U.1), a • m = 0) :
+    (h : ∀ U : X.affineOpens, ∀ a ∈ I.ideal U ^ n, ∀ m : Γ(M, U.val), a • m = 0) :
     idealPowerMultiple I n M = ⊥ := by
   refine (Stacks.IdealPowerSupport.idealPowerMultiple_eq_bot_iff I n M).2 fun U => ?_
   refine le_antisymm (Submodule.smul_le.2 fun a ha m _ => ?_) bot_le
@@ -139,15 +139,15 @@ public theorem idealPowerMultiple_toSheafOfModules_eq_bot_of_mul (I J : X.IdealS
     (idealPowerMultiple I n F).toSheafOfModules fun U a ha m => ?_
   have hUbot := (Stacks.IdealPowerSupport.idealPowerMultiple_eq_bot_iff (I * J) n F).1 hn U
   -- the sections of `I ^ n F` over `U` are `I(U) ^ n Γ(F, U)`
-  let mv : Γ(F, U.1) := m.val
-  have hmem : mv ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) :=
+  let mv : Γ(F, U.val) := m.val
+  have hmem : mv ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) :=
     (idealPowerMultiple_toSubmodule_obj_affine I n F U).le m.property
   have hkey : a • mv = 0 := by
     refine Submodule.smul_induction_on hmem (fun c hc x _ => ?_) fun x y hx hy => ?_
     · have hprod : a * c ∈ ((I * J).ideal U) ^ n := by
         rw [show (I * J).ideal U = I.ideal U * J.ideal U from rfl, mul_pow, mul_comm a c]
         exact Ideal.mul_mem_mul hc ha
-      have hz : (a * c) • x ∈ ((I * J).ideal U) ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) :=
+      have hz : (a * c) • x ∈ ((I * J).ideal U) ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) :=
         Submodule.smul_mem_smul hprod Submodule.mem_top
       rw [hUbot, Submodule.mem_bot] at hz
       rwa [smul_smul]
@@ -166,15 +166,15 @@ public theorem idealPowerMultiple_cokernel_eq_bot (I : X.IdealSheafData) (n : �
   set G : X.Modules := cokernel f
   set g : F ⟶ G := cokernel.π f
   refine idealPowerMultiple_eq_bot_of_forall_smul_eq_zero I n G fun U a ha s => ?_
-  obtain ⟨m, hm⟩ := AlgebraicGeometry.epi_app_of_isAffineOpen g U.1 U.2 s
-  have hmem : a • m ∈ N.toSubmodule.obj (op U.1) := by
+  obtain ⟨m, hm⟩ := AlgebraicGeometry.epi_app_of_isAffineOpen g U.val U.property s
+  have hmem : a • m ∈ N.toSubmodule.obj (op U.val) := by
     rw [hN, idealPowerMultiple_toSubmodule_obj_affine I n F U]
     exact Submodule.smul_mem_smul ha Submodule.mem_top
-  have hfz : Scheme.Modules.Hom.app f U.1 ⟨a • m, hmem⟩ = a • m := rfl
-  have hcomp0 : Scheme.Modules.Hom.app (f ≫ g) U.1 ⟨a • m, hmem⟩ = 0 := by
+  have hfz : Scheme.Modules.Hom.app f U.val ⟨a • m, hmem⟩ = a • m := rfl
+  have hcomp0 : Scheme.Modules.Hom.app (f ≫ g) U.val ⟨a • m, hmem⟩ = 0 := by
     rw [cokernel.condition f]
     rfl
-  have hcomp : Scheme.Modules.Hom.app g U.1 (a • m) = 0 := by
+  have hcomp : Scheme.Modules.Hom.app g U.val (a • m) = 0 := by
     rw [← hfz]
     simp only [Scheme.Modules.Hom.comp_app] at hcomp0
     exact hcomp0

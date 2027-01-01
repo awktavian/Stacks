@@ -25,9 +25,11 @@ deformations this is the naturality of `g ↦ 1 + g` on the trivial deformations
 * [Stacks Project, Tag 0DIZ](https://stacks.math.columbia.edu/tag/0DIZ)
 -/
 
-@[expose] public noncomputable section
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
@@ -126,29 +128,29 @@ variable {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k] {iΛ : Spec (.of
 compatible automorphisms of the lifts of `E₀`.** -/
 theorem fibreLiftEndOfAut_hom_comp_eq {V W : FGModuleCat.{u} k}
     (a : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj V))
-    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.1.right ⟶ a.1.right)
+    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.val.right ⟶ a.val.right)
     (hK : DerivedCategory.TStructure.t.minus x₀.E)
     (α : Aut (fibreLiftDerivedLift (hDer := hDer V) a hK).K.obj)
     (hα : (derivedExtensionOfScalarsData.{d, u + 1}
       (sqZeroExtSheafAnySiteProj
         ((coefficientModule (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)).obj V))).baseChange.map
-          α.hom = 𝟙 _)
+          α.asIso.hom = 𝟙 _)
     (β : Aut (fibreLiftDerivedLift (hDer := hDer W) b hK).K.obj)
     (hβ : (derivedExtensionOfScalarsData.{d, u + 1}
       (sqZeroExtSheafAnySiteProj
         ((coefficientModule (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)).obj W))).baseChange.map
-          β.hom = 𝟙 _)
-    (hφ : φ.a.fibre ≫ (fibreDataComplexAut (hDer := hDer W) b.1.right.x b.1.hom.a
+          β.asIso.hom = 𝟙 _)
+    (hφ : φ.a.fibre ≫ (fibreDataComplexAut (hDer := hDer W) b.val.right.x b.val.hom.a
           (fibreLiftRetraction b) (fibreLiftSection_comp_retraction b)
           (isSquareZeroClosedImmersion_fibreLiftSection b) (fibreLiftScheme_left_eq b)
           (fibreLiftSection_conj b) hK β).hom =
         ((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap φ.a.base)).map
-          (fibreDataComplexAut (hDer := hDer V) a.1.right.x a.1.hom.a
+          (fibreDataComplexAut (hDer := hDer V) a.val.right.x a.val.hom.a
             (fibreLiftRetraction a) (fibreLiftSection_comp_retraction a)
             (isSquareZeroClosedImmersion_fibreLiftSection a) (fibreLiftScheme_left_eq a)
             (fibreLiftSection_conj a) hK α).hom ≫ φ.a.fibre) :
-    (fibreLiftEndOfAut (hDer := hDer W) b hK β hβ).1.right ≫ φ =
-      φ ≫ (fibreLiftEndOfAut (hDer := hDer V) a hK α hα).1.right :=
+    (fibreLiftEndOfAut (hDer := hDer W) b hK β hβ).val.right ≫ φ =
+      φ ≫ (fibreLiftEndOfAut (hDer := hDer V) a hK α hα).val.right :=
   TwoFibreProductOver.Hom.ext'
     (complexesHom_vert_comp_eq_comp_vert φ.a _ _ hφ)
     ((Category.id_comp _).trans (Category.comp_id _).symm)
@@ -161,7 +163,7 @@ over `Spec k[W] ⟶ Spec k[V]`, the comparison of Stacks 0DLL
 theorem fibreLiftUnipotentAut_hom_comp_eq (hK : DerivedCategory.TStructure.t.minus x₀.E)
     (h : FibreLiftAutPullback (hDer := hDer) hK) {V W : FGModuleCat.{u} k} (f : V ⟶ W)
     (a : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj V))
-    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.1 ⟶ a.1)
+    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.val ⟶ a.val)
     (hφ : (TwoFibreProductOver.structureFunctor (complexesFunctor D) (Over.map x₀.T.left.hom)
         (baseProj D.Y) (complexesToBaseObjects D)
         (schemePointToBase D.Y x₀.T.left x₀.T.hom)).IsHomLift
@@ -178,6 +180,10 @@ theorem fibreLiftUnipotentAut_hom_comp_eq (hK : DerivedCategory.TStructure.t.min
     ((coefficientModule (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)).map f)
     (fibreLiftDerivedLift (hDer := hDer V) a hK) (fibreLiftDerivedLift (hDer := hDer W) b hK)
     e he (Multiplicative.ofAdd g)
+  have hαβ' := Aut.ext (x := Aut.of (e.symm ≪≫ (coefficientReductionBaseChange.{d, u + 1}
+      (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) f).functor.mapIso
+        (comparisonHom (coefficientReduction.{d, u + 1} (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) V)
+          (fibreLiftDerivedLift (hDer := hDer V) a hK) (Multiplicative.ofAdd g)).asIso ≪≫ e)) hαβ
   have hmem : ∀ {U : FGModuleCat.{u} k}
       (y : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj U))
       (g' : (coefficientHomLinearFunctor.{u + 1} (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)
@@ -187,11 +193,11 @@ theorem fibreLiftUnipotentAut_hom_comp_eq (hK : DerivedCategory.TStructure.t.min
           automorphismsOfLift _ (fibreLiftDerivedLift (hDer := hDer U) y hK) :=
     fun _ _ => mem_of_range_eq _ (comparisonHom_range _ _) _
   have hα := (mem_automorphismsOfLift_iff _).1 (hmem a g)
-  have hβ := (mem_automorphismsOfLift_iff _).1 (hαβ ▸ hmem b _)
+  have hβ := (mem_automorphismsOfLift_iff _).1 (hαβ' ▸ hmem b _)
   have hU : fibreLiftUnipotentAut (hDer' := hDer) b hK
       ((coefficientHomLinearFunctor.{u + 1} (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)
         x₀.E).map f g) = fibreLiftEndOfAut (hDer := hDer W) b hK _ hβ :=
-    fibreLiftEndOfAut_congr (hDer := hDer W) b hK hαβ.symm _ hβ
+    fibreLiftEndOfAut_congr (hDer := hDer W) b hK hαβ'.symm _ hβ
   have key := fibreLiftEndOfAut_hom_comp_eq a b φ.right hK _ hα _ hβ (hnat _)
   rw [hU]
   exact Under.UnderMorphism.ext key
@@ -205,7 +211,7 @@ theorem fibreLiftUnipotentAut_eq_fiberEndRestrict
     (hK : DerivedCategory.TStructure.t.minus x₀.E)
     (h : FibreLiftAutPullback (hDer := hDer) hK) {V W : FGModuleCat.{u} k} (f : V ⟶ W)
     (a : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj V))
-    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.1 ⟶ a.1)
+    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.val ⟶ a.val)
     (hφ : (Under.post (TwoFibreProductOver.structureFunctor (complexesFunctor D)
         (Over.map x₀.T.left.hom) (baseProj D.Y) (complexesToBaseObjects D)
         (schemePointToBase D.Y x₀.T.left x₀.T.hom))).IsHomLift

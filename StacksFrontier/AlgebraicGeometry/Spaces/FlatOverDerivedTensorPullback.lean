@@ -19,6 +19,9 @@ geometric point (Stacks 05VU (2)) and `ℱ` an `𝒪_Y`-module. Then
   complex `𝒢^•` of modules flat over `Y` vanishing below `a`, `𝒢^• ⊗^L Lf^*ℱ ∈ D^{≥ a}`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -26,8 +29,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

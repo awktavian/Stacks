@@ -192,7 +192,7 @@ theorem globalSectionsRingEquiv_symm_mem_symmetricPower {n : ℕ}
     exact (globalSectionsDirectSumEquiv_of M n ((globalPieceEquiv M n).symm y)).trans
       (congrArg (DirectSum.of _ n) ((globalPieceEquiv M n).apply_symm_apply y))
   rw [← h, (globalSectionsRingEquiv M).symm_apply_apply]
-  exact ((globalPieceEquiv M n).symm y).2
+  exact ((globalPieceEquiv M n).symm y).property
 
 /-- **The graded ring of global sections of `Sym(M~)` is `Sym_R(M)`, as graded rings.** -/
 def gradedGlobalSectionsHom :

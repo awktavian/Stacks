@@ -82,8 +82,8 @@ theorem isFlat_and_isLocallyOfFinitePresentation_of_glueingComponents
     (hU : B.Contains (Spec (.of (Localization.Away f))))
     (hX' : B.Contains (Spec (.of R'))) (hX : B.Contains (Spec (.of R)))
     {L V : AlgebraicSpaces B (Spec (.of R)) hX} (p : L ⟶ V)
-    (hLa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX L.1)
-    (hVa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX V.1)
+    (hLa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX L.obj)
+    (hVa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX V.obj)
     (hVg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX V)
     (hpU : AlgebraicGeometry.Space.IsFlat B (Spec (.of (Localization.Away f))) hU
         ((baseChange B (Spec (.of (Localization.Away f))) (Spec (.of R)) hU hX
@@ -113,8 +113,8 @@ theorem isFlat_and_isLocallyOfFinitePresentation_of_glueingComponents
   let : Algebra R A := φA.hom.toAlgebra
   let : Algebra R C := φC.hom.toAlgebra
   obtain ⟨eL, eV, ψ, hψ⟩ :
-      ∃ (eL : L.1 ≅ yoneda.obj (BigFppfOver.specOver B hX hA φA))
-        (eV : V.1 ≅ yoneda.obj (BigFppfOver.specOver B hX hC φC))
+      ∃ (eL : L.obj ≅ yoneda.obj (BigFppfOver.specOver B hX hA φA))
+        (eV : V.obj ≅ yoneda.obj (BigFppfOver.specOver B hX hC φC))
         (ψ : BigFppfOver.specOver B hX hA φA ⟶ BigFppfOver.specOver B hX hC φC),
         yoneda.map ψ = eL.inv ≫ p.hom ≫ eV.hom :=
     ⟨eL0 ≪≫ yoneda.mapIso eL1, eV0 ≪≫ yoneda.mapIso eV1,

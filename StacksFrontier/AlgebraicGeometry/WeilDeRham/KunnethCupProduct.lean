@@ -142,26 +142,26 @@ variable {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
 with `p` and `q` the two projections of the fibre product. -/
 def kunnethCupMap (n : ℤ) :
     (⨁ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n},
-        deRhamModule sX ij.1.1 ⊗[k] deRhamModule sY ij.1.2) →ₗ[k]
+        deRhamModule sX ij.val.1 ⊗[k] deRhamModule sY ij.val.2) →ₗ[k]
       deRhamModule (pullback.fst sX sY ≫ sX) n :=
   DirectSum.toModule k _ _ fun ij =>
-    deRhamCastLinear (pullback.fst sX sY ≫ sX) ij.2 ∘ₗ
-      TensorProduct.lift ((deRhamCupLinear (pullback.fst sX sY ≫ sX) ij.1.1 ij.1.2).compl₁₂
+    deRhamCastLinear (pullback.fst sX sY ≫ sX) ij.property ∘ₗ
+      TensorProduct.lift ((deRhamCupLinear (pullback.fst sX sY ≫ sX) ij.val.1 ij.val.2).compl₁₂
         (deRhamPullLinear (pullback.fst sX sY) sX (pullback.fst sX sY ≫ sX) (fst_comp_eq sX sY)
-          ij.1.1)
+          ij.val.1)
         (deRhamPullLinear (pullback.snd sX sY) sY (pullback.fst sX sY ≫ sX) (snd_comp_eq sX sY)
-          ij.1.2))
+          ij.val.2))
 
 /-- The Künneth map on a summand, on a pure tensor. -/
 theorem kunnethCupMap_lof_tmul (n : ℤ) (ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n})
-    (x : deRhamModule sX ij.1.1) (y : deRhamModule sY ij.1.2) :
+    (x : deRhamModule sX ij.val.1) (y : deRhamModule sY ij.val.2) :
     kunnethCupMap sX sY n (DirectSum.lof k _ _ ij (x ⊗ₜ y)) =
-      deRhamCastLinear (pullback.fst sX sY ≫ sX) ij.2
-        (deRhamCupLinear (pullback.fst sX sY ≫ sX) ij.1.1 ij.1.2
+      deRhamCastLinear (pullback.fst sX sY ≫ sX) ij.property
+        (deRhamCupLinear (pullback.fst sX sY ≫ sX) ij.val.1 ij.val.2
           (deRhamPullLinear (pullback.fst sX sY) sX (pullback.fst sX sY ≫ sX) (fst_comp_eq sX sY)
-            ij.1.1 x)
+            ij.val.1 x)
           (deRhamPullLinear (pullback.snd sX sY) sY (pullback.fst sX sY ≫ sX) (snd_comp_eq sX sY)
-            ij.1.2 y)) := by
+            ij.val.2 y)) := by
   rw [kunnethCupMap, DirectSum.toModule_lof, LinearMap.comp_apply, TensorProduct.lift.tmul]
   rfl
 
@@ -225,11 +225,11 @@ def deRhamKunnethAddHom (n : ℤ) :
     (⨁ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n},
         TensorProduct (baseRing (Spec (.of k)).toRingedSpace)
           ((DerivedCategory.homologyFunctor
-            (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) ij.1.1).obj
+            (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) ij.val.1).obj
             ((sectionsOverBase (inverseImageBaseProjection sX)).obj
               (DerivedCategory.Q.obj (leftComplex sX (Scheme.Hom.deRhamDiffOpCochainComplex sX)))))
           ((DerivedCategory.homologyFunctor
-            (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) ij.1.2).obj
+            (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) ij.val.2).obj
             ((sectionsOverBase (inverseImageBaseProjection sY)).obj
               (DerivedCategory.Q.obj
                 (leftComplex sY (Scheme.Hom.deRhamDiffOpCochainComplex sY)))))) →+
@@ -271,14 +271,14 @@ theorem bijective_deRhamKunnethAddHom [AlgebraicGeometry.Smooth sX] [AlgebraicGe
 the corresponding pure tensor of cohomology classes of `RΓ(X, Ω^•_{X/k})` and
 `RΓ(Y, Ω^•_{Y/k})`. -/
 theorem kunnethCupMap_of_tmul (n : ℤ) (ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n})
-    (x : deRhamModule sX ij.1.1) (y : deRhamModule sY ij.1.2) :
+    (x : deRhamModule sX ij.val.1) (y : deRhamModule sY ij.val.2) :
     letI := @HasDerivedCategory.standard.{u, u + 1}
     kunnethCupMap sX sY n (DirectSum.of _ ij (x ⊗ₜ y)) =
       deRhamKunnethAddHom sX sY n (DirectSum.of _ ij
-        ((deRhamClassAddEquiv sX ij.1.1).symm x ⊗ₜ (deRhamClassAddEquiv sY ij.1.2).symm y)) :=
+        ((deRhamClassAddEquiv sX ij.val.1).symm x ⊗ₜ (deRhamClassAddEquiv sY ij.val.2).symm y)) :=
   let := @HasDerivedCategory.standard.{u, u + 1}
   (kunnethCupMap_lof_tmul sX sY n ij x y).trans
-    ((deRhamGlobalKunnethMap_crossProductCast sX sY ij.1.1 ij.1.2 n ij.2 x y).symm.trans
+    ((deRhamGlobalKunnethMap_crossProductCast sX sY ij.val.1 ij.val.2 n ij.property x y).symm.trans
       (congrArg (fun z => (deRhamClassIso (pullback.fst sX sY ≫ sX) n).hom
         (((DerivedCategory.homologyFunctor
           (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) n).map
@@ -301,16 +301,16 @@ theorem bijective_kunnethCupMap [AlgebraicGeometry.Smooth sX] [AlgebraicGeometry
     (AlgebraicGeometry.gammaSectionsRingEquiv k).symm
     (ι := {ij : ℤ × ℤ // ij.1 + ij.2 = n})
     (M := fun ij => (DerivedCategory.homologyFunctor
-      (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) ij.1.1).obj
+      (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) ij.val.1).obj
         ((sectionsOverBase (inverseImageBaseProjection sX)).obj
           (DerivedCategory.Q.obj (leftComplex sX (Scheme.Hom.deRhamDiffOpCochainComplex sX)))))
     (N := fun ij => (DerivedCategory.homologyFunctor
-      (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) ij.1.2).obj
+      (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) ij.val.2).obj
         ((sectionsOverBase (inverseImageBaseProjection sY)).obj
           (DerivedCategory.Q.obj (leftComplex sY (Scheme.Hom.deRhamDiffOpCochainComplex sY)))))
-    (M' := fun ij => deRhamModule sX ij.1.1) (N' := fun ij => deRhamModule sY ij.1.2)
-    (fun ij => deRhamClassAddEquiv sX ij.1.1) (fun ij => deRhamClassAddEquiv_smul sX ij.1.1)
-    (fun ij => deRhamClassAddEquiv sY ij.1.2) (fun ij => deRhamClassAddEquiv_smul sY ij.1.2)
+    (M' := fun ij => deRhamModule sX ij.val.1) (N' := fun ij => deRhamModule sY ij.val.2)
+    (fun ij => deRhamClassAddEquiv sX ij.val.1) (fun ij => deRhamClassAddEquiv_smul sX ij.val.1)
+    (fun ij => deRhamClassAddEquiv sY ij.val.2) (fun ij => deRhamClassAddEquiv_smul sY ij.val.2)
     (deRhamKunnethAddHom sX sY n) (bijective_deRhamKunnethAddHom sX sY n)
     (kunnethCupMap sX sY n).toAddMonoidHom (kunnethCupMap_of_tmul sX sY n)
 

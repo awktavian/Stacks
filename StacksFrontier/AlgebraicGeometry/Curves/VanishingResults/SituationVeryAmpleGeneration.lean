@@ -134,7 +134,7 @@ point `x ≠ w`. [Stacks, Tag 0B58] — in the form
 vanishing at `x` but not at `w`. Its nonvanishing locus is open ([Stacks, Tag 01CY]) and contains
 `w`, so it meets `{y}`, that is, it contains `y`. -/
 public theorem exists_mem_nonvanishingLocus [IsAlgClosed S.k] (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L) (y : S.X) :
     ∃ s : Γ(L, ⊤), y ∈ nonvanishingLocus L s := by
   have : CompactSpace S.X := QuasiCompact.compactSpace_of_compactSpace S.f
@@ -160,7 +160,7 @@ stalk of an invertible module there
 (`Stacks.FinGenFromCover.span_eq_top_of_mem_nonvanishingLocus`). Such a section exists at every
 point by `exists_mem_nonvanishingLocus`. -/
 public theorem nonempty_generatingSections_of_isRelativelyVeryAmple [IsAlgClosed S.k]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L) :
     Nonempty L.GeneratingSections := by
   refine ⟨⟨Γ(L, ⊤), fun t => (Stacks.NonvanishingSpelling.sectionsEquiv S.X L).symm t, ?_⟩⟩
@@ -179,7 +179,7 @@ public theorem nonempty_generatingSections_of_isRelativelyVeryAmple [IsAlgClosed
 of a module isomorphic to the structure sheaf is zero
 (`AlgebraicGeometry.invertibleCurveDegree_eq_zero_of_iso_unit`). -/
 public theorem not_isTrivial_of_two_le_invertibleCurveDegree (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
     ¬ SheafOfModules.IsTrivial S.X.presheaf S.X.ringCatSheaf.property L := by
   rintro ⟨e⟩
@@ -190,7 +190,7 @@ public theorem not_isTrivial_of_two_le_invertibleCurveDegree (L : S.X.Modules)
 /-- **`H⁰(X, ℒ^{⊗ -1}) = 0`** for a very ample invertible `𝒪_X`-module `ℒ` of degree at least two
 on the curve of Situation [Stacks, Tag 0B5D] over an algebraically closed field. -/
 public theorem subsingleton_globalSections_tensorPowerModule_neg_one [IsAlgClosed S.k]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
     Subsingleton Γ(tensorPowerModule L (-1), ⊤) :=
@@ -202,7 +202,7 @@ public theorem subsingleton_globalSections_tensorPowerModule_neg_one [IsAlgClose
 on the curve of Situation [Stacks, Tag 0B5D] over an algebraically closed field, where
 `ω_X = H^{-1}(f^×(𝒪_{Spec k}))` is the dualizing sheaf of [Stacks, Tag 0BS2]. -/
 public theorem isZero_cohomologyOverField_one_dualizing_tensorSheaf [IsAlgClosed S.k]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
     IsZero (cohomologyOverField S.k S.f

@@ -53,14 +53,14 @@ private theorem periodicGamma_tmul_symbol_append
     (y : AdmissibleSequence R (LinearMap.range ψ))
     (hx0 : symbol x ≠ 0) (hy0 : symbol y ≠ 0)
     (xLift : Fin (moduleLength R (LinearMap.range φ)) → M)
-    (hxLift : ∀ i, φ (xLift i) = (x.1 i : M)) :
+    (hxLift : ∀ i, φ (xLift i) = (x.val i : M)) :
     ∃ hlen : moduleLength R M =
         moduleLength R (LinearMap.range ψ) + moduleLength R (LinearMap.range φ),
       ∃ hadm : IsAdmissibleSequence (R := R)
-          (fun i ↦ Fin.append (fun j ↦ (y.1 j : M)) xLift (Fin.cast hlen i)),
+          (fun i ↦ Fin.append (fun j ↦ (y.val j : M)) xLift (Fin.cast hlen i)),
         periodicGamma φ ψ hψφ hM
             (symbol y ⊗ₜ[IsLocalRing.ResidueField R] symbol x) =
-          symbol ⟨fun i ↦ Fin.append (fun j ↦ (y.1 j : M)) xLift (Fin.cast hlen i), hadm⟩ :=
+          symbol ⟨fun i ↦ Fin.append (fun j ↦ (y.val j : M)) xLift (Fin.cast hlen i), hadm⟩ :=
   determinantExactSequenceMap_spec
     (LinearMap.range ψ).subtype φ.rangeRestrict
     (Submodule.injective_subtype (LinearMap.range ψ))
@@ -88,24 +88,24 @@ theorem periodicDeterminant_symbol_eq
     (hy : (IsLocalRing.ResidueField R) ∙ symbol y = ⊤)
     (xLift : Fin (moduleLength R (LinearMap.range φ)) → M)
     (yLift : Fin (moduleLength R (LinearMap.range ψ)) → M)
-    (hxLift : ∀ i, φ (xLift i) = (x.1 i : M))
-    (hyLift : ∀ j, ψ (yLift j) = (y.1 j : M)) :
+    (hxLift : ∀ i, φ (xLift i) = (x.val i : M))
+    (hyLift : ∀ j, ψ (yLift j) = (y.val j : M)) :
     ∃ hleftLength : moduleLength R M =
         moduleLength R (LinearMap.range φ) + moduleLength R (LinearMap.range ψ),
       ∃ hrightLength : moduleLength R M =
           moduleLength R (LinearMap.range ψ) + moduleLength R (LinearMap.range φ),
         ∃ hleft : IsAdmissibleSequence (R := R)
-            (fun i ↦ Fin.append (fun j ↦ (x.1 j : M)) yLift (Fin.cast hleftLength i)),
+            (fun i ↦ Fin.append (fun j ↦ (x.val j : M)) yLift (Fin.cast hleftLength i)),
           ∃ hright : IsAdmissibleSequence (R := R)
-              (fun i ↦ Fin.append (fun j ↦ (y.1 j : M)) xLift
+              (fun i ↦ Fin.append (fun j ↦ (y.val j : M)) xLift
                 (Fin.cast hrightLength i)),
-            symbol ⟨fun i ↦ Fin.append (fun j ↦ (x.1 j : M)) yLift
+            symbol ⟨fun i ↦ Fin.append (fun j ↦ (x.val j : M)) yLift
                 (Fin.cast hleftLength i), hleft⟩ =
               (((-1 : IsLocalRing.ResidueField R) ^
                 (moduleLength R (LinearMap.range φ) *
                   moduleLength R (LinearMap.range ψ))) *
                 (periodicDeterminant φ ψ hφψ hψφ hM : IsLocalRing.ResidueField R)) •
-                symbol ⟨fun i ↦ Fin.append (fun j ↦ (y.1 j : M)) xLift
+                symbol ⟨fun i ↦ Fin.append (fun j ↦ (y.val j : M)) xLift
                 (Fin.cast hrightLength i), hright⟩ := by
   have hφrange : IsFiniteLength R (LinearMap.range φ) :=
     hM.of_injective (LinearMap.range φ).subtype_injective
@@ -157,12 +157,12 @@ private theorem right_concat_symbol_ne_zero
     (y : AdmissibleSequence R (LinearMap.range ψ))
     (hx0 : symbol x ≠ 0) (hy0 : symbol y ≠ 0)
     (xLift : Fin (moduleLength R (LinearMap.range φ)) → M)
-    (hxLift : ∀ i, φ (xLift i) = (x.1 i : M))
+    (hxLift : ∀ i, φ (xLift i) = (x.val i : M))
     (hrightLength : moduleLength R M =
       moduleLength R (LinearMap.range ψ) + moduleLength R (LinearMap.range φ))
     (hright : IsAdmissibleSequence
-      (fun i ↦ Fin.append (fun j ↦ (y.1 j : M)) xLift (Fin.cast hrightLength i))) :
-    symbol ⟨fun i ↦ Fin.append (fun j ↦ (y.1 j : M)) xLift
+      (fun i ↦ Fin.append (fun j ↦ (y.val j : M)) xLift (Fin.cast hrightLength i))) :
+    symbol ⟨fun i ↦ Fin.append (fun j ↦ (y.val j : M)) xLift
       (Fin.cast hrightLength i), hright⟩ ≠ 0 := by
   obtain ⟨hlen, hadm, heq⟩ :=
     periodicGamma_tmul_symbol_append φ ψ hψφ hM x y hx0 hy0 xLift hxLift
@@ -194,24 +194,24 @@ theorem eq_periodicDeterminant_of_symbol_eq
     (hy : (IsLocalRing.ResidueField R) ∙ symbol y = ⊤)
     (xLift : Fin (moduleLength R (LinearMap.range φ)) → M)
     (yLift : Fin (moduleLength R (LinearMap.range ψ)) → M)
-    (hxLift : ∀ i, φ (xLift i) = (x.1 i : M))
-    (hyLift : ∀ j, ψ (yLift j) = (y.1 j : M))
+    (hxLift : ∀ i, φ (xLift i) = (x.val i : M))
+    (hyLift : ∀ j, ψ (yLift j) = (y.val j : M))
     (hleftLength : moduleLength R M =
       moduleLength R (LinearMap.range φ) + moduleLength R (LinearMap.range ψ))
     (hrightLength : moduleLength R M =
       moduleLength R (LinearMap.range ψ) + moduleLength R (LinearMap.range φ))
     (hleft : IsAdmissibleSequence (R := R)
-      (fun i ↦ Fin.append (fun j ↦ (x.1 j : M)) yLift (Fin.cast hleftLength i)))
+      (fun i ↦ Fin.append (fun j ↦ (x.val j : M)) yLift (Fin.cast hleftLength i)))
     (hright : IsAdmissibleSequence (R := R)
-      (fun i ↦ Fin.append (fun j ↦ (y.1 j : M)) xLift (Fin.cast hrightLength i)))
+      (fun i ↦ Fin.append (fun j ↦ (y.val j : M)) xLift (Fin.cast hrightLength i)))
     (d : (IsLocalRing.ResidueField R)ˣ)
-    (hd : symbol ⟨fun i ↦ Fin.append (fun j ↦ (x.1 j : M)) yLift
+    (hd : symbol ⟨fun i ↦ Fin.append (fun j ↦ (x.val j : M)) yLift
         (Fin.cast hleftLength i), hleft⟩ =
       (((-1 : IsLocalRing.ResidueField R) ^
         (moduleLength R (LinearMap.range φ) *
           moduleLength R (LinearMap.range ψ))) *
         (d : IsLocalRing.ResidueField R)) •
-        symbol ⟨fun i ↦ Fin.append (fun j ↦ (y.1 j : M)) xLift
+        symbol ⟨fun i ↦ Fin.append (fun j ↦ (y.val j : M)) xLift
           (Fin.cast hrightLength i), hright⟩) :
     d = periodicDeterminant φ ψ hφψ hψφ hM := by
   have hx0 := symbol_ne_zero_of_span_eq_top

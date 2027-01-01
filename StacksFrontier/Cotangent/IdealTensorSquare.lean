@@ -213,7 +213,7 @@ variable {R' : Type v} [CommRing R'] {I} {I' : Ideal R'}
 
 /-- The restriction `I → I'` of a ring map sending `I` into `I'`. -/
 def idealRestrict (f : R →+* R') (h : ∀ a ∈ I, f a ∈ I') : I →+ I' where
-  toFun a := ⟨f a, h a a.2⟩
+  toFun a := ⟨f a, h a a.property⟩
   map_zero' := by ext; simp
   map_add' a b := by ext; simp
 
@@ -444,10 +444,10 @@ private theorem universal_aux (ξ : I ⊗[MvPolynomial V A] I) :
       (rename_inl_sub_rename_inr_mem (A := A) (a : MvPolynomial V A))
     obtain ⟨δb, hδb⟩ := Finsupp.mem_span_range_iff_exists_finsupp.1
       (rename_inl_sub_rename_inr_mem (A := A) (b : MvPolynomial V A))
-    set a₁ : diagonalIdeal I := ⟨_, rename_inl_mem_diagonalIdeal a a.2⟩
-    set a₂ : diagonalIdeal I := ⟨_, rename_inr_mem_diagonalIdeal a a.2⟩
-    set b₁ : diagonalIdeal I := ⟨_, rename_inl_mem_diagonalIdeal b b.2⟩
-    set b₂ : diagonalIdeal I := ⟨_, rename_inr_mem_diagonalIdeal b b.2⟩
+    set a₁ : diagonalIdeal I := ⟨_, rename_inl_mem_diagonalIdeal a a.property⟩
+    set a₂ : diagonalIdeal I := ⟨_, rename_inr_mem_diagonalIdeal a a.property⟩
+    set b₁ : diagonalIdeal I := ⟨_, rename_inl_mem_diagonalIdeal b b.property⟩
+    set b₂ : diagonalIdeal I := ⟨_, rename_inr_mem_diagonalIdeal b b.property⟩
     have hd : ∀ (u v : diagonalIdeal I) (δ : V →₀ MvPolynomial (V ⊕ V) A),
         (δ.sum fun i c => c • diagonalDifference (A := A) i) = (u : MvPolynomial (V ⊕ V) A) - v →
         u - v = δ.sum fun i c => c • diagonalDifferenceElem I i := fun u v δ h => by

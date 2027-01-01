@@ -43,7 +43,8 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
 
 /-- The lower-shriek extension of an algebraic space over `T` to `S`. -/
 noncomputable abbrev relocalizeSpace (Y : AlgebraicSpaces B T hT) : AlgebraicSpaces B S hS :=
-  ⟨(OverShriek.relocalizePresheafFunctor g).obj Y.1, isAlgebraicSpace_relocalize' B hT hS g Y.1 Y.2⟩
+  ⟨(OverShriek.relocalizePresheafFunctor g).obj Y.obj,
+      isAlgebraicSpace_relocalize' B hT hS g Y.obj Y.property⟩
 
 /-- The lower-shriek extension of a morphism of algebraic spaces over `T` to `S`. -/
 noncomputable abbrev relocalizeHom {Y Z : AlgebraicSpaces B T hT} (φ : Y ⟶ Z) :
@@ -71,7 +72,7 @@ variable {Y Z : AlgebraicSpaces B T hT} (φ : Y ⟶ Z) (hφ : yoneda.relativelyR
 
 /-- `Λ` of the base change square of a chart `V` of `Z` along `φ`, read with representable
 corners: a base change of `Λ φ` along the chart of `Λ Z` attached to `V`. -/
-theorem isPullback_relocalize_baseChange (V : SmallEtale B T hT Z.1) :
+theorem isPullback_relocalize_baseChange (V : SmallEtale B T hT Z.obj) :
     IsPullback
       ((OverShriek.relocalizeYonedaIso g).inv.app (hφ.pullback V.obj.hom) ≫
         (OverShriek.relocalizePresheafFunctor g).map (hφ.fst V.obj.hom))
@@ -89,20 +90,20 @@ theorem isPullback_relocalize_baseChange (V : SmallEtale B T hT Z.1) :
 
 /-- The same square, with the charts of `Λ Y` and `Λ Z` read through the equivalences of small
 étale sites. -/
-theorem isPullback_relocalize_baseChange' (V : SmallEtale B T hT Z.1) :
+theorem isPullback_relocalize_baseChange' (V : SmallEtale B T hT Z.obj) :
     IsPullback
-      ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj
+      ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj
         ((smallBaseChange B T hT φ hφ).obj V)).obj.hom
       (yoneda.map ((Over.map g).map (hφ.snd V.obj.hom)))
       (relocalizeHom B hT hS g φ).hom
-      ((SmallEtale.relocalize B hT hS g Z.1 Z.2).functor.obj V).obj.hom :=
+      ((SmallEtale.relocalize B hT hS g Z.obj Z.property).functor.obj V).obj.hom :=
   (isPullback_relocalize_baseChange B hT hS g φ hφ V).of_iso (Iso.refl _) (Iso.refl _)
     (Iso.refl _) (Iso.refl _)
-    ((Category.comp_id _).trans ((relocalizeChart_hom_eq B hT hS g Y.1
+    ((Category.comp_id _).trans ((relocalizeChart_hom_eq B hT hS g Y.obj
       ((smallBaseChange B T hT φ hφ).obj V).obj).symm.trans (Category.id_comp _).symm))
     (by cat_disch) (by cat_disch)
     ((Category.comp_id _).trans
-      ((relocalizeChart_hom_eq B hT hS g Z.1 V.obj).symm.trans (Category.id_comp _).symm))
+      ((relocalizeChart_hom_eq B hT hS g Z.obj V.obj).symm.trans (Category.id_comp _).symm))
 
 /-- The representability of `Λ φ`. -/
 abbrev relocalizeRep := relativelyRepresentable_relocalizeHom B hT hS g φ hφ
@@ -110,9 +111,9 @@ abbrev relocalizeRep := relativelyRepresentable_relocalizeHom B hT hS g φ hφ
 /-- The comparison of the two base changes of a chart `V` of `Z`, on objects of the big fppf
 site of `S`: the base change of the chart of `Λ Z` along `Λ φ` is the relocalization of the base
 change of `V` along `φ`. -/
-noncomputable def relocalizeBaseChangeOverIso (V : SmallEtale B T hT Z.1) :
+noncomputable def relocalizeBaseChangeOverIso (V : SmallEtale B T hT Z.obj) :
     (relocalizeRep B hT hS g φ hφ).pullback
-        ((SmallEtale.relocalize B hT hS g Z.1 Z.2).functor.obj V).obj.hom ≅
+        ((SmallEtale.relocalize B hT hS g Z.obj Z.property).functor.obj V).obj.hom ≅
       (Over.map g).obj (hφ.pullback V.obj.hom) :=
   Yoneda.fullyFaithful.preimageIso
     (((relocalizeRep B hT hS g φ hφ).isPullback _).isoIsPullback _ _
@@ -120,34 +121,34 @@ noncomputable def relocalizeBaseChangeOverIso (V : SmallEtale B T hT Z.1) :
 
 /-- The comparison `relocalizeBaseChangeOverIso` followed by the chart of `Λ Y` is the first
 projection of the base change of the chart of `Λ Z` along `Λ φ`. -/
-theorem relocalizeBaseChangeOverIso_hom_fst (V : SmallEtale B T hT Z.1) :
+theorem relocalizeBaseChangeOverIso_hom_fst (V : SmallEtale B T hT Z.obj) :
     yoneda.map (relocalizeBaseChangeOverIso B hT hS g φ hφ V).hom ≫
-        ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj
+        ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj
           ((smallBaseChange B T hT φ hφ).obj V)).obj.hom =
       (relocalizeRep B hT hS g φ hφ).fst
-        ((SmallEtale.relocalize B hT hS g Z.1 Z.2).functor.obj V).obj.hom := by
-  show yoneda.map ((Yoneda.fullyFaithful (C := BigFppfOver B S hS)).preimage _) ≫ _ = _
+        ((SmallEtale.relocalize B hT hS g Z.obj Z.property).functor.obj V).obj.hom := by
+  change yoneda.map ((Yoneda.fullyFaithful (C := BigFppfOver B S hS)).preimage _) ≫ _ = _
   rw [(Yoneda.fullyFaithful (C := BigFppfOver B S hS)).map_preimage]
   exact ((relocalizeRep B hT hS g φ hφ).isPullback _).isoIsPullback_hom_fst _ _
     (isPullback_relocalize_baseChange' B hT hS g φ hφ V)
 
 /-- The comparison `relocalizeBaseChangeOverIso` followed by the relocalized second projection of
 the base change of `V` along `φ` is the second projection of the base change along `Λ φ`. -/
-theorem relocalizeBaseChangeOverIso_hom_snd (V : SmallEtale B T hT Z.1) :
+theorem relocalizeBaseChangeOverIso_hom_snd (V : SmallEtale B T hT Z.obj) :
     (relocalizeBaseChangeOverIso B hT hS g φ hφ V).hom ≫ (Over.map g).map (hφ.snd V.obj.hom) =
       (relocalizeRep B hT hS g φ hφ).snd
-        ((SmallEtale.relocalize B hT hS g Z.1 Z.2).functor.obj V).obj.hom := by
+        ((SmallEtale.relocalize B hT hS g Z.obj Z.property).functor.obj V).obj.hom := by
   refine (Yoneda.fullyFaithful (C := BigFppfOver B S hS)).map_injective ?_
-  show yoneda.map ((Yoneda.fullyFaithful (C := BigFppfOver B S hS)).preimage _ ≫ _) = _
+  change yoneda.map ((Yoneda.fullyFaithful (C := BigFppfOver B S hS)).preimage _ ≫ _) = _
   rw [Functor.map_comp, (Yoneda.fullyFaithful (C := BigFppfOver B S hS)).map_preimage]
   exact ((relocalizeRep B hT hS g φ hφ).isPullback _).isoIsPullback_hom_snd _ _
     (isPullback_relocalize_baseChange' B hT hS g φ hφ V)
 
 /-- **Base change of charts commutes with relocalization**, on objects. -/
-noncomputable def relocalizeBaseChangeObjIso (V : SmallEtale B T hT Z.1) :
+noncomputable def relocalizeBaseChangeObjIso (V : SmallEtale B T hT Z.obj) :
     (smallBaseChange B S hS (relocalizeHom B hT hS g φ) (relocalizeRep B hT hS g φ hφ)).obj
-        ((SmallEtale.relocalize B hT hS g Z.1 Z.2).functor.obj V) ≅
-      (SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj
+        ((SmallEtale.relocalize B hT hS g Z.obj Z.property).functor.obj V) ≅
+      (SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj
         ((smallBaseChange B T hT φ hφ).obj V) :=
   ObjectProperty.isoMk _ (CostructuredArrow.isoMk (relocalizeBaseChangeOverIso B hT hS g φ hφ V)
     (relocalizeBaseChangeOverIso_hom_fst B hT hS g φ hφ V))
@@ -156,16 +157,16 @@ noncomputable def relocalizeBaseChangeObjIso (V : SmallEtale B T hT Z.1) :
 étale site of `Z` to that of `Λ Y` — relocalize, then base change along `Λ φ`; base change along
 `φ`, then relocalize — are isomorphic. -/
 noncomputable def relocalizeBaseChangeIso :
-    (SmallEtale.relocalize B hT hS g Z.1 Z.2).functor ⋙
+    (SmallEtale.relocalize B hT hS g Z.obj Z.property).functor ⋙
         smallBaseChange B S hS (relocalizeHom B hT hS g φ) (relocalizeRep B hT hS g φ hφ) ≅
-      smallBaseChange B T hT φ hφ ⋙ (SmallEtale.relocalize B hT hS g Y.1 Y.2).functor :=
+      smallBaseChange B T hT φ hφ ⋙ (SmallEtale.relocalize B hT hS g Y.obj Y.property).functor :=
   NatIso.ofComponents (relocalizeBaseChangeObjIso B hT hS g φ hφ) (by
     intro V V' k
     refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)
-    let k₁ := ((SmallEtale.relocalize B hT hS g Z.1 Z.2).functor ⋙
+    let k₁ := ((SmallEtale.relocalize B hT hS g Z.obj Z.property).functor ⋙
       smallBaseChange B S hS (relocalizeHom B hT hS g φ) (relocalizeRep B hT hS g φ hφ)).map k
     let k₂ := (smallBaseChange B T hT φ hφ ⋙
-      (SmallEtale.relocalize B hT hS g Y.1 Y.2).functor).map k
+      (SmallEtale.relocalize B hT hS g Y.obj Y.property).functor).map k
     have e1 := relocalizeBaseChangeOverIso_hom_fst B hT hS g φ hφ V'
     have e2 := relocalizeBaseChangeOverIso_hom_fst B hT hS g φ hφ V
     have e3 := relocalizeBaseChangeOverIso_hom_snd B hT hS g φ hφ V'
@@ -173,7 +174,8 @@ noncomputable def relocalizeBaseChangeIso :
     have w1 := CostructuredArrow.w k₁.hom
     have w2 := CostructuredArrow.w k₂.hom
     have m1 := smallBaseChange_map_snd B S hS (relocalizeHom B hT hS g φ)
-      (relocalizeRep B hT hS g φ hφ) ((SmallEtale.relocalize B hT hS g Z.1 Z.2).functor.map k)
+      (relocalizeRep B hT hS g φ hφ)
+      ((SmallEtale.relocalize B hT hS g Z.obj Z.property).functor.map k)
     have m0 := smallBaseChange_map_snd B T hT φ hφ k
     have hsnd : (k₁.hom.left ≫ (relocalizeBaseChangeOverIso B hT hS g φ hφ V').hom) ≫
           (Over.map g).map (hφ.snd V'.obj.hom) =
@@ -194,9 +196,9 @@ noncomputable def relocalizeBaseChangeIso :
         (Functor.map_comp _ _ _)))
 
 /-- The comparison of charts is inverse to the base change of `V` on underlying morphisms. -/
-theorem relocalizeBaseChangeOverIso_inv_snd (V : SmallEtale B T hT Z.1) :
+theorem relocalizeBaseChangeOverIso_inv_snd (V : SmallEtale B T hT Z.obj) :
     (relocalizeBaseChangeOverIso B hT hS g φ hφ V).inv ≫ (relocalizeRep B hT hS g φ hφ).snd
-        ((SmallEtale.relocalize B hT hS g Z.1 Z.2).functor.obj V).obj.hom =
+        ((SmallEtale.relocalize B hT hS g Z.obj Z.property).functor.obj V).obj.hom =
       (Over.map g).map (hφ.snd V.obj.hom) :=
   (congrArg (_ ≫ ·) (relocalizeBaseChangeOverIso_hom_snd B hT hS g φ hφ V).symm).trans
     (Iso.inv_hom_id_assoc _ _)
@@ -206,19 +208,20 @@ along `Λ φ` followed by the equivalence for `Z` is the equivalence for `Y` fol
 image along `φ`. -/
 noncomputable def relocalizePushforwardIso :
     smallBaseChangeModulePushforward B S hS (relocalizeHom B hT hS g φ)
-        (relocalizeRep B hT hS g φ hφ) ⋙ (relocalizeModulesEquivalence B hT hS g Z.1 Z.2).inverse ≅
-      (relocalizeModulesEquivalence B hT hS g Y.1 Y.2).inverse ⋙
+        (relocalizeRep B hT hS g φ hφ) ⋙ (relocalizeModulesEquivalence B hT hS g Z.obj
+            Z.property).inverse ≅
+      (relocalizeModulesEquivalence B hT hS g Y.obj Y.property).inverse ⋙
         smallBaseChangeModulePushforward B T hT φ hφ :=
   haveI := isContinuous_smallBaseChange B S hS (relocalizeHom B hT hS g φ)
     (relocalizeRep B hT hS g φ hφ)
   haveI := isContinuous_smallBaseChange B T hT φ hφ
   haveI : (smallBaseChange B T hT φ hφ ⋙
-      (SmallEtale.relocalize B hT hS g Y.1 Y.2).functor).IsContinuous
-      (SmallEtale.topology B T hT Z.1) (SmallEtale.topology B S hS _) :=
-    Functor.isContinuous_comp _ _ _ (SmallEtale.topology B T hT Y.1) _
-  haveI : ((SmallEtale.relocalize B hT hS g Z.1 Z.2).functor ⋙ smallBaseChange B S hS
+      (SmallEtale.relocalize B hT hS g Y.obj Y.property).functor).IsContinuous
+      (SmallEtale.topology B T hT Z.obj) (SmallEtale.topology B S hS _) :=
+    Functor.isContinuous_comp _ _ _ (SmallEtale.topology B T hT Y.obj) _
+  haveI : ((SmallEtale.relocalize B hT hS g Z.obj Z.property).functor ⋙ smallBaseChange B S hS
       (relocalizeHom B hT hS g φ) (relocalizeRep B hT hS g φ hφ)).IsContinuous
-      (SmallEtale.topology B T hT Z.1) (SmallEtale.topology B S hS _) :=
+      (SmallEtale.topology B T hT Z.obj) (SmallEtale.topology B S hS _) :=
     Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS _) _
   SheafOfModules.pushforwardComp _ _ ≪≫
     SheafOfModules.pushforwardCongr₂ _ (relocalizeBaseChangeIso B hT hS g φ hφ).symm (by
@@ -235,14 +238,14 @@ noncomputable def relocalizePushforwardIso :
 of algebraic spaces over `T`, the inverse image along `φ` followed by the equivalence
 `Mod(𝒪_Y) ≌ Mod(𝒪_{Λ Y})` is the equivalence for `Z` followed by the inverse image along `Λ φ`. -/
 noncomputable def relocalizeModulePullbackIso :
-    modulePullback B T hT φ ⋙ (relocalizeModulesEquivalence B hT hS g Y.1 Y.2).functor ≅
-      (relocalizeModulesEquivalence B hT hS g Z.1 Z.2).functor ⋙
+    modulePullback B T hT φ ⋙ (relocalizeModulesEquivalence B hT hS g Y.obj Y.property).functor ≅
+      (relocalizeModulesEquivalence B hT hS g Z.obj Z.property).functor ⋙
         modulePullback B S hS (relocalizeHom B hT hS g φ) :=
   Adjunction.leftAdjointUniq
     ((((modulePullbackAdjunction B T hT φ).ofNatIsoRight
         (modulePushforwardChartIso B T hT φ hφ)).comp
-      (relocalizeModulesEquivalence B hT hS g Y.1 Y.2).toAdjunction))
-    (((relocalizeModulesEquivalence B hT hS g Z.1 Z.2).toAdjunction.comp
+      (relocalizeModulesEquivalence B hT hS g Y.obj Y.property).toAdjunction))
+    (((relocalizeModulesEquivalence B hT hS g Z.obj Z.property).toAdjunction.comp
       ((modulePullbackAdjunction B S hS (relocalizeHom B hT hS g φ)).ofNatIsoRight
         (modulePushforwardChartIso B S hS (relocalizeHom B hT hS g φ)
           (relocalizeRep B hT hS g φ hφ)))).ofNatIsoRight

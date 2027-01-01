@@ -113,7 +113,7 @@ private theorem directSumRingEquiv_of (e : ∀ i, D i ≃+ E i)
       e (i + j) (GradedMonoid.GMul.mul a b) = GradedMonoid.GMul.mul (e i a) (e j b))
     (i : ι) (a : D i) :
     directSumRingEquiv e hmul (DirectSum.of D i a) = DirectSum.of E i (e i a) := by
-  show DirectSum.map (fun k => (e k).toAddMonoidHom) (DirectSum.of D i a) = _
+  change DirectSum.map (fun k => (e k).toAddMonoidHom) (DirectSum.of D i a) = _
   simp
 
 end DirectSumBridge
@@ -133,7 +133,7 @@ private theorem irrelevant_le_map_of_comp_eq_id (f : 𝒟 →+*ᵍ ℰ) (g : ℰ
     HomogeneousIdeal.irrelevant ℰ ≤ (HomogeneousIdeal.irrelevant 𝒟).map f := by
   refine (HomogeneousIdeal.irrelevant_le _).2 fun n hn x hx => ?_
   have hxy : f (g x) = x := by
-    show (f.comp g) x = x
+    change (f.comp g) x = x
     rw [hfg]; rfl
   rw [← hxy]
   exact Ideal.mem_map_of_mem f
@@ -151,7 +151,7 @@ variable {A : Type u} [CommRing A]
 private theorem openProjIdeal_top : openProjIdeal (⊤ : (Spec (.of A)).Opens) = ⊤ := by
   ext a
   rw [openProjIdeal, PrimeSpectrum.mem_vanishingIdeal]
-  show (∀ x ∈ (Set.univ : Set (PrimeSpectrum A))ᶜ, a ∈ x.asIdeal) ↔ a ∈ (⊤ : Ideal A)
+  change (∀ x ∈ (Set.univ : Set (PrimeSpectrum A))ᶜ, a ∈ x.asIdeal) ↔ a ∈ (⊤ : Ideal A)
   simp
 
 /-- A function, as a homogeneous element of degree `n` of the graded ring of tag 0G5W attached
@@ -170,14 +170,14 @@ of the coefficient ring. -/
 private noncomputable def topProjMonomialEquiv (n : ℕ) :
     A ≃+ openProjGrading (A := A) ⊤ n where
   toFun := topProjMonomial n
-  invFun q := q.1.1.coeff (Finsupp.single 0 n)
+  invFun q := q.val.val.coeff (Finsupp.single 0 n)
   left_inv a := by simp [topProjMonomial]
   right_inv q := by
     refine Subtype.ext (Subtype.ext ?_)
     change MvPolynomial.monomial (Finsupp.single 0 n)
-      (q.1.1.coeff (Finsupp.single 0 n)) = q.1.1
-    exact (openProj_homogeneous_shape q.1.1 n
-      ((MvPolynomial.mem_homogeneousSubmodule n _).1 q.2)).symm
+      (q.val.val.coeff (Finsupp.single 0 n)) = q.val.val
+    exact (openProj_homogeneous_shape q.val.val n
+      ((MvPolynomial.mem_homogeneousSubmodule n _).1 q.property)).symm
   map_add' a b := by
     refine Subtype.ext (Subtype.ext ?_)
     ext d
@@ -188,7 +188,7 @@ private theorem topProjMonomial_mul (n m : ℕ) (a b : A) :
     @GradedMonoid.GMul.mul ℕ (fun k => ↥(openProjGrading (A := A) ⊤ k)) inferInstance _ n m
       (topProjMonomial n a) (topProjMonomial m b) = topProjMonomial (n + m) (a * b) := by
   refine Subtype.ext (Subtype.ext ?_)
-  show MvPolynomial.monomial (Finsupp.single 0 n) a *
+  change MvPolynomial.monomial (Finsupp.single 0 n) a *
       MvPolynomial.monomial (Finsupp.single 0 m) b =
     MvPolynomial.monomial (Finsupp.single 0 (n + m)) (a * b)
   rw [MvPolynomial.monomial_mul_monomial, Finsupp.single_add]
@@ -209,8 +209,8 @@ include hI
 
 /-- Where the ideal is the unit ideal, each of its powers is a copy of the coefficient ring. -/
 private noncomputable def reesPowEquivOfTop (n : ℕ) :
-    ↥(I.ideal V ^ n) ≃+ ↑Γ(X, V.1) where
-  toFun x := x.1
+    ↥(I.ideal V ^ n) ≃+ ↑Γ(X, V.val) where
+  toFun x := x.val
   invFun x := ⟨x, by rw [hI, Ideal.top_pow]; trivial⟩
   left_inv _ := Subtype.ext rfl
   right_inv _ := rfl
@@ -220,29 +220,29 @@ private noncomputable def reesPowEquivOfTop (n : ℕ) :
 over `V` are the degree-`n` piece of the graded ring of tag 0G5W for the whole spectrum of
 `Γ(X, V)`. -/
 private noncomputable def reesPieceEquivOfTop (n : ℕ) :
-    (reesSituation I).sectionPieces V.1 n ≃+
-      openProjGrading (A := ↑Γ(X, V.1)) ⊤ n :=
+    (reesSituation I).sectionPieces V.val n ≃+
+      openProjGrading (A := ↑Γ(X, V.val)) ⊤ n :=
   (((reesAlgebraData I).pieceEquiv (n : ℤ) (Int.natCast_nonneg n) V).trans
     ((reesPowEquivOfTop I V hI n).trans (topProjMonomialEquiv n)))
 
 private theorem reesPieceEquivOfTop_apply (n : ℕ)
-    (a : (reesSituation I).sectionPieces V.1 n) :
+    (a : (reesSituation I).sectionPieces V.val n) :
     reesPieceEquivOfTop I V hI n a =
       topProjMonomial n (reesPowEquivOfTop I V hI n
         ((reesAlgebraData I).pieceEquiv (n : ℤ) (Int.natCast_nonneg n) V a)) := rfl
 
 private theorem reesPieceEquivOfTop_mul (n m : ℕ)
-    (a : (reesSituation I).sectionPieces V.1 n)
-    (b : (reesSituation I).sectionPieces V.1 m) :
+    (a : (reesSituation I).sectionPieces V.val n)
+    (b : (reesSituation I).sectionPieces V.val m) :
     reesPieceEquivOfTop I V hI (n + m) (GradedMonoid.GMul.mul a b) =
       @GradedMonoid.GMul.mul ℕ
-        (fun k => ↥(openProjGrading (A := ↑Γ(X, V.1)) ⊤ k)) inferInstance _ n m
+        (fun k => ↥(openProjGrading (A := ↑Γ(X, V.val)) ⊤ k)) inferInstance _ n m
         (reesPieceEquivOfTop I V hI n a) (reesPieceEquivOfTop I V hI m b) := by
   have hmul := (reesAlgebraData I).pieceEquiv_mul (n : ℤ) (m : ℤ)
     (Int.natCast_nonneg n) (Int.natCast_nonneg m) V a b
-  have hs : (GradedMonoid.GMul.mul a b : (reesSituation I).sectionPieces V.1 (n + m)) =
-      ((reesSituation I).algebra.mul (n : ℤ) (m : ℤ)).app (op V.1) a b :=
-    eq_of_heq ((Situation.sectionRingStructure (reesSituation I)).mul_homogeneous V.1 n m a b)
+  have hs : (GradedMonoid.GMul.mul a b : (reesSituation I).sectionPieces V.val (n + m)) =
+      ((reesSituation I).algebra.mul (n : ℤ) (m : ℤ)).app (op V.val) a b :=
+    eq_of_heq ((Situation.sectionRingStructure (reesSituation I)).mul_homogeneous V.val n m a b)
   rw [hs, reesPieceEquivOfTop_apply, reesPieceEquivOfTop_apply, reesPieceEquivOfTop_apply,
     topProjMonomial_mul]
   exact congrArg (topProjMonomial (n + m)) hmul
@@ -251,46 +251,43 @@ private theorem reesPieceEquivOfTop_mul (n m : ℕ)
 /-- Where the centre is trivial on `V`, the graded ring of homogeneous sections of the Rees
 algebra over `V` is the graded ring of tag 0G5W for the whole spectrum of `Γ(X, V)`. -/
 private noncomputable def reesDirectSumEquivOfTop :
-    (reesSituation I).sectionRing V.1 ≃+*
-      (⨁ n : ℕ, ↥(openProjGrading (A := ↑Γ(X, V.1)) ⊤ n)) :=
+    (reesSituation I).sectionRing V.val ≃+*
+      (⨁ n : ℕ, ↥(openProjGrading (A := ↑Γ(X, V.val)) ⊤ n)) :=
   directSumRingEquiv (ι := ℕ)
-    (D := fun n => (reesSituation I).sectionPieces V.1 n)
-    (E := fun n => ↥(openProjGrading (A := ↑Γ(X, V.1)) ⊤ n))
+    (D := fun n => (reesSituation I).sectionPieces V.val n)
+    (E := fun n => ↥(openProjGrading (A := ↑Γ(X, V.val)) ⊤ n))
     (reesPieceEquivOfTop I V hI) (fun a b => reesPieceEquivOfTop_mul I V hI _ _ a b)
 
 /-- The same identification, read inside the ambient graded ring rather than its direct sum. -/
 private noncomputable def reesTotalEquivOfTop :
-    (reesSituation I).sectionRing V.1 ≃+* ↥(openProjAlgebra (A := ↑Γ(X, V.1)) ⊤) :=
+    (reesSituation I).sectionRing V.val ≃+* ↥(openProjAlgebra (A := ↑Γ(X, V.val)) ⊤) :=
   (reesDirectSumEquivOfTop I V hI).trans
-    (DirectSum.decomposeRingEquiv (openProjGrading (A := ↑Γ(X, V.1)) ⊤)).symm
+    (DirectSum.decomposeRingEquiv (openProjGrading (A := ↑Γ(X, V.val)) ⊤)).symm
 
 private theorem reesDirectSumEquivOfTop_of (n : ℕ)
-    (a : (reesSituation I).sectionPieces V.1 n) :
+    (a : (reesSituation I).sectionPieces V.val n) :
     reesDirectSumEquivOfTop I V hI
-        (DirectSum.of ((reesSituation I).sectionPieces V.1) n a) =
-      DirectSum.of (fun k => ↥(openProjGrading (A := ↑Γ(X, V.1)) ⊤ k)) n
+        (DirectSum.of ((reesSituation I).sectionPieces V.val) n a) =
+      DirectSum.of (fun k => ↥(openProjGrading (A := ↑Γ(X, V.val)) ⊤ k)) n
         (reesPieceEquivOfTop I V hI n a) :=
   directSumRingEquiv_of _ _ n a
 
-private theorem reesTotalEquivOfTop_apply (x : (reesSituation I).sectionRing V.1) :
+private theorem reesTotalEquivOfTop_apply (x : (reesSituation I).sectionRing V.val) :
     reesTotalEquivOfTop I V hI x =
-      (DirectSum.decomposeRingEquiv (openProjGrading (A := ↑Γ(X, V.1)) ⊤)).symm
+      (DirectSum.decomposeRingEquiv (openProjGrading (A := ↑Γ(X, V.val)) ⊤)).symm
         (reesDirectSumEquivOfTop I V hI x) := rfl
 
-private theorem reesTotalEquivOfTop_of (n : ℕ) (a : (reesSituation I).sectionPieces V.1 n) :
-    reesTotalEquivOfTop I V hI (DirectSum.of ((reesSituation I).sectionPieces V.1) n a) =
-      ((reesPieceEquivOfTop I V hI n a : ↥(openProjGrading (A := ↑Γ(X, V.1)) ⊤ n)) :
-        ↥(openProjAlgebra (A := ↑Γ(X, V.1)) ⊤)) := by
+private theorem reesTotalEquivOfTop_of (n : ℕ) (a : (reesSituation I).sectionPieces V.val n) :
+    reesTotalEquivOfTop I V hI (DirectSum.of ((reesSituation I).sectionPieces V.val) n a) =
+      ((reesPieceEquivOfTop I V hI n a : ↥(openProjGrading (A := ↑Γ(X, V.val)) ⊤ n)) :
+        ↥(openProjAlgebra (A := ↑Γ(X, V.val)) ⊤)) := by
   rw [reesTotalEquivOfTop_apply, reesDirectSumEquivOfTop_of]
-  refine (DirectSum.decomposeRingEquiv
-    (openProjGrading (A := ↑Γ(X, V.1)) ⊤)).injective ?_
-  rw [RingEquiv.apply_symm_apply]
-  exact (DirectSum.decompose_of_mem _ (reesPieceEquivOfTop I V hI n a).property).symm
+  exact DirectSum.decompose_symm_of (ℳ := openProjGrading (A := ↑Γ(X, V.val)) ⊤) _
 
 private theorem reesTotalEquivOfTop_symm_of (n : ℕ)
-    (z : ↥(openProjGrading (A := ↑Γ(X, V.1)) ⊤ n)) :
-    (reesTotalEquivOfTop I V hI).symm (z : ↥(openProjAlgebra (A := ↑Γ(X, V.1)) ⊤)) =
-      DirectSum.of ((reesSituation I).sectionPieces V.1) n
+    (z : ↥(openProjGrading (A := ↑Γ(X, V.val)) ⊤ n)) :
+    (reesTotalEquivOfTop I V hI).symm (z : ↥(openProjAlgebra (A := ↑Γ(X, V.val)) ⊤)) =
+      DirectSum.of ((reesSituation I).sectionPieces V.val) n
         ((reesPieceEquivOfTop I V hI n).symm z) := by
   refine (reesTotalEquivOfTop I V hI).injective ?_
   rw [RingEquiv.apply_symm_apply, reesTotalEquivOfTop_of,
@@ -298,12 +295,12 @@ private theorem reesTotalEquivOfTop_symm_of (n : ℕ)
 
 /-- The identification of the two graded rings, as a graded ring homomorphism. -/
 private noncomputable def reesToTopProjGraded :
-    (reesSituation I).sectionRingGrading V.1 →+*ᵍ openProjGrading (A := ↑Γ(X, V.1)) ⊤ where
+    (reesSituation I).sectionRingGrading V.val →+*ᵍ openProjGrading (A := ↑Γ(X, V.val)) ⊤ where
   toRingHom := (reesTotalEquivOfTop I V hI).toRingHom
   map_mem := by
     rintro n x ⟨a, rfl⟩
     change reesTotalEquivOfTop I V hI
-      (DirectSum.of ((reesSituation I).sectionPieces V.1) n a) ∈ _
+      (DirectSum.of ((reesSituation I).sectionPieces V.val) n a) ∈ _
     rw [reesTotalEquivOfTop_of]
     exact (reesPieceEquivOfTop I V hI n a).property
 

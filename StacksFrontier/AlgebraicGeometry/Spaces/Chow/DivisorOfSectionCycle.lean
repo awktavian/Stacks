@@ -158,16 +158,16 @@ variable (D : BaseSpaceDimensionSituation.{u})
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (sX : X ⟶ D.space) (hX : D.IsGood sX)
     (L : Modules.{u, u} D.site D.base D.base_mem X hX.1) (s : L.sections) (k : ℤ)
-    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
+    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
 
 /-- **Stacks 0EE9, at a chosen geometric point.** The coefficient family of the cycle
 `[Z(s)]_k` of the zero scheme of a global section `s` of a sheaf of modules `ℒ` on `X`: the
 coefficient of an integral closed subspace of δ-dimension `k` is its multiplicity in `Z(s)`,
 and the coefficient elsewhere is zero. -/
 def zeroSchemeCycleCoeff : IntegralClosedSubspace D.site D.base D.base_mem X → ℤ :=
-  cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).1
-    (vanishingLocus D sX hX L s).2 k γ
+  cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).val
+    (vanishingLocus D sX hX L s).property k γ
 
 /-- An integral closed subspace of δ-dimension other than `k` has coefficient zero in
 `[Z(s)]_k`. -/
@@ -220,7 +220,7 @@ theorem zeroSchemeCycle_coe
     (hfin : LocallyFinite fun Z : IntegralClosedSubspace D.site D.base D.base_mem X =>
       if zeroSchemeCycleCoeff D sX hX L s k γ Z = 0 then ∅
       else subspacePointSet D.site D.base D.base_mem X Z.subspace) :
-    (zeroSchemeCycle D sX hX L s k γ hfin).1 = zeroSchemeCycleCoeff D sX hX L s k γ :=
+    (zeroSchemeCycle D sX hX L s k γ hfin).val = zeroSchemeCycleCoeff D sX hX L s k γ :=
   rfl
 
 end ZeroSchemeCycle
@@ -244,8 +244,8 @@ variable [∀ W : PrimeDivisor D.site D.base D.base_mem X,
 variable (L : Modules.{u, u} D.site D.base D.base_mem X hX.1) (s : L.sections)
     (σ : MeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L)
     (ratio : LocalRatioFamily.{u, u} D.site D.base D.base_mem hX.1 hdec L)
-    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
+    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
     (hDv : LocallyFinite fun W : PrimeDivisor D.site D.base D.base_mem X =>
       if divisorCoefficients.{u, u} D.site D.base D.base_mem hX.1 hdec L σ ratio W = 0 then ∅
       else W.support D.site D.base D.base_mem X)
@@ -289,7 +289,7 @@ theorem divisorCycleOfSection_eq_zeroSchemeCycle_iff (_hL : IsInvertibleSheaf D 
           zeroSchemeCycleCoeff D sX hX L s (n - 1) γ
             (W.toIntegralClosedSubspace D.site D.base D.base_mem) := by
   refine ⟨fun heq W => ?_, fun hW => Subtype.ext (funext fun Z => ?_)⟩
-  · have h := congrArg (fun c : CycleGroup D sX (n - 1) => c.1
+  · have h := congrArg (fun c : CycleGroup D sX (n - 1) => c.val
       (W.toIntegralClosedSubspace D.site D.base D.base_mem)) heq
     rwa [divisorCycleOfSection_coe, zeroSchemeCycle_coe,
       divisorCycleCoefficients_toIntegralClosedSubspace D sX hX hdec L σ ratio W] at h

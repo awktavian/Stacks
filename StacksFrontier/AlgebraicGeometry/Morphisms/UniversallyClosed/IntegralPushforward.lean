@@ -87,18 +87,18 @@ relative spectrum of `f_* 𝒪_X` at `U` is integral over `U`: it is the spectru
 ring map `Γ(S, U) ⟶ Γ(X, f⁻¹U)`, followed by the identification of `Spec Γ(S, U)` with `U`. -/
 theorem isIntegralHom_specSectionsToOpen (U : S.affineOpens) :
     IsIntegralHom (specSectionsToOpen (pushforwardSituation f) U) :=
-  have h : ((pushforwardSituation f).algebra.hom.hom.app (op U.1)).hom.IsIntegral :=
-    Stacks.AlgebraicGeometry.isIntegral_app_of_universallyClosed f U.2
-  have h₁ : IsIntegralHom (Spec.map ((pushforwardSituation f).algebra.hom.hom.app (op U.1))) :=
+  have h : ((pushforwardSituation f).algebra.hom.hom.app (op U.val)).hom.IsIntegral :=
+    Stacks.AlgebraicGeometry.isIntegral_app_of_universallyClosed f U.property
+  have h₁ : IsIntegralHom (Spec.map ((pushforwardSituation f).algebra.hom.hom.app (op U.val))) :=
     IsIntegralHom.SpecMap_iff.mpr h
-  have h₂ : IsIntegralHom U.2.isoSpec.inv := inferInstance
+  have h₂ : IsIntegralHom U.property.isoSpec.inv := inferInstance
   MorphismProperty.comp_mem @IsIntegralHom _ _ h₁ h₂
 
 /-- The chart of the relative spectrum at an affine open `U` of the base, followed by the
 restriction of the structure morphism over `U`, is the structure map of the algebra at `U`
 followed by the identification of `Spec Γ(S, U)` with `U`. -/
 theorem chartIsoPreimage_hom_comp_morphismRestrict (U : S.affineOpens) :
-    ((pushforwardSpectrum f).chartIsoPreimage U).hom ≫ (pushforwardSpectrum f).toBase ∣_ U.1 =
+    ((pushforwardSpectrum f).chartIsoPreimage U).hom ≫ (pushforwardSpectrum f).toBase ∣_ U.val =
       specSectionsToOpen (pushforwardSituation f) U :=
   (pushforwardSpectrum f).chartIsoPreimage_hom_comp_morphismRestrict U
 
@@ -115,7 +115,7 @@ theorem isIntegralHom_toBase_pushforwardSpectrum :
   rw [IsIntegralHom.iff_universallyClosed_and_isAffineHom]
   refine ⟨?_, inferInstance⟩
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @UniversallyClosed)
-    (fun U : S.affineOpens ↦ U.1) (iSup_affineOpens_eq_top S)]
+    (fun U : S.affineOpens ↦ U.val) (iSup_affineOpens_eq_top S)]
   intro U
   rw [← (Iso.inv_comp_eq _).mpr (chartIsoPreimage_hom_comp_morphismRestrict f U).symm]
   have := isIntegralHom_specSectionsToOpen f U
@@ -170,37 +170,38 @@ which are an isomorphism because `Γ(X, f⁻¹U)` is integral over `Γ(S, U)`, i
 of the canonical morphism `X ⟶ Spec_S(f_* 𝒪_X)`, which are an isomorphism by the universal
 property. -/
 instance isIso_toPushforwardSpectrum_app (U : S.affineOpens) :
-    IsIso ((toPushforwardSpectrum f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)) := by
+    IsIso ((toPushforwardSpectrum f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)) := by
   have hnorm : IsIso (f.toNormalization.app
-      (toPushforwardSpectrum f ⁻¹ᵁ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1))) := by
+      (toPushforwardSpectrum f ⁻¹ᵁ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val))) := by
     rw [toPushforwardSpectrum_preimage]
-    exact Stacks.SteinFactorization.isIso_app_toNormalization f U.2
+    exact Stacks.SteinFactorization.isIso_app_toNormalization f U.property
   have e := Scheme.Hom.congr_app (toNormalization_toPushforwardSpectrum f)
-    ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)
-  have hcomp : IsIso ((toPushforwardSpectrum f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1) ≫
+    ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)
+  have hcomp : IsIso ((toPushforwardSpectrum f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val) ≫
       f.toNormalization.app
-        (toPushforwardSpectrum f ⁻¹ᵁ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1))) := by
-    have hcan : IsIso ((canonicalMorphism f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)) :=
+        (toPushforwardSpectrum f ⁻¹ᵁ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val))) := by
+    have hcan : IsIso ((canonicalMorphism f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)) :=
       isIso_canonicalMorphism_app f U
     have hmap : ∀ {V W : X.Opens} (hVW : V = W), IsIso (X.presheaf.map (eqToHom hVW).op) :=
       fun _ ↦ inferInstance
-    rw [show (toPushforwardSpectrum f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1) ≫
+    rw [show (toPushforwardSpectrum f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val) ≫
         f.toNormalization.app
-          (toPushforwardSpectrum f ⁻¹ᵁ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)) = _ from e]
+          (toPushforwardSpectrum f ⁻¹ᵁ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)) = _ from e]
     exact @IsIso.comp_isIso _ _ _ _ _ _ _ hcan (hmap _)
   exact IsIso.of_isIso_comp_right _ (f.toNormalization.app _)
 
 /-- The comparison morphism from the normalization of `S` in `X` to `Spec_S(f_* 𝒪_X)` is an
 isomorphism. -/
 instance isIso_toPushforwardSpectrum : IsIso (toPushforwardSpectrum f) := by
-  have hcov : ⨆ U : S.affineOpens, (pushforwardSpectrum f).toBase ⁻¹ᵁ U.1 = ⊤ :=
+  have hcov : ⨆ U : S.affineOpens, (pushforwardSpectrum f).toBase ⁻¹ᵁ U.val = ⊤ :=
     (pushforwardSpectrum f).toBase.iSup_preimage_eq_top (iSup_affineOpens_eq_top S)
   have h : MorphismProperty.isomorphisms Scheme.{u} (toPushforwardSpectrum f) := by
     rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top
       (P := MorphismProperty.isomorphisms Scheme.{u}) _ hcov]
     intro U
     exact (isIso_morphismRestrict_iff_isIso_app (toPushforwardSpectrum f)
-      (U.2.preimage (pushforwardSpectrum f).toBase)).mpr (isIso_toPushforwardSpectrum_app f U)
+      (U.property.preimage
+          (pushforwardSpectrum f).toBase)).mpr (isIso_toPushforwardSpectrum_app f U)
   exact h
 
 /-- For a quasi-separated, universally closed morphism `f : X ⟶ S` the normalization of `S` in

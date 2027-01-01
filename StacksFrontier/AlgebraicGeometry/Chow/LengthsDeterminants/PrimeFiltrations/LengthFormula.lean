@@ -110,9 +110,9 @@ private theorem span_localized_sequence_eq_top
     (hy : Submodule.span R (Set.range y) = ⊤)
     (e : AdmissibleSequence (Localization.AtPrime q) (LocalizedModule q.primeCompl N))
     (hl : moduleLength (Localization.AtPrime q) (LocalizedModule q.primeCompl N) = l)
-    (he : ∀ i, e.1 i = LocalizedModule.mk (y (Fin.cast hl i)) 1) :
-    Submodule.span (Localization.AtPrime q) (Set.range e.1) = ⊤ := by
-  rw [show e.1 = (fun j => LocalizedModule.mk (y j) (1 : q.primeCompl)) ∘ Fin.cast hl from
+    (he : ∀ i, e.val i = LocalizedModule.mk (y (Fin.cast hl i)) 1) :
+    Submodule.span (Localization.AtPrime q) (Set.range e.val) = ⊤ := by
+  rw [show e.val = (fun j => LocalizedModule.mk (y j) (1 : q.primeCompl)) ∘ Fin.cast hl from
     funext he]
   exact span_cast_eq_top _ hl (span_localized_generators_eq_top q.primeCompl y hy)
 
@@ -131,8 +131,8 @@ private theorem exists_symbol_eq_smul_of_prime_filtration
     ∃ (hl : moduleLength (Localization.AtPrime q) (LocalizedModule q.primeCompl N) = n)
       (eX eY : AdmissibleSequence (Localization.AtPrime q) (LocalizedModule q.primeCompl N))
       (g : IsLocalRing.ResidueField (Localization.AtPrime q)), g ≠ 0 ∧
-      (∀ i, eX.1 i = LocalizedModule.mk (φ (x (Fin.cast hl i))) 1) ∧
-      (∀ i, eY.1 i = LocalizedModule.mk (y (Fin.cast hl i)) 1) ∧
+      (∀ i, eX.val i = LocalizedModule.mk (φ (x (Fin.cast hl i))) 1) ∧
+      (∀ i, eY.val i = LocalizedModule.mk (y (Fin.cast hl i)) 1) ∧
       symbol eX = g • symbol eY := by
   have hxf := fun i => cyclic_factor_equiv_of_smul_mem_iff _ _ q (hX i)
   have hyf := fun i => cyclic_factor_equiv_of_smul_mem_iff _ _ q (hY i)
@@ -162,9 +162,11 @@ private theorem exists_symbol_eq_smul_of_prime_filtration
   exact ⟨hl, eX, eY, g, by rintro rfl; exact hXne (by rw [← hg, zero_smul]), fun _ => rfl,
     fun _ => rfl, hg.symm⟩
 
-/-- For an injective map as above, the length of its cokernel is the order of the nonzero
-scalar comparing the determinant symbols of the localized filtrations. -/
-@[stacks 02QB "length formula"]
+/-- For an injective map as above, the natural-number truncation of the length of its cokernel
+is the order of the nonzero scalar comparing the determinant symbols of the localized
+filtrations. That the cokernel has finite length is
+`isFiniteLength_quotient_range_of_prime_filtrations`, and Tag 02QB in full is
+`injective_iff_bijective_and_length_quotient_range_eq_order`. -/
 theorem length_coker_eq_order_determinant_scalar
     {R : Type u} {M : Type v} {N : Type w} [CommRing R] [IsLocalRing R]
     [IsNoetherianRing R] [AddCommGroup M] [Module R M] [Module.Finite R M]
@@ -189,8 +191,8 @@ theorem length_coker_eq_order_determinant_scalar
     (eφ eN : AdmissibleSequence (Localization.AtPrime q)
       (LocalizedModule q.primeCompl N))
     (hφl : moduleLength (Localization.AtPrime q) (LocalizedModule q.primeCompl N) = l)
-    (heφ : ∀ i, eφ.1 i = LocalizedModule.mk (φ (x (Fin.cast hφl i))) 1)
-    (heN : ∀ i, eN.1 i = LocalizedModule.mk (y (Fin.cast hφl i)) 1)
+    (heφ : ∀ i, eφ.val i = LocalizedModule.mk (φ (x (Fin.cast hφl i))) 1)
+    (heN : ∀ i, eN.val i = LocalizedModule.mk (y (Fin.cast hφl i)) 1)
     (f : IsLocalRing.ResidueField (Localization.AtPrime q)) (hf : f ≠ 0)
     (hdet : symbol eφ = f • symbol eN) :
     letI : Ring.KrullDimLE 1 (R ⧸ q) := Ring.krullDimLE_iff.mpr hdim.le
@@ -200,7 +202,7 @@ theorem length_coker_eq_order_determinant_scalar
   classical
   let : Ring.KrullDimLE 1 (R ⧸ q) := Ring.krullDimLE_iff.mpr hdim.le
   induction l using Nat.strong_induction_on generalizing M N f with
-  | h l ih =>
+  | ind l ih =>
       by_cases hl : l = 0
       · have hyl : Set.range y = ∅ := by
           apply Set.eq_empty_iff_forall_notMem.mpr
@@ -217,7 +219,7 @@ theorem length_coker_eq_order_determinant_scalar
         have hsym : symbol eN ≠ 0 := symbol_ne_zero_of_generating
           (IsFiniteLength.of_subsingleton) eN (Subsingleton.elim _ _)
         have hf1 : f = 1 := smul_left_injective _ hsym (by
-          show f • symbol eN = 1 • symbol eN
+          change f • symbol eN = 1 • symbol eN
           rw [← hdet, heq, one_smul])
         subst f
         simp
@@ -251,11 +253,11 @@ theorem length_coker_eq_order_determinant_scalar
           have hn1 : moduleLength (Localization.AtPrime q) (LocalizedModule q.primeCompl N) = 1 :=
             hφl.trans hl1
           have heq : eφ =
-              ⟨fun i => (au : Localization.AtPrime q) • eN.1 i,
-                admissible_units_smul eN.1 eN.2 (fun _ => au)⟩ := by
+              ⟨fun i => (au : Localization.AtPrime q) • eN.val i,
+                admissible_units_smul eN.val eN.property (fun _ => au)⟩ := by
             apply Subtype.ext
             funext i
-            show eφ.1 i = (au : Localization.AtPrime q) • eN.1 i
+            change eφ.val i = (au : Localization.AtPrime q) • eN.val i
             rw [heφ, heN, hau, IsScalarTower.algebraMap_smul, LocalizedModule.smul'_mk,
               hi0 (Fin.cast hφl i), ha]
           have hsymbols : symbol eφ =
@@ -269,7 +271,7 @@ theorem length_coker_eq_order_determinant_scalar
             (span_localized_sequence_eq_top q y hy eN hφl heN)
           have hfval : f = algebraMap (R ⧸ q) q.ResidueField (Ideal.Quotient.mk q a) := by
             apply smul_left_injective _ hsymN
-            show f • symbol eN = _ • symbol eN
+            change f • symbol eN = _ • symbol eN
             rw [algebraMap_quotient_residueField_mk_eq_residue, ← hdet, hsymbols]
           have hrange : LinearMap.range φ = R ∙ (a • y i0) := by
             rw [← Submodule.map_top, ← hxg, Submodule.map_span, Set.image_singleton, ← ha]
@@ -309,7 +311,7 @@ theorem length_coker_eq_order_determinant_scalar
             have hUV : U ≤ V.comap φ := by
               apply Submodule.span_le.mpr
               rintro z (rfl : z = x 0)
-              show φ (x 0) ∈ V
+              change φ (x 0) ∈ V
               rw [hφfirst]
               exact V.smul_mem _ (Submodule.mem_span_singleton_self _)
             let ψ := U.mapQ V φ hUV
@@ -396,7 +398,7 @@ theorem length_coker_eq_order_determinant_scalar
               rw [spanBefore_eq_spanPrefix, spanPrefix_scale_suffix_of_le y a le_rfl]
               exact ht
             have htPN : t ∈ PN := by
-              show t ∈ Submodule.span R (Set.range ys)
+              change t ∈ Submodule.span R (Set.range ys)
               rw [← spanPrefix_length ys]
               exact spanPrefix_mono ys k.isLt.le ht'
             let tp : PN := ⟨t, htPN⟩
@@ -404,7 +406,7 @@ theorem length_coker_eq_order_determinant_scalar
               have hmap : (spanBefore (R := R) yp k).map PN.subtype =
                   spanBefore (R := R) ys k := spanPrefix_map yp PN.subtype k.val
               have hm : tp ∈ ((spanBefore (R := R) yp k).map PN.subtype).comap PN.subtype := by
-                show t ∈ (spanBefore (R := R) yp k).map PN.subtype
+                change t ∈ (spanBefore (R := R) yp k).map PN.subtype
                 rw [hmap]
                 exact ht'
               rwa [Submodule.comap_map_eq_of_injective (Submodule.subtype_injective _)] at hm
@@ -413,9 +415,9 @@ theorem length_coker_eq_order_determinant_scalar
               prime_factors_update_add q yp hyp k tp htp
             have hφa : φ' (xp 0) = ya k := by
               apply Subtype.ext
-              show φ (xs 0) = (Function.update yp k (yp k + tp) k).val
+              change φ (xs 0) = (Function.update yp k (yp k + tp) k).val
               rw [Function.update_self]
-              show φ (if (0 : Fin (n + 1)).val < 1 then x 0 else a • x 0) =
+              change φ (if (0 : Fin (n + 1)).val < 1 then x 0 else a • x 0) =
                 (if k.val < k.val then y k else a • y k) + t
               simp only [Fin.val_zero, Nat.zero_lt_one, ite_eq_left, lt_self_iff_false, ite_false]
               rw [hφx', add_comm]
@@ -436,7 +438,7 @@ theorem length_coker_eq_order_determinant_scalar
                 spanPrefix_update_add yp k tp htp, spanPrefix_length]
               exact hypg
             have hφf : φ' (xp 0) = yf i.castSucc := by
-              show φ' (xp 0) = ya (Equiv.swap k i.castSucc i.castSucc)
+              change φ' (xp 0) = ya (Equiv.swap k i.castSucc i.castSucc)
               rw [Equiv.swap_apply_right]
               exact hφa
             have hxf' := fun j => cyclic_factor_equiv_of_smul_mem_iff _ _ q (hxp j)
@@ -469,7 +471,7 @@ theorem length_coker_eq_order_determinant_scalar
             have hnext := hi φ' hφ' eNewX eNewY f' hf' hf'det xp yf hxpg hxf' hyfg hyf''
               hPNn hXe hYe 1 0 hnotnew hone (Submodule.zero_mem _)
               (by
-                show φ' (xp 0) = 0 + 1 • yf i.castSucc
+                change φ' (xp 0) = 0 + 1 • yf i.castSucc
                 simpa only [zero_add, one_smul] using hφf)
             have hNloclen := localized_length_of_generating q y hy hyf
             have hPinj := LocalizedModule.map_injective q.primeCompl PN.subtype
@@ -493,62 +495,62 @@ theorem length_coker_eq_order_determinant_scalar
             let ux : Fin (moduleLength S (LocalizedModule q.primeCompl N)) → Sˣ :=
               fun j => if j.val < 1 then 1 else au
             let exs : AdmissibleSequence S (LocalizedModule q.primeCompl N) :=
-              ⟨fun j => (ux j : S) • eφ.1 j,
-                admissible_units_smul eφ.1 eφ.2 ux⟩
+              ⟨fun j => (ux j : S) • eφ.val j,
+                admissible_units_smul eφ.val eφ.property ux⟩
             have hscaleX : symbol exs =
                 IsLocalRing.residue S au ^ n • symbol eφ := by
               have h := symbol_scale_suffix eφ exs au 1 (by
                 intro j
-                show ((if j.val < 1 then 1 else au : Sˣ) : S) • eφ.1 j = _
+                change ((if j.val < 1 then 1 else au : Sˣ) : S) • eφ.val j = _
                 split_ifs <;> simp)
               simpa only [hφl, Nat.succ_eq_add_one, Nat.add_sub_cancel_right] using h
             let uy : Fin (moduleLength S (LocalizedModule q.primeCompl N)) → Sˣ :=
               fun j => if j.val < k.val then 1 else au
             let eys : AdmissibleSequence S (LocalizedModule q.primeCompl N) :=
-              ⟨fun j => (uy j : S) • eN.1 j,
-                admissible_units_smul eN.1 eN.2 uy⟩
+              ⟨fun j => (uy j : S) • eN.val j,
+                admissible_units_smul eN.val eN.property uy⟩
             have hscaleY : symbol eys =
                 IsLocalRing.residue S au ^ (n + 1 - k.val) • symbol eN := by
               have h := symbol_scale_suffix eN eys au k.val (by
                 intro j
-                show ((if j.val < k.val then 1 else au : Sˣ) : S) • eN.1 j = _
+                change ((if j.val < k.val then 1 else au : Sˣ) : S) • eN.val j = _
                 split_ifs <;> simp)
               simpa only [hφl] using h
             have hidx (j : Fin (moduleLength S (LocalizedModule q.primeCompl N))) :
                 Fin.cast hPNn (Fin.cast hlenE.symm j) = Fin.cast hφl j := Fin.ext rfl
-            have hex (j) : eNX.1 j = exs.1 j := by
-              show E (eNewX.1 (Fin.cast hlenE.symm j)) = _
+            have hex (j) : eNX.val j = exs.val j := by
+              change E (eNewX.val (Fin.cast hlenE.symm j)) = _
               rw [hXe, hidx, show E (LocalizedModule.mk (φ' (xp (Fin.cast hφl j))) 1) =
                   LocalizedModule.mk (φ (xs (Fin.cast hφl j))) 1 from by
-                    show LocalizedModule.map q.primeCompl PN.subtype _ = _
+                    change LocalizedModule.map q.primeCompl PN.subtype _ = _
                     rw [LocalizedModule.map_mk]
                     rfl]
               by_cases hj : j.val < 1
-              · show LocalizedModule.mk
+              · change LocalizedModule.mk
                     (φ (if (Fin.cast hφl j).val < 1 then x (Fin.cast hφl j)
                       else a • x (Fin.cast hφl j))) 1 =
-                    ((if j.val < 1 then 1 else au : Sˣ) : S) • eφ.1 j
+                    ((if j.val < 1 then 1 else au : Sˣ) : S) • eφ.val j
                 simp only [Fin.val_cast]
                 simp only [ite_eq_left hj, heφ j]
                 simp
-              · show LocalizedModule.mk
+              · change LocalizedModule.mk
                     (φ (if (Fin.cast hφl j).val < 1 then x (Fin.cast hφl j)
                       else a • x (Fin.cast hφl j))) 1 =
-                    ((if j.val < 1 then 1 else au : Sˣ) : S) • eφ.1 j
+                    ((if j.val < 1 then 1 else au : Sˣ) : S) • eφ.val j
                 simp only [Fin.val_cast]
                 simp only [ite_eq_right hj, heφ j, map_smul, hau,
                   IsScalarTower.algebraMap_smul, LocalizedModule.smul'_mk]
-            have hey (j) : eys.1 j =
+            have hey (j) : eys.val j =
                 LocalizedModule.mk (ys (Fin.cast hφl j)) 1 := by
               by_cases hj : j.val < k.val
-              · show ((if j.val < k.val then 1 else au : Sˣ) : S) • eN.1 j =
+              · change ((if j.val < k.val then 1 else au : Sˣ) : S) • eN.val j =
                     LocalizedModule.mk
                       (if (Fin.cast hφl j).val < k.val then y (Fin.cast hφl j)
                         else a • y (Fin.cast hφl j)) 1
                 simp only [Fin.val_cast]
                 simp only [ite_eq_left hj, heN j]
                 simp
-              · show ((if j.val < k.val then 1 else au : Sˣ) : S) • eN.1 j =
+              · change ((if j.val < k.val then 1 else au : Sˣ) : S) • eN.val j =
                     LocalizedModule.mk
                       (if (Fin.cast hφl j).val < k.val then y (Fin.cast hφl j)
                         else a • y (Fin.cast hφl j)) 1
@@ -574,11 +576,11 @@ theorem length_coker_eq_order_determinant_scalar
               ⟨fun j => LocalizedModule.mk (yA (Fin.cast hφl j)) 1,
                 admissible_cast hφl (fun j => LocalizedModule.mk (yA j) (1 : q.primeCompl))
                   (admissible_localized q yA (fun j r hr => (hYA j r).mpr hr))⟩
-            have heNY (j) : eNY.1 j =
+            have heNY (j) : eNY.val j =
                 LocalizedModule.mk (yA (Equiv.swap k i.castSucc (Fin.cast hφl j))) 1 := by
-              show E (eNewY.1 (Fin.cast hlenE.symm j)) = _
+              change E (eNewY.val (Fin.cast hlenE.symm j)) = _
               rw [hYe, hidx]
-              show LocalizedModule.map q.primeCompl PN.subtype _ = _
+              change LocalizedModule.map q.primeCompl PN.subtype _ = _
               rw [LocalizedModule.map_mk]
               exact congrArg (fun z : N => LocalizedModule.mk z 1)
                 (hyaN (Equiv.swap k i.castSucc (Fin.cast hφl j)))
@@ -588,11 +590,11 @@ theorem length_coker_eq_order_determinant_scalar
             let kk : Fin (moduleLength S (LocalizedModule q.primeCompl N)) :=
               Fin.cast hφl.symm k
             have hbefore : LocalizedModule.mk t (1 : q.primeCompl) ∈
-                spanBefore (R := S) eys.1 kk := by
+                spanBefore (R := S) eys.val kk := by
               have hspan : (spanBefore (R := R) ys k).localized' S q.primeCompl
                   (LocalizedModule.mkLinearMap q.primeCompl N) =
-                  spanBefore (R := S) eys.1 kk := by
-                have heys : eys.1 = fun j =>
+                  spanBefore (R := S) eys.val kk := by
+                have heys : eys.val = fun j =>
                     (fun j' : Fin (n + 1) =>
                       LocalizedModule.mk (ys j') (1 : q.primeCompl)) (Fin.cast hφl j) :=
                   funext hey
@@ -607,19 +609,19 @@ theorem length_coker_eq_order_determinant_scalar
                 (LocalizedModule.mkLinearMap q.primeCompl N) _ _).mpr
                   ⟨t, ht', 1, by simp⟩
             have hupdate : symbol eAY = symbol eys := by
-              have heq : eAY = ⟨Function.update eys.1 kk
-                  (eys.1 kk + LocalizedModule.mk t (1 : q.primeCompl)),
+              have heq : eAY = ⟨Function.update eys.val kk
+                  (eys.val kk + LocalizedModule.mk t (1 : q.primeCompl)),
                   admissible_update_add eys kk _ hbefore⟩ := by
                 apply Subtype.ext
                 funext j
-                show LocalizedModule.mk (yA (Fin.cast hφl j)) 1 =
-                  Function.update eys.1 kk (eys.1 kk + LocalizedModule.mk t 1) j
+                change LocalizedModule.mk (yA (Fin.cast hφl j)) 1 =
+                  Function.update eys.val kk (eys.val kk + LocalizedModule.mk t 1) j
                 by_cases hj : j = kk
                 · subst j
                   rw [Function.update_self]
                   have hk : Fin.cast hφl kk = k := Fin.ext rfl
                   rw [hey kk, hk]
-                  show LocalizedModule.mk (yA k) 1 =
+                  change LocalizedModule.mk (yA k) 1 =
                     LocalizedModule.mk (ys k) 1 + LocalizedModule.mk t 1
                   simp [yA]
                 · rw [Function.update_of_ne hj, hey j]
@@ -627,9 +629,9 @@ theorem length_coker_eq_order_determinant_scalar
                     intro h
                     apply hj
                     apply Fin.ext
-                    show j.val = k.val
+                    change j.val = k.val
                     exact congrArg Fin.val h
-                  show LocalizedModule.mk (yA (Fin.cast hφl j)) 1 =
+                  change LocalizedModule.mk (yA (Fin.cast hφl j)) 1 =
                     LocalizedModule.mk (ys (Fin.cast hφl j)) 1
                   simp [yA, hjk]
               exact (congrArg symbol heq).trans (symbol_update_add eys kk _ hbefore)
@@ -697,7 +699,7 @@ theorem length_coker_eq_order_determinant_scalar
               have h := ordFrac_algebraMap_eq_length (-(b ^ i.val)) hbpow hbpowmap
               change _ = ((Ring.ord (R ⧸ q) (-(b ^ i.val))).toNat : ℤ) at h
               rw [h]
-              show ((Ring.ord (R ⧸ q) (-(b ^ i.val))).toNat : ℤ) =
+              change ((Ring.ord (R ⧸ q) (-(b ^ i.val))).toNat : ℤ) =
                 (i.val : ℤ) * ((Ring.ord (R ⧸ q) b).toNat : ℤ)
               rw [Ring.ord_neg, Ring.ord_pow (mem_nonZeroDivisors_of_ne_zero hb),
                 nsmul_eq_mul, ENat.toNat_mul]
@@ -728,14 +730,14 @@ theorem length_coker_eq_order_determinant_scalar
             have hPMvalue : ((Module.length R (M ⧸ PM)).toNat : ℤ) = (n : ℤ) * B := by
               rw [hPMlen, nsmul_eq_mul, ENat.toNat_mul]
               simp only [ENat.toNat_natCast]
-              show (((n * (Ring.ord (R ⧸ q) b).toNat : ℕ) : ℤ)) =
+              change (((n * (Ring.ord (R ⧸ q) b).toNat : ℕ) : ℤ)) =
                 (n : ℤ) * ((Ring.ord (R ⧸ q) b).toNat : ℤ)
               norm_cast
             have hPNvalue : ((Module.length R (N ⧸ PN)).toNat : ℤ) =
                 ((n + 1 - k.val : ℕ) : ℤ) * B := by
               rw [hPNlen, nsmul_eq_mul, ENat.toNat_mul]
               simp only [ENat.toNat_natCast]
-              show ((((n + 1 - k.val) * (Ring.ord (R ⧸ q) b).toNat : ℕ) : ℤ)) =
+              change ((((n + 1 - k.val) * (Ring.ord (R ⧸ q) b).toNat : ℕ) : ℤ)) =
                 ((n + 1 - k.val : ℕ) : ℤ) * ((Ring.ord (R ⧸ q) b).toNat : ℤ)
               norm_cast
             have hsquareZ :

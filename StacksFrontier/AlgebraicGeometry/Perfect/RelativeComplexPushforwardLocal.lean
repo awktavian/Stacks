@@ -305,7 +305,7 @@ theorem isBounded_restrict_derivedPushforward_single [QuasiCompact f] [QuasiSepa
       ((Scheme.Modules.restrictFunctor (V : S.Opens).ι).mapDerivedCategory.obj
         ((derivedPushforward f.toLRSHom.toShHom).obj
           ((DerivedCategory.singleFunctor (Modules X.toRingedSpace) i).obj N))) := by
-  have : IsAffine (V : S.Opens).toScheme := V.2
+  have : IsAffine (V : S.Opens).toScheme := V.property
   have : N.IsQuasicoherent := hN
   refine DerivedCategoryB.isBounded_of_iso (restrictPushforwardSingleShiftIso f V N i).symm
     (DerivedCategoryB.isBounded_shift (-i) ?_)
@@ -342,10 +342,10 @@ theorem exists_hasTorAmplitude_restrict_derivedPushforward_single_of_qcqs [Quasi
         ((schemeDerivedPushforward f).obj
           (DerivedCategory.Q.obj
             ((HomologicalComplex.single X.Modules (ComplexShape.up ℤ) i).obj N)))) i b := by
-  have : IsAffine (V : S.Opens).toScheme := V.2
+  have : IsAffine (V : S.Opens).toScheme := V.property
   have : CompactSpace (f ⁻¹ᵁ (V : S.Opens)).toScheme :=
     isCompact_iff_compactSpace.mp
-      (QuasiCompact.isCompact_preimage (f := f) _ (V : S.Opens).isOpen V.2.isCompact)
+      (QuasiCompact.isCompact_preimage (f := f) _ (V : S.Opens).isOpen V.property.isCompact)
   have : QuasiSeparatedSpace (f ⁻¹ᵁ (V : S.Opens)).toScheme :=
     quasiSeparatedSpace_of_quasiSeparated (f ∣_ (V : S.Opens))
   have hEqc : ∀ j : ℤ, ((DerivedCategory.homologyFunctor X.Modules j).obj
@@ -435,7 +435,8 @@ theorem prop_restrict_derivedPushforward_relativeComplex [QuasiCompact f] (V : S
   have key : Q ((derivedPullback (S.toRingedSpace.ofRestrict (V : S.Opens).isOpenEmbedding)).obj
       ((derivedPushforward (inverseImageBaseProjection f)).obj (DerivedCategory.Q.obj F))) := by
     refine prop_derivedPullback_derivedPushforward_of_isLocallyBounded
-      (inverseImageBaseProjection f) (V : S.Opens) (f.isCompact_preimage V.2.isCompact) Q hiso
+      (inverseImageBaseProjection f) (V : S.Opens) (f.isCompact_preimage
+          V.property.isCompact) Q hiso
       hzero hext F hF fun i => ?_
     have e₁ := (derivedPullback (S.toRingedSpace.ofRestrict (V : S.Opens).isOpenEmbedding)).mapIso
       ((derivedPushforward (inverseImageBaseProjection f)).mapIso

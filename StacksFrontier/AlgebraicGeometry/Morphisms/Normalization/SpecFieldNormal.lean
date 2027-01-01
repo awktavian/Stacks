@@ -32,7 +32,7 @@ private theorem isUnit_or_eq_zero_of_sections_spec_field (L : Type u) [Field L]
   rcases eq_or_ne V ⊥ with rfl | hV
   · exact Or.inl (Subsingleton.elim _ _)
   · obtain ⟨z, hz⟩ : (V : Set (Spec (.of L))).Nonempty :=
-      Set.nonempty_iff_ne_empty.mpr fun h ↦ hV (Opens.coe_eq_empty.mp h)
+      Set.ne_empty_iff_nonempty.mp fun h ↦ hV (Opens.coe_eq_empty.mp h)
     have hVtop : V = ⊤ :=
       Opens.ext (Set.eq_univ_of_forall fun y ↦ Subsingleton.elim y z ▸ hz)
     subst hVtop
@@ -54,18 +54,18 @@ theorem isNormal_normalization_of_spec_field {X : Scheme.{u}} (L : Type u) [Fiel
       ∃ (I : Type u) (U : I → f.normalization.Opens),
         IsOpenCover U ∧ ∀ i, IsNormal (U i).toScheme :=
     (isNormal_tfae _).out 1 4
-  refine h.mpr ⟨X.affineOpens, fun U ↦ f.fromNormalization ⁻¹ᵁ U.1, IsOpenCover.mk ?_, fun U ↦ ?_⟩
+  refine h.mpr ⟨X.affineOpens, fun U ↦ f.fromNormalization ⁻¹ᵁ U.val, IsOpenCover.mk ?_, fun U ↦ ?_⟩
   · refine top_unique fun z _ ↦ ?_
     obtain ⟨_, ⟨U, hU, rfl⟩, hzU, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ (f.fromNormalization z)) isOpen_univ
     exact Opens.mem_iSup.2 ⟨⟨U, hU⟩, hzU⟩
-  · let : Algebra Γ(X, U.1) Γ(Spec (.of L), f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
+  · let : Algebra Γ(X, U.val) Γ(Spec (.of L), f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
     let := isNormal_spec_of_isNormalRing
-      (isNormalRing_integralClosure_of_isUnit_or_eq_zero Γ(X, U.1)
-        Γ(Spec (.of L), f ⁻¹ᵁ U.1)
+      (isNormalRing_integralClosure_of_isUnit_or_eq_zero Γ(X, U.val)
+        Γ(Spec (.of L), f ⁻¹ᵁ U.val)
         (isUnit_or_eq_zero_of_sections_spec_field L _))
-    exact isNormal_of_iso (relativeNormalizationPreimageIso f U.1 U.2)
+    exact isNormal_of_iso (relativeNormalizationPreimageIso f U.val U.property)
 
 end AlgebraicGeometry
 

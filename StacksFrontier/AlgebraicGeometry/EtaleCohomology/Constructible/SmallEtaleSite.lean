@@ -55,7 +55,7 @@ type. -/
 abbrev IsConstructibleEtaleModuleSheaf (X : Scheme.{u}) (Λ : Type v) [CommRing Λ]
     [IsNoetherianRing Λ] (F : Sheaf X.smallEtaleTopology (ModuleCat.{max (u + 1) v w} Λ)) :
     Prop :=
-  ∀ U : X.affineOpens, ∃ s : ConstructibleStratification X U.1, ∀ i,
+  ∀ U : X.affineOpens, ∃ s : ConstructibleStratification X U.val, ∀ i,
     Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, max v w, v}
       (s.piece i).smallEtaleTopology Λ
       ((Functor.sheafPullbackConstruction.sheafPullback

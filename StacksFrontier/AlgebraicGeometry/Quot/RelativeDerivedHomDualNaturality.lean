@@ -46,6 +46,10 @@ inverses is the required isomorphism.
 * [Stacks Project, Tag 07A7](https://stacks.math.columbia.edu/tag/07A7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -86,8 +90,6 @@ theorem Functor.bijective_map_id_comp_comp_map {C D : Type*} [Category* C] [Cate
   exact Functor.bijective_comp_isIso _ _
 
 end CategoryTheory
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 

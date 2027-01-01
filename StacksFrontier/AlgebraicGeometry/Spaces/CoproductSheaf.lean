@@ -190,7 +190,7 @@ noncomputable def sigmaOverInj {I : Type v} [Small.{u} I] (U : I → BigFppfOver
           (Sigma.desc fun k => B.inclusion.map (U k).hom)) =
         B.inclusion.map (U i).hom
       rw [Functor.map_comp, B.inclusion.map_preimage, B.inclusion.map_preimage]
-      exact Sigma.ι_desc _ i)
+      exact Sigma.ι_comp_desc _ i)
 
 /-- The underlying scheme morphism of `AlgebraicGeometry.BigFppfOver.sigmaOverInj` is the
 coproduct inclusion. -/
@@ -265,10 +265,10 @@ noncomputable def isColimit_yoneda_sigmaOver_of_countable
     (U : I → BigFppfOver B S hS) :
     IsColimit (Cofan.mk ((topology B S hS).yoneda.obj (sigmaOver B S hS U
         (B.contains_sigma_of_lt_cof (lt_of_le_of_lt hI B.aleph0_lt_cutoff_cof) _
-          fun i => (U i).left.2)))
+          fun i => (U i).left.property)))
       (fun i => (topology B S hS).yoneda.map (sigmaOverInj B S hS U
         (B.contains_sigma_of_lt_cof (lt_of_le_of_lt hI B.aleph0_lt_cutoff_cof) _
-          fun i => (U i).left.2) i))) :=
+          fun i => (U i).left.property) i))) :=
   isColimit_yoneda_of_isColimit_toScheme B S hS U _ _
     (isColimit_toScheme_sigmaOver B S hS U _)
 

@@ -80,7 +80,7 @@ abbrev pairSnd (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) (i j : 
 /-- The canonical identification of the inverse image of a module along a morphism `v` with the
 iterated inverse image along a factorization `v = g ≫ p` of it. -/
 def pullbackComparison {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A) (v : T ⟶ A)
-    (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.obj A.property) :
     (modulePullback B S hS v).obj M ≅
       (modulePullback B S hS g).obj ((modulePullback B S hS p).obj M) :=
   (eqToIso (congrArg (fun q : T ⟶ A => (modulePullback B S hS q).obj M) hv)).symm ≪≫
@@ -90,7 +90,7 @@ def pullbackComparison {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶
 morphism `v` to `Y i ×_X Y j` and the two composites `vi`, `vj` to the two members: the inverse
 image of `φ i j` along `v`, with the comparisons of iterated inverse images on either side. -/
 def transitionOn (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
-    (F : ∀ i, Modules.{u, u} B S hS (Y i).1 (Y i).2)
+    (F : ∀ i, Modules.{u, u} B S hS (Y i).obj (Y i).property)
     (φ : ∀ i j, (modulePullback B S hS (pairFst B S hS Y f i j)).obj (F i) ≅
       (modulePullback B S hS (pairSnd B S hS Y f i j)).obj (F j))
     {T : AlgebraicSpaces B S hS} (i j : I) (v : T ⟶ pair B S hS Y f i j)
@@ -108,7 +108,7 @@ condition. -/
 @[stacks 04W3 "part (1)"]
 structure DescentDatum (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) where
   /-- The module on the `i`-th member of the family. -/
-  F : ∀ i, Modules.{u, u} B S hS (Y i).1 (Y i).2
+  F : ∀ i, Modules.{u, u} B S hS (Y i).obj (Y i).property
   /-- Each member module is quasi-coherent. -/
   quasicoherent : ∀ i, (F i).IsQuasicoherentOnSite
   /-- The isomorphism of the two inverse images on the pairwise fibre product. -/

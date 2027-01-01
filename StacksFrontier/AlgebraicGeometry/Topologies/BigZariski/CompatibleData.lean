@@ -45,7 +45,7 @@ variable (B : BigZariskiSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 public structure BigZariskiSheafData where
   /-- The sheaf on the underlying space of each scheme over `S`. -/
   sheaf (T : BigZariskiOver B S hS) :
-    Sheaf (Opens.grothendieckTopology T.left.1.toTopCat) (Type (max u v))
+    Sheaf (Opens.grothendieckTopology T.left.obj.toTopCat) (Type (max u v))
   /-- The comparison along a morphism over `S`. -/
   pullback {T T' : BigZariskiOver B S hS} (f : T' ⟶ T) :
     (TopCat.Sheaf.inverseImage.{u, v} (B.inclusion.map f.left).base).obj
@@ -97,7 +97,7 @@ public instance : Category (BigZariskiSheafData.{u, v} B S hS) where
 public def BigZariskiSheafData.eval
     (T : BigZariskiOver B S hS) :
     BigZariskiSheafData.{u, v} B S hS ⥤
-      Sheaf (Opens.grothendieckTopology T.left.1.toTopCat) (Type (max u v)) where
+      Sheaf (Opens.grothendieckTopology T.left.obj.toTopCat) (Type (max u v)) where
   obj D := D.sheaf T
   map φ := φ.app T
   map_id _ := rfl

@@ -161,10 +161,10 @@ theorem exists_isPerfect_whiskerRight_comp_eq_zero {X U : Scheme.{u}} [CompactSp
     ⟨(Stacks.Duality.InternalHom.derivedSheafHom P.obj).obj E.obj, by
       rcases hP with hP | ⟨hP, hb⟩
       · exact Stacks.Duality.InternalHom.isQuasicoherent_homology_derivedSheafHom_of_isPerfect
-          P.obj E.obj hP E.2
+          P.obj E.obj hP E.property
       · exact
           Stacks.Duality.InternalHom.isQuasicoherent_homology_derivedSheafHom_of_isPseudoCoherent
-            P.obj E.obj hP ⟨hb, E.2⟩⟩
+            P.obj E.obj hP ⟨hb, E.property⟩⟩
   let ψ := ProjectionFormulaLocallySmall.derivedTensorRightIso X P.obj
   let adj := Stacks.Duality.InternalHom.derivedTensorSheafHomAdjunction P.obj
   let ι := ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := X.Modules)

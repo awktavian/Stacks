@@ -122,7 +122,7 @@ private theorem isRationallyEquivalentToZeroWithin_sub (C : ChowSituation.{u}) {
 
 /-- The cycle of the zero Weil divisor is the zero cycle. -/
 private theorem weilDivisorAlgebraicCycle_zero {Z : Scheme.{u}} :
-    weilDivisorAlgebraicCycle (0 : Stacks.Divisors.WeilDivisor Z) = 0 := by
+    weilDivisorAlgebraicCycle (0 : AlgebraicGeometry.WeilDivisor Z) = 0 := by
   refine Function.locallyFinsuppWithin.ext fun z ↦ ?_
   simp [weilDivisorAlgebraicCycle_apply, weilDivisorCoeff]
 
@@ -242,7 +242,7 @@ theorem weilDivisorAlgebraicCycle_restrictedWeilDivisorAt_germ_of_not_le (ξ : Y
         (restrictedWeilDivisorAt C q ξ (M.presheaf.germ ⊤ ξ trivial t)) =
       (cycleAssociatedToClosedSubscheme C ((integralComponentAt ξ).subschemeι ≫ q)
         ((Stacks.Divisors.zeroScheme Y M t).comap
-          (integralComponentAt ξ).subschemeι).subschemeι k).1 := by
+          (integralComponentAt ξ).subschemeι).subschemeι k).val := by
   have _ := isLocallyNoetherian_integralComponentAt C q ξ
   have _ := Stacks.ChernCap42.isInvertible_sheafObj_modulePullback M
     (integralComponentAt ξ).subschemeι
@@ -529,9 +529,9 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_of_keyFormulaSit
         integralComponentAt (ℱ.componentPoint i) →
       ℱ.localGeneratorL i = M.presheaf.germ ⊤ (ℱ.componentPoint i) trivial t)
     (β : CycleGroup C q (k + 1))
-    (hβ : ∀ x : Y, β.1 x = ∑ᶠ i, ℱ.orderN i *
+    (hβ : ∀ x : Y, β.val x = ∑ᶠ i, ℱ.orderN i *
       (cycleAssociatedToClosedSubscheme C q
-        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).1 x) :
+        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).val x) :
     IsRationallyEquivalentToZero C ((Stacks.Divisors.zeroScheme Y M t).subschemeι ≫ q) k
       ((gysinRule C q k M t (firstChernComponentClass C q k M)).extendCycleGroup β) := by
   classical
@@ -559,7 +559,7 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_of_keyFormulaSit
         (ℱ.localGeneratorL i))
     with hdv
   -- both families are supported on their own member
-  have hsuppgc : ∀ i : ℱ.Index, Function.support (gc i).1 ⊆
+  have hsuppgc : ∀ i : ℱ.Index, Function.support (gc i).val ⊆
       ((integralComponentAt (ℱ.componentPoint i)).support : Set Y) := by
     intro i y hy
     simp only [hgc] at hy
@@ -571,7 +571,7 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_of_keyFormulaSit
     · exact absurd (properPushforward_apply_of_notMem_range C
         ((Stacks.Divisors.zeroScheme Y M t).subschemeι ≫ q) q
         (Stacks.Divisors.zeroScheme Y M t).subschemeι rfl k _ hr) hy
-  have hsuppdv : ∀ i : ℱ.Index, Function.support (dv i).1 ⊆
+  have hsuppdv : ∀ i : ℱ.Index, Function.support (dv i).val ⊆
       ((integralComponentAt (ℱ.componentPoint i)).support : Set Y) := by
     intro i
     simp only [hdv]
@@ -579,22 +579,22 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_of_keyFormulaSit
     exact support_properPushforward_subset C
       ((integralComponentAt (ℱ.componentPoint i)).subschemeι ≫ q) q
       (integralComponentAt (ℱ.componentPoint i)).subschemeι rfl k _
-  have hfin : ∀ d : ℱ.Index → CycleGroup C q k, (∀ i, Function.support (d i).1 ⊆
+  have hfin : ∀ d : ℱ.Index → CycleGroup C q k, (∀ i, Function.support (d i).val ⊆
       ((integralComponentAt (ℱ.componentPoint i)).support : Set Y)) → ∀ y : Y,
-      (Function.support fun i : ℱ.Index ↦ ℱ.orderN i * (d i).1 y).Finite :=
+      (Function.support fun i : ℱ.Index ↦ ℱ.orderN i * (d i).val y).Finite :=
     fun d hd y ↦ finite_support_of_locallyFinite _ hlocal
-      (fun i y ↦ ℱ.orderN i * (d i).1 y)
+      (fun i y ↦ ℱ.orderN i * (d i).val y)
       (fun i y hy ↦ hd i (right_ne_zero_of_mul (by exact hy))) y
   have hfingc := hfin gc hsuppgc
   have hfindv : ∀ y : Y,
-      (Function.support fun i : ℱ.Index ↦ -(ℱ.orderN i * (dv i).1 y)).Finite := fun y ↦
+      (Function.support fun i : ℱ.Index ↦ -(ℱ.orderN i * (dv i).val y)).Finite := fun y ↦
     (hfin dv hsuppdv y).subset fun i hi ↦ neg_ne_zero.1 hi
   -- the Gysin cycle of `β`, pushed forward to `Y`, is the weighted sum of the `gc i`
   have hpushβ : ∀ y : Y,
       (properPushforward C ((Stacks.Divisors.zeroScheme Y M t).subschemeι ≫ q) q
           (Stacks.Divisors.zeroScheme Y M t).subschemeι rfl k
-          ((gysinRule C q k M t (firstChernComponentClass C q k M)).extendCycleGroup β)).1 y =
-        ∑ᶠ i : ℱ.Index, ℱ.orderN i * (gc i).1 y := by
+          ((gysinRule C q k M t (firstChernComponentClass C q k M)).extendCycleGroup β)).val y =
+        ∑ᶠ i : ℱ.Index, ℱ.orderN i * (gc i).val y := by
     intro y
     by_cases hr : y ∈ Set.range (Stacks.Divisors.zeroScheme Y M t).subschemeι.base
     · obtain ⟨z, rfl⟩ := hr
@@ -636,7 +636,7 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_of_keyFormulaSit
   have hcd : ∀ i : ℱ.Index, (ℱ.toKeyFormulaData C q).componentDifference i =
       (-(ℱ.orderN i • chernCycleOfRestrictedStalk C q k M
         (integralComponentAt (ℱ.componentPoint i)) (isIntegral_integralComponentAt _)
-        (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorL i))).1 := by
+        (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorL i))).val := by
     intro i
     change (ℱ.toKeyFormulaData C q).orderL i • (ℱ.toKeyFormulaData C q).restrictedDivisorN i -
       (ℱ.toKeyFormulaData C q).orderN i • (ℱ.toKeyFormulaData C q).restrictedDivisorL i = _
@@ -644,7 +644,7 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_of_keyFormulaSit
     rfl
   -- the left hand side of the key formula is minus the weighted sum of the `dv i`
   have hleft : ∀ y : Y, (ℱ.toKeyFormulaData C q).leftCoeff C q y =
-      ∑ᶠ i : ℱ.Index, -(ℱ.orderN i * (dv i).1 y) := by
+      ∑ᶠ i : ℱ.Index, -(ℱ.orderN i * (dv i).val y) := by
     intro y
     change ∑ᶠ i : ℱ.Index, closedSubschemeCyclePushforward C q
       (integralComponentAt (ℱ.componentPoint i))
@@ -655,7 +655,7 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_of_keyFormulaSit
       (integralComponentAt (ℱ.componentPoint i)).subschemeι rfl k
       (-(ℱ.orderN i • chernCycleOfRestrictedStalk C q k M
         (integralComponentAt (ℱ.componentPoint i)) (isIntegral_integralComponentAt _)
-        (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorL i)))).1 y = _
+        (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorL i)))).val y = _
     rw [properPushforward_neg, hzsmul i]
     simp only [hdv]
     rfl
@@ -672,7 +672,7 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_of_keyFormulaSit
       (fun i ↦ ℱ.componentPoint i ∈ ((Stacks.Divisors.zeroScheme Y M t).support : Set Y))
       (fun i hi ↦ hratio i fun hle ↦ hi ((le_integralComponentAt_iff_mem_support _ _).1 hle))
       hdim α fun x ↦ rfl).mono ?_
-    exact Set.iUnion_subset fun j ↦ coe_support_integralComponentAt_subset_support _ j.2
+    exact Set.iUnion_subset fun j ↦ coe_support_integralComponentAt_subset_support _ j.property
   -- the component comparisons, summed over the locally finite family
   have hsum : IsRationallyEquivalentToZeroWithin C q k
       (properPushforward C ((Stacks.Divisors.zeroScheme Y M t).subschemeι ≫ q) q
@@ -694,8 +694,8 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_of_keyFormulaSit
       change _ + (ℱ.toKeyFormulaData C q).leftCoeff C q y = _
       rw [hleft y, ← finsum_add_distrib (hfingc y) (hfindv y)]
       refine finsum_congr fun i ↦ ?_
-      have hzs : ((ℱ.orderN i • (gc i - dv i) : CycleGroup C q k)).1 y =
-        ℱ.orderN i * ((gc i).1 y - (dv i).1 y) := rfl
+      have hzs : ((ℱ.orderN i • (gc i - dv i) : CycleGroup C q k)).val y =
+        ℱ.orderN i * ((gc i).val y - (dv i).val y) := rfl
       rw [hzs]
       ring
   -- subtracting the key formula leaves the Gysin cycle, witnessed inside `Z(t)`
@@ -751,7 +751,7 @@ theorem isRationallyEquivalentToZero_gysinRule_extendCycleGroup_principalCycle
       (fun i hi ↦ gysinGenerator_eq_germ M t ht hi) β fun x ↦ ?_
     have hprin := KeyFormulaSituation.weilDivisorAlgebraicCycle_weilDivisorN_eq_principalCycle
       (withGysinGenerators M t ℱ₀) f rfl
-    rw [show β.1 x = principalCycle Y f x from by rw [hβ], ← hprin]
+    rw [show β.val x = principalCycle Y f x from by rw [hβ], ← hprin]
     exact (withGysinGenerators M t ℱ₀).weilDivisorAlgebraicCycle_weilDivisorN_apply C q k hn2 x
 
 end Situation
@@ -785,10 +785,10 @@ theorem gysinOfInvertibleKillsPrincipalDivisorOnComponent :
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ p)
   have hfne := rationalFunctionsEquivFunctionField_ne_zero V.subscheme f
   have hmemγ : principalCycle V.subscheme
-      ((rationalFunctionsEquivFunctionField V.subscheme).1 (f : rationalFunctions V.subscheme)) ∈
+      ((rationalFunctionsEquivFunctionField V.subscheme).val (f : rationalFunctions V.subscheme)) ∈
       cyclesOfDimension C (V.subschemeι ≫ p) (k + 1) := by
     have h := principalCycle_mem_cyclesOfDimension C (V.subschemeι ≫ p) hDim
-      ((rationalFunctionsEquivFunctionField V.subscheme).1 (f : rationalFunctions V.subscheme))
+      ((rationalFunctionsEquivFunctionField V.subscheme).val (f : rationalFunctions V.subscheme))
     rwa [show (k + 1 + 1 - 1 : ℤ) = k + 1 from by ring] at h
   set γ : CycleGroup C (V.subschemeι ≫ p) (k + 1) := ⟨_, hmemγ⟩
   -- the cycle of the datum is the pushforward of the principal cycle on `V`
@@ -805,7 +805,7 @@ theorem gysinOfInvertibleKillsPrincipalDivisorOnComponent :
   have hVcase := isRationallyEquivalentToZero_gysinRule_extendCycleGroup_principalCycle C
     (V.subschemeι ≫ p) ((Scheme.Modules.pullback V.subschemeι).obj L)
     (AlgebraicGeometry.pullbackGlobalSections V.subschemeι L s) k hDim
-    ((rationalFunctionsEquivFunctionField V.subscheme).1 (f : rationalFunctions V.subscheme))
+    ((rationalFunctionsEquivFunctionField V.subscheme).val (f : rationalFunctions V.subscheme))
     hfne γ rfl
   -- carried into `Z(s)` along the morphism of Remark 0B6Y
   have hpush := properPushforward_isRationallyEquivalentToZeroWithin_of_killsPrincipalDivisor C
@@ -825,31 +825,35 @@ theorem gysinOfInvertibleKillsPrincipalDivisorOnComponent :
     ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k h02TA (hpush.mono hsub)
   rwa [sub_add_cancel] at h
 
-/-- **Stacks 02TO, with no hypothesis.** The Gysin homomorphism of the zero scheme of a global
-section of an invertible module kills every `(k+1)`-cycle rationally equivalent to zero.
+/-- **Stacks 02TO.** Let `X` be locally of finite type over the base `S` of chapter 42, let `L` be
+an invertible `𝒪_X`-module and `s ∈ Γ(X, L)`, with zero scheme `i : D = Z(s) ⟶ X` as in Stacks
+02T8. The Gysin homomorphism `i^* : Z_{k+1}(X) ⟶ A_k(D)` kills every `(k+1)`-cycle rationally
+equivalent to zero, so it factors through rational equivalence; the map it induces on Chow groups
+is `Stacks.Chow.gysinChowOfInvertible`.
 
-The single-component case the source's proof reduces to is
-`Stacks.Chow.gysinOfInvertibleKillsPrincipalDivisorOnComponent`, proved above, and the reduction
-to it is `Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence_of_components`. -/
-@[stacks 02TO "the Gysin map factors through rational equivalence, with no hypothesis: the \
-single-component case the source's proof reduces to is proved here, as \
-`gysinOfInvertibleKillsPrincipalDivisorOnComponent`, from the key formula 0AYC"]
+The proof follows the source: the reduction to one integral `V` and one rational function on it
+is `Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence_of_components`, and that case
+is `Stacks.Chow.gysinOfInvertibleKillsPrincipalDivisorOnComponent`, from the key formula 0AYC. -/
+@[stacks 02TO "the Gysin homomorphism i^* : Z_{k+1}(X) ⟶ A_k(D) of the zero scheme of a section \
+of an invertible module factors through rational equivalence; the induced map \
+i^* : A_{k+1}(X) ⟶ A_k(D) is `gysinChowOfInvertible`"]
 theorem gysinOfInvertibleFactorsThroughRationalEquivalence :
     GysinOfInvertibleFactorsThroughRationalEquivalence C p k L s :=
   gysinOfInvertibleFactorsThroughRationalEquivalence_of_components C p k L s
     (gysinOfInvertibleKillsPrincipalDivisorOnComponent C p k L s)
 
-/-- **Stacks 02TO, with no hypothesis.** The Gysin homomorphism of the zero scheme `D = Z(s)` of a
-global section of an invertible module, descended to Chow groups,
+/-- **Stacks 02TO.** The Gysin homomorphism of the zero scheme `i : D = Z(s) ⟶ X` of a global
+section of an invertible module factors through rational equivalence to give the map
 
   `i^* : A_{k+1}(X) ⟶ A_k(D)`.
 
-This is `Stacks.Chow.gysinHomomorphismOnChowOfInvertibleOfComponents` with its single-component
-datum supplied, and `Stacks.Chow.eq_gysinHomomorphismOnChowOfInvertible` says it is the only
-homomorphism of Chow groups agreeing with the Gysin map of Stacks 02T8 on cycle
-representatives. -/
-@[stacks 02TO "the descended map i^* : A_{k+1}(X) ⟶ A_k(D), with no hypothesis: the \
-single-component datum is proved, in `gysinOfInvertibleKillsPrincipalDivisorOnComponent`"]
+Its value on the class of a cycle is the Gysin homomorphism of Stacks 02T8 on that cycle
+(`Stacks.Chow.gysinChowOfInvertible_mk`), and `Stacks.Chow.eq_gysinHomomorphismOnChowOfInvertible`
+says it is the only homomorphism of Chow groups agreeing with the Gysin map of Stacks 02T8 on
+cycle representatives. -/
+@[stacks 02TO "the map i^* : A_{k+1}(X) ⟶ A_k(D) induced by the Gysin homomorphism of the zero \
+scheme of a section of an invertible module, which factors through rational equivalence by \
+`gysinOfInvertibleFactorsThroughRationalEquivalence`"]
 def gysinChowOfInvertible : chowGroup C p (k + 1) →+
     chowGroup C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k :=
   gysinHomomorphismOnChowOfInvertibleOfComponents C p k L s

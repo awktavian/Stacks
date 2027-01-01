@@ -55,17 +55,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 inclusion `𝓘_Z ⊆ 𝒪_X` is the comparison of [Stacks Project, Tag 04CO] followed by the inclusion
 `𝓘_{φ^{-1}Z} ⊆ 𝒪_U`. -/
 theorem etaleModulePullback_map_definingIdealSheaf_ι {U X : AlgebraicSpaces B S hS} (φ : U ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.1) :
+    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.obj) :
     (etaleModulePullback.{u, u} B S hS φ hφ).map (definingIdealSheaf B S hS X Z).ι =
       (etaleIdealSheafRestrictionIso B S hS φ hφ Z).hom ≫
-        (definingIdealSheaf B S hS U (⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-          ClosedSubspaces B S hS U.1)).ι :=
+        (definingIdealSheaf B S hS U (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+          ClosedSubspaces B S hS U.obj)).ι :=
   modulesHom_ext (fun _ _ ↦ rfl)
 
 /-! ### The chart comparison is the map of defining ideal sheaves -/
 
-variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
   (V : BigFppfOver B S hS) (hF : IsAlgebraicSpace B S hS (yoneda.obj V))
   (φ : (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS) ⟶ X) (hφ : IsEtale B S hS φ.hom)
 
@@ -77,8 +77,8 @@ inclusion `𝓘_Z ⊆ 𝒪_X` read in `𝒪_{h_V}` through
 theorem chartModulePullbackDefiningIdealSheafIso_hom_comp_comparison :
     (chartModulePullbackDefiningIdealSheafIso B S hS Z V hF φ hφ).hom ≫
         representedIdealComparison B S hS V hF
-          (schemeSpaceIdeal B S hS V ⟨Z.1.preimage φ.hom,
-            isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 hF Z.2⟩) =
+          (schemeSpaceIdeal B S hS V ⟨Z.val.preimage φ.hom,
+            isClosedSubspace_preimage B S hS φ.hom Z.val X.property hF Z.property⟩) =
       (modulePullback B S hS φ).map (definingIdealSheaf B S hS X Z).ι ≫
         structureModulePullbackMap B S hS φ :=
   (Category.assoc _ _ _).trans
@@ -87,10 +87,10 @@ theorem chartModulePullbackDefiningIdealSheafIso_hom_comp_comparison :
         ((Category.assoc _ _ _).trans
           ((congrArg (fun t => (etaleIdealSheafRestrictionIso B S hS φ hφ Z).hom ≫ t)
               (representedDefiningIdealSheafIso_inv_comp_representedIdealComparison
-                B S hS V hF (⟨Z.1.preimage φ.hom,
-                  isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 hF Z.2⟩ :
+                B S hS V hF (⟨Z.val.preimage φ.hom,
+                  isClosedSubspace_preimage B S hS φ.hom Z.val X.property hF Z.property⟩ :
                   ClosedSubspaces B S hS
-                    (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).1))).trans
+                    (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).obj))).trans
             (etaleModulePullback_map_definingIdealSheaf_ι B S hS φ hφ Z).symm))).trans
       (((modulePullbackIsoEtaleModulePullback B S hS φ hφ).hom.naturality
             (definingIdealSheaf B S hS X Z).ι).symm.trans
@@ -105,25 +105,25 @@ For a commutative square exhibiting `φ^{-1}Z ⊆ h_V` over `Z ⊆ X` along an �
 𝓘_{φ^{-1}Z}` of defining ideal sheaves, transported along
 `AlgebraicGeometry.Space.representedDefiningIdealSheafIso`. -/
 theorem chartModulePullbackDefiningIdealSheafIso_hom_eq_idealSheafMap
-    (f : (⟨(⟨Z.1.preimage φ.hom,
-        isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 hF Z.2⟩ :
-        ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).1).1.toFunctor,
-      (⟨Z.1.preimage φ.hom,
-        isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 hF Z.2⟩ :
+    (f : (⟨(⟨Z.val.preimage φ.hom,
+        isClosedSubspace_preimage B S hS φ.hom Z.val X.property hF Z.property⟩ :
+        ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).obj).val.toFunctor,
+      (⟨Z.val.preimage φ.hom,
+        isClosedSubspace_preimage B S hS φ.hom Z.val X.property hF Z.property⟩ :
         ClosedSubspaces B S hS
-          (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).1).2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (hsq : subspaceInclusion B S hS ⟨yoneda.obj V, hF⟩ (⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 hF Z.2⟩ :
-          ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).1) ≫ φ =
+          (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).obj).property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (hsq : subspaceInclusion B S hS ⟨yoneda.obj V, hF⟩ (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property hF Z.property⟩ :
+          ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).obj) ≫ φ =
       f ≫ subspaceInclusion B S hS X Z) :
     (chartModulePullbackDefiningIdealSheafIso B S hS Z V hF φ hφ).hom =
-      idealSheafMap B S hS (⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 hF Z.2⟩ :
-          ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).1) Z φ f hsq ≫
-        (representedDefiningIdealSheafIso B S hS V hF (⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 hF Z.2⟩ :
-          ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).1)).inv :=
+      idealSheafMap B S hS (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property hF Z.property⟩ :
+          ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).obj) Z φ f hsq ≫
+        (representedDefiningIdealSheafIso B S hS V hF (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property hF Z.property⟩ :
+          ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).obj)).inv :=
   eq_idealSheafMap_comp_representedDefiningIdealSheafIso_inv B S hS V hF _ Z φ f hsq _
     (chartModulePullbackDefiningIdealSheafIso_hom_comp_comparison
       B S hS Z V hF φ hφ)

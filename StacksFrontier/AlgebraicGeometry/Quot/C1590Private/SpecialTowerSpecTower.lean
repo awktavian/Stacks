@@ -46,7 +46,7 @@ theorem towerLimitProj_zero_surjective (hf : ∀ n, Function.Surjective (f n)) :
 `lim Rₙ → Rₙ`. -/
 theorem towerLimitProj_comp (n : ℕ) :
     (f n).comp (towerLimitProj f (n + 1)) = towerLimitProj f n :=
-  RingHom.ext fun r => r.2 n
+  RingHom.ext fun r => r.property n
 
 /-- If `Ker(Rₘ → R₀)` squares to zero, then every element of it is nilpotent of order two. -/
 private theorem sq_eq_zero_of_toBase_eq_zero (hsq : ∀ n, RingHom.ker (toBase f n) ^ 2 = ⊥)
@@ -60,7 +60,7 @@ theorem isNilpotent_of_towerLimitProj_zero (hsq : ∀ n, RingHom.ker (toBase f n
     {r : limit f} (hr : towerLimitProj f 0 r = 0) : IsNilpotent r := by
   refine ⟨2, Subtype.ext (funext fun m => ?_)⟩
   have hm : toBase f m ((r : ∀ n, R n) m) = 0 :=
-    ((mem_sameBase f).1 (limit_le_sameBase f r.2) m).trans hr
+    ((mem_sameBase f).1 (limit_le_sameBase f r.property) m).trans hr
   exact sq_eq_zero_of_toBase_eq_zero f hsq hm
 
 /-- If every kernel `Ker(Rₙ → R₀)` squares to zero, then every element of the kernel of the
@@ -77,7 +77,7 @@ theorem isThickening_specMap_of_isNilpotent {A A' : Type u} [CommRing A] [CommRi
     (φ : A →+* A') (hφ : Function.Surjective φ) (hker : ∀ a, φ a = 0 → IsNilpotent a) :
     Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom φ)) := by
   refine ⟨IsClosedImmersion.spec_of_surjective (CommRingCat.ofHom φ) hφ, ?_⟩
-  show Function.Surjective (PrimeSpectrum.comap φ)
+  change Function.Surjective (PrimeSpectrum.comap φ)
   intro p
   have hp : p ∈ PrimeSpectrum.zeroLocus (RingHom.ker φ : Set A) := fun x hx =>
     nilradical_le_prime p.asIdeal (mem_nilradical.2 (hker x hx))
@@ -115,7 +115,7 @@ theorem isEtaleLimitTower_specSite (hf : ∀ n, Function.Surjective (f n))
       (fun n => specSite B hZ (R n) (hR n)) (fun n => specSiteMap (towerLimitProj f n))
       (fun n => specSiteMap (f n)) where
   comp n := (𝒯).map_injective (by
-    show Spec.map _ ≫ Spec.map _ = Spec.map _
+    change Spec.map _ ≫ Spec.map _ = Spec.map _
     rw [← Spec.map_comp]
     exact congrArg Spec.map (CommRingCat.hom_ext (towerLimitProj_comp f n)))
   isThickening_zero := isThickening_specMap_of_isNilpotent _ (towerLimitProj_zero_surjective f hf)
@@ -186,7 +186,7 @@ theorem isEtaleLimitTower_specSite (hf : ∀ n, Function.Surjective (f n))
         have e4 : (ε (n + 1)).hom (((𝒯).map (b (n + 1))).appTop ((γ (n + 1)).inv x)) =
             (1 : C) ⊗ₜ[limit f] x := ConcreteCategory.congr_hom (hε' (n + 1)) x
         simp only [CommRingCat.comp_apply] at e1 e2
-        show (ε n).hom (((𝒯).map (c n)).appTop (((𝒯).map (b (n + 1))).appTop
+        change (ε n).hom (((𝒯).map (c n)).appTop (((𝒯).map (b (n + 1))).appTop
             ((γ (n + 1)).inv x))) = (CommRingCat.ofHom (T n)) ((ε (n + 1)).hom
             (((𝒯).map (b (n + 1))).appTop ((γ (n + 1)).inv x)))
         rw [e1, e4]

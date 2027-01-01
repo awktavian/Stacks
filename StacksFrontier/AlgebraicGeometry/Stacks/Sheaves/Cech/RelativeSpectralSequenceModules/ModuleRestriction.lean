@@ -326,6 +326,10 @@ private def modulesBotEquivalence (R : Cᵒᵖ ⥤ RingCat.{r}) :
 module universe containing the site and the structure rings. -/
 private lemma presheafModulesGrothendieck (R : Cᵒᵖ ⥤ RingCat.{r}) :
     IsGrothendieckAbelian.{max u v r m} (PresheafOfModules.{max u v r m} R) := by
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m}
+    (⊥ : GrothendieckTopology C)
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m}
+    (⊥ : GrothendieckTopology C)
   have := Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck.{u, v, r, max u v r m}
     (⟨R, Presheaf.isSheaf_bot R⟩ : Sheaf ⊥ RingCat.{r})
   exact IsGrothendieckAbelian.of_equivalence

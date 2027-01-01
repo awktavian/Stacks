@@ -71,9 +71,9 @@ attribute [local instance] chartMeromorphicFunctionAlgebra chartFunctionFieldAlg
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : AlgebraicSpaces B S hS}
-    (hdec : IsDecentSpace B S hS X.1)
-    (hInt : IsIntegralSpace B S hS X.1)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
+    (hdec : IsDecentSpace B S hS X.obj)
+    (hInt : IsIntegralSpace B S hS X.obj)
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
 
 /-- **The geometric claim of Stacks 0EPX.** On a normal, locally Noetherian, integral, decent
 algebraic space `X`, a regular meromorphic section `t` of an invertible `𝒪_X`-module `ℒ` whose
@@ -88,30 +88,30 @@ each member, with algebraic Hartogs
 hypothesis is step three of the flat-descent route,
 `AlgebraicGeometry.Space.ord_chartRatio_eq_zero_of_forall_isUnit_canonicalGenericRatio`. -/
 theorem picardClass_eq_zero_of_forall_isUnit_canonicalGenericRatio
-    (hNormal : IsNormal B S hS X.1)
-    (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsInvertibleModule (B := B) X L)
-    (t : MeromorphicSection.{u, u} B S hS X.1 X.2 L)
-    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L t)
-    (hgen : ∀ W : PrimeDivisor B S hS X.1,
-      ∃ v : ↥(W.genericHenselianLocalRing B S hS X.2 hdec), IsUnit v ∧
-        W.canonicalGenericRatio B S hS X.2 hdec L hL hInt hN t =
-          algebraMap ↥(W.genericHenselianLocalRing B S hS X.2 hdec)
-            (W.genericTotalFractionRing B S hS X.2 hdec) v) :
+    (hNormal : IsNormal B S hS X.obj)
+    (L : Modules.{u, u} B S hS X.obj X.property) (hL : IsInvertibleModule (B := B) X L)
+    (t : MeromorphicSection.{u, u} B S hS X.obj X.property L)
+    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L t)
+    (hgen : ∀ W : PrimeDivisor B S hS X.obj,
+      ∃ v : ↥(W.genericHenselianLocalRing B S hS X.property hdec), IsUnit v ∧
+        W.canonicalGenericRatio B S hS X.property hdec L hL hInt hN t =
+          algebraMap ↥(W.genericHenselianLocalRing B S hS X.property hdec)
+            (W.genericTotalFractionRing B S hS X.property hdec) v) :
     picardClass (B := B) X L hL = 0 := by
   -- The two conditions of Stacks 0EN6, part (2), on such an `X`.
   have hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X,
       localRingDimension B S hS z = 0 := by
     intro z hz
     rwa [weaklyAssociatedPointsOfSpace_eq_setOf_localRingDimension_eq_zero B S hS X
-      (hInt.hasEtaleLocalProperty_isReduced B S hS X.1)] at hz
-  have hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1 :=
-    hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS X.1 X.2 hN
-  refine picardClass_eq_zero_of_generatesOnChart_isAffine_isIntegral B S hS X.2 hNormal hInt
+      (hInt.hasEtaleLocalProperty_isReduced B S hS X.obj)] at hz
+  have hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj :=
+    hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS X.obj X.property hN
+  refine picardClass_eq_zero_of_generatesOnChart_isAffine_isIntegral B S hS X.property hNormal hInt
     L hL t fun V hV hVint ⟨e, hecompat, hebij⟩ => ?_
   have : AlgebraicGeometry.IsIntegral (chartScheme V) := hVint
   have : IsLocallyNoetherian (chartScheme V) := isLocallyNoetherian_chartScheme B S hS X hN V
   have : AlgebraicGeometry.IsNormal (chartScheme V) :=
-    (isNormal_iff_forall_etale B S hS X.1 X.2).mp hNormal V.obj.left V.obj.hom V.property
+    (isNormal_iff_forall_etale B S hS X.obj X.property).mp hNormal V.obj.left V.obj.hom V.property
   exact generatesOnChart_of_forall_ord_eq_zero B S hS X L V e hecompat hebij t hwa hfin hV
     (chartRatio_ne_zero_of_isRegularMeromorphicSection B S hS X L V e hecompat hebij t hwa hfin
       hV hreg)

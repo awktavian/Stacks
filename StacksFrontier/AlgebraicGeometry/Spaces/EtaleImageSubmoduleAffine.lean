@@ -33,6 +33,9 @@ affine charts.
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules.ImageSubsheaf
@@ -58,11 +61,10 @@ theorem toImageSubmodule_ι (φ : G ⟶ M) : toImageSubmodule φ ≫ (imageSubmo
 /-- The factorization through the image submodule is an epimorphism. -/
 instance epi_toImageSubmodule (φ : G ⟶ M) : Epi (toImageSubmodule φ) := by
   refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} s => ?_⟩
-  refine GrothendieckTopology.superset_covering _ (fun V g hg => ?_) s.2
+  refine GrothendieckTopology.superset_covering _ (fun V g hg => ?_) s.property
   obtain ⟨m, hm⟩ := (mem_rangeSubmodule_obj_iff φ _ _).1 hg
   exact ⟨m, Subtype.ext hm⟩
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian in
 /-- **The image submodule of a morphism of quasi-coherent `𝒪_F`-modules is quasi-coherent.** -/
 theorem isQuasicoherentOnSite_imageSubmodule (φ : G ⟶ M) (hG : G.IsQuasicoherentOnSite)
     (hM : M.IsQuasicoherentOnSite) :

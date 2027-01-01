@@ -138,21 +138,21 @@ def zariskiReadingHom (T : BigFppfOver B S hS)
 /-- **The restriction `f^*Φ : f^*A₁ ⟶ f^*A₂` of a unital homomorphism to a scheme point**: the
 pullback of `Φ` along the morphism of small étale ringed topoi of `f`, read on the Zariski opens
 of the scheme of `T`. -/
-def pointAlgebraHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) :
+def pointAlgebraHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) :
     SheafOfModules.GradedAlgebra.UnitalHom (zariskiReading T (etalePointAlgebra A₁ T f))
       (zariskiReading T (etalePointAlgebra A₂ T f)) :=
   zariskiReadingHom T (etaleUnitalPull (pointHom f) Φ)
 
 /-- In degree `n`, `pointAlgebraHom Φ T f` is the pushforward along the Zariski-opens structure
 map of the degree-`n` component of the pullback of `Φ` along `pointHom f`. -/
-theorem pointAlgebraHom_app (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+theorem pointAlgebraHom_app (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (pointAlgebraHom Φ T f).app n =
       (SheafOfModules.pushforward (selfOpensStructureMap B S hS T)).map
         ((etalePullHom (pointHom f) Φ.toHom).app n) := rfl
 
 /-- `gradedPullRestriction_naturality` at a scheme point, on sections. -/
 theorem pointGradedPullRestriction_naturality_val_app {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
+    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
     (O : (chartScheme (idEtaleChart B S hS T)).Opensᵒᵖ)
     (x : ((zariskiReading T (etalePointAlgebra A₁ T f)).piece n).val.obj O) :
     ((etalePullHom (pointHom f) Φ.toHom ≫
@@ -173,7 +173,7 @@ theorem pointGradedPullRestriction_naturality_val_app {T T' : BigFppfOver B S hS
 /-- The restriction maps of the pulled-back algebras commute with the pullbacks of `Φ`, on
 sections. -/
 theorem pointGradedPullRestriction_app_val_app {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
+    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
     (O : (chartScheme (idEtaleChart B S hS T)).Opensᵒᵖ)
     (x : ((zariskiReading T (etalePointAlgebra A₁ T f)).piece n).val.obj O) :
     ((gradedPullRestriction (representedSpaceMap B S hS τ) (pointHom f) (pointHom f')
@@ -190,7 +190,7 @@ theorem pointGradedPullRestriction_app_val_app {T T' : BigFppfOver B S hS} (τ :
 /-- The restriction maps of the restricted algebras commute with the restrictions of `Φ`, on
 sections over a Zariski open, written through the sections of direct images. -/
 theorem pointRestriction_naturality_section {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
+    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
     (O : (chartScheme (idEtaleChart B S hS T)).Opensᵒᵖ)
     (x : ((zariskiReading T (etalePointAlgebra A₁ T f)).piece n).val.obj O) :
     ((Sheaf.moduleSheafFunctor (testRing T')).map
@@ -212,7 +212,7 @@ theorem pointRestriction_naturality_section {T T' : BigFppfOver B S hS} (τ : T'
 
 /-- **The restriction maps of the restricted algebras commute with the restrictions of `Φ`.** -/
 theorem pointRestriction_comp_pointAlgebraHom_app {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
     (pointRestriction A₁ τ f f' hf).app n ≫
       (Stacks.RingedSpace.pushforwardFunctor
         (ringedSpaceHom ((BigFppfOver.toScheme B S hS).map τ))).map
@@ -225,13 +225,13 @@ theorem pointRestriction_comp_pointAlgebraHom_app {T T' : BigFppfOver B S hS} (�
 `τ : T' ⟶ T`, the comparison `τ^*(f^*A) ⟶ (f ∘ τ)^*A` intertwines `τ^*(f^*Φ)` and
 `(f ∘ τ)^*Φ`. -/
 theorem pointComparison_comp_pointAlgebraHom_app {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
     (pointComparison A₁ τ f f' hf).app n ≫ (pointAlgebraHom Φ T' f').app n =
       (baseAlgebraMapHom ((BigFppfOver.toScheme B S hS).map τ) (pointAlgebraHom Φ T f)).app n ≫
         (pointComparison A₂ τ f f' hf).app n := by
   set adj := Stacks.RingedSpace.pullbackAdjunction
     (ringedSpaceHom ((BigFppfOver.toScheme B S hS).map τ))
-  show (adj.homEquiv _ _).symm ((pointRestriction A₁ τ f f' hf).app n) ≫ _ =
+  change (adj.homEquiv _ _).symm ((pointRestriction A₁ τ f f' hf).app n) ≫ _ =
     _ ≫ (adj.homEquiv _ _).symm ((pointRestriction A₂ τ f f' hf).app n)
   exact (adj.homEquiv_naturality_right_symm _ _).symm.trans
     ((congrArg (adj.homEquiv _ _).symm
@@ -242,7 +242,7 @@ theorem pointComparison_comp_pointAlgebraHom_app {T T' : BigFppfOver B S hS} (τ
 theorem pointAlgebraHom_comp_app
     {A₃ : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)}
     (Ψ : SheafOfModules.GradedAlgebra.UnitalHom A₂ A₃) (T : BigFppfOver B S hS)
-    (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (pointAlgebraHom (Φ.comp Ψ) T f).app n =
       (pointAlgebraHom Φ T f).app n ≫ (pointAlgebraHom Ψ T f).app n := by
   rw [pointAlgebraHom_app, pointAlgebraHom_app, pointAlgebraHom_app]
@@ -310,11 +310,51 @@ theorem smallPresentationMap_comp {D : GradedAlgebra.{t, a} R}
       (smallPresentationMap.{t, a, w} g).comp (smallPresentationMap.{t, a, w} h) := by
   refine UnitalHom.ext fun n => ?_
   ext U x
-  show (smallPieceEquiv D n U).symm ((h.app n).val.app U ((g.app n).val.app U
+  change (smallPieceEquiv D n U).symm ((h.app n).val.app U ((g.app n).val.app U
       (smallPieceEquiv A n U x))) =
     (smallPieceEquiv D n U).symm ((h.app n).val.app U (smallPieceEquiv B n U
       ((smallPieceEquiv B n U).symm ((g.app n).val.app U (smallPieceEquiv A n U x)))))
   rw [LinearEquiv.apply_symm_apply]
+
+/-- **`smallPresentationMap` keeps isomorphisms**: if the degree-`n` component of `g` is an
+isomorphism of sheaves of modules, so is the degree-`n` component of the homomorphism of the small
+presentations, its inverse being the inverse of `g.app n` conjugated by the same identifications
+of sections. -/
+theorem isIso_smallPresentationMap_app (g : UnitalHom A B) (n : ℤ) (hg : IsIso (g.app n)) :
+    IsIso ((smallPresentationMap.{t, a, w} g).app n) := by
+  have hinv : ∀ (U : Cᵒᵖ) (y : (B.piece n).val.obj U),
+      (g.app n).val.app U ((inv (g.app n)).val.app U y) = y := fun U y =>
+    congrArg (fun k : B.piece n ⟶ B.piece n => k.val.app U y) (IsIso.inv_hom_id (g.app n))
+  have hhom : ∀ (U : Cᵒᵖ) (x : (A.piece n).val.obj U),
+      (inv (g.app n)).val.app U ((g.app n).val.app U x) = x := fun U x =>
+    congrArg (fun k : A.piece n ⟶ A.piece n => k.val.app U x) (IsIso.hom_inv_id (g.app n))
+  let φ : (smallPresentation.{t, a, w} B).piece n ⟶ (smallPresentation.{t, a, w} A).piece n :=
+    ⟨{
+      app := fun U => ModuleCat.ofHom
+        ((smallPieceEquiv A n U).symm.toLinearMap ∘ₗ ((inv (g.app n)).val.app U).hom ∘ₗ
+          (smallPieceEquiv B n U).toLinearMap)
+      naturality := fun {U V} f => by
+        ext x
+        change (smallPieceEquiv A n V).symm ((inv (g.app n)).val.app V (smallPieceEquiv B n V
+            ((smallPiece B n).val.map f x))) =
+          (smallPiece A n).val.map f ((smallPieceEquiv A n U).symm
+            ((inv (g.app n)).val.app U (smallPieceEquiv B n U x)))
+        refine ((congrArg (fun z => (smallPieceEquiv A n V).symm ((inv (g.app n)).val.app V z))
+          (smallPieceEquiv_naturality B n f x)).trans ?_).trans
+            ((smallPresentationEquiv A).map_symm n f _).symm
+        exact congrArg (smallPieceEquiv A n V).symm
+          (PresheafOfModules.naturality_apply (inv (g.app n)).val f _) }⟩
+  refine ⟨φ, ?_, ?_⟩
+  · ext U x
+    change (smallPieceEquiv A n U).symm ((inv (g.app n)).val.app U (smallPieceEquiv B n U
+        ((smallPieceEquiv B n U).symm ((g.app n).val.app U (smallPieceEquiv A n U x))))) = x
+    rw [LinearEquiv.apply_symm_apply, hhom]
+    exact (smallPieceEquiv A n U).symm_apply_apply x
+  · ext U x
+    change (smallPieceEquiv B n U).symm ((g.app n).val.app U (smallPieceEquiv A n U
+        ((smallPieceEquiv A n U).symm ((inv (g.app n)).val.app U (smallPieceEquiv B n U x))))) = x
+    rw [LinearEquiv.apply_symm_apply, hinv]
+    exact (smallPieceEquiv B n U).symm_apply_apply x
 
 end SheafOfModules.GradedAlgebra
 
@@ -345,17 +385,17 @@ noncomputable def toSheafGradedAlgebraHom {Z : Scheme.{u}}
 section Map
 
 variable {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
 
 local notation "𝔰₁" => RelativeProjSituation.mk B S hS X 𝒜₁ h₁c h₁n h₁q h₁k
@@ -376,14 +416,14 @@ homomorphism of the restricted algebras of the two situations in the sense of Si
 transported to the re-presentations of the algebras with sections in the universe of the
 schemes. -/
 noncomputable def restrictHom (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) :
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) :
     SheafGradedAlgebraHom ((𝔰₁).shrink.pointAlgebra T f) ((𝔰₂).shrink.pointAlgebra T f) :=
   toSheafGradedAlgebraHom
     (@pointAlgebraHom B S hS X _ _ (shrinkMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ) T f)
 
 /-- The degree-`n` component of `restrictHom` is that of the restriction `pointAlgebraHom`. -/
 theorem restrictHom_toSituationHom_app (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (restrictHom h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ T f).toSituationHom.app n =
       (@pointAlgebraHom B S hS X _ _ (shrinkMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ) T f).app n :=
   rfl
@@ -391,7 +431,7 @@ theorem restrictHom_toSituationHom_app (ψ : SheafOfModules.GradedAlgebra.Unital
 /-- `restrictHom` is an epimorphism in degree `n` exactly when the restriction `pointAlgebraHom`
 of the shrunk map is. -/
 theorem epi_restrictHom_app_iff (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     Epi ((restrictHom h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ T f).app n) ↔
       Epi ((@pointAlgebraHom B S hS X _ _ (shrinkMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ) T
         f).app n) :=

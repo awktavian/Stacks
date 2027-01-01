@@ -154,7 +154,7 @@ theorem algebraMap_notMem_maximalIdeal_pow {A : Type u} [CommRing A] [IsDedekind
       (Module.finrank K L + 1)]
     exact Module.length_le_of_surjective (Submodule.factor hmap)
       (Submodule.factor_surjective hmap)
-  have hepos : 0 < q.ramificationIdx A := Ideal.ramificationIdx_pos q A
+  have hepos : 0 < q.ramificationIdx A := Ideal.ramificationIdx_pos A q
   have hge : Module.finrank K L + 1 ≤ q.ramificationIdx A := by
     rw [Ideal.ramificationIdx_def] at hepos ⊢
     have hne : Module.length (Localization.AtPrime q)
@@ -162,7 +162,7 @@ theorem algebraMap_notMem_maximalIdeal_pow {A : Type u} [CommRing A] [IsDedekind
       intro htop
       rw [htop] at hepos
       simp at hepos
-    rw [← ENat.coe_toNat hne] at hlen
+    rw [← ENat.natCast_toNat hne] at hlen
     exact_mod_cast hlen
   -- the fundamental identity bounds it by `d`
   have hsum := Ideal.sum_ramification_inertia_eq_finrank (q.under A) (integralClosure A L)
@@ -170,7 +170,7 @@ theorem algebraMap_notMem_maximalIdeal_pow {A : Type u} [CommRing A] [IsDedekind
   have hle : q.ramificationIdx A * q.inertiaDeg A ≤ Module.finrank K L := by
     rw [← hsum]
     exact Finset.single_le_sum (f := fun q' : (q.under A).primesOver (integralClosure A L) ↦
-      q'.1.ramificationIdx A * q'.1.inertiaDeg A) (fun _ _ ↦ Nat.zero_le _)
+      q'.val.ramificationIdx A * q'.val.inertiaDeg A) (fun _ _ ↦ Nat.zero_le _)
       (Finset.mem_univ ⟨q, inferInstance, ⟨rfl⟩⟩)
   have : q.ramificationIdx A ≤ Module.finrank K L :=
     le_trans (Nat.le_mul_of_pos_right _ (Ideal.inertiaDeg_pos q A)) hle

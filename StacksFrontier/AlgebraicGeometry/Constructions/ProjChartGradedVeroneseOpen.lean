@@ -112,7 +112,7 @@ theorem iSup_nonvanishingOpen_pullback_eq_top :
   refine Opens.ext ?_
   simp only [Scheme.Hom.coe_preimage, Opens.coe_top]
   rw [Set.eq_univ_iff_forall]
-  exact fun x => hVgen x.2
+  exact fun x => hVgen x.property
 
 /-- **Over an open `V` on which the degree-`d` values of `ψ` generate `L ^⊗ d`, the morphism
 `r_{L, ψ}` of [Stacks, Tag 01NK] is the morphism of [Stacks, Tag 01N8] attached to the Veronese
@@ -158,12 +158,13 @@ theorem homOfLE_glued_eq_gluedVeronese_pullback :
             ((GradedSections.pullback V.ι ψ).toFun d g)).ι
             ≫ T.homOfLE (hVgen.trans (iSup_nonvanishingOpen_le_coveringOpen 𝒜 ψ hd))
         = V.ι.resLE (nonvanishingOpen T (natTensorPow L d) (ψ.toFun d g)) _ hW
-            ≫ T.homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen_of_pos g.2 hd) := by
+            ≫ T.homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen_of_pos g.property hd) := by
       rw [← cancel_mono ψ.coveringOpen.ι, Category.assoc, Category.assoc, Scheme.homOfLE_ι,
         Scheme.homOfLE_ι, Scheme.Hom.resLE_comp_ι]
-    rw [← Category.assoc, hsplit, Category.assoc, ψ.homOfLE_glued_of_pos g.2 hd,
+    rw [← Category.assoc, hsplit, Category.assoc, ψ.homOfLE_glued_of_pos g.property hd,
       ι_gluedVeronese 𝒜 (GradedSections.pullback V.ι ψ) hd htop g]
-    exact resLE_chartToProj V.ι L ψ (GradedSections.pullback V.ι ψ) (pullback_toFun_eq 𝒜 ψ) g.2 hd
+    exact resLE_chartToProj V.ι L ψ (GradedSections.pullback V.ι ψ) (pullback_toFun_eq 𝒜 ψ)
+        g.property hd
       le_rfl hW le_rfl
   rw [← cancel_epi (⨆ g : 𝒜 d, nonvanishingOpen V.toScheme
     (natTensorPow ((Scheme.Modules.pullback V.ι).obj L) d)

@@ -104,8 +104,8 @@ public abbrev HasSmoothFiniteTypeNeighborhoods
     ∀ (s : S), i₀ (IsLocalRing.closedPoint k) = s →
       ∃ (U : AlgebraicGeometry.BigFppfOver B S hS)
         (x : 𝒳.val.obj) (hx : 𝒳.val.p.obj x = U)
-        (u₀ : U.left.1)
-        (e : U.left.1.residueField u₀ ≃+* k)
+        (u₀ : U.left.obj)
+        (e : U.left.obj.residueField u₀ ≃+* k)
         (r : x₀ ⟶ x)
         (f : (schemeFibredCategory B S hS U).val ⥤ᵇ 𝒳.val),
         LocallyOfFiniteType (B.inclusion.map U.hom) ∧
@@ -116,15 +116,15 @@ public abbrev HasSmoothFiniteTypeNeighborhoods
             (𝒳.val.p ⋙ Over.post B.inclusion).map r ≫
             eqToHom (congrArg (Over.post B.inclusion).obj hx)).left =
           Spec.map (CommRingCat.ofHom e.toRingHom) ≫
-            U.left.1.fromSpecResidueField u₀) ∧
+            U.left.obj.fromSpecResidueField u₀) ∧
         Nonempty ((Functor.twoYonedaEvaluation 𝒳.val.p U).obj f ≅
           (⟨x, hx⟩ : 𝒳.val.p.Fiber U)) ∧
         (∃ _hrep : IsRepresentableByAlgebraicSpaces B S hS f,
           ∀ (V : AlgebraicGeometry.BigFppfOver B S hS)
-            (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+            (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
             (_hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-            (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-            (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.1 V.left.2 F),
+            (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+            (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.obj V.left.property F),
             Nonempty (StacksRepresentableCFG.EquivalenceOver
               (TwoFibreProductOver.fst (Over.map V.hom)
                 (schemeFibredCategory B S hS U).val.p 𝒳.val.p y
@@ -133,7 +133,7 @@ public abbrev HasSmoothFiniteTypeNeighborhoods
             AlgebraicGeometry.Space.IsSmooth B S hS
               (AlgebraicGeometry.algebraicSpaceMap B S hS V
                 ((spacesOverSmallerBaseFunctor
-                  B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom)
+                  B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom)
 
 private theorem residueField_spec_mem {X : Scheme.{u}} (hX : B.Contains X) (x : X) :
     B.Contains (Spec (X.residueField x)) := by
@@ -165,7 +165,7 @@ private theorem fieldPointOverSchemePoint_schemePoint
     Space.schemePoint B S hS U (fieldPointOverSchemePoint B S hS U x) = x := by
   let X := (AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U
   let kobj : B.Schemes := B.obj (residueField_spec_mem B U.left.property x)
-  show B.inclusion.map (B.inclusion.preimage (X := kobj) (Y := U.left)
+  change B.inclusion.map (B.inclusion.preimage (X := kobj) (Y := U.left)
     (X.fromSpecResidueField x)) _ = x
   rw [B.inclusion.map_preimage]
   exact Scheme.fromSpecResidueField_apply x _
@@ -175,7 +175,7 @@ private theorem isSurjective_of_isOpen_of_finiteTypePoints_lift
     (_hF : AlgebraicGeometry.IsAlgebraicSpace B S hS F)
     (U : AlgebraicGeometry.BigFppfOver B S hS) (f : F ⟶ yoneda.obj U)
     (hf : AlgebraicGeometry.Space.IsOpenMorphism B S hS f)
-    (hpoints : ∀ x : U.left.1, AlgebraicGeometry.IsFiniteTypePoint x →
+    (hpoints : ∀ x : U.left.obj, AlgebraicGeometry.IsFiniteTypePoint x →
       (fieldPointOverSchemePoint B S hS U x).class ∈
         Set.range (Space.pointsMap B S hS F f)) :
     Space.IsSurjective B S hS f := by
@@ -203,7 +203,7 @@ private theorem isSurjective_of_isSmooth_of_finiteTypePoints_lift
     (hF : AlgebraicGeometry.IsAlgebraicSpace B S hS F)
     (U : AlgebraicGeometry.BigFppfOver B S hS) (f : F ⟶ yoneda.obj U)
     (hf : AlgebraicGeometry.Space.IsSmooth B S hS f)
-    (hpoints : ∀ x : U.left.1, AlgebraicGeometry.IsFiniteTypePoint x →
+    (hpoints : ∀ x : U.left.obj, AlgebraicGeometry.IsFiniteTypePoint x →
       (fieldPointOverSchemePoint B S hS U x).class ∈
         Set.range (Space.pointsMap B S hS F f)) :
     Space.IsSurjective B S hS f :=
@@ -228,30 +228,30 @@ private theorem nonempty_section_of_equivalenceOver
 private theorem fieldPoint_mem_range_algebraicSpaceMap_of_nonempty_section
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (V : AlgebraicGeometry.BigFppfOver B S hS)
-    (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.1 V.left.2 F)
+    (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.obj V.left.property F)
     (p : Space.FieldValuedPoint B S hS (yoneda.obj V))
     (hp : Nonempty (F.obj (Opposite.op (Over.mk p.value.left)))) :
     p.class ∈ Set.range (Space.pointsMap B S hS _
       (AlgebraicGeometry.algebraicSpaceMap B S hS V
         ((spacesOverSmallerBaseFunctor
-          B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom) := by
+          B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom) := by
   obtain ⟨s⟩ := hp
-  let G := (spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩
+  let G := (spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩
   let z : ((OverShriek.relocalizePresheafFunctor V.hom).obj F).obj
       (Opposite.op p.siteObject) := ⟨⟨p.value.left, s⟩, p.value.w⟩
-  let q : Space.FieldValuedPoint B S hS G.1.left :=
+  let q : Space.FieldValuedPoint B S hS G.obj.left :=
     { carrier := p.carrier
       contained := p.contained
       toBase := p.toBase
       value := ((spacesOverSmallerBaseFunctorForgetIso
-        B V.left.1 S V.left.2 hS V.hom).inv.app ⟨F, hF⟩).app _ z }
+        B V.left.obj S V.left.property hS V.hom).inv.app ⟨F, hF⟩).app _ z }
   refine ⟨q.class, ?_⟩
-  show (Space.FieldValuedPoint.map B S hS G.1.left G.1.hom q).class = p.class
-  have hz : G.1.hom.app _ q.value = p.value :=
+  change (Space.FieldValuedPoint.map B S hS G.obj.left G.obj.hom q).class = p.class
+  have hz : G.obj.hom.app _ q.value = p.value :=
     spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-      B V.left.1 S V.left.2 hS V.hom ⟨F, hF⟩ (Opposite.op p.siteObject) z
-  have hq : Space.FieldValuedPoint.map B S hS G.1.left G.1.hom q = p := by
+      B V.left.obj S V.left.property hS V.hom ⟨F, hF⟩ (Opposite.op p.siteObject) z
+  have hq : Space.FieldValuedPoint.map B S hS G.obj.left G.obj.hom q = p := by
     cases p
     dsimp only [Space.FieldValuedPoint.map, q]
     congr 1
@@ -261,10 +261,10 @@ private theorem fieldPoint_mem_range_algebraicSpaceMap_of_nonempty_section
 private theorem fieldPoint_mem_range_algebraicSpaceMap_of_object
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (V : AlgebraicGeometry.BigFppfOver B S hS)
-    (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.1 V.left.2 F)
+    (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.obj V.left.property F)
     {D : Type w} [Category.{v} D]
-    (q : D ⥤ AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)
+    (q : D ⥤ AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)
     (e : StacksRepresentableCFG.EquivalenceOver q
       (presheafOfCategories (F ⋙ typeToCat)).p)
     (p : Space.FieldValuedPoint B S hS (yoneda.obj V))
@@ -272,7 +272,7 @@ private theorem fieldPoint_mem_range_algebraicSpaceMap_of_object
     p.class ∈ Set.range (Space.pointsMap B S hS _
       (AlgebraicGeometry.algebraicSpaceMap B S hS V
         ((spacesOverSmallerBaseFunctor
-          B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom) := by
+          B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom) := by
   apply fieldPoint_mem_range_algebraicSpaceMap_of_nonempty_section B S hS V F hF p
   simpa only [hx] using nonempty_section_of_equivalenceOver q F e x
 
@@ -308,7 +308,7 @@ private theorem exists_iso_schemePoint_obj_of_hom
   have hmap : p.IsHomLift a (g.map δ) := (isStronglyCartesian_map_over p hp g δ).toIsHomLift
   let ehom : g.obj (Over.mk (𝟙 W)) ⟶ x :=
     Functor.Fiber.fiberInclusion.map heval.some.hom
-  have he : p.IsHomLift (𝟙 W) ehom := heval.some.hom.2
+  have he : p.IsHomLift (𝟙 W) ehom := heval.some.hom.property
   let s : g.obj (Over.mk a) ⟶ x := g.map δ ≫ ehom
   have hs : p.IsHomLift a s :=
     IsHomLift.comp_lift_id_right' p a (g.map δ) W ehom
@@ -317,7 +317,7 @@ private theorem exists_iso_schemePoint_obj_of_hom
   let iso := Functor.IsStronglyCartesian.domainIsoOfBaseIso p
     (f := a) (f' := a) (g := Iso.refl A) (by simp) s r
   refine ⟨iso, ?_⟩
-  show p.IsHomLift (𝟙 A)
+  change p.IsHomLift (𝟙 A)
     (Functor.IsStronglyCartesian.domainIsoOfBaseIso p (g := Iso.refl A) _ s r).hom
   rw [Functor.IsStronglyCartesian.domainIsoOfBaseIso_hom]
   exact Functor.IsStronglyCartesian.map_isHomLift p a s _ r
@@ -347,9 +347,9 @@ private theorem fieldPoint_mem_range_algebraicSpaceMap_of_hom
     (x : 𝒳.val.obj) (hx : 𝒳.val.p.obj x = W)
     (heval : Nonempty ((Functor.twoYonedaEvaluation 𝒳.val.p W).obj g ≅
       (⟨x, hx⟩ : 𝒳.val.p.Fiber W)))
-    (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
-    (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.1 V.left.2 F)
+    (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
+    (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.obj V.left.property F)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom)
         (schemeFibredCategory B S hS W).val.p 𝒳.val.p y g.toFunctor)
@@ -361,7 +361,7 @@ private theorem fieldPoint_mem_range_algebraicSpaceMap_of_hom
     p.class ∈ Set.range (Space.pointsMap B S hS _
       (AlgebraicGeometry.algebraicSpaceMap B S hS V
         ((spacesOverSmallerBaseFunctor
-          B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom) := by
+          B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom) := by
   obtain ⟨z, hz⟩ := exists_twoFibreProductOver_of_hom 𝒳.val.p 𝒳.property
     (Over.map V.hom) y g x hx heval (Over.mk p.value.left) a r hr
   exact fieldPoint_mem_range_algebraicSpaceMap_of_object B S hS V F hF _ e p z hz
@@ -370,15 +370,15 @@ private theorem exists_fieldBaseOver_iso
     {F : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (p : Space.FieldValuedPoint B S hS F)
     [LocallyOfFiniteType p.toBase] [QuasiCompact p.toBase] :
-    ∃ d : finiteTypeFieldBaseData S, Nonempty (p.siteObject ≅ fieldBaseOver B S hS d.1) := by
+    ∃ d : finiteTypeFieldBaseData S, Nonempty (p.siteObject ≅ fieldBaseOver B S hS d.val) := by
   obtain ⟨d, e, he⟩ := exists_finiteTypeFieldBaseMap S p.carrier p.toBase
-  let eSpec : Spec (.of p.carrier) ≅ Spec (.of (FreeCommRing S.size.out ⧸ d.1.2.1.1)) :=
+  let eSpec : Spec (.of p.carrier) ≅ Spec (.of (FreeCommRing S.size.out ⧸ d.val.2.1.val)) :=
     Scheme.Spec.mapIso e.toCommRingCatIso.op
-  let eSite : p.siteObject.left ≅ (fieldBaseOver B S hS d.1).left :=
+  let eSite : p.siteObject.left ≅ (fieldBaseOver B S hS d.val).left :=
     B.inclusion.preimageIso eSpec
   refine ⟨d, ⟨Over.isoMk eSite ?_⟩⟩
   apply B.inclusion.map_injective
-  show B.inclusion.map eSite.hom ≫ fieldBaseMap S d.1 = p.toBase
+  change B.inclusion.map eSite.hom ≫ fieldBaseMap S d.val = p.toBase
   dsimp only [eSite, Functor.preimageIso]
   rw [Functor.map_preimage]
   exact he
@@ -387,12 +387,12 @@ private theorem exists_hom_of_iso_base
     {C : Type*} [Category C] {D : Type*} [Category D]
     (p : D ⥤ C) (hp : p.IsFiberedInGroupoids)
     {A A' W : C} (e : A ≅ A') (x : p.Fiber A) (z : p.Fiber W)
-    (h : ∀ x' : p.Fiber A', ∃ (a : A' ⟶ W) (r : x'.1 ⟶ z.1),
+    (h : ∀ x' : p.Fiber A', ∃ (a : A' ⟶ W) (r : x'.val ⟶ z.val),
       p.IsHomLift a r) :
-    ∃ (a : A ⟶ W) (r : x.1 ⟶ z.1), p.IsHomLift a r := by
+    ∃ (a : A ⟶ W) (r : x.val ⟶ z.val), p.IsHomLift a r := by
   let : p.IsFibered := hp.isFibered
   let x' := Functor.pullbackFiber p x e.inv
-  let s : x'.1 ⟶ x.1 := Functor.IsPreFibered.pullbackMap x.2 e.inv
+  let s : x'.val ⟶ x.val := Functor.IsPreFibered.pullbackMap x.property e.inv
   have hs : p.IsHomLift e.inv s := inferInstance
   have hsCart : p.IsStronglyCartesian e.inv s := hp.isStronglyCartesian_homLift e.inv s
   have hsIso : IsIso s := Functor.IsStronglyCartesian.isIso_of_base_isIso p e.inv s
@@ -427,7 +427,7 @@ private def precomposeSchemePoint_evaluationIso
   let δ : (Over.map a).obj (Over.mk (𝟙 U)) ⟶ Over.mk (𝟙 V) :=
     Over.homMk a (by simp)
   have hcart : p.IsStronglyCartesian a (g.map δ) := isStronglyCartesian_map_over p hp g δ
-  exact (Restriction.ofCartesian y.2 x.2 (g.map δ) hcart).fiberIso.symm
+  exact (Restriction.ofCartesian y.property x.property (g.map δ) hcart).fiberIso.symm
 
 private theorem schemePoint_iso_of_evaluation_iso
     {C : Type u} [Category C] {D : Type w} [Category.{v} D]
@@ -446,13 +446,13 @@ private theorem exists_hom_to_glued_object
     (p : D ⥤ C) [p.IsFibered] {A U W : C}
     (j : U ⟶ W) (z : p.Fiber W) (x : p.Fiber U)
     (e : Functor.pullbackFiber p z j ≅ x)
-    (y : p.Fiber A) (a : A ⟶ U) (r : y.1 ⟶ x.1)
+    (y : p.Fiber A) (a : A ⟶ U) (r : y.val ⟶ x.val)
     (hr : p.IsHomLift a r) :
-    ∃ s : y.1 ⟶ z.1, p.IsHomLift (a ≫ j) s := by
-  let t : x.1 ⟶ (Functor.pullbackFiber p z j).1 :=
+    ∃ s : y.val ⟶ z.val, p.IsHomLift (a ≫ j) s := by
+  let t : x.val ⟶ (Functor.pullbackFiber p z j).val :=
     Functor.Fiber.fiberInclusion.map e.inv
-  have ht : p.IsHomLift (𝟙 U) t := e.inv.2
-  let q := Functor.IsPreFibered.pullbackMap z.2 j
+  have ht : p.IsHomLift (𝟙 U) t := e.inv.property
+  let q := Functor.IsPreFibered.pullbackMap z.property j
   have hq : p.IsHomLift j q := inferInstance
   have htq : p.IsHomLift j (t ≫ q) :=
     IsHomLift.comp_lift_id_left' p U t j q
@@ -463,14 +463,14 @@ private theorem exists_hom_of_field_models
       (AlgebraicGeometry.BigFppfOver B S hS))
     (W : AlgebraicGeometry.BigFppfOver B S hS) (z : 𝒳.val.p.Fiber W)
     (hmodels : ∀ d : finiteTypeFieldBaseData S,
-      ∀ x : 𝒳.val.p.Fiber (fieldBaseOver B S hS d.1),
-      ∃ (a : fieldBaseOver B S hS d.1 ⟶ W) (r : x.1 ⟶ z.1),
+      ∀ x : 𝒳.val.p.Fiber (fieldBaseOver B S hS d.val),
+      ∃ (a : fieldBaseOver B S hS d.val ⟶ W) (r : x.val ⟶ z.val),
         𝒳.val.p.IsHomLift a r)
     {F : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (p : Space.FieldValuedPoint B S hS F)
     [LocallyOfFiniteType p.toBase] [QuasiCompact p.toBase]
     (x : 𝒳.val.p.Fiber p.siteObject) :
-    ∃ (a : p.siteObject ⟶ W) (r : x.1 ⟶ z.1), 𝒳.val.p.IsHomLift a r := by
+    ∃ (a : p.siteObject ⟶ W) (r : x.val ⟶ z.val), 𝒳.val.p.IsHomLift a r := by
   obtain ⟨d, ⟨e⟩⟩ := exists_fieldBaseOver_iso B S hS p
   exact exists_hom_of_iso_base 𝒳.val.p 𝒳.property e x z (hmodels d)
 
@@ -482,15 +482,15 @@ private theorem isSurjective_of_field_models [IsLocallyNoetherian S]
     (g : (schemeFibredCategory B S hS W).val ⥤ᵇ 𝒳.val)
     (heval : Nonempty ((Functor.twoYonedaEvaluation 𝒳.val.p W).obj g ≅ z))
     (hmodels : ∀ d : finiteTypeFieldBaseData S,
-      ∀ x : 𝒳.val.p.Fiber (fieldBaseOver B S hS d.1),
-      ∃ (a : fieldBaseOver B S hS d.1 ⟶ W) (r : x.1 ⟶ z.1),
+      ∀ x : 𝒳.val.p.Fiber (fieldBaseOver B S hS d.val),
+      ∃ (a : fieldBaseOver B S hS d.val ⟶ W) (r : x.val ⟶ z.val),
         𝒳.val.p.IsHomLift a r)
     (V : AlgebraicGeometry.BigFppfOver B S hS)
     [LocallyOfFiniteType (B.inclusion.map V.hom)]
-    (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+    (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
     (hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-    (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.1 V.left.2 F)
+    (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.obj V.left.property F)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom)
         (schemeFibredCategory B S hS W).val.p 𝒳.val.p y g.toFunctor)
@@ -498,32 +498,32 @@ private theorem isSurjective_of_field_models [IsLocallyNoetherian S]
     (hsmooth : AlgebraicGeometry.Space.IsSmooth B S hS
       (AlgebraicGeometry.algebraicSpaceMap B S hS V
         ((spacesOverSmallerBaseFunctor
-          B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom) :
+          B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom) :
     Space.IsSurjective B S hS
       (AlgebraicGeometry.algebraicSpaceMap B S hS V
         ((spacesOverSmallerBaseFunctor
-          B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom := by
-  let G := (spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩
+          B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom := by
+  let G := (spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩
   apply isSurjective_of_isSmooth_of_finiteTypePoints_lift B S hS G.property V
-    G.1.hom hsmooth
+    G.obj.hom hsmooth
   intro v hv
   let p := fieldPointOverSchemePoint B S hS V v
-  have hbase : p.toBase = V.left.1.fromSpecResidueField v ≫ B.inclusion.map V.hom := by
+  have hbase : p.toBase = V.left.obj.fromSpecResidueField v ≫ B.inclusion.map V.hom := by
     have hstep : B.inclusion.map
-        ((B.inclusion.preimage (V.left.1.fromSpecResidueField v) :
+        ((B.inclusion.preimage (V.left.obj.fromSpecResidueField v) :
           p.siteObject.left ⟶ V.left) ≫ V.hom) =
-        V.left.1.fromSpecResidueField v ≫ B.inclusion.map V.hom :=
+        V.left.obj.fromSpecResidueField v ≫ B.inclusion.map V.hom :=
       (B.inclusion.map_comp _ _).trans
         (congrArg (· ≫ B.inclusion.map V.hom) (B.inclusion.map_preimage _))
     exact hstep
-  have : LocallyOfFiniteType (V.left.1.fromSpecResidueField v) := hv.1
+  have : LocallyOfFiniteType (V.left.obj.fromSpecResidueField v) := hv.1
   have : LocallyOfFiniteType p.toBase := by
     rw [hbase]
     exact MorphismProperty.comp_mem _ _ _ hv.1 inferInstance
   have : QuasiCompact p.toBase := inferInstance
   let t := Over.mk p.value.left
   have ht : (Over.map V.hom).obj t = p.siteObject := by
-    show Over.mk (p.value.left ≫ V.hom) = p.siteObject
+    change Over.mk (p.value.left ≫ V.hom) = p.siteObject
     rw [p.value.w]
     rfl
   let x : 𝒳.val.p.Fiber p.siteObject :=
@@ -533,7 +533,7 @@ private theorem isSurjective_of_field_models [IsLocallyNoetherian S]
   have hr' : 𝒳.val.p.IsHomLift a' r := by
     dsimp [a']
     infer_instance
-  exact fieldPoint_mem_range_algebraicSpaceMap_of_hom B S hS 𝒳 W V g z.1 z.2
+  exact fieldPoint_mem_range_algebraicSpaceMap_of_hom B S hS 𝒳 W V g z.val z.property
     heval y F hF e p a' r hr'
 
 end AlgebraicGeometry.Stack

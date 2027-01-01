@@ -130,7 +130,7 @@ theorem whiskerRight_op_ringStructureSheafCore :
   have hqmap : q.map (t.app x.unop) =
       eqToHom ((Functor.congr_obj hf x.unop).trans (Functor.congr_obj hg x.unop).symm) := by
     simpa using CategoryTheory.IsHomLift.fac' q (𝟙 (p.obj x.unop)) (t.app x.unop)
-  show (BigFppfOver.structureSheaf B S hS).obj.map (q.map (t.app x.unop)).op = _
+  change (BigFppfOver.structureSheaf B S hS).obj.map (q.map (t.app x.unop)).op = _
   rw [hqmap, eqToHom_op, eqToHom_map, eqToHom_app]
   rfl
 
@@ -238,23 +238,23 @@ noncomputable def quotientStackTwoArrowModulePullbackIso
     modulePullback.{u, u + 1, u, m, u + 1, u + 1} C S hS
         (fibredCategory C S hS G.arrows.obj).val.p (quotientStack G).p
         (fibredCategory C S hS G.arrows.obj).property (isFiberedInGroupoids_quotientStack G)
-        (BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
+        (BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
           (quotientStackProjection G)).toFunctor
-        (BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
+        (BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
           (quotientStackProjection G)).w τ hτ ≅
       modulePullback.{u, u + 1, u, m, u + 1, u + 1} C S hS
         (fibredCategory C S hS G.arrows.obj).val.p (quotientStack G).p
         (fibredCategory C S hS G.arrows.obj).property (isFiberedInGroupoids_quotientStack G)
-        (BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
+        (BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
           (quotientStackProjection G)).toFunctor
-        (BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
+        (BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
           (quotientStackProjection G)).w τ hτ :=
   modulePullbackTwoMorphismIso.{u, u + 1, u, m, u + 1, u + 1} C S hS
     (fibredCategory C S hS G.arrows.obj).val.p (quotientStack G).p
     (fibredCategory C S hS G.arrows.obj).property (isFiberedInGroupoids_quotientStack G)
-    (BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
+    (BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
       (quotientStackProjection G)).w
-    (BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
+    (BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
       (quotientStackProjection G)).w
     (quotientStackTwoArrow G).toNatTrans (quotientStackTwoArrow G).isHomLift' τ hτ
 

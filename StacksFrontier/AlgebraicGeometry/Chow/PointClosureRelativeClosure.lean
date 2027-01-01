@@ -160,7 +160,7 @@ theorem subschemeι_integralComponentIso (f : W ⟶ X) [IsClosedImmersion f] (z 
     (t : (integralComponentAt z).subscheme) :
     (integralComponentAt (f.base z)).subschemeι ((integralComponentIso f z).hom.base t) =
       f.base ((integralComponentAt z).subschemeι t) := by
-  show (integralComponentMap f z ≫ (integralComponentAt (f.base z)).subschemeι).base t = _
+  change (integralComponentMap f z ≫ (integralComponentAt (f.base z)).subschemeι).base t = _
   rw [integralComponentMap_subschemeι]
   rfl
 
@@ -293,19 +293,19 @@ definition, so the local Noetherianness needed to make the order defined has to 
 this spelling; that is the only content of the restatement. -/
 theorem ord_pointClosureIntermediatePoint {x y : X} (hy : y ∈ closure ({x} : Set X))
     (z : PointClosureIntermediatePoint x hy)
-    [IsLocallyNoetherian (integralComponentAt z.1).subscheme]
+    [IsLocallyNoetherian (integralComponentAt z.val).subscheme]
     [IsLocallyNoetherian (integralComponentAt (intermediatePointValue hy z)).subscheme]
-    (g : ↥((integralComponentAt z.1).subscheme.functionField))
-    (t : (integralComponentAt z.1).subscheme) :
+    (g : ↥((integralComponentAt z.val).subscheme.functionField))
+    (t : (integralComponentAt z.val).subscheme) :
     (integralComponentAt (intermediatePointValue hy z)).subscheme.ord
-        (integralComponentFunctionFieldEquiv (integralComponentAt x).subschemeι z.1 g)
-        ((pointClosureInnerIso x z.1).hom.base t) =
-      (integralComponentAt z.1).subscheme.ord g t := by
+        (integralComponentFunctionFieldEquiv (integralComponentAt x).subschemeι z.val g)
+        ((pointClosureInnerIso x z.val).hom.base t) =
+      (integralComponentAt z.val).subscheme.ord g t := by
   let _ : IsLocallyNoetherian
-      (integralComponentAt ((integralComponentAt x).subschemeι z.1)).subscheme :=
+      (integralComponentAt ((integralComponentAt x).subschemeι z.val)).subscheme :=
     inferInstanceAs (IsLocallyNoetherian
       (integralComponentAt (intermediatePointValue hy z)).subscheme)
-  exact ord_pointClosureInnerIso x z.1 g t
+  exact ord_pointClosureInnerIso x z.val g t
 
 end Stacks.Chow
 

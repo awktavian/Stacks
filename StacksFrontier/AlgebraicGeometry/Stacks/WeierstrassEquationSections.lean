@@ -186,10 +186,10 @@ theorem exists_isBaseChange_restrictSection (n : ℕ)
       (IsPullback.of_hasPullback E.map (Spec.map (CommRingCat.ofHom φ))) W) ⊤), ?_,
     hbc.comp (IsBaseChange.ofEquiv e)⟩
   funext x
-  show e (Stacks.Cech.pullbackSectionsBaseₗ g F φ E.map _ _ ⊤ x) = _
+  change e (Stacks.Cech.pullbackSectionsBaseₗ g F φ E.map _ _ ⊤ x) = _
   rw [Stacks.AlgebraicGeometry.ProperFlatGlobalSections.pullbackSectionsBaseₗ_top_apply,
     restrictSection_eq]
-  show Scheme.Modules.Hom.app (E.powPullbackIso φ n).hom ⊤
+  change Scheme.Modules.Hom.app (E.powPullbackIso φ n).hom ⊤
       (((Scheme.Modules.pullback g).obj F).presheaf.map _ _) = _
   congr 1
   exact Stacks.AlgebraicGeometry.ProjChartRatioPullback.map_pullbackSectionHom g F ⊤ _ ⊤ _ _ _ x
@@ -231,7 +231,7 @@ theorem exists_away_isBaseChange_restrictSection [IsNoetherianRing A] [IsProper 
   have hinv : Stacks.Ample.IsInvertibleModule E.total F :=
     Stacks.SectionProduct.isInvertibleModule_natTensorPow E.zeroSheaf n
   have hinv' : AlgebraicGeometry.SheafOfModules.IsInvertible E.total.presheaf
-      E.total.ringCatSheaf.2 F := hinv
+      E.total.ringCatSheaf.property F := hinv
   have : IsLocallyNoetherian E.total := LocallyOfFiniteType.isLocallyNoetherian E.map
   have hcoh : F.IsCoherent :=
     Stacks.AlgebraicGeometry.CoherentKernel.isCoherent_of_isInvertible (X := E.total) F

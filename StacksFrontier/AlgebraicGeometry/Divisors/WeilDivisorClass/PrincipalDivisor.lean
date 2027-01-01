@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Chow.RationalFunctions.FunctionField
 public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary.PrincipalCycle
+public import StacksFrontier.AlgebraicGeometry.Divisors.OrderOfVanishingInvertible
 public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 
 /-!

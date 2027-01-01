@@ -132,10 +132,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `D(𝒪_X) ⥤ D(𝒪_{X,x̄})` induced by the exact stalk functor at the point of the small étale site
 of Stacks 04K0 attached to a geometric point `x̄`.  It sends an object `K` of `D(𝒪_X)` to the
 object the source writes `K_x̄`. -/
-abbrev geometricDerivedStalk {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.1) :
+abbrev geometricDerivedStalk {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.obj) :
     DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ⥤
       DerivedCategory (ModuleCat.{u} (geometricStalkRing B S hS x)) :=
-  Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
+  Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O
 
 /-! ### The commutative square of geometric stalks -/
@@ -145,7 +145,7 @@ variable {X X' Y Y' : AlgebraicSpaces B S hS}
 /-- The two images in `Y` of a geometric point of `X'`, one along `g' ≫ f` and one along
 `f' ≫ g`, agree. -/
 theorem geometricPointMap_square (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
-    (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.1) :
+    (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.obj) :
     geometricPointMap f.hom (geometricPointMap g'.hom x') =
       geometricPointMap g.hom (geometricPointMap f'.hom x') :=
   congrArg (fun m : X' ⟶ Y => geometricPointMap m.hom x') w
@@ -154,10 +154,10 @@ theorem geometricPointMap_square (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (
 structure map of `g` at `ȳ' = f'(x̄')`, read as a homomorphism out of the geometric stalk of `Y`
 at `ȳ = f(g'(x̄'))` by transport along `geometricPointMap_square`. -/
 def geometricBaseStalkMap (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
-    (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.1) :
+    (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.obj) :
     geometricStalkRing B S hS (geometricPointMap f.hom (geometricPointMap g'.hom x')) ⟶
       geometricStalkRing B S hS (geometricPointMap f'.hom x') :=
-  eqToHom (congrArg (fun z : GeometricPoint B S hS Y.1 => geometricStalkRing B S hS (X := Y) z)
+  eqToHom (congrArg (fun z : GeometricPoint B S hS Y.obj => geometricStalkRing B S hS (X := Y) z)
       (geometricPointMap_square B S hS f g f' g' w x')) ≫
     stalkStructureMap B S hS g (geometricPointMap f'.hom x')
 
@@ -165,10 +165,10 @@ def geometricBaseStalkMap (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X'
 canonical homomorphism of étale local rings of Stacks 04NG.  This is the pointwise form of
 `AlgebraicGeometry.Space.stalkStructureMapAsEtaleLocalRingMap_eq`. -/
 private theorem pointStalkRingEquiv_stalkStructureMap (f : X ⟶ Y)
-    (x : GeometricPoint B S hS X.1)
+    (x : GeometricPoint B S hS X.obj)
     (z : geometricStalkRing B S hS (geometricPointMap f.hom x)) :
     pointStalkRingEquiv B S hS X x ((stalkStructureMap B S hS f x).hom z) =
-      etaleLocalRingMap X.2 f.hom x
+      etaleLocalRingMap X.property f.hom x
         (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x) z) := by
   rw [← stalkStructureMapAsEtaleLocalRingMap_eq B S hS f x]
   exact congrArg
@@ -179,12 +179,12 @@ private theorem pointStalkRingEquiv_stalkStructureMap (f : X ⟶ Y)
 /-- Transporting a geometric stalk along an equality of geometric points agrees, under the
 comparison of Stacks 05VQ, with transporting the étale local ring. -/
 private theorem pointStalkRingEquiv_eqToHom {Z : AlgebraicSpaces B S hS}
-    {z₁ z₂ : GeometricPoint B S hS Z.1} (h : z₁ = z₂)
+    {z₁ z₂ : GeometricPoint B S hS Z.obj} (h : z₁ = z₂)
     (t : geometricStalkRing B S hS z₁) :
     pointStalkRingEquiv B S hS Z z₂
-        ((eqToHom (congrArg (fun z : GeometricPoint B S hS Z.1 =>
+        ((eqToHom (congrArg (fun z : GeometricPoint B S hS Z.obj =>
           geometricStalkRing B S hS (X := Z) z) h)).hom t) =
-      (eqToHom (congrArg (etaleLocalRing B S hS Z.1) h)).hom
+      (eqToHom (congrArg (etaleLocalRing B S hS Z.obj) h)).hom
         (pointStalkRingEquiv B S hS Z z₁ t) := by
   subst h
   simp
@@ -222,7 +222,7 @@ local rings of Stacks 04NG by
 `AlgebraicGeometry.Space.etaleLocalRingMap_comp` applies on each way round.  The two images of
 `x̄'` in `Y` are equal rather than identical, so the leg along `g` carries a transport. -/
 theorem stalkStructureMap_square (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
-    (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.1) :
+    (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.obj) :
     (stalkStructureMap B S hS g' x').hom.comp
         (stalkStructureMap B S hS f (geometricPointMap g'.hom x')).hom =
       (stalkStructureMap B S hS f' x').hom.comp
@@ -243,13 +243,13 @@ theorem stalkStructureMap_square (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (
     ((geometricBaseStalkMap B S hS f g f' g' w x').hom z)
   have hG := pointStalkRingEquiv_stalkStructureMap B S hS g
     (geometricPointMap f'.hom x')
-    ((eqToHom (congrArg (fun zz : GeometricPoint B S hS Y.1 =>
+    ((eqToHom (congrArg (fun zz : GeometricPoint B S hS Y.obj =>
         geometricStalkRing B S hS (X := Y) zz) hpt)).hom z)
   have hT := pointStalkRingEquiv_eqToHom B S hS (Z := Y) hpt z
-  have hL := etaleLocalRingMap_comp_apply B S hS X'.2 X.2 g'.hom f.hom x' (eY z)
-  have hR := etaleLocalRingMap_comp_apply B S hS X'.2 Y'.2 f'.hom g.hom x'
-    ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) hpt)).hom (eY z))
-  have hM := etaleLocalRingMap_eq_of_morphism_eq B S hS X'.2 hw x' (eY z)
+  have hL := etaleLocalRingMap_comp_apply B S hS X'.property X.property g'.hom f.hom x' (eY z)
+  have hR := etaleLocalRingMap_comp_apply B S hS X'.property Y'.property f'.hom g.hom x'
+    ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) hpt)).hom (eY z))
+  have hM := etaleLocalRingMap_eq_of_morphism_eq B S hS X'.property hw x' (eY z)
   rw [RingHom.comp_apply, RingHom.comp_apply, hC, hA, hE, geometricBaseStalkMap,
     CommRingCat.hom_comp, RingHom.comp_apply, hG, hT, hL, hR]
   exact hM
@@ -279,7 +279,7 @@ which nothing in this tree constructs for algebraic spaces. -/
 @[stacks 0DKF "the map, given the derived pullback-stalk comparison `ps`"]
 def geometricStalkBaseChangeCohomologyMap
     (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
-    (x' : GeometricPoint B S hS X'.1)
+    (x' : GeometricPoint B S hS X'.obj)
     [(smallEtaleModulePullbackOnHomotopy B S hS g').HasLeftDerivedFunctor
       (smallEtaleModuleQuasiIso B S hS X)]
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))

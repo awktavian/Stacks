@@ -77,7 +77,7 @@ theorem notMem_genericPoints_of_isClosed_singleton {x : T} (hx : IsClosed ({x} :
   have hcomp : ({x} : Set T) ∈ irreducibleComponents T :=
     hx.closure_eq ▸ (hmem : closure {x} ∈ irreducibleComponents T)
   refine h _ hcomp ?_
-  have : Subsingleton ({x} : Set T) := ⟨fun a b ↦ Subtype.ext (a.2.trans b.2.symm)⟩
+  have : Subsingleton ({x} : Set T) := ⟨fun a b ↦ Subtype.ext (a.property.trans b.property.symm)⟩
   have : Nonempty ({x} : Set T) := ⟨⟨x, rfl⟩⟩
   exact topologicalKrullDim_eq_zero_of_discreteTopology_nonempty
 

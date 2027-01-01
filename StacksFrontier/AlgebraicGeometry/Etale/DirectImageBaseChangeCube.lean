@@ -241,12 +241,18 @@ lemma pullbackSectionAlongHom_directImageBaseChange
     (G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     (W : SmallEtale B Y.obj Y.property) (T : SmallEtale B Y'.obj Y'.property)
     (arr : T ⟶ (smallEtaleBaseChange B g).obj W) (s : G.obj.obj (op (baseChange B f W))) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     (directImageBaseChange.{u, v} B p f' f g sq G).hom.app (op T)
         (pullbackSectionAlongHom B g AddCommGrpCat.{max (u + 1) v} (directImageSheaf B f G) W T
           arr s) =
       pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} G (baseChange B f W)
         (baseChange B f' T)
         ((smallEtaleBaseChange B f').map arr ≫ fiberBaseChangeArrow B p f' f g sq W) s := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
   have hdef : pullbackSectionAlongHom B g AddCommGrpCat.{max (u + 1) v} (directImageSheaf B f G)
       W T arr s = ((abPullback.{u, v} B g).obj (directImageSheaf B f G)).obj.map arr.op
         (abPullbackUnit.{u, v} B g (directImageSheaf B f G) W s) :=
@@ -260,7 +266,7 @@ lemma pullbackSectionAlongHom_directImageBaseChange
     ConcreteCategory.comp_apply] at hnat htri
   rw [hdef]
   refine hnat.trans ?_
-  show ((abPullback.{u, v} B p).obj G).obj.map ((smallEtaleBaseChange B f').map arr).op
+  change ((abPullback.{u, v} B p).obj G).obj.map ((smallEtaleBaseChange B f').map arr).op
       ((directImageBaseChange.{u, v} B p f' f g sq G).hom.app
         (op ((smallEtaleBaseChange B g).obj W))
         (abPullbackUnit.{u, v} B g (directImageSheaf B f G) W s)) = _
@@ -328,6 +334,10 @@ theorem directImageBaseChange_cube
         (directImageBaseChange.{u, v} B a' f'₁ f' b' sqX' F) ≫
       (pushforwardSquareIso B AddCommGrpCat.{max (u + 1) v} k₁ f'₁ f₁ l₁ h₁ hk₁ hl₁).hom.app
         ((abPullback.{u, v} B a').obj F) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y₁.obj Y₁.property
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X₁.obj X₁.property
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'₁.obj Y'₁.property
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'₁.obj X'₁.property
   let adj := (smallEtaleBaseChange B b).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
     (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B Y₁.obj Y₁.property)
   let A := AddCommGrpCat.{max (u + 1) v}

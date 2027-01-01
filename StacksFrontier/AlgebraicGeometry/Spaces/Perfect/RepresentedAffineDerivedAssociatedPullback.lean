@@ -42,6 +42,14 @@ computes `M ⊗^L_R R'` because `N` is a bounded complex of projectives.
 * [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -49,11 +57,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

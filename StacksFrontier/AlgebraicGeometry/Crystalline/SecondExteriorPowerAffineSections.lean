@@ -37,6 +37,13 @@ are `⋀²_{Γ(T, W)} Γ(W, Ω_{T/Y,δ})`, the exterior product of two sections 
 * [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace

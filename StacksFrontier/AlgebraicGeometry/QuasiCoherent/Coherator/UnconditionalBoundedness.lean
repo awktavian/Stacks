@@ -326,7 +326,7 @@ theorem nonempty_iso_restrictPushforwardFromSpec {X : Scheme.{u}} {U : X.Opens}
     (hU : IsAffineOpen U) (K : DerivedCategory X.Modules) :
     Nonempty ((derivedPushforward hU.fromSpec).obj
         ((OpenImmersion.derivedRestrict hU.fromSpec).obj K) ≅ restrictPushforward U K) := by
-  have L := Functor.mapDerivedCategoryCompIso hU.restrictCompIso
+  have L := Functor.mapDerivedCategoryCompIsoOfCompIso hU.restrictCompIso
   have adjc := ((OpenImmersion.derivedRestrictPushforwardAdjunction U.ι).comp
     (OpenImmersion.derivedRestrictPushforwardAdjunction hU.isoSpec.inv)).ofNatIsoLeft L
   have eP := Adjunction.rightAdjointUniq
@@ -377,7 +377,7 @@ theorem hasCoheratorBoundAt_of_isAffineOpen {X : Scheme.{u}} [CompactSpace X]
     (Scheme.Modules.pushforward hU.fromSpec)
     ((quasiCoherentι (Spec Γ(X, U))).obj ((specCoherator Γ(X, U)).obj L)) a
   have hleφ := hN ((quasiCoherentι (Spec Γ(X, U))).obj ((specCoherator Γ(X, U)).obj L))
-    ((specCoherator Γ(X, U)).obj L).2 b hYle
+    ((specCoherator Γ(X, U)).obj L).property b hYle
   exact ⟨DerivedCategory.TStructure.t.isGE_of_iso ecomp.symm a,
     DerivedCategory.TStructure.t.isLE_of_iso ecomp.symm (b + N)⟩
 
@@ -407,7 +407,7 @@ theorem exists_isGE_isLE_coherator_obj_of_qcqs (X : Scheme.{u}) [CompactSpace X]
         ((quasiCoherentι X).obj (DQ.obj K)).IsLE (b + N) :=
   exists_isGE_isLE_coherator_obj X DQ adj
     isMayerVietorisApex_restrictPushforward_sup isMayerVietorisApex_self
-    (fun U => hasCoheratorBoundAt_of_isAffineOpen adj U.1 U.2)
+    (fun U => hasCoheratorBoundAt_of_isAffineOpen adj U.val U.property)
 
 /-- **[Stacks, Tag 0CSA] with the coherator produced rather than given.** For a quasi-compact
 quasi-separated scheme `X` there are a coherator `DQ_X` of `X`, exact and right adjoint to the

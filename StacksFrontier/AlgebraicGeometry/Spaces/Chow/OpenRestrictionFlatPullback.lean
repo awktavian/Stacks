@@ -88,30 +88,30 @@ theorem IntegralClosedSubspace.exists_preimageComponent_eq_iff_closureImage_eq
     intro hPirr C
     have : IrreducibleSpace P := Subtype.irreducibleSpace hPirr
     exact Set.eq_univ_of_univ_subset
-      (C.2.2 (IrreducibleSpace.isIrreducible_univ P) (Set.subset_univ _))
+      (C.property.2 (IrreducibleSpace.isIrreducible_univ P) (Set.subset_univ _))
   constructor
   · rintro ⟨C, rfl⟩
     have hPne : (subspacePointSet D.site D.base D.base_mem X Z.subspace ∩
         Set.range (pointsMap D.site D.base D.base_mem U j)).Nonempty := by
-      obtain ⟨c, -⟩ := (C.2.1.nonempty : (C : Set P).Nonempty)
-      exact ⟨_, c.2, c.1, rfl⟩
+      obtain ⟨c, -⟩ := (C.property.1.nonempty : (C : Set P).Nonempty)
+      exact ⟨_, c.property, c.val, rfl⟩
     have hPirr : IsIrreducible P := isIrreducible_preimage_of_isOpenEmbedding hemb hZirr hPne
     apply injective_integralClosedSubspaceSupport D.site D.base D.base_mem hX.1
     apply IrreducibleCloseds.ext
-    show subspacePointSet D.site D.base D.base_mem X (IntegralClosedSubspace.closureImage
+    change subspacePointSet D.site D.base D.base_mem X (IntegralClosedSubspace.closureImage
       D.site D.base D.base_mem hX.1 (D.isDecentSpace_of_isGood sX hX) j _).subspace =
         subspacePointSet D.site D.base D.base_mem X Z.subspace
     rw [IntegralClosedSubspace.subspacePointSet_closureImage,
       IntegralClosedSubspace.subspacePointSet_preimageComponent, hcomp hPirr C, Set.image_univ,
       Subtype.range_coe]
-    show closure (pointsMap D.site D.base D.base_mem U j '' (pointsMap D.site D.base D.base_mem
+    change closure (pointsMap D.site D.base D.base_mem U j '' (pointsMap D.site D.base D.base_mem
       U j ⁻¹' subspacePointSet D.site D.base D.base_mem X Z.subspace)) = _
     rw [Set.image_preimage_eq_inter_range]
     exact closure_inter_open_eq_of_isIrreducible hZirr hZcl hemb.isOpen_range hPne
   · intro h
     have hPW : P = subspacePointSet D.site D.base D.base_mem U W.subspace := by
       rw [hP]
-      show pointsMap D.site D.base D.base_mem U j ⁻¹'
+      change pointsMap D.site D.base D.base_mem U j ⁻¹'
         subspacePointSet D.site D.base D.base_mem X Z.subspace = _
       rw [← h, IntegralClosedSubspace.subspacePointSet_closureImage, hrec]
     have hPirr : IsIrreducible P := hPW ▸ hWirr
@@ -121,11 +121,11 @@ theorem IntegralClosedSubspace.exists_preimageComponent_eq_iff_closureImage_eq
     refine ⟨⟨Set.univ, huniv⟩, ?_⟩
     apply injective_integralClosedSubspaceSupport D.site D.base D.base_mem hU.1
     apply IrreducibleCloseds.ext
-    show subspacePointSet D.site D.base D.base_mem U (Z.preimageComponent D.site D.base
+    change subspacePointSet D.site D.base D.base_mem U (Z.preimageComponent D.site D.base
       D.base_mem j hU.1 (D.isDecentSpace_of_isGood sU hU) hX.1 _).subspace =
         subspacePointSet D.site D.base D.base_mem U W.subspace
     rw [IntegralClosedSubspace.subspacePointSet_preimageComponent]
-    show Subtype.val '' (Set.univ : Set P) = _
+    change Subtype.val '' (Set.univ : Set P) = _
     rw [Set.image_univ, Subtype.range_coe, hPW]
 
 open Classical in
@@ -152,8 +152,8 @@ theorem flatPullbackMap_eq_cycleGroupRestrict (hjc : j ≫ sX = sU) (k n : ℤ)
         (isFlat_of_isEtale D.site D.base D.base_mem
           (isEtale_of_isOpenImmersion D.site D.base D.base_mem hj))
         (hasRelativeDimension_zero_of_isEtale D.site D.base D.base_mem j hX.1
-          (isEtale_of_isOpenImmersion D.site D.base D.base_mem hj)) k n hkn α).1 =
-      (cycleGroupRestrict D sX hX sU hU hj hjc k α).1 := by
+          (isEtale_of_isOpenImmersion D.site D.base D.base_mem hj)) k n hkn α).val =
+      (cycleGroupRestrict D sX hX sU hU hj hjc k α).val := by
   funext W
   rw [flatPullbackMap_apply, cycleGroupRestrict_apply]
   simp only [IntegralClosedSubspace.flatPullbackMult_eq_preimageComponentsCycle D sU hU sX hX
@@ -161,7 +161,7 @@ theorem flatPullbackMap_eq_cycleGroupRestrict (hjc : j ≫ sX = sU) (k n : ℤ)
     IntegralClosedSubspace.preimageComponentsCycle_of_isOpenImmersion D sX hX sU hU hj,
     mul_ite, mul_one, mul_zero]
   rw [finsum_eq_single _ (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1
-    (D.isDecentSpace_of_isGood sX hX) j W) fun Z hZ => if_neg (Ne.symm hZ), if_pos rfl]
+    (D.isDecentSpace_of_isGood sX hX) j W) fun Z hZ => ite_eq_right (Ne.symm hZ), ite_eq_left rfl]
 
 end Components
 
@@ -181,9 +181,9 @@ theorem flatPullbackMap_coe_congr {f f' : X ⟶ Y} (hff' : f = f') (hbase : f �
     (hr : HasRelativeDimension r D.site D.base D.base_mem f)
     (hr' : HasRelativeDimension r' D.site D.base D.base_mem f') (m n m' n' : ℤ)
     (hmn : m + (r : ℤ) = n) (hmn' : m' + (r' : ℤ) = n') (β : CycleGroup D sY m)
-    (β' : CycleGroup D sY m') (hββ' : β.1 = β'.1) :
-    (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn β).1 =
-      (flatPullbackMap D sX hX sY hY f' hbase' r' hflat' hr' m' n' hmn' β').1 := by
+    (β' : CycleGroup D sY m') (hββ' : β.val = β'.val) :
+    (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn β).val =
+      (flatPullbackMap D sX hX sY hY f' hbase' r' hflat' hr' m' n' hmn' β').val := by
   subst hff' hrr'
   funext T
   rw [flatPullbackMap_apply, flatPullbackMap_apply, hββ']
@@ -227,8 +227,8 @@ theorem cycleGroupRestrict_flatPullbackMap {f : X ⟶ Y} (hfbase : f ≫ sY = sX
   have hgj := isFlat_and_hasRelativeDimension_comp D sU hU sV hV sY hY g jY hgbase hjYc r 0
     hgf hgr (isFlat_of_isEtale D.site D.base D.base_mem hjYe)
     (hasRelativeDimension_zero_of_isEtale D.site D.base D.base_mem jY hY.1 hjYe)
-  have e₁ := congrArg (fun φ => (φ β).1) h₁
-  have e₂ := congrArg (fun φ => (φ β).1) h₂
+  have e₁ := congrArg (fun φ => (φ β).val) h₁
+  have e₂ := congrArg (fun φ => (φ β).val) h₂
   simp only [AddMonoidHom.comp_apply] at e₁ e₂
   apply Subtype.ext
   rw [← flatPullbackMap_eq_cycleGroupRestrict D sX hX sU hU hjX hjXc (k + (r : ℤ))

@@ -246,7 +246,7 @@ def polynomialEvalZeroOne (K : Type*) [CommRing K] : Polynomial K →ₐ[K] K ×
   map_one' := by simp
   map_add' p q := by simp
   map_mul' p q := by simp
-  commutes' r := by simp [algebraMap]
+  commutes' r := by simp
 
 /-- `polynomialEvalZeroOne K p` is the pair `(p(0), p(1))`. -/
 @[simp] theorem polynomialEvalZeroOne_apply {K : Type*} [CommRing K] (p : Polynomial K) :

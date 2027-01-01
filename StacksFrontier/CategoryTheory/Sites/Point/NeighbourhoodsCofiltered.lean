@@ -42,11 +42,11 @@ variable {C : Type w} [SmallCategory C]
 
 /-- A morphism `α : a.1 ⟶ b.1` of `C` underlies a morphism `a ⟶ b` of `u.Elements` exactly when
 `u(α)(a.2) = b.2`. -/
-theorem elements_hom_iff (u : C ⥤ Type w) (a b : u.Elements) (f : a.1 ⟶ b.1) :
-    (∃ g : a ⟶ b, g.1 = f) ↔ u.map f a.2 = b.2 := by
+theorem elements_hom_iff (u : C ⥤ Type w) (a b : u.Elements) (f : a.obj ⟶ b.obj) :
+    (∃ g : a ⟶ b, g.hom = f) ↔ u.map f a.val = b.val := by
   refine ⟨?_, fun h => ⟨⟨f, h⟩, rfl⟩⟩
   rintro ⟨g, rfl⟩
-  exact g.2
+  exact g.map_val
 
 /-! ## Hypotheses on the point `p = u` -/
 

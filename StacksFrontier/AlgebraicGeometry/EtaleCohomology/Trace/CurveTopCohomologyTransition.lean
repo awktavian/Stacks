@@ -39,7 +39,7 @@ attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 section Naturality
 
 variable {Λ Λ' : Type} [CommRing Λ] [CommRing Λ'] (ρ : Λ →+* Λ')
-  {k : Type u} [Field k] [Fintype k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Finite k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
 /-- **The comparison of `Hⁱ_c` with restriction of scalars is natural** in the complex. -/
@@ -72,25 +72,25 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
-  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+variable {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosed kbar]
 
 /-- **The transitions of `n ↦ H²_c(X_k̄, Fₙ)` are onto** on a scheme of dimension at most one: the
 transition `Fₙ₊₁ → Fₙ` is an epimorphism and `H²_c(X_k̄, -)` is right exact there. -/
 theorem LAdicSheaf.surjective_geometricCompactlySupportedCohomologySystem_map_two
-    (F : LAdicSheaf B X ℓ) (hdim : topologicalKrullDim X.1 ≤ 1) (n : ℕ) :
+    (F : LAdicSheaf B X ℓ) (hdim : topologicalKrullDim X.obj ≤ 1) (n : ℕ) :
     Function.Surjective ((LAdicSheaf.geometricCompactlySupportedCohomologySystem B X ℓ f j kbar F
       2).map (homOfLE (Nat.le_add_right n 1)).op).hom := by
   have : NeZero (ℓ ^ (n + 1 + 1)) := ⟨pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero⟩
@@ -101,33 +101,33 @@ theorem LAdicSheaf.surjective_geometricCompactlySupportedCohomologySystem_map_tw
   have hmap : (LAdicSheaf.geometricCompactlySupportedCohomologySystem B X ℓ f j kbar F 2).map
       (homOfLE (Nat.le_add_right n 1)).op =
       H.map (C.map (LAdicSheaf.padicCoefficientComplexLevelIso B X ℓ F (n + 1)).hom) ≫
-        H.map (C.map ((etaleModuleRestrictScalars ρ' X.1).mapCochainComplexPlus.map
+        H.map (C.map ((etaleModuleRestrictScalars ρ' X.obj).mapCochainComplexPlus.map
           (LAdicSheaf.levelComplexTransition B X ℓ F n))) ≫
         H.map (C.map ((etaleModuleRestrictScalarsCompPlus ρ' (levelCast ℓ n)
-          (PadicInt.toZModPow (n + 1)) (toZModPow_succ_comp ℓ n) X.1
+          (PadicInt.toZModPow (n + 1)) (toZModPow_succ_comp ℓ n) X.obj
           (LAdicSheaf.levelComplex B X ℓ F n)).hom ≫
             (LAdicSheaf.padicCoefficientComplexLevelIso B X ℓ F n).inv)) := by
     rw [LAdicSheaf.geometricCompactlySupportedCohomologySystem_map_succ]
     have h : (padicCoefficientComplex B X ℓ).map (LAdicSheaf.padicTransition B X ℓ F n) =
         (LAdicSheaf.padicCoefficientComplexLevelIso B X ℓ F (n + 1)).hom ≫
-          (etaleModuleRestrictScalars ρ' X.1).mapCochainComplexPlus.map
+          (etaleModuleRestrictScalars ρ' X.obj).mapCochainComplexPlus.map
             (LAdicSheaf.levelComplexTransition B X ℓ F n) ≫
           (etaleModuleRestrictScalarsCompPlus ρ' (levelCast ℓ n) (PadicInt.toZModPow (n + 1))
-            (toZModPow_succ_comp ℓ n) X.1 (LAdicSheaf.levelComplex B X ℓ F n)).hom ≫
+            (toZModPow_succ_comp ℓ n) X.obj (LAdicSheaf.levelComplex B X ℓ F n)).hom ≫
             (LAdicSheaf.padicCoefficientComplexLevelIso B X ℓ F n).inv := by
       rw [(Iso.eq_comp_inv _).2 hsq]
       simp only [Category.assoc]
       rfl
-    show H.map (C.map ((padicCoefficientComplex B X ℓ).map
+    change H.map (C.map ((padicCoefficientComplex B X ℓ).map
       (LAdicSheaf.padicTransition B X ℓ F n))) = _
     rw [h]
-    simp only [Functor.map_comp, Category.assoc]
+    simp only [Functor.map_comp]
   rw [hmap]
   -- the middle factor, through the comparison with restriction of scalars
   have hnat := compactSupportFrobeniusCohomologyGroupRestrictScalarsIso_naturality ρ' f j kbar
     (LAdicSheaf.levelComplexTransition B X ℓ F n) 2
   have hmid : Function.Surjective
-      (H.map (C.map ((etaleModuleRestrictScalars ρ' X.1).mapCochainComplexPlus.map
+      (H.map (C.map ((etaleModuleRestrictScalars ρ' X.obj).mapCochainComplexPlus.map
         (LAdicSheaf.levelComplexTransition B X ℓ F n)))).hom := by
     have hT : Function.Surjective ((DerivedCategory.Plus.homologyFunctor
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1)))) 2).map
@@ -138,11 +138,12 @@ theorem LAdicSheaf.surjective_geometricCompactlySupportedCohomologySystem_map_tw
       have h0 := surjective_compactSupportSheafCohomology_two_map_of_epi f j kbar (ℓ ^ (n + 1 + 1))
         hdim (LAdicSheaf.etaleTransition B X ℓ F n)
       let iso2 : (sheafSingleComplex (ZMod (ℓ ^ (n + 1 + 1)))).obj
-          ((etaleModuleRestrictScalars (levelCast ℓ n) X.1).obj (LAdicSheaf.etaleLevel B X ℓ F n)) ≅
-          (etaleModuleRestrictScalars (levelCast ℓ n) X.1).mapCochainComplexPlus.obj
+          ((etaleModuleRestrictScalars (levelCast ℓ n) X.obj).obj
+              (LAdicSheaf.etaleLevel B X ℓ F n)) ≅
+          (etaleModuleRestrictScalars (levelCast ℓ n) X.obj).mapCochainComplexPlus.obj
             (LAdicSheaf.levelComplex B X ℓ F n) :=
         ObjectProperty.isoMk _ ((HomologicalComplex.singleMapHomologicalComplex
-          (etaleModuleRestrictScalars (levelCast ℓ n) X.1) (ComplexShape.up ℤ) 0).app
+          (etaleModuleRestrictScalars (levelCast ℓ n) X.obj) (ComplexShape.up ℤ) 0).app
             (LAdicSheaf.etaleLevel B X ℓ F n)).symm
       have hsplit : (compactSupportFrobeniusFunctor.{u, 0} (ZMod (ℓ ^ (n + 1 + 1))) f j kbar).map
             (LAdicSheaf.levelComplexTransition B X ℓ F n) =
@@ -166,7 +167,7 @@ theorem LAdicSheaf.surjective_geometricCompactlySupportedCohomologySystem_map_tw
     intro y
     obtain ⟨z, hz⟩ := (ConcreteCategory.bijective_of_isIso
       (compactSupportFrobeniusCohomologyGroupRestrictScalarsIso ρ' f j kbar
-        ((etaleModuleRestrictScalars (levelCast ℓ n) X.1).mapCochainComplexPlus.obj
+        ((etaleModuleRestrictScalars (levelCast ℓ n) X.obj).mapCochainComplexPlus.obj
           (LAdicSheaf.levelComplex B X ℓ F n)) 2).hom).2 y
     obtain ⟨w, rfl⟩ := hres z
     refine ⟨(compactSupportFrobeniusCohomologyGroupRestrictScalarsIso ρ' f j kbar
@@ -175,7 +176,7 @@ theorem LAdicSheaf.surjective_geometricCompactlySupportedCohomologySystem_map_tw
     exact (LinearMap.congr_fun hcomp w).symm
   exact ((ConcreteCategory.bijective_of_isIso (H.map (C.map
     ((etaleModuleRestrictScalarsCompPlus ρ' (levelCast ℓ n) (PadicInt.toZModPow (n + 1))
-      (toZModPow_succ_comp ℓ n) X.1 (LAdicSheaf.levelComplex B X ℓ F n)).hom ≫
+      (toZModPow_succ_comp ℓ n) X.obj (LAdicSheaf.levelComplex B X ℓ F n)).hom ≫
         (LAdicSheaf.padicCoefficientComplexLevelIso B X ℓ F n).inv)))).2.comp hmid).comp
     (ConcreteCategory.bijective_of_isIso (H.map (C.map
       (LAdicSheaf.padicCoefficientComplexLevelIso B X ℓ F (n + 1)).hom))).2

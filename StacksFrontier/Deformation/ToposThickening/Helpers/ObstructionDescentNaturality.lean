@@ -41,18 +41,16 @@ This module is a helper and carries no `@[stacks]` attribute.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 
 universe v u v₁ u₁ v₂ u₂ w e e'
 
 namespace Deformation.ToposThickening
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 
-variable {X : RingedTopos.{v, u, w}} {Y₁ : RingedTopos.{v₁, u₁, w}} {Y₂ : RingedTopos.{v₂, u₂, w}}
+variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w}} {Y₂ : RingedSite.{u₂, v₂, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -69,7 +67,7 @@ variable {X : RingedTopos.{v, u, w}} {Y₁ : RingedTopos.{v₁, u₁, w}} {Y₂ 
 
 section Descent
 
-variable {Y : RingedTopos.{v₁, u₁, w}} [Y.J.HasSheafCompose (forget RingCat.{w})]
+variable {Y : RingedSite.{u₁, v₁, w}} [Y.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify Y.J AddCommGrpCat.{w}]

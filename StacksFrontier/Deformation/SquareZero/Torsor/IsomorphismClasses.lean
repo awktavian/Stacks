@@ -114,7 +114,7 @@ public lemma twistKernelHom_injective : Function.Injective (twistKernelHom X δ)
 /-- The inclusion of `N` into the kernel of the twisted projection is surjective. -/
 public lemma twistKernelHom_surjective : Function.Surjective (twistKernelHom X δ) := by
   intro x
-  have hx : X.toB x.1.val = 0 := RingHom.mem_ker.mp x.2
+  have hx : X.toB x.val.val = 0 := RingHom.mem_ker.mp x.property
   obtain ⟨n, hn⟩ := exists_eq_kernelInclusion X hx
   refine ⟨n, Subtype.ext ?_⟩
   rw [twistKernelHom_coe, hn]
@@ -158,7 +158,7 @@ public noncomputable def twistExtension : S.CompatibleExtension.{v} :=
       apply Subtype.ext
       change ((twistKernelEquiv X δ
           (b'.toB • (twistKernelEquiv X δ).symm x) :
-            RingHom.ker (twistToB X δ).toRingHom) : TwistCarrier X δ) = b' * x.1
+            RingHom.ker (twistToB X δ).toRingHom) : TwistCarrier X δ) = b' * x.val
       rw [twistKernelEquiv_coe, ← TwistCarrier.mul_mk_kernelInclusion b' _,
         ← twistKernelEquiv_coe X δ ((twistKernelEquiv X δ).symm x),
         AddEquiv.apply_symm_apply]
@@ -195,7 +195,7 @@ variable (X : S.CompatibleExtension.{v})
 
 /-- The value of `δ` on a relation applies `δ` to its reduced conormal class. -/
 public lemma relationValue_eq_apply (x : RingHom.ker (problemPresentationToB S)) :
-    relationValue δ x.1 x.2 =
+    relationValue δ x.val x.property =
       δ (Algebra.Extension.Cotangent.mk (reducedRelationOf S x)) := rfl
 
 /-- The lifts of the variables of the canonical presentation in the twist, at which the
@@ -256,7 +256,7 @@ evaluation in the twist. -/
 public noncomputable def twistEvaluationDifference
     (x : RingHom.ker (problemPresentationToB S)) : S.N :=
   evaluationDifferenceWith (comparisonDiagram X (twistExtension X δ)) (twistLift X δ)
-    (twistLift_spec X δ) x.1
+    (twistLift_spec X δ) x.val
 
 /-- The kernel inclusion into the twist is injective. -/
 public lemma mk_kernelInclusion_inj {n m : S.N}
@@ -270,11 +270,11 @@ public lemma mk_kernelInclusion_twistEvaluationDifference
     (x : RingHom.ker (problemPresentationToB S)) :
     (TwistCarrier.mk (kernelInclusion X (twistEvaluationDifference X δ x)) :
         TwistCarrier X δ) =
-      twistEval X δ x.1 - twistCanonicalEval X δ x.1 :=
+      twistEval X δ x.val - twistCanonicalEval X δ x.val :=
   (evaluationDifferenceWith_spec (comparisonDiagram X (twistExtension X δ))
-      (twistLift X δ) (twistLift_spec X δ) x.1).trans
-    (congrArg (fun w : TwistCarrier X δ ↦ w - twistCanonicalEval X δ x.1)
-      (presentationEval₂With_twistLift_apply X δ x.1))
+      (twistLift X δ) (twistLift_spec X δ) x.val).trans
+    (congrArg (fun w : TwistCarrier X δ ↦ w - twistCanonicalEval X δ x.val)
+      (presentationEval₂With_twistLift_apply X δ x.val))
 
 /-- The difference of the relation evaluations in the twist and in `X`, read in the twist, is
 the chosen evaluation in the twist minus the evaluation in `X`. -/
@@ -283,7 +283,7 @@ public lemma mk_kernelInclusion_solutionRelationEval_sub
     (TwistCarrier.mk (kernelInclusion X
         (solutionRelationEval (twistExtension X δ) x - solutionRelationEval X x)) :
         TwistCarrier X δ) =
-      twistCanonicalEval X δ x.1 -
+      twistCanonicalEval X δ x.val -
         TwistCarrier.mk (kernelInclusion X (solutionRelationEval X x)) :=
   relationDifference_spec (comparisonDiagram X (twistExtension X δ)) x
 
@@ -293,7 +293,7 @@ public lemma twistEvaluationDifference_spec
     (x : RingHom.ker (problemPresentationToB S)) :
     twistEvaluationDifference X δ x +
       (solutionRelationEval (twistExtension X δ) x - solutionRelationEval X x) =
-      relationValue δ x.1 x.2 := by
+      relationValue δ x.val x.property := by
   refine mk_kernelInclusion_inj X δ ?_
   rw [← TwistCarrier.mk_kernelInclusion_add,
     mk_kernelInclusion_twistEvaluationDifference,
@@ -310,13 +310,13 @@ public lemma twistCorrection_cotangentComplex
       twistEvaluationDifference X δ x := by
   have hcc : (Algebra.Generators.self S.A S.B).toExtension.cotangentComplex
         (Algebra.Extension.Cotangent.mk (reducedRelationOf S x)) =
-      reducedPolynomialDifferential (comparisonDiagram X (twistExtension X δ)) x.1 :=
+      reducedPolynomialDifferential (comparisonDiagram X (twistExtension X δ)) x.val :=
     cotangentComplex_reducedRelation (comparisonDiagram X (twistExtension X δ)) x
   exact (congrArg (fun y ↦ twistCorrection X δ y) hcc).trans
     (evaluationDifferenceWith_eq_differential (comparisonDiagram X (twistExtension X δ))
       (twistLift X δ) (twistLift_spec X δ) (twistCorrection X δ)
       (fun b ↦ (evaluationDifferenceLinear_basis (comparisonDiagram X (twistExtension X δ))
-        (twistLift X δ) (twistLift_spec X δ) b).symm) x.1).symm
+        (twistLift X δ) (twistLift_spec X δ) b).symm) x.val).symm
 
 /-- The obstruction functional from `X` to its twist by `δ` differs from `δ` by a
 functional pulled back along the conormal differential; so the two have the same class. -/
@@ -466,10 +466,10 @@ public theorem isomorphismClasses_vsub_eq_obstructionClass
       (Quotient.mk
           (SquareZeroExtensionProblem.CompatibleExtension.isomorphicSetoid S) X :
           SquareZeroExtensionProblem.CompatibleExtension.IsomorphismClasses S) =
-      (obstructionClass (comparisonDiagram X Y)).1) := by
+      (obstructionClass (comparisonDiagram X Y)).val) := by
   change (extCokernelIso S.A S.B S.N).symm (obstructionCokernelClass h.some Y) -
       (extCokernelIso S.A S.B S.N).symm (obstructionCokernelClass h.some X) =
-    (obstructionClass (comparisonDiagram X Y)).1
+    (obstructionClass (comparisonDiagram X Y)).val
   rw [← map_sub, obstructionCokernelClass_sub h X Y]
   rfl
 

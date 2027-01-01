@@ -87,7 +87,7 @@ private theorem exists_card_aux (S : Scheme.{u}) (hS : CompactSpace S)
     have hcovV : (V.ι ⁻¹ᵁ U : (V : Scheme.{u}).Opens) ⊔ V.ι ⁻¹ᵁ A 0 = ⊤ := by
       have h : (V.ι ⁻¹ᵁ U : (V : Scheme.{u}).Opens) ⊔ V.ι ⁻¹ᵁ A 0 = V.ι ⁻¹ᵁ V := rfl
       rw [h]
-      exact Scheme.Opens.preimage_ι_self V
+      exact Scheme.Opens.ι_preimage_self V
     set σ := Scheme.Opens.isoPreimage V hUV with hσ
     set p₁ := ((Cone.mk (U : Scheme.{u}) p).extend σ.inv).π with hp₁def
     have hp₁ : IsLimit (Cone.mk
@@ -112,7 +112,7 @@ private theorem exists_card_aux (S : Scheme.{u}) (hS : CompactSpace S)
       obtain ⟨j, hj⟩ := hQ₂ j₁
       exact ⟨j, hj₁.trans (Q₁.index.monotone hj)⟩
     · have hVS : (V : Scheme.{u}).size ≤ S.size := S.size_coe_opens_le V
-      show Cardinal.mk Q₂.indexType ≤ _
+      change Cardinal.mk Q₂.indexType ≤ _
       exact hc₂.trans (max_le (hc₁.trans (max_le_max le_rfl hVS)) (le_max_right _ _))
 
 end Scheme.FiniteTypeApproximation
@@ -140,7 +140,7 @@ theorem exists_finiteTypeApproximation_card_le {I : Type u} [Preorder I] [Nonemp
   obtain ⟨n, A, hA⟩ := Scheme.exists_finite_affineOpens_sup_eq_top S U
   exact Scheme.FiniteTypeApproximation.exists_card_aux S ‹_› ‹_› n D (fun f ↦ inferInstance)
     (fun i ↦ inferInstance) (fun i ↦ inferInstance) U ‹_›
-    (fun l ↦ ((A l : S.affineOpens) : S.Opens)) (fun l ↦ (A l).2) hA p hp
+    (fun l ↦ ((A l : S.affineOpens) : S.Opens)) (fun l ↦ (A l).property) hA p hp
 
 /-- **Stacks 01ZA with a bounded index set.**  A quasi-compact and quasi-separated scheme `S` is
 the inverse limit of an inverse system of schemes over a directed set of cardinality at most the

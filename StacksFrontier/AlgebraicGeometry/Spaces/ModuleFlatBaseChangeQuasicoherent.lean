@@ -81,9 +81,10 @@ private theorem chartDiagramPullback_comp_apply_of_eq {U V W : BigFppfOver B S h
 
 /-- The ring maps of the cube `W ×_V U'` commute. -/
 theorem chartDiagramRestrict_chartBaseChangeAlong (sq : IsPullback g' f' f g)
-    (d : ChartDiagram B S hS Y'.1 Y.1 g.hom) {W : SmallEtale B S hS X.1}
-    (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj d.V)
-    (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ d.V.1.hom) (x : chartRing B S hS Y.1 Y.2 d.V) :
+    (d : ChartDiagram B S hS Y'.obj Y.obj g.hom) {W : SmallEtale B S hS X.obj}
+    (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj d.V)
+    (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫
+        d.V.obj.hom) (x : chartRing B S hS Y.obj Y.property d.V) :
     chartDiagramRestrict B S hS g'
         ⟨chartBaseChangeAlong sq d.g d.comm b hb, W, pullback.fst b d.g,
           chartBaseChangeAlong_fst sq d.g d.comm b hb⟩
@@ -97,101 +98,117 @@ theorem chartDiagramRestrict_chartBaseChangeAlong (sq : IsPullback g' f' f g)
 sections of `F` over `W` along `𝒪(V) ⟶ 𝒪(U')`** is bijective for affine charts and
 quasi-coherent `F`. -/
 theorem exists_bijective_liftBaseChange_unitSection (sq : IsPullback g' f' f g)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
-    (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V)) {W : SmallEtale B S hS X.1}
-    (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj d.V)
-    (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ d.V.1.hom) (hW : IsAffine (chartScheme W)) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS Y'.obj Y.obj g.hom)
+    (hU : IsAffine (chartScheme d.U)) (hV : IsAffine
+        (chartScheme d.V)) {W : SmallEtale B S hS X.obj}
+    (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj d.V)
+    (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ d.V.obj.hom) (hW : IsAffine (chartScheme W)) :
     letI := chartDiagramAlgebra B S hS g d
-    letI : Module (chartRing B S hS Y.1 Y.2 d.V) (F.val.obj (op W)) :=
+    letI : Module (chartRing B S hS Y.obj Y.property d.V) (F.val.obj (op W)) :=
       Module.compHom _ (chartDiagramRestrict B S hS f ⟨W, d.V, b, hb⟩)
-    letI : Module (chartRing B S hS Y'.1 Y'.2 d.U)
+    letI : Module (chartRing B S hS Y'.obj Y'.property d.U)
         (((modulePullback B S hS g').obj F).val.obj
           (op (chartBaseChangeAlong sq d.g d.comm b hb))) :=
       Module.compHom _ (chartDiagramRestrict B S hS f'
         (chartBaseChangeAlongDiagram sq d.g d.comm b hb))
-    ∃ θ : TensorProduct (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U)
-        (F.val.obj (op W)) →ₗ[chartRing B S hS Y'.1 Y'.2 d.U]
+    ∃ θ : TensorProduct (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS Y'.obj
+        Y'.property d.U)
+        (F.val.obj (op W)) →ₗ[chartRing B S hS Y'.obj Y'.property d.U]
         ((modulePullback B S hS g').obj F).val.obj
           (op (chartBaseChangeAlong sq d.g d.comm b hb)),
-      Function.Bijective θ ∧ ∀ (r : chartRing B S hS Y'.1 Y'.2 d.U) (p : F.val.obj (op W)),
+      Function.Bijective θ ∧ ∀ (r : chartRing B S hS Y'.obj Y'.property d.U) (p : F.val.obj (op W)),
         θ (TensorProduct.tmul _ r p) = r • modulePullbackUnitSection B S hS g' F
           ⟨chartBaseChangeAlong sq d.g d.comm b hb, W, pullback.fst b d.g,
             chartBaseChangeAlong_fst sq d.g d.comm b hb⟩ p := by
-  letI iRS := chartDiagramAlgebra B S hS g d
-  letI mRM : Module (chartRing B S hS Y.1 Y.2 d.V) (F.val.obj (op W)) :=
+  let iRS := chartDiagramAlgebra B S hS g d
+  let mRM : Module (chartRing B S hS Y.obj Y.property d.V) (F.val.obj (op W)) :=
     Module.compHom _ (chartDiagramRestrict B S hS f ⟨W, d.V, b, hb⟩)
-  letI mSM' : Module (chartRing B S hS Y'.1 Y'.2 d.U)
+  let mSM' : Module (chartRing B S hS Y'.obj Y'.property d.U)
       (((modulePullback B S hS g').obj F).val.obj
         (op (chartBaseChangeAlong sq d.g d.comm b hb))) :=
     Module.compHom _ (chartDiagramRestrict B S hS f'
       (chartBaseChangeAlongDiagram sq d.g d.comm b hb))
-  let κ : ChartDiagram B S hS X'.1 X.1 g'.hom :=
+  let κ : ChartDiagram B S hS X'.obj X.obj g'.hom :=
     ⟨chartBaseChangeAlong sq d.g d.comm b hb, W, pullback.fst b d.g,
       chartBaseChangeAlong_fst sq d.g d.comm b hb⟩
-  let e : ChartDiagram B S hS X.1 Y.1 f.hom := ⟨W, d.V, b, hb⟩
+  let e : ChartDiagram B S hS X.obj Y.obj f.hom := ⟨W, d.V, b, hb⟩
   let e' := chartBaseChangeAlongDiagram sq d.g d.comm b hb
   have hT : IsAffine (chartScheme κ.U) := isAffine_chartBaseChangeAlong sq d.g d.comm b hb hW hU hV
-  letI iRA : Algebra (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X.1 X.2 W) :=
+  let iRA : Algebra (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS X.obj X.property W) :=
     chartDiagramAlgebra B S hS f e
-  letI iAB : Algebra (chartRing B S hS X.1 X.2 W) (chartRing B S hS X'.1 X'.2 κ.U) :=
+  let iAB : Algebra (chartRing B S hS X.obj X.property W) (chartRing B S hS X'.obj
+      X'.property κ.U) :=
     chartDiagramAlgebra B S hS g' κ
-  letI iSB : Algebra (chartRing B S hS Y'.1 Y'.2 d.U) (chartRing B S hS X'.1 X'.2 κ.U) :=
+  let iSB : Algebra (chartRing B S hS Y'.obj Y'.property d.U) (chartRing B S hS X'.obj
+      X'.property κ.U) :=
     chartDiagramAlgebra B S hS f' e'
-  letI iRB : Algebra (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X'.1 X'.2 κ.U) :=
-    ((algebraMap (chartRing B S hS X.1 X.2 W) (chartRing B S hS X'.1 X'.2 κ.U)).comp
-      (algebraMap (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X.1 X.2 W))).toAlgebra
-  haveI : IsScalarTower (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X.1 X.2 W)
-      (chartRing B S hS X'.1 X'.2 κ.U) := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  haveI : IsScalarTower (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U)
-      (chartRing B S hS X'.1 X'.2 κ.U) :=
+  let iRB : Algebra (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS X'.obj
+      X'.property κ.U) :=
+    ((algebraMap (chartRing B S hS X.obj X.property W)
+        (chartRing B S hS X'.obj X'.property κ.U)).comp
+      (algebraMap (chartRing B S hS Y.obj Y.property d.V)
+          (chartRing B S hS X.obj X.property W))).toAlgebra
+  have : IsScalarTower (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS X.obj X.property W)
+      (chartRing B S hS X'.obj X'.property κ.U) := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+  have : IsScalarTower (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS Y'.obj
+      Y'.property d.U)
+      (chartRing B S hS X'.obj X'.property κ.U) :=
     IsScalarTower.of_algebraMap_eq (fun x => chartDiagramRestrict_chartBaseChangeAlong sq d b hb x)
-  haveI : Algebra.IsPushout (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U)
-      (chartRing B S hS X.1 X.2 W) (chartRing B S hS X'.1 X'.2 κ.U) := by
-    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W)) :=
+  have : Algebra.IsPushout (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS Y'.obj
+      Y'.property d.U)
+      (chartRing B S hS X.obj X.property W) (chartRing B S hS X'.obj X'.property κ.U) := by
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W)) :=
       hW
-    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y'.1).obj d.U)) := hU
-    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.1).obj d.V)) := hV
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj
+      ((SmallEtale.toOver B S hS Y'.obj).obj d.U)) := hU
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj
+      ((SmallEtale.toOver B S hS Y.obj).obj d.V)) := hV
     have hpo := isPushout_appTop_of_isPullback (isPullback_chartScheme_chartBaseChangeAlong d.g b)
     exact Algebra.IsPushout.symm (CommRingCat.isPushout_iff_isPushout.1 hpo)
-  letI mAM' : Module (chartRing B S hS X.1 X.2 W)
+  let mAM' : Module (chartRing B S hS X.obj X.property W)
       (((modulePullback B S hS g').obj F).val.obj (op κ.U)) :=
     modulePullbackChartSectionModule B S hS g' F κ
-  haveI : IsScalarTower (chartRing B S hS X.1 X.2 W) (chartRing B S hS X'.1 X'.2 κ.U)
+  have : IsScalarTower (chartRing B S hS X.obj X.property W) (chartRing B S hS X'.obj
+      X'.property κ.U)
       (((modulePullback B S hS g').obj F).val.obj (op κ.U)) :=
     modulePullbackChart_isScalarTower B S hS g' F κ
-  haveI : IsScalarTower (chartRing B S hS Y'.1 Y'.2 d.U) (chartRing B S hS X'.1 X'.2 κ.U)
+  have : IsScalarTower (chartRing B S hS Y'.obj Y'.property d.U) (chartRing B S hS X'.obj
+      X'.property κ.U)
       (((modulePullback B S hS g').obj F).val.obj (op κ.U)) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  letI mRM' : Module (chartRing B S hS Y.1 Y.2 d.V)
+  let mRM' : Module (chartRing B S hS Y.obj Y.property d.V)
       (((modulePullback B S hS g').obj F).val.obj (op κ.U)) :=
-    Module.compHom _ (algebraMap (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X'.1 X'.2 κ.U))
-  haveI : IsScalarTower (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X.1 X.2 W)
+    Module.compHom _ (algebraMap (chartRing B S hS Y.obj Y.property d.V)
+        (chartRing B S hS X'.obj X'.property κ.U))
+  have : IsScalarTower (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS X.obj X.property W)
       (((modulePullback B S hS g').obj F).val.obj (op κ.U)) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  haveI : IsScalarTower (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U)
+  have : IsScalarTower (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS Y'.obj
+      Y'.property d.U)
       (((modulePullback B S hS g').obj F).val.obj (op κ.U)) :=
     IsScalarTower.of_algebraMap_smul (fun x m => by
       change (chartDiagramRestrict B S hS f' e' (chartDiagramRestrict B S hS g d x)) • m =
         (chartDiagramRestrict B S hS g' κ (chartDiagramRestrict B S hS f e x)) • m
       rw [chartDiagramRestrict_chartBaseChangeAlong sq d b hb x])
-  haveI : IsScalarTower (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X.1 X.2 W)
+  have : IsScalarTower (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS X.obj X.property W)
       (F.val.obj (op W)) := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   have hu := bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS g' F hF κ
     hT hW
   refine ⟨((modulePullbackChartSectionLinear B S hS g' F κ).restrictScalars
-      (chartRing B S hS Y.1 Y.2 d.V)).liftBaseChange (chartRing B S hS Y'.1 Y'.2 d.U),
+      (chartRing B S hS Y.obj Y.property d.V)).liftBaseChange
+          (chartRing B S hS Y'.obj Y'.property d.U),
     LinearMap.bijective_liftBaseChange_restrictScalars_of_isPushout _ hu, fun r p => ?_⟩
   rw [LinearMap.liftBaseChange_tmul]
   exact congrArg (r • ·)
     (modulePullbackUnitSection_eq_modulePullbackChartSection B S hS g' F κ p).symm
 
 /-- The unit sections of `(g')^* ⊣ g'_*` are compatible with restriction of both charts. -/
-theorem modulePullbackUnitSection_naturality (g' : X' ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2)
-    (κ κR : ChartDiagram B S hS X'.1 X.1 g'.hom) (m : κR.U ⟶ κ.U) (j : κR.V ⟶ κ.V)
-    (hm : (SmallEtale.toOver B S hS X'.1).map m ≫ κ.g = κR.g ≫ (SmallEtale.toOver B S hS X.1).map j)
+theorem modulePullbackUnitSection_naturality (g' : X' ⟶
+    X) (F : Modules.{u, u} B S hS X.obj X.property)
+    (κ κR : ChartDiagram B S hS X'.obj X.obj g'.hom) (m : κR.U ⟶ κ.U) (j : κR.V ⟶ κ.V)
+    (hm : (SmallEtale.toOver B S hS X'.obj).map m ≫ κ.g = κR.g ≫
+        (SmallEtale.toOver B S hS X.obj).map j)
     (p : F.val.obj (op κ.V)) :
     modulePullbackUnitSection B S hS g' F κR (F.val.map j.op p) =
       ((modulePullback B S hS g').obj F).val.map m.op (modulePullbackUnitSection B S hS g' F κ p) :=
@@ -203,10 +220,10 @@ theorem modulePullbackUnitSection_naturality (g' : X' ⟶ X) (F : Modules.{u, u}
 
 /-- The chart formula of the base change map at the base-changed chart `W ×_V U'`. -/
 theorem modulePushforwardCounitApp_moduleBaseChangeMap_chartSection (sq : IsPullback g' f' f g)
-    (F : Modules.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
-    {W : SmallEtale B S hS X.1}
-    (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj d.V)
-    (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ d.V.1.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS Y'.obj Y.obj g.hom)
+    {W : SmallEtale B S hS X.obj}
+    (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj d.V)
+    (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ d.V.obj.hom)
     (n : ((modulePushforward B S hS f).obj F).val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS f' ((modulePullback B S hS g').obj F)
         (chartBaseChangeAlongDiagram sq d.g d.comm b hb)
@@ -229,22 +246,22 @@ theorem modulePushforwardCounitApp_moduleBaseChangeMap_chartSection (sq : IsPull
 /-- **Flat base change on the sections over an affine chart diagram.** -/
 theorem bijective_moduleBaseChangeMap_app_val_app (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hg : IsFlat B S hS g.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hF : F.IsQuasicoherentOnSite) (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
+    (hg : IsFlat B S hS g.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hF : F.IsQuasicoherentOnSite) (d : ChartDiagram B S hS Y'.obj Y.obj g.hom)
     (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V)) :
     Function.Bijective (((moduleBaseChangeMap f g f' g' sq.w).app F).val.app (op d.U)).hom := by
   obtain ⟨W, b, hb, R, R', t, s, k, hWa, hR'a, hsurj, hpb, hk⟩ :=
     exists_affine_presentation_chartBaseChange f hfqc hfqs d.V hV
   -- the data over `d.V`
-  let e : ChartDiagram B S hS X.1 Y.1 f.hom := ⟨W, d.V, b, hb⟩
-  let bR : (SmallEtale.toOver B S hS X.1).obj R' ⟶ (SmallEtale.toOver B S hS Y.1).obj d.V :=
-    (SmallEtale.toOver B S hS X.1).map (k ≫ t) ≫ b
-  have hbR : R'.1.hom ≫ f.hom = yoneda.map bR ≫ d.V.1.hom := chart_comp_comm f (k ≫ t) b hb
-  have hts : (SmallEtale.toOver B S hS X.1).map (k ≫ s) ≫ b = bR := by
+  let e : ChartDiagram B S hS X.obj Y.obj f.hom := ⟨W, d.V, b, hb⟩
+  let bR : (SmallEtale.toOver B S hS X.obj).obj R' ⟶ (SmallEtale.toOver B S hS Y.obj).obj d.V :=
+    (SmallEtale.toOver B S hS X.obj).map (k ≫ t) ≫ b
+  have hbR : R'.obj.hom ≫ f.hom = yoneda.map bR ≫ d.V.obj.hom := chart_comp_comm f (k ≫ t) b hb
+  have hts : (SmallEtale.toOver B S hS X.obj).map (k ≫ s) ≫ b = bR := by
     have h := chartMap_comp_eq_of_isPullback f e hpb
     simp only [bR, Functor.map_comp, Category.assoc]
     exact congrArg (_ ≫ ·) h.symm
-  let eR : ChartDiagram B S hS X.1 Y.1 f.hom := ⟨R', d.V, bR, hbR⟩
+  let eR : ChartDiagram B S hS X.obj Y.obj f.hom := ⟨R', d.V, bR, hbR⟩
   -- the charts of `X'`
   let T := chartBaseChangeAlong sq d.g d.comm b hb
   let TR := chartBaseChangeAlong sq d.g d.comm bR hbR
@@ -259,43 +276,47 @@ theorem bijective_moduleBaseChangeMap_app_val_app (sq : IsPullback g' f' f g)
   have hN : N.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS f hfqc hfqs F hF
   -- the rings and the module structures
-  letI iAA' := chartDiagramAlgebra B S hS g d
-  haveI : Module.Flat (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U) :=
+  let iAA' := chartDiagramAlgebra B S hS g d
+  have : Module.Flat (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS Y'.obj
+      Y'.property d.U) :=
     moduleFlat_chartDiagram_of_isFlat B S hS hg d hU hV
-  letI mP : Module (chartRing B S hS Y.1 Y.2 d.V) (F.val.obj (op W)) :=
+  let mP : Module (chartRing B S hS Y.obj Y.property d.V) (F.val.obj (op W)) :=
     Module.compHom _ (chartDiagramRestrict B S hS f e)
-  letI mQ : Module (chartRing B S hS Y.1 Y.2 d.V) (F.val.obj (op R')) :=
+  let mQ : Module (chartRing B S hS Y.obj Y.property d.V) (F.val.obj (op R')) :=
     Module.compHom _ (chartDiagramRestrict B S hS f eR)
-  letI mP' : Module (chartRing B S hS Y'.1 Y'.2 d.U) (F'.val.obj (op T)) :=
+  let mP' : Module (chartRing B S hS Y'.obj Y'.property d.U) (F'.val.obj (op T)) :=
     Module.compHom _ (chartDiagramRestrict B S hS f' e')
-  letI mQ' : Module (chartRing B S hS Y'.1 Y'.2 d.U) (F'.val.obj (op TR)) :=
+  let mQ' : Module (chartRing B S hS Y'.obj Y'.property d.U) (F'.val.obj (op TR)) :=
     Module.compHom _ (chartDiagramRestrict B S hS f' e'R)
-  letI mM : Module (chartRing B S hS Y.1 Y.2 d.V) (M.val.obj (op d.U)) :=
-    Module.compHom _ (algebraMap (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U))
-  haveI : IsScalarTower (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U)
+  let mM : Module (chartRing B S hS Y.obj Y.property d.V) (M.val.obj (op d.U)) :=
+    Module.compHom _ (algebraMap (chartRing B S hS Y.obj Y.property d.V)
+        (chartRing B S hS Y'.obj Y'.property d.U))
+  have : IsScalarTower (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS Y'.obj
+      Y'.property d.U)
       (M.val.obj (op d.U)) := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   obtain ⟨θP, hθP, hθPt⟩ := exists_bijective_liftBaseChange_unitSection sq F hF d hU hV b hb hWa
   obtain ⟨θQ, hθQ, hθQt⟩ :=
     exists_bijective_liftBaseChange_unitSection sq F hF d hU hV bR hbR hR'a
   -- the linear maps
-  let iL : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.1 Y.2 d.V] F.val.obj (op W) :=
+  let iL : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.obj Y.property d.V] F.val.obj (op W) :=
     { toFun := modulePushforwardCounitApp B S hS f F e
       map_add' := modulePushforwardCounitApp_add B S hS f F e
       map_smul' := modulePushforwardCounitApp_smul B S hS f F e }
-  let iL' : M.val.obj (op d.U) →ₗ[chartRing B S hS Y'.1 Y'.2 d.U] F'.val.obj (op T) :=
+  let iL' : M.val.obj (op d.U) →ₗ[chartRing B S hS Y'.obj Y'.property d.U] F'.val.obj (op T) :=
     { toFun := modulePushforwardCounitApp B S hS f' F' e'
       map_add' := modulePushforwardCounitApp_add B S hS f' F' e'
       map_smul' := modulePushforwardCounitApp_smul B S hS f' F' e' }
-  let L : ∀ u : R' ⟶ W, (SmallEtale.toOver B S hS X.1).map u ≫ b = bR →
-      F.val.obj (op W) →ₗ[chartRing B S hS Y.1 Y.2 d.V] F.val.obj (op R') := fun u hu =>
+  let L : ∀ u : R' ⟶ W, (SmallEtale.toOver B S hS X.obj).map u ≫ b = bR →
+      F.val.obj (op W) →ₗ[chartRing B S hS Y.obj Y.property d.V] F.val.obj (op R') := fun u hu =>
     { toFun := F.val.map u.op
       map_add' := fun x y => map_add _ x y
       map_smul' := fun r x => (F.val.map_smul u.op (chartDiagramRestrict B S hS f e r) x).trans
         (congrArg (· • F.val.map u.op x) (chartDiagramPullback_comp_apply_of_eq _ _ _ hu r)) }
-  let mm : ∀ u : R' ⟶ W, (SmallEtale.toOver B S hS X.1).map u ≫ b = bR → (TR ⟶ T) :=
+  let mm : ∀ u : R' ⟶ W, (SmallEtale.toOver B S hS X.obj).map u ≫ b = bR → (TR ⟶ T) :=
     fun u hu => chartBaseChangeAlongMap sq d.g d.comm bR hbR b hb u hu
-  let L' : ∀ (u : R' ⟶ W) (hu : (SmallEtale.toOver B S hS X.1).map u ≫ b = bR),
-      F'.val.obj (op T) →ₗ[chartRing B S hS Y'.1 Y'.2 d.U] F'.val.obj (op TR) := fun u hu =>
+  let L' : ∀ (u : R' ⟶ W) (hu : (SmallEtale.toOver B S hS X.obj).map u ≫ b = bR),
+      F'.val.obj (op T) →ₗ[chartRing B S hS Y'.obj Y'.property d.U] F'.val.obj (op
+          TR) := fun u hu =>
     { toFun := F'.val.map (mm u hu).op
       map_add' := fun x y => map_add _ x y
       map_smul' := fun r x => (F'.val.map_smul (mm u hu).op (chartDiagramRestrict B S hS f' e' r)
@@ -305,7 +326,7 @@ theorem bijective_moduleBaseChangeMap_app_val_app (sq : IsPullback g' f' f g)
   let bL := L (k ≫ s) hts
   let β : ((modulePullback B S hS g).obj N).val.obj (op d.U) ⟶ M.val.obj (op d.U) :=
     ((moduleBaseChangeMap f g f' g' sq.w).app F).val.app (op d.U)
-  let μ : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.1 Y.2 d.V] M.val.obj (op d.U) :=
+  let μ : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.obj Y.property d.V] M.val.obj (op d.U) :=
     { toFun := fun n => β.hom (modulePullbackChartSection B S hS g N d n)
       map_add' := fun x y => by
         rw [modulePullbackChartSection_add, map_add]
@@ -331,12 +352,12 @@ theorem bijective_moduleBaseChangeMap_app_val_app (sq : IsPullback g' f' f g)
       exact chartBaseChangeAlongMap_snd sq d.g d.comm bR hbR b hb u hu) x).symm
   have hab' : (L' _ rfl) ∘ₗ iL' = (L' _ hts) ∘ₗ iL' := LinearMap.ext fun x =>
     (hnat' _ rfl x).trans (hnat' _ hts x).symm
-  let κ : ChartDiagram B S hS X'.1 X.1 g'.hom :=
+  let κ : ChartDiagram B S hS X'.obj X.obj g'.hom :=
     ⟨T, W, pullback.fst b d.g, chartBaseChangeAlong_fst sq d.g d.comm b hb⟩
-  let κR : ChartDiagram B S hS X'.1 X.1 g'.hom :=
+  let κR : ChartDiagram B S hS X'.obj X.obj g'.hom :=
     ⟨TR, R', pullback.fst bR d.g, chartBaseChangeAlong_fst sq d.g d.comm bR hbR⟩
   have hL : ∀ u hu z,
-      L' u hu (θP z) = θQ ((L u hu).baseChange (chartRing B S hS Y'.1 Y'.2 d.U) z) :=
+      L' u hu (θP z) = θQ ((L u hu).baseChange (chartRing B S hS Y'.obj Y'.property d.U) z) :=
     fun u hu => LinearMap.map_liftBaseChange_eq_of_tmul θP θQ
       (modulePullbackUnitSection B S hS g' F κ) (modulePullbackUnitSection B S hS g' F κR) hθPt hθQt
       (L u hu) (L' u hu) (fun p => modulePullbackUnitSection_naturality g' F κ κR (mm u hu) u
@@ -344,14 +365,16 @@ theorem bijective_moduleBaseChangeMap_app_val_app (sq : IsPullback g' f' f g)
   have hμ : ∀ n, iL' (μ n) = θP (1 ⊗ₜ iL n) := fun n =>
     (modulePushforwardCounitApp_moduleBaseChangeMap_chartSection sq F d b hb n).trans
       ((one_smul _ _).symm.trans (hθPt 1 (iL n)).symm)
-  have hbij := LinearMap.bijective_liftBaseChange_of_equalizer (A' := chartRing B S hS Y'.1 Y'.2 d.U)
+  have hbij := LinearMap.bijective_liftBaseChange_of_equalizer
+    (A' := chartRing B S hS Y'.obj Y'.property d.U)
     iL aL bL hi hab heq iL' (L' _ rfl) (L' _ hts) hi' hab' θP θQ hθP hθQ.1 (hL _ rfl) (hL _ hts) μ
     hμ
-  have hcmp := bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS g N hN d hU hV
+  have hcmp :=
+    bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS g N hN d hU hV
   have h1 : ∀ n, modulePullbackChartBaseChange B S hS g N d (1 ⊗ₜ n) =
       modulePullbackChartSection B S hS g N d n := fun n =>
     (modulePullbackChartBaseChange_tmul B S hS g N d 1 n).trans (one_smul _ _)
-  exact LinearMap.bijective_of_comp_liftBaseChange (A' := chartRing B S hS Y'.1 Y'.2 d.U)
+  exact LinearMap.bijective_of_comp_liftBaseChange (A' := chartRing B S hS Y'.obj Y'.property d.U)
     (modulePullbackChartBaseChange B S hS g N d) β.hom μ (fun n => congrArg β.hom (h1 n)) hcmp hbij
 
 /-- **Flat base change for the direct image of a quasi-coherent module, in degree zero**
@@ -361,7 +384,7 @@ change map `g^*f_*F ⟶ f'_*(g')^*F` is an isomorphism at every quasi-coherent `
 `F`. -/
 theorem isIso_moduleBaseChangeMap_app_of_isFlat (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hg : IsFlat B S hS g.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hg : IsFlat B S hS g.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) :
     IsIso ((moduleBaseChangeMap f g f' g' sq.w).app F) :=
   isIso_of_bijective_affineChartDiagram B S hS g _ fun d hU hV =>
@@ -395,7 +418,7 @@ def FlatBaseChangeZero {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Prop :=
   IsQuasiCompact B S hS f.hom → IsQuasiSeparated B S hS f.hom →
     ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
       (comm : g' ≫ f = f' ≫ g), IsPullback g' f' f g → IsFlat B S hS g.hom →
-        ∀ (F : Modules.{u, u} B S hS X.1 X.2), F.IsQuasicoherentOnSite →
+        ∀ (F : Modules.{u, u} B S hS X.obj X.property), F.IsQuasicoherentOnSite →
           IsIso ((moduleBaseChangeMap f g f' g' comm).app F)
 
 /-- **Flat base change in degree zero holds for every morphism of algebraic spaces**, in the

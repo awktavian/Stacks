@@ -304,12 +304,12 @@ it to `c_1(ℒ|_T) ∩ [T]_k`
 (`Stacks.Chow.gysinBivariantCap_eq_virtualNormalBundleClass_cap_of_eq_zero`). -/
 theorem gysinBivariantClass_eq_virtualNormalBundleClass_of_iso
     (e𝒩 : 𝒩.bundle ≅ (Scheme.Modules.pullback (gysinTripleInclusion L s)).obj L) :
-    (gysinBivariantClass C sX L s).1 =
+    (gysinBivariantClass C sX L s).val =
       virtualNormalBundleClass C (gysinTripleInclusion L s ≫ sX) sX (gysinTripleInclusion L s)
         rfl 𝒩 1 := by
   refine BivariantClass.eq_of_cap_fundamentalChowClass_eq C _ _ sX _ rfl _ ?_
   intro T g _ _ k
-  rw [(gysinBivariantClass C sX L s).2 g k]
+  rw [(gysinBivariantClass C sX L s).property g k]
   by_cases hk : relativeDimension C.dimensionFunction (g ≫ sX) (genericPoint T) = k
   · have hT : schemeDeltaDimension C (g ≫ sX) ≤ (k : EInt) := by
       rw [schemeDeltaDimension_eq_genericPoint, hk]
@@ -330,9 +330,11 @@ constructed using `𝒩 = i^*ℒ` viewed as a virtual normal sheaf for `D` in `X
 
 This is `Stacks.Chow.gysinBivariantClass_eq_virtualNormalBundleClass_of_iso`, which holds for any
 surjection `(i^*ℒ)^∨ ⟶ 𝒞_{D/X}`, at the canonical one. -/
-@[stacks 0FBN]
+@[stacks 0FBN "unconditional: the constructed Gysin class of Tag 0B79 equals the constructed \
+class c(D → X, 𝒩) of Tag 0FBK for 𝒩 = i^*L with the canonical surjection onto the conormal \
+sheaf, as bivariant classes, so on every test scheme and in every degree"]
 theorem gysinBivariantClass_eq_virtualNormalBundleClass :
-    (gysinBivariantClass C sX L s).1 =
+    (gysinBivariantClass C sX L s).val =
       virtualNormalBundleClass C (gysinTripleInclusion L s ≫ sX) sX (gysinTripleInclusion L s)
         rfl (zeroSchemeVirtualNormalBundle L s) 1 :=
   gysinBivariantClass_eq_virtualNormalBundleClass_of_iso C sX L s _ (Iso.refl _)

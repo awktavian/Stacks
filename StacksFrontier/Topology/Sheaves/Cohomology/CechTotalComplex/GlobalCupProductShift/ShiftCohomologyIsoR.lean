@@ -55,7 +55,6 @@ variable {S : RingedSpace.{u, u}}
 
 section ShiftTwo
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 
 open Stacks.Cohomology.DerivedPullbackTensor (derivedToTensorNatTrans totalComplexPair)
 
@@ -497,7 +496,6 @@ theorem shiftCycles_paste {R : Type u} [Ring R] (Y : CochainComplex (ModuleCat.{
       l ≫ shiftCycles Y a' h (x₁ ≫ x₂ ≫ x₃ ≫ x₄ ≫ x₅) := by
   rw [shiftCycles, shiftCycles]
   simp only [Category.assoc]
-  exact Category.assoc _ _ _
 
 /-- A sign in front of a family of cocycles of the tensor square of the free module of rank one
 comes out of its class. -/

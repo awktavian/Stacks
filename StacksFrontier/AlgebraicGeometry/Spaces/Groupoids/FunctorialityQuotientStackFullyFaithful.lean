@@ -3,8 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.FunctorialityAuxiliaryPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.FunctorialityQuotientStackComparison
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Quotient.PresentationFullyFaithful
-public import
- StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStackSquares.FunctorialityComparisonFullness
+public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStackSquares.FunctorialityComparisonFullness
 public import StacksFrontier.CategoryTheory.Sites.Stack.FullyFaithfulOfLocalEssImage
 
 /-!
@@ -200,8 +199,8 @@ attribute [local implicit_reducible] CategoryTheory.Functor.toPseudofunctor'
 private theorem iota_arrow (K : GroupoidInAlgebraicSpaces C S hS B) (T : BigFppfOver C S hS)
     {x y : K.toGroupoidInFunctors.Evaluation (op T)} (arr : x ⟶ y) :
     (K.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _
-        ((auxIota K T).map arr).fiber).1 =
-      (K.toGroupoidInFunctors.evaluationArrowEquiv (op T) x y arr).1 := by
+        ((auxIota K T).map arr).fiber).val =
+      (K.toGroupoidInFunctors.evaluationArrowEquiv (op T) x y arr).val := by
   have h : ((auxIota K T).map arr).fiber =
       arr ≫ ((evaluationGroupoidFunctor K.toGroupoidInFunctors ⋙
         Grpd.forgetToCat).toPseudofunctor'.mapId ⟨op T⟩).inv.toNatTrans.app y := rfl
@@ -501,7 +500,7 @@ private theorem auxPresented_arrow_left (φ : Hom G G') (T : BigFppfOver C S hS)
         (auxObjectsFst φ).hom.app (op T) P) ⟶ (auxObjectsFst φ).hom.app (op T) Q) :
     (G'.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _
         (auxComparisonArrow φ (auxPresentedDown φ T P) ≫
-          (quotientPointwiseMap φ).map ((auxIota G T).map arr)).fiber).1 =
+          (quotientPointwiseMap φ).map ((auxIota G T).map arr)).fiber).val =
       (auxTargetSnd φ).hom.app (op T) (auxArrowOfHom φ (op T) arr) := by
   refine (pointwiseComp_arrow G'.toGroupoidInFunctors
     (auxComparisonArrow φ (auxPresentedDown φ T P))
@@ -525,7 +524,7 @@ private theorem auxPresented_arrow_right (φ : Hom G G') (T : BigFppfOver C S hS
     (hb : Φ.hbase = 𝟙 T) :
     (G'.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _
         ((auxPointwiseComponent φ T P Q Φ) ≫
-          auxComparisonArrow φ (auxPresentedDown φ T Q)).fiber).1 =
+          auxComparisonArrow φ (auxPresentedDown φ T Q)).fiber).val =
       (auxObjectsSnd φ).hom.app (op T) Q := by
   have hinclbase : (auxPointwiseComponent φ T P Q Φ).base = 𝟙 T :=
     auxDownComponent_base φ T P Q Φ hb
@@ -585,7 +584,7 @@ private theorem auxPresented_cond (φ : Hom G G') (T : BigFppfOver C S hS)
       (auxDownComponent_base φ T P Q Φ hb)).trans (Category.id_comp (𝟙 T))))
   have hfinal := pointwiseToQuotientStack_map_inj G' T _ _ h₁ h₂ hsq2
   have hval := congrArg (fun k => (G'.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _
-    (Pseudofunctor.CoGrothendieck.Hom.fiber k)).1) hfinal
+    (Pseudofunctor.CoGrothendieck.Hom.fiber k)).val) hfinal
   exact (auxPresented_arrow_left φ T P Q arr).symm.trans
     (hval.trans (auxPresented_arrow_right φ T P Q Φ hb))
 
@@ -656,7 +655,7 @@ private theorem full_fibre_auxPresentedFunctor (φ : Hom G G') (T : BigFppfOver 
   have e₂ : b₂ = b₁ := h₂
   subst e₂
   have hlift : (functorialityTwoFibreProduct φ).IsHomLift (𝟙 b₂)
-    (Functor.Fiber.fiberInclusion.map Ψ) := Ψ.2
+    (Functor.Fiber.fiberInclusion.map Ψ) := Ψ.property
   have hbase : (Functor.Fiber.fiberInclusion.map Ψ).hbase = 𝟙 b₂ :=
     (map_eq_eqToHom_of_isHomLift (functorialityTwoFibreProduct φ)
       (Functor.Fiber.fiberInclusion.map Ψ) (𝟙 b₂) hlift rfl rfl rfl).trans
@@ -695,7 +694,8 @@ private theorem faithful_fibre_auxPresentedFunctor (φ : Hom G G') (T : BigFppfO
         (functorialityTwoFibreProduct φ) (auxPresentedFunctor φ)
         (comp_toQuotientStack_auxQuotientComparison φ) b₂ n))
   exact Functor.Fiber.hom_ext (auxPresented_map_injective φ b₂ P Q
-    (Functor.Fiber.fiberInclusion.map m) (Functor.Fiber.fiberInclusion.map n) m.2 n.2 hmn)
+    (Functor.Fiber.fiberInclusion.map m) (Functor.Fiber.fiberInclusion.map n) m.property
+        n.property hmn)
 
 /-! ### Full faithfulness -/
 

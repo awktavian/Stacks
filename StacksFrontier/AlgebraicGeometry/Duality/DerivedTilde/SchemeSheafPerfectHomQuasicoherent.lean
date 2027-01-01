@@ -137,7 +137,7 @@ theorem derivedCategoryB_derivedSheafHom_of_isPerfect (Y : Scheme.{u})
     (R := Y.ringCatSheaf) (U : Y.Opens)
   let _ := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
     (R := Y.ringCatSheaf) (U : Y.Opens)
-  let _ : IsAffine (U : Y.Opens).toScheme := U.2
+  let _ : IsAffine (U : Y.Opens).toScheme := U.property
   have hres := derivedCategoryB_derivedSheafHom_of_isPerfect_of_isAffine
     (U : Y.Opens).toScheme
     ((Scheme.Modules.restrictFunctor (U : Y.Opens).ι).mapDerivedCategory.obj E)

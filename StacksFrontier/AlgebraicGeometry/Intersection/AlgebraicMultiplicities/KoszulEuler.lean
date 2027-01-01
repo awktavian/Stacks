@@ -301,7 +301,7 @@ private lemma length_quotient_eq_add
   rw [length_eq_length_sub_add_length_quot (S.map P.mkQ)]
   congr 1
   · let g : S →ₗ[A] S.map P.mkQ := (P.mkQ.comp S.subtype).codRestrict _
-      (fun x => Submodule.mem_map.mpr ⟨x, x.2, rfl⟩)
+      (fun x => Submodule.mem_map.mpr ⟨x, x.property, rfl⟩)
     have hg : Function.Surjective g := by
       rintro ⟨y, x, hx, rfl⟩
       exact ⟨⟨x, hx⟩, rfl⟩
@@ -338,7 +338,7 @@ private lemma length_quotient_shortComplex
   let PZ := P₂.comap Z.subtype
   have hPB : PZ ≤ B := by
     intro z hz
-    obtain ⟨x, hx, hfx⟩ := Submodule.mem_map.mp (hP.le ⟨hz, z.2⟩)
+    obtain ⟨x, hx, hfx⟩ := Submodule.mem_map.mp (hP.le ⟨hz, z.property⟩)
     exact ⟨x, Subtype.ext hfx⟩
   have hmap : P₁.map b.rangeRestrict = PZ.comap B.subtype := by
     ext z
@@ -346,7 +346,7 @@ private lemma length_quotient_shortComplex
     · rintro ⟨x, hx, rfl⟩
       exact (hP.ge (Submodule.mem_map.mpr ⟨x, hx, rfl⟩)).1
     · intro hz
-      obtain ⟨x, hx, hfx⟩ := Submodule.mem_map.mp (hP.le ⟨hz, z.1.2⟩)
+      obtain ⟨x, hx, hfx⟩ := Submodule.mem_map.mp (hP.le ⟨hz, z.val.property⟩)
       exact ⟨x, hx, Subtype.ext (Subtype.ext hfx)⟩
   have hker : LinearMap.ker b.rangeRestrict = LinearMap.ker S.f.hom := by
     ext x

@@ -55,7 +55,7 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : AlgebraicSpaces B S hS)
   {T₀ : BigFppfOver B S hS} {U₀ : BigFppfOver B S hS}
-  (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1)
+  (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).obj)
 
 /-! ### Charts of the base changes -/
 
@@ -71,7 +71,7 @@ theorem yoneda_map_productChartBase :
 /-- The base change `U₀ ×_{T₀} V ⟶ h_V ⨯ X₀` of a morphism `U₀ ⟶ h_{T₀} ⨯ X₀` along the
 morphism `h_V ⨯ X₀ ⟶ h_{T₀} ⨯ X₀` induced by `k : V ⟶ T₀`. -/
 noncomputable def productChartMap {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
-    yoneda.obj (pullback (productChartBase X₀ a₀) k) ⟶ (productSpace X₀ V).1 :=
+    yoneda.obj (pullback (productChartBase X₀ a₀) k) ⟶ (productSpace X₀ V).obj :=
   prod.lift (yoneda.map (pullback.snd _ _)) (yoneda.map (pullback.fst _ _) ≫ a₀ ≫ prod.snd)
 
 /-- The chart `productChartMap X₀ a₀ k` followed by the first projection is the image of the
@@ -134,18 +134,18 @@ variable (ha₀ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty 
       (BigFppfOver.toScheme B S hS)).presheaf a₀)
 
 /-- The chart `U₀ ⟶ h_{T₀} ⨯ X₀` as an object of the small étale site. -/
-noncomputable def productBaseChart : SmallEtale B S hS (productSpace X₀ T₀).1 :=
+noncomputable def productBaseChart : SmallEtale B S hS (productSpace X₀ T₀).obj :=
   ⟨CostructuredArrow.mk a₀, ha₀⟩
 
 /-- The chart `U₀ ×_{T₀} V ⟶ h_V ⨯ X₀` as an object of the small étale site. -/
 noncomputable def productChart {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
-    SmallEtale B S hS (productSpace X₀ V).1 :=
+    SmallEtale B S hS (productSpace X₀ V).obj :=
   ⟨CostructuredArrow.mk (productChartMap X₀ a₀ k), productChartMap_etale X₀ ha₀ k⟩
 
 /-- The commuting square of étale charts of the projection `h_V ⨯ X₀ ⟶ h_V` formed by the chart
 `U₀ ×_{T₀} V` and the identity chart of `V`. -/
 noncomputable def productChartDiagram {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
-    ChartDiagram B S hS (productSpace X₀ V).1 (schemeSpace V).1 (productSpaceFst X₀ V).hom where
+    ChartDiagram B S hS (productSpace X₀ V).obj (schemeSpace V).obj (productSpaceFst X₀ V).hom where
   U := productChart X₀ ha₀ k
   V := idEtaleChart B S hS V
   g := pullback.snd _ _
@@ -158,35 +158,35 @@ the Zariski pullback of its restriction to the chart `U₀` over `V`.** -/
 theorem isFlatOver_productSpaceFst_iff
     (hs₀ : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a₀)
-    (G : Modules.{u, u} B S hS (productSpace X₀ T₀).1 (productSpace X₀ T₀).2)
+    (G : Modules.{u, u} B S hS (productSpace X₀ T₀).obj (productSpace X₀ T₀).property)
     (hG : G.IsQuasicoherentOnSite) {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
-    IsFlatOver B S hS (productSpace X₀ V).2 (productSpaceFst X₀ V).hom
+    IsFlatOver B S hS (productSpace X₀ V).property (productSpaceFst X₀ V).hom
         ((modulePullback B S hS (productSpaceMap X₀ k)).obj G) ↔
       AlgebraicGeometry.IsFlatOver
         ((BigFppfOver.toScheme B S hS).map
           (pullback.snd (productChartBase X₀ a₀) k)).toLRSHom.toShHom
         ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map
             (pullback.fst (productChartBase X₀ a₀) k))).obj
-          (restrictToChart B S hS (productSpace X₀ T₀).2 G (productBaseChart X₀ ha₀))) := by
+          (restrictToChart B S hS (productSpace X₀ T₀).property G (productBaseChart X₀ ha₀))) := by
   have : ((modulePullback B S hS (productSpaceMap X₀ k)).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ G hG
   let e := restrictToChartBaseChangeIso B S hS (productSpaceMap X₀ k) G hG
     (productBaseChart X₀ ha₀) (productChart X₀ ha₀ k) (pullback.fst _ _)
     (isPullback_productChartMap X₀ a₀ k).w
-  have hd : IsFlatOverOnChartDiagram B S hS (productSpace X₀ V).2
+  have hd : IsFlatOverOnChartDiagram B S hS (productSpace X₀ V).property
         ((modulePullback B S hS (productSpaceMap X₀ k)).obj G) (productChartDiagram X₀ ha₀ k) ↔
       AlgebraicGeometry.IsFlatOver
         ((BigFppfOver.toScheme B S hS).map
           (pullback.snd (productChartBase X₀ a₀) k)).toLRSHom.toShHom
         ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map
             (pullback.fst (productChartBase X₀ a₀) k))).obj
-          (restrictToChart B S hS (productSpace X₀ T₀).2 G (productBaseChart X₀ ha₀))) :=
+          (restrictToChart B S hS (productSpace X₀ T₀).property G (productBaseChart X₀ ha₀))) :=
     forall_congr' fun x => (flatOverAt_iff_of_iso _ e x).symm
   refine ⟨fun h => hd.1 (h _), fun h => ?_⟩
   refine (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS (productSpaceFst X₀ V) _).2
     fun xbar => isFlatOver_of_isFlatOverOnChartDiagram_of_surjective B S hS
       (productSpaceFst X₀ V) _ (productChartDiagram X₀ ha₀ k) ?_ (hd.2 h) xbar
-  exact (surjective_iff_surjective_pointsMap B S hS _ (productSpace X₀ V).2 _ _).mp
+  exact (surjective_iff_surjective_pointsMap B S hS _ (productSpace X₀ V).property _ _).mp
     (productChartMap_surjective X₀ hs₀ k)
 
 end AlgebraicGeometry.Space
@@ -230,14 +230,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : Alge
 /-- The flatness condition on the chart `U₀ ×_{T₀} V` of `h_V ⨯ X₀`, read on the fibre product
 of schemes. -/
 private theorem isFlatOver_productSpaceFst_iff_scheme {T₀ U₀ : BigFppfOver B S hS}
-    {a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1}
+    {a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).obj}
     (ha₀ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a₀)
     (hs₀ : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a₀)
-    (G : Modules.{u, u} B S hS (productSpace X₀ T₀).1 (productSpace X₀ T₀).2)
+    (G : Modules.{u, u} B S hS (productSpace X₀ T₀).obj (productSpace X₀ T₀).property)
     (hG : G.IsQuasicoherentOnSite) {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
-    IsFlatOver B S hS (productSpace X₀ V).2 (productSpaceFst X₀ V).hom
+    IsFlatOver B S hS (productSpace X₀ V).property (productSpaceFst X₀ V).hom
         ((modulePullback B S hS (productSpaceMap X₀ k)).obj G) ↔
       AlgebraicGeometry.IsFlatOver
         (pullback.snd ((BigFppfOver.toScheme B S hS).map (productChartBase X₀ a₀))
@@ -245,9 +245,10 @@ private theorem isFlatOver_productSpaceFst_iff_scheme {T₀ U₀ : BigFppfOver B
         ((RingedSpaceModuleAdjunction.modulePullback
             (pullback.fst ((BigFppfOver.toScheme B S hS).map (productChartBase X₀ a₀))
               ((BigFppfOver.toScheme B S hS).map k)).toLRSHom.toShHom).obj
-          (restrictToChart B S hS (productSpace X₀ T₀).2 G (productBaseChart X₀ ha₀))) :=
+          (restrictToChart B S hS (productSpace X₀ T₀).property G (productBaseChart X₀ ha₀))) :=
   have hq :
-      (restrictToChart B S hS (productSpace X₀ T₀).2 G (productBaseChart X₀ ha₀)).IsQuasicoherent :=
+      (restrictToChart B S hS (productSpace X₀ T₀).property G
+          (productBaseChart X₀ ha₀)).IsQuasicoherent :=
     isQuasicoherent_restrictToChart B S hS (productSpace X₀ T₀) G hG _
   let e := PreservesPullback.iso (BigFppfOver.toScheme B S hS) (productChartBase X₀ a₀) k
   (isFlatOver_productSpaceFst_iff X₀ ha₀ hs₀ G hG k).trans <| by
@@ -264,18 +265,19 @@ presentation on `h_{T i₀} ⨯ X₀`, which is quasi-compact and locally of fin
 theorem eventually_isFlatOver_productSpaceFst {I : Type u} [Category.{u} I] [IsCofiltered I]
     (T : I ⥤ BigFppfOver B S hS) [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))]
     (c : Cone T) (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) (i₀ : I)
-    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).1)
+    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).obj)
     (hlfp : IsLocallyOfFinitePresentation B S hS (productSpaceFst X₀ (T.obj i₀)).hom)
-    (G : Modules.{u, u} B S hS (productSpace X₀ (T.obj i₀)).1 (productSpace X₀ (T.obj i₀)).2)
+    (G : Modules.{u, u} B S hS (productSpace X₀ (T.obj i₀)).obj
+        (productSpace X₀ (T.obj i₀)).property)
     (hG : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (hflat : IsFlatOver B S hS (productSpace X₀ c.pt).2 (productSpaceFst X₀ c.pt).hom
+    (hflat : IsFlatOver B S hS (productSpace X₀ c.pt).property (productSpaceFst X₀ c.pt).hom
       ((modulePullback B S hS (productSpaceMap X₀ (c.π.app i₀))).obj G)) :
-    ∃ (j : I) (e : j ⟶ i₀), IsFlatOver B S hS (productSpace X₀ (T.obj j)).2
+    ∃ (j : I) (e : j ⟶ i₀), IsFlatOver B S hS (productSpace X₀ (T.obj j)).property
       (productSpaceFst X₀ (T.obj j)).hom
       ((modulePullback B S hS (productSpaceMap X₀ (T.map e))).obj G) := by
   obtain ⟨U₀, a₀, hU₀, hs₀, ha₀'⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _
-      (productSpace X₀ (T.obj i₀)).2).mp hqc
+      (productSpace X₀ (T.obj i₀)).property).mp hqc
   have ha₀ := (isEtale_iff_presheaf_of_yoneda B S hS a₀).mp ha₀'
   have : ∀ j, IsAffine ((T ⋙ BigFppfOver.toScheme B S hS).obj j) := fun j =>
     inferInstanceAs (IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj j)))
@@ -284,7 +286,7 @@ theorem eventually_isFlatOver_productSpaceFst {I : Type u} [Category.{u} I] [IsC
     hlfp U₀ (T.obj i₀) a₀ (𝟙 _) (productChartBase X₀ a₀) ha₀
       (idEtaleChart B S hS (T.obj i₀)).property
       ((Category.comp_id _).trans (yoneda_map_productChartBase X₀ a₀))
-  let F₀ := restrictToChart B S hS (productSpace X₀ (T.obj i₀)).2 G (productBaseChart X₀ ha₀)
+  let F₀ := restrictToChart B S hS (productSpace X₀ (T.obj i₀)).property G (productBaseChart X₀ ha₀)
   have hF₀ : F₀.IsQuasicoherent :=
     isQuasicoherent_restrictToChart B S hS (productSpace X₀ (T.obj i₀)) G hG _
   have hF₀' : F₀.IsFinitePresentation :=

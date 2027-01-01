@@ -102,10 +102,10 @@ expression is the inverse identification applied to the differential of the give
 is zero. The sign is therefore never divided out, and never reaches the value. -/
 theorem symm_toShift_mem_gradedCocycles (S : ShiftAxiomBIso C) (n : ℤ) (K X : C.Obj)
     (fc : C.Cocycle K ((S.shiftFunctor n).obj X)) :
-    (S.toShift n K X 0).symm fc.1 ∈
+    (S.toShift n K X 0).symm fc.val ∈
       gradedCocycles (shift (yonedaRightModule C X) n) K 0 := by
-  have hd := S.symm_toShift_d n (show (0 : ℤ) + 1 = 0 + 1 from rfl) fc.1
-  rw [show C.d' (show (0 : ℤ) + 1 = 0 + 1 from rfl) fc.1 = 0 from fc.2, map_zero] at hd
+  have hd := S.symm_toShift_d n (show (0 : ℤ) + 1 = 0 + 1 from rfl) fc.val
+  rw [show C.d' (show (0 : ℤ) + 1 = 0 + 1 from rfl) fc.val = 0 from fc.property, map_zero] at hd
   rw [mem_gradedCocycles, shift_d, yonedaRightModule_d]
   exact hd.symm
 
@@ -123,9 +123,9 @@ theorem yonedaEval_homComp_yonedaShiftHom (S : ShiftAxiomBIso C) (n : ℤ) (K X 
     (fc : C.Cocycle K ((S.shiftFunctor n).obj X)) :
     yonedaEval (shift (yonedaRightModule C X) n) K 0
         (RightModule.homComp (add_zero (0 : ℤ)) (yonedaShiftHom S n X)
-          (yonedaPostcomp C fc.1)) =
-      (S.toShift n K X 0).symm fc.1 :=
-  congrArg (fun a => (S.toShift n K X 0).symm a) (C.comp_id fc.1)
+          (yonedaPostcomp C fc.val)) =
+      (S.toShift n K X 0).symm fc.val :=
+  congrArg (fun a => (S.toShift n K X 0).symm a) (C.comp_id fc.val)
 
 /-- **A two-factor composite of homotopy classes, identified by cocycles.** The two morphisms and
 the one they compose to are variables, each with its representing cocycle a hypothesis, and the
@@ -183,7 +183,7 @@ theorem homShiftEquivEvaluationGradedCohomology_yonedaOnK_map_comp_commShiftIso
       (((dgShiftAxiomBIso A).shiftFunctor n).obj (y : (dgCategory A).Obj)))
     (c : gradedCocycles
       (shift (yonedaRightModule (dgCategory A) (y : (dgCategory A).Obj)) n) K 0)
-    (hc : (dgShiftAxiomBIso A).toShift n K (y : (dgCategory A).Obj) 0 c.1 = fc.1) :
+    (hc : (dgShiftAxiomBIso A).toShift n K (y : (dgCategory A).Obj) 0 c.val = fc.val) :
     homShiftEquivEvaluationGradedCohomology
         ((yonedaDGFunctor (dgCategory A)).onK.obj y) K e n
         ((yonedaDGFunctor (dgCategory A)).onK.map (Quotient.mk _ fc) ≫

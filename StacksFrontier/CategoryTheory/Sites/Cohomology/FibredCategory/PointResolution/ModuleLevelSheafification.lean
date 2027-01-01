@@ -29,6 +29,13 @@ sheafification is `F`.
 * [Stacks Project, Tag 08VB](https://stacks.math.columbia.edu/tag/08VB)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveBaseTopology
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveTopology
+
 @[expose] public section
 
 open CategoryTheory

@@ -181,11 +181,11 @@ affine open on which `L` is trivial and `q` is surjective on sections, which is 
 public theorem exists_affineOpen_hom_projectiveBundle
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (q : F ⟶ L) [Epi q] (p : X) :
-    ∃ W : X.affineOpens, p ∈ W.1 ∧
-      ∃ τ : W.1.toScheme ⟶ projectiveBundle X F,
-        τ ≫ projectiveBundleToBase X F = W.1.ι := by
+    ∃ W : X.affineOpens, p ∈ W.val ∧
+      ∃ τ : W.val.toScheme ⟶ projectiveBundle X F,
+        τ ≫ projectiveBundleToBase X F = W.val.ι := by
   obtain ⟨W, hpW, ⟨e⟩, hsurj⟩ := exists_affineOpen_trivializing_surjective q p
-  exact ⟨W, hpW, exists_hom_projectiveBundle_of_trivializing W.1 W.2 q e hsurj⟩
+  exact ⟨W, hpW, exists_hom_projectiveBundle_of_trivializing W.val W.property q e hsurj⟩
 
 end Stacks.RelativeProj
 

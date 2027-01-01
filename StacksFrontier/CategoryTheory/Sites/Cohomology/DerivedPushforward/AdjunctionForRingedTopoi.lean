@@ -124,10 +124,10 @@ clause along with the other three.
 
 *Universes of the resolving class.*  `HasResolutions`, `IsKFlat` and `hasResolutions_isKFlat`
 speak about the target ringed topos alone, and they are stated with its three universes
-independent: writing `RingedTopos.{v₁, u₁, w₁}` for morphisms, objects and sections, nothing
+independent: writing `RingedSite.{u₁, v₁, w₁}` for objects, morphisms and sections, nothing
 relates `w₁` to `v₁` or `u₁`.  So they apply at a site whose objects lie *above* the universe of
 the sections — the small étale site of an algebraic space,
-`AlgebraicGeometry.Space.smallEtaleRingedTopos`, which is a `RingedTopos.{u, u + 1, u}`.  Setting
+`AlgebraicGeometry.Space.smallEtaleRingedTopos`, which is a `RingedSite.{u + 1, u, u}`.  Setting
 the three to one universe gives back exactly the statements the rest of this file uses, every
 instance argument involved being a `Prop`.  Two things make the independence available.  Tag 06YS
 is taken in the form whose site universes are free of the module universe,
@@ -138,7 +138,7 @@ objects are not `w₁`-small; and the total complex of a double complex of `𝒪
 K-flatness criteria behind `CochainComplex.KFlatBifunctor.KFlat` take as an instance argument, is
 supplied by `Stacks.SheafOfModules.KFlatResolution.hasTotal_ofSize`, which needs only colimits of
 shapes in `Type 0` and hence no size condition at all.  The rest of this file stays at
-`RingedTopos.{w, w, w}` because `AlgebraicGeometry.RingedToposSiteHom` carries a continuous
+`RingedSite.{w, w, w}` because `AlgebraicGeometry.RingedToposSiteHom` carries a continuous
 functor between the two sites.
 
 *The morphism-of-sites hypothesis.*  `AlgebraicGeometry.RingedToposHom` asks only that the
@@ -205,7 +205,7 @@ universe w
 /-- Every complex of modules over the structure sheaf of a ringed topos admits a
 quasi-isomorphism into a K-injective complex: the category of such modules is Grothendieck
 abelian, so Tag 079P applies. -/
-theorem exists_quasiIso_isKInjective (Z : RingedTopos.{w, w, w})
+theorem exists_quasiIso_isKInjective (Z : RingedSite.{w, w, w})
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasSheafify Z.J AddCommGrpCat.{w}]
     [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -223,7 +223,7 @@ section Resolving
 
 universe v₁ u₁ w₁
 
-variable {Y : RingedTopos.{v₁, u₁, w₁}}
+variable {Y : RingedSite.{u₁, v₁, w₁}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
   [HasSheafify Y.J AddCommGrpCat.{w₁}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w₁}]
@@ -277,7 +277,7 @@ theorem hasResolutions_isKFlat : HasResolutions (IsKFlat (Y := Y)) := by
 
 end Resolving
 
-variable {X Y : RingedTopos.{w, w, w}}
+variable {X Y : RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasSheafify X.J AddCommGrpCat.{w}]
@@ -698,7 +698,7 @@ end KFlatDatum
 section Exact
 
 /-- The class of all objects resolves every complex, by the identity. -/
-theorem hasResolutions_top (Z : RingedTopos.{w, w, w})
+theorem hasResolutions_top (Z : RingedSite.{w, w, w})
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasSheafify Z.J AddCommGrpCat.{w}]
     [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :

@@ -39,21 +39,22 @@ module `G` of finite presentation mapping to `F`.
 4. *Gluing.*  They glue to a global section of `G'|_P`, because every chart mapping to `T k` and
    to `T l` factors through `T₂ k l`, and its image in `F|_P` is `m` because both agree on the
    covering charts.
-
-## Implementation notes
-
-The instance `Stacks.Cohomology.SiteModules.moduleSheavesAbelian`, imported transitively, has
-module universe `max u v r w`; on `Modules.{u, u}` its unification gets stuck, which breaks every
-instance search for biproducts and zero morphisms.  It is removed for this file.
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -178,17 +179,18 @@ section Gluing
 variable {P : AlgebraicSpaces B S hS}
 
 /-- The underlying presheaf of sets of an `𝒪_P`-module is a sheaf. -/
-theorem isSheaf_val_presheaf_forget (N : Modules.{u, u} B S hS P.1 P.2) :
-    Presheaf.IsSheaf (SmallEtale.topology B S hS P.1) (N.val.presheaf ⋙ forget AddCommGrpCat) :=
-  GrothendieckTopology.HasSheafCompose.isSheaf (J := (smallEtaleRingedSite B S hS P.1 P.2).J)
+theorem isSheaf_val_presheaf_forget (N : Modules.{u, u} B S hS P.obj P.property) :
+    Presheaf.IsSheaf (SmallEtale.topology B S hS P.obj) (N.val.presheaf ⋙ forget AddCommGrpCat) :=
+  GrothendieckTopology.HasSheafCompose.isSheaf (J :=
+      (smallEtaleRingedSite B S hS P.obj P.property).J)
     _ N.isSheaf
 
 /-- **Gluing over a finite affine chart cover.**  Sections of an `𝒪_P`-module over the charts of
 `C` which agree on the overlap charts are the values of a global section. -/
 theorem exists_sections_of_agree (C : FiniteAffineChartCover B S hS P)
-    (N : Modules.{u, u} B S hS P.1 P.2) (x : ∀ k, N.val.obj (op (C.T k)))
+    (N : Modules.{u, u} B S hS P.obj P.property) (x : ∀ k, N.val.obj (op (C.T k)))
     (hx : ∀ k l, N.val.map (C.p₁ k l).op (x k) = N.val.map (C.p₂ k l).op (x l)) :
-    ∃ σ : N.val.sections, ∀ k, σ.1 (op (C.T k)) = x k := by
+    ∃ σ : N.val.sections, ∀ k, σ.val (op (C.T k)) = x k := by
   let fam : Presheaf.FamilyOfElementsOnObjects (N.val.presheaf ⋙ forget AddCommGrpCat) C.T := x
   have hcompat : fam.IsCompatible := by
     intro Z k l a b
@@ -202,21 +204,21 @@ theorem exists_sections_of_agree (C : FiniteAffineChartCover B S hS P)
 /-- Two global sections of an `𝒪_P`-module agreeing on the charts of a finite affine chart cover
 are equal. -/
 theorem sections_ext_of_agree (C : FiniteAffineChartCover B S hS P)
-    (N : Modules.{u, u} B S hS P.1 P.2) {σ τ : N.val.sections}
-    (h : ∀ k, σ.1 (op (C.T k)) = τ.1 (op (C.T k))) : σ = τ :=
+    (N : Modules.{u, u} B S hS P.obj P.property) {σ τ : N.val.sections}
+    (h : ∀ k, σ.val (op (C.T k)) = τ.val (op (C.T k))) : σ = τ :=
   C.coversTop.sections_ext ⟨_, isSheaf_val_presheaf_forget B S hS N⟩ h
 
 /-- Reading the restriction of a factored morphism on a chart: if `π ≫ ψ' = ψ` and a section
 `σ` of `G'|_P` is `π` of `y` over a chart `T`, then the image of `σ` under `ψ'|_P` is `ψ` of `y`
 over `T`. -/
 theorem sectionsMap_etaleModulePullback_apply {U : AlgebraicSpaces B S hS} (q : P ⟶ U)
-    (hq : IsEtale B S hS q.hom) {G G' F : Modules.{u, u} B S hS U.1 U.2} {π : G ⟶ G'}
+    (hq : IsEtale B S hS q.hom) {G G' F : Modules.{u, u} B S hS U.obj U.property} {π : G ⟶ G'}
     {ψ' : G' ⟶ F} {ψ : G ⟶ F} (hψ' : π ≫ ψ' = ψ)
     (σ : ((etaleModulePullback.{u, u} B S hS q hq).obj G').val.sections)
-    (T : SmallEtale B S hS P.1)
+    (T : SmallEtale B S hS P.obj)
     (y : G.val.obj (op ((smallEtalePostcomp B S hS q hq).obj T)))
-    (hσ : σ.1 (op T) = π.val.app _ y) :
-    (PresheafOfModules.sectionsMap ((etaleModulePullback.{u, u} B S hS q hq).map ψ').val σ).1
+    (hσ : σ.val (op T) = π.val.app _ y) :
+    (PresheafOfModules.sectionsMap ((etaleModulePullback.{u, u} B S hS q hq).map ψ').val σ).val
       (op T) = ψ.val.app _ y := by
   rw [PresheafOfModules.sectionsMap_coe, hσ, ← hψ']
   rfl
@@ -230,58 +232,59 @@ global section of `F|_P`, for `F` quasi-coherent on `U`, is the image of a globa
 for some `𝒪_U`-module `G` of finite presentation mapping to `F`. -/
 theorem exists_isFinitePresentation_lift_sections
     {U P : AlgebraicSpaces B S hS} (q : P ⟶ U) (hq : IsEtale B S hS q.hom)
-    (hgen : ∀ K : Modules.{u, u} B S hS U.1 U.2, K.IsQuasicoherentOnSite →
-      IsLocallyFpGenerated B S hS U.2 K)
+    (hgen : ∀ K : Modules.{u, u} B S hS U.obj U.property, K.IsQuasicoherentOnSite →
+      IsLocallyFpGenerated B S hS U.property K)
     (C : FiniteAffineChartCover B S hS P)
-    (F : Modules.{u, u} B S hS U.1 U.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS U.obj U.property) (hF : F.IsQuasicoherentOnSite)
     (m : ((etaleModulePullback.{u, u} B S hS q hq).obj F).val.sections) :
-    ∃ (G : Modules.{u, u} B S hS U.1 U.2) (_ : G.IsFinitePresentation) (ψ : G ⟶ F)
+    ∃ (G : Modules.{u, u} B S hS U.obj U.property) (_ : G.IsFinitePresentation) (ψ : G ⟶ F)
       (g : ((etaleModulePullback.{u, u} B S hS q hq).obj G).val.sections),
       PresheafOfModules.sectionsMap ((etaleModulePullback.{u, u} B S hS q hq).map ψ).val g = m := by
   classical
   have := C.finite
   let Φ := smallEtalePostcomp B S hS q hq
   -- Step 1: lift `m` over each affine chart of the covering.
-  have hstep₁ : ∀ k, ∃ (G : Modules.{u, u} B S hS U.1 U.2) (_ : G.IsFinitePresentation)
+  have hstep₁ : ∀ k, ∃ (G : Modules.{u, u} B S hS U.obj U.property) (_ : G.IsFinitePresentation)
       (ψ : G ⟶ F) (t : G.val.obj (op (Φ.obj (C.T k)))),
-      ψ.val.app _ t = m.1 (op (C.T k)) := fun k =>
-    exists_isFinitePresentation_lift_of_isAffine B S hS U.2 F hF (hgen F hF)
+      ψ.val.app _ t = m.val (op (C.T k)) := fun k =>
+    exists_isFinitePresentation_lift_of_isAffine B S hS U.property F hF (hgen F hF)
       (W := Φ.obj (C.T k)) (C.isAffine k) _
   choose G₁ hG₁ ψ₁ t₁ ht₁ using hstep₁
-  obtain ⟨G, hG, ψ, j, hj⟩ := exists_isFinitePresentation_factor B S hS U.2 F G₁ hG₁ ψ₁
+  obtain ⟨G, hG, ψ, j, hj⟩ := exists_isFinitePresentation_factor B S hS U.property F G₁ hG₁ ψ₁
   let g : ∀ k, G.val.obj (op (Φ.obj (C.T k))) := fun k => (j k).val.app _ (t₁ k)
-  have hg : ∀ k, ψ.val.app _ (g k) = m.1 (op (C.T k)) := fun k =>
-    (val_app_comp_apply_of_comp_eq B S hS U.2 (hj k) _ _).trans (ht₁ k)
-  have hm : ∀ {Y Y' : SmallEtale B S hS P.1} (f : Y ⟶ Y'),
-      F.val.restrictₛₗ (Φ.map f).op (m.1 (op Y')) = m.1 (op Y) :=
-    fun f => m.2 f.op
+  have hg : ∀ k, ψ.val.app _ (g k) = m.val (op (C.T k)) := fun k =>
+    (val_app_comp_apply_of_comp_eq B S hS U.property (hj k) _ _).trans (ht₁ k)
+  have hm : ∀ {Y Y' : SmallEtale B S hS P.obj} (f : Y ⟶ Y'),
+      F.val.restrictₛₗ (Φ.map f).op (m.val (op Y')) = m.val (op Y) :=
+    fun f => m.property f.op
   -- Step 2: the discrepancies on the overlaps lie in the kernel of `ψ`.
   let d : ∀ k l, G.val.obj (op (Φ.obj (C.T₂ k l))) := fun k l =>
     G.val.restrictₛₗ (Φ.map (C.p₁ k l)).op (g k) - G.val.restrictₛₗ (Φ.map (C.p₂ k l)).op (g l)
-  have hmap : ∀ {N : Modules.{u, u} B S hS U.1 U.2} (f : G ⟶ N) (k l : C.ι),
+  have hmap : ∀ {N : Modules.{u, u} B S hS U.obj U.property} (f : G ⟶ N) (k l : C.ι),
       f.val.app _ (d k l) = N.val.restrictₛₗ (Φ.map (C.p₁ k l)).op (f.val.app _ (g k)) -
         N.val.restrictₛₗ (Φ.map (C.p₂ k l)).op (f.val.app _ (g l)) := fun f k l =>
-    (val_app_sub B S hS U.2 f _ _ _).trans (congrArg₂ (· - ·)
-      (val_app_restrictₛₗ B S hS U.2 f _ (g k)) (val_app_restrictₛₗ B S hS U.2 f _ (g l)))
+    (val_app_sub B S hS U.property f _ _ _).trans (congrArg₂ (· - ·)
+      (val_app_restrictₛₗ B S hS U.property f _ (g k))
+          (val_app_restrictₛₗ B S hS U.property f _ (g l)))
   have hd : ∀ k l, ψ.val.app _ (d k l) = 0 := fun k l => by
     refine (hmap ψ k l).trans (sub_eq_zero.2 ?_)
     exact ((congrArg (F.val.restrictₛₗ (Φ.map (C.p₁ k l)).op) (hg k)).trans (hm _)).trans
       ((congrArg (F.val.restrictₛₗ (Φ.map (C.p₂ k l)).op) (hg l)).trans (hm _)).symm
   have hGqc : G.IsQuasicoherentOnSite :=
     (have := hG; Stacks.SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentation G)
-  obtain ⟨K, hK, ι, hι, hlift⟩ := exists_kernel_data B S hS U.2 ψ hGqc hF
+  obtain ⟨K, hK, ι, hι, hlift⟩ := exists_kernel_data B S hS U.property ψ hGqc hF
   choose e he using fun k l => hlift _ (d k l) (hd k l)
-  have hstep₂ : ∀ k l, ∃ (H : Modules.{u, u} B S hS U.1 U.2)
+  have hstep₂ : ∀ k l, ∃ (H : Modules.{u, u} B S hS U.obj U.property)
       (_ : H.IsFinitePresentation) (φ : H ⟶ K)
       (h : H.val.obj (op (Φ.obj (C.T₂ k l)))), φ.val.app _ h = e k l := fun k l =>
-    exists_isFinitePresentation_lift_of_isAffine B S hS U.2 _ hK (hgen _ hK)
+    exists_isFinitePresentation_lift_of_isAffine B S hS U.property _ hK (hgen _ hK)
       (W := Φ.obj (C.T₂ k l)) (C.isAffine₂ k l) _
   choose H₁ hH₁ φ₁ h₁ hh₁ using hstep₂
-  obtain ⟨H, hH, φ, i, hi⟩ := exists_isFinitePresentation_factor B S hS U.2 _
+  obtain ⟨H, hH, φ, i, hi⟩ := exists_isFinitePresentation_factor B S hS U.property _
     (fun kl : C.ι × C.ι => H₁ kl.1 kl.2) (fun kl => hH₁ kl.1 kl.2) (fun kl => φ₁ kl.1 kl.2)
   have hΘ : (φ ≫ ι) ≫ ψ = 0 := by rw [Category.assoc, hι, comp_zero]
   -- Step 3: kill the discrepancies.
-  obtain ⟨G', hG', π, ψ', hπ, hψ'⟩ := exists_cokernel_data B S hS U.2 (φ ≫ ι) ψ hΘ hH hG
+  obtain ⟨G', hG', π, ψ', hπ, hψ'⟩ := exists_cokernel_data B S hS U.property (φ ≫ ι) ψ hΘ hH hG
   let M' := (etaleModulePullback.{u, u} B S hS q hq).obj G'
   let x : ∀ k, M'.val.obj (op (C.T k)) := fun k => π.val.app _ (g k)
   have hx : ∀ k l, M'.val.map (C.p₁ k l).op (x k) = M'.val.map (C.p₂ k l).op (x l) := by
@@ -292,7 +295,7 @@ theorem exists_isFinitePresentation_lift_sections
       rfl
     have key : π.val.app _ (d k l) = 0 := by
       rw [hdk]
-      refine val_app_eq_zero_of_eq_zero B S hS U.2 (f := (i (k, l) ≫ φ ≫ ι) ≫ π) ?_ _ _
+      refine val_app_eq_zero_of_eq_zero B S hS U.property (f := (i (k, l) ≫ φ ≫ ι) ≫ π) ?_ _ _
       rw [Category.assoc, Category.assoc, ← Category.assoc φ ι π, hπ, comp_zero]
     rw [hmap π k l] at key
     exact sub_eq_zero.1 key

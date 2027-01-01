@@ -64,6 +64,9 @@ cohomology with `Hom_A(M, N)`.
 * [Stacks Project, Tag 0708](https://stacks.math.columbia.edu/tag/0708)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian

@@ -106,7 +106,7 @@ namespace Stacks.WeilCohomology
 which short exact sequences of module sheaves are stated. Both classes carry Tag 01CS; the
 Picard group of Tag 01CX is built from the other one, and this is where the two are exchanged. -/
 def picardClassOf (X : Scheme.{u}) (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     X.picardGroup :=
   X.picardClass L
     ((Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
@@ -130,7 +130,7 @@ structure BundleDatum {C : Type w} [Category.{v₁} C] (S : C ⥤ Scheme.{u}) (X
   twist : (S.obj bundle).Modules
   /-- It is invertible. -/
   twist_isInvertible : AlgebraicGeometry.SheafOfModules.IsInvertible
-    (S.obj bundle).presheaf (S.obj bundle).ringCatSheaf.2 twist
+    (S.obj bundle).presheaf (S.obj bundle).ringCatSheaf.property twist
   /-- The kernel `𝓕` of the tautological surjection. -/
   sub : (S.obj bundle).Modules
   /-- Its inclusion into `p^*ℰ`. -/

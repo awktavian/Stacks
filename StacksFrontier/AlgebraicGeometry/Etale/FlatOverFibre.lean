@@ -127,14 +127,14 @@ theorem exists_isOpen_nhds_fiber_forall_mem {X S T : Scheme.{u}} (f : X ⟶ S) (
         pullback.fst f b p = f.fiberι s w' → p ∈ V := by
   obtain ⟨e, he⟩ := exists_homeomorph_fiber f b hby hres
   obtain ⟨v, hv⟩ := hw
-  refine ⟨{z | (pullback.snd f b).fiberι y (e z) ∈ V}, V.2.preimage
+  refine ⟨{z | (pullback.snd f b).fiberι y (e z) ∈ V}, V.is_open'.preimage
     (((pullback.snd f b).fiberι y).continuous.comp e.continuous), ?_, ?_⟩
   · have hmem : (pullback.snd f b).fiberι y (e w) ∈ ({V.ι v} : Set ↑(pullback f b)) := by
       rw [← hv]
       exact he w
-    show (pullback.snd f b).fiberι y (e w) ∈ V.1
+    change (pullback.snd f b).fiberι y (e w) ∈ V.carrier
     rw [Set.eq_of_mem_singleton hmem]
-    exact v.2
+    exact v.property
   · intro w' hw' p hp
     rw [huniq (f.fiberι s w') p _ (f.apply_fiberι s w') hp (he w')]
     exact hw'
@@ -199,9 +199,9 @@ theorem exists_open_isFinitePresentation_isFlatOver_of_subset
     [LocallyOfFinitePresentation f] (hpb : IsPullback p q f b)
     (F : X.Modules) [hFqc : F.IsQuasicoherent] (W : P.Opens)
     (hWfp : ((Scheme.Modules.pullback (W.ι ≫ p)).obj F).IsFinitePresentation)
-    (A : Set P) (hAW : A ⊆ W.1)
+    (A : Set P) (hAW : A ⊆ W.carrier)
     (hA : ∀ z ∈ A, IsFlatOverAt f.toLRSHom.toShHom F (p z)) :
-    ∃ V : P.Opens, A ⊆ V.1 ∧ V ≤ W ∧
+    ∃ V : P.Opens, A ⊆ V.carrier ∧ V ≤ W ∧
       ((Scheme.Modules.pullback (V.ι ≫ p)).obj F).IsFinitePresentation ∧
       IsFlatOver (V.ι ≫ q).toLRSHom.toShHom ((Scheme.Modules.pullback (V.ι ≫ p)).obj F) := by
   classical
@@ -225,7 +225,7 @@ theorem exists_open_isFinitePresentation_isFlatOver_of_subset
     have hcomp : IsFlatOverAt (W.ι ≫ q).toLRSHom.toShHom
         ((Scheme.Modules.pullback W.ι).obj ((Scheme.Modules.pullback p).obj F)) t :=
       (isFlatOverAt_iff_modulePullback_isFlatOverAt W.ι q _ t (Flat.stalkMap W.ι t)).mp hbase
-    show IsFlatOverAt (W.ι ≫ q).toLRSHom.toShHom G t
+    change IsFlatOverAt (W.ι ≫ q).toLRSHom.toShHom G t
     rw [hG]
     exact (isFlatOverAt_iff_of_moduleIso (W.ι ≫ q).toLRSHom.toShHom
       ((Scheme.Modules.pullbackComp W.ι p).app F) t).mp hcomp
@@ -373,7 +373,7 @@ theorem exists_elementaryEtaleNeighborhood_isFinitePresentation_isFlatOver_fiber
   choose! V' hV'fp hV'mem using key
   -- the union contains the whole fibre
   have hfib : ∀ z : ↑(pullback f b'), f (pullback.fst f b' z) = s →
-      z ∈ ⨆ k : {w // w ∈ t}, V' k.1 := by
+      z ∈ ⨆ k : {w // w ∈ t}, V' k.val := by
     intro z hz
     have hw'eq : f.fiberι s ((f.fiberHomeo s).symm ⟨pullback.fst f b' z, hz⟩) =
       pullback.fst f b' z := f.fiberι_fiberHomeo_symm s _
@@ -381,11 +381,11 @@ theorem exists_elementaryEtaleNeighborhood_isFinitePresentation_isFlatOver_fiber
       rw [ht]
       exact Set.mem_univ _
     obtain ⟨w, hwt, hw'W⟩ := Set.mem_iUnion₂.mp hmem
-    exact le_iSup (fun k : {w // w ∈ t} => V' k.1) ⟨w, hwt⟩ (hV'mem w hwt _ hw'W z hw'eq.symm)
+    exact le_iSup (fun k : {w // w ∈ t} => V' k.val) ⟨w, hwt⟩ (hV'mem w hwt _ hw'W z hw'eq.symm)
   -- finite presentation on the union, by Tag 05B0
   have hVtotfp : ((Scheme.Modules.pullback
-      ((⨆ k : {w // w ∈ t}, V' k.1).ι ≫ pullback.fst f b')).obj F).IsFinitePresentation :=
-    isFinitePresentation_pullback_ι_iSup (pullback.fst f b') F _ fun j => hV'fp j.1 j.2
+      ((⨆ k : {w // w ∈ t}, V' k.val).ι ≫ pullback.fst f b')).obj F).IsFinitePresentation :=
+    isFinitePresentation_pullback_ι_iSup (pullback.fst f b') F _ fun j => hV'fp j.val j.property
   -- shrink to the flat locus; the whole fibre survives
   obtain ⟨V, hAV, -, hVfp, hVflat⟩ := exists_open_isFinitePresentation_isFlatOver_of_subset
     (IsPullback.of_hasPullback f b') F _ hVtotfp

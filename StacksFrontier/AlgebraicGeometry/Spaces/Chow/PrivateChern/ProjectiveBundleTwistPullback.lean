@@ -45,6 +45,8 @@ definitional checks do not exploit inside composites.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.PrivateChern.isQuasicoherentOnSite_pullbackModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits
@@ -60,14 +62,14 @@ section Quotients
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2)
+  (E : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **Inverse images of quotients compose**: for a quotient `q : v^*ℰ ⟶ ℒ` and `s' ≫ s`, the
 inverse image of the inverse image of `q` is the inverse image of `q` along the composite. -/
 theorem pullbackComparison_hom_comp_map_pullbackComparison_hom_comp_map
     {Z Z' Z'' : AlgebraicSpaces B S hS} (s' : Z'' ⟶ Z') (s : Z' ⟶ Z) {v : Z ⟶ X} {v' : Z' ⟶ X}
     {v'' : Z'' ⟶ X} (h : s ≫ v = v') (h' : s' ≫ v' = v'') (h'' : (s' ≫ s) ≫ v = v'')
-    {L : Modules.{u, u} B S hS Z.1 Z.2} (q : (modulePullback B S hS v).obj E ⟶ L) :
+    {L : Modules.{u, u} B S hS Z.obj Z.property} (q : (modulePullback B S hS v).obj E ⟶ L) :
     ((QuasiCoherentDescent.pullbackComparison B S hS s' v' v'' h' E).hom ≫
       (modulePullback B S hS s').map
         ((QuasiCoherentDescent.pullbackComparison B S hS s v v' h E).hom ≫
@@ -95,7 +97,7 @@ inverse images**: the inverse image along `s` of a quotient of `v^*f^*ℰ`, read
 theorem pullbackComparison_hom_comp_map_pullbackComparison_hom_comp
     {Z Z' : AlgebraicSpaces B S hS} (s : Z' ⟶ Z) {v : Z ⟶ Y}
     {v' : Z' ⟶ Y} {u : Z ⟶ X} {u' : Z' ⟶ X} (hv : s ≫ v = v') (hu : v ≫ f = u)
-    (hu' : v' ≫ f = u') (h : s ≫ u = u') {L : Modules.{u, u} B S hS Z.1 Z.2}
+    (hu' : v' ≫ f = u') (h : s ≫ u = u') {L : Modules.{u, u} B S hS Z.obj Z.property}
     (q : (modulePullback B S hS v).obj ((modulePullback B S hS f).obj E) ⟶ L) :
     (QuasiCoherentDescent.pullbackComparison B S hS s u u' h E).hom ≫
       (modulePullback B S hS s).map
@@ -110,7 +112,7 @@ theorem pullbackComparison_hom_comp_map_pullbackComparison_hom_comp
 /-- The inverse image of a quotient only depends on the morphism, up to isomorphism. -/
 theorem exists_iso_pullbackComparison_hom_comp_map_of_eq {Z Z' : AlgebraicSpaces B S hS}
     {s₁ s₂ : Z' ⟶ Z} (hs : s₁ = s₂) {v : Z ⟶ X} {v' : Z' ⟶ X} (h₁ : s₁ ≫ v = v')
-    (h₂ : s₂ ≫ v = v') {L : Modules.{u, u} B S hS Z.1 Z.2}
+    (h₂ : s₂ ≫ v = v') {L : Modules.{u, u} B S hS Z.obj Z.property}
     (q : (modulePullback B S hS v).obj E ⟶ L) :
     ∃ θ : (modulePullback B S hS s₁).obj L ≅ (modulePullback B S hS s₂).obj L,
       ((QuasiCoherentDescent.pullbackComparison B S hS s₁ v v' h₁ E).hom ≫
@@ -123,7 +125,8 @@ theorem exists_iso_pullbackComparison_hom_comp_map_of_eq {Z Z' : AlgebraicSpaces
 
 /-- Isomorphic quotients have isomorphic inverse images. -/
 theorem exists_iso_pullbackComparison_hom_comp_map_of_exists_iso {Z Z' : AlgebraicSpaces B S hS}
-    (s : Z' ⟶ Z) {v : Z ⟶ X} {v' : Z' ⟶ X} (h : s ≫ v = v') {L₁ L₂ : Modules.{u, u} B S hS Z.1 Z.2}
+    (s : Z' ⟶ Z) {v : Z ⟶ X} {v' : Z' ⟶ X} (h : s ≫ v =
+        v') {L₁ L₂ : Modules.{u, u} B S hS Z.obj Z.property}
     {q₁ : (modulePullback B S hS v).obj E ⟶ L₁} {q₂ : (modulePullback B S hS v).obj E ⟶ L₂}
     (hq : ∃ θ : L₁ ≅ L₂, q₁ ≫ θ.hom = q₂) :
     ∃ θ : (modulePullback B S hS s).obj L₁ ≅ (modulePullback B S hS s).obj L₂,
@@ -159,7 +162,7 @@ section Reading
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) (hE : E.IsQuasicoherentOnSite)
+  (E : Modules.{u, u} B S hS X.obj X.property) (hE : E.IsQuasicoherentOnSite)
 
 /-- **The reading of the inverse image of a quotient along a morphism of the site** is the inverse
 image of its reading, through the comparisons `g^*ℰ_v ≅ ℰ_{v'}` and
@@ -167,8 +170,8 @@ image of its reading, through the comparisons `g^*ℰ_v ≅ ℰ_{v'}` and
 theorem readingFunctor_map_pullbackComparison_hom_comp_map {T' T : BigFppfOver B S hS}
     (g : T' ⟶ T) {v : representedAlgebraicSpace B S hS T ⟶ X}
     {v' : representedAlgebraicSpace B S hS T' ⟶ X} (w : representedSpaceMap B S hS g ≫ v = v')
-    {L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (hL : L.IsQuasicoherentOnSite)
+    {L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (hL : L.IsQuasicoherentOnSite)
     (q : (modulePullback B S hS v).obj E ⟶ L) :
     (readingFunctor T').map
         ((QuasiCoherentDescent.pullbackComparison B S hS (representedSpaceMap B S hS g) v v' w
@@ -198,7 +201,7 @@ section ReadingTwist
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 include hfree in
@@ -221,8 +224,8 @@ theorem isQuasicoherent_readingBundleTwist {T : BigFppfOver B S hS}
 /-- **The twist `𝒪(1)` of the reading bundle `𝐏(ℰ_ψ)`, as a quasi-coherent module on the
 represented space** (Stacks 03DX (2)). -/
 def readingBundleTwist {T : BigFppfOver B S hS} (ψ : representedAlgebraicSpace B S hS T ⟶ X) :
-    Modules.{u, u} B S hS (representedAlgebraicSpace B S hS (readingBundleSite E hfree ψ)).1
-      (representedAlgebraicSpace B S hS (readingBundleSite E hfree ψ)).2 :=
+    Modules.{u, u} B S hS (representedAlgebraicSpace B S hS (readingBundleSite E hfree ψ)).obj
+      (representedAlgebraicSpace B S hS (readingBundleSite E hfree ψ)).property :=
   ((representedQuasicoherentSchemeEquivalence B S hS (readingBundleSite E hfree ψ)).functor.obj
     ⟨Stacks.RelativeProj.tautologicalDatumTwist (schemeReading E ψ),
       isQuasicoherent_readingBundleTwist E hfree ψ⟩).obj
@@ -345,8 +348,8 @@ theorem schemeReadingPullbackIso_inv_comp_map_tautologicalDatumUniv {T' T : BigF
 their readings are, the reading being fully faithful on quasi-coherent modules
 (Stacks 03DX (2)). -/
 private theorem exists_iso_comp_eq_of_reading {T : BigFppfOver B S hS}
-    {M A A' : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2}
+    {M A A' : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property}
     (hM : M.IsQuasicoherentOnSite) (hA : A.IsQuasicoherentOnSite)
     (hA' : A'.IsQuasicoherentOnSite) (x : M ⟶ A) (y : M ⟶ A')
     (θr : (readingFunctor T).obj A ≅ (readingFunctor T).obj A')

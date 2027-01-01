@@ -42,6 +42,10 @@ comparison `AlgebraicGeometry.Space.modulePushforwardCompIso` of the direct imag
 * [Stacks Project, Tag 03D8](https://stacks.math.columbia.edu/tag/03D8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedToposHom_pullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -188,11 +192,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The pullback of modules along the composite of the morphisms of small étale ringed topoi of
 two morphisms of algebraic spaces is additive. -/
-instance smallEtaleRingedToposHom_comp_pullbackModules_additive {X Y Z : AlgebraicSpaces B S hS}
+theorem smallEtaleRingedToposHom_comp_pullbackModules_additive {X Y Z : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (g : Y ⟶ Z) :
     ((smallEtaleRingedToposHom B S hS g).comp
       (smallEtaleRingedToposHom B S hS f)).toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHomComp B S hS f g)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_pullbackModules_additive
 
 /-- **The adjunction of Stacks 03LU is the adjunction of the morphism of small étale ringed
 topoi**, transported along the equalities of the two spellings of the inverse and the direct
@@ -234,8 +241,11 @@ private theorem modulePullbackDataTopos_compIso_symm_unfold {X Y Z : AlgebraicSp
         (Adjunction.leftAdjointUniq (((modulePullbackAdjunction B S hS g).comp
           (modulePullbackAdjunction B S hS f)).ofNatIsoRight (modulePushforwardCompIso B S hS f g))
           (modulePullbackAdjunction B S hS (f ≫ g))).symm ≪≫
-        eqToIso (congrArg₂ (fun (a : Modules.{u, u} B S hS Z.1 Z.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
-          (b : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2) => a ⋙ b)
+        eqToIso (congrArg₂
+            (fun
+            (a : Modules.{u, u} B S hS Z.obj Z.property ⥤ Modules.{u, u} B S hS Y.obj Y.property)
+          (b : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj
+              X.property) => a ⋙ b)
           (toModulesHom_pullbackModules_eq_modulePullback B S hS g).symm
           (toModulesHom_pullbackModules_eq_modulePullback B S hS f).symm)).symm :=
   rfl
@@ -346,7 +356,7 @@ theorem modulePullbackDataTopos_mapHomotopyCategory_compIso_symm_eq
 in the spelling of the datum `AlgebraicGeometry.Space.derivedModulePullbackLeftDerived`. -/
 theorem smallEtaleDerivedModulePullbackCompIso_hom_app_comp_comparison
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : HomotopyCategory (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :
+    (M : HomotopyCategory (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ)) :
     (smallEtaleDerivedModulePullbackCompIso B S hS f g).hom.app
           (((derivedModulePullbackLeftDerived B S hS).Q Z).obj M) ≫
         ((derivedModulePullbackLeftDerived B S hS).α (f ≫ g)).app M =

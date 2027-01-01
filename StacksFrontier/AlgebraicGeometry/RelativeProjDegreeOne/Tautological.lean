@@ -29,11 +29,11 @@ datum, and the remaining factor `π^*ℰ ⟶ π^*Sym¹(ℰ)` is an isomorphism.
 
 **`epi_comp` is applied with its instance arguments by hand.** The codomain of
 `tautologicalTwistMap E hqc 1` is `(projectiveBundleTwistData E hqc).algebra.piece ((1 : ℕ) : ℤ)`
-and the codomain of `tautologicalMap E hqc` is `tautologicalTwist E hqc`, which is that same
-object written with the degree as an integer literal. The two are definitionally equal and not
-syntactically equal, so instance search — which matches syntactically — does not find the
-epimorphism hypothesis of `epi_comp` from a `have` stated at the other spelling. Fixing the
-codomain in the `have` with `@Epi` and passing the instances positionally is the whole fix.
+and the codomain of `tautologicalMap E hqc` is `tautologicalTwist E hqc`, a definition whose value
+is that same object. The two are definitionally equal and not syntactically equal, so instance
+search — which does not unfold the definition — does not find the epimorphism hypothesis of
+`epi_comp` from a `have` stated at the other spelling. Fixing the codomain in the `have` with
+`@Epi` and passing the instances positionally is the whole fix.
 
 ## References
 
@@ -55,7 +55,6 @@ namespace Stacks.ProjectiveBundleSplitting
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} (E : X.Modules) (hqc : IsQuasicoherentPieces E)
 

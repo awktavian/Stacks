@@ -90,7 +90,7 @@ public theorem genus_normalizationOverField_eq_sum_components (K : Type u) [Fiel
     infer_instance
   rw [genus_sigma]
   refine Finset.sum_congr rfl fun W _ ↦ ?_
-  rw [← Category.assoc, Sigma.ι_desc, Category.assoc]
+  rw [← Category.assoc, Sigma.ι_comp_desc, Category.assoc]
 
 /-- **The geometric genus is at most the genus of the normalization.**  Let `K` be an
 algebraically closed field and let `Z` be a proper scheme of dimension at most one over `K`.
@@ -111,7 +111,7 @@ public theorem geometricGenus_le_genus_normalizationOverField (K : Type u) [Fiel
   have hirr : IrreducibleSpace (irreducibleComponentIdeal W).subscheme := by
     apply Scheme.IdealSheafData.irreducibleSpace_subscheme
     rw [Scheme.IdealSheafData.range_subschemeι_vanishingIdeal]
-    exact W.2.1
+    exact W.property.1
   have hdimW : topologicalKrullDim ((irreducibleComponentIdeal W).subscheme : Type u) ≤ 1 :=
     le_trans
       (irreducibleComponentIdeal W).subschemeι.isClosedEmbedding.isInducing.topologicalKrullDim_le

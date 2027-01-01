@@ -86,10 +86,10 @@ def IsProperDivisorCut (s : ((Scheme.Modules.pullback i).obj L).sections) : Prop
     schemeDeltaDimension C ((cutIdeal i L s).subschemeι ≫ (i ≫ p)) ≤ (k : EInt) ∧
       ∀ ξ : genericPoints (cutIdeal i L s).subscheme,
         relativeDimension C.dimensionFunction (i ≫ p)
-            ((cutIdeal i L s).subschemeι ξ.1) = k →
+            ((cutIdeal i L s).subschemeι ξ.val) = k →
           Function.Injective (ConcreteCategory.hom
             ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
-              ((cutIdeal i L s).subschemeι ξ.1)).map
+              ((cutIdeal i L s).subschemeι ξ.val)).map
               ((Scheme.Modules.toPresheaf Y).map
                 (((Scheme.Modules.pullback i).obj L).unitHomEquiv.symm s))))
 

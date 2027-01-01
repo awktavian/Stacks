@@ -143,7 +143,7 @@ public noncomputable def Scheme.Hom.fiberMapHomeo (f : X ⟶ Y) (i : Z ⟶ X) [I
 /-- The point underlying `fiberMapHomeo` at `z` is the image of `z` under `fiberMap`. -/
 @[simp]
 public lemma Scheme.Hom.fiberMapHomeo_apply (f : X ⟶ Y) (i : Z ⟶ X) [IsPreimmersion i] (y : Y)
-    (z : (i ≫ f).fiber y) : (f.fiberMapHomeo i y z).1 = f.fiberMap i y z := rfl
+    (z : (i ≫ f).fiber y) : (f.fiberMapHomeo i y z).val = f.fiberMap i y z := rfl
 
 /-- Emptiness of the fibre of a composite, in pointwise form. -/
 public theorem Scheme.Hom.isEmpty_fiber_comp_iff (f : X ⟶ Y) (i : Z ⟶ X) (y : Y) :
@@ -172,7 +172,7 @@ public noncomputable def fiberHomeo (f : X ⟶ Y) (y : Y) :
 of fibres. -/
 @[simp]
 public lemma fiberHomeo_apply (f : X ⟶ Y) (y : Y) (z : (I.subschemeι ≫ f).fiber y) :
-    (I.fiberHomeo f y z).1 = f.fiberMap I.subschemeι y z := rfl
+    (I.fiberHomeo f y z).val = f.fiberMap I.subschemeι y z := rfl
 
 /-- The image of the fibre of the closed subscheme is the part of the fibre of `f` lying in the
 support of `I`. -/

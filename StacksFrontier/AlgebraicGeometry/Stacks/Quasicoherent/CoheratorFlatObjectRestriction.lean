@@ -100,7 +100,7 @@ theorem isIso_restrictModuleFunctorToSmallEtale_map_of_isParasitic_sheaf
     IsIso ((restrictModuleFunctorToSmallEtale B E h S hS 𝒳.val.val.p
       𝒳.val.isFiberedInGroupoids x (etaleTopology B) (etaleTopology_le_topology B)).map
         φ.val) := by
-  have hb : ∀ V : SmallEtale E (𝒳.val.val.p.obj x).left.1
+  have hb : ∀ V : SmallEtale E (𝒳.val.val.p.obj x).left.obj
       (contains_base B E h S hS 𝒳.val.val.p x),
       Function.Bijective (φ.val.app (op ((smallEtaleToStack B E h S hS 𝒳.val.val.p
         𝒳.val.isFiberedInGroupoids x).obj V))) := fun V ↦

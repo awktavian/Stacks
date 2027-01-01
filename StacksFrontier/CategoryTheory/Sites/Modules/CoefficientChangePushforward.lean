@@ -55,8 +55,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 whose structure map is `φ`. -/
 def ofIdentityTopos
     (φ : O ⟶ (pushforwardCommRingFunctor (MorphismOfTopoi.id (Sheaf J (Type w)))).obj O') :
-    RingedToposHom (⟨C, J, O'⟩ : RingedTopos.{v, u, w})
-      (⟨C, J, O⟩ : RingedTopos.{v, u, w}) where
+    RingedToposHom (⟨C, J, O'⟩ : RingedSite.{u, v, w})
+      (⟨C, J, O⟩ : RingedSite.{u, v, w}) where
   toToposHom := MorphismOfTopoi.id _
   fSharp := φ
 

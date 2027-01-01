@@ -40,12 +40,20 @@ variable {I : Type u} [Category.{u} I] [IsCofiltered I]
   (hL : HasSiteLimit B S hS D)
   (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_FinitePresentationModuleEssSurjPair
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 omit [IsCofiltered I] in
 /-- The relation between a morphism on a stage of a system of base changes and a morphism on
 the limit, read through `homConjLInv` as a relation between morphisms of inverse images of one
 module. -/
 theorem moduleHomRestrict₂_homConjLInv_eq {V Q Q' L R : AlgebraicSpaces B S hS}
-    {G : Modules.{u, u} B S hS V.1 V.2} (lam : L ⟶ Q) (sbc : Q ⟶ R) (θ : L ⟶ Q') (lbs : Q' ⟶ R)
+    {G : Modules.{u, u} B S hS V.obj V.property} (lam : L ⟶ Q) (sbc : Q ⟶ R) (θ : L ⟶
+        Q') (lbs : Q' ⟶ R)
     (hθ : lam ≫ sbc = θ ≫ lbs) (pr₁ pr₂ : R ⟶ V)
     (ψ₀ : (modulePullback B S hS sbc).obj ((modulePullback B S hS pr₁).obj G) ⟶
       (modulePullback B S hS sbc).obj ((modulePullback B S hS pr₂).obj G))
@@ -97,6 +105,7 @@ theorem chartLimit_hom_ext {T : AlgebraicSpaces B S hS} (m : Over i)
   ObjectProperty.hom_ext _ ((L.isPullback_stage m).hom_ext (congrArg (fun z => z.hom) h₁)
     (congrArg (fun z => z.hom) h₂))
 
+omit [IsCofiltered I] in
 /-- Morphisms into a stage of the system of base changes are determined by their two
 components. -/
 theorem stageBaseChange_hom_ext {R : AlgebraicSpaces B S hS}
@@ -111,6 +120,7 @@ theorem stageBaseChange_hom_ext {R : AlgebraicSpaces B S hS}
   ObjectProperty.hom_ext _ (pullback.hom_ext (congrArg (fun z => z.hom) h₁)
     (congrArg (fun z => z.hom) h₂))
 
+omit [IsCofiltered I] in
 /-- The projection `pairStageProj` from the base change of the kernel pair to the stage `j`,
 composed with the chart at `overStageComp l j`, is the first projection of the base change. -/
 theorem pairStageProj_comp_chartStageMap
@@ -141,6 +151,7 @@ theorem exists_lift_chartPair {T : AlgebraicSpaces B S hS}
     ObjectProperty.hom_ext _ (pullback.lift_fst _ _ _),
     ObjectProperty.hom_ext _ (pullback.lift_snd _ _ _)⟩
 
+omit [IsCofiltered I] in
 /-- Two morphisms into the chart of the limit over a common morphism to the limit lift to the base
 change of the limit along the kernel pair, through given factorizations `μ₁`, `μ₂`. -/
 theorem exists_lift_limitBaseChangeSpace_of_chartLimitMap
@@ -185,7 +196,7 @@ theorem exists_lift_limitBaseChangeSpace_of_chartLimitMap
       exact congrArg (· ≫ limitSpaceProjection B S hS D hL hD l.left) (ha.trans hb.symm))
   obtain ⟨y, hy₁, hy₂⟩ := exists_lift_limitBaseChangeSpace B S hS D hL hD C l t ρ
     (by
-      show t ≫ limitSpaceProjection B S hS D hL hD l.left =
+      change t ≫ limitSpaceProjection B S hS D hL hD l.left =
         ρ ≫ stageChartPairFst B S hS D hD C l ≫ chartStageMap B S hS D hD U₀ f₀ C l
       rw [← Category.assoc, hρ₁, hcm, ha])
   exact ⟨y, ρ, hρ₁, hρ₂, hy₁, hy₂,
@@ -199,10 +210,10 @@ theorem exists_lift_limitBaseChangeSpace_of_chartLimitMap
 through the base change `X_j ×_{X_l} (U_l ×_{X_l} U_l)` of a morphism `Ψ₀` whose restriction to
 the limit is the twisted comparison of `η` is a twisted transition morphism. -/
 theorem isTwistedTransition_of_limit
-    {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).1
-      (limitSpace B S hS D hL).2}
-    {G : Modules.{u, u} B S hS (schemeSpace (C.siteDiagram.obj l)).1
-      (schemeSpace (C.siteDiagram.obj l)).2}
+    {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).obj
+      (limitSpace B S hS D hL).property}
+    {G : Modules.{u, u} B S hS (schemeSpace (C.siteDiagram.obj l)).obj
+      (schemeSpace (C.siteDiagram.obj l)).property}
     (η : (modulePullback B S hS (chartLimitMap B S hS D hL C L)).obj P ≅
       (modulePullback B S hS (schemeSpaceMap (coneLeg B S hS C.siteDiagram L.cone l))).obj G)
     (μ₁ μ₂ : limitBaseChangeSpace B S hS D hL hD (stageChartPair B S hS D hD C l)
@@ -347,10 +358,10 @@ chart `U_l` of a stage and an identification `η : ell^*P ≅ π_l^*G`, there ar
 `m = overStageComp l j` and a twisted transition morphism on the kernel pair of its chart. -/
 theorem exists_isTwistedTransition (hQc : ∀ i, IsQuasiCompactSpace B S hS (D.obj i))
     (hQs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i))
-    {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).1
-      (limitSpace B S hS D hL).2}
-    {G : Modules.{u, u} B S hS (schemeSpace (C.siteDiagram.obj l)).1
-      (schemeSpace (C.siteDiagram.obj l)).2} (hG : G.IsFinitePresentationOnSite)
+    {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).obj
+      (limitSpace B S hS D hL).property}
+    {G : Modules.{u, u} B S hS (schemeSpace (C.siteDiagram.obj l)).obj
+      (schemeSpace (C.siteDiagram.obj l)).property} (hG : G.IsFinitePresentationOnSite)
     (η : (modulePullback B S hS (chartLimitMap B S hS D hL C L)).obj P ≅
       (modulePullback B S hS (schemeSpaceMap (coneLeg B S hS C.siteDiagram L.cone l))).obj G) :
     ∃ (j : Over l.left)
@@ -369,17 +380,17 @@ theorem exists_isTwistedTransition (hQc : ∀ i, IsQuasiCompactSpace B S hS (D.o
     (stageChartPairFst B S hS D hD C l) rfl L
   obtain ⟨μ₂, hμ₂, hμ₂'⟩ := exists_limit_factor B S hS D hL hD C l
     (stageChartPairSnd B S hS D hD C l) (chartPair_condition B S hS D hD C l).symm L
-  have hUqc : IsQuasiCompactSpace B S hS (schemeSpace (C.siteDiagram.obj l)).1 :=
+  have hUqc : IsQuasiCompactSpace B S hS (schemeSpace (C.siteDiagram.obj l)).obj :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (C.isAffine_obj l)
-  have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ (schemeSpace (C.siteDiagram.obj l)).1 := by
+  have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ (schemeSpace (C.siteDiagram.obj l)).obj := by
     have : IsAffine ((BigFppfOver.toScheme B S hS).obj (C.siteDiagram.obj l)) := C.isAffine_obj l
     exact isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS _ hZ
       ⟨C.siteDiagram.obj l, inferInstance, ⟨Functor.RepresentableBy.yoneda _⟩⟩
   have hRqc := isQuasiCompactSpace_pullback_self B S hS hZ
     (chartStageMap B S hS D hD U₀ f₀ C l) hUqc (hQs l.left)
-  have hRqs : IsAbsolutelyQuasiSeparated B S hS hZ (stageChartPair B S hS D hD C l).1 :=
-    isAbsolutelyQuasiSeparated_pullback B S hS hZ _ _ (schemeSpace (C.siteDiagram.obj l)).2
-      (schemeSpace (C.siteDiagram.obj l)).2 (hD l.left) hUqs hUqs
+  have hRqs : IsAbsolutelyQuasiSeparated B S hS hZ (stageChartPair B S hS D hD C l).obj :=
+    isAbsolutelyQuasiSeparated_pullback B S hS hZ _ _ (schemeSpace (C.siteDiagram.obj l)).property
+      (schemeSpace (C.siteDiagram.obj l)).property (hD l.left) hUqs hUqs
   obtain ⟨j, ψ₀, hψ₀⟩ := exists_homRestrict_eq_of_baseChange B S hS hZ D hL hD
     (stageChartPair B S hS D hD C l) (chartPairToStage B S hS D hD C l) hQc hQs hRqc hRqs
     (isFinitePresentationOnSite_modulePullback B S hS (stageChartPairFst B S hS D hD C l) G hG)

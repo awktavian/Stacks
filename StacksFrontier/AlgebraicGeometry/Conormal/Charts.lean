@@ -46,27 +46,27 @@ variable {Z X : Scheme.{u}}
 whose preimage is contained in that open. -/
 theorem exists_chart_near (i : Z ⟶ X) [IsImmersion i] (V : Z.Opens) (x : Z)
     (hx : x ∈ V) :
-    ∃ U : X.affineOpens, x ∈ i ⁻¹ᵁ U.1 ∧ i ⁻¹ᵁ U.1 ≤ V ∧ U.1 ≤ i.coborderRange := by
-  obtain ⟨O, hO, hpre⟩ := i.isEmbedding.isInducing.isOpen_iff.mp V.2
+    ∃ U : X.affineOpens, x ∈ i ⁻¹ᵁ U.val ∧ i ⁻¹ᵁ U.val ≤ V ∧ U.val ≤ i.coborderRange := by
+  obtain ⟨O, hO, hpre⟩ := i.isEmbedding.isInducing.isOpen_iff.mp V.is_open'
   have hxO : i x ∈ O := show x ∈ i ⁻¹' O by rw [hpre]; exact hx
   have hxW : i x ∈ i.coborderRange := subset_coborder (⟨x, rfl⟩ : i x ∈ Set.range i)
   obtain ⟨W, ⟨A, hA, rfl⟩, hxA, hWA⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
       (show i x ∈ O ∩ i.coborderRange from ⟨hxO, hxW⟩)
-      (hO.inter i.coborderRange.2)
+      (hO.inter i.coborderRange.is_open')
   refine ⟨⟨A, hA⟩, hxA, fun y hy ↦ ?_, hWA.trans inf_le_right⟩
   simpa [hpre] using (show y ∈ i ⁻¹' O from (hWA hy).1)
 
 /-- The affine opens of the ambient scheme contained in the coborder of the range, which is
 exactly the set of affine opens over which the immersion restricts to a closed immersion. -/
 abbrev ConormalChart (i : Z ⟶ X) [IsImmersion i] :=
-  { U : X.affineOpens // U.1 ≤ i.coborderRange }
+  { U : X.affineOpens // U.val ≤ i.coborderRange }
 
 /-- **For a closed immersion the coborder of the range is everything**, the range being closed. -/
 theorem coborderRange_eq_top (i : Z ⟶ X) [IsClosedImmersion i] : i.coborderRange = ⊤ := by
   ext x
   refine ⟨fun _ => trivial, fun _ => ?_⟩
-  show x ∈ coborder (Set.range i.base)
+  change x ∈ coborder (Set.range i.base)
   rw [IsClosed.coborder_eq i.isClosedEmbedding.isClosed_range]
   trivial
 
@@ -78,12 +78,12 @@ def conormalChartOfIsClosedImmersion (i : Z ⟶ X) [IsClosedImmersion i] (V : X.
 /-- The affine open underlying `conormalChartOfIsClosedImmersion i V` is `V`. -/
 @[simp]
 theorem conormalChartOfIsClosedImmersion_coe (i : Z ⟶ X) [IsClosedImmersion i]
-    (V : X.affineOpens) : (conormalChartOfIsClosedImmersion i V).1 = V :=
+    (V : X.affineOpens) : (conormalChartOfIsClosedImmersion i V).val = V :=
   rfl
 
 /-- The preimage of a chart, as a functor from the charts to the opens of the source. -/
 def conormalChartFunctor (i : Z ⟶ X) [IsImmersion i] : ConormalChart i ⥤ Z.Opens where
-  obj U := i ⁻¹ᵁ U.1.1
+  obj U := i ⁻¹ᵁ U.val.val
   map f := homOfLE (i.preimage_mono f.le)
 
 /-- **The preimages of the charts form a basis of the topology of the source.** -/
@@ -92,7 +92,7 @@ theorem conormalChart_isBasis (i : Z ⟶ X) [IsImmersion i] :
   rw [Opens.isBasis_iff_nbhd]
   intro V x hx
   obtain ⟨U, hxU, hUV, hUW⟩ := exists_chart_near i V x hx
-  exact ⟨i ⁻¹ᵁ U.1, ⟨⟨U, hUW⟩, rfl⟩, hxU, hUV⟩
+  exact ⟨i ⁻¹ᵁ U.val, ⟨⟨U, hUW⟩, rfl⟩, hxU, hUV⟩
 
 end Stacks.Conormal
 

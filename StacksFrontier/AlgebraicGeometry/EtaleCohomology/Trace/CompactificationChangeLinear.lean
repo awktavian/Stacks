@@ -44,15 +44,15 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {X : B.Scheme} [IsNoetherian X.1] {k : Type u} [Field k] [Fintype k]
-  (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+  {X : B.Scheme} [IsNoetherian X.obj] {k : Type u} [Field k] [Fintype k]
+  (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (kbar : Type u) [Field kbar] [Algebra k kbar]
   {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] (F : LAdicSheaf.CoefficientSheaf B X ℓ O) (i : ℤ)
   (E : Type) [CommRing E] [Algebra ℚ_[ℓ] E] [Algebra O E]
@@ -84,6 +84,7 @@ public def LAdicSheaf.CoefficientSheaf.rationalCompactificationHomLinearEquiv
 
 variable (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- The `E`-linear isomorphism along a morphism of compactifications intertwines the Frobenius. -/
 public theorem LAdicSheaf.CoefficientSheaf.rationalCompactificationHomLinearEquiv_frobenius
     {j l : CompactificationOf (Over.mk f)} (g : j ⟶ l)
@@ -122,7 +123,7 @@ public theorem LAdicSheaf.CoefficientSheaf.rationalCompactificationLinearEquiv_f
   have h1 := F.rationalCompactificationHomLinearEquiv_frobenius B ℓ f kbar i E p q hcard
     (IsCofiltered.minToLeft j₁ j₂) (a.symm v)
   rw [LinearEquiv.apply_symm_apply] at h1
-  show c (a.symm _) = _
+  change c (a.symm _) = _
   rw [a.symm_apply_eq.2 h1.symm]
   exact F.rationalCompactificationHomLinearEquiv_frobenius B ℓ f kbar i E p q hcard
     (IsCofiltered.minToRight j₁ j₂) (a.symm v)

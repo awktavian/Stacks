@@ -54,6 +54,13 @@ A ring carrying divided powers on an ideal modulo which `p` is nilpotent is cano
 * [Stacks Project, Lemma 60.20.1, Tag 07KK](https://stacks.math.columbia.edu/tag/07KK)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 namespace Crystalline
@@ -113,7 +120,7 @@ public def algebraIntegersAtPrimeOfIsNilpotent [Fact p.Prime] (delta : _root_.Di
       (Nat.prime_iff_prime_int.mp Fact.out)
   (IsLocalization.lift (M := (Ideal.span ({(p : ℤ)} : Set ℤ)).primeCompl)
     (S := IntegersAtPrime p) (g := Int.castRingHom B)
-    (fun y ↦ by simpa using isUnit_intCast_of_not_mem_span delta hp y.2)).toAlgebra
+    (fun y ↦ by simpa using isUnit_intCast_of_not_mem_span delta hp y.property)).toAlgebra
 
 end IntegersAtPrime
 
@@ -302,25 +309,25 @@ public def completedDifferentialsCompletionEquivSpec :=
 equivalence of `Crystalline.completedDifferentialsCompletionEquivSpec`. -/
 public def completedDifferentialsCompletionEquiv :
     AdicCompletion (pAdicIdeal (A := AdicCompletion (pAdicIdeal (A := B) p) B) p)
-        (dividedPowerDifferentials (A := A) (completedDividedPowers J delta p hp).1) ≃ₗ[
+        (dividedPowerDifferentials (A := A) (completedDividedPowers J delta p hp).val) ≃ₗ[
         AdicCompletion (pAdicIdeal (A := B) p) B]
       AdicCompletion (pAdicIdeal (A := AdicCompletion (pAdicIdeal (A := B) p) B) p)
         (AdicCompletion (pAdicIdeal (A := B) p) (dividedPowerDifferentials (A := A) delta)) :=
-  (completedDifferentialsCompletionEquivSpec J delta p hp).1
+  (completedDifferentialsCompletionEquivSpec J delta p hp).val
 
 /-- The comparison of the completions carries the image of `d b`, for `b` in the uncompleted
 `B`, to the image of `d b`. -/
 public theorem completedDifferentialsCompletionEquiv_of (x : B) :
     completedDifferentialsCompletionEquiv J delta p hp
         (AdicCompletion.of _ _ (dividedPowerDifferential (A := A)
-          (completedDividedPowers J delta p hp).1
+          (completedDividedPowers J delta p hp).val
           (AdicCompletion.of (pAdicIdeal (A := B) p) B x))) =
       AdicCompletion.of _ _ (AdicCompletion.of (pAdicIdeal (A := B) p) _
         (dividedPowerDifferential (A := A) delta x)) := by
   refine adicCompletion_ext_of_eval_shift _
     (dividedPowerDifferentialsCompletionComparisonOfIsNilpotent (A := A) J delta p
       hp).quotientSystem.cutoff fun e ↦ ?_
-  refine ((completedDifferentialsCompletionEquivSpec J delta p hp).2 e _).trans ?_
+  refine ((completedDifferentialsCompletionEquivSpec J delta p hp).property e _).trans ?_
   rw [AdicCompletion.eval_of, AdicCompletion.eval_of, Submodule.mkQ_apply, Submodule.mkQ_apply]
   exact completedDifferentialsLevelEquiv_d (A := A) J delta p hp _ e x
 
@@ -328,7 +335,7 @@ public theorem completedDifferentialsCompletionEquiv_of (x : B) :
 indexed by `ι`. -/
 public def completedDividedPowerFormsEquivPi
     (b : Module.Basis ι B (dividedPowerDifferentials (A := A) delta)) :
-    completedDividedPowerForms p A (completedDividedPowers J delta p hp).1 1 ≃ₗ[
+    completedDividedPowerForms p A (completedDividedPowers J delta p hp).val 1 ≃ₗ[
         AdicCompletion (pAdicIdeal (A := B) p) B]
       (ι → AdicCompletion (pAdicIdeal (A := B) p) B) :=
   letI : IsAdicComplete (pAdicIdeal (A := AdicCompletion (pAdicIdeal (A := B) p) B) p)
@@ -345,7 +352,7 @@ divided power differentials have a finite basis. -/
 public def completedDividedPowerFormsBasisOfBasis
     (b : Module.Basis ι B (dividedPowerDifferentials (A := A) delta)) :
     Module.Basis ι (AdicCompletion (pAdicIdeal (A := B) p) B)
-      (completedDividedPowerForms p A (completedDividedPowers J delta p hp).1 1) :=
+      (completedDividedPowerForms p A (completedDividedPowers J delta p hp).val 1) :=
   .ofEquivFun (completedDividedPowerFormsEquivPi J delta p hp b)
 
 /-- **The identification `Ω̂¹_{B̂/A,γ̂} ≃ B̂^ι` sends `d (y i)` to the `i`-th standard basis
@@ -354,7 +361,7 @@ public theorem completedDividedPowerFormsEquivPi_differential
     (b : Module.Basis ι B (dividedPowerDifferentials (A := A) delta)) (y : ι → B)
     (hy : ∀ i, b i = dividedPowerDifferential (A := A) delta (y i)) (i : ι) :
     completedDividedPowerFormsEquivPi J delta p hp b
-        (completedDividedPowerDifferentialOnRing p A (completedDividedPowers J delta p hp).1
+        (completedDividedPowerDifferentialOnRing p A (completedDividedPowers J delta p hp).val
           (AdicCompletion.of (pAdicIdeal (A := B) p) B (y i))) = Pi.single i 1 := by
   rw [completedDividedPowerDifferentialOnRing_eq, dividedPowerOneForm_apply,
     completedDividedPowerFormsEquivPi, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
@@ -370,7 +377,7 @@ public theorem completedDividedPowerFormsBasisOfBasis_apply
     (b : Module.Basis ι B (dividedPowerDifferentials (A := A) delta)) (y : ι → B)
     (hy : ∀ i, b i = dividedPowerDifferential (A := A) delta (y i)) (i : ι) :
     completedDividedPowerFormsBasisOfBasis J delta p hp b i =
-      completedDividedPowerDifferentialOnRing p A (completedDividedPowers J delta p hp).1
+      completedDividedPowerDifferentialOnRing p A (completedDividedPowers J delta p hp).val
         (AdicCompletion.of (pAdicIdeal (A := B) p) B (y i)) := by
   rw [completedDividedPowerFormsBasisOfBasis, Module.Basis.coe_ofEquivFun,
     LinearEquiv.symm_apply_eq, completedDividedPowerFormsEquivPi_differential J delta p hp b y hy]
@@ -385,6 +392,7 @@ variable {A : DividedPowerRing.{u}} {ι : Type u} [Fintype ι] [DecidableEq ι]
   {J : Ideal (MvPolynomial ι A)} {hJ : A.ideal.map (algebraMap A (MvPolynomial ι A)) ≤ J}
   (E : DividedPowerEnvelope A (algebraMap A (MvPolynomial ι A)) J hJ)
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- The base change to the envelope of the basis `d x_i` of the Kähler differentials of the
 polynomial algebra. -/
 public def envelopeKaehlerBasis :
@@ -397,6 +405,7 @@ public def envelopeKaehlerBasis :
   ⟨(KaehlerDifferential.mvPolynomialBasis (A : Type u) ι).baseChange E.object, fun i ↦ by
     rw [Module.Basis.baseChange_apply, KaehlerDifferential.mvPolynomialBasis_apply]⟩
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- A basis of `E ⊗_P Ω_{P/A}` of the shape of `Crystalline.envelopeKaehlerBasis`, carried across
 an equality of `A`-algebra structures on `P`. -/
 public def envelopeKaehlerBasisCongr (inst inst' : Algebra (A : Type u) (MvPolynomial ι A))
@@ -416,6 +425,7 @@ public def envelopeKaehlerBasisCongr (inst inst' : Algebra (A : Type u) (MvPolyn
   subst h
   exact c
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- **The divided power differentials `Ω_{E/A,δ}` of the envelope are free on the `d y_i`**, `y_i`
 the image of the variable `x_i`. -/
 public def envelopeDifferentialsBasis :
@@ -424,8 +434,8 @@ public def envelopeDifferentialsBasis :
       E.object.dividedPowers) :=
   letI : Algebra (A : Type u) E.object := E.structureMap.toRingHom.toAlgebra
   (envelopeKaehlerBasisCongr E inferInstance (algebraMap (A : Type u) (MvPolynomial ι A)).toAlgebra
-      (Algebra.algebra_ext _ _ fun _ ↦ rfl) (envelopeKaehlerBasis E)).1.map
-    (dividedPowerEnvelopeDifferentialsEquiv A (algebraMap A (MvPolynomial ι A)) J hJ E).1.symm
+      (Algebra.algebra_ext _ _ fun _ ↦ rfl) (envelopeKaehlerBasis E)).val.map
+    (dividedPowerEnvelopeDifferentialsEquiv A (algebraMap A (MvPolynomial ι A)) J hJ E).val.symm
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- The basis vector of index `i` of `Crystalline.envelopeDifferentialsBasis` is `d y_i`. -/
@@ -436,10 +446,10 @@ public theorem envelopeDifferentialsBasis_apply (i : ι) :
         (E.algebraMap.toRingHom (MvPolynomial.X i)) := by
   let : Algebra (A : Type u) E.object := E.structureMap.toRingHom.toAlgebra
   rw [envelopeDifferentialsBasis, Module.Basis.map_apply, LinearEquiv.symm_apply_eq,
-    (dividedPowerEnvelopeDifferentialsEquiv A (algebraMap A (MvPolynomial ι A)) J hJ E).2]
+    (dividedPowerEnvelopeDifferentialsEquiv A (algebraMap A (MvPolynomial ι A)) J hJ E).property]
   exact (envelopeKaehlerBasisCongr E inferInstance
     (algebraMap (A : Type u) (MvPolynomial ι A)).toAlgebra (Algebra.algebra_ext _ _ fun _ ↦ rfl)
-    (envelopeKaehlerBasis E)).2 i
+    (envelopeKaehlerBasis E)).property i
 
 variable (p : ℕ) [Fact p.Prime] (hp : IsNilpotent (Ideal.Quotient.mk E.object.ideal (p : E.object)))
 
@@ -452,7 +462,7 @@ public def envelopeCompletionFormsEquivPi :
   letI : Algebra (A : Type u) E.object := E.structureMap.toRingHom.toAlgebra
   ((completedDividedPowerFormsAlgebraCongr p (A : Type u)
       (B := AdicCompletion (pAdicIdeal (A := (E.object : Type u)) p) E.object)
-      (completedDividedPowers E.object.ideal E.object.dividedPowers p hp).1 1 inferInstance
+      (completedDividedPowers E.object.ideal E.object.dividedPowers p hp).val 1 inferInstance
       (algebraBaseEnvelopeCompletion E p hp) (Algebra.algebra_ext _ _ fun _ ↦ rfl)).symm.trans
     (completedDividedPowerFormsEquivPi E.object.ideal E.object.dividedPowers p hp
       (envelopeDifferentialsBasis E)) :
@@ -477,7 +487,7 @@ public theorem envelopeCompletionFormsBasis_apply (i : ι) :
   let : Algebra (A : Type u) E.object := E.structureMap.toRingHom.toAlgebra
   have h1 := completedDividedPowerFormsAlgebraCongr_differentialOnRing p (A : Type u)
     (B := AdicCompletion (pAdicIdeal (A := (E.object : Type u)) p) E.object)
-    (completedDividedPowers E.object.ideal E.object.dividedPowers p hp).1 inferInstance
+    (completedDividedPowers E.object.ideal E.object.dividedPowers p hp).val inferInstance
     (algebraBaseEnvelopeCompletion E p hp) (Algebra.algebra_ext _ _ fun _ ↦ rfl)
     (AdicCompletion.of (pAdicIdeal (A := (E.object : Type u)) p) _
       (E.algebraMap.toRingHom (MvPolynomial.X i)))

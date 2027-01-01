@@ -51,18 +51,19 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The top closed subspace of an algebraic space. -/
-abbrev topSubspace (W : AlgebraicSpaces B S hS) : ClosedSubspaces B S hS W.1 :=
+abbrev topSubspace (W : AlgebraicSpaces B S hS) : ClosedSubspaces B S hS W.obj :=
   ⟨⊤, isClosedSubspace_top B S hS W⟩
 
 /-- The top closed subspace is a first order thickening. -/
 theorem isFirstOrderThickening_topSubspace (W : AlgebraicSpaces B S hS) :
-    IsFirstOrderThickening B S hS W (topSubspace B S hS W).1 :=
+    IsFirstOrderThickening B S hS W (topSubspace B S hS W).val :=
   isFirstOrderThickening_of_eq_top B S hS (isThickening_top B S hS W) rfl
 
-variable {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (hZ : IsFirstOrderThickening B S hS X Z.1) (q : W ⟶ T)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨(topSubspace B S hS W).1.toFunctor, (topSubspace B S hS W).2.1⟩ : AlgebraicSpaces B S hS))
+variable {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (hZ : IsFirstOrderThickening B S hS X Z.val) (q : W ⟶ T)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨(topSubspace B S hS W).val.toFunctor,
+        (topSubspace B S hS W).property.1⟩ : AlgebraicSpaces B S hS))
   (c : X ⟶ W)
   (hc : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W (topSubspace B S hS W))
 
@@ -73,7 +74,7 @@ def TopLifts : Type _ :=
       e₀ ≫ subspaceInclusion B S hS W (topSubspace B S hS W) ∧ b ≫ q = c ≫ q}
 
 /-- Two lifts are equal as soon as their underlying morphisms are. -/
-theorem TopLifts.ext {b b' : TopLifts B S hS Z q e₀ c} (h : b.1 = b'.1) : b = b' :=
+theorem TopLifts.ext {b b' : TopLifts B S hS Z q e₀ c} (h : b.val = b'.val) : b = b' :=
   Subtype.ext h
 
 /-- The action `θ · c`, as a lift. -/
@@ -101,7 +102,8 @@ def topLiftsEquiv :
       (congrArg Subtype.val h),
     fun b => by
       obtain ⟨θ, hθ⟩ := exists_derivationMove_eq B S hS Z (topSubspace B S hS W) e₀ q hZ
-        (isFirstOrderThickening_topSubspace B S hS W) c hc (c ≫ q) rfl b.1 b.2.1 b.2.2
+        (isFirstOrderThickening_topSubspace B S hS W) c hc (c ≫
+            q) rfl b.val b.property.1 b.property.2
         ((eq_zero_of_isZero_conormalModule_top B S hS Z e₀ _).trans
           (eq_zero_of_isZero_conormalModule_top B S hS Z e₀ _).symm)
       exact ⟨θ, TopLifts.ext B S hS Z q e₀ c hθ⟩⟩
@@ -111,13 +113,13 @@ theorem topLiftsEquiv_apply_val
     (θ : (modulePullback B S hS e₀).obj
         (sheafOfDifferentials B S hS (subspaceInclusion B S hS W (topSubspace B S hS W) ≫ q)) ⟶
       conormalModule B S hS X Z) :
-    (topLiftsEquiv B S hS Z hZ q e₀ c hc θ).1 =
+    (topLiftsEquiv B S hS Z hZ q e₀ c hc θ).val =
       derivationMove B S hS Z (topSubspace B S hS W) e₀ q hZ c hc θ (c ≫ q) rfl :=
   rfl
 
 /-- The base point of the torsor is the image of `0`. -/
 theorem topLiftsEquiv_zero :
-    (topLiftsEquiv B S hS Z hZ q e₀ c hc 0).1 = c :=
+    (topLiftsEquiv B S hS Z hZ q e₀ c hc 0).val = c :=
   derivationMove_zero B S hS Z (topSubspace B S hS W) e₀ q hZ
     (isFirstOrderThickening_topSubspace B S hS W) c hc (c ≫ q) rfl
 

@@ -80,6 +80,23 @@ structure IdealPowerStageModules where
   transitionIso (n : ℕ) :
     (Scheme.Modules.pullback (idealPowerStageSucc J n)).obj (obj (n + 1)) ≅ obj n
 
+/-- **A sequence of coherent modules with the quotient maps as transitions is a coherent adic
+system.** For modules `Mₙ` on `X` and maps `fₙ : Mₙ₊₁ ⟶ Mₙ`, the inverse system
+`Functor.ofOpSequence f` is a coherent adic system as soon as every `Mₙ` is coherent and
+annihilated by `ℐ ⁿ⁺¹` and every `fₙ` is, up to an isomorphism `Mₙ₊₁ / ℐ ⁿ⁺¹ Mₙ₊₁ ≅ Mₙ`, the
+quotient map.
+
+The sequence is arbitrary, so the terms of `Functor.ofOpSequence f` meet the `Mₙ` only while
+these are variables. -/
+theorem isCoherentAdicSystem_ofOpSequence {M : ℕ → X.Modules} (f : ∀ n, M (n + 1) ⟶ M n)
+    (hcoh : ∀ n, _root_.SheafOfModules.IsCoherent.{u} (M n))
+    (hbot : ∀ n, idealPowerMultiple J (n + 1) (M n) = ⊥)
+    (hquot : ∀ n, ∃ e : idealPowerQuotient J (n + 1) (M (n + 1)) ≅ M n,
+      cokernel.π (C := X.Modules) (idealPowerMultiple J (n + 1) (M (n + 1))).ι ≫ e.hom = f n) :
+    IsCoherentAdicSystem J (Functor.ofOpSequence f) :=
+  ⟨hcoh, hbot, fun n => (hquot n).imp fun _ he =>
+    he.trans (Functor.ofOpSequence_map_homOfLE_succ f n).symm⟩
+
 namespace IdealPowerStageModules
 
 variable {J} (L : IdealPowerStageModules J)
@@ -170,8 +187,8 @@ def quotientIso [IsLocallyNoetherian X] (n : ℕ) :
 /-- **The direct images of the terms form a coherent adic system.** -/
 theorem isCoherentAdicSystem_pushSystem [IsLocallyNoetherian X] :
     IsCoherentAdicSystem J L.pushSystem := by
-  refine ⟨fun n => L.isCoherent_pushObj n, fun n => L.idealPowerMultiple_pushObj n,
-    fun n => ⟨L.quotientIso n, ?_⟩⟩
+  refine isCoherentAdicSystem_ofOpSequence J L.pushTransition L.isCoherent_pushObj
+    L.idealPowerMultiple_pushObj fun n => ⟨L.quotientIso n, ?_⟩
   have := isQuasicoherent_pushObj L (n + 1)
   refine Eq.trans (congrArg (fun z => cokernel.π (C := X.Modules)
       ((idealPowerMultiple J (n + 1) (L.pushObj (n + 1))).ι) ≫ z) (Iso.trans_hom _ _)) ?_
@@ -180,8 +197,7 @@ theorem isCoherentAdicSystem_pushSystem [IsLocallyNoetherian X] :
       (Scheme.Modules.pushforward (J ^ (n + 1)).subschemeι).map (L.pushPullbackIso n).hom)
     (Stacks.Algebraization.idealQuotientPushforwardMap_π J (n + 1) (L.pushObj (n + 1))
       (J ^ (n + 1)).subschemeι (Scheme.IdealSheafData.ker_subschemeι _))) ?_
-  exact (L.unit_comp_map_pushPullbackIso n).trans
-    (Functor.ofOpSequence_map_homOfLE_succ _ n).symm
+  exact L.unit_comp_map_pushPullbackIso n
 
 /-- The object of `Coh(X, ℐ)` defined by a compatible family of coherent modules on the
 closed subschemes cut out by the powers of `ℐ`. -/

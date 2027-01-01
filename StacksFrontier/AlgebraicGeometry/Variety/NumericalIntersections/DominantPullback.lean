@@ -39,7 +39,7 @@ include hf
 `(f^*𝓛^d · Y) = deg(f) (𝓛^d · X)`. -/
 theorem selfIntersectionNumber_pullback_of_isDominant [IsDominant f] [LocallyOfFiniteType f]
     (hY : topologicalKrullDim Y = (d : WithBot ℕ∞)) (hX : topologicalKrullDim X = (d : WithBot ℕ∞))
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     selfIntersectionNumber k pY (𝟙 Y) d hY.le ((Scheme.Modules.pullback f).obj L) =
       (degreeOver f : ℤ) * selfIntersectionNumber k pX (𝟙 X) d hX.le L := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian pX
@@ -82,7 +82,7 @@ theorem selfIntersectionNumber_pullback_of_isDominant [IsDominant f] [LocallyOfF
 theorem selfIntersectionNumber_pullback_eq_zero_of_not_isDominant (hf' : ¬ IsDominant f)
     (hd0 : 0 < d) (hY : topologicalKrullDim Y ≤ (d : WithBot ℕ∞))
     (hX : topologicalKrullDim X = (d : WithBot ℕ∞))
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     selfIntersectionNumber k pY (𝟙 Y) d hY ((Scheme.Modules.pullback f).obj L) = 0 := by
   have hP : IsProper (𝟙 Y ≫ f) := isProper_comp_of_structureMap k pY pX f hf (𝟙 Y)
   set V : Set X := Set.range (𝟙 Y ≫ f).imageι with hV

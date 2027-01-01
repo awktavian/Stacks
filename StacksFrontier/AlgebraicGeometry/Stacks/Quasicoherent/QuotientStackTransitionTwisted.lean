@@ -117,8 +117,8 @@ theorem twistedTarget_comparisonMorphism_comp {U₀ : Space.SmallEtale C S hS P.
       (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₀)
     (y : (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₀ ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W₀)
-    (hx : U₀.1.hom ≫ a.hom = yoneda.map x ≫ V₀.1.hom)
-    (hy : V₀.1.hom ≫ G.target.hom = yoneda.map y ≫ W₀.1.hom) :
+    (hx : U₀.obj.hom ≫ a.hom = yoneda.map x ≫ V₀.obj.hom)
+    (hy : V₀.obj.hom ≫ G.target.hom = yoneda.map y ≫ W₀.obj.hom) :
     Space.comparisonMorphism C S hS (fibredCategory C S hS P.obj).val.p
         (fibredCategory C S hS G.objects.obj).val.p
         (StacksRepresentableCFG.EquivalenceOver.refl (fibredCategory C S hS P.obj).val.p)
@@ -159,8 +159,8 @@ theorem twistedSource_comparisonMorphism_comp {U₀ : Space.SmallEtale C S hS P.
       (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₀)
     (y : (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₀ ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W₀)
-    (hx : U₀.1.hom ≫ a.hom = yoneda.map x ≫ V₀.1.hom)
-    (hy : V₀.1.hom ≫ G.source.hom = yoneda.map y ≫ W₀.1.hom) :
+    (hx : U₀.obj.hom ≫ a.hom = yoneda.map x ≫ V₀.obj.hom)
+    (hy : V₀.obj.hom ≫ G.source.hom = yoneda.map y ≫ W₀.obj.hom) :
     Space.comparisonMorphism C S hS (fibredCategory C S hS P.obj).val.p
         (fibredCategory C S hS G.objects.obj).val.p
         (StacksRepresentableCFG.EquivalenceOver.refl (fibredCategory C S hS P.obj).val.p)

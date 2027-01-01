@@ -38,6 +38,9 @@ the lemmas over variable categories `Stacks.TensorSingleSectionsTransition.*`, w
 given, so that the kernel compares the arguments rather than unfolding the projections.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -138,16 +141,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
       (representedAffineCommRingCatHom B S hS g₁).hom)
   (hi₁ : IsAffineHom B S hS i₁.hom) (hi₀ : IsAffineHom B S hS i₀.hom)
   (ht : IsAffineHom B S hS t.hom)
-  (F : Modules.{u, u} B S hS X₀.1 X₀.2) (hF : F.IsQuasicoherentOnSite)
-  (F₁ : Modules.{u, u} B S hS X₁.1 X₁.2) (hF₁ : F₁.IsQuasicoherentOnSite)
+  (F : Modules.{u, u} B S hS X₀.obj X₀.property) (hF : F.IsQuasicoherentOnSite)
+  (F₁ : Modules.{u, u} B S hS X₁.obj X₁.property) (hF₁ : F₁.IsQuasicoherentOnSite)
   (a : F₁ ⟶ (modulePushforward B S hS t).obj F)
   (E : spaceDerivedCategory B S hS X)
 
 section StandardModel
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 /-- `RΓ(X, E ⊗^𝐋 (i_*F)[0])` over variable spaces: the form of
@@ -188,9 +188,6 @@ abbrev tensorSingleSectionsFunctor :
 
 section Core
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 /-- **The map along `t` of `tensorSingleSectionsNatTrans_comp`, re-associated**: for

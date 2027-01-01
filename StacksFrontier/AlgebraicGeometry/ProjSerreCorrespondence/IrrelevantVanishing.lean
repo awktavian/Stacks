@@ -99,12 +99,12 @@ public theorem moduleFiber_eq_zero_of_isModuleFraction {D : ℕ} (hD : 0 < D)
 public theorem moduleSections_apply_eq_zero {D : ℕ} (hD : 0 < D)
     {X : GradedModuleCat.{u, v, w} 𝒮} (h : GradeEventuallyZero 𝒮 D X)
     {U : Opens (ProjectiveSpectrum.top 𝒮)}
-    {a : ∀ x : U, ModuleFiber (M := X.carrier) 𝒮 x.1}
+    {a : ∀ x : U, ModuleFiber (M := X.carrier) 𝒮 x.val}
     (ha : (locallyModuleFraction 𝒮 X.grade).pred a) (x : U) : a x = 0 := by
   obtain ⟨V, hxV, iV, n, m, s, hm, hs, hns, hav⟩ := ha x
-  have hval : a x = LocalizedModule.mk m ⟨s, hns ⟨x.1, hxV⟩⟩ := hav ⟨x.1, hxV⟩
+  have hval : a x = LocalizedModule.mk m ⟨s, hns ⟨x.val, hxV⟩⟩ := hav ⟨x.val, hxV⟩
   rw [hval]
-  exact moduleFiber_eq_zero_of_isModuleFraction 𝒮 hD h x.1 hm hs (hns ⟨x.1, hxV⟩)
+  exact moduleFiber_eq_zero_of_isModuleFraction 𝒮 hD h x.val hm hs (hns ⟨x.val, hxV⟩)
 
 /-- The section groups of the associated sheaf of such a module are trivial. -/
 @[ega "II 2.7.2" "more general", ega "II 2.7.3" "(ii)", ega "II 3.4.2" "special case"]
@@ -113,7 +113,8 @@ public theorem subsingleton_moduleSections_of_gradeEventuallyZero {D : ℕ} (hD 
     (U : Opens (ProjectiveSpectrum.top 𝒮)) :
     Subsingleton (moduleSections 𝒮 X.grade U) :=
   ⟨fun a b => Subtype.ext (funext fun x => by
-    rw [moduleSections_apply_eq_zero 𝒮 hD h a.2 x, moduleSections_apply_eq_zero 𝒮 hD h b.2 x])⟩
+    rw [moduleSections_apply_eq_zero 𝒮 hD h a.property x,
+      moduleSections_apply_eq_zero 𝒮 hD h b.property x])⟩
 
 /-- **The associated sheaf of a graded module whose homogeneous components vanish in all large
 degrees divisible by `D` is a zero object.** -/

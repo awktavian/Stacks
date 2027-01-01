@@ -119,14 +119,14 @@ private noncomputable def eulerHom
       ∀ (h₁ : Perf R T.obj₁) (h₂ : Perf R T.obj₂) (h₃ : Perf R T.obj₃),
         c ⟨T.obj₂, h₂⟩ = c ⟨T.obj₁, h₁⟩ + c ⟨T.obj₃, h₃⟩) :
     CategoryTheory.Pretriangulated.K0 (Perf R).FullSubcategory →+ K0 R := by
-  refine QuotientAddGroup.lift _ (FreeAbelianGroup.lift c) ?_
+  refine QuotientAddGroup.lift _ (FreeAddCommGroup.lift c) ?_
   intro x hx
   refine AddSubgroup.closure_induction ?_ ?_ ?_ ?_ hx
   · rintro y ⟨T, hT, rfl⟩
-    change (FreeAbelianGroup.lift c)
-      (FreeAbelianGroup.of T.obj₂ - FreeAbelianGroup.of T.obj₁ -
-        FreeAbelianGroup.of T.obj₃) = 0
-    simp only [map_sub, FreeAbelianGroup.lift_apply_of]
+    change (FreeAddCommGroup.lift c)
+      (FreeAddCommGroup.of T.obj₂ - FreeAddCommGroup.of T.obj₁ -
+        FreeAddCommGroup.of T.obj₃) = 0
+    simp only [map_sub, FreeAddCommGroup.lift_apply_of]
     have hT' : (Perf R).ι.mapTriangle.obj T ∈
         distTriang (DerivedCategory (ModuleCat.{u} R)) := hT
     have hh := hadd ((Perf R).ι.mapTriangle.obj T) hT'
@@ -136,9 +136,9 @@ private noncomputable def eulerHom
     abel
   · simp
   · intro a b _ _ ha hb
-    exact (FreeAbelianGroup.lift c).ker.add_mem ha hb
+    exact (FreeAddCommGroup.lift c).ker.add_mem ha hb
   · intro a _ ha
-    exact (FreeAbelianGroup.lift c).ker.neg_mem ha
+    exact (FreeAddCommGroup.lift c).ker.neg_mem ha
 
 @[simp] private lemma eulerHom_mk
     (c : (Perf R).FullSubcategory → K0 R)
@@ -147,7 +147,7 @@ private noncomputable def eulerHom
       ∀ (h₁ : Perf R T.obj₁) (h₂ : Perf R T.obj₂) (h₃ : Perf R T.obj₃),
         c ⟨T.obj₂, h₂⟩ = c ⟨T.obj₁, h₁⟩ + c ⟨T.obj₃, h₃⟩)
     (X : (Perf R).FullSubcategory) : eulerHom R c hadd (cls R X) = c X := by
-  change FreeAbelianGroup.lift c (FreeAbelianGroup.of X) = c X
+  change FreeAddCommGroup.lift c (FreeAddCommGroup.of X) = c X
   simp
 
 private lemma finite_of_isZero {X : ModuleCat.{u} R} (h : IsZero X) : Module.Finite R X := by
@@ -222,18 +222,18 @@ private lemma cls_single_directSum (M N : FGProj R) :
   simpa using cls_eq_add R
     (binaryBiproductTriangle_distinguished (singleObj R M) (singleObj R N))
 
-private noncomputable def inverseAux : FreeAbelianGroup (FGProj R) →+
+private noncomputable def inverseAux : FreeAddCommGroup (FGProj R) →+
     CategoryTheory.Pretriangulated.K0 (Perf R).FullSubcategory :=
-  FreeAbelianGroup.lift fun M => cls R (singleObj R M)
+  FreeAddCommGroup.lift fun M => cls R (singleObj R M)
 
-private lemma inverseAux_vanishes (x : FreeAbelianGroup (FGProj R)) (hx : x ∈ K0.rels R) :
+private lemma inverseAux_vanishes (x : FreeAddCommGroup (FGProj R)) (hx : x ∈ K0.rels R) :
     inverseAux R x = 0 := by
   refine AddSubgroup.closure_induction ?_ ?_ ?_ ?_ hx
   · rintro y (⟨M, N, rfl⟩ | ⟨M, N, ⟨e⟩, rfl⟩)
-    · simp only [map_sub, inverseAux, FreeAbelianGroup.lift_apply_of]
+    · simp only [map_sub, inverseAux, FreeAddCommGroup.lift_apply_of]
       rw [cls_single_directSum R M N]
       abel
-    · simp only [map_sub, inverseAux, FreeAbelianGroup.lift_apply_of, sub_eq_zero]
+    · simp only [map_sub, inverseAux, FreeAddCommGroup.lift_apply_of, sub_eq_zero]
       exact cls_eq_of_iso R (ObjectProperty.isoMk _ <|
         (DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).mapIso e.toModuleIso)
   · simp
@@ -470,20 +470,20 @@ private lemma cls_bounded (L : CochainComplex (ModuleCat.{u} R) ℤ)
     simp [hcls, hsum]
 
 private lemma quotientFree_hom_ext {X : Type*} {A : Type*} [AddCommGroup A]
-    (S : AddSubgroup (FreeAbelianGroup X))
-    (f g : (FreeAbelianGroup X ⧸ S) →+ A)
-    (h : ∀ x : X, f (QuotientAddGroup.mk' S (FreeAbelianGroup.of x)) =
-      g (QuotientAddGroup.mk' S (FreeAbelianGroup.of x))) : f = g := by
+    (S : AddSubgroup (FreeAddCommGroup X))
+    (f g : (FreeAddCommGroup X ⧸ S) →+ A)
+    (h : ∀ x : X, f (QuotientAddGroup.mk' S (FreeAddCommGroup.of x)) =
+      g (QuotientAddGroup.mk' S (FreeAddCommGroup.of x))) : f = g := by
   apply AddMonoidHom.ext
   intro z
   refine QuotientAddGroup.induction_on z ?_
   intro a
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | zero => simp
   | of x => exact h x
   | neg x ih =>
-    change f ((QuotientAddGroup.mk' S) (-FreeAbelianGroup.of x)) =
-      g ((QuotientAddGroup.mk' S) (-FreeAbelianGroup.of x))
+    change f ((QuotientAddGroup.mk' S) (-FreeAddCommGroup.of x)) =
+      g ((QuotientAddGroup.mk' S) (-FreeAddCommGroup.of x))
     rw [map_neg, map_neg, map_neg, h x]
   | add p q ihp ihq =>
     change f ((QuotientAddGroup.mk' S) (p + q)) =

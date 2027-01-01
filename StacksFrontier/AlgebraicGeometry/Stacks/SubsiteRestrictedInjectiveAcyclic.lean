@@ -54,6 +54,10 @@ The same holds for a flat 1-morphism and the flat-fppf sites.
 * [Stacks Project, Tag 0D6X](https://stacks.math.columbia.edu/tag/0D6X)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Sites.CoverDescent
@@ -135,13 +139,13 @@ private theorem ext_restriction_eq_zero_of_iso_restriction {𝒳 : AlgebraicStac
         ((subsiteRestriction B S hS 𝒳.val.val.p (B.baseTopology τ) P).obj I) (n + 1)), a = 0)
     {K F : _ ⥤ Type (u + 1)} (e : K ≅ P.ι.op ⋙ F) (hF : RepresentedOverSubsite 𝒳 P F)
     (I : Sheaf (BigFppfOver.associatedTopology B S hS 𝒳.val.val.p τ) AddCommGrpCat.{u + 1})
-    (hI : Injective I) (n : ℕ) (b : Abelian.Ext ((Presheaf.freeAbelianSheaf
+    (hI : Injective I) (n : ℕ) (b : Abelian.Ext ((Presheaf.freeAbelianSheaf.{u + 1}
       (P.ι.inheritedTopology (BigFppfOver.associatedTopology B S hS 𝒳.val.val.p τ))).obj K)
       ((subsiteRestriction B S hS 𝒳.val.val.p (B.baseTopology τ) P).obj I) (n + 1)) : b = 0 := by
   have := isRightAdjoint_subsiteRestriction_of_isClosedUnderSitePullback hcl
   have := hI
   exact Stacks.Cohomology.ColimitsOfCohomology.ext_eq_zero_of_iso_first
-    ((Presheaf.freeAbelianSheaf _).mapIso e) (n + 1)
+    ((Presheaf.freeAbelianSheaf.{u + 1} _).mapIso e) (n + 1)
     (ext_restriction_eq_zero_of_mem
       (isClosedUnderRepresentableCovers_representedOverSubsite τ P hcl) hobj hF I n) b
 
@@ -208,7 +212,7 @@ theorem ext_restriction_restrictedYoneda_eq_zero
     (I : Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) AddCommGrpCat.{u + 1})
     [Injective I] (y : LisseEtale.{u, w} B S hS 𝒴) (n : ℕ) :
     haveI := isContinuous_inclusion B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
-    ∀ b : Abelian.Ext ((Presheaf.freeAbelianSheaf (inclusionTopology.{u, w} B S hS 𝒳)).obj
+    ∀ b : Abelian.Ext ((Presheaf.freeAbelianSheaf.{u + 1} (inclusionTopology.{u, w} B S hS 𝒳)).obj
         (Stacks.Cohomology.CocontinuousPushforward.restrictedYoneda.{u + 1, u + 1, u, u, u}
           (SubsitePushforward.subsiteFunctor f.hom.hom.toFunctor (smoothObject.{u, w} B S hS 𝒳)
             (smoothObject_map.{u, w} B S hS f hf)) y))
@@ -318,7 +322,7 @@ theorem ext_restriction_restrictedYoneda_eq_zero
     (I : Sheaf (associatedTopology B S hS 𝒳.val.val.p B.topology) AddCommGrpCat.{u + 1})
     [Injective I] (y : FlatFppf B S hS 𝒴) (n : ℕ) :
     haveI := isContinuous_inclusion B S hS 𝒳 (closedUnderFlatMorphisms B S hS 𝒳)
-    ∀ b : Abelian.Ext ((Presheaf.freeAbelianSheaf (inclusionTopology B S hS 𝒳)).obj
+    ∀ b : Abelian.Ext ((Presheaf.freeAbelianSheaf.{u + 1} (inclusionTopology B S hS 𝒳)).obj
         (Stacks.Cohomology.CocontinuousPushforward.restrictedYoneda.{u + 1, u + 1, u, u, u}
           (SubsitePushforward.subsiteFunctor f.hom.hom.toFunctor (flatObject B S hS 𝒳.val)
             (flatObject_map B S hS f hf)) y))

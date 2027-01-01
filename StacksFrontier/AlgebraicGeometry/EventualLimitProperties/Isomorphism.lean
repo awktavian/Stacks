@@ -74,7 +74,8 @@ lemma ringHomProperty_of_comp_isos
 /-- An affine open neighbourhood of a point inside a prescribed open. -/
 lemma exists_isAffineOpen_mem_le {X : Scheme.{u}} (x : X) (O : X.Opens) (hx : x ∈ O) :
     ∃ V : X.Opens, IsAffineOpen V ∧ x ∈ V ∧ V ≤ O := by
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVO⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx O.2
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVO⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx O.is_open'
   exact ⟨V, hV, hxV, hVO⟩
 
 /-! ### The setting -/
@@ -117,7 +118,7 @@ lemma exists_isIso_preimageCone_π_app
   set d := preimageCone D c (op i₀) V with hdd
   have hd : IsLimit d := isLimitPreimageCone D c hc (op i₀) V
   have hEaff : ∀ k, IsAffine (E.obj k) := isAffine_preimageDiagram_obj D (op i₀) hV
-  have hdaff : IsAffine d.pt := isAffine_of_isLimit E d hd
+  have hdaff : IsAffine d.pt := Scheme.isAffine_of_isLimit d hd
   have : ∀ k : (Over (op i₀))ᵒᵖ, IsAffine ((E.op.obj k).unop) := fun k => hEaff k.unop
   have : PreservesColimit E.op Scheme.Γ := preservesColimit_Γ E.op
   have hΓ : IsColimit (Scheme.Γ.mapCocone d.op) := isColimitOfPreserves Scheme.Γ hd.op
@@ -231,7 +232,7 @@ theorem eventually_isIso_π_app (hp : c.π ≫ t = (Functor.const Iᵒᵖ).map p
   rw [eventually_atTop]
   refine ⟨i₁, fun i hi => ?_⟩
   have hi₀i : i₀ ≤ i := (hi₁ i₀ (Finset.mem_insert_self _ _)).trans hi
-  have hcover : (⨆ x : {x // x ∈ σ}, D.map (homOfLE hi₀i).op ⁻¹ᵁ V x.1) = ⊤ := by
+  have hcover : (⨆ x : {x // x ∈ σ}, D.map (homOfLE hi₀i).op ⁻¹ᵁ V x.val) = ⊤ := by
     rw [← Scheme.Hom.preimage_iSup]
     refine top_le_iff.mp fun y _ => ?_
     obtain ⟨x, hx, hy⟩ := Set.mem_iUnion₂.mp (hσ (Set.mem_univ ((D.map (homOfLE hi₀i).op).base y)))
@@ -239,13 +240,13 @@ theorem eventually_isIso_π_app (hp : c.π ≫ t = (Functor.const Iᵒᵖ).map p
   refine (MorphismProperty.isomorphisms.iff _).mp
     (IsZariskiLocalAtTarget.of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme) _
       hcover fun x => ?_)
-  have hle : (k₁ x.1).left.unop ≤ i :=
-    (hi₁ _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.2))).trans hi
-  have hk : (Over.mk (homOfLE hi₀i).op : Over (op i₀)) ⟶ k₁ x.1 :=
+  have hle : (k₁ x.val).left.unop ≤ i :=
+    (hi₁ _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.property))).trans hi
+  have hk : (Over.mk (homOfLE hi₀i).op : Over (op i₀)) ⟶ k₁ x.val :=
     Over.homMk ((homOfLE hle).op) (Subsingleton.elim _ _)
-  have hiso := hk₁ x.1 (Over.mk (homOfLE hi₀i).op) hk
-  have heq : c.π.app (op i) ⁻¹ᵁ (D.map (homOfLE hi₀i).op ⁻¹ᵁ V x.1)
-      = c.π.app (op i₀) ⁻¹ᵁ V x.1 := by
+  have hiso := hk₁ x.val (Over.mk (homOfLE hi₀i).op) hk
+  have heq : c.π.app (op i) ⁻¹ᵁ (D.map (homOfLE hi₀i).op ⁻¹ᵁ V x.val)
+      = c.π.app (op i₀) ⁻¹ᵁ V x.val := by
     rw [← Scheme.Hom.comp_preimage, c.w]
   rw [← Scheme.Hom.resLE_eq_morphismRestrict,
     Scheme.Hom.resLE_congr (c.π.app (op i)) _ rfl heq (MorphismProperty.isomorphisms Scheme)]

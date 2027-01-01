@@ -140,7 +140,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 defining ideal sheaf.**  This is `AlgebraicGeometry.Space.kernelIdealSheafZPow_one` followed by
 `AlgebraicGeometry.Space.kernelIdealSheaf_eq_definingIdealSheaf`. -/
 theorem kernelIdealSheafZPow_one_eq_definingIdealSheaf (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     kernelIdealSheafZPow B S hS (subspaceInclusion B S hS X Z) 1 =
       definingIdealSheaf B S hS X Z :=
   (kernelIdealSheafZPow_one B S hS _).trans (kernelIdealSheaf_eq_definingIdealSheaf B S hS X Z)
@@ -149,7 +149,7 @@ theorem kernelIdealSheafZPow_one_eq_definingIdealSheaf (X : AlgebraicSpaces B S 
 of `𝒪_X`-modules, which is the form in which the inverse image and the inclusion into the
 structure sheaf consume it. -/
 theorem kernelIdealSheafZPow_one_toSheafOfModules_eq (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (kernelIdealSheafZPow B S hS (subspaceInclusion B S hS X Z) 1).toSheafOfModules =
       (definingIdealSheaf B S hS X Z).toSheafOfModules :=
   congrArg (fun N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule =>
@@ -157,10 +157,10 @@ theorem kernelIdealSheafZPow_one_toSheafOfModules_eq (X : AlgebraicSpaces B S hS
 
 /-! ### The two maps of ideal sheaves agree in degree one -/
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The degree-one agreement of the map of kernel ideal sheaves of a commutative square with
 the map of defining ideal sheaves of [Stacks Project, Tag 04CP].**

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.CategoryTheory.Abelian.ShortExact
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExtendScalarsShortExactFree
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatChangeOfRingsComparison
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatCoverOfSize
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatCoverTensorExactness
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatTwoOutOfThree
@@ -31,6 +32,9 @@ sheaves of modules to an acyclic complex, which is the only hypothesis of 0794 w
 
 ## Main results
 
+* `Deformation.ComplexLift.extensionOfScalarsIsoChangeOfRings`: extension of scalars, which
+  sheafifies with the sealed `Stacks.SheafOfModules.Tensor.sheafification`, is isomorphic to
+  `Stacks.FlatChangeOfRings.extendScalars`, which sheafifies with Mathlib's.
 * `Deformation.ComplexLift.shortExact_map_extensionOfScalars`: **Stacks 03EX for extension of
   scalars**, with the module universe independent of the two site universes.
 * `Deformation.ComplexLift.flatObjects_cycles_of_acyclic`: the cycles of a bounded above acyclic
@@ -67,12 +71,16 @@ all three; that is exactly the generality of
 `Deformation.ComplexLift.DerivedExtensionOfScalars`, so the construction does not narrow the
 statements of Tags 0DIY and 0DIZ. Keeping it needed Stacks 03EX restated: the form in the tree,
 `Stacks.Sheaves.ChangeOfRings.shortExact_map_changeOfRings`, has the ring universe equal to the
-site object universe. The restatement below is the same proof — extension of scalars is, on
-underlying abelian sheaves, the tensor product with `O₀` placed on the left, on the nose — run at
-the spelling of the underlying sheaf of rings that `Deformation.ComplexLift.ringSheafOf` uses.
-The three spellings of that sheaf of rings in the tree differ only in the proof of the sheaf
-condition they carry, so they are equal by proof irrelevance; instance search does not see that,
-which is why the flat machinery below is invoked with its arguments explicit.
+site object universe. The restatement below is
+`Stacks.FlatChangeOfRings.shortExact_map_extendScalars`, stated at free universes, read through
+`Deformation.ComplexLift.extensionOfScalarsIsoChangeOfRings`: extension of scalars at the
+spelling of the underlying sheaf of rings that `Deformation.ComplexLift.ringSheafOf` uses
+sheafifies with the sealed `Stacks.SheafOfModules.Tensor.sheafification`,
+`Stacks.FlatChangeOfRings.extendScalars` with Mathlib's, and the isomorphism is the comparison
+`Stacks.Sheaves.RingedToposModules.extendScalarsIsoFlatExtendScalars` of the two. The three
+spellings of that sheaf of rings in the tree differ only in the proof of the sheaf condition they
+carry, so they are equal by proof irrelevance; instance search does not see that, which is why the
+flat machinery below is invoked with its arguments explicit.
 
 ## References
 
@@ -103,26 +111,11 @@ variable {O O₀ : Sheaf J CommRingCat.{u}}
 
 /-! ### Extension of scalars at the spelling of the lift statements -/
 
-/-- Extension of scalars along `f`, over the sheaves of rings
-`Deformation.ComplexLift.ringSheafOf` that the lift statements of Tags 0DIY and 0DIZ are written
-with. This is `Stacks.Sheaves.RingedToposModules.extendScalars` of Stacks 03CZ, whose module
-universe is already independent of the site. -/
-abbrev extensionOfScalars (f : O ⟶ O₀) :
-    SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O) ⥤
-      SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O₀) :=
-  extendScalars J f.hom (Stacks.SheafOfModules.Tensor.ringSheaf O).property
-    (Stacks.SheafOfModules.Tensor.ringSheaf O₀).property
-
 /-- Extension of scalars is a left adjoint, by Stacks 03CZ. -/
 instance isLeftAdjoint_extensionOfScalars (f : O ⟶ O₀) :
     (extensionOfScalars f).IsLeftAdjoint :=
   (extendRestrictScalarsAdjunction J f.hom (Stacks.SheafOfModules.Tensor.ringSheaf O).property
     (Stacks.SheafOfModules.Tensor.ringSheaf O₀).property).isLeftAdjoint
-
-/-- Extension of scalars is additive, being a left adjoint. -/
-instance additive_extensionOfScalars (f : O ⟶ O₀) : (extensionOfScalars f).Additive :=
-  (extendRestrictScalarsAdjunction J f.hom (Stacks.SheafOfModules.Tensor.ringSheaf O).property
-    (Stacks.SheafOfModules.Tensor.ringSheaf O₀).property).left_adjoint_additive
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- Degreewise extension of scalars is extension of scalars applied degreewise, at the spelling
@@ -161,6 +154,7 @@ instance containsZero_flatObjects (O : Sheaf J CommRingCat.{u}) :
     (flatObjects.{v', u, u'} O).ContainsZero :=
   Stacks.SheafOfModules.FlatCoproduct.containsZero_isFlat_ofSize.{v', u', u} O
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- A binary direct sum of flat sheaves of modules is flat: the hypothesis `hsum` of Stacks
 0794. -/
 theorem flatObjects_biprod (O : Sheaf J CommRingCat.{u})
@@ -180,6 +174,7 @@ theorem flatObjects_cover (O : Sheaf J CommRingCat.{u})
     Stacks.SheafOfModules.FlatCover.exists_epi_from_isFlat_ofSize.{v', u', u} O X
   exact ⟨Y, hY, p, hp⟩
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- A sheaf of modules isomorphic to a flat one is flat. -/
 theorem flatObjects_of_iso {O : Sheaf J CommRingCat.{u}}
     {X Y : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O)} (e : X ≅ Y)
@@ -187,6 +182,7 @@ theorem flatObjects_of_iso {O : Sheaf J CommRingCat.{u}}
     flatObjects O Y :=
   Stacks.SheafOfModules.FlatCoproduct.isFlat_of_iso_ofSize.{v', u', u} O e hX
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- A zero sheaf of modules is flat. -/
 theorem flatObjects_of_isZero {O : Sheaf J CommRingCat.{u}}
     {X : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O)} (hX : IsZero X) :
@@ -218,23 +214,32 @@ local instance preservesZeroMorphisms_sheafTensorFlipObj (O : Sheaf J CommRingCa
     exact PreservesColimitsOfSize.preservesFiniteColimits _
   infer_instance
 
+/-- Extension of scalars at the spelling of the lift statements is isomorphic to
+`Stacks.FlatChangeOfRings.extendScalars`, the form Stacks 03EX is proved for at free universes.
+Both are the sectionwise tensor product `U ↦ O₀(U) ⊗_{O(U)} G(U)` followed by sheafification, the
+first by the sealed `Stacks.SheafOfModules.Tensor.sheafification` and the second by Mathlib's: the
+isomorphism is the comparison `Stacks.Sheaves.RingedToposModules.extendScalarsIsoFlatExtendScalars`
+at `f`. -/
+def extensionOfScalarsIsoChangeOfRings (f : O ⟶ O₀) :
+    extensionOfScalars f ≅ Stacks.FlatChangeOfRings.extendScalars f :=
+  Stacks.Sheaves.RingedToposModules.extendScalarsIsoFlatExtendScalars f
+
 /-- **Stacks 03EX for extension of scalars**, with the module universe independent of the two
 site universes.
 
-Short exactness is read on underlying abelian sheaves. There extension of scalars along `f` *is*
-the tensor product with `O₀`, read as a sheaf of `O`-modules by restriction of scalars and placed
-on the left: both sides sheafify the presheaf `U ↦ O₀(U) ⊗_{O(U)} G(U)`, with the tensor factors
-in the same order, so no comparison of tensor products intervenes and the two composites with
-`SheafOfModules.toSheaf` are the same functor. Stacks 03EX for the tensor product
-(`Stacks.SheafOfModules.FlatCover.shortExact_map_sheafTensorFlipObj`) applies after the braiding
-moves the fixed factor to the left, `SheafOfModules.toSheaf` is exact so it carries short
-exactness, and it is faithful so it reflects it. -/
+This is `Stacks.FlatChangeOfRings.shortExact_map_extendScalars`, read through
+`Deformation.ComplexLift.extensionOfScalarsIsoChangeOfRings`. There short exactness is read on
+underlying abelian sheaves, where extension of scalars along `f` is the tensor product with `O₀`,
+read as a sheaf of `O`-modules by restriction of scalars and placed on the left; Stacks 03EX for
+the tensor product applies, `SheafOfModules.toSheaf` is exact so it carries short exactness, and
+it is faithful so it reflects it. -/
 theorem shortExact_map_extensionOfScalars (f : O ⟶ O₀)
     (S : ShortComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O)))
       (hS : S.ShortExact)
     (hflat : flatObjects O S.X₃) :
     (S.map (extensionOfScalars f)).ShortExact :=
-  Stacks.FlatChangeOfRings.shortExact_map_extendScalars f S hS hflat
+  (ShortComplex.shortExact_iff_of_iso (S.mapNatIso (extensionOfScalarsIsoChangeOfRings f))).2
+    (Stacks.FlatChangeOfRings.shortExact_map_extendScalars f S hS hflat)
 
 /-! ### The cycles of a bounded above acyclic complex of flat sheaves are flat -/
 
@@ -246,6 +251,7 @@ private theorem isZero_cycles_of_isStrictlyLE {O : Sheaf J CommRingCat.{u}} (a :
     [L.IsStrictlyLE a] {n : ℤ} (h : a < n) : IsZero (L.cycles n) :=
   (L.isZero_of_isStrictlyLE a n).of_mono (L.iCycles n)
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The cycles of a complex of flat sheaves of modules which is acyclic and vanishes above `a`
 are flat in every degree `a + 1 - k`, by induction on `k`.
 
@@ -269,6 +275,7 @@ private theorem flatObjects_cycles_aux {O : Sheaf J CommRingCat.{u}} (a : ℤ)
     rw [show a + 1 - (↑(m + 1) : ℤ) + 1 = a + 1 - m by omega]
     exact ih
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **The cycles of a bounded above acyclic complex of flat sheaves of modules are flat.** -/
 theorem flatObjects_cycles_of_acyclic {O : Sheaf J CommRingCat.{u}} (a : ℤ)
     (L : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O)) ℤ)

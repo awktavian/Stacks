@@ -86,7 +86,7 @@ theorem isPullback_towerTransition {m n : ℕ} (k : m ⟶ n) :
     IsPullback (towerTransition ξ k) (towerStructureMap ξ m) (towerStructureMap ξ n)
       (schemeSpaceMap ((ξ ⋙ cartesianProperFlatProjection B S hS).map k)) :=
   isPullback_commaHomAsSpaceMap_of_isStronglyCartesian B S hS ((comma B S hS).map (ξ.map k))
-    (ξ.map k).2
+    (ξ.map k).property
 
 /-- The transition morphisms of the system compose. -/
 theorem towerTransition_comp {l m n : ℕ} (k : l ⟶ m) (k' : m ⟶ n) :
@@ -131,7 +131,7 @@ theorem surjective_and_ker_sq_eq_bot_towerBase_map {m n : ℕ} (k : m ⟶ n) :
 
 /-- **The inverse image `g⁻¹(Y₀) ⊆ Xₙ`** of the closed subscheme `Y₀ ⊆ Yₙ` under the structure
 morphism `g : Xₙ ⟶ Yₙ`. -/
-abbrev towerFibre (n : ℕ) : Space.ClosedSubspaces B S hS (towerSpace ξ n).1 :=
+abbrev towerFibre (n : ℕ) : Space.ClosedSubspaces B S hS (towerSpace ξ n).obj :=
   Space.preimageSubspace B S hS (towerStructureMap ξ n)
     (Space.rangeSubspace B S hS ((ξ ⋙ cartesianProperFlatProjection B S hS).map
       (homOfLE (Nat.zero_le n))) (isClosedImmersion_towerBase_map ξ hsurj hsq e he _))
@@ -139,13 +139,13 @@ abbrev towerFibre (n : ℕ) : Space.ClosedSubspaces B S hS (towerSpace ξ n).1 :
 include hsurj hsq he in
 /-- **`g⁻¹(Y₀) ⊆ Xₙ` is a first order thickening.** -/
 theorem isFirstOrderThickening_towerFibre (n : ℕ) :
-    Space.IsFirstOrderThickening B S hS (towerSpace ξ n) (towerFibre ξ hsurj hsq e he n).1 :=
+    Space.IsFirstOrderThickening B S hS (towerSpace ξ n) (towerFibre ξ hsurj hsq e he n).val :=
   Space.isFirstOrderThickening_preimage_squareZeroSubspace B S hS _
     (isSquareZeroClosedImmersion_of_squareZeroTower R hsurj hsq _ e he _) (towerStructureMap ξ n)
 
 /-- The algebraic space underlying `g⁻¹(Y₀) ⊆ Xₙ`. -/
 abbrev towerFibreSpace (n : ℕ) : AlgebraicSpaces B S hS :=
-  ⟨(towerFibre ξ hsurj hsq e he n).1.toFunctor, (towerFibre ξ hsurj hsq e he n).2.1⟩
+  ⟨(towerFibre ξ hsurj hsq e he n).val.toFunctor, (towerFibre ξ hsurj hsq e he n).property.1⟩
 
 /-- `g⁻¹(Y₀) = Xₙ ×_{Yₙ} Y₀`: the inclusion of `g⁻¹(Y₀)` and its projection to `Y₀` form a
 cartesian square over `Xₙ ⟶ Yₙ ⟵ Y₀`. -/
@@ -161,7 +161,7 @@ theorem isPullback_towerFibre (n : ℕ) :
     (Space.rangeSubspace B S hS _ hj)
   have key : (Space.rangeIsoPresheaf B S hS _ hj).inv ≫
       yoneda.map ((ξ ⋙ cartesianProperFlatProjection B S hS).map (homOfLE (Nat.zero_le n))) =
-      (Space.rangeSubspace B S hS _ hj).1.ι :=
+      (Space.rangeSubspace B S hS _ hj).val.ι :=
     (Iso.inv_comp_eq _).2 (Subfunctor.toRange_ι _).symm
   refine IsPullback.of_map (ObjectProperty.ι _)
     (Space.preimageRangeProjection_comp B S hS (towerStructureMap ξ n) _ hj).symm ?_
@@ -302,7 +302,7 @@ of the structure maps of the transition morphisms `t : Xₙ ⟶ X_{n+1}` (Stacks
 sheaves `𝒪_{Xₙ}` of the body of the proof of [Stacks Project, Tag 0D3X], read on the étale site
 of `X₁` (there indexed from `1`) by the topological invariance of the étale site. -/
 def towerRingSystem :
-    ℕᵒᵖ ⥤ Sheaf (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) CommRingCat.{u} :=
+    ℕᵒᵖ ⥤ Sheaf (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) CommRingCat.{u} :=
   Functor.ofOpSequence (X := fun n => Space.inverseImageStructureSheaf B S hS (towerInclusion ξ n))
     fun n => Space.inverseImageStructureSheafMapOfEq B S hS
     (towerInclusion ξ n) (towerTransition ξ (homOfLE (Nat.le_succ n)))
@@ -361,7 +361,7 @@ include hsurj hsq he in
 /-- **Each reduction `Aₙ ⟶ 𝒪_{X₀}` is locally surjective**, `aₙ` being a closed immersion (the
 surjectivity clause of Stacks 03MB). -/
 theorem isLocallySurjective_towerRingReduction_app (n : ℕ) :
-    Presheaf.IsLocallySurjective (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
+    Presheaf.IsLocallySurjective (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
       ((towerRingReduction ξ).app (op n)).hom :=
   Space.isLocallySurjective_structureSharpInverseImage B S hS (towerInclusion ξ n)
     (isClosedImmersion_towerInclusion ξ hsurj hsq e he n)

@@ -278,7 +278,7 @@ private theorem Module.exists_relSeries_trivial_action_subquotient_of_antitone
       ∀ (g : H) (x : K (N - (i.val + 1))),
         MonoidAlgebra.single g (1 : Λ) • (x : M) - x ∈ K (N - i.val)
     rw [hidx]
-    exact ⟨hK _, fun g x => hstep _ g x.1 x.2⟩
+    exact ⟨hK _, fun g x => hstep _ g x.val x.property⟩
   · change K N = ⊥
     exact hN
   · change K (N - N) = ⊤
@@ -319,7 +319,7 @@ private theorem augmentationFiltration_zero : augmentationFiltration Λ H hM 0 =
 private theorem augmentationFiltration_succ_le (i : ℕ) :
     augmentationFiltration Λ H hM (i + 1) ≤ augmentationFiltration Λ H hM i :=
   Submodule.span_mono fun _ ⟨⟨a, x⟩, h⟩ =>
-    ⟨⟨⟨a.1, Ideal.pow_le_pow_right (Nat.le_succ i) a.2⟩, x⟩, h⟩
+    ⟨⟨⟨a.val, Ideal.pow_le_pow_right (Nat.le_succ i) a.property⟩, x⟩, h⟩
 
 private theorem augmentationFiltration_eq_bot {N : ℕ}
     (hN : (pGroupAlgebraAugmentationIdeal (R := ZMod (ℓ ^ n)) (H := H)) ^ N = ⊥) :
@@ -327,7 +327,7 @@ private theorem augmentationFiltration_eq_bot {N : ℕ}
   refine eq_bot_iff.2 (Submodule.span_le.2 ?_)
   rintro _ ⟨⟨a, x⟩, rfl⟩
   have ha : (a : MonoidAlgebra (ZMod (ℓ ^ n)) H) ∈
-      (⊥ : Ideal (MonoidAlgebra (ZMod (ℓ ^ n)) H)) := hN ▸ a.2
+      (⊥ : Ideal (MonoidAlgebra (ZMod (ℓ ^ n)) H)) := hN ▸ a.property
   rw [Submodule.mem_bot] at ha
   simp [ha]
 
@@ -340,12 +340,12 @@ private theorem smul_mem_augmentationFiltration_succ_of_mem_submodule {i : ℕ}
   induction hb using Submodule.span_induction with
   | mem d hd =>
     obtain ⟨g, rfl⟩ := hd
-    have hc : (MonoidAlgebra.single g 1 - 1) * c.1 ∈
+    have hc : (MonoidAlgebra.single g 1 - 1) * c.val ∈
         (pGroupAlgebraAugmentationIdeal (R := ZMod (ℓ ^ n)) (H := H)) ^ (i + 1) := by
       rw [Ideal.IsTwoSided.pow_succ]
-      exact Ideal.mul_mem_mul (Ideal.subset_span ⟨g, rfl⟩) c.2
+      exact Ideal.mul_mem_mul (Ideal.subset_span ⟨g, rfl⟩) c.property
     refine Submodule.subset_span ⟨⟨⟨_, hc⟩, x⟩, ?_⟩
-    change zmodGroupAlgebraEnd Λ H hM ((MonoidAlgebra.single g 1 - 1) * c.1) x =
+    change zmodGroupAlgebraEnd Λ H hM ((MonoidAlgebra.single g 1 - 1) * c.val) x =
       (MonoidAlgebra.single g (1 : Λ) - 1) • zmodGroupAlgebraEnd Λ H hM c x
     rw [map_mul, map_sub, map_one, sub_smul, one_smul, ← zmodGroupAlgebraEnd_single Λ H hM]
     rfl

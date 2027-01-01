@@ -94,18 +94,18 @@ variable {Z₀ X₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 variable (hX : IsAlgebraicSpace B S hS X₀) (hZ : IsAlgebraicSpace B S hS Z₀) (i : Z₀ ⟶ X₀)
     (hi : IsImmersion B S hS i)
-    (Z' : ClosedSubspaces B S hS (immersionAmbient B S hS hX hZ i hi).1)
-    (hle : (immersionRangeSubspace B S hS hX hZ i hi).1 ≤ Z'.1)
+    (Z' : ClosedSubspaces B S hS (immersionAmbient B S hS hX hZ i hi).obj)
+    (hle : (immersionRangeSubspace B S hS hX hZ i hi).val ≤ Z'.val)
 
 /-- The factorisation `Z₀ ⟶ Z'` of an immersion through a closed subspace `Z'` of the complement
 of its boundary containing its image. -/
-noncomputable def immersionLiftClosedSubspace : Z₀ ⟶ Z'.1.toFunctor :=
+noncomputable def immersionLiftClosedSubspace : Z₀ ⟶ Z'.val.toFunctor :=
   Subfunctor.lift (boundaryComplementLift B S hS hX hZ i hi) hle
 
 /-- The factorisation through `Z'` followed by the inclusion of `Z'` is the closed factorisation
 of the immersion. -/
 theorem immersionLiftClosedSubspace_comp_ι :
-    immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle ≫ Z'.1.ι =
+    immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle ≫ Z'.val.ι =
       boundaryComplementLift B S hS hX hZ i hi :=
   rfl
 
@@ -113,7 +113,7 @@ theorem immersionLiftClosedSubspace_comp_ι :
 boundary containing its image is a closed immersion. -/
 theorem isClosedImmersion_immersionLiftClosedSubspace :
     IsClosedImmersion B S hS (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle) :=
-  isClosedImmersion_of_comp_mono B S hS _ Z'.1.ι
+  isClosedImmersion_of_comp_mono B S hS _ Z'.val.ι
     (isClosedImmersion_boundaryComplementLift B S hS hX hZ i hi)
 
 /-- The factorisation of an immersion through a closed subspace of the complement of its boundary
@@ -130,10 +130,10 @@ noncomputable def immersionLiftPreimage :
     (⟨Z₀, hZ⟩ : AlgebraicSpaces B S hS) ⟶
       (⟨(preimageSubspace B S hS
           (subspaceInclusion B S hS (immersionAmbient B S hS hX hZ i hi) Z')
-          (immersionRangeSubspace B S hS hX hZ i hi)).1.toFunctor,
+          (immersionRangeSubspace B S hS hX hZ i hi)).val.toFunctor,
         (preimageSubspace B S hS
           (subspaceInclusion B S hS (immersionAmbient B S hS hX hZ i hi) Z')
-          (immersionRangeSubspace B S hS hX hZ i hi)).2.1⟩ : AlgebraicSpaces B S hS) :=
+          (immersionRangeSubspace B S hS hX hZ i hi)).property.1⟩ : AlgebraicSpaces B S hS) :=
   ObjectProperty.homMk (Subfunctor.lift (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
     (by rintro U _ ⟨x, rfl⟩; exact ⟨x, rfl⟩))
 
@@ -141,25 +141,25 @@ noncomputable def immersionLiftPreimage :
 `Z₀ ⟶ Z'`: the open subspace of `Z'` in which [Stacks Project, Tag 04CN] takes the conormal
 module of that immersion. -/
 noncomputable def immersionLiftAmbientι :
-    immersionAmbient B S hS Z'.2.1 hZ (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
+    immersionAmbient B S hS Z'.property.1 hZ (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
         (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) :=
-  ObjectProperty.homMk (boundaryComplement B S hS Z'.1.toFunctor
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) :=
+  ObjectProperty.homMk (boundaryComplement B S hS Z'.val.toFunctor
     (Set.range (pointsMap B S hS Z₀ (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)))).ι
 
 /-- The inclusion of the complement of the boundary of `Z ⟶ Z'` into `Z'` is étale, being an
 open immersion. -/
 theorem isEtale_immersionLiftAmbientι :
     IsEtale B S hS (immersionLiftAmbientι B S hS hX hZ i hi Z' hle).hom :=
-  isEtale_of_isOpenImmersion B S hS (isOpenSubspace_boundaryComplement B S hS Z'.2.1
-    (isLocallyClosed_range_pointsMap_of_isImmersion B S hS Z'.2.1
+  isEtale_of_isOpenImmersion B S hS (isOpenSubspace_boundaryComplement B S hS Z'.property.1
+    (isLocallyClosed_range_pointsMap_of_isImmersion B S hS Z'.property.1
       (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
       (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle))).2
 
 /-- The image of `Z₀` in the complement of its boundary in `Z'` is the inverse image of the
 image of `Z₀` in `X ∖ ∂Z`. -/
 theorem immersionRangeSubspace_immersionLiftClosedSubspace_eq :
-    immersionRangeSubspace B S hS Z'.2.1 hZ
+    immersionRangeSubspace B S hS Z'.property.1 hZ
         (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
         (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle) =
       preimageSubspace B S hS (immersionLiftAmbientι B S hS hX hZ i hi Z' hle)
@@ -175,29 +175,29 @@ theorem immersionRangeSubspace_immersionLiftClosedSubspace_eq :
 /-- The morphism from the image of `Z₀` in the complement of its boundary in `Z'` to the inverse
 image in `Z'` of the image of `Z₀` in `X ∖ ∂Z`. -/
 noncomputable def immersionLiftRangeHom :
-    (⟨(immersionRangeSubspace B S hS Z'.2.1 hZ
+    (⟨(immersionRangeSubspace B S hS Z'.property.1 hZ
           (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
-          (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)).1.toFunctor,
-        (immersionRangeSubspace B S hS Z'.2.1 hZ
+          (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)).val.toFunctor,
+        (immersionRangeSubspace B S hS Z'.property.1 hZ
           (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
-          (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)).2.1⟩ :
+          (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)).property.1⟩ :
         AlgebraicSpaces B S hS) ⟶
       (⟨(preimageSubspace B S hS
           (subspaceInclusion B S hS (immersionAmbient B S hS hX hZ i hi) Z')
-          (immersionRangeSubspace B S hS hX hZ i hi)).1.toFunctor,
+          (immersionRangeSubspace B S hS hX hZ i hi)).val.toFunctor,
         (preimageSubspace B S hS
           (subspaceInclusion B S hS (immersionAmbient B S hS hX hZ i hi) Z')
-          (immersionRangeSubspace B S hS hX hZ i hi)).2.1⟩ : AlgebraicSpaces B S hS) :=
+          (immersionRangeSubspace B S hS hX hZ i hi)).property.1⟩ : AlgebraicSpaces B S hS) :=
   ObjectProperty.homMk (Subfunctor.lift
-    ((immersionRangeSubspace B S hS Z'.2.1 hZ
+    ((immersionRangeSubspace B S hS Z'.property.1 hZ
           (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
-          (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)).1.ι ≫
+          (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)).val.ι ≫
       (immersionLiftAmbientι B S hS hX hZ i hi Z' hle).hom)
     (by rintro U _ ⟨⟨_, ⟨z, rfl⟩⟩, rfl⟩; exact ⟨z, rfl⟩))
 
 /-- The square of closed subspaces along the open inclusion `Z' ∖ ∂Z ⟶ Z'` commutes. -/
 theorem immersionLiftRangeHom_square :
-    subspaceInclusion B S hS _ (immersionRangeSubspace B S hS Z'.2.1 hZ
+    subspaceInclusion B S hS _ (immersionRangeSubspace B S hS Z'.property.1 hZ
           (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
           (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)) ≫
         immersionLiftAmbientι B S hS hX hZ i hi Z' hle =
@@ -209,7 +209,7 @@ theorem immersionLiftRangeHom_square :
 
 /-- The square of closed subspaces along `Z' ∖ ∂Z ⟶ X ∖ ∂Z` commutes. -/
 theorem immersionLiftRangeHom_square_comp :
-    subspaceInclusion B S hS _ (immersionRangeSubspace B S hS Z'.2.1 hZ
+    subspaceInclusion B S hS _ (immersionRangeSubspace B S hS Z'.property.1 hZ
           (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
           (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)) ≫
         immersionLiftAmbientι B S hS hX hZ i hi Z' hle ≫
@@ -224,7 +224,7 @@ theorem immersionLiftRangeHom_square_comp :
 /-- The closed factorisation of `Z ⟶ Z'` followed by `Z' ∖ ∂Z ⟶ X ∖ ∂Z` is the closed
 factorisation of `i`. -/
 theorem immersionClosedFactorization_comp_immersionLiftAmbientι :
-    immersionClosedFactorization B S hS Z'.2.1 hZ
+    immersionClosedFactorization B S hS Z'.property.1 hZ
         (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
         (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle) ≫
       immersionLiftAmbientι B S hS hX hZ i hi Z' hle ≫
@@ -246,7 +246,7 @@ the inverse image along the closed factorisation of `Z ⟶ Z'` of the map of def
 the composition comparison of [Stacks Project, Tag 03LU]. -/
 noncomputable def immersionLiftConormalMap :
     conormalModuleOfImmersion B S hS hX hZ i hi ⟶
-      conormalModuleOfImmersion B S hS Z'.2.1 hZ
+      conormalModuleOfImmersion B S hS Z'.property.1 hZ
         (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
         (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle) :=
   eqToHom (conormalModuleOfImmersion_eq B S hS hX hZ i hi) ≫
@@ -254,17 +254,17 @@ noncomputable def immersionLiftConormalMap :
         (definingIdealSheaf B S hS _ (immersionRangeSubspace B S hS hX hZ i hi)).toSheafOfModules)
       (immersionClosedFactorization_comp_immersionLiftAmbientι B S hS hX hZ i hi Z' hle).symm) ≫
     (modulePullbackCompIso B S hS
-      (immersionClosedFactorization B S hS Z'.2.1 hZ
+      (immersionClosedFactorization B S hS Z'.property.1 hZ
         (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
         (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle))
       (immersionLiftAmbientι B S hS hX hZ i hi Z' hle ≫
         subspaceInclusion B S hS (immersionAmbient B S hS hX hZ i hi) Z')).inv.app
       (definingIdealSheaf B S hS _ (immersionRangeSubspace B S hS hX hZ i hi)).toSheafOfModules ≫
-    (modulePullback B S hS (immersionClosedFactorization B S hS Z'.2.1 hZ
+    (modulePullback B S hS (immersionClosedFactorization B S hS Z'.property.1 hZ
         (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
         (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle))).map
       (idealSheafMap B S hS
-        (immersionRangeSubspace B S hS Z'.2.1 hZ
+        (immersionRangeSubspace B S hS Z'.property.1 hZ
           (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
           (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle))
         (immersionRangeSubspace B S hS hX hZ i hi)
@@ -275,7 +275,7 @@ noncomputable def immersionLiftConormalMap :
             (subspaceInclusion B S hS (immersionAmbient B S hS hX hZ i hi) Z')
             (immersionRangeSubspace B S hS hX hZ i hi))
         (immersionLiftRangeHom_square_comp B S hS hX hZ i hi Z' hle)) ≫
-    eqToHom (conormalModuleOfImmersion_eq B S hS Z'.2.1 hZ
+    eqToHom (conormalModuleOfImmersion_eq B S hS Z'.property.1 hZ
         (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
         (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)).symm
 
@@ -291,16 +291,16 @@ private theorem isIso_map_comp_comp {C D : Type*} [Category C] [Category D] (F :
 subspace is the inverse image of the lower one, is an isomorphism; stated for any closed
 subspace equal to that inverse image and any morphism completing the square. -/
 private theorem isIso_idealSheafMap_of_eq_preimageSubspace {Y Y' : AlgebraicSpaces B S hS}
-    (g : Y ⟶ Y') (hg : IsEtale B S hS g.hom) (W : ClosedSubspaces B S hS Y'.1) :
-    ∀ (T : ClosedSubspaces B S hS Y.1), T = preimageSubspace B S hS g W →
-      ∀ (f : (⟨T.1.toFunctor, T.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS))
+    (g : Y ⟶ Y') (hg : IsEtale B S hS g.hom) (W : ClosedSubspaces B S hS Y'.obj) :
+    ∀ (T : ClosedSubspaces B S hS Y.obj), T = preimageSubspace B S hS g W →
+      ∀ (f : (⟨T.val.toFunctor, T.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+          (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS))
         (hsq : subspaceInclusion B S hS Y T ≫ g = f ≫ subspaceInclusion B S hS Y' W),
         IsIso (idealSheafMap B S hS T W g f hsq) := by
   rintro T rfl f hsq
   obtain rfl : f = preimageProjection B S hS g W := by
     refine ObjectProperty.hom_ext _ ?_
-    refine (cancel_mono W.1.ι).1 ?_
+    refine (cancel_mono W.val.ι).1 ?_
     exact (congrArg (fun m => m.hom) hsq).symm
   rw [idealSheafMap_eq_modulePullbackIsoEtaleModulePullback_hom_comp B S hS g hg W]
   exact IsIso.comp_isIso' (inferInstanceAs (IsIso (((modulePullbackIsoEtaleModulePullback B S hS
@@ -334,7 +334,7 @@ private theorem isIso_immersionLiftConormalMap_of_le
       (subspaceInclusion B S hS (immersionAmbient B S hS hX hZ i hi) Z')
       (immersionRangeSubspace B S hS hX hZ i hi)))) _).1 h2
   have h4 := (NatIso.isIso_map_iff (modulePullbackCompIso B S hS
-    (immersionClosedFactorization B S hS Z'.2.1 hZ
+    (immersionClosedFactorization B S hS Z'.property.1 hZ
         (immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle)
         (isImmersion_immersionLiftClosedSubspace B S hS hX hZ i hi Z' hle))
     (immersionLiftAmbientι B S hS hX hZ i hi Z' hle)) _).2 h3

@@ -6,7 +6,8 @@ public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.Data.ENat.SuccOrder
+public import Mathlib.Order.SuccPred.ENat
+public import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
 public import Mathlib.RingTheory.KrullDimension.Polynomial
 public import StacksFrontier.AlgebraicGeometry.FibreDimensionBaseChange.Basic
 public import StacksFrontier.AlgebraicGeometry.Morphisms.FibreDimension.Openness
@@ -78,13 +79,13 @@ private lemma exists_pointwise_dimension_gt_of_topologicalKrullDim_gt
   unfold topologicalKrullDimAt
   apply le_iInf
   intro U
-  let eU : U.1 → Y := Subtype.val
-  have heU : IsOpenEmbedding eU := U.2.2.isOpenEmbedding_subtypeVal
-  let q : LTSeries (TopologicalSpace.IrreducibleCloseds U.1) :=
+  let eU : U.val → Y := Subtype.val
+  have heU : IsOpenEmbedding eU := U.property.2.isOpenEmbedding_subtypeVal
+  let q : LTSeries (TopologicalSpace.IrreducibleCloseds U.val) :=
     LTSeries.mk p.length
       (fun k => ⟨eU ⁻¹' (p k : Set Y),
         (p k).isIrreducible.preimage heU
-          ⟨y, (p.strictMono.monotone (Fin.zero_le k)) hy, ⟨⟨y, U.2.1⟩, rfl⟩⟩,
+          ⟨y, (p.strictMono.monotone (Fin.zero_le k)) hy, ⟨⟨y, U.property.1⟩, rfl⟩⟩,
         (p k).isClosed.preimage heU.continuous⟩)
       (by
         intro a b hab
@@ -96,18 +97,18 @@ private lemma exists_pointwise_dimension_gt_of_topologicalKrullDim_gt
           intro hsub
           exact (not_le_of_gt (p.strictMono hab)) hsub
         obtain ⟨y', hyb, hya⟩ := Set.not_subset.mp hnot
-        have hUb : ((p b : Set Y) ∩ U.1).Nonempty :=
-          ⟨y, (p.strictMono.monotone (Fin.zero_le b)) hy, U.2.1⟩
+        have hUb : ((p b : Set Y) ∩ U.val).Nonempty :=
+          ⟨y, (p.strictMono.monotone (Fin.zero_le b)) hy, U.property.1⟩
         have hDiff : ((p b : Set Y) ∩ (p a : Set Y)ᶜ).Nonempty :=
           ⟨y', hyb, hya⟩
         obtain ⟨z, hzb, hzUV⟩ := (p b).isIrreducible.isPreirreducible
-          U.1 (p a : Set Y)ᶜ U.2.2 (isOpen_compl_iff.mpr (p a).isClosed) hUb hDiff
+          U.val (p a : Set Y)ᶜ U.property.2 (isOpen_compl_iff.mpr (p a).isClosed) hUb hDiff
         have hza : z ∈ (p a : Set Y) := by
-          have hzmem : (⟨z, hzUV.1⟩ : U.1) ∈ eU ⁻¹' (p a : Set Y) :=
-            @hba (⟨z, hzUV.1⟩ : U.1) (by simpa using hzb)
+          have hzmem : (⟨z, hzUV.1⟩ : U.val) ∈ eU ⁻¹' (p a : Set Y) :=
+            @hba (⟨z, hzUV.1⟩ : U.val) (by simpa using hzb)
           simpa using hzmem
         exact hzUV.2 hza)
-  have hq : (p.length : WithBot ℕ∞) ≤ topologicalKrullDim U.1 := by
+  have hq : (p.length : WithBot ℕ∞) ≤ topologicalKrullDim U.val := by
     apply le_iSup_of_le q
     rfl
   simpa [hp] using hq
@@ -120,9 +121,9 @@ private lemma topologicalKrullDimAt_le_of_isClosedEmbedding
   apply le_iInf
   intro V
   let W : {U : Set A // a ∈ U ∧ IsOpen U} :=
-    ⟨e ⁻¹' V.1, by simpa using V.2.1, V.2.2.preimage he.continuous⟩
+    ⟨e ⁻¹' V.val, by simpa using V.property.1, V.property.2.preimage he.continuous⟩
   refine (iInf_le _ W).trans ?_
-  exact (Set.restrictPreimage_isClosedEmbedding V.1 he).isInducing.topologicalKrullDim_le
+  exact (Set.restrictPreimage_isClosedEmbedding V.val he).isInducing.topologicalKrullDim_le
 
 private lemma fiberDimensionAt_le_of_closedImmersion_over
     {A B T : Scheme} (e : A ⟶ B) (u : A ⟶ T) (v : B ⟶ T)
@@ -135,7 +136,7 @@ private lemma fiberDimensionAt_le_of_closedImmersion_over
     simpa only [Scheme.Hom.comp_apply] using congrArg (fun q : A ⟶ T => q b) he.symm
   have hset : u ⁻¹' {u a} = e ⁻¹' Z := by
     ext b
-    show (u b = u a) ↔ (v (e b) = v (e a))
+    change (u b = u a) ↔ (v (e b) = v (e a))
     rw [hcomm b, hcomm a]
   let E : (u ⁻¹' {u a}) → Z :=
     fun x => (Z.restrictPreimage e) ((Homeomorph.setCongr hset) x)
@@ -147,7 +148,7 @@ private lemma fiberDimensionAt_le_of_closedImmersion_over
       apply Subtype.ext
       rfl
     apply Subtype.ext
-    show e (((Homeomorph.setCongr hset) ⟨a, rfl⟩).val) = _
+    change e (((Homeomorph.setCongr hset) ⟨a, rfl⟩).val) = _
     rw [hx]
     simp [Z, Scheme.Hom.fiberHomeo_apply, Scheme.Hom.fiberι_asFiber]
   have hsourcept : (u.fiberHomeo (u a)) (u.asFiber a) = ⟨a, rfl⟩ := by
@@ -177,12 +178,12 @@ private lemma exists_max_idealSheafData_of_isNoetherian
   let 𝒰 := Y.affineCover.finiteSubcover
   let V : 𝒰.I₀ → Y.affineOpens := fun i =>
     ⟨(𝒰.f i).opensRange, isAffineOpen_opensRange _⟩
-  have hV : ⨆ i, (V i).1 = ⊤ := by
+  have hV : ⨆ i, (V i).val = ⊤ := by
     simpa [V] using Scheme.OpenCover.iSup_opensRange 𝒰
   let R : 𝒰.I₀ → Type u := fun i =>
     ↑((PresheafedSpace.presheaf (SheafedSpace.toPresheafedSpace
       (LocallyRingedSpace.toSheafedSpace (Scheme.toLocallyRingedSpace Y)))).obj
-        (Opposite.op (V i).1))
+        (Opposite.op (V i).val))
   let e : Y.IdealSheafData ↪o (∀ i, Ideal (R i)) := {
     toFun := fun I i => I.ideal (V i)
     inj' := by
@@ -208,20 +209,20 @@ private lemma exists_max_idealSheafData_of_isNoetherian
     (Ideal.piOrderIso (R := R)).symm.toOrderEmbedding.wellFoundedGT
   let : WellFoundedGT (∀ i, Ideal (R i)) := hPi
   let : WellFoundedGT Y.IdealSheafData := OrderEmbedding.wellFoundedGT e
-  let toRange : A → Y.IdealSheafData := fun I => I.1
+  let toRange : A → Y.IdealSheafData := fun I => I.val
   have hrange : (Set.range toRange).Nonempty := by
     rcases hA with ⟨I, hI⟩
     exact ⟨I, ⟨⟨I, hI⟩, rfl⟩⟩
   obtain ⟨I, hIr, hmax⟩ := wellFounded_gt.has_min (Set.range toRange) hrange
   obtain ⟨I', hI'A⟩ := hIr
   subst I
-  refine ⟨I'.1, I'.2, ?_⟩
+  refine ⟨I'.val, I'.property, ?_⟩
   intro J hJA
-  obtain ⟨K, hKA, hIK, hJK⟩ := hdir I'.1 I'.2 J hJA
+  obtain ⟨K, hKA, hIK, hJK⟩ := hdir I'.val I'.property J hJA
   by_contra hnot
-  have hnotKI : ¬ K ≤ I'.1 := fun h => hnot (hJK.trans h)
-  have hne : I'.1 ≠ K := fun heq => hnotKI (heq ▸ le_rfl)
-  have hlt : I'.1 < K := lt_of_le_of_ne hIK hne
+  have hnotKI : ¬ K ≤ I'.val := fun h => hnot (hJK.trans h)
+  have hne : I'.val ≠ K := fun heq => hnotKI (heq ▸ le_rfl)
+  have hlt : I'.val < K := lt_of_le_of_ne hIK hne
   have hKr : toRange ⟨K, hKA⟩ ∈ Set.range toRange := ⟨⟨K, hKA⟩, rfl⟩
   exact hmax _ hKr hlt
 
@@ -622,7 +623,7 @@ private lemma isClosedImmersion_pullbackDiagramAlongLimit_map
       exact (IsPullback.of_hasPullback (f.app i) ti).flip
     have hp : ((pullbackDiagramAlongLimit f cS T t).map g) ≫ r =
         pullback.fst (f.app i) ti ≫ e := by
-      show pullbackDiagramAlongLimitMap f cS T t g ≫ r =
+      change pullbackDiagramAlongLimitMap f cS T t g ≫ r =
         pullback.fst (f.app i) ti ≫ e
       apply pullback.hom_ext
       · have hrfst : r ≫ pullback.fst (f.app j) (S.map g) =
@@ -715,7 +716,7 @@ private lemma exists_forall_topologicalKrullDim_fiber_le_of_isLimit_small
       simpa [p] using heq
     change ¬ topologicalKrullDimAt ((f.app i).fiber ((f.app i) x))
       ((f.app i).asFiber x) ≤ (d : WithBot ℕ∞) at hx
-    show ¬ topologicalKrullDimAt ((f.app j).fiber ((f.app j) (X.map g x)))
+    change ¬ topologicalKrullDimAt ((f.app j).fiber ((f.app j) (X.map g x)))
       ((f.app j).asFiber (X.map g x)) ≤ (d : WithBot ℕ∞)
     exact fun hj => hx (hle.trans (heq'.symm ▸ hj))
   have hbad_ne : ∀ i : I,
@@ -763,7 +764,7 @@ private lemma exists_forall_topologicalKrullDim_fiber_le_of_isLimit_small
   have hnoeth : IsNoetherian (D.obj i) := by
     let q : D.obj i ⟶ T := pullback.snd (f.app i) (t ≫ cS.π.app i)
     have : IsLocallyNoetherian (D.obj i) := by
-      show IsLocallyNoetherian (pullback (f.app i) (t ≫ cS.π.app i))
+      change IsLocallyNoetherian (pullback (f.app i) (t ≫ cS.π.app i))
       infer_instance
     have : QuasiCompact q := by
       dsimp [q]
@@ -783,7 +784,7 @@ private lemma exists_forall_topologicalKrullDim_fiber_le_of_isLimit_small
       (pullback.fst (f.app k) (t ≫ cS.π.app k)) (c.π.app k p) = cX.π.app k z := by
     have hh : c.π.app k ≫ pullback.fst (f.app k) (t ≫ cS.π.app k) =
         (fLimit.fiberι s) ≫ cX.π.app k := by
-      show pullback.lift (pullback.fst fLimit t ≫ cX.π.app k)
+      change pullback.lift (pullback.fst fLimit t ≫ cX.π.app k)
         (pullback.snd fLimit t) _ ≫ pullback.fst (f.app k) (t ≫ cS.π.app k) = _
       exact pullback.lift_fst _ _ _
     have hp := congrArg (fun q : c.pt ⟶ X.obj k => q p) hh
@@ -909,7 +910,7 @@ private noncomputable def stageVar {T : Finset BigIndex.{u}} {a : BigIndex.{u}} 
 private noncomputable def stageVarMap {T T' : Finset BigIndex.{u}} (h : T ≤ T') :
     StageVar T → StageVar T' :=
   fun x => equivShrink _ ⟨((equivShrink (↑T : Type (u+1))).symm x : BigIndex.{u}),
-    h ((equivShrink (↑T : Type (u+1))).symm x).2⟩
+    h ((equivShrink (↑T : Type (u+1))).symm x).property⟩
 
 private lemma stageVarMap_varOf {T T' : Finset BigIndex.{u}} (h : T ≤ T') {a : BigIndex.{u}}
     (ha : a ∈ T) :
@@ -928,7 +929,7 @@ private lemma stageVarMap_injective {T T' : Finset BigIndex.{u}} (h : T ≤ T') 
 
 private lemma stageVarMap_id (T : Finset BigIndex.{u}) : stageVarMap (le_refl T) = id := by
   funext x
-  show equivShrink _ ⟨_, _⟩ = x
+  change equivShrink _ ⟨_, _⟩ = x
   rw [Subtype.coe_eta]
   exact (equivShrink (↑T : Type (u+1))).apply_symm_apply x
 
@@ -1140,7 +1141,7 @@ private lemma isPushout_polynomial {A B : Type u} [CommRing A] [CommRing B] (ρ 
       CommRingCat.ofHom ρ ≫ CommRingCat.ofHom (Polynomial.C (R := B)) := by
     apply CommRingCat.hom_ext
     refine RingHom.ext fun a => ?_
-    show Polynomial.map ρ (Polynomial.C a) = Polynomial.C (ρ a)
+    change Polynomial.map ρ (Polynomial.C a) = Polynomial.C (ρ a)
     rw [Polynomial.map_C]
   refine IsPushout.of_isColimit' ⟨hcomm⟩ (PushoutCocone.IsColimit.mk hcomm
     (fun s => CommRingCat.ofHom (Polynomial.eval₂RingHom s.inr.hom (s.inl.hom Polynomial.X)))
@@ -1151,21 +1152,21 @@ private lemma isPushout_polynomial {A B : Type u} [CommRing A] [CommRing B] (ρ 
     have hc : ∀ a : A, α (Polynomial.C a) = β (ρ a) := fun a =>
       congrArg (fun q : CommRingCat.of A ⟶ s.pt => q.hom a) s.condition
     apply CommRingCat.hom_ext
-    show (Polynomial.eval₂RingHom β (α Polynomial.X)).comp (Polynomial.mapRingHom ρ) = α
+    change (Polynomial.eval₂RingHom β (α Polynomial.X)).comp (Polynomial.mapRingHom ρ) = α
     refine Polynomial.ringHom_ext (fun a => ?_) ?_
-    · show Polynomial.eval₂ β (α Polynomial.X) (Polynomial.map ρ (Polynomial.C a)) =
+    · change Polynomial.eval₂ β (α Polynomial.X) (Polynomial.map ρ (Polynomial.C a)) =
         α (Polynomial.C a)
       rw [Polynomial.map_C, Polynomial.eval₂_C, hc a]
-    · show Polynomial.eval₂ β (α Polynomial.X) (Polynomial.map ρ Polynomial.X) =
+    · change Polynomial.eval₂ β (α Polynomial.X) (Polynomial.map ρ Polynomial.X) =
         α Polynomial.X
       rw [Polynomial.map_X, Polynomial.eval₂_X]
   · intro s
     set β : B →+* s.pt := s.inr.hom with hβ
     set α : Polynomial A →+* s.pt := s.inl.hom with hα
     apply CommRingCat.hom_ext
-    show (Polynomial.eval₂RingHom β (α Polynomial.X)).comp (Polynomial.C (R := B)) = β
+    change (Polynomial.eval₂RingHom β (α Polynomial.X)).comp (Polynomial.C (R := B)) = β
     refine RingHom.ext fun a => ?_
-    show Polynomial.eval₂ β (α Polynomial.X) (Polynomial.C a) = β a
+    change Polynomial.eval₂ β (α Polynomial.X) (Polynomial.C a) = β a
     rw [Polynomial.eval₂_C]
   · intro s m hl hr
     set β : B →+* s.pt := s.inr.hom with hβ
@@ -1176,11 +1177,11 @@ private lemma isPushout_polynomial {A B : Type u} [CommRing A] [CommRing B] (ρ 
     have hll : μ (Polynomial.map ρ Polynomial.X) = α Polynomial.X :=
       congrArg (fun q : CommRingCat.of (Polynomial A) ⟶ s.pt => q.hom Polynomial.X) hl
     apply CommRingCat.hom_ext
-    show μ = Polynomial.eval₂RingHom β (α Polynomial.X)
+    change μ = Polynomial.eval₂RingHom β (α Polynomial.X)
     refine Polynomial.ringHom_ext (fun b => ?_) ?_
-    · show μ (Polynomial.C b) = Polynomial.eval₂ β (α Polynomial.X) (Polynomial.C b)
+    · change μ (Polynomial.C b) = Polynomial.eval₂ β (α Polynomial.X) (Polynomial.C b)
       rw [Polynomial.eval₂_C, hrr b]
-    · show μ Polynomial.X = Polynomial.eval₂ β (α Polynomial.X) Polynomial.X
+    · change μ Polynomial.X = Polynomial.eval₂ β (α Polynomial.X) Polynomial.X
       rw [Polynomial.eval₂_X, ← hll, Polynomial.map_X]
 
 /-- Adjoining a variable commutes with the transitions of the system. -/
@@ -1259,7 +1260,7 @@ private lemma topologicalKrullDim_fiber_fMor (i : (Finset BigIndex.{u})ᵒᵖ) (
   have h1 : topologicalKrullDim ↥(Spec (CommRingCat.of (Polynomial (StageField i.unop)))) =
       ringKrullDim (Polynomial (StageField i.unop)) :=
     PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim _
-  show topologicalKrullDim ↥(Spec (CommRingCat.of (Polynomial (StageField i.unop)))) = 1
+  change topologicalKrullDim ↥(Spec (CommRingCat.of (Polynomial (StageField i.unop)))) = 1
   rw [h1, Polynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field]
   rfl
 

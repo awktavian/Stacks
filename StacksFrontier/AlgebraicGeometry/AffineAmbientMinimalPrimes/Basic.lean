@@ -91,16 +91,16 @@ public noncomputable def
     (X.evaluation U (pt i) (hpt i)).hom.toAlgebra
   letI : Algebra Γ(X, U) (minimalPrimeResidueFieldProduct Γ(X, U)) :=
     (minimalPrimeResidueFieldProductHom Γ(X, U)).toAlgebra
-  letI (i : I) : ((e i : minimalPrimes Γ(X, U)) : Ideal Γ(X, U)).IsPrime := (e i).2.1.1
+  letI (i : I) : ((e i : minimalPrimes Γ(X, U)) : Ideal Γ(X, U)).IsPrime := (e i).property.1.1
   refine AlgEquiv.ofRingEquiv
     (f := (RingEquiv.piCongrRight fun i =>
         (hU.residueFieldAlgEquivIdealResidueField (hpt i) _ (he i)).toRingEquiv).trans
       (RingEquiv.piCongrLeft (fun p : minimalPrimes Γ(X, U) =>
-        @Ideal.ResidueField _ _ p.1 p.2.1.1) e)) (fun a => ?_)
+        @Ideal.ResidueField _ _ p.val p.property.1.1) e)) (fun a => ?_)
   funext p
   obtain ⟨i, rfl⟩ := e.surjective p
   exact (Equiv.piCongrLeft_apply_apply
-      (fun q : minimalPrimes Γ(X, U) => @Ideal.ResidueField _ _ q.1 q.2.1.1) e _ i).trans
+      (fun q : minimalPrimes Γ(X, U) => @Ideal.ResidueField _ _ q.val q.property.1.1) e _ i).trans
     ((hU.residueFieldAlgEquivIdealResidueField (hpt i) _ (he i)).commutes a)
 
 /-- The product of the residue fields at the generic points of `X` lying in an affine open `U` is
@@ -108,14 +108,14 @@ the product of the residue fields of the minimal primes of `Γ(X, U)`. -/
 public noncomputable def
     IsAffineOpen.genericPointResidueFieldsAlgEquivMinimalPrimeResidueFieldProduct
     {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U) :
-    letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-      (X.evaluation U η.1.1 η.2).hom.toAlgebra
+    letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+      (X.evaluation U η.val.val η.property).hom.toAlgebra
     letI : Algebra Γ(X, U) (minimalPrimeResidueFieldProduct Γ(X, U)) :=
       (minimalPrimeResidueFieldProductHom Γ(X, U)).toAlgebra
-    (∀ η : {η : genericPoints X // η.1 ∈ U}, X.residueField η.1.1) ≃ₐ[Γ(X, U)]
+    (∀ η : {η : genericPoints X // η.val ∈ U}, X.residueField η.val.val) ≃ₐ[Γ(X, U)]
       minimalPrimeResidueFieldProduct Γ(X, U) :=
   hU.piResidueFieldAlgEquivMinimalPrimeResidueFieldProduct
-    (fun η : {η : genericPoints X // η.1 ∈ U} => η.1.1) (fun η => η.2)
+    (fun η : {η : genericPoints X // η.val ∈ U} => η.val.val) (fun η => η.property)
     (genericPointsInOpenEquivMinimalPrimes hU)
     (fun η => genericPointsInOpenEquivMinimalPrimes_asIdeal hU η)
 
@@ -130,8 +130,8 @@ public noncomputable def normalizationSectionsRingEquivIntegralClosureMinimalPri
       (minimalPrimeResidueFieldProductHom Γ(X, U)).toAlgebra
     Γ(Scheme.normalizationScheme X hX, Scheme.normalization X hX ⁻¹ᵁ U) ≃+*
       integralClosure Γ(X, U) (minimalPrimeResidueFieldProduct Γ(X, U)) :=
-  letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-    (X.evaluation U η.1.1 η.2).hom.toAlgebra
+  letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+    (X.evaluation U η.val.val η.property).hom.toAlgebra
   letI : Algebra Γ(X, U) (minimalPrimeResidueFieldProduct Γ(X, U)) :=
     (minimalPrimeResidueFieldProductHom Γ(X, U)).toAlgebra
   let e := hU.genericPointResidueFieldsAlgEquivMinimalPrimeResidueFieldProduct

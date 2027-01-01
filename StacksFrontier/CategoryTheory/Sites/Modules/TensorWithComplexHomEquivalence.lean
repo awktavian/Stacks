@@ -44,6 +44,9 @@ product with the differential graded `(A, B)`-bimodule `Hom^•(L, K)` of
 * [Stacks Project, Tag 09ST](https://stacks.math.columbia.edu/tag/09ST)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

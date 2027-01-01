@@ -113,10 +113,10 @@ to `Spec Γ(X, U)` used by `Stacks.AlgebraicGeometry.CoherentTFAE.specModule` go
 (`AlgebraicGeometry.IsAffineOpen.isoSpec_inv_ι`), so composing the comparison of the two
 restrictions with `AlgebraicGeometry.moduleSpecSectionsIso` identifies the two modules. -/
 noncomputable def specModuleIsoSections {X : Scheme.{u}} (F : X.Modules) (U : X.affineOpens) :
-    specModule F U.2 ≅ ModuleCat.of Γ(X, U.1) Γ(F, U.1) :=
-  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+    specModule F U.property ≅ ModuleCat.of Γ(X, U.val) Γ(F, U.val) :=
+  have : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
   moduleSpecΓFunctor.mapIso
-      ((Scheme.Modules.restrictFunctorComp U.2.isoSpec.inv U.1.ι).app F).symm ≪≫
+      ((Scheme.Modules.restrictFunctorComp U.property.isoSpec.inv U.val.ι).app F).symm ≪≫
     AlgebraicGeometry.moduleSpecSectionsIso F U
 
 /-- A quasi-coherent module with finitely generated sections over an affine open satisfies
@@ -125,11 +125,11 @@ condition (4) of [Stacks, Tag 01XZ] there. This is the converse of
 finiteness of `specModule F hU` along `specModuleIsoSections`, which is exactly the input of
 `Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_finite_specModule`. -/
 theorem isFiniteTildeOn_of_moduleFinite_sections {X : Scheme.{u}} (F : X.Modules)
-    [F.IsQuasicoherent] (U : X.affineOpens) (h : Module.Finite Γ(X, U.1) Γ(F, U.1)) :
-    IsFiniteTildeOn F U.1 U.2 :=
-  have : Module.Finite Γ(X, U.1) (specModule F U.2) :=
+    [F.IsQuasicoherent] (U : X.affineOpens) (h : Module.Finite Γ(X, U.val) Γ(F, U.val)) :
+    IsFiniteTildeOn F U.val U.property :=
+  have : Module.Finite Γ(X, U.val) (specModule F U.property) :=
     Module.Finite.equiv (specModuleIsoSections F U).toLinearEquiv.symm
-  isFiniteTildeOn_of_finite_specModule F U.1 U.2 this
+  isFiniteTildeOn_of_finite_specModule F U.val U.property this
 
 /-! ### The direct image along a finite morphism -/
 
@@ -142,17 +142,17 @@ module `Γ(f_* F, V) = Γ(F, f ⁻¹ᵁ V)` is finite over `B` by
 `AlgebraicGeometry.IsFinite.finite_app`, and finiteness composes ([Stacks, Tag 00GJ]). -/
 theorem moduleFinite_sections_pushforward_of_isFinite {X S : Scheme.{u}} (f : X ⟶ S)
     [IsFinite f] (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (V : S.affineOpens) :
-    Module.Finite Γ(S, V.1) Γ((Scheme.Modules.pushforward f).obj F, V.1) := by
-  let _ : Algebra Γ(S, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
-  have hAB : Module.Finite Γ(S, V.1) Γ(X, f ⁻¹ᵁ V.1) := IsFinite.finite_app f V.1 V.2
-  let _ : Module Γ(X, f ⁻¹ᵁ V.1) Γ((Scheme.Modules.pushforward f).obj F, V.1) :=
-    inferInstanceAs (Module Γ(X, f ⁻¹ᵁ V.1) Γ(F, f ⁻¹ᵁ V.1))
-  have : Module.Finite Γ(X, f ⁻¹ᵁ V.1) Γ((Scheme.Modules.pushforward f).obj F, V.1) :=
-    AlgebraicGeometry.moduleFinite_sections_on_affine F _ (V.2.preimage f)
-  have : IsScalarTower Γ(S, V.1) Γ(X, f ⁻¹ᵁ V.1)
-      Γ((Scheme.Modules.pushforward f).obj F, V.1) :=
+    Module.Finite Γ(S, V.val) Γ((Scheme.Modules.pushforward f).obj F, V.val) := by
+  let _ : Algebra Γ(S, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
+  have hAB : Module.Finite Γ(S, V.val) Γ(X, f ⁻¹ᵁ V.val) := IsFinite.finite_app f V.val V.property
+  let _ : Module Γ(X, f ⁻¹ᵁ V.val) Γ((Scheme.Modules.pushforward f).obj F, V.val) :=
+    inferInstanceAs (Module Γ(X, f ⁻¹ᵁ V.val) Γ(F, f ⁻¹ᵁ V.val))
+  have : Module.Finite Γ(X, f ⁻¹ᵁ V.val) Γ((Scheme.Modules.pushforward f).obj F, V.val) :=
+    AlgebraicGeometry.moduleFinite_sections_on_affine F _ (V.property.preimage f)
+  have : IsScalarTower Γ(S, V.val) Γ(X, f ⁻¹ᵁ V.val)
+      Γ((Scheme.Modules.pushforward f).obj F, V.val) :=
     ⟨fun x y z => by rw [Algebra.smul_def, RingHom.algebraMap_toAlgebra, mul_smul]; rfl⟩
-  exact Module.Finite.trans Γ(X, f ⁻¹ᵁ V.1) _
+  exact Module.Finite.trans Γ(X, f ⁻¹ᵁ V.val) _
 
 /-- The direct image of a coherent module along a finite morphism to a locally Noetherian scheme is
 coherent.

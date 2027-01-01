@@ -70,8 +70,8 @@ public lemma smoothLocus_iff_isGeometricallyReducedAt_genericPoint
       exact (e.commutes a).symm)
   have hsm : (algebraMap k A).FormallySmooth ↔ Algebra.IsGeometricallyReduced k A := by
     rw [RingHom.formallySmooth_algebraMap,
-      Algebra.FormallySmooth.iff_isSeparableExtension]
-    exact (Algebra.isSeparableExtension_tfae k A (ringExpChar k)).out 1 4
+      Algebra.FormallySmooth.iff_isTranscendentalSeparable]
+    exact (Algebra.isTranscendentalSeparable_tfae k A (ringExpChar k)).out 1 4
   calc
     x ∈ f.smoothLocus ↔ (f.stalkMap x).hom.FormallySmooth :=
       Scheme.Hom.mem_smoothLocus
@@ -109,7 +109,7 @@ public theorem geometricallyReduced_iff_exists_dense_open_smooth
     have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
     exact geometricallyReduced_of_isGeometricallyReducedAt_genericPoints f fun x hx ↦
       (smoothLocus_iff_isGeometricallyReducedAt_genericPoint f x hx).1
-        (scheme_genericPoints_mem_dense_open X f.smoothLocus.2 (hUdense.mono hUsub) hx)
+        (scheme_genericPoints_mem_dense_open X f.smoothLocus.is_open' (hUdense.mono hUsub) hx)
 
 end AlgebraicGeometry
 

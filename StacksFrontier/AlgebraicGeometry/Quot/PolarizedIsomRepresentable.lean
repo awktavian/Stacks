@@ -247,15 +247,15 @@ def specAlgebraHomEquiv {W : BigFppfOver B S hS} {Y : B.Schemes} (hY : Y = W.lef
       {φ : R →+* Γ(B.inclusion.obj Y, ⊤) // φ.comp ι =
         (eqToHom (congrArg B.inclusion.obj hY) ≫ B.inclusion.map t.left ≫
           eqToHom (congrArg B.inclusion.obj hZ).symm).appTop.hom} where
-  toFun f := ⟨specAlgebraRingHom B hS hZ ι hR hY f.1,
+  toFun f := ⟨specAlgebraRingHom B hS hZ ι hR hY f.val,
     (comp_specAlgebraToScheme_eq_iff B hS hZ ι hY t _).1 (by
-      rw [specAlgebraObjHomScheme_comp, f.2])⟩
+      rw [specAlgebraObjHomScheme_comp, f.property])⟩
   invFun φ := by
     have h := (comp_specAlgebraToScheme_eq_iff B hS hZ ι hY t
       (eqToHom (congrArg B.inclusion.obj hY).symm ≫
-        (specHomEquivGlobalSections R _).symm φ.1)).2 (by simpa using φ.2)
+        (specHomEquivGlobalSections R _).symm φ.val)).2 (by simpa using φ.property)
     refine ⟨specAlgebraObjHomMk B hS hZ ι hR
-      (eqToHom (congrArg B.inclusion.obj hY).symm ≫ (specHomEquivGlobalSections R _).symm φ.1)
+      (eqToHom (congrArg B.inclusion.obj hY).symm ≫ (specHomEquivGlobalSections R _).symm φ.val)
       ?_, ?_⟩
     · rw [Category.assoc, reassoc_of% h, ← Functor.map_comp, Over.w t]
     · ext1
@@ -274,7 +274,7 @@ def specAlgebraHomEquiv {W : BigFppfOver B S hS} {Y : B.Schemes} (hY : Y = W.lef
 theorem specAlgebraHomEquiv_apply_coe {W : BigFppfOver B S hS} {Y : B.Schemes}
     (hY : Y = W.left) (t : W ⟶ W₀)
     (f : {f : W ⟶ specAlgebraObj B hS hZ ι hR // f ≫ specAlgebraHom B hS hZ ι hR = t}) :
-    (specAlgebraHomEquiv B hS hZ ι hR hY t f).1 = specAlgebraRingHom B hS hZ ι hR hY f.1 :=
+    (specAlgebraHomEquiv B hS hZ ι hR hY t f).val = specAlgebraRingHom B hS hZ ι hR hY f.val :=
   rfl
 
 /-- **Naturality of `AlgebraicGeometry.BigFppfOver.specAlgebraRingHom`.** The ring map of
@@ -306,13 +306,13 @@ variable (B : BigFppfSite.{u}) {S : Scheme.{u}} (hS : B.Contains S) (hT : IsTerm
 underlying scheme of `W`. -/
 theorem polarizedRestriction_base (x : (polarizedSliceProjection B hS hT).Fiber U)
     (W : BigFppfOver B U.left.obj U.left.property) :
-    (polarizedRestriction B hS hT U x W).1.base = W.left :=
+    (polarizedRestriction B hS hT U x W).val.base = W.left :=
   polarizedSliceProjection_fiber_base B hS hT _
 
 /-- The chosen pullbacks of `x` and of `y` to `W` have the same base. -/
 theorem polarizedRestriction_base_eq_base (x y : (polarizedSliceProjection B hS hT).Fiber U)
     (W : BigFppfOver B U.left.obj U.left.property) :
-    (polarizedRestriction B hS hT U x W).1.base = (polarizedRestriction B hS hT U y W).1.base :=
+    (polarizedRestriction B hS hT U x W).val.base = (polarizedRestriction B hS hT U y W).val.base :=
   (polarizedRestriction_base B hS hT U x W).trans (polarizedRestriction_base B hS hT U y W).symm
 
 /-- The base of the chosen pullback of `x` to `W` is affine when the underlying scheme of `W`
@@ -320,7 +320,7 @@ is. -/
 theorem isAffine_polarizedRestriction_base (x : (polarizedSliceProjection B hS hT).Fiber U)
     (W : BigFppfOver B U.left.obj U.left.property)
     (hW : IsAffine ((BigFppfOver.toScheme B U.left.obj U.left.property).obj W)) :
-    IsAffine (B.inclusion.obj (polarizedRestriction B hS hT U x W).1.base) := by
+    IsAffine (B.inclusion.obj (polarizedRestriction B hS hT U x W).val.base) := by
   rwa [polarizedRestriction_base]
 
 /-- The base map of `AlgebraicGeometry.polarizedRestrictionMap` along `f` is the underlying
@@ -367,8 +367,8 @@ families between the chosen pullbacks over the identity of the base:
 def polarizedIsomSectionEquiv (x y : (polarizedStackUnconditional B hS hT).val.p.Fiber U)
     (W : BigFppfOver B U.left.obj U.left.property) :
     (polarizedIsomPresheaf B hS hT U x y).obj (op W) ≃
-      PolarizedFamily.IsoOverBase (polarizedRestriction B hS hT U x W).1
-        (polarizedRestriction B hS hT U y W).1
+      PolarizedFamily.IsoOverBase (polarizedRestriction B hS hT U x W).val
+        (polarizedRestriction B hS hT U y W).val
         (polarizedRestriction_base_eq_base B hS hT U x y W) :=
   (polarizedIsomPresheafObjEquiv B hS hT U x y W).trans (polarizedFiberHomEquiv B hS hT _ _)
 
@@ -379,9 +379,9 @@ theorem polarizedIsomSectionEquiv_map (x y : (polarizedStackUnconditional B hS h
     {W₁ W₂ : BigFppfOver B U.left.obj U.left.property} (f : W₁ ⟶ W₂)
     (s : (polarizedIsomPresheaf B hS hT U x y).obj (op W₂)) :
     (polarizedIsomSectionEquiv B hS hT U x y W₁
-        ((polarizedIsomPresheaf B hS hT U x y).map f.op s)).1 ≫
+        ((polarizedIsomPresheaf B hS hT U x y).map f.op s)).val ≫
         polarizedRestrictionMap B hS hT U y f =
-      polarizedRestrictionMap B hS hT U x f ≫ (polarizedIsomSectionEquiv B hS hT U x y W₂ s).1 :=
+      polarizedRestrictionMap B hS hT U x f ≫ (polarizedIsomSectionEquiv B hS hT U x y W₂ s).val :=
   (polarizedIsomPresheaf_map_eq_iff B hS hT U x y f s _).1 rfl
 
 /-- **The corepresenting ring represents the isomorphisms over an affine object.** Let `W₀` be
@@ -399,12 +399,12 @@ restriction along `f : T ⟶ Spec H` corresponds to the ring map of `f` by the n
 theorem exists_bijective_polarizedIsomPresheaf_specAlgebraObj
     (x y : (polarizedStackUnconditional B hS hT).val.p.Fiber U)
     (W₀ : BigFppfOver B U.left.obj U.left.property)
-    [IsAffine (B.inclusion.obj (polarizedRestriction B hS hT U x W₀).1.base)]
+    [IsAffine (B.inclusion.obj (polarizedRestriction B hS hT U x W₀).val.base)]
     (H : Type u) [CommRing H]
-    (ι : Γ(B.inclusion.obj (polarizedRestriction B hS hT U x W₀).1.base, ⊤) →+* H)
+    (ι : Γ(B.inclusion.obj (polarizedRestriction B hS hT U x W₀).val.base, ⊤) →+* H)
     (hH : B.Contains (Spec (CommRingCat.of H)))
-    (hrep : PolarizedFamily.IsIsoOverBaseCorepresented (polarizedRestriction B hS hT U x W₀).1
-      (polarizedRestriction B hS hT U y W₀).1 (polarizedRestriction_base_eq_base B hS hT U x y W₀)
+    (hrep : PolarizedFamily.IsIsoOverBaseCorepresented (polarizedRestriction B hS hT U x W₀).val
+      (polarizedRestriction B hS hT U y W₀).val (polarizedRestriction_base_eq_base B hS hT U x y W₀)
       H ι) :
     ∃ p : yoneda.obj (BigFppfOver.specAlgebraObj B U.left.property
           (polarizedRestriction_base B hS hT U x W₀) ι hH) ⟶
@@ -420,18 +420,18 @@ theorem exists_bijective_polarizedIsomPresheaf_specAlgebraObj
   set π := BigFppfOver.specAlgebraHom B U.left.property
     (polarizedRestriction_base B hS hT U x W₀) ι hH
   have econg : ∀ (W : BigFppfOver B U.left.obj U.left.property)
-      (hW : IsAffine (B.inclusion.obj (polarizedRestriction B hS hT U x W).1.base))
-      (c₁ c₂ : (polarizedRestriction B hS hT U x W).1 ⟶ (polarizedRestriction B hS hT U x W₀).1)
-      (d₁ d₂ : (polarizedRestriction B hS hT U y W).1 ⟶ (polarizedRestriction B hS hT U y W₀).1)
+      (hW : IsAffine (B.inclusion.obj (polarizedRestriction B hS hT U x W).val.base))
+      (c₁ c₂ : (polarizedRestriction B hS hT U x W).val ⟶ (polarizedRestriction B hS hT U x W₀).val)
+      (d₁ d₂ : (polarizedRestriction B hS hT U y W).val ⟶ (polarizedRestriction B hS hT U y W₀).val)
       (h₁ : c₁.baseMap ≫ eqToHom (polarizedRestriction_base_eq_base B hS hT U x y W₀) =
         eqToHom (polarizedRestriction_base_eq_base B hS hT U x y W) ≫ d₁.baseMap)
       (h₂ : c₂.baseMap ≫ eqToHom (polarizedRestriction_base_eq_base B hS hT U x y W₀) =
         eqToHom (polarizedRestriction_base_eq_base B hS hT U x y W) ≫ d₂.baseMap)
-      (φ₁ φ₂ : PolarizedFamily.IsoOverBase (polarizedRestriction B hS hT U x W).1
-        (polarizedRestriction B hS hT U y W).1
+      (φ₁ φ₂ : PolarizedFamily.IsoOverBase (polarizedRestriction B hS hT U x W).val
+        (polarizedRestriction B hS hT U y W).val
         (polarizedRestriction_base_eq_base B hS hT U x y W)),
       c₁ = c₂ → d₁ = d₂ → φ₁ = φ₂ →
-        (e _ _ _ hW c₁ d₁ h₁ φ₁).1 = (e _ _ _ hW c₂ d₂ h₂ φ₂).1 := by
+        (e _ _ _ hW c₁ d₁ h₁ φ₁).val = (e _ _ _ hW c₂ d₂ h₂ φ₂).val := by
     rintro W hW c₁ c₂ d₁ d₂ h₁ h₂ φ₁ φ₂ rfl rfl rfl
     rfl
   have hc : ∀ (T : BigFppfOver B U.left.obj U.left.property) (t : T ⟶ W₀),
@@ -443,7 +443,7 @@ theorem exists_bijective_polarizedIsomPresheaf_specAlgebraObj
     congrArg (fun k => k.appTop.hom) (inclusion_map_polarizedRestrictionMap_baseMap B hS hT U x t)
   have hXaff : IsAffine (B.inclusion.obj ((polarizedRestriction B hS hT U x
       (BigFppfOver.specAlgebraObj B U.left.property
-        (polarizedRestriction_base B hS hT U x W₀) ι hH)).1).base) :=
+        (polarizedRestriction_base B hS hT U x W₀) ι hH)).val).base) :=
     isAffine_polarizedRestriction_base B hS hT U x _
       (show IsAffine (Spec (CommRingCat.of H)) from inferInstance)
   obtain ⟨u, hu⟩ : ∃ u : ((Over.iteratedSliceBackward U).op ⋙
@@ -453,7 +453,7 @@ theorem exists_bijective_polarizedIsomPresheaf_specAlgebraObj
       (e _ _ _ hXaff (polarizedRestrictionMap B hS hT U x π)
         (polarizedRestrictionMap B hS hT U y π)
         (polarizedRestrictionMap_baseMap_comm B hS hT U x y _)
-        (polarizedIsomSectionEquiv B hS hT U x y _ u)).1 =
+        (polarizedIsomSectionEquiv B hS hT U x y _ u)).val =
         BigFppfOver.specAlgebraRingHom B U.left.property (polarizedRestriction_base B hS hT U x W₀)
           ι hH (polarizedRestriction_base B hS hT U x _) (𝟙 _) := by
     refine ⟨(polarizedIsomSectionEquiv B hS hT U x y _).symm ((e _ _ _ hXaff
@@ -464,17 +464,17 @@ theorem exists_bijective_polarizedIsomPresheaf_specAlgebraObj
           ι hH (polarizedRestriction_base B hS hT U x _) (𝟙 _), ?_⟩), ?_⟩
     · exact (BigFppfOver.specAlgebraHomEquiv B U.left.property
         (polarizedRestriction_base B hS hT U x W₀) ι hH (polarizedRestriction_base B hS hT U x _) _
-        ⟨𝟙 _, Category.id_comp _⟩).2.trans (hc _ _).symm
+        ⟨𝟙 _, Category.id_comp _⟩).property.trans (hc _ _).symm
     · simp
   have key : ∀ (T : BigFppfOver B U.left.obj U.left.property)
-      (hTa : IsAffine (B.inclusion.obj (polarizedRestriction B hS hT U x T).1.base))
+      (hTa : IsAffine (B.inclusion.obj (polarizedRestriction B hS hT U x T).val.base))
       (f : T ⟶ BigFppfOver.specAlgebraObj B U.left.property
         (polarizedRestriction_base B hS hT U x W₀) ι hH),
       (e _ _ _ hTa (polarizedRestrictionMap B hS hT U x (f ≫ π))
         (polarizedRestrictionMap B hS hT U y (f ≫ π))
         (polarizedRestrictionMap_baseMap_comm B hS hT U x y _)
         (polarizedIsomSectionEquiv B hS hT U x y T (((Over.iteratedSliceBackward U).op ⋙
-          (polarizedStackUnconditional B hS hT).val.p.isomPresheaf x y).map f.op u))).1 =
+          (polarizedStackUnconditional B hS hT).val.p.isomPresheaf x y).map f.op u))).val =
         BigFppfOver.specAlgebraRingHom B U.left.property (polarizedRestriction_base B hS hT U x W₀)
           ι hH (polarizedRestriction_base B hS hT U x T) f := by
     intro T hTa f
@@ -509,14 +509,14 @@ theorem exists_bijective_polarizedIsomPresheaf_specAlgebraObj
     obtain ⟨⟨f, hf⟩, hfφ⟩ : ∃ f : {f : T ⟶ BigFppfOver.specAlgebraObj B U.left.property
           (polarizedRestriction_base B hS hT U x W₀) ι hH // f ≫ π = t},
         BigFppfOver.specAlgebraRingHom B U.left.property (polarizedRestriction_base B hS hT U x W₀)
-          ι hH (polarizedRestriction_base B hS hT U x T) f.1 =
+          ι hH (polarizedRestriction_base B hS hT U x T) f.val =
         (e _ _ _ hTa (polarizedRestrictionMap B hS hT U x t) (polarizedRestrictionMap B hS hT U y t)
           (polarizedRestrictionMap_baseMap_comm B hS hT U x y t)
-          (polarizedIsomSectionEquiv B hS hT U x y T s)).1 := by
+          (polarizedIsomSectionEquiv B hS hT U x y T s)).val := by
       have hφ := (e _ _ _ hTa (polarizedRestrictionMap B hS hT U x t)
         (polarizedRestrictionMap B hS hT U y t)
         (polarizedRestrictionMap_baseMap_comm B hS hT U x y t)
-        (polarizedIsomSectionEquiv B hS hT U x y T s)).2
+        (polarizedIsomSectionEquiv B hS hT U x y T s)).property
       exact ⟨(BigFppfOver.specAlgebraHomEquiv B U.left.property
         (polarizedRestriction_base B hS hT U x W₀) ι hH (polarizedRestriction_base B hS hT U x T)
           t).symm ⟨_, hφ.trans (hc _ _)⟩,
@@ -558,8 +558,8 @@ theorem isRepresentable_isomPresheaf_of_corepresented (U : BigFppfOver B S hS)
   refine Space.isRepresentable_of_isAffineOpen_represented B U.left.obj U.left.property _ hsheaf
     fun V => ?_
   have hV : IsAffine (B.inclusion.obj ((polarizedRestriction B hS hT U x
-      (BigFppfOver.opensObj B U.left.obj U.left.property V.1)).1).base) :=
-    isAffine_polarizedRestriction_base B hS hT U x _ (V.2 : IsAffineOpen V.1)
+      (BigFppfOver.opensObj B U.left.obj U.left.property V.val)).val).base) :=
+    isAffine_polarizedRestriction_base B hS hT U x _ (V.property : IsAffineOpen V.val)
   obtain ⟨H, _, ι, hcard, hrep⟩ := hcore _ _
     (polarizedRestriction_base_eq_base B hS hT U x y _) hV
   have hsize : (Spec (CommRingCat.of H)).size ≤ U.left.obj.size := by
@@ -568,7 +568,7 @@ theorem isRepresentable_isomPresheaf_of_corepresented (U : BigFppfOver B S hS)
     refine ((B.inclusion.obj _).mk_sections_le_size ⟨⊤, isAffineOpen_top _⟩).trans ?_
     exact (Scheme.size_congr (eqToIso (congrArg B.inclusion.obj
       (polarizedRestriction_base B hS hT U x _)))).le.trans
-        (Scheme.size_le_of_isOpenImmersion V.1.ι)
+        (Scheme.size_le_of_isOpenImmersion V.val.ι)
   obtain ⟨p, hp⟩ := exists_bijective_polarizedIsomPresheaf_specAlgebraObj B hS hT U x y
     _ H ι (hsize.trans_lt U.left.property) hrep
   exact ⟨_, p, _, hp, hsize⟩

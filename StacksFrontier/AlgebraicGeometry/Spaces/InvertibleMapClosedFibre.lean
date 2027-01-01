@@ -63,6 +63,10 @@ pullback. Points of the fibre product are lifted with Stacks 03H4,
 * [Stacks Project, Tag 03H4](https://stacks.math.columbia.edu/tag/03H4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -77,21 +81,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section EpiIso
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 /-- **An epimorphism between invertible modules is an isomorphism.** On every geometric stalk
 the map is a surjective linear map between free modules of rank one over the étale local ring,
 hence injective (a surjective endomorphism of a finite module is injective); a map of modules
 injective on all geometric stalks is a monomorphism, and a monomorphism which is an epimorphism
 is an isomorphism. -/
 theorem isIso_of_epi_of_isInvertibleModule {Z : AlgebraicSpaces B S hS}
-    {M L : Modules.{u, u} B S hS Z.1 Z.2} (hM : IsInvertibleModule Z M)
+    {M L : Modules.{u, u} B S hS Z.obj Z.property} (hM : IsInvertibleModule Z M)
     (hL : IsInvertibleModule Z L) (φ : M ⟶ L) [Epi φ] : IsIso φ := by
   have hmono : Mono φ := by
     refine (mono_iff_injective_geometricModuleStalkMap B S hS Z φ).mpr fun x => ?_
     obtain ⟨eM⟩ := nonempty_linearEquiv_geometricModuleStalk_of_isInvertibleModule B S hS Z x M hM
     obtain ⟨eL⟩ := nonempty_linearEquiv_geometricModuleStalk_of_isInvertibleModule B S hS Z x L hL
-    let ψ : geometricModuleStalk B S hS Z x M →ₗ[etaleLocalRing B S hS Z.1 x]
+    let ψ : geometricModuleStalk B S hS Z x M →ₗ[etaleLocalRing B S hS Z.obj x]
         geometricModuleStalk B S hS Z x L :=
       { toFun := geometricModuleStalkMap B S hS Z x φ
         map_add' := map_add _
@@ -104,7 +106,7 @@ theorem isIso_of_epi_of_isInvertibleModule {Z : AlgebraicSpaces B S hS}
     intro a b hab
     apply eM.injective
     apply hinj
-    show eL (ψ (eM.symm (eM a))) = eL (ψ (eM.symm (eM b)))
+    change eL (ψ (eM.symm (eM a))) = eL (ψ (eM.symm (eM b)))
     rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
     exact congrArg eL hab
   exact isIso_of_mono_of_epi φ
@@ -119,16 +121,16 @@ epimorphism. -/
 theorem epi_of_epi_modulePullback_of_isPullback {X Y X₀ Y₀ : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : UniversallyClosed B S hS f.hom) (i : Y₀ ⟶ Y) (f₀ : X₀ ⟶ Y₀)
     (j : X₀ ⟶ X) (sq : IsPullback j.hom f₀.hom f.hom i.hom)
-    (hi : ∀ W : Set (points B S hS Y.1), IsClosed W → W.Nonempty →
-      ∃ y₀, pointsMap B S hS Y₀.1 i.hom y₀ ∈ W)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (hM : M.IsQuasicoherentOnSite)
+    (hi : ∀ W : Set (points B S hS Y.obj), IsClosed W → W.Nonempty →
+      ∃ y₀, pointsMap B S hS Y₀.obj i.hom y₀ ∈ W)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (hNft : SheafOfModules.IsFiniteTypeOnSite N) (u : M ⟶ N)
     (hu : Epi ((modulePullback B S hS j).map u)) : Epi u := by
-  set Q : Modules.{u, u} B S hS X.1 X.2 := cokernel u
+  set Q : Modules.{u, u} B S hS X.obj X.property := cokernel u
   have hQqc : Q.IsQuasicoherentOnSite :=
-    @isQuasicoherentOnSite_cokernel_unconditional B S hS X.1 X.2 M N hM hN u
-  have hQft := isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.1 X.2 u hNft
-  have hZ := isClosed_supportOfSheaf_of_epi B S hS X.1 X.2 (cokernel.π u) hNft
+    @isQuasicoherentOnSite_cokernel_unconditional B S hS X.obj X.property M N hM hN u
+  have hQft := isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.obj X.property u hNft
+  have hZ := isClosed_supportOfSheaf_of_epi B S hS X.obj X.property (cokernel.π u) hNft
   have hadj := modulePullbackAdjunction B S hS j
   have := hadj.isLeftAdjoint
   have : PreservesColimitsOfSize.{0, 0} (modulePullback B S hS j) :=
@@ -136,15 +138,15 @@ theorem epi_of_epi_modulePullback_of_isPullback {X Y X₀ Y₀ : AlgebraicSpaces
   have hQ0 : IsZero ((modulePullback B S hS j).obj Q) :=
     ((Preadditive.epi_iff_isZero_cokernel _).mp hu).of_iso
       (PreservesCokernel.iso (modulePullback B S hS j) u)
-  have hpre : pointsMap B S hS X₀.1 j.hom ⁻¹'
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj Q) = ∅ := by
+  have hpre : pointsMap B S hS X₀.obj j.hom ⁻¹'
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj Q) = ∅ := by
     rwa [← supportOfSheaf_modulePullback_eq B S hS j Q hQqc hQft,
       supportOfSheaf_eq_empty_iff_isZero]
-  have hW := isClosed_of_universallyClosed B S hS Y.2 f.hom hf _ hZ
-  have hWempty : pointsMap B S hS X.1 f.hom ''
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj Q) = ∅ := by
+  have hW := isClosed_of_universallyClosed B S hS Y.property f.hom hf _ hZ
+  have hWempty : pointsMap B S hS X.obj f.hom ''
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj Q) = ∅ := by
     by_contra hne
-    obtain ⟨y₀, x, hxZ, hx⟩ := hi _ hW (Set.nonempty_iff_ne_empty.2 hne)
+    obtain ⟨y₀, x, hxZ, hx⟩ := hi _ hW (Set.ne_empty_iff_nonempty.1 hne)
     obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B S hS sq x y₀ hx
     exact (Set.eq_empty_iff_forall_notMem.1 hpre w) (by rwa [Set.mem_preimage, hw])
   rw [Preadditive.epi_iff_isZero_cokernel]
@@ -157,9 +159,9 @@ invertible `𝒪_X`-modules whose pullback to `X₀` is an isomorphism is an iso
 theorem isIso_of_isIso_modulePullback_of_isPullback {X Y X₀ Y₀ : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : UniversallyClosed B S hS f.hom) (i : Y₀ ⟶ Y) (f₀ : X₀ ⟶ Y₀)
     (j : X₀ ⟶ X) (sq : IsPullback j.hom f₀.hom f.hom i.hom)
-    (hi : ∀ W : Set (points B S hS Y.1), IsClosed W → W.Nonempty →
-      ∃ y₀, pointsMap B S hS Y₀.1 i.hom y₀ ∈ W)
-    {M L : Modules.{u, u} B S hS X.1 X.2} (hM : IsInvertibleModule X M)
+    (hi : ∀ W : Set (points B S hS Y.obj), IsClosed W → W.Nonempty →
+      ∃ y₀, pointsMap B S hS Y₀.obj i.hom y₀ ∈ W)
+    {M L : Modules.{u, u} B S hS X.obj X.property} (hM : IsInvertibleModule X M)
     (hL : IsInvertibleModule X L) (s : M ⟶ L)
     (hs : IsIso ((modulePullback B S hS j).map s)) : IsIso s := by
   have : L.IsFinitePresentationOnSite := isFinitePresentationOnSite_of_isInvertibleModule L hL
@@ -203,13 +205,13 @@ theorem isIso_of_isIso_modulePullback_closedPoint (R : Type u) [CommRing R] [IsL
     (j : X₀ ⟶ X)
     (sq : IsPullback j.hom f₀.hom f.hom ((schemeSpaceFunctor B S hS).map
       (specSiteObjectMap (IsLocalRing.residue R) ring_mem field_mem base)).hom)
-    {M L : Modules.{u, u} B S hS X.1 X.2} (hM : IsInvertibleModule X M)
+    {M L : Modules.{u, u} B S hS X.obj X.property} (hM : IsInvertibleModule X M)
     (hL : IsInvertibleModule X L) (s : M ⟶ L)
     (hs : IsIso ((modulePullback B S hS j).map s)) : IsIso s := by
   refine isIso_of_isIso_modulePullback_of_isPullback f hf _ f₀ j sq ?_ hM hL s hs
   refine exists_pointsMap_yoneda_mem_of_isClosed _ fun W hW ⟨w, hw⟩ => ?_
   refine ⟨IsLocalRing.closedPoint (IsLocalRing.ResidueField R), ?_⟩
-  show Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)) _ ∈ W
+  change Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)) _ ∈ W
   have : IsLocalHom (CommRingCat.ofHom (IsLocalRing.residue R)).hom :=
     inferInstanceAs (IsLocalHom (IsLocalRing.residue R))
   rw [Spec_closedPoint]

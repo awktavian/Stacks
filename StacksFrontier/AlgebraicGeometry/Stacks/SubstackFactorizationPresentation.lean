@@ -189,8 +189,8 @@ theorem prop_of_locally_isoOverId
     {V : BigFppfOver B S hS} (x : 𝒳.val.val.p.Fiber V)
     {R : Sieve V} (hR : R ∈ BigFppfOver.topology B S hS V)
     (hloc : ∀ ⦃V' : BigFppfOver B S hS⦄ (k : V' ⟶ V), R.arrows k →
-      Functor.IsoOverId 𝒳.val.val.p P (Functor.pullbackFiber 𝒳.val.val.p x k).1) :
-    P x.1 := by
+      Functor.IsoOverId 𝒳.val.val.p P (Functor.pullbackFiber 𝒳.val.val.p x k).val) :
+    P x.val := by
   have hstX : 𝒳.val.val.p.IsStack (BigFppfOver.topology B S hS) :=
     isStack_of_isAlgebraicStack B S hS 𝒳.property
   have hstP : (fullSubcategoryBased 𝒳 P).p.IsStack (BigFppfOver.topology B S hS) :=
@@ -201,18 +201,18 @@ theorem prop_of_locally_isoOverId
   obtain ⟨x₁, ⟨e⟩⟩ := Functor.exists_iso_of_locally_essImage hF hstP.hasEffectiveDescent
     (hstX.isMorSheaf V) x hR (fun {V'} k hk => by
       obtain ⟨y', hy', ey, hey⟩ := hloc k hk
-      have hpb : 𝒳.val.val.p.obj (Functor.pullbackFiber 𝒳.val.val.p x k).1 = V' :=
-        (Functor.pullbackFiber 𝒳.val.val.p x k).2
+      have hpb : 𝒳.val.val.p.obj (Functor.pullbackFiber 𝒳.val.val.p x k).val = V' :=
+        (Functor.pullbackFiber 𝒳.val.val.p x k).property
       have hy'o : (Functor.restrict 𝒳.val.val.p P).obj ⟨y', hy'⟩ = V' :=
         (IsHomLift.codomain_eq 𝒳.val.val.p
-          (𝟙 (𝒳.val.val.p.obj (Functor.pullbackFiber 𝒳.val.val.p x k).1)) ey.hom).trans hpb
+          (𝟙 (𝒳.val.val.p.obj (Functor.pullbackFiber 𝒳.val.val.p x k).val)) ey.hom).trans hpb
       refine ⟨⟨⟨y', hy'⟩, hy'o⟩, ⟨Functor.Fiber.isoMk ey.symm ?_⟩⟩
       have hinv : 𝒳.val.val.p.IsHomLift
-          (𝟙 (𝒳.val.val.p.obj (Functor.pullbackFiber 𝒳.val.val.p x k).1)) ey.symm.hom := by
+          (𝟙 (𝒳.val.val.p.obj (Functor.pullbackFiber 𝒳.val.val.p x k).val)) ey.symm.hom := by
         simpa using IsHomLift.inv 𝒳.val.val.p
-          (𝟙 (𝒳.val.val.p.obj (Functor.pullbackFiber 𝒳.val.val.p x k).1)) ey.hom
+          (𝟙 (𝒳.val.val.p.obj (Functor.pullbackFiber 𝒳.val.val.p x k).val)) ey.hom
       rwa [hpb] at hinv)
-  exact P.prop_of_iso ((Functor.Fiber.fiberInclusion (p := 𝒳.val.val.p)).mapIso e) x₁.1.property
+  exact P.prop_of_iso ((Functor.Fiber.fiberInclusion (p := 𝒳.val.val.p)).mapIso e) x₁.val.property
 
 /-- The composite of two 1-morphisms over the base acts on objects as the composite of the two
 functors. -/
@@ -245,7 +245,7 @@ theorem exists_local_hom_from_presentation
     ∃ R ∈ BigFppfOver.topology B S hS V,
       ∀ ⦃V' : BigFppfOver B S hS⦄ ⦃k : V' ⟶ V⦄, R.arrows k →
         ∃ (uu : (fibredCategory B S hS G.objects.obj).val.obj)
-          (ζ : E.obj ((quotientStackProjection G).obj uu) ⟶ x.1),
+          (ζ : E.obj ((quotientStackProjection G).obj uu) ⟶ x.val),
           𝒳.val.val.p.IsHomLift k ζ := by
   obtain ⟨Fi, hFi, η, ε, hη, hε⟩ := Functor.IsFiberedInGroupoids.isEquivalence_over
     (quotientStack G).p 𝒳.val.val.p (isFiberedInGroupoids_quotientStack G) 𝒳.val.property
@@ -297,7 +297,7 @@ theorem forall_prop_of_forall_twoFibreProduct
   intro V' k hk
   obtain ⟨uu, ζ, hζ⟩ := hlocpres hk
   set Yf : 𝒴.val.val.p.Fiber (𝒴.val.val.p.obj Y) := ⟨Y, rfl⟩
-  set cY := Functor.IsPreFibered.pullbackMap Yf.2 k
+  set cY := Functor.IsPreFibered.pullbackMap Yf.property k
   set ζY := fb.map cY
   have hcart {a b : 𝒳.val.val.obj} (φ : a ⟶ b) [𝒳.val.val.p.IsHomLift k φ] :
       𝒳.val.val.p.IsCartesian k φ := by
@@ -309,16 +309,16 @@ theorem forall_prop_of_forall_twoFibreProduct
     IsHomLift.domain_eq 𝒳.val.val.p k ζ
   have hvert : 𝒳.val.val.p.IsHomLift (𝟙 V')
       (Functor.IsCartesian.domainUniqueUpToIso 𝒳.val.val.p k ζY ζ).hom := inferInstance
-  have hd : P (fb.obj (Functor.pullbackFiber 𝒴.val.val.p Yf k).1) :=
+  have hd : P (fb.obj (Functor.pullbackFiber 𝒴.val.val.p Yf k).val) :=
     h { base := V'
         x := uu
-        y := (Functor.pullbackFiber 𝒴.val.val.p Yf k).1
+        y := (Functor.pullbackFiber 𝒴.val.val.p Yf k).val
         hx := (((quotientStackProjection G).comp
           (⟨E, hE⟩ : (quotientStack G) ⥤ᵇ 𝒳.val.val)).w_obj uu).symm.trans hdomζ
-        hy := (Functor.pullbackFiber 𝒴.val.val.p Yf k).2
+        hy := (Functor.pullbackFiber 𝒴.val.val.p Yf k).property
         iso := (Functor.IsCartesian.domainUniqueUpToIso 𝒳.val.val.p k ζY ζ :
           E.obj ((quotientStackProjection G).obj uu) ≅
-            fb.obj (Functor.pullbackFiber 𝒴.val.val.p Yf k).1)
+            fb.obj (Functor.pullbackFiber 𝒴.val.val.p Yf k).val)
         vertical := hvert }
   exact Functor.isoOverId_pullbackFiber 𝒳.val.val.p P ⟨fb.obj Y, fb.w_obj Y⟩ k ζY hcζY hd
 

@@ -78,8 +78,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Applying a morphism of modules to a section is applying its linear map of sections.  Both
 spellings occur in this development and the bridge between them is taken once, here. -/
 theorem val_app_eq_hom {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (ψ : M ⟶ N)
-    (W : (SmallEtale B S hS Z.1)ᵒᵖ) (x : M.val.obj W) :
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (ψ : M ⟶ N)
+    (W : (SmallEtale B S hS Z.obj)ᵒᵖ) (x : M.val.obj W) :
     ψ.val.app W x = (ψ.val.app W).hom x :=
   rfl
 
@@ -94,7 +94,7 @@ comparison is `c` times the module chart section of `a` by
 `AlgebraicGeometry.Space.modulePullbackChartBaseChange_tmul`; the isomorphism is
 `𝒪_Y(d.U)`-linear, so it carries one to the other. -/
 theorem algebraPullbackChartComparison_eq_val_app_comp (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS Y.1 X.1 f.hom)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS Y.obj X.obj f.hom)
     (Ψ : (modulePullback B S hS f).obj (AlgebraSheaf.underlyingModule A) ⟶
       AlgebraSheaf.underlyingModule ((algebraPullback B S hS f).obj A))
     (hΨ : ∀ a : A.right.obj.obj (op d.V),
@@ -104,7 +104,8 @@ theorem algebraPullbackChartComparison_eq_val_app_comp (f : Y ⟶ X)
     letI := chartDiagramAlgebra B S hS f d
     letI := chartSectionsAlgebra A d.V
     letI := chartSectionsAlgebra ((algebraPullback B S hS f).obj A) d.U
-    ∀ z : TensorProduct (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Y.1 Y.2 d.U)
+    ∀ z : TensorProduct (chartRing B S hS X.obj X.property d.V) (chartRing B S hS Y.obj
+        Y.property d.U)
         (A.right.obj.obj (op d.V)),
       algebraPullbackChartComparison B S hS f A d z =
         Ψ.val.app (op d.U)
@@ -113,11 +114,7 @@ theorem algebraPullbackChartComparison_eq_val_app_comp (f : Y ⟶ X)
   let _ := chartSectionsAlgebra A d.V
   let _ := chartSectionsAlgebra ((algebraPullback B S hS f).obj A) d.U
   intro z
-  induction z using TensorProduct.induction_on with
-  | zero =>
-      exact (map_zero _).trans ((map_zero (Ψ.val.app (op d.U)).hom).symm.trans
-        (congrArg _ (map_zero (modulePullbackChartBaseChange B S hS f
-          (AlgebraSheaf.underlyingModule A) d)).symm))
+  induction z using TensorProduct.inductionOn with
   | tmul c a =>
       refine (Eq.trans (congrArg (fun y ↦ c • y) (hΨ a).symm) ?_ :)
       exact ((Ψ.val.app (op d.U)).hom.map_smul c _).symm.trans
@@ -141,10 +138,10 @@ needs only quasi-coherence of the module — and quasi-coherence of an algebra s
 quasi-coherence of its underlying module — and affineness of the two charts; and a component of
 an isomorphism of modules is bijective on sections. -/
 theorem bijective_algebraPullbackChartComparison_of_iso (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hA : A.IsQuasicoherent)
-    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hA : A.IsQuasicoherent)
+    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (Ψ : (modulePullback B S hS f).obj (AlgebraSheaf.underlyingModule A) ≅
       AlgebraSheaf.underlyingModule ((algebraPullback B S hS f).obj A))
     (hΨ : ∀ a : A.right.obj.obj (op d.V),

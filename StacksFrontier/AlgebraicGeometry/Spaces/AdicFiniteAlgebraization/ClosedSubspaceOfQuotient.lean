@@ -37,6 +37,9 @@ proof of Stacks 08BG: once the system `(𝒪_{Z_n})` has been algebraized to a q
 * [Stacks Project, Tag 08BG](https://stacks.math.columbia.edu/tag/08BG)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -47,24 +50,18 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the modules of the pinned universe used here; the abelian structure of
-`AlgebraicGeometry.Space.Modules` is the one of
-`StacksFrontier.AlgebraicGeometry.Spaces.ModulesAbelian`. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (Y : AlgebraicSpaces B S hS)
 
 /-- A morphism vanishing on the kernel submodule of `p` vanishes on its inclusion. -/
-theorem ker_ι_comp_eq_zero_of_ker_eq {M N N' : Modules.{u, u} B S hS Y.1 Y.2} (p : M ⟶ N)
+theorem ker_ι_comp_eq_zero_of_ker_eq {M N N' : Modules.{u, u} B S hS Y.obj Y.property} (p : M ⟶ N)
     (q : M ⟶ N') (h : SheafOfModules.Submodule.ker p = SheafOfModules.Submodule.ker q) :
     (SheafOfModules.Submodule.ker p).ι ≫ q = 0 := by
   rw [h]
   exact SheafOfModules.Submodule.ker_ι_comp q
 
 /-- The factorization of `q` through an epimorphism `p` with the same kernel submodule. -/
-def descOfKerEq {M N N' : Modules.{u, u} B S hS Y.1 Y.2} (p : M ⟶ N) (q : M ⟶ N') (hp : Epi p)
+def descOfKerEq {M N N' : Modules.{u, u} B S hS Y.obj Y.property} (p : M ⟶ N) (q : M ⟶
+    N') (hp : Epi p)
     (h : SheafOfModules.Submodule.ker p = SheafOfModules.Submodule.ker q) : N ⟶ N' :=
   haveI := hp
   Abelian.epiDesc p q (by
@@ -73,7 +70,7 @@ def descOfKerEq {M N N' : Modules.{u, u} B S hS Y.1 Y.2} (p : M ⟶ N) (q : M �
 
 /-- The factorization `descOfKerEq` of `q` through the epimorphism `p` composes with `p` to
 `q`. -/
-theorem comp_descOfKerEq {M N N' : Modules.{u, u} B S hS Y.1 Y.2} (p : M ⟶ N) (q : M ⟶ N')
+theorem comp_descOfKerEq {M N N' : Modules.{u, u} B S hS Y.obj Y.property} (p : M ⟶ N) (q : M ⟶ N')
     (hp : Epi p) (h : SheafOfModules.Submodule.ker p = SheafOfModules.Submodule.ker q) :
     p ≫ descOfKerEq B S hS Y p q hp h = q :=
   have := hp
@@ -81,7 +78,7 @@ theorem comp_descOfKerEq {M N N' : Modules.{u, u} B S hS Y.1 Y.2} (p : M ⟶ N) 
 
 /-- Two epimorphisms out of the same object with the same kernel submodule have isomorphic
 targets, compatibly with the two epimorphisms. -/
-def isoOfEpiOfKerEq {M N N' : Modules.{u, u} B S hS Y.1 Y.2} (p : M ⟶ N) (q : M ⟶ N')
+def isoOfEpiOfKerEq {M N N' : Modules.{u, u} B S hS Y.obj Y.property} (p : M ⟶ N) (q : M ⟶ N')
     (hp : Epi p) (hq : Epi q)
     (h : SheafOfModules.Submodule.ker p = SheafOfModules.Submodule.ker q) : N ≅ N' where
   hom := descOfKerEq B S hS Y p q hp h
@@ -97,7 +94,8 @@ def isoOfEpiOfKerEq {M N N' : Modules.{u, u} B S hS Y.1 Y.2} (p : M ⟶ N) (q : 
 
 /-- The isomorphism `isoOfEpiOfKerEq` is compatible with the two epimorphisms: `p` followed by
 it is `q`. -/
-theorem comp_isoOfEpiOfKerEq_hom {M N N' : Modules.{u, u} B S hS Y.1 Y.2} (p : M ⟶ N) (q : M ⟶ N')
+theorem comp_isoOfEpiOfKerEq_hom {M N N' : Modules.{u, u} B S hS Y.obj Y.property} (p : M ⟶
+    N) (q : M ⟶ N')
     (hp : Epi p) (hq : Epi q)
     (h : SheafOfModules.Submodule.ker p = SheafOfModules.Submodule.ker q) :
     p ≫ (isoOfEpiOfKerEq B S hS Y p q hp hq h).hom = q :=
@@ -105,19 +103,19 @@ theorem comp_isoOfEpiOfKerEq_hom {M N N' : Modules.{u, u} B S hS Y.1 Y.2} (p : M
 
 /-- **A quasi-coherent quotient of `𝒪_Y` is the direct image of the structure sheaf of a closed
 subspace**, compatibly with the maps out of `𝒪_Y` (Stacks 03MB). -/
-theorem exists_closedSubspace_of_epi {M : Modules.{u, u} B S hS Y.1 Y.2}
+theorem exists_closedSubspace_of_epi {M : Modules.{u, u} B S hS Y.obj Y.property}
     (hM : M.IsQuasicoherentOnSite) (s : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M)
     (hs : Epi s) :
-    ∃ (Z : ClosedSubspaces B S hS Y.1)
+    ∃ (Z : ClosedSubspaces B S hS Y.obj)
       (e : structureSheafPushforward B S hS (closedSubspaceInclusion B S hS Y Z) ≅ M),
       pushforwardStructureProjection B S hS (closedSubspaceInclusion B S hS Y Z) ≫ e.hom = s := by
   have hJ : (SheafOfModules.Submodule.ker s).toSheafOfModules.IsQuasicoherentOnSite :=
     SheafOfModules.IsQuasicoherentOnSite.of_iso (SheafOfModules.Submodule.kerIsoKernel s).symm
-      (@isQuasicoherentOnSite_kernel_of_quasicoherent B S hS Y.1 Y.2 _ _ s
+      (@isQuasicoherentOnSite_kernel_of_quasicoherent B S hS Y.obj Y.property _ _ s
         (SheafOfModules.isQuasicoherentOnSite_unit _) hM)
   obtain ⟨Z, hZ⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS Y
     (SheafOfModules.Submodule.ker s) hJ
-  have hci : IsClosedImmersion B S hS (closedSubspaceInclusion B S hS Y Z).hom := Z.2.2
+  have hci : IsClosedImmersion B S hS (closedSubspaceInclusion B S hS Y Z).hom := Z.property.2
   have hpe := epi_pushforwardStructureProjection B S hS _ hci
   have hker : SheafOfModules.Submodule.ker
       (pushforwardStructureProjection B S hS (closedSubspaceInclusion B S hS Y Z)) =
@@ -128,7 +126,7 @@ theorem exists_closedSubspace_of_epi {M : Modules.{u, u} B S hS Y.1 Y.2}
     comp_isoOfEpiOfKerEq_hom B S hS Y _ s hpe hs hker⟩
 
 /-- **A closed subspace is determined by its direct image `i_* 𝒪_Z` under `𝒪_Y`.** -/
-theorem closedSubspace_eq_of_iso (Z Z' : ClosedSubspaces B S hS Y.1)
+theorem closedSubspace_eq_of_iso (Z Z' : ClosedSubspaces B S hS Y.obj)
     (e : structureSheafPushforward B S hS (closedSubspaceInclusion B S hS Y Z) ≅
       structureSheafPushforward B S hS (closedSubspaceInclusion B S hS Y Z'))
     (he : pushforwardStructureProjection B S hS (closedSubspaceInclusion B S hS Y Z) ≫ e.hom =
@@ -143,7 +141,7 @@ theorem closedSubspace_eq_of_iso (Z Z' : ClosedSubspaces B S hS Y.1)
   refine ⟨fun hx => (SheafOfModules.Submodule.mem_ker (p ≫ e.hom) U x).2 ?_,
     fun hx => (SheafOfModules.Submodule.mem_ker p U x).2 ?_⟩
   · have h0 : p.val.app U x = 0 := (SheafOfModules.Submodule.mem_ker p U x).1 hx
-    show e.hom.val.app U (p.val.app U x) = 0
+    change e.hom.val.app U (p.val.app U x) = 0
     rw [h0, map_zero]
   · have h0 : e.hom.val.app U (p.val.app U x) = 0 :=
       (SheafOfModules.Submodule.mem_ker (p ≫ e.hom) U x).1 hx
@@ -154,17 +152,17 @@ theorem closedSubspace_eq_of_iso (Z Z' : ClosedSubspaces B S hS Y.1)
 /-- **A closed subspace whose direct image `i_* 𝒪_Z` has proper support is proper**: its points
 lie in the support of `i_* 𝒪_Z`, the structure sheaf of `Z` being supported everywhere. -/
 theorem isProper_ι_comp_of_hasProperSupport {T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hT : IsAlgebraicSpace B S hS T) (f : Y.1 ⟶ T) (hf : IsLocallyOfFiniteType B S hS f)
-    (Z : ClosedSubspaces B S hS Y.1) {M : Modules.{u, u} B S hS Y.1 Y.2}
+    (hT : IsAlgebraicSpace B S hS T) (f : Y.obj ⟶ T) (hf : IsLocallyOfFiniteType B S hS f)
+    (Z : ClosedSubspaces B S hS Y.obj) {M : Modules.{u, u} B S hS Y.obj Y.property}
     (e : structureSheafPushforward B S hS (closedSubspaceInclusion B S hS Y Z) ≅ M)
-    (hM : HasProperSupport B S hS Y.2 hT f hf ((SheafOfModules.toSheaf _).obj M)) :
-    IsProper B S hS (Z.1.ι ≫ f) := by
-  refine isProper_comp_of_hasProperSupport_of_range_subset B S hS Y.2 hT f hf hM Z.2.1 Z.1.ι
-    Z.2.2 ?_
+    (hM : HasProperSupport B S hS Y.property hT f hf ((SheafOfModules.toSheaf _).obj M)) :
+    IsProper B S hS (Z.val.ι ≫ f) := by
+  refine isProper_comp_of_hasProperSupport_of_range_subset B S hS Y.property hT f hf hM
+    Z.property.1 Z.val.ι Z.property.2 ?_
   rw [← supportOfSheaf_eq_of_iso B S hS Y e]
   have h := image_supportOfSheaf_subset_supportOfSheaf_modulePushforward B S hS
-    (closedSubspaceInclusion B S hS Y Z) Z.2.2
-    (structureSheafModule B S hS ⟨Z.1.toFunctor, Z.2.1⟩)
+    (closedSubspaceInclusion B S hS Y Z) Z.property.2
+    (structureSheafModule B S hS ⟨Z.val.toFunctor, Z.property.1⟩)
   rwa [supportOfSheaf_structureSheafModule, Set.image_univ] at h
 
 end AlgebraicGeometry.Space

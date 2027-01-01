@@ -86,7 +86,8 @@ theorem isEquivalence_pushforward_deformationThickeningIso_hom_comp :
     isClosedImmersion_comp B S hS _ _ (isClosedImmersion_of_isIso B S hS _)
       (isClosedImmersion_inclusion_of_isThickening B S hS hG)
   refine isEquivalence_pushforward_smallEtaleRingedToposHom B S hS _ hci
-    ((surjective_iff_pointsMap_surjective B S hS y₀.obj.obj.left.2 (deformationSpace B S hS x).2
+    ((surjective_iff_pointsMap_surjective B S hS y₀.obj.obj.left.property
+        (deformationSpace B S hS x).property
       _ hci.rep).2 ?_)
   rw [show ((deformationThickeningIso B S hS x hsq).hom ≫
       subspaceInclusion B S hS _ (deformationThickening B S hS x hsq)).hom =
@@ -110,7 +111,7 @@ variable (B : BigFppfSite.{u}) (hZ : B.Contains (Spec (CommRingCat.of (ULift.{u}
 /-- The category of extensions of `f₀⁻¹𝒪_{Spec k}`-algebras of `𝒪_{X₀}` by `𝒪_{X₀} ⊗_k V`, with its
 universes named (instance search does not find them here). -/
 local instance deformationTangentExtensionCategory :
-    Category.{u + 1, u + 1} (AlgebraExtension (J := SmallEtale.topology B _ hZ y₀.obj.obj.left.1)
+    Category.{u + 1, u + 1} (AlgebraExtension (J := SmallEtale.topology B _ hZ y₀.obj.obj.left.obj)
       (inverseImageBaseMap B _ hZ (baseStructureMap B _ hZ (y₀ := y₀)))
       ((baseRingTensorModule B _ hZ y₀.obj.obj.left (baseFieldHom B _ hZ (hy₀ := hy₀))).obj
         ((forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).obj V))) :=

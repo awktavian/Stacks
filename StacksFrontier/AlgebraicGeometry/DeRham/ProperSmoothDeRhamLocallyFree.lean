@@ -214,7 +214,7 @@ def ratHomOfLocalizationIntegers (R : Type u) [CommRing R] :
     (g := (algebraMap R (Localization (Submonoid.map (Int.castRingHom R) (nonZeroDivisors ℤ)))).comp
       (Int.castRingHom R))
     fun y => IsLocalization.map_units _
-      (⟨Int.castRingHom R y, Submonoid.mem_map.2 ⟨y, y.2, rfl⟩⟩ :
+      (⟨Int.castRingHom R y, Submonoid.mem_map.2 ⟨y, y.property, rfl⟩⟩ :
         Submonoid.map (Int.castRingHom R) (nonZeroDivisors ℤ))
 
 /-- **A proper smooth scheme over a `ℚ`-algebra comes from a proper smooth scheme over a

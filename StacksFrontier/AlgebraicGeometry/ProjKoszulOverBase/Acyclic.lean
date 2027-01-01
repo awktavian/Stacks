@@ -76,6 +76,10 @@ ringed-space statement applies with no comparison.
 * [Stacks Project, Tag 0BQS](https://stacks.math.columbia.edu/tag/0BQS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -92,8 +96,6 @@ open Stacks.AlgebraicGeometry.ProjInvertibleLocus
   (isInvertible_twistingSheaf_of_adjoin_degree_one)
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (A : Type u) [CommRing A] (n : ℕ)
 

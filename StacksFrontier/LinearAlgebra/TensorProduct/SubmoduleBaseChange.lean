@@ -155,8 +155,8 @@ theorem baseChange_inf {A B N : Type*} [CommRing A] [CommRing B] [Algebra A B]
     rintro w ⟨t, rfl⟩
     have hwq : h t ∈ q := by
       rw [← Submodule.Quotient.mk_eq_zero q]
-      exact t.2
-    exact ⟨(g.ker.subtype t).2, hwq⟩
+      exact t.property
+    exact ⟨(g.ker.subtype t).property, hwq⟩
   refine baseChange_mono hrange ?_
   rw [← range_baseChange, hxh]
   exact ⟨z, rfl⟩

@@ -4,6 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ChangeOfBigSiteRepresentab
 public import StacksFrontier.AlgebraicGeometry.Spaces.FibreProduct
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.ChangeBigSiteGroupoid
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.ChangeBigSiteSectionCover
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The algebraic space of arrows with prescribed endpoints, after enlarging the big fppf site

@@ -149,7 +149,7 @@ theorem hasFiberLocalRingDimension_zero_of_mem_genericPoints
     (AlgebraicGeometry.ringKrullDim_stalk_eq_of_etale U.topIso.hom z).trans hzero
   have hfiber := ringKrullDim_fiber_stalk_eq_zero_of_source_eq_zero
     (U.topIso.hom ≫ h) z hzero'
-  show ∃ g : AlgebraicGeometry.MorphismOfGerms.Representative ⟨U, u⟩ ⟨V, h u⟩,
+  change ∃ g : AlgebraicGeometry.MorphismOfGerms.Representative ⟨U, u⟩ ⟨V, h u⟩,
     AlgebraicGeometry.MorphismOfGerms.mk g =
       AlgebraicGeometry.MorphismOfGerms.ofSchemeHom h u ∧
     ringKrullDim ((g.hom.fiber (g.hom ⟨u, g.mem_source⟩)).presheaf.stalk
@@ -204,11 +204,12 @@ theorem IntegralClosedSubspace.isGenericPoint_pointsMap_of_isGenericPoint_of_isF
     (fun V hV ψ hψ => hasFiniteChartFibersAtEveryPoint_of_isDecentSpace D.site D.base D.base_mem
       (D.isDecentSpace_of_isGood sY hY) _ V hV ψ hψ) x rfl
   have hx'A : x' ∈ Z.preimagePointSet D.site D.base D.base_mem f := by
-    show pointsMap D.site D.base D.base_mem X f x' ∈
+    change pointsMap D.site D.base D.base_mem X f x' ∈
       subspacePointSet D.site D.base D.base_mem Y Z.subspace
     rw [hx'map]
     exact ⟨Z.genericPoint D.site D.base D.base_mem, rfl⟩
-  rwa [← Stacks.Chow.eq_of_specializes_of_isGenericPoint_component C.2 hx hx'A hx'spec, hx'map]
+  rwa [← Stacks.Chow.eq_of_specializes_of_isGenericPoint_component C.property hx hx'A
+      hx'spec, hx'map]
 
 /-! ### The δ-dimension of a closed set as a supremum over its points -/
 
@@ -224,7 +225,7 @@ theorem deltaDimensionClosed_eq_biSup (sX : X ⟶ D.space) (hX : D.IsGood sX)
   have _hTsober : QuasiSober T := hT.isClosedEmbedding_subtypeVal.quasiSober
   have hval : deltaDimensionClosed D sX hX T hT =
       ⨆ Z : irreducibleComponents T,
-        (inducedDimensionValue D.site D.base D.base_mem D.delta sX Z.2.1.genericPoint.1 :
+        (inducedDimensionValue D.site D.base D.base_mem D.delta sX Z.property.1.genericPoint.val :
           EInt) := rfl
   have hanti : ∀ ⦃x y : points D.site D.base D.base_mem X⦄, x ⤳ y → x ≠ y →
       inducedDimensionValue D.site D.base D.base_mem D.delta sX y <
@@ -236,7 +237,7 @@ theorem deltaDimensionClosed_eq_biSup (sX : X ⟶ D.space) (hX : D.IsGood sX)
       D.locallyNoetherian D.universallyCatenary D.delta sX hX.2.2
   rw [hval]
   refine le_antisymm (iSup_le fun Z => ?_) (iSup_le fun t => iSup_le fun ht => ?_)
-  · exact le_iSup₂_of_le Z.2.1.genericPoint.1 Z.2.1.genericPoint.2 le_rfl
+  · exact le_iSup₂_of_le Z.property.1.genericPoint.val Z.property.1.genericPoint.property le_rfl
   · obtain ⟨W, hW, hsub⟩ :=
       exists_mem_irreducibleComponents_subset_of_isIrreducible
         (closure ({(⟨t, ht⟩ : T)} : Set T))
@@ -246,10 +247,10 @@ theorem deltaDimensionClosed_eq_biSup (sX : X ⟶ D.space) (hX : D.IsGood sX)
         hW.1.isGenericPoint_genericPoint_closure
     refine le_iSup_of_le (⟨W, hW⟩ : irreducibleComponents T) ?_
     by_cases hηt : hW.1.genericPoint = (⟨t, ht⟩ : T)
-    · rw [show t = (hW.1.genericPoint : T).1 from by rw [hηt]]
+    · rw [show t = (hW.1.genericPoint : T).val from by rw [hηt]]
     · have hlt : inducedDimensionValue D.site D.base D.base_mem D.delta sX t <
-          inducedDimensionValue D.site D.base D.base_mem D.delta sX hW.1.genericPoint.1 :=
-        hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtype_val)
+          inducedDimensionValue D.site D.base D.base_mem D.delta sX hW.1.genericPoint.val :=
+        hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtypeVal)
           (fun h => hηt (Subtype.ext h))
       exact WithBotTop.coe_le_coe.mpr hlt.le
 
@@ -299,7 +300,7 @@ theorem IntegralClosedSubspace.closure_image_subspacePointSet_preimageComponent_
     rw [Z.subspacePointSet_preimageComponent D.site D.base D.base_mem f hX.1
       (D.isDecentSpace_of_isGood sX hX) hY.1 C] at hxW
     obtain ⟨c, -, hc⟩ := hxW
-    exact hc ▸ c.2
+    exact hc ▸ c.property
   · rw [← hdom]
     exact closure_mono (Set.singleton_subset_iff.mpr
       ⟨_, ⟨(Z.preimageComponent D.site D.base D.base_mem f hX.1
@@ -341,11 +342,11 @@ private theorem hasFiberLocalRingDimension_zero_of_isGenericPoint_preimageCompon
   have hgenA : IsGenericPoint (⟨x, hxA⟩ : Z.preimagePointSet D.site D.base D.base_mem f)
       (C : Set (Z.preimagePointSet D.site D.base D.base_mem f)) :=
     isGenericPoint_subtype_of_isGenericPoint_image
-      (isClosed_of_mem_irreducibleComponents _ C.2) hxA hx
+      (isClosed_of_mem_irreducibleComponents _ C.property) hxA hx
   have hWP : e.symm '' (C : Set (Z.preimagePointSet D.site D.base D.base_mem f)) ∈
       irreducibleComponents (points D.site D.base D.base_mem
         (Z.subspace.preimage f).toFunctor) :=
-    Homeomorph.image_mem_irreducibleComponents e.symm C.2
+    Homeomorph.image_mem_irreducibleComponents e.symm C.property
   have hgenw : IsGenericPoint w
       (e.symm '' (C : Set (Z.preimagePointSet D.site D.base D.base_mem f))) := by
     have h := hgenA.image e.symm.continuous
@@ -353,7 +354,7 @@ private theorem hasFiberLocalRingDimension_zero_of_isGenericPoint_preimageCompon
       (isClosed_of_mem_irreducibleComponents _ hWP).closure_eq] at h
   have hwgen : w ∈ genericPoints (points D.site D.base D.base_mem
       (Z.subspace.preimage f).toFunctor) := by
-    show closure {w} ∈ irreducibleComponents _
+    change closure {w} ∈ irreducibleComponents _
     rw [hgenw.def]
     exact hWP
   have hPdec : IsDecentSpace D.site D.base D.base_mem (Z.subspace.preimage f).toFunctor :=
@@ -430,7 +431,7 @@ theorem IntegralClosedSubspace.deltaDimension_preimageComponent_of_isFlat
     rw [← hbase, pointsMap_comp_apply]
   rw [deltaDimension_eq_of_isGenericPoint D sX hX.1 W ξ hgenξ,
     deltaDimension_eq_of_isGenericPoint D sY hY.1 Z _ hdom]
-  show inducedDimensionValue D.site D.base D.base_mem D.delta.toFun sX ξ =
+  change inducedDimensionValue D.site D.base D.base_mem D.delta.toFun sX ξ =
     inducedDimensionValue D.site D.base D.base_mem D.delta.toFun sY
       (pointsMap D.site D.base D.base_mem X f ξ) + (r : ℤ)
   rw [hXval, hYval, himg, ← har]
@@ -487,21 +488,22 @@ theorem IntegralClosedSubspace.deltaDimensionClosed_preimagePointSet_eq (sX : X 
     hAclosed.isClosedEmbedding_subtypeVal.quasiSober
   have hval : deltaDimensionClosed D sX hX (Z.preimagePointSet D.site D.base D.base_mem f)
       hAclosed = ⨆ C : irreducibleComponents (Z.preimagePointSet D.site D.base D.base_mem f),
-        (inducedDimensionValue D.site D.base D.base_mem D.delta sX C.2.1.genericPoint.1 :
+        (inducedDimensionValue D.site D.base D.base_mem D.delta sX C.property.1.genericPoint.val :
           EInt) := rfl
   have hcomp : ∀ C : irreducibleComponents (Z.preimagePointSet D.site D.base D.base_mem f),
-      (inducedDimensionValue D.site D.base D.base_mem D.delta sX C.2.1.genericPoint.1 : EInt) =
+      (inducedDimensionValue D.site D.base D.base_mem D.delta sX
+          C.property.1.genericPoint.val : EInt) =
         ((deltaDimension D sY Z + (r : ℤ) : ℤ) : EInt) := by
     intro C
-    have hCclosed := isClosed_image_val_of_mem_irreducibleComponents hAclosed C.2
-    have hgen : IsGenericPoint (C.2.1.genericPoint : Z.preimagePointSet D.site D.base
-        D.base_mem f).1
+    have hCclosed := isClosed_image_val_of_mem_irreducibleComponents hAclosed C.property
+    have hgen : IsGenericPoint (C.property.1.genericPoint : Z.preimagePointSet D.site D.base
+        D.base_mem f).val
         (Subtype.val '' (C : Set (Z.preimagePointSet D.site D.base D.base_mem f))) := by
       simpa [hCclosed.closure_eq] using
-        (C.2.1.isGenericPoint_genericPoint
-          (isClosed_of_mem_irreducibleComponents _ C.2)).image continuous_subtype_val
-    have hgen' : IsGenericPoint (C.2.1.genericPoint : Z.preimagePointSet D.site D.base
-        D.base_mem f).1
+        (C.property.1.isGenericPoint_genericPoint
+          (isClosed_of_mem_irreducibleComponents _ C.property)).image continuous_subtypeVal
+    have hgen' : IsGenericPoint (C.property.1.genericPoint : Z.preimagePointSet D.site D.base
+        D.base_mem f).val
         (subspacePointSet D.site D.base D.base_mem X
           (Z.preimageComponent D.site D.base D.base_mem f hX.1
             (D.isDecentSpace_of_isGood sX hX) hY.1 C).subspace) := by
@@ -537,7 +539,7 @@ theorem deltaDimensionClosed_preimage_eq_iSup_add (sX : X ⟶ D.space) (hX : D.I
           deltaDimensionClosed D sY hY (closure (Subtype.val '' (C : Set T)))
             isClosed_closure) + ((r : ℤ) : EInt) := by
   have hScl : ∀ C : irreducibleComponents T, IsClosed (Subtype.val '' (C : Set T)) :=
-    fun C => isClosed_image_val_of_mem_irreducibleComponents hT C.2
+    fun C => isClosed_image_val_of_mem_irreducibleComponents hT C.property
   have hprecl : ∀ C : irreducibleComponents T,
       IsClosed (pointsMap D.site D.base D.base_mem X f ⁻¹' (Subtype.val '' (C : Set T))) :=
     fun C => isClosed_preimage_pointsMap D.site D.base D.base_mem hX.1 hY.1 f (hScl C)
@@ -550,7 +552,7 @@ theorem deltaDimensionClosed_preimage_eq_iSup_add (sX : X ⟶ D.space) (hX : D.I
     · exact Set.mem_iUnion.mpr ⟨⟨_, irreducibleComponent_mem_irreducibleComponents ⟨y, hy⟩⟩,
         ⟨y, hy⟩, mem_irreducibleComponent, rfl⟩
     · exact Set.iUnion_subset fun C => fun y hy => by
-        obtain ⟨z, -, rfl⟩ := hy; exact z.2
+        obtain ⟨z, -, rfl⟩ := hy; exact z.property
   rw [deltaDimensionClosed_eq_iSup_of_iUnion D sX hX _ _ _ hprecl hcover,
     Stacks.Chow.iSup_add_coe]
   refine iSup_congr fun C => ?_
@@ -558,7 +560,7 @@ theorem deltaDimensionClosed_preimage_eq_iSup_add (sX : X ⟶ D.space) (hX : D.I
       (Subtype.val '' (C : Set T))).Nonempty
   · rw [iSup_pos hC]
     obtain ⟨Z, hZ⟩ := exists_integralClosedSubspace_subspacePointSet_eq D sY hY
-      ⟨Subtype.val '' (C : Set T), C.2.1.image _ continuous_subtype_val.continuousOn, hScl C⟩
+      ⟨Subtype.val '' (C : Set T), C.property.1.image _ continuous_subtypeVal.continuousOn, hScl C⟩
     have hZset : subspacePointSet D.site D.base D.base_mem Y Z.subspace =
         Subtype.val '' (C : Set T) := hZ
     have hpre : Z.preimagePointSet D.site D.base D.base_mem f =

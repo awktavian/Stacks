@@ -56,10 +56,10 @@ def residueFieldValuedPoint (Y : BigFppfOver B integerBase hZ)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj Y) :
     Space.FieldValuedPoint B integerBase hZ (schemeSpace Y).obj where
   carrier := ((BigFppfOver.toScheme B integerBase hZ).obj Y).residueField s
-  contained := BigFppfSite.residueField_spec_contains B Y.left.2 s
+  contained := BigFppfSite.residueField_spec_contains B Y.left.property s
   toBase := ((BigFppfOver.toScheme B integerBase hZ).obj Y).fromSpecResidueField s ≫ Y.hom.hom
   value := BigFppfOver.siteMapOver B integerBase hZ Y
-    (BigFppfSite.residueField_spec_contains B Y.left.2 s)
+    (BigFppfSite.residueField_spec_contains B Y.left.property s)
     (((BigFppfOver.toScheme B integerBase hZ).obj Y).fromSpecResidueField s)
 
 /-- **A field-valued point with image `s` factors through the residue field point at `s`**: its
@@ -81,7 +81,7 @@ theorem exists_hom_residueFieldValuedPoint {Y : BigFppfOver B integerBase hZ}
       (T.map Q.value)⟩
   refine ⟨φ, Over.homMk ⟨Spec.map φ⟩ ?_, ?_, rfl⟩
   · ext1
-    show Spec.map φ ≫ (T.obj Y).fromSpecResidueField s ≫ Y.hom.hom = Q.toBase
+    change Spec.map φ ≫ (T.obj Y).fromSpecResidueField s ≫ Y.hom.hom = Q.toBase
     rw [← Category.assoc, hf]
     exact congrArg (fun k => k.hom) (Over.w (show Q.siteObject ⟶ Y from Q.value))
   · rw [yonedaEquiv_symm_value, yonedaEquiv_symm_value]

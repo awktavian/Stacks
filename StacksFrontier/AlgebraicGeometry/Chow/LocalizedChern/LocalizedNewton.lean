@@ -126,7 +126,7 @@ theorem localizedPowerSum_succ (q : ℕ) :
     S.localizedPowerSum h (q + 1) =
       ∑ j ∈ (Finset.range q).attach, ((-1 : ℤ) ^ (j : ℕ)) •
           bivariantClassDegreeCongr S.base _ (S.i ≫ S.a) S.a S.i rfl
-            (newton_degree_eq (Finset.mem_range.mp j.2))
+            (newton_degree_eq (Finset.mem_range.mp j.property))
             (supportedMul S.base (S.i ≫ S.a) S.a S.i rfl
               (localizedChernClassOfIsZero h (Nat.succ_pos (j : ℕ)))
               (S.localizedPowerSum h (q - j))) +

@@ -48,8 +48,8 @@ hence so is the sheafification of `β_{A,A} ▷ (B ⊗ B)`, and cancelling the t
 `(B ⊗ B)^#` — invertible because `B ⊗ B` has `A ⊗ A` as a tensor inverse — leaves `β_{A,A}`.
 
 **What this adds over what was already in the repository.**
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/BraidingScalar/Basic.lean` proves `β_ M M = 𝟙` for a
-*locally cyclic* `M` (`braiding_self_hom_eq_id_of_locally_span_singleton`), and says that local
+`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/BraidingScalar/Basic.lean` proves `β_ M M = 𝟙` for
+a *locally cyclic* `M` (`braiding_self_hom_eq_id_of_locally_span_singleton`), and says that local
 cyclicity is not implied by invertibility on a general site, the scalar identity being true
 there only "by the classical rank argument for invertible modules, which localizes `R` at its
 primes — an operation with no counterpart in the Grothendieck topology". The argument above is
@@ -117,6 +117,15 @@ local instance moduleStructureRingPresheafSections (U : Cᵒᵖ)
   inferInstanceAs (Module ((Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO).obj.obj
     U) (A.obj U))
 
+/-- The sections `A(U)` of a presheaf of modules over the structure sheaf, as a module over the
+ring `O(U)`. -/
+local instance moduleCommRingSections (U : Cᵒᵖ)
+    (A : PresheafOfModules.{w} (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO).obj)
+      :
+    Module (O.obj U) (A.obj U) :=
+  inferInstanceAs (Module ((Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO).obj.obj
+    U) (A.obj U))
+
 /-- The shuffle `(A ⊗ B) ⊗ (A ⊗ B) ≅ (A ⊗ A) ⊗ (B ⊗ B)` of a braided monoidal category. -/
 noncomputable def pairShuffle
     {D : Type*} [Category.{v} D] [MonoidalCategory D] [BraidedCategory D] (A B : D) :
@@ -173,7 +182,7 @@ theorem tensor_unit_end_eq_id_of_squares
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  show d.val.app U x = x
+  change d.val.app U x = x
   suffices h1 : d.val.app U 1 = 1 by
     have h := (d.val.app U).hom.map_smul x
       (1 : (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O
@@ -184,7 +193,7 @@ theorem tensor_unit_end_eq_id_of_squares
     hO)).isSheaf.isSeparated _ _
     (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf _).map E) (1 : O.obj U))
   rintro V f ⟨t, ht⟩
-  show (O.map f.op) (d.val.app U (1 : O.obj U)) = (O.map f.op) 1
+  change (O.map f.op) (d.val.app U (1 : O.obj U)) = (O.map f.op) 1
   have hn := PresheafOfModules.naturality_apply d.val f.op (1 : O.obj U) |>.symm
   change (O.map f.op) (d.val.app U (1 : O.obj U)) =
     d.val.app (Opposite.op V) ((O.map f.op) 1) at hn
@@ -204,7 +213,7 @@ theorem tensor_unit_end_eq_id_of_squares
   change dl (a0 ^ 2 * 1) = a0 ^ 2 * d0 at hs
   rw [mul_one] at hs
   have hz : a0 ^ 2 * d0 = a0 ^ 2 := hs.symm.trans h
-  show (d0 - 1) * a0 ^ 2 = 0
+  change (d0 - 1) * a0 ^ 2 = 0
   rw [sub_mul, one_mul, mul_comm d0 (a0 ^ 2), hz, sub_self]
 
 /-- An endomorphism which is the identity after conjugation by an isomorphism is the identity. -/
@@ -228,7 +237,7 @@ theorem tensorProductBraiding_self
   let A := L.val
   let B := N.val
   let I := SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)
-  let e' : F.obj (A ⊗ B) ≅ I := e
+  let e' : F.obj (A ⊗ B) ≅ I := sheafifyIsoSheafTensor O hO L N ≪≫ e
   let E : A ⊗ B ⟶ I.val := toSheafifyVal O hO (A ⊗ B) ≫ e'.hom.val
   have : IsIso (F.map E) := by
     have h1 : IsIso (F.map (toSheafifyVal O hO (A ⊗ B))) :=
@@ -239,7 +248,7 @@ theorem tensorProductBraiding_self
     rw [h3]
     infer_instance
   have hW : J.W ((PresheafOfModules.toPresheaf _).map E) := by
-    show (J.W.inverseImage (PresheafOfModules.toPresheaf _)) E
+    change (J.W.inverseImage (PresheafOfModules.toPresheaf _)) E
     rw [PresheafOfModules.inverseImage_W_toPresheaf_eq_inverseImage_isomorphisms
       (𝟙 (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO).obj)]
     exact inferInstanceAs (IsIso (F.map E))
@@ -287,7 +296,11 @@ theorem tensorProductBraiding_self
       hw, Category.comp_id, id_whiskerRight, Category.id_comp]
   let i : F.obj (B ⊗ B) ⊗ F.obj (A ⊗ A) ≅ 𝟙_ _ :=
     (β_ _ _) ≪≫ Functor.Monoidal.μIso F _ _ ≪≫ (F.mapIso (pairShuffle A B)).symm ≪≫ b
-  exact Iso.ext (cancel_tensor_right i _ _ hw')
+  have hβ : F.map (β_ A A).hom = 𝟙 _ := cancel_tensor_right i _ _ hw'
+  refine Iso.ext
+    ((Iso.cancel_iso_hom_left ((sheafifyIsoSheafification O hO).app (A ⊗ A)) _ _).mp ?_)
+  exact ((sheafifyIsoSheafification O hO).hom.naturality (β_ A A).hom).symm.trans
+    (by rw [hβ, Category.id_comp]; exact (Category.comp_id _).symm)
 
 /-- **The braiding of an invertible sheaf of modules with itself is the identity**, in the
 spelling of the monoidal structure on sheaves of modules. This is the form the commutativity

@@ -55,7 +55,8 @@ delivers.
 
 ## Implementation notes
 
-**The model is the locally small one** of `StacksFrontier/Homology/DerivedCategory/LocallySmall.lean`,
+**The model is the locally small one** of
+`StacksFrontier/Homology/DerivedCategory/LocallySmall.lean`,
 as everything in `StacksFrontier/AlgebraicGeometry/Rouquier/` is: no
 `CategoryTheory.HasDerivedCategory` binder appears below, so instance search supplies the global
 instances.
@@ -95,8 +96,8 @@ than as a numbered result. [Stacks, Tag 09IS] is the unsupported statement and i
 `Stacks.DerivedQCoh.hasPerfectGenerator_of_two_opens`.
 
 **`Stacks.Rouquier.isCompact_compl_preimage_of_isOpenEmbedding` is about topological spaces** and
-belongs in `StacksFrontier/Topology/`; it is here because that tree was outside the scope of the work
-that needed it.
+belongs in `StacksFrontier/Topology/`; it is here because that tree was outside the scope of the
+work that needed it.
 
 ## References
 
@@ -207,7 +208,7 @@ theorem exists_isPerfect_isWeakTriangulatedGenerator_supported_of_two_opens {X :
   let S : Set X := T ∩ (U : Set X)ᶜ
   have hS : IsClosed S := hT.inter U.isOpen.isClosed_compl
   have hSc : IsCompact Sᶜ := by
-    show IsCompact (T ∩ (U : Set X)ᶜ)ᶜ
+    change IsCompact (T ∩ (U : Set X)ᶜ)ᶜ
     rw [Set.compl_inter, compl_compl]
     exact hTc.union hU
   have hSV : S ⊆ (V : Set X) := fun x hx => (hcover x).resolve_left hx.2
@@ -239,14 +240,14 @@ theorem exists_isPerfect_isWeakTriangulatedGenerator_supported_of_two_opens {X :
       (cohomologySupportedOn_mono _ (by rw [Scheme.Opens.range_ι]; exact hSU) hKS)
   -- The two closure hypotheses of the generation step.
   have hres : ∀ W : AX.FullSubcategory, BU ((derivedRestrict U.ι).obj W.obj) := fun W =>
-    quasiCoherentSupported_derivedRestrict U.ι T W.obj W.2
+    quasiCoherentSupported_derivedRestrict U.ι T W.obj W.property
   have hpush : ∀ L : BU.FullSubcategory,
       AX ((Stacks.Duality.derivedPushforward U.ι).obj L.obj) := fun L =>
     ⟨fun n =>
-      Stacks.Duality.isQuasicoherent_homology_derivedPushforward_opens U ⟨L.obj, L.2.1⟩ n,
+      Stacks.Duality.isQuasicoherent_homology_derivedPushforward_opens U ⟨L.obj, L.property.1⟩ n,
       derivedSupported_of_cohomologySupportedOn _ _ _
         (cohomologySupportedOn_derivedPushforward_scheme X U T hT L.obj
-          (cohomologySupportedOn_of_derivedSupported _ _ _ L.2.2))⟩
+          (cohomologySupportedOn_of_derivedSupported _ _ _ L.property.2))⟩
   have hA : ∀ Tr : Triangle (DerivedCategory X.Modules),
       Tr ∈ distTriang (DerivedCategory X.Modules) → AX Tr.obj₁ → AX Tr.obj₂ → AX Tr.obj₃ :=
     fun Tr hTr h₁ h₂ => AX.ext_of_isTriangulatedClosed₃ Tr hTr h₁ h₂
@@ -279,7 +280,7 @@ theorem exists_isPerfect_isWeakTriangulatedGenerator_supported_of_two_opens {X :
   obtain ⟨Q, hQperf, hQT, i, p, hip⟩ :=
     exists_isPerfect_supported_retract_derivedRestrict U hU T hT
       (fun W hW => QuasiSeparatedSpace.inter_isCompact _ _ W.isOpen hW hT.isOpen_compl hTc)
-      P.obj hPperf (cohomologySupportedOn_of_derivedSupported _ _ _ P.2.2)
+      P.obj hPperf (cohomologySupportedOn_of_derivedSupported _ _ _ P.property.2)
   have hQmem : AX Q :=
     ⟨isDQCoh_of_isPerfect (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory X) Q hQperf,
       derivedSupported_of_cohomologySupportedOn _ _ _ hQT⟩

@@ -77,7 +77,8 @@ definition: it attaches a name to the thickening *constructed* in Stacks 0606, t
 a universal first order thickening of a formally unramified morphism.  Stacks 0606 is proved in
 `StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/UniversalExistence.lean`, as
 `AlgebraicGeometry.Space.nonempty_universalFirstOrderThickening`, and its conclusion is
-`Nonempty` of the structure below, so nothing is extracted from it here.  What is formalized below is
+`Nonempty` of the structure below, so nothing is extracted from it here.  What is formalized below
+is
 therefore the *datum* the source names: a bundle of the
 ambient algebraic space `Z'`, its structure morphism `p : Z' ⟶ X`, the closed subspace of `Z'`,
 the universal property of Stacks 0602 for it, and the identification of `Z` with that subspace
@@ -340,7 +341,7 @@ abbrev closedSub (t : UniversalFirstOrderThickening B S hS h) :
 /-- The smaller space of a universal first-order thickening, as an algebraic space: a closed
 subspace of an algebraic space is one. -/
 abbrev subSpace (t : UniversalFirstOrderThickening B S hS h) : AlgebraicSpaces B S hS :=
-  ⟨t.sub.toFunctor, t.closedSub.2.1⟩
+  ⟨t.sub.toFunctor, t.closedSub.property.1⟩
 
 /-- The identification of `Z` with the smaller space of a universal first-order thickening,
 read as a morphism of algebraic spaces. -/

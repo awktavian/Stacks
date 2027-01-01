@@ -64,7 +64,7 @@ public theorem degreeOpen_le_of_dvd {d d' : ℕ} (hdvd : d ∣ d') (hd' : 0 < d'
   refine iSup_le fun f => ?_
   have hk : 0 < k := Nat.pos_of_ne_zero fun h => by simp [h] at hd'
   have hpow : (f : A) ^ k ∈ 𝒜 (d * k) := by
-    simpa [smul_eq_mul, Nat.mul_comm] using SetLike.pow_mem_graded k f.2
+    simpa [smul_eq_mul, Nat.mul_comm] using SetLike.pow_mem_graded k f.property
   exact (Proj.basicOpen_pow 𝒜 (f : A) k hk).symm.trans_le (basicOpen_le_degreeOpen 𝒜 hpow)
 
 /-- **The degree opens cover `Proj 𝒜`**: every point lies in `U_d` for some positive `d`, because

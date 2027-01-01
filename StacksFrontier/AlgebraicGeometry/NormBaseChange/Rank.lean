@@ -63,13 +63,13 @@ theorem finiteLocallyFreeNormOfRank_baseChange
     ∃ h' : Morphisms.IsFiniteLocallyFreeOfRank f' d,
       letI := h'
       ∀ (U : Y.Opens) (s : Γ(X, f ⁻¹ᵁ U)),
-        (finiteLocallyFreeNormOfRank f' d hd).1.app (g ⁻¹ᵁ U)
+        (finiteLocallyFreeNormOfRank f' d hd).val.app (g ⁻¹ᵁ U)
             (g'.appLE (f ⁻¹ᵁ U) (f' ⁻¹ᵁ (g ⁻¹ᵁ U)) (by
               intro x hx
               change f (g' x) ∈ U
               rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
               exact hx) s) =
-          g.app U ((finiteLocallyFreeNormOfRank f d hd).1.app U s) := by
+          g.app U ((finiteLocallyFreeNormOfRank f d hd).val.app U s) := by
   let h' : Morphisms.IsFiniteLocallyFreeOfRank f' d :=
     Morphisms.IsFiniteLocallyFreeOfRank.of_isPullback sq
   exact ⟨h', fun U s ↦ finiteLocallyFreeNormOfRank_app_baseChange f f' g' g d hd sq U s⟩

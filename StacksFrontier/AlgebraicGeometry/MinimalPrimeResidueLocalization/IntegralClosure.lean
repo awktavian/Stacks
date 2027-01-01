@@ -51,7 +51,7 @@ public noncomputable def integralClosureMap :
     ↥(integralClosure R S) →+* ↥(integralClosure Rf Sf) :=
   ((algebraMap S Sf).comp (integralClosure R S).val.toRingHom).codRestrict
     (integralClosure Rf Sf) fun y ↦
-      (IsIntegral.map (IsScalarTower.toAlgHom R S Sf) y.2).tower_top
+      (IsIntegral.map (IsScalarTower.toAlgHom R S Sf) y.property).tower_top
 
 /-- The algebra structure of `integralClosure R S` on `integralClosure Rf Sf` given by
 `integralClosureMap`. -/

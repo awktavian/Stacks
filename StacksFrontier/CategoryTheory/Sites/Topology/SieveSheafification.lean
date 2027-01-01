@@ -58,7 +58,7 @@ theorem sieve_sheafification_iff {C : Type u} [SmallCategory C] (J : Grothendiec
     constructor
     · rintro ⟨t, ht⟩
       rw [Sieve.pullback_apply, ← show t.val = i ≫ s from ht]
-      exact t.2
+      exact t.property
     · exact fun hi => ⟨⟨i ≫ s, hi⟩, rfl⟩
   constructor
   · intro hS

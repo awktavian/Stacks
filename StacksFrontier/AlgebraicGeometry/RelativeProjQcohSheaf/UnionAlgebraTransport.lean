@@ -112,7 +112,7 @@ def F.algebraTransportEquiv (T : Scheme.{u}) : F B T ≃ F A T where
     induction q using Quot.ind with
     | _ P =>
         exact congrArg
-          (fun R : Quadruple f B P.1.1 =>
+          (fun R : Quadruple f B P.1.val =>
             (⟨f, Quot.mk (UnionRel (f := f) (A := B)) ⟨P.1, R⟩⟩ : F B T))
           (Quadruple.algebraTransport_inverse_algebraTransport Φ h P.2)
   right_inv ξ := by
@@ -120,7 +120,7 @@ def F.algebraTransportEquiv (T : Scheme.{u}) : F B T ≃ F A T where
     induction q using Quot.ind with
     | _ P =>
         exact congrArg
-          (fun R : Quadruple f A P.1.1 =>
+          (fun R : Quadruple f A P.1.val =>
             (⟨f, Quot.mk (UnionRel (f := f) (A := A)) ⟨P.1, R⟩⟩ : F A T))
           (Quadruple.algebraTransport_algebraTransport_inverse Φ h P.2)
 
@@ -136,7 +136,7 @@ theorem F.algebraTransport_pullback {T T' : Scheme.{u}} (g : T' ⟶ T) (ξ : F B
   induction q using Quot.ind with
   | _ P =>
       exact (congrArg
-        (fun R : Quadruple (g ≫ f) A P.1.1 =>
+        (fun R : Quadruple (g ≫ f) A P.1.val =>
           (⟨g ≫ f, Quot.mk (UnionRel (f := g ≫ f) (A := A)) ⟨P.1, R⟩⟩ : F A T'))
         (Quadruple.algebraTransport_pullback Φ h P.2 g)).symm
 

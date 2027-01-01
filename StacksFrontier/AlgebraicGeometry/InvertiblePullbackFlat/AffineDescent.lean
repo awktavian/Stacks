@@ -221,7 +221,7 @@ theorem isPrincipal_of_invertible_of_isLocalRing {R : Type u} [CommRing R] [IsLo
       rw [← map_smul, smul_eq_mul, mul_one, φ.symm_apply_apply]
     exact Ideal.mem_span_singleton.mpr ⟨φ ⟨x, hx⟩, by
       simpa [mul_comm] using congrArg (Subtype.val (p := fun y => y ∈ I)) hx'⟩
-  · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (φ.symm 1).2)
+  · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (φ.symm 1).property)
 
 section Local
 

@@ -52,83 +52,83 @@ public theorem ConeSituationIso.exists_admissibleMono_factorization
   let C := S.cone U
   let Z := S.cone α
   let F := S.shift.shiftFunctor 1
-  have hshiftid : (F.mapCocycle U).1 = A.id X := by
+  have hshiftid : (F.mapCocycle U).val = A.id X := by
     simpa [F, U, DGCategory.DGFunctor.mapCocycle] using F.map_id x
   have hto {w : A.Obj} (β : A.Cocycle x w) :
       (S.shift.toShift 1 X w 0) (GradedSplitShortExact.connectingHom (S.coneSequence β)) =
-        (F.mapCocycle β).1 := by
+        (F.mapCocycle β).val := by
     simpa [ShiftAxiomBIso.connectingCocycle] using
       congrArg Subtype.val (S.cone_connecting β)
-  have hg : A.comp (by omega : (0 : ℤ) + 1 = 1) α.1
+  have hg : A.comp (by omega : (0 : ℤ) + 1 = 1) α.val
         (GradedSplitShortExact.connectingHom E₁) = GradedSplitShortExact.connectingHom E₂ := by
     apply (S.shift.toShift 1 X y 0).injective
     have hleft := S.shift.toShift_comp_left (n := 1) (m := 0) (l := 0)
-      α.1 (GradedSplitShortExact.connectingHom E₁)
+      α.val (GradedSplitShortExact.connectingHom E₁)
     rw [hto U, hshiftid, A.comp_id] at hleft
     refine Eq.trans ?_ (hto α).symm
     simpa [F, X, DGCategory.DGFunctor.mapCocycle] using hleft
   have hpi : A.d E₁.π =
       -A.comp (by omega : (1 : ℤ) + 0 = 1)
-        (GradedSplitShortExact.connectingHom E₁) E₁.b.1 := by
+        (GradedSplitShortExact.connectingHom E₁) E₁.b.val := by
     have hh := GradedSplitShortExact.connectingHom_comp E₁
     rw [show -E₁.π = (-1 : R) • E₁.π by rw [neg_one_smul], A.d_smul, neg_one_smul] at hh
     rw [hh, neg_neg]
   have hds : A.d E₂.s =
-      A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.1
+      A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.val
         (GradedSplitShortExact.connectingHom E₂) :=
     (GradedSplitShortExact.comp_connectingHom E₂).symm
   let c₀ : A.Hom C Z 0 :=
-    A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.1
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) α.1 E₁.π) +
+    A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.val
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) α.val E₁.π) +
       A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.s
-        E₁.b.1
+        E₁.b.val
   have hc₀ : A.d c₀ = 0 := by
     dsimp [c₀]
     rw [A.d_add]
-    have h₁ : A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.1
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) α.1 E₁.π)) =
-        A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.1
+    have h₁ : A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.val
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) α.val E₁.π)) =
+        A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.val
           (A.comp (by omega : (0 : ℤ) + 1 = 1)
-            α.1 (A.d E₁.π)) := by
-      simp [A.leibniz, E₂.a.2, α.2, pow_zero, one_smul,
+            α.val (A.d E₁.π)) := by
+      simp [A.leibniz, E₂.a.property, α.property, pow_zero, one_smul,
         A.comp_zero_left]
     have h₂ : A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.s
-        E₁.b.1) =
+        E₁.b.val) =
         A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E₂.s)
-          E₁.b.1 := by
-      simp [A.leibniz, E₁.b.2, pow_zero,
+          E₁.b.val := by
+      simp [A.leibniz, E₁.b.property, pow_zero,
         A.comp_zero_right]
     rw [h₁, h₂, hpi, hds]
-    have hterm₁ : A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.1
-        (A.comp (by omega : (0 : ℤ) + 1 = 1) α.1
+    have hterm₁ : A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.val
+        (A.comp (by omega : (0 : ℤ) + 1 = 1) α.val
           (-A.comp (by omega : (1 : ℤ) + 0 = 1)
-            (GradedSplitShortExact.connectingHom E₁) E₁.b.1)) =
-        -A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.1
+            (GradedSplitShortExact.connectingHom E₁) E₁.b.val)) =
+        -A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.val
           (A.comp (by omega : (1 : ℤ) + 0 = 1)
-            (GradedSplitShortExact.connectingHom E₂) E₁.b.1) := by
-      have ha : A.comp (by omega : (0 : ℤ) + 1 = 1) α.1
+            (GradedSplitShortExact.connectingHom E₂) E₁.b.val) := by
+      have ha : A.comp (by omega : (0 : ℤ) + 1 = 1) α.val
           (A.comp (by omega : (1 : ℤ) + 0 = 1)
-            (GradedSplitShortExact.connectingHom E₁) E₁.b.1) =
+            (GradedSplitShortExact.connectingHom E₁) E₁.b.val) =
           A.comp (by omega : (1 : ℤ) + 0 = 1)
-            (A.comp (by omega : (0 : ℤ) + 1 = 1) α.1
-              (GradedSplitShortExact.connectingHom E₁)) E₁.b.1 :=
+            (A.comp (by omega : (0 : ℤ) + 1 = 1) α.val
+              (GradedSplitShortExact.connectingHom E₁)) E₁.b.val :=
         A.assoc (by omega : (1 : ℤ) + 0 = 1)
           (by omega : (0 : ℤ) + 1 = 1)
           (by omega : (0 : ℤ) + 1 = 1)
           (by omega : (1 : ℤ) + 0 = 1)
-          α.1 (GradedSplitShortExact.connectingHom E₁) E₁.b.1
+          α.val (GradedSplitShortExact.connectingHom E₁) E₁.b.val
       rw [comp_neg_right, comp_neg_right, ha, hg]
     have hterm₂ : A.comp (by omega : (1 : ℤ) + 0 = 1)
-        (A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.1
-          (GradedSplitShortExact.connectingHom E₂)) E₁.b.1 =
-        A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.1
+        (A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.val
+          (GradedSplitShortExact.connectingHom E₂)) E₁.b.val =
+        A.comp (by omega : (0 : ℤ) + 1 = 1) E₂.a.val
           (A.comp (by omega : (1 : ℤ) + 0 = 1)
-            (GradedSplitShortExact.connectingHom E₂) E₁.b.1) :=
+            (GradedSplitShortExact.connectingHom E₂) E₁.b.val) :=
       (A.assoc (by omega : (1 : ℤ) + 0 = 1)
         (by omega : (0 : ℤ) + 1 = 1)
         (by omega : (0 : ℤ) + 1 = 1)
         (by omega : (1 : ℤ) + 0 = 1)
-        E₂.a.1 (GradedSplitShortExact.connectingHom E₂) E₁.b.1).symm
+        E₂.a.val (GradedSplitShortExact.connectingHom E₂) E₁.b.val).symm
     rw [hterm₁, hterm₂]
     abel
   let D := Classical.choice (S.directSum.binaryBiproduct C y)
@@ -171,7 +171,7 @@ public theorem ConeSituationIso.exists_admissibleMono_factorization
     simp
   have e2pi_a {W : A.Obj} (f : A.Hom W y 0) :
       A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.π
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.1 f) = f := by
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.val f) = f := by
     rw [assoc₀, E₂.π_a, A.id_comp]
   have e2pi_s {W : A.Obj} (f : A.Hom W X 0) :
       A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.π
@@ -179,21 +179,21 @@ public theorem ConeSituationIso.exists_admissibleMono_factorization
     rw [assoc₀, E₂.π_s]
     simp
   let a₀ : A.Hom x D.pt 0 :=
-    A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr α.1 +
-      A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.a.1
+    A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr α.val +
+      A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.a.val
   let b₀ : A.Hom D.pt Z 0 :=
-    A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.1 D.snd -
+    A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.val D.snd -
       A.comp (by omega : (0 : ℤ) + 0 = 0) c₀ D.fst
   let pi₀ : A.Hom D.pt x 0 :=
     A.comp (by omega : (0 : ℤ) + 0 = 0) E₁.π D.fst
   let s₀ : A.Hom Z D.pt 0 :=
     A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr E₂.π -
       A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) E₁.s E₂.b.1)
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) E₁.s E₂.b.val)
   let aa : A.Cocycle x D.pt := ⟨a₀, by
     dsimp [a₀]
     rw [A.d_add]
-    simp [A.leibniz, α.2, E₁.a.2, D.inr_closed, D.inl_closed,
+    simp [A.leibniz, α.property, E₁.a.property, D.inr_closed, D.inl_closed,
       pow_zero, A.comp_zero_left, A.comp_zero_right]⟩
   let bb : A.Cocycle D.pt Z := ⟨b₀, by
     dsimp [b₀]
@@ -203,8 +203,8 @@ public theorem ConeSituationIso.exists_admissibleMono_factorization
         show -g = (-1 : R) • g by rw [neg_one_smul],
         A.d_smul, neg_one_smul, ← sub_eq_add_neg]
     have hfirst : A.d (A.comp (by omega : (0 : ℤ) + 0 = 0)
-        E₂.a.1 D.snd) = 0 := by
-      simp [A.leibniz, E₂.a.2, D.snd_closed, pow_zero,
+        E₂.a.val D.snd) = 0 := by
+      simp [A.leibniz, E₂.a.property, D.snd_closed, pow_zero,
         A.comp_zero_left, A.comp_zero_right]
     have hsecond : A.d (A.comp (by omega : (0 : ℤ) + 0 = 0)
         c₀ D.fst) = 0 := by
@@ -212,20 +212,20 @@ public theorem ConeSituationIso.exists_admissibleMono_factorization
         A.comp_zero_left, A.comp_zero_right]
     rw [dsub, hfirst, hsecond]
     simp⟩
-  have hc_a : A.comp (by omega : (0 : ℤ) + 0 = 0) c₀ E₁.a.1 =
-      A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.1 α.1 := by
+  have hc_a : A.comp (by omega : (0 : ℤ) + 0 = 0) c₀ E₁.a.val =
+      A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.a.val α.val := by
     dsimp [c₀]
     rw [A.comp_add_left]
     simp [← A.assoc, E₁.π_a, GradedSplitShortExact.comp_zero E₁,
       A.comp_id,
       A.comp_zero_right]
   have hpi_c : A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.π c₀ =
-      A.comp (by omega : (0 : ℤ) + 0 = 0) α.1 E₁.π := by
+      A.comp (by omega : (0 : ℤ) + 0 = 0) α.val E₁.π := by
     dsimp [c₀]
     rw [A.comp_add_right]
     simp [e2pi_a, e2pi_s]
-  have hc_b : A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.b.1 c₀ =
-      E₁.b.1 := by
+  have hc_b : A.comp (by omega : (0 : ℤ) + 0 = 0) E₂.b.val c₀ =
+      E₁.b.val := by
     dsimp [c₀]
     rw [A.comp_add_right]
     simp [A.assoc, GradedSplitShortExact.comp_zero E₂, E₂.b_s,
@@ -238,47 +238,47 @@ public theorem ConeSituationIso.exists_admissibleMono_factorization
   have hcancel :
       A.comp (by omega : (0 : ℤ) + 0 = 0)
           (A.comp (by omega : (0 : ℤ) + 0 = 0)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr α.1) E₁.π) D.fst =
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr α.val) E₁.π) D.fst =
         A.comp (by omega : (0 : ℤ) + 0 = 0)
           (A.comp (by omega : (0 : ℤ) + 0 = 0)
             (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr E₂.π) c₀) D.fst := by
-    rw [← assoc₀ D.inr α.1 E₁.π, ← hpi_c, assoc₀ D.inr E₂.π c₀]
+    rw [← assoc₀ D.inr α.val E₁.π, ← hpi_c, assoc₀ D.inr E₂.π c₀]
   have hterm₂ :
       A.comp (by omega : (0 : ℤ) + 0 = 0)
           (A.comp (by omega : (0 : ℤ) + 0 = 0)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr E₂.π) E₂.a.1) D.snd =
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr E₂.π) E₂.a.val) D.snd =
         A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr D.snd := by
-    rw [← assoc₀ D.inr E₂.π E₂.a.1, E₂.π_a]
+    rw [← assoc₀ D.inr E₂.π E₂.a.val, E₂.π_a]
     simp [A.comp_id]
   have hterm₃ :
       A.comp (by omega : (0 : ℤ) + 0 = 0)
           (A.comp (by omega : (0 : ℤ) + 0 = 0)
             (A.comp (by omega : (0 : ℤ) + 0 = 0)
-              (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₂.b.1) E₂.a.1) D.snd = 0 := by
-    rw [← assoc₀ D.inl E₁.s E₂.b.1,
-      ← assoc₀ D.inl (A.comp (by omega : (0 : ℤ) + 0 = 0) E₁.s E₂.b.1) E₂.a.1,
-      ← assoc₀ E₁.s E₂.b.1 E₂.a.1, GradedSplitShortExact.comp_zero E₂]
+              (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₂.b.val) E₂.a.val) D.snd = 0 := by
+    rw [← assoc₀ D.inl E₁.s E₂.b.val,
+      ← assoc₀ D.inl (A.comp (by omega : (0 : ℤ) + 0 = 0) E₁.s E₂.b.val) E₂.a.val,
+      ← assoc₀ E₁.s E₂.b.val E₂.a.val, GradedSplitShortExact.comp_zero E₂]
     simp
   have hterm₄ :
       A.comp (by omega : (0 : ℤ) + 0 = 0)
           (A.comp (by omega : (0 : ℤ) + 0 = 0)
             (A.comp (by omega : (0 : ℤ) + 0 = 0)
-              (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₂.b.1) c₀) D.fst =
+              (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₂.b.val) c₀) D.fst =
         A.comp (by omega : (0 : ℤ) + 0 = 0)
           (A.comp (by omega : (0 : ℤ) + 0 = 0)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₁.b.1) D.fst := by
-    rw [← assoc₀ D.inl E₁.s E₂.b.1,
-      ← assoc₀ D.inl (A.comp (by omega : (0 : ℤ) + 0 = 0) E₁.s E₂.b.1) c₀,
-      ← assoc₀ E₁.s E₂.b.1 c₀, hc_b, assoc₀ D.inl E₁.s E₁.b.1]
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₁.b.val) D.fst := by
+    rw [← assoc₀ D.inl E₁.s E₂.b.val,
+      ← assoc₀ D.inl (A.comp (by omega : (0 : ℤ) + 0 = 0) E₁.s E₂.b.val) c₀,
+      ← assoc₀ E₁.s E₂.b.val c₀, hc_b, assoc₀ D.inl E₁.s E₁.b.val]
   have hsum :
       A.comp (by omega : (0 : ℤ) + 0 = 0)
           (A.comp (by omega : (0 : ℤ) + 0 = 0)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.a.1) E₁.π) D.fst +
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.a.val) E₁.π) D.fst +
         A.comp (by omega : (0 : ℤ) + 0 = 0)
           (A.comp (by omega : (0 : ℤ) + 0 = 0)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₁.b.1) D.fst =
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₁.b.val) D.fst =
       A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl D.fst := by
-    rw [← assoc₀ D.inl E₁.a.1 E₁.π, ← assoc₀ D.inl E₁.s E₁.b.1, ← A.comp_add_left,
+    rw [← assoc₀ D.inl E₁.a.val E₁.π, ← assoc₀ D.inl E₁.s E₁.b.val, ← A.comp_add_left,
       ← A.comp_add_right, E₁.a_π_add_s_b]
     simp [A.comp_id]
   let E : GradedSplitShortExact (A := A) x D.pt Z := {
@@ -288,20 +288,20 @@ public theorem ConeSituationIso.exists_admissibleMono_factorization
     s := s₀
     π_a := by
       dsimp [pi₀, a₀]
-      rw [A.comp_add_right, ← assoc₀ E₁.π D.fst (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr α.1),
-        ← assoc₀ E₁.π D.fst (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.a.1), fst_inr_comp,
+      rw [A.comp_add_right, ← assoc₀ E₁.π D.fst (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr α.val),
+        ← assoc₀ E₁.π D.fst (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.a.val), fst_inr_comp,
         fst_inl_comp, E₁.π_a]
       simp [A.comp_zero_right]
     b_s := by
       dsimp [b₀, s₀, bb]
       simp only [A.comp_sub_left, ← assoc₀, A.comp_sub_right, snd_inr_comp, snd_inl_comp,
         sub_zero, fst_inr_comp, fst_inl_comp, zero_sub, comp_neg_right, sub_neg_eq_add]
-      rw [assoc₀ c₀ E₁.s E₂.b.1, hc_s, E₂.a_π_add_s_b]
+      rw [assoc₀ c₀ E₁.s E₂.b.val, hc_s, E₂.a_π_add_s_b]
     π_s := by
       dsimp [pi₀, s₀]
       rw [A.comp_sub_right, ← assoc₀ E₁.π D.fst (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr E₂.π),
         ← assoc₀ E₁.π D.fst (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) E₁.s E₂.b.1)), fst_inr_comp, fst_inl_comp, e1pi_s]
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) E₁.s E₂.b.val)), fst_inr_comp, fst_inl_comp, e1pi_s]
       simp
     a_π_add_s_b := by
       dsimp [a₀, pi₀, s₀, b₀, aa, bb]
@@ -311,7 +311,7 @@ public theorem ConeSituationIso.exists_admissibleMono_factorization
       rw [add_comm (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inr D.snd)
           (A.comp (by omega : (0 : ℤ) + 0 = 0)
             (A.comp (by omega : (0 : ℤ) + 0 = 0)
-              (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₁.b.1) D.fst),
+              (A.comp (by omega : (0 : ℤ) + 0 = 0) D.inl E₁.s) E₁.b.val) D.fst),
         ← add_assoc, hsum, D.fst_inl_add_snd_inr]
   }
   refine ⟨D.pt, Z, E, p₂, ι₂, ?_, ?_, ?_⟩

@@ -69,21 +69,21 @@ by what it does on global functions. -/
 def homOverEquivAppTopOver (U V : Scheme.{u}) [IsAffine V] (pV : V ⟶ Y) (pU : U ⟶ Y) :
     {f : U ⟶ V // f ≫ pV = pU} ≃
       {φ : Γ(V, ⊤) ⟶ Γ(U, ⊤) // pV.appTop ≫ φ = pU.appTop} where
-  toFun f := ⟨f.1.appTop, by rw [← Scheme.Hom.comp_appTop, f.2]⟩
-  invFun φ := ⟨schemeHomOfAppTop U V φ.1, by
+  toFun f := ⟨f.val.appTop, by rw [← Scheme.Hom.comp_appTop, f.property]⟩
+  invFun φ := ⟨schemeHomOfAppTop U V φ.val, by
     refine (schemeHomEquivAppTop U Y).injective ?_
     rw [schemeHomEquivAppTop_apply, schemeHomEquivAppTop_apply, Scheme.Hom.comp_appTop,
       appTop_schemeHomOfAppTop]
-    exact φ.2⟩
-  left_inv f := Subtype.ext (schemeHomOfAppTop_appTop U V f.1)
-  right_inv φ := Subtype.ext (appTop_schemeHomOfAppTop U V φ.1)
+    exact φ.property⟩
+  left_inv f := Subtype.ext (schemeHomOfAppTop_appTop U V f.val)
+  right_inv φ := Subtype.ext (appTop_schemeHomOfAppTop U V φ.val)
 
 /-- The ring map attached to a `Y`-morphism `f : U ⟶ V` by `homOverEquivAppTopOver` is
 `f.appTop`. -/
 @[simp]
 theorem homOverEquivAppTopOver_apply_coe (U V : Scheme.{u}) [IsAffine V] (pV : V ⟶ Y) (pU : U ⟶ Y)
     (f : {f : U ⟶ V // f ≫ pV = pU}) :
-    (homOverEquivAppTopOver U V pV pU f).1 = f.1.appTop :=
+    (homOverEquivAppTopOver U V pV pU f).val = f.val.appTop :=
   rfl
 
 /-- The `Y`-morphism attached to a compatible ring map `φ` by the inverse of
@@ -91,7 +91,7 @@ theorem homOverEquivAppTopOver_apply_coe (U V : Scheme.{u}) [IsAffine V] (pV : V
 @[simp]
 theorem homOverEquivAppTopOver_symm_apply_coe (U V : Scheme.{u}) [IsAffine V] (pV : V ⟶ Y)
     (pU : U ⟶ Y) (φ : {φ : Γ(V, ⊤) ⟶ Γ(U, ⊤) // pV.appTop ≫ φ = pU.appTop}) :
-    ((homOverEquivAppTopOver U V pV pU).symm φ).1 = schemeHomOfAppTop U V φ.1 :=
+    ((homOverEquivAppTopOver U V pV pU).symm φ).val = schemeHomOfAppTop U V φ.val :=
   rfl
 
 section Presentation
@@ -120,11 +120,11 @@ variable {U V pV pU P}
 def toHomOver (pres : StandardPresentationOver V pV P)
     (φ : {φ : Γ(V, ⊤) ⟶ Γ(U, ⊤) // pV.appTop ≫ φ = pU.appTop}) :
     MvPolynomial.HomOver P pU.appTop.hom :=
-  ⟨(pres.iso.inv ≫ φ.1).hom, by
+  ⟨(pres.iso.inv ≫ φ.val).hom, by
     have h : CommRingCat.ofHom (MvPolynomial.quotientSpanRangeStructureMap P) ≫
-        pres.iso.inv ≫ φ.1 = pU.appTop := by
+        pres.iso.inv ≫ φ.val = pU.appTop := by
       rw [← pres.comp_iso_hom, Category.assoc, Iso.hom_inv_id_assoc]
-      exact φ.2
+      exact φ.property
     have := congrArg CommRingCat.Hom.hom h
     rwa [CommRingCat.hom_comp, CommRingCat.hom_ofHom] at this⟩
 
@@ -132,8 +132,8 @@ def toHomOver (pres : StandardPresentationOver V pV P)
 def ofHomOver (pres : StandardPresentationOver V pV P)
     (ψ : MvPolynomial.HomOver P pU.appTop.hom) :
     {φ : Γ(V, ⊤) ⟶ Γ(U, ⊤) // pV.appTop ≫ φ = pU.appTop} :=
-  ⟨pres.iso.hom ≫ CommRingCat.ofHom ψ.1, by
-    rw [← Category.assoc, pres.comp_iso_hom, ← CommRingCat.ofHom_comp, ψ.2]
+  ⟨pres.iso.hom ≫ CommRingCat.ofHom ψ.val, by
+    rw [← Category.assoc, pres.comp_iso_hom, ← CommRingCat.ofHom_comp, ψ.property]
     exact (CommRingCat.ofHom_hom _).symm⟩
 
 /-- A compatible ring map `Γ(V, ⊤) ⟶ Γ(U, ⊤)` is the same thing as a point of the presented
@@ -145,11 +145,11 @@ def homOverEquiv (pres : StandardPresentationOver V pV P) :
   invFun := pres.ofHomOver (pU := pU)
   left_inv φ := by
     refine Subtype.ext ?_
-    change pres.iso.hom ≫ CommRingCat.ofHom (pres.iso.inv ≫ φ.1).hom = φ.1
+    change pres.iso.hom ≫ CommRingCat.ofHom (pres.iso.inv ≫ φ.val).hom = φ.val
     rw [CommRingCat.ofHom_hom, Iso.hom_inv_id_assoc]
   right_inv ψ := by
     refine Subtype.ext ?_
-    change (pres.iso.inv ≫ pres.iso.hom ≫ CommRingCat.ofHom ψ.1).hom = ψ.1
+    change (pres.iso.inv ≫ pres.iso.hom ≫ CommRingCat.ofHom ψ.val).hom = ψ.val
     rw [Iso.inv_hom_id_assoc, CommRingCat.hom_ofHom]
 
 end StandardPresentationOver
@@ -176,8 +176,8 @@ def homOverEquivSolutions (pres : StandardPresentationOver V pV P) :
 class of `xᵢ` under the ring map `Γ(Y, ⊤)[x₁, …, x_n]/(P₁, …, P_n) ≅ Γ(V, ⊤) ⟶ Γ(U, ⊤)`. -/
 theorem homOverEquivSolutions_apply_coe (pres : StandardPresentationOver V pV P)
     (f : {f : U ⟶ V // f ≫ pV = pU}) (i : Fin n) :
-    (homOverEquivSolutions U V pV pU P pres f).1 i =
-      (pres.iso.inv ≫ f.1.appTop).hom
+    (homOverEquivSolutions U V pV pU P pres f).val i =
+      (pres.iso.inv ≫ f.val.appTop).hom
         (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)) :=
   rfl
 
@@ -207,10 +207,10 @@ small étale site of `Y`, rather than of its sections over a single chart. -/
 theorem homOverEquivSolutions_naturality (pres : StandardPresentationOver V pV P)
     (k : U' ⟶ U) (hk : k ≫ pU = pU') (f : {f : U ⟶ V // f ≫ pV = pU}) (i : Fin n) :
     (homOverEquivSolutions U' V pV pU' P pres
-        ⟨k ≫ f.1, by rw [Category.assoc, f.2, hk]⟩).1 i =
-      k.appTop ((homOverEquivSolutions U V pV pU P pres f).1 i) := by
+        ⟨k ≫ f.val, by rw [Category.assoc, f.property, hk]⟩).val i =
+      k.appTop ((homOverEquivSolutions U V pV pU P pres f).val i) := by
   rw [homOverEquivSolutions_apply_coe, homOverEquivSolutions_apply_coe]
-  have h : pres.iso.inv ≫ (k ≫ f.1).appTop = (pres.iso.inv ≫ f.1.appTop) ≫ k.appTop := by
+  have h : pres.iso.inv ≫ (k ≫ f.val).appTop = (pres.iso.inv ≫ f.val.appTop) ≫ k.appTop := by
     rw [Scheme.Hom.comp_appTop, Category.assoc]
   exact congrArg (fun φ : CommRingCat.of
       (MvPolynomial (Fin n) Γ(Y, ⊤) ⧸ Ideal.span (Set.range P)) ⟶ Γ(U', ⊤) =>

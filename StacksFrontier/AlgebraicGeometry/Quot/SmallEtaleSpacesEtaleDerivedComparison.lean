@@ -81,12 +81,20 @@ spaces-étale ringed topoi are stated over.
 * [Stacks Project, Tag 0GYY](https://stacks.math.columbia.edu/tag/0GYY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_toSpacesEtaleModules
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-! ### The universe lift over the lifted structure sheaf is exact -/
 
@@ -96,7 +104,7 @@ universe u v w
 
 variable (X : AlgebraicGeometry.RingedSite.{u, v, w})
 
-attribute [local implicit_reducible] liftRingedSite CategoryTheory.sheafCompose
+attribute [local implicit_reducible] liftRingedSite
 
 /-- The universe lift of sheaves of modules, read on the underlying sheaves of abelian groups, is
 the universe lift of abelian sheaves. -/
@@ -116,7 +124,7 @@ theorem preservesFiniteLimits_liftModuleFunctor :
       (Stacks.SheafOfModules.Tensor.ringSheaf (liftRingedSite.{u, v, w} X).O) ⋙
     PresheafOfModules.toPresheaf _
   have : PreservesFiniteLimits (liftModuleFunctor.{u, v, w} X ⋙ G) := by
-    show PreservesFiniteLimits
+    change PreservesFiniteLimits
       ((_root_.SheafOfModules.forget.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⋙
           PresheafOfModules.toPresheaf _) ⋙
         (Functor.whiskeringRight _ AddCommGrpCat.{w} AddCommGrpCat.{max u v w}).obj
@@ -167,7 +175,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 theorem preservesFiniteLimits_toSpacesEtaleModules (X : AlgebraicSpaces B S hS) :
     PreservesFiniteLimits (toSpacesEtaleModules B S hS X) := by
   have := Stacks.SheafOfModules.CoherentLift.preservesFiniteLimits_liftModuleFunctor.{u + 1, u, u}
-    (smallEtaleRingedSite B S hS X.1 X.2)
+    (smallEtaleRingedSite B S hS X.obj X.property)
   unfold toSpacesEtaleModules
   infer_instance
 
@@ -175,11 +183,11 @@ theorem preservesFiniteLimits_toSpacesEtaleModules (X : AlgebraicSpaces B S hS) 
 theorem preservesFiniteColimits_toSpacesEtaleModules (X : AlgebraicSpaces B S hS) :
     PreservesFiniteColimits (toSpacesEtaleModules B S hS X) := by
   have := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, u + 1}
-    (J := (smallEtaleRingedSite B S hS X.1 X.2).J)
+    (J := (smallEtaleRingedSite B S hS X.obj X.property).J)
   have := Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, u + 1}
-    (J := (smallEtaleRingedSite B S hS X.1 X.2).J)
+    (J := (smallEtaleRingedSite B S hS X.obj X.property).J)
   have := Stacks.SheafOfModules.CoherentLift.preservesFiniteColimits_liftModuleFunctor.{u + 1, u, u}
-    (smallEtaleRingedSite B S hS X.1 X.2)
+    (smallEtaleRingedSite B S hS X.obj X.property)
   unfold toSpacesEtaleModules
   infer_instance
 
@@ -189,7 +197,7 @@ theorem preservesFiniteColimits_toSpacesEtaleModules (X : AlgebraicSpaces B S hS
 morphisms of spaces-étale ringed topoi of Stacks 0DE7 and their pullbacks and derived pullbacks
 are stated over the ringed topos, so this is the form in which `ι` is composed with them. -/
 abbrev toSpacesEtaleRingedToposModules (X : AlgebraicSpaces B S hS) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ SheafOfModules.{u + 1}
+    Modules.{u, u} B S hS X.obj X.property ⥤ SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedTopos B S hS X).O) :=
   toSpacesEtaleModules B S hS X
 
@@ -201,7 +209,8 @@ category of modules on the small étale site of `X` with sections in `Type u` to
 on the spaces-étale site of `X` with sections in `Type (u + 1)`. -/
 def smallEtaleSpacesEtaleDerivedFunctor (X : AlgebraicSpaces B S hS) :
     derivedModules B S hS X ⥤ spacesEtaleDerivedModules B S hS X :=
-  letI : HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2) := HasDerivedCategory.standard _
+  letI : HasDerivedCategory (Modules.{u, u} B S hS X.obj
+      X.property) := HasDerivedCategory.standard _
   letI : HasDerivedCategory (SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedTopos B S hS X).O)) :=
     HasDerivedCategory.standard _
@@ -214,7 +223,7 @@ theorem nonempty_smallEtaleSpacesEtaleDerivedFunctor_shift_iso (X : AlgebraicSpa
     (K : derivedModules B S hS X) (i : ℤ) :
     Nonempty ((smallEtaleSpacesEtaleDerivedFunctor B S hS X).obj (K⟦i⟧) ≅
       ((smallEtaleSpacesEtaleDerivedFunctor B S hS X).obj K)⟦i⟧) := by
-  let : HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2) := HasDerivedCategory.standard _
+  let : HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property) := HasDerivedCategory.standard _
   let : HasDerivedCategory (SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedTopos B S hS X).O)) :=
     HasDerivedCategory.standard _
@@ -227,14 +236,14 @@ pseudo-coherent object of `D(𝒪_X)` has quasi-coherent cohomology sheaves (Sta
 preserves quasi-coherence, and the cohomology of `Φ_X(K)` is `ι` of that of `K`. -/
 theorem derivedCategoryB_smallEtaleSpacesEtaleDerivedFunctor_obj (X : AlgebraicSpaces B S hS)
     (K : derivedModules B S hS X)
-    (hK : letI : HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+    (hK : letI : HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
         HasDerivedCategory.standard _
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K) :
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K) :
     @DerivedCategoryB.derivedCategoryB _ _ _ (HasDerivedCategory.standard _)
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u + 1, u + 1, u + 1}
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedTopos B S hS X).O))
       ((smallEtaleSpacesEtaleDerivedFunctor B S hS X).obj K) := by
-  let : HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2) := HasDerivedCategory.standard _
+  let : HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property) := HasDerivedCategory.standard _
   let : HasDerivedCategory (SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedTopos B S hS X).O)) :=
     HasDerivedCategory.standard _
@@ -243,11 +252,11 @@ theorem derivedCategoryB_smallEtaleSpacesEtaleDerivedFunctor_obj (X : AlgebraicS
   exact DerivedCategoryB.derivedCategoryB_mapDerivedCategory_obj
     (toSpacesEtaleRingedToposModules B S hS X)
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) _
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))) _
     (fun M hM => by
       have : M.IsQuasicoherentOnSite := hM
       exact isQuasicoherentOnSite_toSpacesEtaleModules B S hS X M)
-    (derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 K hK)
+    (derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property K hK)
 
 /-! ### The sheaf-site Löwenheim–Skolem statement -/
 
@@ -290,8 +299,8 @@ section Bridge
 morphism of algebraic spaces: base change of the spaces-étale sites, with the pullback of global
 regular functions along the projections. -/
 abbrev spacesEtaleRingedSiteHomOfHom {X Y : AlgebraicSpaces T.fppfSite S T.fppf_mem} (f : X ⟶ Y) :
-    RingedSite.Hom (spacesEtaleRingedTopos T.fppfSite S T.fppf_mem X).toRingedSite
-      (spacesEtaleRingedTopos T.fppfSite S T.fppf_mem Y).toRingedSite :=
+    RingedSite.Hom (spacesEtaleRingedTopos T.fppfSite S T.fppf_mem X)
+      (spacesEtaleRingedTopos T.fppfSite S T.fppf_mem Y) :=
   RingedSite.Hom.ofRingedToposSiteHom
     (BigEtaleSpaceSite.smallEtaleRingedSiteHom (T) f)
     (spacesBaseChange_isMorphismOfSites T.fppfSite S T.fppf_mem f)
@@ -493,7 +502,7 @@ the intertwinings for `g` and `f` followed by the composition comparison of the 
 direct images. -/
 theorem spacesEtalePushforwardToSpacesEtaleModulesIso_comp_hom_app
     {X Y Z : AlgebraicSpaces T.fppfSite S T.fppf_mem}
-    (f : X ⟶ Y) (g : Y ⟶ Z) (M : Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2) :
+    (f : X ⟶ Y) (g : Y ⟶ Z) (M : Modules.{u, u} T.fppfSite S T.fppf_mem X.obj X.property) :
     (toSpacesEtaleRingedToposModules T.fppfSite S T.fppf_mem Z).map
     ((modulePushforwardCompIso T.fppfSite S T.fppf_mem f g).hom.app M) ≫
         (spacesEtalePushforwardToSpacesEtaleModulesIso (f ≫ g)).hom.app M =
@@ -509,7 +518,7 @@ theorem spacesEtalePushforwardToSpacesEtaleModulesIso_comp_hom_app
   have hn := (spacesEtalePushforwardIsoPushforwardTopos g).inv.naturality
     ((BigEtaleSpaceSite.toSpacesEtaleModulesPushforwardIso T f).hom.app M)
   have e : ∀ {A B : AlgebraicSpaces T.fppfSite S T.fppf_mem} (k : A ⟶ B)
-      (M : Modules.{u, u} T.fppfSite S T.fppf_mem A.1 A.2),
+      (M : Modules.{u, u} T.fppfSite S T.fppf_mem A.obj A.property),
       (spacesEtalePushforwardToSpacesEtaleModulesIso k).hom.app M =
         (BigEtaleSpaceSite.toSpacesEtaleModulesPushforwardIso T k).hom.app M ≫
           (spacesEtalePushforwardIsoPushforwardTopos k).inv.app
@@ -543,7 +552,7 @@ pullbacks induced by that of the direct images, followed by the intertwining for
 composition comparison of Stacks 03LU. -/
 theorem spacesEtalePullbackToSpacesEtaleModulesHom_comp_app'
     {X Y Z : AlgebraicSpaces T.fppfSite S T.fppf_mem} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} T.fppfSite S T.fppf_mem Z.1 Z.2) :
+    (N : Modules.{u, u} T.fppfSite S T.fppf_mem Z.obj Z.property) :
     (Adjunction.leftAdjointCompIso (spacesEtalePullbackAdjunction g)
         (spacesEtalePullbackAdjunction f) (spacesEtalePullbackAdjunction (f ≫ g))
         (spacesEtalePushforwardModulesCompIso f g)).hom.app
@@ -639,7 +648,7 @@ attribute [local instance] preservesFiniteLimits_toSpacesEtaleModules
 /-- The standard model of the derived category of modules on the small étale site, the model
 `AlgebraicGeometry.Space.derivedModules` is built in. -/
 local instance hasDerivedCategory_smallEtaleModules (X : AlgebraicSpaces T.fppfSite S T.fppf_mem) :
-    HasDerivedCategory (Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2) :=
+    HasDerivedCategory (Modules.{u, u} T.fppfSite S T.fppf_mem X.obj X.property) :=
   HasDerivedCategory.standard _
 
 /-- The standard model of the derived category of modules on the spaces-étale site, the model
@@ -696,7 +705,7 @@ abbrev smallEtaleSpacesEtaleDerivedPullCounit {X Y : AlgebraicSpaces T.fppfSite 
 /-- **`Lf^* ⋙ Φ_X` is a left derived functor** of degreewise pullback followed by `Φ_X`, with
 the comparison `smallEtaleSpacesEtaleDerivedPullCounit`: `Lf^*` is computed on K-flat
 complexes, so it stays a left derived functor after composition with any functor. -/
-instance isLeftDerivedFunctor_smallEtaleSpacesEtaleDerivedPull
+theorem isLeftDerivedFunctor_smallEtaleSpacesEtaleDerivedPull
     {X Y : AlgebraicSpaces T.fppfSite S T.fppf_mem}
     (f : X ⟶ Y) :
     ((smallEtaleDerivedPullbackData T.fppfSite S T.fppf_mem).pull f ⋙
@@ -717,6 +726,9 @@ instance isLeftDerivedFunctor_smallEtaleSpacesEtaleDerivedPull
     ((derivedModulePullbackLeftDerived T.fppfSite S T.fppf_mem).L f)
     ((derivedModulePullbackLeftDerived T.fppfSite S T.fppf_mem).α f)
     (smallEtaleSpacesEtaleDerivedFunctor T.fppfSite S T.fppf_mem X)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isLeftDerivedFunctor_smallEtaleSpacesEtaleDerivedPull
 
 /-- The comparison of `Φ_Y ⋙ Lf_{spaces}^*` with the same underived functor: `Φ_Y` on complexes,
 the comparison of Stacks 06YY on the spaces-étale sites, the underived intertwining
@@ -746,7 +758,8 @@ def spacesEtaleSmallEtaleDerivedPullCounit {X Y : AlgebraicSpaces T.fppfSite S T
 composite of the components of its four constituent comparisons. -/
 theorem spacesEtaleSmallEtaleDerivedPullCounit_app {X Y : AlgebraicSpaces T.fppfSite S T.fppf_mem}
     (f : X ⟶ Y)
-    (P : HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.1 Y.2) (ComplexShape.up ℤ)) :
+    (P : HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.obj Y.property)
+        (ComplexShape.up ℤ)) :
     (spacesEtaleSmallEtaleDerivedPullCounit f).app P =
       𝟙 _ ≫ (spacesEtaleDerivedPull T.fppfSite S T.fppf_mem f).map
           ((toSpacesEtaleRingedToposModules T.fppfSite S T.fppf_mem
@@ -782,7 +795,8 @@ complex `P` in the derived category and followed by the component of
 theorem smallEtaleSpacesEtaleDerivedPullComparison_fac_app
     {X Y : AlgebraicSpaces T.fppfSite S T.fppf_mem}
     (f : X ⟶ Y)
-    (P : HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.1 Y.2) (ComplexShape.up ℤ)) :
+    (P : HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.obj Y.property)
+        (ComplexShape.up ℤ)) :
     (smallEtaleSpacesEtaleDerivedPullComparison f).app (DerivedCategory.Qh.obj P) ≫
         (smallEtaleSpacesEtaleDerivedPullCounit f).app P =
       (spacesEtaleSmallEtaleDerivedPullCounit f).app P :=
@@ -793,7 +807,8 @@ which the comparison of Stacks 06YY on the spaces-étale sites is invertible at 
 theorem isIso_spacesEtaleSmallEtaleDerivedPullCounit_app
     {X Y : AlgebraicSpaces T.fppfSite S T.fppf_mem}
     (f : X ⟶ Y)
-    (P : HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.1 Y.2) (ComplexShape.up ℤ))
+    (P : HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.obj Y.property)
+        (ComplexShape.up ℤ))
     (h : IsIso ((derivedPullbackComparison
         (SimplicialSpacesEtaleSite.spacesEtaleRingedToposHom f)).app
           (((toSpacesEtaleRingedToposModules T.fppfSite S T.fppf_mem Y).mapHomotopyCategory
@@ -822,14 +837,15 @@ theorem isIso_smallEtaleSpacesEtaleDerivedPullComparison_of_isIso
     {X Y : AlgebraicSpaces T.fppfSite S T.fppf_mem}
     (f : X ⟶ Y)
     (h : ∀ P :
-      HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.1 Y.2) (ComplexShape.up ℤ),
+      HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.obj Y.property)
+          (ComplexShape.up ℤ),
       (derivedModulePullbackLeftDerived T.fppfSite S T.fppf_mem).R Y P →
         IsIso ((derivedPullbackComparison
           (SimplicialSpacesEtaleSite.spacesEtaleRingedToposHom f)).app
             (((toSpacesEtaleRingedToposModules T.fppfSite S T.fppf_mem Y).mapHomotopyCategory
               (ComplexShape.up ℤ)).obj P))) :
     IsIso (smallEtaleSpacesEtaleDerivedPullComparison f) := by
-  have hF : ∀ {M N : HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.1 Y.2)
+  have hF : ∀ {M N : HomotopyCategory (Modules.{u, u} T.fppfSite S T.fppf_mem Y.obj Y.property)
       (ComplexShape.up ℤ)} (s : M ⟶ N), HomotopyCategory.quasiIso _ _ s →
         (derivedModulePullbackLeftDerived T.fppfSite S T.fppf_mem).R Y M →
         (derivedModulePullbackLeftDerived T.fppfSite S T.fppf_mem).R Y N →

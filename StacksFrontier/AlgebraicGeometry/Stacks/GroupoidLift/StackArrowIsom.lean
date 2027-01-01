@@ -99,7 +99,7 @@ noncomputable def pairCmp {C : SmallAlg (ringOf B S hS T') B.cutoff}
 theorem pairCmp_hom_fac {C : SmallAlg (ringOf B S hS T') B.cutoff}
     (h : (pairAlg P).obj →ₐ[ringOf B S hS T'] C.obj)
     (u : P.obj →ₐ[ringOf B S hS T'] (pairAlg P).obj) :
-    (pairCmp a ι h u).hom.1 ≫
+    (pairCmp a ι h u).hom.val ≫
       Functor.IsPreFibered.pullbackMap (ξ_obj a ι u) (specOverMap (SmallAlg.homMk h)) =
       trans a ι (SmallAlg.homMk h) u :=
   Functor.fiberIsoOfCartesian_hom_fac (p := 𝒳.val.p) (z := ξF a ι (h.comp u))
@@ -112,7 +112,7 @@ the chosen pullback arrow. -/
 theorem pairCmp_inv_fac {C : SmallAlg (ringOf B S hS T') B.cutoff}
     (h : (pairAlg P).obj →ₐ[ringOf B S hS T'] C.obj)
     (u : P.obj →ₐ[ringOf B S hS T'] (pairAlg P).obj) :
-    (pairCmp a ι h u).inv.1 ≫ trans a ι (SmallAlg.homMk h) u =
+    (pairCmp a ι h u).inv.val ≫ trans a ι (SmallAlg.homMk h) u =
       Functor.IsPreFibered.pullbackMap (ξ_obj a ι u) (specOverMap (SmallAlg.homMk h)) :=
   Functor.fiberIsoOfCartesian_inv_fac (p := 𝒳.val.p) (z := ξF a ι (h.comp u))
     (z' := Functor.pullbackFiber 𝒳.val.p (ξF a ι u) (pairOver P h).hom)
@@ -126,8 +126,8 @@ noncomputable def morToArr {C : SmallAlg (ringOf B S hS T') B.cutoff}
         Functor.pullbackFiber 𝒳.val.p (pairObj₁ a ι) (pairOver P h).hom) : Arr a ι C where
   src := h.comp (vtx₀ P)
   tgt := h.comp (vtx₁ P)
-  hom := ((pairCmp a ι h (vtx₀ P)).hom ≫ m ≫ (pairCmp a ι h (vtx₁ P)).inv).1
-  lift := ((pairCmp a ι h (vtx₀ P)).hom ≫ m ≫ (pairCmp a ι h (vtx₁ P)).inv).2
+  hom := ((pairCmp a ι h (vtx₀ P)).hom ≫ m ≫ (pairCmp a ι h (vtx₁ P)).inv).val
+  lift := ((pairCmp a ι h (vtx₀ P)).hom ≫ m ≫ (pairCmp a ι h (vtx₁ P)).inv).property
 
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj T')] in
 variable (P) in
@@ -184,8 +184,8 @@ theorem exists_morToArr_eq {C : SmallAlg (ringOf B S hS T') B.cutoff} (g : Arr a
   let F : ξF a ι (h.comp (vtx₀ P)) ⟶ ξF a ι (h.comp (vtx₁ P)) := ⟨φ, hl⟩
   refine ⟨h, (pairCmp a ι h (vtx₀ P)).inv ≫ F ≫ (pairCmp a ι h (vtx₁ P)).hom, ?_⟩
   refine Arr.ext_heq rfl rfl (heq_of_eq ?_)
-  show ((pairCmp a ι h (vtx₀ P)).hom ≫ ((pairCmp a ι h (vtx₀ P)).inv ≫ F ≫
-    (pairCmp a ι h (vtx₁ P)).hom) ≫ (pairCmp a ι h (vtx₁ P)).inv).1 = F.1
+  change ((pairCmp a ι h (vtx₀ P)).hom ≫ ((pairCmp a ι h (vtx₀ P)).inv ≫ F ≫
+    (pairCmp a ι h (vtx₁ P)).hom) ≫ (pairCmp a ι h (vtx₁ P)).inv).val = F.val
   simp only [Iso.hom_inv_id_assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- The morphism of the slice over `Spec (P ⊗ P)` induced by `f : C ⟶ D`. -/
@@ -198,26 +198,27 @@ noncomputable def pairOverMap {C D : SmallAlg (ringOf B S hS T') B.cutoff} (f : 
 theorem pairCmp_naturality {C D : SmallAlg (ringOf B S hS T') B.cutoff} (f : C ⟶ D)
     (h : (pairAlg P).obj →ₐ[ringOf B S hS T'] C.obj)
     (u : P.obj →ₐ[ringOf B S hS T'] (pairAlg P).obj) :
-    (pairCmp a ι (f.hom.hom.comp h) u).hom.1 ≫
+    (pairCmp a ι (f.hom.hom.comp h) u).hom.val ≫
         Functor.pullbackFiberMap 𝒳.val.p (ξF a ι u) (pairOverMap f h) =
-      trans a ι f (h.comp u) ≫ (pairCmp a ι h u).hom.1 := by
+      trans a ι f (h.comp u) ≫ (pairCmp a ι h u).hom.val := by
   have := 𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift (specOverMap (SmallAlg.homMk h))
     (Functor.IsPreFibered.pullbackMap (ξ_obj a ι u) (specOverMap (SmallAlg.homMk h)))
-  have i₂ : 𝒳.val.p.IsHomLift (𝟙 (specOver D)) (pairCmp a ι (f.hom.hom.comp h) u).hom.1 :=
-    (pairCmp a ι (f.hom.hom.comp h) u).hom.2
-  have i₃ : 𝒳.val.p.IsHomLift (𝟙 (specOver C)) (pairCmp a ι h u).hom.1 :=
-    (pairCmp a ι h u).hom.2
-  have j₁ : 𝒳.val.p.IsHomLift (specOverMap f) ((pairCmp a ι (f.hom.hom.comp h) u).hom.1 ≫
+  have i₂ : 𝒳.val.p.IsHomLift (𝟙 (specOver D)) (pairCmp a ι (f.hom.hom.comp h) u).hom.val :=
+    (pairCmp a ι (f.hom.hom.comp h) u).hom.property
+  have i₃ : 𝒳.val.p.IsHomLift (𝟙 (specOver C)) (pairCmp a ι h u).hom.val :=
+    (pairCmp a ι h u).hom.property
+  have j₁ : 𝒳.val.p.IsHomLift (specOverMap f) ((pairCmp a ι (f.hom.hom.comp h) u).hom.val ≫
       Functor.pullbackFiberMap 𝒳.val.p (ξF a ι u) (pairOverMap f h)) :=
     @IsHomLift.comp_lift_id_left _ _ _ _ 𝒳.val.p _ _ _ _ _ (specOverMap f) _
       (Functor.pullbackFiberMap_isHomLift 𝒳.val.p (ξF a ι u) (pairOverMap f h)) _ i₂
-  have j₂ : 𝒳.val.p.IsHomLift (specOverMap f) (trans a ι f (h.comp u) ≫ (pairCmp a ι h u).hom.1) :=
+  have j₂ : 𝒳.val.p.IsHomLift (specOverMap f)
+      (trans a ι f (h.comp u) ≫ (pairCmp a ι h u).hom.val) :=
     @IsHomLift.comp_lift_id_right _ _ _ _ 𝒳.val.p _ _ _ _ _ (specOverMap f) _ inferInstance _ i₃
   refine @Functor.IsStronglyCartesian.ext _ _ _ _ 𝒳.val.p _ _ _ _
     (specOverMap (SmallAlg.homMk h))
     (Functor.IsPreFibered.pullbackMap (ξ_obj a ι u) (specOverMap (SmallAlg.homMk h)))
     inferInstance _ _ (specOverMap f) _ _ j₁ j₂ ?_
-  refine ((Category.assoc _ _ _).trans ((congrArg ((pairCmp a ι (f.hom.hom.comp h) u).hom.1 ≫ ·)
+  refine ((Category.assoc _ _ _).trans ((congrArg ((pairCmp a ι (f.hom.hom.comp h) u).hom.val ≫ ·)
     (Functor.pullbackFiberMap_fac 𝒳.val.p (ξF a ι u) (pairOverMap f h))).trans
     (pairCmp_hom_fac a ι (f.hom.hom.comp h) u))).trans ?_
   refine Eq.trans ?_ ((Category.assoc _ _ _).trans
@@ -247,31 +248,31 @@ theorem map_morToArr {C D : SmallAlg (ringOf B S hS T') B.cutoff} (f : C ⟶ D)
   refine @Functor.IsStronglyCartesian.ext _ _ _ _ 𝒳.val.p _ _ _ _
     (specOverMap (SmallAlg.homMk h)) (trans a ι (SmallAlg.homMk h) (vtx₁ P))
     inferInstance _ _ (specOverMap f) _ _ k₁ k₂ ?_
-  show (((pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.1 ≫
-      (Functor.morRestrict 𝒳.val.p (pairObj₀ a ι) (pairObj₁ a ι) (pairOverMap f h) m).1 ≫
-      (pairCmp a ι (f.hom.hom.comp h) (vtx₁ P)).inv.1) ≫ trans a ι f (h.comp (vtx₁ P))) ≫
+  change (((pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.val ≫
+      (Functor.morRestrict 𝒳.val.p (pairObj₀ a ι) (pairObj₁ a ι) (pairOverMap f h) m).val ≫
+      (pairCmp a ι (f.hom.hom.comp h) (vtx₁ P)).inv.val) ≫ trans a ι f (h.comp (vtx₁ P))) ≫
       trans a ι (SmallAlg.homMk h) (vtx₁ P) =
-    (trans a ι f (h.comp (vtx₀ P)) ≫ (pairCmp a ι h (vtx₀ P)).hom.1 ≫ m.1 ≫
-      (pairCmp a ι h (vtx₁ P)).inv.1) ≫ trans a ι (SmallAlg.homMk h) (vtx₁ P)
+    (trans a ι f (h.comp (vtx₀ P)) ≫ (pairCmp a ι h (vtx₀ P)).hom.val ≫ m.val ≫
+      (pairCmp a ι h (vtx₁ P)).inv.val) ≫ trans a ι (SmallAlg.homMk h) (vtx₁ P)
   simp only [Category.assoc]
   refine ((Category.assoc _ _ _).trans ((Category.assoc _ _ _).trans
-    (congrArg ((pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.1 ≫ ·)
+    (congrArg ((pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.val ≫ ·)
       (Category.assoc _ _ _)))).trans ?_
-  refine (congrArg (fun t => (pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.1 ≫
-    (Functor.morRestrict 𝒳.val.p (pairObj₀ a ι) (pairObj₁ a ι) (pairOverMap f h) m).1 ≫
-    (pairCmp a ι (f.hom.hom.comp h) (vtx₁ P)).inv.1 ≫ t)
+  refine (congrArg (fun t => (pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.val ≫
+    (Functor.morRestrict 𝒳.val.p (pairObj₀ a ι) (pairObj₁ a ι) (pairOverMap f h) m).val ≫
+    (pairCmp a ι (f.hom.hom.comp h) (vtx₁ P)).inv.val ≫ t)
     (trans_comp a ι (SmallAlg.homMk h) f (vtx₁ P)).symm).trans ?_
-  refine (congrArg (fun t => (pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.1 ≫
-    (Functor.morRestrict 𝒳.val.p (pairObj₀ a ι) (pairObj₁ a ι) (pairOverMap f h) m).1 ≫ t)
+  refine (congrArg (fun t => (pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.val ≫
+    (Functor.morRestrict 𝒳.val.p (pairObj₀ a ι) (pairObj₁ a ι) (pairOverMap f h) m).val ≫ t)
     (pairCmp_inv_fac a ι (f.hom.hom.comp h) (vtx₁ P))).trans ?_
-  refine (congrArg (fun t => (pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.1 ≫ t)
+  refine (congrArg (fun t => (pairCmp a ι (f.hom.hom.comp h) (vtx₀ P)).hom.val ≫ t)
     (Functor.morRestrict_fac 𝒳.val.p (pairObj₀ a ι) (pairObj₁ a ι) (pairOverMap f h) m)).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
-  refine (congrArg (· ≫ m.1 ≫ Functor.IsPreFibered.pullbackMap (pairObj₁ a ι).2
+  refine (congrArg (· ≫ m.val ≫ Functor.IsPreFibered.pullbackMap (pairObj₁ a ι).property
     (pairOver P h).hom) (pairCmp_naturality a ι f h (vtx₀ P))).trans ?_
   refine (Category.assoc _ _ _).trans ?_
-  exact congrArg (fun t => trans a ι f (h.comp (vtx₀ P)) ≫ (pairCmp a ι h (vtx₀ P)).hom.1 ≫
-    m.1 ≫ t) (pairCmp_inv_fac a ι h (vtx₁ P)).symm
+  exact congrArg (fun t => trans a ι f (h.comp (vtx₀ P)) ≫ (pairCmp a ι h (vtx₀ P)).hom.val ≫
+    m.val ≫ t) (pairCmp_inv_fac a ι h (vtx₁ P)).symm
 
 end StackChart
 

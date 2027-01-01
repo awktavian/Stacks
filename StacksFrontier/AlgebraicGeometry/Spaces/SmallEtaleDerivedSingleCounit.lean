@@ -39,6 +39,11 @@ whose instance arguments differ from the defining ones, and the kernel then time
 that they agree.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -191,9 +196,7 @@ end Stacks.DerivedSingleCounit
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
+attribute [local instance] HasDerivedCategory.standard
 
 /-- **Moving `R(d)` past the counit of `L ⊣ R`**: if `L(b) ≫ ε = r₁ ≫ r₂` then
 `L(a ≫ (e ≫ b) ≫ R(d)) ≫ ε = L(a ≫ e) ≫ r₁ ≫ r₂ ≫ d`, by naturality of the counit. -/
@@ -212,10 +215,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 `(f_*M)[0] ≅ Qh(f_*(M[0]))`, then the unit `α` of `RF` at `M[0]`, then `RF` of the comparison
 `Qh(M[0]) ≅ M[0]`. -/
 theorem modulePushforwardSingleToRightDerived_app (f : X ⟶ Y)
-    (RF : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (RF : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF) (M : Modules.{u, u} B S hS X.1 X.2) :
+      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF) (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforwardSingleToRightDerived B S hS f RF α).app M =
       (Stacks.DerivedFunctor.mapSingleQhIso (modulePushforward B S hS f) 0).inv.app M ≫
         α.app ((HomotopyCategory.singleFunctor _ 0).obj M) ≫
@@ -230,7 +233,7 @@ the homotopy category, the comparison `Lf^* ⟶ f^*` of the derived pullback the
 degreewise counit `f^*f_*(H[0]) ⟶ H[0]`, and the identification of the image of `H[0]` with
 `H[0]`. -/
 theorem modulePushforwardSingleToDerived_counit_eq_homotopy (f : X ⟶ Y)
-    (H : Modules.{u, u} B S hS X.1 X.2) :
+    (H : Modules.{u, u} B S hS X.obj X.property) :
     (smallEtaleDerivedModulePullback B S hS f).map
         ((modulePushforwardSingleToDerived B S hS f).app H) ≫
       (smallEtaleDerivedModuleAdjunction B S hS f).counit.app

@@ -130,7 +130,7 @@ def reindexKFlatTensorRightIso
   let Lift : (kFlatComplexes X).FullSubcategory ⥤
       (kFlatComplexes (X.reindex J' e)).FullSubcategory :=
     ObjectProperty.lift _ ((kFlatComplexes X).ι ⋙ Φc) fun A =>
-      kFlat_reindexMod_map J' e X.O A.obj A.2
+      kFlat_reindexMod_map J' e X.O A.obj A.property
   let e3 : (kFlatComplexes X).ι ⋙ (Tensor.tensorComplex X.O).flip.obj L ⋙ Φc ≅
       (kFlatComplexes X).ι ⋙ Φc ⋙
         (Tensor.tensorComplex (X.reindex J' e).O).flip.obj (Φc.obj L) :=

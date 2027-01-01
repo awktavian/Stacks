@@ -185,8 +185,8 @@ public lemma sieve_generate_opensRangeSet {S : Scheme.{u}} {I : Type v} {X : I �
     (f : ∀ i, X i ⟶ S) [∀ i, IsOpenImmersion (f i)] :
     Sieve.generate (Presieve.ofArrows X f) =
       Sieve.generate (Presieve.ofArrows
-        (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ (V.1).toScheme)
-        (fun V ↦ (V.1).ι)) := by
+        (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ (V.val).toScheme)
+        (fun V ↦ (V.val).ι)) := by
   refine le_antisymm ?_ ?_
   · rw [Sieve.generate_le_iff]
     rintro Y g ⟨i⟩
@@ -217,27 +217,27 @@ public theorem essSurj_toDescentData_zariski (hess : ZariskiEssSurjToDescentData
     (modulePullbackPseudofunctor.toDescentData f).EssSurj := by
   have hu := isOpenImmersion_and_exists_mem_range_of_mem_zariskiPrecoverage hf
   have := hu.2
-  have hmem : ∀ x : S, ∃ V : {V : S.Opens // ∃ i, (f i).opensRange = V}, x ∈ V.1 := fun x ↦ by
+  have hmem : ∀ x : S, ∃ V : {V : S.Opens // ∃ i, (f i).opensRange = V}, x ∈ V.val := fun x ↦ by
     obtain ⟨i, hi⟩ := hu.1 x
     exact ⟨⟨(f i).opensRange, i, rfl⟩, hi⟩
-  have hcov : ⨆ V : {V : S.Opens // ∃ i, (f i).opensRange = V}, V.1 = ⊤ :=
+  have hcov : ⨆ V : {V : S.Opens // ∃ i, (f i).opensRange = V}, V.val = ⊤ :=
     iSup_eq_top_of_forall_exists_mem _ hmem
   have hpre : Presieve.ofArrows
-      (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ (V.1).toScheme)
-      (fun V ↦ (V.1).ι) ∈ Scheme.zariskiPrecoverage.{u} S := by
+      (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ (V.val).toScheme)
+      (fun V ↦ (V.val).ι) ∈ Scheme.zariskiPrecoverage.{u} S := by
     rw [Scheme.ofArrows_mem_precoverage_iff]
     refine ⟨fun x ↦ ?_, fun V ↦ inferInstance⟩
     obtain ⟨V, hV⟩ := hmem x
-    obtain ⟨y, hy⟩ : x ∈ Set.range (V.1).ι.base := by rw [(V.1).range_ι]; exact hV
+    obtain ⟨y, hy⟩ : x ∈ Set.range (V.val).ι.base := by rw [(V.val).range_ι]; exact hV
     exact ⟨V, y, hy⟩
   have hff := ((Pseudofunctor.isPrestackFor_ofArrows_iff modulePullbackPseudofunctor
-    (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ (V.1).ι)).mp
+    (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ (V.val).ι)).mp
       (isPrestackFor_zariski S _ hpre)).some
   have hEq : (modulePullbackPseudofunctor.toDescentData
-      (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ (V.1).ι)).IsEquivalence :=
+      (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ (V.val).ι)).IsEquivalence :=
     { faithful := hff.faithful
       full := hff.full
-      essSurj := hess (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ V.1) hcov }
+      essSurj := hess (fun V : {V : S.Opens // ∃ i, (f i).opensRange = V} ↦ V.val) hcov }
   exact ((Pseudofunctor.isStackFor_ofArrows_iff modulePullbackPseudofunctor f).mp
     ((Pseudofunctor.isStackFor_iff_of_sieve_eq modulePullbackPseudofunctor
         (sieve_generate_opensRangeSet f)).mpr

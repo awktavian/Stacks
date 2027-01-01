@@ -45,12 +45,12 @@ public theorem isUniversallyJapaneseScheme_of_locallyOfFiniteType {X S : Scheme.
   intro x
   obtain ⟨U, hxU, hU⟩ := hS (f.base x)
   obtain ⟨V, hVaff, hxV, hVsub⟩ :=
-    exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ U.1) (by simpa using hxU)
+    exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ U.val) (by simpa using hxU)
   refine ⟨⟨V, hVaff⟩, hxV, ?_⟩
-  let : Algebra Γ(S, U.1) Γ(X, V) := (f.appLE U.1 V hVsub).hom.toAlgebra
-  let : Algebra.FiniteType Γ(S, U.1) Γ(X, V) :=
-    LocallyOfFiniteType.finiteType_appLE f U.2 hVaff hVsub
-  have hA := isUniversallyJapanese_of_isEssentiallyOfFiniteType (Γ(S, U.1)) (Γ(X, V))
+  let : Algebra Γ(S, U.val) Γ(X, V) := (f.appLE U.val V hVsub).hom.toAlgebra
+  let : Algebra.FiniteType Γ(S, U.val) Γ(X, V) :=
+    LocallyOfFiniteType.finiteType_appLE f U.property hVaff hVsub
+  have hA := isUniversallyJapanese_of_isEssentiallyOfFiniteType (Γ(S, U.val)) (Γ(X, V))
     (by intro T _ _ _ _ L _ _ _ _ _; exact (hU.japanese T).finite L)
     ⟨Γ(X, V), inferInstance, inferInstance, inferInstance,
       IsUnit.submonoid (Γ(X, V)), inferInstance, ⟨inferInstance, inferInstance⟩⟩

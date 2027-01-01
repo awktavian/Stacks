@@ -91,6 +91,14 @@ instance is still a metavariable, and applying them exhausts the heartbeat
 budget. `edgeHom` needs abelian sources, because `CategoryTheory.DeltaFunctor.precomp` does; it
 is only ever applied with the morphisms of δ-functors given first, which fixes those instances.
 
+`edgeMap_δ` leaves every argument of `CategoryTheory.DeltaFunctor.edgeHom_comp_δ` to unification
+with its statement. Given first, `hS` and `hpS` would fix the abelian structures before the
+conclusion is compared with the statement; the connecting morphisms of `abCohomology π` at the two
+spellings of `S.map (modulesPushforward p)` (zero morphisms from the preadditive structure and from
+the abelian one) would then meet with no metavariable left, and the elaborator, instead of
+comparing their arguments, would unfold the cohomology δ-functors, which exhausts the heartbeat
+budget.
+
 The edge map is assembled by `edgeHom` in a general context so that the definitional unfolding
 of `CategoryTheory.DeltaFunctor.precomp` it relies on is checked once, on variables. Defining the
 counit in cohomology directly as a map out of `p_* ⋙ (H'deltaFunctor ⊤).precomp Ψ` instead costs
@@ -427,7 +435,8 @@ open Stacks.Cohomology.AbelianColimit
 underlying abelian sheaf. -/
 theorem abelianZeroIso_eq (X : Scheme.{u}) :
     abelianZeroIso X =
-      Functor.isoWhiskerLeft (SheafOfModules.toSheaf X.ringCatSheaf) (H'deltaFunctorZeroIso ⊤) :=
+      Functor.isoWhiskerLeft (SheafOfModules.toSheaf X.ringCatSheaf)
+        (H'deltaFunctorZeroIso.{u} ⊤) :=
   rfl
 
 /-! ### The edge map -/
@@ -455,7 +464,7 @@ def pullbackZero :
     (abCohomology π).functor 0 ⟶
       ((H'deltaFunctor (⊤ : TopologicalSpace.Opens X)).precomp Ψ).functor 0 :=
   (abCohomologyZeroIso π).hom ≫ globalSectionsPullback p ≫
-    Functor.whiskerLeft Ψ (H'deltaFunctorZeroIso ⊤).inv
+    Functor.whiskerLeft Ψ (H'deltaFunctorZeroIso.{u} ⊤).inv
 
 /-- **The pullback of cohomology along `p`, as a morphism of δ-functors on `𝒪_Y`-modules**:
 `|Hⁿ_π(Y, F)| ⟶ H'ⁿ(X, p⁻¹ F_ab)`, the unique morphism of δ-functors extending the pullback of
@@ -545,7 +554,7 @@ theorem edgeMap_δ {S : ShortComplex (SheafOfModules.{u} X.ringCatSheaf)} (hS : 
     (hpS : (S.map (modulesPushforward p)).ShortExact) (n : ℕ) :
     (edgeMap p π n).app S.X₃ ≫ (abCohomology (p ≫ π)).δ hS n =
       (abCohomology π).δ hpS n ≫ (edgeMap p π (n + 1)).app S.X₁ :=
-  DeltaFunctor.edgeHom_comp_δ _ _ _ hS hpS n
+  DeltaFunctor.edgeHom_comp_δ ..
 
 /-- **The edge map is the identity on global sections in degree zero**, componentwise:
 `Γ(Y, p_* G) = Γ(X, G)`, read through `abCohomologyZeroIso` on both sides. -/
@@ -554,7 +563,7 @@ theorem edgeMap_app_zero (G : SheafOfModules.{u} X.ringCatSheaf) :
       (abCohomologyZeroIso π).hom.app ((modulesPushforward p).obj G) ≫
         (pushforwardSecFIso p).hom.app G ≫ (abCohomologyZeroIso (p ≫ π)).inv.app G :=
   DeltaFunctor.edgeHom_app_zero (pullbackHom p π) (pushforwardCounit p) (abelianIso (p ≫ π)).inv
-    (abCohomologyZeroIso π) (abCohomologyZeroIso (p ≫ π)) (H'deltaFunctorZeroIso ⊤)
+    (abCohomologyZeroIso π) (abCohomologyZeroIso (p ≫ π)) (H'deltaFunctorZeroIso.{u} ⊤)
     (globalSectionsPullback p) (pushforwardSecFIso p).hom (pullbackHom_app_zero p π)
     (by rw [abelianIso_inv_app_zero, abelianZeroIso_eq, Functor.isoWhiskerLeft_hom]; rfl)
     (globalSectionsPullback_app_comp_map_pushforwardCounit_app p) G

@@ -172,7 +172,7 @@ include hbot hmono h₁ h₂ in
 quasi-compact open contained in an affine open of the family. -/
 theorem of_le_isAffineOpen_of_basis {W : X.Opens} (hW : IsAffineOpen W) (hWQ : Q W)
     (S : X.Opens) (hS : IsCompact (S : Set X)) (hSW : S ≤ W) : P S := by
-  choose F hF₁ hF₂ using fun x : S => hW.exists_basicOpen_le (V := S) x (hSW x.2)
+  choose F hF₁ hF₂ using fun x : S => hW.exists_basicOpen_le (V := S) x (hSW x.property)
   obtain ⟨s, hs⟩ := exists_finset_iSup_eq_of_isCompact hS (fun x => X.basicOpen (F x)) hF₂ hF₁
   rw [hs]
   exact of_iSup_basicOpen_of_basis hbot hmono h₁ h₂ hW hWQ s.card s F le_rfl
@@ -206,7 +206,7 @@ neighbourhood in `Q`. If `P` holds for the affine opens in `Q`, and `P (U ⊔ V)
 theorem of_isCompact_of_basis [QuasiSeparatedSpace X] (S : X.Opens)
     (hS : IsCompact (S : Set X)) : P S := by
   choose F hFaff hFQ hFmem hFle using
-    fun x : S => exists_isAffineOpen_mem_le_of_basis hmono hcover S x x.2
+    fun x : S => exists_isAffineOpen_mem_le_of_basis hmono hcover S x x.property
   obtain ⟨s, hs⟩ := exists_finset_iSup_eq_of_isCompact hS F hFmem hFle
   rw [hs]
   exact of_finset_iSup_of_basis hbot hmono h₁ h₂ F hFaff hFQ s.card s le_rfl
@@ -256,7 +256,7 @@ theorem exists_isAffineOpen_isAffineOpenOverAffine (x : D.X₀.left) :
   obtain ⟨-, ⟨W₀, hW₀, rfl⟩, hxW₀, -⟩ := base
   obtain ⟨-, ⟨V₀, hV₀, rfl⟩, hxV₀, hV₀W₀⟩ :=
     (Scheme.isBasis_affineOpens D.X₀.left).exists_subset_of_mem_open
-      (show x ∈ (D.X₀.hom ⁻¹ᵁ W₀ : D.X₀.left.Opens) from hxW₀) (D.X₀.hom ⁻¹ᵁ W₀).2
+      (show x ∈ (D.X₀.hom ⁻¹ᵁ W₀ : D.X₀.left.Opens) from hxW₀) (D.X₀.hom ⁻¹ᵁ W₀).is_open'
   exact ⟨V₀, hV₀, ⟨W₀, hW₀, hV₀W₀⟩, hxV₀⟩
 
 /-- The induction of Stacks 08DR for an arbitrary property `P` of the quasi-compact opens of `X₀`,

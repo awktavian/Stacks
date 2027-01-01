@@ -23,6 +23,10 @@ on `J(k)` has `deg R(F)` elements. The degree is a norm form `R ↦ N(R mod χ)`
 * `Stacks.Zeta.exists_normForm_natCard_ker_twistedFrobenius`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite Stacks.Frobenius Polynomial
@@ -82,10 +86,10 @@ theorem exists_jacobianFrobenius_data :
       Stacks.Groupoids.abelianVarietyDimension A = genus g ∧
       (∀ x : 𝟙_ (Over (Spec (.of k))) ⟶ A,
         (Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm
-            (E (Additive.ofMul (x ≫ F))).1 =
+            (E (Additive.ofMul (x ≫ F))).val =
           Stacks.Picard.schemePullbackClass Ψ
             ((Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm
-              (E (Additive.ofMul x)).1)) ∧
+              (E (Additive.ofMul x)).val)) ∧
       ∀ (s : Spec (.of k)) (v : DottedTangentArrow A.hom ((η[A]).left s)),
         (Over.homMk v.val v.property.2 :
           Over.mk (dualNumberBasePoint A.hom ((η[A]).left s)) ⟶ A) ≫ F = 1 := by
@@ -165,7 +169,7 @@ the image of `z` under the inverse of `Stacks.GluePicard.picardModelAddEquiv`. -
 theorem coe_picardDegreeZeroModelAddEquiv_symm (z : picardDegreeZero k g hdim) :
     (((picardDegreeZeroModelAddEquiv g hdim).symm z : (Stacks.Picard.picardDegree g hdim).ker) :
         Stacks.Picard.ofScheme X) =
-      (Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm z.1 := by
+      (Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm z.val := by
   rw [AddEquiv.eq_symm_apply, ← coe_picardDegreeZeroModelAddEquiv, AddEquiv.apply_symm_apply]
 
 include hn hΨ in
@@ -188,7 +192,7 @@ theorem exists_normForm_natCard_ker_twistedFrobenius
   let E' : Additive (𝟙_ (Over (Spec (.of k))) ⟶ A) ≃+ (Stacks.Picard.picardDegree g hdim).ker :=
     E.trans (picardDegreeZeroModelAddEquiv g hdim).symm
   have hE'v : ∀ y, ((E' y : (Stacks.Picard.picardDegree g hdim).ker) : Stacks.Picard.ofScheme X) =
-      (Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm (E y).1 := fun y =>
+      (Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm (E y).val := fun y =>
     coe_picardDegreeZeroModelAddEquiv_symm g hdim (E y)
   have hE' : ∀ x, E' (Additive.ofMul (x ≫ F)) = u (E' (Additive.ofMul x)) := by
     intro x
@@ -207,7 +211,7 @@ theorem exists_normForm_natCard_ker_twistedFrobenius
     have hequiv : {x : 𝟙_ (Over (Spec (.of k))) ⟶ A //
         x ≫ Stacks.Groupoids.endPolyEval F R = 1} ≃ (aeval (Stacks.Picard.asEnd u) R).ker :=
       Equiv.subtypeEquiv (Additive.ofMul.trans E'.toEquiv) fun x => by
-        show _ ↔ aeval (Stacks.Picard.asEnd u) R (E' (Additive.ofMul x)) = 0
+        change _ ↔ aeval (Stacks.Picard.asEnd u) R (E' (Additive.ofMul x)) = 0
         rw [← endPolyEval_comp_eq_aeval F E' u hE' R x, AddEquiv.map_eq_zero_iff]
         exact ⟨fun h => by rw [h]; rfl, fun h => Additive.ofMul.injective h⟩
     rw [← Nat.card_congr hequiv, hcount]
@@ -219,16 +223,16 @@ theorem exists_normForm_natCard_ker_twistedFrobenius
     rw [hdimA] at e
     refine ⟨AddEquiv.trans ?_ e⟩
     exact
-      { toFun := fun c => ⟨E'.symm c.1, by
-          have hc := (Submodule.mem_torsionBy_iff _ _).mp c.2
-          show (((ℓ ^ N : ℕ) : ℤ)) • E'.symm c.1 = 0
+      { toFun := fun c => ⟨E'.symm c.val, by
+          have hc := (Submodule.mem_torsionBy_iff _ _).mp c.property
+          change (((ℓ ^ N : ℕ) : ℤ)) • E'.symm c.val = 0
           rw [← map_zsmul, Nat.cast_pow, hc, map_zero]⟩
-        invFun := fun x => ⟨E' x.1, by
-          have hx : (((ℓ ^ N : ℕ) : ℤ)) • x.1 = 0 := x.2
-          have hx' : ((ℓ : ℤ) ^ N) • x.1 = 0 := by exact_mod_cast hx
+        invFun := fun x => ⟨E' x.val, by
+          have hx : (((ℓ ^ N : ℕ) : ℤ)) • x.val = 0 := x.property
+          have hx' : ((ℓ : ℤ) ^ N) • x.val = 0 := by exact_mod_cast hx
           rw [Submodule.mem_torsionBy_iff, ← map_zsmul, hx', map_zero]⟩
-        left_inv := fun c => Subtype.ext (E'.apply_symm_apply c.1)
-        right_inv := fun x => Subtype.ext (E'.symm_apply_apply x.1)
-        map_add' := fun a b => Subtype.ext (map_add E'.symm a.1 b.1) }
+        left_inv := fun c => Subtype.ext (E'.apply_symm_apply c.val)
+        right_inv := fun x => Subtype.ext (E'.symm_apply_apply x.val)
+        map_add' := fun a b => Subtype.ext (map_add E'.symm a.val b.val) }
 
 end Stacks.Zeta

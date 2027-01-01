@@ -11,8 +11,7 @@ public import StacksFrontier.RingTheory.LocalCohomology.MinimalPrimeFiltration.D
 public import StacksFrontier.Topology.Dimension.DimensionFunctionObstruction
 public import StacksCore.Tactic.StacksAttribute
 
-import all
-  StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.DepthTwoExtensionExistence
+import all StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.DepthTwoExtensionExistence
 import all StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.NestedImprovement
 
 /-!
@@ -135,48 +134,49 @@ public theorem exists_isClosed_subset_depth_lt_two_of_isAffineOpen
         (IsLocalRing.maximalIdeal (X.presheaf.stalk x))
         (TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf x))
     (U : X.affineOpens) :
-    ∃ W : Set X, IsClosed W ∧ W ⊆ T ∧ ∀ x : X, x ∈ T → x ∈ (U.1 : Set X) →
+    ∃ W : Set X, IsClosed W ∧ W ⊆ T ∧ ∀ x : X, x ∈ T → x ∈ (U.val : Set X) →
       Module.depth (X.presheaf.stalk x) (IsLocalRing.maximalIdeal (X.presheaf.stalk x))
           (TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf x) < 2 → x ∈ W := by
   classical
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
   let : G.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent G
   let : G.IsFiniteType := SheafOfModules.IsCoherent.isFiniteType
-  have hMfin : Module.Finite Γ(X, U.1) Γ(G, U.1) :=
-    moduleFinite_sections_on_affine G U.1 U.2
-  have hemb : Topology.IsOpenEmbedding U.2.fromSpec.base :=
-    Scheme.Hom.isOpenEmbedding U.2.fromSpec
-  have hmem : ∀ p : PrimeSpectrum Γ(X, U.1), U.2.fromSpec.base p ∈ U.1 := by
+  have hMfin : Module.Finite Γ(X, U.val) Γ(G, U.val) :=
+    moduleFinite_sections_on_affine G U.val U.property
+  have hemb : Topology.IsOpenEmbedding U.property.fromSpec.base :=
+    Scheme.Hom.isOpenEmbedding U.property.fromSpec
+  have hmem : ∀ p : PrimeSpectrum Γ(X, U.val), U.property.fromSpec.base p ∈ U.val := by
     intro p
-    have h : U.2.fromSpec.base p ∈ Set.range U.2.fromSpec.base := Set.mem_range_self p
-    rw [U.2.range_fromSpec] at h
+    have h : U.property.fromSpec.base p ∈ Set.range U.property.fromSpec.base := Set.mem_range_self p
+    rw [U.property.range_fromSpec] at h
     exact h
-  have hdepthEq : ∀ p : PrimeSpectrum Γ(X, U.1),
-      Module.depth (X.presheaf.stalk (U.2.fromSpec.base p))
-          (IsLocalRing.maximalIdeal (X.presheaf.stalk (U.2.fromSpec.base p)))
-          (TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (U.2.fromSpec.base p)) =
+  have hdepthEq : ∀ p : PrimeSpectrum Γ(X, U.val),
+      Module.depth (X.presheaf.stalk (U.property.fromSpec.base p))
+          (IsLocalRing.maximalIdeal (X.presheaf.stalk (U.property.fromSpec.base p)))
+          (TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (U.property.fromSpec.base p)) =
         Module.depth (Localization.AtPrime p.asIdeal)
           (IsLocalRing.maximalIdeal (Localization.AtPrime p.asIdeal))
-          (LocalizedModule p.asIdeal.primeCompl Γ(G, U.1)) := by
+          (LocalizedModule p.asIdeal.primeCompl Γ(G, U.val)) := by
     intro p
-    have h := depth_stalk_eq_depth_localizedModule G U.2 (hmem p)
-    rw [U.2.primeIdealOf_fromSpec p (hmem p)] at h
+    have h := depth_stalk_eq_depth_localizedModule G U.property (hmem p)
+    rw [U.property.primeIdealOf_fromSpec p (hmem p)] at h
     exact h
   obtain ⟨omega, homega⟩ := hdual U
   obtain ⟨d, hd⟩ := Dualizing.exists_height_le_of_isDualizingComplex homega
   obtain ⟨Z, hZclosed, hZT, hZmem⟩ :=
-    Stacks.LocalCohomology.exists_isClosed_subset_depth_lt_two_subset Γ(X, U.1) Γ(G, U.1)
-      {p : PrimeSpectrum Γ(X, U.1) | U.2.fromSpec.base p ∈ T}
+    Stacks.LocalCohomology.exists_isClosed_subset_depth_lt_two_subset Γ(X, U.val) Γ(G, U.val)
+      {p : PrimeSpectrum Γ(X, U.val) | U.property.fromSpec.base p ∈ T}
       (fun _ _ hpq hp => hT (hpq.map hemb.continuous) hp) d hd omega homega
       (fun p q hp hq hpq => by
         rw [← hdepthEq p]
-        exact hdepth (U.2.fromSpec.base p) (U.2.fromSpec.base q) hp hq
+        exact hdepth (U.property.fromSpec.base p) (U.property.fromSpec.base q) hp hq
           (hpq.map_of_isOpenEmbedding hemb))
   obtain ⟨W, hWclosed, hWT, hWmem⟩ :=
     hT.exists_isClosed_image_subset hemb.continuous hZclosed fun p hp => hZT hp
   refine ⟨W, hWclosed, hWT, fun x hx hxU hdep => ?_⟩
-  obtain ⟨p, rfl⟩ : ∃ p, U.2.fromSpec.base p = x := ⟨_, U.2.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
+  obtain ⟨p, rfl⟩ : ∃ p, U.property.fromSpec.base p = x :=
+    ⟨_, U.property.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
   exact hWmem _ (hZmem p hx (by rwa [← hdepthEq p]))
 
 /-! ### The low-depth locus on the scheme -/
@@ -216,10 +216,6 @@ public theorem exists_isClosed_subset_depth_lt_two
 under specialization and let `F` be a coherent `𝒪_X`-module such that `depth(F_x) ≥ 1` whenever
 some point of `T` is an immediate specialization of `x ∉ T`.  Then `F` admits a depth-two
 extension along `T`. -/
-@[stacks 0EI3 "existence along a specialization-stable subset, at exactly the source's two \
-hypotheses — the dualizing hypothesis and the depth hypothesis on immediate specializations — \
-with no hypothesis about extensions, colimits, a closed subset of T, or finiteness of an \
-exceptional locus"]
 public theorem exists_isDepthTwoExtension_of_stableUnderSpecialization
     (X : Scheme.{u}) [IsNoetherian X] (T : Set X) (hT : StableUnderSpecialization T)
     (F : X.Modules) [F.IsCoherent] (hdual : LocallyHasDualizingComplex X)

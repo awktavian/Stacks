@@ -113,28 +113,28 @@ private theorem isClosed_range_on_basicOpen {X : Scheme.{u}}
       Set.range (j : X → Spec (CommRingCat.of A)))) :
     IsClosed {p : (Spec (CommRingCat.of A)).basicOpen
         ((Scheme.ΓSpecIso (CommRingCat.of A)).inv f) |
-      p.1 ∈ Set.range (j : X → Spec (CommRingCat.of A))} := by
+      p.val ∈ Set.range (j : X → Spec (CommRingCat.of A))} := by
   let U : (Spec (CommRingCat.of A)).Opens :=
     (Spec (CommRingCat.of A)).basicOpen ((Scheme.ΓSpecIso (CommRingCat.of A)).inv f)
   have hU : U = PrimeSpectrum.basicOpen f :=
     basicOpen_eq_of_affine (R := CommRingCat.of A) (f := (f : CommRingCat.of A))
   have hpre : IsClosed {p : U |
-      p.1 ∈ PrimeSpectrum.zeroLocus (I : Set A) ∪
+      p.val ∈ PrimeSpectrum.zeroLocus (I : Set A) ∪
         Set.range (j : X → Spec (CommRingCat.of A))} :=
-    hclosed.preimage continuous_subtype_val
+    hclosed.preimage continuous_subtypeVal
   have heq : {p : U |
-      p.1 ∈ PrimeSpectrum.zeroLocus (I : Set A) ∪
+      p.val ∈ PrimeSpectrum.zeroLocus (I : Set A) ∪
         Set.range (j : X → Spec (CommRingCat.of A))} =
       {p : U |
-        p.1 ∈ Set.range (j : X → Spec (CommRingCat.of A))} := by
+        p.val ∈ Set.range (j : X → Spec (CommRingCat.of A))} := by
     ext p
     simp only [Set.mem_ofPred_eq]
     constructor
     · rintro (hp | hp)
-      · have hfmem : f ∈ p.1.asIdeal :=
-          ((PrimeSpectrum.mem_zeroLocus p.1 (I : Set A)).mp hp) hfI
-        have hpD : p.1 ∈ PrimeSpectrum.basicOpen f := by rw [← hU]; exact p.2
-        exact False.elim ((PrimeSpectrum.mem_basicOpen f p.1).mp hpD hfmem)
+      · have hfmem : f ∈ p.val.asIdeal :=
+          ((PrimeSpectrum.mem_zeroLocus p.val (I : Set A)).mp hp) hfI
+        have hpD : p.val ∈ PrimeSpectrum.basicOpen f := by rw [← hU]; exact p.property
+        exact False.elim ((PrimeSpectrum.mem_basicOpen f p.val).mp hpD hfmem)
       · exact hp
     · exact fun hp => Or.inr hp
   exact heq ▸ hpre
@@ -156,25 +156,25 @@ private theorem isClosedImmersion_restrict_basicOpen {X : Scheme.{u}}
       ((Scheme.ΓSpecIso (CommRingCat.of A)).inv f)) =
       {p : (Spec (CommRingCat.of A)).basicOpen
         ((Scheme.ΓSpecIso (CommRingCat.of A)).inv f) |
-        p.1 ∈ Set.range (j : X → Spec (CommRingCat.of A))} := by
+        p.val ∈ Set.range (j : X → Spec (CommRingCat.of A))} := by
     ext p
     constructor
     · rintro ⟨x, hx⟩
-      refine ⟨x.1, ?_⟩
+      refine ⟨x.val, ?_⟩
       calc
-        j x.1 = ((j ∣_ U) x).1 := (morphismRestrict_base_coe j U x).symm
-        _ = p.1 := congrArg Subtype.val hx
+        j x.val = ((j ∣_ U) x).val := (morphismRestrict_base_coe j U x).symm
+        _ = p.val := congrArg Subtype.val hx
     · rintro ⟨y, hy⟩
       have hyU : y ∈ j ⁻¹ᵁ U := by
         change j y ∈ U
         rw [hy]
-        exact p.2
+        exact p.property
       let z : j ⁻¹ᵁ U := ⟨y, hyU⟩
       refine ⟨z, ?_⟩
       apply Subtype.ext
       calc
-        ((j ∣_ U) z).1 = j y := morphismRestrict_base_coe j U z
-        _ = p.1 := hy
+        ((j ∣_ U) z).val = j y := morphismRestrict_base_coe j U z
+        _ = p.val := hy
   rw [hrange]; exact isClosed_range_on_basicOpen j I f hfI hclosed
 
 private lemma over_eqToHom_symm_apply {S : Scheme} {X Y : Over S} (e : X = Y)
@@ -276,7 +276,7 @@ private theorem exists_basic_function_vanishing_outside_open {X : Scheme.{u}}
     ∃ a : A, a ∉ (j x).asIdeal ∧ ∀ y, y ∉ V → a ∈ (j y).asIdeal := by
   classical
   have hInducing : Topology.IsInducing j.base := j.isEmbedding.isInducing
-  obtain ⟨O, hO, hpre⟩ := hInducing.isOpen_iff.mp V.2
+  obtain ⟨O, hO, hpre⟩ := hInducing.isOpen_iff.mp V.is_open'
   have hxO : j.base x ∈ O := by
     change x ∈ j.base ⁻¹' O
     rw [hpre]
@@ -315,7 +315,7 @@ private theorem exists_ideal_element_avoiding_orbits_in_open {S : Scheme.{u}}
   have hO : O.Finite := Set.finite_iUnion fun i => finite_orbit_of_isFinite_source G (x i)
   let P : Set (PrimeSpectrum A) := j.base '' O
   have hP : P.Finite := hO.image j.base
-  let K : Ideal A := ⨅ y : {y : G.objects.left // y ∉ V}, (j y.1).asIdeal
+  let K : Ideal A := ⨅ y : {y : G.objects.left // y ∉ V}, (j y.val).asIdeal
   have hNotI : ∀ p ∈ hP.toFinset, ¬ I ≤ p.asIdeal := by
     intro p hp hle
     have hmemP : p ∈ P := hP.mem_toFinset.mp hp
@@ -336,15 +336,15 @@ private theorem exists_ideal_element_avoiding_orbits_in_open {S : Scheme.{u}}
     obtain ⟨a, haKnot, haOutside⟩ :=
       exists_basic_function_vanishing_outside_open j V y hyV
     have haK : a ∈ K := by
-      change a ∈ (⨅ z : {z : G.objects.left // z ∉ V}, (j z.1).asIdeal)
+      change a ∈ (⨅ z : {z : G.objects.left // z ∉ V}, (j z.val).asIdeal)
       rw [Ideal.mem_iInf]
-      exact fun z => haOutside z.1 z.2
+      exact fun z => haOutside z.val z.property
     exact haKnot (hle haK)
   obtain ⟨f, hfI, hfK, havoid⟩ :=
     exists_mem_product_avoiding_finite_primes I K hP.toFinset hNotI hNotK
   refine ⟨f, hfI, ?_, ?_⟩
   · intro y hyV
-    change f ∈ (⨅ z : {z : G.objects.left // z ∉ V}, (j z.1).asIdeal) at hfK
+    change f ∈ (⨅ z : {z : G.objects.left // z ∉ V}, (j z.val).asIdeal) at hfK
     exact (Ideal.mem_iInf.mp hfK) ⟨y, hyV⟩
   · intro i r hsource
     apply havoid
@@ -499,7 +499,7 @@ theorem exists_mem_ideal_invariant_affine_preimage_basicOpen
     exact Scheme.isoOfEq_hom_ι _ _
   have hcontract (pOpen : specOpen.toScheme) :
       (openIso.hom pOpen).asIdeal.comap (algebraMap A (Localization.Away f)) =
-        pOpen.1.asIdeal := by
+        pOpen.val.asIdeal := by
     have hp := congrArg (fun g => g pOpen) hcomp
     exact congrArg PrimeSpectrum.asIdeal hp
   have hbasicNorm :
@@ -538,8 +538,9 @@ theorem exists_mem_ideal_invariant_affine_preimage_basicOpen
   have hnormV_iff_normAway (ySource : sourceOpen.toScheme) :
       (V.toScheme.Γevaluation ((G.objects.left.homOfLE hsourceOpenV) ySource)).hom
           normV ≠ 0 ↔
-        normAway ∉ (openIso.hom (⟨j ySource.1, ySource.2⟩ : specOpen.toScheme)).asIdeal := by
-    let pOpen : specOpen.toScheme := ⟨j ySource.1, ySource.2⟩
+        normAway ∉ (openIso.hom
+            (⟨j ySource.val, ySource.property⟩ : specOpen.toScheme)).asIdeal := by
+    let pOpen : specOpen.toScheme := ⟨j ySource.val, ySource.property⟩
     let pAway : Spec (CommRingCat.of (Localization.Away f)) := openIso.hom pOpen
     have hmap : (j ∣_ specOpen) ySource = pOpen := by
       apply Subtype.ext
@@ -565,17 +566,17 @@ theorem exists_mem_ideal_invariant_affine_preimage_basicOpen
       _ ↔ normAway ∉ pAway.asIdeal := by
         rw [hbasicNorm]; exact PrimeSpectrum.mem_basicOpen normAway pAway
   have hW_iff_normV (ySource : sourceOpen.toScheme) :
-      ySource.1 ∈ W ↔
+      ySource.val ∈ W ↔
         (V.toScheme.Γevaluation ((G.objects.left.homOfLE hsourceOpenV) ySource)).hom
           normV ≠ 0 := by
-    let p : PrimeSpectrum A := j ySource.1
-    let pOpen : specOpen.toScheme := ⟨p, ySource.2⟩
+    let p : PrimeSpectrum A := j ySource.val
+    let pOpen : specOpen.toScheme := ⟨p, ySource.property⟩
     let pAway : Spec (CommRingCat.of (Localization.Away f)) := openIso.hom pOpen
-    have hf : f ∉ p.asIdeal := (hmemSpec p).mp ySource.2
+    have hf : f ∉ p.asIdeal := (hmemSpec p).mp ySource.property
     have hfactor : IsUnit ((algebraMap A (Localization.Away f)) f ^ power) :=
       (IsLocalization.Away.algebraMap_isUnit f).pow power
     calc
-      ySource.1 ∈ W ↔ numerator ∉ p.asIdeal := by
+      ySource.val ∈ W ↔ numerator ∉ p.asIdeal := by
         change p ∈ PrimeSpectrum.basicOpen (f * numerator) ↔ _
         rw [PrimeSpectrum.basicOpen_mul]
         change (f ∉ p.asIdeal ∧ numerator ∉ p.asIdeal) ↔ _
@@ -583,7 +584,7 @@ theorem exists_mem_ideal_invariant_affine_preimage_basicOpen
       _ ↔ normAway ∉ pAway.asIdeal := by
         have hcontract' : numerator ∈ p.asIdeal ↔
             (algebraMap A (Localization.Away f)) numerator ∈ pAway.asIdeal := by
-          change numerator ∈ pOpen.1.asIdeal ↔
+          change numerator ∈ pOpen.val.asIdeal ↔
             numerator ∈ pAway.asIdeal.comap (algebraMap A (Localization.Away f))
           rw [hcontract pOpen]
         rw [← hnum] at hcontract'
@@ -606,7 +607,7 @@ theorem exists_mem_ideal_invariant_affine_preimage_basicOpen
         eval_appTop_ne_zero_iff Z.subschemeι normV z
   have hZsurj : Function.Surjective Z.subschemeι.base := hThick.2
   have hsourceNormZ (y : G.objects.left) (hyW : y ∈ W)
-      (ySource : sourceOpen.toScheme) (hys : ySource.1 = y) :
+      (ySource : sourceOpen.toScheme) (hys : ySource.val = y) :
       ∃ z : Z.subscheme, Z.subschemeι z =
           (G.objects.left.homOfLE hsourceOpenV) ySource ∧
         (G'.objects.left.Γevaluation (objIso.inv z)).hom normZ ≠ 0 := by
@@ -617,7 +618,7 @@ theorem exists_mem_ideal_invariant_affine_preimage_basicOpen
     · apply (hnormZAtThickeningPoint z).2
       rw [hz]; exact (hW_iff_normV ySource).1 (by simpa only [hys] using hyW)
   have hpointInW (y : G.objects.left)
-      (ySource : sourceOpen.toScheme) (hys : ySource.1 = y)
+      (ySource : sourceOpen.toScheme) (hys : ySource.val = y)
       (z : Z.subscheme) (hz : Z.subschemeι z =
         (G.objects.left.homOfLE hsourceOpenV) ySource)
       (hnorm : (G'.objects.left.Γevaluation (objIso.inv z)).hom normZ ≠ 0) : y ∈ W := by
@@ -635,7 +636,7 @@ theorem exists_mem_ideal_invariant_affine_preimage_basicOpen
       V.ι ((G.objects.left.homOfLE hsourceOpenV) q) = sourceOpen.ι q :=
     congrArg (fun k : sourceOpen.toScheme ⟶ G.objects.left => k q)
       (Scheme.homOfLE_ι G.objects.left hsourceOpenV)
-  have hlift (z : Z.subscheme) (q : sourceOpen.toScheme) (h : V.ι (Z.subschemeι z) = q.1) :
+  have hlift (z : Z.subscheme) (q : sourceOpen.toScheme) (h : V.ι (Z.subschemeι z) = q.val) :
       Z.subschemeι z = (G.objects.left.homOfLE hsourceOpenV) q := by
     apply V.ι.isEmbedding.injective
     rw [hsubToV]
@@ -656,7 +657,7 @@ theorem exists_mem_ideal_invariant_affine_preimage_basicOpen
         g.left zs = V.ι (Z.subschemeι zs) := rfl
         _ = V.ι ((G.objects.left.homOfLE hsourceOpenV) ySource) := by exact congrArg V.ι hzs
         _ = sourceOpen.ι ySource := hsubToV ySource
-        _ = G.source.left a := by change ySource.1 = _; rfl
+        _ = G.source.left a := by change ySource.val = _; rfl
     have hmapTarget : R.hom.mapObjects.left yR = G.target.left a := by
       rw [hmapObj]
       calc
@@ -705,7 +706,7 @@ theorem exists_mem_ideal_invariant_affine_preimage_basicOpen
       obtain ⟨M, hM, hspanM⟩ := Ideal.exists_le_maximal _ hspan
       have htM : t ∈ M := hspanM (Ideal.subset_span (by simp))
       let qPrime : PrimeSpectrum F := ⟨M, hM.isPrime⟩
-      let qSpec : Spec (CommRingCat.of F) := ⟨qPrime, qPrime.2⟩
+      let qSpec : Spec (CommRingCat.of F) := ⟨qPrime, qPrime.isPrime⟩
       let fB := Spec.map (CommRingCat.ofHom (sourceMap G'))
       let inc : B₀ →+* F :=
         (Algebra.TensorProduct.includeRight : B₀ →ₐ[R₀] k ⊗[R₀] B₀).toRingHom

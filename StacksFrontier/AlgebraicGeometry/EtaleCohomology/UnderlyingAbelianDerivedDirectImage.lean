@@ -46,11 +46,17 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) (O : Sheaf X.smallEtaleTopology RingCa
 `O`-modules, the derived-functor unit `f_* I_ab ⟶ Rf_* I_ab` at the underlying complex of abelian
 sheaves `I_ab` is an isomorphism. -/
 public theorem isIso_etaleAbelianDerivedDirectImageUnit_app_toSheaf_of_isKInjective
-    (I : CochainComplex (SheafOfModules.{max (u + 1) v} O) ℤ) [I.IsKInjective] :
+    (I : CochainComplex (SheafOfModules.{max (u + 1) v} O) ℤ)
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      haveI := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} X; I.IsKInjective] :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     IsIso ((etaleAbelianDerivedDirectImageUnit.{u, v} f).app
       ((HomotopyCategory.quotient (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
           (ComplexShape.up ℤ)).obj
         (((SheafOfModules.toSheaf O).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))) := by
+  have := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  have := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   have := Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, v}
     (J := X.smallEtaleTopology)
   exact Stacks.Cohomology.ForgetModule.rightDerivedUnit_isIso_of_quasiIso_degreewise

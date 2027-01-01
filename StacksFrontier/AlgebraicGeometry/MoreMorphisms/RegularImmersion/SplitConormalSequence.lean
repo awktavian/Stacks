@@ -106,7 +106,7 @@ theorem span_range_quotient_mk_eq_top {R : Type*} [CommRing R] (m I : Ideal R) {
         (Submodule.Quotient.mk (v b) : I ⧸ m • (⊤ : Submodule R I))) = ⊤ := by
   refine eq_top_iff.mpr fun ξ _ => ?_
   obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ ξ
-  have hc : (c : R) ∈ Ideal.span (Set.range fun b => (v b : R)) := by rw [hv]; exact c.2
+  have hc : (c : R) ∈ Ideal.span (Set.range fun b => (v b : R)) := by rw [hv]; exact c.property
   obtain ⟨d, hd⟩ := Ideal.mem_span_range_iff_exists_fun.mp hc
   have hcd : c = ∑ b, d b • v b := by
     refine Subtype.ext ?_
@@ -139,7 +139,8 @@ private theorem exists_adapted_stalk_generators {W : LocallyRingedSpace.{u}}
     (hIJ : stalkIdeal I w ≤ stalkIdeal J w) (hI : (stalkIdeal I w).FG)
     (hJ : (stalkIdeal J w).FG)
     (hinj : ∀ a : stalkIdeal I w,
-      (Submodule.Quotient.mk ⟨(a : W.presheaf.stalk w), hIJ a.2⟩ : idealCotangentFiber J w) = 0 →
+      (Submodule.Quotient.mk ⟨(a : W.presheaf.stalk w), hIJ a.property⟩ : idealCotangentFiber
+          J w) = 0 →
         (Submodule.Quotient.mk a : idealCotangentFiber I w) = 0) :
     ∃ (n m : ℕ) (v : Fin n → stalkIdeal I w) (u : Fin m → stalkIdeal J w)
       (bI : Module.Basis (Fin n) (W.presheaf.stalk w ⧸
@@ -149,7 +150,7 @@ private theorem exists_adapted_stalk_generators {W : LocallyRingedSpace.{u}}
       stalkIdeal I w = Ideal.span (Set.range fun a => (v a : W.presheaf.stalk w)) ∧
       (∀ a, bI a = Submodule.Quotient.mk (v a)) ∧
       (∀ a, bJ (Sum.inl a)
-        = Submodule.Quotient.mk ⟨(v a : W.presheaf.stalk w), hIJ (v a).2⟩) ∧
+        = Submodule.Quotient.mk ⟨(v a : W.presheaf.stalk w), hIJ (v a).property⟩) ∧
       (∀ b, bJ (Sum.inr b) = Submodule.Quotient.mk (u b)) := by
   classical
   have := finite_idealCotangentFiber I w hI
@@ -312,7 +313,7 @@ theorem exists_adapted_local_generators (i : Z ⟶ Y) (j : Y ⟶ X)
   have hinjmap := injective_idealCotangentFiberMap i j hS z
   have hinj : ∀ a : Stacks.RingedSpace.stalkIdeal (X := X.toLocallyRingedSpace)
       (definingIdealOfHom j) (j (i z)),
-      (Submodule.Quotient.mk ⟨(a : X.presheaf.stalk (j (i z))), hIJ a.2⟩ :
+      (Submodule.Quotient.mk ⟨(a : X.presheaf.stalk (j (i z))), hIJ a.property⟩ :
           Stacks.RingedSpace.idealCotangentFiber (X := X.toLocallyRingedSpace)
             (definingIdealOfHom (i ≫ j)) (j (i z))) = 0 →
         (Submodule.Quotient.mk a : Stacks.RingedSpace.idealCotangentFiber
@@ -325,10 +326,10 @@ theorem exists_adapted_local_generators (i : Z ⟶ Y) (j : Y ⟶ X)
   -- Realise the chosen stalk elements by sections on one neighbourhood.
   obtain ⟨U₁, hxU₁, f₁, hf₁, hgf₁⟩ :=
     exists_common_germ_mem (W := X.toLocallyRingedSpace) (definingIdealOfHom j) n
-      (fun a => (v a : X.presheaf.stalk (j (i z)))) fun a => (v a).2
+      (fun a => (v a : X.presheaf.stalk (j (i z)))) fun a => (v a).property
   obtain ⟨U₂, hxU₂, g₁, hg₁, hgg₁⟩ :=
     exists_common_germ_mem (W := X.toLocallyRingedSpace) (definingIdealOfHom (i ≫ j)) m
-      (fun b => (u b : X.presheaf.stalk (j (i z)))) fun b => (u b).2
+      (fun b => (u b : X.presheaf.stalk (j (i z)))) fun b => (u b).property
   obtain ⟨U₃, hxU₃, hU₃W₀, f₂, g₂, hf₂, hg₂, hgf₂, hgg₂⟩ :
       ∃ (U₃ : X.Opens) (hxU₃ : j (i z) ∈ U₃) (_ : U₃ ≤ W₀)
         (f₂ : Fin n → X.presheaf.obj (op U₃)) (g₂ : Fin m → X.presheaf.obj (op U₃)),
@@ -375,9 +376,9 @@ theorem exists_adapted_local_generators (i : Z ⟶ Y) (j : Y ⟶ X)
     fun b => X.presheaf.map (homOfLE hUU₃).op (g₂ b), (hU₀ U hUU₀).1, (hU₀ U hUU₀).2,
     definingIdealOfHom_le_comp i j, hgenU, fun a => ?_, fun a => ?_, fun b => ?_, bI, bJ,
     fun a => ?_, fun a => ?_, fun b => ?_⟩
-  · rw [hgermf a]; exact (v a).2
-  · rw [hgermf a]; exact hIJ (v a).2
-  · rw [hgermg b]; exact (u b).2
+  · rw [hgermf a]; exact (v a).property
+  · rw [hgermf a]; exact hIJ (v a).property
+  · rw [hgermg b]; exact (u b).property
   · rw [hbI a]
     exact congrArg Submodule.Quotient.mk (Subtype.ext (hgermf a).symm)
   · rw [hbJl a]
@@ -461,7 +462,7 @@ theorem mk_eq_zero_of_mk_eq_zero_of_retraction (i : Z ⟶ Y) (j : Y ⟶ X)
         (definingIdealOfHom (i ≫ j)) (j (i z)))
     (a : Stacks.RingedSpace.stalkIdeal (X := X.toLocallyRingedSpace)
       (definingIdealOfHom j) (j (i z)))
-    (h0 : (Submodule.Quotient.mk ⟨(a : X.presheaf.stalk (j (i z))), hIJ a.2⟩ :
+    (h0 : (Submodule.Quotient.mk ⟨(a : X.presheaf.stalk (j (i z))), hIJ a.property⟩ :
       Stacks.RingedSpace.idealCotangentFiber (X := X.toLocallyRingedSpace)
         (definingIdealOfHom (i ≫ j)) (j (i z))) = 0) :
     (Submodule.Quotient.mk a : Stacks.RingedSpace.idealCotangentFiber
@@ -494,7 +495,7 @@ theorem mk_eq_zero_of_mk_eq_zero_of_retraction (i : Z ⟶ Y) (j : Y ⟶ X)
     exact IsLocalRing.le_maximalIdeal (RingHom.ker_ne_top _)
       (RingHom.mem_ker.mpr (h2.symm.trans (h.symm.trans hb0)))
   have hzero : (j.stalkMap (i z)).hom (a : X.presheaf.stalk (j (i z))) = 0 :=
-    RingHom.mem_ker.mp (hKeq ▸ a.2)
+    RingHom.mem_ker.mp (hKeq ▸ a.property)
   rw [Submodule.Quotient.mk_eq_zero, Submodule.mem_smul_top_iff] at h0
   rw [Submodule.Quotient.mk_eq_zero, Submodule.mem_smul_top_iff]
   have hmain := mem_smul_ker_of_mem_smul_of_ringSection (j.stalkMap (i z)).hom ι.hom hsec
@@ -511,7 +512,7 @@ theorem exists_adapted_cotangent_bases {W : LocallyRingedSpace.{u}}
     (hI : (Stacks.RingedSpace.stalkIdeal I w).FG)
     (hJ : (Stacks.RingedSpace.stalkIdeal J w).FG)
     (hinj : ∀ a : Stacks.RingedSpace.stalkIdeal I w,
-      (Submodule.Quotient.mk ⟨(a : W.presheaf.stalk w), hIJ a.2⟩ :
+      (Submodule.Quotient.mk ⟨(a : W.presheaf.stalk w), hIJ a.property⟩ :
           Stacks.RingedSpace.idealCotangentFiber J w) = 0 →
         (Submodule.Quotient.mk a : Stacks.RingedSpace.idealCotangentFiber I w) = 0) :
     ∃ (n m : ℕ) (v : Fin n → Stacks.RingedSpace.stalkIdeal I w)
@@ -528,7 +529,7 @@ theorem exists_adapted_cotangent_bases {W : LocallyRingedSpace.{u}}
   obtain ⟨n, m, v, u, bI, bJ, -, hbI, hbJl, hbJr⟩ :=
     exists_adapted_stalk_generators I J hIJ hI hJ hinj
   refine ⟨n, m, v,
-    fun k => Sum.elim (fun a => (⟨(v a : W.presheaf.stalk w), hIJ (v a).2⟩ :
+    fun k => Sum.elim (fun a => (⟨(v a : W.presheaf.stalk w), hIJ (v a).property⟩ :
         Stacks.RingedSpace.stalkIdeal J w)) u (finSumFinEquiv.symm k),
     bI, bJ.reindex (finSumFinEquiv (m := n) (n := m)), hbI, fun k => ?_,
     fun a => ?_⟩

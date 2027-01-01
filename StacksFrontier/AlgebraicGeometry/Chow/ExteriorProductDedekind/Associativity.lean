@@ -162,7 +162,7 @@ theorem exteriorProductDedekind_degree_assoc (n m l : ℤ) :
 Chow group, after transport along the equality of their delta-dimensions. -/
 private theorem mk_cast_eq_mk_of_val_eq {C : ChowSituation.{u}} {P : Scheme.{u}} (q : P ⟶ C.S)
     [LocallyOfFiniteType q] {i j : ℤ} (hij : i = j) (x : CycleGroup C q i)
-    (y : CycleGroup C q j) (hxy : x.1 = y.1) :
+    (y : CycleGroup C q j) (hxy : x.val = y.val) :
     hij ▸ (QuotientAddGroup.mk' (rationalEquivalences C q i) x) =
       QuotientAddGroup.mk' (rationalEquivalences C q j) y := by
   cases hij
@@ -190,9 +190,9 @@ def IsExteriorProductDedekindAssociative : Prop :=
         (tripleFibreProductAssoc_hom_structureMorphism f' g' h')
         (n + m - 1 + l - 1)
         (exteriorProductDedekindCycles C (pullback.fst f' g' ≫ f') h' (n + m - 1) l
-          (exteriorProductDedekindCycles C f' g' n m α β) γ)).1 =
+          (exteriorProductDedekindCycles C f' g' n m α β) γ)).val =
       (exteriorProductDedekindCycles C f' (pullback.fst g' h' ≫ g') n (m + l - 1) α
-        (exteriorProductDedekindCycles C g' h' m l β γ)).1
+        (exteriorProductDedekindCycles C g' h' m l β γ)).val
 
 /-- **Stacks 0FC8.** Associativity of the exterior product over a Dedekind base, on Chow
 groups: for Chow classes `a`, `b`, `c` the two iterated exterior products agree after transport

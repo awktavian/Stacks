@@ -30,7 +30,7 @@ for this situation.
 Both are obtained the way the source obtains them: from an *absolute* principal homogeneous
 statement over the upper thickening alone — Stacks 08ME for 08MU, Stacks 08MP for 08MR — by
 transporting it along the identification that Stacks 08MQ supplies for a strict square and a
-relatively flat module. See the scope section for what is carried as a hypothesis.
+relatively flat module. See the scope section for how the 08MQ input enters.
 
 ## Main definitions
 
@@ -50,8 +50,14 @@ relatively flat module. See the scope section for what is carried as a hypothesi
 
 * `Deformation.ToposThickening.hasFlatLift_iff_nonempty_flatLift`: a flat lift exists exactly
   when the type of flat lifts is nonempty, so that `FlatLift` is the data behind `HasFlatLift`.
-* `Deformation.ToposThickening.flatLiftClass_torsor`: **Stacks 08MU**.
-* `Deformation.ToposThickening.moduleMapLift_torsor_of_isFlat`: **Stacks 08MR**.
+* `Deformation.ToposThickening.flatLiftClass_torsor`: the principal homogeneous set of Stacks 08MU
+  from the class-level dictionary of Stacks 08MQ, taken as an argument. The dictionary is proved
+  by `Deformation.ToposThickening.isFlatLiftClassCorrespondence`; Stacks 08MU itself, with only
+  the source's hypotheses, is `Deformation.ToposThickening.nonempty_addTorsor_flatLiftClass`, and
+  with the action pinned down `Deformation.ToposThickening.exists_addTorsor_flatLiftClass`.
+* `Deformation.ToposThickening.moduleMapLift_torsor_of_isFlat`: Stacks 08MR from a given
+  identification of its coefficient module with the ideal product. Stacks 08MR itself is
+  `Deformation.ToposThickening.exists_addTorsor_moduleMapLift`.
 
 ## Implementation notes
 
@@ -90,11 +96,15 @@ one of the two components the identity.
 
 ## Scope
 
-Stacks 08MQ — the characterization of the `O'`-modules flat over `O_{ℬ'}` — is not in the
-library at the time of writing; it is being formalized elsewhere and is not duplicated here.
-Each result below therefore carries the consequence of 08MQ that its proof consumes as an
-explicit hypothesis, stated with 08MQ's own hypotheses as antecedents so that 08MQ discharges
-it. This is the treatment of
+Stacks 08MQ — the characterization of the `O'`-modules flat over `O_{ℬ'}` — is in the
+library, as `Deformation.ToposThickening.isFlat_iff_isIso_canonicalMap`, but in modules this one
+cannot import. Each result below therefore takes the consequence of 08MQ that its proof consumes
+as an explicit argument, stated with 08MQ's own hypotheses as antecedents so that 08MQ
+discharges it. Both arguments are proved downstream —
+`Deformation.ToposThickening.isFlatLiftClassCorrespondence` and
+`Deformation.ToposThickening.isIdealProductTensorIso` — and the unconditional statements are
+`Deformation.ToposThickening.nonempty_addTorsor_flatLiftClass` (Stacks 08MU) and
+`Deformation.ToposThickening.exists_addTorsor_moduleMapLift` (Stacks 08MR). This is the treatment of
 `Deformation.ToposThickening.IsFlatLiftCorrespondence` in
 `StacksFrontier/Deformation/ToposThickening/FlatLiftObstruction.lean`, and the hypothesis for
 Stacks 08MU below is that one with its second clause strengthened from an equivalence of
@@ -119,7 +129,7 @@ statement needs.
   one-line proof "combine Lemmas 08MP and 08MQ".
 
 Nothing below asserts the content of 08MQ, and neither result is weaker than its source
-statement once 08MQ is available.
+statement once the argument is supplied.
 
 ## References
 
@@ -136,7 +146,7 @@ statement once 08MQ is available.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
@@ -184,8 +194,8 @@ def homAddEquivOfIso {C : Type u} [Category.{v} C] [Preadditive C] {T A B : C} (
     rw [Category.assoc, κ.inv_hom_id, Category.comp_id]
   map_add' φ ψ := Preadditive.add_comp _ _ _ φ ψ κ.hom
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -209,7 +219,8 @@ identification `i^*ℱ' ≅ ℱ`. This is the data whose existence is
 structure FlatLift (i : RingedToposHom X X') (f' : RingedToposHom X' S')
     (hi : FirstOrderThickening i)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) where
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) where
   /-- The lifted module, an `O'`-module. -/
   module' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X'.O)
   /-- The map to `i_*ℱ` identifying `i^*ℱ'` with `ℱ`. -/
@@ -237,7 +248,8 @@ lifts is nonempty. -/
 theorem hasFlatLift_iff_nonempty_flatLift (i : RingedToposHom X X')
     (f' : RingedToposHom X' S') (hi : FirstOrderThickening i)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
     HasFlatLift i f' hi F ↔ Nonempty (FlatLift i f' hi F) := by
   constructor
   · rintro ⟨M, q, hq, hflat, hse⟩
@@ -258,7 +270,8 @@ def FlatLift.IsIsomorphic {i : RingedToposHom X X'} {f' : RingedToposHom X' S'}
 def flatLiftSetoid (i : RingedToposHom X X') (f' : RingedToposHom X' S')
     (hi : FirstOrderThickening i)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
     Setoid (FlatLift i f' hi F) where
   r := FlatLift.IsIsomorphic
   iseqv :=
@@ -271,15 +284,16 @@ def flatLiftSetoid (i : RingedToposHom X X') (f' : RingedToposHom X' S')
 abbrev FlatLiftClass (i : RingedToposHom X X') (f' : RingedToposHom X' S')
     (hi : FirstOrderThickening i)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
     Type _ :=
   Quotient (flatLiftSetoid i f' hi F)
 
 variable [HasSheafify X'.J AddCommGrpCat.{w}]
 
-/-- **The consequence of Stacks 08MQ that the proof of Stacks 08MU consumes**, carried as a
-hypothesis: granting that the square is strict and that `ℱ` is flat over `O_ℬ`, which are the
-hypotheses of 08MQ,
+/-- **The consequence of Stacks 08MQ that the proof of Stacks 08MU consumes**, as a
+proposition (proved by `Deformation.ToposThickening.isFlatLiftClassCorrespondence`): granting
+that the square is strict and that `ℱ` is flat over `O_ℬ`, which are the hypotheses of 08MQ,
 
 * a flat lift of `ℱ` forces the canonical map `f^*J ⊗ ℱ ⟶ I ⊗ ℱ` to be an isomorphism, which
   is the "moreover" clause of 08MQ, and
@@ -308,17 +322,18 @@ def IsFlatLiftClassCorrespondence (i : RingedToposHom X X') (t : RingedToposHom 
               (𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor.{u', v', w, w, w}
                 ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj hi.I).obj F))))
 
-/-- **Stacks 08MU.** Let `(f, f')` be a strict morphism of first order thickenings of ringed
-topoi as in Situation 08M7 and let `ℱ` be an `O`-module flat over `O_ℬ`. If `ℱ` has at least
-one lift to an `O'`-module flat over `O_{ℬ'}`, then the isomorphism classes of such lifts form
-a principal homogeneous set under `Ext¹_O(ℱ, I ⊗_O ℱ)`.
+/-- **Stacks 08MU, from the dictionary of Stacks 08MQ.** Let `(f, f')` be a strict morphism of
+first order thickenings of ringed topoi as in Situation 08M7 and let `ℱ` be an `O`-module flat
+over `O_ℬ`. If `ℱ` has at least one lift to an `O'`-module flat over `O_{ℬ'}`, then the
+isomorphism classes of such lifts form a principal homogeneous set under `Ext¹_O(ℱ, I ⊗_O ℱ)`.
 
 The source proves this by applying Stacks 08MQ to see that the canonical map
 `f^*J ⊗ ℱ ⟶ I ⊗ ℱ` is an isomorphism, which identifies the lifts with the extensions of `ℱ` by
 `I ⊗_O ℱ` whose action map is the identity, and then quoting Stacks 08ME for those. Here the
-first step is the hypothesis `hMQ` and the second is
-`Deformation.ToposThickening.fixedActionExtensionClass_torsor`. -/
-@[stacks 08MU "granting Stacks 08MQ, carried as the hypothesis `IsFlatLiftClassCorrespondence`"]
+first step is the argument `hMQ`, which `Deformation.ToposThickening.isFlatLiftClassCorrespondence`
+supplies, and the second is `Deformation.ToposThickening.fixedActionExtensionClass_torsor`.
+Stacks 08MU itself, with no such argument, is
+`Deformation.ToposThickening.nonempty_addTorsor_flatLiftClass`. -/
 theorem flatLiftClass_torsor (i : RingedToposHom X X') (t : RingedToposHom S S')
     (f : RingedToposHom X S) (f' : RingedToposHom X' S') (hi : FirstOrderThickening i)
     (ht : FirstOrderThickening t) (comm : f'.comp i = t.comp f)
@@ -363,7 +378,8 @@ variable [HasWeakSheafify X.J AddCommGrpCat.{w}]
 annihilated by itself, hence comes from the `O_ℬ`-module `t^*J`, and that module is pulled back
 along `f`. -/
 noncomputable def basePullbackIdeal (t : RingedToposHom S S') (f : RingedToposHom X S)
-    (ht : FirstOrderThickening t) : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
+    (ht : FirstOrderThickening t) :
+    SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
   (f.toRingedToposModulesHom.pullbackModules).obj
     ((t.toRingedToposModulesHom.pullbackModules).obj ht.idealOfThickening.I)
 
@@ -385,16 +401,19 @@ def IsIdealProductTensorIso (i : RingedToposHom X X') (t : RingedToposHom S S')
             (basePullbackIdeal t f ht)).obj
           ((pullbackModules i.toRingedToposModulesHom).obj G') ≅ (idealProductModule hi G').val)
 
-/-- **Stacks 08MR.** Let `(f, f')` be a strict morphism of first order thickenings of ringed
-topoi as in Situation 08M7, let `ℱ'` and `𝒢'` be `O'`-modules with `𝒢'` flat over `O_{ℬ'}`,
-and let `φ : i^*ℱ' ⟶ i^*𝒢'` be a map of `O`-modules. If `φ` has at least one lift to an
-`O'`-linear map `ℱ' ⟶ 𝒢'`, then its lifts form a principal homogeneous set under
-`Hom_O(i^*ℱ', f^*J ⊗_O i^*𝒢')`.
+/-- **Stacks 08MR, from a given identification of the coefficient module.** Let `(f, f')` be a
+strict morphism of first order thickenings of ringed topoi as in Situation 08M7, let `ℱ'` and
+`𝒢'` be `O'`-modules with `𝒢'` flat over `O_{ℬ'}`, and let `φ : i^*ℱ' ⟶ i^*𝒢'` be a map of
+`O`-modules. If `φ` has at least one lift to an `O'`-linear map `ℱ' ⟶ 𝒢'`, then its lifts form a
+principal homogeneous set under `Hom_O(i^*ℱ', f^*J ⊗_O i^*𝒢')`.
 
 The source's proof is "combine Lemmas 08MP and 08MQ": Stacks 08MP makes the lifts a principal
 homogeneous set under `Hom_O(i^*ℱ', I·𝒢')`, and Stacks 08MQ identifies `I·𝒢'` with
-`f^*J ⊗_O i^*𝒢'`. Here the second step is the hypothesis `hMQ`. -/
-@[stacks 08MR "granting Stacks 08MQ, carried as the hypothesis `IsIdealProductTensorIso`"]
+`f^*J ⊗_O i^*𝒢'`. Here the second step is taken as the argument `hMQ`, which
+`Deformation.ToposThickening.isIdealProductTensorIso` proves. Stacks 08MR itself, with no such
+argument and with the action of the source, is
+`Deformation.ToposThickening.exists_addTorsor_moduleMapLift` in
+`StacksFrontier/Deformation/ToposThickening/IdealProductTensorIso.lean`. -/
 theorem moduleMapLift_torsor_of_isFlat (i : RingedToposHom X X') (t : RingedToposHom S S')
     (f : RingedToposHom X S) (f' : RingedToposHom X' S') (hi : FirstOrderThickening i)
     (ht : FirstOrderThickening t) (comm : f'.comp i = t.comp f)

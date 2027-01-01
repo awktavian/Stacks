@@ -95,10 +95,10 @@ namespace Stacks.TraceFormula
 public abbrev CoprimePrimes (q : ℕ) : Type := {p : ℕ // p.Prime ∧ ¬ p ∣ q}
 
 /-- Every element of `CoprimePrimes q` is a prime number. -/
-public instance (q : ℕ) (p : CoprimePrimes q) : Fact p.1.Prime := ⟨p.2.1⟩
+public instance (q : ℕ) (p : CoprimePrimes q) : Fact p.val.Prime := ⟨p.property.1⟩
 
 /-- The ring `Ẑ^{(q)} = ∏_{ℓ ∤ q} ℤ_ℓ` of profinite integers prime to `q`. -/
-public abbrev RestrictedProfiniteIntegers (q : ℕ) : Type := ∀ p : CoprimePrimes q, ℤ_[p.1]
+public abbrev RestrictedProfiniteIntegers (q : ℕ) : Type := ∀ p : CoprimePrimes q, ℤ_[p.val]
 
 /-- The ring `Ẑ = ∏_ℓ ℤ_ℓ` of profinite integers, the profinite completion of `ℤ`. -/
 public abbrev ProfiniteIntegers : Type := RestrictedProfiniteIntegers 1
@@ -121,7 +121,7 @@ local instance isUltrametricDist_padicInt (p : ℕ) [Fact p.Prime] : IsUltrametr
 public theorem intCast_injective {q : ℕ} (hq : 1 ≤ q) :
     Function.Injective (Int.cast : ℤ → RestrictedProfiniteIntegers q) := by
   obtain ⟨p⟩ := nonempty_coprimePrimes hq
-  exact fun _ _ hab => Int.cast_injective (α := ℤ_[p.1]) (congrFun hab p)
+  exact fun _ _ hab => Int.cast_injective (α := ℤ_[p.val]) (congrFun hab p)
 
 /-!
 ### The extension `1 → Ẑ^{(q)} → Γ → Ẑ → 1`
@@ -285,8 +285,8 @@ trivial coefficient modules `ℤ/mℤ`, with `b` the element `qu`. -/
 public def IsTrivialModuleCongruence (q : ℕ) (b : RestrictedProfiniteIntegers q)
     (s : ℕ → ℕ) : Prop :=
   ∀ n : ℕ, 0 < n → ∀ (p : CoprimePrimes q) (k : ℕ),
-    PadicInt.toZModPow k ((q : ℤ_[p.1]) ^ n - b p ^ n) =
-      (pointCountSum s n : ZMod (p.1 ^ k))
+    PadicInt.toZModPow k ((q : ℤ_[p.val]) ^ n - b p ^ n) =
+      (pointCountSum s n : ZMod (p.val ^ k))
 
 /-- The integer `a = q - #S_1`, the value of `qu`. -/
 public def traceParameter (q : ℕ) (s : ℕ → ℕ) : ℤ := (q : ℤ) - (s 1 : ℤ)
@@ -302,7 +302,7 @@ public theorem pow_eq_intCast (h : IsTrivialModuleCongruence q b s) {n : ℕ} (h
   have hp := h n hn p k
   simp only [map_sub, map_pow, map_natCast] at hp
   change PadicInt.toZModPow k (b p ^ n) =
-    PadicInt.toZModPow k (((q : ℤ) ^ n - (pointCountSum s n : ℤ) : ℤ) : ℤ_[p.1])
+    PadicInt.toZModPow k (((q : ℤ) ^ n - (pointCountSum s n : ℤ) : ℤ) : ℤ_[p.val])
   simp only [map_pow, map_intCast]
   push_cast
   linear_combination -hp

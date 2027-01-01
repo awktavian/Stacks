@@ -47,6 +47,9 @@ formalized here.
 * [Stacks Project, Tag 0F76](https://stacks.math.columbia.edu/tag/0F76)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.hasSheafify_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -103,18 +106,18 @@ this is the canonical map `c_ȳ` of the source. -/
 @[stacks 0F76 "the isomorphism pulls a section on an étale neighbourhood back to the fibre"]
 theorem fShriekStalkEquivCompactSections_apply_germ
     (N : (geometricPointFiber B Y.obj Y.property y).Elements)
-    (s : (fShriekSubsheaf B f F).val.obj.left.obj.obj (op N.1))
+    (s : (fShriekSubsheaf B f F).val.obj.left.obj.obj (op N.obj))
     (h : final B (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property ⟶
       (smallEtaleBaseChange B (geometricFibreProj B f y hy)).obj
-        ((smallEtaleBaseChange B f).obj N.1))
+        ((smallEtaleBaseChange B f).obj N.obj))
     (hh : (h.hom.left ≫ baseChangeObjProjection B (geometricFibreProj B f y hy)
-        ((smallEtaleBaseChange B f).obj N.1)) ≫ pullback.fst N.1.obj.hom f =
+        ((smallEtaleBaseChange B f).obj N.obj)) ≫ pullback.fst N.obj.obj.hom f =
       geometricFibreStruct B f y hy ≫ neighborhoodPointHom B y hy N) :
     (fShriekStalkEquivCompactSections B f F y hy
-        (etaleGerm B Y.obj Y.property y _ N.1 N.2 s) : geometricFibreSections B f y hy F) =
+        (etaleGerm B Y.obj Y.property y _ N.obj N.val s) : geometricFibreSections B f y hy F) =
       pullbackSectionAlongHom B (geometricFibreProj B f y hy) AddCommGrpCat.{max (u + 1) v} F
-        ((smallEtaleBaseChange B f).obj N.1) _ h
-        ((fShriekSubsheaf B f F).val.arrow.hom.app (op N.1) s) := by
+        ((smallEtaleBaseChange B f).obj N.obj) _ h
+        ((fShriekSubsheaf B f F).val.arrow.hom.app (op N.obj) s) := by
   have hlift : h = geometricFibreLift B f y hy N := by
     apply baseChangeObj_hom_ext
     rw [geometricFibreLift_proj]
@@ -123,7 +126,7 @@ theorem fShriekStalkEquivCompactSections_apply_germ
     · refine Eq.trans ?_ (geometricFibreToNeighborhood_snd B f y hy N).symm
       exact (Category.assoc _ _ _).trans ((congrArg (h.hom.left ≫ ·)
         (isPullback_baseChangeObjProjection B (geometricFibreProj B f y hy)
-          ((smallEtaleBaseChange B f).obj N.1)).w).trans ((Category.assoc _ _ _).symm.trans
+          ((smallEtaleBaseChange B f).obj N.obj)).w).trans ((Category.assoc _ _ _).symm.trans
             ((congrArg (· ≫ geometricFibreProj B f y hy) (Over.w h.hom)).trans
               (Category.id_comp _))))
   subst hlift

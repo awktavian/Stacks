@@ -92,7 +92,7 @@ structure ChoiceOfPullbacks (p : 𝒳 ⥤ 𝒮) where
   /-- The chosen pullback `f^* x`, an object of the fibre over `V`. -/
   obj {V U : 𝒮} (f : V ⟶ U) (x : p.Fiber U) : p.Fiber V
   /-- The chosen morphism `f^* x ⟶ x`, lying over `f`. -/
-  map {V U : 𝒮} (f : V ⟶ U) (x : p.Fiber U) : (obj f x).1 ⟶ x.1
+  map {V U : 𝒮} (f : V ⟶ U) (x : p.Fiber U) : (obj f x).val ⟶ x.val
   /-- The chosen morphism `f^* x ⟶ x` is strongly cartesian over `f`. -/
   isStronglyCartesian {V U : 𝒮} (f : V ⟶ U) (x : p.Fiber U) : p.IsStronglyCartesian f (map f x)
 
@@ -107,7 +107,7 @@ include c in
 strongly cartesian lifts asked for by `CategoryTheory.Functor.IsFibered`. -/
 lemma isFibered : p.IsFibered :=
   IsFibered.of_exists_isStronglyCartesian fun a _ f =>
-    ⟨(c.obj f (Fiber.mk (rfl : p.obj a = p.obj a))).1, c.map f _, c.isStronglyCartesian f _⟩
+    ⟨(c.obj f (Fiber.mk (rfl : p.obj a = p.obj a))).val, c.map f _, c.isStronglyCartesian f _⟩
 
 /-! ### The pullback functor
 
@@ -119,7 +119,7 @@ at `x'` by a morphism `f^* x ⟶ f^* x'` over `𝟙 V`, i.e. a morphism of the f
 fibre over `U`: the unique lift of `𝟙 V` through which `f^* x ⟶ x ⟶ x'` factors. -/
 noncomputable def homMap {V U : 𝒮} (f : V ⟶ U) {x x' : p.Fiber U} (α : x ⟶ x') :
     c.obj f x ⟶ c.obj f x' :=
-  have : p.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map α) := α.2
+  have : p.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map α) := α.property
   have : p.IsStronglyCartesian f (c.map f x) := c.isStronglyCartesian f x
   have : p.IsStronglyCartesian f (c.map f x') := c.isStronglyCartesian f x'
   have : p.IsHomLift f (c.map f x ≫ Fiber.fiberInclusion.map α) := inferInstance
@@ -129,7 +129,7 @@ noncomputable def homMap {V U : 𝒮} (f : V ⟶ U) {x x' : p.Fiber U} (α : x �
 /-- The chosen lift at `x` followed by a morphism of the fibre lies over `f`. -/
 private theorem isHomLift_map_comp {V U : 𝒮} (f : V ⟶ U) {x x' : p.Fiber U} (α : x ⟶ x') :
     p.IsHomLift f (c.map f x ≫ Fiber.fiberInclusion.map α) :=
-  have : p.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map α) := α.2
+  have : p.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map α) := α.property
   have : p.IsStronglyCartesian f (c.map f x) := c.isStronglyCartesian f x
   inferInstance
 
@@ -148,7 +148,7 @@ lemma homMap_uniq {V U : 𝒮} (f : V ⟶ U) {x x' : p.Fiber U} (α : x ⟶ x')
     (hβ : Fiber.fiberInclusion.map β ≫ c.map f x' = c.map f x ≫ Fiber.fiberInclusion.map α) :
     β = c.homMap f α :=
   have := c.isHomLift_map_comp f α
-  have : p.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map β) := β.2
+  have : p.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map β) := β.property
   Fiber.hom_ext (IsStronglyCartesian.map_uniq p f (c.map f x') (Category.id_comp f).symm
     (c.map f x ≫ Fiber.fiberInclusion.map α) (Fiber.fiberInclusion.map β) hβ)
 
@@ -186,16 +186,16 @@ cartesian morphisms compose. -/
 /-- The chosen pullback along an identity is canonically isomorphic, in the fibre, to the object
 itself. -/
 noncomputable def objIdIso {U : 𝒮} (x : p.Fiber U) : c.obj (𝟙 U) x ≅ x :=
-  have : p.IsHomLift (𝟙 U) (𝟙 x.1) := IsHomLift.id x.2
-  fiberIsoOfCartesian (𝟙 U) (c.map (𝟙 U) x) (𝟙 x.1) inferInstance inferInstance
+  have : p.IsHomLift (𝟙 U) (𝟙 x.val) := IsHomLift.id x.property
+  fiberIsoOfCartesian (𝟙 U) (c.map (𝟙 U) x) (𝟙 x.val) inferInstance inferInstance
 
 /-- The comparison `𝟙^* x ≅ x` is, in `𝒳`, the chosen lift of `𝟙 U` at `x` itself. -/
 @[simp]
 lemma fiberInclusion_map_objIdIso_hom {U : 𝒮} (x : p.Fiber U) :
     Fiber.fiberInclusion.map (c.objIdIso x).hom = c.map (𝟙 U) x :=
-  have : p.IsHomLift (𝟙 U) (𝟙 x.1) := IsHomLift.id x.2
+  have : p.IsHomLift (𝟙 U) (𝟙 x.val) := IsHomLift.id x.property
   (Category.comp_id _).symm.trans
-    (fiberIsoOfCartesian_hom_fac (𝟙 U) (c.map (𝟙 U) x) (𝟙 x.1) inferInstance inferInstance)
+    (fiberIsoOfCartesian_hom_fac (𝟙 U) (c.map (𝟙 U) x) (𝟙 x.val) inferInstance inferInstance)
 
 /-- The chosen pullback of a chosen pullback is canonically isomorphic, in the fibre, to the
 chosen pullback along the composite. -/
@@ -250,8 +250,8 @@ end ChoiceOfPullbacks
 `CategoryTheory.Functor.IsPreFibered.pullbackMap`, i.e. the one the axiom of choice provides.
 Its object part is `CategoryTheory.Functor.pullbackFiber`. -/
 noncomputable def chosenPullbacks (p : 𝒳 ⥤ 𝒮) [p.IsFibered] : p.ChoiceOfPullbacks where
-  obj f x := ⟨IsPreFibered.pullbackObj x.2 f, IsPreFibered.pullbackObj_proj x.2 f⟩
-  map f x := IsPreFibered.pullbackMap x.2 f
+  obj f x := ⟨IsPreFibered.pullbackObj x.property f, IsPreFibered.pullbackObj_proj x.property f⟩
+  map f x := IsPreFibered.pullbackMap x.property f
   isStronglyCartesian f _ := IsFibered.isStronglyCartesian_of_isCartesian p f _
 
 /-- The object part of the canonical choice of pullbacks. -/
@@ -262,7 +262,7 @@ lemma chosenPullbacks_obj (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {V U : 𝒮} (f : V 
 /-- The chosen cartesian lift of the canonical choice of pullbacks. -/
 @[simp]
 lemma chosenPullbacks_map (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {V U : 𝒮} (f : V ⟶ U) (x : p.Fiber U) :
-    (chosenPullbacks p).map f x = IsPreFibered.pullbackMap x.2 f := rfl
+    (chosenPullbacks p).map f x = IsPreFibered.pullbackMap x.property f := rfl
 
 /-- On morphisms too, the canonical choice of pullbacks induces the base change of
 `CategoryTheory.Functor.pullbackFiberHom`: the pullback functors of `chosenPullbacks` are the

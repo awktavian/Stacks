@@ -43,6 +43,10 @@ preserves filtered colimits; that is exactly the assertion that the canonical ma
 * [Stacks Project, Tag 03RW](https://stacks.math.columbia.edu/tag/03RW)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -65,16 +69,18 @@ constant sheaf `ℤ` at quasi-compact and quasi-separated étale objects, is sup
 `AlgebraicGeometry.hasFiniteShriekPresentation_of_isConstructibleModuleSheaf_int`. -/
 @[stacks 09Z4 "sheaves of abelian groups"]
 public theorem IsConstructibleAbelianSheaf.isFinitelyPresentable
-    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.1] [QuasiSeparatedSpace X.1]
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1})
-    (hF : IsConstructibleAbelianSheaf B X F) :
+    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
+    (hF : haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
+      IsConstructibleAbelianSheaf B X F) :
     IsFinitelyPresentable.{u + 1} F :=
+  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   let := fun (S T : B.Scheme) (f : T ⟶ S) ↦
     SmallEtale.isRightAdjointPushforward_moduleCat.{u, u + 1, 0} B ℤ f
-  let := fun (T : B.Scheme) (V : SmallEtale B T.1 T.property) ↦
+  let := fun (T : B.Scheme) (V : SmallEtale B T.obj T.property) ↦
     SmallEtale.hasWeakSheafifyOver_moduleCat.{u, u + 1, 0} B ℤ T V
   (isCardinalPresentable_iff_of_isEquivalence F Cardinal.aleph0.{u + 1}
-    (Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
+    (Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
       AddCommGrpCat.moduleCatIntEquivalence.{u + 1}).functor).1
     (isFinitelyPresentable_of_hasFiniteShriekPresentation_int B X _
       (fun W hW ↦ SmallEtale.hasFiniteQuasiCompactCoverings B X W hW.1 hW.2) _

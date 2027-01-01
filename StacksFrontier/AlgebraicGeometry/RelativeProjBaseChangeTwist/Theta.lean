@@ -30,7 +30,6 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 section Generic
 

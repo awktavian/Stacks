@@ -148,7 +148,7 @@ theorem spaceDefoBaseImmersion_Γ_ker_sq :
 /-- **The closed fibre `Z = X' ×_{Spec A} Spec k ⊆ X'`** of a point over an algebra with
 square-zero maximal ideal. -/
 abbrev spaceDefoThickening : ClosedSubspaces B (Spec (.of Λ)) hΛ
-    (spaceTotalSpace B hΛ hSpec y.left).1 :=
+    (spaceTotalSpace B hΛ hSpec y.left).obj :=
   preimageSubspace B (Spec (.of Λ)) hΛ (spaceTotalToBase B hΛ hSpec y.left)
     (squareZeroSubspace B (Spec (.of Λ)) hΛ _
       (isSquareZeroClosedImmersion_spaceDefoBaseImmersion B hΛ hSpec X hX toK y hA))
@@ -156,20 +156,20 @@ abbrev spaceDefoThickening : ClosedSubspaces B (Spec (.of Λ)) hΛ
 /-- The closed fibre is a first order thickening of the total space. -/
 theorem isFirstOrderThickening_spaceDefoThickening :
     IsFirstOrderThickening B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec y.left)
-      (spaceDefoThickening B hΛ hSpec X hX toK y hA).1 :=
+      (spaceDefoThickening B hΛ hSpec X hX toK y hA).val :=
   isFirstOrderThickening_preimage_squareZeroSubspace B (Spec (.of Λ)) hΛ _
     (isSquareZeroClosedImmersion_spaceDefoBaseImmersion B hΛ hSpec X hX toK y hA)
     (spaceTotalToBase B hΛ hSpec y.left)
 
 /-- The closed fibre, as an algebraic space. -/
 abbrev spaceDefoFibreSpace : AlgebraicSpaces B (Spec (.of Λ)) hΛ :=
-  ⟨(spaceDefoThickening B hΛ hSpec X hX toK y hA).1.toFunctor,
-    (spaceDefoThickening B hΛ hSpec X hX toK y hA).2.1⟩
+  ⟨(spaceDefoThickening B hΛ hSpec X hX toK y hA).val.toFunctor,
+    (spaceDefoThickening B hΛ hSpec X hX toK y hA).property.1⟩
 
 /-- **The closed fibre is `X`**: the structure arrow of the point and the inverse-image square of
 the closed fibre are both fibre products of `X' ⟶ Spec A` and `Spec k ⟶ Spec A`. -/
 def spaceDefoThickeningIsoPresheaf :
-    X ≅ (spaceDefoThickening B hΛ hSpec X hX toK y hA).1.toFunctor := by
+    X ≅ (spaceDefoThickening B hΛ hSpec X hX toK y hA).val.toFunctor := by
   let i := spaceDefoBaseImmersion B hΛ hSpec X hX toK y
   have hi := isSquareZeroClosedImmersion_spaceDefoBaseImmersion B hΛ hSpec X hX toK y hA
   have hAp : IsPullback y.hom.map toK y.left.toBase (yoneda.map i) := y.hom.cartesian
@@ -178,7 +178,7 @@ def spaceDefoThickeningIsoPresheaf :
   have key : (rangeIsoPresheaf B (Spec (.of Λ)) hΛ i hi.1).inv ≫ yoneda.map i =
       (Subfunctor.range (yoneda.map i)).ι := by
     rw [Iso.inv_comp_eq, rangeIsoPresheaf_hom, Subfunctor.toRange_ι]
-  have hB' : IsPullback (spaceDefoThickening B hΛ hSpec X hX toK y hA).1.ι
+  have hB' : IsPullback (spaceDefoThickening B hΛ hSpec X hX toK y hA).val.ι
       ((preimageProjection B (Spec (.of Λ)) hΛ (spaceTotalToBase B hΛ hSpec y.left)
         (squareZeroSubspace B (Spec (.of Λ)) hΛ i hi)).hom ≫
           (rangeIsoPresheaf B (Spec (.of Λ)) hΛ i hi.1).inv)
@@ -192,7 +192,7 @@ def spaceDefoThickeningIsoPresheaf :
 /-- The identification of `X` with the closed fibre is compatible with the maps into `X'`. -/
 theorem spaceDefoThickeningIsoPresheaf_hom_ι :
     (spaceDefoThickeningIsoPresheaf B hΛ hSpec X hX toK y hA).hom ≫
-        (spaceDefoThickening B hΛ hSpec X hX toK y hA).1.ι = y.hom.map :=
+        (spaceDefoThickening B hΛ hSpec X hX toK y hA).val.ι = y.hom.map :=
   IsPullback.isoIsPullback_hom_fst _ _ _ _
 
 /-- **The closed fibre is `X`**, as an isomorphism of algebraic spaces. -/
@@ -262,7 +262,7 @@ def spaceDefoTensorAlgebraExtension {Y : AlgebraicSpaces B (Spec (.of Λ)) hΛ}
     (g : spaceTotalSpace B hΛ hSpec y.left ⟶ Y) :
     AlgebraExtension
       (J := SmallEtale.topology B (Spec (.of Λ)) hΛ
-        (spaceDefoThickening B hΛ hSpec X hX toK y hA).1.toFunctor)
+        (spaceDefoThickening B hΛ hSpec X hX toK y hA).val.toFunctor)
       (structureSharpInverseImage B (Spec (.of Λ)) hΛ
         (subspaceInclusion B (Spec (.of Λ)) hΛ _
           (spaceDefoThickening B hΛ hSpec X hX toK y hA) ≫ g))

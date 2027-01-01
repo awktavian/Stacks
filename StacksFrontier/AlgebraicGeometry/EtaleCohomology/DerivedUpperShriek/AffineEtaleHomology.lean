@@ -65,12 +65,14 @@ restricted to `X_{affine, étale}` is the sheaf associated to
 def derivedUpperShriekHomologyAffineEtaleUnbounded {X Y : Scheme.{u}} (f : X ⟶ Y)
     [CompactSpace Y] (j : CompactificationOf (Over.mk f))
     (K : DerivedCategory (EtaleModules.{u, 0} Λ Y)) (m : ℤ) :
+    haveI := affineEtaleAbelian_hasSheafify.{u, 0} X
     letI := DerivedUpperShriek.isLeftAdjoint_derivedLowerShriekUnbounded Λ n hn hΛ f j
     (presheafToSheaf (AffineEtale.topology X) AddCommGrpCat.{u + 1 + 1}).obj
         (affineEtaleLowerShriekHomPresheafUnbounded.{u, 0} f j Λ K m) ≅
       (affineEtaleAbelianRestriction.{u, 0} Λ X).obj
         ((DerivedCategory.homologyFunctor _ m).obj
           ((derivedLowerShriekUnbounded.{u, 0} f j Λ).rightAdjoint.obj K)) :=
+  haveI := affineEtaleAbelian_hasSheafify.{u, 0} X
   letI := DerivedUpperShriek.isLeftAdjoint_derivedLowerShriekUnbounded Λ n hn hΛ f j
   derivedUpperShriekHomologyAffineEtaleOfAdjunction.{u, 0} j Λ
     (Adjunction.ofIsLeftAdjoint _) K m
@@ -95,6 +97,7 @@ theorem derivedUpperShriek_homology_affineEtale {X Y : Scheme.{u}} (f : X ⟶ Y)
     (∃ j : CompactificationOf (Over.mk f), QuasiCompact j.immersion) ∧
       ∀ (j : CompactificationOf (Over.mk f)) (K : DerivedCategory (EtaleModules.{u, 0} Λ Y))
         (m : ℤ),
+        haveI := affineEtaleAbelian_hasSheafify.{u, 0} X
         letI := DerivedUpperShriek.isLeftAdjoint_derivedLowerShriekUnbounded Λ n hn hΛ f j
         Nonempty ((presheafToSheaf (AffineEtale.topology X) AddCommGrpCat.{u + 1 + 1}).obj
             (affineEtaleLowerShriekHomPresheafUnbounded.{u, 0} f j Λ K m) ≅

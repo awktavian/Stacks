@@ -42,15 +42,15 @@ public theorem weilIICurveBound_of_satisfiesWeightBound
       [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
         ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
           (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-          (SmallEtale.topology B S.1 S.property)
-          (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-      [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-        HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+          (SmallEtale.topology B S.obj S.property)
+          (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+      [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+        HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
           (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-      [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+      [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-      [IsNoetherian U.1] [Fact ℓ.Prime] [ConnectedSpace U.1]
-      (k : Type u) [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
+      [IsNoetherian U.obj] [Fact ℓ.Prime] [ConnectedSpace U.obj]
+      (k : Type u) [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k))
       [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
       (kbar : Type u) [Field kbar] [Algebra k kbar] [IsAlgClosure k kbar]
       [ConnectedSpace ↥(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k kbar))))]
@@ -59,7 +59,7 @@ public theorem weilIICurveBound_of_satisfiesWeightBound
     WeilIICurveBound.{u} := by
   intro B U ℓ i1 i2 _ _ _ _ k _ _ f _ _ _ _ j kbar _ _ _ _ p n _ _ hcard hℓ x r ρ hρ ι w hmix hreal
     i _ z hz
-  have i3 : ∀ (m : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  have i3 : ∀ (m : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (m + 1)))) := fun m T =>
     AlgebraicGeometry.hasWeakSheafify_smallEtale_of_scheme B
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (m + 1)))) T

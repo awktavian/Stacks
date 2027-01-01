@@ -46,14 +46,12 @@ by a finite `A`-module `M` and `Q'` by a quotient of `M_K`, the image of `φ` is
 * [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
--- The cohomological abelian structure on modules at the ambient universe would be selected
--- ahead of `SheafOfModules.instAbelian` and leave the module universe of the subobjects
--- unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 

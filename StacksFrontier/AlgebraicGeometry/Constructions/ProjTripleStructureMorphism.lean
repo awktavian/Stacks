@@ -172,7 +172,7 @@ theorem divUnit_unitGlobal : divUnit (unitGlobal L) = 1 := by
 the degree-zero component of a triple is defined. The two exponents `0` and `0 · d` are equal but
 not definitionally so. -/
 def zeroVeronese (d : ℕ) (z : 𝒜 0) : 𝒜 (0 * d) :=
-  ⟨(z : A), by rw [Nat.zero_mul]; exact z.2⟩
+  ⟨(z : A), by rw [Nat.zero_mul]; exact z.property⟩
 
 omit [CommRing A] [AddSubgroupClass σ A] [GradedRing 𝒜] in
 /-- `zeroVeronese` does not change the underlying element of `A`. -/
@@ -302,13 +302,13 @@ theorem appLE_awayToSection_zero {p : Pair 𝒜 L d} (hp : IsCompatible 𝒜 ψ 
     (z : 𝒜 0) (hz : (z : A) ∈ 𝒜 (0 • d)) :
     (toProj 𝒜 p.1).appLE (Proj.basicOpen 𝒜 (f : A))
         (nonvanishingOpen Y L (psiSection 𝒜 ψ f)) (preimage_basicOpen_eq 𝒜 hp f).ge
-        (Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 0 (z : A) hz))
+        (Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property 0 (z : A) hz))
       = Y.presheaf.map
           (homOfLE (le_top : nonvanishingOpen Y L (psiSection 𝒜 ψ f) ≤ ⊤)).op
           (degreeZeroHom 𝒜 ψ hone z) := by
   have hcl := hp.2 f (nonvanishingOpen Y L (psiSection 𝒜 ψ f))
     (preimage_basicOpen_eq 𝒜 hp f).ge 0 (z : A) hz (zeroVeronese 𝒜 d z) rfl
-  rw [pow_zero_eq_unitGlobal 𝒜 ψ hone f.2] at hcl
+  rw [pow_zero_eq_unitGlobal 𝒜 ψ hone f.property] at hcl
   have hres : resTop (natTensorPow L 0) (ψ.toFun 0 (zeroVeronese 𝒜 d z))
         (nonvanishingOpen Y L (psiSection 𝒜 ψ f))
       = Y.presheaf.map
@@ -338,7 +338,7 @@ theorem toProj_comp_toSpecZero (hd : 0 < d)
     rw [Scheme.Hom.comp_appTop, ← Category.assoc, ← Scheme.ΓSpecIso_inv_naturality,
       Category.assoc, Scheme.toSpecΓ_appTop, Iso.inv_hom_id, Category.comp_id]
   refine AlgebraicGeometry.ext_to_Spec ?_
-  show (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv ≫
+  change (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv ≫
       (toProj 𝒜 p.1 ≫ Proj.toSpecZero 𝒜).appTop
     = (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv ≫
       (Y.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (degreeZeroHom 𝒜 ψ hone))).appTop
@@ -357,7 +357,7 @@ theorem toProj_comp_toSpecZero (hd : 0 < d)
           (le_preimage_top (toProj 𝒜 p.1 ≫ Proj.toSpecZero 𝒜)
             (nonvanishingOpen Y L (psiSection 𝒜 ψ f))) :=
     Scheme.Hom.appLE_comp_appLE _ _ _ _ _ _ _
-  show (toProj 𝒜 p.1 ≫ Proj.toSpecZero 𝒜).appLE ⊤
+  change (toProj 𝒜 p.1 ≫ Proj.toSpecZero 𝒜).appLE ⊤
         (nonvanishingOpen Y L (psiSection 𝒜 ψ f))
         (le_preimage_top (toProj 𝒜 p.1 ≫ Proj.toSpecZero 𝒜)
           (nonvanishingOpen Y L (psiSection 𝒜 ψ f)))
@@ -366,12 +366,12 @@ theorem toProj_comp_toSpecZero (hd : 0 < d)
           (homOfLE (le_top : nonvanishingOpen Y L (psiSection 𝒜 ψ f) ≤ ⊤)).op
           (degreeZeroHom 𝒜 ψ hone z)
   rw [← hstep]
-  show (toProj 𝒜 p.1).appLE (Proj.basicOpen 𝒜 (f : A))
+  change (toProj 𝒜 p.1).appLE (Proj.basicOpen 𝒜 (f : A))
         (nonvanishingOpen Y L (psiSection 𝒜 ψ f)) (preimage_basicOpen_eq 𝒜 hp f).ge
         ((Proj.toSpecZero 𝒜).appLE ⊤ (Proj.basicOpen 𝒜 (f : A))
           (le_preimage_top (Proj.toSpecZero 𝒜) (Proj.basicOpen 𝒜 (f : A)))
           ((Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv z)) = _
-  rw [toSpecZero_appLE_apply 𝒜 f.2 hd z, fromZeroRingHom_eq_awayMk 𝒜 f.2 z hz]
+  rw [toSpecZero_appLE_apply 𝒜 f.property hd z, fromZeroRingHom_eq_awayMk 𝒜 f.property z hz]
   exact appLE_awayToSection_zero 𝒜 ψ hone hp f z hz
 
 /-- **The structure morphism recovered from the degree-zero part of a triple, over an affine

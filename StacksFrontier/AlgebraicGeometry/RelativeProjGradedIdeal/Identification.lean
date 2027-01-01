@@ -51,7 +51,8 @@ equality of ideal sheaves that
   `{R S} [Algebra R S] (𝒮 : ℕ → Submodule R S) [GradedAlgebra 𝒮]`, and a chart of a relative Proj
   carries `…RelativeProjBridge.SheafGradedAlgebra.grading`, an `AddSubgroup`-valued `GradedRing`.
   The restatement is `Stacks.ProjQuotientFiniteCover.ker_eq_ker_projMap_quotientMk_of_cover` of
-  `StacksFrontier/AlgebraicGeometry/ProjQuotientFiniteCover/GradedRing.lean`. The `GradedAlgebra` hypothesis buys exactly one thing,
+  `StacksFrontier/AlgebraicGeometry/ProjQuotientFiniteCover/GradedRing.lean`. The `GradedAlgebra`
+  hypothesis buys exactly one thing,
   `Stacks.ProjQuotientChartIdeal.ambientHom_eq_projMap`, which identifies the glued
   `Stacks.AlgebraicGeometry.RelativeProj.mapHomOfTop` with Mathlib's `AlgebraicGeometry.Proj.map`,
   so stating the conclusion at `Proj.map` of `Stacks.HomogeneousIdeal.quotientMk` deletes it.
@@ -138,10 +139,10 @@ variable {S : Scheme.{u}} (𝒜 : SheafGradedAlgebra S)
 `x` a homogeneous section of positive degree over it. It is affine because `D₊(x)` is
 (`AlgebraicGeometry.Proj.isAffineOpen_basicOpen`) and the chart is an open immersion. -/
 @[sga "6 VI 2.3.2" "each D_+(U"]
-def chartStandardOpen (U : AffineOpen S) {d : ℕ} (hd : 0 < d) {x : 𝒜.sectionRing U.1}
-    (hx : x ∈ 𝒜.grading U.1 d) : (relativeProj 𝒜).scheme.affineOpens :=
-  ⟨(relativeProj 𝒜).chart U.1 U.2 ''ᵁ AlgebraicGeometry.Proj.basicOpen (𝒜.grading U.1) x,
-    (AlgebraicGeometry.Proj.isAffineOpen_basicOpen (𝒜.grading U.1) x hx
+def chartStandardOpen (U : AffineOpen S) {d : ℕ} (hd : 0 < d) {x : 𝒜.sectionRing U.val}
+    (hx : x ∈ 𝒜.grading U.val d) : (relativeProj 𝒜).scheme.affineOpens :=
+  ⟨(relativeProj 𝒜).chart U.val U.property ''ᵁ AlgebraicGeometry.Proj.basicOpen (𝒜.grading U.val) x,
+    (AlgebraicGeometry.Proj.isAffineOpen_basicOpen (𝒜.grading U.val) x hx
       hd).image_of_isOpenImmersion _⟩
 
 /-! ### Gluing a chartwise identification, for an arbitrary graded ideal -/
@@ -173,34 +174,35 @@ corresponding chartwise kernel pulled back along the isomorphism of sections
 `chart(U).appIso D₊(x)`. -/
 theorem ideal_ker_chartStandardOpen_eq_of_ker_chart [IsClosedImmersion i]
     [QuasiCompact (relativeProj 𝒜).toBase] (U : AffineOpen S) {d : ℕ} (hd : 0 < d)
-    {x : 𝒜.sectionRing U.1} (hx : x ∈ 𝒜.grading U.1 d)
-    (H : (chartRestrict ((relativeProj 𝒜).chart U.1 U.2) i).ker =
-      (ProjBundleSurjection.chartMap (surjectiveOnAffineSections_quotHom 𝒜 ℐ) U.1 U.2).ker) :
+    {x : 𝒜.sectionRing U.val} (hx : x ∈ 𝒜.grading U.val d)
+    (H : (chartRestrict ((relativeProj 𝒜).chart U.val U.property) i).ker =
+      (ProjBundleSurjection.chartMap (surjectiveOnAffineSections_quotHom 𝒜 ℐ) U.val
+          U.property).ker) :
     (Scheme.Hom.ker i).ideal (chartStandardOpen 𝒜 U hd hx) =
       (Scheme.Hom.ker (projQuotientHom 𝒜 ℐ)).ideal (chartStandardOpen 𝒜 U hd hx) := by
   have : IsClosedImmersion (projQuotientHom 𝒜 ℐ) := isClosedImmersion_projQuotientHom 𝒜 ℐ
-  let W : (AlgebraicGeometry.Proj (𝒜.grading U.1)).affineOpens :=
-    ⟨AlgebraicGeometry.Proj.basicOpen (𝒜.grading U.1) x,
-      AlgebraicGeometry.Proj.isAffineOpen_basicOpen (𝒜.grading U.1) x hx hd⟩
+  let W : (AlgebraicGeometry.Proj (𝒜.grading U.val)).affineOpens :=
+    ⟨AlgebraicGeometry.Proj.basicOpen (𝒜.grading U.val) x,
+      AlgebraicGeometry.Proj.isAffineOpen_basicOpen (𝒜.grading U.val) x hx hd⟩
   refine Ideal.comap_injective_of_surjective
-    (((relativeProj 𝒜).chart U.1 U.2).appIso W).inv.hom
+    (((relativeProj 𝒜).chart U.val U.property).appIso W).inv.hom
     (ConcreteCategory.bijective_of_isIso _).2 ?_
   exact (AlgebraicGeometry.Scheme.ker_ideal_of_isPullback_of_isOpenImmersion i
-      (chartRestrict ((relativeProj 𝒜).chart U.1 U.2) i)
-      ((i ⁻¹ᵁ ((relativeProj 𝒜).chart U.1 U.2 ''ᵁ
-        (⊤ : (AlgebraicGeometry.Proj (𝒜.grading U.1)).Opens))).ι)
-      ((relativeProj 𝒜).chart U.1 U.2)
+      (chartRestrict ((relativeProj 𝒜).chart U.val U.property) i)
+      ((i ⁻¹ᵁ ((relativeProj 𝒜).chart U.val U.property ''ᵁ
+        (⊤ : (AlgebraicGeometry.Proj (𝒜.grading U.val)).Opens))).ι)
+      ((relativeProj 𝒜).chart U.val U.property)
       (AlgebraicGeometry.IsOpenImmersion.isPullback _ _ _ _
-        (chartRestrict_comp ((relativeProj 𝒜).chart U.1 U.2) i).symm
+        (chartRestrict_comp ((relativeProj 𝒜).chart U.val U.property) i).symm
         (by rw [Scheme.Opens.opensRange_ι, Scheme.Hom.image_top_eq_opensRange])) W).symm.trans
     ((congrArg (·.ideal W) H).trans
       (AlgebraicGeometry.Scheme.ker_ideal_of_isPullback_of_isOpenImmersion
         (projQuotientHom 𝒜 ℐ)
-        (ProjBundleSurjection.chartMap (surjectiveOnAffineSections_quotHom 𝒜 ℐ) U.1 U.2)
-        ((relativeProj (quotAlgebra 𝒜 ℐ)).chart U.1 U.2)
-        ((relativeProj 𝒜).chart U.1 U.2)
+        (ProjBundleSurjection.chartMap (surjectiveOnAffineSections_quotHom 𝒜 ℐ) U.val U.property)
+        ((relativeProj (quotAlgebra 𝒜 ℐ)).chart U.val U.property)
+        ((relativeProj 𝒜).chart U.val U.property)
         (ProjBundleSurjection.isPullback_chart
-          (surjectiveOnAffineSections_quotHom 𝒜 ℐ) U.1 U.2).flip W))
+          (surjectiveOnAffineSections_quotHom 𝒜 ℐ) U.val U.property).flip W))
 
 /-- **`Z` and `Proj_S(𝒜/ℐ)` cut out the same ideal sheaf of `Proj_S(𝒜)` as soon as they do so on
 the charts of a family of affine opens of the base whose preimages cover.**
@@ -215,18 +217,18 @@ The family is a parameter rather than all affine opens of the base because the c
 of Tag 0802 names its own affine cover and no other. -/
 theorem ker_eq_ker_projQuotientHom_of_ker_chart_cover [IsClosedImmersion i]
     [QuasiCompact (relativeProj 𝒜).toBase] {ι : Type*} (V : ι → AffineOpen S)
-    (hV : (⨆ k, (relativeProj 𝒜).toBase ⁻¹ᵁ (V k).1) = ⊤)
-    (H : ∀ k, (chartRestrict ((relativeProj 𝒜).chart (V k).1 (V k).2) i).ker =
+    (hV : (⨆ k, (relativeProj 𝒜).toBase ⁻¹ᵁ (V k).val) = ⊤)
+    (H : ∀ k, (chartRestrict ((relativeProj 𝒜).chart (V k).val (V k).property) i).ker =
       (ProjBundleSurjection.chartMap (surjectiveOnAffineSections_quotHom 𝒜 ℐ)
-        (V k).1 (V k).2).ker) :
+        (V k).val (V k).property).ker) :
     i.ker = (projQuotientHom 𝒜 ℐ).ker := by
   classical
   have hcover : ∀ U : AffineOpen S, ∃ (d : ℕ) (_ : 0 < d) (κ : Type u) (_ : Fintype κ)
-      (g : κ → 𝒜.sectionRing U.1), (∀ j, g j ∈ 𝒜.grading U.1 d) ∧
-        (⨆ j, AlgebraicGeometry.Proj.basicOpen (𝒜.grading U.1) (g j)) = ⊤ := by
+      (g : κ → 𝒜.sectionRing U.val), (∀ j, g j ∈ 𝒜.grading U.val d) ∧
+        (⨆ j, AlgebraicGeometry.Proj.basicOpen (𝒜.grading U.val) (g j)) = ⊤ := by
     intro U
-    have := compactSpace_proj_grading 𝒜 U.1 U.2
-    exact Stacks.ProjQuotientFiniteCover.exists_finite_uniform_degree_cover (𝒜.grading U.1)
+    have := compactSpace_proj_grading 𝒜 U.val U.property
+    exact Stacks.ProjQuotientFiniteCover.exists_finite_uniform_degree_cover (𝒜.grading U.val)
   choose dd hdd idx hfin gg hgg hcovv using hcover
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
     (fun k : Σ k : ι, idx (V k) =>
@@ -235,7 +237,7 @@ theorem ker_eq_ker_projQuotientHom_of_ker_chart_cover [IsClosedImmersion i]
       (hgg (V k.1) k.2) (H k.1))
   refine top_unique fun z _ => ?_
   obtain ⟨k, hkz⟩ := TopologicalSpace.Opens.mem_iSup.mp (hV.ge (Set.mem_univ z))
-  rw [← chart_image_top (relativeProj 𝒜) (V k).1 (V k).2] at hkz
+  rw [← chart_image_top (relativeProj 𝒜) (V k).val (V k).property] at hkz
   obtain ⟨y, -, hy⟩ := hkz
   obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp ((hcovv (V k)).ge (Set.mem_univ y))
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨k, j⟩, ⟨y, hj, hy⟩⟩
@@ -251,7 +253,7 @@ theorem ker_eq_ker_projQuotientHom_of_ker_chart [IsClosedImmersion i]
         (ProjBundleSurjection.chartMap (surjectiveOnAffineSections_quotHom 𝒜 ℐ) U hU).ker) :
     i.ker = (projQuotientHom 𝒜 ℐ).ker :=
   ker_eq_ker_projQuotientHom_of_ker_chart_cover 𝒜 i ℐ (fun U : AffineOpen S => U)
-    (iSup_toBase_preimage_eq_top' 𝒜 (relativeProj 𝒜)) fun U => H U.1 U.2
+    (iSup_toBase_preimage_eq_top' 𝒜 (relativeProj 𝒜)) fun U => H U.val U.property
 
 end Generic
 

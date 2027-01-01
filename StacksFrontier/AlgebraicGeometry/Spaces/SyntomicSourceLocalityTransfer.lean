@@ -98,6 +98,16 @@ universe u v
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+private instance hasPullbacks_presheaf_syntomicSourceLocalityTransfer :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_syntomicSourceLocalityTransfer
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Stacks 041B**, the base-change clause in the orientation the source-locality transfer
 consumes: the second projections of the fibre products of a syntomic covering `{Zᵢ ⟶ X}` with a
 morphism `f : X' ⟶ X` form a syntomic covering of `X'`.
@@ -107,8 +117,8 @@ syntomic by Stacks 03Z9, and joint surjectivity is Stacks 03H4: a point of `X'` 
 some `Zᵢ` over its image amalgamate to a point of the fibre product. -/
 theorem isSyntomicCovering_pullback_snd {I : Type v} {X X' : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X) (f : X' ⟶ X)
-    (hcover : IsSyntomicCovering B S hS (fun i => (Zi i).1) (fun i => (gi i).hom)) :
-    IsSyntomicCovering B S hS (fun i => pullback (gi i).hom f.hom)
+    (hcover : IsSyntomicCovering B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom)) :
+    IsSyntomicCovering B S hS (fun i => Limits.pullback (gi i).hom f.hom)
       (fun i => pullback.snd (gi i).hom f.hom) := by
   have hsq (i : I) : IsPullback
       (ObjectProperty.homMk (pullback.fst (gi i).hom f.hom) :
@@ -121,7 +131,7 @@ theorem isSyntomicCovering_pullback_snd {I : Type v} {X X' : AlgebraicSpaces B S
     fun i => isSyntomic_of_isPullback B S hS _ _ (gi i) f (hsq i) (hcover.syntomic i), ?_⟩
   refine Set.eq_univ_of_forall fun x' => ?_
   obtain ⟨i, z, hz⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hcover.jointly_surjective
-    (pointsMap B S hS X'.1 f.hom x'))
+    (pointsMap B S hS X'.obj f.hom x'))
   obtain ⟨wpt, -, hwq⟩ := exists_point_of_isPullback B S hS (hsq i) z x' hz
   exact Set.mem_iUnion.mpr ⟨i, Set.mem_range.mpr ⟨wpt, hwq⟩⟩
 
@@ -130,12 +140,12 @@ the fibre products form a syntomic covering of the chart, and each of them sits 
 square over the chart and the corresponding member of the original family. -/
 theorem isSyntomicCovering_baseChange_of_chart {I : Type v} {X : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering .syntomic B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
+    (hcover : Topology.IsCovering .syntomic B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
       (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
-        Topology.IsCovering .syntomic B S hS (fun i => (Ai i).1) (fun i => (qi i).hom) ∧
+        Topology.IsCovering .syntomic B S hS (fun i => (Ai i).obj) (fun i => (qi i).hom) ∧
         (∀ i, IsPullback (qi i) (projZ i)
           (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) := by
   let Uobj := representedAlgebraicSpace B S hS U
@@ -156,8 +166,8 @@ The atlases form étale coverings, which are syntomic coverings by Stacks 0DFB, 
 composition clause of Stacks 041B. -/
 theorem etale_atlases_comp_isSyntomicCovering {I : Type v} (Z : I → AlgebraicSpaces B S hS)
     (V : AlgebraicSpaces B S hS) (g : ∀ i, Z i ⟶ V)
-    (hbase : Topology.IsCovering .syntomic B S hS (fun i => (Z i).1) (fun i => (g i).hom))
-    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).1)
+    (hbase : Topology.IsCovering .syntomic B S hS (fun i => (Z i).obj) (fun i => (g i).hom))
+    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).obj)
     (hsurj : ∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (a i))
     (hetale : ∀ i, (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -167,7 +177,7 @@ theorem etale_atlases_comp_isSyntomicCovering {I : Type v} (Z : I → AlgebraicS
       (fun p => a p.1 ≫ (g p.1).hom) := by
   refine ⟨hbase.1, fun p => isAlgebraicSpace_yoneda B S hS (U p.1), ?_⟩
   exact isSyntomicCovering_comp B S hS (J := fun _ : I => PUnit.{v + 1})
-    (X := V.1) (fun i => (Z i).1) (fun i => (g i).hom)
+    (X := V.obj) (fun i => (Z i).obj) (fun i => (g i).hom)
     (fun i _ => yoneda.obj (U i)) (fun i _ => a i) hbase.2.2
     (fun i => isSyntomicCovering_of_isEtaleCovering B S hS
       (isEtaleCovering_atlas B S hS (hbase.2.1 i) (hsurj i) (hetale i)))
@@ -179,12 +189,12 @@ surjective étale scheme atlas `Wᵢ` of each member gives a syntomic covering `
 schemes, each member of which factors through the corresponding pullback square. -/
 theorem exists_syntomic_scheme_refinement_of_chart {I : Type v} {X : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering .syntomic B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
+    (hcover : Topology.IsCovering .syntomic B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
       (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i) (Wi : I → BigFppfOver B S hS)
-      (wi : ∀ i, yoneda.obj (Wi i) ⟶ (Ai i).1) (d : ∀ i, Wi i ⟶ U),
+      (wi : ∀ i, yoneda.obj (Wi i) ⟶ (Ai i).obj) (d : ∀ i, Wi i ⟶ U),
         (∀ i, IsPullback (qi i) (projZ i)
           (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) ∧
         (∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
@@ -226,9 +236,9 @@ private lemma comp_of_ofArrows_eq {C : Type*} [Category C] (Q : MorphismProperty
 /-- A member `W ⟶ A ⟶ Z` of the refinement of a base change along a chart `a` is étale, and the
 chart square `W ⟶ V` over `Y` commutes, where `W ⟶ V` is `d` followed by a lift `k` of `f`. -/
 private theorem etale_and_comm_of_refinement_chart {X Y Z A : AlgebraicSpaces B S hS}
-    {U V W : BigFppfOver B S hS} (f : X ⟶ Y) (g : Z ⟶ X) (a : yoneda.obj U ⟶ X.1)
-    (b : yoneda.obj V ⟶ Y.1) (k : U ⟶ V) (q : A ⟶ representedAlgebraicSpace B S hS U)
-    (p : A ⟶ Z) (w : yoneda.obj W ⟶ A.1) (d : W ⟶ U)
+    {U V W : BigFppfOver B S hS} (f : X ⟶ Y) (g : Z ⟶ X) (a : yoneda.obj U ⟶ X.obj)
+    (b : yoneda.obj V ⟶ Y.obj) (k : U ⟶ V) (q : A ⟶ representedAlgebraicSpace B S hS U)
+    (p : A ⟶ Z) (w : yoneda.obj W ⟶ A.obj) (d : W ⟶ U)
     (hpb : IsPullback q p
       (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) g)
     (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -251,7 +261,7 @@ theorem holdsOnEveryEtaleChart_comp_of_isSyntomicCovering (P : MorphismProperty 
     [hlocal : P.IsLocalAtSource (Scheme.precoverage (@Syntomic.{u}))] {I : Type v}
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (Zi : I → AlgebraicSpaces B S hS)
     (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering .syntomic B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
+    (hcover : Topology.IsCovering .syntomic B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
     (hf : HoldsOnEveryEtaleChart B S hS P f.hom) (j : I) :
     HoldsOnEveryEtaleChart B S hS P (gi j ≫ f).hom := by
   let T := BigFppfOver.toScheme B S hS
@@ -264,11 +274,11 @@ theorem holdsOnEveryEtaleChart_comp_of_isSyntomicCovering (P : MorphismProperty 
   obtain ⟨hcEtale, hcomm⟩ := etale_and_comm_of_refinement_chart B S hS f (gi j) t b alpha (qi j)
     (projZ j) (wi j) (d j) (hpb j) htEtale (hetaleWi j) (hd j) hα.symm
   have hcSurj := (surjective_iff_surjective_pointsMap B S hS
-    (Zi j).1 (Zi j).property (Wi j) (wi j ≫ (projZ j).hom)).mpr <| isSurjective_comp B S hS
-      ((surjective_iff_surjective_pointsMap B S hS (Ai j).1 (Ai j).property
+    (Zi j).obj (Zi j).property (Wi j) (wi j ≫ (projZ j).hom)).mpr <| isSurjective_comp B S hS
+      ((surjective_iff_surjective_pointsMap B S hS (Ai j).obj (Ai j).property
         (Wi j) (wi j)).mp (hsurjWi j))
       (isSurjective_of_isPullback B S hS (hpb j)
-        ((surjective_iff_surjective_pointsMap B S hS X.1 X.property T0 t).mp htSurj))
+        ((surjective_iff_surjective_pointsMap B S hS X.obj X.property T0 t).mp htSurj))
   have hPh : P (T.map (d j ≫ alpha)) := by
     have hp := hlocal.comp hcov (T.map (d j))
       (by exact ⟨(⟨j, PUnit.unit⟩ : Σ _ : I, PUnit.{v + 1})⟩) hPalpha
@@ -283,7 +293,7 @@ theorem holdsOnEveryEtaleChart_of_comp_isSyntomicCovering (P : MorphismProperty 
     [hlocal : P.IsLocalAtSource (Scheme.precoverage (@Syntomic.{u}))] {I : Type v}
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (Zi : I → AlgebraicSpaces B S hS)
     (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering .syntomic B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
+    (hcover : Topology.IsCovering .syntomic B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
     (hall : ∀ i, HoldsOnEveryEtaleChart B S hS P (gi i ≫ f).hom) :
     HoldsOnEveryEtaleChart B S hS P f.hom := by
   intro U V a b h ha hb hcomm

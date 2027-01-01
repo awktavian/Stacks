@@ -49,8 +49,9 @@ theorem isFiniteLocallyFreeFrobeniusColimitFree {X : Scheme.{u}}
     (hX : IsInCharacteristic X p) (I : Type u) [Finite I] :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (_root_.SheafOfModules.free (R := frobeniusColimitRingSheaf X p hX) I) := by
-  exact ⟨AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.exists_isFiniteLocallyFreeData
-    (M := _root_.SheafOfModules.free (R := frobeniusColimitRingSheaf X p hX) I)⟩
+  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.mk.{u, u, u}
+    (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.exists_isFiniteLocallyFreeData
+      (M := _root_.SheafOfModules.free (R := frobeniusColimitRingSheaf X p hX) I))
 
 /-- A finite locally free module over `colim_F 𝒪_X` is carried to a free object of
 `AlgebraicGeometry.frobeniusColimitVectorBundles` by the transition functor of each member of some

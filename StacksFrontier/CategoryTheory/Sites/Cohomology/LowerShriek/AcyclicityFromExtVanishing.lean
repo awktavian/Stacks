@@ -128,9 +128,9 @@ local instance (priority := high) hasColimitsOfShape_discrete_presheafOfModules_
   PresheafOfModules.hasColimitsOfShape (inverseImageRing J K f O).obj (Discrete L)
 
 local instance (priority := high) hasCoproducts_sheafOfModules_inverseImageRing :
-    HasCoproducts.{w} (SheafOfModules.{w} (inverseImageRing J K f O)) := fun L =>
+    HasCoproducts.{w} (SheafOfModules.{w} (inverseImageRing J K f O)) := ⟨fun L =>
   SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf
-    (inverseImageRing J K f O) (Discrete L)
+    (inverseImageRing J K f O) (Discrete L)⟩
 
 omit [f.IsCocontinuous J K] in
 /-- **The acyclicity statement of Stacks 07AC for modules follows from the vanishing of Stacks

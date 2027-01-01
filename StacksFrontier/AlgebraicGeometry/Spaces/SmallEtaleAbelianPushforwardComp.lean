@@ -189,9 +189,9 @@ spaces-étale site of an algebraic space are abelian sheaves on its small étale
 restriction along the inclusion of the small étale site as a dense subsite. -/
 def smallEtaleAbelianSheafComparisonEquiv (X : AlgebraicSpaces B S hS) :
     Sheaf (SpacesEtale.topology B S hS X) AddCommGrpCat.{u + 1} ≌
-      Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
+      Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} :=
   ((comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).asEquivalence
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).asEquivalence
 
 /-- **Stacks 03G2, part (2), for the direct image of abelian sheaves on the spaces-étale
 sites.** Restriction along base change of étale algebraic spaces is compatible with

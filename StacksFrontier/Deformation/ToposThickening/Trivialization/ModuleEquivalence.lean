@@ -405,7 +405,7 @@ variable (T : TrivializedThickening O)
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The surjection kills a local section of the ideal. -/
 theorem proj_ideal_val {U : Cᵒᵖ} (x : (modPresheaf T.ideal).obj U) :
-    (T.proj.hom.app U).hom x.1 = 0 := T.mem_idealSections.mp x.2
+    (T.proj.hom.app U).hom x.val = 0 := T.mem_idealSections.mp x.property
 
 /-- The section of the ideal cut out by subtracting the trivialization of the image. -/
 noncomputable def idealOfSection {U : Cᵒᵖ} (x : T.A.obj.obj U) : T.idealSections U :=
@@ -416,18 +416,18 @@ noncomputable def idealOfSection {U : Cᵒᵖ} (x : T.A.obj.obj U) : T.idealSect
 trivialized thickening, on local sections: `(a, x) ↦ π♯(a) + x`. -/
 noncomputable def idealEquiv (U : Cᵒᵖ) :
     sqZeroExtObj (modPresheaf T.ideal) U ≃+* T.A.obj.obj U where
-  toFun z := (T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).1
+  toFun z := (T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).val
   invFun x := sqZeroExtMk ((T.proj.hom.app U).hom x) (T.idealOfSection x)
   left_inv z := by
     have h1 : (T.proj.hom.app U).hom
-        ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).1) =
+        ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).val) =
           sqZeroExtFst z := by
       rw [map_add, T.proj_split_apply, T.proj_ideal_val, add_zero]
     refine sqZeroExt_ext h1 (Subtype.ext ?_)
-    change (T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).1 -
+    change (T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).val -
         (T.split.hom.app U).hom ((T.proj.hom.app U).hom
-          ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).1)) =
-      (sqZeroExtSnd z).1
+          ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).val)) =
+      (sqZeroExtSnd z).val
     rw [h1]
     ring
   right_inv x := by
@@ -435,25 +435,25 @@ noncomputable def idealEquiv (U : Cᵒᵖ) :
       (x - (T.split.hom.app U).hom ((T.proj.hom.app U).hom x)) = x
     ring
   map_mul' z w := by
-    have h0 := T.sq_zero U (sqZeroExtSnd z).1 (sqZeroExtSnd w).1
+    have h0 := T.sq_zero U (sqZeroExtSnd z).val (sqZeroExtSnd w).val
       (T.proj_ideal_val (sqZeroExtSnd z)) (T.proj_ideal_val (sqZeroExtSnd w))
     change (T.split.hom.app U).hom (sqZeroExtFst z * sqZeroExtFst w) +
-        ((T.split.hom.app U).hom (sqZeroExtFst z) * (sqZeroExtSnd w).1 +
-          (T.split.hom.app U).hom (sqZeroExtFst w) * (sqZeroExtSnd z).1) =
-      ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).1) *
-        ((T.split.hom.app U).hom (sqZeroExtFst w) + (sqZeroExtSnd w).1)
-    have hexp : ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).1) *
-        ((T.split.hom.app U).hom (sqZeroExtFst w) + (sqZeroExtSnd w).1) =
+        ((T.split.hom.app U).hom (sqZeroExtFst z) * (sqZeroExtSnd w).val +
+          (T.split.hom.app U).hom (sqZeroExtFst w) * (sqZeroExtSnd z).val) =
+      ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).val) *
+        ((T.split.hom.app U).hom (sqZeroExtFst w) + (sqZeroExtSnd w).val)
+    have hexp : ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).val) *
+        ((T.split.hom.app U).hom (sqZeroExtFst w) + (sqZeroExtSnd w).val) =
         (T.split.hom.app U).hom (sqZeroExtFst z) * (T.split.hom.app U).hom (sqZeroExtFst w) +
-          ((T.split.hom.app U).hom (sqZeroExtFst z) * (sqZeroExtSnd w).1 +
-            (T.split.hom.app U).hom (sqZeroExtFst w) * (sqZeroExtSnd z).1) +
-          (sqZeroExtSnd z).1 * (sqZeroExtSnd w).1 := by ring
+          ((T.split.hom.app U).hom (sqZeroExtFst z) * (sqZeroExtSnd w).val +
+            (T.split.hom.app U).hom (sqZeroExtFst w) * (sqZeroExtSnd z).val) +
+          (sqZeroExtSnd z).val * (sqZeroExtSnd w).val := by ring
     rw [map_mul, hexp, h0, add_zero]
   map_add' z w := by
     change (T.split.hom.app U).hom (sqZeroExtFst z + sqZeroExtFst w) +
-        ((sqZeroExtSnd z).1 + (sqZeroExtSnd w).1) =
-      ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).1) +
-        ((T.split.hom.app U).hom (sqZeroExtFst w) + (sqZeroExtSnd w).1)
+        ((sqZeroExtSnd z).val + (sqZeroExtSnd w).val) =
+      ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).val) +
+        ((T.split.hom.app U).hom (sqZeroExtFst w) + (sqZeroExtSnd w).val)
     rw [map_add]
     ring
 
@@ -464,8 +464,8 @@ noncomputable def idealPresheafIso :
     intro U V f
     refine CommRingCat.hom_ext (RingHom.ext fun z => ?_)
     change (T.split.hom.app V).hom ((O.obj.map f).hom (sqZeroExtFst z)) +
-        (T.A.obj.map f).hom (sqZeroExtSnd z).1 =
-      (T.A.obj.map f).hom ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).1)
+        (T.A.obj.map f).hom (sqZeroExtSnd z).val =
+      (T.A.obj.map f).hom ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).val)
     rw [map_add, T.split_naturality_apply])
 
 /-- The identification `O ⊕ I ≅ A` as sheaves of commutative rings. -/
@@ -478,7 +478,7 @@ theorem idealSheafIso_proj : T.idealSheafIso.hom ≫ T.proj = (sqZeroExt T.ideal
   apply InducedCategory.hom_ext
   refine NatTrans.ext (funext fun U => CommRingCat.hom_ext (RingHom.ext fun z => ?_))
   change (T.proj.hom.app U).hom
-      ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).1) = sqZeroExtFst z
+      ((T.split.hom.app U).hom (sqZeroExtFst z) + (sqZeroExtSnd z).val) = sqZeroExtFst z
   rw [map_add, T.proj_split_apply, T.proj_ideal_val, add_zero]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in

@@ -58,11 +58,12 @@ theorem exists_notMem_supp_cokernel_chartPullbackSchemeMap {Z : AlgebraicSpaces 
     (π : Z ⟶ (⟨yoneda.obj T₀, isAlgebraicSpace_yoneda B S hS T₀⟩ : AlgebraicSpaces B S hS))
     (hqc : IsQuasiCompact B S hS π.hom) (hqs : IsQuasiSeparated B S hS π.hom)
     (u : T' ⟶ T₀) (hu : Flat ((BigFppfOver.toScheme B S hS).map u)) (q : U ⟶ T')
-    (w : yoneda.obj U ⟶ Z.1) (hsq : IsPullback w (yoneda.map q) π.hom (yoneda.map u))
+    (w : yoneda.obj U ⟶ Z.obj) (hsq : IsPullback w (yoneda.map q) π.hom (yoneda.map u))
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.1 Z.2).obj
-      (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L]
+      (structureSheaf B S hS Z.obj Z.property).obj
+          (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)))
+    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.obj Z.property).obj
+      (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L]
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (structureSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).obj
       (structureRingPresheaf_isSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
@@ -74,7 +75,8 @@ theorem exists_notMem_supp_cokernel_chartPullbackSchemeMap {Z : AlgebraicSpaces 
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     ∃ n : ℕ, 1 ≤ n ∧ ∃ σ : (natTensorPow (C := SheafOfModules.{u}
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-          (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)))
+          (structureSheaf B S hS Z.obj Z.property).obj
+              (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)))
         L n).sections,
       x ∉ _root_.SheafOfModules.supp (cokernel (chartPullbackSchemeMap
         (h𝓖 := SheafOfModules.isQuasicoherentOnSite_unit _)
@@ -85,7 +87,8 @@ theorem exists_notMem_supp_cokernel_chartPullbackSchemeMap {Z : AlgebraicSpaces 
   have hFq := isQuasicoherentOnSite_natTensorPow_of_isInvertible L n
   let Ln := natTensorPow (C := SheafOfModules.{u}
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-          (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)))
+          (structureSheaf B S hS Z.obj Z.property).obj
+              (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)))
         L n
   -- the tensor power, read on the scheme
   let θ := natTensorPowIsoChartSchemeTarget L w n

@@ -64,9 +64,9 @@ equal for heterogeneously equal leaves. -/
 theorem modulePullbackCompIso_inv_app_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
     {X₁ Y₁ Z₁ : AlgebraicSpaces B₁ S₁ hS₁} {a₁ : X₁ ⟶ Y₁} {b₁ : Y₁ ⟶ Z₁}
-    {M₁ : Modules.{u, u} B₁ S₁ hS₁ Z₁.1 Z₁.2}
+    {M₁ : Modules.{u, u} B₁ S₁ hS₁ Z₁.obj Z₁.property}
     {X₂ Y₂ Z₂ : AlgebraicSpaces B₂ S₂ hS₂} {a₂ : X₂ ⟶ Y₂} {b₂ : Y₂ ⟶ Z₂}
-    {M₂ : Modules.{u, u} B₂ S₂ hS₂ Z₂.1 Z₂.2}
+    {M₂ : Modules.{u, u} B₂ S₂ hS₂ Z₂.obj Z₂.property}
     (hX : HEq X₁ X₂) (hY : HEq Y₁ Y₂) (hZ : HEq Z₁ Z₂) (ha : HEq a₁ a₂) (hb : HEq b₁ b₂)
     (hM : HEq M₁ M₂) :
     HEq ((modulePullbackCompIso B₁ S₁ hS₁ a₁ b₁).app M₁).inv
@@ -171,8 +171,6 @@ theorem clauseOneMiddle_square_chartMap :
       (representedQuasicoherentSchemeEquivalence s.shrink.site s.shrink.base s.shrink.containsBase
         W).functor rfl).symm
 
-set_option maxHeartbeats 800000 in
--- The `HEq.rfl` leaves of the paste are checked by unfolding the large module composites.
 /-- **Clause (1) of Stacks 0D2Z at a scheme point `w : W ⟶ U(ψ)`, granted the target square**: the
 inverse image along `w` of the `ψ_P` leg followed by the chart map `χ_w` is the inverse image of
 the `ψ` leg (the hypothesis `hone` of

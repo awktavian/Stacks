@@ -130,10 +130,10 @@ abbrev diagramCone
     (a : fibredCategory B S hS U ⟶ 𝒳)
     (b : fibredCategory B S hS V ⟶ 𝒴)
     (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b ≅ a ≫ f) :
+    (η : (associatedMap B S hS h).val ≫ b ≅ a ≫ f) :
     Bicategory.TwoCommSq b f where
   pt := fibredCategory B S hS U
-  fst := (associatedMap B S hS h).1
+  fst := (associatedMap B S hS h).val
   snd := a
   iso := η
 
@@ -153,7 +153,7 @@ abbrev HasPropertyOnEverySmoothDiagram
     (a : fibredCategory B S hS U ⟶ 𝒳)
     (b : fibredCategory B S hS V ⟶ 𝒴)
     (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b ≅ a ≫ f),
+    (η : (associatedMap B S hS h).val ≫ b ≅ a ≫ f),
       IsRelativelySmooth B S hS a →
       IsRelativelySmooth B S hS b →
       (∀ (Q : Bicategory.TwoCommSq b f)
@@ -184,7 +184,7 @@ abbrev HasPropertyOnSomeSmoothDiagram
     (a : fibredCategory B S hS U ⟶ 𝒳)
     (b : fibredCategory B S hS V ⟶ 𝒴)
     (h : U ⟶ V),
-      Nonempty ((associatedMap B S hS h).1 ≫ b ≅ a ≫ f) ∧
+      Nonempty ((associatedMap B S hS h).val ≫ b ≅ a ≫ f) ∧
       IsRelativelySmooth B S hS a ∧
       IsSurjectiveOnObjects B S hS
         (fibredCategory B S hS U).val.p 𝒳.val.p

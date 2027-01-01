@@ -56,16 +56,16 @@ theorem isFiniteDimensionalDeformationCategory_of_algebraicStack [IsLocallyNoeth
     (f : Stack.schemeFibredCategory B S hS U ⟶ 𝒳.val)
     (hf : Stack.IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hsmoothsurj : ∀ (W : BigFppfOver B S hS)
-      (yv : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj)
+      (yv : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj)
       (_hyv : yv ⋙ 𝒳.val.val.p = Over.map W.hom)
-      (F : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B W.left.1 W.left.2 F),
+      (F : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B W.left.obj W.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map W.hom) (Stack.schemeFibredCategory B S hS U).val.p
           𝒳.val.val.p yv (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS W
-        ((spacesOverSmallerBaseFunctor B W.left.1 S W.left.2 hS W.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B W.left.obj S W.left.property hS W.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h))
     {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k] [Module.Finite Λ k]
     (iΛ : Spec (.of Λ) ⟶ S) (hiΛ : IsOpenImmersion iΛ) (x₀ : 𝒳.val.val.obj)

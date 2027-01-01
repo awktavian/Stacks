@@ -95,7 +95,8 @@ variable (X : Scheme.{u}) (x : X)
 at the point `x` vanishes. -/
 noncomputable def nilpotentGermsVanishingAtIdeal (U : X.Opens) : Ideal Γ(X, U) :=
   (⨅ y : U,
-      Ideal.comap (X.presheaf.germ U y.1 y.2).hom (_root_.nilradical (X.presheaf.stalk y.1))) ⊓
+      Ideal.comap (X.presheaf.germ U y.val y.property).hom
+          (_root_.nilradical (X.presheaf.stalk y.val))) ⊓
     ⨅ hx : x ∈ U, RingHom.ker (X.presheaf.germ U x hx).hom
 
 variable {X x}
@@ -301,7 +302,7 @@ theorem nilpotentGermsVanishingAt_closedPoint_ne_ker {t ε : R}
       ker (schemeToLTRS.map i) := by
   intro hI
   set I := nilpotentGermsVanishingAt (Spec R) (IsLocalRing.closedPoint R)
-  have hqc (U : (Spec R).affineOpens) : I.ideal U.1 = i.ker.ideal U := by
+  have hqc (U : (Spec R).affineOpens) : I.ideal U.val = i.ker.ideal U := by
     rw [hI, Scheme.Hom.ker_apply]
     rfl
   let T : (Spec R).affineOpens := ⟨⊤, isAffineOpen_top _⟩

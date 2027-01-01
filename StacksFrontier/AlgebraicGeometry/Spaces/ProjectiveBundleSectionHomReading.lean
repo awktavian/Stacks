@@ -59,7 +59,7 @@ theorem _root_.CategoryTheory.Functor.map_map_map_comp_eq_of_chain {C₀ C₁ C�
   rw [reassoc_of% natR, reassoc_of% nat3']
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- **The inverse image of the hyperplane section of `σ` along the atlas `P_U ⟶ P`, read on the
@@ -67,7 +67,7 @@ scheme `P_U`**, is `ρ^*σ_U` followed by the tautological quotient of `𝐏(ℰ
 isomorphism of the sources and one of the targets. -/
 theorem exists_representedZariski_map_projectiveBundleAtlas_sectionHom
     (σ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)) ⟶ E) :
+      (smallEtaleRingedSite B S hS X.obj X.property).O)) ⟶ E) :
     ∃ (A : (SmallEtale.restrictModule (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj (projectiveBundleChartPresentation E hfree).U)
           (projectiveBundleChartPresentation E hfree).U.left.property).obj
@@ -75,12 +75,13 @@ theorem exists_representedZariski_map_projectiveBundleAtlas_sectionHom
           (projectiveBundleChartPresentation E hfree).U).inverse.obj
           ((modulePullback B S hS (projectiveBundleAtlas E hfree)).obj
             (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS (projectiveBundle E hfree).1
-                (projectiveBundle E hfree).2).O))))) ≅
+              (smallEtaleRingedSite B S hS (projectiveBundle E hfree).obj
+                (projectiveBundle E hfree).property).O))))) ≅
         (Scheme.Modules.pullback (_root_.AlgebraicGeometry.SmallEtale.schemeHom
           (associatedBigEtaleSite B) (projectiveBundleChartProj E hfree).left)).obj
           (schemeReading (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O))) (chartToSpace B S hS X (bundleBaseChart X))))
+            (smallEtaleRingedSite B S hS X.obj X.property).O)))
+                (chartToSpace B S hS X (bundleBaseChart X))))
       (C : chartBundleTwist E (bundleBaseChart X) ≅
         (SmallEtale.restrictModule (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj (projectiveBundleChartPresentation E hfree).U)
@@ -125,9 +126,10 @@ theorem exists_representedZariski_map_projectiveBundleAtlas_sectionHom
           (QuasiCoherentDescent.pullbackComparison B S hS (projectiveBundleAtlas E hfree)
             (projectiveBundleProj E hfree) _ rfl
             (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.1 X.2).O)))).symm)) ≪≫
+              (smallEtaleRingedSite B S hS X.obj X.property).O)))).symm)) ≪≫
       (schemeReadingPullbackIso (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))) (SheafOfModules.isQuasicoherentOnSite_unit _)
+        (smallEtaleRingedSite B S hS X.obj X.property).O)))
+            (SheafOfModules.isQuasicoherentOnSite_unit _)
         (projectiveBundleChartProj E hfree)
         (representedSpaceMap_projectiveBundleChartProj_comp E hfree)).symm,
     (projectiveBundleChartTwistReadingIso E hfree).symm ≪≫
@@ -153,12 +155,13 @@ theorem exists_representedZariski_map_projectiveBundleAtlas_sectionHom
     (QuasiCoherentDescent.pullbackComparison B S hS (projectiveBundleAtlas E hfree)
       (projectiveBundleProj E hfree) _ rfl
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))))
+        (smallEtaleRingedSite B S hS X.obj X.property).O))))
     _ nat
     (schemeReadingPullbackIso E hE (projectiveBundleChartProj E hfree)
       (representedSpaceMap_projectiveBundleChartProj_comp E hfree))
     (schemeReadingPullbackIso (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))) (SheafOfModules.isQuasicoherentOnSite_unit _)
+        (smallEtaleRingedSite B S hS X.obj X.property).O)))
+            (SheafOfModules.isQuasicoherentOnSite_unit _)
       (projectiveBundleChartProj E hfree)
       (representedSpaceMap_projectiveBundleChartProj_comp E hfree))
     _ nat3 (chartBundleTautological E (bundleBaseChart X))

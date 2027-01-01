@@ -20,7 +20,7 @@ when `X` is moreover locally Noetherian it is a spectral and a Jacobson topologi
 
 ## Main results
 
-* `AlgebraicGeometry.Space.stacksSober_properGeneralizations` is the sobriety half of
+* `AlgebraicGeometry.Space.t0Space_and_quasiSober_properGeneralizations` is the sobriety half of
   **Stacks 0ED2**.
 * `AlgebraicGeometry.Space.spectralSpace_properGeneralizations` is the spectral half of
   **Stacks 0ED2**.
@@ -95,7 +95,7 @@ private theorem false_of_finite_fibres_of_infinite_opens {Z : Type*} [Topologica
       have hmem : w₀ ∈ O := hw₀OC.1
       rw [← hGO] at hmem
       exact hmem
-    show map (lift q₀) ∈ G
+    change map (lift q₀) ∈ G
     simpa [hq₀, hw₀] using hwG
   have hInfinite := hInf ((map ∘ lift) ⁻¹' G) (hG.preimage hcont) ⟨q₀, hq₀G⟩
   refine hInfinite.not_finite (Set.Finite.subset
@@ -115,7 +115,7 @@ private theorem false_of_finite_fibres_of_infinite_opens {Z : Type*} [Topologica
     have hwC : (⟨map (lift q), hqx.2, hq₁⟩ : {q : P // q ⤳ x₁ ∧ q ≠ x₁}) ∈ C :=
       hC.closure_subset (closure_mono (Set.singleton_subset_iff.mpr hw₀OC.2) hcl)
     exact Set.mem_singleton_iff.mp (hEq ▸ ⟨hwO, hwC⟩)
-  show map (lift q) = x₀
+  change map (lift q) = x₀
   exact (congrArg Subtype.val hwEq).trans hw₀
 
 /-- The contradiction behind the Jacobson property of Stacks 0ED2, isolated at the level of a
@@ -157,7 +157,7 @@ private theorem false_of_specializes_chain_of_finite_fibres {Y : Scheme.{u}}
   have hcomapBot : PrimeSpectrum.comap (Ideal.Quotient.mk qa.asIdeal)
       (⊥ : PrimeSpectrum (Y.presheaf.stalk c ⧸ qa.asIdeal)) = qa := by
     apply PrimeSpectrum.ext
-    show Ideal.comap (Ideal.Quotient.mk qa.asIdeal)
+    change Ideal.comap (Ideal.Quotient.mk qa.asIdeal)
       (⊥ : Ideal (Y.presheaf.stalk c ⧸ qa.asIdeal)) = qa.asIdeal
     rw [← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
   have hcomapMax : PrimeSpectrum.comap (Ideal.Quotient.mk qa.asIdeal)
@@ -198,7 +198,7 @@ private theorem false_of_specializes_chain_of_finite_fibres {Y : Scheme.{u}}
     map (fun s t hst ↦ PrimeSpectrum.comap_injective_of_surjective _
       Ideal.Quotient.mk_surjective ((Y.fromSpecStalk c).isEmbedding.injective hst))
     hcontg ⊥ ?_ (fun q ↦ ⟨?_, ?_⟩) hfin₀ hfin₁
-  · show map (Y.fromSpecStalk c (PrimeSpectrum.comap _ ⊥)) = x₀
+  · change map (Y.fromSpecStalk c (PrimeSpectrum.comap _ ⊥)) = x₀
     rw [hcomapBot, hqa]; exact ha
   · have h := ((PrimeSpectrum.le_iff_specializes
       (⊥ : PrimeSpectrum (Y.presheaf.stalk c ⧸ qa.asIdeal)) q).mp bot_le).map hcontg
@@ -221,13 +221,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 algebraic space over `S` form a sober topological space, sobriety being that of Stacks 004X:
 every irreducible closed subset has a unique generic point. -/
 @[stacks 0ED2 "sobriety"]
-theorem stacksSober_properGeneralizations (hX : IsAlgebraicSpace B S hS X)
+theorem t0Space_and_quasiSober_properGeneralizations (hX : IsAlgebraicSpace B S hS X)
     (hdec : IsDecentSpace B S hS X) (x : points B S hS X) :
-    StacksSober {x' : points B S hS X // x' ⤳ x ∧ x' ≠ x} :=
+    T0Space {x' : points B S hS X // x' ⤳ x ∧ x' ≠ x} ∧
+      QuasiSober {x' : points B S hS X // x' ⤳ x ∧ x' ≠ x} :=
   have _ : T0Space (points B S hS X) := t0Space_points_of_isDecentSpace B S hS hX hdec
   have _ : QuasiSober (points B S hS X) := quasiSober_points_of_isDecentSpace B S hS hX hdec
-  stacksSober_iff_t0_and_quasiSober.mpr
-    ⟨Subtype.t0Space, quasiSober_properGeneralizations x⟩
+  ⟨Subtype.t0Space, quasiSober_properGeneralizations x⟩
 
 /-- **Stacks 0ED2, spectrality.** The proper generalizations of a point `x` of a decent
 locally Noetherian algebraic space over `S` form a spectral topological space. -/
@@ -300,9 +300,9 @@ theorem jacobsonSpace_properGeneralizations (hX : IsAlgebraicSpace B S hS X)
     · exact Set.mem_singleton_iff.mpr hwy
     · exact absurd ⟨w, hw, hwy⟩ hcon
   have hyz : (y : points B S hS X) ⤳ (z : points B S hS X) :=
-    (specializes_iff_mem_closure.mpr hzy).map continuous_subtype_val
+    (specializes_iff_mem_closure.mpr hzy).map continuous_subtypeVal
   -- Lift the chain `y ⤳ z ⤳ x` to the chart twice, by Stacks 03K2.
-  obtain ⟨pz, hpzp, hpzmap⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS hX z.2.1
+  obtain ⟨pz, hpzp, hpzmap⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS hX z.property.1
     (fun V hV ψ hψ ↦ (hγ (z : points B S hS X) V hV ψ hψ).1) U φ hφ p hp
   obtain ⟨py, hpypz, hpymap⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS hX hyz
     (fun V hV ψ hψ ↦ (hγ (y : points B S hS X) V hV ψ hψ).1) U φ hφ pz hpzmap
@@ -331,7 +331,7 @@ theorem jacobsonSpace_properGeneralizations (hX : IsAlgebraicSpace B S hS X)
     ((hvalue py).trans hpymap) ((hvalue p).trans hp) y rfl hyLC (hfibre _) (hfibre _)
   · exact hzne (Subtype.ext (by
       rw [← hpzmap, ← (schemePointsHomeomorph B S hS U).injective h, hpymap]))
-  · exact z.2.2 (by rw [← hpzmap, (schemePointsHomeomorph B S hS U).injective h, hp])
+  · exact z.property.2 (by rw [← hpzmap, (schemePointsHomeomorph B S hS U).injective h, hp])
 
 end AlgebraicGeometry.Space
 

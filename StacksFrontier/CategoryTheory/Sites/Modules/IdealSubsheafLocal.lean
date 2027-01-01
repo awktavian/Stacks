@@ -68,7 +68,7 @@ sections which lie in the submodule after restriction along every arrow of some 
 
 This is Mathlib's `CategoryTheory.Subfunctor.sheafify` of the underlying subpresheaf of types,
 and the content of the definition is that it is again submodule-valued. -/
-def sheafify (N : M.Submodule) (J : GrothendieckTopology C) : M.Submodule where
+noncomputable def sheafify (N : M.Submodule) (J : GrothendieckTopology C) : M.Submodule where
   obj X :=
     { carrier := (N.toSubfunctor.sheafify J).obj X
       add_mem' := by
@@ -154,7 +154,7 @@ theorem mem_of_sieveOfSection_mem (P : M.Submodule) {N : M.val.Submodule}
 /-- The closure of an objectwise submodule of a sheaf of modules: the sections lying in it
 locally. Membership is local, since a section lying locally in a submodule lies locally in the
 sections lying locally in it. -/
-def Submodule.sheafify (N : M.val.Submodule) : M.Submodule where
+noncomputable def Submodule.sheafify (N : M.val.Submodule) : M.Submodule where
   toSubmodule := Stacks.PresheafOfModules.Submodule.sheafify N J
   isSheaf _ _ hs := (N.toSubfunctor.sheafify_sheafify (isSheaf_forget M)).le _ hs
 
@@ -211,7 +211,6 @@ end Stacks.SheafOfModules
 
 namespace Stacks.Sites
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 section Powers
 

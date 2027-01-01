@@ -114,8 +114,8 @@ adjoints, is the spaces side transposed; that reduction is
 `AlgebraicGeometry.Space.representedAssociatedModulePullbackMate_square_of_postcomp`, whose one
 hypothesis is the identity of Zariski derivations it leaves.  Both transposed sides are computed
 here and in
-`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsSchemeComparisonMapDerivation.lean`, and
-the value on sections of the comparison is read, in its `inv`
+`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsSchemeComparisonMapDerivation.lean`,
+and the value on sections of the comparison is read, in its `inv`
 direction, by
 `AlgebraicGeometry.Space.representedRestrictModuleBaseChangeIso_inv_app_chartFirst` together with
 `AlgebraicGeometry.Space.induced_representedRestrictModuleBaseChangeIso_inv_tail`.
@@ -164,7 +164,7 @@ each of them applies.  On the Zariski side:
 `AlgebraicGeometry.Space.app_representedAssociatedModuleAdjunction_unit`,
 `AlgebraicGeometry.SmallEtale.associatedModuleAdjunction_unit_app_universalRelativeDerivation_d`,
 `AlgebraicGeometry.Space.representedModuleSiteEquivalence_unit_app_val_app` and the `d_map` field
-of `PresheafOfModules.Derivation`, which absorbs the restriction along the counit of the
+of `PresheafOfModulesOfCommRing.Derivation`, which absorbs the restriction along the counit of the
 equivalence of sites back into `d^a`; then
 `AlgebraicGeometry.Space.representedUniversalDerivation_d`, a `rfl` lemma, names the result at
 `AlgebraicGeometry.Space.representedOpensObj`.  On the spaces side:
@@ -230,8 +230,8 @@ figure in this module's notes is to be read as one.
 *Where the wall is.*  Applying the links one at a time, by successive
 `refine Eq.trans (α := …) lᵢ ?_` against the sections identity, links one, two and three go
 through — with or without the `γ^{-1}` half of the square already discharged, which does fit (see
-the note in
-`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsSchemeComparisonMapSpacesSections.lean`).
+the note in the module
+`StacksFrontier.AlgebraicGeometry.Spaces.SheafOfDifferentialsSchemeComparisonMapSpacesSections`).
 Adding link four is the timeout.  It is the same wall at
 `AlgebraicGeometry.Space.zariskiChain_unit_representedUniversalDerivation`, which joins links four
 and five with neither side pinned to the chain's spelling precisely so that the crossing between
@@ -327,8 +327,8 @@ module the closure is 4,560 modules against this one's 4,537, every one of the n
 resolves, and there is no universe constraint of the kind the note in
 `StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsRepresented.lean` records for
 `ChartSpaceGlobalPresentation`.  That module can also import
-`StacksFrontier/AlgebraicGeometry/Spaces/RelativeDifferentialsShortExact.lean`, which is a sibling of
-this whole chain and not an ancestor of it, so
+`StacksFrontier/AlgebraicGeometry/Spaces/RelativeDifferentialsShortExact.lean`, which is a sibling
+of this whole chain and not an ancestor of it, so
 `AlgebraicGeometry.Space.PullbackDifferentialsMapChartComparison` is statable there and
 the `hchart` hypothesis of Stacks 06BI is dischargeable there and nowhere upstream of it.
 
@@ -416,7 +416,8 @@ differential `d_{X/Y} a`.
 
 This is the shape in which the hypothesis of
 `AlgebraicGeometry.Space.representedAssociatedModulePullbackMate_square_of_postcomp` is
-discharged.  Both reductions it performs -- `PresheafOfModules.Derivation.postcomp_d_apply`, and
+discharged.  Both reductions it performs --
+`PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply`, and
 the two spellings of a section that `AlgebraicGeometry.Scheme.Modules.app_apply_eq_val_app`
 identifies -- are crossings that cost tens of thousands of heartbeats at the small étale site of
 a represented algebraic space.  Stated here on variables they cost nothing, and the consumer pays
@@ -428,10 +429,10 @@ theorem postcomp_universalRelativeDerivation_eq_of_app_d {X Y : Scheme.{u}} (f :
         u₂.app O ((universalRelativeDerivation f).d a)) :
     (universalRelativeDerivation f).postcomp u₁.val =
       (universalRelativeDerivation f).postcomp u₂.val := by
-  refine PresheafOfModules.Derivation.ext (funext fun O => AddMonoidHom.ext fun a => ?_)
-  refine Eq.trans (PresheafOfModules.Derivation.postcomp_d_apply
+  refine PresheafOfModulesOfCommRing.Derivation.ext (funext fun O => AddMonoidHom.ext fun a => ?_)
+  refine Eq.trans (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply
     (universalRelativeDerivation f) u₁.val a) ?_
-  refine Eq.trans ?_ (PresheafOfModules.Derivation.postcomp_d_apply
+  refine Eq.trans ?_ (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply
     (universalRelativeDerivation f) u₂.val a).symm
   refine Eq.trans (Scheme.Modules.app_apply_eq_val_app u₁ O.unop _).symm ?_
   exact (h O.unop a).trans (Scheme.Modules.app_apply_eq_val_app u₂ O.unop _)
@@ -523,7 +524,7 @@ of the scheme, carried across the inverse of the equivalence of the two sites of
 Stacks 03DX (2); the sections over it are where a morphism out of a transported module is read
 when the morphism is restricted to the small Zariski site of the scheme. -/
 abbrev representedOpensObj (C : BigFppfOver B S hS)
-    (O : ((BigFppfOver.toScheme B S hS).obj C).Opens) : SmallEtale B S hS (schemeSpace C).1 :=
+    (O : ((BigFppfOver.toScheme B S hS).obj C).Opens) : SmallEtale B S hS (schemeSpace C).obj :=
   (representedSmallEtaleEquivalence B S hS C).inverse.obj
     (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj C) C.left.property O)
@@ -535,7 +536,7 @@ of the big fppf site to its schemes is faithful, and so is the inclusion of the 
 site into all schemes, so monicity is read off the open immersion. -/
 theorem mono_hom_representedOpensObj (C : BigFppfOver B S hS)
     (O : ((BigFppfOver.toScheme B S hS).obj C).Opens) :
-    Mono (representedOpensObj B S hS C O).1.hom :=
+    Mono (representedOpensObj B S hS C O).obj.hom :=
   have : Mono (((Over.iteratedSliceEquiv C).inverse.obj
       ((BigEtaleOver.IsEtaleOver (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj C) C.left.property).ι.obj
@@ -550,9 +551,9 @@ an étale chart.**  The base-changed chart is the fibre product of the chart alo
 `AlgebraicGeometry.Space.smallBaseChange_isPullback`, and monomorphisms are stable under base
 change. -/
 theorem mono_hom_smallBaseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (T : SmallEtale B S hS Y.1)
-    (hT : Mono T.1.hom) : Mono ((smallBaseChange B S hS f hf).obj T).1.hom :=
-  (hf.isPullback T.1.hom).mono_fst_of_mono hT
+    (hf : yoneda.relativelyRepresentable f.hom) (T : SmallEtale B S hS Y.obj)
+    (hT : Mono T.obj.hom) : Mono ((smallBaseChange B S hS f hf).obj T).obj.hom :=
+  (hf.isPullback T.obj.hom).mono_fst_of_mono hT
 
 /-- **There is at most one morphism of the small étale site of `yoneda.obj U` into the base change
 along `ψ̃` of the chart which a Zariski open of the scheme underlying `V` cuts out.**  This pins
@@ -567,13 +568,13 @@ The structure morphism of the target is a monomorphism, by
 `AlgebraicGeometry.Space.mono_hom_smallBaseChange`, so
 `CategoryTheory.CostructuredArrow.subsingleton_hom_of_mono` applies. -/
 instance subsingleton_hom_smallBaseChange_representedOpensObj (ψ : U ⟶ V)
-    (Z : SmallEtale B S hS (schemeSpace U).1)
+    (Z : SmallEtale B S hS (schemeSpace U).obj)
     (O : ((BigFppfOver.toScheme B S hS).obj V).Opens) :
     Subsingleton (Z ⟶ (smallBaseChange B S hS (representedSpaceMap B S hS ψ)
       (relativelyRepresentable_yoneda_map B S hS ψ)).obj
       (representedOpensObj B S hS V O)) :=
   ⟨fun f g => ObjectProperty.hom_ext _ <|
-    (CostructuredArrow.subsingleton_hom_of_mono yoneda Z.1 _
+    (CostructuredArrow.subsingleton_hom_of_mono yoneda Z.obj _
       (mono_hom_smallBaseChange B S hS (representedSpaceMap B S hS ψ)
         (relativelyRepresentable_yoneda_map B S hS ψ) (representedOpensObj B S hS V O)
         (mono_hom_representedOpensObj B S hS V O))).allEq f.hom g.hom⟩
@@ -601,7 +602,7 @@ site of the represented algebraic space `yoneda.obj C`, transported to the small
 scheme and restricted to its small Zariski site, acts over an open `O` as the morphism itself
 acts over `AlgebraicGeometry.Space.representedOpensObj`. -/
 theorem representedRestrictModule_map_val_app_hom_apply (C : BigFppfOver B S hS)
-    {G G' : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2} (k : G ⟶ G')
+    {G G' : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property} (k : G ⟶ G')
     (O : (((BigFppfOver.toScheme B S hS).obj C).Opens)ᵒᵖ)
     (z : (((representedModuleSiteEquivalence B S hS C).inverse ⋙
       _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)

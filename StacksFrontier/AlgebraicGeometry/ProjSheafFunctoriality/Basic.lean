@@ -75,8 +75,6 @@ namespace Stacks.AlgebraicGeometry.ProjSheafFunctoriality
 universe u v w t t'
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- `ℤ`-graded modules over a fixed nonnegatively graded ring, each with a chosen
 decomposition into homogeneous pieces. The carrier lives in `Type v`, independently of the
@@ -133,7 +131,7 @@ fiber directly, compatibly with a linear map. -/
 private theorem moduleToFiber_natural (f : S) (x : ProjectiveSpectrum.basicOpen 𝒮 f)
     (φ : M →ₗ[S] N) (a : LocalizedModule.Away (R := S) f M) :
     ProjectiveSpectrum.Proj.moduleToFiber 𝒮 f x (LocalizedModule.map (Submonoid.powers f) φ a) =
-      LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ
+      LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ
         (ProjectiveSpectrum.Proj.moduleToFiber (M := M) 𝒮 f x a) := by
   induction a using LocalizedModule.induction_on with
   | h m s => simp [ProjectiveSpectrum.Proj.moduleToFiber_mk, LocalizedModule.map_mk]
@@ -153,13 +151,13 @@ private noncomputable def degreeZeroLocalizedMap {f : S} (φ : M →ₗ[S] N)
     (algebraMap (HomogeneousLocalization.Away 𝒮 f) (Localization.Away f))
   let g := LocalizedModule.map T φ
   refine {
-    toFun := fun a => ⟨g a.1, ?_⟩
-    map_add' a b := Subtype.ext (map_add g a.1 b.1)
+    toFun := fun a => ⟨g a.val, ?_⟩
+    map_add' a b := Subtype.ext (map_add g a.val b.val)
     map_smul' := by
       intro c a
       apply Subtype.ext
       change g (algebraMap (HomogeneousLocalization.Away 𝒮 f)
-        (Localization.Away f) c • a.1) = _
+        (Localization.Away f) c • a.val) = _
       rw [g.map_smul]
       rfl
   }
@@ -181,7 +179,7 @@ private noncomputable def degreeZeroLocalizedMap {f : S} (φ : M →ₗ[S] N)
         (Localization.Away f) c • a) ∈ _
       rw [g.map_smul]
       exact Submodule.smul_mem _ c ha
-  exact hmem a.1 a.2
+  exact hmem a.val a.property
 
 /-- The map of associated sheaves on `Proj(S)` induced by a degree-preserving linear map
 `φ : M →ₗ[S] N`. On the fiber at a homogeneous prime it is the localization of `φ`. -/
@@ -205,14 +203,14 @@ noncomputable def associatedModuleSheafMap (φ : M →ₗ[S] N)
     let f : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 U.unop →
         ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒩 U.unop := fun a => by
       refine ⟨fun x =>
-        LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ (a.1 x), ?_⟩
+        LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ (a.val x), ?_⟩
       intro x
-      obtain ⟨V, hxV, i, n, m, s, hm, hs, hn, ha⟩ := a.2 x
+      obtain ⟨V, hxV, i, n, m, s, hm, hs, hn, ha⟩ := a.property x
       exact ⟨V, hxV, i, n, φ m, s, hφ n m hm, hs, hn, fun y => by
-        have hs' : s ∈ y.1.asHomogeneousIdeal.toIdeal.primeCompl := hn y
-        have hval : a.1 (i y) = LocalizedModule.mk m ⟨s, hs'⟩ := ha y
-        change LocalizedModule.map y.1.asHomogeneousIdeal.toIdeal.primeCompl φ
-          (a.1 (i y)) = LocalizedModule.mk (φ m) ⟨s, hs'⟩
+        have hs' : s ∈ y.val.asHomogeneousIdeal.toIdeal.primeCompl := hn y
+        have hval : a.val (i y) = LocalizedModule.mk m ⟨s, hs'⟩ := ha y
+        change LocalizedModule.map y.val.asHomogeneousIdeal.toIdeal.primeCompl φ
+          (a.val (i y)) = LocalizedModule.mk (φ m) ⟨s, hs'⟩
         rw [hval]
         simp⟩
     let L : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 U.unop →ₗ[
@@ -225,11 +223,11 @@ noncomputable def associatedModuleSheafMap (φ : M →ₗ[S] N)
         intro r a
         apply Subtype.ext
         funext x
-        change LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ
-          (HomogeneousLocalization.val (r.1 x) • a.1 x) =
-          HomogeneousLocalization.val (r.1 x) •
-            LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ (a.1 x)
-        obtain ⟨r', hr'⟩ := HomogeneousLocalization.mk_surjective (r.1 x)
+        change LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ
+          (HomogeneousLocalization.val (r.val x) • a.val x) =
+          HomogeneousLocalization.val (r.val x) •
+            LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ (a.val x)
+        obtain ⟨r', hr'⟩ := HomogeneousLocalization.mk_surjective (r.val x)
         rw [← hr']
         simp
     }
@@ -268,11 +266,11 @@ theorem associatedModuleSheafMap_standardOpen (φ : M →ₗ[S] N)
     apply Subtype.ext
     funext x
     have hs : ProjectiveSpectrum.Proj.degreeZeroToSection 𝒮 𝒨 f a = s := eM.symm_apply_apply s
-    show ProjectiveSpectrum.Proj.moduleToFiber (M := N) 𝒮 f x
-        (LocalizedModule.map (Submonoid.powers f) φ a.1) =
-      LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ (s.1 x)
+    change ProjectiveSpectrum.Proj.moduleToFiber (M := N) 𝒮 f x
+        (LocalizedModule.map (Submonoid.powers f) φ a.val) =
+      LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ (s.val x)
     rw [← hs]
-    exact moduleToFiber_natural 𝒮 f x φ a.1
+    exact moduleToFiber_natural 𝒮 f x φ a.val
   have heq : eN ((associatedModuleSheafMap 𝒮 𝒨 𝒩 φ hφ).val.app _ s) = b := by
     rw [← hsec]
     exact eN.apply_symm_apply b
@@ -307,10 +305,10 @@ theorem associatedModuleSheafMap_comp
   apply Subtype.ext
   funext x
   exact DFunLike.congr_fun
-    (IsLocalizedModule.map_comp' x.1.asHomogeneousIdeal.toIdeal.primeCompl
-      (LocalizedModule.mkLinearMap x.1.asHomogeneousIdeal.toIdeal.primeCompl M)
-      (LocalizedModule.mkLinearMap x.1.asHomogeneousIdeal.toIdeal.primeCompl N)
-      (LocalizedModule.mkLinearMap x.1.asHomogeneousIdeal.toIdeal.primeCompl P)
+    (IsLocalizedModule.map_comp' x.val.asHomogeneousIdeal.toIdeal.primeCompl
+      (LocalizedModule.mkLinearMap x.val.asHomogeneousIdeal.toIdeal.primeCompl M)
+      (LocalizedModule.mkLinearMap x.val.asHomogeneousIdeal.toIdeal.primeCompl N)
+      (LocalizedModule.mkLinearMap x.val.asHomogeneousIdeal.toIdeal.primeCompl P)
       φ ψ) _
 
 /-- **Stacks Project, Tag 01M7.** The associated-sheaf construction `M ↦ M̃` as a functor from

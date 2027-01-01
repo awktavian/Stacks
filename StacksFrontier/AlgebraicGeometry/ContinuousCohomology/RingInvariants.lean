@@ -57,7 +57,7 @@ theorem reflectsIsomorphisms_injectivesContinuousModuleUnderlying :
 /-- The `R`-submodule of `G`-invariants of a continuous discrete `R`-`G`-module. -/
 def continuousModuleInvariantsSubmodule (M : Stacks.Injectives.ContinuousModule.{u, v, w} R G) :
     Submodule R M.obj.obj.V where
-  carrier := {x | ∀ g : G, (M.obj.obj.ρ g).hom x = x}
+  carrier := {x | ∀ g : G, (M.obj.obj.ρ g).asHom.hom x = x}
   zero_mem' := fun _ ↦ map_zero _
   add_mem' := fun ha hb g ↦ by rw [map_add, ha g, hb g]
   smul_mem' := fun a _ hx g ↦ by rw [map_smul, hx g]
@@ -67,9 +67,9 @@ def continuousModuleRingInvariants :
     Stacks.Injectives.ContinuousModule.{u, v, w} R G ⥤ ModuleCat.{w} R where
   obj M := ModuleCat.of R (continuousModuleInvariantsSubmodule R G M)
   map {M N} f := ModuleCat.ofHom
-    { toFun := fun x ↦ ⟨f.hom.hom.hom x.1, fun g ↦
-        (ConcreteCategory.congr_hom (f.hom.hom.comm g) x.1).symm.trans
-          (congrArg _ (x.2 g))⟩
+    { toFun := fun x ↦ ⟨f.hom.hom.hom x.val, fun g ↦
+        (ConcreteCategory.congr_hom (f.hom.hom.comm g) x.val).symm.trans
+          (congrArg _ ((x.property : ∀ g : G, _) g))⟩
       map_add' := fun _ _ ↦ Subtype.ext (map_add _ _ _)
       map_smul' := fun _ _ ↦ Subtype.ext (map_smul _ _ _) }
 
@@ -78,7 +78,7 @@ def continuousModuleRingInvariants :
 lemma continuousModuleRingInvariants_map_coe
     {M N : Stacks.Injectives.ContinuousModule.{u, v, w} R G} (f : M ⟶ N)
     (x : (continuousModuleRingInvariants R G).obj M) :
-    (((continuousModuleRingInvariants R G).map f) x).1 = f.hom.hom.hom x.1 := rfl
+    (((continuousModuleRingInvariants R G).map f) x).val = f.hom.hom.hom x.val := rfl
 
 /-- The invariants functor is additive. -/
 instance continuousModuleRingInvariants_additive :
@@ -90,8 +90,8 @@ instance continuousModuleRingInvariants_additive :
 /-- An `R`-module with the trivial `G`-action, as a continuous discrete `R`-`G`-module. -/
 def continuousModuleTrivialFunctor :
     ModuleCat.{w} R ⥤ Stacks.Injectives.ContinuousModule.{u, v, w} R G where
-  obj N := ⟨⟨Action.trivial G N, by
-      rw [Action.isContinuous_def, continuous_prod_of_discrete_right]
+  obj N := ⟨⟨Action.trivial G N, (Action.isContinuous_def _).2 <| by
+      rw [continuous_prod_of_discrete_right]
       exact fun _ => continuous_const⟩, ⟨rfl⟩⟩
   map f := ObjectProperty.homMk (ObjectProperty.homMk { hom := f, comm := fun _ ↦ rfl })
 
@@ -109,7 +109,7 @@ def continuousModuleTrivialInvariantsAdj :
             { hom := ψ ≫ ModuleCat.ofHom (continuousModuleInvariantsSubmodule R G M).subtype
               comm := fun g ↦ by
                 ext n
-                exact ((ψ n).2 g).symm })
+                exact ((ψ n).property g).symm })
           left_inv := fun φ ↦ rfl
           right_inv := fun ψ ↦ rfl }
       homEquiv_naturality_left_symm := fun _ _ ↦ rfl
@@ -134,8 +134,8 @@ variable (R : Type u) [CommRing R] (G : Type v) [Group G] [TopologicalSpace G]
 def continuousModuleRingInvariantsIso :
     continuousModuleRingInvariants.{u, v, w} R G ≅ continuousModuleInvariants.{u, v, w} R G :=
   NatIso.ofComponents (fun _ ↦ LinearEquiv.toModuleIso
-    { toFun := fun x ↦ ⟨x.1, fun g ↦ x.2 g⟩
-      invFun := fun x ↦ ⟨x.1, fun g ↦ x.2 g⟩
+    { toFun := fun x ↦ ⟨x.val, fun g ↦ x.property g⟩
+      invFun := fun x ↦ ⟨x.val, fun g ↦ x.property g⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl

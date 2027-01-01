@@ -36,11 +36,6 @@ open CategoryTheory
 
 universe u
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the `𝒪_X`-modules at the universe of the schemes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -48,13 +43,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The pullback of a global section** `s : 𝒪_Y ⟶ M` along `f : X ⟶ Y`: the global section
 `𝒪_X ≅ f^*𝒪_Y ⟶ f^*M` of `f^*M`. -/
-def modulePullbackGlobalSection (f : X ⟶ Y) {M : Modules.{u, u} B S hS Y.1 Y.2}
+def modulePullbackGlobalSection (f : X ⟶ Y) {M : Modules.{u, u} B S hS Y.obj Y.property}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M) :
     SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ (modulePullback B S hS f).obj M :=
   (modulePullbackUnitIso B S hS f).inv ≫ (modulePullback B S hS f).map s
 
 /-- Pulling back sections is compatible with composition with morphisms of modules. -/
-theorem modulePullbackGlobalSection_comp (f : X ⟶ Y) {M N : Modules.{u, u} B S hS Y.1 Y.2}
+theorem modulePullbackGlobalSection_comp (f : X ⟶ Y) {M N : Modules.{u, u} B S hS Y.obj Y.property}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M) (t : M ⟶ N) :
     modulePullbackGlobalSection B S hS f (s ≫ t) =
       modulePullbackGlobalSection B S hS f s ≫ (modulePullback B S hS f).map t :=
@@ -63,7 +58,7 @@ theorem modulePullbackGlobalSection_comp (f : X ⟶ Y) {M N : Modules.{u, u} B S
 /-- **Pulling back sections twice** is pulling back along the composite, through the comparison
 `g^*f^* ≅ (g ≫ f)^*` of Stacks 03D6. -/
 theorem modulePullbackGlobalSection_modulePullbackGlobalSection (g : Z ⟶ X) (f : X ⟶ Y)
-    {M : Modules.{u, u} B S hS Y.1 Y.2}
+    {M : Modules.{u, u} B S hS Y.obj Y.property}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M) :
     modulePullbackGlobalSection B S hS g (modulePullbackGlobalSection B S hS f s) ≫
         (modulePullbackCompIso B S hS g f).hom.app M =
@@ -98,7 +93,7 @@ theorem modulePullbackGlobalSection_modulePullbackGlobalSection (g : Z ⟶ X) (f
 /-- Pulling back sections along equal morphisms, read through the identification of the
 pullback functors. -/
 theorem modulePullbackGlobalSection_eqToHom {f f' : X ⟶ Y} (h : f = f')
-    {M : Modules.{u, u} B S hS Y.1 Y.2}
+    {M : Modules.{u, u} B S hS Y.obj Y.property}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M) :
     modulePullbackGlobalSection B S hS f s ≫
         (eqToHom (congrArg (fun f => modulePullback B S hS f) h)).app M =

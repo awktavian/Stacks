@@ -88,8 +88,8 @@ composite isomorphism.  `attribute [local irreducible] modulePullback` in the se
 two functors matched argument by argument instead, and the proof is then immediate.  This is the
 device of `StacksFrontier/AlgebraicGeometry/Spaces/IdealSheafMapVanishing.lean` and of the
 `Respelling` section of
-`StacksFrontier/AlgebraicGeometry/Spaces/SummandSubspaceConormal.lean`.  The attribute is confined to
-that section; the packaged statement below is proved with the inverse image reducible again.
+`StacksFrontier/AlgebraicGeometry/Spaces/SummandSubspaceConormal.lean`.  The attribute is confined
+to that section; the packaged statement below is proved with the inverse image reducible again.
 
 ## What is not proved
 
@@ -124,10 +124,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {W X' : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS W.1)
-    (XX : ClosedSubspaces B S hS X'.1) (g : W ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨XX.1.toFunctor, XX.2.1⟩ : AlgebraicSpaces B S hS))
+    {W X' : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS W.obj)
+    (XX : ClosedSubspaces B S hS X'.obj) (g : W ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨XX.val.toFunctor, XX.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS W Z ≫ g = f ≫ subspaceInclusion B S hS X' XX)
 
 /-! ### The composed square -/
@@ -143,7 +143,7 @@ This is the commutativity of the outer rectangle of the two stacked squares
 `AlgebraicGeometry.Space.conormalEtaleRestrictionSquare`.  It is the datum that the canonical map
 of conormal modules of [Stacks Project, Tag 04CP] of the outer rectangle takes. -/
 theorem preimageSubspace_square_comp :
-    subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+    subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
           (preimageSubspace B S hS (subspaceInclusion B S hS W Y) Z) ≫
         subspaceInclusion B S hS W Y ≫ g =
       (preimageProjection B S hS (subspaceInclusion B S hS W Y) Z ≫ f) ≫
@@ -222,7 +222,7 @@ square that the closing paragraph of that proof hands to [Stacks Project, Tag 06
 square is written `(Z ⊆ Z') → (X ⊆ X')`; here the lower subspace of the new pair is the inverse
 image `j⁻¹(Z) ⊆ Z'` of [Stacks Project, Tag 083Q], for the reason the implementation notes of this
 file give. -/
-theorem isIso_conormalMap_of_definingIdealSheafSplitting (hZY : Z.1 ≤ Y.1)
+theorem isIso_conormalMap_of_definingIdealSheafSplitting (hZY : Z.val ≤ Y.val)
     (γ : conormalModule B S hS W Z ⟶
       (modulePullback B S hS (subspaceInclusion B S hS W Z)).obj
         (definingIdealSheaf B S hS W Y).toSheafOfModules)

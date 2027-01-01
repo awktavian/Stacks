@@ -559,13 +559,14 @@ noncomputable def ptsFwd_fwdCocone (M N : OXModule X) (x : X.carrier) :
             N).presheaf) where
   pt := AddCommGrpCat.of ↑(M.stalk x ⊗ N.stalk x)
   ι :=
-    { app := fun U => ptsFwd_phiUhom M N x U.unop.1 U.unop.2
+    { app := fun U => ptsFwd_phiUhom M N x U.unop.val U.unop.property
       naturality := by
         intro U V i
         ext t
         simp only [Functor.comp_obj, Functor.const_obj_obj, Functor.comp_map,
           Functor.const_obj_map]
-        exact ptsFwd_phiU_compat M N x U.unop.1 V.unop.1 U.unop.2 V.unop.2 (CategoryTheory.leOfHom
+        exact ptsFwd_phiU_compat M N x U.unop.val V.unop.val U.unop.property V.unop.property
+          (CategoryTheory.leOfHom
             i.unop) t }
 
 noncomputable def ptsFwd_presheafTensorStalkFwdAdd (M N : OXModule X) (x : X.carrier) :

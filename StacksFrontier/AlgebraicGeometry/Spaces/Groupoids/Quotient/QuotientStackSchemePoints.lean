@@ -86,7 +86,7 @@ noncomputable def schemePointPullbackIso
   haveI hc : X.p.IsStronglyCartesian V.hom (f.map (Over.mkIdTerminal.from V)) :=
     Functor.TwoYoneda.isStronglyCartesian_map_from_mkIdTerminal X.p hX W f' V
   exact Functor.fiberIsoOfCartesian V.hom
-    (Functor.IsPreFibered.pullbackMap (schemePointFiber f (Over.mk (𝟙 W))).2 V.hom)
+    (Functor.IsPreFibered.pullbackMap (schemePointFiber f (Over.mk (𝟙 W))).property V.hom)
     (f.map (Over.mkIdTerminal.from V)) inferInstance
     (Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian X.p V.hom
       (f.map (Over.mkIdTerminal.from V)))
@@ -148,12 +148,12 @@ private theorem exists_point_of_represented_fiber
     {W T : BigFppfOver C S hS}
     (f : BasedCategory.ofFunctor (Over.forget W) ⥤ᵇ X)
     (y : BasedCategory.ofFunctor (Over.forget T) ⥤ᵇ X)
-    (F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map T.hom) (Over.forget W) X.p
         ((Over.iteratedSliceBackward T) ⋙ y.toFunctor) f.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (A : BigFppfOver C T.left.1 T.left.2) (a : F.obj (op A)) :
+    (A : BigFppfOver C T.left.obj T.left.property) (a : F.obj (op A)) :
     ∃ k : (Over.map T.hom).obj A ⟶ W,
       Nonempty (schemePointFiber f (Over.mk k) ≅
         schemePointFiber y ((Over.iteratedSliceBackward T).obj A)) := by
@@ -178,27 +178,28 @@ theorem exists_local_point_of_locallySurjective_fiber
     {W T : BigFppfOver C S hS}
     (f : BasedCategory.ofFunctor (Over.forget W) ⥤ᵇ X)
     (y : BasedCategory.ofFunctor (Over.forget T) ⥤ᵇ X)
-    (F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace C T.left.1 T.left.2 F)
+    (F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace C T.left.obj T.left.property F)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map T.hom) (Over.forget W) X.p
         ((Over.iteratedSliceBackward T) ⋙ y.toFunctor) f.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)
     (h : Presheaf.IsLocallySurjective (BigFppfOver.topology C S hS)
       (algebraicSpaceMap C S hS T
-        ((spacesOverSmallerBaseFunctor C T.left.1 S T.left.2 hS T.hom).obj
+        ((spacesOverSmallerBaseFunctor C T.left.obj S T.left.property hS T.hom).obj
           ⟨F, hF⟩)).hom) :
     ∃ R ∈ BigFppfOver.topology C S hS T,
       ∀ ⦃V⦄ (b : V ⟶ T), R b → ∃ k : V ⟶ W,
         Nonempty (schemePointFiber f (Over.mk k) ≅ schemePointFiber y (Over.mk b)) := by
-  let A : AlgebraicSpaces C T.left.1 T.left.2 := ⟨F, hF⟩
+  let A : AlgebraicSpaces C T.left.obj T.left.property := ⟨F, hF⟩
   let p := (algebraicSpaceMap C S hS T
-    ((spacesOverSmallerBaseFunctor C T.left.1 S T.left.2 hS T.hom).obj A)).hom
-  let q := (spacesOverSmallerBaseFunctorForgetIso C T.left.1 S T.left.2 hS T.hom).inv.app A ≫ p
+    ((spacesOverSmallerBaseFunctor C T.left.obj S T.left.property hS T.hom).obj A)).hom
+  let q := (spacesOverSmallerBaseFunctorForgetIso C T.left.obj S T.left.property hS
+      T.hom).inv.app A ≫ p
   let _ : Presheaf.IsLocallySurjective (BigFppfOver.topology C S hS) p := h
   have hq : Presheaf.IsLocallySurjective (BigFppfOver.topology C S hS) q :=
     inferInstance
-  refine ⟨Presheaf.imageSieve q (𝟙 T), hq.1 (𝟙 T), ?_⟩
+  refine ⟨Presheaf.imageSieve q (𝟙 T), hq.imageSieve_mem (𝟙 T), ?_⟩
   rintro ⟨L, ⟨⟨⟩⟩, v⟩ b hb
   obtain ⟨⟨⟨ψ, a⟩, hψ⟩, hb⟩ := hb
   change L ⟶ T.left at ψ
@@ -210,7 +211,7 @@ theorem exists_local_point_of_locallySurjective_fiber
       (op (Over.mk (ψ ≫ T.hom))) := ⟨⟨ψ, a⟩, rfl⟩
   obtain rfl : (Over.homMk ψ : Over.mk (ψ ≫ T.hom) ⟶ T) = b :=
     (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-      C T.left.1 S T.left.2 hS T.hom A (op (Over.mk (ψ ≫ T.hom))) s).symm.trans hb
+      C T.left.obj S T.left.property hS T.hom A (op (Over.mk (ψ ≫ T.hom))) s).symm.trans hb
   exact exists_point_of_represented_fiber C S hS f y F e (Over.mk ψ) a
 
 /-- The object a 1-morphism `𝒮_W ⟶ 𝒳` names at a composite `T ⟶ V ⟶ W` is the pullback along
@@ -361,17 +362,17 @@ theorem exists_local_schemePoint_of_atlas
     (f : (schemeFibredCategory C S hS W).val ⥤ᵇ quotientStack G)
     (hf : IsRepresentableByAlgebraicSpaces C S hS f)
     (hatlas : ∀ (T : BigFppfOver C S hS)
-      (y : BigFppfOver C T.left.1 T.left.2 ⥤ (quotientStack G).obj)
+      (y : BigFppfOver C T.left.obj T.left.property ⥤ (quotientStack G).obj)
       (_hy : y ⋙ (quotientStack G).p = Over.map T.hom)
-      (F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace C T.left.1 T.left.2 F),
+      (F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace C T.left.obj T.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map T.hom)
           (schemeFibredCategory C S hS W).val.p (quotientStack G).p y f.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Presheaf.IsLocallySurjective (BigFppfOver.topology C S hS)
         (algebraicSpaceMap C S hS T
-          ((spacesOverSmallerBaseFunctor C T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)).hom)
+          ((spacesOverSmallerBaseFunctor C T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩)).hom)
     (T : BigFppfOver C S hS) (z : (quotientStack G).p.Fiber T) :
     ∃ R ∈ BigFppfOver.topology C S hS T,
       ∀ ⦃A⦄ (d : A ⟶ T), R d → ∃ k : A ⟶ W,

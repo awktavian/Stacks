@@ -123,11 +123,11 @@ whole site — with its sections over the terminal object. -/
   sga "4 V 8.1.5" "special case"]
 def sectionsEquivObjOfIsInitial {J : Type v} [Category.{v'} J] (F : J ⥤ Type w) {i : J}
     (hi : Limits.IsInitial i) : F.sections ≃ F.obj i where
-  toFun s := s.1 i
+  toFun s := s.val i
   invFun x :=
     ⟨fun j => F.map (hi.to j) x, fun {j j'} f => by
       rw [← Functor.map_comp_apply, hi.hom_ext (hi.to j ≫ f) (hi.to j')]⟩
-  left_inv s := Subtype.ext (funext fun j => s.2 (hi.to j))
+  left_inv s := Subtype.ext (funext fun j => s.property (hi.to j))
   right_inv x := by
     dsimp only
     rw [hi.hom_ext (hi.to i) (𝟙 i), F.map_id]
@@ -148,18 +148,19 @@ unique element of `PUnit`, together with the uniqueness clause
 def Fork.IsLimit.ptEquivSubtype {X Y : Type v} {f g : X ⟶ Y} {c : Fork f g}
     (hc : IsLimit c) : c.pt ≃ {x : X // f x = g x} where
   toFun p := ⟨c.ι p, ConcreteCategory.congr_hom c.condition p⟩
-  invFun y := (Fork.IsLimit.lift' hc (↾(fun _ : PUnit.{v + 1} => y.1)) (by ext _; exact y.2)).1
+  invFun y := (Fork.IsLimit.lift' hc (↾(fun _ : PUnit.{v + 1} => y.val))
+      (by ext _; exact y.property)).val
     PUnit.unit
   left_inv p := by
     dsimp only
     refine ConcreteCategory.congr_hom (Fork.IsLimit.hom_ext hc
       (l := ↾(fun _ : PUnit.{v + 1} => p)) ?_) PUnit.unit
     exact (Fork.IsLimit.lift' hc (↾(fun _ : PUnit.{v + 1} => c.ι p))
-      (by ext _; exact ConcreteCategory.congr_hom c.condition p)).2
+      (by ext _; exact ConcreteCategory.congr_hom c.condition p)).property
   right_inv y := Subtype.ext (by
     dsimp only
     exact ConcreteCategory.congr_hom (Fork.IsLimit.lift' hc
-      (↾(fun _ : PUnit.{v + 1} => y.1)) (by ext _; exact y.2)).2 PUnit.unit)
+      (↾(fun _ : PUnit.{v + 1} => y.val)) (by ext _; exact y.property)).property PUnit.unit)
 
 end CategoryTheory.Limits
 
@@ -190,7 +191,7 @@ morphism with itself is the hypothesis `hR`; so this is
 `AlgebraicGeometry.Space.isLimitForkOfSurjectiveSingleton` with nothing added. -/
 noncomputable def isLimitForkIdObj (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
-    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
@@ -219,7 +220,7 @@ itself, and `CategoryTheory.Limits.Fork.IsLimit.ptEquivSubtype` applied to the f
 noncomputable def sectionsEquivEqualizerOfEtalePresentation
     (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type u)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
-    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
@@ -305,7 +306,7 @@ because a chart covering of an object of the site is surjective
 (`AlgebraicGeometry.Space.exists_etaleChart_singleton_covering`). -/
 theorem bijective_restrictSectionsToCharts (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type t)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
-    {U : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) :
+    {U : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) :
     Function.Bijective (restrictSectionsToCharts B S hS P) := by
   have hsurjU : IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map
       ((SpacesEtale.isTerminal_idObj B S hS X).from
@@ -372,7 +373,7 @@ terminal object `X` of the spaces-étale site.
 This is `AlgebraicGeometry.Space.bijective_restrictSectionsToCharts` as a bijection. -/
 noncomputable def equivSectionsComparison (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type t)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
-    {U : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) :
+    {U : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) :
     P.obj (op (SpacesEtale.idObj B S hS X)) ≃
       ((comparisonFunctor B S hS X).op ⋙ P).sections :=
   Equiv.ofBijective _ (bijective_restrictSectionsToCharts B S hS P hP hU)
@@ -402,7 +403,7 @@ of sets, and a bijection of sections transports along an isomorphism of functors
 transport is not carried out here. -/
 noncomputable def sectionsComparisonEquivEqualizer (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type u)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
-    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :

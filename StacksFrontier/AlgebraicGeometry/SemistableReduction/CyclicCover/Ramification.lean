@@ -70,7 +70,7 @@ theorem exists_addVal_eq_mul_of_lift (R' : Type u) [CommRing R'] [IsDomain R']
     ∃ m : ℕ, IsDiscreteValuationRing.addVal R' (j PowerSeries.X) = (n * m : ℕ) := by
   -- the closed point of `Spec R'` lies in a chart
   obtain ⟨⟨U, ⟨b⟩⟩, hx⟩ := exists_mem_coverOpen f φ (l (IsLocalRing.closedPoint R'))
-  let := (sectionsStructure f U.1).hom.toAlgebra
+  let := (sectionsStructure f U.val).hom.toAlgebra
   set W := coverOpen f φ U (PowerSeries k) PowerSeries.X
   have hrange : Set.range l ⊆ (W : Set (coverR f φ)) := by
     rintro _ ⟨y, rfl⟩
@@ -90,7 +90,7 @@ theorem exists_addVal_eq_mul_of_lift (R' : Type u) [CommRing R'] [IsDomain R']
       j PowerSeries.X := by
     simpa using ConcreteCategory.congr_hom hcomp PowerSeries.X
   rw [chartRight_eq_mul_root_pow (rootCoeff_mul_chartCoeff f φ U b), map_mul, map_pow] at hX
-  have hu : IsUnit (ρ.hom (algebraMap (Γ(Z, U.1) ⊗[k] PowerSeries k) _
+  have hu : IsUnit (ρ.hom (algebraMap (Γ(Z, U.val) ⊗[k] PowerSeries k) _
       (rootCoeff f φ U b ⊗ₜ 1))) :=
     (((IsUnit.of_mul_eq_one _ (rootCoeff_mul_chartCoeff f φ U b)).map
       Algebra.TensorProduct.includeLeftRingHom).map _).map _
@@ -100,7 +100,7 @@ theorem exists_addVal_eq_mul_of_lift (R' : Type u) [CommRing R'] [IsDomain R']
     ENat.ne_top_iff_exists.1 (by rwa [Ne, IsDiscreteValuationRing.addVal_eq_top_iff])
       |>.imp fun _ h => h.symm
   refine ⟨m, ?_⟩
-  have h0 : IsDiscreteValuationRing.addVal R' (ρ.hom (algebraMap (Γ(Z, U.1) ⊗[k] PowerSeries k)
+  have h0 : IsDiscreteValuationRing.addVal R' (ρ.hom (algebraMap (Γ(Z, U.val) ⊗[k] PowerSeries k)
       _ (rootCoeff f φ U b ⊗ₜ 1))) = 0 := by
     obtain ⟨v, hv⟩ := hu
     rw [← hv]

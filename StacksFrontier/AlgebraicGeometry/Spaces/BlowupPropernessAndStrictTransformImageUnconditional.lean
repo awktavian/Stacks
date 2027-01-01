@@ -235,6 +235,13 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasLimit_cospan_presheaf_BlowupPropernessUnconditional
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Two general facts about closed subspaces -/
 
 section Generic
@@ -261,31 +268,33 @@ is zero.  So `can^{-1}H` has zero defining ideal on every chart and is the whole
 injectivity half of Stacks 03MB. -/
 theorem range_le_of_definingIdealSheaf_eq_supportedSections
     {Q P : AlgebraicSpaces B S hS} (can : Q ⟶ P) (hcan : IsEtale B S hS can.hom)
-    (T : Set (points B S hS P.1)) (H : ClosedSubspaces B S hS P.1)
+    (T : Set (points B S hS P.obj)) (H : ClosedSubspaces B S hS P.obj)
     (hH : definingIdealSheaf B S hS P H =
-      supportedSectionsSubmodule B S hS P.1 P.2 T
+      supportedSectionsSubmodule B S hS P.obj P.property T
         (SheafOfModules.unit (structureRingSheaf B S hS P)))
-    (hT : pointsMap B S hS Q.1 can.hom ⁻¹' T = ∅) :
-    Subfunctor.range can.hom ≤ H.1 := by
-  set Hp : ClosedSubspaces B S hS Q.1 :=
-    ⟨H.1.preimage can.hom, isClosedSubspace_preimage B S hS can.hom H.1 P.2 Q.2 H.2⟩ with hHp
-  have key : ∀ D : SmallEtale B S hS Q.1, definingIdealAt B S hS Q Hp (op D) = ⊥ := by
+    (hT : pointsMap B S hS Q.obj can.hom ⁻¹' T = ∅) :
+    Subfunctor.range can.hom ≤ H.val := by
+  set Hp : ClosedSubspaces B S hS Q.obj :=
+    ⟨H.val.preimage can.hom,
+        isClosedSubspace_preimage B S hS can.hom H.val P.property Q.property H.property⟩ with hHp
+  have key : ∀ D : SmallEtale B S hS Q.obj, definingIdealAt B S hS Q Hp (op D) = ⊥ := by
     intro D
     have h1 : definingIdealAt B S hS Q Hp (op D) =
         definingIdealAt B S hS P H (op ((smallEtalePostcomp B S hS can hcan).obj D)) :=
       (definingIdealAt_preimage_eq_definingIdealAt_smallEtalePostcomp B S hS can hcan H D).symm
     have h2 := (supportedSectionsUnit_obj_postcomp B S hS can hcan T
-      (pointsMap B S hS Q.1 can.hom ⁻¹' T) rfl D).symm
+      (pointsMap B S hS Q.obj can.hom ⁻¹' T) rfl D).symm
     rw [hT] at h2
-    have h4 : (supportedSectionsSubmodule B S hS Q.1 Q.2 (∅ : Set (points B S hS Q.1))
+    have h4 : (supportedSectionsSubmodule B S hS Q.obj Q.property (∅ : Set (points B S hS Q.obj))
         (SheafOfModules.unit (structureRingSheaf B S hS Q))).toSubmodule.obj (op D) = ⊥ := by
       refine le_antisymm (fun s hs => ?_) bot_le
       simp only [Submodule.mem_bot]
       refine eq_zero_of_supportOfSection_eq_empty
-        (F := moduleAddSheaf B S hS Q.1 Q.2 (SheafOfModules.unit (structureRingSheaf B S hS Q)))
+        (F := moduleAddSheaf B S hS Q.obj Q.property
+            (SheafOfModules.unit (structureRingSheaf B S hS Q)))
         D s ?_
       refine Set.eq_empty_iff_forall_notMem.2 fun y hy => ?_
-      exact ((mem_supportedSectionsSubmodule_iff B S hS Q.1 Q.2 ∅ _ D s).1 hs) hy
+      exact ((mem_supportedSectionsSubmodule_iff B S hS Q.obj Q.property ∅ _ D s).1 hs) hy
     rw [h1, ← definingIdealSheaf_obj, hH]
     exact h2.trans h4
   rw [← Subfunctor.preimage_eq_top_iff]
@@ -296,11 +305,11 @@ theorem range_le_of_definingIdealSheaf_eq_supportedSections
 itself, vanishes: the inclusion of the subspace is split by the factorization of the identity
 through it, so `AlgebraicGeometry.Space.definingIdealAt_eq_bot_of_retraction` applies. -/
 theorem definingIdealAt_eq_bot_of_eq_top (P : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS P.1) (hZ : Z.1 = ⊤) (D : (SmallEtale B S hS P.1)ᵒᵖ) :
+    (Z : ClosedSubspaces B S hS P.obj) (hZ : Z.val = ⊤) (D : (SmallEtale B S hS P.obj)ᵒᵖ) :
     definingIdealAt B S hS P Z D = ⊥ := by
-  have hle : Subfunctor.range (𝟙 P.1) ≤ Z.1 := hZ ▸ le_top
+  have hle : Subfunctor.range (𝟙 P.obj) ≤ Z.val := hZ ▸ le_top
   refine definingIdealAt_eq_bot_of_retraction B S hS P Z
-    (ObjectProperty.homMk (Subfunctor.lift (𝟙 P.1) hle)) ?_ D
+    (ObjectProperty.homMk (Subfunctor.lift (𝟙 P.obj) hle)) ?_ D
   apply ObjectProperty.hom_ext
   exact Subfunctor.lift_ι _ hle
 
@@ -329,19 +338,19 @@ defining ideal of the scheme-theoretic image of that base change; that image is 
 the section dies on every subchart lying outside `T`, and is therefore supported on `T` by
 the maximality of the open zero locus of Stacks 04KA. -/
 theorem kernelIdealSheaf_le_supportedSectionsSubmodule {V P : AlgebraicSpaces B S hS}
-    (T : Set (points B S hS P.1)) (hT : IsClosed T) (Co : Subfunctor P.1)
+    (T : Set (points B S hS P.obj)) (hT : IsClosed T) (Co : Subfunctor P.obj)
     (hCo : IsOpenSubspace B S hS Co)
-    (hCoPts : subspacePointSet B S hS P.1 Co = Tᶜ) (w : V ⟶ P)
+    (hCoPts : subspacePointSet B S hS P.obj Co = Tᶜ) (w : V ⟶ P)
     (hrange : Subfunctor.range w.hom ≤ Co)
     (hqc : IsQuasiCompact B S hS (Subfunctor.lift w.hom hrange))
     (htop : schemeTheoreticImageSubfunctor B S hS (Subfunctor.lift w.hom hrange) = ⊤) :
-    kernelIdealSheaf B S hS w ≤ supportedSectionsSubmodule B S hS P.1 P.2 T
+    kernelIdealSheaf B S hS w ≤ supportedSectionsSubmodule B S hS P.obj P.property T
       (SheafOfModules.unit (structureRingSheaf B S hS P)) := by
   set CoSp : AlgebraicSpaces B S hS := ⟨Co.toFunctor, hCo.1⟩ with hCoSp
   set can : CoSp ⟶ P := ObjectProperty.homMk Co.ι with hcanDef
   have hcan : IsEtale B S hS can.hom := isEtale_ι_of_isOpenSubspace hCo
   have hmono : Mono can.hom := inferInstanceAs (Mono Co.ι)
-  set wC : V.1 ⟶ CoSp.1 := Subfunctor.lift w.hom hrange with hwCdef
+  set wC : V.obj ⟶ CoSp.obj := Subfunctor.lift w.hom hrange with hwCdef
   have hwCι : wC ≫ can.hom = w.hom := Subfunctor.lift_ι _ _
   -- The base change `V ×_P Co ⟶ Co` has the same range as `wC`, hence full image.
   set bc : AlgebraicSpaces.fiberProduct B S hS w can ⟶ CoSp :=
@@ -351,13 +360,13 @@ theorem kernelIdealSheaf_le_supportedSectionsSubmodule {V P : AlgebraicSpaces B 
   have hbcRange : Subfunctor.range bc.hom = Subfunctor.range wC :=
     range_pullback_snd_eq_range_lift B S hS w.hom Co hrange
   have hbcTop : schemeTheoreticImageSubfunctor B S hS bc.hom = ⊤ := by
-    rw [schemeTheoreticImageSubfunctor_congr_range' B S hS bc.hom wC CoSp.2 hbcRange]
+    rw [schemeTheoreticImageSubfunctor_congr_range' B S hS bc.hom wC CoSp.property hbcRange]
     exact htop
   -- and it is quasi-compact, being the factorization composed with an isomorphism.
-  have hchi : (𝟙 V.1) ≫ w.hom = wC ≫ can.hom := by rw [Category.id_comp, hwCι]
-  set chi : V.1 ⟶ (AlgebraicSpaces.fiberProduct B S hS w can).1 :=
-    pullback.lift (𝟙 V.1) wC hchi with hchiDef
-  have hchifst : chi ≫ pullback.fst w.hom can.hom = 𝟙 V.1 := pullback.lift_fst _ _ _
+  have hchi : (𝟙 V.obj) ≫ w.hom = wC ≫ can.hom := by rw [Category.id_comp, hwCι]
+  set chi : V.obj ⟶ (AlgebraicSpaces.fiberProduct B S hS w can).obj :=
+    pullback.lift (𝟙 V.obj) wC hchi with hchiDef
+  have hchifst : chi ≫ pullback.fst w.hom can.hom = 𝟙 V.obj := pullback.lift_fst _ _ _
   have : Mono (pullback.fst w.hom can.hom) := hsq.mono_fst_of_mono
   have : IsSplitEpi (pullback.fst w.hom can.hom) := IsSplitEpi.mk' ⟨chi, hchifst⟩
   have hfstIso : IsIso (pullback.fst w.hom can.hom) :=
@@ -367,11 +376,11 @@ theorem kernelIdealSheaf_le_supportedSectionsSubmodule {V P : AlgebraicSpaces B 
     rw [Category.assoc, hwCι, pullback.condition]
   have hbcQc : IsQuasiCompact B S hS bc.hom := by
     rw [hbcDef]
-    show IsQuasiCompact B S hS (pullback.snd w.hom can.hom)
+    change IsQuasiCompact B S hS (pullback.snd w.hom can.hom)
     rw [← hfstwC]
     exact isQuasiCompact_isIso_comp B S hS (pullback.fst w.hom can.hom) hqc
   -- The kernel ideal of the base change vanishes on every chart of `Co`.
-  have hker : ∀ D : SmallEtale B S hS CoSp.1,
+  have hker : ∀ D : SmallEtale B S hS CoSp.obj,
       (kernelIdealSheaf B S hS bc).obj (op D) = ⊥ := by
     intro D
     rw [← definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf B S hS bc hbcQc,
@@ -379,20 +388,20 @@ theorem kernelIdealSheaf_le_supportedSectionsSubmodule {V P : AlgebraicSpaces B 
     exact definingIdealAt_eq_bot_of_eq_top B S hS CoSp _ hbcTop _
   -- Now the chart computation.
   intro D s hs
-  refine (mem_supportedSectionsSubmodule_iff B S hS P.1 P.2 T _ D.unop s).2 ?_
+  refine (mem_supportedSectionsSubmodule_iff B S hS P.obj P.property T _ D.unop s).2 ?_
   refine sectionSupportedIn_of_restrict_eq_zero_of_imageInOpen B S hS P T hT _ D.unop s ?_
   intro U' i hi
   -- `U'` lies over `Co`, hence comes from a chart of `Co`.
-  have hpts : Set.range (pointsMap B S hS _ U'.1.hom) ⊆
+  have hpts : Set.range (pointsMap B S hS _ U'.obj.hom) ⊆
       Set.range (pointsMap B S hS Co.toFunctor Co.ι) := by
     rintro x ⟨y, rfl⟩
     rw [show Set.range (pointsMap B S hS Co.toFunctor Co.ι) =
-      subspacePointSet B S hS P.1 Co from rfl, hCoPts]
+      subspacePointSet B S hS P.obj Co from rfl, hCoPts]
     have h := hi y
-    rw [← pointsMap_chart_hom B S hS P.1 i y]
+    rw [← pointsMap_chart_hom B S hS P.obj i y]
     exact h
-  obtain ⟨k, hk⟩ := (factorsThrough_openSubspace_iff_points B S hS P.2
-    (isAlgebraicSpace_yoneda B S hS _) Co hCo U'.1.hom).2 hpts
+  obtain ⟨k, hk⟩ := (factorsThrough_openSubspace_iff_points B S hS P.property
+    (isAlgebraicSpace_yoneda B S hS _) Co hCo U'.obj.hom).2 hpts
   obtain ⟨U'', m, e, hem⟩ :=
     exists_factorisation_smallEtalePostcomp B S hS can hcan i k hk
   -- Over the chart coming from `Co` the section dies.
@@ -466,10 +475,10 @@ exceptional divisor `b⁻¹Zc` of a morphism `b : A' ⟶ A` and an algebraic spa
 the composite `Xs ×_A A' ⟶ Xs ⟶ A`.  This is the cartesian square `pr_{Xs} ≫ f = pr_{A'} ≫ b`
 read on subfunctors. -/
 theorem exceptionalPreimage_preimage_eq {A Xs A' : AlgebraicSpaces B S hS} (f : Xs ⟶ A)
-    (b : A' ⟶ A) (Zc : Subfunctor A.1) :
+    (b : A' ⟶ A) (Zc : Subfunctor A.obj) :
     exceptionalPreimage B S hS f b (Zc.preimage b.hom) =
       Zc.preimage ((strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) := by
-  show (Zc.preimage b.hom).preimage (pullback.snd f.hom b.hom) = _
+  change (Zc.preimage b.hom).preimage (pullback.snd f.hom b.hom) = _
   rw [← Subfunctor.preimage_comp, ← pullback.condition]
   rfl
 
@@ -480,16 +489,16 @@ the composite `Xs ×_A A' ⟶ Xs ⟶ A`.
 This is `AlgebraicGeometry.Space.exceptionalPreimage_preimage_eq` read on points, by Stacks 03H4
 in the form `AlgebraicGeometry.Space.range_pointsMap_preimage_ι`. -/
 theorem exceptionalPreimageSet_eq_preimage_centre {A Xs A' : AlgebraicSpaces B S hS} (f : Xs ⟶ A)
-    (b : A' ⟶ A) (Zc : ClosedSubspaces B S hS A.1) :
-    exceptionalPreimageSet B S hS f b (Zc.1.preimage b.hom) =
-      pointsMap B S hS (strictTransformPullback B S hS f b).1
+    (b : A' ⟶ A) (Zc : ClosedSubspaces B S hS A.obj) :
+    exceptionalPreimageSet B S hS f b (Zc.val.preimage b.hom) =
+      pointsMap B S hS (strictTransformPullback B S hS f b).obj
           ((strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) ⁻¹'
-        subspacePointSet B S hS A.1 Zc.1 := by
-  rw [show exceptionalPreimageSet B S hS f b (Zc.1.preimage b.hom) =
-    subspacePointSet B S hS (strictTransformPullback B S hS f b).1
-      (exceptionalPreimage B S hS f b (Zc.1.preimage b.hom)) from rfl,
-    exceptionalPreimage_preimage_eq B S hS f b Zc.1]
-  exact range_pointsMap_preimage_ι B S hS _ Zc.1
+        subspacePointSet B S hS A.obj Zc.val := by
+  rw [show exceptionalPreimageSet B S hS f b (Zc.val.preimage b.hom) =
+    subspacePointSet B S hS (strictTransformPullback B S hS f b).obj
+      (exceptionalPreimage B S hS f b (Zc.val.preimage b.hom)) from rfl,
+    exceptionalPreimage_preimage_eq B S hS f b Zc.val]
+  exact range_pointsMap_preimage_ι B S hS _ Zc.val
 
 /-- **The part of `Xs ×_A A'` lying over the complement of the centre is the complement of the
 exceptional preimage, on points.**  The point set of the inverse image of `A ∖ Zc` along
@@ -502,25 +511,25 @@ the complement of `|Zc|` on the left — Stacks 03BZ in the form
 `AlgebraicGeometry.Space.subspacePointSet_openComplement` — and of `|Zc|` on the right. -/
 theorem subspacePointSet_preimage_openComplement_eq_compl_exceptionalPreimageSet
     {A Xs A' : AlgebraicSpaces B S hS} (f : Xs ⟶ A) (b : A' ⟶ A)
-    (Zc : ClosedSubspaces B S hS A.1) :
-    subspacePointSet B S hS (strictTransformPullback B S hS f b).1
-        (((openComplementOfClosedSubspace B S hS A Zc).1.preimage f.hom).preimage
+    (Zc : ClosedSubspaces B S hS A.obj) :
+    subspacePointSet B S hS (strictTransformPullback B S hS f b).obj
+        (((openComplementOfClosedSubspace B S hS A Zc).val.preimage f.hom).preimage
           (strictTransformPullbackToSource B S hS f b).hom) =
-      (exceptionalPreimageSet B S hS f b (Zc.1.preimage b.hom))ᶜ := by
-  rw [show subspacePointSet B S hS (strictTransformPullback B S hS f b).1
-      (((openComplementOfClosedSubspace B S hS A Zc).1.preimage f.hom).preimage
+      (exceptionalPreimageSet B S hS f b (Zc.val.preimage b.hom))ᶜ := by
+  rw [show subspacePointSet B S hS (strictTransformPullback B S hS f b).obj
+      (((openComplementOfClosedSubspace B S hS A Zc).val.preimage f.hom).preimage
         (strictTransformPullbackToSource B S hS f b).hom) =
     Set.range (pointsMap B S hS
-      ((((openComplementOfClosedSubspace B S hS A Zc).1.preimage f.hom).preimage
+      ((((openComplementOfClosedSubspace B S hS A Zc).val.preimage f.hom).preimage
         (strictTransformPullbackToSource B S hS f b).hom)).toFunctor
-      ((((openComplementOfClosedSubspace B S hS A Zc).1.preimage f.hom).preimage
+      ((((openComplementOfClosedSubspace B S hS A Zc).val.preimage f.hom).preimage
         (strictTransformPullbackToSource B S hS f b).hom)).ι) from rfl,
     range_pointsMap_preimage_ι B S hS (strictTransformPullbackToSource B S hS f b).hom
-      ((openComplementOfClosedSubspace B S hS A Zc).1.preimage f.hom),
-    range_pointsMap_preimage_ι B S hS f.hom (openComplementOfClosedSubspace B S hS A Zc).1,
-    show Set.range (pointsMap B S hS (openComplementOfClosedSubspace B S hS A Zc).1.toFunctor
-        (openComplementOfClosedSubspace B S hS A Zc).1.ι) =
-      subspacePointSet B S hS A.1 (openComplementOfClosedSubspace B S hS A Zc).1 from rfl,
+      ((openComplementOfClosedSubspace B S hS A Zc).val.preimage f.hom),
+    range_pointsMap_preimage_ι B S hS f.hom (openComplementOfClosedSubspace B S hS A Zc).val,
+    show Set.range (pointsMap B S hS (openComplementOfClosedSubspace B S hS A Zc).val.toFunctor
+        (openComplementOfClosedSubspace B S hS A Zc).val.ι) =
+      subspacePointSet B S hS A.obj (openComplementOfClosedSubspace B S hS A Zc).val from rfl,
     subspacePointSet_openComplement B S hS A Zc,
     exceptionalPreimageSet_eq_preimage_centre B S hS f b Zc, pointsMap_comp, Set.preimage_comp,
     Set.preimage_compl, Set.preimage_compl]
@@ -528,14 +537,14 @@ theorem subspacePointSet_preimage_openComplement_eq_compl_exceptionalPreimageSet
 /-- The part of `Xs ×_A A'` lying over the complement of the centre is an open subspace. -/
 private theorem isOpenSubspace_preimage_preimage_openComplement
     {A Xs A' : AlgebraicSpaces B S hS} (f : Xs ⟶ A) (b : A' ⟶ A)
-    (Zc : ClosedSubspaces B S hS A.1) :
+    (Zc : ClosedSubspaces B S hS A.obj) :
     IsOpenSubspace B S hS
-      (((openComplementOfClosedSubspace B S hS A Zc).1.preimage f.hom).preimage
+      (((openComplementOfClosedSubspace B S hS A Zc).val.preimage f.hom).preimage
         (strictTransformPullbackToSource B S hS f b).hom) :=
-  isOpenSubspace_preimage B S hS (strictTransformPullbackToSource B S hS f b).hom _ Xs.2
-    (strictTransformPullback B S hS f b).2
-    (isOpenSubspace_preimage B S hS f.hom _ A.2 Xs.2
-      (openComplementOfClosedSubspace B S hS A Zc).2)
+  isOpenSubspace_preimage B S hS (strictTransformPullbackToSource B S hS f b).hom _ Xs.property
+    (strictTransformPullback B S hS f b).property
+    (isOpenSubspace_preimage B S hS f.hom _ A.property Xs.property
+      (openComplementOfClosedSubspace B S hS A Zc).property)
 
 /-- **The part of `Xs ×_A A'` lying over the complement of the centre is contained in the strict
 transform.**  For `b : A' ⟶ A` the blowup of `A` in `Zc` and `f : Xs ⟶ A` an algebraic space over
@@ -554,17 +563,17 @@ This is the content of Stacks 085T part (1) that the strict transform sees: away
 the blowup is an isomorphism, so nothing is cut away there. -/
 theorem preimage_openComplement_le_strictTransform_of_isBlowupAlong
     {A Xs A' : AlgebraicSpaces B S hS} (f : Xs ⟶ A) (b : A' ⟶ A)
-    (Zc : ClosedSubspaces B S hS A.1) (hbl : IsBlowupAlong B S hS Zc b) :
-    ((openComplementOfClosedSubspace B S hS A Zc).1.preimage f.hom).preimage
+    (Zc : ClosedSubspaces B S hS A.obj) (hbl : IsBlowupAlong B S hS Zc b) :
+    ((openComplementOfClosedSubspace B S hS A Zc).val.preimage f.hom).preimage
         (strictTransformPullbackToSource B S hS f b).hom ≤
-      (strictTransform B S hS f b (Zc.1.preimage b.hom)).1 := by
-  set Co : Subfunctor (strictTransformPullback B S hS f b).1 :=
-    ((openComplementOfClosedSubspace B S hS A Zc).1.preimage f.hom).preimage
+      (strictTransform B S hS f b (Zc.val.preimage b.hom)).val := by
+  set Co : Subfunctor (strictTransformPullback B S hS f b).obj :=
+    ((openComplementOfClosedSubspace B S hS A Zc).val.preimage f.hom).preimage
       (strictTransformPullbackToSource B S hS f b).hom with hCo
   have hOpen : IsOpenSubspace B S hS Co :=
     isOpenSubspace_preimage_preimage_openComplement B S hS f b Zc
   have hT : pointsMap B S hS Co.toFunctor Co.ι ⁻¹'
-      exceptionalPreimageSet B S hS f b (Zc.1.preimage b.hom) = ∅ := by
+      exceptionalPreimageSet B S hS f b (Zc.val.preimage b.hom) = ∅ := by
     have hcompl := subspacePointSet_preimage_openComplement_eq_compl_exceptionalPreimageSet
       B S hS f b Zc
     exact Set.eq_empty_iff_forall_notMem.2 fun x hx => hcompl.le ⟨x, rfl⟩ hx
@@ -572,8 +581,8 @@ theorem preimage_openComplement_le_strictTransform_of_isBlowupAlong
     (ObjectProperty.homMk Co.ι : (⟨Co.toFunctor, hOpen.1⟩ : AlgebraicSpaces B S hS) ⟶
       strictTransformPullback B S hS f b)
     (isEtale_ι_of_isOpenSubspace hOpen)
-    (exceptionalPreimageSet B S hS f b (Zc.1.preimage b.hom))
-    (strictTransform B S hS f b (Zc.1.preimage b.hom))
+    (exceptionalPreimageSet B S hS f b (Zc.val.preimage b.hom))
+    (strictTransform B S hS f b (Zc.val.preimage b.hom))
     (definingIdealSheaf_strictTransform_of_isBlowupAlong B S hS f b Zc hbl) hT
   rwa [show (ObjectProperty.homMk Co.ι : (⟨Co.toFunctor, hOpen.1⟩ : AlgebraicSpaces B S hS) ⟶
     strictTransformPullback B S hS f b).hom = Co.ι from rfl, Subfunctor.range_ι] at h
@@ -586,10 +595,10 @@ Pasting: the square for `Z ×_X X'` is the base change of `b` along `Z ⟶ X ×_
 the composite of the base change of `b` along `X ×_T Y ⟶ X` with the base change of
 `Z ⟶ X ×_T Y`, so `CategoryTheory.IsPullback.of_right` splits off the left-hand square. -/
 theorem isPullback_strictTransformToAmbient (p : X ⟶ T) (q : Y ⟶ T) (b : X' ⟶ X)
-    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).1) :
+    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).obj) :
     IsPullback (strictTransformToAmbient B S hS p q b Z)
       (pullback.fst (closedSubspaceFirst B S hS p q Z).hom b.hom)
-      (pullback.fst (fiberProductFirst B S hS p q).hom b.hom) Z.1.ι := by
+      (pullback.fst (fiberProductFirst B S hS p q).hom b.hom) Z.val.ι := by
   have hsnd : strictTransformToAmbient B S hS p q b Z ≫
       pullback.snd (fiberProductFirst B S hS p q).hom b.hom =
       pullback.snd (closedSubspaceFirst B S hS p q Z).hom b.hom :=
@@ -597,7 +606,7 @@ theorem isPullback_strictTransformToAmbient (p : X ⟶ T) (q : Y ⟶ T) (b : X' 
   have hs : IsPullback (strictTransformToAmbient B S hS p q b Z ≫
         pullback.snd (fiberProductFirst B S hS p q).hom b.hom)
       (pullback.fst (closedSubspaceFirst B S hS p q Z).hom b.hom) b.hom
-      (Z.1.ι ≫ (fiberProductFirst B S hS p q).hom) := by
+      (Z.val.ι ≫ (fiberProductFirst B S hS p q).hom) := by
     rw [hsnd]
     exact (IsPullback.of_hasPullback (closedSubspaceFirst B S hS p q Z).hom b.hom).flip
   exact IsPullback.of_right hs (pullback.lift_fst _ _ _)
@@ -610,17 +619,18 @@ theorem isPullback_strictTransformToAmbient (p : X ⟶ T) (q : Y ⟶ T) (b : X' 
 so is its composite with the closed immersion of the strict transform, and the range of a closed
 immersion is a closed subspace. -/
 theorem isClosedSubspace_strictTransformInAmbient (p : X ⟶ T) (q : Y ⟶ T) (b : X' ⟶ X)
-    (Zc : ClosedSubspaces B S hS X.1)
-    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).1) :
+    (Zc : ClosedSubspaces B S hS X.obj)
+    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).obj) :
     IsClosedSubspace B S hS (strictTransformInAmbient B S hS p q b Zc Z) := by
   have := isClosedImmersion_isStableUnderBaseChange B S hS
   have hj : IsClosedImmersion B S hS (strictTransformToAmbient B S hS p q b Z) :=
     MorphismProperty.of_isPullback
-      (isPullback_strictTransformToAmbient B S hS p q b Z).flip Z.2.2
+      (isPullback_strictTransformToAmbient B S hS p q b Z).flip Z.property.2
   exact isClosedSubspace_range_of_isClosedImmersion B S hS _
-    (strictTransform B S hS (closedSubspaceFirst B S hS p q Z) b (Zc.1.preimage b.hom)).2.1
+    (strictTransform B S hS (closedSubspaceFirst B S hS p q Z) b (Zc.val.preimage b.hom)).property.1
     (isClosedImmersion_comp B S hS _ _
-      (strictTransform B S hS (closedSubspaceFirst B S hS p q Z) b (Zc.1.preimage b.hom)).2.2 hj)
+      (strictTransform B S hS (closedSubspaceFirst B S hS p q Z) b
+          (Zc.val.preimage b.hom)).property.2 hj)
 
 end Ambient
 
@@ -643,9 +653,9 @@ Nothing is assumed: the properness of the admissible blowup is
 `AlgebraicGeometry.Space.IsAdmissibleBlowup.isProper`, which carries no side condition. -/
 theorem isQuasiCompact_of_comp_fiberProductFirst_unconditional
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)] (p : X ⟶ T) (q : Y ⟶ T)
-    (U : OpenSubspaces B S hS X.1) (b : X' ⟶ X)
+    (U : OpenSubspaces B S hS X.obj) (b : X' ⟶ X)
     (hb : IsAdmissibleBlowup B S hS U b)
-    (v' : V.1 ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1)
+    (v' : V.obj ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj)
     (hv' : IsQuasiCompact B S hS
       (v' ≫ pullback.fst (fiberProductFirst B S hS p q).hom b.hom)) :
     IsQuasiCompact B S hS v' := by
@@ -676,21 +686,21 @@ cut out by exactly that condition on points
 together with Stacks 03IE in the form
 `AlgebraicGeometry.Space.factorsThrough_openSubspace_iff_points`). -/
 theorem exists_lift_strictTransformPullback (p : X ⟶ T) (q : Y ⟶ T)
-    (U : OpenSubspaces B S hS X.1) (Zc : ClosedSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hdisj : Disjoint (subspacePointSet B S hS X.1 U.1)
-      (subspacePointSet B S hS X.1 Zc.1))
-    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).1)
+    (U : OpenSubspaces B S hS X.obj) (Zc : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hdisj : Disjoint (subspacePointSet B S hS X.obj U.val)
+      (subspacePointSet B S hS X.obj Zc.val))
+    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).obj)
     (v : V ⟶ AlgebraicSpaces.fiberProduct B S hS p q)
-    (vZ : V.1 ⟶ Z.1.toFunctor) (hvZ : vZ ≫ Z.1.ι = v.hom)
-    (v' : V.1 ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1)
+    (vZ : V.obj ⟶ Z.val.toFunctor) (hvZ : vZ ≫ Z.val.ι = v.hom)
+    (v' : V.obj ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj)
     (hv' : v' ≫ pullback.fst (fiberProductFirst B S hS p q).hom b.hom = v.hom)
-    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.1) :
-    ∃ w : V.1 ⟶ (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Z) b).1,
+    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.val) :
+    ∃ w : V.obj ⟶ (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Z) b).obj,
       w ≫ strictTransformToAmbient B S hS p q b Z = v' ∧
       w ≫ (strictTransformPullbackToSource B S hS
           (closedSubspaceFirst B S hS p q Z) b).hom = vZ ∧
       Subfunctor.range w ≤
-        ((openComplementOfClosedSubspace B S hS X Zc).1.preimage
+        ((openComplementOfClosedSubspace B S hS X Zc).val.preimage
             (closedSubspaceFirst B S hS p q Z).hom).preimage
           (strictTransformPullbackToSource B S hS (closedSubspaceFirst B S hS p q Z) b).hom := by
   set w := (isPullback_strictTransformToAmbient B S hS p q b Z).lift v' vZ
@@ -707,13 +717,13 @@ theorem exists_lift_strictTransformPullback (p : X ⟶ T) (q : Y ⟶ T)
         (closedSubspaceFirst B S hS p q Z).hom =
       v.hom ≫ (fiberProductFirst B S hS p q).hom := by
     rw [hw2, show (closedSubspaceFirst B S hS p q Z).hom =
-      Z.1.ι ≫ (fiberProductFirst B S hS p q).hom from rfl, ← Category.assoc, hvZ]
+      Z.val.ι ≫ (fiberProductFirst B S hS p q).hom from rfl, ← Category.assoc, hvZ]
   have hCoOpen := isOpenSubspace_preimage_preimage_openComplement B S hS
     (closedSubspaceFirst B S hS p q Z) b Zc
-  have hpts : Set.range (pointsMap B S hS V.1 w) ⊆
+  have hpts : Set.range (pointsMap B S hS V.obj w) ⊆
       subspacePointSet B S hS
-        (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Z) b).1
-        (((openComplementOfClosedSubspace B S hS X Zc).1.preimage
+        (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Z) b).obj
+        (((openComplementOfClosedSubspace B S hS X Zc).val.preimage
             (closedSubspaceFirst B S hS p q Z).hom).preimage
           (strictTransformPullbackToSource B S hS
             (closedSubspaceFirst B S hS p q Z) b).hom) := by
@@ -725,11 +735,11 @@ theorem exists_lift_strictTransformPullback (p : X ⟶ T) (q : Y ⟶ T)
     intro hmem
     rw [Set.mem_preimage, ← pointsMap_comp_apply, ← Category.assoc, hwfac] at hmem
     exact Set.disjoint_left.1 hdisj
-      ⟨pointsMap B S hS V.1
+      ⟨pointsMap B S hS V.obj
           (Subfunctor.lift (v.hom ≫ (fiberProductFirst B S hS p q).hom) hvU) y,
         by rw [← pointsMap_comp_apply, Subfunctor.lift_ι]⟩ hmem
   obtain ⟨k, hk⟩ := (factorsThrough_openSubspace_iff_points B S hS
-    (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Z) b).2 V.2 _
+    (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Z) b).property V.property _
     hCoOpen w).2 hpts
   rw [← hk]
   exact (Subfunctor.range_comp_le _ _).trans (Subfunctor.range_ι _).le
@@ -744,14 +754,14 @@ Stacks 085T part (1) that the argument needs: the lift of `V` to `Z ×_X X'`
 centre, and over that complement nothing is cut away by the strict transform
 (`AlgebraicGeometry.Space.preimage_openComplement_le_strictTransform_of_isBlowupAlong`). -/
 theorem range_le_strictTransformInAmbient (p : X ⟶ T) (q : Y ⟶ T)
-    (U : OpenSubspaces B S hS X.1) (Zc : ClosedSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hdisj : Disjoint (subspacePointSet B S hS X.1 U.1)
-      (subspacePointSet B S hS X.1 Zc.1))
+    (U : OpenSubspaces B S hS X.obj) (Zc : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hdisj : Disjoint (subspacePointSet B S hS X.obj U.val)
+      (subspacePointSet B S hS X.obj Zc.val))
     (hbl : IsBlowupAlong B S hS Zc b)
     (v : V ⟶ AlgebraicSpaces.fiberProduct B S hS p q)
-    (v' : V.1 ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1)
+    (v' : V.obj ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj)
     (hv' : v' ≫ pullback.fst (fiberProductFirst B S hS p q).hom b.hom = v.hom)
-    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.1) :
+    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.val) :
     Subfunctor.range v' ≤ strictTransformInAmbient B S hS p q b Zc
       (schemeTheoreticImage B S hS v.hom
         (AlgebraicSpaces.fiberProduct B S hS p q).property) := by
@@ -795,15 +805,15 @@ injectivity half of Stacks 03MB reverses the inclusion: `Z' ⊆` the scheme-theo
 Pushing that forward along `j` gives the assertion, the scheme-theoretic image of `w` mapping into
 that of `v' = w ≫ j`. -/
 theorem strictTransformInAmbient_le_schemeTheoreticImageSubfunctor (p : X ⟶ T) (q : Y ⟶ T)
-    (U : OpenSubspaces B S hS X.1) (Zc : ClosedSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hdisj : Disjoint (subspacePointSet B S hS X.1 U.1)
-      (subspacePointSet B S hS X.1 Zc.1))
+    (U : OpenSubspaces B S hS X.obj) (Zc : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hdisj : Disjoint (subspacePointSet B S hS X.obj U.val)
+      (subspacePointSet B S hS X.obj Zc.val))
     (hbl : IsBlowupAlong B S hS Zc b)
     (v : V ⟶ AlgebraicSpaces.fiberProduct B S hS p q) (hv : IsQuasiCompact B S hS v.hom)
-    (v' : V.1 ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1)
+    (v' : V.obj ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj)
     (hv' : v' ≫ pullback.fst (fiberProductFirst B S hS p q).hom b.hom = v.hom)
     (hqc' : IsQuasiCompact B S hS v')
-    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.1) :
+    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.val) :
     strictTransformInAmbient B S hS p q b Zc
         (schemeTheoreticImage B S hS v.hom
           (AlgebraicSpaces.fiberProduct B S hS p q).property) ≤
@@ -813,15 +823,15 @@ theorem strictTransformInAmbient_le_schemeTheoreticImageSubfunctor (p : X ⟶ T)
   -- The factorization of `v` through its scheme-theoretic image, with the three properties of it
   -- that the argument uses; naming it keeps every subfunctor below over one and the same space.
   obtain ⟨vZ, hvZι, hvZtop, hvZqc⟩ :
-      ∃ vZ : V.1 ⟶ (closedSubspaceSpace B S hS
-          (AlgebraicSpaces.fiberProduct B S hS p q) Zs).1,
-        vZ ≫ Zs.1.ι = v.hom ∧ schemeTheoreticImageSubfunctor B S hS vZ = ⊤ ∧
+      ∃ vZ : V.obj ⟶ (closedSubspaceSpace B S hS
+          (AlgebraicSpaces.fiberProduct B S hS p q) Zs).obj,
+        vZ ≫ Zs.val.ι = v.hom ∧ schemeTheoreticImageSubfunctor B S hS vZ = ⊤ ∧
           IsQuasiCompact B S hS vZ := by
     refine ⟨toSchemeTheoreticImage B S hS v.hom, toSchemeTheoreticImage_ι B S hS v.hom,
       schemeTheoreticImageSubfunctor_toSchemeTheoreticImage_eq_top B S hS v.hom
-        (AlgebraicSpaces.fiberProduct B S hS p q).2,
-      isQuasiCompact_of_comp_of_isQuasiSeparated B S hS _ Zs.1.ι V.2
-        (AlgebraicSpaces.fiberProduct B S hS p q).2 hv
+        (AlgebraicSpaces.fiberProduct B S hS p q).property,
+      isQuasiCompact_of_comp_of_isQuasiSeparated B S hS _ Zs.val.ι V.property
+        (AlgebraicSpaces.fiberProduct B S hS p q).property hv
         (isQuasiSeparated_of_mono B S hS _ inferInstance)⟩
   obtain ⟨w, hw1, hw2, hw3⟩ := exists_lift_strictTransformPullback B S hS p q U Zc b hdisj Zs v
     vZ hvZι v' hv' hvU
@@ -830,68 +840,68 @@ theorem strictTransformInAmbient_le_schemeTheoreticImageSubfunctor (p : X ⟶ T)
     (isPullback_strictTransformToAmbient B S hS p q b Zs).mono_fst_of_mono
   have hwqc : IsQuasiCompact B S hS w :=
     isQuasiCompact_of_comp_of_isQuasiSeparated B S hS w
-      (strictTransformToAmbient B S hS p q b Zs) V.2
-      (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).2
+      (strictTransformToAmbient B S hS p q b Zs) V.property
+      (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).property
       (by rw [hw1]; exact hqc')
       (isQuasiSeparated_of_mono B S hS _ inferInstance)
   have hliftqc : IsQuasiCompact B S hS (Subfunctor.lift w hw3) :=
     isQuasiCompact_of_comp_of_isQuasiSeparated B S hS (Subfunctor.lift w hw3)
-      (((openComplementOfClosedSubspace B S hS X Zc).1.preimage
+      (((openComplementOfClosedSubspace B S hS X Zc).val.preimage
           (closedSubspaceFirst B S hS p q Zs).hom).preimage
         (strictTransformPullbackToSource B S hS
-          (closedSubspaceFirst B S hS p q Zs) b).hom).ι V.2
-      (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b).2 hwqc
+          (closedSubspaceFirst B S hS p q Zs) b).hom).ι V.property
+      (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b).property hwqc
       (isQuasiSeparated_of_mono B S hS _ inferInstance)
   have hCoOpen := isOpenSubspace_preimage_preimage_openComplement B S hS
     (closedSubspaceFirst B S hS p q Zs) b Zc
   have hΩzOpen : IsOpenSubspace B S hS
-      ((openComplementOfClosedSubspace B S hS X Zc).1.preimage
+      ((openComplementOfClosedSubspace B S hS X Zc).val.preimage
         (closedSubspaceFirst B S hS p q Zs).hom) :=
-    isOpenSubspace_preimage B S hS _ _ X.2
-      (closedSubspaceSpace B S hS (AlgebraicSpaces.fiberProduct B S hS p q) Zs).2
-      (openComplementOfClosedSubspace B S hS X Zc).2
+    isOpenSubspace_preimage B S hS _ _ X.property
+      (closedSubspaceSpace B S hS (AlgebraicSpaces.fiberProduct B S hS p q) Zs).property
+      (openComplementOfClosedSubspace B S hS X Zc).property
   -- Step (4): `V` is scheme-theoretically dense over the complement of the centre.
   have hrangeΩ : Subfunctor.range vZ ≤
-      (openComplementOfClosedSubspace B S hS X Zc).1.preimage
+      (openComplementOfClosedSubspace B S hS X Zc).val.preimage
         (closedSubspaceFirst B S hS p q Zs).hom := by
     rw [← hw2, Subfunctor.range_comp]
     exact (Subfunctor.image_le_iff _ _ _).2 hw3
   have htopΩ : schemeTheoreticImageSubfunctor B S hS (Subfunctor.lift vZ hrangeΩ) = ⊤ := by
-    rw [schemeTheoreticImageSubfunctor_lift B S hS V.2
-        (closedSubspaceSpace B S hS (AlgebraicSpaces.fiberProduct B S hS p q) Zs).2
+    rw [schemeTheoreticImageSubfunctor_lift B S hS V.property
+        (closedSubspaceSpace B S hS (AlgebraicSpaces.fiberProduct B S hS p q) Zs).property
         vZ hvZqc _ hΩzOpen hrangeΩ, hvZtop]
     exact (Subfunctor.preimage_eq_top_iff _ _).2 le_top
   have hψ : Subfunctor.lift w hw3 ≫
-      ((openComplementOfClosedSubspace B S hS X Zc).1.preimage
+      ((openComplementOfClosedSubspace B S hS X Zc).val.preimage
           (closedSubspaceFirst B S hS p q Zs).hom).fromPreimage
         (strictTransformPullbackToSource B S hS (closedSubspaceFirst B S hS p q Zs) b).hom =
       Subfunctor.lift vZ hrangeΩ := by
-    refine (cancel_mono ((openComplementOfClosedSubspace B S hS X Zc).1.preimage
+    refine (cancel_mono ((openComplementOfClosedSubspace B S hS X Zc).val.preimage
       (closedSubspaceFirst B S hS p q Zs).hom).ι).1 ?_
     rw [Subfunctor.lift_ι, Category.assoc, Subfunctor.fromPreimage_ι, ← Category.assoc,
       Subfunctor.lift_ι, hw2]
   have htop : schemeTheoreticImageSubfunctor B S hS (Subfunctor.lift w hw3) = ⊤ :=
     schemeTheoreticImageSubfunctor_eq_top_of_comp_isIso B S hS hCoOpen.1 hΩzOpen.1
       (Subfunctor.lift w hw3)
-      (((openComplementOfClosedSubspace B S hS X Zc).1.preimage
+      (((openComplementOfClosedSubspace B S hS X Zc).val.preimage
           (closedSubspaceFirst B S hS p q Zs).hom).fromPreimage
         (strictTransformPullbackToSource B S hS (closedSubspaceFirst B S hS p q Zs) b).hom)
       (Subfunctor.isIso_fromPreimage_preimage_of_isPullback
         (IsPullback.of_hasPullback (closedSubspaceFirst B S hS p q Zs).hom b.hom)
-        (openComplementOfClosedSubspace B S hS X Zc).1
+        (openComplementOfClosedSubspace B S hS X Zc).val
         (isIso_fromPreimage_openComplement hbl))
       (by rw [hψ]; exact htopΩ)
   -- Step (5): the ideal computation.
   have hTclosed : IsClosed (exceptionalPreimageSet B S hS
-      (closedSubspaceFirst B S hS p q Zs) b (Zc.1.preimage b.hom)) :=
+      (closedSubspaceFirst B S hS p q Zs) b (Zc.val.preimage b.hom)) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS
-      (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b).2 _
+      (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b).property _
       (exceptionalPreimage_isClosedSubspace B S hS (closedSubspaceFirst B S hS p q Zs) b
-        (Zc.1.preimage b.hom)
-        (isClosedSubspace_preimage B S hS b.hom Zc.1 X.2 X'.2 Zc.2)).2
+        (Zc.val.preimage b.hom)
+        (isClosedSubspace_preimage B S hS b.hom Zc.val X.property X'.property Zc.property)).2
   have hker := kernelIdealSheaf_le_supportedSectionsSubmodule B S hS
     (exceptionalPreimageSet B S hS (closedSubspaceFirst B S hS p q Zs) b
-      (Zc.1.preimage b.hom)) hTclosed _ hCoOpen
+      (Zc.val.preimage b.hom)) hTclosed _ hCoOpen
     (subspacePointSet_preimage_openComplement_eq_compl_exceptionalPreimageSet B S hS
       (closedSubspaceFirst B S hS p q Zs) b Zc)
     (ObjectProperty.homMk w :
@@ -900,25 +910,26 @@ theorem strictTransformInAmbient_le_schemeTheoreticImageSubfunctor (p : X ⟶ T)
   have hid : definingIdealSheaf B S hS
       (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b)
       (strictTransform B S hS (closedSubspaceFirst B S hS p q Zs) b
-        (Zc.1.preimage b.hom)) =
+        (Zc.val.preimage b.hom)) =
       strictTransformIdealSubmodule B S hS (closedSubspaceFirst B S hS p q Zs) b
-        (Zc.1.preimage b.hom) :=
+        (Zc.val.preimage b.hom) :=
     definingIdealSheaf_strictTransform_of_isBlowupAlong B S hS
       (closedSubspaceFirst B S hS p q Zs) b Zc hbl
   have himg := definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf B S hS
     (ObjectProperty.homMk w :
       V ⟶ strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b) hwqc
   have hZple : (strictTransform B S hS (closedSubspaceFirst B S hS p q Zs) b
-      (Zc.1.preimage b.hom)).1 ≤ schemeTheoreticImageSubfunctor B S hS w := by
+      (Zc.val.preimage b.hom)).val ≤ schemeTheoreticImageSubfunctor B S hS w := by
     refine le_of_forall_definingIdealAt_le B S hS
       (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b)
-      (strictTransform B S hS (closedSubspaceFirst B S hS p q Zs) b (Zc.1.preimage b.hom))
+      (strictTransform B S hS (closedSubspaceFirst B S hS p q Zs) b (Zc.val.preimage b.hom))
       (schemeTheoreticImage B S hS w
-        (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b).2) fun Uc _ => ?_
+        (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs)
+            b).property) fun Uc _ => ?_
     have h1 : definingIdealAt B S hS
           (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b)
           (schemeTheoreticImage B S hS w
-            (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b).2)
+            (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b).property)
           (op Uc) =
         (kernelIdealSheaf B S hS (ObjectProperty.homMk w :
           V ⟶ strictTransformPullback B S hS
@@ -929,19 +940,19 @@ theorem strictTransformInAmbient_le_schemeTheoreticImageSubfunctor (p : X ⟶ T)
     have h2 : definingIdealAt B S hS
           (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b)
           (strictTransform B S hS (closedSubspaceFirst B S hS p q Zs) b
-            (Zc.1.preimage b.hom)) (op Uc) =
+            (Zc.val.preimage b.hom)) (op Uc) =
         (strictTransformIdealSubmodule B S hS (closedSubspaceFirst B S hS p q Zs) b
-          (Zc.1.preimage b.hom)).obj (op Uc) :=
+          (Zc.val.preimage b.hom)).obj (op Uc) :=
       congrArg (fun N : (SheafOfModules.unit (structureRingSheaf B S hS
         (strictTransformPullback B S hS
           (closedSubspaceFirst B S hS p q Zs) b))).Submodule => N.obj (op Uc)) hid
     exact h1.le.trans ((hker (op Uc)).trans h2.ge)
-  show Subfunctor.range ((strictTransform B S hS (closedSubspaceFirst B S hS p q Zs) b
-    (Zc.1.preimage b.hom)).1.ι ≫ strictTransformToAmbient B S hS p q b Zs) ≤ _
+  change Subfunctor.range ((strictTransform B S hS (closedSubspaceFirst B S hS p q Zs) b
+    (Zc.val.preimage b.hom)).val.ι ≫ strictTransformToAmbient B S hS p q b Zs) ≤ _
   rw [Subfunctor.range_comp, Subfunctor.range_ι, Subfunctor.image_le_iff]
   exact hZple.trans (schemeTheoreticImageSubfunctor_le_preimage B S hS
-    (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b).2
-    (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).2
+    (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Zs) b).property
+    (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).property
     (by rw [Category.id_comp]; exact hw1))
 
 /-- **One inclusion of Stacks 0F49.**  Let `X ⟶ T` and `Y ⟶ T` be morphisms of algebraic spaces
@@ -968,14 +979,14 @@ of the source's proof) through which the lift factors
 Stacks 085T part (1)).  Quasi-compactness of `v` is not needed for this half and so is not
 carried; the source uses it only in the reverse inclusion. -/
 theorem schemeTheoreticImageSubfunctor_le_strictTransformInAmbient_of_lift (p : X ⟶ T) (q : Y ⟶ T)
-    (U : OpenSubspaces B S hS X.1) (Zc : ClosedSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hdisj : Disjoint (subspacePointSet B S hS X.1 U.1)
-      (subspacePointSet B S hS X.1 Zc.1))
+    (U : OpenSubspaces B S hS X.obj) (Zc : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hdisj : Disjoint (subspacePointSet B S hS X.obj U.val)
+      (subspacePointSet B S hS X.obj Zc.val))
     (hbl : IsBlowupAlong B S hS Zc b)
     (v : V ⟶ AlgebraicSpaces.fiberProduct B S hS p q)
-    (v' : V.1 ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1)
+    (v' : V.obj ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj)
     (hv' : v' ≫ pullback.fst (fiberProductFirst B S hS p q).hom b.hom = v.hom)
-    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.1) :
+    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.val) :
     schemeTheoreticImageSubfunctor B S hS v' ≤
       strictTransformInAmbient B S hS p q b Zc
         (schemeTheoreticImage B S hS v.hom
@@ -1009,8 +1020,8 @@ Step (3) of the source's proof, the quasi-compactness of the lift, is supplied b
 `AlgebraicGeometry.Space.isQuasiCompact_of_comp_fiberProductFirst_unconditional`, which needs
 the properness of the admissible blowup, Stacks 085Z.  That is now *proved*, in
 `AlgebraicGeometry.Space.isProper_of_isBlowupAlong_of_isFinitePresentation`, and carries no side
-condition, so **nothing is assumed here beyond the source's own hypotheses**.  In particular the density
-statement, part of the tag's own conclusion, is the theorem
+condition, so **nothing is assumed here beyond the source's own hypotheses**.  In particular the
+density statement, part of the tag's own conclusion, is the theorem
 `AlgebraicGeometry.Space.strictTransformInAmbient_le_schemeTheoreticImageSubfunctor`, and neither
 the existence of a proper blowup nor a surjective étale chart of `X` with the size conditions of
 Stacks 085Q is assumed. -/
@@ -1021,16 +1032,16 @@ AlgebraicGeometry.Space.isProper_of_isBlowupAlong_of_isFinitePresentation, which
 no side condition"]
 theorem schemeTheoreticImageSubfunctor_eq_strictTransformInAmbient_unconditional
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)] (p : X ⟶ T) (q : Y ⟶ T)
-    (U : OpenSubspaces B S hS X.1) (Zc : ClosedSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hfp : IsFinitePresentation B S hS Zc.1.ι)
-    (hdisj : Disjoint (subspacePointSet B S hS X.1 U.1)
-      (subspacePointSet B S hS X.1 Zc.1))
+    (U : OpenSubspaces B S hS X.obj) (Zc : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hfp : IsFinitePresentation B S hS Zc.val.ι)
+    (hdisj : Disjoint (subspacePointSet B S hS X.obj U.val)
+      (subspacePointSet B S hS X.obj Zc.val))
     (hbl : IsBlowupAlong B S hS Zc b)
     (v : V ⟶ AlgebraicSpaces.fiberProduct B S hS p q)
     (hv : IsQuasiCompact B S hS v.hom)
-    (v' : V.1 ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1)
+    (v' : V.obj ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj)
     (hv' : v' ≫ pullback.fst (fiberProductFirst B S hS p q).hom b.hom = v.hom)
-    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.1) :
+    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.val) :
     schemeTheoreticImageSubfunctor B S hS v' =
       strictTransformInAmbient B S hS p q b Zc
         (schemeTheoreticImage B S hS v.hom

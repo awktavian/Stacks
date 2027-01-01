@@ -52,7 +52,8 @@ theorem exists_addMonoidHom_zmodPow_apply_ne_zero {p m : ℕ} [Fact p.Prime] {E 
     hv (congrArg Subtype.val h)
   obtain ⟨χ, hχ⟩ := Stacks.EtaleCohomology.exists_zmodLinearMap_apply_ne_zero (m := p ^ m) hv'
   obtain ⟨ψ, hψ⟩ := exists_extend_zmodPow (p := p) (m := m) Hs.toAddSubgroup
-    (χ.toAddMonoidHom.comp (AddMonoidHom.mk' (fun x : Hs.toAddSubgroup => (⟨x.1, x.2⟩ : Hs))
+    (χ.toAddMonoidHom.comp
+        (AddMonoidHom.mk' (fun x : Hs.toAddSubgroup => (⟨x.val, x.property⟩ : Hs))
       (fun _ _ => rfl)))
   exact ⟨ψ, (hψ ⟨v, Submodule.mem_span_singleton_self v⟩).trans_ne hχ⟩
 
@@ -96,7 +97,7 @@ theorem cup_nondegenerate {p m : ℕ} [Fact p.Prime] {N : ℕ} (t : Ext.{w} (�
       rw [← hb₀, Ext.dualityPairing_apply, ← cup_eq_comp]
       exact ha b
     refine hΘ.1 ?_
-    show y = _
+    change y = _
     rw [hy]
     simp
   · refine hb.1 ?_

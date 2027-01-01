@@ -47,7 +47,7 @@ noncomputable def equivHomShift (h₀ : Homotopy a b) : Homotopy a b ≃ (A ⟶ 
   (Cochain.equivHomotopy a b).trans
     (((Equiv.subtypeEquiv (Equiv.subRight (Cochain.ofHomotopy h₀)) (fun z => by
         have h0 : Cochain.ofHom a = δ (-1) 0 (Cochain.ofHomotopy h₀) + Cochain.ofHom b :=
-          (Cochain.equivHomotopy a b h₀).2
+          (Cochain.equivHomotopy a b h₀).property
         rw [Cocycle.mem_iff (-1) 0 (by norm_num)]
         simp only [Equiv.subRight_apply, δ_sub, sub_eq_zero]
         constructor

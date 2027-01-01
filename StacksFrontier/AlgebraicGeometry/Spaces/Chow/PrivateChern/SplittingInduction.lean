@@ -57,6 +57,8 @@ parameter `Q`, asked only to contain the identities and to be stable under compo
 * [Stacks Project, Tag 0ERV](https://stacks.math.columbia.edu/tag/0ERV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -139,16 +141,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The inverse image of a module of rank `r` has rank `r`**, along any morphism of algebraic
 spaces: the rank is read on points, and every point of the target is in the rank locus of `r`. -/
 theorem isFiniteLocallyFreeOfRank_modulePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} {r : ℕ}
-    (h : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2) M r) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
+    {M : Modules.{u, u} B S hS Y.obj Y.property} {r : ℕ}
+    (h : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property) M r) :
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
       ((modulePullback B S hS f).obj M) r :=
   (isFiniteLocallyFreeOfRank_modulePullback_iff f h.isFiniteLocallyFreeOnSite r).2
     (fun _ _ => mem_rankLocus_of_isFiniteLocallyFreeOfRank h _)
 
 /-- The invertible `𝒪_Z`-modules on an algebraic space `Z`, as a property of objects. -/
 def invertibleModules (Z : AlgebraicSpaces B S hS) :
-    ObjectProperty (Modules.{u, u} B S hS Z.1 Z.2) :=
+    ObjectProperty (Modules.{u, u} B S hS Z.obj Z.property) :=
   fun L => IsInvertibleModule Z L
 
 /-- A module isomorphic to an invertible `𝒪_Z`-module is invertible. -/
@@ -168,7 +170,7 @@ theorem preservesMonomorphisms_modulePullback_of_isFlat {X Y : AlgebraicSpaces B
 morphism of algebraic spaces carries a filtration with invertible successive quotients to a
 filtration with invertible successive quotients. -/
 theorem hasFiltrationOfLength_modulePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsFlat B S hS f.hom) {r : ℕ} {M : Modules.{u, u} B S hS Y.1 Y.2}
+    (hf : IsFlat B S hS f.hom) {r : ℕ} {M : Modules.{u, u} B S hS Y.obj Y.property}
     (h : (invertibleModules B S hS Y).HasFiltrationOfLength r M) :
     (invertibleModules B S hS X).HasFiltrationOfLength r ((modulePullback B S hS f).obj M) := by
   have := preservesMonomorphisms_modulePullback_of_isFlat B S hS f hf
@@ -182,7 +184,7 @@ theorem hasFiltrationOfLength_modulePullback {X Y : AlgebraicSpaces B S hS} (f :
 invertible cokernel and the inverse image of `E'` along a flat morphism `f` has a filtration of
 length `s` with invertible quotients, then the inverse image of `M` has one of length `s + 1`. -/
 theorem hasFiltrationOfLength_succ_modulePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsFlat B S hS f.hom) {s : ℕ} {E' M : Modules.{u, u} B S hS Y.1 Y.2} (ι : E' ⟶ M)
+    (hf : IsFlat B S hS f.hom) {s : ℕ} {E' M : Modules.{u, u} B S hS Y.obj Y.property} (ι : E' ⟶ M)
     [Mono ι] (hι : IsInvertibleModule Y (cokernel ι))
     (h : (invertibleModules B S hS X).HasFiltrationOfLength s ((modulePullback B S hS f).obj E')) :
     (invertibleModules B S hS X).HasFiltrationOfLength (s + 1)

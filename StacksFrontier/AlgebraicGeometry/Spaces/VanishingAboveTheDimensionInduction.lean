@@ -90,6 +90,10 @@ formed by `U` and its complement, whose intersection is empty.
 * [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Cohomology.SiteModules
@@ -175,8 +179,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
   etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
@@ -197,16 +199,18 @@ module vanishes with the Zariski cohomology
 (`AlgebraicGeometry.Space.isZero_rightDerived_evaluation_idEtaleChart_of_isZero_hgroup`); and
 global sections are sections over the terminal chart. -/
 theorem isZero_rightDerived_globalSectionsFunctor_schemeSpace_of_isZero_hgroup
-    (T : BigFppfOver B S hS) (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
+    (T : BigFppfOver B S hS) (M : Modules.{u, u} B S hS (schemeSpace T).obj
+        (schemeSpace T).property)
     (hM : M.IsQuasicoherentOnSite) (n : ℕ) (hn : 0 < n)
     (h : ∀ F : ((BigFppfOver.toScheme B S hS).obj T).Modules, SheafOfModules.IsQuasicoherent F →
       IsZero (Hgroup ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf ⊤ n F)) :
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2).O)).rightDerived n).obj
+      (smallEtaleRingedSite B S hS (schemeSpace T).obj
+          (schemeSpace T).property).O)).rightDerived n).obj
         M) := by
   let O := Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2).O
-  let X : (SmallEtale B S hS (schemeSpace T).1)ᵒᵖ := Opposite.op (idEtaleChart B S hS T)
+    (smallEtaleRingedSite B S hS (schemeSpace T).obj (schemeSpace T).property).O
+  let X : (SmallEtale B S hS (schemeSpace T).obj)ᵒᵖ := Opposite.op (idEtaleChart B S hS T)
   have hX : IsInitial X := (isTerminalIdEtaleChart B S hS T).op
   let e := globalSectionsFunctorForgetIsoEvaluation.{u + 1, u, u, u} O X hX
   have : (SheafOfModules.evaluation O X).Additive := ⟨fun {_ _ _ _} => rfl⟩
@@ -243,11 +247,11 @@ theorem dimension_le_of_isEtale {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 it vanishes as a module over the global functions: the forgetful functor is exact and faithful,
 so it commutes with the right derived functors and reflects zero objects. -/
 theorem isZero_rightDerived_globalSectionsAb_iff (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.1 X.2) (q : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (q : ℕ) :
     IsZero (((globalSectionsAb B S hS X).rightDerived q).obj F) ↔
       IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived q).obj F) := by
-  let O := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived q).obj F) := by
+  let O := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O
   let e := (Functor.rightDerivedCompIso (globalSectionsFunctor.{u + 1, u, u, u} O)
     (forget₂ (ModuleCat.{u + 1} ↥(GlobalSectionRing O)) AddCommGrpCat.{u + 1}) q).app F
   exact ⟨fun h => _root_.isZero_of_faithful (forget₂ _ AddCommGrpCat.{u + 1}) (h.of_iso e.symm),
@@ -266,9 +270,9 @@ with the Zariski cohomology of `T'`, which is
 of `V`, an isomorphism being étale. -/
 theorem isZero_rightDerived_globalSectionsAb_of_isOpenImmersion_of_isAffineSpace
     {V P : AlgebraicSpaces B S hS} (i : P ⟶ V) (hi : IsOpenImmersion B S hS i.hom)
-    (hV : IsAffineSpace B S hS V.1) (d q : ℕ) (hdim : dimension B S hS V.1 V.2 ≤ d)
-    (hdq : d ≤ q) (hq : 0 < q) (hP : IsQuasiCompactSpace B S hS P.1)
-    (N : Modules.{u, u} B S hS P.1 P.2) (hN : N.IsQuasicoherentOnSite) :
+    (hV : IsAffineSpace B S hS V.obj) (d q : ℕ) (hdim : dimension B S hS V.obj V.property ≤ d)
+    (hdq : d ≤ q) (hq : 0 < q) (hP : IsQuasiCompactSpace B S hS P.obj)
+    (N : Modules.{u, u} B S hS P.obj P.property) (hN : N.IsQuasicoherentOnSite) :
     IsZero (((globalSectionsAb B S hS P).rightDerived q).obj N) := by
   obtain ⟨T, hT, ⟨eV⟩⟩ := hV
   have hi' : IsOpenImmersion B S hS (i.hom ≫ eV.hom) :=
@@ -279,13 +283,13 @@ theorem isZero_rightDerived_globalSectionsAb_of_isOpenImmersion_of_isAffineSpace
     hi'.property_snd (𝟙 (yoneda.obj T))
   have : IsIso (hi'.rep.fst (𝟙 (yoneda.obj T))) :=
     (hi'.rep.isPullback (𝟙 (yoneda.obj T))).isIso_fst_of_isIso
-  let e : yoneda.obj T' ≅ P.1 := asIso (hi'.rep.fst (𝟙 (yoneda.obj T)))
+  let e : yoneda.obj T' ≅ P.obj := asIso (hi'.rep.fst (𝟙 (yoneda.obj T)))
   have hT'c : CompactSpace ((BigFppfOver.toScheme B S hS).obj T') :=
     compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS
       (IsQuasiCompactSpace.of_iso B S hS hP e.symm)
   have hdimT : topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj T) ≤ (d : WithBot ℕ∞) := by
     rw [← dimension_yoneda_eq_topologicalKrullDim B S hS T]
-    exact (dimension_le_of_isEtale B S hS (isAlgebraicSpace_yoneda B S hS T) V.2 eV.inv
+    exact (dimension_le_of_isEtale B S hS (isAlgebraicSpace_yoneda B S hS T) V.property eV.inv
       (isEtale_of_isIso B S hS _)).trans hdim
   let f : P ⟶ schemeSpace T' := ObjectProperty.homMk e.inv
   have haff : IsAffineHom B S hS f.hom := isAffineHom_of_isIso (f := e.inv)
@@ -425,27 +429,28 @@ theorem isEmpty_points_pullback_of_disjoint {A C W : (BigFppfOver B S hS)ᵒᵖ 
 has empty underlying scheme, so it is covered by the empty sieve, and the sections of a sheaf
 over it vanish. -/
 theorem isZero_modules_of_isEmpty_points (X : AlgebraicSpaces B S hS)
-    (hX : IsEmpty (points B S hS X.1)) (M : Modules.{u, u} B S hS X.1 X.2) : IsZero M := by
+    (hX : IsEmpty (points B S hS X.obj)) (M : Modules.{u, u} B S hS X.obj
+        X.property) : IsZero M := by
   refine _root_.isZero_of_faithful (SheafOfModules.toSheaf _) ?_
   refine _root_.isZero_of_faithful (sheafToPresheaf _ _) ?_
   refine Functor.isZero _ fun V => ?_
   refine CategoryTheory.Sheaf.isZero_obj_of_bot_mem
     ((SheafOfModules.toSheaf _).obj M) (V := V.unop) ?_
-  refine SmallEtale.bot_mem_topology B S hS X.1 _ ⟨fun x => hX.false ?_⟩
+  refine SmallEtale.bot_mem_topology B S hS X.obj _ ⟨fun x => hX.false ?_⟩
   exact pointsMap B S hS _ V.unop.obj.hom ((schemePointsHomeomorph B S hS _).symm x)
 
 /-- On an algebraic space with no points every cohomology group of every module vanishes. -/
 theorem isZero_rightDerived_globalSectionsAb_of_isEmpty_points (X : AlgebraicSpaces B S hS)
-    (hX : IsEmpty (points B S hS X.1)) (M : Modules.{u, u} B S hS X.1 X.2) (q : ℕ) :
+    (hX : IsEmpty (points B S hS X.obj)) (M : Modules.{u, u} B S hS X.obj X.property) (q : ℕ) :
     IsZero (((globalSectionsAb B S hS X).rightDerived q).obj M) :=
   Functor.map_isZero _ (isZero_modules_of_isEmpty_points B S hS X hX M)
 
 /-- If `H^n` vanishes on quasi-coherent modules over `Y`, it vanishes for the restriction along an
 étale `j : Y ⟶ W` of a quasi-coherent module on `W`, read on `W`. -/
 private theorem isZero_restrictPush_of_forall_isQuasicoherentOnSite {Y W : AlgebraicSpaces B S hS}
-    (j : Y ⟶ W) (hj : IsEtale B S hS j.hom) (F : Modules.{u, u} B S hS W.1 W.2)
+    (j : Y ⟶ W) (hj : IsEtale B S hS j.hom) (F : Modules.{u, u} B S hS W.obj W.property)
     (hF : F.IsQuasicoherentOnSite) (n : ℕ)
-    (h : ∀ G : Modules.{u, u} B S hS Y.1 Y.2, G.IsQuasicoherentOnSite →
+    (h : ∀ G : Modules.{u, u} B S hS Y.obj Y.property, G.IsQuasicoherentOnSite →
       IsZero (((globalSectionsAb B S hS Y).rightDerived n).obj G)) :
     IsZero ((((etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j) ⋙
         globalSectionsAb B S hS W).rightDerived n).obj F) :=
@@ -465,29 +470,30 @@ an intersection with no points, and étale part `f⁻¹(U')`, a quasi-compact op
 affine `V` of dimension at most `0`, where `H¹` vanishes by
 `isZero_rightDerived_globalSectionsAb_of_isOpenImmersion_of_isAffineSpace`. -/
 theorem isZero_rightDerived_globalSectionsAb_one_of_eds_of_dimension_le_zero
-    {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.1}
-    {f : V ⟶ W.1} (hsq : IsElementaryDistinguishedSquare B S hS W.2 U f)
-    (hWqc : IsQuasiCompactSpace B S hS W.1)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
-    (hdim : dimension B S hS W.1 W.2 ≤ 0) (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
+    {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.obj}
+    {f : V ⟶ W.obj} (hsq : IsElementaryDistinguishedSquare B S hS W.property U f)
+    (hWqc : IsQuasiCompactSpace B S hS W.obj)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
+    (hdim : dimension B S hS W.obj W.property ≤ 0) (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (hV : IsAffineSpace B S hS V)
     (hU1 : ∀ G : Modules.{u, u} B S hS U.toFunctor hsq.isOpenSubspace.1,
       G.IsQuasicoherentOnSite → IsZero (((globalSectionsAb B S hS
         ⟨U.toFunctor, hsq.isOpenSubspace.1⟩).rightDerived 1).obj G))
-    (F : Modules.{u, u} B S hS W.1 W.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS W.obj W.property) (hF : F.IsQuasicoherentOnSite) :
     IsZero (((globalSectionsAb B S hS W).rightDerived 1).obj F) := by
   have hUo := hsq.isOpenSubspace
-  have hcl := isClosed_range_pointsMap_ι_of_dimension_le_zero B S hS W.2 hWqc hWqs hdim U hUo hUqc
+  have hcl :=
+    isClosed_range_pointsMap_ι_of_dimension_le_zero B S hS W.property hWqc hWqs hdim U hUo hUqc
   -- the complementary open subspace
-  let U'o := (openSubspacesOrderIso B S hS W.1 W.2).symm
+  let U'o := (openSubspacesOrderIso B S hS W.obj W.property).symm
     ⟨(Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ, hcl.isOpen_compl⟩
-  let U' : Subfunctor W.1 := U'o.1
-  have hU' : IsOpenSubspace B S hS U' := U'o.2
+  let U' : Subfunctor W.obj := U'o.val
+  have hU' : IsOpenSubspace B S hS U' := U'o.property
   have hU'range : Set.range (pointsMap B S hS U'.toFunctor U'.ι) =
       (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ := by
-    rw [← openSubspacesOrderIso_apply B S hS W.1 W.2 U'o]
+    rw [← openSubspacesOrderIso_apply B S hS W.obj W.property U'o]
     simp [U'o]
-  have hsq1 := isElementaryDistinguishedSquare_of_compl_subset B S hS W.2 U hUo hU'.1 U'.ι
+  have hsq1 := isElementaryDistinguishedSquare_of_compl_subset B S hS W.property U hUo hU'.1 U'.ι
     hU'.2 hU'range.ge
   have hdisj : Disjoint (Set.range (pointsMap B S hS U.toFunctor U.ι))
       (Set.range (pointsMap B S hS U'.toFunctor U'.ι)) := by
@@ -500,19 +506,20 @@ theorem isZero_rightDerived_globalSectionsAb_one_of_eds_of_dimension_le_zero
       (isEtale_edsEtaleHom B S hS hsq1) F hF 1 fun G hG => ?_
     -- `H¹(U', F|_{U'}) = 0`, along the base change of the square to `U'`
     let W' : AlgebraicSpaces B S hS := ⟨U'.toFunctor, hU'.1⟩
-    have hsq2 : IsElementaryDistinguishedSquare B S hS W'.2 (U.preimage U'.ι)
+    have hsq2 : IsElementaryDistinguishedSquare B S hS W'.property (U.preimage U'.ι)
         (pullback.snd f U'.ι) :=
-      isElementaryDistinguishedSquare_preimage B S hS W.2 hU'.1 U f hsq U'.ι
+      isElementaryDistinguishedSquare_preimage B S hS W.property hU'.1 U f hsq U'.ι
     have hempty2 : IsEmpty (points B S hS (U.preimage U'.ι).toFunctor) := ⟨fun x =>
       Set.disjoint_left.1 hdisj ⟨pointsMap B S hS _ (U.fromPreimage U'.ι) x, rfl⟩
         ⟨pointsMap B S hS _ (U.preimage U'.ι).ι x, by
           rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, Subfunctor.fromPreimage_ι]⟩⟩
     have hU'qc : IsQuasiCompactSpace B S hS U'.toFunctor := by
-      have : CompactSpace (points B S hS W.1) :=
-        compactSpace_points_of_isQuasiCompactSpace B S hS W.2 hWqc
-      refine isQuasiCompactSpace_of_isCompact_range B S hS W.2 hU' ?_
+      have : CompactSpace (points B S hS W.obj) :=
+        compactSpace_points_of_isQuasiCompactSpace B S hS W.property hWqc
+      refine isQuasiCompactSpace_of_isCompact_range B S hS W.property hU' ?_
       rw [hU'range]
-      exact (isOpen_range_pointsMap_ι_of_isOpenSubspace B S hS W.2 U hUo).isClosed_compl.isCompact
+      exact (isOpen_range_pointsMap_ι_of_isOpenSubspace B S hS W.property U
+          hUo).isClosed_compl.isCompact
     refine isZero_rightDerived_globalSectionsAb_succ_of_eds B S hS
       (W := W') hsq2 G 0 ?_ ?_ ?_
     · exact isZero_restrictPush_of_forall_isQuasicoherentOnSite B S hS _
@@ -531,10 +538,11 @@ theorem isZero_rightDerived_globalSectionsAb_one_of_eds_of_dimension_le_zero
             IsAlgebraicSpace B S hS F)) (IsPullback.of_hasPullback f U'.ι).flip
       have hi : IsOpenImmersion B S hS i.hom := isOpenImmersion_of_isPullback B S hS hsqA hU'.2
       have hdimV : dimension B S hS V hsq.isAlgebraicSpace ≤ (0 : ℕ) :=
-        (dimension_le_of_isEtale B S hS hsq.isAlgebraicSpace W.2 f hsq.isEtale).trans hdim
+        (dimension_le_of_isEtale B S hS hsq.isAlgebraicSpace W.property f hsq.isEtale).trans hdim
       exact isZero_rightDerived_globalSectionsAb_of_isOpenImmersion_of_isAffineSpace B S hS i hi
         hV 0 1 hdimV (by omega) (by omega)
-        (isQuasiCompactSpace_pullback B S hS B.contains_terminal f U'.ι hsq.isAlgebraicSpace W.2
+        (isQuasiCompactSpace_pullback B S hS B.contains_terminal f U'.ι hsq.isAlgebraicSpace
+            W.property
           (IsAffineSpace.isQuasiCompactSpace hV) hU'qc hWqs) _ hN
     · exact isZero_restrictPush_of_forall_isQuasicoherentOnSite B S hS _
         (isEtale_edsInterHom B S hS hsq2) G hG 0 fun _ _ =>
@@ -560,47 +568,50 @@ subspace of the affine `V`, with `dim V ≤ dim X` since `V` is étale over `X`;
 When `n = d = 0` the step is
 `AlgebraicGeometry.Space.isZero_rightDerived_globalSectionsAb_one_of_eds_of_dimension_le_zero`. -/
 theorem isZero_rightDerived_globalSectionsAb_of_dimension_le (d : ℕ)
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (hdim : dimension B S hS X.1 X.2 ≤ d) (F : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (hdim : dimension B S hS X.obj X.property ≤ d) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (q : ℕ) (hq : d < q) :
     IsZero (((globalSectionsAb B S hS X).rightDerived q).obj F) := by
   refine qcqs_induction_on_self B S hS B.contains_terminal X hXqc hXqs
     (fun Y _ => ∀ (hY : IsAlgebraicSpace B S hS Y) (F : Modules.{u, u} B S hS Y hY),
       F.IsQuasicoherentOnSite → ∀ q : ℕ, d < q →
-        IsZero (((globalSectionsAb B S hS ⟨Y, hY⟩).rightDerived q).obj F)) ?_ ?_ X.2 F hF q hq
+        IsZero (((globalSectionsAb B S hS ⟨Y, hY⟩).rightDerived q).obj F))
+    ?_ ?_ X.property F hF q hq
   · intro V hVaff hY F hF q hq
-    exact (isZero_rightDerived_globalSectionsAb_iff B S hS ⟨V.1.left.1, hY⟩ F q).2
-      (isZero_rightDerived_globalSectionsFunctor_of_isAffineSpace B S hS ⟨V.1.left.1, hY⟩
+    exact (isZero_rightDerived_globalSectionsAb_iff B S hS ⟨V.obj.left.obj, hY⟩ F q).2
+      (isZero_rightDerived_globalSectionsFunctor_of_isAffineSpace B S hS ⟨V.obj.left.obj, hY⟩
         hVaff F hF q (by omega))
   · intro W V U f _ hsq hWqc hWqs hUqc hVaff hPU hPV hPP hY F hF q hq
     obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
     by_cases h0 : d = 0 ∧ n = 0
     · obtain ⟨rfl, rfl⟩ := h0
       exact isZero_rightDerived_globalSectionsAb_one_of_eds_of_dimension_le_zero B S hS
-        (W := W.1.left) hsq hWqc hWqs
-        ((dimension_le_of_isEtale B S hS W.1.left.2 X.2 W.1.hom.hom W.2).trans hdim) hUqc hVaff
+        (W := W.obj.left) hsq hWqc hWqs
+        ((dimension_le_of_isEtale B S hS W.obj.left.property X.property W.obj.hom.hom
+            W.property).trans hdim) hUqc hVaff
         (fun G hG => hPU hsq.isOpenSubspace.1 G hG 1 (by omega)) F hF
     refine isZero_rightDerived_globalSectionsAb_succ_of_eds B S hS hsq F n ?_ ?_ ?_
     · exact isZero_restrictPush_of_forall_isQuasicoherentOnSite B S hS _
         (isEtale_edsOpenHom B S hS hsq) F hF (n + 1)
-        fun G hG => hPU (edsOpen B S hS hsq).2 G hG (n + 1) (by omega)
+        fun G hG => hPU (edsOpen B S hS hsq).property G hG (n + 1) (by omega)
     · exact isZero_restrictPush_of_forall_isQuasicoherentOnSite B S hS _
         (isEtale_edsEtaleHom B S hS hsq) F hF (n + 1)
-        fun G hG => hPV (edsEtale B S hS hsq).2 G hG (n + 1) (by omega)
+        fun G hG => hPV (edsEtale B S hS hsq).property G hG (n + 1) (by omega)
     · refine isZero_restrictPush_of_forall_isQuasicoherentOnSite B S hS _
         (isEtale_edsInterHom B S hS hsq) F hF n fun G hG => ?_
       by_cases hn : d < n
-      · exact hPP (edsInter B S hS hsq).2 G hG n hn
+      · exact hPP (edsInter B S hS hsq).property G hG n hn
       rw [show n = d by omega]
       have hsnd : IsOpenImmersion B S hS (edsSnd B S hS hsq).hom :=
         isOpenImmersion_of_isPullback B S hS (isPullback_edsInter B S hS hsq)
           hsq.isOpenSubspace.2
-      have hdimV : dimension B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ≤ d :=
-        (dimension_le_of_isEtale B S hS V.1.left.2 X.2 V.1.hom.hom V.2).trans hdim
-      have hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).1 :=
-        isQuasiCompactSpace_pullback B S hS B.contains_terminal _ _ (edsOpen B S hS hsq).2
-          W.1.left.2 hUqc (IsAffineSpace.isQuasiCompactSpace hVaff) hWqs
+      have hdimV : dimension B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ≤ d :=
+        (dimension_le_of_isEtale B S hS V.obj.left.property X.property V.obj.hom.hom
+            V.property).trans hdim
+      have hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).obj :=
+        isQuasiCompactSpace_pullback B S hS B.contains_terminal _ _ (edsOpen B S hS hsq).property
+          W.obj.left.property hUqc (IsAffineSpace.isQuasiCompactSpace hVaff) hWqs
       exact isZero_rightDerived_globalSectionsAb_of_isOpenImmersion_of_isAffineSpace B S hS
         (edsSnd B S hS hsq) hsnd hVaff d d hdimV le_rfl (by omega) hPqc G hG
 

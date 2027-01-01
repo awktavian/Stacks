@@ -149,26 +149,26 @@ namespace AlgebraicGeometry.Space
 section Chart
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.obj)
 
 /-- **The two readings of the slice at a chart as a category of schemes agree.** -/
 theorem representedSmallEtaleEquivalence_functor_comp_toOver :
-    (representedSmallEtaleEquivalence B S hS ((SmallEtale.toOver B S hS X.1).obj W)).functor ⋙
+    (representedSmallEtaleEquivalence B S hS ((SmallEtale.toOver B S hS X.obj).obj W)).functor ⋙
         _root_.AlgebraicGeometry.SmallEtale.toOver (associatedBigEtaleSite B) (chartScheme W)
-          ((SmallEtale.toOver B S hS X.1).obj W).left.property =
-      (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor ⋙
-        SmallEtale.sliceToOver B S hS X.1 W :=
+          ((SmallEtale.toOver B S hS X.obj).obj W).left.property =
+      (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor ⋙
+        SmallEtale.sliceToOver B S hS X.obj W :=
   Functor.hext (fun _ => rfl) (fun _ _ _ => HEq.rfl)
 
 /-- The two associated presheaves agree. -/
 theorem associatedPresheaf_comp_eq (G : (chartScheme W).Modules) [G.IsQuasicoherent] :
-    (representedSmallEtaleEquivalence B S hS ((SmallEtale.toOver B S hS X.1).obj W)).functor.op ⋙
+    (representedSmallEtaleEquivalence B S hS ((SmallEtale.toOver B S hS X.obj).obj W)).functor.op ⋙
         Stacks.Sites.associatedPresheaf (chartScheme W) G
           (_root_.AlgebraicGeometry.SmallEtale.toOver (associatedBigEtaleSite B) (chartScheme W)
-            ((SmallEtale.toOver B S hS X.1).obj W).left.property) =
-      (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor.op ⋙
+            ((SmallEtale.toOver B S hS X.obj).obj W).left.property) =
+      (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor.op ⋙
         Stacks.Sites.associatedPresheaf (chartScheme W) G
-          (SmallEtale.sliceToOver B S hS X.1 W) :=
+          (SmallEtale.sliceToOver B S hS X.obj W) :=
   Functor.hext (fun _ => rfl) (fun _ _ _ => HEq.rfl)
 
 /-- The abelian presheaf underlying the restriction of an `𝒪_X`-module to the slice at a
@@ -180,16 +180,16 @@ theorem over_val_presheaf (K : SheafOfModules.{u} (structureRingSheaf B S hS X))
 /-- The abelian presheaf underlying the reading on the chart space of `Gᵃ`. -/
 noncomputable def representedAssociatedModulePresheafIso (G : (chartScheme W).Modules)
     [G.IsQuasicoherent] :
-    ((representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj W)
-          (chartSpace B S hS X W).2).obj G).val.presheaf ≅
-      (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor.op ⋙
+    ((representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.obj).obj W)
+          (chartSpace B S hS X W).property).obj G).val.presheaf ≅
+      (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor.op ⋙
         Stacks.Sites.associatedPresheaf (chartScheme W) G
-          (SmallEtale.sliceToOver B S hS X.1 W) :=
+          (SmallEtale.sliceToOver B S hS X.obj W) :=
   Functor.isoWhiskerLeft
       (representedSmallEtaleEquivalence B S hS
-        ((SmallEtale.toOver B S hS X.1).obj W)).functor.op
+        ((SmallEtale.toOver B S hS X.obj).obj W)).functor.op
       (_root_.AlgebraicGeometry.SmallEtale.associatedModulePresheafIso' (associatedBigEtaleSite B)
-        (chartScheme W) ((SmallEtale.toOver B S hS X.1).obj W).left.property G) ≪≫
+        (chartScheme W) ((SmallEtale.toOver B S hS X.obj).obj W).left.property G) ≪≫
     eqToIso (associatedPresheaf_comp_eq B S hS X W G)
 
 /-- **The coefficient identification the Čech hypothesis asks for.** For a module `K` which is
@@ -202,21 +202,21 @@ theorem exists_iso_associatedPresheaf_of_isAffine
     ∃ (G : (chartScheme W).Modules) (_ : G.IsQuasicoherent),
       Nonempty ((Over.forget W).op ⋙ K.val.presheaf ≅
         Stacks.Sites.associatedPresheaf (chartScheme W) G
-          (SmallEtale.sliceToOver B S hS X.1 W)) := by
+          (SmallEtale.sliceToOver B S hS X.obj W)) := by
   obtain ⟨G, hG, ⟨e⟩⟩ := exists_isQuasicoherent_iso_over_of_isAffine B S hS X K hK W hW
   refine ⟨G, hG, ⟨?_⟩⟩
-  have e1 : ((representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj W)
-        (chartSpace B S hS X W).2).obj G).val.presheaf ≅
+  have e1 : ((representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.obj).obj W)
+        (chartSpace B S hS X W).property).obj G).val.presheaf ≅
       (chartSmallEtaleRestriction B S hS X K W).val.presheaf :=
     (sheafToPresheaf _ _).mapIso ((SheafOfModules.toSheaf _).mapIso e)
-  have θ : (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor.op ⋙
+  have θ : (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor.op ⋙
         (K.over W).val.presheaf ≅
-      (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor.op ⋙
+      (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor.op ⋙
         Stacks.Sites.associatedPresheaf (chartScheme W) G
-          (SmallEtale.sliceToOver B S hS X.1 W) :=
+          (SmallEtale.sliceToOver B S hS X.obj W) :=
     e1.symm ≪≫ representedAssociatedModulePresheafIso B S hS X W G
   exact eqToIso (over_val_presheaf B S hS X W K).symm ≪≫
-    ((SmallEtale.chartLocalizationEquivalence B S hS X.1 W).op.congrLeft
+    ((SmallEtale.chartLocalizationEquivalence B S hS X.obj W).op.congrLeft
       (E := AddCommGrpCat.{u})).fullyFaithfulInverse.preimageIso θ
 
 end Chart

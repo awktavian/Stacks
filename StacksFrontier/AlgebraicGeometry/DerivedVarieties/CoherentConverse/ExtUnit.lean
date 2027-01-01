@@ -69,8 +69,8 @@ def unitHomAddEquiv (M : SheafOfModules.{u} X.ringCatSheaf) :
   · intro φ ψ h
     apply (SheafOfModules.unitHomEquiv M).injective
     ext U
-    have hφ := (M.unitHomEquiv φ).2 (homOfLE (le_top : U.unop ≤ ⊤)).op
-    have hψ := (M.unitHomEquiv ψ).2 (homOfLE (le_top : U.unop ≤ ⊤)).op
+    have hφ := (M.unitHomEquiv φ).property (homOfLE (le_top : U.unop ≤ ⊤)).op
+    have hψ := (M.unitHomEquiv ψ).property (homOfLE (le_top : U.unop ≤ ⊤)).op
     exact hφ.symm.trans ((congrArg (M.val.map _) h).trans hψ)
   · intro m
     refine ⟨(SheafOfModules.unitHomEquiv M).symm

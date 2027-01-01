@@ -143,11 +143,11 @@ transition morphisms, nothing about the index is used. -/
 public lemma exists_isPullback_transport_open {I : Type uI} [Category.{v} I] (D : I ⥤ Scheme.{u})
     (c : Cone D) [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)] {i m : I} (a : m ⟶ i)
     {Y : Scheme.{u}} (p : Y ⟶ D.obj i) {X : Scheme.{u}} (f : X ⟶ c.pt) (g : X ⟶ Y)
-    (hpb : IsPullback g f p (c.π.app i)) (V : Y.Opens) (hV : IsCompact V.1) (U : X.Opens)
+    (hpb : IsPullback g f p (c.π.app i)) (V : Y.Opens) (hV : IsCompact V.carrier) (U : X.Opens)
     (hU : g ⁻¹ᵁ V = U) :
     ∃ (g' : X ⟶ pullback (D.map a) p) (V' : (pullback (D.map a) p).Opens)
       (ρ : V'.toScheme ⟶ V.toScheme),
-      IsPullback g' f (pullback.fst (D.map a) p) (c.π.app m) ∧ IsCompact V'.1 ∧
+      IsPullback g' f (pullback.fst (D.map a) p) (c.π.app m) ∧ IsCompact V'.carrier ∧
         g' ⁻¹ᵁ V' = U ∧ g' ≫ pullback.snd (D.map a) p = g ∧
           V'.ι ≫ pullback.snd (D.map a) p = ρ ≫ V.ι ∧
           IsPullback ρ (V'.ι ≫ pullback.fst (D.map a) p) (V.ι ≫ p) (D.map a) := by
@@ -200,7 +200,7 @@ public lemma isoOfImageEq_hom {X : Scheme.{u}} {A : X.Opens} (V : A.toScheme.Ope
 
 /-- The copy inside `U` of an open `W` contained in `U` is quasi-compact when `W` is. -/
 public lemma isCompact_preimage_ι {X : Scheme.{u}} {U W : X.Opens} (h : W ≤ U)
-    (hW : IsCompact W.1) : IsCompact ((U.ι ⁻¹ᵁ W : U.toScheme.Opens) : Set U.toScheme) := by
+    (hW : IsCompact W.carrier) : IsCompact ((U.ι ⁻¹ᵁ W : U.toScheme.Opens) : Set U.toScheme) := by
   rw [U.ι.isOpenEmbedding.isEmbedding.isCompact_iff, Scheme.Hom.coe_preimage,
     Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι, Set.inter_eq_left.2 h]
   exact hW
@@ -214,7 +214,7 @@ public lemma image_preimage_ι {X : Scheme.{u}} {U W : X.Opens} (h : W ≤ U) :
 /-- A morphism of finite presentation restricted to a quasi-compact open of its source is again of
 finite presentation. -/
 public lemma finitePresentation_ι_comp {Z T : Scheme.{u}} {q : Z ⟶ T}
-    (hq : FinitePresentation q) [QuasiSeparatedSpace T] (V : Z.Opens) (hV : IsCompact V.1) :
+    (hq : FinitePresentation q) [QuasiSeparatedSpace T] (V : Z.Opens) (hV : IsCompact V.carrier) :
     FinitePresentation (V.ι ≫ q) := by
   have : QuasiSeparated q := hq.2.2
   have : QuasiSeparatedSpace Z := quasiSeparatedSpace_of_quasiSeparated q
@@ -243,13 +243,13 @@ omit [∀ i : I, CompactSpace (D.obj i)] [∀ i : I, QuasiSeparatedSpace (D.obj 
 /-- Two quasi-compact opens with models over stages have models over a *common* stage, each
 carrying a quasi-compact open which cuts out their intersection. -/
 private lemma exists_common_models (hc : IsLimit c) {X : Scheme.{u}} [QuasiSeparatedSpace X]
-    (f : X ⟶ c.pt) {A B : X.Opens} (hA : IsCompact A.1) (hB : IsCompact B.1)
+    (f : X ⟶ c.pt) {A B : X.Opens} (hA : IsCompact A.carrier) (hB : IsCompact B.carrier)
     (hAm : HasModel D c (A.ι ≫ f)) (hBm : HasModel D c (B.ι ≫ f)) :
     ∃ (m : I) (ZA ZB : Scheme.{u}) (qA : ZA ⟶ D.obj m) (qB : ZB ⟶ D.obj m)
       (hA' : A.toScheme ⟶ ZA) (hB' : B.toScheme ⟶ ZB) (VA : ZA.Opens) (VB : ZB.Opens),
       FinitePresentation qA ∧ FinitePresentation qB ∧
         IsPullback hA' (A.ι ≫ f) qA (c.π.app m) ∧ IsPullback hB' (B.ι ≫ f) qB (c.π.app m) ∧
-        IsCompact VA.1 ∧ IsCompact VB.1 ∧
+        IsCompact VA.carrier ∧ IsCompact VB.carrier ∧
         hA' ⁻¹ᵁ VA = A.ι ⁻¹ᵁ B ∧ hB' ⁻¹ᵁ VB = B.ι ⁻¹ᵁ A := by
   have : InitiallySmall.{u} I := CategoryTheory.initiallySmall_of_essentiallySmall.{u} I
   obtain ⟨iA, YA, pA, gA, hpA, hmA⟩ := hAm
@@ -303,14 +303,14 @@ models carrying quasi-compact opens cutting out their intersection, together wit
 between those two opens over the stage which is compatible with the two presentations of the
 intersection. -/
 private lemma exists_glue_data (hc : IsLimit c) {X : Scheme.{u}} [QuasiSeparatedSpace X]
-    (f : X ⟶ c.pt) {A B : X.Opens} (hA : IsCompact A.1) (hB : IsCompact B.1)
+    (f : X ⟶ c.pt) {A B : X.Opens} (hA : IsCompact A.carrier) (hB : IsCompact B.carrier)
     (hAm : HasModel D c (A.ι ≫ f)) (hBm : HasModel D c (B.ι ≫ f)) :
     ∃ (m : I) (ZA ZB : Scheme.{u}) (qA : ZA ⟶ D.obj m) (qB : ZB ⟶ D.obj m)
       (hA' : A.toScheme ⟶ ZA) (hB' : B.toScheme ⟶ ZB) (VA : ZA.Opens) (VB : ZB.Opens)
       (φ : VA.toScheme ≅ VB.toScheme) (wA : (A ⊓ B : X.Opens).toScheme ⟶ VA.toScheme),
       FinitePresentation qA ∧ FinitePresentation qB ∧
         IsPullback hA' (A.ι ≫ f) qA (c.π.app m) ∧ IsPullback hB' (B.ι ≫ f) qB (c.π.app m) ∧
-        hA' ⁻¹ᵁ VA = A.ι ⁻¹ᵁ B ∧ hB' ⁻¹ᵁ VB = B.ι ⁻¹ᵁ A ∧ IsCompact VA.1 ∧
+        hA' ⁻¹ᵁ VA = A.ι ⁻¹ᵁ B ∧ hB' ⁻¹ᵁ VB = B.ι ⁻¹ᵁ A ∧ IsCompact VA.carrier ∧
         φ.hom ≫ VB.ι ≫ qB = VA.ι ≫ qA ∧
         wA ≫ VA.ι = X.homOfLE inf_le_left ≫ hA' ∧
         wA ≫ φ.hom ≫ VB.ι = X.homOfLE inf_le_right ≫ hB' := by
@@ -415,7 +415,8 @@ private lemma hasModel_of_isEmpty {X : Scheme.{u}} [IsEmpty X] (f : X ⟶ c.pt) 
 opens each of which has a model over a stage, then `X` itself has a model over a stage: glue the
 two models along the isomorphism of Tag 081E between the two descents of the intersection. -/
 private lemma hasModel_of_sup (hc : IsLimit c) {X : Scheme.{u}} [QuasiSeparatedSpace X]
-    (f : X ⟶ c.pt) {A B : X.Opens} (hAB : A ⊔ B = ⊤) (hA : IsCompact A.1) (hB : IsCompact B.1)
+    (f : X ⟶ c.pt) {A B : X.Opens} (hAB : A ⊔ B =
+        ⊤) (hA : IsCompact A.carrier) (hB : IsCompact B.carrier)
     (hAm : HasModel D c (A.ι ≫ f)) (hBm : HasModel D c (B.ι ≫ f)) : HasModel D c f := by
   obtain ⟨m, ZA, ZB, qA, qB, hA', hB', VA, VB, φ, wA, hqA, hqB, hmA, hmB, hVAe, hVBe, hVAc,
     hφq, hwA, hwB⟩ := exists_glue_data D c hc f hA hB hAm hBm
@@ -481,7 +482,7 @@ then `X` has a model over a stage.  The induction glues two pieces at a time, wh
 quasi-compactness of the intersections is available at every step. -/
 private lemma hasModel_of_finite_cover (hc : IsLimit c) {X : Scheme.{u}} [QuasiSeparatedSpace X]
     (f : X ⟶ c.pt) {J : Type u} [Finite J] (U : J → X.Opens) (hU : IsOpenCover U)
-    (hUc : ∀ k, IsCompact (U k).1) (hUm : ∀ k, HasModel D c ((U k).ι ≫ f)) :
+    (hUc : ∀ k, IsCompact (U k).carrier) (hUm : ∀ k, HasModel D c ((U k).ι ≫ f)) :
     HasModel D c f := by
   classical
   have : Fintype J := Fintype.ofFinite J

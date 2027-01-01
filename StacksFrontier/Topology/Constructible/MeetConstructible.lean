@@ -164,7 +164,7 @@ private lemma exists_isCompact_isOpen_preimage_eq
     exact Set.mem_biUnion (show V ∈ _ from ⟨hVopen, hVcomp, hVU⟩) hxV
   -- Choose a finite subcover; its union is a quasi-compact open of `X`.
   obtain ⟨σ, hσsub, hσfin, hσcover⟩ :=
-    (hWcomp.image continuous_subtype_val).elim_finite_subcover_image
+    (hWcomp.image continuous_subtypeVal).elim_finite_subcover_image
       (b := {V : Set X | IsOpen V ∧ IsCompact V ∧ V ⊆ U}) (c := fun V ↦ V)
       (fun V hV ↦ hV.1) hcover
   refine ⟨⋃ V ∈ σ, V, isOpen_biUnion fun V hV ↦ (hσsub hV).1,
@@ -209,6 +209,6 @@ theorem isConstructible_preimage_subtypeVal_of_isConstructible
   -- `E` is retrocompact (Stacks 09YH), hence for every retrocompact open `V ⊆ X` the
   -- preimage `val⁻¹' V` is retrocompact in `E` (Stacks 09YF); conclude with
   -- `IsConstructible.preimage` for the continuous inclusion `val : E → X`.
-  hE'.preimage continuous_subtype_val fun _V hVopen hVcomp ↦
+  hE'.preimage continuous_subtypeVal fun _V hVopen hVcomp ↦
     isRetrocompact_preimage_subtypeVal (IsRetrocompact_of_IsConstructible hE) hVopen hVcomp
 

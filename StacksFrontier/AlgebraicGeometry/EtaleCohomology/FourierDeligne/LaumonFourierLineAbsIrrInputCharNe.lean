@@ -35,12 +35,12 @@ public def LaumonFourierLineAbsIrrInput' : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] [Fact ℓ.Prime]
     (k' : Type u) [Field k'] [Fintype k'] (p : ℕ) [Fact p.Prime] [CharP k' p], ℓ ≠ p →
     ∀ (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] {d : ℕ}
@@ -60,7 +60,7 @@ public def LaumonFourierLineAbsIrrInput' : Prop :=
       (∀ g, ∀ v ∈ W, (characterTwist σ₁ (Stacks.ArtinSchreier.artinSchreierCharacter k'
         (Polynomial k') (Polynomial.C a * Polynomial.X ^ n) ψ' (z.map (laumonFamilyPr₁ k'))
           p₁) g).val.map (algebraMap E K) *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) →
-    ∀ (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1] [ConnectedSpace V'.1]
+    ∀ (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian U'.obj] [ConnectedSpace V'.obj]
       (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)
       (jU : U' ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS) (g' : U' ⟶ V')
       [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
@@ -68,23 +68,23 @@ public def LaumonFourierLineAbsIrrInput' : Prop :=
     IsOpenImmersion (B.inclusion.map jV') →
     IsPullback (B.inclusion.map jU) (B.inclusion.map g')
       (B.inclusion.map (laumonFamilyProjection k' B hS hL)) (B.inclusion.map jV') →
-    ∀ (xV : GeometricPoint V'.1) {r : ℕ}
-      (ρ : EtaleFundamentalGroup V'.1 xV →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+    ∀ (xV : GeometricPoint V'.obj) {r : ℕ}
+      (ρ : EtaleFundamentalGroup V'.obj xV →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
       (φ : (laumonFourierRestrictedHigherDirectImage k' B hS ℓ b ψ' n a z p₀ σ₁ hσ₁ jU g'
           jg').toLAdicSheaf ⟶ LAdicSheaf.representationSheaf B V' xV ρ hρ)
       (ψ₀ : LAdicSheaf.representationSheaf B V' xV ρ hρ ⟶
         (laumonFourierRestrictedHigherDirectImage k' B hS ℓ b ψ' n a z p₀ σ₁ hσ₁ jU g'
           jg').toLAdicSheaf) (N : ℕ)
       (hφψ : φ ≫ ψ₀ = (ℓ ^ N) • 𝟙 _) (hψφ : ψ₀ ≫ φ = (ℓ ^ N) • 𝟙 _) {mτ : ℕ}
-      (τ : EtaleFundamentalGroup V'.1 xV →* GL (Fin mτ) E)
+      (τ : EtaleFundamentalGroup V'.obj xV →* GL (Fin mτ) E)
       (P : Matrix (Fin r) (Fin (mτ * d)) ℚ_[ℓ]) (Q : Matrix (Fin (mτ * d)) (Fin r) ℚ_[ℓ]),
       P * Q = 1 →
       (∀ e' : E, Q * isogenyCoefficientAlgHom B V' xV
         (laumonFourierRestrictedHigherDirectImage k' B hS ℓ b ψ' n a z p₀ σ₁ hσ₁ jU g' jg')
         ρ hρ φ ψ₀ N E hφψ hψφ (algebraMap_conjIntegralSubring_algebraMap _ _) e' * P =
           restrictScalarsMatrix b (Matrix.scalar (Fin mτ) e')) →
-      (∀ g : EtaleFundamentalGroup V'.1 xV,
-        haveI := compactSpace_etaleFundamentalGroup V'.1 xV
+      (∀ g : EtaleFundamentalGroup V'.obj xV,
+        haveI := compactSpace_etaleFundamentalGroup V'.obj xV
         Q * (Matrix.GeneralLinearGroup.map (PadicInt.Coe.ringHom (p := ℓ))
           (integralModel ρ hρ g)).val * P = (restrictScalarsRep b τ g).val) →
       Q * P = 1 →

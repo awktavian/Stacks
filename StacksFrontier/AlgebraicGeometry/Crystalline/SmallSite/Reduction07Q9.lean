@@ -31,6 +31,16 @@ is (`...SmallSite.annihilation07Q9_of_isBasis_mappingCone`).
 * [Stacks Project, Lemma 60.26.3, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -49,12 +59,14 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
 arrows in `D(Ab)` between the two orders of applying them to a map of complexes of sheaves. -/
 def sectionsExtendArrowIso [HasDerivedCategory.{w} AddCommGrpCat.{u + 1}] (W : S'.X.Opens)
     {K L : CochainComplex (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) ℕ} (φ : K ⟶ L) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S'
     Arrow.mk (DerivedCategory.Q.map ((((sheafSections (opensTopology S')
         AddCommGrpCat.{u + 1}).obj (op W)).mapHomologicalComplex _).map
           (HomologicalComplex.extendMap φ ComplexShape.embeddingUpNat))) ≅
       Arrow.mk (DerivedCategory.Q.map (HomologicalComplex.extendMap
         ((((sheafSections (opensTopology S') AddCommGrpCat.{u + 1}).obj
           (op W)).mapHomologicalComplex _).map φ) ComplexShape.embeddingUpNat)) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
   Arrow.isoMk (DerivedCategory.Q.mapIso (HomologicalComplex.mapExtendIso _ _ K))
     (DerivedCategory.Q.mapIso (HomologicalComplex.mapExtendIso _ _ L)) (by
       simp only [Arrow.mk_hom, Functor.mapIso_hom, ← Functor.map_comp]
@@ -62,8 +74,10 @@ def sectionsExtendArrowIso [HasDerivedCategory.{w} AddCommGrpCat.{u + 1}] (W : S
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
 /-- **[Stacks, Tag 07Q9] reduced to sections over a basis.**  If for some injective resolutions
 `J` of `ℱ` and `J'` of `f_cris^*ℱ` and the lift `ψ : J ⟶ f_{cris, *}J'` of the unit

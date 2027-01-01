@@ -48,12 +48,15 @@ identification is an isomorphism of functors to `A`-modules, and it induces an i
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_pushforwardGlobalSectionsAb
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf Opposite
 open Stacks.Sheaves.ToposPullback Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -66,19 +69,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `X ×_Y V`, as a homomorphism into the ring over which the sections of an `𝒪_X`-module over that
 chart are a module.  It is `AlgebraicGeometry.Space.chartPullback`, with its target spelled as
 the structure ring. -/
-def chartBaseChangeRingPullback (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+def chartBaseChangeRingPullback (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj
         (op V) ⟶
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
         j.right :=
   (forget₂ CommRingCat.{u} RingCat.{u}).map
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f V j)).op)
 
 /-- The chart projection of a section of a direct image of modules, with its value spelled as a
 section of the module. -/
-def moduleChartProjectionApp (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS Y.1)
+def moduleChartProjectionApp (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (x : ((modulePushforward B S hS f).obj F).val.obj (op V)) : F.val.obj j.right :=
   (moduleChartProjection B S hS f V j).app (moduleSetSheaf B S hS X F) x
@@ -87,27 +92,28 @@ def moduleChartProjectionApp (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
 The scalar action on the sections of `f_*𝓕` over an étale chart `V` of `Y` is the transported
 action read through `f♯`, so a chart projection carries it to the action through the pullback
 of functions. -/
-theorem moduleChartProjectionApp_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS Y.1)
+theorem moduleChartProjectionApp_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj
       (op V))
     (x : ((modulePushforward B S hS f).obj F).val.obj (op V)) :
     moduleChartProjectionApp B S hS f F V j (r • x) =
       (chartBaseChangeRingPullback B S hS f V j).hom r •
         moduleChartProjectionApp B S hS f F V j x := by
   have hP : PreservesFiniteProducts (smallEtaleDirectImage B S hS f ⋙
-      sectionsFunctor.{u} (SmallEtale.topology B S hS Y.1) (op V)) := inferInstance
-  have hQ : PreservesFiniteProducts (sectionsFunctor.{u} (SmallEtale.topology B S hS X.1)
+      sectionsFunctor.{u} (SmallEtale.topology B S hS Y.obj) (op V)) := inferInstance
+  have hQ : PreservesFiniteProducts (sectionsFunctor.{u} (SmallEtale.topology B S hS X.obj)
       j.right) := inferInstance
-  have hR : (SmallEtale.topology B S hS X.1).HasSheafCompose
+  have hR : (SmallEtale.topology B S hS X.obj).HasSheafCompose
       (forget RingCat.{u}) := inferInstance
-  have hA : (SmallEtale.topology B S hS X.1).HasSheafCompose
+  have hA : (SmallEtale.topology B S hS X.obj).HasSheafCompose
       (forget AddCommGrpCat.{u}) := inferInstance
   refine Eq.trans (@moduleSMulObj_naturality _ _ _ hR hA
     (structureRingSheaf B S hS X) F _ hP _ hQ (moduleChartProjection B S hS f V j)
     (show ((smallEtaleDirectImage B S hS f ⋙
-        sectionsFunctor.{u} (SmallEtale.topology B S hS Y.1) (op V)).obj
+        sectionsFunctor.{u} (SmallEtale.topology B S hS Y.obj) (op V)).obj
       (structureSetSheaf B S hS X)) from
       ((structureSharp B S hS f).hom.app (op V)).hom r) x) ?_
   rw [moduleChartProjection_app_structureSharp]
@@ -121,43 +127,44 @@ theorem moduleChartProjectionApp_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS X
 `X ×_Y V`, the value of `a` on the chart of `X` is the pullback of the value of `b` on `V`. -/
 def IsPullbackSection (f : X ⟶ Y)
     (a : GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     (b : GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)) :
     Prop :=
-  ∀ (V : SmallEtale B S hS Y.1)
+  ∀ (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op),
-    a.1 j.right = (chartBaseChangeRingPullback B S hS f V j).hom (b.1 (op V))
+    a.val j.right = (chartBaseChangeRingPullback B S hS f V j).hom (b.val (op V))
 
 /-- **The direct image of multiplication by a pullback is multiplication by the function
 pulled back.**  If `a` is the pullback of `b` along `f`, then `f_*(a · −) = b · −` on
 `f_*𝓜`. -/
 theorem modulePushforward_map_globalSmul (f : X ⟶ Y)
     {a : GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)}
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)}
     {b : GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)}
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)}
     (h : IsPullbackSection B S hS f a b)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS f).map (globalSmul _ a M) =
       globalSmul _ b ((modulePushforward B S hS f).obj M) := by
   ext V x
   refine moduleChartProjection_ext B S hS f V.unop (moduleSetSheaf B S hS X M) fun j => ?_
   refine (Functor.natTrans_app_map_apply (moduleChartProjection B S hS f V.unop j)
     ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map (globalSmul _ a M)) x).trans ?_
-  refine Eq.trans ?_ (moduleChartProjectionApp_smul B S hS f M V.unop j (b.1 V) x).symm
-  show a.1 j.right • moduleChartProjectionApp B S hS f M V.unop j x = _
+  refine Eq.trans ?_ (moduleChartProjectionApp_smul B S hS f M V.unop j (b.val V) x).symm
+  change a.val j.right • moduleChartProjectionApp B S hS f M V.unop j x = _
   rw [h V.unop j]
 
 /-- **The identification `Γ(Y, f_*𝓜) = Γ(X, 𝓜)` is linear over pulled-back functions**: it
 carries `b • s` to `a • s` when `a` is the pullback of `b` along `f`. -/
 theorem modulePushforwardSectionsEquiv_smul (f : X ⟶ Y)
     {a : GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)}
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)}
     {b : GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)}
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)}
     (h : IsPullbackSection B S hS f a b)
-    (M : Modules.{u, u} B S hS X.1 X.2) (s : ((modulePushforward B S hS f).obj M).sections) :
+    (M : Modules.{u, u} B S hS X.obj
+        X.property) (s : ((modulePushforward B S hS f).obj M).sections) :
     modulePushforwardSectionsEquiv B S hS f M (b • s) =
       a • modulePushforwardSectionsEquiv B S hS f M s := by
   have hb : b • s = SheafOfModules.sectionsMap
@@ -176,24 +183,28 @@ functions of `Y` and of `X` through ring maps `ψ_Y` and `ψ_X` whose values are
 pullback along `f`. -/
 def globalSectionsModulePushforwardIsoOfIsPullbackSection (f : X ⟶ Y)
     (ψY : A →+* GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
     (ψX : A →+* GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     (hψ : ∀ c : A, IsPullbackSection B S hS f (ψX c) (ψY c)) :
     modulePushforward B S hS f ⋙
         globalSectionsFunctor.{u + 1, u, u, u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⋙
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⋙
         ModuleCat.restrictScalars ψY ≅
       globalSectionsFunctor.{u + 1, u, u, u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⋙
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O) ⋙
         ModuleCat.restrictScalars ψX :=
   NatIso.ofComponents
     (fun M => LinearEquiv.toModuleIso (show
       ((ModuleCat.restrictScalars ψY).obj ((globalSectionsFunctor.{u + 1, u, u, u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj
             ((modulePushforward B S hS f).obj M))) ≃ₗ[A]
         ((ModuleCat.restrictScalars ψX).obj ((globalSectionsFunctor.{u + 1, u, u, u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O)).obj
             M)) from
       { toFun := modulePushforwardSectionsEquiv B S hS f M
         invFun := (modulePushforwardSectionsEquiv B S hS f M).symm
@@ -212,32 +223,32 @@ the global functions of `Y` and of `X`: the right derived functors of the two si
 scalars being exact. -/
 def rightDerivedGlobalSectionsModulePushforwardIsoOfIsPullbackSection (f : X ⟶ Y)
     (ψY : A →+* GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
     (ψX : A →+* GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     (hψ : ∀ c : A, IsPullbackSection B S hS f (ψX c) (ψY c))
-    (M : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    (M : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     (ModuleCat.restrictScalars ψY).obj
         (((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O)).rightDerived n).obj M) ≅
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)).rightDerived n).obj M) ≅
       (ModuleCat.restrictScalars ψX).obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived n).obj M) :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+            (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived n).obj M) :=
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   have := modulePushforward_additive B S hS f
   have := ModuleRightDerivedLimit.restrictScalars_preservesHomology.{u + 1} ψY
   have := ModuleRightDerivedLimit.restrictScalars_preservesHomology.{u + 1} ψX
   ((Functor.rightDerivedCompIso (modulePushforward B S hS f ⋙
       globalSectionsFunctor.{u + 1, u, u, u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
       (ModuleCat.restrictScalars ψY) n).app M).symm ≪≫
     (Functor.rightDerivedIsoOfNatIso
       (globalSectionsModulePushforwardIsoOfIsPullbackSection B S hS f ψY ψX hψ) n).app M ≪≫
     (Functor.rightDerivedCompIso (globalSectionsFunctor.{u + 1, u, u, u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
       (ModuleCat.restrictScalars ψX) n).app M
 
 end Linear

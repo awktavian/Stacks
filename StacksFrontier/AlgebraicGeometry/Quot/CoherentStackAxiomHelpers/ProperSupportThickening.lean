@@ -62,21 +62,22 @@ theorem hasProperSupport_of_isPullback_of_isThickening
     (sq : IsPullback g' f' f ((schemeSpaceFunctor B S hS).map h))
     (hh : Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme B S hS).map h))
     (hf : IsLocallyOfFiniteType B S hS f.hom) (hf' : IsLocallyOfFiniteType B S hS f'.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (hqc : F.IsQuasicoherentOnSite) (hft : SheafOfModules.IsFiniteTypeOnSite F)
-    (hF' : HasProperSupport B S hS X'.2 ((schemeSpaceFunctor B S hS).obj T').2 f'.hom hf'
+    (hF' : HasProperSupport B S hS X'.property ((schemeSpaceFunctor B S hS).obj T').property
+        f'.hom hf'
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F))) :
-    HasProperSupport B S hS X.2 ((schemeSpaceFunctor B S hS).obj T).2 f.hom hf
+    HasProperSupport B S hS X.property ((schemeSpaceFunctor B S hS).obj T).property f.hom hf
       ((SheafOfModules.toSheaf _).obj F) := by
   classical
   obtain ⟨hcl', hproper'⟩ := hF'
-  have hcl : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) :=
-    let := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 F
+  have hcl : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) :=
+    let := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F
   refine ⟨hcl, ?_⟩
-  set T₀ := supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) with hT₀
-  set T₁ := supportOfSheaf B S hS X'.1
+  set T₀ := supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) with hT₀
+  set T₁ := supportOfSheaf B S hS X'.obj
     ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F)) with hT₁
-  have hT₁eq : T₁ = pointsMap B S hS X'.1 g'.hom ⁻¹' T₀ :=
+  have hT₁eq : T₁ = pointsMap B S hS X'.obj g'.hom ⁻¹' T₀ :=
     supportOfSheaf_modulePullback_eq B S hS g' F hqc hft
   -- the base change of the thickening
   have sqp : IsPullback g'.hom f'.hom f.hom ((schemeSpaceFunctor B S hS).map h).hom :=
@@ -93,11 +94,12 @@ theorem hasProperSupport_of_isPullback_of_isThickening
   have hsurj_g' : IsSurjective B S hS g'.hom :=
     isSurjective_of_isPullback B S hS sq.flip hsurj_h
   -- the reduced induced subspace on the support of the inverse image, pushed into `X`
-  set R' := reducedClosedSubspace B S hS X'.1 X'.2 T₁ hcl' with hR'
+  set R' := reducedClosedSubspace B S hS X'.obj X'.property T₁ hcl' with hR'
   have hR'cl : IsClosedSubspace B S hS R' :=
-    isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent B S hS X'.1 X'.2 T₁ hcl'
+    isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent B S hS X'.obj X'.property
+      T₁ hcl'
       (isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion B S hS)
-  let j : R'.toFunctor ⟶ X.1 := R'.ι ≫ g'.hom
+  let j : R'.toFunctor ⟶ X.obj := R'.ι ≫ g'.hom
   have hcij : IsClosedImmersion B S hS j := isClosedImmersion_comp B S hS _ _ hR'cl.2 hci_g'
   have hPmono : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
@@ -116,9 +118,9 @@ theorem hasProperSupport_of_isPullback_of_isThickening
   have he : e.inv ≫ j = (Subfunctor.range j).ι := by
     calc e.inv ≫ j = e.inv ≫ (Subfunctor.toRange j ≫ (Subfunctor.range j).ι) :=
           congrArg (fun k => e.inv ≫ k) (Subfunctor.toRange_ι j).symm
-      _ = _ := by simp [e]
+      _ = _ := e.inv_hom_id_assoc _
   have hR'alg : IsAlgebraicSpace B S hS R'.toFunctor :=
-    isAlgebraicSpace_reducedClosedSubspace B S hS X'.1 X'.2 T₁ hcl'
+    isAlgebraicSpace_reducedClosedSubspace B S hS X'.obj X'.property T₁ hcl'
   have hZalg : IsAlgebraicSpace B S hS (Subfunctor.range j).toFunctor :=
     isAlgebraicSpace_of_iso B S hS e hR'alg
   have hZ : IsClosedSubspace B S hS (Subfunctor.range j) := by
@@ -129,7 +131,7 @@ theorem hasProperSupport_of_isPullback_of_isThickening
         (BigFppfOver.toScheme B S hS))) e.inv j hcij
     exact he ▸ h
   have hR'T : Set.range (pointsMap B S hS R'.toFunctor R'.ι) = T₁ :=
-    range_pointsMap_ι_reducedClosedSubspace B S hS X'.1 X'.2 T₁ hcl'
+    range_pointsMap_ι_reducedClosedSubspace B S hS X'.obj X'.property T₁ hcl'
   have hZT : Set.range (pointsMap B S hS (Subfunctor.range j).toFunctor
       (Subfunctor.range j).ι) = T₀ := by
     ext x
@@ -148,19 +150,19 @@ theorem hasProperSupport_of_isPullback_of_isThickening
       rfl
   have hproperZ : IsProper B S hS ((Subfunctor.range j).ι ≫ f.hom) := by
     have hcomm : j ≫ f.hom = (R'.ι ≫ f'.hom) ≫ ((schemeSpaceFunctor B S hS).map h).hom := by
-      show (R'.ι ≫ g'.hom) ≫ f.hom = _
+      change (R'.ι ≫ g'.hom) ≫ f.hom = _
       rw [Category.assoc, sqp.w, Category.assoc]
     have hjf : IsProper B S hS (j ≫ f.hom) := by
       rw [hcomm]
-      exact isProper_comp B S hS hR'alg ((schemeSpaceFunctor B S hS).obj T').2
-        ((schemeSpaceFunctor B S hS).obj T).2 _ _ hproper'
-        (isProper_of_isClosedImmersion B S hS ((schemeSpaceFunctor B S hS).obj T').2
-          ((schemeSpaceFunctor B S hS).obj T).2 _ hci_h)
+      exact isProper_comp B S hS hR'alg ((schemeSpaceFunctor B S hS).obj T').property
+        ((schemeSpaceFunctor B S hS).obj T).property _ _ hproper'
+        (isProper_of_isClosedImmersion B S hS ((schemeSpaceFunctor B S hS).obj T').property
+          ((schemeSpaceFunctor B S hS).obj T).property _ hci_h)
     rw [← he, Category.assoc]
-    exact isProper_comp B S hS hZalg hR'alg ((schemeSpaceFunctor B S hS).obj T).2 _ _
+    exact isProper_comp B S hS hZalg hR'alg ((schemeSpaceFunctor B S hS).obj T).property _ _
       (isProper_of_isIso B S hS e.inv) hjf
-  exact (isProper_reducedClosedSubspace_iff_exists B S hS X.2
-    ((schemeSpaceFunctor B S hS).obj T).2 f.hom hf T₀ hcl).2
+  exact (isProper_reducedClosedSubspace_iff_exists B S hS X.property
+    ((schemeSpaceFunctor B S hS).obj T).property f.hom hf T₀ hcl).2
     ⟨Subfunctor.range j, hZ, hZT, hproperZ⟩
 
 end AlgebraicGeometry.Space

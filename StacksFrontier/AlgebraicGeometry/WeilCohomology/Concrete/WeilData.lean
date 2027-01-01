@@ -284,7 +284,7 @@ abbrev Tw (X : (SmoothProjectiveScheme k).FullSubcategory) (n m : ℤ) : ModuleC
 /-- The cup product `H^i(X) × H^j(X) → H^n(X)` for `i + j = n`. -/
 def cup (X : (SmoothProjectiveScheme k).FullSubcategory) (i j n : ℤ) (h : i + j = n) :
     W.grade X i →ₗ[F] W.grade X j →ₗ[F] W.grade X n :=
-  LinearMap.mk₂ F (fun a b ↦ ⟨a * b, h ▸ SetLike.GradedMul.mul_mem a.2 b.2⟩)
+  LinearMap.mk₂ F (fun a b ↦ ⟨a * b, h ▸ SetLike.GradedMul.mul_mem a.property b.property⟩)
     (fun _ _ _ ↦ Subtype.ext (add_mul _ _ _)) (fun _ _ _ ↦ Subtype.ext (smul_mul_assoc _ _ _))
     (fun _ _ _ ↦ Subtype.ext (mul_add _ _ _)) (fun _ _ _ ↦ Subtype.ext (mul_smul_comm _ _ _))
 
@@ -321,14 +321,14 @@ theorem mul_comm_of_mem_grade_zero (X : (SmoothProjectiveScheme k).FullSubcatego
   induction x using DirectSum.Decomposition.inductionOn (W.grade X) with
   | zero => simp
   | homogeneous hx =>
-    rw [W.graded_comm X 0 _ c _ hc hx.2]
+    rw [W.graded_comm X 0 _ c _ hc hx.property]
     simp
   | add x y hx hy => rw [mul_add, add_mul, hx, hy]
 
 /-- `H^0(X)` is commutative. -/
 instance (X : (SmoothProjectiveScheme k).FullSubcategory) : CommRing (W.H0 X) :=
   { (inferInstance : Ring (W.H0 X)) with
-    mul_comm := fun a b ↦ Subtype.ext (W.mul_comm_of_mem_grade_zero X a.2 b) }
+    mul_comm := fun a b ↦ Subtype.ext (W.mul_comm_of_mem_grade_zero X a.property b) }
 
 /-- **The `H^0(Y)`-algebra structure on `H^*(X)` induced by `f^*`** for `f : X ⟶ Y`; it is an
 algebra structure because `f^*` maps `H^0(Y)` into the centre `H^0(X)`. -/
@@ -336,7 +336,7 @@ algebra structure because `f^*` maps `H^0(Y)` into the centre `H^0(X)`. -/
 def H0.algebraOfHom {X Y : (SmoothProjectiveScheme k).FullSubcategory} (f : X ⟶ Y) : Algebra
     (W.H0 Y) (W.H X) :=
   RingHom.toAlgebra' ((W.pull f).toRingHom.comp (W.H0 Y).val.toRingHom) fun c x ↦
-    W.mul_comm_of_mem_grade_zero X (W.pull_grade f 0 c c.2) x
+    W.mul_comm_of_mem_grade_zero X (W.pull_grade f 0 c c.property) x
 
 /-- For the algebra structure `H0.algebraOfHom W f`, the algebra map `H^0(Y) → H^*(X)` is `f^*`. -/
 theorem H0.algebraOfHom_algebraMap {X Y : (SmoothProjectiveScheme k).FullSubcategory} (f : X ⟶ Y)

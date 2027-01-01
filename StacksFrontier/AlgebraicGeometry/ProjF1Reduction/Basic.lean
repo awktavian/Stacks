@@ -71,7 +71,6 @@ universe u
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra.{u} S) (TA : TensorAlgebras.{u})
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- The pullback operation on strict-equivalence classes determined by a family of representing
 bijections: transport a class to the morphism it classifies, compose that morphism with `g`, and
@@ -81,9 +80,9 @@ public def pullbackClassOf
       {g : T ⟶ (relativeProj A).scheme // g ≫ (relativeProj A).toBase = f} ≃ F1 A TA f)
     {T T' : Scheme.{u}} {f : T ⟶ S} (g : T' ⟶ T) : F1 A TA f → F1 A TA (g ≫ f) :=
   fun c => homEquiv (g ≫ f)
-    ⟨g ≫ ((homEquiv f).symm c).1, by
+    ⟨g ≫ ((homEquiv f).symm c).val, by
       simpa [Category.assoc] using
-        congrArg (fun k => g ≫ k) ((homEquiv f).symm c).2⟩
+        congrArg (fun k => g ≫ k) ((homEquiv f).symm c).property⟩
 
 /-- **Naturality of the representing bijections is free.** For the pullback operation
 `pullbackClassOf` the naturality field of `F1Representation` holds for *any* family of
@@ -95,7 +94,7 @@ public theorem pullbackClassOf_homEquiv
     {T T' : Scheme.{u}} {f : T ⟶ S} (g : T' ⟶ T)
     (h : {k : T ⟶ (relativeProj A).scheme // k ≫ (relativeProj A).toBase = f}) :
     homEquiv (g ≫ f)
-        ⟨g ≫ h.1, by simpa [Category.assoc] using congrArg (fun k => g ≫ k) h.2⟩ =
+        ⟨g ≫ h.val, by simpa [Category.assoc] using congrArg (fun k => g ≫ k) h.property⟩ =
       pullbackClassOf A TA homEquiv g (homEquiv f h) :=
   congrArg (homEquiv (g ≫ f))
     (Subtype.ext (congrArg (fun k => g ≫ k)

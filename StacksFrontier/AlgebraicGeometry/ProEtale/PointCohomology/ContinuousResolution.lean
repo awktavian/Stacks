@@ -40,6 +40,14 @@ namespace AlgebraicGeometry.GaloisSheaf
 
 variable {K : Type u} [Field K]
 
+/-- The absolute Galois group is locally compact, being compact and Hausdorff (instance search
+does not find this within its budget). -/
+instance : LocallyCompactSpace (galoisGroup K) :=
+  haveI : R1Space (galoisGroup K) := T2Space.r1Space (X := galoisGroup K)
+  haveI : WeaklyLocallyCompactSpace (galoisGroup K) :=
+    ⟨fun _ ↦ ⟨Set.univ, isCompact_univ, Filter.univ_mem⟩⟩
+  WeaklyLocallyCompactSpace.locallyCompactSpace (X := galoisGroup K)
+
 /-! ### The geometric points of `Spec Kˢᵉᵖ` -/
 
 /-- The geometric point `Spec Kˢᵉᵖ` is affine. -/
@@ -85,14 +93,14 @@ lemma orbitMap_bijective : Function.Bijective (orbitMap (K := K)) := by
       have h3 : e.symm (algebraMap K _ a) = (structureMap (pointObj K)).hom a := by
         rw [← h2]
         exact e.symm_apply_apply _
-      show evalRingHom φ (e.symm (algebraMap K _ a)) = _
+      change evalRingHom φ (e.symm (algebraMap K _ a)) = _
       rw [h3, h1]
     let σa : SeparableClosure K →ₐ[K] SeparableClosure K := { σ with commutes' := hσ }
     let g : galoisGroup K := AlgEquiv.ofBijective σa (Algebra.IsAlgebraic.algHom_bijective σa)
     refine ⟨g, evalRingHom_injective ?_⟩
     rw [orbitMap, evalRingHom_smul]
     refine RingHom.ext fun s ↦ ?_
-    show evalRingHom φ (e.symm (e s)) = _
+    change evalRingHom φ (e.symm (e s)) = _
     rw [e.symm_apply_apply]
 
 /-- The orbit map of the tautological geometric point is continuous. -/
@@ -110,8 +118,7 @@ lemma pointHomeomorph_apply (g : galoisGroup K) : pointHomeomorph g = g • unit
 /-- The inverse of `pointHomeomorph` is equivariant for left multiplication. -/
 lemma pointHomeomorph_symm_smul (g : galoisGroup K) (φ : GeomPt K (pointObj K)) :
     pointHomeomorph.symm (g • φ) = g * pointHomeomorph.symm φ := by
-  apply pointHomeomorph.injective
-  rw [Homeomorph.apply_symm_apply, pointHomeomorph_apply, mul_smul, ← pointHomeomorph_apply,
+  rw [Homeomorph.symm_apply_eq, pointHomeomorph_apply, mul_smul, ← pointHomeomorph_apply,
     Homeomorph.apply_symm_apply]
 
 end GeomPt
@@ -169,12 +176,12 @@ variable (K) in
 /-- Morphisms of abelian presheaves on the pro-étale site of `Spec K` with isomorphic
 sheafifications are the locally bijective ones. -/
 theorem wEqualsLocallyBijective_galois :
-    (Scheme.ProEt.topology (base K)).WEqualsLocallyBijective AddCommGrpCat.{max (u + 1) r w} := by
-  let := smallSiteWEqualsLocallyBijective_ab.{max (u + 1) r w}
-    ((equivSmallModel.{max (u + 1) r w} (base K).ProEt).inverse.inducedTopology
+    (Scheme.ProEt.topology (base K)).WEqualsLocallyBijective AddCommGrpCat.{max (u + 1) w} := by
+  let := smallSiteWEqualsLocallyBijective_ab.{max (u + 1) w}
+    ((equivSmallModel.{max (u + 1) w} (base K).ProEt).inverse.inducedTopology
       (Scheme.ProEt.topology (base K)))
   exact GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{u, _, u + 1, _,
-    max (u + 1) r w} _
+    max (u + 1) w} _
 
 /-! ### The sheaf attached to a topological representation -/
 
@@ -201,7 +208,7 @@ abbrev repAbSheaf : TopRep.{w} Λ (galoisGroup K) ⥤
 lemma repAbSheaf_map_app_apply {Y Y' : TopRep.{w} Λ (galoisGroup K)} (f : Y ⟶ Y')
     (V : (base K).ProEt) (z : ToType (((repAbSheaf Λ).obj Y).obj.obj (op V)))
     (φ : GeomPt K V) :
-    (((repAbSheaf Λ).map f).hom.app (op V) z).down.1 φ = f.hom (z.down.1 φ) := rfl
+    (((repAbSheaf Λ).map f).hom.app (op V) z).down.val φ = f.hom (z.down.val φ) := rfl
 
 /-- The functor `repAbSheaf Λ` is additive. -/
 instance additive_repAbSheaf : (repAbSheaf.{u, r, w} (K := K) Λ).Additive where
@@ -214,9 +221,9 @@ variable {Λ}
 /-- Sections of `repAbSheaf Λ` over `V` are equal iff they agree at every geometric point. -/
 private lemma repAbSheaf_section_eq_iff {Y : TopRep.{w} Λ (galoisGroup K)} {V : (base K).ProEt}
     {z z' : ToType (((repAbSheaf Λ).obj Y).obj.obj (op V))} :
-    z = z' ↔ ∀ φ : GeomPt K V, z.down.1 φ = z'.down.1 φ :=
-  ⟨fun h φ ↦ congrArg (fun w : ToType (((repAbSheaf Λ).obj Y).obj.obj (op V)) ↦ w.down.1 φ) h,
-    fun h ↦ ULift.ext _ _ (Subtype.ext (funext h))⟩
+    z = z' ↔ ∀ φ : GeomPt K V, z.down.val φ = z'.down.val φ :=
+  ⟨fun h φ ↦ congrArg (fun w : ToType (((repAbSheaf Λ).obj Y).obj.obj (op V)) ↦ w.down.val φ) h,
+    fun h ↦ ULift.ext (Subtype.ext (funext h))⟩
 
 /-- The action of a product is the composite of the actions. -/
 lemma TopRep_ρ_mul_apply (Y : TopRep.{w} Λ (galoisGroup K)) (g h : galoisGroup K) (y : Y) :
@@ -230,6 +237,9 @@ lemma TopRep_ρ_apply_inv_apply (Y : TopRep.{w} Λ (galoisGroup K)) (g : galoisG
   rw [← TopRep_ρ_mul_apply, mul_inv_cancel, map_one]
   rfl
 
+set_option maxHeartbeats 1000000 in
+-- the proof unfolds sections of the sheafified pro-étale representation sheaves and checks
+-- `change`/`rw` steps against them, which is slow to elaborate
 /-- **Local splitting.** Let `Y₁ ⟶ Y₂ ⟶ Y₃` be a complex of topological representations whose
 first two terms have jointly continuous actions, and suppose that a continuous function
 `s : Y₂ → Y₁` splits the first map on the kernel of the second. Then the induced complex of
@@ -244,7 +254,7 @@ theorem exact_repAbSheaf
     (s : Y₂ → Y₁) (hs : Continuous s) (hsplit : ∀ y, b.hom y = 0 → a.hom (s y) = y) :
     (ShortComplex.mk ((repAbSheaf Λ).map a) ((repAbSheaf Λ).map b)
       (by rw [← Functor.map_comp, hab, Functor.map_zero])).Exact := by
-  have := wEqualsLocallyBijective_galois.{u, r, w} K
+  have := wEqualsLocallyBijective_galois.{u, max r w} K
   refine (Stacks.AbelianSheaves.exact_iff_locallyLiftable.{max (u + 1) r w, u, u + 1} _).2 ?_
   intro V z hz
   refine ⟨_, pullback_toFinal_mem V, fun W p hp ↦ ?_⟩
@@ -252,33 +262,34 @@ theorem exact_repAbSheaf
   let γ : GeomPt K W → galoisGroup K := fun ψ ↦ GeomPt.pointHomeomorph.symm (GeomPt.map t ψ)
   have hγ : ∀ (g : galoisGroup K) ψ, γ (g • ψ) = g * γ ψ := fun g ψ ↦ by
     simp only [γ, GeomPt.map_smul, GeomPt.pointHomeomorph_symm_smul]
-  have hz' : ∀ φ, b.hom (z.down.1 φ) = 0 := repAbSheaf_section_eq_iff.1 hz
+  have hz' : ∀ φ, b.hom (z.down.val φ) = 0 := repAbSheaf_section_eq_iff.1 hz
   let x : GeomPt K W → Y₁ := fun ψ ↦
-    Y₁.ρ (γ ψ) (s (Y₂.ρ (γ ψ)⁻¹ (z.down.1 (GeomPt.map p ψ))))
+    Y₁.ρ (γ ψ) (s (Y₂.ρ (γ ψ)⁻¹ (z.down.val (GeomPt.map p ψ))))
   have hx : x ∈ contSections Λ Y₁.ρ.toRepresentation W := by
     refine ⟨fun g ψ ↦ ?_, fun A c hA ↦ ?_⟩
     · change x (g • ψ) = Y₁.ρ g (x ψ)
-      have hzg : z.down.1 (GeomPt.map p (g • ψ)) = Y₂.ρ g (z.down.1 (GeomPt.map p ψ)) := by
+      have hzg : z.down.val (GeomPt.map p (g • ψ)) = Y₂.ρ g (z.down.val (GeomPt.map p ψ)) := by
         rw [GeomPt.map_smul]
-        exact z.down.2.1 g _
+        exact z.down.property.1 g _
       simp only [x]
       rw [hγ, hzg, mul_inv_rev, TopRep_ρ_mul_apply Y₂ (γ ψ)⁻¹ g⁻¹, ← TopRep_ρ_mul_apply Y₂ g⁻¹ g,
         inv_mul_cancel, map_one, TopRep_ρ_mul_apply Y₁]
       rfl
-    · have hγc : Continuous fun φ ↦ γ (GeomPt.map c φ) :=
-        GeomPt.pointHomeomorph.symm.continuous.comp
+    · have hγc : Continuous fun φ ↦ γ (GeomPt.map c φ) := by
+        change Continuous fun φ ↦ GeomPt.pointHomeomorph.symm (GeomPt.map t (GeomPt.map c φ))
+        exact GeomPt.pointHomeomorph.symm.continuous.comp
           ((GeomPt.continuous_map t).comp (GeomPt.continuous_map c))
-      have hzc : Continuous fun φ ↦ z.down.1 (GeomPt.map p (GeomPt.map c φ)) := by
-        convert z.down.2.2 A (c ≫ p) hA using 1
+      have hzc : Continuous fun φ ↦ z.down.val (GeomPt.map p (GeomPt.map c φ)) := by
+        convert z.down.property.2 A (c ≫ p) hA using 1
         funext φ
         simp [GeomPt.map_comp]
       have h3 : Continuous fun φ ↦ Y₂.ρ (γ (GeomPt.map c φ))⁻¹
-          (z.down.1 (GeomPt.map p (GeomPt.map c φ))) :=
+          (z.down.val (GeomPt.map p (GeomPt.map c φ))) :=
         h₂.comp ((continuous_inv.comp hγc).prodMk hzc)
       exact h₁.comp (hγc.prodMk (hs.comp h3))
   refine ⟨⟨⟨x, hx⟩⟩, repAbSheaf_section_eq_iff.2 fun ψ ↦ ?_⟩
-  change a.hom (x ψ) = z.down.1 (GeomPt.map p ψ)
-  have hb : b.hom (Y₂.ρ (γ ψ)⁻¹ (z.down.1 (GeomPt.map p ψ))) = 0 := by
+  change a.hom (x ψ) = z.down.val (GeomPt.map p ψ)
+  have hb : b.hom (Y₂.ρ (γ ψ)⁻¹ (z.down.val (GeomPt.map p ψ))) = 0 := by
     rw [b.hom.isIntertwining, hz', map_zero]
   simp only [x]
   rw [a.hom.isIntertwining, hsplit _ hb, TopRep_ρ_apply_inv_apply]
@@ -427,10 +438,10 @@ variable {Λ : Type r} [Ring Λ] [TopologicalSpace Λ]
 /-- Sections over `Spec K` of the sheaf attached to a representation are its invariants. -/
 def finalSectionsEquiv (Y : TopRep.{w} Λ (galoisGroup K)) :
     contSections Λ Y.ρ.toRepresentation (finalObj K) ≃+ Y.ρ.invariants where
-  toFun s := ⟨s.1 default, fun g ↦ ((s.2.1 g default).symm.trans
-    (congrArg s.1 (Subsingleton.elim _ _)) :)⟩
-  invFun v := ⟨fun _ ↦ v.1, fun g _ ↦ (v.2 g).symm, fun _ _ _ ↦ continuous_const⟩
-  left_inv s := Subtype.ext (funext fun _ ↦ congrArg s.1 (Subsingleton.elim _ _))
+  toFun s := ⟨s.val default, fun g ↦ ((s.property.1 g default).symm.trans
+    (congrArg s.val (Subsingleton.elim _ _)) :)⟩
+  invFun v := ⟨fun _ ↦ v.val, fun g _ ↦ (v.property g).symm, fun _ _ _ ↦ continuous_const⟩
+  left_inv s := Subtype.ext (funext fun _ ↦ congrArg s.val (Subsingleton.elim _ _))
   right_inv _ := rfl
   map_add' _ _ := rfl
 
@@ -457,7 +468,7 @@ variable (Λ : Type r) [Ring Λ] [TopologicalSpace Λ]
 
 /-- The underlying abelian group of a topological module, in the coefficient universe of the
 sheaves on the pro-étale site of `Spec K`. -/
-def underlyingAb : TopModuleCat.{max u w} Λ ⥤ AddCommGrpCat.{max (u + 1) r w} :=
+def underlyingAb : TopModuleCat.{w} Λ ⥤ AddCommGrpCat.{max (u + 1) r w} :=
   forget₂ (TopModuleCat Λ) (ModuleCat Λ) ⋙ forget₂ (ModuleCat Λ) AddCommGrpCat ⋙
     AddCommGrpCat.uliftFunctor.{max (u + 1) r}
 
@@ -490,7 +501,7 @@ theorem preservesHomology_uliftFunctor :
     (AddCommGrpCat.uliftFunctor.{v', v}).PreservesHomology := inferInstance
 
 /-- The functor `underlyingAb Λ` is additive. -/
-instance additive_underlyingAb : (underlyingAb.{u, r, w} Λ).Additive := by
+instance additive_underlyingAb : (underlyingAb.{u, r, max u w} Λ).Additive := by
   have := additive_forget₂_topModuleCat.{r, max u w} Λ
   have := additive_forget₂_moduleCat.{r, max u w} Λ
   have := additive_uliftFunctor.{max (u + 1) r, max u w}
@@ -499,13 +510,13 @@ instance additive_underlyingAb : (underlyingAb.{u, r, w} Λ).Additive := by
 
 /-- The functor `underlyingAb Λ` preserves zero morphisms. -/
 instance preservesZeroMorphisms_underlyingAb :
-    (underlyingAb.{u, r, w} Λ).PreservesZeroMorphisms :=
+    (underlyingAb.{u, r, max u w} Λ).PreservesZeroMorphisms :=
   Functor.preservesZeroMorphisms_of_additive _
 
 /-- Homology of complexes of topological modules is computed on underlying abelian groups. -/
 def underlyingAbHomologyIso (C : CochainComplex (TopModuleCat.{max u w} Λ) ℕ) (n : ℕ) :
-    (((underlyingAb.{u, r, w} Λ).mapHomologicalComplex _).obj C).homology n ≅
-      (underlyingAb.{u, r, w} Λ).obj (C.homology n) :=
+    (((underlyingAb.{u, r, max u w} Λ).mapHomologicalComplex _).obj C).homology n ≅
+      (underlyingAb.{u, r, max u w} Λ).obj (C.homology n) :=
   haveI := preservesHomology_forget₂_topModuleCat.{r, max u w} Λ
   haveI := preservesHomology_forget₂_moduleCat.{r, max u w} Λ
   haveI := preservesHomology_uliftFunctor.{max (u + 1) r, max u w}
@@ -527,7 +538,7 @@ variable (K) in
 def ΓRepAbSheafIso [HasSheafify (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) r w}] :
     repAbSheaf.{u, r, max u w} Λ ⋙ Sheaf.Γ (Scheme.ProEt.topology (base K))
       AddCommGrpCat.{max (u + 1) r w} ≅
-      TopRep.invariantsFunctor Λ (galoisGroup K) ⋙ underlyingAb.{u, r, w} Λ :=
+      TopRep.invariantsFunctor Λ (galoisGroup K) ⋙ underlyingAb.{u, r, max u w} Λ :=
   Functor.isoWhiskerLeft _ (Sheaf.ΓNatIsoSheafSections _ _ (isTerminal_finalObj K)) ≪≫
     sectionsFinalIso.{u, r, max u w} Λ
 
@@ -540,17 +551,18 @@ cochains. -/
 def mapSheafResolutionIso :
     ((Sheaf.Γ (Scheme.ProEt.topology (base K))
       AddCommGrpCat.{max (u + 1) r w}).mapHomologicalComplex _).obj (sheafResolution Λ X) ≅
-      ((underlyingAb.{u, r, w} Λ).mapHomologicalComplex _).obj (TopRep.homogeneousCochains X) :=
+      ((underlyingAb.{u, r, max u w} Λ).mapHomologicalComplex _).obj
+        (TopRep.homogeneousCochains X) :=
   (Functor.mapHomologicalComplexCompIso (ΓRepAbSheafIso.{u, r, w} K) _).app _ ≪≫
     ((Functor.mapHomologicalComplexCompIso (Iso.refl (TopRep.invariantsFunctor Λ (galoisGroup K) ⋙
-      underlyingAb.{u, r, w} Λ)) _).app _).symm
+      underlyingAb.{u, r, max u w} Λ)) _).app _).symm
 
 /-- **The pro-étale cohomology of the sheaf attached to a representation with good coefficients
 is its continuous group cohomology.** -/
 def rightDerivedRepAbSheafIso (hX : GoodCoefficients X) (n : ℕ) :
     ((Sheaf.Γ (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) r w}).rightDerived n).obj
       ((repAbSheaf.{u, r, max u w} Λ).obj X) ≅
-      (underlyingAb.{u, r, w} Λ).obj (continuousCohomology n X) :=
+      (underlyingAb.{u, r, max u w} Λ).obj (continuousCohomology n X) :=
   haveI := quasiIso_sheafResolutionι hX
   Stacks.RightDerivedComp.isoRightDerivedObjOfAcyclic _ (sheafResolutionι Λ X) (fun q m hm ↦ by
       have := (hX.resolutionX q).nonarchimedean

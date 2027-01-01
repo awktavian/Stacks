@@ -84,7 +84,7 @@ points: shrink the open to an affine one from the basis of affine opens, and res
 theorem exists_affineOpen_mem_isFinite_restrict_of_isFinite_restrict
     {X Y : Scheme.{u}} (f : X ⟶ Y) {U : Y.Opens} (hUfin : IsFinite (f ∣_ U))
     {η : Y} (hηU : η ∈ U) :
-    ∃ V : Y.affineOpens, η ∈ V.1 ∧ IsFinite (f ∣_ V.1) := by
+    ∃ V : Y.affineOpens, η ∈ V.val ∧ IsFinite (f ∣_ V.val) := by
   obtain ⟨-, ⟨V₀, hV₀, rfl⟩, hηV₀, hVU⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open hηU U.isOpen
   refine ⟨⟨V₀, hV₀⟩, hηV₀, ?_⟩
@@ -108,7 +108,7 @@ theorem exists_affineOpen_mem_isFinite_restrict_of_quasiFinite
     {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] [LocallyQuasiFinite f] [QuasiCompact f]
     [Finite (irreducibleComponents Y)] (η : Y) (hη : η ∈ genericPoints Y) :
-    ∃ V : Y.affineOpens, η ∈ V.1 ∧ IsFinite (f ∣_ V.1) := by
+    ∃ V : Y.affineOpens, η ∈ V.val ∧ IsFinite (f ∣_ V.val) := by
   obtain ⟨U, hUdense, hUfin⟩ := exists_dense_open_isFinite_of_quasiFinite f
   exact exists_affineOpen_mem_isFinite_restrict_of_isFinite_restrict f hUfin
     (genericPoints_subset_of_dense_isOpen (Set.toFinite _) U.isOpen hUdense hη)

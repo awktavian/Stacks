@@ -62,7 +62,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
   (g : X ⟶ subspaceSpace B S hS Z)
   (hg : subspaceInclusion B S hS X Z ≫ g = 𝟙 (subspaceSpace B S hS Z))
 
@@ -153,7 +153,7 @@ theorem conormalSplitBase_comp :
 
 /-- `AlgebraicGeometry.Space.conormalSplitBase_comp` on sections, in the shape the derivation
 of Stacks 02HP consumes. -/
-theorem conormalSplitBase_comp_apply (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem conormalSplitBase_comp_apply (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : ToType ((inverseImageStructureSheaf B S hS g).obj.obj U)) :
     ((directImageInverseImageStructureSharpSection B S hS
           (subspaceInclusion B S hS X Z) g hg).hom.app U).hom

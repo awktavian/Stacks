@@ -99,7 +99,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the inverse image along `f` of the monoidality of `g^*`, followed by the monoidality of `f^*` and
 the comparisons of Stacks 03LU in both factors. -/
 theorem modulePullbackCompIso_hom_app_tensor (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (F G : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullbackCompIso B S hS f g).hom.app (F ⊗ G) ≫
         (modulePullbackTensorIso B S hS (f ≫ g) F G).hom =
       (modulePullback B S hS f).map (modulePullbackTensorIso B S hS g F G).hom ≫
@@ -114,17 +114,17 @@ theorem modulePullbackCompIso_hom_app_tensor (f : X ⟶ Y) (g : Y ⟶ Z)
   have hh := comp_tensor_of_readings (modulePullback B S hS g) (modulePullback B S hS f)
     (modulePullback B S hS (f ≫ g)) (modulePullbackCompIso B S hS f g).hom
     (smallEtalePullbackModulesCompIso B S hS f g).inv hc
-    (modulesTensorObjIso B S hS Z.1 Z.2 F G)
-    (modulesTensorObjIso B S hS Y.1 Y.2 ((modulePullback B S hS g).obj F)
+    (modulesTensorObjIso B S hS Z.obj Z.property F G)
+    (modulesTensorObjIso B S hS Y.obj Y.property ((modulePullback B S hS g).obj F)
       ((modulePullback B S hS g).obj G))
     ((Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS g)).app
       (F, G))
-    (modulesTensorObjIso B S hS X.1 X.2
+    (modulesTensorObjIso B S hS X.obj X.property
       ((modulePullback B S hS f).obj ((modulePullback B S hS g).obj F))
       ((modulePullback B S hS f).obj ((modulePullback B S hS g).obj G)))
     ((Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS f)).app
       ((modulePullback B S hS g).obj F, (modulePullback B S hS g).obj G))
-    (modulesTensorObjIso B S hS X.1 X.2 ((modulePullback B S hS (f ≫ g)).obj F)
+    (modulesTensorObjIso B S hS X.obj X.property ((modulePullback B S hS (f ≫ g)).obj F)
       ((modulePullback B S hS (f ≫ g)).obj G))
     ((Stacks.SheafOfModules.pullbackTensorIso
       (smallEtaleRingedToposModulesHom B S hS (f ≫ g))).app (F, G))
@@ -170,7 +170,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Transporting a tensor product along an equality of morphisms is the tensor product of the
 transports, through Stacks 03EL. -/
 theorem pullbackTransport_tensor {T X : AlgebraicSpaces B S hS} {f g : T ⟶ X} (h : f = g)
-    (Y₁ Y₂ : Modules.{u, u} B S hS X.1 X.2) :
+    (Y₁ Y₂ : Modules.{u, u} B S hS X.obj X.property) :
     pullbackTransport (Y₁ ⊗ Y₂) h ≫ (modulePullbackTensorIso B S hS g Y₁ Y₂).hom =
       (modulePullbackTensorIso B S hS f Y₁ Y₂).hom ≫
         (pullbackTransport Y₁ h ⊗ₘ pullbackTransport Y₂ h) := by
@@ -181,34 +181,34 @@ theorem pullbackTransport_tensor {T X : AlgebraicSpaces B S hS} {f g : T ⟶ X} 
 inverse image spelled out, so that the statements below never compare the two spellings of
 `f^*g^*M`. -/
 def modulePullbackCompHom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullback B S hS f).obj ((modulePullback B S hS g).obj M) ⟶
       (modulePullback B S hS (f ≫ g)).obj M :=
   (modulePullbackCompIso B S hS f g).hom.app M
 
 /-- The inverse comparison `(f ≫ g)^*M ⟶ f^*g^*M` of Stacks 03LU at a module. -/
 def modulePullbackCompInv {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullback B S hS (f ≫ g)).obj M ⟶
       (modulePullback B S hS f).obj ((modulePullback B S hS g).obj M) :=
   (modulePullbackCompIso B S hS f g).inv.app M
 
 /-- The inverse comparison followed by the comparison is the identity. -/
 theorem modulePullbackCompInv_comp_compHom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     modulePullbackCompInv B S hS f g M ≫ modulePullbackCompHom B S hS f g M = 𝟙 _ :=
   (modulePullbackCompIso B S hS f g).inv_hom_id_app M
 
 /-- The comparison followed by the inverse comparison is the identity. -/
 theorem modulePullbackCompHom_comp_compInv {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     modulePullbackCompHom B S hS f g M ≫ modulePullbackCompInv B S hS f g M = 𝟙 _ :=
   (modulePullbackCompIso B S hS f g).hom_inv_id_app M
 
 /-- `AlgebraicGeometry.Space.modulePullbackCompIso_hom_app_tensor` with the comparisons typed
 through `AlgebraicGeometry.Space.modulePullbackCompHom`. -/
 theorem modulePullbackCompHom_tensor {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (F G : Modules.{u, u} B S hS Z.obj Z.property) :
     modulePullbackCompHom B S hS f g (F ⊗ G) ≫ (modulePullbackTensorIso B S hS (f ≫ g) F G).hom =
       (modulePullback B S hS f).map (modulePullbackTensorIso B S hS g F G).hom ≫
         (modulePullbackTensorIso B S hS f _ _).hom ≫
@@ -218,7 +218,7 @@ theorem modulePullbackCompHom_tensor {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶
 /-- Unflattening, through `AlgebraicGeometry.Space.modulePullbackCompHom` and
 `AlgebraicGeometry.Space.modulePullbackCompInv`. -/
 theorem modulePullbackUnflatten_eq_compHom {V U X : AlgebraicSpaces B S hS} (φ : U ⟶ X)
-    {a b : V ⟶ U} {M : Modules.{u, u} B S hS X.1 X.2}
+    {a b : V ⟶ U} {M : Modules.{u, u} B S hS X.obj X.property}
     (α : (modulePullback B S hS (a ≫ φ)).obj M ⟶ (modulePullback B S hS (b ≫ φ)).obj M) :
     modulePullbackUnflatten φ α =
       modulePullbackCompHom B S hS a φ M ≫ α ≫ modulePullbackCompInv B S hS b φ M :=
@@ -228,7 +228,7 @@ theorem modulePullbackUnflatten_eq_compHom {V U X : AlgebraicSpaces B S hS} (φ 
 `a ≫ φ = b ≫ φ`, the identification `a^*φ^*Y ⟶ b^*φ^*Y` obtained by unflattening the transport
 along `a ≫ φ = b ≫ φ` is compatible with tensor products through Stacks 03EL. -/
 theorem modulePullbackUnflatten_pullbackTransport_tensor {V U X : AlgebraicSpaces B S hS}
-    (a b : V ⟶ U) (φ : U ⟶ X) (h : a ≫ φ = b ≫ φ) (Y₁ Y₂ : Modules.{u, u} B S hS X.1 X.2) :
+    (a b : V ⟶ U) (φ : U ⟶ X) (h : a ≫ φ = b ≫ φ) (Y₁ Y₂ : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS a).map (modulePullbackTensorIso B S hS φ Y₁ Y₂).hom ≫
         (modulePullbackTensorIso B S hS a _ _).hom ≫
           (modulePullbackUnflatten φ (pullbackTransport Y₁ h) ⊗ₘ
@@ -253,7 +253,7 @@ tensor products.**  For a groupoid `(U, R, s, t, c)` in algebraic spaces, `φ : 
 of Stacks 03EL along `φ`, `t` and `s`, to the tensor product of those of `φ^*Y₁` and `φ^*Y₂`. -/
 theorem spaceBaseDescent_tensor {A : AlgebraicSpaces B S hS}
     (G : GroupoidInAlgebraicSpaces B S hS A) {X : AlgebraicSpaces B S hS} (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) (Y₁ Y₂ : Modules.{u, u} B S hS X.1 X.2) :
+    (hφ : G.target ≫ φ = G.source ≫ φ) (Y₁ Y₂ : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS G.target).map (modulePullbackTensorIso B S hS φ Y₁ Y₂).hom ≫
         (modulePullbackTensorIso B S hS G.target _ _).hom ≫
           (spaceBaseDescent B S hS G φ hφ Y₁ ⊗ₘ spaceBaseDescent B S hS G φ hφ Y₂) =

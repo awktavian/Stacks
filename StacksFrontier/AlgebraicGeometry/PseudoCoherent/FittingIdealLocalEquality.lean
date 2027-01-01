@@ -82,10 +82,10 @@ local instance hasDerivedCategory_oxmod :
 neither the model nor the representing complex.** -/
 theorem fittingIdeal_indep (E : DerivedCategory X.Modules) (p k : ℤ)
     (V : X.affineOpens) (K₁ : CochainComplex X.Modules ℤ)
-    (h₁ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.1)
+    (h₁ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.val)
     (K₂ : CochainComplex X.Modules ℤ) (h₂ : Nonempty (DerivedCategory.Q.obj K₂ ≅ E))
-    (M₂ : DerivedFreeModel K₂ V.1) : M₁.fittingIdeal p k = M₂.fittingIdeal p k :=
-  DerivedFreeModel.fittingIdeal_eq_of_isAffineOpen V.2 E h₁.some h₂.some M₁ M₂ p k
+    (M₂ : DerivedFreeModel K₂ V.val) : M₁.fittingIdeal p k = M₂.fittingIdeal p k :=
+  DerivedFreeModel.fittingIdeal_eq_of_isAffineOpen V.property E h₁.some h₂.some M₁ M₂ p k
 
 /-- **`E` has, on every affine open, the shape the statement of [Stacks, Tag 0ESP] describes**:
 every affine open carries a complex representing `E` together with a bounded-above finite free
@@ -94,9 +94,9 @@ proof. -/
 theorem exists_freeModel_affineOpens_of_isPseudoCoherent (E : DerivedCategory X.Modules)
     (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E) :
     ∀ V : X.affineOpens, ∃ K : CochainComplex X.Modules ℤ,
-      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.1) := by
+      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.val) := by
   obtain ⟨K, hK, eK⟩ := hE
-  exact fun V => ⟨K, eK, nonempty_freeModel_of_isAffineOpen V.2 K hK⟩
+  exact fun V => ⟨K, eK, nonempty_freeModel_of_isAffineOpen V.property K hK⟩
 
 /-- **Stacks Project, Tag 0ESP**, the local description of the Fitting ideal sheaf of a
 pseudo-coherent object of `D(𝒪_X)` as an equality: on an affine open `U` over which a complex
@@ -108,7 +108,7 @@ theorem ideal_fittingIdealSheafOfDerivedModels_eq_minorIdeal_of_isPseudoCoherent
     (E : DerivedCategory X.Modules)
     (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E) (p k : ℤ) (U : X.affineOpens)
     (K : CochainComplex X.Modules ℤ) (hK : Nonempty (DerivedCategory.Q.obj K ≅ E))
-    (M : DerivedFreeModel K U.1) :
+    (M : DerivedFreeModel K U.val) :
     (fittingIdealSheafOfDerivedModels E p k).ideal U =
       minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat :=
   ideal_fittingIdealSheafOfDerivedModels_eq_minorIdeal_of_indep E p k
@@ -137,7 +137,7 @@ theorem ideal_fittingIdealSheafOfDerivedModels_eq_map_minorIdeal_of_isPseudoCohe
     (E : DerivedCategory X.Modules)
     (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E) (p k : ℤ) {U : X.Opens}
     (K : CochainComplex X.Modules ℤ) (hK : Nonempty (DerivedCategory.Q.obj K ≅ E))
-    (M : DerivedFreeModel K U) (V : X.affineOpens) (hVU : V.1 ≤ U) :
+    (M : DerivedFreeModel K U) (V : X.affineOpens) (hVU : V.val ≤ U) :
     (fittingIdealSheafOfDerivedModels E p k).ideal V =
       Ideal.map (X.presheaf.map (homOfLE hVU).op).hom
         (minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat) := by
@@ -160,12 +160,12 @@ theorem fittingIdealSheafOfDerivedModels_isFiniteType_and_ideal_eq_minorIdeal
     (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E) (p k : ℤ) :
     (fittingIdealSheafOfDerivedModels E p k).IsFiniteType ∧
       (∀ (U : X.affineOpens) (K : CochainComplex X.Modules ℤ)
-        (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : DerivedFreeModel K U.1),
+        (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : DerivedFreeModel K U.val),
         (fittingIdealSheafOfDerivedModels E p k).ideal U =
           minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat) ∧
       ∀ (U : X.Opens) (K : CochainComplex X.Modules ℤ)
         (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : DerivedFreeModel K U)
-        (V : X.affineOpens) (hVU : V.1 ≤ U),
+        (V : X.affineOpens) (hVU : V.val ≤ U),
         (fittingIdealSheafOfDerivedModels E p k).ideal V =
           Ideal.map (X.presheaf.map (homOfLE hVU).op).hom
             (minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat) :=

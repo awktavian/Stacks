@@ -51,8 +51,8 @@ theorem mem_smul_top_of_sum_smul_mem_base [Flat R M]
   obtain ⟨c, hc, hsum⟩ :=
     (Submodule.mem_ideal_smul_span_iff_exists_sum (I ^ (n + 2)) (fun m : M => m) _).1 hx'
   -- the relation `∑ rₖ xₖ - ∑ c(m) m = 0`, indexed by `Fin d ⊕ c.support`
-  have hrel : ∑ i, Sum.elim r (fun m : c.support => -c m.1) i •
-      Sum.elim x (fun m : c.support => m.1) i = 0 := by
+  have hrel : ∑ i, Sum.elim r (fun m : c.support => -c m.val) i •
+      Sum.elim x (fun m : c.support => m.val) i = 0 := by
     rw [Fintype.sum_sum_type]
     simp only [Sum.elim_inl, Sum.elim_inr, neg_smul, Finset.sum_neg_distrib]
     rw [← hsum, Finsupp.sum, ← Finset.sum_coe_sort c.support]
@@ -63,11 +63,11 @@ theorem mem_smul_top_of_sum_smul_mem_base [Flat R M]
     rw [Fintype.sum_sum_type] at h
     simp only [Sum.elim_inl, Sum.elim_inr, neg_mul, Finset.sum_neg_distrib] at h
     refine hind (fun k' => a (Sum.inl k') j) ?_ k
-    have h' : ∑ k', r k' * a (Sum.inl k') j = ∑ m : c.support, c m.1 * a (Sum.inr m) j :=
+    have h' : ∑ k', r k' * a (Sum.inl k') j = ∑ m : c.support, c m.val * a (Sum.inr m) j :=
       eq_of_sub_eq_zero (by rw [sub_eq_add_neg]; exact h)
     simp_rw [mul_comm (a _ j)]
     rw [h']
-    exact Submodule.sum_mem _ fun m _ => Ideal.mul_mem_right _ _ (hc m.1)
+    exact Submodule.sum_mem _ fun m _ => Ideal.mul_mem_right _ _ (hc m.val)
   rw [show x k = _ from hy (Sum.inl k)]
   exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem_smul (hmem j) Submodule.mem_top
 

@@ -94,15 +94,16 @@ public lemma exists_finite_basicOpen_cover {R : Type u} [CommRing R]
         ⋃ i, (PrimeSpectrum.basicOpen (r i) : Set (PrimeSpectrum R)) := by
   let I := {r : R // (PrimeSpectrum.basicOpen r : TopologicalSpace.Opens (PrimeSpectrum R)) ≤ U}
   have hcover : (U : Set (PrimeSpectrum R)) ⊆ ⋃ i : I,
-      (PrimeSpectrum.basicOpen i.1 : Set (PrimeSpectrum R)) := by
+      (PrimeSpectrum.basicOpen i.val : Set (PrimeSpectrum R)) := by
     intro x hx
     obtain ⟨V, ⟨r, rfl⟩, hxr, hrV⟩ :=
-      PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx U.2
+      PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx U.is_open'
     exact Set.mem_iUnion.mpr ⟨⟨r, hrV⟩, hxr⟩
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover
-    (fun i : I => (PrimeSpectrum.basicOpen i.1 : Set (PrimeSpectrum R)))
+    (fun i : I => (PrimeSpectrum.basicOpen i.val : Set (PrimeSpectrum R)))
     (fun i => PrimeSpectrum.isOpen_basicOpen) hcover
-  refine ⟨t.card, fun j => (t.equivFin.symm j).1.1, fun j => (t.equivFin.symm j).1.2, ?_⟩
+  refine ⟨t.card, fun j => (t.equivFin.symm j).val.val,
+      fun j => (t.equivFin.symm j).val.property, ?_⟩
   · intro x hx
     obtain ⟨i, hi, hix⟩ := Set.mem_iUnion₂.mp (ht hx)
     exact Set.mem_iUnion.mpr ⟨t.equivFin ⟨i, hi⟩, by simpa using hix⟩
@@ -115,7 +116,7 @@ public lemma awayMap_surjective_of_generators {R : Type u} [CommRing R] (r : R)
     (hs : Algebra.adjoin ℤ (s : Set (Localization.Away r)) = ⊤)
     (hnum : ∀ x ∈ s, ∃ (a : A) (n : ℕ),
       x * algebraMap R (Localization.Away r) r ^ n =
-        algebraMap R (Localization.Away r) a.1) :
+        algebraMap R (Localization.Away r) a.val) :
     Function.Surjective (Localization.awayMap (A.val : A →+* R) (⟨r, hr⟩ : A)) := by
   let rA : A := ⟨r, hr⟩
   let f : A →ₐ[ℤ] R := { toRingHom := A.val, commutes' := fun _ => rfl }
@@ -132,7 +133,7 @@ public lemma awayMap_surjective_of_generators {R : Type u} [CommRing R] (r : R)
       IsLocalization.Away.invSelf rA ^ n, ?_⟩
     have hmap : g.toRingHom (algebraMap A (Localization.Away rA) a *
         IsLocalization.Away.invSelf rA ^ n) =
-        algebraMap R (Localization.Away r) a.1 *
+        algebraMap R (Localization.Away r) a.val *
           IsLocalization.Away.invSelf r ^ n := by
       simp [g, f, rA, IsLocalization.Away.mapₐ, IsLocalization.Away.invSelf,
         IsLocalization.Away.map, IsLocalization.map_mk']
@@ -148,7 +149,7 @@ public noncomputable def awayAlgEquivOfNumerators {R : Type u} [CommRing R] (r :
     (hs : Algebra.adjoin ℤ (s : Set (Localization.Away r)) = ⊤)
     (hnum : ∀ x ∈ s, ∃ (a : A) (n : ℕ),
       x * algebraMap R (Localization.Away r) r ^ n =
-        algebraMap R (Localization.Away r) a.1) :
+        algebraMap R (Localization.Away r) a.val) :
     Localization.Away (⟨r, hr⟩ : A) ≃ₐ[ℤ] Localization.Away r := by
   let f : A →ₐ[ℤ] R :=
     { toRingHom := A.val
@@ -171,14 +172,14 @@ public lemma exists_fg_chart_subalgebra {R : Type u} [CommRing R] (r : R)
         Algebra.adjoin ℤ (s : Set (Localization.Away r)) = ⊤ ∧
         ∀ x ∈ s, ∃ (a : A) (n : ℕ),
           x * algebraMap R (Localization.Away r) r ^ n =
-            algebraMap R (Localization.Away r) a.1 := by
+            algebraMap R (Localization.Away r) a.val := by
   classical
   obtain ⟨s, hs⟩ := (Algebra.FiniteType.out :
     (⊤ : Subalgebra ℤ (Localization.Away r)).FG)
   have hnums := fun (x : Localization.Away r) (_ : x ∈ s) =>
     IsLocalization.Away.surj r x
   let num : {x // x ∈ s} → R := fun x =>
-    Classical.choose (Classical.choose_spec (hnums x.1 x.2))
+    Classical.choose (Classical.choose_spec (hnums x.val x.property))
   let t : Finset R := insert r (s.attach.image num)
   let A : Subalgebra ℤ R := Algebra.adjoin ℤ (t : Set R)
   refine ⟨A, Subalgebra.fg_adjoin_finset t, Algebra.subset_adjoin (Finset.mem_insert_self r _),
@@ -199,7 +200,7 @@ public lemma exists_fg_subalgebra_for_finite_charts {R : Type u} [CommRing R]
         Algebra.adjoin ℤ (s : Set (Localization.Away (r i))) = ⊤ ∧
         ∀ x ∈ s, ∃ (a : A) (m : ℕ),
           x * algebraMap R (Localization.Away (r i)) (r i) ^ m =
-            algebraMap R (Localization.Away (r i)) a.1 := by
+            algebraMap R (Localization.Away (r i)) a.val := by
   classical
   have hc := fun i => exists_fg_chart_subalgebra (r i)
   let Ai : Fin n → Subalgebra ℤ R := fun i => Classical.choose (hc i)
@@ -218,7 +219,7 @@ public lemma exists_fg_subalgebra_for_finite_charts {R : Type u} [CommRing R]
   obtain ⟨s, hs, hnum⟩ := (Classical.choose_spec (hc i)).2.2
   refine ⟨s, hs, fun x hx => ?_⟩
   obtain ⟨a, m, ham⟩ := hnum x hx
-  exact ⟨⟨a.1, hle i a.2⟩, m, ham⟩
+  exact ⟨⟨a.val, hle i a.property⟩, m, ham⟩
 
 /-- On a basic open on which the two localizations agree, the map of spectra induced by a
 subalgebra inclusion is an open immersion. This is the scheme-theoretic bridge used below to
@@ -227,7 +228,7 @@ public lemma basicOpen_comp_specMap_isOpenImmersion {R : Type u} [CommRing R]
     (r : R) (A : Subalgebra ℤ R) (hr : r ∈ A)
     (e : Localization.Away (⟨r, hr⟩ : A) ≃ₐ[ℤ] Localization.Away r)
     (he : ∀ a : A, e (algebraMap A (Localization.Away (⟨r, hr⟩ : A)) a) =
-      algebraMap R (Localization.Away r) a.1) :
+      algebraMap R (Localization.Away r) a.val) :
     IsOpenImmersion
       (Scheme.Opens.ι (X := Spec (.of R)) (PrimeSpectrum.basicOpen r) ≫
         Spec.map (CommRingCat.ofHom (A.val : A →+* R))) := by
@@ -268,7 +269,7 @@ public abbrev OpenModel {R : Type u} [CommRing R] {W : Scheme.{u}}
 /-- The canonical diagram of open models with inclusion transition maps. -/
 public abbrev openModelDiagram {R : Type u} [CommRing R] {W : Scheme.{u}}
     (f : W ⟶ Spec (.of R)) : OpenModel f ⥤ CommRingCat.{u} :=
-  { obj := fun A => CommRingCat.of A.1
+  { obj := fun A => CommRingCat.of A.val
     map := fun {A B} h => CommRingCat.ofHom (Subalgebra.inclusion h.le).toRingHom
     map_id := by intro A; apply CommRingCat.hom_ext; ext x; rfl
     map_comp := by intro A B C h k; apply CommRingCat.hom_ext; ext x; rfl }
@@ -277,20 +278,20 @@ public abbrev openModelDiagram {R : Type u} [CommRing R] {W : Scheme.{u}}
 public abbrev openModelCocone {R : Type u} [CommRing R] {W : Scheme.{u}}
     (f : W ⟶ Spec (.of R)) : Cocone (openModelDiagram f) :=
   { pt := CommRingCat.of R
-    ι := { app := fun A => CommRingCat.ofHom A.1.subtype
+    ι := { app := fun A => CommRingCat.ofHom A.val.subtype
            naturality := by intro A B h; apply CommRingCat.hom_ext; ext x; rfl } }
 
 /-- The value of `openModelDiagram` at an open model is the subalgebra itself. -/
 @[simp]
 public theorem openModelDiagram_obj {R : Type u} [CommRing R] {W : Scheme.{u}}
     (f : W ⟶ Spec (.of R)) (A : OpenModel f) :
-    (openModelDiagram f).obj A = CommRingCat.of A.1 :=
+    (openModelDiagram f).obj A = CommRingCat.of A.val :=
   rfl
 
 /-- The transition maps of `openModelDiagram` are the subalgebra inclusions. -/
 public theorem openModelDiagram_map_apply {R : Type u} [CommRing R] {W : Scheme.{u}}
-    (f : W ⟶ Spec (.of R)) {A B : OpenModel f} (h : A ⟶ B) (x : A.1) :
-    (((openModelDiagram f).map h).hom x).1 = x.1 :=
+    (f : W ⟶ Spec (.of R)) {A B : OpenModel f} (h : A ⟶ B) (x : A.val) :
+    (((openModelDiagram f).map h).hom x).val = x.val :=
   rfl
 
 /-- The apex of `openModelCocone` is `R`. -/
@@ -303,8 +304,8 @@ public theorem openModelCocone_pt {R : Type u} [CommRing R] {W : Scheme.{u}}
 with `openModelDiagram_map_apply`, is what makes `openModelCocone_isColimit` say that `R` is the
 directed union of its finite-type open models. -/
 public theorem openModelCocone_ι_apply {R : Type u} [CommRing R] {W : Scheme.{u}}
-    (f : W ⟶ Spec (.of R)) (A : OpenModel f) (x : A.1) :
-    ((openModelCocone f).ι.app A).hom x = x.1 :=
+    (f : W ⟶ Spec (.of R)) (A : OpenModel f) (x : A.val) :
+    ((openModelCocone f).ι.app A).hom x = x.val :=
   rfl
 
 /-- A standard open inside the range of an open immersion `f` lifts along `f` by an open
@@ -314,7 +315,7 @@ private lemma exists_isOpenImmersion_lift_basicOpen {R : Type u} [CommRing R] {W
     (hrU : (PrimeSpectrum.basicOpen r : Set (PrimeSpectrum R)) ⊆
       (f.opensRange : Set (Spec (.of R)))) :
     ∃ l : Scheme.Opens.toScheme (X := Spec (.of R)) (PrimeSpectrum.basicOpen r) ⟶ W,
-      IsOpenImmersion l ∧ l ≫ f = Scheme.Opens.ι _ ∧ ∀ p, f (l p) = p.1 := by
+      IsOpenImmersion l ∧ l ≫ f = Scheme.Opens.ι _ ∧ ∀ p, f (l p) = p.val := by
   have hincOpen : IsOpenImmersion
       (Scheme.Opens.ι (X := Spec (.of R)) (PrimeSpectrum.basicOpen r)) := by
     rw [← basicOpenIsoSpecAway_hom_SpecMap (R := CommRingCat.of R)]
@@ -322,7 +323,7 @@ private lemma exists_isOpenImmersion_lift_basicOpen {R : Type u} [CommRing R] {W
   have hinc : Set.range (Scheme.Opens.ι (X := Spec (.of R)) (PrimeSpectrum.basicOpen r)) ⊆
       Set.range f := by
     rintro _ ⟨z, rfl⟩
-    exact hrU z.2
+    exact hrU z.property
   have hfac := IsOpenImmersion.lift_fac f _ hinc
   have : IsOpenImmersion (IsOpenImmersion.lift f _ hinc ≫ f) := by
     rw [hfac]
@@ -344,20 +345,20 @@ public lemma openModel_of_chart_data {R : Type u} [CommRing R] {W : Scheme.{u}}
       Algebra.adjoin ℤ (s : Set (Localization.Away (r i))) = ⊤ ∧
       ∀ x ∈ s, ∃ (a : A) (m : ℕ),
         x * algebraMap R (Localization.Away (r i)) (r i) ^ m =
-          algebraMap R (Localization.Away (r i)) a.1) :
+          algebraMap R (Localization.Away (r i)) a.val) :
     IsOpenModel f A := by
   classical
   let g : W ⟶ Spec (.of A) := f ≫ Spec.map (CommRingCat.ofHom (A.val : A →+* R))
   have key : ∀ i, ∃ l : Scheme.Opens.toScheme (X := Spec (.of R))
       (PrimeSpectrum.basicOpen (r i)) ⟶ W,
-      IsOpenImmersion l ∧ IsOpenImmersion (l ≫ g) ∧ ∀ p, f (l p) = p.1 := by
+      IsOpenImmersion l ∧ IsOpenImmersion (l ≫ g) ∧ ∀ p, f (l p) = p.val := by
     intro i
     obtain ⟨l, hl, hlf, hlp⟩ := exists_isOpenImmersion_lift_basicOpen f (r i) (hrU i)
     refine ⟨l, hl, ?_, hlp⟩
     obtain ⟨s, hs, hnum⟩ := hnums i
     let e := awayAlgEquivOfNumerators (r i) A (hrA i) s hs hnum
     have he : ∀ a : A, e (algebraMap A (Localization.Away (⟨r i, hrA i⟩ : A)) a) =
-        algebraMap R (Localization.Away (r i)) a.1 := by
+        algebraMap R (Localization.Away (r i)) a.val := by
       intro a
       simp [e, awayAlgEquivOfNumerators, IsLocalization.Away.mapₐ,
         IsLocalization.Away.map]
@@ -485,7 +486,7 @@ public theorem exists_openModel_with_charts {R : Type u} [CommRing R] {W : Schem
           Algebra.adjoin ℤ (s : Set (Localization.Away (r i))) = ⊤ ∧
           ∀ x ∈ s, ∃ (a : A) (m : ℕ),
             x * algebraMap R (Localization.Away (r i)) (r i) ^ m =
-              algebraMap R (Localization.Away (r i)) a.1) := by
+              algebraMap R (Localization.Away (r i)) a.val) := by
   classical
   let U : (Spec (.of R)).Opens := f.opensRange
   have : CompactSpace W :=
@@ -503,17 +504,17 @@ public lemma chartNumerators_mono {R : Type u} [CommRing R]
       Algebra.adjoin ℤ (s : Set (Localization.Away (r i))) = ⊤ ∧
       ∀ x ∈ s, ∃ (a : A) (m : ℕ),
         x * algebraMap R (Localization.Away (r i)) (r i) ^ m =
-          algebraMap R (Localization.Away (r i)) a.1) :
+          algebraMap R (Localization.Away (r i)) a.val) :
     ∀ i, ∃ s : Finset (Localization.Away (r i)),
       Algebra.adjoin ℤ (s : Set (Localization.Away (r i))) = ⊤ ∧
       ∀ x ∈ s, ∃ (a : B) (m : ℕ),
         x * algebraMap R (Localization.Away (r i)) (r i) ^ m =
-          algebraMap R (Localization.Away (r i)) a.1 := by
+          algebraMap R (Localization.Away (r i)) a.val := by
   intro i
   obtain ⟨s, hs, hnum⟩ := h i
   refine ⟨s, hs, fun x hx => ?_⟩
   obtain ⟨a, m, ham⟩ := hnum x hx
-  exact ⟨⟨a.1, hAB a.2⟩, m, ham⟩
+  exact ⟨⟨a.val, hAB a.property⟩, m, ham⟩
 
 /-- An open immersion of a finite-type scheme into an affine scheme
  descends to a finite-type subalgebra. -/
@@ -553,7 +554,7 @@ public theorem openModelCocone_isColimit {R : Type u} [CommRing R] {W : Scheme.{
   classical
   let : IsDirectedOrder (OpenModel f) := by
     refine ⟨fun A B => ?_⟩
-    obtain ⟨C, hC, hAC, hBC⟩ := openModel_directed f A.1 B.1 A.2 B.2
+    obtain ⟨C, hC, hAC, hBC⟩ := openModel_directed f A.val B.val A.property B.property
     exact ⟨⟨C, hC⟩, hAC, hBC⟩
   let : Nonempty (OpenModel f) := by
     obtain ⟨A, hA⟩ := exists_openModel f

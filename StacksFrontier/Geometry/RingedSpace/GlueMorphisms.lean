@@ -82,7 +82,7 @@ theorem functor_obj_inclusion_le (X : PresheafedSpace.{v, u, w} C) {V W : Opens 
         ((Opens.map ((Opens.toTopCat (X : TopCat)).map (homOfLE h))).obj O)
       ≤ W.isOpenEmbedding.functor.obj O := by
   rintro x ⟨v, hv, rfl⟩
-  exact ⟨⟨v.1, h v.2⟩, hv, rfl⟩
+  exact ⟨⟨v.val, h v.property⟩, hv, rfl⟩
 
 /-- The natural transformation of `Opens`-valued functors underlying the `c`-component of
 `AlgebraicGeometry.PresheafedSpace.resLE`. -/
@@ -114,7 +114,7 @@ theorem resLE_c_app (X : PresheafedSpace.{v, u, w} C) {V W : Opens (X : TopCat)}
 /-- The underlying map of `resLE h` sends a point of `V` to the same point of `X`. -/
 @[simp]
 theorem resLE_base_apply (X : PresheafedSpace.{v, u, w} C) {V W : Opens (X : TopCat)} (h : V ≤ W)
-    (x : V) : ((X.resLE h).base x).1 = x.1 := rfl
+    (x : V) : ((X.resLE h).base x).val = x.val := rfl
 
 /-- For open subsets `V ≤ W ≤ T`, the composite `X|_V ⟶ X|_W ⟶ X|_T` is `X|_V ⟶ X|_T`. -/
 theorem resLE_comp_resLE (X : PresheafedSpace.{v, u, w} C) {V W T : Opens (X : TopCat)}
@@ -136,7 +136,8 @@ theorem mem_opens_map {Z T : TopCat.{w}} (g : Z ⟶ T) (W : Opens T) (x : Z) :
 /-- The underlying map of `resLE h` is an open embedding. -/
 theorem isOpenEmbedding_resLE_base (X : PresheafedSpace.{v, u, w} C) {V W : Opens (X : TopCat)}
     (h : V ≤ W) : IsOpenEmbedding (X.resLE h).base :=
-  IsOpenEmbedding.of_comp _ W.2.isOpenEmbedding_subtypeVal V.2.isOpenEmbedding_subtypeVal
+  IsOpenEmbedding.of_comp _ W.is_open'.isOpenEmbedding_subtypeVal
+    V.is_open'.isOpenEmbedding_subtypeVal
 
 /-- The morphism `resLE h : X|_V ⟶ X|_W` is an open immersion. -/
 instance isOpenImmersion_resLE (X : PresheafedSpace.{v, u, w} C) {V W : Opens (X : TopCat)}
@@ -278,10 +279,10 @@ theorem hom_ext_of_openCover (hX : X.presheaf.IsSheaf) {g₁ g₂ : X ⟶ Y}
       rw [← X.resLE_comp_ofRestrict hVU, Category.assoc, Category.assoc, h i]
     have hg₁ : V ≤ V.isOpenEmbedding.functor.obj
         ((Opens.map (X.ofRestrict V.isOpenEmbedding ≫ g₁).base).obj W) :=
-      le_functor_obj_map_base _ W fun x => hVP₁ x.2
+      le_functor_obj_map_base _ W fun x => hVP₁ x.property
     have hg₂ : V ≤ V.isOpenEmbedding.functor.obj
         ((Opens.map (X.ofRestrict V.isOpenEmbedding ≫ g₂).base).obj W) :=
-      le_functor_obj_map_base _ W fun x => hVP x.2
+      le_functor_obj_map_base _ W fun x => hVP x.property
     rw [comp_map_comp_map _ _ (homOfLE hVP₁).op, comp_map_comp_map _ _ (homOfLE hVP).op,
       ← secOf_ofRestrict_comp hg₁ hVP₁, ← secOf_ofRestrict_comp hg₂ hVP]
     exact secOf_congr W hg₁ hg₂ e₃
@@ -341,10 +342,10 @@ theorem le_functor_obj_resLE_comp {W : Opens (Y : TopCat)} {V : Opens (X : TopCa
     (hiV : V ≤ U i) (hVP : V ≤ (Opens.map (glueBase U hU f hf)).obj W) :
     V ≤ V.isOpenEmbedding.functor.obj ((Opens.map (X.resLE hiV ≫ f i).base).obj W) := by
   refine le_functor_obj_map_base (X.resLE hiV ≫ f i) W fun x => ?_
-  have e : (X.resLE hiV ≫ f i).base x = glueBase U hU f hf x.1 :=
-    (glueBase_apply U hU f hf i x.1 (hiV x.2)).symm
+  have e : (X.resLE hiV ≫ f i).base x = glueBase U hU f hf x.val :=
+    (glueBase_apply U hU f hf i x.val (hiV x.property)).symm
   rw [e]
-  exact hVP x.2
+  exact hVP x.property
 
 /-- The map on sections over `W` prescribed on a small open subset `V` by the member `f i` of the
 family. -/
@@ -417,9 +418,9 @@ theorem functor_obj_preimage_eq (i : ι) (W : Opens (Y : TopCat)) :
       = (Opens.map (glueBase U hU f hf)).obj W ⊓ U i := by
   refine le_antisymm ?_ ?_
   · rintro z ⟨p, hp, rfl⟩
-    refine ⟨?_, p.2⟩
+    refine ⟨?_, p.property⟩
     refine (mem_opens_map _ W _).mpr ?_
-    have e := glueBase_apply U hU f hf i ((U i).inclusion' p) p.2
+    have e := glueBase_apply U hU f hf i ((U i).inclusion' p) p.property
     rw [e]
     exact hp
   · intro z hz
@@ -462,7 +463,7 @@ theorem existsUnique_hom_of_openCover (hX : X.presheaf.IsSheaf) :
     intro i
     have hbase : (X.ofRestrict (U i).isOpenEmbedding ≫ g).base = (f i).base := by
       refine TopCat.hom_ext (ContinuousMap.ext fun p => ?_)
-      exact glueBase_apply U hU f hf i p.1 p.2
+      exact glueBase_apply U hU f hf i p.val p.property
     refine hom_ext_of_base_eq hbase fun W m => ?_
     have hVT : (Opens.map (glueBase U hU f hf)).obj W ⊓ U i
         ≤ (U i).isOpenEmbedding.functor.obj ((Opens.map (f i).base).obj W) :=

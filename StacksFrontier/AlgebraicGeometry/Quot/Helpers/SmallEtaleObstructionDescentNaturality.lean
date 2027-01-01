@@ -33,7 +33,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe e e' u vS uS wS vS' uS' wS' vT uT wT vT' uT' wT'
@@ -46,43 +45,43 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 forgetful functor of `RingCat`. -/
 theorem smallEtaleRingedTopos_hasSheafCompose_forget_ringCat (W : AlgebraicSpaces B S hS) :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget RingCat.{u}) :=
-  inferInstanceAs ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget RingCat.{u}))
+  inferInstanceAs ((SmallEtale.topology B S hS W.obj).HasSheafCompose (forget RingCat.{u}))
 
 /-- The topology of the small étale ringed topos of `W` admits sheaf composition with the
 forgetful functor from `CommRingCat` to `RingCat`. -/
 theorem smallEtaleRingedTopos_hasSheafCompose_forget₂_commRingCat (W : AlgebraicSpaces B S hS) :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}) :=
   inferInstanceAs
-    ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}))
+    ((SmallEtale.topology B S hS W.obj).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}))
 
 /-- The topology of the small étale ringed topos of `W` admits sheaf composition with the
 forgetful functor of `AddCommGrpCat`. -/
 theorem smallEtaleRingedTopos_hasSheafCompose_forget_addCommGrpCat (W : AlgebraicSpaces B S hS) :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget AddCommGrpCat.{u}) :=
-  inferInstanceAs ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget AddCommGrpCat.{u}))
+  inferInstanceAs ((SmallEtale.topology B S hS W.obj).HasSheafCompose (forget AddCommGrpCat.{u}))
 
 /-- The topology of the small étale ringed topos of `W` admits sheaf composition with the
 forgetful functor of `CommRingCat`. -/
 theorem smallEtaleRingedTopos_hasSheafCompose_forget_commRingCat (W : AlgebraicSpaces B S hS) :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget CommRingCat.{u}) :=
-  inferInstanceAs ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget CommRingCat.{u}))
+  inferInstanceAs ((SmallEtale.topology B S hS W.obj).HasSheafCompose (forget CommRingCat.{u}))
 
 /-- Presheaves of abelian groups on the small étale ringed topos of `W` admit a weak
 sheafification. -/
 theorem smallEtaleRingedTopos_hasWeakSheafify_addCommGrpCat (W : AlgebraicSpaces B S hS) :
     HasWeakSheafify (smallEtaleRingedTopos B S hS W).J AddCommGrpCat.{u} :=
-  inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u})
+  inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS W.obj) AddCommGrpCat.{u})
 
 /-- Presheaves of abelian groups on the small étale ringed topos of `W` admit a sheafification. -/
 theorem smallEtaleRingedTopos_hasSheafify_addCommGrpCat (W : AlgebraicSpaces B S hS) :
     HasSheafify (smallEtaleRingedTopos B S hS W).J AddCommGrpCat.{u} :=
-  inferInstanceAs (HasSheafify (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u})
+  inferInstanceAs (HasSheafify (SmallEtale.topology B S hS W.obj) AddCommGrpCat.{u})
 
 /-- On the small étale ringed topos of `W`, the morphisms of presheaves of abelian groups that
 become isomorphisms after sheafification are exactly the locally bijective ones. -/
 theorem smallEtaleRingedTopos_wEqualsLocallyBijective_addCommGrpCat (W : AlgebraicSpaces B S hS) :
     (smallEtaleRingedTopos B S hS W).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  inferInstanceAs ((SmallEtale.topology B S hS W.1).WEqualsLocallyBijective AddCommGrpCat.{u})
+  inferInstanceAs ((SmallEtale.topology B S hS W.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
 
 -- Local priority 10000: these searches through `smallEtaleRingedTopos` exceed the
 -- heartbeat budget of the statement below otherwise.
@@ -95,14 +94,14 @@ attribute [local instance 10000] smallEtaleRingedTopos_hasSheafCompose_forget_ri
   smallEtaleRingedTopos_wEqualsLocallyBijective_addCommGrpCat
 
 variable {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (hk : f ≫ g = k)
-  {S₁ : RingedTopos.{vS, uS, wS}} {S'₁ : RingedTopos.{vS', uS', wS'}}
+  {S₁ : RingedSite.{uS, vS, wS}} {S'₁ : RingedSite.{uS', vS', wS'}}
   [S₁.J.HasSheafCompose (forget RingCat.{wS})] [S'₁.J.HasSheafCompose (forget RingCat.{wS'})]
   [S₁.J.HasSheafCompose (forget₂ CommRingCat.{wS} RingCat.{wS})]
   [S'₁.J.HasSheafCompose (forget₂ CommRingCat.{wS'} RingCat.{wS'})]
   [S₁.J.HasSheafCompose (forget AddCommGrpCat.{wS})]
   [S'₁.J.HasSheafCompose (forget AddCommGrpCat.{wS'})]
   [HasWeakSheafify S₁.J AddCommGrpCat.{wS}] [S₁.J.WEqualsLocallyBijective AddCommGrpCat.{wS}]
-  {S₂ : RingedTopos.{vT, uT, wT}} {S'₂ : RingedTopos.{vT', uT', wT'}}
+  {S₂ : RingedSite.{uT, vT, wT}} {S'₂ : RingedSite.{uT', vT', wT'}}
   [S₂.J.HasSheafCompose (forget RingCat.{wT})] [S'₂.J.HasSheafCompose (forget RingCat.{wT'})]
   [S₂.J.HasSheafCompose (forget₂ CommRingCat.{wT} RingCat.{wT})]
   [S'₂.J.HasSheafCompose (forget₂ CommRingCat.{wT'} RingCat.{wT'})]

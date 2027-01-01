@@ -83,7 +83,7 @@ public theorem isCardinalGenerated_iff_exists_openCover_generatingSets
               SheafOfModules.freeHomEquiv_freeMap]
             simpa [f] using
               SheafOfModules.sectionsMap_freeHomEquiv_symm_freeSection
-                (R := R.over (U i)) (fun x : S i ↦ x.1) (f j) }
+                (R := R.over (U i)) (fun x : S i ↦ x.val) (f j) }
     exact ⟨
       { I := ι
         X := U

@@ -346,7 +346,7 @@ def constantGroupSchemeStructure (G : Type v) [Small.{u} G] [Group G] :
 /-- The canonical group structure on the coproduct over `Spec ℤ`. -/
 instance constantSchemeOverIntegersGrpObj (G : Type v) [Small.{u} G] [Group G] :
     GrpObj (constantSchemeOverIntegersObj G) :=
-  (constantGroupSchemeStructure G).1
+  (constantGroupSchemeStructure G).val
 
 /-- The constant group scheme `G_S`, obtained by base-changing `G_{Spec ℤ}` to `S`. -/
 @[stacks 03YW "constant_group_scheme_construction", sga "3 VIII 1.0.3"]
@@ -619,7 +619,7 @@ lemma inducedGroupStructure_eq_constant (G : Type v) [Small.{u} G] [Group G] :
   apply MonObj.ext
   apply ConstantGroupScheme.pair_hom_ext (A := G) (B := G)
   intro g h
-  rw [(constantGroupSchemeStructure G).2 g h]
+  rw [(constantGroupSchemeStructure G).property g h]
   apply (overRepresentableBy G).homEquiv.injective
   rw [overRepresentableBy_homEquiv_mul]
   simp only [overRepresentableBy_component]

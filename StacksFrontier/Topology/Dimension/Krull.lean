@@ -126,8 +126,9 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 private theorem topologicalKrullDimAt_le_of_isEmbedding_aux {f : X → Y}
     (hf : Topology.IsEmbedding f) (x : X) :
     topologicalKrullDimAt X x ≤ topologicalKrullDimAt Y (f x) := by
-  refine le_iInf fun V ↦ iInf_le_of_le ⟨f ⁻¹' V.1, V.2.1, V.2.2.preimage hf.continuous⟩ ?_
-  let r : (f ⁻¹' V.1) → V.1 := fun z ↦ ⟨f z.1, z.2⟩
+  refine le_iInf fun V ↦
+    iInf_le_of_le ⟨f ⁻¹' V.val, V.property.1, V.property.2.preimage hf.continuous⟩ ?_
+  let r : (f ⁻¹' V.val) → V.val := fun z ↦ ⟨f z.val, z.property⟩
   exact (Topology.IsInducing.subtypeVal.of_comp_iff.mp
     (hf.isInducing.comp .subtypeVal) : Topology.IsInducing r).topologicalKrullDim_le
 
@@ -139,10 +140,11 @@ is an open neighbourhood of `x` whose image `f '' (f ⁻¹' V)` is a subspace of
 theorem Topology.IsOpenEmbedding.topologicalKrullDimAt_eq {f : X → Y} (hf : IsOpenEmbedding f)
     (x : X) : topologicalKrullDimAt Y (f x) = topologicalKrullDimAt X x := by
   refine le_antisymm
-    (le_iInf fun U ↦ iInf_le_of_le ⟨f '' U.1, ⟨x, U.2.1, rfl⟩, hf.isOpenMap _ U.2.2⟩ ?_)
+    (le_iInf
+        fun U ↦ iInf_le_of_le ⟨f '' U.val, ⟨x, U.property.1, rfl⟩, hf.isOpenMap _ U.property.2⟩ ?_)
     (topologicalKrullDimAt_le_of_isEmbedding_aux hf.isEmbedding x)
   exact (IsHomeomorph.topologicalKrullDim_eq _
-    (hf.isEmbedding.homeomorphImage U.1).isHomeomorph).ge
+    (hf.isEmbedding.homeomorphImage U.val).isHomeomorph).ge
 
 /-- The Krull dimension at a point is a homeomorphism invariant: the pointwise form of
 `IsHomeomorph.topologicalKrullDim_eq`. -/
@@ -184,12 +186,12 @@ theorem topologicalKrullDim_le_of_subset {S T : Set X} (h : S ⊆ T) :
 theorem topologicalKrullDim_preimage_val (Y A : Set X) (hA : A ⊆ Y) :
     topologicalKrullDim ((Subtype.val : Y → X) ⁻¹' A) = topologicalKrullDim A :=
   let e : ((Subtype.val : Y → X) ⁻¹' A : Set Y) ≃ₜ (A : Set X) :=
-    { toFun := fun x => ⟨x.1.1, x.2⟩
-      invFun := fun y => ⟨⟨y.1, hA y.2⟩, y.2⟩
+    { toFun := fun x => ⟨x.val.val, x.property⟩
+      invFun := fun y => ⟨⟨y.val, hA y.property⟩, y.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
-      continuous_toFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
-      continuous_invFun := (continuous_subtype_val.subtype_mk _).subtype_mk _ }
+      continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
+      continuous_invFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _ }
   e.isHomeomorph.topologicalKrullDim_eq
 
 end Subspace

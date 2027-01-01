@@ -68,31 +68,43 @@ invertible by `AlgebraicGeometry.Space.isIso_structureSharp_id`, and the forgetf
 sheaves of commutative rings is fully faithful. -/
 instance isIso_structureSharpCommRing_id :
     IsIso (structureSharpCommRing B S hS (𝟙 X)) := by
-  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.1)
+  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).map (structureSharpCommRing B S hS (𝟙 X))) := by
     rw [map_structureSharpCommRing B S hS (𝟙 X)]
     exact isIso_structureSharp_id B S hS X
   exact (Stacks.Sheaves.ToposPullback.fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-    (SmallEtale.topology B S hS X.1)).isIso_of_isIso_map _
+    (SmallEtale.topology B S hS X.obj)).isIso_of_isIso_map _
 
 /-- The structure map of the morphism of small étale ringed topoi of an identity is
 invertible, in the spelling `AlgebraicGeometry.RingedToposHom.isIso_fSharpInverseImage`
 consumes. -/
-instance isIso_fSharp_smallEtaleRingedToposHom_id :
+theorem isIso_fSharp_smallEtaleRingedToposHom_id :
     IsIso (smallEtaleRingedToposHom B S hS (𝟙 X)).fSharp :=
   isIso_structureSharpCommRing_id B S hS X
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_fSharp_smallEtaleRingedToposHom_id
+
 /-- The direct image of the morphism of small étale topoi of an identity is an equivalence. -/
-instance isEquivalence_smallEtaleRingedToposHom_id_pushforward :
+theorem isEquivalence_smallEtaleRingedToposHom_id_pushforward :
     (smallEtaleRingedToposHom B S hS (𝟙 X)).toToposHom.pushforward.IsEquivalence :=
   isEquivalence_smallEtaleDirectImage_id B S hS X
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_smallEtaleRingedToposHom_id_pushforward
+
 /-- **The inverse-image form of the structure map of an identity is an isomorphism.** -/
-instance isIso_structureSharpInverseImage_id :
+theorem isIso_structureSharpInverseImage_id :
     IsIso (structureSharpInverseImage B S hS (𝟙 X)) :=
   RingedToposHom.isIso_fSharpInverseImage (smallEtaleRingedToposHom B S hS (𝟙 X))
 
 end Identity
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_smallEtaleRingedToposHom_id_pushforward
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_fSharp_smallEtaleRingedToposHom_id
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_structureSharpInverseImage_id
 
 section Section
 
@@ -198,7 +210,7 @@ sheaf of commutative rings on the small étale site of `X` in which a section of
 pullback along `g ≫ i` can be compared: the unit of `i⁻¹ ⊣ i_*` maps `𝒪_X` into it, and so does
 the structure map of `g ≫ i`. -/
 noncomputable abbrev directImageInverseImageStructureSheaf (i : Z ⟶ X) :
-    Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} :=
   (Stacks.Sheaves.ToposPushforward.pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
     (smallEtaleRingedToposHom B S hS i).toToposHom).obj (inverseImageStructureSheaf B S hS i)
 

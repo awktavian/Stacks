@@ -71,7 +71,7 @@ public theorem twistPushforwardMap_twistScalarSheafMap_comp (ψ : 𝒜 →+*ᵍ 
       twistPushforwardMap 𝒜 ℬ ψ n ≫
         (Scheme.Modules.pushforward (mapHom 𝒜 ℬ ψ)).map
           ((Scheme.Modules.restrictFunctor (mapDomain 𝒜 ℬ ψ).ι).map
-            (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩)) := by
+            (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩)) := by
   refine SheafOfModules.hom_ext ?_
   refine PresheafOfModules.hom_ext ?_
   intro U
@@ -89,17 +89,17 @@ public theorem twistMap_twistScalarSheafMap_comp (ψ : 𝒜 →+*ᵍ ℬ) (i : �
         twistMap 𝒜 ℬ ψ ((i : ℤ) + n) =
       twistMap 𝒜 ℬ ψ n ≫
         (Scheme.Modules.pullback (mapDomain 𝒜 ℬ ψ).ι).map
-          (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩) := by
+          (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩) := by
   have key := (Scheme.Modules.pullbackPushforwardAdjunction
     (mapHom 𝒜 ℬ ψ)).homEquiv_naturality_right_square
     (twistScalarSheafMap 𝒜 i n ((i : ℤ) + n) rfl a) (twistPushforwardMap 𝒜 ℬ ψ ((i : ℤ) + n))
     (twistPushforwardMap 𝒜 ℬ ψ n) ((Scheme.Modules.restrictFunctor (mapDomain 𝒜 ℬ ψ).ι).map
-      (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩))
+      (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩))
     (twistPushforwardMap_twistScalarSheafMap_comp 𝒜 ℬ ψ i n a)
   rw [twistMap, twistMap, ← Category.assoc, key, Category.assoc, Category.assoc]
   exact congrArg _ ((Scheme.Modules.restrictFunctorIsoPullback
     (mapDomain 𝒜 ℬ ψ).ι).hom.naturality
-      (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩))
+      (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩))
 
 /-! ### The square for the six structural factors -/
 
@@ -125,7 +125,7 @@ public theorem head_twistScalarSheafMap (ψ : 𝒜 →+*ᵍ ℬ)
           (Scheme.Modules.pullback (baseChange 𝒜 ℬ ψ hdom)).map (twistMap 𝒜 ℬ ψ n)) ≫
         (Scheme.Modules.pullback (baseChange 𝒜 ℬ ψ hdom)).map
           ((Scheme.Modules.pullback (mapDomain 𝒜 ℬ ψ).ι).map
-            (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩)) := by
+            (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩)) := by
   have hmid : (Scheme.Modules.pullback (baseChange 𝒜 ℬ ψ hdom)).map
         ((Scheme.Modules.pullback (mapHom 𝒜 ℬ ψ)).map
           (twistScalarSheafMap 𝒜 i n ((i : ℤ) + n) rfl a)) ≫
@@ -134,7 +134,7 @@ public theorem head_twistScalarSheafMap (ψ : 𝒜 →+*ᵍ ℬ)
       (Scheme.Modules.pullback (baseChange 𝒜 ℬ ψ hdom)).map (twistMap 𝒜 ℬ ψ n) ≫
         (Scheme.Modules.pullback (baseChange 𝒜 ℬ ψ hdom)).map
           ((Scheme.Modules.pullback (mapDomain 𝒜 ℬ ψ).ι).map
-            (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩)) :=
+            (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩)) :=
     ((Scheme.Modules.pullback (baseChange 𝒜 ℬ ψ hdom)).map_comp _ _).symm.trans
       ((congrArg (Scheme.Modules.pullback (baseChange 𝒜 ℬ ψ hdom)).map
         (twistMap_twistScalarSheafMap_comp 𝒜 ℬ ψ i n a)).trans
@@ -152,7 +152,7 @@ public theorem tail_twistScalarSheafMap (ψ : 𝒜 →+*ᵍ ℬ) (hdom : mapDoma
     (i : ℕ) (n : ℤ) (a : 𝒜 i) :
     (Scheme.Modules.pullback (baseChange 𝒜 ℬ ψ hdom)).map
           ((Scheme.Modules.pullback (mapDomain 𝒜 ℬ ψ).ι).map
-            (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩)) ≫
+            (twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩)) ≫
         ((Scheme.Modules.pullbackComp (baseChange 𝒜 ℬ ψ hdom) (mapDomain 𝒜 ℬ ψ).ι).hom.app
             (twistingSheaf ℬ ((i : ℤ) + n)) ≫
           (Scheme.Modules.pullbackCongr (baseChange_comp_ι 𝒜 ℬ ψ hdom)).hom.app
@@ -165,7 +165,7 @@ public theorem tail_twistScalarSheafMap (ψ : 𝒜 →+*ᵍ ℬ) (hdom : mapDoma
             (twistingSheaf ℬ n) ≫
           (Scheme.Modules.pullbackId (AlgebraicGeometry.Proj ℬ)).hom.app
             (twistingSheaf ℬ n)) ≫
-        twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩ := by
+        twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩ := by
   exact (CommSq.vert_comp ⟨(Scheme.Modules.pullbackComp (baseChange 𝒜 ℬ ψ hdom)
     (mapDomain 𝒜 ℬ ψ).ι).hom.naturality _⟩ (.vert_comp
       ⟨(Scheme.Modules.pullbackCongr (baseChange_comp_ι 𝒜 ℬ ψ hdom)).hom.naturality _⟩
@@ -201,7 +201,7 @@ public theorem composite_twistScalarSheafMap (ψ : 𝒜 →+*ᵍ ℬ)
               (twistingSheaf ℬ n) ≫
             (Scheme.Modules.pullbackId (AlgebraicGeometry.Proj ℬ)).hom.app
               (twistingSheaf ℬ n))) ≫
-        twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩ := by
+        twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩ := by
   exact (CommSq.vert_comp ⟨head_twistScalarSheafMap 𝒜 ℬ ψ hψ hdom i n a⟩
     ⟨tail_twistScalarSheafMap 𝒜 ℬ ψ hdom i n a⟩).w
 
@@ -216,7 +216,7 @@ public theorem pullbackTwistCompositeIso_twistScalarSheafMap (ψ : 𝒜 →+*ᵍ
           (twistScalarSheafMap 𝒜 i n ((i : ℤ) + n) rfl a) ≫
         (pullbackTwistCompositeIso ψ hψ hdom ((i : ℤ) + n) htwk).hom =
       (pullbackTwistCompositeIso ψ hψ hdom n htwn).hom ≫
-        twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩ :=
+        twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩ :=
   composite_twistScalarSheafMap 𝒜 ℬ ψ hψ hdom i n a
 
 /-- The comparison `e_n := pullbackTwistIso` intertwines multiplication by a homogeneous
@@ -230,7 +230,7 @@ public theorem pullbackTwistIso_twistScalarSheafMap (ψ : 𝒜 →+*ᵍ ℬ)
           (twistScalarSheafMap 𝒜 i n ((i : ℤ) + n) rfl a) ≫
         (pullbackTwistIso ψ hψ hsurj hgen ((i : ℤ) + n)).hom =
       (pullbackTwistIso ψ hψ hsurj hgen n).hom ≫
-        twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩ :=
+        twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩ :=
   pullbackTwistCompositeIso_twistScalarSheafMap 𝒜 ℬ ψ hψ _ i n a _ _
 
 end Stacks.AlgebraicGeometry.ThetaMultiplicative

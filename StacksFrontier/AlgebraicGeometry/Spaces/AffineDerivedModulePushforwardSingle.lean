@@ -37,11 +37,15 @@ Stacks 08IJ.
 * [Stacks Project, Tag 08IJ](https://stacks.math.columbia.edu/tag/08IJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -57,8 +61,8 @@ attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
 
 variable (f : X ⟶ Y)
-  (RF : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+  (RF : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
   (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
 
@@ -73,12 +77,12 @@ def modulePushforwardSingleToRightDerived :
     Functor.whiskerRight (DerivedCategory.singleFunctorIsoCompQh _ 0).inv RF
 
 variable [RF.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
 
 include α in
 /-- A right derived functor of the direct image carries `D^{≥ n}` into `D^{≥ n}`. -/
 theorem isGE_rightDerived_modulePushforward_obj
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ) (hE : E.IsGE n) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (n : ℤ) (hE : E.IsGE n) :
     (RF.obj E).IsGE n :=
   Stacks.SmallDerivedCategory.isGE_obj_of_isGE (modulePushforward B S hS f) RF α
     (fun I hI => isIso_app_of_isKInjective_modulePushforward B S hS f DerivedCategory.Qh RF α I hI)
@@ -88,7 +92,7 @@ include α in
 /-- A right derived functor of the direct image carries a module placed in degree `0` into
 degrees `≥ 0`. -/
 theorem isGE_rightDerived_modulePushforward_obj_singleFunctor
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (RF.obj ((DerivedCategory.singleFunctor _ 0).obj M)).IsGE 0 :=
   Stacks.SmallDerivedCategory.isGE_obj_of_isGE (modulePushforward B S hS f) RF α
     (fun I hI => isIso_app_of_isKInjective_modulePushforward B S hS f DerivedCategory.Qh RF α I hI)
@@ -98,13 +102,13 @@ include α in
 /-- A right derived functor of the direct image along an affine morphism carries a
 quasi-coherent module placed in degree `0` into degrees `≤ 0` (Stacks 073H). -/
 theorem isLE_rightDerived_modulePushforward_obj_singleFunctor_of_isAffineHom
-    (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) :
     (RF.obj ((DerivedCategory.singleFunctor _ 0).obj M)).IsLE 0 := by
   refine isLE_rightDerived_modulePushforward_of_isAffineHom B S hS f RF α hf _
     (fun q => ?_) 0 inferInstance
   let P := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
   by_cases hq : q = 0
   · subst hq
     exact P.prop_of_iso ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app M).symm hM
@@ -116,7 +120,7 @@ theorem isLE_rightDerived_modulePushforward_obj_singleFunctor_of_isAffineHom
 quasi-coherent module `M`.**  The target lives in degree `0`, and in degree `0` the map is
 `f_* ⟶ R⁰f_*`, invertible because `f_*` is left exact. -/
 theorem isIso_modulePushforwardSingleToRightDerived_app_of_isAffineHom
-    (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) :
     IsIso ((modulePushforwardSingleToRightDerived B S hS f RF α).app M) := by
   have : PreservesFiniteLimits (modulePushforward B S hS f) :=
@@ -126,7 +130,7 @@ theorem isIso_modulePushforwardSingleToRightDerived_app_of_isAffineHom
   have := isLE_rightDerived_modulePushforward_obj_singleFunctor_of_isAffineHom B S hS f RF α hf
     M hM
   let _ := Functor.IsRightDerivedFunctor.commShift RF α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) ℤ
   have : RF.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
       (modulePushforward B S hS f) RF α
@@ -137,7 +141,7 @@ theorem isIso_modulePushforwardSingleToRightDerived_app_of_isAffineHom
     have := Stacks.DerivedFunctor.isIso_singleUnitHomology_app (modulePushforward B S hS f) RF α
       (fun M => isGE_rightDerived_modulePushforward_obj_singleFunctor B S hS f RF α M)
       (fun J hJ => Stacks.DerivedFunctor.isIso_unit_app_single_of_injective _ _ _
-        (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) J hJ) M
+        (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) J hJ) M
     rw [Stacks.DerivedFunctor.singleUnitHomology_app] at this
     simp only [modulePushforwardSingleToRightDerived, NatTrans.comp_app, Functor.whiskerLeft_app,
       Functor.whiskerRight_app, Functor.map_comp]
@@ -159,14 +163,14 @@ def rightDerivedModulePushforwardSingleHomologyZeroIso :
     have := (modulePullbackAdjunction B S hS f).rightAdjoint_preservesLimits
     inferInstance
   letI := Functor.IsRightDerivedFunctor.commShift RF α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) ℤ
   haveI : RF.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
       (modulePushforward B S hS f) RF α
   Stacks.DerivedFunctor.derivedZeroNatIso (modulePushforward B S hS f) RF α
     (isGE_rightDerived_modulePushforward_obj_singleFunctor B S hS f RF α)
     (fun J hJ => Stacks.DerivedFunctor.isIso_unit_app_single_of_injective _ _ _
-      (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) J hJ)
+      (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) J hJ)
 
 end RightDerived
 
@@ -180,7 +184,7 @@ abbrev modulePushforwardSingleToDerived (f : X ⟶ Y) :
 
 /-- **`(f_*M)[0] ⟶ Rf_*(M[0])` is an isomorphism for affine `f` and quasi-coherent `M`.** -/
 theorem isIso_modulePushforwardSingleToDerived_app_of_isAffineHom (f : X ⟶ Y)
-    (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) :
     IsIso ((modulePushforwardSingleToDerived B S hS f).app M) :=
   isIso_modulePushforwardSingleToRightDerived_app_of_isAffineHom B S hS f _
@@ -189,7 +193,7 @@ theorem isIso_modulePushforwardSingleToDerived_app_of_isAffineHom (f : X ⟶ Y)
 /-- **`Rf_*(M[0]) ≅ (f_*M)[0]` for an affine morphism `f` and a quasi-coherent module `M`**: the
 inverse of the canonical map `AlgebraicGeometry.Space.modulePushforwardSingleToDerived`. -/
 def derivedModulePushforwardSingleIsoOfIsAffineHom (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) :
     (derivedModulePushforward B S hS f).obj ((DerivedCategory.singleFunctor _ 0).obj M) ≅
       (DerivedCategory.singleFunctor _ 0).obj ((modulePushforward B S hS f).obj M) :=
   have := isIso_modulePushforwardSingleToDerived_app_of_isAffineHom B S hS f hf M hM

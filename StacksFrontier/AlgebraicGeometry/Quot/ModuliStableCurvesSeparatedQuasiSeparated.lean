@@ -136,7 +136,7 @@ theorem isSeparated_moduliStableCurvesOfGenus_of_isQuasiSeparated (g : ℕ) (_hg
       (∃ u : Stack.schemeFibredCategory B integerBase hZ
           (siteObject B integerBase hZ q.field_mem
             (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶
-            (Stack.OpenSubstack.ofIsOpen B integerBase hZ T hTo).toAlgebraicStack.1,
+            (Stack.OpenSubstack.ofIsOpen B integerBase hZ T hTo).toAlgebraicStack.val,
         q.x = u ≫ (Stack.OpenSubstack.ofIsOpen B integerBase hZ T hTo).inclusion.hom) →
       ∀ {η : W.toAlgebraicStack.val.val.obj}
         (r : η ⟶ q.x.hom.toFunctor.obj (Over.mk (𝟙 (siteObject B integerBase hZ q.field_mem

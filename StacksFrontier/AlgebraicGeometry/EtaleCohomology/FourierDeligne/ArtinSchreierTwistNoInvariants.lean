@@ -65,7 +65,7 @@ namespace Stacks.EtaleCohomology
 attribute [local instance] Sheaf.monoidalCategory isMonoidal_W_etaleModules
   moduleCat_hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (Λ : Type) [CommRing Λ] [Finite Λ]
 
 /-- Sheafification of étale sheaves of `Λ`-modules, at the universes of `EtaleModules.{u, 0}`. -/
@@ -76,11 +76,11 @@ local instance hasSheafify_etaleModules_twistNoInvariants (Y : Scheme.{u}) :
 omit [Finite Λ] in
 /-- Twisting by the trivial character gives the trivial action. -/
 private theorem characterTwistContinuousModule_one_ρ (M : ModuleCat.{u + 1} Λ) [Finite M]
-    (g : EtaleFundamentalGroup X.1 x) :
-    (characterTwistContinuousModule Λ (1 : EtaleFundamentalGroup X.1 x →* Λˣ)
+    (g : EtaleFundamentalGroup X.obj x) :
+    (characterTwistContinuousModule Λ (1 : EtaleFundamentalGroup X.obj x →* Λˣ)
       (isOpen_ker_one Λ) M).obj.obj.obj.ρ g = 1 := by
-  refine ModuleCat.hom_ext (LinearMap.ext fun v => ?_)
-  change (((1 : EtaleFundamentalGroup X.1 x →* Λˣ) g : Λˣ) : Λ) • v = v
+  refine End.ext (ModuleCat.hom_ext (LinearMap.ext fun v => ?_))
+  change (((1 : EtaleFundamentalGroup X.obj x →* Λˣ) g : Λˣ) : Λ) • v = v
   rw [MonoidHom.one_apply, Units.val_one, one_smul]
 
 /-- **`M ⊗ ℱ_{Λ_χ} ≅ ℱ_{M_χ}`**: the constant sheaf on a finite `Λ`-module `M` tensored with the
@@ -88,13 +88,13 @@ lisse sheaf of a character `χ` of `π₁(X, x̄)` is the lisse sheaf of `M` wit
 `χ`. The constant sheaf is the lisse sheaf of `M` with trivial action, and multiplication
 `M × Λ_χ → M_χ` is an equivariant bilinear map inducing an isomorphism on the fibres. -/
 theorem nonempty_constantSheaf_tensor_lisseEtaleSheaf_iso
-    (χ : EtaleFundamentalGroup X.1 x →* Λˣ)
-    (hχ : IsOpen (χ.ker : Set (EtaleFundamentalGroup X.1 x)))
+    (χ : EtaleFundamentalGroup X.obj x →* Λˣ)
+    (hχ : IsOpen (χ.ker : Set (EtaleFundamentalGroup X.obj x)))
     (M : ModuleCat.{u + 1} Λ) [Finite M] :
-    Nonempty (etaleModuleConstantSheaf Λ M X.1 ⊗
+    Nonempty (etaleModuleConstantSheaf Λ M X.obj ⊗
         (lisseEtaleSheaf B X x Λ).obj (characterContinuousModule Λ χ hχ) ≅
       (lisseEtaleSheaf B X x Λ).obj (characterTwistContinuousModule Λ χ hχ M)) := by
-  let G := EtaleFundamentalGroup X.1 x
+  let G := EtaleFundamentalGroup X.obj x
   let M₁ := characterTwistContinuousModule Λ (1 : G →* Λˣ) (isOpen_ker_one Λ) M
   let Lχ := characterContinuousModule Λ χ hχ
   let Mχ := characterTwistContinuousModule Λ χ hχ M
@@ -108,8 +108,8 @@ theorem nonempty_constantSheaf_tensor_lisseEtaleSheaf_iso
         change (c * a.down) • v = c • a.down • v
         rw [mul_smul])
   have hμ : ∀ (g : G) (a : M₁.obj.obj.obj.V) (b : Lχ.obj.obj.obj.V),
-      μ ((M₁.obj.obj.obj.ρ g).hom a) ((Lχ.obj.obj.obj.ρ g).hom b) =
-        (Mχ.obj.obj.obj.ρ g).hom (μ a b) := fun g a b => by
+      μ ((M₁.obj.obj.obj.ρ g).asHom.hom a) ((Lχ.obj.obj.obj.ρ g).asHom.hom b) =
+        (Mχ.obj.obj.obj.ρ g).asHom.hom (μ a b) := fun g a b => by
     change ((χ g : Λ) * b.down) • ((((1 : G →* Λˣ) g : Λˣ) : Λ) • (a : M)) =
       (χ g : Λ) • (b.down • (a : M))
     rw [MonoidHom.one_apply, Units.val_one, one_smul, mul_smul]
@@ -129,13 +129,13 @@ every morphism from the constant sheaf `E̲` to the lisse sheaf of `E` with `π�
 are fully faithful in their representations, and a nonzero equivariant endomorphism of the simple
 `E` from the trivial action to the twisted one is onto, so the twisted action would be trivial. -/
 theorem eq_zero_of_hom_constantSheaf_lisseEtaleSheaf_characterTwist
-    (χ : EtaleFundamentalGroup X.1 x →* Λˣ)
-    (hχ : IsOpen (χ.ker : Set (EtaleFundamentalGroup X.1 x)))
+    (χ : EtaleFundamentalGroup X.obj x →* Λˣ)
+    (hχ : IsOpen (χ.ker : Set (EtaleFundamentalGroup X.obj x)))
     (E : ModuleCat.{u + 1} Λ) [Finite E] [IsSimpleModule Λ E]
-    (hχE : ∃ (g : EtaleFundamentalGroup X.1 x) (e : E), (χ g : Λ) • e ≠ e)
-    (φ : etaleModuleConstantSheaf Λ E X.1 ⟶
+    (hχE : ∃ (g : EtaleFundamentalGroup X.obj x) (e : E), (χ g : Λ) • e ≠ e)
+    (φ : etaleModuleConstantSheaf Λ E X.obj ⟶
       (lisseEtaleSheaf B X x Λ).obj (characterTwistContinuousModule Λ χ hχ E)) : φ = 0 := by
-  let G := EtaleFundamentalGroup X.1 x
+  let G := EtaleFundamentalGroup X.obj x
   let E₁ := characterTwistContinuousModule Λ (1 : G →* Λˣ) (isOpen_ker_one Λ) E
   obtain ⟨e₁⟩ := nonempty_lisseEtaleSheaf_iso_constantSheaf_of_trivial B X x Λ E₁
     (characterTwistContinuousModule_one_ρ B X x Λ E)
@@ -198,7 +198,7 @@ theorem eq_zero_of_hom_constantSheaf_tensor_artinSchreierLevelSheaf
     (φ : etaleModuleConstantSheaf Λ E (Spec (.of A)) ⟶
       etaleModuleConstantSheaf Λ E (Spec (.of A)) ⊗ artinSchreierLevelSheaf k A g Λ ψ B hX x p₀) :
     φ = 0 := by
-  have : ConnectedSpace (specObject A B hX).1 := inferInstanceAs (ConnectedSpace (Spec (.of A)))
+  have : ConnectedSpace (specObject A B hX).obj := inferInstanceAs (ConnectedSpace (Spec (.of A)))
   let χ := artinSchreierCharacter k A g ψ x p₀
   let hχ := isOpen_ker_artinSchreierCharacter k A g Λ ψ x p₀
   obtain ⟨e₀⟩ := nonempty_constantSheaf_tensor_lisseEtaleSheaf_iso B (specObject A B hX) x Λ χ hχ E
@@ -206,7 +206,8 @@ theorem eq_zero_of_hom_constantSheaf_tensor_artinSchreierLevelSheaf
         artinSchreierLevelSheaf k A g Λ ψ B hX x p₀ ≅
       (lisseEtaleSheaf B (specObject A B hX) x Λ).obj (characterTwistContinuousModule Λ χ hχ E) :=
     e₀
-  have hχE : ∃ (σ : EtaleFundamentalGroup (specObject A B hX).1 x) (v : E), (χ σ : Λ) • v ≠ v := by
+  have hχE : ∃ (σ : EtaleFundamentalGroup (specObject A B hX).obj x) (v : E),
+      (χ σ : Λ) • v ≠ v := by
     by_contra hall
     simp only [not_exists, ne_eq, not_not] at hall
     have : ConnectedSpace (torsorCover k A g).cover.left := ‹ConnectedSpace (cover k A g).left›

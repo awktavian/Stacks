@@ -158,7 +158,7 @@ slice of the big fppf site of `S` over `U`. -/
 noncomputable def fibrePoint
     (𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS))
     (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U) :
-    BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj :=
+    BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj :=
   Over.iteratedSliceBackward U ⋙
     Functor.TwoYoneda.liftFunctor 𝒴.val.p 𝒴.isFiberedInGroupoids U y
 
@@ -183,12 +183,12 @@ chosen 2-Yoneda arrow to `y`, which lies over that structural morphism. -/
 theorem exists_lift_of_fst_obj
     {𝒲 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (g : 𝒲 ⟶ 𝒴)
     (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U)
-    {W₀ : BigFppfOver B U.left.1 U.left.2}
+    {W₀ : BigFppfOver B U.left.obj U.left.property}
     (P : TwoFibreProductOver (Over.map U.hom) 𝒲.val.p 𝒴.val.p
       (fibrePoint B S hS 𝒴 U y) (CatFiberedInGroupoids.homFunctor g))
     (hP : (TwoFibreProductOver.fst (Over.map U.hom) 𝒲.val.p 𝒴.val.p
       (fibrePoint B S hS 𝒴 U y) (CatFiberedInGroupoids.homFunctor g)).obj P = W₀) :
-    ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1),
+    ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val),
       𝒴.val.p.IsHomLift
         (Over.homMk W₀.hom rfl : (Over.mk (W₀.hom ≫ U.hom) : BigFppfOver B S hS) ⟶ U) φ := by
   subst hP
@@ -216,19 +216,19 @@ theorem localEssSurj_of_exists_scheme_lift
       ∃ (T : B.Schemes) (m : T ⟶ U.left),
         Flat (B.inclusion.map m) ∧ LocallyOfFinitePresentation (B.inclusion.map m) ∧
           Surjective (B.inclusion.map m) ∧
-          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1),
+          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val),
             𝒴.val.p.IsHomLift
               (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) φ) :
     ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1),
+          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val),
             𝒴.val.p.IsHomLift k φ := by
   intro U y
   obtain ⟨T, m, hflat, hlfp, hsurj, z, φ, hφ⟩ := H U y
   obtain ⟨R, hR, hfac⟩ := exists_mem_topology_of_family B S hS (I := PUnit.{u + 2})
     (fun _ => T) (fun _ => m) (fun _ => hflat) (fun _ => hlfp)
-    (fun x => ⟨PUnit.unit, hsurj.1 x⟩)
+    (fun x => ⟨PUnit.unit, hsurj.surj x⟩)
   refine ⟨R, hR, ?_⟩
   intro V k hk
   obtain ⟨_, b, hb⟩ := hfac hk
@@ -267,52 +267,53 @@ theorem exists_scheme_lift_of_isSurjective_isFlat_isLocallyOfFinitePresentation
     {𝒲 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (g : 𝒲 ⟶ 𝒴)
     (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hprop : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hyv : yv ⋙ 𝒴.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒲.val.p 𝒴.val.p yv
           (CatFiberedInGroupoids.homFunctor g))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsFlat B S hS h ∧
          Space.IsLocallyOfFinitePresentation B S hS h)) :
     ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U),
       ∃ (T : B.Schemes) (m : T ⟶ U.left),
         Flat (B.inclusion.map m) ∧ LocallyOfFinitePresentation (B.inclusion.map m) ∧
           Surjective (B.inclusion.map m) ∧
-          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1),
+          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val),
             𝒴.val.p.IsHomLift
               (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) φ := by
   intro U y
   obtain ⟨F, hF, e⟩ := hg U (fibrePoint B S hS 𝒴 U y) (fibrePoint_comp B S hS 𝒴 U y)
   obtain ⟨hsurj, hflat, hlfp⟩ :=
     hprop U (fibrePoint B S hS 𝒴 U y) (fibrePoint_comp B S hS 𝒴 U y) F hF e
-  set X : AlgebraicSpaces B U.left.1 U.left.2 := ⟨F, hF⟩ with hX
-  set G := (spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj X with hG
-  set I := spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom with hI
+  set X : AlgebraicSpaces B U.left.obj U.left.property := ⟨F, hF⟩ with hX
+  set G := (spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj X with hG
+  set I := spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom with hI
   obtain ⟨T, a, hasurj, haetale⟩ := G.property.exists_atlas
   have hae : Space.IsEtale B S hS a := (Space.isEtale_iff_presheaf_of_yoneda B S hS a).2 haetale
   -- The section of the lower-shriek extension named by the atlas; it carries a factorisation of
   -- the structure morphism of `T` through `U` and a section of `F` over that factorisation.
   set t := (I.hom.app X).app (op T) (yonedaEquiv a) with ht
-  have hm : yonedaEquiv (a ≫ G.obj.hom) = Over.homMk t.1.1 t.2 := by
+  have hm : yonedaEquiv (a ≫ G.obj.hom) = Over.homMk t.val.1 t.property := by
     rw [yonedaEquiv_comp]
     have hround : (I.inv.app X).app (op T) t = yonedaEquiv a :=
       ((I.app X).app (op T)).toEquiv.symm_apply_apply _
     rw [ht] at hround ⊢
     rw [← hround]
-    exact spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.1 S U.left.2 hS U.hom
+    exact spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.obj S
+      U.left.property hS U.hom
       X (op T) _
-  have hrw : yoneda.map (Over.homMk t.1.1 t.2 : T ⟶ U) = a ≫ G.obj.hom :=
+  have hrw : yoneda.map (Over.homMk t.val.1 t.property : T ⟶ U) = a ≫ G.obj.hom :=
     yonedaEquiv.injective (by rw [yonedaEquiv_yoneda_map, hm])
   have key : ∀ {P : MorphismProperty Scheme.{u}} (hP : IsEtaleLocalOnSourceAndTarget P),
       Space.HoldsOnEveryEtaleChart B S hS P (a ≫ G.obj.hom) →
-        P ((BigFppfOver.toScheme B S hS).map (Over.homMk t.1.1 t.2 : T ⟶ U)) := fun hP h =>
+        P ((BigFppfOver.toScheme B S hS).map (Over.homMk t.val.1 t.property : T ⟶ U)) := fun hP h =>
     (Space.holdsOnEveryEtaleChart_yoneda_map_iff B S hS hP _).1 (hrw ▸ h)
-  refine ⟨T.left, t.1.1, ?_, ?_, ?_, ?_⟩
+  refine ⟨T.left, t.val.1, ?_, ?_, ?_, ?_⟩
   · exact key Flat.isEtaleLocalOnSourceAndTarget
       (Space.isFlat_comp B S hS (isAlgebraicSpace_yoneda B S hS T) G.property
         (isAlgebraicSpace_yoneda B S hS U) a G.obj.hom
@@ -324,14 +325,14 @@ theorem exists_scheme_lift_of_isSurjective_isFlat_isLocallyOfFinitePresentation
   · refine (Space.presheaf_yoneda_map_iff B S hS
       (inferInstance : MorphismProperty.IsStableUnderBaseChange
         (@Surjective.{u} : MorphismProperty Scheme.{u}))
-      (Over.homMk t.1.1 t.2 : T ⟶ U)).1 ?_
+      (Over.homMk t.val.1 t.property : T ⟶ U)).1 ?_
     refine (Space.surjective_yonedaMap_iff_surjective_pointsMap B S hS _).2 ?_
     rw [hrw]
     exact Space.isSurjective_comp B S hS
       ((Space.surjective_iff_surjective_pointsMap B S hS G.obj.left G.property T a).1 hasurj)
       hsurj
   · obtain ⟨P, hP, _⟩ := PresheafOfCategories.exists_sectionOfObj e.some
-      (W := (Over.mk t.1.1 : BigFppfOver B U.left.1 U.left.2)) t.1.2
+      (W := (Over.mk t.val.1 : BigFppfOver B U.left.obj U.left.property)) t.val.2
     exact exists_lift_of_fst_obj B S hS g U y P hP
 
 /-- **A 1-morphism whose base change along every scheme-valued point is surjective, flat and
@@ -349,22 +350,22 @@ theorem localEssSurj_of_isSurjective_isFlat_isLocallyOfFinitePresentation
     {𝒲 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (g : 𝒲 ⟶ 𝒴)
     (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hprop : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hyv : yv ⋙ 𝒴.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒲.val.p 𝒴.val.p yv
           (CatFiberedInGroupoids.homFunctor g))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsFlat B S hS h ∧
          Space.IsLocallyOfFinitePresentation B S hS h)) :
     ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1),
+          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val),
             𝒴.val.p.IsHomLift k φ :=
   localEssSurj_of_exists_scheme_lift B S hS g
     (exists_scheme_lift_of_isSurjective_isFlat_isLocallyOfFinitePresentation B S hS g hg hprop)
@@ -379,21 +380,21 @@ theorem localEssSurj_of_isSurjective_isSmooth
     {𝒲 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (g : 𝒲 ⟶ 𝒴)
     (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hprop : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hyv : yv ⋙ 𝒴.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒲.val.p 𝒴.val.p yv
           (CatFiberedInGroupoids.homFunctor g))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h)) :
     ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1),
+          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val),
             𝒴.val.p.IsHomLift k φ := by
   refine localEssSurj_of_isSurjective_isFlat_isLocallyOfFinitePresentation B S hS g hg
     (fun V yv hyv F hF he => ?_)
@@ -415,7 +416,7 @@ theorem exists_atlas_localEssSurj (𝒳 : AlgebraicStacks.{u, t} B S hS) :
         ∃ R ∈ BigFppfOver.topology B S hS V,
           ∀ ⦃V' : BigFppfOver B S hS⦄ ⦃k : V' ⟶ V⦄, R.arrows k →
             ∃ (z : (schemeFibredCategory B S hS U).val.obj)
-              (φ : (CatFiberedInGroupoids.homFunctor f).obj z ⟶ y.1),
+              (φ : (CatFiberedInGroupoids.homFunctor f).obj z ⟶ y.val),
               𝒳.val.val.p.IsHomLift k φ := by
   obtain ⟨_, _, _, U, f, hfrep, hfprop⟩ := 𝒳.property
   exact ⟨U, Bicategory.InducedBicategory.mkHom f, hfrep,
@@ -429,7 +430,7 @@ site, which form a `u`-small type. This is not an instance: the total category o
 in `Type (u + 1)` and the smallness of the fibre is not visible to instance search. -/
 theorem small_fiber_schemeFibredCategory (U V : BigFppfOver B S hS) :
     Small.{u} ((schemeFibredCategory B S hS U).val.p.Fiber V) := by
-  refine small_of_injective (f := fun a => eqToHom a.2.symm ≫ a.1.hom) ?_
+  refine small_of_injective (f := fun a => eqToHom a.property.symm ≫ a.val.hom) ?_
   rintro ⟨⟨a, r, ha⟩, rfl⟩ ⟨⟨b, r', hb⟩, hb2⟩ h
   obtain rfl : a = b := hb2.symm
   obtain ⟨⟨⟩⟩ := r
@@ -457,16 +458,16 @@ theorem hasRelativeProperty_of_prop_representingMap_of_fppf
     (f : 𝒳 ⟶ 𝒴) (g : 𝒲 ⟶ 𝒴) (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hgr : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hg : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hyv : yv ⋙ 𝒴.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒲.val.p 𝒴.val.p yv
           (CatFiberedInGroupoids.homFunctor g))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsFlat B S hS h ∧
          Space.IsLocallyOfFinitePresentation B S hS h))
     (Q : Bicategory.TwoCommSq g f) (hQ : Bicategory.IsTwoFibreProduct Q)
@@ -497,16 +498,16 @@ theorem hasRelativeProperty_iff_prop_representingMap_of_fppf
     (f : 𝒳 ⟶ 𝒴) (g : 𝒲 ⟶ 𝒴) (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hgr : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hg : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hyv : yv ⋙ 𝒴.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒲.val.p 𝒴.val.p yv
           (CatFiberedInGroupoids.homFunctor g))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsFlat B S hS h ∧
          Space.IsLocallyOfFinitePresentation B S hS h))
     (Q : Bicategory.TwoCommSq g f) (hQ : Bicategory.IsTwoFibreProduct Q)
@@ -541,16 +542,16 @@ theorem isRelativelySmooth_of_baseChange_of_fppf
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hgr : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hg : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hyv : yv ⋙ 𝒴.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒵.val.p 𝒴.val.p yv
           (CatFiberedInGroupoids.homFunctor g))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsFlat B S hS h ∧
          Space.IsLocallyOfFinitePresentation B S hS h))
     (hP : IsRelativelySmooth B S hS D.fst) :

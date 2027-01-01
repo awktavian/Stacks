@@ -164,19 +164,19 @@ public noncomputable def fibrePowerBaseChangeAux (h : IsPullback ν' α β ν) :
   | 0 => ⟨β, by exact IsPullback.of_id_fst⟩
   | n + 1 =>
       ⟨pullback.map (fibrePowerProj ν' n) ν' (fibrePowerProj ν n) ν
-          (fibrePowerBaseChangeAux h n).1 α β (fibrePowerBaseChangeAux h n).2.w h.w,
-        (isPullback_pullback_map_fst (fibrePowerBaseChangeAux h n).2 h).paste_horiz
-          (fibrePowerBaseChangeAux h n).2⟩
+          (fibrePowerBaseChangeAux h n).val α β (fibrePowerBaseChangeAux h n).property.w h.w,
+        (isPullback_pullback_map_fst (fibrePowerBaseChangeAux h n).property h).paste_horiz
+          (fibrePowerBaseChangeAux h n).property⟩
 
 /-- The comparison morphism from the fibre power of a base change to the fibre power. -/
 public noncomputable def fibrePowerBaseChangeMap (h : IsPullback ν' α β ν) (n : ℕ) :
     fibrePower ν' n ⟶ fibrePower ν n :=
-  (fibrePowerBaseChangeAux h n).1
+  (fibrePowerBaseChangeAux h n).val
 
 /-- The fibre power of a base change is the base change of the fibre power. -/
 public theorem isPullback_fibrePowerBaseChangeMap (h : IsPullback ν' α β ν) (n : ℕ) :
     IsPullback (fibrePowerProj ν' n) (fibrePowerBaseChangeMap h n) β (fibrePowerProj ν n) :=
-  (fibrePowerBaseChangeAux h n).2
+  (fibrePowerBaseChangeAux h n).property
 
 /-- With no factors the comparison morphism is the morphism of bases. -/
 public theorem fibrePowerBaseChangeMap_zero (h : IsPullback ν' α β ν) :
@@ -298,7 +298,8 @@ public noncomputable def fibrePowerMonoAux :
       simp⟩
   | n + 1 =>
       ⟨(IsPullback.of_hasPullback (fibrePowerProj (ν ≫ m) (n + 1)) (ν ≫ m)).isoIsPullback _ _
-          (isPullback_fibrePowerMonoStep ν m n (fibrePowerMonoAux n).1 (fibrePowerMonoAux n).2),
+          (isPullback_fibrePowerMonoStep ν m n (fibrePowerMonoAux n).val
+              (fibrePowerMonoAux n).property),
         by
           have h1 : fibrePowerProj ν (n + 1 + 1)
               = pullback.snd (fibrePowerProj ν (n + 1)) ν ≫ ν := by
@@ -312,14 +313,14 @@ public noncomputable def fibrePowerMonoAux :
 /-- `Y ×_S ⋯ ×_S Y = Y ×_T ⋯ ×_T Y` when `S ⟶ T` is a monomorphism. -/
 public noncomputable def fibrePowerMonoIso (n : ℕ) :
     fibrePower (ν ≫ m) (n + 1) ≅ fibrePower ν (n + 1) :=
-  (fibrePowerMonoAux ν m n).1
+  (fibrePowerMonoAux ν m n).val
 
 /-- The identification of the fibre powers over `S` and over `T` is compatible with the structure
 morphisms. -/
 public theorem fibrePowerMonoIso_hom_proj (n : ℕ) :
     (fibrePowerMonoIso ν m n).hom ≫ fibrePowerProj ν (n + 1) ≫ m
       = fibrePowerProj (ν ≫ m) (n + 1) :=
-  (fibrePowerMonoAux ν m n).2
+  (fibrePowerMonoAux ν m n).property
 
 /-- With one factor the identification of the fibre powers over `S` and over `T` is the
 composite of the two identifications with `Y`. -/

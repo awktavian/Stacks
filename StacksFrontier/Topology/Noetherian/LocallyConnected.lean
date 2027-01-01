@@ -94,7 +94,7 @@ lemma exists_isConnected_isOpen_subset_of_noetherian
     ⟨x', mem_connectedComponent, rfl⟩,
     ⟨⟨x, x', mem_connectedComponent, rfl⟩,
       (isConnected_connectedComponent (x := x')).2.image _
-        continuous_subtype_val.continuousOn⟩⟩
+        continuous_subtypeVal.continuousOn⟩⟩
   rintro y ⟨⟨z, _, hzU⟩, _, rfl⟩
   exact hzU
 

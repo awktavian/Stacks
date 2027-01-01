@@ -83,7 +83,7 @@ Stacks 03G1 from the small étale site. -/
 instance hasSheafify_spacesEtale_commRingCat (X : AlgebraicSpaces B S hS) :
     HasSheafify (SpacesEtale.topology B S hS X) CommRingCat.{u} :=
   Functor.IsDenseSubsite.hasSheafify_of_isEquivalence
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
     (comparisonFunctor B S hS X)
 
 section InverseImage
@@ -94,31 +94,31 @@ variable {B S hS}
 the spaces-étale site to the small étale site. -/
 abbrev ringRestriction (Z : AlgebraicSpaces B S hS) :
     Sheaf (SpacesEtale.topology B S hS Z) CommRingCat.{u} ⥤
-      Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u} :=
+      Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u} :=
   (comparisonFunctor B S hS Z).sheafPushforwardContinuous CommRingCat.{u}
-    (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)
+    (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)
 
 /-- **Stacks 03G1 for sheaves of commutative rings**: restriction along the comparison functor is
 an equivalence. -/
 abbrev ringRestrictionEquiv (Z : AlgebraicSpaces B S hS) :
     Sheaf (SpacesEtale.topology B S hS Z) CommRingCat.{u} ≌
-      Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u} :=
+      Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u} :=
   (ringRestriction Z).asEquivalence
 
 /-- The constant sheaf of commutative rings on the small étale site of `Z` is the restriction of
 the constant sheaf on the spaces-étale site, naturally in the value. -/
 def constantSheafRestrictionIso (Z : AlgebraicSpaces B S hS) :
     constantSheaf (SpacesEtale.topology B S hS Z) CommRingCat.{u} ⋙ ringRestriction Z ≅
-      constantSheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u} :=
+      constantSheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u} :=
   Functor.IsDenseSubsite.constantSheafCompSheafPushforwardContinuousIso
-    (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z) (comparisonFunctor B S hS Z)
+    (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z) (comparisonFunctor B S hS Z)
     CommRingCat.{u}
 
 /-- **Global sections** of a sheaf of commutative rings on the small étale site of an algebraic
 space `Z`: the sections over `Z` itself, the final object of the spaces-étale site, of the
 corresponding spaces-étale sheaf (Stacks 03G1). -/
 abbrev ringGlobalSections (Z : AlgebraicSpaces B S hS) :
-    Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u} ⥤ CommRingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u} ⥤ CommRingCat.{u} :=
   (ringRestrictionEquiv Z).inverse ⋙
     (sheafSections (SpacesEtale.topology B S hS Z) CommRingCat.{u}).obj
       (Opposite.op (SpacesEtale.idObj B S hS Z))
@@ -127,7 +127,7 @@ abbrev ringGlobalSections (Z : AlgebraicSpaces B S hS) :
 algebraic space: on the spaces-étale site `Z` is a final object, and the comparison
 equivalence of Stacks 03G1 carries the constant sheaf to the constant sheaf. -/
 def constantSheafGlobalSectionsAdj (Z : AlgebraicSpaces B S hS) :
-    constantSheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u} ⊣ ringGlobalSections Z :=
+    constantSheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u} ⊣ ringGlobalSections Z :=
   ((constantSheafAdj (SpacesEtale.topology B S hS Z) CommRingCat.{u}
       (SpacesEtale.isTerminal_idObj B S hS Z)).comp
     (ringRestrictionEquiv Z).toAdjunction).ofNatIsoLeft (constantSheafRestrictionIso Z)
@@ -166,8 +166,8 @@ def globalSectionsPushforwardIso :
 uniqueness of left adjoints of global sections, `f⁻¹ ∘ (constant sheaf on Y)` being left
 adjoint to `Γ(Y, f_*(-)) = Γ(X, -)` (`globalSectionsPushforwardIso`). -/
 def constantSheafInverseImageIso :
-    constantSheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} ≅
-      constantSheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u} ⋙
+    constantSheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} ≅
+      constantSheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u} ⋙
         (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImageRing :=
   (constantSheafGlobalSectionsAdj X).leftAdjointUniq
     (((constantSheafGlobalSectionsAdj Y).comp
@@ -180,8 +180,8 @@ small étale topoi of Stacks 03G8 of the constant sheaf `M̲` on `Y_étale` is t
 `M̲` on `X_étale`. -/
 abbrev inverseImageConstantSheafIso (M : CommRingCat.{u}) :
     (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImageRing.obj
-        ((constantSheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}).obj M) ≅
-      (constantSheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}).obj M :=
+        ((constantSheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}).obj M) ≅
+      (constantSheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}).obj M :=
   ((constantSheafInverseImageIso f).app M).symm
 
 end InverseImage

@@ -61,7 +61,7 @@ noncomputable def extensionRetraction :
 
 /-- The retraction restricts to the identity on `B`. -/
 theorem extensionRetraction_algebraMap (x : B) :
-    (extensionRetraction E δ hf).1.toRingHom (E.algebraMap.toRingHom x) = x := by
+    (extensionRetraction E δ hf).val.toRingHom (E.algebraMap.toRingHom x) = x := by
   have hsymm := (E.homEquiv (extensionRing δ) (extensionStructureMap δ hf)).apply_symm_apply
     ⟨IdealPair.Hom.ofRingHom (RingHom.id B) (by rw [Ideal.map_id]),
       IdealPair.Hom.ext_toRingHom _ _ rfl⟩
@@ -80,15 +80,15 @@ theorem algebraMap_isDPMorphism (hJf : J = A.ideal.map f)
 /-- **The envelope of an ideal which already has compatible divided powers is the ring itself.**
 -/
 noncomputable def equivOfExtension (hJf : J = A.ideal.map f) : E.object ≃+* B :=
-  RingEquiv.ofRingHom (extensionRetraction E δ hf).1.toRingHom E.algebraMap.toRingHom
+  RingEquiv.ofRingHom (extensionRetraction E δ hf).val.toRingHom E.algebraMap.toRingHom
     (RingHom.ext fun x ↦ extensionRetraction_algebraMap E δ hf x)
     (congrArg DividedPowers.DPMorphism.toRingHom <| envelopeHom_ext E E.object
       ((DividedPowers.DPMorphism.mk' (algebraMap_isDPMorphism E δ hJf hf)).comp
-        (extensionRetraction E δ hf).1) (DividedPowers.DPMorphism.id E.object.dividedPowers)
+        (extensionRetraction E δ hf).val) (DividedPowers.DPMorphism.id E.object.dividedPowers)
       (by
         apply DividedPowers.DPMorphism.ext
         ext a
-        change E.algebraMap.toRingHom ((extensionRetraction E δ hf).1.toRingHom
+        change E.algebraMap.toRingHom ((extensionRetraction E δ hf).val.toRingHom
           (E.structureMap.toRingHom a)) = E.structureMap.toRingHom a
         rw [← E.algebraMap_comp, RingHom.comp_apply, extensionRetraction_algebraMap])
       (RingHom.ext fun x ↦
@@ -106,7 +106,7 @@ noncomputable def equivOfExtension (hJf : J = A.ideal.map f) : E.object ≃+* B 
 /-- The isomorphism `D_{B, γ}(J) ≃ B` is a divided power morphism. -/
 theorem equivOfExtension_isDPMorphism (hJf : J = A.ideal.map f) :
     DividedPowers.IsDPMorphism E.object.dividedPowers δ (equivOfExtension E δ hf hJf).toRingHom :=
-  (extensionRetraction E δ hf).1.isDPMorphism
+  (extensionRetraction E δ hf).val.isDPMorphism
 
 /-- The inverse isomorphism `B ≃ D_{B, γ}(J)` is a divided power morphism. -/
 theorem equivOfExtension_symm_isDPMorphism (hJf : J = A.ideal.map f) :

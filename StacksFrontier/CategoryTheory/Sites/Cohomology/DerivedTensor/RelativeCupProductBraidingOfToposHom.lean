@@ -28,18 +28,20 @@ commutes in `D(𝒪')`, where `ψ` is the commutativity constraint of [Stacks, T
 
 ## Implementation notes
 
-*Which morphisms of ringed topoi.* The registration in
+*Which morphisms of ringed topoi.* The theorem
+`Stacks.Cohomology.RelativeCupProductOnRingedTopoi.relativeCupProduct_braiding_unconditional` in
 `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/RelativeCupProductBraiding.lean`
 covers a morphism presented by a continuous functor of the underlying sites that is a morphism
 of sites (`AlgebraicGeometry.RingedToposSiteHom` with `hmos`). Not every morphism of topoi
 `Sh(C) ⟶ Sh(C')` is induced by a functor `C' ⥤ C`; the source only gets one after replacing the
 sites. So that statement is narrower than the source. The statement here is about the
 two-field `AlgebraicGeometry.RingedToposHom` of Tag 01D3, part (2). Its geometric datum is a
-morphism of the underlying topoi, and nothing is asked of the sites.
+morphism of the underlying topoi, and nothing is asked of the sites. This is the declaration
+that carries the tag.
 
 *No hypothesis, and no instance is a binder.* The theorem is stated with no class argument
 of its own. Every instance its statement mentions comes from instance search, at
-`RingedTopos.{u, u, u}`:
+`RingedSite.{u, u, u}`:
 
 * the sheaf conditions for the forgetful functors and the sheafification on both sites;
 * the additivity of `Stacks.SheafOfModules.Tensor.sheafTensor` (`sheafTensor_additive`,
@@ -100,7 +102,7 @@ attribute [local instance]
 
 section Instances
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -149,7 +151,7 @@ sheafification of abelian groups, `WEqualsLocallyBijective`, and binary biproduc
 modules. Instance search does not find the composite goal by itself: it tries a path through
 `∀ j, WEqualsLocallyBijective` and runs out of budget. So the composite is installed as a
 file-local instance here, the way neighbouring files pin `hasMapBifunctor_sheafTensor`. -/
-theorem hasMapBifunctor_sheafTensor_ringedTopos (W : RingedTopos.{u, u, u})
+theorem hasMapBifunctor_sheafTensor_ringedTopos (W : RingedSite.{u, u, u})
     (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf W.O)) ℤ) :
     HomologicalComplex.HasMapBifunctor A B
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} W.O) (ComplexShape.up ℤ) :=
@@ -176,10 +178,10 @@ categories.
 The statement has no hypothesis and no class argument of its own. -/
 @[stacks 0FPM "the whole tag, for an arbitrary morphism of ringed topoi in the two-field sense \
   of Tag 01D3, part (2) (a morphism of the underlying topoi with its structure map, no functor \
-  between the underlying sites and no morphism-of-sites hypothesis), at RingedTopos.{u, u, u}, \
+  between the underlying sites and no morphism-of-sites hypothesis), at RingedSite.{u, u, u}, \
   for all K, L in D(𝒪); ψ on both edges is the commutativity constraint of Tag 0FPT and the \
   statement carries no hypothesis or class argument"]
-theorem relativeCupProduct_braiding {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
+theorem relativeCupProduct_braiding {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y)
     (K L : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     relativeCupProduct f K L ≫ (derivedPushforward f).map (canonicalBraidingHom X.O K L) =
       canonicalBraidingHom Y.O ((derivedPushforward f).obj K) ((derivedPushforward f).obj L) ≫

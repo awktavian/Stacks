@@ -149,8 +149,8 @@ theorem ordTotalFracInt_mk' (a b : nonZeroDivisors R)
       algebraMap R K (a : R) := IsLocalization.mk'_spec K (a : R) b
   have key := (ordTotalFracInt_congr R (hu.mul hb) ha hspec).symm.trans
     (ordTotalFracInt_mul R _ _ hu hb)
-  rw [ordTotalFracInt_algebraMap R (a : R) a.2] at key
-  rw [ordTotalFracInt_algebraMap R (b : R) b.2] at key
+  rw [ordTotalFracInt_algebraMap R (a : R) a.property] at key
+  rw [ordTotalFracInt_algebraMap R (b : R) b.property] at key
   omega
 
 end Ring

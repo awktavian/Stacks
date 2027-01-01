@@ -53,9 +53,9 @@ maps. -/
 theorem isRelativelyAmple_fibre_iff_of_iso {X : CurveFamily B hZ}
     {Y : AlgebraicSpaces B integerBase hZ}
     {ω : Space.Modules.{u, u} B integerBase hZ Y.obj Y.property}
-    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Y.1)
+    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Y.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Y.1 Y.2).O)).property ω)
+        (Space.smallEtaleRingedSite B integerBase hZ Y.obj Y.property).O)).property ω)
     {s : (BigFppfOver.toScheme B integerBase hZ).obj X.base} {V : BigFppfOver B integerBase hZ}
     {v : V ⟶ residuePoint B hZ X s} [IsProper (fibreMap B hZ X s v)]
     (q : yoneda.obj V ⟶ Y.obj)
@@ -93,10 +93,10 @@ theorem isRelativelyAmple_fibre_iff_of_iso {X : CurveFamily B hZ}
     exact ⟨this, (Stacks.AmpleBridge.isAmple_iff_isAmple _ _).mp hst⟩
   · rintro ⟨hinv, hamp⟩
     have hL'inv : Stacks.SheafOfModules.IsInvertible
-        (Space.structurePresheaf B integerBase hZ (schemeSpace V).1)
+        (Space.structurePresheaf B integerBase hZ (schemeSpace V).obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace V).1
-            (schemeSpace V).2).O)).property L' :=
+          (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace V).obj
+            (schemeSpace V).property).O)).property L' :=
       Stacks.SheafOfModules.isInvertible_pullbackModules_obj
         (f := Space.smallEtaleRingedToposModulesHom B integerBase hZ
           (ObjectProperty.homMk q : schemeSpace V ⟶ Y)) (L := ω) (hL := hωinv)

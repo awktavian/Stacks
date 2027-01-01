@@ -6,6 +6,7 @@ public import Mathlib.CategoryTheory.Sites.LeftExact
 public import Mathlib.CategoryTheory.Sites.Limits
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.ExtensionEvaluation
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Extension of algebraic spaces along a change of base scheme (Stacks 03I4 (2), (3))
@@ -236,11 +237,11 @@ noncomputable def relocalizedYonedaRepresentableBy
       { toFun := fun k => ⟨⟨k.left ≫ U.hom, Over.homMk k.left rfl⟩, by
           change k.left ≫ U.hom ≫ g = W.hom
           simpa [Category.assoc] using k.w⟩
-        invFun := fun x => Over.homMk x.1.2.left (by
+        invFun := fun x => Over.homMk x.val.2.left (by
           calc
-            x.1.2.left ≫ U.hom ≫ g = x.1.1 ≫ g :=
-              congrArg (fun t => t ≫ g) x.1.2.w
-            _ = W.hom := x.2)
+            x.val.2.left ≫ U.hom ≫ g = x.val.1 ≫ g :=
+              congrArg (fun t => t ≫ g) x.val.2.w
+            _ = W.hom := x.property)
         left_inv := fun k => by ext; rfl
         right_inv := by
           rintro ⟨⟨ψ, k⟩, hψ⟩

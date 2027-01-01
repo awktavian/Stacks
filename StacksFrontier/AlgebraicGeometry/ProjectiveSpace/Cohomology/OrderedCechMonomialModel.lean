@@ -178,18 +178,18 @@ theorem coe_interChartAddEquiv (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p 
 cover. -/
 def ordInterChartAddEquiv (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ)
     (i : CechCochains.OrdIndex (I := ULift.{u} (Fin (n + 1))) p) :
-    twistInterSections R n d i.1 ≃+ twistChart R n d (Set.range (chartIndices i.1)) :=
-  interChartAddEquiv R n d i.1 (strictMono_chartIndices i.2).injective
+    twistInterSections R n d i.val ≃+ twistChart R n d (Set.range (chartIndices i.val)) :=
+  interChartAddEquiv R n d i.val (strictMono_chartIndices i.property).injective
 
 /-- The chart intersection at a strictly increasing Čech index is the standard open of its chart
 denominator. -/
 private theorem ord_inter_eq_basicOpen_chartDenom (R : Type u) [CommRing R] (n : ℕ) {p : ℕ}
     (i : CechCochains.OrdIndex (I := ULift.{u} (Fin (n + 1))) p) :
     CechCochains.inter (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
-        (basicOpenXAtUniverse R n) i.1
+        (basicOpenXAtUniverse R n) i.val
       = ProjectiveSpectrum.basicOpen (polyGrading R n)
-          (chartDenom R n (Finset.image (chartIndices i.1) Finset.univ)) :=
-  inter_eq_basicOpen_chartDenom R n p i.1 (strictMono_chartIndices i.2).injective
+          (chartDenom R n (Finset.image (chartIndices i.val) Finset.univ)) :=
+  inter_eq_basicOpen_chartDenom R n p i.val (strictMono_chartIndices i.property).injective
 
 /-- **Restriction of a section of `𝒪(d)` between two chart intersections is invisible in the
 ambient module.** Through the identification of the Čech terms with the monomial charts the
@@ -198,40 +198,40 @@ charts, which does not move Laurent coefficient families. -/
 theorem coe_ordInterChartAddEquiv_restr (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) {q r : ℕ}
     (k : CechCochains.OrdIndex (I := ULift.{u} (Fin (n + 1))) q)
     (l : CechCochains.OrdIndex (I := ULift.{u} (Fin (n + 1))) r)
-    (hkl : Finset.image (chartIndices k.1) Finset.univ
-      ⊆ Finset.image (chartIndices l.1) Finset.univ)
+    (hkl : Finset.image (chartIndices k.val) Finset.univ
+      ⊆ Finset.image (chartIndices l.val) Finset.univ)
     (h : CechCochains.inter (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
-          (basicOpenXAtUniverse R n) l.1
+          (basicOpenXAtUniverse R n) l.val
         ≤ CechCochains.inter (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
-          (basicOpenXAtUniverse R n) k.1)
-    (u : twistInterSections R n d k.1) :
+          (basicOpenXAtUniverse R n) k.val)
+    (u : twistInterSections R n d k.val) :
     ((ordInterChartAddEquiv R n d r l
           (CechCochains.restr (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
             (abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d)) h u) :
-        twistChart R n d (Set.range (chartIndices l.1))) : (Fin (n + 1) → ℤ) →₀ R)
+        twistChart R n d (Set.range (chartIndices l.val))) : (Fin (n + 1) → ℤ) →₀ R)
       = ((ordInterChartAddEquiv R n d q k u :
-          twistChart R n d (Set.range (chartIndices k.1))) : (Fin (n + 1) → ℤ) →₀ R) := by
+          twistChart R n d (Set.range (chartIndices k.val))) : (Fin (n + 1) → ℤ) →₀ R) := by
   have hres :
       res (abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d))
           (ord_inter_eq_basicOpen_chartDenom R n l).ge
           (CechCochains.restr (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
             (abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d)) h u)
         = res (abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d))
-            (basicOpen_chartDenom_le R n (Finset.image (chartIndices k.1) Finset.univ)
-              (Finset.image (chartIndices l.1) Finset.univ) hkl)
+            (basicOpen_chartDenom_le R n (Finset.image (chartIndices k.val) Finset.univ)
+              (Finset.image (chartIndices l.val) Finset.univ) hkl)
             (res (abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d))
               (ord_inter_eq_basicOpen_chartDenom R n k).ge u) :=
     (res_res _ _ h u).trans (res_res _ _ _ u).symm
-  refine (coe_interChartAddEquiv R n d r l.1 _ _).trans ?_
-  refine Eq.trans ?_ (coe_interChartAddEquiv R n d q k.1 _ u).symm
+  refine (coe_interChartAddEquiv R n d r l.val _ _).trans ?_
+  refine Eq.trans ?_ (coe_interChartAddEquiv R n d q k.val _ u).symm
   refine Eq.trans (congrArg Subtype.val
     ((congrArg (chartSectionsAddEquivTwistChart R n d
-        (Finset.image (chartIndices l.1) Finset.univ)
-        (image_univ_nonempty (chartIndices l.1))) hres).trans
+        (Finset.image (chartIndices l.val) Finset.univ)
+        (image_univ_nonempty (chartIndices l.val))) hres).trans
       (chartSectionsAddEquivTwistChart_map_homOfLE R n d
-        (Finset.image (chartIndices k.1) Finset.univ)
-        (Finset.image (chartIndices l.1) Finset.univ)
-        (image_univ_nonempty (chartIndices k.1)) hkl _))) ?_
+        (Finset.image (chartIndices k.val) Finset.univ)
+        (Finset.image (chartIndices l.val) Finset.univ)
+        (image_univ_nonempty (chartIndices k.val)) hkl _))) ?_
   exact Submodule.coe_inclusion _ _
 
 /-! ### The ordered Čech cochains, as the monomial cochains -/
@@ -240,13 +240,13 @@ theorem coe_ordInterChartAddEquiv_restr (R : Type u) [CommRing R] (n : ℕ) (d :
 cover. -/
 def ordIndexUp (n p : ℕ) (i : OrdTuple n p) :
     CechCochains.OrdIndex (I := ULift.{u} (Fin (n + 1))) p :=
-  ⟨fun j => ULift.up (i.1 j), fun _ _ h => i.2 h⟩
+  ⟨fun j => ULift.up (i.val j), fun _ _ h => i.property h⟩
 
 /-- A Čech index of the standard cover, read as a strictly increasing tuple of coordinate
 indices. -/
 def ordIndexDown (n p : ℕ) (i : CechCochains.OrdIndex (I := ULift.{u} (Fin (n + 1))) p) :
     OrdTuple n p :=
-  ⟨chartIndices i.1, strictMono_chartIndices i.2⟩
+  ⟨chartIndices i.val, strictMono_chartIndices i.property⟩
 
 /-- **The degree-`p` ordered Čech cochains of `𝒪(d)` for the standard cover are the dependent
 product of the monomial charts over the strictly increasing tuples `Fin (p + 1) → Fin (n + 1)`.**
@@ -256,7 +256,7 @@ def twistOrdFamilyAddEquiv (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : �
     CechCochains.OrdCochain (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
         (basicOpenXAtUniverse R n)
         (abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d)) p
-      ≃+ ((i : OrdTuple n p) → twistChart R n d (Set.range i.1)) where
+      ≃+ ((i : OrdTuple n p) → twistChart R n d (Set.range i.val)) where
   toFun s i := ordInterChartAddEquiv R n d p (ordIndexUp n p i) (s (ordIndexUp n p i))
   invFun f i := (ordInterChartAddEquiv R n d p i).symm (f (ordIndexDown n p i))
   left_inv s := funext fun i => (ordInterChartAddEquiv R n d p i).symm_apply_apply (s i)
@@ -295,9 +295,9 @@ theorem coe_twistOrdCochainEquiv_apply (R : Type u) [CommRing R] (n : ℕ) (d : 
       (abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d)) p)
     (i : OrdTuple n p) :
     ((twistOrdCochainEquiv R n d p s : laurentCechCochains R n d p) : LaurentCochain R n)
-        (Finset.image i.1 Finset.univ)
+        (Finset.image i.val Finset.univ)
       = ((ordInterChartAddEquiv R n d p (ordIndexUp n p i) (s (ordIndexUp n p i)) :
-          twistChart R n d (Set.range i.1)) : (Fin (n + 1) → ℤ) →₀ R) :=
+          twistChart R n d (Set.range i.val)) : (Fin (n + 1) → ℤ) →₀ R) :=
   (coe_ordChartEquiv_apply (twistOrdCochainEquiv R n d p s) i).symm.trans
     (congrArg Subtype.val
       (congrFun (ordChartEquiv_twistOrdCochainEquiv R n d p s) i))
@@ -338,9 +338,9 @@ theorem twistOrdCochainEquiv_ordD (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) 
           CechCochains.restr (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
             (abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d))
             (CechCochains.inter_le_omit (basicOpenXAtUniverse R n)
-              (ordIndexUp n (p + 1) i).1 j)
-            (s (ordIndexUp n p ⟨i.1 ∘ j.succAbove,
-              i.2.comp (Fin.strictMono_succAbove j)⟩)) :=
+              (ordIndexUp n (p + 1) i).val j)
+            (s (ordIndexUp n p ⟨i.val ∘ j.succAbove,
+              i.property.comp (Fin.strictMono_succAbove j)⟩)) :=
     rfl
   refine Eq.trans (congrArg Subtype.val
     ((congrArg (ordInterChartAddEquiv R n d (p + 1) (ordIndexUp n (p + 1) i)) hd).trans
@@ -348,17 +348,17 @@ theorem twistOrdCochainEquiv_ordD (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) 
           Finset.univ).trans
         (Finset.sum_congr rfl fun j _ =>
           map_zsmul (ordInterChartAddEquiv R n d (p + 1) (ordIndexUp n (p + 1) i)) _ _)))) ?_
-  refine Eq.trans (coe_sum_zsmul R n d (Set.range i.1) _ _) ?_
+  refine Eq.trans (coe_sum_zsmul R n d (Set.range i.val) _ _) ?_
   refine Eq.trans (Finset.sum_congr rfl fun j _ => ?_)
     (coe_ordChartEquiv_laurentCechDiffRestrict (twistOrdCochainEquiv R n d p s) i).symm
   refine congrArg (fun z : (Fin (n + 1) → ℤ) →₀ R => ((-1 : ℤ) ^ (j : ℕ)) • z) ?_
   refine Eq.trans (coe_ordInterChartAddEquiv_restr R n d
-    (ordIndexUp n p ⟨i.1 ∘ j.succAbove, i.2.comp (Fin.strictMono_succAbove j)⟩)
-    (ordIndexUp n (p + 1) i) (image_univ_succAbove_subset i.1 j)
-    (CechCochains.inter_le_omit (basicOpenXAtUniverse R n) (ordIndexUp n (p + 1) i).1 j) _) ?_
+    (ordIndexUp n p ⟨i.val ∘ j.succAbove, i.property.comp (Fin.strictMono_succAbove j)⟩)
+    (ordIndexUp n (p + 1) i) (image_univ_succAbove_subset i.val j)
+    (CechCochains.inter_le_omit (basicOpenXAtUniverse R n) (ordIndexUp n (p + 1) i).val j) _) ?_
   exact congrArg Subtype.val
     (congrFun (ordChartEquiv_twistOrdCochainEquiv R n d p s).symm
-      ⟨i.1 ∘ j.succAbove, i.2.comp (Fin.strictMono_succAbove j)⟩)
+      ⟨i.val ∘ j.succAbove, i.property.comp (Fin.strictMono_succAbove j)⟩)
 
 end Stacks.ProjectiveSpace.Cohomology
 

@@ -115,13 +115,13 @@ def equivObj (T : BigFppfOver B S hS) (hT : CompactSpace ((BigFppfOver.toScheme 
   toFun s := s.val T hT (𝟙 T)
   invFun x :=
     { val := fun _ _ w => Φ.map w.op x
-      compat := fun _ _ _ _ h w => by rw [op_comp, FunctorToTypes.map_comp_apply] }
+      compat := fun _ _ _ _ h w => by rw [op_comp, Functor.map_comp_apply] }
   left_inv s := by
     ext W hW w
     exact s.compat T W hT hW w (𝟙 T)
   right_inv x := by
     change Φ.map (𝟙 T).op x = x
-    rw [op_id, FunctorToTypes.map_id_apply]
+    rw [op_id, Functor.map_id_apply]
 
 end SiteQcExtension
 
@@ -130,22 +130,22 @@ end SiteQcExtension
 /-- The open subscheme of a quasi-compact open is quasi-compact. -/
 theorem compactSpace_opensObject (Y : BigFppfOver B S hS)
     (V : ((BigFppfOver.toScheme B S hS).obj Y).CompactOpens) :
-    CompactSpace ((BigFppfOver.toScheme B S hS).obj (opensObject B S hS Y V.1)) :=
-  isCompact_iff_compactSpace.mp V.2
+    CompactSpace ((BigFppfOver.toScheme B S hS).obj (opensObject B S hS Y V.val)) :=
+  isCompact_iff_compactSpace.mp V.property
 
 /-- **The quasi-compact opens of a test object generate a covering sieve** of the big fppf site:
 they are open immersions and every point lies in an affine, hence quasi-compact, open. -/
 theorem sieve_compactOpens_mem (Y : BigFppfOver B S hS) :
     Sieve.ofArrows (fun V : ((BigFppfOver.toScheme B S hS).obj Y).CompactOpens =>
-        opensObject B S hS Y V.1) (fun V => opensObjectι B S hS Y V.1) ∈
+        opensObject B S hS Y V.val) (fun V => opensObjectι B S hS Y V.val) ∈
       BigFppfOver.topology B S hS Y := by
   refine BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS _
-    (fun V => inferInstanceAs (AlgebraicGeometry.IsOpenImmersion V.1.ι)) fun x => ?_
+    (fun V => inferInstanceAs (AlgebraicGeometry.IsOpenImmersion V.val.ι)) fun x => ?_
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     ((BigFppfOver.toScheme B S hS).obj Y).isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ x) isOpen_univ
   refine ⟨⟨(U : ((BigFppfOver.toScheme B S hS).obj Y).Opens), hU.isCompact⟩, ?_⟩
-  show x ∈ Set.range (Scheme.Opens.ι (U : ((BigFppfOver.toScheme B S hS).obj Y).Opens)).base
+  change x ∈ Set.range (Scheme.Opens.ι (U : ((BigFppfOver.toScheme B S hS).obj Y).Opens)).base
   rw [Scheme.Opens.range_ι]
   exact hxU
 
@@ -157,7 +157,7 @@ include hX in
 quasi-compact opens.** -/
 theorem eq_of_compactOpens {Y : BigFppfOver B S hS} {a b : yoneda.obj Y ⟶ X}
     (h : ∀ V : ((BigFppfOver.toScheme B S hS).obj Y).CompactOpens,
-      yoneda.map (opensObjectι B S hS Y V.1) ≫ a = yoneda.map (opensObjectι B S hS Y V.1) ≫ b) :
+      yoneda.map (opensObjectι B S hS Y V.val) ≫ a = yoneda.map (opensObjectι B S hS Y V.val) ≫ b) :
     a = b := by
   apply yonedaEquiv.injective
   refine (((isSheaf_iff_isSheaf_of_type _ X).mp hX) _
@@ -182,9 +182,9 @@ theorem map_comp_eq_of_comp_eq {T : BigFppfOver B S hS}
   refine eq_of_compactOpens hX fun U => ?_
   have hU := compactSpace_opensObject Z U
   simpa only [Functor.map_comp, Category.assoc] using
-    (hp _ _ _ hU (opensObjectι B S hS Z U.1 ≫ g) w).symm.trans <|
+    (hp _ _ _ hU (opensObjectι B S hS Z U.val ≫ g) w).symm.trans <|
       (congrArg (p _ hU) (by rw [Category.assoc, Category.assoc, hg])).trans
-        (hp _ _ _ hU (opensObjectι B S hS Z U.1 ≫ g') w')
+        (hp _ _ _ hU (opensObjectι B S hS Z U.val ≫ g') w')
 
 /-- A point over `T` which restricts to a compatible family on the quasi-compact opens of `T`
 restricts to it on every quasi-compact test object over `T`. -/
@@ -196,8 +196,8 @@ theorem map_comp_eq_of_forall_compactOpens {T : BigFppfOver B S hS}
       p W' hW' (h ≫ w) = yoneda.map h ≫ p W hW w)
     (t : yoneda.obj T ⟶ X)
     (ht : ∀ V : ((BigFppfOver.toScheme B S hS).obj T).CompactOpens,
-      yoneda.map (opensObjectι B S hS T V.1) ≫ t =
-        p _ (compactSpace_opensObject T V) (opensObjectι B S hS T V.1))
+      yoneda.map (opensObjectι B S hS T V.val) ≫ t =
+        p _ (compactSpace_opensObject T V) (opensObjectι B S hS T V.val))
     (W : BigFppfOver B S hS) (hW : CompactSpace ((BigFppfOver.toScheme B S hS).obj W))
     (w : W ⟶ T) : yoneda.map w ≫ t = p W hW w := by
   let c := Scheme.compactOpenFactorization hW ((BigFppfOver.toScheme B S hS).map w)
@@ -229,7 +229,7 @@ theorem existsUnique_glue_compactSpace {T : BigFppfOver B S hS}
   have hs := ((isSheaf_iff_isSheaf_of_type _ X).mp hX) _ (sieve_compactOpens_mem T)
   rw [Sieve.ofArrows, ← Presieve.isSheafFor_iff_generate, Presieve.isSheafFor_arrows_iff] at hs
   obtain ⟨t, ht, -⟩ := hs (fun V => yonedaEquiv (p _ (compactSpace_opensObject T V)
-      (opensObjectι B S hS T V.1))) fun V V' Z gi gj hg => by
+      (opensObjectι B S hS T V.val))) fun V V' Z gi gj hg => by
     rw [yonedaEquiv_naturality, yonedaEquiv_naturality]
     congr 1
     exact map_comp_eq_of_comp_eq hX p hp _ _ hg

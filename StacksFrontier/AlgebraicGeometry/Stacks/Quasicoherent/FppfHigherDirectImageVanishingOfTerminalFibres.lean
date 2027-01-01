@@ -41,10 +41,6 @@ affine schemes the fibres are again representable by affine schemes, hence have 
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 namespace AlgebraicGeometry.Stack
 
 universe u w

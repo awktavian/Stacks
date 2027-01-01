@@ -3,6 +3,7 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.BoundedPointFibres
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Conditions
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Reasonable algebraic spaces have finite chart and relation fibres

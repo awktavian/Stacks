@@ -78,7 +78,7 @@ theorem pseudoCoherent_iff_locallyOfFiniteType {X S : Scheme.{u}} [IsLocallyNoet
   refine ⟨fun _ ↦ inferInstance, fun hf ↦ ?_⟩
   rw [HasRingHomProperty.iff_appLE (P := @PseudoCoherent)]
   intro V U e
-  have : IsNoetherianRing Γ(S, V.1) := IsLocallyNoetherian.component_noetherian V
+  have : IsNoetherianRing Γ(S, V.val) := IsLocallyNoetherian.component_noetherian V
   exact RingHom.PseudoCoherent.of_finiteType
     (HasRingHomProperty.appLE @LocallyOfFiniteType f hf V U e)
 

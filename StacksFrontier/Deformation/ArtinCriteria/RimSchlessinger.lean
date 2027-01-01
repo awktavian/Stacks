@@ -58,8 +58,8 @@ private noncomputable def mapPullbackFiberIso
     (f : V ⟶ U) :
     (Functor.fiberMap p q F hF.comp_eq V).obj (p.pullbackFiber a f) ≅
       q.pullbackFiber ((Functor.fiberMap p q F hF.comp_eq U).obj a) f := by
-  let φ := Functor.IsPreFibered.pullbackMap ((Functor.fiberMap p q F hF.comp_eq U).obj a).2 f
-  let ψ := F.map (Functor.IsPreFibered.pullbackMap a.2 f)
+  let φ := Functor.IsPreFibered.pullbackMap ((Functor.fiberMap p q F hF.comp_eq U).obj a).property f
+  let ψ := F.map (Functor.IsPreFibered.pullbackMap a.property f)
   have hψ : q.IsStronglyCartesian f ψ := hF.map_isStronglyCartesian f _ inferInstance
   have hψ' : q.IsCartesian f ψ := by
     let := hψ
@@ -75,8 +75,8 @@ private noncomputable def mapPullbackFiberIso
     (hF : Functor.IsFibredOneMorphism p q F) {U : 𝒞} (a : p.Fiber U) {V : 𝒞}
     (f : V ⟶ U) :
     Functor.Fiber.fiberInclusion.map (mapPullbackFiberIso hF a f).hom ≫
-      Functor.IsPreFibered.pullbackMap ((Functor.fiberMap p q F hF.comp_eq U).obj a).2 f =
-        F.map (Functor.IsPreFibered.pullbackMap a.2 f) :=
+      Functor.IsPreFibered.pullbackMap ((Functor.fiberMap p q F hF.comp_eq U).obj a).property f =
+        F.map (Functor.IsPreFibered.pullbackMap a.property f) :=
   Functor.fiberIsoOfCartesian_inv_fac _ _ _ _ _
 
 @[reassoc] private lemma mapPullbackFiberIso_inv_fac
@@ -88,9 +88,9 @@ private noncomputable def mapPullbackFiberIso
     (hF : Functor.IsFibredOneMorphism p q F) {U : 𝒞} (a : p.Fiber U) {V : 𝒞}
     (f : V ⟶ U) :
     Functor.Fiber.fiberInclusion.map (mapPullbackFiberIso hF a f).inv ≫
-        F.map (Functor.IsPreFibered.pullbackMap a.2 f) =
+        F.map (Functor.IsPreFibered.pullbackMap a.property f) =
       Functor.IsPreFibered.pullbackMap
-        ((Functor.fiberMap p q F hF.comp_eq U).obj a).2 f :=
+        ((Functor.fiberMap p q F hF.comp_eq U).obj a).property f :=
   Functor.fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
 /-- `mapPullbackFiberIso_hom_fac` with the cartesian lifts written through the canonical choice
@@ -176,29 +176,29 @@ private lemma mapPullbackFiberIso_naturality
           ((Functor.fiberMap p q F hF.comp_eq U).map φ) f := by
   have hpb : q.IsCartesian f
       (Functor.IsPreFibered.pullbackMap (p := q)
-        ((Functor.fiberMap p q F hF.comp_eq U).obj b).2 f) :=
+        ((Functor.fiberMap p q F hF.comp_eq U).obj b).property f) :=
     Functor.IsPreFibered.pullbackMap.IsCartesian (p := q)
-      ((Functor.fiberMap p q F hF.comp_eq U).obj b).2 f
+      ((Functor.fiberMap p q F hF.comp_eq U).obj b).property f
   refine Functor.fiber_hom_ext_of_cartesian (p := q) f
-    (a := F.obj b.1)
+    (a := F.obj b.val)
     (z := (Functor.fiberMap p q F hF.comp_eq V).obj (Functor.pullbackFiber p a f))
     (z' := ⟨Functor.IsPreFibered.pullbackObj
-        ((Functor.fiberMap p q F hF.comp_eq U).obj b).2 f,
+        ((Functor.fiberMap p q F hF.comp_eq U).obj b).property f,
       Functor.IsPreFibered.pullbackObj_proj
-        ((Functor.fiberMap p q F hF.comp_eq U).obj b).2 f⟩)
+        ((Functor.fiberMap p q F hF.comp_eq U).obj b).property f⟩)
     (Functor.IsPreFibered.pullbackMap (p := q)
-      ((Functor.fiberMap p q F hF.comp_eq U).obj b).2 f) hpb _ _ ?_
+      ((Functor.fiberMap p q F hF.comp_eq U).obj b).property f) hpb _ _ ?_
   change
     (Functor.Fiber.fiberInclusion.map
         ((Functor.fiberMap p q F hF.comp_eq V).map (Functor.pullbackFiberHom φ f)) ≫
       Functor.Fiber.fiberInclusion.map (mapPullbackFiberIso hF b f).hom) ≫
       Functor.IsPreFibered.pullbackMap
-        ((Functor.fiberMap p q F hF.comp_eq U).obj b).2 f =
+        ((Functor.fiberMap p q F hF.comp_eq U).obj b).property f =
     (Functor.Fiber.fiberInclusion.map (mapPullbackFiberIso hF a f).hom ≫
       Functor.Fiber.fiberInclusion.map (Functor.pullbackFiberHom
         ((Functor.fiberMap p q F hF.comp_eq U).map φ) f)) ≫
       Functor.IsPreFibered.pullbackMap
-        ((Functor.fiberMap p q F hF.comp_eq U).obj b).2 f
+        ((Functor.fiberMap p q F hF.comp_eq U).obj b).property f
   simp only [Category.assoc, 
     mapPullbackFiberIso_hom_fac, Functor.pullbackFiberHom_fac]
   rw [fiberInclusion_map_fiberMap_map hF, ← Functor.map_comp,
@@ -307,7 +307,7 @@ private lemma fiberInclusion_map_productFiberGluingIso_hom
     (hF : F ⋙ p𝒟 = p𝒜) (hG : G ⋙ p𝒟 = pℬ)
     {U : 𝒞} (P : (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G).Fiber U) :
     Functor.Fiber.fiberInclusion.map
-        (productFiberGluingIso p𝒜 pℬ p𝒟 F G hF hG P).hom = P.1.iso.hom := by
+        (productFiberGluingIso p𝒜 pℬ p𝒟 F G hF hG P).hom = P.val.iso.hom := by
   obtain ⟨P, hP⟩ := P
   change P.base = U at hP
   subst U
@@ -372,46 +372,46 @@ private lemma productPullbackGluingIso_eq
     (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G) P f
   have hcart : p𝒟.IsCartesian f
       (G.map (Functor.IsPreFibered.pullbackMap (productFiberSnd p𝒜 pℬ p𝒟 F G
-        hF.comp_eq hG.comp_eq P).2 f)) := by
+        hF.comp_eq hG.comp_eq P).property f)) := by
     have hsc := hG.map_isStronglyCartesian f
       (Functor.IsPreFibered.pullbackMap
-        (productFiberSnd p𝒜 pℬ p𝒟 F G hF.comp_eq hG.comp_eq P).2 f) inferInstance
+        (productFiberSnd p𝒜 pℬ p𝒟 F G hF.comp_eq hG.comp_eq P).property f) inferInstance
     let := hsc
     infer_instance
   have hleft : Functor.Fiber.fiberInclusion.map
         (productPullbackGluingIso hF hG hfst hsnd P f).hom ≫
         G.map (Functor.IsPreFibered.pullbackMap (productFiberSnd p𝒜 pℬ p𝒟 F G
-          hF.comp_eq hG.comp_eq P).2 f) =
+          hF.comp_eq hG.comp_eq P).property f) =
       F.map (Functor.IsPreFibered.pullbackMap (productFiberFst p𝒜 pℬ p𝒟 F G
-        hF.comp_eq hG.comp_eq P).2 f) ≫ P.1.iso.hom := by
+        hF.comp_eq hG.comp_eq P).property f) ≫ P.val.iso.hom := by
     have hfst' :
         Functor.Fiber.fiberInclusion.map
             (productPullbackFstIso hF.comp_eq hG.comp_eq P f hfst).inv ≫
-          (Functor.IsPreFibered.pullbackMap P.2 f).a =
+          (Functor.IsPreFibered.pullbackMap P.property f).a =
           Functor.IsPreFibered.pullbackMap (productFiberFst p𝒜 pℬ p𝒟 F G
-            hF.comp_eq hG.comp_eq P).2 f := by
+            hF.comp_eq hG.comp_eq P).property f := by
       simpa [productPullbackFstIso, productFiberFst, Functor.fiberMap_obj_coe] using
         mapPullbackFiberIso_inv_fac hfst P f
     have hsnd' :
         Functor.Fiber.fiberInclusion.map
             (productPullbackSndIso hF.comp_eq hG.comp_eq P f hsnd).hom ≫
           Functor.IsPreFibered.pullbackMap (productFiberSnd p𝒜 pℬ p𝒟 F G
-            hF.comp_eq hG.comp_eq P).2 f =
-          (Functor.IsPreFibered.pullbackMap P.2 f).b := by
+            hF.comp_eq hG.comp_eq P).property f =
+          (Functor.IsPreFibered.pullbackMap P.property f).b := by
       simpa [productPullbackSndIso, productFiberSnd, Functor.fiberMap_obj_coe] using
         mapPullbackFiberIso_hom_fac hsnd P f
     have hfst'' :
         Functor.Fiber.fiberInclusion.map
             (productPullbackFstIso hF.comp_eq hG.comp_eq P f hfst).symm.hom ≫
-          (Functor.IsPreFibered.pullbackMap P.2 f).a =
+          (Functor.IsPreFibered.pullbackMap P.property f).a =
           Functor.IsPreFibered.pullbackMap (productFiberFst p𝒜 pℬ p𝒟 F G
-            hF.comp_eq hG.comp_eq P).2 f := by
+            hF.comp_eq hG.comp_eq P).property f := by
       simpa only [Iso.symm_hom] using hfst'
     have hw : (Functor.pullbackFiber
-          (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G) P f).1.iso.hom ≫
-          G.map (Functor.IsPreFibered.pullbackMap P.2 f).b =
-        F.map (Functor.IsPreFibered.pullbackMap P.2 f).a ≫ P.1.iso.hom :=
-      ((Functor.IsPreFibered.pullbackMap P.2 f).w).symm
+          (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G) P f).val.iso.hom ≫
+          G.map (Functor.IsPreFibered.pullbackMap P.property f).b =
+        F.map (Functor.IsPreFibered.pullbackMap P.property f).a ≫ P.val.iso.hom :=
+      ((Functor.IsPreFibered.pullbackMap P.property f).w).symm
     simp only [productPullbackGluingIso, Iso.trans_hom, 
       Functor.map_comp, Category.assoc]
     rw [fiberInclusion_map_fiberMap_mapIso hF,
@@ -426,9 +426,9 @@ private lemma productPullbackGluingIso_eq
           (mapPullbackFiberIso hG (productFiberSnd p𝒜 pℬ p𝒟 F G
             hF.comp_eq hG.comp_eq P) f).symm).hom ≫
         G.map (Functor.IsPreFibered.pullbackMap (productFiberSnd p𝒜 pℬ p𝒟 F G
-          hF.comp_eq hG.comp_eq P).2 f) =
+          hF.comp_eq hG.comp_eq P).property f) =
       F.map (Functor.IsPreFibered.pullbackMap (productFiberFst p𝒜 pℬ p𝒟 F G
-        hF.comp_eq hG.comp_eq P).2 f) ≫ P.1.iso.hom := by
+        hF.comp_eq hG.comp_eq P).property f) ≫ P.val.iso.hom := by
     simp only [Iso.trans_hom, Iso.symm_hom, Functor.map_comp, Category.assoc,
       Functor.pullbackFiberIso_hom]
     rw [mapPullbackFiberIso_inv_fac hG,
@@ -437,7 +437,7 @@ private lemma productPullbackGluingIso_eq
       fiberInclusion_map_productFiberGluingIso_hom]
   exact Iso.ext (Functor.fiber_hom_ext_of_cartesian f
     (G.map (Functor.IsPreFibered.pullbackMap (productFiberSnd p𝒜 pℬ p𝒟 F G
-      hF.comp_eq hG.comp_eq P).2 f)) hcart _ _ (hleft.trans hright.symm))
+      hF.comp_eq hG.comp_eq P).property f)) hcart _ _ (hleft.trans hright.symm))
 
 private noncomputable def pullbackFiberInduced
     {𝒞 : Type u} [Category.{v₁} 𝒞]
@@ -474,21 +474,23 @@ private noncomputable def fiberToPullback
       CategoricalPullback (Functor.fiberMap p𝒜 p𝒟 F hF U)
         (Functor.fiberMap pℬ p𝒟 G hG U) where
   obj P :=
-    { fst := ⟨P.1.x, P.1.hx.trans P.2⟩
-      snd := ⟨P.1.y, P.1.hy.trans P.2⟩
+    { fst := ⟨P.val.x, P.val.hx.trans P.property⟩
+      snd := ⟨P.val.y, P.val.hy.trans P.property⟩
       iso := productFiberGluingIso p𝒜 pℬ p𝒟 F G hF hG P }
   map {P Q} φ :=
-    { fst := ⟨φ.1.a, by
-        let : (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G).IsHomLift (𝟙 U) φ.1 := φ.2
+    { fst := ⟨φ.val.a, by
+        let : (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G).IsHomLift (𝟙
+            U) φ.val := φ.property
         exact Functor.isHomLift_map_of_comp_eq
-          TwoFibreProductOver.fst_comp_eq (𝟙 U) φ.1⟩
-      snd := ⟨φ.1.b, by
-        let : (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G).IsHomLift (𝟙 U) φ.1 := φ.2
+          TwoFibreProductOver.fst_comp_eq (𝟙 U) φ.val⟩
+      snd := ⟨φ.val.b, by
+        let : (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G).IsHomLift (𝟙
+            U) φ.val := φ.property
         exact Functor.isHomLift_map_of_comp_eq
-          TwoFibreProductOver.snd_comp_eq (𝟙 U) φ.1⟩
+          TwoFibreProductOver.snd_comp_eq (𝟙 U) φ.val⟩
       w := by
         let : (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G).IsHomLift
-            (𝟙 U) φ.1 := φ.2
+            (𝟙 U) φ.val := φ.property
         let aA := (Functor.fiberMap
           (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G) p𝒜
           (TwoFibreProductOver.fst p𝒜 pℬ p𝒟 F G)
@@ -497,8 +499,8 @@ private noncomputable def fiberToPullback
           (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G) pℬ
           (TwoFibreProductOver.snd p𝒜 pℬ p𝒟 F G)
           TwoFibreProductOver.snd_comp_eq U).map φ
-        have haA : Functor.Fiber.fiberInclusion.map aA = φ.1.a := by rfl
-        have hbB : Functor.Fiber.fiberInclusion.map bB = φ.1.b := by rfl
+        have haA : Functor.Fiber.fiberInclusion.map aA = φ.val.a := by rfl
+        have hbB : Functor.Fiber.fiberInclusion.map bB = φ.val.b := by rfl
         apply Functor.Fiber.hom_ext
         change Functor.Fiber.fiberInclusion.map
             ((Functor.fiberMap p𝒜 p𝒟 F hF U).map aA ≫
@@ -512,7 +514,7 @@ private noncomputable def fiberToPullback
           fiberInclusion_map_productFiberGluingIso_hom p𝒜 pℬ p𝒟 F G hF hG P,
           fiberInclusion_map_fiberMap_map_eq hG]
         rw [haA, hbB]
-        exact φ.1.w }
+        exact φ.val.w }
   map_id P := by
     apply CategoricalPullback.Hom.ext <;> apply Subtype.ext <;> rfl
   map_comp φ ψ := by
@@ -566,11 +568,10 @@ private noncomputable def pullbackFiberToPullbackIso
       have hh := congrArg (fun m => m ≫
         (Functor.fiberMap pℬ p𝒟 G hG.comp_eq V).map eB.symm.hom) hglue
       convert hh using 1
-      all_goals
-        simp [T, Q, eA, eB, fiberToPullback, productFiberFst, productFiberSnd,
-          pullbackFiberInduced,
-          Category.assoc]
-        rfl
+      simp [T, Q, eA, eB, fiberToPullback, productFiberFst, productFiberSnd,
+        pullbackFiberInduced,
+        Category.assoc]
+      rfl
     exact CategoricalPullback.mkIso eA.symm eB.symm hw
   · intro P Q φ
     apply CategoricalPullback.Hom.ext
@@ -704,7 +705,7 @@ private lemma squareComparison_iso_fac
     generalize g ≫ j = l at h ⊢
     subst l
     simp
-  show Functor.Fiber.fiberInclusion.map
+  change Functor.Fiber.fiberInclusion.map
     ((c.objCompIso f i a).inv ≫
       (eqToIso (congrArg c.pullbackFunctor h)).hom.app a ≫
       (c.objCompIso g j a).hom) ≫ _ = _
@@ -890,17 +891,17 @@ private theorem fiberToPullback_isEquivalence
     · simpa [fiberToPullback, productFiberSnd, Functor.Fiber.fiberInclusion] using
           congrArg (fun m => Functor.Fiber.fiberInclusion.map m.snd) h
   · refine ⟨fun {P Q} m => ?_⟩
-    have hP : P.1.base = U := P.2
-    have hQ : Q.1.base = U := Q.2
-    let a : P.1.x ⟶ Q.1.x := m.fst.1
-    let b : P.1.y ⟶ Q.1.y := m.snd.1
+    have hP : P.val.base = U := P.property
+    have hQ : Q.val.base = U := Q.property
+    let a : P.val.x ⟶ Q.val.x := m.fst.val
+    let b : P.val.y ⟶ Q.val.y := m.snd.val
     have ha : p𝒜.IsHomLift (eqToHom hP ≫ eqToHom hQ.symm) a :=
-      have : p𝒜.IsHomLift (𝟙 U) a := m.fst.2
+      have : p𝒜.IsHomLift (𝟙 U) a := m.fst.property
       isHomLift_eqToHom_comp_eqToHom_symm p𝒜 hP hQ a
     have hb : pℬ.IsHomLift (eqToHom hP ≫ eqToHom hQ.symm) b :=
-      have : pℬ.IsHomLift (𝟙 U) b := m.snd.2
+      have : pℬ.IsHomLift (𝟙 U) b := m.snd.property
       isHomLift_eqToHom_comp_eqToHom_symm pℬ hP hQ b
-    let ψ : P.1 ⟶ Q.1 :=
+    let ψ : P.val ⟶ Q.val :=
       { hbase := eqToHom hP ≫ eqToHom hQ.symm
         a := a
         b := b
@@ -918,11 +919,11 @@ private theorem fiberToPullback_isEquivalence
             Functor.Fiber.fiberInclusion, a, b] using hm }
     have hψ : (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G).IsHomLift (𝟙 U) ψ := by
       refine IsHomLift.of_fac' (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G)
-        (𝟙 U) ψ P.2 Q.2 ?_
-      show eqToHom hP ≫ eqToHom hQ.symm =
-        eqToHom P.2 ≫ 𝟙 U ≫ eqToHom Q.2.symm
-      have hp : hP = P.2 := Subsingleton.elim _ _
-      have hq : hQ = Q.2 := Subsingleton.elim _ _
+        (𝟙 U) ψ P.property Q.property ?_
+      change eqToHom hP ≫ eqToHom hQ.symm =
+        eqToHom P.property ≫ 𝟙 U ≫ eqToHom Q.property.symm
+      have hp : hP = P.property := Subsingleton.elim _ _
+      have hq : hQ = Q.property := Subsingleton.elim _ _
       rw [hp, hq]
       rw [Category.id_comp]
     refine ⟨⟨ψ, hψ⟩, ?_⟩
@@ -930,16 +931,16 @@ private theorem fiberToPullback_isEquivalence
   · refine ⟨fun T => ?_⟩
     let R : TwoFibreProductOver p𝒜 pℬ p𝒟 F G :=
       { base := U
-        x := T.fst.1
-        y := T.snd.1
-        hx := T.fst.2
-        hy := T.snd.2
+        x := T.fst.val
+        y := T.snd.val
+        hx := T.fst.property
+        hy := T.snd.property
         iso :=
-          { hom := T.iso.hom.1
-            inv := T.iso.inv.1
+          { hom := T.iso.hom.val
+            inv := T.iso.inv.val
             hom_inv_id := congrArg Subtype.val T.iso.hom_inv_id
             inv_hom_id := congrArg Subtype.val T.iso.inv_hom_id }
-        vertical := T.iso.hom.2 }
+        vertical := T.iso.hom.property }
     let R' : (TwoFibreProductOver.structureFunctor p𝒜 pℬ p𝒟 F G).Fiber U := ⟨R, rfl⟩
     refine ⟨R', ?_⟩
     apply Nonempty.intro
@@ -1068,15 +1069,15 @@ private theorem pullbackInterchange_isEquivalence :
       inverse := pullbackInterchangeInverse α₀ β₀ α₁ β₁
       unitIso := NatIso.ofComponents (fun T => eqToIso (by rfl)) (by
         intro T U m
-        show m ≫ 𝟙 _ = 𝟙 _ ≫ m
+        change m ≫ 𝟙 _ = 𝟙 _ ≫ m
         simp only [Category.id_comp, Category.comp_id])
       counitIso := NatIso.ofComponents (fun T => eqToIso (by rfl)) (by
         intro T U m
-        show m ≫ 𝟙 _ = 𝟙 _ ≫ m
+        change m ≫ 𝟙 _ = 𝟙 _ ≫ m
         simp only [Category.id_comp, Category.comp_id])
       functor_unitIso_comp := by
         intro T
-        show (pullbackInterchange α₀ β₀ α₁ β₁).map (𝟙 T) ≫ 𝟙 _ = 𝟙 _
+        change (pullbackInterchange α₀ β₀ α₁ β₁).map (𝟙 T) ≫ 𝟙 _ = 𝟙 _
         rw [CategoryTheory.Functor.map_id, Category.id_comp] }
   exact E.isEquivalence_functor
 

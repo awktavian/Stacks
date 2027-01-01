@@ -68,12 +68,12 @@ theorem pow_succ_inf_span_image_le
   | succ d ih =>
     intro hd
     have hx := ih (by omega)
-    rw [hJ, Jid_pow_eq_span, Ideal.span_mul_span'] at hx
+    rw [hJ, Jid_pow_eq_span, Ideal.span_mul_span] at hx
     obtain ⟨n, c, g, hsum⟩ := (Submodule.mem_span_set' (R := A)).mp hx
     have hg : ∀ t, ∃ i ∈ S, ∃ e : Fin r →₀ ℕ, qrMdeg e = d ∧
         (g t : A) = fpow f (e + Finsupp.single i 1) := by
       intro t
-      obtain ⟨a, ⟨i, hi, rfl⟩, b, ⟨e, he, rfl⟩, hab⟩ := Set.mem_mul.mp (g t).2
+      obtain ⟨a, ⟨i, hi, rfl⟩, b, ⟨e, he, rfl⟩, hab⟩ := Set.mem_mul.mp (g t).property
       exact ⟨i, hi, e, he, by rw [fpow_add_single, ← hab]⟩
     choose i hi e he hge using hg
     let D : Fin n → (Fin r →₀ ℕ) := fun t => e t + Finsupp.single (i t) 1
@@ -102,7 +102,7 @@ theorem pow_succ_inf_span_image_le
     rw [hsplit, pow_succ, ← mul_assoc]
     refine Ideal.mul_mem_mul ?_ (hfib' e')
     rw [← ht₀]
-    show fpow f (e t₀ + Finsupp.single (i t₀) 1) ∈ _
+    change fpow f (e t₀ + Finsupp.single (i t₀) 1) ∈ _
     rw [fpow_add_single]
     have h2 : fpow f (e t₀) ∈ Jid f ^ d := he t₀ ▸ fpow_mem f (e t₀)
     exact Ideal.mul_mem_mul (Ideal.subset_span ⟨i t₀, hi t₀, rfl⟩) h2
@@ -173,7 +173,7 @@ variable {I I' : Ideal A}
 theorem exists_eq_infinityChartMk (b : infinityChartAlgebra I) :
     ∃ (n : ℕ) (p : A[X]) (hp : p ∈ infinityChartIdeal I ^ n), b = infinityChartMk I n p hp := by
   obtain ⟨n, p, hp, hb⟩ := (affineBlowup_mem_iff (infinityChartIdeal I) (X : A[X])
-    (X_mem_infinityChartIdeal _) b.1).mp b.2
+    (X_mem_infinityChartIdeal _) b.val).mp b.property
   exact ⟨n, p, hp, Subtype.ext hb⟩
 
 /-- The ideal `I' · A[s] ⊆ A[s]`, `I' ⊆ I`, is contained in `J = (I, s)`. -/
@@ -278,7 +278,7 @@ theorem mem_infinityChartResidualIdeal_iff (h : I' ≤ I)
       rw [infinityChartResidualIdeal, Ideal.span_le]
       rintro _ ⟨⟨a, ha⟩, rfl⟩
       rw [SetLike.mem_coe, Ideal.mem_comap]
-      show (infinityChartMk I 1 (C a) (C_mem_infinityChartIdeal_pow_one (h ha)) :
+      change (infinityChartMk I 1 (C a) (C_mem_infinityChartIdeal_pow_one (h ha)) :
         Localization.Away (X : A[X])) ∈ _
       rw [infinityChartMk_val, Localization.mk_eq_mk', IsLocalization.mk'_eq_mul_mk'_one]
       exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ (Ideal.mem_map_of_mem _ ha))
@@ -388,7 +388,7 @@ theorem isWeaklyRegular_infinityChartRatio (hI : I = Ideal.span (Set.range f))
   have hinj := injective_quasiRegularCanonicalMap_of_isWeaklyRegular f hreg
   rw [isWeaklyRegular_iff_Fin]
   intro k
-  have hk : (k : ℕ) < r := by simpa using k.2
+  have hk : (k : ℕ) < r := by simpa using k.isLt
   rw [isWeaklyRegular_iff_Fin] at hreg
   have hfk := hreg ⟨k, by simpa using hk⟩
   simp only [Fin.getElem_fin, List.getElem_ofFn, Ideal.ofList_take_ofFn, Ideal.mul_top,

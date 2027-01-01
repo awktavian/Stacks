@@ -44,13 +44,25 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_relativeAmpleEtaleSourceQcqs
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_relativeAmpleEtaleSourceQcqs
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {U V X Y : AlgebraicSpaces B S hS} {f : X ⟶ U} {g : V ⟶ U} {f' : Y ⟶ V} {pr : Y ⟶ X}
 
 /-- The square of 0D35 read on presheaves, with its bottom edge replaced by the chart
 `yoneda V₀ ⟶ U` and its right edge by `Y ⟶ yoneda V₀`. -/
 theorem isPullback_chart_of_baseChange_etale (hsq : IsPullback pr f' f g)
-    {U₀ V₀ : BigFppfOver B S hS} (eU : U.1 ≅ yoneda.obj U₀) (eV : V.1 ≅ yoneda.obj V₀)
+    {U₀ V₀ : BigFppfOver B S hS} (eU : U.obj ≅ yoneda.obj U₀) (eV : V.obj ≅ yoneda.obj V₀)
     (h₀ : V₀ ⟶ U₀) (hg : g.hom ≫ eU.hom = eV.hom ≫ yoneda.map h₀) :
     IsPullback pr.hom (f'.hom ≫ eV.hom) f.hom (yoneda.map h₀ ≫ eU.inv) := by
   have hpre : IsPullback pr.hom f'.hom f.hom g.hom := by
@@ -64,11 +76,11 @@ theorem isPullback_chart_of_baseChange_etale (hsq : IsPullback pr f' f g)
   rw [← Category.assoc, ← hg, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 variable (hsq : IsPullback pr f' f g) {U₀ V₀ : BigFppfOver B S hS}
-  (eU : U.1 ≅ yoneda.obj U₀) (eV : V.1 ≅ yoneda.obj V₀)
+  (eU : U.obj ≅ yoneda.obj U₀) (eV : V.obj ≅ yoneda.obj V₀)
   (h₀ : V₀ ⟶ U₀) (hg : g.hom ≫ eU.hom = eV.hom ≫ yoneda.map h₀)
   (hsurj : Surjective ((BigFppfOver.toScheme B S hS).map h₀))
   (hetale : Etale ((BigFppfOver.toScheme B S hS).map h₀))
-  {N : Modules.{u, u} B S hS Y.1 Y.2} (hN : IsRelativelyAmple B S hS f' N)
+  {N : Modules.{u, u} B S hS Y.obj Y.property} (hN : IsRelativelyAmple B S hS f' N)
 
 include hsurj in
 /-- The chart `yoneda V₀ ⟶ U` is surjective after every represented base change. -/
@@ -91,7 +103,7 @@ theorem presheaf_etale_chart_of_baseChange_etale :
 /-- The pullback of `f` along the chart `yoneda V₀ ⟶ U` is isomorphic to `Y` over `yoneda V₀`. -/
 private theorem exists_iso_pullback_chart_snd (hsq : IsPullback pr f' f g)
     (hg : g.hom ≫ eU.hom = eV.hom ≫ yoneda.map h₀) :
-    ∃ he : pullback f.hom (yoneda.map h₀ ≫ eU.inv) ≅ Y.1,
+    ∃ he : pullback f.hom (yoneda.map h₀ ≫ eU.inv) ≅ Y.obj,
       he.hom ≫ (f'.hom ≫ eV.hom) = pullback.snd f.hom (yoneda.map h₀ ≫ eU.inv) :=
   have hpb := isPullback_chart_of_baseChange_etale hsq eU eV h₀ hg
   ⟨_, (IsPullback.of_hasPullback f.hom _).isoIsPullback_hom_snd _ _ hpb⟩
@@ -105,9 +117,9 @@ theorem isQuasiCompact_of_isRelativelyAmple_baseChange_etale :
   obtain ⟨he, hsnd⟩ := exists_iso_pullback_chart_snd eU eV h₀ hsq hg
   have hqc : IsQuasiCompact B S hS (f'.hom ≫ eV.hom) :=
     isQuasiCompact_of_isPullback B S hS
-      (IsPullback.of_horiz_isIso (fst := 𝟙 Y.1) (snd := f'.hom ≫ eV.hom) (f := f'.hom)
+      (IsPullback.of_horiz_isIso (fst := 𝟙 Y.obj) (snd := f'.hom ≫ eV.hom) (f := f'.hom)
         (g := eV.inv) ⟨by simp⟩) hN.isQuasiCompact
-  refine isQuasiCompact_of_surjectiveEtale_atlas B S hS f.hom X.2 U.2 V₀ _
+  refine isQuasiCompact_of_surjectiveEtale_atlas B S hS f.hom X.property U.property V₀ _
     (isSurjective_of_presheafSurjective B S hS _
       (presheaf_surjective_chart_of_baseChange_etale eU h₀ hsurj))
     (isEtale_of_presheaf_etale B S hS (presheaf_etale_chart_of_baseChange_etale eU h₀ hetale)) ?_
@@ -121,7 +133,7 @@ separated, and separatedness descends along the surjective étale chart `yoneda 
 theorem isSeparated_of_isRelativelyAmple_baseChange_etale :
     IsSeparated B S hS f.hom := by
   obtain ⟨he, hsnd⟩ := exists_iso_pullback_chart_snd eU eV h₀ hsq hg
-  refine isSeparated_of_etaleChart B S hS X.2
+  refine isSeparated_of_etaleChart B S hS X.property
     (presheaf_surjective_chart_of_baseChange_etale eU h₀ hsurj)
     (presheaf_etale_chart_of_baseChange_etale eU h₀ hetale) ?_
   exact (isSeparated_arrow_mk_iso_iff B S hS

@@ -57,15 +57,15 @@ public theorem trace_coefficientMatrixRingHom (M : Matrix (Fin r) (Fin r) O) :
 
 end Algebra
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [IsNoetherian X.1]
-  {ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]} (hρ : Continuous ρ)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [IsNoetherian X.obj]
+  {ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]} (hρ : Continuous ρ)
 
 local notation "e₀" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x
 
@@ -73,9 +73,9 @@ local notation "e₀" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B
 intertwiner `A` and an endomorphism `a` of the geometric point acting through the element `g`
 of `π₁(X, x̄)` transported along a path `t`. -/
 public theorem trace_rationalStalkMap_comp_rationalStalkEnd_pow_representationLAdicSheaf
-    {s : GeometricPoint X.1} (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x)
-    (a : GeometricPoint.Hom s s) (g : EtaleFundamentalGroup X.1 s)
-    (hg : g.hom = finiteEtaleFiberMap a) (A : Matrix (Fin r) (Fin r) ℤ_[ℓ])
+    {s : GeometricPoint X.obj} (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x)
+    (a : GeometricPoint.Hom s s) (g : EtaleFundamentalGroup X.obj s)
+    (hg : g.asIso.hom = finiteEtaleFiberMap a) (A : Matrix (Fin r) (Fin r) ℤ_[ℓ])
     (hA : ∀ g, A * (ρ g).val = (ρ g).val * A) (n : ℕ) :
     LinearMap.trace ℚ_[ℓ] _
         (LAdicSheaf.rationalStalkMap (representationLAdicSheafMap B X x e₀ hρ hρ A hA) s ∘ₗ
@@ -124,28 +124,28 @@ public theorem trace_rationalStalkMap_comp_rationalStalkEnd_pow_representationLA
     LinearEquiv.conj_comp, hM, hpow, ← Matrix.toLin'_mul, Matrix.trace_toLin'_eq]
 
 variable {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] {d : ℕ} (b : Module.Basis (Fin d) ℤ_[ℓ] O)
-  {m : ℕ} (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) O)
+  {m : ℕ} (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) O)
   (hσ : Continuous ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ))
-  {k : Type u} [Field k] [Finite k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
 
 /-- **The trace of `c ∘ (π_y^*)ⁿ` on the rational stalk of the sheaf of `σ : π₁ → GL_m(O)`** at a
 closed point `y` is `Tr_{O/ℤ_ℓ}(c · tr σ(F_y)ⁿ)`. -/
 public theorem trace_rationalStalkMap_coefficientScalar_comp_rationalStalkFrobenius_pow
-    (c : O) (y : closedPoints X.1) (n : ℕ) :
+    (c : O) (y : closedPoints X.obj) (n : ℕ) :
     LinearMap.trace ℚ_[ℓ] _
         (LAdicSheaf.rationalStalkMap (representationLAdicSheafMap B X x e₀ hσ hσ
             (coefficientScalarRingHom b m c)
             (fun g => coefficientScalarRingHom_commute b m c (σ g).val))
-            (geometricPointAt X.1 y.1) ∘ₗ
+            (geometricPointAt X.obj y.val) ∘ₗ
           LAdicSheaf.rationalStalkFrobenius B X ℓ (representationLAdicSheaf B X x e₀
-            ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hσ) y.1
-            (finite_residueField f y.1 y.2) ^ n) =
+            ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hσ) y.val
+            (finite_residueField f y.val y.property) ^ n) =
       algebraMap ℤ_[ℓ] ℚ_[ℓ] (Algebra.trace ℤ_[ℓ] O
         (c * ((σ (geometricFrobeniusFamily f x y)).val ^ n).trace)) := by
-  have := finite_residueField f y.1 y.2
-  let t := (nonempty_finiteEtaleFiberFunctorIso X.1 (geometricPointAt X.1 y.1) x).some
+  have := finite_residueField f y.val y.property
+  let t := (nonempty_finiteEtaleFiberFunctorIso X.obj (geometricPointAt X.obj y.val) x).some
   have h := trace_rationalStalkMap_comp_rationalStalkEnd_pow_representationLAdicSheaf B X x hσ t
-    (frobeniusPointHom X.1 y.1) ((frobeniusDataOfPath x y t).localElement⁻¹)
+    (frobeniusPointHom X.obj y.val) ((frobeniusDataOfPath x y t).localElement⁻¹)
     (inv_localElement_hom x y t) (coefficientScalarRingHom b m c)
     (fun g => coefficientScalarRingHom_commute b m c (σ g).val) n
   refine h.trans (congrArg (algebraMap ℤ_[ℓ] ℚ_[ℓ]) ?_)

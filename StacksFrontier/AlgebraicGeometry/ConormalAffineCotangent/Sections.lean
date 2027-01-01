@@ -191,7 +191,7 @@ noncomputable def idealSheafSectionsEquivKer :
       app_idealSheaf_section_eq_zero f O x⟩)
     ⟨fun _ _ h => Locality.idealSheaf_section_injective f O (congrArg Subtype.val h),
       fun r => by
-        obtain ⟨x, hx⟩ := (exists_idealSheaf_section_iff f O r.1).2 r.2
+        obtain ⟨x, hx⟩ := (exists_idealSheaf_section_iff f O r.val).2 r.property
         exact ⟨x, Subtype.ext hx⟩⟩
 
 /-- `idealSheafSectionsEquivKer` is the inclusion into the structure sheaf, on underlying

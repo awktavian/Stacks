@@ -73,7 +73,7 @@ private lemma subschemeι_mem_support {X : Scheme.{u}} (I : X.IdealSheafData)
   exact ⟨ξ, rfl⟩
 
 /-- Every point of a scheme has an affine open neighborhood. -/
-private lemma exists_affineOpen_mem {X : Scheme.{u}} (x : X) : ∃ U : X.affineOpens, x ∈ U.1 := by
+private lemma exists_affineOpen_mem {X : Scheme.{u}} (x : X) : ∃ U : X.affineOpens, x ∈ U.val := by
   obtain ⟨-, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   exact ⟨⟨U, hU⟩, hxU⟩
@@ -82,10 +82,10 @@ private lemma ideal_chart_prime_minimal {X : Scheme.{u}} (I : X.IdealSheafData)
     (ξ : I.subscheme)
     (hξ : ∃ C : irreducibleComponents I.subscheme,
       IsGenericPoint ξ (C : Set I.subscheme))
-    (U : X.affineOpens) (hxU : I.subschemeι ξ ∈ U.1) :
+    (U : X.affineOpens) (hxU : I.subschemeι ξ ∈ U.val) :
     (I.ideal U).IsMinimalPrime
-      (U.2.primeIdealOf ⟨I.subschemeι ξ, hxU⟩).asIdeal := by
-  have hU : IsAffineOpen U.1 := U.2
+      (U.property.primeIdealOf ⟨I.subschemeι ξ, hxU⟩).asIdeal := by
+  have hU : IsAffineOpen U.val := U.property
   let x : X := I.subschemeι ξ
   let p : PrimeSpectrum Γ(X, U) := hU.primeIdealOf ⟨x, hxU⟩
   have hpfrom : hU.fromSpec p = x := hU.fromSpec_primeIdealOf ⟨x, hxU⟩
@@ -93,7 +93,7 @@ private lemma ideal_chart_prime_minimal {X : Scheme.{u}} (I : X.IdealSheafData)
   have hIp : I.ideal U ≤ p.asIdeal := by
     intro f hf
     have hnot : x ∉ X.basicOpen f :=
-      (Scheme.mem_zeroLocus_iff X (I.ideal U : Set Γ(X, U.1)) x).mp
+      (Scheme.mem_zeroLocus_iff X (I.ideal U : Set Γ(X, U.val)) x).mp
         (I.supportSet_subset_zeroLocus U hxSupport) f hf
     by_contra hfp
     have hxbasic : x ∈ X.basicOpen f := by
@@ -106,13 +106,13 @@ private lemma ideal_chart_prime_minimal {X : Scheme.{u}} (I : X.IdealSheafData)
   intro q hq hqp
   let qpt : Spec Γ(X, U) := ⟨q, hq.1⟩
   let yX : X := hU.fromSpec qpt
-  have hyU : yX ∈ U.1 := by
-    change hU.fromSpec qpt ∈ U.1
+  have hyU : yX ∈ U.val := by
+    change hU.fromSpec qpt ∈ U.val
     have hyRange : hU.fromSpec qpt ∈ Set.range hU.fromSpec := ⟨qpt, rfl⟩
     rw [hU.range_fromSpec] at hyRange
     exact hyRange
-  have hyzero : yX ∈ X.zeroLocus (U := U.1) (I.ideal U) := by
-    apply (Scheme.mem_zeroLocus_iff X (I.ideal U : Set Γ(X, U.1)) yX).2
+  have hyzero : yX ∈ X.zeroLocus (U := U.val) (I.ideal U) := by
+    apply (Scheme.mem_zeroLocus_iff X (I.ideal U : Set Γ(X, U.val)) yX).2
     intro f hf hbasic
     have hqbasic : qpt ∈ PrimeSpectrum.basicOpen f := by
       rw [← hU.fromSpec_preimage_basicOpen f]
@@ -139,7 +139,7 @@ private lemma ideal_chart_prime_minimal {X : Scheme.{u}} (I : X.IdealSheafData)
     rw [← hgen.def]
     exact closure_minimal (Set.singleton_subset_iff.mpr hsource) isClosed_closure
   have hclsub : closure ({η} : Set I.subscheme) ⊆ (C : Set I.subscheme) :=
-    C.2.2 isIrreducible_singleton.closure hsub
+    C.property.2 isIrreducible_singleton.closure hsub
   have hηgen : IsGenericPoint η (C : Set I.subscheme) :=
     Set.Subset.antisymm hclsub hsub
   have hξη : ξ = η := hgen.eq hηgen
@@ -207,7 +207,7 @@ private lemma exists_affine_chart_generator {X : Scheme.{u}}
     (I : X.IdealSheafData)
     (hI : IsEffectiveCartierDivisor I)
     (x : X) (hx : x ∈ I.support) :
-    ∃ (U : X.affineOpens), x ∈ U.1 ∧ ∃ f : Γ(X, U),
+    ∃ (U : X.affineOpens), x ∈ U.val ∧ ∃ f : Γ(X, U),
       IsRegular f ∧ I.ideal U = Ideal.span {f} := by
   rcases (isEffectiveCartierDivisor_iff_affineLocal I).mp hI x hx with
     ⟨U, hU, hxU, f, hf, e, he⟩
@@ -217,8 +217,8 @@ private lemma exists_affine_chart_generator {X : Scheme.{u}}
 
 private lemma exists_affine_below_finset {X : Scheme.{u}} {ι : Type v}
     (s : Finset ι) (U : ι → X.affineOpens) (x : X)
-    (hx : ∀ i ∈ s, x ∈ (U i).1) :
-    ∃ W : X.affineOpens, x ∈ W.1 ∧ ∀ i ∈ s, W ≤ U i := by
+    (hx : ∀ i ∈ s, x ∈ (U i).val) :
+    ∃ W : X.affineOpens, x ∈ W.val ∧ ∀ i ∈ s, W ≤ U i := by
   classical
   induction s using Finset.induction_on with
   | empty =>
@@ -231,9 +231,9 @@ private lemma exists_affine_below_finset {X : Scheme.{u}} {ι : Type v}
       obtain ⟨W, hxW, hW⟩ := ih (fun j hj => hx j (Finset.mem_insert_of_mem hj))
       obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hsub⟩ :=
         (X.isBasis_affineOpens).exists_subset_of_mem_open
-          (show x ∈ (W.1 : Set X) ∩ (U i).1 from
+          (show x ∈ (W.val : Set X) ∩ (U i).val from
             ⟨hxW, hx i (Finset.mem_insert_self i s)⟩)
-          (W.1.2.inter (U i).1.2)
+          (W.val.is_open'.inter (U i).val.is_open')
       let W' : X.affineOpens := ⟨V, hV⟩
       refine ⟨W', hxV, ?_⟩
       intro j hj
@@ -254,16 +254,16 @@ private lemma isRegular_map_of_flat {A B : Type*} [CommRing A] [CommRing B]
 private lemma restriction_flat {X : Scheme.{u}} {U W : X.affineOpens}
     (hWU : W ≤ U) :
     ((X.presheaf.map (homOfLE (X := X.Opens) hWU).op).hom).Flat := by
-  let f := (𝟙 X : X ⟶ X).resLE U.1 W.1 hWU
+  let f := (𝟙 X : X ⟶ X).resLE U.val W.val hWU
   have _ : IsOpenImmersion f := by
     simpa [f, Scheme.Hom.resLE_id] using
       (inferInstance : IsOpenImmersion (X.homOfLE hWU))
-  have _ : IsAffine (W.1.toScheme) := W.2
-  have _ : IsAffine (U.1.toScheme) := U.2
+  have _ : IsAffine (W.val.toScheme) := W.property
+  have _ : IsAffine (U.val.toScheme) := U.property
   have hf : f.appTop.hom.Flat := f.flat_appTop
-  have hf' : ((𝟙 X : X ⟶ X).appLE U.1 W.1 hWU).hom.Flat :=
+  have hf' : ((𝟙 X : X ⟶ X).appLE U.val W.val hWU).hom.Flat :=
     (RingHom.Flat.respectsIso.arrow_mk_iso_iff
-      (arrowResLEAppIso (𝟙 X : X ⟶ X) U.1 W.1 hWU)).mp hf
+      (arrowResLEAppIso (𝟙 X : X ⟶ X) U.val W.val hWU)).mp hf
   have heq : CommRingCat.Hom.hom
       (𝟙 Γ(X, U) ≫ X.presheaf.map (homOfLE (X := X.Opens) hWU).op) =
       (X.presheaf.map (homOfLE (X := X.Opens) hWU).op).hom :=
@@ -290,17 +290,17 @@ private lemma exists_common_affine_principal_neighborhood
     {X : Scheme.{u}} {ι : Type v} (D : ι → X.IdealSheafData)
     (hD : ∀ i, IsEffectiveCartierDivisor (D i))
     (s : Finset ι) (x : X) :
-    ∃ W : X.affineOpens, x ∈ W.1 ∧
+    ∃ W : X.affineOpens, x ∈ W.val ∧
       (∀ i ∈ s, x ∈ (D i).support →
         ∃ f : Γ(X, W), IsRegular f ∧ (D i).ideal W = Ideal.span {f}) ∧
       (∀ i ∈ s, x ∉ (D i).support →
-        (W.1 : Set X) ⊆ Set.compl ((D i).support : Set X)) := by
+        (W.val : Set X) ⊆ Set.compl ((D i).support : Set X)) := by
   classical
-  let localData : ∀ i, ∃ U : X.affineOpens, x ∈ U.1 ∧
+  let localData : ∀ i, ∃ U : X.affineOpens, x ∈ U.val ∧
       (x ∈ (D i).support →
         ∃ f : Γ(X, U), IsRegular f ∧ (D i).ideal U = Ideal.span {f}) ∧
       (x ∉ (D i).support →
-        (U.1 : Set X) ⊆ Set.compl ((D i).support : Set X)) := by
+        (U.val : Set X) ⊆ Set.compl ((D i).support : Set X)) := by
     intro i
     by_cases hx : x ∈ (D i).support
     · obtain ⟨U, hxU, f, hf, hspan⟩ := exists_affine_chart_generator (D i) (hD i) x hx
@@ -311,7 +311,7 @@ private lemma exists_common_affine_principal_neighborhood
           (D i).isClosed_supportSet.isOpen_compl
       exact ⟨⟨U, hU⟩, hxU, fun hx' => (hx hx').elim, fun _ => hsub⟩
   let V : ι → X.affineOpens := fun i => Classical.choose (localData i)
-  have hxV : ∀ i ∈ s, x ∈ (V i).1 := fun i _ => (Classical.choose_spec (localData i)).1
+  have hxV : ∀ i ∈ s, x ∈ (V i).val := fun i _ => (Classical.choose_spec (localData i)).1
   obtain ⟨W, hxW, hW⟩ := exists_affine_below_finset s V x hxV
   refine ⟨W, hxW, ?_, ?_⟩
   · intro i hi hxi
@@ -322,12 +322,12 @@ private lemma exists_common_affine_principal_neighborhood
 
 private lemma ideal_top_of_support_disjoint
     {X : Scheme.{u}} (I : X.IdealSheafData) (W : X.affineOpens)
-    (hW : (I.support : Set X) ∩ W.1 = ∅) : I.ideal W = ⊤ := by
-  change I.supportSet ∩ W.1 = ∅ at hW
-  have hzero : X.zeroLocus (U := W.1) (I.ideal W) ∩ W.1 = ∅ := by
+    (hW : (I.support : Set X) ∩ W.val = ∅) : I.ideal W = ⊤ := by
+  change I.supportSet ∩ W.val = ∅ at hW
+  have hzero : X.zeroLocus (U := W.val) (I.ideal W) ∩ W.val = ∅ := by
     rw [← I.supportSet_inter W, hW]
   have hspec : PrimeSpectrum.zeroLocus (I.ideal W : Set Γ(X, W)) = ∅ := by
-    have himage := W.2.fromSpec_image_zeroLocus (I.ideal W)
+    have himage := W.property.fromSpec_image_zeroLocus (I.ideal W)
     rw [hzero] at himage
     exact Set.image_eq_empty.mp himage
   exact PrimeSpectrum.zeroLocus_empty_iff_eq_top.mp hspec
@@ -335,9 +335,9 @@ private lemma ideal_top_of_support_disjoint
 /-- The generic point of an irreducible component generates that component. -/
 private lemma isGenericPoint_genericPoint_component {Y : Type u} [TopologicalSpace Y]
     [QuasiSober Y] (C : irreducibleComponents Y) :
-    IsGenericPoint C.2.1.genericPoint (C : Set Y) := by
-  simpa only [(isClosed_of_mem_irreducibleComponents C.1 C.2).closure_eq] using
-    C.2.1.isGenericPoint_genericPoint_closure
+    IsGenericPoint C.property.1.genericPoint (C : Set Y) := by
+  simpa only [(isClosed_of_mem_irreducibleComponents C.val C.property).closure_eq] using
+    C.property.1.isGenericPoint_genericPoint_closure
 
 /-- The generic point of an irreducible space generates an irreducible component. -/
 private lemma exists_component_isGenericPoint_genericPoint (Y : Type u) [TopologicalSpace Y]
@@ -407,17 +407,17 @@ private lemma genericPoint_support_eq {X : Scheme.{u}} (I : X.IdealSheafData)
 
 private lemma ideal_prime_of_integral_subscheme_on_affine
     {X : Scheme.{u}} (I : X.IdealSheafData) [IsIntegral I.subscheme]
-    (U : X.affineOpens) (x : X) (hxI : x ∈ I.support) (hxU : x ∈ U.1) :
+    (U : X.affineOpens) (x : X) (hxI : x ∈ I.support) (hxU : x ∈ U.val) :
     (I.ideal U).IsPrime := by
   obtain ⟨ξ, hξ⟩ : x ∈ Set.range I.subschemeι := by rwa [I.range_subschemeι]
-  let V : I.subscheme.Opens := I.subschemeι ⁻¹ᵁ U.1
+  let V : I.subscheme.Opens := I.subschemeι ⁻¹ᵁ U.val
   have hξV : ξ ∈ V := by
-    change I.subschemeι ξ ∈ U.1
+    change I.subschemeι ξ ∈ U.val
     simpa [hξ] using hxU
   let _ : Nonempty V.toScheme := ⟨⟨ξ, hξV⟩⟩
   let _ : IsIntegral V.toScheme := inferInstance
   let e := I.subschemeObjIso U
-  have hΓ : IsDomain Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U.1) := inferInstance
+  have hΓ : IsDomain Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U.val) := inferInstance
   have _ : IsDomain (Γ(X, U) ⧸ I.ideal U) :=
     e.commRingCatIsoToRingEquiv.isDomain_iff.mp hΓ
   exact (Ideal.Quotient.isDomain_iff_prime (I.ideal U)).mp inferInstance
@@ -425,8 +425,8 @@ private lemma ideal_prime_of_integral_subscheme_on_affine
 private lemma ideal_eq_primeIdealOf_generic
     {X : Scheme.{u}} (I : X.IdealSheafData) [IsIntegral I.subscheme]
     (U : X.affineOpens) (ξ : I.subscheme)
-    (hξ : ξ = _root_.genericPoint I.subscheme) (hξU : I.subschemeι ξ ∈ U.1) :
-    I.ideal U = (U.2.primeIdealOf ⟨I.subschemeι ξ, hξU⟩).asIdeal := by
+    (hξ : ξ = _root_.genericPoint I.subscheme) (hξU : I.subschemeι ξ ∈ U.val) :
+    I.ideal U = (U.property.primeIdealOf ⟨I.subschemeι ξ, hξU⟩).asIdeal := by
   subst ξ
   have hpmin := ideal_chart_prime_minimal I (_root_.genericPoint I.subscheme)
     (exists_component_isGenericPoint_genericPoint I.subscheme) U hξU
@@ -528,7 +528,7 @@ private lemma mem_span_pow_of_mul_mem_span_pow
           f * (s * x') = s * (f * x') := by ring
           _ = s * x := by rw [hx']
           _ = f * (y * f ^ n) := by rw [hy]; ring
-      have hcancel : s * x' = y * f ^ n := hf.1 hcancelMul
+      have hcancel : s * x' = y * f ^ n := hf.left hcancelMul
       have hsx'n : s * x' ∈ Ideal.span {f} ^ n := by
         rw [Ideal.span_singleton_pow]
         exact Ideal.mem_span_singleton.mpr ⟨y, by rw [hcancel]; ring⟩
@@ -618,15 +618,15 @@ private lemma ideal_finset_product
 maximal ideal of the stalk at the generic point. -/
 private lemma map_germ_ideal_genericPoint {X : Scheme.{u}} (I : X.IdealSheafData)
     [IsIntegral I.subscheme] (U : X.affineOpens)
-    (hξU : I.subschemeι (_root_.genericPoint I.subscheme) ∈ U.1) :
-    (I.ideal U).map (X.presheaf.germ U.1 _ hξU).hom =
+    (hξU : I.subschemeι (_root_.genericPoint I.subscheme) ∈ U.val) :
+    (I.ideal U).map (X.presheaf.germ U.val _ hξU).hom =
       IsLocalRing.maximalIdeal
         (X.presheaf.stalk (I.subschemeι (_root_.genericPoint I.subscheme))) := by
   let x := I.subschemeι (_root_.genericPoint I.subscheme)
-  let p := U.2.primeIdealOf ⟨x, hξU⟩
+  let p := U.property.primeIdealOf ⟨x, hξU⟩
   let _ : Algebra Γ(X, U) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hξU⟩
   let _ : IsLocalization.AtPrime (X.presheaf.stalk x) p.asIdeal :=
-    U.2.isLocalization_stalk ⟨x, hξU⟩
+    U.property.isLocalization_stalk ⟨x, hξU⟩
   rw [ideal_eq_primeIdealOf_generic I U _ rfl hξU]
   exact IsLocalization.AtPrime.map_eq_maximalIdeal _ _
 
@@ -643,12 +643,12 @@ private lemma ideal_le_span_pow_of_generic_order
     {X : Scheme.{u}} (Z D : X.IdealSheafData) [IsIntegral D.subscheme]
     (U : X.affineOpens) (ξ : D.subscheme)
     (hξ : ξ = _root_.genericPoint D.subscheme)
-    (hξU : D.subschemeι ξ ∈ U.1) (n : ℕ)
+    (hξU : D.subschemeι ξ ∈ U.val) (n : ℕ)
     (horder : IdealSheafData.stalk Z (D.subschemeι ξ) =
       IsLocalRing.maximalIdeal (X.presheaf.stalk (D.subschemeι ξ)) ^ n)
     (f : Γ(X, U)) (hf : IsRegular f) (hspan : D.ideal U = Ideal.span {f}) :
     Z.ideal U ≤ Ideal.span {f} ^ n := by
-  let p := U.2.primeIdealOf ⟨D.subschemeι ξ, hξU⟩
+  let p := U.property.primeIdealOf ⟨D.subschemeι ξ, hξU⟩
   have hpEq := ideal_eq_primeIdealOf_generic D U ξ hξ hξU
   have hprimeD := ideal_prime_of_integral_subscheme_on_affine D U
     (D.subschemeι ξ) (subschemeι_mem_support D ξ) hξU
@@ -658,7 +658,7 @@ private lemma ideal_le_span_pow_of_generic_order
   let _ : Algebra (Γ(X, U)) (X.presheaf.stalk (D.subschemeι ξ)) :=
     X.presheaf.algebra_section_stalk ⟨D.subschemeι ξ, hξU⟩
   let _ : IsLocalization.AtPrime (X.presheaf.stalk (D.subschemeι ξ)) p.asIdeal :=
-    U.2.isLocalization_stalk ⟨D.subschemeι ξ, hξU⟩
+    U.property.isLocalization_stalk ⟨D.subschemeι ξ, hξU⟩
   let _ : (Ideal.span {f} : Ideal Γ(X, U)).IsPrime := hprime
   have hcomp : (Ideal.span {f} : Ideal Γ(X, U)).primeCompl = p.asIdeal.primeCompl := by
     ext x
@@ -682,7 +682,7 @@ private lemma ideal_le_span_pow_of_generic_order
     calc
       (Z.ideal U).map
           (algebraMap (Γ(X, U)) (X.presheaf.stalk (D.subschemeι ξ))) =
-          (Z.ideal U).map (X.presheaf.germ U.1 (D.subschemeι ξ) hξU).hom := rfl
+          (Z.ideal U).map (X.presheaf.germ U.val (D.subschemeι ξ) hξU).hom := rfl
       _ = IdealSheafData.stalk Z (D.subschemeι ξ) :=
         (IdealSheafData.stalk_eq_map_germ Z (D.subschemeι ξ) U hξU).symm
       _ = _ := horder
@@ -712,26 +712,27 @@ private lemma exists_eq_maximalIdeal_pow_of_ne_bot
 private lemma exists_stalk_eq_maximalIdeal_pow_at_component
     {X : Scheme.{u}} (Z : X.IdealSheafData)
     (C : irreducibleComponents Z.subscheme) (x : X)
-    (hxy : x = Z.subschemeι C.2.1.genericPoint)
+    (hxy : x = Z.subschemeι C.property.1.genericPoint)
     (hdom : IsDomain (X.presheaf.stalk x))
     (hdvr : IsDiscreteValuationRing (X.presheaf.stalk x)) :
     ∃ n : ℕ, n ≠ 0 ∧ IdealSheafData.stalk Z
-      (Z.subschemeι C.2.1.genericPoint) =
+      (Z.subschemeι C.property.1.genericPoint) =
         IsLocalRing.maximalIdeal
-          (X.presheaf.stalk (Z.subschemeι C.2.1.genericPoint)) ^ n := by
+          (X.presheaf.stalk (Z.subschemeι C.property.1.genericPoint)) ^ n := by
   cases hxy
   have hξ : ∃ C' : irreducibleComponents Z.subscheme,
-      IsGenericPoint C.2.1.genericPoint (C' : Set Z.subscheme) :=
+      IsGenericPoint C.property.1.genericPoint (C' : Set Z.subscheme) :=
     ⟨C, isGenericPoint_genericPoint_component C⟩
-  let _ : IsDomain (X.presheaf.stalk (Z.subschemeι C.2.1.genericPoint)) := hdom
-  let _ : IsDiscreteValuationRing (X.presheaf.stalk (Z.subschemeι C.2.1.genericPoint)) := hdvr
-  have hneBot := stalk_ne_bot_of_generic_component Z C.2.1.genericPoint hξ
-    (Z.subschemeι C.2.1.genericPoint) rfl hdom hdvr
+  let _ : IsDomain (X.presheaf.stalk (Z.subschemeι C.property.1.genericPoint)) := hdom
+  let _ : IsDiscreteValuationRing (X.presheaf.stalk
+      (Z.subschemeι C.property.1.genericPoint)) := hdvr
+  have hneBot := stalk_ne_bot_of_generic_component Z C.property.1.genericPoint hξ
+    (Z.subschemeι C.property.1.genericPoint) rfl hdom hdvr
   have hneTop := stalk_ne_top_of_mem_support Z
-    (Z.subschemeι C.2.1.genericPoint) (subschemeι_mem_support Z _)
+    (Z.subschemeι C.property.1.genericPoint) (subschemeι_mem_support Z _)
   obtain ⟨n, hn⟩ := exists_eq_maximalIdeal_pow_of_ne_bot
     (IdealSheafData.stalk Z
-      (Z.subschemeι C.2.1.genericPoint)) hneBot
+      (Z.subschemeι C.property.1.genericPoint)) hneBot
   exact ⟨n, fun hn0 => hneTop (by simpa [hn0] using hn), hn⟩
 
 private lemma divisor_genericPoint_eq_of_support_eq_closure
@@ -783,9 +784,9 @@ private lemma exists_divisor_for_codimension_one_component
       (Z' : Set X) ∪ ⋃ i, ((D i).support : Set X))
     (C : irreducibleComponents Z.subscheme)
     (hC : codimension (IrreducibleCloseds.closureSingleton
-      (Z.subschemeι C.2.1.genericPoint)) = 1) :
+      (Z.subschemeι C.property.1.genericPoint)) = 1) :
     ∃ i, ((D i).support : Set X) = closure
-      ({Z.subschemeι C.2.1.genericPoint} : Set X) := by
+      ({Z.subschemeι C.property.1.genericPoint} : Set X) := by
   exact codimension_one_point_eq_divisor_support D hD hZ' hcover _
     (subschemeι_mem_support Z _) hC
 
@@ -799,7 +800,7 @@ private lemma point_eq_of_closure_singletons {X : Type u} [TopologicalSpace X] [
 private lemma irreducibleComponent_eq_of_genericPoint_eq
     {Y : Type u} [TopologicalSpace Y] [QuasiSober Y]
     {C C' : irreducibleComponents Y}
-    (h : C.2.1.genericPoint = C'.2.1.genericPoint) : C = C' := by
+    (h : C.property.1.genericPoint = C'.property.1.genericPoint) : C = C' := by
   exact Subtype.ext (by
     rw [← (isGenericPoint_genericPoint_component C).def,
       ← (isGenericPoint_genericPoint_component C').def, h])
@@ -816,14 +817,14 @@ private lemma exists_finset_cover_codimension_one_components
     ∃ s : Finset ι,
       (∀ C : irreducibleComponents Z.subscheme,
         codimension (IrreducibleCloseds.closureSingleton
-          (Z.subschemeι C.2.1.genericPoint)) = 1 →
+          (Z.subschemeι C.property.1.genericPoint)) = 1 →
         ∃ i ∈ s, ((D i).support : Set X) =
-          closure ({Z.subschemeι C.2.1.genericPoint} : Set X)) ∧
+          closure ({Z.subschemeι C.property.1.genericPoint} : Set X)) ∧
       (∀ i ∈ s, ∃ C : irreducibleComponents Z.subscheme,
         codimension (IrreducibleCloseds.closureSingleton
-          (Z.subschemeι C.2.1.genericPoint)) = 1 ∧
+          (Z.subschemeι C.property.1.genericPoint)) = 1 ∧
         ((D i).support : Set X) =
-          closure ({Z.subschemeι C.2.1.genericPoint} : Set X)) ∧
+          closure ({Z.subschemeι C.property.1.genericPoint} : Set X)) ∧
       (∀ i ∈ s, ∀ j ∈ s,
         ((D i).support : Set X) = ((D j).support : Set X) → i = j) := by
   classical
@@ -835,38 +836,38 @@ private lemma exists_finset_cover_codimension_one_components
   let _ : Finite K := NoetherianSpace.finite_irreducibleComponents.to_subtype
   let _ : Fintype K := Fintype.ofFinite K
   let good : Type u := {C : K // codimension (IrreducibleCloseds.closureSingleton
-      (Z.subschemeι C.2.1.genericPoint)) = 1}
+      (Z.subschemeι C.property.1.genericPoint)) = 1}
   let pick : good → ι := fun C => Classical.choose
-    (exists_divisor_for_codimension_one_component Z D hD hZ' hcover C.1 C.2)
+    (exists_divisor_for_codimension_one_component Z D hD hZ' hcover C.val C.property)
   refine ⟨Finset.univ.image pick, ?_, ?_, ?_⟩
   · intro C hC
     let C' : K := C
     let c : good := ⟨C', hC⟩
     refine ⟨pick c, Finset.mem_image.mpr ⟨c, Finset.mem_univ _, rfl⟩, ?_⟩
     simpa [pick, c, C'] using Classical.choose_spec
-      (exists_divisor_for_codimension_one_component Z D hD hZ' hcover C' c.2)
+      (exists_divisor_for_codimension_one_component Z D hD hZ' hcover C' c.property)
   · intro i hi
     obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp hi
-    refine ⟨c.1, c.2, ?_⟩
+    refine ⟨c.val, c.property, ?_⟩
     simpa [pick] using Classical.choose_spec
-      (exists_divisor_for_codimension_one_component Z D hD hZ' hcover c.1 c.2)
+      (exists_divisor_for_codimension_one_component Z D hD hZ' hcover c.val c.property)
   · intro i hi j hj hij
     obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp hi
     obtain ⟨c', -, rfl⟩ := Finset.mem_image.mp hj
     have hpi : ((D (pick c)).support : Set X) =
-        closure ({Z.subschemeι c.1.2.1.genericPoint} : Set X) := Classical.choose_spec
-      (exists_divisor_for_codimension_one_component Z D hD hZ' hcover c.1 c.2)
+        closure ({Z.subschemeι c.val.property.1.genericPoint} : Set X) := Classical.choose_spec
+      (exists_divisor_for_codimension_one_component Z D hD hZ' hcover c.val c.property)
     have hpj : ((D (pick c')).support : Set X) =
-        closure ({Z.subschemeι c'.1.2.1.genericPoint} : Set X) := Classical.choose_spec
-      (exists_divisor_for_codimension_one_component Z D hD hZ' hcover c'.1 c'.2)
-    have hcl : closure ({Z.subschemeι c.1.2.1.genericPoint} : Set X) =
-        closure ({Z.subschemeι c'.1.2.1.genericPoint} : Set X) := by
+        closure ({Z.subschemeι c'.val.property.1.genericPoint} : Set X) := Classical.choose_spec
+      (exists_divisor_for_codimension_one_component Z D hD hZ' hcover c'.val c'.property)
+    have hcl : closure ({Z.subschemeι c.val.property.1.genericPoint} : Set X) =
+        closure ({Z.subschemeι c'.val.property.1.genericPoint} : Set X) := by
       calc
         _ = ((D (pick c)).support : Set X) := hpi.symm
         _ = ((D (pick c')).support : Set X) := hij
         _ = _ := hpj
     have hpoint := point_eq_of_closure_singletons hcl
-    have hgeneric : c.1.2.1.genericPoint = c'.1.2.1.genericPoint :=
+    have hgeneric : c.val.property.1.genericPoint = c'.val.property.1.genericPoint :=
       Z.subschemeι.isClosedEmbedding.injective hpoint
     have hC := irreducibleComponent_eq_of_genericPoint_eq hgeneric
     exact congrArg pick (Subtype.ext hC)
@@ -951,13 +952,13 @@ private lemma exists_affine_neighborhood_ideal_eq_of_stalk_eq
     (hle : I ≤ J)
     (hIJ : IdealSheafData.stalk I x =
       IdealSheafData.stalk J x) :
-    ∃ W : X.affineOpens, x ∈ W.1 ∧ I.ideal W = J.ideal W := by
+    ∃ W : X.affineOpens, x ∈ W.val ∧ I.ideal W = J.ideal W := by
   obtain ⟨U', hxU⟩ := exists_affineOpen_mem x
-  let p : PrimeSpectrum Γ(X, U') := U'.2.primeIdealOf ⟨x, hxU⟩
+  let p : PrimeSpectrum Γ(X, U') := U'.property.primeIdealOf ⟨x, hxU⟩
   let _ : Algebra (Γ(X, U')) (X.presheaf.stalk x) :=
     X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   let _ : IsLocalization.AtPrime (X.presheaf.stalk x) p.asIdeal := by
-    simpa [p] using U'.2.isLocalization_stalk ⟨x, hxU⟩
+    simpa [p] using U'.property.isLocalization_stalk ⟨x, hxU⟩
   have hmap : (I.ideal U').map (algebraMap (Γ(X, U')) (X.presheaf.stalk x)) =
       (J.ideal U').map (algebraMap (Γ(X, U')) (X.presheaf.stalk x)) := by
     rw [IdealSheafData.stalk_eq_map_germ I x U' hxU,
@@ -972,7 +973,7 @@ private lemma exists_affine_neighborhood_ideal_eq_of_stalk_eq
   let ρ : Γ(X, U') →+* Γ(X, W) :=
     (X.presheaf.map (homOfLE (X := X.Opens) hWU).op).hom
   let _ : Algebra (Γ(X, U')) Γ(X, W) := ρ.toAlgebra
-  have _ : IsLocalization.Away f Γ(X, W) := U'.2.isLocalization_of_eq_basicOpen f
+  have _ : IsLocalization.Away f Γ(X, W) := U'.property.isLocalization_of_eq_basicOpen f
     (homOfLE hWU) rfl
   let e := IsLocalization.algEquiv (.powers f) (Localization.Away f) Γ(X, W)
   have heq : (I.ideal U').map ρ = (J.ideal U').map ρ := by
@@ -985,21 +986,21 @@ private lemma exists_affine_neighborhood_ideal_eq_of_stalk_eq
   · change x ∈ X.basicOpen f
     have hp : p ∈ PrimeSpectrum.basicOpen f :=
       (PrimeSpectrum.mem_basicOpen f p).2 hf
-    have hx' : U'.2.fromSpec p ∈ X.basicOpen f := by
-      change p ∈ (U'.2.fromSpec ⁻¹ᵁ X.basicOpen f)
-      rw [U'.2.fromSpec_preimage_basicOpen f]
+    have hx' : U'.property.fromSpec p ∈ X.basicOpen f := by
+      change p ∈ (U'.property.fromSpec ⁻¹ᵁ X.basicOpen f)
+      rw [U'.property.fromSpec_preimage_basicOpen f]
       exact hp
-    simpa [p, U'.2.fromSpec_primeIdealOf ⟨x, hxU⟩] using hx'
+    simpa [p, U'.property.fromSpec_primeIdealOf ⟨x, hxU⟩] using hx'
   · rwa [← I.map_ideal hWU, ← J.map_ideal hWU]
 
 private lemma ideal_eq_of_stalk_eq_on_affine {X : Scheme.{u}}
     (I J : X.IdealSheafData) (W : X.affineOpens)
-    (h : ∀ x ∈ W.1, IdealSheafData.stalk I x =
+    (h : ∀ x ∈ W.val, IdealSheafData.stalk I x =
       IdealSheafData.stalk J x) : I.ideal W = J.ideal W := by
   apply le_antisymm
   all_goals
     intro f hf
-    apply W.2.mem_ideal_iff.mpr
+    apply W.property.mem_ideal_iff.mpr
     intro x hx
     have heq := h x hx
     rw [IdealSheafData.stalk_eq_map_germ I x W hx, IdealSheafData.stalk_eq_map_germ J x W hx] at heq
@@ -1014,14 +1015,14 @@ private lemma comap_eq_of_stalk_eq_on_open {X : Scheme.{u}}
   rw [I.ideal_comap_of_isOpenImmersion, J.ideal_comap_of_isOpenImmersion]
   congr 1
   exact ideal_eq_of_stalk_eq_on_affine _ _ _ fun x hx =>
-    h x (by simpa using U.ι.image_le_opensRange W.1 hx)
+    h x (by simpa using U.ι.image_le_opensRange W.val hx)
 
 private lemma exists_open_comap_eq_of_stalk_eq_on_set {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I J : X.IdealSheafData) (hle : I ≤ J) (S : Set X)
     (hS : ∀ x ∈ S, IdealSheafData.stalk I x =
       IdealSheafData.stalk J x) :
     ∃ U : X.Opens, S ⊆ U ∧ I.comap U.ι = J.comap U.ι := by
-  let V : {W : X.affineOpens // I.ideal W = J.ideal W} → X.Opens := fun W => W.1.1
+  let V : {W : X.affineOpens // I.ideal W = J.ideal W} → X.Opens := fun W => W.val.val
   let U : X.Opens := ⨆ W, V W
   refine ⟨U, ?_, comap_eq_of_stalk_eq_on_open I J U ?_⟩
   · intro x hx
@@ -1029,29 +1030,29 @@ private lemma exists_open_comap_eq_of_stalk_eq_on_set {X : Scheme.{u}}
     exact (le_iSup V ⟨W, hW⟩) hxW
   · intro x hx
     obtain ⟨W, hxW⟩ := Opens.mem_iSup.mp hx
-    rw [IdealSheafData.stalk_eq_map_germ I x W.1 hxW,
-      IdealSheafData.stalk_eq_map_germ J x W.1 hxW, W.2]
+    rw [IdealSheafData.stalk_eq_map_germ I x W.val hxW,
+      IdealSheafData.stalk_eq_map_germ J x W.val hxW, W.property]
 
 private lemma exists_component_genericPoint_eq_of_codimension_one
     {X : Scheme.{u}} (Z : X.IdealSheafData)
     (hlow : ∀ x ∈ Z.support, 1 ≤ codimension (IrreducibleCloseds.closureSingleton x))
     (x : X) (hx : x ∈ Z.support)
     (hcod : codimension (IrreducibleCloseds.closureSingleton x) = 1) :
-    ∃ C : irreducibleComponents Z.subscheme, Z.subschemeι C.2.1.genericPoint = x := by
+    ∃ C : irreducibleComponents Z.subscheme, Z.subschemeι C.property.1.genericPoint = x := by
   obtain ⟨z, rfl⟩ : x ∈ Set.range Z.subschemeι := by rwa [Z.range_subschemeι]
   let C : irreducibleComponents Z.subscheme :=
     ⟨irreducibleComponent z, irreducibleComponent_mem_irreducibleComponents z⟩
-  have hgen : closure ({C.2.1.genericPoint} : Set Z.subscheme) = C.1 :=
-    C.2.1.isGenericPoint_genericPoint_closure.trans
-      (isClosed_of_mem_irreducibleComponents C.1 C.2).closure_eq
-  have hz : Z.subschemeι z ∈ closure ({Z.subschemeι C.2.1.genericPoint} : Set X) := by
+  have hgen : closure ({C.property.1.genericPoint} : Set Z.subscheme) = C.val :=
+    C.property.1.isGenericPoint_genericPoint_closure.trans
+      (isClosed_of_mem_irreducibleComponents C.val C.property).closure_eq
+  have hz : Z.subschemeι z ∈ closure ({Z.subschemeι C.property.1.genericPoint} : Set X) := by
     rw [← Set.image_singleton, Z.subschemeι.isClosedEmbedding.closure_image_eq, hgen]
     exact ⟨z, mem_irreducibleComponent, rfl⟩
   have hle : IrreducibleCloseds.closureSingleton (Z.subschemeι z) ≤
-      IrreducibleCloseds.closureSingleton (Z.subschemeι C.2.1.genericPoint) :=
+      IrreducibleCloseds.closureSingleton (Z.subschemeι C.property.1.genericPoint) :=
     closure_minimal (Set.singleton_subset_iff.mpr hz) isClosed_closure
   have hc : codimension (IrreducibleCloseds.closureSingleton
-      (Z.subschemeι C.2.1.genericPoint)) = 1 := by
+      (Z.subschemeι C.property.1.genericPoint)) = 1 := by
     exact le_antisymm ((codimension_antitone_of_le hle).trans_eq hcod)
       (hlow _ (subschemeι_mem_support Z _))
   exact ⟨C, point_eq_of_closure_singletons (congrArg (fun A : IrreducibleCloseds X => (A : Set X))
@@ -1074,7 +1075,7 @@ public lemma stalk_finset_product {X : Scheme.{u}} {ι : Type v}
       ∏ i ∈ s, IdealSheafData.stalk (D i) x ^ n i := by
   obtain ⟨W, hxU⟩ := exists_affineOpen_mem x
   rw [IdealSheafData.stalk_eq_map_germ _ x W hxU, ideal_finset_product]
-  change (Ideal.mapHom (X.presheaf.germ W.1 x hxU).hom) _ = _
+  change (Ideal.mapHom (X.presheaf.germ W.val x hxU).hom) _ = _
   rw [map_prod]
   apply Finset.prod_congr rfl
   intro i hi
@@ -1107,15 +1108,15 @@ theorem exists_effectiveCartierDivisor_agree_off_codimension_two
     let _ : ∀ i, IsIntegral (D i).subscheme := fun i => (hD i).1
     have hpt : ∀ i (hi : i ∈ s),
         (D i).subschemeι (_root_.genericPoint (D i).subscheme) =
-          Z.subschemeι (Classical.choose (hsChosen i hi)).2.1.genericPoint := fun i hi =>
+          Z.subschemeι (Classical.choose (hsChosen i hi)).property.1.genericPoint := fun i hi =>
       divisor_genericPoint_eq_of_support_eq_closure (D i) _
         (Classical.choose_spec (hsChosen i hi)).2
     have horders : ∀ i (hi : i ∈ s), ∃ n : ℕ, n ≠ 0 ∧
         IdealSheafData.stalk Z
-          (Z.subschemeι (Classical.choose (hsChosen i hi)).2.1.genericPoint) =
+          (Z.subschemeι (Classical.choose (hsChosen i hi)).property.1.genericPoint) =
           IsLocalRing.maximalIdeal
             (X.presheaf.stalk
-              (Z.subschemeι (Classical.choose (hsChosen i hi)).2.1.genericPoint)) ^ n := by
+              (Z.subschemeι (Classical.choose (hsChosen i hi)).property.1.genericPoint)) ^ n := by
       intro i hi
       obtain ⟨hdom, hdvr⟩ := isDiscreteValuationRing_stalk_genericPoint (D i) (hD i).2
       exact exists_stalk_eq_maximalIdeal_pow_at_component Z (Classical.choose (hsChosen i hi))
@@ -1193,8 +1194,8 @@ theorem exists_effectiveCartierDivisor_agree_off_codimension_two
         rw [hpt i (htSub hi)]
         simpa [n, htSub hi] using (Classical.choose_spec (horders i (htSub hi))).2
       have hxiGeneric : ∀ i, (hi : i ∈ t) →
-          (D i).subschemeι (_root_.genericPoint (D i).subscheme) ∈ W.1 := fun i hi =>
-        genericPoint_mem_of_mem_support (D i) W.1 x (Finset.mem_filter.mp hi).2 hxW
+          (D i).subschemeι (_root_.genericPoint (D i).subscheme) ∈ W.val := fun i hi =>
+        genericPoint_mem_of_mem_support (D i) W.val x (Finset.mem_filter.mp hi).2 hxW
       have hZpow : ∀ i, (hi : i ∈ t) →
           Z.ideal W ≤ Ideal.span {f i} ^ n i := fun i hi =>
         ideal_le_span_pow_of_generic_order Z (D i) W
@@ -1213,13 +1214,13 @@ theorem exists_effectiveCartierDivisor_agree_off_codimension_two
         have hfi : f i ∈ (D j).ideal W := by
           rw [hspan j hj]
           exact (hprime j hj).mem_of_pow_mem (n i) hpow
-        have hfiMax := Ideal.mem_map_of_mem (X.presheaf.germ W.1 _ hxjW).hom hfi
+        have hfiMax := Ideal.mem_map_of_mem (X.presheaf.germ W.val _ hxjW).hom hfi
         rw [map_germ_ideal_genericPoint (D j) W hxjW] at hfiMax
         have hbasic : (D j).subschemeι (_root_.genericPoint (D j).subscheme) ∉
             X.basicOpen (f i) := fun hb =>
           (IsLocalRing.mem_maximalIdeal _).mp hfiMax ((Scheme.mem_basicOpen X (f i) _ hxjW).mp hb)
         have hzero : (D j).subschemeι (_root_.genericPoint (D j).subscheme) ∈
-            X.zeroLocus (U := W.1) ((D i).ideal W) := by
+            X.zeroLocus (U := W.val) ((D i).ideal W) := by
           rw [hspan i hi, Scheme.zeroLocus_span, Scheme.zeroLocus_singleton]
           exact hbasic
         have hsupport := support_eq_closure_of_codimension_one (D i) (hD i).2 _
@@ -1245,12 +1246,12 @@ theorem exists_effectiveCartierDivisor_agree_off_codimension_two
       obtain ⟨C, hCx⟩ := exists_component_genericPoint_eq_of_codimension_one Z
         (codimension_ge_one_of_mem_covered_support D hD hZ' hcover) x hx hcod
       have hCcod : codimension (IrreducibleCloseds.closureSingleton
-          (Z.subschemeι C.2.1.genericPoint)) = 1 := by rwa [hCx]
+          (Z.subschemeι C.property.1.genericPoint)) = 1 := by rwa [hCx]
       obtain ⟨i, hi, hisupport⟩ := hsComponents C hCcod
       rw [hCx] at hisupport
       have hix : (D i).subschemeι (_root_.genericPoint (D i).subscheme) = x :=
         divisor_genericPoint_eq_of_support_eq_closure (D i) x hisupport
-      have hchosen : Z.subschemeι (Classical.choose (hsChosen i hi)).2.1.genericPoint = x :=
+      have hchosen : Z.subschemeι (Classical.choose (hsChosen i hi)).property.1.genericPoint = x :=
         point_eq_of_closure_singletons
           ((Classical.choose_spec (hsChosen i hi)).2.symm.trans hisupport)
       have hZorder : IdealSheafData.stalk Z x =

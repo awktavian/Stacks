@@ -324,7 +324,7 @@ theorem stabilizerEquiv_apply_val {a b : ℕ} (hab : a ≠ b) (W : Over (lineSit
     (ψ : letI := overAlgebra (contains_line hU) W
       StabilizerAlgebra k (p ^ a) (p ^ b) →ₐ[k[X]]
         Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W.left, ⊤)) :
-    ((stabilizerEquiv p hab W ψ).1 : _) = ψ (Ideal.Quotient.mk _ (LaurentPolynomial.T 1)) :=
+    ((stabilizerEquiv p hab W ψ).val : _) = ψ (Ideal.Quotient.mk _ (LaurentPolynomial.T 1)) :=
   rfl
 
 /-- The unit attached by `stabilizerEquivInfty` to an algebra map is the image of `t`. -/
@@ -332,7 +332,7 @@ theorem stabilizerEquivInfty_apply_val (a : ℕ) (W : Over (lineSiteObject hU))
     (ψ : letI := overAlgebra (contains_line hU) W
       StabilizerAlgebraInfty k (p ^ a) →ₐ[k[X]]
         Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W.left, ⊤)) :
-    ((stabilizerEquivInfty p a W ψ).1 : _) = ψ (Ideal.Quotient.mk _ (LaurentPolynomial.T 1)) :=
+    ((stabilizerEquivInfty p a W ψ).val : _) = ψ (Ideal.Quotient.mk _ (LaurentPolynomial.T 1)) :=
   rfl
 
 end Stabilizer
@@ -361,7 +361,7 @@ theorem module_flat_of_isGerbe {𝒳 : Stack.AlgebraicStacks.{u, w} 𝒞 𝒵 (S
       (Stack.fullSubcategoryAlgebraicStack 𝒳 Q hQ))
     (x : 𝒳.val.val.p.Fiber
       (siteObject 𝒞 𝒵 (Space.contains_specULiftZ 𝒞) hR (specULiftZIsTerminal.from _)))
-    (hx : Q x.1) :
+    (hx : Q x.val) :
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
     ∀ (e : ∀ W, (W ⟶ Over.mk (algSiteHom hR A hA)) ≃ (𝒳.val.val.p.isomPresheaf x x).obj (op W)),
       (∀ ⦃W₁ W₂⦄ (u : W₁ ⟶ W₂) (m : W₂ ⟶ Over.mk (algSiteHom hR A hA)),
@@ -403,7 +403,7 @@ theorem eq_range_of_refines_of_forall_subset {σ : ι → Set X} (hσ : ∀ x, �
   ext t
   constructor
   · intro ht
-    obtain ⟨x, hx⟩ : t.Nonempty := Set.nonempty_iff_ne_empty.mpr fun he => hQs.1 (he ▸ ht)
+    obtain ⟨x, hx⟩ : t.Nonempty := Set.ne_empty_iff_nonempty.mp fun he => hQs.1 (he ▸ ht)
     obtain ⟨a, ha⟩ := hσ x
     obtain ⟨t', ht', hat'⟩ := href _ ⟨a, rfl⟩
     have htt' : t' = t := (hQs.2 x).unique ⟨ht', hat' ha⟩ ⟨ht, hx⟩
@@ -440,16 +440,16 @@ theorem chartIsomEquiv_map {T : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ
         (chartFiber.{u, w} p h')).obj (op W₂)) :
     (chartIsomEquiv.{u, w} p h h' W₁.hom
         (((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.isomPresheaf (chartFiber.{u, w} p h)
-          (chartFiber.{u, w} p h')).map u.op s)).1 =
-      Units.map (restrict u.left).toMonoidHom (chartIsomEquiv.{u, w} p h h' W₂.hom s).1 := by
+          (chartFiber.{u, w} p h')).map u.op s)).val =
+      Units.map (restrict u.left).toMonoidHom (chartIsomEquiv.{u, w} p h h' W₂.hom s).val := by
   have key : ∀ {V V' : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)} (f₂ : V ⟶ T)
       (g : V' ⟶ V) (f₁ : V' ⟶ T) (e : g ≫ f₂ = f₁)
       (s : ((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.isomPresheaf
         (chartFiber.{u, w} p h) (chartFiber.{u, w} p h')).obj (op (Over.mk f₂))),
       (chartIsomEquiv.{u, w} p h h' f₁
         (((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.isomPresheaf (chartFiber.{u, w} p h)
-          (chartFiber.{u, w} p h')).map (Over.homMk g e : Over.mk f₁ ⟶ Over.mk f₂).op s)).1 =
-        Units.map (restrict g).toMonoidHom (chartIsomEquiv.{u, w} p h h' f₂ s).1 := by
+          (chartFiber.{u, w} p h')).map (Over.homMk g e : Over.mk f₁ ⟶ Over.mk f₂).op s)).val =
+        Units.map (restrict g).toMonoidHom (chartIsomEquiv.{u, w} p h h' f₂ s).val := by
     rintro V V' f₂ g _ rfl s
     exact chartIsomEquiv_naturality.{u, w} p h h' f₂ g s
   exact key W₂.hom u.left W₁.hom (Over.w u) s

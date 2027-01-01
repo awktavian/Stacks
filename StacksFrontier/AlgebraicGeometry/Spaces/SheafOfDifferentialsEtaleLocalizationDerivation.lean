@@ -146,10 +146,10 @@ theorem postcomp_sharpIsoInv_d (p : U ⟶ Y) (q : U ⟶ V)
     (e : inverseImageStructureSheaf B S hS q ≅ inverseImageStructureSheaf B S hS p)
     (he : e.hom ≫ structureSharpInverseImage B S hS p =
       structureSharpInverseImage B S hS q)
-    {W : (SmallEtale B S hS U.1)ᵒᵖ} (x : (structureRingSheaf B S hS U).obj.obj W) :
+    {W : (SmallEtale B S hS U.obj)ᵒᵖ} (x : (structureRingSheaf B S hS U).obj.obj W) :
     ((universalDerivation B S hS q).postcomp (sharpIsoInv B S hS p q e he).val).d x =
       (universalDerivation B S hS p).d x :=
-  PresheafOfModules.Derivation.congr_d (postcomp_sharpIsoInv B S hS p q e he) x
+  PresheafOfModulesOfCommRing.Derivation.congr_d (postcomp_sharpIsoInv B S hS p q e he) x
 
 /-! ### The composite -/
 
@@ -162,7 +162,7 @@ theorem derivationEtalePullbackEquiv_localizationComposite_d (f : X ⟶ Y) (a : 
     (e : inverseImageStructureSheaf B S hS c ≅ inverseImageStructureSheaf B S hS ψ)
     (he : e.hom ≫ structureSharpInverseImage B S hS ψ =
       structureSharpInverseImage B S hS c)
-    {W : (SmallEtale B S hS U.1)ᵒᵖ} (x : (structureRingSheaf B S hS U).obj.obj W) :
+    {W : (SmallEtale B S hS U.obj)ᵒᵖ} (x : (structureRingSheaf B S hS U).obj.obj W) :
     (derivationEtalePullbackEquiv B S hS a ha f (sheafOfDifferentials B S hS ψ)
         (etaleSourceLocalizationHom B S hS a ha f ≫
           ((eqToIso (congrArg (fun g : U ⟶ Y => sheafOfDifferentials B S hS g) hcomm)).hom ≫
@@ -191,7 +191,7 @@ geometric steps separately. -/
 theorem universalDerivation_sheafOfDifferentialsEtaleLocalizationIso (f : X ⟶ Y) (a : U ⟶ X)
     (ψ : U ⟶ V) (b : V ⟶ Y) (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
     (hcomm : a ≫ f = ψ ≫ b)
-    {W : (SmallEtale B S hS U.1)ᵒᵖ} (x : (structureRingSheaf B S hS U).obj.obj W) :
+    {W : (SmallEtale B S hS U.obj)ᵒᵖ} (x : (structureRingSheaf B S hS U).obj.obj W) :
     (derivationEtalePullbackEquiv B S hS a ha f (sheafOfDifferentials B S hS ψ)
         (sheafOfDifferentialsEtaleLocalizationIso B S hS f a ψ b ha hb hcomm).hom).d x =
       (universalDerivation B S hS ψ).d x := by

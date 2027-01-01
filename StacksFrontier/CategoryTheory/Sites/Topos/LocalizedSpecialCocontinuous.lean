@@ -442,7 +442,7 @@ theorem isFiniteType_pushforward₀ [H.IsCocontinuous L L']
   classical
   obtain ⟨I, X, hX, hgen⟩ := hM.exists_generators
   let T : Set E := {U : E | ∃ i, Nonempty (H.obj U ⟶ X i)}
-  refine ⟨T, fun t ↦ t.1, ?_, ?_⟩
+  refine ⟨T, fun t ↦ t.val, ?_, ?_⟩
   · intro Z
     refine L.superset_covering ?_ (H.cover_lift L L' (hX (H.obj Z)))
     intro Y g hg
@@ -466,7 +466,7 @@ theorem isFiniteType_of_pushforward₀ [H.IsDenseSubsite L L']
     PresheafOfModules.IsFiniteType L' M := by
   classical
   obtain ⟨I, X, hX, hgen⟩ := hM.exists_generators
-  refine ⟨Set.range (fun i ↦ H.obj (X i)), fun t ↦ t.1, ?_, ?_⟩
+  refine ⟨Set.range (fun i ↦ H.obj (X i)), fun t ↦ t.val, ?_, ?_⟩
   · intro Z
     refine L'.superset_covering ?_
       (Stacks.LocalizedDenseSubsite.coversTop_map L L' H X hX Z)

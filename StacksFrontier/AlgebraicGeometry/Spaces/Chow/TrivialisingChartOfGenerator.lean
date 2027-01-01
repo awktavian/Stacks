@@ -85,26 +85,26 @@ the slice at `V` as a single copy of the structure sheaf, and
 `AlgebraicGeometry.Space.exists_generator_smul_of_isColimit` reads that presentation as the
 family. -/
 theorem isTrivialisingChart_of_bijective_smul {Y : AlgebraicSpaces B S hS}
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : IsCartesianOnAffineCharts G)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V))
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : IsCartesianOnAffineCharts G)
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffine (chartScheme V))
     (t : G.val.obj (op V))
-    (ht : Function.Bijective fun r : chartRing B S hS Y.1 Y.2 V ↦ r • t) :
+    (ht : Function.Bijective fun r : chartRing B S hS Y.obj Y.property V ↦ r • t) :
     IsTrivialisingChart B S hS G V := by
-  obtain ⟨ι, ⟨hc⟩⟩ := exists_isColimitCofanUnit_of_basis B S hS Y.1 Y.2 G hG hV
+  obtain ⟨ι, ⟨hc⟩⟩ := exists_isColimitCofanUnit_of_basis B S hS Y.obj Y.property G hG hV
     (basisOfBijectiveSmul B S hS G V t ht)
-  exact exists_generator_smul_of_isColimit B S hS Y.1 Y.2 G V ι hc
+  exact exists_generator_smul_of_isColimit B S hS Y.obj Y.property G V ι hc
 
 /-- **An invertible module is trivialised by every affine chart over which it has a free
 generator.**  This is `AlgebraicGeometry.Space.isTrivialisingChart_of_bijective_smul` with its
 cartesianness hypothesis discharged by
 `AlgebraicGeometry.Space.isCartesianOnAffineCharts_of_isInvertible`. -/
 theorem isTrivialisingChart_of_bijective_smul_of_isInvertible {Y : AlgebraicSpaces B S hS}
-    (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (G : Modules.{u, u} B S hS Y.obj Y.property)
     (hG : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS Y)
       (structureRingSheaf B S hS Y).property G)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V))
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffine (chartScheme V))
     (t : G.val.obj (op V))
-    (ht : Function.Bijective fun r : chartRing B S hS Y.1 Y.2 V ↦ r • t) :
+    (ht : Function.Bijective fun r : chartRing B S hS Y.obj Y.property V ↦ r • t) :
     IsTrivialisingChart B S hS G V :=
   isTrivialisingChart_of_bijective_smul B S hS G
     (isCartesianOnAffineCharts_of_isInvertible B S hS Y G hG) V hV t ht

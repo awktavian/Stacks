@@ -3,6 +3,7 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Category
 public import StacksFrontier.AlgebraicGeometry.Spaces.Descent.SpacesOverSpaces.DescentTransport
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Pullback of descent data for a single morphism of algebraic spaces

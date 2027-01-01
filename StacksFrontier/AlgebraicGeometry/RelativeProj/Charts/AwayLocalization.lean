@@ -190,7 +190,7 @@ public theorem isLocalization_awayMap (h : IsAwayDegreewise φ g) (hg : g ∈ �
   let := (Away.map φ b).toAlgebra
   constructor
   constructor
-  · exact fun y => isUnit_awayMap_powers h hg hb y y.2
+  · exact fun y => isUnit_awayMap_powers h hg hb y y.property
   · exact awayMap_surj h hg hb
   · exact fun hxy => awayMap_exists_of_eq h hg hb hxy
 

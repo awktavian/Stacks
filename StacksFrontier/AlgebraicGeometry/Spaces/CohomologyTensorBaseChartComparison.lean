@@ -107,6 +107,10 @@ No declaration here carries a `stacks` tag.
 * [Stacks Project, Tag 058G](https://stacks.math.columbia.edu/tag/058G)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_tensorByBaseChartModule
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -115,7 +119,6 @@ open Stacks.FlatDevissage
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.TensorByBaseModule hiding ringSheaf
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 noncomputable section
@@ -182,11 +185,11 @@ although the two are definitionally equal, the ring structures instance search f
 rings of global sections are not interchangeable for it — the additivity of a restriction of
 scalars written at the first spelling is not found when the functor is composed with one written
 at the second. -/
-def baseChartBaseRingHom (Y : AlgebraicSpaces B S hS) {V₀ : SmallEtale B S hS Y.1}
+def baseChartBaseRingHom (Y : AlgebraicSpaces B S hS) {V₀ : SmallEtale B S hS Y.obj}
     (hV₀ : IsTerminal V₀) :
     baseChartRing B S hS Y V₀ →+*
       RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj :=
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj :=
   (globalSectionsChartRingEquiv B S hS Y hV₀).symm.toRingHom
 
 /-- **The ring map `A ⟶ Γ(X, 𝒪_X)` attached to a morphism `f : X ⟶ Y` and a terminal chart of
@@ -194,19 +197,19 @@ def baseChartBaseRingHom (Y : AlgebraicSpaces B S hS) {V₀ : SmallEtale B S hS 
 restrictions to the charts of `X`.  This is the global-section form of
 `AlgebraicGeometry.Space.baseChartCoefficientMap`, and it is the ring map along which every
 category below is read over `A`. -/
-def baseChartGlobalSectionRingHom (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
+def baseChartGlobalSectionRingHom (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
     (hV₀ : IsTerminal V₀) :
     baseChartRing B S hS Y V₀ →+*
       RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj :=
-  globalSectionRingHomOfHom _ (SmallEtale.topology B S hS X.1)
-    (structureSheaf B S hS X.1 X.2) (baseChartCoefficientMap B S hS f hV₀)
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj :=
+  globalSectionRingHomOfHom _ (SmallEtale.topology B S hS X.obj)
+    (structureSheaf B S hS X.obj X.property) (baseChartCoefficientMap B S hS f hV₀)
 
 /-- **The ring map `A ⟶ Γ(X, 𝒪_X)` factors through `Γ(Y, 𝒪_Y)`**: it is the chart equivalence
 of the base followed by the comparison of global function rings of **Stacks 0732**.  Indeed
 `AlgebraicGeometry.Space.globalFunctionsChartRestriction` is evaluation of a compatible family
 at a chart, so the family of restrictions of a global function *is* that global function. -/
-theorem baseChartGlobalSectionRingHom_eq (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
+theorem baseChartGlobalSectionRingHom_eq (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
     (hV₀ : IsTerminal V₀) :
     baseChartGlobalSectionRingHom B S hS f hV₀ =
       (globalSectionsRingHomSite B S hS f).comp (baseChartBaseRingHom B S hS Y hV₀) :=
@@ -215,53 +218,55 @@ theorem baseChartGlobalSectionRingHom_eq (f : X ⟶ Y) {V₀ : SmallEtale B S hS
 /-- **Reading a `Γ(Y, 𝒪_Y)`-module as a module over the coordinate ring `A` of the base.**  This
 is restriction of scalars along `AlgebraicGeometry.Space.baseChartBaseRingHom`, the inverse of
 the chart equivalence, which is the ring map `A ⟶ Γ(Y, 𝒪_Y)`. -/
-abbrev baseChartRestrictScalars (Y : AlgebraicSpaces B S hS) {V₀ : SmallEtale B S hS Y.1}
+abbrev baseChartRestrictScalars (Y : AlgebraicSpaces B S hS) {V₀ : SmallEtale B S hS Y.obj}
     (hV₀ : IsTerminal V₀) :
     ModuleCat.{u + 1} (RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj) ⥤
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj) ⥤
       ModuleCat.{u + 1} (baseChartRing B S hS Y V₀) :=
   ModuleCat.restrictScalars (baseChartBaseRingHom B S hS Y hV₀)
 
 /-- **The cohomology `H^i(X, −)` of `𝒪_X`-modules, read as a module over the coordinate ring
 `A` of the base.**  The two inner factors are kept together because **Stacks 073E** is available
 for their composite, as `AlgebraicGeometry.Space.preservesColimit_cohomologyOverBase`. -/
-abbrev cohomologyFunctorOverBaseChart (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
+abbrev cohomologyFunctorOverBaseChart (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
     (hV₀ : IsTerminal V₀) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    Modules.{u, u} B S hS X.1 X.2 ⥤ ModuleCat.{u + 1} (baseChartRing B S hS Y V₀) :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    Modules.{u, u} B S hS X.obj X.property ⥤ ModuleCat.{u + 1} (baseChartRing B S hS Y V₀) :=
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i ⋙
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i ⋙
       globalSectionsRestrictScalars B S hS f) ⋙
     baseChartRestrictScalars B S hS Y hV₀
 
 /-- **The functor `M ↦ H^i(X, 𝓕 ⊗_A M)`** of the dévissage of **Stacks 073K**, part (2): an
 `A`-module in `Type u` is tensored into `𝓕` and the cohomology of the result is read back over
 `A`.  Nothing is assumed of `X` for the functor to exist. -/
-def cohomologyTensorFunctor (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀)
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+def cohomologyTensorFunctor (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀)
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     ModuleCat.{u} (baseChartRing B S hS Y V₀) ⥤
       ModuleCat.{u + 1} (baseChartRing B S hS Y V₀) :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   tensorByBaseChartModule B S hS f hV₀ 𝓕 ⋙ cohomologyFunctorOverBaseChart B S hS f hV₀ i
 
 /-- **`M ↦ H^i(X, 𝓕 ⊗_A M)` is additive.**  Tensoring is additive with nothing assumed of `X`,
 a right derived functor of an additive functor is additive, and restriction of scalars is
 additive. -/
-instance additive_cohomologyTensorFunctor (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
-    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.1 X.2) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+theorem additive_cohomologyTensorFunctor (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
+    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.obj X.property) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i).Additive := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   have h1 : (tensorByBaseChartModule B S hS f hV₀ 𝓕).Additive := inferInstance
   have h2 : ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i).Additive :=
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i).Additive :=
     inferInstance
   have h3 : (globalSectionsRestrictScalars B S hS f).Additive := inferInstance
   have h4 : (baseChartRestrictScalars B S hS Y hV₀).Additive := inferInstance
   dsimp only [cohomologyTensorFunctor, cohomologyFunctorOverBaseChart]
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.additive_cohomologyTensorFunctor
 
 /-- **`M ↦ H^i(X, 𝓕 ⊗_A M)` is `A`-linear.**
 
@@ -274,35 +279,35 @@ of the chart equivalence.  Global sections are `Γ(X, 𝒪_X)`-linear, hence `A`
 by `ModuleCat.linear_restrictScalars_comp` and
 `ModuleCat.linear_restrictScalars_base`, the first through
 `AlgebraicGeometry.Space.baseChartGlobalSectionRingHom_eq`. -/
-theorem linear_cohomologyTensorFunctor (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
-    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.1 X.2) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    letI := linearOfHom (baseChartRing B S hS Y V₀) (SmallEtale.topology B S hS X.1)
-      (structureSheaf B S hS X.1 X.2) (baseChartCoefficientMap B S hS f hV₀)
+theorem linear_cohomologyTensorFunctor (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
+    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.obj X.property) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    letI := linearOfHom (baseChartRing B S hS Y V₀) (SmallEtale.topology B S hS X.obj)
+      (structureSheaf B S hS X.obj X.property) (baseChartCoefficientMap B S hS f hV₀)
     letI := Linear.ofRingHom (D := ModuleCat.{u + 1} (RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj))
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj))
       (baseChartGlobalSectionRingHom B S hS f hV₀)
     letI := Linear.ofRingHom (D := ModuleCat.{u + 1} (RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj))
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj))
       (baseChartBaseRingHom B S hS Y hV₀)
     Functor.Linear (baseChartRing B S hS Y V₀)
       (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  let : Linear (baseChartRing B S hS Y V₀) (Modules.{u, u} B S hS X.1 X.2) :=
-    linearOfHom (baseChartRing B S hS Y V₀) (SmallEtale.topology B S hS X.1)
-      (structureSheaf B S hS X.1 X.2) (baseChartCoefficientMap B S hS f hV₀)
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  let : Linear (baseChartRing B S hS Y V₀) (Modules.{u, u} B S hS X.obj X.property) :=
+    linearOfHom (baseChartRing B S hS Y V₀) (SmallEtale.topology B S hS X.obj)
+      (structureSheaf B S hS X.obj X.property) (baseChartCoefficientMap B S hS f hV₀)
   let := Linear.ofRingHom (D := ModuleCat.{u + 1} (RingCat.sectionsSubring
-    (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj))
+    (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj))
     (baseChartGlobalSectionRingHom B S hS f hV₀)
   let := Linear.ofRingHom (D := ModuleCat.{u + 1} (RingCat.sectionsSubring
-    (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj))
+    (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj))
     (baseChartBaseRingHom B S hS Y hV₀)
   have hGS : Functor.Linear (baseChartRing B S hS Y V₀)
       (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
     Functor.linear_ofRingHom (baseChartGlobalSectionRingHom B S hS f hV₀)
       (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
   have := ModuleCat.linear_restrictScalars_comp.{u + 1}
     (baseChartBaseRingHom B S hS Y hV₀)
     (globalSectionsRingHomSite B S hS f) (baseChartGlobalSectionRingHom B S hS f hV₀)
@@ -312,12 +317,12 @@ theorem linear_cohomologyTensorFunctor (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y
   have : Functor.Linear (baseChartRing B S hS Y V₀)
       (tensorByBaseChartModule B S hS f hV₀ 𝓕) :=
     tensorByBaseModuleOfHom_linear (baseChartRing B S hS Y V₀)
-      (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) 𝓕
+      (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property) 𝓕
       (baseChartCoefficientMap B S hS f hV₀)
   dsimp only [cohomologyTensorFunctor, cohomologyFunctorOverBaseChart]
   have : Functor.Linear (baseChartRing B S hS Y V₀)
       ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i) :=
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i) :=
     inferInstance
   infer_instance
 
@@ -328,13 +333,13 @@ ones by **Stacks 073E**, in the form
 `AlgebraicGeometry.Space.preservesColimit_cohomologyOverBase`; and restriction of scalars
 preserves all colimits, being a left adjoint to coextension of scalars. -/
 theorem preservesFilteredColimitsOfSize_cohomologyTensorFunctor (hZ : B.Contains (⊤_ Scheme.{u}))
-    (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     PreservesFilteredColimitsOfSize.{u, u} (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   have hrest : PreservesColimitsOfSize.{u, u}
       (baseChartRestrictScalars B S hS Y hV₀) :=
     (ModuleCat.restrictCoextendScalarsAdj.{u + 1, u, u + 1}
@@ -345,14 +350,14 @@ theorem preservesFilteredColimitsOfSize_cohomologyTensorFunctor (hZ : B.Contains
       𝓕).preservesColimitsOfShape
   have h2 : PreservesColimitsOfShape I
       ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i ⋙
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i ⋙
         globalSectionsRestrictScalars B S hS f) :=
     ⟨fun {D} => preservesColimit_cohomologyOverBase B S hS hZ f hqc hqs i D⟩
   have h3 : PreservesColimitsOfShape I (baseChartRestrictScalars B S hS Y hV₀) :=
     hrest.preservesColimitsOfShape
   have h4 : PreservesColimitsOfShape I
       (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i ⋙
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i ⋙
         globalSectionsRestrictScalars B S hS f) ⋙
           baseChartRestrictScalars B S hS Y hV₀) :=
     Limits.comp_preservesColimitsOfShape _ _
@@ -364,13 +369,13 @@ theorem preservesFilteredColimitsOfSize_cohomologyTensorFunctor (hZ : B.Contains
 free `A`-module of rank one is the cohomology of `𝓕` itself.  This is the cohomology functor
 applied to `AlgebraicGeometry.Space.tensorByBaseChartModuleUnitIso`, and it is the component at
 which the dévissage of **Stacks 058G** has to see the comparison invertible. -/
-def cohomologyTensorFunctorUnitIso (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
-    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.1 X.2) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+def cohomologyTensorFunctorUnitIso (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
+    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.obj X.property) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i).obj
         (unitModule (baseChartRing B S hS Y V₀)) ≅
       (cohomologyFunctorOverBaseChart B S hS f hV₀ i).obj 𝓕 :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   (cohomologyFunctorOverBaseChart B S hS f hV₀ i).mapIso
     (tensorByBaseChartModuleUnitIso B S hS f hV₀ 𝓕)
 
@@ -385,11 +390,11 @@ The three structural hypotheses the comparison needs are the three results above
 is the only one that assumes anything of `X`, and what it assumes is what **Stacks 073E**
 assumes: quasi-compactness and absolute quasi-separatedness. -/
 def cohomologyTensorComparison (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y)
-    {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     haveI : Functor.Linear (baseChartRing B S hS Y V₀)
         (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) :=
       linear_cohomologyTensorFunctor B S hS f hV₀ 𝓕 i
@@ -399,7 +404,7 @@ def cohomologyTensorComparison (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y)
     tensorLeftFunctor ((cohomologyTensorFunctor B S hS f hV₀ 𝓕 i).obj
         (unitModule (baseChartRing B S hS Y V₀))) ⟶
       cohomologyTensorFunctor B S hS f hV₀ 𝓕 i :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   haveI : Functor.Linear (baseChartRing B S hS Y V₀)
       (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) :=
     linear_cohomologyTensorFunctor B S hS f hV₀ 𝓕 i
@@ -415,15 +420,15 @@ def cohomologyTensorComparison (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y)
 commute with such colimits, and at the free module of rank one the comparison is the right
 unitor. -/
 theorem isIso_cohomologyTensorComparison_app_of_flat (hZ : B.Contains (⊤_ Scheme.{u}))
-    (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2) (i : ℕ)
+    (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property) (i : ℕ)
     (M : ModuleCat.{u} (baseChartRing B S hS Y V₀))
     [Module.Flat (baseChartRing B S hS Y V₀) M] :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     IsIso ((cohomologyTensorComparison B S hS hZ f hV₀ hqc hqs 𝓕 i).app M) :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   have : Functor.Linear (baseChartRing B S hS Y V₀)
       (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) :=
     linear_cohomologyTensorFunctor B S hS f hV₀ 𝓕 i

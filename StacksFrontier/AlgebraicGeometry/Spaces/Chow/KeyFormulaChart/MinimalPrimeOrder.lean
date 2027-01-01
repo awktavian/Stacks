@@ -107,14 +107,15 @@ theorem ordTotalFracInt_eq_of_map_eq_mul
     IsLocalization.mk'_eq_iff_eq] at h
   have hC : φ' (b' : A') * φ (a : A) = φ (b : A) * (w * φ' (a' : A')) :=
     IsFractionRing.injective C L h
-  have hb : φ (b : A) ∈ C⁰ := hφ b.2
-  have hb' : φ' (b' : A') ∈ C⁰ := hφ' b'.2
+  have hb : φ (b : A) ∈ C⁰ := hφ b.property
+  have hb' : φ' (b' : A') ∈ C⁰ := hφ' b'.property
   have hlen := congrArg (Ring.ord C) hC
   rw [Ring.ord_mul' C hb', Ring.ord_mul' C hb, Ring.ord_mul_of_isUnit_left hw, hord, hord,
     hord', hord'] at hlen
-  rw [← ENat.natCast_toNat (Ring.ord_ne_top a.2), ← ENat.natCast_toNat (Ring.ord_ne_top b.2),
-    ← ENat.natCast_toNat (Ring.ord_ne_top a'.2),
-    ← ENat.natCast_toNat (Ring.ord_ne_top b'.2)] at hlen
+  rw [← ENat.natCast_toNat (Ring.ord_ne_top a.property),
+      ← ENat.natCast_toNat (Ring.ord_ne_top b.property),
+    ← ENat.natCast_toNat (Ring.ord_ne_top a'.property),
+    ← ENat.natCast_toNat (Ring.ord_ne_top b'.property)] at hlen
   norm_cast at hlen
   omega
 
@@ -173,10 +174,10 @@ outside `𝔭`, minimal primes consisting of zerodivisors, and `O/𝔭` is a dom
 theorem nonZeroDivisors_le_comap_quotient_minimalPrimes (p : minimalPrimes O) :
     O⁰ ≤ (O ⧸ (p : Ideal O))⁰.comap (Ideal.Quotient.mk (p : Ideal O)) := by
   intro x hx
-  have : (p : Ideal O).IsPrime := p.2.1.1
+  have : (p : Ideal O).IsPrime := p.property.1.1
   refine mem_nonZeroDivisors_of_ne_zero ?_
   rw [Ne, Ideal.Quotient.eq_zero_iff_mem]
-  exact fun hxp ↦ notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hxp p.2 hx
+  exact fun hxp ↦ notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hxp p.property hx
 
 /-- **The reading of a fraction modulo a minimal prime.** The map `Q(O) → Frac(O/𝔭)` induced by
 the quotient map at a minimal prime `𝔭` of `O`. -/
@@ -189,7 +190,7 @@ theorem minimalPrimeFractionMap_mk' (p : minimalPrimes O) (a : O) (b : O⁰) :
     minimalPrimeFractionMap (K := K) p (IsLocalization.mk' K a b) =
       IsLocalization.mk' (FractionRing (O ⧸ (p : Ideal O))) (Ideal.Quotient.mk (p : Ideal O) a)
         (⟨Ideal.Quotient.mk (p : Ideal O) (b : O),
-          nonZeroDivisors_le_comap_quotient_minimalPrimes p b.2⟩ : (O ⧸ (p : Ideal O))⁰) :=
+          nonZeroDivisors_le_comap_quotient_minimalPrimes p b.property⟩ : (O ⧸ (p : Ideal O))⁰) :=
   IsLocalization.map_mk' ..
 
 /-- The quotient of a ring of Krull dimension at most one is again of Krull dimension at most
@@ -204,7 +205,7 @@ variable [IsNoetherianRing O] [Ring.KrullDimLE 1 O]
 total ring of fractions of `O` and a minimal prime `𝔭`, the order of vanishing of the image of
 `f` in the fraction field of the Noetherian local domain `O/𝔭` of dimension at most one. -/
 def minimalPrimeOrd (p : minimalPrimes O) (f : K) (hf : IsUnit f) : ℤ :=
-  have : (p : Ideal O).IsPrime := p.2.1.1
+  have : (p : Ideal O).IsPrime := p.property.1.1
   have := krullDimLE_one_quotient (O := O) (p : Ideal O)
   ordTotalFracInt (O ⧸ (p : Ideal O)) (minimalPrimeFractionMap p f) (hf.map _)
 
@@ -215,15 +216,15 @@ theorem minimalPrimeOrd_mk' (p : minimalPrimes O) (a b : O⁰)
     minimalPrimeOrd p (IsLocalization.mk' K (a : O) b) hf =
       ((Ring.ord (O ⧸ (p : Ideal O)) (Ideal.Quotient.mk (p : Ideal O) (a : O))).toNat : ℤ) -
         ((Ring.ord (O ⧸ (p : Ideal O)) (Ideal.Quotient.mk (p : Ideal O) (b : O))).toNat : ℤ) := by
-  have : (p : Ideal O).IsPrime := p.2.1.1
+  have : (p : Ideal O).IsPrime := p.property.1.1
   have := krullDimLE_one_quotient (O := O) (p : Ideal O)
   have hcongr := minimalPrimeFractionMap_mk' (K := K) p (a : O) b
   have hu' := hcongr ▸ hf.map (minimalPrimeFractionMap (K := K) p)
   unfold minimalPrimeOrd
   refine (ordTotalFracInt_congr _ _ hu' hcongr).trans ?_
   exact ordTotalFracInt_mk' (O ⧸ (p : Ideal O))
-    ⟨_, nonZeroDivisors_le_comap_quotient_minimalPrimes p a.2⟩
-    ⟨_, nonZeroDivisors_le_comap_quotient_minimalPrimes p b.2⟩ _
+    ⟨_, nonZeroDivisors_le_comap_quotient_minimalPrimes p a.property⟩
+    ⟨_, nonZeroDivisors_le_comap_quotient_minimalPrimes p b.property⟩ _
 
 /-- The order of vanishing along the branch through a minimal prime depends neither on the
 proof that the function is a unit nor on its representative. -/
@@ -245,8 +246,8 @@ theorem ordTotalFracInt_eq_finsum_minimalPrimeOrd [IsLocalRing O] [IsReduced O]
     ordTotalFracInt O f hf = ∑ᶠ p : minimalPrimes O, minimalPrimeOrd p f hf := by
   obtain ⟨a, b, rfl⟩ := exists_mk'_eq_of_isUnit (A := O) hf
   rw [ordTotalFracInt_mk' O a b hf,
-    Stacks.Chow.ord_toNat_eq_finsum_minimalPrimes hdim a.2,
-    Stacks.Chow.ord_toNat_eq_finsum_minimalPrimes hdim b.2]
+    Stacks.Chow.ord_toNat_eq_finsum_minimalPrimes hdim a.property,
+    Stacks.Chow.ord_toNat_eq_finsum_minimalPrimes hdim b.property]
   have hfin := minimalPrimes.finite_of_isNoetherianRing O
   have : Fintype (minimalPrimes O) := hfin.fintype
   rw [finsum_mem_eq_finite_toFinset_sum _ hfin, finsum_mem_eq_finite_toFinset_sum _ hfin,

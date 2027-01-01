@@ -84,7 +84,7 @@ variable (m : ℕ) (S : Scheme.{u})
 instance uniqueKoszulIndexTop (n : ℕ) : Unique (koszulIndex (n + 1) ((n : ℤ) + 1)) where
   default := ⟨Finset.univ, by simp⟩
   uniq a := Subtype.ext (Finset.eq_univ_of_card _ (by
-    have := a.2
+    have := a.property
     simp only [Fintype.card_fin]
     omega))
 

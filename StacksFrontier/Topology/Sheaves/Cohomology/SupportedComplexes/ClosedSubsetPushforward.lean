@@ -143,7 +143,7 @@ theorem pushforward_supported (X : RingedSpace.{u, u}) (Z : Set X.carrier) (hZ :
     rintro ⟨z, rfl⟩
     exact hx z.property
   have hnot : x ∉ Stacks.AbelianSheaf.support G := fun hs ↦ hxrange (hsupport hs)
-  have hzero : IsZero (TopCat.Presheaf.stalk G.1 x) := by
+  have hzero : IsZero (TopCat.Presheaf.stalk G.obj x) := by
     by_contra hnonzero
     exact hnot hnonzero
   exact hzero

@@ -158,7 +158,7 @@ theorem exists_integral_mem_of_ne_bot [Finite ι] {W : Submodule E (ι → E)} (
       funext i
       simp
     exact (smul_eq_zero.1 this).resolve_left
-      (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.2)
+      (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.property)
   · rw [hvw]
     exact W.smul_mem _ hw
 
@@ -201,7 +201,7 @@ theorem exists_primitive_integral_form_of_ne_top {ℓ : O} (hℓ0 : ℓ ≠ 0) (
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors O) fc
   choose g hg using hb
   have hb0 : algebraMap O E (b : O) ≠ 0 :=
-    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.2
+    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.property
   have hfc0 : ∀ i, g i = 0 → fc i = 0 := fun i hi => by
     have := hg i
     rw [hi, map_zero, Algebra.smul_def] at this
@@ -212,7 +212,7 @@ theorem exists_primitive_integral_form_of_ne_top {ℓ : O} (hℓ0 : ℓ ≠ 0) (
     refine LinearMap.ext fun x => ?_
     rw [LinearMap.pi_apply_eq_sum_univ f x, LinearMap.zero_apply]
     refine Finset.sum_eq_zero fun i _ => ?_
-    show x i • fc i = 0
+    change x i • fc i = 0
     rw [hfc0 i (congrFun h0 i), smul_zero]
   obtain ⟨k, h, hgh, j, hj⟩ := exists_eq_pow_smul_of_ne_zero hℓ0 hℓu hℓ hg0
   refine ⟨h, ⟨j, hj⟩, fun v hv => ?_⟩
@@ -233,7 +233,7 @@ theorem exists_primitive_integral_form_of_ne_top {ℓ : O} (hℓ0 : ℓ ≠ 0) (
     rw [map_mul, hfc i, smul_eq_mul]
     ring
   rw [this]
-  show _ * ∑ i, algebraMap O E (v i) • f (fun j => if i = j then 1 else 0) = 0
+  change _ * ∑ i, algebraMap O E (v i) • f (fun j => if i = j then 1 else 0) = 0
   rw [hfv, mul_zero]
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -267,7 +267,7 @@ theorem exists_pow_smul_not_mem_latticeLevel [Finite ι] {ℓ : O} (hℓ0 : ℓ 
     have hN : ℓ ^ (N + 1) = ℓ ^ c * ℓ ^ (N + 1 - c) := by
       rw [← pow_add, Nat.add_sub_cancel' (show c ≤ N + 1 by omega)]
     simp only [hz, mul_add, Finset.sum_add_distrib, mul_ite, mul_one, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [hN, Finset.mul_sum, Finset.mul_sum]
     congr 1
     · ring
@@ -301,9 +301,9 @@ theorem exists_levelDichotomy_of_absIrr_pow (K : Type*) [Field K] [IsAlgClosed K
       (∀ r : R, ℓ ^ N • r ≠ 0 → ∃ t : R, algebraMap O R ℓ ^ (a + 1) = r * t) →
       ∀ S : Submodule R (ι → R), (∀ M ∈ S₀, ∀ v ∈ S, M.map (algebraMap O R) *ᵥ v ∈ S) →
         (∃ x ∈ S, ℓ ^ N • x ≠ 0) → ∀ w : ι → R, ℓ ^ (c₀ + a) • w ∈ S := by
-  have hspan : Submodule.span E (Set.range fun a : S₀ => a.1.map (algebraMap O E)) = ⊤ :=
-    span_range_eq_top_of_forall_mulVec_map_mem (K := K) (fun a : S₀ => a.1.map (algebraMap O E))
-      (fun a b => ⟨⟨a.1 * b.1, hmul a.1 a.2 b.1 b.2⟩, (Matrix.map_mul).symm⟩)
+  have hspan : Submodule.span E (Set.range fun a : S₀ => a.val.map (algebraMap O E)) = ⊤ :=
+    span_range_eq_top_of_forall_mulVec_map_mem (K := K) (fun a : S₀ => a.val.map (algebraMap O E))
+      (fun a b => ⟨⟨a.val * b.val, hmul a.val a.property b.val b.property⟩, (Matrix.map_mul).symm⟩)
       ⟨⟨1, hone⟩, Matrix.map_one _ (map_zero _) (map_one _)⟩
       (fun W hW => hirr W fun a ha v hv => hW ⟨a, ha⟩ v hv)
   obtain ⟨d, hd, hdS⟩ := exists_ne_zero_smul_mem_span_of_span_map_eq_top E S₀ hspan

@@ -99,7 +99,7 @@ private theorem exists_ne_zero_smul_single_mem_of_span_eq_top [DecidableEq ι]
   refine ⟨b, nonZeroDivisors.ne_zero hb, ?_⟩
   choose a ha using hint
   have : φ (b • (Pi.single i 1 : ι → O)) =
-      φ (∑ v ∈ c.support.attach, a v.1 v.2 • v.1) := by
+      φ (∑ v ∈ c.support.attach, a v.val v.property • v.val) := by
     rw [map_smul, map_sum]
     have h1 : φ (Pi.single i 1) = (Pi.single i 1 : ι → E) := by
       ext k
@@ -107,15 +107,15 @@ private theorem exists_ne_zero_smul_single_mem_of_span_eq_top [DecidableEq ι]
     rw [h1, ← hsum, Finsupp.linearCombination_apply, Finsupp.sum, Finset.smul_sum,
       ← Finset.sum_attach]
     refine Finset.sum_congr rfl fun v _ => ?_
-    have hav := ha v.1 v.2
+    have hav := ha v.val v.property
     simp only [Algebra.smul_def] at hav
     ext k
-    have hφv : φ v.1 k = algebraMap O E (v.1 k) := rfl
+    have hφv : φ v.val k = algebraMap O E (v.val k) := rfl
     rw [Pi.smul_apply, Pi.smul_apply, LinearMap.map_smul, Pi.smul_apply, hφv, Function.comp_apply,
       smul_eq_mul, Algebra.smul_def, Algebra.smul_def, hav]
     ring
   rw [hφ this]
-  exact Submodule.sum_mem _ fun v _ => Submodule.smul_mem _ _ (hc v.2)
+  exact Submodule.sum_mem _ fun v _ => Submodule.smul_mem _ _ (hc v.property)
 
 /-- **A submodule of `ι → O` whose image spans `ι → E` contains `d • (ι → O)`** for a nonzero
 `d ∈ O`. -/

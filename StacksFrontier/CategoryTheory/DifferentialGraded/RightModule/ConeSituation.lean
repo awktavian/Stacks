@@ -52,23 +52,23 @@ namespace RightModule
 the shift `f⟦1⟧ : M⟦1⟧ ⟶ N⟦1⟧`. -/
 theorem coneConnecting (f : (rightModuleCategory.{w} C).Cocycle M N) :
     GradedSplitShortExact.connectingCocycle (rightModuleShiftAxiomB.{w} C)
-        (coneSequenceOf f.1 f.2) =
+        (coneSequenceOf f.val f.property) =
       ((rightModuleShiftAxiomB.{w} C).shiftFunctor 1).mapCocycle f := by
   refine Subtype.ext ?_
   refine hom_ext fun x i j e a => ?_
-  have hr : app ((((rightModuleShiftAxiomB.{w} C).shiftFunctor 1).mapCocycle f).1) e a =
-      app f.1 (show i + 1 + 0 = j + 1 by omega) a := by
-    change app (shiftMap f.1 1) e a = _
+  have hr : app ((((rightModuleShiftAxiomB.{w} C).shiftFunctor 1).mapCocycle f).val) e a =
+      app f.val (show i + 1 + 0 = j + 1 by omega) a := by
+    change app (shiftMap f.val 1) e a = _
     rw [app_shiftMap]
     norm_num
   refine Eq.trans ?_ hr.symm
-  change app (coneFst f.1 f.2) (show i + (0 + 1) + 0 = j + 1 by omega)
-      (app (homD (coneInr f.1 f.2)) (rfl : i + (0 + 1) = i + (0 + 1)) a) = _
+  change app (coneFst f.val f.property) (show i + (0 + 1) + 0 = j + 1 by omega)
+      (app (homD (coneInr f.val f.property)) (rfl : i + (0 + 1) = i + (0 + 1)) a) = _
   simp only [app_homD, app_coneInr, coneOf_d, coneD_mk, Int.natAbs_zero, pow_zero, one_smul,
     d_zero, zero_add, app_sub, app_coneFst, map_zero, sub_zero]
-  rw [shift_objCast, app_objCast f.1 (show i + 1 = i + 0 + 1 by omega)
+  rw [shift_objCast, app_objCast f.val (show i + 1 = i + 0 + 1 by omega)
       (show i + 0 + 1 + 0 = i + (0 + 1) by omega) (show i + 1 + 0 = i + (0 + 1) by omega),
-    objCast_app' f.1 (show i + 1 + 0 = i + (0 + 1) by omega)
+    objCast_app' f.val (show i + 1 + 0 = i + (0 + 1) by omega)
       (show i + (0 + 1) = j + 1 by omega) (show i + 1 + 0 = j + 1 by omega)]
 
 end RightModule
@@ -81,8 +81,8 @@ def rightModuleConeSituation (C : DGCategory.{v, u} R) :
     ConeSituation (rightModuleCategory.{w} C) where
   directSum := rightModuleDirectSumAxiom.{w} C
   shift := rightModuleShiftAxiomB.{w} C
-  cone := by intro M N f; exact RightModule.coneOf f.1 f.2
-  coneSequence := by intro M N f; exact RightModule.coneSequenceOf f.1 f.2
+  cone := by intro M N f; exact RightModule.coneOf f.val f.property
+  coneSequence := by intro M N f; exact RightModule.coneSequenceOf f.val f.property
   cone_connecting := by intro M N f; exact RightModule.coneConnecting f
 
 open CategoryTheory CategoryTheory.Limits in

@@ -58,7 +58,7 @@ public theorem exists_continuous_monoidHom_of_dense_zpowers {G H : Type*} [Group
   let Γ : Subgroup (G × H) := S.topologicalClosure
   have : CompactSpace Γ := isCompact_iff_compactSpace.1 S.isClosed_topologicalClosure.isCompact
   let π : Γ →* G := (MonoidHom.fst G H).comp Γ.subtype
-  have hπc : Continuous π := continuous_fst.comp continuous_subtype_val
+  have hπc : Continuous π := continuous_fst.comp continuous_subtypeVal
   have hgv : ((g, v) : G × H) ∈ Γ := S.le_topologicalClosure (Subgroup.mem_zpowers _)
   have hsurj : Function.Surjective π := by
     have hsub : (Subgroup.zpowers g : Set G) ⊆ Set.range π := by
@@ -90,7 +90,7 @@ public theorem exists_continuous_monoidHom_of_dense_zpowers {G H : Type*} [Group
   let e : Γ ≃* G := MulEquiv.ofBijective π ⟨hinj, hsurj⟩
   let hom : Γ ≃ₜ G := hπc.homeoOfEquivCompactToT2 (f := e.toEquiv)
   refine ⟨(MonoidHom.snd G H).comp (Γ.subtype.comp e.symm.toMonoidHom), ?_, ?_⟩
-  · exact continuous_snd.comp (continuous_subtype_val.comp hom.symm.continuous)
+  · exact continuous_snd.comp (continuous_subtypeVal.comp hom.symm.continuous)
   · have he : e.symm g = ⟨(g, v), hgv⟩ := e.symm_apply_eq.2 rfl
     simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, he]
     rfl
@@ -152,12 +152,13 @@ connected scheme `X` locally of finite type over a finite field `k`, a geometric
 `ker(π₁(X, x̄) → π₁(Spec k))`, with `χ(F_y) = u ^ deg y` at the geometric Frobenius element of
 every closed point `y`. It is `π₁(X, x̄) → π₁(Spec k) → ℤ_ℓˣ`, the second map sending the
 Frobenius `Φ` of `k` to `u⁻¹`. -/
-public theorem exists_unramifiedCharacter {k : Type u} [Field k] [Fintype k] {X : Scheme.{u}}
+public theorem exists_unramifiedCharacter {k : Type u} [Field k] [Finite k] {X : Scheme.{u}}
     [ConnectedSpace X] (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : GeometricPoint X)
     (ℓ : ℕ) [Fact ℓ.Prime] (u : ℤ_[ℓ]ˣ) :
     ∃ χ : EtaleFundamentalGroup X x →* ℤ_[ℓ]ˣ, Continuous χ ∧
       (∀ g ∈ (etaleFundamentalGroupMap f x).toMonoidHom.ker, χ g = 1) ∧
-      ∀ y : closedPoints X, χ (geometricFrobeniusFamily f x y) = u ^ residueDegree f y.1 := by
+      ∀ y : closedPoints X, χ (geometricFrobeniusFamily f x y) = u ^ residueDegree f y.val := by
+  have := Fintype.ofFinite k
   obtain ⟨n, hp, hq⟩ := FiniteField.card k (ringChar k)
   have : Fact (ringChar k).Prime := ⟨hp⟩
   obtain ⟨χ₀, hχc, hχΦ⟩ := exists_continuous_monoidHom_finiteFieldFrobenius (ringChar k) n hq
@@ -165,9 +166,9 @@ public theorem exists_unramifiedCharacter {k : Type u} [Field k] [Fintype k] {X 
   refine ⟨χ₀.comp (etaleFundamentalGroupMap f x).toMonoidHom,
     hχc.comp (etaleFundamentalGroupMap f x).continuous, fun g hg => ?_, fun y => ?_⟩
   · rw [MonoidHom.comp_apply, MonoidHom.mem_ker.1 hg, map_one]
-  · have := finite_residueField f y.1 y.2
+  · have := finite_residueField f y.val y.property
     rw [MonoidHom.comp_apply]
-    show χ₀ (etaleFundamentalGroupMap f x (geometricFrobeniusFamily f x y)) = _
+    change χ₀ (etaleFundamentalGroupMap f x (geometricFrobeniusFamily f x y)) = _
     rw [etaleFundamentalGroupMap_geometricFrobeniusFamily (ringChar k) n hq f x y, map_inv,
       map_pow, hχΦ, inv_pow, inv_inv]
 

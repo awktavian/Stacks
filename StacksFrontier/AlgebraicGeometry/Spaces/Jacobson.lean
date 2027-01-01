@@ -4,6 +4,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Morphisms.JacobsonPoints.Jacobson
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
 public import StacksFrontier.AlgebraicGeometry.Spaces.Presentation.BigFppfSite
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Jacobson algebraic spaces

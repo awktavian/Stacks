@@ -60,7 +60,7 @@ variable {A : Type u} [CommRing A] {I a : Ideal A}
 in every member `V` of `𝒱`. -/
 theorem OpensNearVanishing.mem_openSet_of_le (V : OpensNearVanishing A I a)
     (x : (complementZeroLocus A a : Scheme)) (y : PrimeSpectrum A)
-    (hxy : x.1.asIdeal ≤ y.asIdeal) (hyI : I ≤ y.asIdeal) (hya : ¬ a ≤ y.asIdeal) :
+    (hxy : x.val.asIdeal ≤ y.asIdeal) (hyI : I ≤ y.asIdeal) (hya : ¬ a ≤ y.asIdeal) :
     x ∈ V.openSet := by
   let y' : (complementZeroLocus A a : Scheme) :=
     ⟨y, fun hy ↦ hya ((PrimeSpectrum.mem_zeroLocus _ _).1 hy)⟩
@@ -84,11 +84,11 @@ module `F` on `U` holds as soon as it holds at the associated points of `F` lyin
 theorem associatedPointsClosureDimensionBound_of_mem_openSet (V : OpensNearVanishing A I a)
     (F : (complementZeroLocus A a : Scheme).Modules)
     (h : ∀ x : (complementZeroLocus A a : Scheme), x ∈ Stacks.Divisors.associatedPoints F →
-      x ∈ V.openSet → ¬ I ≤ x.1.asIdeal →
-      (∃ y : PrimeSpectrum A, x.1.asIdeal ≤ y.asIdeal ∧ I ≤ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
-      ∀ z : PrimeSpectrum A, x.1.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
+      x ∈ V.openSet → ¬ I ≤ x.val.asIdeal →
+      (∃ y : PrimeSpectrum A, x.val.asIdeal ≤ y.asIdeal ∧ I ≤ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
+      ∀ z : PrimeSpectrum A, x.val.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
         ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
-          krullDimToEInt (closureLocalDimension A x.1 z)) :
+          krullDimToEInt (closureLocalDimension A x.val z)) :
     AssociatedPointsClosureDimensionBound A I a F := by
   rintro x hx hxI ⟨y, hxy, hyI, hya⟩
   exact h x hx (V.mem_openSet_of_le x y hxy hyI hya) hxI ⟨y, hxy, hyI, hya⟩
@@ -108,7 +108,7 @@ private theorem isAssociatedPrimeStacks_of_mem_associatedPoints
     (V : OpensNearVanishing A I a) (F : V.openSet.toScheme.Modules)
     (hF : Scheme.Modules.IsFiniteLocallyFree F) (x : V.openSet.toScheme)
     (hx : x ∈ Stacks.Divisors.associatedPoints F) :
-    IsAssociatedPrimeStacks A A x.1.1.asIdeal :=
+    IsAssociatedPrimeStacks A A x.val.val.asIdeal :=
   Stacks.Divisors.isAssociatedPrimeStacks_of_mem_schemeAssociatedPoints
     (V.openSet.ι ≫ (complementZeroLocus A a).ι)
     (Stacks.Divisors.associatedPoints_subset_schemeAssociatedPoints_of_isFiniteLocallyFree _
@@ -129,7 +129,7 @@ theorem associatedPointsClosureDimensionBound_of_isFiniteLocallyFree_restrict
           krullDimToEInt (closureLocalDimension A p z)) :
     AssociatedPointsClosureDimensionBound A I a F := by
   refine associatedPointsClosureDimensionBound_of_mem_openSet V F fun x hx hxV ↦ ?_
-  exact hdim x.1 (isAssociatedPrimeStacks_of_mem_associatedPoints V _ hF _
+  exact hdim x.val (isAssociatedPrimeStacks_of_mem_associatedPoints V _ hF _
     (mem_associatedPoints_restrict V F x hxV hx))
 
 /-! ### Modules on a neighbourhood and their coherent extensions to `U` -/
@@ -140,11 +140,11 @@ whenever `x` is an associated point of `F` outside `V(I)` whose closure meets `V
 def AssociatedPointsClosureDimensionBoundOn (V : OpensNearVanishing A I a)
     (F : V.openSet.toScheme.Modules) : Prop :=
   ∀ x : V.openSet.toScheme, x ∈ Stacks.Divisors.associatedPoints F →
-    ¬ I ≤ x.1.1.asIdeal →
-    (∃ y : PrimeSpectrum A, x.1.1.asIdeal ≤ y.asIdeal ∧ I ≤ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
-    ∀ z : PrimeSpectrum A, x.1.1.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
+    ¬ I ≤ x.val.val.asIdeal →
+    (∃ y : PrimeSpectrum A, x.val.val.asIdeal ≤ y.asIdeal ∧ I ≤ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
+    ∀ z : PrimeSpectrum A, x.val.val.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
       ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
-        krullDimToEInt (closureLocalDimension A x.1.1 z)
+        krullDimToEInt (closureLocalDimension A x.val.val z)
 
 /-- If `F'` is a module on `U` whose restriction to a member `V` of `𝒱` is isomorphic to a module
 `F` on `V` satisfying `AssociatedPointsClosureDimensionBoundOn`, then `F'` satisfies
@@ -185,7 +185,7 @@ theorem associatedPointsClosureDimensionBoundOn_of_isFiniteLocallyFree
         ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
           krullDimToEInt (closureLocalDimension A p z)) :
     AssociatedPointsClosureDimensionBoundOn V F := fun x hx ↦
-  hdim x.1.1 (isAssociatedPrimeStacks_of_mem_associatedPoints V F hF x hx)
+  hdim x.val.val (isAssociatedPrimeStacks_of_mem_associatedPoints V F hF x hx)
 
 end Stacks.Algebraization
 

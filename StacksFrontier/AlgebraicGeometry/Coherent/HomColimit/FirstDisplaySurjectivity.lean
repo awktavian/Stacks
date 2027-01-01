@@ -153,10 +153,10 @@ public theorem overApp_homRestrict (I : X.IdealSheafData) {n : ℕ} {U : X.Opens
 section. -/
 public theorem eq_smul_map_oneSection (I : X.IdealSheafData) (n : ℕ) {V : X.Opens}
     (hVU : V ≤ (I.support.compl : X.Opens)) (a : Γ(idealPow I n, V)) {r : Γ(X, V)}
-    (hr : (a.1 : Γ(X, V)) = r) :
+    (hr : (a.val : Γ(X, V)) = r) :
     a = r • (idealPow I n).presheaf.map (homOfLE hVU).op (oneSection I n) := by
   refine Subtype.ext ?_
-  show (a.1 : Γ(X, V))
+  change (a.val : Γ(X, V))
     = r * X.presheaf.map (homOfLE hVU).op (1 : Γ(X, (I.support.compl : X.Opens)))
   rwa [map_one, mul_one]
 
@@ -168,7 +168,7 @@ public theorem evalSection_app_idealPow (I : X.IdealSheafData) (n : ℕ)
     {ψ : idealPow I n ⟶ sheafHomModules G F}
     (hψ : ψ.app (I.support.compl : X.Opens) (oneSection I n) = θ.val)
     {V : X.Opens} (hVU : V ≤ (I.support.compl : X.Opens)) (a : Γ(idealPow I n, V))
-    {r : Γ(X, V)} (hr : (a.1 : Γ(X, V)) = r) (g : Γ(G, V)) :
+    {r : Γ(X, V)} (hr : (a.val : Γ(X, V)) = r) (g : Γ(G, V)) :
     evalSection X.sheaf.obj G.val F.val (op V) (ψ.app V a) g = r • overApp θ hVU g := by
   have h1 : ψ.app V a
       = r • (sheafHomModules G F).presheaf.map (homOfLE hVU).op θ.val := by
@@ -196,29 +196,29 @@ public theorem tensorHomToModule_app_eq_overApp (I : X.IdealSheafData) (n : ℕ)
   refine sub_eq_zero.mp (eq_zero_of_locally_zero _ fun p hp ↦ ?_)
   obtain ⟨V', hV'V, hpV', k, a, b, heq⟩ :=
     exists_affineOpen_sum_toTensorSheafSection (idealPow I n) G V t p hp
-  obtain ⟨r, hrdef⟩ : ∃ r : Fin k → Γ(X, V'.1), ∀ j, ((a j).1 : Γ(X, V'.1)) = r j :=
-    ⟨fun j ↦ ((a j).1 : Γ(X, V'.1)), fun _ ↦ rfl⟩
-  refine ⟨V'.1, hV'V, hpV', ?_⟩
+  obtain ⟨r, hrdef⟩ : ∃ r : Fin k → Γ(X, V'.val), ∀ j, ((a j).val : Γ(X, V'.val)) = r j :=
+    ⟨fun j ↦ ((a j).val : Γ(X, V'.val)), fun _ ↦ rfl⟩
+  refine ⟨V'.val, hV'V, hpV', ?_⟩
   refine Eq.trans (map_sub (ConcreteCategory.hom
     (F.presheaf.map (homOfLE hV'V).op)) _ _) ?_
   refine sub_eq_zero.mpr ?_
   have hL : F.presheaf.map (homOfLE hV'V).op ((tensorHomToModule ψ).app V t)
       = ∑ j, r j • overApp θ (hV'V.trans hVU) (b j) := by
     rw [app_naturality (tensorHomToModule ψ) hV'V t, heq]
-    refine (map_sum (ConcreteCategory.hom ((tensorHomToModule ψ).app V'.1)) _ Finset.univ).trans
+    refine (map_sum (ConcreteCategory.hom ((tensorHomToModule ψ).app V'.val)) _ Finset.univ).trans
       (Finset.sum_congr rfl fun j _ ↦
-      (tensorHomToModule_app_toTensorSheafSection ψ V'.1 (a j) (b j)).trans
+      (tensorHomToModule_app_toTensorSheafSection ψ V'.val (a j) (b j)).trans
         (evalSection_app_idealPow I n hψ (hV'V.trans hVU) (a j) (hrdef j) (b j)))
   have hR : F.presheaf.map (homOfLE hV'V).op
         (overApp θ hVU ((idealPowTensorToModule I n G).app V t))
       = ∑ j, r j • overApp θ (hV'V.trans hVU) (b j) := by
     rw [overApp_naturality θ hVU hV'V, app_naturality (idealPowTensorToModule I n G) hV'V t, heq]
     refine (congrArg (overApp θ (hV'V.trans hVU))
-      (map_sum (ConcreteCategory.hom ((idealPowTensorToModule I n G).app V'.1)) _
+      (map_sum (ConcreteCategory.hom ((idealPowTensorToModule I n G).app V'.val)) _
         Finset.univ)).trans ((overApp_sum θ (hV'V.trans hVU) _).trans <|
       Finset.sum_congr rfl fun j _ ↦
       (congrArg (overApp θ (hV'V.trans hVU))
-        (smulToModule_app_toTensorSheafSection (idealPowInclusion I n) G V'.1 (a j) (b j) (r j)
+        (smulToModule_app_toTensorSheafSection (idealPowInclusion I n) G V'.val (a j) (b j) (r j)
           (hrdef j))).trans (overApp_smul θ (hV'V.trans hVU) (r j) (b j)))
   exact hL.trans hR.symm
 
@@ -254,7 +254,7 @@ public theorem homRestrict_transferHom [G.IsQuasicoherent] (I : X.IdealSheafData
     (idealPowerMultiple I m (tensorModules (idealPow I n) G)))
       (idealPowTensorToModule I n G) V _).symm ?_
   refine Eq.trans (val_idealPowSmulTensorToSmul_app I n m G V _).symm ?_
-  exact congrArg (fun y : Γ(idealPowSmul I (n + m) G, V) ↦ (y.1 : Γ(G, V)))
+  exact congrArg (fun y : Γ(idealPowSmul I (n + m) G, V) ↦ (y.val : Γ(G, V)))
     (app_inv_app (idealPowSmulTensorToSmul I n m G) hiso V _)
 
 /-! ### The first display -/

@@ -74,7 +74,7 @@ theorem exists_lift_of_localRepresentative'
   let e : (Over.map q).obj V ≅ T := Over.isoMk (Iso.refl _) (by simpa [V] using (Over.w a).symm)
   obtain ⟨b⟩ := (h V).mp (hP e.hom hT)
   refine ⟨Over.homMk b.left ?_, Over.OverMorphism.ext (Over.w b)⟩
-  show b.left ≫ W.hom ≫ q = T.hom
+  change b.left ≫ W.hom ≫ q = T.hom
   rw [← Category.assoc, Over.w b]
   exact Over.w a
 
@@ -354,19 +354,19 @@ theorem exists_representsOn_of_cover (W : S.Opens) {J : Type u} (V : J → S.Ope
   let PB : Over B → Prop := fun T ↦ P _ (T.hom ≫ W.ι)
   have hPB : ∀ {T T' : Over B}, (T' ⟶ T) → PB T → PB T' := by
     intro T T' g hT
-    show P _ (T'.hom ≫ W.ι)
+    change P _ (T'.hom ≫ W.ι)
     rw [← Over.w g, Category.assoc]
     exact hP g.left _ hT
   have hcovB : Presieve.ofArrows (fun j ↦ (O j).toScheme) q ∈ Scheme.fppfPrecoverage B := by
     refine (Scheme.ofArrows_mem_precoverage_iff _).mpr ⟨fun x ↦
-      (hcov x.1 x.2).imp fun j hj ↦ ⟨⟨x, hj⟩, rfl⟩, fun j ↦ ⟨inferInstance, inferInstance⟩⟩
+      (hcov x.val x.property).imp fun j hj ↦ ⟨⟨x, hj⟩, rfl⟩, fun j ↦ ⟨inferInstance, inferInstance⟩⟩
   have hsheafB : ∀ T : Over B,
       (∀ j, PB ((Over.map (q j)).obj ((Over.pullback (q j)).obj T))) → PB T :=
-    fun T hT ↦ comp_ι_of_forall_pullback_opens P hP hsheaf W O (fun x ↦ hcov x.1 x.2) T hT
+    fun T hT ↦ comp_ι_of_forall_pullback_opens P hP hsheaf W O (fun x ↦ hcov x.val x.property) T hT
   have hloc : ∀ j, ∀ T : Over (O j).toScheme,
       PB ((Over.map (q j)).obj T) ↔ Nonempty (T ⟶ Wj j) := by
     intro j T
-    show P _ ((T.hom ≫ q j) ≫ W.ι) ↔ _
+    change P _ ((T.hom ≫ q j) ≫ W.ι) ↔ _
     rw [Category.assoc]
     rw [(hi j).2.2 T.left _ (range_comp_base_subset _ _ (hrange j).le), ← hw]
     exact (nonempty_overHom_iff_exists_comp_mono (q j ≫ W.ι) T (Wj j)).symm
@@ -421,19 +421,19 @@ theorem RepresentsOn.exists_factor {P : ∀ T : Scheme.{u}, (T ⟶ S) → Prop}
     let O : Z₀.Opens := i₀ ⁻¹ᵁ V
     have hrange : Set.range (O.ι ≫ i₀).base ⊆ V := by
       rintro _ ⟨w, rfl⟩
-      exact w.2
+      exact w.property
     obtain ⟨c, hc⟩ := (hi.2.2 _ (O.ι ≫ i₀) hrange).mp (hP O.ι i₀ hi₀.self)
     have := hi₀.mono
     have hcφ : c ≫ φ = O.ι := by
       rw [← cancel_mono i₀, Category.assoc, hφ, hc]
     refine ⟨c.base ⟨z, hzV⟩, ?_, ?_⟩
-    · show (c ≫ i).base ⟨z, hzV⟩ ∈ A
+    · change (c ≫ i).base ⟨z, hzV⟩ ∈ A
       rwa [hc]
-    · show (c ≫ φ).base ⟨z, hzV⟩ = z
+    · change (c ≫ φ).base ⟨z, hzV⟩ = z
       rw [hcφ]
       rfl
   · rintro ⟨w, hw, rfl⟩
-    show (φ ≫ i₀).base w ∈ A
+    change (φ ≫ i₀).base w ∈ A
     rwa [hφ]
 
 /-- The preimage under `i` of every affine open contained in `W` is compact. -/
@@ -449,12 +449,12 @@ theorem qcOn_of_cover {P : ∀ T : Scheme.{u}, (T ⟶ S) → Prop}
     (hqc : ∀ j, QCOn (V j) (i j)) : QCOn W i₀ := by
   classical
   intro U hUW hU
-  have hsmall : ∀ s : U, ∃ (A : S.Opens) (j : J), IsAffineOpen A ∧ s.1 ∈ A ∧ A ≤ U ∧ A ≤ V j := by
+  have hsmall : ∀ s : U, ∃ (A : S.Opens) (j : J), IsAffineOpen A ∧ s.val ∈ A ∧ A ≤ U ∧ A ≤ V j := by
     intro s
-    obtain ⟨j, hj⟩ := hcov s.1 (hUW s.2)
+    obtain ⟨j, hj⟩ := hcov s.val (hUW s.property)
     obtain ⟨_, ⟨A, hA, rfl⟩, hsA, hAle⟩ :=
-      S.isBasis_affineOpens.exists_subset_of_mem_open (show s.1 ∈ (U ⊓ V j : S.Opens) from
-        ⟨s.2, hj⟩) (U ⊓ V j).isOpen
+      S.isBasis_affineOpens.exists_subset_of_mem_open (show s.val ∈ (U ⊓ V j : S.Opens) from
+        ⟨s.property, hj⟩) (U ⊓ V j).isOpen
     exact ⟨A, j, hA, hsA, fun x hx ↦ (hAle hx).1, fun x hx ↦ (hAle hx).2⟩
   choose A j hA hsA hAU hAV using hsmall
   obtain ⟨t, ht⟩ := hU.isCompact.elim_finite_subcover (fun s : U ↦ (A s : Set S))

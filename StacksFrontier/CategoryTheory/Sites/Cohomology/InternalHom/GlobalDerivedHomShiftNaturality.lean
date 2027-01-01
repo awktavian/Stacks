@@ -126,12 +126,15 @@ theorem derivedSheafHomTargetShiftIsoOfKInjective_hom_naturality
     rw [Iso.eq_inv_comp, ← Category.assoc, ← derivedSheafHomComparison_naturality X f g]
     simp
   have hc := derivedSheafHomComparison_naturality X f (g⟦n⟧')
-  rw [derivedSheafHomTargetShiftIsoOfKInjective_hom,
-    derivedSheafHomTargetShiftIsoOfKInjective_hom, Category.assoc,
-    reassoc_of% hc,
-    ← Functor.map_comp_assoc, hs, Functor.map_comp_assoc,
-    Functor.commShiftIso_hom_naturality_assoc, ← Functor.map_comp, ht]
-  simp only [Functor.map_comp, Category.assoc]
+  simp only [derivedSheafHomTargetShiftIsoOfKInjective_hom, Category.assoc]
+  simp only [reassoc_of% hc]
+  simp only [← Functor.map_comp_assoc DerivedCategory.Q (homMap X f (g⟦n⟧'))
+    (sheafHomTargetShiftIso X (K := A') (M := I') n).inv, hs, Functor.map_comp_assoc]
+  simp only [Functor.commShiftIso_hom_naturality_assoc]
+  simp only [← Functor.map_comp (CategoryTheory.shiftFunctor (DerivedCategory
+      (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) n)
+    (DerivedCategory.Q.map (homMap X f g)) (derivedSheafHomComparison X A' I').inv, ht]
+  simp only [Functor.map_comp]
 
 /-! ### Naturality for arbitrary morphisms of `D(O)` -/
 

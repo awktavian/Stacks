@@ -56,7 +56,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
 
 /-- The comparisons of Stacks 05VQ carry the homomorphism of stalk rings of Stacks 05V5 to the
 homomorphism of étale local rings of Stacks 04NG: the square
@@ -73,14 +73,14 @@ rings, commutes. -/
 theorem pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap :
     (pointStalkRingEquiv B S hS X x).toRingHom.comp
         (smallEtaleStalkPullbackRingMap B S hS f x) =
-      (etaleLocalRingMap X.2 f.hom x).comp
+      (etaleLocalRingMap X.property f.hom x).comp
         (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom := by
   rw [← smallEtaleStalkPullbackEtaleLocalRingMap_eq]
   exact RingHom.ext fun z => congrArg (fun w => pointStalkRingEquiv B S hS X x
     (smallEtaleStalkPullbackRingMap B S hS f x w))
     ((pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).symm_apply_apply z).symm
 
-variable (G : Modules.{u, u} B S hS Y.1 Y.2)
+variable (G : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- The stalk at a geometric point `x̄` of the
 pullback of an `𝒪_Y`-module `G` along a morphism `f : X ⟶ Y` of algebraic spaces is the base
@@ -92,35 +92,35 @@ change of the stalk of `G` at the image point `f ∘ x̄` along the canonical ho
 geometric stalk of a pullback of modules"]
 def geometricModuleStalkPullbackIso :
     geometricModuleStalk B S hS X x ((modulePullback B S hS f).obj G) ≅
-      (ModuleCat.extendScalars (etaleLocalRingMap X.2 f.hom x)).obj
+      (ModuleCat.extendScalars (etaleLocalRingMap X.property f.hom x)).obj
         (geometricModuleStalk B S hS Y (geometricPointMap f.hom x) G) :=
   (ModuleCat.extendScalars (pointStalkRingEquiv B S hS X x).toRingHom).mapIso
-      (Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.moduleStalkLargeIso (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O ((modulePullback B S hS f).obj G) ≪≫
           (stalkFunctorIso (smallEtaleRingedToposModulesHom B S hS f)
-              (etaleSitePoint B S hS X.1 x X.2)
-              (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+              (etaleSitePoint B S hS X.obj x X.property)
+              (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
               (smallEtaleInverseImageFiberIso B S hS f x)).app G ≪≫
           (ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS f x)).mapIso
             (Stacks.moduleStalkLargeIso
-              (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+              (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
               (smallEtaleRingedTopos B S hS Y).O G).symm) ≪≫
     ModuleCat.extendScalarsCompObjIso.{u, u, u + 1, u}
         (smallEtaleStalkPullbackRingMap B S hS f x)
         (pointStalkRingEquiv B S hS X x).toRingHom
         (Stacks.moduleStalkLarge
-          (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+          (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
           (smallEtaleRingedTopos B S hS Y).O G) ≪≫
     eqToIso (congrArg (fun φ => (ModuleCat.extendScalars φ).obj
         (Stacks.moduleStalkLarge
-          (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+          (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
           (smallEtaleRingedTopos B S hS Y).O G))
       (pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS f x)) ≪≫
     (ModuleCat.extendScalarsCompObjIso.{u, u + 1, u + 1, u}
         (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom
-        (etaleLocalRingMap X.2 f.hom x)
+        (etaleLocalRingMap X.property f.hom x)
         (Stacks.moduleStalkLarge
-          (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+          (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
           (smallEtaleRingedTopos B S hS Y).O G)).symm
 
 end AlgebraicGeometry.Space

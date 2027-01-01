@@ -17,7 +17,7 @@ cofinite topology is discrete and hence sober.
   Mathlib instance) as well as closed. A generic point `x` for it would give
   `Set.univ = closure {x} = {x}`, making an infinite space a singleton.
 * The singletons cover `Y`, and each of them, as a subspace, is a one-point space: discrete,
-  and sober in the sense of Stacks 004X (`StacksSober`).
+  and sober in the sense of Stacks 004X (`T0Space` together with `QuasiSober`).
 
 Stacks 0B33 calls the singletons the irreducible components of `Y`. That parenthetical is
 inaccurate: the space is irreducible, so `Set.univ` is its unique irreducible component
@@ -65,7 +65,6 @@ subspaces need not be quasi-sober. -/
 theorem singleton_cover_cofiniteTopology :
     (⋃ y : CofiniteTopology Y, ({y} : Set (CofiniteTopology Y))) = Set.univ ∧
       ∀ y : CofiniteTopology Y, DiscreteTopology ({y} : Set (CofiniteTopology Y)) ∧
-        StacksSober ({y} : Set (CofiniteTopology Y)) :=
-  ⟨Set.iUnion_of_singleton _, fun _ =>
-    ⟨inferInstance, stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩⟩⟩
+        T0Space ({y} : Set (CofiniteTopology Y)) ∧ QuasiSober ({y} : Set (CofiniteTopology Y)) :=
+  ⟨Set.iUnion_of_singleton _, fun _ => ⟨inferInstance, inferInstance, inferInstance⟩⟩
 

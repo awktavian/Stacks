@@ -104,13 +104,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 section One
 
 variable {𝒜 : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
+  (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
     (b : (𝒜.piece j).val.obj U), HEq ((𝒜.mul i j).app U a b) ((𝒜.mul j i).app U b a))
   (hn : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜.piece n))
   (hq : ∀ n : ℤ, (𝒜.piece n).IsQuasicoherentOnSite)
-  (hk : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (hk : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜.piece n).val.obj U) B.cutoff)
-  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1) (n : ℤ)
+  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj) (n : ℤ)
 
 local notation "𝔰" => RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hk
 
@@ -150,17 +150,17 @@ end One
 section Map
 
 variable {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
 
@@ -171,7 +171,7 @@ local notation "α" => restrictHom h₁c h₁n h₁q h₁k h₂c h₂n h₂q h�
 
 /-- The inverse image of `restrictHom` along a morphism of test objects, in degree `n`. -/
 theorem restrictHom_pullback_toSituationHom_app {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     ((α T f).pullback ((BigFppfOver.toScheme B S hS).map τ)).toSituationHom.app n =
       (Stacks.RingedSpace.pullbackFunctor
         (ringedSpaceHom ((BigFppfOver.toScheme B S hS).map τ))).map
@@ -181,7 +181,7 @@ theorem restrictHom_pullback_toSituationHom_app {T T' : BigFppfOver B S hS} (τ 
 /-- `pointComparison_comp_pointAlgebraHom_app` for the shrunk situations, with the comparisons
 inverted. -/
 theorem pointAlgebraHom_comp_inv_pointComparison_shrink_app {T T' : BigFppfOver B S hS}
-    (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (@pointAlgebraHom B S hS X _ _ Φ T' (yoneda.map τ ≫ f)).app n ≫
         @inv _ _ _ _ ((@pointComparison B S hS X (𝔰₂).shrink.algebra T T' τ f _ rfl).app n)
           (isIso_pointComparison_shrink_app h₂c h₂n h₂q h₂k τ f n) =
@@ -196,7 +196,7 @@ theorem pointAlgebraHom_comp_inv_pointComparison_shrink_app {T T' : BigFppfOver 
 
 /-- The left-hand side of `restrictHom_comp_restrict_app`, rewritten. -/
 theorem restrictHom_comp_restrict_app_eq {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (α T' (yoneda.map τ ≫ f)).toSituationHom.app n ≫
         ((𝔰₂).quadrupleRestriction.restrict τ f _ rfl).app n =
       (@pointAlgebraHom B S hS X _ _ Φ T' (yoneda.map τ ≫ f)).app n ≫
@@ -208,7 +208,7 @@ theorem restrictHom_comp_restrict_app_eq {T T' : BigFppfOver B S hS} (τ : T' �
 
 /-- The right-hand side of `restrictHom_comp_restrict_app`, rewritten. -/
 theorem restrict_comp_restrictHom_pullback_app_eq {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     ((𝔰₁).quadrupleRestriction.restrict τ f _ rfl).app n ≫
         ((α T f).pullback ((BigFppfOver.toScheme B S hS).map τ)).toSituationHom.app n =
       @inv _ _ _ _ ((@pointComparison B S hS X (𝔰₁).shrink.algebra T T' τ f _ rfl).app n)
@@ -225,7 +225,7 @@ theorem restrict_comp_restrictHom_pullback_app_eq {T T' : BigFppfOver B S hS} (�
 identification `(f ∘ τ)^*𝒜₂ ≅ τ^*(f^*𝒜₂)` is the identification for `𝒜₁` followed by
 `τ^*(f^*ψ)`. -/
 theorem restrictHom_comp_restrict_app {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (α T' (yoneda.map τ ≫ f)).toSituationHom.app n ≫
         ((𝔰₂).quadrupleRestriction.restrict τ f _ rfl).app n =
       ((𝔰₁).quadrupleRestriction.restrict τ f _ rfl).app n ≫
@@ -241,14 +241,14 @@ Stacks 084B of `Proj_X(𝒜₁)` and `Proj_X(𝒜₂)`. Both compatibility condi
 `restrictHom_comp_restrict_app` and the canonicity of the identifications of Stacks 084B
 (`AlgebraicGeometry.Space.GradedAlgebraRestriction.homPoints`). -/
 noncomputable def homPoints :
-    @RelativeProjHomPoints B S hS X.1 _ _ _ _ (𝔰₁).relativeProjPoints (𝔰₂).relativeProjPoints :=
+    @RelativeProjHomPoints B S hS X.obj _ _ _ _ (𝔰₁).relativeProjPoints (𝔰₂).relativeProjPoints :=
   GradedAlgebraRestriction.homPoints (𝔰₁).quadrupleRestriction (𝔰₂).quadrupleRestriction
     (𝔰₁).shrink.contains_relativeProj_pointAlgebra (𝔰₂).shrink.contains_relativeProj_pointAlgebra
     α X.property.isSheaf
     (fun τ f n => restrictHom_comp_restrict_app h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ τ f n)
 
 /-- At a scheme point of the base, `homPoints` is the restriction of the map. -/
-theorem homPoints_hom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) :
+theorem homPoints_hom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) :
     (homPoints h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).hom T f = α T f :=
   rfl
 
@@ -260,23 +260,23 @@ end Map
 section Comp
 
 variable {𝒜₁ 𝒜₂ 𝒜₃ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
-  (h₃c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₃.piece i).val.obj U)
+  (h₃c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₃.piece i).val.obj U)
     (b : (𝒜₃.piece j).val.obj U), HEq ((𝒜₃.mul i j).app U a b) ((𝒜₃.mul j i).app U b a))
   (h₃n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₃.piece n))
   (h₃q : ∀ n : ℤ, (𝒜₃.piece n).IsQuasicoherentOnSite)
-  (h₃k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₃k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₃.piece n).val.obj U) B.cutoff)
   (φ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₂ 𝒜₃)
@@ -294,27 +294,27 @@ theorem shrinkMap_comp :
 /-- The degree-`n` component of `restrictHom` is that of the restriction `pointAlgebraHom`. -/
 theorem restrictHom_app {𝒜 𝒜' : SheafOfModules.GradedAlgebra.{u, m, u, u + 1}
       (structureRingSheaf B S hS X)}
-    (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
+    (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
       (b : (𝒜.piece j).val.obj U), HEq ((𝒜.mul i j).app U a b) ((𝒜.mul j i).app U b a))
     (hn : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜.piece n))
     (hq : ∀ n : ℤ, (𝒜.piece n).IsQuasicoherentOnSite)
-    (hk : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+    (hk : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
       HasCardinalLT ↥((𝒜.piece n).val.obj U) B.cutoff)
-    (hc' : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜'.piece i).val.obj U)
+    (hc' : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜'.piece i).val.obj U)
       (b : (𝒜'.piece j).val.obj U), HEq ((𝒜'.mul i j).app U a b) ((𝒜'.mul j i).app U b a))
     (hn' : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜'.piece n))
     (hq' : ∀ n : ℤ, (𝒜'.piece n).IsQuasicoherentOnSite)
-    (hk' : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+    (hk' : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
       HasCardinalLT ↥((𝒜'.piece n).val.obj U) B.cutoff)
     (χ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜 𝒜')
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (restrictHom hc hn hq hk hc' hn' hq' hk' χ T f).app n =
       (@pointAlgebraHom B S hS X _ _ (shrinkMap hc hn hq hk hc' hn' hq' hk' χ) T f).app n :=
   rfl
 
 /-- The restriction to a scheme point of the shrunk composite is the composite of the
 restrictions, in degree `n`. -/
-theorem pointAlgebraHom_shrinkMap_comp_app (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1)
+theorem pointAlgebraHom_shrinkMap_comp_app (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj)
     (n : ℤ) :
     (@pointAlgebraHom B S hS X _ _
         (shrinkMap h₁c h₁n h₁q h₁k h₃c h₃n h₃q h₃k (φ.comp ψ)) T f).app n =
@@ -326,7 +326,7 @@ theorem pointAlgebraHom_shrinkMap_comp_app (T : BigFppfOver B S hS) (f : yoneda.
 
 /-- The restriction of a composite to a scheme point is the composite of the restrictions, in
 degree `n`. -/
-theorem restrictHom_comp_app (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+theorem restrictHom_comp_app (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (restrictHom h₁c h₁n h₁q h₁k h₃c h₃n h₃q h₃k (φ.comp ψ) T f).app n =
       ((restrictHom h₂c h₂n h₂q h₂k h₃c h₃n h₃q h₃k ψ T f).comp
         (restrictHom h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k φ T f)).app n := by
@@ -335,7 +335,7 @@ theorem restrictHom_comp_app (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1)
   rfl
 
 /-- **The restriction of a composite to a scheme point is the composite of the restrictions.** -/
-theorem restrictHom_comp (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) :
+theorem restrictHom_comp (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) :
     restrictHom h₁c h₁n h₁q h₁k h₃c h₃n h₃q h₃k (φ.comp ψ) T f =
       (restrictHom h₂c h₂n h₂q h₂k h₃c h₃n h₃q h₃k ψ T f).comp
         (restrictHom h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k φ T f) :=

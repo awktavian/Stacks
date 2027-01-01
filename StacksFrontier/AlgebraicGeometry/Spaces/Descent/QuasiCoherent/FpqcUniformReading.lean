@@ -67,7 +67,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Propagate
 
-variable {R : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS R.1 R.2)
+variable {R : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS R.obj R.property)
   {A : AlgebraicSpaces B S hS} (c₁ c₂ : A ⟶ R)
 
 /-- **The reading of an isomorphism of the two inverse images of `N` propagates to a test space
@@ -103,7 +103,7 @@ section Uniform
 
 variable {I : Type v} {X R : AlgebraicSpaces B S hS} (W : I → AlgebraicSpaces B S hS)
   (w : ∀ i, W i ⟶ R) (ρ : R ⟶ X) (D : DescentDatum B S hS W (fun t => w t ≫ ρ))
-  (N : Modules.{u, u} B S hS R.1 R.2)
+  (N : Modules.{u, u} B S hS R.obj R.property)
   (ε : ∀ i, D.F i ≅ (modulePullback B S hS (w i)).obj N)
   (hcan : ∀ i j, (modulePullback B S hS (pairFst B S hS W w i j)).mapIso (ε i) ≪≫
       canonicalComparison (pairFst B S hS W w i j) (pairSnd B S hS W w i j) (w i) (w j)

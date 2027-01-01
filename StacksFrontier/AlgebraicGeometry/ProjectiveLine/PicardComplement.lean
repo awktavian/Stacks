@@ -219,7 +219,7 @@ private theorem subsingleton_picardGroup_basicOpen_mul_of_iso {a : MvPolynomial 
     (e : (Proj.basicOpen (grading k) a).toScheme ≅
       Spec (CommRingCat.of (MvPolynomial (Fin 1) k))) (q : MvPolynomial (Fin 2) k) :
     Subsingleton (PicardGroup (Proj.basicOpen (grading k) (a * q)).toScheme.presheaf
-      (Proj.basicOpen (grading k) (a * q)).toScheme.ringCatSheaf.2) := by
+      (Proj.basicOpen (grading k) (a * q)).toScheme.ringCatSheaf.property) := by
   have : UniqueFactorizationMonoid (MvPolynomial (Fin 1) k) :=
     MvPolynomial.uniqueFactorizationMonoid (Fin 1)
   have hle : Proj.basicOpen (grading k) (a * q) ≤ Proj.basicOpen (grading k) a := by
@@ -242,7 +242,7 @@ private theorem subsingleton_picardGroup_basicOpen_mul_of_iso {a : MvPolynomial 
 theorem subsingleton_picardGroup_basicOpen_of_linearForm_dvd (c : k)
     {g : MvPolynomial (Fin 2) k} (hdvd : linearForm c ∣ g) :
     Subsingleton (PicardGroup (Proj.basicOpen (grading k) g).toScheme.presheaf
-      (Proj.basicOpen (grading k) g).toScheme.ringCatSheaf.2) := by
+      (Proj.basicOpen (grading k) g).toScheme.ringCatSheaf.property) := by
   obtain ⟨q, rfl⟩ := hdvd
   exact subsingleton_picardGroup_basicOpen_mul_of_iso (basicOpenLinearFormIsoSpec c) q
 
@@ -269,7 +269,7 @@ theorem subsingleton_picardGroup_basicOpen_of_isHomogeneous_one
     {f : MvPolynomial (Fin 2) k} (hf : f.IsHomogeneous 1)
     (hX : ¬ MvPolynomial.X (1 : Fin 2) ∣ f) :
     Subsingleton (PicardGroup (Proj.basicOpen (grading k) f).toScheme.presheaf
-      (Proj.basicOpen (grading k) f).toScheme.ringCatSheaf.2) := by
+      (Proj.basicOpen (grading k) f).toScheme.ringCatSheaf.property) := by
   have hF1 : (dehomogenize k f).natDegree = 1 :=
     natDegree_dehomogenize_eq_of_not_X_one_dvd hf hX
   have hne : dehomogenize k f ≠ 0 := fun h0 => by simp [h0] at hF1
@@ -295,7 +295,7 @@ theorem subsingleton_picardGroup_basicOpen_map_of_residueFieldAlgHom
     Subsingleton (PicardGroup
       (Proj.basicOpen (grading k') (MvPolynomial.map (algebraMap k k') f)).toScheme.presheaf
       (Proj.basicOpen (grading k')
-        (MvPolynomial.map (algebraMap k k') f)).toScheme.ringCatSheaf.2) := by
+        (MvPolynomial.map (algebraMap k k') f)).toScheme.ringCatSheaf.property) := by
   have : (Ideal.span {dehomogenize k f}).IsMaximal :=
     isMaximal_span_dehomogenize hf hirr hX
   set F := dehomogenize k f with hFdef
@@ -337,7 +337,7 @@ def basicOpenXIsoSpec (k : Type u) [Field k] (i : Fin 2) :
 theorem subsingleton_picardGroup_basicOpen_of_X_dvd (i : Fin 2)
     {g : MvPolynomial (Fin 2) k} (hdvd : MvPolynomial.X i ∣ g) :
     Subsingleton (PicardGroup (Proj.basicOpen (grading k) g).toScheme.presheaf
-      (Proj.basicOpen (grading k) g).toScheme.ringCatSheaf.2) := by
+      (Proj.basicOpen (grading k) g).toScheme.ringCatSheaf.property) := by
   obtain ⟨q, rfl⟩ := hdvd
   exact subsingleton_picardGroup_basicOpen_mul_of_iso (basicOpenXIsoSpec k i) q
 
@@ -353,7 +353,7 @@ theorem subsingleton_picardGroup_basicOpen_map_of_X_one_dvd
     Subsingleton (PicardGroup
       (Proj.basicOpen (grading k') (MvPolynomial.map (algebraMap k k') f)).toScheme.presheaf
       (Proj.basicOpen (grading k')
-        (MvPolynomial.map (algebraMap k k') f)).toScheme.ringCatSheaf.2) := by
+        (MvPolynomial.map (algebraMap k k') f)).toScheme.ringCatSheaf.property) := by
   obtain ⟨q, rfl⟩ := hdvd
   refine subsingleton_picardGroup_basicOpen_of_X_dvd (1 : Fin 2)
     ⟨MvPolynomial.map (algebraMap k k') q, ?_⟩
@@ -366,7 +366,7 @@ theorem not_X_one_dvd_of_isPrime_span_dehomogenize {k : Type u} [Field k]
     [h : (Ideal.span {dehomogenize k f}).IsPrime] :
     ¬ MvPolynomial.X (1 : Fin 2) ∣ f := by
   rintro ⟨q, hq⟩
-  have hu : IsUnit q := (hirr.isUnit_or_isUnit hq).resolve_left MvPolynomial.X_prime.not_isUnit
+  have hu : IsUnit q := (hirr.isUnit_or_isUnit hq).resolve_left MvPolynomial.prime_X.not_isUnit
   have hunit : IsUnit (dehomogenize k f) := by
     rw [hq, map_mul, dehomogenize_X_one, one_mul]
     exact hu.map (dehomogenize k)
@@ -387,7 +387,7 @@ theorem subsingleton_picardGroup_basicOpen_map_of_residueFieldAlgHom_of_isPrime
     Subsingleton (PicardGroup
       (Proj.basicOpen (grading k') (MvPolynomial.map (algebraMap k k') f)).toScheme.presheaf
       (Proj.basicOpen (grading k')
-        (MvPolynomial.map (algebraMap k k') f)).toScheme.ringCatSheaf.2) :=
+        (MvPolynomial.map (algebraMap k k') f)).toScheme.ringCatSheaf.property) :=
   subsingleton_picardGroup_basicOpen_map_of_residueFieldAlgHom hf hirr
     (not_X_one_dvd_of_isPrime_span_dehomogenize hirr) ψ
 

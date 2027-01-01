@@ -184,10 +184,10 @@ theorem preservesColimitsOfShape_discrete_of_small_nonzero
       preservesColimitsOfShape_of_equiv
         (Discrete.equivalence (equivShrink.{w₀} {j // ¬ IsZero (M j)}).symm) G
     have hc' : IsColimit (Cofan.mk c.pt
-        (fun j : {j // ¬ IsZero (M j)} ↦ Cofan.inj c j.1)) :=
+        (fun j : {j // ¬ IsZero (M j)} ↦ Cofan.inj c j.val)) :=
       Stacks.Cohomology.restrictCofanIsColimit c hc _ (fun j hj ↦ not_not.mp hj)
-    have hd := isColimitCofanMkObjOfIsColimit G (fun j : {j // ¬ IsZero (M j)} ↦ M j.1)
-      (fun j ↦ Cofan.inj c j.1) hc'
+    have hd := isColimitCofanMkObjOfIsColimit G (fun j : {j // ¬ IsZero (M j)} ↦ M j.val)
+      (fun j ↦ Cofan.inj c j.val) hc'
     have hfull : IsColimit (Cofan.mk (G.obj c.pt) (fun j ↦ G.map (Cofan.inj c j))) :=
       Stacks.Cohomology.cofanIsColimitOfRestriction _ _
         (fun j hj ↦ G.map_isZero (not_not.mp hj)) hd
@@ -243,9 +243,6 @@ theorem preservesColimitsOfShape_discrete_rightDerived_Γ_proetale (p : ℕ)
   let : HasColimitsOfSize.{max (u + 1) v, max (u + 1) v}
       (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :=
     CategoryTheory.IsGrothendieckAbelian.hasColimits _
-  let : HasCoproducts.{max (u + 1) v}
-      (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :=
-    fun _ ↦ inferInstance
   let : PreservesColimitsOfShape (Finset (Discrete α))
       ((Sheaf.Γ (Scheme.ProEt.topology X)
         AddCommGrpCat.{max (u + 1) v}).rightDerived p) :=

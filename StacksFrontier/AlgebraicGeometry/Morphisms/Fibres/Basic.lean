@@ -50,7 +50,7 @@ theorem ker_eq_nilradical_of_support_eq_top {Z W : Scheme.{u}} (i : Z ⟶ W)
     funext U
     rw [Scheme.IdealSheafData.radical_ideal, Scheme.Hom.ker_apply]
     exact (Ideal.radical_eq_iff).2 <| (RingHom.ker_isRadical_iff_reduced_of_surjective
-      (i.app_surjective U.1 U.2)).2 inferInstance
+      (i.app_surjective U.val U.property)).2 inferInstance
   calc
     i.ker = i.ker.radical := hrad.symm
     _ = Scheme.IdealSheafData.vanishingIdeal i.ker.support :=

@@ -30,12 +30,12 @@ built from the comparison `Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` of Stacks 07A4
 (`Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso`) and the derived adjunction
 `Lf^* ⊣ Rf_*` of Stacks 07A6 (`Stacks.Cohomology.DerivedPullbackOnRingedTopoi.derivedAdjunction`).
 Both of those are available only for an `AlgebraicGeometry.RingedToposSiteHom` between ringed
-topoi at `AlgebraicGeometry.RingedTopos.{u, u, u}` whose underlying functor is a morphism of
+topoi at `AlgebraicGeometry.RingedSite.{u, u, u}` whose underlying functor is a morphism of
 sites — a narrowing that comes down from the K-flat resolutions of Stacks 06YS through the
-derived tensor product of Stacks 06YU, as the implementation notes of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorComparison.lean`
+derived tensor product of Stacks 06YU, as the implementation notes of the module
+`StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackTensorComparison`
 record. The small étale ringed topos of an algebraic space is
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`
 (`AlgebraicGeometry.Space.smallEtaleRingedToposOfRings`, whose site has objects in `Type (u + 1)`
 and sections in `Type u`), so it does not meet the universe condition; and a morphism of
 algebraic spaces induces no functor between the two small étale sites, so even at matching
@@ -91,9 +91,8 @@ outright, and the two remaining factors are the hypotheses.
 The transposed form uses the commutativity constraint of the derived tensor product, Stacks 0FPT
 in the form `Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.braidingIso`, on both sides —
 once on `D(ℬ)` and once, under `Rf_*`, on `D(𝒜)`. It is a presentational variant and carries no
-further hypothesis: the ringed sites it is taken over are the presenting ringed sites
-`AlgebraicGeometry.RingedTopos.toRingedSite` of the two ringed topoi, whose structure sheaves are
-the structure sheaves of the topoi, so the derived tensor products are the same ones.
+further hypothesis: the ringed sites it is taken over are the two ringed topoi themselves, so
+the derived tensor products are the same ones.
 
 ## References
 
@@ -123,7 +122,7 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -232,11 +231,11 @@ def derivedProjectionFormulaIsoSourceOrder
     ((derivedTensorProductFunctor Y.O).obj K).obj ((derivedPushforward f).obj M) ≅
       (derivedPushforward f).obj
         (((derivedTensorProductFunctor X.O).obj ((derivedPullback f).obj K)).obj M) :=
-  (canonicalDerivedTensorProduct Y.O).braidingIso (RingedTopos.toRingedSite Y) K
+  (canonicalDerivedTensorProduct Y.O).braidingIso Y K
       ((derivedPushforward f).obj M) ≪≫
     derivedProjectionFormulaIso f hmos M K hε hη ≪≫
       (derivedPushforward f).mapIso
-        ((canonicalDerivedTensorProduct X.O).braidingIso (RingedTopos.toRingedSite X) M
+        ((canonicalDerivedTensorProduct X.O).braidingIso X M
           ((derivedPullback f).obj K))
 
 end AlgebraicGeometry.Space

@@ -393,27 +393,27 @@ theorem finiteType_sectionRing (U : s.base.Opens)
 /-- **The structure morphism of the relative projective spectrum of a situation is locally of
 finite type** when every section ring is a finite-type algebra over its degree-zero part. -/
 theorem locallyOfFiniteType_relativeProjToBase
-    (hb : ∀ U : s.base.affineOpens, IsIso (sectionRingZeroMap s U.1))
+    (hb : ∀ U : s.base.affineOpens, IsIso (sectionRingZeroMap s U.val))
     (hft : ∀ U : s.base.affineOpens,
-      Algebra.FiniteType (s.sectionRingGrading U.1 0) (s.sectionRing U.1)) :
+      Algebra.FiniteType (s.sectionRingGrading U.val 0) (s.sectionRing U.val)) :
     LocallyOfFiniteType (relativeProjToBase s) :=
   (chartData s).locallyOfFiniteType_toBase hb hft
 
 /-- **The structure morphism of the relative projective spectrum of a situation is proper** when
 every section ring is a finite-type algebra over its degree-zero part. -/
 theorem isProper_relativeProjToBase
-    (hb : ∀ U : s.base.affineOpens, IsIso (sectionRingZeroMap s U.1))
+    (hb : ∀ U : s.base.affineOpens, IsIso (sectionRingZeroMap s U.val))
     (hft : ∀ U : s.base.affineOpens,
-      Algebra.FiniteType (s.sectionRingGrading U.1 0) (s.sectionRing U.1)) :
+      Algebra.FiniteType (s.sectionRingGrading U.val 0) (s.sectionRing U.val)) :
     IsProper (relativeProjToBase s) :=
   (chartData s).isProper_toBase hb hft
 
 /-- **The structure morphism of the relative projective spectrum of a situation is universally
 closed** when every section ring is a finite-type algebra over its degree-zero part. -/
 theorem universallyClosed_relativeProjToBase
-    (hb : ∀ U : s.base.affineOpens, IsIso (sectionRingZeroMap s U.1))
+    (hb : ∀ U : s.base.affineOpens, IsIso (sectionRingZeroMap s U.val))
     (hft : ∀ U : s.base.affineOpens,
-      Algebra.FiniteType (s.sectionRingGrading U.1 0) (s.sectionRing U.1)) :
+      Algebra.FiniteType (s.sectionRingGrading U.val 0) (s.sectionRing U.val)) :
     UniversallyClosed (relativeProjToBase s) :=
   (chartData s).universallyClosed_toBase hb hft
 
@@ -425,18 +425,18 @@ Generation in degree one is what makes the images of the degree-one local sectio
 family of homogeneous elements of positive degree, which is what the chartwise flatness criterion
 of `StacksFrontier/AlgebraicGeometry/RelativeProj/Flat.lean` consumes. -/
 theorem flat_relativeProjToBase
-    (hb : ∀ U : s.base.affineOpens, IsIso (sectionRingZeroMap s U.1))
-    (hgen : ∀ U : s.base.affineOpens, s.algebra.IsGeneratedInDegreeOne (op U.1))
-    (hflat : ∀ (U : s.base.affineOpens) (x : s.sectionPieces U.1 1),
-      Module.Flat (s.sectionRingGrading U.1 0)
-        (Away (s.sectionRingGrading U.1) (DirectSum.of (s.sectionPieces U.1) 1 x))) :
+    (hb : ∀ U : s.base.affineOpens, IsIso (sectionRingZeroMap s U.val))
+    (hgen : ∀ U : s.base.affineOpens, s.algebra.IsGeneratedInDegreeOne (op U.val))
+    (hflat : ∀ (U : s.base.affineOpens) (x : s.sectionPieces U.val 1),
+      Module.Flat (s.sectionRingGrading U.val 0)
+        (Away (s.sectionRingGrading U.val) (DirectSum.of (s.sectionPieces U.val) 1 x))) :
     Flat (relativeProjToBase s) := by
-  have hg : ∀ (U : s.base.affineOpens) (x : s.sectionPieces U.1 1),
-      DirectSum.of (s.sectionPieces U.1) 1 x ∈ s.sectionRingGrading U.1 1 :=
+  have hg : ∀ (U : s.base.affineOpens) (x : s.sectionPieces U.val 1),
+      DirectSum.of (s.sectionPieces U.val) 1 x ∈ s.sectionRingGrading U.val 1 :=
     fun _ x => AddMonoidHom.mem_range.mpr ⟨x, rfl⟩
   exact (chartData s).flat_toBase_of_flat_away hb
-    (fun U x => DirectSum.of (s.sectionPieces U.1) 1 x) (fun _ _ => 1) (fun _ _ => Nat.one_pos)
-    hg (fun U => adjoin_range_of_one_eq_top s U.1 (hgen U)) hflat
+    (fun U x => DirectSum.of (s.sectionPieces U.val) 1 x) (fun _ _ => 1) (fun _ _ => Nat.one_pos)
+    hg (fun U => adjoin_range_of_one_eq_top s U.val (hgen U)) hflat
 
 end Stacks.RelativeProj.Situation
 

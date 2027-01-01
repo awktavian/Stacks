@@ -165,7 +165,7 @@ The second displayed morphism `L_{C/A} ⟶ L_{C/B}` of the triangle, for arbitra
   `CommAlgCat.productFundamentalTriangle_distinguished`, whose third morphism is \
   `CommAlgCat.productFundamentalMor₃`"]
 def fundamentalMor₂ :
-    fundamentalVertex₂.{u, u, u + 1} A C ⟶ fundamentalVertex₃.{u, u, u + 1} B C :=
+    fundamentalVertex₂.{u, u, u + 1} A C ⟶ fundamentalVertex₃.{u, u + 1} B C :=
   DerivedCategory.Q.map (cotangentComplexBaseRingMap A B C)
 
 /-- **The second displayed morphism is the canonical one.** In simplicial degree `n` it carries

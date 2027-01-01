@@ -125,13 +125,13 @@ theorem exists_algebra_adicCompletion_stalk_of_isFinite {Z W : Scheme.{u}} (π :
     rfl
   -- the local rings of `Z` over the image as localizations
   have hmem (q : p.primesOver Γ(Z, π ⁻¹ᵁ U)) :
-      hV.fromSpec ⟨q.1, Ideal.primesOver.isPrime p q⟩ ∈ π ⁻¹ᵁ U :=
+      hV.fromSpec ⟨q.val, Ideal.primesOver.isPrime p q⟩ ∈ π ⁻¹ᵁ U :=
     hV.range_fromSpec.subset ⟨_, rfl⟩
   let Sq : p.primesOver Γ(Z, π ⁻¹ᵁ U) → Type u := fun q =>
-    Z.presheaf.stalk (hV.fromSpec ⟨q.1, Ideal.primesOver.isPrime p q⟩)
+    Z.presheaf.stalk (hV.fromSpec ⟨q.val, Ideal.primesOver.isPrime p q⟩)
   let : ∀ q, Algebra Γ(Z, π ⁻¹ᵁ U) (Sq q) := fun q => Z.presheaf.algebra_section_stalk ⟨_, hmem q⟩
-  have : ∀ q, IsLocalization.AtPrime (Sq q) q.1 := fun q =>
-    hV.isLocalization_stalk' ⟨q.1, Ideal.primesOver.isPrime p q⟩ (hmem q)
+  have : ∀ q, IsLocalization.AtPrime (Sq q) q.val := fun q =>
+    hV.isLocalization_stalk' ⟨q.val, Ideal.primesOver.isPrime p q⟩ (hmem q)
   have : ∀ q, IsLocalRing (Sq q) := fun q => inferInstanceAs (IsLocalRing (Z.presheaf.stalk _))
   let q₀ : p.primesOver Γ(Z, π ⁻¹ᵁ U) := ⟨q'.asIdeal, q'.isPrime, hlies⟩
   have : IsDomain (AdicCompletion (maximalIdeal (Sq q₀)) (Sq q₀)) :=

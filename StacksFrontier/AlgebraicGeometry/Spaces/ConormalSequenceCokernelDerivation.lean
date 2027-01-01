@@ -82,11 +82,11 @@ the unit of `i^* ⊣ i_*` and then through the direct image of `θ`.
 The transpose of `θ` is the unit followed by `i_*θ`
 (`CategoryTheory.Adjunction.homEquiv_unit`), and both derivations are the universal derivation
 postcomposed with a morphism of modules, so this is
-`PresheafOfModules.Derivation.postcomp_d_apply` twice. -/
+`PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply` twice. -/
 theorem derivationDirectImageEquiv_d (i : W ⟶ X) (b : X ⟶ Bb)
-    (M : Modules.{u, u} B S hS W.1 W.2)
+    (M : Modules.{u, u} B S hS W.obj W.property)
     (θ : (modulePullback B S hS i).obj (sheafOfDifferentials B S hS b) ⟶ M)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U)) :
     (derivationDirectImageEquiv B S hS i b M θ).d a =
       (((modulePushforward B S hS i).map θ).val.app U).hom
@@ -94,9 +94,10 @@ theorem derivationDirectImageEquiv_d (i : W ⟶ X) (b : X ⟶ Bb)
   have hu := Adjunction.homEquiv_unit (modulePullbackAdjunction B S hS i)
     (sheafOfDifferentials B S hS b) M θ
   refine Eq.trans ?_ (congrArg (fun m ↦ (((modulePushforward B S hS i).map θ).val.app U).hom m)
-    (PresheafOfModules.Derivation.postcomp_d_apply (universalDerivation B S hS b)
+    (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply (universalDerivation B S hS b)
       ((modulePullbackAdjunction B S hS i).unit.app (sheafOfDifferentials B S hS b)).val a).symm)
-  refine Eq.trans (PresheafOfModules.Derivation.postcomp_d_apply (universalDerivation B S hS b)
+  refine Eq.trans (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply
+    (universalDerivation B S hS b)
     (((modulePullbackAdjunction B S hS i).homEquiv _ _) θ).val a) ?_
   exact congrArg (fun m ↦ (ModuleCat.Hom.hom ((SheafOfModules.Hom.val m).app U))
     ((universalDerivation B S hS b).d a)) hu
@@ -109,14 +110,14 @@ local section of the defining ideal sheaf of `Z`.
 
 This is the hypothesis consumed by the descent of derivations along the structure map of `i`,
 whose kernel is that ideal sheaf. -/
-theorem derivationDirectImageEquiv_d_eq_zero (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb)
+theorem derivationDirectImageEquiv_d_eq_zero (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb)
     (i : W ⟶ X) (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
-    (M : Modules.{u, u} B S hS W.1 W.2)
+    (M : Modules.{u, u} B S hS W.obj W.property)
     (θ : (modulePullback B S hS i).obj (sheafOfDifferentials B S hS b) ⟶ M)
     (hθ : conormalSequenceFirstMapAt B S hS Z b i hi ≫ θ = 0)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
-    (derivationDirectImageEquiv B S hS i b M θ).d x.1 = 0 := by
+    (derivationDirectImageEquiv B S hS i b M θ).d x.val = 0 := by
   -- the first arrow is the transpose of its adjoint form, by its definition
   have hfirst : conormalSequenceFirstMapAt B S hS Z b i hi =
       submoduleTranspose B S hS i (definingIdealSheaf B S hS X Z)
@@ -156,19 +157,19 @@ theorem derivationDirectImageEquiv_d_eq_zero (Z : ClosedSubspaces B S hS X.1) (b
       (hnat.symm.trans hzero)).trans
       (modulePullbackAdjunction_homEquiv_zero_val_app_apply B S hS i
         (definingIdealSheaf B S hS X Z).toSheafOfModules M U x)
-  refine (derivationDirectImageEquiv_d B S hS i b M θ U x.1).trans (Eq.trans ?_ hsec)
+  refine (derivationDirectImageEquiv_d B S hS i b M θ U x.val).trans (Eq.trans ?_ hsec)
   exact congrArg (fun m ↦ (((modulePushforward B S hS i).map θ).val.app U).hom m)
     (conormalSequenceIdealDifferentialAt_val_app_apply B S hS Z b i hi U x).symm
 
 /-- `AlgebraicGeometry.Space.derivationDirectImageEquiv_d_eq_zero` read at a local section of the
 structure sheaf together with a proof that it lies in the defining ideal, which is the form the
 derivation descent along the structure map of `i` consumes. -/
-theorem derivationDirectImageEquiv_d_eq_zero_of_mem (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb)
+theorem derivationDirectImageEquiv_d_eq_zero_of_mem (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb)
     (i : W ⟶ X) (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
-    (M : Modules.{u, u} B S hS W.1 W.2)
+    (M : Modules.{u, u} B S hS W.obj W.property)
     (θ : (modulePullback B S hS i).obj (sheafOfDifferentials B S hS b) ⟶ M)
     (hθ : conormalSequenceFirstMapAt B S hS Z b i hi ≫ θ = 0)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U))
     (ha : a ∈ definingIdealAt B S hS X Z U) :
     (derivationDirectImageEquiv B S hS i b M θ).d a = 0 :=

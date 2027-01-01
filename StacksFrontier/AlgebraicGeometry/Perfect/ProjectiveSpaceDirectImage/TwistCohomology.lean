@@ -274,8 +274,8 @@ theorem isZero_homology_derivedGlobalSectionsOver_twist (e : ℤ) (he : -(n : �
     obtain ⟨e₁⟩ := nonempty_homology_derivedGlobalSectionsOver_twist_iso (A := A) n e n
     have : Subsingleton (negativeTwistPart Γ(Spec (.of A), ⊤) n e) := by
       refine ⟨fun x y => Subtype.ext ?_⟩
-      have hx := x.2
-      have hy := y.2
+      have hx := x.property
+      have hy := y.property
       change _ ∈ Finsupp.supported _ _ _ at hx hy
       rw [(Stacks.ProjectiveSpace.Cohomology.negativeLaurentMonomials_eq_empty_iff n e).2 he,
         Finsupp.supported_empty, Submodule.mem_bot] at hx hy

@@ -216,22 +216,22 @@ variable {𝔓}
 /-- The glued section over the pushout `Spec (E ×_Q R)`. -/
 noncomputable def glueLT {R : Alg D} (t : 𝔓.Tangents R) (z : 𝔓.Lifts R) :
     𝔓.X.obj (op (Oₚ R)) :=
-  glue 𝔓.hX (isPushout_rep R) z.1 t.1 (z.2.1.trans t.2.1.symm)
+  glue 𝔓.hX (isPushout_rep R) z.val t.val (z.property.1.trans t.property.1.symm)
 
 /-- The image under `f` of the glued section is `y|_R` pulled back along the projection. -/
 theorem f_glueLT {R : Alg D} (t : 𝔓.Tangents R) (z : 𝔓.Lifts R) :
     𝔓.f.app _ (glueLT t z) = 𝔓.Y.map (pProj R).op (𝔓.yR R) := by
   refine eq_of_map_eq_map 𝔓.hY (isPushout_rep R) _ _ ?_ ?_
-  · rw [← NatTrans.naturality_apply, glueLT, map_glue_left, z.2.2, map_map, pInl_pProj]
+  · rw [← NatTrans.naturality_apply, glueLT, map_glue_left, z.property.2, map_map, pInl_pProj]
     exact (Functor.map_id_apply 𝔓.Y _ _).symm
-  · rw [← NatTrans.naturality_apply, glueLT, map_glue_right, t.2.2, map_map (pInr R),
+  · rw [← NatTrans.naturality_apply, glueLT, map_glue_right, t.property.2, map_map (pInr R),
       pInr_pProj]
 
 /-- The section obtained by acting restricts to `x` over `Spec (R ⧸ CR)`. -/
 theorem incl_act_eq {R : Alg D} (t : 𝔓.Tangents R) (z : 𝔓.Lifts R) :
     𝔓.X.map (incl R).op (𝔓.X.map (actHom R).op (glueLT t z)) = 𝔓.xR R := by
   rw [map_map, incl_actHom, ← map_map, glueLT, map_glue_left]
-  exact z.2.1
+  exact z.property.1
 
 /-- The section obtained by acting lies over `y|_R`. -/
 theorem f_act_eq {R : Alg D} (t : 𝔓.Tangents R) (z : 𝔓.Lifts R) :
@@ -257,24 +257,24 @@ theorem yR_comp (h : R.R →ₐ[D.A] R'.R) : 𝔓.Y.map (mO h).op (𝔓.yR R) = 
 
 /-- The pullback of a lift along an algebra map `R → R'` is a lift over `R'`. -/
 theorem Problem.Lifts.pull_prop (h : R.R →ₐ[D.A] R'.R) (z : 𝔓.Lifts R) :
-    𝔓.X.map (incl R').op (𝔓.X.map (mO h).op z.1) = 𝔓.xR R' ∧
-      𝔓.f.app _ (𝔓.X.map (mO h).op z.1) = 𝔓.yR R' := by
+    𝔓.X.map (incl R').op (𝔓.X.map (mO h).op z.val) = 𝔓.xR R' ∧
+      𝔓.f.app _ (𝔓.X.map (mO h).op z.val) = 𝔓.yR R' := by
   refine ⟨?_, ?_⟩
-  · rw [map_map, incl_mO, ← map_map, z.2.1, xR_comp]
-  · rw [NatTrans.naturality_apply, z.2.2, yR_comp]
+  · rw [map_map, incl_mO, ← map_map, z.property.1, xR_comp]
+  · rw [NatTrans.naturality_apply, z.property.2, yR_comp]
 
 /-- Pullback of lifts along an algebra map. -/
 noncomputable def Problem.Lifts.pull (h : R.R →ₐ[D.A] R'.R) (z : 𝔓.Lifts R) : 𝔓.Lifts R' :=
-  ⟨𝔓.X.map (mO h).op z.1, Problem.Lifts.pull_prop h z⟩
+  ⟨𝔓.X.map (mO h).op z.val, Problem.Lifts.pull_prop h z⟩
 
 /-- The pullback of a tangent vector along an algebra map `R → R'` is a tangent vector over
 `R'`. -/
 theorem Problem.Tangents.pull_prop (h : R.R →ₐ[D.A] R'.R) (t : 𝔓.Tangents R) :
-    𝔓.X.map (zeroSec R').op (𝔓.X.map (mOₑ h).op t.1) = 𝔓.xR R' ∧
-      𝔓.f.app _ (𝔓.X.map (mOₑ h).op t.1) = 𝔓.Y.map (retr R' ≫ incl R').op (𝔓.yR R') := by
+    𝔓.X.map (zeroSec R').op (𝔓.X.map (mOₑ h).op t.val) = 𝔓.xR R' ∧
+      𝔓.f.app _ (𝔓.X.map (mOₑ h).op t.val) = 𝔓.Y.map (retr R' ≫ incl R').op (𝔓.yR R') := by
   refine ⟨?_, ?_⟩
-  · rw [map_map, zeroSec_mOₑ, ← map_map, t.2.1, xR_comp]
-  · rw [NatTrans.naturality_apply, t.2.2]
+  · rw [map_map, zeroSec_mOₑ, ← map_map, t.property.1, xR_comp]
+  · rw [NatTrans.naturality_apply, t.property.2]
     simp only [Problem.yR, map_map]
     refine congrArg (fun g => 𝔓.Y.map (Quiver.Hom.op g) 𝔓.y) ?_
     have e : mO h ≫ mO (toBase R) = mO (toBase R') := by rw [mO_comp, comp_toBase]
@@ -285,7 +285,7 @@ theorem Problem.Tangents.pull_prop (h : R.R →ₐ[D.A] R'.R) (t : 𝔓.Tangents
 /-- Pullback of tangent vectors along an algebra map. -/
 noncomputable def Problem.Tangents.pull (h : R.R →ₐ[D.A] R'.R) (t : 𝔓.Tangents R) :
     𝔓.Tangents R' :=
-  ⟨𝔓.X.map (mOₑ h).op t.1, Problem.Tangents.pull_prop h t⟩
+  ⟨𝔓.X.map (mOₑ h).op t.val, Problem.Tangents.pull_prop h t⟩
 
 /-- **The action is natural in the algebra.** -/
 theorem act_pull (h : R.R →ₐ[D.A] R'.R) (t : 𝔓.Tangents R) (z : 𝔓.Lifts R) :
@@ -320,8 +320,8 @@ theorem Problem.Lifts.pull_comp {R'' : Alg D} (h : R.R →ₐ[D.A] R'.R)
 
 /-- Scalar multiplication of tangent vectors by elements of the reduction. -/
 noncomputable def Problem.Tangents.smul (a : Q D.C R.R) (t : 𝔓.Tangents R) : 𝔓.Tangents R :=
-  ⟨𝔓.X.map (smulHom R a).op t.1, by rw [map_map, zeroSec_smul]; exact t.2.1, by
-    rw [NatTrans.naturality_apply, t.2.2, map_map, ← Category.assoc, smul_retr]⟩
+  ⟨𝔓.X.map (smulHom R a).op t.val, by rw [map_map, zeroSec_smul]; exact t.property.1, by
+    rw [NatTrans.naturality_apply, t.property.2, map_map, ← Category.assoc, smul_retr]⟩
 
 /-- Pullback of tangent vectors along an algebra map commutes with scalar multiplication. -/
 theorem Problem.Tangents.smul_pull (h : R.R →ₐ[D.A] R'.R) (a : Q D.C R.R) (t : 𝔓.Tangents R) :

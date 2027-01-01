@@ -119,8 +119,8 @@ a single chosen geometric point. -/
 IsFibreFlatOverAtGeometricPoint (its condition (1)), asked at every geometric point over x; \
 equal to that condition at any one such point by isFlatOnFibreAt_iff_..."]
 def IsFlatOnFibreAt {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-    (F : Modules.{u, m} B S hS X.1 X.2) (x : points B S hS X.1) : Prop :=
-  ∀ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x →
+    (F : Modules.{u, m} B S hS X.obj X.property) (x : points B S hS X.obj) : Prop :=
+  ∀ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x →
     IsFibreFlatOverAtGeometricPoint B S hS f h F xbar
 
 /-- **The terminology of Stacks 05WZ, part (1), at one chosen geometric point above `x`.**  For
@@ -134,8 +134,8 @@ at a geometric point depends only on its image in `|X|`
 geometric point above `x` is holding at all of them. -/
 theorem isFlatOnFibreAt_iff_isFibreFlatOverAtGeometricPoint_of_liesOver
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    {x : points B S hS X.1} (xbar : GeometricPoint B S hS X.1) (hxbar : xbar.LiesOver x) :
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    {x : points B S hS X.obj} (xbar : GeometricPoint B S hS X.obj) (hxbar : xbar.LiesOver x) :
     IsFlatOnFibreAt B S hS f h F x ↔ IsFibreFlatOverAtGeometricPoint B S hS f h F xbar :=
   ⟨fun hall => hall xbar hxbar, fun hone ybar hybar =>
     (isFibreFlatOverAtGeometricPoint_congr_of_image_eq B S hS f h F xbar ybar
@@ -148,10 +148,10 @@ geometric point with the same image as `x̄`.
 This holds by `Iff.rfl` and is not the reduction to a single geometric point, which is
 `AlgebraicGeometry.Space.isFlatOnFibreAt_iff_isFibreFlatOverAtGeometricPoint_of_liesOver`. -/
 theorem isFlatOnFibreAt_iff_isFibreFlatOverAtGeometricPoint {X Y Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (h : Y ⟶ Z) (F : Modules.{u, m} B S hS X.1 X.2)
-    (xbar : GeometricPoint B S hS X.1) :
+    (f : X ⟶ Y) (h : Y ⟶ Z) (F : Modules.{u, m} B S hS X.obj X.property)
+    (xbar : GeometricPoint B S hS X.obj) :
     IsFlatOnFibreAt B S hS f h F xbar.image ↔
-      ∀ ybar : GeometricPoint B S hS X.1, ybar.image = xbar.image →
+      ∀ ybar : GeometricPoint B S hS X.obj, ybar.image = xbar.image →
         IsFibreFlatOverAtGeometricPoint B S hS f h F ybar :=
   Iff.rfl
 
@@ -164,7 +164,7 @@ theorem isFlatOnFibreAt_iff_isFibreFlatOverAtGeometricPoint {X Y Z : AlgebraicSp
 @[stacks 05WZ "part (2), part (1) at F = O_X, hence defined through the Lemma 05WY \
 notion IsFibreFlatOverAtGeometricPoint at every geometric point over x"]
 def IsFlatFibreAt {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-    (x : points B S hS X.1) : Prop :=
+    (x : points B S hS X.obj) : Prop :=
   IsFlatOnFibreAt B S hS f h (structureModule X) x
 
 /-- **Stacks 05WZ, part (3).** The fibre of `X` over a point `z` of `|Z|` is *flat over the
@@ -172,8 +172,8 @@ fibre of `Y` over `z`* when part (2) holds at every point of `|X|` lying over `z
 @[stacks 05WZ "part (3), part (2) at every point of |X| over z, hence defined through the \
 Lemma 05WY notion IsFibreFlatOverAtGeometricPoint"]
 def IsFlatFibre {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-    (z : points B S hS Z.1) : Prop :=
-  ∀ x : points B S hS X.1, pointsMap B S hS X.1 (f.hom ≫ h.hom) x = z →
+    (z : points B S hS Z.obj) : Prop :=
+  ∀ x : points B S hS X.obj, pointsMap B S hS X.obj (f.hom ≫ h.hom) x = z →
     IsFlatFibreAt B S hS f h x
 
 end AlgebraicGeometry.Space

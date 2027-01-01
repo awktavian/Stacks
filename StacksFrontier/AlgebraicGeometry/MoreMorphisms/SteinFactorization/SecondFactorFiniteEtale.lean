@@ -69,11 +69,11 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) [UniversallyClosed f] [QuasiSeparated 
 /-- For an affine open `U ⊆ S` over which the structure map `Γ(S, U) ⟶ Γ(X, f⁻¹U)` is étale, the
 chart of the relative spectrum of `f_* 𝒪_X` at `U` is étale over `U`. -/
 public theorem etale_specSectionsToOpen (U : S.affineOpens)
-    (h : ((pushforwardSituation f).algebra.hom.hom.app (op U.1)).hom.Etale) :
+    (h : ((pushforwardSituation f).algebra.hom.hom.app (op U.val)).hom.Etale) :
     Etale (specSectionsToOpen (pushforwardSituation f) U) := by
-  have h₁ : Etale (Spec.map ((pushforwardSituation f).algebra.hom.hom.app (op U.1))) :=
+  have h₁ : Etale (Spec.map ((pushforwardSituation f).algebra.hom.hom.app (op U.val))) :=
     HasRingHomProperty.Spec_iff.mpr h
-  have h₂ : Etale U.2.isoSpec.inv := inferInstance
+  have h₂ : Etale U.property.isoSpec.inv := inferInstance
   have : MorphismProperty.IsStableUnderComposition (@Etale) :=
     MorphismProperty.IsMultiplicative.toIsStableUnderComposition
   exact MorphismProperty.comp_mem (@Etale) _ _ h₁ h₂
@@ -83,7 +83,7 @@ spectrum of `f_* 𝒪_X` is the chart at `U`, up to the chart isomorphism. -/
 public theorem chartIsoPreimage_inv_comp_specSectionsToOpen (U : S.affineOpens) :
     ((pushforwardSpectrum f).chartIsoPreimage U).inv ≫
         specSectionsToOpen (pushforwardSituation f) U =
-      (pushforwardSpectrum f).toBase ∣_ U.1 := by
+      (pushforwardSpectrum f).toBase ∣_ U.val := by
   rw [← (pushforwardSpectrum f).chartIsoPreimage_hom_comp_morphismRestrict U,
     Iso.inv_hom_id_assoc]
 
@@ -93,11 +93,11 @@ public theorem chartIsoPreimage_inv_comp_specSectionsToOpen (U : S.affineOpens) 
 `Γ(S, U) ⟶ Γ(X, f⁻¹U)` on sections over an affine open of `S` is. -/
 public theorem etale_toBase_pushforwardSpectrum
     (h : ∀ U : S.affineOpens,
-      ((pushforwardSituation f).algebra.hom.hom.app (op U.1)).hom.Etale) :
+      ((pushforwardSituation f).algebra.hom.hom.app (op U.val)).hom.Etale) :
     Etale (pushforwardSpectrum f).toBase := by
   have : IsZariskiLocalAtTarget @Etale := HasRingHomProperty.instIsZariskiLocalAtTarget @Etale
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @Etale)
-    (fun U : S.affineOpens ↦ U.1) (iSup_affineOpens_eq_top S)]
+    (fun U : S.affineOpens ↦ U.val) (iSup_affineOpens_eq_top S)]
   intro U
   rw [← chartIsoPreimage_inv_comp_specSectionsToOpen f U]
   have := etale_specSectionsToOpen f U (h U)
@@ -110,7 +110,7 @@ public theorem etale_toBase_pushforwardSpectrum
 `S` is. -/
 public theorem etale_fromNormalization_of_forall_etale_app
     (h : ∀ U : S.affineOpens,
-      ((pushforwardSituation f).algebra.hom.hom.app (op U.1)).hom.Etale) :
+      ((pushforwardSituation f).algebra.hom.hom.app (op U.val)).hom.Etale) :
     Etale f.fromNormalization := by
   rw [← normalizationIsoPushforwardSpectrum_hom_comp_toBase f]
   have := etale_toBase_pushforwardSpectrum f h
@@ -122,7 +122,7 @@ finite as soon as every structure map `Γ(S, U) ⟶ Γ(X, f⁻¹U)` on sections 
 morphism is locally of finite type. -/
 public theorem isFinite_fromNormalization_of_forall_etale_app
     (h : ∀ U : S.affineOpens,
-      ((pushforwardSituation f).algebra.hom.hom.app (op U.1)).hom.Etale) :
+      ((pushforwardSituation f).algebra.hom.hom.app (op U.val)).hom.Etale) :
     IsFinite f.fromNormalization := by
   have := etale_fromNormalization_of_forall_etale_app f h
   exact (IsFinite.iff_isIntegralHom_and_locallyOfFiniteType f.fromNormalization).mpr
@@ -133,7 +133,7 @@ finite étale as soon as `f_* 𝒪_X` is étale over `𝒪_S` on sections over e
 `S`. -/
 public theorem isFinite_and_etale_fromNormalization_of_forall_etale_app
     (h : ∀ U : S.affineOpens,
-      ((pushforwardSituation f).algebra.hom.hom.app (op U.1)).hom.Etale) :
+      ((pushforwardSituation f).algebra.hom.hom.app (op U.val)).hom.Etale) :
     IsFinite f.fromNormalization ∧ Etale f.fromNormalization :=
   ⟨isFinite_fromNormalization_of_forall_etale_app f h,
     etale_fromNormalization_of_forall_etale_app f h⟩

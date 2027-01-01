@@ -49,7 +49,7 @@ cotangent complex of `f⁻¹𝒪_ℬ ⟶ 𝒪` built from its canonical presenta
 `CompatibleFirstOrderThickening.IsomorphismClasses S`, solutions modulo isomorphisms over the
 fixed diagram that are the identity on `𝒢`.
 
-The source ringed topos is `AlgebraicGeometry.RingedTopos.{u, u, u}`, as for the pushout
+The source ringed topos is `AlgebraicGeometry.RingedSite.{u, u, u}`, as for the pushout
 solution `𝒪'_ξ` in `StacksFrontier/Deformation/ToposThickening/SolutionPushoutRealization.lean`.
 
 ## References
@@ -63,14 +63,14 @@ solution `𝒪'_ξ` in `StacksFrontier/Deformation/ToposThickening/SolutionPusho
 @[expose] public noncomputable section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe t u v' u' w'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

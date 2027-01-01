@@ -40,17 +40,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The structure morphism of an étale scheme chart is relatively representable.**  It is a
 morphism from a represented presheaf to an algebraic space, and the diagonal of an algebraic
 space is representable. -/
-theorem relativelyRepresentable_chartToSpace (U : SmallEtale B S hS X.1) :
+theorem relativelyRepresentable_chartToSpace (U : SmallEtale B S hS X.obj) :
     yoneda.relativelyRepresentable (chartToSpace B S hS X U).hom :=
-  relativelyRepresentable_of_isAlgebraicSpace B S hS X.2 (chartToSpace B S hS X U).hom
+  relativelyRepresentable_of_isAlgebraicSpace B S hS X.property (chartToSpace B S hS X U).hom
 
 /-- **The morphism of represented algebraic spaces attached to a morphism of étale scheme charts
 is relatively representable.**  It is the Yoneda image of a morphism of the big fppf site, and
 that site has fibre products. -/
-theorem relativelyRepresentable_chartMap {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+theorem relativelyRepresentable_chartMap {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     yoneda.relativelyRepresentable (chartMap B S hS X f).hom :=
   Functor.relativelyRepresentable.map yoneda
-    ((SmallEtale.inclusion B S hS X.1).map f).left
+    ((SmallEtale.inclusion B S hS X.obj).map f).left
 
 end AlgebraicGeometry.Space
 

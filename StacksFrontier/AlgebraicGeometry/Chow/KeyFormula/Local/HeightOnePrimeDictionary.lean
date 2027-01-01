@@ -60,19 +60,19 @@ variable {X : Scheme.{u}}
 /-- The point of `X` cut out by a height-one prime `𝔮` of `A = 𝒪_{X, x}`: the image of `𝔮` under
 the canonical morphism `Spec A ⟶ X`. -/
 def pointOfHeightOnePrime {x : X} (p : HeightOnePrime (X.presheaf.stalk x)) : X :=
-  (X.fromSpecStalk x).base p.1
+  (X.fromSpecStalk x).base p.val
 
 /-- The point cut out by a height-one prime of `𝒪_{X, x}` specializes to `x`, the range of
 `Spec 𝒪_{X, x} ⟶ X` being the set of generizations of `x`. -/
 theorem pointOfHeightOnePrime_specializes {x : X} (p : HeightOnePrime (X.presheaf.stalk x)) :
     pointOfHeightOnePrime p ⤳ x :=
-  specializes_fromSpecStalk x p.1
+  specializes_fromSpecStalk x p.val
 
 /-- **The point cut out by a height-one prime of `𝒪_{X, x}` has codimension one.** Its coheight
 is the height of the prime, by Stacks 02IZ read at that prime. -/
 theorem coheight_pointOfHeightOnePrime {x : X} (p : HeightOnePrime (X.presheaf.stalk x)) :
     coheight (pointOfHeightOnePrime p) = 1 :=
-  (coheight_fromSpecStalk_eq_height x p.1).trans p.2
+  (coheight_fromSpecStalk_eq_height x p.val).trans p.property
 
 /-- Distinct height-one primes of `𝒪_{X, x}` cut out distinct points of `X`, because
 `Spec 𝒪_{X, x} ⟶ X` is a topological embedding. -/
@@ -103,7 +103,8 @@ def heightOnePrimeEquivCoheightOneGenerization (x : X) :
     (fun p => ⟨pointOfHeightOnePrime p, pointOfHeightOnePrime_specializes p,
       coheight_pointOfHeightOnePrime p⟩)
     ⟨fun _ _ h => pointOfHeightOnePrime_injective (congrArg Subtype.val h :),
-      fun z => (exists_pointOfHeightOnePrime_eq z.2.1 z.2.2).imp fun _ hp => Subtype.ext hp⟩
+      fun z => (exists_pointOfHeightOnePrime_eq z.property.1 z.property.2).imp fun _ hp =>
+          Subtype.ext hp⟩
 
 /-- The point of `X` attached to a height-one prime `p` of `𝒪_{X, x}` by
 `heightOnePrimeEquivCoheightOneGenerization` is `pointOfHeightOnePrime p`. -/

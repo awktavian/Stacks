@@ -93,13 +93,13 @@ theorem forall_zeroLocusCompl_toScheme {A : CommRingCat.{u}} (I : Ideal A)
 /-- Over a Noetherian ring every ideal is finitely generated, so the complement of a vanishing
 locus in the spectrum is quasi-compact. -/
 theorem isCompact_zeroLocusCompl {A : CommRingCat.{u}} [IsNoetherianRing A] (I : Ideal A) :
-    IsCompact (zeroLocusCompl I).1 :=
+    IsCompact (zeroLocusCompl I).carrier :=
   (PrimeSpectrum.isCompact_isOpen_iff_ideal.mpr ⟨I, IsNoetherian.noetherian I, rfl⟩).1
 
 /-- On a quasi-compact open `U` of an affine scheme `Spec A`, a quasi-coherent `𝒪_U`-module of
 finite type is the restriction to `U` of the sheaf `M̃` attached to a finite `A`-module `M`. -/
 theorem exists_finiteModule_tilde_restrict {A : CommRingCat.{u}} (U : (Spec A).Opens)
-    (hU : IsCompact U.1) (F : U.toScheme.Modules) [F.IsQuasicoherent] [F.IsFiniteType] :
+    (hU : IsCompact U.carrier) (F : U.toScheme.Modules) [F.IsQuasicoherent] [F.IsFiniteType] :
     ∃ M : ModuleCat.{u} A, Module.Finite A M ∧ Nonempty ((tilde M).restrict U.ι ≅ F) := by
   obtain ⟨G, hGqc, hGft, ⟨e⟩⟩ := exists_finiteTypeQuasicoherent_extension U hU F
   have := hGqc

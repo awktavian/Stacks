@@ -51,14 +51,14 @@ def HigherDirectImageShriekLevelIsogenyInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    {U W : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] (g : U ⟶ W)
+    {U W : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] (g : U ⟶ W)
     (jg : CompactificationOf (Over.mk (B.inclusion.map g))) (G : LAdicSheaf B U ℓ) (r : ℕ),
     LAdicSheaf.HigherDirectImageShriekCondition B ℓ g jg G r →
     ∃ c : ℕ, ∀ n : ℕ,
@@ -90,14 +90,14 @@ def PadicTowerInverseImageInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    {X Y : B.Scheme} [IsNoetherian X.1] [IsNoetherian Y.1] (f : X ⟶ Y) (F : LAdicSheaf B Y ℓ),
+    {X Y : B.Scheme} [IsNoetherian X.obj] [IsNoetherian Y.obj] (f : X ⟶ Y) (F : LAdicSheaf B Y ℓ),
     ∃ e : LAdicSheaf.padicTower B X ℓ (AlgebraicGeometry.SmallEtale.LAdicSheaf.inverseImage f F) ≅
         LAdicSheaf.padicTower B Y ℓ F ⋙ etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f),
       ∀ φ : F ⟶ F,

@@ -96,7 +96,7 @@ private structure Patch (R : Type u) [CommRing R] [IsDomain R] [IsDiscreteValuat
 
 /-- The empty open of a scheme is regular: it has no points. -/
 private theorem isRegular_bot (X : Scheme.{u}) : IsRegular (⊥ : X.Opens).toScheme :=
-  fun x ↦ absurd x.2 (by simp)
+  fun x ↦ absurd x.property (by simp)
 
 /-- **The induction of [Stacks, Tag 0CDC].** A patch of exponent `m` is resolved by `⌊m/2⌋`
 blowups at closed points. -/

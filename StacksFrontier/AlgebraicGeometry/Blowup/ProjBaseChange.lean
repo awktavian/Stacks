@@ -246,7 +246,7 @@ theorem span_range_awayMap_eq_top (ha : a ∈ 𝒜 d) :
 /-- Multiplication by `a ^ k`, as an `R`-linear map from the degree-`i` piece to the
 degree-`k * d + i` piece. -/
 def mulPow (ha : a ∈ 𝒜 d) (k i : ℕ) : 𝒜 i →ₗ[R] 𝒜 (k * d + i) where
-  toFun y := ⟨a ^ k * y, SetLike.mul_mem_graded (SetLike.pow_mem_graded k ha) y.2⟩
+  toFun y := ⟨a ^ k * y, SetLike.mul_mem_graded (SetLike.pow_mem_graded k ha) y.property⟩
   map_add' y z := Subtype.ext (by simpa using mul_add (a ^ k) (y : A) (z : A))
   map_smul' r y := Subtype.ext (by simp)
 

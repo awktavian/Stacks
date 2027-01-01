@@ -99,7 +99,7 @@ theorem exists_hom_of_isCoverDense {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 
     (hF : IsAlgebraicSpace B S hS F) (x : GeometricPoint B S hS F)
     (N : SmallEtaleNeighborhood x) :
     ∃ (a : A) (p : GeometricFiber B S hS F x (G.obj a)) (g : G.obj a ⟶ N.chart),
-      p.1 ≫ (SmallEtale.toOver B S hS F).map g = N.point := by
+      p.val ≫ (SmallEtale.toOver B S hS F).map g = N.point := by
   obtain ⟨W, g, hg, q, hq⟩ := (etaleSitePoint B S hS F x hF).jointly_surjective _
     (G.is_cover_of_isCoverDense (SmallEtale.topology B S hS F) N.chart)
     ⟨N.point, N.point_comp⟩
@@ -117,15 +117,15 @@ spaces, and a closed immersion with affine target is surjective on global sectio
 (`AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine`). -/
 theorem surjective_snd_appTop_of_isClosedImmersion (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)) :
+    (hf : IsClosedImmersion B S hS f.hom) (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)) :
     Function.Surjective
-      ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.1.hom)).appTop := by
+      ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.obj.hom)).appTop := by
   have := hV
   have : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.1.hom)) := hf.property_snd V.1.hom
+      ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.obj.hom)) := hf.property_snd V.obj.hom
   exact (AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine
-    ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.1.hom))).2
+    ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.obj.hom))).2
 
 /-- **The germ map of a closed immersion of algebraic spaces is surjective.** Let
 `f : X ⟶ Y` be a closed immersion of algebraic spaces over a scheme `S` and let `x̄` be a
@@ -140,75 +140,75 @@ cofinal among pointed étale charts of `Y` by Stacks 04JS, so the chart may be t
 so the function is a pullback and its germ is the image of a germ at `f(x̄)`. -/
 theorem surjective_etaleLocalRingMap_of_isClosedImmersion (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1) :
-    Function.Surjective (etaleLocalRingMap X.2 f.hom x) := by
+    (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj) :
+    Function.Surjective (etaleLocalRingMap X.property f.hom x) := by
   have hbc : (smallBaseChange B S hS f hf.rep).IsCoverDense
-      (SmallEtale.topology B S hS X.1) :=
+      (SmallEtale.topology B S hS X.obj) :=
     smallBaseChange_isCoverDense_of_isClosedImmersion B S hS f hf
-  have haff : (AffineEtale.inclusion B S hS Y.1).IsCoverDense
-      (SmallEtale.topology B S hS Y.1) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.1 Y.2).2.isCoverDense'
+  have haff : (AffineEtale.inclusion B S hS Y.obj).IsCoverDense
+      (SmallEtale.topology B S hS Y.obj) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2.isCoverDense'
   intro r
   -- Write `r` as the germ of a regular function on a pointed étale chart `N` of `X`.
-  obtain ⟨N, a, hNa⟩ := (spaceGerms_isColimit X.2).ι_jointly_surjective r
+  obtain ⟨N, a, hNa⟩ := (spaceGerms_isColimit X.property).ι_jointly_surjective r
   -- Refine `N` by a pointed base-changed chart `X ×_Y Vc`.
   obtain ⟨Vc, p, g, hg⟩ :=
-    exists_hom_of_isCoverDense (smallBaseChange B S hS f hf.rep) X.2 x N.unop
+    exists_hom_of_isCoverDense (smallBaseChange B S hS f hf.rep) X.property x N.unop
   -- The lift of `x̄` to `X ×_Y Vc` makes `Vc` a pointed chart of `Y`.
-  set qV : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) Vc :=
+  set qV : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) Vc :=
     (smallBaseChangeFiberMap B S hS f hf.rep x).app Vc p with hqV
-  set V : SmallEtaleNeighborhood (geometricPointMap f.hom x) := ⟨Vc, qV.1, qV.2⟩ with hV
+  set V : SmallEtaleNeighborhood (geometricPointMap f.hom x) := ⟨Vc, qV.val, qV.property⟩ with hV
   -- Refine `V` by a pointed chart whose scheme is affine.
   obtain ⟨A₀, q, k, hk⟩ :=
-    exists_hom_of_isCoverDense (AffineEtale.inclusion B S hS Y.1) Y.2
+    exists_hom_of_isCoverDense (AffineEtale.inclusion B S hS Y.obj) Y.property
       (geometricPointMap f.hom x) V
   set V' : SmallEtaleNeighborhood (geometricPointMap f.hom x) :=
-    ⟨(AffineEtale.inclusion B S hS Y.1).obj A₀, q.1, q.2⟩ with hV'
+    ⟨(AffineEtale.inclusion B S hS Y.obj).obj A₀, q.val, q.property⟩ with hV'
   -- The lift of `x̄` to `X ×_Y V'`, read off the bijection on lifts.
   obtain ⟨p', hp'q⟩ :=
     (smallBaseChangeFiberMap_bijective B S hS f hf.rep x V'.chart).2 q
-  have hsnd : p'.1 ≫ hf.rep.snd V'.chart.1.hom = q.1 := congrArg Subtype.val hp'q
+  have hsnd : p'.val ≫ hf.rep.snd V'.chart.obj.hom = q.val := congrArg Subtype.val hp'q
   -- The base-changed chart of `V'` refines the base-changed chart of `V`, compatibly with the
   -- lifts of `x̄`: the two lifts agree because their images under the bijection on lifts do.
-  have hmapk : (geometricFiber B S hS X.1 x).map
+  have hmapk : (geometricFiber B S hS X.obj x).map
       ((smallBaseChange B S hS f hf.rep).map k) p' = p := by
     refine (smallBaseChangeFiberMap_bijective B S hS f hf.rep x Vc).1 ?_
     have hnat := congrArg (fun φ => φ p')
       ((smallBaseChangeFiberMap B S hS f hf.rep x).naturality k)
     refine Eq.trans hnat ?_
-    change (geometricFiber B S hS Y.1 (geometricPointMap f.hom x)).map k
+    change (geometricFiber B S hS Y.obj (geometricPointMap f.hom x)).map k
       ((smallBaseChangeFiberMap B S hS f hf.rep x).app V'.chart p') = _
     rw [hp'q]
     exact Subtype.ext hk
   -- Assemble the refinement `X ×_Y V' ⟶ N` of pointed charts.
   set U' : SmallEtaleNeighborhood x :=
-    ⟨(smallBaseChange B S hS f hf.rep).obj V'.chart, p'.1, p'.2⟩ with hU'
-  have hpoint : U'.point ≫ (SmallEtale.toOver B S hS X.1).map
+    ⟨(smallBaseChange B S hS f hf.rep).obj V'.chart, p'.val, p'.property⟩ with hU'
+  have hpoint : U'.point ≫ (SmallEtale.toOver B S hS X.obj).map
       ((smallBaseChange B S hS f hf.rep).map k ≫ g) = N.unop.point := by
     rw [Functor.map_comp, ← Category.assoc]
-    exact Eq.trans (congrArg (fun z => z ≫ (SmallEtale.toOver B S hS X.1).map g)
+    exact Eq.trans (congrArg (fun z => z ≫ (SmallEtale.toOver B S hS X.obj).map g)
       (congrArg Subtype.val hmapk)) hg
   set m : U' ⟶ N.unop := ⟨(smallBaseChange B S hS f hf.rep).map k ≫ g, hpoint⟩ with hm
   -- The regular function `a`, restricted to `X ×_Y V'`, is pulled back from `V'`.
   obtain ⟨b, hb⟩ := surjective_snd_appTop_of_isClosedImmersion B S hS f hf V'.chart
-    (AffineEtale.isAffine_toScheme B S hS Y.1 A₀)
+    (AffineEtale.isAffine_toScheme B S hS Y.obj A₀)
     ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS X.1).map m.hom)).op).hom a)
+      ((SmallEtale.toOver B S hS X.obj).map m.hom)).op).hom a)
   have hb' : (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (hf.rep.snd V'.chart.1.hom)).op).hom b =
+        (hf.rep.snd V'.chart.obj.hom)).op).hom b =
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.1).map m.hom)).op).hom a := by
+        ((SmallEtale.toOver B S hS X.obj).map m.hom)).op).hom a := by
     rw [Scheme.Γ_map_op]
     exact hb
   -- Its germ is the image of the germ of `b`.
-  refine ⟨etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (Opposite.op V') b, ?_⟩
-  have hsq := etaleLocalRingMap_isEtaleLocalRingMap X.2 f.hom x U' V'
-    (hf.rep.snd V'.chart.1.hom) (hf.rep.w V'.chart.1.hom) hsnd
+  refine ⟨etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (Opposite.op V') b, ?_⟩
+  have hsq := etaleLocalRingMap_isEtaleLocalRingMap X.property f.hom x U' V'
+    (hf.rep.snd V'.chart.obj.hom) (hf.rep.w V'.chart.obj.hom) hsnd
   have hval := congrArg (fun φ => φ b) hsq
   refine Eq.trans hval.symm ?_
-  change etaleLocalRingGerm B S hS X.1 x (Opposite.op U')
+  change etaleLocalRingGerm B S hS X.obj x (Opposite.op U')
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (hf.rep.snd V'.chart.1.hom)).op).hom b) = r
+        (hf.rep.snd V'.chart.obj.hom)).op).hom b) = r
   rw [hb']
   exact Eq.trans (congrArg (fun φ => φ a)
     (etaleLocalRingGerm_comp_map (B := B) (S := S) (hS := hS) m)) hNa

@@ -137,13 +137,13 @@ public theorem isPseudoCoherentComplexFrom_of_forall_isZero {X : RingedSpace.{u,
   have hres : IsZero (restrictComplex K (⊤ : Opens X.carrier)) := by
     rw [IsZero.iff_id_eq_zero]
     refine HomologicalComplex.hom_ext _ _ fun j => ?_
-    exact ((restrictModules X ⊤).isZero_obj (hK j)).eq_of_src _ _
+    exact ((restrictModules X ⊤).map_isZero (hK j)).eq_of_src _ _
   refine ⟨⊤, Opens.mem_top x, 0, isStrictlyPerfect_of_forall_isZero fun _ => isZero_X_zero, 0,
     fun j _ => ?_, ?_⟩
-  · exact ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).isZero_obj
+  · exact ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).map_isZero
       (isZero_zero _)).isIso
-      ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).isZero_obj hres) _
-  · exact ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) m).isZero_obj hres).epi _
+      ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).map_isZero hres) _
+  · exact ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) m).map_isZero hres).epi _
 
 /-- **A zero object of `D(𝒪_X)` is `m`-pseudo-coherent, for every `m`.** It is represented by the
 zero complex, which is `m`-pseudo-coherent by
@@ -158,7 +158,7 @@ public theorem IsPseudoCoherentFrom.of_isZero {X : RingedSpace.{u, u}}
     (hE : IsZero E) (m : ℤ) : IsPseudoCoherentFrom E m :=
   ⟨0, isPseudoCoherentComplexFrom_of_forall_isZero (X := X)
       (fun _ => isZero_X_zero) m,
-    ⟨(DerivedCategory.Q.isZero_obj (isZero_zero _)).iso hE⟩⟩
+    ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso hE⟩⟩
 
 end AlgebraicGeometry.RingedSpace
 

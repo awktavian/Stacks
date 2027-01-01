@@ -25,7 +25,7 @@ This module is a helper and carries no `@[stacks]` attribute.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.SheafOfModules
 
@@ -69,7 +69,7 @@ end Stacks.SheafOfModules
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₁, u₁, w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₁, v₁, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -161,7 +161,7 @@ theorem tensorSectionPairing_comp_map_pushforwardModuleTensorIso_hom
 
 namespace ThickeningTargetMorphism
 
-variable {X : RingedTopos.{v, u, w}} {Y₁ : RingedTopos.{v₁, u₁, w}} {Y₂ : RingedTopos.{v₂, u₂, w}}
+variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w}} {Y₂ : RingedSite.{u₂, v₂, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

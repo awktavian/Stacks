@@ -47,7 +47,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

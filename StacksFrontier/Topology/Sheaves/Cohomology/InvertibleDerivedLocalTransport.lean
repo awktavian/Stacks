@@ -37,7 +37,7 @@ public theorem forall_le_image {V : Opens (X.restrict U.isOpenEmbedding).carrier
     (W : Opens X.carrier) (hW : W ≤ U.isOpenEmbedding.functor.obj V) : P W hW := by
   have hWU : W ≤ U := hW.trans (isOpenMap_functor_obj_le U V)
   let W' : Opens (X.restrict U.isOpenEmbedding).carrier :=
-    ⟨Subtype.val ⁻¹' (W : Set X.carrier), W.isOpen.preimage continuous_subtype_val⟩
+    ⟨Subtype.val ⁻¹' (W : Set X.carrier), W.isOpen.preimage continuous_subtypeVal⟩
   have hW'W : U.isOpenEmbedding.functor.obj W' = W := by
     ext z
     refine ⟨?_, fun hz => ⟨⟨z, hWU hz⟩, hz, rfl⟩⟩

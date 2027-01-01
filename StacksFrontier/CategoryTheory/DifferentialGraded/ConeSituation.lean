@@ -73,7 +73,7 @@ structure HomotopyCommutativeSquare {R : Type w} [CommRing R]
   h : A.Hom x w (-1)
   /-- The two composites differ by the differential of `h`. -/
   commutes_up_to_homotopy :
-    (A.compCocycle b f).1 - (A.compCocycle g a).1 =
+    (A.compCocycle b f).val - (A.compCocycle g a).val =
       A.d' (show (-1 : ℤ) + 1 = 0 by omega) h
 
 end DGCategory

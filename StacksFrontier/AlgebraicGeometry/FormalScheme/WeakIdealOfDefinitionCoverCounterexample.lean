@@ -176,7 +176,7 @@ theorem not_isWeakIdealOfDefinitionOn_germVanishingAt_closedPoint {t ε : R}
   have : DiscreteTopology ((schemeToLTRSObj (Spec R)).presheaf.obj (op D)).α :=
     isPseudoDiscrete_pseudoDiscrete (Spec R).presheaf D hD.isCompact
   have h1 := (hI D hD).2 1 (by
-    show (1 : Γ(Spec R, D)) ∈ (Spec R).germVanishingAtIdeal _ D
+    change (1 : Γ(Spec R, D)) ∈ (Spec R).germVanishingAtIdeal _ D
     rw [Scheme.germVanishingAtIdeal_eq_top hcx]
     exact Submodule.mem_top)
   have h10 : (1 : ((schemeToLTRSObj (Spec R)).presheaf.obj (op D)).α) = 0 := by
@@ -308,8 +308,8 @@ The corrected statement checks the condition on the affine formal opens containe
 of the covering:
 `isFundamentalSystemOfWeakIdealsOfDefinitionOn_of_cover_of_isMcQuillanFormalScheme`. -/
 @[stacks 0AIV "the statement as printed is false, also on the reading where the members are \
-weak ideals of definition everywhere and only the neighbourhood-basis property is checked on the \
-members of an affine open covering: already for one weak ideal of definition on the \
+weak ideals of definition everywhere and the neighbourhood-basis property alone is checked on \
+the members of an affine open covering: already for one weak ideal of definition on the \
 pseudo-discretised Spec(Z[X_0, X_1, ...]/(X_k^(k+1))) covered by itself; the corrected form is \
 isFundamentalSystemOfWeakIdealsOfDefinitionOn_of_cover_of_isMcQuillanFormalScheme"]
 theorem not_forall_isFundamentalSystemOfWeakIdealsOfDefinitionOn_of_hasBasis_cover :

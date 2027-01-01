@@ -52,6 +52,8 @@ unchanged; the restriction to the two full subcategories needs nothing further.
 * [Stacks Project, Tag 08B4](https://stacks.math.columbia.edu/tag/08B4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instIsCoherentCoherentModulesObj
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -155,29 +157,29 @@ morphism is therefore a monomorphism, and its target is zero, so its source is z
 support of a restriction is the inverse image of the support, again by Stacks 04KB, so the
 source has no support on the open set. -/
 theorem supportOfSheaf_subset_union_kernel (Z : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} [SheafOfModules.IsCoherentOnSite M]
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} [SheafOfModules.IsCoherentOnSite M]
     [SheafOfModules.IsCoherentOnSite N] (a : M ⟶ N) :
-    supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf (structureRingSheaf B S hS Z)).obj M) ⊆
-      supportOfSheaf B S hS Z.1
+    supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf (structureRingSheaf B S hS Z)).obj M) ⊆
+      supportOfSheaf B S hS Z.obj
           ((SheafOfModules.toSheaf (structureRingSheaf B S hS Z)).obj (kernel a)) ∪
-        supportOfSheaf B S hS Z.1
+        supportOfSheaf B S hS Z.obj
           ((SheafOfModules.toSheaf (structureRingSheaf B S hS Z)).obj N) := by
   classical
   have hkerft : SheafOfModules.IsFiniteTypeOnSite (kernel a) :=
     isFiniteTypeOnSite_kernel B S hS Z a
   have hNft : SheafOfModules.IsFiniteTypeOnSite N :=
     isFiniteTypeOnSite_of_isCoherentOnSite B S hS Z N
-  set K := supportOfSheaf B S hS Z.1
+  set K := supportOfSheaf B S hS Z.obj
     ((SheafOfModules.toSheaf (structureRingSheaf B S hS Z)).obj (kernel a))
-  set T := supportOfSheaf B S hS Z.1
+  set T := supportOfSheaf B S hS Z.obj
     ((SheafOfModules.toSheaf (structureRingSheaf B S hS Z)).obj N)
   have hKcl : IsClosed K :=
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS Z.1 Z.2 (kernel a)
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS Z.obj Z.property (kernel a)
   have hTcl : IsClosed T :=
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS Z.1 Z.2 N
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS Z.obj Z.property N
   have hWopen : IsOpen (K ∪ T)ᶜ := (hKcl.union hTcl).isOpen_compl
-  have hzero : ∀ P : Modules.{u, u} B S hS Z.1 Z.2,
-      supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf (structureRingSheaf B S hS Z)).obj P) ⊆
+  have hzero : ∀ P : Modules.{u, u} B S hS Z.obj Z.property,
+      supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf (structureRingSheaf B S hS Z)).obj P) ⊆
         K ∪ T → IsZero ((restrictToOpenPoints.{u, u} B S hS Z (K ∪ T)ᶜ hWopen).obj P) :=
     fun P hP => isZero_restrictToOpenPoints_of_disjoint_supportOfSheaf B S hS Z P _ hWopen
       (Set.eq_empty_of_forall_notMem fun _ hx => hx.1 (hP hx.2))
@@ -189,7 +191,7 @@ theorem supportOfSheaf_subset_union_kernel (Z : AlgebraicSpaces B S hS)
     refine (cancel_mono ((restrictToOpenPoints.{u, u} B S hS Z (K ∪ T)ᶜ hWopen).map a)).1 ?_
     rw [Category.id_comp, zero_comp]
     exact hNzero.eq_zero_of_tgt _
-  have hsupp : supportOfSheaf B S hS (openPointsSubspace B S hS Z (K ∪ T)ᶜ hWopen).1
+  have hsupp : supportOfSheaf B S hS (openPointsSubspace B S hS Z (K ∪ T)ᶜ hWopen).obj
       ((SheafOfModules.toSheaf _).obj
         ((restrictToOpenPoints.{u, u} B S hS Z (K ∪ T)ᶜ hWopen).obj M)) = ∅ :=
     (supportOfSheaf_eq_empty_iff_isZero B S hS _ _).2 hMzero
@@ -197,7 +199,7 @@ theorem supportOfSheaf_subset_union_kernel (Z : AlgebraicSpaces B S hS)
   intro x hx
   by_contra hxn
   have hxr : x ∈ Set.range (pointsMap B S hS
-      (openPointsSubspace B S hS Z (K ∪ T)ᶜ hWopen).1
+      (openPointsSubspace B S hS Z (K ∪ T)ᶜ hWopen).obj
       (openPointsSubspaceHom B S hS Z (K ∪ T)ᶜ hWopen).hom) := by
     rw [range_pointsMap_openPointsSubspaceHom]
     exact hxn

@@ -63,7 +63,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (W : Algebra
   (F : SheafOfModules.{u} (structureRingSheaf B S hS W))
 
 /-- A trivialization of `ℰ` over a chart restricts along a morphism of charts. -/
-def overFreeIsoOfHom {U V : SmallEtale B S hS W.1} (f : U ⟶ V) {I : Type u}
+def overFreeIsoOfHom {U V : SmallEtale B S hS W.obj} (f : U ⟶ V) {I : Type u}
     (e : F.over V ≅ SheafOfModules.free (R := (structureRingSheaf B S hS W).over V) I) :
     F.over U ≅ SheafOfModules.free (R := (structureRingSheaf B S hS W).over U) I :=
   ((SheafOfModules.overFunctorMap (structureRingSheaf B S hS W) f).app F).symm ≪≫

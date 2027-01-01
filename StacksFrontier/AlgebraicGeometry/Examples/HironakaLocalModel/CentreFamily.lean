@@ -438,7 +438,7 @@ theorem eulerSum_eq_of_isPullback_linePoint
     (H : (blowUp (strictCentre (centreIdeal k) (curveIdeal k))).Modules)
     [hH : SheafOfModules.IsInvertible
       (blowUp (strictCentre (centreIdeal k) (curveIdeal k))).presheaf
-      (blowUp (strictCentre (centreIdeal k) (curveIdeal k))).ringCatSheaf.2 H]
+      (blowUp (strictCentre (centreIdeal k) (curveIdeal k))).ringCatSheaf.property H]
     (c c' : Fin 3 → k) (hc0 : c 0 = 0) (hc1 : c 1 = 0) (hc'0 : c' 0 = 0) (hc'1 : c' 1 = 0)
     {Z Z' : Scheme.{u}}
     (q : Z ⟶ blowUp (strictCentre (centreIdeal k) (curveIdeal k))) (g : Z ⟶ Spec (.of k))
@@ -455,7 +455,7 @@ theorem eulerSum_eq_of_isPullback_linePoint
   have : PreconnectedSpace (Spec (CommRingCat.of (Polynomial k))) :=
     inferInstanceAs (PreconnectedSpace (PrimeSpectrum (Polynomial k)))
   have : SheafOfModules.IsInvertible (pullback T (lineι k)).presheaf
-      (pullback T (lineι k)).ringCatSheaf.2
+      (pullback T (lineι k)).ringCatSheaf.property
       ((Scheme.Modules.pullback (pullback.fst T (lineι k))).obj H) :=
     SheafOfModules.isInvertible_pullback _ H
   obtain ⟨q₁, hq₁, sq₁⟩ := exists_isPullback_line k c hc0 hc1 q g sq
@@ -476,7 +476,7 @@ theorem eulerSum_eq_of_isPullback_modelKPoint
     [SheafOfModules.IsInvertible (blowUp (strictCentre (HironakaConicChart.modelIdealSheafI k)
       (HironakaConicChart.modelIdealSheafJ k))).presheaf
       (blowUp (strictCentre (HironakaConicChart.modelIdealSheafI k)
-        (HironakaConicChart.modelIdealSheafJ k))).ringCatSheaf.2 H]
+        (HironakaConicChart.modelIdealSheafJ k))).ringCatSheaf.property H]
     (c c' : Fin 3 → k) (hc0 : c 0 = 0) (hc1 : c 1 = 0) (hc'0 : c' 0 = 0) (hc'1 : c' 1 = 0)
     {Z Z' : Scheme.{u}}
     (q : Z ⟶ blowUp (strictCentre (HironakaConicChart.modelIdealSheafI k)

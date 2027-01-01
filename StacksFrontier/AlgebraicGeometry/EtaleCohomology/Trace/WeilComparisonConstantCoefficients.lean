@@ -128,9 +128,9 @@ theorem canonicalCompactSupportLefschetzNumber_constantCoefficients_of_canonical
   refine ⟨hX, heq.trans ?_⟩
   have hN := isPerfect_constantCoefficientComplex.{u, 0} Λ
   have hloc : ∀ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hs x⟩
-      (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1
+      (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val
         (constantCoefficients Λ X))) = additiveCommutatorQuotientMk Λ 1 := fun x =>
-    (perfectDerivedTrace_rationalPointStalkFrobenius_constant Λ kbar p q hcard x.1 _ hN
+    (perfectDerivedTrace_rationalPointStalkFrobenius_constant Λ kbar p q hcard x.val _ hN
       (hs x)).trans (perfectDerivedTrace_id_constantCoefficientComplex Λ hN)
   simp_rw [hloc]
   have := Fintype.ofFinite (rationalPoints f)

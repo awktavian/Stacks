@@ -139,7 +139,7 @@ private theorem exists_mem_regular_localized_of_not_associated
   let S := Localization.AtPrime q.asIdeal
   let N := LocalizedModule q.asIdeal.primeCompl Q
   have hpos : 1 ≤ Module.depth S (maximalIdeal S) N :=
-    ENat.one_le_iff_ne_zero.mpr fun h => hq ((depth_localized_eq_zero_iff q).mp h)
+    Order.one_le_iff_ne_zero.mpr fun h => hq ((depth_localized_eq_zero_iff q).mp h)
   obtain ⟨z, hzmem, hzreg⟩ :=
     (one_le_depth_iff_exists_isSMulRegular (maximalIdeal S)).mp hpos
   obtain ⟨a, s, rfl⟩ := IsLocalization.exists_mk'_eq q.asIdeal.primeCompl z
@@ -206,36 +206,36 @@ theorem exists_open_depth_localization_ge_and_finite_exceptional
         (LocalizedModule q.asIdeal.primeCompl M)
     ∃ U : Set ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)),
       IsOpen U ∧ U.Nonempty ∧
-        (∀ q ∈ U, (e : ℕ∞) ≤ depthAt q.1) ∧
-        Set.Finite {q | q ∈ U ∧ ¬ (e : ℕ∞) < depthAt q.1} := by
+        (∀ q ∈ U, (e : ℕ∞) ≤ depthAt q.val) ∧
+        Set.Finite {q | q ∈ U ∧ ¬ (e : ℕ∞) < depthAt q.val} := by
   classical
   obtain ⟨xs, hlen, hmem, hregp⟩ := exists_regular_sequence_at_prime p.asIdeal e he
   obtain ⟨g, hgp, hker, _⟩ := L_choose_g p.asIdeal xs hregp
   let U : Set ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)) :=
     Subtype.val ⁻¹' PrimeSpectrum.basicOpen g
-  have hspec : ∀ q ∈ U, (∀ x ∈ xs, x ∈ q.1.asIdeal) ∧
-      RingTheory.Sequence.IsRegular (LocalizedModule q.1.asIdeal.primeCompl M)
-        (xs.map (algebraMap A (Localization.AtPrime q.1.asIdeal))) := fun q hq => by
-    have hpq : p.asIdeal ≤ q.1.asIdeal := (PrimeSpectrum.mem_zeroLocus q.1 _).mp q.2
-    exact ⟨fun x hx => hpq (hmem x hx), regular_sequence_at_specialization p q.1 hpq xs hregp g
-      ((PrimeSpectrum.mem_basicOpen g q.1).mp hq) hker⟩
+  have hspec : ∀ q ∈ U, (∀ x ∈ xs, x ∈ q.val.asIdeal) ∧
+      RingTheory.Sequence.IsRegular (LocalizedModule q.val.asIdeal.primeCompl M)
+        (xs.map (algebraMap A (Localization.AtPrime q.val.asIdeal))) := fun q hq => by
+    have hpq : p.asIdeal ≤ q.val.asIdeal := (PrimeSpectrum.mem_zeroLocus q.val _).mp q.property
+    exact ⟨fun x hx => hpq (hmem x hx), regular_sequence_at_specialization p q.val hpq xs hregp g
+      ((PrimeSpectrum.mem_basicOpen g q.val).mp hq) hker⟩
   refine ⟨U, ?_, ?_, ?_, ?_⟩
-  · exact PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtype_val
+  · exact PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtypeVal
   · exact ⟨⟨p, (PrimeSpectrum.mem_zeroLocus p _).mpr fun _ hx => hx⟩,
       (PrimeSpectrum.mem_basicOpen g p).mpr hgp⟩
   · intro q hq
     obtain ⟨hmemq, hregq⟩ := hspec q hq
-    simpa only [hlen] using length_le_depth_localized q.1.asIdeal hmemq hregq
+    simpa only [hlen] using length_le_depth_localized q.val.asIdeal hmemq hregq
   · let Q := M ⧸ (Ideal.ofList xs • (⊤ : Submodule A M))
     have hfin : {q : ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)) |
-        q.1.asIdeal ∈ associatedPrimes A Q}.Finite :=
+        q.val.asIdeal ∈ associatedPrimes A Q}.Finite :=
       Set.Finite.preimage
-        (f := fun q : ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)) => q.1.asIdeal)
+        (f := fun q : ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)) => q.val.asIdeal)
         (fun q _ r _ h => Subtype.ext (PrimeSpectrum.ext h))
         (associatedPrimes.finite A Q)
     refine hfin.subset fun q hq => ?_
     by_contra hn
     obtain ⟨hmemq, hregq⟩ := hspec q hq.1
-    exact hq.2 (hlen ▸ depth_strict_of_regular_and_not_associated q.1 xs hmemq hregq hn)
+    exact hq.2 (hlen ▸ depth_strict_of_regular_and_not_associated q.val xs hmemq hregq hn)
 
 end Module

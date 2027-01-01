@@ -208,13 +208,13 @@ to each member of a family of basic opens covering that affine open is. This is 
 step for finite generation, Tag 00EO, in the form the ideal sheaf lattice needs. -/
 theorem fg_of_fg_basicOpen {W : X.Opens} (hW : IsAffineOpen W) (J : Ideal Γ(X, W))
     (t : Set Γ(X, W)) (ht : Ideal.span t = ⊤)
-    (h : ∀ r : t, (J.map (X.presheaf.map (homOfLE (X.basicOpen_le r.1)).op).hom).FG) : J.FG := by
+    (h : ∀ r : t, (J.map (X.presheaf.map (homOfLE (X.basicOpen_le r.val)).op).hom).FG) : J.FG := by
   refine Ideal.fg_of_localizationSpan t ht fun g ↦ ?_
-  have hloc := hW.isLocalization_basicOpen g.1
-  let e : Localization.Away g.1 ≃ₐ[Γ(X, W)] Γ(X, X.basicOpen g.1) :=
-    IsLocalization.algEquiv (Submonoid.powers g.1) _ _
-  have he : J.map (algebraMap Γ(X, W) (Localization.Away g.1)) =
-      (J.map (algebraMap Γ(X, W) Γ(X, X.basicOpen g.1))).map (e.symm : _ →+* _) := by
+  have hloc := hW.isLocalization_basicOpen g.val
+  let e : Localization.Away g.val ≃ₐ[Γ(X, W)] Γ(X, X.basicOpen g.val) :=
+    IsLocalization.algEquiv (Submonoid.powers g.val) _ _
+  have he : J.map (algebraMap Γ(X, W) (Localization.Away g.val)) =
+      (J.map (algebraMap Γ(X, W) Γ(X, X.basicOpen g.val))).map (e.symm : _ →+* _) := by
     rw [Ideal.map_map]
     congr 1
     exact e.symm.toAlgHom.comp_algebraMap.symm
@@ -225,12 +225,12 @@ theorem fg_of_fg_basicOpen {W : X.Opens} (hW : IsAffineOpen W) (J : Ideal Γ(X, 
 basic opens covering that affine open. -/
 theorem le_of_le_basicOpen {W : X.Opens} (hW : IsAffineOpen W) {J J' : Ideal Γ(X, W)}
     (t : Set Γ(X, W)) (ht : Ideal.span t = ⊤)
-    (h : ∀ r : t, J.map (X.presheaf.map (homOfLE (X.basicOpen_le r.1)).op).hom ≤
-      J'.map (X.presheaf.map (homOfLE (X.basicOpen_le r.1)).op).hom) : J ≤ J' := by
+    (h : ∀ r : t, J.map (X.presheaf.map (homOfLE (X.basicOpen_le r.val)).op).hom ≤
+      J'.map (X.presheaf.map (homOfLE (X.basicOpen_le r.val)).op).hom) : J ≤ J' := by
   have := hW.isLocalization_basicOpen
-  refine Submodule.le_of_isLocalized_span _ ht (fun r ↦ Γ(X, X.basicOpen r.1))
-    (fun r ↦ Algebra.linearMap Γ(X, W) Γ(X, X.basicOpen r.1)) fun r ↦ ?_
-  simp only [← Submodule.restrictScalars_localized' Γ(X, X.basicOpen r.1),
+  refine Submodule.le_of_isLocalized_span _ ht (fun r ↦ Γ(X, X.basicOpen r.val))
+    (fun r ↦ Algebra.linearMap Γ(X, W) Γ(X, X.basicOpen r.val)) fun r ↦ ?_
+  simp only [← Submodule.restrictScalars_localized' Γ(X, X.basicOpen r.val),
     Ideal.localized'_eq_map, RingHom.algebraMap_toAlgebra]
   exact h r
 
@@ -253,8 +253,9 @@ theorem fg_ideal_of_fg_cover {K : X.IdealSheafData} {ι : Type*} {V : ι → X.O
   obtain ⟨W, hW⟩ := U
   have key : ∀ x : W, ∃ r : Γ(X, W), ((x : X) ∈ X.basicOpen r) ∧ ∃ i, X.basicOpen r ≤ V i := by
     intro x
-    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hcover.ge (Set.mem_univ x.1))
-    obtain ⟨r, hrle, hxr⟩ := hW.exists_basicOpen_le (V := W ⊓ V i) ⟨x.1, ⟨x.2, hi⟩⟩ x.2
+    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hcover.ge (Set.mem_univ x.val))
+    obtain ⟨r, hrle, hxr⟩ := hW.exists_basicOpen_le (V := W ⊓
+        V i) ⟨x.val, ⟨x.property, hi⟩⟩ x.property
     exact ⟨r, hxr, i, hrle.trans inf_le_right⟩
   choose r hxr i hri using key
   refine fg_of_fg_basicOpen hW _ (Set.range r) ?_ ?_
@@ -298,7 +299,7 @@ theorem exists_fg_le_map_eq {R : Type*} [CommRing R] (N : Ideal R) {ι : Type*} 
   · intro x hx
     simp only [Finset.coe_biUnion, Finset.coe_univ, Set.mem_iUnion, Finset.coe_image] at hx
     obtain ⟨i, -, y, -, rfl⟩ := hx
-    exact y.2
+    exact y.property
   · refine (ht i).trans (Ideal.map_mono (Ideal.span_mono ?_))
     intro x hx
     simp only [Finset.coe_biUnion, Finset.coe_univ, Set.mem_iUnion]
@@ -435,19 +436,20 @@ theorem exists_finite_basicOpen_cover_inter [QuasiSeparatedSpace X] {V : X.Opens
       quasiSeparatedSpace_iff_forall_affineOpens.mp ‹_› ⟨V, hV⟩ ⟨W i, hW i⟩
   have hsub : ((V ⊓ ⨆ i, W i : X.Opens) : Set X) ⊆
       ⋃ g : {g : Γ(X, V) // ∃ i, X.basicOpen g ≤ V ⊓ W i},
-        ((X.basicOpen g.1 : X.Opens) : Set X) := by
+        ((X.basicOpen g.val : X.Opens) : Set X) := by
     rintro x ⟨hxV, hxW⟩
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hxW
     obtain ⟨g, hgle, hxg⟩ := hV.exists_basicOpen_le (V := V ⊓ W i) ⟨x, ⟨hxV, hi⟩⟩ hxV
     exact Set.mem_iUnion.mpr ⟨⟨g, i, hgle⟩, hxg⟩
   obtain ⟨T, hT⟩ := hcpt.elim_finite_subcover
-    (fun g : {g : Γ(X, V) // ∃ i, X.basicOpen g ≤ V ⊓ W i} ↦ ((X.basicOpen g.1 : X.Opens) : Set X))
-    (fun g ↦ (X.basicOpen g.1).isOpen) hsub
+    (fun g : {g : Γ(X, V) // ∃ i, X.basicOpen g ≤ V ⊓ W i} ↦
+        ((X.basicOpen g.val : X.Opens) : Set X))
+    (fun g ↦ (X.basicOpen g.val).isOpen) hsub
   refine ⟨T.image Subtype.val, fun g hg ↦ ?_, fun x hx ↦ ?_⟩
   · obtain ⟨y, -, rfl⟩ := Finset.mem_image.mp hg
-    exact y.2
+    exact y.property
   · obtain ⟨g, hg, hxg⟩ := Set.mem_iUnion₂.mp (hT hx)
-    exact Opens.mem_iSup.mpr ⟨g.1, Opens.mem_iSup.mpr ⟨Finset.mem_image_of_mem _ hg, hxg⟩⟩
+    exact Opens.mem_iSup.mpr ⟨g.val, Opens.mem_iSup.mpr ⟨Finset.mem_image_of_mem _ hg, hxg⟩⟩
 
 /-- A quasi-coherent ideal sheaf finitely generated on an affine open `V₂` has finitely generated
 restriction to every basic open of an affine open `V₁` which is contained in `V₂`. -/
@@ -466,10 +468,10 @@ theorem isCompatibleOnAffineOpens_of_shrunk {ι : Type*} [DecidableEq ι] {V : �
     {I₁ : Ideal Γ(X, V i₁)} (hI₁N : I₁ ≤ J.ideal ⟨V i₁, hV i₁⟩) {T : Finset Γ(X, V i₁)}
     (hmapT : ∀ g ∈ T, J.ideal ⟨X.basicOpen g, (hV i₁).basicOpen g⟩ ≤
       I₁.map (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom)
-    (hT2 : V i₁ ⊓ ⨆ j : {x // x ∈ s}, V j.1 ≤ ⨆ g ∈ T, X.basicOpen g)
+    (hT2 : V i₁ ⊓ ⨆ j : {x // x ∈ s}, V j.val ≤ ⨆ g ∈ T, X.basicOpen g)
     {I : ∀ j, Ideal Γ(X, V j)} (hIi₁ : I i₁ = I₁)
     (hIne : ∀ j, j ≠ i₁ → I j = J.ideal ⟨V j, hV j⟩) :
-    IsCompatibleOnAffineOpens (fun j : {x // x ∈ insert i₁ s} ↦ V j.1) (fun j ↦ I j.1) := by
+    IsCompatibleOnAffineOpens (fun j : {x // x ∈ insert i₁ s} ↦ V j.val) (fun j ↦ I j.val) := by
   have key : ∀ (i j : ι), i ∈ insert i₁ s → j ∈ insert i₁ s →
       ∀ {W : X.Opens}, IsAffineOpen W → ∀ (hi : W ≤ V i) (hj : W ≤ V j),
         (I i).map (X.presheaf.map (homOfLE hi).op).hom ≤
@@ -487,7 +489,8 @@ theorem isCompatibleOnAffineOpens_of_shrunk {ι : Type*} [DecidableEq ι] {V : �
         exact (Ideal.map_mono hI₁N).trans (ideal_eq_map J hW (hV i) hi).ge
       · rw [hIne i hij, ← ideal_eq_map J hW (hV i) hi]
   intro i j W hW hi hj
-  exact le_antisymm (key i.1 j.1 i.2 j.2 hW hi hj) (key j.1 i.1 j.2 i.2 hW hj hi)
+  exact le_antisymm (key i.val j.val i.property j.property hW hi hj) (key j.val i.val j.property
+      i.property hW hj hi)
 
 /-- The inductive step of Tag 01PF for quasi-coherent sheaves of ideals. Given a quasi-coherent
 ideal sheaf `J ≤ K` whose ideal is finitely generated on the members `V j`, `j ∈ s`, of a family
@@ -506,12 +509,12 @@ theorem exists_fg_step [QuasiSeparatedSpace X] {K : X.IdealSheafData}
     ∃ J' : X.IdealSheafData, J' ≤ K ∧ (∀ j ∈ insert i₁ s, (J'.ideal ⟨V j, hV j⟩).FG) ∧
       ∀ j ∈ s, J'.ideal ⟨V j, hV j⟩ = J.ideal ⟨V j, hV j⟩ := by
   obtain ⟨T, hT1, hT2⟩ := exists_finite_basicOpen_cover_inter (hV i₁)
-    (W := fun j : {x // x ∈ s} ↦ V j.1) (fun j ↦ hV j.1)
+    (W := fun j : {x // x ∈ s} ↦ V j.val) (fun j ↦ hV j.val)
   obtain ⟨I₁, hI₁N, hI₁fg, hI₁map⟩ := exists_fg_le_map_eq (J.ideal ⟨V i₁, hV i₁⟩)
     (f := fun g : {g : Γ(X, V i₁) // g ∈ T} ↦
-      (X.presheaf.map (homOfLE (X.basicOpen_le g.1)).op).hom) fun g ↦ by
-    obtain ⟨j, hj⟩ := hT1 g.1 g.2
-    exact fg_map_basicOpen_of_le J (hV i₁) (hV j.1) (hj.trans inf_le_right) (hfg j.1 j.2)
+      (X.presheaf.map (homOfLE (X.basicOpen_le g.val)).op).hom) fun g ↦ by
+    obtain ⟨j, hj⟩ := hT1 g.val g.property
+    exact fg_map_basicOpen_of_le J (hV i₁) (hV j.val) (hj.trans inf_le_right) (hfg j.val j.property)
   obtain ⟨I, hIi₁, hIne⟩ : ∃ I : ∀ j : ι, Ideal Γ(X, V j), I i₁ = I₁ ∧
       ∀ j, j ≠ i₁ → I j = J.ideal ⟨V j, hV j⟩ :=
     ⟨Function.update (fun j ↦ J.ideal ⟨V j, hV j⟩) i₁ I₁, Function.update_self _ _ _,
@@ -528,11 +531,11 @@ theorem exists_fg_step [QuasiSeparatedSpace X] {K : X.IdealSheafData}
     · rw [hIne j hji]
       exact hJK _
   have hc := isCompatibleOnAffineOpens_of_shrunk hV J hI₁N hmapT hT2 hIi₁ hIne
-  refine ⟨glueAffineIdeals (fun j : {x // x ∈ insert i₁ s} ↦ hV j.1) (fun j ↦ I j.1) ⊓ K,
+  refine ⟨glueAffineIdeals (fun j : {x // x ∈ insert i₁ s} ↦ hV j.val) (fun j ↦ I j.val) ⊓ K,
     inf_le_right, ?_, ?_⟩
   · intro j hj
-    have h1 : (glueAffineIdeals (fun j : {x // x ∈ insert i₁ s} ↦ hV j.1)
-        (fun j ↦ I j.1) ⊓ K).ideal ⟨V j, hV j⟩ = I j := by
+    have h1 : (glueAffineIdeals (fun j : {x // x ∈ insert i₁ s} ↦ hV j.val)
+        (fun j ↦ I j.val) ⊓ K).ideal ⟨V j, hV j⟩ = I j := by
       rw [ideal_inf, Pi.inf_apply, ideal_glueAffineIdeals_self hc ⟨j, hj⟩]
       exact inf_eq_left.mpr (hIle j hj)
     rw [h1]
@@ -583,21 +586,21 @@ theorem exists_fg_le_of_mem [CompactSpace X] [QuasiSeparatedSpace X] (K : X.Idea
     ∃ J : X.IdealSheafData, J ≤ K ∧ (∀ W : X.affineOpens, (J.ideal W).FG) ∧
       a ∈ J.ideal ⟨U, hU⟩ := by
   classical
-  have hcov : (Set.univ : Set X) ⊆ ⋃ W : X.affineOpens, ((W.1 : X.Opens) : Set X) := by
+  have hcov : (Set.univ : Set X) ⊆ ⋃ W : X.affineOpens, ((W.val : X.Opens) : Set X) := by
     intro x _
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.mpr ⟨⟨W, hW⟩, hxW⟩
   obtain ⟨t, ht⟩ := (isCompact_univ (X := (X : TopCat))).elim_finite_subcover
-    (fun W : X.affineOpens ↦ ((W.1 : X.Opens) : Set X)) (fun W ↦ W.1.2) hcov
+    (fun W : X.affineOpens ↦ ((W.val : X.Opens) : Set X)) (fun W ↦ W.val.is_open') hcov
   have hfg : ((extendAffineIdeal hU (Ideal.span {a}) ⊓ K).ideal ⟨U, hU⟩).FG := by
     rw [ideal_inf, Pi.inf_apply, ideal_extendAffineIdeal_self,
       inf_eq_left.mpr (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ha))]
     exact Submodule.fg_span (Set.finite_singleton a)
   obtain ⟨J, hJK, hJfg, hJ0⟩ := exists_fg_of_cover
     (K := K) (ι := Option {W // W ∈ t})
-    (V := fun o ↦ o.elim U fun W ↦ (W.1.1 : X.Opens))
-    (fun o ↦ by cases o with | none => exact hU | some W => exact W.1.2)
+    (V := fun o ↦ o.elim U fun W ↦ (W.val.val : X.Opens))
+    (fun o ↦ by cases o with | none => exact hU | some W => exact W.val.property)
     (by
       refine top_le_iff.mp fun x _ ↦ ?_
       obtain ⟨W, hW, hxW⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
@@ -616,7 +619,7 @@ theorem le_iSup_fg [CompactSpace X] [QuasiSeparatedSpace X] (K : X.IdealSheafDat
     K ≤ ⨆ J : {J : X.IdealSheafData // (∀ W : X.affineOpens, (J.ideal W).FG) ∧ J ≤ K},
       (J : X.IdealSheafData) := by
   intro W a ha
-  obtain ⟨J, hJK, hJfg, haJ⟩ := exists_fg_le_of_mem K W.2 (a := a) ha
+  obtain ⟨J, hJK, hJfg, haJ⟩ := exists_fg_le_of_mem K W.property (a := a) ha
   exact le_iSup (fun J : {J : X.IdealSheafData // (∀ W : X.affineOpens, (J.ideal W).FG) ∧ J ≤ K} ↦
     (J : X.IdealSheafData)) ⟨J, hJfg, hJK⟩ W haJ
 

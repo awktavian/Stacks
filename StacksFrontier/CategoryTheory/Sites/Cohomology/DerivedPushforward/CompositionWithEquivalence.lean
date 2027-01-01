@@ -50,11 +50,11 @@ namespace Stacks.Cohomology.DerivedPushforward
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X X' Y Z : RingedTopos.{u, u, u}}
+variable {X X' Y Z : RingedSite.{u, u, u}}
 
 /-- Existence of the unbounded right derived functor of the degreewise direct image, at the
 universes of this file. -/
-local instance hasPointwiseRightDerivedFunctor_pushforwardOnHomotopy' {A B : RingedTopos.{u, u, u}}
+local instance hasPointwiseRightDerivedFunctor_pushforwardOnHomotopy' {A B : RingedSite.{u, u, u}}
     (h : RingedToposHom A B) :
     (pushforwardOnHomotopy.{u, u, u, u, u, u} h).HasPointwiseRightDerivedFunctor
       (HomotopyCategory.quasiIso
@@ -63,7 +63,7 @@ local instance hasPointwiseRightDerivedFunctor_pushforwardOnHomotopy' {A B : Rin
   pushforwardOnHomotopy_hasRightDerivedFunctor h
 
 /-- The quasi-isomorphisms of the unbounded homotopy category of sheaves of modules on `A`. -/
-abbrev qis (A : RingedTopos.{u, u, u}) :
+abbrev qis (A : RingedSite.{u, u, u}) :
     MorphismProperty (HomotopyCategory
       (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := A.J)) A.O))
       (ComplexShape.up ℤ)) :=
@@ -72,7 +72,7 @@ abbrev qis (A : RingedTopos.{u, u, u}) :
     (ComplexShape.up ℤ)
 
 /-- The canonical comparison `pushforwardOnHomotopy h ⟶ Qh ⋙ Rh_*`. -/
-abbrev derivedPushforwardUnit' {A B : RingedTopos.{u, u, u}} (h : RingedToposHom A B) :
+abbrev derivedPushforwardUnit' {A B : RingedSite.{u, u, u}} (h : RingedToposHom A B) :
     pushforwardOnHomotopy.{u, u, u, u, u, u} h ⟶
       DerivedCategory.Qh ⋙ derivedPushforward.{u, u, u, u, u, u} h :=
   (pushforwardOnHomotopy.{u, u, u, u, u, u} h).totalRightDerivedUnit DerivedCategory.Qh (qis A)

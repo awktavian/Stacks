@@ -81,7 +81,7 @@ private theorem isNowhereDense_image_of_closed_sections
     rw [himage_eq, show (⋃ i, s i ⁻¹' T) = ⋃ i ∈ Finset.univ, s i ⁻¹' T by simp]
     exact isNowhereDense_finite_union _ _ fun j _ ↦ h j
   set V₀ := interior (s i ⁻¹' T) with hV₀
-  have hV₀_nonempty : V₀.Nonempty := Set.nonempty_iff_ne_empty.mpr fun he ↦
+  have hV₀_nonempty : V₀.Nonempty := Set.ne_empty_iff_nonempty.mp fun he ↦
     hi ((hT_closed.preimage (hs_cont i)).isNowhereDense_iff.mpr he)
   -- The locus in the base where the `i`-th section meets the `j`-th one.
   set R : Fin n → Set X := fun j ↦ s i ⁻¹' Set.range (s j) with hR
@@ -112,8 +112,8 @@ private theorem isNowhereDense_image_of_closed_sections
   have hV_in : V ⊆ s i ⁻¹' T := hVsub.trans interior_subset
   -- Over `V` the image of the `i`-th section is the part of `f ⁻¹' V` missing the sections
   -- that `V` avoids, hence open.
-  set C : Set Y := ⋃ j : {j : Fin n // ¬ V ⊆ R j}, Set.range (s j.1) with hC
-  have hC_closed : IsClosed C := isClosed_iUnion_of_finite fun j ↦ hs_closed j.1
+  set C : Set Y := ⋃ j : {j : Fin n // ¬ V ⊆ R j}, Set.range (s j.val) with hC
+  have hC_closed : IsClosed C := isClosed_iUnion_of_finite fun j ↦ hs_closed j.val
   have hWO : s i '' V = f ⁻¹' V \ C := by
     ext y
     constructor
@@ -122,7 +122,7 @@ private theorem isNowhereDense_image_of_closed_sections
       obtain ⟨j, z, hzy⟩ := Set.mem_iUnion.1 hyC
       have hz : z = x := by simpa only [hfs] using congrArg f hzy
       subst z
-      rcases hstatus j.1 (Finset.mem_univ j.1) with hsub | hdis
+      rcases hstatus j.val (Finset.mem_univ j.val) with hsub | hdis
       · exact j.property hsub
       · exact Set.disjoint_left.mp hdis hxV ⟨x, hzy⟩
     · rintro ⟨hyO, hyC⟩
@@ -208,7 +208,7 @@ theorem isNowhereDense_image_of_isFinite {Y X : Scheme.{u}} (f : Y ⟶ X) [IsFin
     refine ⟨?_, fun hz ↦ ⟨e.symm z, ?_, e.apply_symm_apply z⟩⟩
     · rintro ⟨x, hx, rfl⟩
       exact hx
-    · have hval : g.base (e.symm z) = z.1 := congrArg Subtype.val (e.apply_symm_apply z)
+    · have hval : g.base (e.symm z) = z.val := congrArg Subtype.val (e.apply_symm_apply z)
       change g.base (e.symm z) ∈ f.base '' T
       rw [hval]
       exact hz

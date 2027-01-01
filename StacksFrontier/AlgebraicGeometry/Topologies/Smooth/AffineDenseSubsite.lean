@@ -111,23 +111,23 @@ private theorem exists_affine_covering_refining_sieve (B : BigSmoothSite.{u})
     simpa [β', PreZeroHypercover.map] using hβ i
   let I := Set.range α'
   have : Finite I := Finite.of_surjective (fun i : Q.I₀ => (⟨α' i, ⟨i, rfl⟩⟩ : I))
-    fun i ↦ ⟨i.2.choose, Subtype.ext i.2.choose_spec⟩
+    fun i ↦ ⟨i.property.choose, Subtype.ext i.property.choose_spec⟩
   let P : PreZeroHypercover T :=
     { I₀ := I
-      X := fun i => W.X i.1
-      f := fun i => W.f i.1 }
+      X := fun i => W.X i.val
+      f := fun i => W.f i.val }
   have hPaff : ∀ i, IsAffine ((ObjectProperty.ι _).obj (P.X i)) := by
     intro i
-    obtain ⟨e, _⟩ := hβ' i.1
-    have : IsAffine (Q.X (β' i.1)) := isAffine_Spec _
+    obtain ⟨e, _⟩ := hβ' i.val
+    have : IsAffine (Q.X (β' i.val)) := isAffine_Spec _
     exact IsAffine.of_isIso e.hom
   have hPstandard : ∀ i, IsStandardSmooth ((ObjectProperty.ι _).map (P.f i)) := by
     intro i
-    obtain ⟨e, he⟩ := hβ' i.1
+    obtain ⟨e, he⟩ := hβ' i.val
     have : IsAffine ((ObjectProperty.ι _).obj (P.X i)) := hPaff i
     let e' : Arrow.mk ((ObjectProperty.ι _).map (P.f i)) ≅
-        Arrow.mk (Q.f (β' i.1)) := Arrow.isoMk e (Iso.refl _) he
-    exact (isStandardSmooth_iff_of_arrow_iso _ _ e').2 (hVstandard (β' i.1))
+        Arrow.mk (Q.f (β' i.val)) := Arrow.isoMk e (Iso.refl _) he
+    exact (isStandardSmooth_iff_of_arrow_iso _ _ e').2 (hVstandard (β' i.val))
   have hPcover : B.IsCovering ⟨T, P⟩ := by
     change SmoothCovering B.cutoff ⟨T, P⟩ ∧ Cardinal.mk P.I₀ ≤ B.coveringBound
     constructor
@@ -144,31 +144,31 @@ private theorem exists_affine_covering_refining_sieve (B : BigSmoothSite.{u})
         change (e.hom ≫ (ObjectProperty.ι _).map (P.f j)) y = x
         rwa [he]
       · intro j
-        obtain ⟨e, he⟩ := hβ' j.1
-        have : Smooth (Q.f (β' j.1)) := V.cover.map_prop (β' j.1)
-        change Smooth ((ObjectProperty.ι _).map (W.f j.1))
+        obtain ⟨e, he⟩ := hβ' j.val
+        have : Smooth (Q.f (β' j.val)) := V.cover.map_prop (β' j.val)
+        change Smooth ((ObjectProperty.ι _).map (W.f j.val))
         rw [← he]
         infer_instance
-    · exact (Cardinal.mk_le_of_injective (f := fun i : I => (i.1 : W.I₀))
+    · exact (Cardinal.mk_le_of_injective (f := fun i : I => (i.val : W.I₀))
         Subtype.val_injective).trans hW.2
   have hPR : P.presieve₀ ≤ R := by
     rw [Presieve.ofArrows_le_iff]
     intro j
-    obtain ⟨e, he⟩ := hβ' j.1
-    let k := β' j.1
+    obtain ⟨e, he⟩ := hβ' j.val
+    let k := β' j.val
     let g : P.X j ⟶ E.X (hVref.s₀ k) :=
       ObjectProperty.homMk (e.hom ≫ hVref.h₀ k)
     have hg : g ≫ E.f (hVref.s₀ k) = P.f j := by
       apply (ObjectProperty.ι _).map_injective
       change (e.hom ≫ hVref.h₀ k) ≫
           (ObjectProperty.ι _).map (E.f (hVref.s₀ k)) =
-        (ObjectProperty.ι _).map (W.f j.1)
+        (ObjectProperty.ι _).map (W.f j.val)
       calc
         (e.hom ≫ hVref.h₀ k) ≫
             (ObjectProperty.ι _).map (E.f (hVref.s₀ k)) =
           e.hom ≫ (hVref.h₀ k ≫ U.f (hVref.s₀ k)) := by cat_disch
         _ = e.hom ≫ Q.f k := by rw [hVref.w₀]
-        _ = (ObjectProperty.ι _).map (W.f j.1) := he
+        _ = (ObjectProperty.ι _).map (W.f j.val) := he
     rw [← hg]
     exact R.downward_closed (hER _ _ ⟨hVref.s₀ k⟩) g
   exact ⟨P, inferInstance, hPaff, hPstandard, hPcover, hPR⟩
@@ -220,7 +220,7 @@ private theorem inclusion_isCocontinuous (B : BigSmoothSite.{u}) (S : Scheme.{u}
   let u := BigAffineSmooth.inclusion B S hS
   let Y := u.obj X
   let T : B.category := Y.left
-  have : IsAffine ((ObjectProperty.ι _).obj T) := X.2
+  have : IsAffine ((ObjectProperty.ι _).obj T) := X.property
   have hRB : (Sieve.overEquiv Y) R ∈ B.grothendieckTopology T := by
     rwa [BigSmoothOver.topology, GrothendieckTopology.mem_over_iff] at hR
   obtain ⟨P, hPfinite, hPaff, hPstandard, hPcover, hPR⟩ :=

@@ -56,7 +56,7 @@ namespace Stacks.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage
 /-- **The zero multidegree is the only multidegree of total degree zero.** -/
 instance unique_monomialIndex_zero (n : ℕ) : Unique (MonomialIndex.{u} n 0) where
   default := ⟨0, by simp⟩
-  uniq a := Subtype.ext ((Finsupp.degree_eq_zero_iff a.1).1 (by exact_mod_cast a.2))
+  uniq a := Subtype.ext ((Finsupp.degree_eq_zero_iff a.val).1 (by exact_mod_cast a.property))
 
 /-- **`(𝒪_S[T₀, …, Tₙ])_0 ≅ 𝒪_S`**: the degree-zero part of a polynomial algebra is its ring of
 constants. -/

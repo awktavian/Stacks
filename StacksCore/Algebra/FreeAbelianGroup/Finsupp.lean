@@ -5,12 +5,12 @@ public import Mathlib.Algebra.FreeAbelianGroup.Finsupp
 /-! # Sums of generators of a free abelian group
 
 This file adds to `Mathlib.Algebra.FreeAbelianGroup.Finsupp` two facts about the sum
-`(l.map FreeAbelianGroup.of).sum` of the generators of `FreeAbelianGroup X` along a list
+`(l.map FreeAddCommGroup.of).sum` of the generators of `FreeAddCommGroup X` along a list
 `l : List X`:
 
-* `FreeAbelianGroup.coeff_list_sum_map_of`: the coefficient of `x` in this sum is the number
+* `FreeAddCommGroup.coeff_list_sum_map_of`: the coefficient of `x` in this sum is the number
   `l.count x` of occurrences of `x` in `l`;
-* `FreeAbelianGroup.list_sum_map_of_eq_list_sum_map_of_iff_perm`: two lists have the same sum of
+* `FreeAddCommGroup.list_sum_map_of_eq_list_sum_map_of_iff_perm`: two lists have the same sum of
   generators if and only if one is a permutation of the other.
 
 The second is used in the proof of Stacks 02MX (2). There, an equality between two sums of
@@ -22,7 +22,7 @@ isomorphism between their biproducts.
 
 @[expose] public section
 
-namespace FreeAbelianGroup
+namespace FreeAddCommGroup
 
 variable {X : Type*}
 
@@ -34,10 +34,10 @@ theorem coeff_list_sum_map_of [BEq X] [LawfulBEq X] (x : X) (l : List X) :
   induction l with
   | nil => simp
   | cons y l ih =>
-    rw [List.map_cons, List.sum_cons, map_add, ih, List.count_cons]
-    simp [coeff, Finsupp.single_apply, add_comm]
+    rw [List.map_cons, List.sum_cons, map_add, ih, List.count_cons, coeff_of]
+    simp [eq_comm (a := x), add_comm]
 
-/-- Two lists have the same sum of generators in `FreeAbelianGroup X` if and only if one is a
+/-- Two lists have the same sum of generators in `FreeAddCommGroup X` if and only if one is a
 permutation of the other. -/
 theorem list_sum_map_of_eq_list_sum_map_of_iff_perm {l l' : List X} :
     (l.map of).sum = (l'.map of).sum ↔ l.Perm l' := by
@@ -47,4 +47,4 @@ theorem list_sum_map_of_eq_list_sum_map_of_iff_perm {l l' : List X} :
   have := congrArg (coeff x) h
   rwa [coeff_list_sum_map_of, coeff_list_sum_map_of, Nat.cast_inj] at this
 
-end FreeAbelianGroup
+end FreeAddCommGroup

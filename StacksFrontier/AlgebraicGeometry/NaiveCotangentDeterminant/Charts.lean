@@ -82,16 +82,16 @@ abbrev chartAlgebra {U : X.Opens} {V : Y.Opens} (e : V ≤ f ⁻¹ᵁ U) : Algeb
 
 /-- The ring map of a chart of a syntomic morphism is syntomic. -/
 theorem syntomic_chartAlgebra (hf : Syntomic f) (U : X.affineOpens) (V : Y.affineOpens)
-    (e : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (e : V.val ≤ f ⁻¹ᵁ U.val) :
     letI := f.chartAlgebra e
-    Algebra.Syntomic Γ(X, U.1) Γ(Y, V.1) :=
+    Algebra.Syntomic Γ(X, U.val) Γ(Y, V.val) :=
   HasRingHomProperty.appLE (P := @Syntomic) f hf U V e
 
 /-- The ring map of a chart of a locally quasi-finite morphism is quasi-finite. -/
 theorem quasiFinite_chartAlgebra (hf : LocallyQuasiFinite f) (U : X.affineOpens)
-    (V : Y.affineOpens) (e : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (V : Y.affineOpens) (e : V.val ≤ f ⁻¹ᵁ U.val) :
     letI := f.chartAlgebra e
-    Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+    Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
   HasRingHomProperty.appLE (P := @LocallyQuasiFinite) f hf U V e
 
 /-! ### The square of rings of two nested charts -/
@@ -132,8 +132,8 @@ if `U'` is a basic open of `U` and `V'` a basic open of `V`, the comparison
 `NL_{Γ(V)/Γ(U)} ⊗ Γ(V') ⟶ NL_{Γ(V')/Γ(U')}` is a quasi-isomorphism, both restrictions being
 localizations (Stacks 00S7 and 07BS). -/
 theorem isGoodSquare_of_isBasicOpenOf {U U' : X.affineOpens} {V V' : Y.affineOpens}
-    (e : V.1 ≤ f ⁻¹ᵁ U.1) (e' : V'.1 ≤ f ⁻¹ᵁ U'.1) (hU : X.IsBasicOpenOf U.1 U'.1)
-    (hV : Y.IsBasicOpenOf V.1 V'.1) :
+    (e : V.val ≤ f ⁻¹ᵁ U.val) (e' : V'.val ≤ f ⁻¹ᵁ U'.val) (hU : X.IsBasicOpenOf U.val U'.val)
+    (hV : Y.IsBasicOpenOf V.val V'.val) :
     letI := f.chartAlgebra e
     letI := f.chartAlgebra e'
     letI := X.restrictAlgebra hU.le
@@ -141,7 +141,7 @@ theorem isGoodSquare_of_isBasicOpenOf {U U' : X.affineOpens} {V V' : Y.affineOpe
     letI := f.chartAlgebra (hV.le.trans e)
     haveI := f.isScalarTower_chartAlgebra_restrict e e' hU.le hV.le
     haveI := f.isScalarTower_restrict_chartAlgebra e hV.le
-    NaiveCotangent.IsGoodSquare Γ(X, U.1) Γ(Y, V.1) Γ(X, U'.1) Γ(Y, V'.1) := by
+    NaiveCotangent.IsGoodSquare Γ(X, U.val) Γ(Y, V.val) Γ(X, U'.val) Γ(Y, V'.val) := by
   let := f.chartAlgebra e
   let := f.chartAlgebra e'
   let := X.restrictAlgebra hU.le
@@ -151,10 +151,10 @@ theorem isGoodSquare_of_isBasicOpenOf {U U' : X.affineOpens} {V V' : Y.affineOpe
   have := f.isScalarTower_restrict_chartAlgebra e hV.le
   obtain ⟨a, ha⟩ := hU
   obtain ⟨g, hg⟩ := hV
-  have : IsLocalization.Away a Γ(X, U'.1) :=
-    U.2.isLocalization_of_eq_basicOpen a (homOfLE _) ha
-  have : IsLocalization.Away g Γ(Y, V'.1) :=
-    V.2.isLocalization_of_eq_basicOpen g (homOfLE _) hg
+  have : IsLocalization.Away a Γ(X, U'.val) :=
+    U.property.isLocalization_of_eq_basicOpen a (homOfLE _) ha
+  have : IsLocalization.Away g Γ(Y, V'.val) :=
+    V.property.isLocalization_of_eq_basicOpen g (homOfLE _) hg
   intro k
   exact NaiveCotangent.isQuasiIso_nlExtensionBaseChangeMap_of_isLocalization_of_isLocalization
     (Submonoid.powers g) (Submonoid.powers a) k

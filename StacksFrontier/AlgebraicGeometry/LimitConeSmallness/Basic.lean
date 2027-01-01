@@ -299,7 +299,7 @@ instance nonempty_singletonZero : Nonempty (↥({0} : Set Ordinal.{u})) := ⟨�
 
 /-- Any two elements of a singleton subset are bounded by one another. -/
 instance isDirected_singletonZero : IsDirected (↥({0} : Set Ordinal.{u})) (· ≤ ·) :=
-  ⟨fun a b => ⟨b, le_of_eq (Subtype.ext (a.2.trans b.2.symm)), le_rfl⟩⟩
+  ⟨fun a b => ⟨b, le_of_eq (Subtype.ext (a.property.trans b.property.symm)), le_rfl⟩⟩
 
 /-- **The witness system has a singleton limiting subsystem.**  So
 `AlgebraicGeometry.eventually_isFinite_of_isLimit_of_isIntegral_of_smallLimitingSubsystem`

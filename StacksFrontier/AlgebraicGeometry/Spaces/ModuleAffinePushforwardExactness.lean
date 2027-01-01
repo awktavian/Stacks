@@ -64,6 +64,9 @@ affine chart of `Y`.
 * [Stacks Project, Tag 0CW8](https://stacks.math.columbia.edu/tag/0CW8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
@@ -87,18 +90,18 @@ with a chart diagram `W ⟶ V` over `f` such that the canonical map
 `𝒪_X`-module `F`, and the source chart of every chart diagram over `f` with target `V` maps to
 `W`. -/
 theorem exists_affine_chart_bijective_modulePushforwardCounitApp (hf : IsAffineHom B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V)) :
-    ∃ (W : SmallEtale B S hS X.1)
-      (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-      (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom),
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffine (chartScheme V)) :
+    ∃ (W : SmallEtale B S hS X.obj)
+      (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+      (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom),
       IsAffine (chartScheme W) ∧
-      (∀ F : Modules.{u, u} B S hS X.1 X.2,
+      (∀ F : Modules.{u, u} B S hS X.obj X.property,
         Function.Bijective (modulePushforwardCounitApp B S hS f F ⟨W, V, b, hb⟩)) ∧
-      ∀ (U : SmallEtale B S hS X.1)
-        (g : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V),
-        U.1.hom ≫ f.hom = yoneda.map g ≫ V.1.hom → Nonempty (U ⟶ W) := by
+      ∀ (U : SmallEtale B S hS X.obj)
+        (g : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V),
+        U.obj.hom ≫ f.hom = yoneda.map g ≫ V.obj.hom → Nonempty (U ⟶ W) := by
   obtain ⟨W, b, hb, hWa, hiso⟩ := exists_affine_chart_isIso_chartLift f hf V hV
-  let e : ChartDiagram B S hS X.1 Y.1 f.hom := ⟨W, V, b, hb⟩
+  let e : ChartDiagram B S hS X.obj Y.obj f.hom := ⟨W, V, b, hb⟩
   have hsurj : IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map
       (chartLift B S hS f e)).hom :=
     isSurjective_of_isIso B S hS ((SpacesEtale.toSpaces B S hS X ⋙ ObjectProperty.ι _).map
@@ -145,20 +148,20 @@ end Transfer
 
 section ChartDiagram
 
-variable {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) {M N : Modules.{u, u} B S hS X.1 X.2}
+variable {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) {M N : Modules.{u, u} B S hS X.obj X.property}
   (φ : M ⟶ N)
 
 /-- **A morphism of `𝒪_X`-modules surjective on the sections over the source chart of every
 affine chart diagram over `g` is an epimorphism**: those charts generate a covering sieve of
 every étale chart (Stacks 03G2), so the morphism is locally surjective. -/
 theorem epi_of_surjective_affineChartDiagram
-    (h : ∀ d : ChartDiagram B S hS X.1 Y.1 g.hom, IsAffine (chartScheme d.U) →
+    (h : ∀ d : ChartDiagram B S hS X.obj Y.obj g.hom, IsAffine (chartScheme d.U) →
       IsAffine (chartScheme d.V) → Function.Surjective (φ.val.app (op d.U))) :
     Epi φ := by
   have hcov := generate_affineChartDiagram_mem_topology B S hS g (fun _ => True)
     (fun _ _ => trivial)
   refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective φ ⟨fun {U} s => ?_⟩
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_ (hcov U)
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ (hcov U)
   rintro W b ⟨Z, l, a, ⟨hZ, d, rfl, hV, -⟩, rfl⟩
   refine (Presheaf.imageSieve _ s).downward_closed ?_ l
   obtain ⟨t, ht⟩ := h d hZ hV (((PresheafOfModules.toPresheaf _).obj N.val).map a.op s)
@@ -168,7 +171,7 @@ theorem epi_of_surjective_affineChartDiagram
 affine chart diagram over `g` is zero**: those charts generate a covering sieve of every étale
 chart (Stacks 03G2), and the target is separated. -/
 theorem eq_zero_of_affineChartDiagram
-    (h : ∀ d : ChartDiagram B S hS X.1 Y.1 g.hom, IsAffine (chartScheme d.U) →
+    (h : ∀ d : ChartDiagram B S hS X.obj Y.obj g.hom, IsAffine (chartScheme d.U) →
       IsAffine (chartScheme d.V) → φ.val.app (op d.U) = 0) :
     φ = 0 := by
   have hcov := generate_affineChartDiagram_mem_topology B S hS g (fun _ => True)
@@ -195,12 +198,12 @@ section Pushforward
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
 /-- The canonical map of sections into the direct image sends zero to zero. -/
-theorem modulePushforwardCounitApp_zero (F : Modules.{u, u} B S hS X.1 X.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+theorem modulePushforwardCounitApp_zero (F : Modules.{u, u} B S hS X.obj X.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     modulePushforwardCounitApp B S hS f F d 0 = 0 := by
   simpa using modulePushforwardCounitApp_add B S hS f F d 0 0
 
-variable (hf : IsAffineHom B S hS f.hom) {M N : Modules.{u, u} B S hS X.1 X.2}
+variable (hf : IsAffineHom B S hS f.hom) {M N : Modules.{u, u} B S hS X.obj X.property}
 include hf
 
 /-- **The direct image along an affine morphism reflects vanishing** of a map out of a module
@@ -244,8 +247,8 @@ theorem mono_of_mono_modulePushforward_map (hM : M.IsQuasicoherentOnSite)
     Mono φ := by
   refine Preadditive.mono_of_kernel_zero (eq_zero_of_modulePushforward_map_eq_zero f hf
     (isCartesianOnAffineCharts_kernel φ
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 M hM)
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 N hN)) _ ?_)
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property M hM)
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property N hN)) _ ?_)
   rw [← cancel_mono ((modulePushforward B S hS f).map φ), ← Functor.map_comp, kernel.condition,
     Functor.map_zero, zero_comp]
 
@@ -255,7 +258,7 @@ theorem epi_of_epi_modulePushforward_map (hN : N.IsQuasicoherentOnSite) (φ : M 
     [Epi ((modulePushforward B S hS f).map φ)] :
     Epi φ := by
   refine Preadditive.epi_of_cokernel_zero (eq_zero_of_modulePushforward_map_eq_zero f hf
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 N hN) _ ?_)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property N hN) _ ?_)
   rw [← cancel_epi ((modulePushforward B S hS f).map φ), ← Functor.map_comp, cokernel.condition,
     Functor.map_zero, comp_zero]
 
@@ -289,7 +292,7 @@ theorem modulePushforward_map_eq_zero_iff_of_isAffineHom (hM : M.IsQuasicoherent
     (φ : M ⟶ N) :
     (modulePushforward B S hS f).map φ = 0 ↔ φ = 0 := by
   refine ⟨eq_zero_of_modulePushforward_map_eq_zero f hf
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 M hM) φ, ?_⟩
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property M hM) φ, ?_⟩
   rintro rfl
   exact Functor.map_zero _ _ _
 
@@ -307,7 +310,7 @@ Stacks 07U8, at a morphism).  For a cartesian square whose right morphism `f` is
 `u : F ⟶ G` of quasi-coherent `𝒪_X`-modules, the base change maps identify `g^*f_*u` with
 `f'_*(g')^*u` as arrows. -/
 theorem nonempty_arrowIso_modulePullback_map_modulePushforward_map (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) {F G : Modules.{u, u} B S hS X.1 X.2} (u : F ⟶ G)
+    (hf : IsAffineHom B S hS f.hom) {F G : Modules.{u, u} B S hS X.obj X.property} (u : F ⟶ G)
     (hF : F.IsQuasicoherentOnSite) (hG : G.IsQuasicoherentOnSite) :
     Nonempty (Arrow.mk ((modulePullback B S hS g).map ((modulePushforward B S hS f).map u)) ≅
       Arrow.mk ((modulePushforward B S hS f').map ((modulePullback B S hS g').map u))) :=

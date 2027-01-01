@@ -150,26 +150,27 @@ relocalization along `p : A' ⟶ A` is the component of `α` over `Over.mk (Z.ho
 Both halves hold by `rfl`, and this is the only statement in the tree that puts them side by
 side. -/
 theorem val_app_homRestr_apply (M N : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    {A A' : SmallEtale B S hS X.1} (p : A' ⟶ A) (α : M.over A ⟶ N.over A)
+    {A A' : SmallEtale B S hS X.obj} (p : A' ⟶ A) (α : M.over A ⟶ N.over A)
     (Z : (Over A')ᵒᵖ)
-    (x : ((restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) A').obj M.val).obj Z) :
-    ((homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) M.val N.val p α.val).app Z).hom x =
+    (x : ((restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) A').obj M.val).obj Z) :
+    ((homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) M.val N.val p α.val).app
+        Z).hom x =
       (α.val.app (op (Over.mk (Z.unop.hom ≫ p)))).hom x :=
-  Stacks.PresheafOfModules.homRestr_app_apply (smallEtaleStructurePresheaf B S hS X.1 X.2)
+  Stacks.PresheafOfModules.homRestr_app_apply (smallEtaleStructurePresheaf B S hS X.obj X.property)
     M.val N.val p α.val Z x
 
 /-! ### The two relocalizations of the chart transport of `θ` -/
 
 section ChartAlpha
 
-variable (I : IdealSheaves B S hS X.1 X.2)
+variable (I : IdealSheaves B S hS X.obj X.property)
     (hIc : IsCartesianOnAffineCharts I.toSheafOfModules)
-    (G F : Modules.{u, u} B S hS X.1 X.2)
+    (G F : Modules.{u, u} B S hS X.obj X.property)
     (θ : (restrictToIdealComplement B S hS X I).obj G ⟶
       (restrictToIdealComplement B S hS X I).obj F)
-    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.1)
+    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.obj)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
-    (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
+    (hG : IsCoherent B S hS X.obj X.property G) (A : SmallEtale B S hS X.obj) (k : ℕ)
 
 /-- **The two relocalizations of the chart transport of `θ` along any two morphisms out of a
 chart lying over `U = X ∖ V(ℐ)` agree.**
@@ -189,14 +190,16 @@ theorem homRestr_chartAlphaSheaf_eq_of_pc_eq
         (Stacks.AlgebraicGeometry.IdealPowerColimit.disjoint_supportCompl_support
           (idealSheafDataOfChart B S hS X I hIc A)) φ =
       chartThetaOver B S hS X I hIc G F θ A)
-    {P₀ : SmallEtale B S hS (idealComplement B S hS X I).1} {A' : SmallEtale B S hS X.1}
+    {P₀ : SmallEtale B S hS (idealComplement B S hS X I).obj} {A' : SmallEtale B S hS X.obj}
     (hP₀ : pc B S hS X I P₀ = A') (p q : A' ⟶ A) :
-    homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val p
+    homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) (idealPowModule I k
+        G).val F.val p
         (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val =
-      homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val q
+      homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) (idealPowModule I k
+          G).val F.val q
         (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val :=
   Stacks.PresheafOfModules.homRestr_eq_of_forall_app_apply
-    (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val p q
+    (smallEtaleStructurePresheaf B S hS X.obj X.property) (idealPowModule I k G).val F.val p q
     (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val
     fun Z x =>
       let hP := (exists_pc_eq_of_over B S hS X I (Z.unop.hom ≫ eqToHom hP₀.symm)).choose_spec
@@ -227,37 +230,42 @@ theorem homRestr_openChartInclusion_homRestr_prod_eq
           (idealSheafDataOfChart B S hS X I hIc A)) φ =
       chartThetaOver B S hS X I hIc G F θ A)
     :
-    homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
-        (openChartInclusion B S hS X.1 (A ⨯ A)
+    homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) (idealPowModule I k G).val F.val
+        (openChartInclusion B S hS X.obj (A ⨯ A)
           ((idealSheafDataOfChart B S hS X I hIc (A ⨯ A)).support.compl :
-            (chartScheme (A ⨯ A : SmallEtale B S hS X.1)).Opens))
-        (homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
-          (Limits.prod.fst : (A ⨯ A : SmallEtale B S hS X.1) ⟶ A)
+            (chartScheme (A ⨯ A : SmallEtale B S hS X.obj)).Opens))
+        (homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property)
+            (idealPowModule I k G).val F.val
+          (Limits.prod.fst : (A ⨯ A : SmallEtale B S hS X.obj) ⟶ A)
           (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val) =
-      homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
-        (openChartInclusion B S hS X.1 (A ⨯ A)
+      homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) (idealPowModule I k
+          G).val F.val
+        (openChartInclusion B S hS X.obj (A ⨯ A)
           ((idealSheafDataOfChart B S hS X I hIc (A ⨯ A)).support.compl :
-            (chartScheme (A ⨯ A : SmallEtale B S hS X.1)).Opens))
-        (homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
-          (Limits.prod.snd : (A ⨯ A : SmallEtale B S hS X.1) ⟶ A)
+            (chartScheme (A ⨯ A : SmallEtale B S hS X.obj)).Opens))
+        (homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property)
+            (idealPowModule I k G).val F.val
+          (Limits.prod.snd : (A ⨯ A : SmallEtale B S hS X.obj) ⟶ A)
           (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val) :=
-  (homRestr_comp (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
-        (openChartInclusion B S hS X.1 (A ⨯ A)
+  (homRestr_comp (smallEtaleStructurePresheaf B S hS X.obj X.property)
+      (idealPowModule I k G).val F.val
+        (openChartInclusion B S hS X.obj (A ⨯ A)
           ((idealSheafDataOfChart B S hS X I hIc (A ⨯ A)).support.compl :
-            (chartScheme (A ⨯ A : SmallEtale B S hS X.1)).Opens))
+            (chartScheme (A ⨯ A : SmallEtale B S hS X.obj)).Opens))
         Limits.prod.fst
         (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val).symm.trans
     ((homRestr_chartAlphaSheaf_eq_of_pc_eq B S hS X I hIc G F θ hZt hNo hIq hFq hG A k φ hφ
           (pc_idealComplementChart B S hS X I hIc (A ⨯ A)
             ((idealSheafDataOfChart B S hS X I hIc (A ⨯ A)).support.compl :
-              (chartScheme (A ⨯ A : SmallEtale B S hS X.1)).Opens) le_rfl)
-          (openChartInclusion B S hS X.1 (A ⨯ A) _ ≫ Limits.prod.fst)
-          (openChartInclusion B S hS X.1 (A ⨯ A) _ ≫ Limits.prod.snd)).trans
-      (homRestr_comp (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val
+              (chartScheme (A ⨯ A : SmallEtale B S hS X.obj)).Opens) le_rfl)
+          (openChartInclusion B S hS X.obj (A ⨯ A) _ ≫ Limits.prod.fst)
+          (openChartInclusion B S hS X.obj (A ⨯ A) _ ≫ Limits.prod.snd)).trans
+      (homRestr_comp (smallEtaleStructurePresheaf B S hS X.obj X.property)
+          (idealPowModule I k G).val
         F.val
-        (openChartInclusion B S hS X.1 (A ⨯ A)
+        (openChartInclusion B S hS X.obj (A ⨯ A)
           ((idealSheafDataOfChart B S hS X I hIc (A ⨯ A)).support.compl :
-            (chartScheme (A ⨯ A : SmallEtale B S hS X.1)).Opens))
+            (chartScheme (A ⨯ A : SmallEtale B S hS X.obj)).Opens))
         Limits.prod.snd
         (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val))
 

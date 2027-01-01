@@ -86,12 +86,12 @@ This is the `F^k = σ_{≥k} Ω^*_B ∧ Ω^*_P` of [Stacks, Lemma 60.21.2, Tag 0
 degree `n` through the bidegree decomposition. -/
 public def antidiagonalCoefficientFiltration (k : ℕ) :
     Submodule R (DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n} S) :=
-  ⨆ ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n}, ⨆ _ : k ≤ ij.1.1,
+  ⨆ ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n}, ⨆ _ : k ≤ ij.val.1,
     LinearMap.range (DirectSum.lof R {ij : ℕ × ℕ // ij.1 + ij.2 = n} S ij)
 
 /-- A summand whose coefficient degree is at least `k` lies in the step `k`. -/
 public theorem lof_mem_antidiagonalCoefficientFiltration {k : ℕ}
-    {ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n}} (hk : k ≤ ij.1.1) (x : S ij) :
+    {ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n}} (hk : k ≤ ij.val.1) (x : S ij) :
     DirectSum.lof R {ij : ℕ × ℕ // ij.1 + ij.2 = n} S ij x ∈
       antidiagonalCoefficientFiltration R n S k :=
   Submodule.mem_iSup_of_mem ij (Submodule.mem_iSup_of_mem hk (LinearMap.mem_range_self _ x))
@@ -100,7 +100,7 @@ public theorem lof_mem_antidiagonalCoefficientFiltration {k : ℕ}
 by a submodule it is enough to bound those summands. -/
 public theorem antidiagonalCoefficientFiltration_le {k : ℕ}
     {N : Submodule R (DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n} S)}
-    (h : ∀ ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n}, k ≤ ij.1.1 → ∀ x : S ij,
+    (h : ∀ ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n}, k ≤ ij.val.1 → ∀ x : S ij,
       DirectSum.lof R {ij : ℕ × ℕ // ij.1 + ij.2 = n} S ij x ∈ N) :
     antidiagonalCoefficientFiltration R n S k ≤ N := by
   refine iSup_le fun ij ↦ iSup_le fun hk ↦ ?_
@@ -132,7 +132,7 @@ on.** -/
 public theorem antidiagonalCoefficientFiltration_eq_bot {k : ℕ} (hk : n < k) :
     antidiagonalCoefficientFiltration R n S k = ⊥ :=
   iSup_eq_bot.2 fun ij ↦ iSup_neg fun hle ↦
-    absurd (le_trans hle (Nat.le.intro ij.2)) (Nat.not_le_of_lt hk)
+    absurd (le_trans hle (Nat.le.intro ij.property)) (Nat.not_le_of_lt hk)
 
 /-! ### Nilpotence of an operator that raises the filtration -/
 
@@ -154,7 +154,7 @@ public theorem iterate_eq_zero_of_filtration {M : Type uM} [AddCommGroup M] [Mod
 private theorem pow_eq_zero_of_iterate_eq_zero {M : Type uM} [AddCommGroup M] [Module R M]
     (T : M →ₗ[R] M) (h : ∀ x : M, (fun y ↦ T y)^[n + 1] x = 0) :
     (T : Module.End R M) ^ (n + 1) = 0 :=
-  LinearMap.ext fun x ↦ (Module.End.pow_apply T (n + 1) x).trans (h x)
+  LinearMap.ext fun x ↦ (pow_apply_eq_iterate T (n + 1) x).trans (h x)
 
 /-- The same, read as a power of an endomorphism: `T ^ (n + 1) = 0`. -/
 public theorem pow_eq_zero_of_filtration {M : Type uM} [AddCommGroup M] [Module R M]
@@ -170,7 +170,7 @@ public theorem antidiagonalCoefficientFiltration_of_raisesCoefficientDegree
       DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n} S)
     (hT : ∀ (ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n}) (x : S ij),
       T (DirectSum.lof R {ij : ℕ × ℕ // ij.1 + ij.2 = n} S ij x) ∈
-        antidiagonalCoefficientFiltration R n S (ij.1.1 + 1))
+        antidiagonalCoefficientFiltration R n S (ij.val.1 + 1))
     (k : ℕ) (x : DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n} S)
     (hx : x ∈ antidiagonalCoefficientFiltration R n S k) :
     T x ∈ antidiagonalCoefficientFiltration R n S (k + 1) :=
@@ -187,7 +187,7 @@ public theorem iterate_eq_zero_of_raisesCoefficientDegree
       DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n} S)
     (hT : ∀ (ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n}) (x : S ij),
       T (DirectSum.lof R {ij : ℕ × ℕ // ij.1 + ij.2 = n} S ij x) ∈
-        antidiagonalCoefficientFiltration R n S (ij.1.1 + 1))
+        antidiagonalCoefficientFiltration R n S (ij.val.1 + 1))
     (x : DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n} S) :
     (fun y ↦ T y)^[n + 1] x = 0 :=
   iterate_eq_zero_of_filtration R n (antidiagonalCoefficientFiltration R n S) T
@@ -201,7 +201,7 @@ public theorem pow_eq_zero_of_raisesCoefficientDegree
       DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n} S)
     (hT : ∀ (ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n}) (x : S ij),
       T (DirectSum.lof R {ij : ℕ × ℕ // ij.1 + ij.2 = n} S ij x) ∈
-        antidiagonalCoefficientFiltration R n S (ij.1.1 + 1)) :
+        antidiagonalCoefficientFiltration R n S (ij.val.1 + 1)) :
     (T : Module.End R (DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n} S)) ^ (n + 1) = 0 :=
   pow_eq_zero_of_iterate_eq_zero R n T (iterate_eq_zero_of_raisesCoefficientDegree R n S T hT)
 
@@ -265,7 +265,7 @@ public def polynomialFormsCoefficientFiltration (n k : ℕ) :
         (setIndexedDividedPowerPolynomialDividedPowers B W) n) :=
   Submodule.comap (dividedPowerPolynomialFormsEquiv A B W n).toLinearMap
     (antidiagonalCoefficientFiltration (setIndexedDividedPowerPolynomialAlgebra B W) n
-      (fun ij ↦ polynomialBidegreeForms A B W ij.1.1 ij.1.2) k)
+      (fun ij ↦ polynomialBidegreeForms A B W ij.val.1 ij.val.2) k)
 
 /-- **The filtration by coefficient degree on `Ωⁿ_{P/A,δ'}` vanishes from `k = n + 1` on.** -/
 public theorem polynomialFormsCoefficientFiltration_eq_bot {n k : ℕ} (hk : n < k) :
@@ -277,7 +277,7 @@ public theorem polynomialFormsCoefficientFiltration_zero (n : ℕ) :
     polynomialFormsCoefficientFiltration A B W n 0 = ⊤ := by
   rw [polynomialFormsCoefficientFiltration,
     antidiagonalCoefficientFiltration_zero (setIndexedDividedPowerPolynomialAlgebra B W) n
-      (fun ij ↦ polynomialBidegreeForms A B W ij.1.1 ij.1.2)]
+      (fun ij ↦ polynomialBidegreeForms A B W ij.val.1 ij.val.2)]
   exact Submodule.comap_top _
 
 variable (p : ℕ)
@@ -290,7 +290,7 @@ public def completedPolynomialFormsCoefficientFiltration (n k : ℕ) :
       (completedPolynomialForms A B W p n) :=
   Submodule.comap (completedDividedPowerPolynomialFormsEquiv A B W p n).toLinearMap
     (antidiagonalCoefficientFiltration (completedDividedPowerPolynomialRing B W p) n
-      (fun ij ↦ completedPolynomialBidegreeForms A B W p ij.1.1 ij.1.2) k)
+      (fun ij ↦ completedPolynomialBidegreeForms A B W p ij.val.1 ij.val.2) k)
 
 /-- **The filtration by coefficient degree on `Ω̂ⁿ_{D'}` vanishes from `k = n + 1` on.** -/
 public theorem completedPolynomialFormsCoefficientFiltration_eq_bot {n k : ℕ} (hk : n < k) :
@@ -302,7 +302,7 @@ public theorem completedPolynomialFormsCoefficientFiltration_zero (n : ℕ) :
     completedPolynomialFormsCoefficientFiltration A B W p n 0 = ⊤ := by
   rw [completedPolynomialFormsCoefficientFiltration,
     antidiagonalCoefficientFiltration_zero (completedDividedPowerPolynomialRing B W p) n
-      (fun ij ↦ completedPolynomialBidegreeForms A B W p ij.1.1 ij.1.2)]
+      (fun ij ↦ completedPolynomialBidegreeForms A B W p ij.val.1 ij.val.2)]
   exact Submodule.comap_top _
 
 end Forms

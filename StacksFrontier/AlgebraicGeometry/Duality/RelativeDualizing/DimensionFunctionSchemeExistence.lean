@@ -367,7 +367,7 @@ public theorem exists_isDualizingShiftFunction {K : DerivedCategory X.Modules}
   have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   obtain ⟨ω, hω, he⟩ := hK U hU
   exact ⟨U, hU, hxU, ω, ⟨hω, he⟩,
-    fun y => dualizingShift_isNormalizedShiftAt hK hU ω ⟨hω, he⟩ y y.2⟩
+    fun y => dualizingShift_isNormalizedShiftAt hK hU ω ⟨hω, he⟩ y y.property⟩
 
 /-- **The two clauses of [Stacks, Tag 0AWF], for the model reading of `δ`.** A locally Noetherian
 scheme `X` carrying a dualizing complex `K` is universally catenary, and the function

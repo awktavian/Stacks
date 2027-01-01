@@ -45,7 +45,7 @@ private lemma finset_prod_le_of_infinite {n : ℕ} (μ : Cardinal.{u})
     (hμ : ℵ₀ ≤ μ) (f : Fin n → Cardinal.{u}) (hf : ∀ k, f k ≤ μ) :
     ∏ k : Fin n, f k ≤ μ :=
   calc ∏ k : Fin n, f k
-      ≤ ∏ _ : Fin n, μ := Finset.prod_le_prod' fun i _ => hf i
+      ≤ ∏ _ : Fin n, μ := Finset.prod_le_prod fun i _ => hf i
     _ = μ ^ n := by simp
     _ ≤ μ := power_nat_le hμ
 
@@ -92,14 +92,14 @@ private abbrev CoverData {X : Scheme.{u}} {I : Type u} (S : I → X.Opens) :=
 `S (f k) ⟶ X`. -/
 private noncomputable def CoverData.toOpens {X : Scheme.{u}} {I : Type u} {S : I → X.Opens} :
     CoverData S → X.Opens
-  | ⟨n, f, V⟩ => ⨆ k : Fin n, (S (f k)).ι ''ᵁ (V k).1
+  | ⟨n, f, V⟩ => ⨆ k : Fin n, (S (f k)).ι ''ᵁ (V k).val
 
 /-- For each `x ∈ U` with `⨆ i, S i = ⊤`, there exists `i : I` and an affine open `V` of `S i` such
 that the image `(S i).ι ''ᵁ V.1` contains `x` and lies in `U`. -/
 private lemma exists_index_and_affineOpen {X : Scheme.{u}} {I : Type u}
     (S : I → X.Opens) (hcov : ⨆ i, S i = ⊤) (U : X.Opens) {x : X} (hx : x ∈ U) :
     ∃ (i : I) (V : ((S i : Scheme).affineOpens)),
-      x ∈ ((S i).ι ''ᵁ V.1 : X.Opens) ∧ (S i).ι ''ᵁ V.1 ≤ U := by
+      x ∈ ((S i).ι ''ᵁ V.val : X.Opens) ∧ (S i).ι ''ᵁ V.val ≤ U := by
   obtain ⟨i₀, hxi⟩ : ∃ i, x ∈ S i := Opens.mem_iSup.mp <| by simp [hcov]
   obtain ⟨V, hVaff, hyV, hVpre⟩ :=
     (Opens.isBasis_iff_nbhd.mp (Scheme.isBasis_affineOpens (S i₀ : Scheme)))
@@ -128,19 +128,19 @@ affine opens of the `S i`'s. -/
 private lemma exists_finite_affineOpens_cover_in_S {X : Scheme.{u}} {I : Type u} [Nonempty I]
     (S : I → X.Opens) (hcov : ⨆ i, S i = ⊤) (U : X.affineOpens) :
     ∃ (n : ℕ) (f : Fin n → I) (V : ∀ k : Fin n, ((S (f k) : Scheme).affineOpens)),
-      (⨆ k : Fin n, (S (f k)).ι ''ᵁ (V k).1) = U.1 := by
+      (⨆ k : Fin n, (S (f k)).ι ''ᵁ (V k).val) = U.val := by
   obtain ⟨U, hUaff⟩ := U
   choose chooseI chooseV hin hsub using fun x : U =>
-    exists_index_and_affineOpen S hcov U x.2
+    exists_index_and_affineOpen S hcov U x.property
   obtain ⟨n, g, hg⟩ := exists_fin_finite_subcover U hUaff.isCompact
-    (fun x => (S (chooseI x)).ι ''ᵁ (chooseV x).1)
+    (fun x => (S (chooseI x)).ι ''ᵁ (chooseV x).val)
     (fun y hy => Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hin ⟨y, hy⟩⟩) hsub
   exact ⟨n, fun k => chooseI (g k), fun k => chooseV (g k), hg⟩
 
 /-- Every affine open of `X` is the union of the opens of some `CoverData`. -/
 private lemma exists_coverData {X : Scheme.{u}} {I : Type u} [Nonempty I]
     (S : I → X.Opens) (hcov : ⨆ i, S i = ⊤) (U : X.affineOpens) :
-    ∃ d : CoverData S, CoverData.toOpens d = U.1 := by
+    ∃ d : CoverData S, CoverData.toOpens d = U.val := by
   obtain ⟨n, f, V, hUV⟩ := exists_finite_affineOpens_cover_in_S S hcov U
   exact ⟨⟨n, f, V⟩, hUV⟩
 
@@ -216,7 +216,7 @@ private lemma card_sections_le_finset_prod_of_cover {X : Scheme.{u}} (U : X.Open
 `#Γ(X, S.ι ''ᵁ V.1) ≤ Scheme.size (S : Scheme)`. -/
 private lemma card_sections_image_le_schemeSize {X : Scheme.{u}} (S : X.Opens)
     (V : (S : Scheme).affineOpens) :
-    #Γ(X, (S.ι ''ᵁ V.1)) ≤ Scheme.size (S : Scheme) :=
+    #Γ(X, (S.ι ''ᵁ V.val)) ≤ Scheme.size (S : Scheme) :=
   le_max_of_le_right <| le_max_of_le_right <| le_ciSup bddAbove_of_small V
 
 /-! ### The open-cover bound -/
@@ -225,13 +225,13 @@ private lemma card_sections_image_le_schemeSize {X : Scheme.{u}} (S : X.Opens)
 covers `X`. -/
 private lemma sections_le_of_cover {X : Scheme.{u}} {I : Type u} [Nonempty I]
     (S : I → X.Opens) (hcov : ⨆ i, S i = ⊤) (U : X.affineOpens) :
-    #Γ(X, U.1) ≤ max #I (⨆ i, Scheme.size (S i : Scheme)) := by
+    #Γ(X, U.val) ≤ max #I (⨆ i, Scheme.size (S i : Scheme)) := by
   set μ := ⨆ i, Scheme.size (S i : Scheme)
   have hμ : ℵ₀ ≤ μ :=
     (Scheme.aleph0_le_size (S (Classical.arbitrary I) : Scheme)).trans
       (schemeSize_le_iSup_schemeSize S _)
   obtain ⟨⟨n, f, V⟩, hd⟩ := exists_coverData S hcov U
-  refine ((card_sections_le_finset_prod_of_cover U.1 _ hd.symm).trans
+  refine ((card_sections_le_finset_prod_of_cover U.val _ hd.symm).trans
     (finset_prod_le_of_infinite μ hμ _ fun k =>
       (card_sections_image_le_schemeSize (S (f k)) (V k)).trans
         (schemeSize_le_iSup_schemeSize S (f k)))).trans (le_max_right _ _)
@@ -263,7 +263,7 @@ namespace AlgebraicGeometry
 /-- An infinite cardinal `c` dominating both the number of affine opens of `X` and each `#Γ(X, U)`
 over an affine open dominates `Scheme.size X`. -/
 theorem Scheme.size_le_of_bounds {X : Scheme.{u}} {c : Cardinal.{u}} (h0 : ℵ₀ ≤ c)
-    (h1 : #X.affineOpens ≤ c) (h2 : ∀ U : X.affineOpens, #Γ(X, U.1) ≤ c) :
+    (h1 : #X.affineOpens ≤ c) (h2 : ∀ U : X.affineOpens, #Γ(X, U.val) ≤ c) :
     X.size ≤ c :=
   max_le h0 (max_le h1 (ciSup_le' h2))
 
@@ -281,11 +281,11 @@ private theorem size_le_of_isOpenImmersion {X Y : Scheme.{u}} (f : X ⟶ Y) [IsO
     X.size ≤ Y.size := by
   refine Scheme.size_le_of_bounds (Scheme.aleph0_le_size Y) ?_ fun U => ?_
   · exact (mk_le_of_injective (f := fun U : X.affineOpens =>
-      (⟨f ''ᵁ U.1, U.2.image_of_isOpenImmersion f⟩ : Y.affineOpens))
+      (⟨f ''ᵁ U.val, U.property.image_of_isOpenImmersion f⟩ : Y.affineOpens))
       fun _ _ h => Subtype.ext (Scheme.Hom.image_injective f
         (congrArg Subtype.val h))).trans (Scheme.mk_affineOpens_le_size Y)
-  · rw [← mk_congr (f.appIso U.1).commRingCatIsoToRingEquiv.toEquiv]
-    exact Scheme.mk_sections_le_size Y ⟨f ''ᵁ U.1, U.2.image_of_isOpenImmersion f⟩
+  · rw [← mk_congr (f.appIso U.val).commRingCatIsoToRingEquiv.toEquiv]
+    exact Scheme.mk_sections_le_size Y ⟨f ''ᵁ U.val, U.property.image_of_isOpenImmersion f⟩
 
 /-- The size of an open subscheme is at most the size of the ambient scheme. -/
 theorem Scheme.size_coe_opens_le (X : Scheme.{u}) (U : X.Opens) :
@@ -309,7 +309,7 @@ theorem size_le_aleph0_of_isEmpty (X : Scheme.{u}) (hX : IsEmpty X) :
   · have : Subsingleton X.affineOpens :=
       ⟨fun _ _ => Subtype.ext (Opens.ext (by ext x; exact (hX.false x).elim))⟩
     exact (le_one_iff_subsingleton.mpr this).trans one_le_aleph0
-  · have : Subsingleton Γ(X, U.1) := inferInstance
+  · have : Subsingleton Γ(X, U.val) := inferInstance
     exact (le_one_iff_subsingleton.mpr this).trans one_le_aleph0
 
 /-- If the index type has cardinality at most an infinite cardinal `κ` and every component has size

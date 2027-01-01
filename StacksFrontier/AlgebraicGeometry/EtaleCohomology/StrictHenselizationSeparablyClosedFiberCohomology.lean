@@ -466,7 +466,7 @@ public theorem isIdempotentElem_baseFiberClopen
     (e : StacksDraft.IdempotentGluing.Idem (baseFiberRing B hS f x k)) :
     IsIdempotentElem ((baseFiberToSpec B hS f x k).appTop
         ((Scheme.ΓSpecIso (CommRingCat.of (baseFiberRing B hS f x k))).inv e)) :=
-  (e.2.map (Scheme.ΓSpecIso (CommRingCat.of (baseFiberRing B hS f x k))).inv.hom).map
+  (e.property.map (Scheme.ΓSpecIso (CommRingCat.of (baseFiberRing B hS f x k))).inv.hom).map
     (baseFiberToSpec B hS f x k).appTop.hom
 
 /-- The clopen of the base fibre cut out by an idempotent is affine. -/
@@ -480,9 +480,9 @@ public instance isAffine_baseFiberClopen
 public theorem range_baseFiberPoint_subset (P : Ideal (baseFiberRing B hS f x k)) [P.IsPrime]
     (e : StacksDraft.IdempotentGluing.GermIdx P) :
     Set.range (baseFiberPoint B hS f x k P).base ⊆
-      baseFiberClopen B hS f x k (OrderDual.ofDual e.1) := by
+      baseFiberClopen B hS f x k (OrderDual.ofDual e.val) := by
   rintro _ ⟨p, rfl⟩
-  exact (mem_baseFiberClopen B hS f x k _ _).mpr (by rw [baseFiberPoint_asIdeal]; exact e.2)
+  exact (mem_baseFiberClopen B hS f x k _ _).mpr (by rw [baseFiberPoint_asIdeal]; exact e.property)
 
 /-- **The point of the base fibre at a prime is the limit of its clopen neighbourhoods.** -/
 public theorem isLimit_baseFiberPointCone (P : Ideal (baseFiberRing B hS f x k)) [P.IsPrime] :
@@ -517,7 +517,7 @@ public theorem isLimit_baseFiberPointCone (P : Ideal (baseFiberRing B hS f x k))
   · have := isAffine_strictHenselizationBaseFiber B hS f x k
     have h := Scheme.surjective_appTop_basicOpen_ι
       (X := strictHenselizationBaseFiber B hS f x k)
-      (isIdempotentElem_baseFiberClopen B hS f x k (OrderDual.ofDual e.1))
+      (isIdempotentElem_baseFiberClopen B hS f x k (OrderDual.ofDual e.val))
     rw [← baseFiberClopen_eq] at h
     exact h y
   · obtain ⟨r, hr⟩ : ∃ r : R, ψ.appTop ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r) = a :=
@@ -707,10 +707,10 @@ public theorem bijective_strictHenselizationFiberCohomologyPullback_iff
     IdempotentGluing.monotone_preimage π (monotone_baseFiberClopen B hS f x k)
   have ht' : ∀ (P : Ideal (baseFiberRing B hS f x k)) [P.IsPrime] (e : GermIdx P),
       Set.range (pullback.fst π (baseFiberPoint B hS f x k P)).base ⊆
-        π ⁻¹ᵁ baseFiberClopen B hS f x k (ofDual e.1) := by
+        π ⁻¹ᵁ baseFiberClopen B hS f x k (ofDual e.val) := by
     intro P _ e
     rintro _ ⟨z, rfl⟩
-    change π.base ((pullback.fst π _).base z) ∈ (baseFiberClopen B hS f x k (ofDual e.1) :
+    change π.base ((pullback.fst π _).base z) ∈ (baseFiberClopen B hS f x k (ofDual e.val) :
       Set (strictHenselizationBaseFiber B hS f x k))
     rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
     exact range_baseFiberPoint_subset B hS f x k P e ⟨_, rfl⟩

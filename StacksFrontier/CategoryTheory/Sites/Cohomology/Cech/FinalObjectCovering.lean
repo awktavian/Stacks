@@ -365,7 +365,7 @@ noncomputable abbrev baseToSections (V : Cᵒᵖ) : A →+* O.obj.obj V :=
 /-- The restriction maps of the structure sheaf commute with the maps from the base ring. -/
 theorem map_baseToSections {V W : Cᵒᵖ} (f : V ⟶ W) (a : A) :
     O.obj.map f (baseToSections O ρ V a) = baseToSections O ρ W a :=
-  (ρ a).2 f
+  (ρ a).property f
 
 /-- The sections over `V` of a sheaf of `O`-modules, as an `A`-module. -/
 noncomputable abbrev sectionsOverBaseObj (M : SheafOfModules.{u} O) (V : Cᵒᵖ) : ModuleCat.{u} A :=

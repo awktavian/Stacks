@@ -65,8 +65,8 @@ public def oneSec : Fgrp (basicOpen yv) :=
 /-- Every global section of `F` vanishes at `p1`. -/
 public lemma vanishesAt_p1_of_mem_Fgrp_top (h : Fgrp (⊤ : Opens (PrimeSpectrum.Top Poly))) :
     VanishesAt p1 (h : Frac) := by
-  refine vanishesAt_p1_of_mem_Op_of_g_mul ((h.2.1 pt1 trivial pL_le_p1).1 y_notMem_p1) ?_
-  exact (h.2.1 pt0 trivial pL_le_p0).2 y_mem_p0
+  refine vanishesAt_p1_of_mem_Op_of_g_mul ((h.property.1 pt1 trivial pL_le_p1).1 y_notMem_p1) ?_
+  exact (h.property.1 pt0 trivial pL_le_p0).2 y_mem_p0
 
 /-! ### The stalk at `p1` and the submodule of vanishing germs -/
 
@@ -186,7 +186,7 @@ public lemma germOne_notMem_vanishingGerms :
     TopCat.Presheaf.germ_eq Fsheaf.val.presheaf pt1 hW pt1_mem_basicOpen_y h oneSec hgerm
   have hL₀ : ptL ∈ W₀ := ptL_mem_of_pt1_mem hW₀
   have key : ∀ {W' : Opens (PrimeSpectrum.Top Poly)} (i : W₀ ⟶ W') (g : Fgrp W'),
-      (Fsheaf.val.presheaf.map i.op g).1 = g.1 := fun i g => Fres_coe (leOfHom i) hL₀ g
+      (Fsheaf.val.presheaf.map i.op g).val = g.val := fun i g => Fres_coe (leOfHom i) hL₀ g
   have hval : (h : Frac) = 1 := by
     have e := Subtype.ext_iff.mp heq
     rwa [key iW, key iD] at e

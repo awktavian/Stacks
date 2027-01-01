@@ -78,13 +78,13 @@ variable (c : ℕ)
 variable (hcontained : DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c ≤
   DividedPowers.completionIdeal Jenv p hpn)
-variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1.IsSubDPIdeal
+variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val.IsSubDPIdeal
   (DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c))
 variable (hcontained' : DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E') p) E') p ^ c ≤
   DividedPowers.completionIdeal Jenv' p hpn')
-variable (hstable' : (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').1.IsSubDPIdeal
+variable (hstable' : (DividedPowers.completedDividedPowers Jenv' deltaenv' p hpn').val.IsSubDPIdeal
   (DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E') p) E') p ^ c))
 variable (J : Ideal B) (delta : DividedPowers J) (J' : Ideal B') (delta' : DividedPowers J')

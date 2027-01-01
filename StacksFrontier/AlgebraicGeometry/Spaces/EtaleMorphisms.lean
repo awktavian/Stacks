@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleCharts
 public import StacksFrontier.AlgebraicGeometry.Spaces.FibreProduct
 public import StacksFrontier.AlgebraicGeometry.Spaces.Limits
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Étale morphisms of algebraic spaces

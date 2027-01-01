@@ -57,8 +57,8 @@ into a sheaf and the homomorphisms out of it into the direct image; this is the 
 identity homomorphism of the direct image, i.e. the canonical restriction of a section of the
 direct image to a diagram of étale scheme charts. -/
 noncomputable def idFMap (fSp : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
-    FMap B S hS X.1 Y.1 fSp.hom P.obj
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    FMap B S hS X.obj Y.obj fSp.hom P.obj
       ((smallEtaleRingedToposHom B S hS fSp).toToposHom.pushforward.obj P).obj :=
   (fMapEquivPushforwardHom_ringUniverse B S hS fSp P
     ((smallEtaleRingedToposHom B S hS fSp).toToposHom.pushforward.obj P)).symm (𝟙 _)
@@ -67,13 +67,13 @@ noncomputable def idFMap (fSp : X ⟶ Y)
 sections along a morphism whose one-element family covers its target is injective. -/
 theorem injective_map_of_singleton_covering (Z : AlgebraicSpaces B S hS)
     (H : Sheaf (SpacesEtale.topology B S hS Z) (Type u))
-    {U : SpacesEtale B S hS Z} {W : SmallEtale B S hS Z.1}
+    {U : SpacesEtale B S hS Z} {W : SmallEtale B S hS Z.obj}
     (g : (comparisonFunctor B S hS Z).obj W ⟶ U)
     (hg : SpacesEtale.IsCovering B S hS Z
       ⟨U, PreZeroHypercover.singleton.{u + 1} g⟩) :
     Function.Injective (H.obj.map g.op) := by
   intro x y h
-  refine (((isSheaf_iff_isSheaf_of_type _ H.obj).1 H.2).isSeparated _
+  refine (((isSheaf_iff_isSheaf_of_type _ H.obj).1 H.property).isSeparated _
     (singleton_generate_mem_topology B S hS Z g hg)).ext ?_
   rintro T m ⟨T', a, b, hb, rfl⟩
   cases hb
@@ -92,8 +92,8 @@ restriction along the given arrow of a section of the presenting spaces-étale s
 base change, transported by a bijection; and restriction along a one-element covering is
 injective. -/
 theorem injective_idFMap_app (fSp : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1)
-    (W : SmallEtale B S hS X.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
+    (W : SmallEtale B S hS X.obj)
     (g : (comparisonFunctor B S hS X).obj W ⟶ chartBaseChange B S hS fSp V)
     (hg : SpacesEtale.IsCovering B S hS X
       ⟨chartBaseChange B S hS fSp V, PreZeroHypercover.singleton.{u + 1} g⟩) :
@@ -123,14 +123,14 @@ theorem injective_idFMap_app (fSp : X ⟶ Y)
     infer_instance
   have hc' : ∀ z : ((smallEtaleRingedToposHom B S hS fSp).toToposHom.pushforward.obj P).obj.obj
         (op V),
-      ((sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u)).map i.hom).app (op W)
+      ((sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type u)).map i.hom).app (op W)
           ((idFMap B S hS fSp P).app
             (chartDiagramOfBaseChangeArrow B S hS fSp W V g) z) =
         H.obj.map g.op (A.hom.app (op V) z) := fun z ↦ hψ ▸ hc z
   intro t t' htt'
   have h1 : H.obj.map g.op (A.hom.app (op V) t) = H.obj.map g.op (A.hom.app (op V) t') :=
     (hc' t).symm.trans (Eq.trans (congrArg (fun z ↦
-      ((sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u)).map i.hom).app (op W) z)
+      ((sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type u)).map i.hom).app (op W) z)
         htt') (hc' t'))
   have h2 := injective_map_of_singleton_covering B S hS X H g hg h1
   exact (Sheaf.sheafIsoSectionsEquiv (asIso A) (op V)).injective h2
@@ -197,12 +197,12 @@ noncomputable abbrev comparisonChartFamily
     (t : ((smallEtaleRingedToposHom B S hS fSpace).toToposHom.pushforward.obj
       ((restrictionSheafFunctor B S hS F p hp eF).obj ℱ)).obj.obj (op V))
     (W : SmallEtale B S hS F)
-    (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1) :
+    (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj) :
     ℱ.obj.obj (op ((restrictionFunctor B S hS F p eF).obj W)) :=
   (chartRestrictionFMap B S hS F G p hp hF hG eF fSpace ℱ).app
     (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ) t
 
-include hp hq hF hG eF eG hf in
+include hp hF hG eF eG in
 omit [∀ (H : 𝒳ᵒᵖ ⥤ Type u), f.op.HasPointwiseRightKanExtension H] in
 /-- The family is compatible in the sense the gluing `AlgebraicGeometry.Space.glueSection` asks
 for: this is `AlgebraicGeometry.Space.fMap_app_congr_of_comparisonChartHom_eq`, the refinement of
@@ -211,8 +211,8 @@ theorem comparisonChartFamily_compatible
     (t : ((smallEtaleRingedToposHom B S hS fSpace).toToposHom.pushforward.obj
       ((restrictionSheafFunctor B S hS F p hp eF).obj ℱ)).obj.obj (op V))
     (W₁ W₂ : SmallEtale B S hS F)
-    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.1 ⟶ V.1)
-    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.1 ⟶ V.1)
+    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.obj ⟶ V.obj)
+    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.obj ⟶ V.obj)
     (Y : 𝒳) (n₁ : Y ⟶ (restrictionFunctor B S hS F p eF).obj W₁)
     (n₂ : Y ⟶ (restrictionFunctor B S hS F p eF).obj W₂)
     (hn : f.map n₁ ≫ comparisonChartHom B S hS p q eF eG f fSpace ha
@@ -226,7 +226,7 @@ theorem comparisonChartFamily_compatible
       ((restrictionSheafFunctor B S hS F p hp eF).obj ℱ)).obj
     (chartRestrictionFMap B S hS F G p hp hF hG eF fSpace ℱ) t W₁ W₂ ζ₁ ζ₂ Y n₁ n₂ hn
 
-include hp hq hF hG eF eG hf in
+include hp hF hG eF eG in
 /-- **The compatible family of glued values, as a section of the pullback of `ℱ` to the 2-fibre
 product of equation 075M.** Its component at an object of the 2-fibre product is the glued value
 of the family at the pair the object is, and the compatibility is
@@ -238,17 +238,17 @@ noncomputable def comparisonGlueSections
     ((twoFibreProductSnd B S hS G p q eG f c V).op ⋙ ℱ.obj).sections where
   val P := glueSection B S hS F G p q hp hF hG eF eG f fSpace ha V ℱ
     (comparisonChartFamily B S hS F G p hp hF hG eF fSpace ℱ V t)
-    (comparisonChartFamily_compatible B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ V t)
+    (comparisonChartFamily_compatible B S hS F G p q hp hF hG eF eG f fSpace ha ℱ V t)
     P.unop.y (twoFibreProductArrow B S hS G p q eG f c V P.unop)
   property {P P'} φ := by
     refine Eq.trans (glueSection_map B S hS F G p q hp hF hG eF eG f fSpace ha V ℱ
       (comparisonChartFamily B S hS F G p hp hF hG eF fSpace ℱ V t)
-      (comparisonChartFamily_compatible B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ V t)
+      (comparisonChartFamily_compatible B S hS F G p q hp hF hG eF eG f fSpace ha ℱ V t)
       P.unop.y P'.unop.y φ.unop.b
       (twoFibreProductArrow B S hS G p q eG f c V P.unop)) ?_
     exact congrArg (fun κ ↦ glueSection B S hS F G p q hp hF hG eF eG f fSpace ha V ℱ
       (comparisonChartFamily B S hS F G p hp hF hG eF fSpace ℱ V t)
-      (comparisonChartFamily_compatible B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ V t)
+      (comparisonChartFamily_compatible B S hS F G p q hp hF hG eF eG f fSpace ha ℱ V t)
       P'.unop.y κ) (twoFibreProductArrow_comp B S hS G p q eG f c V φ.unop)
 
 include hp hq hF hG eF eG hf in
@@ -264,7 +264,7 @@ noncomputable def comparisonPreimage
   (restrictedDirectImageChartEquiv B S hS G p q hp hq eG f hf c ℱ V).symm
     ((Presheaf.globalSectionsEquivSections
       ((twoFibreProductSnd B S hS G p q eG f c V).op ⋙ ℱ.obj)).symm
-      (comparisonGlueSections B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ c V t))
+      (comparisonGlueSections B S hS F G p q hp hF hG eF eG f fSpace ha ℱ c V t))
 
 include hp hq hF hG eF eG hf in
 /-- **The values of the glued section are the glued values.** -/
@@ -277,7 +277,7 @@ theorem ranSection_comparisonPreimage
         (comparisonPreimage B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ c V t) =
       glueSection B S hS F G p q hp hF hG eF eG f fSpace ha V ℱ
         (comparisonChartFamily B S hS F G p hp hF hG eF fSpace ℱ V t)
-        (comparisonChartFamily_compatible B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ V t)
+        (comparisonChartFamily_compatible B S hS F G p q hp hF hG eF eG f fSpace ha ℱ V t)
         P.y (twoFibreProductArrow B S hS G p q eG f c V P) := by
   have h := Presheaf.pushforwardSectionsEquiv_apply p q f hq hf.comp_eq c
     (chartFiberObj B S hS G q eG V) ℱ.obj
@@ -287,7 +287,7 @@ theorem ranSection_comparisonPreimage
         (comparisonPreimage B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ c V t) =
       (Presheaf.globalSectionsEquivSections
         ((twoFibreProductSnd B S hS G p q eG f c V).op ⋙ ℱ.obj)).symm
-        (comparisonGlueSections B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ c V t) :=
+        (comparisonGlueSections B S hS F G p q hp hF hG eF eG f fSpace ha ℱ c V t) :=
     (restrictedDirectImageChartEquiv B S hS G p q hp hq eG f hf c ℱ V).apply_symm_apply _
   rw [h1, Equiv.apply_symm_apply] at h
   exact h.symm
@@ -299,7 +299,7 @@ theorem comparisonSections_comparisonPreimage
     (t : ((smallEtaleRingedToposHom B S hS fSpace).toToposHom.pushforward.obj
       ((restrictionSheafFunctor B S hS F p hp eF).obj ℱ)).obj.obj (op V))
     (W : SmallEtale B S hS F)
-    (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1) :
+    (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj) :
     restrictedDirectImageComparisonSections B S hS F G p q hF hG eF eG f fSpace ha ℱ
         (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ)
         (comparisonPreimage B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ c V t) =
@@ -316,7 +316,7 @@ theorem comparisonSections_comparisonPreimage
   refine Eq.trans h ?_
   exact glueSection_chart B S hS F G p q hp hF hG eF eG f fSpace ha V ℱ
     (comparisonChartFamily B S hS F G p hp hF hG eF fSpace ℱ V t)
-    (comparisonChartFamily_compatible B S hS F G p q hp hq hF hG eF eG f hf fSpace ha ℱ V t) W ζ
+    (comparisonChartFamily_compatible B S hS F G p q hp hF hG eF eG f fSpace ha ℱ V t) W ζ
 
 /-! ### Equation 075M: the comparison map is an isomorphism -/
 

@@ -396,7 +396,7 @@ theorem injective_schemePullbackClass_puncturedSpectrumCompletionMap
       (Stacks.Picard.schemePullbackClass (puncturedSpectrumCompletionMap A)) := by
   have hcompact : CompactSpace (Stacks.Divisors.puncturedSpectrum A).toScheme :=
     isCompact_iff_compactSpace.mp (NoetherianSpace.isCompact
-      ((Stacks.Divisors.puncturedSpectrum A).1 : Set (PrimeSpectrum A)))
+      ((Stacks.Divisors.puncturedSpectrum A).carrier : Set (PrimeSpectrum A)))
   have hiso : IsIso ((Scheme.ΓSpecIso (.of A)).inv ≫
       (Stacks.Divisors.puncturedSpectrum A).ι.appTop) :=
     IsIso.comp_isIso' inferInstance (isIso_puncturedSpectrum_ι_appTop A hdepth)

@@ -43,6 +43,10 @@ scoped to each declaration, as for the level tower.
 * [Stacks Project, Tag 0A1H](https://stacks.math.columbia.edu/tag/0A1H)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -104,9 +108,8 @@ section Generic
 
 -- As in `Stacks.Cohomology.DerivedPullbackTensor`: the ring sheaf of the canonical derived tensor
 -- product and the structure sheaf of the derived pullback are the same only once these unfold.
-attribute [local implicit_reducible]
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
-  TopCat.Sheaf TopCat.Presheaf.IsSheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X' X : RingedSpace.{u, u}} (h : X' ⟶ X)
 
@@ -197,9 +200,8 @@ namespace AlgebraicGeometry.GrothendieckExistence.ExistenceSituation
 
 variable (S : ExistenceSituation.{u})
 
-attribute [local implicit_reducible]
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
-  TopCat.Sheaf TopCat.Presheaf.IsSheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance 10000] HasDerivedCategory.standard in
 /-- `Ltₙ^*Eₙ₊₁ ⊗^𝐋 tₙ^*ℱₙ₊₁ ≅ ℱₙ ⊗^𝐋 Eₙ`: the target of the base change comparison of

@@ -44,14 +44,14 @@ variable {R : Type u} [CommRing R]
 /-- **The twisting sheaf `𝒪_{ℙⁿ_R}(d)` is invertible**, with no hypothesis on `R`, `n` or `d`. -/
 theorem isInvertible_projectiveTwistingSheaf (n : ℕ) (d : ℤ) :
     Stacks.SheafOfModules.IsInvertible (projectiveSpaceOverRing n (.of R)).presheaf
-      (projectiveSpaceOverRing n (.of R)).ringCatSheaf.2
+      (projectiveSpaceOverRing n (.of R)).ringCatSheaf.property
       (projectiveTwistingSheaf (R := R) n d) := by
   let : GradedAlgebra
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ)) :=
     MvPolynomial.gradedAlgebra
   have hinv : Stacks.SheafOfModules.IsInvertible
       (projectiveSpaceAtUniverse.{u} n).presheaf
-      (projectiveSpaceAtUniverse.{u} n).ringCatSheaf.2
+      (projectiveSpaceAtUniverse.{u} n).ringCatSheaf.property
       (twistingSheaf (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ)) d) :=
     isInvertible_twistingSheaf_of_adjoin_degree_one _
       (adjoin_degree_one_homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ)) d

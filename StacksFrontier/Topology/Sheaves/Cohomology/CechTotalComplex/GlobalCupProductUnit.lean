@@ -44,7 +44,6 @@ open Stacks.Cech.ModuleCupProduct (CoeffRing)
 open Stacks.Cech.CupProduct (tensorModules)
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 
 open scoped CategoryTheory.Prod Stacks.Topology.SheafTensorAdditiveOnOpens
 

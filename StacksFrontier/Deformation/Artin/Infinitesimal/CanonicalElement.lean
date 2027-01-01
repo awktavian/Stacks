@@ -139,11 +139,11 @@ public structure CanonicalDeformationData where
     (tangentFunctor A B S hS toS hA p x hx hp hRS).liftEquiv
         (differentialsSiteModule Λ A B hΩ) element = Quotient.mk _ representative
   /-- The arrow exhibiting the representative as a pullback of `x`. -/
-  cartesianMap : representative.1.right ⟶ x
+  cartesianMap : representative.val.right ⟶ x
   /-- It is cartesian over the canonical section. -/
   cartesian : p.IsStronglyCartesian sectionScheme cartesianMap
   /-- Restricting it back along the square-zero immersion recovers the identity of `x`. -/
-  restrictsToOriginal : representative.1.hom ≫ cartesianMap = 𝟙 x
+  restrictsToOriginal : representative.val.hom ≫ cartesianMap = 𝟙 x
 
 /-- **Stacks 07YC.** The canonical element of `T_x(Ω_{A/Λ})` attached to the universal
 derivation `d : A → Ω_{A/Λ}`. -/

@@ -408,7 +408,7 @@ private lemma final_component {T : Triangle C} (hT : T ∈ distTriang C)
       ⟨MorphismProperty.Under.homMk u hu⟩⟩
   · have key : d.hom ≫ s.right = d.hom ≫ s'.right := by
       rw [MorphismProperty.Under.w, MorphismProperty.Under.w]
-    obtain ⟨Z, hZ, β, hβ⟩ := exists_extension_comp_eq hπ ((hℐ _).1 c.2) s.right s'.right
+    obtain ⟨Z, hZ, β, hβ⟩ := exists_extension_comp_eq hπ ((hℐ _).1 c.property) s.right s'.right
       d.hom d.prop key
     exact ⟨⟨Z, (hℐ _).2 hZ⟩, ObjectProperty.homMk β, MorphismProperty.Under.Hom.ext hβ⟩
 
@@ -440,23 +440,24 @@ theorem CategoryTheory.MorphismProperty.IsSaturated.isFiltered_and_final_compone
       A.right ∈ distTriang C ∧ W A.hom.hom₁ ∧ W A.hom.hom₂ ∧ W A.hom.hom₃) :
     IsFiltered ℐ.FullSubcategory ∧
       (MorphismProperty.Comma.lift (ℐ.ι ⋙ Under.post Triangle.π₁)
-        (fun A => ((hℐ _).1 A.2).2.1) (fun _ => trivial) (fun _ => trivial) :
+        (fun A => ((hℐ _).1 A.property).2.1) (fun _ => trivial) (fun _ => trivial) :
           ℐ.FullSubcategory ⥤ W.Under ⊤ T.obj₁).Final ∧
       (MorphismProperty.Comma.lift (ℐ.ι ⋙ Under.post Triangle.π₂)
-        (fun A => ((hℐ _).1 A.2).2.2.1) (fun _ => trivial) (fun _ => trivial) :
+        (fun A => ((hℐ _).1 A.property).2.2.1) (fun _ => trivial) (fun _ => trivial) :
           ℐ.FullSubcategory ⥤ W.Under ⊤ T.obj₂).Final ∧
       (MorphismProperty.Comma.lift (ℐ.ι ⋙ Under.post Triangle.π₃)
-        (fun A => ((hℐ _).1 A.2).2.2.2) (fun _ => trivial) (fun _ => trivial) :
+        (fun A => ((hℐ _).1 A.property).2.2.2) (fun _ => trivial) (fun _ => trivial) :
           ℐ.FullSubcategory ⥤ W.Under ⊤ T.obj₃).Final := by
   have := hW.hasLeftCalculusOfFractions
   have := hW.isMultiplicative
   have : IsFilteredOrEmpty ℐ.FullSubcategory := by
     constructor
     · intro X Y
-      obtain ⟨Z, hZ, ⟨α⟩, ⟨β⟩⟩ := exists_cocone hW ((hℐ _).1 X.2) ((hℐ _).1 Y.2)
+      obtain ⟨Z, hZ, ⟨α⟩, ⟨β⟩⟩ := exists_cocone hW ((hℐ _).1 X.property) ((hℐ _).1 Y.property)
       exact ⟨⟨Z, (hℐ _).2 hZ⟩, ObjectProperty.homMk α, ObjectProperty.homMk β, trivial⟩
     · intro X Y f g
-      obtain ⟨Z, hZ, β, hβ⟩ := exists_coeq hW ((hℐ _).1 X.2) ((hℐ _).1 Y.2) f.hom g.hom
+      obtain ⟨Z, hZ, β,
+          hβ⟩ := exists_coeq hW ((hℐ _).1 X.property) ((hℐ _).1 Y.property) f.hom g.hom
       exact ⟨⟨Z, (hℐ _).2 hZ⟩, ObjectProperty.homMk β, ObjectProperty.hom_ext _ hβ⟩
   exact ⟨{ nonempty := ⟨⟨CategoryTheory.Under.mk (𝟙 T),
       (hℐ _).2 ⟨hT, W.id_mem _, W.id_mem _, W.id_mem _⟩⟩⟩ },

@@ -535,10 +535,10 @@ theorem associatedModuleChartZariskiIdealSheafSelfChartIso_transpose_val_app_app
                   (chartFppfObject B S hS ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
                     (selfChart B S hS V)).left.property).map
                 (associatedModuleChartZariskiIdealSheafSelfChartIso B S hS V N hN).hom) ≫
-            eqToHom (chartPush_selfChart B S hS V N.toSheafOfModules).symm).val.app (op W)) r).1 =
+            eqToHom (chartPush_selfChart B S hS V N.toSheafOfModules).symm).val.app (op W)) r).val =
       chartSectionsRingHom B S hS ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
-        (selfChart B S hS V) W r.1 :=
-  (congrArg (fun m => ((m.val.app (op W)) r).1)
+        (selfChart B S hS V) W r.val :=
+  (congrArg (fun m => ((m.val.app (op W)) r).val)
       (associatedModuleChartZariskiIdealSheafSelfChartIso_transpose_comp_eqToHom
         B S hS V N hN)).trans
     (chartZariskiIdealSheafIsoChartPush_hom_val_app_apply B S hS

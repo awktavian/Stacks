@@ -210,7 +210,7 @@ section ZeroComposite
 
 -- the sheaf of rings of a scheme is reached from `X.Modules` through these two semireducible
 -- definitions, and a zero morphism between the two resulting spellings is written below
-attribute [local implicit_reducible] TopCat.Sheaf AlgebraicGeometry.Scheme.Modules
+attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
 
 /-- The augmentation followed by the first differential is zero, at a fixed quasi-coherent
 `𝒪_X`-module. -/

@@ -102,10 +102,10 @@ identity.** Both induce the identity as their morphism of representing presheave
 `AlgebraicGeometry.Stack.representingMap_id` — so the uniqueness half of **Stacks 04SW** produces
 the 2-isomorphism. -/
 theorem nonempty_twoIso_associatedMap_id (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
-    Nonempty ((associatedMap B S hS (𝟙 F)).1 ≅ 𝟙 (fibredCategory B S hS F)) := by
+    Nonempty ((associatedMap B S hS (𝟙 F)).val ≅ 𝟙 (fibredCategory B S hS F)) := by
   have heq : representingMap B S hS (fibredCategory B S hS F) (fibredCategory B S hS F) F F
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS (𝟙 F)).1 =
+      (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS (𝟙 F)).val =
       representingMap B S hS (fibredCategory B S hS F) (fibredCategory B S hS F) F F
         (StacksRepresentableCFG.EquivalenceOver.refl _)
         (StacksRepresentableCFG.EquivalenceOver.refl _) (𝟙 (fibredCategory B S hS F)) :=

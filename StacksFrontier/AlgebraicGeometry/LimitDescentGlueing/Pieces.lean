@@ -140,26 +140,27 @@ change of `Y` to a later stage.  Nothing is assumed of the stages, and the index
 independent of the scheme universe. -/
 public lemma exists_isOpen_model_of_initiallySmall {i : I} (hc : IsLimit c) {Y : Scheme.{u}}
     (p : Y ⟶ D.obj i) {X : Scheme.{u}} (f : X ⟶ c.pt) (g : X ⟶ Y)
-    (hpb : IsPullback g f p (c.π.app i)) (U : X.Opens) (hU : IsCompact U.1) :
+    (hpb : IsPullback g f p (c.π.app i)) (U : X.Opens) (hU : IsCompact U.carrier) :
     ∃ (m : I) (a : m ⟶ i) (g' : X ⟶ pullback (D.map a) p) (V : (pullback (D.map a) p).Opens),
       IsPullback g' f (pullback.fst (D.map a) p) (c.π.app m) ∧
-        g' ≫ pullback.snd (D.map a) p = g ∧ IsCompact V.1 ∧ g' ⁻¹ᵁ V = U := by
+        g' ≫ pullback.snd (D.map a) p = g ∧ IsCompact V.carrier ∧ g' ⁻¹ᵁ V = U := by
   have haff : ∀ {a b : Over i} (e : a ⟶ b),
       IsAffineHom ((baseChangeDiagram D i (Over.mk p)).map e) :=
     fun e => isAffineHom_baseChangeDiagram_map D i (Over.mk p) e
   set e := hpb.flip.isoPullback with he
-  have hUe : ((e.inv ⁻¹ᵁ U : (pullback (c.π.app i) p).Opens) : Set _) = e.hom.base '' U.1 := by
+  have hUe : ((e.inv ⁻¹ᵁ U : (pullback (c.π.app i) p).Opens) : Set
+      _) = e.hom.base '' U.carrier := by
     rw [Scheme.Hom.coe_preimage]
     ext y
     refine ⟨fun hy => ⟨e.inv.base y, hy, ?_⟩, ?_⟩
     · rw [← Scheme.Hom.comp_apply]
       simp
     · rintro ⟨x, hx, rfl⟩
-      show e.inv.base (e.hom.base x) ∈ U.1
+      change e.inv.base (e.hom.base x) ∈ U.carrier
       rw [← Scheme.Hom.comp_apply]
       simpa using hx
   have key : ∃ (a : Over i) (V : (pullback (D.map a.hom) p).Opens)
-      (t : pullback (c.π.app i) p ⟶ pullback (D.map a.hom) p), IsCompact V.1 ∧
+      (t : pullback (c.π.app i) p ⟶ pullback (D.map a.hom) p), IsCompact V.carrier ∧
         t ⁻¹ᵁ V = e.inv ⁻¹ᵁ U ∧ t ≫ pullback.snd (D.map a.hom) p = pullback.snd (c.π.app i) p ∧
           IsPullback t (pullback.fst (c.π.app i) p) (pullback.fst (D.map a.hom) p)
             (c.π.app a.left) := by
@@ -296,9 +297,10 @@ This is Mathlib's `AlgebraicGeometry.exists_preimage_eq` applied to the diagram 
 (`AlgebraicGeometry.baseChangeConeIsLimit`). -/
 public theorem exists_isPullback_of_isOpen_baseChange [IsCofiltered I] (hc : IsLimit c)
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
-    (i : I) (Z : Over (D.obj i)) (W : (pullback (c.π.app i) Z.hom).Opens) (hW : IsCompact W.1) :
+    (i : I) (Z : Over (D.obj i)) (W : (pullback (c.π.app i) Z.hom).Opens) (hW : IsCompact
+        W.carrier) :
     ∃ (a : Over i) (W' : (pullback (D.map a.hom) Z.hom).Opens) (g : W.toScheme ⟶ W'.toScheme),
-      IsCompact W'.1 ∧
+      IsCompact W'.carrier ∧
         IsPullback g (W.ι ≫ pullback.fst (c.π.app i) Z.hom)
           (W'.ι ≫ pullback.fst (D.map a.hom) Z.hom) (c.π.app a.left) := by
   have haff : ∀ {a b : Over i} (g : a ⟶ b), IsAffineHom ((baseChangeDiagram D i Z).map g) :=

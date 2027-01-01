@@ -105,7 +105,7 @@ private theorem isScalarTower_algebraOfLE {Z : Scheme.{u}} {U V W : Z.Opens}
   let := algebraOfLE Z h₂
   let := algebraOfLE Z h₁
   refine IsScalarTower.of_algebraMap_eq' ?_
-  show (Z.presheaf.map (homOfLE (h₁.trans h₂)).op).hom =
+  change (Z.presheaf.map (homOfLE (h₁.trans h₂)).op).hom =
     ((Z.presheaf.map (homOfLE h₁).op).hom).comp (Z.presheaf.map (homOfLE h₂).op).hom
   rw [← CommRingCat.hom_comp, ← Z.presheaf.map_comp]
   congr 1
@@ -130,7 +130,7 @@ private theorem isScalarTower_moduleOfLE {Z : Scheme.{u}} (M : Z.Modules) {U V W
   let := moduleOfLE M (h₁.trans h₂)
   let := moduleOfLE M h₁
   refine IsScalarTower.of_algebraMap_smul fun r x ↦ ?_
-  show Z.presheaf.map (homOfLE h₁).op (Z.presheaf.map (homOfLE h₂).op r) • x =
+  change Z.presheaf.map (homOfLE h₁).op (Z.presheaf.map (homOfLE h₂).op r) • x =
     Z.presheaf.map (homOfLE (h₁.trans h₂)).op r • x
   rw [presheaf_map_map]
 
@@ -208,11 +208,11 @@ private theorem isScalarTower_appLE_algebraOfLE_source {X Y : Scheme.{u}} (f : Y
 
 /-- The algebra of sections of a quasi-finite morphism over an affine chart is quasi-finite. -/
 private theorem quasiFinite_appLE_of_le {X Y : Scheme.{u}} (f : Y ⟶ X) [LocallyQuasiFinite f]
-    (U : X.affineOpens) (V : Y.affineOpens) (h : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (U : X.affineOpens) (V : Y.affineOpens) (h : V.val ≤ f ⁻¹ᵁ U.val) :
     letI := (f.appLE U V h).hom.toAlgebra
-    Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+    Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
   let := (f.appLE U V h).hom.toAlgebra
-  RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 h)
+  RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property V.property h)
 
 variable {X Y : Scheme.{u}} (f : Y ⟶ X)
   [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
@@ -223,63 +223,63 @@ adapted open with the source open of `k` over the principal open `D(a)` of its b
 the hub comparisons of `l` and `k` with a chart good for both are intertwined by the
 base-replacement map of Tag 0BT2 part (1) at `a`. -/
 public theorem hubRestrict_of_source_eq_of_basicOpen (k : AdaptedOpen f) (Bs : X.affineOpens)
-    (hB : Bs.1 ≤ k.base.1) (hkB : k.source.1 ≤ f ⁻¹ᵁ Bs.1) (a : Γ(X, k.base.1))
-    (ha : X.basicOpen a = Bs.1) :
-    letI : Algebra Γ(X, k.base.1) Γ(Y, k.source.1) :=
+    (hB : Bs.val ≤ k.base.val) (hkB : k.source.val ≤ f ⁻¹ᵁ Bs.val) (a : Γ(X, k.base.val))
+    (ha : X.basicOpen a = Bs.val) :
+    letI : Algebra Γ(X, k.base.val) Γ(Y, k.source.val) :=
       (f.appLE k.base k.source k.source_le).hom.toAlgebra
-    letI : Algebra Γ(X, Bs.1) Γ(Y, k.source.1) := (f.appLE Bs k.source hkB).hom.toAlgebra
-    letI : Algebra Γ(X, k.base.1) Γ(X, Bs.1) := algebraOfLE X hB
-    letI : IsScalarTower Γ(X, k.base.1) Γ(X, Bs.1) Γ(Y, k.source.1) :=
+    letI : Algebra Γ(X, Bs.val) Γ(Y, k.source.val) := (f.appLE Bs k.source hkB).hom.toAlgebra
+    letI : Algebra Γ(X, k.base.val) Γ(X, Bs.val) := algebraOfLE X hB
+    letI : IsScalarTower Γ(X, k.base.val) Γ(X, Bs.val) Γ(Y, k.source.val) :=
       IsScalarTower.of_algebraMap_eq' (by
-        change (f.appLE k.base.1 k.source.1 k.source_le).hom =
-          ((f.appLE Bs.1 k.source.1 hkB).hom).comp (X.presheaf.map (homOfLE hB).op).hom
+        change (f.appLE k.base.val k.source.val k.source_le).hom =
+          ((f.appLE Bs.val k.source.val hkB).hom).comp (X.presheaf.map (homOfLE hB).op).hom
         rw [← CommRingCat.hom_comp, f.map_appLE hkB (homOfLE hB).op])
-    letI : IsNoetherianRing Γ(X, k.base.1) := IsLocallyNoetherian.component_noetherian k.base
-    letI : IsNoetherianRing Γ(Y, k.source.1) :=
+    letI : IsNoetherianRing Γ(X, k.base.val) := IsLocallyNoetherian.component_noetherian k.base
+    letI : IsNoetherianRing Γ(Y, k.source.val) :=
       IsLocallyNoetherian.component_noetherian k.source
-    letI : Algebra.QuasiFinite Γ(X, k.base.1) Γ(Y, k.source.1) :=
+    letI : Algebra.QuasiFinite Γ(X, k.base.val) Γ(Y, k.source.val) :=
       RingHom.quasiFinite_algebraMap.mp
-        (LocallyQuasiFinite.quasiFinite_appLE k.base.2 k.source.2 k.source_le)
-    letI : IsLocalization.Away a Γ(X, Bs.1) :=
-      k.base.2.isLocalization_of_eq_basicOpen _ (homOfLE hB) ha.symm
+        (LocallyQuasiFinite.quasiFinite_appLE k.base.property k.source.property k.source_le)
+    letI : IsLocalization.Away a Γ(X, Bs.val) :=
+      k.base.property.isLocalization_of_eq_basicOpen _ (homOfLE hB) ha.symm
     ∀ (i : AdaptedOpen f) (hki : k.Good i.source i.base)
       (hli : AdaptedOpen.Good (f := f) ⟨k.source, Bs, hkB⟩ i.source i.base)
-      (s : Γ(adaptedChartSheaf f i, k.source.1)),
+      (s : Γ(adaptedChartSheaf f i, k.source.val)),
       adaptedHub f ⟨k.source, Bs, hkB⟩ i hli s =
         dualizingModule_equiv_of_isLocalization_away a (adaptedFactorization f k)
           (adaptedFactorization f ⟨k.source, Bs, hkB⟩) (adaptedHub f k i hki s) := by
-  let : Algebra Γ(X, k.base.1) Γ(Y, k.source.1) :=
+  let : Algebra Γ(X, k.base.val) Γ(Y, k.source.val) :=
     (f.appLE k.base k.source k.source_le).hom.toAlgebra
-  let : Algebra Γ(X, Bs.1) Γ(Y, k.source.1) := (f.appLE Bs k.source hkB).hom.toAlgebra
-  let : Algebra Γ(X, k.base.1) Γ(X, Bs.1) := algebraOfLE X hB
-  let : IsScalarTower Γ(X, k.base.1) Γ(X, Bs.1) Γ(Y, k.source.1) :=
+  let : Algebra Γ(X, Bs.val) Γ(Y, k.source.val) := (f.appLE Bs k.source hkB).hom.toAlgebra
+  let : Algebra Γ(X, k.base.val) Γ(X, Bs.val) := algebraOfLE X hB
+  let : IsScalarTower Γ(X, k.base.val) Γ(X, Bs.val) Γ(Y, k.source.val) :=
     isScalarTower_appLE_algebraOfLE_base f hB hkB k.source_le
-  let : IsNoetherianRing Γ(X, k.base.1) := IsLocallyNoetherian.component_noetherian k.base
-  let : IsNoetherianRing Γ(X, Bs.1) := IsLocallyNoetherian.component_noetherian Bs
-  let : IsNoetherianRing Γ(Y, k.source.1) :=
+  let : IsNoetherianRing Γ(X, k.base.val) := IsLocallyNoetherian.component_noetherian k.base
+  let : IsNoetherianRing Γ(X, Bs.val) := IsLocallyNoetherian.component_noetherian Bs
+  let : IsNoetherianRing Γ(Y, k.source.val) :=
     IsLocallyNoetherian.component_noetherian k.source
-  let : Algebra.QuasiFinite Γ(X, k.base.1) Γ(Y, k.source.1) :=
+  let : Algebra.QuasiFinite Γ(X, k.base.val) Γ(Y, k.source.val) :=
     quasiFinite_appLE_of_le f k.base k.source k.source_le
-  let : IsLocalization.Away a Γ(X, Bs.1) :=
-    k.base.2.isLocalization_of_eq_basicOpen _ (homOfLE hB) ha.symm
+  let : IsLocalization.Away a Γ(X, Bs.val) :=
+    k.base.property.isLocalization_of_eq_basicOpen _ (homOfLE hB) ha.symm
   intro i hki hli s
-  let : Algebra Γ(X, i.base.1) Γ(Y, k.source.1) :=
-    (f.appLE i.base.1 k.source.1 (hki.le.trans i.source_le)).hom.toAlgebra
-  let : Algebra Γ(X, i.base.1) Γ(X, k.base.1) := algebraOfLE X hki.baseLE
-  let : Algebra Γ(X, i.base.1) Γ(X, Bs.1) := algebraOfLE X hli.baseLE
-  let : IsScalarTower Γ(X, i.base.1) Γ(X, k.base.1) Γ(Y, k.source.1) :=
+  let : Algebra Γ(X, i.base.val) Γ(Y, k.source.val) :=
+    (f.appLE i.base.val k.source.val (hki.le.trans i.source_le)).hom.toAlgebra
+  let : Algebra Γ(X, i.base.val) Γ(X, k.base.val) := algebraOfLE X hki.baseLE
+  let : Algebra Γ(X, i.base.val) Γ(X, Bs.val) := algebraOfLE X hli.baseLE
+  let : IsScalarTower Γ(X, i.base.val) Γ(X, k.base.val) Γ(Y, k.source.val) :=
     isScalarTower_appLE_algebraOfLE_base f hki.baseLE k.source_le (hki.le.trans i.source_le)
-  let : IsScalarTower Γ(X, i.base.1) Γ(X, Bs.1) Γ(Y, k.source.1) :=
+  let : IsScalarTower Γ(X, i.base.val) Γ(X, Bs.val) Γ(Y, k.source.val) :=
     isScalarTower_appLE_algebraOfLE_base f hli.baseLE hkB (hki.le.trans i.source_le)
-  let : IsScalarTower Γ(X, i.base.1) Γ(X, k.base.1) Γ(X, Bs.1) :=
+  let : IsScalarTower Γ(X, i.base.val) Γ(X, k.base.val) Γ(X, Bs.val) :=
     isScalarTower_algebraOfLE hB hki.baseLE
-  let : IsNoetherianRing Γ(X, i.base.1) := IsLocallyNoetherian.component_noetherian i.base
-  let : Algebra.QuasiFinite Γ(X, i.base.1) Γ(Y, k.source.1) :=
+  let : IsNoetherianRing Γ(X, i.base.val) := IsLocallyNoetherian.component_noetherian i.base
+  let : Algebra.QuasiFinite Γ(X, i.base.val) Γ(Y, k.source.val) :=
     quasiFinite_appLE_of_le f i.base k.source (hki.le.trans i.source_le)
-  let : IsLocalization.Away hki.2.choose Γ(X, k.base.1) :=
-    i.base.2.isLocalization_of_eq_basicOpen _ (homOfLE hki.baseLE) hki.2.choose_spec.symm
-  let : IsLocalization.Away hli.2.choose Γ(X, Bs.1) :=
-    i.base.2.isLocalization_of_eq_basicOpen _ (homOfLE hli.baseLE) hli.2.choose_spec.symm
+  let : IsLocalization.Away hki.2.choose Γ(X, k.base.val) :=
+    i.base.property.isLocalization_of_eq_basicOpen _ (homOfLE hki.baseLE) hki.2.choose_spec.symm
+  let : IsLocalization.Away hli.2.choose Γ(X, Bs.val) :=
+    i.base.property.isLocalization_of_eq_basicOpen _ (homOfLE hli.baseLE) hli.2.choose_spec.symm
   exact (dualizingModule_equiv_of_isLocalization_away_trans hki.2.choose a hli.2.choose
     (hubMiddleFactorization f i.base i.source i.source_le k hki)
     (adaptedFactorization f k) (adaptedFactorization f ⟨k.source, Bs, hkB⟩) _).symm
@@ -287,22 +287,22 @@ public theorem hubRestrict_of_source_eq_of_basicOpen (k : AdaptedOpen f) (Bs : X
 /-- Shrinking the base open of an adapted open, with its source open fixed, intertwines the hub
 comparisons through the base-replacement map of Tag 0BT2 part (1), independently of the chart. -/
 public theorem hubRestrict_of_source_eq (k : AdaptedOpen f) (Bs : X.affineOpens)
-    (hB : Bs.1 ≤ k.base.1) (hkB : k.source.1 ≤ f ⁻¹ᵁ Bs.1) :
-    letI : Algebra Γ(X, k.base.1) Γ(Y, k.source.1) :=
+    (hB : Bs.val ≤ k.base.val) (hkB : k.source.val ≤ f ⁻¹ᵁ Bs.val) :
+    letI : Algebra Γ(X, k.base.val) Γ(Y, k.source.val) :=
       (f.appLE k.base k.source k.source_le).hom.toAlgebra
-    letI : Algebra Γ(X, Bs.1) Γ(Y, k.source.1) := (f.appLE Bs k.source hkB).hom.toAlgebra
+    letI : Algebra Γ(X, Bs.val) Γ(Y, k.source.val) := (f.appLE Bs k.source hkB).hom.toAlgebra
     ∃ Θ : dualizingModule (adaptedFactorization f k) →
         dualizingModule (adaptedFactorization f ⟨k.source, Bs, hkB⟩),
       ∀ (i : AdaptedOpen f) (hki : k.Good i.source i.base)
         (hli : AdaptedOpen.Good (f := f) ⟨k.source, Bs, hkB⟩ i.source i.base)
-        (s : Γ(adaptedChartSheaf f i, k.source.1)),
+        (s : Γ(adaptedChartSheaf f i, k.source.val)),
         adaptedHub f ⟨k.source, Bs, hkB⟩ i hli s = Θ (adaptedHub f k i hki s) := by
   classical
   by_cases hex : ∃ i : AdaptedOpen f, k.Good i.source i.base ∧
       AdaptedOpen.Good (f := f) ⟨k.source, Bs, hkB⟩ i.source i.base
   · obtain ⟨i₀, hki₀, hli₀⟩ := hex
     obtain ⟨al, hal⟩ := hli₀.2
-    have he : X.basicOpen (X.presheaf.map (homOfLE hki₀.baseLE).op al) = Bs.1 := by
+    have he : X.basicOpen (X.presheaf.map (homOfLE hki₀.baseLE).op al) = Bs.val := by
       rw [Scheme.basicOpen_res, hal, inf_eq_right.mpr hB]
     exact ⟨_, hubRestrict_of_source_eq_of_basicOpen f k Bs hB hkB _ he⟩
   · exact ⟨fun _ ↦ 0, fun i hki hli _ ↦ absurd ⟨i, hki, hli⟩ hex⟩
@@ -312,109 +312,109 @@ adapted open with the principal open `D(c)` of the source open of `k` over the b
 Then the hub comparisons of `k` and `l` with a chart good for both are intertwined, through
 restriction of sections, by any normalised localization map of Tag 0BT2 part (2) at `c`. -/
 public theorem hubRestrict_of_base_eq_of_basicOpen (k : AdaptedOpen f) (Ws : Y.affineOpens)
-    (hW : Ws.1 ≤ k.source.1) (hWk : Ws.1 ≤ f ⁻¹ᵁ k.base.1) (c : Γ(Y, k.source.1))
-    (hc : Y.basicOpen c = Ws.1) :
-    letI : Algebra Γ(X, k.base.1) Γ(Y, k.source.1) :=
+    (hW : Ws.val ≤ k.source.val) (hWk : Ws.val ≤ f ⁻¹ᵁ k.base.val) (c : Γ(Y, k.source.val))
+    (hc : Y.basicOpen c = Ws.val) :
+    letI : Algebra Γ(X, k.base.val) Γ(Y, k.source.val) :=
       (f.appLE k.base k.source k.source_le).hom.toAlgebra
-    letI : Algebra Γ(X, k.base.1) Γ(Y, Ws.1) := (f.appLE k.base Ws hWk).hom.toAlgebra
-    letI : Algebra Γ(Y, k.source.1) Γ(Y, Ws.1) := algebraOfLE Y hW
-    letI : IsScalarTower Γ(X, k.base.1) Γ(Y, k.source.1) Γ(Y, Ws.1) :=
+    letI : Algebra Γ(X, k.base.val) Γ(Y, Ws.val) := (f.appLE k.base Ws hWk).hom.toAlgebra
+    letI : Algebra Γ(Y, k.source.val) Γ(Y, Ws.val) := algebraOfLE Y hW
+    letI : IsScalarTower Γ(X, k.base.val) Γ(Y, k.source.val) Γ(Y, Ws.val) :=
       IsScalarTower.of_algebraMap_eq' (by
-        change (f.appLE k.base.1 Ws.1 hWk).hom =
+        change (f.appLE k.base.val Ws.val hWk).hom =
           ((Y.presheaf.map (homOfLE hW).op).hom).comp
-            (f.appLE k.base.1 k.source.1 k.source_le).hom
+            (f.appLE k.base.val k.source.val k.source_le).hom
         rw [← CommRingCat.hom_comp, ← f.appLE_map k.source_le (homOfLE hW).op])
-    letI : IsNoetherianRing Γ(X, k.base.1) := IsLocallyNoetherian.component_noetherian k.base
-    letI : IsNoetherianRing Γ(Y, k.source.1) :=
+    letI : IsNoetherianRing Γ(X, k.base.val) := IsLocallyNoetherian.component_noetherian k.base
+    letI : IsNoetherianRing Γ(Y, k.source.val) :=
       IsLocallyNoetherian.component_noetherian k.source
-    letI : IsNoetherianRing Γ(Y, Ws.1) := IsLocallyNoetherian.component_noetherian Ws
-    letI : Algebra.QuasiFinite Γ(X, k.base.1) Γ(Y, k.source.1) :=
+    letI : IsNoetherianRing Γ(Y, Ws.val) := IsLocallyNoetherian.component_noetherian Ws
+    letI : Algebra.QuasiFinite Γ(X, k.base.val) Γ(Y, k.source.val) :=
       RingHom.quasiFinite_algebraMap.mp
-        (LocallyQuasiFinite.quasiFinite_appLE k.base.2 k.source.2 k.source_le)
-    letI : Algebra.QuasiFinite Γ(X, k.base.1) Γ(Y, Ws.1) :=
+        (LocallyQuasiFinite.quasiFinite_appLE k.base.property k.source.property k.source_le)
+    letI : Algebra.QuasiFinite Γ(X, k.base.val) Γ(Y, Ws.val) :=
       RingHom.quasiFinite_algebraMap.mp
-        (LocallyQuasiFinite.quasiFinite_appLE k.base.2 Ws.2 hWk)
-    letI : Module Γ(Y, k.source.1)
+        (LocallyQuasiFinite.quasiFinite_appLE k.base.property Ws.property hWk)
+    letI : Module Γ(Y, k.source.val)
         (dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩)) :=
-      Module.compHom _ (algebraMap Γ(Y, k.source.1) Γ(Y, Ws.1))
-    letI : IsScalarTower Γ(Y, k.source.1) Γ(Y, Ws.1)
+      Module.compHom _ (algebraMap Γ(Y, k.source.val) Γ(Y, Ws.val))
+    letI : IsScalarTower Γ(Y, k.source.val) Γ(Y, Ws.val)
         (dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩)) :=
-      IsScalarTower.of_compHom (R := Γ(Y, k.source.1)) (A := Γ(Y, Ws.1))
+      IsScalarTower.of_compHom (R := Γ(Y, k.source.val)) (A := Γ(Y, Ws.val))
         (M := dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩))
-    letI : IsLocalization.Away c Γ(Y, Ws.1) :=
-      k.source.2.isLocalization_of_eq_basicOpen _ (homOfLE hW) hc.symm
-    ∀ (r : dualizingModule (adaptedFactorization f k) →ₗ[Γ(Y, k.source.1)]
+    letI : IsLocalization.Away c Γ(Y, Ws.val) :=
+      k.source.property.isLocalization_of_eq_basicOpen _ (homOfLE hW) hc.symm
+    ∀ (r : dualizingModule (adaptedFactorization f k) →ₗ[Γ(Y, k.source.val)]
         dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩))
       (hr : IsLocalizedModule (Submonoid.powers c) r),
       (∀ m, localizedModule_dualizingModule_equiv c (adaptedFactorization f k)
         (adaptedFactorization f ⟨Ws, k.base, hWk⟩) r hr m = m) →
       ∀ (i : AdaptedOpen f) (hki : k.Good i.source i.base)
         (hli : AdaptedOpen.Good (f := f) ⟨Ws, k.base, hWk⟩ i.source i.base)
-        (s : Γ(adaptedChartSheaf f i, k.source.1)),
+        (s : Γ(adaptedChartSheaf f i, k.source.val)),
         adaptedHub f ⟨Ws, k.base, hWk⟩ i hli
             ((adaptedChartSheaf f i).presheaf.map (homOfLE hW).op s) =
           r (adaptedHub f k i hki s) := by
-  let : Algebra Γ(X, k.base.1) Γ(Y, k.source.1) :=
+  let : Algebra Γ(X, k.base.val) Γ(Y, k.source.val) :=
     (f.appLE k.base k.source k.source_le).hom.toAlgebra
-  let : Algebra Γ(X, k.base.1) Γ(Y, Ws.1) := (f.appLE k.base Ws hWk).hom.toAlgebra
-  let : Algebra Γ(Y, k.source.1) Γ(Y, Ws.1) := algebraOfLE Y hW
-  let : IsScalarTower Γ(X, k.base.1) Γ(Y, k.source.1) Γ(Y, Ws.1) :=
+  let : Algebra Γ(X, k.base.val) Γ(Y, Ws.val) := (f.appLE k.base Ws hWk).hom.toAlgebra
+  let : Algebra Γ(Y, k.source.val) Γ(Y, Ws.val) := algebraOfLE Y hW
+  let : IsScalarTower Γ(X, k.base.val) Γ(Y, k.source.val) Γ(Y, Ws.val) :=
     isScalarTower_appLE_algebraOfLE_source f hW k.source_le hWk
-  let : IsNoetherianRing Γ(X, k.base.1) := IsLocallyNoetherian.component_noetherian k.base
-  let : IsNoetherianRing Γ(Y, k.source.1) :=
+  let : IsNoetherianRing Γ(X, k.base.val) := IsLocallyNoetherian.component_noetherian k.base
+  let : IsNoetherianRing Γ(Y, k.source.val) :=
     IsLocallyNoetherian.component_noetherian k.source
-  let : IsNoetherianRing Γ(Y, Ws.1) := IsLocallyNoetherian.component_noetherian Ws
-  let : Algebra.QuasiFinite Γ(X, k.base.1) Γ(Y, k.source.1) :=
+  let : IsNoetherianRing Γ(Y, Ws.val) := IsLocallyNoetherian.component_noetherian Ws
+  let : Algebra.QuasiFinite Γ(X, k.base.val) Γ(Y, k.source.val) :=
     quasiFinite_appLE_of_le f k.base k.source k.source_le
-  let : Algebra.QuasiFinite Γ(X, k.base.1) Γ(Y, Ws.1) :=
+  let : Algebra.QuasiFinite Γ(X, k.base.val) Γ(Y, Ws.val) :=
     quasiFinite_appLE_of_le f k.base Ws hWk
-  let : Module Γ(Y, k.source.1)
+  let : Module Γ(Y, k.source.val)
       (dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩)) :=
-    Module.compHom _ (algebraMap Γ(Y, k.source.1) Γ(Y, Ws.1))
-  let : IsScalarTower Γ(Y, k.source.1) Γ(Y, Ws.1)
+    Module.compHom _ (algebraMap Γ(Y, k.source.val) Γ(Y, Ws.val))
+  let : IsScalarTower Γ(Y, k.source.val) Γ(Y, Ws.val)
       (dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩)) :=
-    IsScalarTower.of_compHom (R := Γ(Y, k.source.1)) (A := Γ(Y, Ws.1))
+    IsScalarTower.of_compHom (R := Γ(Y, k.source.val)) (A := Γ(Y, Ws.val))
       (M := dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩))
-  let : IsLocalization.Away c Γ(Y, Ws.1) :=
-    k.source.2.isLocalization_of_eq_basicOpen _ (homOfLE hW) hc.symm
+  let : IsLocalization.Away c Γ(Y, Ws.val) :=
+    k.source.property.isLocalization_of_eq_basicOpen _ (homOfLE hW) hc.symm
   intro r hr hrnorm i hki hli s
-  let : Algebra Γ(X, i.base.1) Γ(Y, i.source.1) :=
+  let : Algebra Γ(X, i.base.val) Γ(Y, i.source.val) :=
     (f.appLE i.base i.source i.source_le).hom.toAlgebra
-  let : Algebra Γ(X, i.base.1) Γ(Y, k.source.1) :=
-    (f.appLE i.base.1 k.source.1 (hki.le.trans i.source_le)).hom.toAlgebra
-  let : Algebra Γ(X, i.base.1) Γ(Y, Ws.1) :=
-    (f.appLE i.base.1 Ws.1 (hli.le.trans i.source_le)).hom.toAlgebra
-  let : Algebra Γ(Y, i.source.1) Γ(Y, k.source.1) := algebraOfLE Y hki.le
-  let : Algebra Γ(Y, i.source.1) Γ(Y, Ws.1) := algebraOfLE Y hli.le
-  let : Algebra Γ(X, i.base.1) Γ(X, k.base.1) := algebraOfLE X hki.baseLE
-  let : IsScalarTower Γ(X, i.base.1) Γ(Y, i.source.1) Γ(Y, k.source.1) :=
+  let : Algebra Γ(X, i.base.val) Γ(Y, k.source.val) :=
+    (f.appLE i.base.val k.source.val (hki.le.trans i.source_le)).hom.toAlgebra
+  let : Algebra Γ(X, i.base.val) Γ(Y, Ws.val) :=
+    (f.appLE i.base.val Ws.val (hli.le.trans i.source_le)).hom.toAlgebra
+  let : Algebra Γ(Y, i.source.val) Γ(Y, k.source.val) := algebraOfLE Y hki.le
+  let : Algebra Γ(Y, i.source.val) Γ(Y, Ws.val) := algebraOfLE Y hli.le
+  let : Algebra Γ(X, i.base.val) Γ(X, k.base.val) := algebraOfLE X hki.baseLE
+  let : IsScalarTower Γ(X, i.base.val) Γ(Y, i.source.val) Γ(Y, k.source.val) :=
     isScalarTower_appLE_algebraOfLE_source f hki.le i.source_le (hki.le.trans i.source_le)
-  let : IsScalarTower Γ(X, i.base.1) Γ(Y, i.source.1) Γ(Y, Ws.1) :=
+  let : IsScalarTower Γ(X, i.base.val) Γ(Y, i.source.val) Γ(Y, Ws.val) :=
     isScalarTower_appLE_algebraOfLE_source f hli.le i.source_le (hli.le.trans i.source_le)
-  let : IsScalarTower Γ(X, i.base.1) Γ(Y, k.source.1) Γ(Y, Ws.1) :=
+  let : IsScalarTower Γ(X, i.base.val) Γ(Y, k.source.val) Γ(Y, Ws.val) :=
     isScalarTower_appLE_algebraOfLE_source f hW (hki.le.trans i.source_le)
       (hli.le.trans i.source_le)
-  let : IsScalarTower Γ(Y, i.source.1) Γ(Y, k.source.1) Γ(Y, Ws.1) :=
+  let : IsScalarTower Γ(Y, i.source.val) Γ(Y, k.source.val) Γ(Y, Ws.val) :=
     isScalarTower_algebraOfLE hW hki.le
-  let : IsScalarTower Γ(X, i.base.1) Γ(X, k.base.1) Γ(Y, k.source.1) :=
+  let : IsScalarTower Γ(X, i.base.val) Γ(X, k.base.val) Γ(Y, k.source.val) :=
     isScalarTower_appLE_algebraOfLE_base f hki.baseLE k.source_le (hki.le.trans i.source_le)
-  let : IsScalarTower Γ(X, i.base.1) Γ(X, k.base.1) Γ(Y, Ws.1) :=
+  let : IsScalarTower Γ(X, i.base.val) Γ(X, k.base.val) Γ(Y, Ws.val) :=
     isScalarTower_appLE_algebraOfLE_base f hki.baseLE hWk (hli.le.trans i.source_le)
-  let : IsNoetherianRing Γ(X, i.base.1) := IsLocallyNoetherian.component_noetherian i.base
-  let : IsNoetherianRing Γ(Y, i.source.1) :=
+  let : IsNoetherianRing Γ(X, i.base.val) := IsLocallyNoetherian.component_noetherian i.base
+  let : IsNoetherianRing Γ(Y, i.source.val) :=
     IsLocallyNoetherian.component_noetherian i.source
-  let : Algebra.QuasiFinite Γ(X, i.base.1) Γ(Y, i.source.1) :=
+  let : Algebra.QuasiFinite Γ(X, i.base.val) Γ(Y, i.source.val) :=
     quasiFinite_appLE_of_le f i.base i.source i.source_le
-  let : Algebra.QuasiFinite Γ(X, i.base.1) Γ(Y, k.source.1) :=
+  let : Algebra.QuasiFinite Γ(X, i.base.val) Γ(Y, k.source.val) :=
     quasiFinite_appLE_of_le f i.base k.source (hki.le.trans i.source_le)
-  let : Algebra.QuasiFinite Γ(X, i.base.1) Γ(Y, Ws.1) :=
+  let : Algebra.QuasiFinite Γ(X, i.base.val) Γ(Y, Ws.val) :=
     quasiFinite_appLE_of_le f i.base Ws (hli.le.trans i.source_le)
-  let : IsLocalization.Away hki.1.choose Γ(Y, k.source.1) :=
-    i.source.2.isLocalization_of_eq_basicOpen _ (homOfLE hki.le) hki.1.choose_spec.symm
-  let : IsLocalization.Away hli.1.choose Γ(Y, Ws.1) :=
-    i.source.2.isLocalization_of_eq_basicOpen _ (homOfLE hli.le) hli.1.choose_spec.symm
-  let : IsLocalization.Away hki.2.choose Γ(X, k.base.1) :=
-    i.base.2.isLocalization_of_eq_basicOpen _ (homOfLE hki.baseLE) hki.2.choose_spec.symm
+  let : IsLocalization.Away hki.1.choose Γ(Y, k.source.val) :=
+    i.source.property.isLocalization_of_eq_basicOpen _ (homOfLE hki.le) hki.1.choose_spec.symm
+  let : IsLocalization.Away hli.1.choose Γ(Y, Ws.val) :=
+    i.source.property.isLocalization_of_eq_basicOpen _ (homOfLE hli.le) hli.1.choose_spec.symm
+  let : IsLocalization.Away hki.2.choose Γ(X, k.base.val) :=
+    i.base.property.isLocalization_of_eq_basicOpen _ (homOfLE hki.baseLE) hki.2.choose_spec.symm
   let CS := Stacks.Modules.chartSheaf i.source
     (ModuleCat.of _ (dualizingModule (adaptedFactorization f i)))
   let := moduleOfLE CS hki.le
@@ -425,9 +425,9 @@ public theorem hubRestrict_of_base_eq_of_basicOpen (k : AdaptedOpen f) (Ws : Y.a
   let := isScalarTowerOfLE CS hW
   let := isScalarTower_moduleOfLE CS hW hki.le
   let : IsLocalization.Away
-      (algebraMap Γ(Y, i.source.1) Γ(Y, k.source.1) hli.1.choose) Γ(Y, Ws.1) :=
-    k.source.2.isLocalization_of_eq_basicOpen _ (homOfLE hW) (by
-      show Ws.1 = Y.basicOpen (Y.presheaf.map (homOfLE hki.le).op hli.1.choose)
+      (algebraMap Γ(Y, i.source.val) Γ(Y, k.source.val) hli.1.choose) Γ(Y, Ws.val) :=
+    k.source.property.isLocalization_of_eq_basicOpen _ (homOfLE hW) (by
+      change Ws.val = Y.basicOpen (Y.presheaf.map (homOfLE hki.le).op hli.1.choose)
       rw [Scheme.basicOpen_res, hli.1.choose_spec]
       exact (inf_eq_right.mpr hW).symm)
   let Gk := hubMiddleFactorization f i.base i.source i.source_le k hki
@@ -449,19 +449,19 @@ public theorem hubRestrict_of_base_eq_of_basicOpen (k : AdaptedOpen f) (Ws : Y.a
   let hubk := Phi2k.trans Phi1k
   let resl := restrictₗ CS hW
   have hresi : IsLocalizedModule
-      (Submonoid.powers (algebraMap Γ(Y, i.source.1) Γ(Y, k.source.1) hli.1.choose)) resl :=
-    isLocalizedModule_away_of_comp (T := Γ(Y, Ws.1)) hki.1.choose hli.1.choose lmk lml resl
+      (Submonoid.powers (algebraMap Γ(Y, i.source.val) Γ(Y, k.source.val) hli.1.choose)) resl :=
+    isLocalizedModule_away_of_comp (T := Γ(Y, Ws.val)) hki.1.choose hli.1.choose lmk lml resl
       hlmk hlml
       fun _ ↦ rfl
   have hres : IsLocalizedModule (Submonoid.powers c) resl :=
-    isLocalizedModule_of_isLocalization _ _ Γ(Y, Ws.1) resl hresi
+    isLocalizedModule_of_isLocalization _ _ Γ(Y, Ws.val) resl hresi
   let lm' := resl ∘ₗ hubk.symm.toLinearMap
   have hlm' : IsLocalizedModule (Submonoid.powers c) lm' :=
     IsLocalizedModule.of_linearEquiv_right _ resl hubk.symm
   let lmG := lm' ∘ₗ Phi1k.toLinearMap
   have hlmG : IsLocalizedModule (Submonoid.powers c) lmG :=
     IsLocalizedModule.of_linearEquiv_right _ lm' Phi1k
-  have hstep2 : ∀ n : Γ(CS, Ws.1),
+  have hstep2 : ∀ n : Γ(CS, Ws.val),
       localizedModule_dualizingModule_equiv c Gk Gl lmG hlmG n =
         localizedModule_dualizingModule_equiv hli.1.choose
           (adaptedFactorization f i) Gl lml hlml n :=
@@ -479,7 +479,7 @@ public theorem hubRestrict_of_base_eq_of_basicOpen (k : AdaptedOpen f) (Ws : Y.a
     rw [hstep2 (resl s)]
     rfl
   let eB := (localizedModule_dualizingModule_equiv c (adaptedFactorization f k)
-    (adaptedFactorization f ⟨Ws, k.base, hWk⟩) lm' hlm').restrictScalars Γ(Y, k.source.1)
+    (adaptedFactorization f ⟨Ws, k.base, hWk⟩) lm' hlm').restrictScalars Γ(Y, k.source.val)
   have hrho : IsLocalizedModule (Submonoid.powers c) (eB.toLinearMap.comp lm') :=
     IsLocalizedModule.of_linearEquiv _ lm' eB
   have hrhor : eB.toLinearMap.comp lm' = r :=
@@ -501,50 +501,50 @@ public theorem hubRestrict_of_base_eq_of_basicOpen (k : AdaptedOpen f) (Ws : Y.a
 comparisons through the normalised localization map of Tag 0BT2 part (2), independently of the
 chart. -/
 public theorem hubRestrict_of_base_eq (k : AdaptedOpen f) (Ws : Y.affineOpens)
-    (hW : Ws.1 ≤ k.source.1) (hWk : Ws.1 ≤ f ⁻¹ᵁ k.base.1) :
-    letI : Algebra Γ(X, k.base.1) Γ(Y, k.source.1) :=
+    (hW : Ws.val ≤ k.source.val) (hWk : Ws.val ≤ f ⁻¹ᵁ k.base.val) :
+    letI : Algebra Γ(X, k.base.val) Γ(Y, k.source.val) :=
       (f.appLE k.base k.source k.source_le).hom.toAlgebra
-    letI : Algebra Γ(X, k.base.1) Γ(Y, Ws.1) := (f.appLE k.base Ws hWk).hom.toAlgebra
+    letI : Algebra Γ(X, k.base.val) Γ(Y, Ws.val) := (f.appLE k.base Ws hWk).hom.toAlgebra
     ∃ Θ : dualizingModule (adaptedFactorization f k) →
         dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩),
       ∀ (i : AdaptedOpen f) (hki : k.Good i.source i.base)
         (hli : AdaptedOpen.Good (f := f) ⟨Ws, k.base, hWk⟩ i.source i.base)
-        (s : Γ(adaptedChartSheaf f i, k.source.1)),
+        (s : Γ(adaptedChartSheaf f i, k.source.val)),
         adaptedHub f ⟨Ws, k.base, hWk⟩ i hli
             ((adaptedChartSheaf f i).presheaf.map (homOfLE hW).op s) =
           Θ (adaptedHub f k i hki s) := by
   classical
-  let : Algebra Γ(X, k.base.1) Γ(Y, k.source.1) :=
+  let : Algebra Γ(X, k.base.val) Γ(Y, k.source.val) :=
     (f.appLE k.base k.source k.source_le).hom.toAlgebra
-  let : Algebra Γ(X, k.base.1) Γ(Y, Ws.1) := (f.appLE k.base Ws hWk).hom.toAlgebra
-  let : Algebra Γ(Y, k.source.1) Γ(Y, Ws.1) := algebraOfLE Y hW
-  let : IsScalarTower Γ(X, k.base.1) Γ(Y, k.source.1) Γ(Y, Ws.1) :=
+  let : Algebra Γ(X, k.base.val) Γ(Y, Ws.val) := (f.appLE k.base Ws hWk).hom.toAlgebra
+  let : Algebra Γ(Y, k.source.val) Γ(Y, Ws.val) := algebraOfLE Y hW
+  let : IsScalarTower Γ(X, k.base.val) Γ(Y, k.source.val) Γ(Y, Ws.val) :=
     isScalarTower_appLE_algebraOfLE_source f hW k.source_le hWk
-  let : IsNoetherianRing Γ(X, k.base.1) := IsLocallyNoetherian.component_noetherian k.base
-  let : IsNoetherianRing Γ(Y, k.source.1) :=
+  let : IsNoetherianRing Γ(X, k.base.val) := IsLocallyNoetherian.component_noetherian k.base
+  let : IsNoetherianRing Γ(Y, k.source.val) :=
     IsLocallyNoetherian.component_noetherian k.source
-  let : IsNoetherianRing Γ(Y, Ws.1) := IsLocallyNoetherian.component_noetherian Ws
-  let : Algebra.QuasiFinite Γ(X, k.base.1) Γ(Y, k.source.1) :=
+  let : IsNoetherianRing Γ(Y, Ws.val) := IsLocallyNoetherian.component_noetherian Ws
+  let : Algebra.QuasiFinite Γ(X, k.base.val) Γ(Y, k.source.val) :=
     quasiFinite_appLE_of_le f k.base k.source k.source_le
-  let : Algebra.QuasiFinite Γ(X, k.base.1) Γ(Y, Ws.1) :=
+  let : Algebra.QuasiFinite Γ(X, k.base.val) Γ(Y, Ws.val) :=
     quasiFinite_appLE_of_le f k.base Ws hWk
-  let : Module Γ(Y, k.source.1)
+  let : Module Γ(Y, k.source.val)
       (dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩)) :=
-    Module.compHom _ (algebraMap Γ(Y, k.source.1) Γ(Y, Ws.1))
-  let : IsScalarTower Γ(Y, k.source.1) Γ(Y, Ws.1)
+    Module.compHom _ (algebraMap Γ(Y, k.source.val) Γ(Y, Ws.val))
+  let : IsScalarTower Γ(Y, k.source.val) Γ(Y, Ws.val)
       (dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩)) :=
-    IsScalarTower.of_compHom (R := Γ(Y, k.source.1)) (A := Γ(Y, Ws.1))
+    IsScalarTower.of_compHom (R := Γ(Y, k.source.val)) (A := Γ(Y, Ws.val))
       (M := dualizingModule (adaptedFactorization f ⟨Ws, k.base, hWk⟩))
   by_cases hex : ∃ i : AdaptedOpen f, k.Good i.source i.base ∧
       AdaptedOpen.Good (f := f) ⟨Ws, k.base, hWk⟩ i.source i.base
   case neg => exact ⟨fun _ ↦ 0, fun i hki hli _ ↦ absurd ⟨i, hki, hli⟩ hex⟩
-  obtain ⟨c, hc⟩ : ∃ c : Γ(Y, k.source.1), Y.basicOpen c = Ws.1 := by
+  obtain ⟨c, hc⟩ : ∃ c : Γ(Y, k.source.val), Y.basicOpen c = Ws.val := by
     obtain ⟨i₀, hki₀, hli₀⟩ := hex
     obtain ⟨gl₀, hgl₀⟩ := hli₀.1
     exact ⟨Y.presheaf.map (homOfLE hki₀.le).op gl₀, by
       rw [Scheme.basicOpen_res, hgl₀, inf_eq_right.mpr hW]⟩
-  let : IsLocalization.Away c Γ(Y, Ws.1) :=
-    k.source.2.isLocalization_of_eq_basicOpen _ (homOfLE hW) hc.symm
+  let : IsLocalization.Away c Γ(Y, Ws.val) :=
+    k.source.property.isLocalization_of_eq_basicOpen _ (homOfLE hW) hc.symm
   obtain ⟨r, hr, hrnorm⟩ := exists_localizedDualizingModuleMap_eq_id' c
     (adaptedFactorization f k) (adaptedFactorization f ⟨Ws, k.base, hWk⟩)
   exact ⟨r, hubRestrict_of_base_eq_of_basicOpen f k Ws hW hWk c hc r hr hrnorm⟩
@@ -573,17 +573,17 @@ This is `exists_relativeDualizingModule_of_hubRestrict` with its hypothesis disc
 @[stacks 0BVG "existence"]
 public theorem exists_relativeDualizingModule :
     ∃ (M : Y.Modules)
-      (c : ∀ (i : AdaptedOpen f) (W : Y.Opens), W ≤ i.source.1 →
+      (c : ∀ (i : AdaptedOpen f) (W : Y.Opens), W ≤ i.source.val →
         Γ(M, W) ≃ₗ[Γ(Y, W)] Γ(adaptedChartSheaf f i, W)),
       M.IsQuasicoherent ∧ _root_.SheafOfModules.IsCoherent M ∧
-        (∀ (i : AdaptedOpen f) (W W' : Y.Opens) (hW : W ≤ i.source.1) (h : W' ≤ W)
+        (∀ (i : AdaptedOpen f) (W W' : Y.Opens) (hW : W ≤ i.source.val) (h : W' ≤ W)
           (s : Γ(M, W)),
           c i W' (h.trans hW) (M.presheaf.map (homOfLE h).op s) =
             (adaptedChartSheaf f i).presheaf.map (homOfLE h).op (c i W hW s)) ∧
         (∀ (k i j : AdaptedOpen f) (hki : k.Good i.source i.base)
-          (hkj : k.Good j.source j.base) (s : Γ(M, k.source.1)),
-          c j k.source.1 hkj.le s =
-            adaptedSheafComparison f k i j hki hkj (c i k.source.1 hki.le s)) :=
+          (hkj : k.Good j.source j.base) (s : Γ(M, k.source.val)),
+          c j k.source.val hkj.le s =
+            adaptedSheafComparison f k i j hki hkj (c i k.source.val hki.le s)) :=
   exists_relativeDualizingModule_of_hubRestrict f (hubRestrict f)
 
 /-! ### The relative dualizing module as chart data -/
@@ -606,54 +606,54 @@ public theorem nonempty_relativeDualizingModuleData : Nonempty (RelativeDualizin
   obtain ⟨M, c, hqc, hcoh, hres, hcomp⟩ := exists_relativeDualizingModule f
   have hgood : ∀ k : AdaptedOpen f, k.Good k.source k.base := fun k ↦
     ⟨⟨1, Y.basicOpen_one⟩, ⟨1, X.basicOpen_one⟩⟩
-  have hindep : ∀ (k i : AdaptedOpen f) (hki : k.Good i.source i.base) (s : Γ(M, k.source.1)),
-      adaptedHub f k k (hgood k) (c k k.source.1 (hgood k).le s) =
-        adaptedHub f k i hki (c i k.source.1 hki.le s) := by
+  have hindep : ∀ (k i : AdaptedOpen f) (hki : k.Good i.source i.base) (s : Γ(M, k.source.val)),
+      adaptedHub f k k (hgood k) (c k k.source.val (hgood k).le s) =
+        adaptedHub f k i hki (c i k.source.val hki.le s) := by
     intro k i hki s
     rw [hcomp k i k hki (hgood k) s]
     simp only [adaptedSheafComparison, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
   let Φ : ∀ k : AdaptedOpen f,
-      let : Algebra Γ(X, k.base.1) Γ(Y, k.source.1) :=
+      let : Algebra Γ(X, k.base.val) Γ(Y, k.source.val) :=
         (f.appLE k.base k.source k.source_le).hom.toAlgebra
-      Γ(M, k.source.1) ≃ₗ[Γ(Y, k.source.1)] dualizingModule (adaptedFactorization f k) :=
-    fun k ↦ (c k k.source.1 (hgood k).le).trans (adaptedHub f k k (hgood k))
+      Γ(M, k.source.val) ≃ₗ[Γ(Y, k.source.val)] dualizingModule (adaptedFactorization f k) :=
+    fun k ↦ (c k k.source.val (hgood k).le).trans (adaptedHub f k k (hgood k))
   refine ⟨{
     sheaf := M
     isQuasicoherent := hqc
     isCoherent := hcoh
     factorization := fun U V hVU ↦ nonempty_relativeDualizingChartFactorization f U V hVU
     localEquiv := fun U V hVU F ↦
-      let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-      let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+      let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+      let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
       (Φ ⟨V, U, hVU⟩).trans (dualizingModuleEquiv (adaptedFactorization f ⟨V, U, hVU⟩) F)
     localEquiv_natural := ?_
     localEquiv_baseBasicOpen := ?_
     localEquiv_basicOpen := ?_ }⟩
   · intro U V hVU F G s
-    let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    show dualizingModuleEquiv (adaptedFactorization f ⟨V, U, hVU⟩) G (Φ ⟨V, U, hVU⟩ s) =
+    let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    change dualizingModuleEquiv (adaptedFactorization f ⟨V, U, hVU⟩) G (Φ ⟨V, U, hVU⟩ s) =
       dualizingModuleEquiv F G
         (dualizingModuleEquiv (adaptedFactorization f ⟨V, U, hVU⟩) F (Φ ⟨V, U, hVU⟩ s))
     rw [← dualizingModuleEquiv_trans (adaptedFactorization f ⟨V, U, hVU⟩) F G]
     rfl
   · intro U V hVU a hVa Ua F G s
-    let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    let : Algebra Γ(X, Ua.1) Γ(Y, V.1) := (f.appLE Ua V hVa).hom.toAlgebra
-    let : Algebra Γ(X, U.1) Γ(X, Ua.1) :=
+    let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    let : Algebra Γ(X, Ua.val) Γ(Y, V.val) := (f.appLE Ua V hVa).hom.toAlgebra
+    let : Algebra Γ(X, U.val) Γ(X, Ua.val) :=
       (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom.toAlgebra
-    let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    let : IsNoetherianRing Γ(X, Ua.1) := IsLocallyNoetherian.component_noetherian Ua
-    let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-    let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) := quasiFinite_appLE_of_le f U V hVU
-    let : IsLocalization.Away a Γ(X, Ua.1) := U.2.isLocalization_basicOpen a
-    let : IsScalarTower Γ(X, U.1) Γ(X, Ua.1) Γ(Y, V.1) :=
+    let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    let : IsNoetherianRing Γ(X, Ua.val) := IsLocallyNoetherian.component_noetherian Ua
+    let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+    let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) := quasiFinite_appLE_of_le f U V hVU
+    let : IsLocalization.Away a Γ(X, Ua.val) := U.property.isLocalization_basicOpen a
+    let : IsScalarTower Γ(X, U.val) Γ(X, Ua.val) Γ(Y, V.val) :=
       isScalarTower_appLE_algebraOfLE_base f (X.basicOpen_le a) hVa hVU
     have hgoodaU : AdaptedOpen.Good (f := f) ⟨V, Ua, hVa⟩ V U :=
       ⟨⟨1, Y.basicOpen_one⟩, ⟨a, rfl⟩⟩
     have h1 := hindep ⟨V, Ua, hVa⟩ ⟨V, U, hVU⟩ hgoodaU s
     have h2 := hubRestrict_of_source_eq_of_basicOpen f ⟨V, U, hVU⟩ Ua (X.basicOpen_le a) hVa
-      a rfl ⟨V, U, hVU⟩ (hgood ⟨V, U, hVU⟩) hgoodaU (c ⟨V, U, hVU⟩ V.1 (hgood ⟨V, U, hVU⟩).le s)
+      a rfl ⟨V, U, hVU⟩ (hgood ⟨V, U, hVU⟩) hgoodaU (c ⟨V, U, hVU⟩ V.val (hgood ⟨V, U, hVU⟩).le s)
     have h3 := dualizingModule_equiv_of_isLocalization_away_natural a
       (adaptedFactorization f ⟨V, U, hVU⟩) (adaptedFactorization f ⟨V, U, hVU⟩)
       (adaptedFactorization f ⟨V, Ua, hVa⟩) G (Φ ⟨V, U, hVU⟩ s)
@@ -663,45 +663,45 @@ public theorem nonempty_relativeDualizingModuleData : Nonempty (RelativeDualizin
     exact (congrArg (dualizingModuleEquiv (adaptedFactorization f ⟨V, Ua, hVa⟩) G)
       (h1.trans h2)).trans (h3.trans h4)
   · intro U V hVU g W hWU F G
-    let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    let : Algebra Γ(X, U.1) Γ(Y, W.1) := (f.appLE U W hWU).hom.toAlgebra
-    let : Algebra Γ(Y, V.1) Γ(Y, W.1) :=
+    let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    let : Algebra Γ(X, U.val) Γ(Y, W.val) := (f.appLE U W hWU).hom.toAlgebra
+    let : Algebra Γ(Y, V.val) Γ(Y, W.val) :=
       (Y.presheaf.map (homOfLE (Y.basicOpen_le g)).op).hom.toAlgebra
-    let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-    let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) := quasiFinite_appLE_of_le f U V hVU
-    let : IsLocalization.Away g Γ(Y, W.1) := V.2.isLocalization_basicOpen g
-    let : IsScalarTower Γ(X, U.1) Γ(Y, V.1) Γ(Y, W.1) :=
+    let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+    let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) := quasiFinite_appLE_of_le f U V hVU
+    let : IsLocalization.Away g Γ(Y, W.val) := V.property.isLocalization_basicOpen g
+    let : IsScalarTower Γ(X, U.val) Γ(Y, V.val) Γ(Y, W.val) :=
       isScalarTower_appLE_algebraOfLE_source f (Y.basicOpen_le g) hVU hWU
-    let : Module Γ(Y, V.1) (dualizingModule G) :=
-      Module.compHom (dualizingModule G) (algebraMap Γ(Y, V.1) Γ(Y, W.1))
-    let : IsScalarTower Γ(Y, V.1) Γ(Y, W.1) (dualizingModule G) :=
-      IsScalarTower.of_compHom Γ(Y, V.1) Γ(Y, W.1) _
-    let : Module Γ(Y, V.1) (dualizingModule (adaptedFactorization f ⟨W, U, hWU⟩)) :=
-      Module.compHom _ (algebraMap Γ(Y, V.1) Γ(Y, W.1))
-    let : IsScalarTower Γ(Y, V.1) Γ(Y, W.1)
+    let : Module Γ(Y, V.val) (dualizingModule G) :=
+      Module.compHom (dualizingModule G) (algebraMap Γ(Y, V.val) Γ(Y, W.val))
+    let : IsScalarTower Γ(Y, V.val) Γ(Y, W.val) (dualizingModule G) :=
+      IsScalarTower.of_compHom Γ(Y, V.val) Γ(Y, W.val) _
+    let : Module Γ(Y, V.val) (dualizingModule (adaptedFactorization f ⟨W, U, hWU⟩)) :=
+      Module.compHom _ (algebraMap Γ(Y, V.val) Γ(Y, W.val))
+    let : IsScalarTower Γ(Y, V.val) Γ(Y, W.val)
         (dualizingModule (adaptedFactorization f ⟨W, U, hWU⟩)) :=
-      IsScalarTower.of_compHom Γ(Y, V.1) Γ(Y, W.1) _
+      IsScalarTower.of_compHom Γ(Y, V.val) Γ(Y, W.val) _
     obtain ⟨ρ, hρ, hρn⟩ := exists_localizedDualizingModuleMap_eq_id' g
       (adaptedFactorization f ⟨V, U, hVU⟩) (adaptedFactorization f ⟨W, U, hWU⟩)
     let eF := dualizingModuleEquiv (adaptedFactorization f ⟨V, U, hVU⟩) F
     let eG := dualizingModuleEquiv (adaptedFactorization f ⟨W, U, hWU⟩) G
-    let r : dualizingModule F →ₗ[Γ(Y, V.1)] dualizingModule G :=
-      (eG.restrictScalars Γ(Y, V.1)).toLinearMap ∘ₗ ρ ∘ₗ eF.symm.toLinearMap
+    let r : dualizingModule F →ₗ[Γ(Y, V.val)] dualizingModule G :=
+      (eG.restrictScalars Γ(Y, V.val)).toLinearMap ∘ₗ ρ ∘ₗ eF.symm.toLinearMap
     have hρ' : IsLocalizedModule (Submonoid.powers g) (ρ ∘ₗ eF.symm.toLinearMap) :=
       IsLocalizedModule.of_linearEquiv_right _ ρ eF.symm
     have hr : IsLocalizedModule (Submonoid.powers g) r :=
       IsLocalizedModule.of_linearEquiv _ (ρ ∘ₗ eF.symm.toLinearMap)
-        (eG.restrictScalars Γ(Y, V.1))
+        (eG.restrictScalars Γ(Y, V.val))
     have hcmp : ∀ x, eG (ρ x) = r (eF x) := fun x ↦ by simp [r]
     refine ⟨r, hr, fun s ↦ ?_, fun m ↦ ?_⟩
     · have hgoodWV : AdaptedOpen.Good (f := f) ⟨W, U, hWU⟩ V U :=
         ⟨⟨g, rfl⟩, ⟨1, X.basicOpen_one⟩⟩
       have e1 := hindep ⟨W, U, hWU⟩ ⟨V, U, hVU⟩ hgoodWV (restrictₗ M (Y.basicOpen_le g) s)
-      have e2 := hres ⟨V, U, hVU⟩ V.1 W.1 (hgood ⟨V, U, hVU⟩).le (Y.basicOpen_le g) s
+      have e2 := hres ⟨V, U, hVU⟩ V.val W.val (hgood ⟨V, U, hVU⟩).le (Y.basicOpen_le g) s
       have e3 := hubRestrict_of_base_eq_of_basicOpen f ⟨V, U, hVU⟩ W (Y.basicOpen_le g) hWU g
         rfl ρ hρ hρn ⟨V, U, hVU⟩ (hgood ⟨V, U, hVU⟩) hgoodWV
-        (c ⟨V, U, hVU⟩ V.1 (hgood ⟨V, U, hVU⟩).le s)
+        (c ⟨V, U, hVU⟩ V.val (hgood ⟨V, U, hVU⟩).le s)
       exact (congrArg eG (e1.trans ((congrArg (adaptedHub f ⟨W, U, hWU⟩ ⟨V, U, hVU⟩ hgoodWV)
         e2).trans e3))).trans (hcmp _)
     · have hnat := localizedModule_dualizingModule_equiv_natural_in_source g

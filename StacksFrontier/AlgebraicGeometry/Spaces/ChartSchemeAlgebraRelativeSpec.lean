@@ -66,8 +66,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.obj)
 
 /-- **The relative spectrum over a chart's scheme of the chart restriction of a quasi-coherent
 sheaf of `𝒪_X`-algebras.**

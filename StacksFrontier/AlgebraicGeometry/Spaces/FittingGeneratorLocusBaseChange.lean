@@ -144,9 +144,9 @@ variable {X Y : AlgebraicSpaces B S hS}
 `f : X ⟶ Y` is the image under `f` of the point of `X` carried by the point of the chart of
 `X` above it. -/
 theorem pointsMap_chartSchemeToPoints_chartDiagram (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (z : chartScheme d.U) :
-    pointsMap B S hS X.1 f.hom (chartSchemeToPoints B S hS X.1 d.U z) =
-      chartSchemeToPoints B S hS Y.1 d.V ((BigFppfOver.toScheme B S hS).map d.g z) := by
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (z : chartScheme d.U) :
+    pointsMap B S hS X.obj f.hom (chartSchemeToPoints B S hS X.obj d.U z) =
+      chartSchemeToPoints B S hS Y.obj d.V ((BigFppfOver.toScheme B S hS).map d.g z) := by
   rw [chartSchemeToPoints_eq_pointsMap, chartSchemeToPoints_eq_pointsMap,
     ← pointsMap_comp_apply, d.comm, pointsMap_comp_apply,
     pointsMap_yoneda_map_class_canonicalSiteFieldPoint]
@@ -161,13 +161,13 @@ generated ideal would be contained in the prime of the chart ring of `X` at `z` 
 of the maximal ideal of the Zariski local ring there — and a prime ideal is not the unit
 ideal. -/
 theorem exists_mem_mem_basicOpen_of_map_eq_top (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (K : Ideal (chartRing B S hS Y.1 Y.2 d.V))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (K : Ideal (chartRing B S hS Y.obj Y.property d.V))
     (htop : Ideal.map (chartDiagramRestrict B S hS f d) K = ⊤) (z : chartScheme d.U) :
     ∃ a ∈ K, (BigFppfOver.toScheme B S hS).map d.g z ∈ (chartScheme d.V).basicOpen a := by
   by_contra hcon
   simp only [not_exists, not_and] at hcon
-  obtain ⟨q, hqprime, hqmem⟩ : ∃ q : Ideal (chartRing B S hS X.1 X.2 d.U), q.IsPrime ∧
-      ∀ t : chartRing B S hS X.1 X.2 d.U,
+  obtain ⟨q, hqprime, hqmem⟩ : ∃ q : Ideal (chartRing B S hS X.obj X.property d.U), q.IsPrime ∧
+      ∀ t : chartRing B S hS X.obj X.property d.U,
         z ∉ (chartScheme d.U).basicOpen t → t ∈ q := by
     refine ⟨Ideal.comap ((chartScheme d.U).presheaf.germ ⊤ z trivial).hom
       (IsLocalRing.maximalIdeal ((chartScheme d.U).presheaf.stalk z)),
@@ -182,7 +182,7 @@ theorem exists_mem_mem_basicOpen_of_map_eq_top (f : X ⟶ Y)
       (Scheme.preimage_basicOpen_top ((BigFppfOver.toScheme B S hS).map d.g) a).symm
     rw [hpre]
     exact hcon a ha
-  have hone : (1 : chartRing B S hS X.1 X.2 d.U) ∈
+  have hone : (1 : chartRing B S hS X.obj X.property d.U) ∈
       Ideal.map (chartDiagramRestrict B S hS f d) K := by
     simp [htop]
   exact hqprime.ne_top
@@ -235,19 +235,19 @@ over `f`.**  This is the cofinality of Stacks 03G2 in the sieve form
 `AlgebraicGeometry.Space.generate_affineChartDiagram_mem_topology`, read at one point: a
 covering sieve of the small étale site is jointly surjective on the points of the chart's
 scheme. -/
-theorem exists_affine_chartDiagram_at_chartPoint (f : X ⟶ Y) (U₀ : SmallEtale B S hS X.1)
+theorem exists_affine_chartDiagram_at_chartPoint (f : X ⟶ Y) (U₀ : SmallEtale B S hS X.obj)
     (z₀ : chartScheme U₀) :
-    ∃ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (k : d.U ⟶ U₀) (z : chartScheme d.U),
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) ∧
-        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) ∧
-          (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map k) z = z₀ := by
+    ∃ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (k : d.U ⟶ U₀) (z : chartScheme d.U),
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) ∧
+        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) ∧
+          (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map k) z = z₀ := by
   obtain ⟨W, g, hgarr, hz₀⟩ :=
-    (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.1 _).1
+    (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.obj _).1
       (generate_affineChartDiagram_mem_topology B S hS f (fun _ ↦ True)
         (fun _ _ ↦ trivial) U₀) z₀
   obtain ⟨T, h, k, ⟨hTaff, d, rfl, hdVaff, -⟩, rfl⟩ := hgarr
   obtain ⟨w, hw⟩ := hz₀
-  refine ⟨d, k, (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map h) w,
+  refine ⟨d, k, (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map h) w,
     hTaff, hdVaff, ?_⟩
   rw [← hw, Functor.map_comp, Functor.map_comp]
   rfl
@@ -256,7 +256,7 @@ theorem exists_affine_chartDiagram_at_chartPoint (f : X ⟶ Y) (U₀ : SmallEtal
 
 section BaseChange
 
-variable (G : Modules.{u, u} B S hS Y.1 Y.2) (hGqc : G.IsQuasicoherentOnSite)
+variable (G : Modules.{u, u} B S hS Y.obj Y.property) (hGqc : G.IsQuasicoherentOnSite)
     (hGft : SheafOfModules.IsFiniteTypeOnSite G)
 
 include hGqc hGft
@@ -272,18 +272,18 @@ point in the chart of `Y`, and on the nonvanishing locus of that member — agai
 of `Y`, and one whose image contains the image of the point — the Fitting ideal sheaf of `G` is
 the whole structure sheaf. -/
 theorem mem_idealUnitLocus_fittingIdeal_of_mem_idealUnitLocus_modulePullback (f : X ⟶ Y)
-    (r : ℕ) {x : points B S hS X.1}
+    (r : ℕ) {x : points B S hS X.obj}
     (hx : x ∈ idealUnitLocus B S hS X
-      (fittingIdeal B S hS X.1 X.2 ((modulePullback B S hS f).obj G) r)) :
-    pointsMap B S hS X.1 f.hom x ∈
-      idealUnitLocus B S hS Y (fittingIdeal B S hS Y.1 Y.2 G r) := by
+      (fittingIdeal B S hS X.obj X.property ((modulePullback B S hS f).obj G) r)) :
+    pointsMap B S hS X.obj f.hom x ∈
+      idealUnitLocus B S hS Y (fittingIdeal B S hS Y.obj Y.property G r) := by
   have hfinG := module_finite_sections_of_isFiniteTypeOnSite G hGqc hGft
   have hpbqc : ((modulePullback B S hS f).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hGqc
   have hfinP := module_finite_sections_of_isFiniteTypeOnSite _ hpbqc
     (isFiniteTypeOnSite_modulePullback B S hS f G hGft)
   have hcartP : IsCartesianOnAffineCharts ((modulePullback B S hS f).obj G) :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hpbqc
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hpbqc
   have hcd : IsCartesianOnAffineChartDiagrams B S hS f G :=
     isCartesianOnAffineChartDiagrams_of_isQuasicoherentOnSite B S hS f G hGqc
   obtain ⟨U₀, hU₀top, hxU₀⟩ := hx
@@ -293,32 +293,32 @@ theorem mem_idealUnitLocus_fittingIdeal_of_mem_idealUnitLocus_modulePullback (f 
   let := hfinG d.V hdVaff
   let := hfinP d.U hdUaff
   -- the point of `X` is carried by the point `z` of the chart of `X`
-  have hxz : chartSchemeToPoints B S hS X.1 d.U z = x := by
+  have hxz : chartSchemeToPoints B S hS X.obj d.U z = x := by
     rw [← hz₀, ← hkz, chartSchemeToPoints_map]
   -- the chartwise Fitting ideal of `f^*G` over the chart of `X` is the unit ideal
-  have hchart : fittingIdealOnChart B S hS X.1 X.2
+  have hchart : fittingIdealOnChart B S hS X.obj X.property
       ((modulePullback B S hS f).obj G) r d.U = ⊤ := by
     refine Eq.trans ?_ (SheafOfModules.Submodule.unit_obj_eq_top_of_map _ k.op hU₀top)
     exact (fittingIdeal_obj_eq_fittingIdealOnChart _ hcartP hfinP r hdUaff).symm
   -- hence so is the ideal generated by the image of the chartwise Fitting ideal of `G`
   obtain ⟨e⟩ := hcd d hdUaff hdVaff
   have hmaptop : Ideal.map (chartDiagramRestrict B S hS f d)
-      (fittingIdealOnChart B S hS Y.1 Y.2 G r d.V) = ⊤ := by
+      (fittingIdealOnChart B S hS Y.obj Y.property G r d.V) = ⊤ := by
     refine Eq.trans ?_ hchart
     exact (fittingIdealOnChart_modulePullback (f := f) (G := G) r e).symm
   obtain ⟨a, haK, hav⟩ := exists_mem_mem_basicOpen_of_map_eq_top B S hS f d _ hmaptop z
-  have haI : a ∈ (fittingIdeal B S hS Y.1 Y.2 G r).toSubmodule.obj (op d.V) :=
+  have haI : a ∈ (fittingIdeal B S hS Y.obj Y.property G r).toSubmodule.obj (op d.V) :=
     mem_fittingIdeal_of_mem_fittingIdealOnChart G r d.V hdVaff a haK
   -- the étale chart of `Y` cut out by the nonvanishing locus of that member
-  refine ⟨openChart B S hS Y.1 d.V ((chartScheme d.V).basicOpen a), ?_, ?_⟩
-  · have hmem : chartRestrict (hF := Y.2)
-        (openChartInclusion B S hS Y.1 d.V ((chartScheme d.V).basicOpen a)) a ∈
-          (fittingIdeal B S hS Y.1 Y.2 G r).toSubmodule.obj
-            (op (openChart B S hS Y.1 d.V ((chartScheme d.V).basicOpen a))) :=
-      (fittingIdeal B S hS Y.1 Y.2 G r).toSubmodule.map_mem
-        (openChartInclusion B S hS Y.1 d.V ((chartScheme d.V).basicOpen a)).op haI
+  refine ⟨openChart B S hS Y.obj d.V ((chartScheme d.V).basicOpen a), ?_, ?_⟩
+  · have hmem : chartRestrict (hF := Y.property)
+        (openChartInclusion B S hS Y.obj d.V ((chartScheme d.V).basicOpen a)) a ∈
+          (fittingIdeal B S hS Y.obj Y.property G r).toSubmodule.obj
+            (op (openChart B S hS Y.obj d.V ((chartScheme d.V).basicOpen a))) :=
+      (fittingIdeal B S hS Y.obj Y.property G r).toSubmodule.map_mem
+        (openChartInclusion B S hS Y.obj d.V ((chartScheme d.V).basicOpen a)).op haI
     exact Ideal.eq_top_of_isUnit_mem _ hmem
-      (isUnit_chartRestrict_openChartInclusion_basicOpen B S hS Y.2 d.V hdVaff a)
+      (isUnit_chartRestrict_openChartInclusion_basicOpen B S hS Y.property d.V hdVaff a)
   · have hmem := chartSchemeToPoints_mem_range_openChart B S hS d.V _ _ hav
     rwa [← pointsMap_chartSchemeToPoints_chartDiagram B S hS f d z, hxz] at hmem
 
@@ -331,55 +331,55 @@ its chart of `Y` on which the Fitting ideal sheaf of `G` is the whole structure 
 of its chart of `X` inside the preimage; over the restricted diagram the chartwise Fitting ideal
 of `f^*G` is generated by the image of the unit ideal. -/
 theorem mem_idealUnitLocus_fittingIdeal_modulePullback_of_mem_idealUnitLocus (f : X ⟶ Y)
-    (r : ℕ) {x : points B S hS X.1}
-    (hx : pointsMap B S hS X.1 f.hom x ∈
-      idealUnitLocus B S hS Y (fittingIdeal B S hS Y.1 Y.2 G r)) :
+    (r : ℕ) {x : points B S hS X.obj}
+    (hx : pointsMap B S hS X.obj f.hom x ∈
+      idealUnitLocus B S hS Y (fittingIdeal B S hS Y.obj Y.property G r)) :
     x ∈ idealUnitLocus B S hS X
-      (fittingIdeal B S hS X.1 X.2 ((modulePullback B S hS f).obj G) r) := by
+      (fittingIdeal B S hS X.obj X.property ((modulePullback B S hS f).obj G) r) := by
   have hfinG := module_finite_sections_of_isFiniteTypeOnSite G hGqc hGft
   have hcartG : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 G hGqc
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property G hGqc
   have hpbqc : ((modulePullback B S hS f).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hGqc
   have hfinP := module_finite_sections_of_isFiniteTypeOnSite _ hpbqc
     (isFiniteTypeOnSite_modulePullback B S hS f G hGft)
   have hcartP : IsCartesianOnAffineCharts ((modulePullback B S hS f).obj G) :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hpbqc
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hpbqc
   have hcd : IsCartesianOnAffineChartDiagrams B S hS f G :=
     isCartesianOnAffineChartDiagrams_of_isQuasicoherentOnSite B S hS f G hGqc
-  obtain ⟨W₀, b, -, hbe, w₀, hw₀⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x
+  obtain ⟨W₀, b, -, hbe, w₀, hw₀⟩ := exists_affine_etale_chart_at_point B S hS X.obj X.property x
   obtain ⟨z₀, hz₀⟩ := exists_chartSchemeToPoints_eq_of_mem_range B S hS
-    (⟨CostructuredArrow.mk b, hbe⟩ : SmallEtale B S hS X.1) ⟨w₀, hw₀⟩
+    (⟨CostructuredArrow.mk b, hbe⟩ : SmallEtale B S hS X.obj) ⟨w₀, hw₀⟩
   obtain ⟨d, k, z, hdUaff, hdVaff, hkz⟩ :=
     exists_affine_chartDiagram_at_chartPoint B S hS f
-      (⟨CostructuredArrow.mk b, hbe⟩ : SmallEtale B S hS X.1) z₀
-  have hxz : chartSchemeToPoints B S hS X.1 d.U z = x := by
+      (⟨CostructuredArrow.mk b, hbe⟩ : SmallEtale B S hS X.obj) z₀
+  have hxz : chartSchemeToPoints B S hS X.obj d.U z = x := by
     rw [← hz₀, ← hkz, chartSchemeToPoints_map]
   -- the image of the point in the chart of `Y` lies over the unit locus
   have hv : (BigFppfOver.toScheme B S hS).map d.g z ∈
-      chartUnitLocusPreimage B S hS Y (fittingIdeal B S hS Y.1 Y.2 G r) d.V := by
-    show chartSchemeToPoints B S hS Y.1 d.V ((BigFppfOver.toScheme B S hS).map d.g z) ∈
-      idealUnitLocus B S hS Y (fittingIdeal B S hS Y.1 Y.2 G r)
+      chartUnitLocusPreimage B S hS Y (fittingIdeal B S hS Y.obj Y.property G r) d.V := by
+    change chartSchemeToPoints B S hS Y.obj d.V ((BigFppfOver.toScheme B S hS).map d.g z) ∈
+      idealUnitLocus B S hS Y (fittingIdeal B S hS Y.obj Y.property G r)
     rw [← pointsMap_chartSchemeToPoints_chartDiagram, hxz]
     exact hx
   obtain ⟨P, hvP, hPtop⟩ := exists_affineOpen_obj_openChart_eq_top B S hS Y
-    (fittingIdeal B S hS Y.1 Y.2 G r) d.V _ hv
+    (fittingIdeal B S hS Y.obj Y.property G r) d.V _ hv
   -- an affine open of the chart of `X` through the point and inside the preimage of `P`
   obtain ⟨O, hOaff, hzO, hOle⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp (chartScheme d.U).isBasis_affineOpens
-      (show z ∈ (BigFppfOver.toScheme B S hS).map d.g ⁻¹ᵁ P.1 from hvP)
-  set d' := d.restrictOpens O P.1 hOle
-  have hd'Uaff : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙
+      (show z ∈ (BigFppfOver.toScheme B S hS).map d.g ⁻¹ᵁ P.val from hvP)
+  set d' := d.restrictOpens O P.val hOle
+  have hd'Uaff : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙
       BigFppfOver.toScheme B S hS).obj d'.U) := hOaff
-  have hd'Vaff : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙
-      BigFppfOver.toScheme B S hS).obj d'.V) := P.2
+  have hd'Vaff : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙
+      BigFppfOver.toScheme B S hS).obj d'.V) := P.property
   let := hfinG d'.V hd'Vaff
   let := hfinP d'.U hd'Uaff
   obtain ⟨e⟩ := hcd d' hd'Uaff hd'Vaff
-  have hVtop : fittingIdealOnChart B S hS Y.1 Y.2 G r d'.V = ⊤ := by
+  have hVtop : fittingIdealOnChart B S hS Y.obj Y.property G r d'.V = ⊤ := by
     refine Eq.trans ?_ hPtop
     exact (fittingIdeal_obj_eq_fittingIdealOnChart G hcartG hfinG r hd'Vaff).symm
-  have hUtop : fittingIdealOnChart B S hS X.1 X.2
+  have hUtop : fittingIdealOnChart B S hS X.obj X.property
       ((modulePullback B S hS f).obj G) r d'.U = ⊤ := by
     refine Eq.trans (fittingIdealOnChart_modulePullback (f := f) (G := G) r e) ?_
     rw [hVtop, Ideal.map_top]
@@ -395,9 +395,9 @@ Fitting ideal sheaves.  This is the point-set content of the base change of Fitt
 Stacks 0CZ4. -/
 theorem idealUnitLocus_fittingIdeal_modulePullback (f : X ⟶ Y) (r : ℕ) :
     idealUnitLocus B S hS X
-        (fittingIdeal B S hS X.1 X.2 ((modulePullback B S hS f).obj G) r) =
-      pointsMap B S hS X.1 f.hom ⁻¹'
-        idealUnitLocus B S hS Y (fittingIdeal B S hS Y.1 Y.2 G r) :=
+        (fittingIdeal B S hS X.obj X.property ((modulePullback B S hS f).obj G) r) =
+      pointsMap B S hS X.obj f.hom ⁻¹'
+        idealUnitLocus B S hS Y (fittingIdeal B S hS Y.obj Y.property G r) :=
   Set.eq_of_subset_of_subset
     (fun _ hx ↦ mem_idealUnitLocus_fittingIdeal_of_mem_idealUnitLocus_modulePullback
       B S hS G hGqc hGft f r hx)
@@ -428,27 +428,27 @@ the unit locus of the Fitting ideal sheaf, by
 base change of that locus is
 `AlgebraicGeometry.Space.idealUnitLocus_fittingIdeal_modulePullback`. -/
 theorem existsUnique_lift_openComplement_iff_forall_exists_fin_span
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hGqc : G.IsQuasicoherentOnSite)
-    (hGft : SheafOfModules.IsFiniteTypeOnSite G) (Z : ℕ → ClosedSubspaces B S hS Y.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS Y (Z r) = fittingIdeal B S hS Y.1 Y.2 G r)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hGqc : G.IsQuasicoherentOnSite)
+    (hGft : SheafOfModules.IsFiniteTypeOnSite G) (Z : ℕ → ClosedSubspaces B S hS Y.obj)
+    (hZ : ∀ r, definingIdealSheaf B S hS Y (Z r) = fittingIdeal B S hS Y.obj Y.property G r)
     (r : ℕ) (f : X ⟶ Y) :
-    (∀ x : points B S hS X.1, ∃ (U : SmallEtale B S hS X.1)
+    (∀ x : points B S hS X.obj, ∃ (U : SmallEtale B S hS X.obj)
         (s : Fin r → ((modulePullback B S hS f).obj G).val.obj (op U)),
-        IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U) ∧
-          Submodule.span (chartRing B S hS X.1 X.2 U) (Set.range s) = ⊤ ∧
+        IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U) ∧
+          Submodule.span (chartRing B S hS X.obj X.property U) (Set.range s) = ⊤ ∧
           x ∈ Set.range (pointsMap B S hS
-            (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom)) ↔
-      ∃! g : X.1 ⟶ (openComplement B S hS (Z r).1).toFunctor,
-        g ≫ (openComplement B S hS (Z r).1).ι = f.hom := by
+            (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom)) ↔
+      ∃! g : X.obj ⟶ (openComplement B S hS (Z r).val).toFunctor,
+        g ≫ (openComplement B S hS (Z r).val).ι = f.hom := by
   have hpbqc : ((modulePullback B S hS f).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hGqc
   have hfinP := module_finite_sections_of_isFiniteTypeOnSite _ hpbqc
     (isFiniteTypeOnSite_modulePullback B S hS f G hGft)
   have hcartP : IsCartesianOnAffineCharts ((modulePullback B S hS f).obj G) :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hpbqc
-  have hcompl : openComplement B S hS (Z r).1 =
-      openSubspaceOfPoints B S hS Y.1
-        (idealUnitLocus B S hS Y (fittingIdeal B S hS Y.1 Y.2 G r)) := by
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hpbqc
+  have hcompl : openComplement B S hS (Z r).val =
+      openSubspaceOfPoints B S hS Y.obj
+        (idealUnitLocus B S hS Y (fittingIdeal B S hS Y.obj Y.property G r)) := by
     rw [openComplement_eq_openSubspaceOfPoints_idealUnitLocus B S hS Y (Z r), hZ r]
   rw [hcompl, existsUnique_lift_openSubspaceOfPoints_iff, Set.range_subset_iff]
   exact forall_congr' fun x ↦

@@ -140,7 +140,7 @@ The sieve of arrows factoring through a chart over `W` contains the sieve
 `CategoryTheory.Sieve.ofObjects` of the one-element family `{W}`, which
 `AlgebraicGeometry.Space.SmallEtale.coversTop_of_isSurjective` shows to be covering: a chart
 admitting a morphism to `W` is a chart over `W`, and an arrow out of it factors through itself. -/
-theorem isCoverDense_chartOverInclusion (hsurj : IsSurjective B S hS W.1.hom) :
+theorem isCoverDense_chartOverInclusion (hsurj : IsSurjective B S hS W.obj.hom) :
     (chartOverInclusion B S hS F W).IsCoverDense (SmallEtale.topology B S hS F) where
   is_cover V := by
     refine (SmallEtale.topology B S hS F).superset_covering ?_
@@ -153,7 +153,7 @@ theorem isCoverDense_chartOverInclusion (hsurj : IsSurjective B S hS W.1.hom) :
 
 section RingSheaf
 
-variable (hsurj : IsSurjective B S hS W.1.hom)
+variable (hsurj : IsSurjective B S hS W.obj.hom)
     {A C : Sheaf (SmallEtale.topology B S hS F) CommRingCat.{u}}
 
 include hsurj
@@ -213,7 +213,7 @@ end RingSheaf
 
 section AlgebraSheaf
 
-variable (hsurj : IsSurjective B S hS W.1.hom)
+variable (hsurj : IsSurjective B S hS W.obj.hom)
     {A C : AlgebraSheaf.{u, u} B S hS F hF}
 
 include hsurj
@@ -235,7 +235,7 @@ theorem hom_comp_descChartRingHom
       Functor.whiskerLeft (chartOverInclusion B S hS F W).op C.hom.hom) :
     A.hom ≫ descChartRingHom B S hS F hF W hsurj α = C.hom := by
   refine sheafHom_ext_chartOver B S hS F hF W hsurj ?_
-  show Functor.whiskerLeft (chartOverInclusion B S hS F W).op
+  change Functor.whiskerLeft (chartOverInclusion B S hS F W).op
     (A.hom.hom ≫ (descChartRingHom B S hS F hF W hsurj α).hom) = _
   rw [Functor.whiskerLeft_comp, descChartRingHom_restrict, hα]
 

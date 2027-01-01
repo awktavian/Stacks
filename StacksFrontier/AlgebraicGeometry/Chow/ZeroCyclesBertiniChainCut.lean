@@ -112,12 +112,12 @@ theorem isIteratedDivisorCut_familyCut_prefixFamily {k : Type u} [Field k] {X : 
             ((familyCut M (prefixFamily s j hj.le)).subschemeι ≫ f)
             ((cutIdeal (familyCut M (prefixFamily s j hj.le)).subschemeι M
               (restrictedSection (familyCut M (prefixFamily s j hj.le)) M
-                (s ⟨j, hj⟩))).subschemeι ξ.1) = (d : ℤ) - j - 1 →
+                (s ⟨j, hj⟩))).subschemeι ξ.val) = (d : ℤ) - j - 1 →
           Function.Injective (ConcreteCategory.hom
             ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
               ((cutIdeal (familyCut M (prefixFamily s j hj.le)).subschemeι M
                 (restrictedSection (familyCut M (prefixFamily s j hj.le)) M
-                  (s ⟨j, hj⟩))).subschemeι ξ.1)).map
+                  (s ⟨j, hj⟩))).subschemeι ξ.val)).map
               ((Scheme.Modules.toPresheaf (familyCut M (prefixFamily s j hj.le)).subscheme).map
                 (((Scheme.Modules.pullback
                     (familyCut M (prefixFamily s j hj.le)).subschemeι).obj M).unitHomEquiv.symm
@@ -128,7 +128,7 @@ theorem isIteratedDivisorCut_familyCut_prefixFamily {k : Type u} [Field k] {X : 
         (familyCut M (prefixFamily s j hj)).subscheme
         (familyCut M (prefixFamily s j hj)).subschemeι
   | 0, hj => by
-    show IsIso _
+    change IsIso _
     rw [Scheme.isIso_subschemeι_iff_eq_bot]
     exact familyCut_prefixFamily_zero M s hj
   | j + 1, hj => by
@@ -173,12 +173,12 @@ theorem isIteratedDivisorCut_familyCut {k : Type u} [Field k] {X : Scheme.{u}}
             ((familyCut M (prefixFamily s j hj.le)).subschemeι ≫ f)
             ((cutIdeal (familyCut M (prefixFamily s j hj.le)).subschemeι M
               (restrictedSection (familyCut M (prefixFamily s j hj.le)) M
-                (s ⟨j, hj⟩))).subschemeι ξ.1) = (d : ℤ) - j - 1 →
+                (s ⟨j, hj⟩))).subschemeι ξ.val) = (d : ℤ) - j - 1 →
           Function.Injective (ConcreteCategory.hom
             ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
               ((cutIdeal (familyCut M (prefixFamily s j hj.le)).subschemeι M
                 (restrictedSection (familyCut M (prefixFamily s j hj.le)) M
-                  (s ⟨j, hj⟩))).subschemeι ξ.1)).map
+                  (s ⟨j, hj⟩))).subschemeι ξ.val)).map
               ((Scheme.Modules.toPresheaf (familyCut M (prefixFamily s j hj.le)).subscheme).map
                 (((Scheme.Modules.pullback
                     (familyCut M (prefixFamily s j hj.le)).subschemeι).obj M).unitHomEquiv.symm

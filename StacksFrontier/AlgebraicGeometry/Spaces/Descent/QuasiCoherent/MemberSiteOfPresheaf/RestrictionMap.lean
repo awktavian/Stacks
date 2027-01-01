@@ -32,7 +32,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-! ### The restriction map of the presheaf of abelian groups -/
 
@@ -126,8 +126,8 @@ The algebraic space is explicit because it occurs in the rest of the signature o
 two projections, and a metavariable under a projection cannot be inverted: left implicit it is
 never determined. -/
 theorem val_app_apply_of_eq_id (C₀ : AlgebraicSpaces B S hS)
-    {M : Modules.{u, u} B S hS C₀.1 C₀.2} (A : M ⟶ M) (hA : A = 𝟙 M)
-    {Z : (smallEtaleRingedSite B S hS C₀.1 C₀.2).Cᵒᵖ} (z : M.val.obj Z) :
+    {M : Modules.{u, u} B S hS C₀.obj C₀.property} (A : M ⟶ M) (hA : A = 𝟙 M)
+    {Z : (smallEtaleRingedSite B S hS C₀.obj C₀.property).Cᵒᵖ} (z : M.val.obj Z) :
     A.val.app Z z = z := by
   subst hA
   rfl

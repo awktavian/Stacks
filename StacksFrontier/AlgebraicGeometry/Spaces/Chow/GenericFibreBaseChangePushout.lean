@@ -74,8 +74,8 @@ theorem exists_yoneda_map_comp_residueFieldMorphism (hY : IsAlgebraicSpace B S h
     (x : points B S hS X) {y : points B S hS Y}
     (hy : pointsMap B S hS X f x = y) :
     ∃ (φ : residueField B S hS Y hdecY y →+* residueField B S hS X hdecX x)
-      (g : (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X ⟶
-        (residueFieldRepresentative B S hS Y hdecY y).1.siteObject B S hS Y),
+      (g : (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X ⟶
+        (residueFieldRepresentative B S hS Y hdecY y).val.siteObject B S hS Y),
       B.inclusion.map g.left = Spec.map (CommRingCat.ofHom φ) ∧
         residueFieldMorphism B S hS X hdecX x ≫ f =
           yoneda.map g ≫ residueFieldMorphism B S hS Y hdecY y := by
@@ -223,24 +223,24 @@ morphism of schemes `Spec φ` for a homomorphism of residue fields `φ : κ(p x)
 theorem exists_isPullback_toScheme_fibre_baseChange
     (hrep : yoneda.relativelyRepresentable p) (hY : IsAlgebraicSpace B S hS Y)
     (hdecX : IsDecentSpace B S hS X) (hdecY : IsDecentSpace B S hS Y) (x : points B S hS X)
-    {g : (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X ⟶
+    {g : (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hdecY
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y}
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y}
     (hfib : IsPullback (residueFieldMorphism B S hS X hdecX x) (yoneda.map g) p
       (residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X p x)))
     (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ Y) (w : points B S hS (yoneda.obj V))
     (hw : pointsMap B S hS (yoneda.obj V) b w = pointsMap B S hS X p x) :
     ∃ (G : BigFppfOver B S hS)
       (iV : (residueFieldRepresentative B S hS (yoneda.obj V) (isDecentSpace_yoneda B S hS V)
-          w).1.siteObject B S hS (yoneda.obj V) ⟶ V)
+          w).val.siteObject B S hS (yoneda.obj V) ⟶ V)
       (u : G ⟶ hrep.pullback b)
       (q : G ⟶ (residueFieldRepresentative B S hS (yoneda.obj V)
-          (isDecentSpace_yoneda B S hS V) w).1.siteObject B S hS (yoneda.obj V))
-      (r : G ⟶ (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X)
+          (isDecentSpace_yoneda B S hS V) w).val.siteObject B S hS (yoneda.obj V))
+      (r : G ⟶ (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X)
       (e : (residueFieldRepresentative B S hS (yoneda.obj V) (isDecentSpace_yoneda B S hS V)
-          w).1.siteObject B S hS (yoneda.obj V) ⟶
+          w).val.siteObject B S hS (yoneda.obj V) ⟶
         (residueFieldRepresentative B S hS Y hdecY
-          (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+          (pointsMap B S hS X p x)).val.siteObject B S hS Y)
       (φ : residueField B S hS Y hdecY (pointsMap B S hS X p x) →+*
         residueField B S hS (yoneda.obj V) (isDecentSpace_yoneda B S hS V) w),
       yoneda.map iV = residueFieldMorphism B S hS (yoneda.obj V)
@@ -251,7 +251,7 @@ theorem exists_isPullback_toScheme_fibre_baseChange
   obtain ⟨φ, e, hφ, he⟩ := exists_yoneda_map_comp_residueFieldMorphism B S hS hY
     (isDecentSpace_yoneda B S hS V) hdecY b w hw
   set iV : (residueFieldRepresentative B S hS (yoneda.obj V) (isDecentSpace_yoneda B S hS V)
-      w).1.siteObject B S hS (yoneda.obj V) ⟶ V :=
+      w).val.siteObject B S hS (yoneda.obj V) ⟶ V :=
     yoneda.preimage (residueFieldMorphism B S hS (yoneda.obj V)
       (isDecentSpace_yoneda B S hS V) w)
   have hiV : yoneda.map iV = residueFieldMorphism B S hS (yoneda.obj V)

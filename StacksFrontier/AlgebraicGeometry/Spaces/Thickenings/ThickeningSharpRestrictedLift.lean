@@ -68,20 +68,20 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj)
 
 /-- **A morphism `j^{-1}𝒪_W ⟶ (e₀)_*(i^{-1}𝒪_X)` on the small étale site of `W₀`, carried back
 to the ambient site of `W`:** the adjunct along `j^{-1} ⊣ j_*`, read through the comparison of
 iterated direct images. This is the inverse of the transport
 `AlgebraicGeometry.Space.restrictedSharpThroughThickening`. -/
 noncomputable def liftRestrictedSharpThroughThickening
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (g : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀) ⟶
       restrictedThickeningLiftRingSheaf B S hS Z W₀ e₀) :
     structureRingSheaf B S hS W ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
         (smallToposMorphismTypeU B S hS (e₀ ≫ subspaceInclusion B S hS W W₀)).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)) :=
   (ringUnit (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS W W₀))
@@ -95,8 +95,8 @@ noncomputable def liftRestrictedSharpThroughThickening
 `i ≫ c = e₀ ≫ j` it is the comorphism of `c` read in the common target of the morphisms
 agreeing on the thickening. -/
 theorem liftRestrictedSharpThroughThickening_restrictedSharpThroughThickening (c : X ⟶ W)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀) :
     liftRestrictedSharpThroughThickening B S hS Z W₀ e₀
         (restrictedSharpThroughThickening B S hS Z W₀ c e₀ h) =
@@ -115,8 +115,8 @@ ambient site back to the site of `W₀` returns `g`, in the spelling
 `AlgebraicGeometry.Space.restrictedSharpThroughThickening` has: the composite of the lift with
 the comparison of iterated direct images, read across the adjunction. -/
 theorem restrictedSharpThroughThickening_liftRestrictedSharpThroughThickening
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (g : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀) ⟶
       restrictedThickeningLiftRingSheaf B S hS Z W₀ e₀) :
     ((ringImageAdjunction
@@ -136,8 +136,8 @@ theorem restrictedSharpThroughThickening_liftRestrictedSharpThroughThickening
 the same morphism on the ambient site of `W` are equal: the adjunction is a bijection on
 morphisms and the comparison of iterated direct images is invertible. -/
 theorem liftRestrictedSharpThroughThickening_injective
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (g g' : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀) ⟶
       restrictedThickeningLiftRingSheaf B S hS Z W₀ e₀)
     (hgg : liftRestrictedSharpThroughThickening B S hS Z W₀ e₀ g =

@@ -103,14 +103,14 @@ theorem CompatibleCycleCapRule.isRelativeCycle_genericFamily_of_isIntegral [IsNo
   have : LocallyOfFinitePresentation b := LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr
     inferInstance
   set β := relativeCycleClassMap (r := r) (pullback.snd p b) cc with hβdef
-  have hβ : IsRelativeCycle (pullback.snd p b) r β.1 := β.2
-  set D := c.restrict b - relativeCycleCompatibleRule C (b ≫ sY) (pullback.snd p b) r β.1 hβ
+  have hβ : IsRelativeCycle (pullback.snd p b) r β.val := β.property
+  set D := c.restrict b - relativeCycleCompatibleRule C (b ≫ sY) (pullback.snd p b) r β.val hβ
     with hD
-  have hfam : D.genericFamily = baseChangeFamily p b r c.genericFamily - β.1 := by
+  have hfam : D.genericFamily = baseChangeFamily p b r c.genericFamily - β.val := by
     change ((c.restrict b).toCycleCapRule -
-      CycleCapRule.ofFamily C (b ≫ sY) (pullback.snd p b) r β.1).genericFamily = _
+      CycleCapRule.ofFamily C (b ≫ sY) (pullback.snd p b) r β.val).genericFamily = _
     rw [CycleCapRule.genericFamily_sub, CycleCapRule.genericFamily_ofFamily]
-    exact congrArg (· - β.1) (c.genericFamily_restrict b)
+    exact congrArg (· - β.val) (c.genericFamily_restrict b)
   have hzero := D.genericFamily_eq_zero_of_genericPoint fun x hx ↦
     familyCoeff_eq_zero_of_apply_eq_zero _ _ (by rw [hfam, Pi.sub_apply, ← hcc, sub_self]) hx
   rw [hfam, sub_eq_zero] at hzero
@@ -144,7 +144,8 @@ theorem CompatibleCycleCapRule.isRelativeCycle_genericFamily_of_quasiCompact [Qu
     refine ⟨IsOpenImmersion.lift V.ι c₁ ?_, IsOpenImmersion.lift_fac _ _ _⟩
     rintro _ ⟨t, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact ((IsLocalRing.specializes_closedPoint t).map c₁.base.hom.continuous).mem_open V.2 h0V
+    exact ((IsLocalRing.specializes_closedPoint t).map
+        c₁.base.hom.continuous).mem_open V.is_open' h0V
   have : Nonempty V := ⟨⟨_, h0V⟩⟩
   have : IsIntegral V := isIntegral_of_isOpenImmersion V.ι
   have : IsAffine V := hV

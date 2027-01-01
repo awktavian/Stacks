@@ -73,11 +73,11 @@ with sections in the universe of the structure rings. -/
 noncomputable def etaleRestrictionStructureSheafIso (p : U ⟶ X)
     (hp : IsEtale B S hS p.hom) :
     ((smallEtalePostcomp B S hS p hp).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)).obj
+          (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)).obj
         (smallEtaleRingedTopos B S hS X).O ≅
       (smallEtaleRingedTopos B S hS U).O :=
-  (inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.1)
-      (SmallEtale.topology B S hS X.1) (smallEtalePostcomp B S hS p hp)
+  (inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.obj)
+      (SmallEtale.topology B S hS X.obj) (smallEtalePostcomp B S hS p hp)
       (smallEtaleRingedToposHom B S hS p).toToposHom
       (smallToposMorphismTypeU_inverseImageIso B S hS p hp)
       (smallEtaleRingedTopos B S hS X).O).symm ≪≫
@@ -92,11 +92,11 @@ noncomputable def etaleInverseImageStructureSheafULiftIso (p : U ⟶ X)
     (smallToposMorphism B S hS p).inverseImageRing.obj
         (smallEtaleStructureSheafULift B S hS X) ≅
       smallEtaleStructureSheafULift B S hS U :=
-  inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.1)
-      (SmallEtale.topology B S hS X.1) (smallEtalePostcomp B S hS p hp)
+  inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.obj)
+      (SmallEtale.topology B S hS X.obj) (smallEtalePostcomp B S hS p hp)
       (smallToposMorphism B S hS p) (smallToposMorphism_inverseImageIso B S hS p hp)
       (smallEtaleStructureSheafULift B S hS X) ≪≫
-    (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS U.1)).mapIso
+    (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS U.obj)).mapIso
       (etaleRestrictionStructureSheafIso B S hS p hp)
 
 /-- The forward map of `AlgebraicGeometry.Space.etaleInverseImageStructureSheafULiftIso` is the
@@ -104,11 +104,11 @@ identification of the inverse image with restriction, followed by the lift of th
 Stacks 03LV at the universe of the structure rings. -/
 lemma etaleInverseImageStructureSheafULiftIso_hom (p : U ⟶ X) (hp : IsEtale B S hS p.hom) :
     (etaleInverseImageStructureSheafULiftIso B S hS p hp).hom =
-      (inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.1)
-          (SmallEtale.topology B S hS X.1) (smallEtalePostcomp B S hS p hp)
+      (inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.obj)
+          (SmallEtale.topology B S hS X.obj) (smallEtalePostcomp B S hS p hp)
           (smallToposMorphism B S hS p) (smallToposMorphism_inverseImageIso B S hS p hp)
           (smallEtaleStructureSheafULift B S hS X)).hom ≫
-        (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS U.1)).map
+        (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS U.obj)).map
           (etaleRestrictionStructureSheafIso B S hS p hp).hom :=
   rfl
 

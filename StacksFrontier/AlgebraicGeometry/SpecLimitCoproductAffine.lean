@@ -112,10 +112,10 @@ theorem exists_spec_limit_hom_of_isColimit_cofan [∀ j, IsAffine (W j)]
   classical
   have := isOpenImmersion_cofan_inj cW hV
   obtain ⟨F, hF⟩ := exists_finset_range_subset cW hV (t 0)
-  let G : ∐ (fun j : F => W j.1) ⟶ V := Sigma.desc fun j => cW j.1
-  have : ∀ j : F, IsOpenImmersion (cW j.1) := fun j => inferInstance
-  have : IsOpenImmersion G := isOpenImmersion_sigmaDesc (fun j : F => W j.1)
-    (fun j => cW j.1) fun i j h => disjoint_range_cofan_inj cW hV fun e => h (Subtype.ext e)
+  let G : ∐ (fun j : F => W j.val) ⟶ V := Sigma.desc fun j => cW j.val
+  have : ∀ j : F, IsOpenImmersion (cW j.val) := fun j => inferInstance
+  have : IsOpenImmersion G := isOpenImmersion_sigmaDesc (fun j : F => W j.val)
+    (fun j => cW j.val) fun i j h => disjoint_range_cofan_inj cW hV fun e => h (Subtype.ext e)
   have hrange : ∀ n, Set.range (t n) ⊆ Set.range G := by
     intro n
     rintro _ ⟨x, rfl⟩
@@ -124,11 +124,11 @@ theorem exists_spec_limit_hom_of_isColimit_cofan [∀ j, IsAffine (W j)]
       rw [← ht (homOfLE (Nat.zero_le n))]
       rfl
     obtain ⟨j, hj, y, hy⟩ := Set.mem_iUnion₂.1 (hF ⟨z, rfl⟩)
-    refine ⟨Sigma.ι (fun j : F => W j.1) ⟨j, hj⟩ y, ?_⟩
+    refine ⟨Sigma.ι (fun j : F => W j.val) ⟨j, hj⟩ y, ?_⟩
     rw [← e, ← hy, ← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
-  let lift : ∀ n, Spec (A.obj (op n)) ⟶ ∐ (fun j : F => W j.1) := fun n =>
+  let lift : ∀ n, Spec (A.obj (op n)) ⟶ ∐ (fun j : F => W j.val) := fun n =>
     IsOpenImmersion.lift G (t n) (hrange n)
-  let ψ : ∀ n, Γ(∐ (fun j : F => W j.1), ⊤) ⟶ A.obj (op n) := fun n =>
+  let ψ : ∀ n, Γ(∐ (fun j : F => W j.val), ⊤) ⟶ A.obj (op n) := fun n =>
     Spec.preimage (lift n ≫ (Scheme.isoSpec _).hom)
   have hψ : ∀ n, Spec.map (ψ n) = lift n ≫ (Scheme.isoSpec _).hom := fun n => Spec.map_preimage _
   have hlift : ∀ {i j : ℕ} (f : i ⟶ j), Spec.map (A.map f.op) ≫ lift j = lift i := fun f =>
@@ -137,7 +137,7 @@ theorem exists_spec_limit_hom_of_isColimit_cofan [∀ j, IsAffine (W j)]
   have hnat : ∀ {i j : ℕ} (f : i ⟶ j), ψ j ≫ A.map f.op = ψ i := fun f =>
     Spec.map_injective (by rw [Spec.map_comp, hψ, hψ, ← Category.assoc, hlift])
   let cone : Cone A :=
-    { pt := Γ(∐ (fun j : F => W j.1), ⊤)
+    { pt := Γ(∐ (fun j : F => W j.val), ⊤)
       π := { app := fun n => ψ n.unop
              naturality := fun i j g => by
                simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp]

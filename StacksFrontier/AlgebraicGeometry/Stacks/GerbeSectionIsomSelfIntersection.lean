@@ -80,11 +80,12 @@ category of elements of a presheaf of sets determines the presheaf
 
 The group law is not here: this is an identification of objects over the site, not of group
 algebraic spaces. The group structure on `Isom_𝒳(x, x)` over an algebraic space base is the one
-**Stacks 0447** puts on the stabilizer of the self-intersection groupoid of Stacks 04T4 (4),
-which is all of its arrow space because the source and the target of that groupoid agree for a
-section; that is how `GerbeSectionClassifyingStack` supplies the group algebraic space of
-**Stacks 06QG** part (1), with `AlgebraicGeometry.Stack.isomSpaceOverGrpObj` of Stacks 04YP — the
-group law over a *scheme* of the site — playing no part in it.
+of **Stacks 06PP**, `AlgebraicGeometry.Stack.relativeAutomorphismGroupAlgebraicSpace`, and
+`StacksFrontier.AlgebraicGeometry.Stacks.GerbeSectionAutomorphismGroup` identifies it, as a group
+algebraic space over `Z`, with the group law **Stacks 0447** puts on the stabilizer of the
+self-intersection groupoid of Stacks 04T4 (4), which is all of its arrow space because the source
+and the target of that groupoid agree for a section. `AlgebraicGeometry.Stack.isomSpaceOverGrpObj`
+of Stacks 04YP — the group law over a *scheme* of the site — plays no part in it.
 
 No Stacks tag is registered here: the identification is the first step of the proof of
 Stacks 06QG, not the statement of a tag.
@@ -179,11 +180,11 @@ lemma isomSection_tautological_naturality
     (h1 : s'.1 = Z.map g.op s.1) :
     x.hom.hom.toFunctor.map
           (spacePointHom.{u, w} B S hS Z hZ g.op s.1 s'.1 h1) ≫
-        Functor.Fiber.fiberInclusion.map s.2.1 =
-      Functor.Fiber.fiberInclusion.map s'.2.1 ≫
+        Functor.Fiber.fiberInclusion.map s.2.val =
+      Functor.Fiber.fiberInclusion.map s'.2.val ≫
         x.hom.hom.toFunctor.map (spacePointHom.{u, w} B S hS Z hZ g.op s.1 s'.1 h1) := by
   subst h
-  exact (pointRestrict_fac B S hS Z hZ x x g.op s.1 _ h1 s.2.1).symm
+  exact (pointRestrict_fac B S hS Z hZ x x g.op s.1 _ h1 s.2.val).symm
 
 /-- The tautological automorphism of `x` over the category of elements of `Isom_𝒳(x, x)`: at an
 object naming the automorphism `φ` of `x(z)`, the automorphism `φ` itself. -/
@@ -192,8 +193,8 @@ noncomputable def isomTautologicalIso (x : algebraicSpaceStack.{u, w} B S hS Z h
       isomProjFunctor B S hS Z hZ x ⋙ x.hom.hom.toFunctor :=
   NatIso.ofComponents
     (fun P => Functor.Fiber.fiberInclusion.mapIso
-      (@asIso _ _ _ _ (isomObjSection B S hS Z hZ x P).2.1
-        (isomObjSection B S hS Z hZ x P).2.2))
+      (@asIso _ _ _ _ (isomObjSection B S hS Z hZ x P).2.val
+        (isomObjSection B S hS Z hZ x P).2.property))
     (fun {P Q} f => isomSection_tautological_naturality B S hS Z hZ x f.base
       (isomObjSection B S hS Z hZ x Q) (isomObjSection B S hS Z hZ x P)
       (isomObjSection_map B S hS Z hZ x f) (isomObjSection_fst_map B S hS Z hZ x f))
@@ -202,7 +203,7 @@ noncomputable def isomTautologicalIso (x : algebraicSpaceStack.{u, w} B S hS Z h
 @[simp] lemma isomTautologicalIso_hom_app (x : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳)
     (P : (fibredCategory B S hS (isomSpaceOverSpace B S hS Z hZ x x)).val.obj) :
     (isomTautologicalIso B S hS Z hZ x).hom.app P =
-      Functor.Fiber.fiberInclusion.map (isomObjSection B S hS Z hZ x P).2.1 := rfl
+      Functor.Fiber.fiberInclusion.map (isomObjSection B S hS Z hZ x P).2.val := rfl
 
 /-! ### The comparison 1-morphism -/
 
@@ -222,7 +223,7 @@ noncomputable def isomToRelation (x : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶
       (isomProjFunctor B S hS Z hZ x) (isomProjFunctor B S hS Z hZ x)
       (isomProjFunctor_comp_p B S hS Z hZ x) (isomProjFunctor_comp_p B S hS Z hZ x)
       (isomTautologicalIso B S hS Z hZ x)
-      (fun P => (isomObjSection B S hS Z hZ x P).2.1.2)
+      (fun P => (isomObjSection B S hS Z hZ x P).2.val.property)
   w := TwoFibreProductOver.lift_comp_structureFunctor ..
 
 /-- The comparison preserves the base of an object. -/
@@ -247,7 +248,7 @@ it names. -/
 @[simp] lemma isomToRelation_obj_iso_hom (x : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳)
     (P : (fibredCategory B S hS (isomSpaceOverSpace B S hS Z hZ x x)).val.obj) :
     ((isomToRelation B S hS Z hZ x).toFunctor.obj P).iso.hom =
-      Functor.Fiber.fiberInclusion.map (isomObjSection B S hS Z hZ x P).2.1 := rfl
+      Functor.Fiber.fiberInclusion.map (isomObjSection B S hS Z hZ x P).2.val := rfl
 
 /-- The first component of the image of a morphism under the comparison is its projection to the
 category of elements of `Z`. -/
@@ -279,9 +280,9 @@ lemma isomToRelation_obj_eq_mk (x : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ �
          hx := rfl
          hy := rfl
          iso := Functor.Fiber.fiberInclusion.mapIso
-           (@asIso _ _ _ _ (isomObjSection B S hS Z hZ x P).2.1
-             (isomObjSection B S hS Z hZ x P).2.2)
-         vertical := (isomObjSection B S hS Z hZ x P).2.1.2 } :
+           (@asIso _ _ _ _ (isomObjSection B S hS Z hZ x P).2.val
+             (isomObjSection B S hS Z hZ x P).2.property)
+         vertical := (isomObjSection B S hS Z hZ x P).2.val.property } :
         (SelfIntersection.relation B S hS (algebraicSpaceStack.{u, w} B S hS Z hZ).val
           𝒳.val x.hom.hom).val.obj) := rfl
 
@@ -298,11 +299,11 @@ lemma isomSection_mk_eq_map (x : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳
     (hfac : Functor.Fiber.fiberInclusion.map φ ≫
           x.hom.hom.toFunctor.map (spacePointHom.{u, w} B S hS Z hZ g.op s.1 z' h1) =
         x.hom.hom.toFunctor.map (spacePointHom.{u, w} B S hS Z hZ g.op s.1 z' h1) ≫
-          Functor.Fiber.fiberInclusion.map s.2.1) :
+          Functor.Fiber.fiberInclusion.map s.2.val) :
     (⟨z', ⟨φ, hφ⟩⟩ : isomSection B S hS Z hZ x x (Opposite.op W')) =
       (isomSpaceOverSpace B S hS Z hZ x x).map g.op s := by
   subst h1
-  have hp := pointRestrict_uniq B S hS Z hZ x x g.op s.1 _ rfl s.2.1 φ hfac
+  have hp := pointRestrict_uniq B S hS Z hZ x x g.op s.1 _ rfl s.2.val φ hfac
   subst hp
   rfl
 
@@ -378,7 +379,7 @@ instance isomToRelation_full (x : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ �
       isomSection_mk_eq_map B S hS Z hZ x (m.a.base : P.base ⟶ Q.base)
         (isomObjSection B S hS Z hZ x Q) (isomObjSection B S hS Z hZ x P).1
         (isomToRelation_hom_fst B S hS Z hZ x m)
-        (isomObjSection B S hS Z hZ x P).2.1 (isomObjSection B S hS Z hZ x P).2.2 hw.symm
+        (isomObjSection B S hS Z hZ x P).2.val (isomObjSection B S hS Z hZ x P).2.property hw.symm
     refine ⟨{ base := (m.a.base : P.base ⟶ Q.base), fiber := Discrete.eqToHom hsec }, ?_⟩
     refine TwoFibreProductOver.Hom.ext'
       (PresheafOfCategories.elements_hom_ext _ _ ?_)
@@ -429,7 +430,7 @@ theorem relation_x_eq_y_of_section (x : algebraicSpaceStack.{u, w} B S hS Z hZ �
       Functor.Fiber.mk P.hy := ⟨hx.hom.hom.hom.toNatTrans.app P.y, h3⟩
   refine PresheafOfCategories.obj_eq_of_elementOf_eq (P := Z) P.hx P.hy ?_
   refine (PresheafOfCategories.elementOf_eq_map (P := Z) P.hx P.hy (𝟙 P.base)
-    (m1 ≫ m2 ≫ m3).1 (m1 ≫ m2 ≫ m3).2).trans ?_
+    (m1 ≫ m2 ≫ m3).val (m1 ≫ m2 ≫ m3).property).trans ?_
   simp
 
 /-! ### The comparison is an equivalence -/

@@ -55,9 +55,9 @@ theorem homEquiv_comp_unit_val_app_etaleChart_eq_zero_iff_of_comm
     (π : P ⟶ X) (i : Z ⟶ P) (g : U ⟶ X) (c : P' ⟶ P) (f' : P' ⟶ U) (cZ : Z' ⟶ Z) (j : Z' ⟶ P')
     (sq : IsPullback c f' π g) (comm : c ≫ π = f' ≫ g) (sqZ : IsPullback cZ j i c)
     (hg : IsEtale B S hS g.hom)
-    (hc : IsEtale B S hS c.hom) {F : Modules.{u, u} B S hS X.1 X.2}
-    {K : Modules.{u, u} B S hS P.1 P.2} (ψ : (modulePullback B S hS π).obj F ⟶ K)
-    (V : SmallEtale B S hS U.1) (x : ((modulePullback B S hS g).obj F).val.obj (op V)) :
+    (hc : IsEtale B S hS c.hom) {F : Modules.{u, u} B S hS X.obj X.property}
+    {K : Modules.{u, u} B S hS P.obj P.property} (ψ : (modulePullback B S hS π).obj F ⟶ K)
+    (V : SmallEtale B S hS U.obj) (x : ((modulePullback B S hS g).obj F).val.obj (op V)) :
     ((modulePullbackAdjunction B S hS π).homEquiv F _
         (ψ ≫ (modulePullbackAdjunction B S hS i).unit.app K)).val.app
         (op ((smallEtalePostcomp B S hS g hg).obj V))
@@ -430,7 +430,7 @@ theorem homEquiv_val_app_eq_zero_iff_yonedaSpace {T₀ : BigFppfOver B S hS}
     {Y : AlgebraicSpaces B S hS}
     (f : Y ⟶ (⟨yoneda.obj T₀, isAlgebraicSpace_yoneda B S hS T₀⟩ : AlgebraicSpaces B S hS))
     {M : Modules.{u, u} B S hS (yoneda.obj T₀) (isAlgebraicSpace_yoneda B S hS T₀)}
-    {H : Modules.{u, u} B S hS Y.1 Y.2} (v : (modulePullback B S hS f).obj M ⟶ H)
+    {H : Modules.{u, u} B S hS Y.obj Y.property} (v : (modulePullback B S hS f).obj M ⟶ H)
     (V : (SmallEtale B S hS (yoneda.obj T₀))ᵒᵖ) (x : M.val.obj V) :
     ((modulePullbackAdjunction B S hS (Y := yonedaSpace B S hS T₀) f).homEquiv M H v).val.app V
         x = 0 ↔
@@ -440,9 +440,10 @@ theorem homEquiv_val_app_eq_zero_iff_yonedaSpace {T₀ : BigFppfOver B S hS}
 /-- **Removing an inverse image and a trailing isomorphism from an adjoint.**  The adjoint of
 `f^*z ≫ w ≫ k`, with `k` invertible, kills `x` exactly when the adjoint of `w` kills `z(x)`. -/
 theorem homEquiv_map_comp_comp_val_app_eq_zero_iff {Y U : AlgebraicSpaces B S hS} (f : Y ⟶ U)
-    {N N' : Modules.{u, u} B S hS U.1 U.2} (z : N ⟶ N') {G G' : Modules.{u, u} B S hS Y.1 Y.2}
+    {N N' : Modules.{u, u} B S hS U.obj U.property} (z : N ⟶
+        N') {G G' : Modules.{u, u} B S hS Y.obj Y.property}
     (w : (modulePullback B S hS f).obj N' ⟶ G) (k : G ⟶ G') (hk : IsIso k)
-    (V : (SmallEtale B S hS U.1)ᵒᵖ) (x : N.val.obj V) :
+    (V : (SmallEtale B S hS U.obj)ᵒᵖ) (x : N.val.obj V) :
     ((modulePullbackAdjunction B S hS f).homEquiv N G'
         ((modulePullback B S hS f).map z ≫ w ≫ k)).val.app V x = 0 ↔
       ((modulePullbackAdjunction B S hS f).homEquiv N' G w).val.app V (z.val.app V x) = 0 := by
@@ -455,7 +456,7 @@ theorem homEquiv_map_comp_comp_val_app_eq_zero_iff {Y U : AlgebraicSpaces B S hS
 section Points
 
 variable {X : AlgebraicSpaces B S hS} {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : P ⟶ X.obj}
-  (d : RelativeProjPoints B S hS π) {U₀ : BigFppfOver B S hS} (u₀ : yoneda.obj U₀ ⟶ X.1)
+  (d : RelativeProjPoints B S hS π) {U₀ : BigFppfOver B S hS} (u₀ : yoneda.obj U₀ ⟶ X.obj)
   (hP : IsAlgebraicSpace B S hS P)
   (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
   (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
@@ -590,9 +591,9 @@ theorem homEquiv_comp_unit_val_app_atlasChart_eq_zero_iff (hc : IsEtale B S hS c
 
 /-- An adjoint of equal morphisms kills the same sections. -/
 theorem homEquiv_val_app_eq_zero_iff_of_eq {Y Y' : AlgebraicSpaces B S hS} (f : Y ⟶ Y')
-    {M : Modules.{u, u} B S hS Y'.1 Y'.2} {H : Modules.{u, u} B S hS Y.1 Y.2}
+    {M : Modules.{u, u} B S hS Y'.obj Y'.property} {H : Modules.{u, u} B S hS Y.obj Y.property}
     {v v' : (modulePullback B S hS f).obj M ⟶ H} (h : v = v')
-    (V : (SmallEtale B S hS Y'.1)ᵒᵖ) (x : M.val.obj V) :
+    (V : (SmallEtale B S hS Y'.obj)ᵒᵖ) (x : M.val.obj V) :
     ((modulePullbackAdjunction B S hS f).homEquiv M H v).val.app V x = 0 ↔
       ((modulePullbackAdjunction B S hS f).homEquiv M H v').val.app V x = 0 := by
   rw [h]
@@ -834,7 +835,7 @@ theorem isPullback_presentationAtlas_homMk :
       (representedSpaceMap B S hS (d.fibreHom Px.U Px.toSpace))
       (ObjectProperty.homMk π : (⟨P, hP⟩ : AlgebraicSpaces B S hS) ⟶ X)
       (pointHom Px.toSpace) :=
-  isPullback_homMk B S hS hP (isAlgebraicSpace_yoneda _ _ _ _) X.2
+  isPullback_homMk B S hS hP (isAlgebraicSpace_yoneda _ _ _ _) X.property
     (isAlgebraicSpace_yoneda _ _ _ _) (d.isPullback Px.U Px.toSpace)
 
 /-- The atlas `c : P_U ⟶ P` of the presentation of `P`, with its source spelled as the algebraic
@@ -865,41 +866,42 @@ variable {Z : AlgebraicSpaces s.site s.base s.containsBase} (i : Z ⟶ s.Proj)
 /-- The projection `Z ×_P (T ×_X P) ⟶ Z` of the chart of a closed subspace over a scheme point
 `f : T ⟶ X` of the base. -/
 def closedSubspaceChartFst (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     (⟨yoneda.obj ((closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i
-        hi).2.2.rep.pullback (s.relativeProjPoints.fibreToSpace T f)),
+        hi).property.2.rep.pullback (s.relativeProjPoints.fibreToSpace T f)),
       isAlgebraicSpace_yoneda _ _ _ _⟩ : AlgebraicSpaces s.site s.base s.containsBase) ⟶ Z := by
   haveI := mono_of_isClosedImmersion s.site s.base s.containsBase i.hom hi
   exact ObjectProperty.homMk
-    ((closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i hi).2.2.rep.fst
+    ((closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i hi).property.2.rep.fst
       (s.relativeProjPoints.fibreToSpace T f) ≫ (asIso (Subfunctor.toRange i.hom)).inv)
 
 /-- **The chart of a closed subspace over a scheme point of the base.**  For `i : Z ⟶ P` a closed
 immersion and `f : T ⟶ X`, the base change `Z ×_P (T ×_X P)` of `i` along `T ×_X P ⟶ P`, spelled
 through the representability of the range of `i`, is a fibre product of algebraic spaces. -/
 theorem isPullback_closedSubspaceChartPoint (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     IsPullback (closedSubspaceChartFst s i hi T f)
       (representedSpaceMap s.site s.base s.containsBase
-        ((closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i hi).2.2.rep.snd
+        ((closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i hi).property.2.rep.snd
           (s.relativeProjPoints.fibreToSpace T f)))
       i (ObjectProperty.homMk (s.relativeProjPoints.fibreToSpace T f) :
         (⟨yoneda.obj (s.relativeProjPoints.fibre T f), isAlgebraicSpace_yoneda _ _ _ _⟩ :
           AlgebraicSpaces s.site s.base s.containsBase) ⟶ s.Proj) := by
   have := mono_of_isClosedImmersion s.site s.base s.containsBase i.hom hi
-  have h := (closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i hi).2.2.rep.isPullback
-    (s.relativeProjPoints.fibreToSpace T f)
+  have h :=
+    (closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i hi).property.2.rep.isPullback
+      (s.relativeProjPoints.fibreToSpace T f)
   have hι : inv (Subfunctor.toRange i.hom) ≫ i.hom = (Subfunctor.range i.hom).ι := by
     rw [IsIso.inv_comp_eq, Subfunctor.toRange_ι]
   have h' := h.of_iso (Iso.refl _) (asIso (Subfunctor.toRange i.hom)).symm (Iso.refl _)
     (Iso.refl _) (fst' := _ ≫ inv (Subfunctor.toRange i.hom))
     (snd' := yoneda.map ((closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i
-      hi).2.2.rep.snd (s.relativeProjPoints.fibreToSpace T f))) (f' := i.hom)
+      hi).property.2.rep.snd (s.relativeProjPoints.fibreToSpace T f))) (f' := i.hom)
     (g' := s.relativeProjPoints.fibreToSpace T f)
     (Category.id_comp _).symm ((Category.comp_id _).trans (Category.id_comp _).symm)
     ((Category.comp_id _).trans hι.symm) ((Category.comp_id _).trans (Category.id_comp _).symm)
-  exact isPullback_homMk s.site s.base s.containsBase Z.2 (isAlgebraicSpace_yoneda _ _ _ _)
-    s.Proj.2 (isAlgebraicSpace_yoneda _ _ _ _) h'
+  exact isPullback_homMk s.site s.base s.containsBase Z.property (isAlgebraicSpace_yoneda _ _ _ _)
+    s.Proj.property (isAlgebraicSpace_yoneda _ _ _ _) h'
 
 /-- **The chart of a closed subspace over the atlas of `P`**: the case of
 `AlgebraicGeometry.Space.C1359Bridge.isPullback_closedSubspaceChartPoint` at the atlas of a
@@ -907,7 +909,7 @@ presentation. -/
 theorem isPullback_closedSubspaceChart :
     IsPullback (closedSubspaceChartFst s i hi Px.U Px.toSpace)
       (representedSpaceMap s.site s.base s.containsBase
-        ((closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i hi).2.2.rep.snd
+        ((closedSubspaceOfIsClosedImmersion s.site s.base s.containsBase i hi).property.2.rep.snd
           (s.relativeProjPoints.fibreToSpace Px.U Px.toSpace)))
       i (presentationAtlas
         (s.relativeProjPoints.spacePresentation Px s.isAlgebraicSpace_relativeProjFunctor)) :=
@@ -915,17 +917,17 @@ theorem isPullback_closedSubspaceChart :
 
 /-- The identification of the re-presented algebra, inverted on a section. -/
 theorem smallAlgebraPieceIso_inv_smallPieceEquiv (n : ℤ)
-    (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (y : (s.smallAlgebra.piece n).val.obj V) :
     (s.smallAlgebraPieceIso n).inv.val.app V
       (SheafOfModules.GradedAlgebra.smallPieceEquiv s.algebra n V y) = y := by
-  show ((s.smallAlgebraPieceIso n).hom ≫ (s.smallAlgebraPieceIso n).inv).val.app V y = y
+  change ((s.smallAlgebraPieceIso n).hom ≫ (s.smallAlgebraPieceIso n).inv).val.app V y = y
   rw [Iso.hom_inv_id]
   rfl
 
 /-- The reading of a section on a chart, unfolded. -/
 theorem etalePointReading_eq_mk {T₀ : BigFppfOver s.site s.base s.containsBase}
-    (t₀ : yoneda.obj T₀ ⟶ s.space.1)
+    (t₀ : yoneda.obj T₀ ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) t₀).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T₀).Opens)
     (a : Γ((s.relativeProjPoints.algebra T₀ t₀).piece n, W)) :

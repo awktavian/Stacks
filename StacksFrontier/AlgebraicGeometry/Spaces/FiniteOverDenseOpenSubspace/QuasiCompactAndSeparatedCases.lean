@@ -27,6 +27,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 attribute [local instance] pointTopology
 attribute [local instance] CategoryTheory.MorphismProperty.relative_isStableUnderBaseChange
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_QuasiCompactAndSeparatedCases :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_QuasiCompactAndSeparatedCases
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Small products of presheaves on the big fppf site (needed by `simp` side goals; instance
+search times out without this shortcut). -/
+local instance (priority := high) hasProducts_presheaf_QuasiCompactAndSeparatedCases :
+    HasProducts.{0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
 open FiniteOverDense
 
 private lemma exists_dense_open_subspace_containing_zero_points
@@ -50,14 +65,14 @@ private lemma exists_dense_open_subspace_containing_zero_points
   let I := {y : points B S hS Y |
     localRingDimension B S hS y = 0}
   let V₀ : I → {W : Subfunctor Y // IsOpenSubspace B S hS W} :=
-    fun y => ⟨(hnear y.1 y.2).choose, (hnear y.1 y.2).choose_spec.1⟩
+    fun y => ⟨(hnear y.val y.property).choose, (hnear y.val y.property).choose_spec.1⟩
   let O : TopologicalSpace.Opens (points B S hS Y) :=
     ⨆ y : I, e (V₀ y)
   let Vdata := e.symm O
-  let V : Subfunctor Y := Vdata.1
-  have hV : IsOpenSubspace B S hS V := Vdata.2
+  let V : Subfunctor Y := Vdata.val
+  have hV : IsOpenSubspace B S hS V := Vdata.property
   have hEv : e Vdata = O := by
-    show e (e.symm O) = O
+    change e (e.symm O) = O
     exact e.apply_symm_apply O
   have hImage : Set.range (pointsMap B S hS V.toFunctor V.ι) =
       (O : Set (points B S hS Y)) := by
@@ -70,7 +85,7 @@ private lemma exists_dense_open_subspace_containing_zero_points
     intro y hy
     let i : I := ⟨y, hy⟩
     have hyi : y ∈ (e (V₀ i) : Set (points B S hS Y)) := by
-      show y ∈ (e (V₀ i)).1
+      change y ∈ (e (V₀ i)).carrier
       rw [openSubspacesOrderIso_apply
         B S hS Y hY (V₀ i)]
       exact (hnear y hy).choose_spec.2
@@ -132,7 +147,7 @@ private theorem openSubspace_eq_top_of_closed_range_points
   let topData : {W : Subfunctor F // IsOpenSubspace B S hS W} :=
     ⟨⊤, top_isOpenSubspace B S hS hF⟩
   have htoprange : Set.range
-      (pointsMap B S hS topData.1.toFunctor topData.1.ι) = Set.univ := by
+      (pointsMap B S hS topData.val.toFunctor topData.val.ι) = Set.univ := by
     apply Set.eq_univ_of_forall
     intro x
     let eTop := topSubfunctorIso' (X := F)
@@ -143,7 +158,7 @@ private theorem openSubspace_eq_top_of_closed_range_points
     simpa [topData, eTop, topSubfunctorIso'] using hcomp.symm
   have htop : e Udata = e topData := by
     ext x
-    show x ∈ (e Udata).1 ↔ x ∈ (e topData).1
+    change x ∈ (e Udata).carrier ↔ x ∈ (e topData).carrier
     rw [openSubspacesOrderIso_apply
       B S hS F hF Udata,
       openSubspacesOrderIso_apply
@@ -491,19 +506,19 @@ private theorem exists_affine_open_neighborhood_of_representable
   obtain ⟨A, hA, hzA, _⟩ := exists_isAffineOpen_mem_and_subset
     (X := Q.obj T) (U := ⊤) (x := z) trivial
   have hAcontains : B.Contains A.toScheme :=
-    (Scheme.size_coe_opens_le (Q.obj T) A).trans_lt T.left.2
+    (Scheme.size_coe_opens_le (Q.obj T) A).trans_lt T.left.property
   let kScheme : B.inclusion.obj (B.obj hAcontains) ⟶ B.inclusion.obj T.left := A.ι
   let k₀ : B.obj hAcontains ⟶ T.left := B.inclusion.preimage kScheme
   let U : BigFppfOver B S hS := Over.mk (k₀ ≫ T.hom)
   let k : U ⟶ T := Over.homMk k₀ (by simp [U])
   have hk : Q.map k = A.ι := by
-    show B.inclusion.map (B.inclusion.preimage kScheme) = kScheme
+    change B.inclusion.map (B.inclusion.preimage kScheme) = kScheme
     exact B.inclusion.map_preimage kScheme
   have hmap : Set.range (Q.map m).base ⊆ Set.range A.ι.base := by
     rintro _ ⟨t, rfl⟩
     have heq : t = IsLocalRing.closedPoint p.carrier := by
       let : Subsingleton (Q.obj (p.siteObject B S hS (yoneda.obj T))) := by
-        show Subsingleton (PrimeSpectrum p.carrier)
+        change Subsingleton (PrimeSpectrum p.carrier)
         infer_instance
       exact Subsingleton.elim _ _
     subst t
@@ -517,15 +532,15 @@ private theorem exists_affine_open_neighborhood_of_representable
   let l : p.siteObject B S hS (yoneda.obj T) ⟶ U :=
     Over.homMk (B.inclusion.preimage lScheme) (by
       apply B.inclusion.map_injective
-      show B.inclusion.map (B.inclusion.preimage lScheme ≫ (k₀ ≫ T.hom)) = _
+      change B.inclusion.map (B.inclusion.preimage lScheme ≫ (k₀ ≫ T.hom)) = _
       simp only [Functor.map_comp, Functor.map_preimage, k₀]
-      show l₀ ≫ A.ι ≫ B.inclusion.map T.hom = _
+      change l₀ ≫ A.ι ≫ B.inclusion.map T.hom = _
       rw [← Category.assoc, hl₀]
       exact congrArg B.inclusion.map m.w)
   have hl : l ≫ k = m := by
     apply Q.map_injective
     rw [Functor.map_comp, hk]
-    show B.inclusion.map (B.inclusion.preimage lScheme) ≫ A.ι = Q.map m
+    change B.inclusion.map (B.inclusion.preimage lScheme) ≫ A.ι = Q.map m
     rw [Functor.map_preimage, hl₀]
   let q : FieldValuedPoint B S hS (yoneda.obj U) :=
     { carrier := p.carrier
@@ -534,10 +549,10 @@ private theorem exists_affine_open_neighborhood_of_representable
       value := l }
   have hq : pointsMap B S hS (yoneda.obj U) (yoneda.map k)
       (q.class B S hS (yoneda.obj U)) = p.class B S hS (yoneda.obj T) := by
-    show Quot.mk _ (FieldValuedPoint.map B S hS (yoneda.obj U)
+    change Quot.mk _ (FieldValuedPoint.map B S hS (yoneda.obj U)
       (yoneda.map k) q) = Quot.mk _ p
     congr 1
-    show ({
+    change ({
       carrier := p.carrier
       contained := p.contained
       toBase := p.toBase
@@ -547,18 +562,18 @@ private theorem exists_affine_open_neighborhood_of_representable
   · let P := MorphismProperty.inverseImage
       (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u}) Q
     have hkopen : P k := by
-      show AlgebraicGeometry.IsOpenImmersion (Q.map k)
+      change AlgebraicGeometry.IsOpenImmersion (Q.map k)
       rw [hk]
       infer_instance
     let : ObjectProperty.IsClosedUnderIsomorphisms
         (AlgebraicGeometry.schemeSizeBelow B.cutoff) := ⟨by
       intro X Y e h
-      show Y.size < B.cutoff
+      change Y.size < B.cutoff
       rwa [← Scheme.size_congr e]⟩
     let : ObjectProperty.IsClosedUnderLimitsOfShape
         (AlgebraicGeometry.schemeSizeBelow B.cutoff) WalkingCospan := .mk' (by
       rintro _ ⟨G, hG⟩
-      show (limit G).size < B.cutoff
+      change (limit G).size < B.cutoff
       rw [Scheme.size_congr (HasLimit.isoOfNatIso (diagramIsoCospan G))]
       exact Scheme.size_pullback_lt _ _ (hG .left) (hG .right))
     let : HasPullbacks B.Schemes := hasLimitsOfShape_of_closedUnderLimits
@@ -658,8 +673,7 @@ theorem zeroPoint_mem_dense_open
   let := pointTopology B S hS Y
   let := t0Space_points_of_isDecentSpace B S hS hY hYdecent
   let : QuasiSober (points B S hS Y) :=
-    (stacksSober_iff_t0_and_quasiSober.mp
-      (stacksSober_points_of_isDecentSpace B S hS hY hYdecent)).2
+    quasiSober_points_of_isDecentSpace B S hS hY hYdecent
   apply genericPoint_mem_dense_open_of_finite
     (genericPoints_finite_of_zero_finite B S hS hY hYdecent hYzero) hV.2
   · rw [← openSubspacesOrderIso_apply B S hS Y hY ⟨V, hV.1⟩]
@@ -711,13 +725,13 @@ private theorem exists_finite_open_neighborhood_of_separated
       (localRingDimension_zero_map_of_openSubspace B S hS hW.1 hY W.ι hW.2 v hv)).preimage
         (pointsMap_injective_of_mono B S hS p).injOn).subset
     intro x hx
-    show pointsMap B S hS X f (pointsMap B S hS P p x) = _
+    change pointsMap B S hS X f (pointsMap B S hS P p x) = _
     calc
       pointsMap B S hS X f (pointsMap B S hS P p x) =
           pointsMap B S hS P (p ≫ f) x :=
         (congrFun (pointsMap_comp B S hS _ p f) x).symm
       _ = pointsMap B S hS W.toFunctor W.ι v := by
-        show pointsMap B S hS P (pullback.fst f W.ι ≫ f) x = _
+        change pointsMap B S hS P (pullback.fst f W.ι ≫ f) x = _
         rw [pullback.condition, pointsMap_comp, Function.comp_apply, hx]
   obtain ⟨V, hV, hdense, hfin⟩ :=
     exists_dense_open_isFinite_of_separated_quasiSeparated_target

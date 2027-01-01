@@ -99,18 +99,18 @@ theorem exists_localRingDimension_eq_zero_of_isFlat_of_isSurjective
   let η : genericPoints (T.obj U) :=
     genericPoints.ofComponent
       ⟨irreducibleComponent u, irreducibleComponent_mem_irreducibleComponents u⟩
-  have hη : η.1 ⤳ u :=
+  have hη : η.val ⤳ u :=
     (genericPoints.isGenericPoint_ofComponent _).specializes mem_irreducibleComponent
-  have hspec : T.map h η.1 ⤳ pointsToScheme B S hS V v := hu ▸ hη.map (T.map h).continuous
-  have heq : T.map h η.1 = pointsToScheme B S hS V v := by
-    have hrev : closure ({T.map h η.1} : Set (T.obj V)) ⊆ closure {pointsToScheme B S hS V v} :=
+  have hspec : T.map h η.val ⤳ pointsToScheme B S hS V v := hu ▸ hη.map (T.map h).continuous
+  have heq : T.map h η.val = pointsToScheme B S hS V v := by
+    have hrev : closure ({T.map h η.val} : Set (T.obj V)) ⊆ closure {pointsToScheme B S hS V v} :=
       hvgen.2 isIrreducible_singleton.closure hspec.closure_subset
     exact (hspec.antisymm (specializes_iff_closure_subset.mpr hrev)).eq
-  obtain ⟨u', hu'⟩ := surjective_pointsToScheme B S hS U η.1
+  obtain ⟨u', hu'⟩ := surjective_pointsToScheme B S hS U η.val
   refine ⟨pointsMap B S hS _ a u', ?_, ?_⟩
   · exact (localRingDimension_eq_zero_iff_exists_etale_genericPoint B S hS hX _).mpr
-      ⟨U, a, η.1, (isEtale_iff_presheaf_of_yoneda B S hS a).mpr haE,
-        hu' ▸ chartPoint_pointsToScheme B S hS U a u', η.2⟩
+      ⟨U, a, η.val, (isEtale_iff_presheaf_of_yoneda B S hS a).mpr haE,
+        hu' ▸ chartPoint_pointsToScheme B S hS U a u', η.property⟩
   · have hv' : pointsMap B S hS _ (yoneda.map h) u' = v := by
       refine injective_pointsToScheme B S hS V ?_
       rw [pointsToScheme_pointsMap_yoneda, hu', heq]

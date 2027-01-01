@@ -97,7 +97,7 @@ theorem exists_rationallyEquivalentToZero_comap_principalDivisor (C : ChowSituat
     ∃ β : CycleGroup C ((V.comap f).subschemeι ≫ sX') (k + (r : ℤ)),
       IsRationallyEquivalentToZero C ((V.comap f).subschemeι ≫ sX') (k + (r : ℤ)) β ∧
         ∀ x' : X', (properPushforward C ((V.comap f).subschemeι ≫ sX') sX'
-              (V.comap f).subschemeι rfl (k + (r : ℤ)) β).1 x' =
+              (V.comap f).subschemeι rfl (k + (r : ℤ)) β).val x' =
             principalDivisorPushforward C sX V hV g (f.base x') *
               flatPullbackWeight C sX' f (k + (r : ℤ)) x' := by
   let _ := hV
@@ -105,12 +105,12 @@ theorem exists_rationallyEquivalentToZero_comap_principalDivisor (C : ChowSituat
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ sX)
   let _ := locallyOfFiniteType_comapRestrict V f
   let _ := flat_comapRestrict V f
-  have hune : (rationalFunctionsEquivFunctionField V.subscheme).1
+  have hune : (rationalFunctionsEquivFunctionField V.subscheme).val
       (g : rationalFunctions V.subscheme) ≠ 0 := fun h ↦
-    g.ne_zero ((rationalFunctionsEquivFunctionField V.subscheme).1.injective
+    g.ne_zero ((rationalFunctionsEquivFunctionField V.subscheme).val.injective
       (h.trans (map_zero _).symm))
   -- `div(g)` read as a `k`-cycle on `W`, rather than as a `((k + 1) - 1)`-cycle.
-  have hmem : principalCycle V.subscheme ((rationalFunctionsEquivFunctionField V.subscheme).1
+  have hmem : principalCycle V.subscheme ((rationalFunctionsEquivFunctionField V.subscheme).val
       (g : rationalFunctions V.subscheme)) ∈ cyclesOfDimension C (V.subschemeι ≫ sX) k := by
     rw [show k = k + 1 - 1 from by ring]
     exact principalCycle_mem_cyclesOfDimension C (V.subschemeι ≫ sX) hdim _
@@ -129,7 +129,7 @@ theorem exists_rationallyEquivalentToZero_comap_principalDivisor (C : ChowSituat
     -- The term of the presentation, read as a pushforward of a cycle on `W`.
     have hbridge : principalDivisorPushforward C sX V hV g (f.base x') =
         (properPushforward C (V.subschemeι ≫ sX) sX V.subschemeι rfl k
-          (⟨_, hmem⟩ : CycleGroup C (V.subschemeι ≫ sX) k)).1 (f.base x') := by
+          (⟨_, hmem⟩ : CycleGroup C (V.subschemeι ≫ sX) k)).val (f.base x') := by
       by_cases hy : f.base x' ∈ Set.range V.subschemeι.base
       · obtain ⟨z, hz⟩ := hy
         rw [← hz, properPushforward_apply_image_of_isClosedImmersion,

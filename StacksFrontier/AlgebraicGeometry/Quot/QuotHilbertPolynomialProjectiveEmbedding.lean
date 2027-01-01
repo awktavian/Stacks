@@ -36,8 +36,6 @@ pullback of `𝒪(1)`), so is `Quot^{P, L}_{F/X/B}`.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation
@@ -62,22 +60,22 @@ a numerical polynomial `P`: if `Quot^{P(d·), M}_{π_*F/(B × ℙⁿ)/B}` is rep
 proper over `B`, so is `Quot^{P, L}_{F/X/B}`. -/
 theorem isRepresentedProper_hilbertPolynomialQuot_of_closedImmersion
     (D : QuotSituation B integerBase ℤS) (hsep : IsSeparated B integerBase ℤS D.f.hom)
-    (L : Modules.{u, u} B integerBase ℤS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B integerBase ℤS D.X.1)
+    (L : Modules.{u, u} B integerBase ℤS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B integerBase ℤS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B integerBase ℤS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B integerBase ℤS D.X.obj D.X.property).O)).property L]
     {P : ℤ → ℤ} {p : Polynomial ℚ} (hP : ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ))
     (n : ℕ) (π : D.X ⟶ productSpace n D.Y) (hπ : IsClosedImmersion B integerBase ℤS π.hom)
     (hcomp : π ≫ productSnd n D.Y = D.f)
-    (M : Modules.{u, u} B integerBase ℤS (productSpace n D.Y).1 (productSpace n D.Y).2)
+    (M : Modules.{u, u} B integerBase ℤS (productSpace n D.Y).obj (productSpace n D.Y).property)
     [hM : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B integerBase ℤS (productSpace n D.Y).1)
+      (structurePresheaf B integerBase ℤS (productSpace n D.Y).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B integerBase ℤS (productSpace n D.Y).1
-          (productSpace n D.Y).2).O)).property M]
+        (smallEtaleRingedSite B integerBase ℤS (productSpace n D.Y).obj
+          (productSpace n D.Y).property).O)).property M]
     {d : ℤ} (hd : d ≠ 0)
     (eL : (modulePullback B integerBase ℤS π).obj M ≅
-      invertibleTensorPower B integerBase ℤS D.X.1 D.X.2 L d)
+      invertibleTensorPower B integerBase ℤS D.X.obj D.X.property L d)
     (hG : ((modulePushforward B integerBase ℤS π).obj D.F).IsQuasicoherentOnSite)
     (h : (situation n D.Y ((modulePushforward B integerBase ℤS π).obj D.F) hG).IsRepresentedProper
       ((situation n D.Y ((modulePushforward B integerBase ℤS π).obj D.F) hG).hilbertPolynomialQuot M
@@ -94,7 +92,8 @@ theorem isRepresentedProper_hilbertPolynomialQuot_of_closedImmersion
       F := D.F
       quasicoherent := D.quasicoherent
       affine := isAffineHom_of_isClosedImmersion B integerBase ℤS π.hom hπ
-      quasiFinite := isQuasiFinite_of_isFinite B integerBase ℤS π.hom D.X.2 (productSpace n D.Y).2
+      quasiFinite := isQuasiFinite_of_isFinite B integerBase ℤS π.hom D.X.property (productSpace n
+          D.Y).property
         (isFinite_of_isClosedImmersion B integerBase ℤS π.hom hπ)
       separatedX := hsep
       separatedY := (isProper_productSnd n D.Y).isSeparated
@@ -107,7 +106,7 @@ theorem isRepresentedProper_hilbertPolynomialQuot_of_closedImmersion
         (hL := isInvertible_modulePullback B integerBase ℤS π M) (fun m => P (d * m)) :=
     (D.hilbertPolynomialQuot_invertibleTensorPower L hP hd).symm.trans
       (@hilbertPolynomialQuot_congr B integerBase ℤS D _
-        (isInvertible_invertibleTensorPower B integerBase ℤS D.X.1 D.X.2 L d) _
+        (isInvertible_invertibleTensorPower B integerBase ℤS D.X.obj D.X.property L d) _
         (isInvertible_modulePullback B integerBase ℤS π M) eL.symm _)
   exact IsRepresentedProper.of_eq e1.symm h1
 

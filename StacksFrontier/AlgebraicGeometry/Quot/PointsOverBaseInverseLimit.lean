@@ -109,16 +109,16 @@ variable {H H' H'' : AlgebraicSpaces B S hS} {p : H ⟶ Y} {p' : H' ⟶ Y} {p'' 
 /-- Two sections of `H` lying over the section of `Y` that a test scheme is are equal as soon
 as the underlying sections are. -/
 theorem spacePointsOverObj_ext {T : SchemesOver Y} {x y : spacePointsOverObj p T}
-    (h : x.1 = y.1) : x = y :=
+    (h : x.val = y.val) : x = y :=
   Subtype.ext h
 
 /-- A morphism of algebraic spaces over `Y` carries a section of `H` lying over the section of
 `Y` that a test scheme is to a section of `H'` lying over the same section. -/
 theorem spacePointsOver_map_mem (k : H ⟶ H') (hk : k ≫ p' = p) (T : SchemesOver Y)
     (x : spacePointsOverObj p T) :
-    p'.hom.app (Opposite.op T.left) (k.hom.app (Opposite.op T.left) x.1) = testPoint T := by
-  have h : (k ≫ p').hom.app (Opposite.op T.left) x.1 = testPoint T := by
-    rw [hk]; exact x.2
+    p'.hom.app (Opposite.op T.left) (k.hom.app (Opposite.op T.left) x.val) = testPoint T := by
+  have h : (k ≫ p').hom.app (Opposite.op T.left) x.val = testPoint T := by
+    rw [hk]; exact x.property
   simpa using h
 
 /-- **The map on points over `Y` induced by a morphism of algebraic spaces over `Y`.**  A
@@ -127,11 +127,11 @@ that a test scheme is to sections of `H'` lying over the same section, naturally
 scheme. -/
 def spacePointsOverMap (k : H ⟶ H') (hk : k ≫ p' = p) :
     spacePointsOver p ⟶ spacePointsOver p' where
-  app T := ↾fun x ↦ ⟨k.hom.app (Opposite.op T.unop.left) x.1,
+  app T := ↾fun x ↦ ⟨k.hom.app (Opposite.op T.unop.left) x.val,
     spacePointsOver_map_mem k hk T.unop x⟩
   naturality T T' g := by
     refine ConcreteCategory.hom_ext _ _ fun x ↦ Subtype.ext ?_
-    exact NatTrans.naturality_apply k.hom g.unop.left.op x.1
+    exact NatTrans.naturality_apply k.hom g.unop.left.op x.val
 
 /-- The map on points over `Y` induced by a morphism over `Y` depends only on the
 morphism. -/
@@ -162,7 +162,7 @@ section System
 variable (B S hS)
 variable {I : Type u} [Category.{u} I]
 variable (D : I ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-variable (τ : D ⟶ (Functor.const I).obj Y.1) (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
+variable (τ : D ⟶ (Functor.const I).obj Y.obj) (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
 
 /-- The structure morphism of a member of the system, read as a morphism of algebraic
 spaces.  A member itself is written out as the object `⟨D.obj i, hD i⟩` of
@@ -232,7 +232,7 @@ section Limit
 variable (B S hS)
 variable {I : Type u} [Category.{u} I] [IsPreconnected I]
 variable (D : I ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-variable (τ : D ⟶ (Functor.const I).obj Y.1) (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
+variable (τ : D ⟶ (Functor.const I).obj Y.obj) (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
 
 /-- **The structure morphism of the limit does not depend on the stage at which it is read
 off**, for any two stages of a connected system: the composite `lim D ⟶ D i ⟶ Y` is unchanged
@@ -310,18 +310,18 @@ def isLimit_spacePointsLimitCone (i₀ : I) :
   have tW : IsLimit ((((evaluation ((BigFppfOver B S hS)ᵒᵖ) (Type u)).obj
       (Opposite.op T.unop.left))).mapCone (limit.cone D)) :=
     isLimitOfPreserves _ (limit.isLimit D)
-  obtain ⟨x₀, hx₀, hx₀uniq⟩ := (Types.isLimit_iff _).mp ⟨tW⟩ (fun i ↦ (s i).1)
+  obtain ⟨x₀, hx₀, hx₀uniq⟩ := (Types.isLimit_iff _).mp ⟨tW⟩ (fun i ↦ (s i).val)
     fun φ ↦ congrArg Subtype.val (hs φ)
-  have hx₀' : ∀ i, (limit.π D i).app (Opposite.op T.unop.left) x₀ = (s i).1 := fun i ↦ hx₀ i
+  have hx₀' : ∀ i, (limit.π D i).app (Opposite.op T.unop.left) x₀ = (s i).val := fun i ↦ hx₀ i
   have hmem : (limitStructureMorphism B S hS D τ hlim i₀).hom.app
       (Opposite.op T.unop.left) x₀ = testPoint T.unop := by
-    have h2 := (s i₀).2
+    have h2 := (s i₀).property
     change (τ.app i₀).app (Opposite.op T.unop.left)
       ((limit.π D i₀).app (Opposite.op T.unop.left) x₀) = testPoint T.unop
     rw [hx₀' i₀]
     exact h2
   refine ⟨⟨x₀, hmem⟩, fun i ↦ spacePointsOverObj_ext (hx₀ i), fun x hx ↦ ?_⟩
-  exact spacePointsOverObj_ext (hx₀uniq x.1 fun i ↦ congrArg Subtype.val (hx i))
+  exact spacePointsOverObj_ext (hx₀uniq x.val fun i ↦ congrArg Subtype.val (hx i))
 
 end Limit
 
@@ -332,7 +332,7 @@ section Predicate
 variable (B S hS)
 variable {I : Type u} [Category.{u} I] [IsPreconnected I]
 variable (D : I ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-variable (τ : D ⟶ (Functor.const I).obj Y.1) (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
+variable (τ : D ⟶ (Functor.const I).obj Y.obj) (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
 
 /-- **Being an algebraic space affine over `Y` is stable under connected limits of functors on
 the test schemes over `Y`, whenever the limit of the representing spaces is an algebraic space

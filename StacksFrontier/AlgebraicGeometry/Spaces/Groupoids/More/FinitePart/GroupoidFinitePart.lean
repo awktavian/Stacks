@@ -99,6 +99,21 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance (priority := high) AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidFinitePart
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
+    (hS : B.Contains S) :
+    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) AlgebraicGeometry.Space.hasPullback_presheaf_groupoidFinitePart
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
+    (hS : B.Contains S)
+    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidFinitePart B S hS).has_limit _
+
 namespace AlgebraicGeometry.Space
 
 /-- The pair of Stacks 04PC named by a morphism from an algebraic space `T` into the finite part
@@ -108,14 +123,14 @@ theorem toBase_finiteOpenSubspaceEquiv (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (T : AlgebraicSpaces B S hS)
     (v : T.obj ⟶ (finiteOpenSubspacePresheaf B S hS f).toFunctor) :
-    ((finiteOpenSubspaceEquiv B S hS f T).1 v).toBase.hom =
+    ((finiteOpenSubspaceEquiv B S hS f T).val v).toBase.hom =
       v ≫ (finiteOpenSubspacePresheaf B S hS f).baseMap := by
   let P := finiteOpenSubspacePresheaf B S hS f
-  let p := (finiteOpenSubspaceEquiv B S hS f T).1 v
+  let p := (finiteOpenSubspaceEquiv B S hS f T).val v
   ext U x
   let g : yoneda.obj U.unop ⟶ T.obj := yonedaEquiv.symm x
   have hx : yonedaEquiv g = x := Equiv.apply_symm_apply _ _
-  have hspec := ((finiteOpenSubspaceEquiv B S hS f T).2 v U.unop g).1
+  have hspec := ((finiteOpenSubspaceEquiv B S hS f T).property v U.unop g).1
   rw [hx] at hspec
   calc
     _ = p.toBase.hom.app U (yonedaEquiv g) := congrArg _ hx.symm
@@ -177,11 +192,11 @@ theorem containsSection_of_pointwise (B : BigFppfSite.{u}) (S : Scheme.{u})
       rw [Category.assoc, hjsnd, hlsnd, hbase V.unop g, Category.assoc]
     have hm : (l ≫ j) ≫ p.subspace.ι = g ≫ s := by
       apply pullback.hom_ext
-      · simpa [hsfst] using hfst
-      · simpa [hssnd] using hsnd
+      · rw [Category.assoc, hfst, Category.assoc, hsfst, Category.comp_id]
+      · rw [Category.assoc, hsnd, Category.assoc, hssnd]
     have hgoal : s.app V z = yonedaEquiv (g ≫ s) := by rw [yonedaEquiv_comp, hz]
     rw [hgoal.trans (congrArg yonedaEquiv hm).symm]
-    exact (yonedaEquiv (l ≫ j)).2
+    exact (yonedaEquiv (l ≫ j)).property
   exact ⟨Subfunctor.lift s hle, Subfunctor.lift_ι s hle⟩
 
 end AlgebraicGeometry.Space
@@ -220,7 +235,7 @@ theorem identityHom_comp_source (G : GroupoidInAlgebraicSpaces C S hS B) :
     (identityHom G).hom ≫ G.source.hom = 𝟙 G.objects.obj := by
   ext T x
   let : Groupoid (G.objects.obj.obj T) := G.toGroupoidInFunctors.evaluationGroupoid T
-  exact (G.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).2.1
+  exact (G.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).property.1
 
 /-- The unit is a section of the target morphism of the groupoid: the identity arrow at a point
 has that point as its target. -/
@@ -228,7 +243,7 @@ theorem identityHom_comp_target (G : GroupoidInAlgebraicSpaces C S hS B) :
     (identityHom G).hom ≫ G.target.hom = 𝟙 G.objects.obj := by
   ext T x
   let : Groupoid (G.objects.obj.obj T) := G.toGroupoidInFunctors.evaluationGroupoid T
-  exact (G.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).2.2
+  exact (G.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).property.2
 
 /-- The data produced by the construction of **Stacks 04RT**: the object space `U'` of the finite
 part of a groupoid in algebraic spaces, its étale morphism `g` to the object space of the
@@ -257,7 +272,7 @@ structure FinitePart (G : GroupoidInAlgebraicSpaces C S hS B) where
   /-- The pair is the one the inclusion names under Stacks 04PE, part (2); this is what makes
   `Z_univ` universal. -/
   pair_eq : pair =
-    (Space.finiteOpenSubspaceEquiv C S hS G.source objects).1 inclusion
+    (Space.finiteOpenSubspaceEquiv C S hS G.source objects).val inclusion
   /-- `g` is the projection of `(R_s/U)_fin` to `U` restricted to `U'`. -/
   toBase_pair : pair.toBase.hom =
     inclusion ≫ (Space.finiteOpenSubspacePresheaf C S hS G.source).baseMap
@@ -279,8 +294,13 @@ and is étale because that projection is étale by Stacks 04QH and the inclusion
 subspace is étale. Its arrow space is the open subspace `Z_univ` of `U' ×_{g, U, s} R` belonging
 to the pair which the inclusion names under Stacks 04PE, part (2); it is finite over `U'` by
 construction, closed by Stacks 04PH, and contains the base change of the unit because every
-pair named by a section of `U'` does. -/
-@[stacks 04RT "the object space and the arrow space of the finite part"]
+pair named by a section of `U'` does.
+
+The structure morphisms `t', e', i', c'`, the groupoid they form and its canonical morphism to the
+given groupoid are built from this in
+`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidStructure.lean`;
+`AlgebraicGeometry.GroupoidInAlgebraicSpaces.finitePartGroupoid_spec` records the whole of Stacks
+04RT. -/
 noncomputable def finitePart (G : GroupoidInAlgebraicSpaces C S hS B)
     (hsep : Space.IsSeparated C S hS G.source.hom)
     (hft : Space.IsLocallyOfFiniteType C S hS G.source.hom) :
@@ -295,16 +315,16 @@ noncomputable def finitePart (G : GroupoidInAlgebraicSpaces C S hS B)
     Space.isOpenSubspace_finitePartWithSection C S hS G.source (identityHom G) hu hP
   let U' : AlgebraicSpaces C S hS := ⟨W.toSubfunctor.toFunctor, hW.1⟩
   let incl : U'.obj ⟶ P.toFunctor := W.toSubfunctor.ι
-  let p := (Space.finiteOpenSubspaceEquiv C S hS G.source U').1 incl
+  let p := (Space.finiteOpenSubspaceEquiv C S hS G.source U').val incl
   have htoBase : p.toBase.hom = incl ≫ P.baseMap :=
     Space.toBase_finiteOpenSubspaceEquiv C S hS G.source U' incl
   -- The base change of the unit factors through the universal open subspace.
   have hcontains : Space.ContainsSection C S hS G.source (identityHom G) hu p :=
     Space.containsSection_of_pointwise C S hS G.source (identityHom G) hu U' p
       (fun V g => P.sections V (incl.app (op V) (yonedaEquiv g)))
-      (fun V g => ((Space.finiteOpenSubspaceEquiv C S hS G.source U').2 incl V g).1)
-      (fun V g => ((Space.finiteOpenSubspaceEquiv C S hS G.source U').2 incl V g).2)
-      (fun V g => (W.mem_iff V (incl.app (op V) (yonedaEquiv g))).1 (yonedaEquiv g).2)
+      (fun V g => ((Space.finiteOpenSubspaceEquiv C S hS G.source U').property incl V g).1)
+      (fun V g => ((Space.finiteOpenSubspaceEquiv C S hS G.source U').property incl V g).2)
+      (fun V g => (W.mem_iff V (incl.app (op V) (yonedaEquiv g))).1 (yonedaEquiv g).property)
   exact
     { objects := U'
       inclusion := incl
@@ -343,7 +363,7 @@ object `(u, Z)` of `U'` which `(u, Z, z)` is sent to has `u` as its morphism to 
 the source of `z`. -/
 theorem sourceHom_comp_toBase (fp : FinitePart G) :
     fp.sourceHom ≫ fp.pair.toBase.hom = fp.arrowHom ≫ G.source.hom := by
-  show (fp.pair.subspace.ι ≫ pullback.fst fp.pair.toBase.hom G.source.hom) ≫
+  change (fp.pair.subspace.ι ≫ pullback.fst fp.pair.toBase.hom G.source.hom) ≫
       fp.pair.toBase.hom =
     (fp.pair.subspace.ι ≫ pullback.snd fp.pair.toBase.hom G.source.hom) ≫ G.source.hom
   rw [Category.assoc, Category.assoc, pullback.condition]

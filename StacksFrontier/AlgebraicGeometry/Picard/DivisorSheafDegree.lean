@@ -192,12 +192,12 @@ def picardDegreeTranslate (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spe
     [IsProper f] [IsCurve k f] (hdim : topologicalKrullDim X ≤ 1) (M : schemePicard X) :
     {x : schemePicard X // picardDegree k f hdim x = picardDegree k f hdim M} ≃
       picardDegreeZero k f hdim where
-  toFun x := ⟨x.1 - M, by
-    rw [mem_picardDegreeZero_iff, map_sub, x.2, sub_self]⟩
-  invFun z := ⟨z.1 + M, by
-    rw [map_add, (mem_picardDegreeZero_iff k f hdim _).1 z.2, zero_add]⟩
-  left_inv x := Subtype.ext (sub_add_cancel x.1 M)
-  right_inv z := Subtype.ext (add_sub_cancel_right z.1 M)
+  toFun x := ⟨x.val - M, by
+    rw [mem_picardDegreeZero_iff, map_sub, x.property, sub_self]⟩
+  invFun z := ⟨z.val + M, by
+    rw [map_add, (mem_picardDegreeZero_iff k f hdim _).1 z.property, zero_add]⟩
+  left_inv x := Subtype.ext (sub_add_cancel x.val M)
+  right_inv z := Subtype.ext (add_sub_cancel_right z.val M)
 
 /-- **The degree-`d` to degree-`0` translation, in the shape a surjectivity hypothesis consumes.**
 If a family `abel` of Picard classes hits every class of the same degree as one of its own
@@ -209,7 +209,7 @@ theorem exists_sub_eq_of_forall_exists_eq_of_picardDegree_eq (k : Type u) [Field
       picardDegree k f hdim x = picardDegree k f hdim (abel a₀) → ∃ a, abel a = x)
     (z : schemePicard X) (hz : z ∈ picardDegreeZero k f hdim) :
     ∃ a, abel a - abel a₀ = z := by
-  obtain ⟨a, ha⟩ := hsurj _ ((picardDegreeTranslate k f hdim (abel a₀)).symm ⟨z, hz⟩).2
+  obtain ⟨a, ha⟩ := hsurj _ ((picardDegreeTranslate k f hdim (abel a₀)).symm ⟨z, hz⟩).property
   exact ⟨a, by rw [ha]; exact add_sub_cancel_right z _⟩
 
 end AlgebraicGeometry

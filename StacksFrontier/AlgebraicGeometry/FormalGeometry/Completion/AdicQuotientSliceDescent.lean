@@ -126,6 +126,11 @@ scheme.
 * [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.isRightAdjoint_ι_isDerivedComplete_overIdeal
+attribute [local instance] Stacks.Algebraization.isFiniteType_idealSheafSiteSubmodule
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -597,7 +602,7 @@ theorem isIso_comparison_of_isIso_map_affineOpens
     (h : ∀ U : X.affineOpens,
       IsIso ((SheafOfModules.overFunctor.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
         (opensRingedSite X.sheaf).O))
-        U.1).mapDerivedCategory.map
+        U.val).mapDerivedCategory.map
         (comparisonDerivedCompletionLimitAdicQuotient I ℱ))) :
     IsIso (comparisonDerivedCompletionLimitAdicQuotient I ℱ) :=
   Stacks.SheafOfModules.isIso_of_coversTop_mapDerivedCategory
@@ -624,28 +629,28 @@ theorem isIso_comparison_of_affineOpens
               (opensRingedSite X.sheaf).O))) 0) ⋙
           (SheafOfModules.overFunctor.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
             (opensRingedSite X.sheaf).O))
-            U.1).mapDerivedCategory).obj ⟨n⟩),
+            U.val).mapDerivedCategory).obj ⟨n⟩),
       @NoetherianAdicCompletion.IsDerivedLimitWithProjections _ _ _ _ _ _ _
         ((adicQuotientSystem I ℱ ⋙ DerivedCategory.singleFunctor
             (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
               (opensRingedSite X.sheaf).O))) 0) ⋙
           (SheafOfModules.overFunctor.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
             (opensRingedSite X.sheaf).O))
-            U.1).mapDerivedCategory) h
-        ((derivedCompletion ((opensRingedSite X.sheaf).over U.1)
-          (overIdeal (idealSheafSiteSubmodule I) U.1)).obj
+            U.val).mapDerivedCategory) h
+        ((derivedCompletion ((opensRingedSite X.sheaf).over U.val)
+          (overIdeal (idealSheafSiteSubmodule I) U.val)).obj
           ((SheafOfModules.overFunctor.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
             (opensRingedSite X.sheaf).O))
-            U.1).mapDerivedCategory.obj
+            U.val).mapDerivedCategory.obj
             ((DerivedCategory.singleFunctor (SheafOfModules.{u}
               ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))) 0).obj
               (ℱ : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
                 (opensRingedSite X.sheaf).O))))))
-        (restrictCompletionToAdicQuotient I ℱ U.1)) :
+        (restrictCompletionToAdicQuotient I ℱ U.val)) :
     IsIso (comparisonDerivedCompletionLimitAdicQuotient I ℱ) :=
   isIso_comparison_of_isIso_map_affineOpens I ℱ
-    fun U => isIso_map_comparison_of_isIso_restrictComparisonLimitAdicQuotient I ℱ U.1
-      (isIso_restrictComparisonLimitAdicQuotient I ℱ U.1 (hq U))
+    fun U => isIso_map_comparison_of_isIso_restrictComparisonLimitAdicQuotient I ℱ U.val
+      (isIso_restrictComparisonLimitAdicQuotient I ℱ U.val (hq U))
 
 end Stacks.Algebraization
 

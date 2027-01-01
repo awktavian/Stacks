@@ -73,9 +73,9 @@ is canonical, and `PresheafOfModules.moduleMulOpposite` and
 The sheaf condition for `T` is read off from its two components through the forgetful functor to
 types, by `CategoryTheory.Presheaf.isSheaf_iff_isSheaf_forget`. That lemma asks the target
 category to have hom-sets in the universe `max v u` of the site, so the thickened ringed topos
-is taken to be `AlgebraicGeometry.RingedTopos.{v₂, u₂, max v₂ u₂}` here: the sections of the
+is taken to be `AlgebraicGeometry.RingedSite.{u₂, v₂, max v₂ u₂}` here: the sections of the
 sheaves of rings on the thickened site live in `max v₂ u₂`. This is a genuine narrowing and not
-a cosmetic one; the base ringed topos `X : RingedTopos.{v, u, w}` is unconstrained. The
+a cosmetic one; the base ringed topos `X : RingedSite.{u, v, w}` is unconstrained. The
 alternative was to repeat `Deformation.ToposThickening.descendModule` at the level of presheaves
 of rings, where no sheaf condition for `T` is needed, and that would have been a third copy of
 that descent (the second is private at

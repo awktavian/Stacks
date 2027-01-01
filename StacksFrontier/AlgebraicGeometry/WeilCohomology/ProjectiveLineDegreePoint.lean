@@ -105,7 +105,7 @@ instance isFiniteLocallyFreeOfRank_freeModule_coordIndex (X : Scheme.{u}) (n : �
 instance isFiniteLocallyFree_freeModule_coordIndex (X : Scheme.{u}) (n : ℕ) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (freeModule (X := X) (coordIndex.{u} n)) :=
-  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ (n + 1)
+  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ (n + 1)
 
 /-- The free module `𝒪²` of rank two on `Spec k`. -/
 abbrev freeRankTwo : (Spec (CommRingCat.of k)).Modules :=
@@ -141,7 +141,7 @@ private theorem coeffGradedHom_symm_comp {R S : Type u} [CommRing R] [CommRing S
     (coeffGradedHom S 1 e.symm.toRingHom).comp (coeffGradedHom R 1 e.toRingHom) =
       GradedRingHom.id _ :=
   GradedRingHom.ext fun F => by
-    show MvPolynomial.map _ (MvPolynomial.map _ F) = F
+    change MvPolynomial.map _ (MvPolynomial.map _ F) = F
     rw [MvPolynomial.map_map]
     simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.symm_comp]
     exact MvPolynomial.map_id F
@@ -190,7 +190,7 @@ theorem coeffProjIso_hom_projToSpecCoeff :
     AlgebraicGeometry.Proj.map_toSpecZero_assoc, ← Spec.map_comp]
   refine congrArg (fun φ => Proj.toSpecZero _ ≫ Spec.map φ) ?_
   refine CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext ?_)
-  show MvPolynomial.map (coeffEquiv k).toRingHom
+  change MvPolynomial.map (coeffEquiv k).toRingHom
       ((GradedRing.projZeroRingHom' (polyGrading k 1) (MvPolynomial.C r) : polyGrading k 1 0) :
         MvPolynomial (Fin (1 + 1)) k) =
     ((GradedRing.projZeroRingHom' (polyGrading ↥(siteRing (Spec (CommRingCat.of k)) (op ⊤)) 1)
@@ -399,7 +399,7 @@ end Algebra
 /-- `Stacks.WeilCohomology.picardClassOf` of a pullback is the pullback of the Picard class. -/
 theorem _root_.Stacks.WeilCohomology.picardClassOf_pullback_eq_schemePullbackClass
     {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Y.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L)
     (hL' : Stacks.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
       (Stacks.RingedSpace.structureIsSheaf Y.toRingedSpace) L) :
     picardClassOf X ((Scheme.Modules.pullback f).obj L) (isInvertible_pullback_obj f L hL) =
@@ -463,7 +463,8 @@ theorem notMem_basicOpen_minpolyForm_of_mem_support (i : Fin 2)
   rw [zeroScheme_degreeSection_ideal_basicOpen _ (X_mem_one k 1 i) one_pos (deg pb)
     (minpolyForm pb), Scheme.zeroLocus_span, Scheme.zeroLocus_singleton] at h
   have h' : x ∉ (projectiveLineProj k).basicOpen ((Proj.awayToSection _ _).hom
-      (HomogeneousLocalization.Away.mk _ (X_mem_one k 1 i) (deg pb) _ (minpolyForm pb).2)) := h
+      (HomogeneousLocalization.Away.mk _ (X_mem_one k 1 i) (deg pb) _
+        (minpolyForm pb).property)) := h
   rw [basicOpen_awayToSection_mk _ _ one_pos] at h'
   exact h' ⟨hi, hG⟩
 
@@ -486,11 +487,11 @@ theorem mem_basicOpen_X_one_of_mem_support {x : projectiveLineProj k}
   rw [Proj.mem_basicOpen] at h0
   have hhom : ((minpolyForm pb : ProjectiveLine.grading k (deg pb • 1)) :
       MvPolynomial (Fin 2) k).IsHomogeneous (deg pb) :=
-    isHomogeneous_of_mem_grading (minpolyForm pb).2
+    isHomogeneous_of_mem_grading (minpolyForm pb).property
   obtain ⟨w, hw⟩ := X_one_dvd_sub_C_mul_X_zero_pow hhom
   have hc : (dehomogenize k ((minpolyForm pb : ProjectiveLine.grading k (deg pb • 1)) :
       MvPolynomial (Fin 2) k)).coeff (deg pb) = 1 := by
-    show (dehomogenize k ((minpoly k pb.gen).homogenize (deg pb))).coeff (deg pb) = 1
+    change (dehomogenize k ((minpoly k pb.gen).homogenize (deg pb))).coeff (deg pb) = 1
     rw [dehomogenize_homogenize le_rfl]
     exact minpoly.monic pb.isIntegral_gen
   rw [hc, map_one, one_mul] at hw
@@ -505,7 +506,7 @@ theorem mem_basicOpen_X_one_of_mem_support {x : projectiveLineProj k}
 
 /-- The closed subscheme lies over the chart `D₊(T₁)`. -/
 theorem preimage_chart_one_eq_top :
-    (pointScheme pb).subschemeι ⁻¹ᵁ (chart k 1).1 = ⊤ :=
+    (pointScheme pb).subschemeι ⁻¹ᵁ (chart k 1).val = ⊤ :=
   top_unique fun z _ => mem_basicOpen_X_one_of_mem_support pb (by
     have hz : (pointScheme pb).subschemeι z ∈ Set.range (pointScheme pb).subschemeι := ⟨z, rfl⟩
     rwa [Scheme.IdealSheafData.range_subschemeι] at hz)
@@ -522,12 +523,12 @@ instance isIso_subschemeCover_f_chart_one :
 variable (k) in
 /-- The ring of functions on the chart `D₊(T₁)` is the chart ring. -/
 def chartSectionsEquiv : HomogeneousLocalization.Away (ProjectiveLine.grading k)
-    (MvPolynomial.X 1) ≃+* Γ(projectiveLineProj k, (chart k 1).1) :=
+    (MvPolynomial.X 1) ≃+* Γ(projectiveLineProj k, (chart k 1).val) :=
   (Proj.basicOpenIsoAway (ProjectiveLine.grading k) (MvPolynomial.X 1) (X_mem_one k 1 1)
     one_pos).commRingCatIsoToRingEquiv
 
 /-- Evaluation at the closed point on the functions on `D₊(T₁)`. -/
-def sectionsEval : Γ(projectiveLineProj k, (chart k 1).1) →+* K :=
+def sectionsEval : Γ(projectiveLineProj k, (chart k 1).val) →+* K :=
   (chartEval pb).comp (chartSectionsEquiv k).symm.toRingHom
 
 /-- Evaluation at the closed point is surjective. -/
@@ -547,12 +548,12 @@ theorem ker_sectionsEval :
 
 /-- The ring of functions of the closed point is `K`. -/
 def quotEquiv :
-    Γ(projectiveLineProj k, (chart k 1).1) ⧸ (pointScheme pb).ideal (chart k 1) ≃+* K :=
+    Γ(projectiveLineProj k, (chart k 1).val) ⧸ (pointScheme pb).ideal (chart k 1) ≃+* K :=
   (Ideal.quotEquivOfEq (ker_sectionsEval pb).symm).trans
     (RingHom.quotientKerEquivOfSurjective (sectionsEval_surjective pb))
 
 /-- `quotEquiv` is evaluation at the closed point. -/
-theorem quotEquiv_mk (y : Γ(projectiveLineProj k, (chart k 1).1)) :
+theorem quotEquiv_mk (y : Γ(projectiveLineProj k, (chart k 1).val)) :
     quotEquiv pb (Ideal.Quotient.mk _ y) = sectionsEval pb y := rfl
 
 /-- **The closed point is `Spec K`.** -/
@@ -564,7 +565,7 @@ def pointSchemeIso : (pointScheme pb).subscheme ≅ Spec (CommRingCat.of K) :=
 theorem chartDehom_fromZeroRingHom (a : ProjectiveLine.grading k 0) :
     chartDehom (HomogeneousLocalization.fromZeroRingHom _ _ a) = dehomogenize k a := by
   rw [chartDehom, RingHom.comp_apply, HomogeneousLocalization.algebraMap_apply]
-  show IsLocalization.Away.lift _ _ (Localization.mk (a : MvPolynomial (Fin 2) k) 1) = _
+  change IsLocalization.Away.lift _ _ (Localization.mk (a : MvPolynomial (Fin 2) k) 1) = _
   rw [Localization.mk_one_eq_algebraMap, IsLocalization.Away.lift_eq]
   rfl
 
@@ -575,9 +576,9 @@ theorem quotEquiv_mk_constant (r : k) :
         ((GradedRing.projZeroRingHom' (polyGrading k 1)).comp
           (algebraMap k (MvPolynomial (Fin (1 + 1)) k)) r)))) = algebraMap k K r := by
   rw [quotEquiv_mk, sectionsEval, RingHom.comp_apply]
-  show chartEval pb ((chartSectionsEquiv k).symm (chartSectionsEquiv k _)) = _
+  change chartEval pb ((chartSectionsEquiv k).symm (chartSectionsEquiv k _)) = _
   rw [RingEquiv.symm_apply_apply, chartEval, RingHom.comp_apply, chartDehom_fromZeroRingHom]
-  show Polynomial.aeval pb.gen (dehomogenize k ((GradedRing.projZeroRingHom' (polyGrading k 1)
+  change Polynomial.aeval pb.gen (dehomogenize k ((GradedRing.projZeroRingHom' (polyGrading k 1)
     (MvPolynomial.C r) : polyGrading k 1 0) : MvPolynomial (Fin (1 + 1)) k)) = _
   rw [projZero_C]
   simp
@@ -590,7 +591,7 @@ theorem pointSchemeIso_hom_comp :
     ← Category.assoc, Scheme.IdealSheafData.subschemeCover_map_subschemeι,
     Scheme.IdealSheafData.glueDataObjι_ι,
     ← SpecMap_awayToSection_awayι _ (X_mem_one k 1 1) one_pos]
-  show Spec.map (CommRingCat.ofHom (quotEquiv pb).symm.toRingHom) ≫
+  change Spec.map (CommRingCat.ofHom (quotEquiv pb).symm.toRingHom) ≫
       Spec.map (CommRingCat.ofHom (algebraMap k K)) =
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk ((pointScheme pb).ideal (chart k 1)))) ≫
       Spec.map (Proj.awayToSection (ProjectiveLine.grading k) (MvPolynomial.X 1)) ≫
@@ -602,7 +603,7 @@ theorem pointSchemeIso_hom_comp :
     ← Spec.map_comp, ← Spec.map_comp, ← Spec.map_comp]
   refine congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext fun r => ?_))
   apply (quotEquiv pb).injective
-  show quotEquiv pb ((quotEquiv pb).symm (algebraMap k K r)) = _
+  change quotEquiv pb ((quotEquiv pb).symm (algebraMap k K r)) = _
   rw [RingEquiv.apply_symm_apply]
   exact (quotEquiv_mk_constant pb r).symm
 
@@ -654,7 +655,7 @@ theorem picardClassOf_pullback_twistingSheaf (m : ℤ) :
         (Stacks.Chow.isInvertible_bundleTwist (freeRankTwo k)) := by
   rw [picardClassOf_pullback_eq_schemePullbackClass _ _ inferInstance
     (isInvertible_twistingSheaf_projectiveLineProj k m)]
-  show Stacks.Picard.schemePullbackClassHom (bundleIsoProjectiveLine k).hom
+  change Stacks.Picard.schemePullbackClassHom (bundleIsoProjectiveLine k).hom
     (twistingSheafPicardClass k m) = _
   rw [twistingSheafPicardClass_eq_zsmul, map_zsmul, Stacks.Picard.schemePullbackClassHom,
     Stacks.Picard.pullbackClassHom_apply]

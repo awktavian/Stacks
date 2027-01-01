@@ -30,7 +30,6 @@ variable [HasBinaryBiproducts (SheafOfModules (ringSheaf R))]
 
 namespace Reduction
 
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
 
 variable {A B D : Type*} [Category A] [Category B] [Category D]
   [Preadditive A] [Preadditive B] [Preadditive D]
@@ -313,24 +312,21 @@ noncomputable def bifunctorMapTriangleIso
             CochainComplex.mappingCone.inl_v_fst_v φ q (q + -1) (by ring),
             CategoryTheory.Functor.map_id]
         rw [reassoc_of% hcollapse]
-        rw [show (CochainComplex.mappingCone.inl (Ψ.map φ)) =
-            CochainComplex.mappingCone.inl
-              (HomologicalComplex.mapBifunctorMap (𝟙 G) φ F (ComplexShape.up ℤ)) from rfl,
-          show (CochainComplex.mappingCone.fst (Ψ.map φ)) =
-            CochainComplex.mappingCone.fst
-              (HomologicalComplex.mapBifunctorMap (𝟙 G) φ F (ComplexShape.up ℤ)) from rfl]
         rw [CochainComplex.mappingCone.inl_v_fst_v_assoc
             (HomologicalComplex.mapBifunctorMap (𝟙 G) φ F (ComplexShape.up ℤ)) (n + 1) n (by ring)]
         rw [smul_smul, ← Int.negOnePow_add]
         ring_nf
         rw [Int.negOnePow_zero, one_smul]
-        rfl
       · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ← Category.assoc,
           ← Category.assoc]
         simp only [bifunctorMappingConeIso]
         rw [CochainComplex.mappingCone.inr_f_desc_f]
         -- LHS: Ψ.map (inr φ) ≫ Ψ.map mor₃ = Ψ.map (inr φ ≫ mor₃) = Ψ.map 0 = 0
-        rw [← HomologicalComplex.comp_f, ← Functor.map_comp,
+        rw [← HomologicalComplex.comp_f,
+          ← Functor.map₂HomologicalComplex_obj_map F (ComplexShape.up ℤ) (ComplexShape.up ℤ)
+            (ComplexShape.up ℤ) G
+            ((-CochainComplex.mappingCone.fst φ).rightShift 1 0 (zero_add 1)).homOf,
+          ← Functor.map_comp,
           show CochainComplex.mappingCone.inr φ ≫
               ((-CochainComplex.mappingCone.fst φ).rightShift 1 0 (zero_add 1)).homOf
             = (0 : L ⟶ K⟦(1 : ℤ)⟧) from
@@ -342,7 +338,9 @@ noncomputable def bifunctorMapTriangleIso
           CochainComplex.HomComplex.Cochain.rightShift_v _ 1 0 (by ring) n n (by ring)
             (n + 1) (by ring),
           CochainComplex.HomComplex.Cocycle.coe_neg, CochainComplex.HomComplex.Cochain.neg_v]
-        rw [Preadditive.neg_comp, Preadditive.comp_neg, ← Category.assoc,
+        rw [show Ψ.map φ = HomologicalComplex.mapBifunctorMap (𝟙 G) φ F (ComplexShape.up ℤ) from
+            Functor.map₂HomologicalComplex_obj_map F _ _ _ G φ,
+          Preadditive.neg_comp, Preadditive.comp_neg, ← Category.assoc,
           CochainComplex.mappingCone.inr_f_fst_v, Limits.zero_comp, neg_zero]
       )
 

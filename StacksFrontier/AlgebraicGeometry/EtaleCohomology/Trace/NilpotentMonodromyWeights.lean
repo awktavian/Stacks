@@ -55,7 +55,7 @@ public theorem exists_eigenvector_of_pow_sub_smul_apply_eq_zero {A : Module.End 
       ∃ z ∈ S, z ≠ 0 ∧ A z = μ • z := by
   intro k
   induction k with
-  | zero => intro y _ hy h; rw [pow_zero, Module.End.one_apply] at h; exact absurd h hy
+  | zero => intro y _ hy h; rw [pow_zero, one_apply_eq_self] at h; exact absurd h hy
   | succ k ih =>
     intro y hyS hy h
     by_cases h1 : (A - μ • 1) y = 0
@@ -65,7 +65,7 @@ public theorem exists_eigenvector_of_pow_sub_smul_apply_eq_zero {A : Module.End 
     · refine ih ?_ h1 ?_
       · rw [LinearMap.sub_apply]
         exact S.sub_mem (hS y hyS) (by simpa using S.smul_mem μ hyS)
-      · rw [← Module.End.mul_apply, ← pow_succ]
+      · rw [← mul_apply_eq_comp, ← pow_succ]
         exact h
 
 variable {F N : Module.End K V} {q : K}
@@ -111,11 +111,11 @@ public theorem aeval_smul_apply_of_apply_eq {α : K} {v : V} (hv : F v = α • 
       induction m with
       | zero => simp
       | succ m ih =>
-        rw [pow_succ, Module.End.mul_apply, LinearMap.smul_apply, hv, map_smul, map_smul, ih,
+        rw [pow_succ, mul_apply_eq_comp, LinearMap.smul_apply, hv, map_smul, map_smul, ih,
           smul_smul, smul_smul, pow_succ]
         ring_nf
-    simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, Module.End.mul_apply,
-      LinearMap.smul_apply, Module.End.one_apply, hpow, eval_monomial, smul_smul]
+    simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, mul_apply_eq_comp,
+      LinearMap.smul_apply, one_apply_eq_self, hpow, eval_monomial, smul_smul]
 
 /-- **A projector onto a generalized eigenspace, as a polynomial in `F`.** For every `μ` there are
 `m` and a polynomial `P` with `P(μ) = 1` such that `(F - μ)^m P(F) = 0` and `P(F)` is the identity
@@ -142,8 +142,8 @@ public theorem exists_aeval_projector [FiniteDimensional K V] (F : Module.End K 
     rwa [map_mul]
   · intro y hy
     have hP : B * r = 1 - A * (X - C μ) ^ (a + 1) := by rw [← hAB]; ring
-    rw [hP, map_sub, map_one, map_mul, map_pow, hXF, LinearMap.sub_apply, Module.End.one_apply,
-      Module.End.mul_apply, hy, map_zero, sub_zero]
+    rw [hP, map_sub, map_one, map_mul, map_pow, hXF, LinearMap.sub_apply, one_apply_eq_self,
+      mul_apply_eq_comp, hy, map_zero, sub_zero]
 
 /-- A vector outside a subspace is detected by a linear form vanishing on the subspace. -/
 private theorem exists_dual_ne_zero_of_notMem {p : Submodule K V} {x : V} (hx : x ∉ p) :
@@ -175,22 +175,22 @@ public theorem map_sub_smul_pow_tmul_eq_zero {F : Module.End K V} {l₁ l₂ : K
     · subst hl; simp at hb; simp [hb]
     have hstep : (TensorProduct.map F F - (l₁ * l₂) • 1) (a ⊗ₜ[K] b) =
         ((F - l₁ • 1) a) ⊗ₜ[K] (F b) + a ⊗ₜ[K] (l₁ • ((F - l₂ • 1) b)) := by
-      simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+      simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
         TensorProduct.map_tmul, TensorProduct.sub_tmul, TensorProduct.tmul_sub,
         TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', smul_sub, smul_smul]
       abel
-    rw [pow_succ, Module.End.mul_apply, hstep, map_add]
+    rw [pow_succ, mul_apply_eq_comp, hstep, map_add]
     have hcomm : ∀ m : ℕ, ((F - l₂ • 1) ^ m) (F b) = F (((F - l₂ • 1) ^ m) b) := by
       intro m
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
       congr 1
       exact ((Commute.sub_left (Commute.refl F)
         (Commute.smul_left (Commute.one_left F) _)).pow_left m).eq
     have h1 := ih (k - 1) l (by omega) (a := (F - l₁ • 1) a) (b := F b)
-      (by rwa [← Module.End.mul_apply, ← pow_succ, Nat.sub_add_cancel hk])
+      (by rwa [← mul_apply_eq_comp, ← pow_succ, Nat.sub_add_cancel hk])
       (by rw [hcomm, hb, map_zero])
     have h2 := ih k (l - 1) (by omega) (a := a) (b := l₁ • ((F - l₂ • 1) b)) ha
-      (by rw [map_smul, ← Module.End.mul_apply, ← pow_succ, Nat.sub_add_cancel hl, hb,
+      (by rw [map_smul, ← mul_apply_eq_comp, ← pow_succ, Nat.sub_add_cancel hl, hb,
         smul_zero])
     rw [h1, h2, add_zero]
 
@@ -212,7 +212,7 @@ public theorem pow_sub_smul_pow_apply_eq_zero (hNF : N * F = q • (F * N)) (hq 
     rw [sub_mul, h2, mul_sub, smul_sub, smul_mul_assoc, one_mul, mul_smul_comm, mul_one,
       smul_smul, mul_comm μ]
   have := pow_mul_eq_smul_pow_mul_of_mul_eq hFN k
-  rw [← Module.End.mul_apply, this, LinearMap.smul_apply, Module.End.mul_apply, hx, map_zero,
+  rw [← mul_apply_eq_comp, this, LinearMap.smul_apply, mul_apply_eq_comp, hx, map_zero,
     smul_zero]
 
 /-- The tensor `∑_{j ≤ i} (-1)^j N^j x ⊗ N^{i-j} x`. -/
@@ -234,7 +234,7 @@ public theorem rTensor_add_lTensor_monodromyTensor {x : V} {i : ℕ} (hx : (N ^ 
     simp only [t, e1, e2, map_smul, LinearMap.add_apply, LinearMap.rTensor_tmul,
       LinearMap.lTensor_tmul, pow_succ (-1 : K), mul_neg_one, neg_smul, sub_neg_eq_add,
       smul_add]
-    rw [← Module.End.mul_apply N (N ^ j), ← pow_succ', ← Module.End.mul_apply N (N ^ (i - j)),
+    rw [← mul_apply_eq_comp N (N ^ j), ← pow_succ', ← mul_apply_eq_comp N (N ^ (i - j)),
       ← pow_succ']
     abel
   rw [monodromyTensor, map_sum, Finset.sum_congr rfl hterm,
@@ -250,8 +250,8 @@ public theorem monodromyTensor_ne_zero {x : V} {i : ℕ} (hx : (N ^ i) x ≠ 0)
   have hp : p ≤ LinearMap.ker (N ^ i) := by
     rw [Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    rw [SetLike.mem_coe, LinearMap.mem_ker, ← Module.End.mul_apply, ← pow_add,
-      show i + ((j : ℕ) + 1) = (j : ℕ) + (i + 1) by omega, pow_add, Module.End.mul_apply, hx',
+    rw [SetLike.mem_coe, LinearMap.mem_ker, ← mul_apply_eq_comp, ← pow_add,
+      show i + ((j : ℕ) + 1) = (j : ℕ) + (i + 1) by omega, pow_add, mul_apply_eq_comp, hx',
       map_zero]
   have hxp : x ∉ p := fun h => hx (hp h)
   obtain ⟨φ, hφx, hφp⟩ := exists_dual_ne_zero_of_notMem hxp
@@ -269,7 +269,7 @@ public theorem monodromyTensor_ne_zero {x : V} {i : ℕ} (hx : (N ^ i) x ≠ 0)
     have hmem : (N ^ (j + 1)) x ∈ p := Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩
     rw [map_smul, hΦ, hφp _ hmem, zero_mul, smul_zero]
   rw [Finset.sum_eq_zero hrest, zero_add, pow_zero, one_smul, hΦ, pow_zero, Nat.sub_zero,
-    Module.End.one_apply] at hval
+    one_apply_eq_self] at hval
   exact mul_ne_zero hφx hψ hval
 
 /-- If `x` is a generalized eigenvector of `F` for `μ`, the tensor
@@ -314,16 +314,16 @@ private theorem exists_aeval_projector_pow_apply_eq [FiniteDimensional K V]
       (N ^ i) (aeval F P x₀) = v ∧ ((F - (q ^ i * α) • 1) ^ m) (aeval F P x₀) = 0 := by
   obtain ⟨m, P, hPμ, hPker, hPid⟩ := exists_aeval_projector F (q ^ i * α)
   refine ⟨m, P, hPker, hPid, ?_, ?_⟩
-  · rw [← Module.End.mul_apply, pow_mul_aeval_eq hNF, Module.End.mul_apply, hx₀,
+  · rw [← mul_apply_eq_comp, pow_mul_aeval_eq hNF, mul_apply_eq_comp, hx₀,
       aeval_smul_apply_of_apply_eq hFv, hPμ, one_smul]
-  · rw [← Module.End.mul_apply, hPker, LinearMap.zero_apply]
+  · rw [← mul_apply_eq_comp, hPker, LinearMap.zero_apply]
 
 /-- If `G F = 1` and `F v = α v` with `v ≠ 0`, then `α ≠ 0`. -/
 private theorem ne_zero_of_apply_eq_smul {G : Module.End K V} (hGF : G * F = 1) {v : V} {α : K}
     (hv0 : v ≠ 0) (hFv : F v = α • v) : α ≠ 0 := by
   rintro rfl
   refine hv0 ?_
-  have : G (F v) = v := by rw [← Module.End.mul_apply, hGF, Module.End.one_apply]
+  have : G (F v) = v := by rw [← mul_apply_eq_comp, hGF, one_apply_eq_self]
   rw [← this, hFv, zero_smul, map_zero]
 
 /-- **The upper bound.** Let `N F = q F N` with `q ≠ 0`, and suppose every eigenvalue `c` of
@@ -340,7 +340,7 @@ public theorem norm_sq_mul_le_of_mem_range_pow [FiniteDimensional K V] (ι : K �
   obtain ⟨m, P, -, -, hxv, hxμ⟩ := exists_aeval_projector_pow_apply_eq hNF hFv hx₀
   set x := aeval F P x₀
   have hx' : (N ^ (i + 1)) x = 0 := by
-    rw [pow_succ', Module.End.mul_apply, hxv, hNv]
+    rw [pow_succ', mul_apply_eq_comp, hxv, hNv]
   set S := LinearMap.ker (N.rTensor V + N.lTensor V)
   have hS : ∀ y ∈ S, TensorProduct.map F F y ∈ S := fun y hy =>
     LinearMap.mem_ker.2 (rTensor_add_lTensor_map_eq_zero hNF (LinearMap.mem_ker.1 hy))
@@ -389,8 +389,8 @@ public theorem neg_dualMap_pow_apply (N : Module.End K V) (i : ℕ) (ψ : Module
   induction i generalizing y with
   | zero => simp
   | succ i ih =>
-    rw [pow_succ', Module.End.mul_apply, LinearMap.neg_apply, LinearMap.neg_apply,
-      LinearMap.dualMap_apply, ih, pow_succ, pow_succ, Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, LinearMap.neg_apply, LinearMap.neg_apply,
+      LinearMap.dualMap_apply, ih, pow_succ, pow_succ, mul_apply_eq_comp]
     ring
 
 /-- `(G^∨ - c)^k φ = φ ∘ (G - c)^k`. -/
@@ -401,9 +401,9 @@ public theorem dualMap_sub_smul_pow_apply (G : Module.End K V) (c : K) (k : ℕ)
   | zero => simp
   | succ k ih =>
     have e1 : ((G - c • 1) ^ (k + 1)) y = ((G - c • 1) ^ k) (G y) - c • ((G - c • 1) ^ k) y := by
-      rw [pow_succ, Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-        Module.End.one_apply, map_sub, map_smul]
-    rw [e1, map_sub, map_smul, smul_eq_mul, ← ih, ← ih, pow_succ', Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply,
+        one_apply_eq_self, map_sub, map_smul]
+    rw [e1, map_sub, map_smul, smul_eq_mul, ← ih, ← ih, pow_succ', mul_apply_eq_comp]
     simp [LinearMap.dualMap_apply]
 
 /-- **The lower bound.** Let `N F = q F N` with `q ≠ 0` and `G F = F G = 1`, and suppose every
@@ -429,7 +429,7 @@ public theorem norm_inv_sq_mul_le_of_mem_range_pow_of_notMem [FiniteDimensional 
     obtain ⟨y, ⟨z, rfl⟩, w, hw, hyw⟩ := Submodule.mem_sup.1 hx
     refine hvi' ⟨z, ?_⟩
     rw [← hxv, ← hyw, map_add, LinearMap.mem_ker.1 hw, add_zero, pow_succ,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   obtain ⟨φ₀, hφ₀x, hφ₀⟩ := exists_dual_ne_zero_of_notMem hxnot
   set φ : Module.Dual K V := φ₀ ∘ₗ aeval F P
   have hφx : φ x ≠ 0 := by simpa [φ, hPx] using hφ₀x
@@ -438,11 +438,11 @@ public theorem norm_inv_sq_mul_le_of_mem_range_pow_of_notMem [FiniteDimensional 
   have hPN : ∀ y, aeval F P (N y) ∈ LinearMap.range N := fun y => by
     have := pow_mul_aeval_eq hNF' 1 P
     rw [pow_one, pow_one, smul_smul, mul_inv_cancel₀ hq, one_smul] at this
-    exact ⟨aeval (q⁻¹ • F) P y, by rw [← Module.End.mul_apply, this, Module.End.mul_apply]⟩
+    exact ⟨aeval (q⁻¹ • F) P y, by rw [← mul_apply_eq_comp, this, mul_apply_eq_comp]⟩
   have hφN : ∀ y, φ (N y) = 0 := fun y => hφ₀ _ (Submodule.mem_sup_left (hPN y))
   have hφker : LinearMap.ker (N ^ i) ≤ LinearMap.ker φ := fun y hy => by
     refine LinearMap.mem_ker.2 (hφ₀ _ (Submodule.mem_sup_right ?_))
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, pow_mul_aeval_eq hNF, Module.End.mul_apply,
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, pow_mul_aeval_eq hNF, mul_apply_eq_comp,
       LinearMap.mem_ker.1 hy, map_zero]
   set N' : Module.End K (Module.Dual K V) := -N.dualMap
   set S := LinearMap.ker N' ⊓ LinearMap.range (N' ^ i)
@@ -460,10 +460,10 @@ public theorem norm_inv_sq_mul_le_of_mem_range_pow_of_notMem [FiniteDimensional 
         _ = q • (N * G) := by
           rw [mul_smul_comm, ← mul_assoc, hGF, one_mul, smul_mul_assoc]
     ext φ' y
-    simp only [N', Module.End.mul_apply, LinearMap.neg_apply, LinearMap.dualMap_apply,
+    simp only [N', mul_apply_eq_comp, LinearMap.neg_apply, LinearMap.dualMap_apply,
       LinearMap.smul_apply, map_neg, LinearMap.neg_apply, LinearMap.smul_apply]
     have := congrArg (fun g : Module.End K V => φ' (g y)) hGN
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, map_smul] at this
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, map_smul] at this
     rw [this]
     simp
   have hSst : ∀ y ∈ S, G.dualMap y ∈ S := by
@@ -471,11 +471,11 @@ public theorem norm_inv_sq_mul_le_of_mem_range_pow_of_notMem [FiniteDimensional 
     have hy1' : N' ((N' ^ i) z) = 0 := hy1
     refine ⟨?_, ?_⟩
     · change G.dualMap ((N' ^ i) z) ∈ LinearMap.ker N'
-      rw [LinearMap.mem_ker, ← Module.End.mul_apply, hNF'', LinearMap.smul_apply,
-        Module.End.mul_apply, hy1', map_zero, smul_zero]
+      rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hNF'', LinearMap.smul_apply,
+        mul_apply_eq_comp, hy1', map_zero, smul_zero]
     · refine ⟨(q⁻¹ ^ i) • G.dualMap z, ?_⟩
-      rw [map_smul, ← Module.End.mul_apply, pow_mul_eq_smul_mul_pow hNF'', LinearMap.smul_apply,
-        smul_smul, ← mul_pow, inv_mul_cancel₀ hq, one_pow, one_smul, Module.End.mul_apply]
+      rw [map_smul, ← mul_apply_eq_comp, pow_mul_eq_smul_mul_pow hNF'', LinearMap.smul_apply,
+        smul_smul, ← mul_pow, inv_mul_cancel₀ hq, one_pow, one_smul, mul_apply_eq_comp]
   have hμ : μ ≠ 0 := mul_ne_zero (pow_ne_zero _ hq) (ne_zero_of_apply_eq_smul hGF hv0 hFv)
   have hGcomm : Commute G F := (hGF.trans hFG.symm)
   have hGμ : G - μ⁻¹ • 1 = (-μ⁻¹) • (G * (F - μ • 1)) := by
@@ -493,7 +493,7 @@ public theorem norm_inv_sq_mul_le_of_mem_range_pow_of_notMem [FiniteDimensional 
         (hGcomm.sub_left (Commute.smul_left (Commute.one_left F) _)) P).symm).pow_right m
     rw [dualMap_sub_smul_pow_apply, LinearMap.zero_apply]
     simp only [φ, LinearMap.coe_comp, Function.comp_apply]
-    rw [← Module.End.mul_apply, hPc.eq, hGμpow, LinearMap.zero_apply, map_zero]
+    rw [← mul_apply_eq_comp, hPc.eq, hGμpow, LinearMap.zero_apply, map_zero]
   have hφ0 : φ ≠ 0 := fun h => hφx (by rw [h, LinearMap.zero_apply])
   obtain ⟨ψ, hψS, hψ0, hψG⟩ := exists_eigenvector_of_pow_sub_smul_apply_eq_zero hSst m hφS hφ0
     hφgen

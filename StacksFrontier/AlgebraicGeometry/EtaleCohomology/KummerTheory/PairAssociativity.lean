@@ -259,9 +259,9 @@ the associativity constraint first and then comparing in the other bracketing. -
 theorem tpowTensorIso_assoc (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L M N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 N] (n : ℕ) :
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property N] (n : ℕ) :
     (tpowTensorIso X (L ⊗ M) N n).hom ≫
         ((tpowTensorIso X L M n).hom ⊗ₘ 𝟙 (tpow X N n)) ≫
           (α_ (tpow X L n) (tpow X M n) (tpow X N n)).hom =
@@ -310,9 +310,9 @@ bracketing**, once transported along the `n`-th power of the associativity const
 theorem tensorTriv_assoc (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L M N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 N] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property N] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (cl : tpow X N n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :

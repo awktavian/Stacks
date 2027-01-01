@@ -60,10 +60,10 @@ and a point `u` of its source chart, the module is flat over `Y` at the point of
 `u` exactly when the restriction of `F` to the source chart is flat over the target chart at
 `u`. -/
 theorem isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (u : etaleChartScheme B S hS d.U) :
-    IsFlatOverAtPoint B S hS X.2 f.hom F (pointOfEtaleChart B S hS d.U u) ↔
-      IsFlatOverAtOnChartDiagram B S hS X.2 F d u :=
+    (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (u : etaleChartScheme B S hS d.U) :
+    IsFlatOverAtPoint B S hS X.property f.hom F (pointOfEtaleChart B S hS d.U u) ↔
+      IsFlatOverAtOnChartDiagram B S hS X.property F d u :=
   have := hF
   (isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f F d u).symm
 

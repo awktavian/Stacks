@@ -41,12 +41,12 @@ over `A`, and correcting `ε` by the image of the pushforward arrow gives an iso
 public theorem essSurj_fiberFunctor (h𝓐 : IsCofiberedInGroupoids 𝓐.p) (φ : 𝓐 ⥤ᵇ 𝓑)
     [φ.toFunctor.EssSurj] (A : C) : (fiberFunctor φ A).EssSurj := by
   refine ⟨fun z => ?_⟩
-  obtain ⟨a, ⟨ε⟩⟩ := Functor.EssSurj.mem_essImage φ.toFunctor z.1
+  obtain ⟨a, ⟨ε⟩⟩ := Functor.EssSurj.mem_essImage φ.toFunctor z.val
   have hbase : 𝓑.p.obj (φ.toFunctor.obj a) = 𝓐.p.obj a := BasedFunctor.w_obj φ a
   let gIso : 𝓐.p.obj a ≅ A :=
-    eqToIso hbase.symm ≪≫ 𝓑.p.mapIso ε ≪≫ eqToIso z.2
+    eqToIso hbase.symm ≪≫ 𝓑.p.mapIso ε ≪≫ eqToIso z.property
   have hεlift : 𝓑.p.IsHomLift gIso.hom ε.hom :=
-    CategoryTheory.IsHomLift.of_fac 𝓑.p gIso.hom ε.hom hbase z.2 (by simp [gIso])
+    CategoryTheory.IsHomLift.of_fac 𝓑.p gIso.hom ε.hom hbase z.property (by simp [gIso])
   obtain ⟨a', ι, hι⟩ := exists_pushforward h𝓐 gIso.hom a rfl
   have := hι
   have ha' : 𝓐.p.obj a' = A := CategoryTheory.IsHomLift.codomain_eq 𝓐.p gIso.hom ι
@@ -57,7 +57,7 @@ public theorem essSurj_fiberFunctor (h𝓐 : IsCofiberedInGroupoids 𝓐.p) (φ 
   let ιIso : φ.toFunctor.obj a ≅ φ.toFunctor.obj a' := φ.toFunctor.mapIso (asIso ι)
   have : 𝓑.p.IsHomLift gIso.hom ιIso.hom :=
     BasedFunctor.preserves_isHomLift φ gIso.hom ι
-  let δ : φ.toFunctor.obj a' ≅ z.1 := ιIso.symm ≪≫ ε
+  let δ : φ.toFunctor.obj a' ≅ z.val := ιIso.symm ≪≫ ε
   have hδhom : 𝓑.p.IsHomLift (𝟙 A) δ.hom := by
     have h : 𝓑.p.IsHomLift (gIso.inv ≫ gIso.hom) (ιIso.inv ≫ ε.hom) := inferInstance
     rwa [gIso.inv_hom_id] at h

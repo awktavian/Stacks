@@ -90,13 +90,6 @@ public def retractMapBiproduct [Preadditive C] [Preadditive D] {J : Type} [Finty
           Finset.sum_congr rfl fun j _ => (F.map_comp _ _).symm,
       ← F.map_sum, biproduct.total, CategoryTheory.Functor.map_id]
 
-/-- A functor preserving zero morphisms sends a zero object to a zero object: an object is zero
-exactly when its identity is the zero morphism, and that is preserved. -/
-public theorem isZero_obj [HasZeroMorphisms C] [HasZeroMorphisms D] (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] {A : C} (h : IsZero A) : IsZero (F.obj A) := by
-  rw [IsZero.iff_id_eq_zero] at h ⊢
-  rw [← F.map_id, h, F.map_zero]
-
 end CategoryTheory.Functor
 
 namespace StrictlyPerfect
@@ -110,9 +103,7 @@ degrees where it is nonzero is empty, and a zero module is a direct summand of a
 module. -/
 public theorem isStrictlyPerfect_of_forall_isZero
     {E : CochainComplex (OXMod.{u, u} X) ℤ} (h : ∀ i, IsZero (E.X i)) : IsStrictlyPerfect E where
-  bounded := by
-    convert Set.finite_empty
-    exact Set.eq_empty_iff_forall_notMem.2 fun i hi => hi (h i)
+  bounded := by simp [h]
   directSummand i := isDirectSummandOfFiniteFree_of_isZero (h i)
 
 end StrictlyPerfect
@@ -149,7 +140,7 @@ public theorem isStrictlyPerfect_restrictComplex
     {E : CochainComplex (StrictlyPerfect.OXMod.{u, u} X) ℤ}
     (h : StrictlyPerfect.IsStrictlyPerfect E) (U : Opens X.carrier) :
     StrictlyPerfect.IsStrictlyPerfect (restrictComplex E U) where
-  bounded := h.bounded.subset fun _ hi hz => hi ((restrictModules X U).isZero_obj hz)
+  bounded := h.bounded.subset fun _ hi hz => hi ((restrictModules X U).map_isZero hz)
   directSummand i := isDirectSummandOfFiniteFree_restrictModules U (h.directSummand i)
 
 /-- A strictly perfect complex of `𝒪_X`-modules is `m`-pseudo-coherent for every `m`: it is its
@@ -183,8 +174,8 @@ public theorem isPseudoCoherent_of_isZero
     {E : DerivedCategory (StrictlyPerfect.OXMod.{u, u} X)} (h : IsZero E) : IsPseudoCoherent E :=
   ⟨0, isPseudoCoherentComplex_of_isStrictlyPerfect
       (StrictlyPerfect.isStrictlyPerfect_of_forall_isZero fun i =>
-        (HomologicalComplex.eval _ _ i).isZero_obj (isZero_zero _)),
-    ⟨(DerivedCategory.Q.isZero_obj (isZero_zero _)).iso h⟩⟩
+        (HomologicalComplex.eval _ _ i).map_isZero (isZero_zero _)),
+    ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso h⟩⟩
 
 /-- `m`-pseudo-coherence of a complex of `𝒪_X`-modules is monotone in `m`: a strictly perfect
 approximation which is an isomorphism on cohomology above `m` and an epimorphism in degree `m` is

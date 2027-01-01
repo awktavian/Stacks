@@ -99,7 +99,7 @@ private theorem surjective_of_finrank_eq_one {M N : Type u} [AddCommGroup M] [Mo
     [AddCommGroup N] [Module k N] (φ : M →ₗ[k] N) (hN : Module.finrank k N = 1) {a : M}
     (ha : φ a ≠ 0) : Function.Surjective φ := by
   intro y
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (φ a) ha).mp hN y
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (φ a) ha).mp hN y
   exact ⟨c • a, by rw [map_smul, hc]⟩
 
 /-! ### The cohomological step -/

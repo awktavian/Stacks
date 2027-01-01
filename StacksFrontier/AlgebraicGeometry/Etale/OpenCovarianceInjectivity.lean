@@ -71,7 +71,7 @@ variable (B : BigEtaleSite.{u}) {X' X Y : B.Scheme} (j : X' ⟶ X) (f : X ⟶ Y)
 injective: the extended section restricts back to the original one. -/
 public theorem covarianceSectionMap_injective (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
+    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
     Function.Injective (covarianceSectionMap B j f F V E D hD) := by
   have hid : ∀ t, ((openRestrictionIso.{u, v} B j).hom.app F).hom.app
         (op (openCovarianceSupportObject B (j ≫ f) V E))
@@ -114,7 +114,10 @@ presheaf covariance map is one over every étale test object: the sheaf map is t
 of the presheaf map, and sheafification of abelian sheaves is left exact. -/
 public theorem mono_openCovarianceShriekMap_app_of_mono_app
     (h : ∀ V : SmallEtale B Y.obj Y.property, Mono (covariancePresheafApp B j f F V)) :
-    Mono ((openCovarianceShriekMap.{u, v} B j f).app F) := by
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+    Mono ((openCovarianceShriekMap.{u, v} B j f).app F) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+  by
   have hm : Mono ((openCovariancePresheafMap.{u, v} B j f).val.app F) :=
     mono_covariancePresheafMap_of_mono_app B j f F h
   have he : (openCovarianceShriekMap.{u, v} B j f).app F =
@@ -165,7 +168,7 @@ public theorem covarianceColimitMap_injective (V : SmallEtale B Y.obj Y.property
     (finiteSupportDiagram B f F V) (imageFiniteSupport B j f V E) _ hzero
   have hcsm : covarianceSectionMap B j f F V E _ (imageFiniteSupport_coe B j f V E) t = 0 := by
     refine supportedSectionsMap_injective B X.obj X.property F (baseChange B f V)
-      (imageFiniteSupport B j f V E).1 D'.1
+      (imageFiniteSupport B j f V E).val D'.val
       (finiteSupport_isLocallyClosed B f V (imageFiniteSupport B j f V E))
       (finiteSupport_isLocallyClosed B f V D') (leOfHom i)
       (finiteSupport_closedWithin B f V (imageFiniteSupport B j f V E) D' (leOfHom i)) ?_

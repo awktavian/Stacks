@@ -67,8 +67,8 @@ theorem exists_finite_isAffineOpen_iSup_eq_top (X : Scheme.{u}) [CompactSpace X]
   obtain ⟨s, hs, hsU⟩ :=
     (isCompact_iff_finite_and_eq_biUnion_affineOpens (X := X) (U := ⊤)).mp hc
   refine ⟨↥s, hs.to_subtype, fun i => ((i : X.affineOpens) : X.Opens),
-    fun i => (i : X.affineOpens).2, Eq.trans ?_ hsU.symm⟩
-  exact le_antisymm (iSup_le fun i => le_iSup₂_of_le (i : X.affineOpens) i.2 le_rfl)
+    fun i => (i : X.affineOpens).property, Eq.trans ?_ hsU.symm⟩
+  exact le_antisymm (iSup_le fun i => le_iSup₂_of_le (i : X.affineOpens) i.property le_rfl)
     (iSup₂_le fun i hi => le_iSup_of_le ⟨i, hi⟩ le_rfl)
 
 variable (k : Type u) [Field k] {X Y : Scheme.{u}} (a : X ⟶ Spec (.of k))

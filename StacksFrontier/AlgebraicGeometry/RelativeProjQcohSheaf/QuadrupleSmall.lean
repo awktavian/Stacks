@@ -216,11 +216,11 @@ theorem Quadruple.small_quotient (f : T ⟶ S)
     (Stacks.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T))
   have := hQs
   refine small_of_surjective (f := fun x :
-      (Σ X : Subtype Q, {ψ : @Twisting T S f A d X.1 (hQle X.1 X.2) //
-        Epi (@Twisting.app T S f A d X.1 (hQle X.1 X.2) ψ 1)}) =>
+      (Σ X : Subtype Q, {ψ : @Twisting T S f A d X.val (hQle X.val X.property) //
+        Epi (@Twisting.app T S f A d X.val (hQle X.val X.property) ψ 1)}) =>
       Quotient.mk (Quadruple.setoid f A d)
-        { L := x.1.1, isInvertible := hQle x.1.1 x.1.2, twisting := x.2.1,
-          epi_app_one := x.2.2 }) ?_
+        { L := x.1.val, isInvertible := hQle x.1.val x.1.property, twisting := x.2.val,
+          epi_app_one := x.2.property }) ?_
   intro q
   refine Quotient.inductionOn q fun P => ?_
   obtain ⟨L₀, hL₀, ⟨e⟩⟩ := hQiso P.L P.isInvertible

@@ -126,25 +126,27 @@ extension is the limit over the quasi-compact opens the source writes. -/
 --   Representability of this functor is Tag 01NY and is NOT proved here; the conditional
 --   assembly is F.representableBy of
 --   StacksFrontier.AlgebraicGeometry.RelativeProjQcohSheaf.UnionRepresentable
-@[stacks 01NX "the functor F of the display for EVERY test scheme, which closes the second qualification \
-recorded on F.functor: the source defines F(T) as the union over d >= 1 of the F_d(T) only for a quasi- \
-compact T and as the inverse limit of those over the quasi-compact opens of T in general, and that inverse \
-limit, previously NOT CONSTRUCTED, is this functor. Both functor laws come from \
-AlgebraicGeometry.Scheme.QcExtension.pullback_id and pullback_comp; F.limEquiv is the identification with \
-the union on a quasi-compact test scheme, and AlgebraicGeometry.Scheme.QcExtension.equivQcOpen the \
-identification of the index used here (all morphisms out of quasi-compact schemes, which makes the \
-functoriality in T a reindexing) with the quasi-compact opens of T that the source indexes by. The FIRST \
-qualification recorded on F.functor is DISCHARGED and is NOT inherited: the value of this functor on a \
-quasi-compact test scheme is the source's F(T) itself, not a quotient of it. UnionRel IS an equivalence \
-relation, being cofinal equality ...UnionEquivalenceRelation.unionRel_iff_cofinallyEqual and \
-...UnionEquivalenceRelation.unionRel_equivalence so two quadruples of positive degree have the same point of \
-F(T) EXACTLY when they are equivalent (...UnionEquivalenceRelation.F.mk_eq_mk_iff_equivalent, and \
-...UnionEquivalenceRelation.F.mk_eq_mk_iff_strictlyEquivalent when the two degrees agree). The brick that \
-had been missing was NOT the implication (3) => (1) of Tag 01NW, which was already proved as \
-...EquivalenceDescent.Quadruple.lcm_compatible_of_exists_compatible, but the converse of \
+@[stacks 01NX "the functor F of the display for EVERY test scheme, which closes the second \
+qualification recorded on F.functor: the source defines F(T) as the union over d >= 1 of the \
+F_d(T) only for a quasi- compact T and as the inverse limit of those over the quasi-compact opens \
+of T in general, and that inverse limit, previously NOT CONSTRUCTED, is this functor. Both functor \
+laws come from AlgebraicGeometry.Scheme.QcExtension.pullback_id and pullback_comp; F.limEquiv is \
+the identification with the union on a quasi-compact test scheme, and \
+AlgebraicGeometry.Scheme.QcExtension.equivQcOpen the identification of the index used here (all \
+morphisms out of quasi-compact schemes, which makes the functoriality in T a reindexing) with the \
+quasi-compact opens of T that the source indexes by. The FIRST qualification recorded on F.functor \
+is DISCHARGED and is NOT inherited: the value of this functor on a quasi-compact test scheme is \
+the source's F(T) itself, not a quotient of it. UnionRel IS an equivalence relation, being cofinal \
+equality ...UnionEquivalenceRelation.unionRel_iff_cofinallyEqual and \
+...UnionEquivalenceRelation.unionRel_equivalence so two quadruples of positive degree have the \
+same point of F(T) EXACTLY when they are equivalent \
+(...UnionEquivalenceRelation.F.mk_eq_mk_iff_equivalent, and \
+...UnionEquivalenceRelation.F.mk_eq_mk_iff_strictlyEquivalent when the two degrees agree). The \
+brick that had been missing was NOT the implication (3) => (1) of Tag 01NW, which was already \
+proved as ...EquivalenceDescent.Quadruple.lcm_compatible_of_exists_compatible, but the converse of \
 ...PowerTransitionColimit.Quadruple.strictlyEquivalent_scale_of_compatibleAt, namely \
-...UnionEquivalenceRelation.Quadruple.compatibleAt_of_strictlyEquivalent_scale; neither Tag 01NB nor Tag \
-01NU is used for it."]
+...UnionEquivalenceRelation.Quadruple.compatibleAt_of_strictlyEquivalent_scale; neither Tag 01NB \
+nor Tag 01NU is used for it."]
 def F.limFunctor (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)) :
     Scheme.{u}ᵒᵖ ⥤ Type (u + 1) :=
   Scheme.QcExtension.functor (F.functor A)
@@ -201,7 +203,7 @@ structure DegreeRepresentation
   /-- The open `U_d ⊆ X` representing `F_d`. -/
   opens : ℤ → X.Opens
   /-- `X = ⋃_{d ≥ 1} U_d`. -/
-  isOpenCover : IsOpenCover fun d : {d : ℤ // 0 < d} => opens d.1
+  isOpenCover : IsOpenCover fun d : {d : ℤ // 0 < d} => opens d.val
   /-- `U_d ⊆ U_e` when `d ∣ e`, which is residue (iii)'s open immersion `U_d → U_e`. -/
   monotone : ∀ d e : ℤ, 0 < d → 0 < e → d ∣ e → opens d ≤ opens e
   /-- `U_d` represents `F_d` on quasi-compact test schemes, which is residue (i), Tag 01NU. -/
@@ -223,10 +225,10 @@ namespace DegreeRepresentation
 variable (R : DegreeRepresentation A X)
 
 /-- **The opens `U_d` are a directed cover of `X`**: `U_d` and `U_{d'}` both lie in `U_{d d'}`. -/
-theorem directed : Directed (· ≤ ·) fun d : {d : ℤ // 0 < d} => R.opens d.1 :=
-  fun d d' => ⟨⟨d.1 * d'.1, mul_pos d.2 d'.2⟩,
-    R.monotone d.1 _ d.2 (mul_pos d.2 d'.2) ⟨d'.1, rfl⟩,
-    R.monotone d'.1 _ d'.2 (mul_pos d.2 d'.2) ⟨d.1, mul_comm d.1 d'.1⟩⟩
+theorem directed : Directed (· ≤ ·) fun d : {d : ℤ // 0 < d} => R.opens d.val :=
+  fun d d' => ⟨⟨d.val * d'.val, mul_pos d.property d'.property⟩,
+    R.monotone d.val _ d.property (mul_pos d.property d'.property) ⟨d'.val, rfl⟩,
+    R.monotone d'.val _ d'.property (mul_pos d.property d'.property) ⟨d.val, mul_comm d.val d'.val⟩⟩
 
 /-! #### The classifying morphism of a class of one degree -/
 
@@ -277,24 +279,26 @@ It is well defined because the two identifications the union makes do not change
 equivalence inside one degree is already divided out in `F_d(W)`, and equivalence across degrees
 is absorbed by `Fd.scale_eq_of_equivalent` together with `classifyDeg_scale`. -/
 def classify {W : Scheme.{u}} (hW : CompactSpace W) (ξ : F A W) : W ⟶ X :=
-  Quot.lift (fun x : PositiveQuadruple ξ.1 A => R.classifyDeg x.1.1 x.1.2 hW (Fd.mk ξ.1 x.2))
+  Quot.lift (fun x : PositiveQuadruple ξ.1 A =>
+      R.classifyDeg x.1.val x.1.property hW (Fd.mk ξ.1 x.2))
     (fun x y hrel => by
       cases hrel with
       | @strict d P Q h => exact congrArg _ ((Fd.mk_eq_mk_iff P Q).mpr h)
       | @equivalent d d' P Q h =>
-          calc R.classifyDeg d.1 d.2 hW (Fd.mk ξ.1 P)
-              = R.classifyDeg (d'.1 * d.1) (mul_pos d'.2 d.2) hW
-                  (Fd.scale d'.2 (Fd.mk ξ.1 P)) :=
-                (R.classifyDeg_scale d.1 d'.1 d.2 d'.2 hW _).symm
-            _ = R.classifyDeg (d'.1 * d.1) (mul_pos d'.2 d.2) hW
-                  (Fd.congrDegree (mul_comm d.1 d'.1) (Fd.scale d.2 (Fd.mk ξ.1 Q))) :=
-                congrArg _ (Fd.scale_eq_of_equivalent d.2 d'.2 h)
-            _ = R.classifyDeg (d.1 * d'.1) (mul_pos d.2 d'.2) hW
-                  (Fd.scale d.2 (Fd.mk ξ.1 Q)) :=
-                R.classifyDeg_congrDegree (mul_pos d.2 d'.2) (mul_pos d'.2 d.2)
-                  (mul_comm d.1 d'.1) hW _
-            _ = R.classifyDeg d'.1 d'.2 hW (Fd.mk ξ.1 Q) :=
-                R.classifyDeg_scale d'.1 d.1 d'.2 d.2 hW _)
+          calc R.classifyDeg d.val d.property hW (Fd.mk ξ.1 P)
+              = R.classifyDeg (d'.val * d.val) (mul_pos d'.property d.property) hW
+                  (Fd.scale d'.property (Fd.mk ξ.1 P)) :=
+                (R.classifyDeg_scale d.val d'.val d.property d'.property hW _).symm
+            _ = R.classifyDeg (d'.val * d.val) (mul_pos d'.property d.property) hW
+                  (Fd.congrDegree (mul_comm d.val d'.val) (Fd.scale d.property (Fd.mk ξ.1 Q))) :=
+                congrArg _ (Fd.scale_eq_of_equivalent d.property d'.property h)
+            _ = R.classifyDeg (d.val * d'.val) (mul_pos d.property d'.property) hW
+                  (Fd.scale d.property (Fd.mk ξ.1 Q)) :=
+                R.classifyDeg_congrDegree (mul_pos d.property d'.property)
+                  (mul_pos d'.property d.property)
+                  (mul_comm d.val d'.val) hW _
+            _ = R.classifyDeg d'.val d'.property hW (Fd.mk ξ.1 Q) :=
+                R.classifyDeg_scale d'.val d.val d'.property d.property hW _)
     ξ.2
 
 /-- The classifying morphism of the point of `F(W)` given by a quadruple `P` of degree `d` is
@@ -346,8 +350,8 @@ theorem classify_surjective {W : Scheme.{u}} (hW : CompactSpace W) :
   have := hW
   obtain ⟨d, ψ, hψ⟩ :=
     Scheme.exists_factorization_of_directed R.isOpenCover R.directed φ
-  refine ⟨Fd.toF d.2 ((R.equiv d.1 d.2 W hW).symm ψ), ?_⟩
-  rwa [R.classify_toF hW d.2, classifyDeg_def, Equiv.apply_symm_apply]
+  refine ⟨Fd.toF d.property ((R.equiv d.val d.property W hW).symm ψ), ?_⟩
+  rwa [R.classify_toF hW d.property, classifyDeg_def, Equiv.apply_symm_apply]
 
 /-- **The bundle represents `F` on the quasi-compact test schemes.** -/
 def qcClassifying : Scheme.QcClassifying (F.functor A) X where

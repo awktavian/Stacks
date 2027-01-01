@@ -101,7 +101,7 @@ of its image in `S`: choose the affine open of `S` first and then shrink inside 
 image. This is what reduces a condition local on `S'` to a condition on pairs of affine opens
 `V ⊆ g ⁻¹ᵁ U`. -/
 theorem isOpenCover_affinePairs (g : S' ⟶ S) :
-    IsOpenCover (fun p : AffinePair g => p.1.2) := by
+    IsOpenCover (fun p : AffinePair g => p.val.2) := by
   refine le_antisymm le_top fun x _ => ?_
   obtain ⟨U, hU, hxU, -⟩ :=
     AlgebraicGeometry.exists_isAffineOpen_mem_and_subset (X := S) (x := g.base x)

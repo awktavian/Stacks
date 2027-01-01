@@ -98,7 +98,6 @@ statement carries a restriction of scalars between them, which is the correction
 open CategoryTheory Opposite
 open Stacks.Sheaves.Differentials (restrictedCommRing restrictedModules)
 
-attribute [local instance_reducible] CategoryTheory.sheafCompose
 
 universe u
 

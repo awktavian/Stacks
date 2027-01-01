@@ -107,7 +107,7 @@ The standard model `CategoryTheory.HasDerivedCategory.standard` is selected by a
 `attribute [local instance]`, as in
 `StacksFrontier/AlgebraicGeometry/Spaces/Perfect/LimitDerivedHom.lean`: the raised priority and the
 hand-written `Abelian` instance of
-`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ApproximationAffine.lean` are needed only in a
+`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ModulesAtSchemeUniverse.lean` are needed only in a
 file whose import closure contains `AlgebraicGeometry.derivedTilde` and the locally small models,
 and the single import above does not bring either in.
 
@@ -128,6 +128,10 @@ universe; they match the statement of Stacks 09RI, which consumes the same ones.
 * [Stacks Project, Lemma 75.13.5 (Tag 08HG)](https://stacks.math.columbia.edu/tag/08HG)
 * [Stacks Project, Definition 36.11.1 (Tag 0F8I)](https://stacks.math.columbia.edu/tag/0F8I)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 

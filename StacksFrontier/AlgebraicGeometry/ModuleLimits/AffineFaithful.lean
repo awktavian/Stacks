@@ -57,7 +57,7 @@ theorem affinePushforwardFaithful : AffinePushforwardFaithful.{u} := by
   intro X Y f _ M N hM hN g h hgh
   let _ := hM
   let _ := hN
-  let W : Y.affineOpens → X.Opens := fun V => f ⁻¹ᵁ V.1
+  let W : Y.affineOpens → X.Opens := fun V => f ⁻¹ᵁ V.val
   have hW : ∀ x : X, ∃ a, x ∈ W a := by
     intro x
     have hx : f.base x ∈ (⊤ : Y.Opens) := trivial
@@ -67,12 +67,12 @@ theorem affinePushforwardFaithful : AffinePushforwardFaithful.{u} := by
   have hpush : ∀ V : Y.Opens, g.app (f ⁻¹ᵁ V) = h.app (f ⁻¹ᵁ V) := fun V ↦
     congrArg (fun k => Scheme.Modules.Hom.app k V) hgh
   refine hom_ext_of_restrict_cover W hW fun a ↦ ?_
-  have hWa : IsAffineOpen (W a) := IsAffineHom.isAffine_preimage _ a.2
+  have hWa : IsAffineOpen (W a) := IsAffineHom.isAffine_preimage _ a.property
   have : IsAffine (W a).toScheme := hWa
   have hMq : (M.restrict (W a).ι).IsQuasicoherent := inferInstance
   have hNq : (N.restrict (W a).ι).IsQuasicoherent := inferInstance
   exact hom_ext_of_app_top fun m ↦
-    hom_app_eq_of_opens_eq (Scheme.Opens.ι_image_top (W a)) (hpush a.1) m
+    hom_app_eq_of_opens_eq (Scheme.Opens.ι_image_top (W a)) (hpush a.val) m
 
 /-- For an affine morphism of schemes, the counit of `pullback f ⊣ pushforward f` is an
 epimorphism at every quasi-coherent module. -/

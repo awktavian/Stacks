@@ -70,7 +70,7 @@ theorem smallEtaleMorphism_pushforward_preservesEpimorphisms_of_isFinite {X Y : 
     ⟨fun {_ _} φ _ => by
       have e := NatIso.naturality_1
         (Space.smallToposMorphism_comparison T.fppfSite S T.fppf_mem f) φ
-      show Epi ((Functor.sheafPushforwardContinuous
+      change Epi ((Functor.sheafPushforwardContinuous
         (Space.spacesBaseChange T.fppfSite S T.fppf_mem f).functor (Type (u + 1))
         (Space.SpacesEtale.topology T.fppfSite S T.fppf_mem X)
         (Space.SpacesEtale.topology T.fppfSite S T.fppf_mem Y) ⋙
@@ -172,7 +172,7 @@ theorem bigEtaleRestrictionPushforward_preservesEpimorphisms_of_isFinite {X Y : 
     have h₁ : Epi ((smallEtaleRestriction T (pullback.fst f V.hom)).map φ) :=
       Functor.map_epi _ φ
     have : Epi ((smallEtaleRestriction T V.hom).map (P.map φ)) := by
-      show Epi ((P ⋙ smallEtaleRestriction T V.hom).map φ)
+      change Epi ((P ⋙ smallEtaleRestriction T V.hom).map φ)
       rw [← NatIso.naturality_2 e φ]
       exact epi_comp' (IsIso.epi_of_iso _)
         (epi_comp' (Functor.map_epi (smallEtalePushforward T (pullback.snd f V.hom)) _)
@@ -269,7 +269,8 @@ def bigToSmallEtaleDerivedPushforwardIsoOfIsFinite {X Y : T.Spaces} (f : Y ⟶ X
     (Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso _ _).symm ≪≫
     Stacks.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
       (bigToSmallEtaleAbelianPushforwardIso T f
-        ((Space.isFinite_iff_isAffineHom_and_isProper T.fppfSite S T.fppf_mem Y.2 X.2 f.hom).mp
+        ((Space.isFinite_iff_isAffineHom_and_isProper T.fppfSite S T.fppf_mem Y.property X.property
+            f.hom).mp
           hf).2 h0A3U) ≪≫
     Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso _ _ ≪≫
     Functor.isoWhiskerLeft _ iB.symm

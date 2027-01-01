@@ -90,17 +90,18 @@ public theorem idealPowerMultiple_pushforward_eq_bot_iff (I : X.IdealSheafData) 
     (M : Z.Modules) :
     idealPowerMultiple I m ((Scheme.Modules.pushforward i).obj M) = ⊥ ↔
       idealPowerMultiple (I.comap i) m M = ⊥ := by
-  have hmap : ∀ U : X.affineOpens, (I.comap i).ideal ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ ^ m =
-      Ideal.map (i.app U.1).hom (I.ideal U ^ m) := fun U => by
+  have hmap : ∀ U : X.affineOpens, (I.comap i).ideal ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ ^ m =
+      Ideal.map (i.app U.val).hom (I.ideal U ^ m) := fun U => by
     rw [Ideal.map_pow, ideal_comap_preimage i I U]
   refine ⟨fun h => ?_, fun h => ?_⟩
   · refine idealPowerMultiple_eq_bot_of_basis (I.comap i) m M
-      (fun U : X.affineOpens => (⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ : Z.affineOpens))
+      (fun U : X.affineOpens => (⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ : Z.affineOpens))
       (fun W z hz => exists_affineOpen_preimage_le i W z hz) ?_
     intro U c hc y
     rw [hmap U] at hc
     refine Submodule.span_induction
-      (p := fun c _ => ∀ w : Γ(M, (⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ : Z.affineOpens).1), c • w = 0)
+      (p := fun c _ => ∀ w : Γ(M, (⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ : Z.affineOpens).val),
+          c • w = 0)
       ?_ ?_ ?_ ?_ hc y
     · rintro c ⟨a, ha, rfl⟩ w
       exact affine_sections_annihilated_of_idealPowerMultiple_eq_bot h U ha w
@@ -110,10 +111,10 @@ public theorem idealPowerMultiple_pushforward_eq_bot_iff (I : X.IdealSheafData) 
     · intro a c _ hcw w
       rw [smul_assoc, hcw w, smul_zero]
   · refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun U r hr x => ?_
-    have hr' : (i.app U.1).hom r ∈ (I.comap i).ideal ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ ^ m :=
+    have hr' : (i.app U.val).hom r ∈ (I.comap i).ideal ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ ^ m :=
       hmap U ▸ Ideal.mem_map_of_mem _ hr
     exact affine_sections_annihilated_of_idealPowerMultiple_eq_bot h
-      ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ hr' x
+      ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ hr' x
 
 /-! ### Direct image on morphisms -/
 

@@ -94,8 +94,8 @@ noncomputable def diagonalSmallBaseChangeModulePushforwardIso (f : X ⟶ Y)
 /-- The sections of the direct image of a module along the diagonal over an étale chart `V` of
 `X ×_Y X` are its sections over the base-changed chart `V ×_{X ×_Y X} X`. -/
 theorem diagonalSmallBaseChangeModulePushforward_obj_val_obj (f : X ⟶ Y)
-    (hsep : IsSeparated B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+    (hsep : IsSeparated B S hS f.hom) (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
     (((smallBaseChangeModulePushforward.{u, u} B S hS (selfFibreDiagonal B S hS f)
         (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).obj M).val.obj
           (Opposite.op V) : Type u) =
@@ -107,8 +107,8 @@ theorem diagonalSmallBaseChangeModulePushforward_obj_val_obj (f : X ⟶ Y)
 cartesian projection `V ×_{X ×_Y X} X ⟶ V` of charts. -/
 theorem diagonalSmallBaseChangeAdjunction_unit_app_val_app (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    (N : Modules.{u, u} B S hS (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2)
-    (V : (SmallEtale B S hS (selfFibreSquare B S hS f).1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property)
+    (V : (SmallEtale B S hS (selfFibreSquare B S hS f).obj)ᵒᵖ)
     (x : ((N.val.obj V : ModuleCat _) : Type u)) :
     ((diagonalSmallBaseChangeAdjunction B S hS f het hsep).unit.app N).val.app V x =
       N.val.map ((smallEtalePostcompBaseChangeAdjunction B S hS
@@ -122,11 +122,11 @@ theorem diagonalSmallBaseChangeAdjunction_unit_app_val_app (f : X ⟶ Y)
 diagonal is the cartesian projection `V ×_{X ×_Y X} X ⟶ V`. -/
 theorem diagonalSmallEtalePostcompBaseChangeAdjunction_counit_left (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
     ((smallEtalePostcompBaseChangeAdjunction B S hS (selfFibreDiagonal B S hS f)
         (isEtale_selfFibreDiagonal B S hS f het)
         (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).counit.app V).hom.left =
-      (relativelyRepresentable_selfFibreDiagonal B S hS f hsep).snd V.1.hom :=
+      (relativelyRepresentable_selfFibreDiagonal B S hS f hsep).snd V.obj.hom :=
   smallEtalePostcompBaseChangeAdjunction_counit_left B S hS (selfFibreDiagonal B S hS f)
     (isEtale_selfFibreDiagonal B S hS f het)
     (relativelyRepresentable_selfFibreDiagonal B S hS f hsep) V
@@ -137,7 +137,7 @@ theorem diagonalSmallEtalePostcompBaseChangeAdjunction_counit_left (f : X ⟶ Y)
 adjunction between pullback and direct image of modules. -/
 noncomputable def splitEpiDiagonalUnitOfSplitEpiChartUnit (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    (N : Modules.{u, u} B S hS (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2)
+    (N : Modules.{u, u} B S hS (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property)
     (hsplit : SplitEpi ((diagonalSmallBaseChangeAdjunction B S hS f het hsep).unit.app N)) :
     SplitEpi ((modulePullbackAdjunction B S hS (selfFibreDiagonal B S hS f)).unit.app N) :=
   Stacks.Adjunction.splitEpiUnitOfSplitEpiUnitOfIsoLeft
@@ -151,7 +151,7 @@ the unit of the chart-level adjunction `Δ^* ⊣ (- ×_{X ×_Y X} X)` is a split
 with `p : X ×_Y X ⟶ X` the first projection, then the counit `f^*f_*ℱ ⟶ ℱ` is a split
 epimorphism. -/
 noncomputable def counitSplitEpiOfSplitEpiChartUnit (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
-    (hsep : IsSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hsep : IsSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hsplit : SplitEpi ((diagonalSmallBaseChangeAdjunction B S hS f het hsep).unit.app
       ((etaleModulePullback.{u, u} B S hS (selfFibreFst B S hS f)
         (isEtale_selfFibreFst B S hS f het)).obj F))) :

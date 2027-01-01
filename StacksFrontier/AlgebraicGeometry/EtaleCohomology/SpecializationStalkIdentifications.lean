@@ -50,9 +50,11 @@ This file proves that both displayed identifications are isomorphisms and draws 
   `F_x ⟶ Γ(x, x⁻¹F)` is an isomorphism.
 * `AlgebraicGeometry.isIso_etaleStalkToSectionsAb_id` — **Theorem 03Q9 applied to `id_S`, in
   degree zero**: the comparison `F_s ⟶ Γ(Spec(𝒪^{sh}_{S,s}), p⁻¹F)` is an isomorphism.
-* `AlgebraicGeometry.smallEtaleSpecializationStalkAb_eq_sectionsRestrictionAb` — **[Stacks, Tag
-  0GJ3]**: under the two identifications, both isomorphisms, the specialization map `sp` is the
-  map induced by pullback of sections along `t`.
+* `AlgebraicGeometry.smallEtaleSpecializationStalkAb_eq_sectionsRestrictionAb` — the statement
+  of [Stacks, Tag 0GJ3] for abelian sheaves: under the two identifications, both isomorphisms, the
+  specialization map `sp` is the map induced by pullback of sections along `t`. The statement for
+  sheaves of sets is in
+  `StacksFrontier/AlgebraicGeometry/EtaleCohomology/SpecializationStalkSets.lean`.
 
 ## References
 
@@ -84,11 +86,12 @@ neighbourhoods of `σ`, then the filtered colimit computing the stalk at `σ` is
 `(W₀, v₀)`, so the germ map there is invertible. -/
 theorem isIso_toPresheafFiber_of_isInitial (W₀ : T.Etale)
     (v₀ : (Scheme.pointSmallEtale σ).fiber.obj W₀)
-    (hinit : IsInitial (show (Scheme.pointSmallEtale σ).fiber.Elements from ⟨W₀, v₀⟩))
+    (hinit : IsInitial (show (Scheme.pointSmallEtale σ).fiber.Elements from
+      (Scheme.pointSmallEtale σ).fiber.elementsMk W₀ v₀))
     (P : T.Etaleᵒᵖ ⥤ Ab.{u + 1}) :
     IsIso ((Scheme.pointSmallEtale σ).toPresheafFiber W₀ v₀ P) :=
   ((Scheme.pointSmallEtale σ).isColimitPresheafFiberCocone P).isIso_ι_app_of_isTerminal
-    (op ⟨W₀, v₀⟩) hinit.op
+    (op ((Scheme.pointSmallEtale σ).fiber.elementsMk W₀ v₀)) hinit.op
 
 /-- The comparison `Γ(T, G) ⟶ G_σ` from the global sections of an abelian sheaf on the small
 étale site of `T` to its stalk at a geometric point `σ` of `T`: read a global section as a
@@ -119,13 +122,13 @@ of a geometric point `σ`, is an initial étale neighbourhood of `σ`, then the 
 theorem isIso_smallEtaleGlobalSectionsToStalkAb
     (eσ : (Scheme.pointSmallEtale σ).fiber.obj (Scheme.Etale.mk (𝟙 T)))
     (hinit : IsInitial (show (Scheme.pointSmallEtale σ).fiber.Elements from
-      ⟨Scheme.Etale.mk (𝟙 T), eσ⟩)) :
+      (Scheme.pointSmallEtale σ).fiber.elementsMk (Scheme.Etale.mk (𝟙 T)) eσ)) :
     IsIso (smallEtaleGlobalSectionsToStalkAb σ eσ) := by
   have happ : ∀ G : Sheaf (smallEtaleTopology T) Ab.{u + 1},
       IsIso ((smallEtaleGlobalSectionsToStalkAb σ eσ).app G) := by
     intro G
     have := isIso_toPresheafFiber_of_isInitial σ (Scheme.Etale.mk (𝟙 T)) eσ hinit G.obj
-    show IsIso ((Sheaf.ΓNatIsoSheafSections (smallEtaleTopology T) Ab.{u + 1}
+    change IsIso ((Sheaf.ΓNatIsoSheafSections (smallEtaleTopology T) Ab.{u + 1}
         (isTerminalEtaleMkId T)).hom.app G ≫
       (Scheme.pointSmallEtale σ).toPresheafFiber (Scheme.Etale.mk (𝟙 T)) eσ G.obj)
     infer_instance
@@ -206,7 +209,7 @@ which restricts the germ at `x` of a section over `(W, v)` along `ρ W v` is an 
 theorem isIso_stalkToSectionsAb_of_isInitial
     (eσ : (Scheme.pointSmallEtale σ).fiber.obj (Scheme.Etale.mk (𝟙 T))) (heσ : eσ.left = σ)
     (hinit : IsInitial (show (Scheme.pointSmallEtale σ).fiber.Elements from
-      ⟨Scheme.Etale.mk (𝟙 T), eσ⟩))
+      (Scheme.pointSmallEtale σ).fiber.elementsMk (Scheme.Etale.mk (𝟙 T)) eσ))
     {x : Spec (.of Ω) ⟶ X} (hx : σ ≫ g = x)
     (A : smallEtaleStalkAb x ⟶
       smallEtalePullbackAb g ⋙ Sheaf.Γ (smallEtaleTopology T) Ab.{u + 1})
@@ -344,12 +347,12 @@ specialization map `sp : F_s ⟶ F_{t ≫ p}` of Stacks 0GJ2 *is* the map induce
 pullback of sections along `t`, that is, it is the composite of the first identification, the
 restriction of sections along `t`, and the inverse of the second.
 
-Here the first identification is `AlgebraicGeometry.etaleStalkSectionsAbIso`, the second is
+Here `F` is an abelian sheaf, the first identification is
+`AlgebraicGeometry.etaleStalkSectionsAbIso`, the second is
 `AlgebraicGeometry.geometricStalkPullbackSectionsAbIso`, and restriction of sections along `t` is
-`Stacks.EtaleCohomology.smallEtaleSectionsRestrictionAb`. -/
-@[stacks 0GJ3 "the specialization map is pullback of sections along `t`, read through the two \
-identifications F_s = Γ(Spec 𝒪^sh_{S,s}, p⁻¹F) (03Q9 at the identity) and \
-F_{t ≫ p} = Γ(t, t⁻¹p⁻¹F) (03Q1), both isomorphisms"]
+`Stacks.EtaleCohomology.smallEtaleSectionsRestrictionAb`. The same statement for every sheaf of
+sets on the small étale site of `S`, which is the setting of Section 0GJ2 and of Tag 0GJ3, is
+`AlgebraicGeometry.smallEtaleSpecializationStalkSet_eq_sectionsRestrictionSet`. -/
 theorem smallEtaleSpecializationStalkAb_eq_sectionsRestrictionAb :
     smallEtaleSpecializationStalkAb B S hS s t =
       (etaleStalkSectionsAbIso B S hS s).hom ≫

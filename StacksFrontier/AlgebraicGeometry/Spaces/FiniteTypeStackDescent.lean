@@ -76,8 +76,8 @@ theorem toPresheaf_map {a b : FiniteTypeSpaces B S hS} (φ : a ⟶ b) :
 /-- The structure morphism of an object of the fibre over `V` of the projection from finite-type
 algebraic spaces, as a morphism of presheaves to the representable presheaf of `V`. -/
 def fibreStructure {V : BigFppfOver B S hS} (x : (finiteTypeSpacesProjection B S hS).Fiber V) :
-    (toPresheaf B S hS).obj x.1 ⟶ yoneda.obj V :=
-  x.1.obj.hom ≫ yoneda.map (eqToHom x.2)
+    (toPresheaf B S hS).obj x.val ⟶ yoneda.obj V :=
+  x.val.obj.hom ≫ yoneda.map (eqToHom x.property)
 
 /-- A morphism of finite-type algebraic spaces lying over `g` has base morphism `g`. -/
 private theorem right_eq_of_isHomLift {a b : FiniteTypeSpaces B S hS}
@@ -96,7 +96,8 @@ theorem hom_comp_structure {a b : FiniteTypeSpaces B S hS} {V W : BigFppfOver B 
       (a.obj.hom ≫ yoneda.map (eqToHom ha)) ≫ yoneda.map g := by
   subst ha hb
   obtain rfl := right_eq_of_isHomLift g φ
-  simpa using φ.hom.w
+  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.comp_id]
+  exact φ.hom.w
 
 /-- A cartesian morphism of finite-type algebraic spaces over varying schemes is a fibre product
 square of presheaves (Stacks 04U9), read through the identifications of the bases with `V` and
@@ -150,10 +151,10 @@ theorem isCartesian_of_isPullback {a b : FiniteTypeSpaces B S hS} (φ : a ⟶ b)
 @[reassoc]
 theorem map_comp_fibreStructure {V W : BigFppfOver B S hS}
     {x : (finiteTypeSpacesProjection B S hS).Fiber V}
-    {y : (finiteTypeSpacesProjection B S hS).Fiber W} (g : V ⟶ W) (φ : x.1 ⟶ y.1)
+    {y : (finiteTypeSpacesProjection B S hS).Fiber W} (g : V ⟶ W) (φ : x.val ⟶ y.val)
     [(finiteTypeSpacesProjection B S hS).IsHomLift g φ] :
     (toPresheaf B S hS).map φ ≫ fibreStructure y = fibreStructure x ≫ yoneda.map g :=
-  hom_comp_structure g φ x.2 y.2
+  hom_comp_structure g φ x.property y.property
 
 /-- A morphism of one fibre commutes with the structure morphisms of `fibreStructure`. -/
 @[reassoc (attr := simp)]
@@ -162,22 +163,23 @@ theorem fiberInclusion_map_comp_fibreStructure {V : BigFppfOver B S hS}
     (toPresheaf B S hS).map (Functor.Fiber.fiberInclusion.map m) ≫ fibreStructure y =
       fibreStructure x := by
   have : (finiteTypeSpacesProjection B S hS).IsHomLift (𝟙 V)
-      (Functor.Fiber.fiberInclusion.map m) := m.2
-  simpa using map_comp_fibreStructure (𝟙 V) (Functor.Fiber.fiberInclusion.map m)
+      (Functor.Fiber.fiberInclusion.map m) := m.property
+  simpa only [CategoryTheory.Functor.map_id, Category.comp_id] using
+    map_comp_fibreStructure (𝟙 V) (Functor.Fiber.fiberInclusion.map m)
 
 /-- The chosen cartesian lift of `g` at `x` is a fibre product square of presheaves. -/
 theorem isPullback_pullbackMap {V W : BigFppfOver B S hS}
     (x : (finiteTypeSpacesProjection B S hS).Fiber V) (g : W ⟶ V) :
-    IsPullback ((toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap x.2 g))
+    IsPullback ((toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap x.property g))
       (fibreStructure (Functor.pullbackFiber _ x g)) (fibreStructure x) (yoneda.map g) := by
-  have := Functor.IsPreFibered.pullbackMap.IsCartesian x.2 g
+  have := Functor.IsPreFibered.pullbackMap.IsCartesian x.property g
   exact isPullback_of_isCartesian g _ _ _
 
 /-- The chosen cartesian lift of `g` commutes with the structure morphisms. -/
 @[reassoc (attr := simp)]
 theorem pullbackMap_comp_fibreStructure {V W : BigFppfOver B S hS}
     (x : (finiteTypeSpacesProjection B S hS).Fiber V) (g : W ⟶ V) :
-    (toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap x.2 g) ≫ fibreStructure x =
+    (toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap x.property g) ≫ fibreStructure x =
       fibreStructure (Functor.pullbackFiber _ x g) ≫ yoneda.map g :=
   (isPullback_pullbackMap x g).w
 

@@ -50,12 +50,12 @@ theorem spacesEtale_generator_sieve_covering
     ⟨G.obj A, { I₀ := ULift.{u + 2, u + 1} F.I₀
                 X := fun i ↦ G.obj (F.X i.down)
                 f := fun i ↦ G.map (F.f i.down) }⟩
-  have hE : Space.IsEtaleCovering T.schemeSite S T.scheme_mem (fun i ↦ (E.2.X i).1)
+  have hE : Space.IsEtaleCovering T.schemeSite S T.scheme_mem (fun i ↦ (E.2.X i).obj)
       (fun i ↦ (E.2.f i).hom) := by
     refine ⟨(G.obj A).property, fun i ↦ (G.obj (F.X i.down)).property, fun i ↦ ?_, ?_⟩
     · exact Space.isEtale_of_isEtale_over T.schemeSite S T.scheme_mem
         (G.obj (F.X i.down)).property (G.obj A).property Z.property
-        (G.map (F.f i.down)).hom ((F.X i.down).1.hom).hom A.1.hom.hom
+        (G.map (F.f i.down)).hom ((F.X i.down).obj.hom).hom A.obj.hom.hom
         (F.X i.down).property A.property
         (congrArg (fun k ↦ k.hom) (Over.w (F.f i.down).hom))
     · ext x
@@ -100,7 +100,7 @@ instance spacesEtaleInclusion_isContinuous :
     (F := Space.SpacesEtale.inclusion T.schemeSite S T.scheme_mem Z) (J := J) (K := K) hle
   have hK : K.toGrothendieck ≤ BigFppfSpaceOver.topology T Z :=
     GrothendieckTopology.toGrothendieck_toPrecoverage_le _
-  exact ⟨fun G ↦ hcont.op_comp_isSheaf_of_types ⟨G.1, Presheaf.IsSheaf.of_le hK G.2⟩⟩
+  exact ⟨fun G ↦ hcont.op_comp_isSheaf_of_types ⟨G.obj, Presheaf.IsSheaf.of_le hK G.property⟩⟩
 
 /-- **The inclusion of the spaces-étale site of `Z` into its big fppf site is a morphism of
 sites** `(Spaces/Z)_{fppf} → Z_{spaces,étale}`. -/

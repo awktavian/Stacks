@@ -133,49 +133,49 @@ end Cardinal
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (Y : AlgebraicSpaces B S hS) (y : GeometricPoint B S hS Y.1)
+  (Y : AlgebraicSpaces B S hS) (y : GeometricPoint B S hS Y.obj)
 
 /-- A chosen small étale neighbourhood of `ȳ` whose chart is an affine scheme. -/
 def affineEtaleNeighborhood : SmallEtaleNeighborhood y :=
   (exists_smallEtaleNeighborhoodHom_isAffine B S hS Y y
-    (nonempty_smallEtaleNeighborhood Y.2 y).some).choose
+    (nonempty_smallEtaleNeighborhood Y.property y).some).choose
 
 /-- The chart `U₀` of the chosen affine étale neighbourhood of `ȳ` is an affine scheme. -/
 instance isAffine_affineEtaleNeighborhood :
     IsAffine (chartScheme (affineEtaleNeighborhood Y y).chart) :=
   (exists_smallEtaleNeighborhoodHom_isAffine B S hS Y y
-    (nonempty_smallEtaleNeighborhood Y.2 y).some).choose_spec.choose_spec
+    (nonempty_smallEtaleNeighborhood Y.property y).some).choose_spec.choose_spec
 
 /-- **A model of the étale local ring `𝒪_{Y, ȳ}` in `Type u`**: the strict henselization of the
 local ring of the chosen affine étale neighbourhood, which is `𝒪_{Y, ȳ}` by Stacks 04KF. -/
 abbrev etaleLocalRingModel : Type u :=
-  (chartHenselizationTower B S hS Y.1 (affineEtaleNeighborhood Y y)).strictHenselization
+  (chartHenselizationTower B S hS Y.obj (affineEtaleNeighborhood Y y)).strictHenselization
 
 /-- The model of the étale local ring is the étale local ring (Stacks 04KF). -/
-def etaleLocalRingModelEquiv : etaleLocalRingModel Y y ≃+* etaleLocalRing B S hS Y.1 y :=
-  chartStrictHenselizationEquiv B S hS Y.1 Y.2 (affineEtaleNeighborhood Y y)
+def etaleLocalRingModelEquiv : etaleLocalRingModel Y y ≃+* etaleLocalRing B S hS Y.obj y :=
+  chartStrictHenselizationEquiv B S hS Y.obj Y.property (affineEtaleNeighborhood Y y)
 
 /-- The germ map `Γ(U₀, 𝒪) ⟶ A` at `ȳ` on the chosen affine neighbourhood: the germ at the point
 under `ȳ`, followed by the structure map of the strict henselization. -/
 def etaleLocalRingModelGerm :
     Γ(chartScheme (affineEtaleNeighborhood Y y).chart, ⊤) →+* etaleLocalRingModel Y y :=
-  (algebraMap (chartLocalRing B S hS Y.1 (affineEtaleNeighborhood Y y))
+  (algebraMap (chartLocalRing B S hS Y.obj (affineEtaleNeighborhood Y y))
     (etaleLocalRingModel Y y)).comp
     ((chartScheme (affineEtaleNeighborhood Y y).chart).presheaf.germ ⊤
-      (chartPoint B S hS Y.1 (affineEtaleNeighborhood Y y)) trivial).hom
+      (chartPoint B S hS Y.obj (affineEtaleNeighborhood Y y)) trivial).hom
 
 /-- The model germ map, followed by the comparison with the étale local ring, is the germ map of
 the étale local ring on the chosen neighbourhood. -/
 theorem etaleLocalRingModelEquiv_germ (a : Γ(chartScheme (affineEtaleNeighborhood Y y).chart, ⊤)) :
     etaleLocalRingModelEquiv Y y (etaleLocalRingModelGerm Y y a) =
-      etaleLocalRingGerm B S hS Y.1 y (op (affineEtaleNeighborhood Y y)) a :=
-  chartLocalRingToEtaleLocalRing_germ B S hS Y.1 Y.2 (affineEtaleNeighborhood Y y) a
+      etaleLocalRingGerm B S hS Y.obj y (op (affineEtaleNeighborhood Y y)) a :=
+  chartLocalRingToEtaleLocalRing_germ B S hS Y.obj Y.property (affineEtaleNeighborhood Y y) a
 
 /-- The model germ map is flat: a localization followed by a strict henselization. -/
 theorem flat_etaleLocalRingModelGerm : (etaleLocalRingModelGerm Y y).Flat := by
   let V := affineEtaleNeighborhood Y y
   let X := chartScheme V.chart
-  let x := chartPoint B S hS Y.1 V
+  let x := chartPoint B S hS Y.obj V
   let : Algebra Γ(X, ⊤) (X.presheaf.stalk x) := (X.presheaf.germ ⊤ x trivial).hom.toAlgebra
   have : IsLocalization.AtPrime (X.presheaf.stalk x)
       ((isAffineOpen_top X).primeIdealOf ⟨x, trivial⟩).asIdeal :=
@@ -183,22 +183,22 @@ theorem flat_etaleLocalRingModelGerm : (etaleLocalRingModelGerm Y y).Flat := by
   have h₁ : (X.presheaf.germ ⊤ x trivial).hom.Flat :=
     RingHom.flat_algebraMap_iff.1 (IsLocalization.flat _
       ((isAffineOpen_top X).primeIdealOf ⟨x, trivial⟩).asIdeal.primeCompl)
-  have h₂ : (algebraMap (chartLocalRing B S hS Y.1 V) (etaleLocalRingModel Y y)).Flat := by
-    let T := chartHenselizationTower B S hS Y.1 V
-    have : Module.Flat (chartLocalRing B S hS Y.1 V) T.henselization := T.henselizationIsFlat
+  have h₂ : (algebraMap (chartLocalRing B S hS Y.obj V) (etaleLocalRingModel Y y)).Flat := by
+    let T := chartHenselizationTower B S hS Y.obj V
+    have : Module.Flat (chartLocalRing B S hS Y.obj V) T.henselization := T.henselizationIsFlat
     have : Module.Flat T.henselization T.strictHenselization := T.strictHenselizationIsFlat
-    have : IsScalarTower (chartLocalRing B S hS Y.1 V) T.henselization T.strictHenselization :=
+    have : IsScalarTower (chartLocalRing B S hS Y.obj V) T.henselization T.strictHenselization :=
       T.isScalarTower
     exact RingHom.flat_algebraMap_iff.2
-      (Module.Flat.trans (chartLocalRing B S hS Y.1 V) T.henselization T.strictHenselization)
+      (Module.Flat.trans (chartLocalRing B S hS Y.obj V) T.henselization T.strictHenselization)
   exact h₁.comp h₂
 
 variable {Y y} in
 /-- For `Y` locally Noetherian the model of the étale local ring is Noetherian. -/
 theorem isNoetherianRing_etaleLocalRingModel
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     IsNoetherianRing (etaleLocalRingModel Y y) :=
-  have := isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS Y.1 Y.2 hY y
+  have := isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS Y.obj Y.property hY y
   isNoetherianRing_of_ringEquiv _ (etaleLocalRingModelEquiv Y y).symm
 
 /-- The residue field of the model of the étale local ring is no larger than the field of the
@@ -206,7 +206,7 @@ geometric point: it is a separable closure inside that field. -/
 theorem mk_residueField_etaleLocalRingModel_le :
     Cardinal.mk (ResidueField (etaleLocalRingModel Y y)) ≤ Cardinal.mk y.val.carrier := by
   let V := affineEtaleNeighborhood Y y
-  let T := chartHenselizationTower B S hS Y.1 V
+  let T := chartHenselizationTower B S hS Y.obj V
   obtain ⟨e, -⟩ := T.strictHenselizationIsHenselization.exists_residueFieldEquiv
   exact (Cardinal.mk_congr e.symm.toEquiv).le.trans
     (Cardinal.mk_le_of_injective Subtype.val_injective)
@@ -216,7 +216,7 @@ variable {Y y} in
 Noetherian: its model `A` is a Noetherian local ring whose residue field embeds in the field of
 `ȳ`, so `#A ≤ (max ℵ₀ #κ(ȳ)) ^ ℵ₀`, which the strong limit cutoff of the site exceeds. -/
 theorem contains_spec_etaleLocalRingModel
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     B.Contains (Spec (.of (etaleLocalRingModel Y y))) := by
   have := isNoetherianRing_etaleLocalRingModel (y := y) hY
   refine Scheme.size_Spec_lt_of_mk_le B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit _ y.val.contained
@@ -252,10 +252,10 @@ theorem etaleLocalRingSpecToChartScheme_appTop
 étale local ring, followed by the identification of its residue field with the separable
 closure of `κ(u₀)` inside the field `κ(ȳ)` of the geometric point. -/
 def etaleLocalRingModelEval : etaleLocalRingModel Y y →+* y.val.carrier :=
-  (IntermediateField.val (separableClosure (ResidueField (chartLocalRing B S hS Y.1
+  (IntermediateField.val (separableClosure (ResidueField (chartLocalRing B S hS Y.obj
       (affineEtaleNeighborhood Y y)))
       (chartGeometricPoint (affineEtaleNeighborhood Y y)).residueField)).toRingHom.comp
-    ((chartHenselizationTower B S hS Y.1
+    ((chartHenselizationTower B S hS Y.obj
       (affineEtaleNeighborhood Y y)).strictHenselizationResidueEquiv.symm.toRingHom.comp
       (residue (etaleLocalRingModel Y y)))
 
@@ -267,19 +267,19 @@ theorem etaleLocalRingModelEval_eq_zero {a : etaleLocalRingModel Y y}
 /-- On the local ring `𝒪_{U₀, u₀}` of the chart, the evaluation at the closed point is the
 evaluation of germs at the geometric point `Spec κ(ȳ) ⟶ U₀`. -/
 theorem etaleLocalRingModelEval_algebraMap
-    (r : chartLocalRing B S hS Y.1 (affineEtaleNeighborhood Y y)) :
+    (r : chartLocalRing B S hS Y.obj (affineEtaleNeighborhood Y y)) :
     etaleLocalRingModelEval Y y (algebraMap _ (etaleLocalRingModel Y y) r) =
       Scheme.stalkClosedPointTo (chartGeometricPoint (affineEtaleNeighborhood Y y)).hom r := by
-  let T := chartHenselizationTower B S hS Y.1 (affineEtaleNeighborhood Y y)
-  let k := ResidueField (chartLocalRing B S hS Y.1 (affineEtaleNeighborhood Y y))
+  let T := chartHenselizationTower B S hS Y.obj (affineEtaleNeighborhood Y y)
+  let k := ResidueField (chartLocalRing B S hS Y.obj (affineEtaleNeighborhood Y y))
   let K := (chartGeometricPoint (affineEtaleNeighborhood Y y)).residueField
-  show ((T.strictHenselizationResidueEquiv.symm
+  change ((T.strictHenselizationResidueEquiv.symm
     (residue T.strictHenselization (algebraMap _ T.strictHenselization r)) : separableClosure k K) :
       K) = _
   rw [← T.strictHenselizationResidueEquiv_residue r, RingEquiv.symm_apply_apply]
-  show algebraMap k K (residue _ r) = _
+  change algebraMap k K (residue _ r) = _
   exact congrArg (fun φ : (chartScheme (affineEtaleNeighborhood Y y).chart).presheaf.stalk
-      (chartPoint B S hS Y.1 (affineEtaleNeighborhood Y y)) ⟶ CommRingCat.of K => φ r)
+      (chartPoint B S hS Y.obj (affineEtaleNeighborhood Y y)) ⟶ CommRingCat.of K => φ r)
     (Scheme.residue_descResidueField
       (f := Scheme.stalkClosedPointTo (chartGeometricPoint (affineEtaleNeighborhood Y y)).hom))
 
@@ -298,13 +298,13 @@ theorem etaleLocalRingSpecGeometricPoint_comp :
   let h := (chartGeometricPoint (affineEtaleNeighborhood Y y)).hom
   have hring : CommRingCat.ofHom (etaleLocalRingModelGerm Y y) ≫
       CommRingCat.ofHom (etaleLocalRingModelEval Y y) =
-      U.presheaf.germ ⊤ (chartPoint B S hS Y.1 (affineEtaleNeighborhood Y y)) trivial ≫
+      U.presheaf.germ ⊤ (chartPoint B S hS Y.obj (affineEtaleNeighborhood Y y)) trivial ≫
         Scheme.stalkClosedPointTo h := by
     ext a
     exact etaleLocalRingModelEval_algebraMap Y y _
   rw [etaleLocalRingSpecGeometricPoint, etaleLocalRingSpecToChartScheme, ← Spec.map_comp_assoc,
     hring, Spec.map_comp, Category.assoc, ← IsAffineOpen.fromSpec_top]
-  show Spec.map (Scheme.stalkClosedPointTo h) ≫ (isAffineOpen_top U).fromSpecStalk trivial = h
+  change Spec.map (Scheme.stalkClosedPointTo h) ≫ (isAffineOpen_top U).fromSpecStalk trivial = h
   exact (congrArg (Spec.map (Scheme.stalkClosedPointTo h) ≫ ·)
     (IsAffineOpen.fromSpecStalk_eq_fromSpecStalk _ _)).trans
     (Scheme.Spec_stalkClosedPointTo_fromSpecStalk h)
@@ -314,29 +314,29 @@ variable {Y y}
 /-- **`Spec 𝒪_{Y, ȳ}` as an object of the site**, through the model `A` of the étale local ring,
 over `S` through the chosen affine neighbourhood. -/
 def etaleLocalRingSpecObject
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     BigFppfOver B S hS :=
   Over.mk (ObjectProperty.homMk (etaleLocalRingSpecToChartScheme Y y ≫
       B.inclusion.map
-        ((SmallEtale.toOver B S hS Y.1).obj (affineEtaleNeighborhood Y y).chart).hom) :
+        ((SmallEtale.toOver B S hS Y.obj).obj (affineEtaleNeighborhood Y y).chart).hom) :
     B.obj (contains_spec_etaleLocalRingModel (y := y) hY) ⟶ B.obj hS)
 
 /-- The morphism `Spec 𝒪_{Y, ȳ} ⟶ U₀` in the site. -/
 def etaleLocalRingSpecToChart
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     etaleLocalRingSpecObject (y := y) hY ⟶
-      (SmallEtale.toOver B S hS Y.1).obj (affineEtaleNeighborhood Y y).chart :=
+      (SmallEtale.toOver B S hS Y.obj).obj (affineEtaleNeighborhood Y y).chart :=
   Over.homMk (ObjectProperty.homMk (etaleLocalRingSpecToChartScheme Y y)) rfl
 
 /-- The scheme underlying the object `Spec 𝒪_{Y, ȳ}` of the site is affine. -/
 instance isAffine_etaleLocalRingSpecObject
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY)) :=
   inferInstanceAs (IsAffine (Spec _))
 
 /-- The morphism of schemes underlying the morphism `Spec 𝒪_{Y, ȳ} ⟶ U₀` of the site is flat. -/
 instance flat_etaleLocalRingSpecToChart
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     Flat ((BigFppfOver.toScheme B S hS).map (etaleLocalRingSpecToChart (y := y) hY)) :=
   inferInstanceAs (Flat (etaleLocalRingSpecToChartScheme Y y))
 

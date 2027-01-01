@@ -72,7 +72,7 @@ system of affine schemes of the site whose limit in schemes lies in the site, wh
 of finite presentation over `S` and flatness and proper support descend along the system of base
 changes. -/
 theorem isEquivalence_colimitComparison_coherent
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1)) {I : Type u}
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj)) {I : Type u}
     [Category.{u} I] [IsCofiltered I] (E : I ⥤ BigAffineFppf B S hS) (c : Cone E)
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c))
     (hdesc : D.FlatProperSupportDescends E c) :
@@ -98,7 +98,7 @@ the support of a finitely presented module descend along the system of base chan
 and 08K2 for that system), then `Coh_{X/Y}` is limit preserving in the sense of Stacks 07XL, at
 index categories in the scheme universe. -/
 theorem isLimitPreserving_coherent_of_flatProperSupportDescends
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
     (hdesc : ∀ (I : Type u) [Category.{u} I] [IsCofiltered I] (E : I ⥤ BigAffineFppf B S hS)
       (c : Cone E), IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c) →
         D.FlatProperSupportDescends E c) :

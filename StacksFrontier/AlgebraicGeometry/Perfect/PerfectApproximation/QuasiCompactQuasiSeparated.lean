@@ -234,7 +234,7 @@ private theorem approx_of_approx_restrict {X : Scheme.{u}} (W V : X.Opens) (hWV 
       ((derivedRestrict W.ι).obj F)))
     (P : DerivedCategory V.toScheme.Modules)
     (hP : Stacks.Cohomology.PerfectComplexes.IsPerfect (X := V.toScheme.toRingedSpace) P)
-    (hPW : ∀ (i : ℤ) (x : V.toScheme), x.1 ∈ W → IsZero (TopCat.Presheaf.stalk
+    (hPW : ∀ (i : ℤ) (x : V.toScheme), x.val ∈ W → IsZero (TopCat.Presheaf.stalk
       (((DerivedCategory.homologyFunctor V.toScheme.Modules i).obj P).val.presheaf) x))
     (α : P ⟶ (derivedRestrict V.ι).obj F) (hα : DerivedCategory.ApproximatesFrom α m) :
     Approx X T F m := by
@@ -245,7 +245,7 @@ private theorem approx_of_approx_restrict {X : Scheme.{u}} (W V : X.Opens) (hWV 
     exists_ι_eq_of_sup_eq_top (by rwa [sup_comm])
   have hp : IsZero ((derivedRestrict iA).obj P) :=
     isZero_derivedRestrict_of_isZero_stalk iA P fun i x =>
-      hPW i (iA x) ((X.homOfLE_apply _ x : (iA x).1 = x.1) ▸ x.2.2)
+      hPW i (iA x) ((X.homOfLE_apply _ x : (iA x).val = x.val) ▸ x.property.2)
   obtain ⟨g, -, γ, hg, hgW, hγ⟩ := exists_isPerfect_extension_approximatesFrom V.ι W.ι iA iB hsq
     hcov P hP hp F m α hα hFW
   exact ⟨g, hg, fun i x hx => isZero_stalk_of_isZero_derivedRestrict W.ι g hgW i ⟨x, hTW x hx⟩,
@@ -259,13 +259,13 @@ private theorem exists_extension_approximatesFrom {X : Scheme.{u}} (U Vt : X.Ope
       (((DerivedCategory.homologyFunctor X.Modules i).obj F).val.presheaf) x))
     (P : DerivedCategory U.toScheme.Modules)
     (hP : Stacks.Cohomology.PerfectComplexes.IsPerfect (X := U.toScheme.toRingedSpace) P)
-    (hPT : ∀ (i : ℤ) (x : U.toScheme), x.1 ∉ T → IsZero (TopCat.Presheaf.stalk
+    (hPT : ∀ (i : ℤ) (x : U.toScheme), x.val ∉ T → IsZero (TopCat.Presheaf.stalk
       (((DerivedCategory.homologyFunctor U.toScheme.Modules i).obj P).val.presheaf) x))
     (a : P ⟶ (derivedRestrict U.ι).obj F) (ha : DerivedCategory.ApproximatesFrom a t) :
     ∃ (A : DerivedCategory (U ⊔ Vt).toScheme.Modules)
       (γ : A ⟶ (derivedRestrict (U ⊔ Vt).ι).obj F),
       Stacks.Cohomology.PerfectComplexes.IsPerfect (X := (U ⊔ Vt).toScheme.toRingedSpace) A ∧
-        (∀ (i : ℤ) (x : (U ⊔ Vt).toScheme), x.1 ∉ T → IsZero (TopCat.Presheaf.stalk
+        (∀ (i : ℤ) (x : (U ⊔ Vt).toScheme), x.val ∉ T → IsZero (TopCat.Presheaf.stalk
           (((DerivedCategory.homologyFunctor (U ⊔ Vt).toScheme.Modules i).obj A).val.presheaf)
             x)) ∧
         DerivedCategory.ApproximatesFrom γ t := by
@@ -277,16 +277,16 @@ private theorem exists_extension_approximatesFrom {X : Scheme.{u}} (U Vt : X.Ope
   have hsq : IsPullback iA iB jA jB := isPullback_opens_inf_le le_sup_left le_sup_right
   have hcov : ∀ y : W.toScheme, (∃ x, jA x = y) ∨ (∃ x, jB x = y) := by
     intro y
-    rcases y.2 with h | h
-    · exact Or.inl ⟨⟨y.1, h⟩, Subtype.ext (X.homOfLE_apply _ _)⟩
-    · exact Or.inr ⟨⟨y.1, h⟩, Subtype.ext (X.homOfLE_apply _ _)⟩
+    rcases y.property with h | h
+    · exact Or.inl ⟨⟨y.val, h⟩, Subtype.ext (X.homOfLE_apply _ _)⟩
+    · exact Or.inr ⟨⟨y.val, h⟩, Subtype.ext (X.homOfLE_apply _ _)⟩
   let θ : derivedRestrict U.ι ≅ derivedRestrict W.ι ⋙ derivedRestrict jA :=
     derivedRestrictCongr (X.homOfLE_ι (le_sup_left : U ≤ W)).symm ≪≫
       derivedRestrictCompIso jA W.ι
   let FW := (derivedRestrict W.ι).obj F
   have hp : IsZero ((derivedRestrict iA).obj P) :=
     isZero_derivedRestrict_of_isZero_stalk iA P fun i x =>
-      hPT i (iA x) ((X.homOfLE_apply _ x : (iA x).1 = x.1) ▸ hVt _ x.2.2)
+      hPT i (iA x) ((X.homOfLE_apply _ x : (iA x).val = x.val) ▸ hVt _ x.property.2)
   have hFB : ∀ i : ℤ, t ≤ i → IsZero ((DerivedCategory.homologyFunctor Vt.toScheme.Modules i).obj
       ((derivedRestrict jB).obj FW)) := by
     intro i hi
@@ -294,14 +294,14 @@ private theorem exists_extension_approximatesFrom {X : Scheme.{u}} (U Vt : X.Ope
     refine IsZero.of_iso ?_ (stalkHomologyDerivedRestrictIso jB FW i y ≪≫
       stalkHomologyDerivedRestrictIso W.ι F i (jB y))
     refine hF i _ hi (hVt _ ?_)
-    have h : W.ι (jB y) = y.1 := X.homOfLE_apply _ y
-    exact h ▸ y.2
+    have h : W.ι (jB y) = y.val := X.homOfLE_apply _ y
+    exact h ▸ y.property
   obtain ⟨A, eA, γ, hA, hAB, hγ⟩ := exists_isPerfect_extension_approximatesFrom jA jB iA iB hsq
     hcov P hP hp FW t (a ≫ θ.hom.app F)
     ((DerivedCategory.approximatesFrom_comp_iso_iff a (θ.app F) t).2 ha) hFB
   refine ⟨A, γ, hA, fun i x hx => ?_, hγ⟩
   rcases hcov x with ⟨y, rfl⟩ | ⟨y, rfl⟩
-  · exact (hPT i y ((X.homOfLE_apply _ y : (jA y).1 = y.1) ▸ hx)).of_iso
+  · exact (hPT i y ((X.homOfLE_apply _ y : (jA y).val = y.val) ▸ hx)).of_iso
       ((stalkHomologyDerivedRestrictIso jA A i y).symm ≪≫ stalkHomologyMapIso eA i y)
   · exact isZero_stalk_of_isZero_derivedRestrict jB A hAB i y
 
@@ -316,7 +316,7 @@ private theorem exists_isPerfect_cone {X : Scheme.{u}} (W V : X.Opens) (hWV : W 
       W.toScheme.Modules i).obj ((derivedRestrict W.ι).obj F)))
     (A : DerivedCategory W.toScheme.Modules)
     (hA : Stacks.Cohomology.PerfectComplexes.IsPerfect (X := W.toScheme.toRingedSpace) A)
-    (hAT : ∀ (i : ℤ) (x : W.toScheme), x.1 ∉ T → IsZero (TopCat.Presheaf.stalk
+    (hAT : ∀ (i : ℤ) (x : W.toScheme), x.val ∉ T → IsZero (TopCat.Presheaf.stalk
       (((DerivedCategory.homologyFunctor W.toScheme.Modules i).obj A).val.presheaf) x))
     (γ : A ⟶ (derivedRestrict W.ι).obj F) (hγ : DerivedCategory.ApproximatesFrom γ t) :
     ∃ (R : DerivedCategory X.Modules) (φ : R ⟶ F),
@@ -506,7 +506,7 @@ theorem hasApproximationByPerfectComplexes (X : Scheme.{u}) [CompactSpace X]
     (hcompact U hU le_sup_left) hV' ?_
     (hasApproximationByPerfectComplexes_of_iso
       (S.ι.isoImage (S.ι ⁻¹ᵁ U) ≪≫ X.isoOfEq (himage U le_sup_left)) hPU)
-  · exact eq_top_iff.2 fun y _ => y.2
+  · exact eq_top_iff.2 fun y _ => y.property
   · exact hcompact (U ⊓ V) (hU.inter_of_isOpen hV.isCompact U.isOpen V.isOpen)
       (inf_le_left.trans le_sup_left)
 

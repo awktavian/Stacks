@@ -331,7 +331,7 @@ theorem curveDegree_eq_add_of_extension_pushforward_unit_of_shortExact_pair
   -- and along the extension tensored with `ℰ`, which is exact because `ℰ` is flat
   have hfl :=
     @Stacks.InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank
-      _ _ _ X.presheaf X.ringCatSheaf.2 _ _ E n (by assumption)
+      _ _ _ X.presheaf X.ringCatSheaf.property _ _ E n (by assumption)
   have hflat : Stacks.SheafOfModules.IsFlat
       (C := TopologicalSpace.Opens X.toTopCat)
       (J := Opens.grothendieckTopology X.toTopCat) (O := X.sheaf) E :=

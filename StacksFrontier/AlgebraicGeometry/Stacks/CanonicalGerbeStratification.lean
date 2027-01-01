@@ -55,7 +55,7 @@ noncomputable def canonicalGerbeStratificationClosed (𝒳 : AlgebraicStacks.{u,
 
 /-- **The index set of the canonical stratification of type (a)** of Stacks 06RF: the ordinals
 below the least `α` with `T_α = ∅`, well-ordered by the order of ordinals. -/
-def canonicalGerbeStratificationIndex (𝒳 : AlgebraicStacks.{u, w} B S hS) :
+noncomputable def canonicalGerbeStratificationIndex (𝒳 : AlgebraicStacks.{u, w} B S hS) :
     Set Ordinal.{u + 1} :=
   TopologicalSpace.stratificationIndex (maximalGerbePointSet B S hS 𝒳)
 

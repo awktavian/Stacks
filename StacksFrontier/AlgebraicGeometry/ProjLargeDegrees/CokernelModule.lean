@@ -51,8 +51,6 @@ namespace Stacks.AlgebraicGeometry.ProjLargeDegrees
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {A : Type u} {M : Type u} {σ : Type u} {τ : Type u}
   [CommRing A] [AddCommGroup M] [Module A M]
@@ -101,7 +99,7 @@ theorem of_mem_truncation {k n : ℤ} (hkn : k ≤ n) (s : shiftedSectionsCompon
 
 /-- **A finite family of homogeneous elements of `⨁_n Γ(X, M(n)~)`, reindexed by `Fin` and read
 as a family of sections.** -/
-theorem exists_fin_homogeneous_span {ι : Type*} [Fintype ι] (dy : ι → ℤ)
+theorem exists_fin_homogeneous_span {ι : Type*} [Finite ι] (dy : ι → ℤ)
     (Y : ι → shiftedModuleGlobalSections 𝒜 𝒨)
     (hY : ∀ j, Y j ∈ shiftedModuleGlobalSectionsGrading 𝒜 𝒨 (dy j))
     (hdy : ∀ j, (0 : ℤ) ≤ dy j) :
@@ -114,6 +112,7 @@ theorem exists_fin_homogeneous_span {ι : Type*} [Fintype ι] (dy : ι → ℤ)
             (DirectSum.of (fun j : ℤ => shiftedSectionsComponent 𝒜 𝒨 j) (dy' k) (y' k) :
               shiftedModuleGlobalSections 𝒜 𝒨)) := by
   classical
+  have := Fintype.ofFinite ι
   let := (globalSectionsModuleMap 𝒜 𝒨).moduleInst
   have hof : ∀ j : ι,
       DirectSum.of (fun k : ℤ => shiftedSectionsComponent 𝒜 𝒨 k) (dy j)
@@ -149,7 +148,7 @@ theorem exists_irrelevant_pow_mem_image_of_section [Module.Finite A M] (p : ℤ)
             degreeNToGlobalSections 𝒜 𝒨 ((i : ℤ) + p) m := by
   classical
   let := (globalSectionsModuleMap 𝒜 𝒨).moduleInst
-  have : IsNoetherianRing A := Stacks.ProjCoherentDegreeOne.isNoetherianRing 𝒜 xg hxg hxgen
+  have : IsNoetherianRing A := Stacks.ProjCoherentDegreeOne.isNoetherianRing 𝒜 xg hxgen
   have hspan : Ideal.span (Set.range xg) = (HomogeneousIdeal.irrelevant 𝒜).toIdeal :=
     (generates_algebra_iff_generates_irrelevant 𝒜 xg (fun _ => 1) (fun _ => Nat.one_pos)
       hxg).mp hxgen
@@ -225,8 +224,8 @@ theorem exists_homogeneous_section_span [Module.Finite A M] :
     (fun j => gradedProj (shiftedModuleGlobalSectionsGrading 𝒜 𝒨) (j.2 : ℤ)
       (j.1 : shiftedModuleGlobalSections 𝒜 𝒨))
     (fun j => (DirectSum.decompose (shiftedModuleGlobalSectionsGrading 𝒜 𝒨)
-      (j.1 : shiftedModuleGlobalSections 𝒜 𝒨) (j.2 : ℤ)).2)
-    (fun j => hsupp _ j.1.2 _ j.2.2)
+      (j.1 : shiftedModuleGlobalSections 𝒜 𝒨) (j.2 : ℤ)).property)
+    (fun j => hsupp _ j.1.property _ j.2.property)
   have hbase : (globalSectionsModuleMap 𝒜 𝒨).truncation 𝒜 𝒨 0 ≤
       Submodule.span A (Set.range fun j : Σ v : {z // z ∈ T},
         {q : ℤ // q ∈ (DirectSum.decompose (shiftedModuleGlobalSectionsGrading 𝒜 𝒨)
@@ -270,7 +269,7 @@ theorem exists_cokernel_data [Module.Finite A M] :
     have hzero : (globalSectionsModuleMap 𝒜 𝒨).truncation 𝒜 𝒨 0 ≤ ⊥ := by
       refine hspan.trans (Submodule.span_le.mpr ?_)
       rintro - ⟨k, rfl⟩
-      exact absurd k.2 (by omega)
+      exact absurd k.isLt (by omega)
     refine ⟨1, fun _ => 0, fun _ => 0, fun _ => 0, fun k i a _ => ⟨0, ?_⟩, fun n hn s => ?_⟩
     · rw [homogeneousScalarGlobalSections_zero_right, map_zero]
     · refine ⟨0, fun _ => 0, ?_⟩

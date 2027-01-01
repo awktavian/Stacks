@@ -519,9 +519,9 @@ noncomputable def fromFiberObj {S T X Y Z : B} (x : S ⟶ X) (j : S ⟶ T) (f : 
     (g : Y ⟶ Z) (z : T ⟶ Z) (γ : (j ≫ z) ⟶ (x ≫ f ≫ g))
     (d' : DottedArrow (x ≫ f) j g z (γ ≫ (α_ x f g).inv))
     (e : (compose x j f g z γ).Fiber d') : DottedArrow x j f d'.a d'.α where
-  a := e.1.a
-  α := e.1.α
-  β := eqToHom (fromFiber_b_eq x j f g z γ d' e.2).symm ≫ e.1.η
+  a := e.val.a
+  α := e.val.α
+  β := eqToHom (fromFiber_b_eq x j f g z γ d' e.property).symm ≫ e.val.η
   compat := by
     obtain ⟨d, hd⟩ := e
     simp only at *
@@ -536,10 +536,10 @@ theorem fromFiber_θ₂_eq {S T X Y Z : B} (x : S ⟶ X) (j : S ⟶ T) (f : X �
     (g : Y ⟶ Z) (z : T ⟶ Z) (γ : (j ≫ z) ⟶ (x ≫ f ≫ g))
     (d' : DottedArrow (x ≫ f) j g z (γ ≫ (α_ x f g).inv))
     {e e' : (compose x j f g z γ).Fiber d'} (m : e ⟶ e') :
-    m.1.θ₂ = eqToHom (fromFiber_b_eq x j f g z γ d' e.2)
-        ≫ eqToHom (fromFiber_b_eq x j f g z γ d' e'.2).symm := by
-  have hlift := m.2
-  have hfac := IsHomLift.fac' (compose x j f g z γ) (𝟙 d') m.1
+    m.val.θ₂ = eqToHom (fromFiber_b_eq x j f g z γ d' e.property)
+        ≫ eqToHom (fromFiber_b_eq x j f g z γ d' e'.property).symm := by
+  have hlift := m.property
+  have hfac := IsHomLift.fac' (compose x j f g z γ) (𝟙 d') m.val
   have h := congrArg DottedArrow.Hom.θ hfac
   rw [compose_map_θ] at h
   rw [h]
@@ -552,11 +552,11 @@ noncomputable def fromFiberMap {S T X Y Z : B} (x : S ⟶ X) (j : S ⟶ T) (f : 
     (d' : DottedArrow (x ≫ f) j g z (γ ≫ (α_ x f g).inv))
     {e e' : (compose x j f g z γ).Fiber d'} (m : e ⟶ e') :
     fromFiberObj x j f g z γ d' e ⟶ fromFiberObj x j f g z γ d' e' where
-  θ := m.1.θ₁
-  cond_α := m.1.cond_α
+  θ := m.val.θ₁
+  cond_α := m.val.cond_α
   cond_β := by
     dsimp only [fromFiberObj]
-    rw [Category.assoc, ← m.1.cond_η, fromFiber_θ₂_eq x j f g z γ d' m]
+    rw [Category.assoc, ← m.val.cond_η, fromFiber_θ₂_eq x j f g z γ d' m]
     simp
 
 /-- The inverse functor `compose.Fiber d' ⥤ DottedArrow x j f d'.a d'.α`. -/
@@ -615,7 +615,7 @@ theorem fiber_eqToHom_val {S T X Y Z : B} (x : S ⟶ X) (j : S ⟶ T) (f : X ⟶
     (g : Y ⟶ Z) (z : T ⟶ Z) (γ : (j ≫ z) ⟶ (x ≫ f ≫ g))
     (d' : DottedArrow (x ≫ f) j g z (γ ≫ (α_ x f g).inv))
     {e e' : (compose x j f g z γ).Fiber d'} (h : e = e') :
-    (eqToHom h).1 = eqToHom (by rw [h]) := by subst h; rfl
+    (eqToHom h).val = eqToHom (by rw [h]) := by subst h; rfl
 
 /-- The fibre of `compose` over an object `d'` of `𝒟'` is isomorphic, as a category (a
 `CategoryIso`, not merely an equivalence), to the category of dotted arrows of the upper solid
@@ -636,14 +636,14 @@ theorem fiber_categoryIso {S T X Y Z : B}
        apply Subtype.ext
        have hcomp : ((eqToHom (toFiber_fromFiber_obj x j f g z γ d' e)
                ≫ (𝟭 ((compose x j f g z γ).Fiber d')).map m
-               ≫ eqToHom (toFiber_fromFiber_obj x j f g z γ d' e').symm) : _ ⟶ _).1
+               ≫ eqToHom (toFiber_fromFiber_obj x j f g z γ d' e').symm) : _ ⟶ _).val
              = eqToHom (by rw [toFiber_fromFiber_obj x j f g z γ d' e])
-               ≫ m.1 ≫ eqToHom (by rw [toFiber_fromFiber_obj x j f g z γ d' e']) := by
+               ≫ m.val ≫ eqToHom (by rw [toFiber_fromFiber_obj x j f g z γ d' e']) := by
          rw [← fiber_eqToHom_val x j f g z γ d' (toFiber_fromFiber_obj x j f g z γ d' e),
            ← fiber_eqToHom_val x j f g z γ d' (toFiber_fromFiber_obj x j f g z γ d' e').symm]
          rfl
        apply WithFactorization.Hom.ext
-       · change m.1.θ₁ = _
+       · change m.val.θ₁ = _
          rw [hcomp, WithFactorization.Hom.comp_θ₁, WithFactorization.Hom.comp_θ₁,
            WithFactorization.Hom.eqToHom_θ₁, WithFactorization.Hom.eqToHom_θ₁]
          simp

@@ -54,8 +54,8 @@ open subscheme: the spectrum of the structure morphism of the algebra, followed 
 isomorphism of the affine open with the spectrum of its sections. -/
 public noncomputable abbrev affineSpecToOpen (s : RelativeSpecSituation.{u})
     (U : s.base.affineOpens) :
-    Spec (s.algebra.right.obj.obj (.op U.1)) ⟶ U.1 :=
-  Spec.map (s.algebra.hom.hom.app (.op U.1)) ≫ U.2.isoSpec.inv
+    Spec (s.algebra.right.obj.obj (.op U.val)) ⟶ U.val :=
+  Spec.map (s.algebra.hom.hom.app (.op U.val)) ≫ U.property.isoSpec.inv
 
 /-- The charts of the relative spectrum are the components of the natural transformation
 underlying the relative gluing datum. -/

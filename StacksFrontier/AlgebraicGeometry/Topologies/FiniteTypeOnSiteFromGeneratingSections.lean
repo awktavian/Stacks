@@ -130,10 +130,10 @@ theorem isFiniteTypeOnSite_of_locally_finite_generators
     M.IsFiniteTypeOnSite := by
   refine ⟨fun U => ?_⟩
   obtain ⟨T, hT⟩ := hM U
-  refine ⟨Σ V : C, {g : V ⟶ U // T.1 g}, fun i => i.1, fun i => i.2.1, ?_, fun i => ?_⟩
-  · refine J.superset_covering (fun Z g hg => ?_) T.2
+  refine ⟨Σ V : C, {g : V ⟶ U // T.val g}, fun i => i.1, fun i => i.2.val, ?_, fun i => ?_⟩
+  · refine J.superset_covering (fun Z g hg => ?_) T.property
     exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨Z, g, hg⟩, 𝟙 Z, (Category.id_comp g).symm⟩
-  · obtain ⟨σ, hσ⟩ := hT i.1 i.2.1 i.2.2
+  · obtain ⟨σ, hσ⟩ := hT i.1 i.2.val i.2.property
     exact hasFiniteGlobalGenerators_of_generatingSections (M.over i.1) σ hσ
 
 end Stacks.SheafOfModules
@@ -155,8 +155,8 @@ of each object of the source site carrying finitely many generating sections of 
 extension of scalars carries those sections across `f⁻¹O_D ⟶ O_C`.  Only the assembly differs,
 and it is `Stacks.SheafOfModules.isFiniteTypeOnSite_of_locally_finite_generators`. -/
 theorem pullbackModules_isFiniteTypeOnSite
-    {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-    {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+    {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+    {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget RingCat.{w})]

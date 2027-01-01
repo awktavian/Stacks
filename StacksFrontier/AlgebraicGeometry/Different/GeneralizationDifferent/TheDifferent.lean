@@ -82,39 +82,40 @@ theorem associatedPoints_subset_preimage_schemeAssociatedPoints
       f.base ⁻¹' Stacks.Divisors.schemeAssociatedPoints X := by
   intro y hy
   obtain ⟨U, W, hyW, hWU⟩ := exists_affineChartPair f y
-  let : Algebra Γ(X, U.1) Γ(Y, W.1) := (f.appLE U W hWU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, W.1) := IsLocallyNoetherian.component_noetherian W
+  let : Algebra Γ(X, U.val) Γ(Y, W.val) := (f.appLE U W hWU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, W.val) := IsLocallyNoetherian.component_noetherian W
   let : ω.sheaf.IsQuasicoherent := ω.isQuasicoherent
-  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, W.1) :=
+  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, W.val) :=
     Classical.choice (ω.factorization U W hWU)
-  have hq : (W.2.primeIdealOf ⟨y, hyW⟩).asIdeal ∈
-      associatedPrimes Γ(Y, W.1) Γ(ω.sheaf, W.1) :=
+  have hq : (W.property.primeIdealOf ⟨y, hyW⟩).asIdeal ∈
+      associatedPrimes Γ(Y, W.val) Γ(ω.sheaf, W.val) :=
     (Stacks.RingTheory.AssociatedPrimeStacks.assStacks_eq_associatedPrimes
-      Γ(Y, W.1) Γ(ω.sheaf, W.1)) ▸
+      Γ(Y, W.val) Γ(ω.sheaf, W.val)) ▸
       ((isAssociatedPrime_sections_iff_isAssociatedPoint_of_isLocallyNoetherian
-        ω.sheaf W.1 W.2 hyW).mpr hy)
-  have hqF : (W.2.primeIdealOf ⟨y, hyW⟩).asIdeal ∈
-      associatedPrimes Γ(Y, W.1) (dualizingModule F) := by
+        ω.sheaf W.val W.property hyW).mpr hy)
+  have hqF : (W.property.primeIdealOf ⟨y, hyW⟩).asIdeal ∈
+      associatedPrimes Γ(Y, W.val) (dualizingModule F) := by
     rwa [← LinearEquiv.AssociatedPrimes.eq (ω.localEquiv U W hWU F)]
   -- Tag 0BVD: it lies over an associated prime of `Γ(X, U)`
-  have hcomap := (mem_associatedPrimes_dualizingModule_iff F (W.2.primeIdealOf ⟨y, hyW⟩)).mp hqF
-  have heq : (U.2.primeIdealOf ⟨f.base y, hWU hyW⟩).asIdeal =
-      Ideal.comap (algebraMap Γ(X, U.1) Γ(Y, W.1))
-        (W.2.primeIdealOf ⟨y, hyW⟩).asIdeal :=
+  have hcomap := (mem_associatedPrimes_dualizingModule_iff F
+      (W.property.primeIdealOf ⟨y, hyW⟩)).mp hqF
+  have heq : (U.property.primeIdealOf ⟨f.base y, hWU hyW⟩).asIdeal =
+      Ideal.comap (algebraMap Γ(X, U.val) Γ(Y, W.val))
+        (W.property.primeIdealOf ⟨y, hyW⟩).asIdeal :=
     (congrArg PrimeSpectrum.asIdeal
-      (IsAffineOpen.comap_primeIdealOf_appLE U.1 U.2 W.1 W.2 hWU hyW)).symm
+      (IsAffineOpen.comap_primeIdealOf_appLE U.val U.property W.val W.property hWU hyW)).symm
   let : (SheafOfModules.unit X.ringCatSheaf).IsCoherent :=
     Stacks.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent X
   let : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent :=
     (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent
       (SheafOfModules.unit X.ringCatSheaf)).1
-  have hstacks : (U.2.primeIdealOf ⟨f.base y, hWU hyW⟩).asIdeal ∈
-      assStacks Γ(X, U.1) Γ(X, U.1) := by
+  have hstacks : (U.property.primeIdealOf ⟨f.base y, hWU hyW⟩).asIdeal ∈
+      assStacks Γ(X, U.val) Γ(X, U.val) := by
     rw [Stacks.RingTheory.AssociatedPrimeStacks.assStacks_eq_associatedPrimes]
     exact Set.mem_of_eq_of_mem heq hcomap
   exact isAssociatedPoint_of_isAssociatedPrime_sections (SheafOfModules.unit X.ringCatSheaf)
-    U.1 U.2 (hWU hyW) hstacks
+    U.val U.property (hWU hyW) hstacks
 
 /-- **[Stacks, Tag 0BWM], condition (1).** An open of the source containing the inverse image of
 the associated points of the base contains the associated points of the relative dualizing
@@ -150,9 +151,9 @@ structure GeneralizedDifferentSituation {X Y : Scheme.{u}} (f : Y ⟶ X)
   V : Y.Opens
   /-- `f` is flat over `V`: every affine chart of the source inside `V` lying over an affine
   chart of the base has flat coordinate-ring map. -/
-  flat : ∀ (U : X.affineOpens) (W : Y.affineOpens) (hWU : W.1 ≤ f ⁻¹ᵁ U.1), W.1 ≤ V →
-    letI : Algebra Γ(X, U.1) Γ(Y, W.1) := (f.appLE U W hWU).hom.toAlgebra
-    Module.Flat Γ(X, U.1) Γ(Y, W.1)
+  flat : ∀ (U : X.affineOpens) (W : Y.affineOpens) (hWU : W.val ≤ f ⁻¹ᵁ U.val), W.val ≤ V →
+    letI : Algebra Γ(X, U.val) Γ(Y, W.val) := (f.appLE U W hWU).hom.toAlgebra
+    Module.Flat Γ(X, U.val) Γ(Y, W.val)
   /-- `V` contains the associated points of the source. -/
   schemeAssociatedPoints_source_subset :
     Stacks.Divisors.schemeAssociatedPoints Y ⊆ (V : Set Y)
@@ -165,21 +166,21 @@ namespace GeneralizedDifferentSituation
 /-- An affine chart pair of `f` whose source chart is contained in `V`.  The coordinate-ring map
 of such a pair is flat, and the source charts of these pairs cover `V`. -/
 def ChartPairIn (S : GeneralizedDifferentSituation f) : Type u :=
-  {p : X.affineOpens × Y.affineOpens // (p.2).1 ≤ f ⁻¹ᵁ (p.1).1 ∧ (p.2).1 ≤ S.V}
+  {p : X.affineOpens × Y.affineOpens // (p.2).val ≤ f ⁻¹ᵁ (p.1).val ∧ (p.2).val ≤ S.V}
 
 /-- Every point of `V` lies in an affine chart of the source contained in `V` and lying over an
 affine chart of the base. -/
 theorem exists_chartPairIn (S : GeneralizedDifferentSituation f) {y : Y} (hy : y ∈ S.V) :
-    ∃ p : S.ChartPairIn, y ∈ ((p.1).2).1 := by
+    ∃ p : S.ChartPairIn, y ∈ ((p.val).2).val := by
   obtain ⟨-, ⟨U, hU, rfl⟩, hfy, -⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
     (Set.mem_univ (f.base y)) isOpen_univ
   obtain ⟨-, ⟨W, hW, rfl⟩, hyW, hWsub⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
-    (show y ∈ ((f ⁻¹ᵁ U) ⊓ S.V : Y.Opens).1 from ⟨hfy, hy⟩) ((f ⁻¹ᵁ U) ⊓ S.V).2
+    (show y ∈ ((f ⁻¹ᵁ U) ⊓ S.V : Y.Opens).carrier from ⟨hfy, hy⟩) ((f ⁻¹ᵁ U) ⊓ S.V).is_open'
   exact ⟨⟨(⟨U, hU⟩, ⟨W, hW⟩), fun _ hz ↦ (hWsub hz).1, fun _ hz ↦ (hWsub hz).2⟩, hyW⟩
 
 /-- The source charts of the chart pairs inside `V` cover `V`. -/
 theorem le_iSup_chartPairIn (S : GeneralizedDifferentSituation f) :
-    S.V ≤ ⨆ p : S.ChartPairIn, ((p.1).2).1 := by
+    S.V ≤ ⨆ p : S.ChartPairIn, ((p.val).2).val := by
   intro y hy
   obtain ⟨p, hyp⟩ := S.exists_chartPairIn hy
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨p, hyp⟩
@@ -198,36 +199,37 @@ structure GeneralizedTraceSection (ω : RelativeDualizingModuleData f) where
   sect : Γ(ω.sheaf, ⊤)
   /-- On every affine chart with flat coordinate-ring map the section is the trace element. -/
   isTraceElement_localEquiv :
-    ∀ (U : X.affineOpens) (W : Y.affineOpens) (hWU : W.1 ≤ f ⁻¹ᵁ U.1),
-      letI : Algebra Γ(X, U.1) Γ(Y, W.1) := (f.appLE U W hWU).hom.toAlgebra
-      letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-      letI : IsNoetherianRing Γ(Y, W.1) := IsLocallyNoetherian.component_noetherian W
-      ∀ hflat : Module.Flat Γ(X, U.1) Γ(Y, W.1),
-        letI : Module.Flat Γ(X, U.1) Γ(Y, W.1) := hflat
-        letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, W.1) :=
+    ∀ (U : X.affineOpens) (W : Y.affineOpens) (hWU : W.val ≤ f ⁻¹ᵁ U.val),
+      letI : Algebra Γ(X, U.val) Γ(Y, W.val) := (f.appLE U W hWU).hom.toAlgebra
+      letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+      letI : IsNoetherianRing Γ(Y, W.val) := IsLocallyNoetherian.component_noetherian W
+      ∀ hflat : Module.Flat Γ(X, U.val) Γ(Y, W.val),
+        letI : Module.Flat Γ(X, U.val) Γ(Y, W.val) := hflat
+        letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, W.val) :=
           RingHom.quasiFinite_algebraMap.mp
-            (LocallyQuasiFinite.quasiFinite_appLE U.2 W.2 hWU)
-        ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, W.1),
+            (LocallyQuasiFinite.quasiFinite_appLE U.property W.property hWU)
+        ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, W.val),
           IsTraceElement.{u, u, u, u, u, u} F
-            (ω.localEquiv U W hWU F (restrictₗ ω.sheaf (show W.1 ≤ ⊤ from le_top) sect))
+            (ω.localEquiv U W hWU F (restrictₗ ω.sheaf (show W.val ≤ ⊤ from le_top) sect))
 
 namespace GeneralizedTraceSection
 
 /-- Two extensions of the trace element agree on every affine chart with flat coordinate-ring
 map. -/
 theorem restrictₗ_eq (ω : RelativeDualizingModuleData f) (τ₁ τ₂ : GeneralizedTraceSection ω)
-    (U : X.affineOpens) (W : Y.affineOpens) (hWU : W.1 ≤ f ⁻¹ᵁ U.1)
-    (hflat : letI : Algebra Γ(X, U.1) Γ(Y, W.1) := (f.appLE U W hWU).hom.toAlgebra
-      Module.Flat Γ(X, U.1) Γ(Y, W.1)) :
-    restrictₗ ω.sheaf (show W.1 ≤ ⊤ from le_top) τ₁.sect =
-      restrictₗ ω.sheaf (show W.1 ≤ ⊤ from le_top) τ₂.sect := by
-  let : Algebra Γ(X, U.1) Γ(Y, W.1) := (f.appLE U W hWU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, W.1) := IsLocallyNoetherian.component_noetherian W
-  let : Module.Flat Γ(X, U.1) Γ(Y, W.1) := hflat
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, W.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 W.2 hWU)
-  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, W.1) :=
+    (U : X.affineOpens) (W : Y.affineOpens) (hWU : W.val ≤ f ⁻¹ᵁ U.val)
+    (hflat : letI : Algebra Γ(X, U.val) Γ(Y, W.val) := (f.appLE U W hWU).hom.toAlgebra
+      Module.Flat Γ(X, U.val) Γ(Y, W.val)) :
+    restrictₗ ω.sheaf (show W.val ≤ ⊤ from le_top) τ₁.sect =
+      restrictₗ ω.sheaf (show W.val ≤ ⊤ from le_top) τ₂.sect := by
+  let : Algebra Γ(X, U.val) Γ(Y, W.val) := (f.appLE U W hWU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, W.val) := IsLocallyNoetherian.component_noetherian W
+  let : Module.Flat Γ(X, U.val) Γ(Y, W.val) := hflat
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, W.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        W.property hWU)
+  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, W.val) :=
     Classical.choice (ω.factorization U W hWU)
   exact (ω.localEquiv U W hWU F).injective
     (isTraceElement_unique F (τ₁.isTraceElement_localEquiv U W hWU hflat F)
@@ -241,13 +243,13 @@ theorem sect_eq (S : GeneralizedDifferentSituation f) (ω : RelativeDualizingMod
   refine sect_eq_of_restrictₗ_eq ω S.V S.preimage_schemeAssociatedPoints_base_subset ?_
   refine TopCat.Sheaf.eq_of_locally_eq'
     (⟨ω.sheaf.presheaf, ω.sheaf.isSheaf⟩ : TopCat.Sheaf Ab (Y : TopCat.{u}))
-    (fun p : S.ChartPairIn => ((p.1).2).1) S.V (fun p => homOfLE p.2.2)
+    (fun p : S.ChartPairIn => ((p.val).2).val) S.V (fun p => homOfLE p.property.2)
     S.le_iSup_chartPairIn _ _ fun p => ?_
   obtain ⟨⟨U, W⟩, hWU, hWV⟩ := p
   have key : ∀ τ : GeneralizedTraceSection ω,
       (ω.sheaf.presheaf.map (homOfLE hWV).op)
           (restrictₗ ω.sheaf (show S.V ≤ ⊤ from le_top) τ.sect) =
-        restrictₗ ω.sheaf (show W.1 ≤ ⊤ from le_top) τ.sect := by
+        restrictₗ ω.sheaf (show W.val ≤ ⊤ from le_top) τ.sect := by
     intro τ
     exact restrictₗ_restrictₗ ω.sheaf _ _ τ.sect
   rw [key τ₁, key τ₂]

@@ -151,7 +151,7 @@ The morphism of schemes is the chart system's own transition map of charts, read
 reindexing `AlgebraicGeometry.Space.LimitSituation.stagesOverEquivalence`, and the diagram
 commutes by `AlgebraicGeometry.Space.AffineChartSystem.stageMap_naturality`. -/
 noncomputable def stagesChartDiagram {i j : A.Stages} (h : i ≤ j) :
-    ChartDiagram B S hS (A.stage j.1).obj (A.stage i.1).obj (A.transition h).hom where
+    ChartDiagram B S hS (A.stage j.val).obj (A.stage i.val).obj (A.transition h).hom where
   U := A.stagesEtaleChart C hf₀ j
   V := A.stagesEtaleChart C hf₀ i
   g := C.siteDiagram.map ((stagesOverEquivalence A).functor.map (homOfLE h).op)
@@ -166,14 +166,14 @@ by `AlgebraicGeometry.Space.AffineChartSystem.LimitBridge.toLimit_comp_limitπ` 
 of the situation as the projection of the categorical limit. -/
 noncomputable def limitChartDiagram (LC : AffineChartSystem.LimitBridge C)
     (hX : IsAlgebraicSpace B S hS X) (i : A.Stages) :
-    ChartDiagram B S hS (A.limitSpace hX).obj (A.stage i.1).obj
-      (A.projection hX i.1).hom where
+    ChartDiagram B S hS (A.limitSpace hX).obj (A.stage i.val).obj
+      (A.projection hX i.val).hom where
   U := A.limitEtaleChart C LC hf₀
   V := A.stagesEtaleChart C hf₀ i
   g := LC.cone.π.app ((stagesOverEquivalence A).functor.obj (op i))
   comm := by
-    have h1 : A.limitChartToSpace C LC ≫ A.π.app (op i.1)
-        = LC.toLimit ≫ limit.π A.system (op i.1) := by
+    have h1 : A.limitChartToSpace C LC ≫ A.π.app (op i.val)
+        = LC.toLimit ≫ limit.π A.system (op i.val) := by
       rw [limitChartToSpace, Category.assoc, A.limitIso_hom_comp_π]
     exact h1.trans
       (LC.toLimit_comp_limitπ ((stagesOverEquivalence A).functor.obj (op i)))
@@ -209,7 +209,7 @@ noncomputable def chartLimitInclusion (LC : AffineChartSystem.LimitBridge C)
     (hX : IsAlgebraicSpace B S hS X) (i : A.Stages) :
     (A.stageModule F₀ i).val.obj (op (A.stagesEtaleChart C hf₀ i)) →
       (A.limitModule F₀ hX).val.obj (op (A.limitEtaleChart C LC hf₀)) :=
-  chartPullbackSectionMap B S hS (A.projection hX i.1) (A.stageModule F₀ i)
+  chartPullbackSectionMap B S hS (A.projection hX i.val) (A.stageModule F₀ i)
     (A.limitModule F₀ hX) (A.stageProjectionComparison F₀ hX i)
     (A.limitChartDiagram C hf₀ LC hX i)
 

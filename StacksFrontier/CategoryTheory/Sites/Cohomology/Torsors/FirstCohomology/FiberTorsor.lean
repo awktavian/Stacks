@@ -60,12 +60,12 @@ public def fiberPresheaf (S : ShortComplex (Sheaf J AddCommGrpCat.{t}))
     (q : (Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{t} ℤ)) ⟶ S.X₃.obj) :
     Cᵒᵖ ⥤ Type t where
   obj U := {x : S.X₂.obj.obj U // S.g.hom.app U x = q.app U ⟨1⟩}
-  map {U V} f := ↾(fun x => ⟨S.X₂.obj.map f x.1, by
+  map {U V} f := ↾(fun x => ⟨S.X₂.obj.map f x.val, by
     calc
-      S.g.hom.app V (S.X₂.obj.map f x.1) =
-          S.X₃.obj.map f (S.g.hom.app U x.1) :=
-        NatTrans.naturality_apply S.g.hom f x.1
-      _ = S.X₃.obj.map f (q.app U ⟨1⟩) := congrArg _ x.2
+      S.g.hom.app V (S.X₂.obj.map f x.val) =
+          S.X₃.obj.map f (S.g.hom.app U x.val) :=
+        NatTrans.naturality_apply S.g.hom f x.val
+      _ = S.X₃.obj.map f (q.app U ⟨1⟩) := congrArg _ x.property
       _ = q.app V ⟨1⟩ := by
         have h := NatTrans.naturality_apply q f (⟨1⟩ : ULift.{t} ℤ)
         simpa using h.symm⟩)
@@ -107,7 +107,7 @@ public lemma fiberPresheaf_isSheaf
   let i := fiberInclusion S q
   obtain ⟨e, he, hue⟩ := (hE R hR) (x.map i) (hx.map i)
   have he' (V : C) (f : V ⟶ U) (hf : R.arrows f) :
-      S.X₂.obj.map f.op e = (x f hf).1 := by
+      S.X₂.obj.map f.op e = (x f hf).val := by
     have h := he f hf
     simp only [E, i, fiberInclusion, Presieve.FamilyOfElements.map] at h
     exact h
@@ -118,14 +118,14 @@ public lemma fiberPresheaf_isSheaf
       S.X₃.obj.map f.op (S.g.hom.app (Opposite.op U) e) =
           S.g.hom.app (Opposite.op V) (S.X₂.obj.map f.op e) :=
         (NatTrans.naturality_apply S.g.hom f.op e).symm
-      _ = S.g.hom.app (Opposite.op V) (x f hf).1 := by rw [he' V f hf]
-      _ = q.app (Opposite.op V) ⟨1⟩ := (x f hf).2
+      _ = S.g.hom.app (Opposite.op V) (x f hf).val := by rw [he' V f hf]
+      _ = q.app (Opposite.op V) ⟨1⟩ := (x f hf).property
       _ = S.X₃.obj.map f.op (q.app (Opposite.op U) ⟨1⟩) := (map_app_one_eq q f.op).symm
   refine ⟨⟨e, heq⟩, ?_, ?_⟩
   · intro V f hf
     exact Subtype.ext (he' V f hf)
   · intro e' he'
-    exact Subtype.ext (hue e'.1 (he'.map i))
+    exact Subtype.ext (hue e'.val (he'.map i))
 
 omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 /-- A short exact sequence of abelian sheaves is left exact on sections. -/
@@ -158,42 +158,42 @@ public def fiberPseudoTorsor
     PseudoTorsor (abelianSheafAsGroupSheaf S.X₁) where
   presheaf := fiberPresheaf S q
   isSheaf := fiberPresheaf_isSheaf S q
-  act U h x := ⟨S.f.hom.app U (Multiplicative.toAdd h) + x.1, by
-    rw [map_add, shortComplex_sections_zero S U, zero_add, x.2]⟩
+  act U h x := ⟨S.f.hom.app U (Multiplicative.toAdd h) + x.val, by
+    rw [map_add, shortComplex_sections_zero S U, zero_add, x.property]⟩
   one_act := by
     intro U x
     apply Subtype.ext
-    change S.f.hom.app U 0 + x.1 = x.1
+    change S.f.hom.app U 0 + x.val = x.val
     simp
   mul_act := by
     intro U g h x
     apply Subtype.ext
     change S.f.hom.app U ((Multiplicative.toAdd g : S.X₁.obj.obj U) +
-      (Multiplicative.toAdd h : S.X₁.obj.obj U)) + x.1 =
+      (Multiplicative.toAdd h : S.X₁.obj.obj U)) + x.val =
       S.f.hom.app U (Multiplicative.toAdd g : S.X₁.obj.obj U) +
-        (S.f.hom.app U (Multiplicative.toAdd h : S.X₁.obj.obj U) + x.1)
+        (S.f.hom.app U (Multiplicative.toAdd h : S.X₁.obj.obj U) + x.val)
     rw [map_add, add_assoc]
   naturality := by
     intro U V f g x
     apply Subtype.ext
-    change S.X₂.obj.map f (S.f.hom.app U (Multiplicative.toAdd g) + x.1) =
+    change S.X₂.obj.map f (S.f.hom.app U (Multiplicative.toAdd g) + x.val) =
       S.f.hom.app V (S.X₁.obj.map f (Multiplicative.toAdd g)) +
-        S.X₂.obj.map f x.1
+        S.X₂.obj.map f x.val
     rw [map_add, NatTrans.naturality_apply]
   simplyTransitive := by
     intro U _ s t
-    have hker : S.g.hom.app U (t.1 - s.1) = 0 := by
-      rw [map_sub, t.2, s.2, sub_self]
+    have hker : S.g.hom.app U (t.val - s.val) = 0 := by
+      rw [map_sub, t.property, s.property, sub_self]
     obtain ⟨a, ha⟩ := (shortExact_sections_left_exact S hS U).2 _ hker
     refine ⟨Multiplicative.ofAdd a, ?_, ?_⟩
     · apply Subtype.ext
-      change S.f.hom.app U a + s.1 = t.1
+      change S.f.hom.app U a + s.val = t.val
       rw [ha]
-      exact sub_add_cancel t.1 s.1
+      exact sub_add_cancel t.val s.val
     · intro g hg
       change Multiplicative.toAdd g = a
       have h := congrArg Subtype.val hg
-      change S.f.hom.app U (Multiplicative.toAdd g) + s.1 = t.1 at h
+      change S.f.hom.app U (Multiplicative.toAdd g) + s.val = t.val at h
       exact (shortExact_sections_left_exact S hS U).1 ((eq_sub_iff_add_eq.mpr h).trans ha.symm)
 
 omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
@@ -222,7 +222,7 @@ public lemma fiberInclusion_spec
     · intro hx
       exact ⟨⟨x, hx⟩, rfl⟩
     · rintro ⟨s, rfl⟩
-      exact s.2
+      exact s.property
 
 /-- Sections of an abelian sheaf that locally lie in the image of a morphism
 form a subgroup. -/
@@ -253,10 +253,10 @@ public def localImagePresheaf
     Cᵒᵖ ⥤ AddCommGrpCat.{t} where
   obj U := AddCommGrpCat.of (localImageSubgroup S U)
   map {U V} f := AddCommGrpCat.ofHom
-    { toFun y := ⟨S.X₃.obj.map f y.1, by
-        change Presheaf.imageSieve S.g.hom (S.X₃.obj.map f y.1) ∈ J V.unop
+    { toFun y := ⟨S.X₃.obj.map f y.val, by
+        change Presheaf.imageSieve S.g.hom (S.X₃.obj.map f y.val) ∈ J V.unop
         simpa [Presheaf.pullback_imageSieve] using
-          (J.pullback_stable f.unop y.2)⟩
+          (J.pullback_stable f.unop y.property)⟩
       map_zero' := by
         apply Subtype.ext
         simp
@@ -358,8 +358,8 @@ public lemma shortExact_locallySurjective
   let : IsIso ((localImageInclusion S).hom.app U) := inferInstance
   obtain ⟨z, hz⟩ :=
     (ConcreteCategory.bijective_of_isIso ((localImageInclusion S).hom.app U)).2 y
-  change z.1 = y at hz
-  have hz' : Presheaf.imageSieve S.g.hom z.1 ∈ J U.unop := z.2
+  change z.val = y at hz
+  have hz' : Presheaf.imageSieve S.g.hom z.val ∈ J U.unop := z.property
   simpa [hz] using hz'
 
 omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
@@ -394,21 +394,21 @@ public def fiberTranslate
     (hb : ∀ U : Cᵒᵖ, q'.app U ⟨1⟩ = q.app U ⟨1⟩ + S.g.hom.app U (b U)) :
     (fiberPseudoTorsor S hS q).Hom (fiberPseudoTorsor S hS q') where
   hom :=
-    { app := fun U => ↾(fun x => ⟨x.1 + b U, by
-        rw [map_add, x.2]
+    { app := fun U => ↾(fun x => ⟨x.val + b U, by
+        rw [map_add, x.property]
         exact (hb U).symm⟩)
       naturality := by
         intro U V f
         ext x
         apply Subtype.ext
-        change S.X₂.obj.map f x.1 + b V =
-          S.X₂.obj.map f (x.1 + b U)
+        change S.X₂.obj.map f x.val + b V =
+          S.X₂.obj.map f (x.val + b U)
         rw [map_add, hbNat f] }
   map_act := by
     intro U g s
     apply Subtype.ext
-    change (S.f.hom.app U (Multiplicative.toAdd g) + s.1) + b U =
-      S.f.hom.app U (Multiplicative.toAdd g) + (s.1 + b U)
+    change (S.f.hom.app U (Multiplicative.toAdd g) + s.val) + b U =
+      S.f.hom.app U (Multiplicative.toAdd g) + (s.val + b U)
     abel
 
 omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
@@ -427,15 +427,15 @@ public lemma fiberTranslate_isIso
     refine ⟨fun x y h => ?_, fun y => ?_⟩
     · apply Subtype.ext
       have h' := congrArg Subtype.val h
-      change x.1 + b U = y.1 + b U at h'
+      change x.val + b U = y.val + b U at h'
       exact add_right_cancel h'
-    · refine ⟨⟨y.1 - b U, ?_⟩, ?_⟩
-      · have hy := y.2
-        change S.g.hom.app U y.1 = q'.app U ⟨1⟩ at hy
+    · refine ⟨⟨y.val - b U, ?_⟩, ?_⟩
+      · have hy := y.property
+        change S.g.hom.app U y.val = q'.app U ⟨1⟩ at hy
         rw [map_sub, hy, hb]
         abel
       · apply Subtype.ext
-        change (y.1 - b U) + b U = y.1
+        change (y.val - b U) + b U = y.val
         abel
   exact NatIso.isIso_of_isIso_app _
 
@@ -446,17 +446,17 @@ public lemma fiberEmbedding_iff_isomorphic
     (S : ShortComplex (Sheaf J AddCommGrpCat.{t})) (hS : S.ShortExact)
     (q : (Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{t} ℤ)) ⟶ S.X₃.obj)
     (F : AbelianTorsor S.X₁) :
-    (∃ i : F.1.presheaf ⟶ S.X₂.obj ⋙ forget AddCommGrpCat,
-      (∀ (U : Cᵒᵖ) (h : S.X₁.obj.obj U) (s : F.1.presheaf.obj U),
-        let iU : F.1.presheaf.obj U → S.X₂.obj.obj U := i.app U
-        iU (F.1.act U (Multiplicative.ofAdd h) s) = S.f.hom.app U h + iU s) ∧
+    (∃ i : F.val.presheaf ⟶ S.X₂.obj ⋙ forget AddCommGrpCat,
+      (∀ (U : Cᵒᵖ) (h : S.X₁.obj.obj U) (s : F.val.presheaf.obj U),
+        let iU : F.val.presheaf.obj U → S.X₂.obj.obj U := i.app U
+        iU (F.val.act U (Multiplicative.ofAdd h) s) = S.f.hom.app U h + iU s) ∧
       (∀ U : Cᵒᵖ, Function.Injective (i.app U)) ∧
       (∀ (U : Cᵒᵖ) (x : S.X₂.obj.obj U),
         S.g.hom.app U x = q.app U ⟨1⟩ ↔ ∃ s, i.app U s = x)) ↔
       F.IsIsomorphic (fiberTorsor S hS q) := by
   constructor
   · rintro ⟨i, hiAct, hiInj, hiRange⟩
-    let e : F.1.Hom (fiberPseudoTorsor S hS q) :=
+    let e : F.val.Hom (fiberPseudoTorsor S hS q) :=
       { hom :=
           { app := fun U => ↾(fun s =>
               ⟨i.app U s, (hiRange U (i.app U s)).2 ⟨s, rfl⟩⟩)
@@ -472,12 +472,12 @@ public lemma fiberEmbedding_iff_isomorphic
       intro U
       rw [isIso_iff_bijective]
       refine ⟨fun s s' hs => hiInj U (congrArg Subtype.val hs), fun x => ?_⟩
-      obtain ⟨s, hs⟩ := (hiRange U x.1).1 x.2
+      obtain ⟨s, hs⟩ := (hiRange U x.val).1 x.property
       exact ⟨s, Subtype.ext hs⟩
     exact NatIso.isIso_of_isIso_app _
   · rintro ⟨e, he⟩
     let : IsIso e.hom := he
-    let i : F.1.presheaf ⟶ S.X₂.obj ⋙ forget AddCommGrpCat :=
+    let i : F.val.presheaf ⟶ S.X₂.obj ⋙ forget AddCommGrpCat :=
       e.hom ≫ fiberInclusion S q
     refine ⟨i, ?_, ?_, ?_⟩
     · intro U h s
@@ -492,7 +492,7 @@ public lemma fiberEmbedding_iff_isomorphic
             (fiberPseudoTorsor S hS q).presheaf.obj U)
         exact ⟨s, congrArg Subtype.val hs⟩
       · rintro ⟨s, rfl⟩
-        exact (e.hom.app U s).2
+        exact (e.hom.app U s).property
 
 /-- The homomorphism out of the integers determined by an element sends `1` to it. -/
 private theorem uliftZMultiplesHom_apply_one {G : AddCommGrpCat.{t}} (g : G) :

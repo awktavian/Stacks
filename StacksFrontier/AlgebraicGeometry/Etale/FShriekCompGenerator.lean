@@ -155,7 +155,7 @@ public theorem supportedSectionsPullback_transition {P Q : SmallEtale B S hS} (k
   apply AddMonoidHom.ext
   intro s
   apply Subtype.ext
-  show F.obj.map _ (supportedSectionsMap B S hS F Q T T₂ hT hT₂ h hc s).val =
+  change F.obj.map _ (supportedSectionsMap B S hS F Q T T₂ hT hT₂ h hc s).val =
     (supportedSectionsMap B S hS F P T' T₂' hT' hT₂' h' hc'
       (supportedSectionsPullback B S hS F k T hT T' hT' hTT' s)).val
   rw [supportedSectionsMap_apply, supportedSectionsMap_apply, supportedSectionsPullback_val]
@@ -215,7 +215,7 @@ public theorem isFiniteSupport_compChartSupport (W : SmallEtale B Z.obj Z.proper
     (T : FiniteSupport B (jX ≫ f ≫ g) W) :
     IsFiniteSupport B f (compChartBase B g jY W)
       (((SmallEtale.toScheme B X.obj X.property).map (compChartInclusion B g sq hsq W)).base ⁻¹'
-        (imageFiniteSupport B jX (f ≫ g) W T).1) := by
+        (imageFiniteSupport B jX (f ≫ g) W T).val) := by
   rw [imageFiniteSupport_coe, compChartInclusion_preimage_image]
   obtain ⟨Zs, i, hi, hfin, hrange⟩ := T.property
   have : IsImmersion i := hi
@@ -259,9 +259,9 @@ public def compChartSupport (W : SmallEtale B Z.obj Z.property)
 
 public theorem compChartSupport_coe (W : SmallEtale B Z.obj Z.property)
     (T : FiniteSupport B (jX ≫ f ≫ g) W) :
-    (compChartSupport B g sq hsq W T).1 =
+    (compChartSupport B g sq hsq W T).val =
       ((SmallEtale.toScheme B X.obj X.property).map (compChartInclusion B g sq hsq W)).base ⁻¹'
-        (imageFiniteSupport B jX (f ≫ g) W T).1 :=
+        (imageFiniteSupport B jX (f ≫ g) W T).val :=
   rfl
 
 /-- The attached support is monotone. -/
@@ -278,16 +278,16 @@ restricted along the chart inclusion to a section of `F` supported on a support 
 `W ×_Z Y'`; any `E` with the right underlying set may be used. -/
 public def compChartGenMap (W : SmallEtale B Z.obj Z.property)
     (T : FiniteSupport B (jX ≫ f ≫ g) W) (D : FiniteSupport B (f ≫ g) W)
-    (hD : D.1 = (openBaseChangeHom B jX (f ≫ g) W).base '' T.1)
+    (hD : D.val = (openBaseChangeHom B jX (f ≫ g) W).base '' T.val)
     (E : FiniteSupport B f (compChartBase B g jY W))
-    (hE : E.1 = ((SmallEtale.toScheme B X.obj X.property).map
-      (compChartInclusion B g sq hsq W)).base ⁻¹' D.1) :
+    (hE : E.val = ((SmallEtale.toScheme B X.obj X.property).map
+      (compChartInclusion B g sq hsq W)).base ⁻¹' D.val) :
     supportedSections B X'.obj X'.property ((openRestriction.{u, v} B jX).obj F)
-        (baseChange B (jX ≫ f ≫ g) W) T.1 (finiteSupport_isLocallyClosed B _ W T) →+
-      supportedSections B X.obj X.property F (baseChange B f (compChartBase B g jY W)) E.1
+        (baseChange B (jX ≫ f ≫ g) W) T.val (finiteSupport_isLocallyClosed B _ W T) →+
+      supportedSections B X.obj X.property F (baseChange B f (compChartBase B g jY W)) E.val
         (finiteSupport_isLocallyClosed B f _ E) :=
   (supportedSectionsPullback B X.obj X.property F (compChartInclusion B g sq hsq W)
-      D.1 (finiteSupport_isLocallyClosed B _ W _) E.1
+      D.val (finiteSupport_isLocallyClosed B _ W _) E.val
       (finiteSupport_isLocallyClosed B f _ E) hE).comp
     (covarianceSectionMap B jX (f ≫ g) F W T D hD)
 
@@ -322,11 +322,11 @@ public theorem compChartGenMap_transition (W : SmallEtale B Z.obj Z.property)
   have hcov := covarianceSectionMap_transition B jX (f ≫ g) F W h
   have hpb := supportedSectionsPullback_transition B X.obj X.property F
     (compChartInclusion B g sq hsq W)
-    (imageFiniteSupport B jX (f ≫ g) W T).1 (imageFiniteSupport B jX (f ≫ g) W T₂).1
+    (imageFiniteSupport B jX (f ≫ g) W T).val (imageFiniteSupport B jX (f ≫ g) W T₂).val
     (finiteSupport_isLocallyClosed B _ W _) (finiteSupport_isLocallyClosed B _ W _)
     (imageFiniteSupport_mono B jX (f ≫ g) W (leOfHom h))
     (finiteSupport_closedWithin B _ W _ _ (imageFiniteSupport_mono B jX (f ≫ g) W (leOfHom h)))
-    (compChartSupport B g sq hsq W T).1 (compChartSupport B g sq hsq W T₂).1
+    (compChartSupport B g sq hsq W T).val (compChartSupport B g sq hsq W T₂).val
     (finiteSupport_isLocallyClosed B f _ _) (finiteSupport_isLocallyClosed B f _ _)
     (compChartSupport_mono B g sq hsq W (leOfHom h))
     (finiteSupport_closedWithin B f _ _ _ (compChartSupport_mono B g sq hsq W (leOfHom h)))
@@ -347,7 +347,10 @@ public def compChartCocone (W : SmallEtale B Z.obj Z.property) :
     Cocone (finiteSupportDiagram B (jX ≫ f ≫ g) ((openRestriction.{u, v} B jX).obj F) W) where
   pt := ((fShriekFunctor.{u, v} B f).obj F).obj.obj (op (compChartBase B g jY W))
   ι :=
-    { app T := AddCommGrpCat.ofHom (compChartGenMap B g sq hsq F W T
+    { app T :=
+        haveI :=
+          AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+        AddCommGrpCat.ofHom (compChartGenMap B g sq hsq F W T
           _ (imageFiniteSupport_coe B jX (f ≫ g) W T) (compChartSupport B g sq hsq W T)
           (compChartSupport_coe B g sq hsq W T)) ≫
         finiteSupportPushforwardGenerator B f F _ (compChartSupport B g sq hsq W T) ≫
@@ -355,6 +358,8 @@ public def compChartCocone (W : SmallEtale B Z.obj Z.property) :
           ((finiteSupportPushforward.{u, max (u + 1) v} B f
             (fun _ => inferInstance)).val.obj F)).app (op (compChartBase B g jY W))
       naturality T T₂ h := by
+        have :=
+          AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
         simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.comp_id]
         have ht := compChartGenMap_transition B g sq hsq F W h
         have hw : (finiteSupportDiagram B f F (compChartBase B g jY W)).map
@@ -390,10 +395,11 @@ public def compChartApp (W : SmallEtale B Z.obj Z.property) :
 support. -/
 public theorem compChartApp_generator (W : SmallEtale B Z.obj Z.property)
     (T : FiniteSupport B (jX ≫ f ≫ g) W) (D : FiniteSupport B (f ≫ g) W)
-    (hD : D.1 = (openBaseChangeHom B jX (f ≫ g) W).base '' T.1)
+    (hD : D.val = (openBaseChangeHom B jX (f ≫ g) W).base '' T.val)
     (E : FiniteSupport B f (compChartBase B g jY W))
-    (hE : E.1 = ((SmallEtale.toScheme B X.obj X.property).map
-      (compChartInclusion B g sq hsq W)).base ⁻¹' D.1) :
+    (hE : E.val = ((SmallEtale.toScheme B X.obj X.property).map
+      (compChartInclusion B g sq hsq W)).base ⁻¹' D.val) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     finiteSupportPushforwardGenerator B (jX ≫ f ≫ g) ((openRestriction.{u, v} B jX).obj F)
         W T ≫ compChartApp B g sq hsq F W =
       AddCommGrpCat.ofHom (compChartGenMap B g sq hsq F W T D hD E hE) ≫
@@ -401,13 +407,14 @@ public theorem compChartApp_generator (W : SmallEtale B Z.obj Z.property)
         (toSheafify (SmallEtale.topology B Y.obj Y.property)
           ((finiteSupportPushforward.{u, max (u + 1) v} B f
             (fun _ => inferInstance)).val.obj F)).app (op (compChartBase B g jY W)) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have hd : D = imageFiniteSupport B jX (f ≫ g) W T :=
     Subtype.ext (hD.trans (imageFiniteSupport_coe B jX (f ≫ g) W T).symm)
   subst hd
   have he : E = compChartSupport B g sq hsq W T := Subtype.ext hE
   subst he
   simp only [finiteSupportPushforwardGenerator, compChartApp]
-  show colimit.ι _ T ≫ colimit.desc _ (compChartCocone B g sq hsq F W) = _
+  change colimit.ι _ T ≫ colimit.desc _ (compChartCocone B g sq hsq F W) = _
   rw [colimit.ι_desc]
   rfl
 
@@ -417,10 +424,10 @@ omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.
 public theorem compChartSupport_baseChange {W W' : SmallEtale B Z.obj Z.property} (φ : W' ⟶ W)
     (T : FiniteSupport B (jX ≫ f ≫ g) W) :
     (finiteSupportBaseChange B f F (compChartBaseMap B g φ)
-        (compChartSupport B g sq hsq W T)).support.1 =
+        (compChartSupport B g sq hsq W T)).support.val =
       ((SmallEtale.toScheme B X.obj X.property).map (compChartInclusion B g sq hsq W')).base ⁻¹'
         (finiteSupportBaseChange B (f ≫ g) F φ
-          (imageFiniteSupport B jX (f ≫ g) W T)).support.1 := by
+          (imageFiniteSupport B jX (f ≫ g) W T)).support.val := by
   rw [FiniteSupportBaseChange.support_eq, FiniteSupportBaseChange.support_eq,
     compChartSupport_coe]
   ext x
@@ -435,6 +442,7 @@ public theorem compChartApp_naturality {W W' : SmallEtale B Z.obj Z.property} (�
         compChartApp B g sq hsq F W' =
       compChartApp B g sq hsq F W ≫
         ((fShriekFunctor.{u, v} B f).obj F).obj.map (compChartBaseMap B g φ).op := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   apply finiteSupportPushforwardGenerator_hom_ext B (jX ≫ f ≫ g)
     ((openRestriction.{u, v} B jX).obj F) W
   intro T
@@ -443,10 +451,10 @@ public theorem compChartApp_naturality {W W' : SmallEtale B Z.obj Z.property} (�
   let dD := finiteSupportBaseChange B (f ≫ g) F φ D
   let dE := finiteSupportBaseChange B f F (compChartBaseMap B g φ)
     (compChartSupport B g sq hsq W T)
-  have hD'' : dD.support.1 = (openBaseChangeHom B jX (f ≫ g) W').base '' dT.support.1 :=
+  have hD'' : dD.support.val = (openBaseChangeHom B jX (f ≫ g) W').base '' dT.support.val :=
     baseChange_image_support B jX (f ≫ g) F φ T D (imageFiniteSupport_coe B jX (f ≫ g) W T)
-  have hE' : dE.support.1 = ((SmallEtale.toScheme B X.obj X.property).map
-      (compChartInclusion B g sq hsq W')).base ⁻¹' dD.support.1 :=
+  have hE' : dE.support.val = ((SmallEtale.toScheme B X.obj X.property).map
+      (compChartInclusion B g sq hsq W')).base ⁻¹' dD.support.val :=
     compChartSupport_baseChange B g sq hsq F φ T
   have hc := covarianceTargetOpenMap_square B jX (f ≫ g) φ T dT.support D dD.support
     (imageFiniteSupport_coe B jX (f ≫ g) W T) hD'' dT.openMap dD.openMap
@@ -462,7 +470,7 @@ public theorem compChartApp_naturality {W W' : SmallEtale B Z.obj Z.property} (�
         (compChartSupport_coe B g sq hsq W T)) ≫ AddCommGrpCat.ofHom dE.sectionsMap := by
     refine ConcreteCategory.hom_ext _ _ fun a => Subtype.ext ?_
     have h1 := congrArg Subtype.val (DFunLike.congr_fun hcov a)
-    show (supportedSectionsPullback B X.obj X.property F (compChartInclusion B g sq hsq W')
+    change (supportedSectionsPullback B X.obj X.property F (compChartInclusion B g sq hsq W')
         _ _ _ _ hE' (covarianceSectionMap B jX (f ≫ g) F W' dT.support dD.support hD''
           (dT.sectionsMap a))).val =
       (dE.sectionsMap (supportedSectionsPullback B X.obj X.property F
@@ -473,7 +481,7 @@ public theorem compChartApp_naturality {W W' : SmallEtale B Z.obj Z.property} (�
     change _ = (covarianceSectionMap B jX (f ≫ g) F W' dT.support dD.support hD''
       (dT.sectionsMap a)).val at h1
     rw [← h1]
-    show F.obj.map _ (dD.sectionsMap (covarianceSectionMap B jX (f ≫ g) F W T D
+    change F.obj.map _ (dD.sectionsMap (covarianceSectionMap B jX (f ≫ g) F W T D
       (imageFiniteSupport_coe B jX (f ≫ g) W T) a)).val = _
     rw [dD.sectionsMap_apply]
     exact supportedSectionsPullback_square B X.obj X.property F

@@ -65,7 +65,7 @@ public lemma mk'_toOpenₗ_eq_const (f : R) (m : N) (k : ℕ) :
 /-- Every section of `Ñ` on a basic open `D(f)` is a single fraction `m / f ^ k`: the sections
 there are the localization `N_f`. -/
 public lemma exists_const_eq_of_basicOpen (f : R)
-    (s : (structureSheafInType R N).1.obj (op (basicOpen f))) :
+    (s : (structureSheafInType R N).obj.obj (op (basicOpen f))) :
     ∃ (k : ℕ) (m : N),
       s = const m (f ^ k) (basicOpen f) (PrimeSpectrum.le_basicOpen_pow f k) := by
   obtain ⟨⟨m, _, k, rfl⟩, rfl⟩ :=
@@ -75,13 +75,13 @@ public lemma exists_const_eq_of_basicOpen (f : R)
 /-- A dependent function on `W` which is locally a fraction has, on each basic open `D(f) ≤ W`,
 a single numerator and exponent computing its value at every point of `D(f)`. -/
 public lemma exists_mk_eq_of_mem_sectionsSubmodule {W : Opens (PrimeSpectrum.Top R)}
-    (g : ∀ x : ↥W, Localizations N x.1) (hg : g ∈ sectionsSubmodule N W)
+    (g : ∀ x : ↥W, Localizations N x.val) (hg : g ∈ sectionsSubmodule N W)
     (f : R) (hf : basicOpen f ≤ W) :
     ∃ (k : ℕ) (m : N), ∀ (p : PrimeSpectrum R) (hp : f ∉ p.asIdeal) (hpW : p ∈ W),
       g ⟨p, hpW⟩ = LocalizedModule.mk m ⟨f ^ k, Submonoid.pow_mem _ hp k⟩ := by
   obtain ⟨k, m, hkm⟩ := exists_const_eq_of_basicOpen f
     (⟨_, (isLocallyFraction R N).res (homOfLE hf) g hg⟩ :
-      (structureSheafInType R N).1.obj (op (basicOpen f)))
+      (structureSheafInType R N).obj.obj (op (basicOpen f)))
   exact ⟨k, m, fun p hp _ => congrFun (congrArg Subtype.val hkm) ⟨p, hp⟩⟩
 
 end Stacks.AlgebraicGeometry.IdealPowerSections

@@ -59,11 +59,11 @@ theorem cycleDimensionLayerWideHom_eq_zero_of_eq_principalCycle (C : ChowSituati
     [IsLocallyNoetherian Y] (k : ℤ)
     (hdim : schemeDeltaDimension C q = ((k + 1 : ℤ) : EInt)) (g : (rationalFunctions Y)ˣ)
     (b : CycleGroup C q k)
-    (hb : b.1 = principalCycle Y
-      ((rationalFunctionsEquivFunctionField Y).1 (g : rationalFunctions Y))) :
+    (hb : b.val = principalCycle Y
+      ((rationalFunctionsEquivFunctionField Y).val (g : rationalFunctions Y))) :
     cycleDimensionLayerWideHom C q k b = 0 := by
   set g' : Y.functionFieldˣ :=
-    Units.map (rationalFunctionsEquivFunctionField Y).1.toMonoidHom g
+    Units.map (rationalFunctionsEquivFunctionField Y).val.toMonoidHom g
   have hc : ∀ x : Y, (b : AlgebraicCycle Y ℤ) x = Y.ord (g' : Y.functionField) x := fun x ↦ by
     rw [hb]
     exact principalCycle_apply Y _ x

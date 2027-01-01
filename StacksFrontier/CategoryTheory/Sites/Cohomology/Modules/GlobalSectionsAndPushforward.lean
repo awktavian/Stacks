@@ -101,19 +101,19 @@ it is the one that is `R`-linear without assuming `R` commutative. -/
 def unitEnd (a : RingCat.sectionsSubring R.obj) :
     SheafOfModules.unit R ⟶ SheafOfModules.unit R :=
   ⟨{ app Z := ModuleCat.ofHom
-        { toFun x := x * a.1 Z
-          map_add' p q := add_mul p q (a.1 Z)
-          map_smul' r x := mul_assoc r x (a.1 Z) }
+        { toFun x := x * a.val Z
+          map_add' p q := add_mul p q (a.val Z)
+          map_smul' r x := mul_assoc r x (a.val Z) }
      naturality := by
       intro Z Z' g
       ext
-      change R.obj.map g (1 : R.obj.obj Z) * a.1 Z' = R.obj.map g (1 * a.1 Z)
+      change R.obj.map g (1 : R.obj.obj Z) * a.val Z' = R.obj.map g (1 * a.val Z)
       rw [one_mul, map_one, one_mul]
-      exact (a.2 g).symm }⟩
+      exact (a.property g).symm }⟩
 
 /-- On local sections, `unitEnd` is right multiplication by the local scalar. -/
 lemma unitEnd_app_apply (a : RingCat.sectionsSubring R.obj) (Z : Cᵒᵖ) (x : R.obj.obj Z) :
-    (unitEnd R a).val.app Z x = x * a.1 Z := rfl
+    (unitEnd R a).val.app Z x = x * a.val Z := rfl
 
 /-- The compatible family of sections of `R` attached to an endomorphism of the free sheaf of
 `R`-modules of rank one: its value at the unit section. -/
@@ -127,7 +127,7 @@ def unitEndSection (h : SheafOfModules.unit R ⟶ SheafOfModules.unit R) :
 /-- The scalar attached to an endomorphism of the free module of rank one is its value at the
 unit section. -/
 lemma unitEndSection_val (h : SheafOfModules.unit R ⟶ SheafOfModules.unit R) (Z : Cᵒᵖ) :
-    (unitEndSection R h).1 Z = h.val.app Z (1 : R.obj.obj Z) := rfl
+    (unitEndSection R h).val Z = h.val.app Z (1 : R.obj.obj Z) := rfl
 
 /-- **The global sections of a sheaf of rings are the endomorphisms of the free module of rank
 one**: a scalar acts by multiplication, and an endomorphism is determined by its value at the
@@ -136,14 +136,14 @@ def unitEndEquiv :
     (RingCat.sectionsSubring R.obj) ≃ (SheafOfModules.unit R ⟶ SheafOfModules.unit R) where
   toFun := unitEnd R
   invFun := unitEndSection R
-  left_inv a := Subtype.ext (funext fun Z => one_mul (a.1 Z))
+  left_inv a := Subtype.ext (funext fun Z => one_mul (a.val Z))
   right_inv h := by
     apply SheafOfModules.hom_ext
     apply PresheafOfModules.hom_ext
     intro Z
     apply ModuleCat.hom_ext
     apply LinearMap.ext_ring
-    change (1 : R.obj.obj Z) * (unitEndSection R h).1 Z = (unitEndSection R h).1 Z
+    change (1 : R.obj.obj Z) * (unitEndSection R h).val Z = (unitEndSection R h).val Z
     exact one_mul _
 
 /-- Two endomorphisms of the free module of rank one agreeing at the unit sections are equal. -/
@@ -165,7 +165,7 @@ lemma unitEnd_zero : unitEnd R 0 = 0 :=
 lemma unitEnd_mul (a b : RingCat.sectionsSubring R.obj) :
     unitEnd R (a * b) = unitEnd R a ≫ unitEnd R b := by
   refine unitEnd_ext R fun Z => ?_
-  change (1 : R.obj.obj Z) * (a * b).1 Z = (1 * a.1 Z) * b.1 Z
+  change (1 : R.obj.obj Z) * (a * b).val Z = (1 * a.val Z) * b.val Z
   rw [one_mul, one_mul]
   rfl
 
@@ -173,7 +173,7 @@ lemma unitEnd_mul (a b : RingCat.sectionsSubring R.obj) :
 lemma unitEnd_add (a b : RingCat.sectionsSubring R.obj) :
     unitEnd R (a + b) = unitEnd R a + unitEnd R b := by
   refine unitEnd_ext R fun Z => ?_
-  change (1 : R.obj.obj Z) * (a + b).1 Z = 1 * a.1 Z + 1 * b.1 Z
+  change (1 : R.obj.obj Z) * (a + b).val Z = 1 * a.val Z + 1 * b.val Z
   rw [one_mul, one_mul, one_mul]
   rfl
 
@@ -218,8 +218,8 @@ lemma unitHomEquiv_unitEnd_comp {M : SheafOfModules.{w} R}
   apply Subtype.ext
   funext Z
   refine Eq.trans (congrArg (fun x : R.obj.obj Z => b.val.app Z x) ?_)
-    ((b.val.app Z).hom.map_smul (a.1 Z) (1 : R.obj.obj Z))
-  change (1 : R.obj.obj Z) * a.1 Z = a.1 Z • (1 : R.obj.obj Z)
+    ((b.val.app Z).hom.map_smul (a.val Z) (1 : R.obj.obj Z))
+  change (1 : R.obj.obj Z) * a.val Z = a.val Z • (1 : R.obj.obj Z)
   rw [smul_eq_mul, one_mul, mul_one]
 
 /-- The identification of `Γ(C, M)` with the morphisms out of the free module of rank one is
@@ -280,9 +280,9 @@ end Additive
 
 /-! ### The ring map and the bijection on global sections -/
 
-section RingedTopos
+section RingedSite
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -513,7 +513,7 @@ lemma globalSectionsPushforwardEquiv_symm_smul
   (globalSectionsPushforwardEquiv f N).injective (by
     rw [Equiv.apply_symm_apply, globalSectionsPushforwardEquiv_smul, Equiv.apply_symm_apply])
 
-end RingedTopos
+end RingedSite
 
 /-! ### The factorisation `Γ(C, -) = Γ(D, -) ∘ f_*`
 
@@ -529,7 +529,7 @@ section GlobalSectionsIsoGeneral
 
 universe t s
 
-variable {X : RingedTopos.{v, max u t, max w t s}} {Y : RingedTopos.{v', max u s, max w t s}}
+variable {X : RingedSite.{max u t, v, max w t s}} {Y : RingedSite.{max u s, v', max w t s}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max w t s} RingCat.{max w t s})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{max w t s} RingCat.{max w t s})]
   [X.J.HasSheafCompose (forget RingCat.{max w t s})]
@@ -540,6 +540,10 @@ variable {X : RingedTopos.{v, max u t, max w t s}} {Y : RingedTopos.{v', max u s
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{max w t s}]
   (f : RingedToposHom X Y)
 
+-- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
+-- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
+-- and their common section universe), which make both module universes `max u w t s`. Merging
+-- them into one universe would force the two ringed topoi to have equal object universes.
 set_option linter.checkUnivs false in
 /-- The comparison `Γ(D, f_*N) ≅ Γ(C, N)` of global sections as `Γ(D, O_D)`-modules, the right
 hand side taken with scalars restricted along `globalSectionsRingHom f`, for ringed topoi whose
@@ -573,6 +577,10 @@ def globalSectionsPushforwardIsoAppGeneral
     refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
     exact (globalSectionsPushforwardEquiv f N).apply_symm_apply s
 
+-- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
+-- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
+-- and their common section universe), which make both module universes `max u w t s`. Merging
+-- them into one universe would force the two ringed topoi to have equal object universes.
 set_option linter.checkUnivs false in
 /-- **Global sections of modules are unchanged by a pushforward along a morphism of ringed
 topoi**, as an isomorphism of functors, for ringed topoi whose object universes may differ:
@@ -591,7 +599,7 @@ end GlobalSectionsIsoGeneral
 
 section GlobalSectionsIso
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u, w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u, v', w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]

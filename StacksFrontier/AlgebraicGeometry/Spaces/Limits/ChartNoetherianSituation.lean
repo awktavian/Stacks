@@ -121,8 +121,8 @@ of two of them in the ambient preorder lies above the given element. -/
 instance Set.Ici.instIsDirectedOrder {I : Type v} [Preorder I] [IsDirectedOrder I] (i : I) :
     IsDirectedOrder (Set.Ici i) where
   directed a b := by
-    obtain ⟨c, hac, hbc⟩ := exists_ge_ge a.1 b.1
-    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩
+    obtain ⟨c, hac, hbc⟩ := exists_ge_ge a.val b.val
+    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩
 
 /-! ### The index equivalence -/
 

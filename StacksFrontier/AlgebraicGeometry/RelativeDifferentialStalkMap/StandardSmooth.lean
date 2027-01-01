@@ -122,29 +122,29 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
 /-- **The dimension of the fibre of `f` through `x`, read off a submersive presentation on
 affine neighbourhoods.** -/
 public theorem fiberDimensionAt_eq_of_submersivePresentation
-    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-    [Algebra Γ(S, V.1) Γ(X, U.1)]
-    (halg : algebraMap Γ(S, V.1) Γ(X, U.1) = (f.appLE V.1 U.1 hUV).hom)
+    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
+    [Algebra Γ(S, V.val) Γ(X, U.val)]
+    (halg : algebraMap Γ(S, V.val) Γ(X, U.val) = (f.appLE V.val U.val hUV).hom)
     {ι σ : Type} [Finite ι] [Finite σ]
-    (P : Algebra.SubmersivePresentation Γ(S, V.1) Γ(X, U.1) ι σ) :
+    (P : Algebra.SubmersivePresentation Γ(S, V.val) Γ(X, U.val) ι σ) :
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x)
       = ((Nat.card ι - Nat.card σ : ℕ) : WithBot ℕ∞) := by
   have : P.toPresentation.IsRelativeGlobalCompleteIntersection :=
     P.isRelativeGlobalCompleteIntersection
   have key := AlgebraicGeometry.fiberDimensionAt_eq_card_sub_card P.toPresentation
-    (U.2.primeIdealOf ⟨x, hxU⟩)
-  have hmap : CommRingCat.ofHom (algebraMap Γ(S, V.1) Γ(X, U.1)) = f.appLE V.1 U.1 hUV := by
+    (U.property.primeIdealOf ⟨x, hxU⟩)
+  have hmap : CommRingCat.ofHom (algebraMap Γ(S, V.val) Γ(X, U.val)) = f.appLE V.val U.val hUV := by
     rw [halg, CommRingCat.ofHom_hom]
   dsimp only at key
   rw [hmap] at key
-  have hsq : U.2.fromSpec ≫ f = Spec.map (f.appLE V.1 U.1 hUV) ≫ V.2.fromSpec :=
-    (IsAffineOpen.SpecMap_appLE_fromSpec f V.2 U.2 hUV).symm
-  have _ : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-  have _ : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
+  have hsq : U.property.fromSpec ≫ f = Spec.map (f.appLE V.val U.val hUV) ≫ V.property.fromSpec :=
+    (IsAffineOpen.SpecMap_appLE_fromSpec f V.property U.property hUV).symm
+  have _ : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  have _ : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
   have hopen := AlgebraicGeometry.fiberDimensionAt_eq_of_open_square
-    U.2.fromSpec f (Spec.map (f.appLE V.1 U.1 hUV)) V.2.fromSpec hsq
-    (U.2.primeIdealOf ⟨x, hxU⟩)
-  rw [U.2.fromSpec_primeIdealOf ⟨x, hxU⟩] at hopen
+    U.property.fromSpec f (Spec.map (f.appLE V.val U.val hUV)) V.property.fromSpec hsq
+    (U.property.primeIdealOf ⟨x, hxU⟩)
+  rw [U.property.fromSpec_primeIdealOf ⟨x, hxU⟩] at hopen
   exact hopen.symm.trans key
 
 /-- The germ at `x` of a section over an affine neighbourhood, pulled back along `f`, is the
@@ -164,36 +164,36 @@ public theorem condition1_imp_condition3 (h : Condition1 f x) : Condition3 f x :
   classical
   refine ⟨condition1_imp_flat_stalkMap f x h, ?_⟩
   obtain ⟨U, V, hxU, hUV, hs⟩ := (condition1_iff_condition5 f x).1 h
-  let _ : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-  have halg : algebraMap Γ(S, V.1) Γ(X, U.1) = (f.appLE V.1 U.1 hUV).hom :=
+  let _ : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
+  have halg : algebraMap Γ(S, V.val) Γ(X, U.val) = (f.appLE V.val U.val hUV).hom :=
     RingHom.algebraMap_toAlgebra _
-  have hstd : (f.appLE V.1 U.1 hUV).hom.IsStandardSmooth :=
+  have hstd : (f.appLE V.val U.val hUV).hom.IsStandardSmooth :=
     (RingHom.isStandardSmooth_respectsIso.arrow_mk_iso_iff
-      (arrowResLEAppIso f V.1 U.1 hUV)).mp hs
+      (arrowResLEAppIso f V.val U.val hUV)).mp hs
   obtain ⟨ι, σ, hσ, hι, ⟨P⟩⟩ := hstd.out
   rw [fiberDimensionAt_eq_of_submersivePresentation f x U V hxU hUV halg P]
-  let _ : Algebra Γ(X, U.1) ↥(X.presheaf.stalk x) :=
-    X.presheaf.algebra_section_stalk (U := U.1) ⟨x, hxU⟩
-  have _ : IsLocalization (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
-      ↥(X.presheaf.stalk x) := U.2.isLocalization_stalk ⟨x, hxU⟩
-  let _ : Algebra Γ(S, V.1) ↥(X.presheaf.stalk x) :=
-    (f.appLE V.1 U.1 hUV ≫ X.presheaf.germ U.1 x hxU).hom.toAlgebra
-  let _ : Algebra Γ(S, V.1) ↥(S.presheaf.stalk (f x)) :=
-    S.presheaf.algebra_section_stalk (U := V.1) ⟨f x, hUV hxU⟩
+  let _ : Algebra Γ(X, U.val) ↥(X.presheaf.stalk x) :=
+    X.presheaf.algebra_section_stalk (U := U.val) ⟨x, hxU⟩
+  have _ : IsLocalization (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
+      ↥(X.presheaf.stalk x) := U.property.isLocalization_stalk ⟨x, hxU⟩
+  let _ : Algebra Γ(S, V.val) ↥(X.presheaf.stalk x) :=
+    (f.appLE V.val U.val hUV ≫ X.presheaf.germ U.val x hxU).hom.toAlgebra
+  let _ : Algebra Γ(S, V.val) ↥(S.presheaf.stalk (f x)) :=
+    S.presheaf.algebra_section_stalk (U := V.val) ⟨f x, hUV hxU⟩
   let _ : Algebra ↥(S.presheaf.stalk (f x)) ↥(X.presheaf.stalk x) :=
     (f.stalkMap x).hom.toAlgebra
-  have _ : IsScalarTower Γ(S, V.1) Γ(X, U.1) ↥(X.presheaf.stalk x) := by
+  have _ : IsScalarTower Γ(S, V.val) Γ(X, U.val) ↥(X.presheaf.stalk x) := by
     refine IsScalarTower.of_algebraMap_eq' ?_
     simp only [RingHom.algebraMap_toAlgebra]
     exact CommRingCat.hom_comp _ _
-  have _ : IsScalarTower Γ(S, V.1) ↥(S.presheaf.stalk (f x)) ↥(X.presheaf.stalk x) := by
+  have _ : IsScalarTower Γ(S, V.val) ↥(S.presheaf.stalk (f x)) ↥(X.presheaf.stalk x) := by
     refine IsScalarTower.of_algebraMap_eq' ?_
     simp only [RingHom.algebraMap_toAlgebra]
     rw [← CommRingCat.hom_comp]
-    exact congrArg CommRingCat.Hom.hom (appLE_germ_eq_germ_stalkMap f x U.1 V.1 hxU hUV)
+    exact congrArg CommRingCat.Hom.hom (appLE_germ_eq_germ_stalkMap f x U.val V.val hxU hUV)
   have hgen := generatedByAtMost_kaehler_localization
-    (R := Γ(S, V.1)) (B := Γ(X, U.1)) ↥(X.presheaf.stalk x)
-    (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl ↥(S.presheaf.stalk (f x)) P
+    (R := Γ(S, V.val)) (B := Γ(X, U.val)) ↥(X.presheaf.stalk x)
+    (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl ↥(S.presheaf.stalk (f x)) P
   let _ := relativeDifferentialStalkModule f x
   exact (generatedByAtMost_of_surjective
       (relativeDifferentialsStalkKaehlerEquiv f x).symm.toLinearMap

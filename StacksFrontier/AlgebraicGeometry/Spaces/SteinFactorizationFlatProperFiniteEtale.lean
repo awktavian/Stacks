@@ -50,7 +50,7 @@ reduced fibres"]
 theorem isFinite_and_isEtale_normalizationInQcqsHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hred : ∀ y, IsGeometricallyReducedFibreAt B S hS f.hom X.2 Y.2 y) :
+    (hred : ∀ y, IsGeometricallyReducedFibreAt B S hS f.hom X.property Y.property y) :
     let h := isQuasiCompact_isQuasiSeparated_of_isProper B S hS f hf
     IsFinite B S hS (normalizationInQcqsHom B S hS f h.1 h.2).hom ∧
       IsEtale B S hS (normalizationInQcqsHom B S hS f h.1 h.2).hom :=

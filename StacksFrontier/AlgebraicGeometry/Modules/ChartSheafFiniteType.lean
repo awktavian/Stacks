@@ -45,14 +45,14 @@ namespace Stacks.Modules
 of a scheme `Y` and a finite `Γ(Y, V)`-module `M`, the restriction of `chartSheaf V M` to the open
 subscheme `V` is a sheaf of modules of finite type. -/
 public theorem isFiniteType_restrict_chartSheaf {Y : Scheme.{u}} (V : Y.affineOpens)
-    (M : ModuleCat.{u} Γ(Y, V.1)) (hM : Module.Finite Γ(Y, V.1) M) :
-    ((chartSheaf V M).restrict V.1.ι).IsFiniteType := by
+    (M : ModuleCat.{u} Γ(Y, V.val)) (hM : Module.Finite Γ(Y, V.val) M) :
+    ((chartSheaf V M).restrict V.val.ι).IsFiniteType := by
   have htilde : (AlgebraicGeometry.tilde M).IsFiniteType :=
     (AlgebraicGeometry.tilde_isFiniteType_iff M).2 hM
-  have hpull : ((Scheme.Modules.pullback V.2.isoSpec.hom).obj
+  have hpull : ((Scheme.Modules.pullback V.property.isoSpec.hom).obj
       (AlgebraicGeometry.tilde M)).IsFiniteType :=
     AlgebraicGeometry.SheafOfModules.pullback_isFiniteType
-      V.2.isoSpec.hom.toLRSHom.toShHom (AlgebraicGeometry.tilde M)
+      V.property.isoSpec.hom.toLRSHom.toShHom (AlgebraicGeometry.tilde M)
   exact Stacks.Coherent.isFiniteType_of_iso_local (restrictChartSheafIso V M).symm hpull
 
 end Stacks.Modules

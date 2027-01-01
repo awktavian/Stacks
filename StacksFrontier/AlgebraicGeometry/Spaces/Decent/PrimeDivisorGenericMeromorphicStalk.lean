@@ -85,13 +85,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Generic
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
     (Z.genericChart B S hS hX hdec).point) R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R]
   (hR : B.Contains (Spec (.of R)))
 
@@ -161,10 +161,10 @@ def PrimeDivisor.genericModuleStalkToMeromorphic (L : Modules.{u, u} B S hS X hX
 
 omit [IsLocalRing R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R] in
 /-- The comparison `ℒ_ξ ⟶ 𝒦_X(ℒ)_ξ` is the canonical map `ℒ_ξ ⟶ 𝒦(ℒ_ξ)` over the identity
 étale chart of `Spec(𝒪^h_{X, ξ})`. -/

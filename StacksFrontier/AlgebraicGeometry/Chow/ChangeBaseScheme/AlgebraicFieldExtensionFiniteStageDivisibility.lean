@@ -88,18 +88,18 @@ theorem exists_finiteSubextension_baseChangeChowPullback_eq_zsmul
     (hα : baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k K) rfl X.hom
         (IsPullback.of_hasPullback X.hom (fieldExtensionBaseChangeSituation k K).g) i α =
       n • γ) :
-    ∃ (E : FiniteSubextension k K) (δ : chowGroup (fieldChowSituation E.1)
-        (pullback.snd X.hom (fieldExtensionBaseChangeSituation k E.1).g) i),
-      baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k E.1) rfl X.hom
-          (IsPullback.of_hasPullback X.hom (fieldExtensionBaseChangeSituation k E.1).g) i α =
+    ∃ (E : FiniteSubextension k K) (δ : chowGroup (fieldChowSituation E.val)
+        (pullback.snd X.hom (fieldExtensionBaseChangeSituation k E.val).g) i),
+      baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k E.val) rfl X.hom
+          (IsPullback.of_hasPullback X.hom (fieldExtensionBaseChangeSituation k E.val).g) i α =
         n • δ := by
   let s : FilteredBaseChangeSystem.{u, u, u} (FiniteSubextension k K)ᵒᵖ :=
     algebraicExtensionSystem k K X
   let a₀ : (FiniteSubextension k K)ᵒᵖ := op ⟨⊥, inferInstance⟩
   have hβ : s.stageChowPullback a₀ i
-      (baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k a₀.unop.1) rfl
+      (baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k a₀.unop.val) rfl
         X.hom (IsPullback.of_hasPullback X.hom
-          (fieldExtensionBaseChangeSituation k a₀.unop.1).g) i α) = n • γ :=
+          (fieldExtensionBaseChangeSituation k a₀.unop.val).g) i α) = n • γ :=
     (stageChowPullback_baseChangeChowPullback k K X a₀ i α).trans hα
   obtain ⟨c, f, δ, hδ⟩ := s.exists_transitionChowPullback_eq_nsmul a₀ i n _ γ hβ
   exact ⟨c.unop, δ, (transitionChowPullback_baseChangeChowPullback k K X f i α).symm.trans hδ⟩
@@ -139,7 +139,7 @@ theorem exists_finiteSeparable_baseChangeChowPullback_eq_zsmul (k : Type u) [Fie
         n • δ := by
   obtain ⟨E, δ, hδ⟩ := exists_finiteSubextension_baseChangeChowPullback_eq_zsmul k
     (SeparableClosure k) X i n α γ hα
-  exact ⟨E.1, inferInstance, inferInstance, E.2, inferInstance, δ, hδ⟩
+  exact ⟨E.val, inferInstance, inferInstance, E.property, inferInstance, δ, hδ⟩
 
 end Stacks.Chow
 

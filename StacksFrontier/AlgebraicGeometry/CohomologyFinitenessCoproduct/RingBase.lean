@@ -118,7 +118,8 @@ while a consumer that only *states* the hypothesis needs no such instance, becau
 `CategoryTheory.Limits.HasCoproduct`, which instance search supplies on an abelian category.
 
 The `[HasBiproduct E]` binders of the two biproduct lemmas are therefore load-bearing for
-*consumability* and not for the proof, in both directions: with that local instance in scope, deleting the binder still compiles, while with the
+*consumability* and not for the proof, in both directions: with that local instance in scope,
+deleting the binder still compiles, while with the
 binder deleted *and* the local instance absent the application fails to synthesize
 `HasBiproduct E`. The binder exists so that a file which does not activate the local instance can
 still supply it.
@@ -386,7 +387,8 @@ witnessing family is the family of *all* coherent modules, and the surjection on
 single-summand coproduct `∐_{j : Fin 1} 𝒢 ⟶ 𝒢`, which is a split epimorphism.
 
 This rules out vacuity, which no check of the axioms used detects: a hypothesis set can be
-fully proved, free of extra axioms, and satisfied by nothing at all. It takes the conclusion as its hypothesis, so it does **not**
+fully proved, free of extra axioms, and satisfied by nothing at all. It takes the conclusion as its
+hypothesis, so it does **not**
 discharge the hypotheses on projective space — there the family is the twists and the finiteness
 of their cohomology is [Stacks, Tag 01XT], which is absent. What it establishes is that the set is
 consistent, and that it holds wherever the conclusion does. The ring-base analogue of
@@ -402,8 +404,8 @@ theorem exists_coproduct_family_of_forall_moduleFinite
           (((moduleGlobalSections X).rightDerived n).obj (S a)))) ∧
       ∀ G : X.Modules, SheafOfModules.IsCoherent G →
         ∃ (r : ℕ) (d : Fin r → J), ∃ φ : (∐ fun j => S (d j)) ⟶ G, Epi φ := by
-  refine ⟨{G : X.Modules // SheafOfModules.IsCoherent G}, Subtype.val, fun a => a.2,
-    fun a n => h a.1 a.2 n, fun G hG => ⟨1, fun _ => ⟨G, hG⟩,
+  refine ⟨{G : X.Modules // SheafOfModules.IsCoherent G}, Subtype.val, fun a => a.property,
+    fun a n => h a.val a.property n, fun G hG => ⟨1, fun _ => ⟨G, hG⟩,
       Sigma.desc fun _ => 𝟙 G, ?_⟩⟩
   have : IsSplitEpi (Sigma.desc fun _ : Fin 1 => 𝟙 G) :=
     IsSplitEpi.mk' ⟨Sigma.ι (fun _ : Fin 1 => G) 0, by simp⟩

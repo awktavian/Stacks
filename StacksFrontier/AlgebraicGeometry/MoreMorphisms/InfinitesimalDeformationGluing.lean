@@ -94,8 +94,8 @@ def openCoverOfOpens {X : Scheme.{u}} (B : X.Opens) {J : Type*} (A : J → X.Ope
   mem₀ := by
     rw [Scheme.presieve₀_mem_precoverage_iff]
     refine ⟨fun x => ?_, inferInstance⟩
-    obtain ⟨k, hk⟩ := hcov x.1 x.2
-    refine ⟨k, ⟨x.1, hk⟩, ?_⟩
+    obtain ⟨k, hk⟩ := hcov x.val x.property
+    refine ⟨k, ⟨x.val, hk⟩, ?_⟩
     apply Subtype.ext
     simp
 
@@ -322,15 +322,16 @@ theorem isSheaf_compatibleLiftsPresheaf (pX' : X' ⟶ S) (pY' : Y' ⟶ S) (a : X
       immersionConormalSheaf i) :
     (compatibleLiftsPresheaf pX' pY' a A).IsSheaf := by
   refine TopCat.Presheaf.isSheaf_of_isSheafUniqueGluing_types _ (fun K U sf hsf => ?_)
-  have hc : ∀ k l, X'.homOfLE (inf_le_left : U k ⊓ U l ≤ U k) ≫ (sf k).1 =
-      X'.homOfLE (inf_le_right : U k ⊓ U l ≤ U l) ≫ (sf l).1 :=
+  have hc : ∀ k l, X'.homOfLE (inf_le_left : U k ⊓ U l ≤ U k) ≫ (sf k).val =
+      X'.homOfLE (inf_le_right : U k ⊓ U l ≤ U l) ≫ (sf l).val :=
     fun k l => congrArg Subtype.val (hsf k l)
-  refine ⟨⟨glueCompatibleLifts U (fun k => (sf k).1) hc,
-    isCompatibleLift_glueCompatibleLifts (fun k => (sf k).2) hc⟩, fun k => ?_, fun s hs => ?_⟩
-  · exact Subtype.ext (homOfLE_glueCompatibleLifts U (fun k => (sf k).1) hc k)
+  refine ⟨⟨glueCompatibleLifts U (fun k => (sf k).val) hc,
+    isCompatibleLift_glueCompatibleLifts (fun k => (sf k).property) hc⟩, fun k => ?_,
+        fun s hs => ?_⟩
+  · exact Subtype.ext (homOfLE_glueCompatibleLifts U (fun k => (sf k).val) hc k)
   · refine Subtype.ext ((iSupOpensCover U).hom_ext _ _ (fun k => ?_))
     exact (congrArg Subtype.val (hs k)).trans
-      (homOfLE_glueCompatibleLifts U (fun k => (sf k).1) hc k).symm
+      (homOfLE_glueCompatibleLifts U (fun k => (sf k).val) hc k).symm
 
 /-- **[Stacks Project, Tag 04FH] in the setting in which it is stated**, where `i` and `j` are
 first-order thickenings over `S` in the sense of [Stacks Project, Tag 04EX]. -/

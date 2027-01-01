@@ -45,9 +45,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The chart reading of the morphism of algebras given by `ε : 𝒜 ⟶ 𝒪_X`** is `ε` at the
 chart followed by pullback of functions along `v : T ⟶ V`. -/
 theorem chartEval_augmentationPushforwardAlgebraHom {X : AlgebraicSpaces B S hS}
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (ε : A ⟶ unitAlgebra B S hS X)
-    (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
-    (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (ε : A ⟶ unitAlgebra B S hS X)
+    (V : SmallEtale B S hS X.obj) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
+    (x : X.obj.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
     chartEval B S hS A V v x hxv
         (augmentationPushforwardAlgebraHom B S hS A ε (specPointOver B S hS T x)) =
       ε.right.hom.app (op V) ≫ ((BigFppfOver.toScheme B S hS).map v).appTop := by
@@ -57,13 +57,14 @@ theorem chartEval_augmentationPushforwardAlgebraHom {X : AlgebraicSpaces B S hS}
 
 variable (W : AlgebraicSpaces B S hS) (F : SheafOfModules.{u} (structureRingSheaf B S hS W))
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F]
-  (V : SmallEtale B S hS W.1) [IsAffine (chartScheme V)]
+  (V : SmallEtale B S hS W.obj) [IsAffine (chartScheme V)]
 
 /-- The augmentation `ε_V : Γ(V, Sym(ℰ)) ⟶ Γ(V, 𝒪)` on an étale chart. -/
 abbrev chartAugmentation :
     (symmetricAlgebraSheaf B S hS W F).right.obj.obj (op V) ⟶ Γ(chartScheme V, ⊤) :=
   (vectorBundleAugmentation B S hS W F).right.hom.app (op V)
 
+omit [SheafOfModules.IsFiniteLocallyFree F] [IsAffine (chartScheme V)] in
 /-- The augmentation is a retraction of the structure map. -/
 theorem chartAlgebraMap_comp_chartAugmentation :
     chartAlgebraMap B S hS (symmetricAlgebraSheaf B S hS W F) V ≫
@@ -71,6 +72,7 @@ theorem chartAlgebraMap_comp_chartAugmentation :
   ext r
   exact (vectorBundleAugmentation B S hS W F).comm (op V) r
 
+omit [SheafOfModules.IsFiniteLocallyFree F] in
 /-- The composite of `V ≅ Spec Γ(V, 𝒪)`, the morphism `Spec ε_V` and the chart map
 `Spec Γ(V, Sym(ℰ)) ⟶ V` is the identity of `V`. -/
 theorem specChartMap_comp :
@@ -149,12 +151,13 @@ theorem yonedaEquiv_symm_map_affineChartSpecPoint_pt {T : BigFppfOver B S hS}
       yoneda.map (t ≫ vectorBundleChartHom B S hS W F V) ≫ V.obj.hom := by
   rw [map_affineChartSpecPoint_pt_eq, chart_hom_app_eq, Equiv.symm_apply_apply]
 
+omit [IsAffine (chartScheme V)] in
 /-- The point of `W` given by `s : T ⟶ V` corresponds to the composite `T ⟶ V ⟶ W`. -/
 theorem yonedaEquiv_symm_hom_app {T : BigFppfOver B S hS} (s : T ⟶ V.obj.left) :
     yonedaEquiv.symm (V.obj.hom.app (op T) s) = yoneda.map s ≫ V.obj.hom := by
   rw [chart_hom_app_eq, Equiv.symm_apply_apply]
 
-omit [SheafOfModules.IsFiniteLocallyFree F] in
+omit [SheafOfModules.IsFiniteLocallyFree F] [IsAffine (chartScheme V)] in
 /-- The chart reading of the point of `E` given by `s : T ⟶ V` and the zero section is the
 augmentation followed by pullback of functions along `s`. -/
 theorem chartEval_relativeSpecSectionPoint_vectorBundleAugmentation {T : BigFppfOver B S hS}
@@ -191,7 +194,7 @@ private theorem ΓSpecIso_inv_comp_appTop_comp_vectorBundleChartZeroSection {T :
 theorem exists_comp_vectorBundleChartZeroSection_eq_of_mem {T : BigFppfOver B S hS}
     (t : T ⟶ vectorBundleChart B S hS W F V)
     (ht : (vectorBundleChartToTotal B S hS W F V).app (op T) t ∈
-      (vectorBundleZeroLocus B S hS W F).1.obj (op T)) :
+      (vectorBundleZeroLocus B S hS W F).val.obj (op T)) :
     ∃ s, s ≫ vectorBundleChartZeroSection B S hS W F V = t := by
   obtain ⟨w, hw⟩ := ht
   have hw' := congrArg (relativeSpecPointsEquiv B S hS (symmetricAlgebraSheaf B S hS W F) T) hw
@@ -214,20 +217,20 @@ theorem vectorBundleChartToTotal_app_comp_vectorBundleChartZeroSection_mem
     {T : BigFppfOver B S hS} (s : T ⟶ V.obj.left) :
     (vectorBundleChartToTotal B S hS W F V).app (op T)
         (s ≫ vectorBundleChartZeroSection B S hS W F V) ∈
-      (vectorBundleZeroLocus B S hS W F).1.obj (op T) := by
+      (vectorBundleZeroLocus B S hS W F).val.obj (op T) := by
   set A := symmetricAlgebraSheaf B S hS W F
   set j := vectorBundleChartZeroSection B S hS W F V
   have hs : (s ≫ j) ≫ vectorBundleChartHom B S hS W F V = s := by
     rw [Category.assoc, vectorBundleChartZeroSection_comp_hom, Category.comp_id]
   refine ⟨V.obj.hom.app (op T) s, (relativeSpecPointsEquiv B S hS A T).injective ?_⟩
-  show relativeSpecPointsEquiv B S hS A T
+  change relativeSpecPointsEquiv B S hS A T
       ((relativeSpecSection B S hS A (vectorBundleAugmentation B S hS W F)).app (op T) _) = _
   rw [relativeSpecPointsEquiv_relativeSpecSection_app]
   rw [relativeSpecPointsEquiv_vectorBundleChartToTotal_app]
   have hpt : (relativeSpecSectionPoint B S hS A (vectorBundleAugmentation B S hS W F) T
       (V.obj.hom.app (op T) s)).pt = ((affineChartSpecPoint B S hS _ _ V
         (exists_chartEval_symmetricAlgebraSheaf_eq B S hS W F V)).map B S hS (s ≫ j)).pt := by
-    show V.obj.hom.app (op T) s = _
+    change V.obj.hom.app (op T) s = _
     rw [map_affineChartSpecPoint_pt_eq, hs]
   refine RelativeSpecPoint.ext_of_chartEval B S hS A V
     (fun v x hxv => injective_chartEval_of_isAffine B S hS A
@@ -245,7 +248,7 @@ theorem vectorBundleChartToTotal_app_comp_vectorBundleChartZeroSection_mem
 `o(W) ⊆ E` in `E ×_W V` is the closed subscheme cut out by the augmentation, the range of the
 chart zero section `V ⟶ E ×_W V`. -/
 theorem preimage_vectorBundleZeroLocus :
-    (vectorBundleZeroLocus B S hS W F).1.preimage (vectorBundleChartToTotal B S hS W F V) =
+    (vectorBundleZeroLocus B S hS W F).val.preimage (vectorBundleChartToTotal B S hS W F V) =
       Subfunctor.range (yoneda.map (vectorBundleChartZeroSection B S hS W F V)) := by
   ext ⟨T⟩ t
   simp only [Subfunctor.preimage_obj, Set.mem_preimage, Subfunctor.range_obj, Set.mem_range]

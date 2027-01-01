@@ -84,7 +84,7 @@ variable {A : Type u} [CommRing A] {B : BigFppfSite.{u}} {hA : B.Contains (Spec 
 /-- The structure morphism of an étale chart to the base `Spec A` is the image of the unique
 morphism of the site to the final object. -/
 theorem chartToBase_eq_map_siteTerminalHom (X : AlgebraicSpaces B (Spec (.of A)) hA)
-    (U : SmallEtale B (Spec (.of A)) hA X.1) :
+    (U : SmallEtale B (Spec (.of A)) hA X.obj) :
     chartToBase B (Spec (.of A)) hA X U =
       (BigFppfOver.toScheme B (Spec (.of A)) hA).map
         (siteTerminalHom B (Spec (.of A)) hA U.obj.left) :=
@@ -93,9 +93,9 @@ theorem chartToBase_eq_map_siteTerminalHom (X : AlgebraicSpaces B (Spec (.of A))
 /-- The point of `|X|` cut out by a point of an étale chart lies over the image of that point in
 `Spec A`. -/
 theorem pointsMap_pointOfEtaleChart_eq {X : AlgebraicSpaces B (Spec (.of A)) hA}
-    (f : X.1 ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hA)))) (U : SmallEtale B (Spec (.of A)) hA X.1)
+    (f : X.obj ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hA)))) (U : SmallEtale B (Spec (.of A)) hA X.obj)
     (u : etaleChartScheme B (Spec (.of A)) hA U) :
-    pointsMap B (Spec (.of A)) hA X.1 f (pointOfEtaleChart B (Spec (.of A)) hA U u) =
+    pointsMap B (Spec (.of A)) hA X.obj f (pointOfEtaleChart B (Spec (.of A)) hA U u) =
       (pointsEquivScheme B (Spec (.of A)) hA (Over.mk (𝟙 (B.obj hA)))).symm
         (chartToBase B (Spec (.of A)) hA X U u) := by
   rw [chartToBase_eq_map_siteTerminalHom, pointOfEtaleChart, ← pointsMap_comp_apply,
@@ -141,17 +141,17 @@ private theorem exists_pointOfEtaleChart_eq_of_isPullback
 pullback of `F|_U`. -/
 private theorem exists_chartBaseChange (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA))))
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (hFq : F.IsQuasicoherentOnSite)
-    (U : SmallEtale B (Spec (.of A)) hA X.1) (T : BigFppfOver B (Spec (.of A)) hA)
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) (hFq : F.IsQuasicoherentOnSite)
+    (U : SmallEtale B (Spec (.of A)) hA X.obj) (T : BigFppfOver B (Spec (.of A)) hA)
     (g : T ⟶ Over.mk (𝟙 (B.obj hA))) :
-    ∃ (W : SmallEtale B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).1)
+    ∃ (W : SmallEtale B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).obj)
       (p : W.obj.left ⟶ U.obj.left) (q : W.obj.left ⟶ T),
       IsPullback ((BigFppfOver.toScheme B (Spec (.of A)) hA).map p)
         ((BigFppfOver.toScheme B (Spec (.of A)) hA).map q) (chartToBase B (Spec (.of A)) hA X U)
         ((BigFppfOver.toScheme B (Spec (.of A)) hA).map g) ∧
       IsPullback W.obj.hom (yoneda.map p) (pullback.fst f (schemeSpaceMap g)).hom U.obj.hom ∧
       W.obj.hom ≫ (pullback.snd f (schemeSpaceMap g)).hom = yoneda.map q ∧
-      ∀ w, (IsFlatOverAtPoint B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).2
+      ∀ w, (IsFlatOverAtPoint B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).property
           (pullback.snd f (schemeSpaceMap g)).hom
           ((modulePullback B (Spec (.of A)) hA (pullback.fst f (schemeSpaceMap g))).obj F)
           (pointOfEtaleChart B (Spec (.of A)) hA W w) ↔
@@ -159,21 +159,21 @@ private theorem exists_chartBaseChange (X : AlgebraicSpaces B (Spec (.of A)) hA)
           ((BigFppfOver.toScheme B (Spec (.of A)) hA).map q).toLRSHom.toShHom
           ((RingedSpaceModuleAdjunction.modulePullback
             ((BigFppfOver.toScheme B (Spec (.of A)) hA).map p).toLRSHom.toShHom).obj
-            (restrictToChart B (Spec (.of A)) hA X.2 F U)) w) := by
+            (restrictToChart B (Spec (.of A)) hA X.property F U)) w) := by
   have sq := IsPullback.of_hasPullback f (schemeSpaceMap g)
-  let U' : SmallEtale B (Spec (.of A)) hA (schemeSpace T).1 := selfChart B (Spec (.of A)) hA T
-  let V : SmallEtale B (Spec (.of A)) hA (schemeSpace (Over.mk (𝟙 (B.obj hA)))).1 :=
+  let U' : SmallEtale B (Spec (.of A)) hA (schemeSpace T).obj := selfChart B (Spec (.of A)) hA T
+  let V : SmallEtale B (Spec (.of A)) hA (schemeSpace (Over.mk (𝟙 (B.obj hA)))).obj :=
     selfChart B (Spec (.of A)) hA (Over.mk (𝟙 (B.obj hA)))
-  let d : (SmallEtale.toOver B (Spec (.of A)) hA (schemeSpace T).1).obj U' ⟶
-      (SmallEtale.toOver B (Spec (.of A)) hA (schemeSpace (Over.mk (𝟙 (B.obj hA)))).1).obj V := g
-  have hd : U'.1.hom ≫ (schemeSpaceMap g).hom = yoneda.map d ≫ V.1.hom :=
+  let d : (SmallEtale.toOver B (Spec (.of A)) hA (schemeSpace T).obj).obj U' ⟶
+      (SmallEtale.toOver B (Spec (.of A)) hA (schemeSpace (Over.mk (𝟙 (B.obj hA)))).obj).obj V := g
+  have hd : U'.obj.hom ≫ (schemeSpaceMap g).hom = yoneda.map d ≫ V.obj.hom :=
     (Category.id_comp _).trans (Category.comp_id _).symm
-  let b : (SmallEtale.toOver B (Spec (.of A)) hA X.1).obj U ⟶
-      (SmallEtale.toOver B (Spec (.of A)) hA (schemeSpace (Over.mk (𝟙 (B.obj hA)))).1).obj V :=
+  let b : (SmallEtale.toOver B (Spec (.of A)) hA X.obj).obj U ⟶
+      (SmallEtale.toOver B (Spec (.of A)) hA (schemeSpace (Over.mk (𝟙 (B.obj hA)))).obj).obj V :=
     siteTerminalHom B (Spec (.of A)) hA U.obj.left
-  have hfb : U.1.hom ≫ f.hom = yoneda.map b :=
+  have hfb : U.obj.hom ≫ f.hom = yoneda.map b :=
     comp_eq_yoneda_siteTerminalHom B (Spec (.of A)) hA f.hom U.obj.hom
-  have hb : U.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom := hfb.trans (Category.comp_id _).symm
+  have hb : U.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom := hfb.trans (Category.comp_id _).symm
   let Wc := chartBaseChangeAlong sq d hd b hb
   have efst : Wc.obj.hom ≫ (pullback.fst f (schemeSpaceMap g)).hom =
       yoneda.map (pullback.fst b d) ≫ U.obj.hom := chartBaseChangeAlong_fst sq d hd b hb
@@ -203,21 +203,21 @@ variable [IsLocalRing A]
 /-- The points of an étale chart of `X` lying over a subset `E` of the closed fibre of `X`. -/
 def chartFibreSet (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA))))
-    (E : Set {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA})
-    (U : SmallEtale B (Spec (.of A)) hA X.1) : Set (etaleChartScheme B (Spec (.of A)) hA U) :=
+    (E : Set {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA})
+    (U : SmallEtale B (Spec (.of A)) hA X.obj) : Set (etaleChartScheme B (Spec (.of A)) hA U) :=
   {u | ∃ hx, (⟨pointOfEtaleChart B (Spec (.of A)) hA U u, hx⟩ :
-      {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA}) ∈ E}
+      {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA}) ∈ E}
 
 /-- Membership in a set of points of the closed fibre depends only on the underlying point. -/
 theorem mem_fibre_congr {X : AlgebraicSpaces B (Spec (.of A)) hA}
     {f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA)))}
-    (E : Set {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA})
-    {a b : points B (Spec (.of A)) hA X.1} (h : a = b) (ha hb) :
-    (⟨a, ha⟩ : {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA}) ∈ E ↔ ⟨b, hb⟩ ∈ E := by
+    (E : Set {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA})
+    {a b : points B (Spec (.of A)) hA X.obj} (h : a = b) (ha hb) :
+    (⟨a, ha⟩ : {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA}) ∈ E ↔ ⟨b, hb⟩ ∈ E := by
   subst h
   rfl
 
@@ -227,30 +227,30 @@ in `|X|` lies in `E` and in the image of `|U|` is the scheme condition for the c
 `(F|_U)_T` over `T` at the points of `U_T` above `t` whose image in `U` lies over `E`. -/
 theorem forall_isFlatOverAtPoint_iff_flatAlongAfter (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA))))
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (hFq : F.IsQuasicoherentOnSite)
-    (E : Set {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA})
-    (U : SmallEtale B (Spec (.of A)) hA X.1) (T : BigFppfOver B (Spec (.of A)) hA)
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) (hFq : F.IsQuasicoherentOnSite)
+    (E : Set {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA})
+    (U : SmallEtale B (Spec (.of A)) hA X.obj) (T : BigFppfOver B (Spec (.of A)) hA)
     (g : T ⟶ Over.mk (𝟙 (B.obj hA))) (t : (BigFppfOver.toScheme B (Spec (.of A)) hA).obj T) :
     (∀ x' : points B (Spec (.of A)) hA
-        (pullback f (schemeSpaceMap g)).1,
+        (pullback f (schemeSpaceMap g)).obj,
       pointsMap B (Spec (.of A)) hA _ ((pullback.snd f (schemeSpaceMap g)).hom) x' =
           (pointsEquivScheme B (Spec (.of A)) hA T).symm t →
-      ∀ hx : pointsMap B (Spec (.of A)) hA X.1 f.hom
+      ∀ hx : pointsMap B (Spec (.of A)) hA X.obj f.hom
           (pointsMap B (Spec (.of A)) hA _ ((pullback.fst f (schemeSpaceMap g)).hom) x') =
           closedBasePoint A B hA,
-        (⟨_, hx⟩ : {x : points B (Spec (.of A)) hA X.1 //
-          pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA}) ∈ E →
+        (⟨_, hx⟩ : {x : points B (Spec (.of A)) hA X.obj //
+          pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA}) ∈ E →
         pointsMap B (Spec (.of A)) hA _ ((pullback.fst f (schemeSpaceMap g)).hom) x' ∈
           Set.range (pointOfEtaleChart B (Spec (.of A)) hA U) →
         IsFlatOverAtPoint B (Spec (.of A)) hA
-          (pullback f (schemeSpaceMap g)).2
+          (pullback f (schemeSpaceMap g)).property
           ((pullback.snd f (schemeSpaceMap g)).hom)
           ((modulePullback B (Spec (.of A)) hA
             (pullback.fst f (schemeSpaceMap g))).obj F)
           x') ↔
       LocalFlattening.FlatAlongAfter (chartToBase B (Spec (.of A)) hA X U)
-        (restrictToChart B (Spec (.of A)) hA X.2 F U)
+        (restrictToChart B (Spec (.of A)) hA X.property F U)
         (chartFibreSet X f E U) ((BigFppfOver.toScheme B (Spec (.of A)) hA).map g) t := by
   obtain ⟨W, p, q, hsch, hL, esnd, hflat⟩ := exists_chartBaseChange X f F hFq U T g
   have hsnd (w : etaleChartScheme B (Spec (.of A)) hA W) :=
@@ -265,43 +265,43 @@ theorem forall_isFlatOverAtPoint_iff_flatAlongAfter (X : AlgebraicSpaces B (Spec
   refine Iff.trans ?_ (LocalFlattening.flatAlongAfter_iff_of_isPullback hsch _ _ t).symm
   constructor
   · rintro H w hw ⟨hx, hE⟩
-    have hx' := (congrArg (pointsMap B (Spec (.of A)) hA X.1 f.hom) (hfst w)).trans hx
+    have hx' := (congrArg (pointsMap B (Spec (.of A)) hA X.obj f.hom) (hfst w)).trans hx
     exact (hflat w).mp (H _ ((hsnd w).trans (congrArg _ hw)) hx'
       ((mem_fibre_congr E (hfst w) hx' hx).mpr hE) ⟨_, (hfst w).symm⟩)
   · rintro H x' hx' hx hE hU
     obtain ⟨w, rfl⟩ := exists_pointOfEtaleChart_eq_of_isPullback hL hU
     have hw : (BigFppfOver.toScheme B (Spec (.of A)) hA).map q w = t :=
       (pointsEquivScheme B (Spec (.of A)) hA T).symm.injective ((hsnd w).symm.trans hx')
-    have hxU := (congrArg (pointsMap B (Spec (.of A)) hA X.1 f.hom) (hfst w)).symm.trans hx
+    have hxU := (congrArg (pointsMap B (Spec (.of A)) hA X.obj f.hom) (hfst w)).symm.trans hx
     exact (hflat w).mpr (H w hw ⟨hxU, (mem_fibre_congr E (hfst w) hx hxU).mp hE⟩)
 
 /-- Flatness of `F_T` at the points of `|X_t|` over `E` is the chart condition for every chart in a
 family whose images cover `E`. -/
 private theorem forall_isFlatOverAtPoint_iff_forall_flatAlongAfter {ι : Type*}
     (X : AlgebraicSpaces B (Spec (.of A)) hA) (f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA))))
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (hFq : F.IsQuasicoherentOnSite)
-    (E : Set {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA})
-    (U : ι → SmallEtale B (Spec (.of A)) hA X.1) (s : Set ι)
-    (hs : ∀ e ∈ E, ∃ i ∈ s, e.1 ∈ Set.range (pointOfEtaleChart B (Spec (.of A)) hA (U i)))
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) (hFq : F.IsQuasicoherentOnSite)
+    (E : Set {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA})
+    (U : ι → SmallEtale B (Spec (.of A)) hA X.obj) (s : Set ι)
+    (hs : ∀ e ∈ E, ∃ i ∈ s, e.val ∈ Set.range (pointOfEtaleChart B (Spec (.of A)) hA (U i)))
     (T : BigFppfOver B (Spec (.of A)) hA) (g : T ⟶ Over.mk (𝟙 (B.obj hA)))
     (t : (BigFppfOver.toScheme B (Spec (.of A)) hA).obj T) :
-    (∀ x' : points B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).1,
+    (∀ x' : points B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).obj,
       pointsMap B (Spec (.of A)) hA _ ((pullback.snd f (schemeSpaceMap g)).hom) x' =
           (pointsEquivScheme B (Spec (.of A)) hA T).symm t →
-      ∀ hx : pointsMap B (Spec (.of A)) hA X.1 f.hom
+      ∀ hx : pointsMap B (Spec (.of A)) hA X.obj f.hom
           (pointsMap B (Spec (.of A)) hA _ ((pullback.fst f (schemeSpaceMap g)).hom) x') =
           closedBasePoint A B hA,
-        (⟨_, hx⟩ : {x : points B (Spec (.of A)) hA X.1 //
-          pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA}) ∈ E →
+        (⟨_, hx⟩ : {x : points B (Spec (.of A)) hA X.obj //
+          pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA}) ∈ E →
         IsFlatOverAtPoint B (Spec (.of A)) hA
-          (pullback f (schemeSpaceMap g)).2
+          (pullback f (schemeSpaceMap g)).property
           ((pullback.snd f (schemeSpaceMap g)).hom)
           ((modulePullback B (Spec (.of A)) hA
             (pullback.fst f (schemeSpaceMap g))).obj F)
           x') ↔
       ∀ i ∈ s, LocalFlattening.FlatAlongAfter (chartToBase B (Spec (.of A)) hA X (U i))
-        (restrictToChart B (Spec (.of A)) hA X.2 F (U i))
+        (restrictToChart B (Spec (.of A)) hA X.property F (U i))
         (chartFibreSet X f E (U i)) ((BigFppfOver.toScheme B (Spec (.of A)) hA).map g) t := by
   refine Iff.trans ?_ (forall₂_congr fun i _ =>
     forall_isFlatOverAtPoint_iff_flatAlongAfter X f F hFq E (U i) T g t)
@@ -313,14 +313,14 @@ end LocalBase
 
 /-- Every point of an algebraic space is cut out by a point of an affine étale chart. -/
 theorem exists_affine_smallEtale_pointOfEtaleChart_eq (X : AlgebraicSpaces B (Spec (.of A)) hA)
-    (x : points B (Spec (.of A)) hA X.1) :
-    ∃ (U : SmallEtale B (Spec (.of A)) hA X.1) (u : etaleChartScheme B (Spec (.of A)) hA U),
+    (x : points B (Spec (.of A)) hA X.obj) :
+    ∃ (U : SmallEtale B (Spec (.of A)) hA X.obj) (u : etaleChartScheme B (Spec (.of A)) hA U),
       IsAffine (etaleChartScheme B (Spec (.of A)) hA U) ∧
         pointOfEtaleChart B (Spec (.of A)) hA U u = x := by
   obtain ⟨W, b, hWaff, hb, w, hw⟩ :=
-    exists_affine_etale_chart_at_point B (Spec (.of A)) hA X.1 X.2 x
+    exists_affine_etale_chart_at_point B (Spec (.of A)) hA X.obj X.property x
   refine ⟨⟨CostructuredArrow.mk b, hb⟩, pointsEquivScheme B (Spec (.of A)) hA W w, hWaff, ?_⟩
-  show pointsMap B (Spec (.of A)) hA (yoneda.obj W) b
+  change pointsMap B (Spec (.of A)) hA (yoneda.obj W) b
     ((pointsEquivScheme B (Spec (.of A)) hA W).symm (pointsEquivScheme B (Spec (.of A)) hA W w)) = x
   rw [Equiv.symm_apply_apply, hw]
 
@@ -328,9 +328,9 @@ theorem exists_affine_smallEtale_pointOfEtaleChart_eq (X : AlgebraicSpaces B (Sp
 theorem chartToBase_eq_closedPoint_of_mem_chartFibreSet [IsLocalRing A]
     {X : AlgebraicSpaces B (Spec (.of A)) hA}
     {f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA)))}
-    {E : Set {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA}}
-    {U : SmallEtale B (Spec (.of A)) hA X.1} {u : etaleChartScheme B (Spec (.of A)) hA U}
+    {E : Set {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA}}
+    {U : SmallEtale B (Spec (.of A)) hA X.obj} {u : etaleChartScheme B (Spec (.of A)) hA U}
     (hu : u ∈ chartFibreSet X f E U) :
     chartToBase B (Spec (.of A)) hA X U u = IsLocalRing.closedPoint A := by
   obtain ⟨hx, -⟩ := hu
@@ -341,9 +341,9 @@ theorem chartToBase_eq_closedPoint_of_mem_chartFibreSet [IsLocalRing A]
 over `E` form a compact set. -/
 private theorem isCompact_chartFibreSet [IsLocalRing A] {X : AlgebraicSpaces B (Spec (.of A)) hA}
     {f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA)))}
-    {E : Set {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA}}
-    (hEc : IsClosed E) (U : SmallEtale B (Spec (.of A)) hA X.1)
+    {E : Set {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA}}
+    (hEc : IsClosed E) (U : SmallEtale B (Spec (.of A)) hA X.obj)
     [IsAffine (etaleChartScheme B (Spec (.of A)) hA U)] :
     IsCompact (chartFibreSet X f E U) := by
   obtain ⟨C, hC, hCE⟩ := isClosed_induced_iff.mp hEc
@@ -366,7 +366,7 @@ over `Spec A`. -/
 theorem locallyOfFiniteType_chartToBase {X : AlgebraicSpaces B (Spec (.of A)) hA}
     {f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA)))}
     (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom)
-    (U : SmallEtale B (Spec (.of A)) hA X.1) :
+    (U : SmallEtale B (Spec (.of A)) hA X.obj) :
     LocallyOfFiniteType (chartToBase B (Spec (.of A)) hA X U) := by
   rw [chartToBase_eq_map_siteTerminalHom]
   exact hf U.obj.left (Over.mk (𝟙 (B.obj hA))) U.obj.hom (𝟙 _)
@@ -379,7 +379,7 @@ finite presentation over `Spec A`. -/
 theorem locallyOfFinitePresentation_chartToBase {X : AlgebraicSpaces B (Spec (.of A)) hA}
     {f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA)))}
     (hf : IsLocallyOfFinitePresentation B (Spec (.of A)) hA f.hom)
-    (U : SmallEtale B (Spec (.of A)) hA X.1) :
+    (U : SmallEtale B (Spec (.of A)) hA X.obj) :
     LocallyOfFinitePresentation (chartToBase B (Spec (.of A)) hA X U) := by
   rw [chartToBase_eq_map_siteTerminalHom]
   exact hf U.obj.left (Over.mk (𝟙 (B.obj hA))) U.obj.hom (𝟙 _)
@@ -406,23 +406,23 @@ nothing is assumed beyond the source's hypotheses"]
 theorem exists_idealSheafData_isFlatOverAtPoint_iff_factors [HenselianLocalRing A]
     (X : AlgebraicSpaces B (Spec (.of A)) hA) (f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA))))
     (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (hFq : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) (hFq : F.IsQuasicoherentOnSite)
     (hFt : SheafOfModules.IsFiniteTypeOnSite F)
-    (E : Set {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA}) :
+    (E : Set {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA}) :
     ∃ Z : (Spec (.of A)).IdealSheafData,
       ∀ (T : BigFppfOver B (Spec (.of A)) hA) (g : T ⟶ Over.mk (𝟙 (B.obj hA)))
         (t : (BigFppfOver.toScheme B (Spec (.of A)) hA).obj T),
         (BigFppfOver.toScheme B (Spec (.of A)) hA).map g t = IsLocalRing.closedPoint A →
-        ((∀ x' : points B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).1,
+        ((∀ x' : points B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).obj,
             pointsMap B (Spec (.of A)) hA _ (pullback.snd f (schemeSpaceMap g)).hom x' =
               (pointsEquivScheme B (Spec (.of A)) hA T).symm t →
-            ∀ hx : pointsMap B (Spec (.of A)) hA X.1 f.hom
+            ∀ hx : pointsMap B (Spec (.of A)) hA X.obj f.hom
                 (pointsMap B (Spec (.of A)) hA _ (pullback.fst f (schemeSpaceMap g)).hom x') =
                 closedBasePoint A B hA,
-              (⟨_, hx⟩ : {x : points B (Spec (.of A)) hA X.1 //
-                pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA}) ∈ E →
-              IsFlatOverAtPoint B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).2
+              (⟨_, hx⟩ : {x : points B (Spec (.of A)) hA X.obj //
+                pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA}) ∈ E →
+              IsFlatOverAtPoint B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).property
                 (pullback.snd f (schemeSpaceMap g)).hom
                 ((modulePullback B (Spec (.of A)) hA (pullback.fst f (schemeSpaceMap g))).obj F)
                 x') ↔
@@ -430,13 +430,13 @@ theorem exists_idealSheafData_isFlatOverAtPoint_iff_factors [HenselianLocalRing 
               Z.subscheme,
             h ≫ Z.subschemeι = ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj T).fromSpecStalk t ≫
               (BigFppfOver.toScheme B (Spec (.of A)) hA).map g) := by
-  have H (U : SmallEtale B (Spec (.of A)) hA X.1) := by
+  have H (U : SmallEtale B (Spec (.of A)) hA X.obj) := by
     have := locallyOfFiniteType_chartToBase hf U
     have := isQuasicoherent_restrictToChart B (Spec (.of A)) hA (X := X) F hFq U
     have := isFiniteType_restrictToChart B (Spec (.of A)) hA (X := X) F hFq hFt U
     exact LocalFlattening.exists_idealSheafData_flatAlongAfter_iff A
       (chartToBase B (Spec (.of A)) hA X U)
-      (restrictToChart B (Spec (.of A)) hA X.2 F U) (chartFibreSet X f E U)
+      (restrictToChart B (Spec (.of A)) hA X.property F U) (chartFibreSet X f E U)
       (fun u hu => chartToBase_eq_closedPoint_of_mem_chartFibreSet hu)
   choose Z hZ using H
   refine ⟨⨆ U, Z U, fun T g t ht => ?_⟩
@@ -444,7 +444,7 @@ theorem exists_idealSheafData_isFlatOverAtPoint_iff_factors [HenselianLocalRing 
   simp only [← LocalFlattening.exists_comp_subschemeι_eq_iff_le_ker]
   refine (forall_isFlatOverAtPoint_iff_forall_flatAlongAfter X f F hFq E id Set.univ
     (fun e _ => ?_) T g t).trans ?_
-  · obtain ⟨U, u, -, hu⟩ := exists_affine_smallEtale_pointOfEtaleChart_eq X e.1
+  · obtain ⟨U, u, -, hu⟩ := exists_affine_smallEtale_pointOfEtaleChart_eq X e.val
     exact ⟨U, trivial, u, hu⟩
   · simp only [Set.mem_univ, forall_true_left]
     exact forall_congr' fun U => hZ U _ t ht
@@ -462,25 +462,25 @@ theorem exists_finitePresentation_idealSheafData_isFlatOverAtPoint_iff_factors
     (X : AlgebraicSpaces B (Spec (.of A)) hA) (f : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hA))))
     (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom)
     (hfp : IsLocallyOfFinitePresentation B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (hFq : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) (hFq : F.IsQuasicoherentOnSite)
     (hFt : SheafOfModules.IsFiniteTypeOnSite F) (hFp : SheafOfModules.IsFinitePresentationOnSite F)
-    (E : Set {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA})
+    (E : Set {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA})
     (hEc : IsClosed E) (hEk : IsCompact E) :
     ∃ Z : (Spec (.of A)).IdealSheafData,
       AlgebraicGeometry.FinitePresentation Z.subschemeι ∧
       ∀ (T : BigFppfOver B (Spec (.of A)) hA) (g : T ⟶ Over.mk (𝟙 (B.obj hA)))
         (t : (BigFppfOver.toScheme B (Spec (.of A)) hA).obj T),
         (BigFppfOver.toScheme B (Spec (.of A)) hA).map g t = IsLocalRing.closedPoint A →
-        ((∀ x' : points B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).1,
+        ((∀ x' : points B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).obj,
             pointsMap B (Spec (.of A)) hA _ (pullback.snd f (schemeSpaceMap g)).hom x' =
               (pointsEquivScheme B (Spec (.of A)) hA T).symm t →
-            ∀ hx : pointsMap B (Spec (.of A)) hA X.1 f.hom
+            ∀ hx : pointsMap B (Spec (.of A)) hA X.obj f.hom
                 (pointsMap B (Spec (.of A)) hA _ (pullback.fst f (schemeSpaceMap g)).hom x') =
                 closedBasePoint A B hA,
-              (⟨_, hx⟩ : {x : points B (Spec (.of A)) hA X.1 //
-                pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA}) ∈ E →
-              IsFlatOverAtPoint B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).2
+              (⟨_, hx⟩ : {x : points B (Spec (.of A)) hA X.obj //
+                pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA}) ∈ E →
+              IsFlatOverAtPoint B (Spec (.of A)) hA (pullback f (schemeSpaceMap g)).property
                 (pullback.snd f (schemeSpaceMap g)).hom
                 ((modulePullback B (Spec (.of A)) hA (pullback.fst f (schemeSpaceMap g))).obj F)
                 x') ↔
@@ -488,14 +488,14 @@ theorem exists_finitePresentation_idealSheafData_isFlatOverAtPoint_iff_factors
               Z.subscheme,
             h ≫ Z.subschemeι = ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj T).fromSpecStalk t ≫
               (BigFppfOver.toScheme B (Spec (.of A)) hA).map g) := by
-  choose U u hUaff hu using fun e : E => exists_affine_smallEtale_pointOfEtaleChart_eq X e.1.1
-  let O (e : E) : Set {x : points B (Spec (.of A)) hA X.1 //
-      pointsMap B (Spec (.of A)) hA X.1 f.hom x = closedBasePoint A B hA} :=
+  choose U u hUaff hu using fun e : E => exists_affine_smallEtale_pointOfEtaleChart_eq X e.val.val
+  let O (e : E) : Set {x : points B (Spec (.of A)) hA X.obj //
+      pointsMap B (Spec (.of A)) hA X.obj f.hom x = closedBasePoint A B hA} :=
     Subtype.val ⁻¹' Set.range (pointOfEtaleChart B (Spec (.of A)) hA (U e))
   have hO (e : E) : IsOpen (O e) := by
     have h := isOpen_image_pointOfEtaleChart B (Spec (.of A)) hA (U e) isOpen_univ
     rw [Set.image_univ] at h
-    exact h.preimage continuous_subtype_val
+    exact h.preimage continuous_subtypeVal
   obtain ⟨s, hs⟩ := hEk.elim_finite_subcover O hO
     (fun x hx => Set.mem_iUnion.mpr ⟨⟨x, hx⟩, u _, hu _⟩)
   have H (e : E) := by
@@ -506,7 +506,8 @@ theorem exists_finitePresentation_idealSheafData_isFlatOverAtPoint_iff_factors
     have := isFiniteType_restrictToChart B (Spec (.of A)) hA (X := X) F hFq hFt (U e)
     have := isFinitePresentation_restrictToChart B (Spec (.of A)) hA (X := X) F hFq hFp (U e)
     exact LocalFlattening.exists_finitePresentation_idealSheafData_flatAlongAfter_iff A
-      (chartToBase B (Spec (.of A)) hA X (U e)) (restrictToChart B (Spec (.of A)) hA X.2 F (U e))
+      (chartToBase B (Spec (.of A)) hA X (U e)) (restrictToChart B (Spec (.of A)) hA
+          X.property F (U e))
       (chartFibreSet X f E (U e)) (fun v hv => chartToBase_eq_closedPoint_of_mem_chartFibreSet hv)
       (isCompact_chartFibreSet hEc (U e))
   choose Z hZfp hZ using H

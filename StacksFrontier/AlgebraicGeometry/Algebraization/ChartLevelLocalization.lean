@@ -176,7 +176,7 @@ theorem isLocalizedModule_chartLevelMap :
       (∀ y : Nq ⧸ ((J.map (algebraMap (Localization.Away f) B)).map
           (algebraMap B Bq) ^ n • (⊤ : Submodule Bq Nq)), (f ^ j) • (t : B) • y = a • y) := by
     intro t
-    obtain ⟨a, j, ha, hmem⟩ := exists_pow_smul_eq_of_notMem_adicPrimeOver f J hJ hJp n t.2
+    obtain ⟨a, j, ha, hmem⟩ := exists_pow_smul_eq_of_notMem_adicPrimeOver f J hJ hJp n t.property
     refine ⟨a, j, ha, fun x => ?_, fun y => ?_⟩
     · exact smul_smul_eq_of_sub_smul_eq_zero (smul_eq_zero_level f J n hmem x)
     · exact smul_smul_eq_of_sub_smul_eq_zero (smul_eq_zero_levelLocalized f J n Bq hmem y)
@@ -188,7 +188,7 @@ theorem isLocalizedModule_chartLevelMap :
   refine ⟨fun s => ?_, fun y => ?_, fun {l₁ l₂} e => ?_⟩
   · -- `s ∉ 𝔭` is a unit of `B_𝔮`
     have hs : algebraMap A B s ∈ (adicPrimeOver J hJp).asIdeal.primeCompl := fun h =>
-      s.2 ((algebraMap_mem_adicPrimeOver_iff f J hJp s).mp h)
+      s.property ((algebraMap_mem_adicPrimeOver_iff f J hJp s).mp h)
     obtain ⟨u, hu⟩ :=
       IsLocalization.map_units Bq (⟨_, hs⟩ : (adicPrimeOver J hJp).asIdeal.primeCompl)
     rw [Module.End.isUnit_iff]
@@ -207,7 +207,7 @@ theorem isLocalizedModule_chartLevelMap :
     obtain ⟨z, rfl⟩ := g.surjective x
     induction z using LocalizedModule.induction_on with
     | h l k =>
-      obtain ⟨i, hi⟩ := k.2
+      obtain ⟨i, hi⟩ := k.property
       have hk : (k : A) ∈ (p.comap (algebraMap A (Localization.Away f))).primeCompl := by
         rw [← hi]; exact hfi i
       refine ⟨⟨f ^ j • l, ⟨(k : A) * a, mul_mem hk ha⟩⟩, ?_⟩

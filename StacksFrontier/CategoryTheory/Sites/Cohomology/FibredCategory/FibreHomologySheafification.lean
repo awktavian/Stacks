@@ -407,11 +407,11 @@ theorem replacementSummand_sum_support (P : s.Cᵒᵖ ⥤ AddCommGrpCat.{max w u
       ((Functor.Fiber.fiberInclusion (p := s.p) (S := V)).op ⋙ P) n) :
     (∑ i : DFinsupp.support x,
       CategoryHomology.replacementSummand
-        ((Functor.Fiber.fiberInclusion (p := s.p) (S := V)).op ⋙ P) n i.1 (x i.1)) = x := by
+        ((Functor.Fiber.fiberInclusion (p := s.p) (S := V)).op ⋙ P) n i.val (x i.val)) = x := by
   change (∑ i : DFinsupp.support x, DirectSum.of
     (fun y : ComposableArrows (s.p.Fiber V) n =>
       P.obj (.op ((Functor.Fiber.fiberInclusion (p := s.p) (S := V)).obj y.right)))
-    i.1 (x i.1)) = x
+    i.val (x i.val)) = x
   rw [Finset.sum_coe_sort (s := DFinsupp.support x) (f := fun i => DirectSum.of
     (fun y : ComposableArrows (s.p.Fiber V) n =>
       P.obj (.op ((Functor.Fiber.fiberInclusion (p := s.p) (S := V)).obj y.right)))
@@ -452,7 +452,7 @@ private theorem replacementChainMap_pullback_locally_surjective
   let X : ComposableArrows (s.p.Fiber V) n → s.C := fun i =>
     (Functor.Fiber.fiberInclusion (p := s.p) (S := V)).obj i.right
   let hX : ∀ i : ComposableArrows (s.p.Fiber V) n, s.p.obj (X i) = V :=
-    fun i => i.right.2
+    fun i => i.right.property
   let z : ∀ i : ComposableArrows (s.p.Fiber V) n, G.obj (.op (X i)) :=
     fun i => x i
   let Y : ∀ {W : s.base.C}, (h : W ⟶ V) →
@@ -460,7 +460,7 @@ private theorem replacementChainMap_pullback_locally_surjective
     (Functor.Fiber.fiberInclusion (p := s.p) (S := _)).obj (c.obj h i.right)
   let hY : ∀ {W : s.base.C} (h : W ⟶ V)
       (i : ComposableArrows (s.p.Fiber V) n), s.p.obj (Y h i) = _ :=
-    fun h i => (c.obj h i.right).2
+    fun h i => (c.obj h i.right).property
   let g : ∀ {W : s.base.C} (h : W ⟶ V)
       (i : ComposableArrows (s.p.Fiber V) n), Y h i ⟶ X i :=
     fun h i => c.map h i.right
@@ -479,19 +479,19 @@ private theorem replacementChainMap_pullback_locally_surjective
     fiberCartesianRestriction s G h
   let ηW := fiberSheafificationUnit s F W
   let J := (c.pullbackFunctor h).mapComposableArrows n
-  have hobj (i : I) : Y h i.1 =
-      (Functor.Fiber.fiberInclusion (p := s.p) (S := W)).obj (J.obj i.1).right := by
+  have hobj (i : I) : Y h i.val =
+      (Functor.Fiber.fiberInclusion (p := s.p) (S := W)).obj (J.obj i.val).right := by
     simp [Y, J, Functor.mapComposableArrows]
-  let a (i : I) : F.obj (.op (Y h i.1)) :=
-    Classical.choose (hpre h hh i.1 i.2)
+  let a (i : I) : F.obj (.op (Y h i.val)) :=
+    Classical.choose (hpre h hh i.val i.property)
   let a' (i : I) : F.obj (.op ((Functor.Fiber.fiberInclusion (p := s.p)
-      (S := W)).obj ((J.obj i.1).right))) := hobj i ▸ a i
+      (S := W)).obj ((J.obj i.val).right))) := hobj i ▸ a i
   let y : CategoryHomology.replacementGroup.{uC,
       max w uD vD uC}
       ((Functor.Fiber.fiberInclusion (p := s.p) (S := W)).op ⋙ F) n :=
     ∑ i : I, CategoryHomology.replacementSummand
       ((Functor.Fiber.fiberInclusion (p := s.p) (S := W)).op ⋙ F) n
-      (J.obj i.1) (a' i)
+      (J.obj i.val) (a' i)
   have hsum := replacementSummand_sum_support s G n x
   refine ⟨y, ?_⟩
   rw [replacementChainMap_id_eq_directSumMap.{uC, max w uD vD uC}]
@@ -500,7 +500,7 @@ private theorem replacementChainMap_pullback_locally_surjective
   change (∑ i ∈ Finset.univ, _) = ∑ i ∈ Finset.univ, _
   apply Finset.sum_congr rfl
   intro i hi
-  have hcoeff := Classical.choose_spec (hpre h hh i.1 i.2)
+  have hcoeff := Classical.choose_spec (hpre h hh i.val i.property)
   rw [CategoryHomology.replacementChainMap_on_summand]
   change DirectSum.map
       (fun q : ComposableArrows (s.p.Fiber W) n =>
@@ -508,25 +508,25 @@ private theorem replacementChainMap_pullback_locally_surjective
       (DirectSum.of
         (fun q : ComposableArrows (s.p.Fiber W) n =>
           F.obj (.op ((Functor.Fiber.fiberInclusion (p := s.p) (S := W)).obj q.right)))
-        (J.obj i.1) (a' i)) =
+        (J.obj i.val) (a' i)) =
     DirectSum.of
       (fun q : ComposableArrows (s.p.Fiber W) n =>
         G.obj (.op ((Functor.Fiber.fiberInclusion (p := s.p) (S := W)).obj q.right)))
-      (J.obj i.1) ((τ.app (.op i.1.right)).hom (x i.1))
+      (J.obj i.val) ((τ.app (.op i.val.right)).hom (x i.val))
   apply DFinsupp.ext
   intro q
-  by_cases hq : q = J.obj i.1
+  by_cases hq : q = J.obj i.val
   · subst q
     simp only [DirectSum.map_apply, DirectSum.of_eq_same]
     cases hobj i
     change (ConcreteCategory.hom
       (((sheafificationAdjunction s.topology AddCommGrpCat.{max w uD vD uC}).unit.app F).app
-        (.op (Y h i.1)))) (a i) =
+        (.op (Y h i.val)))) (a i) =
       (ConcreteCategory.hom
         (((presheafToSheaf s.topology AddCommGrpCat.{max w uD vD uC}).obj F).obj.map
-        (.op (g h i.1)))) (z i)
+        (.op (g h i.val)))) (z i)
     exact hcoeff
-  · have hne : J.obj i.1 ≠ q := fun h => hq h.symm
+  · have hne : J.obj i.val ≠ q := fun h => hq h.symm
     simp [DirectSum.of_apply, hne]
 
 private theorem replacementChainMap_pullback_locally_injective
@@ -553,7 +553,7 @@ private theorem replacementChainMap_pullback_locally_injective
   let X : ComposableArrows (s.p.Fiber V) n → s.C := fun i =>
     (Functor.Fiber.fiberInclusion (p := s.p) (S := V)).obj i.right
   let hX : ∀ i : ComposableArrows (s.p.Fiber V) n, s.p.obj (X i) = V :=
-    fun i => i.right.2
+    fun i => i.right.property
   have hxmap : DirectSum.map
       (fun i : ComposableArrows (s.p.Fiber V) n => (ηV.app (.op i.right)).hom) x = 0 := by
     rw [← replacementChainMap_id_eq_directSumMap.{uC, max w uD vD uC}]
@@ -570,7 +570,7 @@ private theorem replacementChainMap_pullback_locally_injective
     (Functor.Fiber.fiberInclusion (p := s.p) (S := _)).obj (c.obj h i.right)
   let hY : ∀ {W : s.base.C} (h : W ⟶ V)
       (i : ComposableArrows (s.p.Fiber V) n), s.p.obj (Y h i) = _ :=
-    fun h i => (c.obj h i.right).2
+    fun h i => (c.obj h i.right).property
   let g : ∀ {W : s.base.C} (h : W ⟶ V)
       (i : ComposableArrows (s.p.Fiber V) n), Y h i ⟶ X i :=
     fun h i => c.map h i.right
@@ -588,8 +588,8 @@ private theorem replacementChainMap_pullback_locally_injective
   intro W h hh
   rw [← replacementSummand_sum_support s F n x, map_sum]
   refine Finset.sum_eq_zero fun i _ => ?_
-  have hcoeff : ((fiberCartesianRestriction s F h).app (.op i.1.right)).hom (x i.1) = 0 :=
-    (hpre h hh i.1 i.2).trans (map_zero _)
+  have hcoeff : ((fiberCartesianRestriction s F h).app (.op i.val.right)).hom (x i.val) = 0 :=
+    (hpre h hh i.val i.property).trans (map_zero _)
   rw [CategoryHomology.replacementChainMap_on_summand, hcoeff]
   simp [CategoryHomology.replacementSummand]
 

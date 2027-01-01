@@ -59,12 +59,12 @@ is the ring of global regular functions on the scheme `Y ×_X V`.
 This is `AlgebraicGeometry.Space.smallEtaleRingedToposHom_representableRing`, Stacks 03G8, read
 at the structure sheaf of `Y` and at the single chart `V`. -/
 noncomputable def pushforwardAlgebraSectionsIso {X : AlgebraicSpaces B S hS} (Y : Over X)
-    (hY : yoneda.relativelyRepresentable Y.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hY : yoneda.relativelyRepresentable Y.hom.hom) (V : SmallEtale B S hS X.obj) :
     (pushforwardAlgebra B S hS Y).right.obj.obj (op V) ≅
       Γ(chartScheme ((smallBaseChange B S hS Y.hom hY).obj V), ⊤) :=
   let := (smallBaseChange_isMorphismOfSites B S hS Y.hom hY).toIsContinuous
-  (sheafToPresheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} ⋙
-      (evaluation (SmallEtale B S hS X.1)ᵒᵖ CommRingCat.{u}).obj (op V)).mapIso
+  (sheafToPresheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} ⋙
+      (evaluation (SmallEtale B S hS X.obj)ᵒᵖ CommRingCat.{u}).obj (op V)).mapIso
     ((smallEtaleRingedToposHom_representableRing B S hS Y.hom hY).app
       (smallEtaleRingedTopos B S hS Y.left).O)
 

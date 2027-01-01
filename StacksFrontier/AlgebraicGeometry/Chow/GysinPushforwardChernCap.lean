@@ -123,12 +123,12 @@ private theorem properPushforward_zsmul (C : ChowSituation.{u}) {X Y : Scheme.{u
 /-- The coefficient of an integer multiple of a cycle. -/
 private theorem zsmul_cycle_apply (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
     [LocallyOfFiniteType p] (k : ℤ) (n : ℤ) (c : CycleGroup C p k) (x : X) :
-    (n • c).1 x = n * c.1 x := by simp
+    (n • c).val x = n * c.val x := by simp
 
 /-- A locally finite sum over a type whose terms vanish off a subtype is the sum over that
 subtype. -/
 private theorem finsum_subtype_eq_finsum_of_eq_zero {A : Type*} (q : A → Prop) (g : A → ℤ)
-    (hg : ∀ a, ¬ q a → g a = 0) : ∑ᶠ a : {a // q a}, g a.1 = ∑ᶠ a : A, g a := by
+    (hg : ∀ a, ¬ q a → g a = 0) : ∑ᶠ a : {a // q a}, g a.val = ∑ᶠ a : A, g a := by
   classical
   rw [finsum_subtype_eq_finsum_cond]
   refine finsum_congr fun a ↦ ?_
@@ -262,43 +262,43 @@ theorem properChowPushforward_gysinHomomorphismOfInvertible (α : CycleGroup C p
       firstChernClassCapOfInvertible C p k L α := by
   classical
   -- the canonical presentation of `α` by the integral components through the points of its support
-  have hW : ∀ i : cycleSupportIndex α, IsIntegral (integralComponentAt i.1).subscheme :=
-    fun i ↦ isIntegral_integralComponentAt i.1
+  have hW : ∀ i : cycleSupportIndex α, IsIntegral (integralComponentAt i.val).subscheme :=
+    fun i ↦ isIntegral_integralComponentAt i.val
   have hDimW : ∀ i : cycleSupportIndex α,
-      schemeDeltaDimension C ((integralComponentAt i.1).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt) :=
+      schemeDeltaDimension C ((integralComponentAt i.val).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt) :=
     fun i ↦ schemeDeltaDimension_cycleSupportIndex α i
   have hLocal : LocallyFinite fun i : cycleSupportIndex α ↦
-      (((integralComponentAt i.1).support : Set X)) :=
+      (((integralComponentAt i.val).support : Set X)) :=
     locallyFinite_support_integralComponentAt α
   -- the component comparison, chosen once for each component
   choose c hc₁ hc₂ using fun i : cycleSupportIndex α ↦
-    exists_properPushforward_gysinComponentCycle_eq C p k L s (integralComponentAt i.1) (hW i)
+    exists_properPushforward_gysinComponentCycle_eq C p k L s (integralComponentAt i.val) (hW i)
       (hDimW i)
   -- the point-indexed Gysin component cycle is the component cycle of the component
   have hAt : ∀ i : cycleSupportIndex α,
-      gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) i.1 =
+      gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) i.val =
         gysinComponentCycle C p k L s (firstChernComponentClass C p k L)
-          (integralComponentAt i.1) (hW i) (hDimW i) := by
+          (integralComponentAt i.val) (hW i) (hDimW i) := by
     intro i
     rw [← gysinComponentCycleAt_genericPointOf C p k L s (firstChernComponentClass C p k L)
-      (integralComponentAt i.1) (hW i) (hDimW i), genericPointOf_integralComponentAt]
+      (integralComponentAt i.val) (hW i) (hDimW i), genericPointOf_integralComponentAt]
   -- the pushed Gysin cycle, as a locally finite sum over the components of `α`
   have hLHS : ∀ y : X,
       (properPushforward C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
         (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k
-        ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup α)).1 y =
-      ∑ᶠ z : X, α.1 z *
+        ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup α)).val y =
+      ∑ᶠ z : X, α.val z *
         (properPushforward C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
           (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k
-          (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) z)).1 y := by
+          (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) z)).val y := by
     intro y
     have hcpt : IsCompact ((Stacks.Divisors.zeroScheme X L s).subschemeι.base ⁻¹' {y}) :=
       (Stacks.Divisors.zeroScheme X L s).subschemeι.isProperMap.isCompact_preimage
         isCompact_singleton
     rw [properPushforward_apply_eq_map,
-      show ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup α).1 =
+      show ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup α).val =
         (gysinRule C p k L s (firstChernComponentClass C p k L)).toComponentRule.extendCycle
-          (Stacks.Divisors.zeroScheme X L s).subschemeι.continuous α.1 from rfl,
+          (Stacks.Divisors.zeroScheme X L s).subschemeι.continuous α.val from rfl,
       ComponentRule.map_extendCycle_apply _ _ _ _ _ hcpt]
     exact finsum_congr fun _ ↦ rfl
   have key : RationallyEquivalent C p k
@@ -307,29 +307,30 @@ theorem properChowPushforward_gysinHomomorphismOfInvertible (α : CycleGroup C p
         ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup α))
       ((firstChernCapRule C p k (firstChernComponentCycleRule C p k L)).extendCycleGroup α) := by
     refine rationallyEquivalent_finsum_of_closedSupports C p k
-      (fun i : cycleSupportIndex α ↦ integralComponentAt i.1) hLocal
-      (fun i ↦ α.1 i.1 • c i)
-      (fun i ↦ α.1 i.1 • firstChernComponentCycleRule C p k L (integralComponentAt i.1) (hW i)
+      (fun i : cycleSupportIndex α ↦ integralComponentAt i.val) hLocal
+      (fun i ↦ α.val i.val • c i)
+      (fun i ↦ α.val i.val • firstChernComponentCycleRule C p k L (integralComponentAt i.val) (hW i)
         (hDimW i)) (fun i ↦ ?_) (fun x ↦ ?_) (fun x ↦ ?_)
-    · have hsmul := (rationalEquivalences C ((integralComponentAt i.1).subschemeι ≫ p) k).zsmul_mem
-        (hc₂ i) (α.1 i.1)
+    · have hsmul :=
+        (rationalEquivalences C ((integralComponentAt i.val).subschemeι ≫ p) k).zsmul_mem
+        (hc₂ i) (α.val i.val)
       rw [smul_sub] at hsmul
       exact hsmul
     · -- the left hand side, reindexed over the components of `α`
       rw [hLHS x,
-        ← finsum_subtype_eq_finsum_of_eq_zero (fun z : X ↦ α.1 z ≠ 0)
-          (fun z ↦ α.1 z *
+        ← finsum_subtype_eq_finsum_of_eq_zero (fun z : X ↦ α.val z ≠ 0)
+          (fun z ↦ α.val z *
             (properPushforward C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
               (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k
-              (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) z)).1 x)
+              (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) z)).val x)
           fun z hz ↦ by rw [not_not.mp hz, zero_mul]]
       refine finsum_congr fun i ↦ ?_
       rw [hAt i, hc₁ i, properPushforward_zsmul, zsmul_cycle_apply]
     · -- the right hand side, on the same presentation
       rw [(firstChernCapRule C p k
         (firstChernComponentCycleRule C p k L)).extendCycleGroup_apply_of_presentation
-          (fun i : cycleSupportIndex α ↦ integralComponentAt i.1) hW hDimW hLocal
-          (fun i ↦ α.1 i.1) α (cycle_eq_finsum_primeCycles α) x]
+          (fun i : cycleSupportIndex α ↦ integralComponentAt i.val) hW hDimW hLocal
+          (fun i ↦ α.val i.val) α (cycle_eq_finsum_primeCycles α) x]
       refine finsum_congr fun i ↦ ?_
       rw [properPushforward_zsmul, zsmul_cycle_apply]
       rfl

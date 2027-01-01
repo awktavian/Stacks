@@ -77,7 +77,7 @@ lemma fiberInclusion_map_morRestrict_comp_pullbackFiberMap (x y : p.Fiber U) {g�
     have h0 : p.IsHomLift (h.left ≫ 𝟙 g₂.left)
         (pullbackFiberMap p x h ≫ Fiber.fiberInclusion.map m) := inferInstance
     rwa [Category.comp_id] at h0
-  refine IsStronglyCartesian.ext p g₂.hom (IsPreFibered.pullbackMap y.2 g₂.hom) h.left ?_
+  refine IsStronglyCartesian.ext p g₂.hom (IsPreFibered.pullbackMap y.property g₂.hom) h.left ?_
   rw [Category.assoc, pullbackFiberMap_fac, morRestrict_fac, Category.assoc]
 
 /-- Restriction along `h : f₁ ⟶ f₂` sends the identity section of `Mor(x, x)` to the identity. -/
@@ -85,10 +85,10 @@ lemma morRestrict_id_hom (x : p.Fiber U) {g₁ g₂ : Over U} (h : g₁ ⟶ g₂
     morRestrict p x x h (𝟙 (pullbackFiber p x g₂.hom)) = 𝟙 (pullbackFiber p x g₁.hom) := by
   refine (morRestrict_uniq p x x h _ _ ?_).symm
   have e₁ : Fiber.fiberInclusion.map (𝟙 (pullbackFiber p x g₁.hom)) ≫
-      IsPreFibered.pullbackMap x.2 g₁.hom = IsPreFibered.pullbackMap x.2 g₁.hom := by
+      IsPreFibered.pullbackMap x.property g₁.hom = IsPreFibered.pullbackMap x.property g₁.hom := by
     rw [Functor.map_id]; exact Category.id_comp _
   have e₂ : Fiber.fiberInclusion.map (𝟙 (pullbackFiber p x g₂.hom)) ≫
-      IsPreFibered.pullbackMap x.2 g₂.hom = IsPreFibered.pullbackMap x.2 g₂.hom := by
+      IsPreFibered.pullbackMap x.property g₂.hom = IsPreFibered.pullbackMap x.property g₂.hom := by
     rw [Functor.map_id]; exact Category.id_comp _
   rw [e₁, e₂, pullbackFiberMap_fac]
 

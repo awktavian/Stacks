@@ -88,7 +88,7 @@ theorem isNodalAlgebra_iff_isReduced_and_hasNodalQuadraticRelation
     [Algebra k A] :
     IsNodalAlgebra k A ↔ IsReduced A ∧ HasNodalQuadraticRelation A :=
   ⟨fun h => ⟨h.2.1, h.2.2⟩,
-    fun h => ⟨Algebra.isSeparableExtension_of_perfectField k (ResidueField A), h.1, h.2⟩⟩
+    fun h => ⟨Algebra.isTranscendentalSeparable_of_perfectField k (ResidueField A), h.1, h.2⟩⟩
 
 /-- **Over perfect base fields, being a nodal algebra is a property of the ring alone.**  No
 compatibility of the two algebra structures is required, and the two base fields need not be the

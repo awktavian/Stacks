@@ -62,8 +62,8 @@ theorem hasEnoughObjects_of_isBasis {X : TopCat.{u}} {B : Set (Opens X)}
     (hB : Opens.IsBasis B) :
     (Opens.grothendieckTopology X).HasEnoughObjects (fun U ↦ U ∈ B) := by
   intro U
-  refine ⟨{V : Opens X // V ∈ B ∧ V ≤ U}, fun i ↦ i.1, fun i ↦ homOfLE i.2.2, ?_,
-    fun i ↦ i.2.1⟩
+  refine ⟨{V : Opens X // V ∈ B ∧ V ≤ U}, fun i ↦ i.val, fun i ↦ homOfLE i.property.2, ?_,
+    fun i ↦ i.property.1⟩
   refine (Opens.mem_grothendieckTopology X).2 fun x hx ↦ ?_
   obtain ⟨V, hV, hxV, hVU⟩ := (Opens.isBasis_iff_nbhd.mp hB) hx
   exact ⟨V, homOfLE hVU, (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨V, hV, hVU⟩, 𝟙 V, by simp⟩, hxV⟩

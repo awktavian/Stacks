@@ -115,7 +115,7 @@ theorem isFlat_of_forall_relation {S : Scheme.{u}} (𝓗 : S.Modules)
       (s₀ i)).trans (hs₀ i)
   have hz : TopCat.Presheaf.germ M.presheaf U₀ x hxU₀ (∑ i, a₁ i • s₁ i) = 0 :=
     (germ_sum_smul M x U₀ hxU₀ a₁ s₁).trans
-      ((Finset.sum_congr rfl fun i _ ↦ by rw [hga i, hgs i]; rfl).trans hrel)
+      ((Finset.sum_congr rfl fun i _ ↦ by rw [hga i, hgs i]).trans hrel)
   obtain ⟨U, hxU, i₁, i₂, he⟩ := TopCat.Presheaf.germ_eq M.presheaf x hxU₀ hxU₀
     (∑ i, a₁ i • s₁ i) 0
     (hz.trans (map_zero (TopCat.Presheaf.germ M.presheaf U₀ x hxU₀).hom).symm)

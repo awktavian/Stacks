@@ -45,6 +45,14 @@ is invertible, so is the derived one, at every object.
   derived one.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_smallEtaleRingedToposHomComp
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

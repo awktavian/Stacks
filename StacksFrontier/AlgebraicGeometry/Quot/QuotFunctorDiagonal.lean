@@ -59,15 +59,15 @@ quasi-compact and separated).
 * [Stacks Project, Tag 082T](https://stacks.math.columbia.edu/tag/082T)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
--- The `𝒪_{X_T}`-modules here have their sections in the universe `u` of the schemes, which this
--- ambient-universe abelian structure cannot describe; left in place it is selected ahead of
--- `SheafOfModules.instAbelian` and leaves the module universe of every subobject and cokernel
--- below unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -90,7 +90,7 @@ theorem exists_forall_factorsThrough_iff_of_presheaf
   have hpb := hW.rep.isPullback (𝟙 (yoneda.obj T))
   have _ : IsIso (hW.rep.fst (𝟙 (yoneda.obj T))) := hpb.isIso_fst_of_isIso
   have he : hW.rep.fst (𝟙 (yoneda.obj T)) ≫ W.ι = yoneda.map (hW.rep.snd (𝟙 (yoneda.obj T))) := by
-    simpa using hpb.w
+    exact hpb.w.trans (Category.comp_id _)
   refine ⟨hW.rep.pullback (𝟙 (yoneda.obj T)), hW.rep.snd (𝟙 (yoneda.obj T)),
     hW.property_snd (𝟙 (yoneda.obj T)), fun T' h => ⟨?_, ?_⟩⟩
   · rintro ⟨t, rfl⟩
@@ -213,7 +213,7 @@ theorem quotientPullback_le_quotientPullback_iff {T' T : SchemesOver D.Y} (h : T
 
 /-- The short exact sequence `0 ⟶ K ⟶ F_T ⟶ F_T/K ⟶ 0` of a submodule of `F_T`. -/
 abbrev kernelShortComplex (T : SchemesOver D.Y) (K : Subobject (D.baseChangeModule T)) :
-    ShortComplex (Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :=
+    ShortComplex (Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :=
   ShortComplex.mk K.arrow (D.quotientProjection T K) (cokernel.condition K.arrow)
 
 /-- The sequence `0 ⟶ K ⟶ F_T ⟶ F_T/K ⟶ 0` of a submodule `K` of `F_T` is short exact. -/
@@ -227,7 +227,7 @@ surjection of quasi-coherent modules (Stacks 03M1). -/
 theorem isQuasicoherentOnSite_of_mem {T : SchemesOver D.Y} {K : Subobject (D.baseChangeModule T)}
     (hK : K ∈ D.properlySupportedQuotients T) :
     SheafOfModules.IsQuasicoherentOnSite
-      (K : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) := by
+      (K : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) := by
   have : (D.kernelShortComplex T K).X₂.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ D.F D.quasicoherent
   have : (D.kernelShortComplex T K).X₃.IsQuasicoherentOnSite := hK.1.1.1
@@ -239,10 +239,11 @@ Stacks 082T. -/
 theorem isFiniteTypeOnSite_of_mem (hF : SheafOfModules.IsFiniteTypeOnSite D.F)
     {T : SchemesOver D.Y} {K : Subobject (D.baseChangeModule T)}
     (hK : K ∈ D.properlySupportedQuotients T) :
-    SheafOfModules.IsFiniteTypeOnSite (K : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) := by
-  have : ∀ (U : (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).C)
+    SheafOfModules.IsFiniteTypeOnSite (K : Modules.{u, u} B S hS (D.space T).obj
+        (D.space T).property) := by
+  have : ∀ (U : (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).C)
       (N : _root_.SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).O).over U)),
+        (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).O).over U)),
       Small.{u, u + 1} N.sections :=
     fun _ N => _root_.SheafOfModules.small_sections_of_isTerminal Over.mkIdTerminal N
   exact Stacks.SheafOfModules.isFiniteTypeOnSite_X₁_of_shortExact_of_small
@@ -253,7 +254,7 @@ theorem isFiniteTypeOnSite_of_mem (hF : SheafOfModules.IsFiniteTypeOnSite D.F)
 `Quot_{F/X/B}(T)`, as the standing datum of Stacks 083F over the test scheme `T`. -/
 def testSituation {T : SchemesOver D.Y} {K : Subobject (D.baseChangeModule T)}
     (hK : K ∈ D.properlySupportedQuotients T)
-    {N : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (hN : N.IsQuasicoherentOnSite)
+    {N : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (hN : N.IsQuasicoherentOnSite)
     (v : N ⟶ D.quotientModule T K) : ModuleMapSituation.{u, u} B S hS where
   X := D.space T
   Y := (schemeSpaceFunctor B S hS).obj T.left
@@ -269,7 +270,7 @@ def testSituation {T : SchemesOver D.Y} {K : Subobject (D.baseChangeModule T)}
 `AlgebraicGeometry.Space.QuotSituation.testSituation` along the underlying morphism of schemes. -/
 def testSchemeSpaceIso {T : SchemesOver D.Y}
     {K : Subobject (D.baseChangeModule T)} (hK : K ∈ D.properlySupportedQuotients T)
-    {N : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (hN : N.IsQuasicoherentOnSite)
+    {N : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (hN : N.IsQuasicoherentOnSite)
     (v : N ⟶ D.quotientModule T K) {T' : SchemesOver D.Y} (t : T' ⟶ T) :
     D.space T' ≅ (D.testSituation hK hN v).baseChangeSpace
         (CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map t.left)) :=
@@ -281,7 +282,7 @@ def testSchemeSpaceIso {T : SchemesOver D.Y}
 of base changes `X_{T'} ⟶ X_T`. -/
 theorem testSchemeSpaceIso_hom_comp {T : SchemesOver D.Y}
     {K : Subobject (D.baseChangeModule T)} (hK : K ∈ D.properlySupportedQuotients T)
-    {N : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (hN : N.IsQuasicoherentOnSite)
+    {N : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (hN : N.IsQuasicoherentOnSite)
     (v : N ⟶ D.quotientModule T K) {T' : SchemesOver D.Y} (t : T' ⟶ T) :
     (D.testSchemeSpaceIso hK hN v t).hom ≫ (D.testSituation hK hN v).baseChangeProjection
         (CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map t.left)) = D.relativeMap t :=
@@ -292,7 +293,7 @@ morphism `t : T' ⟶ T` of test schemes, the pullback of `v : N ⟶ F_T/K` along
 changes `X_{T'} ⟶ X_T` vanishes exactly when `v` vanishes at the test scheme `t`. -/
 theorem modulePullback_relativeMap_eq_zero_iff_isZeroAt {T : SchemesOver D.Y}
     {K : Subobject (D.baseChangeModule T)} (hK : K ∈ D.properlySupportedQuotients T)
-    {N : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (hN : N.IsQuasicoherentOnSite)
+    {N : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (hN : N.IsQuasicoherentOnSite)
     (v : N ⟶ D.quotientModule T K) {T' : SchemesOver D.Y} (t : T' ⟶ T) :
     (modulePullback B S hS (D.relativeMap t)).map v = 0 ↔
       (D.testSituation hK hN v).IsZeroAt (modulePullbackSystem B S hS)
@@ -307,7 +308,7 @@ schemes factors through a closed subspace of `T`, of finite presentation when `N
 type. -/
 theorem exists_isClosedSubspace_modulePullback_eq_zero_iff {T : SchemesOver D.Y}
     {K : Subobject (D.baseChangeModule T)} (hK : K ∈ D.properlySupportedQuotients T)
-    {N : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (hN : N.IsQuasicoherentOnSite)
+    {N : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (hN : N.IsQuasicoherentOnSite)
     (v : N ⟶ D.quotientModule T K) :
     ∃ Z : Subfunctor (yoneda.obj T.left), IsClosedSubspace B S hS Z ∧
       (SheafOfModules.IsFiniteTypeOnSite N → IsFinitePresentation B S hS Z.ι) ∧
@@ -399,7 +400,7 @@ theorem exists_equalizerLocus_quotSitePresheaf (Q : MorphismProperty (BigFppfOve
   obtain ⟨V, s, hs, hloc⟩ := D.exists_quotientPullback_eq_iff_of_presheaf Q xM yM (hQ a)
   refine ⟨V, s, hQmono s hs, hs, fun c t => ?_⟩
   rw [← hloc c t]
-  show QuotFamilyOver.baseChange t ⟨xb, xK, xM⟩ = QuotFamilyOver.baseChange t ⟨xb, yK, yM⟩ ↔ _
+  change QuotFamilyOver.baseChange t ⟨xb, xK, xM⟩ = QuotFamilyOver.baseChange t ⟨xb, yK, yM⟩ ↔ _
   exact ⟨fun h => by injection h, fun h => QuotFamilyOver.ext rfl (heq_of_eq h)⟩
 
 /-- **The diagonal of `Quot_{F/X/B} ⟶ B` through equalizer loci**, for a property `Q` as in

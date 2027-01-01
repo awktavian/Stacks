@@ -81,9 +81,9 @@ theorem mappingCone_mem {K L : CochainComplex X.Modules ℤ} (f : K ⟶ L)
     apply (CochainComplex.plus_iff X.Modules _).mpr
     refine ⟨min (a - 1) b, ?_⟩
     exact CochainComplex.isStrictlyGE_mappingCone f a b _
-  · obtain ⟨a, ha⟩ := (CochainComplex.minus_iff K).mp hK.1.2
-    obtain ⟨b, hb⟩ := (CochainComplex.minus_iff L).mp hL.1.2
-    apply (CochainComplex.minus_iff _).mpr
+  · obtain ⟨a, ha⟩ := (CochainComplex.minus_iff _ K).mp hK.1.2
+    obtain ⟨b, hb⟩ := (CochainComplex.minus_iff _ L).mp hL.1.2
+    apply (CochainComplex.minus_iff _ _).mpr
     refine ⟨max a b, ?_⟩
     exact CochainComplex.isStrictlyLE_mappingCone f a b _
   · intro i
@@ -165,7 +165,7 @@ theorem eulerCharComplex_support_finite (E : CochainComplex X.Modules ℤ)
     (Function.support fun i : ℤ =>
       (i.negOnePow : ℤ) • VectorBundleKZero.classOf X (E.X i)).Finite := by
   obtain ⟨a, ha⟩ := (CochainComplex.plus_iff X.Modules E).mp hE.1.1
-  obtain ⟨b, hb⟩ := (CochainComplex.minus_iff E).mp hE.1.2
+  obtain ⟨b, hb⟩ := (CochainComplex.minus_iff _ E).mp hE.1.2
   exact (Finset.finite_toSet (Finset.Icc a b)).subset
     (eulerCharComplex_support_subset X E a b ha hb)
 
@@ -264,7 +264,7 @@ theorem eulerCharComplex_eq_zero_of_acyclic (E : CochainComplex X.Modules ℤ)
     (hcyc : ∀ i : ℤ, IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) (E.cycles i))
     (hac : E.Acyclic) : eulerCharComplex X E = 0 := by
   obtain ⟨a, ha⟩ := (CochainComplex.plus_iff X.Modules E).mp hE.1.1
-  obtain ⟨b, hb⟩ := (CochainComplex.minus_iff E).mp hE.1.2
+  obtain ⟨b, hb⟩ := (CochainComplex.minus_iff _ E).mp hE.1.2
   rw [eulerCharComplex_eq_sum X E a b ha hb]
   by_cases hab : a ≤ b
   · have hlo : IsZero (E.cycles a) := by
@@ -283,14 +283,14 @@ theorem eulerCharComplex_eq_zero_of_acyclic (E : CochainComplex X.Modules ℤ)
     have hstep (i : ℤ) :
         (i.negOnePow : ℤ) • VectorBundleKZero.classOf X (E.X i) = g (i + 1) - g i := by
       rw [classOf_term_eq_classOf_cycles X E hE.2 hcyc hac i, smul_add]
-      show (i.negOnePow : ℤ) • z i + (i.negOnePow : ℤ) • z (i + 1) =
+      change (i.negOnePow : ℤ) • z i + (i.negOnePow : ℤ) • z (i + 1) =
         (((i + 1) - 1).negOnePow : ℤ) • z (i + 1) - ((i - 1).negOnePow : ℤ) • z i
       rw [show (i + 1) - 1 = i from by omega, hsign i, neg_smul, sub_neg_eq_add]
       abel
     refine sum_Icc_eq_zero_of_telescope _ g a b (by omega) hstep ?_ ?_
-    · show ((a - 1).negOnePow : ℤ) • VectorBundleKZero.classOf X (E.cycles a) = 0
+    · change ((a - 1).negOnePow : ℤ) • VectorBundleKZero.classOf X (E.cycles a) = 0
       rw [classOf_eq_zero_of_isZero X hlo, smul_zero]
-    · show (((b + 1) - 1).negOnePow : ℤ) •
+    · change (((b + 1) - 1).negOnePow : ℤ) •
         VectorBundleKZero.classOf X (E.cycles (b + 1)) = 0
       rw [classOf_eq_zero_of_isZero X hhi, smul_zero]
   · rw [Finset.Icc_eq_empty (by omega), Finset.sum_empty]

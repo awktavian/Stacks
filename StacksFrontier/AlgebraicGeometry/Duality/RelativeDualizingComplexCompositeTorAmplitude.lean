@@ -182,7 +182,8 @@ theorem exists_hasTorAmplitudeOver_compProd [Flat f] [LocallyOfFinitePresentatio
         (Dg.comp Df).derivedPullbackProj M :=
     (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
       ιW.toLRSHom.toShHom (pullback.fst (f ≫ g) (f ≫ g)).toLRSHom.toShHom).app M ≪≫
-    eqToIso (congrArg (fun k => (derivedPullback k).obj M) hs)
+    eqToIso (congrArg
+      (fun k : (Dg.comp Df).W.toRingedSpace ⟶ Y.toRingedSpace => (derivedPullback k).obj M) hs)
   let e₁ := Scheme.Modules.openRestrictionDerivedPullbackIso (ιW ⁻¹ᵁ O).ι ιW O.ι (ιW ∣_ O)
     (morphismRestrict_ι ιW O).symm
     ((derivedPullback (pullback.fst (f ≫ g) (f ≫ g)).toLRSHom.toShHom).obj M)

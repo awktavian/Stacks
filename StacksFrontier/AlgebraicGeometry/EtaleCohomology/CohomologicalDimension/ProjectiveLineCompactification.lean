@@ -146,7 +146,7 @@ public theorem topologicalKrullDim_fiber_projectiveLine_le_one (t : Spec (.of A)
   rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
   obtain ⟨i, w, hw⟩ := (projectiveLineGluingData A).ι_jointly_surjective (g.fiberι t z)
   have hc : (projectiveLineGluingData A).ι i ≫ g = projectiveLineAffineStructureMorphism A :=
-    (projectiveLineStructureMorphism A).2 i
+    (projectiveLineStructureMorphism A).property i
   obtain ⟨p, rfl⟩ :
       z ∈ Set.range (pullback.snd ((projectiveLineGluingData A).ι i) (g.fiberι t)) := by
     rw [Scheme.Pullback.range_snd]

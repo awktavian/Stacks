@@ -34,6 +34,10 @@ quasi-compact quasi-separated base it follows by Noetherian approximation
 -- `D(𝒪_X)` for a scheme.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry

@@ -33,7 +33,7 @@ open scoped BigOperators
 namespace AlgebraicGeometry
 
 private abbrev PresentationVars (n d : ℕ) :=
-  Sum (Fin n) (Fin n × { E : MultiIndex n d // E.1 ≠ 0 })
+  Sum (Fin n) (Fin n × { E : MultiIndex n d // E.val ≠ 0 })
 
 /-- The zero multi-index. -/
 def zeroMultiIndex (n d : ℕ) : MultiIndex n d := ⟨0, by simp⟩
@@ -69,7 +69,7 @@ private def ambientMap (n d : ℕ) :
     (fun i => MvPolynomial.X (Sum.inl i))
 
 private theorem zeroMultiIndex_eq_iff (n d : ℕ) (E : MultiIndex n d) :
-    E = zeroMultiIndex n d ↔ E.1 = 0 :=
+    E = zeroMultiIndex n d ↔ E.val = 0 :=
   Subtype.ext_iff
 
 /-- The zero multi-index has zero exponent vector. -/
@@ -83,8 +83,8 @@ private theorem coefficientMap_X (n d : ℕ) (i : Fin n) (E : MultiIndex n d) :
   simp [coefficientMap]
 
 private theorem coefficientValue_nonzero (n d : ℕ) (i : Fin n)
-    (E : { E : MultiIndex n d // E.1 ≠ 0 }) :
-    coefficientValue n d i E.1 = MvPolynomial.X (Sum.inr (i, E)) := by
+    (E : { E : MultiIndex n d // E.val ≠ 0 }) :
+    coefficientValue n d i E.val = MvPolynomial.X (Sum.inr (i, E)) := by
   simp [coefficientValue, zeroMultiIndex_eq_iff, E.property]
 
 private theorem ambientMap_universalPolynomial (n d : ℕ) (i : Fin n) :
@@ -126,7 +126,7 @@ private def targetValue (n d : ℕ) (v : PresentationVars n d) :
   match v with
   | Sum.inl i => Ideal.Quotient.mk _ (MvPolynomial.X i)
   | Sum.inr (i, E) =>
-      Ideal.Quotient.mk _ (MvPolynomial.C (universalCoefficient n d i E.1))
+      Ideal.Quotient.mk _ (MvPolynomial.C (universalCoefficient n d i E.val))
 
 private def targetMap (n d : ℕ) :
     MvPolynomial (PresentationVars n d) ℤ →+*
@@ -249,7 +249,7 @@ public theorem universalQuotientRing_polynomial (n d : ℕ) :
     Nonempty (universalQuotientRing n d ≃+*
       MvPolynomial
         (Sum (Fin n)
-          (Fin n × { E : MultiIndex n d // E.1 ≠ 0 })) ℤ) :=
+          (Fin n × { E : MultiIndex n d // E.val ≠ 0 })) ℤ) :=
   ⟨RingEquiv.ofRingHom (quotientMap n d) (targetMap n d)
     (quotientMap_targetMap n d) (targetMap_quotientMap n d)⟩
 

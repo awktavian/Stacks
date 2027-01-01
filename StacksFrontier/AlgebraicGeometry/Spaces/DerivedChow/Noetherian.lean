@@ -66,6 +66,9 @@ closure of `j(U)` in `j(U)` (the source's use of Stacks 0CP3). Since `A` is Noet
 * [Stacks Project, Tag 08IK](https://stacks.math.columbia.edu/tag/08IK)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -74,13 +77,21 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 open DerivedChow
+
+/-- Pullbacks of presheaves on a big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_DerivedChowNoetherian (B : BigFppfSite.{u})
+    (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_DerivedChowNoetherian
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 section GraphClosure
 
@@ -124,13 +135,14 @@ end GraphClosure
 the property of the datum over a Noetherian ring that survives a change of base ring
 (Stacks 0CTQ); the derived Chow lemma over a general ring uses it. -/
 def DerivedChowDatum.TorIndependentOverBase {B : BigFppfSite.{u}} {S : Scheme.{u}}
-    {hS : B.Contains S} {X : AlgebraicSpaces B S hS} {x : points B S hS X.1}
+    {hS : B.Contains S} {X : AlgebraicSpaces B S hS} {x : points B S hS X.obj}
     (D : DerivedChowDatum X x) : Prop :=
   ∀ (Ys : BigFppfOver B S hS) (Y' : AlgebraicSpaces B S hS)
-    (κ : Y' ⟶ productOver X D.n D.contains D.v) (πY : Y'.1 ⟶ yoneda.obj Ys),
+    (κ : Y' ⟶ productOver X D.n D.contains D.v) (πY : Y'.obj ⟶ yoneda.obj Ys),
     IsPullback κ.hom πY ((isTerminal_yoneda_obj_base B S hS).from _)
       (yoneda.map (Over.homMk Ys.hom : Ys ⟶ Over.mk (𝟙 (B.obj hS)))) →
-    TorIndependent (overOpen D.i D.v).2 Y'.2 (productOver X D.n D.contains D.v).2
+    TorIndependent (overOpen D.i D.v).property Y'.property (productOver X D.n D.contains
+        D.v).property
       (overOpenToProductOver D.i D.v).hom κ.hom
 
 section Noetherian
@@ -148,13 +160,13 @@ theorem exists_derivedChowDatum_of_chart [IsNoetherianRing A]
     (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (hsep : IsSeparated B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X).hom)
     (hfp : IsFinitePresentation B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X).hom)
-    {Z₀ : BigFppfOver B (Spec (.of A)) hA} (b : yoneda.obj Z₀ ⟶ X.1)
+    {Z₀ : BigFppfOver B (Spec (.of A)) hA} (b : yoneda.obj Z₀ ⟶ X.obj)
     (hZ₀ : IsAffine ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj Z₀))
     (hb : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B (Spec (.of A)) hA)).presheaf b)
     (a : points B (Spec (.of A)) hA (yoneda.obj Z₀)) :
     ∃ D : DerivedChowDatum X (pointsMap B (Spec (.of A)) hA _ b a), D.TorIndependentOverBase ∧
-      ∃ eW : yoneda.obj Z₀ ≅ (overOpen D.i D.v).1,
+      ∃ eW : yoneda.obj Z₀ ≅ (overOpen D.i D.v).obj,
         eW.inv ≫ b = (overOpenι D.i D.v ≫ D.i ≫ productFst X D.n D.contains).hom ∧
         ∃ (AS : BigFppfOver B (Spec (.of A)) hA) (eV : D.V ≅ schemeSpace AS) (jA : Z₀ ⟶ AS),
           IsAffine ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj AS) ∧
@@ -167,7 +179,7 @@ theorem exists_derivedChowDatum_of_chart [IsNoetherianRing A]
   have : IsAffine (Q.obj Z₀) := hZ₀
   let t₀ : Z₀ ⟶ base := Over.mkIdTerminal.from Z₀
   have hb' : (toBase B (Spec (.of A)) hA X).hom =
-      (isTerminal_yoneda_obj_base B (Spec (.of A)) hA).from X.1 := rfl
+      (isTerminal_yoneda_obj_base B (Spec (.of A)) hA).from X.obj := rfl
   have hlfp : LocallyOfFinitePresentation (Q.map t₀) := by
     refine hfp.1 Z₀ base b (𝟙 _) t₀ hb
       (by
@@ -216,11 +228,11 @@ theorem exists_derivedChowDatum_of_chart [IsNoetherianRing A]
   have hΓ'g : Γ' ≫ pullback.fst _ _ = Γ := pullback.lift_fst _ _ _
   have hΓ'snd : Γ' ≫ pullback.snd _ _ = yoneda.map jA := pullback.lift_snd _ _ _
   have hTalg : IsAlgebraicSpace B (Spec (.of A)) hA (pullback (toBase B (Spec (.of A)) hA X).hom
-      (yoneda.map (projectiveSpaceSiteObjToBase B (Spec (.of A)) hA m hP))) := T.2
+      (yoneda.map (projectiveSpaceSiteObjToBase B (Spec (.of A)) hA m hP))) := T.property
   have hTValg : IsAlgebraicSpace B (Spec (.of A)) hA
       (pullback (pullback.snd (toBase B (Spec (.of A)) hA X).hom
         (yoneda.map (projectiveSpaceSiteObjToBase B (Spec (.of A)) hA m hP))) (yoneda.map aP)) :=
-    TV.2
+    TV.property
   have hUalg := isAlgebraicSpace_yoneda B (Spec (.of A)) hA Z₀
   -- `Γ'` is a closed immersion: its composite with the separated projection to `𝔸ᵐ_A` is `c₀`.
   have hjA : IsClosedImmersion B (Spec (.of A)) hA (yoneda.map jA) :=
@@ -287,9 +299,9 @@ theorem exists_derivedChowDatum_of_chart [IsNoetherianRing A]
         yoneda.map (projectiveSpaceSiteObjToBase B (Spec (.of A)) hA m hP)) :=
     isFinitePresentation_comp B (Spec (.of A)) hA hTalg (isAlgebraicSpace_yoneda _ _ _ _)
       (isAlgebraicSpace_yoneda _ _ _ _) _ _
-      (isFinitePresentation_pullback_snd B (Spec (.of A)) hA _ _ X.2
+      (isFinitePresentation_pullback_snd B (Spec (.of A)) hA _ _ X.property
         (isAlgebraicSpace_yoneda _ _ _ _) (isAlgebraicSpace_yoneda _ _ _ _) hfp) hPfp
-  have hTN : IsNoetherian B (Spec (.of A)) hA B.contains_terminal T.1 :=
+  have hTN : IsNoetherian B (Spec (.of A)) hA B.contains_terminal T.obj :=
     isNoetherian_of_isFinitePresentation B (Spec (.of A)) hA B.contains_terminal _ hTalg
       (isAlgebraicSpace_yoneda _ _ _ _) hTfp hbaseN
   -- The part of `Z` over `𝔸ᵐ_A` is `h_{U₀}`: a cartesian square.
@@ -307,16 +319,22 @@ theorem exists_derivedChowDatum_of_chart [IsNoetherianRing A]
       have hy' : y ∈ (Subfunctor.range Γ').obj c := hR ▸ hy
       obtain ⟨y₀, rfl⟩ := hy'
       exact ⟨y₀, rfl⟩
+  have : HasPullback (toBase B (Spec (.of A)) hA X).hom
+      (yoneda.map (projectiveSpaceSiteObjToBase B (Spec (.of A)) hA m hP)) :=
+    HasLimitsOfShape.has_limit _
   have hsqA : IsPullback (k ≫ Zs.fromPreimage _) Γ' Zs.ι (pullback.fst _ (yoneda.map aP)) :=
     IsPullback.of_iso (Subfunctor.isPullback_preimage _ Zs) (asIso k).symm (Iso.refl _)
-      (Iso.refl _) (Iso.refl _) (by simp) (by simp [k]) (by simp) (by simp)
+      (Iso.refl _) (Iso.refl _) (by simp)
+      (by
+        rw [Iso.refl_hom, Category.comp_id]
+        exact (IsIso.eq_inv_comp k).2 (Subfunctor.lift_ι _ _)) (by simp) (by simp)
   have hsq := hsqA.paste_vert (IsPullback.of_hasPullback (pullback.snd
     (toBase B (Spec (.of A)) hA X).hom
     (yoneda.map (projectiveSpaceSiteObjToBase B (Spec (.of A)) hA m hP))) (yoneda.map aP))
   rw [hΓ'snd] at hsq
   let Zsp : AlgebraicSpaces B (Spec (.of A)) hA := ⟨Zs.toFunctor, hZs.1⟩
   let i : Zsp ⟶ T := ObjectProperty.homMk Zs.ι
-  let eW : yoneda.obj Z₀ ≅ (overOpen i v).1 := hsq.isoPullback
+  let eW : yoneda.obj Z₀ ≅ (overOpen i v).obj := hsq.isoPullback
   have hsnd : (overOpenToOpen i v).hom = eW.inv ≫ yoneda.map jA := hsq.isoPullback_inv_snd.symm
   have hfst : (overOpenι i v ≫ i ≫ productFst X m hP).hom = eW.inv ≫ b := by
     rw [Iso.eq_inv_comp]
@@ -355,8 +373,8 @@ theorem exists_derivedChowDatum_of_chart [IsNoetherianRing A]
   · -- Tor independence: `W ⟶ X ×_A 𝔸ᵐ_A` is the graph of `c₀` over the chart `b`.
     intro Ys Y' κ πY hY
     have hBs : IsPullback ((productOverι X m hP v ≫ productFst X m hP) : TV ⟶ X).hom
-        (pullback.snd _ _ : TV.1 ⟶ yoneda.obj AS)
-        ((isTerminal_yoneda_obj_base B (Spec (.of A)) hA).from X.1)
+        (pullback.snd _ _ : TV.obj ⟶ yoneda.obj AS)
+        ((isTerminal_yoneda_obj_base B (Spec (.of A)) hA).from X.obj)
         (yoneda.map (Over.homMk AS.hom : AS ⟶ Over.mk (𝟙 (B.obj hA)))) := by
       have h := (IsPullback.of_hasPullback (pullback.snd (toBase B (Spec (.of A)) hA X).hom
         (yoneda.map (projectiveSpaceSiteObjToBase B (Spec (.of A)) hA m hP)))
@@ -375,9 +393,9 @@ theorem exists_derivedChowDatum_of_chart [IsNoetherianRing A]
         congrArg (fun k => k.hom) (overOpenToProductOver_ι_assoc i v (productFst X m hP))
       rw [h, hfst, Iso.hom_inv_id_assoc]
     have hiA :
-        eW.hom ≫ (overOpenToProductOver i v).hom ≫ (pullback.snd _ _ : TV.1 ⟶ yoneda.obj AS) =
+        eW.hom ≫ (overOpenToProductOver i v).hom ≫ (pullback.snd _ _ : TV.obj ⟶ yoneda.obj AS) =
           yoneda.map jA := by
-      have h : (overOpenToProductOver i v).hom ≫ (pullback.snd _ _ : TV.1 ⟶ yoneda.obj AS) =
+      have h : (overOpenToProductOver i v).hom ≫ (pullback.snd _ _ : TV.obj ⟶ yoneda.obj AS) =
           (overOpenToOpen i v).hom :=
         congrArg (fun k => k.hom) (overOpenToProductOver_snd i v)
       rw [h, hsnd]
@@ -396,10 +414,11 @@ theorem exists_derivedChowDatum_torIndependentOverBase_of_isNoetherianRing [IsNo
     (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (hsep : IsSeparated B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X).hom)
     (hfp : IsFinitePresentation B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X).hom)
-    (x : points B (Spec (.of A)) hA X.1) :
+    (x : points B (Spec (.of A)) hA X.obj) :
     ∃ D : DerivedChowDatum X x, D.TorIndependentOverBase := by
   obtain ⟨Z₀, b, hZ₀, hb, hpt⟩ :=
-    exists_affine_etale_chart_at_finite_points B (Spec (.of A)) hA X.1 X.2 (n := 1) (fun _ => x)
+    exists_affine_etale_chart_at_finite_points B (Spec (.of A)) hA X.obj X.property (n :=
+        1) (fun _ => x)
   obtain ⟨a, rfl⟩ := hpt 0
   obtain ⟨D, hD, -⟩ := exists_derivedChowDatum_of_chart B hA X hsep hfp b hZ₀ hb a
   exact ⟨D, hD⟩

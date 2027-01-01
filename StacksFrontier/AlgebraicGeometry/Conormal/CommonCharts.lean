@@ -96,37 +96,37 @@ the one the charts of an immersion provide, by
 `AlgebraicGeometry.isClosedImmersion_resLE_of_le_coborderRange`; it is the same hypothesis as in
 `AlgebraicGeometry.app_surjective_of_closedRestriction`. -/
 theorem isAffineOpen_preimage_of_closedRestriction (i : F ⟶ X) [IsImmersion i]
-    (V : X.affineOpens) (hcl : IsClosedImmersion (i.resLE V.1 (i ⁻¹ᵁ V.1) le_rfl)) :
-    IsAffineOpen (i ⁻¹ᵁ V.1) := by
-  let _ : IsClosedImmersion (i.resLE V.1 (i ⁻¹ᵁ V.1) le_rfl) := hcl
-  exact isAffine_of_isAffineHom (i.resLE V.1 (i ⁻¹ᵁ V.1) le_rfl)
+    (V : X.affineOpens) (hcl : IsClosedImmersion (i.resLE V.val (i ⁻¹ᵁ V.val) le_rfl)) :
+    IsAffineOpen (i ⁻¹ᵁ V.val) := by
+  let _ : IsClosedImmersion (i.resLE V.val (i ⁻¹ᵁ V.val) le_rfl) := hcl
+  exact isAffine_of_isAffineHom (i.resLE V.val (i ⁻¹ᵁ V.val) le_rfl)
 
 /-- **A basic open of the preimage of a chart is the preimage of a chart.** The map on sections
 over a chart is surjective, so a section of the source over the chart's preimage is the
 restriction of a section upstairs, and the preimage of the basic open of the latter is the basic
 open of the former. -/
 theorem exists_chart_basicOpen (i : F ⟶ X) [IsImmersion i] (U : ConormalChart i)
-    (f : Γ(F, i ⁻¹ᵁ U.1.1)) :
-    ∃ V : ConormalChart i, i ⁻¹ᵁ V.1.1 = F.basicOpen f ∧ V.1.1 ≤ U.1.1 := by
-  obtain ⟨a, ha⟩ := AlgebraicGeometry.app_surjective_of_closedRestriction i U.1
-    (isClosedImmersion_resLE_of_le_coborderRange i U.1.1 U.2) f
-  refine ⟨⟨⟨X.basicOpen a, U.1.2.basicOpen a⟩, (X.basicOpen_le a).trans U.2⟩, ?_,
+    (f : Γ(F, i ⁻¹ᵁ U.val.val)) :
+    ∃ V : ConormalChart i, i ⁻¹ᵁ V.val.val = F.basicOpen f ∧ V.val.val ≤ U.val.val := by
+  obtain ⟨a, ha⟩ := AlgebraicGeometry.app_surjective_of_closedRestriction i U.val
+    (isClosedImmersion_resLE_of_le_coborderRange i U.val.val U.property) f
+  refine ⟨⟨⟨X.basicOpen a, U.val.property.basicOpen a⟩, (X.basicOpen_le a).trans U.property⟩, ?_,
     X.basicOpen_le a⟩
-  calc i ⁻¹ᵁ X.basicOpen a = F.basicOpen ((i.app U.1.1) a) := Scheme.preimage_basicOpen i a
+  calc i ⁻¹ᵁ X.basicOpen a = F.basicOpen ((i.app U.val.val) a) := Scheme.preimage_basicOpen i a
     _ = F.basicOpen f := congrArg F.basicOpen ha
 
 /-- The preimage of a chart is an affine open of the source. -/
 private theorem isAffineOpen_preimage_chart (i : F ⟶ X) [IsImmersion i] (U : ConormalChart i) :
-    IsAffineOpen (i ⁻¹ᵁ U.1.1) :=
-  isAffineOpen_preimage_of_closedRestriction i U.1
-    (isClosedImmersion_resLE_of_le_coborderRange i U.1.1 U.2)
+    IsAffineOpen (i ⁻¹ᵁ U.val.val) :=
+  isAffineOpen_preimage_of_closedRestriction i U.val
+    (isClosedImmersion_resLE_of_le_coborderRange i U.val.val U.property)
 
 /-- Two charts containing the image of a point have a chart around it inside both. -/
 private theorem exists_chart_le_inf (i : F ⟶ X) [IsImmersion i] (C D : ConormalChart i) (x : F)
-    (hxC : x ∈ i ⁻¹ᵁ C.1.1) (hxD : x ∈ i ⁻¹ᵁ D.1.1) :
-    ∃ U : ConormalChart i, x ∈ i ⁻¹ᵁ U.1.1 ∧ U.1.1 ≤ C.1.1 ∧ U.1.1 ≤ D.1.1 := by
+    (hxC : x ∈ i ⁻¹ᵁ C.val.val) (hxD : x ∈ i ⁻¹ᵁ D.val.val) :
+    ∃ U : ConormalChart i, x ∈ i ⁻¹ᵁ U.val.val ∧ U.val.val ≤ C.val.val ∧ U.val.val ≤ D.val.val := by
   obtain ⟨U, hUa, hxU, hU⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
-    (show i x ∈ C.1.1 ⊓ D.1.1 ⊓ i.coborderRange from ⟨⟨hxC, hxD⟩, C.2 hxC⟩)
+    (show i x ∈ C.val.val ⊓ D.val.val ⊓ i.coborderRange from ⟨⟨hxC, hxD⟩, C.property hxC⟩)
   exact ⟨⟨⟨U, hUa⟩, hU.trans inf_le_right⟩, hxU, hU.trans (inf_le_left.trans inf_le_left),
     hU.trans (inf_le_left.trans inf_le_right)⟩
 
@@ -141,13 +141,13 @@ structure CommonChart (j : F ⟶ X) (j' : F ⟶ X') [IsImmersion j] [IsImmersion
   /-- The chart of the second immersion. -/
   right : ConormalChart j'
   /-- The two charts have the same preimage in the source. -/
-  preimage_eq : j ⁻¹ᵁ left.1.1 = j' ⁻¹ᵁ right.1.1
+  preimage_eq : j ⁻¹ᵁ left.val.val = j' ⁻¹ᵁ right.val.val
 
 variable (j : F ⟶ X) (j' : F ⟶ X') [IsImmersion j] [IsImmersion j']
 
 /-- The family of opens of the source cut out by the common charts of two immersions. -/
 def commonChartOpens (C : CommonChart j j') : F.Opens :=
-  j ⁻¹ᵁ C.left.1.1
+  j ⁻¹ᵁ C.left.val.val
 
 /-- The open of a common chart is the preimage of a chart of the first immersion, so it is one of
 the opens of `Stacks.Conormal.conormalChartFunctor` for `j`. -/
@@ -164,14 +164,14 @@ theorem commonChartOpens_eq_right (C : CommonChart j j') :
 /-- The first immersion restricts to a closed immersion over the chart on its side of a common
 chart, that chart lying in the coborder of its range. -/
 theorem isClosedImmersion_commonChart_left (C : CommonChart j j') :
-    IsClosedImmersion (j.resLE C.left.1.1 (j ⁻¹ᵁ C.left.1.1) le_rfl) :=
-  isClosedImmersion_resLE_of_le_coborderRange j C.left.1.1 C.left.2
+    IsClosedImmersion (j.resLE C.left.val.val (j ⁻¹ᵁ C.left.val.val) le_rfl) :=
+  isClosedImmersion_resLE_of_le_coborderRange j C.left.val.val C.left.property
 
 /-- The second immersion restricts to a closed immersion over the chart on its side of a common
 chart. -/
 theorem isClosedImmersion_commonChart_right (C : CommonChart j j') :
-    IsClosedImmersion (j'.resLE C.right.1.1 (j' ⁻¹ᵁ C.right.1.1) le_rfl) :=
-  isClosedImmersion_resLE_of_le_coborderRange j' C.right.1.1 C.right.2
+    IsClosedImmersion (j'.resLE C.right.val.val (j' ⁻¹ᵁ C.right.val.val) le_rfl) :=
+  isClosedImmersion_resLE_of_le_coborderRange j' C.right.val.val C.right.property
 
 /-- The open of a common chart is affine, being the preimage of a chart. -/
 theorem isAffineOpen_commonChartOpens (C : CommonChart j j') :
@@ -184,16 +184,16 @@ point, and a basic open of the preimage of a chart is again the preimage of a ch
 contained in the given one, on either side. This is the content of the file: everything else is
 an application of it. -/
 theorem exists_commonChart_of_charts (U : ConormalChart j) (U' : ConormalChart j') (x : F)
-    (hx : x ∈ j ⁻¹ᵁ U.1.1) (hx' : x ∈ j' ⁻¹ᵁ U'.1.1) :
+    (hx : x ∈ j ⁻¹ᵁ U.val.val) (hx' : x ∈ j' ⁻¹ᵁ U'.val.val) :
     ∃ C : CommonChart j j', x ∈ commonChartOpens j j' C ∧
-      C.left.1.1 ≤ U.1.1 ∧ C.right.1.1 ≤ U'.1.1 := by
+      C.left.val.val ≤ U.val.val ∧ C.right.val.val ≤ U'.val.val := by
   obtain ⟨f, g, hfg, hxf⟩ :=
     AlgebraicGeometry.exists_basicOpen_le_affine_inter
       (isAffineOpen_preimage_chart j U) (isAffineOpen_preimage_chart j' U') x ⟨hx, hx'⟩
   obtain ⟨V, hV, hVU⟩ := exists_chart_basicOpen j U f
   obtain ⟨V', hV', hV'U'⟩ := exists_chart_basicOpen j' U' g
   refine ⟨⟨V, V', hV.trans (hfg.trans hV'.symm)⟩, ?_, hVU, hV'U'⟩
-  show x ∈ j ⁻¹ᵁ V.1.1
+  change x ∈ j ⁻¹ᵁ V.val.val
   rw [hV]
   exact hxf
 
@@ -216,8 +216,8 @@ which a containment of the opens in the source does not give. -/
 theorem exists_commonChart_refine (C D : CommonChart j j') (x : F)
     (hxC : x ∈ commonChartOpens j j' C) (hxD : x ∈ commonChartOpens j j' D) :
     ∃ E : CommonChart j j', x ∈ commonChartOpens j j' E ∧
-      E.left.1.1 ≤ C.left.1.1 ∧ E.left.1.1 ≤ D.left.1.1 ∧
-      E.right.1.1 ≤ C.right.1.1 ∧ E.right.1.1 ≤ D.right.1.1 := by
+      E.left.val.val ≤ C.left.val.val ∧ E.left.val.val ≤ D.left.val.val ∧
+      E.right.val.val ≤ C.right.val.val ∧ E.right.val.val ≤ D.right.val.val := by
   have hxC' : x ∈ commonChartOpens j j' C := hxC
   have hxD' : x ∈ commonChartOpens j j' D := hxD
   rw [commonChartOpens_eq_right] at hxC' hxD'

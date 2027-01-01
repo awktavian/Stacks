@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartSmallerBase
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.ClosedImmersions
 public import StacksFrontier.AlgebraicGeometry.Spaces.Separated
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Affineness of a morphism of algebraic spaces from an affine diagonal
@@ -232,7 +233,7 @@ theorem isAffineHom_of_affine_source_of_isAffineHom_diag
       (⊤_ (BigFppfOver B (⊤_ Scheme.{u}) hZ))) := by
     have h0 : IsAffine ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj
         (Over.mk (𝟙 (B.obj hZ)))) := by
-      show IsAffine (⊤_ Scheme.{u})
+      change IsAffine (⊤_ Scheme.{u})
       infer_instance
     exact _root_.AlgebraicGeometry.IsAffine.of_isIso
       ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map

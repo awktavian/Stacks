@@ -66,12 +66,13 @@ theorem isFlatOver_modulePullback_congr_of_isPullback
     {P T₀ T P₁ P₂ : AlgebraicSpaces B S hS} {q : P ⟶ T₀} {b : T ⟶ T₀}
     {a₁ : P₁ ⟶ P} {q₁ : P₁ ⟶ T} {a₂ : P₂ ⟶ P} {q₂ : P₂ ⟶ T}
     (h₁ : IsPullback a₁ q₁ q b) (h₂ : IsPullback a₂ q₂ q b)
-    (N : Modules.{u, u} B S hS P.1 P.2) (hN : N.IsQuasicoherentOnSite) :
-    IsFlatOver B S hS P₁.2 q₁.hom ((modulePullback B S hS a₁).obj N) ↔
-      IsFlatOver B S hS P₂.2 q₂.hom ((modulePullback B S hS a₂).obj N) := by
+    (N : Modules.{u, u} B S hS P.obj P.property) (hN : N.IsQuasicoherentOnSite) :
+    IsFlatOver B S hS P₁.property q₁.hom ((modulePullback B S hS a₁).obj N) ↔
+      IsFlatOver B S hS P₂.property q₂.hom ((modulePullback B S hS a₂).obj N) := by
   obtain ⟨e, rfl, rfl⟩ : ∃ e : P₁ ≅ P₂, e.hom ≫ a₂ = a₁ ∧ e.hom ≫ q₂ = q₁ :=
     ⟨h₁.isoIsPullback _ _ h₂, h₁.isoIsPullback_hom_fst _ _ h₂, h₁.isoIsPullback_hom_snd _ _ h₂⟩
-  exact (isFlatOver_iff_of_iso B S hS P₁.2 _ ((modulePullbackTriangle B S hS rfl).app N)).trans
+  exact (isFlatOver_iff_of_iso B S hS P₁.property _
+      ((modulePullbackTriangle B S hS rfl).app N)).trans
     (isFlatOver_modulePullback_iso_iff e q₂ _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS a₂ N hN))
 
@@ -99,7 +100,8 @@ variable (D : QuotientSituation B S hS)
 and a quasi-coherent module `N` on `X_{T₀}`, the situation of Stacks 0CWX for the projection
 `X_{T₀} ⟶ T₀` and the module `N`. -/
 def stageFlatnessSituation (T₀ : SchemesOver D.Y)
-    (N : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2) (hN : N.IsQuasicoherentOnSite) :
+    (N : Modules.{u, u} B S hS (D.space T₀).obj
+        (D.space T₀).property) (hN : N.IsQuasicoherentOnSite) :
     FlatnessSituation B S hS where
   X := D.space T₀
   Y := (schemeSpaceFunctor B S hS).obj T₀.left
@@ -112,10 +114,11 @@ test scheme `A` over `T₀`, the stage situation tests the pullback of `N` to th
 `X_{T₀} ×_{T₀} A`, and this is equivalent to flatness over `A` of the pullback of `N` to `X_A`
 along the morphism of base changes: both squares over `A ⟶ T₀` are cartesian. -/
 theorem stageFlatnessSituation_isFlatAfterBaseChange_iff (T₀ : SchemesOver D.Y)
-    (N : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2) (hN : N.IsQuasicoherentOnSite)
+    (N : Modules.{u, u} B S hS (D.space T₀).obj
+        (D.space T₀).property) (hN : N.IsQuasicoherentOnSite)
     (A : Over T₀) :
     (D.stageFlatnessSituation T₀ N hN).IsFlatAfterBaseChange ((schemesOverStage T₀).obj A) ↔
-      IsFlatOver B S hS (D.space A.left).2 (D.projection A.left).hom
+      IsFlatOver B S hS (D.space A.left).property (D.projection A.left).hom
         ((modulePullback B S hS (D.relativeMap A.hom)).obj N) :=
   isFlatOver_modulePullback_congr_of_isPullback
     (AlgebraicSpaces.isPullback_fiberProduct B S hS (D.projection T₀)
@@ -137,11 +140,11 @@ theorem exists_isFlatOver_modulePullback_relativeMap
     {I : Type u} [Category.{u} I] [IsCofiltered I] (E : I ⥤ SchemesOver D.Y) (c : Cone E)
     (hc : IsLimit (D.testScheme.mapCone c)) (hE : ∀ i, IsAffine (D.testScheme.obj (E.obj i)))
     (hpt : IsAffine (D.testScheme.obj c.pt)) (j : I)
-    (N : Modules.{u, u} B S hS (D.space (E.obj j)).1 (D.space (E.obj j)).2)
+    (N : Modules.{u, u} B S hS (D.space (E.obj j)).obj (D.space (E.obj j)).property)
     (hN : N.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS (D.space c.pt).2 (D.projection c.pt).hom
+    (hflat : IsFlatOver B S hS (D.space c.pt).property (D.projection c.pt).hom
       ((modulePullback B S hS (D.relativeMap (c.π.app j))).obj N)) :
-    ∃ (j' : I) (e : j' ⟶ j), IsFlatOver B S hS (D.space (E.obj j')).2
+    ∃ (j' : I) (e : j' ⟶ j), IsFlatOver B S hS (D.space (E.obj j')).property
       (D.projection (E.obj j')).hom ((modulePullback B S hS (D.relativeMap (E.map e))).obj N) := by
   have := hN
   have hNq : N.IsQuasicoherentOnSite := inferInstance
@@ -157,7 +160,7 @@ theorem exists_isFlatOver_modulePullback_relativeMap
         { app := fun A => Over.homMk (c.π.app A.left) (c.w A.hom)
           naturality := fun A A' k => by
             apply Over.OverMorphism.ext
-            show 𝟙 c.pt ≫ c.π.app A'.left = c.π.app A.left ≫ E.map k.left
+            change 𝟙 c.pt ≫ c.π.app A'.left = c.π.app A.left ≫ E.map k.left
             rw [Category.id_comp, c.w k.left] } }
   let E' := Over.post E ⋙ schemesOverStage (E.obj j)
   let c' := (schemesOverStage (E.obj j)).mapCone K

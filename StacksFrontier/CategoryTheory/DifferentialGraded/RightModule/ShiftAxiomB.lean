@@ -76,7 +76,7 @@ variable {M N P : RightModule.{w} C}
 morphism itself, read in the shifted target. -/
 def toShiftFun (n : ℤ) {k : ℤ} (φ : HomogeneousMap M N (k + n)) :
     GradedMap M (shift N n) k := fun T =>
-  φ.1 ⟨T.x, T.i, T.j + n, by have := T.hij; omega⟩
+  φ.val ⟨T.x, T.i, T.j + n, by have := T.hij; omega⟩
 
 /-- On a degree-`i` element, `toShiftFun n φ` with target degree `j` is the value of `φ` at
 target degree `j + n`. -/
@@ -106,7 +106,7 @@ def toShiftHom (n : ℤ) {k : ℤ} (φ : HomogeneousMap M N (k + n)) :
 def ofShiftFun (n : ℤ) {k : ℤ} (ψ : HomogeneousMap M (shift N n) k) :
     GradedMap M N (k + n) := fun T =>
   (N.objCast T.x (show T.i + k + n = T.j by have := T.hij; omega)).comp
-    (ψ.1 ⟨T.x, T.i, T.i + k, rfl⟩)
+    (ψ.val ⟨T.x, T.i, T.i + k, rfl⟩)
 
 /-- On a degree-`i` element, `ofShiftFun n ψ` is the value of `ψ` at target degree `i + k`,
 transported to target degree `j = i + k + n`. -/

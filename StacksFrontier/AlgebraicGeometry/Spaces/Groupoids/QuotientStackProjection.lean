@@ -101,7 +101,7 @@ theorem evaluationArrow_eqToHom_identity
     {D : Type u} [Category.{v} D]
     (H : Deformation.GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y : H.Evaluation T} (h : x = y) :
-    (H.evaluationArrowEquiv T x y (eqToHom h)).1 = H.identity T x := by
+    (H.evaluationArrowEquiv T x y (eqToHom h)).val = H.identity T x := by
   cases h
   rfl
 
@@ -181,7 +181,7 @@ theorem quotientStackProjection_map
         ⟨y.base, Discrete.as y.fiber⟩,
       g.base = f.base ∧
       (G.toGroupoidInFunctors.evaluationArrowEquiv
-        (Opposite.op x.base) _ _ g.fiber).1 =
+        (Opposite.op x.base) _ _ g.fiber).val =
           G.toGroupoidInFunctors.identity
             (Opposite.op x.base) (Discrete.as x.fiber) ∧
       (quotientStackProjection G).map f =
@@ -399,12 +399,12 @@ theorem quotientStackProjection_comp_quotientStackOfInvariant
     {Y : AlgebraicSpaces C S hS} (φ : G.objects ⟶ Y)
     (hφ : G.target ≫ φ = G.source ≫ φ) :
     BasedFunctor.comp (quotientStackProjection G) (quotientStackOfInvariant G φ hφ) =
-      (associatedMap C S hS φ.hom).1.hom := by
+      (associatedMap C S hS φ.hom).val.hom := by
   refine BasedCategory.BasedFunctor.ext' ?_
   refine Functor.IsFiberedInSets.eq_of_obj_eq
     (fibredCategory C S hS G.objects.obj).val.p (fibredCategory C S hS Y.obj).val.p _ _
     (BasedFunctor.comp (quotientStackProjection G) (quotientStackOfInvariant G φ hφ)).w
-    (associatedMap C S hS φ.hom).1.hom.w (fun x => ?_)
+    (associatedMap C S hS φ.hom).val.hom.w (fun x => ?_)
   refine (quotientStackOfInvariant_obj_toQuotientStack G φ hφ
     ((quotientPrestackEquivalence G).functor.obj ⟨x.base, Discrete.as x.fiber⟩)).trans ?_
   exact (associatedMap_obj C S hS φ.hom x).symm
@@ -422,7 +422,7 @@ structure morphism `U ⟶ B`. -/
 @[stacks 044R "composition with the base map"]
 theorem quotientStackProjection_comp_toBase (G : GroupoidInAlgebraicSpaces C S hS B) :
     BasedFunctor.comp (quotientStackProjection G) (quotientStackToBase G) =
-      (associatedMap C S hS G.objectsToBase.hom).1.hom :=
+      (associatedMap C S hS G.objectsToBase.hom).val.hom :=
   quotientStackProjection_comp_quotientStackOfInvariant G G.objectsToBase
     (G.target_over.trans G.source_over.symm)
 

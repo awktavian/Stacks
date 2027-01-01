@@ -44,7 +44,7 @@ theorem range_ι_comp_subset_of_le_preimage {X Y : Scheme.{u}} (g : X ⟶ Y) (V 
     (A : X.Opens) (hA : A ≤ g ⁻¹ᵁ V) :
     Set.range ⇑(Scheme.Opens.ι A ≫ g) ⊆ (V : Set Y) := by
   rintro y ⟨z, rfl⟩
-  exact hA z.2
+  exact hA z.property
 
 /-- **An open of a scheme `X` over `Y` that is the preimage of an open `V` of `Y` is the fibre
 product `V ×_Y X`.**  Here `A` is any open equal to `g ⁻¹ᵁ V`, `b` is its open immersion and `a`
@@ -66,14 +66,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : S)
 /-- **A stage of the system of overlaps is the preimage of `U` along the open immersion of the
 neighbourhood it sits in.** -/
 theorem opensSpecStalkStageOpen_eq (j : Over W₀) :
-    opensSpecStalkStageOpen S s W₀ U j = Scheme.Opens.ι (X := S) j.left.obj.1 ⁻¹ᵁ U :=
+    opensSpecStalkStageOpen S s W₀ U j = Scheme.Opens.ι (X := S) j.left.obj.val ⁻¹ᵁ U :=
   congrArg (fun g : (affineOpenNhdsDiagram S s).obj j.left ⟶ S => g ⁻¹ᵁ U)
     (affineOpenNhdsDiagram_map_comp_ι s W₀ j)
 
 /-- The structure morphism of a stage of the system of overlaps has range inside `U`. -/
 theorem range_opensSpecStalkStageHom_subset (j : Over W₀) :
     Set.range ⇑(opensSpecStalkStageHom S s W₀ U j) ⊆ (U : Set S) :=
-  range_ι_comp_subset_of_le_preimage (Scheme.Opens.ι (X := S) j.left.obj.1) U _
+  range_ι_comp_subset_of_le_preimage (Scheme.Opens.ι (X := S) j.left.obj.val) U _
     (le_of_eq (opensSpecStalkStageOpen_eq S s W₀ U j))
 
 /-- The morphism from a stage of the system of overlaps to `U`, as a morphism of the big fppf
@@ -110,7 +110,7 @@ theorem isPullback_opensSpecStalkStage (j : Over W₀) :
       (Over.mkIdTerminal.from (BigFppfOver.opensObj B S hS U))
       (Over.mkIdTerminal.from ((restrictedAffineOpenNhdsSiteDiagram B S hS s W₀).obj j)) := by
   exact isPullback_opensObj_of_toScheme B S hS U _ _
-    (isPullback_preimage_of_eq U (Scheme.Opens.ι (X := S) j.left.obj.1)
+    (isPullback_preimage_of_eq U (Scheme.Opens.ι (X := S) j.left.obj.val)
       (opensSpecStalkStageOpen S s W₀ U j) (opensSpecStalkStageOpen_eq S s W₀ U j) _ _ rfl
       (BigFppfOver.hom_hom_eq B S hS (opensSpecStalkStageToU B S hS s W₀ U j)).symm)
 

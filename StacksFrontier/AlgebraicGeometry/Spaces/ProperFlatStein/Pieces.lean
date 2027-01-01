@@ -71,6 +71,16 @@ namespace AlgebraicGeometry.Space.ProperFlatStein
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on a big fppf site over a scheme (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_ProperFlatSteinPieces {B : BigFppfSite.{u}} {S' : Scheme.{u}}
+    {hS' : B.Contains S'} : HasPullbacks ((BigFppfOver B S' hS')ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ProperFlatSteinPieces {B : BigFppfSite.{u}}
+    {S' : Scheme.{u}} {hS' : B.Contains S'} {X Y Z : (BigFppfOver B S' hS')ᵒᵖ ⥤ Type u}
+    (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The base change of a represented morphism -/
 
 section Piece

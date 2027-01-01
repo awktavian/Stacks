@@ -165,8 +165,10 @@ theorem exists_factorsThroughStage_of_isQuasiCompactObject
     ⟨OrderDual.toDual ⟨hA.1.choose, hA.1.choose_spec⟩⟩
   let _ : IsDirected (OrderDual { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
       (· ≤ ·) :=
-    ⟨fun I K => ⟨OrderDual.toDual ⟨I.1 ⊓ K.1, I.2.1.inter K.2.1, fun x hx => I.2.2 x hx.1⟩,
-      show I.1 ⊓ K.1 ≤ I.1 from inf_le_left, show I.1 ⊓ K.1 ≤ K.1 from inf_le_right⟩⟩
+    ⟨fun I K =>
+        ⟨OrderDual.toDual
+        ⟨I.val ⊓ K.val, I.property.1.inter K.property.1, fun x hx => I.property.2 x hx.1⟩,
+      show I.val ⊓ K.val ≤ I.val from inf_le_left, show I.val ⊓ K.val ≤ K.val from inf_le_right⟩⟩
   obtain ⟨I, g, hg⟩ := compact_map_factors_through_filtered_colimit
     (formalSpectrumDiagram D) (fun _ _ h => mono_formalSpectrumDiagram_map' B S hS D h) U hU ξ
   exact ⟨I, F.preimage g, by rwa [F.map_preimage]⟩

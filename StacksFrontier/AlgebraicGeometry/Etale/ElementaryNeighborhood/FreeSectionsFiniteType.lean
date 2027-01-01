@@ -237,27 +237,27 @@ theorem exists_etale_neighborhood_with_free_globalSections_of_locallyOfFiniteTyp
   classical
   obtain ⟨V, hxV, A, hA, i, p, hi, hp, hcompi⟩ :=
     exists_closedImmersion_affineSpace_of_locallyOfFiniteType f x
-  set xV : V.1.toScheme := ⟨x, hxV⟩ with hxVdef
-  have hιxV : V.1.ι xV = x := rfl
+  set xV : V.val.toScheme := ⟨x, hxV⟩ with hxVdef
+  have hιxV : V.val.ι xV = x := rfl
   -- the module on the affine chart and its direct image on affine space
-  set G : V.1.toScheme.Modules := (Scheme.Modules.pullback V.1.ι).obj F with hG
+  set G : V.val.toScheme.Modules := (Scheme.Modules.pullback V.val.ι).obj F with hG
   have hGqc : G.IsQuasicoherent :=
-    Stacks.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback_of_isOpenImmersion V.1.ι F
+    Stacks.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback_of_isOpenImmersion V.val.ι F
   have hGft : G.IsFiniteType :=
-    AlgebraicGeometry.SheafOfModules.pullback_isFiniteType V.1.ι.toLRSHom.toShHom F
+    AlgebraicGeometry.SheafOfModules.pullback_isFiniteType V.val.ι.toLRSHom.toShHom F
   set M : A.Modules := (Scheme.Modules.pushforward i).obj G with hM
   have hMqc : M.IsQuasicoherent := inferInstance
   have hMft : M.IsFiniteType :=
     Stacks.AlgebraicGeometry.FinitePushforwardCoherent.isFiniteType_pushforward i G
   have hGflat : IsFlatOverAt (i ≫ p).toLRSHom.toShHom G xV := by
     rw [hcompi]
-    exact (isFlatOverAt_pullback_iff_of_isFlatAt V.1.ι f F xV (Flat.stalkMap V.1.ι xV)).mp hflat
+    exact (isFlatOverAt_pullback_iff_of_isFlatAt V.val.ι f F xV (Flat.stalkMap V.val.ι xV)).mp hflat
   have hMflat : IsFlatOverAt p.toLRSHom.toShHom M (i xV) :=
     (isFlatOverAt_pushforward_finite_iff i p G xV
       (preimage_singleton_of_isClosedImmersion i xV)).mp hGflat
   have hpoint : p (i xV) = f x := by
     simpa only [Scheme.Hom.comp_apply, hιxV] using
-      congrArg (fun m : V.1.toScheme ⟶ S => m xV) hcompi
+      congrArg (fun m : V.val.toScheme ⟶ S => m xV) hcompi
   -- Tag 05KY on affine space
   have hKY := exists_etale_neighborhood_with_free_globalSections_of_isFiniteType p M (i xV) hMflat
   rw [hpoint] at hKY
@@ -266,14 +266,14 @@ theorem exists_etale_neighborhood_with_free_globalSections_of_locallyOfFiniteTyp
     N.scheme.fromSpecStalk N.point ≫ N.toBase with hbT
   -- the chart `X' = V ×_A Y`
   set X' : Scheme.{u} := pullback i h with hX'
-  set pr : X' ⟶ V.1.toScheme := pullback.fst i h with hpr
+  set pr : X' ⟶ V.val.toScheme := pullback.fst i h with hpr
   set pY : X' ⟶ Y := pullback.snd i h with hpY
   have hAffX' : IsAffine X' := by
     rw [hX']
     exact isAffine_of_isAffineHom (pullback.snd i h)
   obtain ⟨x', hx'pr, hx'pY⟩ :=
     Scheme.Pullback.exists_preimage_pullback (f := i) (g := h) xV y hgy.symm
-  set g : X' ⟶ X := pr ≫ V.1.ι with hgdef
+  set g : X' ⟶ X := pr ≫ V.val.ι with hgdef
   set qX : X' ⟶ Spec (.of (N.scheme.presheaf.stalk N.point)) := pY ≫ qY with hqX
   have hcond : pr ≫ i = pY ≫ h := pullback.condition
   have hcV : pr ≫ i ≫ p = (pY ≫ qY) ≫ bT := by
@@ -283,15 +283,15 @@ theorem exists_etale_neighborhood_with_free_globalSections_of_locallyOfFiniteTyp
   refine ⟨N, hN, X', x', g, qX, ?_, ?_, hcomm', ?_, ?_, hAffX', ?_⟩
   · rwa [hgdef, Scheme.Hom.comp_apply, hx'pr]
   · rwa [hqX, Scheme.Hom.comp_apply, hx'pY]
-  · exact etale_pullbackLift_comp_of_isOpenImmersion f bT V.1.ι (i ≫ p) hcompi pr (pY ≫ qY) hcV
+  · exact etale_pullbackLift_comp_of_isOpenImmersion f bT V.val.ι (i ≫ p) hcompi pr (pY ≫ qY) hcV
       (etale_pullbackLift_of_chart p bT i h qY hcomm hcV) hcomm'
   · have hprRes : IsIso (pr.residueFieldMap x') := by
       refine pullback_fst_residueFieldMap_isIso i h x' ?_
       rwa [← hpY, hx'pY]
     rw [hgdef, Scheme.residueFieldMap_comp]
-    exact IsIso.comp_isIso' (isIso_residueFieldMap_of_isPreimmersion V.1.ι (pr x')) hprRes
+    exact IsIso.comp_isIso' (isIso_residueFieldMap_of_isPreimmersion V.val.ι (pr x')) hprRes
   · exact free_globalSections_of_moduleIso (.of (N.scheme.presheaf.stalk N.point)) qX
-      ((Scheme.Modules.pullback pr).obj G) _ ((Scheme.Modules.pullbackComp pr V.1.ι).app F)
+      ((Scheme.Modules.pullback pr).obj G) _ ((Scheme.Modules.pullbackComp pr V.val.ι).app F)
       (free_globalSections_pullback_of_pushforward _ i h qY G hfree)
 
 end AlgebraicGeometry

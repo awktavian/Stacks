@@ -82,7 +82,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 composite of the underlying morphisms of its three factors. -/
 theorem modulePullbackCompTransportIso_hom_eq_trans {A Y Z P : AlgebraicSpaces B S hS}
     (a : A ⟶ Y) (b : Y ⟶ P) (a' : A ⟶ Z) (b' : Z ⟶ P) (h : a ≫ b = a' ≫ b')
-    (N : Modules.{u, u} B S hS P.1 P.2) :
+    (N : Modules.{u, u} B S hS P.obj P.property) :
     (modulePullbackCompTransportIso a b a' b' h N).hom =
       ((modulePullbackCompIso B S hS a b).app N).hom ≫
         (eqToIso (congrArg (fun k => (modulePullback B S hS k).obj N) h)).hom ≫
@@ -92,7 +92,7 @@ theorem modulePullbackCompTransportIso_hom_eq_trans {A Y Z P : AlgebraicSpaces B
 /-- The comparison `a^*b^* ≅ a'^*b'^*` of two factorisations, written out. -/
 theorem modulePullbackCompTransportIso_hom_eq {A Y Z P : AlgebraicSpaces B S hS}
     (a : A ⟶ Y) (b : Y ⟶ P) (a' : A ⟶ Z) (b' : Z ⟶ P) (h : a ≫ b = a' ≫ b')
-    (N : Modules.{u, u} B S hS P.1 P.2) :
+    (N : Modules.{u, u} B S hS P.obj P.property) :
     (modulePullbackCompTransportIso a b a' b' h N).hom =
       (modulePullbackCompIso B S hS a b).hom.app N ≫
         eqToHom (congrArg (fun k => (modulePullback B S hS k).obj N) h) ≫
@@ -102,7 +102,7 @@ theorem modulePullbackCompTransportIso_hom_eq {A Y Z P : AlgebraicSpaces B S hS}
 
 /-- The inverse images along `a` and `b` of a morphism, read along `a ≫ b`. -/
 theorem modulePullback_map_map_comp_compIso_hom_app {A Y P : AlgebraicSpaces B S hS}
-    (a : A ⟶ Y) (b : Y ⟶ P) {M N : Modules.{u, u} B S hS P.1 P.2} (g : M ⟶ N) :
+    (a : A ⟶ Y) (b : Y ⟶ P) {M N : Modules.{u, u} B S hS P.obj P.property} (g : M ⟶ N) :
     (modulePullback B S hS a).map ((modulePullback B S hS b).map g) ≫
         (modulePullbackCompIso B S hS a b).hom.app N =
       (modulePullbackCompIso B S hS a b).hom.app M ≫ (modulePullback B S hS (a ≫ b)).map g :=
@@ -110,7 +110,7 @@ theorem modulePullback_map_map_comp_compIso_hom_app {A Y P : AlgebraicSpaces B S
 
 /-- The inverse image along `a ≫ b` of a morphism, read along `a` and `b`. -/
 theorem modulePullback_map_comp_compIso_inv_app {A Y P : AlgebraicSpaces B S hS}
-    (a : A ⟶ Y) (b : Y ⟶ P) {M N : Modules.{u, u} B S hS P.1 P.2} (g : M ⟶ N) :
+    (a : A ⟶ Y) (b : Y ⟶ P) {M N : Modules.{u, u} B S hS P.obj P.property} (g : M ⟶ N) :
     (modulePullback B S hS (a ≫ b)).map g ≫ (modulePullbackCompIso B S hS a b).inv.app N =
       (modulePullbackCompIso B S hS a b).inv.app M ≫
         (modulePullback B S hS a).map ((modulePullback B S hS b).map g) :=
@@ -118,7 +118,7 @@ theorem modulePullback_map_comp_compIso_inv_app {A Y P : AlgebraicSpaces B S hS}
 
 /-- The inverse image along `k` of a morphism commutes with the transport along `k = k'`. -/
 theorem modulePullback_map_comp_eqToHom {A P : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS P.1 P.2} (g : M ⟶ N) (k k' : A ⟶ P) (hk : k = k') :
+    {M N : Modules.{u, u} B S hS P.obj P.property} (g : M ⟶ N) (k k' : A ⟶ P) (hk : k = k') :
     (modulePullback B S hS k).map g ≫
         eqToHom (congrArg (fun k => (modulePullback B S hS k).obj N) hk) =
       eqToHom (congrArg (fun k => (modulePullback B S hS k).obj M) hk) ≫
@@ -129,7 +129,7 @@ theorem modulePullback_map_comp_eqToHom {A P : AlgebraicSpaces B S hS}
 /-- **The comparison `a^*b^* ≅ a'^*b'^*` of two factorisations is natural.** -/
 theorem modulePullbackCompTransportIso_hom_naturality {A Y Z P : AlgebraicSpaces B S hS}
     (a : A ⟶ Y) (b : Y ⟶ P) (a' : A ⟶ Z) (b' : Z ⟶ P) (h : a ≫ b = a' ≫ b')
-    {M N : Modules.{u, u} B S hS P.1 P.2} (g : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS P.obj P.property} (g : M ⟶ N) :
     (modulePullback B S hS a).map ((modulePullback B S hS b).map g) ≫
         (modulePullbackCompTransportIso a b a' b' h N).hom =
       (modulePullbackCompTransportIso a b a' b' h M).hom ≫
@@ -146,7 +146,7 @@ attribute [local irreducible] modulePullback
 
 /-- `…clauseOneSourceShaped_square` with one spelling of the point and of the leading factor. -/
 theorem clauseOneSourceShaped_square_core {T F : BigFppfOver B S hS} {L P : AlgebraicSpaces B S hS}
-    {b' : representedAlgebraicSpace B S hS F ⟶ P} {Ms Tm : Modules.{u, u} B S hS P.1 P.2}
+    {b' : representedAlgebraicSpace B S hS F ⟶ P} {Ms Tm : Modules.{u, u} B S hS P.obj P.property}
     {N Ns : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj F).ringCatSheaf).FullSubcategory}
     {ψP : Ms ⟶ Tm}
@@ -165,7 +165,7 @@ theorem clauseOneSourceShaped_square_core {T F : BigFppfOver B S hS} {L P : Alge
     (hJ : J = modulePullbackCompTransportIso A r (representedSpaceMap B S hS c) b' hab Tm ≪≫
       (modulePullback B S hS (representedSpaceMap B S hS c)).mapIso E₀ ≪≫
         modulePullbackRepresentedQuasicoherentIso B S hS c N)
-    {X₀ X₁ : Modules.{u, u} B S hS L.1 L.2}
+    {X₀ X₁ : Modules.{u, u} B S hS L.obj L.property}
     {pre₁ : X₀ ⟶ X₁} {pre₂ : X₁ ⟶ (modulePullback B S hS r).obj Ms}
     (PL : X₀ ⟶ (modulePullback B S hS r).obj Tm)
     (hPL : PL = pre₁ ≫ pre₂ ≫ (modulePullback B S hS r).map ψP)
@@ -350,7 +350,7 @@ Every composite is a variable with its value as a hypothesis, and the two spelli
 the point and `κ₀`, `pre₁ ≫ pre₂` of the leading factor are compared by hypotheses, so that an
 instance compares only the factors. -/
 theorem clauseOneSourceShaped_square {T F : BigFppfOver B S hS} {L P : AlgebraicSpaces B S hS}
-    {b' : representedAlgebraicSpace B S hS F ⟶ P} {Ms Tm : Modules.{u, u} B S hS P.1 P.2}
+    {b' : representedAlgebraicSpace B S hS F ⟶ P} {Ms Tm : Modules.{u, u} B S hS P.obj P.property}
     {N Ns : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj F).ringCatSheaf).FullSubcategory}
     {ψP : Ms ⟶ Tm}
@@ -369,7 +369,7 @@ theorem clauseOneSourceShaped_square {T F : BigFppfOver B S hS} {L P : Algebraic
     (hJ : J = modulePullbackCompTransportIso A r (representedSpaceMap B S hS c) b' hab Tm ≪≫
       (modulePullback B S hS (representedSpaceMap B S hS c)).mapIso E₀ ≪≫
         modulePullbackRepresentedQuasicoherentIso B S hS c N)
-    {X₀ X₁ : Modules.{u, u} B S hS L.1 L.2}
+    {X₀ X₁ : Modules.{u, u} B S hS L.obj L.property}
     {pre₁ : X₀ ⟶ X₁} {pre₂ : X₁ ⟶ (modulePullback B S hS r).obj Ms}
     (PL : X₀ ⟶ (modulePullback B S hS r).obj Tm)
     (hPL : PL = pre₁ ≫ pre₂ ≫ (modulePullback B S hS r).map ψP)
@@ -414,7 +414,8 @@ leaves over `B₂ = B₁` give the same square. -/
 theorem modulePullback_map_comp_hom_eq_of_heq {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
     {F₁ : BigFppfOver B₁ S₁ hS₁} {P₁ : AlgebraicSpaces B₁ S₁ hS₁}
-    {b₁ : representedAlgebraicSpace B₁ S₁ hS₁ F₁ ⟶ P₁} {M₁ T₁ : Modules.{u, u} B₁ S₁ hS₁ P₁.1 P₁.2}
+    {b₁ : representedAlgebraicSpace B₁ S₁ hS₁ F₁ ⟶ P₁}
+    {M₁ T₁ : Modules.{u, u} B₁ S₁ hS₁ P₁.obj P₁.property}
     {N₁ Ns₁ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B₁ S₁ hS₁).obj F₁).ringCatSheaf).FullSubcategory}
     {g₁ : M₁ ⟶ T₁}
@@ -426,7 +427,8 @@ theorem modulePullback_map_comp_hom_eq_of_heq {B₁ B₂ : BigFppfSite.{u}} (hB 
     (H : (modulePullback B₁ S₁ hS₁ b₁).map g₁ ≫ E₁.hom =
       Es₁.hom ≫ ((representedQuasicoherentSchemeEquivalence B₁ S₁ hS₁ F₁).functor.map φ₁).hom)
     {F₂ : BigFppfOver B₂ S₂ hS₂} {P₂ : AlgebraicSpaces B₂ S₂ hS₂}
-    (b₂ : representedAlgebraicSpace B₂ S₂ hS₂ F₂ ⟶ P₂) {M₂ T₂ : Modules.{u, u} B₂ S₂ hS₂ P₂.1 P₂.2}
+    (b₂ : representedAlgebraicSpace B₂ S₂ hS₂ F₂ ⟶
+        P₂) {M₂ T₂ : Modules.{u, u} B₂ S₂ hS₂ P₂.obj P₂.property}
     {N₂ Ns₂ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B₂ S₂ hS₂).obj F₂).ringCatSheaf).FullSubcategory}
     (g₂ : M₂ ⟶ T₂)
@@ -463,7 +465,7 @@ attached to `ψ` of Tag 01NR on `T ×_Y P` (`…RelativeProjSituation.fibrePsiQc
 hypothesis `hE` of `…InvertibleTwistingRestriction.clauseOneSourceShaped_square`. -/
 theorem modulePullback_map_psiTwistHom_comp_fibreToSpaceTwistModuleIso_hom
     (T : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase)
-    (v : yoneda.obj T ⟶ s.shrink.space.1) (n : ℕ) :
+    (v : yoneda.obj T ⟶ s.shrink.space.obj) (n : ℕ) :
     (modulePullback s.site s.base s.containsBase (s.fibreToSpaceHom T v)).map
         (s.psiTwistHom Px n) ≫
       (s.fibreToSpaceTwistModuleIso Px T v (n : ℤ)).hom =
@@ -477,7 +479,7 @@ theorem modulePullback_map_psiTwistHom_comp_fibreToSpaceTwistModuleIso_hom
 `s.shrink`, the spelling of the chart maps. -/
 theorem modulePullback_map_psiTwistHom_comp_fibreToSpaceTwistModuleIso_hom_shrink
     (T : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase)
-    (v : yoneda.obj T ⟶ s.shrink.space.1) (n : ℕ) :
+    (v : yoneda.obj T ⟶ s.shrink.space.obj) (n : ℕ) :
     (modulePullback s.shrink.site s.shrink.base s.shrink.containsBase
         (s.fibreToSpaceHom T v)).map (s.psiTwistHom Px n) ≫
       (s.fibreToSpaceTwistModuleIso Px T v (n : ℤ)).hom =

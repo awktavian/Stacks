@@ -49,11 +49,6 @@ open CategoryTheory
 
 universe u
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the `𝒪_X`-modules at the universe of the schemes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -71,12 +66,13 @@ pulled back along `e`, read through `K`, and `σ` is the pullback of `t` along `
 `L`, then `σ`, read through `(q ≫ e)^* C ≅ q^* e^* C ≅ q^* N ≅ P`, is the pullback of `s` along
 `q ≫ e`. -/
 theorem modulePullbackGlobalSection_compIso_symm_trans_mapIso_trans_inv
-    {X Y Z : AlgebraicSpaces B S hS} (q : X ⟶ Y) (e : Y ⟶ Z) {C : Modules.{u, u} B S hS Z.1 Z.2}
+    {X Y Z : AlgebraicSpaces B S hS} (q : X ⟶ Y) (e : Y ⟶
+        Z) {C : Modules.{u, u} B S hS Z.obj Z.property}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Z) ⟶ C)
-    {N : Modules.{u, u} B S hS Y.1 Y.2} (K : (modulePullback B S hS e).obj C ≅ N)
+    {N : Modules.{u, u} B S hS Y.obj Y.property} (K : (modulePullback B S hS e).obj C ≅ N)
     (t : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ N)
     (ht : t ≫ K.inv = modulePullbackGlobalSection B S hS e s)
-    {P : Modules.{u, u} B S hS X.1 X.2} (L : (modulePullback B S hS q).obj N ≅ P)
+    {P : Modules.{u, u} B S hS X.obj X.property} (L : (modulePullback B S hS q).obj N ≅ P)
     (σ : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ P)
     (hσ : σ ≫ L.inv = modulePullbackGlobalSection B S hS q t) :
     σ ≫ (((modulePullbackCompIso B S hS q e).app C).symm ≪≫ (modulePullback B S hS q).mapIso K ≪≫
@@ -90,13 +86,14 @@ theorem modulePullbackGlobalSection_compIso_symm_trans_mapIso_trans_inv
 /-- `AlgebraicGeometry.Space.modulePullbackGlobalSection_compIso_symm_trans_mapIso_trans_inv`, with
 the sections `t` and `σ` given on `AlgebraicGeometry.Space.unitModule`. -/
 theorem modulePullbackGlobalSection_compIso_symm_trans_mapIso_trans_inv_of_unitModule
-    {X Y Z : AlgebraicSpaces B S hS} (q : X ⟶ Y) (e : Y ⟶ Z) {C : Modules.{u, u} B S hS Z.1 Z.2}
+    {X Y Z : AlgebraicSpaces B S hS} (q : X ⟶ Y) (e : Y ⟶
+        Z) {C : Modules.{u, u} B S hS Z.obj Z.property}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Z) ⟶ C)
-    {N : Modules.{u, u} B S hS Y.1 Y.2} (K : (modulePullback B S hS e).obj C ≅ N)
-    (t : unitModule B S hS Y.2 ⟶ N)
+    {N : Modules.{u, u} B S hS Y.obj Y.property} (K : (modulePullback B S hS e).obj C ≅ N)
+    (t : unitModule B S hS Y.property ⟶ N)
     (ht : t ≫ K.inv = modulePullbackGlobalSection B S hS e s)
-    {P : Modules.{u, u} B S hS X.1 X.2} (L : (modulePullback B S hS q).obj N ≅ P)
-    (σ : unitModule B S hS X.2 ⟶ P)
+    {P : Modules.{u, u} B S hS X.obj X.property} (L : (modulePullback B S hS q).obj N ≅ P)
+    (σ : unitModule B S hS X.property ⟶ P)
     (hσ : σ ≫ L.inv = modulePullbackGlobalSection B S hS q t) :
     σ ≫ (((modulePullbackCompIso B S hS q e).app C).symm ≪≫ (modulePullback B S hS q).mapIso K ≪≫
       L).inv = modulePullbackGlobalSection B S hS (q ≫ e) s :=
@@ -234,7 +231,7 @@ theorem conormalModuleRangeSchemeBasePullbackIso_eq :
 spelling of `R ⊗_{R'} I`. -/
 theorem baseRingTensorSection_rangeConormalBaseModule_comp
     (m : rangeConormalBaseModule B S hS j hj)
-    {Q : Modules.{u, u} B S hS X.1 X.2}
+    {Q : Modules.{u, u} B S hS X.obj X.property}
     (f : (baseRingTensorModule B S hS X (baseRingHomOfMap q)).obj
       ((ModuleCat.extendScalars.{u, u, u}
         (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom).obj

@@ -91,7 +91,7 @@ theorem puncturedAffineSpace_nonempty (hn : 0 < n) :
 /-- The complement of the origin is dense in affine space in positive dimension. -/
 theorem dense_puncturedAffineSpace (hn : 0 < n) :
     Dense (↑(puncturedAffineSpace k n) : Set (Spec (.of (MvPolynomial (Fin n) k)))) :=
-  (puncturedAffineSpace k n).2.dense (puncturedAffineSpace_nonempty k n hn)
+  (puncturedAffineSpace k n).is_open'.dense (puncturedAffineSpace_nonempty k n hn)
 
 /-- In positive dimension every point of a scheme mapped to affine space by a universally open
 morphism lies in the closure of the preimage of the complement of the origin. -/

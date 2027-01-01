@@ -107,7 +107,7 @@ theorem bijective_of_symmetricPower_baseChange {φ : R →+* A}
     simp only [key, hinv] at h'
     exact h'
   · obtain ⟨y, hy⟩ := hbc.2 ⟨mapₛₗ (RingHom.id A) ψ' w,
-      mapₛₗ_mem_symmetricPower (RingHom.id A) ψ' n w.2⟩
+      mapₛₗ_mem_symmetricPower (RingHom.id A) ψ' n w.property⟩
     refine ⟨y, Subtype.ext ?_⟩
     rw [key, hy]
     exact hinv' w

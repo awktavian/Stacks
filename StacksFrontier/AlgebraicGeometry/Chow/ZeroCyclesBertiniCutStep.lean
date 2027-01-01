@@ -159,13 +159,13 @@ theorem exists_cut_step {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
   let G : Set T.subscheme := {η | η ∈ genericPoints T.subscheme ∧ T.subschemeι η ∉ I.support}
   have : Finite G := ((genericPoints.finite
     TopologicalSpace.NoetherianSpace.finite_irreducibleComponents).subset
-      fun η hη => hη.1).to_subtype
+      fun η (hη : η ∈ G) => hη.1).to_subtype
   let Q : ι ⊕ G → Submodule k (vanishingSections k f I L m) :=
-    Sum.elim P fun η => vanishingAtSubmodule k f I L m (T.subschemeι η.1)
+    Sum.elim P fun η => vanishingAtSubmodule k f I L m (T.subschemeι η.val)
   have hQ : ∀ c, Q c ≠ ⊤ := by
     rintro (c | η)
     · exact hP c
-    · exact vanishingAtSubmodule_ne_top k f I L m h η.2.2
+    · exact vanishingAtSubmodule_ne_top k f I L m h η.property.2
   choose ℓ hℓ hQℓ using fun c => (Q c).exists_le_ker_of_lt_top (hQ c).lt_top
   obtain ⟨v, hsmooth, hv⟩ := exists_smoothOffSupport_sup_zeroScheme T hT h himm ℓ hℓ
   have hvQ : ∀ c, v ∉ Q c := fun c hc => hv c (LinearMap.mem_ker.1 (hQℓ c hc))
@@ -181,8 +181,8 @@ theorem exists_cut_step {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
   obtain ⟨w, rfl⟩ : y ∈ Set.range T.subschemeι := by
     rwa [Scheme.IdealSheafData.range_subschemeι]
   set η := (genericPoints.ofComponent ⟨irreducibleComponent w,
-    irreducibleComponent_mem_irreducibleComponents w⟩).1
-  have hηgen : η ∈ genericPoints T.subscheme := (genericPoints.ofComponent _).2
+    irreducibleComponent_mem_irreducibleComponents w⟩).val
+  have hηgen : η ∈ genericPoints T.subscheme := (genericPoints.ofComponent _).property
   have hsp : η ⤳ w := (genericPoints.isGenericPoint_ofComponent _).specializes
     mem_irreducibleComponent
   have hsp' : T.subschemeι η ⤳ T.subschemeι w := hsp.map T.subschemeι.continuous
@@ -196,7 +196,7 @@ theorem exists_cut_step {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
     have hηI : T.subschemeι η ∉ I.support := fun hm =>
       hyI (hsp'.mem_closed I.support.isClosed hm)
     have hηT : T.subschemeι η ∈ T.support := by
-      show T.subschemeι η ∈ (T.support : Set X)
+      change T.subschemeι η ∈ (T.support : Set X)
       rw [← Scheme.IdealSheafData.range_subschemeι]
       exact ⟨η, rfl⟩
     have h1 := hdim _ hηT hηI

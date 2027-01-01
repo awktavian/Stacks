@@ -45,10 +45,6 @@ open Stacks.CategoryTheory.Hypercovering
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 namespace AlgebraicGeometry.BigFppfSpaceSite
 
 variable {S : Scheme.{u}} (T : BigFppfSpaceSite S)
@@ -61,7 +57,7 @@ theorem singleton_mem_pretopology {X Y : T.Spaces} {f : Y ⟶ X}
     Presieve.singleton f ∈ T.pretopologyBigFppfPretopology X := by
   refine ⟨PreZeroHypercover.singleton.{u + 2} f, (PreZeroHypercover.presieve₀_singleton f).symm,
     ?_, ?_⟩
-  · refine ⟨X.2, fun _ ↦ Y.2, fun _ ↦ hf.1, fun _ ↦ hf.2.1, ?_⟩
+  · refine ⟨X.property, fun _ ↦ Y.property, fun _ ↦ hf.1, fun _ ↦ hf.2.1, ?_⟩
     exact Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨PUnit.unit, hf.2.2 x⟩
   · exact (T.coverings_isSite.1 (𝟙 X)).2
 

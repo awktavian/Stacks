@@ -51,9 +51,7 @@ namespace Stacks.SymGraded
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {X : Scheme.{u}} (E : X.Modules) [E.IsQuasicoherent]
   (hqc : IsQuasicoherentPieces E)
@@ -85,7 +83,7 @@ public theorem exists_local_bundleSection
   obtain ⟨g, hg⟩ := Stacks.AlgebraicGeometry.ProjDegreeOneTriv.exists_mem_basicOpen_degreeOne
     ((schemeSheafGradedAlgebra E hqc).grading W)
     (isGeneratedInDegreeOne_schemeSheafGradedAlgebra E hqc W hWaff) z
-  obtain ⟨b, hb⟩ := g.2
+  obtain ⟨b, hb⟩ := g.property
   set V₀ := ProjectiveSpectrum.basicOpen ((schemeSheafGradedAlgebra E hqc).grading W)
     (g : (schemeSheafGradedAlgebra E hqc).sectionRing W) ⊓ (c ⁻¹ᵁ U) with hV₀def
   have hV₀basic : V₀ ≤ ProjectiveSpectrum.basicOpen
@@ -101,19 +99,31 @@ public theorem exists_local_bundleSection
     Stacks.AlgebraicGeometry.TwistRigidity.iso_inv_app_hom_app (symmetricAlgebraGenIso E).symm
       (op W) b
   obtain ⟨r, hr⟩ := (Stacks.AlgebraicGeometry.ProjDegreeOneTriv.bijective_smul_degreeOneSection
-      ((schemeSheafGradedAlgebra E hqc).grading W) g.2 hV₀basic).surjective
+      ((schemeSheafGradedAlgebra E hqc).grading W) g.property hV₀basic).surjective
     ((twistingSheaf ((schemeSheafGradedAlgebra E hqc).grading W) 1).val.map
       (homOfLE hV₀U).op (chartPull D.chartData W hWaff 1 U t))
   refine ⟨c ''ᵁ V₀, hVU, ⟨z, ⟨hg, show c.base z ∈ U from hz ▸ hy⟩, hz⟩, W, hVW, e,
     chartScalar D.chartData W hWaff V₀ r, ?_⟩
-  have hbs : (D.ψ 1).val.app (op W) b = bundleSection E hqc W e := by
-    rw [← he]; rfl
-  refine Eq.trans (mapSection_res_chartPull D.chartData W hWaff 1 U t V₀ hV₀U hVU).symm ?_
-  refine Eq.trans (congrArg (D.chartData.mapSection W hWaff 1 V₀) hr.symm) ?_
-  refine Eq.trans (mapSection_smul D.chartData W hWaff 1 V₀ r _) ?_
-  refine congrArg (fun w => chartScalar D.chartData W hWaff V₀ r • w) ?_
-  refine Eq.trans (mapSection_degreeOneSection D W hWaff b g.2 hb hV₀basic hVW) ?_
-  exact congrArg ((D.algebra.piece 1).val.map (homOfLE hVW).op) hbs
+  -- The first and the last step are named with their types written out at the statement's
+  -- spelling. Chained in directly, the comparison lemma's spelling `D.algebra.piece 1` of the twist
+  -- is matched against the statement's `projectiveBundleTwist E hqc 1`, and the degree
+  -- `((1 : ℕ) : ℤ)` of `ψ` against `1`, on sections, where the kernel compares them by evaluating
+  -- the glued twist. The last step is stated against `bundleSection` itself, so the degree of `ψ`
+  -- never meets the degree `1`.
+  have hres : (projectiveBundleTwist E hqc 1).val.map (homOfLE hVU).op t =
+      D.chartData.mapSection W hWaff 1 V₀
+        ((twistingSheaf ((schemeSheafGradedAlgebra E hqc).grading W) 1).val.map (homOfLE hV₀U).op
+          (chartPull D.chartData W hWaff 1 U t)) :=
+    (mapSection_res_chartPull D.chartData W hWaff 1 U t V₀ hV₀U hVU).symm
+  have hsec : D.chartData.mapSection W hWaff 1 V₀
+        (Stacks.AlgebraicGeometry.ProjDegreeOneTriv.degreeOneSection
+          ((schemeSheafGradedAlgebra E hqc).grading W) g.property hV₀basic) =
+      (projectiveBundleTwist E hqc 1).val.map (homOfLE hVW).op (bundleSection E hqc W e) :=
+    mapSection_degreeOneSection D W hWaff
+      ((Scheme.Modules.symmetricAlgebraGen X E).val.app (op W) e) g.property (he ▸ hb) hV₀basic hVW
+  exact hres.trans ((congrArg (D.chartData.mapSection W hWaff 1 V₀) hr.symm).trans
+    ((mapSection_smul D.chartData W hWaff 1 V₀ r _).trans
+      (congrArg (chartScalar D.chartData W hWaff V₀ r • ·) hsec)))
 
 /-- **The universal degree-one map `π^*E ⟶ 𝒪_{𝐏(E)}(1)` is an epimorphism**, with no hypothesis
 beyond quasi-coherence. -/

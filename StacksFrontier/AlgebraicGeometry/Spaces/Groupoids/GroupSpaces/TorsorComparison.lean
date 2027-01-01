@@ -88,13 +88,13 @@ theorem isLocallySurjective_of_fppfCovering_sections (𝒞 : BigFppfSite.{u}) (S
   let fspace (i : I) : Xspace i ⟶ Uspace := ObjectProperty.homMk (f i)
   let gspace : Vspace ⟶ Uspace := ObjectProperty.homMk g
   have hY : IsFppfCovering 𝒞 S hS
-      (fun i => (AlgebraicSpaces.fiberProduct 𝒞 S hS gspace (fspace i)).1)
+      (fun i => (AlgebraicSpaces.fiberProduct 𝒞 S hS gspace (fspace i)).obj)
       (fun i => pullback.fst gspace.hom (fspace i).hom) :=
     isFppfCovering_fibreProduct 𝒞 S hS Xspace fspace gspace hcover
   obtain ⟨T, a, hT⟩ := exists_fppfCovering_scheme_refinement 𝒞 S hS _ _ hY
-  let p₁ (i : I) : (AlgebraicSpaces.fiberProduct 𝒞 S hS gspace (fspace i)).1 ⟶ yoneda.obj V :=
+  let p₁ (i : I) : (AlgebraicSpaces.fiberProduct 𝒞 S hS gspace (fspace i)).obj ⟶ yoneda.obj V :=
     pullback.fst gspace.hom (fspace i).hom
-  let p₂ (i : I) : (AlgebraicSpaces.fiberProduct 𝒞 S hS gspace (fspace i)).1 ⟶ Bi i :=
+  let p₂ (i : I) : (AlgebraicSpaces.fiberProduct 𝒞 S hS gspace (fspace i)).obj ⟶ Bi i :=
     pullback.snd gspace.hom (fspace i).hom
   let q (i : I) : T i ⟶ V := yonedaEquiv (a i ≫ p₁ i)
   have hproj : ∀ i, a i ≫ p₁ i = yoneda.map (q i) := by

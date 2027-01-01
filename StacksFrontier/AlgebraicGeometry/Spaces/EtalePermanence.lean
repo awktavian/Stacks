@@ -8,6 +8,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.Etale
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.Retrofit
 public import StacksFrontier.AlgebraicGeometry.Spaces.Representable
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Fibre products of algebraic spaces, and étaleness of isomorphisms

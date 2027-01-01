@@ -101,21 +101,21 @@ theorem full_and_faithful_of_full_and_faithful_fst (hFeq : F ⋙ p𝒮₁ = p�
       (E : (Fiber.mapOfComp p𝒮₂ p𝒮₁ F hFeq V).obj z ≅
         (Fiber.mapOfComp p𝒯₁ p𝒮₁ G hGeq V).obj w) : TwoFibreProductOver p𝒮₂ p𝒯₁ p𝒮₁ F G :=
     { base := V
-      x := z.1
-      y := w.1
-      hx := z.2
-      hy := w.2
+      x := z.val
+      y := w.val
+      hx := z.property
+      hy := w.property
       iso := Fiber.fiberInclusion.mapIso E
-      vertical := E.hom.2 }
-  let Φ : P _ E ⟶ P _ E' := (TwoFibreProductOver.fst p𝒮₂ p𝒯₁ p𝒮₁ F G).preimage (𝟙 z.1)
-  have hΦa : Φ.a = 𝟙 z.1 := (TwoFibreProductOver.fst p𝒮₂ p𝒯₁ p𝒮₁ F G).map_preimage _
+      vertical := E.hom.property }
+  let Φ : P _ E ⟶ P _ E' := (TwoFibreProductOver.fst p𝒮₂ p𝒯₁ p𝒮₁ F G).preimage (𝟙 z.val)
+  have hΦa : Φ.a = 𝟙 z.val := (TwoFibreProductOver.fst p𝒮₂ p𝒯₁ p𝒮₁ F G).map_preimage _
   have hbase : Φ.hbase = 𝟙 V := by
     rw [TwoFibreProductOver.Hom.hbase_eq, hΦa]
     simp [P]
   refine ⟨⟨Φ.b, hbase ▸ Φ.hb⟩, Fiber.hom_ext ?_⟩
   have hw := Φ.w
   rw [hΦa, F.map_id, Category.id_comp] at hw
-  change G.map Φ.b = ψ.1
+  change G.map Φ.b = ψ.val
   exact (cancel_epi (Fiber.fiberInclusion.mapIso E).hom).1 hw.symm
 
 end Functor

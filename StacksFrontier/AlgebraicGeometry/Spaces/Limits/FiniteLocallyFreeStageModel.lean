@@ -48,7 +48,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **A finite locally free module has local frames.** -/
 theorem hasLocalFrames_of_isFiniteLocallyFreeOnSite {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E) :
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E) :
     HasLocalFrames (fun _ => True) E := by
   intro V
   obtain ⟨ι, W, g, hcov, hfree⟩ := hE V
@@ -58,8 +58,8 @@ theorem hasLocalFrames_of_isFiniteLocallyFreeOnSite {X : AlgebraicSpaces B S hS}
 
 /-- **A finite locally free module of rank `r` has local frames of size `r`.** -/
 theorem hasLocalFrames_of_isFiniteLocallyFreeOfRank {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hE : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r) :
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hE : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r) :
     HasLocalFrames (· = r) E := by
   intro V
   obtain ⟨ι, W, g, hcov, hfree⟩ := hE V
@@ -88,11 +88,11 @@ in Stacks 07SK.  Every finite locally free `𝒪_X`-module is the pullback of a 
 @[stacks 0D2X "(1)"]
 theorem exists_isFiniteLocallyFreeOnSite_stage_model
     (F : Modules.{u, u} B S hS
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2)
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property)
     (hF : SheafOfModules.IsFiniteLocallyFreeOnSite F) :
-    ∃ (i : I) (Fᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
-        (stageAlgebraicSpace B S hS D hD i).2),
+    ∃ (i : I) (Fᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
+        (stageAlgebraicSpace B S hS D hD i).property),
       SheafOfModules.IsFiniteLocallyFreeOnSite Fᵢ ∧
         Nonempty (F ≅ (modulePullback B S hS
           (limitProjection B S hS D hSize hHomSize hD hAffine i)).obj Fᵢ) := by
@@ -110,11 +110,11 @@ in Stacks 07SK.  Every invertible `𝒪_X`-module is the pullback of an invertib
 @[stacks 0D2X "(2)"]
 theorem exists_isInvertibleModule_stage_model
     (L : Modules.{u, u} B S hS
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2)
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property)
     (hL : IsInvertibleModule (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine) L) :
-    ∃ (i : I) (Lᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
-        (stageAlgebraicSpace B S hS D hD i).2),
+    ∃ (i : I) (Lᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
+        (stageAlgebraicSpace B S hS D hD i).property),
       IsInvertibleModule (stageAlgebraicSpace B S hS D hD i) Lᵢ ∧
         Nonempty (L ≅ (modulePullback B S hS
           (limitProjection B S hS D hSize hHomSize hD hAffine i)).obj Lᵢ) := by

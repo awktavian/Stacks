@@ -67,7 +67,7 @@ theorem curvesSmallEquivalence_functor_comp_p :
 abbrev curvesSmallOpenSubstack {P : ObjectProperty (CurveFamily B hZ)}
     (hP : IsOpenCurvesLocus B hZ P) : Stack.OpenSubstack (curvesAlgebraicStack B hZ h) :=
   (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP (curvesAlgebraicStack B hZ h)
-    (curvesSmallEquivalence B hZ h) (curvesSmallEquivalence_functor_comp_p B hZ h)).1
+    (curvesSmallEquivalence B hZ h) (curvesSmallEquivalence_functor_comp_p B hZ h)).val
 
 /-- A family of curves lies in the open substack of the small model cut out by `P` exactly when
 it has `P`. -/

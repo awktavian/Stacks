@@ -84,7 +84,7 @@ noncomputable def deRhamDiffOpDifferential (p : ℕ) :
 /-- The operator underlying the de Rham differential is the de Rham differential of the relative
 de Rham complex of `a`, read on local sections. -/
 theorem deRhamDiffOpDifferential_coe (p : ℕ) :
-    (deRhamDiffOpDifferential a p).1 = SheafOfModules.deRhamGlobalOp (deRhamAlgebras a) p :=
+    (deRhamDiffOpDifferential a p).val = SheafOfModules.deRhamGlobalOp (deRhamAlgebras a) p :=
   rfl
 
 /-- **The de Rham differentials compose to zero**, because they do so as morphisms of sheaves of

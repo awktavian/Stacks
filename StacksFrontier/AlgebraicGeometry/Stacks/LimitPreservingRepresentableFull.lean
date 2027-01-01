@@ -77,8 +77,8 @@ theorem full_toCategoricalPullbackFunctor_canonicalSquare [IsCofiltered I]
     (E : I ⥤ BigFppfOver B S hS) (d : Cone E)
     (hd : RelativeDescentObj.{u, v, w, max (u + 1) v w, max u v} B S hS
       (BigFppfOver.twoFibreProductDiagonal.{u, v, w} B S hS 𝒳 𝒴 f) E d) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     (Cat.toCategoricalPullbackFunctor
       (canonicalSquare.{u, v, w, max (u + 1) v w, max u v} B S hS f E d)).Full := by

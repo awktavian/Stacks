@@ -390,15 +390,15 @@ The exponent of the target is a free variable with an equation for the reason re
 theorem subschemeι_app_mul_eq_of_sub_mem (D : X.IdealSheafData) (U : X.affineOpens) {m n k : ℕ}
     (hk : k = m + n + 3) {u v σ τ : Γ(X, (U : X.Opens))}
     (hσ : σ ∈ (D ^ (m + 1)).ideal U) (hτ : τ ∈ (D ^ (n + 1)).ideal U)
-    (hu : ((D ^ (m + 2)).subschemeι.app U.1).hom u
-      = ((D ^ (m + 2)).subschemeι.app U.1).hom σ)
-    (hv : ((D ^ (n + 2)).subschemeι.app U.1).hom v
-      = ((D ^ (n + 2)).subschemeι.app U.1).hom τ) :
-    ((D ^ k).subschemeι.app U.1).hom (u * v)
-      = ((D ^ k).subschemeι.app U.1).hom (σ * τ) := by
+    (hu : ((D ^ (m + 2)).subschemeι.app U.val).hom u
+      = ((D ^ (m + 2)).subschemeι.app U.val).hom σ)
+    (hv : ((D ^ (n + 2)).subschemeι.app U.val).hom v
+      = ((D ^ (n + 2)).subschemeι.app U.val).hom τ) :
+    ((D ^ k).subschemeι.app U.val).hom (u * v)
+      = ((D ^ k).subschemeι.app U.val).hom (σ * τ) := by
   subst hk
   have mem : ∀ (k : ℕ) {a b : Γ(X, (U : X.Opens))},
-      ((D ^ k).subschemeι.app U.1).hom a = ((D ^ k).subschemeι.app U.1).hom b →
+      ((D ^ k).subschemeι.app U.val).hom a = ((D ^ k).subschemeι.app U.val).hom b →
       a - b ∈ (D ^ k).ideal U := by
     intro k a b hab
     rw [← ker_subschemeι_app (D ^ k) U, RingHom.mem_ker, map_sub, hab, sub_self]
@@ -464,62 +464,62 @@ theorem gradedSectionsHomOfEq_restrictedIdealMulSections (D : X.IdealSheafData)
     gradedSectionsHomOfEq D (D ^ (m + 1) * D ^ (n + 1)) hmul
       (restrictedIdealMulSections D (D ^ (m + 1)) (D ^ (n + 1)) inferInstance a b) = u * v := by
   refine (D ^ (N + 1)).subscheme.sheaf.eq_of_locally_eq'
-    (fun U : X.affineOpens => (D ^ (N + 1)).subschemeι ⁻¹ᵁ U.1) ⊤ (fun _ => homOfLE le_top)
+    (fun U : X.affineOpens => (D ^ (N + 1)).subschemeι ⁻¹ᵁ U.val) ⊤ (fun _ => homOfLE le_top)
     (le_of_eq ((D ^ (N + 1)).subschemeι.iSup_preimage_eq_top
       (iSup_affineOpens_eq_top X)).symm) _ (u * v) ?_
   intro U
-  obtain ⟨s, hs⟩ := exists_pullbackUnit_eq D (D ^ (m + 1)) U.1 U.2
+  obtain ⟨s, hs⟩ := exists_pullbackUnit_eq D (D ^ (m + 1)) U.val U.property
     (((Scheme.Modules.pullback D.subschemeι).obj
       (negativeTwist (D ^ (m + 1)))).val.map (homOfLE le_top).op a)
-  obtain ⟨t, ht⟩ := exists_pullbackUnit_eq D (D ^ (n + 1)) U.1 U.2
+  obtain ⟨t, ht⟩ := exists_pullbackUnit_eq D (D ^ (n + 1)) U.val U.property
     (((Scheme.Modules.pullback D.subschemeι).obj
       (negativeTwist (D ^ (n + 1)))).val.map (homOfLE le_top).op b)
   obtain ⟨uu, huu⟩ := (D ^ (N + 1)).subschemeι_app_surjective U
     (((D ^ (N + 1)).subscheme.presheaf.map (homOfLE le_top).op).hom u)
   obtain ⟨vv, hvv⟩ := (D ^ (N + 1)).subschemeι_app_surjective U
     (((D ^ (N + 1)).subscheme.presheaf.map (homOfLE le_top).op).hom v)
-  have huu' : ((D ^ (N + 1)).subschemeι.app U.1).hom uu =
+  have huu' : ((D ^ (N + 1)).subschemeι.app U.val).hom uu =
       ((D ^ (N + 1)).subscheme.presheaf.map (homOfLE le_top).op).hom u := huu
-  have hvv' : ((D ^ (N + 1)).subschemeι.app U.1).hom vv =
+  have hvv' : ((D ^ (N + 1)).subschemeι.app U.val).hom vv =
       ((D ^ (N + 1)).subscheme.presheaf.map (homOfLE le_top).op).hom v := hvv
   -- Over `U` the left-hand side is the class of the product of the two lifted sections.
-  have hlhs : ((D ^ (N + 1)).subschemeι.app U.1).hom
+  have hlhs : ((D ^ (N + 1)).subschemeι.app U.val).hom
         (idealSheafSection (D ^ (m + 1)) s * idealSheafSection (D ^ (n + 1)) t) =
       ((D ^ (N + 1)).subscheme.presheaf.map (homOfLE le_top).op).hom
         (gradedSectionsHomOfEq D (D ^ (m + 1) * D ^ (n + 1)) hmul
           (restrictedIdealMulSections D (D ^ (m + 1)) (D ^ (n + 1)) inferInstance a b)) := by
-    refine Eq.trans (congrArg ((D ^ (N + 1)).subschemeι.app U.1).hom
-      (Eq.trans (idealSheafSection_idealTensorMul (D ^ (m + 1)) (D ^ (n + 1)) U.1 _)
-        (idealTensorToUnit_app_tmul (D ^ (m + 1)) (D ^ (n + 1)) U.1 s t)).symm) ?_
-    exact gradedSectionsHomOfEq_restrict_of_pullbackUnit D (D ^ (m + 1) * D ^ (n + 1)) hmul U.1 _
+    refine Eq.trans (congrArg ((D ^ (N + 1)).subschemeι.app U.val).hom
+      (Eq.trans (idealSheafSection_idealTensorMul (D ^ (m + 1)) (D ^ (n + 1)) U.val _)
+        (idealTensorToUnit_app_tmul (D ^ (m + 1)) (D ^ (n + 1)) U.val s t)).symm) ?_
+    exact gradedSectionsHomOfEq_restrict_of_pullbackUnit D (D ^ (m + 1) * D ^ (n + 1)) hmul U.val _
       _ (restrictedIdealMulSections_restrict_pullbackUnit D (D ^ (m + 1)) (D ^ (n + 1))
-        inferInstance U.1 a b s t hs.symm ht.symm)
+        inferInstance U.val a b s t hs.symm ht.symm)
   -- Each factor is represented over `U` by a section agreeing with its symbol's lift.
-  have hfac : ∀ (j : ℕ) (hj : j + 1 ≤ N) (w : Γ(thickening D N, ⊤)) (ww : Γ(X, U.1))
+  have hfac : ∀ (j : ℕ) (hj : j + 1 ≤ N) (w : Γ(thickening D N, ⊤)) (ww : Γ(X, U.val))
       (c : Γ((Scheme.Modules.pullback D.subschemeι).obj (negativeTwist (D ^ (j + 1))),
         (⊤ : D.subscheme.Opens)))
-      (y : (idealSheafOfModules (D ^ (j + 1))).val.obj (op U.1)),
-      ((D ^ (N + 1)).subschemeι.app U.1).hom ww
+      (y : (idealSheafOfModules (D ^ (j + 1))).val.obj (op U.val)),
+      ((D ^ (N + 1)).subschemeι.app U.val).hom ww
         = ((D ^ (N + 1)).subscheme.presheaf.map (homOfLE le_top).op).hom w →
       thickeningRestrictionLE D hj w = gradedSectionsHom D j c →
       ((Scheme.Modules.pullback D.subschemeι).obj (negativeTwist (D ^ (j + 1)))).val.map
           (homOfLE le_top).op c =
-        pullbackUnit D.subschemeι.toLRSHom.toShHom (negativeTwist (D ^ (j + 1))) (op U.1) y →
-      ((D ^ (j + 2)).subschemeι.app U.1).hom ww
-        = ((D ^ (j + 2)).subschemeι.app U.1).hom (idealSheafSection (D ^ (j + 1)) y) := by
+        pullbackUnit D.subschemeι.toLRSHom.toShHom (negativeTwist (D ^ (j + 1))) (op U.val) y →
+      ((D ^ (j + 2)).subschemeι.app U.val).hom ww
+        = ((D ^ (j + 2)).subschemeι.app U.val).hom (idealSheafSection (D ^ (j + 1)) y) := by
     intro j hj w ww c y hww hw hy
     refine Eq.trans (subschemeι_app_eq_restrict_inclusion_appTop
-      (pow_succ_le_pow_succ D hj) U.1 w ww hww) ?_
+      (pow_succ_le_pow_succ D hj) U.val w ww hww) ?_
     refine Eq.trans (congrArg ((D ^ (j + 2)).subscheme.presheaf.map (homOfLE le_top).op).hom
       hw) ?_
-    exact (gradedSectionsHom_restrict_of_pullbackUnit D j U.1 c y hy).symm
+    exact (gradedSectionsHom_restrict_of_pullbackUnit D j U.val c y hy).symm
   have hum := hfac m hm1 u uu a s huu' hu hs.symm
   have hvm := hfac n hn1 v vv b t hvv' hv ht.symm
   -- And the product does too, by the affine-local multiplication of symbols.
   refine Eq.trans hlhs.symm ?_
   refine Eq.trans ?_ (Eq.trans (congrArg₂ (· * ·) huu' hvv')
     (map_mul ((D ^ (N + 1)).subscheme.presheaf.map (homOfLE le_top).op).hom u v).symm)
-  refine Eq.trans ?_ (map_mul ((D ^ (N + 1)).subschemeι.app U.1).hom uu vv)
+  refine Eq.trans ?_ (map_mul ((D ^ (N + 1)).subschemeι.app U.val).hom uu vv)
   refine (subschemeι_app_mul_eq_of_sub_mem D U (by omega) ?_ ?_ hum hvm).symm
   · exact (mem_ideal_iff_exists_idealSheafSection (D ^ (m + 1)) U _).2 ⟨s, rfl⟩
   · exact (mem_ideal_iff_exists_idealSheafSection (D ^ (n + 1)) U _).2 ⟨t, rfl⟩

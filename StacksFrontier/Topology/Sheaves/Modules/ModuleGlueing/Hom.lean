@@ -67,7 +67,6 @@ open CategoryTheory Opposite TopologicalSpace
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 namespace Stacks.SheafOfModules
 
@@ -99,14 +98,14 @@ variable {D E : OModuleGlueData O U}
 
 /-- **Coordinatewise application carries the glued sections into the glued sections.** -/
 theorem sections_mem (τ : Hom D E) (W : Opens X) (s : D.sectionsSubmodule W) :
-    (fun i => τ.app i (inf_le_right : W ⊓ U i ≤ U i) (s.1 i)) ∈ E.sectionsSubmodule W := by
+    (fun i => τ.app i (inf_le_right : W ⊓ U i ≤ U i) (s.val i)) ∈ E.sectionsSubmodule W := by
   intro i j
   rw [← τ.app_map i (inf_le_right : W ⊓ U i ≤ U i)
-      (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i) (s.1 i),
+      (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i) (s.val i),
     ← τ.app_trans i j (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right),
-    s.2 i j,
+    s.property i j,
     τ.app_map j (inf_le_right : W ⊓ U j ≤ U j)
-      (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j) (s.1 j)]
+      (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j) (s.val j)]
 
 /-- The induced map on glued sections over an open `W`: coordinatewise application. -/
 def sectionsFun (τ : Hom D E) (W : Opens X) (s : D.sectionsSubmodule W) :
@@ -115,24 +114,24 @@ def sectionsFun (τ : Hom D E) (W : Opens X) (s : D.sectionsSubmodule W) :
 
 /-- The `i`-th coordinate of the induced map on glued sections. -/
 theorem sectionsFun_val (τ : Hom D E) (W : Opens X) (s : D.sectionsSubmodule W) (i : ι) :
-    (τ.sectionsFun W s).1 i = τ.app i inf_le_right (s.1 i) := rfl
+    (τ.sectionsFun W s).val i = τ.app i inf_le_right (s.val i) := rfl
 
 /-- The induced map on glued sections is linear over the functions on `W`. -/
 def sectionsLinearMap (τ : Hom D E) (W : Opens X) :
     ModuleCat.of (ToType (O.obj.obj (op W))) (D.sectionsSubmodule W) →ₗ[ToType (O.obj.obj (op W))]
       ModuleCat.of (ToType (O.obj.obj (op W))) (E.sectionsSubmodule W) where
   toFun := τ.sectionsFun W
-  map_add' s t := Subtype.ext (funext fun i => map_add (τ.app i inf_le_right) (s.1 i) (t.1 i))
+  map_add' s t := Subtype.ext (funext fun i => map_add (τ.app i inf_le_right) (s.val i) (t.val i))
   map_smul' r s := Subtype.ext (funext fun i =>
     map_smul (τ.app i (inf_le_right : W ⊓ U i ≤ U i))
-      (O.obj.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op r) (s.1 i))
+      (O.obj.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op r) (s.val i))
 
 /-- **The morphism of glued presheaves of `O`-modules induced by a morphism of glueing data.** -/
 def gluedPresheafHom (τ : Hom D E) : D.gluedPresheafOfModules ⟶ E.gluedPresheafOfModules where
   app W := ModuleCat.ofHom (τ.sectionsLinearMap W.unop)
   naturality {W W'} g := by
     refine ModuleCat.hom_ext (LinearMap.ext fun s => Subtype.ext (funext fun i => ?_))
-    exact τ.app_map i inf_le_right (inf_le_inf_right (U i) g.unop.le) (s.1 i)
+    exact τ.app_map i inf_le_right (inf_le_inf_right (U i) g.unop.le) (s.val i)
 
 /-- **The morphism of glued sheaves of `O`-modules induced by a morphism of glueing data.** -/
 def glued (τ : Hom D E) : D.glued ⟶ E.glued := ⟨τ.gluedPresheafHom⟩
@@ -140,7 +139,7 @@ def glued (τ : Hom D E) : D.glued ⟶ E.glued := ⟨τ.gluedPresheafHom⟩
 /-- The induced morphism is coordinatewise application on sections. -/
 theorem glued_app_val (τ : Hom D E) (W : Opens X) (s : ToType (D.glued.val.obj (op W)))
     (i : ι) :
-    ((τ.glued.val.app (op W)).hom s).1 i = τ.app i inf_le_right (s.1 i) := rfl
+    ((τ.glued.val.app (op W)).hom s).val i = τ.app i inf_le_right (s.val i) := rfl
 
 /-- **The induced morphism is the given one on the charts.** Reading a section of the glued sheaf
 on the `i`-th chart and then applying the `i`-th chart morphism is the same as applying the
@@ -149,12 +148,12 @@ theorem chartIso_glued (τ : Hom D E) (i : ι) {V : Opens X} (hV : V ≤ U i)
     (x : ToType (D.glued.val.obj (op V))) :
     (E.chartIso i hV).hom ((τ.glued.val.app (op V)).hom x)
       = τ.app i hV ((D.chartIso i hV).hom x) :=
-  (τ.app_map i inf_le_right (le_inf le_rfl hV) (x.1 i)).symm
+  (τ.app_map i inf_le_right (le_inf le_rfl hV) (x.val i)).symm
 
 /-- Two morphisms of glued sheaves agree if they agree coordinatewise on glued sections. -/
 private theorem glued_hom_ext {φ ψ : D.glued ⟶ E.glued}
     (h : ∀ (W : Opens X) (s : ToType (D.glued.val.obj (op W))) (i : ι),
-      ((φ.val.app (op W)).hom s).1 i = ((ψ.val.app (op W)).hom s).1 i) :
+      ((φ.val.app (op W)).hom s).val i = ((ψ.val.app (op W)).hom s).val i) :
     φ = ψ :=
   _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun _ =>
     ModuleCat.hom_ext (LinearMap.ext fun s => Subtype.ext (funext (h _ s))))
@@ -164,21 +163,21 @@ theorem glued_eq_of_app (τ σ : Hom D E)
     (h : ∀ (i : ι) {V : Opens X} (hV : V ≤ U i) (s : (D.sheaf i).obj V hV),
       τ.app i hV s = σ.app i hV s) :
     τ.glued = σ.glued :=
-  glued_hom_ext fun _ s i => h i inf_le_right (s.1 i)
+  glued_hom_ext fun _ s i => h i inf_le_right (s.val i)
 
 /-- **A family of identities induces the identity morphism.** -/
 theorem glued_eq_id (τ : Hom D D)
     (h : ∀ (i : ι) {V : Opens X} (hV : V ≤ U i) (s : (D.sheaf i).obj V hV),
       τ.app i hV s = s) :
     τ.glued = 𝟙 D.glued :=
-  glued_hom_ext fun _ s i => h i inf_le_right (s.1 i)
+  glued_hom_ext fun _ s i => h i inf_le_right (s.val i)
 
 /-- **A family of composites induces the composite morphism.** -/
 theorem glued_eq_comp {F : OModuleGlueData O U} (τ : Hom D E) (σ : Hom E F) (ρ : Hom D F)
     (h : ∀ (i : ι) {V : Opens X} (hV : V ≤ U i) (s : (D.sheaf i).obj V hV),
       ρ.app i hV s = σ.app i hV (τ.app i hV s)) :
     ρ.glued = τ.glued ≫ σ.glued :=
-  glued_hom_ext fun _ s i => h i inf_le_right (s.1 i)
+  glued_hom_ext fun _ s i => h i inf_le_right (s.val i)
 
 end Hom
 
@@ -362,44 +361,45 @@ theorem app_pairTrans (τ : Hom D E) (i j : ι) {V : S.Opens}
     (t : ToType (openSections (f i) (D.mod i) V)) :
     τ.sec j V (D.pairTrans i j hV t) = E.pairTrans i j hV (τ.sec i V t) := by
   have key : ∀ m : {m : ι // m ≤ i ∧ m ≤ j},
-      E.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) (τ.sec j V (D.pairTrans i j hV t))
-        = E.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
+      E.res j (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) (τ.sec j V (D.pairTrans i j hV t))
+        = E.res j (inf_le_left : V ⊓ (f m.val).opensRange ≤ V)
             (E.pairTrans i j hV (τ.sec i V t)) := by
     intro m
-    calc E.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
+    calc E.res j (inf_le_left : V ⊓ (f m.val).opensRange ≤ V)
               (τ.sec j V (D.pairTrans i j hV t))
-        = τ.sec j (V ⊓ (f m.1).opensRange)
-            (D.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) (D.pairTrans i j hV t)) :=
+        = τ.sec j (V ⊓ (f m.val).opensRange)
+            (D.res j (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) (D.pairTrans i j hV t)) :=
           (τ.sec_res j inf_le_left _).symm
-      _ = τ.sec j (V ⊓ (f m.1).opensRange)
+      _ = τ.sec j (V ⊓ (f m.val).opensRange)
             (D.pairTrans i j (inf_le_left.trans hV)
-              (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)) :=
-          congrArg (τ.sec j (V ⊓ (f m.1).opensRange))
+              (D.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t)) :=
+          congrArg (τ.sec j (V ⊓ (f m.val).opensRange))
             (D.pairTrans_map i j hV inf_le_left t).symm
-      _ = τ.sec j (V ⊓ (f m.1).opensRange)
-            (D.pairEquiv m.1 m.2.1 m.2.2
-              (inf_le_right : V ⊓ (f m.1).opensRange ≤ (f m.1).opensRange)
-              (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)) :=
-          congrArg (τ.sec j (V ⊓ (f m.1).opensRange))
-            (D.pairTrans_eq i j m.2.1 m.2.2 inf_le_right _)
-      _ = E.pairEquiv m.1 m.2.1 m.2.2
-            (inf_le_right : V ⊓ (f m.1).opensRange ≤ (f m.1).opensRange)
-            (τ.sec i (V ⊓ (f m.1).opensRange)
-              (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)) :=
-          τ.sec_pairEquiv m.1 m.2.1 m.2.2 inf_le_right _
-      _ = E.pairEquiv m.1 m.2.1 m.2.2
-            (inf_le_right : V ⊓ (f m.1).opensRange ≤ (f m.1).opensRange)
-            (E.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) (τ.sec i V t)) :=
-          congrArg (E.pairEquiv m.1 m.2.1 m.2.2 inf_le_right) (τ.sec_res i inf_le_left t)
+      _ = τ.sec j (V ⊓ (f m.val).opensRange)
+            (D.pairEquiv m.val m.property.1 m.property.2
+              (inf_le_right : V ⊓ (f m.val).opensRange ≤ (f m.val).opensRange)
+              (D.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t)) :=
+          congrArg (τ.sec j (V ⊓ (f m.val).opensRange))
+            (D.pairTrans_eq i j m.property.1 m.property.2 inf_le_right _)
+      _ = E.pairEquiv m.val m.property.1 m.property.2
+            (inf_le_right : V ⊓ (f m.val).opensRange ≤ (f m.val).opensRange)
+            (τ.sec i (V ⊓ (f m.val).opensRange)
+              (D.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t)) :=
+          τ.sec_pairEquiv m.val m.property.1 m.property.2 inf_le_right _
+      _ = E.pairEquiv m.val m.property.1 m.property.2
+            (inf_le_right : V ⊓ (f m.val).opensRange ≤ (f m.val).opensRange)
+            (E.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) (τ.sec i V t)) :=
+          congrArg (E.pairEquiv m.val m.property.1 m.property.2 inf_le_right) (τ.sec_res i
+              inf_le_left t)
       _ = E.pairTrans i j (inf_le_left.trans hV)
-            (E.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) (τ.sec i V t)) :=
-          (E.pairTrans_eq i j m.2.1 m.2.2 inf_le_right _).symm
-      _ = E.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
+            (E.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) (τ.sec i V t)) :=
+          (E.pairTrans_eq i j m.property.1 m.property.2 inf_le_right _).symm
+      _ = E.res j (inf_le_left : V ⊓ (f m.val).opensRange ≤ V)
             (E.pairTrans i j hV (τ.sec i V t)) :=
           E.pairTrans_map i j hV inf_le_left (τ.sec i V t)
   exact (E.pre_isSheaf j ((f i).opensRange ⊓ (f j).opensRange)).eq_of_locally_eq
     (hV := hV)
-    (fun m : {m : ι // m ≤ i ∧ m ≤ j} => V ⊓ (f m.1).opensRange) (fun _ => inf_le_left)
+    (fun m : {m : ι // m ≤ i ∧ m ≤ j} => V ⊓ (f m.val).opensRange) (fun _ => inf_le_left)
     (D.le_iSup_inf_opensRange (hV.trans inf_le_left) (hV.trans inf_le_right)) key
 
 /-- The underlying morphism of the pairwise glueing data. -/

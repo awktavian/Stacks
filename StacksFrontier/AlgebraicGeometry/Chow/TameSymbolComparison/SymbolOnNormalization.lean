@@ -150,7 +150,8 @@ theorem algebraMap_integralClosure_injective :
 def toNormalizationNonZeroDivisors :
     nonZeroDivisors A →* nonZeroDivisors ↥(integralClosure A F) where
   toFun a := ⟨algebraMap A ↥(integralClosure A F) (a : A), mem_nonZeroDivisors_of_ne_zero fun h ↦
-    nonZeroDivisors.ne_zero a.2 (algebraMap_integralClosure_injective (h.trans (map_zero _).symm))⟩
+    nonZeroDivisors.ne_zero a.property
+        (algebraMap_integralClosure_injective (h.trans (map_zero _).symm))⟩
   map_one' := Subtype.ext (map_one (algebraMap A ↥(integralClosure A F)))
   map_mul' a b := Subtype.ext (map_mul (algebraMap A ↥(integralClosure A F)) (a : A) (b : A))
 
@@ -204,10 +205,12 @@ def normalizationSymbol (hdim : ringKrullDim A = 1)
     (x y : nonZeroDivisors ↥(integralClosure A F)) : (ResidueField A)ˣ :=
   finiteAlgebraSymbol (R := A) (S := ↥(integralClosure A F)) (x : ↥(integralClosure A F))
     (y : ↥(integralClosure A F))
-    (isRegular_iff_mem_nonZeroDivisors.mpr x.2) (isRegular_iff_mem_nonZeroDivisors.mpr y.2)
+    (isRegular_iff_mem_nonZeroDivisors.mpr x.property)
+        (isRegular_iff_mem_nonZeroDivisors.mpr y.property)
     (isFiniteLength_singletonQuotient (R := A) (S := ↥(integralClosure A F))
       (supportDim_integralClosure (F := F) hdim) ((x : ↥(integralClosure A F)) * y)
-      ((isRegular_iff_mem_nonZeroDivisors.mpr x.2).mul (isRegular_iff_mem_nonZeroDivisors.mpr y.2)))
+      ((isRegular_iff_mem_nonZeroDivisors.mpr x.property).mul
+          (isRegular_iff_mem_nonZeroDivisors.mpr y.property)))
 
 omit [IsDomain A] in
 /-- The symbol `d^A_{A'}` is multiplicative in its second argument. -/
@@ -252,9 +255,9 @@ theorem exists_toNormalizationNonZeroDivisors_eq_mul
     rw [map_zero] at ha
     have h2 : algebraMap A ↥(integralClosure A F) d * (x : ↥(integralClosure A F)) = 0 := by
       rw [← Algebra.smul_def]; exact ha.symm
-    exact nonZeroDivisors.ne_zero (toNormalizationNonZeroDivisors (F := F) ⟨d, hd⟩ * x).2 h2
+    exact nonZeroDivisors.ne_zero (toNormalizationNonZeroDivisors (F := F) ⟨d, hd⟩ * x).property h2
   refine ⟨⟨d, hd⟩, ⟨a, mem_nonZeroDivisors_of_ne_zero ha0⟩, Subtype.ext ?_⟩
-  show algebraMap A ↥(integralClosure A F) a =
+  change algebraMap A ↥(integralClosure A F) a =
     algebraMap A ↥(integralClosure A F) d * (x : ↥(integralClosure A F))
   rw [← Algebra.smul_def]
   exact ha
@@ -273,11 +276,13 @@ theorem tameSymbol_eq_normalizationSymbol_of_mem (hdim : ringKrullDim A = 1)
         (toNormalizationNonZeroDivisors (F := F) b) := by
   have hdimB := supportDim_integralClosure (F := F) hdim
   have hreg : ∀ c : nonZeroDivisors A, IsRegular (algebraMap A ↥(integralClosure A F) c) :=
-    fun c ↦ isRegular_iff_mem_nonZeroDivisors.mpr (toNormalizationNonZeroDivisors (F := F) c).2
+    fun c ↦ isRegular_iff_mem_nonZeroDivisors.mpr
+        (toNormalizationNonZeroDivisors (F := F) c).property
   have hsm : ∀ c : nonZeroDivisors A, IsSMulRegular ↥(integralClosure A F) (c : A) :=
     fun c x y h ↦ (hreg c).left (by simpa only [Algebra.smul_def] using h)
   have h1 := (tameSymbol (K := F) hdim).eq_moduleSymbol a b
-    (isRegular_iff_mem_nonZeroDivisors.mpr a.2) (isRegular_iff_mem_nonZeroDivisors.mpr b.2)
+    (isRegular_iff_mem_nonZeroDivisors.mpr a.property)
+        (isRegular_iff_mem_nonZeroDivisors.mpr b.property)
   refine h1.trans ?_
   have hker : Module.supportDim A (LinearMap.ker (Algebra.linearMap A ↥(integralClosure A F)))
       ≤ 0 := by
@@ -377,7 +382,7 @@ theorem norm_quotient_normalizationUniformizer (m : MaximalSpectrum ↥(integral
     { normalizationQuotientEquiv A F hA m with
       commutes' := fun c ↦ by
         obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective c
-        show normalizationQuotientEquiv A F hA m (Ideal.Quotient.mk _ (algebraMap A _ a)) = _
+        change normalizationQuotientEquiv A F hA m (Ideal.Quotient.mk _ (algebraMap A _ a)) = _
         rw [normalizationQuotientEquiv_mk, IsLocalRing.ResidueField.algebraMap_residue,
           ← IsScalarTower.algebraMap_apply] }
   rw [← Algebra.norm_eq_of_algEquiv e]
@@ -423,7 +428,7 @@ theorem finiteLength_singletonQuotient_normalization (hdim : ringKrullDim A = 1)
     IsFiniteLength A (singletonQuotient _ (x : ↥(integralClosure A F))) :=
   isFiniteLength_singletonQuotient (R := A) (S := ↥(integralClosure A F))
     (supportDim_integralClosure (F := F) hdim) (x : ↥(integralClosure A F))
-    (isRegular_iff_mem_nonZeroDivisors.mpr x.2)
+    (isRegular_iff_mem_nonZeroDivisors.mpr x.property)
 
 omit [IsDomain A] [Ring.DimensionLEOne A] in
 /-- **`d^A_{A'}(u, y) = det_κ(u on A'/yA')` for a unit `u`.** -/

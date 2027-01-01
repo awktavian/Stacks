@@ -176,7 +176,7 @@ theorem exists_dominatingExtension_lift_of_isFlat (q : ValuativeSquare f)
     AlgebraicGeometry.Space.exists_valuationRing_extension_lift_of_isFlat q.R hT hT' t ht
       (siteObject B S hS q.ring_mem q.base) (Iso.refl _) spec q.closedFieldPoint
       (IsLocalRing.comap_closedPoint (IsLocalRing.residue q.R)) himage
-  have hA : B.Contains (Spec (.of A)) := (Scheme.size_congr eV).symm.trans_lt V.left.2
+  have hA : B.Contains (Spec (.of A)) := (Scheme.size_congr eV).symm.trans_lt V.left.property
   let L := FractionRing A
   let kmap : q.K →+* L := IsFractionRing.lift (A := q.R) (K := q.K)
     (g := (algebraMap A L).comp i) ((IsFractionRing.injective A L).comp hi.1)

@@ -44,7 +44,7 @@ This file records two facts about that situation.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sheaves.ToposPullback (pullbackRingSheafMap pullbackModuleUnitIso
   isPullback_terminal_of_sections existsUnique_sections_of_isPullback
@@ -95,7 +95,7 @@ end SquareZero
 
 namespace InverseImageExtension
 
-variable {Y X : RingedTopos.{u, u, u}}
+variable {Y X : RingedSite.{u, u, u}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

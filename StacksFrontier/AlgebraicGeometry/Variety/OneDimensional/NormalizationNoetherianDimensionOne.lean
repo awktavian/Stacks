@@ -88,7 +88,7 @@ theorem ker_stalkMap_subschemeι_nilradical (X : Scheme.{u}) (z : X.nilradical.s
     rw [Ideal.map_le_iff_le_comap]
     intro s hs
     exact mem_nilradical.mpr
-      ((mem_nilradical.mp hs).map (X.presheaf.germ V.1 _ hzV).hom)
+      ((mem_nilradical.mp hs).map (X.presheaf.germ V.val _ hzV).hom)
   · intro a ha
     refine RingHom.mem_ker.mpr ?_
     exact ((mem_nilradical.mp ha).map

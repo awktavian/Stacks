@@ -208,7 +208,7 @@ private theorem projective_sections_restrictBasicOpen {X S : Scheme.{u}} (f : X 
       (LocalizedModule (Submonoid.powers a)
         Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤)) :=
     IsScalarTower.of_algebraMap_smul fun r m => by
-      show ε (algebraMap Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) r) • m = r • m
+      change ε (algebraMap Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) r) • m = r • m
       rw [show ε (algebraMap Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) r) =
           algebraMap Γ(V.scheme, ⊤) (Localization.Away a) r from
         (IsLocalization.algEquiv (Submonoid.powers a)
@@ -240,7 +240,8 @@ complete dévissage of the global sections at the prime of the distinguished poi
 over a general base makes those sections projective after inverting a global function on the new
 base which does not vanish at the distinguished point. Shrinking the square to the basic opens of
 that function and of its pullback gives the square of the conclusion. -/
-@[stacks 05ID]
+@[stacks 05ID "exactly the source's hypotheses and full conclusion, unconditional: 0399, 05HR with \
+05I0 and 05IB are proved in the library, not assumed"]
 theorem exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
     [LocallyOfFinitePresentation f] [F.IsQuasicoherent] [F.IsFinitePresentation]
@@ -265,7 +266,7 @@ theorem exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt
   let F' : O.toScheme.Modules := (Scheme.Modules.pullback O.ι).obj F
   have hF't : F'.IsFiniteType := SheafOfModules.pullback_isFiniteType O.ι.toLRSHom.toShHom F
   have hflat' : IsFlatOver (O.ι ≫ f).toLRSHom.toShHom F' := fun y =>
-    (isFlatOverAt_iff_modulePullback_isFlatOverAt O.ι f F y (Flat.stalkMap O.ι y)).mp y.2
+    (isFlatOverAt_iff_modulePullback_isFlatOverAt O.ι f F y (Flat.stalkMap O.ι y)).mp y.property
   obtain ⟨V, U₀, h, hVel, hU₀el, hsq, hpt, hU₀aff, hVaff, hfth, hGq, hGt, hD⟩ :=
     exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSections
       (O.ι ≫ f) F' ⟨x, hxO⟩
@@ -291,7 +292,7 @@ theorem exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt
   cases D with
   | empty hzero =>
     refine ⟨V, P.comp U₀, h, hVel, hPel.comp hU₀el, ?_, hpt, hU₀aff, hVaff, ?_⟩
-    · show h ≫ V.toBase = (U₀.toBase ≫ O.ι) ≫ f
+    · change h ≫ V.toBase = (U₀.toBase ≫ O.ι) ≫ f
       rw [Category.assoc]
       exact hsq
     · have hsub : Subsingleton Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) := hzero
@@ -330,7 +331,7 @@ theorem exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt
     refine ⟨V.restrictOpen (V.scheme.basicOpen a) hbV,
       P.comp (U₀.restrictOpen (U₀.scheme.basicOpen (h.appTop.hom a)) hbU),
       restrictBasicOpenHom h a, hV'el, hPel.comp hU₀'el, ?_, hpt', hU₀'aff, hV'aff, ?_⟩
-    · show restrictBasicOpenHom h a ≫ (V.scheme.basicOpen a).ι ≫ V.toBase =
+    · change restrictBasicOpenHom h a ≫ (V.scheme.basicOpen a).ι ≫ V.toBase =
         (((U₀.scheme.basicOpen (h.appTop.hom a)).ι ≫ U₀.toBase) ≫ O.ι) ≫ f
       rw [Category.assoc]
       exact hsq'

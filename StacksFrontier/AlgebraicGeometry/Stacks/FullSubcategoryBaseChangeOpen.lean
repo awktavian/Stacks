@@ -152,7 +152,7 @@ def sliceToSite (V : BigFppfOver B S hS) :
   w := CategoryTheory.Over.iteratedSliceForward_comp_map V
 
 variable (𝒳 : AlgebraicStacks.{u, w} B S hS) {V : BigFppfOver B S hS}
-  (z : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj)
+  (z : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj)
   (hz : z ⋙ 𝒳.val.val.p = Over.map V.hom)
 
 /-- **A scheme-valued point of `𝒳` with values in `V`, read as a chart by the algebraic space
@@ -170,7 +170,7 @@ def pointChart : (fibredCategory B S hS (yoneda.obj V)).val ⥤ᵇ 𝒳.val.val 
 
 /-- The chart attached to a scheme-valued point takes the tautological section of `yoneda V` over
 an object `T` of the big fppf site of `V` to the value of the point at `T`. -/
-theorem pointChart_obj_tautological (T : BigFppfOver B V.left.1 V.left.2) :
+theorem pointChart_obj_tautological (T : BigFppfOver B V.left.obj V.left.property) :
     (pointChart B S hS 𝒳 z hz).toFunctor.obj
         ⟨(Over.map V.hom).obj T, Discrete.mk (Over.homMk T.hom)⟩ = z.obj T :=
   rfl
@@ -204,7 +204,7 @@ include hz in
 scheme underlying `T` in the scheme underlying `V` lies in
 `AlgebraicGeometry.Stack.pointChartSchemePointSet`. -/
 theorem pointsWithin_iff_range_subset_pointChartSchemePointSet
-    (T : BigFppfOver B V.left.1 V.left.2) :
+    (T : BigFppfOver B V.left.obj V.left.property) :
     pointsWithin 𝒳 Ω (z.obj T) ↔
       Set.range (B.inclusion.map T.hom) ⊆ pointChartSchemePointSet B S hS 𝒳 z hz Ω := by
   have hmem := mem_openSubspaceOfPoints_spacePointMap_preimage_iff B S hS (yoneda.obj V) Ω
@@ -219,9 +219,9 @@ theorem pointsWithin_iff_range_subset_pointChartSchemePointSet
 `Ω`: the inverse image of `AlgebraicGeometry.Stack.pointChartSchemePointSet` along the comparison
 of clause (1) of **Stacks 03BX**. -/
 noncomputable def pointChartPointSet :
-    Set (Space.points B V.left.1 V.left.2
-      (yoneda.obj (Over.mk (𝟙 V.left)) : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)) :=
-  Space.pointsToScheme B V.left.1 V.left.2 (Over.mk (𝟙 V.left)) ⁻¹'
+    Set (Space.points B V.left.obj V.left.property
+      (yoneda.obj (Over.mk (𝟙 V.left)) : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)) :=
+  Space.pointsToScheme B V.left.obj V.left.property (Over.mk (𝟙 V.left)) ⁻¹'
     pointChartSchemePointSet B S hS 𝒳 z hz Ω
 
 include hz in
@@ -229,21 +229,21 @@ include hz in
 `AlgebraicGeometry.Stack.pointChartSchemePointSet`: the comparison of clause (1) of
 **Stacks 03BX** is surjective. -/
 theorem image_pointsToScheme_pointChartPointSet :
-    Space.pointsToScheme B V.left.1 V.left.2 (Over.mk (𝟙 V.left)) ''
+    Space.pointsToScheme B V.left.obj V.left.property (Over.mk (𝟙 V.left)) ''
         pointChartPointSet B S hS 𝒳 z hz Ω =
       pointChartSchemePointSet B S hS 𝒳 z hz Ω :=
   Set.image_preimage_eq _
-    (Space.surjective_pointsToScheme B V.left.1 V.left.2 (Over.mk (𝟙 V.left)))
+    (Space.surjective_pointsToScheme B V.left.obj V.left.property (Over.mk (𝟙 V.left)))
 
 include hz in
 /-- **`AlgebraicGeometry.Stack.pointChartPointSet` is open** when `Ω` is. -/
 theorem isOpen_pointChartPointSet
     (hΩ : @IsOpen _ (pointTopology B S hS 𝒳.val) Ω) :
-    @IsOpen _ (Space.pointTopology B V.left.1 V.left.2 _)
+    @IsOpen _ (Space.pointTopology B V.left.obj V.left.property _)
       (pointChartPointSet B S hS 𝒳 z hz Ω) := by
-  let := Space.pointTopology B V.left.1 V.left.2
-    (yoneda.obj (Over.mk (𝟙 V.left)) : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-  exact (Space.schemePointsHomeomorph B V.left.1 V.left.2 (Over.mk (𝟙 V.left))).continuous
+  let := Space.pointTopology B V.left.obj V.left.property
+    (yoneda.obj (Over.mk (𝟙 V.left)) : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+  exact (Space.schemePointsHomeomorph B V.left.obj V.left.property (Over.mk (𝟙 V.left))).continuous
     |>.isOpen_preimage _ (isOpen_pointChartSchemePointSet B S hS 𝒳 z hz Ω hΩ)
 
 variable {P : ObjectProperty 𝒳.val.val.obj}
@@ -258,8 +258,8 @@ points of `|𝒳|`, the subfunctor of `yoneda V` that `P` cuts out at a scheme-v
 theorem fullSubcategoryBaseChangeSubfunctor_eq_openSubspaceOfPoints
     (hPΩ : ∀ x : 𝒳.val.val.obj, P x ↔ pointsWithin 𝒳 Ω x) :
     fullSubcategoryBaseChangeSubfunctor 𝒳 hP z =
-      Space.openSubspaceOfPoints B V.left.1 V.left.2
-        (yoneda.obj (Over.mk (𝟙 V.left)) : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+      Space.openSubspaceOfPoints B V.left.obj V.left.property
+        (yoneda.obj (Over.mk (𝟙 V.left)) : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
         (pointChartPointSet B S hS 𝒳 z hz Ω) := by
   refine Subfunctor.ext (funext fun T => Set.ext fun x => ?_)
   have hx : x = Over.homMk T.unop.hom := Over.mkIdTerminal.hom_ext _ _
@@ -281,11 +281,11 @@ and its inclusion is an open immersion. -/
 theorem isOpenSubspace_fullSubcategoryBaseChangeSubfunctor
     (hΩ : @IsOpen _ (pointTopology B S hS 𝒳.val) Ω)
     (hPΩ : ∀ x : 𝒳.val.val.obj, P x ↔ pointsWithin 𝒳 Ω x) :
-    Space.IsOpenSubspace B V.left.1 V.left.2
+    Space.IsOpenSubspace B V.left.obj V.left.property
       (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z) := by
   rw [fullSubcategoryBaseChangeSubfunctor_eq_openSubspaceOfPoints B S hS 𝒳 z hz Ω hP hPΩ]
-  exact Space.isOpenSubspace_openSubspaceOfPoints B V.left.1 V.left.2
-    (isAlgebraicSpace_yoneda B V.left.1 V.left.2 (Over.mk (𝟙 V.left))) _
+  exact Space.isOpenSubspace_openSubspaceOfPoints B V.left.obj V.left.property
+    (isAlgebraicSpace_yoneda B V.left.obj V.left.property (Over.mk (𝟙 V.left))) _
     (isOpen_pointChartPointSet B S hS 𝒳 z hz Ω hΩ)
 
 include hz in
@@ -295,7 +295,7 @@ of `V`.** `AlgebraicGeometry.Stack.isOpenSubspace_fullSubcategoryBaseChangeSubfu
 open. -/
 theorem isOpenSubspace_fullSubcategoryBaseChangeSubfunctor_pointsWithin
     (hΩ : @IsOpen _ (pointTopology B S hS 𝒳.val) Ω) :
-    Space.IsOpenSubspace B V.left.1 V.left.2
+    Space.IsOpenSubspace B V.left.obj V.left.property
       (fullSubcategoryBaseChangeSubfunctor 𝒳
         (fun f => pointsWithin_of_hom 𝒳 Ω f) z) :=
   isOpenSubspace_fullSubcategoryBaseChangeSubfunctor B S hS 𝒳 z hz Ω

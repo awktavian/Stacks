@@ -129,10 +129,8 @@ universe u u' w w' v
 variable {R : Type u} {σ : Type w} [CommRing R] [SetLike σ R] [AddSubgroupClass σ R]
   {𝒜 : ℕ → σ} [GradedRing 𝒜]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {α : ∀ n : ℤ, twistingSheaf 𝒜 n ⟶ twistingSheaf 𝒜 n}
 
@@ -154,7 +152,7 @@ public theorem app_eq_self_of_le_basicOpen {g : R} (hg : g ∈ 𝒜 1)
       ProjDegreeOneTriv.degreeOneSection 𝒜 hg hW :=
     RelativeTwistRigidity.app_eq_self_of_values_mkOne' (α := α) (m := (1 : ℤ)) (N := 1) rfl hg
       hfix W (ProjDegreeOneTriv.degreeOneSection 𝒜 hg hW)
-      (fun y => degreeSection_apply 𝒜 1 ⟨g, hg⟩ ⟨y.1, trivial⟩)
+      (fun y => degreeSection_apply 𝒜 1 ⟨g, hg⟩ ⟨y.val, trivial⟩)
   obtain ⟨r, hr⟩ := (ProjDegreeOneTriv.bijective_smul_degreeOneSection 𝒜 hg hW).surjective t
   refine Eq.trans (congrArg ((α (1 : ℤ)).val.app (op W)) hr.symm) (Eq.trans ?_ hr)
   exact Eq.trans (((α (1 : ℤ)).val.app (op W)).hom.map_smul r _)
@@ -175,22 +173,22 @@ public theorem app_eq_self
     (V : Opens (ProjectiveSpectrum.top 𝒜)) (t : (twistingSheaf 𝒜 (1 : ℤ)).val.obj (op V)) :
     (α (1 : ℤ)).val.app (op V) t = t := by
   refine Subtype.ext (funext fun x => ?_)
-  obtain ⟨g, hg, hnv, hfixg⟩ := hpt x.1
-  have hmem : x.1 ∈ V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g := ⟨x.2, hnv⟩
+  obtain ⟨g, hg, hnv, hfixg⟩ := hpt x.val
+  have hmem : x.val ∈ V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g := ⟨x.property, hnv⟩
   have hle : V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g ≤ V := inf_le_left
   have hlocal := app_eq_self_of_le_basicOpen hg hfixg (inf_le_right :
       V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 g)
     ((twistingSheaf 𝒜 (1 : ℤ)).val.map (homOfLE hle).op t)
-  calc ((α (1 : ℤ)).val.app (op V) t).1 x
+  calc ((α (1 : ℤ)).val.app (op V) t).val x
       = ((twistingSheaf 𝒜 (1 : ℤ)).val.map (homOfLE hle).op
-          ((α (1 : ℤ)).val.app (op V) t)).1 ⟨x.1, hmem⟩ := rfl
+          ((α (1 : ℤ)).val.app (op V) t)).val ⟨x.val, hmem⟩ := rfl
     _ = ((α (1 : ℤ)).val.app (op (V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g))
-          ((twistingSheaf 𝒜 (1 : ℤ)).val.map (homOfLE hle).op t)).1 ⟨x.1, hmem⟩ :=
+          ((twistingSheaf 𝒜 (1 : ℤ)).val.map (homOfLE hle).op t)).val ⟨x.val, hmem⟩ :=
           TwistRigidity.twist_val_congr 𝒜
             (PresheafOfModules.naturality_apply (α (1 : ℤ)).val (homOfLE hle).op t).symm _
-    _ = ((twistingSheaf 𝒜 (1 : ℤ)).val.map (homOfLE hle).op t).1 ⟨x.1, hmem⟩ :=
+    _ = ((twistingSheaf 𝒜 (1 : ℤ)).val.map (homOfLE hle).op t).val ⟨x.val, hmem⟩ :=
           TwistRigidity.twist_val_congr 𝒜 hlocal _
-    _ = t.1 x := rfl
+    _ = t.val x := rfl
 
 /-- **Rigidity in degree one, with no multiplicativity hypothesis.** A family of endomorphisms of
 the graded twists on `Proj 𝒜` is the identity in degree one as soon as, at every point, some
@@ -224,7 +222,7 @@ public theorem eq_id_of_adjoin_eq_top (hadj : Algebra.adjoin (𝒜 0) (𝒜 1 : 
     α (1 : ℤ) = 𝟙 (twistingSheaf 𝒜 (1 : ℤ)) := by
   refine eq_id fun x => ?_
   obtain ⟨a, ha⟩ := exists_degreeOne_notMem_of_adjoin_eq_top hadj x
-  exact ⟨(a : R), a.2, ha, hfix a⟩
+  exact ⟨(a : R), a.property, ha, hfix a⟩
 
 /-! ### Relative to a graded ring homomorphism -/
 
@@ -255,7 +253,7 @@ public theorem eq_id_of_generates {ψ : ℬ →+*ᵍ 𝒜}
   obtain ⟨d, c, hnvd, heq⟩ := hgen 1 a x
   have hmemg : (a : R) * ψ (d : R') ∈ 𝒜 1 := by
     rw [heq]
-    exact ψ.map_mem c.2
+    exact ψ.map_mem c.property
   exact ⟨(a : R) * ψ (d : R'), hmemg,
     Submonoid.mul_mem (Ideal.primeCompl x.asHomogeneousIdeal.toIdeal) ha hnvd,
     RelativeTwistRigidity.fixes_of_eq_res hfix 1 c ⟨(a : R) * ψ (d : R'), hmemg⟩ heq⟩

@@ -63,6 +63,15 @@ and the pasting law of **Stacks 0E47**
 * [Stacks Project, Tag 0E47](https://stacks.math.columbia.edu/tag/0E47)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward
+attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -71,7 +80,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] enoughInjectives_modules chartwiseLocalityHasDerivedCategory
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -110,7 +118,7 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_congr (f : X ⟶ Y) (f' : X' �
     [PreservesFiniteLimits (modulePullback B S hS g₂)]
     [PreservesFiniteColimits (modulePullback B S hS g₂)]
     (comm₁ : g'₁ ≫ f = f' ≫ g₁) (comm₂ : g'₂ ≫ f = f' ≫ g₂)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property)) :
     IsIso ((toposModuleDerivedBaseChangeMap f g₁ f' g'₁ comm₁).app M) ↔
       IsIso ((toposModuleDerivedBaseChangeMap f g₂ f' g'₂ comm₂).app M) := by
   subst hg hg'
@@ -129,11 +137,11 @@ zero. -/
 theorem isIso_toposModuleDerivedBaseChangeMap_app_single_of_isFlat {f : X ⟶ Y} {g : Y' ⟶ Y}
     {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g) (hg : IsFlat B S hS g.hom)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     [PreservesFiniteLimits (modulePullback B S hS g)]
     [PreservesFiniteColimits (modulePullback B S hS g)] :
     IsIso ((toposModuleDerivedBaseChangeMap f g f' g' sq.w).app
-      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F)) := by
+      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F)) := by
   refine isIso_toposModuleDerivedBaseChangeMap_app_of_forall_chart_of_hasEnoughObjects f g f' g'
     sq.w (hasEnoughObjects_isAffineChartFactorsThroughAffineChart B S hS g) _ ?_
   rintro V ⟨hVaff, W, m, hWaff, hm⟩
@@ -196,8 +204,9 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_single_of_isFlat {f : X ⟶ Y}
       F := (modulePullback B S hS gW).obj F
       isQuasicoherent :=
         isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS gW F hF }
-  let V₀ : SmallEtale B S hS DA.Y.1 := idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj W)
-  let V₀' : SmallEtale B S hS DA.Y'.1 :=
+  let V₀ : SmallEtale B S hS DA.Y.obj := idEtaleChart B S hS ((SmallEtale.toOver B S hS
+      Y.obj).obj W)
+  let V₀' : SmallEtale B S hS DA.Y'.obj :=
     idEtaleChart B S hS ((SmallEtale.toOver B S hS Y'.obj).obj V)
   have : IsIso V₀.obj.hom := inferInstanceAs (IsIso (𝟙 _))
   have : IsIso V₀'.obj.hom := inferInstanceAs (IsIso (𝟙 _))
@@ -246,7 +255,7 @@ against is **Stacks 04JC** for the flat `g` and, `g'` being flat by **Stacks 03M
 theorem isIso_higherDirectImageBaseChangeMap_of_isFlat {f : X ⟶ Y} {g : Y' ⟶ Y}
     {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g) (hg : IsFlat B S hS g.hom)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (i : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) (i : ℕ) :
     have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS g hg
     have := preservesFiniteColimits_modulePullback_smallEtale B S hS g
     have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS g'

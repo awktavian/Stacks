@@ -53,6 +53,11 @@ Stacks 071Q in the same way.
 * [Stacks Project, Tag 08H0](https://stacks.math.columbia.edu/tag/08H0)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_etaleModulePullbackEquivalenceOfIso_functor
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -95,8 +100,6 @@ theorem isLeftAdjoint_ι_derivedCategoryB_of_isEquivalence {C : Type*} [Category
 end CategoryTheory.ObjectProperty
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
@@ -171,7 +174,7 @@ end Iso
 /-- **The coherator of an affine algebraic space**: for an affine algebraic space `V`, the
 inclusion `D_QCoh(𝒪_V) ⥤ D(𝒪_V)` has a right adjoint. -/
 theorem isLeftAdjoint_qcohDerivedProp_ι_of_isAffineSpace (V : AlgebraicSpaces B S hS)
-    (hV : IsAffineSpace B S hS V.1) : (qcohDerivedProp B S hS V).ι.IsLeftAdjoint := by
+    (hV : IsAffineSpace B S hS V.obj) : (qcohDerivedProp B S hS V).ι.IsLeftAdjoint := by
   obtain ⟨T, hT, ⟨e⟩⟩ := hV
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj T) := inferInstance
   exact isLeftAdjoint_qcohDerivedProp_ι_of_iso B S hS

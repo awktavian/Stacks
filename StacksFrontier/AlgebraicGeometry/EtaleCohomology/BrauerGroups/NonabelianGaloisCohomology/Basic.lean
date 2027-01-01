@@ -35,7 +35,7 @@ def CentralSimpleAlgebraOfDegree (K : Type u) [Field K] (d : ℕ) :=
 /-- Isomorphism of central simple algebras of a fixed degree. -/
 def CentralSimpleAlgebraOfDegree.IsIsomorphic {K : Type u} [Field K] {d : ℕ}
     (A B : CentralSimpleAlgebraOfDegree.{u, v} K d) : Prop :=
-  Nonempty (A.1 ≃ₐ[K] B.1)
+  Nonempty (A.val ≃ₐ[K] B.val)
 
 /-- The set of isomorphism classes of degree-`d` central simple `K`-algebras. -/
 @[sga "4½ Arcata 3.1.2"]

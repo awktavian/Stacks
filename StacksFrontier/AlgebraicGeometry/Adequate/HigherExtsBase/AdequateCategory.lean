@@ -53,7 +53,7 @@ namespace AdequateFunctor
 variable (A : Type u) [CommRing A]
 
 /-- Adequacy, as a property of the module-valued functors on all commutative `A`-algebras. -/
-public abbrev adequate : ObjectProperty (ModuleValuedFunctor.{w, v} A) :=
+public abbrev adequate : ObjectProperty (PresheafOfModules.{w} (algebraRingDiagram.{v} A)) :=
   fun F ↦ IsAdequate (𝟭 _) F
 
 /-- Adequacy is invariant under isomorphism of module-valued functors. -/

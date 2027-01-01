@@ -96,6 +96,15 @@ the hypotheses across once; a failure to do so does not present as a missing ins
 * [Stacks Project, Tag 03DI](https://stacks.math.columbia.edu/tag/03DI)
 -/
 
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_extension
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_restriction
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.preservesColimits_extension
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.preservesFiniteLimits_extension
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

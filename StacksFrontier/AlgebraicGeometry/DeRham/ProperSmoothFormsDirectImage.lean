@@ -173,7 +173,8 @@ theorem isPerfect_derivedPushforward_forms_of_isPullback {g' : X' ⟶ X} {f' : X
       ((derivedPushforward f.toLRSHom.toShHom).obj (formsObj f p))) :
     Stacks.Cohomology.PerfectComplexes.IsPerfect (X := S'.toRingedSpace)
       ((derivedPushforward f'.toLRSHom.toShHom).obj (formsObj f' p)) :=
-  Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (formsBaseChangeIso hsq p)
+  Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := S'.toRingedSpace)
+    (formsBaseChangeIso hsq p)
     (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback
       g.toLRSHom.toShHom _ h)
 
@@ -197,11 +198,13 @@ p >= 0, over an arbitrary base"]
 theorem isPerfect_derivedPushforward_forms (f : X ⟶ S) [IsProper f] [Smooth f] (p : ℕ) :
     Stacks.Cohomology.PerfectComplexes.IsPerfect (X := S.toRingedSpace)
       ((derivedPushforward f.toLRSHom.toShHom).obj (formsObj f p)) := by
-  refine Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_local_isPerfect _ fun x => ?_
+  refine Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_local_isPerfect
+    (X := S.toRingedSpace) _ fun x => ?_
   obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset (x := x) (U := ⊤) trivial
   refine ⟨V, hxV, ?_⟩
   have : IsAffine (V : Scheme.{u}) := hV
   exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
+    (X := S.toRingedSpace.restrict V.isOpenEmbedding)
     ((AlgebraicGeometry.RingedSpace.derivedRestrictModulesIsoDerivedPullback S.toRingedSpace
       V).app _ ≪≫ formsBaseChangeIso (IsPullback.of_hasPullback f V.ι) p).symm
     (isPerfect_derivedPushforward_forms_of_isAffine (pullback.snd f V.ι) p)

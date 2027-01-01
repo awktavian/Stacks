@@ -128,7 +128,7 @@ colimit are jointly surjective. -/
 protected theorem Fcolim.ind {motive : Fcolim 𝒜 Y → Prop}
     (mk : ∀ (d : ℕ) (hd : 0 < d) (ξ : Fd 𝒜 d Y), motive (Fcolim.mk 𝒜 hd ξ)) (x : Fcolim 𝒜 Y) :
     motive x :=
-  Quot.ind (fun x => mk x.1.1 x.1.2 x.2) x
+  Quot.ind (fun x => mk x.1.val x.1.property x.2) x
 
 /-- **The weight transition does not change the class in `F(Y)`**: this is the statement that the
 structure maps of the colimit form a cone, and it is what makes `F(Y)` the union of the `F_d(Y)`
@@ -202,7 +202,7 @@ def Fcolim.functor : Scheme.{u}ᵒᵖ ⥤ Type (u + 1) where
 /-- **The comparison `F(Y) ⟶ Mor(Y, Proj(A))`**: a class of triples of weight `d ≥ 1` goes to the
 morphism `Y ⟶ Proj(A)` it classifies by [Stacks, Tag 01N8]. -/
 def Fcolim.classifyingMorphism : Fcolim 𝒜 Y → (Y ⟶ AlgebraicGeometry.Proj 𝒜) :=
-  Quot.lift (fun x => Fd.classifyingMorphism 𝒜 x.1.2 x.2) <| by
+  Quot.lift (fun x => Fd.classifyingMorphism 𝒜 x.1.property x.2) <| by
     rintro ⟨⟨e, he⟩, ξ⟩ ⟨⟨e', he'⟩, η⟩ ⟨m, h, hη⟩
     dsimp only at h hη ⊢
     have hm : 0 < m := by

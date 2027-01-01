@@ -78,7 +78,11 @@ are unified as a whole. Every assembly below is therefore made through a lemma a
 a bare category (or across a bare functor), whose hypotheses are the individual identities stated
 by the library and are matched against them by unification at default transparency; composites
 whose endpoints must be named are given as abbreviations with their type written out
-(`srcCmp`, `mateModelSource`).
+(`srcCmp`, `mateModelSource`). The right-hand side of
+`…ClosedQuotientMorphismOfRingedSpaces.derivedPullbackTensorSheafHomMap_eq_tensorDerivedSheafHomMap`
+is written `(… :)`, so that the composite is elaborated on its own before `=` compares the types
+of the two sides: as a leaf of `=` it is compared while only partly elaborated, and that
+comparison exhausts the 200 000-heartbeat budget in `whnf`.
 
 ## References
 
@@ -349,7 +353,7 @@ theorem modelIso_inv_comp_kInjectiveIso_hom
           (Stacks.SheafOfModules.ringedSite S.Z.sheaf)).hom.app
           (DerivedCategory.Q.obj ((S.sheafHomExactSupport.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj F)) := by
-  simp only [derivedSheafHomExactSupportModelIso, Iso.trans_inv, Iso.symm_inv, Iso.app_hom,
+  simp only [derivedSheafHomExactSupportModelIso, Iso.trans_inv,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rfl
 
@@ -782,13 +786,13 @@ are characterised by their adjunction equations, and the composite of [Stacks, T
 theorem derivedPullbackTensorSheafHomMap_eq_tensorDerivedSheafHomMap
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing S.X))) :
     S.derivedPullbackTensorSheafHomMap K =
-      ((canonicalDerivedTensorProduct S.Z.sheaf).braidingIso S.closedSite
+      (((canonicalDerivedTensorProduct S.Z.sheaf).braidingIso S.closedSite
           ((Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback S.i).obj K)
           S.derivedSheafHomStructureSheaf).hom ≫
         Stacks.Duality.TensorHomTorAmplitude.tensorDerivedSheafHomMap S
           S.ambientStructureSheafObject K ≫
         S.derivedSheafHomExactSupport.map
-          ((canonicalDerivedTensorProduct S.X.sheaf).leftUnitIso S.ambientSite K).hom :=
+          ((canonicalDerivedTensorProduct S.X.sheaf).leftUnitIso S.ambientSite K).hom :) :=
   (S.derivedPullbackTensorSheafHomMap_unique K _ (chainB rfl
     (S.derivedSheafHomAdjunction.counit.naturality
       ((canonicalDerivedTensorProduct S.X.sheaf).leftUnitIso S.ambientSite K).hom)

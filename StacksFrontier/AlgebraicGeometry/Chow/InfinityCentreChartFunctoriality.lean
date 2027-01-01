@@ -79,7 +79,7 @@ theorem awayMapOfEq_mem_affineBlowup {z : Localization.Away a} (hz : z ∈ affin
 `φ(a) = a'` induces `R[J/a] ⟶ R'[J'/a']`. -/
 def affineBlowupMap : affineBlowup J a →+* affineBlowup J' a' :=
   ((awayMapOfEq φ ha).comp (affineBlowup J a).val.toRingHom).codRestrict _
-    fun z => awayMapOfEq_mem_affineBlowup φ hJ ha z.2
+    fun z => awayMapOfEq_mem_affineBlowup φ hJ ha z.property
 
 /-- The map `R[J/a] ⟶ R'[J'/a']` is the restriction of the map `R_a ⟶ R'_{a'}`. -/
 theorem coe_affineBlowupMap (z : affineBlowup J a) :

@@ -136,7 +136,7 @@ noncomputable def isomSpaceSlicePoint (x₁ x₂ : algebraicSpaceStack.{u, w} B 
     pointFiber B S hS Z hZ x₁ W.unop (Q.hom.app W t) ⟶
       pointFiber B S hS Z hZ x₂ W.unop (Q.hom.app W t) :=
   pointHomCongr B S hS Z hZ x₁ x₂ (isomSpaceSlice_hom_fst B S hS Z hZ x₁ x₂ q W t)
-    (q.left.app W t).2.1
+    (q.left.app W t).2.val
 
 /-- The isomorphism a point of `Isom^α_{𝒳/𝒴}(x₁, x₂)` names, read over the point of `Z` the test
 object prescribes. -/
@@ -147,7 +147,7 @@ noncomputable def relativeIsomSpaceSlicePoint (f : 𝒳 ⟶ 𝒴)
     pointFiber B S hS Z hZ x₁ W.unop (Q.hom.app W t) ⟶
       pointFiber B S hS Z hZ x₂ W.unop (Q.hom.app W t) :=
   pointHomCongr B S hS Z hZ x₁ x₂
-    (relativeIsomSpaceSlice_hom_fst B S hS Z hZ f x₁ x₂ α q W t) (q.left.app W t).2.1
+    (relativeIsomSpaceSlice_hom_fst B S hS Z hZ f x₁ x₂ α q W t) (q.left.app W t).2.val
 
 /-- A point of `Isom_𝒳(x₁, x₂)` is an isomorphism of the fibre. -/
 instance isIso_isomSpaceSlicePoint (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳)
@@ -172,7 +172,7 @@ theorem pointFiberMap_relativeIsomSpaceSlicePoint (f : 𝒳 ⟶ 𝒴)
     pointFiberMap B S hS Z hZ f x₁ x₂ W.unop (Q.hom.app W t)
         (relativeIsomSpaceSlicePoint B S hS Z hZ f x₁ x₂ α q W t) =
       twistedComponent B S hS Z hZ f x₁ x₂ α W.unop (Q.hom.app W t) := by
-  rw [relativeIsomSpaceSlicePoint, pointFiberMap_pointHomCongr, (q.left.app W t).2.2.2,
+  rw [relativeIsomSpaceSlicePoint, pointFiberMap_pointHomCongr, (q.left.app W t).2.property.2,
     pointHomCongr_twistedComponent]
 
 /-- Restriction carries the isomorphism a point of `Isom_𝒳(x₁, x₂)` names at one object of the

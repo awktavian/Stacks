@@ -85,7 +85,7 @@ underlying presheaf of abelian groups as its map on sections, by
 part (3) between modules is the identification between the underlying presheaves of sets, by
 `AlgebraicGeometry.Stack.restrictModuleToSmallEtaleInverseImageMap_eq`. -/
 theorem restrictModulePushforwardComparison_app_inverseImageIso {x' x : 𝒳} (φ : x' ⟶ x)
-    (W : SmallEtale E (q.obj (f.obj x)).left.1 (contains_base B E h S hS q (f.obj x)))
+    (W : SmallEtale E (q.obj (f.obj x)).left.obj (contains_base B E h S hS q (f.obj x)))
     (n : (restrictModuleToSmallEtale B E h S hS (f ⋙ q) hp x (etaleTopology B)
       (etaleTopology_le_topology B)
       ((modulePresheafPullback.{u, v, w, v', w', m} B S hS q hq f hp).obj G)).obj
@@ -129,13 +129,13 @@ transpose with the transpose of the comparison for `G`, the two transposes being
 adjunctions of one direct-image functor. -/
 theorem isIso_homEquiv_symm_restrictModulePushforwardComparison_inverseImage
     {x' x : 𝒳} (φ : x' ⟶ x)
-    {LZ : PresheafOfModules.{m} (SmallEtale.structureSheaf E ((f ⋙ q).obj x).left.1
+    {LZ : PresheafOfModules.{m} (SmallEtale.structureSheaf E ((f ⋙ q).obj x).left.obj
         (contains_base B E h S hS (f ⋙ q) x)).obj ⥤
-      PresheafOfModules.{m} (SmallEtale.structureSheaf E ((f ⋙ q).obj x').left.1
+      PresheafOfModules.{m} (SmallEtale.structureSheaf E ((f ⋙ q).obj x').left.obj
         (contains_base B E h S hS (f ⋙ q) x')).obj}
-    {LX : PresheafOfModules.{m} (SmallEtale.structureSheaf E (q.obj (f.obj x)).left.1
+    {LX : PresheafOfModules.{m} (SmallEtale.structureSheaf E (q.obj (f.obj x)).left.obj
         (contains_base B E h S hS q (f.obj x))).obj ⥤
-      PresheafOfModules.{m} (SmallEtale.structureSheaf E (q.obj (f.obj x')).left.1
+      PresheafOfModules.{m} (SmallEtale.structureSheaf E (q.obj (f.obj x')).left.obj
         (contains_base B E h S hS q (f.obj x'))).obj}
     (adjZ : LZ ⊣ PresheafOfModules.pushforward.{m}
       (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS (f ⋙ q) φ))

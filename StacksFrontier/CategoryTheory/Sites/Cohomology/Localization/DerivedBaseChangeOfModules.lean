@@ -175,7 +175,7 @@ def derivedModulesPushforwardBaseChangeIso
       rightDerivedUnit_isIso_app_of_isKInjective
         (Fc.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) Rc αc I hI
     have : IsIso αd := exactRightDerivedUnit_isIso Gd Rd αd
-    dsimp [derivedCompositeUnit]
+    rw [derivedCompositeUnit_app]
     infer_instance
   let αright := derivedCompositeUnit Ga Fb Ra Rb αa αb
   have hαright : (Ra ⋙ Rb).IsRightDerivedFunctor αright
@@ -188,7 +188,7 @@ def derivedModulesPushforwardBaseChangeIso
     have hαb' := rightDerivedUnit_isIso_app_of_isKInjective
       (Fb.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) Rb αb I'
       (by infer_instance)
-    dsimp [derivedCompositeUnit]
+    rw [derivedCompositeUnit_app]
     have hαb : IsIso (αb.app ((Ga.mapHomotopyCategory (ComplexShape.up ℤ)).obj
         ((HomotopyCategory.quotient (_root_.SheafOfModules.{u} (O.over X))
           (ComplexShape.up ℤ)).obj I))) := by

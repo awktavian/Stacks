@@ -134,10 +134,10 @@ noncomputable def canonicalRestrictionFunctor :
       (restrictLocalsToPuncturedLocals s hs)) from fun X ↦ IsIso X.hom).lift
     { obj := fun X ↦ ⟨(restrictToComplementOfClosedPoints s hs).obj X,
         (restrictToLocalSchemes s).obj X,
-        (canonicalRestrictionComparison s hs).1.hom.app X⟩
+        (canonicalRestrictionComparison s hs).val.hom.app X⟩
       map := fun f ↦ ⟨(restrictToComplementOfClosedPoints s hs).map f,
         (restrictToLocalSchemes s).map f,
-        (canonicalRestrictionComparison s hs).1.hom.naturality f⟩
+        (canonicalRestrictionComparison s hs).val.hom.naturality f⟩
       map_id := by intro X; ext <;> simp
       map_comp := by intro X Y Z f g; ext <;> simp } (fun X ↦ inferInstance)
 

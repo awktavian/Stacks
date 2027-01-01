@@ -853,7 +853,7 @@ theorem isIso_cokernel_map_presentationConormalSequence_f :
         (presentation J A B a E₁ α₁) (presentation J A B a E₂ α₂)
         (freeAlgebraMap J A E₁ E₂ h)
         (freeAlgebraMap_comp_presentation J A E₁ E₂ h B a α₁ α₂ hα)
-        (freeAlgebraSheafCoefficientMap_comp_freeAlgebraMap J A E₁ E₂ h))) :=
+        (freeAlgebraSheafCoefficientMap_comp_freeAlgebraMap J A E₁ E₂ h)).symm) :=
   Stacks.Sites.Conormal.isIso_cokernel_map_conormalSequence_f.{v, u, w, z} J A B
     (Stacks.Sites.FreeAlgebra.freeAlgebraSheaf J A E₁)
     (Stacks.Sites.FreeAlgebra.freeAlgebraSheaf J A E₂)

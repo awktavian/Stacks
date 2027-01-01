@@ -28,6 +28,11 @@ flatness over the relative base, and the elements of `Q_{F/X/B}(T')` lifting a g
 * [Stacks Project, Tag 0CZV](https://stacks.math.columbia.edu/tag/0CZV)
 -/
 
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.mono_restrictBaseChangeModuleIso_inv
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -47,8 +52,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Flatness over the base, read on the relative square**: a quasi-coherent `𝒪_X`-module is
 flat over `Y` exactly when it is flat over `f̃' = (id, p^♯) : X ⟶ (X, p⁻¹𝒪_Y)`. -/
 theorem isFlatOver_iff_isFlat_relBaseRight {X Y : AlgebraicSpaces B S hS} (p : X ⟶ Y)
-    (G : Modules.{u, u} B S hS X.1 X.2) [G.IsQuasicoherentOnSite] :
-    IsFlatOver B S hS X.2 p.hom G ↔
+    (G : Modules.{u, u} B S hS X.obj X.property) [G.IsQuasicoherentOnSite] :
+    IsFlatOver B S hS X.property p.hom G ↔
       AlgebraicGeometry.SheafOfModules.IsFlat
         ((SheafOfModules.restrictScalars
           ((sheafCompose (smallEtaleRingedTopos B S hS X).J

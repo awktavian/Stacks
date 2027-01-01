@@ -46,7 +46,7 @@ namespace AlgebraicGeometry
 quasi-separated scheme extends to a quasi-coherent module of finite type on the whole scheme. -/
 @[stacks 0G41 "part (1)", ega "I 9.4.8", ega "I 9.4.5"]
 lemma exists_extension_of_isQuasicoherent_isFiniteType {X : Scheme.{u}} [CompactSpace X]
-    [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsCompact U.1)
+    [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsCompact U.carrier)
     (G : U.toScheme.Modules) [G.IsQuasicoherent] [G.IsFiniteType] :
     ∃ (G' : X.Modules) (_ : G'.IsQuasicoherent) (_ : G'.IsFiniteType),
       Nonempty (G'.restrict U.ι ≅ G) := by
@@ -68,7 +68,7 @@ lemma exists_extension_of_isQuasicoherent_isFiniteType {X : Scheme.{u}} [Compact
 scheme extends to a finitely presented module on the whole scheme. -/
 @[stacks 0G41 "part (2)", ega "I 9.4.8" "special case"]
 lemma exists_extension_of_isFinitePresentation {X : Scheme.{u}} [CompactSpace X]
-    [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsCompact U.1)
+    [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsCompact U.carrier)
     (G : U.toScheme.Modules) [G.IsFinitePresentation] :
     ∃ (G' : X.Modules) (_ : G'.IsFinitePresentation), Nonempty (G'.restrict U.ι ≅ G) := by
   have : (0 : X.Modules).IsFinitePresentation := isFinitePresentation_zero X

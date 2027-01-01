@@ -191,7 +191,7 @@ compatibility with composition is formal. -/
 def smallToposMorphism_inverseImageUniq (h : X ⟶ Y) (hh : IsEtale B S hS h.hom) :
     (smallToposMorphism B S hS h).inverseImage ≅
       (smallEtalePostcomp B S hS h hh).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
   Adjunction.leftAdjointUniq (smallToposMorphism B S hS h).adj
     (smallEtalePostcompAdjunctionPushforward B S hS h hh)
 
@@ -222,7 +222,7 @@ composites of functors of sites agree by
 theorem comparisonFunctor_smallEtalePostcomp_map (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     {A A' : Sheaf (SpacesEtale.topology B S hS Y) (Type (u + 1))} (g : A ⟶ A') :
     ((smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous (Type (u + 1))
-          (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)).map
+          (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)).map
         ((smallEtaleToposEquiv B S hS Y).functor.map g) =
       (smallEtaleToposEquiv B S hS X).functor.map
         (((spacesEtalePostcomp B S hS f hf).sheafPushforwardContinuous (Type (u + 1))
@@ -371,7 +371,7 @@ theorem inverseCompIso_smallEtalePostcompComparisonSquare_comp (k : X ⟶ Y) (l 
     (Iso.inverseCompIso (G := smallEtaleToposEquiv B S hS Z)
           (smallEtalePostcompComparisonSquare B S hS (k ≫ l) hkl).symm).hom ≫
         𝟙 ((smallEtalePostcomp B S hS (k ≫ l) hkl).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)) ≫
+            (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)) ≫
           (Functor.isoWhiskerLeft
               (((smallEtaleToposEquiv B S hS Z).inverse ⋙
                   (spacesEtalePostcomp B S hS l hl).sheafPushforwardContinuous (Type (u + 1))
@@ -383,7 +383,7 @@ theorem inverseCompIso_smallEtalePostcompComparisonSquare_comp (k : X ⟶ Y) (l 
               (Iso.inverseCompIso (G := smallEtaleToposEquiv B S hS Z)
                 (smallEtalePostcompComparisonSquare B S hS l hl).symm)
               ((smallEtalePostcomp B S hS k hk).sheafPushforwardContinuous (Type (u + 1))
-                (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1))).inv =
+                (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj))).inv =
       Functor.whiskerRight
           (Functor.whiskerLeft (smallEtaleToposEquiv B S hS Z).inverse
             (spacesEtalePostcompSheafComp B S hS k hk l hl).inv)
@@ -402,10 +402,10 @@ theorem inverseCompIso_smallEtalePostcompComparisonSquare_comp (k : X ⟶ Y) (l 
         ((smallEtaleToposEquiv B S hS Z).inverse.obj M)) = 𝟙 _ :=
     NatTrans.congr_app
       (whiskerRight_whiskerLeft_spacesEtalePostcompSheafComp_inv B S hS k l hk hl) M
-  show (Iso.inverseCompIso (G := smallEtaleToposEquiv B S hS Z)
+  change (Iso.inverseCompIso (G := smallEtaleToposEquiv B S hS Z)
           (smallEtalePostcompComparisonSquare B S hS (k ≫ l) hkl).symm).hom.app M ≫
       ((smallEtalePostcomp B S hS k hk).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)).map
+            (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)).map
           ((Iso.inverseCompIso (G := smallEtaleToposEquiv B S hS Z)
             (smallEtalePostcompComparisonSquare B S hS l hl).symm).inv.app M) ≫
         (Iso.inverseCompIso (G := smallEtaleToposEquiv B S hS Y)
@@ -427,18 +427,18 @@ theorem inverseCompIso_smallEtalePostcompComparisonSquare_comp (k : X ⟶ Y) (l 
   rw [h0]
   refine Eq.trans ?_ (Category.id_comp _).symm
   simp only [smallEtalePostcompComparisonSquare_eq_refl]
-  show ((smallEtalePostcomp B S hS k hk).sheafPushforwardContinuous (Type (u + 1))
-          (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)).map
+  change ((smallEtalePostcomp B S hS k hk).sheafPushforwardContinuous (Type (u + 1))
+          (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)).map
         (((smallEtalePostcomp B S hS l hl).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS Z.1)).map
+            (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS Z.obj)).map
           ((smallEtaleToposEquiv B S hS Z).counitIso.hom.app M)) ≫
       ((smallEtalePostcomp B S hS k hk).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)).map
+            (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)).map
           (((smallEtalePostcomp B S hS l hl).sheafPushforwardContinuous (Type (u + 1))
-              (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS Z.1)).map
+              (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS Z.obj)).map
             ((smallEtaleToposEquiv B S hS Z).counitIso.inv.app M)) ≫
         ((smallEtalePostcomp B S hS k hk).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)).map
+            (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)).map
           ((smallEtaleToposEquiv B S hS Y).counitIso.inv.app
             ((smallEtaleToposEquiv B S hS Y).functor.obj
               (((spacesEtalePostcomp B S hS l hl).sheafPushforwardContinuous (Type (u + 1))
@@ -467,7 +467,7 @@ theorem conjugateEquiv_smallEtalePostcompAdjunctionPushforward (k : X ⟶ Y) (l 
           (smallEtalePostcompAdjunctionPushforward B S hS k hk))
         (smallEtalePostcompAdjunctionPushforward B S hS (k ≫ l) hkl)
         (𝟙 ((smallEtalePostcomp B S hS (k ≫ l) hkl).sheafPushforwardContinuous (Type (u + 1))
-          (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1))) =
+          (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj))) =
       (smallToposMorphism_comp B S hS k l).hom := by
   rw [smallEtalePostcompAdjunctionPushforward_eq_ofNatIsoLeft B S hS k hk,
     smallEtalePostcompAdjunctionPushforward_eq_ofNatIsoLeft B S hS l hl,
@@ -521,7 +521,7 @@ theorem smallToposMorphism_inverseImageUniq_comp (k : X ⟶ Y) (l : Y ⟶ Z)
           (smallToposMorphism B S hS k).inverseImage ≫
         Functor.whiskerLeft
           ((smallEtalePostcomp B S hS l hl).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS Z.1))
+            (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS Z.obj))
           (smallToposMorphism_inverseImageUniq B S hS k hk).hom =
       (smallToposMorphism_inverseImageUniq B S hS (k ≫ l) hkl).hom :=
   Adjunction.leftAdjointUniq_hom_comp_whisker _ _ _ _ _ _ _
@@ -541,7 +541,7 @@ theorem smallToposMorphism_inverseImageIso_comp (k : X ⟶ Y) (l : Y ⟶ Z)
           (smallToposMorphism B S hS k).inverseImage ≫
         Functor.whiskerLeft
           ((smallEtalePostcomp B S hS l hl).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS Z.1))
+            (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS Z.obj))
           (smallToposMorphism_inverseImageIso B S hS k hk).hom =
       (smallToposMorphism_inverseImageIso B S hS (k ≫ l) hkl).hom := by
   rw [smallToposMorphism_inverseImageIso_eq_uniq B S hS k hk,

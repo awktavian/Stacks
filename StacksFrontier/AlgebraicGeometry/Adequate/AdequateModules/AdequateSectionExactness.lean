@@ -142,6 +142,12 @@ public theorem preservesFiniteColimits_affineSections :
   rw [← adequateComparison_ι.{u, u} B]
   have : PreservesFiniteColimits (adequateOn.{u, u} A (schemeSizeBelow B.cutoff)).ι :=
     have := (adequateOn.{u, u} A (schemeSizeBelow B.cutoff)).preservesCokernels_ι
+    have : HasFiniteProducts (adequateOn.{u, u} A (schemeSizeBelow B.cutoff)).FullSubcategory :=
+      inferInstance
+    have : HasFiniteBiproducts (adequateOn.{u, u} A (schemeSizeBelow B.cutoff)).FullSubcategory :=
+      HasFiniteBiproducts.of_hasFiniteProducts
+    have : HasFiniteCoproducts (adequateOn.{u, u} A (schemeSizeBelow B.cutoff)).FullSubcategory :=
+      hasFiniteCoproducts_of_hasFiniteBiproducts _
     Functor.preservesFiniteColimits_of_preservesCokernels _
   exact comp_preservesFiniteColimits _ _
 
@@ -211,7 +217,7 @@ public theorem plus_acyclic_map_iff [Abelian C] [Abelian D]
     HomotopyCategory.Plus.subcategoryAcyclic D (F.mapHomotopyCategoryPlus.obj K) ↔
       HomotopyCategory.Plus.subcategoryAcyclic C K := by
   obtain ⟨K, rfl⟩ := HomotopyCategory.Plus.quotient_obj_surjective K
-  show HomotopyCategory.subcategoryAcyclic D
+  change HomotopyCategory.subcategoryAcyclic D
       ((HomotopyCategory.quotient D _).obj ((F.mapHomologicalComplex _).obj K.obj)) ↔
     HomotopyCategory.subcategoryAcyclic C ((HomotopyCategory.quotient C _).obj K.obj)
   rw [HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic,

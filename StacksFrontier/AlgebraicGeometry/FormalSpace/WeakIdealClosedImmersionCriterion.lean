@@ -99,7 +99,7 @@ theorem isClosedImmersion_toSpec_of_weakIdealColimitPresentation
               Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)) K ≫ P.colimitIso.inv = g ∧
           IsClosedImmersion ((BigAffineFppf.toScheme B S hS).map c ≫
             (P.quotientIso K).hom ≫
-              Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.1))) := by
+              Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.val))) := by
   classical
   have hXaff : IsAffineFormalAlgebraicSpace B S hS X :=
     isAffineFormalAlgebraicSpace_of_weakIdealColimitPresentation B S hS A hA hset P
@@ -128,7 +128,7 @@ theorem isClosedImmersion_toSpec_of_weakIdealColimitPresentation
       rw [heq]
       exact hci
     have hmk : IsClosedImmersion
-        (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Jmap i).1))) :=
+        (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Jmap i).val))) :=
       IsClosedImmersion.spec_of_surjective _ Ideal.Quotient.mk_surjective
     rw [(BigAffineFppf.toScheme B S hS).map_comp]
     infer_instance

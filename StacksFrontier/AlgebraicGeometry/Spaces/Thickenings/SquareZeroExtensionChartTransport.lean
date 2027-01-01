@@ -26,10 +26,10 @@ along the canonical section of the chart diagram: the case of the identity is
 `AlgebraicGeometry.Space.inverseImageSectionTransport_chartDiagramSection`, and the general case
 follows by naturality in the target sheaf. -/
 private theorem fMap_symm_app_eq_transport
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
     (ψ : G ⟶ (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (y : G.obj.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (y : G.obj.obj (op d.V)) :
     ((fMapEquivPushforwardHom_ringUniverse B S hS f F G).symm ψ).app d y =
       (inverseImageSectionTransport (smallEtaleRingedToposHom B S hS f) d.V d.U
         (chartDiagramSection B S hS f d)).app F (ψ.hom.app (op d.V) y) := by
@@ -42,10 +42,10 @@ private theorem fMap_symm_app_eq_transport
 /-- **Homomorphisms into the direct image are determined by transport along the canonical
 sections of the chart diagrams.** -/
 theorem pushforward_hom_ext_of_transport
-    {F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
-    {G : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)}
+    {F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
+    {G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)}
     {α β : G ⟶ (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F}
-    (h : ∀ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (y : G.obj.obj (op d.V)),
+    (h : ∀ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (y : G.obj.obj (op d.V)),
       (inverseImageSectionTransport (smallEtaleRingedToposHom B S hS f) d.V d.U
           (chartDiagramSection B S hS f d)).app F (α.hom.app (op d.V) y) =
         (inverseImageSectionTransport (smallEtaleRingedToposHom B S hS f) d.V d.U

@@ -210,7 +210,7 @@ instance hasCoproduct_nat_derivedSheafOfModules
     (F : ℕ → DerivedCategory (SheafOfModules.{u} O)) : HasCoproduct F := by
   have h₁ : HasColimitsOfShape (Discrete (ULift.{u} ℕ))
       (DerivedCategory (SheafOfModules.{u} O)) :=
-    Stacks.Injectives.hasCoproducts_derivedCategory _ (ULift.{u} ℕ)
+    (Stacks.Injectives.hasCoproducts_derivedCategory _).hasColimitsOfShape_discrete (ULift.{u} ℕ)
   have : HasColimitsOfShape (Discrete ℕ) (DerivedCategory (SheafOfModules.{u} O)) :=
     hasColimitsOfShape_of_equivalence (Discrete.equivalence Equiv.ulift)
   infer_instance

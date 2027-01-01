@@ -70,15 +70,15 @@ the tensor product testing flatness is formed.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 
 universe v u w v₁ u₁ w₁ v₂ u₂ w₂ vS uS wS vS₁ uS₁ wS₁ vS₂ uS₂ wS₂ z
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {X₁ : RingedTopos.{v₁, u₁, w₁}}
-  {X₂ : RingedTopos.{v₂, u₂, w₂}} {S : RingedTopos.{vS, uS, wS}}
-  {S₁ : RingedTopos.{vS₁, uS₁, wS₁}} {S₂ : RingedTopos.{vS₂, uS₂, wS₂}}
+variable {X : RingedSite.{u, v, w}} {X₁ : RingedSite.{u₁, v₁, w₁}}
+  {X₂ : RingedSite.{u₂, v₂, w₂}} {S : RingedSite.{uS, vS, wS}}
+  {S₁ : RingedSite.{uS₁, vS₁, wS₁}} {S₂ : RingedSite.{uS₂, vS₂, wS₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X₁.J.HasSheafCompose (forget RingCat.{w₁})]
   [X₂.J.HasSheafCompose (forget RingCat.{w₂})] [S.J.HasSheafCompose (forget RingCat.{wS})]
   [S₁.J.HasSheafCompose (forget RingCat.{wS₁})] [S₂.J.HasSheafCompose (forget RingCat.{wS₂})]

@@ -61,11 +61,11 @@ nonzero. -/
 theorem one_ne_zero_totalQuotientSheaf_top (X : Scheme.{u}) [IsIntegral X] :
     (1 : (totalQuotientSheaf X.sheaf).obj.obj (op (⊤ : X.Opens))) ≠ 0 := by
   intro h
-  have hiso := injective_sheafIso_hom_app (totalQuotientSheafIsoConstant X).1
+  have hiso := injective_sheafIso_hom_app (totalQuotientSheafIsoConstant X).val
     (op (⊤ : X.Opens))
   have h0 : (1 : (constantSheafOnSpace X CommRingCat.{u} X.functionField).obj.obj
       (op (⊤ : X.Opens))) = 0 := by
-    rw [← map_one ((totalQuotientSheafIsoConstant X).1.hom.hom.app (op (⊤ : X.Opens))).hom, h,
+    rw [← map_one ((totalQuotientSheafIsoConstant X).val.hom.hom.app (op (⊤ : X.Opens))).hom, h,
       map_zero]
   exact one_ne_zero (α := X.functionField)
     ((constantSheafOnSpaceSectionRingEquiv X X.functionField ⊤
@@ -92,7 +92,7 @@ theorem ne_zero_of_isRegularMeromorphicSection [IsIntegral X] (L : X.Modules)
       (s.val (op ⊤)) = constantGenericStalkModuleSection X L ⊤ v) : v ≠ 0 := by
   intro h0
   refine val_top_ne_zero_of_isRegularMeromorphicSection L s hs ?_
-  have hco := (meromorphicSectionSheafIsoConstant X L).2 ⊤ 0 trivial
+  have hco := (meromorphicSectionSheafIsoConstant X L).property ⊤ 0 trivial
   have h1 : (L.presheaf.germ ⊤ (genericPoint X) trivial)
       (0 : L.val.obj (op (⊤ : X.Opens))) = 0 := map_zero _
   have hcv : (meromorphicSectionSheafIsoConstant X L).val.hom.val.app (op (⊤ : X.Opens))
@@ -157,7 +157,7 @@ theorem existsUnique_meromorphicSectionRatio
     ∃! f : (Stacks.Chow.rationalFunctions X)ˣ, IsMeromorphicSectionRatio X L s s' f := by
   classical
   have hqc : L.IsQuasicoherent := isQuasicoherent_of_isInvertible L
-  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := ‹_›
+  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := ‹_›
   obtain ⟨m, hm, hm0, hmuniq⟩ :=
     exists_ne_zero_unique_eq_constantGenericStalkModuleSection X L s hs
   obtain ⟨m', hm', hm'0, hm'uniq⟩ :=
@@ -202,7 +202,7 @@ theorem orderOfVanishingMeromorphic_eq_add_ord [IsLocallyNoetherian X]
           (f : Stacks.Chow.rationalFunctions X)) Z.genericPoint := by
   classical
   have hqc : L.IsQuasicoherent := isQuasicoherent_of_isInvertible L
-  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := ‹_›
+  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := ‹_›
   obtain ⟨_, _, hrel⟩ := hf
   have hc_ne : (Stacks.Chow.rationalFunctionsEquivFunctionField X).val
       (f : Stacks.Chow.rationalFunctions X) ≠ 0 :=
@@ -212,7 +212,7 @@ theorem orderOfVanishingMeromorphic_eq_add_ord [IsLocallyNoetherian X]
   obtain ⟨m', hm', hm'0, -⟩ :=
     exists_ne_zero_unique_eq_constantGenericStalkModuleSection X L s' hs'
   have hmc := hrel m m' hm hm'
-  obtain ⟨n, hn, a, hcoord⟩ := (orderOfVanishingMeromorphicData X L s hs Z).2.1
+  obtain ⟨n, hn, a, hcoord⟩ := (orderOfVanishingMeromorphicData X L s hs Z).property.1
   have hmn : m = a • (L.presheaf.stalkSpecializes
       ((genericPoint_spec X).specializes trivial)) n :=
     (constantGenericStalkModuleSection_bijective X L ⊤ trivial).1 (hm.symm.trans hcoord)
@@ -222,9 +222,9 @@ theorem orderOfVanishingMeromorphic_eq_add_ord [IsLocallyNoetherian X]
     (Stacks.Divisors.isTrivializedNear_of_isInvertible L (genericPoint X)) hnη0 (s := m')
   have hb_ne : b ≠ 0 := fun h => hm'0 (by rw [hb, h, zero_smul])
   have horder : orderOfVanishingMeromorphic X L s hs Z = X.ord a Z.genericPoint :=
-    (orderOfVanishingMeromorphicData X L s hs Z).2.2 n hn a hcoord
+    (orderOfVanishingMeromorphicData X L s hs Z).property.2 n hn a hcoord
   have horder' : orderOfVanishingMeromorphic X L s' hs' Z = X.ord b Z.genericPoint :=
-    (orderOfVanishingMeromorphicData X L s' hs' Z).2.2 n hn b
+    (orderOfVanishingMeromorphicData X L s' hs' Z).property.2 n hn b
       (hm'.trans (congrArg _ hb))
   have hab : a = (Stacks.Chow.rationalFunctionsEquivFunctionField X).val
       (f : Stacks.Chow.rationalFunctions X) * b :=

@@ -43,19 +43,19 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 namespace FiniteLevelSheaf
 
-omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- A subsheaf of a constructible finite-level sheaf is constructible. -/
 @[stacks 09BH "part (3), subsheaf, at the coefficients Z/l^{n+1}Z of a finite level of an \
@@ -66,7 +66,7 @@ public theorem isConstructible_of_mono (n : ℕ)
     IsConstructibleModuleSheaf B X (ZMod (ℓ ^ (n + 1))) G :=
   isConstructibleModuleSheaf_of_mono' B (ZMod (ℓ ^ (n + 1))) X i hF
 
-omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- A quotient of a constructible finite-level sheaf is constructible. -/
 @[stacks 09BH "part (3), quotient sheaf, at the coefficients Z/l^{n+1}Z of a finite level of an \
@@ -77,7 +77,7 @@ public theorem isConstructible_of_epi (n : ℕ)
     IsConstructibleModuleSheaf B X (ZMod (ℓ ^ (n + 1))) Q :=
   isConstructibleModuleSheaf_of_epi' B (ZMod (ℓ ^ (n + 1))) X p hG
 
-omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- Every subobject of a constructible finite-level sheaf is constructible. -/
 public theorem isConstructible_subobject (n : ℕ)
@@ -86,7 +86,7 @@ public theorem isConstructible_subobject (n : ℕ)
     IsConstructibleModuleSheaf B X (ZMod (ℓ ^ (n + 1))) ((Subobject.underlying).obj S) :=
   isConstructible_of_mono B X ℓ n S.arrow hF
 
-omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- A constructible finite-level sheaf is a Noetherian object: every ascending chain of subsheaves
 of it stabilises. -/

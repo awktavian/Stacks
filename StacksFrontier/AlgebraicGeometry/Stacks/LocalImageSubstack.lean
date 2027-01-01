@@ -213,7 +213,7 @@ theorem localEssSurj_toLocalImage (U : BigFppfOver B S hS)
     (y : (localImageStack g).val.p.Fiber U) :
     ∃ R ∈ BigFppfOver.topology B S hS U,
       ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-        ∃ (z : 𝒰.val.obj) (φ : (CatFiberedInGroupoids.homFunctor (toLocalImage g)).obj z ⟶ y.1),
+        ∃ (z : 𝒰.val.obj) (φ : (CatFiberedInGroupoids.homFunctor (toLocalImage g)).obj z ⟶ y.val),
           (localImageStack g).val.p.IsHomLift k φ := by
   classical
   obtain ⟨ξ, hξ⟩ := y

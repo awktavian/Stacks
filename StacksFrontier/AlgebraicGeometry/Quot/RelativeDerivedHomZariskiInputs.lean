@@ -21,6 +21,9 @@ whose legs and transition morphisms are étale monomorphisms:
 Nothing here is registered.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -64,7 +67,7 @@ theorem _root_.CategoryTheory.PullbackData.relHomOpens_isFlasque_of_surjective {
   obtain ⟨y, hy⟩ := hs h ((P.triangle (κ.w (homOfLE h))).inv.app N ≫ x ≫
     (P.triangle (κ.w (homOfLE h))).hom.app N')
   refine ⟨y, ?_⟩
-  show (P.triangle (κ.w (homOfLE h))).hom.app N ≫ (P.pull (π.map (homOfLE h))).map y ≫
+  change (P.triangle (κ.w (homOfLE h))).hom.app N ≫ (P.pull (π.map (homOfLE h))).map y ≫
     (P.triangle (κ.w (homOfLE h))).inv.app N' = x
   rw [hy]
   simp only [Category.assoc, Iso.hom_inv_id_app, Category.comp_id, Iso.hom_inv_id_app_assoc]
@@ -76,7 +79,7 @@ def pmEtaleIso {X Y : AlgebraicSpaces B S hS} (r : X ⟶ Y) (hr : IsEtale B S hS
 
 /-- The inverse image of an injective module along an étale morphism is injective. -/
 theorem injective_pm_pull_obj {X Y : AlgebraicSpaces B S hS} (r : X ⟶ Y)
-    (hr : IsEtale B S hS r.hom) (J : Modules.{u, u} B S hS Y.1 Y.2) [Injective J] :
+    (hr : IsEtale B S hS r.hom) (J : Modules.{u, u} B S hS Y.obj Y.property) [Injective J] :
     Injective (((modulePullbackDataTopos B S hS).pull r).obj J) :=
   let F := (modulePullbackDataTopos B S hS).pull r
   let G : type_of% F := etaleModulePullback.{u, u} B S hS r hr
@@ -87,7 +90,7 @@ theorem injective_pm_pull_obj {X Y : AlgebraicSpaces B S hS} (r : X ⟶ Y)
 /-- **Restriction of the underived datum along an étale monomorphism is surjective on
 morphisms into an injective module.** -/
 theorem pm_pull_map_surjective {X Y : AlgebraicSpaces B S hS} (r : X ⟶ Y)
-    (hr : IsEtale B S hS r.hom) [Mono r.hom] (M J : Modules.{u, u} B S hS Y.1 Y.2)
+    (hr : IsEtale B S hS r.hom) [Mono r.hom] (M J : Modules.{u, u} B S hS Y.obj Y.property)
     [Injective J] :
     Function.Surjective (((modulePullbackDataTopos B S hS).pull r).map : (M ⟶ J) → _) :=
   let F := (modulePullbackDataTopos B S hS).pull r
@@ -101,8 +104,8 @@ variable {B S hS} {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (T : SchemesOver 
 
 /-- **Flasqueness of the relative Hom presheaves into an injective module.** -/
 theorem zarCone_relHomOpens_isFlasque
-    (N N' : Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).1
-      (baseChangeSpace f (restrictTest T h₀)).2) [Injective N'] :
+    (N N' : Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).obj
+      (baseChangeSpace f (restrictTest T h₀)).property) [Injective N'] :
     ((modulePullbackDataTopos B S hS).relHomOpens (modulePullbackDataTopos_isCoherent B S hS)
       (zarCone f T h₀) N N').IsFlasque := by
   refine CategoryTheory.PullbackData.relHomOpens_isFlasque_of_surjective _ _ _ _ _
@@ -112,16 +115,16 @@ theorem zarCone_relHomOpens_isFlasque
 
 /-- The inverse images of a K-injective complex along the legs are K-injective. -/
 theorem zarCone_isKInjective
-    (L : CochainComplex (Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).1
-      (baseChangeSpace f (restrictTest T h₀)).2) ℤ) (hL : L.IsKInjective)
+    (L : CochainComplex (Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).obj
+      (baseChangeSpace f (restrictTest T h₀)).property) ℤ) (hL : L.IsKInjective)
     (W : Z₀.left.obj.Opens) :
     ((modulePullbackDataTopos B S hS).legComplex (zarCone f T h₀) L W).IsKInjective :=
   isKInjective_pullbackModules_of_isEtale B S hS _ (isEtale_zarCone_leg f T h₀ W) L hL
 
 /-- The comparisons of the derived inverse images along the legs are invertible. -/
 theorem zarCone_isIso_α (W : Z₀.left.obj.Opens)
-    (M : HomotopyCategory (Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).1
-      (baseChangeSpace f (restrictTest T h₀)).2) (ComplexShape.up ℤ)) :
+    (M : HomotopyCategory (Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).obj
+      (baseChangeSpace f (restrictTest T h₀)).property) (ComplexShape.up ℤ)) :
     IsIso (((derivedModulePullbackLeftDerived B S hS).α ((zarCone f T h₀).leg W)).app M) :=
   isIso_smallEtaleDerivedModulePullbackComparison_app_of_isEtale B S hS _
     (isEtale_zarCone_leg f T h₀ W) M

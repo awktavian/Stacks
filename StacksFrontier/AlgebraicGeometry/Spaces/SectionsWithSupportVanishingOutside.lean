@@ -82,9 +82,9 @@ theorem isZero_sectionsWithSupportSheaf_of_subset_compl (T : Set (points B S hS 
     Set.eq_empty_iff_forall_notMem.2 fun x hx => hU ⟨x, rfl⟩ hx
   rw [IsZero.iff_id_eq_zero]
   ext σ
-  refine Subtype.ext (eq_zero_of_supportOfSection_eq_empty U σ.1 ?_)
-  have hσ : supportOfSection B S hS X F U σ.1 ⊆
-      pointsMap B S hS _ U.obj.hom ⁻¹' T := σ.2
+  refine Subtype.ext (eq_zero_of_supportOfSection_eq_empty U σ.val ?_)
+  have hσ : supportOfSection B S hS X F U σ.val ⊆
+      pointsMap B S hS _ U.obj.hom ⁻¹' T := σ.property
   rw [hempty] at hσ
   exact Set.subset_empty_iff.1 hσ
 
@@ -98,12 +98,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The image of a scheme chart mapping to an object of the spaces-étale site lies in the image
 of that object: the chart is a morphism of the site, so its structure morphism to `X` factors
 through the structure morphism of the object. -/
-theorem range_pointsMap_le_of_hom {V : SpacesEtale B S hS X} {U : SmallEtale B S hS X.1}
+theorem range_pointsMap_le_of_hom {V : SpacesEtale B S hS X} {U : SmallEtale B S hS X.obj}
     (g : (comparisonFunctor B S hS X).obj U ⟶ V) :
     Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.obj.hom) ⊆
-      Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS X).obj V).1 V.1.hom.hom) := by
-  have hw : ((SpacesEtale.toSpaces B S hS X).map g).hom ≫ V.1.hom.hom = U.obj.hom :=
+        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom) ⊆
+      Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS X).obj V).obj V.obj.hom.hom) := by
+  have hw : ((SpacesEtale.toSpaces B S hS X).map g).hom ≫ V.obj.hom.hom = U.obj.hom :=
     congrArg (fun q => q.hom) ((SpacesEtale.inclusion B S hS X).map g).w
   rintro x ⟨y, rfl⟩
   exact ⟨pointsMap B S hS _ ((SpacesEtale.toSpaces B S hS X).map g).hom y,
@@ -115,15 +115,15 @@ missing `T`.**  Every object of the spaces-étale site is covered by a single é
 whose structure morphism is surjective on points (Stacks 03H7), and that chart has its image
 inside the image of the object, hence also missing `T`; vanishing then propagates by
 `AlgebraicGeometry.Space.isZero_obj_of_isZero_chart`. -/
-theorem isZero_obj_of_subset_compl_of_chartwise (T : Set (points B S hS X.1))
+theorem isZero_obj_of_subset_compl_of_chartwise (T : Set (points B S hS X.obj))
     (Q : Sheaf (SpacesEtale.topology B S hS X) AddCommGrpCat.{v})
-    (hchart : ∀ U : SmallEtale B S hS X.1,
+    (hchart : ∀ U : SmallEtale B S hS X.obj,
       Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.obj.hom) ⊆ Tᶜ →
+          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom) ⊆ Tᶜ →
         IsZero (Q.obj.obj (op ((comparisonFunctor B S hS X).obj U))))
     (V : SpacesEtale B S hS X)
     (hV : Set.range (pointsMap B S hS
-      ((SpacesEtale.toSpaces B S hS X).obj V).1 V.1.hom.hom) ⊆ Tᶜ) :
+      ((SpacesEtale.toSpaces B S hS X).obj V).obj V.obj.hom.hom) ⊆ Tᶜ) :
     IsZero (Q.obj.obj (op V)) := by
   obtain ⟨U, g, -, hsurj, -⟩ := exists_etaleChart_singleton_covering B S hS X V
   exact isZero_obj_of_isZero_chart B S hS X Q g hsurj
@@ -136,19 +136,19 @@ every object of the spaces-étale site whose image misses `T`.
 
 This is the input the excision step of Stacks 0A4P needs for the open complement of the
 subspace and for the overlaps involving it. -/
-theorem isZero_obj_of_spacesEtaleChartRestriction_iso (T : Set (points B S hS X.1))
-    (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{v})
+theorem isZero_obj_of_spacesEtaleChartRestriction_iso (T : Set (points B S hS X.obj))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{v})
     (Q : Sheaf (SpacesEtale.topology B S hS X) AddCommGrpCat.{v})
     (e : (spacesEtaleChartRestriction B S hS X).obj Q ≅
-      (sectionsWithSupport.{v} B S hS X.1 T).obj F)
+      (sectionsWithSupport.{v} B S hS X.obj T).obj F)
     (V : SpacesEtale B S hS X)
     (hV : Set.range (pointsMap B S hS
-      ((SpacesEtale.toSpaces B S hS X).obj V).1 V.1.hom.hom) ⊆ Tᶜ) :
+      ((SpacesEtale.toSpaces B S hS X).obj V).obj V.obj.hom.hom) ⊆ Tᶜ) :
     IsZero (Q.obj.obj (op V)) :=
   isZero_obj_of_subset_compl_of_chartwise B S hS X T Q
     (fun U hU => IsZero.of_iso
-      (isZero_sectionsWithSupportSheaf_of_subset_compl B S hS X.1 T F U hU)
-      (((sheafSections (SmallEtale.topology B S hS X.1) AddCommGrpCat.{v}).obj
+      (isZero_sectionsWithSupportSheaf_of_subset_compl B S hS X.obj T F U hU)
+      (((sheafSections (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{v}).obj
         (op U)).mapIso e)) V hV
 
 end Objects

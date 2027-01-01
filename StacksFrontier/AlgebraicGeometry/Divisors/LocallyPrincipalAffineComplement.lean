@@ -71,14 +71,14 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 single section `a`, the open complement `W` of that support meets `V` exactly in the basic open
 `D(a)`. Only the support of `I` enters, so the hypothesis is weaker than principality of
 `I.ideal V`: it holds whenever `I.ideal V` and `Ideal.span {a}` have the same radical. -/
-theorem inf_eq_basicOpen_of_support_inter_eq {V : X.affineOpens} {a : Γ(X, V.1)}
-    (ha : (I.support : Set X) ∩ (V.1 : Set X) = X.zeroLocus {a} ∩ (V.1 : Set X))
+theorem inf_eq_basicOpen_of_support_inter_eq {V : X.affineOpens} {a : Γ(X, V.val)}
+    (ha : (I.support : Set X) ∩ (V.val : Set X) = X.zeroLocus {a} ∩ (V.val : Set X))
     {W : X.Opens} (hW : (W : Set X) = (I.support : Set X)ᶜ) :
-    W ⊓ V.1 = X.basicOpen a := by
-  have h1 : (I.support : Set X) ∩ (V.1 : Set X) =
-      ((X.basicOpen a : Set X)ᶜ) ∩ (V.1 : Set X) := by
+    W ⊓ V.val = X.basicOpen a := by
+  have h1 : (I.support : Set X) ∩ (V.val : Set X) =
+      ((X.basicOpen a : Set X)ᶜ) ∩ (V.val : Set X) := by
     rw [ha, Scheme.zeroLocus_singleton]
-  have hle : (X.basicOpen a : Set X) ⊆ (V.1 : Set X) := X.basicOpen_le a
+  have hle : (X.basicOpen a : Set X) ⊆ (V.val : Set X) := X.basicOpen_le a
   refine Opens.ext (Set.ext fun x => ?_)
   simp only [Opens.coe_inf, Set.mem_inter_iff, hW, Set.mem_compl_iff]
   constructor
@@ -92,9 +92,9 @@ theorem inf_eq_basicOpen_of_support_inter_eq {V : X.affineOpens} {a : Γ(X, V.1)
 open complement `W` of the support of `I` meets `V` exactly in the basic open `D(a)`: a point of
 `V` lies in the support of `I` precisely when it lies in the zero locus of `I.ideal V`, which for
 a principal ideal is the complement of `D(a)`. -/
-theorem inf_eq_basicOpen_of_ideal_eq_span {V : X.affineOpens} {a : Γ(X, V.1)}
+theorem inf_eq_basicOpen_of_ideal_eq_span {V : X.affineOpens} {a : Γ(X, V.val)}
     (ha : I.ideal V = Ideal.span {a}) {W : X.Opens} (hW : (W : Set X) = (I.support : Set X)ᶜ) :
-    W ⊓ V.1 = X.basicOpen a :=
+    W ⊓ V.val = X.basicOpen a :=
   inf_eq_basicOpen_of_support_inter_eq I
     (by rw [I.coe_support_inter V, ha, Scheme.zeroLocus_span]) hW
 
@@ -106,16 +106,16 @@ its radical, so it applies to ideal sheaves that are only locally principal up t
 @[stacks 07ZT "the complement is affine over the base already when the support is locally a
 zero locus of one section"]
 theorem isAffineHom_ι_of_forall_support_inter_eq
-    (hI : ∀ x : X, ∃ (V : X.affineOpens) (_ : x ∈ (V.1 : Set X)) (a : Γ(X, V.1)),
-      (I.support : Set X) ∩ (V.1 : Set X) = X.zeroLocus {a} ∩ (V.1 : Set X))
+    (hI : ∀ x : X, ∃ (V : X.affineOpens) (_ : x ∈ (V.val : Set X)) (a : Γ(X, V.val)),
+      (I.support : Set X) ∩ (V.val : Set X) = X.zeroLocus {a} ∩ (V.val : Set X))
     {W : X.Opens} (hW : (W : Set X) = (I.support : Set X)ᶜ) :
     IsAffineHom (Scheme.Opens.ι W) := by
   refine isAffineHom_of_forall_exists_isAffineOpen _ fun x => ?_
   obtain ⟨V, hxV, a, ha⟩ := hI x
-  refine ⟨V.1, hxV, V.2, ?_⟩
-  have hA : IsAffineOpen (W ⊓ V.1) :=
-    inf_eq_basicOpen_of_support_inter_eq I ha hW ▸ V.2.basicOpen a
-  have heq : Scheme.Opens.ι W ⁻¹ᵁ (W ⊓ V.1) = Scheme.Opens.ι W ⁻¹ᵁ V.1 := by
+  refine ⟨V.val, hxV, V.property, ?_⟩
+  have hA : IsAffineOpen (W ⊓ V.val) :=
+    inf_eq_basicOpen_of_support_inter_eq I ha hW ▸ V.property.basicOpen a
+  have heq : Scheme.Opens.ι W ⁻¹ᵁ (W ⊓ V.val) = Scheme.Opens.ι W ⁻¹ᵁ V.val := by
     rw [Scheme.Hom.preimage_inf, Scheme.Opens.ι_preimage_self, top_inf_eq]
   exact heq ▸ hA.preimage_of_isOpenImmersion W.ι (by simp)
 

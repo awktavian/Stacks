@@ -91,7 +91,7 @@ along `g` into postcomposition with `g`. -/
 public theorem extZeroAddEquiv_symm_comp_shift {E Y Z : DerivedCategory C}
     (α : DerivedCategory.Ext E Y 0) (g : Y ⟶ Z) :
     (extZeroAddEquiv E Z).symm (α ≫ g⟦(0 : ℤ)⟧') = (extZeroAddEquiv E Y).symm α ≫ g := by
-  show (α ≫ g⟦(0 : ℤ)⟧') ≫ (shiftFunctorZero' (DerivedCategory C) (0 : ℤ) rfl).hom.app Z =
+  change (α ≫ g⟦(0 : ℤ)⟧') ≫ (shiftFunctorZero' (DerivedCategory C) (0 : ℤ) rfl).hom.app Z =
     (α ≫ (shiftFunctorZero' (DerivedCategory C) (0 : ℤ) rfl).hom.app Y) ≫ g
   rw [Category.assoc, Category.assoc,
     (shiftFunctorZero' (DerivedCategory C) (0 : ℤ) rfl).hom.naturality g]
@@ -113,7 +113,7 @@ public theorem nonempty_pullbackIso_iff_nonempty_underFiber (q : D₀ ⥤ C₀)
     (hq : q.IsFiberedInGroupoids) (ch : q.ChoiceOfPullbacks) {U V : C₀} (f : U ⟶ V)
     (y : q.Fiber U) :
     (∃ y' : q.Fiber V, Nonempty ((ch.pullbackFunctor f).obj y' ≅ y)) ↔
-      Nonempty ((Under.post q).Fiber (Under.mk (eqToHom y.2 ≫ f))) := by
+      Nonempty ((Under.post q).Fiber (Under.mk (eqToHom y.property ≫ f))) := by
   constructor
   · rintro ⟨y', ⟨e⟩⟩
     exact ⟨isoFiberToUnderObj q ch f y
@@ -132,7 +132,7 @@ when the fibre of `Under.post p` over the arrow `eqToHom P.obj.2 ≫ t.hom.specM
 public theorem hasLift_iff_nonempty_underFiber (hp : p.IsFiberedInGroupoids)
     (P : AffineObject B S hS p) (t : DeformationSituation B S hS P.alg) :
     AffineObject.HasLift hp P t ↔
-      Nonempty ((Under.post p).Fiber (Under.mk (eqToHom P.obj.2 ≫ t.hom.specMap))) := by
+      Nonempty ((Under.post p).Fiber (Under.mk (eqToHom P.obj.property ≫ t.hom.specMap))) := by
   let : p.IsFibered := hp.isFibered
   exact nonempty_pullbackIso_iff_nonempty_underFiber p hp p.chosenPullbacks t.hom.specMap P.obj
 
@@ -150,7 +150,7 @@ variable (P : ChartedObject B S hS p c)
 public theorem ChartedObject.ring_eq : P.ring = P.obj.alg.carrier := rfl
 
 /-- The point of a charted object is the underlying object of its fibre element. -/
-public theorem ChartedObject.point_eq : P.point = P.obj.obj.1 := rfl
+public theorem ChartedObject.point_eq : P.point = P.obj.obj.val := rfl
 
 /-- `Spec A`, built from the raw structure morphism of a charted object, is the object of the
 site underlying the charted object. -/
@@ -161,7 +161,7 @@ public theorem ChartedObject.algebraOver_eq :
 form `p.obj x = algebraOver A B S hS toS hA`. -/
 public theorem ChartedObject.obj_eq_algebraOver :
     p.obj P.point = algebraOver P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem :=
-  P.obj.obj.2
+  P.obj.obj.property
 
 /-- The naive cotangent complex of a charted object is `NL_{A/Λ}` for its raw rings. -/
 public theorem ChartedObject.naiveCotangent_eq :
@@ -171,7 +171,7 @@ public theorem ChartedObject.naiveCotangent_eq :
 public theorem ChartedObject.tangent_eq (hp : p.IsFiberedInGroupoids)
     (hRS : SatisfiesRSStar B S hS p hp) :
     P.tangent hp hRS = tangentFunctor P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p
-      P.point P.obj.obj.2 hp hRS :=
+      P.point P.obj.obj.property hp hRS :=
   rfl
 
 /-- The factorization of a charted object is the raw-variable base factorization through the
@@ -187,7 +187,7 @@ public theorem ChartedObject.overScheme_eq_raw :
     P.overScheme_eq =
       (show (p ⋙ Over.post B.inclusion).obj P.point = Over.mk P.obj.alg.toScheme by
         change (Over.post B.inclusion).obj (p.obj P.point) = _
-        rw [P.obj.obj.2]
+        rw [P.obj.obj.property]
         rfl) :=
   rfl
 
@@ -234,7 +234,7 @@ public theorem NaiveObstructionAt.nonempty_underFiber_iff_comp_eq_zero
     (hq : D.q = algebraMap A' P.ring)
     (hchart : Spec.map (CommRingCat.ofHom (algebraMap c.ring A')) ≫ c.immersion =
       B.inclusion.map D.toS') :
-    Nonempty ((Under.post p).Fiber (Under.mk (eqToHom P.obj.obj.2 ≫ D.arrow))) ↔
+    Nonempty ((Under.post p).Fiber (Under.mk (eqToHom P.obj.obj.property ≫ D.arrow))) ↔
       ξ ≫ naiveCotangentBaseMap c.ring A' P.ring = 0 :=
   (hasLift_iff_nonempty_underFiber hp P.obj
       (P.deformationSituationOfThickening D)).symm.trans
@@ -252,7 +252,7 @@ public theorem NaiveObstructionAt.nonempty_underFiber_of_comp_eq_zero
       Spec.map (CommRingCat.ofHom (algebraMap c.ring A')) ≫ c.immersion =
         B.inclusion.map D.toS' →
       ξ ≫ naiveCotangentBaseMap c.ring A' P.ring = 0 →
-      Nonempty ((Under.post p).Fiber (Under.mk (eqToHom P.obj.obj.2 ≫ D.arrow))) :=
+      Nonempty ((Under.post p).Fiber (Under.mk (eqToHom P.obj.obj.property ≫ D.arrow))) :=
   fun _ _ _ _ _ D hq hchart =>
     (data.nonempty_underFiber_iff_comp_eq_zero D hq hchart).mpr
 
@@ -267,7 +267,7 @@ public theorem NaiveObstructionAt.comp_eq_zero_of_nonempty_underFiber
       D.q = algebraMap A' P.ring →
       Spec.map (CommRingCat.ofHom (algebraMap c.ring A')) ≫ c.immersion =
         B.inclusion.map D.toS' →
-      Nonempty ((Under.post p).Fiber (Under.mk (eqToHom P.obj.obj.2 ≫ D.arrow))) →
+      Nonempty ((Under.post p).Fiber (Under.mk (eqToHom P.obj.obj.property ≫ D.arrow))) →
       ξ ≫ naiveCotangentBaseMap c.ring A' P.ring = 0 :=
   fun _ _ _ _ _ D hq hchart =>
     (data.nonempty_underFiber_iff_comp_eq_zero D hq hchart).mp
@@ -328,7 +328,7 @@ public theorem NaiveObstructionAt.tangentEquiv_canonical
     (data : NaiveObstructionAt hp hRS P hΩ E ξ) :
     data.tangentEquiv (differentialsSiteModule c.ring P.ring B hΩ)
         (canonicalDeformationElement c.ring P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem
-          p P.point P.obj.obj.2 hp hRS hΩ c.immersion P.factorization).element =
+          p P.point P.obj.obj.property hp hRS hΩ c.immersion P.factorization).element =
       ξ ≫ naiveCotangentToDifferentials c.ring P.ring := by
   rw [data.tangentEquiv_apply, data.tangentMap_canonicalElement]
   exact (extZeroAddEquiv E _).symm_apply_apply _
@@ -341,17 +341,17 @@ public theorem NaiveObstructionAt.exists_tangentEquiv
     (data : NaiveObstructionAt hp hRS P hΩ E ξ) :
     ∃ teq : ∀ M : SiteModule P.ring B,
         ((tangentFunctor P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-            P.obj.obj.2 hp hRS).functor.obj M : Type (max (u + 1) v w)) ≃+
+            P.obj.obj.property hp hRS).functor.obj M : Type (max (u + 1) v w)) ≃+
           (E ⟶ (DerivedCategory.singleFunctor (ModuleCat.{u} P.ring) 0).obj M.obj),
       (∀ {M N : SiteModule P.ring B} (f : M ⟶ N)
           (z : (tangentFunctor P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-            P.obj.obj.2 hp hRS).functor.obj M),
+            P.obj.obj.property hp hRS).functor.obj M),
         teq N ((tangentFunctor P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-            P.obj.obj.2 hp hRS).functor.map f z) =
+            P.obj.obj.property hp hRS).functor.map f z) =
           teq M z ≫ (DerivedCategory.singleFunctor (ModuleCat.{u} P.ring) 0).map f.hom) ∧
       teq (differentialsSiteModule c.ring P.ring B hΩ)
           (canonicalDeformationElement c.ring P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem
-            p P.point P.obj.obj.2 hp hRS hΩ c.immersion P.factorization).element =
+            p P.point P.obj.obj.property hp hRS hΩ c.immersion P.factorization).element =
         ξ ≫ naiveCotangentToDifferentials c.ring P.ring :=
   ⟨data.tangentEquiv, fun f z => data.tangentEquiv_natural f z, data.tangentEquiv_canonical⟩
 

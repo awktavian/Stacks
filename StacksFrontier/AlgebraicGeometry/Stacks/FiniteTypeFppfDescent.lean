@@ -214,7 +214,7 @@ theorem hasPropertyOnEverySmoothDiagram_of_comp_of_fppf
   -- the two legs of `M` make the new diagram's top morphism `rU ≫ h`
   have twoiso : (equivalenceOverInvMap B S hS (𝒳 := M.pt) Uu eU ≫ M.snd) ≫ (S₀.paste T₀).fst ≅
       equivalenceOverInvMap B S hS (𝒳 := M.pt) Uu eU ≫
-        (M.fst ≫ (associatedMap B S hS h).1) := by
+        (M.fst ≫ (associatedMap B S hS h).val) := by
     refine Bicategory.associator _ _ _ ≪≫ Bicategory.whiskerLeftIso _ ?_
     exact (Bicategory.associator _ _ _).symm ≪≫
       Bicategory.whiskerRightIso M.iso.symm S₀.fst ≪≫ Bicategory.associator _ _ _ ≪≫

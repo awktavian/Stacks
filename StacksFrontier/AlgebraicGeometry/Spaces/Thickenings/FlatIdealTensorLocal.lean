@@ -37,9 +37,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X T : Algeb
 
 /-- On a chart carrying an affine square over `f`, the vanishing sieve of a relation with
 coefficients in the ideal of `f⁻¹(Z_T)`, pulled back to that chart, is a covering sieve. -/
-theorem pullback_kernelTensorVanishingSieve_mem (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
+theorem pullback_kernelTensorVanishingSieve_mem (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
     (F' : SheafOfModules.{u} (ringSheaf (smallEtaleRingedTopos B S hS X).O))
-    (hflat : IsFlatOver B S hS X.2 f.hom F') {W W₁ : SmallEtale B S hS X.1} (a₀ : W₁ ⟶ W)
+    (hflat : IsFlatOver B S hS X.property f.hom F') {W W₁ : SmallEtale B S hS X.obj} (a₀ : W₁ ⟶ W)
     (hW₁ : HasAffineChartDiagram B S hS f W₁) {n : ℕ}
     (ε : Fin n → RingHom.ker ((smallEtaleRingedToposHom B S hS
       (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))).fSharp.hom.app (op W)).hom)
@@ -48,9 +48,9 @@ theorem pullback_kernelTensorVanishingSieve_mem (f : X ⟶ T) (ZT : ClosedSubspa
     (Deformation.ToposThickening.kernelTensorVanishingSieve.{u, u + 1, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS
         (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))) F' ε s).pullback a₀ ∈
-        SmallEtale.topology B S hS X.1 W₁ := by
+        SmallEtale.topology B S hS X.obj W₁ := by
   refine hW₁.2.elim fun V h' => h'.elim fun q hq => ?_
-  let d : ChartDiagram B S hS X.1 T.1 f.hom :=
+  let d : ChartDiagram B S hS X.obj T.obj f.hom :=
     { U := W₁, V := V, g := q, comm := hq.1.symm }
   have : IsAffine (chartScheme d.U) := hW₁.1
   have : IsAffine (chartScheme d.V) := hq.2
@@ -60,7 +60,7 @@ theorem pullback_kernelTensorVanishingSieve_mem (f : X ⟶ T) (ZT : ClosedSubspa
     (Deformation.ToposThickening.sum_kernelRestr_smul_restr.{u, u + 1, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS
         (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))) F' a₀.op ε s hs)
-  refine smallEtale_sieve_of_pointwise_covering B S hS X.1 W₁ _ (fun z => ?_)
+  refine smallEtale_sieve_of_pointwise_covering B S hS X.obj W₁ _ (fun z => ?_)
   refine (exists_open_sum_tmul_eq_zero_of_isFlatOver B S hS f ZT F' hflat d
     (fun j => Deformation.ToposThickening.kernelRestr.{u, u + 1, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS
@@ -74,9 +74,9 @@ theorem pullback_kernelTensorVanishingSieve_mem (f : X ⟶ T) (ZT : ClosedSubspa
 /-- **A module flat over `T` has an injective action of the ideal of `f⁻¹(Z_T)`**, in the local
 form of `Deformation.ToposThickening.IdealTensorLocallyVanishes`.  This is the consequence of
 Stacks 08MQ that the argument of Stacks 08VU uses. -/
-theorem idealTensorLocallyVanishes_of_isFlatOver (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
+theorem idealTensorLocallyVanishes_of_isFlatOver (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
     (F' : SheafOfModules.{u} (ringSheaf (smallEtaleRingedTopos B S hS X).O))
-    (hflat : IsFlatOver B S hS X.2 f.hom F') :
+    (hflat : IsFlatOver B S hS X.property f.hom F') :
     Deformation.ToposThickening.IdealTensorLocallyVanishes.{u, u + 1, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS
         (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))) F' := by
@@ -84,13 +84,13 @@ theorem idealTensorLocallyVanishes_of_isFlatOver (f : X ⟶ T) (ZT : ClosedSubsp
   refine ⟨Deformation.ToposThickening.kernelTensorVanishingSieve.{u, u + 1, u, u + 1, u} _ F' ε s,
     ?_, fun W' g hg => hg⟩
   have hP : Sieve.generate (fun W₁ (_ : W₁ ⟶ W) => HasAffineChartDiagram B S hS f W₁) ∈
-      SmallEtale.topology B S hS X.1 W :=
+      SmallEtale.topology B S hS X.obj W :=
     mem_topology_of_hasAffineChartDiagram B S hS f W _
       (fun W₁ a ha => ⟨W₁, 𝟙 _, a, ha, Category.id_comp a⟩)
-  refine (SmallEtale.topology B S hS X.1).transitive hP _ (fun Y a ha => ?_)
+  refine (SmallEtale.topology B S hS X.obj).transitive hP _ (fun Y a ha => ?_)
   refine ha.elim fun W₁ h => h.elim fun k h => h.elim fun a₀ h => ?_
   rw [← h.2, Sieve.pullback_comp]
-  exact (SmallEtale.topology B S hS X.1).pullback_stable k
+  exact (SmallEtale.topology B S hS X.obj).pullback_stable k
     (pullback_kernelTensorVanishingSieve_mem B S hS f ZT F' hflat a₀ h.1 ε s
       ((Deformation.ToposThickening.sum_kernel_smul_eq_zero_iff.{u, u + 1, u, u + 1, u}
         (smallEtaleRingedToposHom B S hS

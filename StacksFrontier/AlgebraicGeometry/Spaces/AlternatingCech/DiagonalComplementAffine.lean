@@ -97,7 +97,7 @@ theorem isAffineHom_selfProd_hom (U : SpacesEtale B S hS X)
 over `X`**: its inclusion into the self-product is a closed immersion. -/
 theorem isAffineHom_diagonalComplement_hom (U : SpacesEtale B S hS X)
     (hU : IsAffineHom B S hS U.obj.hom.hom) (m : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom) :
+    (hsep : IsSeparated B S hS U.obj.hom.hom) :
     IsAffineHom B S hS (diagonalComplement B S hS X U (m + 1) hsep).obj.hom.hom := by
   rw [← hom_toSpaces_map_comp_structure B S hS X
     (diagonalComplementι B S hS X U (m + 1) hsep)]

@@ -39,8 +39,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry
 
 /-- **Perfectness and Tor amplitude are local on a scheme.** An object of `D(𝒪_Y)` whose
@@ -114,37 +112,37 @@ theorem AffineChart.isPerfect_and_hasTorAmplitude_restrict_homology
     [Module.Finite Γ(S.X, C.U) T.X₂] [Module.Projective Γ(S.X, C.U) T.X₂]
     (e : T.X₃ ≅ (HomologicalComplex.homologyFunctor (ModuleCat Γ(S.X, C.U))
       (ComplexShape.up ℤ) i).obj C.complex.toCochainComplex) :
-    IsPerfect.{u, u, u + 1} (X := C.U.1.toScheme.toRingedSpace)
-        ((Scheme.Modules.restrictFunctor C.U.1.ι).mapDerivedCategory.obj
+    IsPerfect.{u, u, u + 1} (X := C.U.val.toScheme.toRingedSpace)
+        ((Scheme.Modules.restrictFunctor C.U.val.ι).mapDerivedCategory.obj
           ((DerivedCategory.singleFunctor S.X.Modules 0).obj
             ((@DerivedCategory.homologyFunctor (OXMod S.X.toRingedSpace) _ _ S.hasDerivedCategory
               i).obj
               S.M))) ∧
-      HasTorAmplitude C.U.1.toScheme.toRingedSpace
-        ((Scheme.Modules.restrictFunctor C.U.1.ι).mapDerivedCategory.obj
+      HasTorAmplitude C.U.val.toScheme.toRingedSpace
+        ((Scheme.Modules.restrictFunctor C.U.val.ι).mapDerivedCategory.obj
           ((DerivedCategory.singleFunctor S.X.Modules 0).obj
             ((@DerivedCategory.homologyFunctor (OXMod S.X.toRingedSpace) _ _ S.hasDerivedCategory
               i).obj
               S.M))) (-1) 0 := by
   let R := Γ(S.X, C.U)
-  let j := C.U.2.isoSpec.hom
+  let j := C.U.property.isoSpec.hom
   let N := (tilde.functor R).obj T.X₃
   obtain ⟨hperf, htor⟩ := isPerfect_and_hasTorAmplitude_of_hasTwoTermFiniteLocallyFreeResolution N
     (hasTwoTermFiniteLocallyFreeResolution_tilde T hT)
-  let eK : (Scheme.Modules.restrictFunctor C.U.1.ι).mapDerivedCategory.obj
+  let eK : (Scheme.Modules.restrictFunctor C.U.val.ι).mapDerivedCategory.obj
         ((DerivedCategory.singleFunctor S.X.Modules 0).obj
           ((@DerivedCategory.homologyFunctor (OXMod S.X.toRingedSpace) _ _ S.hasDerivedCategory
               i).obj
               S.M)) ≅
       (Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj
         ((DerivedCategory.singleFunctor (Spec R).Modules 0).obj N) :=
-    ((Scheme.Modules.restrictFunctor C.U.1.ι).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (DerivedCategory.singleFunctor C.U.1.toScheme.Modules 0).mapIso
+    ((Scheme.Modules.restrictFunctor C.U.val.ι).mapDerivedCategorySingleFunctor 0).app _ ≪≫
+      (DerivedCategory.singleFunctor C.U.val.toScheme.Modules 0).mapIso
         (AffineChart.chartHomologyIso C i ≪≫
           (AffineChart.chartTilde C).mapIso e.symm) ≪≫
       (((Scheme.Modules.restrictFunctor j).mapDerivedCategorySingleFunctor 0).app N).symm
   refine ⟨Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
-      (X := C.U.1.toScheme.toRingedSpace) eK.symm
+      (X := C.U.val.toScheme.toRingedSpace) eK.symm
       (ComplexAndDivisorSituation.isPerfect_restrictFunctor_mapDerivedCategory j hperf), ?_⟩
   refine Stacks.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso.{u, u + 1} ?_ eK
   exact Stacks.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso.{u, u + 1}

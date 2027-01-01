@@ -101,21 +101,21 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V)
 
 /-! ### The two base rings -/
 
 /-- **The functions on a Zariski open of a chart scheme are the functions on the étale chart that
 open cuts out.**  This is `AlgebraicGeometry.Scheme.restrictFunctorΓ`, read through
 `AlgebraicGeometry.Space.openChartFunctor_comp_toScheme`, as a ring isomorphism. -/
-def chartOpenRingEquiv (W : SmallEtale B S hS X.1) (O : (chartScheme W).Opens) :
-    Γ(chartScheme W, O) ≃+* chartRing B S hS X.1 X.2 (openChart B S hS X.1 W O) :=
+def chartOpenRingEquiv (W : SmallEtale B S hS X.obj) (O : (chartScheme W).Opens) :
+    Γ(chartScheme W, O) ≃+* chartRing B S hS X.obj X.property (openChart B S hS X.obj W O) :=
   ((Scheme.restrictFunctorΓ (X := chartScheme W)).app (op O)).symm.commRingCatIsoToRingEquiv
 
 /-- `chartOpenRingEquiv` is evaluation of the inverse of the component of
 `AlgebraicGeometry.Scheme.restrictFunctorΓ` at `O`. -/
-theorem chartOpenRingEquiv_apply (W : SmallEtale B S hS X.1) (O : (chartScheme W).Opens)
+theorem chartOpenRingEquiv_apply (W : SmallEtale B S hS X.obj) (O : (chartScheme W).Opens)
     (r : Γ(chartScheme W, O)) :
     chartOpenRingEquiv B S hS X W O r =
       ((Scheme.restrictFunctorΓ (X := chartScheme W)).inv.app (op O)).hom r :=
@@ -133,19 +133,19 @@ restriction of `chartSchemeMap h` to `V₀` and its preimage, followed by the na
 theorem chartOpenRingEquiv_appLE {V₀ : (chartScheme V).Opens} {U' : (chartScheme V').Opens}
     (hle : U' ≤ chartSchemeMap h ⁻¹ᵁ V₀) (r : Γ(chartScheme V, V₀)) :
     chartOpenRingEquiv B S hS X V' U' (((chartSchemeMap h).appLE V₀ U' hle).hom r) =
-      chartRestrict (hF := X.2)
-          (openChartHomOfLE B S hS X.1 V' hle ≫ openChartRestrict B S hS X.1 h V₀)
+      chartRestrict (hF := X.property)
+          (openChartHomOfLE B S hS X.obj V' hle ≫ openChartRestrict B S hS X.obj h V₀)
         (chartOpenRingEquiv B S hS X V V₀ r) := by
   have hsq := ConcreteCategory.congr_hom
     (Scheme.restrictFunctorΓ_inv_app_comp_Γ_map_morphismRestrict (chartSchemeMap h) V₀) r
   have hnat := ConcreteCategory.congr_hom
-    ((chartSchemeRestrictionRingHom B S hS X.1 V').naturality (homOfLE hle).op)
+    ((chartSchemeRestrictionRingHom B S hS X.obj V').naturality (homOfLE hle).op)
     (((chartSchemeMap h).app V₀).hom r)
-  refine (hnat.trans (congrArg (fun w => chartRestrict (hF := X.2)
-    (openChartHomOfLE B S hS X.1 V' hle) w) hsq.symm)).trans ?_
+  refine (hnat.trans (congrArg (fun w => chartRestrict (hF := X.property)
+    (openChartHomOfLE B S hS X.obj V' hle) w) hsq.symm)).trans ?_
   exact (congrArg (fun φ => φ (chartOpenRingEquiv B S hS X V V₀ r))
-    (chartRestrict_comp (hF := X.2) (openChartRestrict B S hS X.1 h V₀)
-      (openChartHomOfLE B S hS X.1 V' hle))).symm
+    (chartRestrict_comp (hF := X.property) (openChartRestrict B S hS X.obj h V₀)
+      (openChartHomOfLE B S hS X.obj V' hle))).symm
 
 /-! ### The comparison on a pulled-back section -/
 
@@ -163,9 +163,9 @@ theorem chartSchemeModuleBaseChangeHom_app_pullbackSection
     (chartSchemeModuleBaseChangeHom B S hS X A h).val.app (op U')
         (Scheme.Modules.pullbackSection (chartSchemeMap h)
           (chartSchemeAlgebra B S hS X A V).underlyingModule V₀ U' hle a) =
-      A.right.obj.map (openChartHomOfLE B S hS X.1 V' hle ≫
-          openChartRestrict B S hS X.1 h V₀).op
-        (a : A.right.obj.obj (op (openChart B S hS X.1 V V₀))) := by
+      A.right.obj.map (openChartHomOfLE B S hS X.obj V' hle ≫
+          openChartRestrict B S hS X.obj h V₀).op
+        (a : A.right.obj.obj (op (openChart B S hS X.obj V V₀))) := by
   have hnat := PresheafOfModules.naturality_apply
     (chartSchemeModuleBaseChangeHom B S hS X A h).val (homOfLE hle).op
     (PresheafOfModules.Hom.app ((Scheme.Modules.pullbackPushforwardAdjunction
@@ -174,8 +174,8 @@ theorem chartSchemeModuleBaseChangeHom_app_pullbackSection
   refine Eq.trans hnat ?_
   rw [chartSchemeModuleBaseChangeHom_app_unit B S hS X A h V₀ a]
   exact (ConcreteCategory.congr_hom
-    (A.right.obj.map_comp (openChartRestrict B S hS X.1 h V₀).op
-      (openChartHomOfLE B S hS X.1 V' hle).op) a).symm
+    (A.right.obj.map_comp (openChartRestrict B S hS X.obj h V₀).op
+      (openChartHomOfLE B S hS X.obj V' hle).op) a).symm
 
 /-! ### Bijectivity on sections over a pair of affine opens -/
 
@@ -203,14 +203,14 @@ theorem bijective_chartSchemeModuleBaseChangeHom_app (hA : A.IsQuasicoherent)
       Γ((Scheme.Modules.pullback (chartSchemeMap h)).obj
         (chartSchemeAlgebra B S hS X A V).underlyingModule, U') :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let modM : Module (chartRing B S hS X.1 X.2 (openChart B S hS X.1 V V₀))
+  let modM : Module (chartRing B S hS X.obj X.property (openChart B S hS X.obj V V₀))
       Γ((chartSchemeAlgebra B S hS X A V).underlyingModule, V₀) :=
-    AlgebraSheaf.sectionsModule A (openChart B S hS X.1 V V₀)
-  let modN : Module (chartRing B S hS X.1 X.2 (openChart B S hS X.1 V' U'))
+    AlgebraSheaf.sectionsModule A (openChart B S hS X.obj V V₀)
+  let modN : Module (chartRing B S hS X.obj X.property (openChart B S hS X.obj V' U'))
       Γ((chartSchemeAlgebra B S hS X A V').underlyingModule, U') :=
-    AlgebraSheaf.sectionsModule A (openChart B S hS X.1 V' U')
-  let algChart := chartAlgebra (hF := X.2)
-    (openChartHomOfLE B S hS X.1 V' hle ≫ openChartRestrict B S hS X.1 h V₀)
+    AlgebraSheaf.sectionsModule A (openChart B S hS X.obj V' U')
+  let algChart := chartAlgebra (hF := X.property)
+    (openChartHomOfLE B S hS X.obj V' hle ≫ openChartRestrict B S hS X.obj h V₀)
   -- the two scalar actions on a module of sections agree through `chartOpenRingEquiv`
   have hsmulM : ∀ (r : Γ(chartScheme V, V₀))
       (m : Γ((chartSchemeAlgebra B S hS X A V).underlyingModule, V₀)),
@@ -240,14 +240,11 @@ theorem bijective_chartSchemeModuleBaseChangeHom_app (hA : A.IsQuasicoherent)
       (congrArg (fun z => z * chartOpenRingEquiv B S hS X V' U' p)
         (chartOpenRingEquiv_appLE B S hS X h hle r))) hsmulM with hΨdef
   set sbc := sectionsBaseChange A.underlyingModule
-    (openChartHomOfLE B S hS X.1 V' hle ≫ openChartRestrict B S hS X.1 h V₀) with hsbc
+    (openChartHomOfLE B S hS X.obj V' hle ≫ openChartRestrict B S hS X.obj h V₀) with hsbc
   -- the comparison intertwines the two base changes
   have hcomm : ∀ z, u (hbc.equiv z) = sbc (Ψ z) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero =>
-      exact (congrArg u (map_zero hbc.equiv)).trans
-        ((map_zero u).trans ((congrArg sbc (map_zero Ψ)).trans (map_zero sbc)).symm)
+    induction z using TensorProduct.inductionOn with
     | tmul t a =>
       refine Eq.trans (congrArg u (hbc.equiv_tmul t a)) ?_
       refine Eq.trans (u.map_smul t _) ?_
@@ -261,7 +258,7 @@ theorem bijective_chartSchemeModuleBaseChangeHom_app (hA : A.IsQuasicoherent)
       refine Eq.trans (map_add u _ _) ?_
       refine Eq.trans (congrArg₂ (· + ·) hz hz') ?_
       exact ((congrArg sbc (map_add Ψ z z')).trans (map_add sbc (Ψ z) (Ψ z'))).symm
-  have hbijI := bijective_sectionsBaseChange_openChartRestrict B S hS X.1 X.2
+  have hbijI := bijective_sectionsBaseChange_openChartRestrict B S hS X.obj X.property
     A.underlyingModule hA h hV₀ hU' hle
   have h2 : Function.Bijective fun z => sbc (Ψ z) := hbijI.comp Ψ.bijective
   refine (Function.Bijective.of_comp_iff u hbc.equiv.bijective).1 ?_
@@ -275,7 +272,7 @@ Affine opens are a basis of both chart schemes, so every point has an affine ope
 lying over an affine open of the target. -/
 theorem exists_affineOpens_le_preimage_chartSchemeMap (x : chartScheme V') :
     ∃ (V₀ : (chartScheme V).affineOpens) (U' : (chartScheme V').affineOpens),
-      x ∈ U'.1 ∧ U'.1 ≤ chartSchemeMap h ⁻¹ᵁ V₀.1 := by
+      x ∈ U'.val ∧ U'.val ≤ chartSchemeMap h ⁻¹ᵁ V₀.val := by
   obtain ⟨V₀, hV₀, hxV₀, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
     (chartScheme V).isBasis_affineOpens
     (show (chartSchemeMap h).base x ∈ (⊤ : (chartScheme V).Opens) from trivial)
@@ -301,11 +298,12 @@ theorem isIso_chartSchemeModuleBaseChangeHom (hA : A.IsQuasicoherent) :
     Stacks.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback _ _
   choose V₀ U' hmem hle using exists_affineOpens_le_preimage_chartSchemeMap B S hS X h
   refine Stacks.AlgebraicGeometry.AffineBaseChange.isIso_of_bijective_app_of_isOpenCover
-    (chartSchemeModuleBaseChangeHom B S hS X A h) (fun x => (U' x).1)
+    (chartSchemeModuleBaseChangeHom B S hS X A h) (fun x => (U' x).val)
     (TopologicalSpace.IsOpenCover.mk (eq_top_iff.2 fun z _ =>
       TopologicalSpace.Opens.mem_iSup.2 ⟨z, hmem z⟩))
-    (fun x => (U' x).2) fun x =>
-      bijective_chartSchemeModuleBaseChangeHom_app B S hS X A h hA (V₀ x).2 (U' x).2 (hle x)
+    (fun x => (U' x).property) fun x =>
+      bijective_chartSchemeModuleBaseChangeHom_app B S hS X A h hA (V₀ x).property (U'
+          x).property (hle x)
 
 /-- **The algebra-level chart base-change comparison of a quasi-coherent algebra sheaf is
 invertible**: the restriction of `A` to the smaller chart scheme is the base change along

@@ -70,17 +70,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
--- The derived pullback and the derived internal hom name the structure sheaf of a ringed space
--- differently, by `structureSheafRing` and by `Stacks.SheafOfModules.Tensor.ringSheaf`; the two
--- are the same sheaf of rings by `rfl`, and the statements below mix them.
--- `structureSheafRing` is `@[instance_reducible]`, so it is already unfolded both by instance
--- search and at `implicit` transparency, but its reduct stops at an explicit-constructor
--- projection while `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`;
--- these two Mathlib definitions are the gap between them.  They are needed here because
--- `derivedPullbackSheafHomMap` is applied to objects named at the `Modules` spelling.
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 variable {X X' S S' : Scheme.{u}}
 
 /-- `R𝓗om_{𝒪_X}(M, K)`, the derived internal hom of Stacks 08DI on a scheme. -/

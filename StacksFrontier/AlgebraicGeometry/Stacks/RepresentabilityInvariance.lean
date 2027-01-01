@@ -121,8 +121,8 @@ theorem isRepresentableByAlgebraicSpaces_iff_of_equivalences
       (𝟙 (𝒳'.val.p.obj x)) (α₀.inv.app x) := α.inv.isHomLift' x
   -- the comparison of the two 2-fibre products, for points `G'` and `G` related by `θ`
   have key (U : BigFppfOver B S hS)
-      (G' : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴'.val.obj)
-      (G : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (G' : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴'.val.obj)
+      (G : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (hG' : G' ⋙ 𝒴'.val.p = Over.map U.hom) (hG : G ⋙ 𝒴.val.p = Over.map U.hom)
       (θ : G' ⋙ b₀ ≅ G) (hθ : ∀ z, 𝒴.val.p.IsHomLift (𝟙 ((Over.map U.hom).obj z))
         (θ.hom.app z)) :

@@ -77,9 +77,8 @@ open Stacks.AlgebraicGeometry.TwistRigidity (degreeSectionOn degreeSectionOn_app
 
 namespace Stacks.AlgebraicGeometry.ThetaMultiplicative
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -99,8 +98,8 @@ comparison of the value at the image point, that value is `a / 1` at every point
 `a / 1` to `ψ a / ψ 1 = ψ a / 1`. -/
 public theorem twistPushforwardMap_degreeSectionOn (ψ : 𝒜 →+*ᵍ ℬ) (i : ℕ) (a : 𝒜 i)
     (U : (AlgebraicGeometry.Proj 𝒜).Opens) :
-    ((twistPushforwardMap 𝒜 ℬ ψ (i : ℤ)).val.app (op U)).hom' (degreeSectionOn 𝒜 i a.2 U) =
-      degreeSectionOn ℬ i (ψ.map_mem a.2)
+    ((twistPushforwardMap 𝒜 ℬ ψ (i : ℤ)).val.app (op U)).hom' (degreeSectionOn 𝒜 i a.property U) =
+      degreeSectionOn ℬ i (ψ.map_mem a.property)
         ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)) := by
   have hone : (ψ (1 : A)) = 1 := map_one ψ
   refine Subtype.ext (funext fun z => ?_)
@@ -111,16 +110,16 @@ public theorem twistPushforwardMap_degreeSectionOn (ψ : 𝒜 →+*ᵍ ℬ) (i :
     rw [hone]
     exact (ambientPoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).isPrime.one_notMem
   refine Eq.trans
-    (twistPushforwardMap_app_val 𝒜 ℬ ψ (i : ℤ) (op U) (degreeSectionOn 𝒜 i a.2 U) z) ?_
+    (twistPushforwardMap_app_val 𝒜 ℬ ψ (i : ℤ) (op U) (degreeSectionOn 𝒜 i a.property U) z) ?_
   refine Eq.trans (congrArg (twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z))
-    (degreeSectionOn_apply 𝒜 i a.2 U
+    (degreeSectionOn_apply 𝒜 i a.property U
       ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩)) ?_
   refine Eq.trans (twistFibreMap_mk 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z) (a : A) 1 hs hψs) ?_
   refine Eq.trans (congrArg (fun s => LocalizedModule.mk (M := B) (ψ (a : A)) s)
     (Subtype.ext hone :
       (⟨ψ (1 : A), hψs⟩ :
           (ambientPoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal.toIdeal.primeCompl) = 1)) ?_
-  exact (degreeSectionOn_apply ℬ i (ψ.map_mem a.2)
+  exact (degreeSectionOn_apply ℬ i (ψ.map_mem a.property)
     ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)) z).symm
 
 /-! ### The multiplicativity square -/
@@ -141,20 +140,20 @@ public theorem twistPushforwardMap_twistScalarSheafMap (ψ : 𝒜 →+*ᵍ ℬ) 
     (U : (AlgebraicGeometry.Proj 𝒜).Opens) (s : (twistingSheaf 𝒜 n).val.obj (op U)) :
     ((twistPushforwardMap 𝒜 ℬ ψ ((i : ℤ) + n)).val.app (op U)).hom'
         (((twistScalarSheafMap 𝒜 i n ((i : ℤ) + n) rfl a).val.app (op U)).hom s) =
-      ((twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩).val.app
+      ((twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩).val.app
           (op ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)))).hom
         (((twistPushforwardMap 𝒜 ℬ ψ n).val.app (op U)).hom' s) := by
   refine Eq.trans (congrArg
     (fun t => ((twistPushforwardMap 𝒜 ℬ ψ ((i : ℤ) + n)).val.app (op U)).hom' t)
     (twistScalarSheafMap_app_eq_absoluteTwistProduct 𝒜 i n a U s)) ?_
   refine Eq.trans (twistPushforwardMap_absoluteTwistProduct 𝒜 ℬ ψ (i : ℤ) n U
-    (degreeSectionOn 𝒜 i a.2 U) s) ?_
+    (degreeSectionOn 𝒜 i a.property U) s) ?_
   refine Eq.trans (congrArg
     (fun t => absoluteTwistProduct ℬ (i : ℤ) n
       ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)) t
       (((twistPushforwardMap 𝒜 ℬ ψ n).val.app (op U)).hom' s))
     (twistPushforwardMap_degreeSectionOn 𝒜 ℬ ψ i a U)) ?_
-  exact absoluteTwistProduct_degreeSectionOn_eq ℬ i n ⟨ψ a, ψ.map_mem a.2⟩
+  exact absoluteTwistProduct_degreeSectionOn_eq ℬ i n ⟨ψ a, ψ.map_mem a.property⟩
     ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)) _
 
 /-- The multiplicativity square written with
@@ -164,7 +163,7 @@ public theorem twistSection_twistScalarSheafMap (ψ : 𝒜 →+*ᵍ ℬ) (i : �
     (U : (AlgebraicGeometry.Proj 𝒜).Opens) (s : (twistingSheaf 𝒜 n).val.obj (op U)) :
     twistSection 𝒜 ℬ ψ ((i : ℤ) + n) U
         (((twistScalarSheafMap 𝒜 i n ((i : ℤ) + n) rfl a).val.app (op U)).hom s) =
-      ((twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.2⟩).val.app
+      ((twistScalarSheafMap ℬ i n ((i : ℤ) + n) rfl ⟨ψ a, ψ.map_mem a.property⟩).val.app
           (op ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)))).hom
         (twistSection 𝒜 ℬ ψ n U s) :=
   twistPushforwardMap_twistScalarSheafMap 𝒜 ℬ ψ i n a U s

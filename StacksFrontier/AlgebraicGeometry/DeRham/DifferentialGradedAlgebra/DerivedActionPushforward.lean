@@ -28,8 +28,6 @@ of the comparisons with the ordinary total tensor complex and with the degreewis
 
 @[expose] public section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory Opposite TopologicalSpace
 open Stacks.SheafOfModules.Tensor (ringSheaf sheafTensor)

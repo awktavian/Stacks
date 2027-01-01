@@ -41,9 +41,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 locally free module on the scheme of the chart.** -/
 theorem isFiniteLocallyFree_restrictToChartScheme (X : AlgebraicSpaces B S hS)
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hM : M.IsQuasicoherentOnSite)
-    (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite M) (A : SmallEtale B S hS X.1) :
+    (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite M) (A : SmallEtale B S hS X.obj) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      (restrictToChartScheme B S hS X.1 X.2 M A) := by
+      (restrictToChartScheme B S hS X.obj X.property M A) := by
   have h₁ : SheafOfModules.IsFiniteLocallyFreeOnSite (M.over A) := hfree.over A
   have h₂ := (isFiniteLocallyFreeOnSite_chartSmallEtaleRestriction_iff B S hS X M A).2 h₁
   have h₃ := SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso

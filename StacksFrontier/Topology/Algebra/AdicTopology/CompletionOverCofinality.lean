@@ -55,7 +55,7 @@ variable {B : Type u} {A : Type v} [CommRing B] [TopologicalSpace B] [CommRing A
 intersection of a weak ideal of definition with the given ideal is again one. -/
 public theorem exists_weakIdealOfDefinitionIndex_le
     (hB : TopologicalRing.IsWeaklyPreAdmissible B) (I : Ideal B) (hI : IsOpen (I : Set B)) :
-    ∃ J : TopologicalRing.WeakIdealOfDefinitionIndex B, (J.1 : Ideal B) ≤ I := by
+    ∃ J : TopologicalRing.WeakIdealOfDefinitionIndex B, (J.val : Ideal B) ≤ I := by
   obtain ⟨J, hJ⟩ := hB
   exact ⟨⟨J ⊓ I, ⟨hJ.1.inter hI, fun x hx => hJ.2 x hx.1⟩⟩, inf_le_right⟩
 

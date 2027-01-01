@@ -122,7 +122,7 @@ theorem generatesStalks_restrictedBasisSection
     GeneratesStalks (restrictedBasisSection k f I b) := by
   exact generatesStalks_restrictSection I (basisSection k f b) fun x =>
     exists_mem_nvCover_basisSection k f b h
-      (show ((openComplement I).ι.base x : X) ∈ openComplement I from x.2)
+      (show ((openComplement I).ι.base x : X) ∈ openComplement I from x.property)
 
 /-- **The ratios of a basis of `V_n`, read on the `i`-th chart of `X ∖ Z`, are the ratios of the
 restricted basis sections.** The comparison morphism from the chart to `X_{bᵢ}` is the restriction
@@ -484,7 +484,7 @@ variable {k f I L m}
 /-- A member of `V_n` restricts to zero on the closed subscheme, by definition of `V_n`. -/
 theorem pullbackGlobalSections_vanishingFamily (s : vanishingSections k f I L m) :
     pullbackGlobalSections I.subschemeι (tensorPowModule X L m)
-      (vanishingFamily k f I L m s) = 0 := s.2
+      (vanishingFamily k f I L m s) = 0 := s.property
 
 /-- A global section of `ℒ ^⊗ n` restricting to zero on the closed subscheme, as a member of
 `V_n`. -/
@@ -643,7 +643,7 @@ theorem isImmersion_toProjectiveSpaceOfVanishingSections
   obtain ⟨vv, hvv⟩ := Stacks.StalkwiseGeneration.exists_mem_nvOpen_of_span_eq_top
     (tensorPowModule X L n₁) (vanishingFamily k f I L n₁) ((openComplement I).ι.base x)
     (h₁ ((openComplement I).ι.base x)
-      (show ((openComplement I).ι.base x : X) ∈ openComplement I from x.2))
+      (show ((openComplement I).ι.base x : X) ∈ openComplement I from x.property))
   obtain ⟨α', hα'⟩ := exists_mem_nvCover_of_generatesStalks t ht ((openComplement I).ι.base x)
   -- the chosen product does not vanish at `x`, hence is a nonzero member of `V_n`
   have hxu : ((openComplement I).ι.base x) ∈ nvOpen (tensorPowModule X L n)
@@ -698,13 +698,13 @@ theorem isImmersion_toProjectiveSpaceOfVanishingSections
       0
   have hr'0 : restrictedBasisSection k f I b' 0 =
       restrictSection I (prodWith hc t (vanishingFamily k f I L n₁ vv) α') := by
-    show restrictSection I (vanishingFamily k f I L n (b' 0)) = _
+    change restrictSection I (vanishingFamily k f I L n (b' 0)) = _
     rw [hb'0]
     rfl
   have hWeq : nvCover (restrictedBasisSection k f I b') 0 =
       nvCover (fun β => restrictSection I
         (prodWith hc t (vanishingFamily k f I L n₁ vv) β)) α' := by
-    show nvOpen (restrictedPow I (L := L) (m := n)) (restrictedBasisSection k f I b' 0) = _
+    change nvOpen (restrictedPow I (L := L) (m := n)) (restrictedBasisSection k f I b' 0) = _
     rw [hr'0]
   have hnv0 : nvCover (restrictedBasisSection k f I b') 0 =
       (openComplement I).ι ⁻¹ᵁ (nvOpen (tensorPowModule X L a) (t α') ⊓
@@ -739,10 +739,10 @@ theorem isImmersion_toProjectiveSpaceOfVanishingSections
       rw [← hb'0, Module.Basis.repr_self, Finsupp.single_apply]
     rw [Ideal.eq_top_iff_one]
     refine Ideal.subset_span ⟨α', ?_⟩
-    show chartLinearForm N k 0 (fun l => b'.repr (prodVanishing k f I hc t vv α') l) = 1
+    change chartLinearForm N k 0 (fun l => b'.repr (prodVanishing k f I hc t vv α') l) = 1
     rw [chartLinearForm, Finset.sum_eq_single_of_mem (0 : Fin (N + 1)) (Finset.mem_univ _)
-      (fun l _ hl => by rw [hrepr l, if_neg (fun he => hl he.symm), map_zero, zero_mul]),
-      hrepr 0, if_pos rfl, map_one, one_mul,
+      (fun l _ hl => by rw [hrepr l, ite_eq_right (fun he => hl he.symm), map_zero, zero_mul]),
+      hrepr 0, ite_eq_left rfl, map_one, one_mul,
       Stacks.ProductFamilyRatio.chartCoordScheme_self]
   · -- the chart ring map carries the projection family to the ratios of the `t`-family
     intro β

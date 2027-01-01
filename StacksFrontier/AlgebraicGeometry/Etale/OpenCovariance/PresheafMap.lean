@@ -109,7 +109,7 @@ public theorem finiteSupportPushforwardGenerator_sheaf
         ((finiteSupportPushforward.{u, max (u + 1) v} B g
           (fun _ => inferInstance)).val.map φ).app (op V) =
       AddCommGrpCat.ofHom (supportedSectionsSheafMap B S.obj S.property φ
-        (baseChange B g V) E.1 (finiteSupport_isLocallyClosed B g V E)) ≫
+        (baseChange B g V) E.val (finiteSupport_isLocallyClosed B g V E)) ≫
         finiteSupportPushforwardGenerator B g G V E := by
   exact comp_eqToHom_eq_of_eq ((finiteSupportPushforward.{u, max (u + 1) v} B g
     (fun _ => inferInstance)).property.map_sheaf φ V E)
@@ -190,7 +190,7 @@ omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.
 realizing the image. -/
 public theorem covarianceColimitMap_ι_of_image (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
+    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
     colimit.ι (finiteSupportDiagram B (j ≫ f) ((openRestriction B j).obj F) V) E ≫
         covarianceColimitMap B j f F V =
       AddCommGrpCat.ofHom (covarianceSectionMap B j f F V E D hD) ≫
@@ -207,42 +207,43 @@ public structure CovarianceGeneratorData (V : SmallEtale B Y.obj Y.property)
   /-- The support of the extended section. -/
   support : FiniteSupport B f V
   /-- The support of the extended section is the image of the original support. -/
-  support_eq : support.1 = (openBaseChangeHom B j f V).base '' E.1
+  support_eq : support.val = (openBaseChangeHom B j f V).base '' E.val
   /-- The extension map on supported sections. -/
   sectionMap :
     supportedSections B X'.obj X'.property ((openRestriction B j).obj F)
-        (baseChange B (j ≫ f) V) E.1 (finiteSupport_isLocallyClosed B (j ≫ f) V E) →+
-      supportedSections B X.obj X.property F (baseChange B f V) support.1
+        (baseChange B (j ≫ f) V) E.val (finiteSupport_isLocallyClosed B (j ≫ f) V E) →+
+      supportedSections B X.obj X.property F (baseChange B f V) support.val
         (finiteSupport_isLocallyClosed B f V support)
   /-- The comparison of canonical support opens. -/
   openMap :
     openObject B X'.obj X'.property (baseChange B (j ≫ f) V)
-        (supportOpen B X'.obj X'.property (baseChange B (j ≫ f) V) E.1
+        (supportOpen B X'.obj X'.property (baseChange B (j ≫ f) V) E.val
           (finiteSupport_isLocallyClosed B (j ≫ f) V E)) ⟶
       (smallEtaleBaseChange B j).obj
         (openObject B X.obj X.property (baseChange B f V)
-          (supportOpen B X.obj X.property (baseChange B f V) support.1
+          (supportOpen B X.obj X.property (baseChange B f V) support.val
             (finiteSupport_isLocallyClosed B f V support)))
   /-- The comparison of canonical support opens lies over the induced open immersion. -/
   openMap_commutes :
     (SmallEtale.toScheme B X'.obj X'.property).map openMap ≫
         B.inclusion.map (pullback.fst
           ((openObject B X.obj X.property (baseChange B f V)
-            (supportOpen B X.obj X.property (baseChange B f V) support.1
+            (supportOpen B X.obj X.property (baseChange B f V) support.val
               (finiteSupport_isLocallyClosed B f V support))).obj.hom) j) ≫
-        (supportOpen B X.obj X.property (baseChange B f V) support.1
+        (supportOpen B X.obj X.property (baseChange B f V) support.val
           (finiteSupport_isLocallyClosed B f V support)).ι =
-      (supportOpen B X'.obj X'.property (baseChange B (j ≫ f) V) E.1
+      (supportOpen B X'.obj X'.property (baseChange B (j ≫ f) V) E.val
         (finiteSupport_isLocallyClosed B (j ≫ f) V E)).ι ≫ openBaseChangeHom B j f V
   /-- The extended section restricts to the original section on the open subscheme. -/
-  sectionMap_apply : ∀ s,
-    ((openRestriction B j).obj F).obj.map openMap.op
+  sectionMap_apply :
+    haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+    ∀ s, ((openRestriction B j).obj F).obj.map openMap.op
       ((((smallEtaleBaseChange B j).sheafAdjunctionContinuous
         AddCommGrpCat.{max (u + 1) v}
         (SmallEtale.topology B X.obj X.property)
         (SmallEtale.topology B X'.obj X'.property)).unit.app F).hom.app
           (op (openObject B X.obj X.property (baseChange B f V)
-            (supportOpen B X.obj X.property (baseChange B f V) support.1
+            (supportOpen B X.obj X.property (baseChange B f V) support.val
               (finiteSupport_isLocallyClosed B f V support))))
           (sectionMap s).val) = s.val
 
@@ -256,6 +257,7 @@ public def covarianceGeneratorData (V : SmallEtale B Y.obj Y.property)
   openMap_commutes := covarianceOpenMap_commutes B j f V E _
     (imageFiniteSupport_coe B j f V E)
   sectionMap_apply s := by
+    have := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     have hm : F.obj.map ((openPostcomposeAdjunction B j).counit.app
           (openCovarianceSupportObject B f V (imageFiniteSupport B j f V E))).op ≫
         F.obj.map ((openPostcompose B j).map
@@ -304,7 +306,7 @@ public def covariancePresheafApp
 public theorem covariancePresheafApp_generator
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B (j ≫ f) V)
-    (D : FiniteSupport B f V) (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
+    (D : FiniteSupport B f V) (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
     finiteSupportPushforwardGenerator B (j ≫ f) ((openRestriction B j).obj F) V E ≫
         covariancePresheafApp B j f F V =
       AddCommGrpCat.ofHom (covarianceSectionMap B j f F V E D hD) ≫
@@ -322,10 +324,10 @@ public theorem baseChange_image_support
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     {V V' : SmallEtale B Y.obj Y.property} (g : V' ⟶ V)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
-    (finiteSupportBaseChange B f F g D).support.1 =
+    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
+    (finiteSupportBaseChange B f F g D).support.val =
       (openBaseChangeHom B j f V').base ''
-        (finiteSupportBaseChange B (j ≫ f) ((openRestriction B j).obj F) g E).support.1 := by
+        (finiteSupportBaseChange B (j ≫ f) ((openRestriction B j).obj F) g E).support.val := by
   rw [(finiteSupportBaseChange B f F g D).support_eq,
     (finiteSupportBaseChange B (j ≫ f) ((openRestriction B j).obj F) g E).support_eq,
     hD, openBaseChangeHom_image_preimage]
@@ -336,9 +338,9 @@ omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.
 private theorem covarianceSectionMap_baseChange
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     {V V' : SmallEtale B Y.obj Y.property} (g : V' ⟶ V) (E : FiniteSupport B (j ≫ f) V)
-    (hD' : (finiteSupportBaseChange B f F g (imageFiniteSupport B j f V E)).support.1 =
+    (hD' : (finiteSupportBaseChange B f F g (imageFiniteSupport B j f V E)).support.val =
       (openBaseChangeHom B j f V').base ''
-        (finiteSupportBaseChange B (j ≫ f) ((openRestriction B j).obj F) g E).support.1) :
+        (finiteSupportBaseChange B (j ≫ f) ((openRestriction B j).obj F) g E).support.val) :
     AddCommGrpCat.ofHom
           (finiteSupportBaseChange B (j ≫ f) ((openRestriction B j).obj F) g E).sectionsMap ≫
         AddCommGrpCat.ofHom (covarianceSectionMap B j f F V'
@@ -382,9 +384,9 @@ public theorem covariancePresheafApp_naturality
       covariancePresheafApp B j f F V ≫
         ((wholeFiniteSupportPushforward.{u, v} B f).obj F).map g.op := by
   refine finiteSupportPushforwardGenerator_hom_ext B (j ≫ f) _ V fun E => ?_
-  have hD' : (finiteSupportBaseChange B f F g (imageFiniteSupport B j f V E)).support.1 =
+  have hD' : (finiteSupportBaseChange B f F g (imageFiniteSupport B j f V E)).support.val =
       (openBaseChangeHom B j f V').base ''
-        (finiteSupportBaseChange B (j ≫ f) ((openRestriction B j).obj F) g E).support.1 :=
+        (finiteSupportBaseChange B (j ≫ f) ((openRestriction B j).obj F) g E).support.val :=
     baseChange_image_support B j f F g E _ (imageFiniteSupport_coe B j f V E)
   exact comp_eq_of_square
     (finiteSupportPushforwardGenerator_restrict B (j ≫ f) ((openRestriction B j).obj F) g E)
@@ -407,14 +409,14 @@ private theorem covarianceSectionMap_sheaf_comp
     (F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     (φ : F ⟶ G) (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B (j ≫ f) V) :
     AddCommGrpCat.ofHom (supportedSectionsSheafMap B X'.obj X'.property
-        ((openRestriction B j).map φ) (baseChange B (j ≫ f) V) E.1
+        ((openRestriction B j).map φ) (baseChange B (j ≫ f) V) E.val
         (finiteSupport_isLocallyClosed B (j ≫ f) V E)) ≫
       AddCommGrpCat.ofHom (covarianceSectionMap B j f G V E _
         (imageFiniteSupport_coe B j f V E)) =
     AddCommGrpCat.ofHom (covarianceSectionMap B j f F V E _
         (imageFiniteSupport_coe B j f V E)) ≫
       AddCommGrpCat.ofHom (supportedSectionsSheafMap B X.obj X.property φ
-        (baseChange B f V) (imageFiniteSupport B j f V E).1
+        (baseChange B f V) (imageFiniteSupport B j f V E).val
         (finiteSupport_isLocallyClosed B f V (imageFiniteSupport B j f V E))) :=
   AddCommGrpCat.hom_ext (covarianceSectionMap_sheaf B j f F G φ V E _
     (imageFiniteSupport_coe B j f V E)).symm
@@ -427,7 +429,7 @@ public theorem covariancePresheafMap_naturality
       covariancePresheafMap B j f F ≫ (wholeFiniteSupportPushforward.{u, v} B f).map φ := by
   apply NatTrans.ext
   funext V
-  show ((openFiniteSupportPushforward.{u, v} B j f).map φ).app V ≫
+  change ((openFiniteSupportPushforward.{u, v} B j f).map φ).app V ≫
       covariancePresheafApp B j f G V.unop =
     covariancePresheafApp B j f F V.unop ≫
       ((wholeFiniteSupportPushforward.{u, v} B f).map φ).app V
@@ -504,7 +506,9 @@ public abbrev openShriekPushforward :
 support under an open immersion of the source. -/
 @[stacks 0F6S "covariance"]
 public def openCovarianceShriekMap :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     openShriekPushforward.{u, v} B j f ⟶ fShriekFunctor.{u, v} B f :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   (Functor.associator _ _ _).inv ≫
     Functor.whiskerRight (openCovariancePresheafMap B j f).val
       (presheafToSheaf (SmallEtale.topology B Y.obj Y.property)

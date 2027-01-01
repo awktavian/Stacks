@@ -84,7 +84,7 @@ theorem exists_addEquiv_stalk_conormalDifferential (z : Z) :
             (Scheme.Hom.relativeDifferentials q)).val.presheaf (i.liftCoborder ⁻¹ᵁ V) z hz
           (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
             (Scheme.Hom.relativeDifferentials q)).val.app (op V)
-            ((Scheme.Hom.universalRelativeDerivation q).d s.1))) := by
+            ((Scheme.Hom.universalRelativeDerivation q).d s.val))) := by
     refine Eq.trans (stalkAb_map_germ (conormalDifferential i p) z
       (i.liftCoborder ⁻¹ᵁ V) hz _) ?_
     refine Eq.trans (congrArg (TopCat.Presheaf.germ (C := Ab.{u})
@@ -104,13 +104,13 @@ theorem exists_addEquiv_stalk_conormalDifferential (z : Z) :
             (Scheme.Hom.relativeDifferentials q)).val.presheaf (i.liftCoborder ⁻¹ᵁ V) z hz
           (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
             (Scheme.Hom.relativeDifferentials q)).val.app (op V)
-            ((Scheme.Hom.universalRelativeDerivation q).d s.1)) := by
+            ((Scheme.Hom.universalRelativeDerivation q).d s.val)) := by
     rw [hcgerm]
     exact ψ.symm_apply_apply _
   have h5 := KaehlerDifferential.kerCotangentToTensor_toCotangent R A C
-    ⟨(i.coborderRange.toScheme).presheaf.germ V (i.liftCoborder.base z) hz s.1,
+    ⟨(i.coborderRange.toScheme).presheaf.germ V (i.liftCoborder.base z) hz s.val,
       germ_mem_ker_stalkMap i.liftCoborder z V hz s⟩
-  exact (congrArg eM h2).trans ((heMgerm V hz s.1).trans (h5.symm.trans
+  exact (congrArg eM h2).trans ((heMgerm V hz s.val).trans (h5.symm.trans
     (congrArg (KaehlerDifferential.kerCotangentToTensor R A C) (heL V hz s).symm)))
 
 /-- Changing the base point of a tower of stalks along an equality of morphisms. -/

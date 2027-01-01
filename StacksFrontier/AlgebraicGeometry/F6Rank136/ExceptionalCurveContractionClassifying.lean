@@ -111,8 +111,8 @@ public theorem isIso_of_comp_blowUpToBase_eq_of_isBirational {X Y : Scheme.{u}} 
     Stacks.ResolutionOfSurfaces.isNoetherian_blowUp I
   have : IsSeparated (AlgebraicGeometry.blowUpToBase I) :=
     Stacks.RelativeProj.Situation.isSeparated_relativeProjToBase _
-  have hproper : IsProper g :=
-    isProper_of_isProper_of_isSeparated g (AlgebraicGeometry.blowUpToBase I) f hg
+  have : IsProper (g ≫ AlgebraicGeometry.blowUpToBase I) := hg ▸ inferInstance
+  have hproper : IsProper g := .of_comp g (AlgebraicGeometry.blowUpToBase I)
   refine isIso_of_isBirational_of_forall_isNormal_quasiFiniteAt g hbir fun w ↦ ?_
   by_cases hw : AlgebraicGeometry.blowUpToBase I w = z
   · obtain ⟨x, hx, hqfx⟩ := hqf w hw

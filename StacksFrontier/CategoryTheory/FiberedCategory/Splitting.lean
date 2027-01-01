@@ -469,7 +469,7 @@ lemma comp_eqToHom_comp_map {V U : 𝒮} {y : p.Fiber U} {f f' : V ⟶ U} (hf : 
 /-- The comparison functor `𝒮_F ⥤ 𝒳` attached to a split cleavage. -/
 noncomputable def IsSplitCleavage.fromGrothendieck (h : c.IsSplitCleavage) :
     (∫ᶜ h.isSplitting.presheafOfCategories.toPseudofunctor') ⥤ 𝒳 where
-  obj X := (X.fiber : p.Fiber X.base).1
+  obj X := (X.fiber : p.Fiber X.base).val
   map {_ Y} u := Fiber.fiberInclusion.map u.fiber ≫ c.map u.base Y.fiber
   map_id X := by
     simp only [CoGrothendieck.categoryStruct_id_base, CoGrothendieck.categoryStruct_id_fiber,
@@ -532,7 +532,7 @@ lemma IsSplitCleavage.toGrothendieck_comp_forget (h : c.IsSplitCleavage) :
 /-- `fromGrothendieck` is strictly a functor over `𝒮`. -/
 lemma IsSplitCleavage.fromGrothendieck_comp_p (h : c.IsSplitCleavage) :
     h.fromGrothendieck ⋙ p = CoGrothendieck.forget _ :=
-  Functor.ext (fun X => X.fiber.2) fun X Y u => by
+  Functor.ext (fun X => X.fiber.property) fun X Y u => by
     have := h.isHomLift_fromGrothendieck_map u
     exact IsHomLift.fac' p u.base (h.fromGrothendieck.map u)
 
@@ -610,7 +610,7 @@ noncomputable def transport (hG : G ⋙ q = p) (hH : H ⋙ p = q) (hGH : G ⋙ H
     (hHG : H ⋙ G = 𝟭 𝒴) (d : q.ChoiceOfPullbacks) : p.ChoiceOfPullbacks where
   obj {V U} f x := (fiberMap q p H hH V).obj (d.obj f ((fiberMap p q G hG U).obj x))
   map {_ U} f x :=
-    H.map (d.map f ((fiberMap p q G hG U).obj x)) ≫ eqToHom (Functor.congr_obj hGH x.1)
+    H.map (d.map f ((fiberMap p q G hG U).obj x)) ≫ eqToHom (Functor.congr_obj hGH x.val)
   isStronglyCartesian {V U} f x := by
     have hfull : H.Full := full_of_comp_eq_id hGH hHG
     have hfaithful : H.Faithful := faithful_of_comp_eq_id hHG
@@ -621,14 +621,15 @@ noncomputable def transport (hG : G ⋙ q = p) (hH : H ⋙ p = q) (hGH : G ⋙ H
       rw [hH]; exact d.isStronglyCartesian f _
     have hHcart : p.IsStronglyCartesian f (H.map (d.map f ((fiberMap p q G hG U).obj x))) :=
       isStronglyCartesian_map H hsurj f _
-    have hlift : p.IsHomLift (𝟙 U) (eqToHom (Functor.congr_obj hGH x.1)) :=
-      IsHomLift.of_fac' p _ _ ((congrArg p.obj (Functor.congr_obj hGH x.1)).trans x.2) x.2
+    have hlift : p.IsHomLift (𝟙 U) (eqToHom (Functor.congr_obj hGH x.val)) :=
+      IsHomLift.of_fac' p _ _ ((congrArg p.obj (Functor.congr_obj hGH x.val)).trans
+          x.property) x.property
         (by simp [eqToHom_map])
-    have hiso : p.IsStronglyCartesian (𝟙 U) (eqToHom (Functor.congr_obj hGH x.1)) :=
+    have hiso : p.IsStronglyCartesian (𝟙 U) (eqToHom (Functor.congr_obj hGH x.val)) :=
       IsStronglyCartesian.of_isIso p (𝟙 U) _
     have hcomp : p.IsStronglyCartesian (f ≫ 𝟙 U)
         (H.map (d.map f ((fiberMap p q G hG U).obj x)) ≫
-          eqToHom (Functor.congr_obj hGH x.1)) := inferInstance
+          eqToHom (Functor.congr_obj hGH x.val)) := inferInstance
     simpa using hcomp
 
 /-- The chosen pullback of the transported choice of pullbacks, in terms of the given one. -/
@@ -643,7 +644,7 @@ lemma transport_obj (hG : G ⋙ q = p) (hH : H ⋙ p = q) (hGH : G ⋙ H = 𝟭 
 lemma transport_map (hG : G ⋙ q = p) (hH : H ⋙ p = q) (hGH : G ⋙ H = 𝟭 𝒳) (hHG : H ⋙ G = 𝟭 𝒴)
     (d : q.ChoiceOfPullbacks) {V U : 𝒮} (f : V ⟶ U) (x : p.Fiber U) :
     (transport hG hH hGH hHG d).map f x =
-      H.map (d.map f ((fiberMap p q G hG U).obj x)) ≫ eqToHom (Functor.congr_obj hGH x.1) := rfl
+      H.map (d.map f ((fiberMap p q G hG U).obj x)) ≫ eqToHom (Functor.congr_obj hGH x.val) := rfl
 
 /-- **The transport of a split cleavage along a strict isomorphism over `𝒮` is a split cleavage.**
 Both identities of objects come from the identifications `H (G x) = x` and `G (H y) = y`, and both
@@ -656,7 +657,7 @@ lemma IsSplitCleavage.transport (hG : G ⋙ q = p) (hH : H ⋙ p = q) (hGH : G �
       (ChoiceOfPullbacks.transport hG hH hGH hHG d).obj (𝟙 U) x = x := fun U x =>
     (transport_obj hG hH hGH hHG d (𝟙 U) x).trans
       ((congrArg (fiberMap q p H hH U).obj (hd.obj_id U _)).trans
-        (Subtype.ext (Functor.congr_obj hGH x.1)))
+        (Subtype.ext (Functor.congr_obj hGH x.val)))
   have hobj_comp : ∀ {W V U : 𝒮} (g : W ⟶ V) (f : V ⟶ U) (x : p.Fiber U),
       (ChoiceOfPullbacks.transport hG hH hGH hHG d).obj (g ≫ f) x =
         (ChoiceOfPullbacks.transport hG hH hGH hHG d).obj g
@@ -779,17 +780,17 @@ of categories `F`: the chosen pullback of `(U, z)` along `f : V ⟶ U` is `(V, F
 chosen cartesian lift is `(f, 𝟙)`. -/
 noncomputable def presheafOfCategoriesCleavage :
     (CoGrothendieck.forget F.toPseudofunctor').ChoiceOfPullbacks where
-  obj f y := ⟨domainCartesianLift y.1.fiber (f ≫ eqToHom y.2.symm), rfl⟩
-  map f y := cartesianLift y.1.fiber (f ≫ eqToHom y.2.symm)
+  obj f y := ⟨domainCartesianLift y.val.fiber (f ≫ eqToHom y.property.symm), rfl⟩
+  map f y := cartesianLift y.val.fiber (f ≫ eqToHom y.property.symm)
   isStronglyCartesian _f y :=
-    Functor.isStronglyCartesian_of_comp_eqToHom y.2.symm
-      (isStronglyCartesian_homCartesianLift y.1.fiber _)
+    Functor.isStronglyCartesian_of_comp_eqToHom y.property.symm
+      (isStronglyCartesian_homCartesianLift y.val.fiber _)
 
 /-- The chosen pullback of `𝒮_F` along an identity is the object itself. -/
 lemma presheafOfCategoriesCleavage_obj_id (U : 𝒮)
     (y : (CoGrothendieck.forget F.toPseudofunctor').Fiber U) :
     (presheafOfCategoriesCleavage F).obj (𝟙 U) y = y :=
-  Subtype.ext (CoGrothendieck.mk_eq_mk_of_map_eq_eqToHom F y.2.symm (by simp) y.1.fiber)
+  Subtype.ext (CoGrothendieck.mk_eq_mk_of_map_eq_eqToHom F y.property.symm (by simp) y.val.fiber)
 
 /-- The chosen cartesian lift of `𝒮_F` along an identity is the identity. -/
 lemma presheafOfCategoriesCleavage_map_id (U : 𝒮)
@@ -797,16 +798,16 @@ lemma presheafOfCategoriesCleavage_map_id (U : 𝒮)
     (presheafOfCategoriesCleavage F).map (𝟙 U) y =
       eqToHom (congrArg Functor.Fiber.fiberInclusion.obj
         (presheafOfCategoriesCleavage_obj_id F U y)) :=
-  CoGrothendieck.cartesianLift_eq_eqToHom F y.2.symm (by simp) y.1.fiber _
+  CoGrothendieck.cartesianLift_eq_eqToHom F y.property.symm (by simp) y.val.fiber _
 
 /-- The chosen pullbacks of `𝒮_F` are strictly compatible with composition. -/
 lemma presheafOfCategoriesCleavage_obj_comp {W V U : 𝒮} (g : W ⟶ V) (f : V ⟶ U)
     (y : (CoGrothendieck.forget F.toPseudofunctor').Fiber U) :
     (presheafOfCategoriesCleavage F).obj (g ≫ f) y =
       (presheafOfCategoriesCleavage F).obj g ((presheafOfCategoriesCleavage F).obj f y) := by
-  have hV : eqToHom ((presheafOfCategoriesCleavage F).obj f y).2.symm = 𝟙 V := rfl
+  have hV : eqToHom ((presheafOfCategoriesCleavage F).obj f y).property.symm = 𝟙 V := rfl
   exact Subtype.ext (congrArg (fun v => (⟨W, v⟩ : ∫ᶜ F.toPseudofunctor'))
-    (Functor.toPseudofunctor'_map_obj_of_eq_comp F (by rw [hV]; simp) y.1.fiber))
+    (Functor.toPseudofunctor'_map_obj_of_eq_comp F (by rw [hV]; simp) y.val.fiber))
 
 /-- The chosen cartesian lifts of `𝒮_F` are strictly compatible with composition. -/
 lemma presheafOfCategoriesCleavage_map_comp {W V U : 𝒮} (g : W ⟶ V) (f : V ⟶ U)
@@ -816,8 +817,8 @@ lemma presheafOfCategoriesCleavage_map_comp {W V U : 𝒮} (g : W ⟶ V) (f : V 
           (presheafOfCategoriesCleavage_obj_comp F g f y)) ≫
         (presheafOfCategoriesCleavage F).map g ((presheafOfCategoriesCleavage F).obj f y) ≫
         (presheafOfCategoriesCleavage F).map f y := by
-  have hV : eqToHom ((presheafOfCategoriesCleavage F).obj f y).2.symm = 𝟙 V := rfl
-  exact CoGrothendieck.cartesianLift_eq_eqToHom_comp F (by rw [hV]; simp) y.1.fiber _
+  have hV : eqToHom ((presheafOfCategoriesCleavage F).obj f y).property.symm = 𝟙 V := rfl
+  exact CoGrothendieck.cartesianLift_eq_eqToHom_comp F (by rw [hV]; simp) y.val.fiber _
 
 /-- **The canonical choice of pullbacks of `𝒮_F` is a split cleavage.** This is the half of
 Stacks 02XX that produces a split cleavage out of a splitness witness, before transporting it along

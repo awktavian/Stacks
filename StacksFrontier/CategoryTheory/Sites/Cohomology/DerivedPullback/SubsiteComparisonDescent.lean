@@ -53,6 +53,11 @@ the arrows of `Sm` over the `t i`, it is cartesian along the image of every arro
 * [Stacks Project, Tag 0H0K](https://stacks.math.columbia.edu/tag/0H0K)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.FullyFaithfulSubsite.preservesFiniteColimits_pushforwardTopos
+attribute [local instance]
+  Stacks.Cohomology.FullyFaithfulSubsite.preservesFiniteLimits_pushforwardTopos
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -185,7 +190,7 @@ theorem isCartesianPresheaf_of_cover [HasPullbacks C]
   let W : I → C := fun i => pullback (p i) (ht.from X'.unop)
   let gw : ∀ i, W i ⟶ X'.unop := fun i => pullback.snd (p i) (ht.from X'.unop)
   have hcoverV : Sieve.ofArrows W gw ∈ J X'.unop := by
-    show Sieve.generate (Presieve.ofArrows W gw) ∈ J X'.unop
+    change Sieve.generate (Presieve.ofArrows W gw) ∈ J X'.unop
     rw [Presieve.ofArrows_pullback, Sieve.pullbackArrows_comm]
     exact J.pullback_stable _ hcov
   have hsfV : Presieve.IsSheafFor (M.presheaf ⋙ forget AddCommGrpCat)

@@ -57,7 +57,7 @@ variable [LocallySmall.{w} C]
 `Φ.over x` at `(V ⟶ X)` is an element `y` of `Φ.fiber.obj V` lying over `x`.  This is the
 resulting functor to the category of elements of `Φ.fiber`. -/
 def overElements : (Φ.over x).fiber.Elements ⥤ Φ.fiber.Elements where
-  obj u := Φ.fiber.elementsMk u.1.left u.2.val
+  obj u := Φ.fiber.elementsMk u.obj.left u.val.val
   map f := Functor.Elements.homMk f.hom.left (congrArg Subtype.val f.map_val)
 
 /-- `overElements` is compatible with the projections to `C`: it covers the forgetful functor

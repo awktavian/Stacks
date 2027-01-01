@@ -114,9 +114,9 @@ variable {W X Y Z : AlgebraicSpaces B S hS}
 /-- The image of an object of the spaces-étale site lies in the image of any object it maps
 to: a morphism of the site is a morphism over the base. -/
 theorem range_pointsMap_le_of_spacesEtale_hom {V V' : SpacesEtale B S hS Y} (g : V ⟶ V') :
-    Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).1 V.1.hom.hom) ⊆
-      Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V').1 V'.1.hom.hom) := by
-  have hw : ((SpacesEtale.toSpaces B S hS Y).map g).hom ≫ V'.1.hom.hom = V.1.hom.hom :=
+    Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).obj V.obj.hom.hom) ⊆
+      Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V').obj V'.obj.hom.hom) := by
+  have hw : ((SpacesEtale.toSpaces B S hS Y).map g).hom ≫ V'.obj.hom.hom = V.obj.hom.hom :=
     congrArg (fun q => q.hom) (Over.w ((SpacesEtale.inclusion B S hS Y).map g))
   rintro x ⟨y, rfl⟩
   exact ⟨pointsMap B S hS _ ((SpacesEtale.toSpaces B S hS Y).map g).hom y,
@@ -140,8 +140,8 @@ their common source maps into the complement of `Z`, where `Q` vanishes, and the
 theorem isIso_map_from_idObj {A : Type w} [Category.{w'} A]
     (Q : Sheaf (SpacesEtale.topology B S hS Y) A)
     (hzero : ∀ V' : SpacesEtale B S hS Y,
-      Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V').1 V'.1.hom.hom) ⊆
-          (Set.range (pointsMap B S hS Z.1 iY.hom))ᶜ →
+      Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V').obj V'.obj.hom.hom) ⊆
+          (Set.range (pointsMap B S hS Z.obj iY.hom))ᶜ →
         IsZero (Q.obj.obj (op V')))
     (hk : IsPullback k.hom iX.hom iY.hom f.hom) :
     IsIso (Q.obj.map ((SpacesEtale.isTerminal_idObj B S hS Y).from
@@ -205,7 +205,7 @@ variable {W X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f
 subspace `Z`, transported along the inverse of the equivalence of Stacks 03G1 to a sheaf on the
 spaces-étale site of `Y`, where `Y` itself is an object. -/
 abbrev spacesSectionsWithSupportInClosedSubspace :
-    Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1} ⥤
+    Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1} ⥤
       Sheaf (SpacesEtale.topology B S hS Y) AddCommGrpCat.{u + 1} :=
   closedSectionsWithSupport.{u + 1} B S hS iY ⋙
     (spacesEtaleChartRestriction B S hS Y (A := AddCommGrpCat.{u + 1})).inv
@@ -224,13 +224,13 @@ abbrev terminalToEtaleObjectRestriction :
 image misses `Z`: its restriction to the charts is `ℋ_Z(F)` itself, by the counit of the
 equivalence of Stacks 03G1. -/
 theorem isZero_obj_spacesSectionsWithSupportInClosedSubspace
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
     (V : SpacesEtale B S hS Y)
-    (hV : Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).1 V.1.hom.hom) ⊆
-      (Set.range (pointsMap B S hS Z.1 iY.hom))ᶜ) :
+    (hV : Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).obj V.obj.hom.hom) ⊆
+      (Set.range (pointsMap B S hS Z.obj iY.hom))ᶜ) :
     IsZero (((spacesSectionsWithSupportInClosedSubspace B S hS iY).obj G).obj.obj (op V)) :=
   isZero_obj_of_spacesEtaleChartRestriction_iso B S hS Y
-    (Set.range (pointsMap B S hS Z.1 iY.hom)) G _
+    (Set.range (pointsMap B S hS Z.obj iY.hom)) G _
     ((spacesEtaleChartRestriction B S hS Y (A := AddCommGrpCat.{u + 1})).asEquivalence.counitIso.app
       ((closedSectionsWithSupport.{u + 1} B S hS iY).obj G)) V hV
 
@@ -240,7 +240,7 @@ include hiY in
 /-- The excision isomorphism at the spaces-étale avatar of `ℋ_Z(F)`. -/
 theorem isIso_terminalToEtaleObjectRestriction_app
     (hk : IsPullback k.hom iX.hom iY.hom f.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) :
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) :
     IsIso ((Functor.whiskerLeft (spacesSectionsWithSupportInClosedSubspace B S hS iY)
       (terminalToEtaleObjectRestriction B S hS f hf)).app G) :=
   isIso_map_from_idObj B S hS f hf iY hiY _
@@ -278,8 +278,8 @@ def closedGlobalSectionsWithSupportTerminalIso :
         (ΓTerminalNatIso B S hS Y) ≪≫
       Functor.isoWhiskerRight
         (spacesEtaleChartRestriction B S hS Y (A := AddCommGrpCat.{u + 1})).asEquivalence.counitIso
-        (Sheaf.Γ (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) ≪≫
-      (Sheaf.Γ (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}).leftUnitor)
+        (Sheaf.Γ (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) ≪≫
+      (Sheaf.Γ (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}).leftUnitor)
 
 /-- Sections at `X` of the spaces-étale avatar of `ℋ_Z(F)` are the global sections, over the
 small étale site of `X`, of `f⁻¹ℋ_Z(F)`.
@@ -293,7 +293,7 @@ def etaleObjectSectionsIso :
         (sheafSections (SpacesEtale.topology B S hS Y) AddCommGrpCat.{u + 1}).obj
           (op (etaleObject B S hS f hf)) ≅
       etaleAbelianRestriction.{u + 1} B S hS f hf ⋙
-        Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
+        Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} :=
   Functor.isoWhiskerLeft
       ((spacesEtaleChartRestriction B S hS Y (A := AddCommGrpCat.{u + 1})).inv ⋙
         (spacesEtalePostcomp B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
@@ -302,9 +302,9 @@ def etaleObjectSectionsIso :
     Functor.isoWhiskerRight
       (spacesEtaleChartRestriction B S hS Y (A := AddCommGrpCat.{u + 1})).asEquivalence.counitIso
       (etaleAbelianRestriction.{u + 1} B S hS f hf ⋙
-        Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) ≪≫
+        Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}) ≪≫
     (etaleAbelianRestriction.{u + 1} B S hS f hf ⋙
-      Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).leftUnitor
+      Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).leftUnitor
 
 include hiY in
 /-- **Stacks 0A4P, conclusion (2) in degree zero.**  Let `f : X ⟶ Y` be an étale morphism of
@@ -325,8 +325,8 @@ def closedGlobalSectionsWithSupportEtaleExcisionIso
     closedGlobalSectionsWithSupport B S hS iY ≅
       etaleAbelianRestriction.{u + 1} B S hS f hf ⋙
         closedGlobalSectionsWithSupport B S hS iX :=
-  haveI hrange : Set.range (pointsMap B S hS W.1 iX.hom) =
-      pointsMap B S hS X.1 f.hom ⁻¹' Set.range (pointsMap B S hS Z.1 iY.hom) := by
+  haveI hrange : Set.range (pointsMap B S hS W.obj iX.hom) =
+      pointsMap B S hS X.obj f.hom ⁻¹' Set.range (pointsMap B S hS Z.obj iY.hom) := by
     have h := preimage_image_pointsMap_of_isPullback B S hS hk Set.univ
     simpa [Set.image_univ] using h.symm
   (closedGlobalSectionsWithSupportTerminalIso B S hS iY).symm ≪≫
@@ -335,10 +335,10 @@ def closedGlobalSectionsWithSupportEtaleExcisionIso
       (etaleObjectSectionsIso B S hS f hf) ≪≫
     Functor.isoWhiskerRight
       (sectionsWithSupportEtaleRestrictionIso.{u + 1} B S hS f hf
-        (Set.range (pointsMap B S hS Z.1 iY.hom)))
-      (Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) ≪≫
+        (Set.range (pointsMap B S hS Z.obj iY.hom)))
+      (Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}) ≪≫
     Functor.isoWhiskerLeft (etaleAbelianRestriction.{u + 1} B S hS f hf)
-      (eqToIso (congrArg (fun T => globalSectionsWithSupport B S hS X.1 T) hrange.symm))
+      (eqToIso (congrArg (fun T => globalSectionsWithSupport B S hS X.obj T) hrange.symm))
 
 end DegreeZero
 

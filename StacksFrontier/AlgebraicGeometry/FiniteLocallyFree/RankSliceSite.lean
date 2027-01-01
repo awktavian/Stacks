@@ -122,7 +122,7 @@ theorem isFiniteLocallyFreeOfRank_over_of_forall_freeIso (M : X.Modules) (V : X.
   classical
   have h' : ∀ y : {x : X // x ∈ V}, ∃ (W : X.Opens) (_ : (y : X) ∈ W) (I : Type u)
       (_ : Nonempty (I ≃ Fin r)), Nonempty (_root_.SheafOfModules.free.{u} I ≅ M.over W) :=
-    fun y => h y.1 y.2
+    fun y => h y.val y.property
   choose W hW I hI e using h'
   have hfin : ∀ y, Finite (I y) := fun y => Finite.of_equiv _ (hI y).some.symm
   refine Stacks.SheafOfModules.isFiniteLocallyFreeOfRank_of_free_iso r

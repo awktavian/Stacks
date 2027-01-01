@@ -104,11 +104,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A geometric point of `X` lying on the image of an open immersion comes from a geometric
 point of the source. -/
 theorem exists_geometricPoint_map_eq_of_mem_range_of_isOpenImmersion {U : AlgebraicSpaces B S hS}
-    (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (x : GeometricPoint B S hS X.1)
-    (hx : x.image ∈ Set.range (pointsMap B S hS U.1 j.hom)) :
-    ∃ y : GeometricPoint B S hS U.1, geometricPointMap j.hom y = x := by
+    (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (x : GeometricPoint B S hS X.obj)
+    (hx : x.image ∈ Set.range (pointsMap B S hS U.obj j.hom)) :
+    ∃ y : GeometricPoint B S hS U.obj, geometricPointMap j.hom y = x := by
   let hr := hj.rep
-  let g : yoneda.obj x.val.siteObject ⟶ X.1 := yonedaEquiv.symm x.val.value
+  let g : yoneda.obj x.val.siteObject ⟶ X.obj := yonedaEquiv.symm x.val.value
   have hgval : yonedaEquiv g = x.val.value := yonedaEquiv.apply_symm_apply _
   have hne : Nonempty ((BigFppfOver.toScheme B S hS).obj (hr.pullback g)) :=
     nonempty_pullback_of_mem_range_pointsMap B S hS j hr x g hgval hx
@@ -137,11 +137,11 @@ def smallToposMorphismPushforwardRepresentable (f : Y ⟶ X)
     letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
     (smallToposMorphism B S hS f).pushforward ≅
       (smallBaseChange B S hS f hr).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
   letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
   ((Functor.whiskeringLeft _ _ _).obj
     ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))).preimageIso
+      (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y))).preimageIso
     (smallToposMorphism_comparison B S hS f ≪≫
       (smallBaseChangePushforwardComparison B S hS f hr (Type (u + 1))).symm)
 
@@ -153,8 +153,8 @@ variable (f : Y ⟶ X) (hf : IsIntegralHom B S hS f.hom)
 
 /-- The open complement `X ∖ f(|Y|)` of the image of an integral morphism `f : Y ⟶ X` of
 algebraic spaces over `S`, as a subfunctor of `X`. -/
-def integralComplementSubfunctor : Subfunctor X.1 :=
-  openSubspaceOfPoints B S hS X.1 (Set.range (pointsMap B S hS Y.1 f.hom))ᶜ
+def integralComplementSubfunctor : Subfunctor X.obj :=
+  openSubspaceOfPoints B S hS X.obj (Set.range (pointsMap B S hS Y.obj f.hom))ᶜ
 
 include hf in
 /-- The complement of the image of an integral morphism is an open subspace: the image is closed
@@ -191,9 +191,9 @@ theorem isEtale_integralComplementHom :
 /-- The point set of the complement of the image of an integral morphism is the complement of
 that image, by part (1) of Stacks 03BZ. -/
 theorem range_pointsMap_integralComplementHom :
-    Set.range (pointsMap B S hS (integralComplement B S hS f hf).1
+    Set.range (pointsMap B S hS (integralComplement B S hS f hf).obj
         (integralComplementHom B S hS f hf).hom) =
-      (Set.range (pointsMap B S hS Y.1 f.hom))ᶜ :=
+      (Set.range (pointsMap B S hS Y.obj f.hom))ᶜ :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS _
 
 end Complement
@@ -223,33 +223,33 @@ def isTerminal_of_forall_isTerminal_obj {C : Type*} [Category* C]
     {J : GrothendieckTopology C} (F : Sheaf J (Type w))
     (h : ∀ U : Cᵒᵖ, IsTerminal (F.obj.obj U)) : IsTerminal F :=
   IsTerminal.ofUniqueHom
-    (fun G ↦ ⟨{ app := fun U ↦ (h U).from _
+    (fun _ ↦ ⟨{ app := fun U ↦ (h U).from _
                 naturality := fun _ _ _ ↦ (h _).hom_ext _ _ }⟩)
-    (fun G m ↦ Sheaf.hom_ext (NatTrans.ext (funext fun U ↦ (h U).hom_ext _ _)))
+    (fun _ _ ↦ Sheaf.hom_ext (NatTrans.ext (funext fun U ↦ (h U).hom_ext _ _)))
 
 /-- An étale chart of the complement of the image of an integral morphism, read as a chart of
 the ambient space, has empty preimage of that image: its points lie in the complement. -/
 theorem chartPreimage_smallEtalePostcomp_integralComplement (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom)
-    (W : SmallEtale B S hS (integralComplement B S hS f hf).1) :
+    (W : SmallEtale B S hS (integralComplement B S hS f hf).obj) :
     chartPreimage B S hS f ((smallEtalePostcomp B S hS (integralComplementHom B S hS f hf)
       (isEtale_integralComplementHom B S hS f hf)).obj W) = ∅ := by
   refine Set.eq_empty_iff_forall_notMem.2 fun y hy ↦ ?_
   have hcomp : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS
-        (integralComplement B S hS f hf).1).obj W))
+        (integralComplement B S hS f hf).obj).obj W))
       (((smallEtalePostcomp B S hS (integralComplementHom B S hS f hf)
         (isEtale_integralComplementHom B S hS f hf)).obj W).obj.hom) y =
-      pointsMap B S hS (integralComplement B S hS f hf).1
+      pointsMap B S hS (integralComplement B S hS f hf).obj
         (integralComplementHom B S hS f hf).hom
         (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS
-          (integralComplement B S hS f hf).1).obj W)) W.obj.hom y) := by
+          (integralComplement B S hS f hf).obj).obj W)) W.obj.hom y) := by
     rw [smallEtalePostcomp_obj_hom, pointsMap_comp]
     rfl
-  have hmem : pointsMap B S hS (integralComplement B S hS f hf).1
+  have hmem : pointsMap B S hS (integralComplement B S hS f hf).obj
         (integralComplementHom B S hS f hf).hom
         (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS
-          (integralComplement B S hS f hf).1).obj W)) W.obj.hom y) ∈
-      Set.range (pointsMap B S hS (integralComplement B S hS f hf).1
+          (integralComplement B S hS f hf).obj).obj W)) W.obj.hom y) ∈
+      Set.range (pointsMap B S hS (integralComplement B S hS f hf).obj
         (integralComplementHom B S hS f hf).hom) := Set.mem_range_self _
   rw [range_pointsMap_integralComplementHom B S hS f hf] at hmem
   exact hmem (hcomp ▸ hy)
@@ -266,7 +266,7 @@ scheme, because the points of `W` avoid the image of `f`, and a sheaf has exactl
 over a chart covered by the empty sieve. -/
 def isTerminal_inverseImage_pushforward_integralComplement (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))) :
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) :
     IsTerminal ((smallToposMorphism B S hS
         (integralComplementHom B S hS f hf)).inverseImage.obj
       ((smallToposMorphism B S hS f).pushforward.obj G)) := by
@@ -278,12 +278,12 @@ def isTerminal_inverseImage_pushforward_integralComplement (f : Y ⟶ X)
     (integralComplementHom B S hS f hf) (isEtale_integralComplementHom B S hS f hf)
     ((smallToposMorphism B S hS f).pushforward.obj G) W).symm
   refine IsTerminal.ofIso ?_
-    (((evaluation (SmallEtale B S hS X.1)ᵒᵖ (Type (u + 1))).obj
+    (((evaluation (SmallEtale B S hS X.obj)ᵒᵖ (Type (u + 1))).obj
       (op ((smallEtalePostcomp B S hS (integralComplementHom B S hS f hf)
         (isEtale_integralComplementHom B S hS f hf)).obj W))).mapIso
-      ((sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))).mapIso
+      ((sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))).mapIso
         ((smallToposMorphismPushforwardRepresentable B S hS f hr).app G))).symm
-  exact G.isTerminalOfBotCover _ (SmallEtale.bot_mem_topology B S hS Y.1 _
+  exact G.isTerminalOfBotCover _ (SmallEtale.bot_mem_topology B S hS Y.obj _
     (isEmpty_smallBaseChange_of_disjoint_range B S hS f hr _
       (chartPreimage_smallEtalePostcomp_integralComplement B S hS f hf W)))
 
@@ -291,12 +291,12 @@ def isTerminal_inverseImage_pushforward_integralComplement (f : Y ⟶ X)
 the map becomes invertible under inverse image. -/
 private theorem bijective_stalkSetMap_geometricPointMap_of_isIso_inverseImage
     {Z : AlgebraicSpaces B S hS} (g : Z ⟶ X)
-    {P Q : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))} (φ : P ⟶ Q)
+    {P Q : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))} (φ : P ⟶ Q)
     (h : IsIso ((smallToposMorphism B S hS g).inverseImage.map φ))
-    (z : GeometricPoint B S hS Z.1) :
+    (z : GeometricPoint B S hS Z.obj) :
     Function.Bijective (stalkSetMap (geometricPointMap g.hom z) φ.hom) := by
   have : IsIso (((smallToposMorphism B S hS g).inverseImage ⋙
-      sheafToPresheaf (SmallEtale.topology B S hS Z.1) (Type (u + 1)) ⋙
+      sheafToPresheaf (SmallEtale.topology B S hS Z.obj) (Type (u + 1)) ⋙
         stalkSetFunctor z).map φ) :=
     inferInstanceAs (IsIso ((stalkSetFunctor z).map
       ((smallToposMorphism B S hS g).inverseImage.map φ).hom))
@@ -310,13 +310,13 @@ geometric point of that subspace; in either case the stalk of the map at the poi
 of one of the two restrictions, which are invertible by hypothesis. -/
 theorem isIso_of_inverseImage_isIso_of_integralComplement (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom)
-    {P Q : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))} (φ : P ⟶ Q)
+    {P Q : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))} (φ : P ⟶ Q)
     (h1 : IsIso ((smallToposMorphism B S hS f).inverseImage.map φ))
     (h2 : IsIso ((smallToposMorphism B S hS
       (integralComplementHom B S hS f hf)).inverseImage.map φ)) :
     IsIso φ := by
   refine isIso_of_bijective_stalkSetMap B S hS X.property φ fun x ↦ ?_
-  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Y.1 f.hom)
+  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Y.obj f.hom)
   · obtain ⟨y, rfl⟩ :=
       exists_geometricPoint_map_eq_of_mem_range_of_isIntegralHom B S hS f hf x hx
     exact bijective_stalkSetMap_geometricPointMap_of_isIso_inverseImage B S hS f φ h1 y
@@ -361,7 +361,7 @@ on the image of `f` or on its complement. -/
 morphism of algebraic spaces"]
 theorem smallEtalePushforward_essImage_iff_of_integral_universallyInjective (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom) (hui : UniversallyInjective B S hS f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     (smallToposMorphism B S hS f).pushforward.essImage F ↔
       Nonempty (IsTerminal ((smallToposMorphism B S hS
         (integralComplementHom B S hS f hf)).inverseImage.obj F)) := by

@@ -96,13 +96,14 @@ theorem isGeneratedByGlobalSections_tensorPower_dualizingSheafOverField
       isIso_globalSections_target hseq hdim hnodal
     haveI := connectedSpace_of_isIso_globalSections k fY
     haveI : IsProper fY := isProper_target hseq hdim hnodal
-    letI : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    letI : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField fY) :=
       @isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k _ Y _ this _
         (topologicalKrullDim_target hseq hdim hnodal)
         (hasAtWorstNodalSingularities_target hseq hdim hnodal)
     SheafOfModules.IsGeneratedByGlobalSections
-      (tensorPower Y.presheaf Y.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField fY) m) := by
+      (tensorPower Y.presheaf Y.ringCatSheaf.property
+          (Stacks.Duality.dualizingSheafOverField fY) m) := by
   let : Y.Over (Spec (.of k)) := ⟨fY⟩
   have : IsProper (Y ↘ Spec (.of k)) := isProper_target hseq hdim hnodal
   have : IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ (Y ↘ Spec (.of k)).appTop) :=

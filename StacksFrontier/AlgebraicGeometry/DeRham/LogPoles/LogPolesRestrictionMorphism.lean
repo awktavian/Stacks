@@ -103,7 +103,7 @@ theorem formRes_eq_zero_of_logPolesChartForm_eq_zero
       -exactWedge f p W' (e.equationAt (hW'.trans hW)) a := eq_neg_of_add_eq_zero_left h0
   refine ((PresheafOfModules.naturality_apply (formRestriction I.subschemeι f
     ((p + 1 : ℕ) : ℤ)).val (homOfLE hW').op α).symm.trans ?_).trans (map_zero _).symm
-  show formRes I.subschemeι ((p + 1 : ℕ) : ℤ) W'
+  change formRes I.subschemeι ((p + 1 : ℕ) : ℤ) W'
     ((relativeDifferentialForms f ((p + 1 : ℕ) : ℤ)).presheaf.map (homOfLE hW').op α) = 0
   rw [hα, formRes_neg, neg_eq_zero]
   refine (formRestriction_exactWedge (f := f) I.subschemeι p W' _ a).trans ?_
@@ -199,10 +199,10 @@ include hlog in
 chart: `α + d log t ∧ η = 0` forces `α|_Y = 0` and `η|_Y = 0`. -/
 theorem Situation.BaseChart.weightZeroRestrict_eq_zero_of_toLogPoles_eq_zero
     (c : (idealSituation f I).BaseChart) (p : ℕ)
-    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.1)) (hx : c.toLogPoles p x = 0) :
+    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.val)) (hx : c.toLogPoles p x = 0) :
     c.weightZeroRestrict I.subschemeι p x = 0 := by
   obtain ⟨h1, h2⟩ := c.idealTriv.formRes_eq_zero_of_logPolesChartForm_eq_zero hI hlog le_rfl p
-    (c.pullPart p x) (((idealSituation f I).residueHom p).app c.U.1 x) hx
+    (c.pullPart p x) (((idealSituation f I).residueHom p).app c.U.val x) hx
   rw [Situation.BaseChart.weightZeroRestrict_apply]
   refine (congrArg₂ ((c.baseChange I.subschemeι).decompose p) h1 h2).trans ?_
   have := (c.baseChange I.subschemeι).decompose_add p 0 0 0 0
@@ -218,8 +218,8 @@ theorem weightZeroRestrictHom_eq_zero_of_toLogPolesHom_eq_zero (p : ℕ) (W : X.
     ((Scheme.Modules.pushforward I.subschemeι).obj ((divisorSituation f I).weightZero (p + 1)))
     W _ 0 fun y hy => ?_
   obtain ⟨c, hyc, hcW⟩ := (idealSituation f I).exists_baseChart hy
-  refine ⟨c.U.1, hcW, hyc, ?_⟩
-  have hres : ((idealSituation f I).weightZeroRestrictHom I.subschemeι p).app c.U.1
+  refine ⟨c.U.val, hcW, hyc, ?_⟩
+  have hres : ((idealSituation f I).weightZeroRestrictHom I.subschemeι p).app c.U.val
       (((idealSituation f I).weightZero (p + 1)).presheaf.map (homOfLE hcW).op x) =
       (Scheme.Modules.presheaf ((Scheme.Modules.pushforward I.subschemeι).obj
         ((divisorSituation f I).weightZero (p + 1)))).map (homOfLE hcW).op

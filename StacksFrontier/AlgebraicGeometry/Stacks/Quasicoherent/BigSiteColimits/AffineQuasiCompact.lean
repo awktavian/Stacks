@@ -149,7 +149,7 @@ members. -/
 theorem exists_finset_ofArrows_mem_fppfPrecoverage {T : Scheme.{u}} [CompactSpace T]
     {I : Type w} {X : I → Scheme.{u}} {f : ∀ i, X i ⟶ T}
     (hf : Presieve.ofArrows X f ∈ Scheme.fppfPrecoverage T) :
-    ∃ s : Finset I, Presieve.ofArrows (fun i : {i // i ∈ s} ↦ X i.1) (fun i ↦ f i.1) ∈
+    ∃ s : Finset I, Presieve.ofArrows (fun i : {i // i ∈ s} ↦ X i.val) (fun i ↦ f i.val) ∈
       Scheme.fppfPrecoverage T := by
   rw [Scheme.fppfPrecoverage, Scheme.ofArrows_mem_precoverage_iff] at hf
   obtain ⟨hsurj, hprop⟩ := hf
@@ -161,7 +161,7 @@ theorem exists_finset_ofArrows_mem_fppfPrecoverage {T : Scheme.{u}} [CompactSpac
     (fun x _ ↦ by obtain ⟨i, hi⟩ := hsurj x; exact Set.mem_iUnion.2 ⟨i, hi⟩)
   refine ⟨s, ?_⟩
   rw [Scheme.fppfPrecoverage, Scheme.ofArrows_mem_precoverage_iff]
-  refine ⟨fun x ↦ ?_, fun i ↦ hprop i.1⟩
+  refine ⟨fun x ↦ ?_, fun i ↦ hprop i.val⟩
   obtain ⟨i, hi, hx⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ x))
   exact ⟨⟨i, hi⟩, hx⟩
 
@@ -211,7 +211,7 @@ theorem hasFiniteSubcovering (B : BigFppfSite.{u}) (T : B.Schemes)
         (E.restrictIndex (Subtype.val : {i // i ∈ s} → E.I₀)).presieve₀ :=
       PreZeroHypercover.presieve₀_restrictIndex_equiv
         (E := E.restrictIndex (Subtype.val : {i // i ∈ s} → E.I₀)) s.equivFin.symm
-    show Sieve.generate (Presieve.ofArrows (fun i ↦ E.X (σ i)) (fun i ↦ E.f (σ i))) ∈ _
+    change Sieve.generate (Presieve.ofArrows (fun i ↦ E.X (σ i)) (fun i ↦ E.f (σ i))) ∈ _
     rw [key]
     exact B.precoverage.generate_mem_toGrothendieck ⟨_, rfl, hsub⟩
 

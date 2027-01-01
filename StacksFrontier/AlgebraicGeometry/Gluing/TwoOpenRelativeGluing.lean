@@ -60,33 +60,17 @@ universe u
 
 namespace Stacks.TwoOpenRelativeGluing
 
-/-- The image of the inclusion of an open `W` into a larger open `V` is the inverse image of `W`
-in `V`. -/
-lemma opensRange_homOfLE {Y : Scheme.{u}} {W V : Y.Opens} (h : W ≤ V) :
-    (Y.homOfLE h).opensRange = V.ι ⁻¹ᵁ W := by
-  ext x
-  constructor
-  · rintro ⟨y, rfl⟩
-    change V.ι (Y.homOfLE h y) ∈ W
-    rw [← Scheme.Hom.comp_apply, Scheme.homOfLE_ι]
-    exact y.2
-  · intro hx
-    refine ⟨(⟨V.ι x, hx⟩ : W), V.ι.isOpenEmbedding.injective ?_⟩
-    change (Y.homOfLE h ≫ V.ι) _ = V.ι x
-    rw [Scheme.homOfLE_ι]
-    rfl
-
 /-- Inside `U`, the inverse image of `U ⊓ V` is the inverse image of `V`. -/
 lemma ι_preimage_inf_left {Y : Scheme.{u}} (U V : Y.Opens) :
     U.ι ⁻¹ᵁ (U ⊓ V) = U.ι ⁻¹ᵁ V := by
   ext x
-  exact ⟨fun h ↦ h.2, fun h ↦ ⟨x.2, h⟩⟩
+  exact ⟨fun h ↦ h.2, fun h ↦ ⟨x.property, h⟩⟩
 
 /-- Inside `V`, the inverse image of `U ⊓ V` is the inverse image of `U`. -/
 lemma ι_preimage_inf_right {Y : Scheme.{u}} (U V : Y.Opens) :
     V.ι ⁻¹ᵁ (U ⊓ V) = V.ι ⁻¹ᵁ U := by
   ext x
-  exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, x.2⟩⟩
+  exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, x.property⟩⟩
 
 /-- **A relative gluing datum over a two-member open cover of the base.** Two opens `U₁`, `U₂` of
 `Y`, a morphism `fᵢ : Xᵢ ⟶ Uᵢ` for each, and an isomorphism `φ` between the part
@@ -129,7 +113,7 @@ lemma range_overlap_subset :
     Set.range (D.overlap₁.ι ≫ D.f₁ ≫ D.U₁.ι) ⊆ Set.range (D.U₁ ⊓ D.U₂).ι := by
   rintro _ ⟨x, rfl⟩
   rw [Scheme.Opens.range_ι]
-  exact ⟨(D.f₁ x.1).2, x.2⟩
+  exact ⟨(D.f₁ x.val).property, x.property⟩
 
 /-- The map from the overlap to `U₁ ⊓ U₂`. -/
 noncomputable def overlapToInf : D.overlap₁.toScheme ⟶ (D.U₁ ⊓ D.U₂).toScheme :=
@@ -153,13 +137,13 @@ lemma overlap_f₂ : D.overlapι₂ ≫ D.f₂ = D.overlapToInf ≫ Y.homOfLE in
 lemma preimage_opensRange₁ :
     D.f₁ ⁻¹ᵁ (Y.homOfLE (inf_le_left : D.U₁ ⊓ D.U₂ ≤ D.U₁)).opensRange =
       D.overlap₁.ι.opensRange := by
-  rw [opensRange_homOfLE, ι_preimage_inf_left, Scheme.Opens.opensRange_ι]
+  rw [Scheme.opensRange_homOfLE, ι_preimage_inf_left, Scheme.Opens.opensRange_ι]
 
 /-- The inverse image in `X₂` of `U₁ ⊓ U₂` is the image of the overlap through `φ`. -/
 lemma preimage_opensRange₂ :
     D.f₂ ⁻¹ᵁ (Y.homOfLE (inf_le_right : D.U₁ ⊓ D.U₂ ≤ D.U₂)).opensRange =
       D.overlapι₂.opensRange := by
-  rw [opensRange_homOfLE, ι_preimage_inf_right, Scheme.Hom.opensRange_comp_of_isIso,
+  rw [Scheme.opensRange_homOfLE, ι_preimage_inf_right, Scheme.Hom.opensRange_comp_of_isIso,
     Scheme.Opens.opensRange_ι]
 
 /-- **The glued scheme** `X`: `X₁` and `X₂` glued along the overlap, identified through `φ`. -/

@@ -1,7 +1,7 @@
 module
 
 public import
-  StacksFrontier.AlgebraicGeometry.EtaleCohomology.ComparingBigSmall.FineTopologyCohomologyComparison
+StacksFrontier.AlgebraicGeometry.EtaleCohomology.ComparingBigSmall.FineTopologyCohomologyComparison
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ComparingBigSmall.HComparisonSituation
 import StacksCore.Tactic.StacksAttribute
 
@@ -26,8 +26,8 @@ big étale site over `X` to the small étale site of `X`, `ε_X` for the change 
 ## Implementation notes
 
 These are the instances, at the comparison situation `AlgebraicGeometry.hEtaleCohomologyComparison`
-of Stacks 0F0J, of the statements of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.ComparingBigSmall.FineTopologyCohomologyComparison`
+of Stacks 0F0J, of the statements of the module
+`ComparingBigSmall.FineTopologyCohomologyComparison`
 for a precoverage finer than the étale one. The source deduces the lemma from Stacks 0EWG,
 `K ≅ Ra_{X,*}a_X⁻¹K`, by Cohomology on Sites, Remark 08J6, `RΓ(X_étale, Ra_{X,*}-) = RΓ_h(X, -)`.
 Here the isomorphism `RΓ(X_étale, K) ≅ RΓ_h(X, a_X⁻¹K)` is the same canonical map, assembled from
@@ -99,7 +99,7 @@ public def hCohomologyComparisonIso
             ((hAssociatedBigEtaleSite B).topology.over X)).obj F)) :=
   cohomologyFineComparisonIso (hAssociatedBigEtaleSite B) B.precoverage
     (BigHSite.etalePrecoverage_le_precoverage B)
-    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.1 X.2 F).1)
+    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.obj X.property F).1)
     (BigHSite.properDirectImageComparison B) (BigHSite.exists_properRefinement B) X F hF q
 
 /-- **Stacks 0EWH (2).** Let `X` be a scheme, an object of a big h site `B`, and let `K` be an
@@ -135,7 +135,7 @@ public def hCohomologyComparisonPlusIso
   (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} q).mapIso
     (derivedGlobalSectionsFineComparisonIso (hAssociatedBigEtaleSite B) B.precoverage
       (BigHSite.etalePrecoverage_le_precoverage B)
-      (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.1 X.2 F).1)
+      (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.obj X.property F).1)
       (BigHSite.properDirectImageComparison B) (BigHSite.exists_properRefinement B) X K hK)
 
 /-- **Stacks 0EWH, the example.** Let `X` be a scheme, an object of a big h site `B`, and let `A`
@@ -158,7 +158,7 @@ public def hCohomologyConstantComparisonIso (A : AddCommGrpCat.{u + 1}) (hA : Is
         ((constantSheaf (B.precoverage.toGrothendieck.over X) AddCommGrpCat.{u + 1}).obj A) :=
   cohomologyConstantFineComparisonIso (hAssociatedBigEtaleSite B) B.precoverage
     (BigHSite.etalePrecoverage_le_precoverage B)
-    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.1 X.2 F).1)
+    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.obj X.property F).1)
     (BigHSite.properDirectImageComparison B) (BigHSite.exists_properRefinement B) X A hA q
 
 end AlgebraicGeometry

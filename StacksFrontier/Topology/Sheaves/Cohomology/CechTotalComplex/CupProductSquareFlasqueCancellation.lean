@@ -64,9 +64,6 @@ category, functor, object and morphism a variable and applied by `exact`, since 
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 open AlgebraicGeometry
 open Stacks.Cohomology.CechSheaf (abSheaf)
@@ -107,8 +104,8 @@ variable (S : RingedSpace.{u, u}) {I : Type u} (Ui : I → Opens S.carrier)
 of the diagram the source displays just before [Stacks, Tag 0FKV], and it is what makes that
 diagram's top left corner `Γ(S, 𝒦^•) ⊗^𝐋_A Γ(S, ℳ^•)` interchangeable with the tag's. -/
 theorem isIso_tensorBase_map_sectionsToTotalCechDerived_of_isFlasque
-    (hK : ∀ n : ℤ, (abSheaf (K.1.X n)).IsFlasque)
-    (hM : ∀ n : ℤ, (abSheaf (M.1.X n)).IsFlasque) :
+    (hK : ∀ n : ℤ, (abSheaf (K.obj.X n)).IsFlasque)
+    (hM : ∀ n : ℤ, (abSheaf (M.obj.X n)).IsFlasque) :
     IsIso ((Functor.uncurry.obj (tensorBase S)).map
       ((Stacks.Cech.Linear.sectionsToTotalCechDerived S.carrier
           (ringSheaf.{u, u, u} S.sheaf) ⊤ Ui hU).app K ×ₘ
@@ -134,8 +131,8 @@ Tag 0FKV to the commutativity of that diagram, which is [Stacks, Tag 0FP3] for t
 
 Flasqueness is used only to invert the augmentation. -/
 theorem cupProductSquareCommutes_iff_of_isFlasque
-    (hK : ∀ n : ℤ, (abSheaf (K.1.X n)).IsFlasque)
-    (hM : ∀ n : ℤ, (abSheaf (M.1.X n)).IsFlasque) :
+    (hK : ∀ n : ℤ, (abSheaf (K.obj.X n)).IsFlasque)
+    (hM : ∀ n : ℤ, (abSheaf (M.obj.X n)).IsFlasque) :
     CupProductSquareCommutes S Ui hU K M ↔
       (Functor.uncurry.obj (tensorBase S)).map
             ((Stacks.Cech.Linear.sectionsToTotalCechDerived S.carrier
@@ -166,9 +163,9 @@ theorem exists_flasquePlusResolution
     (K M : CochainComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf)) ℤ)
     (hK : ∃ n : ℤ, K.IsStrictlyGE n) (hM : ∃ n : ℤ, M.IsStrictlyGE n) :
     ∃ (K₁ M₁ : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf)))
-      (_ : K ⟶ K₁.1) (_ : M ⟶ M₁.1),
-      (∀ n : ℤ, (abSheaf (K₁.1.X n)).IsFlasque) ∧
-        ∀ n : ℤ, (abSheaf (M₁.1.X n)).IsFlasque := by
+      (_ : K ⟶ K₁.obj) (_ : M ⟶ M₁.obj),
+      (∀ n : ℤ, (abSheaf (K₁.obj.X n)).IsFlasque) ∧
+        ∀ n : ℤ, (abSheaf (M₁.obj.X n)).IsFlasque := by
   obtain ⟨K₁, M₁, a, b, _, _, hK₁ge, hM₁ge, hK₁fl, hM₁fl, _⟩ :=
     Stacks.Cohomology.FlasqueReduction.exists_flasqueResolution_quasiIso_tensor S K M hK hM
   exact ⟨⟨K₁, (CochainComplex.plus_iff _ K₁).mpr hK₁ge⟩,

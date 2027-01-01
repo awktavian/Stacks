@@ -78,9 +78,13 @@ variable (B : BigEtaleSite.{u}) (n : ℕ) [NeZero n]
 theorem isConstructibleAbelianSheaf_of_isConstructibleModuleSheaf_zmod (X : B.Scheme)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} (ZMod n)))
     (hF : IsConstructibleModuleSheaf B X (ZMod n) F) :
+    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, r} B
+    haveI := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, r} B
     IsConstructibleAbelianSheaf B X
       ((sheafCompose _
         (forget₂ (ModuleCat.{max (u + 1) r} (ZMod n)) AddCommGrpCat.{max (u + 1) r})).obj F) := by
+  have := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, r} B
+  have := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, r} B
   intro U
   obtain ⟨s, hs⟩ := hF U
   exact ⟨s, fun i ↦ Stacks.ConstantSheaf.IsFiniteLocallyConstant.of_iso _

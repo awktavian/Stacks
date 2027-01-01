@@ -95,13 +95,13 @@ theorem exists_idealPow_smul_inf_eq_bot [IsNoetherian X] (F : X.Modules) [F.IsCo
     (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule)
     [I.toSheafOfModules.IsQuasicoherent] (n : ℕ)
     (hG : ∀ U : X.affineOpens,
-      (show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ n •
-          (show Submodule Γ(X, U.1) Γ(F, U.1) from G.toSubmodule.obj (op U.1)) =
+      (show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ n •
+          (show Submodule Γ(X, U.val) Γ(F, U.val) from G.toSubmodule.obj (op U.val)) =
         ⊥) :
     ∃ m : ℕ, ∀ U : X.affineOpens,
-      ((show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ m •
-            (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          G.toSubmodule.obj (op U.1) =
+      ((show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ m •
+            (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+          G.toSubmodule.obj (op U.val) =
         ⊥ := by
   obtain ⟨c, hc⟩ := exists_ideal_pow_smul_inf_eq F G I
   refine ⟨n + c, fun U ↦ ?_⟩
@@ -117,14 +117,14 @@ theorem exists_idealPow_smul_inf_idealPowerAnnihilator_eq_bot [IsNoetherian X] (
     [F.IsCoherent] (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule)
     [I.toSheafOfModules.IsQuasicoherent] (n : ℕ) :
     ∃ m : ℕ, ∀ U : X.affineOpens,
-      ((show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ m •
-            (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          (idealPowerAnnihilator I F n).toSubmodule.obj (op U.1) =
+      ((show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ m •
+            (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+          (idealPowerAnnihilator I F n).toSubmodule.obj (op U.val) =
         ⊥ := by
   have : F.IsQuasicoherent :=
     (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F).1
   exact exists_idealPow_smul_inf_eq_bot F (idealPowerAnnihilator I F n) I n fun U ↦
-    idealPow_smul_idealPowerAnnihilator_eq_bot I F n U.1
+    idealPow_smul_idealPowerAnnihilator_eq_bot I F n U.val
 
 /-- The ideal-power annihilator subsheaves of Tag 01PQ increase with the exponent: a section
 annihilated by `I ^ m` is annihilated by `I ^ n` for `n ≥ m`, because the ideal powers decrease.
@@ -152,20 +152,20 @@ theorem exists_idealPow_smul_inf_idealPowerAnnihilator_eq_bot_of_stabilizes [IsN
     (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule)
     [I.toSheafOfModules.IsQuasicoherent] (n : ℕ)
     (hstab : ∀ N : ℕ, n ≤ N → ∀ U : X.affineOpens,
-      (idealPowerAnnihilator I F N).toSubmodule.obj (op U.1) =
-        (idealPowerAnnihilator I F n).toSubmodule.obj (op U.1)) :
+      (idealPowerAnnihilator I F N).toSubmodule.obj (op U.val) =
+        (idealPowerAnnihilator I F n).toSubmodule.obj (op U.val)) :
     ∃ m : ℕ, ∀ (N : ℕ) (U : X.affineOpens),
-      ((show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) ^ m •
-            (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          (idealPowerAnnihilator I F N).toSubmodule.obj (op U.1) =
+      ((show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) ^ m •
+            (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+          (idealPowerAnnihilator I F N).toSubmodule.obj (op U.val) =
         ⊥ := by
   obtain ⟨m, hm⟩ := exists_idealPow_smul_inf_idealPowerAnnihilator_eq_bot F I n
   refine ⟨m, fun N U ↦ le_antisymm ?_ bot_le⟩
-  have hle : (idealPowerAnnihilator I F N).toSubmodule.obj (op U.1) ≤
-      (idealPowerAnnihilator I F n).toSubmodule.obj (op U.1) := by
+  have hle : (idealPowerAnnihilator I F N).toSubmodule.obj (op U.val) ≤
+      (idealPowerAnnihilator I F n).toSubmodule.obj (op U.val) := by
     rcases le_total n N with hN | hN
     · exact le_of_eq (hstab N hN U)
-    · exact idealPowerAnnihilator_monotone I F hN (op U.1)
+    · exact idealPowerAnnihilator_monotone I F hN (op U.val)
   exact le_trans (inf_le_inf_left _ hle) (le_of_eq (hm U))
 
 end AlgebraicGeometry

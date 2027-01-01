@@ -105,13 +105,13 @@ abbrev specialFiber (V : VanishingSituation) : Scheme.{u} :=
 /-- The `i`-th irreducible component of the special fibre. -/
 abbrev component (V : VanishingSituation) (i : Fin V.numberOfComponents) :
     Set V.specialFiber :=
-  (V.components i).1
+  (V.components i).val
 
 /-- Each enumerated component is an irreducible component of the special fibre. -/
 theorem component_mem_irreducibleComponents (V : VanishingSituation)
     (i : Fin V.numberOfComponents) :
     V.component i ∈ irreducibleComponents V.specialFiber :=
-  (V.components i).2
+  (V.components i).property
 
 /-- The enumeration of the components has no repetitions. -/
 theorem component_injective (V : VanishingSituation) : Function.Injective V.component :=

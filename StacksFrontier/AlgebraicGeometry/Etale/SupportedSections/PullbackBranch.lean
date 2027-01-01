@@ -101,7 +101,7 @@ public theorem supportSection_restrict_subset_preimage
     let W : ((SmallEtale.toScheme B S hS).obj U').Opens :=
       ⟨g.base ⁻¹' (zeroOpen B S hS F U s :
         Set ((SmallEtale.toScheme B S hS).obj U)),
-        (zeroOpen B S hS F U s).2.preimage g.continuous⟩
+        (zeroOpen B S hS F U s).is_open'.preimage g.continuous⟩
     have hxW : x ∈ W := hx
     let V := openObject B S hS U' W
     let j := openObjectι B S hS U' W
@@ -116,11 +116,11 @@ public theorem supportSection_restrict_subset_preimage
           Set ((SmallEtale.toScheme B S hS).obj U)) := by
       intro y hy
       obtain ⟨z, rfl⟩ := hy
-      show g.base (((SmallEtale.toScheme B S hS).map j).base z) ∈ _
+      change g.base (((SmallEtale.toScheme B S hS).map j).base z) ∈ _
       have hmem : ((SmallEtale.toScheme B S hS).map j).base z ∈
           (W : Set ((SmallEtale.toScheme B S hS).obj U')) :=
         hjrange ▸ Set.mem_range_self z
-      show ((SmallEtale.toScheme B S hS).map j).base z ∈
+      change ((SmallEtale.toScheme B S hS).map j).base z ∈
         g.base ⁻¹' (zeroOpen B S hS F U s : Set _)
       exact hmem
     have hzero : F.obj.map (j ≫ f).op s = 0 :=
@@ -129,7 +129,7 @@ public theorem supportSection_restrict_subset_preimage
         (zeroOpen B S hS F U' (F.obj.map f.op s) :
           Set ((SmallEtale.toScheme B S hS).obj U')) := by
       unfold zeroOpen
-      show W ≤ sSup {W | IsZeroOpen
+      change W ≤ sSup {W | IsZeroOpen
         B S hS F U' (F.obj.map f.op s) W}
       exact le_sSup ⟨V, j, inferInstance, hjrange.symm,
         by simpa [Functor.map_comp, Category.assoc] using hzero⟩
@@ -137,7 +137,7 @@ public theorem supportSection_restrict_subset_preimage
   intro x hx
   change x ∉ (zeroOpen B S hS F U'
       (F.obj.map f.op s) : Set _) at hx
-  show g.base x ∉
+  change g.base x ∉
     (zeroOpen B S hS F U s : Set _)
   intro hx'
   exact hx (hzeroOpen hx')
@@ -173,7 +173,7 @@ private theorem smallEtale_cover_of_jointlySurjective_etale
     SmallEtale.inclusion B S hS ⋙ Over.forget (B.obj S hS) ⋙ B.inclusion
   have hscheme : (E.map H).presieve₀ ∈
       Scheme.etalePrecoverage (H.obj X) := by
-    show Presieve.ofArrows _ _ ∈ Scheme.precoverage (fun _ _ f => Etale f) (H.obj X)
+    change Presieve.ofArrows _ _ ∈ Scheme.precoverage (fun _ _ f => Etale f) (H.obj X)
     rw [Scheme.ofArrows_mem_precoverage_iff
       (P := fun _ _ f => Etale f)]
     exact ⟨hcover, hetale⟩
@@ -191,7 +191,7 @@ private theorem smallEtale_cover_of_jointlySurjective_etale
   let E' : PreZeroHypercover X :=
       ⟨Vfamily.I₀,
       fun i => ⟨Over.mk (Vfamily.f i ≫ X.obj.hom), by
-        show Etale (B.inclusion.map (Vfamily.f i ≫ X.obj.hom))
+        change Etale (B.inclusion.map (Vfamily.f i ≫ X.obj.hom))
         rw [Functor.map_comp]
         let := hVEtale i
         let := X.property
@@ -199,7 +199,7 @@ private theorem smallEtale_cover_of_jointlySurjective_etale
       fun i => CategoryTheory.ObjectProperty.homMk
         (Over.homMk (Vfamily.f i))⟩
   have hselected : SmallEtale.IsCovering B S hS ⟨X, E'⟩ := by
-    show B.IsCovering
+    change B.IsCovering
       ⟨H₀.obj X, (E'.map (SmallEtale.inclusion B S hS)).map
         (Over.forget (B.obj S hS))⟩
     have hfamily :
@@ -251,24 +251,24 @@ private theorem section_eq_of_restrict_eq_on_cover
     (hetale : ∀ i, Etale ((SmallEtale.toScheme B S hS).map (g i)))
     (s t : F.obj.obj (op U))
     (hrestr : ∀ i, F.obj.map (g i).op s = F.obj.map (g i).op t) : s = t := by
-  let E := AddCommGrpCat.of (FreeAbelianGroup (ULift.{0, v} PUnit))
+  let E := AddCommGrpCat.of (FreeAddCommGroup (ULift.{0, v} PUnit))
   let toSection (x : F.obj.obj (op U)) : E ⟶ F.obj.obj (op U) :=
-    AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ : ULift.{0, v} PUnit => x)
+    AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ : ULift.{0, v} PUnit => x)
   have hEq : toSection s = toSection t := by
     apply F.property.hom_ext_ofArrows g
       (smallEtale_cover_of_jointlySurjective_etale B S hS V g hcover hetale)
     intro i
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro x
     simp [toSection, hrestr i]
   have hgen := congrArg (fun k : E ⟶ F.obj.obj (op U) =>
-    k (FreeAbelianGroup.of (ULift.up PUnit.unit))) hEq
-  change (FreeAbelianGroup.lift (fun _ : ULift.{0, v} PUnit => s)
-      (FreeAbelianGroup.of (ULift.up PUnit.unit))) =
-    (FreeAbelianGroup.lift (fun _ : ULift.{0, v} PUnit => t)
-      (FreeAbelianGroup.of (ULift.up PUnit.unit))) at hgen
-  simpa only [FreeAbelianGroup.lift_apply_of] using hgen
+    k (FreeAddCommGroup.of (ULift.up PUnit.unit))) hEq
+  change (FreeAddCommGroup.lift (fun _ : ULift.{0, v} PUnit => s)
+      (FreeAddCommGroup.of (ULift.up PUnit.unit))) =
+    (FreeAddCommGroup.lift (fun _ : ULift.{0, v} PUnit => t)
+      (FreeAddCommGroup.of (ULift.up PUnit.unit))) at hgen
+  simpa only [FreeAddCommGroup.lift_apply_of] using hgen
 
 private theorem section_exists_of_compatible_cover
     (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -282,29 +282,29 @@ private theorem section_exists_of_compatible_cover
       (a : W ⟶ V i) (b : W ⟶ V j), a ≫ g i = b ≫ g j →
         F.obj.map a.op (s i) = F.obj.map b.op (s j)) :
     ∃ t : F.obj.obj (op U), ∀ i, F.obj.map (g i).op t = s i := by
-  let E := AddCommGrpCat.of (FreeAbelianGroup (ULift.{0, v} PUnit))
+  let E := AddCommGrpCat.of (FreeAddCommGroup (ULift.{0, v} PUnit))
   let toSection (x : F.obj.obj (op U)) : E ⟶ F.obj.obj (op U) :=
-    AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ : ULift.{0, v} PUnit => x)
+    AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ : ULift.{0, v} PUnit => x)
   let localHom (i : I) : E ⟶ F.obj.obj (op (V i)) :=
-    AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ : ULift.{0, v} PUnit => s i)
+    AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ : ULift.{0, v} PUnit => s i)
   have hhomcompat : ∀ ⦃W : SmallEtale B S hS⦄ (i j : I)
       (a : W ⟶ V i) (b : W ⟶ V j), a ≫ g i = b ≫ g j →
         localHom i ≫ F.obj.map a.op = localHom j ≫ F.obj.map b.op := by
     intro W i j a b hab
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro x
     simp [localHom, hcompat i j a b hab]
   obtain ⟨k, hk, -⟩ := F.property.existsUnique_amalgamation_ofArrows
     g hcover localHom hhomcompat
-  refine ⟨k (FreeAbelianGroup.of (ULift.up PUnit.unit)), fun i => ?_⟩
+  refine ⟨k (FreeAddCommGroup.of (ULift.up PUnit.unit)), fun i => ?_⟩
   have hki := congrArg (fun m : E ⟶ F.obj.obj (op (V i)) =>
-    m (FreeAbelianGroup.of (ULift.up PUnit.unit))) (hk i)
+    m (FreeAddCommGroup.of (ULift.up PUnit.unit))) (hk i)
   change (F.obj.map (g i).op).hom
-      (k.hom (FreeAbelianGroup.of (ULift.up PUnit.unit))) =
-    (FreeAbelianGroup.lift (fun _ : ULift.{0, v} PUnit => s i))
-      (FreeAbelianGroup.of (ULift.up PUnit.unit)) at hki
-  rwa [FreeAbelianGroup.lift_apply_of] at hki
+      (k.hom (FreeAddCommGroup.of (ULift.up PUnit.unit))) =
+    (FreeAddCommGroup.lift (fun _ : ULift.{0, v} PUnit => s i))
+      (FreeAddCommGroup.of (ULift.up PUnit.unit)) at hki
+  rwa [FreeAddCommGroup.lift_apply_of] at hki
 
 private theorem section_restrict_zero_of_disjoint_support
     (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -393,20 +393,20 @@ private theorem pullback_point_in_diagonal_of_mem_closed_branch
     rw [Scheme.Pullback.range_map]
     exact ⟨hfst, hsnd⟩
   have hmfst : m ≫ pullback.fst q q = pullback.fst g g ≫ i := by
-    show pullback.lift (pullback.fst g g ≫ i) (pullback.snd g g ≫ i) _ ≫
+    change pullback.lift (pullback.fst g g ≫ i) (pullback.snd g g ≫ i) _ ≫
       pullback.fst q q = pullback.fst g g ≫ i
     exact pullback.lift_fst _ _ _
   have hmsnd : m ≫ pullback.snd q q = pullback.snd g g ≫ i := by
-    show pullback.lift (pullback.fst g g ≫ i) (pullback.snd g g ≫ i) _ ≫
+    change pullback.lift (pullback.fst g g ≫ i) (pullback.snd g g ≫ i) _ ≫
       pullback.snd q q = pullback.snd g g ≫ i
     exact pullback.lift_snd _ _ _
   have hfac : pullback.diagonal g ≫ m = i ≫ pullback.diagonal q := by
     apply pullback.hom_ext
-    · show pullback.diagonal g ≫ (m ≫ pullback.fst q q) =
+    · change pullback.diagonal g ≫ (m ≫ pullback.fst q q) =
         i ≫ (pullback.diagonal q ≫ pullback.fst q q)
       rw [hmfst]
       simp [← Category.assoc]
-    · show pullback.diagonal g ≫ (m ≫ pullback.snd q q) =
+    · change pullback.diagonal g ≫ (m ≫ pullback.snd q q) =
         i ≫ (pullback.diagonal q ≫ pullback.snd q q)
       rw [hmsnd]
       simp [← Category.assoc]
@@ -418,7 +418,7 @@ private theorem pullback_point_in_diagonal_of_mem_closed_branch
         rw [hfac]
   have hmr : Set.range m.base ⊆ Set.range (pullback.diagonal q).base := by
     rw [hm]
-    show Set.range ((pullback.diagonal q).base ∘
+    change Set.range ((pullback.diagonal q).base ∘
       ((asIso (pullback.diagonal g)).inv ≫ i).base) ⊆ _
     rw [Set.range_comp]
     exact Set.image_subset_iff.mpr (fun _ _ => Set.mem_range_self _)

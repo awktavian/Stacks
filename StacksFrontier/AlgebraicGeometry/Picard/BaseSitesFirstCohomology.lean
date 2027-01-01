@@ -127,7 +127,7 @@ public theorem baseOver_openCoverData (τ : SiteKind) :
     simpa [U'] using hU
   let O : X.OpenCover.{u + 1} := X.openCoverOfIsOpenCover U' hU'
   let V : O.I₀ → B.Schemes := fun i =>
-    ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) T.left.2⟩
+    ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) T.left.property⟩
   let f : ∀ i, V i ⟶ T.left := fun i => ⟨O.f i⟩
   let E : PreZeroHypercover.{u + 1} T.left := ⟨O.I₀, V, f⟩
   let W : O.I₀ → BigFppfOver B S hS := fun i => Over.mk (f i ≫ T.hom)
@@ -138,11 +138,11 @@ public theorem baseOver_openCoverData (τ : SiteKind) :
     inferInstanceAs (IsOpenImmersion (O.f i))
   have hcover : Sieve.ofArrows W a ∈ baseOverTopology B S hS τ T := by
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
-    show Sieve.ofArrows V f ∈ B.baseTopology τ T.left
+    change Sieve.ofArrows V f ∈ B.baseTopology τ T.left
     exact sieve₀_mem_baseTopology_of_isOpenImmersion B τ E hsurj himm
   refine ⟨O.I₀, W, a, fun i => i.down, hcover, fun i y => ?_⟩
-  show y.1 ∈ U' i
-  simpa [U'] using y.2
+  change y.val ∈ U' i
+  simpa [U'] using y.property
 
 end BigFppfOver
 
@@ -166,31 +166,18 @@ open _root_.AlgebraicGeometry
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (τ : SiteKind)
 
-/-- The big `τ`-site over `S` is essentially small in the universe of the schemes. -/
-public instance baseEssentiallySmall :
-    EssentiallySmall.{u} (BigFppfOver.baseRingedSite B S hS τ).C :=
-  Stacks.essentiallySmall_over.{u} _
-
-/-- Abelian presheaves sheafify on every slice of the big `τ`-ringed site over `S`. -/
-public instance baseHasSheafifyOver (V : (BigFppfOver.baseRingedSite B S hS τ).C) :
-    HasSheafify ((BigFppfOver.baseRingedSite B S hS τ).J.over V) AddCommGrpCat.{u} :=
-  Stacks.Picard.BigSites.hasSheafify_over_addCommGrp _ V
-
-/-- Sheafification on every slice of the big `τ`-ringed site over `S` inverts exactly the
-locally bijective morphisms of abelian presheaves. -/
-public instance baseWEqualsLocallyBijectiveOver (V : (BigFppfOver.baseRingedSite B S hS τ).C) :
-    ((BigFppfOver.baseRingedSite B S hS τ).J.over V).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  Stacks.Picard.BigSites.wEqualsLocallyBijective_over_addCommGrp _ V
-
 /-- The abelian group structure on the Picard group of the big `τ`-ringed site, named because
 instance search does not find it through the universe constraints of a ringed site. -/
-public instance basePicardGroupAddCommGroup :
+@[instance_reducible]
+public def basePicardGroupAddCommGroup :
     AddCommGroup (Stacks.SheafOfModules.Picard.PicardGroup
       (BigFppfOver.baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property) :=
   Stacks.SheafOfModules.Picard.instAddCommGroupPicardGroup
     (BigFppfOver.baseRingedSite B S hS τ).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
+
+attribute [local instance] Stacks.Picard.BaseSites.basePicardGroupAddCommGroup
 
 variable [HasExt.{t} (Sheaf (BigFppfOver.baseRingedSite B S hS τ).J AddCommGrpCat.{u})]
 
@@ -201,7 +188,7 @@ public def baseH1UnitsAddEquivPicardGroup :
     Sheaf.H (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf
         (BigFppfOver.baseRingedSite B S hS τ)) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup (BigFppfOver.baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2 :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property :=
   Stacks.Cohomology.Torsors.Generators.h1UnitsAddEquivPicardGroup'
     (BigFppfOver.baseRingedSite B S hS τ) (baseRingedSite_isLocallyRinged B S hS τ)
 
@@ -211,10 +198,11 @@ public theorem baseH1UnitsAddEquivPicardGroup_symm_classOf
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O))
     (hL : Stacks.SheafOfModules.IsInvertible (BigFppfOver.baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property L) :
     (baseH1UnitsAddEquivPicardGroup B S hS τ).symm
         (Stacks.SheafOfModules.Picard.classOf (BigFppfOver.baseRingedSite B S hS τ).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (BigFppfOver.baseRingedSite B S hS τ).O).property L hL) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1
         (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf
           (BigFppfOver.baseRingedSite B S hS τ))

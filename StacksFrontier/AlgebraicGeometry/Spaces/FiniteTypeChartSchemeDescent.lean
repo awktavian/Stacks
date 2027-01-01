@@ -86,16 +86,16 @@ and `AlgebraicGeometry.Space.chartSchemeModule` is the image of
 counit identifies the two. -/
 theorem isFiniteTypeOnSite_chartSmallEtaleRestriction_of_isFiniteType_chartSchemeModule
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
     (hft : SheafOfModules.IsFiniteType (chartSchemeModule B S hS X M hM V)) :
     (chartSmallEtaleRestriction B S hS X M V).IsFiniteTypeOnSite :=
   Stacks.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_of_iso
     ((ObjectProperty.ι _).mapIso
       ((representedQuasicoherentSchemeEquivalence B S hS
-          ((SmallEtale.toOver B S hS X.1).obj V)).counitIso.app
+          ((SmallEtale.toOver B S hS X.obj).obj V)).counitIso.app
         (chartSmallEtaleQcoh B S hS X M hM V)))
     (isFiniteTypeOnSite_representedQuasicoherentSchemeEquivalence B S hS
-      ((SmallEtale.toOver B S hS X.1).obj V)
+      ((SmallEtale.toOver B S hS X.obj).obj V)
       (chartSchemeModule B S hS X M hM V)
       (isQuasicoherent_chartSchemeModule B S hS X M hM V) hft)
 
@@ -107,11 +107,11 @@ This is the converse of `AlgebraicGeometry.Space.isFiniteTypeOnCharts_of_isFinit
 at one surjective chart, and the étale-locality of finite type that Stacks 084Q appeals to. -/
 theorem isFiniteTypeOnSite_of_isFiniteType_chartSchemeModule_of_isSurjective
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
-    (hsurj : IsSurjective B S hS V.1.hom)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
+    (hsurj : IsSurjective B S hS V.obj.hom)
     (hft : SheafOfModules.IsFiniteType (chartSchemeModule B S hS X M hM V)) :
     SheafOfModules.IsFiniteTypeOnSite M :=
-  (isFiniteTypeOnSite_iff_over_of_isSurjective B S hS X.1 X.2 M V hsurj).2
+  (isFiniteTypeOnSite_iff_over_of_isSurjective B S hS X.obj X.property M V hsurj).2
     ((isFiniteTypeOnSite_chartSmallEtaleRestriction_iff B S hS X M V).1
       (isFiniteTypeOnSite_chartSmallEtaleRestriction_of_isFiniteType_chartSchemeModule
         B S hS X M hM V hft))

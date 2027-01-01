@@ -99,7 +99,7 @@ public theorem exists_fg_le_surjective_quotient (I : Ideal R)
     apply Algebra.adjoin_le
     intro w hw
     refine Subalgebra.mem_map.2 ⟨g w, ?_, Function.surjInv_eq Ideal.Quotient.mk_surjective w⟩
-    refine SetLike.le_def.1 le_sup_right (Algebra.subset_adjoin ?_)
+    refine IsConcreteLE.le_iff.1 le_sup_right (Algebra.subset_adjoin ?_)
     exact Finset.mem_coe.2 (Finset.mem_image_of_mem g (Finset.mem_coe.1 hw))
   exact fun z => Subalgebra.mem_map.1 (hmap (Algebra.mem_top (x := z)))
 
@@ -146,7 +146,7 @@ public theorem surjective_quotientRestrict_of_le {A A' : Subalgebra Λ R} (h : A
     Function.Surjective (quotientRestrict I A') := by
   intro z
   obtain ⟨a, ha⟩ := hA z
-  exact ⟨⟨(a : R), h a.2⟩, ha⟩
+  exact ⟨⟨(a : R), h a.property⟩, ha⟩
 
 /-- A subalgebra surjects onto `R ⧸ I` exactly when every class has a representative in it. -/
 public theorem surjective_quotientRestrict_iff (A : Subalgebra Λ R) :
@@ -154,7 +154,7 @@ public theorem surjective_quotientRestrict_iff (A : Subalgebra Λ R) :
       ∀ z : R ⧸ I, ∃ a ∈ A, Ideal.Quotient.mk I a = z := by
   refine ⟨fun h z => ?_, fun h z => ?_⟩
   · obtain ⟨a, ha⟩ := h z
-    exact ⟨(a : R), a.2, ha⟩
+    exact ⟨(a : R), a.property, ha⟩
   · obtain ⟨a, haA, ha⟩ := h z
     exact ⟨⟨a, haA⟩, ha⟩
 
@@ -169,19 +169,19 @@ public instance : Nonempty (FiniteTypeCover Λ I) := by
 /-- The stages are directed: the join of two stages is a stage. -/
 public instance : IsDirected (FiniteTypeCover Λ I) (· ≤ ·) where
   directed a b :=
-    ⟨⟨a.1 ⊔ b.1, a.2.1.sup b.2.1,
-      surjective_quotientRestrict_of_le I le_sup_left a.2.2⟩,
+    ⟨⟨a.val ⊔ b.val, a.property.1.sup b.property.1,
+      surjective_quotientRestrict_of_le I le_sup_left a.property.2⟩,
       Subtype.coe_le_coe.1 le_sup_left, Subtype.coe_le_coe.1 le_sup_right⟩
 
 /-- Every element of `R` lies in some stage. -/
 public theorem exists_mem_finiteTypeCover (r : R) :
-    ∃ A : FiniteTypeCover Λ I, r ∈ A.1 := by
+    ∃ A : FiniteTypeCover Λ I, r ∈ A.val := by
   obtain ⟨A⟩ : Nonempty (FiniteTypeCover Λ I) := inferInstance
   have hfg : (Algebra.adjoin Λ ({r} : Set R)).FG := by
     simpa using Subalgebra.fg_adjoin_finset (R := Λ) ({r} : Finset R)
-  exact ⟨⟨A.1 ⊔ Algebra.adjoin Λ ({r} : Set R), A.2.1.sup hfg,
-    surjective_quotientRestrict_of_le I le_sup_left A.2.2⟩,
-    SetLike.le_def.1 le_sup_right (Algebra.subset_adjoin rfl)⟩
+  exact ⟨⟨A.val ⊔ Algebra.adjoin Λ ({r} : Set R), A.property.1.sup hfg,
+    surjective_quotientRestrict_of_le I le_sup_left A.property.2⟩,
+    IsConcreteLE.le_iff.1 le_sup_right (Algebra.subset_adjoin rfl)⟩
 
 end Subalgebras
 
@@ -252,19 +252,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A stage of the inverse system, as an affine object of the site over `S`. -/
 public def stage (A : FiniteTypeCover Λ I) : AlgebraicGeometry.BigAffineFppf B S hS :=
-  ⟨siteObject B S hS (contains_stage B hΛ A.1 A.2.1) (stageBase uΛ A.1),
-    inferInstanceAs (IsAffine (Spec (.of A.1)))⟩
+  ⟨siteObject B S hS (contains_stage B hΛ A.val A.property.1) (stageBase uΛ A.val),
+    inferInstanceAs (IsAffine (Spec (.of A.val)))⟩
 
 /-- The transition morphism of the inverse system attached to an inclusion of stages. -/
 public def stageMap {i j : (FiniteTypeCover Λ I)ᵒᵖ} (a : i ⟶ j) :
     stage B S hS uΛ hΛ I i.unop ⟶ stage B S hS uΛ hΛ I j.unop :=
   ObjectProperty.homMk
-    (specSiteHom B S hS (contains_stage B hΛ i.unop.1 i.unop.2.1)
-      (contains_stage B hΛ j.unop.1 j.unop.2.1)
-      (stageBase uΛ i.unop.1) (stageBase uΛ j.unop.1)
+    (specSiteHom B S hS (contains_stage B hΛ i.unop.val i.unop.property.1)
+      (contains_stage B hΛ j.unop.val j.unop.property.1)
+      (stageBase uΛ i.unop.val) (stageBase uΛ j.unop.val)
       (Spec.map (CommRingCat.ofHom
-        ((Subalgebra.inclusion (leOfHom a.unop) : j.unop.1 →ₐ[Λ] i.unop.1) :
-          j.unop.1 →+* i.unop.1)))
+        ((Subalgebra.inclusion (leOfHom a.unop) : j.unop.val →ₐ[Λ] i.unop.val) :
+          j.unop.val →+* i.unop.val)))
       (stageBase_inclusion uΛ (leOfHom a.unop)))
 
 /-- The cofiltered diagram of stages. -/
@@ -276,21 +276,21 @@ public def stageDiagram :
     apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change Spec.map (CommRingCat.ofHom (RingHom.id i.unop.1)) = 𝟙 _
+    change Spec.map (CommRingCat.ofHom (RingHom.id i.unop.val)) = 𝟙 _
     simp
   map_comp {i j k} a b := by
     apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
     change Spec.map (CommRingCat.ofHom
-        ((Subalgebra.inclusion (leOfHom (a ≫ b).unop) : k.unop.1 →ₐ[Λ] i.unop.1) :
-          k.unop.1 →+* i.unop.1)) =
+        ((Subalgebra.inclusion (leOfHom (a ≫ b).unop) : k.unop.val →ₐ[Λ] i.unop.val) :
+          k.unop.val →+* i.unop.val)) =
       Spec.map (CommRingCat.ofHom
-        ((Subalgebra.inclusion (leOfHom a.unop) : j.unop.1 →ₐ[Λ] i.unop.1) :
-          j.unop.1 →+* i.unop.1)) ≫
+        ((Subalgebra.inclusion (leOfHom a.unop) : j.unop.val →ₐ[Λ] i.unop.val) :
+          j.unop.val →+* i.unop.val)) ≫
       Spec.map (CommRingCat.ofHom
-        ((Subalgebra.inclusion (leOfHom b.unop) : k.unop.1 →ₐ[Λ] j.unop.1) :
-          k.unop.1 →+* j.unop.1))
+        ((Subalgebra.inclusion (leOfHom b.unop) : k.unop.val →ₐ[Λ] j.unop.val) :
+          k.unop.val →+* j.unop.val))
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
     congr 1
 
@@ -303,29 +303,29 @@ public def stageCone : Cone (stageDiagram B S hS uΛ hΛ I) where
   π :=
     { app := fun i =>
         ObjectProperty.homMk
-          (specSiteHom B S hS hR (contains_stage B hΛ i.unop.1 i.unop.2.1)
+          (specSiteHom B S hS hR (contains_stage B hΛ i.unop.val i.unop.property.1)
             (Spec.map (CommRingCat.ofHom (algebraMap Λ R)) ≫ uΛ)
-            (stageBase uΛ i.unop.1)
-            (Spec.map (CommRingCat.ofHom ((i.unop.1).val : i.unop.1 →+* R)))
-            (stageBase_val uΛ i.unop.1))
+            (stageBase uΛ i.unop.val)
+            (Spec.map (CommRingCat.ofHom ((i.unop.val).val : i.unop.val →+* R)))
+            (stageBase_val uΛ i.unop.val))
       naturality := by
         intro i j a
         apply ObjectProperty.hom_ext
         apply Over.OverMorphism.ext
         apply ObjectProperty.hom_ext
-        change Spec.map (CommRingCat.ofHom ((j.unop.1).val : j.unop.1 →+* R)) ≫ 𝟙 _ =
-          Spec.map (CommRingCat.ofHom ((i.unop.1).val : i.unop.1 →+* R)) ≫
+        change Spec.map (CommRingCat.ofHom ((j.unop.val).val : j.unop.val →+* R)) ≫ 𝟙 _ =
+          Spec.map (CommRingCat.ofHom ((i.unop.val).val : i.unop.val →+* R)) ≫
             Spec.map (CommRingCat.ofHom
-              ((Subalgebra.inclusion (leOfHom a.unop) : j.unop.1 →ₐ[Λ] i.unop.1) :
-                j.unop.1 →+* i.unop.1))
+              ((Subalgebra.inclusion (leOfHom a.unop) : j.unop.val →ₐ[Λ] i.unop.val) :
+                j.unop.val →+* i.unop.val))
         rw [Category.comp_id, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
         congr 1 }
 
 /-- The diagram of the rings of the stages. -/
 public def stageRingDiagram : FiniteTypeCover Λ I ⥤ CommRingCat.{u} where
-  obj A := CommRingCat.of A.1
+  obj A := CommRingCat.of A.val
   map {i j} a := CommRingCat.ofHom
-    ((Subalgebra.inclusion (leOfHom a) : i.1 →ₐ[Λ] j.1) : i.1 →+* j.1)
+    ((Subalgebra.inclusion (leOfHom a) : i.val →ₐ[Λ] j.val) : i.val →+* j.val)
   map_id i := by
     ext z
     rfl
@@ -337,7 +337,7 @@ public def stageRingDiagram : FiniteTypeCover Λ I ⥤ CommRingCat.{u} where
 public def stageRingCocone : Cocone (stageRingDiagram (Λ := Λ) I) where
   pt := CommRingCat.of R
   ι :=
-    { app := fun A => CommRingCat.ofHom ((A.1).val : A.1 →+* R)
+    { app := fun A => CommRingCat.ofHom ((A.val).val : A.val →+* R)
       naturality := by
         intro i j a
         ext z
@@ -384,13 +384,13 @@ public theorem exists_finiteTypeCover_descent
       (Spec.map (CommRingCat.ofHom (algebraMap Λ R)) ≫ uΛ))) :
     ∃ (A : FiniteTypeCover Λ I)
       (x' : 𝒳.val.p.Fiber
-        (siteObject B S hS (contains_stage B hΛ A.1 A.2.1) (stageBase uΛ A.1)))
-      (δ : y.1 ⟶ x'.1),
+        (siteObject B S hS (contains_stage B hΛ A.val A.property.1) (stageBase uΛ A.val)))
+      (δ : y.val ⟶ x'.val),
       𝒳.val.p.IsHomLift
-        (specSiteHom B S hS hR (contains_stage B hΛ A.1 A.2.1)
-          (Spec.map (CommRingCat.ofHom (algebraMap Λ R)) ≫ uΛ) (stageBase uΛ A.1)
-          (Spec.map (CommRingCat.ofHom ((A.1).val : A.1 →+* R)))
-          (stageBase_val uΛ A.1)) δ := by
+        (specSiteHom B S hS hR (contains_stage B hΛ A.val A.property.1)
+          (Spec.map (CommRingCat.ofHom (algebraMap Λ R)) ≫ uΛ) (stageBase uΛ A.val)
+          (Spec.map (CommRingCat.ofHom ((A.val).val : A.val →+* R)))
+          (stageBase_val uΛ A.val)) δ := by
   have : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   have : (colimitComparison 𝒳.val.p
       (stageDiagram B S hS uΛ hΛ I ⋙ AlgebraicGeometry.BigAffineFppf.inclusion B S hS)
@@ -420,18 +420,18 @@ public theorem exists_finiteTypeCover_thickening_descent
       (Spec.map (CommRingCat.ofHom (algebraMap Λ R)) ≫ uΛ))) :
     ∃ (A : FiniteTypeCover Λ I)
       (x' : 𝒳.val.p.Fiber
-        (siteObject B S hS (contains_stage B hΛ A.1 A.2.1) (stageBase uΛ A.1)))
-      (δ : y.1 ⟶ x'.1),
+        (siteObject B S hS (contains_stage B hΛ A.val A.property.1) (stageBase uΛ A.val)))
+      (δ : y.val ⟶ x'.val),
       𝒳.val.p.IsHomLift
-        (specSiteHom B S hS hR (contains_stage B hΛ A.1 A.2.1)
-          (Spec.map (CommRingCat.ofHom (algebraMap Λ R)) ≫ uΛ) (stageBase uΛ A.1)
-          (Spec.map (CommRingCat.ofHom ((A.1).val : A.1 →+* R)))
-          (stageBase_val uΛ A.1)) δ ∧
+        (specSiteHom B S hS hR (contains_stage B hΛ A.val A.property.1)
+          (Spec.map (CommRingCat.ofHom (algebraMap Λ R)) ≫ uΛ) (stageBase uΛ A.val)
+          (Spec.map (CommRingCat.ofHom ((A.val).val : A.val →+* R)))
+          (stageBase_val uΛ A.val)) δ ∧
       Stacks.Thickenings.IsFirstOrderThickening
-        (Spec.map (CommRingCat.ofHom (quotientRestrict I A.1))) := by
+        (Spec.map (CommRingCat.ofHom (quotientRestrict I A.val))) := by
   obtain ⟨A, x', δ, hδ⟩ :=
     exists_finiteTypeCover_descent B S hS 𝒳 hlim uΛ hΛ hR I y
-  exact ⟨A, x', δ, hδ, isFirstOrderThickening_quotient_of_sq_eq_bot hI A.1 A.2.2⟩
+  exact ⟨A, x', δ, hδ, isFirstOrderThickening_quotient_of_sq_eq_bot hI A.val A.property.2⟩
 
 end Deformation.Artin
 

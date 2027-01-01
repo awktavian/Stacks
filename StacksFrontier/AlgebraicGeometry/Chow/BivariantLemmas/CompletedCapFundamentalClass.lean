@@ -128,9 +128,10 @@ theorem chowGroupRestrict_fundamentalClass (b : _root_.ConnectedComponents Y) :
   set U := Classical.choose hY n
   have hdim : schemeDeltaDimension C (U.ι ≫ sY) ≤ (n : EInt) := by
     refine iSup_le fun Z ↦ ?_
-    have hgen := Z.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.2)
+    have hgen := Z.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _
+        Z.property)
     rw [deltaDimension_eq_of_isGenericPoint C _ _ _ hgen, relativeDimension_opensι_comp]
-    exact le_of_eq (congrArg _ ((Classical.choose_spec hY).2 n Z Z.2 _ hgen))
+    exact le_of_eq (congrArg _ ((Classical.choose_spec hY).2 n Z Z.property _ hgen))
   exact chowGroupRestrict_fundamentalChowClass C _ _ _ _ n hdim
 
 end Fundamental

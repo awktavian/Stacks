@@ -94,7 +94,7 @@ universe u v w u₁ v₁ u₂ v₂ u₃ v₃
 -- `def`s, so goals mentioning an object of a fibre, or an object of the site read in `Over S`,
 -- are not type-correct at `implicit` transparency.  Naming them here is what lets `rw`,
 -- `simp only` and instance search see through exactly these and nothing else.
-attribute [local implicit_reducible] CategoryTheory.Over.post
+attribute [local implicit_reducible]
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
@@ -159,12 +159,12 @@ is Stacks 02XE over the site, in the form
 private lemma exists_point
     (U V : AlgebraicGeometry.BigFppfOver B S hS)
     (x : 𝒳.val.obj) (hx : 𝒳.val.p.obj x = U)
-    (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+    (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
     (hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-    (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+    (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
     (e : BaseChangeEquivalence B S hS 𝒳 U V x hx y F) :
-    ∃ (Y : AlgebraicGeometry.BigFppfOver B (prodObj B S hS U V).left.1
-          (prodObj B S hS U V).left.2 ⥤ Prod' 𝒳.val.p)
+    ∃ (Y : AlgebraicGeometry.BigFppfOver B (prodObj B S hS U V).left.obj
+          (prodObj B S hS U V).left.property ⥤ Prod' 𝒳.val.p)
         (_hY : Y ⋙ ProdP 𝒳.val.p = Over.map (prodObj B S hS U V).hom),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map (prodObj B S hS U V).hom) 𝒳.val.p
@@ -236,23 +236,24 @@ private lemma isLocallyOfFiniteType_twoFibreProduct_of_baseChangeEquiv
       letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
       ∀ (T : AlgebraicGeometry.BigFppfOver B S hS)
         (a b : 𝒳.val.p.Fiber T)
-        (G : (AlgebraicGeometry.BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u),
-        AlgebraicGeometry.IsAlgebraicSpace B T.left.1 T.left.2 G →
+        (G : (AlgebraicGeometry.BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u),
+        AlgebraicGeometry.IsAlgebraicSpace B T.left.obj T.left.property G →
         Nonempty (G ⋙ uliftFunctor.{v, u} ≅
           ((Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf a b) ⋙
             uliftFunctor.{u, v}) →
-        AlgebraicGeometry.Space.IsLocallyOfFiniteType B T.left.1 T.left.2
+        AlgebraicGeometry.Space.IsLocallyOfFiniteType B T.left.obj T.left.property
           (terminal.from G : G ⟶
-            ⊤_ ((AlgebraicGeometry.BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)))
+            ⊤_ ((AlgebraicGeometry.BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)))
     (U V : AlgebraicGeometry.BigFppfOver B S hS)
     [LocallyOfFiniteType (B.inclusion.map U.hom)]
     (x : 𝒳.val.obj) (hx : 𝒳.val.p.obj x = U)
-    (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+    (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
     (hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-    (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+    (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
     (e : BaseChangeEquivalence B S hS 𝒳 U V x hx y F) :
-    AlgebraicGeometry.Space.IsLocallyOfFiniteType B V.left.1 V.left.2
-      (terminal.from F : F ⟶ ⊤_ ((AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)) :=
+    AlgebraicGeometry.Space.IsLocallyOfFiniteType B V.left.obj V.left.property
+      (terminal.from F : F ⟶
+          ⊤_ ((AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)) :=
   isLocallyOfFiniteType_of_exists_point B S hS 𝒳 hΔ hΔlft U V F
     (exists_point B S hS 𝒳 U V x hx y hy F e)
 
@@ -272,30 +273,30 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
       letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
       ∀ (T : AlgebraicGeometry.BigFppfOver B S hS)
         (a b : 𝒳.val.p.Fiber T)
-        (G : (AlgebraicGeometry.BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u),
-        AlgebraicGeometry.IsAlgebraicSpace B T.left.1 T.left.2 G →
+        (G : (AlgebraicGeometry.BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u),
+        AlgebraicGeometry.IsAlgebraicSpace B T.left.obj T.left.property G →
         Nonempty (G ⋙ uliftFunctor.{v, u} ≅
           ((Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf a b) ⋙
             uliftFunctor.{u, v}) →
-        AlgebraicGeometry.Space.IsLocallyOfFiniteType B T.left.1 T.left.2
+        AlgebraicGeometry.Space.IsLocallyOfFiniteType B T.left.obj T.left.property
           (terminal.from G : G ⟶
-            ⊤_ ((AlgebraicGeometry.BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)))
+            ⊤_ ((AlgebraicGeometry.BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)))
     (hRS : Deformation.Artin.SatisfiesRS B S hS 𝒳.val.p
       𝒳.isFiberedInGroupoids)
     (U V : AlgebraicGeometry.BigFppfOver B S hS)
     [LocallyOfFiniteType (B.inclusion.map U.hom)]
     [LocallyOfFiniteType (B.inclusion.map V.hom)]
     (x : 𝒳.val.obj) (hx : 𝒳.val.p.obj x = U)
-    (u₀ : U.left.1)
+    (u₀ : U.left.obj)
     (hu₀ : AlgebraicGeometry.IsFiniteTypePoint u₀)
-    (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+    (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
     (hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-    (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.1 V.left.2 F)
+    (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.obj V.left.property F)
     (e : BaseChangeEquivalence B S hS 𝒳 U V x hx y F)
-    (z₀ : AlgebraicGeometry.Space.FieldValuedPoint B V.left.1 V.left.2 F)
-    (hz₀ : AlgebraicGeometry.Space.IsFiniteTypePoint B V.left.1 V.left.2 F
-      (z₀.class B V.left.1 V.left.2 F))
+    (z₀ : AlgebraicGeometry.Space.FieldValuedPoint B V.left.obj V.left.property F)
+    (hz₀ : AlgebraicGeometry.Space.IsFiniteTypePoint B V.left.obj V.left.property F
+      (z₀.class B V.left.obj V.left.property F))
     (hzu :
       letI : Category (TwoFibreProductOver (Over.map V.hom)
         (Over.forget U) 𝒳.val.p y
@@ -311,10 +312,10 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
     (hversal : Deformation.Artin.IsVersalAt (Over.mk (B.inclusion.map U.hom))
       (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x
       (by simpa using congrArg (Over.post B.inclusion).obj hx)) :
-    AlgebraicGeometry.Space.IsSmoothAt B V.left.1 V.left.2
+    AlgebraicGeometry.Space.IsSmoothAt B V.left.obj V.left.property
       (terminal.from F : F ⟶
-        ⊤_ ((AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u))
-      (z₀.class B V.left.1 V.left.2 F) := by
+        ⊤_ ((AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u))
+      (z₀.class B V.left.obj V.left.property F) := by
   subst U
   let U := 𝒳.val.p.obj x
   have hx : 𝒳.val.p.obj x = 𝒳.val.p.obj x := rfl
@@ -326,38 +327,38 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
   obtain ⟨p, hpclass, hplft⟩ := hz₀
   obtain ⟨W, aW, q, haW, hcclosed, hmaps⟩ :=
     (AlgebraicGeometry.Space.isFiniteTypePoint_iff_exists_isClosed_etaleChart
-      B V.left.1 V.left.2 F hF (p.class B V.left.1 V.left.2 F)).mp ⟨p, rfl, hplft⟩
-  let c' : AlgebraicGeometry.Space.EtaleChartAtPoint B V.left.1 V.left.2
-      (terminal.from F) (z₀.class B V.left.1 V.left.2 F) :=
+      B V.left.obj V.left.property F hF (p.class B V.left.obj V.left.property F)).mp ⟨p, rfl, hplft⟩
+  let c' : AlgebraicGeometry.Space.EtaleChartAtPoint B V.left.obj V.left.property
+      (terminal.from F) (z₀.class B V.left.obj V.left.property F) :=
     { U := W
-      V := Over.mk (𝟙 (B.obj V.left.2))
+      V := Over.mk (𝟙 (B.obj V.left.property))
       a := aW
-      b := (terminalYonedaIso B V.left.1 V.left.2).hom
+      b := (terminalYonedaIso B V.left.obj V.left.property).hom
       h := Over.homMk W.hom (by simp)
-      a_etale := etale_presheaf_of_isEtale B V.left.1 V.left.2 aW haW
-      b_etale := terminalYonedaIso_etale B V.left.1 V.left.2
-      comm := Subsingleton.elim _ _
+      a_etale := etale_presheaf_of_isEtale B V.left.obj V.left.property aW haW
+      b_etale := terminalYonedaIso_etale B V.left.obj V.left.property
+      comm := terminal.hom_ext _ _
       representative := q
       point := IsLocalRing.closedPoint q.carrier
       maps_to := hmaps.trans hpclass }
   have hcfinite : AlgebraicGeometry.IsFiniteTypePoint
-      (c'.sourcePoint B V.left.1 V.left.2) := finiteTypePoint_of_isClosed hcclosed
-  have hcscheme : AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U
-      c'.representative = c'.sourcePoint B V.left.1 V.left.2 :=
-    congrArg ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map
+      (c'.sourcePoint B V.left.obj V.left.property) := finiteTypePoint_of_isClosed hcclosed
+  have hcscheme : AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U
+      c'.representative = c'.sourcePoint B V.left.obj V.left.property :=
+    congrArg ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map
       c'.representative.value)
       (show IsLocalRing.closedPoint c'.representative.carrier = c'.point from
         Subsingleton.elim _ _)
-  have hcfield : B.Contains (Spec (c'.U.left.1.residueField
-      (AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative))) :=
-    contains_specResidueField B c'.U.left.1 c'.U.left.2 _
+  have hcfield : B.Contains (Spec (c'.U.left.obj.residueField
+      (AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U c'.representative))) :=
+    contains_specResidueField B c'.U.left.obj c'.U.left.property _
       (hcscheme.symm ▸ hcfinite)
-  let d := residueFieldChart B V.left.1 V.left.2 c' hcfield
-  have hdpoint : d.sourcePoint B V.left.1 V.left.2 =
-      c'.sourcePoint B V.left.1 V.left.2 :=
-    residueFieldChart_sourcePoint B V.left.1 V.left.2 c' hcfield
+  let d := residueFieldChart B V.left.obj V.left.property c' hcfield
+  have hdpoint : d.sourcePoint B V.left.obj V.left.property =
+      c'.sourcePoint B V.left.obj V.left.property :=
+    residueFieldChart_sourcePoint B V.left.obj V.left.property c' hcfield
   have hdfinite : AlgebraicGeometry.IsFiniteTypePoint
-      (d.sourcePoint B V.left.1 V.left.2) := hdpoint.symm ▸ hcfinite
+      (d.sourcePoint B V.left.obj V.left.property) := hdpoint.symm ▸ hcfinite
   let η := baseChangeProjection B S hS 𝒳 U V x hx y F e
   have hzπ : B.inclusion.map
       (η.app ⟨z₀.siteObject, Discrete.mk z₀.value⟩).left
@@ -366,16 +367,16 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
     exact (baseChangeProjection_point B S hS 𝒳 U V x hx y F e z₀ hP).trans hpoint
   have hcπ : B.inclusion.map
       (η.app ⟨c'.U, Discrete.mk (c'.a.app (Opposite.op c'.U) (𝟙 c'.U))⟩).left
-      (c'.sourcePoint B V.left.1 V.left.2) = u₀ := by
+      (c'.sourcePoint B V.left.obj V.left.property) = u₀ := by
     have hcommon := chartRepresentative_hasCommonExtension
-      B V.left.1 V.left.2 (terminal.from F)
-        (z₀.class B V.left.1 V.left.2 F) c' z₀ rfl
+      B V.left.obj V.left.property (terminal.from F)
+        (z₀.class B V.left.obj V.left.property F) c' z₀ rfl
     have heq := projection_point_eq_of_commonExtension B S hS U V F η
-      (AlgebraicGeometry.Space.FieldValuedPoint.map B V.left.1 V.left.2
+      (AlgebraicGeometry.Space.FieldValuedPoint.map B V.left.obj V.left.property
         (yoneda.obj c'.U) c'.a c'.representative) z₀ hcommon
     have hpoint : c'.point = IsLocalRing.closedPoint c'.representative.carrier :=
       Subsingleton.elim _ _
-    show B.inclusion.map
+    change B.inclusion.map
       (η.app ⟨c'.U, Discrete.mk (c'.a.app (Opposite.op c'.U) (𝟙 c'.U))⟩).left
       (B.inclusion.map c'.representative.value.left c'.point) = u₀
     rw [hpoint]
@@ -383,9 +384,9 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
       c'.representative).symm.trans (heq.trans hzπ)
   have hdπ : B.inclusion.map
       (η.app ⟨d.U, Discrete.mk (d.a.app (Opposite.op d.U) (𝟙 d.U))⟩).left
-      (d.sourcePoint B V.left.1 V.left.2) = u₀ := by
+      (d.sourcePoint B V.left.obj V.left.property) = u₀ := by
     rwa [hdpoint]
-  let p₀ := AlgebraicGeometry.Space.FieldValuedPoint.map B V.left.1 V.left.2
+  let p₀ := AlgebraicGeometry.Space.FieldValuedPoint.map B V.left.obj V.left.property
     (yoneda.obj d.U) d.a d.representative
   let P₀ := e.inv.functor.obj ⟨p₀.siteObject, Discrete.mk p₀.value⟩
   have hP₀ : P₀.x = p₀.siteObject :=
@@ -435,28 +436,30 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
       𝒳.val.p x iR P₀.y huₗ₀ 𝒳.isFiberedInGroupoids
       (show LocallyOfFiniteType (B.inclusion.map (𝒳.val.p.obj x).hom) from inferInstance) u₀ hu₀
       hfac hversal hRS
-  have hZV : AlgebraicGeometry.Space.IsLocallyOfFiniteType B V.left.1 V.left.2
+  have hZV : AlgebraicGeometry.Space.IsLocallyOfFiniteType B V.left.obj V.left.property
       (terminal.from F : F ⟶
-        ⊤_ ((AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)) :=
+        ⊤_ ((AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)) :=
     isLocallyOfFiniteType_twoFibreProduct_of_baseChangeEquiv
       B S hS 𝒳 hΔ hΔlft U V x hx y hy F e
   have hWV : LocallyOfFiniteType
-      ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map d.h) :=
+      ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map d.h) :=
     hZV d.U d.V d.a d.b d.h d.a_etale d.b_etale d.comm
   have ht₀ : AlgebraicGeometry.IsFiniteTypePoint
-      (AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative) :=
+      (AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U c'.representative) :=
     hcscheme.symm ▸ hcfinite
   let : LocallyOfFiniteType
-      (c'.U.left.1.fromSpecResidueField
-        (AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative)) := ht₀.1
+      (c'.U.left.obj.fromSpecResidueField
+        (AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U
+            c'.representative)) := ht₀.1
   let : LocallyOfFiniteType (B.inclusion.map d.U.hom) :=
     show LocallyOfFiniteType
-      ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map d.h) from hWV
+      ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map d.h) from hWV
   have hp₀base : LocallyOfFiniteType (p₀.toBase ≫ B.inclusion.map V.hom) := by
     have h1 : LocallyOfFiniteType p₀.toBase := by
-      show LocallyOfFiniteType
-        (c'.U.left.1.fromSpecResidueField
-          (AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative) ≫
+      change LocallyOfFiniteType
+        (c'.U.left.obj.fromSpecResidueField
+          (AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U
+              c'.representative) ≫
           B.inclusion.map d.U.hom)
       infer_instance
     let := h1
@@ -496,24 +499,24 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
       (Deformation.Artin.fieldPointMap B S hS 𝒳.val.p x iR P₀.y huₗ₀)
       ((𝒳.val.p ⋙ Over.post B.inclusion).obj x).hom
   have hsmooth := hsmooth_of_finite hlftField
-  have hTop : AlgebraicGeometry.IsAlgebraicSpace B V.left.1 V.left.2
-      (⊤_ ((AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)) :=
-    AlgebraicGeometry.Space.isAlgebraicSpace_of_iso B V.left.1 V.left.2
-      (terminalYonedaIso B V.left.1 V.left.2)
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B V.left.1 V.left.2
-        (Over.mk (𝟙 (B.obj V.left.2))))
+  have hTop : AlgebraicGeometry.IsAlgebraicSpace B V.left.obj V.left.property
+      (⊤_ ((AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)) :=
+    AlgebraicGeometry.Space.isAlgebraicSpace_of_iso B V.left.obj V.left.property
+      (terminalYonedaIso B V.left.obj V.left.property)
+      (AlgebraicGeometry.isAlgebraicSpace_yoneda B V.left.obj V.left.property
+        (Over.mk (𝟙 (B.obj V.left.property))))
   let : LocallyOfFiniteType
-      ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map d.h) := hWV
+      ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map d.h) := hWV
   let : IsLocallyNoetherian (B.inclusion.obj (B.obj hS)) :=
     (inferInstance : IsLocallyNoetherian S)
   let : IsLocallyNoetherian
-      ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).obj d.V) :=
+      ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).obj d.V) :=
     LocallyOfFiniteType.isLocallyNoetherian (B.inclusion.map V.hom)
-  refine smoothAt_of_schemeChartSmoothAt B V.left.1 V.left.2 hF hTop
-    (terminal.from F) (z₀.class B V.left.1 V.left.2 F) d ?_
+  refine smoothAt_of_schemeChartSmoothAt B V.left.obj V.left.property hF hTop
+    (terminal.from F) (z₀.class B V.left.obj V.left.property F) d ?_
   refine ((InfinitesimalLifting.infinitesimal_lifting_criterion_for_smoothness
-    ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map d.h)
-    (d.sourcePoint B V.left.1 V.left.2)).out 4 1).mp ?_
+    ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map d.h)
+    (d.sourcePoint B V.left.obj V.left.property)).out 4 1).mp ?_
   -- The residually trivial small extension lifting property of the chart map `W ⟶ V`
   -- at `w₀`.  Both of its inputs are in hand: `hsmooth` is the smoothness of
   -- `𝓕_{(Sch/U),l,u_{l,0}} ⟶ 𝓕_{𝒳,l,x_{l,0}}` of Tag 07XG, which
@@ -522,8 +525,8 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
   -- `AlgebraicGeometry.Space.formallyEtale_of_etale` lifts that
   -- `F`-section back to the chart `W` -- uniquely, and in one step, because a small
   -- extension has square-zero kernel and a residually trivial one has residue field `l`.
-  have hdw : d.sourcePoint B V.left.1 V.left.2 =
-      AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative :=
+  have hdw : d.sourcePoint B V.left.obj V.left.property =
+      AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U c'.representative :=
     hdpoint.trans hcscheme.symm
   intro A' A φ hφ _ σ β hsq hclosed hresIso
   rw [hdw] at hclosed
@@ -543,13 +546,13 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
   -- Step 1: both spectra belong to the bounded site.
   let ires : CommRingCat.of p₀.carrier ⟶
       (Spec A).residueField (IsLocalRing.closedPoint A : Spec A) :=
-    (c'.U.left.1.residueFieldCongr hclosed.symm).hom ≫
+    (c'.U.left.obj.residueFieldCongr hclosed.symm).hom ≫
       σ.residueFieldMap (IsLocalRing.closedPoint A : Spec A)
   have hiresIso : IsIso ires := by
-    let : IsIso ((c'.U.left.1.residueFieldCongr hclosed.symm).hom) :=
-      (c'.U.left.1.residueFieldCongr hclosed.symm).isIso_hom
+    let : IsIso ((c'.U.left.obj.residueFieldCongr hclosed.symm).hom) :=
+      (c'.U.left.obj.residueFieldCongr hclosed.symm).isIso_hom
     let : IsIso (σ.residueFieldMap (IsLocalRing.closedPoint A : Spec A)) := hresIso
-    show IsIso ((c'.U.left.1.residueFieldCongr hclosed.symm).hom ≫
+    change IsIso ((c'.U.left.obj.residueFieldCongr hclosed.symm).hom ≫
       σ.residueFieldMap (IsLocalRing.closedPoint A : Spec A))
     infer_instance
   let eσ : p₀.carrier ≃+* (Spec A).residueField (IsLocalRing.closedPoint A : Spec A) :=
@@ -566,9 +569,9 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
   let T₀ : B.Schemes := B.obj hAsite
   let T'₀ : B.Schemes := B.obj hA'site
   let tW : T₀ ⟶ c'.U.left := B.inclusion.preimage σ
-  let tV : T'₀ ⟶ B.obj V.left.2 := B.inclusion.preimage β
-  let T : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 := Over.mk (tW ≫ c'.U.hom)
-  let T' : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 := Over.mk tV
+  let tV : T'₀ ⟶ B.obj V.left.property := B.inclusion.preimage β
+  let T : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property := Over.mk (tW ≫ c'.U.hom)
+  let T' : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property := Over.mk tV
   let i₀ : T₀ ⟶ T'₀ := B.inclusion.preimage (Spec.map φ)
   have htW : B.inclusion.map tW = σ := B.inclusion.map_preimage _
   have htV : B.inclusion.map tV = β := B.inclusion.map_preimage _
@@ -580,25 +583,27 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
     exact hsq'.symm
   let iAB : T ⟶ T' := Over.homMk i₀ hiBase
   let aT : T ⟶ c'.U := Over.homMk tW rfl
-  have hiAB : (AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map iAB =
+  have hiAB : (AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map iAB =
       Spec.map φ := hi₀
-  have haT : (AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map aT = σ := htW
-  let : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).obj T) :=
+  have haT : (AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map aT = σ := htW
+  let : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).obj T) :=
     show IsAffine (Spec A) from inferInstance
-  let : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).obj T') :=
+  let : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).obj T') :=
     show IsAffine (Spec A') from inferInstance
   have hrefl : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y),
       f = (Iso.refl X).hom ≫ f ≫ (Iso.refl Y).inv := by
     intro X Y f
     simp
-  have hzero : AlgebraicGeometry.Space.IsSquareZeroClosedImmersion B V.left.1 V.left.2 iAB :=
-    AlgebraicGeometry.Space.isSquareZeroClosedImmersion_of_specMap B V.left.1 V.left.2 φ hsurj
+  have hzero : AlgebraicGeometry.Space.IsSquareZeroClosedImmersion B V.left.obj
+      V.left.property iAB :=
+    AlgebraicGeometry.Space.isSquareZeroClosedImmersion_of_specMap B V.left.obj
+      V.left.property φ hsurj
       hker T T' iAB
       (Iso.refl _) (Iso.refl _) (by rw [hiAB]; exact hrefl _)
   -- Step 3: the structure maps of `Spec A` and `Spec A'` factor through the affine open
   -- `Spec R`, since both are one-point spaces lying over the image of `w₀`.
-  have hp₀base' : p₀.toBase = c'.U.left.1.fromSpecResidueField
-      (AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative) ≫
+  have hp₀base' : p₀.toBase = c'.U.left.obj.fromSpecResidueField
+      (AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U c'.representative) ≫
       B.inclusion.map c'.U.hom := rfl
   have hrangeA : Set.range (σ ≫ B.inclusion.map c'.U.hom ≫ B.inclusion.map V.hom) ⊆
       Set.range iR := by
@@ -610,13 +615,13 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
         (p₀.toBase ≫ B.inclusion.map V.hom) (IsLocalRing.closedPoint p₀.carrier) :=
       congrArg (fun k : Spec (.of p₀.carrier) ⟶ S =>
         k (IsLocalRing.closedPoint p₀.carrier)) hfactor
-    have h4 : (c'.U.left.1.fromSpecResidueField
-          (AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative))
+    have h4 : (c'.U.left.obj.fromSpecResidueField
+          (AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U c'.representative))
           (IsLocalRing.closedPoint p₀.carrier) =
-        AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative :=
+        AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U c'.representative :=
       Scheme.fromSpecResidueField_apply _ _
     have h3 : σ s =
-        AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative :=
+        AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U c'.representative :=
       (congrArg (fun z => σ z) (Subsingleton.elim s
         (IsLocalRing.closedPoint A : Spec A))).trans hclosed
     rw [hp₀base'] at h1
@@ -633,7 +638,7 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
       rw [← hsq', Category.assoc]
       exact hrangeA ⟨_, rfl⟩
     rw [hs]
-    show ((Spec.map φ ≫ β) ≫ B.inclusion.map V.hom)
+    change ((Spec.map φ ≫ β) ≫ B.inclusion.map V.hom)
       (IsLocalRing.closedPoint A : Spec A) ∈ Set.range iR
     exact h3
   obtain ⟨algA, halgA⟩ := exists_algebra_factorization iR hiR
@@ -662,15 +667,16 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
     exact congrArg (fun k : R ⟶ A => k.hom r) hφΛ
   -- The residue-field identification realizes the canonical point of `Spec A`.
   let := hresIso
-  have hiso : asIso ires = c'.U.left.1.residueFieldCongr hclosed.symm ≪≫
+  have hiso : asIso ires = c'.U.left.obj.residueFieldCongr hclosed.symm ≪≫
       asIso (σ.residueFieldMap (IsLocalRing.closedPoint A : Spec A)) := Iso.ext rfl
   have hνcomp : CommRingCat.ofHom (eA.toRingHom.comp (IsLocalRing.residue A)) =
       CommRingCat.ofHom
           ((AlgebraicGeometry.residueFieldAtClosedPointEquiv (R := A)).symm.toRingHom.comp
             (IsLocalRing.residue A)) ≫ (asIso ires).inv := rfl
   have hν : Spec.map (CommRingCat.ofHom (eA.toRingHom.comp (IsLocalRing.residue A))) ≫ σ =
-      c'.U.left.1.fromSpecResidueField
-        (AlgebraicGeometry.Space.schemePoint B V.left.1 V.left.2 c'.U c'.representative) := by
+      c'.U.left.obj.fromSpecResidueField
+        (AlgebraicGeometry.Space.schemePoint B V.left.obj V.left.property c'.U
+            c'.representative) := by
     rw [hνcomp, Spec.map_comp, specMap_residue_eq_fromSpecResidueField, hiso]
     exact specMap_residueIso_inv_comp σ (IsLocalRing.closedPoint A : Spec A) hclosed
   have hbaseA : ∀ r : R, eA (IsLocalRing.residue A (algebraMap R A r)) =
@@ -695,7 +701,7 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
   have heA' : ∀ a : A', eA' (IsLocalRing.residue A' a) =
       eA (IsLocalRing.residue A (φ.hom a)) := by
     intro a
-    show eA (residueFieldEquiv_of_surjective φ hsurj (IsLocalRing.residue A' a)) = _
+    change eA (residueFieldEquiv_of_surjective φ hsurj (IsLocalRing.residue A' a)) = _
     rw [residueFieldEquiv_of_surjective_residue]
   have hbaseA' : ∀ r : R, eA' (IsLocalRing.residue A' (algebraMap R A' r)) =
       algebraMap R p₀.carrier r := by
@@ -720,16 +726,16 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
   have hρ₀ : B.inclusion.map ρ₀ = ν := B.inclusion.map_preimage _
   have hρbase : ρ₀ ≫ T.hom = p₀.siteObject.hom := by
     apply B.inclusion.map_injective
-    show B.inclusion.map (ρ₀ ≫ tW ≫ c'.U.hom) = B.inclusion.map p₀.siteObject.hom
+    change B.inclusion.map (ρ₀ ≫ tW ≫ c'.U.hom) = B.inclusion.map p₀.siteObject.hom
     rw [Functor.map_comp, Functor.map_comp, hρ₀, htW]
-    show ν ≫ σ ≫ B.inclusion.map c'.U.hom = p₀.toBase
+    change ν ≫ σ ≫ B.inclusion.map c'.U.hom = p₀.toBase
     rw [← Category.assoc, hν, hp₀base']
   let ρ : p₀.siteObject ⟶ T := Over.homMk ρ₀ hρbase
   let aSec : F.obj (Opposite.op T) := d.a.app (Opposite.op T) aT
   have hρaT : ρ ≫ aT = d.representative.value := by
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    show B.inclusion.map (ρ₀ ≫ tW) = B.inclusion.map d.representative.value.left
+    change B.inclusion.map (ρ₀ ≫ tW) = B.inclusion.map d.representative.value.left
     rwa [Functor.map_comp, hρ₀, htW]
   have hFρ : p₀.value = F.map ρ.op aSec := by
     have hn : d.a.app (Opposite.op p₀.siteObject) ((yoneda.obj d.U).map ρ.op aT) =
@@ -750,11 +756,11 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
   let hG := Deformation.Artin.sliceFunctor_comp_post B S hS 𝒳.val.p 𝒳.val.p.chosenPullbacks x
   have hTstruct : B.inclusion.map (T.hom ≫ V.hom) =
       σ ≫ B.inclusion.map c'.U.hom ≫ B.inclusion.map V.hom := by
-    show B.inclusion.map ((tW ≫ c'.U.hom) ≫ V.hom) = _
+    change B.inclusion.map ((tW ≫ c'.U.hom) ≫ V.hom) = _
     rw [Functor.map_comp, Functor.map_comp, htW]
     simp only [Category.assoc]
   have hT'struct : B.inclusion.map (T'.hom ≫ V.hom) = β ≫ B.inclusion.map V.hom := by
-    show B.inclusion.map (tV ≫ V.hom) = _
+    change B.inclusion.map (tV ≫ V.hom) = _
     rw [Functor.map_comp, htV]
   have hPbase : (Over.map V.hom ⋙ Over.post B.inclusion).obj P.x =
       Over.mk (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ iR) := by
@@ -765,7 +771,7 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
     (congrArg (Over.post B.inclusion).obj (P.hy.trans P.hx.symm)).trans hPbase
   have hbaseObjA' : qX.obj (y.obj T') =
       Over.mk (Spec.map (CommRingCat.ofHom (algebraMap R A')) ≫ iR) := by
-    show (Over.post B.inclusion).obj (𝒳.val.p.obj (y.obj T')) = _
+    change (Over.post B.inclusion).obj (𝒳.val.p.obj (y.obj T')) = _
     rw [show 𝒳.val.p.obj (y.obj T') = (Over.map V.hom).obj T' from Functor.congr_obj hy T']
     exact congrArg Over.mk (hT'struct.trans halgA'2.symm)
   have harrowBaseA :
@@ -778,7 +784,7 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
       (congrArg Over.left hP).symm.trans
         (congrArg Over.left (P.hy.trans P.hx.symm)).symm
     have hb := baseChangeHom_b_left B S hS 𝒳 U V x hx y F e m hP₀ hP k₀ k₁
-    show eqToHom (congrArg Over.left huₗ₀).symm ≫
+    change eqToHom (congrArg Over.left huₗ₀).symm ≫
         B.inclusion.map (((Over.forget U).map ((e.inv.functor.map m).b)).left) ≫
         eqToHom (congrArg Over.left hbaseObjA) = ν
     rw [hb, Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map,
@@ -826,7 +832,7 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
       infer_instance
     let := hξlift
     have hfac := IsHomLift.fac' 𝒳.val.p k ξ
-    show eqToHom _ ≫ B.inclusion.map ((𝒳.val.p.map ξ).left) ≫ eqToHom _ = _
+    change eqToHom _ ≫ B.inclusion.map ((𝒳.val.p.map ξ).left) ≫ eqToHom _ = _
     rw [hfac]
     simp only [k, Over.comp_left, Over.eqToHom_left, Over.map_map_left, Functor.map_comp,
       eqToHom_map, Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
@@ -850,23 +856,23 @@ public theorem isSmoothAt_baseChange_of_isVersalAt
   obtain ⟨bSec, hbSec⟩ := exists_baseChange_section_of_deformation_objects B S hS 𝒳 V x y hy F e
     𝒳.val.p.chosenPullbacks iR P₀.y huₗ₀ hsmooth iAB aSec aUobj bXobj i₁ hsurj rfl rfl
     (by
-      show ξ = G.map (𝟙 P.y) ≫ (P.iso ≪≫ α.app P.y).inv ≫
+      change ξ = G.map (𝟙 P.y) ≫ (P.iso ≪≫ α.app P.y).inv ≫
         y.map (eqToHom hP ≫ iAB) ≫ 𝟙 (y.obj T')
       rw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id])
   -- Step 5: the étale chart map is formally étale, so the lifted section of `F` comes
   -- from a morphism of the chart.
   obtain ⟨γsite, ⟨hγ₁, -⟩, -⟩ :=
-    AlgebraicGeometry.Space.formallyEtale_of_etale B V.left.1 V.left.2
+    AlgebraicGeometry.Space.formallyEtale_of_etale B V.left.obj V.left.property
       d.a d.a_etale T T' inferInstance inferInstance iAB hzero aT bSec hbSec.symm
-  refine ⟨(AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map γsite, ?_, ?_⟩
-  · have h := congrArg ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map)
+  refine ⟨(AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map γsite, ?_, ?_⟩
+  · have h := congrArg ((AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map)
       (show iAB ≫ γsite = aT from hγ₁)
     rw [Functor.map_comp, hiAB, haT] at h
     exact h
-  · show (AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2).map γsite ≫
+  · change (AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property).map γsite ≫
       B.inclusion.map c'.U.hom = β
     rw [← htV]
-    show B.inclusion.map γsite.left ≫ B.inclusion.map c'.U.hom = B.inclusion.map tV
+    change B.inclusion.map γsite.left ≫ B.inclusion.map c'.U.hom = B.inclusion.map tV
     rw [← Functor.map_comp]
     exact congrArg B.inclusion.map γsite.w
 

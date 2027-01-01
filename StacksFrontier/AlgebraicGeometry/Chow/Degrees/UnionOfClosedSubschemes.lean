@@ -164,11 +164,11 @@ private theorem mem_range_intersectionToSummands_of_summandsToUnion_eq_zero
     (hzero : summandsToUnion C sX I J k (a, b) = 0) :
     (a, b) ∈ Set.range (intersectionToSummands C sX I J k) := by
   have hneg (q : CycleGroup C (J.subschemeι ≫ sX) k) (w : J.subscheme) :
-      (-q).1 w = -q.1 w := rfl
+      (-q).val w = -q.val w := rfl
   have hcoeff (x : X) :
-      (properPushforward C (I.subschemeι ≫ sX) sX I.subschemeι rfl k a).1 x +
-        (properPushforward C (J.subschemeι ≫ sX) sX J.subschemeι rfl k b).1 x = 0 := by
-    simpa [summandsToUnion_apply] using congrArg (fun q : CycleGroup C sX k ↦ q.1 x) hzero
+      (properPushforward C (I.subschemeι ≫ sX) sX I.subschemeι rfl k a).val x +
+        (properPushforward C (J.subschemeι ≫ sX) sX J.subschemeι rfl k b).val x = 0 := by
+    simpa [summandsToUnion_apply] using congrArg (fun q : CycleGroup C sX k ↦ q.val x) hzero
   refine ⟨cyclePullbackAlongClosedImmersion C ((I ⊔ J).subschemeι ≫ sX) (I.subschemeι ≫ sX)
     (inclusion (le_sup_left : I ≤ I ⊔ J))
     (inclusion_subschemeι_assoc (le_sup_left : I ≤ I ⊔ J) sX) k a, Prod.ext ?_ ?_⟩
@@ -234,7 +234,7 @@ the sum of the pushforwards of a `k`-cycle on each of them. -/
 theorem surjective_summandsToUnion (hcover : I.support ⊔ J.support = ⊤) :
     Function.Surjective (summandsToUnion C sX I J k) := by
   intro c
-  have hadd (q r : CycleGroup C sX k) (w : X) : (q + r).1 w = q.1 w + r.1 w := rfl
+  have hadd (q r : CycleGroup C sX k) (w : X) : (q + r).val w = q.val w + r.val w := rfl
   refine ⟨(cyclePullbackAlongClosedImmersion C (I.subschemeι ≫ sX) sX I.subschemeι rfl k c,
     cyclePullbackAlongClosedImmersion C (J.subschemeι ≫ sX) sX J.subschemeι rfl k
       (cycleRestrict C sX k c ((I.support : Set X)ᶜ))),

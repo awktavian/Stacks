@@ -53,7 +53,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The morphism of ringed topoi of the inclusion of a closed subspace. -/
 noncomputable abbrev subspaceModulesHom :
@@ -71,7 +71,7 @@ noncomputable abbrev inverseImageDefiningIdeal :=
 structure map, which is the second factor of the adjunction of Stacks 03LU. -/
 noncomputable abbrev conormalExtendRestrictAdjunction :=
   extendRestrictScalarsAdjunction
-    (SmallEtale.topology B S hS (subspaceSpace B S hS Z).1)
+    (SmallEtale.topology B S hS (subspaceSpace B S hS Z).obj)
     (fSharpCommRing (subspaceModulesHom B S hS X Z))
     (inverseImageRingSheaf (subspaceToposHom B S hS X Z)
       (structureRingSheaf B S hS X)).property
@@ -84,7 +84,7 @@ noncomputable abbrev conormalDirectImageTarget :=
       (inverseImageRingSheaf (subspaceToposHom B S hS X Z)
         (structureRingSheaf B S hS X))).obj
     ((SheafOfModules.restrictScalars
-      (commRingSheafMap (SmallEtale.topology B S hS (subspaceSpace B S hS Z).1)
+      (commRingSheafMap (SmallEtale.topology B S hS (subspaceSpace B S hS Z).obj)
         (fSharpCommRing (subspaceModulesHom B S hS X Z))
         (inverseImageRingSheaf (subspaceToposHom B S hS X Z)
           (structureRingSheaf B S hS X)).property
@@ -103,13 +103,13 @@ noncomputable def conormalDirectImageUnitSecond :=
 
 /-- **The coefficient map of Stacks 02HP for the conormal module**: the second factor of the
 unit of Stacks 03LU, read on sections. -/
-noncomputable def conormalDirectImageNu (U : (SmallEtale B S hS X.1)ᵒᵖ)
+noncomputable def conormalDirectImageNu (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     ToType ((conormalDirectImageTarget B S hS X Z).val.obj U) :=
   ((conormalDirectImageUnitSecond B S hS X Z).val.app U).hom y
 
 /-- The coefficient map is the second factor of the unit of Stacks 03LU read over `𝒪_X`. -/
-theorem conormalDirectImageNu_eq (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem conormalDirectImageNu_eq (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     conormalDirectImageNu B S hS X Z U y =
       (((directImageModules (subspaceToposHom B S hS X Z)
@@ -118,14 +118,14 @@ theorem conormalDirectImageNu_eq (U : (SmallEtale B S hS X.1)ᵒᵖ)
             (inverseImageDefiningIdeal B S hS X Z))).val.app U).hom y := rfl
 
 /-- The coefficient map is additive. -/
-theorem conormalDirectImageNu_add (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem conormalDirectImageNu_add (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y z : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     conormalDirectImageNu B S hS X Z U (y + z) =
       conormalDirectImageNu B S hS X Z U y + conormalDirectImageNu B S hS X Z U z :=
   map_add ((conormalDirectImageUnitSecond B S hS X Z).val.app U).hom y z
 
 /-- The coefficient map commutes with restriction. -/
-theorem conormalDirectImageNu_map {U V : (SmallEtale B S hS X.1)ᵒᵖ} (f : U ⟶ V)
+theorem conormalDirectImageNu_map {U V : (SmallEtale B S hS X.obj)ᵒᵖ} (f : U ⟶ V)
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     conormalDirectImageNu B S hS X Z V
         ((directImageInverseImageIdeal B S hS X Z).val.map f y) =
@@ -134,7 +134,7 @@ theorem conormalDirectImageNu_map {U V : (SmallEtale B S hS X.1)ᵒᵖ} (f : U �
   PresheafOfModules.naturality_apply (conormalDirectImageUnitSecond B S hS X Z).val f y
 
 /-- The coefficient map is semilinear over `i_*i⁻¹𝒪_X`. -/
-theorem conormalDirectImageNu_smul (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem conormalDirectImageNu_smul (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((pushforwardRingSheaf (subspaceToposHom B S hS X Z)
       (inverseImageRingSheaf (subspaceToposHom B S hS X Z)
         (structureRingSheaf B S hS X))).obj.obj U))
@@ -150,7 +150,7 @@ theorem conormalDirectImageNu_smul (U : (SmallEtale B S hS X.1)ᵒᵖ)
 
 /-- **The unit of the adjunction of Stacks 03D3 at the defining ideal sheaf**, on sections:
 `𝓘(U) ⟶ (i_*i⁻¹𝓘)(U)`. -/
-noncomputable def directImageInverseImageIdealUnit (U : (SmallEtale B S hS X.1)ᵒᵖ)
+noncomputable def directImageInverseImageIdealUnit (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U)) :=
   ((inverseImageAdjDirectImageModules (subspaceToposHom B S hS X Z)
     (structureRingSheaf B S hS X)).unit.app
@@ -159,7 +159,7 @@ noncomputable def directImageInverseImageIdealUnit (U : (SmallEtale B S hS X.1)�
 /-- **The unit of Stacks 03D3 at the structure sheaf read as a module over itself is the unit of
 the ring-level adjunction of Stacks 00YV**, on sections. -/
 theorem inverseImageAdjDirectImageModules_unit_app_unit_val_app
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (b : ToType ((smallEtaleRingedTopos B S hS X).O.obj.obj U)) :
     ((inverseImageAdjDirectImageModules (subspaceToposHom B S hS X Z)
           (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -174,7 +174,7 @@ theorem inverseImageAdjDirectImageModules_unit_app_unit_val_app
 /-- **The ring and module units agree on the defining ideal sheaf.**  The unit of Stacks 03D3 at
 `𝓘`, followed by the inclusion `i_*i⁻¹𝓘 ⟶ i_*i⁻¹𝒪_X`, is the inclusion `𝓘 ⊆ 𝒪_X` followed by
 the unit `η : 𝒪_X ⟶ i_*i⁻¹𝒪_X` of Stacks 00YV. -/
-theorem directImageInverseImageIdealIota_unit (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem directImageInverseImageIdealIota_unit (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U)) :
     directImageInverseImageIdealIota B S hS X Z U
         (directImageInverseImageIdealUnit B S hS X Z U a) =

@@ -131,6 +131,10 @@ of a stage, and it carries no hypothesis beyond [Stacks, Tag 09YQ]'s own.
 Tags covered: none.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -433,7 +437,7 @@ theorem exists_opensSectionsLeg_eq_of_isCompact [∀ i : Iᵒᵖ, QuasiSeparated
   set hi : levelIndex D c B hD hX hc i₀ ⟶ i :=
     ((affineEtaleSiteColimit D c B hD hX hc).indexEquiv.counitIso.app i).hom
   obtain ⟨n, a, σ₀, hσ₀⟩ := exists_opensSectionsLeg_eq_of_level D c B hD hX hc F 𝓕 ιe h i₀
-    (D.map hi ⁻¹ᵁ V) (QuasiCompact.isCompact_preimage (f := D.map hi) _ V.2 hV)
+    (D.map hi ⁻¹ᵁ V) (QuasiCompact.isCompact_preimage (f := D.map hi) _ V.is_open' hV)
     (OpensAcyclicity.opensSectionsRestrict
       ((MayerVietoris.mayerVietorisRestrict c.pt).obj 𝓕) (conePi_preimage_map_preimage c hi V).le τ)
   have hWeq : (D.map ((affineEtaleSiteColimit D c B hD hX hc).indexEquiv.functor.map a ≫ hi) ⁻¹ᵁ V

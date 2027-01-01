@@ -68,7 +68,7 @@ namespace Deformation
 -- category, and across `BasedFunctor.comp`.  Those definitions are made reducible here so
 -- that `simp`, `rw` and instance search can traverse the chain.
 attribute [local implicit_reducible] CategoryTheory.BasedCategory.ofFunctor
-  CategoryTheory.BasedFunctor.comp CategoryTheory.Functor.Elements
+  CategoryTheory.BasedFunctor.comp
 
 universe u v w uF vF
 universe u₁ v₁ u₂ v₂
@@ -86,37 +86,37 @@ variable {α β γ : (coyoneda.obj (Opposite.op R)).Elements}
 
 /-- The arrow between chosen pushforwards induced by a fibre arrow and an arrow of points. -/
 public noncomputable def pushforwardMap (t : x ⟶ y) (g : α ⟶ β) :
-    ((P α.2).obj x).1 ⟶ ((P β.2).obj y).1 := by
-  have := (P α.2).cocartesian x
-  have := (P β.2).cocartesian y
-  have := t.2
-  exact Functor.IsStronglyCocartesian.map q α.2 ((P α.2).inclusion x)
-    g.property.symm (t.1 ≫ (P β.2).inclusion y)
+    ((P α.val).obj x).val ⟶ ((P β.val).obj y).val := by
+  have := (P α.val).cocartesian x
+  have := (P β.val).cocartesian y
+  have := t.property
+  exact Functor.IsStronglyCocartesian.map q α.val ((P α.val).inclusion x)
+    g.map_val.symm (t.val ≫ (P β.val).inclusion y)
 
 /-- The induced arrow lies over the given arrow between points. -/
 public lemma pushforwardMap_lift (t : x ⟶ y) (g : α ⟶ β) :
-    q.IsHomLift g.val (pushforwardMap q P t g) := by
+    q.IsHomLift g.hom (pushforwardMap q P t g) := by
   unfold pushforwardMap
   infer_instance
 
 /-- The triangle characterizing the induced arrow between chosen pushforwards. -/
 public lemma pushforwardMap_fac (t : x ⟶ y) (g : α ⟶ β) :
-    (P α.2).inclusion x ≫ pushforwardMap q P t g =
-      t.1 ≫ (P β.2).inclusion y := by
+    (P α.val).inclusion x ≫ pushforwardMap q P t g =
+      t.val ≫ (P β.val).inclusion y := by
   unfold pushforwardMap
-  have := (P α.2).cocartesian x
-  have := (P β.2).cocartesian y
-  have := t.2
+  have := (P α.val).cocartesian x
+  have := (P β.val).cocartesian y
+  have := t.property
   apply Functor.IsStronglyCocartesian.fac
 
 /-- Identity arrows induce the identity on a chosen pushforward. -/
 public lemma pushforwardMap_id (x : q.Fiber R)
     (α : (coyoneda.obj (Opposite.op R)).Elements) :
     pushforwardMap q P (𝟙 x) (𝟙 α) = 𝟙 _ := by
-  have := (P α.2).cocartesian x
+  have := (P α.val).cocartesian x
   have := pushforwardMap_lift q P (𝟙 x) (𝟙 α)
-  have := IsHomLift.id ((P α.2).obj x).2
-  apply Functor.IsStronglyCocartesian.ext q α.2 ((P α.2).inclusion x) (𝟙 α.1)
+  have := IsHomLift.id ((P α.val).obj x).property
+  apply Functor.IsStronglyCocartesian.ext q α.val ((P α.val).inclusion x) (𝟙 α.obj)
   rw [pushforwardMap_fac, Category.comp_id]
   exact Category.id_comp _
 
@@ -125,11 +125,11 @@ public lemma pushforwardMap_comp (t : x ⟶ y) (s : y ⟶ z)
     (g : α ⟶ β) (h : β ⟶ γ) :
     pushforwardMap q P (t ≫ s) (g ≫ h) =
       pushforwardMap q P t g ≫ pushforwardMap q P s h := by
-  have := (P α.2).cocartesian x
+  have := (P α.val).cocartesian x
   have := pushforwardMap_lift q P (t ≫ s) (g ≫ h)
   have := pushforwardMap_lift q P t g
   have := pushforwardMap_lift q P s h
-  apply Functor.IsStronglyCocartesian.ext q α.2 ((P α.2).inclusion x) (g.val ≫ h.val)
+  apply Functor.IsStronglyCocartesian.ext q α.val ((P α.val).inclusion x) (g.hom ≫ h.hom)
   rw [pushforwardMap_fac, ← Category.assoc, pushforwardMap_fac,
     Category.assoc, pushforwardMap_fac]
   exact Category.assoc _ _ _
@@ -138,17 +138,17 @@ public lemma pushforwardMap_comp (t : x ⟶ y) (s : y ⟶ z)
 Its arrows are uniquely induced by the chosen cocartesian arrows. -/
 public noncomputable def yonedaPushforward (x : q.Fiber R) :
     BasedFunctor
-      (BasedCategory.ofFunctor (CategoryOfElements.π (coyoneda.obj (Opposite.op R))))
+      (BasedCategory.ofFunctor (Functor.Elements.π (coyoneda.obj (Opposite.op R))))
       (BasedCategory.ofFunctor q) := by
   let H : (coyoneda.obj (Opposite.op R)).Elements ⥤ D :=
-    { obj := fun α ↦ ((P α.2).obj x).1
+    { obj := fun α ↦ ((P α.val).obj x).val
       map := fun g ↦ pushforwardMap q P (𝟙 x) g
       map_id := fun α ↦ pushforwardMap_id q P x α
       map_comp := fun g h ↦ by
         simpa only [Category.id_comp] using pushforwardMap_comp q P (𝟙 x) (𝟙 x) g h }
-  refine ⟨H, CategoryTheory.Functor.ext (fun α ↦ ((P α.2).obj x).2) fun α β g => ?_⟩
+  refine ⟨H, CategoryTheory.Functor.ext (fun α ↦ ((P α.val).obj x).property) fun α β g => ?_⟩
   have := pushforwardMap_lift q P (𝟙 x) g
-  exact IsHomLift.fac' q g.val _
+  exact IsHomLift.fac' q g.hom _
 
 end AnyBase
 
@@ -210,7 +210,7 @@ public noncomputable def yonedaPushforwardEvaluationIso
         inv_hom_id := Subtype.ext (IsIso.inv_hom_id _) }
   refine NatIso.ofComponents e fun t => ?_
   apply Subtype.ext
-  exact (pushforwardMap_fac q P t (𝟙 ⟨R, 𝟙 R⟩)).symm
+  exact (pushforwardMap_fac q P t (𝟙 (Functor.elementsMk _ R (𝟙 R)))).symm
 
 end Pushforwards
 
@@ -226,26 +226,26 @@ public theorem restrictedRepresentableProjection_comp_inclusion
   have hobj (X : Restriction (representedProjection R)) :
       ((representedRestrictionInverseBased R).comp
         (restrictedRepresentableInclusion R)).obj X = X := by
-    rcases X with ⟨⟨S, f⟩, A, h⟩
+    rcases X with ⟨@⟨S, f⟩, A, h⟩
     change S = artinianToComplete.obj A at h
     subst S
-    show (Restriction.mk (p := representedProjection R) ⟨_, f ≫ 𝟙 _⟩ A rfl) = _
+    change (Restriction.mk (p := representedProjection R) ⟨f ≫ 𝟙 _⟩ A rfl) = _
     rw [Category.comp_id]
   have hfun : ((representedRestrictionInverseBased R).comp
       (restrictedRepresentableInclusion R)).toFunctor = 𝟭 _ := by
     refine CategoryTheory.Functor.ext hobj ?_
     intro X Y g
-    rcases X with ⟨⟨S, f⟩, A, h⟩
-    rcases Y with ⟨⟨T, f'⟩, B, h'⟩
+    rcases X with ⟨@⟨S, f⟩, A, h⟩
+    rcases Y with ⟨@⟨T, f'⟩, B, h'⟩
     change S = artinianToComplete.obj A at h
     change T = artinianToComplete.obj B at h'
     subst S T
     simp only [Functor.id_obj, Functor.id_map]
     apply Restriction.Hom.ext
-    · apply Subtype.ext
-      show artinianToComplete.map g.base = g.obj.val
+    · apply Functor.Elements.hom_ext
+      change artinianToComplete.map g.base = g.obj.hom
       have hc := g.comm
-      change 𝟙 _ ≫ artinianToComplete.map g.base = g.obj.val ≫ 𝟙 _ at hc
+      change 𝟙 _ ≫ artinianToComplete.map g.base = g.obj.hom ≫ 𝟙 _ at hc
       simpa only [Category.id_comp, Category.comp_id] using hc
     · rfl
   have ext : ∀ (a b : BasedFunctor
@@ -297,7 +297,7 @@ public noncomputable def iota (R : CompleteLocalAlgCat.{u, v, w} Λ k)
 public theorem iota_obj (R S : CompleteLocalAlgCat.{u, v, w} Λ k)
     (P : ChosenCompletePushforwards (FormalObject.projection (p := p)))
     (ξ : (FormalObject.projection (p := p)).Fiber R) (f : R ⟶ S) :
-    ((iota R P).obj ξ).obj ⟨S, f⟩ = ((P f).obj ξ).1 := rfl
+    ((iota R P).obj ξ).obj ⟨f⟩ = ((P f).obj ξ).val := rfl
 
 /-- `Ψ` from Tag 06HA, using the canonical identification of the two presentations
 of the restriction of the represented cofibered set. -/
@@ -320,7 +320,7 @@ public noncomputable def phi (hp : IsCofiberedInGroupoids p)
 public theorem phi_obj (hp : IsCofiberedInGroupoids p)
     (R : CompleteLocalAlgCat.{u, v, w} Λ k)
     (φ : BasedFunctor
-      (BasedCategory.ofFunctor (CategoryOfElements.π (restrictedCoyoneda R)))
+      (BasedCategory.ofFunctor (Functor.Elements.π (restrictedCoyoneda R)))
       (BasedCategory.ofFunctor p)) :
     (phi hp R).obj φ =
       (unitBasedFunctor (representedProjection R)
@@ -387,7 +387,7 @@ public noncomputable def formalObjectsYonedaEquivalence
     (R : CompleteLocalAlgCat.{u, v, w} Λ k)
     (P : ChosenCompletePushforwards (FormalObject.projection (p := p))) :
     BasedFunctor
-        (BasedCategory.ofFunctor (CategoryOfElements.π (restrictedCoyoneda R)))
+        (BasedCategory.ofFunctor (Functor.Elements.π (restrictedCoyoneda R)))
         (BasedCategory.ofFunctor p) ≌
       (FormalObject.projection (p := p)).Fiber R :=
   (representableMorphismFormalObjectEquivalence p hp R).equivalence.changeInverse
@@ -437,13 +437,15 @@ public lemma lift_eqToHom_of_lift_id
 
 /-- A commuting square of arrows whose horizontal sides are isomorphisms stays commutative
 after inverting those sides. -/
-private lemma comp_inv_eq_inv_comp_of_comp_eq
+public lemma comp_inv_eq_inv_comp_of_comp_eq
     {C : Type*} [Category C] {A B A' B' : C} (i : A ≅ B) (j : A' ≅ B')
     (u : A ⟶ A') (v : B ⟶ B') (h : u ≫ j.hom = i.hom ≫ v) :
     v ≫ j.inv = i.inv ≫ u := by
   rw [Iso.comp_inv_eq, Category.assoc, h, Iso.inv_hom_id_assoc]
 
-private lemma quotientTruncation_nilpotent
+/-- The maximal ideal of the `n`-th adic truncation `R/𝔪_R^(n+1)` has vanishing
+`(n + 1)`-st power. -/
+public lemma maximalIdeal_adicTruncation_pow_succ_eq_bot
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     (R : CompleteLocalAlgCat.{u, v, w} Λ k) (n : ℕ) :
     IsLocalRing.maximalIdeal (AdicTruncation.obj R n) ^ (n + 1) = ⊥ := by
@@ -456,7 +458,7 @@ private lemma quotientTruncation_nilpotent
     IsLocalRing.of_surjective' (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
   let : IsLocalHom (Ideal.Quotient.mk I) :=
     IsLocalHom.of_surjective (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
-  show IsLocalRing.maximalIdeal (R ⧸ I) ^ (n + 1) = ⊥
+  change IsLocalRing.maximalIdeal (R ⧸ I) ^ (n + 1) = ⊥
   have hm : (IsLocalRing.maximalIdeal R).map (Ideal.Quotient.mk I) =
       IsLocalRing.maximalIdeal (R ⧸ I) := by
     ext x
@@ -465,13 +467,12 @@ private lemma quotientTruncation_nilpotent
   rw [← hm, ← Ideal.map_pow]
   simp [I]
 
-/-- The represented morphism associated to a formal object evaluates back to that formal
-object, up to an isomorphism over its complete local base.
-
-This is the generic form, stated for an arbitrary datum `E` presenting the equivalence of
-Tag 06SK; the assertion of Tag 06HC is its instance at the constructed datum, recorded in
-`associatedMorphism_maps_to_canonicalEquivalence`. -/
-public theorem associatedMorphism_maps_to
+/-- The isomorphism, over the complete local base of a formal object `ξ`, from the formal
+object that the equivalence `E` of Tag 06SK assigns to the associated represented morphism of
+`ξ` back to `ξ`. At level `n` it inverts the canonical arrow from `ξ_n` to the value of the
+associated morphism at the `n`-th quotient point, composed with the evaluation isomorphism of
+`E`; see `associatedMorphismEvaluationIso_hom_app`. -/
+public noncomputable def associatedMorphismEvaluationIso
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {F : Type uF} [Category.{vF} F]
     {p : F ⥤ ArtinianLocalAlgCat.{u, v, w} Λ k}
@@ -479,28 +480,27 @@ public theorem associatedMorphism_maps_to
     (ξ : FormalObject p)
     (E : RepresentableMorphismFormalObjectEquivalence p ξ.base)
     (pushforwards : ChosenPushforwards p) :
-    Nonempty
-      (E.equivalence.functor.obj
+    E.equivalence.functor.obj
         (associatedMorphism hp ξ pushforwards).toBasedFunctor ≅
-          (Functor.Fiber.mk rfl : (FormalObject.projection (p := p)).Fiber ξ.base)) := by
+      (Functor.Fiber.mk rfl : (FormalObject.projection (p := p)).Fiber ξ.base) := by
   classical
   let a := associatedMorphism hp ξ pushforwards
   let xFiber := E.equivalence.functor.obj a.toBasedFunctor
-  let x : FormalObject p := xFiber.1
+  let x : FormalObject p := xFiber.val
   have hx : x.base = ξ.base := by
-    simpa [x, xFiber, FormalObject.projection_obj] using xFiber.2
+    simpa [x, xFiber, FormalObject.projection_obj] using xFiber.property
   let qpt (n : ℕ) : (restrictedCoyoneda ξ.base).Elements :=
-    ⟨AdicTruncation.obj ξ.base n, E.quotientPoint n⟩
+    Functor.elementsMk _ (AdicTruncation.obj ξ.base n) (E.quotientPoint n)
   let qobj (n : ℕ) :
-      (BasedCategory.ofFunctor (CategoryOfElements.π (restrictedCoyoneda ξ.base))).obj := qpt n
+      (BasedCategory.ofFunctor (Functor.Elements.π (restrictedCoyoneda ξ.base))).obj := qpt n
   let assocObj (n : ℕ) : F := a.toBasedFunctor.obj (qobj n)
   let edge (n : ℕ) : qobj (n + 1) ⟶ qobj n :=
-    CategoryOfElements.homMk (qpt (n + 1)) (qpt n)
+    Functor.Elements.homMk (x := qpt (n + 1)) (y := qpt n)
       (AdicTruncation.transition ξ.base n) (E.projectionPoint n)
   let assocMap (n : ℕ) : assocObj (n + 1) ⟶ assocObj n :=
     a.toBasedFunctor.map (edge n)
   have hm (n : ℕ) : a.level (qpt n) ≤ n :=
-    (a.factor_spec (qpt n)).2.1 n (quotientTruncation_nilpotent ξ.base n)
+    (a.factor_spec (qpt n)).2.1 n (maximalIdeal_adicTruncation_pow_succ_eq_bot ξ.base n)
   let w (n : ℕ) : ξ.level n ⟶ assocObj n :=
     transitionTo ξ (hm n) ≫ a.pointInclusion (qpt n)
   have hw_lift (n : ℕ) :
@@ -508,17 +508,17 @@ public theorem associatedMorphism_maps_to
     let α := qpt n
     let m := a.level α
     let z₀ := (pushforwards (a.factor α)).obj ⟨ξ.level m, ξ.level_eq m⟩
-    let z : F := z₀.1
+    let z : F := z₀.val
     have hin : p.IsHomLift (a.factor α)
         ((pushforwards (a.factor α)).inclusion ⟨ξ.level m, ξ.level_eq m⟩) :=
       (pushforwards (a.factor α)).cocartesian ⟨ξ.level m, ξ.level_eq m⟩ |>.toIsHomLift
-    have hei : p.IsHomLift (𝟙 α.1) (eqToHom (a.obj_eq α).symm) :=
-      IsHomLift.eqToHom_domain_lift_id (a.obj_eq α).symm z₀.2
+    have hei : p.IsHomLift (𝟙 α.obj) (eqToHom (a.obj_eq α).symm) :=
+      IsHomLift.eqToHom_domain_lift_id (a.obj_eq α).symm z₀.property
     have hpin : p.IsHomLift (a.factor α) (a.pointInclusion α) := by
       rw [(comp_eqToHom_iff (a.obj_eq α) (a.pointInclusion α)
         ((pushforwards (a.factor α)).inclusion ⟨ξ.level m, ξ.level_eq m⟩)).mp
           (a.pointInclusion_eq α)]
-      simpa only [Category.comp_id] using IsHomLift.comp p (a.factor α) (𝟙 α.1)
+      simpa only [Category.comp_id] using IsHomLift.comp p (a.factor α) (𝟙 α.obj)
         ((pushforwards (a.factor α)).inclusion ⟨ξ.level m, ξ.level_eq m⟩)
         (eqToHom (a.obj_eq α).symm)
     obtain ⟨b, hb, hbl⟩ := point_lift ξ (a.factor_spec (qpt n)).2.2
@@ -550,7 +550,7 @@ public theorem associatedMorphism_maps_to
       let : p.IsHomLift (𝟙 (AdicTruncation.obj ξ.base n)) ((W n).hom) := hw_lift n
       exact IsHomLift.lift_id_inv p _ (W n)
     dsimp [J]
-    show p.IsHomLift (𝟙 (AdicTruncation.obj ξ.base n))
+    change p.IsHomLift (𝟙 (AdicTruncation.obj ξ.base n))
       ((L n).symm.hom ≫ (W n).symm.hom)
     exact IsHomLift.comp p (𝟙 (AdicTruncation.obj ξ.base n))
       (𝟙 (AdicTruncation.obj ξ.base n)) ((L n).symm.hom) ((W n).symm.hom)
@@ -589,7 +589,7 @@ public theorem associatedMorphism_maps_to
         (L (n + 1)).hom ≫ x.transition n := by
       have hh := E.transition_comm a.toBasedFunctor n
       change assocMap n ≫ (L n).hom =
-        (L (n + 1)).hom ≫ (E.equivalence.functor.obj a.toBasedFunctor).1.transition n
+        (L (n + 1)).hom ≫ (E.equivalence.functor.obj a.toBasedFunctor).val.transition n
         at hh
       simpa [x, xFiber, FormalObject.projection_obj] using hh
     have hW := htransition n
@@ -602,7 +602,7 @@ public theorem associatedMorphism_maps_to
     calc
       x.transition n ≫ (J n).hom =
           (L (n + 1)).symm.hom ≫ assocMap n ≫ (W n).symm.hom := by
-            show x.transition n ≫
+            change x.transition n ≫
               ((L n).symm.hom ≫ (W n).symm.hom) = _
             rw [← Category.assoc, hL', Category.assoc]
       _ = (L (n + 1)).symm.hom ≫ (W (n + 1)).symm.hom ≫ ξ.transition n := by rw [hW']
@@ -633,29 +633,73 @@ public theorem associatedMorphism_maps_to
       naturality := fun n ↦ comp_inv_eq_inv_comp_of_comp_eq (J (n + 1)) (J n) _ _ (hJ n) }
   have hfg : f ≫ g = 𝟙 x := by
     apply FormalObject.Hom.ext
-    · show eqToHom hx ≫ eqToHom hx.symm = 𝟙 x.base
+    · change eqToHom hx ≫ eqToHom hx.symm = 𝟙 x.base
       simp
     · intro n
-      show (J n).hom ≫ (J n).symm.hom = 𝟙 _
+      change (J n).hom ≫ (J n).symm.hom = 𝟙 _
       simp
   have hgf : g ≫ f = 𝟙 ξ := by
     apply FormalObject.Hom.ext
-    · show eqToHom hx.symm ≫ eqToHom hx = 𝟙 ξ.base
+    · change eqToHom hx.symm ≫ eqToHom hx = 𝟙 ξ.base
       simp
     · intro n
-      show (J n).symm.hom ≫ (J n).hom = 𝟙 _
+      change (J n).symm.hom ≫ (J n).hom = 𝟙 _
       simp
   have hf : (FormalObject.projection (p := p)).IsHomLift (𝟙 ξ.base) f := by
-    apply IsHomLift.of_fac' (FormalObject.projection (p := p)) (𝟙 ξ.base) f xFiber.2 rfl
+    apply IsHomLift.of_fac' (FormalObject.projection (p := p)) (𝟙 ξ.base) f xFiber.property rfl
     simp [FormalObject.projection_map, f]
   have hg : (FormalObject.projection (p := p)).IsHomLift (𝟙 ξ.base) g := by
-    apply IsHomLift.of_fac' (FormalObject.projection (p := p)) (𝟙 ξ.base) g rfl xFiber.2
+    apply IsHomLift.of_fac' (FormalObject.projection (p := p)) (𝟙 ξ.base) g rfl xFiber.property
     simp [FormalObject.projection_map, g]
-  exact ⟨{
+  exact {
     hom := ⟨f, hf⟩
     inv := ⟨g, hg⟩
     hom_inv_id := Functor.Fiber.hom_ext hfg
-    inv_hom_id := Functor.Fiber.hom_ext hgf }⟩
+    inv_hom_id := Functor.Fiber.hom_ext hgf }
+
+/-- The level components of `associatedMorphismEvaluationIso` invert the canonical arrows: at
+level `n`, the transition of `ξ` down to the level the associated morphism selects at the
+`n`-th quotient point, followed by its point inclusion there and the evaluation isomorphism of
+`E`, is inverted by the `n`-th component. -/
+public theorem associatedMorphismEvaluationIso_hom_app
+    {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
+    {F : Type uF} [Category.{vF} F]
+    {p : F ⥤ ArtinianLocalAlgCat.{u, v, w} Λ k}
+    (hp : IsCofiberedInGroupoids p)
+    (ξ : FormalObject p)
+    (E : RepresentableMorphismFormalObjectEquivalence p ξ.base)
+    (pushforwards : ChosenPushforwards p) (n : ℕ)
+    (h : (associatedMorphism hp ξ pushforwards).level
+      (Functor.elementsMk _ (AdicTruncation.obj ξ.base n) (E.quotientPoint n)) ≤ n) :
+    transitionTo ξ h ≫ (associatedMorphism hp ξ pushforwards).pointInclusion
+        (Functor.elementsMk _ (AdicTruncation.obj ξ.base n) (E.quotientPoint n)) ≫
+      (E.levelIso (associatedMorphism hp ξ pushforwards).toBasedFunctor n).hom ≫
+        (associatedMorphismEvaluationIso hp ξ E pushforwards).hom.val.app n = 𝟙 _ := by
+  have key : ∀ {X X' Y Z : F} (t : X ⟶ X') (c : X' ⟶ Y) (hi : IsIso (t ≫ c)) (L : Y ≅ Z),
+      t ≫ c ≫ L.hom ≫ L.inv ≫ @CategoryTheory.inv F _ X Y (t ≫ c) hi = 𝟙 X := by
+    intro X X' Y Z t c _ L
+    rw [Iso.hom_inv_id_assoc, ← Category.assoc, IsIso.hom_inv_id]
+  exact key _ _ _ _
+
+/-- The represented morphism associated to a formal object evaluates back to that formal
+object, up to an isomorphism over its complete local base.
+
+This is the generic form, stated for an arbitrary datum `E` presenting the equivalence of
+Tag 06SK; the assertion of Tag 06HC is its instance at the constructed datum, recorded in
+`associatedMorphism_maps_to_canonicalEquivalence`. -/
+public theorem associatedMorphism_maps_to
+    {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
+    {F : Type uF} [Category.{vF} F]
+    {p : F ⥤ ArtinianLocalAlgCat.{u, v, w} Λ k}
+    (hp : IsCofiberedInGroupoids p)
+    (ξ : FormalObject p)
+    (E : RepresentableMorphismFormalObjectEquivalence p ξ.base)
+    (pushforwards : ChosenPushforwards p) :
+    Nonempty
+      (E.equivalence.functor.obj
+        (associatedMorphism hp ξ pushforwards).toBasedFunctor ≅
+          (Functor.Fiber.mk rfl : (FormalObject.projection (p := p)).Fiber ξ.base)) :=
+  ⟨associatedMorphismEvaluationIso hp ξ E pushforwards⟩
 
 /-- The explicit morphism `ξ̲` associated to a formal object `ξ` maps to `ξ` under the Yoneda
 equivalence: evaluating the equivalence constructed in Tag 06SK on

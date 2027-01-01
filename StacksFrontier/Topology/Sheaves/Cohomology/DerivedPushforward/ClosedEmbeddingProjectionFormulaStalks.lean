@@ -148,9 +148,7 @@ pushforward of a composite is the composite of the pushforwards sectionwise, by 
 private lemma projectionFormulaMap'_app_eq (U : (Opens Y.carrier)ᵒᵖ)
     (m : ((pushforwardFunctor f).obj G).val.obj U) (k : H.val.obj U) :
     Hom.app (projectionFormulaMap' f G H).val U
-        (Hom.app ((PresheafOfModules.sheafificationAdjunction
-            (R := Stacks.RingedSpace.structureRingSheaf (Y))
-            (𝟙 (Stacks.RingedSpace.structureRingSheaf (Y)).obj)).unit.app
+        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Y.sheaf).unit.app
             (PresheafOfModules.tensorObj (O := (Y).presheaf)
             (((pushforwardFunctor f).obj G)).val (H).val)) U (m ⊗ₜ k)) =
       Hom.app (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
@@ -161,9 +159,7 @@ private lemma projectionFormulaMap'_app_eq (U : (Opens Y.carrier)ᵒᵖ)
         ((opensMap f).op.obj U)
         (Hom.app ((pullbackAdjunction f).homEquiv _ _
             (comparison f ((pushforwardFunctor f).obj G) H)).val U
-          (Hom.app ((PresheafOfModules.sheafificationAdjunction
-              (R := Stacks.RingedSpace.structureRingSheaf (Y))
-              (𝟙 (Stacks.RingedSpace.structureRingSheaf (Y)).obj)).unit.app
+          (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Y.sheaf).unit.app
               (PresheafOfModules.tensorObj (O := (Y).presheaf)
               (((pushforwardFunctor f).obj G)).val (H).val)) U (m ⊗ₜ k))) := rfl
 
@@ -184,14 +180,10 @@ proof below is that one, which uses nothing about schemes. -/
 lemma projectionFormulaMap'_unit_tmul (U : (Opens Y.carrier)ᵒᵖ)
     (m : ((pushforwardFunctor f).obj G).val.obj U) (k : H.val.obj U) :
     Hom.app (projectionFormulaMap' f G H).val U
-        (Hom.app ((PresheafOfModules.sheafificationAdjunction
-            (R := Stacks.RingedSpace.structureRingSheaf (Y))
-            (𝟙 (Stacks.RingedSpace.structureRingSheaf (Y)).obj)).unit.app
+        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Y.sheaf).unit.app
             (PresheafOfModules.tensorObj (O := (Y).presheaf)
             (((pushforwardFunctor f).obj G)).val (H).val)) U (m ⊗ₜ k)) =
-      Hom.app ((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.RingedSpace.structureRingSheaf (X))
-          (𝟙 (Stacks.RingedSpace.structureRingSheaf (X)).obj)).unit.app
+      Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
           (PresheafOfModules.tensorObj (O := (X).presheaf) (G).val
           (((pullbackFunctor f).obj H)).val))
         ((opensMap f).op.obj U) (m ⊗ₜ pullbackUnit f H U k) := by
@@ -211,9 +203,8 @@ lemma projectionFormulaMap'_unit_tmul (U : (Opens Y.carrier)ᵒᵖ)
       (pullbackUnit f ((pushforwardFunctor f).obj G) U m)
       (pullbackUnit f H U k)) ?_
   exact congrArg (fun z => Hom.app
-      ((PresheafOfModules.sheafificationAdjunction (R := Stacks.RingedSpace.structureRingSheaf (X))
-      (𝟙 (Stacks.RingedSpace.structureRingSheaf (X)).obj)).unit.app (PresheafOfModules.tensorObj
-      (O := (X).presheaf) (G).val (((pullbackFunctor f).obj H)).val))
+      ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
+        (PresheafOfModules.tensorObj (O := (X).presheaf) (G).val (((pullbackFunctor f).obj H)).val))
       ((opensMap f).op.obj U) (z ⊗ₜ pullbackUnit f H U k))
     (counit_pullbackUnit f G U m)
 
@@ -235,8 +226,7 @@ private lemma tensorProduct_subsingleton_of_subsingleton_left {R M N : Type u} [
     Subsingleton (M ⊗[R] N) := by
   have h : ∀ t : M ⊗[R] N, t = 0 := by
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero => rfl
+    induction t using TensorProduct.inductionOn with
     | add p q hp hq => rw [hp, hq, add_zero]
     | tmul a b => rw [Subsingleton.elim a 0, TensorProduct.zero_tmul]
   exact ⟨fun a b => (h a).trans (h b).symm⟩
@@ -613,7 +603,7 @@ theorem isIso_stalkMap_projectionFormulaMap'_of_memRange :
             (show E.val.obj (op ((opensMap f).obj U)) from mU) by
           rw [← hmU]
           exact stalkPushforwardEquiv_germ f E x hf U hU mU]
-    show eV (eT (pmap (eS.symm (m ⊗ₜ[↑R] n)))) = _
+    change eV (eT (pmap (eS.symm (m ⊗ₜ[↑R] n)))) = _
     rw [← hsY, eS.symm_apply_apply, hsX,
       stalkPushforwardEquiv_germ f ((((Stacks.SheafOfModules.Tensor.sheafTensor
           ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (E)).obj ((pullbackSheaf f K)))) x hf U hU
@@ -624,7 +614,7 @@ theorem isIso_stalkMap_projectionFormulaMap'_of_memRange :
   have hbij : Function.Bijective g := tensorProjectionMap_bijective eM eP g hg
   have hpmap : Function.Bijective pmap := by
     refine ⟨fun s t hst ↦ eS.injective (hbij.1 ?_), fun t ↦ ?_⟩
-    · show eV (eT (pmap (eS.symm (eS s)))) = eV (eT (pmap (eS.symm (eS t))))
+    · change eV (eT (pmap (eS.symm (eS s)))) = eV (eT (pmap (eS.symm (eS t))))
       simp only [eS.symm_apply_apply]
       exact congrArg (fun z ↦ eV (eT z)) hst
     · obtain ⟨z, hz⟩ := hbij.2 (eV (eT t))

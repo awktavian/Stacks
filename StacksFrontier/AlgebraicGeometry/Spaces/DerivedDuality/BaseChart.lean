@@ -32,13 +32,18 @@ model `AlgebraicGeometry.SmallEtale.modelSite` of the small étale ringed site o
 * [Stacks Project, Tag 08JP](https://stacks.math.columbia.edu/tag/08JP)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.SmallEtale
 
@@ -61,7 +66,7 @@ theorem _root_.DerivedCategory.isIso_homologyMap_mor₂_of_isZero {C : Type*} [C
 variable (E : BigEtaleSite.{u}) (T : Scheme.{u}) (hT : E.Contains T)
 
 /-- The small étale ringed site of `T`, at its equi-universe model. -/
-abbrev modelSite : RingedSite.{u, u, u} := (smallModelRingedTopos E T hT).toRingedSite
+abbrev modelSite : RingedSite.{u, u, u} := smallModelRingedTopos E T hT
 
 /-- The small model of the small étale site has fibre products. -/
 instance smallModel_hasPullbacks : HasPullbacks (SmallModel.{u} (SmallEtale E T hT)) :=
@@ -69,31 +74,39 @@ instance smallModel_hasPullbacks : HasPullbacks (SmallModel.{u} (SmallEtale E T 
   Adjunction.hasLimitsOfShape_of_equivalence (smallModelEquiv E T hT).inverse
 
 /-- The model of the small étale site has fibre products. -/
-instance modelSite_hasPullbacks : HasPullbacks (modelSite E T hT).C :=
+theorem modelSite_hasPullbacks : HasPullbacks (modelSite E T hT).C :=
   inferInstanceAs (HasPullbacks (SmallModel.{u} (SmallEtale E T hT)))
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.modelSite_hasPullbacks
+
 /-- The comparison of the small étale site with its model is a dense subsite inclusion. -/
-instance smallModelEquiv_functor_isDenseSubsite :
+theorem smallModelEquiv_functor_isDenseSubsite :
     (smallModelEquiv E T hT).functor.IsDenseSubsite (ringedTopos E T hT).J
       (smallModelRingedTopos E T hT).J :=
   inferInstanceAs ((equivSmallModel.{u} (SmallEtale E T hT)).functor.IsDenseSubsite
     (topology E T hT) ((equivSmallModel.{u} (SmallEtale E T hT)).inverse.inducedTopology
       (topology E T hT)))
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.smallModelEquiv_functor_isDenseSubsite
+
 /-- The comparison of the model with the small étale site is a dense subsite inclusion. -/
-instance smallModelEquiv_symm_functor_isDenseSubsite :
+theorem smallModelEquiv_symm_functor_isDenseSubsite :
     (smallModelEquiv E T hT).symm.functor.IsDenseSubsite (smallModelRingedTopos E T hT).J
       (ringedTopos E T hT).J :=
   inferInstanceAs ((equivSmallModel.{u} (SmallEtale E T hT)).inverse.IsDenseSubsite
     ((equivSmallModel.{u} (SmallEtale E T hT)).inverse.inducedTopology (topology E T hT))
     (topology E T hT))
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.smallModelEquiv_symm_functor_isDenseSubsite
+
 /-- The comparison of the model with the small étale site, at the spelling of the small étale
 topology. -/
-instance smallModelEquiv_symm_functor_isDenseSubsite' :
+theorem smallModelEquiv_symm_functor_isDenseSubsite' :
     (smallModelEquiv E T hT).symm.functor.IsDenseSubsite (smallModelRingedTopos E T hT).J
       (topology E T hT) :=
   smallModelEquiv_symm_functor_isDenseSubsite E T hT
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.smallModelEquiv_symm_functor_isDenseSubsite'
 
 /-- The structure map of the comparison of the model with the small étale site is invertible. -/
 instance isIso_toEtaleHom_fSharpRing : IsIso (toEtaleHom E T hT).fSharpRing := by
@@ -111,7 +124,7 @@ theorem isFinitePresentation_modelModulesEquiv_functor_obj_iff
     (M : SheafOfModules.{u} (structureSheaf E T hT)) :
     ((modelModulesEquiv E T hT).functor.obj M).IsFinitePresentation ↔ M.IsFinitePresentation := by
   refine ⟨fun h => ?_, fun h => ?_⟩
-  · exact Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
+  · exact Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso.{u, u, u + 1}
       ((modelModulesEquiv E T hT).unitIso.app M).symm
       (Stacks.SheafOfModules.ModelFinitePresentation.isFinitePresentation_pushforward_of_isIso
         (C := SmallModel.{u} (SmallEtale E T hT)) (C' := SmallEtale E T hT)
@@ -355,9 +368,10 @@ theorem isIso_homComparisonMonoidal_of_bound (ω : RingedSite.SchemeStdDerived T
     letI := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal (smallModelRingedTopos E T hT).O
     letI : (Stacks.Sheaves.DerivedPullback.pullbackToposMapDerived
       (toZariskiSmallModelHom E T hT)).Monoidal := derivedPullbackSmallModelMonoidal E T hT
-    IsIso (RingedSite.homComparisonMonoidal (X := T.zariskiRingedSite)
-      (Y := (smallModelRingedTopos E T hT).toRingedSite)
-      (Stacks.Sheaves.DerivedPullback.pullbackToposMapDerived (toZariskiSmallModelHom E T hT))
+    -- The ringed sites are read off `ε^*`, for the reason given in the implementation notes of
+    -- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.SmallEtaleDerivedSheafHomPerfect`.
+    IsIso (RingedSite.homComparisonMonoidal
+      (Stacks.Sheaves.DerivedPullback.pullbackToposMapDerived.{u} (toZariskiSmallModelHom E T hT))
       X ω) := by
   let : HasDerivedCategory T.Modules := HasDerivedCategory.standard _
   let := HasDerivedCategory.standard
@@ -373,7 +387,8 @@ theorem isIso_homComparisonMonoidal_of_bound (ω : RingedSite.SchemeStdDerived T
   obtain ⟨bT, hbT⟩ := RingedSite.exists_bound_schemeDual T ω hω
   obtain ⟨n₀, hn₀⟩ := Stacks.Duality.isBoundedBelow_of_isDualizingComplex ω hω
   have hge : ω.IsGE n₀ := (DerivedCategory.isGE_iff ω n₀).2 hn₀
-  let P := Stacks.Sheaves.DerivedPullback.pullbackToposMapDerived (toZariskiSmallModelHom E T hT)
+  let P :=
+    Stacks.Sheaves.DerivedPullback.pullbackToposMapDerived.{u} (toZariskiSmallModelHom E T hT)
   refine (DerivedCategory.isIso_iff _ _).2 fun n => ?_
   let m := max bEt bT - n + 2
   let Tr := (DerivedCategory.TStructure.t.triangleLTGE m).obj X
@@ -388,11 +403,11 @@ theorem isIso_homComparisonMonoidal_of_bound (ω : RingedSite.SchemeStdDerived T
   have hX'b : ∀ j : ℤ, m - 1 < j → IsZero ((RingedSite.schemeStdHomology T j).obj X') :=
     fun j hj => DerivedCategory.isZero_of_isLE X' (m - 1) j hj
   have hc' : IsIso (RingedSite.homComparisonMonoidal (X := T.zariskiRingedSite)
-      (Y := (smallModelRingedTopos E T hT).toRingedSite) P X' ω) :=
+      (Y := smallModelRingedTopos E T hT) P X' ω) :=
     isIso_homComparisonMonoidal_derivedPullbackSmallModel_of_isPseudoCoherent E T hT X' ω
       (Scheme.zariskiRingedSite_isPseudoCoherent T X' hX'c (m - 1) hX'b) n₀ hge
   have nat := RingedSite.homComparisonMonoidal_naturality_source
-    (X := T.zariskiRingedSite) (Y := (smallModelRingedTopos E T hT).toRingedSite) P i ω
+    (X := T.zariskiRingedSite) (Y := smallModelRingedTopos E T hT) P i ω
   obtain ⟨δ, hδ⟩ := RingedSite.exists_distinguished_derivedSheafHom (modelSite E T hT) (P.obj ω)
     (P.mapTriangle.obj Tr) (P.map_distinguished _ hTr)
   have hB := DerivedCategory.isIso_homologyMap_mor₂_of_isZero _ hδ n

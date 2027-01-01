@@ -157,7 +157,7 @@ variable {X Y Z : AlgebraicSpaces B S hS}
 /-- Equal morphisms of sheaves of modules have equal underlying morphisms of sheaves of
 sets. -/
 theorem moduleSheafFunctor_map_congr {W : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS W.1 W.2} {c c' : M ⟶ N} (h : c = c') :
+    {M N : Modules.{u, u} B S hS W.obj W.property} {c c' : M ⟶ N} (h : c = c') :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).map c =
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).map c' :=
   congrArg (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).map h
@@ -165,7 +165,7 @@ theorem moduleSheafFunctor_map_congr {W : AlgebraicSpaces B S hS}
 /-- The comparison of direct images of modules at the level of the morphisms of ringed topoi is
 the geometric comparison of Stacks 03G2, part (3), on underlying sheaves of sets. -/
 theorem moduleSheafFunctor_map_pushforwardModulesCompAt_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((pushforwardModulesCompAt B S hS f g).hom.app F) =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app
@@ -184,7 +184,7 @@ theorem moduleSheafFunctor_map_pushforwardModulesCompAt_hom_app (f : X ⟶ Y) (g
 /-- The sheaf of sets underlying an iterated direct image of modules along the morphisms of
 ringed topoi of Stacks 03G8 is the iterated direct image of sheaves of sets. -/
 theorem moduleSheaf_pushforwardModules_comp_obj (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
         (((smallEtaleRingedToposHom B S hS f).pushforwardModules ⋙
           (smallEtaleRingedToposHom B S hS g).pushforwardModules).obj F) =
@@ -195,7 +195,7 @@ theorem moduleSheaf_pushforwardModules_comp_obj (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The sheaf of sets underlying the direct image of modules along the morphism of ringed topoi
 of Stacks 03G8 of a composite is the direct image of sheaves of sets of the composite. -/
 theorem moduleSheaf_pushforwardModules_obj (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (smallToposMorphismTypeU B S hS (f ≫ g)).pushforward.obj
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) =
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
@@ -204,7 +204,7 @@ theorem moduleSheaf_pushforwardModules_obj (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The sheaf of sets underlying an iterated direct image of `𝒪`-modules is the iterated direct
 image of sheaves of sets. -/
 theorem moduleSheaf_modulePushforward_comp_obj (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
         ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj F) =
       (smallToposMorphismTypeU B S hS g).pushforward.obj
@@ -214,7 +214,7 @@ theorem moduleSheaf_modulePushforward_comp_obj (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The sheaf of sets underlying the direct image of `𝒪`-modules along a composite is the
 direct image of sheaves of sets along the composite. -/
 theorem moduleSheaf_modulePushforward_obj (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (smallToposMorphismTypeU B S hS (f ≫ g)).pushforward.obj
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) =
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
@@ -224,7 +224,7 @@ theorem moduleSheaf_modulePushforward_obj (f : X ⟶ Y) (g : Y ⟶ Z)
 modules taken through the morphisms of ringed topoi of Stacks 03G8: the underlying sheaf of
 sets is the iterated direct image, so this is reflexivity. -/
 theorem heq_smallToposMorphismTypeU_comp_hom_app_pushforwardModules (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq (show (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
             (((smallEtaleRingedToposHom B S hS f).pushforwardModules ⋙
               (smallEtaleRingedToposHom B S hS g).pushforwardModules).obj F) ⟶
@@ -245,7 +245,7 @@ theorem heq_smallToposMorphismTypeU_comp_hom_app_pushforwardModules (f : X ⟶ Y
 `𝒪`-modules: the underlying sheaf of sets is the iterated direct image, so this is
 reflexivity. -/
 theorem heq_smallToposMorphismTypeU_comp_hom_app_modulePushforward (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq (show (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
             ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj F) ⟶
           (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
@@ -269,7 +269,7 @@ part (3), on underlying sheaves of sets.  The comparison appears in the transpor
 single module. -/
 @[stacks 03LU "the composition comparison for direct images is the geometric comparison"]
 theorem moduleSheafFunctor_map_compIsoCongr_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((CategoryTheory.Functor.compIsoCongr
           (pushforwardModules_eq_modulePushforward B S hS f)
@@ -303,7 +303,7 @@ theorem modulePushforwardCompIso_hom_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 /-- `AlgebraicGeometry.Space.modulePushforwardCompIso_eq_compIsoCongr` at a single module. -/
 theorem modulePushforwardCompIso_hom_app_eq (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforwardCompIso B S hS f g).hom.app F =
       (CategoryTheory.Functor.compIsoCongr
           (pushforwardModules_eq_modulePushforward B S hS f)
@@ -315,7 +315,7 @@ theorem modulePushforwardCompIso_hom_app_eq (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- `AlgebraicGeometry.Space.moduleSheafFunctor_map_compIsoCongr_hom_app` with its equation
 read at the direct images of sheaves of sets. -/
 theorem moduleSheafFunctor_map_compIsoCongr_hom_app' (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (show (smallToposMorphismTypeU B S hS g).pushforward.obj
           ((smallToposMorphismTypeU B S hS f).pushforward.obj
             ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F)) ⟶
@@ -348,7 +348,7 @@ theorem structureSharpSet_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
 /-- The direct image of modules is the direct image of sheaves of sets on the underlying
 sheaves. -/
 theorem moduleSheafFunctor_map_modulePushforward_map (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (m : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (m : M ⟶ N) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((modulePushforward B S hS f).map m) =
       (smallEtaleDirectImage B S hS f).map
@@ -371,7 +371,7 @@ theorem moduleCompAdjunction_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
 /-- The transpose of a morphism out of `(f ≫ g)^*M`, written through the comparison of inverse
 images: it is the iterated transpose, followed by the comparison of direct images. -/
 theorem homEquiv_modulePullbackCompIso_inv_app_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (N : Modules.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (N : Modules.{u, u} B S hS X.obj X.property)
     (ψ : (modulePullback B S hS g ⋙ modulePullback B S hS f).obj M ⟶ N) :
     (modulePullbackAdjunction B S hS (f ≫ g)).homEquiv M N
         ((modulePullbackCompIso B S hS f g).inv.app M ≫ ψ) =
@@ -452,8 +452,8 @@ theorem smallToposMorphismTypeU_comp_hom_naturality_universalDerivationHom (f : 
 /-- An iterated direct image of modules followed by the comparison of direct images, on
 underlying sheaves of sets: the three factors separately. -/
 theorem moduleSheafFunctor_map_comp_modulePushforward_map (f : X' ⟶ X) (g : X'' ⟶ X')
-    {M : Modules.{u, u} B S hS X.1 X.2} {N : Modules.{u, u} B S hS X'.1 X'.2}
-    {P : Modules.{u, u} B S hS X''.1 X''.2} (a : M ⟶ (modulePushforward B S hS f).obj N)
+    {M : Modules.{u, u} B S hS X.obj X.property} {N : Modules.{u, u} B S hS X'.obj X'.property}
+    {P : Modules.{u, u} B S hS X''.obj X''.property} (a : M ⟶ (modulePushforward B S hS f).obj N)
     (b : N ⟶ (modulePushforward B S hS g).obj P) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         (a ≫ (modulePushforward B S hS f).map b ≫
@@ -649,8 +649,8 @@ theorem universalDerivationHom_comp_transpose_comp_half₁_sections (f : X' ⟶ 
       sheafOfDifferentials B S hS p''}
     (hf : IsSheafOfDifferentialsMap B S hS f p p' cf)
     (hg : IsSheafOfDifferentialsMap B S hS g p' p'' cg)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
-    (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
+    (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
         ((universalDerivationHom B S hS p ≫
           (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
             ((modulePullbackAdjunction B S hS f).homEquiv (sheafOfDifferentials B S hS p)
@@ -666,7 +666,7 @@ theorem universalDerivationHom_comp_transpose_comp_half₁_sections (f : X' ⟶ 
               (pushforwardModules_eq_modulePushforward B S hS (g ≫ f))
               (pushforwardModulesCompAt B S hS g f)).hom.app
               (sheafOfDifferentials B S hS p''))) t =
-      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
         ((structureSharpSet B S hS f ≫
           (smallEtaleDirectImage B S hS f).map (structureSharpSet B S hS g) ≫
           (smallEtaleDirectImage B S hS f).map
@@ -680,7 +680,7 @@ theorem universalDerivationHom_comp_transpose_comp_half₁_sections (f : X' ⟶ 
               (pushforwardModulesCompAt B S hS g f)).hom.app
               (sheafOfDifferentials B S hS p''))) t :=
   congrArg
-    ((Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+    ((Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
       ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
           ((CategoryTheory.Functor.compIsoCongr
             (pushforwardModules_eq_modulePushforward B S hS g)

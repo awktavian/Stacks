@@ -196,7 +196,7 @@ theorem prop_toScheme_map_cechProduct_hom (P : MorphismProperty Scheme.{u})
       HasProduct (fun a ↦ Over.mk ((𝒰.map (toScheme B S hS p)).f (i a))) := fun m i ↦
     Stacks.Sites.hasProduct_over_fin m _ (fun _ _ _ ↦ inferInstance)
   have := isIso_cechProductMapOfFunctor_toScheme B S hS p hp 𝒰 m i
-  show P ((Over.post (toScheme B S hS p)).obj (∏ᶜ (fun a ↦ Over.mk (𝒰.f (i a))))).hom
+  change P ((Over.post (toScheme B S hS p)).obj (∏ᶜ (fun a ↦ Over.mk (𝒰.f (i a))))).hom
   refine MorphismProperty.prop_hom_of_iso P
     (asIso (Stacks.CechSite.cechProductMapOfFunctor (toScheme B S hS p) 𝒰 m i)) ?_
   exact MorphismProperty.prop_hom_piObj_fin P m _ fun a ↦ hP (i a)
@@ -217,15 +217,15 @@ complex is exact in positive degrees by the Amitsur complex of the faithfully fl
 covering, `AlgebraicGeometry.isZero_cechCohomology_succ_quasiCoherentPresheaf`
 (**Stacks 03FJ**). -/
 theorem isZero_cechCohomology_of_flatSectionsIso (F : 𝒳ᵒᵖ ⥤ AddCommGrpCat.{u})
-    {x : 𝒳} [IsAffine ((toScheme B S hS p).obj x)] (𝓕 : (p.obj x).left.1.Modules)
+    {x : 𝒳} [IsAffine ((toScheme B S hS p).obj x)] (𝓕 : (p.obj x).left.obj.Modules)
     [𝓕.IsQuasicoherent]
     (e : ∀ Y : Over x, Flat ((toScheme B S hS p).map Y.hom) →
-      (F.obj (op Y.left) ≅ (quasiCoherentPresheafFunctor (p.obj x).left.1 𝓕).obj
+      (F.obj (op Y.left) ≅ (quasiCoherentPresheafFunctor (p.obj x).left.obj 𝓕).obj
         (op ((Over.post (toScheme B S hS p)).obj Y))))
     (he : ∀ {Y Y' : Over x} (hY : Flat ((toScheme B S hS p).map Y.hom))
       (hY' : Flat ((toScheme B S hS p).map Y'.hom)) (g : Y' ⟶ Y),
       F.map g.left.op ≫ (e Y' hY').hom =
-        (e Y hY).hom ≫ (quasiCoherentPresheafFunctor (p.obj x).left.1 𝓕).map
+        (e Y hY).hom ≫ (quasiCoherentPresheafFunctor (p.obj x).left.obj 𝓕).map
           ((Over.post (toScheme B S hS p)).map g).op)
     (𝒰 : PreZeroHypercover.{u} x)
     [∀ (n : ℕ) (i : Fin (n + 1) → 𝒰.I₀), HasProduct (fun a ↦ Over.mk (𝒰.f (i a)))]
@@ -246,7 +246,7 @@ theorem isZero_cechCohomology_of_flatSectionsIso (F : 𝒳ᵒᵖ ⥤ AddCommGrpC
       IsIso (Stacks.CechSite.cechProductMapOfFunctor u 𝒰 m i) :=
     isIso_cechProductMapOfFunctor_toScheme B S hS p hp 𝒰
   let Q : (Over (u.obj x))ᵒᵖ ⥤ AddCommGrpCat.{u} :=
-    quasiCoherentPresheafFunctor (p.obj x).left.1 𝓕
+    quasiCoherentPresheafFunctor (p.obj x).left.obj 𝓕
   let K : ObjectProperty (Over x) := fun Y ↦ Flat (u.map Y.hom)
   -- The iterated fibre products lie over flat morphisms.
   have hK : ∀ (m : ℕ) (i : Fin (m + 1) → 𝒰.I₀), K (∏ᶜ (fun a ↦ Over.mk (𝒰.f (i a)))) :=
@@ -277,7 +277,7 @@ theorem isZero_cechCohomology_of_flatSectionsIso (F : 𝒳ᵒᵖ ⥤ AddCommGrpC
         Q.obj (op ((Over.post (Over.forget (u.obj x))).obj Y))) := fun Y _ ↦
     Q.mapIso (Iso.op (Over.isoMk (Iso.refl Y.left.left)
       (by
-        show 𝟙 _ ≫ Y.left.hom = Y.hom.left
+        change 𝟙 _ ≫ Y.left.hom = Y.hom.left
         simpa [T] using (CategoryTheory.Over.w Y.hom).symm) :
         (Over.post (Over.forget (u.obj x))).obj Y ≅ (Over.forget T).obj Y))
   have he' : ∀ {Y Y' : Over T} (hY : (⊤ : ObjectProperty (Over T)) Y)
@@ -294,7 +294,7 @@ theorem isZero_cechCohomology_of_flatSectionsIso (F : 𝒳ᵒᵖ ⥤ AddCommGrpC
   have hstd' : IsStandardCovering .fppf (fun i ↦ (𝒱.X i).left) (fun i ↦ (𝒱.f i).left) := hstd
   have hA := isZero_cechCohomology_succ_quasiCoherentPresheaf T .fppf 𝓕 𝒱 hstd' n hn
   -- Assemble.
-  show IsZero ((Stacks.CechSite.sliceCechComplex 𝒰 ((Over.forget x).op ⋙ F)).homology n)
+  change IsZero ((Stacks.CechSite.sliceCechComplex 𝒰 ((Over.forget x).op ⋙ F)).homology n)
   refine IsZero.of_iso ?_ ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℕ) n).mapIso
     e₁.symm)
   exact IsZero.of_iso hA ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℕ) n).mapIso e₂)
@@ -328,14 +328,14 @@ theorem isZero_cechCohomology_of_lqcFbc
       (liftedSectionsFactorFourSquare_of_compat B E h S hS p hp
         (associatedModuleBaseChangeFinalSectionsCompat B E h S hS p hp))
   let e : ∀ Y : Over x, Flat ((toScheme B S hS p).map Y.hom) →
-      (F.presheaf.obj (op Y.left) ≅ (quasiCoherentPresheafFunctor (p.obj x).left.1 d.val).obj
+      (F.presheaf.obj (op Y.left) ≅ (quasiCoherentPresheafFunctor (p.obj x).left.obj d.val).obj
         (op ((Over.post (toScheme B S hS p)).obj Y))) := fun Y hY ↦
     liftedSectionsIso B E h S hS p hp F hlqc Y.hom d.val d.isQuasicoherent d.isSheaf d.iso
       (hbc Y.hom hY)
   have he : ∀ {Y Y' : Over x} (hY : Flat ((toScheme B S hS p).map Y.hom))
       (hY' : Flat ((toScheme B S hS p).map Y'.hom)) (g : Y' ⟶ Y),
       F.presheaf.map g.left.op ≫ (e Y' hY').hom =
-        (e Y hY).hom ≫ (quasiCoherentPresheafFunctor (p.obj x).left.1 d.val).map
+        (e Y hY).hom ≫ (quasiCoherentPresheafFunctor (p.obj x).left.obj d.val).map
           ((Over.post (toScheme B S hS p)).map g).op := by
     intro Y Y' hY hY' g
     exact hcoc F hlqc d.val d.isQuasicoherent d.isSheaf d.iso g.left Y.hom Y'.hom

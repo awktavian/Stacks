@@ -217,13 +217,13 @@ private noncomputable def arrowValue
     {B : AlgebraicSpaces C S hS}
     {G : GroupoidInAlgebraicSpaces C S hS B}
     {x y : (presentation G).obj} (a : x ⟶ y) : G.arrows.obj.obj (op x.base) :=
-  (G.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ a.fiber).1
+  (G.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ a.fiber).val
 
 private lemma arrow_conjugate
     {D : Type uC} [Category.{vC} D] (G : Deformation.GroupoidInFunctors D) (T : D)
     {a a' b b' : G.Evaluation T} (ha : a = a') (hb : b' = b) (r : a' ⟶ b') :
-    (G.evaluationArrowEquiv T _ _ (eqToHom ha ≫ r ≫ eqToHom hb)).1 =
-      (G.evaluationArrowEquiv T _ _ r).1 := by
+    (G.evaluationArrowEquiv T _ _ (eqToHom ha ≫ r ≫ eqToHom hb)).val =
+      (G.evaluationArrowEquiv T _ _ r).val := by
   cases ha; cases hb; simp
 
 /-- The underlying section of an arrow is unchanged by conjugating with object
@@ -232,8 +232,8 @@ private lemma arrow_conjugate_assoc
     {D : Type uC} [Category.{vC} D] (G : Deformation.GroupoidInFunctors D) (T : D)
     {a a' b'' b' b : G.Evaluation T} (ha : a = a') (hb : b' = b'') (hb' : b'' = b)
     (r : a' ⟶ b') :
-    (G.evaluationArrowEquiv T _ _ ((eqToHom ha ≫ r ≫ eqToHom hb) ≫ eqToHom hb')).1 =
-      (G.evaluationArrowEquiv T _ _ r).1 := by
+    (G.evaluationArrowEquiv T _ _ ((eqToHom ha ≫ r ≫ eqToHom hb) ≫ eqToHom hb')).val =
+      (G.evaluationArrowEquiv T _ _ r).val := by
   cases ha; cases hb; cases hb'; simp
 
 private lemma arrowValue_ext
@@ -261,13 +261,13 @@ private lemma arrowValue_map
       f.toGroupoidHom.mapArrows.app (op x.base) (arrowValue a) := by
   let α := (quotientPointwiseMapData f).val
   obtain ⟨h, hh⟩ := (quotientPointwiseMapData f).property.2 a.base.op.toLoc
-  show (H.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _
+  change (H.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _
     ((α.app ⟨op x.base⟩).toFunctor.map a.fiber ≫
-      (α.naturality a.base.op.toLoc).hom.toNatTrans.app y.fiber)).1 = _
+      (α.naturality a.base.op.toLoc).hom.toNatTrans.app y.fiber)).val = _
   rw [hh]
   simp only [eqToIso.hom, Cat.Hom₂.eqToHom_toNatTrans, eqToHom_app]
-  show (H.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _
-    ((α.app ⟨op x.base⟩).toFunctor.map a.fiber ≫ eqToHom _)).1 = _
+  change (H.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _
+    ((α.app ⟨op x.base⟩).toFunctor.map a.fiber ≫ eqToHom _)).val = _
   rw [Functor.congr_hom ((quotientPointwiseMapData f).property.1 x.base),
     arrow_conjugate_assoc]
   exact f.toGroupoidHom.evaluation_map_arrow _ _
@@ -293,15 +293,15 @@ private lemma isGerbeOver_of_vertical_full
   let y₀ : p.Fiber U := ⟨y, IsHomLift.codomain_eq p (𝟙 U) a⟩
   let a₀ : x₀ ⟶ y₀ := ⟨a, hxa⟩
   refine ⟨⊤, J.top_mem U, fun V i _ => ?_⟩
-  refine ⟨(p.pullbackFiber x₀ i).1, (p.pullbackFiber y₀ i).1,
-    Functor.IsPreFibered.pullbackMap x₀.2 i,
-    Functor.IsPreFibered.pullbackMap y₀.2 i,
-    (Functor.pullbackFiberHom a₀ i).1, inferInstance, inferInstance,
-    (Functor.pullbackFiberHom a₀ i).2, ?_⟩
+  refine ⟨(p.pullbackFiber x₀ i).val, (p.pullbackFiber y₀ i).val,
+    Functor.IsPreFibered.pullbackMap x₀.property i,
+    Functor.IsPreFibered.pullbackMap y₀.property i,
+    (Functor.pullbackFiberHom a₀ i).val, inferInstance, inferInstance,
+    (Functor.pullbackFiberHom a₀ i).property, ?_⟩
   calc
-    _ = F.map ((Functor.pullbackFiberHom a₀ i).1 ≫
-        Functor.IsPreFibered.pullbackMap y₀.2 i) := (F.map_comp _ _).symm
-    _ = F.map (Functor.IsPreFibered.pullbackMap x₀.2 i ≫ a) :=
+    _ = F.map ((Functor.pullbackFiberHom a₀ i).val ≫
+        Functor.IsPreFibered.pullbackMap y₀.property i) := (F.map_comp _ _).symm
+    _ = F.map (Functor.IsPreFibered.pullbackMap x₀.property i ≫ a) :=
       congrArg (fun m => F.map m) (Functor.pullbackFiberHom_fac a₀ i)
     _ = _ := by rw [F.map_comp, ha]
 
@@ -320,11 +320,11 @@ private lemma locally_essSurj_presentation
   obtain ⟨R, hR, hr⟩ := essImage_toQuotientStack G U x₀
   refine ⟨R, hR, fun V i hi => ?_⟩
   obtain ⟨a, ⟨e⟩⟩ := hr hi
-  refine ⟨(quotientPrestackEquivalence G).inverse.obj a.1,
-    e.hom.1 ≫ Functor.IsPreFibered.pullbackMap x₀.2 i, ?_⟩
-  have := e.hom.2
-  simpa only [Category.id_comp] using IsHomLift.comp q (𝟙 V) i e.hom.1
-    (Functor.IsPreFibered.pullbackMap x₀.2 i)
+  refine ⟨(quotientPrestackEquivalence G).inverse.obj a.val,
+    e.hom.val ≫ Functor.IsPreFibered.pullbackMap x₀.property i, ?_⟩
+  have := e.hom.property
+  simpa only [Category.id_comp] using IsHomLift.comp q (𝟙 V) i e.hom.val
+    (Functor.IsPreFibered.pullbackMap x₀.property i)
 
 private lemma isGerbeOver_presentation
     {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
@@ -352,7 +352,7 @@ private lemma isGerbeOver_presentation
     let b₀ : (Functor.fiberFunctorOfCompEq c U).obj x₀ ⟶
         (Functor.fiberFunctorOfCompEq c U).obj y₀ := ⟨b, hb⟩
     obtain ⟨a, ha⟩ := (fullyFaithful_fiberFunctor_toQuotientStack G U).some.map_surjective b₀
-    exact ⟨(quotientPrestackEquivalence G).inverse.map a.1, congrArg Subtype.val ha⟩
+    exact ⟨(quotientPrestackEquivalence G).inverse.map a.val, congrArg Subtype.val ha⟩
 
 private lemma pointwiseMap_obj_fiber
     {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
@@ -361,7 +361,7 @@ private lemma pointwiseMap_obj_fiber
     (f : GroupoidInAlgebraicSpaces.Hom G H) (x : (presentation G).obj) :
     ((quotientPointwiseMap f).obj x).fiber =
       f.toGroupoidHom.mapObjects.app (op x.base) x.fiber := by
-  show ((quotientPointwiseMapData f).val.app ⟨op x.base⟩).toFunctor.obj _ = _
+  change ((quotientPointwiseMapData f).val.app ⟨op x.base⟩).toFunctor.obj _ = _
   rw [(quotientPointwiseMapData f).property.1]
   rfl
 
@@ -379,19 +379,19 @@ private lemma arrowValue_map_cartesian_comp
       H.arrows.obj.map i.op (arrowValue b) := by
   let α := (quotientPointwiseMapData f).val
   obtain ⟨h, hh⟩ := (quotientPointwiseMapData f).property.2 i.op.toLoc
-  show (H.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _
+  change (H.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _
     (((α.app ⟨op V⟩).toFunctor.map (𝟙 _) ≫
       (α.naturality i.op.toLoc).hom.toNatTrans.app x.fiber) ≫
       (Deformation.evaluationMap H.toGroupoidInFunctors i.op).map b.fiber ≫
       ((evaluationGroupoidFunctor H.toGroupoidInFunctors ⋙
         Grpd.forgetToCat).toPseudofunctor'.mapComp b.base.op.toLoc i.op.toLoc).inv.toNatTrans.app
-          ((quotientPointwiseMap f).obj y).fiber)).1 = _
+          ((quotientPointwiseMap f).obj y).fiber)).val = _
   simp only [Functor.toPseudofunctor'_mapComp, eqToIso.inv, Cat.eqToHom_app]
   rw [hh, CategoryTheory.Functor.map_id]
   simp only [Category.id_comp, eqToIso.hom, Cat.eqToHom_app]
-  show (H.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _
+  change (H.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _
     (eqToHom _ ≫ (Deformation.evaluationMap H.toGroupoidInFunctors i.op).map b.fiber ≫
-      eqToHom _)).1 = _
+      eqToHom _)).val = _
   rw [arrow_conjugate]
   exact Deformation.evaluationMap_map_arrow _ _ _
 
@@ -438,13 +438,13 @@ private lemma isGerbeOver_pointwise
     let r' := arrowValue b
     have hs : H.source.hom.app (op x.base) r' =
         f.toGroupoidHom.mapObjects.app (op x.base) x.fiber :=
-      (H.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ b.fiber).2.1.trans
+      (H.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ b.fiber).property.1.trans
         (pointwiseMap_obj_fiber f x)
     have ht : H.target.hom.app (op x.base) r' =
         f.toGroupoidHom.mapObjects.app (op x.base)
           (G.objects.obj.map b.base.op y.fiber) := by
       have h := (H.toGroupoidInFunctors.evaluationArrowEquiv
-        (op x.base) _ _ b.fiber).2.2
+        (op x.base) _ _ b.fiber).property.2
       change H.target.hom.app (op x.base) r' =
         H.objects.obj.map b.base.op (F.obj y).fiber at h
       rw [pointwiseMap_obj_fiber] at h
@@ -458,7 +458,7 @@ private lemma isGerbeOver_pointwise
     let l : x₁ ⟶ y := ⟨i ≫ b.base,
       (G.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _).symm
         ⟨r, hrs, hrt.trans (by
-          show G.objects.obj.map i.op (G.objects.obj.map b.base.op y.fiber) =
+          change G.objects.obj.map i.op (G.objects.obj.map b.base.op y.fiber) =
             G.objects.obj.map (i ≫ b.base).op y.fiber
           rw [show (i ≫ b.base).op = b.base.op ≫ i.op from rfl]
           exact (G.objects.obj.map_comp_apply b.base.op i.op y.fiber).symm)⟩⟩
@@ -467,13 +467,13 @@ private lemma isGerbeOver_pointwise
     have hl : F.map l = F.map ξ ≫ b := by
       apply arrowValue_ext
       · rfl
-      · show arrowValue ((quotientPointwiseMap f).map l) =
+      · change arrowValue ((quotientPointwiseMap f).map l) =
           arrowValue ((quotientPointwiseMap f).map
             (CoGrothendieck.cartesianLift x.fiber i) ≫ b)
         rw [arrowValue_map, arrowValue_map_cartesian_comp]
-        show f.toGroupoidHom.mapArrows.app (op V)
+        change f.toGroupoidHom.mapArrows.app (op V)
           ((G.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _
-            ((G.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _).symm _)).1) = _
+            ((G.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _).symm _)).val) = _
         simpa only [Equiv.apply_symm_apply] using hrf
     have := hb
     have := hξ
@@ -533,7 +533,7 @@ public theorem isGerbeOver_quotientStackMap
       ((BasedFunctor.comp P A').w.trans (BasedFunctor.comp A F).w.symm)
       ((BasedNatTrans.forgetful _ _).mapIso η) _ hPA
     intro x
-    show q.IsHomLift (𝟙 (q.obj ((BasedFunctor.comp P A').obj x)))
+    change q.IsHomLift (𝟙 (q.obj ((BasedFunctor.comp P A').obj x)))
       (η.hom.toNatTrans.app x)
     rw [(BasedFunctor.comp P A').w_obj]
     exact η.hom.isHomLift' x
@@ -675,7 +675,7 @@ private lemma locally_vertical_full_pointwiseToBase
   let l : x₁ ⟶ (⟨T, yf⟩ : (presentation G).obj) := ⟨i ≫ b'.base,
     (G.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _).symm
       ⟨r, hrs, hrt.trans (by
-        show G.objects.obj.map i.op (G.objects.obj.map b'.base.op yf) =
+        change G.objects.obj.map i.op (G.objects.obj.map b'.base.op yf) =
           G.objects.obj.map (i ≫ b'.base).op yf
         rw [show (i ≫ b'.base).op = b'.base.op ≫ i.op from rfl]
         exact (G.objects.obj.map_comp_apply b'.base.op i.op yf).symm)⟩⟩
@@ -822,9 +822,9 @@ public theorem isGerbeOver_quotientStackToBase_of_isIso
       (hbij (op V)).2 (B.obj.map i.op b)⟩
   · obtain rfl := (hbij (op T)).1 hab
     let a' : G.toGroupoidInFunctors.Evaluation (op T) := a
-    exact ⟨(G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a' a' (𝟙 a')).1,
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a' a' (𝟙 a')).2.1,
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a' a' (𝟙 a')).2.2⟩
+    exact ⟨(G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a' a' (𝟙 a')).val,
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a' a' (𝟙 a')).property.1,
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a' a' (𝟙 a')).property.2⟩
 
 end AlgebraicGeometry.Stack
 

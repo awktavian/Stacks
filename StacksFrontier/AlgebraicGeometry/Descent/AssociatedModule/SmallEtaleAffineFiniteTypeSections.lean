@@ -73,7 +73,7 @@ theorem generates_pushforward {C : Type u} [Category.{v} C] {D : Type u'} [Categ
   intro W g hg
   obtain ⟨a, ha⟩ := hc (F.obj W) (F.map g) hg
   refine ⟨fun i => a i, ?_⟩
-  show ∑ i, a i • (M.val.restrictₛₗ (F.map (g ≫ f)).op) (s i) =
+  change ∑ i, a i • (M.val.restrictₛₗ (F.map (g ≫ f)).op) (s i) =
     (M.val.restrictₛₗ (F.map g).op) t
   rw [F.map_comp]
   exact ha
@@ -132,11 +132,13 @@ noncomputable abbrev affineChartPresheaf (G : SheafOfModules.{u} (structureSheaf
     PresheafOfModules.{u} (affineChartRings B S hS ⋙ forget₂ CommRingCat RingCat) :=
   (affineChartModule B S hS G).val
 
-/-! ### Descent, Proposition 03DX (2) on the affine subsite -/
+/-! ### Quasi-coherent implies cartesian on the affine subsite -/
 
 /-- **A quasi-coherent sheaf of modules on the small étale site of a scheme is cartesian over
-every arrow of the small affine étale site**, for the chart rings. -/
-@[stacks 03DX "quasi-coherent implies cartesian over the small affine étale site of a scheme"]
+every arrow of the small affine étale site**, for the chart rings.  This is a step of the proof of
+Descent, Proposition 03DX (2) at `τ = étale`, not the clause itself (an equivalence of
+categories, `AlgebraicGeometry.SmallEtale.isEquivalence_associatedModuleQcohOnSite'`), and it
+carries no `stacks` attribute. -/
 theorem bijective_restrictionBaseChange_affineChartModule
     (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : G.IsQuasicoherentOnSite)
     {X Y : (SmallAffineEtale B S hS)ᵒᵖ} (a : X ⟶ Y) :
@@ -171,7 +173,7 @@ theorem module_finite_sections_affineChartModule_of_isFiniteTypeOnSite
     (affineChartPresheaf B S hS G)
     (fun a => bijective_restrictionBaseChange_affineChartModule B S hS G hG a)
     (I := Σ X : SmallAffineEtale B S hS, {g : X ⟶ W // T.arrows g})
-    (V := fun x => x.1) (f := fun x => x.2.1) ?_ ?_
+    (V := fun x => x.1) (f := fun x => x.2.val) ?_ ?_
   · refine (SmallAffineEtale.topology B S hS).superset_covering ?_ hTmem
     intro Z g hg
     exact Sieve.ofArrows_mk _ _ (⟨Z, g, hg⟩ :

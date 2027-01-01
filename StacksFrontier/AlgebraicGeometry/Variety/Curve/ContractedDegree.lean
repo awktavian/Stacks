@@ -91,7 +91,7 @@ theorem Scheme.Modules.nonempty_pullback_iso_unit_of_forall_eq {C Y : Scheme.{u}
 For every invertible `𝒪_Y`-module `L`, `deg(g^* L) = 0`. -/
 theorem invertibleCurveDegree_pullback_eq_zero_of_forall_eq (k : Type u) [Field k]
     {C Y : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsProper f] (hdim : topologicalKrullDim C ≤ 1)
-    (g : C ⟶ Y) (L : Y.Modules) [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
+    (g : C ⟶ Y) (L : Y.Modules) [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
     (y : Y) (hg : ∀ z, g.base z = y) :
     invertibleCurveDegree k f hdim ((Scheme.Modules.pullback g).obj L) = 0 := by
   obtain ⟨e⟩ := Scheme.Modules.nonempty_pullback_iso_unit_of_forall_eq g L y hg
@@ -182,7 +182,7 @@ theorem invertibleCurveDegree_pos_of_isAmple_of_not_subsingleton_range (k : Type
     {C Y : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsProper f] [IsIntegral C] [NoetherianSpace C]
     (hdim : topologicalKrullDim C = 1) (g : C ⟶ Y) [IsProper g]
     (hne : ¬ (Set.range g.base).Subsingleton) (L : Y.Modules)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple Y L) :
     0 < invertibleCurveDegree k f hdim.le ((Scheme.Modules.pullback g).obj L) :=
   have := g.isFinite_of_not_subsingleton_range hdim.le hne
@@ -200,7 +200,7 @@ theorem invertibleCurveDegree_pullback_eq_degreeOver_mul (k : Type u) [Field k]
     {C D : Scheme.{u}} (πC : C ⟶ Spec (.of k)) (πD : D ⟶ Spec (.of k)) [IsCurve k πC]
     [IsCurve k πD] [IsProper πC] [IsProper πD] (h : C ⟶ D) (hh : h ≫ πD = πC)
     (hnc : ¬ ∃ y : D, ∀ x : C, h.base x = y) (L : D.Modules)
-    [SheafOfModules.IsInvertible D.presheaf D.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible D.presheaf D.ringCatSheaf.property L] :
     invertibleCurveDegree k πC (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := πC)))
         ((Scheme.Modules.pullback h).obj L) =
       (@degreeOver C D h _ _ (locallyOfFiniteType_of_isCurve_comp k πC πD h hh)
@@ -232,7 +232,7 @@ theorem invertibleCurveDegree_neg_iff_of_not_constant (k : Type u) [Field k]
     {C D : Scheme.{u}} (πC : C ⟶ Spec (.of k)) (πD : D ⟶ Spec (.of k)) [IsCurve k πC]
     [IsCurve k πD] [IsProper πC] [IsProper πD] (h : C ⟶ D) (hh : h ≫ πD = πC)
     (hnc : ¬ ∃ y : D, ∀ x : C, h.base x = y) (L : D.Modules)
-    [SheafOfModules.IsInvertible D.presheaf D.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible D.presheaf D.ringCatSheaf.property L] :
     invertibleCurveDegree k πC (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := πC)))
         ((Scheme.Modules.pullback h).obj L) < 0 ↔
       invertibleCurveDegree k πD

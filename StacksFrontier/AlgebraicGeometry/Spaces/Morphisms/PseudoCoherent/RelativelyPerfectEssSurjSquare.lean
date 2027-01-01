@@ -37,11 +37,16 @@ to the given one by its second assertion
 * [Stacks Project, Tag 0DKQ](https://stacks.math.columbia.edu/tag/0DKQ)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u v
 
@@ -243,9 +248,9 @@ def EtaleLocalRelativelyPerfect : Prop :=
           RelativeDescentSituation.IsPerfectAlong (a ≫ f) hfl' hlfp'
             ((smallEtaleDerivedModulePullback B S hS a).obj K)) ∧
     ∀ {W Y : AlgebraicSpaces B S hS} (f : W ⟶ Y) (hfl : IsFlat B S hS f.hom)
-      (hlfp : IsLocallyOfFinitePresentation B S hS f.hom) {Uo : Subfunctor W.1}
-      {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {fV : V ⟶ W.1}
-      (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+      (hlfp : IsLocallyOfFinitePresentation B S hS f.hom) {Uo : Subfunctor W.obj}
+      {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {fV : V ⟶ W.obj}
+      (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
       (hflU : IsFlat B S hS (edsOpenHom B S hS hsq ≫ f).hom)
       (hlfpU : IsLocallyOfFinitePresentation B S hS (edsOpenHom B S hS hsq ≫ f).hom)
       (hflV : IsFlat B S hS (edsEtaleHom B S hS hsq ≫ f).hom)
@@ -277,7 +282,6 @@ attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWea
 
 section GlueTwoStages
 
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 local notation "𝐋 " f => smallEtaleDerivedModulePullback _ _ _ f
@@ -294,9 +298,9 @@ the identification of `A|_{P'}` with `Bo|_{P'}` given by `αU` and `αV`.  Then 
 `Bo|_{Vₙ}` glue to an object `F` of `D(𝒪_{Wₙ})` with `Lp^*F ≅ E`. -/
 theorem exists_glue_of_descended_iso
     {Wn W' : AlgebraicSpaces B S hS} {V V' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor Wn.1} {Uo' : Subfunctor W'.1} {fV : V ⟶ Wn.1} {fV' : V' ⟶ W'.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS Wn.2 Uo fV)
-    (hsq' : IsElementaryDistinguishedSquare B S hS W'.2 Uo' fV')
+    {Uo : Subfunctor Wn.obj} {Uo' : Subfunctor W'.obj} {fV : V ⟶ Wn.obj} {fV' : V' ⟶ W'.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS Wn.property Uo fV)
+    (hsq' : IsElementaryDistinguishedSquare B S hS W'.property Uo' fV')
     (p : W' ⟶ Wn) (pU : edsOpen B S hS hsq' ⟶ edsOpen B S hS hsq)
     (pV : edsEtale B S hS hsq' ⟶ edsEtale B S hS hsq)
     (pP : edsInter B S hS hsq' ⟶ edsInter B S hS hsq)
@@ -397,7 +401,7 @@ theorem exists_factorHom_eq_of_fullyFaithful (hff : D.RelativelyPerfectFullyFait
     (hK : D.IsStagePerfect k K) (hM : D.IsStagePerfect k M)
     (χ : (smallEtaleDerivedModulePullback B S hS (D.sourceProjection k)).obj K ⟶
       (smallEtaleDerivedModulePullback B S hS (D.sourceProjection k)).obj M) :
-    ∃ (m : D.LaterIndex) (hkm : k.1 ≤ m.1)
+    ∃ (m : D.LaterIndex) (hkm : k.val ≤ m.val)
       (ψ : (smallEtaleDerivedModulePullback B S hS (D.sourceTransition hkm)).obj K ⟶
         (smallEtaleDerivedModulePullback B S hS (D.sourceTransition hkm)).obj M),
       (DerivedPullbackComposition.canonical B S hS).factorHom (D.sourceProjection m)
@@ -411,7 +415,7 @@ theorem exists_factorHom_eq_of_fullyFaithful (hff : D.RelativelyPerfectFullyFait
 
 /-- Transporting a morphism at a stage `m ≥ k` to a later stage `n ≥ m` along the canonical
 identifications does not change the morphism it induces at the limit. -/
-theorem factorHom_transport {k m n : D.LaterIndex} (hkm : k.1 ≤ m.1) (hmn : m.1 ≤ n.1)
+theorem factorHom_transport {k m n : D.LaterIndex} (hkm : k.val ≤ m.val) (hmn : m.val ≤ n.val)
     (K M : derivedModules B S hS (D.stageSource k))
     (ψ : (smallEtaleDerivedModulePullback B S hS (D.sourceTransition hkm)).obj K ⟶
       (smallEtaleDerivedModulePullback B S hS (D.sourceTransition hkm)).obj M) :
@@ -429,7 +433,7 @@ theorem factorHom_transport {k m n : D.LaterIndex} (hkm : k.1 ≤ m.1) (hmn : m.
 
 /-- Two morphisms at a stage with the same derived pullback at a stage `n₁` have the same
 derived pullback at every later stage `n ≥ n₁`. -/
-theorem map_transition_eq_of_le {n₀ n₁ n : D.LaterIndex} (h₁ : n₀.1 ≤ n₁.1) (h : n₁.1 ≤ n.1)
+theorem map_transition_eq_of_le {n₀ n₁ n : D.LaterIndex} (h₁ : n₀.val ≤ n₁.val) (h : n₁.val ≤ n.val)
     {K M : derivedModules B S hS (D.stageSource n₀)} {χ χ' : K ⟶ M}
     (hχ : (smallEtaleDerivedModulePullback B S hS (D.sourceTransition h₁)).map χ =
       (smallEtaleDerivedModulePullback B S hS (D.sourceTransition h₁)).map χ') :
@@ -450,7 +454,7 @@ theorem exists_iso_stage_of_fullyFaithful (h0DKT : RelativelyPerfectBaseChangeSt
     (hK : D.IsStagePerfect k K) (hM : D.IsStagePerfect k M)
     (φ : (smallEtaleDerivedModulePullback B S hS (D.sourceProjection k)).obj K ≅
       (smallEtaleDerivedModulePullback B S hS (D.sourceProjection k)).obj M) :
-    ∃ (n : D.LaterIndex) (hkn : k.1 ≤ n.1)
+    ∃ (n : D.LaterIndex) (hkn : k.val ≤ n.val)
       (ψ : (smallEtaleDerivedModulePullback B S hS (D.sourceTransition hkn)).obj K ≅
         (smallEtaleDerivedModulePullback B S hS (D.sourceTransition hkn)).obj M),
       (DerivedPullbackComposition.canonical B S hS).factorHom (D.sourceProjection n)
@@ -461,7 +465,7 @@ theorem exists_iso_stage_of_fullyFaithful (h0DKT : RelativelyPerfectBaseChangeSt
   obtain ⟨m₁, h₁, a₁, e₁⟩ := D.exists_factorHom_eq_of_fullyFaithful hff hD K M hK hM φ.hom
   obtain ⟨m₂, h₂, b₁, e₂⟩ := D.exists_factorHom_eq_of_fullyFaithful hff hD M K hM hK φ.inv
   obtain ⟨n₀, hm₁, hm₂⟩ := directed_of (· ≤ ·) m₁ m₂
-  have hkn₀ : k.1 ≤ n₀.1 := h₁.trans hm₁
+  have hkn₀ : k.val ≤ n₀.val := h₁.trans hm₁
   -- the two morphisms at the common stage `n₀`
   let a := P.factorHom (D.sourceTransition hm₁) (D.sourceTransition h₁)
     (D.sourceTransition hkn₀) (D.sourceTransition_comp_sourceTransition h₁ hm₁) K M a₁
@@ -483,8 +487,8 @@ theorem exists_iso_stage_of_fullyFaithful (h0DKT : RelativelyPerfectBaseChangeSt
   obtain ⟨n₁, hn₁, e₃⟩ := (hff hD).2 n₀ _ _ hK₀ hK₀ (a ≫ b) (𝟙 _) hab
   obtain ⟨n₂, hn₂, e₄⟩ := (hff hD).2 n₀ _ _ hM₀ hM₀ (b ≫ a) (𝟙 _) hba
   obtain ⟨n, hn₁n, hn₂n⟩ := directed_of (· ≤ ·) n₁ n₂
-  have hn₀n : n₀.1 ≤ n.1 := hn₁.trans hn₁n
-  have hkn : k.1 ≤ n.1 := hkn₀.trans hn₀n
+  have hn₀n : n₀.val ≤ n.val := hn₁.trans hn₁n
+  have hkn : k.val ≤ n.val := hkn₀.trans hn₀n
   have e₃' := D.map_transition_eq_of_le hn₁ hn₁n e₃
   have e₄' := D.map_transition_eq_of_le hn₂ hn₂n e₄
   -- the isomorphism at the stage `n`
@@ -500,14 +504,13 @@ theorem exists_iso_stage_of_fullyFaithful (h0DKT : RelativelyPerfectBaseChangeSt
 
 section SquareStep
 
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 local notation "𝐋 " f => smallEtaleDerivedModulePullback _ _ _ f
 local notation "𝐏" => DerivedPullbackComposition.canonical _ _ _
 
 variable {Uo : Subfunctor D.X₀} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {fV : V₀ ⟶ D.X₀}
-  (hsq : IsElementaryDistinguishedSquare B S hS D.initialSource.2 Uo fV)
+  (hsq : IsElementaryDistinguishedSquare B S hS D.initialSource.property Uo fV)
   (hfpU : IsFinitePresentation B S hS Uo.ι) (hfpV : IsFinitePresentation B S hS fV)
   (hfpP : IsFinitePresentation B S hS (pullback.fst Uo.ι fV ≫ Uo.ι))
 
@@ -590,7 +593,7 @@ theorem exists_descended_iso_of_eds (h0DKT : RelativelyPerfectBaseChangeStable B
       (𝐋 (edsOpenHom B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial))).obj E)
     (αV : (𝐋 ((D.edsEtaleSituation hsq hfpV).sourceProjection k)).obj Bo ≅
       (𝐋 (edsEtaleHom B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial))).obj E) :
-    ∃ (n : D.LaterIndex) (hkn : k.1 ≤ n.1)
+    ∃ (n : D.LaterIndex) (hkn : k.val ≤ n.val)
       (ψ : (𝐋 ((D.edsInterSituation hsq hfpP).sourceTransition hkn)).obj
           ((𝐋 (edsFst B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial k)))).obj
             A) ≅
@@ -641,7 +644,7 @@ theorem exists_descended_iso_of_eds (h0DKT : RelativelyPerfectBaseChangeStable B
       refine ObjectProperty.hom_ext _ ?_
       have w := congrArg (fun φ => φ.hom) (isPullback_edsInter B S hS
         (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial k))).w
-      exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ D.toYᵢ k.1 k.2) w.symm)
+      exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ D.toYᵢ k.val k.property) w.symm)
     exact isPerfectAlong_congr h (h.symm ▸ DP.isFlat_stageStructure k)
       (h.symm ▸ DP.isLocallyOfFinitePresentation_stageStructure k) _ _
       (hloc.1 (DV.stageStructure k) sndk (DV.isFlat_stageStructure k)

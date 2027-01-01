@@ -14,6 +14,8 @@ public import Mathlib.CategoryTheory.Subfunctor.Basic
 public import Mathlib.Logic.Small.Set
 public import StacksFrontier.CategoryTheory.Sites.MorphismOfSites
 public import StacksFrontier.CategoryTheory.Sites.Topos.MorphismOfTopoi
+public import Mathlib.CategoryTheory.Limits.Filtered
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 
 /-!
 # The inverse image of a morphism of sites is exact in every universe of sections

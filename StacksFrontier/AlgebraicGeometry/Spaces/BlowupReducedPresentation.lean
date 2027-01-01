@@ -98,10 +98,11 @@ theorem isReduced_of_isBlowupAlong_of_presentation
     (hcRR : B.Contains (reesDoubleSituation (centreIdeal Z)
         (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProj)
     {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsReduced T)) :
-    HasEtaleLocalProperty B S hS X'.1 (fun T : Scheme.{u} => IsReduced T) := by
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsReduced T)) :
+    HasEtaleLocalProperty B S hS X'.obj (fun T : Scheme.{u} => IsReduced T) := by
   have hUred : IsReduced ((BigFppfOver.toScheme B S hS).obj P.U) :=
-    (exists_atlas_iff_forall_etale B S hS X.1 (fun T : Scheme.{u} => IsReduced T) X.2).mp hX
+    (exists_atlas_iff_forall_etale B S hS X.obj (fun T : Scheme.{u} => IsReduced T)
+        X.property).mp hX
       P.U P.toSpace P.etale
   have hblowUpRed : IsReduced (AlgebraicGeometry.blowUp
       (reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P)) :=
@@ -114,7 +115,7 @@ theorem isReduced_of_isBlowupAlong_of_presentation
   have hchartRed : IsReduced ((BigFppfOver.toScheme B S hS).obj
       (blowUpGlueingData Z P hcU hcR hcRR).projChart) :=
     isReduced_of_isOpenImmersion (blowUpGlueingData Z P hcU hcR hcRR).projChartIso.hom
-  have hblow : HasEtaleLocalProperty B S hS (blowUpAlong' Z P hcU hcR hcRR).1
+  have hblow : HasEtaleLocalProperty B S hS (blowUpAlong' Z P hcU hcR hcRR).obj
       (fun T : Scheme.{u} => IsReduced T) :=
     ⟨(blowUpGlueingData Z P hcU hcR hcRR).projChart,
       (blowUpGlueingData Z P hcU hcR hcRR).chart,
@@ -124,7 +125,8 @@ theorem isReduced_of_isBlowupAlong_of_presentation
   have : IsIso e.hom.hom :=
     Iso.isIso_hom ((ObjectProperty.ι
       (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F)).mapIso e)
-  exact isReduced_of_flat_of_surjective B S hS (blowUpAlong' Z P hcU hcR hcRR).2 X'.2 e.hom.hom
+  exact isReduced_of_flat_of_surjective B S hS (blowUpAlong' Z P hcU hcR
+      hcRR).property X'.property e.hom.hom
     (isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS e.hom.hom))
     (isSurjective_of_isIso B S hS e.hom.hom) hblow
 

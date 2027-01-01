@@ -37,8 +37,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A chart diagram over `f` read as a chart diagram over a morphism `g` equal to `f`: the same
 charts and the same vertical morphism. -/
-def ChartDiagram.transport {f g : T ⟶ X} (h : f = g) (d : ChartDiagram B S hS T.1 X.1 f.hom) :
-    ChartDiagram B S hS T.1 X.1 g.hom where
+def ChartDiagram.transport {f g : T ⟶ X} (h : f = g) (d : ChartDiagram B S hS T.obj X.obj f.hom) :
+    ChartDiagram B S hS T.obj X.obj g.hom where
   U := d.U
   V := d.V
   g := d.g
@@ -47,8 +47,8 @@ def ChartDiagram.transport {f g : T ⟶ X} (h : f = g) (d : ChartDiagram B S hS 
 /-- **Transport along an equality of morphisms on chart sections.**  The transport
 `f^*M ⟶ g^*M` carries the chart section of a diagram over `f` to the chart section of the same
 diagram read over `g`. -/
-theorem pullbackTransport_chartSection (M : Modules.{u, u} B S hS X.1 X.2) {f g : T ⟶ X}
-    (h : f = g) (d : ChartDiagram B S hS T.1 X.1 f.hom) (s : M.val.obj (op d.V)) :
+theorem pullbackTransport_chartSection (M : Modules.{u, u} B S hS X.obj X.property) {f g : T ⟶ X}
+    (h : f = g) (d : ChartDiagram B S hS T.obj X.obj f.hom) (s : M.val.obj (op d.V)) :
     (pullbackTransport M h).val.app (op d.U) (modulePullbackChartSection B S hS f M d s) =
       modulePullbackChartSection B S hS g M (d.transport B S hS h) s := by
   subst h

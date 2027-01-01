@@ -145,7 +145,7 @@ variable {X Y A T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 /-- The locus in `T` over which a morphism `r : A ⟶ Y` factors through an open immersion
 `i : X ⟶ Y`, for a morphism `q : A ⟶ T`: the subfunctor of `T` cut out by the complement of the
 image under `q` of the set of points of `A` at which `r` does not land in `X`. -/
-def factorizationLocus (i : X ⟶ Y) (r : A ⟶ Y) (q : A ⟶ T) : Subfunctor T :=
+noncomputable def factorizationLocus (i : X ⟶ Y) (r : A ⟶ Y) (q : A ⟶ T) : Subfunctor T :=
   openSubspaceOfPoints B S hS T
     (pointsMap B S hS A q ''
       (pointsMap B S hS A r ⁻¹' (Set.range (pointsMap B S hS X i))ᶜ))ᶜ

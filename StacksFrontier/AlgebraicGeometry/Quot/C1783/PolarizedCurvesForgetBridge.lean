@@ -40,7 +40,7 @@ forgetful functor `𝒫olarized ⟶ 𝒮paces'_{fp, flat, proper}` is equivalent
 change of the forgetful functor itself: change the second factor along the equivalence
 `ULiftHom.down` (`CategoryTheory.TwoFibreProductOver.precomposeSnd`). -/
 theorem nonempty_equivalenceOver_baseChange_polarizedUp (Z : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B Z.left.1 Z.left.2 ⥤ CartesianProperFlatSpaces B integerBase hZ)
+    (y : BigFppfOver B Z.left.obj Z.left.property ⥤ CartesianProperFlatSpaces B integerBase hZ)
     (hy : y ⋙ cartesianProperFlatProjection B integerBase hZ = Over.map Z.hom) :
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.structureFunctor (Over.map Z.hom)
@@ -74,7 +74,7 @@ include h3Z in
 functor `𝒫olarized ⟶ 𝒮paces'_{fp, flat, proper}` along a scheme point `y` is algebraic, so is the
 base change of its lifted form `polarizedToCartesianProperFlatHom` along `y`. -/
 private theorem isAlgebraicStack_baseChange_polarizedUp_of (Z : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B Z.left.1 Z.left.2 ⥤ CartesianProperFlatSpaces B integerBase hZ)
+    (y : BigFppfOver B Z.left.obj Z.left.property ⥤ CartesianProperFlatSpaces B integerBase hZ)
     (hy : y ⋙ cartesianProperFlatProjection B integerBase hZ = Over.map Z.hom)
     (h : Stack.IsAlgebraicStack.{u, w} B integerBase hZ
       (BasedCategory.ofFunctor (TwoFibreProductOver.structureFunctor (Over.map Z.hom)
@@ -94,14 +94,14 @@ along `z` of `PolarizedCurves ⟶ 𝒞urves` is the base change of `𝒫olarized
 composite point (Stacks 02XD). -/
 theorem isAlgebraicStack_baseChange_polarizedCurves_of_forget
     (h0D41 : ∀ (Z : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B Z.left.1 Z.left.2 ⥤ CartesianProperFlatSpaces B integerBase hZ)
+      (y : BigFppfOver B Z.left.obj Z.left.property ⥤ CartesianProperFlatSpaces B integerBase hZ)
       (_hy : y ⋙ cartesianProperFlatProjection B integerBase hZ = Over.map Z.hom),
       Stack.IsAlgebraicStack.{u, w} B integerBase hZ
         (BasedCategory.ofFunctor (TwoFibreProductOver.structureFunctor (Over.map Z.hom)
           (polarizedProjection B ⋙ schemeOverIntegers B)
           (cartesianProperFlatProjection B integerBase hZ) y (forgetPolarization B))))
     (Z : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ (curvesFiberedCategory B hZ).val.obj)
+    (z : BigFppfOver B Z.left.obj Z.left.property ⥤ (curvesFiberedCategory B hZ).val.obj)
     (hz : z ⋙ (curvesFiberedCategory B hZ).val.p = Over.map Z.hom) :
     Stack.IsAlgebraicStack.{u, w} B integerBase hZ
       (BasedCategory.ofFunctor (baseChangeProjection B hZ h3Z Z z)) :=

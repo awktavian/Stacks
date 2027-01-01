@@ -788,8 +788,8 @@ variable (s : RelativeProjSituation.{u, m})
 `Proj_{T'}(w^*𝒜) ⟶ Proj_{T'}(v^*𝒜)` along `𝟙` followed by a morphism `y` of base changes lying
 over `τ`. -/
 theorem relativeProjCongr_baseChangeHom_eq_comp {T T' : BigFppfOver s.site s.base s.containsBase}
-    (τ : T' ⟶ T) (u : yoneda.obj T ⟶ s.space.1) (v : yoneda.obj T' ⟶ s.space.1)
-    (w : yoneda.obj T' ⟶ s.space.1) (hw : yoneda.map (𝟙 T') ≫ v = w)
+    (τ : T' ⟶ T) (u : yoneda.obj T ⟶ s.space.obj) (v : yoneda.obj T' ⟶ s.space.obj)
+    (w : yoneda.obj T' ⟶ s.space.obj) (hw : yoneda.map (𝟙 T') ≫ v = w)
     (hw'' : yoneda.map τ ≫ u = w)
     (y : s.relativeProjPoints.fibre T' v ⟶ s.relativeProjPoints.fibre T u)
     (hy : s.relativeProjPoints.LiesOver y τ) :
@@ -823,7 +823,7 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation.InvertibleTwistingRestri
 open Stacks.AlgebraicGeometry (Tag07ZGTwist.twistAlgebra)
 
 variable {s : RelativeProjSituation.{u, m}}
-  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.1}
+  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.obj}
   (R : s.InvertibleTwistingRestriction f)
   {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X)
   (hx : R.locusOpen T x = ⊤)

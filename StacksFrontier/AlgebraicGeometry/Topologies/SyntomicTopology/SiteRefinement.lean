@@ -109,7 +109,7 @@ public theorem exists_siteCovering_refining
       change IsAffine (Spec ((R i).X j))
       infer_instance
     exact exists_iso_obj_of_syntomic_of_size_lt B ((R i).cover.f j) ((R i).map_prop j)
-      (Scheme.size_lt_of_isOpenImmersion (O.cover.f i) T.2)
+      (Scheme.size_lt_of_isOpenImmersion (O.cover.f i) T.property)
   have hFE : F.Hom E := by
     refine ⟨fun k => (φ k.1).s₀ k.2,
       fun k => (φ k.1).h₀ k.2 ≫ pullback.fst (E.f ((φ k.1).s₀ k.2)) (O.cover.f k.1), ?_⟩
@@ -141,6 +141,6 @@ public theorem BigSyntomicSite.exists_isCovering_tautologicallyEquivalent_standa
       (hU.standard_syntomic i), hU.jointly_surjective⟩
   refine B.exists_isCovering_tautologicallyEquivalent_of_sources_iso T U hsyn fun i => ?_
   have : IsAffine (U.X i) := hU.affine_source i
-  exact exists_iso_obj_of_syntomic_of_size_lt B (U.f i) (hsyn.1 i) T.2
+  exact exists_iso_obj_of_syntomic_of_size_lt B (U.f i) (hsyn.1 i) T.property
 
 end AlgebraicGeometry

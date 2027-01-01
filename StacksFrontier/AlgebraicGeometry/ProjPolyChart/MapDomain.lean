@@ -198,7 +198,7 @@ public theorem chartBaseChange_coeffToAway (c : R →+* R') (i : Fin (n + 1)) (r
 public theorem chartBaseChange_chartCoord (c : R →+* R') (i : Fin (n + 1))
     (j : {j : Fin (n + 1) // j ≠ i}) :
     chartBaseChange R n c i (chartCoord R n i j) = chartCoord R' n i j :=
-  chartBaseChange_mk_of_map_eq R n c i (MvPolynomial.map_X c j.1)
+  chartBaseChange_mk_of_map_eq R n c i (MvPolynomial.map_X c j.val)
 
 /-- **The chart identification is natural in the coefficient ring.** Under the identification of
 the standard affine chart with a polynomial ring on the affine coordinates, coefficient change

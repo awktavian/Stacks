@@ -117,21 +117,21 @@ the projective spectrum `Proj Γ(U, A)` of the graded ring of homogeneous sectio
 with the morphisms induced by restriction of homogeneous sections as its restriction
 morphisms. -/
 def affineProjGluingData : Scheme.BasisGluingData S S.affineOpens where
-  obj U := AlgebraicGeometry.Proj (A.grading U.1)
-  proj U := projInclusionToOpen A U.1 U.2
-  res := fun {V U} h => projInclusionMap A V.1 U.1 h V.2 U.2
-  isPullback_res := fun {V U} h => projInclusion_isPullback A V.1 U.1 h V.2 U.2
+  obj U := AlgebraicGeometry.Proj (A.grading U.val)
+  proj U := projInclusionToOpen A U.val U.property
+  res := fun {V U} h => projInclusionMap A V.val U.val h V.property U.property
+  isPullback_res := fun {V U} h => projInclusion_isPullback A V.val U.val h V.property U.property
   res_trans := fun {W V U} hWV hVU =>
-    (projInclusionMap_comp A W.1 V.1 U.1 hWV hVU W.2 V.2 U.2).symm
+    (projInclusionMap_comp A W.val V.val U.val hWV hVU W.property V.property U.property).symm
 
 /-- A scheme over `S` carrying projective-spectrum charts on the affine opens of `S`, read as a
 solution of the gluing problem of `affineProjGluingData`. -/
 def gluingOfProjData (P : RelativeProjData A) : (affineProjGluingData A).Gluing where
   base := P.scheme
   toBase := P.toBase
-  chart U := P.chart U.1 U.2
-  isPullback_chart U := (P.chart_isPullback U.1 U.2).flip
-  res_comp_chart := fun {V U} h => P.chart_transition V.1 U.1 h V.2 U.2
+  chart U := P.chart U.val U.property
+  isPullback_chart U := (P.chart_isPullback U.val U.property).flip
+  res_comp_chart := fun {V U} h => P.chart_transition V.val U.val h V.property U.property
 
 /-- The canonical isomorphism over `S` between the relative homogeneous spectrum glued from the
 projective spectra of the graded rings of sections of `A` and any scheme over `S` carrying the same
@@ -143,7 +143,7 @@ def canonicalIso (P : RelativeProjData A) : (relativeProj A).scheme ≅ P.scheme
 spectrum of `A` to the corresponding chart of `P`. -/
 @[simp]
 theorem chart_comp_canonicalIso_hom (P : RelativeProjData A) (U : S.affineOpens) :
-    (relativeProj A).chart U.1 U.2 ≫ (canonicalIso A P).hom = P.chart U.1 U.2 :=
+    (relativeProj A).chart U.val U.property ≫ (canonicalIso A P).hom = P.chart U.val U.property :=
   (gluingOfProjData A (relativeProj A)).chart_comp_desc S.isBasis_affineOpens
     (gluingOfProjData A P) U
 
@@ -159,7 +159,8 @@ projective-spectrum charts on the affine opens of `S` there is exactly one isomo
 with the charts, and it is an isomorphism over `S`. -/
 theorem existsUnique_isoOver (P : RelativeProjData A) :
     ∃! e : (relativeProj A).scheme ≅ P.scheme,
-      (∀ U : S.affineOpens, (relativeProj A).chart U.1 U.2 ≫ e.hom = P.chart U.1 U.2) ∧
+      (∀ U : S.affineOpens,
+          (relativeProj A).chart U.val U.property ≫ e.hom = P.chart U.val U.property) ∧
         e.hom ≫ P.toBase = (relativeProj A).toBase :=
   (gluingOfProjData A (relativeProj A)).existsUnique_isoOfGluing S.isBasis_affineOpens
     (gluingOfProjData A P)
@@ -208,7 +209,8 @@ isomorphic as schemes over `S`: there is exactly one isomorphism between them co
 projective-spectrum charts, and it is an isomorphism over `S`. -/
 theorem existsUnique_isoOver_representing :
     ∃! e : (relativeProj A).scheme ≅ R.data.scheme,
-      (∀ U : S.affineOpens, (relativeProj A).chart U.1 U.2 ≫ e.hom = R.data.chart U.1 U.2) ∧
+      (∀ U : S.affineOpens,
+          (relativeProj A).chart U.val U.property ≫ e.hom = R.data.chart U.val U.property) ∧
         e.hom ≫ R.data.toBase = (relativeProj A).toBase :=
   existsUnique_isoOver A R.data
 

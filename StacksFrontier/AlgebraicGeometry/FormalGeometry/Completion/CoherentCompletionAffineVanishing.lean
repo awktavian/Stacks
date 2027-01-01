@@ -43,6 +43,9 @@ vanish on an affine open by
 * [Stacks Project, Tag 0A0K](https://stacks.math.columbia.edu/tag/0A0K)
 -/
 
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -84,31 +87,31 @@ reads `ℱ^∧` as `lim ℱ/𝓘ⁿℱ` in degree zero by part (3) and applies t
 theorem isZero_homology_derivedSections_derivedCompletion_of_isAffineOpen
     {X : Scheme.{u}} [IsLocallyNoetherian X] (I : X.IdealSheafData) (ℱ : X.Modules)
     [ℱ.IsCoherent] (U : X.affineOpens) (p : ℤ) (hp : p ≠ 0) :
-    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).obj
-      ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj
+    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).obj
+      ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj
         ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
             (idealSheafSiteSubmodule I)).obj
           ((DerivedCategory.singleFunctor X.Modules 0).obj ℱ)))) := by
   let O := structureSheafRing X.toRingedSpace
   let L : SheafOfModules.{u} O := (show X.Modules from limit (adicQuotientSystem I ℱ))
-  have key : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).obj
-      ((derivedSections O U.1).obj
+  have key : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).obj
+      ((derivedSections O U.val).obj
         ((DerivedCategory.singleFunctor (SheafOfModules.{u} O) 0).obj L))) := by
     obtain h | h := hp.lt_or_gt
     · exact Stacks.Cohomology.Connective.isZero_homology_derivedSections_of_isZero_negative
         X.toRingedSpace ((DerivedCategory.singleFunctor (SheafOfModules.{u} O) 0).obj L)
-        (fun i hi => DerivedCategory.isZero_of_isGE _ 0 i hi) U.1 p h
+        (fun i hi => DerivedCategory.isZero_of_isGE _ 0 i hi) U.val p h
     · refine Stacks.DerivedFunctor.isZero_homologyTotalRightDerived_single_of_rightDerived_isZero
-        (_root_.SheafOfModules.evaluation O (op U.1)) (derivedSections O U.1)
-        ((homotopySections O U.1).totalRightDerivedUnit DerivedCategory.Qh
+        (_root_.SheafOfModules.evaluation O (op U.val)) (derivedSections O U.val)
+        ((homotopySections O U.val).totalRightDerivedUnit DerivedCategory.Qh
           (HomotopyCategory.quasiIso (SheafOfModules.{u} O) (ComplexShape.up ℤ)))
         Stacks.Cohomology.Localization.enoughKInjectives L (fun n hn => ?_) 0 p h
       exact isZero_of_isZero_forget₂_addCommGrp (IsZero.of_iso
         (isZero_cohomology_limit_powerQuotients_of_isAffineOpen I ℱ U n hn)
-        ((Stacks.Cohomology.ModuleComparison.rightDerivedEvaluationForgetIso O U.1 n).app L))
+        ((Stacks.Cohomology.ModuleComparison.rightDerivedEvaluationForgetIso O U.val n).app L))
   exact IsZero.of_iso key
-    ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).mapIso
-      ((derivedSections O U.1).mapIso
+    ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).mapIso
+      ((derivedSections O U.val).mapIso
         (@asIso _ _ _ _ (comparisonDerivedCompletionLimitAdicQuotient I ℱ)
           (isIso_comparisonDerivedCompletionLimitAdicQuotient I ℱ))))
 

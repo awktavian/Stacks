@@ -4,6 +4,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Stacks.RelativePropertyComp
 public import StacksFrontier.CategoryTheory.FiberedInGroupoids.Representability.SliceBaseChangePoint
 public import StacksFrontier.CategoryTheory.TwoFibreProduct.OverTautologicalPoint
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Cancelling the second factor of a relative property
@@ -55,38 +56,39 @@ theorem prop_of_comp_of_spaceCancel
     (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hfg : IsRepresentableByAlgebraicSpaces B S hS (f ≫ g).hom)
     (hPfg : ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
+      (z : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
       (_hz : z ⋙ 𝒵.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒵.val.p z
             (CatFiberedInGroupoids.homFunctor (f ≫ g)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)))
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)))
     (hQg : ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
+      (z : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
       (_hz : z ⋙ 𝒵.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒴.val.p 𝒵.val.p z
             (CatFiberedInGroupoids.homFunctor g))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Q (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)) := by
   have : P.RespectsIso := MorphismProperty.IsStableUnderBaseChange.respectsIso
   intro U y hy Fq hFq hE
   obtain ⟨E⟩ := hE
@@ -129,8 +131,8 @@ theorem prop_of_comp_of_spaceCancel
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor f))
       (discreteProjection fib) := Efib
-  have hfib : IsAlgebraicSpace B U.left.1 U.left.2 fib :=
-    isAlgebraicSpace_of_iso B U.left.1 U.left.2 (isoOfEquivalenceOver Efib' E) hFq
+  have hfib : IsAlgebraicSpace B U.left.obj U.left.property fib :=
+    isAlgebraicSpace_of_iso B U.left.obj U.left.property (isoOfEquivalenceOver Efib' E) hFq
   have hΛfib := Space.isAlgebraicSpace_relocalizePresheaf B S hS U fib hfib
   have hsq : IsPullback
       (ObjectProperty.homMk c :

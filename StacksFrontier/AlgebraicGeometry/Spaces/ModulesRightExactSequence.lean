@@ -35,6 +35,10 @@ adjunction, resolves the instances once; their consumers then apply a lemma with
 argument left to find.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -50,13 +54,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS}
 
 /-- A short complex of `𝒪_X`-modules whose first map is a kernel of its second is exact. -/
-theorem exact_of_isLimit_kernelFork (T : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
+theorem exact_of_isLimit_kernelFork (T : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
     (h : IsLimit (KernelFork.ofι T.f T.zero)) : T.Exact :=
   ShortComplex.exact_of_f_is_kernel T h
 
 /-- The inverse image of `𝒪`-modules carries an epimorphism to an epimorphism: it is a left
 adjoint, so it preserves finite colimits. -/
-theorem epi_modulePullback_map (f : X' ⟶ X) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
+theorem epi_modulePullback_map (f : X' ⟶
+    X) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
     (hφ : Epi φ) : Epi ((modulePullback B S hS f).map φ) :=
   have _ := hφ
   inferInstance
@@ -65,14 +70,14 @@ theorem epi_modulePullback_map (f : X' ⟶ X) {M N : Modules.{u, u} B S hS X.1 X
 sequence.**  It is a left adjoint, so it preserves the cokernel of the first map, and the second
 map is assumed to be an epimorphism. -/
 theorem exact_map_modulePullback (f : X' ⟶ X)
-    (T : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) (hT : T.Exact) (hg : Epi T.g) :
+    (T : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) (hT : T.Exact) (hg : Epi T.g) :
     (T.map (modulePullback B S hS f)).Exact :=
   hT.map_of_epi_of_preservesCokernel (modulePullback B S hS f) hg inferInstance
 
 /-- The inverse image along two successive morphisms of algebraic spaces preserves exactness in
 the middle of a right-exact sequence of `𝒪`-modules. -/
 theorem exact_map_map_modulePullback {X'' : AlgebraicSpaces B S hS} (f : X' ⟶ X) (g : X'' ⟶ X')
-    (T : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) (hT : T.Exact) (hg : Epi T.g) :
+    (T : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) (hT : T.Exact) (hg : Epi T.g) :
     ((T.map (modulePullback B S hS f)).map (modulePullback B S hS g)).Exact :=
   exact_map_modulePullback B S hS g _ (exact_map_modulePullback B S hS f T hT hg)
     (epi_modulePullback_map B S hS f T.g hg)
@@ -80,8 +85,9 @@ theorem exact_map_map_modulePullback {X'' : AlgebraicSpaces B S hS} (f : X' ⟶ 
 /-- **The inverse image of a right-exact sequence, with its last term renamed.**  The inverse
 image of a short complex exact in the middle whose second map is an epimorphism stays exact in
 the middle after its last object is transported along an isomorphism. -/
-theorem exact_mk_of_exact_map (f : X' ⟶ X) (T : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
-    (hT : T.Exact) (hg : Epi T.g) {K : Modules.{u, u} B S hS X'.1 X'.2}
+theorem exact_mk_of_exact_map (f : X' ⟶
+    X) (T : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
+    (hT : T.Exact) (hg : Epi T.g) {K : Modules.{u, u} B S hS X'.obj X'.property}
     (e : (modulePullback B S hS f).obj T.X₃ ≅ K)
     (gg : (modulePullback B S hS f).obj T.X₂ ⟶ K)
     (hgg : (modulePullback B S hS f).map T.g ≫ e.hom = gg)

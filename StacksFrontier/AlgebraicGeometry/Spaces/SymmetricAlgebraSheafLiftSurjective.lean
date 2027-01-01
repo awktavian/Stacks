@@ -50,24 +50,24 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A morphism of presheaves of rings on the small étale site of `X` which is surjective on the
 sections over every affine étale chart is locally surjective. -/
 theorem isLocallySurjective_of_surjective_affine {X : AlgebraicSpaces B S hS}
-    {P Q : (SmallEtale B S hS X.1)ᵒᵖ ⥤ CommRingCat.{u}} (φ : P ⟶ Q)
-    (hφ : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
+    {P Q : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ CommRingCat.{u}} (φ : P ⟶ Q)
+    (hφ : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
         Function.Surjective (φ.app (op W))) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1) φ := by
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj) φ := by
   refine ⟨fun {W} s => ?_⟩
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
-    (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS X.1 W)
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
+    (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS X.obj W)
   intro W' g hg
   obtain ⟨O, a, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
   refine (Presheaf.imageSieve φ s).downward_closed ?_ a
-  exact hφ _ (isAffine_chartScheme_openChart B S hS X.1 W O.down) _
+  exact hφ _ (isAffine_chartScheme_openChart B S hS X.obj W O.down) _
 
 variable {W : AlgebraicSpaces B S hS} (G : SheafOfModules.{u} (structureRingSheaf B S hS W))
 
 /-- **The degree-one generator of `Sym(𝒢)` is the sheafification unit of the degree-one
 generator of the sectionwise symmetric powers.** -/
-theorem symmetricAlgebraGen_app_eq (V : (SmallEtale B S hS W.1)ᵒᵖ) (m : G.val.obj V) :
+theorem symmetricAlgebraGen_app_eq (V : (SmallEtale B S hS W.obj)ᵒᵖ) (m : G.val.obj V) :
     (symmetricAlgebraGen B S hS W G).val.app V m =
       PresheafOfModules.Hom.app (PresheafOfModules.sheafifyUnit.{u, u + 1, u, u}
         (R := structureRingSheaf B S hS W) (𝟙 (structureRingSheaf B S hS W).obj)
@@ -94,8 +94,8 @@ theorem symmetricAlgebraGen_app_eq (V : (SmallEtale B S hS W.1)ᵒᵖ) (m : G.va
     (𝟙 (structureRingSheaf B S hS W).obj) (PresheafOfModules.symPowIntGen G.val) V m
   rwa [← hinv] at hu
 
-variable (hG : G.IsQuasicoherentOnSite) (V : SmallEtale B S hS W.1)
-  (hV : IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+variable (hG : G.IsQuasicoherentOnSite) (V : SmallEtale B S hS W.obj)
+  (hV : IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
 
 /-- **The identification of the sections of `Sym(𝒢)` over an affine chart with the symmetric
 algebra of the sections of `𝒢` carries the degree-one generator `ι m` to the degree-one generator
@@ -107,19 +107,19 @@ theorem symmetricAlgebraSheafSectionsRingEquiv_ι
       (symmetricAlgebra B S hS W G).ungradedIncl 1
         ((symmetricAlgebraGen B S hS W G).val.app (op V) m) := by
   have hmem := SymPow.ι_mem_symmetricPower
-    (R := (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V)))
+    (R := (((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat).obj (op V)))
     (M := (commStructureVal B S hS G).obj (op V)) m
   have hdec : DirectSum.decompose (fun n : ℕ => SymPow.symmetricPower n
-      (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
+      (((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
       ((commStructureVal B S hS G).obj (op V))) (SymmetricAlgebra.ι _ _ m) =
       DirectSum.of (fun n : ℕ => (SymPow.symmetricPower n
-        (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
+        (((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
         ((commStructureVal B S hS G).obj (op V)) : Type u)) 1 ⟨_, hmem⟩ :=
     DirectSum.decompose_of_mem (fun n : ℕ => SymPow.symmetricPower n
-      (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
+      (((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
       ((commStructureVal B S hS G).obj (op V))) hmem
   have h1 : ofSymPowers B S hS W G hG V hV (DirectSum.of (fun n : ℕ => (SymPow.symmetricPower n
-        (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
+        (((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
         ((commStructureVal B S hS G).obj (op V)) : Type u)) 1 ⟨_, hmem⟩) =
       (symmetricAlgebra B S hS W G).toPresheafGradedAlgebra.incl 1
         ((symmetricAlgebraGen B S hS W G).val.app (op V) m) := by
@@ -136,17 +136,19 @@ theorem symmetricAlgebraSheafSectionsRingEquiv_ι
   have h0 : symmetricAlgebraSheafSectionsRingEquiv B S hS W G hG V hV
       (SymmetricAlgebra.ι _ _ m) =
       (symmetricAlgebra B S hS W G).toPresheafGradedAlgebra.totalUnit
-        (SmallEtale.topology B S hS W.1) (op V) (ofSymPowers B S hS W G hG V hV
+        (SmallEtale.topology B S hS W.obj) (op V) (ofSymPowers B S hS W G hG V hV
           (DirectSum.decompose (fun n : ℕ => SymPow.symmetricPower n
-            (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
+            (((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat
+                RingCat).obj (op V))
             ((commStructureVal B S hS G).obj (op V))) (SymmetricAlgebra.ι _ _ m))) := rfl
   refine h0.trans ((congrArg (fun z =>
     (symmetricAlgebra B S hS W G).toPresheafGradedAlgebra.totalUnit
-      (SmallEtale.topology B S hS W.1) (op V) (ofSymPowers B S hS W G hG V hV z)) hdec).trans ?_)
+      (SmallEtale.topology B S hS W.obj) (op V) (ofSymPowers B S hS W G hG V hV z)) hdec).trans ?_)
   exact congrArg (fun z => (symmetricAlgebra B S hS W G).toPresheafGradedAlgebra.totalUnit
-    (SmallEtale.topology B S hS W.1) (op V) z) h1
+    (SmallEtale.topology B S hS W.obj) (op V) z) h1
 
-variable {G} (𝒜 : AlgebraSheaf.{u, u} B S hS W.1 W.2) (p : G ⟶ AlgebraSheaf.underlyingModule 𝒜)
+variable {G} (𝒜 : AlgebraSheaf.{u, u} B S hS W.obj W.property) (p : G ⟶
+    AlgebraSheaf.underlyingModule 𝒜)
 
 /-- **Over an affine chart the lift `Sym(𝒢) ⟶ 𝒜` takes the value `p m` on the degree-one
 generator `ι m` of the symmetric algebra of the sections.** -/
@@ -162,7 +164,8 @@ theorem algebraLift_symmetricAlgebraSheafSectionsRingEquiv_ι
 /-- **Over an affine chart the lift `Sym(𝒢) ⟶ 𝒜` carries the structure map of the symmetric
 algebra of the sections to the structure map of `𝒜`.** -/
 theorem algebraLift_symmetricAlgebraSheafSectionsRingEquiv_algebraMap
-    (r : (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))) :
+    (r : (((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat).obj
+        (op V))) :
     ((SymAlgSheaf.algebraLift B S hS W 𝒜 G p).right.hom.app (op V)).hom
         (symmetricAlgebraSheafSectionsRingEquiv B S hS W G hG V hV (algebraMap _ _ r)) =
       𝒜.algebraMap (op V) r :=
@@ -174,7 +177,7 @@ include hG in
 /-- **The lift `Sym(𝒢) ⟶ 𝒜` is locally surjective** when `p : 𝒢 ⟶ 𝒜` is an epimorphism of
 quasi-coherent modules. -/
 theorem isLocallySurjective_algebraLift (h𝒜 : 𝒜.IsQuasicoherent) (hp : Epi p) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS W.1)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS W.obj)
       (SymAlgSheaf.algebraLift B S hS W 𝒜 G p).right.hom := by
   refine isLocallySurjective_of_surjective_affine _ fun V hV a => ?_
   obtain ⟨m, hm⟩ := surjective_val_app_of_epi_of_isQuasicoherentOnSite p hp hG h𝒜 V hV a

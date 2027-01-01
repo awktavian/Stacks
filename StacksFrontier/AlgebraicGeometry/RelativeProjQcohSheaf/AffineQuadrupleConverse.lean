@@ -271,7 +271,7 @@ theorem toFun_comparisonFamily_laurentCongrIso {ψ : VeroneseSections 𝒜 d M}
       (mulSections_comparisonFamily (laurentCongrIso (α.symm ≪≫ α')))
       (comparisonFamily_zero_unitGlobal (laurentCongrIso (α.symm ≪≫ α'))
         (laurentCongrIso_app_zero (α.symm ≪≫ α')))
-      (unitorPow_comparisonFamily_laurentCongrIso_one (α.symm ≪≫ α')) hp hp' n g.2) x
+      (unitorPow_comparisonFamily_laurentCongrIso_one (α.symm ≪≫ α')) hp hp' n g.property) x
 
 end Degreewise
 

@@ -457,7 +457,7 @@ theorem connectedComponentRestriction_composite_heq (e a : ℕ) (k : _root_.Conn
         (i.resConnectedComponent ((Scheme.Hom.continuous (𝟙 Z)).connectedComponentsMap k))
         (Scheme.Hom.resConnectedComponent_comp_ι_comp (𝟙 Z) (Category.id_comp sZ) k)
         (i.resConnectedComponent_comp_ι_comp hZ _) e a
-        ((topChernClassCompleted C sZ E).1 k e)
+        ((topChernClassCompleted C sZ E).val k e)
         ((𝒩.ofFactor N' inc σ' hσ).completedClass C sX sZ hZ
           ((Scheme.Hom.continuous (𝟙 Z)).connectedComponentsMap k) a) := by
   have := LocallyOfFiniteType.isLocallyNoetherian sZ
@@ -480,7 +480,7 @@ theorem connectedComponentRestriction_composite_heq (e a : ℕ) (k : _root_.Conn
     (gysinSystemOfInvertible_isNaturalUnderBaseChangeIso C)
     (gysinSystemOfInvertible_isNaturalUnderPullbackCompPushforward C))).trans ?_
   refine (bivariantClassCongr_heq_self _ _ _ _ _).trans (heq_of_eq ?_)
-  have h1 : (topChernClassCompleted C sZ E).1 k e =
+  have h1 : (topChernClassCompleted C sZ E).val k e =
       bivariantPieceRestriction C (gysinSystemOfInvertible C) sZ sZ (𝟙 Z) (Category.id_comp sZ) e
         Z.connectedComponentOpens Z.connectedComponentOpens
         (Scheme.Hom.continuous (𝟙 Z)).connectedComponentsMap
@@ -548,7 +548,7 @@ theorem completedClass_eq_topChernClassCompleted_comp :
       completedBivariantGroupCongr C (gysinSystemOfInvertible C) sZ sX (Category.id_comp i)
         (comp_comp_structureMorphism_eq (Category.id_comp sZ) hZ) hZ
         (completedBivariantCompositeOfInvertible C sZ sZ sX (𝟙 Z) i (Category.id_comp sZ) hZ
-          (topChernClassCompleted C sZ E).1
+          (topChernClassCompleted C sZ E).val
           ((𝒩.ofFactor N' inc σ' hσ).completedClass C sX sZ hZ)) := by
   have := LocallyOfFiniteType.isLocallyNoetherian sZ
   have := LocallyOfFiniteType.isLocallyNoetherian sX
@@ -559,7 +559,7 @@ theorem completedClass_eq_topChernClassCompleted_comp :
     (componentAmbient i) id id (opens_le_preimage_id Z.connectedComponentOpens)
     (le_preimage_componentAmbient i)
   set comp := completedBivariantCompositeOfInvertible C sZ sZ sX (𝟙 Z) i (Category.id_comp sZ) hZ
-    (topChernClassCompleted C sZ E).1 ((𝒩.ofFactor N' inc σ' hσ).completedClass C sX sZ hZ)
+    (topChernClassCompleted C sZ E).val ((𝒩.ofFactor N' inc σ' hσ).completedClass C sX sZ hZ)
   have hΦ := completedBivariantSequence_completedBivariantGroupCongr C (gysinSystemOfInvertible C)
     sZ sX (Category.id_comp i) (comp_comp_structureMorphism_eq (Category.id_comp sZ) hZ) hZ
     (gysinSystemOfInvertible_isNaturalUnderOpenImmersion C)
@@ -587,7 +587,7 @@ theorem completedClass_eq_topChernClassCompleted_comp :
     exact componentAmbient_le i k
   -- the restriction to `Z_k ⟶ X_{a(k)}` of the degree `p` part of the composite
   have hof := completedBivariantCompositeOfInvertible_of_of C sZ sZ sX (𝟙 Z) i
-    (Category.id_comp sZ) hZ (topChernClassCompleted C sZ E).1
+    (Category.id_comp sZ) hZ (topChernClassCompleted C sZ E).val
     ((𝒩.ofFactor N' inc σ' hσ).completedClass C sX sZ hZ) k
     (Scheme.Modules.rankOnConnectedComponent E k)
     ((𝒩.ofFactor N' inc σ' hσ).componentRank

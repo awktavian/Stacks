@@ -68,7 +68,7 @@ private lemma isQuasicoherent_sSup_subobject (X : Scheme.{u}) (F : X.Modules)
   let E := equivShrink.{u} (Subobject (G : X.Modules))
   let A : (E '' S) → X.Modules := fun j ↦ (E.symm j : X.Modules)
   have hA (j : E '' S) : (A j).IsQuasicoherent :=
-    hS _ ((Subobject.symm_apply_mem_iff_mem_image E S j).mpr j.2)
+    hS _ ((Subobject.symm_apply_mem_iff_mem_image E S j).mpr j.property)
   have : (∐ A).IsQuasicoherent :=
     Stacks.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_colimit
       (Discrete.functor A) (fun j ↦ hA j.as)
@@ -82,25 +82,25 @@ public lemma existsUnique_quasicoherentSubobject (X : AlgebraicGeometry.Scheme.{
     (F : X.Modules) [F.IsQuasicoherent] (G : Subobject F) :
     ∃! G' : { G' : Subobject (G : X.Modules) // (G' : X.Modules).IsQuasicoherent },
       ∀ (H : X.Modules) [H.IsQuasicoherent],
-        Function.Bijective (fun f : H ⟶ (G'.1 : X.Modules) ↦ f ≫ G'.1.arrow) := by
+        Function.Bijective (fun f : H ⟶ (G'.val : X.Modules) ↦ f ≫ G'.val.arrow) := by
   let S : Set (Subobject (G : X.Modules)) := {P | (P : X.Modules).IsQuasicoherent}
   let G' : { G' : Subobject (G : X.Modules) // (G' : X.Modules).IsQuasicoherent } :=
     ⟨sSup S, isQuasicoherent_sSup_subobject X F G S fun _ hP ↦ hP⟩
   have hG' : ∀ (H : X.Modules) [H.IsQuasicoherent],
-      Function.Bijective (fun f : H ⟶ (G'.1 : X.Modules) ↦ f ≫ G'.1.arrow) := by
+      Function.Bijective (fun f : H ⟶ (G'.val : X.Modules) ↦ f ≫ G'.val.arrow) := by
     intro H hH
-    let inv (f : H ⟶ (G : X.Modules)) : H ⟶ (G'.1 : X.Modules) :=
-      G'.1.factorThru f (Subobject.factors_of_le f
+    let inv (f : H ⟶ (G : X.Modules)) : H ⟶ (G'.val : X.Modules) :=
+      G'.val.factorThru f (Subobject.factors_of_le f
         (Subobject.le_sSup S (Limits.imageSubobject f)
           (isQuasicoherent_imageSubobject X F G H f))
           (by simpa using Limits.imageSubobject_factors_comp_self f (𝟙 H)))
     exact ⟨fun _ _ h ↦ Subobject.eq_of_comp_arrow_eq h,
-      fun f ↦ ⟨inv f, G'.1.factorThru_arrow _ _⟩⟩
+      fun f ↦ ⟨inv f, G'.val.factorThru_arrow _ _⟩⟩
   refine ⟨G', hG', fun K hK ↦ ?_⟩
-  have : (K.1 : X.Modules).IsQuasicoherent := K.2
-  have : (G'.1 : X.Modules).IsQuasicoherent := G'.2
-  obtain ⟨f, hf⟩ := (hG' (K.1 : X.Modules)).2 K.1.arrow
-  obtain ⟨g, hg⟩ := (hK (G'.1 : X.Modules)).2 G'.1.arrow
+  have : (K.val : X.Modules).IsQuasicoherent := K.property
+  have : (G'.val : X.Modules).IsQuasicoherent := G'.property
+  obtain ⟨f, hf⟩ := (hG' (K.val : X.Modules)).2 K.val.arrow
+  obtain ⟨g, hg⟩ := (hK (G'.val : X.Modules)).2 G'.val.arrow
   exact Subtype.ext (le_antisymm (Subobject.le_of_comm f hf) (Subobject.le_of_comm g hg))
 
 end AlgebraicGeometry

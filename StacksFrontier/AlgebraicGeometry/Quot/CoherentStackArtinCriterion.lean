@@ -67,7 +67,7 @@ representable by algebraic spaces and square-zero systems of objects of `Coh_{X/
 an object of `Coh_{X/Y}` over a scheme locally of finite type over `S` which is versal at a
 finite type point is versal at every finite type point of a neighbourhood. -/
 theorem isOpenVersality_coherent [IsLocallyNoetherian S]
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
     (hdiag : Stack.HasRepresentableDiagonal B S hS D.coherentCFG)
     (heff : Deformation.Artin.IsSquareZeroEffective B S hS D.coherentCFG.val.p
       D.coherentCFG.isFiberedInGroupoids)
@@ -76,8 +76,8 @@ theorem isOpenVersality_coherent [IsLocallyNoetherian S]
     (hu₀ : AlgebraicGeometry.IsFiniteTypePoint u₀)
     (hversal : Deformation.Artin.IsVersalAt U (D.coherentCFG.val.p ⋙ Over.post B.inclusion)
       u₀ y hy) :
-    ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
-      ∀ u ∈ V.1, AlgebraicGeometry.IsFiniteTypePoint u →
+    ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
+      ∀ u ∈ V.carrier, AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (D.coherentCFG.val.p ⋙ Over.post B.inclusion) u y hy :=
   Deformation.Artin.isOpenVersality_of_isSquareZeroEffective B S hS D.coherentCFG hdiag
     D.satisfiesRSStar (D.isLimitPreserving_coherent hY) heff U hU y hy u₀ hu₀ hversal
@@ -95,7 +95,7 @@ tangent spaces are finite dimensional (Stacks 08W8), formal objects are effectiv
 square-zero systems are effective (Flatness on Spaces, Theorem 0CXB) and the local rings of `S`
 at finite type points are G-rings, then `Coh_{X/Y}` is an algebraic stack. -/
 theorem isAlgebraicStack_coherentCFG_of_artinInputs [IsLocallyNoetherian S]
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
     (hdiag : Stack.HasRepresentableDiagonal B S hS D.coherentCFG)
     (hsize : Stack.IsSizeBounded B S hS D.coherentCFG)
     (htangent : Stack.HasFiniteDimensionalTangentSpaces B S hS D.coherentCFG)

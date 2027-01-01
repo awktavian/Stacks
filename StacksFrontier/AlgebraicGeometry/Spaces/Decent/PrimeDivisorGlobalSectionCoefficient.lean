@@ -55,6 +55,8 @@ combination of extended ones (`Module.FinitePresentation.liftBaseChange_mem_idea
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TensorProduct
@@ -79,8 +81,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `Spec(𝒪_{U, u})` of the pullback of `s|_U` is `a • s_ξ` for exactly one regular function `a` on
 `Spec(𝒪_{U, u})`, the generator being free. -/
 def PrimeDivisor.globalSectionStalkCoefficient (s : L.sections) :
-    chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkChart B S hS hX hdec) :=
+    chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property (Z.genericStalkChart B S hS hX hdec) :=
   (Equiv.ofBijective _ (Z.bijective_smul_genericStalkGenerator B S hS hX hdec L hL
     (Z.genericStalkChart B S hS hX hdec) (𝟙 (Z.genericStalkChart B S hS hX hdec)))).symm
     (modulePullbackChartSection B S hS (Z.genericStalkMorphism B S hS hX hdec) L
@@ -104,10 +106,10 @@ of the coefficient of the global section.** The pullback of `1 ⊗ s|_U` over `S
 `1 ⊗ (a • s_ξ) = a ⊗ s_ξ`. -/
 theorem PrimeDivisor.genericStalkCoefficient_globalSectionMeromorphic (s : L.sections) :
     Z.genericStalkCoefficient B S hS hX hdec L hL (globalSectionMeromorphic B S hS hX L s) =
-      algebraMap (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkChart B S hS hX hdec))
-        ((meromorphicChartSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2).obj.obj
+      algebraMap (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property (Z.genericStalkChart B S hS hX hdec))
+        ((meromorphicChartSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property).obj.obj
             (op (Z.genericStalkChart B S hS hX hdec)))
         (Z.globalSectionStalkCoefficient B S hS hX hdec L hL s) := by
   refine (Equiv.symm_apply_eq _).2 ?_
@@ -116,29 +118,31 @@ theorem PrimeDivisor.genericStalkCoefficient_globalSectionMeromorphic (s : L.sec
     (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS hX hdec)
     (globalSectionMeromorphic B S hS hX L s) (Z.genericStalkChartDiagram B S hS hX hdec) _
     (globalSectionMeromorphic_eval B S hS hX L s _)).trans ?_
-  refine congrArg (toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-    (Z.genericStalkSpace B S hS hX hdec).2
+  refine congrArg (toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+    (Z.genericStalkSpace B S hS hX hdec).property
     ((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L)
     (Z.genericStalkChart B S hS hX hdec)) ?_
   rw [chartPullbackMeromorphicSectionsSheaf_tmul, map_one, modulePullbackChartFMap_app]
   refine (congrArg (fun m => ((1 : (meromorphicChartSheaf B S hS
-      (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2).obj.obj
+      (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property).obj.obj
         (op (Z.genericStalkChart B S hS hX hdec))) ⊗ₜ[chartRing B S hS
-      (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2
+      (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericStalkSpace B S hS hX hdec).property
       (Z.genericStalkChart B S hS hX hdec)] m :
-        (meromorphicSectionModule B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2
+        (meromorphicSectionModule B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property
           ((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L)).obj
             (op (Z.genericStalkChart B S hS hX hdec))))
     (Z.globalSectionStalkCoefficient_spec B S hS hX hdec L hL s)).trans ?_
-  refine (meromorphicSectionModule_tmul_smul B S hS (Z.genericStalkSpace B S hS hX hdec).1
-    (Z.genericStalkSpace B S hS hX hdec).2 _ (Z.genericStalkChart B S hS hX hdec) _ 1 _).trans ?_
+  refine (meromorphicSectionModule_tmul_smul B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+    (Z.genericStalkSpace B S hS hX hdec).property _ (Z.genericStalkChart B S hS hX hdec) _ 1
+        _).trans ?_
   exact congrArg (fun z => (z ⊗ₜ[chartRing B S hS
-      (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2
+      (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericStalkSpace B S hS hX hdec).property
       (Z.genericStalkChart B S hS hX hdec)] Z.genericStalkGenerator B S hS hX hdec L hL
         (Z.genericStalkChart B S hS hX hdec) (𝟙 (Z.genericStalkChart B S hS hX hdec)) :
-        (meromorphicSectionModule B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2
+        (meromorphicSectionModule B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property
           ((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L)).obj
             (op (Z.genericStalkChart B S hS hX hdec)))) (mul_one _)
 
@@ -147,7 +151,7 @@ theorem PrimeDivisor.genericStalkCoefficient_globalSectionMeromorphic (s : L.sec
 /-- The source chart `Spec(𝒪_{U, u})` of the chart diagram of `Spec(𝒪_{U, u})` over `U` is
 affine. -/
 theorem PrimeDivisor.isAffine_genericStalkChartDiagram_U :
-    IsAffine ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1 ⋙
+    IsAffine ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj ⋙
       BigFppfOver.toScheme B S hS).obj (Z.genericStalkChartDiagram B S hS hX hdec).U) :=
   Z.isAffine_genericStalkChart B S hS hX hdec
 
@@ -184,8 +188,9 @@ theorem PrimeDivisor.span_globalSectionStalkCoefficient_eq_map (s : L.sections) 
   let := chartDiagramAlgebra B S hS (Z.genericStalkMorphism B S hS hX hdec)
     (Z.genericStalkChartDiagram B S hS hX hdec)
   have : Module.Flat (chartRing B S hS X hX (Z.genericStalkChartDiagram B S hS hX hdec).V)
-      (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkChartDiagram B S hS hX hdec).U) :=
+      (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property
+            (Z.genericStalkChartDiagram B S hS hX hdec).U) :=
     Z.flat_genericStalkChartDiagram B S hS hX hdec
   have : Module.FinitePresentation
       (chartRing B S hS X hX (Z.genericStalkChartDiagram B S hS hX hdec).V)
@@ -216,7 +221,7 @@ theorem PrimeDivisor.span_globalSectionStalkCoefficient_eq_map (s : L.sections) 
 /-- **The coefficient of a global section, read in `𝒪_{U, u}`**: the regular functions on
 `Spec(𝒪_{U, u})` are `𝒪_{U, u}`. -/
 def PrimeDivisor.globalSectionGerm (s : L.sections) :
-    ↥((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ↥((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point) :=
   (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom
     (Z.globalSectionStalkCoefficient B S hS hX hdec L hL s)
@@ -227,14 +232,14 @@ theorem PrimeDivisor.ΓSpecIso_chartDiagramRestrict
     (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom
         (chartDiagramRestrict B S hS (Z.genericStalkMorphism B S hS hX hdec)
           (Z.genericStalkChartDiagram B S hS hX hdec) a) =
-      (((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.germ ⊤
+      (((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.germ ⊤
         (Z.genericChart B S hS hX hdec).point trivial).hom a) := by
-  show (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom
+  change (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         (Z.genericStalkSpecToChart B S hS hX hdec)).op).hom a) = _
   rw [Scheme.Γ_map_op, Z.toScheme_map_genericStalkSpecToChart B S hS hX hdec,
     Scheme.fromSpecStalk_appTop]
-  show (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom
+  change (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom
       (((Spec (Z.genericStalkRing B S hS hX hdec)).presheaf.map
           (homOfLE le_top).op).hom
         ((Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).inv.hom
@@ -249,7 +254,7 @@ include hL in
 evaluation ideal over `U`.** -/
 theorem PrimeDivisor.span_globalSectionGerm_eq_map (s : L.sections) :
     Ideal.span {Z.globalSectionGerm B S hS hX hdec L hL s} =
-      Ideal.map ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.germ ⊤
+      Ideal.map ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.germ ⊤
           (Z.genericChart B S hS hX hdec).point trivial).hom
         (sectionEvaluationIdealAt B S hS ⟨X, hX⟩ L s (Z.genericEtaleChart B S hS hX hdec)) := by
   have h := congrArg (Ideal.map (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom)
@@ -293,7 +298,7 @@ theorem PrimeDivisor.orderOfVanishingSection_globalSectionMeromorphic {s : L.sec
       W.krullDimLE_genericHenselianLocalRing B S hS hX hdec hInt hN
     orderOfVanishingSection.{u, u} B S hS hX hdec Z L (globalSectionMeromorphic B S hS hX L s)
         (Z.canonicalLocalRatio B S hS hX hdec L hL hInt hN) =
-      ((Ring.ord ↥((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Ring.ord ↥((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
           (Z.genericChart B S hS hX hdec).point)
         (Z.globalSectionGerm B S hS hX hdec L hL s)).toNat : ℤ) := by
   have : ∀ W : PrimeDivisor B S hS X,
@@ -310,8 +315,6 @@ theorem PrimeDivisor.orderOfVanishingSection_globalSectionMeromorphic {s : L.sec
   have hreg := (isRegularMeromorphicSection_iff_ne_zero B S hS hX hInt hN L hL _).2
     (globalSectionMeromorphic_ne_zero B S hS hX L hL hs)
   exact orderOfVanishingSection_eq_ord_of_eq_stalkToHenselianLocalRing B S hS hX hdec Z
-    (ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX (Z.genericPoint B S hS X)
-      ⟨Z.genericChart B S hS hX hdec⟩)
     (Z.genericChart B S hS hX hdec) L (globalSectionMeromorphic B S hS hX L s)
     (Z.canonicalLocalRatio B S hS hX hdec L hL hInt hN)
     (Z.globalSectionGerm B S hS hX hdec L hL s)

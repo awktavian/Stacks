@@ -83,8 +83,8 @@ def Sections (U : Opens X) : Subring (∀ x : U, D.obj x) where
   carrier := {s | ∀ x : U, ∃ (V : Opens X) (hxV : (x : X) ∈ V) (hVU : V ≤ U)
       (p : MvPolynomial (Fin r) (X.presheaf.obj (op V))),
       ∀ (y : X) (hy : y ∈ V), s ⟨y, hVU hy⟩ = D.pres V y hy p}
-  zero_mem' x := ⟨U, x.2, le_rfl, 0, fun _ _ => by simp⟩
-  one_mem' x := ⟨U, x.2, le_rfl, 1, fun _ _ => by simp⟩
+  zero_mem' x := ⟨U, x.property, le_rfl, 0, fun _ _ => by simp⟩
+  one_mem' x := ⟨U, x.property, le_rfl, 1, fun _ _ => by simp⟩
   add_mem' {s t} hs ht x := by
     obtain ⟨V₁, hx₁, hle₁, p, hp⟩ := hs x
     obtain ⟨V₂, hx₂, _, q, hq⟩ := ht x
@@ -113,10 +113,10 @@ def Sections (U : Opens X) : Subring (∀ x : U, D.obj x) where
 
 /-- Restriction of sections along an inclusion of opens. -/
 def restrictHom {U V : Opens X} (hUV : U ≤ V) : D.Sections V →+* D.Sections U where
-  toFun s := ⟨fun x => s.1 ⟨x, hUV x.2⟩, by
+  toFun s := ⟨fun x => s.val ⟨x, hUV x.property⟩, by
     intro x
-    obtain ⟨W, hxW, hle, p, hp⟩ := s.2 ⟨x, hUV x.2⟩
-    exact ⟨W ⊓ U, ⟨hxW, x.2⟩, inf_le_right,
+    obtain ⟨W, hxW, hle, p, hp⟩ := s.property ⟨x, hUV x.property⟩
+    exact ⟨W ⊓ U, ⟨hxW, x.property⟩, inf_le_right,
       MvPolynomial.map (X.presheaf.map (homOfLE (inf_le_left (a := W) (b := U))).op).hom p,
       fun y hy => by
         rw [← D.pres_res (inf_le_left (a := W) (b := U)) y hy p]
@@ -129,7 +129,7 @@ def restrictHom {U V : Opens X} (hUV : U ≤ V) : D.Sections V →+* D.Sections 
 /-- The restriction of a section `s` to `U` takes the value of `s` at each point of `U`. -/
 @[simp]
 theorem restrictHom_coe {U V : Opens X} (hUV : U ≤ V) (s : D.Sections V) (x : U) :
-    (D.restrictHom hUV s).1 x = s.1 ⟨x, hUV x.2⟩ := rfl
+    (D.restrictHom hUV s).val x = s.val ⟨x, hUV x.property⟩ := rfl
 
 /-- The presheaf of commutative rings presented by `D`. -/
 def presheaf : TopCat.Presheaf CommRingCat.{u} X where
@@ -142,15 +142,15 @@ def presheaf : TopCat.Presheaf CommRingCat.{u} X where
 open. -/
 @[simp]
 theorem presheaf_map_coe {U V : Opens X} (i : op V ⟶ op U) (s : D.presheaf.obj (op V))
-    (x : U) : (D.presheaf.map i s).1 x = s.1 ⟨x, i.unop.le x.2⟩ := rfl
+    (x : U) : (D.presheaf.map i s).val x = s.val ⟨x, i.unop.le x.property⟩ := rfl
 
 /-- Two sections of `D.presheaf` over `U` are equal if they agree at every point of `U`. -/
 theorem presheaf_ext {U : Opens X} {s t : D.presheaf.obj (op U)}
-    (h : ∀ x : U, s.1 x = t.1 x) : s = t := Subtype.ext (funext h)
+    (h : ∀ x : U, s.val x = t.val x) : s = t := Subtype.ext (funext h)
 
 /-- Equal sections of `D` over `U` have equal values at every point of `U`. -/
 private theorem sections_congr {U : Opens X} {s t : D.Sections U} (h : s = t) (x : U) :
-    s.1 x = t.1 x := congrFun (congrArg Subtype.val h) x
+    s.val x = t.val x := congrFun (congrArg Subtype.val h) x
 
 /-- The sheaf of commutative rings presented by `D` is indeed a sheaf: its sections are the
 families of elements of the `A x` satisfying a local condition, so they glue uniquely. -/
@@ -159,12 +159,12 @@ theorem isSheaf : D.presheaf.IsSheaf := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
   intro ι U sf hcompat
   have key : ∀ (i j : ι) (y : X) (hi : y ∈ U i) (hj : y ∈ U j),
-      (sf i).1 ⟨y, hi⟩ = (sf j).1 ⟨y, hj⟩ := fun i j y hi hj =>
+      (sf i).val ⟨y, hi⟩ = (sf j).val ⟨y, hj⟩ := fun i j y hi hj =>
     D.sections_congr (hcompat i j) ⟨y, ⟨hi, hj⟩⟩
-  have hmem : ∀ x : (iSup U : Opens X), ∃ i, (x : X) ∈ U i := fun x => Opens.mem_iSup.mp x.2
-  refine ⟨⟨fun x => (sf (hmem x).choose).1 ⟨x, (hmem x).choose_spec⟩, fun x => ?_⟩,
+  have hmem : ∀ x : (iSup U : Opens X), ∃ i, (x : X) ∈ U i := fun x => Opens.mem_iSup.mp x.property
+  refine ⟨⟨fun x => (sf (hmem x).choose).val ⟨x, (hmem x).choose_spec⟩, fun x => ?_⟩,
     fun i => ?_, fun s hs => ?_⟩
-  · obtain ⟨V, hxV, hle, p, hp⟩ := (sf (hmem x).choose).2 ⟨x, (hmem x).choose_spec⟩
+  · obtain ⟨V, hxV, hle, p, hp⟩ := (sf (hmem x).choose).property ⟨x, (hmem x).choose_spec⟩
     refine ⟨V, hxV, le_trans hle (le_iSup U _), p, fun y hy => ?_⟩
     rw [← hp y hy]
     exact key _ _ y _ _
@@ -186,7 +186,7 @@ section OfSections
 /-- The section of the sheaf over `U` determined by a polynomial with coefficients in `O_X(U)`. -/
 noncomputable def ofSections (U : Opens X) :
     MvPolynomial (Fin r) (X.presheaf.obj (op U)) →+* D.Sections U where
-  toFun p := ⟨fun x => D.pres U x x.2 p, fun x => ⟨U, x.2, le_rfl, p, fun _ _ => rfl⟩⟩
+  toFun p := ⟨fun x => D.pres U x x.property p, fun x => ⟨U, x.property, le_rfl, p, fun _ _ => rfl⟩⟩
   map_one' := Subtype.ext (funext fun _ => map_one _)
   map_mul' _ _ := Subtype.ext (funext fun _ => map_mul _ _ _)
   map_zero' := Subtype.ext (funext fun _ => map_zero _)
@@ -195,22 +195,22 @@ noncomputable def ofSections (U : Opens X) :
 /-- The section determined by `p` takes the value `D.pres U x _ p` at each point `x` of `U`. -/
 @[simp]
 theorem ofSections_coe (U : Opens X) (p : MvPolynomial (Fin r) (X.presheaf.obj (op U)))
-    (x : U) : (D.ofSections U p).1 x = D.pres U x x.2 p := rfl
+    (x : U) : (D.ofSections U p).val x = D.pres U x x.property p := rfl
 
 /-- The presentation maps are compatible with restriction. -/
 theorem restrictHom_ofSections {U V : Opens X} (hUV : U ≤ V)
     (p : MvPolynomial (Fin r) (X.presheaf.obj (op V))) :
     D.restrictHom hUV (D.ofSections V p)
       = D.ofSections U (MvPolynomial.map (X.presheaf.map (homOfLE hUV).op).hom p) :=
-  Subtype.ext (funext fun x => D.pres_res hUV x x.2 p)
+  Subtype.ext (funext fun x => D.pres_res hUV x x.property p)
 
 /-- Every section is, locally, in the image of the presentation map. -/
 theorem exists_ofSections (U : Opens X) (s : D.Sections U) (x : X) (hx : x ∈ U) :
     ∃ (V : Opens X) (_ : x ∈ V) (hVU : V ≤ U)
       (p : MvPolynomial (Fin r) (X.presheaf.obj (op V))),
       D.ofSections V p = D.restrictHom hVU s := by
-  obtain ⟨V, hxV, hVU, p, hp⟩ := s.2 ⟨x, hx⟩
-  exact ⟨V, hxV, hVU, p, Subtype.ext (funext fun y => (hp y y.2).symm)⟩
+  obtain ⟨V, hxV, hVU, p, hp⟩ := s.property ⟨x, hx⟩
+  exact ⟨V, hxV, hVU, p, Subtype.ext (funext fun y => (hp y y.property).symm)⟩
 
 /-- A section coming from a polynomial vanishes exactly when the polynomial presents `0` at every
 point. -/
@@ -218,7 +218,7 @@ theorem ofSections_eq_zero_iff (U : Opens X)
     (p : MvPolynomial (Fin r) (X.presheaf.obj (op U))) :
     D.ofSections U p = 0 ↔ ∀ (x : X) (hx : x ∈ U), D.pres U x hx p = 0 :=
   ⟨fun h x hx => D.sections_congr h ⟨x, hx⟩,
-    fun h => Subtype.ext (funext fun x => h x x.2)⟩
+    fun h => Subtype.ext (funext fun x => h x x.property)⟩
 
 end OfSections
 
@@ -232,12 +232,12 @@ def evalHom (U : Opens X) (x : X) (hx : x ∈ U) : D.presheaf.obj (op U) ⟶ D.o
 /-- Evaluation at `x` sends a section `s` to its value `s x`. -/
 @[simp]
 theorem evalHom_apply (U : Opens X) (x : X) (hx : x ∈ U) (s : D.presheaf.obj (op U)) :
-    D.evalHom U x hx s = s.1 ⟨x, hx⟩ := rfl
+    D.evalHom U x hx s = s.val ⟨x, hx⟩ := rfl
 
 /-- Evaluation at `x` as a cocone on the diagram computing the stalk at `x`. -/
 def evalCocone (x : X) : Cocone ((OpenNhds.inclusion x).op ⋙ D.presheaf) where
   pt := D.obj x
-  ι := { app := fun U => D.evalHom U.unop.1 x U.unop.2
+  ι := { app := fun U => D.evalHom U.unop.val x U.unop.property
          naturality := fun _ _ _ => rfl }
 
 /-- The canonical map from the stalk of the presented sheaf at `x` to `A x`, given by evaluating a
@@ -248,7 +248,7 @@ noncomputable def stalkDesc (x : X) : D.presheaf.stalk x ⟶ D.obj x :=
 /-- The map `stalkDesc x` sends the germ at `x` of a section `s` to its value `s x`. -/
 @[simp]
 theorem stalkDesc_germ (U : Opens X) (x : X) (hx : x ∈ U) (s : D.presheaf.obj (op U)) :
-    D.stalkDesc x (D.presheaf.germ U x hx s) = s.1 ⟨x, hx⟩ :=
+    D.stalkDesc x (D.presheaf.germ U x hx s) = s.val ⟨x, hx⟩ :=
   ConcreteCategory.congr_hom
     (colimit.ι_desc (D.evalCocone x) (op (⟨U, hx⟩ : OpenNhds x))) s
 
@@ -264,14 +264,14 @@ theorem stalkDesc_injective (x : X) : Function.Injective (D.stalkDesc x) := by
   rw [injective_iff_map_eq_zero]
   intro t ht
   obtain ⟨U, hx, s, rfl⟩ := D.presheaf.exists_germ_eq t
-  have ht' : s.1 ⟨x, hx⟩ = 0 := (D.stalkDesc_germ U x hx s).symm.trans ht
+  have ht' : s.val ⟨x, hx⟩ = 0 := (D.stalkDesc_germ U x hx s).symm.trans ht
   obtain ⟨V, hxV, hVU, p, hp⟩ := D.exists_ofSections U s x hx
   have hp0 : D.pres V x hxV p = 0 :=
     (D.sections_congr hp ⟨x, hxV⟩).trans ht'
   obtain ⟨W, hxW, hWV, hW⟩ := D.pres_eq_zero_nhds V x hxV p hp0
   have hres : D.presheaf.map (homOfLE (hWV.trans hVU)).op s = 0 :=
     presheaf_ext D fun y =>
-      (D.sections_congr hp ⟨(y : X), hWV y.2⟩).symm.trans (hW y y.2)
+      (D.sections_congr hp ⟨(y : X), hWV y.property⟩).symm.trans (hW y y.property)
   rw [← TopCat.Presheaf.germ_res_apply D.presheaf (homOfLE (hWV.trans hVU)) x hxW s, hres,
     map_zero]
 
@@ -294,7 +294,7 @@ theorem stalkIso_hom (x : X) : (D.stalkIso x).hom = D.stalkDesc x := rfl
 /-- The isomorphism `stalkIso x` sends the germ at `x` of a section `s` to its value `s x`. -/
 @[simp]
 theorem stalkIso_hom_germ (U : Opens X) (x : X) (hx : x ∈ U) (s : D.presheaf.obj (op U)) :
-    (D.stalkIso x).hom (D.presheaf.germ U x hx s) = s.1 ⟨x, hx⟩ :=
+    (D.stalkIso x).hom (D.presheaf.germ U x hx s) = s.val ⟨x, hx⟩ :=
   D.stalkDesc_germ U x hx s
 
 /-- The forward map of `stalkIso x` is a left inverse of its inverse. -/
@@ -322,11 +322,11 @@ variable {D} {E : StalkPresentation X r} (φ : D.Hom E)
 /-- The morphism of sheaves induced by a morphism of presentations. -/
 def sheafHom : D.presheaf ⟶ E.presheaf where
   app U := CommRingCat.ofHom
-    { toFun := fun s => ⟨fun x => φ.app x (s.1 x), by
+    { toFun := fun s => ⟨fun x => φ.app x (s.val x), by
         intro x
-        obtain ⟨V, hxV, hVU, p, hp⟩ := s.2 x
+        obtain ⟨V, hxV, hVU, p, hp⟩ := s.property x
         refine ⟨V, hxV, hVU, p, fun y hy => ?_⟩
-        change φ.app y (s.1 ⟨y, hVU hy⟩) = E.pres V y hy p
+        change φ.app y (s.val ⟨y, hVU hy⟩) = E.pres V y hy p
         rw [hp y hy, φ.app_pres]⟩
       map_one' := Subtype.ext (funext fun _ => map_one _)
       map_mul' := fun _ _ => Subtype.ext (funext fun _ => map_mul _ _ _)
@@ -337,7 +337,7 @@ def sheafHom : D.presheaf ⟶ E.presheaf where
 /-- The morphism induced by `φ` acts on a section pointwise by `φ.app`. -/
 @[simp]
 theorem sheafHom_app_coe (U : Opens X) (s : D.presheaf.obj (op U)) (x : U) :
-    ((φ.sheafHom.app (op U)) s).1 x = φ.app x (s.1 x) := rfl
+    ((φ.sheafHom.app (op U)) s).val x = φ.app x (s.val x) := rfl
 
 /-- The induced morphism of sheaves, as a morphism of sheaves of commutative rings. -/
 def sheafMap : D.sheaf ⟶ E.sheaf := ⟨φ.sheafHom⟩
@@ -350,12 +350,12 @@ theorem sheafMap_hom : φ.sheafMap.hom = φ.sheafHom := rfl
 presented by `p`. -/
 theorem sheafHom_ofSections (U : Opens X) (p : MvPolynomial (Fin r) (X.presheaf.obj (op U))) :
     (φ.sheafHom.app (op U)) (D.ofSections U p) = E.ofSections U p :=
-  Subtype.ext (funext fun x => φ.app_pres U x x.2 p)
+  Subtype.ext (funext fun x => φ.app_pres U x x.property p)
 
 /-- The morphism of sheaves induced by `φ` acts on a section pointwise by `φ.app`. -/
 @[simp]
 theorem sheafMap_hom_app_coe (U : Opens X) (s : D.sheaf.presheaf.obj (op U)) (x : U) :
-    ((φ.sheafMap.hom.app (op U)) s).1 x = φ.app x (s.1 x) := rfl
+    ((φ.sheafMap.hom.app (op U)) s).val x = φ.app x (s.val x) := rfl
 
 /-- The induced morphism of sheaves sends the section presented by `p` to the section presented
 by `p`. -/

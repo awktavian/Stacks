@@ -102,7 +102,7 @@ attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDeriv
 
 section Functorial
 
-variable {X Y Z : RingedTopos.{u, u, u}}
+variable {X Y Z : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -246,7 +246,7 @@ composite *equal* to the composite of the direct images. For such a pair the pre
 `gf`, `τ`, `hτ` above are supplied canonically -- `gf` is the composite, `τ` is the identity --
 so the two constructions take no hypothesis beyond the two morphisms themselves. -/
 
-variable {X Y Z : RingedTopos.{u, u, u}}
+variable {X Y Z : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

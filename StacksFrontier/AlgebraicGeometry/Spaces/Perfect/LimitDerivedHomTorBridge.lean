@@ -57,6 +57,16 @@ the clauses of that tag, and Stacks 08FZ where it is proved.
 * [Stacks Project, Lemma 75.24.2 (Tag 09RI)](https://stacks.math.columbia.edu/tag/09RI)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,8 +74,6 @@ open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.Space
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -105,8 +113,8 @@ local condition measured against
 The derived tensor product `T` against which the absolute hypothesis is measured is an arbitrary
 one: only the vanishing of cohomology sheaves is transported. -/
 theorem hasLocallyFiniteTorDimensionAlong_of_hasFiniteTorDimension_of_isEtale
-    (T : Stacks.SheafOfModules.DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (T : Stacks.SheafOfModules.DerivedTensorProduct (smallEtaleRingedSite B S hS X.obj X.property))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (h : Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension T K) :
     HasLocallyFiniteTorDimensionAlong f K := by
   refine locallyHasFiniteTorDimension_of_hasFiniteTorDimension.{u + 1, u, u}
@@ -130,12 +138,12 @@ and the one Stacks 0DKV carries, locally finite Tor dimension along the structur
 at the identity. -/
 theorem hasLocallyFiniteTorDimensionAlong_id_of_hasFiniteTorDimension
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (T : Stacks.SheafOfModules.DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (T : Stacks.SheafOfModules.DerivedTensorProduct (smallEtaleRingedSite B S hS X.obj X.property))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (h : Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension T K) :
     HasLocallyFiniteTorDimensionAlong (𝟙 X) K :=
   hasLocallyFiniteTorDimensionAlong_of_hasFiniteTorDimension_of_isEtale B S hS (𝟙 X)
-    (isEtale_id B S hS X.1) T K h
+    (isEtale_id B S hS X.obj) T K h
 
 end AlgebraicGeometry.Space
 

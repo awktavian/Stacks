@@ -153,7 +153,7 @@ theorem exists_isOpen_isCompact_between {Z : Type u} [TopologicalSpace Z] [Presp
     {A O : Set Z} (hAcompact : IsCompact A) (hOopen : IsOpen O) (hAO : A ⊆ O) :
     ∃ K : Set Z, IsOpen K ∧ IsCompact K ∧ A ⊆ K ∧ K ⊆ O := by
   choose B hB hAB hBO using fun a : A ↦
-    PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open (hAO a.2) hOopen
+    PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open (hAO a.property) hOopen
   obtain ⟨s, hs⟩ := hAcompact.elim_finite_subcover B (fun a ↦ (hB a).1)
     fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x, hx⟩, hAB _⟩
   exact ⟨⋃ a ∈ s, B a, isOpen_biUnion fun a _ ↦ (hB a).1,

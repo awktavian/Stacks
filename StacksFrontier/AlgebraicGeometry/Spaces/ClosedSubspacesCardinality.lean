@@ -52,11 +52,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A closed subspace is determined by the sheaf of ideals it cuts out on a surjective étale
 chart.** Two closed subspaces with the same chart ideal are contained in one another, by
 `AlgebraicGeometry.Space.le_of_etaleChartKer_le_of_chart` applied in both directions. -/
-theorem etaleChartKer_injective (Y : AlgebraicSpaces B S hS) (U : SmallEtale B S hS Y.1)
+theorem etaleChartKer_injective (Y : AlgebraicSpaces B S hS) (U : SmallEtale B S hS Y.obj)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) U.1.hom) :
-    Function.Injective fun Z : ClosedSubspaces B S hS Y.1 => etaleChartKer B S hS Y Z U :=
+      (BigFppfOver.toScheme B S hS))) U.obj.hom) :
+    Function.Injective fun Z : ClosedSubspaces B S hS Y.obj => etaleChartKer B S hS Y Z U :=
   fun Z W h => Subtype.ext (le_antisymm
     (le_of_etaleChartKer_le_of_chart B S hS Y Z W U hsurj h.ge)
     (le_of_etaleChartKer_le_of_chart B S hS Y W Z U hsurj h.le))
@@ -71,16 +71,16 @@ because `CategoryTheory.Subfunctor Y.1` lives in `Type (u + 1)`, so the latter i
 `Cardinal.{u + 1}` and cannot be compared with the cutoff at all. Every consumer has a `Type u`
 index in hand anyway — a chain re-indexed along `equivShrink`, for instance. -/
 theorem mk_lt_cutoff_of_injective_closedSubspaces (Y : AlgebraicSpaces B S hS)
-    (U : SmallEtale B S hS Y.1)
+    (U : SmallEtale B S hS Y.obj)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) U.1.hom)
-    {α : Type u} (f : α → ClosedSubspaces B S hS Y.1) (hf : Function.Injective f) :
+      (BigFppfOver.toScheme B S hS))) U.obj.hom)
+    {α : Type u} (f : α → ClosedSubspaces B S hS Y.obj) (hf : Function.Injective f) :
     #α < B.cutoff :=
   lt_of_le_of_lt
     (Cardinal.mk_le_of_injective ((etaleChartKer_injective B S hS Y U hsurj).comp hf))
     (Scheme.mk_idealSheafData_lt_of_size_lt _ B.cutoff_isStrongPrelimit
-      U.1.left.left.property)
+      U.obj.left.left.property)
 
 end AlgebraicGeometry.Space
 

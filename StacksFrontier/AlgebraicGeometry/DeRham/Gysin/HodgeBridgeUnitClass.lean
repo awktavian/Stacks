@@ -58,9 +58,8 @@ end Generic
 
 section Unit
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose structureSheafRing
-  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.SheafOfModules.baseRingedSpace
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing
+  AlgebraicGeometry.SheafOfModules.baseRingedSpace Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat

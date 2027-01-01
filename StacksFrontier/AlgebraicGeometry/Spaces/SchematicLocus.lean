@@ -59,7 +59,7 @@ theorem range_comp_ι_le (G : Subfunctor F) (g : F' ⟶ F) (N : Subfunctor F')
     (hN : ∀ (W : Cᵒᵖ) (x : F'.obj W), x ∈ N.obj W → g.app W x ∈ G.obj W) :
     range (N.ι ≫ g) ≤ G := by
   rintro W _ ⟨x, rfl⟩
-  exact hN W x.1 x.2
+  exact hN W x.val x.property
 
 /-- A subfunctor `N` of `F'` which consists exactly of the sections that a morphism
 `g : F' ⟶ F` carries into a subfunctor `G` of `F` is the fibre product of `G.ι` and `g`. -/
@@ -74,7 +74,7 @@ theorem isPullback_lift (G : Subfunctor F) (g : F' ⟶ F) (N : Subfunctor F')
     refine (hN W _).2 ?_
     have h : (c.fst ≫ G.ι).app W z = (c.snd ≫ g).app W z := by rw [c.condition]
     simp only [NatTrans.comp_app, types_comp_apply, ι_app] at h
-    exact h ▸ (c.fst.app W z).2
+    exact h ▸ (c.fst.app W z).property
   refine IsPullback.of_isLimit' (CommSq.mk hfac)
     (PullbackCone.IsLimit.mk hfac (fun c => lift c.snd (key c)) (fun c => ?_)
       (fun c => rfl) (fun c m _ h₂ => ?_))
@@ -167,11 +167,11 @@ theorem isOpenImmersion_sheafify_iSup_ι {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
         ((BigFppfOver.toScheme B S hS).map (si i)) (hrange i)))
       (by
         apply ObjectProperty.hom_ext
-        show AlgebraicGeometry.IsOpenImmersion.lift V.ι
+        change AlgebraicGeometry.IsOpenImmersion.lift V.ι
             ((BigFppfOver.toScheme B S hS).map (si i)) (hrange i) ≫
             V.ι ≫ B.inclusion.map a.hom = B.inclusion.map (Pi i).hom
         rw [← Category.assoc, hlf i]
-        show B.inclusion.map (si i).left ≫ B.inclusion.map a.hom = _
+        change B.inclusion.map (si i).left ≫ B.inclusion.map a.hom = _
         rw [← B.inclusion.map_comp, Over.w (si i)]) with htidef
   have htimap : ∀ i, (BigFppfOver.toScheme B S hS).map (ti i) =
       AlgebraicGeometry.IsOpenImmersion.lift V.ι
@@ -196,13 +196,13 @@ theorem isOpenImmersion_sheafify_iSup_ι {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
     refine (BigFppfOver.topology B S hS).superset_covering ?_ hgen
     rw [Sieve.generate_le_iff]
     rintro Z z ⟨i⟩
-    show F.map (ti i).op (g.app (Opposite.op Pobj) sn) ∈ (⨆ i, X i).obj _
+    change F.map (ti i).op (g.app (Opposite.op Pobj) sn) ∈ (⨆ i, X i).obj _
     have hmem : g.app (Opposite.op (Pi i)) (si i) ∈ (X i).obj (Opposite.op (Pi i)) := by
       have hw : (fsti i ≫ (X i).ι).app (Opposite.op (Pi i)) (𝟙 (Pi i)) =
           (yoneda.map (si i) ≫ g).app (Opposite.op (Pi i)) (𝟙 (Pi i)) := by
         rw [(hpb i).w]
       simp only [NatTrans.comp_app, types_comp_apply, Subfunctor.ι_app, yoneda_map_app] at hw
-      exact hw ▸ ((fsti i).app (Opposite.op (Pi i)) (𝟙 (Pi i))).2
+      exact hw ▸ ((fsti i).app (Opposite.op (Pi i)) (𝟙 (Pi i))).property
     rw [hgnat, hti i]
     exact le_iSup X i (Opposite.op (Pi i)) hmem
   have hmono : Mono sn := by
@@ -256,7 +256,7 @@ theorem isOpenImmersion_sheafify_iSup_ι {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
           rw [Functor.map_comp, yoneda.map_preimage,
             (hpb i).lift_snd (Subfunctor.lift (yoneda.map y ≫ g) hαle) (yoneda.map y) hαw]
         refine ⟨yoneda.preimage ((hpb i).lift _ (yoneda.map y) hαw) ≫ ti i, ?_⟩
-        show (yoneda.preimage ((hpb i).lift _ (yoneda.map y) hαw) ≫ ti i) ≫ sn = h ≫ x
+        change (yoneda.preimage ((hpb i).lift _ (yoneda.map y) hαw) ≫ ti i) ≫ sn = h ≫ x
         rw [Category.assoc, hti i, hk, hy]
       rw [hNeq]
       exact (BigFppfOver.topology B S hS).superset_covering hle hx
@@ -298,18 +298,18 @@ theorem isRepresentable_sheafify_iSup
     exact MorphismProperty.RespectsIso.precomp _ (w i).hom (X i).ι (hXopen i)
   have hsurj : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
       (Sigma.desc f) := by
-    refine ⟨fun {W} s => (BigFppfOver.topology B S hS).superset_covering ?_ s.2⟩
+    refine ⟨fun {W} s => (BigFppfOver.topology B S hS).superset_covering ?_ s.property⟩
     intro W' h hh
     simp only [Subfunctor.sieveOfSection_apply, Subfunctor.iSup_obj, Set.mem_iUnion] at hh
     obtain ⟨i, hi⟩ := hh
-    obtain ⟨v, hv⟩ : ∃ v : (X i).toFunctor.obj (Opposite.op W'), v.1 = F.map h.op s.1 :=
-      ⟨⟨F.map h.op s.1, hi⟩, rfl⟩
+    obtain ⟨v, hv⟩ : ∃ v : (X i).toFunctor.obj (Opposite.op W'), v.val = F.map h.op s.val :=
+      ⟨⟨F.map h.op s.val, hi⟩, rfl⟩
     obtain ⟨t, ht⟩ : ∃ t : (yoneda.obj (T i)).obj (Opposite.op W'),
         (w i).hom.app (Opposite.op W') t = v :=
       ⟨(w i).inv.app (Opposite.op W') v, by rw [← NatTrans.comp_app_apply, Iso.inv_hom_id]; rfl⟩
     refine ⟨(Sigma.ι (fun j => yoneda.obj (T j)) i).app (Opposite.op W') t, Subtype.ext ?_⟩
-    rw [← NatTrans.comp_app_apply, Sigma.ι_desc]
-    have h2 : (((f i).app (Opposite.op W') t).1 : F.obj (Opposite.op W')) =
+    rw [← NatTrans.comp_app_apply, Sigma.ι_comp_desc]
+    have h2 : (((f i).app (Opposite.op W') t).val : F.obj (Opposite.op W')) =
         ((w i).hom ≫ (X i).ι).app (Opposite.op W') t := by
       rw [← hfL i]
       rfl

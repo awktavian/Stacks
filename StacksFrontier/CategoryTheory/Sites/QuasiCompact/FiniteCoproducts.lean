@@ -60,8 +60,8 @@ i.e. `CategoryTheory.Epi`. -/
 def Sheaf.QuasiCompact (F : Sheaf J (Type max u v)) : Prop :=
   ∀ {I : Type max u v} (Fi : I → Sheaf J (Type max u v)) [HasCoproduct Fi]
     (φ : ∐ Fi ⟶ F), Epi φ →
-    ∃ (S : Finset I), ∃ _ : HasCoproduct (fun j : S => Fi j.1),
-      Epi (Sigma.desc (fun j : S => Sigma.ι Fi j.1 ≫ φ))
+    ∃ (S : Finset I), ∃ _ : HasCoproduct (fun j : S => Fi j.val),
+      Epi (Sigma.desc (fun j : S => Sigma.ι Fi j.val ≫ φ))
 
 /-- **Quasi-compactness is invariant under isomorphism**: if `F ≅ G` in `Sh(C)` and `F` is
 quasi-compact, then so is `G`. -/
@@ -70,12 +70,12 @@ theorem Sheaf.QuasiCompact.of_iso {F G : Sheaf J (Type max u v)} (e : F ≅ G)
   intro I Gi _ ψ hψ
   obtain ⟨S, hS, hdesc⟩ := hF Gi (ψ ≫ e.inv) (epi_comp ψ e.inv)
   refine ⟨S, hS, ?_⟩
-  have hfac : Sigma.desc (fun j : S => Sigma.ι Gi j.1 ≫ ψ ≫ e.inv) =
-      Sigma.desc (fun j : S => Sigma.ι Gi j.1 ≫ ψ) ≫ e.inv := by
+  have hfac : Sigma.desc (fun j : S => Sigma.ι Gi j.val ≫ ψ ≫ e.inv) =
+      Sigma.desc (fun j : S => Sigma.ι Gi j.val ≫ ψ) ≫ e.inv := by
     ext j
     simp
   rw [hfac] at hdesc
-  simpa using epi_comp (Sigma.desc (fun j : S => Sigma.ι Gi j.1 ≫ ψ) ≫ e.inv) e.hom
+  simpa using epi_comp (Sigma.desc (fun j : S => Sigma.ι Gi j.val ≫ ψ) ≫ e.inv) e.hom
 
 /-- A colimit cocone over a discrete diagram of types is jointly surjective. -/
 private theorem presheaf_coproduct_isUniversalColimit.jointSurj
@@ -293,11 +293,11 @@ private lemma map'_id_comp_desc {D : Type*} [Category D] {α β : Type*} (P : β
 private lemma Sheaf.epi_desc_enlarge {I : Type max u v}
     (P : I → Sheaf J (Type max u v)) {A : Sheaf J (Type max u v)}
     (g : (i : I) → P i ⟶ A) (S₀ S : Finset I) (hsub : S₀ ⊆ S)
-    [HasCoproduct (fun j : S₀ => P j.1)] [HasCoproduct (fun j : S => P j.1)]
-    (hepi : Epi (Sigma.desc (fun j : S₀ => g j.1))) :
-    Epi (Sigma.desc (fun j : S => g j.1)) := by
-  refine epi_of_epi_fac (h := Sigma.desc fun j : S₀ => g j.1)
-    (f := Sigma.desc fun j : S₀ => Sigma.ι (fun j : S => P j.1) ⟨j.1, hsub j.2⟩) ?_
+    [HasCoproduct (fun j : S₀ => P j.val)] [HasCoproduct (fun j : S => P j.val)]
+    (hepi : Epi (Sigma.desc (fun j : S₀ => g j.val))) :
+    Epi (Sigma.desc (fun j : S => g j.val)) := by
+  refine epi_of_epi_fac (h := Sigma.desc fun j : S₀ => g j.val)
+    (f := Sigma.desc fun j : S₀ => Sigma.ι (fun j : S => P j.val) ⟨j.val, hsub j.property⟩) ?_
   ext j
   simp
 
@@ -310,16 +310,16 @@ lemma Sheaf.QuasiCompact.binaryCoproduct_aux {F G : Sheaf J (Type max u v)}
     (hF : Sheaf.QuasiCompact F) (hG : Sheaf.QuasiCompact G)
     {I : Type max u v} (Gi : I → Sheaf J (Type max u v)) [HasCoproduct Gi]
     (φ : ∐ Gi ⟶ F ⨿ G) (hφ : Epi φ) :
-    ∃ (S : Finset I), ∃ _ : HasCoproduct (fun j : S => Gi j.1),
-      Epi (Sigma.desc (fun j : S => Sigma.ι Gi j.1 ≫ φ)) := by
+    ∃ (S : Finset I), ∃ _ : HasCoproduct (fun j : S => Gi j.val),
+      Epi (Sigma.desc (fun j : S => Sigma.ι Gi j.val ≫ φ)) := by
   classical
   have hcolim : HasColimitsOfSize.{max u v, max u v} (Sheaf J (Type max u v)) :=
     Sheaf.instHasColimitsOfSize
   have side : ∀ (B : Sheaf J (Type max u v)) (vv : B ⟶ F ⨿ G), Sheaf.QuasiCompact B →
       ∃ Sv : Finset I, ∀ (S : Finset I), Sv ⊆ S →
-        ∀ [HasCoproduct (fun j : S => Gi j.1)]
-          [HasPullback (Sigma.desc (fun j : S => Sigma.ι Gi j.1 ≫ φ)) vv],
-        Epi (pullback.snd (Sigma.desc (fun j : S => Sigma.ι Gi j.1 ≫ φ)) vv) := by
+        ∀ [HasCoproduct (fun j : S => Gi j.val)]
+          [HasPullback (Sigma.desc (fun j : S => Sigma.ι Gi j.val ≫ φ)) vv],
+        Epi (pullback.snd (Sigma.desc (fun j : S => Sigma.ι Gi j.val ≫ φ)) vv) := by
     intro B vv hB
     set Pb : I → Sheaf J (Type max u v) := fun i => pullback vv (Sigma.ι Gi i ≫ φ) with hPb
     set q1 : (i : I) → Pb i ⟶ B := fun i => pullback.fst vv (Sigma.ι Gi i ≫ φ) with hq1
@@ -337,28 +337,30 @@ lemma Sheaf.QuasiCompact.binaryCoproduct_aux {F G : Sheaf J (Type max u v)}
     obtain ⟨Sv, hSvcop, hSvepi⟩ := hB Pb ΨB hΨepi
     refine ⟨Sv, ?_⟩
     intro S hsub instCop instPb
-    have : HasCoproduct (fun j : S => Pb j.1) := inferInstance
-    have hEnl : Epi (Sigma.desc (fun j : S => Sigma.ι Pb j.1 ≫ ΨB)) :=
+    have : HasCoproduct (fun j : S => Pb j.val) := inferInstance
+    have hEnl : Epi (Sigma.desc (fun j : S => Sigma.ι Pb j.val ≫ ΨB)) :=
       Sheaf.epi_desc_enlarge Pb (fun i => Sigma.ι Pb i ≫ ΨB) Sv S hsub hSvepi
-    set Gi' : S → Sheaf J (Type max u v) := fun j => Gi j.1 with hGi'
-    set r : (∐ Gi') ⟶ F ⨿ G := Sigma.desc (fun j : S => Sigma.ι Gi j.1 ≫ φ) with hr
-    have hcompat : ∀ j : S, (Cofan.mk (∐ Gi') (Sigma.ι Gi')).inj j ≫ r = Sigma.ι Gi j.1 ≫ φ := by
+    set Gi' : S → Sheaf J (Type max u v) := fun j => Gi j.val with hGi'
+    set r : (∐ Gi') ⟶ F ⨿ G := Sigma.desc (fun j : S => Sigma.ι Gi j.val ≫ φ) with hr
+    have hcompat : ∀ j : S, (Cofan.mk (∐ Gi') (Sigma.ι Gi')).inj j ≫ r = Sigma.ι Gi j.val ≫ φ := by
       intro j
       simp [hr]
-    have hd' : IsColimit (Cofan.mk (∐ fun j : S => Pb j.1) (Sigma.ι (fun j : S => Pb j.1))) :=
-      coproductIsCoproduct (fun j : S => Pb j.1)
-    have hsq' : ∀ j : S, IsPullback (q1 j.1) (q2 j.1) vv (Sigma.ι Gi j.1 ≫ φ) := fun j => hsq j.1
+    have hd' : IsColimit (Cofan.mk (∐ fun j : S => Pb j.val) (Sigma.ι (fun j : S => Pb j.val))) :=
+      coproductIsCoproduct (fun j : S => Pb j.val)
+    have hsq' : ∀ j : S, IsPullback (q1 j.val) (q2 j.val) vv (Sigma.ι Gi j.val ≫
+        φ) := fun j => hsq j.val
     have keyS := (Sheaf.coproduct_isUniversalColimit Gi').isPullback_of_isColimit_left
-      (fun j : S => Sigma.ι Gi j.1 ≫ φ) r vv (fun j => q1 j.1) (fun j => q2 j.1) hsq'
-      (coproductIsCoproduct (fun j : S => Pb j.1)) hcompat
-    set rF : (∐ fun j : S => Pb j.1) ⟶ B :=
-      Cofan.IsColimit.desc (coproductIsCoproduct (fun j : S => Pb j.1)) (fun j => q1 j.1) with hrF
+      (fun j : S => Sigma.ι Gi j.val ≫ φ) r vv (fun j => q1 j.val) (fun j => q2 j.val) hsq'
+      (coproductIsCoproduct (fun j : S => Pb j.val)) hcompat
+    set rF : (∐ fun j : S => Pb j.val) ⟶ B :=
+      Cofan.IsColimit.desc (coproductIsCoproduct (fun j : S => Pb j.val)) (fun j =>
+          q1 j.val) with hrF
     have hrFepi : Epi rF := by
-      have e1 : rF = Sigma.desc (fun j : S => q1 j.1) := by
-        rw [hrF]; exact Sheaf.coproductIsColimitDesc_eq (fun j : S => Pb j.1) (fun j => q1 j.1)
-      have e2 : (fun j : S => q1 j.1) = (fun j : S => Sigma.ι Pb j.1 ≫ ΨB) := by
+      have e1 : rF = Sigma.desc (fun j : S => q1 j.val) := by
+        rw [hrF]; exact Sheaf.coproductIsColimitDesc_eq (fun j : S => Pb j.val) (fun j => q1 j.val)
+      have e2 : (fun j : S => q1 j.val) = (fun j : S => Sigma.ι Pb j.val ≫ ΨB) := by
         funext j
-        exact (Cofan.IsColimit.fac hd q1 j.1).symm
+        exact (Cofan.IsColimit.fac hd q1 j.val).symm
       rw [e1, e2]; exact hEnl
     have := Sheaf.epi_pullback_snd_of_isPullback keyS.flip hrFepi
     simpa [hr] using this
@@ -366,11 +368,11 @@ lemma Sheaf.QuasiCompact.binaryCoproduct_aux {F G : Sheaf J (Type max u v)}
   obtain ⟨SG, hSG⟩ := side G coprod.inr hG
   have hcs : HasColimitsOfShape (Discrete (SF ∪ SG : Finset I)) (Sheaf J (Type max u v)) :=
     inferInstance
-  have hScop : HasCoproduct (fun j : (SF ∪ SG : Finset I) => Gi j.1) :=
-    hcs.has_colimit (Discrete.functor (fun j : (SF ∪ SG : Finset I) => Gi j.1))
+  have hScop : HasCoproduct (fun j : (SF ∪ SG : Finset I) => Gi j.val) :=
+    hcs.has_colimit (Discrete.functor (fun j : (SF ∪ SG : Finset I) => Gi j.val))
   refine ⟨SF ∪ SG, hScop, ?_⟩
-  set r : (∐ fun j : (SF ∪ SG : Finset I) => Gi j.1) ⟶ F ⨿ G :=
-    Sigma.desc (fun j : (SF ∪ SG : Finset I) => Sigma.ι Gi j.1 ≫ φ) with hr
+  set r : (∐ fun j : (SF ∪ SG : Finset I) => Gi j.val) ⟶ F ⨿ G :=
+    Sigma.desc (fun j : (SF ∪ SG : Finset I) => Sigma.ι Gi j.val ≫ φ) with hr
   have hpl : HasPullback r (coprod.inl : F ⟶ F ⨿ G) := inferInstance
   have hpr : HasPullback r (coprod.inr : G ⟶ F ⨿ G) := inferInstance
   have hEF : Epi (pullback.snd r (coprod.inl : F ⟶ F ⨿ G)) :=
@@ -457,11 +459,11 @@ theorem Sheaf.quasiCompact_of_isQuasiCompact {F : Sheaf J (Type max u v)}
       Sheaf.isLocallySurjective_iff_epi]
   obtain ⟨T, hTfin, hT⟩ := hF I Fi (fun i => Sigma.ι Fi i ≫ φ) hls
   refine ⟨hTfin.toFinset, inferInstance, ?_⟩
-  have : Epi (Sigma.desc fun k : (T : Type max u v) => Sigma.ι Fi k.1 ≫ φ) :=
+  have : Epi (Sigma.desc fun k : (T : Type max u v) => Sigma.ι Fi k.val ≫ φ) :=
     (Sheaf.isLocallySurjective_iff_epi _).1 hT
-  exact epi_of_epi_fac (map'_id_comp_desc (fun j : (hTfin.toFinset : Finset I) => Fi j.1)
-    (fun j => Sigma.ι Fi j.1 ≫ φ)
-    (fun k : (T : Type max u v) => ⟨k.1, hTfin.mem_toFinset.2 k.2⟩))
+  exact epi_of_epi_fac (map'_id_comp_desc (fun j : (hTfin.toFinset : Finset I) => Fi j.val)
+    (fun j => Sigma.ι Fi j.val ≫ φ)
+    (fun k : (T : Type max u v) => ⟨k.val, hTfin.mem_toFinset.2 k.property⟩))
 
 /-- The `IsLocallySurjective`-and-finite-`Set` spelling of **Stacks 0D07** follows from the
 `Epi`-and-`Finset` one. -/
@@ -473,8 +475,8 @@ theorem Sheaf.isQuasiCompact_of_quasiCompact {F : Sheaf J (Type max u v)}
   refine ⟨(S : Set I), S.finite_toSet, ?_⟩
   simp only [Sigma.ι_comp_desc] at hS
   rw [Sheaf.isLocallySurjective_iff_epi]
-  exact epi_of_epi_fac (map'_id_comp_desc (fun j : ((S : Set I) : Type max u v) => G j.1)
-    (fun j => f j.1) (fun j : (S : Finset I) => ⟨j.1, Finset.mem_coe.2 j.2⟩))
+  exact epi_of_epi_fac (map'_id_comp_desc (fun j : ((S : Set I) : Type max u v) => G j.val)
+    (fun j => f j.val) (fun j : (S : Finset I) => ⟨j.val, Finset.mem_coe.2 j.property⟩))
 
 /-- **The two spellings of Stacks 0D07 define the same predicate.** One phrases surjectivity of
 `∐_{i ∈ I} F_i ⟶ F` as `CategoryTheory.Epi` and the finite subset as a `Finset`

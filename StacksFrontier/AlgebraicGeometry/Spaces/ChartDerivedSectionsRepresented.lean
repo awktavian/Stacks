@@ -31,14 +31,17 @@ categories both sides are computed on a K-injective complex `I`, because restric
   `RΓ(U, K) ≅ RΓ(h_U, u^*K)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -90,12 +93,15 @@ abbrev selfChartEvaluation :
       (smallEtaleRingedSite B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)).O))
     (op (selfChart B S hS T))
 
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] in
 /-- Evaluation at the self chart is an additive functor. -/
-instance additive_selfChartEvaluation : (selfChartEvaluation B S hS T).Additive :=
+theorem additive_selfChartEvaluation : (selfChartEvaluation B S hS T).Additive :=
   inferInstanceAs (SheafOfModules.evaluation.{u}
     ((Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)).O))
     (op (selfChart B S hS T))).Additive
+
+attribute [local instance] AlgebraicGeometry.Space.additive_selfChartEvaluation
 
 /-- The sections of a module on `h_T` over the self chart, as a module over `Γ(T, 𝒪_T)`. -/
 abbrev selfChartSections
@@ -138,6 +144,8 @@ def selfChartSectionsIso : selfChartEvaluation B S hS T ≅ representedAffineSec
 
 end SelfChart
 
+attribute [local instance] AlgebraicGeometry.Space.additive_selfChartEvaluation
+
 /-! ### Derived sections over an affine chart -/
 
 section Derived
@@ -150,28 +158,28 @@ attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
-  (U : SmallEtale B S hS X.1)
+  (U : SmallEtale B S hS X.obj)
 
-variable [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
-    [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U))]
+variable [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
+    [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U))]
 
 /-- **`RΓ(U, K) ≅ RΓ(h_U, u^*K)`** for an affine étale chart `U` of `X`, `u : h_U ⟶ X` the
 chart morphism and any `K ∈ D(𝒪_X)`. -/
 theorem nonempty_derivedSections_iso_representedAffineDerivedSections
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     Nonempty ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
           U).obj K ≅
-      (representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.1).obj U)).obj
+      (representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).obj
         ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U)).mapDerivedCategory.obj K)) := by
-  have := isGrothendieckAbelian_modules B S hS X.1 X.2
-  let T := (SmallEtale.toOver B S hS X.1).obj U
+  have := isGrothendieckAbelian_modules B S hS X.obj X.property
+  let T := (SmallEtale.toOver B S hS X.obj).obj U
   let u := chartToSpace B S hS X U
   have hu := isEtale_chartToSpace B S hS X U
   obtain ⟨I, hI, ⟨eI⟩⟩ := Stacks.Cohomology.UnboundedComplexes.exists_isKInjective_iso
-    (A := Modules.{u, u} B S hS X.1 X.2) DerivedCategory.Qh K
+    (A := Modules.{u, u} B S hS X.obj X.property) DerivedCategory.Qh K
   have : I.IsKInjective := hI
   have hJ : CochainComplex.IsKInjective
       (((etaleModulePullback.{u, u} B S hS u hu).mapHomologicalComplex
@@ -180,10 +188,10 @@ theorem nonempty_derivedSections_iso_representedAffineDerivedSections
   have := isGrothendieckAbelian_modules B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)
   have h₁ := Stacks.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective
     (Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.homotopySections.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) U)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) U)
     DerivedCategory.Qh
     (Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) U)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) U)
     (Functor.totalRightDerivedUnit _ _ _) I hI
   have h₂ := Stacks.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective
     ((representedAffineSections B S hS T).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -193,7 +201,7 @@ theorem nonempty_derivedSections_iso_representedAffineDerivedSections
         (((etaleModulePullback.{u, u} B S hS u hu).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I) ≅
       ((SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
           (op U)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I :=
     (NatIso.mapHomologicalComplex (selfChartSectionsIso B S hS T) (ComplexShape.up ℤ)).symm.app
         (((etaleModulePullback.{u, u} B S hS u hu).mapHomologicalComplex
@@ -207,11 +215,12 @@ theorem nonempty_derivedSections_iso_representedAffineDerivedSections
       (etaleModulePullback.{u, u} B S hS u hu).mapDerivedCategoryFactors.app I ≪≫
       ((DerivedCategory.quotientCompQhIso _).app _).symm
   exact ⟨(Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
         U).mapIso eI.symm ≪≫
     (asIso ((Functor.totalRightDerivedUnit
       (Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.homotopySections.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) U)
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) U)
       DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))).symm ≪≫
     DerivedCategory.Qh.mapIso ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).mapIso e₀.symm) ≪≫

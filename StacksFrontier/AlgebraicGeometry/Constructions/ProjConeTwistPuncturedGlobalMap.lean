@@ -76,9 +76,6 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f g : A}
@@ -203,8 +200,8 @@ def puncturedConeTwistStandardOpenApp (m : ℤ) (p : PositiveElem 𝒜) :
     (twistingSheaf 𝒜 m).val.obj (op (positiveBasicOpen 𝒜 p)) ⟶
       (Stacks.Morphisms.pushforwardStructureSheaf ((openUInL 𝒜).ι ≫ pi 𝒜)).val.obj
         (op (positiveBasicOpen 𝒜 p)) :=
-  puncturedConeTwistApp 𝒜 m (Classical.choose p.2) (Classical.choose_spec p.2).2
-    (Classical.choose_spec p.2).1
+  puncturedConeTwistApp 𝒜 m (Classical.choose p.property) (Classical.choose_spec p.property).2
+    (Classical.choose_spec p.property).1
 
 /-- **The local data of the punctured degreewise inclusion**, in the form the gluing principle
 consumes: the maps on the sections over the positive-degree standard opens, together with their
@@ -214,9 +211,9 @@ def puncturedConeTwistStandardOpenHomData (m : ℤ) :
       (Stacks.Morphisms.pushforwardStructureSheaf ((openUInL 𝒜).ι ≫ pi 𝒜)) where
   app := puncturedConeTwistStandardOpenApp 𝒜 m
   app_restrict p q h s :=
-    puncturedConeTwistApp_restrict 𝒜 m (Classical.choose_spec p.2).2
-      (Classical.choose_spec p.2).1 (Classical.choose_spec q.2).2
-      (Classical.choose_spec q.2).1 h s
+    puncturedConeTwistApp_restrict 𝒜 m (Classical.choose_spec p.property).2
+      (Classical.choose_spec p.property).1 (Classical.choose_spec q.property).2
+      (Classical.choose_spec q.property).1 h s
 
 /-- **The degreewise inclusion `𝒪_P(m) ⟶ (π|_U)_* 𝒪_U`**, for every integer `m`: the morphism of
 sheaves of `𝒪_P`-modules glued from the local maps over the standard opens of positive-degree
@@ -231,6 +228,15 @@ def puncturedTwistHom (m : ℤ) :
     (Stacks.Morphisms.pushforwardStructureSheaf ((openUInL 𝒜).ι ≫ pi 𝒜))
     (puncturedConeTwistStandardOpenHomData 𝒜 m)
 
+/-- The glued punctured morphism is the morphism glued from
+`Stacks.AlgebraicGeometry.ProjConeTwist.puncturedConeTwistStandardOpenHomData`. -/
+theorem puncturedTwistHom_eq_homOfStandardOpenHomData (m : ℤ) :
+    puncturedTwistHom 𝒜 m =
+      homOfStandardOpenHomData 𝒜 (ProjectiveSpectrum.Proj.twistGrading (S := A) 𝒜 m)
+        (Stacks.Morphisms.pushforwardStructureSheaf ((openUInL 𝒜).ι ≫ pi 𝒜))
+        (puncturedConeTwistStandardOpenHomData 𝒜 m) :=
+  rfl
+
 /-- **The glued punctured morphism restricts on a standard open to the local degreewise
 inclusion.** -/
 @[stacks 0EKG "the global punctured degreewise inclusion restricts on each standard open to the \
@@ -238,9 +244,16 @@ local one, for every integer m"]
 theorem puncturedTwistHom_app (m : ℤ) (p : PositiveElem 𝒜) :
     (puncturedTwistHom 𝒜 m).val.app (op (positiveBasicOpen 𝒜 p)) =
       puncturedConeTwistStandardOpenApp 𝒜 m p :=
-  homOfStandardOpenHomData_app 𝒜 (ProjectiveSpectrum.Proj.twistGrading (S := A) 𝒜 m)
-    (Stacks.Morphisms.pushforwardStructureSheaf ((openUInL 𝒜).ι ≫ pi 𝒜))
-    (puncturedConeTwistStandardOpenHomData 𝒜 m) p
+  -- Identify the two morphisms before taking components: the kernel compares two components
+  -- (projections) by evaluating the glued morphism, the morphisms by unfolding
+  -- `puncturedTwistHom` once.
+  (congrArg (fun φ : ProjectiveSpectrum.Proj.twistingSheaf 𝒜 m ⟶
+      Stacks.Morphisms.pushforwardStructureSheaf ((openUInL 𝒜).ι ≫ pi 𝒜) =>
+        φ.val.app (op (positiveBasicOpen 𝒜 p)))
+      (puncturedTwistHom_eq_homOfStandardOpenHomData 𝒜 m)).trans
+    (homOfStandardOpenHomData_app 𝒜 (ProjectiveSpectrum.Proj.twistGrading (S := A) 𝒜 m)
+      (Stacks.Morphisms.pushforwardStructureSheaf ((openUInL 𝒜).ι ≫ pi 𝒜))
+      (puncturedConeTwistStandardOpenHomData 𝒜 m) p)
 
 end Glue
 

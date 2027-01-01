@@ -70,7 +70,7 @@ noncomputable def isLimitInternalHomSheafFan {n : ℕ}
     preservesColimitsOfSize_shrink _
   have hW := (isColimitMapCoconeCofanMkEquiv
     (SheafOfModules.overFunctor.{max u₁ v₁ r m} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) X.unop)
-      (fun _ => L) ι).1
+      (fun _ => L) ι).toFun
       (isColimitOfPreserves _ hP)
   refine ((Types.isLimit_iff _).2 (fun s hs => ?_)).some
   let t : P.over X.unop ⟶ G.over X.unop :=
@@ -138,15 +138,15 @@ noncomputable def isLimitInternalHomSheafKernelFork
     SheafOfModules.hom_ext <|
       (hs WalkingParallelPairHom.left).trans (hs WalkingParallelPairHom.right).symm
   let t := CokernelCofork.IsColimit.desc' hW _ h0
-  refine ⟨t.1.val, ?_, fun x hx => ?_⟩
+  refine ⟨t.val.val, ?_, fun x hx => ?_⟩
   · rintro (_ | _)
-    · exact congrArg SheafOfModules.Hom.val t.2
+    · exact congrArg SheafOfModules.Hom.val t.property
     · refine Eq.trans ?_ (hs WalkingParallelPairHom.left)
       exact congrArg (fun k => (restrFun Y.O.obj X.unop).map a.val ≫ k)
-        (congrArg SheafOfModules.Hom.val t.2)
-  · have : (⟨x⟩ : N.over X.unop ⟶ G.over X.unop) = t.1 :=
+        (congrArg SheafOfModules.Hom.val t.property)
+  · have : (⟨x⟩ : N.over X.unop ⟶ G.over X.unop) = t.val :=
       Cofork.IsColimit.hom_ext hW (SheafOfModules.hom_ext ((hx .zero).trans
-        (congrArg SheafOfModules.Hom.val t.2).symm))
+        (congrArg SheafOfModules.Hom.val t.property).symm))
     exact congrArg SheafOfModules.Hom.val this
 
 /-- The morphism `(O|_U)^{ulift} ⟶ G|_U` of presheaves of modules on the slice over `U` sending

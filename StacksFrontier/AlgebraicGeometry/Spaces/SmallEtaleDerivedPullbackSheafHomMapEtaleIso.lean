@@ -29,10 +29,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /- The standard model of the derived category: the derived functors this file uses (derived
 pullback, pushforward, tensor product and internal Hom on ringed sites and topoi) are stated
 on it, so the statements here must be too. -/

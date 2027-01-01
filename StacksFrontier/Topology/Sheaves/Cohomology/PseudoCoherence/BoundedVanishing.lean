@@ -76,8 +76,8 @@ public theorem isZero_restrictComplex_X_of_le {U W : Opens X.carrier} (hWU : W �
     (h : IsZero ((restrictComplex F U).X i)) : IsZero ((restrictComplex F W).X i) := by
   set V : Opens (X.restrict U.isOpenEmbedding).carrier := (Opens.map U.inclusion').obj W
   have key : IsZero ((restrictComplex F (U.isOpenEmbedding.functor.obj V)).X i) :=
-    (((nestedModulesEquivalence U V).functor.isZero_obj
-      ((restrictModules (X.restrict U.isOpenEmbedding) V).isZero_obj h))).of_iso
+    (((nestedModulesEquivalence U V).functor.map_isZero
+      ((restrictModules (X.restrict U.isOpenEmbedding) V).map_isZero h))).of_iso
       (HomologicalComplex.Hom.isoApp (nestedComplexIso U V F) i).symm
   rwa [Stacks.Cohomology.PerfectComplexTriangles.image_preimage_of_le hWU] at key
 
@@ -93,10 +93,10 @@ public theorem isZero_restrictComplex_homology_of_le {U W : Opens X.carrier} (hW
   have : PreservesFiniteLimits R := restrictModules_preservesFiniteLimits _ V
   have : PreservesFiniteColimits R := restrictModules_preservesFiniteColimits _ V
   have hR : IsZero ((restrictComplex (restrictComplex F U) V).homology i) :=
-    (R.isZero_obj h).of_iso (((restrictComplex F U).sc i).mapHomologyIso R)
+    (R.map_isZero h).of_iso (((restrictComplex F U).sc i).mapHomologyIso R)
   have hG : IsZero (((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (restrictComplex (restrictComplex F U) V)).homology i) :=
-    (G.isZero_obj hR).of_iso (((restrictComplex (restrictComplex F U) V).sc i).mapHomologyIso G)
+    (G.map_isZero hR).of_iso (((restrictComplex (restrictComplex F U) V).sc i).mapHomologyIso G)
   have key : IsZero ((restrictComplex F (U.isOpenEmbedding.functor.obj V)).homology i) :=
     hG.of_iso ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) i).mapIso
       (nestedComplexIso U V F)).symm
@@ -110,8 +110,8 @@ public theorem isPseudoCoherentComplexFrom_of_isZero_homology
     (hK : ∀ i : ℤ, m ≤ i → IsZero ((restrictComplex K ⊤).homology i)) :
     IsPseudoCoherentComplexFrom K m := fun _ =>
   ⟨⊤, trivial, 0, isStrictlyPerfect_of_forall_isZero fun i =>
-      (HomologicalComplex.eval _ _ i).isZero_obj (isZero_zero _), 0,
-    fun j hj => ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).isZero_obj
+      (HomologicalComplex.eval _ _ i).map_isZero (isZero_zero _), 0,
+    fun j hj => ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).map_isZero
       (isZero_zero _)).isIso (hK j hj.le) _,
     (hK m le_rfl).epi _⟩
 
@@ -126,7 +126,7 @@ public theorem isPseudoCoherentFrom_of_isLE
   obtain ⟨K, hK, ⟨e⟩⟩ := E.exists_iso_Q_obj_of_isLE (m - 1)
   refine ⟨K, isPseudoCoherentComplexFrom_of_isZero_homology K m fun i hi => ?_, ⟨e.symm⟩⟩
   exact ShortComplex.isZero_homology_of_isZero_X₂ _
-    ((restrictModules X ⊤).isZero_obj (K.isZero_of_isStrictlyLE (m - 1) i (by omega)))
+    ((restrictModules X ⊤).map_isZero (K.isZero_of_isStrictlyLE (m - 1) i (by omega)))
 
 /-- A zero module of `𝒪_X`-modules placed in degree zero is `m`-pseudo-coherent for every `m`:
 the object of the derived category it defines is zero, hence `IsLE (m - 1)`. -/
@@ -136,8 +136,8 @@ public theorem isPseudoCoherentFrom_single_of_isZero
     IsPseudoCoherentFrom ((DerivedCategory.singleFunctor (OXMod.{u, u} X) 0).obj M) m := by
   have : ((DerivedCategory.singleFunctor (OXMod.{u, u} X) 0).obj M).IsLE (m - 1) := by
     rw [DerivedCategory.isLE_iff]
-    exact fun i _ => (DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).isZero_obj
-      ((DerivedCategory.singleFunctor (OXMod.{u, u} X) 0).isZero_obj hM)
+    exact fun i _ => (DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).map_isZero
+      ((DerivedCategory.singleFunctor (OXMod.{u, u} X) 0).map_isZero hM)
   exact isPseudoCoherentFrom_of_isLE _ m
 
 /-- **A module placed in degree `d` is `m`-pseudo-coherent when the same module placed in degree

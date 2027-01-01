@@ -13,7 +13,8 @@ through:
 * **a nonempty open part of an irreducible closed subset has the dimension of the whole**, by
   Tag 0A21 applied to the reduced closed subscheme on the closed subset; in particular a locally
   closed irreducible subset has the dimension of its closure;
-* **the slice bound** of `StacksFrontier.AlgebraicGeometry.Intersection.Projections.MovingFamilySlice`
+* **the slice bound** of
+  `StacksFrontier.AlgebraicGeometry.Intersection.Projections.MovingFamilySlice`
   holds for locally closed subsets of `ℓ × 𝐏(V)`: if every slice over a closed point of the line
   has dimension at most `m`, the subset has dimension at most `m + 1`. The proof is the closed
   one run on an open subscheme of the reduced closed subscheme on the closure.
@@ -93,7 +94,7 @@ public theorem topologicalKrullDim_eq_closure_of_isLocallyClosed (k : Type u) [F
 
 namespace ProjectiveSpaceOfModule
 
-variable (k V : Type u) [Field k] [IsAlgClosed k] [AddCommGroup V] [Module k V]
+variable (k V : Type u) [Field k] [AddCommGroup V] [Module k V]
   (L : Submodule k (ParameterModule k V)) [FiniteDimensional k V]
   [Nontrivial (lineSpace k V L)] [Nontrivial V]
 
@@ -126,7 +127,7 @@ public theorem topologicalKrullDim_le_of_slice_le_of_isLocallyClosed {m : ℕ}
     intro x
     rw [hSO]
     refine ⟨hrange ▸ Set.mem_range_self _, ?_⟩
-    exact x.2
+    exact x.property
   -- the fibre over a closed point of the line is bounded by the slice
   have hfib : ∀ lam : movingLine k V L, IsClosed ({lam} : Set (movingLine k V L)) →
       topologicalKrullDim (p.fiber lam) ≤ (m : WithBot ℕ∞) := by
@@ -135,9 +136,9 @@ public theorem topologicalKrullDim_le_of_slice_le_of_isLocallyClosed {m : ℕ}
       (p.base ⁻¹' {lam}) le_rfl (le_trans ?_ (h lam hlam))
     refine Topology.IsInducing.topologicalKrullDim_le
       (f := fun z : ↥(p.base ⁻¹' {lam}) =>
-        (⟨I.subschemeι.base (U.ι.base z.1), hmemS z.1, z.2⟩ :
+        (⟨I.subschemeι.base (U.ι.base z.val), hmemS z.val, z.property⟩ :
           ↥(S ∩ (ambLine k V L).base ⁻¹' {lam}))) ?_
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
     exact (I.subschemeι.isClosedEmbedding.isInducing.comp
       U.ι.isOpenEmbedding.isInducing).comp Topology.IsInducing.subtypeVal
   have hdimU : topologicalKrullDim U.toScheme ≤ 1 + (m : WithBot ℕ∞) :=

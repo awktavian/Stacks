@@ -83,7 +83,7 @@ points: it is the factorization of the pullback of modules into the inverse imag
 extension of scalars, Stacks 05V1 for sheaves of modules at the point `Ψ`, and the base-change
 colimit interchange at a point of a site.
 
-**Universes.**  Both ringed topoi are taken at `AlgebraicGeometry.RingedTopos.{u, u, u}`.  This
+**Universes.**  Both ringed topoi are taken at `AlgebraicGeometry.RingedSite.{u, u, u}`.  This
 is forced independently by `SheafOfModules.pullback`, by both parts of Stacks 0DEN, and by
 Stacks 00XC, whose two sites are small in the universe of the sheaves of sets; the smallness
 side conditions of Stacks 00YA part (2) — `Small.{u} C'`, `LocallySmall.{u} C'` and
@@ -118,7 +118,7 @@ namespace Stacks.Sheaves.DerivedPullback.KFlatPullbackMorphismOfSites
 
 section TargetPoint
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   (f : AlgebraicGeometry.RingedToposSiteHom X Y) (hu : f.u.IsMorphismOfSites.{u} Y.J X.J)
 
 /-- **The composite point of the target topos.**  A point of the topos `Sh(C)` composed with
@@ -146,7 +146,7 @@ end TargetPoint
 
 section Pullback
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}]

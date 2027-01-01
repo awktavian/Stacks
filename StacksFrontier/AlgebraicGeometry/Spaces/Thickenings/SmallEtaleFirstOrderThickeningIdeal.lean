@@ -43,7 +43,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The kernel of the structure map of a thickening of algebraic spaces is the defining ideal
 of its range.** -/
 theorem fSharp_eq_zero_iff_mem_definingIdealAt {Z Z' : AlgebraicSpaces B S hS} (i : Z ⟶ Z')
-    (hi : IsThickeningHom B S hS i) (U : (SmallEtale B S hS Z'.1)ᵒᵖ)
+    (hi : IsThickeningHom B S hS i) (U : (SmallEtale B S hS Z'.obj)ᵒᵖ)
     (x : (smallEtaleRingedTopos B S hS Z').O.obj.obj U) :
     (smallEtaleRingedToposHom B S hS i).fSharp.hom.app U x = 0 ↔
       x ∈ definingIdealAt B S hS Z' ⟨Subfunctor.range i.hom, hi.2.1⟩ U := by
@@ -87,7 +87,7 @@ noncomputable def smallEtaleThickeningIdealIso :
     (fun U x =>
       ((smallEtaleRingedToposHomFirstOrderThickening B S hS i hiso hfo).idealOfThickening.kernel
         U x).symm.trans ((fSharp_eq_zero_iff_mem_definingIdealAt B S hS i ⟨hiso, hfo.1⟩ U x).trans
-      ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, fun ⟨b, hb⟩ => hb ▸ b.2⟩))
+      ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, fun ⟨b, hb⟩ => hb ▸ b.property⟩))
 
 /-- **The square-zero ideal of a first order thickening of algebraic spaces is quasi-coherent**
 on the small étale site, being the defining ideal sheaf of the range (Stacks 03MB). -/

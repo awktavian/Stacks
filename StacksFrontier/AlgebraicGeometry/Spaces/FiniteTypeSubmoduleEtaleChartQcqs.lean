@@ -36,6 +36,9 @@ and it is what the proof of Stacks 0GUT uses Stacks 0829 for.
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -49,27 +52,27 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Every quasi-compact and quasi-separated algebraic space has the domination property**, by
 the induction principle of Stacks 08GP. -/
 theorem dominationProperty_of_isQuasiCompactSpace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
     DominationProperty B S hS X := by
   have h := qcqs_induction_on_self B S hS hZ X hXqc hXqs
     (fun Y _ => ∀ hY : IsAlgebraicSpace B S hS Y, DominationProperty B S hS ⟨Y, hY⟩)
-    (fun V hVa hY => dominationProperty_of_isAffineSpace B S hS ⟨V.1.left.1, hY⟩ hVa)
+    (fun V hVa hY => dominationProperty_of_isAffineSpace B S hS ⟨V.obj.left.obj, hY⟩ hVa)
     (fun _ _ _ _ _ hsq hWqc hWqs hUqc hVa hPU hPV _ hY =>
       dominationProperty_of_isElementaryDistinguishedSquare B S hS hZ (W := ⟨_, hY⟩)
         hsq hWqc hWqs hUqc hVa (hPU _) (hPV _))
-  exact h X.2
+  exact h X.property
 
 /-- **A finite type submodule over a quasi-compact étale chart is dominated by one on the
 space.**  For `ℱ` a quasi-coherent module on a quasi-compact quasi-separated algebraic space `X`,
 an étale `g : Y ⟶ X` with `Y` quasi-compact and a submodule of finite type `𝒢` of `ℱ|_Y`, there
 is a quasi-coherent submodule of finite type `𝒦` of `ℱ` with `𝒢 ≤ 𝒦|_Y`. -/
 theorem exists_isFiniteType_le_etaleSubmoduleRestrict (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    {F : Modules.{u, u} B S hS X.1 X.2} (hF : F.IsQuasicoherentOnSite)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    {F : Modules.{u, u} B S hS X.obj X.property} (hF : F.IsQuasicoherentOnSite)
     {Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
     (G : ((etaleModulePullback.{u, u} B S hS g hg).obj F).Submodule)
     (hG : G.toSheafOfModules.IsFiniteType) :
     ∃ K : F.Submodule,

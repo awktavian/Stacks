@@ -177,7 +177,7 @@ objects of `CategoryTheory.Under` that the fibre condition is. -/
 public theorem extendsDeformation_of_exists_extends
     (hextends : ∀ w : (Under.post p).Fiber (Under.mk (eqToHom hx₀ ≫
         squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk M)),
-      ∃ b : w.1.right ⟶ x, w.1.hom ≫ b = r₀)
+      ∃ b : w.val.right ⟶ x, w.val.hom ≫ b = r₀)
     (z : X) (hz : (p ⋙ Over.post B.inclusion).obj z = Over.mk (Spec.map (CommRingCat.ofHom
         (algebraMap R (squareZeroArtinianObj R k M.obj))) ≫ iR))
     (i : x₀ ⟶ z)
@@ -218,7 +218,7 @@ resulting factorization of `r₀` into one of `a`. -/
 public theorem extendsAtArtinianBase_of_exists_extends
     (hextends : ∀ w : (Under.post p).Fiber (Under.mk (eqToHom hx₀ ≫
         squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk M)),
-      ∃ b : w.1.right ⟶ x, w.1.hom ≫ b = r₀) :
+      ∃ b : w.val.right ⟶ x, w.val.hom ≫ b = r₀) :
     ExtendsAtArtinianBase (k := k) iR (p ⋙ Over.post B.inclusion)
       ((congrArg (Over.post B.inclusion).obj hx₀).trans
         (algebraOver_post_eq A k B S hS toS hAk R iR hiR))
@@ -244,7 +244,7 @@ public theorem extendsAtArtinianBase_of_exists_extends
   have hid : Spec.map (CommRingCat.ofHom (residueMap (fieldArtinianObj R k))) =
       𝟙 ((Over.mk (Spec.map (CommRingCat.ofHom
         (algebraMap R (fieldArtinianObj R k))) ≫ iR) : Over S).left) := by
-    show Spec.map (𝟙 (CommRingCat.of k)) = _
+    change Spec.map (𝟙 (CommRingCat.of k)) = _
     exact Spec.map_id _
   have hone := congrArg
     (fun t => t ≫ schemeMap (p ⋙ Over.post B.inclusion) hy hxS a) hid.symm
@@ -317,7 +317,7 @@ private theorem extendsAtArtinianBase_of_surjective_canonicalTangentMap
           (((Functor.chosenPullbacks p).pullbackFunctor
             (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
               (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
-            ⟨x, hx⟩).2).trans (algebraOver_post_eq A k B S hS toS hAk R iR hiR))
+            ⟨x, hx⟩).property).trans (algebraOver_post_eq A k B S hS toS hAk R iR hiR))
       (Over.mk toS) (congrArg (Over.post B.inclusion).obj hx)
       ((Functor.chosenPullbacks p).map
         (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
@@ -328,7 +328,7 @@ private theorem extendsAtArtinianBase_of_surjective_canonicalTangentMap
     (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B)
     (((Functor.chosenPullbacks p).pullbackFunctor
       (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
-        (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).2
+        (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).property
     ((Functor.chosenPullbacks p).map
       (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
         (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl) ⟨x, hx⟩)

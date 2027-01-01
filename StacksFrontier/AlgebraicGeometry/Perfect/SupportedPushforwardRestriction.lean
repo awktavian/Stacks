@@ -96,7 +96,7 @@ theorem cohomologySupportedOn_derivedPushforward_of_supported
     [Rj.IsRightDerivedFunctor αj
       (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
     (F : DerivedCategory (SheafOfModules.{u} (resRing U O)))
-    (hF : CohomologySupportedOn (resRing U O) ((fun x : Usp U ↦ x.1) ⁻¹' T) F) :
+    (hF : CohomologySupportedOn (resRing U O) ((fun x : Usp U ↦ x.val) ⁻¹' T) F) :
     CohomologySupportedOn O T (Rj.obj F) :=
   have := isIso_extensionByZeroToDerivedPushforward_app_of_supported O U T hT hTU Rj αj F hF
   cohomologySupportedOn_of_iso O T
@@ -117,7 +117,7 @@ def derivedRestriction_derivedPushforward_isoOfSupported
     [Rj.IsRightDerivedFunctor αj
       (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
     (F : DerivedCategory (SheafOfModules.{u} (resRing U O)))
-    (hF : CohomologySupportedOn (resRing U O) ((fun x : Usp U ↦ x.1) ⁻¹' T) F) :
+    (hF : CohomologySupportedOn (resRing U O) ((fun x : Usp U ↦ x.val) ⁻¹' T) F) :
     (Stacks.ExtensionByZero.derivedRestriction O U).obj (Rj.obj F) ≅ F :=
   haveI := isIso_extensionByZeroToDerivedPushforward_app_of_supported O U T hT hTU Rj αj F hF
   (Stacks.ExtensionByZero.derivedRestriction O U).mapIso

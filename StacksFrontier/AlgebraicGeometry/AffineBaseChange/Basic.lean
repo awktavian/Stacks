@@ -165,7 +165,7 @@ theorem isQuasicoherent_pullback {X S : Scheme.{u}} (f : X ⟶ S) (F : S.Modules
   obtain ⟨⟨U₀, V₀⟩, hUaff, hle⟩ := W
   set U : X.Opens := U₀ with hUdef
   set V : S.Opens := (V₀ : S.Opens) with hVdef
-  have hV : IsAffine V.toScheme := V₀.2
+  have hV : IsAffine V.toScheme := V₀.property
   have hUa : IsAffine U.toScheme := hUaff
   have hle' : U ≤ f ⁻¹ᵁ V := hle
   have hr : U.ι ≫ f = f.resLE V U hle' ≫ V.ι := (Scheme.Hom.resLE_comp_ι f hle').symm

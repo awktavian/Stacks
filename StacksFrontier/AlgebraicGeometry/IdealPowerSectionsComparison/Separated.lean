@@ -48,7 +48,7 @@ public lemma sections_eq_of_restrictToBasicOpen_eq {t₁ t₂ : sectionsOnComple
     t₁ = t₂ := by
   refine TopCat.Presheaf.IsSheaf.section_ext
     (modulesSpecToSheaf.obj (tilde (R := .of (ULift.{v} A))
-      (ModuleCat.of (ULift.{v} A) (ULift.{u} M)))).2 fun p hp => ?_
+      (ModuleCat.of (ULift.{v} A) (ULift.{u} M)))).property fun p hp => ?_
   obtain ⟨g, hg, hgp⟩ := exists_mem_liftedIdeal_notMem A I p hp
   exact ⟨PrimeSpectrum.basicOpen g, basicOpen_le_liftedComplement A I g hg, hgp,
     h g.down ((mem_liftedIdeal A I).mp hg)⟩

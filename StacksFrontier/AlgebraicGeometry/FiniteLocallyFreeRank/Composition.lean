@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Morphisms.Flat.Descent
 public import StacksFrontier.AlgebraicGeometry.Morphisms.FiniteLocallyFree.RankComp
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Proper.FiniteFibres
 public import StacksFrontier.RingTheory.LocalRing.Module
+public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # Composites of finite locally free morphisms

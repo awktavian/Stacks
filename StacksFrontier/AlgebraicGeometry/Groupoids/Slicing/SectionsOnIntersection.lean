@@ -120,7 +120,7 @@ noncomputable def stageToSubset {X I : Type u} [TopologicalSpace X]
       (F := ((TopCat.Sheaf.pullback (Type u) (Stacks.subsetInclusion (TopCat.of X) E)).obj F).obj)
     (((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u)
         (Stacks.subsetInclusion (TopCat.of X) E)).unit.app F).hom.app
-      (op (U i.val)) s) (homOfLE fun x _ ↦ hE i.val x.2)
+      (op (U i.val)) s) (homOfLE fun x _ ↦ hE i.val x.property)
 
 /-- A family of opens in which any two members contain a common member is filtered for reverse
 inclusion. -/
@@ -151,11 +151,11 @@ private lemma stageToSubset_naturality {X I : Type u} [TopologicalSpace X]
   let aE : (op Vi : (Opens E)ᵒᵖ) ⟶ op Vj :=
     (homOfLE (by intro x hx; exact f.le hx)).op
   let bj : (op Vj : (Opens E)ᵒᵖ) ⟶ op ⊤ :=
-    (homOfLE (by intro x hx; exact hE j.val x.2)).op
+    (homOfLE (by intro x hx; exact hE j.val x.property)).op
   let bi : (op Vi : (Opens E)ᵒᵖ) ⟶ op ⊤ :=
-    (homOfLE (by intro x hx; exact hE i.val x.2)).op
+    (homOfLE (by intro x hx; exact hE i.val x.property)).op
   have hn := η.naturality a
-  show G.map bj (η.app (op (U j.val)) (F.obj.map a s)) =
+  change G.map bj (η.app (op (U j.val)) (F.obj.map a s)) =
     G.map bi (η.app (op (U i.val)) s)
   have hn' : η.app (op (U j.val)) (F.obj.map a s) =
       G.map aE (η.app (op (U i.val)) s) :=
@@ -240,18 +240,18 @@ subset is a spectral map. -/
 private lemma isSpectralMap_opens_inclusion {X : Type u} [TopologicalSpace X]
     [QuasiSeparatedSpace X] (U V : Opens X) (hUV : U ≤ V)
     (hU : IsCompact (U : Set X)) :
-    IsSpectralMap (fun x : U ↦ (⟨x.1, hUV x.2⟩ : V)) := by
+    IsSpectralMap (fun x : U ↦ (⟨x.val, hUV x.property⟩ : V)) := by
   constructor
-  · exact Continuous.subtype_mk continuous_subtype_val (fun x ↦ hUV x.2)
+  · exact Continuous.subtype_mk continuous_subtypeVal (fun x ↦ hUV x.property)
   · intro W hWo hWc
     convert isCompact_preimage_val U hU _ (V.isOpenEmbedding'.isOpenMap W hWo)
-      (hWc.image continuous_subtype_val) using 1
+      (hWc.image continuous_subtypeVal) using 1
     ext x
-    exact (Subtype.val_injective.mem_set_image (s := W) (a := ⟨x.1, hUV x.2⟩)).symm
+    exact (Subtype.val_injective.mem_set_image (s := W) (a := ⟨x.val, hUV x.property⟩)).symm
 
 /-- The preimage of an open subset of `X` in an open subspace `U₀`. -/
 private def opensPreimageVal {X : Type u} [TopologicalSpace X] (U₀ V : Opens X) : Opens U₀ :=
-  (Opens.map (TopCat.ofHom ⟨(Subtype.val : U₀ → X), continuous_subtype_val⟩)).obj V
+  (Opens.map (TopCat.ofHom ⟨(Subtype.val : U₀ → X), continuous_subtypeVal⟩)).obj V
 
 /-- Restricting a directed family of quasi-compact opens of a quasi-separated space to a member
 `U i₀` gives a directed family of quasi-compact opens with the restricted intersection. -/
@@ -313,7 +313,7 @@ private lemma isCompact_iInter_opens {X : AlgebraicGeometry.Scheme.{u}} {I : Typ
     · intro hx
       exact ⟨⟨x, hEsub hx⟩, hx, rfl⟩
   rw [← himage]
-  exact hcompact.image continuous_subtype_val
+  exact hcompact.image continuous_subtypeVal
 
 /-- A family of opens of a quasi-separated scheme, viewed as a cofiltered diagram of spectral
 spaces and spectral maps. -/
@@ -324,8 +324,8 @@ private def openDiagram {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
   F :=
     { obj := fun i ↦ TopCat.of (U i.unop.val)
       map := fun {j i} f ↦ TopCat.ofHom
-        ⟨fun x ↦ (⟨x.1, f.unop.le x.2⟩ : U i.unop.val),
-          Continuous.subtype_mk continuous_subtype_val (fun x ↦ f.unop.le x.2)⟩
+        ⟨fun x ↦ (⟨x.val, f.unop.le x.property⟩ : U i.unop.val),
+          Continuous.subtype_mk continuous_subtypeVal (fun x ↦ f.unop.le x.property)⟩
       map_id := by
         intro i
         apply TopCat.hom_ext
@@ -347,8 +347,8 @@ private lemma openDiagram_proj_val_eq {X : AlgebraicGeometry.Scheme.{u}} {I : Ty
     [IsFiltered (intersectionIndex U)] (hqc : ∀ i, IsCompact (U i : Set X))
     (hdir : ∀ i j, ∃ k, (U k : Set X) ⊆ U i ∩ U j)
     (x : (openDiagram U hqc).invLimit) (i j : I) :
-    ((openDiagram U hqc).projFun (op (⟨i⟩ : intersectionIndex U)) x : U i).1 =
-      ((openDiagram U hqc).projFun (op (⟨j⟩ : intersectionIndex U)) x : U j).1 := by
+    ((openDiagram U hqc).projFun (op (⟨i⟩ : intersectionIndex U)) x : U i).val =
+      ((openDiagram U hqc).projFun (op (⟨j⟩ : intersectionIndex U)) x : U j).val := by
   obtain ⟨k, hk⟩ := hdir i j
   let D := openDiagram U hqc
   let a : (op (⟨k⟩ : intersectionIndex U)) ⟶ op (⟨i⟩ : intersectionIndex U) :=
@@ -367,9 +367,9 @@ private def openDiagram_cone {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
   pt := TopCat.of E
   π :=
     { app := fun j ↦ TopCat.ofHom
-        ⟨fun x ↦ (⟨x.1, subset_of_eq_iInter hE j.unop.val x.2⟩ : U j.unop.val),
-          Continuous.subtype_mk continuous_subtype_val
-            (fun x ↦ subset_of_eq_iInter hE j.unop.val x.2)⟩
+        ⟨fun x ↦ (⟨x.val, subset_of_eq_iInter hE j.unop.val x.property⟩ : U j.unop.val),
+          Continuous.subtype_mk continuous_subtypeVal
+            (fun x ↦ subset_of_eq_iInter hE j.unop.val x.property)⟩
       naturality := by
         intro j i f
         apply TopCat.hom_ext
@@ -383,7 +383,7 @@ private lemma openDiagram_cone_lift_proj {X : AlgebraicGeometry.Scheme.{u}} {I :
     [IsFiltered (intersectionIndex U)] (hqc : ∀ i, IsCompact (U i : Set X))
     (E : Set X) (hE : E = ⋂ i, (U i : Set X)) (i : I) (x : E) :
     ((openDiagram U hqc).projFun (op (⟨i⟩ : intersectionIndex U))
-      (limit.lift (openDiagram U hqc).F (openDiagram_cone U hqc E hE) x) : U i).1 = x.1 :=
+      (limit.lift (openDiagram U hqc).F (openDiagram_cone U hqc E hE) x) : U i).val = x.val :=
   congrArg Subtype.val (congrArg (fun f : TopCat.of E ⟶ TopCat.of (U i) ↦ f x)
     (limit.lift_π (openDiagram_cone U hqc E hE) (op (⟨i⟩ : intersectionIndex U))))
 
@@ -403,31 +403,31 @@ private noncomputable def openDiagram_limitHomeomorph
   let C := openDiagram_cone U hqc E hE
   let φ : E → D.invLimit := limit.lift D.F C
   have hφ (y : E) (i : I) :
-      (D.projFun (op (⟨i⟩ : intersectionIndex U)) (φ y) : U i).1 = y.1 :=
+      (D.projFun (op (⟨i⟩ : intersectionIndex U)) (φ y) : U i).val = y.val :=
     openDiagram_cone_lift_proj U hqc E hE i y
   let i₀ : I := Classical.choice inferInstance
   let ψ : D.invLimit → E := fun x ↦
-    ⟨((D.projFun (op (⟨i₀⟩ : intersectionIndex U)) x : U i₀).1), by
+    ⟨((D.projFun (op (⟨i₀⟩ : intersectionIndex U)) x : U i₀).val), by
       rw [hE]
       simp only [Set.mem_iInter]
       intro i
       change ((openDiagram U hqc).projFun
-        (op (⟨i₀⟩ : intersectionIndex U)) x : U i₀).1 ∈ U i
+        (op (⟨i₀⟩ : intersectionIndex U)) x : U i₀).val ∈ U i
       rw [openDiagram_proj_val_eq U hqc hdir x i₀ i]
-      exact (D.projFun (op (⟨i⟩ : intersectionIndex U)) x : U i).2⟩
+      exact (D.projFun (op (⟨i⟩ : intersectionIndex U)) x : U i).property⟩
   have hψφ (y : E) : ψ (φ y) = y := Subtype.ext (hφ y i₀)
   have hφψ (x : D.invLimit) : φ (ψ x) = x := by
     apply D.projFun_injective_pi
     intro j
     apply Subtype.ext
-    rw [hφ, show (ψ x).1 = (D.projFun (op (⟨i₀⟩ : intersectionIndex U)) x : U i₀).1 from rfl]
+    rw [hφ, show (ψ x).val = (D.projFun (op (⟨i₀⟩ : intersectionIndex U)) x : U i₀).val from rfl]
     exact openDiagram_proj_val_eq U hqc hdir x i₀ j.unop.val
   exact
     { toEquiv := ⟨φ, ψ, hψφ, hφψ⟩
       continuous_toFun := (limit.lift D.F C).hom.continuous
       continuous_invFun := Continuous.subtype_mk
-        ((D.projFun_continuous (op (⟨i₀⟩ : intersectionIndex U))).subtype_val)
-        (fun x ↦ (ψ x).2) }
+        ((D.projFun_continuous (op (⟨i₀⟩ : intersectionIndex U))).subtypeVal)
+        (fun x ↦ (ψ x).property) }
 
 /-- The homeomorphism of the intersection with the inverse limit of the stages preserves
 underlying points. -/
@@ -439,7 +439,7 @@ private lemma openDiagram_limitHomeomorph_proj
     (hdir : ∀ i j, ∃ k, (U k : Set X) ⊆ U i ∩ U j)
     (E : Set X) (hE : E = ⋂ i, (U i : Set X)) (i : I) (x : E) :
     ((openDiagram U hqc).projFun (op (⟨i⟩ : intersectionIndex U))
-      (openDiagram_limitHomeomorph U hqc hdir E hE x) : U i).1 = x.1 :=
+      (openDiagram_limitHomeomorph U hqc hdir E hE x) : U i).val = x.val :=
   openDiagram_cone_lift_proj U hqc E hE i x
 
 
@@ -460,10 +460,10 @@ private lemma pullbackToGerm_stageToSubset {X I : Type u} [TopologicalSpace X]
     (pullbackToGerm (Stacks.subsetInclusion (TopCat.of X) E) F).hom.app (op ⊤)
       (stageToSubset F U E hE i s) =
       GermPullback.ofSection (g := ConcreteCategory.hom (Stacks.subsetInclusion (TopCat.of X) E))
-        (W := ⊤) (V := U i.val) (fun z ↦ hE i.val z.1.2) s := by
+        (W := ⊤) (V := U i.val) (fun z ↦ hE i.val z.val.property) s := by
   let g := Stacks.subsetInclusion (TopCat.of X) E
   let W := (Opens.map g).obj (U i.val)
-  let a : (⊤ : Opens E) ⟶ W := homOfLE fun z _ ↦ hE i.val z.2
+  let a : (⊤ : Opens E) ⟶ W := homOfLE fun z _ ↦ hE i.val z.property
   let H := (TopCat.Sheaf.pullback (Type u) g).obj F
   let G := GermPullback.sheaf (ConcreteCategory.hom g) F.presheaf
   let m := (pullbackToGerm g F).hom
@@ -474,9 +474,9 @@ private lemma pullbackToGerm_stageToSubset {X I : Type u} [TopologicalSpace X]
       G.presheaf.map a.op (m.app (op W) t) :=
     congrArg (fun f ↦ f t) hn
   have hm : m.app (op W) t = GermPullback.ofSection (g := ConcreteCategory.hom g)
-      (W := W) (V := U i.val) (fun z ↦ z.2) s :=
+      (W := W) (V := U i.val) (fun z ↦ z.property) s :=
     pullbackToGerm_unit g F (U i.val) s
-  show m.app (op ⊤) (H.presheaf.map a.op t) = _
+  change m.app (op ⊤) (H.presheaf.map a.op t) = _
   rw [hp, hm]
   apply GermPullback.ext
   intro z
@@ -505,29 +505,29 @@ private lemma germPullback_local_section {X : Type u} [TopologicalSpace X]
     (σ : (GermPullback.sheaf
       (ConcreteCategory.hom (Stacks.subsetInclusion (TopCat.of X) E)) F).presheaf.obj
       (op ⊤)) (x : E) :
-    ∃ (V : Opens X) (_ : x.1 ∈ V) (s : F.obj (op V)),
-      ∀ (y : E) (hy : y.1 ∈ V),
-        σ.1 (⟨y, trivial⟩ : (⊤ : Opens E)) =
-          (⟨y.1, F.germ V y.1 hy s⟩ : GermPullback.Germs F) := by
+    ∃ (V : Opens X) (_ : x.val ∈ V) (s : F.obj (op V)),
+      ∀ (y : E) (hy : y.val ∈ V),
+        σ.val (⟨y, trivial⟩ : (⊤ : Opens E)) =
+          (⟨y.val, F.germ V y.val hy s⟩ : GermPullback.Germs F) := by
   obtain ⟨W, hxW, i, V, hV, s, hs⟩ :=
     GermPullback.exists_repr σ (show x ∈ (⊤ : Opens E) from trivial)
   obtain ⟨B, hBo, hB⟩ := isOpen_induced_iff.mp W.isOpen
   let A : Opens X := ⟨B ∩ V, hBo.inter V.isOpen⟩
   have hAV : A ≤ V := Set.inter_subset_right
-  have hxB : x.1 ∈ B := show x ∈ (Subtype.val ⁻¹' B : Set E) from hB.symm ▸ hxW
-  have hxA : x.1 ∈ A := ⟨hxB, hV ⟨x, hxW⟩⟩
+  have hxB : x.val ∈ B := show x ∈ (Subtype.val ⁻¹' B : Set E) from hB.symm ▸ hxW
+  have hxA : x.val ∈ A := ⟨hxB, hV ⟨x, hxW⟩⟩
   refine ⟨A, hxA, F.map (homOfLE hAV).op s, ?_⟩
   intro y hyA
   have hyW : y ∈ W := by
-    show y ∈ (W : Set E)
+    change y ∈ (W : Set E)
     rw [← hB]
     exact hyA.1
-  have hyV : y.1 ∈ V := hV ⟨y, hyW⟩
+  have hyV : y.val ∈ V := hV ⟨y, hyW⟩
   have hσ := hs (⟨y, hyW⟩ : W)
-  have hg := F.germ_res_apply (homOfLE hAV) y.1 hyA s
-  change σ.1 (⟨y, trivial⟩ : (⊤ : Opens E)) =
-    (⟨y.1, F.germ V y.1 hyV s⟩ : GermPullback.Germs F) at hσ
-  exact hσ.trans (congrArg (fun ξ ↦ (⟨y.1, ξ⟩ : GermPullback.Germs F)) hg.symm)
+  have hg := F.germ_res_apply (homOfLE hAV) y.val hyA s
+  change σ.val (⟨y, trivial⟩ : (⊤ : Opens E)) =
+    (⟨y.val, F.germ V y.val hyV s⟩ : GermPullback.Germs F) at hσ
+  exact hσ.trans (congrArg (fun ξ ↦ (⟨y.val, ξ⟩ : GermPullback.Germs F)) hg.symm)
 
 /-- On a scheme, the ambient section representing a section of the sheaf of compatible germs near
 a point may be taken on a quasi-compact open. -/
@@ -537,21 +537,21 @@ private lemma germPullback_local_compact_section
     (σ : (GermPullback.sheaf (ConcreteCategory.hom (Stacks.subsetInclusion (TopCat.of X) E))
       F.presheaf).presheaf.obj (op ⊤)) (x : E) :
     ∃ (V : Opens X), IsCompact (V : Set X) ∧
-      ∃ (_ : x.1 ∈ V) (s : F.presheaf.obj (op V)),
-      ∀ (y : E) (hy : y.1 ∈ V),
-        σ.1 (⟨y, trivial⟩ : (⊤ : Opens E)) =
-          (⟨y.1, F.presheaf.germ V y.1 hy s⟩ : GermPullback.Germs F.presheaf) := by
+      ∃ (_ : x.val ∈ V) (s : F.presheaf.obj (op V)),
+      ∀ (y : E) (hy : y.val ∈ V),
+        σ.val (⟨y, trivial⟩ : (⊤ : Opens E)) =
+          (⟨y.val, F.presheaf.germ V y.val hy s⟩ : GermPullback.Germs F.presheaf) := by
   obtain ⟨W, hxW, s, hs⟩ := germPullback_local_section F.presheaf E σ x
   obtain ⟨A, hAc, hAo, hAx, hAW⟩ :=
     PrespectralSpace.exists_isCompact_and_isOpen_between
-      (K := {x.1}) (U := (W : Set X)) isCompact_singleton W.isOpen (by rintro _ rfl; exact hxW)
+      (K := {x.val}) (U := (W : Set X)) isCompact_singleton W.isOpen (by rintro _ rfl; exact hxW)
   let V : Opens X := ⟨A, hAo⟩
   have hVW : V ≤ W := hAW
-  have hxV : x.1 ∈ V := hAx (Set.mem_singleton x.1)
+  have hxV : x.val ∈ V := hAx (Set.mem_singleton x.val)
   refine ⟨V, hAc, hxV, F.presheaf.map (homOfLE hVW).op s, ?_⟩
   intro y hyV
-  exact (hs y (hVW hyV)).trans (congrArg (fun ξ ↦ (⟨y.1, ξ⟩ : GermPullback.Germs F.presheaf))
-    (F.presheaf.germ_res_apply (homOfLE hVW) y.1 hyV s).symm)
+  exact (hs y (hVW hyV)).trans (congrArg (fun ξ ↦ (⟨y.val, ξ⟩ : GermPullback.Germs F.presheaf))
+    (F.presheaf.germ_res_apply (homOfLE hVW) y.val hyV s).symm)
 
 /-- If every point of the inverse limit lying in a quasi-compact open lies in a given open, then
 the same already holds at some stage of the diagram. -/
@@ -586,15 +586,15 @@ private lemma exists_stage_germ_agree_on_compact_overlap
     (i₀ : I) (V W : Opens X) (hV : IsCompact (V : Set X))
     (hW : IsCompact (W : Set X))
     (s : F.presheaf.obj (op V)) (t : F.presheaf.obj (op W))
-    (h : ∀ (x : E) (hxV : x.1 ∈ V) (hxW : x.1 ∈ W),
-      F.presheaf.germ V x.1 hxV s = F.presheaf.germ W x.1 hxW t) :
+    (h : ∀ (x : E) (hxV : x.val ∈ V) (hxW : x.val ∈ W),
+      F.presheaf.germ V x.val hxV s = F.presheaf.germ W x.val hxW t) :
     ∃ k : I, U k ≤ U i₀ ∧
       ∀ (p : X) (_ : p ∈ U k) (hpV : p ∈ V) (hpW : p ∈ W),
         F.presheaf.germ V p hpV s = F.presheaf.germ W p hpW t := by
   let D := openDiagram U hqc
   let j : (intersectionIndex U)ᵒᵖ := op ⟨i₀⟩
   let f : TopCat.of (U i₀) ⟶ X.toTopCat :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let B : Opens (U i₀) := (Opens.map f).obj (V ⊓ W)
   have hBc : IsCompact (B : Set (U i₀)) :=
     isCompact_preimage_val (U i₀) (hqc i₀) _ (V ⊓ W).isOpen
@@ -607,12 +607,12 @@ private lemma exists_stage_germ_agree_on_compact_overlap
     intro hpB
     let H := openDiagram_limitHomeomorph U hqc hdir E hE
     let x : E := H.symm p
-    have hpx : (D.projFun j p : U i₀).1 = x.1 := by
+    have hpx : (D.projFun j p : U i₀).val = x.val := by
       rw [← H.apply_symm_apply p]
       exact openDiagram_limitHomeomorph_proj U hqc hdir E hE i₀ x
-    have hxV : x.1 ∈ V := by rw [← hpx]; exact hpB.1
-    have hxW : x.1 ∈ W := by rw [← hpx]; exact hpB.2
-    show (D.projFun j p : U i₀).1 ∈ S
+    have hxV : x.val ∈ V := by rw [← hpx]; exact hpB.1
+    have hxW : x.val ∈ W := by rw [← hpx]; exact hpB.2
+    change (D.projFun j p : U i₀).val ∈ S
     rw [hpx]
     exact ⟨hxV, hxW, h x hxV hxW⟩
   obtain ⟨m, c, hc⟩ := spectralDiagram_exists_stage_subset_open D j B hBc S₀ hlim
@@ -634,7 +634,7 @@ private lemma germPullback_stage_surjective
     ∃ (i : I) (s : F.presheaf.obj (op (U i))),
       GermPullback.ofSection (g := ConcreteCategory.hom (Stacks.subsetInclusion (TopCat.of X) E))
         (W := ⊤) (V := U i)
-        (fun z ↦ subset_of_eq_iInter hE i z.1.2) s = σ := by
+        (fun z ↦ subset_of_eq_iInter hE i z.val.property) s = σ := by
   classical
   let : IsFiltered (intersectionIndex U) := filtered_intersectionIndex U hdir
   let i₀ : I := Classical.choice inferInstance
@@ -649,10 +649,10 @@ private lemma germPullback_stage_surjective
   obtain ⟨iC, hiC⟩ := exists_opens_le_of_iInter_subset U hqc hdir E hE C hT
   choose k hkU hkAgree using fun x y : T ↦
     exists_stage_germ_agree_on_compact_overlap F U hqc hdir E hE i₀
-      (V x.1) (V y.1) (hVc x.1) (hVc y.1)
-      (s x.1) (s y.1) (fun p hpX hpY ↦
+      (V x.val) (V y.val) (hVc x.val) (hVc y.val)
+      (s x.val) (s y.val) (fun p hpX hpY ↦
         SpectralSheafSystem.germs_snd_eq
-          ((hs x.1 p hpX).symm.trans (hs y.1 p hpY)))
+          ((hs x.val p hpX).symm.trans (hs y.val p hpY)))
   let J := (intersectionIndex U)ᵒᵖ
   let L : Finset J :=
     insert (op (⟨iC⟩ : intersectionIndex U))
@@ -666,9 +666,9 @@ private lemma germPullback_stage_surjective
     (Classical.choice (hm (Finset.mem_insert_of_mem
       (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _
         (Finset.mem_univ (x, y))))))).unop.le
-  let A (x : T) : Opens X := U m.unop.val ⊓ V x.1
+  let A (x : T) : Opens X := U m.unop.val ⊓ V x.val
   let r (x : T) : F.presheaf.obj (op (A x)) :=
-    F.presheaf.map (homOfLE inf_le_right).op (s x.1)
+    F.presheaf.map (homOfLE inf_le_right).op (s x.val)
   have hA (x : T) : A x ≤ U m.unop.val := inf_le_left
   have hAcov (p : X) (hp : p ∈ U m.unop.val) : ∃ x : T, p ∈ A x := by
     have hpC : p ∈ C := hiC (hmC hp)
@@ -685,16 +685,16 @@ private lemma germPullback_stage_surjective
   refine ⟨m.unop.val, t, ?_⟩
   apply GermPullback.ext
   intro z
-  obtain ⟨x, hxT, hzV⟩ := Set.mem_iUnion₂.mp (hT z.1.2)
+  obtain ⟨x, hxT, hzV⟩ := Set.mem_iUnion₂.mp (hT z.val.property)
   let xT : T := ⟨x, hxT⟩
-  have hzA : z.1.1 ∈ A xT := ⟨hEm z.1.2, hzV⟩
-  have hst := ht xT z.1.1 hzA hzA.1
-  have hr : F.presheaf.germ (A xT) z.1.1 hzA (r xT) =
-      F.presheaf.germ (V x) z.1.1 hzV (s x) :=
-    F.presheaf.germ_res_apply (homOfLE inf_le_right) z.1.1 hzA (s x)
-  have hsigma := hs x z.1 hzV
-  show (⟨z.1.1, F.presheaf.germ (U m.unop.val) z.1.1 hzA.1 t⟩ :
-      GermPullback.Germs F.presheaf) = σ.1 z
+  have hzA : z.val.val ∈ A xT := ⟨hEm z.val.property, hzV⟩
+  have hst := ht xT z.val.val hzA hzA.1
+  have hr : F.presheaf.germ (A xT) z.val.val hzA (r xT) =
+      F.presheaf.germ (V x) z.val.val hzV (s x) :=
+    F.presheaf.germ_res_apply (homOfLE inf_le_right) z.val.val hzA (s x)
+  have hsigma := hs x z.val hzV
+  change (⟨z.val.val, F.presheaf.germ (U m.unop.val) z.val.val hzA.1 t⟩ :
+      GermPullback.Germs F.presheaf) = σ.val z
   rw [hst, hr]
   exact hsigma.symm
 
@@ -712,10 +712,10 @@ private lemma colimit_sections_eq_of_germ_eq
     (he : GermPullback.ofSection
         (g := ConcreteCategory.hom (Stacks.subsetInclusion (TopCat.of X) E))
         (W := ⊤) (V := U i.val)
-        (fun z ↦ subset_of_eq_iInter hE i.val z.1.2) s =
+        (fun z ↦ subset_of_eq_iInter hE i.val z.val.property) s =
       GermPullback.ofSection (g := ConcreteCategory.hom (Stacks.subsetInclusion (TopCat.of X) E))
         (W := ⊤) (V := U j.val)
-        (fun z ↦ subset_of_eq_iInter hE j.val z.1.2) t) :
+        (fun z ↦ subset_of_eq_iInter hE j.val z.val.property) t) :
     colimit.ι (sectionsDiagram F U) i s =
       colimit.ι (sectionsDiagram F U) j t := by
   let S : Opens X := ⟨{p | ∃ (hpI : p ∈ U i.val) (hpJ : p ∈ U j.val),
@@ -725,7 +725,7 @@ private lemma colimit_sections_eq_of_germ_eq
     intro p hp
     have hpI : p ∈ U i.val := subset_of_eq_iInter hE i.val hp
     have hpJ : p ∈ U j.val := subset_of_eq_iInter hE j.val hp
-    have hval := congrArg (fun σ ↦ σ.1 (⟨⟨p, hp⟩, trivial⟩ : (⊤ : Opens E))) he
+    have hval := congrArg (fun σ ↦ σ.val (⟨⟨p, hp⟩, trivial⟩ : (⊤ : Opens E))) he
     change (⟨p, F.presheaf.germ (U i.val) p hpI s⟩ : GermPullback.Germs F.presheaf) =
       ⟨p, F.presheaf.germ (U j.val) p hpJ t⟩ at hval
     exact ⟨hpI, hpJ, SpectralSheafSystem.germs_snd_eq hval⟩
@@ -741,7 +741,7 @@ private lemma colimit_sections_eq_of_germ_eq
   have hg := (hk hp).2.2
   change F.presheaf.germ (U i.val) p (hkI hp) s =
     F.presheaf.germ (U j.val) p (hkJ hp) t at hg
-  show F.presheaf.germ (U k) p hp
+  change F.presheaf.germ (U k) p hp
       (F.presheaf.map (homOfLE hkI).op s) =
     F.presheaf.germ (U k) p hp
       (F.presheaf.map (homOfLE hkJ).op t)
@@ -772,7 +772,7 @@ theorem colimit_sections_equiv_sections_iInter
   have hm : Function.Injective m := by
     have : IsIso (pullbackToGerm g F) := Stacks.GermPullbackComparison.pullbackToGerm_isIso g F
     have : IsIso (pullbackToGerm g F).hom := by
-      show IsIso ((TopCat.Sheaf.forget (Type u) (TopCat.of E)).map
+      change IsIso ((TopCat.Sheaf.forget (Type u) (TopCat.of E)).map
         (pullbackToGerm g F))
       infer_instance
     have : IsIso m := NatIso.isIso_app_of_isIso _ _

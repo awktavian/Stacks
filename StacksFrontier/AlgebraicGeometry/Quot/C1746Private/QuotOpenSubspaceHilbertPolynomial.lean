@@ -38,11 +38,13 @@ proof of Stacks 0DPD, in its sharp form.
 * [Stacks Project, Tag 0DPD](https://stacks.math.columbia.edu/tag/0DPD)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -56,10 +58,10 @@ Stacks 0DP3.** For an invertible `𝒪_Y`-module `M` and a quotient `F_T ⟶ �
 the object of `Coh_{Y/B}` given by `G_T ⟶ j_{T,*}𝒬` has, at every point `t` of `T`, the twisted
 Euler characteristics with respect to `M` of the object `(T, 𝒬)` of `Coh_{X/B}` with respect to
 `j^*M`. -/
-theorem twistedEuler_extendQuotient (M : Modules.{u, u} B S hS D.Y.1 D.Y.2)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.1)
+theorem twistedEuler_extendQuotient (M : Modules.{u, u} B S hS D.Y.obj D.Y.property)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).property M]
+        (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).property M]
     (T : SchemesOver D.base) (K : Subobject (D.sourceSituation.baseChangeModule T))
     (hK : K ∈ D.sourceSituation.properlySupportedQuotients T)
     (t : (D.sourceSituation.cohObject T K hK).testScheme) (n : ℤ) :
@@ -85,26 +87,26 @@ theorem twistedEuler_extendQuotient (M : Modules.{u, u} B S hS D.Y.1 D.Y.2)
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ QY hQYqc
   have hNft : SheafOfModules.IsFiniteTypeOnSite N :=
     isFiniteTypeOnSite_modulePullback B S hS _ QY hQYft
-  have hsupp : supportOfSheaf B S hS (D.targetSituation.space Tt).1
+  have hsupp : supportOfSheaf B S hS (D.targetSituation.space Tt).obj
       ((SheafOfModules.toSheaf _).obj N) ⊆
-      Set.range (pointsMap B S hS (D.sourceSituation.space Tt).1 jt.hom) := by
+      Set.range (pointsMap B S hS (D.sourceSituation.space Tt).obj jt.hom) := by
     refine (supportOfSheaf_modulePullback_eq B S hS (D.targetSituation.relativeMap h) QY hQYqc
       hQYft).le.trans ?_
     refine (Set.preimage_mono (D.support_extendQuotient_subset T hK)).trans ?_
     exact (D.range_pointsMap_baseChangeOfMap h).symm.le
   -- the twist `M_t^{⊗ n}` on `Y_t` and its pullback to `X_t`
   let Lt := (modulePullback B S hS (baseChangeProjection D.structureY Tt)).obj
-    (invertibleTensorPower B S hS D.Y.1 D.Y.2 M n)
+    (invertibleTensorPower B S hS D.Y.obj D.Y.property M n)
   have hinv := isInvertible_modulePullback B S hS (baseChangeProjection D.structureY Tt)
-    (invertibleTensorPower B S hS D.Y.1 D.Y.2 M n)
+    (invertibleTensorPower B S hS D.Y.obj D.Y.property M n)
   have hLtqc : Lt.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isInvertible _ _
-      (isInvertible_invertibleTensorPower B S hS D.Y.1 D.Y.2 M n)
+      (isInvertible_invertibleTensorPower B S hS D.Y.obj D.Y.property M n)
   have hk : jt ≫ baseChangeProjection D.structureY Tt =
       baseChangeProjection D.structureX Tt ≫ D.j := D.baseChangeOfMap_comp_projection Tt
   let e4 : (modulePullback B S hS jt).obj Lt ≅
       (modulePullback B S hS (baseChangeProjection D.structureX Tt)).obj
-        (@invertibleTensorPower B S hS D.X.1 D.X.2 ((modulePullback B S hS D.j).obj M)
+        (@invertibleTensorPower B S hS D.X.obj D.X.property ((modulePullback B S hS D.j).obj M)
           (isInvertible_modulePullback B S hS D.j M) n) :=
     (modulePullbackTriangle B S hS hk).symm.app _ ≪≫
       (modulePullbackTriangle B S hS
@@ -133,10 +135,10 @@ theorem twistedEuler_extendQuotient (M : Modules.{u, u} B S hS D.Y.1 D.Y.2)
 `Quot^{P, M}` it reaches**: a quotient of `F_T` has Hilbert polynomial `P` with respect to `j^*M`
 exactly when its direct image has Hilbert polynomial `P` with respect to `M`. -/
 theorem hasHilbertPolynomial_extendQuotient_iff
-    (M : Modules.{u, u} B S hS D.Y.1 D.Y.2)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.1)
+    (M : Modules.{u, u} B S hS D.Y.obj D.Y.property)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).property M]
+        (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).property M]
     (P : ℤ → ℤ) (T : SchemesOver D.base) (K : Subobject (D.sourceSituation.baseChangeModule T))
     (hK : K ∈ D.sourceSituation.properlySupportedQuotients T) :
     @CoherentObject.HasHilbertPolynomial B S hS D.targetSituation.toCoherentSituation M hM P

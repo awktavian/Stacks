@@ -27,16 +27,12 @@ open Stacks.Cohomology.SiteModules
 
 universe u
 
-attribute [local instance 1]
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
 
 
 /-- The image of `0` in `𝒦(V)` is `0`. -/
@@ -47,7 +43,7 @@ theorem chartKernelSection_zero : chartKernelSection B S hS f d 0 = 0 := by
 
 /-- The restriction to a chart `q : D ⟶ V` of the image in `𝒦(V)` of an element of `H`, as a
 section of `𝒦` over `D`. -/
-abbrev chartKernelSectionRestrict {D : SmallEtale B S hS X.1} (q : D ⟶ d.U)
+abbrev chartKernelSectionRestrict {D : SmallEtale B S hS X.obj} (q : D ⟶ d.U)
     (x : chartH1 B S hS f d) : (naiveCotangentKernel B S hS f).val.obj (op D) :=
   ((naiveCotangentKernel B S hS f).val.map q.op).hom (chartKernelSection B S hS f d x)
 
@@ -57,7 +53,7 @@ theorem chartKernelSection_mem_span {n : ℕ} (h : Fin n → chartH1 B S hS f d)
     (hspan : letI := chartDiagramAlgebraInst B S hS f d
       Submodule.span (ToType ((smallEtaleRingedTopos B S hS X).O.obj.obj (op d.U)))
         (Set.range h) = ⊤)
-    {D : SmallEtale B S hS X.1} (q : D ⟶ d.U) (x : chartH1 B S hS f d) :
+    {D : SmallEtale B S hS X.obj} (q : D ⟶ d.U) (x : chartH1 B S hS f d) :
     chartKernelSectionRestrict B S hS f d q x ∈
       Submodule.span ((Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedTopos B S hS X).O).obj.obj (op D))
@@ -113,10 +109,7 @@ theorem chartKernelPresheafHom_mem_span {n : ℕ} (h : Fin n → chartH1 B S hS 
       Submodule.span ((Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedTopos B S hS X).O).obj.obj (op W.left))
         (Set.range fun i => chartKernelSectionRestrict B S hS f d W.hom (h i)) := by
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    rw [map_zero]
-    exact Submodule.zero_mem _
+  induction t using TensorProduct.inductionOn with
   | tmul a m =>
     have e1 : chartKernelPresheafHomApp B S hS f d W (a ⊗ₜ m) =
         (show (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -137,15 +130,15 @@ theorem chartKernelPresheafHom_mem_span {n : ℕ} (h : Fin n → chartH1 B S hS 
 `𝒦` over a chart `p : U ⟶ V` is, on a covering sieve of `U`, a combination of the restrictions of
 the images of the family. -/
 theorem naiveCotangentKernel_exists_sum_eq
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     {n : ℕ} (h : Fin n → chartH1 B S hS f d)
     (hspan : letI := chartDiagramAlgebraInst B S hS f d
       Submodule.span (ToType ((smallEtaleRingedTopos B S hS X).O.obj.obj (op d.U)))
         (Set.range h) = ⊤)
-    (U : SmallEtale B S hS X.1) (p : U ⟶ d.U)
+    (U : SmallEtale B S hS X.obj) (p : U ⟶ d.U)
     (y : (naiveCotangentKernel B S hS f).val.obj (op U)) :
-    ∃ T : Sieve U, T ∈ SmallEtale.topology B S hS X.1 U ∧ ∀ ⦃D : SmallEtale B S hS X.1⦄
+    ∃ T : Sieve U, T ∈ SmallEtale.topology B S hS X.obj U ∧ ∀ ⦃D : SmallEtale B S hS X.obj⦄
       (k : D ⟶ U), T.arrows k → ∃ c : Fin n → (Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedTopos B S hS X).O).obj.obj (op D),
         ∑ i, c i • chartKernelSectionRestrict B S hS f d (k ≫ p) (h i) =

@@ -67,7 +67,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 attribute [local implicit_reducible] _root_.AlgebraicGeometry.Scheme.Modules
   _root_.AlgebraicGeometry.Scheme.Modules.Hom _root_.AlgebraicGeometry.Scheme.Modules.instCategory
-  _root_.AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf CategoryTheory.sheafCompose
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor

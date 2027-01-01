@@ -36,7 +36,7 @@ devices are needed.
 First, the ambient category of `CategoryTheory.Limits.biproduct.mapIso` is pinned, with
 `(C := DerivedCategory (S.componentRingedTopos O m).Modules)`. Its two families live at the two
 spellings of the module category of the degree-`m` component —
-`AlgebraicGeometry.RingedTopos.Modules` of `…componentRingedTopos` for the target, and
+`AlgebraicGeometry.RingedSite.Modules` of `…componentRingedTopos` for the target, and
 `SheafOfModules` over `…componentRingSheaf` for the source — and left to itself the elaborator
 takes the ambient category from the source family and then asks for the biproduct of the target
 family at that spelling, which instance search does not find. Pinning it makes the target family's
@@ -59,6 +59,11 @@ is why it reads as a universe or metavariable problem and is neither.
 * [Stacks Project, Tag 09WE](https://stacks.math.columbia.edu/tag/09WE)
 * [Stacks Project, Tag 0D72](https://stacks.math.columbia.edu/tag/0D72)
 -/
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
 
 @[expose] public noncomputable section
 

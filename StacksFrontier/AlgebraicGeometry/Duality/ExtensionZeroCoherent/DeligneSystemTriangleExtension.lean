@@ -386,7 +386,7 @@ public def mappingConeTriangleFunctor {C J : Type*} [Category C] [Category J] [P
     change CochainComplex.mappingCone.map (α.app n) (α.app n)
       (P.map (𝟙 n)) (Q.map (𝟙 n)) (α.naturality (𝟙 n)).symm = 𝟙 _
     convert CochainComplex.mappingCone.map_id (α.app n) using 1
-    all_goals simp only [P.map_id, Q.map_id]
+    simp only [P.map_id, Q.map_id]
   map_comp {n m k} t t' := by
     refine Triangle.hom_ext _ _ (P.map_comp t t') (Q.map_comp t t') ?_
     change CochainComplex.mappingCone.map (α.app n) (α.app k)

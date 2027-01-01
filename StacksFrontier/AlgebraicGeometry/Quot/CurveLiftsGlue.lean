@@ -96,7 +96,7 @@ theorem comp_homToSchemeSpace {y₀ y y' : CurveFamily B hZ} (hy₀ : y₀.total
     f ≫ homToSchemeSpace hy hW t ht bm g hg = homToSchemeSpace hy₀ hW t ht bm₀ g₀ hg₀ := by
   subst hbm hgg
   refine Hom.ext rfl ?_
-  show f.totalMap ≫ (totalSpaceIso hy).inv ≫ schemeSpaceMap (integerSiteHom g) ≫
+  change f.totalMap ≫ (totalSpaceIso hy).inv ≫ schemeSpaceMap (integerSiteHom g) ≫
       eqToHom hW.symm = (totalSpaceIso hy₀).inv ≫ schemeSpaceMap (integerSiteHom
         ((BigFppfOver.toScheme B integerBase hZ).map (totalSiteMap hy hy₀ f) ≫ g)) ≫
       eqToHom hW.symm
@@ -107,7 +107,7 @@ theorem comp_homToSchemeSpace {y₀ y y' : CurveFamily B hZ} (hy₀ : y₀.total
       (totalSiteIso hy).hom := by
     rw [yoneda_map_totalSiteMap hy hy₀ f]
     simp
-  show f.totalMap.hom ≫ (totalSiteIso hy).inv ≫ yoneda.map (integerSiteHom g) =
+  change f.totalMap.hom ≫ (totalSiteIso hy).inv ≫ yoneda.map (integerSiteHom g) =
     (totalSiteIso hy₀).inv ≫ yoneda.map (integerSiteHom
         ((BigFppfOver.toScheme B integerBase hZ).map (totalSiteMap hy hy₀ f) ≫ g))
   rw [h']
@@ -181,7 +181,7 @@ abbrev liftTotalScheme {L : SiteModule k B} (b : Lift x hx L) : Scheme.{u} :=
 abbrev liftRestriction {L : SiteModule k B} (b : Lift x hx L) :
     totalScheme x hx ⟶ liftTotalScheme x hx b :=
   (BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap
-    (isRepresentable_total_lift x hx b) (isRepresentable_total x hx) b.1.hom)
+    (isRepresentable_total_lift x hx b) (isRepresentable_total x hx) b.val.hom)
 
 /-- The total space of `x` is the pullback of the total space of a lift along the closed
 immersion of bases. -/
@@ -191,8 +191,8 @@ theorem isPullback_liftRestriction {L : SiteModule k B} (b : Lift x hx L) :
         (CurveFamily.totalSiteToBase (isRepresentable_total x hx)))
       ((BigFppfOver.toScheme B integerBase hZ).map
         (CurveFamily.totalSiteToBase (isRepresentable_total_lift x hx b)))
-      ((BigFppfOver.toScheme B integerBase hZ).map b.1.hom.baseMap) :=
-  (CurveFamily.isPullback_totalSite _ _ b.1.hom).map (BigFppfOver.toScheme B integerBase hZ)
+      ((BigFppfOver.toScheme B integerBase hZ).map b.val.hom.baseMap) :=
+  (CurveFamily.isPullback_totalSite _ _ b.val.hom).map (BigFppfOver.toScheme B integerBase hZ)
 
 /-- The closed immersion of the total space of `x` into the total space of a lift is a
 thickening. -/
@@ -215,14 +215,14 @@ abbrev gluedScheme : Scheme.{u} := pushout (liftRestriction x hx b₂) (liftRest
 /-- The morphism of bases underlying a lift is a finite-order thickening. -/
 theorem isFiniteOrderThickening_lift_hom {L : SiteModule k B} (b : Lift x hx L) :
     Stacks.Thickenings.IsFiniteOrderThickening
-      ((BigFppfOver.toScheme B integerBase hZ).map b.1.hom.baseMap) := by
+      ((BigFppfOver.toScheme B integerBase hZ).map b.val.hom.baseMap) := by
   rw [baseMap_lift_hom x hx b]
   exact isFiniteOrderThickening_map_eqToHom_comp_comp _ _ _
     (isFiniteOrderThickening_toScheme_squareZeroArrow (hk := hk) (toS := toS) L)
 
 /-- The morphism of bases underlying a lift is a closed immersion of schemes. -/
 instance {L : SiteModule k B} (b : Lift x hx L) :
-    IsClosedImmersion ((BigFppfOver.toScheme B integerBase hZ).map b.1.hom.baseMap) :=
+    IsClosedImmersion ((BigFppfOver.toScheme B integerBase hZ).map b.val.hom.baseMap) :=
   (isThickening_lift_hom x hx b).1
 
 omit [Field k] in
@@ -241,14 +241,14 @@ theorem eqToHom_comp_comp_eqToHom_self {C : Type*} [Category C] {X Y Z : C} (e :
 
 /-- The inclusion of the base of a lift over `k[M]` into `Spec k[M × N]`. -/
 abbrev glueBaseFst (N : SiteModule k B) :
-    (curvesProjectionOver B hZ).obj b₁.1.right ⟶
+    (curvesProjectionOver B hZ).obj b₁.val.right ⟶
       squareZeroOver k B integerBase hZ toS (siteModuleProd k B hk M N) :=
   eqToHom (liftAlong_base_obj (curvesProjectionOver B hZ) x (arrow x hx M) b₁) ≫
     squareZeroOverMap k B integerBase hZ toS (siteModuleFst k B hk M N)
 
 /-- The inclusion of the base of a lift over `k[N]` into `Spec k[M × N]`. -/
 abbrev glueBaseSnd (M : SiteModule k B) :
-    (curvesProjectionOver B hZ).obj b₂.1.right ⟶
+    (curvesProjectionOver B hZ).obj b₂.val.right ⟶
       squareZeroOver k B integerBase hZ toS (siteModuleProd k B hk M N) :=
   eqToHom (liftAlong_base_obj (curvesProjectionOver B hZ) x (arrow x hx N) b₂) ≫
     squareZeroOverMap k B integerBase hZ toS (siteModuleSnd k B hk M N)
@@ -256,7 +256,7 @@ abbrev glueBaseSnd (M : SiteModule k B) :
 /-- The composite `Spec k ⟶ Spec k[M] ⟶ Spec k[M × N]` is the square-zero immersion of
 `Spec k` into `Spec k[M × N]`. -/
 theorem baseMap_comp_glueBaseFst :
-    b₁.1.hom.baseMap ≫ glueBaseFst x hx b₁ N = arrow x hx (siteModuleProd k B hk M N) := by
+    b₁.val.hom.baseMap ≫ glueBaseFst x hx b₁ N = arrow x hx (siteModuleProd k B hk M N) := by
   rw [baseMap_lift_hom x hx b₁]
   refine (comp_comp_eqToHom_comp_eqToHom _ _ _ _).trans ?_
   rw [squareZeroArrow_naturality]
@@ -265,7 +265,7 @@ theorem baseMap_comp_glueBaseFst :
 /-- The composite `Spec k ⟶ Spec k[N] ⟶ Spec k[M × N]` is the square-zero immersion of
 `Spec k` into `Spec k[M × N]`. -/
 theorem baseMap_comp_glueBaseSnd :
-    b₂.1.hom.baseMap ≫ glueBaseSnd x hx b₂ M = arrow x hx (siteModuleProd k B hk M N) := by
+    b₂.val.hom.baseMap ≫ glueBaseSnd x hx b₂ M = arrow x hx (siteModuleProd k B hk M N) := by
   rw [baseMap_lift_hom x hx b₂]
   refine (comp_comp_eqToHom_comp_eqToHom _ _ _ _).trans ?_
   rw [squareZeroArrow_naturality]
@@ -273,8 +273,8 @@ theorem baseMap_comp_glueBaseSnd :
 
 /-- The base of the gluing: `Spec k[M × N]` is the pushout of the bases of the two lifts. -/
 theorem isPushout_glueBase :
-    IsPushout ((BigFppfOver.toScheme B integerBase hZ).map b₂.1.hom.baseMap)
-      ((BigFppfOver.toScheme B integerBase hZ).map b₁.1.hom.baseMap)
+    IsPushout ((BigFppfOver.toScheme B integerBase hZ).map b₂.val.hom.baseMap)
+      ((BigFppfOver.toScheme B integerBase hZ).map b₁.val.hom.baseMap)
       ((BigFppfOver.toScheme B integerBase hZ).map (glueBaseSnd x hx b₂ M))
       ((BigFppfOver.toScheme B integerBase hZ).map (glueBaseFst x hx b₁ N)) :=
   isPushout_map_of_eqToHom_conj hx
@@ -287,10 +287,10 @@ theorem isPushout_glueBase :
 /-- Two maps out of the bases of the lifts that agree on the base of `x` give agreeing composites
 from the total space of `x`. -/
 private theorem liftRestriction_comp_comp_eq {T : Scheme.{u}}
-    (e₂ : (BigFppfOver.toScheme B integerBase hZ).obj b₂.1.right.base ⟶ T)
-    (e₁ : (BigFppfOver.toScheme B integerBase hZ).obj b₁.1.right.base ⟶ T)
-    (h : (BigFppfOver.toScheme B integerBase hZ).map b₂.1.hom.baseMap ≫ e₂ =
-      (BigFppfOver.toScheme B integerBase hZ).map b₁.1.hom.baseMap ≫ e₁) :
+    (e₂ : (BigFppfOver.toScheme B integerBase hZ).obj b₂.val.right.base ⟶ T)
+    (e₁ : (BigFppfOver.toScheme B integerBase hZ).obj b₁.val.right.base ⟶ T)
+    (h : (BigFppfOver.toScheme B integerBase hZ).map b₂.val.hom.baseMap ≫ e₂ =
+      (BigFppfOver.toScheme B integerBase hZ).map b₁.val.hom.baseMap ≫ e₁) :
     liftRestriction x hx b₂ ≫ (BigFppfOver.toScheme B integerBase hZ).map
         (CurveFamily.totalSiteToBase (isRepresentable_total_lift x hx b₂)) ≫ e₂ =
       liftRestriction x hx b₁ ≫ (BigFppfOver.toScheme B integerBase hZ).map
@@ -370,7 +370,7 @@ theorem isPullback_gluedSpecial :
       (gluedToBase x hx b₁ b₂)
       ((BigFppfOver.toScheme B integerBase hZ).map (arrow x hx (siteModuleProd k B hk M N))) := by
   have h := (isPullback_liftRestriction x hx b₁).paste_horiz (isPullback_glued x hx b₁ b₂).1
-  have he : (BigFppfOver.toScheme B integerBase hZ).map b₁.1.hom.baseMap ≫
+  have he : (BigFppfOver.toScheme B integerBase hZ).map b₁.val.hom.baseMap ≫
       (BigFppfOver.toScheme B integerBase hZ).map (glueBaseFst x hx b₁ N) =
       (BigFppfOver.toScheme B integerBase hZ).map (arrow x hx (siteModuleProd k B hk M N)) :=
     ((BigFppfOver.toScheme B integerBase hZ).map_comp _ _).symm.trans
@@ -482,24 +482,24 @@ def gluedArrow : x ⟶ gluedFamily x hx b₁ b₂ :=
     (isPullback_gluedSpecial x hx b₁ b₂)
 
 /-- The morphism from the lift over `k[M]` to the glued family. -/
-def gluedFst : b₁.1.right ⟶ gluedFamily x hx b₁ b₂ :=
+def gluedFst : b₁.val.right ⟶ gluedFamily x hx b₁ b₂ :=
   CurveFamily.homToSchemeSpace (isRepresentable_total_lift x hx b₁) rfl
     (gluedSiteToBase x hx b₁ b₂) (Category.id_comp _).symm (glueBaseFst x hx b₁ N)
     (pushout.inr _ _) (isPullback_glued x hx b₁ b₂).1
 
 /-- The morphism from the lift over `k[N]` to the glued family. -/
-def gluedSnd : b₂.1.right ⟶ gluedFamily x hx b₁ b₂ :=
+def gluedSnd : b₂.val.right ⟶ gluedFamily x hx b₁ b₂ :=
   CurveFamily.homToSchemeSpace (isRepresentable_total_lift x hx b₂) rfl
     (gluedSiteToBase x hx b₁ b₂) (Category.id_comp _).symm (glueBaseSnd x hx b₂ M)
     (pushout.inl _ _) (isPullback_glued x hx b₁ b₂).2
 
 /-- The morphism from `x` to the lift over `k[M]`, followed by `gluedFst`, is `gluedArrow`. -/
-theorem hom_comp_gluedFst : b₁.1.hom ≫ gluedFst x hx b₁ b₂ = gluedArrow x hx b₁ b₂ :=
+theorem hom_comp_gluedFst : b₁.val.hom ≫ gluedFst x hx b₁ b₂ = gluedArrow x hx b₁ b₂ :=
   CurveFamily.comp_homToSchemeSpace _ _ _ _ _ _ _ _ _ _ (baseMap_comp_glueBaseFst x hx b₁) _ _
     rfl
 
 /-- The morphism from `x` to the lift over `k[N]`, followed by `gluedSnd`, is `gluedArrow`. -/
-theorem hom_comp_gluedSnd : b₂.1.hom ≫ gluedSnd x hx b₁ b₂ = gluedArrow x hx b₁ b₂ :=
+theorem hom_comp_gluedSnd : b₂.val.hom ≫ gluedSnd x hx b₁ b₂ = gluedArrow x hx b₁ b₂ :=
   CurveFamily.comp_homToSchemeSpace _ _ _ _ _ _ _ _ _ _ (baseMap_comp_glueBaseSnd x hx b₂) _ _
     pushout.condition
 
@@ -511,11 +511,11 @@ def gluedLift : Lift x hx (siteModuleProd k B hk M N) :=
     infer_instance)
 
 /-- The morphism of lifts from the lift over `k[M]` to the glued lift. -/
-def gluedFstHom : b₁.1 ⟶ (gluedLift x hx b₁ b₂).1 :=
+def gluedFstHom : b₁.val ⟶ (gluedLift x hx b₁ b₂).val :=
   Under.homMk (gluedFst x hx b₁ b₂) (hom_comp_gluedFst x hx b₁ b₂)
 
 /-- The morphism of lifts from the lift over `k[N]` to the glued lift. -/
-def gluedSndHom : b₂.1 ⟶ (gluedLift x hx b₁ b₂).1 :=
+def gluedSndHom : b₂.val ⟶ (gluedLift x hx b₁ b₂).val :=
   Under.homMk (gluedSnd x hx b₁ b₂) (hom_comp_gluedSnd x hx b₁ b₂)
 
 /-- The morphism `gluedFstHom` lies over `baseFst x hx M N`. -/
@@ -574,7 +574,7 @@ theorem liftClasses_product_bijective (hp : (curvesProjectionOver B hZ).IsFibere
     have hφ : ∀ (d : (Under.post (curvesProjectionOver B hZ)).Fiber
         (Under.mk (arrow x hx (siteModuleProd k B hk M N)))) {U} (g : U ⟶ _),
         (Under.post (curvesProjectionOver B hZ)).IsHomLift g
-          (Functor.IsPreFibered.pullbackMap d.2 g) := fun _ _ _ => inferInstance
+          (Functor.IsPreFibered.pullbackMap d.property g) := fun _ _ _ => inferInstance
     obtain ⟨θ, -, -⟩ := existsUnique_fiberHom x hx (hφ c (baseFst x hx M N))
       (hφ c (baseSnd x hx M N)) (hφ c' (baseFst x hx M N)) (hφ c' (baseSnd x hx M N))
       θ₁.hom θ₂.hom

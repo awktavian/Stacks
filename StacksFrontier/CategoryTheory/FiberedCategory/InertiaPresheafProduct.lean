@@ -75,7 +75,7 @@ structure Functor.VerticalAutCoordinates (p : D ⥤ C) (P : Cᵒᵖ ⥤ Type v�
   /-- A morphism of `D` commutes with two vertical automorphisms exactly when the coordinate of
   the one at its target restricts to the coordinate of the one at its source. -/
   comm {x y : D} (f : x ⟶ y) (a : p.VerticalAut x) (b : p.VerticalAut y) :
-    f ≫ b.1.asIso.hom = a.1.asIso.hom ≫ f ↔ P.map (p.map f).op (equiv y b) = equiv x a
+    f ≫ b.val.asIso.hom = a.val.asIso.hom ≫ f ↔ P.map (p.map f).op (equiv y b) = equiv x a
 
 namespace PresheafOfCategories
 

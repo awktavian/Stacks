@@ -84,24 +84,24 @@ def stalkLengthNat (F : X.Modules) (x : X) : ℕ :=
 length. -/
 theorem length_stalk_ne_top_of_isCoherent [IsProper f] (ξ : genericPointsOne X)
     (F : X.Modules) (hF : _root_.SheafOfModules.IsCoherent F) :
-    Module.length (X.presheaf.stalk ξ.1) (F.presheaf.stalk ξ.1) ≠ ⊤ := by
+    Module.length (X.presheaf.stalk ξ.val) (F.presheaf.stalk ξ.val) ≠ ⊤ := by
   have : IsNoetherian X := isNoetherian_of_isProper_over_field k f
   have := hF
   have : F.IsFiniteType := hF.isFiniteType
-  have hdim : ringKrullDim (X.presheaf.stalk ξ.1) = 0 := by
+  have hdim : ringKrullDim (X.presheaf.stalk ξ.val) = 0 := by
     rw [_root_.AlgebraicGeometry.ringKrullDim_stalk_eq_coheight]
-    have hcoheight : Order.coheight ξ.1 = 0 :=
+    have hcoheight : Order.coheight ξ.val = 0 :=
       Order.coheight_eq_zero.mpr
-        (isMax_of_mem_genericPoints ξ.1 (mem_genericPointsOne_iff.mp ξ.2).1)
+        (isMax_of_mem_genericPoints ξ.val (mem_genericPointsOne_iff.mp ξ.property).1)
     simpa only [WithBot.coe_zero] using congrArg (fun d : ℕ∞ => (d : WithBot ℕ∞)) hcoheight
-  have : Ring.KrullDimLE 0 (X.presheaf.stalk ξ.1) :=
+  have : Ring.KrullDimLE 0 (X.presheaf.stalk ξ.val) :=
     Ring.krullDimLE_iff.mpr (by rw [hdim]; exact le_rfl)
-  have : IsArtinianRing (X.presheaf.stalk ξ.1) :=
+  have : IsArtinianRing (X.presheaf.stalk ξ.val) :=
     isArtinianRing_iff_krullDimLE_zero.mpr inferInstance
-  have : Module.Finite (X.presheaf.stalk ξ.1) (F.presheaf.stalk ξ.1) :=
-    _root_.SheafOfModules.finite_stalk X.sheaf F ξ.1
-  have hart : IsArtinian (X.presheaf.stalk ξ.1) (F.presheaf.stalk ξ.1) := inferInstance
-  have hnoe : IsNoetherian (X.presheaf.stalk ξ.1) (F.presheaf.stalk ξ.1) := inferInstance
+  have : Module.Finite (X.presheaf.stalk ξ.val) (F.presheaf.stalk ξ.val) :=
+    _root_.SheafOfModules.finite_stalk X.sheaf F ξ.val
+  have hart : IsArtinian (X.presheaf.stalk ξ.val) (F.presheaf.stalk ξ.val) := inferInstance
+  have hnoe : IsNoetherian (X.presheaf.stalk ξ.val) (F.presheaf.stalk ξ.val) := inferInstance
   exact Module.length_ne_top
 
 /-- The stalk length is additive along a short exact sequence of coherent modules at a generic
@@ -109,8 +109,8 @@ point. -/
 theorem stalkLengthNat_add_of_shortExact [IsProper f] (ξ : genericPointsOne X)
     {S : ShortComplex X.Modules} (hS : S.ShortExact)
     (h₁ : _root_.SheafOfModules.IsCoherent S.X₁) (h₃ : _root_.SheafOfModules.IsCoherent S.X₃) :
-    stalkLengthNat S.X₂ ξ.1 = stalkLengthNat S.X₁ ξ.1 + stalkLengthNat S.X₃ ξ.1 := by
-  have h := _root_.AlgebraicGeometry.length_stalk_add_of_shortExact hS ξ.1
+    stalkLengthNat S.X₂ ξ.val = stalkLengthNat S.X₁ ξ.val + stalkLengthNat S.X₃ ξ.val := by
+  have h := _root_.AlgebraicGeometry.length_stalk_add_of_shortExact hS ξ.val
   unfold stalkLengthNat
   rw [h, ENat.toNat_add (length_stalk_ne_top_of_isCoherent k f ξ S.X₁ h₁)
     (length_stalk_ne_top_of_isCoherent k f ξ S.X₃ h₃)]
@@ -118,11 +118,11 @@ theorem stalkLengthNat_add_of_shortExact [IsProper f] (ξ : genericPointsOne X)
 /-- The stalk length of a zero coherent module vanishes at a generic point. -/
 theorem stalkLengthNat_eq_zero_of_isZero [IsProper f] (ξ : genericPointsOne X)
     {F : X.Modules} (hF : _root_.SheafOfModules.IsCoherent F) (hz : IsZero F) :
-    stalkLengthNat F ξ.1 = 0 := by
+    stalkLengthNat F ξ.val = 0 := by
   have hse : (ShortComplex.mk (𝟙 F) (𝟙 F) (hz.eq_of_src (𝟙 F ≫ 𝟙 F) 0)).ShortExact :=
     { exact := ShortComplex.exact_of_isZero_X₂ _ hz }
   have h := stalkLengthNat_add_of_shortExact k f ξ hse hF hF
-  change stalkLengthNat F ξ.1 = stalkLengthNat F ξ.1 + stalkLengthNat F ξ.1 at h
+  change stalkLengthNat F ξ.val = stalkLengthNat F ξ.val + stalkLengthNat F ξ.val at h
   omega
 
 /-- The quantity of [Stacks, Tag 0AYU] at the structure sheaf is the degree. -/
@@ -293,19 +293,19 @@ theorem eulerCharacteristicTensorSheafSub_pushforward_eq_fiberRank_mul [IsProper
 with integral source, that source has dimension one.** -/
 theorem topologicalKrullDim_eq_one_of_mem_range {Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] [IsIntegral Z] (ξ : genericPointsOne X)
-    (hmem : (ξ.1 : X) ∈ Set.range (ConcreteCategory.hom i.base)) :
+    (hmem : (ξ.val : X) ∈ Set.range (ConcreteCategory.hom i.base)) :
     topologicalKrullDim (Z : Type u) = 1 := by
-  have hg := genericPoint_eq_of_mem_range i ξ.1 (mem_genericPointsOne_iff.mp ξ.2).1 hmem
-  have hr : Set.range (ConcreteCategory.hom i.base) = closure ({(ξ.1 : X)} : Set X) := by
+  have hg := genericPoint_eq_of_mem_range i ξ.val (mem_genericPointsOne_iff.mp ξ.property).1 hmem
+  have hr : Set.range (ConcreteCategory.hom i.base) = closure ({(ξ.val : X)} : Set X) := by
     rw [← hg, ← support_ker_eq_closure_genericPoint i, Scheme.Hom.support_ker,
       i.isClosedEmbedding.isClosed_range.closure_eq]
   calc topologicalKrullDim (Z : Type u)
       = topologicalKrullDim (Set.range (ConcreteCategory.hom i.base)) :=
         IsHomeomorph.topologicalKrullDim_eq _
           (i.isClosedEmbedding.isEmbedding.toHomeomorph).isHomeomorph
-    _ = topologicalKrullDim (closure ({(ξ.1 : X)} : Set X)) :=
+    _ = topologicalKrullDim (closure ({(ξ.val : X)} : Set X)) :=
         IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.setCongr hr).isHomeomorph
-    _ = 1 := (mem_genericPointsOne_iff.mp ξ.2).2
+    _ = 1 := (mem_genericPointsOne_iff.mp ξ.property).2
 
 /-- The stalk length at the generic point of the direct image of a module of finite type from an
 integral closed subscheme is the fibre rank of that module at the generic point. -/
@@ -323,10 +323,10 @@ theorem stalkLengthNat_pushforward_genericPoint {Z : Scheme.{u}} (i : Z ⟶ X)
 /-- The stalk length of the structure sheaf at the generic point of a one-dimensional component
 is the multiplicity of that component. -/
 theorem stalkLengthNat_unit (ξ : genericPointsOne X) :
-    stalkLengthNat (_root_.SheafOfModules.unit X.ringCatSheaf) ξ.1 =
+    stalkLengthNat (_root_.SheafOfModules.unit X.ringCatSheaf) ξ.val =
       componentMultiplicity X ξ := by
   unfold stalkLengthNat componentMultiplicity
-  rw [(Stacks.UnitStalk.unitStalkLinearEquiv X ξ.1).length_eq]
+  rw [(Stacks.UnitStalk.unitStalkLinearEquiv X ξ.val).length_eq]
 
 /-! ### The dévissage of [Stacks, Tag 01YF] applied to the quantity of [Stacks, Tag 0AYU] -/
 
@@ -340,7 +340,7 @@ theorem eulerCharacteristicTensorSheafSub_eq_sum_stalkLengthNat [IsProper f]
     (F : X.Modules) (hF : _root_.SheafOfModules.IsCoherent F) :
     eulerCharacteristicTensorSheafSub k f E hE rank F hF =
       ∑ ξ : genericPointsOne X,
-        (stalkLengthNat F ξ.1 : ℤ) * componentDegree k f hX E rank ξ := by
+        (stalkLengthNat F ξ.val : ℤ) * componentDegree k f hX E rank ξ := by
   classical
   have : _root_.AlgebraicGeometry.IsNoetherian X := isNoetherian_of_isProper_over_field k f
   have h02O6 :=
@@ -348,7 +348,7 @@ theorem eulerCharacteristicTensorSheafSub_eq_sum_stalkLengthNat [IsProper f]
   set P : X.Modules → Prop := fun G => ∀ hG : _root_.SheafOfModules.IsCoherent G,
     eulerCharacteristicTensorSheafSub k f E hE rank G hG =
       ∑ ξ : genericPointsOne X,
-        (stalkLengthNat G ξ.1 : ℤ) * componentDegree k f hX E rank ξ with hPdef
+        (stalkLengthNat G ξ.val : ℤ) * componentDegree k f hX E rank ξ with hPdef
   refine (CoherentDevissage.property_of_forall_hasIdealFiltration P
     (fun G hG => @CoherentDevissage.hasIdealFiltration X _ G hG) ?_ ?_ ?_ F hF) hF
   · intro hG
@@ -374,13 +374,13 @@ theorem eulerCharacteristicTensorSheafSub_eq_sum_stalkLengthNat [IsProper f]
       CoherentDevissageGlue.isCoherent_of_isQuasicoherent_submodule_unit I
     rcases topologicalKrullDim_le_zero_or_eq_one i hX with hd | hd
     · have hout : ∀ ξ : genericPointsOne X,
-          (ξ.1 : X) ∉ Set.range (ConcreteCategory.hom i.base) := by
+          (ξ.val : X) ∉ Set.range (ConcreteCategory.hom i.base) := by
         intro ξ hmem
         rw [topologicalKrullDim_eq_one_of_mem_range i ξ hmem] at hd
         exact absurd hd (by norm_num)
       rw [eulerCharacteristicTensorSheafSub_pushforward_eq_zero k f i hd E hE rank _ hG]
       refine (Finset.sum_eq_zero fun ξ _ => ?_).symm
-      rw [stalkLengthNat_pushforward_eq_zero_of_notMemRange i I.toSheafOfModules ξ.1 (hout ξ)]
+      rw [stalkLengthNat_pushforward_eq_zero_of_notMemRange i I.toSheafOfModules ξ.val (hout ξ)]
       simp
     · rw [eulerCharacteristicTensorSheafSub_pushforward_eq_fiberRank_mul k f hX i hd E hE rank
         I.toSheafOfModules hIcoh hG]
@@ -389,11 +389,12 @@ theorem eulerCharacteristicTensorSheafSub_eq_sum_stalkLengthNat [IsProper f]
           genericPointsOne X) (Finset.mem_univ _) ?_).symm
       · rw [stalkLengthNat_pushforward_genericPoint i I.toSheafOfModules hIcoh.isFiniteType]
       · intro η _ hη
-        have hout : (η.1 : X) ∉ Set.range (ConcreteCategory.hom i.base) := by
+        have hout : (η.val : X) ∉ Set.range (ConcreteCategory.hom i.base) := by
           intro hmem
           exact hη (Subtype.ext
-            (genericPoint_eq_of_mem_range i η.1 (mem_genericPointsOne_iff.mp η.2).1 hmem).symm)
-        rw [stalkLengthNat_pushforward_eq_zero_of_notMemRange i I.toSheafOfModules η.1 hout]
+            (genericPoint_eq_of_mem_range i η.val (mem_genericPointsOne_iff.mp η.property).1
+                hmem).symm)
+        rw [stalkLengthNat_pushforward_eq_zero_of_notMemRange i I.toSheafOfModules η.val hout]
         simp
 
 /-! ### [Stacks, Tag 0AYW] -/

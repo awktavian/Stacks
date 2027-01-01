@@ -49,14 +49,18 @@ All in the namespace `AlgebraicGeometry.Space`.
 * [Stacks Project, Tag 08F4](https://stacks.math.columbia.edu/tag/08F4)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isTriangulated_derivedCategoryB_isQuasicoherentOnSite
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
   CategoryTheory.ObjectProperty
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open CategoryTheory.PushforwardMayerVietoris
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe w u
 
@@ -72,27 +76,27 @@ attribute [local instance] etaleModulePullback_additive
 
 /-- The derived direct image `Rj_*` of a morphism has a shift commutation making it exact. -/
 private theorem exists_commShift_isTriangulated {Y W : AlgebraicSpaces B S hS} (j : Y ⟶ W)
-    (Rj : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (Rj : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (αj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
     [Rj.IsRightDerivedFunctor αj
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))] :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))] :
     ∃ _ : Rj.CommShift ℤ, Rj.IsTriangulated :=
   ⟨Functor.IsRightDerivedFunctor.commShift Rj αj
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) ℤ,
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) ℤ,
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
       (modulePushforward B S hS j) Rj αj⟩
 
 section EtaleStep
 
 variable {Y W : AlgebraicSpaces B S hS} (j : Y ⟶ W) (hj : IsEtale B S hS j.hom)
-  (Rj : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+  (Rj : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
   (αj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
   [Rj.IsRightDerivedFunctor αj
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
 
 include hj αj in
 /-- For an étale `j : Y ⟶ W`, the derived direct image carries the right orthogonal of
@@ -100,15 +104,16 @@ include hj αj in
 under `j^* ⊣ Rj_*` to a morphism `j^*M ⟶ Q`, and `j^*M` has quasi-coherent cohomology
 (Stacks 08F4). -/
 theorem rightOrthogonal_derivedPushforward_of_isEtale
-    (Q : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (Q : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (hQ : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightOrthogonal Q) :
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightOrthogonal Q) :
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))).rightOrthogonal (Rj.obj Q) := by
+      (ringSheaf
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).rightOrthogonal (Rj.obj Q) := by
   intro M g hM
   obtain ⟨_, _⟩ := exists_commShift_isTriangulated B S hS j Rj αj
   let adj := Stacks.DerivedFunctor.derivedAdjunction (etaleModulePullbackAdjunction B S hS j hj)
-    Rj αj (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2)
+    Rj αj (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property)
   have h0 : (adj.homEquiv M Q).symm g = 0 :=
     hQ _ (derivedQuasicoherent_etaleModulePullback B S hS j hj M hM)
   rw [← (adj.homEquiv M Q).apply_symm_apply g, h0, Adjunction.homEquiv_unit,
@@ -120,22 +125,23 @@ adjoint and `Rj_*` carries `D_QCoh(𝒪_Y)` into `D_QCoh(𝒪_W)`, then `Rj_*L` 
 object right orthogonal to `D_QCoh(𝒪_W)` by an object of `D_QCoh(𝒪_W)`, for every `L`. -/
 theorem extensionProduct_derivedPushforward_of_isEtale
     (hY : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).ι.IsLeftAdjoint)
-    (hqc : ∀ E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2),
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))).ι.IsLeftAdjoint)
+    (hqc : ∀ E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property),
       DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) E →
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)) E →
       DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)) (Rj.obj E))
-    (L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :
+        (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)) (Rj.obj E))
+    (L : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) :
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))).extensionProduct
+      (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))).extensionProduct
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))).rightOrthogonal (Rj.obj L) := by
+        (ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).rightOrthogonal (Rj.obj L) := by
   have hL : (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).extensionProduct
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))).extensionProduct
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightOrthogonal L := by
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightOrthogonal L := by
     rw [((isLeftAdjoint_ι_iff_extensionProduct_rightOrthogonal_eq_top_and_isSaturated _).1).1 hY]
     trivial
   obtain ⟨E, Q, f, g, h, hTr, hE, hQ⟩ := hL
@@ -148,23 +154,23 @@ end EtaleStep
 /-- `R(j_*((-)|_Y))` is `Rj_*` after restriction, on objects. -/
 theorem nonempty_restrictPush_obj_iso {Y W : AlgebraicSpaces B S hS} (j : Y ⟶ W)
     (hj : IsEtale B S hS j.hom)
-    (R : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (R : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (αR : (etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor αR
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
-    (Rj : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
+    (Rj : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (αj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
     [Rj.IsRightDerivedFunctor αj
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     Nonempty (R.obj E ≅
       Rj.obj ((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj E)) := by
   obtain ⟨I, hI, ⟨e⟩⟩ := exists_isKInjective_representative_of_universe
-    (exists_quasiIso_isKInjective_modules B S hS W.1 W.2) E
+    (exists_quasiIso_isKInjective_modules B S hS W.obj W.property) E
   have hjI := isKInjective_etaleModulePullback_mapHomologicalComplex B S hS j hj I hI
   let K := ((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj I
@@ -172,7 +178,7 @@ theorem nonempty_restrictPush_obj_iso {Y W : AlgebraicSpaces B S hS} (j : Y ⟶ 
       DerivedCategory.Q.obj (((modulePushforward B S hS j).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K) :=
     (rightDerivedObjIsoOfKInjective
-      (exists_quasiIso_isKInjective_modules B S hS W.1 W.2)
+      (exists_quasiIso_isKInjective_modules B S hS W.obj W.property)
       (etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j) inferInstance
       R αR inferInstance I hI).symm
   have e₂ : DerivedCategory.Q.obj (((modulePushforward B S hS j).mapHomologicalComplex
@@ -183,6 +189,17 @@ theorem nonempty_restrictPush_obj_iso {Y W : AlgebraicSpaces B S hS} (j : Y ⟶ 
     ((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategoryFactors.app I).symm ≪≫
       (etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.mapIso e
   exact ⟨R.mapIso e.symm ≪≫ e₁ ≪≫ e₂ ≪≫ Rj.mapIso e₃⟩
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_DerivedCoherator :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Limits of cospans of presheaves on the big fppf site, found directly. -/
+local instance (priority := high) hasPullback_presheaf_DerivedCoherator
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- An open subspace of an absolutely quasi-separated algebraic space is absolutely
 quasi-separated. -/
@@ -208,33 +225,34 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   hasRightDerivedFunctor_mapHomotopyCategory_modules hasRightDerivedFunctor_modulePushforward
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- One vertex of the Mayer–Vietoris triangle of Stacks 08GW is decomposable, given the coherator
 of the étale space and the quasi-coherence of its derived direct image. -/
 theorem extensionProduct_restrictPush {Y : AlgebraicSpaces B S hS} (j : Y ⟶ W)
     (hj : IsEtale B S hS j.hom)
     (hY : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).ι.IsLeftAdjoint)
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))).ι.IsLeftAdjoint)
     {N : ℤ} (hb : DerivedPushforwardQuasicoherentBounded B S hS j N)
-    (R : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (R : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (αR : (etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor αR
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))).extensionProduct
+      (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))).extensionProduct
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))).rightOrthogonal (R.obj E) := by
+        (ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).rightOrthogonal (R.obj E) := by
   let Rj := ((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))
   let αj := ((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))
   obtain ⟨e⟩ := nonempty_restrictPush_obj_iso B S hS j hj R αR Rj αj E
   exact ObjectProperty.prop_of_iso _ e.symm
     (extensionProduct_derivedPushforward_of_isEtale B S hS j hj Rj αj hY
@@ -247,22 +265,22 @@ exists: every object of `D(𝒪_W)` is decomposable, by the Mayer–Vietoris tri
 and Stacks 0CQR. -/
 theorem isLeftAdjoint_ι_of_elementaryDistinguishedSquare
     (hU : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
-        (edsOpen B S hS hsq).2).O))).ι.IsLeftAdjoint)
+      (ringSheaf (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+        (edsOpen B S hS hsq).property).O))).ι.IsLeftAdjoint)
     (hV : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2).O))).ι.IsLeftAdjoint)
+      (ringSheaf (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).O))).ι.IsLeftAdjoint)
     (hP : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS (edsInter B S hS hsq).1
-        (edsInter B S hS hsq).2).O))).ι.IsLeftAdjoint)
+      (ringSheaf (smallEtaleRingedSite B S hS (edsInter B S hS hsq).obj
+        (edsInter B S hS hsq).property).O))).ι.IsLeftAdjoint)
     {NU NV NP : ℤ}
     (bU : DerivedPushforwardQuasicoherentBounded B S hS (edsOpenHom B S hS hsq) NU)
     (bV : DerivedPushforwardQuasicoherentBounded B S hS (edsEtaleHom B S hS hsq) NV)
     (bP : DerivedPushforwardQuasicoherentBounded B S hS (edsInterHom B S hS hsq) NP) :
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))).ι.IsLeftAdjoint := by
+      (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))).ι.IsLeftAdjoint := by
   let QW := DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
+    (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))
   have : (QW.extensionProduct QW.rightOrthogonal).IsTriangulated :=
     isTriangulated_extensionProduct_of_le_rightOrthogonal _ _ le_rfl
   rw [((isLeftAdjoint_ι_iff_extensionProduct_rightOrthogonal_eq_top_and_isSaturated QW).1)]
@@ -293,26 +311,26 @@ for every quasi-compact quasi-separated algebraic space `X`: induction on `X` by
 with the inductive step
 `AlgebraicGeometry.Space.isLeftAdjoint_ι_of_elementaryDistinguishedSquare`. -/
 theorem isLeftAdjoint_ι_of_forall_isAffineSpace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (haff : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.1 →
+    (haff : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.obj →
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).ι.IsLeftAdjoint)
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))).ι.IsLeftAdjoint)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι.IsLeftAdjoint := by
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι.IsLeftAdjoint := by
   have key := qcqs_induction_on_self B S hS hZ X hXqc hXqs
     (fun T _ => ∀ hT : IsAlgebraicSpace B S hS T,
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (ringSheaf (smallEtaleRingedSite B S hS T hT).O))).ι.IsLeftAdjoint)
-    (fun V hV hT => haff ⟨V.1.left.1, hT⟩ hV)
+    (fun V hV hT => haff ⟨V.obj.left.obj, hT⟩ hV)
     (fun W V U f hf hsq hWqc hWqs hUqc hVa hU hV hP hT => ?_)
-  · exact key X.2
-  · let W' : AlgebraicSpaces B S hS := ⟨W.1.left.1, hT⟩
-    have hsq' : IsElementaryDistinguishedSquare B S hS W'.2 U f := hsq
+  · exact key X.property
+  · let W' : AlgebraicSpaces B S hS := ⟨W.obj.left.obj, hT⟩
+    have hsq' : IsElementaryDistinguishedSquare B S hS W'.property U f := hsq
     have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.toFunctor :=
       isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS hZ hWqs U hsq'.isOpenSubspace
-    have hVqc : IsQuasiCompactSpace B S hS V.1.left.1 := hVa.isQuasiCompactSpace
-    have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.1.left.1 :=
+    have hVqc : IsQuasiCompactSpace B S hS V.obj.left.obj := hVa.isQuasiCompactSpace
+    have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.obj.left.obj :=
       IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hZ hVa
     have sq₀ : IsPullback (pullback.fst U.ι f) (pullback.snd U.ι f) U.ι f :=
       IsPullback.of_hasPullback _ _
@@ -326,7 +344,7 @@ theorem isLeftAdjoint_ι_of_forall_isAffineSpace (hZ : B.Contains (⊤_ Scheme.{
         (isQuasiCompact_of_isPullback B S hS sq₀ hιqc)
     have hPqs : IsAbsolutelyQuasiSeparated B S hS hZ (pullback U.ι f) :=
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ
-        (pullback.snd U.ι f) (edsInter B S hS hsq').2 hVa
+        (pullback.snd U.ι f) (edsInter B S hS hsq').property hVa
         (isQuasiSeparated_of_isPullback B S hS sq₀ hιqs)
     obtain ⟨NU, bU⟩ := exists_derivedPushforwardQuasicoherentBounded B S hS hZ
       (Y := edsOpen B S hS hsq') (W := W') hUqc hUqs hWqc hWqs (edsOpenHom B S hS hsq')
@@ -335,7 +353,8 @@ theorem isLeftAdjoint_ι_of_forall_isAffineSpace (hZ : B.Contains (⊤_ Scheme.{
     obtain ⟨NP, bP⟩ := exists_derivedPushforwardQuasicoherentBounded B S hS hZ
       (Y := edsInter B S hS hsq') (W := W') hPqc hPqs hWqc hWqs (edsInterHom B S hS hsq')
     exact isLeftAdjoint_ι_of_elementaryDistinguishedSquare B S hS hsq'
-      (hU (edsOpen B S hS hsq').2) (hV (edsEtale B S hS hsq').2) (hP (edsInter B S hS hsq').2)
+      (hU (edsOpen B S hS hsq').property) (hV (edsEtale B S hS hsq').property) (hP
+          (edsInter B S hS hsq').property)
       bU bV bP
 
 /-! ### Stacks 0CR4 -/
@@ -351,12 +370,12 @@ of the derived category `D(𝒪_X)`, by the model comparison
 `StacksDraft.DerivedModel.isLeftAdjoint_ι_derivedCategoryB_of_model`. -/
 @[stacks 0CR4]
 theorem isLeftAdjoint_ι_derivedCategoryB_isQuasicoherentOnSite
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (h : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)) :
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (h : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)) :
     (@DerivedCategoryB.derivedCategoryB _ _ _ h
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι.IsLeftAdjoint :=
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι.IsLeftAdjoint :=
   have := isLeftAdjoint_ι_of_forall_isAffineSpace B S hS B.contains_terminal
     (fun Y hY => isLeftAdjoint_ι_of_isAffineSpace B S hS Y hY) X hXqc hXqs
   StacksDraft.DerivedModel.isLeftAdjoint_ι_derivedCategoryB_of_model _ _ h this
@@ -366,22 +385,22 @@ quasi-separated algebraic space `X` the inclusion `D_QCoh(𝒪_X) ⥤ D(𝒪_X)`
 `DQ_X` together with a `Functor.CommShift ℤ` structure making the adjunction triangulated: a right
 adjoint of an exact functor is exact. -/
 theorem exists_isTriangulated_rightAdjoint_ι_derivedCategoryB_isQuasicoherentOnSite
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
-    ∃ (DQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
+    ∃ (DQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
         (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).FullSubcategory)
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).FullSubcategory)
       (adj : (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⊣ DQ)
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⊣ DQ)
       (_ : DQ.CommShift ℤ), adj.IsTriangulated := by
   have := isLeftAdjoint_ι_derivedCategoryB_isQuasicoherentOnSite B S hS X hXqc hXqs
     (HasDerivedCategory.standard _)
   let adj := Adjunction.ofIsLeftAdjoint (DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι
   let : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι.rightAdjoint.CommShift ℤ :=
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι.rightAdjoint.CommShift ℤ :=
     adj.rightAdjointCommShift ℤ
   let : adj.CommShift ℤ := adj.commShift_of_leftAdjoint ℤ
   exact ⟨_, adj, inferInstance, Adjunction.IsTriangulated.mk' adj⟩

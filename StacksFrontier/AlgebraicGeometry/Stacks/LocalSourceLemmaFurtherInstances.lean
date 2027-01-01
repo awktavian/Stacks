@@ -116,7 +116,7 @@ under **Stacks 03BZ** is the greatest member of the family. -/
 private theorem isGreatest_openSubspacesOrderIso_symm {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (O : TopologicalSpace.Opens (points B S hS X))
     (P : {V : Subfunctor X // IsOpenSubspace B S hS V} → Prop)
-    (hP : ∀ V, P V ↔ ∀ v, pointsMap B S hS V.1.toFunctor V.1.ι v ∈ O) :
+    (hP : ∀ V, P V ↔ ∀ v, pointsMap B S hS V.val.toFunctor V.val.ι v ∈ O) :
     IsGreatest {V | P V} ((openSubspacesOrderIso B S hS X hX).symm O) := by
   refine ⟨(hP _).2 (Set.range_subset_iff.1 ?_), fun V hV => ?_⟩
   · rw [← openSubspacesOrderIso_apply B S hS X hX, OrderIso.apply_symm_apply]
@@ -130,9 +130,9 @@ greatest member of the family is `O`: a greatest element is unique. -/
 private theorem range_pointsMap_eq_of_isGreatest {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (O : TopologicalSpace.Opens (points B S hS X))
     (P : {V : Subfunctor X // IsOpenSubspace B S hS V} → Prop)
-    (hP : ∀ V, P V ↔ ∀ v, pointsMap B S hS V.1.toFunctor V.1.ι v ∈ O)
+    (hP : ∀ V, P V ↔ ∀ v, pointsMap B S hS V.val.toFunctor V.val.ι v ∈ O)
     (W : {W : Subfunctor X // IsOpenSubspace B S hS W}) (hW : IsGreatest {V | P V} W) :
-    Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) = (O : Set (points B S hS X)) := by
+    Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) = (O : Set (points B S hS X)) := by
   rw [hW.unique (isGreatest_openSubspacesOrderIso_symm B S hS hX O P hP),
     ← openSubspacesOrderIso_apply B S hS X hX, OrderIso.apply_symm_apply]
   rfl
@@ -150,18 +150,19 @@ private theorem eq_preimage_of_isGreatest_of_preimage_eq
     (O : TopologicalSpace.Opens (points B S hS X)) (O' : TopologicalSpace.Opens (points B S hS X'))
     (hO : (O' : Set (points B S hS X')) = pointsMap B S hS X' g' ⁻¹' (O : Set (points B S hS X)))
     (P : {V : Subfunctor X // IsOpenSubspace B S hS V} → Prop)
-    (hP : ∀ V, P V ↔ ∀ v, pointsMap B S hS V.1.toFunctor V.1.ι v ∈ O)
+    (hP : ∀ V, P V ↔ ∀ v, pointsMap B S hS V.val.toFunctor V.val.ι v ∈ O)
     (P' : {V : Subfunctor X' // IsOpenSubspace B S hS V} → Prop)
-    (hP' : ∀ V, P' V ↔ ∀ v, pointsMap B S hS V.1.toFunctor V.1.ι v ∈ O')
+    (hP' : ∀ V, P' V ↔ ∀ v, pointsMap B S hS V.val.toFunctor V.val.ι v ∈ O')
     (W : {W : Subfunctor X // IsOpenSubspace B S hS W}) (hW : IsGreatest {V | P V} W)
     (W' : {W' : Subfunctor X' // IsOpenSubspace B S hS W'}) (hW' : IsGreatest {V | P' V} W') :
-    W'.1 = W.1.preimage g' := by
-  have hrange : Set.range (pointsMap B S hS (W.1.preimage g').toFunctor (W.1.preimage g').ι) =
-      pointsMap B S hS X' g' ⁻¹' Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) := by
-    rw [← Set.image_univ, ← Set.image_univ (f := pointsMap B S hS W.1.toFunctor W.1.ι),
-      preimage_image_pointsMap_of_isPullback B S hS (Subfunctor.isPullback_preimage g' W.1)
+    W'.val = W.val.preimage g' := by
+  have hrange : Set.range (pointsMap B S hS (W.val.preimage g').toFunctor (W.val.preimage g').ι) =
+      pointsMap B S hS X' g' ⁻¹' Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) := by
+    rw [← Set.image_univ, ← Set.image_univ (f := pointsMap B S hS W.val.toFunctor W.val.ι),
+      preimage_image_pointsMap_of_isPullback B S hS (Subfunctor.isPullback_preimage g' W.val)
         Set.univ, Set.preimage_univ, Set.image_univ]
-  have key : W' = ⟨W.1.preimage g', isOpenSubspace_preimage B S hS g' W.1 hX hX' W.2⟩ := by
+  have key : W' =
+      ⟨W.val.preimage g', isOpenSubspace_preimage B S hS g' W.val hX hX' W.property⟩ := by
     refine (openSubspacesOrderIso B S hS X' hX').injective (TopologicalSpace.Opens.ext ?_)
     exact (range_pointsMap_eq_of_isGreatest B S hS hX' O' P' hP' W' hW').trans
       (hO.trans ((congrArg _ (range_pointsMap_eq_of_isGreatest B S hS hX O P hP W hW).symm).trans
@@ -174,9 +175,9 @@ point set lie in an open set `O` of points, the family has a greatest member, wh
 private theorem exists_isGreatest_of_forall_mem {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (O : TopologicalSpace.Opens (points B S hS X))
     (P : {V : Subfunctor X // IsOpenSubspace B S hS V} → Prop)
-    (hP : ∀ V, P V ↔ ∀ v, pointsMap B S hS V.1.toFunctor V.1.ι v ∈ O) :
+    (hP : ∀ V, P V ↔ ∀ v, pointsMap B S hS V.val.toFunctor V.val.ι v ∈ O) :
     ∃ W : {W : Subfunctor X // IsOpenSubspace B S hS W}, IsGreatest {V | P V} W ∧
-      Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) = (O : Set (points B S hS X)) :=
+      Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) = (O : Set (points B S hS X)) :=
   have hG := isGreatest_openSubspacesOrderIso_symm B S hS hX O P hP
   ⟨_, hG, range_pointsMap_eq_of_isGreatest B S hS hX O P hP _ hG⟩
 
@@ -207,7 +208,7 @@ theorem exists_isGreatest_isLocallyQuasiFinite
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f) :
     ∃ W : {W : Subfunctor X // IsOpenSubspace B S hS W},
       IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-        IsLocallyQuasiFinite B S hS (V.1.ι ≫ f)} W :=
+        IsLocallyQuasiFinite B S hS (V.val.ι ≫ f)} W :=
   ⟨locallyQuasiFinitePart B S hS hX hY f hf,
     isLocallyQuasiFinite_locallyQuasiFinitePart B S hS hX hY f hf,
     fun V hV => le_locallyQuasiFinitePart B S hS hX hY f hf V hV⟩
@@ -230,11 +231,11 @@ theorem eq_preimage_of_isGreatest_isLocallyQuasiFinite
     (hf : IsLocallyOfFiniteType B S hS f)
     (W : {W : Subfunctor X // IsOpenSubspace B S hS W})
     (hW : IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-      IsLocallyQuasiFinite B S hS (V.1.ι ≫ f)} W)
+      IsLocallyQuasiFinite B S hS (V.val.ι ≫ f)} W)
     (W' : {W' : Subfunctor X' // IsOpenSubspace B S hS W'})
     (hW' : IsGreatest {V : {V : Subfunctor X' // IsOpenSubspace B S hS V} |
-      IsLocallyQuasiFinite B S hS (V.1.ι ≫ f')} W') :
-    W'.1 = W.1.preimage g' := by
+      IsLocallyQuasiFinite B S hS (V.val.ι ≫ f')} W') :
+    W'.val = W.val.preimage g' := by
   obtain ⟨hf', hpre⟩ :=
     locallyQuasiFinitePart_preimage_of_isPullback B S hS sq hX' hX hY' hY hf
   have hWeq : W = locallyQuasiFinitePart B S hS hX hY f hf :=
@@ -300,11 +301,11 @@ theorem exists_isGreatest_isUnramified
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) :
     ∃ W : {W : Subfunctor X // IsOpenSubspace B S hS W},
       IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-        IsUnramified B S hS (V.1.ι ≫ f)} W ∧
-      Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) =
+        IsUnramified B S hS (V.val.ι ≫ f)} W ∧
+      Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) =
         {x : points B S hS X | IsUnramifiedAt B S hS f x} := by
   exact exists_isGreatest_of_forall_mem B S hS hX (unramifiedPoints B S hS f) _ fun V =>
-    isUnramified_comp_ι_iff B S hS hX hY f V.1 V.2
+    isUnramified_comp_ι_iff B S hS hX hY f V.val V.property
 
 /-- **Stacks 06M5, entry (3), hypothesis (4) of Stacks 06M3.** In a cartesian square of
 algebraic spaces over `S` whose right vertical arrow `f` is locally of finite type, any largest
@@ -324,15 +325,15 @@ theorem eq_preimage_of_isGreatest_isUnramified
     (hf : IsLocallyOfFiniteType B S hS f)
     (W : {W : Subfunctor X // IsOpenSubspace B S hS W})
     (hW : IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-      IsUnramified B S hS (V.1.ι ≫ f)} W)
+      IsUnramified B S hS (V.val.ι ≫ f)} W)
     (W' : {W' : Subfunctor X' // IsOpenSubspace B S hS W'})
     (hW' : IsGreatest {V : {V : Subfunctor X' // IsOpenSubspace B S hS V} |
-      IsUnramified B S hS (V.1.ι ≫ f')} W') :
-    W'.1 = W.1.preimage g' := by
+      IsUnramified B S hS (V.val.ι ≫ f')} W') :
+    W'.val = W.val.preimage g' := by
   refine eq_preimage_of_isGreatest_of_preimage_eq B S hS hX' hX g' (unramifiedPoints B S hS f)
     (unramifiedPoints B S hS f') ?_ _
-    (fun V => isUnramified_comp_ι_iff B S hS hX hY f V.1 V.2) _
-    (fun V => isUnramified_comp_ι_iff B S hS hX' hY' f' V.1 V.2) W hW W' hW'
+    (fun V => isUnramified_comp_ι_iff B S hS hX hY f V.val V.property) _
+    (fun V => isUnramified_comp_ι_iff B S hS hX' hY' f' V.val V.property) W hW W' hW'
   ext x'
   exact (isUnramifiedAt_iff_of_isPullback B S hS sq hX' hX hY' hY hf x').symm
 
@@ -374,11 +375,11 @@ theorem exists_isGreatest_isFlat
     (hf : IsLocallyOfFinitePresentation B S hS f) :
     ∃ W : {W : Subfunctor X // IsOpenSubspace B S hS W},
       IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-        IsFlat B S hS (V.1.ι ≫ f)} W ∧
-      Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) =
+        IsFlat B S hS (V.val.ι ≫ f)} W ∧
+      Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) =
         {x : points B S hS X | IsFlatAt B S hS f x} := by
   exact exists_isGreatest_of_forall_mem B S hS hX (flatPoints B S hS hX hY f hf) _ fun V =>
-    isFlat_comp_ι_iff B S hS hX hY f V.1 V.2
+    isFlat_comp_ι_iff B S hS hX hY f V.val V.property
 
 /-- **Stacks 06M5, entry (4), hypothesis (4) of Stacks 06M3.** In a cartesian square of
 algebraic spaces over `S` whose right vertical arrow `f` is locally of finite presentation and
@@ -400,18 +401,18 @@ theorem eq_preimage_of_isGreatest_isFlat
     (hf : IsLocallyOfFinitePresentation B S hS f) (hg : IsFlat B S hS g)
     (W : {W : Subfunctor X // IsOpenSubspace B S hS W})
     (hW : IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-      IsFlat B S hS (V.1.ι ≫ f)} W)
+      IsFlat B S hS (V.val.ι ≫ f)} W)
     (W' : {W' : Subfunctor X' // IsOpenSubspace B S hS W'})
     (hW' : IsGreatest {V : {V : Subfunctor X' // IsOpenSubspace B S hS V} |
-      IsFlat B S hS (V.1.ι ≫ f')} W') :
-    W'.1 = W.1.preimage g' := by
+      IsFlat B S hS (V.val.ι ≫ f')} W') :
+    W'.val = W.val.preimage g' := by
   have hcat := isPullback_homMk B S hS sq hX' hX hY' hY
   have hf' : IsLocallyOfFinitePresentation B S hS f' :=
     (isLocallyOfFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback hcat hf
   refine eq_preimage_of_isGreatest_of_preimage_eq B S hS hX' hX g' (flatPoints B S hS hX hY f hf)
     (flatPoints B S hS hX' hY' f' hf') ?_ _
-    (fun V => isFlat_comp_ι_iff B S hS hX hY f V.1 V.2) _
-    (fun V => isFlat_comp_ι_iff B S hS hX' hY' f' V.1 V.2) W hW W' hW'
+    (fun V => isFlat_comp_ι_iff B S hS hX hY f V.val V.property) _
+    (fun V => isFlat_comp_ι_iff B S hS hX' hY' f' V.val V.property) W hW W' hW'
   ext x'
   exact isFlatAt_iff_of_isPullback_of_isFlat B S hS hcat hg x'
 
@@ -462,11 +463,11 @@ theorem exists_isGreatest_isEtale
     (hf : IsLocallyOfFinitePresentation B S hS f) :
     ∃ W : {W : Subfunctor X // IsOpenSubspace B S hS W},
       IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-        IsEtale B S hS (V.1.ι ≫ f)} W ∧
-      Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) =
+        IsEtale B S hS (V.val.ι ≫ f)} W ∧
+      Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) =
         {x : points B S hS X | IsUnramifiedAt B S hS f x ∧ IsFlatAt B S hS f x} := by
   exact exists_isGreatest_of_forall_mem B S hS hX (etalePoints B S hS hX hY f hf) _ fun V =>
-    isEtale_comp_ι_iff B S hS hX hY f hf V.1 V.2
+    isEtale_comp_ι_iff B S hS hX hY f hf V.val V.property
 
 /-- **Stacks 06M5, entry (5), hypothesis (4) of Stacks 06M3.** In a cartesian square of
 algebraic spaces over `S` whose right vertical arrow `f` is locally of finite presentation and
@@ -488,11 +489,11 @@ theorem eq_preimage_of_isGreatest_isEtale
     (hf : IsLocallyOfFinitePresentation B S hS f) (hg : IsFlat B S hS g)
     (W : {W : Subfunctor X // IsOpenSubspace B S hS W})
     (hW : IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-      IsEtale B S hS (V.1.ι ≫ f)} W)
+      IsEtale B S hS (V.val.ι ≫ f)} W)
     (W' : {W' : Subfunctor X' // IsOpenSubspace B S hS W'})
     (hW' : IsGreatest {V : {V : Subfunctor X' // IsOpenSubspace B S hS V} |
-      IsEtale B S hS (V.1.ι ≫ f')} W') :
-    W'.1 = W.1.preimage g' := by
+      IsEtale B S hS (V.val.ι ≫ f')} W') :
+    W'.val = W.val.preimage g' := by
   have hcat := isPullback_homMk B S hS sq hX' hX hY' hY
   have hf' : IsLocallyOfFinitePresentation B S hS f' :=
     (isLocallyOfFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback hcat hf
@@ -500,8 +501,8 @@ theorem eq_preimage_of_isGreatest_isEtale
     isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf
   refine eq_preimage_of_isGreatest_of_preimage_eq B S hS hX' hX g'
     (etalePoints B S hS hX hY f hf) (etalePoints B S hS hX' hY' f' hf') ?_ _
-    (fun V => isEtale_comp_ι_iff B S hS hX hY f hf V.1 V.2) _
-    (fun V => isEtale_comp_ι_iff B S hS hX' hY' f' hf' V.1 V.2) W hW W' hW'
+    (fun V => isEtale_comp_ι_iff B S hS hX hY f hf V.val V.property) _
+    (fun V => isEtale_comp_ι_iff B S hS hX' hY' f' hf' V.val V.property) W hW W' hW'
   ext x'
   exact and_congr (isUnramifiedAt_iff_of_isPullback B S hS sq hX' hX hY' hY hft x').symm
     (isFlatAt_iff_of_isPullback_of_isFlat B S hS hcat hg x')

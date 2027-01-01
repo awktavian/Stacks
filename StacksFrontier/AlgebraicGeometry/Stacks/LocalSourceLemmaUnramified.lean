@@ -121,16 +121,16 @@ that open subspace. Both are needed for hypothesis (3) of Stacks 06M3, so the ta
 `AlgebraicGeometry.Space.exists_isGreatest_isUnramified` below. -/
 theorem isUnramified_unramifiedLocus (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) :
-    IsUnramified B S hS ((unramifiedLocus B S hS hX f).1.ι ≫ f) := by
-  refine ((isUnramified_tfae B S hS (unramifiedLocus B S hS hX f).2.1 hY
-    ((unramifiedLocus B S hS hX f).1.ι ≫ f)).out 1 2).2 fun x' => ?_
-  have hmem : pointsMap B S hS (unramifiedLocus B S hS hX f).1.toFunctor
-      (unramifiedLocus B S hS hX f).1.ι x' ∈
+    IsUnramified B S hS ((unramifiedLocus B S hS hX f).val.ι ≫ f) := by
+  refine ((isUnramified_tfae B S hS (unramifiedLocus B S hS hX f).property.1 hY
+    ((unramifiedLocus B S hS hX f).val.ι ≫ f)).out 1 2).2 fun x' => ?_
+  have hmem : pointsMap B S hS (unramifiedLocus B S hS hX f).val.toFunctor
+      (unramifiedLocus B S hS hX f).val.ι x' ∈
       {x : points B S hS X | IsUnramifiedAt B S hS f x} := by
     rw [← range_pointsMap_unramifiedLocus B S hS hX f]
     exact Set.mem_range_self x'
-  exact (isUnramifiedAt_iff_of_isOpenSubspace B S hS hX hY (unramifiedLocus B S hS hX f).1
-    (unramifiedLocus B S hS hX f).2 f x').1 hmem
+  exact (isUnramifiedAt_iff_of_isOpenSubspace B S hS hX hY (unramifiedLocus B S hS hX f).val
+    (unramifiedLocus B S hS hX f).property f x').1 hmem
 
 /-- **Stacks 05W2, part (1).** Every open subspace of the source on which a morphism of
 algebraic spaces over `S` is unramified is contained in
@@ -147,13 +147,13 @@ of part (1) of Stacks 05W2. -/
 theorem le_unramifiedLocus (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y)
     (U : {U : Subfunctor X // IsOpenSubspace B S hS U})
-    (hU : IsUnramified B S hS (U.1.ι ≫ f)) :
+    (hU : IsUnramified B S hS (U.val.ι ≫ f)) :
     U ≤ unramifiedLocus B S hS hX f := by
-  have hat := ((isUnramified_tfae B S hS U.2.1 hY (U.1.ι ≫ f)).out 1 2).1 hU
-  refine le_of_range_pointsMap_ι_subset B S hS (unramifiedLocus B S hS hX f).2 ?_
+  have hat := ((isUnramified_tfae B S hS U.property.1 hY (U.val.ι ≫ f)).out 1 2).1 hU
+  refine le_of_range_pointsMap_ι_subset B S hS (unramifiedLocus B S hS hX f).property ?_
   rw [range_pointsMap_unramifiedLocus]
   rintro x ⟨x', rfl⟩
-  exact (isUnramifiedAt_iff_of_isOpenSubspace B S hS hX hY U.1 U.2 f x').2 (hat x')
+  exact (isUnramifiedAt_iff_of_isOpenSubspace B S hS hX hY U.val U.property f x').2 (hat x')
 
 /-! ### Hypotheses (3) and (4) of Stacks 06M3 for unramifiedness -/
 
@@ -183,16 +183,16 @@ theorem unramifiedLocus_preimage_of_isPullback
     (hX' : IsAlgebraicSpace B S hS X') (hX : IsAlgebraicSpace B S hS X)
     (hY' : IsAlgebraicSpace B S hS Y') (hY : IsAlgebraicSpace B S hS Y)
     (hf : IsLocallyOfFiniteType B S hS f) :
-    (unramifiedLocus B S hS hX' f').1 = (unramifiedLocus B S hS hX f).1.preimage g' := by
+    (unramifiedLocus B S hS hX' f').val = (unramifiedLocus B S hS hX f).val.preimage g' := by
   have hcat : IsPullback
       (ObjectProperty.homMk g' : (⟨X', hX'⟩ : AlgebraicSpaces B S hS) ⟶ ⟨X, hX⟩)
       (ObjectProperty.homMk f' : (⟨X', hX'⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y', hY'⟩)
       (ObjectProperty.homMk f : (⟨X, hX⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩)
       (ObjectProperty.homMk g : (⟨Y', hY'⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩) :=
     IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) sq
-  refine eq_of_range_pointsMap_ι_eq B S hS (unramifiedLocus B S hS hX' f').2
-    (isOpenSubspace_preimage B S hS g' (unramifiedLocus B S hS hX f).1 hX hX'
-      (unramifiedLocus B S hS hX f).2) ?_
+  refine eq_of_range_pointsMap_ι_eq B S hS (unramifiedLocus B S hS hX' f').property
+    (isOpenSubspace_preimage B S hS g' (unramifiedLocus B S hS hX f).val hX hX'
+      (unramifiedLocus B S hS hX f).property) ?_
   rw [range_pointsMap_unramifiedLocus, pointsRange_preimage,
     range_pointsMap_unramifiedLocus]
   exact setOf_isUnramifiedAt_eq_preimage_of_isPullback B S hS hcat hf

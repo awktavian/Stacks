@@ -179,7 +179,7 @@ private theorem exists_vertical_comp_eq {𝒞 : Type*} [Category* 𝒞] {𝒳 : 
   have hx := domain_eq_of_isHomLift p f Φ hΦ
   have hx' := domain_eq_of_isHomLift p f Φ' hΦ'
   exact ⟨_, (Functor.fiberIsoOfCartesian (z := (⟨x, hx⟩ : p.Fiber V))
-    (z' := (⟨x', hx'⟩ : p.Fiber V)) f Φ Φ' hc hc').hom.2,
+    (z' := (⟨x', hx'⟩ : p.Fiber V)) f Φ Φ' hc hc').hom.property,
     Functor.fiberIsoOfCartesian_hom_fac (z := (⟨x, hx⟩ : p.Fiber V))
     (z' := (⟨x', hx'⟩ : p.Fiber V)) f Φ Φ' hc hc'⟩
 
@@ -232,11 +232,11 @@ the chosen pullback along `f` as lying in the essential image of the induced fun
 private theorem nonempty_iso_pullbackFiber {𝒞 : Type*} [Category* 𝒞] {𝒳 : Type*} [Category* 𝒳]
     {𝒴 : Type*} [Category* 𝒴] (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒞) [q.IsPreFibered] (F : 𝒳 ⥤ 𝒴)
     (hF : F ⋙ q = p) {U V : 𝒞} (x : q.Fiber U) (f : V ⟶ U) (z : p.Fiber V)
-    (Φ : F.obj z.1 ⟶ x.1) (hΦ : q.IsCartesian f Φ) :
+    (Φ : F.obj z.val ⟶ x.val) (hΦ : q.IsCartesian f Φ) :
     Nonempty ((Functor.Fiber.mapOfComp p q F hF V).obj z ≅ Functor.pullbackFiber q x f) :=
   ⟨Functor.fiberIsoOfCartesian (p := q) (z := (Functor.Fiber.mapOfComp p q F hF V).obj z)
-    (z' := Functor.pullbackFiber q x f) f Φ (Functor.IsPreFibered.pullbackMap x.2 f) hΦ
-    (isCartesian_pullbackMap q x.2 f)⟩
+    (z' := Functor.pullbackFiber q x f) f Φ (Functor.IsPreFibered.pullbackMap x.property f) hΦ
+    (isCartesian_pullbackMap q x.property f)⟩
 
 /- The commuting square of the morphism of the 2-fibre product that local essential surjectivity
 produces, as an identity between plain morphisms of a category. Stated over variables because the
@@ -363,13 +363,13 @@ private theorem exists_hom_of_presented (φ : Hom G G')
     exact ⟨arr', (eq_whisker harr' _).trans hmfac⟩
   -- the `R'`-point the arrow names, and the `R`-point the cartesian source square lifts it to
   obtain ⟨r', hr'⟩ : ∃ r', (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V)
-      (φ.toGroupoidHom.mapObjects.app (op V) u) v' arr').1 = r' := ⟨_, rfl⟩
+      (φ.toGroupoidHom.mapObjects.app (op V) u) v' arr').val = r' := ⟨_, rfl⟩
   have hr's : G'.source.hom.app (op V) r' = φ.toGroupoidHom.mapObjects.app (op V) u := by
     rw [← hr']
-    exact (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ v' arr').2.1
+    exact (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ v' arr').property.1
   have hr't : G'.target.hom.app (op V) r' = v' := by
     rw [← hr']
-    exact (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ v' arr').2.2
+    exact (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ v' arr').property.2
   obtain ⟨r, ⟨hrA, hrS⟩, -⟩ := Hom.existsUnique_arrow_of_isPullback_source φ hφ u r' hr's
   obtain ⟨ũ, hũ⟩ : ∃ ũ, G.target.hom.app (op V) r = ũ := ⟨_, rfl⟩
   have hfu : φ.toGroupoidHom.mapObjects.app (op V) ũ = v' := by
@@ -379,7 +379,7 @@ private theorem exists_hom_of_presented (φ : Hom G G')
   subst hfu
   -- the arrow of the evaluated groupoid `G(V)` from `u` to `ũ`, and its image in `G'(V)`
   obtain ⟨arr, harrEq⟩ :
-      ∃ arr, (G.toGroupoidInFunctors.evaluationArrowEquiv (op V) u ũ arr).1 = r :=
+      ∃ arr, (G.toGroupoidInFunctors.evaluationArrowEquiv (op V) u ũ arr).val = r :=
     ⟨(G.toGroupoidInFunctors.evaluationArrowEquiv (op V) u ũ).symm ⟨r, hrS, hũ⟩,
       congrArg Subtype.val (Equiv.apply_symm_apply _ _)⟩
   have hid : (φ.toGroupoidHom.evaluation (op V)).map arr = arr' :=
@@ -473,7 +473,7 @@ theorem locallyEssSurjOnFibers_functorialityComparison (φ : Hom G G')
   subst hVb
   obtain ⟨ũ, Φ, hΦ⟩ := exists_hom_of_presented φ hφ P f upt
     (Functor.Fiber.fiberInclusion.map e.hom ≫ Functor.IsPreFibered.pullbackMap P.hx f)
-    (isHomLift_id_comp (quotientStack G).p f _ _ e.hom.2
+    (isHomLift_id_comp (quotientStack G).p f _ _ e.hom.property
       (isHomLift_pullbackMap (quotientStack G).p P.hx f))
   have hfib : (functorialityTwoFibreProduct φ).IsFibered :=
     isFibered_functorialityTwoFibreProduct φ

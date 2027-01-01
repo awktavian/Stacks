@@ -62,7 +62,7 @@ and they are left open here:
 * **03ER (3)**, flat, is *not* reachable that way, and the packaging is not what blocks it.
   Stacks 05VD, `Stacks.Sheaves.RingedToposModules.isFlat_pullbackModules`, requires its source
   ringed topos to have its object universe equal to the universe of the sections of its
-  structure sheaf, and the small Zariski ringed topos is a `RingedTopos.{u, u + 1, u}`.  What is
+  structure sheaf, and the small Zariski ringed topos is a `RingedSite.{u + 1, u, u}`.  What is
   needed is 05VD with those two universes independent.
 * **03DL (2)**, finite locally free, has a transport along an equivalence of ringed *sites* —
   `Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_reindex_iff`

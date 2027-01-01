@@ -210,7 +210,7 @@ public instance adequateOn_isClosedUnderBinaryProducts :
         (p.prop_diag_obj (.mk .left)) (p.prop_diag_obj (.mk .right)))
         (Limits.biprod.isoProd _ _).symm)
     exact IsLimit.conePointUniqueUpToIso (prodIsProd _ _)
-      ((IsLimit.postcomposeHomEquiv (diagramIsoPair p.diag) _).2 p.isLimit)
+      ((IsLimit.postcomposeHomEquiv (diagramIsoPair p.diag) _).invFun p.isLimit)
 
 /-- Adequacy on a chosen domain of algebras is stable under finite products: it is stable under
 binary products and the zero functor is adequate. -/

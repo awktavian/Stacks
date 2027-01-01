@@ -164,7 +164,7 @@ def relationSubset : Set F := Set.range fun p ↦ ((relationGen b e gens p : F))
 /-- The relations of the presentation lie in the kernel of `MonoidAlgebra.presentationMap`. -/
 theorem relationSubset_subset_ker :
     relationSubset b e gens ⊆ (LinearMap.ker (presentationMap b e) : Set F) :=
-  Set.range_subset_iff.2 fun p ↦ (relationGen b e gens p).2
+  Set.range_subset_iff.2 fun p ↦ (relationGen b e gens p).property
 
 /-- The discrepancy `m ↦ γ · σ(m) - σ(γ · m)` by which the chosen `k`-linear section of the
 presentation fails to be equivariant for a group element `γ`. It is `k`-linear in `m`, and as a

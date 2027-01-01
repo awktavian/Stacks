@@ -67,6 +67,25 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+private instance hasPullbacks_presheaf :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Binary products of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance hasBinaryProducts_presheaf :
+    HasBinaryProducts ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasBinaryProduct_presheaf
+    (X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) : HasLimit (pair X Y) :=
+  HasLimitsOfShape.has_limit _
+
 /-- A property stable under isomorphisms transfers along an isomorphism of algebraic spaces
 that commutes with the maps to a common target. -/
 private theorem property_homMk_of_iso (P : MorphismProperty (AlgebraicSpaces B S hS))

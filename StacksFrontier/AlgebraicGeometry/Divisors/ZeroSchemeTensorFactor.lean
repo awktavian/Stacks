@@ -76,8 +76,8 @@ trivializing both modules, when `Z(a ⊗ b)` is an effective Cartier divisor. -/
 theorem isRegular_tensorTrivialization_of_isEffectiveCartierDivisor (a : Γ(M, ⊤)) (b : Γ(N, ⊤))
     (h : IsEffectiveCartierDivisor
       (zeroScheme X (tensorModules M N) (tensorSection M N ⊤ a b)))
-    (U : X.affineOpens) (eM : Γ(M, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1))
-    (eN : Γ(N, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)) :
+    (U : X.affineOpens) (eM : Γ(M, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val))
+    (eN : Γ(N, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val)) :
     IsRegular (eM (M.presheaf.map (homOfLE le_top).op a) *
       eN (N.presheaf.map (homOfLE le_top).op b)) := by
   have hreg : AlgebraicGeometry.IsRegularSection X.sheaf.obj X.ringCatSheaf.property
@@ -89,7 +89,7 @@ theorem isRegular_tensorTrivialization_of_isEffectiveCartierDivisor (a : Γ(M, �
       sectionsOfTop_eval_top]
   have hcoord := AlgebraicGeometry.isRegular_coordinate_of_isRegularSection X
     (tensorModules M N) (sectionsOfTop (tensorModules M N)
-      (tensorSection M N ⊤ a b)) hreg U (tensorTrivialization M N U.2 eM eN)
+      (tensorSection M N ⊤ a b)) hreg U (tensorTrivialization M N U.property eM eN)
   rwa [sectionsOfTop_eval_top,
     tensorTrivialization_map_tensorSection M N U eM eN a b] at hcoord
 
@@ -100,18 +100,20 @@ private theorem isEffectiveCartierDivisor_zeroScheme_of_forall_trivialization (L
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property K]
     (s : Γ(L, ⊤))
-    (h : ∀ (U : X.affineOpens) (eL : Γ(L, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1))
-      (_ : Γ(K, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)),
-      eL (L.presheaf.map (homOfLE le_top).op s) ∈ nonZeroDivisors Γ(X, U.1)) :
+    (h : ∀ (U : X.affineOpens) (eL : Γ(L, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val))
+      (_ : Γ(K, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val)),
+      eL (L.presheaf.map (homOfLE le_top).op s) ∈ nonZeroDivisors Γ(X, U.val)) :
     IsEffectiveCartierDivisor (zeroScheme X L s) := by
   rw [Stacks.CartierAffineLocalConverse.isEffectiveCartierDivisor_iff_nonZeroDivisor]
   intro x
   obtain ⟨U₁, hx₁, -, ⟨eL₁⟩⟩ :=
     AlgebraicGeometry.exists_affineOpens_linearEquiv_le X L x ⊤ trivial
   obtain ⟨U, hxU, hUle, ⟨eK⟩⟩ :=
-    AlgebraicGeometry.exists_affineOpens_linearEquiv_le X K x U₁.1 hx₁
-  exact ⟨U, hxU, linearEquivOfLe L U₁.2 eL₁ U.1 hUle (L.presheaf.map (homOfLE le_top).op s),
-    h U _ eK, zeroScheme_ideal_of_trivialization X L s U (linearEquivOfLe L U₁.2 eL₁ U.1 hUle) _
+    AlgebraicGeometry.exists_affineOpens_linearEquiv_le X K x U₁.val hx₁
+  exact ⟨U, hxU,
+      linearEquivOfLe L U₁.property eL₁ U.val hUle (L.presheaf.map (homOfLE le_top).op s),
+    h U _ eK,
+        zeroScheme_ideal_of_trivialization X L s U (linearEquivOfLe L U₁.property eL₁ U.val hUle) _
       rfl⟩
 
 /-- **A factor of a Cartier zero scheme of a pure tensor is Cartier**, for the left factor: if

@@ -101,7 +101,7 @@ characteristics, with no assumption beyond the representation. -/
 public theorem exists_int_eval_of_eval_eq_eulerCharacteristic (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     {d : ℕ} (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
     (P : MvPolynomial (Fin d) ℚ)
     (hP : ∀ n : Fin d → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P =
       ((@eulerCharacteristic k _ Z (i ≫ f) inferInstance
@@ -132,7 +132,7 @@ public theorem exists_int_coeff_one_of_eval_eq_eulerCharacteristic (k : Type u) 
     {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (_hd : topologicalKrullDim Z ≤ d) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
     (P : MvPolynomial (Fin d) ℚ)
     (hP : ∀ n : Fin d → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P =
       ((@eulerCharacteristic k _ Z (i ≫ f) inferInstance
@@ -164,7 +164,7 @@ polynomial of total degree at most `d` representing those Euler characteristics.
 public theorem intersectionNumber_isInteger (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
     ∃ P : MvPolynomial (Fin d) ℚ,
       (∀ n : Fin d → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P =
         ((@eulerCharacteristic k _ Z (i ≫ f) inferInstance

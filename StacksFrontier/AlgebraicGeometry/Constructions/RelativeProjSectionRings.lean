@@ -55,6 +55,14 @@ supported families, not a product. Its graded-ring structure, structure-sheaf ma
 restriction maps are not exposed as bare data but chosen from a single existence statement whose
 conclusion lists the equations they satisfy; those equations are what make the choice canonical.
 
+The carrier of `Stacks.RelativeProj.Situation.sectionRingGrading` is the named predicate
+`Stacks.RelativeProj.Situation.IsHomogeneousSection`, not the `Set.range` of the inclusion of the
+summand. `Set.Mem` is a structure projection, which the kernel unfolds before it compares
+arguments, so a membership in the grading reaches the named predicate, whose arguments the kernel
+then compares, instead of an equation `DirectSum.of _ n y = x` that it would evaluate at both
+elements. Every `Proj` of a section ring meets such memberships, in the numerators and
+denominators of its homogeneous localizations.
+
 This `Situation` is the global datum of Tag 01NN. It is not `Stacks.RelativeProj.Data` of
 `StacksFrontier/AlgebraicGeometry/Blowup/RelativeProjGluing.lean`, which is the *local* gluing
 datum — a family of honest graded rings indexed by the affine opens of the base.
@@ -395,19 +403,36 @@ public noncomputable def sectionRingRestrict (s : Situation.{u}) (U V : s.base.O
     (h : U ≤ V) : s.sectionRing V →+* s.sectionRing U :=
   (sectionRingStructure s).restrict U V h
 
-/-- The degree-`n` homogeneous component of a section ring. -/
+/-- A section of the graded ring over `U` is homogeneous of degree `n` when it is the image of a
+section of the `n`-th homogeneous piece. This is the carrier of `sectionRingGrading`; see the
+implementation notes. -/
+public def IsHomogeneousSection (s : Situation.{u}) (U : s.base.Opens) (n : ℕ)
+    (x : s.sectionRing U) : Prop :=
+  ∃ y, DirectSum.of (s.sectionPieces U) n y = x
+
+/-- The degree-`n` homogeneous component of a section ring: the range of the inclusion of the
+`n`-th summand, with carrier `IsHomogeneousSection`. -/
 public noncomputable def sectionRingGrading (s : Situation.{u}) (U : s.base.Opens) (n : ℕ) :
     AddSubgroup (s.sectionRing U) :=
-  (DirectSum.of (s.sectionPieces U) n).range
+  (DirectSum.of (s.sectionPieces U) n).range.copy {x | s.IsHomogeneousSection U n x} rfl
+
+/-- A section lies in the degree-`n` homogeneous component exactly when it is the image of a
+section of the `n`-th homogeneous piece. -/
+public theorem mem_sectionRingGrading {s : Situation.{u}} {U : s.base.Opens} {n : ℕ}
+    {x : s.sectionRing U} :
+    x ∈ s.sectionRingGrading U n ↔ ∃ y, DirectSum.of (s.sectionPieces U) n y = x :=
+  Iff.rfl
 
 /-- The section ring is internally graded by its homogeneous summands. -/
 public noncomputable instance sectionRingGradingGradedRing (s : Situation.{u})
     (U : s.base.Opens) : GradedRing (s.sectionRingGrading U) where
   toDecomposition := sectionRingDecomposition s U
-  one_mem := ⟨_, (DirectSum.one_def _).symm⟩
+  one_mem := mem_sectionRingGrading.2 ⟨_, (DirectSum.one_def _).symm⟩
   mul_mem := by
-    rintro n m a b ⟨a, rfl⟩ ⟨b, rfl⟩
-    exact ⟨_, (DirectSum.of_mul_of (A := s.sectionPieces U) a b).symm⟩
+    intro n m a b ha hb
+    obtain ⟨a, rfl⟩ := mem_sectionRingGrading.1 ha
+    obtain ⟨b, rfl⟩ := mem_sectionRingGrading.1 hb
+    exact mem_sectionRingGrading.2 ⟨_, (DirectSum.of_mul_of (A := s.sectionPieces U) a b).symm⟩
 
 end Situation
 

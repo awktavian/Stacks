@@ -81,6 +81,10 @@ sections functor, both right adjoints of the same inclusion.
 * [Stacks Project, Tag 01BH](https://stacks.math.columbia.edu/tag/01BH)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_affineChartAssociatedModuleEquivalence_functor
+attribute [local instance] AlgebraicGeometry.Space.additive_affineChartGlobalSections
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -168,18 +172,23 @@ def affineSpaceAssociatedModuleAdjunction :
     (affineSpaceAffineChartIso B S hS F hAffine)
 
 /-- `Γ(X, -)` is additive. -/
-instance additive_affineSpaceGlobalSections :
+theorem additive_affineSpaceGlobalSections :
     (affineSpaceGlobalSections B S hS F hF hAffine).Additive :=
   inferInstanceAs ((affineChartGlobalSections B S hS F hF _
     (isAffine_affineSpaceAffineChart B S hS F hAffine)
     (affineSpaceAffineChartIso B S hS F hAffine)).Additive)
 
+attribute [local instance] AlgebraicGeometry.Space.additive_affineSpaceGlobalSections
+
 /-- The associated-module functor `M ↦ M^~` is additive. -/
-instance additive_affineSpaceAssociatedModuleEquivalence_functor :
+theorem additive_affineSpaceAssociatedModuleEquivalence_functor :
     (affineSpaceAssociatedModuleEquivalence B S hS F hF hAffine).functor.Additive :=
   inferInstanceAs ((affineChartAssociatedModuleEquivalence B S hS F hF _
     (isAffine_affineSpaceAffineChart B S hS F hAffine)
     (affineSpaceAffineChartIso B S hS F hAffine)).functor.Additive)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_affineSpaceAssociatedModuleEquivalence_functor
 
 /-! ### Stacks 08H0 (1) -/
 
@@ -192,7 +201,7 @@ The proof is the source's: composing the adjunction `(-)^~ ⋙ ι ⊣ Γ(X, -)` 
 Stacks 01BH (4) with the adjunction `((-)^~)^{-1} ⊣ (-)^~` of the associated-module equivalence
 gives `((-)^~)^{-1} ⋙ (-)^~ ⋙ ι ⊣ Γ(X, -) ⋙ (-)^~`, and the left-hand side is `ι` by the counit
 of the equivalence. -/
-@[stacks 08H0 "part (1)"]
+@[stacks 08H0 "part (1): for affine X, F ↦ Γ(X, F)^~ is right adjoint to QCoh(O_X) ⊆ Mod(O_X)"]
 def inclusionAdjunctionGlobalSectionsAssociated_of_isAffineSpace :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).ι ⊣
@@ -221,7 +230,8 @@ Both are right adjoints of the inclusion `QCoh(𝒪_X) ⥤ Mod(𝒪_X)` — the 
 `AlgebraicGeometry.Space.coheratorAdjunction` and the other by
 `AlgebraicGeometry.Space.inclusionAdjunctionGlobalSectionsAssociated_of_isAffineSpace` — and a
 right adjoint is unique up to a unique natural isomorphism. -/
-@[stacks 08H0 "part (1)"]
+@[stacks 08H0 "part (1): for affine X, the coherator Q_X is naturally isomorphic to \
+F ↦ Γ(X, F)^~"]
 def coheratorIsoGlobalSectionsAssociated_of_isAffineSpace :
     coherator B S hS F hF ≅
       affineSpaceGlobalSections B S hS F hF hAffine ⋙

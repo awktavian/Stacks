@@ -99,7 +99,7 @@ lemma isCompact_inter_of_isClosed_constructibleTopology
   -- `U` is constructible-clopen, so `E ∩ U` is constructible-closed, hence
   -- constructible-compact; the constructible topology is the finer one.
   (@IsClosed.inter X E U (constructibleTopology X) hE
-    (hUc.isClopen_constructibleTopology hUo).1).isCompact_of_constructibleTopology
+    (hUc.isClopen_constructibleTopology_of_isOpen hUo).1).isCompact_of_constructibleTopology
 
 /-- For a compact open `U ⊆ X`, the preimage `Subtype.val ⁻¹' U` is compact in `E`. -/
 lemma isCompact_E_inter_of_isCompact_isOpen
@@ -125,7 +125,7 @@ lemma isTopologicalBasis_compactOpens_E
   obtain ⟨V', ⟨hV'o, hV'c⟩, haV', hV'U⟩ :=
     (PrespectralSpace.isTopologicalBasis (X := X)).mem_nhds_iff.mp (hUo.mem_nhds haU)
   exact ⟨Subtype.val ⁻¹' V',
-    ⟨hV'o.preimage continuous_subtype_val,
+    ⟨hV'o.preimage continuous_subtypeVal,
       isCompact_E_inter_of_isCompact_isOpen E hE V' hV'o hV'c⟩,
     haV', fun x hx => by rw [← hUE]; exact hV'U hx⟩
 
@@ -166,7 +166,7 @@ lemma exists_compactOpen_eq_preimage
   have hcov : W ⊆ ⋃ x ∈ W, (Subtype.val ⁻¹' f x : Set E) :=
     fun x hx => mem_biUnion hx (by simpa using hfx x hx)
   have hopen : ∀ x ∈ W, IsOpen (Subtype.val ⁻¹' f x : Set E) :=
-    fun x hx => (hfo x hx).preimage continuous_subtype_val
+    fun x hx => (hfo x hx).preimage continuous_subtypeVal
   obtain ⟨s, hsW, hsFin, hsCov⟩ := hWc.elim_finite_subcover_image hopen hcov
   refine ⟨⋃ x ∈ s, f x,
     isOpen_biUnion (fun x hx => hfo x (hsW hx)),
@@ -235,7 +235,7 @@ lemma mem_E_of_isGenericPoint_closure
   have hTCsub : ∀ t ∈ T, ¬ IsOpen t → IsClosed t := fun t htT htNotOpen =>
     (hTsub htT).elim (fun hO => absurd hO.1 htNotOpen) (fun hC => hC.1)
   obtain ⟨s, hsW, hsS⟩ := mem_closure_iff.mp hξcl (⋂₀ {t ∈ T | IsOpen t})
-    ((hTfin.subset fun _ h => h.1).isOpen_sInter fun _ ht => ht.2) fun t ht => hξT t ht.1
+    ((hTfin.subset (Set.sep_subset _ _)).isOpen_sInter fun _ ht => ht.2) fun t ht => hξT t ht.1
   have hsT : s ∈ ⋂₀ T := by
     intro t ht
     by_cases hO : IsOpen t
@@ -257,7 +257,7 @@ lemma quasiSober_E
   refine ⟨fun {S} hSi hSc => ?_⟩
   set S' : Set X := Subtype.val '' S with hS'def
   have hS'sub : S' ⊆ E := by rintro _ ⟨⟨x, hx⟩, _, rfl⟩; exact hx
-  have hS'irr : IsIrreducible S' := hSi.image _ continuous_subtype_val.continuousOn
+  have hS'irr : IsIrreducible S' := hSi.image _ continuous_subtypeVal.continuousOn
   obtain ⟨ξ, hξ⟩ := QuasiSober.sober hS'irr.closure isClosed_closure
   have hξE : ξ ∈ E := mem_E_of_isGenericPoint_closure E hE S' hS'sub ξ hξ
   refine ⟨⟨ξ, hξE⟩, ?_⟩

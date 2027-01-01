@@ -214,9 +214,9 @@ of commutative `𝒪_W`-algebras.** Its sheaf of rings is the ungraded realizati
 the shape `AlgebraicGeometry.Space.relativeSpec` takes as input. -/
 def gradedAlgebraSheaf (W : AlgebraicSpaces B S hS)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS W))
-    (hc : ∀ (i j : ℤ) (V : (SmallEtale B S hS W.1)ᵒᵖ) (a : (A.piece i).val.obj V)
+    (hc : ∀ (i j : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ) (a : (A.piece i).val.obj V)
       (b : (A.piece j).val.obj V), HEq ((A.mul i j).app V a b) ((A.mul j i).app V b a)) :
-    AlgebraSheaf.{u, u} B S hS W.1 W.2 where
+    AlgebraSheaf.{u, u} B S hS W.obj W.property where
   right := commRingSheafOfMulComm A.ungradedSheaf (mulComm_ungradedSheaf A hc)
   algebraMap V := (A.ungradedStructureMap.hom.app V).hom
   algebraMap_natural f r :=
@@ -231,25 +231,25 @@ section SymmetricAlgebra
 
 /-- The structure map of the small étale site is locally injective, being the identity. -/
 theorem isLocallyInjective_id_structureRingSheaf (W : AlgebraicSpaces B S hS) :
-    Presheaf.IsLocallyInjective (SmallEtale.topology B S hS W.1)
-      (𝟙 ((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat.{u} RingCat.{u})) :=
+    Presheaf.IsLocallyInjective (SmallEtale.topology B S hS W.obj)
+      (𝟙 ((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat.{u} RingCat.{u})) :=
   inferInstance
 
 /-- The structure map of the small étale site is locally surjective, being the identity. -/
 theorem isLocallySurjective_id_structureRingSheaf (W : AlgebraicSpaces B S hS) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS W.1)
-      (𝟙 ((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat.{u} RingCat.{u})) :=
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS W.obj)
+      (𝟙 ((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat.{u} RingCat.{u})) :=
   inferInstance
 
 /-- The local equivalences of presheaves of abelian groups on the small étale site are the
 locally bijective morphisms. -/
 theorem wEqualsLocallyBijective_smallEtale (W : AlgebraicSpaces B S hS) :
-    (SmallEtale.topology B S hS W.1).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    (SmallEtale.topology B S hS W.obj).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstance
 
 /-- Presheaves of abelian groups on the small étale site admit sheafification. -/
 theorem hasWeakSheafify_smallEtale (W : AlgebraicSpaces B S hS) :
-    HasWeakSheafify (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u} :=
+    HasWeakSheafify (SmallEtale.topology B S hS W.obj) AddCommGrpCat.{u} :=
   inferInstance
 
 variable (W : AlgebraicSpaces B S hS) (F : SheafOfModules.{u} (structureRingSheaf B S hS W))
@@ -259,7 +259,7 @@ of graded algebras over the structure sheaf of its small étale site: the degree
 sheafification of the presheaf `U ↦ Symⁿ_{𝒪_W(U)}(F(U))`. -/
 def symmetricAlgebra : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS W) :=
   @PresheafOfModules.symmetricAlgebraSheafify.{u, u + 1, u, u} _ _
-    (SmallEtale.topology B S hS W.1) (structureSheaf B S hS W.1 W.2).obj
+    (SmallEtale.topology B S hS W.obj) (structureSheaf B S hS W.obj W.property).obj
     (structureRingSheaf B S hS W) (𝟙 _) (isLocallyInjective_id_structureRingSheaf B S hS W)
     (isLocallySurjective_id_structureRingSheaf B S hS W)
     (wEqualsLocallyBijective_smallEtale B S hS W) (hasWeakSheafify_smallEtale B S hS W) F.val
@@ -277,7 +277,7 @@ def symmetricAlgebraSheafificationIso :
 def symmetricAlgebraGen : F ⟶ (symmetricAlgebra B S hS W F).piece 1 :=
   (symmetricAlgebraSheafificationIso B S hS W F).inv ≫
     @PresheafOfModules.symmetricAlgebraSheafifyGen.{u, u + 1, u, u} _ _
-      (SmallEtale.topology B S hS W.1) (structureSheaf B S hS W.1 W.2).obj
+      (SmallEtale.topology B S hS W.obj) (structureSheaf B S hS W.obj W.property).obj
       (structureRingSheaf B S hS W) (𝟙 _) (isLocallyInjective_id_structureRingSheaf B S hS W)
       (isLocallySurjective_id_structureRingSheaf B S hS W)
       (wEqualsLocallyBijective_smallEtale B S hS W) (hasWeakSheafify_smallEtale B S hS W) F.val
@@ -289,20 +289,20 @@ theorem isSymmetricAlgebra_symmetricAlgebra :
       (symmetricAlgebraGen B S hS W F) :=
   isSymmetricAlgebra_of_isoSource (symmetricAlgebraSheafificationIso B S hS W F)
     (@PresheafOfModules.isSymmetricAlgebra_symmetricAlgebraSheafify.{u, u + 1, u, u} _ _
-      (SmallEtale.topology B S hS W.1) (structureSheaf B S hS W.1 W.2).obj
+      (SmallEtale.topology B S hS W.obj) (structureSheaf B S hS W.obj W.property).obj
       (structureRingSheaf B S hS W) (𝟙 _) (isLocallyInjective_id_structureRingSheaf B S hS W)
       (isLocallySurjective_id_structureRingSheaf B S hS W)
       (wEqualsLocallyBijective_smallEtale B S hS W) (hasWeakSheafify_smallEtale B S hS W) F.val)
 
 /-- **Homogeneous multiplication in `Sym(F)` is commutative in every pair of integer degrees.**
 This is what makes the relative spectrum of `Sym(F)` available with no further hypothesis. -/
-theorem symmetricAlgebra_mul_comm (i j : ℤ) (V : (SmallEtale B S hS W.1)ᵒᵖ)
+theorem symmetricAlgebra_mul_comm (i j : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ)
     (a : ((symmetricAlgebra B S hS W F).piece i).val.obj V)
     (b : ((symmetricAlgebra B S hS W F).piece j).val.obj V) :
     HEq (((symmetricAlgebra B S hS W F).mul i j).app V a b)
       (((symmetricAlgebra B S hS W F).mul j i).app V b a) :=
   @PresheafOfModules.symmetricAlgebraSheafify_mul_comm.{u, u + 1, u, u} _ _
-    (SmallEtale.topology B S hS W.1) (structureSheaf B S hS W.1 W.2).obj
+    (SmallEtale.topology B S hS W.obj) (structureSheaf B S hS W.obj W.property).obj
     (structureRingSheaf B S hS W) (𝟙 _) (isLocallyInjective_id_structureRingSheaf B S hS W)
     (isLocallySurjective_id_structureRingSheaf B S hS W)
     (wEqualsLocallyBijective_smallEtale B S hS W) (hasWeakSheafify_smallEtale B S hS W) F.val
@@ -310,7 +310,7 @@ theorem symmetricAlgebra_mul_comm (i j : ℤ) (V : (SmallEtale B S hS W.1)ᵒᵖ
 
 /-- **`Sym(F)` as a sheaf of commutative `𝒪_W`-algebras**, the shape the relative spectrum
 takes as input. -/
-def symmetricAlgebraSheaf : AlgebraSheaf.{u, u} B S hS W.1 W.2 :=
+def symmetricAlgebraSheaf : AlgebraSheaf.{u, u} B S hS W.obj W.property :=
   gradedAlgebraSheaf B S hS W (symmetricAlgebra B S hS W F)
     (symmetricAlgebra_mul_comm B S hS W F)
 
@@ -332,17 +332,17 @@ abbrev conormalAlgebraPieceOne (i : Z ⟶ X) : SheafOfModules.{u} (structureRing
 conormal algebra of Stacks 09RN. Commutativity of its homogeneous multiplication in every pair
 of integer degrees is the hypothesis `hc`; see the implementation notes. -/
 def conormalAlgebraSheaf (i : Z ⟶ X)
-    (hc : ∀ (m n : ℤ) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (hc : ∀ (m n : ℤ) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
       (a : ((conormalAlgebra B S hS i).piece m).val.obj V)
       (b : ((conormalAlgebra B S hS i).piece n).val.obj V),
       HEq (((conormalAlgebra B S hS i).mul m n).app V a b)
         (((conormalAlgebra B S hS i).mul n m).app V b a)) :
-    AlgebraSheaf.{u, u} B S hS Z.1 Z.2 :=
+    AlgebraSheaf.{u, u} B S hS Z.obj Z.property :=
   gradedAlgebraSheaf B S hS Z (conormalAlgebra B S hS i) hc
 
 /-- `Sym(𝒞_{Z/X})` as a sheaf of commutative `𝒪_Z`-algebras, the algebra whose relative
 spectrum is the normal bundle. -/
-abbrev conormalSymmetricAlgebraSheaf (i : Z ⟶ X) : AlgebraSheaf.{u, u} B S hS Z.1 Z.2 :=
+abbrev conormalSymmetricAlgebraSheaf (i : Z ⟶ X) : AlgebraSheaf.{u, u} B S hS Z.obj Z.property :=
   symmetricAlgebraSheaf B S hS Z (conormalAlgebraPieceOne B S hS i)
 
 end AlgebraicGeometry.Space

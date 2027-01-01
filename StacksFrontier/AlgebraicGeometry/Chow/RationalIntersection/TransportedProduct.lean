@@ -102,7 +102,7 @@ theorem transportedProduct_apply_base (α : V) : transportedProduct T e hT α e 
 /-- `e` is a left unit as soon as some `a₀` acts as the identity. -/
 theorem transportedProduct_base_apply_of_eq_one {a₀ : K} (ha₀ : T a₀ = 1) (β : V) :
     transportedProduct T e hT e β = β := by
-  simpa only [ha₀, Module.End.one_apply] using transportedProduct_apply_left T e hT a₀ β
+  simpa only [ha₀, one_apply_eq_self] using transportedProduct_apply_left T e hT a₀ β
 
 /-- **Commutativity of the transported product**, when the operators `T a` pairwise commute. -/
 theorem transportedProduct_comm (hc : ∀ a b, Commute (T a) (T b)) (α β : V) :

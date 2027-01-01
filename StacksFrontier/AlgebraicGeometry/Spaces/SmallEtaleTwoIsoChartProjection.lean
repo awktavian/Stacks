@@ -84,7 +84,7 @@ noncomputable def chartComparison (f : X ⟶ Y) (hf : yoneda.relativelyRepresent
     letI := isContinuous_smallBaseChange B S hS f hf
     smallEtaleDirectImage B S hS f ≅
       (smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) :=
   letI := isContinuous_smallBaseChange B S hS f hf
   smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf
 
@@ -92,7 +92,7 @@ noncomputable def chartComparison (f : X ⟶ Y) (hf : yoneda.relativelyRepresent
 image followed by the chart projection; the identity is definitional and is recorded so that
 the sections of the comparison can be rewritten without unfolding the definition. -/
 theorem chartComparison_hom_app (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     letI := isContinuous_smallBaseChange B S hS f hf
     (chartComparison B S hS f hf).hom.app P =
       (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf).hom.app P :=
@@ -102,13 +102,13 @@ theorem chartComparison_hom_app (f : X ⟶ Y) (hf : yoneda.relativelyRepresentab
 morphism, read on sections of underlying sheaves of sets: pullback of regular functions along
 the cartesian projection, by construction. -/
 theorem smallBaseChangeSharp_app_apply (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
     (s : (structureSetSheaf B S hS Y).obj.obj (op V)) :
     letI := isContinuous_smallBaseChange B S hS f hf
-    ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
         (smallBaseChangeSharp B S hS f hf)).hom.app (op V) s =
       (forget CommRingCat.{u}).map
-        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op) s :=
+        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op) s :=
   rfl
 
 /-- **The chart formula for `f^♯`, transported along the chart comparison.** For a representable
@@ -116,15 +116,15 @@ morphism `f : X ⟶ Y` the structure map `f^♯`, read over an étale scheme cha
 `AlgebraicGeometry.Space.chartComparison`, is pullback of regular functions along the cartesian
 projection `X ×_Y V ⟶ V`. -/
 theorem chartComparison_structureSharp (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
     (s : (structureSetSheaf B S hS Y).obj.obj (op V)) :
     ((chartComparison B S hS f hf).hom.app (structureSetSheaf B S hS X)).hom.app (op V)
         (((smallEtaleRingedTopos B S hS Y).forgetRing.map
           (smallEtaleRingedToposHom B S hS f).fSharp).hom.app (op V) s) =
       (forget CommRingCat.{u}).map
-        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op) s := by
+        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op) s := by
   let := isContinuous_smallBaseChange B S hS f hf
-  have h1 := congrArg (fun m ↦ (sheafCompose (SmallEtale.topology B S hS Y.1)
+  have h1 := congrArg (fun m ↦ (sheafCompose (SmallEtale.topology B S hS Y.obj)
     (forget RingCat.{u})).map m) (structureSharp_comp_chartRanIso B S hS f hf)
   simp only [CategoryTheory.Functor.map_comp, ringSheafMap_pullbackRingSheafMapOfNatTrans,
     restrictionRingIso_hom_ringSheafMap] at h1
@@ -147,19 +147,19 @@ theorem exists_smallBaseChange_iso_gamma_projection (a b : X ⟶ Y)
     letI := isContinuous_smallBaseChange B S hS a ha
     letI := isContinuous_smallBaseChange B S hS b hb
     ∃ e : smallBaseChange B S hS b hb ≅ smallBaseChange B S hS a ha,
-      ∀ (V : SmallEtale B S hS Y.1) (s : (structureSetSheaf B S hS Y).obj.obj (op V)),
+      ∀ (V : SmallEtale B S hS Y.obj) (s : (structureSetSheaf B S hS Y).obj.obj (op V)),
         (forget CommRingCat.{u}).map
             (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-              ((e.hom.app V).hom.left ≫ ha.snd V.1.hom)).op) s =
+              ((e.hom.app V).hom.left ≫ ha.snd V.obj.hom)).op) s =
           (forget CommRingCat.{u}).map
-            (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hb.snd V.1.hom)).op) s := by
+            (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hb.snd V.obj.hom)).op) s := by
   let := isContinuous_smallBaseChange B S hS a ha
   let := isContinuous_smallBaseChange B S hS b hb
-  let : (SmallEtale.topology B S hS X.1).Subcanonical :=
+  let : (SmallEtale.topology B S hS X.obj).Subcanonical :=
     smallEtaleTopology_subcanonical B S hS X
   let te : smallEtaleDirectImage B S hS a ≅ smallEtaleDirectImage B S hS b := t.e
-  obtain ⟨e, he⟩ := exists_natIso_of_pushforward_iso (SmallEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS X.1) (smallBaseChange B S hS a ha)
+  obtain ⟨e, he⟩ := exists_natIso_of_pushforward_iso (SmallEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS X.obj) (smallBaseChange B S hS a ha)
     (smallBaseChange B S hS b hb)
     ((chartComparison B S hS a ha).symm ≪≫ te ≪≫ chartComparison B S hS b hb)
   refine ⟨e, fun V s => ?_⟩
@@ -178,7 +178,7 @@ theorem exists_smallBaseChange_iso_gamma_projection (a b : X ⟶ Y)
   have hLHS : (((chartComparison B S hS a ha).symm ≪≫ te ≪≫
         chartComparison B S hS b hb).hom.app H).hom.app (op V) xa =
       (forget CommRingCat.{u}).map
-        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hb.snd V.1.hom)).op) s := by
+        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hb.snd V.obj.hom)).op) s := by
     have hc : ((chartComparison B S hS a ha).symm ≪≫ te ≪≫
           chartComparison B S hS b hb).hom =
         (chartComparison B S hS a ha).inv ≫ te.hom ≫
@@ -191,7 +191,7 @@ theorem exists_smallBaseChange_iso_gamma_projection (a b : X ⟶ Y)
   have hRHS : H.obj.map (op (e.hom.app V)) xa =
       (forget CommRingCat.{u}).map
         (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((e.hom.app V).hom.left ≫ ha.snd V.1.hom)).op) s := by
+          ((e.hom.app V).hom.left ≫ ha.snd V.obj.hom)).op) s := by
     rw [hxa, chartComparison_structureSharp B S hS a ha V s]
     rfl
   exact hRHS.symm.trans ((he H V xa).symm.trans hLHS)

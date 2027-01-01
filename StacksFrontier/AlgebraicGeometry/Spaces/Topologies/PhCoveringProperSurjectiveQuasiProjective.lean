@@ -96,43 +96,43 @@ theorem exists_properSurjective_hQuasiProjective_schemeCover_of_isSeparated_isFi
   let Qt : AlgebraicSpaces B (Spec A) hA := eqv.inverse.obj Qobj
   let cIso : (spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt ≅ Qobj :=
     eqv.counitIso.app Qobj
-  let cOver : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1 ≅ (Over.mk q' :
+  let cOver : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj ≅ (Over.mk q' :
       Over (yoneda.obj U' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) :=
     (ObjectProperty.ι P₀).mapIso cIso
-  let cLeft : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1.left ≅ Q :=
+  let cLeft : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj.left ≅ Q :=
     (Over.forget (yoneda.obj U' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).mapIso cOver
   have hcw : cLeft.hom ≫ q' =
-      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1.hom := Over.w cOver.hom
-  let fIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.1 ≅
-      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1.left :=
+      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj.hom := Over.w cOver.hom
+  let fIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.obj ≅
+      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj.left :=
     ((spacesOverSmallerBaseFunctorForgetIso B (Spec A) S hA hS g₀).app Qt).symm
-  let lamIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.1 ≅ Q := fIso ≪≫ cLeft
-  let lam : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.1 ⟶ Q := lamIso.hom
+  let lamIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.obj ≅ Q := fIso ≪≫ cLeft
+  let lam : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.obj ⟶ Q := lamIso.hom
   have : IsIso lam := ⟨lamIso.inv, lamIso.hom_inv_id, lamIso.inv_hom_id⟩
-  have hlam : lam ≫ q' = OverShriek.relocalizeToYoneda g₀ Qt.1 :=
+  have hlam : lam ≫ q' = OverShriek.relocalizeToYoneda g₀ Qt.obj :=
     (Category.assoc fIso.hom cLeft.hom q').trans
       ((congrArg (fun z ↦ fIso.hom ≫ z) hcw).trans
         (relocalizeToYoneda_eq B (Spec A) S hA hS g₀ Qt))
-  have hstructSepS : IsSeparated B S hS (OverShriek.relocalizeToYoneda g₀ Qt.1) := by
+  have hstructSepS : IsSeparated B S hS (OverShriek.relocalizeToYoneda g₀ Qt.obj) := by
     rw [← hlam]
     exact (isSeparated_isIso_comp_iff B S hS lam q').mpr hsep'
-  have hstructFtS : IsFiniteType B S hS (OverShriek.relocalizeToYoneda g₀ Qt.1) := by
+  have hstructFtS : IsFiniteType B S hS (OverShriek.relocalizeToYoneda g₀ Qt.obj) := by
     rw [← hlam]
     exact (isFiniteType_isIso_comp_iff B S hS lam q').mpr hft'
-  have hstructSep : IsSeparated B (Spec A) hA (toYonedaId B (Spec A) hA Qt.1) :=
-    (isSeparated_relocalizeToYoneda_iff B (Spec A) S hA hS g₀ Qt.1 Qt.2).mp hstructSepS
-  have hstructFt : IsFiniteType B (Spec A) hA (toYonedaId B (Spec A) hA Qt.1) :=
-    (isFiniteType_relocalizeToYoneda_iff B (Spec A) S hA hS g₀ Qt.1).mp hstructFtS
+  have hstructSep : IsSeparated B (Spec A) hA (toYonedaId B (Spec A) hA Qt.obj) :=
+    (isSeparated_relocalizeToYoneda_iff B (Spec A) S hA hS g₀ Qt.obj Qt.property).mp hstructSepS
+  have hstructFt : IsFiniteType B (Spec A) hA (toYonedaId B (Spec A) hA Qt.obj) :=
+    (isFiniteType_relocalizeToYoneda_iff B (Spec A) S hA hS g₀ Qt.obj).mp hstructFtS
   obtain ⟨V', p, hpProper, hpSurj, hpHqp⟩ :=
-    hasChowSchemeCover_of_isSeparated_isFiniteType B A hA Qt.1 Qt.2
-      (toYonedaId B (Spec A) hA Qt.1) hstructSep hstructFt
+    hasChowSchemeCover_of_isSeparated_isFiniteType B A hA Qt.obj Qt.property
+      (toYonedaId B (Spec A) hA Qt.obj) hstructSep hstructFt
   let yIso := relocalizedYonedaIso B (B.obj hA) (B.obj hS) g₀ V'
   refine ⟨(Over.map g₀).obj V',
     yIso.inv ≫ (OverShriek.relocalizePresheafFunctor g₀).map p ≫ lam, ?_, ?_,
     ⟨Spec A, B.inclusion.map V'.hom, inferInstance, hpHqp⟩⟩
   · have h1 : IsProper B S hS ((OverShriek.relocalizePresheafFunctor g₀).map p) :=
       (isProper_relocalize_iff B (Spec A) hA S hS g₀
-        (isAlgebraicSpace_yoneda B (Spec A) hA V') Qt.2 p).mpr hpProper
+        (isAlgebraicSpace_yoneda B (Spec A) hA V') Qt.property p).mpr hpProper
     have h2 : IsProper B S hS ((OverShriek.relocalizePresheafFunctor g₀).map p ≫ lam) :=
       (isProper_comp_isIso_iff B S hS
         ((OverShriek.relocalizePresheafFunctor g₀).map p) lam).mpr h1

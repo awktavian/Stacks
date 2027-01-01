@@ -170,7 +170,7 @@ theorem isUnramified_relativeDiagonal_of_isRepresentableByAlgebraicSpaces : IsDM
   refine ⟨isRepresentableByAlgebraicSpaces_relativeDiagonal_algebraicStacks B S hS f, ?_⟩
   intro U y hy F hF hE
   exact Space.isUnramified_of_mono B S hS
-    ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
+    ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩).property
     (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)) _
     (mono_hom_algebraicSpaceMap_of_subsingleton B S hS U F hF
       (subsingleton_representing_of_relativeDiagonal B S hS 𝒳.val 𝒴.val f.hom hf U y hy F hE))

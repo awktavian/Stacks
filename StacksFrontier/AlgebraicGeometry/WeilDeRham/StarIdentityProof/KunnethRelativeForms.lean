@@ -41,9 +41,8 @@ open scoped Stacks.StandardDerivedModel
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose structureSheafRing
-  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.SheafOfModules.baseRingedSpace
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing
+  AlgebraicGeometry.SheafOfModules.baseRingedSpace Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.WeilDeRham
 
@@ -118,58 +117,62 @@ abbrev sndForms (p : ℤ) :
 forms, `y ⊗ z ↦ pr₁^*y ∧ pr₂^*z`, with its degree transported along `p + q = m`. -/
 theorem kunnethIncl_apply (m : ℕ) (k : deRhamBoxIndex m) (U : (pullback f f).Opensᵒᵖ)
     (y : ((Scheme.Modules.pullback (pullback.fst f f)).obj
-      (relativeDifferentialForms f (k.1.1 : ℤ))).val.obj U)
+      (relativeDifferentialForms f (k.val.1 : ℤ))).val.obj U)
     (z : ((Scheme.Modules.pullback (pullback.snd f f)).obj
-      (relativeDifferentialForms f (k.1.2 : ℤ))).val.obj U) :
+      (relativeDifferentialForms f (k.val.2 : ℤ))).val.obj U) :
     (kunnethIncl f m k).val.app U ((PresheafOfModules.tensorSheafUnit
-        ((Scheme.Modules.pullback (pullback.fst f f)).obj (relativeDifferentialForms f (k.1.1 : ℤ)))
+        ((Scheme.Modules.pullback (pullback.fst f f)).obj
+            (relativeDifferentialForms f (k.val.1 : ℤ)))
         ((Scheme.Modules.pullback (pullback.snd f f)).obj
-          (relativeDifferentialForms f (k.1.2 : ℤ)))).app U (y ⊗ₜ z)) =
+          (relativeDifferentialForms f (k.val.2 : ℤ)))).app U (y ⊗ₜ z)) =
       (eqToHom (congrArg (fun j : ℕ => (deRhamAlgebras (pullback.fst f f ≫ f)).exteriorPower j)
-        k.2)).val.app U
-        (((relativeDifferentialFormsAlgebra (pullback.fst f f ≫ f)).mul (k.1.1 : ℤ)
-          (k.1.2 : ℤ)).app U
-          ((fstForms f (k.1.1 : ℤ)).val.app U y) ((sndForms f (k.1.2 : ℤ)).val.app U z)) := by
+        k.property)).val.app U
+        (((relativeDifferentialFormsAlgebra (pullback.fst f f ≫ f)).mul (k.val.1 : ℤ)
+          (k.val.2 : ℤ)).app U
+          ((fstForms f (k.val.1 : ℤ)).val.app U y) ((sndForms f (k.val.2 : ℤ)).val.app U z)) := by
   have h1 := Stacks.Tag01VSPullbackTensor.tensorSheafMapIso_inv_val_app_tensorSheafUnit
     (Scheme.Modules.exteriorPowerPullbackIso (pullback.fst f f)
-      (relativeDifferentials f) (k.1.1 : ℤ)).symm
+      (relativeDifferentials f) (k.val.1 : ℤ)).symm
     (Scheme.Modules.exteriorPowerPullbackIso (pullback.snd f f)
-      (relativeDifferentials f) (k.1.2 : ℤ)).symm U y z
+      (relativeDifferentials f) (k.val.2 : ℤ)).symm U y z
   have h2 := SheafOfModules.prodWedgeHom_unit (deRhamBoxAlgebrasLeft f f)
     (deRhamBoxAlgebrasRight f f) (deRhamAlgebras (pullback.fst f f ≫ f)) (deRhamBoxLeftMap f f)
-    (deRhamBoxRightMap f f) k.1.1 k.1.2 U
+    (deRhamBoxRightMap f f) k.val.1 k.val.2 U
     ((Scheme.Modules.exteriorPowerPullbackIso (pullback.fst f f)
-      (relativeDifferentials f) (k.1.1 : ℤ)).hom.val.app U y)
+      (relativeDifferentials f) (k.val.1 : ℤ)).hom.val.app U y)
     ((Scheme.Modules.exteriorPowerPullbackIso (pullback.snd f f)
-      (relativeDifferentials f) (k.1.2 : ℤ)).hom.val.app U z)
+      (relativeDifferentials f) (k.val.2 : ℤ)).hom.val.app U z)
   have e : kunnethIncl f m k = (deRhamBoxSummandIso f f m k).inv ≫
       SheafOfModules.prodWedgeHom (deRhamBoxAlgebrasLeft f f) (deRhamBoxAlgebrasRight f f)
         (deRhamAlgebras (pullback.fst f f ≫ f)) (deRhamBoxLeftMap f f) (deRhamBoxRightMap f f)
-        k.1.1 k.1.2 ≫
+        k.val.1 k.val.2 ≫
       eqToHom (congrArg (fun j : ℕ => (deRhamAlgebras (pullback.fst f f ≫ f)).exteriorPower j)
-        k.2) :=
+        k.property) :=
     biproduct_ι_comp_deRhamBoxModuleIso_hom f f m k
   refine (congrArg (fun φ : kunnethSummand f m k ⟶ _ => φ.val.app U
     ((PresheafOfModules.tensorSheafUnit
-        ((Scheme.Modules.pullback (pullback.fst f f)).obj (relativeDifferentialForms f (k.1.1 : ℤ)))
+        ((Scheme.Modules.pullback (pullback.fst f f)).obj
+          (relativeDifferentialForms f (k.val.1 : ℤ)))
         ((Scheme.Modules.pullback (pullback.snd f f)).obj
-          (relativeDifferentialForms f (k.1.2 : ℤ)))).app U (y ⊗ₜ z))) e).trans
+          (relativeDifferentialForms f (k.val.2 : ℤ)))).app U (y ⊗ₜ z))) e).trans
     ((comp₃_val_app _ _ _ U _).trans ?_)
   refine congrArg ((eqToHom (congrArg (fun j : ℕ =>
-    (deRhamAlgebras (pullback.fst f f ≫ f)).exteriorPower j) k.2)).val.app U) ?_
+    (deRhamAlgebras (pullback.fst f f ≫ f)).exteriorPower j) k.property)).val.app U) ?_
   exact (congrArg ((SheafOfModules.prodWedgeHom (deRhamBoxAlgebrasLeft f f)
     (deRhamBoxAlgebrasRight f f) (deRhamAlgebras (pullback.fst f f ≫ f)) (deRhamBoxLeftMap f f)
-    (deRhamBoxRightMap f f) k.1.1 k.1.2).val.app U) h1).trans h2
+    (deRhamBoxRightMap f f) k.val.1 k.val.2).val.app U) h1).trans h2
 
 /-- **A Künneth summand vanishes outside the bidegrees `(p, q)` with `p, q ≤ N`** when `X/S` is
 smooth of relative dimension `N`: forms of degree `> N` vanish. -/
 theorem isZero_kunnethSummand (N : ℕ) [SmoothOfRelativeDimension N f] (m : ℕ)
-    (k : deRhamBoxIndex m) (hk : N < k.1.1 ∨ N < k.1.2) : IsZero (kunnethSummand f m k) := by
+    (k : deRhamBoxIndex m) (hk : N < k.val.1 ∨ N < k.val.2) : IsZero (kunnethSummand f m k) := by
   rcases hk with h | h
-  · have h0 := Scheme.Hom.isZero_relativeDifferentialForms_of_smoothOfRelativeDimension f N k.1.1 h
+  · have h0 :=
+      Scheme.Hom.isZero_relativeDifferentialForms_of_smoothOfRelativeDimension f N k.val.1 h
     exact AlgebraicGeometry.SheafOfModules.isZero_tensorFunctor_obj_obj_of_left
       (A := (pullback f f).sheaf) ((Scheme.Modules.pullback (pullback.fst f f)).map_isZero h0) _
-  · have h0 := Scheme.Hom.isZero_relativeDifferentialForms_of_smoothOfRelativeDimension f N k.1.2 h
+  · have h0 :=
+      Scheme.Hom.isZero_relativeDifferentialForms_of_smoothOfRelativeDimension f N k.val.2 h
     exact AlgebraicGeometry.SheafOfModules.isZero_tensorFunctor_obj_obj_of_right
       (A := (pullback f f).sheaf) _ ((Scheme.Modules.pullback (pullback.snd f f)).map_isZero h0)
 
@@ -188,7 +191,7 @@ theorem kunneth_top_split (e : ℕ) [SmoothOfRelativeDimension (e + 1) f] :
       kunnethProj f _ (rightTopIndex e) ≫ kunnethIncl f _ (rightTopIndex e) = 𝟙 _ := by
   have hne : leftTopIndex e ≠ rightTopIndex e := by
     intro h
-    have := congrArg (fun k : deRhamBoxIndex (e + (e + 1)) => k.1.1) h
+    have := congrArg (fun k : deRhamBoxIndex (e + (e + 1)) => k.val.1) h
     simp at this
   refine ((Fintype.sum_eq_add (f := fun k => kunnethProj f _ k ≫ kunnethIncl f _ k)
     (leftTopIndex e) (rightTopIndex e) hne ?_).symm).trans (sum_kunnethProj_incl f _)
@@ -197,8 +200,8 @@ theorem kunneth_top_split (e : ℕ) [SmoothOfRelativeDimension (e + 1) f] :
       refine isZero_kunnethSummand f (e + 1) _ k ?_
       by_contra hc
       push Not at hc
-      have hs : k.1.1 + k.1.2 = e + (e + 1) := k.2
-      rcases Nat.lt_or_ge k.1.1 (e + 1) with h1 | h1
+      have hs : k.val.1 + k.val.2 = e + (e + 1) := k.property
+      rcases Nat.lt_or_ge k.val.1 (e + 1) with h1 | h1
       · refine hk.1 (Subtype.ext (Prod.ext ?_ ?_)) <;> simp <;> omega
       · refine hk.2 (Subtype.ext (Prod.ext ?_ ?_)) <;> simp <;> omega
     rw [hz.eq_of_tgt (kunnethProj f _ k) 0, zero_comp]
@@ -261,82 +264,82 @@ theorem wedge_fstForms_kunnethIncl (a m : ℕ) (k : deRhamBoxIndex m) (U : (pull
     (x : ((Scheme.Modules.pullback (pullback.fst f f)).obj
       (relativeDifferentialForms f (a : ℤ))).val.obj U)
     (y : ((Scheme.Modules.pullback (pullback.fst f f)).obj
-      (relativeDifferentialForms f (k.1.1 : ℤ))).val.obj U)
+      (relativeDifferentialForms f (k.val.1 : ℤ))).val.obj U)
     (z : ((Scheme.Modules.pullback (pullback.snd f f)).obj
-      (relativeDifferentialForms f (k.1.2 : ℤ))).val.obj U) :
+      (relativeDifferentialForms f (k.val.2 : ℤ))).val.obj U) :
     wedgeW f (a : ℤ) (m : ℤ) U ((fstForms f (a : ℤ)).val.app U x)
-        ((kunnethIncl f m k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z)) =
-      (kunnethIncl f (a + m) (deRhamBoxIndexMk (a + k.1.1) k.1.2 (a + m)
-          (by have : k.1.1 + k.1.2 = m := k.2; omega))).val.app U
-        (kunnethTmul f (a + k.1.1) k.1.2 U
+        ((kunnethIncl f m k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z)) =
+      (kunnethIncl f (a + m) (deRhamBoxIndexMk (a + k.val.1) k.val.2 (a + m)
+          (by have : k.val.1 + k.val.2 = m := k.property; omega))).val.app U
+        (kunnethTmul f (a + k.val.1) k.val.2 U
           ((Scheme.Modules.exteriorPowerPullbackIso (pullback.fst f f) (relativeDifferentials f)
-            ((a + k.1.1 : ℕ) : ℤ)).inv.val.app U
-            (((deRhamBoxAlgebrasLeft f f).exterior.mul (a : ℤ) (k.1.1 : ℤ)).app U
+            ((a + k.val.1 : ℕ) : ℤ)).inv.val.app U
+            (((deRhamBoxAlgebrasLeft f f).exterior.mul (a : ℤ) (k.val.1 : ℤ)).app U
               ((Scheme.Modules.exteriorPowerPullbackIso (pullback.fst f f)
                 (relativeDifferentials f) (a : ℤ)).hom.val.app U x)
               ((Scheme.Modules.exteriorPowerPullbackIso (pullback.fst f f)
-                (relativeDifferentials f) (k.1.1 : ℤ)).hom.val.app U y))) z) := by
-  have hk : k.1.1 + k.1.2 = m := k.2
+                (relativeDifferentials f) (k.val.1 : ℤ)).hom.val.app U y))) z) := by
+  have hk : k.val.1 + k.val.2 = m := k.property
   have h₁ := kunnethIncl_apply f m k U y z
-  have h₂ := kunnethIncl_apply f (a + m) (deRhamBoxIndexMk (a + k.1.1) k.1.2 (a + m)
+  have h₂ := kunnethIncl_apply f (a + m) (deRhamBoxIndexMk (a + k.val.1) k.val.2 (a + m)
     (by omega)) U
     ((Scheme.Modules.exteriorPowerPullbackIso (pullback.fst f f) (relativeDifferentials f)
-      ((a + k.1.1 : ℕ) : ℤ)).inv.val.app U
-      (((deRhamBoxAlgebrasLeft f f).exterior.mul (a : ℤ) (k.1.1 : ℤ)).app U
+      ((a + k.val.1 : ℕ) : ℤ)).inv.val.app U
+      (((deRhamBoxAlgebrasLeft f f).exterior.mul (a : ℤ) (k.val.1 : ℤ)).app U
         ((Scheme.Modules.exteriorPowerPullbackIso (pullback.fst f f)
           (relativeDifferentials f) (a : ℤ)).hom.val.app U x)
         ((Scheme.Modules.exteriorPowerPullbackIso (pullback.fst f f)
-          (relativeDifferentials f) (k.1.1 : ℤ)).hom.val.app U y))) z
-  refine eq_of_heq ((mul_heq_mul _ rfl (show (m : ℤ) = (k.1.1 : ℤ) + (k.1.2 : ℤ) by omega)
-    HEq.rfl (by rw [h₁]; exact eqToHom_val_app_heq_nat _ k.2 _ _)).trans ?_)
+          (relativeDifferentials f) (k.val.1 : ℤ)).hom.val.app U y))) z
+  refine eq_of_heq ((mul_heq_mul _ rfl (show (m : ℤ) = (k.val.1 : ℤ) + (k.val.2 : ℤ) by omega)
+    HEq.rfl (by rw [h₁]; exact eqToHom_val_app_heq_nat _ k.property _ _)).trans ?_)
   refine ((relativeDifferentialFormsAlgebra _).mul_assoc _ _ _ U _ _ _).symm.trans ?_
   rw [h₂]
   refine HEq.trans ?_ (eqToHom_val_app_heq_nat _
-    (deRhamBoxIndexMk (a + k.1.1) k.1.2 (a + m) (by omega)).2 _ _).symm
-  refine mul_heq_mul _ (show (a : ℤ) + (k.1.1 : ℤ) = ((a + k.1.1 : ℕ) : ℤ) by push_cast; rfl)
+    (deRhamBoxIndexMk (a + k.val.1) k.val.2 (a + m) (by omega)).property _ _).symm
+  refine mul_heq_mul _ (show (a : ℤ) + (k.val.1 : ℤ) = ((a + k.val.1 : ℕ) : ℤ) by push_cast; rfl)
     rfl ?_ HEq.rfl
   exact mul_app_heq_unitalHom_app_iso (leftFormsHom f) _ _ _ _ _
 
 /-- **The product with a form pulled back along the second projection, on the right**, as a
 heterogeneous equality with the Künneth inclusion in any degree `M = p + q + b`. -/
 theorem wedge_kunnethIncl_sndForms_heq (b m : ℕ) (k : deRhamBoxIndex m) (M : ℕ)
-    (hM : k.1.1 + (k.1.2 + b) = M) (U : (pullback f f).Opensᵒᵖ)
+    (hM : k.val.1 + (k.val.2 + b) = M) (U : (pullback f f).Opensᵒᵖ)
     (x : ((Scheme.Modules.pullback (pullback.snd f f)).obj
       (relativeDifferentialForms f (b : ℤ))).val.obj U)
     (y : ((Scheme.Modules.pullback (pullback.fst f f)).obj
-      (relativeDifferentialForms f (k.1.1 : ℤ))).val.obj U)
+      (relativeDifferentialForms f (k.val.1 : ℤ))).val.obj U)
     (z : ((Scheme.Modules.pullback (pullback.snd f f)).obj
-      (relativeDifferentialForms f (k.1.2 : ℤ))).val.obj U) :
+      (relativeDifferentialForms f (k.val.2 : ℤ))).val.obj U) :
     HEq (wedgeW f (m : ℤ) (b : ℤ) U
-        ((kunnethIncl f m k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z))
+        ((kunnethIncl f m k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z))
         ((sndForms f (b : ℤ)).val.app U x))
-      ((kunnethIncl f M (deRhamBoxIndexMk k.1.1 (k.1.2 + b) M hM)).val.app U
-        (kunnethTmul f k.1.1 (k.1.2 + b) U y
+      ((kunnethIncl f M (deRhamBoxIndexMk k.val.1 (k.val.2 + b) M hM)).val.app U
+        (kunnethTmul f k.val.1 (k.val.2 + b) U y
           ((Scheme.Modules.exteriorPowerPullbackIso (pullback.snd f f) (relativeDifferentials f)
-            ((k.1.2 + b : ℕ) : ℤ)).inv.val.app U
-            (((deRhamBoxAlgebrasRight f f).exterior.mul (k.1.2 : ℤ) (b : ℤ)).app U
+            ((k.val.2 + b : ℕ) : ℤ)).inv.val.app U
+            (((deRhamBoxAlgebrasRight f f).exterior.mul (k.val.2 : ℤ) (b : ℤ)).app U
               ((Scheme.Modules.exteriorPowerPullbackIso (pullback.snd f f)
-                (relativeDifferentials f) (k.1.2 : ℤ)).hom.val.app U z)
+                (relativeDifferentials f) (k.val.2 : ℤ)).hom.val.app U z)
               ((Scheme.Modules.exteriorPowerPullbackIso (pullback.snd f f)
                 (relativeDifferentials f) (b : ℤ)).hom.val.app U x))))) := by
-  have hk : k.1.1 + k.1.2 = m := k.2
+  have hk : k.val.1 + k.val.2 = m := k.property
   have h₁ := kunnethIncl_apply f m k U y z
-  have h₂ := kunnethIncl_apply f M (deRhamBoxIndexMk k.1.1 (k.1.2 + b) M hM) U y
+  have h₂ := kunnethIncl_apply f M (deRhamBoxIndexMk k.val.1 (k.val.2 + b) M hM) U y
     ((Scheme.Modules.exteriorPowerPullbackIso (pullback.snd f f) (relativeDifferentials f)
-      ((k.1.2 + b : ℕ) : ℤ)).inv.val.app U
-      (((deRhamBoxAlgebrasRight f f).exterior.mul (k.1.2 : ℤ) (b : ℤ)).app U
+      ((k.val.2 + b : ℕ) : ℤ)).inv.val.app U
+      (((deRhamBoxAlgebrasRight f f).exterior.mul (k.val.2 : ℤ) (b : ℤ)).app U
         ((Scheme.Modules.exteriorPowerPullbackIso (pullback.snd f f)
-          (relativeDifferentials f) (k.1.2 : ℤ)).hom.val.app U z)
+          (relativeDifferentials f) (k.val.2 : ℤ)).hom.val.app U z)
         ((Scheme.Modules.exteriorPowerPullbackIso (pullback.snd f f)
           (relativeDifferentials f) (b : ℤ)).hom.val.app U x)))
-  refine (mul_heq_mul _ (show (m : ℤ) = (k.1.1 : ℤ) + (k.1.2 : ℤ) by omega) rfl
-    (by rw [h₁]; exact eqToHom_val_app_heq_nat _ k.2 _ _) HEq.rfl).trans ?_
+  refine (mul_heq_mul _ (show (m : ℤ) = (k.val.1 : ℤ) + (k.val.2 : ℤ) by omega) rfl
+    (by rw [h₁]; exact eqToHom_val_app_heq_nat _ k.property _ _) HEq.rfl).trans ?_
   refine ((relativeDifferentialFormsAlgebra _).mul_assoc _ _ _ U _ _ _).trans ?_
   rw [h₂]
   refine HEq.trans ?_ (eqToHom_val_app_heq_nat _
-    (deRhamBoxIndexMk k.1.1 (k.1.2 + b) M hM).2 _ _).symm
-  refine mul_heq_mul _ rfl (show (k.1.2 : ℤ) + (b : ℤ) = ((k.1.2 + b : ℕ) : ℤ) by push_cast; rfl)
-    HEq.rfl ?_
+    (deRhamBoxIndexMk k.val.1 (k.val.2 + b) M hM).property _ _).symm
+  refine mul_heq_mul _ rfl
+    (show (k.val.2 : ℤ) + (b : ℤ) = ((k.val.2 + b : ℕ) : ℤ) by push_cast; rfl) HEq.rfl ?_
   exact mul_app_heq_unitalHom_app_iso (rightFormsHom f) _ _ _ _ _
 
 /-- **Morphisms out of `F ⊗ Ωᵐ_{X ×_S X/S}` are determined on the Künneth summands of the second

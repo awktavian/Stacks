@@ -33,6 +33,10 @@ concludes. This file chains the four steps for one system.
 * [Stacks Project, Tag 05ZT](https://stacks.math.columbia.edu/tag/05ZT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -59,11 +63,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction in
@@ -82,9 +83,9 @@ theorem isEffectiveSystem_of_limitComparison_sections (hZ : B.Contains (⊤_ Sch
     [HasLimit (towerBaseKernelSystem ξ hsurj hsq e ⋙ Space.baseRingTensorModule B S hS
       (towerSpace ξ 0) (Space.baseRingHomOfMap (towerStructureMap ξ 0)))]
     (hpush : ∀ K,
-      (Space.spacesEtaleModelRingedTopos B S hS (towerSpace ξ 0)).toRingedSite.IsPerfect K →
+      (Space.spacesEtaleModelRingedTopos B S hS (towerSpace ξ 0)).IsPerfect K →
       (pointRingedTopos
-          (CommRingCat.of (Space.baseRing B S hS (towerBase ξ 0)))).toRingedSite.IsPerfect
+          (CommRingCat.of (Space.baseRing B S hS (towerBase ξ 0)))).IsPerfect
         ((derivedPushforward (Space.spacesEtaleModelToBaseRing B S hS (towerSpace ξ 0)
           (Space.baseRingHomOfMap (towerStructureMap ξ 0)))).obj K))
     (H : ∀ (n : ℕ) (m : ↑(limit (towerBaseKernelSystem ξ hsurj hsq e))),

@@ -31,7 +31,8 @@ theorem cycleGroup_eq_zero_of_neg (K : Type u) [Field K] {Y : Scheme.{u}}
     (c : CycleGroup (fieldChowSituation K) s k) : c = 0 := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y => ?_)
   by_contra hy
-  have h := (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) s k c.1).1 c.2 y hy
+  have h :=
+      (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) s k c.val).1 c.property y hy
   rw [relativeDimension, fieldChowSituation_dimensionFunction, zero_add] at h
   omega
 

@@ -102,7 +102,8 @@ noncomputable def projectiveTwistFunctor (n : ℕ) (d : ℤ) :
   (Stacks.SheafOfModules.Tensor.sheafTensor
     ⟨(projectiveSpaceOverRing n (.of R)).presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ (projectiveSpaceOverRing n (.of R)).presheaf
-        (forget₂ CommRingCat RingCat) (projectiveSpaceOverRing n (.of R)).ringCatSheaf.2⟩).flip.obj
+        (forget₂ CommRingCat RingCat)
+            (projectiveSpaceOverRing n (.of R)).ringCatSheaf.property⟩).flip.obj
     (projectiveTwistingSheaf n d)
 
 /-- The twist functor does on objects exactly what the twist does. -/
@@ -115,7 +116,7 @@ instance additive_projectiveTwistFunctor (n : ℕ) (d : ℤ) :
     (projectiveTwistFunctor (R := R) n d).Additive :=
   Stacks.ProjTwistFunctor.additive_tensorRightFunctor
     (projectiveSpaceOverRing n (.of R)).presheaf
-    (projectiveSpaceOverRing n (.of R)).ringCatSheaf.2
+    (projectiveSpaceOverRing n (.of R)).ringCatSheaf.property
     (projectiveTwistingSheaf n d)
 
 /-- The twist on `ℙⁿ_R` preserves zero morphisms. -/
@@ -128,7 +129,7 @@ theorem preservesFiniteColimits_projectiveTwistFunctor (n : ℕ) (d : ℤ) :
     PreservesFiniteColimits (projectiveTwistFunctor (R := R) n d) :=
   Stacks.ProjTwistFunctor.preservesFiniteColimits_tensorRightFunctor
     (projectiveSpaceOverRing n (.of R)).sheaf
-    (projectiveSpaceOverRing n (.of R)).ringCatSheaf.2
+    (projectiveSpaceOverRing n (.of R)).ringCatSheaf.property
     (projectiveTwistingSheaf n d)
 
 /-- The twist on `ℙⁿ_R` of a short exact sequence is exact with epimorphic second map, with no
@@ -141,7 +142,7 @@ theorem exact_map_and_epi_of_shortExact_projective (n : ℕ) (d : ℤ)
       Epi ((projectiveTwistFunctor n d).map T.g) :=
   Stacks.ProjTwistFunctor.exact_map_and_epi_of_shortExact
     (projectiveSpaceOverRing n (.of R)).sheaf
-    (projectiveSpaceOverRing n (.of R)).ringCatSheaf.2
+    (projectiveSpaceOverRing n (.of R)).ringCatSheaf.property
     (projectiveTwistingSheaf n d) hT
 
 /-- **The twist on `ℙⁿ_R` by a flat twisting sheaf is exact.** -/
@@ -155,11 +156,11 @@ theorem shortExact_map_projectiveTwistFunctor_of_preservesMonomorphisms (n : ℕ
       ⟨(projectiveSpaceOverRing n (.of R)).sheaf.obj,
         Presheaf.isSheaf_of_isSheaf_comp _ (projectiveSpaceOverRing n (.of R)).sheaf.obj
           (forget₂ CommRingCat RingCat)
-          (projectiveSpaceOverRing n (.of R)).ringCatSheaf.2⟩).flip.obj
+          (projectiveSpaceOverRing n (.of R)).ringCatSheaf.property⟩).flip.obj
       (projectiveTwistingSheaf n d)).PreservesMonomorphisms := h
   exact Stacks.ProjTwistFunctor.shortExact_map_tensorRightFunctor_of_preservesMonomorphisms
     (projectiveSpaceOverRing n (.of R)).sheaf
-    (projectiveSpaceOverRing n (.of R)).ringCatSheaf.2
+    (projectiveSpaceOverRing n (.of R)).ringCatSheaf.property
     (projectiveTwistingSheaf n d) hT
 
 /-- **The twist on `ℙⁿ_R` by an invertible twisting sheaf is exact**, from the twist being an
@@ -175,7 +176,7 @@ theorem shortExact_map_projectiveTwistFunctor (n : ℕ) (d : ℤ)
 /-- An invertible pulled-back twisting sheaf makes the twist on `ℙⁿ_R` an equivalence. -/
 theorem isEquivalence_projectiveTwistFunctor (n : ℕ) (d : ℤ)
     [Stacks.SheafOfModules.IsInvertible (projectiveSpaceOverRing n (.of R)).presheaf
-      (projectiveSpaceOverRing n (.of R)).ringCatSheaf.2 (projectiveTwistingSheaf n d)] :
+      (projectiveSpaceOverRing n (.of R)).ringCatSheaf.property (projectiveTwistingSheaf n d)] :
     (projectiveTwistFunctor (R := R) n d).IsEquivalence :=
   Stacks.ProjTwistFunctor.isEquivalence_tensorRightFunctor_of_isInvertible _ _ _
 

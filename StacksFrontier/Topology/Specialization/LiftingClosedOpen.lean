@@ -133,10 +133,10 @@ theorem generalizations_lift_of_isOpenMap
   obtain ⟨U, hU_open, hU_eq⟩ := isOpen_induced_iff.mp ho_open
   obtain ⟨c₀, hc₀⟩ := ho_ne
   rw [← hU_eq] at hc₀
-  obtain ⟨v, hvU, hv_A⟩ := mem_closure_iff.mp c₀.2 U hU_open hc₀
+  obtain ⟨v, hvU, hv_A⟩ := mem_closure_iff.mp c₀.property U hU_open hc₀
   -- Transport `Z` to a closed irreducible `Z_X ⊆ X` and take its generic point `η`.
   obtain ⟨η, hη_gen⟩ := hX_generic (((↑) : C → X) '' Z)
-    (hZ_mem.1.image _ continuous_subtype_val.continuousOn)
+    (hZ_mem.1.image _ continuous_subtypeVal.continuousOn)
     ((isClosed_closure.isClosedEmbedding_subtypeVal.isClosed_iff_image_isClosed).mp
       (isClosed_of_mem_irreducibleComponents Z hZ_mem))
   -- `η ⤳ x` and `f η ⤳ y'`.
@@ -149,7 +149,7 @@ theorem generalizations_lift_of_isOpenMap
     obtain ⟨c, _, hcη⟩ := hη_gen.mem
     exact specializes_iff_mem_closure.mpr <|
       closure_mono (Set.image_preimage_subset f {y'}) <|
-        image_closure_subset_closure_image hf_cont ⟨η, hcη ▸ c.2, rfl⟩
+        image_closure_subset_closure_image hf_cont ⟨η, hcη ▸ c.property, rfl⟩
   -- By T₀ antisymmetry of specialization, `f η = y'`.
   exact ⟨η, hη_spec_x, (hfη_spec_y.antisymm hy_spec_fη).eq⟩
 

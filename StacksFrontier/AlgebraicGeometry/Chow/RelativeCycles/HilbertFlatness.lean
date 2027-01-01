@@ -96,7 +96,7 @@ theorem isFlatOverInDimensionsGE_structureModule [LocallyOfFiniteType f]
   intro s
   have hempty : IsEmpty
       ↥{y : f.fiber s | ¬ IsFlatOverAt f.toLRSHom.toShHom Z.structureModule (f.fiberι s y)} :=
-    ⟨fun y => y.2 (Z.isFlatOverAt_structureModule (f.fiberι s y.1))⟩
+    ⟨fun y => y.property (Z.isFlatOverAt_structureModule (f.fiberι s y.val))⟩
   rw [(topologicalKrullDim_eq_bot_iff_isEmpty _).mpr hempty]
   exact bot_lt_iff_ne_bot.mpr (WithBot.natCast_ne_bot n)
 

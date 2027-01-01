@@ -109,7 +109,7 @@ public theorem small_skeleton_of_fullyFaithful {C : Type u} [Category.{v} C] {D 
     Small.{w} (Skeleton C) := by
   obtain ⟨Q₀, _, -, hQ₀⟩ := ObjectProperty.EssentiallySmall.exists_small_le.{w} Q
   have key : ∀ x : Skeleton C,
-      F.mapSkeleton.obj x ∈ Set.range fun y : Subtype Q₀ ↦ toSkeleton y.1 := by
+      F.mapSkeleton.obj x ∈ Set.range fun y : Subtype Q₀ ↦ toSkeleton y.val := by
     intro x
     obtain ⟨X, rfl⟩ : ∃ X, toSkeleton X = x :=
       ⟨(fromSkeleton _).obj x, toSkeleton_fromSkeleton_obj x⟩
@@ -117,9 +117,9 @@ public theorem small_skeleton_of_fullyFaithful {C : Type u} [Category.{v} C] {D 
     refine ⟨⟨Y, hY⟩, ?_⟩
     rw [Functor.mapSkeleton_obj_toSkeleton]
     exact (congr_toSkeleton_of_iso e).symm
-  have : Small.{w} (Set.range fun y : Subtype Q₀ ↦ toSkeleton (C := D) y.1) := small_range _
+  have : Small.{w} (Set.range fun y : Subtype Q₀ ↦ toSkeleton (C := D) y.val) := small_range _
   exact small_of_injective (f := fun x ↦ (⟨_, key x⟩ :
-      Set.range fun y : Subtype Q₀ ↦ toSkeleton y.1))
+      Set.range fun y : Subtype Q₀ ↦ toSkeleton y.val))
     fun _ _ h ↦ Functor.mapSkeleton_injective _ (Subtype.ext_iff.mp h)
 
 /-- In a thin category the arrows are determined by their source and target, so there are at most
@@ -184,7 +184,7 @@ public noncomputable abbrev affineOpensFunctor (X : Scheme.{u}) :
 compatible with any morphism out of `X`. -/
 public theorem affineOpensFunctor_map_comp_fromSpec {X Y : Scheme.{u}} (g : X ⟶ Y)
     {U V : X.AffineZariskiSite} (f : U ⟶ V) :
-    (affineOpensFunctor X).map f ≫ (V.2.fromSpec ≫ g) = U.2.fromSpec ≫ g :=
+    (affineOpensFunctor X).map f ≫ (V.property.fromSpec ≫ g) = U.property.fromSpec ≫ g :=
   (Category.assoc _ _ _).symm.trans
     (congrArg (· ≫ g) ((Scheme.AffineZariskiSite.cocone X).w f))
 
@@ -193,7 +193,7 @@ the small étale site: the spectrum of the ring of sections of an affine open is
 being an open subscheme of a scheme étale over `S`. -/
 public noncomputable def affineDiagram (T : S.Etale) : T.left.AffineZariskiSite ⥤ S.Etale :=
   have : Etale T.hom := T.prop
-  { obj U := MorphismProperty.Over.mk ⊤ (U.2.fromSpec ≫ T.hom) inferInstance
+  { obj U := MorphismProperty.Over.mk ⊤ (U.property.fromSpec ≫ T.hom) inferInstance
     map {_ _} f := MorphismProperty.Over.homMk ((affineOpensFunctor T.left).map f)
       (affineOpensFunctor_map_comp_fromSpec T.hom f)
     map_id U := MorphismProperty.Over.Hom.ext ((affineOpensFunctor T.left).map_id U)

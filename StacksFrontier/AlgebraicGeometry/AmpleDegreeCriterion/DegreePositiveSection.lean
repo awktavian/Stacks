@@ -135,7 +135,7 @@ and `deg(𝓛) ≥ 1` makes `n · deg(𝓛) ≥ n`, so `n = b + h¹(X, 𝒪_X) +
 hypothesis.** -/
 public theorem exists_one_le_lt_finrank_cohomologyOverField_zero_tensorPower [IsCurve k f]
     [IsProper f] (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : 0 < invertibleCurveDegree k f hdim L) (b : ℕ) :
     ∃ n : ℕ, 1 ≤ n ∧ b < Module.finrank k (cohomologyOverField k f
       (tensorPower X.toRingedSpace.presheaf
@@ -161,8 +161,8 @@ public theorem exists_one_le_lt_finrank_cohomologyOverField_zero_tensorPower [Is
 
 /-- Integer tensor powers of an invertible module are invertible. -/
 private theorem isInvertible_tensorPower (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (n : ℤ) :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (n : ℤ) :
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (tensorPower X.toRingedSpace.presheaf (structureSheafRing X.toRingedSpace).property L n) :=
   tensorPower_isInvertible X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property L n
@@ -181,7 +181,7 @@ with `dim_k H⁰(X, 𝓛^{⊗ n})` past that dimension makes the evaluation map 
 which is the pigeonhole of the source. -/
 public theorem exists_tensorPower_section_ne_zero_sectionEvaluation_eq_zero [IsCurve k f]
     [IsProper f] (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : 0 < invertibleCurveDegree k f hdim L)
     (E : Finset X) (hE : ∀ x ∈ E, IsClosed ({x} : Set X)) :
     ∃ n : ℕ, 1 ≤ n ∧ ∃ s : (restrictScalarsOverBase k f).obj
@@ -192,10 +192,10 @@ public theorem exists_tensorPower_section_ne_zero_sectionEvaluation_eq_zero [IsC
         (tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L (n : ℤ)) x s = 0 := by
   classical
-  have (x : E) : Module.Finite k (residueFieldOverBase k f x.1) :=
-    finite_residueFieldOverBase k f x.1 (hE x.1 x.2)
+  have (x : E) : Module.Finite k (residueFieldOverBase k f x.val) :=
+    finite_residueFieldOverBase k f x.val (hE x.val x.property)
   obtain ⟨n, hn, hgt⟩ := exists_one_le_lt_finrank_cohomologyOverField_zero_tensorPower k f hdim L
-    hdeg (Module.finrank k ((x : E) → residueFieldOverBase k f x.1))
+    hdeg (Module.finrank k ((x : E) → residueFieldOverBase k f x.val))
   have := isInvertible_tensorPower L (n : ℤ)
   rw [(cohomologyOverFieldZeroLinearIso k f
     (tensorPower X.toRingedSpace.presheaf
@@ -207,12 +207,12 @@ public theorem exists_tensorPower_section_ne_zero_sectionEvaluation_eq_zero [IsC
     Module.finite_of_finrank_pos (lt_of_le_of_lt (Nat.zero_le _) hgt)
   obtain ⟨s, hsmem, hs0⟩ := (LinearMap.ker (LinearMap.pi fun x : E => sectionEvaluation k f
       (tensorPower X.toRingedSpace.presheaf
-        (structureSheafRing X.toRingedSpace).property L (n : ℤ)) x.1)).ne_bot_iff.mp
+        (structureSheafRing X.toRingedSpace).property L (n : ℤ)) x.val)).ne_bot_iff.mp
     (LinearMap.ker_ne_bot_of_finrank_lt hgt)
   refine ⟨n, hn, s, hs0, fun x hx => ?_⟩
   have h0 : ∀ y : E, sectionEvaluation k f
       (tensorPower X.toRingedSpace.presheaf
-        (structureSheafRing X.toRingedSpace).property L (n : ℤ)) y.1 s = 0 := fun y => by
+        (structureSheafRing X.toRingedSpace).property L (n : ℤ)) y.val s = 0 := fun y => by
     simpa using congrFun (LinearMap.mem_ker.mp hsmem) y
   exact h0 ⟨x, hx⟩
 
@@ -235,7 +235,7 @@ This is where the source says "choosing the points so that the complement is aff
 affine as well". **No hypothesis.** -/
 public theorem exists_tensorPower_section_isAffineOpen_nonvanishingOpen [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : 0 < invertibleCurveDegree k f hdim L) :
     ∃ n : ℕ, 1 ≤ n ∧ ∃ s : (tensorPower X.toRingedSpace.presheaf
         (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
@@ -291,7 +291,7 @@ turns that into ampleness of `𝓛` through the third paragraph and [Stacks, Tag
 **No hypothesis beyond the tag's own.** -/
 public theorem isAmple_of_invertibleCurveDegree_pos_of_isCurve [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : 0 < invertibleCurveDegree k f hdim L) :
     Scheme.Modules.IsAmple X L :=
   isAmple_of_exists_tensorPower_section_of_isCurve k f L

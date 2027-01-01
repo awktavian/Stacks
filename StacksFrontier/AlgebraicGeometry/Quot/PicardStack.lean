@@ -58,36 +58,33 @@ the symmetry of a fibre product, and the second is the convention already fixed 
 ## Implementation notes
 
 **What is here and what is not.**  The objects, the morphisms, the identities and the
-composition are the data of Section 0372 and they are unconditional except for the identity,
-which is the unit law of Stacks 03LU.  The three *category laws* are not verified here, and
-therefore neither is the category, nor the functor `p` of the section, nor the groupoid
-structure of its fibre categories.  The laws reduce, through the composition calculus
-`CategoryTheory.Functor.fibreComp` of
-`StacksFrontier/AlgebraicGeometry/Quot/CoherentStack.lean` and the three coherences above, to
-`CategoryTheory.Functor.fibreComp_id_left`, `CategoryTheory.Functor.fibreComp_id_right` and
-`CategoryTheory.Functor.fibreComp_assoc`, and that reduction elaborates; what does not finish is
-the *kernel's* check of the resulting proof terms, which is the behaviour the implementation
-notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePushforwardCoherence.lean` record for any
-statement that projects the underlying morphism of one of these comparisons.  The three
-coherences are stated and proved here so that a later proof of the laws needs nothing further
-about the comparisons themselves.
+composition are the data of Section 0372.  The identity takes the pseudofunctoriality
+`AlgebraicGeometry.Space.ModulePushforwardCoherence` of the direct images of Stacks 03LU as an
+argument, and that structure is inhabited with no hypothesis by
+`AlgebraicGeometry.Space.modulePushforwardCoherence`.  The three category laws, the category, the
+functor `p` of the section and the groupoid structure of its fibre categories are in
+`StacksFrontier/AlgebraicGeometry/Quot/PicardStackCategory.lean`, where the category with no
+hypothesis is `AlgebraicGeometry.Space.picardStackCategory`.  The laws reduce, through the
+composition calculus `CategoryTheory.Functor.fibreComp` of
+`StacksFrontier/AlgebraicGeometry/Quot/CoherentStack.lean`, to the three coherences above, which
+are stated and proved here so that the proofs of the laws need nothing further about the
+comparisons themselves.
 
-**The category is therefore specified rather than constructed.**  Section 0372 names
-`Picardstack_{X/B}` a category by designation and verifies nothing, so what is recorded here is
-`AlgebraicGeometry.Space.PicardCategoryData`: a category structure on the objects, a projection
-to the test schemes over the base, and the identifications of its hom-sets, identities,
-composition and projection with `AlgebraicGeometry.Space.PicardHom`,
-`AlgebraicGeometry.Space.PicardHom.id` and `AlgebraicGeometry.Space.PicardHom.comp`.  No value
-of it is constructed.  Because those identifications pin all four pieces of data, a statement
-about `AlgebraicGeometry.Space.PicardCategoryData.projection` is a statement about the functor
-`p` of the source and not about some other functor on the same objects.  This is the same device
-as `AlgebraicGeometry.Space.CoherentCategoryData` of
-`StacksFrontier/AlgebraicGeometry/Quot/CoherentStack.lean`, whose category of Stacks 08KB is
-introduced by the source in the same way.
+**The specification of the category.**  `AlgebraicGeometry.Space.PicardCategoryData` records a
+category structure on the objects, a projection to the test schemes over the base, and the
+identifications of its hom-sets, identities, composition and projection with
+`AlgebraicGeometry.Space.PicardHom`, `AlgebraicGeometry.Space.PicardHom.id` and
+`AlgebraicGeometry.Space.PicardHom.comp`.  Because those identifications pin all four pieces of
+data, a statement about `AlgebraicGeometry.Space.PicardCategoryData.projection` is a statement
+about the functor `p` of the source and not about some other functor on the same objects.  Its
+value is `AlgebraicGeometry.Space.picardCategoryData`.  This is the same device as
+`AlgebraicGeometry.Space.CoherentCategoryData` of
+`StacksFrontier/AlgebraicGeometry/Quot/CoherentStack.lean`.
 
 **Why the comparisons are kept variable.**  The comparisons of Stacks 03LU contain
-`CategoryTheory.eqToIso` factors, which is the source of the behaviour just described; every
+`CategoryTheory.eqToIso` factors, and the kernel does not finish checking a proof of a
+statement that projects the underlying morphism of one of them, as the implementation notes of
+`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePushforwardCoherence.lean` record; every
 statement about them here keeps the comparison a variable or is an equation between two
 comparisons, never a projection of one.
 
@@ -145,7 +142,7 @@ def baseChangeMapComparison (f : X ⟶ Y) {T T' : SchemesOver Y} {g g' : T ⟶ T
 def baseChangeIdComparison (hc : ModulePushforwardCoherence B S hS) (f : X ⟶ Y)
     (T : SchemesOver Y) :
     modulePullback B S hS (baseChangeMap f (𝟙 T)) ≅
-      𝟭 (Modules.{u, u} B S hS (baseChangeSpace f T).1 (baseChangeSpace f T).2) :=
+      𝟭 (Modules.{u, u} B S hS (baseChangeSpace f T).obj (baseChangeSpace f T).property) :=
   eqToIso (congrArg (modulePullback B S hS) (baseChangeMap_id f T)) ≪≫
     hc.modulePullbackIdIso (baseChangeSpace f T)
 
@@ -253,7 +250,7 @@ structure PicardObject (s : PicardSituation B S hS) where
   /-- The test scheme together with its morphism to the base: the pair `(U, b)`. -/
   T : s.SchemesOver
   /-- The invertible module on the base change `X_U`. -/
-  lineBundle : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2
+  lineBundle : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property
   /-- It is invertible. -/
   invertible : IsInvertibleModule (s.baseChange T) lineBundle
 
@@ -289,8 +286,6 @@ theorem ext {m n : PicardHom A C} (hbase : m.base = n.base)
 
 /-- **Section 0372, the identity of an object.**  The identity of its pair `(U, b)`, with the
 unit law `(X_{𝟙 U})^* ≅ 𝟭` of Stacks 03LU as its comparison of modules. -/
-@[stacks 0372 "the identity, conditional on the pseudofunctoriality of the direct images of \
-Stacks 03LU"]
 def id (hc : ModulePushforwardCoherence B S hS) (A : PicardObject s) : PicardHom A A where
   base := 𝟙 A.T
   fibre := (baseChangeIdComparison hc s.f A.T).hom.app A.lineBundle
@@ -326,24 +321,24 @@ structure PicardCategoryData (hc : ModulePushforwardCoherence B S hS)
   /-- The projection to the test schemes over the base. -/
   projection : letI : Category.{u + 1} (PicardObject s) := category
     PicardObject s ⥤ s.SchemesOver
-  /-- The hom-sets are the pairs of a base map and a comparison of invertible modules. -/
-  hom_type : letI : Category.{u + 1} (PicardObject s) := category
-    ∀ A C : PicardObject s, (A ⟶ C) = PicardHom A C
+  /-- The identification of the hom-sets with the pairs of a base map and a comparison of
+  invertible modules. -/
+  homEquiv : letI : Category.{u + 1} (PicardObject s) := category
+    ∀ {A C : PicardObject s}, (A ⟶ C) ≃ PicardHom A C
   /-- The identity is the one of `AlgebraicGeometry.Space.PicardHom.id`. -/
   identity : letI : Category.{u + 1} (PicardObject s) := category
-    ∀ A : PicardObject s, (Equiv.cast (hom_type A A)) (𝟙 A) = PicardHom.id hc A
+    ∀ A : PicardObject s, homEquiv (𝟙 A) = PicardHom.id hc A
   /-- Composition is the one of `AlgebraicGeometry.Space.PicardHom.comp`. -/
   composition : letI : Category.{u + 1} (PicardObject s) := category
     ∀ {A C D : PicardObject s} (m : A ⟶ C) (n : C ⟶ D),
-      (Equiv.cast (hom_type A D)) (m ≫ n) =
-        PicardHom.comp ((Equiv.cast (hom_type A C)) m) ((Equiv.cast (hom_type C D)) n)
+      homEquiv (m ≫ n) = PicardHom.comp (homEquiv m) (homEquiv n)
   /-- The projection forgets the invertible module. -/
   projection_obj : ∀ A : PicardObject s, projection.obj A = A.T
   /-- The projection acts on morphisms by taking the base map. -/
   projection_map : letI : Category.{u + 1} (PicardObject s) := category
     ∀ {A C : PicardObject s} (m : A ⟶ C),
       projection.map m = eqToHom (projection_obj A) ≫
-        ((Equiv.cast (hom_type A C)) m).base ≫ eqToHom (projection_obj C).symm
+        (homEquiv m).base ≫ eqToHom (projection_obj C).symm
 
 end AlgebraicGeometry.Space
 

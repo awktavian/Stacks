@@ -6,6 +6,8 @@ public import Mathlib.CategoryTheory.Pi.Basic
 public import Mathlib.CategoryTheory.Sites.LeftExact
 public import Mathlib.CategoryTheory.Sites.Limits
 public import StacksFrontier.CategoryTheory.Sites.SemiRepresentable.Continuity
+-- Imported for the priority it gives Mathlib's `hasColimitsEssentiallySmallSite`.
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # Sheaves on the site of a semi-representable object
@@ -155,21 +157,20 @@ theorem isVanKampenColimit_presheafCoproduct {C : Type u} [Category.{v} C]
   exact (IsVanKampenColimit.precompose_isIso_iff e.inv).mp (isVanKampenColimit_types F₁ c₁ hc₁)
 
 /-- A coproduct of sheaves of types is a van Kampen colimit, by transporting the presheaf
-statement through the sheafification reflection. The coefficient universe is arbitrary, subject
-to having the coproducts in question and to sheafification being left exact there. -/
+statement through the sheafification reflection. It is stated for any colimit cocone on the
+family. The coefficient universe is arbitrary, subject to having the coproducts in question and
+to sheafification being left exact there; it is read off `hc`, which is why the instance
+arguments come after it. -/
 theorem isVanKampenColimit_sheafCoproduct {C : Type u} [Category.{v} C]
-    (J : GrothendieckTopology C) {I : Type w}
-    [HasSheafify J (Type t)] [HasColimitsOfShape (Discrete I) (Type t)]
-    (H : I → Sheaf J (Type t)) :
-    IsVanKampenColimit (Limits.Sigma.cocone (Discrete.functor H)) := by
+    (J : GrothendieckTopology C) {I : Type w} {H : I → Sheaf J (Type t)}
+    {c : Cocone (Discrete.functor H)} (hc : IsColimit c)
+    [HasSheafify J (Type t)] [HasColimitsOfShape (Discrete I) (Type t)] :
+    IsVanKampenColimit c := by
   let G := Discrete.functor H
   let Gr := sheafToPresheaf J (Type t)
   let P := presheafToSheaf J (Type t)
   let H₀ := fun i => (H i).obj
-  let F₀ := Discrete.functor H₀
-  let e : F₀ ≅ G ⋙ Gr := Discrete.natIso fun _ => Iso.refl _
-  let c₀ := Limits.Sigma.cocone F₀
-  let c := (Cocone.precompose e.inv).obj c₀
+  let e : Discrete.functor H₀ ≅ G ⋙ Gr := Discrete.natIso fun _ => Iso.refl _
   have hVK := IsVanKampenColimit.precompose_isIso e.inv
     (isVanKampenColimit_presheafCoproduct H₀)
   let adj := sheafificationAdjunction J (Type t)
@@ -177,11 +178,9 @@ theorem isVanKampenColimit_sheafCoproduct {C : Type u} [Category.{v} C]
   let θr : Gr ⋙ P ≅ 𝟭 _ := NatIso.ofComponents
     (fun X => asIso (adj.counit.app X)) (fun f => adj.counit.naturality f)
   let θ := G.associator Gr P ≪≫ G.isoWhiskerLeft θr
-  let c' := (Cocone.precompose θ.inv).obj (P.mapCocone c)
   have hVK'' := IsVanKampenColimit.precompose_isIso θ.inv hVK'
-  let hq := coproductIsCoproduct' G
-  exact IsVanKampenColimit.of_iso hVK'' (Cocone.ext (hVK''.isColimit.coconePointUniqueUpToIso hq)
-    (fun i => IsColimit.comp_coconePointUniqueUpToIso_hom hVK''.isColimit hq i))
+  exact IsVanKampenColimit.of_iso hVK'' (Cocone.ext (hVK''.isColimit.coconePointUniqueUpToIso hc)
+    (fun i => IsColimit.comp_coconePointUniqueUpToIso_hom hVK''.isColimit hc i))
 
 /-! ### The slice category over a van Kampen coproduct -/
 
@@ -566,13 +565,7 @@ noncomputable def sheavesOverSheafificationFormalCoproductEquivalence :
   have hd : IsColimit d := by
     apply IsColimit.ofIsoColimit (coproductIsCoproduct' (Discrete.functor H))
     exact Cocone.ext (Iso.refl _) (by intro i; simp [d, Limits.Sigma.cocone])
-  have hVK₀ : IsVanKampenColimit (Limits.Sigma.cocone (Discrete.functor H)) :=
-    isVanKampenColimit_sheafCoproduct J H
-  let eColim := (coproductIsCoproduct' (Discrete.functor H)).coconePointUniqueUpToIso hd
-  have hVK : IsVanKampenColimit d := hVK₀.of_iso (Cocone.ext eColim (by
-    intro i
-    exact IsColimit.comp_coconePointUniqueUpToIso_hom
-      (coproductIsCoproduct' (Discrete.functor H)) hd i))
+  have hVK : IsVanKampenColimit d := isVanKampenColimit_sheafCoproduct J hd
   let sl := overCoproductEquivalence d hVK
   let hSheaf := sheafificationFormalCoproductIso J K
   let e₀ := hSheaf.val

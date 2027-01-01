@@ -42,17 +42,17 @@ Noetherian when `X` is locally Noetherian, and it is canonically isomorphic as a
 ## Implementation notes
 
 The commutativity of the `RingCat`-valued stalk is not new here: it is
-`StacksDraft.StalkTensor.commRing_stalk`, transported from the `CommRingCat`-valued stalk along
-`SemilinearStalk.commStalkRingEquiv`; here it is found by instance synthesis for a scheme.
-`StacksDraft.StalkTensor.commRing_stalk_ringSheaf` is keyed on a sheaf of rings written
-as `CategoryTheory.Sheaf (Opens.grothendieckTopology X) CommRingCat`, whereas a scheme offers
-`X.sheaf : TopCat.Sheaf CommRingCat X`; since `TopCat.Sheaf` is a plain `def`, unification at
-reducible transparency will not cross between the two, and the instance does not fire.  The
-instances below are therefore stated with a `Scheme` binder, so that the sheaf argument is already
-in the scheme's own spelling and no unfolding is asked of instance search.  Where a bare instance
-still cannot be keyed, `commRingStalkRing` repeats the same term as an `@[instance_reducible] def`,
-the idiom of `StacksFrontier.AlgebraicGeometry.DerivedQCoh.StructureSheafSpelling`, so that it can be
-supplied by hand with `letI` at a crossing point.
+`StacksDraft.StalkTensor.commRing_stalk_ringSheaf` at `X.sheaf`, whose ring structure is the
+`RingCat` one of the stalk and whose commutativity is transported from the `CommRingCat`-valued
+stalk along `SemilinearStalk.commStalkRingEquiv`.  `commRing_stalkRing` is that term, stated with
+a `Scheme` binder so that the sheaf argument is already in the scheme's own spelling.  Where a
+bare instance still cannot be keyed, `commRingStalkRing` repeats the same term as an
+`@[instance_reducible] def`, the idiom of
+`StacksFrontier.AlgebraicGeometry.DerivedQCoh.StructureSheafSpelling`, so that it can be supplied by
+hand with `letI` at a crossing point.  Both unfold at instance transparency to
+`commRing_stalk_ringSheaf X.sheaf x`, so the `Ring` found through either of them is the one
+found through `RingCat`; taking `StacksDraft.StalkTensor.commRing_stalk X.presheaf x` instead
+would make the two agree only after unfolding `Stacks.SheafOfModules.Tensor.ringSheaf`.
 
 `Λ x` is spelled out in full in every instance rather than through the `stalkRing` abbreviation,
 so that the discrimination keys are exactly those of the spelling the sheaf-of-modules and
@@ -108,7 +108,7 @@ public abbrev stalkRing : RingCat.{u} :=
 public instance commRing_stalkRing :
     CommRing ((TopCat.Presheaf.stalk (C := RingCat.{u})
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf).obj x : RingCat.{u}) : Type u) :=
-  StacksDraft.StalkTensor.commRing_stalk X.presheaf x
+  StacksDraft.StalkTensor.commRing_stalk_ringSheaf X.sheaf x
 
 /-- The commutative ring structure of `commRing_stalkRing` as a term, usable with `letI` where the
 sheaf of rings is written in a spelling instance search cannot key on. -/
@@ -116,7 +116,7 @@ sheaf of rings is written in a spelling instance search cannot key on. -/
 public def commRingStalkRing :
     CommRing ((TopCat.Presheaf.stalk (C := RingCat.{u})
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf).obj x : RingCat.{u}) : Type u) :=
-  StacksDraft.StalkTensor.commRing_stalk X.presheaf x
+  StacksDraft.StalkTensor.commRing_stalk_ringSheaf X.sheaf x
 
 /-- The two scheme-level spellings of the sheaf of rings, `X.ringCatSheaf` and
 `Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf`, give the same `RingCat`-valued stalk. -/

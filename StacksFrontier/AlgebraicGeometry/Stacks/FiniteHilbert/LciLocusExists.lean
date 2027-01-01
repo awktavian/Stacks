@@ -82,7 +82,7 @@ section Point
 identification of its value at the base with the object `y` of the quintuple, lies over the
 structure morphism of the cover. -/
 theorem isHomLift_map_coverToBase_comp
-    (y : BigFppfOver B P.U.left.1 P.U.left.2 ⥤ 𝒴.toBasedCategory.obj)
+    (y : BigFppfOver B P.U.left.obj P.U.left.property ⥤ 𝒴.toBasedCategory.obj)
     (hy : y ⋙ 𝒴.toBasedCategory.p = Over.map P.U.hom) (c : y.obj P.baseOver ⟶ P.y)
     (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) c) :
     𝒴.toBasedCategory.p.IsHomLift P.q (y.map P.coverToBase ≫ c) :=
@@ -110,7 +110,7 @@ recognised as an isomorphism: the unique vertical morphism whose composite with 
 `α` of the quintuple is the restriction of the point to the cover followed by the identification
 at the base. -/
 noncomputable def alphaHom
-    (y : BigFppfOver B P.U.left.1 P.U.left.2 ⥤ 𝒴.toBasedCategory.obj)
+    (y : BigFppfOver B P.U.left.obj P.U.left.property ⥤ 𝒴.toBasedCategory.obj)
     (hy : y ⋙ 𝒴.toBasedCategory.p = Over.map P.U.hom) (c : y.obj P.baseOver ⟶ P.y)
     (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) c) :
     y.obj P.coverOver ⟶ F.toFunctor.obj P.x :=
@@ -121,7 +121,7 @@ noncomputable def alphaHom
 
 /-- The comparison morphism at the cover is vertical over the cover. -/
 theorem isHomLift_alphaHom
-    (y : BigFppfOver B P.U.left.1 P.U.left.2 ⥤ 𝒴.toBasedCategory.obj)
+    (y : BigFppfOver B P.U.left.obj P.U.left.property ⥤ 𝒴.toBasedCategory.obj)
     (hy : y ⋙ 𝒴.toBasedCategory.p = Over.map P.U.hom) (c : y.obj P.baseOver ⟶ P.y)
     (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) c) :
     𝒴.toBasedCategory.p.IsHomLift (𝟙 P.Z) (alphaHom P y hy c hc) :=
@@ -132,7 +132,7 @@ theorem isHomLift_alphaHom
 
 /-- The defining factorization of the comparison morphism at the cover. -/
 theorem alphaHom_comp
-    (y : BigFppfOver B P.U.left.1 P.U.left.2 ⥤ 𝒴.toBasedCategory.obj)
+    (y : BigFppfOver B P.U.left.obj P.U.left.property ⥤ 𝒴.toBasedCategory.obj)
     (hy : y ⋙ 𝒴.toBasedCategory.p = Over.map P.U.hom) (c : y.obj P.baseOver ⟶ P.y)
     (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) c) :
     alphaHom P y hy c hc ≫ P.α = y.map P.coverToBase ≫ c :=
@@ -144,7 +144,7 @@ theorem alphaHom_comp
 /-- The comparison morphism at the cover is invertible: it lies over an identity, and a morphism
 of a category fibred in groupoids lying over an isomorphism is an isomorphism. -/
 theorem isIso_alphaHom
-    (y : BigFppfOver B P.U.left.1 P.U.left.2 ⥤ 𝒴.toBasedCategory.obj)
+    (y : BigFppfOver B P.U.left.obj P.U.left.property ⥤ 𝒴.toBasedCategory.obj)
     (hy : y ⋙ 𝒴.toBasedCategory.p = Over.map P.U.hom) (c : y.obj P.baseOver ⟶ P.y)
     (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) c) :
     IsIso (alphaHom P y hy c hc) :=
@@ -156,11 +156,11 @@ theorem isIso_alphaHom
 over the base extending the object `y` of the quintuple and an algebraic space representing the
 2-fibre product of `F` with that point. -/
 noncomputable def RelativeMapData.ofPoint
-    (y : BigFppfOver B P.U.left.1 P.U.left.2 ⥤ 𝒴.toBasedCategory.obj)
+    (y : BigFppfOver B P.U.left.obj P.U.left.property ⥤ 𝒴.toBasedCategory.obj)
     (hy : y ⋙ 𝒴.toBasedCategory.p = Over.map P.U.hom) (c : y.obj P.baseOver ⟶ P.y)
     (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) c)
-    (Xy : (BigFppfOver B P.U.left.1 P.U.left.2)ᵒᵖ ⥤ Type u)
-    (hXy : IsAlgebraicSpace B P.U.left.1 P.U.left.2 Xy)
+    (Xy : (BigFppfOver B P.U.left.obj P.U.left.property)ᵒᵖ ⥤ Type u)
+    (hXy : IsAlgebraicSpace B P.U.left.obj P.U.left.property Xy)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map P.U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
         F.toFunctor)

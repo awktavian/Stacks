@@ -48,8 +48,6 @@ namespace Stacks.AlgebraicGeometry.RelativeProjTwistGlue
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 section Charts
 
@@ -70,7 +68,7 @@ public theorem chart_image_top (U : S.Opens) (hU : IsAffineOpen U) :
 /-- The inverse images of the affine opens of the base under the structure morphism cover the
 relative Proj. -/
 public theorem iSup_toBase_preimage_eq_top :
-    (⨆ U : S.affineOpens, P.toBase ⁻¹ᵁ (U.1 : S.Opens)) = ⊤ := by
+    (⨆ U : S.affineOpens, P.toBase ⁻¹ᵁ (U.val : S.Opens)) = ⊤ := by
   rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top, Scheme.Hom.preimage_top]
 
 end Charts

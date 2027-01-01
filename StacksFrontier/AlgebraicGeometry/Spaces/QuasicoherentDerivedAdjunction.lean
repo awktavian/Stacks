@@ -24,6 +24,10 @@ adjoints `DQ_X`, `DQ_Y`, then `Rf_* ∘ DQ_X = DQ_Y ∘ Rf_*` (Stacks 0CR5).
 * [Stacks Project, Tag 0CR5](https://stacks.math.columbia.edu/tag/0CR5)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -33,7 +37,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
@@ -51,7 +54,7 @@ def quasicoherentDerivedModuleAdjunction (f : X ⟶ Y) (hfqc : IsQuasiCompact B 
 /-- The unit of `Lf^* ⊣ Rf_*` on `D_QCoh` is the unit of the derived adjunction. -/
 theorem ι_map_quasicoherentDerivedModuleAdjunction_unit_app (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     ((quasicoherentDerivedModuleAdjunction B S hS f hfqc hfqs).unit.app K).hom =
       (smallEtaleDerivedModuleAdjunction B S hS f).unit.app K.obj := by
   refine (Adjunction.map_restrictFullyFaithful_unit_app
@@ -67,7 +70,7 @@ theorem ι_map_quasicoherentDerivedModuleAdjunction_unit_app (f : X ⟶ Y)
 /-- The counit of `Lf^* ⊣ Rf_*` on `D_QCoh` is the counit of the derived adjunction. -/
 theorem ι_map_quasicoherentDerivedModuleAdjunction_counit_app (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     ((quasicoherentDerivedModuleAdjunction B S hS f hfqc hfqs).counit.app E).hom =
       (smallEtaleDerivedModuleAdjunction B S hS f).counit.app E.obj := by
   refine (Adjunction.map_restrictFullyFaithful_counit_app
@@ -76,15 +79,16 @@ theorem ι_map_quasicoherentDerivedModuleAdjunction_counit_app (f : X ⟶ Y)
     (ObjectProperty.fullyFaithfulι (QcohDerived B S hS X))
     (quasicoherentDerivedModulePullbackCompιIso f).symm
     (quasicoherentDerivedPushforwardCompιIso B S hS f hfqc hfqs).symm E).trans ?_
-  refine (Category.id_comp (obj := DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) _).trans ?_
+  refine (Category.id_comp (obj := DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+      _).trans ?_
   refine (congrArg (· ≫ _) ((smallEtaleDerivedModulePullback B S hS f).map_id _)).trans ?_
   exact Category.id_comp _
 
 /-- The adjunction bijection of `Lf^* ⊣ Rf_*` on `D_QCoh` is that of the derived adjunction. -/
 theorem ι_map_quasicoherentDerivedModuleAdjunction_homEquiv (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
     (g : (quasicoherentDerivedModulePullback f).obj K ⟶ E) :
     ((quasicoherentDerivedModuleAdjunction B S hS f hfqc hfqs).homEquiv K E g).hom =
       (smallEtaleDerivedModuleAdjunction B S hS f).homEquiv K.obj E.obj g.hom := by
@@ -101,10 +105,10 @@ spaces. If the inclusions `D_QCoh(𝒪_X) → D(𝒪_X)` and `D_QCoh(𝒪_Y) →
 `Lf^* : D_QCoh(𝒪_Y) ⥤ D(𝒪_X)`. -/
 def quasicoherentDerivedPushforwardCompCoheratorIso (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    {DQX : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
-    {DQY : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2}
+    {DQX : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property}
+    {DQY : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property}
     (adjX : (QcohDerived B S hS X).ι ⊣ DQX) (adjY : (QcohDerived B S hS Y).ι ⊣ DQY) :
     DQX ⋙ quasicoherentDerivedPushforward B S hS f hfqc hfqs ≅
       derivedModulePushforward B S hS f ⋙ DQY :=

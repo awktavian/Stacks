@@ -111,16 +111,16 @@ theorem size_le_of_compact_of_fppf_factorsThrough {V W U : Scheme.{u}} [CompactS
   have hK : IsCompact K := isCompact_iUnion fun i =>
     (hA i).isCompact.image (g (a i)).continuous
   obtain ⟨m, D, _, hKD⟩ := exists_affineOpens_cover_of_isCompact W K hK ⊤ (Set.subset_univ K)
-  let O : W.Opens := ⨆ i, (D i).1
-  have hO : IsCompact (O : Set W) := isCompact_iSup_opens _ fun i => (D i).2.isCompact
+  let O : W.Opens := ⨆ i, (D i).val
+  have hO : IsCompact (O : Set W) := isCompact_iSup_opens _ fun i => (D i).property.isCompact
   have : CompactSpace O.toScheme := isCompact_iff_compactSpace.mp hO
   have hfactors (i : Fin n) : Set.range ((A i).ι ≫ g (a i)) ⊆ (O : Set W) := by
     rintro _ ⟨x, rfl⟩
-    have hx : (g (a i)) x.1 ∈ K := Set.mem_iUnion.mpr ⟨i, x.1, x.2, rfl⟩
-    show (g (a i)) ((A i).ι x) ∈ (O : Set W)
+    have hx : (g (a i)) x.val ∈ K := Set.mem_iUnion.mpr ⟨i, x.val, x.property, rfl⟩
+    change (g (a i)) ((A i).ι x) ∈ (O : Set W)
     rw [(A i).ι_apply x]
     obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (hKD hx)
-    exact (le_iSup (fun j => (D j).1) j) hj
+    exact (le_iSup (fun j => (D j).val) j) hj
   let lifts (i : Fin n) : (A i).toScheme ⟶ O.toScheme :=
     IsOpenImmersion.lift O.ι ((A i).ι ≫ g (a i)) (by simpa using hfactors i)
   let E₀ : FppfCovering V := {
@@ -171,13 +171,13 @@ theorem exists_bounded_etale_neighborhood {W U V : Scheme.{u}} (p : W ⟶ U) (a 
   have hchoose (A : U.affineOpens) := exists_affineOpens_cover_of_isCompact V
     (a '' (L A : Set W)) ((hL A).image a.continuous) ⊤ (Set.subset_univ _)
   choose m O hO hcover using hchoose
-  let N (A : U.affineOpens) : V.Opens := ⨆ j : Fin (m A), (O A j).1
+  let N (A : U.affineOpens) : V.Opens := ⨆ j : Fin (m A), (O A j).val
   have hN (A : U.affineOpens) : IsCompact (N A : Set V) :=
-    isCompact_iSup_opens _ fun j => (O A j).2.isCompact
+    isCompact_iSup_opens _ fun j => (O A j).property.isCompact
   have hfac (A : U.affineOpens) : Set.range ((L A).ι ≫ a) ⊆ (N A : Set V) := by
     rintro _ ⟨x, rfl⟩
-    have hx := hcover A (show a x.1 ∈ a '' (L A : Set W) from ⟨x.1, x.2, rfl⟩)
-    show a x.1 ∈ (N A : Set V)
+    have hx := hcover A (show a x.val ∈ a '' (L A : Set W) from ⟨x.val, x.property, rfl⟩)
+    change a x.val ∈ (N A : Set V)
     simpa only [N, Opens.coe_iSup] using hx
   let b₀ (A : U.affineOpens) : (L A).toScheme ⟶ (N A).toScheme :=
     IsOpenImmersion.lift (N A).ι ((L A).ι ≫ a) (by simpa using hfac A)
@@ -196,10 +196,10 @@ theorem exists_bounded_etale_neighborhood {W U V : Scheme.{u}} (p : W ⟶ U) (a 
     IsZariskiLocalAtSource.sigmaDesc (P := @Etale.{u}) (fun A => by infer_instance)
   have hs : Surjective t := by
     refine Surjective.sigmaDesc_of_union_range_eq_univ (Set.eq_univ_iff_forall.mpr fun x => ?_)
-    obtain ⟨A, hx⟩ := Set.mem_iUnion.mp (show x ∈ ⋃ A : U.affineOpens, (A.1 : Set U) by
+    obtain ⟨A, hx⟩ := Set.mem_iUnion.mp (show x ∈ ⋃ A : U.affineOpens, (A.val : Set U) by
       simp only [← Opens.coe_iSup, iSup_affineOpens_eq_top, Opens.coe_top, Set.mem_univ])
     have hx' : x ∈ ⋃ j, p '' (D A j : Set W) := by
-      show x ∈ ⋃ j, (E.f (k A j)) '' (D A j : Set (E.X (k A j)))
+      change x ∈ ⋃ j, (E.f (k A j)) '' (D A j : Set (E.X (k A j)))
       rw [hc A]
       exact hx
     obtain ⟨j, y, hy, hyx⟩ := Set.mem_iUnion.mp hx'
@@ -377,7 +377,7 @@ theorem exists_atlas_size_le {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   let w' := mkOverLift B S hS U p t hT w hwp
   let b' : T' ⟶ V' := Over.homMk ⟨b⟩ (by
     apply ObjectProperty.hom_ext
-    show b ≫ v ≫ V.hom.hom = t ≫ U.hom.hom
+    change b ≫ v ≫ V.hom.hom = t ≫ U.hom.hom
     rw [← Category.assoc, hbv, Category.assoc,
       show a.left.hom ≫ V.hom.hom = W.hom.hom from congrArg InducedCategory.Hom.hom (Over.w a)]
     exact congrArg InducedCategory.Hom.hom (Over.w w'))
@@ -452,7 +452,7 @@ theorem size_pullback_le {X Y Z : BigFppfOver B S hS} (f : X ⟶ Z) (g : Y ⟶ Z
     dsimp only [A, BigFppfOver.toScheme]
     infer_instance
   have hpb := (IsPullback.of_hasPullback f g).map A
-  show (A.obj (pullback f g)).size ≤ _
+  change (A.obj (pullback f g)).size ≤ _
   rw [Scheme.size_congr hpb.isoPullback]
   exact Scheme.size_pullback_le _ _
 

@@ -85,11 +85,11 @@ over `S` making the square with `g` and the two structure morphisms commute.
 Such a `W` is precisely the chart of `X` of a commutative diagram of étale scheme charts over
 `g` — an `AlgebraicGeometry.Space.ChartDiagram` of [Stacks Project, Tag 03G3] — whose two charts
 are affine: the diagram is `⟨W, V, q, _⟩`. -/
-def HasAffineChartDiagram (g : X ⟶ X') (W : SmallEtale B S hS X.1) : Prop :=
-  IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
-    ∃ (V : SmallEtale B S hS X'.1) (q : W.1.left ⟶ V.1.left),
-      yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom ∧
-        IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)
+def HasAffineChartDiagram (g : X ⟶ X') (W : SmallEtale B S hS X.obj) : Prop :=
+  IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧
+    ∃ (V : SmallEtale B S hS X'.obj) (q : W.obj.left ⟶ V.obj.left),
+      yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ g.hom ∧
+        IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)
 
 /-- **Every point of a chart of `X` lifts to a chart carrying an affine chart diagram over
 `g`.**  For an étale scheme chart `U` of `X` and a point `z` of its underlying scheme there is
@@ -97,22 +97,22 @@ an étale scheme chart `W` of `X` with a morphism `a : W ⟶ U`, a point of `W` 
 affine chart diagram over `g` with `W` as its chart of `X`.
 
 The three stages of the construction are described in the implementation notes of this file. -/
-theorem exists_hasAffineChartDiagram (g : X ⟶ X') (U : SmallEtale B S hS X.1)
-    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) :
-    ∃ (W : SmallEtale B S hS X.1) (a : W ⟶ U), HasAffineChartDiagram B S hS g W ∧
-      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W),
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a) z' = z := by
-  obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := X'.2.exists_atlas
+theorem exists_hasAffineChartDiagram (g : X ⟶ X') (U : SmallEtale B S hS X.obj)
+    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)) :
+    ∃ (W : SmallEtale B S hS X.obj) (a : W ⟶ U), HasAffineChartDiagram B S hS g W ∧
+      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W),
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a) z' = z := by
+  obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := X'.property.exists_atlas
   obtain ⟨V₁, π₁, q₁, hq₁, z₁, hz₁⟩ :=
     exists_chart_over B S hS g U ⟨CostructuredArrow.mk g₀, hg₀E⟩ hg₀S z
-  obtain ⟨U'', ι', hU''aff, y'', hy''⟩ := exists_affine_chart_at B S hS X'.1
-    (⟨CostructuredArrow.mk g₀, hg₀E⟩ : SmallEtale B S hS X'.1)
+  obtain ⟨U'', ι', hU''aff, y'', hy''⟩ := exists_affine_chart_at B S hS X'.obj
+    (⟨CostructuredArrow.mk g₀, hg₀E⟩ : SmallEtale B S hS X'.obj)
     (((BigFppfOver.toScheme B S hS).map q₁) z₁)
   obtain ⟨T₂, π₂, p₂, hp₂, -, w₂, hw₂, -⟩ :=
     exists_chart_pullback B S hS g V₁ q₁ hq₁ ι' z₁ y'' hy''.symm
-  obtain ⟨T₃, π₃, hT₃aff, w₃, hw₃⟩ := exists_affine_chart_at B S hS X.1 T₂ w₂
+  obtain ⟨T₃, π₃, hT₃aff, w₃, hw₃⟩ := exists_affine_chart_at B S hS X.obj T₂ w₂
   refine ⟨T₃, π₃ ≫ π₂ ≫ π₁,
-    ⟨hT₃aff, U'', (SmallEtale.toOver B S hS X.1).map π₃ ≫ p₂, ?_, hU''aff⟩, w₃, ?_⟩
+    ⟨hT₃aff, U'', (SmallEtale.toOver B S hS X.obj).map π₃ ≫ p₂, ?_, hU''aff⟩, w₃, ?_⟩
   · rw [Functor.map_comp, Category.assoc, hp₂, ← Category.assoc]
     exact congrArg (fun φ => φ ≫ g.hom) (CostructuredArrow.w (π₃.hom))
   · rw [Functor.map_comp, Functor.map_comp, Scheme.Hom.comp_apply,
@@ -126,12 +126,12 @@ A covering sieve of the small étale site is one whose arrows are jointly surjec
 scheme points of the chart (`AlgebraicGeometry.Space.smallEtale_sieve_of_pointwise_covering`),
 and `AlgebraicGeometry.Space.exists_hasAffineChartDiagram` supplies, above each point, an arrow
 of the sieve. -/
-theorem mem_topology_of_hasAffineChartDiagram (g : X ⟶ X') (U : SmallEtale B S hS X.1)
+theorem mem_topology_of_hasAffineChartDiagram (g : X ⟶ X') (U : SmallEtale B S hS X.obj)
     (R : Sieve U)
-    (hR : ∀ ⦃W : SmallEtale B S hS X.1⦄ (a : W ⟶ U),
+    (hR : ∀ ⦃W : SmallEtale B S hS X.obj⦄ (a : W ⟶ U),
       HasAffineChartDiagram B S hS g W → R a) :
-    R ∈ SmallEtale.topology B S hS X.1 U := by
-  refine smallEtale_sieve_of_pointwise_covering B S hS X.1 U R fun z => ?_
+    R ∈ SmallEtale.topology B S hS X.obj U := by
+  refine smallEtale_sieve_of_pointwise_covering B S hS X.obj U R fun z => ?_
   obtain ⟨W, a, hW, z', hz'⟩ := exists_hasAffineChartDiagram B S hS g U z
   exact ⟨W, a, hR a hW, z', hz'⟩
 

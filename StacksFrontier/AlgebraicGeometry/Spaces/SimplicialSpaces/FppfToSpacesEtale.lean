@@ -82,7 +82,7 @@ theorem spacesEtale_precoverage_le_comap_fppf :
     fun i ↦ G.map (F.f i), rfl, isFppfCovering_of_isEtaleCovering B S hS ?_⟩
   refine ⟨(G.obj A).property, fun i ↦ (G.obj (F.X i)).property, fun i ↦ ?_, ?_⟩
   · exact isEtale_of_isEtale_over B S hS (G.obj (F.X i)).property (G.obj A).property Y.property
-      (G.map (F.f i)).hom ((F.X i).1.hom).hom A.1.hom.hom (F.X i).property A.property
+      (G.map (F.f i)).hom ((F.X i).obj.hom).hom A.obj.hom.hom (F.X i).property A.property
       (congrArg (fun k ↦ k.hom) (Over.w (F.f i).hom))
   · refine Set.eq_univ_of_forall fun x ↦ ?_
     obtain ⟨i, y, hy⟩ := hF x

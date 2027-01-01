@@ -17,11 +17,13 @@ spectral sequence, proved here by dimension shifting along an injective embeddin
   for the direct images along an étale morphism followed by any morphism of algebraic spaces.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -98,7 +100,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Leray for an étale morphism without higher direct images.**  If `j : Y ⟶ X` is étale and
 `R^q j_*M = 0` for `q ≥ 1`, then `R^{p+1}(j ≫ f)_*M = 0` forces `R^{p+1} f_*(j_*M) = 0`. -/
 theorem isZero_rightDerived_modulePushforward_obj_of_isEtale {X Y Z : AlgebraicSpaces B S hS}
-    (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) (f : X ⟶ Z) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) (f : X ⟶ Z) (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hj0 : ∀ q : ℕ, IsZero (((modulePushforward B S hS j).rightDerived (q + 1)).obj M)) (p : ℕ)
     (hp : IsZero (((modulePushforward B S hS (j ≫ f)).rightDerived (p + 1)).obj M)) :
     IsZero (((modulePushforward B S hS f).rightDerived (p + 1)).obj

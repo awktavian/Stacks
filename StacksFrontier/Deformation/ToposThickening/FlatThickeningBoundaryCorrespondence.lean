@@ -49,14 +49,14 @@ writing.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 
 universe v u v₂ u₂ w vB uB wB vB' uB' wB' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w}}
-  {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w}}
+  {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -118,7 +118,7 @@ theorem boundary_underlyingExtensionClass_eq_obstruction'
       ((structureRestrict (reshapeHom i S.lower.O₂ S.lower.fSharp₂)).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
             S.lower.second.I)) 0)
-    (hE₂ : (extensionActionMap S.lower.second E₂).1 =
+    (hE₂ : (extensionActionMap S.lower.second E₂).val =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj S.lower.second.I))
     (E₁ : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
@@ -129,13 +129,13 @@ theorem boundary_underlyingExtensionClass_eq_obstruction'
           (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).map S.idealMap₂₁) ≫
         (S.lower.restrictedExtension E₁).f)
     (hug : u ≫ (S.lower.restrictedExtension E₁).g = E₂.g) :
-    (extensionActionMap S.lower.first E₁).1 =
+    (extensionActionMap S.lower.first E₁).val =
         𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
             S.lower.first.I) ∧
       (extensionActionMap S.lower.first (trivialExtension S.lower.first π F
           (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj S.lower.first.I)
           (𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
-              S.lower.first.I)))).1 =
+              S.lower.first.I)))).val =
         𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
             S.lower.first.I) ∧
       AlgebraicGeometry.SheafOfModules.IsFlat

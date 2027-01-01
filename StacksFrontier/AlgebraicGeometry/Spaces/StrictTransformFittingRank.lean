@@ -60,6 +60,10 @@ blowup of `Bsp` in `Z` and assume that `F` is locally free of rank `k` on the op
 * [Stacks Project, Tag 0CZN](https://stacks.math.columbia.edu/tag/0CZN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open scoped TensorProduct
@@ -209,14 +213,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A regular function on an étale chart whose restrictions
 (`AlgebraicGeometry.Space.chartRestrict`) to the members of a covering sieve vanish is zero. -/
 theorem eq_zero_of_chartRestrict_eq_zero (X : AlgebraicSpaces B S hS)
-    {V : SmallEtale B S hS X.1} (x : chartRing B S hS X.1 X.2 V) (T : Sieve V)
-    (hT : T ∈ SmallEtale.topology B S hS X.1 V)
-    (hx : ∀ ⦃W : SmallEtale B S hS X.1⦄ (m : W ⟶ V), T m →
-      chartRestrict (hF := X.2) m x = 0) :
+    {V : SmallEtale B S hS X.obj} (x : chartRing B S hS X.obj X.property V) (T : Sieve V)
+    (hT : T ∈ SmallEtale.topology B S hS X.obj V)
+    (hx : ∀ ⦃W : SmallEtale B S hS X.obj⦄ (m : W ⟶ V), T m →
+      chartRestrict (hF := X.property) m x = 0) :
     x = 0 := by
   have hsep := (SheafOfModules.unit
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O))).isSheaf.isSeparated
+      (smallEtaleRingedSite B S hS X.obj X.property).O))).isSheaf.isSeparated
   exact hsep _ _ hT x 0 fun _ m hm ↦ by rw [map_zero]; exact hx m hm
 
 /-! #### The sections of a module over the charts of an open subspace -/
@@ -226,17 +230,18 @@ sections of `f^*G` over a chart `V` of `X` are finite locally free of rank `k`, 
 sections of `G` over the composite chart of `Y`. -/
 theorem isFiniteLocallyFreeOfRank_sections_smallEtalePostcomp
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (k : ℕ) (V : SmallEtale B S hS X.1)
-    (hV : Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.1 X.2 V)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (k : ℕ) (V : SmallEtale B S hS X.obj)
+    (hV : Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.obj X.property V)
       (((modulePullback B S hS f).obj G).val.obj (op V)) k) :
     Module.IsFiniteLocallyFreeOfRank
-      (chartRing B S hS Y.1 Y.2 ((smallEtalePostcomp B S hS f hf).obj V))
+      (chartRing B S hS Y.obj Y.property ((smallEtalePostcomp B S hS f hf).obj V))
       (G.val.obj (op ((smallEtalePostcomp B S hS f hf).obj V))) k := by
   have := hV.finite
-  have e : (((modulePullback B S hS f).obj G).val.obj (op V)) ≃ₗ[chartRing B S hS X.1 X.2 V]
+  have e : (((modulePullback B S hS f).obj G).val.obj (op V)) ≃ₗ[chartRing B S hS X.obj
+      X.property V]
       (((etaleModulePullback.{u, u} B S hS f hf).obj G).val.obj (op V)) :=
     ((SheafOfModules.evaluation
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
         (op V)).mapIso ((modulePullbackIsoEtaleModulePullback B S hS f hf).app G)).toLinearEquiv
   exact Module.isFiniteLocallyFreeOfRank_of_linearEquiv e k hV
 
@@ -245,21 +250,21 @@ closed subspace `Z`, the charts of the complement whose composite chart of `X` i
 carries sections of `G` finite locally free of rank `k` generate a covering sieve of every chart
 of the complement. -/
 theorem freeRankPresieve_complementChart_mem_topology (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (G : Modules.{u, u} B S hS X.1 X.2) (k : ℕ)
+    (Z : ClosedSubspaces B S hS X.obj) (G : Modules.{u, u} B S hS X.obj X.property) (k : ℕ)
     (h : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite B S hS (openComplementSpace B S hS X Z).1
-        (openComplementSpace B S hS X Z).2)
+      (smallEtaleRingedSite B S hS (openComplementSpace B S hS X Z).obj
+        (openComplementSpace B S hS X Z).property)
       ((modulePullback B S hS (openComplementHom B S hS X Z)).obj G) k)
-    (U₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).1) :
-    Sieve.generate (fun (V₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).1) _ =>
+    (U₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).obj) :
+    Sieve.generate (fun (V₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).obj) _ =>
       IsAffine (chartScheme ((complementChart B S hS X Z).obj V₀)) ∧
         Module.IsFiniteLocallyFreeOfRank
-          (chartRing B S hS X.1 X.2 ((complementChart B S hS X Z).obj V₀))
+          (chartRing B S hS X.obj X.property ((complementChart B S hS X Z).obj V₀))
           (G.val.obj (op ((complementChart B S hS X Z).obj V₀))) k)
-      ∈ SmallEtale.topology B S hS (openComplementSpace B S hS X Z).1 U₀ := by
-  refine (SmallEtale.topology B S hS (openComplementSpace B S hS X Z).1).superset_covering ?_
+      ∈ SmallEtale.topology B S hS (openComplementSpace B S hS X Z).obj U₀ := by
+  refine (SmallEtale.topology B S hS (openComplementSpace B S hS X Z).obj).superset_covering ?_
     (freeRankPresieve_mem_topology_of_isFiniteLocallyFreeOfRank B S hS
-      (openComplementSpace B S hS X Z).1 (openComplementSpace B S hS X Z).2
+      (openComplementSpace B S hS X Z).obj (openComplementSpace B S hS X Z).property
       ((modulePullback B S hS (openComplementHom B S hS X Z)).obj G) k h U₀)
   rintro W m ⟨V₀, t, ff, ⟨hVaff, hVfree⟩, hcomp⟩
   exact ⟨V₀, t, ff, ⟨hVaff, isFiniteLocallyFreeOfRank_sections_smallEtalePostcomp B S hS
@@ -270,34 +275,35 @@ theorem freeRankPresieve_complementChart_mem_topology (X : AlgebraicSpaces B S h
 /-- The sections of a sheaf submodule over a chart are exactly the kernel of the projection
 onto the cokernel, over an arbitrary chart. -/
 theorem exact_app_cokernel_π {X : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS X.1 X.2} (K : M.Submodule) (V : SmallEtale B S hS X.1) :
+    {M : Modules.{u, u} B S hS X.obj X.property} (K : M.Submodule) (V : SmallEtale B S hS X.obj) :
     Function.Exact (K.ι.val.app (op V)) ((cokernel.π K.ι).val.app (op V)) := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := SheafOfModules.instAbelian _
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := SheafOfModules.instAbelian _
   rw [LinearMap.exact_iff]
   exact ((ShortComplex.moduleCat_exact_iff_range_eq_ker _).mp
     ((ShortComplex.exact_cokernel K.ι).map_of_mono_of_preservesKernel
       (SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) (op V))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) (op V))
       inferInstance inferInstance)).symm
 
 /-- The projection onto the cokernel of the inclusion of a sheaf submodule `K` is surjective on
 the sections over every affine chart. -/
 def HasAffineChartCokernelSurjectivity {X : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS X.1 X.2} (K : M.Submodule) : Prop :=
-  ∀ V : SmallEtale B S hS X.1,
-    IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) →
+    {M : Modules.{u, u} B S hS X.obj X.property} (K : M.Submodule) : Prop :=
+  ∀ V : SmallEtale B S hS X.obj,
+    IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) →
       Function.Surjective ((cokernel.π K.ι).val.app (op V))
 
 /-- For every affine étale chart `V` on which the `k`-th Fitting ideal of the finite sections of
 `M` is generated by a single element `g`, the sections of `M` over `V` become finite locally free
 of rank `k` after inverting `g`. -/
 def IsChartwiseFreeAwayFromPrincipalFitting {X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) (k : ℕ) : Prop :=
-  ∀ (V : SmallEtale B S hS X.1),
-    IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) →
-    ∀ (hfin : Module.Finite (chartRing B S hS X.1 X.2 V) (M.val.obj (op V)))
-      (g : chartRing B S hS X.1 X.2 V),
-      @fittingIdealOnChart B S hS X.1 X.2 M k V hfin = Ideal.span {g} →
+    (M : Modules.{u, u} B S hS X.obj X.property) (k : ℕ) : Prop :=
+  ∀ (V : SmallEtale B S hS X.obj),
+    IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) →
+    ∀ (hfin : Module.Finite (chartRing B S hS X.obj X.property V) (M.val.obj (op V)))
+      (g : chartRing B S hS X.obj X.property V),
+      @fittingIdealOnChart B S hS X.obj X.property M k V hfin = Ideal.span {g} →
         Module.IsFiniteLocallyFreeOfRank (Localization.Away g)
           (LocalizedModule.Away g (M.val.obj (op V))) k
 
@@ -310,38 +316,39 @@ single element `g`.  For every property `Q` of charts of `Y` implying affineness
 a covering of every chart of `Y ∖ Z`, the sources of affine chart diagrams over `f` whose target
 chart satisfies `Q` generate a covering sieve of the basic open of `g` in `V`. -/
 def HasComplementChartDiagrams {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (Z : ClosedSubspaces B S hS Y.1) (G : Modules.{u, u} B S hS Y.1 Y.2) (k : ℕ) : Prop :=
-  ∀ (V : SmallEtale B S hS X.1), IsAffine (chartScheme V) →
-    ∀ (hfin : Module.Finite (chartRing B S hS X.1 X.2 V)
+    (Z : ClosedSubspaces B S hS Y.obj) (G : Modules.{u, u} B S hS Y.obj
+        Y.property) (k : ℕ) : Prop :=
+  ∀ (V : SmallEtale B S hS X.obj), IsAffine (chartScheme V) →
+    ∀ (hfin : Module.Finite (chartRing B S hS X.obj X.property V)
         (((modulePullback B S hS f).obj G).val.obj (op V)))
-      (g : chartRing B S hS X.1 X.2 V),
-      @fittingIdealOnChart B S hS X.1 X.2 ((modulePullback B S hS f).obj G) k V hfin =
+      (g : chartRing B S hS X.obj X.property V),
+      @fittingIdealOnChart B S hS X.obj X.property ((modulePullback B S hS f).obj G) k V hfin =
           Ideal.span {g} →
-      ∀ Q : SmallEtale B S hS Y.1 → Prop,
-        (∀ W : SmallEtale B S hS Y.1, Q W → IsAffine (chartScheme W)) →
-        (∀ U₀ : SmallEtale B S hS (openComplementSpace B S hS Y Z).1,
+      ∀ Q : SmallEtale B S hS Y.obj → Prop,
+        (∀ W : SmallEtale B S hS Y.obj, Q W → IsAffine (chartScheme W)) →
+        (∀ U₀ : SmallEtale B S hS (openComplementSpace B S hS Y Z).obj,
           Sieve.generate
-            (fun (V₀ : SmallEtale B S hS (openComplementSpace B S hS Y Z).1) _ =>
+            (fun (V₀ : SmallEtale B S hS (openComplementSpace B S hS Y Z).obj) _ =>
               Q ((complementChart B S hS Y Z).obj V₀)) ∈
-              SmallEtale.topology B S hS (openComplementSpace B S hS Y Z).1 U₀) →
-        Sieve.generate (fun (U : SmallEtale B S hS X.1)
-            (_ : U ⟶ openChart B S hS X.1 V ((chartScheme V).basicOpen g)) =>
-          ∃ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (_ : d.U = U),
+              SmallEtale.topology B S hS (openComplementSpace B S hS Y Z).obj U₀) →
+        Sieve.generate (fun (U : SmallEtale B S hS X.obj)
+            (_ : U ⟶ openChart B S hS X.obj V ((chartScheme V).basicOpen g)) =>
+          ∃ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (_ : d.U = U),
             IsAffine (chartScheme d.U) ∧ IsAffine (chartScheme d.V) ∧ Q d.V) ∈
-          SmallEtale.topology B S hS X.1
-            (openChart B S hS X.1 V ((chartScheme V).basicOpen g))
+          SmallEtale.topology B S hS X.obj
+            (openChart B S hS X.obj V ((chartScheme V).basicOpen g))
 
 /-- The cofinality of affine chart diagrams over the open complement,
 `AlgebraicGeometry.Space.HasComplementChartDiagrams`, holds when `Z` is the closed subspace cut out
 by the `k`-th Fitting ideal of `G`. -/
 theorem hasComplementChartDiagrams_of_eq {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (Z : ClosedSubspaces B S hS Y.1) (G : Modules.{u, u} B S hS Y.1 Y.2) (k : ℕ)
+    (Z : ClosedSubspaces B S hS Y.obj) (G : Modules.{u, u} B S hS Y.obj Y.property) (k : ℕ)
     (hGcart : IsCartesianOnAffineCharts G)
-    (hGfin : ∀ W : SmallEtale B S hS Y.1, IsAffine (chartScheme W) →
-      Module.Finite (chartRing B S hS Y.1 Y.2 W) (G.val.obj (op W)))
+    (hGfin : ∀ W : SmallEtale B S hS Y.obj, IsAffine (chartScheme W) →
+      Module.Finite (chartRing B S hS Y.obj Y.property W) (G.val.obj (op W)))
     (hdiag : IsCartesianOnAffineChartDiagrams B S hS f G)
     (hpbcart : IsCartesianOnAffineCharts ((modulePullback B S hS f).obj G))
-    (hZ : definingIdealSheaf B S hS Y Z = fittingIdeal B S hS Y.1 Y.2 G k) :
+    (hZ : definingIdealSheaf B S hS Y Z = fittingIdeal B S hS Y.obj Y.property G k) :
     HasComplementChartDiagrams B S hS f Z G k :=
   fun V hVaff hfin g hfit Q hQaff hQ ↦
     generate_complementChartDiagram_mem_topology B S hS f Z G k hGcart hGfin hdiag hpbcart hZ
@@ -353,83 +360,85 @@ diagrams with target over the complement are cofinal over the basic open of a Fi
 (the hypothesis `hcd`), the sections of `f^*G` over an affine chart on which the `k`-th Fitting
 ideal is generated by `g` become finite locally free of rank `k` after inverting `g`. -/
 theorem isChartwiseFreeAwayFromPrincipalFitting_of_hasComplementChartDiagrams
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (Z : ClosedSubspaces B S hS Y.1)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (k : ℕ)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (Z : ClosedSubspaces B S hS Y.obj)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (k : ℕ)
     (hdiag : IsCartesianOnAffineChartDiagrams B S hS f G)
-    (hGfin : ∀ W : SmallEtale B S hS Y.1, IsAffine (chartScheme W) →
-      Module.Finite (chartRing B S hS Y.1 Y.2 W) (G.val.obj (op W)))
+    (hGfin : ∀ W : SmallEtale B S hS Y.obj, IsAffine (chartScheme W) →
+      Module.Finite (chartRing B S hS Y.obj Y.property W) (G.val.obj (op W)))
     (hpbcart : IsCartesianOnAffineCharts ((modulePullback B S hS f).obj G))
     (hcd : HasComplementChartDiagrams B S hS f Z G k)
     (h : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite B S hS (openComplementSpace B S hS Y Z).1
-        (openComplementSpace B S hS Y Z).2)
+      (smallEtaleRingedSite B S hS (openComplementSpace B S hS Y Z).obj
+        (openComplementSpace B S hS Y Z).property)
       ((modulePullback B S hS (openComplementHom B S hS Y Z)).obj G) k) :
     IsChartwiseFreeAwayFromPrincipalFitting B S hS ((modulePullback B S hS f).obj G) k := by
   classical
   intro V hVaff hfin g hfit
   have := hfin
-  let _ : Algebra (chartRing B S hS X.1 X.2 V)
-      (chartRing B S hS X.1 X.2
-        (openChart B S hS X.1 V ((chartScheme V).basicOpen g))) :=
-    chartAlgebra (hF := X.2)
-      (openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g))
-  have hloc : IsLocalization.Away g (chartRing B S hS X.1 X.2
-      (openChart B S hS X.1 V ((chartScheme V).basicOpen g))) :=
-    isLocalization_away_chartRing_openChart_basicOpen B S hS X.2 V hVaff g
+  let _ : Algebra (chartRing B S hS X.obj X.property V)
+      (chartRing B S hS X.obj X.property
+        (openChart B S hS X.obj V ((chartScheme V).basicOpen g))) :=
+    chartAlgebra (hF := X.property)
+      (openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g))
+  have hloc : IsLocalization.Away g (chartRing B S hS X.obj X.property
+      (openChart B S hS X.obj V ((chartScheme V).basicOpen g))) :=
+    isLocalization_away_chartRing_openChart_basicOpen B S hS X.property V hVaff g
   have hcov := hcd V hVaff hfin g hfit
     (fun W ↦ IsAffine (chartScheme W) ∧
-      Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.1 Y.2 W)
+      Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.obj Y.property W)
         (G.val.obj (op W)) k)
     (fun _ hW ↦ hW.1)
     (freeRankPresieve_complementChart_mem_topology B S hS Y Z G k h)
   have hkill : ∀ n : ℕ, k = n + 1 →
-      ∀ x ∈ @fittingIdealOnChart B S hS X.1 X.2
+      ∀ x ∈ @fittingIdealOnChart B S hS X.obj X.property
         ((modulePullback B S hS f).obj G) n V hfin,
-        chartRestrict (hF := X.2)
-          (openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g)) x = 0 := by
+        chartRestrict (hF := X.property)
+          (openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g)) x = 0 := by
     intro n hn x hx
     refine eq_zero_of_chartRestrict_eq_zero B S hS X _ _ hcov fun W m hm ↦ ?_
     obtain ⟨U, t, ff, ⟨d, hdU, hdUaff, hdVaff, -, hV₀free⟩, hfacm⟩ := hm
     subst hdU
-    have hGfinV : Module.Finite (chartRing B S hS Y.1 Y.2 d.V) (G.val.obj (op d.V)) :=
+    have hGfinV : Module.Finite (chartRing B S hS Y.obj Y.property d.V) (G.val.obj (op d.V)) :=
       hGfin d.V hdVaff
     have e := (hdiag d hdUaff hdVaff).some
     have hPfinU := module_finite_sections_modulePullback (f := f) (G := G) (d := d) e
-    have hbotV : @fittingIdealOnChart B S hS Y.1 Y.2 G n d.V hGfinV = ⊥ := by
+    have hbotV : @fittingIdealOnChart B S hS Y.obj Y.property G n d.V hGfinV = ⊥ := by
       obtain ⟨hlow, -⟩ := ((finiteLocallyFreeOfRank_fittingIdeal_tfae
-        (R := chartRing B S hS Y.1 Y.2 d.V) (M := G.val.obj (op d.V)) k).out 1 2).mp hV₀free
+        (R := chartRing B S hS Y.obj Y.property d.V) (M := G.val.obj (op d.V)) k).out 1
+            2).mp hV₀free
       rwa [hn, show (((n + 1 : ℕ) : ℤ) - 1) = (n : ℤ) by omega] at hlow
-    have hbotU : @fittingIdealOnChart B S hS X.1 X.2
+    have hbotU : @fittingIdealOnChart B S hS X.obj X.property
         ((modulePullback B S hS f).obj G) n d.U hPfinU = ⊥ := by
       rw [fittingIdealOnChart_modulePullback n e, hbotV, Ideal.map_bot]
-    have hmem : chartRestrict (hF := X.2)
-        (ff ≫ openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g)) x ∈
-        @fittingIdealOnChart B S hS X.1 X.2
+    have hmem : chartRestrict (hF := X.property)
+        (ff ≫ openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g)) x ∈
+        @fittingIdealOnChart B S hS X.obj X.property
           ((modulePullback B S hS f).obj G) n d.U hPfinU :=
       fittingIdealOnChart_map_le_of_surjective_chartBaseChange
         ((modulePullback B S hS f).obj G) n _
         (hpbcart V d.U hVaff hdUaff _).2 (Ideal.mem_map_of_mem _ hx)
     rw [hbotU] at hmem
-    have hm' : m ≫ openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g) =
-        t ≫ (ff ≫ openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g)) := by
+    have hm' : m ≫ openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g) =
+        t ≫ (ff ≫ openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g)) := by
       rw [← hfacm, Category.assoc]
-    calc chartRestrict (hF := X.2) m (chartRestrict (hF := X.2)
-            (openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g)) x)
-        = chartRestrict (hF := X.2)
-            (m ≫ openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g)) x := by
+    calc chartRestrict (hF := X.property) m (chartRestrict (hF := X.property)
+            (openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g)) x)
+        = chartRestrict (hF := X.property)
+            (m ≫ openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g)) x := by
           rw [chartRestrict_comp]; rfl
-      _ = chartRestrict (hF := X.2) t (chartRestrict (hF := X.2)
-            (ff ≫ openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g)) x) := by
+      _ = chartRestrict (hF := X.property) t (chartRestrict (hF := X.property)
+            (ff ≫ openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g)) x) := by
           rw [hm', chartRestrict_comp]; rfl
-      _ = 0 := (congrArg (chartRestrict (hF := X.2) t) (Ideal.mem_bot.mp hmem)).trans (map_zero _)
+      _ = 0 := (congrArg (chartRestrict (hF := X.property) t)
+          (Ideal.mem_bot.mp hmem)).trans (map_zero _)
   apply ((finiteLocallyFreeOfRank_fittingIdeal_tfae (R := Localization.Away g)
     (M := LocalizedModule.Away g
       (((modulePullback B S hS f).obj G).val.obj (op V))) k).out 2 1).mp
   have hbase := (_root_.fittingIdeal_basic_properties.{u, u, u, u}
-    (R := chartRing B S hS X.1 X.2 V)
+    (R := chartRing B S hS X.obj X.property V)
     (M := ((modulePullback B S hS f).obj G).val.obj (op V))).2.2.1
     (Localization.Away g)
-  have hfit' : _root_.fittingIdeal (R := chartRing B S hS X.1 X.2 V)
+  have hfit' : _root_.fittingIdeal (R := chartRing B S hS X.obj X.property V)
       (M := ((modulePullback B S hS f).obj G).val.obj (op V)) (k : ℤ) = Ideal.span {g} := hfit
   refine ⟨?_, ?_⟩
   · cases k with
@@ -441,8 +450,8 @@ theorem isChartwiseFreeAwayFromPrincipalFitting_of_hasComplementChartDiagrams
             (((modulePullback B S hS f).obj G).val.obj (op V))) n, hbase n]
       refine (Ideal.map_eq_bot_iff_le_ker _).mpr fun x hx ↦ ?_
       obtain ⟨s, hsx⟩ := (IsLocalization.map_eq_zero_iff (Submonoid.powers g)
-        (chartRing B S hS X.1 X.2
-          (openChart B S hS X.1 V ((chartScheme V).basicOpen g))) x).mp
+        (chartRing B S hS X.obj X.property
+          (openChart B S hS X.obj V ((chartScheme V).basicOpen g))) x).mp
         (hkill n rfl x hx)
       exact (IsLocalization.map_eq_zero_iff (Submonoid.powers g)
         (Localization.Away g) x).mpr ⟨s, hsx⟩
@@ -462,39 +471,41 @@ through every point of every chart some affine chart carries a nonzerodivisor `g
 `k`-th Fitting ideal of the sections of `M`, with the sections of `K` the `g`-power torsion.  Then
 the cokernel of `K ⟶ M` is finite locally free of rank `k`. -/
 theorem isFiniteLocallyFreeOfRank_cokernel_of_pointwise_principal_fitting
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2) (K : M.Submodule) (k : ℕ)
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj
+        X.property) (K : M.Submodule) (k : ℕ)
     (hMcart : IsCartesianOnAffineCharts M)
     (hKcart : IsCartesianOnAffineCharts K.toSheafOfModules)
     (hcoker : HasAffineChartCokernelSurjectivity B S hS K)
     (hfree : IsChartwiseFreeAwayFromPrincipalFitting B S hS M k)
-    (hpt : ∀ (W : SmallEtale B S hS X.1) (z : chartScheme W),
-      ∃ (V : SmallEtale B S hS X.1) (m : V ⟶ W) (g : chartRing B S hS X.1 X.2 V)
-        (hfin : Module.Finite (chartRing B S hS X.1 X.2 V) (M.val.obj (op V))),
-        IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) ∧
-        g ∈ nonZeroDivisors (chartRing B S hS X.1 X.2 V) ∧
-        @fittingIdealOnChart B S hS X.1 X.2 M k V hfin = Ideal.span {g} ∧
+    (hpt : ∀ (W : SmallEtale B S hS X.obj) (z : chartScheme W),
+      ∃ (V : SmallEtale B S hS X.obj) (m : V ⟶ W) (g : chartRing B S hS X.obj X.property V)
+        (hfin : Module.Finite (chartRing B S hS X.obj X.property V) (M.val.obj (op V))),
+        IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) ∧
+        g ∈ nonZeroDivisors (chartRing B S hS X.obj X.property V) ∧
+        @fittingIdealOnChart B S hS X.obj X.property M k V hfin = Ideal.span {g} ∧
         (∀ s : M.val.obj (op V), s ∈ K.toSubmodule.obj (op V) ↔
           s ∈ Ideal.primaryComponent (M.val.obj (op V)) (Ideal.span {g})) ∧
         ∃ z' : chartScheme V, (BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map m) z' = z) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
+          ((SmallEtale.toOver B S hS X.obj).map m) z' = z) :
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
       (cokernel K.ι) k := by
   have hcart : IsCartesianOnAffineCharts (cokernel K.ι) :=
     isCartesianOnAffineCharts_cokernel K.ι (cokernel.π K.ι) hcoker
       (fun V _ ↦ exact_app_cokernel_π B S hS K V) hKcart hMcart
-  refine isFiniteLocallyFreeOfRank_of_freeRankPresieve B S hS X.1 X.2 (cokernel K.ι) hcart k
+  refine isFiniteLocallyFreeOfRank_of_freeRankPresieve B S hS X.obj X.property (cokernel
+      K.ι) hcart k
     fun W ↦ ?_
-  refine smallEtale_sieve_of_pointwise_covering B S hS X.1 W _ fun z ↦ ?_
+  refine smallEtale_sieve_of_pointwise_covering B S hS X.obj W _ fun z ↦ ?_
   obtain ⟨V, m, g, hfin, hVaff, hreg, hfit, hK, z', hz'⟩ := hpt W z
   refine ⟨V, m, ⟨V, 𝟙 _, m, ⟨hVaff, ?_⟩, Category.id_comp m⟩, z', hz'⟩
   have := hfin
   have hrangeK : ∀ s : M.val.obj (op V),
       s ∈ Set.range (K.ι.val.app (op V)) ↔ s ∈ K.toSubmodule.obj (op V) :=
-    fun s ↦ ⟨by rintro ⟨t, rfl⟩; exact t.2, fun hs ↦ ⟨⟨s, hs⟩, rfl⟩⟩
+    fun s ↦ ⟨by rintro ⟨t, rfl⟩; exact t.property, fun hs ↦ ⟨⟨s, hs⟩, rfl⟩⟩
   have hker : LinearMap.ker ((cokernel.π K.ι).val.app (op V)).hom =
       Ideal.primaryComponent (M.val.obj (op V)) (Ideal.span {g}) :=
     Submodule.ext fun s ↦ ((exact_app_cokernel_π B S hS K V s).trans (hrangeK s)).trans (hK s)
-  have hQ : Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.1 X.2 V)
+  have hQ : Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.obj X.property V)
       (M.val.obj (op V) ⧸
         Ideal.primaryComponent (M.val.obj (op V)) (Ideal.span {g})) k :=
     Module.isFiniteLocallyFreeOfRank_quotient_primaryComponent k g hreg hfit
@@ -516,21 +527,21 @@ blowup of `Bsp` in `Z`, and assume that `F` is locally free of rank `k` on the o
 `Bsp ∖ Z`.  Then the strict transform of `F` is locally free of rank `k`. -/
 @[stacks 0D0Q]
 theorem isFiniteLocallyFreeOfRank_strictTransformSheaf
-    {Bsp Bsp' : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS Bsp.1 Bsp.2) (k : ℕ)
-    (Z : ClosedSubspaces B S hS Bsp.1)
-    (hZ : definingIdealSheaf B S hS Bsp Z = fittingIdeal B S hS Bsp.1 Bsp.2 F k)
+    {Bsp Bsp' : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS Bsp.obj Bsp.property) (k : ℕ)
+    (Z : ClosedSubspaces B S hS Bsp.obj)
+    (hZ : definingIdealSheaf B S hS Bsp Z = fittingIdeal B S hS Bsp.obj Bsp.property F k)
     {b : Bsp' ⟶ Bsp} (hb : IsBlowupAlong B S hS Z b) (hFqc : F.IsQuasicoherentOnSite)
-    (hFfin : ∀ W : SmallEtale B S hS Bsp.1,
-      IsAffine ((SmallEtale.toOver B S hS Bsp.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS Bsp.1 Bsp.2 W) (F.val.obj (op W)))
+    (hFfin : ∀ W : SmallEtale B S hS Bsp.obj,
+      IsAffine ((SmallEtale.toOver B S hS Bsp.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS Bsp.obj Bsp.property W) (F.val.obj (op W)))
     (h : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite B S hS (openComplementSpace B S hS Bsp Z).1
-        (openComplementSpace B S hS Bsp Z).2)
+      (smallEtaleRingedSite B S hS (openComplementSpace B S hS Bsp Z).obj
+        (openComplementSpace B S hS Bsp Z).property)
       ((modulePullback B S hS (openComplementHom B S hS Bsp Z)).obj F) k) :
     RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).1
-        (strictTransformPullback B S hS (𝟙 Bsp) b).2)
-      (strictTransformSheaf B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1 F) k := by
+      (smallEtaleRingedSite B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).obj
+        (strictTransformPullback B S hS (𝟙 Bsp) b).property)
+      (strictTransformSheaf B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val F) k := by
   classical
   have hdiag : IsCartesianOnAffineChartDiagrams B S hS
       (strictTransformPullbackToSource B S hS (𝟙 Bsp) b) F :=
@@ -543,55 +554,55 @@ theorem isFiniteLocallyFreeOfRank_strictTransformSheaf
   have hMcart : IsCartesianOnAffineCharts ((modulePullback B S hS
       (strictTransformPullbackToSource B S hS (𝟙 Bsp) b)).obj F) :=
     isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS
-      (strictTransformPullback B S hS (𝟙 Bsp) b).1
-      (strictTransformPullback B S hS (𝟙 Bsp) b).2 _ hpb
+      (strictTransformPullback B S hS (𝟙 Bsp) b).obj
+      (strictTransformPullback B S hS (𝟙 Bsp) b).property _ hpb
   have hcd : HasComplementChartDiagrams B S hS
       (strictTransformPullbackToSource B S hS (𝟙 Bsp) b) Z F k :=
     hasComplementChartDiagrams_of_eq B S hS
       (strictTransformPullbackToSource B S hS (𝟙 Bsp) b) Z F k
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Bsp.1 Bsp.2 F hFqc)
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Bsp.obj Bsp.property F hFqc)
       hFfin hdiag hMcart hZ
   have hcl : IsClosedSubspace B S hS
-      (exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1) :=
+      (exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val) :=
     exceptionalPreimage_isClosedSubspace B S hS (𝟙 Bsp) b
-      (preimageClosedSubspace b Z).1 (preimageClosedSubspace b Z).2
+      (preimageClosedSubspace b Z).val (preimageClosedSubspace b Z).property
   have hTclosed : IsClosed
-      (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1) :=
+      (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS
-      (strictTransformPullback B S hS (𝟙 Bsp) b).2 _ hcl.2
+      (strictTransformPullback B S hS (𝟙 Bsp) b).property _ hcl.2
   have hOopen := isOpenSubspace_openComplement B S hS
-    (strictTransformPullback B S hS (𝟙 Bsp) b).2
-    (exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1) hcl
+    (strictTransformPullback B S hS (𝟙 Bsp) b).property
+    (exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val) hcl
   have hOqc : IsQuasiCompact B S hS (openComplement B S hS
-      (exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1)).ι :=
+      (exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val)).ι :=
     isQuasiCompact_of_isAffineHom' B S hS _ hOopen.1
-      (strictTransformPullback B S hS (𝟙 Bsp) b).2
+      (strictTransformPullback B S hS (𝟙 Bsp) b).property
       (isAffineHom_ι_openComplement_of_isEffectiveCartierDivisor B S hS
         (strictTransformPullback B S hS (𝟙 Bsp) b)
-        ⟨exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1, hcl⟩
+        ⟨exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val, hcl⟩
         (isEffectiveCartierDivisor_exceptionalPreimage_id hb))
   have hKcart : IsCartesianOnAffineCharts
-      (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).1
-        (strictTransformPullback B S hS (𝟙 Bsp) b).2
-        (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1)
+      (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).obj
+        (strictTransformPullback B S hS (𝟙 Bsp) b).property
+        (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val)
         ((modulePullback B S hS
           (strictTransformPullbackToSource B S hS (𝟙 Bsp) b)).obj F)).toSheafOfModules :=
     (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS
-      (strictTransformPullback B S hS (𝟙 Bsp) b).1
-      (strictTransformPullback B S hS (𝟙 Bsp) b).2 _).mp
+      (strictTransformPullback B S hS (𝟙 Bsp) b).obj
+      (strictTransformPullback B S hS (𝟙 Bsp) b).property _).mp
       (isQuasicoherentOnSite_supportedSectionsSubmodule B S hS
-        (strictTransformPullback B S hS (𝟙 Bsp) b).2 _ hpb hTclosed hOopen
+        (strictTransformPullback B S hS (𝟙 Bsp) b).property _ hpb hTclosed hOopen
         (range_pointsMap_ι_openComplement B S hS _) hOqc)
   have hcoker : HasAffineChartCokernelSurjectivity B S hS
-      (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).1
-        (strictTransformPullback B S hS (𝟙 Bsp) b).2
-        (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1)
+      (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).obj
+        (strictTransformPullback B S hS (𝟙 Bsp) b).property
+        (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val)
         ((modulePullback B S hS
           (strictTransformPullbackToSource B S hS (𝟙 Bsp) b)).obj F)) :=
     fun V hV ↦ surjective_val_app_cokernel_π_of_h03DW
-      (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).1
-        (strictTransformPullback B S hS (𝟙 Bsp) b).2
-        (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1)
+      (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).obj
+        (strictTransformPullback B S hS (𝟙 Bsp) b).property
+        (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val)
         ((modulePullback B S hS
           (strictTransformPullbackToSource B S hS (𝟙 Bsp) b)).obj F)).ι
       (fun {_P _Q} q hq hk Y hY ↦
@@ -605,20 +616,20 @@ theorem isFiniteLocallyFreeOfRank_strictTransformSheaf
       rw [← (AlgebraicSpaces.isPullback_fiberProduct B S hS (𝟙 Bsp) b).w, Category.comp_id]
     exact congrArg
       (fun φ : strictTransformPullback B S hS (𝟙 Bsp) b ⟶ Bsp ↦ φ.hom) h1
-  have hDZ : (⟨exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1,
+  have hDZ : (⟨exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val,
         exceptionalPreimage_isClosedSubspace B S hS (𝟙 Bsp) b
-          (preimageClosedSubspace b Z).1 (preimageClosedSubspace b Z).2⟩ :
-        ClosedSubspaces B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).1) =
+          (preimageClosedSubspace b Z).val (preimageClosedSubspace b Z).property⟩ :
+        ClosedSubspaces B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).obj) =
       preimageClosedSubspace (strictTransformPullbackToSource B S hS (𝟙 Bsp) b) Z :=
-    Subtype.ext ((Subfunctor.preimage_comp Z.1
+    Subtype.ext ((Subfunctor.preimage_comp Z.val
       (strictTransformPullbackToBlowUp B S hS (𝟙 Bsp) b).hom b.hom).symm.trans
-      (congrArg (fun φ ↦ Z.1.preimage φ) hcomm))
+      (congrArg (fun φ ↦ Z.val.preimage φ) hcomm))
   refine isFiniteLocallyFreeOfRank_cokernel_of_pointwise_principal_fitting B S hS
     (strictTransformPullback B S hS (𝟙 Bsp) b)
     ((modulePullback B S hS (strictTransformPullbackToSource B S hS (𝟙 Bsp) b)).obj F)
-    (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).1
-      (strictTransformPullback B S hS (𝟙 Bsp) b).2
-      (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1)
+    (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS (𝟙 Bsp) b).obj
+      (strictTransformPullback B S hS (𝟙 Bsp) b).property
+      (exceptionalPreimageSet B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val)
       ((modulePullback B S hS
         (strictTransformPullbackToSource B S hS (𝟙 Bsp) b)).obj F))
     k hMcart hKcart hcoker
@@ -640,9 +651,9 @@ theorem isFiniteLocallyFreeOfRank_strictTransformSheaf
     rwa [← hDZ]
   · exact fun s ↦ mem_supportedSectionsSubmodule_iff_mem_primaryComponent B S hS
       (strictTransformPullback B S hS (𝟙 Bsp) b)
-      ⟨exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1,
+      ⟨exceptionalPreimage B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val,
         exceptionalPreimage_isClosedSubspace B S hS (𝟙 Bsp) b
-          (preimageClosedSubspace b Z).1 (preimageClosedSubspace b Z).2⟩
+          (preimageClosedSubspace b Z).val (preimageClosedSubspace b Z).property⟩
       _ hpb d.U hUaff g hgen s
 
 end Stacks0D0Q

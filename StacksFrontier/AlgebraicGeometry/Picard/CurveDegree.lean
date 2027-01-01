@@ -84,7 +84,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsPro
 /-- The two invertibility predicates of Tag 01CS, crossed in the direction the degree needs. -/
 public theorem isInvertible_of_stacks_isInvertible (X : Scheme.{u}) (L : X.Modules)
     (hL : Stacks.SheafOfModules.IsInvertible X.presheaf (zariskiStructureIsSheaf X) L) :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry X.presheaf
     (zariskiStructureIsSheaf X) L).1 hL
 
@@ -123,9 +123,9 @@ variable [IsCurve k f]
 /-- **Tag 0AYX at rank one**: the degree of a tensor product of invertible modules on a proper
 curve is the sum of the degrees. -/
 public theorem invertibleCurveDegree_tensorStalkSheaf_eq_add (L N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (((((Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨(X.toRingedSpace).presheaf, (X.toRingedSpace).IsSheaf⟩).obj (L)).obj (N))))] :
     invertibleCurveDegree k f hdim

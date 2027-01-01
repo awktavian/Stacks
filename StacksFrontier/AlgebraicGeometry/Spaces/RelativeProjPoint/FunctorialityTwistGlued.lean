@@ -74,8 +74,8 @@ private theorem asIso_symm_hom_comp_eq {𝒞 : Type*} [Category 𝒞] {W x y z :
 variable (s : RelativeProjSituation.{u, m})
 
 /-- The morphism of relative homogeneous spectra underlying a morphism of base changes. -/
-def projMap {U V : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.1}
-    {v : yoneda.obj V ⟶ s.space.1}
+def projMap {U V : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.obj}
+    {v : yoneda.obj V ⟶ s.space.obj}
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u) :
     (relativeProj (s.shrink.pointAlgebra V v)).scheme ⟶
       (relativeProj (s.shrink.pointAlgebra U u)).scheme :=
@@ -85,7 +85,7 @@ def projMap {U V : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U �
 base changes lying over `k`, as an isomorphism of sheaves of graded algebras on the structure
 sheaf of the ringed space. -/
 def liesOverTwistComparison {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ s.space.1) (hv : yoneda.map k ≫ u = v)
+    (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ s.space.obj) (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) :
     Stacks.RingedSpace.pullbackGradedAlgebra (s.projMap y).toLRSHom.toShHom
@@ -99,7 +99,7 @@ along the square of `AlgebraicGeometry.Space.RelativeProjSituation.toRelativePro
 degree-`n` piece of `AlgebraicGeometry.Space.RelativeProjSituation.pointTwistComparison`, between
 the identifications of the twists. -/
 theorem twistPieceComparison_hom_hom_eq {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (n : ℤ) :
@@ -122,7 +122,7 @@ theorem twistPieceComparison_hom_hom_eq {U V : BigFppfOver s.site s.base s.conta
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.toScheme_map_eq_of_liesOver`, for the morphism
 of relative homogeneous spectra underlying a morphism of base changes. -/
 theorem projMap_eq_of_liesOver {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} {k : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} {k : V ⟶ U}
     (hv : yoneda.map k ≫ u = v)
     {y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     (hy : s.relativeProjPoints.LiesOver y k) :
@@ -141,7 +141,7 @@ theorem projMap_eq_of_liesOver {U V : BigFppfOver s.site s.base s.containsBase}
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.toScheme_map_comp_toBase_of_liesOver`, for the
 morphism of relative homogeneous spectra underlying a morphism of base changes. -/
 theorem projMap_comp_toBase_of_liesOver {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} {k : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} {k : V ⟶ U}
     (hv : yoneda.map k ≫ u = v)
     {y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     (hy : s.relativeProjPoints.LiesOver y k) :
@@ -153,7 +153,7 @@ theorem projMap_comp_toBase_of_liesOver {U V : BigFppfOver s.site s.base s.conta
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.liesOverTwistComparison` is the comparison of
 twists along a restriction followed by a base change. -/
 theorem liesOverTwistComparison_eq {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ s.space.1) (hv : yoneda.map k ≫ u = v)
+    (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ s.space.obj) (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) :
     s.liesOverTwistComparison k u v hv y hy =
@@ -170,8 +170,8 @@ theorem liesOverTwistComparison_eq {U V : BigFppfOver s.site s.base s.containsBa
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.projMap`, between the relative homogeneous
 spectra of the restrictions of
 `AlgebraicGeometry.Space.RelativeProjSituation.relativeProjPoints`. -/
-abbrev pointProjMap {U V : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.1}
-    {v : yoneda.obj V ⟶ s.space.1}
+abbrev pointProjMap {U V : BigFppfOver s.site s.base s.containsBase}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj}
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u) :
     (relativeProj (s.relativeProjPoints.algebra V v)).scheme ⟶
       (relativeProj (s.relativeProjPoints.algebra U u)).scheme :=
@@ -180,7 +180,7 @@ abbrev pointProjMap {U V : BigFppfOver s.site s.base s.containsBase} {u : yoneda
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.projMap_eq_of_liesOver`, in the spelling of the
 scheme points of `X`. -/
 theorem pointProjMap_eq_of_liesOver {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} {k : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} {k : V ⟶ U}
     (hv : yoneda.map k ≫ u = v)
     {y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     (hy : s.relativeProjPoints.LiesOver y k) :
@@ -199,7 +199,7 @@ theorem pointProjMap_eq_of_liesOver {U V : BigFppfOver s.site s.base s.containsB
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.projMap_comp_toBase_of_liesOver`, in the
 spelling of the scheme points of `X`. -/
 theorem pointProjMap_comp_toBase_of_liesOver {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} {k : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} {k : V ⟶ U}
     (hv : yoneda.map k ≫ u = v)
     {y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     (hy : s.relativeProjPoints.LiesOver y k) :
@@ -211,7 +211,7 @@ theorem pointProjMap_comp_toBase_of_liesOver {U V : BigFppfOver s.site s.base s.
 /-- The restriction map of the quadruples along `k : V ⟶ U`, between the restrictions of
 `AlgebraicGeometry.Space.RelativeProjSituation.relativeProjPoints`. -/
 abbrev relativeProjPointsRestrict {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ s.space.1) (hv : yoneda.map k ≫ u = v) :
+    (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ s.space.obj) (hv : yoneda.map k ≫ u = v) :
     SheafOfModules.GradedAlgebra.UnitalHom
       (Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.situationAlgebra
         (s.relativeProjPoints.algebra V v))
@@ -224,7 +224,7 @@ abbrev relativeProjPointsRestrict {U V : BigFppfOver s.site s.base s.containsBas
 every degree. -/
 theorem isIso_relativeProjPointsRestrict_app
     {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ s.space.1) (hv : yoneda.map k ≫ u = v)
+    (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ s.space.obj) (hv : yoneda.map k ≫ u = v)
     (n : ℤ) : IsIso ((s.relativeProjPointsRestrict k u v hv).app n) :=
   s.quadrupleRestriction.isIso_restrict_app k u v hv n
 
@@ -232,7 +232,7 @@ theorem isIso_relativeProjPointsRestrict_app
 `AlgebraicGeometry.Space.RelativeProjSituation.relativeProjPointsRestrict`. -/
 theorem pointProjMap_eq_relativeProjCongr_relativeProjPointsRestrict
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} {k : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} {k : V ⟶ U}
     (hv : yoneda.map k ≫ u = v)
     {y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     (hy : s.relativeProjPoints.LiesOver y k) :
@@ -251,7 +251,7 @@ theorem pointProjMap_eq_relativeProjCongr_relativeProjPointsRestrict
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.map_comp_toRelativeProj`, through
 `AlgebraicGeometry.Space.RelativeProjSituation.pointProjMap`. -/
 theorem map_comp_toRelativeProj_pointProjMap {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj}
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map y ≫ s.toRelativeProj U u =
       s.toRelativeProj V v ≫ s.pointProjMap y :=
@@ -262,7 +262,7 @@ open Stacks.AlgebraicGeometry.RelativeProjQcohSheaf (congrHom) in
 /-- The identification `k^*(u^*𝒜)_d ≅ (v^*𝒜)_d` of the restrictions of the pieces along a
 morphism `k : V ⟶ U` with `v = u ∘ k`, inverse to the restriction map of the quadruples. -/
 def restrictPointPieceIso {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ s.space.1) (hv : yoneda.map k ≫ u = v)
+    (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ s.space.obj) (hv : yoneda.map k ≫ u = v)
     (d : ℕ) :
     (Scheme.Modules.pullback ((BigFppfOver.toScheme s.site s.base s.containsBase).map k)).obj
         ((s.relativeProjPoints.algebra U u).piece (d : ℤ)) ≅
@@ -278,7 +278,7 @@ open Stacks.AlgebraicGeometry.RelativeProjQcohSheaf (congrHom) in
 /-- The inverse of `AlgebraicGeometry.Space.RelativeProjSituation.restrictPointPieceIso` is the
 restriction map of the quadruples. -/
 theorem restrictPointPieceIso_inv {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ s.space.1) (hv : yoneda.map k ≫ u = v)
+    (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ s.space.obj) (hv : yoneda.map k ≫ u = v)
     (d : ℕ) :
     (s.restrictPointPieceIso k u v hv d).inv =
       (congrHom (A₁ := s.relativeProjPoints.algebra V v)
@@ -291,8 +291,8 @@ open Stacks.AlgebraicGeometry.RelativeProjInvertibleMorphism.GradedPowerMap (psi
 /-- **The comparison of twists along a morphism lying over `k` on the homogeneous sections**: it
 carries the inverse image of `ψ(a)` to `ψ` of the restriction of `a`. -/
 theorem liesOverTwistComparison_hom_app_pullbackSection_psiU
-    {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U) (u : yoneda.obj U ⟶ s.space.1)
-    (v : yoneda.obj V ⟶ s.space.1) (hv : yoneda.map k ≫ u = v)
+    {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U) (u : yoneda.obj U ⟶ s.space.obj)
+    (v : yoneda.obj V ⟶ s.space.obj) (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (d : ℕ)
     (O : ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).obj U).Opens)
@@ -322,16 +322,33 @@ theorem liesOverTwistComparison_hom_app_pullbackSection_psiU
     (s.projMap y) (s.projMap_eq_of_liesOver hv hy) (s.liesOverTwistComparison_eq k u v hv y hy)
     (s.restrictPointPieceIso_inv k u v hv) d O a hO
 
+/-- The composite `a ≫ e.hom ≫ b`, as a definition.
+
+It is a definition, rather than the composite written out, for the kernel. The kernel compares two
+composites `a ≫ e.hom ≫ b` whose factors are spelled differently by unfolding `≫` and evaluating
+the factors; it compares two applications of this definition argument by argument, factor by
+factor. -/
+private def compIsoHomComp {𝒞 : Type*} [Category 𝒞] {W X Y Z : 𝒞} (a : W ⟶ X) (e : X ≅ Y)
+    (b : Y ⟶ Z) : W ⟶ Z :=
+  a ≫ e.hom ≫ b
+
+/-- `AlgebraicGeometry.Space.RelativeProjSituation.compIsoHomComp` is the composite of its
+factors. -/
+private theorem compIsoHomComp_eq {𝒞 : Type*} [Category 𝒞] {W X Y Z : 𝒞} (a : W ⟶ X)
+    (e : X ≅ Y) (b : Y ⟶ Z) : compIsoHomComp a e b = a ≫ e.hom ≫ b :=
+  rfl
+
 /-- Composites through `AlgebraicGeometry.Space.pullbackIsoOfSquare` depend only on the
-comparison `T`. -/
-private theorem comp_pullbackIsoOfSquare_hom_comp_congr {X' X Y' Y : Scheme.{u}} {ιX : X' ⟶ X}
-    {ιY : Y' ⟶ Y} {y : Y' ⟶ X'} {pc : Y ⟶ X} {e e' : y ≫ ιX = ιY ≫ pc} {M : X.Modules}
-    {M' : Y.Modules} {T T' : (Scheme.Modules.pullback pc).obj M ≅ M'} (hT : T = T')
-    {N₀ : Y'.Modules} {N₁ : Y'.Modules}
+comparison `T`; the second one is read through
+`AlgebraicGeometry.Space.RelativeProjSituation.compIsoHomComp`. -/
+private theorem comp_pullbackIsoOfSquare_hom_comp_eq_compIsoHomComp {X' X Y' Y : Scheme.{u}}
+    {ιX : X' ⟶ X} {ιY : Y' ⟶ Y} {y : Y' ⟶ X'} {pc : Y ⟶ X} {e e' : y ≫ ιX = ιY ≫ pc}
+    {M : X.Modules} {M' : Y.Modules} {T T' : (Scheme.Modules.pullback pc).obj M ≅ M'}
+    (hT : T = T') {N₀ : Y'.Modules} {N₁ : Y'.Modules}
     (a : N₀ ⟶ (Scheme.Modules.pullback y).obj ((Scheme.Modules.pullback ιX).obj M))
     (b : (Scheme.Modules.pullback ιY).obj M' ⟶ N₁) :
     a ≫ (pullbackIsoOfSquare ιX ιY y pc e T).hom ≫ b =
-      a ≫ (pullbackIsoOfSquare ιX ιY y pc e' T').hom ≫ b := by
+      compIsoHomComp a (pullbackIsoOfSquare ιX ιY y pc e' T') b := by
   subst hT
   rfl
 
@@ -343,103 +360,105 @@ section MapPoint
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜 : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
+  (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
     (b : (𝒜.piece j).val.obj U), HEq ((𝒜.mul i j).app U a b) ((𝒜.mul j i).app U b a))
   (hn : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜.piece n))
   (hq : ∀ n : ℤ, (𝒜.piece n).IsQuasicoherentOnSite)
-  (hk : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (hk : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜.piece n).val.obj U) B.cutoff)
 
 local notation "𝔰" => RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hk
 
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.pointProjMap`, for Situation 0849 over the base
 site. -/
-abbrev basePointProjMap {U V : BigFppfOver B S hS} {u : yoneda.obj U ⟶ X.1} {v : yoneda.obj V ⟶ X.1}
-    (y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u) :
-    (relativeProj (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).scheme ⟶
+abbrev basePointProjMap {U V : BigFppfOver B S hS} {u : yoneda.obj U ⟶ X.obj}
+    {v : yoneda.obj V ⟶ X.obj}
+    (y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u) :
+    (relativeProj
+        (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).scheme ⟶
       (relativeProj
-      (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).scheme :=
+      (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)).scheme :=
   (𝔰).pointProjMap y
 
 /-- The restriction map of the quadruples along `k : V ⟶ U`, for Situation 0849 over the base
 site. -/
-abbrev basePointRestrict {U V : BigFppfOver B S hS} (k : V ⟶ U) (u : yoneda.obj U ⟶ X.1)
-    (v : yoneda.obj V ⟶ X.1) (hv : yoneda.map k ≫ u = v) :
+abbrev basePointRestrict {U V : BigFppfOver B S hS} (k : V ⟶ U) (u : yoneda.obj U ⟶ X.obj)
+    (v : yoneda.obj V ⟶ X.obj) (hv : yoneda.map k ≫ u = v) :
     SheafOfModules.GradedAlgebra.UnitalHom
       (Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.situationAlgebra
-      (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v))
+      (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v))
       (Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.situationAlgebra
-        ((@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u).pullback
+        ((@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u).pullback
           ((BigFppfOver.toScheme B S hS).map k))) :=
   (𝔰).relativeProjPointsRestrict k u v hv
 
 /-- The restriction map of the quadruples is an isomorphism in every degree. -/
 theorem isIso_basePointRestrict_app {U V : BigFppfOver B S hS} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ X.1) (v : yoneda.obj V ⟶ X.1) (hv : yoneda.map k ≫ u = v) (n : ℤ) :
+    (u : yoneda.obj U ⟶ X.obj) (v : yoneda.obj V ⟶ X.obj) (hv : yoneda.map k ≫ u = v) (n : ℤ) :
     IsIso ((basePointRestrict hc hn hq hk k u v hv).app n) :=
   (𝔰).isIso_relativeProjPointsRestrict_app k u v hv n
 
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.pointProjMap_eq_of_liesOver`, for Situation 0849
 over the base site. -/
-theorem basePointProjMap_eq_of_liesOver {U V : BigFppfOver B S hS} {u : yoneda.obj U ⟶ X.1}
-    {v : yoneda.obj V ⟶ X.1} {k : V ⟶ U} (hv : yoneda.map k ≫ u = v)
-    {y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u}
-      (hy : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰).relativeProjPoints _ _ _ _ y k) :
+theorem basePointProjMap_eq_of_liesOver {U V : BigFppfOver B S hS} {u : yoneda.obj U ⟶ X.obj}
+    {v : yoneda.obj V ⟶ X.obj} {k : V ⟶ U} (hv : yoneda.map k ≫ u = v)
+    {y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u}
+      (hy : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰).relativeProjPoints _ _ _ _ y k) :
     basePointProjMap hc hn hq hk y =
       (Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.relativeProjCongr
-        (A₁ := @RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)
-        (A₂ := (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u).pullback
+        (A₁ := @RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)
+        (A₂ := (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u).pullback
           ((BigFppfOver.toScheme B S hS).map k))
         (basePointRestrict hc hn hq hk k u v hv)
         (isIso_basePointRestrict_app hc hn hq hk k u v hv)).hom ≫
       Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.baseChangeHom
-        (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)
+        (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
         ((BigFppfOver.toScheme B S hS).map k) :=
   (𝔰).pointProjMap_eq_relativeProjCongr_relativeProjPointsRestrict hv hy
 
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.pointProjMap_comp_toBase_of_liesOver`, for
 Situation 0849 over the base site. -/
 theorem basePointProjMap_comp_toBase_of_liesOver {U V : BigFppfOver B S hS}
-    {u : yoneda.obj U ⟶ X.1} {v : yoneda.obj V ⟶ X.1} {k : V ⟶ U} (hv : yoneda.map k ≫ u = v)
-    {y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u}
-      (hy : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰).relativeProjPoints _ _ _ _ y k) :
+    {u : yoneda.obj U ⟶ X.obj} {v : yoneda.obj V ⟶ X.obj} {k : V ⟶ U} (hv : yoneda.map k ≫ u = v)
+    {y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u}
+      (hy : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰).relativeProjPoints _ _ _ _ y k) :
     basePointProjMap hc hn hq hk y ≫
       (relativeProj
-      (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).toBase =
+      (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)).toBase =
       (relativeProj
-        (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).toBase ≫
+        (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).toBase ≫
         (BigFppfOver.toScheme B S hS).map k :=
   (𝔰).pointProjMap_comp_toBase_of_liesOver hv hy
 
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.liesOverTwistComparison`, for Situation 0849
 over the base site. -/
-abbrev baseLiesOverTwistComparison {U V : BigFppfOver B S hS} (k : V ⟶ U) (u : yoneda.obj U ⟶ X.1)
-    (v : yoneda.obj V ⟶ X.1) (hv : yoneda.map k ≫ u = v)
-    (y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u)
-    (hy : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰).relativeProjPoints _ _ _ _ y k) :
+abbrev baseLiesOverTwistComparison {U V : BigFppfOver B S hS} (k : V ⟶ U) (u : yoneda.obj U ⟶ X.obj)
+    (v : yoneda.obj V ⟶ X.obj) (hv : yoneda.map k ≫ u = v)
+    (y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
+    (hy : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰).relativeProjPoints _ _ _ _ y k) :
     Stacks.RingedSpace.pullbackGradedAlgebra (basePointProjMap hc hn hq hk y).toLRSHom.toShHom
         (Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra
-          (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)) ≅
+          (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)) ≅
       Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra
-        (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v) :=
+        (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v) :=
   (𝔰).liesOverTwistComparison k u v hv y hy
 
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.baseLiesOverTwistComparison` is the comparison
 of twists along a restriction followed by a base change. -/
 theorem baseLiesOverTwistComparison_eq {U V : BigFppfOver B S hS} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ X.1) (v : yoneda.obj V ⟶ X.1) (hv : yoneda.map k ≫ u = v)
-    (y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u)
-    (hy : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰).relativeProjPoints _ _ _ _ y k) :
+    (u : yoneda.obj U ⟶ X.obj) (v : yoneda.obj V ⟶ X.obj) (hv : yoneda.map k ≫ u = v)
+    (y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
+    (hy : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰).relativeProjPoints _ _ _ _ y k) :
     baseLiesOverTwistComparison hc hn hq hk k u v hv y hy =
       Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.congrBaseChangeTwistIso
-        (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)
+        (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
         ((BigFppfOver.toScheme B S hS).map k)
-        (A₁ := @RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)
+        (A₁ := @RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)
         (basePointRestrict hc hn hq hk k u v hv)
         (isIso_basePointRestrict_app hc hn hq hk k u v hv) (basePointProjMap hc hn hq hk y)
         (basePointProjMap_eq_of_liesOver hc hn hq hk hv hy) :=
@@ -450,40 +469,43 @@ open Stacks.AlgebraicGeometry.RelativeProjInvertibleMorphism.GradedPowerMap (psi
 Situation 0849 over the base site: the input `χ_A` of
 `Stacks.AlgebraicGeometry.Tag07ZGTwist.transportTwistHom_relativeTwistAlgebraHom`. -/
 theorem baseLiesOverTwistComparison_hom_app_pullbackSection_psiU {U V : BigFppfOver B S hS}
-    (k : V ⟶ U) (u : yoneda.obj U ⟶ X.1) (v : yoneda.obj V ⟶ X.1) (hv : yoneda.map k ≫ u = v)
-    (y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u)
-    (hy : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰).relativeProjPoints _ _ _ _ y k) (d : ℕ)
+    (k : V ⟶ U) (u : yoneda.obj U ⟶ X.obj) (v : yoneda.obj V ⟶ X.obj) (hv : yoneda.map k ≫ u = v)
+    (y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
+    (hy : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰).relativeProjPoints _ _ _ _ y k) (d : ℕ)
     (O : ((BigFppfOver.toScheme B S hS).obj U).Opens)
-    (a : Γ((@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u).piece (d : ℤ),
+    (a : Γ((@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u).piece (d : ℤ),
         O))
     (hO : (relativeProj
-        (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).toBase ⁻¹ᵁ
+        (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).toBase ⁻¹ᵁ
       ((BigFppfOver.toScheme B S hS).map k ⁻¹ᵁ O) ≤
       basePointProjMap hc hn hq hk y ⁻¹ᵁ
         ((relativeProj
-          (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).toBase ⁻¹ᵁ O)) :
+          (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)).toBase
+              ⁻¹ᵁ O)) :
     ((baseLiesOverTwistComparison hc hn hq hk k u v hv y hy).hom.app (d : ℤ)).val.app
         (Opposite.op
           ((relativeProj
-              (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).toBase ⁻¹ᵁ
+              (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).toBase ⁻¹ᵁ
             ((BigFppfOver.toScheme B S hS).map k ⁻¹ᵁ O)))
         (Scheme.Modules.pullbackSection (basePointProjMap hc hn hq hk y)
           (Stacks.AlgebraicGeometry.Tag07ZGTwist.relativeTwist
-            (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u) d)
+            (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u) d)
           _ _ hO
-            (psiU (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u) d O a)) =
-      psiU (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v) d
+            (psiU (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
+                d O a)) =
+      psiU (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v) d
         ((BigFppfOver.toScheme B S hS).map k ⁻¹ᵁ O)
         (((𝔰).restrictPointPieceIso k u v hv d).hom.val.app
           (Opposite.op ((BigFppfOver.toScheme B S hS).map k ⁻¹ᵁ O))
           (Scheme.Modules.pullbackSection ((BigFppfOver.toScheme B S hS).map k)
-            ((@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u).piece (d : ℤ))
+            ((@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U
+                u).piece (d : ℤ))
             O _ le_rfl a)) :=
   Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.hom_app_pullbackSection_psiU_of_app_eq
-    (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)
+    (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
     ((BigFppfOver.toScheme B S hS).map k)
-    (A₁ := @RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)
+    (A₁ := @RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)
     (basePointRestrict hc hn hq hk k u v hv) (isIso_basePointRestrict_app hc hn hq hk k u v hv)
     (basePointProjMap hc hn hq hk y) (basePointProjMap_eq_of_liesOver hc hn hq hk hv hy)
     (baseLiesOverTwistComparison_eq hc hn hq hk k u v hv y hy)
@@ -492,9 +514,9 @@ theorem baseLiesOverTwistComparison_hom_app_pullbackSection_psiU {U V : BigFppfO
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.map_comp_toRelativeProj`, for Situation 0849
 over the base site. -/
 theorem map_comp_toRelativeProj_basePointProjMap {U V : BigFppfOver B S hS}
-    {u : yoneda.obj U ⟶ X.1} {v : yoneda.obj V ⟶ X.1}
-      (y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u) :
+    {u : yoneda.obj U ⟶ X.obj} {v : yoneda.obj V ⟶ X.obj}
+      (y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u) :
     (BigFppfOver.toScheme B S hS).map y ≫ (𝔰).toRelativeProj U u =
       (𝔰).toRelativeProj V v ≫ basePointProjMap hc hn hq hk y :=
   (𝔰).map_comp_toRelativeProj_pointProjMap y
@@ -503,10 +525,11 @@ theorem map_comp_toRelativeProj_basePointProjMap {U V : BigFppfOver B S hS}
 `AlgebraicGeometry.Space.RelativeProjSituation.baseLiesOverTwistComparison` is that of
 `AlgebraicGeometry.Space.RelativeProjSituation.pointTwistComparison`. -/
 theorem gradedPieceIso_baseLiesOverTwistComparison {U V : BigFppfOver B S hS} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ X.1) (v : yoneda.obj V ⟶ X.1) (hv : yoneda.map k ≫ u = v)
-    (y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u)
-    (hy : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰).relativeProjPoints _ _ _ _ y k) (n : ℤ) :
+    (u : yoneda.obj U ⟶ X.obj) (v : yoneda.obj V ⟶ X.obj) (hv : yoneda.map k ≫ u = v)
+    (y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
+    (hy : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰).relativeProjPoints _ _ _ _ y
+        k) (n : ℤ) :
     gradedPieceIso (basePointProjMap hc hn hq hk y)
       (baseLiesOverTwistComparison hc hn hq hk k u v hv y hy) n =
       gradedPieceIso (X := (relativeProj ((𝔰).shrink.pointAlgebra U u)).scheme)
@@ -520,44 +543,48 @@ base site, in the form of the comparisons of
 `Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistHom_transport`, through
 `AlgebraicGeometry.Space.RelativeProjSituation.baseLiesOverTwistComparison`. -/
 theorem twistPieceComparison_hom_hom_eq_baseLiesOverTwistComparison {U V : BigFppfOver B S hS}
-    (k : V ⟶ U) (u : yoneda.obj U ⟶ X.1) (v : yoneda.obj V ⟶ X.1) (hv hv' : yoneda.map k ≫ u = v)
-    (y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u)
-    (hy : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰).relativeProjPoints _ _ _ _ y k) (n : ℤ) :
+    (k : V ⟶ U) (u : yoneda.obj U ⟶ X.obj) (v : yoneda.obj V ⟶
+        X.obj) (hv hv' : yoneda.map k ≫ u = v)
+    (y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
+    (hy : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰).relativeProjPoints _ _ _ _ y
+        k) (n : ℤ) :
     ((𝔰).twistPieceComparison (u := u) (v := v) k hv y hy n).hom.hom =
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map y)).map
         (X := ((𝔰).twistPieceQcoh U u n).obj)
         (Y :=
           ((@Scheme.Modules.pullback
               ((BigFppfOver.toScheme B S hS).obj
-                (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u))
+                (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u))
               (relativeProj
-                (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).scheme
+                (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)).scheme
               ((𝔰).toRelativeProj U u)).obj
             ((Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra
-                (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).piece n)))
+                (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U
+                    u)).piece n)))
           (Iso.hom (X := ((𝔰).twistPieceQcoh U u n).obj)
             (Y :=
                 ((@Scheme.Modules.pullback
                     ((BigFppfOver.toScheme B S hS).obj
-                      (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u))
+                      (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u))
                     (relativeProj
-                      (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U
+                      (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U
                         u)).scheme ((𝔰).toRelativeProj U u)).obj
                   ((Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra
-                      (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).piece
+                      (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U
+                          u)).piece
                     n))) ((𝔰).twistPieceQcohObjIso U u n)) ≫
         (pullbackIsoOfSquare
           (X' := (BigFppfOver.toScheme B S hS).obj
-            (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u))
+            (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u))
           (X :=
               (relativeProj
-                (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).scheme)
+                (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)).scheme)
           (Y' := (BigFppfOver.toScheme B S hS).obj
-            (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v))
+            (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v))
           (Y :=
               (relativeProj
-                (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).scheme)
+                (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).scheme)
           ((𝔰).toRelativeProj U u) ((𝔰).toRelativeProj V v) ((BigFppfOver.toScheme B S hS).map y)
           (basePointProjMap hc hn hq hk y)
           (map_comp_toRelativeProj_basePointProjMap hc hn hq hk y)
@@ -567,52 +594,55 @@ theorem twistPieceComparison_hom_hom_eq_baseLiesOverTwistComparison {U V : BigFp
           (Y :=
             ((@Scheme.Modules.pullback
                 ((BigFppfOver.toScheme B S hS).obj
-                  (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v))
+                  (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v))
                 (relativeProj
-                  (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).scheme
+                  (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).scheme
                 ((𝔰).toRelativeProj V v)).obj
               ((Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra
-                  (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).piece
-                n))) ((𝔰).twistPieceQcohObjIso V v n) :=
-  ((𝔰).twistPieceComparison_hom_hom_eq k hv y hy n).trans
-    (comp_pullbackIsoOfSquare_hom_comp_congr
+                  (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).piece
+                n))) ((𝔰).twistPieceQcohObjIso V v n) := by
+  -- the factors of `compIsoHomComp` on the right are those of the statement
+  refine Eq.trans ?_ (compIsoHomComp_eq _ _ _)
+  exact ((𝔰).twistPieceComparison_hom_hom_eq k hv y hy n).trans
+    (comp_pullbackIsoOfSquare_hom_comp_eq_compIsoHomComp
       (gradedPieceIso_baseLiesOverTwistComparison hc hn hq hk k u v hv' y hy n).symm _ _)
 
 /-- `RelativeProjSituation.twistPieceComparison_hom_hom_eq_baseLiesOverTwistComparison`, for any
 comparison `a` equal to the comparison of the twists and any identifications `c`, `c'` equal to
 those of the twists. -/
 theorem twistPieceComparison_hom_hom_eq_of_eq {U V : BigFppfOver B S hS}
-    (k : V ⟶ U) (u : yoneda.obj U ⟶ X.1) (v : yoneda.obj V ⟶ X.1) (hv hv' : yoneda.map k ≫ u = v)
-    (y : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u)
-    (hy : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰).relativeProjPoints _ _ _ _ y k) (n : ℤ)
+    (k : V ⟶ U) (u : yoneda.obj U ⟶ X.obj) (v : yoneda.obj V ⟶
+        X.obj) (hv hv' : yoneda.map k ≫ u = v)
+    (y : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u)
+    (hy : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰).relativeProjPoints _ _ _ _ y k) (n : ℤ)
     (c : @Iso
       (SheafOfModules.{u}
         ((BigFppfOver.toScheme B S hS).obj
-          (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).ringCatSheaf) _
+          (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u)).ringCatSheaf) _
       ((𝔰).twistPieceQcoh U u n).obj
       ((@Scheme.Modules.pullback
           ((BigFppfOver.toScheme B S hS).obj
-            (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u))
+            (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u))
           (relativeProj
-            (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).scheme
+            (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)).scheme
           ((𝔰).toRelativeProj U u)).obj
         ((Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra
-            (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).piece n)))
+            (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)).piece n)))
     (e₁ : c = (𝔰).twistPieceQcohObjIso U u n)
     (c' : @Iso
       (SheafOfModules.{u}
         ((BigFppfOver.toScheme B S hS).obj
-          (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).ringCatSheaf) _
+          (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).ringCatSheaf) _
       ((𝔰).twistPieceQcoh V v n).obj
       ((@Scheme.Modules.pullback
           ((BigFppfOver.toScheme B S hS).obj
-            (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v))
+            (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v))
           (relativeProj
-            (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).scheme
+            (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).scheme
           ((𝔰).toRelativeProj V v)).obj
         ((Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra
-            (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).piece n)))
+            (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).piece n)))
     (e₂ : c' = (𝔰).twistPieceQcohObjIso V v n)
     (a : quasicoherentPullbackObj B S hS y ((𝔰).twistPieceQcoh U u n) ≅ (𝔰).twistPieceQcoh V v n)
     (e₃ : a = (𝔰).twistPieceComparison (u := u) (v := v) k hv y hy n) :
@@ -620,15 +650,15 @@ theorem twistPieceComparison_hom_hom_eq_of_eq {U V : BigFppfOver B S hS}
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map y)).map c.hom ≫
         (pullbackIsoOfSquare
           (X' := (BigFppfOver.toScheme B S hS).obj
-            (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints U u))
+            (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints U u))
           (X :=
               (relativeProj
-                (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints U u)).scheme)
+                (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints U u)).scheme)
           (Y' := (BigFppfOver.toScheme B S hS).obj
-            (@RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰).relativeProjPoints V v))
+            (@RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰).relativeProjPoints V v))
           (Y :=
               (relativeProj
-                (@RelativeProjPoints.algebra B S hS X.1 _ _ (𝔰).relativeProjPoints V v)).scheme)
+                (@RelativeProjPoints.algebra B S hS X.obj _ _ (𝔰).relativeProjPoints V v)).scheme)
           ((𝔰).toRelativeProj U u) ((𝔰).toRelativeProj V v) ((BigFppfOver.toScheme B S hS).map y)
           (basePointProjMap hc hn hq hk y)
           (map_comp_toRelativeProj_basePointProjMap hc hn hq hk y)
@@ -643,17 +673,17 @@ section Map
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
 
@@ -667,13 +697,13 @@ local notation "𝔥" => homPoints h₁c h₁n h₁q h₁k h₂c h₂n h₂q h�
 `U(ψ|_V)` and `U(ψ|_U)` lying over the morphisms of relative Projs underlying `y_P`, `y_Q`,
 through the comparisons of twists along `y_P` and `y_Q`. -/
 theorem relativeTwistAlgebraHom_eq_transportTwistHom {U V : BigFppfOver B S hS} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ X.1) (v : yoneda.obj V ⟶ X.1) (hv : yoneda.map k ≫ u = v)
-    (yP : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰₁).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰₁).relativeProjPoints U u)
-    (hyP : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰₁).relativeProjPoints _ _ _ _ yP k)
-    (yQ : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰₂).relativeProjPoints V v ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰₂).relativeProjPoints U u)
-    (hyQ : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰₂).relativeProjPoints _ _ _ _ yQ k)
+    (u : yoneda.obj U ⟶ X.obj) (v : yoneda.obj V ⟶ X.obj) (hv : yoneda.map k ≫ u = v)
+    (yP : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰₁).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰₁).relativeProjPoints U u)
+    (hyP : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰₁).relativeProjPoints _ _ _ _ yP k)
+    (yQ : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰₂).relativeProjPoints V v ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰₂).relativeProjPoints U u)
+    (hyQ : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰₂).relativeProjPoints _ _ _ _ yQ k)
     (kk : ((𝔥).hom V v).relativeMapDomain.toScheme ⟶ ((𝔥).hom U u).relativeMapDomain.toScheme)
     (hr : relativeMapHom ((𝔥).hom V v) ≫ basePointProjMap h₁c h₁n h₁q h₁k yP =
       kk ≫ relativeMapHom ((𝔥).hom U u))
@@ -699,15 +729,15 @@ theorem relativeTwistAlgebraHom_eq_transportTwistHom {U V : BigFppfOver B S hS} 
 square `t'` of charts of `U(ψ)` over morphisms `y_P`, `y_Q` of base changes lying over `k`, the leg
 of the comparison of the twists along `y_P` followed by `θ_n` on the second chart is the pullback
 of `θ_n` on the first chart followed by the leg of the comparison along `y_Q`. -/
-theorem twistChartMap_leg {T T' : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.1)
-    (f' : yoneda.obj T' ⟶ X.1) (k : T' ⟶ T) (hv : yoneda.map k ≫ f = f')
+theorem twistChartMap_leg {T T' : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (k : T' ⟶ T) (hv : yoneda.map k ≫ f = f')
     (t' : (𝔥).chartObj T' f' ⟶ (𝔥).chartObj T f)
-    (yP : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰₁).relativeProjPoints T' f' ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰₁).relativeProjPoints T f)
-    (hyP' : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰₁).relativeProjPoints _ _ _ _ yP k)
-    (yQ : @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰₂).relativeProjPoints T' f' ⟶
-      @RelativeProjPoints.fibre B S hS X.1 _ _ (𝔰₂).relativeProjPoints T f)
-    (hyQ' : @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰₂).relativeProjPoints _ _ _ _ yQ k)
+    (yP : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰₁).relativeProjPoints T' f' ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰₁).relativeProjPoints T f)
+    (hyP' : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰₁).relativeProjPoints _ _ _ _ yP k)
+    (yQ : @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰₂).relativeProjPoints T' f' ⟶
+      @RelativeProjPoints.fibre B S hS X.obj _ _ (𝔰₂).relativeProjPoints T f)
+    (hyQ' : @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰₂).relativeProjPoints _ _ _ _ yQ k)
     (ht₁ : t' ≫ (𝔥).chartMapHom T f = (𝔥).chartMapHom T' f' ≫ yP)
     (ht₂ : t' ≫ (𝔥).chartIncl T f = (𝔥).chartIncl T' f' ≫ yQ) (n : ℤ) :
     (schemeTransitionLeg yP t' ((𝔥).chartMapHom T f) ((𝔥).chartMapHom T' f') ht₁
@@ -753,14 +783,14 @@ theorem twistChartMap_leg {T T' : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.1)
       (((𝔥).chartSchemeIso T' f').inv ≫ (BigFppfOver.toScheme B S hS).map t' ≫
         ((𝔥).chartSchemeIso T f).hom) hr hι
 
-variable (Px : Presentation B S hS X.1 X.2)
+variable (Px : Presentation B S hS X.obj X.property)
 
 local notation "𝒢" => relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ
 
 /-- The source projection of the presentation of `P` lies over the source projection of the
 relation, in the spelling of the scheme points of the base. -/
 theorem liesOver_baseSpaceSource₁ :
-    @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰₁).relativeProjPoints _ _ _ _
+    @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰₁).relativeProjPoints _ _ _ _
       (@RelativeProjPoints.spaceSource B S hS X _ _ (𝔰₁).relativeProjPoints Px
         (𝔰₁).isAlgebraicSpace_relativeProjFunctor) Px.source :=
   (𝔰₁).relativeProjPoints.liesOver_spaceSource Px (𝔰₁).isAlgebraicSpace_relativeProjFunctor
@@ -768,7 +798,7 @@ theorem liesOver_baseSpaceSource₁ :
 /-- The source projection of the presentation of `P` lies over the source projection of the
 relation, in the spelling of the scheme points of the base. -/
 theorem liesOver_baseSpaceSource₂ :
-    @RelativeProjPoints.LiesOver B S hS X.1 _ _ (𝔰₂).relativeProjPoints _ _ _ _
+    @RelativeProjPoints.LiesOver B S hS X.obj _ _ (𝔰₂).relativeProjPoints _ _ _ _
       (@RelativeProjPoints.spaceSource B S hS X _ _ (𝔰₂).relativeProjPoints Px
         (𝔰₂).isAlgebraicSpace_relativeProjFunctor) Px.source :=
   (𝔰₂).relativeProjPoints.liesOver_spaceSource Px (𝔰₂).isAlgebraicSpace_relativeProjFunctor
@@ -776,12 +806,12 @@ theorem liesOver_baseSpaceSource₂ :
 /-- **The chart maps `θ_n` of Tag 07ZG are compatible with the transitions of the twists**
 `𝒪_P(n)` and `𝒪_Q(n)` along the presentation of `X`. -/
 theorem chartTransitionsCompatible_twistChartMap (n : ℤ) :
-    (𝔥).ChartTransitionsCompatible Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+    (𝔥).ChartTransitionsCompatible Px (𝒢).property (𝔰₁).isAlgebraicSpace_relativeProjFunctor
       (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
       ((𝔰₁).twistTransition Px n) ((𝔰₂).twistPieceQcoh Px.U Px.toSpace n)
       ((𝔰₂).twistTransition Px n)
       (twistChartMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px.U Px.toSpace n) :=
-  (𝔥).chartTransitionsCompatible_of_chartLegs (X := X) Px (𝒢).2
+  (𝔥).chartTransitionsCompatible_of_chartLegs (X := X) Px (𝒢).property
     (𝔰₁).isAlgebraicSpace_relativeProjFunctor
     (𝔰₂).isAlgebraicSpace_relativeProjFunctor
     ((𝔰₁).twistPieceComparison (u := Px.toSpace) (v := RelativeProjPoints.relationPoint Px)
@@ -821,14 +851,14 @@ theorem chartTransitionsCompatible_twistChartMap (n : ℤ) :
 maps `θ_n` of Tag 07ZG over the scheme points of `X`, along the presentation `Px` of `X`. -/
 def twistMap (n : ℤ) :
     (modulePullback B S hS (ObjectProperty.homMk (𝔥).relativeMapSpaceHom :
-        (⟨(𝔥).relativeMapSubfunctor.toFunctor, (𝒢).2⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨(𝔥).relativeMapSubfunctor.toFunctor, (𝒢).property⟩ : AlgebraicSpaces B S hS) ⟶
           ⟨_, (𝔰₁).isAlgebraicSpace_relativeProjFunctor⟩)).obj
         ((𝔰₁).twistModule Px n).obj ⟶
       (modulePullback B S hS (ObjectProperty.homMk (𝔥).relativeMapSubfunctor.ι :
-        (⟨(𝔥).relativeMapSubfunctor.toFunctor, (𝒢).2⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨(𝔥).relativeMapSubfunctor.toFunctor, (𝒢).property⟩ : AlgebraicSpaces B S hS) ⟶
           ⟨_, (𝔰₂).isAlgebraicSpace_relativeProjFunctor⟩)).obj
         ((𝔰₂).twistModule Px n).obj :=
-  (𝔥).descendedChartHom Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+  (𝔥).descendedChartHom Px (𝒢).property (𝔰₁).isAlgebraicSpace_relativeProjFunctor
     (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
     ((𝔰₁).twistTransition Px n) ((𝔰₁).presentationSchemeCocycle_twistTransition Px n)
     ((𝔰₁).presentationSchemeUnit_twistTransition Px n)
@@ -840,7 +870,7 @@ def twistMap (n : ℤ) :
 
 /-- **The glued `θ_n` is the chart map `θ_n` of Tag 07ZG on the chart `U(ψ)_U`.** -/
 theorem isDescendedChartHom_twistMap (n : ℤ) :
-    (𝔥).IsDescendedChartHom Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+    (𝔥).IsDescendedChartHom Px (𝒢).property (𝔰₁).isAlgebraicSpace_relativeProjFunctor
       (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
       ((𝔰₁).twistTransition Px n) ((𝔰₁).presentationSchemeCocycle_twistTransition Px n)
       ((𝔰₁).presentationSchemeUnit_twistTransition Px n)
@@ -849,7 +879,8 @@ theorem isDescendedChartHom_twistMap (n : ℤ) :
       ((𝔰₂).presentationSchemeUnit_twistTransition Px n)
       (twistChartMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px.U Px.toSpace n)
       (twistMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px n) :=
-  (𝔥).isDescendedChartHom_descendedChartHom Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+  (𝔥).isDescendedChartHom_descendedChartHom Px (𝒢).property
+    (𝔰₁).isAlgebraicSpace_relativeProjFunctor
     (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
     ((𝔰₁).twistTransition Px n) ((𝔰₁).presentationSchemeCocycle_twistTransition Px n)
     ((𝔰₁).presentationSchemeUnit_twistTransition Px n)
@@ -862,7 +893,7 @@ theorem isDescendedChartHom_twistMap (n : ℤ) :
 /-- **The glued `θ_n` is the only morphism `r_ψ^*𝒪_P(n) ⟶ ι^*𝒪_Q(n)` which is the chart map `θ_n`
 of Tag 07ZG on the chart `U(ψ)_U`.** -/
 theorem eq_twistMap (n : ℤ) {χ}
-    (hχ : (𝔥).IsDescendedChartHom Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+    (hχ : (𝔥).IsDescendedChartHom Px (𝒢).property (𝔰₁).isAlgebraicSpace_relativeProjFunctor
       (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
       ((𝔰₁).twistTransition Px n) ((𝔰₁).presentationSchemeCocycle_twistTransition Px n)
       ((𝔰₁).presentationSchemeUnit_twistTransition Px n)
@@ -871,7 +902,7 @@ theorem eq_twistMap (n : ℤ) {χ}
       ((𝔰₂).presentationSchemeUnit_twistTransition Px n)
       (twistChartMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px.U Px.toSpace n) χ) :
     χ = twistMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px n :=
-  (𝔥).eq_descendedChartHom Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+  (𝔥).eq_descendedChartHom Px (𝒢).property (𝔰₁).isAlgebraicSpace_relativeProjFunctor
     (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
     ((𝔰₁).twistTransition Px n) ((𝔰₁).presentationSchemeCocycle_twistTransition Px n)
     ((𝔰₁).presentationSchemeUnit_twistTransition Px n)

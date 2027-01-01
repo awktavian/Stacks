@@ -172,42 +172,42 @@ universe comparison `AlgebraicGeometry.RingedSite.internalHomSheafULiftIso` is w
 `AlgebraicGeometry.Space.smallEtaleInternalHomMapLeft` and
 `AlgebraicGeometry.RingedSite.internalHomSheafULiftUnitIso` live.  This is the composite of the
 last three factors of `AlgebraicGeometry.Space.dualizingTraceLift`. -/
-def dualEvalAtSectionInternalHom (A : Modules.{u, u} B S hS Y.1 Y.2)
+def dualEvalAtSectionInternalHom (A : Modules.{u, u} B S hS Y.obj Y.property)
     (b : SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ A) :
-    smallEtaleInternalHom B S hS Y.1 Y.2 A
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ A) :
+    smallEtaleInternalHom B S hS Y.obj Y.property A
         (SheafOfModules.unit
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O)) ⟶
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)) ⟶
       (traceLift B S hS (X := Y)).obj
         (SheafOfModules.unit
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O)) :=
-  (RingedSite.internalHomSheafULiftIso (smallEtaleRingedSite B S hS Y.1 Y.2) A _).inv ≫
-    smallEtaleInternalHomMapLeft B S hS Y.1 Y.2 ((traceLift B S hS (X := Y)).map b) _ ≫
-    (RingedSite.internalHomSheafULiftUnitIso (smallEtaleRingedSite B S hS Y.1 Y.2) _).hom
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)) :=
+  (RingedSite.internalHomSheafULiftIso (smallEtaleRingedSite B S hS Y.obj Y.property) A _).inv ≫
+    smallEtaleInternalHomMapLeft B S hS Y.obj Y.property ((traceLift B S hS (X := Y)).map b) _ ≫
+    (RingedSite.internalHomSheafULiftUnitIso (smallEtaleRingedSite B S hS Y.obj Y.property) _).hom
 
 /-- **Evaluation of the dual at a global section, at the raised module universe.**  This is
 `AlgebraicGeometry.Space.dualizingTraceLift` with the structure map `𝒪_Y ⟶ π_*𝒪_Z` replaced by
 an arbitrary global section of an arbitrary `𝒪_Y`-module. -/
-def dualEvalAtSectionLift (A : Modules.{u, u} B S hS Y.1 Y.2)
+def dualEvalAtSectionLift (A : Modules.{u, u} B S hS Y.obj Y.property)
     (b : SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ A) :
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ A) :
     (traceLift B S hS (X := Y)).obj
-        (smallEtaleInternalHomSmall B S hS Y.1 Y.2 A
+        (smallEtaleInternalHomSmall B S hS Y.obj Y.property A
           (SheafOfModules.unit
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Y.1 Y.2).O))) ⟶
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O))) ⟶
       (traceLift B S hS (X := Y)).obj
         (SheafOfModules.unit
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O)) :=
-  (smallEtaleInternalHomSmallIso B S hS Y.1 Y.2 A
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)) :=
+  (smallEtaleInternalHomSmallIso B S hS Y.obj Y.property A
       (SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom ≫
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom ≫
     dualEvalAtSectionInternalHom B S hS A b
 
 /-- **Evaluation of the dual `𝓗om_{𝒪_Y}(A, 𝒪_Y)` at a global section `b : 𝒪_Y ⟶ A`**, at the
@@ -218,32 +218,32 @@ universe lift of the sections, exactly as `AlgebraicGeometry.Space.dualizingTrac
 down from `AlgebraicGeometry.Space.dualizingTraceLift`; at the structure map
 `𝒪_Y ⟶ π_*𝒪_Z` of [Stacks, Tag 03G8] it **is** that trace, by `rfl`
 (`AlgebraicGeometry.Space.dualEvalAtSection_pushforwardStructureUnit`). -/
-def dualEvalAtSection (A : Modules.{u, u} B S hS Y.1 Y.2)
+def dualEvalAtSection (A : Modules.{u, u} B S hS Y.obj Y.property)
     (b : SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ A) :
-    smallEtaleInternalHomSmall B S hS Y.1 Y.2 A
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ A) :
+    smallEtaleInternalHomSmall B S hS Y.obj Y.property A
         (SheafOfModules.unit
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O)) ⟶
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)) ⟶
       SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) :=
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) :=
   (Stacks.SheafOfModules.moduleULiftFullyFaithful.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O)).preimage (dualEvalAtSectionLift B S hS A b)
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)).preimage (dualEvalAtSectionLift B S hS A b)
 
 /-- The universe lift of `AlgebraicGeometry.Space.dualEvalAtSection` is the composite it was
 descended from, the lift being fully faithful. -/
-theorem traceLift_map_dualEvalAtSection (A : Modules.{u, u} B S hS Y.1 Y.2)
+theorem traceLift_map_dualEvalAtSection (A : Modules.{u, u} B S hS Y.obj Y.property)
     (b : SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ A) :
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ A) :
     (traceLift B S hS (X := Y)).map (dualEvalAtSection B S hS A b) =
       dualEvalAtSectionLift B S hS A b :=
   (Stacks.SheafOfModules.moduleULiftFullyFaithful.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map_preimage _
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map_preimage _
 
 /-- **The trace `Tr_π` of [Stacks, Tag 0GUZ] is evaluation of the dual at the global section
 `1`**: it is `AlgebraicGeometry.Space.dualEvalAtSection` at the structure map
@@ -260,7 +260,7 @@ morphisms.  On objects it is `rfl`: étale restriction only reindexes sections a
 postcomposition, and the universe lift only applies `ULift` to each module of sections, so the
 two commute chartwise. -/
 theorem traceLift_map_etaleModulePullback_map (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (θ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (θ : M ⟶ N) :
     (traceLift B S hS (X := X)).map ((etaleModulePullback B S hS f hf).map θ) =
       (etaleModulePullback.{u, u + 1} B S hS f hf).map
         ((traceLift B S hS (X := Y)).map θ) := by
@@ -287,27 +287,27 @@ the target is spelled with the unit module of `X` so that the isomorphism compos
 definitional unfolding. -/
 @[sga "4 IV 12.3" "b), case N = A"]
 def etaleSliceDualIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (A : Modules.{u, u} B S hS Y.1 Y.2) :
+    (A : Modules.{u, u} B S hS Y.obj Y.property) :
     (etaleModulePullback.{u, u + 1} B S hS f hf).obj
-        (smallEtaleInternalHom B S hS Y.1 Y.2 A
+        (smallEtaleInternalHom B S hS Y.obj Y.property A
           (SheafOfModules.unit
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Y.1 Y.2).O))) ≅
-      smallEtaleInternalHom B S hS X.1 X.2
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O))) ≅
+      smallEtaleInternalHom B S hS X.obj X.property
         ((etaleModulePullback B S hS f hf).obj A)
         (SheafOfModules.unit
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
   @Stacks.SheafOfModules.InternalHom.sliceEquivInternalHomIso.{u + 1, u, u, u}
-    (smallEtaleRingedSite B S hS Y.1 Y.2) (smallEtaleRingedSite B S hS X.1 X.2)
+    (smallEtaleRingedSite B S hS Y.obj Y.property) (smallEtaleRingedSite B S hS X.obj X.property)
     (smallEtalePostcomp B S hS f hf)
     (smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS f hf)
     (smallEtalePostcomp_isCocontinuous B S hS f hf)
     (fun W => SmallEtale.isEquivalence_overPostcomp B S hS f hf W)
-    (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+    (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
     (IsIso.id _) A
     (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
 
 /-- **A global section of an `𝒪_Y`-module, read as a global section of its étale
 restriction.**  The restriction of the unit module is the unit module
@@ -315,13 +315,13 @@ restriction.**  The restriction of the unit module is the unit module
 unit module of `X`; that is what is recorded here, so that the identification is performed once
 and the statements below are type-correct without it. -/
 def etaleModulePullbackSectionHom (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    {A : Modules.{u, u} B S hS Y.1 Y.2}
+    {A : Modules.{u, u} B S hS Y.obj Y.property}
     (b : SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ A) :
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ A) :
     SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O) ⟶
+          (smallEtaleRingedSite B S hS X.obj X.property).O) ⟶
       (etaleModulePullback B S hS f hf).obj A :=
   (etaleModulePullback B S hS f hf).map b
 
@@ -336,23 +336,23 @@ here, because raising the module universe commutes with étale restriction chart
 (`AlgebraicGeometry.Space.traceLift_map_etaleModulePullback_map`).  So the statement holds
 chartwise. -/
 theorem traceLift_map_etaleModulePullbackInternalHomSmallIso_hom (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (A : Modules.{u, u} B S hS Y.1 Y.2) :
+    (hf : IsEtale B S hS f.hom) (A : Modules.{u, u} B S hS Y.obj Y.property) :
     (traceLift B S hS (X := X)).map
         (etaleModulePullbackInternalHomSmallIso B S hS f hf A
           (SheafOfModules.unit
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom =
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom =
       (etaleModulePullback.{u, u + 1} B S hS f hf).map
-          (smallEtaleInternalHomSmallIso B S hS Y.1 Y.2 A
+          (smallEtaleInternalHomSmallIso B S hS Y.obj Y.property A
             (SheafOfModules.unit
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom ≫
+                (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom ≫
         (etaleSliceDualIso B S hS f hf A).hom ≫
-        (smallEtaleInternalHomSmallIso B S hS X.1 X.2
+        (smallEtaleInternalHomSmallIso B S hS X.obj X.property
           ((etaleModulePullback B S hS f hf).obj A)
           (SheafOfModules.unit
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.1 X.2).O))).inv := by
+              (smallEtaleRingedSite B S hS X.obj X.property).O))).inv := by
   apply SheafOfModules.hom_ext
   apply PresheafOfModules.hom_ext
   intro W
@@ -371,10 +371,10 @@ the identity of `W` to the identity of `f(W)`, and because the two universe comp
 `AlgebraicGeometry.RingedSite.internalHomSheafULiftUnitIso` are `ULift.up` and `ULift.down` on
 sections. -/
 theorem etaleModulePullback_map_dualEvalAtSectionInternalHom (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (A : Modules.{u, u} B S hS Y.1 Y.2)
+    (hf : IsEtale B S hS f.hom) (A : Modules.{u, u} B S hS Y.obj Y.property)
     (b : SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ A) :
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ A) :
     (etaleModulePullback.{u, u + 1} B S hS f hf).map
         (dualEvalAtSectionInternalHom B S hS A b) =
       (etaleSliceDualIso B S hS f hf A).hom ≫
@@ -402,20 +402,20 @@ trace is *built* at and descended, the universe lift being faithful.  The two oc
 `AlgebraicGeometry.Space.traceLift_map_etaleModulePullbackInternalHomSmallIso_hom` and by
 `AlgebraicGeometry.Space.dualEvalAtSectionLift` cancel. -/
 theorem etaleModulePullback_map_dualEvalAtSection (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (A : Modules.{u, u} B S hS Y.1 Y.2)
+    (A : Modules.{u, u} B S hS Y.obj Y.property)
     (b : SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ A) :
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ A) :
     (etaleModulePullback B S hS f hf).map (dualEvalAtSection B S hS A b) =
       (etaleModulePullbackInternalHomSmallIso B S hS f hf A
           (SheafOfModules.unit
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom ≫
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom ≫
         dualEvalAtSection B S hS ((etaleModulePullback B S hS f hf).obj A)
           (etaleModulePullbackSectionHom B S hS f hf b) := by
   refine (Stacks.SheafOfModules.moduleULiftFullyFaithful.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).map_injective ?_
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).map_injective ?_
   have h₁ : (traceLift B S hS (X := X)).map
         ((etaleModulePullback B S hS f hf).map (dualEvalAtSection B S hS A b)) =
       (etaleModulePullback.{u, u + 1} B S hS f hf).map
@@ -426,19 +426,19 @@ theorem etaleModulePullback_map_dualEvalAtSection (f : X ⟶ Y) (hf : IsEtale B 
         ((etaleModulePullbackInternalHomSmallIso B S hS f hf A
             (SheafOfModules.unit
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom ≫
+                (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom ≫
           dualEvalAtSection B S hS ((etaleModulePullback B S hS f hf).obj A)
             (etaleModulePullbackSectionHom B S hS f hf b)) =
       (traceLift B S hS (X := X)).map
           (etaleModulePullbackInternalHomSmallIso B S hS f hf A
             (SheafOfModules.unit
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom ≫
-        ((smallEtaleInternalHomSmallIso B S hS X.1 X.2
+                (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom ≫
+        ((smallEtaleInternalHomSmallIso B S hS X.obj X.property
               ((etaleModulePullback B S hS f hf).obj A)
               (SheafOfModules.unit
                 (Stacks.SheafOfModules.Tensor.ringSheaf
-                  (smallEtaleRingedSite B S hS X.1 X.2).O))).hom ≫
+                  (smallEtaleRingedSite B S hS X.obj X.property).O))).hom ≫
           dualEvalAtSectionInternalHom B S hS ((etaleModulePullback B S hS f hf).obj A)
             (etaleModulePullbackSectionHom B S hS f hf b)) := by
     apply SheafOfModules.hom_ext
@@ -451,10 +451,10 @@ theorem etaleModulePullback_map_dualEvalAtSection (f : X ⟶ Y) (hf : IsEtale B 
   have h₃ : (etaleModulePullback.{u, u + 1} B S hS f hf).map
         (dualEvalAtSectionLift B S hS A b) =
       (etaleModulePullback.{u, u + 1} B S hS f hf).map
-          (smallEtaleInternalHomSmallIso B S hS Y.1 Y.2 A
+          (smallEtaleInternalHomSmallIso B S hS Y.obj Y.property A
             (SheafOfModules.unit
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom ≫
+                (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom ≫
         (etaleSliceDualIso B S hS f hf A).hom ≫
           dualEvalAtSectionInternalHom B S hS ((etaleModulePullback B S hS f hf).obj A)
             (etaleModulePullbackSectionHom B S hS f hf b) := by
@@ -465,7 +465,7 @@ theorem etaleModulePullback_map_dualEvalAtSection (f : X ⟶ Y) (hf : IsEtale B 
     apply LinearMap.ext
     intro α
     rfl
-  have hcancel : ∀ {W₁ W₂ W₃ W₄ W₅ : Modules.{u, u + 1} B S hS X.1 X.2}
+  have hcancel : ∀ {W₁ W₂ W₃ W₄ W₅ : Modules.{u, u + 1} B S hS X.obj X.property}
       (p : W₁ ⟶ W₂) (q : W₂ ⟶ W₃) (ι : W₄ ≅ W₃) (r : W₃ ⟶ W₅),
       p ≫ q ≫ r = (p ≫ q ≫ ι.inv) ≫ ι.hom ≫ r := by
     intro W₁ W₂ W₃ W₄ W₅ p q ι r
@@ -494,7 +494,7 @@ theorem etaleModulePullback_map_dualizingTrace {Z : AlgebraicSpaces B S hS} (π 
           (pushforwardStructureModule B S hS π)
           (SheafOfModules.unit
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom ≫
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom ≫
         dualEvalAtSection B S hS
           ((etaleModulePullback B S hS f hf).obj (pushforwardStructureModule B S hS π))
           (etaleModulePullbackSectionHom B S hS f hf (pushforwardStructureUnit B S hS π)) :=

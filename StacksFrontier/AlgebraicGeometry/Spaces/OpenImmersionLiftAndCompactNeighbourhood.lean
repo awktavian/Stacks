@@ -135,12 +135,12 @@ theorem exists_isQuasiCompactSpace_openSubspace_containing_range
   have hA : IsOpen A := isOpen_iUnion fun x => isOpen_iUnion fun _ => ho x
   have hAc : IsCompact A := t.isCompact_biUnion (fun x _ => hcO x)
   let V := (openSubspacesOrderIso B S hS Y hY).symm ⟨A, hA⟩
-  have hrange : Set.range (pointsMap B S hS V.1.toFunctor V.1.ι) = A := by
+  have hrange : Set.range (pointsMap B S hS V.val.toFunctor V.val.ι) = A := by
     rw [← openSubspacesOrderIso_apply B S hS Y hY V]
-    exact congrArg (fun O : TopologicalSpace.Opens _ => O.1)
+    exact congrArg (fun O : TopologicalSpace.Opens _ => O.carrier)
       ((openSubspacesOrderIso B S hS Y hY).apply_symm_apply _)
-  refine ⟨V.1, V.2, ?_, by simpa only [hrange] using ht⟩
-  exact isQuasiCompactSpace_of_isCompact_range B S hS hY V.2 (by rwa [hrange])
+  refine ⟨V.val, V.property, ?_, by simpa only [hrange] using ht⟩
+  exact isQuasiCompactSpace_of_isCompact_range B S hS hY V.property (by rwa [hrange])
 
 end AlgebraicGeometry.Space
 

@@ -59,7 +59,7 @@ universe w
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{w, w, w}}
+variable {X Y : RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -69,6 +69,7 @@ variable {X Y : RingedTopos.{w, w, w}}
   [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (f : RingedToposHom X Y)
 
+omit [HasSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- **Stacks 04JC for the pullback of modules of a morphism of ringed topoi**: along a flat
 morphism the pullback of sheaves of modules is left exact. -/
 theorem preservesFiniteLimits_pullbackModules

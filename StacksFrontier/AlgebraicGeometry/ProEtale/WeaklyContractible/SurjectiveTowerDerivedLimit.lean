@@ -85,7 +85,7 @@ theorem epi_milnorDifference_of_epi_map_succ
       Functor.map_sub, Functor.map_comp]
     rfl
   let e := Types.isLimitEquivSections hT
-  have hπ (a : Γ.obj (∏ᶜ X)) (n : ℕ) : (e a).1 ⟨n⟩ = Γ.map (Pi.π X n) a := rfl
+  have hπ (a : Γ.obj (∏ᶜ X)) (n : ℕ) : (e a).val ⟨n⟩ = Γ.map (Pi.π X n) a := rfl
   let s : (Discrete.functor X ⋙ T).sections := ⟨fun j ↦ x j.as, fun {j k} f ↦ by
     obtain rfl : j = k := Discrete.ext (Discrete.eq_of_hom f)
     rw [Subsingleton.elim f (𝟙 j), CategoryTheory.Functor.map_id]

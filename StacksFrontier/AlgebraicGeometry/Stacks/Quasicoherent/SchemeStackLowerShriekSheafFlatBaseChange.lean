@@ -93,9 +93,6 @@ open Stacks.Cohomology.DerivedLowerShriek
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
   (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-- **Stacks 07B3 (2) over an affine scheme, for a globally presented module.** For `U` affine
 and `H` a module with a global presentation on the flat-fppf site of `(Sch/U)_{fppf}`, every
 `H^p(Lg_! H)` lies in `LQCoh^fbc(𝒪)`, read with the pullback of sheaves of Stacks 06WC. -/
@@ -133,9 +130,6 @@ attribute [local instance] isContinuous_inclusion_schemeStack
 
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
   (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **Stacks 07B3 (1) over an affine scheme, for a globally presented module.** For `U` affine
 and `H` a module with a global presentation on the lisse-étale site of `(Sch/U)_{fppf}`, every

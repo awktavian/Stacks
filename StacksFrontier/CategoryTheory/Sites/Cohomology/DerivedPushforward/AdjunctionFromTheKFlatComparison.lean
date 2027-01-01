@@ -57,7 +57,7 @@ the hypothesis.
 
 *The universe narrowing is inherited, not chosen here.*
   `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction` states its results
-for `X Y : AlgebraicGeometry.RingedTopos.{w, w, w}`, with the two topoi's site universes
+for `X Y : AlgebraicGeometry.RingedSite.{w, w, w}`, with the two topoi's site universes
 collapsed onto one, although `AlgebraicGeometry.RingedToposSiteHom` keeps them independent.
 This file follows that narrowing because it consumes those declarations; it is not a decision
 taken here.
@@ -78,7 +78,7 @@ universe w
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{w, w, w}}
+variable {X Y : RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasSheafify X.J AddCommGrpCat.{w}]

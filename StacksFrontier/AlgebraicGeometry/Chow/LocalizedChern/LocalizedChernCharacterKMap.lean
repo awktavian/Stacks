@@ -76,6 +76,10 @@ multiplicativity `ch(Z ⟶ X, α β) = ch(Z ⟶ X, α) ch(Z ⟶ X, β)` of Remar
 * [Stacks Project, Tag 0GUK](https://stacks.math.columbia.edu/tag/0GUK)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -92,18 +96,18 @@ variable {D : Type u} [Category.{v} D] [HasZeroObject D] [HasShift D ℤ] [Pread
 free abelian group on the objects of `D` kills the relations `[Y] - [X] - [Z]`, so it descends to
 `K₀(D)`, with `[X] ↦ f(X)` (`CategoryTheory.Pretriangulated.K0.lift_cls`). -/
 def lift (f : D → A) (hf : ∀ T ∈ distTriang D, f T.obj₂ = f T.obj₁ + f T.obj₃) : K0 D →+ A :=
-  QuotientAddGroup.lift _ (FreeAbelianGroup.lift f) fun x hx ↦ by
-    refine (AddSubgroup.closure_le (K := (FreeAbelianGroup.lift f).ker)).2 ?_ hx
+  QuotientAddGroup.lift _ (FreeAddCommGroup.lift f) fun x hx ↦ by
+    refine (AddSubgroup.closure_le (K := (FreeAddCommGroup.lift f).ker)).2 ?_ hx
     rintro _ ⟨T, hT, rfl⟩
-    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of, hf T hT]
+    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAddCommGroup.lift_apply_of,
+      FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of, hf T hT]
     abel
 
 /-- The value of `CategoryTheory.Pretriangulated.K0.lift` on a class: `[X] ↦ f(X)`. -/
 @[simp]
 theorem lift_cls (f : D → A) (hf : ∀ T ∈ distTriang D, f T.obj₂ = f T.obj₁ + f T.obj₃) (X : D) :
     lift f hf (cls X) = f X :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- **Uniqueness**: `CategoryTheory.Pretriangulated.K0.lift` is the only homomorphism `K₀(D) ⟶ A`
 with `[X] ↦ f(X)`. -/
@@ -205,11 +209,12 @@ theorem supportedLocalizedChernChar_triangle (hX : ∀ T ∈ irreducibleComponen
     (T : Triangle (supportedPerfectDerivedCategory i))
     (hT : T ∈ distTriang (supportedPerfectDerivedCategory i)) :
     supportedLocalizedChernChar C a hX T.obj₂ =
-      supportedLocalizedChernChar C a hX T.obj₁ + supportedLocalizedChernChar C a hX T.obj₃ :=
-  funext fun p ↦ (supportedPerfectData C a i T.obj₁).localizedChernChar_triangle
-    T.obj₁.property.1 T.obj₂.property.1 T.obj₃.property.1 _ _ _ hT
-    (supportedPerfect_isZero_derivedPullback_compl i T.obj₁)
-    (supportedPerfect_isZero_derivedPullback_compl i T.obj₃) (Or.inr (Or.inr (Or.inl hX))) p
+      supportedLocalizedChernChar C a hX T.obj₁ + supportedLocalizedChernChar C a hX T.obj₃ := by
+  obtain ⟨E₁, E₂, E₃, f, g, h⟩ := T
+  exact funext fun p ↦ (supportedPerfectData C a i E₁).localizedChernChar_triangle
+    E₁.property.1 E₂.property.1 E₃.property.1 _ _ _ hT
+    (supportedPerfect_isZero_derivedPullback_compl i E₁)
+    (supportedPerfect_isZero_derivedPullback_compl i E₃) (Or.inr (Or.inr (Or.inl hX))) p
 
 end Data
 

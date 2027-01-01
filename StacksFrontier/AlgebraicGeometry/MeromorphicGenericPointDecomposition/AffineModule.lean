@@ -92,10 +92,10 @@ all the discarded factors are trivial. This is the module-valued form of
 def piSubtypeLinearEquivOfSubsingleton {A : Type u} [CommRing A] {ι : Type v}
     (P : ι → Prop) (C : ι → Type w) [∀ i, AddCommGroup (C i)] [∀ i, Module A (C i)]
     (h : ∀ i, ¬ P i → Subsingleton (C i)) :
-    (∀ i, C i) ≃ₗ[A] (∀ i : {i // P i}, C i.1) := by
+    (∀ i, C i) ≃ₗ[A] (∀ i : {i // P i}, C i.val) := by
   classical
   refine LinearEquiv.ofBijective
-    (LinearMap.pi fun i : {i // P i} ↦ LinearMap.proj (R := A) (φ := C) i.1) ⟨?_, ?_⟩
+    (LinearMap.pi fun i : {i // P i} ↦ LinearMap.proj (R := A) (φ := C) i.val) ⟨?_, ?_⟩
   · intro f g hfg
     funext i
     by_cases hi : P i
@@ -104,8 +104,8 @@ def piSubtypeLinearEquivOfSubsingleton {A : Type u} [CommRing A] {ι : Type v}
   · intro g
     refine ⟨fun i => if hi : P i then g ⟨i, hi⟩ else 0, ?_⟩
     funext i
-    change (if hi : P i.1 then g ⟨i.1, hi⟩ else 0) = g i
-    rw [dite_eq_left_of_eq_true (by simp [i.2])]
+    change (if hi : P i.val then g ⟨i.val, hi⟩ else 0) = g i
+    rw [dite_eq_left_of_eq_true (by simp [i.property])]
 
 namespace AlgebraicGeometry
 
@@ -117,7 +117,7 @@ variable {X : Scheme.{u}}
 `j_η^* ⊣ j_{η, *}` evaluated on sections over `U`. -/
 def toGenericPointStalkSections (F : X.Modules) (η : genericPoints X) (U : X.Opens) :
     Γ(F, U) →ₗ[Γ(X, U)] Γ(genericPointStalkModuleOf X F η, U) :=
-  (((Scheme.Modules.pullbackPushforwardAdjunction (X.fromSpecStalk η.1)).unit.app F).val.app
+  (((Scheme.Modules.pullbackPushforwardAdjunction (X.fromSpecStalk η.val)).unit.app F).val.app
     (op U)).hom
 
 /-- The canonical map on sections is the pullback of a section, in the sense of
@@ -125,10 +125,10 @@ def toGenericPointStalkSections (F : X.Modules) (η : genericPoints X) (U : X.Op
 lemma toGenericPointStalkSections_eq_pullbackSection
     (F : X.Modules) (η : genericPoints X) (U : X.Opens) (a : Γ(F, U)) :
     toGenericPointStalkSections F η U a =
-      Scheme.Modules.pullbackSection (X.fromSpecStalk η.1) F U
-        (X.fromSpecStalk η.1 ⁻¹ᵁ U) le_rfl a := by
+      Scheme.Modules.pullbackSection (X.fromSpecStalk η.val) F U
+        (X.fromSpecStalk η.val ⁻¹ᵁ U) le_rfl a := by
   unfold Scheme.Modules.pullbackSection toGenericPointStalkSections
-  rw [show (homOfLE (le_refl (X.fromSpecStalk η.1 ⁻¹ᵁ U))).op = 𝟙 _ from Subsingleton.elim _ _]
+  rw [show (homOfLE (le_refl (X.fromSpecStalk η.val ⁻¹ᵁ U))).op = 𝟙 _ from Subsingleton.elim _ _]
   simp
   rfl
 
@@ -138,29 +138,29 @@ two spellings are definitionally equal types and this is the identity, but insta
 the module structure only at the first of them. -/
 @[instance_reducible]
 def specStalkSectionsModule (F : X.Modules) (η : genericPoints X) (U : X.Opens) :
-    Module Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U)
+    Module Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U)
       Γ(genericPointStalkModuleOf X F η, U) :=
-  inferInstanceAs (Module Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U)
-    Γ((Scheme.Modules.pullback (X.fromSpecStalk η.1)).obj F, X.fromSpecStalk η.1 ⁻¹ᵁ U))
+  inferInstanceAs (Module Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U)
+    Γ((Scheme.Modules.pullback (X.fromSpecStalk η.val)).obj F, X.fromSpecStalk η.val ⁻¹ᵁ U))
 
 /-- The two module structures on the sections of `j_{η, *} j_η^* F` over `U` form a scalar tower
 over the structure map of `j_η` on sections. -/
 lemma specStalkSectionsIsScalarTower (F : X.Modules) (η : genericPoints X) (U : X.Opens) :
     letI := specStalkSectionsModule F η U
-    IsScalarTower Γ(X, U) Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U)
+    IsScalarTower Γ(X, U) Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U)
       Γ(genericPointStalkModuleOf X F η, U) := by
   let _inst := specStalkSectionsModule F η U
   constructor
   intro r b n
-  show ((((X.fromSpecStalk η.1).app U).hom r) * b) • n = _
+  change ((((X.fromSpecStalk η.val).app U).hom r) * b) • n = _
   rw [mul_smul]
   rfl
 
 /-- The preimage of an open containing a generic point, under the canonical morphism from the
 spectrum of the local ring there, is an affine open: it is the whole of a spectrum. -/
 lemma isAffineOpen_fromSpecStalk_preimage (η : genericPoints X) {U : X.Opens}
-    (hηU : (η : X) ∈ U) : IsAffineOpen (X.fromSpecStalk η.1 ⁻¹ᵁ U) := by
-  rw [fromSpecStalk_preimage_eq_top η.2 hηU]
+    (hηU : (η : X) ∈ U) : IsAffineOpen (X.fromSpecStalk η.val ⁻¹ᵁ U) := by
+  rw [fromSpecStalk_preimage_eq_top η.property hηU]
   exact isAffineOpen_top _
 
 /-- On an affine open containing a generic point, the sections of the pushed-forward structure
@@ -169,10 +169,10 @@ corresponding minimal prime. -/
 lemma isLocalization_specStalkSections (η : genericPoints X) {U : X.Opens}
     (hU : IsAffineOpen U) (hηU : (η : X) ∈ U) :
     IsLocalization (hU.primeIdealOf ⟨(η : X), hηU⟩).asIdeal.primeCompl
-      Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U) := by
-  let _ : Algebra Γ(X, U) (X.presheaf.stalk η.1) :=
-    X.presheaf.algebra_section_stalk ⟨η.1, hηU⟩
-  have : IsLocalization.AtPrime (X.presheaf.stalk η.1)
+      Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U) := by
+  let _ : Algebra Γ(X, U) (X.presheaf.stalk η.val) :=
+    X.presheaf.algebra_section_stalk ⟨η.val, hηU⟩
+  have : IsLocalization.AtPrime (X.presheaf.stalk η.val)
       (hU.primeIdealOf ⟨(η : X), hηU⟩).asIdeal := hU.isLocalization_stalk ⟨(η : X), hηU⟩
   exact IsLocalization.isLocalization_of_algEquiv _ (specStalkSectionsAlgEquiv η hηU).symm
 
@@ -194,20 +194,20 @@ lemma isLocalizedModule_toGenericPointStalkSections
   let htow := specStalkSectionsIsScalarTower F η U
   refine (@isLocalizedModule_iff_isBaseChange _ _
     (hU.primeIdealOf ⟨(η : X), hηU⟩).asIdeal.primeCompl
-    Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U) _ _ hloc
+    Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U) _ _ hloc
     _ _ _ _ _ _ hmod htow
     (toGenericPointStalkSections F η U)).mpr ?_
   refine @ModuleCat.isBaseChange_of_extendScalarsIso
-    Γ(X, U) Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U)
+    Γ(X, U) Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U)
     Γ(F, U) Γ(genericPointStalkModuleOf X F η, U)
     _ _ _ _ _ _ hmod _ htow
-    ((X.fromSpecStalk η.1).appLE U (X.fromSpecStalk η.1 ⁻¹ᵁ U) le_rfl).hom
+    ((X.fromSpecStalk η.val).appLE U (X.fromSpecStalk η.val ⁻¹ᵁ U) le_rfl).hom
     (congrArg (fun φ : Γ(X, U) ⟶ _ => (CommRingCat.Hom.hom φ).toAlgebra)
-      (Scheme.Hom.appLE_preimage_self (X.fromSpecStalk η.1) U).symm)
-    (affinePullbackSectionsBaseChangeIso (X.fromSpecStalk η.1) F hU
+      (Scheme.Hom.appLE_preimage_self (X.fromSpecStalk η.val) U).symm)
+    (affinePullbackSectionsBaseChangeIso (X.fromSpecStalk η.val) F hU
       (isAffineOpen_fromSpecStalk_preimage η hηU) le_rfl)
     (toGenericPointStalkSections F η U) (fun a => ?_)
-  exact (affinePullbackSectionsBaseChangeIso_one_tmul (X.fromSpecStalk η.1) F hU
+  exact (affinePullbackSectionsBaseChangeIso_one_tmul (X.fromSpecStalk η.val) F hU
     (isAffineOpen_fromSpecStalk_preimage η hηU) le_rfl a).trans
     (toGenericPointStalkSections_eq_pullbackSection F η U a).symm
 
@@ -218,8 +218,8 @@ there. -/
 lemma subsingleton_genericPointStalkSections (F : X.Modules) (η : genericPoints X)
     {U : X.Opens} (hηU : (η : X) ∉ U) :
     Subsingleton Γ(genericPointStalkModuleOf X F η, U) :=
-  subsingleton_sections_of_eq_bot ((Scheme.Modules.pullback (X.fromSpecStalk η.1)).obj F)
-    (fromSpecStalk_preimage_eq_bot η.2 hηU)
+  subsingleton_sections_of_eq_bot ((Scheme.Modules.pullback (X.fromSpecStalk η.val)).obj F)
+    (fromSpecStalk_preimage_eq_bot η.property hηU)
 
 /-- **The affine case of part (2) of Stacks 0EMF.** Let `X` be a scheme whose weakly associated
 points are generic points of irreducible components and whose quasi-compact opens have finitely
@@ -238,10 +238,10 @@ theorem isLocalizedModule_pi_toGenericPointStalkSections
   -- the enumeration of the minimal primes of `Γ(X, U)` by the generic points lying in `U`
   let E := genericPointsInOpenEquivMinimalPrimes hU
   let q : {η : genericPoints X // (η : X) ∈ U} → Ideal Γ(X, U) :=
-    fun η ↦ (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal
+    fun η ↦ (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal
   have hqE : ∀ η, q η = ((E η : minimalPrimes Γ(X, U)) : Ideal Γ(X, U)) := fun η ↦
     (genericPointsInOpenEquivMinimalPrimes_asIdeal hU η).symm
-  have hmem : ∀ η, q η ∈ minimalPrimes Γ(X, U) := fun η ↦ hqE η ▸ (E η).2
+  have hmem : ∀ η, q η ∈ minimalPrimes Γ(X, U) := fun η ↦ hqE η ▸ (E η).property
   have hinj : Function.Injective q := by
     intro a b hab
     apply E.injective
@@ -258,26 +258,26 @@ theorem isLocalizedModule_pi_toGenericPointStalkSections
     fun η hη ↦ subsingleton_genericPointStalkSections F η hη
   have hsub : IsLocalizedModule (nonZeroDivisors Γ(X, U))
       (LinearMap.pi fun η : {η : genericPoints X // (η : X) ∈ U} ↦
-        toGenericPointStalkSections F η.1 U) :=
+        toGenericPointStalkSections F η.val U) :=
     @isLocalizedModule_pi_of_bijOn_minimalPrimes Γ(X, U) _
       {η : genericPoints X // (η : X) ∈ U}
-      (fun η ↦ Γ(Spec (X.presheaf.stalk η.1.1), X.fromSpecStalk η.1.1 ⁻¹ᵁ U)) _ _
+      (fun η ↦ Γ(Spec (X.presheaf.stalk η.val.val), X.fromSpecStalk η.val.val ⁻¹ᵁ U)) _ _
       Γ(F, U) _ _
-      (fun η ↦ Γ(genericPointStalkModuleOf X F η.1, U)) _ _
-      (fun η ↦ specStalkSectionsModule F η.1 U)
-      (fun η ↦ specStalkSectionsIsScalarTower F η.1 U)
+      (fun η ↦ Γ(genericPointStalkModuleOf X F η.val, U)) _ _
+      (fun η ↦ specStalkSectionsModule F η.val U)
+      (fun η ↦ specStalkSectionsIsScalarTower F η.val U)
       (fun _ hx ↦ exists_minimalPrimes_mem_of_notMem_nonZeroDivisors hass hU hx)
       hfinι q _ hmem hinj hsurj
-      (fun η ↦ isLocalization_specStalkSections η.1 hU η.2)
-      (fun η ↦ toGenericPointStalkSections F η.1 U)
-      (fun η ↦ isLocalizedModule_toGenericPointStalkSections F hU η.1 η.2)
+      (fun η ↦ isLocalization_specStalkSections η.val hU η.property)
+      (fun η ↦ toGenericPointStalkSections F η.val U)
+      (fun η ↦ isLocalizedModule_toGenericPointStalkSections F hU η.val η.property)
   have hcomp : (e.symm : _ →ₗ[Γ(X, U)] _) ∘ₗ
       (LinearMap.pi fun η : {η : genericPoints X // (η : X) ∈ U} ↦
-        toGenericPointStalkSections F η.1 U) =
+        toGenericPointStalkSections F η.val U) =
       LinearMap.pi fun η : genericPoints X ↦ toGenericPointStalkSections F η U := by
     refine LinearMap.ext fun a ↦ e.injective ?_
-    show e (e.symm ((LinearMap.pi fun η : {η : genericPoints X // (η : X) ∈ U} ↦
-        toGenericPointStalkSections F η.1 U) a)) =
+    change e (e.symm ((LinearMap.pi fun η : {η : genericPoints X // (η : X) ∈ U} ↦
+        toGenericPointStalkSections F η.val U) a)) =
       e ((LinearMap.pi fun η : genericPoints X ↦ toGenericPointStalkSections F η U) a)
     rw [e.apply_symm_apply]
     funext i

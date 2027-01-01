@@ -172,7 +172,7 @@ theorem exists_homogeneous_generators [IsNoetherianRing S] :
   refine ⟨Fintype.card (↥U), fun j => (((Fintype.equivFin (↥U)).symm j : ↥U) : S), ?_⟩
   have hmemU : ∀ j : Fin (Fintype.card (↥U)),
       (((Fintype.equivFin (↥U)).symm j : ↥U) : S) ∈ homogeneousVanishing 𝒮 :=
-    fun j => hUsub ((Fintype.equivFin (↥U)).symm j).2
+    fun j => hUsub ((Fintype.equivFin (↥U)).symm j).property
   choose d hd hd0 using hmemU
   refine ⟨d, hd, hd0, ?_⟩
   have hrange :
@@ -247,15 +247,15 @@ theorem exists_bijective_degreeNToGlobalSections_regular [IsNoetherianRing S]
     · refine ⟨fun j => 0, ?_⟩
       have hm0 : (m : S) = 0 := by
         have hmb : (m : S) ∈ (⊥ : Submodule ℤ S) := by
-          simpa [integerGrading, not_le.mpr hneg] using m.2
+          simpa [integerGrading, not_le.mpr hneg] using m.property
         simpa using hmb
       simp [hm0]
     · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = (k : ℤ) := ⟨n.toNat, (Int.toNat_of_nonneg hnn).symm⟩
       have hmk : (m : S) ∈ 𝒮 k := by
-        simpa [integerGrading, homogeneousSubmodule] using m.2
+        simpa [integerGrading, homogeneousSubmodule] using m.property
       have hdk : ∀ j, d j ≤ k := fun j => by have := hn j; omega
       have hvan : degreeSection 𝒮 k ⟨(m : S), hmk⟩ = 0 :=
-        (degreeNToGlobalSections_eq_zero_iff 𝒮 k ⟨(m : S), hmk⟩ m.2).mp hm
+        (degreeNToGlobalSections_eq_zero_iff 𝒮 k ⟨(m : S), hmk⟩ m.property).mp hm
       have hmem : (m : S) ∈ Ideal.span (Set.range x) := hspan ⟨k, hmk, hvan⟩
       obtain ⟨a, ha⟩ := exists_homogeneous_coeffs 𝒮 x d
         (fun j => ((k : ℤ) - (d j : ℤ)).toNat) hx

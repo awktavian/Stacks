@@ -81,15 +81,15 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (D : CoherentSituation B S hS)
-    [HasSheafify (smallEtaleRingedSite B S hS D.X.1 D.X.2).J AddCommGrpCat.{m}]
-    [(smallEtaleRingedSite B S hS D.X.1 D.X.2).J.WEqualsLocallyBijective AddCommGrpCat.{m}]
-    [∀ U : (smallEtaleRingedSite B S hS D.X.1 D.X.2).C,
-      HasSheafify ((smallEtaleRingedSite B S hS D.X.1 D.X.2).J.over U) AddCommGrpCat.{m}]
-    [∀ U : (smallEtaleRingedSite B S hS D.X.1 D.X.2).C,
-      ((smallEtaleRingedSite B S hS D.X.1 D.X.2).J.over U).WEqualsLocallyBijective
+    [HasSheafify (smallEtaleRingedSite B S hS D.X.obj D.X.property).J AddCommGrpCat.{m}]
+    [(smallEtaleRingedSite B S hS D.X.obj D.X.property).J.WEqualsLocallyBijective AddCommGrpCat.{m}]
+    [∀ U : (smallEtaleRingedSite B S hS D.X.obj D.X.property).C,
+      HasSheafify ((smallEtaleRingedSite B S hS D.X.obj D.X.property).J.over U) AddCommGrpCat.{m}]
+    [∀ U : (smallEtaleRingedSite B S hS D.X.obj D.X.property).C,
+      ((smallEtaleRingedSite B S hS D.X.obj D.X.property).J.over U).WEqualsLocallyBijective
         AddCommGrpCat.{m}]
-    [hSheafCompose : ∀ U : (smallEtaleRingedSite B S hS D.X.1 D.X.2).C,
-      ((smallEtaleRingedSite B S hS D.X.1 D.X.2).J.over U).HasSheafCompose
+    [hSheafCompose : ∀ U : (smallEtaleRingedSite B S hS D.X.obj D.X.property).C,
+      ((smallEtaleRingedSite B S hS D.X.obj D.X.property).J.over U).HasSheafCompose
         (forget₂ RingCat.{u} AddCommGrpCat.{u})]
 
 namespace NumericalSituation
@@ -97,7 +97,7 @@ namespace NumericalSituation
 /-- The points of the test scheme of an object of `Coh_{X/B}`: the points of the algebraic space
 that scheme represents, which is where the source's `χ_i` is defined. -/
 abbrev testPoints (A : CoherentObject D) : Type (u + 1) :=
-  points B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).1
+  points B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj
 
 /-- **The numerical invariants of Situation 0DNC, as data.**  For every object `(T, 𝓕)` of
 `Coh_{X/B}` and every index `i`, a function `χ_i : |T| → ℤ`, together with the property that
@@ -110,7 +110,7 @@ structure ChiData (N : NumericalSituation.{u, v, m} B S hS D) where
   /-- Each `χ_i` is étale locally a derived-fibre Euler characteristic. -/
   isEtaleLocally : ∀ (A : CoherentObject D) (i : N.I),
     IsEtaleLocallyDerivedFibreChi B S hS
-      ((schemeSpaceFunctor B S hS).obj A.T.left).1 (chi A i)
+      ((schemeSpaceFunctor B S hS).obj A.T.left).obj (chi A i)
 
 variable {B S hS D} (N : NumericalSituation.{u, v, m} B S hS D)
 
@@ -131,8 +131,8 @@ condition chi_i = P i; Coh_{X/B} is no category here, so no substack claim is ma
 theorem isClopen_setOf_chi_eq (c : ChiData B S hS D N) (A : CoherentObject D) (i : N.I) :
     IsClopen {t : testPoints B S hS D A | c.chi A i t = N.P i} :=
   (isLocallyConstant_of_isEtaleLocallyDerivedFibreChi B S hS
-    ((schemeSpaceFunctor B S hS).obj A.T.left).1 (c.chi A i)
-    ((schemeSpaceFunctor B S hS).obj A.T.left).2 (c.isEtaleLocally A i)).isClopen_fiber _
+    ((schemeSpaceFunctor B S hS).obj A.T.left).obj (c.chi A i)
+    ((schemeSpaceFunctor B S hS).obj A.T.left).property (c.isEtaleLocally A i)).isClopen_fiber _
 
 omit hSheafCompose in
 /-- Membership of `Coh^P_{X/B}` is exactly the condition that every one of the open and closed
@@ -145,8 +145,8 @@ theorem cohP_iff_forall_eq_univ (c : ChiData B S hS D N) (A : CoherentObject D) 
 `AlgebraicGeometry.Space.NumericalSituation.restrict`. -/
 def ChiData.restrict (c : ChiData B S hS D N) (J : Set N.I) :
     ChiData B S hS D (N.restrict J) where
-  chi A i := c.chi A i.1
-  isEtaleLocally A i := c.isEtaleLocally A i.1
+  chi A i := c.chi A i.val
+  isEtaleLocally A i := c.isEtaleLocally A i.val
 
 omit hSheafCompose in
 /-- **`Coh^P` only grows when the index set is cut down.**  An object satisfying the prescribed
@@ -154,7 +154,7 @@ invariants at every index satisfies them at the indices of any subset. -/
 theorem cohP_restrict (c : ChiData B S hS D N) (J : Set N.I) {A : CoherentObject D}
     (h : cohP N c A) :
     cohP (N.restrict J) (ChiData.restrict N c J) A :=
-  fun i t => h i.1 t
+  fun i t => h i.val t
 
 end NumericalSituation
 

@@ -13,8 +13,10 @@ producer was `...SmallSite.levelComparison07JGWholeSpaceOfRemaining` of
 `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/LevelSectionsPAdicComplete.lean`, which
 consumes five of its six fields, `isPAdicallyComplete` being the one already discharged.  This
 module discharges three more, so that two of the six remain; the producers added since — in this
-file, in `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/LevelComparisonInterchange.lean` and
-`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/LevelReductionAssembly.lean` — each consume the remainder in some form.
+file, in `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/LevelComparisonInterchange.lean`
+and
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/LevelReductionAssembly.lean` — each consume
+the remainder in some form.
 
 The three are `hasCoordinateOperators`, `isIntegrable` and `isTopologicallyQuasiNilpotent` —
 item (07JD), item (07JE) and the non-vacuity of the two.  They are *not* discharged outright:
@@ -72,7 +74,7 @@ Everything is in the namespace `Crystalline.GlobalCrystallineSituation.SmallSite
 **No `@[stacks]` attribute is placed in this module.**  [Stacks, Tag 07JG],
 [Stacks, Proposition 60.17.4, Tag 07JH] and [Stacks, Proposition 60.21.3, Tag 07LG] are
 `...SmallSite.crystalPairFunctor`, `...SmallSite.crystalPairFunctor_isEquivalence` and
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology`, built directly from the whole-space
+`...SmallSite.crystalPairDeRhamDerivedPlusIso`, built directly from the whole-space
 system and not through the level datum of this module.
 In particular `...SmallSite.levelComparison07JGWholeSpaceOfTaylor` still consumes hypotheses, so
 it produces no term of `...SmallSite.LevelReduction07JG` and no term of
@@ -142,6 +144,13 @@ fields — `levels`, `transition`, `shift`, `level_annihilate` and `levelEquiv` 
 * [Stacks Project, Proposition 60.21.3, Tag 07LG](https://stacks.math.columbia.edu/tag/07LG)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry
@@ -184,8 +193,8 @@ theorem isHausdorff_sections (p : ℕ) (F : QuasiCoherentCrystal S) (N : ℕ)
 `Crystalline.TaylorCrystal`.**
 
 `Crystalline.TaylorCrystal` is the record of the hypotheses from which
-`StacksFrontier/AlgebraicGeometry/Crystalline/TaylorCrystal07JG.lean` proves items (07JB), (07JD) and
-(07JE) of the tag.  Four of its twelve data fields are supplied here from the site and are not
+`StacksFrontier/AlgebraicGeometry/Crystalline/TaylorCrystal07JG.lean` proves items (07JB), (07JD)
+and (07JE) of the tag.  Four of its twelve data fields are supplied here from the site and are not
 hypotheses: `carrier` is the module `...SmallSite.LevelScalars07JG.sections` with its `D`-action,
 the tower `levels` is `...LevelScalars07JG.levelSections`, the transition maps are
 `...LevelScalars07JG.levelRestrict`, and the identification `levelEquiv` of the module with the

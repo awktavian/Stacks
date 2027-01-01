@@ -53,7 +53,7 @@ the unit section of a section `s` of `f_*K` to the chart component at `d` of the
 along `f` of the unit along `i`, followed by the comparison of the two composite direct images
 around the square, applied to `s`.  The square is only required to commute. -/
 theorem val_app_modulePullbackUnitSection_moduleBaseChangeMap (comm : i ≫ f = f' ≫ g)
-    (K : Modules.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
+    (K : Modules.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS Y'.obj Y.obj g.hom)
     (s : ((modulePushforward B S hS f).obj K).val.obj (op d.V)) :
     ((moduleBaseChangeMap f g f' i comm).app K).val.app (op d.U)
         (modulePullbackUnitSection B S hS g ((modulePushforward B S hS f).obj K) d s) =

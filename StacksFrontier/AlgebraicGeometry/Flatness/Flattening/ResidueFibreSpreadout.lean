@@ -319,7 +319,7 @@ private theorem rTensor_residueField_injective_of_le_of_localQuotient
     Function.Injective (u.rTensor q.ResidueField) := by
   let Rp := Localization.AtPrime p
   have hunits : ∀ y : p.primeCompl, IsUnit ((algebraMap X.A q.ResidueField) y) := fun y =>
-    isUnit_iff_ne_zero.mpr fun hz => y.2 (hqp (Ideal.algebraMap_residueField_eq_zero.mp hz))
+    isUnit_iff_ne_zero.mpr fun hz => y.property (hqp (Ideal.algebraMap_residueField_eq_zero.mp hz))
   let g : Rp →+* q.ResidueField := IsLocalization.lift (M := p.primeCompl) hunits
   have hg : g.comp (algebraMap X.A Rp) = algebraMap X.A q.ResidueField :=
     IsLocalization.lift_comp _

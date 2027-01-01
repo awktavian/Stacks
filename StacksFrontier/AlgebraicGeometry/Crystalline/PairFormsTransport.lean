@@ -22,6 +22,13 @@ unchanged.  This is `Crystalline.Pair.formsTransportEquivalence`.
 * [Stacks Project, Tag 07J9](https://stacks.math.columbia.edu/tag/07J9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory DividedPowers

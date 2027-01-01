@@ -47,29 +47,32 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the module sections in the universe `u` of the schemes. -/
 theorem isRightAdjoint_etaleModulePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (etaleModulePullback.{u, u} B S hS f hf).IsRightAdjoint := by
-  have h₁ : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.1 X.2).C :=
-    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS X.1))
-  have h₂ : LocallySmall.{u} (smallEtaleRingedSite B S hS Y.1 Y.2).C :=
-    inferInstanceAs (LocallySmall.{u} (SmallEtale B S hS Y.1))
-  have h₃ : HasWeakSheafify (smallEtaleRingedSite B S hS Y.1 Y.2).J AddCommGrpCat.{u} :=
-    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u})
-  have h₄ : (smallEtaleRingedSite B S hS Y.1 Y.2).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstanceAs ((SmallEtale.topology B S hS Y.1).WEqualsLocallyBijective AddCommGrpCat.{u})
+  have h₁ : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.obj X.property).C :=
+    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS X.obj))
+  have h₂ : LocallySmall.{u} (smallEtaleRingedSite B S hS Y.obj Y.property).C :=
+    inferInstanceAs (LocallySmall.{u} (SmallEtale B S hS Y.obj))
+  have h₃ : HasWeakSheafify (smallEtaleRingedSite B S hS Y.obj Y.property).J AddCommGrpCat.{u} :=
+    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u})
+  have h₄ : (smallEtaleRingedSite B S hS Y.obj
+      Y.property).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstanceAs ((SmallEtale.topology B S hS Y.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
   unfold etaleModulePullback
   exact @SheafOfModules.pushforward_isRightAdjoint_of_essentiallySmall.{u, u, u, u + 1, u + 1}
-    _ _ _ _ h₁ h₂ (smallEtaleRingedSite B S hS X.1 X.2).J
-    (smallEtaleRingedSite B S hS Y.1 Y.2).J (smallEtalePostcomp B S hS f hf)
+    _ _ _ _ h₁ h₂ (smallEtaleRingedSite B S hS X.obj X.property).J
+    (smallEtaleRingedSite B S hS Y.obj Y.property).J (smallEtalePostcomp B S hS f hf)
     (smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS f hf) _ _ _ h₃ h₄
 
 /-- Restriction of modules along an étale morphism of algebraic spaces has a left adjoint. -/
-instance instIsRightAdjointEtaleModulePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
+theorem instIsRightAdjointEtaleModulePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (etaleModulePullback.{u, u} B S hS f hf).IsRightAdjoint :=
   isRightAdjoint_etaleModulePullback B S hS f hf
+
+attribute [local instance] AlgebraicGeometry.Space.instIsRightAdjointEtaleModulePullback
 
 /-- Extension by zero along an étale morphism `f : X ⟶ Y` of algebraic spaces: the lower
 shriek `f_! : Mod(𝒪_X) ⥤ Mod(𝒪_Y)`, the left adjoint of restriction of modules along `f`. -/
 def etaleModuleLowerShriek (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2 :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property :=
   (etaleModulePullback.{u, u} B S hS f hf).leftAdjoint
 
 /-- Extension by zero is left adjoint to restriction of modules along an étale morphism of
@@ -84,13 +87,15 @@ instance isLeftAdjoint_etaleModuleLowerShriek (f : X ⟶ Y) (hf : IsEtale B S hS
   (etaleModuleLowerShriekAdjunction B S hS f hf).isLeftAdjoint
 
 /-- Extension by zero along an étale morphism of algebraic spaces is additive. -/
-instance etaleModuleLowerShriek_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
+theorem etaleModuleLowerShriek_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (etaleModuleLowerShriek B S hS f hf).Additive :=
   letI : (etaleModulePullback.{u, u} B S hS f hf).Additive := { map_add := rfl }
   (etaleModuleLowerShriekAdjunction B S hS f hf).left_adjoint_additive
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+
 /-- Extension by zero along an étale morphism of algebraic spaces preserves finite colimits. -/
-instance preservesFiniteColimits_etaleModuleLowerShriek (f : X ⟶ Y)
+theorem preservesFiniteColimits_etaleModuleLowerShriek (f : X ⟶ Y)
     (hf : IsEtale B S hS f.hom) :
     PreservesFiniteColimits (etaleModuleLowerShriek B S hS f hf) :=
   letI : PreservesColimitsOfSize.{0, 0} (etaleModuleLowerShriek B S hS f hf) :=

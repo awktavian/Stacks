@@ -199,11 +199,13 @@ attribute [local instance] HasDerivedCategory.standard
 -- `Stacks.SheafOfModules.Tensor.ringSheaf` is a plain `def`, so it has to be opened by hand
 -- before `AlgebraicGeometry.SheafedSpace.sheaf` and `TopCat.Sheaf` can carry its first
 -- component to the same `X.presheaf ⋙ forget₂ CommRingCat RingCat`.  Its second component is
--- a `Presheaf.IsSheaf` proof, so `sheafCompose` is listed only for the ringed-space
--- identifications the file makes elsewhere.
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+-- a `Presheaf.IsSheaf` proof, so `sheafCompose` matters only for the ringed-space
+-- identifications the file makes elsewhere.  Mathlib marks `SheafedSpace.sheaf` and
+-- `sheafCompose` `@[implicit_reducible]` and makes `TopCat.Sheaf` an abbreviation, so none of
+-- the three is listed.
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

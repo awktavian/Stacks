@@ -20,18 +20,23 @@ Let `X` be a quasi-compact algebraic space over a scheme `S` and `E` a perfect o
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -46,10 +51,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A perfect object on a quasi-compact algebraic space is bounded**: its cohomology sheaves
 vanish outside a finite interval of degrees. -/
 theorem exists_isZero_homology_of_isPerfect (X : AlgebraicSpaces B S hS)
-    (hX : IsQuasiCompactSpace B S hS X.1) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) :
+    (hX : IsQuasiCompactSpace B S hS X.obj) (E : DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E) :
     ∃ a b : ℤ, ∀ i : ℤ, (i < a ∨ b < i) →
-      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E) := by
+      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+          i).obj E) := by
   obtain ⟨W, φ, hW, hsurj, het⟩ :=
     exists_affine_isSurjective_isEtale_of_isQuasiCompactSpace B S hS X hX
   let φ' : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶ X :=

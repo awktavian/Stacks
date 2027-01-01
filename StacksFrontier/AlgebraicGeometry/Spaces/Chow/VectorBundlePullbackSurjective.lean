@@ -45,7 +45,7 @@ variable (D : BaseSpaceDimensionSituation.{u}) (W : AlgebraicSpaces D.site D.bas
     (F : SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem W))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F] (r : ℕ)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r]
-    (sW : W.1 ⟶ D.space) (hW : D.IsGood sW)
+    (sW : W.obj ⟶ D.space) (hW : D.IsGood sW)
 
 /-- **Flat pullback along a vector bundle is surjective up to rational equivalence.** In
 Situation 0EDT let `W/B` be good, let `ℰ` be a finite locally free `𝒪_W`-module of rank `r` and

@@ -38,6 +38,15 @@ restriction of `f_*F` to `V` is.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_over_hasWeakSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_over_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -50,27 +59,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Chart
 
-variable (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.1 U.2).C)
+variable (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.obj U.property).C)
 
 /-- A module on the slice at an étale chart is quasi-coherent if and only if the module it becomes
 on the small étale site of the scheme underlying that chart is. -/
 theorem isQuasicoherentOnSite_chartSchemeModule_iff
     (M : SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS U.1 U.2).over W).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS U.obj U.property).over W).O)) :
     M.IsQuasicoherentOnSite ↔
       (chartSchemeSiteModule B S hS U W M).IsQuasicoherentOnSite := by
   have := hasWeakSheafify_chartSlice B S hS U W
   have := wEqualsLocallyBijective_chartSlice B S hS U W
   have : ∀ X : Over W,
-      HasSheafify (((smallEtaleRingedSite B S hS U.1 U.2).over W).J.over X)
+      HasSheafify (((smallEtaleRingedSite B S hS U.obj U.property).over W).J.over X)
         AddCommGrpCat.{u} :=
     inferInstanceAs (∀ X : Over W,
-      HasSheafify (((smallEtaleRingedSite B S hS U.1 U.2).J.over W).over X) AddCommGrpCat.{u})
+      HasSheafify (((smallEtaleRingedSite B S hS U.obj U.property).J.over W).over X)
+          AddCommGrpCat.{u})
   have : ∀ X : Over W,
-      (((smallEtaleRingedSite B S hS U.1 U.2).over W).J.over X).WEqualsLocallyBijective
+      (((smallEtaleRingedSite B S hS U.obj U.property).over W).J.over X).WEqualsLocallyBijective
         AddCommGrpCat.{u} :=
     inferInstanceAs (∀ X : Over W,
-      (((smallEtaleRingedSite B S hS U.1 U.2).J.over W).over X).WEqualsLocallyBijective
+      (((smallEtaleRingedSite B S hS U.obj U.property).J.over W).over X).WEqualsLocallyBijective
         AddCommGrpCat.{u})
   have := isDenseSubsite_chartSchemeIdentification_inverse B S hS U W
   have := isDenseSubsite_chartSchemeIdentification_functor B S hS U W
@@ -117,8 +128,8 @@ variable {X Y : AlgebraicSpaces B S hS}
 finite presentation exactly when the restriction of `f_*F` to `V` is. -/
 theorem isFinitePresentation_over_baseChangeChart_iff (f : X ⟶ Y)
     (hf : IsFinite B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS Y.1) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite)
+    (V : SmallEtale B S hS Y.obj) :
     (F.over (baseChangeChart B S hS f
         (relativelyRepresentable_hom_of_isFinite B S hS f hf) V)).IsFinitePresentation ↔
       (((smallBaseChangeModulePushforward B S hS f
@@ -126,10 +137,10 @@ theorem isFinitePresentation_over_baseChangeChart_iff (f : X ⟶ Y)
           V).IsFinitePresentation := by
   set hrep := relativelyRepresentable_hom_of_isFinite B S hS f hf
   have hqcX : (F.over (baseChangeChart B S hS f hrep V)).IsQuasicoherentOnSite :=
-    (isQuasicoherentOnSite_iff_forall_over B S hS X.1 X.2 F).1 hqc _
+    (isQuasicoherentOnSite_iff_forall_over B S hS X.obj X.property F).1 hqc _
   have hqcY : (((smallBaseChangeModulePushforward B S hS f hrep).obj F).over
       V).IsQuasicoherentOnSite :=
-    (isQuasicoherentOnSite_iff_forall_over B S hS Y.1 Y.2 _).1
+    (isQuasicoherentOnSite_iff_forall_over B S hS Y.obj Y.property _).1
       (isQuasicoherentOnSite_smallBaseChangeModulePushforward B S hS f hf F hqc) V
   have hqcNX := (isQuasicoherentOnSite_chartSchemeModule_iff B S hS X
     (baseChangeChart B S hS f hrep V) _).1 hqcX
@@ -165,7 +176,7 @@ theorem isFinitePresentation_over_baseChangeChart_iff (f : X ⟶ Y)
 @[stacks 0610]
 theorem isFinitePresentation_iff_smallBaseChangePushforward_of_isQuasicoherentOnSite
     (f : X ⟶ Y) (hf : IsFinite B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite) :
     F.IsFinitePresentation ↔
       ((smallBaseChangeModulePushforward B S hS f
         (relativelyRepresentable_hom_of_isFinite B S hS f hf)).obj F).IsFinitePresentation :=

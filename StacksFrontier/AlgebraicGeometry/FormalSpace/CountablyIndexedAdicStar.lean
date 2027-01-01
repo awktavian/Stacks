@@ -21,14 +21,21 @@ finitely generated ideal of definition.
   a decreasing sequence of ideals is complete and separated for its limit topology.
 * `isAdic_idealSequenceLimit_of_countable_zeroLocus`: the ring-level form of clause (1) of
   Stacks tag 0APW.
-* `isAdicStar_countableCompletion`: **clause (1) of Stacks tag 0APW**, the sheaf-level form: the
-  completion of `Spec A` along a closed set `T` cut out by countably many equations, presented as
-  the colimit of the quotient spectra of a cofinal sequence of ideals, is adic\*.
+* `isAdicStar_countableCompletion`: the sheaf-level form of clause (1) of Stacks tag 0APW for the
+  colimit of the quotient spectra of a given cofinal sequence of ideals cutting out a closed set
+  `T` cut out by countably many equations. Stacks 0APW (1) itself, for the formal completion
+  `X_{/T}` with its countable indexedness (Stacks 0AIJ) as hypothesis, is
+  `AlgebraicGeometry.FormalSpace.isAdicStar_zeroLocusCompletion_of_isCountablyIndexed` in
+  `StacksFrontier/AlgebraicGeometry/FormalSpace/CountablyIndexedCompletionAdicStar.lean`, which
+  identifies that colimit with `X_{/T}`.
 
 Clause (2) of Stacks tag 0APW — that the conclusion fails without the countability of the
 equations — is Gabber's example: its ring-theoretic halves are in
-`AlgebraicGeometry.FormalSpace.CountablyIndexedNotAdicStarExample` and the sheaf-level
-statement is `AlgebraicGeometry.FormalSpace.CountablyIndexedNotAdicStarSheaf`.
+`AlgebraicGeometry.FormalSpace.CountablyIndexedNotAdicStarExample`, the sheaf-level statement
+for the colimit along the cofinal sequence is in
+`AlgebraicGeometry.FormalSpace.CountablyIndexedNotAdicStarSheaf`, and the statement for the
+formal completion `X_{/T}` is
+`AlgebraicGeometry.FormalSpace.isCountablyIndexed_not_isAdicStar_zeroLocusCompletion_gabber`.
 
 ## Implementation notes
 
@@ -84,7 +91,7 @@ def idealSequenceLimitProj {A : Type u} [CommRing A] (J : ℕ → Ideal A)
 /-- The evaluation `idealSequenceLimitProj J hJ n x` is the `n`-th component of `x`. -/
 theorem idealSequenceLimitProj_apply {A : Type u} [CommRing A] (J : ℕ → Ideal A)
     (hJ : ∀ n, J (n + 1) ≤ J n) (n : ℕ) (x : IdealSequenceLimit A J hJ) :
-    idealSequenceLimitProj J hJ n x = x.1 n := rfl
+    idealSequenceLimitProj J hJ n x = x.val n := rfl
 
 /-- The kernel of the evaluation of the inverse limit at an index is open, the quotients being
 discrete. -/
@@ -95,9 +102,9 @@ theorem idealSequenceLimit_isOpen_ker {A : Type u} [CommRing A] (J : ℕ → Ide
   let : TopologicalSpace (IdealSequenceLimit A J hJ) := idealSequenceLimitTopology A J hJ
   let : ∀ k, TopologicalSpace (A ⧸ J k) := fun _ => ⊥
   let : ∀ k, DiscreteTopology (A ⧸ J k) := fun _ => ⟨rfl⟩
-  show IsOpen ((fun x : IdealSequenceLimit A J hJ => x.1 n) ⁻¹' ({0} : Set (A ⧸ J n)))
+  change IsOpen ((fun x : IdealSequenceLimit A J hJ => x.val n) ⁻¹' ({0} : Set (A ⧸ J n)))
   exact (isOpen_discrete ({0} : Set (A ⧸ J n))).preimage
-    ((continuous_apply n).comp continuous_subtype_val)
+    ((continuous_apply n).comp continuous_subtypeVal)
 
 /-- The kernel of the evaluation of the inverse limit at an index is closed, the quotients being
 discrete. -/
@@ -108,8 +115,8 @@ theorem idealSequenceLimit_isClosed_ker {A : Type u} [CommRing A] (J : ℕ → I
   let : TopologicalSpace (IdealSequenceLimit A J hJ) := idealSequenceLimitTopology A J hJ
   let : ∀ k, TopologicalSpace (A ⧸ J k) := fun _ => ⊥
   let : ∀ k, DiscreteTopology (A ⧸ J k) := fun _ => ⟨rfl⟩
-  show IsClosed ((fun x : IdealSequenceLimit A J hJ => x.1 n) ⁻¹' ({0} : Set (A ⧸ J n)))
-  exact isClosed_singleton.preimage ((continuous_apply n).comp continuous_subtype_val)
+  change IsClosed ((fun x : IdealSequenceLimit A J hJ => x.val n) ⁻¹' ({0} : Set (A ⧸ J n)))
+  exact isClosed_singleton.preimage ((continuous_apply n).comp continuous_subtypeVal)
 
 /-- An open set of the inverse limit containing `x` contains every element agreeing with `x` at
 one sufficiently large index, the limit topology being induced from the product of discrete
@@ -118,21 +125,22 @@ private theorem exists_forall_proj_eq_mem_of_isOpen {A : Type u} [CommRing A] (J
     (hJ : ∀ n, J (n + 1) ≤ J n) {O : Set (IdealSequenceLimit A J hJ)}
     (hO : @IsOpen _ (idealSequenceLimitTopology A J hJ) O) {x : IdealSequenceLimit A J hJ}
     (hx : x ∈ O) (k₀ : ℕ) :
-    ∃ k, k₀ ≤ k ∧ ∀ y : IdealSequenceLimit A J hJ, y.1 k = x.1 k → y ∈ O := by
+    ∃ k, k₀ ≤ k ∧ ∀ y : IdealSequenceLimit A J hJ, y.val k = x.val k → y ∈ O := by
   let : ∀ n, TopologicalSpace (A ⧸ J n) := fun _ => ⊥
   let : ∀ n, DiscreteTopology (A ⧸ J n) := fun _ => ⟨rfl⟩
   obtain ⟨V, hV, hVO⟩ := isOpen_induced_iff.mp hO
-  have hVnhds : V ∈ 𝓝 x.1 := hV.mem_nhds (by rwa [← hVO] at hx)
+  have hVnhds : V ∈ 𝓝 x.val := hV.mem_nhds (by rwa [← hVO] at hx)
   rw [nhds_pi, Filter.mem_pi'] at hVnhds
   obtain ⟨s, t, ht, hst⟩ := hVnhds
   refine ⟨max k₀ (s.sup id), le_max_left _ _, fun y hy => ?_⟩
   have hyV : y ∈ Subtype.val ⁻¹' V := hst fun i hi => by
     have hik : i ≤ max k₀ (s.sup id) := (Finset.le_sup (f := id) hi).trans (le_max_right _ _)
-    have hyi : y.1 i = x.1 i := by
+    have hyi : y.val i = x.val i := by
       calc
-        y.1 i = Ideal.Quotient.factor (antitone_nat_of_succ_le hJ hik) (y.1 _) := (y.2 i _ hik).symm
-        _ = Ideal.Quotient.factor (antitone_nat_of_succ_le hJ hik) (x.1 _) := by rw [hy]
-        _ = x.1 i := x.2 i _ hik
+        y.val i = Ideal.Quotient.factor (antitone_nat_of_succ_le hJ hik) (y.val _) := (y.property i
+            _ hik).symm
+        _ = Ideal.Quotient.factor (antitone_nat_of_succ_le hJ hik) (x.val _) := by rw [hy]
+        _ = x.val i := x.property i _ hik
     have hti := ht i
     rw [nhds_discrete] at hti
     rw [hyi]
@@ -143,8 +151,8 @@ private theorem exists_forall_proj_eq_mem_of_isOpen {A : Type u} [CommRing A] (J
 `a ∈ J m`. -/
 private theorem mem_of_proj_eq_zero {A : Type u} [CommRing A] (J : ℕ → Ideal A)
     (hJ : ∀ n, J (n + 1) ≤ J n) {x : IdealSequenceLimit A J hJ} {m k : ℕ} (hmk : m ≤ k)
-    (hx : x.1 m = 0) {a : A} (ha : Ideal.Quotient.mk (J k) a = x.1 k) : a ∈ J m := by
-  rw [← Ideal.Quotient.eq_zero_iff_mem, ← hx, ← x.2 m k hmk, ← ha]
+    (hx : x.val m = 0) {a : A} (ha : Ideal.Quotient.mk (J k) a = x.val k) : a ∈ J m := by
+  rw [← Ideal.Quotient.eq_zero_iff_mem, ← hx, ← x.property m k hmk, ← ha]
   simp
 
 /-- The kernels of the evaluations at the indices form a neighbourhood basis of zero in the
@@ -223,7 +231,7 @@ theorem idealSequenceLimit_completeSpace_and_t2Space {A : Type u} [CommRing A]
           hN m p (le_max_right _ _) (N m) le_rfl
         have h3 : Ideal.Quotient.factor (antitone_nat_of_succ_le hJ hnm)
             (idealSequenceLimitProj J hJ m (u p)) = idealSequenceLimitProj J hJ n (u p) :=
-          (u p).2 n m hnm
+          (u p).property n m hnm
         simpa only [← h1, ← h2] using h3⟩
     refine ⟨z, ?_⟩
     have hsub : Tendsto (fun k : ℕ ↦ u k - z) atTop (nhds (0 : IdealSequenceLimit A J hJ)) := by
@@ -339,7 +347,7 @@ private lemma exists_positive_power_sequence
     exact Nat.succ_pos _
   · intro n
     have hk := Classical.choose_spec (hpow (stage n) n)
-    show f n ^ (Classical.choose (hpow (stage n) n) + 1) ∈ J (stage n)
+    change f n ^ (Classical.choose (hpow (stage n) n) + 1) ∈ J (stage n)
     rw [pow_succ]
     exact Ideal.mul_mem_right (f n) (J (stage n)) hk
   · ext p
@@ -349,13 +357,13 @@ private lemma exists_positive_power_sequence
         (PrimeSpectrum.mem_zeroLocus p _).mp hp
       apply (PrimeSpectrum.mem_zeroLocus p _).mpr
       rintro x ⟨n, rfl⟩
-      exact p.2.mem_of_pow_mem (e n) (hp' ⟨n, rfl⟩)
+      exact p.isPrime.mem_of_pow_mem (e n) (hp' ⟨n, rfl⟩)
     · intro hp
       have hp' : Set.range f ⊆ p.asIdeal :=
         (PrimeSpectrum.mem_zeroLocus p _).mp hp
       apply (PrimeSpectrum.mem_zeroLocus p _).mpr
       rintro x ⟨n, rfl⟩
-      exact (p.2.pow_mem_iff_mem (e n) (by positivity)).2 (hp' ⟨n, rfl⟩)
+      exact (p.isPrime.pow_mem_iff_mem (e n) (by positivity)).2 (hp' ⟨n, rfl⟩)
 
 /-- The diagonal ring homomorphism from `A` to the inverse limit of the quotients `A ⧸ J n`,
 sending `a` to the compatible family of its residue classes. -/
@@ -379,7 +387,7 @@ theorem idealSequenceLimitProj_surjective {A : Type u} [CommRing A] (J : ℕ →
     intro b
     obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective b
     exact ⟨a, by
-      show (idealSequenceLimitDiagonal J hJ a).1 n = b
+      change (idealSequenceLimitDiagonal J hJ a).val n = b
       simp [idealSequenceLimitDiagonal, ha]⟩
   exact Function.Surjective.of_comp hcomp
 
@@ -410,13 +418,13 @@ private theorem exists_stage_gap_of_not_open_prefix
   let L : Ideal A := Ideal.span (f '' {i | i < m})
   let q : A →+* Q := idealSequenceLimitDiagonal J hJ
   let I : Ideal Q := L.map q
-  let U : Set Q := {x | x.1 m = 0}
+  let U : Set Q := {x | x.val m = 0}
   have hUopen : IsOpen U := by
     let : TopologicalSpace (A ⧸ J m) := ⊥
     let : DiscreteTopology (A ⧸ J m) := ⟨rfl⟩
-    have hc : Continuous (fun x : Q => x.1 m) :=
-      (continuous_apply m).comp continuous_subtype_val
-    show IsOpen ((fun x : Q => x.1 m) ⁻¹' ({0} : Set (A ⧸ J m)))
+    have hc : Continuous (fun x : Q => x.val m) :=
+      (continuous_apply m).comp continuous_subtypeVal
+    change IsOpen ((fun x : Q => x.val m) ⁻¹' ({0} : Set (A ⧸ J m)))
     exact (isOpen_discrete ({0} : Set (A ⧸ J m))).preimage hc
   have hgapAll : ∀ n, m ≤ n → J n ≤ L ⊔ J (n + 1) := by
     intro n hmn
@@ -434,14 +442,14 @@ private theorem exists_stage_gap_of_not_open_prefix
     rw [mem_closure_iff]
     intro O hO hxO
     obtain ⟨k, hmk, hk⟩ := exists_forall_proj_eq_mem_of_isOpen J hJ hO hxO m
-    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (x.1 k)
+    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (x.val k)
     have hak : a ∈ L ⊔ J k := by
       have h' := hiter (k - m)
       rw [Nat.add_sub_of_le hmk] at h'
       exact h' (mem_of_proj_eq_zero J hJ hmk hx ha)
     obtain ⟨b, hb, c, hc, hbc⟩ := Submodule.mem_sup.mp hak
     refine ⟨q b, hk _ ?_, Ideal.mem_map_of_mem q hb⟩
-    show Ideal.Quotient.mk (J k) b = x.1 k
+    change Ideal.Quotient.mk (J k) b = x.val k
     rw [← ha]
     apply (Ideal.Quotient.mk_eq_mk_iff_sub_mem b a).2
     rw [← hbc]
@@ -499,7 +507,7 @@ private lemma no_gap_at_every_finite_prefix
       have hmi : m ≤ i := by omega
       have hst : phi m + 1 ≤ stage i + 1 := Nat.succ_le_succ (hstage m i hmi)
       exact (antitone_nat_of_succ_le hJ.1 hst) (heJ i)
-  obtain ⟨x, hxJ, hxnot⟩ := SetLike.not_le_iff_exists.mp
+  obtain ⟨x, hxJ, hxnot⟩ := IsConcreteLE.not_le_iff_exists.mp
     (Classical.choose_spec (hgap m)).2
   have hxK : x ∈ K := hnK
     ((antitone_nat_of_succ_le hJ.1 (hphi m)) hxJ)
@@ -554,7 +562,7 @@ theorem isAdic_and_exists_fg_idealOfDefinition_of_squareCofinal
   let L : Ideal Q := idealSequenceLimitPrefixIdeal J' hJ'dec f m
   let C : Ideal Q := L.topologicalClosure
   have hCopen : IsOpen (C : Set Q) := by
-    show IsOpen (closure (L : Set Q))
+    change IsOpen (closure (L : Set Q))
     exact hprefixOpen
   let π (n : ℕ) : Q →+* A ⧸ J' n := idealSequenceLimitProj J' hJ'dec n
   let K (n : ℕ) : Ideal Q := RingHom.ker (π n)
@@ -580,9 +588,9 @@ theorem isAdic_and_exists_fg_idealOfDefinition_of_squareCofinal
     apply Ideal.mem_radical_iff.mpr
     obtain ⟨k, hk⟩ := hpow' n i
     refine ⟨k, ?_⟩
-    show (π n) (idealSequenceLimitDiagonal J' hJ'dec (f i) ^ k) = 0
+    change (π n) (idealSequenceLimitDiagonal J' hJ'dec (f i) ^ k) = 0
     rw [map_pow]
-    show Ideal.Quotient.mk (J' n) (f i ^ k) = 0
+    change Ideal.Quotient.mk (J' n) (f i ^ k) = 0
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hk
   have hLpow (n : ℕ) : ∃ r, L ^ r ≤ K n :=
     Ideal.exists_pow_le_of_le_radical_of_fg (hLrad n) hLfg
@@ -610,7 +618,7 @@ theorem isAdic_and_exists_fg_idealOfDefinition_of_squareCofinal
     rw [mem_closure_iff]
     intro O hO hxO
     obtain ⟨k, hjk, hk⟩ := exists_forall_proj_eq_mem_of_isOpen J' hJ'dec hO hxO j
-    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (x.1 k)
+    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (x.val k)
     exact ⟨idealSequenceLimitDiagonal J' hJ'dec a, hk _ ha,
       a, mem_of_proj_eq_zero J' hJ'dec hjk (RingHom.mem_ker.mp hx) ha, rfl⟩
   obtain ⟨N, hNC⟩ := hKernelBasis (C : Set Q) (hCopen.mem_nhds (Ideal.zero_mem C))
@@ -690,21 +698,21 @@ theorem isAdic_and_exists_fg_idealOfDefinition_of_squareCofinal
     obtain ⟨c, hc⟩ := p.mkQ_surjective z
     let O : Set Q := {x | (c : Q) - x ∈ (C ^ 2).topologicalClosure}
     have hOopen : IsOpen O := by
-      show IsOpen ((fun x : Q => (c : Q) - x) ⁻¹'
+      change IsOpen ((fun x : Q => (c : Q) - x) ⁻¹'
         ((C ^ 2).topologicalClosure : Set Q))
       exact hI2open.preimage (continuous_const.sub continuous_id)
     have hcO : (c : Q) ∈ O := by simp [O]
     obtain ⟨l, hlO, hlL⟩ :=
-      (mem_closure_iff.mp (show (c : Q) ∈ closure (L : Set Q) from c.2))
+      (mem_closure_iff.mp (show (c : Q) ∈ closure (L : Set Q) from c.property))
         O hOopen hcO
     let lC : C := ⟨l, hLC hlL⟩
     have hdiff : c - lC ∈ p := by
-      show ((c - lC : C) : Q) ∈ (C ^ 2).topologicalClosure
+      change ((c - lC : C) : Q) ∈ (C ^ 2).topologicalClosure
       exact hlO
     have hquot : Submodule.mkQ p c = Submodule.mkQ p lC :=
       (Submodule.Quotient.eq p).2 hdiff
     refine ⟨⟨l, hlL⟩, ?_⟩
-    show Submodule.mkQ p lC = z
+    change Submodule.mkQ p lC = z
     rw [← hc]
     exact hquot.symm
   have hcotangentFinite : Module.Finite Q cotangent := by
@@ -802,8 +810,8 @@ def countableCompletionKernel (J' : ℕ → Ideal A) (hJ'dec : ∀ n, J' (n + 1)
 theorem countableCompletionKernel_antitone (J' : ℕ → Ideal A)
     (hJ'dec : ∀ n, J' (n + 1) ≤ J' n) : Antitone (countableCompletionKernel J' hJ'dec) := by
   intro n m hnm x hx
-  have hx0 : x.1 m = 0 := RingHom.mem_ker.mp hx
-  have h := x.2 n m hnm
+  have hx0 : x.val m = 0 := RingHom.mem_ker.mp hx
+  have h := x.property n m hnm
   rw [hx0, map_zero] at h
   exact RingHom.mem_ker.mpr h.symm
 
@@ -814,25 +822,25 @@ theorem isWeakIdealOfDefinition_countableCompletionKernel {T : Set (PrimeSpectru
     (hJ'zero : ∀ n, PrimeSpectrum.zeroLocus (J' n : Set A) = T) (n : ℕ) :
     TopologicalRing.IsWeakIdealOfDefinition (countableCompletionKernel J' hJ'dec n) := by
   refine ⟨idealSequenceLimit_isOpen_ker J' hJ'dec n, fun x hx ↦ ?_⟩
-  have hx0 : x.1 n = 0 := RingHom.mem_ker.mp hx
-  have hcoordNil : ∀ k : ℕ, ∃ r : ℕ, (x.1 k) ^ r = 0 := by
+  have hx0 : x.val n = 0 := RingHom.mem_ker.mp hx
+  have hcoordNil : ∀ k : ℕ, ∃ r : ℕ, (x.val k) ^ r = 0 := by
     intro k
     rcases le_total k n with hkn | hnk
     · refine ⟨1, ?_⟩
-      have hfac := x.2 k n hkn
+      have hfac := x.property k n hkn
       rw [hx0, map_zero] at hfac
       rw [pow_one, ← hfac]
     · refine ker_factor_le_nilradical (antitone_nat_of_succ_le hJ'dec hnk)
         ((hJ'zero n).trans (hJ'zero k).symm) (RingHom.mem_ker.mpr ?_)
       rw [← hx0]
-      exact x.2 n k hnk
+      exact x.property n k hnk
   rw [IsTopologicallyNilpotent, (idealSequenceLimit_hasBasis_nhds_zero J' hJ'dec).tendsto_right_iff]
   intro j _
   obtain ⟨r, hr⟩ := hcoordNil j
   refine Filter.eventually_atTop.2 ⟨r, fun m hm ↦ ?_⟩
   refine RingHom.mem_ker.mpr ?_
   rw [idealSequenceLimitProj_apply]
-  have hpow : (x ^ m).1 j = (x.1 j) ^ m := rfl
+  have hpow : (x ^ m).val j = (x.val j) ^ m := rfl
   rw [hpow]
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hm
   rw [pow_add, hr, zero_mul]
@@ -884,15 +892,15 @@ private theorem isThickening_countableNeighbourhood_map (B : BigFppfSite.{u}) (S
     ker_factor_le_nilradical hle ((hJ'zero n.down).trans (hJ'zero m.down).symm)
   have hqSurj : Function.Surjective q := Ideal.Quotient.factor_surjective hle
   have hsurj : Function.Surjective (Spec.map (CommRingCat.ofHom q)).base := by
-    show Function.Surjective (PrimeSpectrum.comap q)
+    change Function.Surjective (PrimeSpectrum.comap q)
     intro p
     refine ⟨⟨p.asIdeal.map q, Ideal.map_isPrime_of_surjective hqSurj
       (hker.trans (nilradical_le_prime p.asIdeal))⟩, ?_⟩
     apply PrimeSpectrum.ext
-    show (p.asIdeal.map q).comap q = p.asIdeal
+    change (p.asIdeal.map q).comap q = p.asIdeal
     rw [Ideal.comap_map_of_surjective q hqSurj p.asIdeal, ← RingHom.ker_eq_comap_bot,
       sup_eq_left.mpr (hker.trans (nilradical_le_prime p.asIdeal))]
-  show Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom q))
+  change Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom q))
   exact ⟨IsClosedImmersion.spec_of_surjective (CommRingCat.ofHom q) hqSurj, hsurj⟩
 
 /-- The completion of `Spec A` along `T`, presented by a countable cofinal sequence of ideals,
@@ -955,10 +963,10 @@ private theorem countableCompletionQuotientEquiv_comp_mk_comp_diagonal (J' : ℕ
         (Ideal.Quotient.mk (countableCompletionKernel J' hJ'dec n))).comp
       (idealSequenceLimitDiagonal J' hJ'dec) = Ideal.Quotient.mk (J' n) := by
   refine RingHom.ext fun a ↦ ?_
-  show countableCompletionQuotientEquiv J' hJ'dec n
+  change countableCompletionQuotientEquiv J' hJ'dec n
     (Ideal.Quotient.mk _ (idealSequenceLimitDiagonal J' hJ'dec a)) = _
   rw [countableCompletionQuotientEquiv_mk]
-  show (idealSequenceLimitDiagonal J' hJ'dec a).1 n = Ideal.Quotient.mk (J' n) a
+  change (idealSequenceLimitDiagonal J' hJ'dec a).val n = Ideal.Quotient.mk (J' n) a
   simp [idealSequenceLimitDiagonal]
 
 /-- The inverse limit of a decreasing sequence of ideals of `A` all cutting out the same closed
@@ -971,15 +979,15 @@ def countableCompletionQuotientSystem (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS
     QuotientSystem B S hS (IdealSequenceLimit A J' hJ'dec) where
   inSite := by
     intro L
-    obtain ⟨n, hker⟩ := exists_countableCompletionKernel_le J' hJ'dec L.1 L.2.1
-    let g : A ⧸ J' n →+* IdealSequenceLimit A J' hJ'dec ⧸ L.1 :=
+    obtain ⟨n, hker⟩ := exists_countableCompletionKernel_le J' hJ'dec L.val L.property.1
+    let g : A ⧸ J' n →+* IdealSequenceLimit A J' hJ'dec ⧸ L.val :=
       Ideal.Quotient.lift (J' n)
-        ((Ideal.Quotient.mk L.1).comp (idealSequenceLimitDiagonal J' hJ'dec)) (by
+        ((Ideal.Quotient.mk L.val).comp (idealSequenceLimitDiagonal J' hJ'dec)) (by
           intro a ha
           refine Ideal.Quotient.eq_zero_iff_mem.mpr (hker ?_)
           refine RingHom.mem_ker.mpr ?_
           rw [idealSequenceLimitProj_apply]
-          change (idealSequenceLimitDiagonal J' hJ'dec a).1 n = 0
+          change (idealSequenceLimitDiagonal J' hJ'dec a).val n = 0
           simpa [idealSequenceLimitDiagonal] using
             (Ideal.Quotient.eq_zero_iff_mem (I := J' n)).mpr ha)
     have hgsurj : Function.Surjective g := by
@@ -993,24 +1001,24 @@ def countableCompletionQuotientSystem (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS
           Ideal.Quotient.mk (J' n) a := by
         rw [idealSequenceLimitProj_apply]
         simp [idealSequenceLimitDiagonal]
-      have hdiff : c - idealSequenceLimitDiagonal J' hJ'dec a ∈ L.1 := by
+      have hdiff : c - idealSequenceLimitDiagonal J' hJ'dec a ∈ L.val := by
         refine hker (RingHom.mem_ker.mpr ?_)
         change idealSequenceLimitProj J' hJ'dec n (c - idealSequenceLimitDiagonal J' hJ'dec a)
           = 0
         rw [map_sub, hof, ← ha, sub_self]
-      simpa [neg_sub] using L.1.neg_mem hdiff
+      simpa [neg_sub] using L.val.neg_mem hdiff
     let _ : IsClosedImmersion (Spec.map (CommRingCat.ofHom g)) :=
       IsClosedImmersion.spec_of_surjective _ hgsurj
     exact Scheme.size_lt_of_isClosedImmersion (Spec.map (CommRingCat.ofHom g))
       (contains_spec_quotient B hA (J' n))
   overS := fun L ↦
-    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.1)) ≫
+    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.val)) ≫
       Spec.map (CommRingCat.ofHom (idealSequenceLimitDiagonal J' hJ'dec)) ≫ f
   compatible := by
     intro L M h
     have hstage : Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.1)) =
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.1)) := by
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.val)) =
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.val)) := by
       rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, Ideal.Quotient.factor_comp_mk]
     exact congrArg (fun k ↦ k ≫
       Spec.map (CommRingCat.ofHom (idealSequenceLimitDiagonal J' hJ'dec)) ≫ f) hstage
@@ -1035,7 +1043,7 @@ theorem final_countableCompletionKernelIndex {T : Set (PrimeSpectrum A)} (J' : �
     (countableCompletionKernelIndex J' hJ'dec hJ'zero).monotone.functor.Final := by
   refine (countableCompletionKernelIndex J' hJ'dec hJ'zero).monotone.final_functor_iff.mpr
     fun L ↦ ?_
-  obtain ⟨n, hn⟩ := exists_countableCompletionKernel_le J' hJ'dec L.1 L.2.1
+  obtain ⟨n, hn⟩ := exists_countableCompletionKernel_le J' hJ'dec L.val L.property.1
   exact ⟨ULift.up n, hn⟩
 
 /-- The `n`-th quotient stage of the completion is the quotient spectrum of the inverse limit
@@ -1083,7 +1091,7 @@ theorem countableKernelStageIso_naturality (B : BigFppfSite.{u}) (S : Scheme.{u}
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hle)) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hle)) ≫
       Spec.map (CommRingCat.ofHom
         (countableCompletionQuotientEquiv J' hJ'dec m.down).toRingHom) =
     Spec.map (CommRingCat.ofHom
@@ -1094,13 +1102,13 @@ theorem countableKernelStageIso_naturality (B : BigFppfSite.{u}) (S : Scheme.{u}
   apply CommRingCat.hom_ext
   refine RingHom.ext fun y ↦ ?_
   obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective y
-  show Ideal.Quotient.factor hle (countableCompletionQuotientEquiv J' hJ'dec m.down
+  change Ideal.Quotient.factor hle (countableCompletionQuotientEquiv J' hJ'dec m.down
       (Ideal.Quotient.mk _ c)) =
     countableCompletionQuotientEquiv J' hJ'dec n.down
       (Ideal.Quotient.factor hK (Ideal.Quotient.mk _ c))
   rw [countableCompletionQuotientEquiv_mk, Ideal.Quotient.factor_mk,
     countableCompletionQuotientEquiv_mk]
-  exact c.2 n.down m.down hd
+  exact c.property n.down m.down hd
 
 /-- The diagram of quotient spectra of a countable cofinal sequence of ideals is the diagram of
 quotient spectra of the inverse limit along the kernels of its projections. -/
@@ -1207,15 +1215,17 @@ theorem isAdicStar_of_squareCofinal (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS :
     idealSequenceLimitTopology A J' hJ'dec, isTopologicalRing_idealSequenceLimit A J' hJ'dec,
     isLinearTopology_idealSequenceLimit A J' hJ'dec, ⟨hwa, ⟨pres⟩⟩, hQAdic, JQ, hJQdef, hJQfg⟩
 
-/-- **Stacks 0APW (1).** Let `T ⊆ Spec A` be a closed set cut out by countably many equations
-`e : ℕ → A`, and suppose the completion `X_{/T}` of `X = Spec A` along `T` is countably indexed,
-in the sense that some decreasing sequence `J` of ideals cutting out `T` is cofinal among all
-ideals cutting out `T`. Then `X_{/T}`, which is the colimit of the quotient spectra
-`Spec (A ⧸ J n)`, is adic\*. The presenting ring is the inverse limit `lim A ⧸ J' n` along a
-square-cofinal reindexing `J' = J ∘ idx` of `J`; passing to that subsequence does not change the
-colimit, since the reindexing functor is final. -/
-@[stacks 0APW "clause (1): a countably indexed completion whose closed set is cut out by \
-countably many equations is adic star"]
+/-- **The sheaf-level form of clause (1) of Stacks 0APW, for a given cofinal sequence.** Let
+`T ⊆ Spec A` be a closed set cut out by countably many equations `e : ℕ → A`, and let `J` be a
+decreasing sequence of ideals cutting out `T` and cofinal among all ideals cutting out `T`. Then
+the colimit of the quotient spectra `Spec (A ⧸ J n)` is adic\*. The presenting ring is the
+inverse limit `lim A ⧸ J' n` along a square-cofinal reindexing `J' = J ∘ idx` of `J`; passing to
+that subsequence does not change the colimit, since the reindexing functor is final.
+
+This takes the cofinal sequence as data rather than the countable indexedness of `X_{/T}`, and
+concludes for the colimit rather than for `X_{/T}`. Stacks 0APW (1) as stated, for the formal
+completion with the hypothesis of Stacks 0AIJ, is
+`AlgebraicGeometry.FormalSpace.isAdicStar_zeroLocusCompletion_of_isCountablyIndexed`. -/
 theorem isAdicStar_countableCompletion (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (f : Spec (.of A) ⟶ S) (hA : B.Contains (Spec (.of A)))
     {T : Set (PrimeSpectrum A)} (J : ℕ → Ideal A) (hJ : IsCofinalVanishingSequence A T J)

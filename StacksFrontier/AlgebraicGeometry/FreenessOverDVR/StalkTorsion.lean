@@ -95,26 +95,28 @@ theorem exists_forall_germ_pow_mul_eq_zero [IsNoetherian X] (t : Γ(X, ⊤)) :
     ∃ k : ℕ, ∀ (x : X) (a : X.presheaf.stalk x) (j : ℕ),
       (X.presheaf.Γgerm x).hom t ^ j * a = 0 → (X.presheaf.Γgerm x).hom t ^ k * a = 0 := by
   classical
-  have hloc : ∀ U : X.affineOpens, ∃ e : ℕ, ∀ x (hx : x ∈ U.1) (a : X.presheaf.stalk x)
+  have hloc : ∀ U : X.affineOpens, ∃ e : ℕ, ∀ x (hx : x ∈ U.val) (a : X.presheaf.stalk x)
       (j : ℕ), (X.presheaf.Γgerm x).hom t ^ j * a = 0 → (X.presheaf.Γgerm x).hom t ^ e * a = 0 := by
     intro U
-    have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
     obtain ⟨e, he⟩ := exists_forall_pow_mul_eq_zero_of_isNoetherianRing
-      (X.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op t)
+      (X.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op t)
     refine ⟨e, fun x hx a j ha => ?_⟩
-    let : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
+    let : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
       TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hx⟩
-    have hL : IsLocalization.AtPrime (X.presheaf.stalk x) (U.2.primeIdealOf ⟨x, hx⟩).asIdeal :=
-      U.2.isLocalization_stalk ⟨x, hx⟩
-    have hgerm : algebraMap Γ(X, U.1) (X.presheaf.stalk x)
-        (X.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op t) = (X.presheaf.Γgerm x).hom t :=
+    have hL : IsLocalization.AtPrime (X.presheaf.stalk x) (U.property.primeIdealOf
+        ⟨x, hx⟩).asIdeal :=
+      U.property.isLocalization_stalk ⟨x, hx⟩
+    have hgerm : algebraMap Γ(X, U.val) (X.presheaf.stalk x)
+        (X.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op t) = (X.presheaf.Γgerm x).hom t :=
       X.presheaf.Γgerm_res_apply x hx t
     rw [← hgerm] at ha ⊢
-    exact pow_mul_eq_zero_of_isLocalization (U.2.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl he a j
+    exact pow_mul_eq_zero_of_isLocalization (U.property.primeIdealOf
+        ⟨x, hx⟩).asIdeal.primeCompl he a j
       ha
   choose e he using hloc
-  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens => (U.1 : Set X))
-    (fun U => U.1.isOpen) (fun x _ => by
+  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens => (U.val : Set X))
+    (fun U => U.val.isOpen) (fun x _ => by
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := (X.isBasis_affineOpens).exists_subset_of_mem_open
         (Set.mem_univ x) isOpen_univ
       exact Set.mem_iUnion.2 ⟨⟨V, hV⟩, hxV⟩)

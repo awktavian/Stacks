@@ -55,6 +55,8 @@ Nothing here is registered.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedToposHom_pullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -62,11 +64,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -167,8 +164,11 @@ theorem pullbackModulesCompIso_symm_trans_compTwoIso (f : X ⟶ Y) (g : Y ⟶ Z)
       (smallEtaleRingedToposHom_compTwoIso B S hS f g).pullbackModulesIso =
       (eqToIso (toModulesHom_pullbackModules_eq_modulePullback B S hS (f ≫ g)) ≪≫
         (modulePullbackCompIso B S hS f g).symm ≪≫
-        eqToIso (congrArg₂ (fun (a : Modules.{u, u} B S hS Z.1 Z.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
-          (b : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2) => a ⋙ b)
+        eqToIso (congrArg₂
+            (fun
+            (a : Modules.{u, u} B S hS Z.obj Z.property ⥤ Modules.{u, u} B S hS Y.obj Y.property)
+          (b : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj
+              X.property) => a ⋙ b)
           (toModulesHom_pullbackModules_eq_modulePullback B S hS g).symm
           (toModulesHom_pullbackModules_eq_modulePullback B S hS f).symm)).symm := by
   rw [pullbackModulesIso_compTwoIso, ← modulePullbackDataTopos_compIso_symm_eq]

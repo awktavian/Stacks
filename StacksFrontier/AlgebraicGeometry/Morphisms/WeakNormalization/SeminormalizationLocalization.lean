@@ -12,15 +12,20 @@ on the base.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_relativeSeminormalization_localization_iff` characterizes the localized
-  relative seminormalization as the localization of the original relative seminormalization.
+* `AlgebraicGeometry.isDominant_spec_localization_of_isDominant`: dominance of `Spec B → Spec A`
+  passes to `Spec(S⁻¹B) → Spec(S⁻¹A)`.
+* `AlgebraicGeometry.mem_relativeSeminormalization_localization_iff_fraction` characterizes the
+  localized relative seminormalization as the localization of the original relative
+  seminormalization.
 
 ## Implementation notes
 
 The equality of the two subalgebras is expressed elementwise in an arbitrary pair of localization
 rings, and the right-hand side is the usual fraction description of the localization of the
-original subalgebra. The dominance hypothesis for the localized map is an explicit argument,
-because it is an argument of the chosen relative seminormalization.
+original subalgebra. The localized relative seminormalization takes a proof that the localized
+map is dominant; the main theorem supplies the one derived from the dominance of the original
+map, and `AlgebraicGeometry.mem_relativeSeminormalization_localization_iff` accepts any such
+proof.
 
 Both inclusions go through the square-cube criterion
 `AlgebraicGeometry.universalHomeomorphism_and_residueFieldIso_iff_finite_adjoin_square_cube`. For
@@ -116,7 +121,7 @@ private theorem special_element_mem_relativeSeminormalization
     { toRingHom := X.val.toRingHom
       commutes' := by
         intro a
-        show X.val (fAX a) = algebraMap A B a
+        change X.val (fAX a) = algebraMap A B a
         simp [fAX] }
   have : UniversalHomeomorphism
       (Scheme.Spec.map (CommRingCat.ofHom fAX).op) := hcomp
@@ -126,7 +131,7 @@ private theorem special_element_mem_relativeSeminormalization
 private theorem residueFieldMap_isIso_of_stalkMap_isIso
     {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X)
     (h : IsIso (f.stalkMap x)) : IsIso (f.residueFieldMap x) := by
-  show IsIso (CommRingCat.ofHom (IsLocalRing.ResidueField.map (f.stalkMap x).hom))
+  change IsIso (CommRingCat.ofHom (IsLocalRing.ResidueField.map (f.stalkMap x).hom))
   let e := asIso (f.stalkMap x)
   let er := RingEquiv.ofBijective e.hom.hom (ConcreteCategory.bijective_of_isIso e.hom)
   have hmap : IsLocalRing.ResidueField.map (f.stalkMap x).hom =
@@ -150,7 +155,7 @@ private theorem localized_stalkMap_isIso
     apply e.injective
     simp [e.commutes]
   have hmap : i.inv ≫ qL = qT := by
-    show Scheme.Spec.map (e.toRingEquiv.toCommRingCatIso.inv.op) ≫
+    change Scheme.Spec.map (e.toRingEquiv.toCommRingCatIso.inv.op) ≫
       Scheme.Spec.map ((CommRingCat.ofHom (algebraMap A (Localization S))).op) =
       Scheme.Spec.map ((CommRingCat.ofHom (algebraMap A T)).op)
     rw [← Scheme.Spec.map_comp]
@@ -159,9 +164,9 @@ private theorem localized_stalkMap_isIso
   have hcomp : IsIso ((i.inv ≫ qL).stalkMap x) := by
     rw [Scheme.Hom.stalkMap_comp]
     exact IsIso.comp_isIso'
-      (AlgebraicGeometry.isIso_SpecMap_stakMap_localization
+      (AlgebraicGeometry.isIso_specMap_stalkMap_localization
         (CommRingCat.of A) S (i.inv x)) inferInstance
-  show IsIso (qT.stalkMap x)
+  change IsIso (qT.stalkMap x)
   rw [← hmap]
   exact hcomp
 
@@ -223,7 +228,7 @@ private theorem localized_square_cube_numerator_contradiction
   let RE := Localization (T.map E.toSubring.subtype)
   have hmon : T.map E.toSubring.subtype = SB := by
     ext z
-    show (∃ t ∈ T, E.toSubring.subtype t = z) ↔
+    change (∃ t ∈ T, E.toSubring.subtype t = z) ↔
       ∃ s ∈ S, algebraMap A B s = z
     constructor
     · rintro ⟨t, ⟨s, hs, rfl⟩, rfl⟩
@@ -245,9 +250,9 @@ private theorem localized_square_cube_numerator_contradiction
         (algebraMap E (Localization T) a) = algebraMap B (Localization SB) ((a : E) : B) := by
       simp [localizedSubalgebraRingMap, T, SB, IsLocalization.map_eq]
     have hright : cE (algebraMap E (Localization T) a) = algebraMap B RE ((a : E) : B) := by
-      show cE (algebraMap E (Localization T) a) = algebraMap B RE (E.val a)
+      change cE (algebraMap E (Localization T) a) = algebraMap B RE (E.val a)
       exact IsLocalization.map_eq T.le_comap_map (a : E)
-    show e (localizedSubalgebraRingMap S E (Localization SB)
+    change e (localizedSubalgebraRingMap S E (Localization SB)
         (algebraMap E (Localization T) a)) = cE (algebraMap E (Localization T) a)
     rw [hleft, e.commutes, hright]
   have hrange := mem_range_equiv_iff e.toRingEquiv _ _ hcomp
@@ -328,7 +333,7 @@ private theorem localizedBaseMap_universalHomeomorphism
     IsScalarTower.of_algebraMap_eq' hcomp.symm
   have hloc : IsLocalization (Algebra.algebraMapSubmonoid C S)
       (Localization (S.map (algebraMap A C))) := by
-    show IsLocalization (S.map (algebraMap A C)) _
+    change IsLocalization (S.map (algebraMap A C)) _
     infer_instance
   have hp : Algebra.IsPushout A C Aₛ (Localization (S.map (algebraMap A C))) :=
     Algebra.isPushout_of_isLocalization S Aₛ C
@@ -373,7 +378,7 @@ private theorem localizedBaseMap_residueFieldMap_isIso
   have hmap : qC ≫ q = g ≫ qA := by
     rw [← Scheme.Spec.map_comp, ← Scheme.Spec.map_comp]
     exact congrArg Scheme.Spec.map (congrArg Quiver.Hom.op hcat)
-  show (∀ x, IsIso ((Scheme.Spec.map (CommRingCat.ofHom f).op).residueFieldMap x))
+  change (∀ x, IsIso ((Scheme.Spec.map (CommRingCat.ofHom f).op).residueFieldMap x))
   intro x
   have hleft : IsIso ((qC ≫ q).residueFieldMap x) := by
     rw [Scheme.residueFieldMap_comp]
@@ -400,7 +405,7 @@ private theorem universalHomeomorphism_cancel_right
   let G := Scheme.Spec.map (CommRingCat.ofHom g).op
   let H := Scheme.Spec.map (CommRingCat.ofHom (g.comp f)).op
   have hGF : G ≫ F = H := by
-    show Scheme.Spec.map (CommRingCat.ofHom g).op ≫
+    change Scheme.Spec.map (CommRingCat.ofHom g).op ≫
       Scheme.Spec.map (CommRingCat.ofHom f).op = _
     rw [← Scheme.Spec.map_comp]
     congr 1
@@ -420,7 +425,7 @@ private theorem universalHomeomorphism_cancel_right
         Scheme.Spec.obj (Opposite.op (CommRingCat.of D)) => φ ≫ G) := by
     intro K hK φ ψ hφψ
     apply hfields K
-    show φ ≫ H = ψ ≫ H
+    change φ ≫ H = ψ ≫ H
     rw [← hGF]
     change φ ≫ G = ψ ≫ G at hφψ
     simpa [Category.assoc] using congrArg (fun q => q ≫ F) hφψ
@@ -445,7 +450,7 @@ private theorem localized_subalgebra_range_iff_fraction
     x ∈ Set.range (localizedSubalgebraRingMap S E Bₛ) ↔
       ∃ b : B, b ∈ E ∧ ∃ s : S,
         x = IsLocalization.mk' Bₛ b
-          ⟨algebraMap A B s.1, Submonoid.mem_map.mpr ⟨s.1, s.2, rfl⟩⟩ := by
+          ⟨algebraMap A B s.val, Submonoid.mem_map.mpr ⟨s.val, s.property, rfl⟩⟩ := by
   let SC := S.map (algebraMap A E)
   let SB := S.map (algebraMap A B)
   let f := localizedSubalgebraRingMap S E Bₛ
@@ -453,9 +458,9 @@ private theorem localized_subalgebra_range_iff_fraction
   constructor
   · rintro ⟨z, hz⟩
     obtain ⟨b, t, ht⟩ := IsLocalization.exists_mk'_eq SC z
-    obtain ⟨s, hs, hts⟩ := Submonoid.mem_map.mp t.2
-    refine ⟨b, b.2, ⟨s, hs⟩, ?_⟩
-    have hden : (E.val t.1 : B) = algebraMap A B s := by
+    obtain ⟨s, hs, hts⟩ := Submonoid.mem_map.mp t.property
+    refine ⟨b, b.property, ⟨s, hs⟩, ?_⟩
+    have hden : (E.val t.val : B) = algebraMap A B s := by
       rw [← hts]
       simp
     calc
@@ -463,7 +468,7 @@ private theorem localized_subalgebra_range_iff_fraction
       _ = f (IsLocalization.mk' (Localization SC) b t) := by rw [ht]
       _ = IsLocalization.mk' Bₛ (b : B)
           ⟨algebraMap A B s, Submonoid.mem_map.mpr ⟨s, hs, rfl⟩⟩ := by
-            show (IsLocalization.map (M := SC) (S := Localization SC)
+            change (IsLocalization.map (M := SC) (S := Localization SC)
               (T := SB) Bₛ E.val hSC)
               (IsLocalization.mk' (Localization SC) b t) = _
             rw [IsLocalization.map_mk']
@@ -471,17 +476,53 @@ private theorem localized_subalgebra_range_iff_fraction
             exact Subtype.ext hden
   · rintro ⟨b, hb, s, rfl⟩
     refine ⟨IsLocalization.mk' (Localization SC) ⟨b, hb⟩
-      ⟨algebraMap A E s.1, Submonoid.mem_map.mpr ⟨s.1, s.2, rfl⟩⟩, ?_⟩
-    show (IsLocalization.map (M := SC) (S := Localization SC)
+      ⟨algebraMap A E s.val, Submonoid.mem_map.mpr ⟨s.val, s.property, rfl⟩⟩, ?_⟩
+    change (IsLocalization.map (M := SC) (S := Localization SC)
       (T := SB) Bₛ E.val hSC)
       (IsLocalization.mk' (Localization SC) ⟨b, hb⟩
-        ⟨algebraMap A E s.1, Submonoid.mem_map.mpr ⟨s.1, s.2, rfl⟩⟩) = _
+        ⟨algebraMap A E s.val, Submonoid.mem_map.mpr ⟨s.val, s.property, rfl⟩⟩) = _
     rw [IsLocalization.map_mk']
     congr 1
 
+/-- If `Spec B → Spec A` is dominant, then so is `Spec(S⁻¹B) → Spec(S⁻¹A)` for every submonoid
+`S` of `A`: an element of the kernel of `S⁻¹A → S⁻¹B` is a fraction `a / s` with `t a` in the
+kernel of `A → B` for some `t ∈ S`, hence nilpotent. -/
+public theorem isDominant_spec_localization_of_isDominant
+    (A B Aₛ Bₛ : Type u) [CommRing A] [CommRing B] [CommRing Aₛ] [CommRing Bₛ]
+    [Algebra A B] (S : Submonoid A)
+    [Algebra A Aₛ] [IsLocalization S Aₛ]
+    [Algebra B Bₛ] [IsLocalization (S.map (algebraMap A B)) Bₛ]
+    [Algebra A Bₛ] [IsScalarTower A B Bₛ]
+    [Algebra Aₛ Bₛ] [IsScalarTower A Aₛ Bₛ]
+    (hdom : IsDominant
+      (Scheme.Spec.map (CommRingCat.ofHom (algebraMap A B)).op)) :
+    IsDominant (Scheme.Spec.map (CommRingCat.ofHom (algebraMap Aₛ Bₛ)).op) := by
+  have hker : RingHom.ker (algebraMap A B) ≤ nilradical A := by
+    rw [← PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical]
+    exact (isDominant_iff _).mp hdom
+  rw [isDominant_iff]
+  change DenseRange (PrimeSpectrum.comap (algebraMap Aₛ Bₛ))
+  rw [PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical]
+  intro x hx
+  obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective S x
+  have ha : algebraMap Aₛ Bₛ (algebraMap A Aₛ a) = 0 := by
+    rw [← IsLocalization.mk'_spec Aₛ a s, map_mul, RingHom.mem_ker.mp hx, zero_mul]
+  rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply A B Bₛ,
+    IsLocalization.map_eq_zero_iff (S.map (algebraMap A B))] at ha
+  obtain ⟨⟨_, t, ht, rfl⟩, hta⟩ := ha
+  have hnil : algebraMap A Aₛ (t * a) ∈ nilradical Aₛ :=
+    mem_nilradical.mpr ((mem_nilradical.mp (hker (by simpa using hta))).map _)
+  obtain ⟨u, hu⟩ := IsLocalization.map_units Aₛ (⟨t, ht⟩ : S)
+  have haeq : algebraMap A Aₛ a = ↑u⁻¹ * algebraMap A Aₛ (t * a) := by
+    rw [map_mul, ← hu, ← mul_assoc, Units.inv_mul, one_mul]
+  change IsLocalization.mk' Aₛ a s ∈ nilradical Aₛ
+  rw [IsLocalization.mk'_eq_mul_mk'_one, haeq]
+  exact Ideal.mul_mem_right _ _ (Ideal.mul_mem_left _ _ hnil)
+
 /-- An element of the relative seminormalization after localization is exactly a fraction whose
-numerator belongs to the original relative seminormalization. -/
-@[stacks 0H3M]
+numerator belongs to the original relative seminormalization. The dominance of the localized map
+is taken as an argument here; `mem_relativeSeminormalization_localization_iff_fraction` derives it
+from the dominance of `Spec B → Spec A`. -/
 public theorem mem_relativeSeminormalization_localization_iff
     (A B Aₛ Bₛ : Type u) [CommRing A] [CommRing B] [CommRing Aₛ] [CommRing Bₛ]
     [Algebra A B] (S : Submonoid A)
@@ -497,7 +538,7 @@ public theorem mem_relativeSeminormalization_localization_iff
     x ∈ relativeSeminormalization Aₛ Bₛ hdomₛ ↔
       ∃ (b : B), b ∈ relativeSeminormalization A B hdom ∧
         ∃ s : S, x = IsLocalization.mk' Bₛ b
-          ⟨algebraMap A B s.1, Submonoid.mem_map.mpr ⟨s.1, s.2, rfl⟩⟩ :=
+          ⟨algebraMap A B s.val, Submonoid.mem_map.mpr ⟨s.val, s.property, rfl⟩⟩ :=
   by
   let E := relativeSeminormalization A B hdom
   let CLoc := Localization (S.map (algebraMap A E))
@@ -550,9 +591,9 @@ public theorem mem_relativeSeminormalization_localization_iff
     let SC := S.map (algebraMap A E)
     let fEB : E →+* B := E.val.toRingHom
     have hSC := map_le_comap_subalgebra_val S E
-    show Function.Injective (IsLocalization.map Bₛ fEB hSC)
+    change Function.Injective (IsLocalization.map Bₛ fEB hSC)
     have htargetLoc : IsLocalization (SC.map fEB) Bₛ := by
-      show IsLocalization ((S.map (algebraMap A E)).map E.val) Bₛ
+      change IsLocalization ((S.map (algebraMap A E)).map E.val) Bₛ
       rw [hmon]
       infer_instance
     exact @IsLocalization.map_injective_of_injective
@@ -561,7 +602,7 @@ public theorem mem_relativeSeminormalization_localization_iff
   let : Algebra CLoc D := gD.toAlgebra
   have hCDbase : gD.comp f = algebraMap Aₛ D := by
     ext a
-    show cB (f a) = algebraMap Aₛ Bₛ a
+    change cB (f a) = algebraMap Aₛ Bₛ a
     exact DFunLike.congr_fun hbase a
   let : IsScalarTower Aₛ CLoc D :=
     IsScalarTower.of_algebraMap_eq' hCDbase.symm
@@ -569,7 +610,7 @@ public theorem mem_relativeSeminormalization_localization_iff
       CommRingCat.ofHom (algebraMap Aₛ D) := CommRingCat.hom_ext_iff.mpr hCDbase
   have hmap :
       Scheme.Spec.map (CommRingCat.ofHom gD).op ≫ qLoc = qD := by
-    show Scheme.Spec.map (CommRingCat.ofHom gD).op ≫
+    change Scheme.Spec.map (CommRingCat.ofHom gD).op ≫
       Scheme.Spec.map (CommRingCat.ofHom f).op =
       Scheme.Spec.map (CommRingCat.ofHom (algebraMap Aₛ D)).op
     rw [← Scheme.Spec.map_comp]
@@ -603,7 +644,7 @@ public theorem mem_relativeSeminormalization_localization_iff
     exact IsIso.of_isIso_comp_left (qLoc.residueFieldMap (qCD z))
       (qCD.residueFieldMap z)
   have hcB' : Function.Injective (algebraMap CLoc D) := by
-    show Function.Injective gD
+    change Function.Injective gD
     intro x y hxy
     apply hcB
     exact congrArg D.val hxy
@@ -615,7 +656,7 @@ public theorem mem_relativeSeminormalization_localization_iff
     { toRingHom := D.val.toRingHom
       commutes' := by
         intro z
-        show ((gD z : D) : Bₛ) = cB z
+        change ((gD z : D) : Bₛ) = cB z
         rfl }
   let P : Subalgebra CLoc D :=
     Subalgebra.comap j (⊥ : Subalgebra CLoc Bₛ)
@@ -629,7 +670,7 @@ public theorem mem_relativeSeminormalization_localization_iff
     have hnum : ∀ k : ℕ, ∀ hk : k < n, b ⟨k, hk⟩ ∈ P := by
       intro k
       induction k using Nat.strong_induction_on with
-      | h k ih =>
+      | ind k ih =>
           intro hk
           let i : Fin n := ⟨k, hk⟩
           have hpre : Algebra.adjoin CLoc
@@ -645,7 +686,7 @@ public theorem mem_relativeSeminormalization_localization_iff
               rfl
             have hprev' := hprev
             rw [← hidx] at hprev'
-            show b jt ∈ P
+            change b jt ∈ P
             exact hprev'
           have h2 := hpre (hstep i).1
           have h3 := hpre (hstep i).2
@@ -656,10 +697,10 @@ public theorem mem_relativeSeminormalization_localization_iff
             change j (b i ^ 3) ∈ (⊥ : Subalgebra CLoc Bₛ) at h3
             simpa [map_pow] using h3
           have hr2 : (j (b i)) ^ 2 ∈ Set.range cB := by
-            show (j (b i)) ^ 2 ∈ Set.range (algebraMap CLoc Bₛ)
+            change (j (b i)) ^ 2 ∈ Set.range (algebraMap CLoc Bₛ)
             exact Algebra.mem_bot.mp h2'
           have hr3 : (j (b i)) ^ 3 ∈ Set.range cB := by
-            show (j (b i)) ^ 3 ∈ Set.range (algebraMap CLoc Bₛ)
+            change (j (b i)) ^ 3 ∈ Set.range (algebraMap CLoc Bₛ)
             exact Algebra.mem_bot.mp h3'
           have hmem := localized_relativeSeminormalization_range_square_cube_closed
             S (Bₛ := Bₛ) hdom (j (b i)) hr2 hr3
@@ -678,12 +719,37 @@ public theorem mem_relativeSeminormalization_localization_iff
       exact hgen i
     have hdP : d ∈ P := hpre (hsubset (by simp))
     have hdbot : j d ∈ (⊥ : Subalgebra CLoc Bₛ) := hdP
-    show y ∈ Set.range cB
-    show j d ∈ Set.range (algebraMap CLoc Bₛ)
+    change y ∈ Set.range cB
+    change j d ∈ Set.range (algebraMap CLoc Bₛ)
     exact Algebra.mem_bot.mp hdbot
   have heq : x ∈ D ↔ x ∈ Set.range cB :=
     ⟨hrev x, by rintro ⟨z, rfl⟩; exact hmax z⟩
   exact heq.trans (localized_subalgebra_range_iff_fraction S E x)
+
+/-- Formation of the relative seminormalization commutes with localization: for a ring map
+`A → B` inducing a dominant morphism `Spec B → Spec A` and a submonoid `S` of `A`, the map
+`Spec(S⁻¹B) → Spec(S⁻¹A)` is dominant (`isDominant_spec_localization_of_isDominant`), and an
+element of `S⁻¹B` lies in `(S⁻¹B)'` exactly when it is a fraction `b / s` with `b ∈ B'` and
+`s ∈ S`, that is, `(S⁻¹B)' = S⁻¹B'`. -/
+@[stacks 0H3M "The equality `S⁻¹B' = (S⁻¹B)'` of subalgebras of `S⁻¹B`, stated elementwise
+for any localizations `S⁻¹A` and `S⁻¹B`; the dominance of the localized map, which `(S⁻¹B)'`
+requires, is derived from that of `Spec B → Spec A`."]
+public theorem mem_relativeSeminormalization_localization_iff_fraction
+    (A B Aₛ Bₛ : Type u) [CommRing A] [CommRing B] [CommRing Aₛ] [CommRing Bₛ]
+    [Algebra A B] (S : Submonoid A)
+    [Algebra A Aₛ] [IsLocalization S Aₛ]
+    [Algebra B Bₛ] [IsLocalization (S.map (algebraMap A B)) Bₛ]
+    [Algebra A Bₛ] [IsScalarTower A B Bₛ]
+    [Algebra Aₛ Bₛ] [IsScalarTower A Aₛ Bₛ]
+    (hdom : IsDominant
+      (Scheme.Spec.map (CommRingCat.ofHom (algebraMap A B)).op))
+    (x : Bₛ) :
+    x ∈ relativeSeminormalization Aₛ Bₛ
+        (isDominant_spec_localization_of_isDominant A B Aₛ Bₛ S hdom) ↔
+      ∃ (b : B), b ∈ relativeSeminormalization A B hdom ∧
+        ∃ s : S, x = IsLocalization.mk' Bₛ b
+          ⟨algebraMap A B s.val, Submonoid.mem_map.mpr ⟨s.val, s.property, rfl⟩⟩ :=
+  mem_relativeSeminormalization_localization_iff A B Aₛ Bₛ S hdom _ x
 
 end AlgebraicGeometry
 

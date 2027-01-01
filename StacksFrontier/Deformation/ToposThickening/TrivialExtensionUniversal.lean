@@ -40,14 +40,14 @@ value at `ℱ` of any left adjoint of restriction of scalars along `π^♯`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -55,7 +55,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   {i : RingedToposHom X Y}
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
 
@@ -209,11 +209,8 @@ noncomputable def trivialExtensionDescKernel (g : F ⟶ (splitRestriction i hi �
         ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).flip.obj F).obj hi.I ⟶
           (splitRestriction i hi π).obj N //
       ∀ (U : Y.Cᵒᵖ) (a : hi.I.val.obj U) (m : F.val.obj U),
-        l.val.app U (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf
-            ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-            ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
+        l.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+          ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
           (PresheafOfModules.tensorObj hi.I.val F.val)).app U
           (a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] m)) =
         trivialExtensionDescPairing hi π F g U a m } :=
@@ -235,20 +232,14 @@ theorem idealSection_smul_descKernel (g : F ⟶ (splitRestriction i hi π).obj N
     (k : (((Stacks.SheafOfModules.Tensor.sheafTensor
         ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).flip.obj F).obj hi.I).val.obj U) :
     (show (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U from idealSection hi U b) •
-      (show N.val.obj U from (trivialExtensionDescKernel hi π F g).1.val.app U k) = 0 := by
-  let p := (PresheafOfModules.sheafificationAdjunction
-    (R := Stacks.SheafOfModules.Tensor.ringSheaf
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
+      (show N.val.obj U from (trivialExtensionDescKernel hi π F g).val.val.app U k) = 0 := by
+  let p := (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+    ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
     (PresheafOfModules.tensorObj hi.I.val F.val)
-  let τ := (trivialExtensionDescKernel hi π F g).1
+  let τ := (trivialExtensionDescKernel hi π F g).val
   have : Presheaf.IsLocallySurjective Y.J ((PresheafOfModules.toPresheaf _).map p) :=
-    PresheafOfModules.isLocallySurjective_sheafificationAdjunction_unit_app (J := Y.J)
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)
+    isLocallySurjective_sheafificationForgetAdjunction_unit_app (J := Y.J)
+      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)
       (PresheafOfModules.tensorObj hi.I.val F.val)
   apply N.isSheaf.isSeparated _ _ (Presheaf.imageSieve_mem Y.J
     ((PresheafOfModules.toPresheaf _).map p) k)
@@ -273,10 +264,10 @@ theorem idealSection_smul_descKernel (g : F ⟶ (splitRestriction i hi π).obj N
       (p.app (Opposite.op V)).hom.toAddMonoidHom)
   change hi.I.val.obj (Opposite.op V) ⊗[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj
     (Opposite.op V)] F.val.obj (Opposite.op V) at x
-  induction x using TensorProduct.induction_on with
-  | zero => exact map_zero φ
+  induction x using TensorProduct.inductionOn with
   | tmul a m =>
-    refine (congrArg μ ((trivialExtensionDescKernel hi π F g).2 (Opposite.op V) a m)).trans ?_
+    refine (congrArg μ
+        ((trivialExtensionDescKernel hi π F g).property (Opposite.op V) a m)).trans ?_
     change r • ((show (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj (Opposite.op V) from
       idealSection hi (Opposite.op V) a) • (show N.val.obj (Opposite.op V) from
         g.val.app (Opposite.op V) m)) = 0
@@ -291,10 +282,10 @@ noncomputable def trivialExtensionDesc (g : F ⟶ (splitRestriction i hi π).obj
   ⟨{ app := fun U => ModuleCat.ofHom
         (X := (idealTrivialExtensionModule hi π F).val.obj U) (Y := N.val.obj U) {
           toFun := fun z => (show N.val.obj U from g.val.app U z.1) +
-            (show N.val.obj U from (trivialExtensionDescKernel hi π F g).1.val.app U z.2)
+            (show N.val.obj U from (trivialExtensionDescKernel hi π F g).val.val.app U z.2)
           map_add' := fun z z' => by
             change (show N.val.obj U from g.val.app U (z.1 + z'.1)) +
-                (show N.val.obj U from (trivialExtensionDescKernel hi π F g).1.val.app U
+                (show N.val.obj U from (trivialExtensionDescKernel hi π F g).val.val.app U
                   (z.2 + z'.2)) = _
             rw [map_add, map_add]
             exact add_add_add_comm _ _ _ _
@@ -304,7 +295,7 @@ noncomputable def trivialExtensionDesc (g : F ⟶ (splitRestriction i hi π).obj
             let T : (((Stacks.SheafOfModules.Tensor.sheafTensor
                 ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).flip.obj F).obj
                   hi.I).val.obj U →
-                N.val.obj U := fun k => (trivialExtensionDescKernel hi π F g).1.val.app U k
+                N.val.obj U := fun k => (trivialExtensionDescKernel hi π F g).val.val.app U k
             have hfst : (r • z).1 = q • z.1 := trivialExtensionModule_smul_fst hi π F _ _ U r z
             have hsnd : (r • z).2 = q • z.2 +
                 extensionPairing hi F _ (𝟙 _) U (trivializationDerivation hi π U r) z.1 :=
@@ -314,12 +305,12 @@ noncomputable def trivialExtensionDesc (g : F ⟶ (splitRestriction i hi π).obj
             have hg : G (q • z.1) = splitApp hi π U q • G z.1 :=
               (g.val.app U).hom.map_smul q z.1
             have hTa : ∀ x y, T (x + y) = T x + T y := fun x y =>
-              map_add ((trivialExtensionDescKernel hi π F g).1.val.app U).hom x y
+              map_add ((trivialExtensionDescKernel hi π F g).val.val.app U).hom x y
             have hτ : T (q • z.2) = splitApp hi π U q • T z.2 :=
-              ((trivialExtensionDescKernel hi π F g).1.val.app U).hom.map_smul q z.2
+              ((trivialExtensionDescKernel hi π F g).val.val.app U).hom.map_smul q z.2
             have hτd : T (extensionPairing hi F _ (𝟙 _) U (trivializationDerivation hi π U r) z.1) =
                 (r - splitApp hi π U q) • G z.1 :=
-              ((trivialExtensionDescKernel hi π F g).2 U _ z.1).trans
+              ((trivialExtensionDescKernel hi π F g).property U _ z.1).trans
                 (congrArg (· • G z.1) hd)
             have hr : r • T z.2 = splitApp hi π U q • T z.2 := by
               rw [← sub_eq_zero, ← sub_smul, ← hd]
@@ -330,15 +321,15 @@ noncomputable def trivialExtensionDesc (g : F ⟶ (splitRestriction i hi π).obj
      naturality := fun {U V} f => by
        ext z
        change (show N.val.obj V from g.val.app V ((F.val.map f) z.1)) +
-           (show N.val.obj V from (trivialExtensionDescKernel hi π F g).1.val.app V
+           (show N.val.obj V from (trivialExtensionDescKernel hi π F g).val.val.app V
              ((((Stacks.SheafOfModules.Tensor.sheafTensor
                ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).flip.obj F).obj
                  hi.I).val.map f z.2)) =
          N.val.map f ((show N.val.obj U from g.val.app U z.1) +
-           (show N.val.obj U from (trivialExtensionDescKernel hi π F g).1.val.app U z.2))
+           (show N.val.obj U from (trivialExtensionDescKernel hi π F g).val.val.app U z.2))
        rw [map_add]
        exact congrArg₂ (· + ·) (PresheafOfModules.naturality_apply g.val f z.1)
-         (PresheafOfModules.naturality_apply (trivialExtensionDescKernel hi π F g).1.val f z.2) }⟩
+         (PresheafOfModules.naturality_apply (trivialExtensionDescKernel hi π F g).val.val f z.2) }⟩
 
 /-- **The extension property**: `trivialExtensionDesc` restricts to `g` on `ℱ`. -/
 theorem trivialExtensionIncl_comp_desc (g : F ⟶ (splitRestriction i hi π).obj N) :
@@ -347,11 +338,11 @@ theorem trivialExtensionIncl_comp_desc (g : F ⟶ (splitRestriction i hi π).obj
   ext U m
   let T : (((Stacks.SheafOfModules.Tensor.sheafTensor
       ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).flip.obj F).obj hi.I).val.obj U →
-      N.val.obj U := fun k => (trivialExtensionDescKernel hi π F g).1.val.app U k
+      N.val.obj U := fun k => (trivialExtensionDescKernel hi π F g).val.val.app U k
   let G : F.val.obj U → N.val.obj U := fun m => g.val.app U m
   change G m + T 0 = G m
   exact (congrArg (G m + ·)
-      (map_zero ((trivialExtensionDescKernel hi π F g).1.val.app U).hom)).trans
+      (map_zero ((trivialExtensionDescKernel hi π F g).val.val.app U).hom)).trans
     (add_zero _)
 
 /-- **`ℱ ⊕ (I ⊗_O ℱ)` is `O' ⊗_{π^♯, O} ℱ`**: for any left adjoint `L` of restriction of scalars

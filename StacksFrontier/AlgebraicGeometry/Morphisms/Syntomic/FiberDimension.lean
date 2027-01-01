@@ -182,20 +182,20 @@ lemma isLocallyConstant_fiberDimensionAt {X S : Scheme.{u}} (f : X ⟶ S) (hf : 
     (Set.mem_univ (f x)) isOpen_univ
   let Vₐ : S.affineOpens := ⟨V, hV⟩
   obtain ⟨U, hxU, hUV, hstd⟩ := ((syntomicAt_tfae f x Vₐ hxV).out 1 2).mp (hf x)
-  let g := f.resLE Vₐ.1 U.1 hUV
-  have : IsAffine U.1.toScheme := U.2
-  have : IsAffine Vₐ.1.toScheme := Vₐ.2
-  let : Algebra Γ(Vₐ.1, ⊤) Γ(U.1, ⊤) := g.appTop.hom.toAlgebra
-  have hAlg : algebraMap Γ(Vₐ.1, ⊤) Γ(U.1, ⊤) = g.appTop.hom :=
+  let g := f.resLE Vₐ.val U.val hUV
+  have : IsAffine U.val.toScheme := U.property
+  have : IsAffine Vₐ.val.toScheme := Vₐ.property
+  let : Algebra Γ(Vₐ.val, ⊤) Γ(U.val, ⊤) := g.appTop.hom.toAlgebra
+  have hAlg : algebraMap Γ(Vₐ.val, ⊤) Γ(U.val, ⊤) = g.appTop.hom :=
     RingHom.algebraMap_toAlgebra _
-  have hRGC : Algebra.IsRelativeGlobalCompleteIntersection Γ(Vₐ.1, ⊤) Γ(U.1, ⊤) := hstd
+  have hRGC : Algebra.IsRelativeGlobalCompleteIntersection Γ(Vₐ.val, ⊤) Γ(U.val, ⊤) := hstd
   rcases hRGC.out with ⟨n, c, P, hP⟩
   have : P.IsRelativeGlobalCompleteIntersection := hP
-  have key (z : U.1.toScheme) : topologicalKrullDimAt (f.fiber (f (U.1.ι z)))
-      (f.asFiber (U.1.ι z)) = ((Nat.card (Fin n) - Nat.card (Fin c) : ℕ) : WithBot ℕ∞) :=
-    (fiberDimensionAt_eq_of_open_square U.1.ι f g Vₐ.1.ι (f.resLE_comp_ι hUV).symm z).symm.trans
+  have key (z : U.val.toScheme) : topologicalKrullDimAt (f.fiber (f (U.val.ι z)))
+      (f.asFiber (U.val.ι z)) = ((Nat.card (Fin n) - Nat.card (Fin c) : ℕ) : WithBot ℕ∞) :=
+    (fiberDimensionAt_eq_of_open_square U.val.ι f g Vₐ.val.ι (f.resLE_comp_ι hUV).symm z).symm.trans
       (fiberDimensionAt_affine_eq_card g hAlg P z)
-  refine ⟨U.1, U.1.2, hxU, fun y hy => ?_⟩
+  refine ⟨U.val, U.val.is_open', hxU, fun y hy => ?_⟩
   exact (key ⟨y, hy⟩).trans (key ⟨x, hxU⟩).symm
 
 /-- A syntomic morphism whose fibres have local dimension `d` at every point. -/

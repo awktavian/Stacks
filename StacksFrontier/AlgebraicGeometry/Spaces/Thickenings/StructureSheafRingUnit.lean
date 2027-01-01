@@ -99,7 +99,7 @@ algebraic spaces, as a sheaf of rings on the small étale site of the source.  T
 `AlgebraicGeometry.Space.inverseImageStructureSheaf` at the coefficient category in which the
 sheaves of modules of this development are indexed; see the implementation notes. -/
 noncomputable abbrev structureRingSheafInverseImage (f : X ⟶ Y) :=
-  pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+  pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
     (smallToposMorphismTypeU B S hS f).inverseImage (structureRingSheaf B S hS Y)
 
 /-- **The inverse-image form `f^♯ : f^{-1}𝒪_Y ⟶ 𝒪_X` of the structure map of
@@ -134,7 +134,7 @@ sets, by `Stacks.Sheaves.RingedToposModules.RingedToposHom.ringSheafMap_ringFsha
 `AlgebraicGeometry.Space.homEquiv_structureSharpInverseImageSet`. -/
 theorem ringFsharp_eq_structureSharp (f : X ⟶ Y) :
     (smallEtaleRingedToposHom B S hS f).ringFsharp = structureSharp B S hS f := by
-  refine (sheafCompose (SmallEtale.topology B S hS Y.1)
+  refine (sheafCompose (SmallEtale.topology B S hS Y.obj)
     (CategoryTheory.forget RingCat.{u})).map_injective ?_
   refine ((smallEtaleRingedToposHom B S hS f).ringSheafMap_ringFsharp).trans ?_
   exact homEquiv_structureSharpInverseImageSet B S hS f
@@ -162,13 +162,13 @@ theorem fSharpInverseImage_eq_structureSharpRingInverseImage (f : X ⟶ Y) :
 
 /-! ### The unit at the inclusion of a thickening -/
 
-variable (Z : ClosedSubspaces B S hS X.1)
+variable (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The direct image of sheaves of sets along the inclusion of a thickening is an equivalence. -/
-private theorem isEquivalence_pushforward_subspaceInclusion (hZ : IsThickening B S hS X Z.1) :
+private theorem isEquivalence_pushforward_subspaceInclusion (hZ : IsThickening B S hS X Z.val) :
     (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward.IsEquivalence :=
   have hff := fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS
-    (subspaceInclusion B S hS X Z) Z.2.2
+    (subspaceInclusion B S hS X Z) Z.property.2
   ⟨hff.faithful, hff.full, essSurj_smallEtalePushforward_of_isThickening B S hS Z hZ⟩
 
 /-- **The unit `O ⟶ i_*i^{-1}O` of `i^{-1} ⊣ i_*` at a sheaf of rings is an isomorphism for the
@@ -184,24 +184,24 @@ a thickening be read in one and the same sheaf of rings; see the module document
 site of the ambient space — its structure sheaf in particular — is canonically the direct image \
 along the inclusion of a sheaf of rings on the site of the thickening, which is the \
 identification under which the two topoi carry one and the same structure sheaf"]
-theorem isIso_ringUnit_of_isThickening (hZ : IsThickening B S hS X Z.1)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) :
+theorem isIso_ringUnit_of_isThickening (hZ : IsThickening B S hS X Z.val)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) :
     IsIso (ringUnit (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)) O) := by
   have := isEquivalence_pushforward_subspaceInclusion B S hS Z hZ
   have hset : IsIso ((smallToposMorphismTypeU B S hS
       (subspaceInclusion B S hS X Z)).adj.unit.app
-      ((sheafCompose (SmallEtale.topology B S hS X.1)
+      ((sheafCompose (SmallEtale.topology B S hS X.obj)
         (CategoryTheory.forget RingCat.{u})).obj O)) :=
     (Adjunction.isIso_unit_app_iff_mem_essImage
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).adj).2
       (Functor.EssSurj.mem_essImage _ _)
   have key := Stacks.Sheaves.RingedToposModules.ringSheafMap_ringUnit
     (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)) O
-  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.1)
+  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (CategoryTheory.forget RingCat.{u})).map
       (ringUnit (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)) O)) :=
     key ▸ hset
-  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B S hS X.1)
+  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B S hS X.obj)
     (CategoryTheory.forget RingCat.{u}))
 
 /-- **The unit of the adjunction of [Stacks Project, Tag 00YV] at a sheaf of *commutative* rings
@@ -223,8 +223,8 @@ morphism of topoi together with an isomorphism of inverse-image structure sheave
 topoi: the direct image along the inclusion identifies the sheaves of commutative rings on the \
 site of the thickening with those on the site of the ambient space, carrying the inverse image \
 of the structure sheaf of the ambient space to that structure sheaf"]
-theorem isIso_commRingUnit_of_isThickening (hZ : IsThickening B S hS X Z.1)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) :
+theorem isIso_commRingUnit_of_isThickening (hZ : IsThickening B S hS X Z.val)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) :
     IsIso ((commRingImageAdjunction
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z))).unit.app O) := by
   have := pushforwardCommRingFunctor_isEquivalence

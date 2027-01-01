@@ -85,7 +85,7 @@ morphism `p.op.obj (op x) ⟶ op V`. -/
 @[implicit_reducible]
 def fiberOpToCostructuredArrow (p : C ⥤ D) (V : D) :
     (p.Fiber V)ᵒᵖ ⥤ CostructuredArrow p.op (op V) where
-  obj x := CostructuredArrow.mk (eqToHom (congrArg op x.unop.2))
+  obj x := CostructuredArrow.mk (eqToHom (congrArg op x.unop.property))
   map f := CostructuredArrow.homMk (op (Functor.Fiber.fiberInclusion.map f.unop)) (by
     apply Quiver.Hom.unop_inj
     simp only [Functor.op_map, unop_comp, Quiver.Hom.unop_op]
@@ -114,7 +114,7 @@ instance final_fiberOpToCostructuredArrow (p : C ⥤ D) [p.IsFibered] (V : D) :
   let b := z.hom.unop
   let x : p.Fiber (p.obj z.left.unop) := ⟨z.left.unop, rfl⟩
   let y : p.Fiber V := (Functor.chosenPullbacks p).obj b x
-  let cart : y.1 ⟶ z.left.unop := (Functor.chosenPullbacks p).map b x
+  let cart : y.val ⟶ z.left.unop := (Functor.chosenPullbacks p).map b x
   let : p.IsStronglyCartesian b cart := (Functor.chosenPullbacks p).isStronglyCartesian b x
   let η : z ⟶ (fiberOpToCostructuredArrow p V).obj (Opposite.op y) :=
     CostructuredArrow.homMk (op cart) (by
@@ -127,16 +127,16 @@ instance final_fiberOpToCostructuredArrow (p : C ⥤ D) [p.IsFibered] (V : D) :
   intro a a'
   have pathToT : ∀ a : StructuredArrow z (fiberOpToCostructuredArrow p V), Zigzag t a := by
     intro a
-    let q : a.right.unop.1 ⟶ z.left.unop := a.hom.left.unop
-    have hbase : eqToHom a.right.unop.2.symm ≫ p.map q = b := by
+    let q : a.right.unop.val ⟶ z.left.unop := a.hom.left.unop
+    have hbase : eqToHom a.right.unop.property.symm ≫ p.map q = b := by
       simpa [q, b, fiberOpToCostructuredArrow, Functor.op_map, unop_comp,
         Quiver.Hom.unop_op] using congrArg Quiver.Hom.unop (CostructuredArrow.w a.hom)
-    have hmap : p.map q = eqToHom a.right.unop.2 ≫ b := by
+    have hmap : p.map q = eqToHom a.right.unop.property ≫ b := by
       rw [← hbase, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-    let : p.IsHomLift (eqToHom a.right.unop.2 ≫ b) q := by rw [← hmap]; infer_instance
-    let β : a.right.unop.1 ⟶ y.1 := Functor.IsStronglyCartesian.map p b cart hmap q
+    let : p.IsHomLift (eqToHom a.right.unop.property ≫ b) q := by rw [← hmap]; infer_instance
+    let β : a.right.unop.val ⟶ y.val := Functor.IsStronglyCartesian.map p b cart hmap q
     let : p.IsHomLift (𝟙 V) β :=
-      (IsHomLift.lift_eqToHom_comp_iff p (𝟙 V) β a.right.unop.2).mp (by
+      (IsHomLift.lift_eqToHom_comp_iff p (𝟙 V) β a.right.unop.property).mp (by
         simpa using (Functor.IsStronglyCartesian.map_isHomLift p b cart hmap q))
     let γ : a.right.unop ⟶ y := Functor.Fiber.homMk p V β
     exact Zigzag.of_hom (StructuredArrow.homMk (op γ) (by
@@ -169,7 +169,7 @@ theorem ι_fiberColimitIso_inv (F : s.Cᵒᵖ ⥤ AddCommGrpCat.{max w uD vD uC 
     (x : s.p.Fiber V) :
     colimit.ι ((Functor.Fiber.fiberInclusion (p := s.p) (S := V)).op ⋙ F)
         (Opposite.op x) ≫ (fiberColimitIso s F V).inv =
-      (s.p.op.leftKanExtensionUnit F).app (op x.1) ≫
+      (s.p.op.leftKanExtensionUnit F).app (op x.val) ≫
         (s.p.op.leftKanExtension F).map
           ((fiberOpToCostructuredArrow s.p V).obj (Opposite.op x)).hom := by
   let J := fiberOpToCostructuredArrow s.p V
@@ -182,7 +182,7 @@ theorem ι_fiberColimitIso_inv (F : s.Cᵒᵖ ⥤ AddCommGrpCat.{max w uD vD uC 
   let k := Functor.leftKanExtensionObjIsoColimit s.p.op F (op V)
   change colimit.ι (Functor.Fiber.fiberInclusion.op ⋙ F) (op x) ≫
       (k ≪≫ e.symm ≪≫ ia.symm ≪≫ iw).inv =
-    (s.p.op.leftKanExtensionUnit F).app (op x.1) ≫
+    (s.p.op.leftKanExtensionUnit F).app (op x.val) ≫
       (s.p.op.leftKanExtension F).map (J.obj (op x)).hom
   rw [Iso.trans_inv, Iso.trans_inv, Iso.trans_inv]
   simp only [← Category.assoc]
@@ -245,7 +245,7 @@ theorem fiberColimitIso_hom_naturality (F G : s.Cᵒᵖ ⥤ AddCommGrpCat.{max w
   intro x
   rw [colim_map, ι_colimMap_assoc, ← Category.assoc, ι_fiberColimitIso_inv,
     ι_fiberColimitIso_inv]
-  have hunit := congr_app (s.p.op.lanUnit.naturality α) (op x.unop.1)
+  have hunit := congr_app (s.p.op.lanUnit.naturality α) (op x.unop.val)
   have hnat := (s.p.op.lan.map α).naturality
     ((fiberOpToCostructuredArrow s.p V).obj (op x.unop)).hom
   dsimp [Functor.lan, Functor.lanUnit] at hunit hnat ⊢
@@ -258,10 +258,10 @@ the chosen cartesian lift of `h` and then taking the unit at the chosen pullback
 theorem leftKanExtensionUnit_comp_map_chosenPullbacks
     (F : s.Cᵒᵖ ⥤ AddCommGrpCat.{max w uD vD uC vC}) {V V' : s.base.C} (h : V' ⟶ V)
     (x : s.p.Fiber V) :
-    (s.p.op.leftKanExtensionUnit F).app (op x.1) ≫ (s.p.op.leftKanExtension F).map
+    (s.p.op.leftKanExtensionUnit F).app (op x.val) ≫ (s.p.op.leftKanExtension F).map
         (((fiberOpToCostructuredArrow s.p V).obj (op x)).hom ≫ h.op) =
       F.map (op ((Functor.chosenPullbacks s.p).map h x)) ≫
-        (s.p.op.leftKanExtensionUnit F).app (op ((Functor.chosenPullbacks s.p).obj h x).1) ≫
+        (s.p.op.leftKanExtensionUnit F).app (op ((Functor.chosenPullbacks s.p).obj h x).val) ≫
           (s.p.op.leftKanExtension F).map ((fiberOpToCostructuredArrow s.p V').obj
             (op ((Functor.chosenPullbacks s.p).obj h x))).hom := by
   let y := (Functor.chosenPullbacks s.p).obj h x
@@ -273,28 +273,28 @@ theorem leftKanExtensionUnit_comp_map_chosenPullbacks
   let ext := CostructuredArrow.mk (xArr.hom ≫ h.op)
   let liftMor : ext ⟶ yArr := CostructuredArrow.homMk (op cart) (by
     apply Quiver.Hom.unop_inj
-    have hfac : eqToHom y.2.symm ≫ s.p.map cart = h ≫ eqToHom x.2.symm := by
+    have hfac : eqToHom y.property.symm ≫ s.p.map cart = h ≫ eqToHom x.property.symm := by
       rw [IsHomLift.fac' s.p h cart, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
     simpa [yArr, ext, xArr, fiberOpToCostructuredArrow, Functor.op_map,
       unop_comp, Quiver.Hom.unop_op, eqToHom_unop] using hfac)
   have hcol : F.map (op cart) ≫ colimit.ι (P ⋙ F) yArr = colimit.ι (P ⋙ F) ext := by
     simpa [P, yArr, ext, xArr, liftMor, fiberOpToCostructuredArrow] using
       (colimit.w (P ⋙ F) liftMor)
-  have hix : Functor.Fiber.fiberInclusion.1 x = x.1 := rfl
+  have hix : Functor.Fiber.fiberInclusion.obj x = x.val := rfl
   have hk := congrArg (fun k => k ≫
     (s.p.op.leftKanExtensionObjIsoColimit F (op V')).inv) hcol
   have hcart' :
-      (s.p.op.leftKanExtensionUnit F).app (op x.1) ≫
+      (s.p.op.leftKanExtensionUnit F).app (op x.val) ≫
           (s.p.op.leftKanExtension F).map (xArr.hom ≫ h.op) =
-        (s.p.op.leftKanExtensionUnit F).app (op x.1) ≫
+        (s.p.op.leftKanExtensionUnit F).app (op x.val) ≫
           (s.p.op.leftKanExtension F).map (s.p.map cart).op ≫
             (s.p.op.leftKanExtension F).map yArr.hom := by
     convert hk.symm using 1 <;>
       simp [Category.assoc, Functor.ι_leftKanExtensionObjIsoColimit_inv,
         P, yArr, ext, xArr, fiberOpToCostructuredArrow, hix] <;> rfl
-  have hunit : (s.p.op.leftKanExtensionUnit F).app (op x.1) ≫
+  have hunit : (s.p.op.leftKanExtensionUnit F).app (op x.val) ≫
       (s.p.op.leftKanExtension F).map (s.p.map cart).op =
-      F.map (op cart) ≫ (s.p.op.leftKanExtensionUnit F).app (op y.1) :=
+      F.map (op cart) ≫ (s.p.op.leftKanExtensionUnit F).app (op y.val) :=
     ((s.p.op.leftKanExtensionUnit F).naturality cart.op).symm
   refine hcart'.trans ?_
   conv_rhs => rw [← Category.assoc]

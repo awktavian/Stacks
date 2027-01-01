@@ -91,10 +91,11 @@ corepresentations `pullbackModulesObjUnitIso` compares; the bijection of the fir
 identity, so only the second appears. -/
 theorem modulePullbackUnitIso_inv_comp (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {X X' : AlgebraicSpaces B S hS} (h : X' ⟶ X)
-    (N : Modules.{u, u} B S hS X'.1 X'.2)
+    (N : Modules.{u, u} B S hS X'.obj X'.property)
     (q : (modulePullback B S hS h).obj
       (SheafOfModules.unit
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) ⟶
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) ⟶
         N) :
     (modulePullbackUnitIso B S hS h).inv ≫ q
       = (Stacks.Sheaves.RingedToposModules.pullbackModulesObjUnitCorepresentableBy

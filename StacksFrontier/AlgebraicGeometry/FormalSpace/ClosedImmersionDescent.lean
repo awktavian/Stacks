@@ -220,14 +220,14 @@ private theorem small_fiber_of_isPullback
       (fun g => ⟨(ULiftYoneda.fullyFaithful _).preimage g,
         (ULiftYoneda.fullyFaithful _).map_preimage g⟩)
   apply small_of_injective
-    (f := fun a => hpb.lift (uliftYonedaEquiv.{u + 1}.symm a.1) (𝟙 _)
-      (by rw [Category.id_comp]; exact a.2))
+    (f := fun a => hpb.lift (uliftYonedaEquiv.{u + 1}.symm a.val) (𝟙 _)
+      (by rw [Category.id_comp]; exact a.property))
   intro a b hab
-  have h1 : uliftYonedaEquiv.{u + 1}.symm a.1 = uliftYonedaEquiv.{u + 1}.symm b.1 := by
-    rw [← hpb.lift_fst (uliftYonedaEquiv.{u + 1}.symm a.1) (𝟙 _)
-        (by rw [Category.id_comp]; exact a.2),
-      ← hpb.lift_fst (uliftYonedaEquiv.{u + 1}.symm b.1) (𝟙 _)
-        (by rw [Category.id_comp]; exact b.2)]
+  have h1 : uliftYonedaEquiv.{u + 1}.symm a.val = uliftYonedaEquiv.{u + 1}.symm b.val := by
+    rw [← hpb.lift_fst (uliftYonedaEquiv.{u + 1}.symm a.val) (𝟙 _)
+        (by rw [Category.id_comp]; exact a.property),
+      ← hpb.lift_fst (uliftYonedaEquiv.{u + 1}.symm b.val) (𝟙 _)
+        (by rw [Category.id_comp]; exact b.property)]
     exact congrArg (fun z => z ≫ p) hab
   exact Subtype.ext (uliftYonedaEquiv.{u + 1}.symm.injective h1)
 
@@ -257,18 +257,18 @@ private theorem small_of_representable_on_coveringSieve
   let Fib (V : BigFppfOver B S hS) : Type (u + 1) :=
     Σ k : {k : V ⟶ U // T k},
       {a : A.obj (Opposite.op V) //
-        uliftYonedaEquiv.{u + 1}.symm a ≫ m = (uliftYoneda.{u + 1}).map k.1}
+        uliftYonedaEquiv.{u + 1}.symm a ≫ m = (uliftYoneda.{u + 1}).map k.val}
   have hFib (V) : Small.{u} (Fib V) := by
     have hk (k : {k : V ⟶ U // T k}) :
         Small.{u} {a : A.obj (Opposite.op V) //
-          uliftYonedaEquiv.{u + 1}.symm a ≫ m = (uliftYoneda.{u + 1}).map k.1} := by
-      obtain ⟨W, p, π, hpb⟩ := hrep k.1 k.2
+          uliftYonedaEquiv.{u + 1}.symm a ≫ m = (uliftYoneda.{u + 1}).map k.val} := by
+      obtain ⟨W, p, π, hpb⟩ := hrep k.val k.property
       exact small_fiber_of_isPullback B S hS hpb
     exact inferInstance
   let encode : A.obj (Opposite.op V₀) →
       (V : SmallModel.{u} (BigFppfOver B S hS)) → (E.inverse.obj V ⟶ V₀) →
         Fib (E.inverse.obj V) → Prop :=
-    fun x V g t => t.2.1 = A.map g.op x
+    fun x V g t => t.2.val = A.map g.op x
   apply small_of_injective (f := encode)
   intro x y h
   set k : V₀ ⟶ U := (ULiftYoneda.fullyFaithful (BigFppfOver B S hS)).preimage
@@ -318,11 +318,11 @@ private theorem isPullback_pullback_hom {X Y Z : FppfSheaf B S hS} (f : X ⟶ Z)
 formed in presheaves, is again a sheaf: it is isomorphic to the fibre product taken in
 sheaves, the inclusion of sheaves into presheaves creating limits. -/
 private theorem isSheaf_pullback_uliftYoneda {X Y : FppfSheaf B S hS} (f : X ⟶ Y)
-    {U : BigFppfOver B S hS} (ξ : (uliftYoneda.{u + 1}).obj U ⟶ Y.1) :
+    {U : BigFppfOver B S hS} (ξ : (uliftYoneda.{u + 1}).obj U ⟶ Y.obj) :
     Presheaf.IsSheaf (BigFppfOver.topology B S hS) (pullback ξ f.hom) := by
   let g : yonedaSheaf B S hS U ⟶ Y := ⟨ξ⟩
   exact (Presheaf.isSheaf_of_iso_iff (isPullback_pullback_hom B S hS f g).flip.isoPullback).mp
-    (pullback f g).2
+    (pullback f g).property
 
 /-! ### The descent step -/
 
@@ -418,7 +418,7 @@ theorem isClosedImmersion_of_locallySurjectiveFamily {X Y : FppfSheaf B S hS} {f
     (hci : ∀ i, IsClosedImmersion B S hS (pullback.snd f (c i))) :
     IsClosedImmersion B S hS f := by
   let _ : HasColimitsOfSize.{u + 1, u + 1} (FppfSheaf B S hS) := Sheaf.instHasColimitsOfSize
-  have key : ∀ (U : BigFppfOver B S hS) (ξ : (uliftYoneda.{u + 1}).obj U ⟶ Y.1),
+  have key : ∀ (U : BigFppfOver B S hS) (ξ : (uliftYoneda.{u + 1}).obj U ⟶ Y.obj),
       relativeIsClosedImmersion B S hS (pullback.fst ξ f.hom) := ?_
   · exact ⟨fun U ξ => isAlgebraicSpaceULift_of_relativelyRepresentable B S hS (key U ξ).rep,
       fun U ξ => key U ξ⟩
@@ -430,7 +430,7 @@ theorem isClosedImmersion_of_locallySurjectiveFamily {X Y : FppfSheaf B S hS} {f
   intro V q hq P p r hpb
   obtain ⟨i, z, hz⟩ := hlocal q hq
   obtain ⟨hrepi, hpropi⟩ := hci i
-  set η : (uliftYoneda.{u + 1}).obj V ⟶ (Yi i).1 := uliftYonedaEquiv.{u + 1}.symm z with hη
+  set η : (uliftYoneda.{u + 1}).obj V ⟶ (Yi i).obj := uliftYonedaEquiv.{u + 1}.symm z with hη
   have hfac : η ≫ (c i).hom = (uliftYoneda.{u + 1}).map q ≫ ξ := by
     rw [hη, uliftYonedaEquiv_symm_comp, hz, uliftYonedaEquiv_naturality]
     exact uliftYonedaEquiv.symm_apply_apply _

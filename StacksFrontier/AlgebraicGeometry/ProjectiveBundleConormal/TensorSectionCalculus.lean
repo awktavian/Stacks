@@ -86,8 +86,9 @@ theorem pullbackTensorComparison_unit_tensorSectionsAt {X Y : Scheme.{u}} (f : X
     (A B : Y.Modules) (U : Y.Opens) (a : A.val.obj (op U)) (b : B.val.obj (op U)) :
     (pullbackTensorComparison f A B).val.app (op (f ⁻¹ᵁ U))
         (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (A ⊗ B)).val.app (op U)
-          (Stacks.SheafOfModules.tensorSectionsAt Y.presheaf Y.ringCatSheaf.2 (op U) A B a b)) =
-      Stacks.SheafOfModules.tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op (f ⁻¹ᵁ U))
+          (Stacks.SheafOfModules.tensorSectionsAt Y.presheaf Y.ringCatSheaf.property (op U) A
+              B a b)) =
+      Stacks.SheafOfModules.tensorSectionsAt X.presheaf X.ringCatSheaf.property (op (f ⁻¹ᵁ U))
         ((Scheme.Modules.pullback f).obj A) ((Scheme.Modules.pullback f).obj B)
         (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app A).val.app (op U) a)
         (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app B).val.app (op U) b) :=
@@ -99,10 +100,10 @@ monoidal structure being the action of the tensor product sheaf on `(v, 𝟙)`. 
 theorem tensorSectionsAt_whiskerRight {X : Scheme.{u}} {A A' : X.Modules} (v : A ⟶ A')
     (B : X.Modules) (V : X.Opens) (z : A.val.obj (op V)) (w : B.val.obj (op V)) :
     (v ▷ B).val.app (op V)
-        (Stacks.SheafOfModules.tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V) A B z w) =
-      Stacks.SheafOfModules.tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V) A' B
+        (Stacks.SheafOfModules.tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V) A B z w) =
+      Stacks.SheafOfModules.tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V) A' B
         (v.val.app (op V) z) w :=
-  Stacks.SheafOfModules.tensorSections_tensorMapAt X.presheaf X.ringCatSheaf.2 (op V)
+  Stacks.SheafOfModules.tensorSections_tensorMapAt X.presheaf X.ringCatSheaf.property (op V)
     A A' B B v (𝟙 B) z w
 
 /-- **The evaluation pairing `L ⊗ L^{⊗ -1} ≅ 𝒪_X` on a product section** is the multiplication of
@@ -110,16 +111,18 @@ sections `Stacks.SheafOfModules.Invertible.sectionMulNegOne`. This is
 `Stacks.SheafOfModules.Invertible.mulNegOneIso_toSheafify`, the section determined by a pair
 being the sheafification unit on a pure tensor by definition. -/
 theorem invertibleEvaluation_tensorSectionsAt {X : Scheme.{u}} (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (V : X.Opens) (s : L.val.obj (op V))
-    (t : (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)).val.obj
+    (t : (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L
+        (-1)).val.obj
       (op V)) :
     (invertibleEvaluation L).hom.val.app (op V)
-        (Stacks.SheafOfModules.tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V) L
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1))
+        (Stacks.SheafOfModules.tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V) L
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (-1))
           s t) =
-      Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.2 L (op V) s t :=
-  Stacks.SheafOfModules.Invertible.mulNegOneIso_toSheafify X.presheaf X.ringCatSheaf.2 L
+      Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.property L (op
+          V) s t :=
+  Stacks.SheafOfModules.Invertible.mulNegOneIso_toSheafify X.presheaf X.ringCatSheaf.property L
     (op V) s t
 
 end Stacks.ProjectiveBundleConormal

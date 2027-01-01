@@ -46,8 +46,8 @@ namespace AlgebraicGeometry
 
 /-- The punctual ringed topos of a commutative ring `R`: the one-point ringed site
 `Stacks.PointRingedSite.site R` (one object, the trivial topology and the constant structure
-sheaf `R`), as a `RingedTopos`. -/
-def pointRingedTopos (R : CommRingCat.{u}) : RingedTopos.{u, u, u} where
+sheaf `R`), as a `RingedSite`. -/
+def pointRingedTopos (R : CommRingCat.{u}) : RingedSite.{u, u, u} where
   C := (Stacks.PointRingedSite.site R).C
   J := (Stacks.PointRingedSite.site R).J
   O := (Stacks.PointRingedSite.site R).O
@@ -62,7 +62,7 @@ theorem pointRingedTopos_C (R : CommRingCat.{u}) :
 theorem pointRingedTopos_J (R : CommRingCat.{u}) :
     (pointRingedTopos R).J = ⊥ := rfl
 
-variable (X : RingedTopos.{u, u, u}) {T : X.C} (hT : IsTerminal T)
+variable (X : RingedSite.{u, u, u}) {T : X.C} (hT : IsTerminal T)
 
 /-- Every functor out of the punctual site is continuous: every presheaf on it is a sheaf. -/
 instance isContinuous_const_pointRingedTopos (R : CommRingCat.{u}) :

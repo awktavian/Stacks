@@ -54,9 +54,10 @@ theorem sandwich_cancel' {C : Type*} [Category C] {A A' D D' : C} {t₁ : A ⟶ 
 private theorem exists_modulePullbackReindex_eq_of_isLimit [IsCofiltered I]
     [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))] {c : Cone T}
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) {U₀ : BigFppfOver B S hS}
-    (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ (T.obj i₀)).1) (n : Over i₀)
+    (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ (T.obj i₀)).obj) (n : Over i₀)
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj ((productChartSystem X₀ T i₀ a₀).obj n))]
-    {Z : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS Z.1 Z.2} (hM : M.IsQuasicoherentOnSite)
+    {Z : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS Z.obj Z.property}
+    (hM : M.IsQuasicoherentOnSite)
     (hMfp : M.IsFinitePresentationOnSite)
     {p q : schemeSpace ((productChartSystem X₀ T i₀ a₀).obj n) ⟶ Z}
     {α β : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS q).obj M}
@@ -281,15 +282,15 @@ theorem sArrc_πU {n k : Over i₀} (f : n ⟶ k) :
 theorem isAbsolutelyQuasiSeparated_arrows (hZ : B.Contains (⊤_ Scheme.{u}))
     [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))] (k : Over i₀) :
     IsAbsolutelyQuasiSeparated B S hS hZ
-      (schemeSpace ((productChartSystem X₀ T i₀ D.a₁).obj k)).1 := by
+      (schemeSpace ((productChartSystem X₀ T i₀ D.a₁).obj k)).obj := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj D.U₀) := D.isAffine
-  have hU : IsAffineSpace B S hS (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k)).1 :=
+  have hU : IsAffineSpace B S hS (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k)).obj :=
     isAffineSpace_yoneda B S hS _ inferInstance
   refine isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ (D.tArr k)
     ?_ hU
   exact isQuasiSeparated_of_isPullback B S hS (D.isPullback_tArr k).flip
     (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
-      (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k)).2
+      (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k)).property
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hU) _)
 
 /-- **The descent datum of a module on the limit descends to a stage**: a quasi-coherent module
@@ -299,11 +300,11 @@ the arrows of the limit is the descent datum of `𝒢` transported to `ℳ` (Sta
 theorem exists_descentTransport [IsCofiltered I]
     [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))]
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (G : Modules.{u, u} B S hS (productSpace X₀ c.pt).1 (productSpace X₀ c.pt).2)
+    (G : Modules.{u, u} B S hS (productSpace X₀ c.pt).obj (productSpace X₀ c.pt).property)
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite) :
     ∃ (k₁ : Over i₀) (M : Modules.{u, u} B S hS
-        (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).1
-        (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).2)
+        (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).obj
+        (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).property)
       (_ : M.IsQuasicoherentOnSite) (_ : M.IsFinitePresentationOnSite)
       (ι : (modulePullback B S hS (D.πU c k₁)).obj M ≅
         (modulePullback B S hS (D.chartc c)).obj G) (n : Over i₀) (f : n ⟶ k₁)
@@ -376,9 +377,10 @@ the unit condition after passing to a later stage. -/
 theorem exists_transitionUnit [IsCofiltered I]
     [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))]
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c))
-    {G : Modules.{u, u} B S hS (productSpace X₀ c.pt).1 (productSpace X₀ c.pt).2} {k₁ : Over i₀}
-    {M : Modules.{u, u} B S hS (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).1
-      (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).2}
+    {G : Modules.{u, u} B S hS (productSpace X₀ c.pt).obj (productSpace X₀
+        c.pt).property} {k₁ : Over i₀}
+    {M : Modules.{u, u} B S hS (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).obj
+      (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).property}
     (hM : M.IsQuasicoherentOnSite) (hMfp : M.IsFinitePresentationOnSite)
     (ι : (modulePullback B S hS (D.πU c k₁)).obj M ≅ (modulePullback B S hS (D.chartc c)).obj G)
     {n : Over i₀} (f : n ⟶ k₁)
@@ -495,9 +497,10 @@ the cocycle condition at the composable pairs of a later stage. -/
 theorem exists_transitionCocycle [IsCofiltered I]
     [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))]
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c))
-    {G : Modules.{u, u} B S hS (productSpace X₀ c.pt).1 (productSpace X₀ c.pt).2} {k₁ : Over i₀}
-    {M : Modules.{u, u} B S hS (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).1
-      (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).2}
+    {G : Modules.{u, u} B S hS (productSpace X₀ c.pt).obj (productSpace X₀
+        c.pt).property} {k₁ : Over i₀}
+    {M : Modules.{u, u} B S hS (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).obj
+      (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).property}
     (hM : M.IsQuasicoherentOnSite) (hMfp : M.IsFinitePresentationOnSite)
     (ι : (modulePullback B S hS (D.πU c k₁)).obj M ≅ (modulePullback B S hS (D.chartc c)).obj G)
     {n : Over i₀} (f : n ⟶ k₁)
@@ -547,9 +550,10 @@ theorem isEtale_chartc : IsEtale B S hS (D.chartc c).hom :=
 the chart `U_F`, the descent datum of `ℳ` given by `α`, then the inverse image of `𝒩` to the limit
 is isomorphic to `𝒢` (Stacks 04W6, 04W5). -/
 theorem nonempty_modulePullback_iso_of_descentTransport
-    {G : Modules.{u, u} B S hS (productSpace X₀ c.pt).1 (productSpace X₀ c.pt).2} {k₁ : Over i₀}
-    {M : Modules.{u, u} B S hS (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).1
-      (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).2}
+    {G : Modules.{u, u} B S hS (productSpace X₀ c.pt).obj (productSpace X₀
+        c.pt).property} {k₁ : Over i₀}
+    {M : Modules.{u, u} B S hS (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).obj
+      (schemeSpace ((productChartSystem X₀ T i₀ D.a₀).obj k₁)).property}
     (ι : (modulePullback B S hS (D.πU c k₁)).obj M ≅ (modulePullback B S hS (D.chartc c)).obj G)
     {n : Over i₀} (f : n ⟶ k₁)
     (α : (modulePullback B S hS (D.mapR f ≫ D.tArr k₁)).obj M ⟶
@@ -557,8 +561,8 @@ theorem nonempty_modulePullback_iso_of_descentTransport
     (hα : modulePullbackReindex (D.πR c n) α = descentTransport (D.πU c k₁) (D.chartc c) ι
       (D.tArrc_πU c f) (D.sArrc_πU c f) (D.tArrc_comp_chartc c))
     {F : Over i₀} (μ : F ⟶ n)
-    {N : Modules.{u, u} B S hS (productSpace X₀ (T.obj F.left)).1
-      (productSpace X₀ (T.obj F.left)).2}
+    {N : Modules.{u, u} B S hS (productSpace X₀ (T.obj F.left)).obj
+      (productSpace X₀ (T.obj F.left)).property}
     (ιF : (modulePullback B S hS (D.mapU (μ ≫ f))).obj M ≅
       (modulePullback B S hS (D.chart T i₀ F)).obj N)
     (haF : D.tArr F ≫ D.mapU (μ ≫ f) = D.mapR μ ≫ D.mapR f ≫ D.tArr k₁)
@@ -612,7 +616,7 @@ theorem nonempty_modulePullback_iso_of_descentTransport
     (by rw [tArrc_comp_chartc]) (Category.assoc _ _ _).symm
     (Category.assoc _ _ _)] at hR
   obtain ⟨e⟩ := nonempty_iso_of_descentTransportCore_eq (D.chartc c) (D.isEtale_chartc c)
-    (relativelyRepresentable_of_isAlgebraicSpace B S hS (productSpace X₀ c.pt).2 _)
+    (relativelyRepresentable_of_isAlgebraicSpace B S hS (productSpace X₀ c.pt).property _)
     (isEtaleCovering_productChartConeSpaceMap X₀ T i₀ D.a₀ c D.etale D.surjective)
     (D.isPullback_tArrc c) (D.πU c k₁) ι _ (D.tArrc_comp_chartc c)
     (descentTransportCore_eq_of_descentTransport_eq (D.πU c k₁) (D.chartc c) _ _
@@ -640,10 +644,10 @@ presentation on some stage `h_{T j} ⨯ X₀`. -/
 theorem exists_modulePullback_iso [IsCofiltered I]
     [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))]
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (G : Modules.{u, u} B S hS (productSpace X₀ c.pt).1 (productSpace X₀ c.pt).2)
+    (G : Modules.{u, u} B S hS (productSpace X₀ c.pt).obj (productSpace X₀ c.pt).property)
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite) :
-    ∃ (F : Over i₀) (N : Modules.{u, u} B S hS (productSpace X₀ (T.obj F.left)).1
-        (productSpace X₀ (T.obj F.left)).2),
+    ∃ (F : Over i₀) (N : Modules.{u, u} B S hS (productSpace X₀ (T.obj F.left)).obj
+        (productSpace X₀ (T.obj F.left)).property),
       N.IsQuasicoherentOnSite ∧ N.IsFinitePresentationOnSite ∧
         Nonempty ((modulePullback B S hS (productSpaceConeMap X₀ T c F.left)).obj N ≅ G) := by
   obtain ⟨k₁, M, hM, hMfp, ι, n, f, α, hα⟩ := D.exists_descentTransport c hc hZ G hG hGfp
@@ -685,7 +689,7 @@ theorem exists_modulePullback_iso [IsCofiltered I]
   have hcov := isEtaleCovering_productChartSpaceMap X₀ T i₀ D.a₀ D.etale D.surjective F
   have hφ := kernelPairGroupoid_target_comp_source (D.chart T i₀ F) (D.isPullback_tArr F)
   obtain ⟨𝓕, ⟨eF⟩⟩ := exists_spaceBaseObj_iso B S hS (D.groupoid F) (D.chart T i₀ F) hφet hφ hcov
-    (relativelyRepresentable_of_isAlgebraicSpace B S hS (productSpace X₀ (T.obj F.left)).2 _)
+    (relativelyRepresentable_of_isAlgebraicSpace B S hS (productSpace X₀ (T.obj F.left)).property _)
     (isPullback_kernelPairGroupoid (D.chart T i₀ F) (D.isPullback_tArr F))
     (quasicoherentModuleOfReindex (D.groupoid F) (D.mapU ((g₁ ≫ e') ≫ f)) M α
       (D.mapR (g₁ ≫ e')) ha hb hM hcocΓ hunitΓ)
@@ -719,12 +723,12 @@ theorem exists_modulePullback_productSpaceConeMap_iso [IsCofiltered I]
     [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))] (X₀ : AlgebraicSpaces B S hS)
     (c : Cone T) (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) (i₀ : I)
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (productSpace X₀ (T.obj i₀)).1)
-    (G : Modules.{u, u} B S hS (productSpace X₀ c.pt).1 (productSpace X₀ c.pt).2)
+    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (productSpace X₀ (T.obj i₀)).obj)
+    (G : Modules.{u, u} B S hS (productSpace X₀ c.pt).obj (productSpace X₀ c.pt).property)
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite) :
-    ∃ (j : I) (_ : j ⟶ i₀) (N : Modules.{u, u} B S hS (productSpace X₀ (T.obj j)).1
-        (productSpace X₀ (T.obj j)).2),
+    ∃ (j : I) (_ : j ⟶ i₀) (N : Modules.{u, u} B S hS (productSpace X₀ (T.obj j)).obj
+        (productSpace X₀ (T.obj j)).property),
       N.IsQuasicoherentOnSite ∧ N.IsFinitePresentationOnSite ∧
         Nonempty ((modulePullback B S hS (productSpaceConeMap X₀ T c j)).obj N ≅ G) := by
   obtain ⟨D⟩ := nonempty_productChartData X₀ T i₀ hZ hqc hqs

@@ -58,7 +58,7 @@ coercion, have the same elements, so they generate the same subalgebra. -/
 public theorem range_algebraMap_gradeZero :
     Set.range (algebraMap (Veronese.gradeZero 𝒮) S) = Set.range (algebraMap (𝒮 0) S) := by
   ext x
-  constructor <;> rintro ⟨y, rfl⟩ <;> exact ⟨⟨(y : S), y.2⟩, rfl⟩
+  constructor <;> rintro ⟨y, rfl⟩ <;> exact ⟨⟨(y : S), y.property⟩, rfl⟩
 
 /-- Adjoining a set over the degree-zero subring and over `𝒮 0` gives the same subalgebra, as a
 set of elements. -/

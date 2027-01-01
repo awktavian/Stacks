@@ -56,9 +56,8 @@ open Stacks.AlgebraicGeometry.PullbackUnit
 
 namespace Stacks.AlgebraicGeometry.ProjTwistCompTwistMap
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w' w''
 

@@ -105,8 +105,8 @@ theorem landsIn_complementCounit (W : X.Etale) :
 theorem supportedSubsheafι_comp_unit :
     supportedSubsheafι U ≫ (complementAdj U).unit = 0 := by
   ext P W s
-  change P.obj.map (complementCounit U W.unop).op s.1 = 0
-  exact s.2 _ _ (landsIn_complementCounit U W.unop)
+  change P.obj.map (complementCounit U W.unop).op s.val = 0
+  exact s.property _ _ (landsIn_complementCounit U W.unop)
 
 /-- The short complex `𝒦_U(𝓕) ⟶ 𝓕 ⟶ j_*(𝓕|_U)`. -/
 abbrev supportedShortComplex (P : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :=

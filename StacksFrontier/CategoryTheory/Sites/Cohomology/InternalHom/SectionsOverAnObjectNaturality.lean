@@ -43,6 +43,10 @@ unfoldings with `Eq.trans` and `congrArg` instead gives the same proof in a few 
 * [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -98,10 +102,13 @@ theorem derivedSheafHomSectionsEquiv_naturality_homologyZero
         derivedSheafHomSectionsEquiv X U L M ξ ≫
           (SheafOfModules.overFunctor.{u}
             (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).mapDerivedCategory.map ψ := by
-  obtain ⟨m, hm⟩ := exists_Q_map_eq_of_isKInjective X
-    ((kInjectiveModelIso X M).hom ≫ ψ ≫ (kInjectiveModelIso X M').inv)
-  obtain ⟨R, hR, u, v, hu, huv⟩ := exists_kFlat_common_refinement X
-    ((kFlatModelIso X L').hom ≫ φ ≫ (kFlatModelIso X L).inv)
+  refine (exists_Q_map_eq_of_isKInjective X
+    ((kInjectiveModelIso X M).hom ≫ ψ ≫ (kInjectiveModelIso X M').inv)).elim fun m hm => ?_
+  refine (exists_kFlat_common_refinement X
+    ((kFlatModelIso X L').hom ≫ φ ≫ (kFlatModelIso X L).inv)).elim fun R h =>
+      h.elim fun hR h => h.elim fun u h => h.elim fun v h => ?_
+  have hu := h.1
+  have huv := h.2
   have : ((sheafHomComplex X (kFlatModel X L) (kInjectiveModel X M)).obj).IsKInjective :=
     isKInjective_sheafHomComplex_of_isKFlat X _ _ (isKFlat_kFlatModel X L)
   have : ((sheafHomComplex X (kFlatModel X L') (kInjectiveModel X M')).obj).IsKInjective :=
@@ -117,9 +124,8 @@ theorem derivedSheafHomSectionsEquiv_naturality_homologyZero
           (restrictModelIso X U (kInjectiveModelIso X M')).inv := by
     have h := restrictModelIso_hom_naturality X U m (kInjectiveModelIso X M)
       (kInjectiveModelIso X M')
-    rw [hm] at h
-    simp only [Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id] at h
-    rw [← Category.assoc, ← h, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    simp only [hm, Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id] at h
+    exact ((Iso.eq_comp_inv _).2 h).trans (Category.assoc _ _ _)
   have huU : DerivedCategory.Q.map (restrictComplexMap X U u) ≫
       (restrictModelIso X U (kFlatModelIso X L')).hom ≫
         (SheafOfModules.overFunctor.{u}

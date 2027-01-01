@@ -147,10 +147,10 @@ end Deformation.ToposThickening.CotangentObstruction
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -167,21 +167,21 @@ instance isLocallySurjective_baseReductionInverseImage :
 noncomputable abbrev kernelPreimage {U : X.Cᵒᵖ}
     (x : kernelIdeal S.baseReductionInverseImage.hom U) :
     S.I.val.obj U :=
-  idealPreimage S x.1 x.2
+  idealPreimage S x.val x.property
 
 /-- The chosen preimage maps to the given section of the kernel. -/
 theorem idealInclusion_kernelPreimage {U : X.Cᵒᵖ}
     (x : kernelIdeal S.baseReductionInverseImage.hom U) :
     (show S.thickenedBaseInverseImage.obj.obj U from
-      S.idealInclusion.val.app U (S.kernelPreimage x)) = x.1 :=
-  idealInclusion_idealPreimage S x.1 x.2
+      S.idealInclusion.val.app U (S.kernelPreimage x)) = x.val :=
+  idealInclusion_idealPreimage S x.val x.property
 
 /-- The chosen preimage is the only section of `f⁻¹J` mapping to the given section. -/
 theorem kernelPreimage_eq {U : X.Cᵒᵖ} (x : kernelIdeal S.baseReductionInverseImage.hom U)
     (a : S.I.val.obj U)
-    (ha : (show S.thickenedBaseInverseImage.obj.obj U from S.idealInclusion.val.app U a) = x.1) :
+    (ha : (show S.thickenedBaseInverseImage.obj.obj U from S.idealInclusion.val.app U a) = x.val) :
     S.kernelPreimage x = a :=
-  (S.idealUniversal U x.1 x.2).unique (S.idealInclusion_kernelPreimage x) ha
+  (S.idealUniversal U x.val x.property).unique (S.idealInclusion_kernelPreimage x) ha
 
 /-- **The prescribed map `c : f⁻¹J ⟶ G`, read on the kernel of `f⁻¹O_{B'} ⟶ f⁻¹O_B`**: a
 section of the kernel is the image of a unique section of `f⁻¹J`, which `c` sends to `G`. -/
@@ -205,7 +205,7 @@ noncomputable def baseIdealRestriction :
           (forget₂ CommRingCat.{u} RingCat.{u})).map S.baseReductionInverseImage)).obj
             S.I).val.obj U from r • (show ((SheafOfModules.restrictScalars ((sheafCompose X.J
             (forget₂ CommRingCat.{u} RingCat.{u})).map S.baseReductionInverseImage)).obj
-              S.I).val.obj U from S.kernelPreimage x))) = (r • x).1 :=
+              S.I).val.obj U from S.kernelPreimage x))) = (r • x).val :=
       (map_smul (S.idealInclusion.val.app U).hom r _).trans
         (congrArg (r • ·) (S.idealInclusion_kernelPreimage x))
     rw [S.kernelPreimage_eq (r • x) _ hs]
@@ -214,8 +214,8 @@ noncomputable def baseIdealRestriction :
     change S.c.val.app V (S.kernelPreimage _) = _
     have hs : (show S.thickenedBaseInverseImage.obj.obj V from S.idealInclusion.val.app V
         (S.I.val.map f (S.kernelPreimage x))) =
-        (⟨(S.thickenedBaseInverseImage.obj.map f).hom x.1, map_kernel _ f x.2⟩ :
-          kernelIdeal S.baseReductionInverseImage.hom V).1 :=
+        (⟨(S.thickenedBaseInverseImage.obj.map f).hom x.val, map_kernel _ f x.property⟩ :
+          kernelIdeal S.baseReductionInverseImage.hom V).val :=
       (PresheafOfModules.naturality_apply S.idealInclusion.val f (S.kernelPreimage x)).trans
         (congrArg _ (S.idealInclusion_kernelPreimage x))
     rw [S.kernelPreimage_eq _ _ hs]
@@ -287,7 +287,7 @@ to the base ideal at `a`. -/
 private theorem baseExtEquiv_conormalClass_eq_idealRestrictionOfExt
     (ξ : S.squareZeroProblem.f.naiveCotangentExt S.squareZeroProblem.G 1) (U : X.Cᵒᵖ)
     (x : kernelIdeal S.baseReductionInverseImage.hom U) (a : S.I.val.obj U)
-    (ha : (show S.thickenedBaseInverseImage.obj.obj U from S.idealInclusion.val.app U a) = x.1) :
+    (ha : (show S.thickenedBaseInverseImage.obj.obj U from S.idealInclusion.val.app U a) = x.val) :
     ((CotangentObstruction.baseExtEquiv.{u, u, u} X.J S.baseReductionInverseImage
         S.f.fSharpInverseImage (targetG.{u, u, u} S))
       (DerivedCategory.Q.map (Sheaf.towerExtendScalarsCotangentComplexIso.{u, u, u} X.J

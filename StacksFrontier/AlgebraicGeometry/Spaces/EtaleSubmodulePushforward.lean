@@ -58,6 +58,10 @@ quasi-coherent and of finite type when they are.
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -80,9 +84,9 @@ variable {B S hS} in
 /-- Transport of membership in a submodule of an étale pullback along an equality of sections
 of the original module over the composite chart. -/
 theorem mem_etaleSubmodule_of_eq (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    {M : Modules.{u, u} B S hS X.1 X.2}
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (N : ((etaleModulePullback B S hS f hf).obj M).Submodule)
-    {T : (smallEtaleRingedSite B S hS Y.1 Y.2).C}
+    {T : (smallEtaleRingedSite B S hS Y.obj Y.property).C}
     {y y' : M.val.obj (op ((ringedSitePostcomp B S hS f hf).obj T))} (e : y = y')
     (hy : y ∈ N.obj (op T)) : y' ∈ N.obj (op T) :=
   e ▸ hy
@@ -91,9 +95,9 @@ variable {B S hS} in
 /-- Restriction of a section of a submodule of an étale pullback along a morphism of charts,
 read on the sections of the original module over the composite charts. -/
 theorem mem_etaleSubmodule_of_map_eq (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    {M : Modules.{u, u} B S hS X.1 X.2}
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (N : ((etaleModulePullback B S hS f hf).obj M).Submodule)
-    {T T' : (smallEtaleRingedSite B S hS Y.1 Y.2).C} (q : T' ⟶ T)
+    {T T' : (smallEtaleRingedSite B S hS Y.obj Y.property).C} (q : T' ⟶ T)
     {x : M.val.obj (op ((ringedSitePostcomp B S hS f hf).obj T))} (hx : x ∈ N.obj (op T))
     {y : M.val.obj (op ((ringedSitePostcomp B S hS f hf).obj T'))}
     (e : M.val.map ((ringedSitePostcomp B S hS f hf).map q).op x = y) : y ∈ N.obj (op T') :=
@@ -111,23 +115,23 @@ a chart of `Y` lies in `N` (`AlgebraicGeometry.Space.mem_etaleSubmodulePushforwa
 largest submodule of `M` whose restriction to `Y` lies in `N`
 (`AlgebraicGeometry.Space.etaleSubmoduleRestrict_le_iff`). -/
 def etaleSubmodulePushforward (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    {M : Modules.{u, u} B S hS X.1 X.2}
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (N : ((etaleModulePullback B S hS f hf).obj M).Submodule) : M.Submodule :=
   etaleSubmoduleGlue B S hS (fun _ : Unit => Y) (fun _ => f) (fun _ => hf) (fun _ => N)
 
 /-- Membership in the étale pushforward. -/
 theorem mem_etaleSubmodulePushforward_iff (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    {M : Modules.{u, u} B S hS X.1 X.2}
-    (N : ((etaleModulePullback B S hS f hf).obj M).Submodule) (Z : SmallEtale B S hS X.1)
+    {M : Modules.{u, u} B S hS X.obj X.property}
+    (N : ((etaleModulePullback B S hS f hf).obj M).Submodule) (Z : SmallEtale B S hS X.obj)
     (x : M.val.obj (op Z)) :
     x ∈ (etaleSubmodulePushforward B S hS f hf N).obj (op Z) ↔
-      ∀ (T : SmallEtale B S hS Y.1) (g : (smallEtalePostcomp B S hS f hf).obj T ⟶ Z),
+      ∀ (T : SmallEtale B S hS Y.obj) (g : (smallEtalePostcomp B S hS f hf).obj T ⟶ Z),
         M.val.map g.op x ∈ N.obj (op T) :=
   ⟨fun h T g => h () T g, fun h _ T g => h T g⟩
 
 /-- **Restriction and pushforward of submodules are adjoint**: `K|_Y ≤ N ↔ K ≤ f_*N`. -/
 theorem etaleSubmoduleRestrict_le_iff (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    {M : Modules.{u, u} B S hS X.1 X.2} (K : M.Submodule)
+    {M : Modules.{u, u} B S hS X.obj X.property} (K : M.Submodule)
     (N : ((etaleModulePullback B S hS f hf).obj M).Submodule) :
     etaleSubmoduleRestrict B S hS f hf K ≤ N ↔ K ≤ etaleSubmodulePushforward B S hS f hf N := by
   constructor
@@ -145,12 +149,12 @@ theorem etaleSubmoduleRestrict_le_iff (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
 restricts into `N'` along every morphism to it from the composite of a chart of `Y'`. -/
 theorem le_etaleSubmoduleRestrict_etaleSubmodulePushforward_iff {Y' : AlgebraicSpaces B S hS}
     (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) (f : Y' ⟶ X) (hf : IsEtale B S hS f.hom)
-    {M : Modules.{u, u} B S hS X.1 X.2}
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (N : ((etaleModulePullback B S hS j hj).obj M).Submodule)
     (N' : ((etaleModulePullback B S hS f hf).obj M).Submodule) :
     N ≤ etaleSubmoduleRestrict B S hS j hj (etaleSubmodulePushforward B S hS f hf N') ↔
-      ∀ (T : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
-        (T' : (smallEtaleRingedSite B S hS Y'.1 Y'.2).C)
+      ∀ (T : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
+        (T' : (smallEtaleRingedSite B S hS Y'.obj Y'.property).C)
         (g : (ringedSitePostcomp B S hS f hf).obj T' ⟶ (ringedSitePostcomp B S hS j hj).obj T)
         (x : M.val.obj (op ((ringedSitePostcomp B S hS j hj).obj T))),
         x ∈ N.obj (op T) → M.val.map g.op x ∈ N'.obj (op T') := by
@@ -166,7 +170,7 @@ theorem le_etaleSubmoduleRestrict_etaleSubmodulePushforward_iff {Y' : AlgebraicS
 /-- For an étale monomorphism `j : Y ⟶ X`, for instance the inclusion of an open subspace, every
 submodule `N ⊆ M|_Y` lies in the restriction of its pushforward. -/
 theorem le_etaleSubmoduleRestrict_etaleSubmodulePushforward_of_mono (j : Y ⟶ X)
-    (hj : IsEtale B S hS j.hom) [Mono j.hom] {M : Modules.{u, u} B S hS X.1 X.2}
+    (hj : IsEtale B S hS j.hom) [Mono j.hom] {M : Modules.{u, u} B S hS X.obj X.property}
     (N : ((etaleModulePullback B S hS j hj).obj M).Submodule) :
     N ≤ etaleSubmoduleRestrict B S hS j hj (etaleSubmodulePushforward B S hS j hj N) := by
   refine (le_etaleSubmoduleRestrict_etaleSubmodulePushforward_iff j hj j hj N N).2 ?_
@@ -178,8 +182,18 @@ theorem le_etaleSubmoduleRestrict_etaleSubmodulePushforward_of_mono (j : Y ⟶ X
 
 section Square
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_EtaleSubmodulePushforward :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_EtaleSubmodulePushforward
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
+  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
 
 /-- **Two charts of the étale member of an elementary distinguished square with the same image
 agree locally or lie locally over the open member.** Let `T'` be an étale chart of `V` and
@@ -187,39 +201,39 @@ agree locally or lie locally over the open member.** Let `T'` be an étale chart
 which the structure morphism and `b` agree, together with charts whose composite to `W` factors
 through the open subspace `U`. -/
 theorem exists_covering_eq_or_factor_of_isElementaryDistinguishedSquare
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-    (T' : SmallEtale B S hS Ve) (b : yoneda.obj T'.1.left ⟶ Ve)
-    (hb : T'.1.hom ≫ fV = b ≫ fV) :
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+    (T' : SmallEtale B S hS Ve) (b : yoneda.obj T'.obj.left ⟶ Ve)
+    (hb : T'.obj.hom ≫ fV = b ≫ fV) :
     ∃ R ∈ SmallEtale.topology B S hS Ve T', ∀ ⦃T'' : SmallEtale B S hS Ve⦄ (p : T'' ⟶ T'), R p →
-      yoneda.map p.hom.left ≫ T'.1.hom = yoneda.map p.hom.left ≫ b ∨
-        ∃ c : yoneda.obj T''.1.left ⟶ Uo.toFunctor, c ≫ Uo.ι = T''.1.hom ≫ fV := by
+      yoneda.map p.hom.left ≫ T'.obj.hom = yoneda.map p.hom.left ≫ b ∨
+        ∃ c : yoneda.obj T''.obj.left ⟶ Uo.toFunctor, c ≫ Uo.ι = T''.obj.hom ≫ fV := by
   classical
   have hV := hsq.isAlgebraicSpace
-  let a := T'.1.hom
-  let pair : yoneda.obj T'.1.left ⟶ pullback fV fV := pullback.lift a b hb
+  let a := T'.obj.hom
+  let pair : yoneda.obj T'.obj.left ⟶ pullback fV fV := pullback.lift a b hb
   have hΔ : IsOpenImmersion B S hS (pullback.diagonal fV) :=
-    isOpenImmersion_diagonal_of_isUnramified B S hS hV W.2 fV
+    isOpenImmersion_diagonal_of_isUnramified B S hS hV W.property fV
       (isUnramified_of_isEtale B S hS hsq.isEtale)
   have hU := hsq.isOpenSubspace.2
   let X : Bool → BigFppfOver B S hS := fun
     | false => hΔ.rep.pullback pair
     | true => hU.rep.pullback (a ≫ fV)
-  let u : ∀ i, X i ⟶ T'.1.left := fun
+  let u : ∀ i, X i ⟶ T'.obj.left := fun
     | false => hΔ.rep.snd pair
     | true => hU.rep.snd (a ≫ fV)
   have hu : ∀ i, _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (u i))
     | false => hΔ.property_snd pair
     | true => hU.property_snd (a ≫ fV)
   let Y : Bool → SmallEtale B S hS Ve := fun i =>
-    ⟨CostructuredArrow.mk (yoneda.map (u i) ≫ T'.1.hom),
-      etale_comp_of_scheme B S hS (u i) T'.1.hom inferInstance T'.property⟩
+    ⟨CostructuredArrow.mk (yoneda.map (u i) ≫ T'.obj.hom),
+      etale_comp_of_scheme B S hS (u i) T'.obj.hom inferInstance T'.property⟩
   let π : ∀ i, Y i ⟶ T' := fun i => ObjectProperty.homMk (CostructuredArrow.homMk (u i) rfl)
   have ha : a = pair ≫ pullback.fst fV fV := (pullback.lift_fst _ _ _).symm
   have hb' : b = pair ≫ pullback.snd fV fV := (pullback.lift_snd _ _ _).symm
   have hpts : (⋃ i, Set.range (pointsMap B S hS (yoneda.obj (X i)) (yoneda.map (u i)))) =
       Set.univ := by
     refine Set.eq_univ_of_forall fun y => ?_
-    have hc := isEtaleCovering_overlap B S hS W.2 Uo fV hsq
+    have hc := isEtaleCovering_overlap B S hS W.property Uo fV hsq
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1
       (hc.jointly_surjective.symm ▸ Set.mem_univ (pointsMap B S hS _ pair y))
     cases i with
@@ -244,23 +258,23 @@ theorem exists_covering_eq_or_factor_of_isElementaryDistinguishedSquare
   · rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
     refine ⟨fun x => ?_, fun i => inferInstanceAs (_root_.AlgebraicGeometry.Etale
       ((BigFppfOver.toScheme B S hS).map (u i)))⟩
-    obtain ⟨i, z, hz⟩ := scheme_family_jointly_surjective_of_points B S hS X T'.1.left u hpts x
+    obtain ⟨i, z, hz⟩ := scheme_family_jointly_surjective_of_points B S hS X T'.obj.left u hpts x
     exact ⟨i, z, hz⟩
   · intro T'' p hp
     obtain ⟨i, q, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hp
-    have hq : yoneda.map q.hom.left ≫ yoneda.map (u i) ≫ T'.1.hom = T''.1.hom :=
+    have hq : yoneda.map q.hom.left ≫ yoneda.map (u i) ≫ T'.obj.hom = T''.obj.hom :=
       CostructuredArrow.w q.hom
-    show yoneda.map (q.hom.left ≫ u i) ≫ a = yoneda.map (q.hom.left ≫ u i) ≫ b ∨ _
+    change yoneda.map (q.hom.left ≫ u i) ≫ a = yoneda.map (q.hom.left ≫ u i) ≫ b ∨ _
     rw [Functor.map_comp, Category.assoc, Category.assoc]
     cases i with
     | false =>
       refine Or.inl (congrArg (yoneda.map q.hom.left ≫ ·) ?_)
       have h1 := hΔ.rep.w pair
-      have key : ∀ {π : pullback fV fV ⟶ Ve} {c : yoneda.obj T'.1.left ⟶ Ve}, c = pair ≫ π →
+      have key : ∀ {π : pullback fV fV ⟶ Ve} {c : yoneda.obj T'.obj.left ⟶ Ve}, c = pair ≫ π →
           pullback.diagonal fV ≫ π = 𝟙 _ → yoneda.map (u false) ≫ c = hΔ.rep.fst pair := by
         intro π c hc hd
         rw [hc, ← Category.assoc]
-        show (yoneda.map (hΔ.rep.snd pair) ≫ pair) ≫ π = _
+        change (yoneda.map (hΔ.rep.snd pair) ≫ pair) ≫ π = _
         rw [← h1, Category.assoc, hd, Category.comp_id]
       exact (key ha (pullback.diagonal_fst fV)).trans (key hb' (pullback.diagonal_snd fV)).symm
     | true =>
@@ -269,8 +283,8 @@ theorem exists_covering_eq_or_factor_of_isElementaryDistinguishedSquare
       simp only [Category.assoc]
       rfl
 
-variable (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  {M : Modules.{u, u} B S hS W.1 W.2}
+variable (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {M : Modules.{u, u} B S hS W.obj W.property}
   (N₀ : ((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq)).obj M).Submodule)
   (N : ((etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
@@ -286,16 +300,19 @@ morphism of charts of `W` from a chart of `V` to a chart of `U` carries `N₀` i
 from a chart of `U` to a chart of `V` carries `N` into `N₀` (`h₂`). Then restriction along any
 morphism of charts of `W` between charts of `V` carries `N` into itself. -/
 theorem map_mem_of_isElementaryDistinguishedSquare
-    (h₁ : ∀ (T : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).C)
-      (T' : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).C)
+    (h₁ : ∀ (T : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+        (edsOpen B S hS hsq).property).C)
+      (T' : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+          (edsEtale B S hS hsq).property).C)
       (g : (ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).obj T' ⟶
           (ringedSitePostcomp B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)).obj T)
       (x : M.val.obj (op ((ringedSitePostcomp B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).obj T))),
       x ∈ N₀.obj (op T) → M.val.map g.op x ∈ N.obj (op T'))
-    (h₂ : ∀ (T : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).C)
-      (T' : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).C)
+    (h₂ : ∀ (T : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).C)
+      (T' : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property).C)
       (g : (ringedSitePostcomp B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).obj T' ⟶
           (ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq)
@@ -303,7 +320,8 @@ theorem map_mem_of_isElementaryDistinguishedSquare
       (x : M.val.obj (op ((ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).obj T))),
       x ∈ N.obj (op T) → M.val.map g.op x ∈ N₀.obj (op T'))
-    (T T' : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).C)
+    (T T' : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).C)
     (g : (ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).obj T' ⟶
         (ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)).obj T)
@@ -312,16 +330,16 @@ theorem map_mem_of_isElementaryDistinguishedSquare
     M.val.map g.op x ∈ N.obj (op T') := by
   let jV := ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)
   let jU := ringedSitePostcomp B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)
-  have hw : yoneda.map g.hom.left ≫ T.1.hom ≫ fV = T'.1.hom ≫ fV := CostructuredArrow.w g.hom
+  have hw : yoneda.map g.hom.left ≫ T.obj.hom ≫ fV = T'.obj.hom ≫ fV := CostructuredArrow.w g.hom
   obtain ⟨R, hR, hRp⟩ := exists_covering_eq_or_factor_of_isElementaryDistinguishedSquare hsq T'
-    (yoneda.map g.hom.left ≫ T.1.hom) (hw.symm.trans (Category.assoc _ _ _).symm)
+    (yoneda.map g.hom.left ≫ T.obj.hom) (hw.symm.trans (Category.assoc _ _ _).symm)
   refine N.isSheaf _ ((SmallEtale.topology B S hS Ve).superset_covering (fun T'' p hp => ?_) hR)
-  show M.val.map (jV.map p).op (M.val.map g.op x) ∈ N.obj (op T'')
-  have hp' : yoneda.map p.hom.left ≫ T'.1.hom = T''.1.hom := CostructuredArrow.w p.hom
+  change M.val.map (jV.map p).op (M.val.map g.op x) ∈ N.obj (op T'')
+  have hp' : yoneda.map p.hom.left ≫ T'.obj.hom = T''.obj.hom := CostructuredArrow.w p.hom
   rcases hRp p hp with heq | ⟨c, hc⟩
   · let q : T'' ⟶ T := ObjectProperty.homMk (CostructuredArrow.homMk
       (p.hom.left ≫ g.hom.left)
-      ((congrArg (· ≫ T.1.hom) (yoneda.map_comp _ _)).trans
+      ((congrArg (· ≫ T.obj.hom) (yoneda.map_comp _ _)).trans
         ((Category.assoc _ _ _).trans (heq.symm.trans hp'))))
     have hq : jV.map q = jV.map p ≫ g :=
       ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ rfl)
@@ -333,10 +351,12 @@ theorem map_mem_of_isElementaryDistinguishedSquare
       rw [hc]
       exact isEtale_comp B S hS ((isEtale_iff_presheaf_of_yoneda B S hS _).2 T''.property)
         hsq.isEtale
-    have hc' : yoneda.map (𝟙 _) ≫ c ≫ Uo.ι = T''.1.hom ≫ fV := by simpa using hc
-    have hc'' : yoneda.map (𝟙 _) ≫ T''.1.hom ≫ fV = c ≫ Uo.ι := by simpa using hc.symm
-    obtain ⟨E, e₁, e₂, he₁₂⟩ : ∃ (E : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
-        (edsOpen B S hS hsq).2).C) (e₁ : jV.obj T'' ⟶ jU.obj E) (e₂ : jU.obj E ⟶ jV.obj T''),
+    have hc' : yoneda.map (𝟙 _) ≫ c ≫ Uo.ι = T''.obj.hom ≫ fV := by
+      rw [CategoryTheory.Functor.map_id, Category.id_comp]; exact hc
+    have hc'' : yoneda.map (𝟙 _) ≫ T''.obj.hom ≫ fV = c ≫ Uo.ι := by
+      rw [CategoryTheory.Functor.map_id, Category.id_comp]; exact hc.symm
+    obtain ⟨E, e₁, e₂, he₁₂⟩ : ∃ (E : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+        (edsOpen B S hS hsq).property).C) (e₁ : jV.obj T'' ⟶ jU.obj E) (e₂ : jU.obj E ⟶ jV.obj T''),
         e₁ ≫ e₂ = 𝟙 _ :=
       ⟨⟨CostructuredArrow.mk c, (isEtale_iff_presheaf_of_yoneda B S hS c).1 hcE⟩,
         ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _) hc'),
@@ -353,16 +373,19 @@ theorem map_mem_of_isElementaryDistinguishedSquare
 family** on its two members, `AlgebraicGeometry.Space.edsMember` at the open subspace of the
 square. -/
 theorem edsMemberSubmodule_compatible_of_forall
-    (h₁ : ∀ (T : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).C)
-      (T' : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).C)
+    (h₁ : ∀ (T : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+        (edsOpen B S hS hsq).property).C)
+      (T' : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+          (edsEtale B S hS hsq).property).C)
       (g : (ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).obj T' ⟶
           (ringedSitePostcomp B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)).obj T)
       (x : M.val.obj (op ((ringedSitePostcomp B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).obj T))),
       x ∈ N₀.obj (op T) → M.val.map g.op x ∈ N.obj (op T'))
-    (h₂ : ∀ (T : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).C)
-      (T' : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).C)
+    (h₂ : ∀ (T : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).C)
+      (T' : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property).C)
       (g : (ringedSitePostcomp B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).obj T' ⟶
           (ringedSitePostcomp B S hS (edsEtaleHom B S hS hsq)
@@ -386,12 +409,12 @@ theorem edsMemberSubmodule_compatible_of_forall
 target: every point lies on the open subspace or in the image of the étale morphism. The
 family is `AlgebraicGeometry.Space.edsMember` at the open subspace of the square itself. -/
 theorem isEtaleCovering_edsMember :
-    IsEtaleCovering B S hS (fun i => (edsMember B S hS hsq Uo hsq.isOpenSubspace i).1)
+    IsEtaleCovering B S hS (fun i => (edsMember B S hS hsq Uo hsq.isOpenSubspace i).obj)
       (fun i => (edsMemberHom B S hS hsq Uo hsq.isOpenSubspace i).hom) :=
-  ⟨W.2, fun i => (edsMember B S hS hsq Uo hsq.isOpenSubspace i).2,
+  ⟨W.property, fun i => (edsMember B S hS hsq Uo hsq.isOpenSubspace i).property,
     isEtale_edsMemberHom B S hS hsq Uo hsq.isOpenSubspace,
     Set.eq_univ_of_forall fun x => by
-      rcases points_covered_by_open_or_etale B S hS W.2 Uo fV hsq x with hx | ⟨y, hy⟩
+      rcases points_covered_by_open_or_etale B S hS W.property Uo fV hsq x with hx | ⟨y, hy⟩
       · exact Set.mem_iUnion.2 ⟨⟨true⟩, hx⟩
       · exact Set.mem_iUnion.2 ⟨⟨false⟩, y, hy⟩⟩
 

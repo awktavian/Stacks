@@ -32,6 +32,22 @@ unfolding `T` and `T'` completely, which is out of reach for derived pullbacks.
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite in
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationTransitionHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictTransitionRealizeHom
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+open CategoryTheory.SimplicialSiteSituation in
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_componentRingedToposHom
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -85,9 +101,6 @@ namespace AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 open Stacks.Cohomology.DerivedPullbackOfToposHom Stacks.CategoryTheory.Hypercovering
 open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 open Stacks.Cohomology.DerivedBaseChangeOfToposHom
@@ -105,15 +118,17 @@ attribute [local implicit_reducible] AlgebraicGeometry.RingedToposHom.comp Morph
 
 /-- The derived pullback along `g_{étale} ∘ f_{étale}` exists, as for every morphism of ringed
 topoi. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom_comp :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom_comp :
     (pullbackOnHomotopy (RingedToposHom.comp (X := spacesEtaleRingedTopos B S hS X)
         (Y := spacesEtaleRingedTopos B S hS Y) (Z := spacesEtaleRingedTopos B S hS Z)
         (spacesEtaleRingedToposHom g) (spacesEtaleRingedToposHom f))).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Z)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposHom.comp (X := spacesEtaleRingedTopos B S hS X)
       (Y := spacesEtaleRingedTopos B S hS Y) (Z := spacesEtaleRingedTopos B S hS Z)
       (spacesEtaleRingedToposHom g) (spacesEtaleRingedToposHom f))
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom_comp
 
 /-- `g ∘ f ≅ k` for `f ≫ g = k`, on the spaces-étale ringed topoi. -/
 abbrev spacesEtaleTriangleTwoIso :
@@ -162,6 +177,8 @@ theorem hypercoverPullTriangle_spacesEtale_inv_eq :
   exact hypercoverPullTriangle_spacesEtale_inv_app_eq f g hk M
 
 end Triangle
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom_comp
 
 variable {X : SimplicialObject (AlgebraicSpaces B S hS)} {Z : AlgebraicSpaces B S hS}
   (a : X ⟶ (Functor.const _).obj Z)

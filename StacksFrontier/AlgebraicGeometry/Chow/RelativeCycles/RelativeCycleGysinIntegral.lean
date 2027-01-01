@@ -56,7 +56,7 @@ namespace Stacks.Chow
 /-- Rational equivalence to zero within a subset does not see how the degree is written. -/
 theorem isRationallyEquivalentToZeroWithin_congr_degree (C : ChowSituation.{u}) {X : Scheme.{u}}
     (q : X ⟶ C.S) [LocallyOfFiniteType q] {k k' : ℤ} (hk : k = k') (a : CycleGroup C q k)
-    (a' : CycleGroup C q k') (h : a.1 = a'.1) (T : Set X)
+    (a' : CycleGroup C q k') (h : a.val = a'.val) (T : Set X)
     (ha : IsRationallyEquivalentToZeroWithin C q k a T) :
     IsRationallyEquivalentToZeroWithin C q k' a' T := by
   subst hk
@@ -67,7 +67,7 @@ theorem properPushforward_apply_eq_zero_of_notMem_range_of_isClosedImmersion
     (C : ChowSituation.{u}) {Z X : Scheme.{u}} (sZ : Z ⟶ C.S) [LocallyOfFiniteType sZ]
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (i : Z ⟶ X) [IsClosedImmersion i]
     (hi : i ≫ sX = sZ) (k : ℤ) (c : CycleGroup C sZ k) {y : X} (hy : y ∉ Set.range i.base) :
-    (properPushforward C sZ sX i hi k c).1 y = 0 := by
+    (properPushforward C sZ sX i hi k c).val y = 0 := by
   rw [properPushforward_apply_of_isClosedImmersion]
   have he : i.base ⁻¹' {y} = ∅ := by
     ext z
@@ -80,8 +80,8 @@ a point where the cycle is nonzero. -/
 theorem exists_apply_ne_zero_of_properPushforward_apply_ne_zero (C : ChowSituation.{u})
     {Z X : Scheme.{u}} (sZ : Z ⟶ C.S) [LocallyOfFiniteType sZ] (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (i : Z ⟶ X) [IsClosedImmersion i] (hi : i ≫ sX = sZ) (k : ℤ)
-    (c : CycleGroup C sZ k) {y : X} (hy : (properPushforward C sZ sX i hi k c).1 y ≠ 0) :
-    ∃ z, i.base z = y ∧ c.1 z ≠ 0 := by
+    (c : CycleGroup C sZ k) {y : X} (hy : (properPushforward C sZ sX i hi k c).val y ≠ 0) :
+    ∃ z, i.base z = y ∧ c.val z ≠ 0 := by
   by_cases h : y ∈ Set.range i.base
   · obtain ⟨z, rfl⟩ := h
     rw [properPushforward_apply_image_of_isClosedImmersion] at hy
@@ -93,14 +93,14 @@ theorem exists_apply_ne_zero_of_properPushforward_apply_ne_zero (C : ChowSituati
 def cycleGroupOfMorphismEq (C : ChowSituation.{u}) {X : Scheme.{u}} {q q' : X ⟶ C.S}
     [LocallyOfFiniteType q] [LocallyOfFiniteType q'] (h : q = q') {k : ℤ}
     (c : CycleGroup C q k) : CycleGroup C q' k :=
-  ⟨c.1, (mem_cyclesOfDimension_congr C h rfl _).1 c.2⟩
+  ⟨c.val, (mem_cyclesOfDimension_congr C h rfl _).1 c.property⟩
 
 /-- Transporting a cycle along an equality of structure morphisms leaves its coefficients
 unchanged. -/
 @[simp]
 theorem cycleGroupOfMorphismEq_val (C : ChowSituation.{u}) {X : Scheme.{u}} {q q' : X ⟶ C.S}
     [LocallyOfFiniteType q] [LocallyOfFiniteType q'] (h : q = q') {k : ℤ}
-    (c : CycleGroup C q k) : (cycleGroupOfMorphismEq C h c).1 = c.1 :=
+    (c : CycleGroup C q k) : (cycleGroupOfMorphismEq C h c).val = c.val :=
   rfl
 
 /-- The cycle of a closed subscheme depends on the structure morphism and the degree only through
@@ -108,8 +108,8 @@ their values. -/
 theorem cycleAssociatedToClosedSubscheme_val_congr (C : ChowSituation.{u}) {X Z : Scheme.{u}}
     {q q' : X ⟶ C.S} [LocallyOfFiniteType q] [LocallyOfFiniteType q'] (hq : q = q')
     (i : Z ⟶ X) [IsClosedImmersion i] {j j' : ℤ} (hj : j = j') :
-    (cycleAssociatedToClosedSubscheme C q i j).1 =
-      (cycleAssociatedToClosedSubscheme C q' i j').1 := by
+    (cycleAssociatedToClosedSubscheme C q i j).val =
+      (cycleAssociatedToClosedSubscheme C q' i j').val := by
   subst hq hj
   rfl
 
@@ -130,12 +130,12 @@ theorem chernComponentCycle_val_congr (C : ChowSituation.{u}) {A : Scheme.{u}} (
     (hj' : schemeDeltaDimension C sA' = ((j' + 1 : ℤ) : EInt)) {L : A.Modules}
     (hL : ∀ x : A, Stacks.Divisors.IsTrivializedNear L x)
     (s : L.presheaf.stalk (genericPoint A)) :
-    (chernComponentCycle C sA hj hL s).1 = (chernComponentCycle C sA' hj' hL s).1 := by
+    (chernComponentCycle C sA hj hL s).val = (chernComponentCycle C sA' hj' hL s).val := by
   refine Function.locallyFinsuppWithin.ext fun x => ?_
-  by_cases hx : ∃ Z : Stacks.Divisors.PrimeDivisor A, Z.genericPoint = x
+  by_cases hx : ∃ Z : AlgebraicGeometry.PrimeDivisor A, Z.genericPoint = x
   · obtain ⟨Z, rfl⟩ := hx
     rw [chernComponentCycle_genericPoint, chernComponentCycle_genericPoint]
-  · have hne : ∀ Z : Stacks.Divisors.PrimeDivisor A, Z.genericPoint ≠ x := fun Z hZ => hx ⟨Z, hZ⟩
+  · have hne : ∀ Z : AlgebraicGeometry.PrimeDivisor A, Z.genericPoint ≠ x := fun Z hZ => hx ⟨Z, hZ⟩
     rw [chernComponentCycle_eq_zero C sA hj hL s x hne,
       chernComponentCycle_eq_zero C sA' hj' hL s x hne]
 
@@ -145,14 +145,14 @@ theorem properPushforward_val_congr (C : ChowSituation.{u}) {A B : Scheme.{u}}
     {sA sA' : A ⟶ C.S} [LocallyOfFiniteType sA] [LocallyOfFiniteType sA'] {sB sB' : B ⟶ C.S}
     [LocallyOfFiniteType sB] [LocallyOfFiniteType sB'] (hA : sA = sA') (hB : sB = sB')
     (f : A ⟶ B) [IsProper f] (hf : f ≫ sB = sA) (hf' : f ≫ sB' = sA') {j j' : ℤ}
-    (c : CycleGroup C sA j) (c' : CycleGroup C sA' j') (hc : c.1 = c'.1) :
-    (properPushforward C sA sB f hf j c).1 = (properPushforward C sA' sB' f hf' j' c').1 := by
+    (c : CycleGroup C sA j) (c' : CycleGroup C sA' j') (hc : c.val = c'.val) :
+    (properPushforward C sA sB f hf j c).val = (properPushforward C sA' sB' f hf' j' c').val := by
   subst hA hB
   exact val_properPushforward_eq_of_val_eq C sA sB f hf c c' hc
 
 /-- A sum of products with a function `m` may be taken over the points where `m` is nonzero. -/
 theorem finsum_mul_eq_finsum_subtype_ne_zero {ι : Type*} (m G : ι → ℤ) :
-    ∑ᶠ x, m x * G x = ∑ᶠ x : {x // m x ≠ 0}, m x.1 * G x.1 := by
+    ∑ᶠ x, m x * G x = ∑ᶠ x : {x // m x ≠ 0}, m x.val * G x.val := by
   symm
   refine (finsum_subtype_eq_finsum_cond (f := fun x ↦ m x * G x) (fun x ↦ m x ≠ 0)).trans ?_
   exact (finsum_mem_inter_support_eq' (fun x ↦ m x * G x) {x | m x ≠ 0} Set.univ
@@ -219,10 +219,10 @@ theorem properPushforward_gysinRule_extendCycleGroup_apply (N : X.Modules)
     (b : Γ(N, ⊤)) (c : CycleGroup C q (d + 1)) (y : X) :
     (properPushforward C ((Stacks.Divisors.zeroScheme X N b).subschemeι ≫ q) q
         (Stacks.Divisors.zeroScheme X N b).subschemeι rfl d
-        ((gysinRule C q d N b (firstChernComponentClass C q d N)).extendCycleGroup c)).1 y =
-      ∑ᶠ x, c.1 x * (properPushforward C ((Stacks.Divisors.zeroScheme X N b).subschemeι ≫ q) q
+        ((gysinRule C q d N b (firstChernComponentClass C q d N)).extendCycleGroup c)).val y =
+      ∑ᶠ x, c.val x * (properPushforward C ((Stacks.Divisors.zeroScheme X N b).subschemeι ≫ q) q
         (Stacks.Divisors.zeroScheme X N b).subschemeι rfl d
-        (gysinComponentCycleAt C q d N b (firstChernComponentClass C q d N) x)).1 y := by
+        (gysinComponentCycleAt C q d N b (firstChernComponentClass C q d N) x)).val y := by
   by_cases hy : y ∈ Set.range (Stacks.Divisors.zeroScheme X N b).subschemeι.base
   · obtain ⟨e, rfl⟩ := hy
     rw [properPushforward_apply_image_of_isClosedImmersion]
@@ -246,10 +246,10 @@ theorem properPushforward_gysinComponentCycleAt_congr (N N' : X.Modules)
     (x : X) :
     (properPushforward C ((Stacks.Divisors.zeroScheme X N b).subschemeι ≫ q) q
         (Stacks.Divisors.zeroScheme X N b).subschemeι rfl d
-        (gysinComponentCycleAt C q d N b (firstChernComponentClass C q d N) x)).1 =
+        (gysinComponentCycleAt C q d N b (firstChernComponentClass C q d N) x)).val =
       (properPushforward C ((Stacks.Divisors.zeroScheme X N' b').subschemeι ≫ q) q
         (Stacks.Divisors.zeroScheme X N' b').subschemeι rfl d
-        (gysinComponentCycleAt C q d N' b' (firstChernComponentClass C q d N') x)).1 := by
+        (gysinComponentCycleAt C q d N' b' (firstChernComponentClass C q d N') x)).val := by
   classical
   by_cases hx : relativeDimension C.dimensionFunction q x = d + 1
   · rw [gysinComponentCycleAt_eq C q d N b _ hx, gysinComponentCycleAt_eq C q d N' b' _ hx]
@@ -292,10 +292,10 @@ theorem properPushforward_gysinRule_extendCycleGroup_congr (N N' : X.Modules)
     (c : CycleGroup C q (d + 1)) :
     (properPushforward C ((Stacks.Divisors.zeroScheme X N b).subschemeι ≫ q) q
         (Stacks.Divisors.zeroScheme X N b).subschemeι rfl d
-        ((gysinRule C q d N b (firstChernComponentClass C q d N)).extendCycleGroup c)).1 =
+        ((gysinRule C q d N b (firstChernComponentClass C q d N)).extendCycleGroup c)).val =
       (properPushforward C ((Stacks.Divisors.zeroScheme X N' b').subschemeι ≫ q) q
         (Stacks.Divisors.zeroScheme X N' b').subschemeι rfl d
-        ((gysinRule C q d N' b' (firstChernComponentClass C q d N')).extendCycleGroup c)).1 := by
+        ((gysinRule C q d N' b' (firstChernComponentClass C q d N')).extendCycleGroup c)).val := by
   refine Function.locallyFinsuppWithin.ext fun y ↦ ?_
   rw [properPushforward_gysinRule_extendCycleGroup_apply,
     properPushforward_gysinRule_extendCycleGroup_apply]
@@ -390,12 +390,12 @@ difference of the pushforward of `div(t|_{Z_x})` and the pushed-forward Gysin co
 `Z_x`. This is `Stacks.Chow.cap_chernComponentCycle_apply`. -/
 theorem relativeCycleCap_chernComponentCycle_sub_gysin_apply
     (t : M.presheaf.stalk (genericPoint W)) (ht : t ≠ 0) (y : ↥(pullback p w)) :
-    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
       Stacks.Divisors.isInvertible_presheaf M
     letI : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (w ≫ sY)
     (cycleGroupCongr C _ hd.symm (relativeCycleCap C sY p r α w k
         (chernComponentCycle C (w ≫ sY) hW
-          (Stacks.Divisors.isTrivializedNear_of_isInvertible M) t))).1 y -
+          (Stacks.Divisors.isTrivializedNear_of_isInvertible M) t))).val y -
       (properPushforward C
           ((bivariantPullbackZeroScheme p w M σ).subschemeι ≫ pullback.fst p w ≫ p ≫ sY)
           (pullback.fst p w ≫ p ≫ sY) (bivariantPullbackZeroScheme p w M σ).subschemeι rfl d
@@ -404,55 +404,55 @@ theorem relativeCycleCap_chernComponentCycle_sub_gysin_apply
               (firstChernComponentClass C (pullback.fst p w ≫ p ≫ sY) d
                 (bivariantPullbackModule p w M))).extendCycleGroup
             (cycleGroupCongr C _ (by rw [hd]; ring) (relativeCycleCap C sY p r α w (k + 1)
-              (fundamentalCycle C (w ≫ sY) (k + 1)))))).1 y =
+              (fundamentalCycle C (w ≫ sY) (k + 1)))))).val y =
       ∑ᶠ x : capSupport C (w ≫ sY) (pullback.snd p w) r (baseChangeFamily p w r α) k,
         (cap C (w ≫ sY) (pullback.snd p w) (baseChangeFamily p w r α)
-            (fundamentalCycle C (w ≫ sY) (k + 1))).1 x.1 *
+            (fundamentalCycle C (w ≫ sY) (k + 1))).val x.val *
           ((capComponentDivisor C (w ≫ sY) (pullback.snd p w) r (baseChangeFamily p w r α) M t
-              x).1 y -
+              x).val y -
             (properPushforward C
               ((bivariantPullbackZeroScheme p w M σ).subschemeι ≫ pullback.fst p w ≫ p ≫ sY)
               (pullback.fst p w ≫ p ≫ sY) (bivariantPullbackZeroScheme p w M σ).subschemeι rfl d
               (gysinComponentCycleAt C (pullback.fst p w ≫ p ≫ sY) d (bivariantPullbackModule p w M)
                 (bivariantPullbackSection p w M σ)
                 (firstChernComponentClass C (pullback.fst p w ≫ p ≫ sY) d
-                  (bivariantPullbackModule p w M)) x.1)).1 y) := by
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+                  (bivariantPullbackModule p w M)) x.val)).val y) := by
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
     Stacks.Divisors.isInvertible_presheaf M
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (w ≫ sY)
   let : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
   have hαW := isRelativeCycle_baseChangeFamily p w r hα
   set m := (cap C (w ≫ sY) (pullback.snd p w) (baseChangeFamily p w r α)
-    (fundamentalCycle C (w ≫ sY) (k + 1))).1 with hm
+    (fundamentalCycle C (w ≫ sY) (k + 1))).val with hm
   have hfin := finite_support_inter_generalizations m.locallyFiniteSupport
     (isCompact_singleton (x := y))
   have hsubfin : ∀ F : capSupport C (w ≫ sY) (pullback.snd p w) r (baseChangeFamily p w r α) k → ℤ,
-      (∀ x, F x ≠ 0 → y ∈ closure {x.1}) → (Function.support F).Finite := by
+      (∀ x, F x ≠ 0 → y ∈ closure {x.val}) → (Function.support F).Finite := by
     intro F hF
     refine (hfin.preimage Subtype.val_injective.injOn).subset fun x hx ↦ ?_
-    exact ⟨⟨y, rfl, hF x hx⟩, x.2⟩
+    exact ⟨⟨y, rfl, hF x hx⟩, x.property⟩
   change (cap C (w ≫ sY) (pullback.snd p w) (baseChangeFamily p w r α)
     (chernComponentCycle C (w ≫ sY) hW
-      (Stacks.Divisors.isTrivializedNear_of_isInvertible M) t)).1 y - _ = _
+      (Stacks.Divisors.isTrivializedNear_of_isInvertible M) t)).val y - _ = _
   rw [cap_chernComponentCycle_apply C (w ≫ sY) (pullback.snd p w) r _ hW M hαW t ht y,
     properPushforward_gysinRule_extendCycleGroup_apply]
   rw [show (∑ᶠ x, (cycleGroupCongr C (pullback.fst p w ≫ p ≫ sY) (by rw [hd]; ring)
-      (relativeCycleCap C sY p r α w (k + 1) (fundamentalCycle C (w ≫ sY) (k + 1)))).1 x *
+      (relativeCycleCap C sY p r α w (k + 1) (fundamentalCycle C (w ≫ sY) (k + 1)))).val x *
       (properPushforward C
         ((bivariantPullbackZeroScheme p w M σ).subschemeι ≫ pullback.fst p w ≫ p ≫ sY)
         (pullback.fst p w ≫ p ≫ sY) (bivariantPullbackZeroScheme p w M σ).subschemeι rfl d
         (gysinComponentCycleAt C (pullback.fst p w ≫ p ≫ sY) d (bivariantPullbackModule p w M)
           (bivariantPullbackSection p w M σ)
           (firstChernComponentClass C (pullback.fst p w ≫ p ≫ sY) d
-            (bivariantPullbackModule p w M)) x)).1 y) =
-      ∑ᶠ x : capSupport C (w ≫ sY) (pullback.snd p w) r (baseChangeFamily p w r α) k, m x.1 *
+            (bivariantPullbackModule p w M)) x)).val y) =
+      ∑ᶠ x : capSupport C (w ≫ sY) (pullback.snd p w) r (baseChangeFamily p w r α) k, m x.val *
         (properPushforward C
           ((bivariantPullbackZeroScheme p w M σ).subschemeι ≫ pullback.fst p w ≫ p ≫ sY)
           (pullback.fst p w ≫ p ≫ sY) (bivariantPullbackZeroScheme p w M σ).subschemeι rfl d
           (gysinComponentCycleAt C (pullback.fst p w ≫ p ≫ sY) d (bivariantPullbackModule p w M)
             (bivariantPullbackSection p w M σ)
             (firstChernComponentClass C (pullback.fst p w ≫ p ≫ sY) d
-              (bivariantPullbackModule p w M)) x.1)).1 y from by
+              (bivariantPullbackModule p w M)) x.val)).val y from by
     exact finsum_mul_eq_finsum_subtype_ne_zero _ _]
   rw [← finsum_sub_distrib]
   · exact finsum_congr fun x ↦ by rw [mul_sub]
@@ -465,7 +465,7 @@ theorem relativeCycleCap_chernComponentCycle_sub_gysin_apply
     obtain ⟨z, hz, hz0⟩ := exists_apply_ne_zero_of_properPushforward_apply_ne_zero C _ _ _ _ _ _
       (right_ne_zero_of_mul hx)
     rw [← hz]
-    exact support_gysinComponentCycleAt_subset C _ d _ _ _ x.1 hz0
+    exact support_gysinComponentCycleAt_subset C _ d _ _ _ x.val hz0
 
 include hd in
 /-- **One component, the section nonzero.** If `σ ≠ 0`, then for every component `Z_x` of
@@ -473,22 +473,22 @@ include hd in
 cycle of `Z_x`: both are the cycle of the zero scheme of the pullback of `σ` to `Z_x`. -/
 theorem capComponentDivisor_eq_gysinComponentCycleAt (hσ : σ ≠ 0)
     (x : capSupport C (w ≫ sY) (pullback.snd p w) r (baseChangeFamily p w r α) k) :
-    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
       Stacks.Divisors.isInvertible_presheaf M
     (capComponentDivisor C (w ≫ sY) (pullback.snd p w) r (baseChangeFamily p w r α) M
-        (M.presheaf.germ ⊤ (genericPoint W) trivial σ) x).1 =
+        (M.presheaf.germ ⊤ (genericPoint W) trivial σ) x).val =
       (properPushforward C
         ((bivariantPullbackZeroScheme p w M σ).subschemeι ≫ pullback.fst p w ≫ p ≫ sY)
         (pullback.fst p w ≫ p ≫ sY) (bivariantPullbackZeroScheme p w M σ).subschemeι rfl d
         (gysinComponentCycleAt C (pullback.fst p w ≫ p ≫ sY) d (bivariantPullbackModule p w M)
           (bivariantPullbackSection p w M σ)
           (firstChernComponentClass C (pullback.fst p w ≫ p ≫ sY) d
-            (bivariantPullbackModule p w M)) x.1)).1 := by
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+            (bivariantPullbackModule p w M)) x.val)).val := by
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
     Stacks.Divisors.isInvertible_presheaf M
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (w ≫ sY)
   set q := pullback.snd p w with hq
-  set Z := integralComponentAt x.1 with hZ
+  set Z := integralComponentAt x.val with hZ
   let : IsLocallyNoetherian Z.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (Z.subschemeι ≫ q ≫ w ≫ sY)
   have : IsDominant (Z.subschemeι ≫ q) := x.isDominant
@@ -510,20 +510,20 @@ theorem capComponentDivisor_eq_gysinComponentCycleAt (hσ : σ ≠ 0)
   replace hdiv := congrArg Subtype.val hdiv
   rw [val_meromorphicDivisorCycle_eq_chernComponentCycle] at hdiv
   -- the Gysin side
-  have hx' : relativeDimension C.dimensionFunction (pullback.fst p w ≫ p ≫ sY) x.1 = d + 1 := by
+  have hx' : relativeDimension C.dimensionFunction (pullback.fst p w ≫ p ≫ sY) x.val = d + 1 := by
     rw [pullbackFst_comp_eq w rfl, x.relativeDimension_eq, hd]
   have hEσ : bivariantPullbackZeroScheme p w M σ = (Stacks.Divisors.zeroScheme W M σ).comap q :=
     Stacks.Divisors.zeroScheme_pullback q M σ
   have hle : ¬ bivariantPullbackZeroScheme p w M σ ≤ Z := by
     rw [hZ, le_integralComponentAt_iff_mem_support, hEσ, Scheme.IdealSheafData.support_comap]
-    change q.base x.1 ∉ ((Stacks.Divisors.zeroScheme W M σ).support : Set W)
+    change q.base x.val ∉ ((Stacks.Divisors.zeroScheme W M σ).support : Set W)
     rw [x.base_eq, ← Scheme.IdealSheafData.range_subschemeι]
     exact Stacks.ChernCap42.genericPoint_notMem_range_subschemeι_zeroScheme M σ hσ
   rw [gysinComponentCycleAt_eq C _ d _ _ _ hx', gysinComponentCycle_of_not_le C _ d _ _ _ _ _ _ hle,
     properPushforward_cycleAssociatedToClosedSubscheme_of_isClosedImmersion_comp]
   change _ = (cycleAssociatedToClosedSubscheme C (pullback.fst p w ≫ p ≫ sY)
     ((Z.comap (bivariantPullbackZeroScheme p w M σ).subschemeι).subschemeι ≫
-      (bivariantPullbackZeroScheme p w M σ).subschemeι) d).1
+      (bivariantPullbackZeroScheme p w M σ).subschemeι) d).val
   rw [cycleAssociatedToClosedSubscheme_comap_zeroScheme C _ (bivariantPullbackModule p w M)
     (bivariantPullbackSection p w M σ) Z d]
   -- the two zero schemes on `Z` are one closed subscheme
@@ -550,7 +550,7 @@ theorem capComponentDivisor_eq_gysinComponentCycleAt (hσ : σ ≠ 0)
 theorem capComponentDivisor_sub_gysinComponentCycleAt (hσ : σ = 0)
     (t : M.presheaf.stalk (genericPoint W)) (ht : t ≠ 0)
     (x : capSupport C (w ≫ sY) (pullback.snd p w) r (baseChangeFamily p w r α) k) :
-    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
       Stacks.Divisors.isInvertible_presheaf M
     IsRationallyEquivalentToZeroWithin C (pullback.fst p w ≫ p ≫ sY) d
       (cycleGroupCongr C _ hd.symm (cycleGroupOfMorphismEq C
@@ -562,18 +562,18 @@ theorem capComponentDivisor_sub_gysinComponentCycleAt (hσ : σ = 0)
           (gysinComponentCycleAt C (pullback.fst p w ≫ p ≫ sY) d (bivariantPullbackModule p w M)
             (bivariantPullbackSection p w M σ)
             (firstChernComponentClass C (pullback.fst p w ≫ p ≫ sY) d
-              (bivariantPullbackModule p w M)) x.1))
-      (closure {x.1}) := by
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+              (bivariantPullbackModule p w M)) x.val))
+      (closure {x.val}) := by
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
     Stacks.Divisors.isInvertible_presheaf M
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (w ≫ sY)
   subst hσ
   set q := pullback.snd p w with hq
-  set Z := integralComponentAt x.1 with hZ
+  set Z := integralComponentAt x.val with hZ
   let : IsLocallyNoetherian Z.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (Z.subschemeι ≫ q ≫ w ≫ sY)
   have : IsDominant (Z.subschemeι ≫ q) := x.isDominant
-  have hx' : relativeDimension C.dimensionFunction (pullback.fst p w ≫ p ≫ sY) x.1 = d + 1 := by
+  have hx' : relativeDimension C.dimensionFunction (pullback.fst p w ≫ p ≫ sY) x.val = d + 1 := by
     rw [pullbackFst_comp_eq w rfl, x.relativeDimension_eq, hd]
   have hdZ := schemeDeltaDimension_integralComponentAt_of_eq C (pullback.fst p w ≫ p ≫ sY) hx'
   have hle : bivariantPullbackZeroScheme p w M 0 ≤ Z := by
@@ -587,7 +587,7 @@ theorem capComponentDivisor_sub_gysinComponentCycleAt (hσ : σ = 0)
   have htx0 : tx ≠ 0 := Stacks.Divisors.genericStalkPullback_ne_zero (Z.subschemeι ≫ q)
     (Stacks.Divisors.isTrivializedNear_of_isInvertible M) ht
   have : AlgebraicGeometry.SheafOfModules.IsInvertible Z.subscheme.presheaf
-      Z.subscheme.ringCatSheaf.2
+      Z.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback Z.subschemeι).obj (bivariantPullbackModule p w M)) :=
     isInvertible_presheaf_modulePullback _ Z.subschemeι
   obtain ⟨s₀, hs₀⟩ := Stacks.Divisors.exists_ne_zero_genericStalk_of_isInvertible
@@ -618,7 +618,7 @@ theorem capComponentDivisor_sub_gysinComponentCycleAt (hσ : σ = 0)
 /-- **The divisor side, the section nonzero.** If `σ ≠ 0`, the pushforward to `W` of the Gysin
 cycle of `[W]` is the divisor of `σ` (Stacks 02SK). -/
 theorem properPushforward_gysinRule_fundamentalCycle_of_ne_zero (hσ : σ ≠ 0) :
-    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
       Stacks.Divisors.isInvertible_presheaf M
     letI : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (w ≫ sY)
     properPushforward C ((Stacks.Divisors.zeroScheme W M σ).subschemeι ≫ w ≫ sY) (w ≫ sY)
@@ -627,7 +627,7 @@ theorem properPushforward_gysinRule_fundamentalCycle_of_ne_zero (hσ : σ ≠ 0)
           (fundamentalCycle C (w ≫ sY) (k + 1))) =
       chernComponentCycle C (w ≫ sY) hW (Stacks.Divisors.isTrivializedNear_of_isInvertible M)
         (M.presheaf.germ ⊤ (genericPoint W) trivial σ) := by
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
     Stacks.Divisors.isInvertible_presheaf M
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (w ≫ sY)
   have hle : ¬ Stacks.Divisors.zeroScheme W M σ ≤ integralComponentAt (genericPoint W) := by
@@ -660,7 +660,7 @@ of `[W]` is rationally equivalent to the divisor of every nonzero meromorphic se
 a representative of `c₁(M) ∩ [W]`. -/
 theorem properPushforward_gysinRule_fundamentalCycle_of_eq_zero (hσ : σ = 0)
     (t : M.presheaf.stalk (genericPoint W)) (ht : t ≠ 0) :
-    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+    haveI : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
       Stacks.Divisors.isInvertible_presheaf M
     letI : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (w ≫ sY)
     IsRationallyEquivalentToZero C (w ≫ sY) k
@@ -670,7 +670,7 @@ theorem properPushforward_gysinRule_fundamentalCycle_of_eq_zero (hσ : σ = 0)
             (fundamentalCycle C (w ≫ sY) (k + 1))) -
         chernComponentCycle C (w ≫ sY) hW
           (Stacks.Divisors.isTrivializedNear_of_isInvertible M) t) := by
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
     Stacks.Divisors.isInvertible_presheaf M
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (w ≫ sY)
   subst hσ
@@ -684,7 +684,7 @@ theorem properPushforward_gysinRule_fundamentalCycle_of_eq_zero (hσ : σ = 0)
   rw [gysinRule_extendCycleGroup_fundamentalCycle C (w ≫ sY) k hW M 0,
     properPushforward_zeroScheme_gysinComponentCycle_of_le C (w ≫ sY) k M 0 _ _ _ _ hle]
   have : AlgebraicGeometry.SheafOfModules.IsInvertible W₀.subscheme.presheaf
-      W₀.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback W₀.subschemeι).obj M) :=
+      W₀.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback W₀.subschemeι).obj M) :=
     isInvertible_presheaf_modulePullback M W₀.subschemeι
   let : IsLocallyNoetherian W₀.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (W₀.subschemeι ≫ w ≫ sY)
@@ -730,11 +730,11 @@ theorem relativeCycleCap_gysin_fundamentalCycle {W : Scheme.{u}} [IsIntegral W] 
               (fundamentalCycle C (w ≫ sY) (k + 1))))))
       ((bivariantPullbackZeroScheme p w M σ).support : Set ↥(pullback p w)) := by
   classical
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M :=
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M :=
     Stacks.Divisors.isInvertible_presheaf M
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (w ≫ sY)
   set m := (cap C (w ≫ sY) (pullback.snd p w) (baseChangeFamily p w r α)
-    (fundamentalCycle C (w ≫ sY) (k + 1))).1 with hm
+    (fundamentalCycle C (w ≫ sY) (k + 1))).val with hm
   by_cases hσ : σ = 0
   · -- the section vanishes: everything is a first Chern class
     obtain ⟨t, ht⟩ := Stacks.Divisors.exists_ne_zero_genericStalk_of_isInvertible M
@@ -758,7 +758,7 @@ theorem relativeCycleCap_gysin_fundamentalCycle {W : Scheme.{u}} [IsIntegral W] 
     rw [map_sub, map_sub] at hX₁
     have hX₂ := rationallyEquivalentToZeroWithin_finsum C (pullback.fst p w ≫ p ≫ sY) d
       (fun x : capSupport C (w ≫ sY) (pullback.snd p w) r (baseChangeFamily p w r α) k ↦
-        m x.1 • (cycleGroupCongr C _ hd.symm (cycleGroupOfMorphismEq C
+        m x.val • (cycleGroupCongr C _ hd.symm (cycleGroupOfMorphismEq C
           (pullbackFst_comp_eq w rfl).symm (capComponentDivisor C (w ≫ sY) (pullback.snd p w) r
             (baseChangeFamily p w r α) M t x)) -
         properPushforward C
@@ -767,10 +767,10 @@ theorem relativeCycleCap_gysin_fundamentalCycle {W : Scheme.{u}} [IsIntegral W] 
           (gysinComponentCycleAt C (pullback.fst p w ≫ p ≫ sY) d (bivariantPullbackModule p w M)
             (bivariantPullbackSection p w M σ)
             (firstChernComponentClass C (pullback.fst p w ≫ p ≫ sY) d
-              (bivariantPullbackModule p w M)) x.1)))
-      (fun x ↦ closure {x.1}) (locallyFinite_closure_support m.locallyFiniteSupport)
+              (bivariantPullbackModule p w M)) x.val)))
+      (fun x ↦ closure {x.val}) (locallyFinite_closure_support m.locallyFiniteSupport)
       (fun x ↦ isRationallyEquivalentToZeroWithin_zsmul C _ d
-        (capComponentDivisor_sub_gysinComponentCycleAt C sY p r α w k d hd M σ hσ t ht x) (m x.1)
+        (capComponentDivisor_sub_gysinComponentCycleAt C sY p r α w k d hd M σ hσ t ht x) (m x.val)
         fun y ↦ rfl)
       (α := cycleGroupCongr C _ hd.symm (relativeCycleCap C sY p r α w k ch) -
         properPushforward C

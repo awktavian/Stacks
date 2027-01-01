@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionQuasiAffineTfae
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedTfae
 public import StacksFrontier.AlgebraicGeometry.Spaces.Separated
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Separation of an algebraic space from its affine intersections

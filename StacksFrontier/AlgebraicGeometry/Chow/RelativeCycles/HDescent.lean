@@ -207,7 +207,7 @@ private theorem isLocalHom_of_specMap_closedPoint {A B : Type u} [CommRing A] [I
     [CommRing B] [IsLocalRing B] (e : A →+* B)
     (he : Spec.map (CommRingCat.ofHom e) (IsLocalRing.closedPoint B) =
       IsLocalRing.closedPoint A) : IsLocalHom e := by
-  refine ((IsLocalRing.local_hom_TFAE e).out 5 1 rfl rfl).mp ?_
+  refine ((IsLocalRing.local_hom_tfae e).out 5 1 rfl rfl).mp ?_
   change PrimeSpectrum.comap e (IsLocalRing.closedPoint B) = IsLocalRing.closedPoint A at he
   exact congrArg PrimeSpectrum.asIdeal he
 

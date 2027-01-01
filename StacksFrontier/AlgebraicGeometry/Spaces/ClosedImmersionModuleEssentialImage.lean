@@ -251,7 +251,7 @@ The counit is an isomorphism by Stacks 04CJ, part (2), and the triangle identity
 `i^*(η_𝒢) ≫ ε_{i^*𝒢} = 𝟙` then exhibits `i^*η_𝒢` as a left factor of an isomorphism whose right
 factor is one. -/
 theorem isIso_modulePullback_map_modulePullbackAdjunction_unit (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (hi : IsClosedImmersion B S hS i.hom) (M : Modules.{u, u} B S hS X.obj X.property) :
     IsIso ((modulePullback B S hS i).map ((modulePullbackAdjunction B S hS i).unit.app M)) :=
   Stacks.isIso_leftAdjoint_map_unit_app (modulePullbackAdjunction B S hS i) M
     (isIso_modulePullbackAdjunction_counit B S hS i hi ((modulePullback B S hS i).obj M))
@@ -266,20 +266,20 @@ fibre of an inverse image with the base change of the fibre at the image point, 
 scalars along the surjective homomorphism of stalk rings reflects isomorphisms between modules
 annihilated by its kernel. -/
 theorem isIso_sheafModuleFiber_map_unit_of_mem_range (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : AnnihilatedByKerIdeal B S hS i M) (z : GeometricPoint B S hS Z.1) :
+    (hi : IsClosedImmersion B S hS i.hom) (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : AnnihilatedByKerIdeal B S hS i M) (z : GeometricPoint B S hS Z.obj) :
     IsIso ((Stacks.sheafModuleFiber
-      (etaleSitePoint B S hS X.1 (geometricPointMap i.hom z) X.2)
+      (etaleSitePoint B S hS X.obj (geometricPointMap i.hom z) X.property)
       (structureRingSheaf B S hS X)).map ((modulePullbackAdjunction B S hS i).unit.app M)) := by
   have htgt : IsIso ((ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS i z)).map
       ((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap i.hom z) X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap i.hom z) X.property)
         (smallEtaleRingedTopos B S hS X).O).map
           ((modulePullbackAdjunction B S hS i).unit.app M))) :=
     Stacks.isIso_map_of_natIso_of_isIso (modulePullbackFiberIso B S hS i z)
       ((modulePullbackAdjunction B S hS i).unit.app M)
       (Stacks.isIso_functor_map
-        (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
+        (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj z Z.property)
           (smallEtaleRingedTopos B S hS Z).O)
         ((modulePullback B S hS i).map ((modulePullbackAdjunction B S hS i).unit.app M))
         (isIso_modulePullback_map_modulePullbackAdjunction_unit B S hS i hi M))
@@ -301,13 +301,13 @@ by the ideal `ℐ = ker(i♯)` cutting out `Z` is isomorphic to a direct image a
 The tag is carried by the next statement, which assembles this with the other inclusion into the
 clause whole. -/
 theorem essImage_modulePushforward_of_annihilatedByKerIdeal (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hi : IsClosedImmersion B S hS i.hom) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : AnnihilatedByKerIdeal B S hS i M) :
     (modulePushforward B S hS i).essImage M := by
   refine (essImage_modulePushforward_iff_isIso_modulePullbackAdjunction_unit B S hS i hi M).2 ?_
-  refine isIso_of_isIso_geometricModuleStalk B S hS X.1 X.2 (structureRingSheaf B S hS X)
+  refine isIso_of_isIso_geometricModuleStalk B S hS X.obj X.property (structureRingSheaf B S hS X)
     ((modulePullbackAdjunction B S hS i).unit.app M) fun x ↦ ?_
-  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Z.1 i.hom)
+  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Z.obj i.hom)
   · obtain ⟨z, rfl⟩ := exists_geometricPoint_map_eq_of_mem_range B S hS i hi x hx
     exact isIso_sheafModuleFiber_map_unit_of_mem_range B S hS i hi M hM z
   · exact Stacks.isIso_of_subsingleton
@@ -328,7 +328,7 @@ substrate: it states the clause as the source does, so neither inclusion does. T
 containment form, and the reverse one is the previous statement. -/
 @[stacks 08KS "essential image of the direct image: exactly the annihilated modules"]
 theorem essImage_modulePushforward_iff (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS i).essImage M ↔ AnnihilatedByKerIdeal B S hS i M :=
   ⟨annihilatedByKerIdeal_of_essImage_modulePushforward B S hS i,
     essImage_modulePushforward_of_annihilatedByKerIdeal B S hS i hi M⟩
@@ -365,7 +365,7 @@ part (3). `AlgebraicGeometry.Space.quasicoherentModulePushforward` and
 resp. coherent, modules; the source's quasi-coherence hypothesis is not needed for either half of
 the equivalence, which is why it is dropped here. -/
 def modulePushforwardAnnihilated (f : X ⟶ Y) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ (annihilatedByKerIdeal B S hS f).FullSubcategory :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ (annihilatedByKerIdeal B S hS f).FullSubcategory :=
   (annihilatedByKerIdeal B S hS f).lift (modulePushforward B S hS f)
     fun M ↦ annihilatedByKerIdeal_modulePushforward B S hS f M
 
@@ -437,7 +437,7 @@ theorem essImage_modulePushforward_iff_of_moduleSheafEssImage (f : X ⟶ Y)
     (hsets : ∀ M : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f),
       (smallToposMorphismTypeU B S hS f).pushforward.essImage
         (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheafDirectImage B S hS f) M))
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePushforward B S hS f).essImage G ↔ AnnihilatedByKerIdeal B S hS f G :=
   essImage_modulePushforward_iff_of_essSurj B S hS f hf
     (essSurj_moduleDirectImage_of_moduleSheafEssImage B S hS f hf hsets) G
@@ -493,7 +493,7 @@ Only the closed-subtopos clause is assumed: the embedding clause is part (1) of 
 this topos-theoretic route is missing; see the implementation notes. -/
 theorem isClosedImmersionTopoi_of_isClosedSubtopos (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom)
-    (hcl : IsClosedSubtopos (SmallEtale.topology B S hS Y.1)
+    (hcl : IsClosedSubtopos (SmallEtale.topology B S hS Y.obj)
       (smallToposMorphismTypeU B S hS f).pushforward.essImage) :
     MorphismOfTopoi.IsClosedImmersion (smallToposMorphismTypeU B S hS f) :=
   ⟨isEmbedding_smallToposMorphismTypeU B S hS f hf, hcl⟩
@@ -510,7 +510,7 @@ closed-immersion hypothesis of which is assembled by
 is the form in which the general theory states the input. -/
 theorem essSurj_moduleDirectImage_of_isClosedSubtopos (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom)
-    (hcl : IsClosedSubtopos (SmallEtale.topology B S hS Y.1)
+    (hcl : IsClosedSubtopos (SmallEtale.topology B S hS Y.obj)
       (smallToposMorphismTypeU B S hS f).pushforward.essImage)
     (M : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f)) :
     (moduleDirectImage B S hS f).essImage M :=
@@ -529,9 +529,9 @@ closed immersion, proved by the fibrewise route, see
 `AlgebraicGeometry.Space.essImage_modulePushforward_iff` above. -/
 theorem essImage_modulePushforward_iff_of_isClosedSubtopos (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom)
-    (hcl : IsClosedSubtopos (SmallEtale.topology B S hS Y.1)
+    (hcl : IsClosedSubtopos (SmallEtale.topology B S hS Y.obj)
       (smallToposMorphismTypeU B S hS f).pushforward.essImage)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePushforward B S hS f).essImage G ↔ AnnihilatedByKerIdeal B S hS f G :=
   essImage_modulePushforward_iff_of_essSurj B S hS f hf
     (essSurj_moduleDirectImage_of_isClosedSubtopos B S hS f hf hcl) G
@@ -546,7 +546,7 @@ uses the closed-subtopos clause alone, and it is what makes the hypothesis of
 two. -/
 theorem moduleSheafEssImage_of_isClosedSubtopos (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom)
-    (hcl : IsClosedSubtopos (SmallEtale.topology B S hS Y.1)
+    (hcl : IsClosedSubtopos (SmallEtale.topology B S hS Y.obj)
       (smallToposMorphismTypeU B S hS f).pushforward.essImage)
     (M : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f)) :
     (smallToposMorphismTypeU B S hS f).pushforward.essImage

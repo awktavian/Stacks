@@ -94,9 +94,9 @@ theorem mem_cutters_iff {U : X.Opens} {g : Γ(X, U)} :
 trivializing neighbourhood, and the basic opens of `U` are a basis of `U`, so some basic open of
 `U` containing the point lies inside a trivializing open and is therefore a cutter. -/
 theorem self_le_iSup_basicOpen_cutters {U : X.Opens} (hU : IsAffineOpen U) :
-    U ≤ ⨆ g : cutters M s U, X.basicOpen g.1 := by
+    U ≤ ⨆ g : cutters M s U, X.basicOpen g.val := by
   obtain ⟨V, hV, htriv⟩ := Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-    (X := X.toRingedSpace) X.ringCatSheaf.2 M
+    (X := X.toRingedSpace) X.ringCatSheaf.property M
   intro x hx
   obtain ⟨z, hz⟩ : ∃ z : X, x ∈ V z := Opens.mem_iSup.mp (hV ▸ Opens.mem_top x)
   obtain ⟨t⟩ := htriv z
@@ -144,22 +144,22 @@ theorem isAffineOpen_inf_nonvanishingOpen {U : X.Opens} (hU : IsAffineOpen U) :
 is quasi-compact.** -/
 theorem isCompact_nonvanishingLocus [CompactSpace X] :
     IsCompact (Stacks.Ample.nonvanishingLocus M s) := by
-  have hsub : (Set.univ : Set X) ⊆ ⋃ V : X.affineOpens, (V.1 : Set X) := by
+  have hsub : (Set.univ : Set X) ⊆ ⋃ V : X.affineOpens, (V.val : Set X) := by
     intro x _
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.mpr ⟨⟨V, hV⟩, hxV⟩
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.affineOpens => (V.1 : Set X)) (fun V => V.1.2) hsub
+    (fun V : X.affineOpens => (V.val : Set X)) (fun V => V.val.is_open') hsub
   have hEq : Stacks.Ample.nonvanishingLocus M s =
-      ⋃ V ∈ F, ((V.1 : Set X) ∩ Stacks.Ample.nonvanishingLocus M s) := by
+      ⋃ V ∈ F, ((V.val : Set X) ∩ Stacks.Ample.nonvanishingLocus M s) := by
     refine Set.Subset.antisymm (fun x hx => ?_) (Set.iUnion₂_subset fun V _ => ?_)
     · obtain ⟨V, hVF, hxV⟩ := Set.mem_iUnion₂.mp (hF (Set.mem_univ x))
       exact Set.mem_biUnion hVF ⟨hxV, hx⟩
     · exact Set.inter_subset_right
   rw [hEq]
   refine F.finite_toSet.isCompact_biUnion fun V _ => ?_
-  have h := (isAffineOpen_inf_nonvanishingOpen M s V.2).isCompact
+  have h := (isAffineOpen_inf_nonvanishingOpen M s V.property).isCompact
   rwa [TopologicalSpace.Opens.coe_inf, Stacks.NonvanishingOpen.coe_nonvanishingOpen] at h
 
 /-- `isCompact_nonvanishingLocus` for the bundled open set. -/

@@ -95,8 +95,8 @@ public abbrev OpenVersalityOf {S : Scheme.{u}} {X : Type vX} [Category.{wX} X]
     ∀ (x : X) (hx : q.obj x = U) (u₀ : U.left),
       IsFiniteTypePoint u₀ →
       IsVersalAt U q u₀ x hx →
-      ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
-        ∀ (u : U.left), u ∈ V.1 →
+      ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
+        ∀ (u : U.left), u ∈ V.carrier →
           IsFiniteTypePoint u →
           IsVersalAt U q u x hx
 
@@ -212,6 +212,33 @@ local instance schemeCutoff_isClosedUnderPullbacks
     exact Scheme.size_pullback_lt _ _ (hF .left) (hF .right))
 
 attribute [local instance] AlgebraicGeometry.BigFppfSite.hasPullbacks_schemes
+
+/-- Pullbacks in presheaf categories on the big fppf site (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_ProperFlatFamilies
+    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Limits of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasLimits_presheaf_ProperFlatFamilies
+    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasFiniteLimits ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ProperFlatFamilies
+    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Small discrete limits of presheaves on the big fppf site (instance search times out
+without this shortcut). -/
+local instance hasLimitsOfShape_discrete_presheaf_ProperFlatFamilies
+    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {J : Type} : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
 
 private theorem surjective_specMap_of_artinianLocal
     (R T : CommRingCat.{u}) [IsLocalRing R] [IsArtinianRing R]
@@ -331,16 +358,16 @@ private theorem spaceFamily_morphism_isPullback
     apply IsPullback.of_iso_pullback (CommSq.mk (by
       simpa [schemeSpaceMap, schemeSpace] using
         (show A.hom ≫ yoneda.map m.right = m.left.hom ≫ C.hom from m.w.symm))) e
-    · show e.hom ≫ pullback.fst (yoneda.map m.right) C.hom = A.hom
-      show (ObjectProperty.ι _).map t ≫
+    · change e.hom ≫ pullback.fst (yoneda.map m.right) C.hom = A.hom
+      change (ObjectProperty.ι _).map t ≫
         pullback.fst (yoneda.map m.right) C.hom = A.hom
-      show pullback.lift A.hom m.left.hom m.w.symm ≫
+      change pullback.lift A.hom m.left.hom m.w.symm ≫
         pullback.fst (yoneda.map m.right) C.hom = A.hom
       exact pullback.lift_fst _ _ _
-    · show e.hom ≫ pullback.snd (yoneda.map m.right) C.hom = m.left.hom
-      show (ObjectProperty.ι _).map t ≫
+    · change e.hom ≫ pullback.snd (yoneda.map m.right) C.hom = m.left.hom
+      change (ObjectProperty.ι _).map t ≫
         pullback.snd (yoneda.map m.right) C.hom = m.left.hom
-      show pullback.lift A.hom m.left.hom m.w.symm ≫
+      change pullback.lift A.hom m.left.hom m.w.symm ≫
         pullback.snd (yoneda.map m.right) C.hom = m.left.hom
       exact pullback.lift_snd _ _ _
   simpa [schemeSpaceMap, schemeSpace,
@@ -399,15 +426,15 @@ private theorem properFlatHom_isPullback_spaces
   let e : Cx.left ≅ P := asIso lift
   have hfst : e.hom ≫ pFst = properFlatCommaHomAsSpaceMap B S hS Cx := by
     apply ObjectProperty.hom_ext
-    show CategoryTheory.Limits.pullback.lift Cx.hom m.left.hom m.w.symm ≫
+    change CategoryTheory.Limits.pullback.lift Cx.hom m.left.hom m.w.symm ≫
       CategoryTheory.Limits.pullback.fst fbase.hom cbase.hom = Cx.hom
     exact CategoryTheory.Limits.pullback.lift_fst _ _ _
   have hsnd : e.hom ≫ pSnd = m.left := by
     apply ObjectProperty.hom_ext
-    show CategoryTheory.Limits.pullback.lift Cx.hom m.left.hom m.w.symm ≫
+    change CategoryTheory.Limits.pullback.lift Cx.hom m.left.hom m.w.symm ≫
       CategoryTheory.Limits.pullback.snd fbase.hom cbase.hom = m.left.hom
     exact CategoryTheory.Limits.pullback.lift_snd _ _ _
-  show IsPullback m.left
+  change IsPullback m.left
     (properFlatCommaHomAsSpaceMap B S hS Cx)
     (properFlatCommaHomAsSpaceMap B S hS Cy) (schemeSpaceMap m.right)
   apply hp.flip.of_iso e.symm (Iso.refl _) (Iso.refl _) (Iso.refl _)
@@ -454,15 +481,15 @@ private theorem properFlatHom_isPullback_spaces_over
   let e : Cx.left ≅ P := asIso lift
   have hfst : e.hom ≫ pFst = properFlatCommaHomAsSpaceMap_over B S hS Cx := by
     apply ObjectProperty.hom_ext
-    show CategoryTheory.Limits.pullback.lift Cx.hom m.left.hom m.w.symm ≫
+    change CategoryTheory.Limits.pullback.lift Cx.hom m.left.hom m.w.symm ≫
       CategoryTheory.Limits.pullback.fst fbase.hom cbase.hom = Cx.hom
     exact CategoryTheory.Limits.pullback.lift_fst _ _ _
   have hsnd : e.hom ≫ pSnd = m.left := by
     apply ObjectProperty.hom_ext
-    show CategoryTheory.Limits.pullback.lift Cx.hom m.left.hom m.w.symm ≫
+    change CategoryTheory.Limits.pullback.lift Cx.hom m.left.hom m.w.symm ≫
       CategoryTheory.Limits.pullback.snd fbase.hom cbase.hom = m.left.hom
     exact CategoryTheory.Limits.pullback.lift_snd _ _ _
-  show IsPullback m.left
+  change IsPullback m.left
     (properFlatCommaHomAsSpaceMap_over B S hS Cx)
     (properFlatCommaHomAsSpaceMap_over B S hS Cy) (schemeSpaceMap m.right)
   apply hp.flip.of_iso e.symm (Iso.refl _) (Iso.refl _) (Iso.refl _)
@@ -482,10 +509,10 @@ private theorem pointsMap_surjective_of_isPullback
     {W Z X Y : AlgebraicSpaces B S hS}
     {p : W ⟶ Z} {q : W ⟶ X} {f : Z ⟶ Y} {g : X ⟶ Y}
     (h : IsPullback p q f g)
-    (hbase : Function.Surjective (Space.pointsMap B S hS X.1 g.hom)) :
-    Function.Surjective (Space.pointsMap B S hS W.1 p.hom) := by
+    (hbase : Function.Surjective (Space.pointsMap B S hS X.obj g.hom)) :
+    Function.Surjective (Space.pointsMap B S hS W.obj p.hom) := by
   intro z
-  obtain ⟨x, hx⟩ := hbase (Space.pointsMap B S hS Z.1 f.hom z)
+  obtain ⟨x, hx⟩ := hbase (Space.pointsMap B S hS Z.obj f.hom z)
   obtain ⟨w, hp, hq⟩ := AlgebraicGeometry.Space.exists_point_of_isPullback B S hS h z x hx.symm
   exact ⟨w, hp⟩
 
@@ -538,7 +565,7 @@ private theorem properFlatHom_pointsMap_surjective_of_base_nonempty_subsingleton
       (P := @Surjective) (hsq.map T) hp⟩
   let : HasPullbacks (AlgebraicGeometry.BigFppfOver B S hS) := inferInstance
   have hscheme : P f.hom.hom.right := by
-    show Surjective (T.map f.hom.hom.right)
+    change Surjective (T.map f.hom.hom.right)
     exact ⟨hbaseScheme⟩
   have hpresheaf : P.presheaf (yoneda.map f.hom.hom.right) :=
     MorphismProperty.relative_map hscheme
@@ -576,7 +603,7 @@ private theorem properFlatHom_pointsMap_surjective_of_base_nonempty_subsingleton
       (P := @Surjective) (hsq.map T) hp⟩
   let : HasPullbacks (AlgebraicGeometry.BigFppfOver B S hS) := inferInstance
   have hscheme : P f.hom.hom.right := by
-    show Surjective (T.map f.hom.hom.right)
+    change Surjective (T.map f.hom.hom.right)
     exact ⟨hbaseScheme⟩
   have hpresheaf : P.presheaf (yoneda.map f.hom.hom.right) :=
     MorphismProperty.relative_map hscheme

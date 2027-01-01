@@ -116,7 +116,8 @@ theorem minorIdeal_eq_top_iff_le_rank {K : Type*} [Field K] {b a : ℕ}
   set W := LinearMap.range B.mulVecLin with hW
   set V := (Fin b → K) ⧸ W with hV
   have hVdim : Module.finrank K V + B.rank = b := by
-    simpa [hV, hW, Matrix.rank] using Submodule.finrank_quotient_add_finrank W
+    rw [← B.finrank_range_mulVecLin]
+    simpa using Submodule.finrank_quotient_add_finrank W
   let e : ((Fin b → K) ⧸ Submodule.span K
       (Set.range (fun j : Fin a => fun i : Fin b => B i j))) ≃ₗ[K] V :=
     Submodule.Quotient.equiv _ _ (LinearEquiv.refl K _)

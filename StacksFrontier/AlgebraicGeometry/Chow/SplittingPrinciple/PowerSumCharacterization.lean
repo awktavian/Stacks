@@ -39,7 +39,7 @@ open MvPolynomial
 
 /-- The variable index of the `i`-th Chern class, for `i` ranging over the first `p` positive
 integers. -/
-private def index (p : ℕ) (i : Fin p) : ℕ+ := ⟨i.1 + 1, by omega⟩
+private def index (p : ℕ) (i : Fin p) : ℕ+ := ⟨i.val + 1, by omega⟩
 
 /-- A weighted-homogeneous polynomial of degree `p` involves only the variables of weight at
 most `p`, so only the indices in the range of `index p`. -/
@@ -91,8 +91,8 @@ private theorem eval₂Hom_esymm_fin_powerSumPolynomial :
   classical
   intro k
   induction k using Nat.case_strong_induction_on with
-  | hz => intro hk; omega
-  | hi k ih =>
+  | zero => intro hk; omega
+  | succ k ih =>
       intro hk n hn
       rw [coe_powerSumPolynomial_succ, map_add, map_sum]
       simp only [map_mul, eval₂Hom_C, eval₂Hom_X', map_pow]

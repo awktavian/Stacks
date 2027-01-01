@@ -43,7 +43,8 @@ equivalence of Stacks 03LY cuts down to the equivalence of Stacks 03LZ. -/
 theorem inverseImage_isChartwiseQuasicoherent :
     (isChartwiseQuasicoherent B S hS X).inverseImage (chartModuleGlueingFunctor B S hS X) =
       SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) := by
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) := by
   funext M
   exact propext (isQuasicoherentOnSite_iff_forall_chartModuleRestriction B S hS X M).symm
 

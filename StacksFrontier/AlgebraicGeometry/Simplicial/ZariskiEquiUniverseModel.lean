@@ -7,7 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.ColimitsOfHom
 # The total Zariski site as a ringed site, and its equi-universe model
 
 The total Zariski site of a simplicial scheme is recorded in the development only as a ringed
-*topos*, `AlgebraicGeometry.SimplicialScheme.zariskiRingedTopos`, at `RingedTopos.{0, u, u}`: an
+*topos*, `AlgebraicGeometry.SimplicialScheme.zariskiRingedTopos`, at `RingedSite.{u, 0, u}`: an
 object of the site is an open subset of the scheme in one simplicial degree, so the objects lie
 in `Type u`, while a morphism carries a map of simplicial degrees and a containment, so the
 morphisms lie in `Type 0`.

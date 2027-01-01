@@ -73,8 +73,8 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
+  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
   {W W' W'' : AlgebraicSpaces B S hS}
 
 /-! ### Extensionality for the two members of a base change -/

@@ -127,8 +127,8 @@ namespace AlgebraicGeometry.Space
 
 variable (C : BigFppfSite.{u}) (S : Scheme.{u}) (hS : C.Contains S)
 variable {Bb X' Y : AlgebraicSpaces C S hS}
-variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.1}
-  {a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
+variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.obj}
+  {a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
 
 /-! ### What is asked of a chart-free difference -/
 
@@ -138,13 +138,13 @@ sheaf of lifts over a chart `U'` of `X'` a section of the transported acting she
 This is only the shape; the two properties which make such a family a difference are
 `AlgebraicGeometry.Space.IsLiftDifferenceOfTranslate` and
 `AlgebraicGeometry.Space.IsLiftDifferenceRestrictionNatural`. -/
-abbrev LiftDifferenceFamily (p : X' ⟶ Bb) (Z : ClosedSubspaces C S hS X'.1)
-    (hG : IsThickening C S hS X' Z.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :=
-  ∀ U' : SmallEtale C S hS X'.1,
+abbrev LiftDifferenceFamily (p : X' ⟶ Bb) (Z : ClosedSubspaces C S hS X'.obj)
+    (hG : IsThickening C S hS X' Z.val) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :=
+  ∀ U' : SmallEtale C S hS X'.obj,
     (liftsSubfunctor C S hS p q a.hom).toFunctor.obj (op U') →
       (liftsSubfunctor C S hS p q a.hom).toFunctor.obj (op U') →
-        (liftActionSheafTransport C S hS Z hG q a).val.obj (op U')
+        (liftActionSheafTransport C S hS Z hG q a).obj.obj (op U')
 
 /-- **The difference recovers the acting section from a pair of translates of one chart
 presentation.**  For a chart presentation `P` at `U'` whose two charts of `q` are étale, the
@@ -155,11 +155,11 @@ The case `η = 0` says that the difference of the presented lift and its transla
 `θ`, by `AlgebraicGeometry.Space.ChartLiftPresentation.translateTransportSection_zero`; the
 general case is what the compatibility of two chart presentations needs, and the module
 documentation says why. -/
-def IsLiftDifferenceOfTranslate {hG : IsThickening C S hS X' Z.1}
+def IsLiftDifferenceOfTranslate {hG : IsThickening C S hS X' Z.val}
     (D : LiftDifferenceFamily C S hS p Z hG q a) : Prop :=
-  ∀ ⦃U' : SmallEtale C S hS X'.1⦄ (P : ChartLiftPresentation C S hS p q a.hom U')
+  ∀ ⦃U' : SmallEtale C S hS X'.obj⦄ (P : ChartLiftPresentation C S hS p q a.hom U')
     (hP : P.IsEtaleChartSquare C S hS)
-    (θ η : (liftActionSheafTransport C S hS Z hG q a).val.obj (op U')),
+    (θ η : (liftActionSheafTransport C S hS Z hG q a).obj.obj (op U')),
     D U' (P.translateTransportSection C S hS hG hP.1 hP.2 η)
         (P.translateTransportSection C S hS hG hP.1 hP.2 (θ + η)) = θ
 
@@ -169,13 +169,13 @@ def IsLiftDifferenceOfTranslate {hG : IsThickening C S hS X' Z.1}
 This is the naturality in the chart of a difference which is defined chart by chart; for a
 difference defined with no reference to a chart at all it is the statement that the definition
 commutes with étale localization of `X'`. -/
-def IsLiftDifferenceRestrictionNatural {hG : IsThickening C S hS X' Z.1}
+def IsLiftDifferenceRestrictionNatural {hG : IsThickening C S hS X' Z.val}
     (D : LiftDifferenceFamily C S hS p Z hG q a) : Prop :=
-  ∀ ⦃U' V' : SmallEtale C S hS X'.1⦄ (m : V' ⟶ U')
+  ∀ ⦃U' V' : SmallEtale C S hS X'.obj⦄ (m : V' ⟶ U')
     (x y : (liftsSubfunctor C S hS p q a.hom).toFunctor.obj (op U')),
     D V' ((liftsSubfunctor C S hS p q a.hom).toFunctor.map m.op x)
         ((liftsSubfunctor C S hS p q a.hom).toFunctor.map m.op y) =
-      (liftActionSheafTransport C S hS Z hG q a).val.map m.op (D U' x y)
+      (liftActionSheafTransport C S hS Z hG q a).obj.map m.op (D U' x y)
 
 /-! ### The translate property from a chartwise subtraction -/
 
@@ -204,9 +204,9 @@ documentation describes as what a passage from the case `η = 0` would need, and
 free, since re-basing a presentation changes
 `AlgebraicGeometry.Space.ChartLiftPresentation.redHomScheme` and with it the type
 `AlgebraicGeometry.Space.ChartLiftPresentation.Deriv` — is **not** required on this route. -/
-theorem isLiftDifferenceOfTranslate_of_chartSubtraction {hG : IsThickening C S hS X' Z.1}
+theorem isLiftDifferenceOfTranslate_of_chartSubtraction {hG : IsThickening C S hS X' Z.val}
     (D : LiftDifferenceFamily C S hS p Z hG q a)
-    (hD : ∀ ⦃U' : SmallEtale C S hS X'.1⦄ (P : ChartLiftPresentation C S hS p q a.hom U')
+    (hD : ∀ ⦃U' : SmallEtale C S hS X'.obj⦄ (P : ChartLiftPresentation C S hS p q a.hom U')
       (hP : P.IsEtaleChartSquare C S hS) (σ₁ σ₂ : P.ActionSection),
       P.transportActionSectionEquiv C S hS hG hP.1 hP.2
           (D U' (P.translateActionSection σ₁) (P.translateActionSection σ₂)) = σ₂ - σ₁) :
@@ -224,9 +224,9 @@ structure maps produces, and neither a weakening of it nor empty.
 Every pair of acting sections is a pair `(η, θ + η)` — take `η` to be the first and `θ` the
 difference — so the two statements say the same thing, once the chart identification is known to
 be additive. -/
-theorem chartSubtraction_of_isLiftDifferenceOfTranslate {hG : IsThickening C S hS X' Z.1}
+theorem chartSubtraction_of_isLiftDifferenceOfTranslate {hG : IsThickening C S hS X' Z.val}
     {D : LiftDifferenceFamily C S hS p Z hG q a} (hD : IsLiftDifferenceOfTranslate C S hS D)
-    ⦃U' : SmallEtale C S hS X'.1⦄ (P : ChartLiftPresentation C S hS p q a.hom U')
+    ⦃U' : SmallEtale C S hS X'.obj⦄ (P : ChartLiftPresentation C S hS p q a.hom U')
     (hP : P.IsEtaleChartSquare C S hS) (σ₁ σ₂ : P.ActionSection) :
     P.transportActionSectionEquiv C S hS hG hP.1 hP.2
         (D U' (P.translateActionSection σ₁) (P.translateActionSection σ₂)) = σ₂ - σ₁ := by
@@ -257,7 +257,7 @@ The proof is `Stacks.eq_translate_add_of_difference` at the two presentations, w
 surjectivity half of
 `AlgebraicGeometry.Space.ChartLiftPresentation.translateTransportSection_bijective` for the
 presentation over the smaller chart. -/
-theorem isChartTranslationCompatible_of_liftDifference {hG : IsThickening C S hS X' Z.1}
+theorem isChartTranslationCompatible_of_liftDifference {hG : IsThickening C S hS X' Z.val}
     {D : LiftDifferenceFamily C S hS p Z hG q a}
     (hD : IsLiftDifferenceOfTranslate C S hS D)
     (hDnat : IsLiftDifferenceRestrictionNatural C S hS D) :
@@ -271,10 +271,9 @@ theorem isChartTranslationCompatible_of_liftDifference {hG : IsThickening C S hS
 morphism of charts: the restriction maps of the two sheaves along the identity are the
 identity, by functoriality. -/
 theorem isChartActionPresentationIndependent_of_liftDifference
-    {hG : IsThickening C S hS X' Z.1}
+    {hG : IsThickening C S hS X' Z.val}
     {D : LiftDifferenceFamily C S hS p Z hG q a}
-    (hD : IsLiftDifferenceOfTranslate C S hS D)
-    (hDnat : IsLiftDifferenceRestrictionNatural C S hS D) :
+    (hD : IsLiftDifferenceOfTranslate C S hS D) :
     IsChartActionPresentationIndependent C S hS p Z hG q a := by
   intro _ P₁ hP₁ P₂ hP₂ θ η ζ h
   exact Stacks.eq_translate_add_of_difference (resA := id) (resL := id)
@@ -298,7 +297,7 @@ geometry: `AlgebraicGeometry.Space.existsUnique_translateGlobalSection` gives th
 `AlgebraicGeometry.Space.translateGlobalSection_add` gives the first property and
 `AlgebraicGeometry.Space.translateGlobalSection_map` the second. -/
 theorem exists_liftDifference_of_isChartTranslationCompatible
-    (hX : IsFirstOrderThickening C S hS X' Z.1)
+    (hX : IsFirstOrderThickening C S hS X' Z.val)
     (hH : IsChartTranslationCompatible C S hS p Z hX.isThickening q a) :
     ∃ D : LiftDifferenceFamily C S hS p Z hX.isThickening q a,
       IsLiftDifferenceOfTranslate C S hS D ∧ IsLiftDifferenceRestrictionNatural C S hS D := by

@@ -181,7 +181,7 @@ theorem exists_graphImage_isIso_pullbackSnd {S U X₁ X₂ : Scheme.{u}} (fU : U
         (by simp only [Category.assoc, pullback.condition]) =
         (pullback.lift u₁ u₂ hgraph).imageι := by
       apply pullback.hom_ext <;>
-        simp [pullback.lift_fst, pullback.lift_snd]
+        simp
     rw [hc]
     infer_instance
   · rw [← Category.assoc, Scheme.Hom.toImage_imageι, hgfst]
@@ -317,10 +317,10 @@ theorem exists_common_isAdmissibleBlowup_isOpenImmersion {S U X₁ X₂ : Scheme
     isCompact_range (strictTransformToBlowUp q₂ I₂).continuous
   have hUB₁ : IsCompact ((blowUpToBase I₁ ⁻¹ᵁ u₁.opensRange : (blowUp I₁).Opens) :
       Set (blowUp I₁)) :=
-    QuasiCompact.isCompact_preimage (f := blowUpToBase I₁) _ u₁.opensRange.2 hU₁
+    QuasiCompact.isCompact_preimage (f := blowUpToBase I₁) _ u₁.opensRange.is_open' hU₁
   have hUB₂ : IsCompact ((blowUpToBase I₂ ⁻¹ᵁ u₂.opensRange : (blowUp I₂).Opens) :
       Set (blowUp I₂)) :=
-    QuasiCompact.isCompact_preimage (f := blowUpToBase I₂) _ u₂.opensRange.2 hU₂
+    QuasiCompact.isCompact_preimage (f := blowUpToBase I₂) _ u₂.opensRange.is_open' hU₂
   -- Tag 080M: extend the two blowups from the opens to the whole blowups of `Xᵢ`.
   have hca₁' := isAdmissibleBlowup_preimage_strictTransform q₁ I₁ u₁.opensRange _ hr₁ c₁ hca₁
   have hca₂' := isAdmissibleBlowup_preimage_strictTransform q₂ I₂ u₂.opensRange _ hr₂ c₂ hca₂

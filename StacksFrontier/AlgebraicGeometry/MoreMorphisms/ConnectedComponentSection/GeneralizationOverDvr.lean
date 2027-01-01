@@ -73,9 +73,9 @@ theorem Scheme.Hom.isClosed_image_fiberι {X Y : Scheme.{u}} (f : X ⟶ Y) {y : 
     IsClosed (f.fiberι y '' A) := by
   have himg : f.fiberι y '' A = Subtype.val '' (f.fiberHomeo y '' A) := by
     rw [Set.image_image]
-    exact Set.image_congr' fun a => (f.fiberHomeo_apply y a).symm
+    exact Set.image_congr fun a _ => (f.fiberHomeo_apply y a).symm
   rw [himg]
-  exact (hy.preimage f.continuous).isClosedMap_subtype_val _ ((f.fiberHomeo y).isClosedMap _ hA)
+  exact (hy.preimage f.continuous).isClosedMap_subtypeVal _ ((f.fiberHomeo y).isClosedMap _ hA)
 
 /-- In a Noetherian space, the connected component of a point inside an open set is open. -/
 theorem isOpen_connectedComponentIn_of_noetherianSpace {α : Type*} [TopologicalSpace α]
@@ -83,7 +83,7 @@ theorem isOpen_connectedComponentIn_of_noetherianSpace {α : Type*} [Topological
     IsOpen (connectedComponentIn U a) := by
   rw [connectedComponentIn_eq_image ha]
   have : Finite (ConnectedComponents U) := finite_connectedComponents_of_noetherianSpace
-  exact hU.isOpenMap_subtype_val _ (isOpen_connectedComponent_of_finite _)
+  exact hU.isOpenMap_subtypeVal _ (isOpen_connectedComponent_of_finite _)
 
 namespace ConnectedAlongSection
 

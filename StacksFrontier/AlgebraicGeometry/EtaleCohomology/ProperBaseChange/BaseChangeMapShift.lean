@@ -37,14 +37,29 @@ variable {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (
 /-- The derived-functor unit of `Rf_* ⋙ g^{-1}` is compatible with the shift: it is the unit of
 `Rf_*` whiskered with the derived inverse image, and the unit of `Rf_*` is compatible with the
 shift. -/
-private theorem natTransCommShift_bcUnit : NatTrans.CommShift (bcUnit.{u, v} f g) ℤ := by
+private theorem natTransCommShift_bcUnit :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+    NatTrans.CommShift (bcUnit.{u, v} f g) ℤ :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  by
   dsimp only [bcUnit]
   infer_instance
 
 /-- The identification of the source of the descent is compatible with the shift, because the
 exactness comparison `CategoryTheory.Functor.mapDerivedCategoryFactorsh` for `g^{-1}` is. -/
 private theorem natTransCommShift_bcSourceIso_hom :
-    NatTrans.CommShift (bcSourceIso.{u, v} f g).hom ℤ := by
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+    NatTrans.CommShift (bcSourceIso.{u, v} f g).hom ℤ :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  by
   refine ⟨fun a => ?_⟩
   ext K
   have hc := NatTrans.shift_app_comm
@@ -59,13 +74,23 @@ private theorem natTransCommShift_bcSourceIso_hom :
   have hn := (etaleAbelianInverseImage.{u, v} g).mapDerivedCategoryFactorsh.inv.naturality
     ((Functor.commShiftIso ((etaleAbelianDirectImage.{u, v} f).mapHomotopyCategory
       (ComplexShape.up ℤ)) a).hom.app K)
-  dsimp at hn
+  dsimp only [Functor.comp_obj, Functor.comp_map] at hn
   rw [reassoc_of% hn]
 
 /-- The transformation descended to the base change map is compatible with the shift: each of
 its factors is, the degreewise ones by `CategoryTheory.commShift_mapHomotopyCategory` and
 `CategoryTheory.commShift_mapHomotopyCategoryCompIso`. -/
-private theorem natTransCommShift_bcBeta : NatTrans.CommShift (bcBeta.{u, v} f g g' f' h) ℤ := by
+private theorem natTransCommShift_bcBeta :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+    NatTrans.CommShift (bcBeta.{u, v} f g g' f' h) ℤ :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  by
   have := natTransCommShift_bcSourceIso_hom.{u, v} f g
   dsimp only [bcBeta, bcBetaOrig, etaleAbelianHomotopyBaseChange]
   infer_instance
@@ -76,7 +101,16 @@ right derived functor `Rf_* ⋙ g^{-1}` whose unit is compatible with the shift,
 transformation compatible with the shift, and such a descent inherits the compatibility
 (`Stacks.Triangulated.natTransCommShift_rightDerivedDesc`). -/
 public instance natTransCommShift_etaleAbelianDerivedBaseChange :
-    NatTrans.CommShift (etaleAbelianDerivedBaseChange.{u, v} f g g' f' h) ℤ := by
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+    NatTrans.CommShift (etaleAbelianDerivedBaseChange.{u, v} f g g' f' h) ℤ :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  by
   have := natTransCommShift_bcUnit.{u, v} f g
   have := natTransCommShift_bcBeta.{u, v} f g g' f' h
   exact Stacks.Triangulated.natTransCommShift_rightDerivedDesc

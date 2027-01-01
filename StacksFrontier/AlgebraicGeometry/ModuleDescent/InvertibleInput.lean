@@ -124,7 +124,7 @@ implication carries is automatic. -/
 theorem isFiniteLocallyFreeOfRank_one_of_isInvertible (X : Scheme.{u}) (L : X.Modules)
     (hL : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L) :
     SheafOfModules.IsFiniteLocallyFreeOfRank (R := X.ringCatSheaf) L 1 :=
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
   Stacks.SheafRankOne.isFiniteLocallyFreeOfRank_one_of_isInvertible_scheme X L
 
 /-- On a scheme, a sheaf of modules is invertible exactly when it is finite locally free of

@@ -51,8 +51,6 @@ namespace Stacks.AlgebraicGeometry.ProjSerreCorrespondence
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮] (F : SheafOfModules.{u} (projRingSheaf 𝒮))

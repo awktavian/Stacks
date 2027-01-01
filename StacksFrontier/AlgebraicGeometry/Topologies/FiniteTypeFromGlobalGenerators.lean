@@ -194,7 +194,7 @@ without sheafifying anything.  They are needed only to pass from here to Mathlib
 theorem presheaf_isFiniteType_of_isFiniteTypeOnSite (M : SheafOfModules.{w} R)
     (h : M.IsFiniteTypeOnSite) : PresheafOfModules.IsFiniteType J M.val := by
   refine ⟨{Z : C // ∃ (n : ℕ) (s : Fin n → M.val.obj (op Z)),
-      PresheafOfModules.Generates J M.val s}, Subtype.val, fun U => ?_, fun i => i.2⟩
+      PresheafOfModules.Generates J M.val s}, Subtype.val, fun U => ?_, fun i => i.property⟩
   obtain ⟨I, V, f, hf, hgg⟩ := h.locally_finitelyGenerated U
   refine J.superset_covering (fun Y g hg => ?_) hf
   rw [Sieve.mem_ofArrows_iff] at hg

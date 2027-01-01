@@ -106,9 +106,9 @@ public theorem puncturedInfiniteAffineSpace_ι_not_quasiCompact (k : Type u) [Fi
   let D : ℕ → X.Opens := fun i =>
     X.basicOpen ((Scheme.ΓSpecIso (.of (MvPolynomial ℕ k))).inv (MvPolynomial.X i))
   let B : ℕ → Set U.toScheme := fun i => Subtype.val ⁻¹' (D i : Set X)
-  have hopen : ∀ i, IsOpen (B i) := fun i => (D i).isOpen.preimage continuous_subtype_val
+  have hopen : ∀ i, IsOpen (B i) := fun i => (D i).isOpen.preimage continuous_subtypeVal
   have hcover : (Set.univ : Set U.toScheme) ⊆ ⋃ i, B i := fun x _ =>
-    Set.mem_iUnion.mpr (TopologicalSpace.Opens.mem_iSup.mp x.2)
+    Set.mem_iUnion.mpr (TopologicalSpace.Opens.mem_iSup.mp x.property)
   obtain ⟨s, hs⟩ := hcompact.elim_finite_subcover B hopen hcover
   obtain ⟨j, -, hj⟩ := Set.infinite_univ.exists_notMem_finset s
   let ev : MvPolynomial ℕ k →+* k :=

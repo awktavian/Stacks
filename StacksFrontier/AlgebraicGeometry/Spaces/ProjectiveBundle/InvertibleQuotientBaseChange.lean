@@ -47,7 +47,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 namespace InvertibleQuotient
 
-variable {X : AlgebraicSpaces B S hS} {E E' : Modules.{u, u} B S hS X.1 X.2}
+variable {X : AlgebraicSpaces B S hS} {E E' : Modules.{u, u} B S hS X.obj X.property}
 
 /-- An invertible quotient of `ℰ`, read as an invertible quotient of `ℰ'` along `ℰ' ≅ ℰ`. -/
 def transport (e : E' ≅ E) (Q : InvertibleQuotient X E) : InvertibleQuotient X E' where
@@ -86,24 +86,24 @@ theorem IsEquivalent.pullback (f : Y ⟶ X) {Q R : InvertibleQuotient X E}
 
 /-- **The base change of an invertible quotient** along `f : Y ⟶ X`, read along an
 identification `ℰ' ≅ f^*ℰ` of the module on `Y`. -/
-def baseChange (f : Y ⟶ X) {EY : Modules.{u, u} B S hS Y.1 Y.2}
+def baseChange (f : Y ⟶ X) {EY : Modules.{u, u} B S hS Y.obj Y.property}
     (e : EY ≅ (modulePullback B S hS f).obj E) (Q : InvertibleQuotient X E) :
     InvertibleQuotient Y EY :=
   (Q.pullback f).transport e
 
 /-- The base change along `f : Y ⟶ X` preserves equivalence of invertible quotients. -/
-theorem IsEquivalent.baseChange (f : Y ⟶ X) {EY : Modules.{u, u} B S hS Y.1 Y.2}
+theorem IsEquivalent.baseChange (f : Y ⟶ X) {EY : Modules.{u, u} B S hS Y.obj Y.property}
     (e : EY ≅ (modulePullback B S hS f).obj E) {Q R : InvertibleQuotient X E}
     (h : Q.IsEquivalent R) : (Q.baseChange f e).IsEquivalent (R.baseChange f e) :=
   (h.pullback f).transport e
 
 end InvertibleQuotient
 
-variable {X Y Z : AlgebraicSpaces B S hS} {E : Modules.{u, u} B S hS X.1 X.2}
+variable {X Y Z : AlgebraicSpaces B S hS} {E : Modules.{u, u} B S hS X.obj X.property}
 
 /-- **The base change of isomorphism classes of invertible quotients** along `f : Y ⟶ X`, read
 along an identification `ℰ' ≅ f^*ℰ`. -/
-def invertibleQuotientBaseChangeClass (f : Y ⟶ X) {EY : Modules.{u, u} B S hS Y.1 Y.2}
+def invertibleQuotientBaseChangeClass (f : Y ⟶ X) {EY : Modules.{u, u} B S hS Y.obj Y.property}
     (e : EY ≅ (modulePullback B S hS f).obj E) :
     InvertibleQuotientClass X E → InvertibleQuotientClass Y EY :=
   Quotient.map (InvertibleQuotient.baseChange f e)
@@ -111,7 +111,8 @@ def invertibleQuotientBaseChangeClass (f : Y ⟶ X) {EY : Modules.{u, u} B S hS 
 
 /-- The base change of the isomorphism class of `Q` is the class of the base change of `Q`. -/
 @[simp]
-theorem invertibleQuotientBaseChangeClass_mk (f : Y ⟶ X) {EY : Modules.{u, u} B S hS Y.1 Y.2}
+theorem invertibleQuotientBaseChangeClass_mk (f : Y ⟶
+    X) {EY : Modules.{u, u} B S hS Y.obj Y.property}
     (e : EY ≅ (modulePullback B S hS f).obj E) (Q : InvertibleQuotient X E) :
     invertibleQuotientBaseChangeClass f e (Quotient.mk _ Q) =
       Quotient.mk (invertibleQuotientSetoid Y EY) (Q.baseChange f e) :=
@@ -121,7 +122,7 @@ theorem invertibleQuotientBaseChangeClass_mk (f : Y ⟶ X) {EY : Modules.{u, u} 
 identifications of the module on `Z` being related by the comparison `g^* f^* ≅ (g ≫ f)^*` of
 Stacks 03LU. -/
 theorem invertibleQuotientBaseChangeClass_comp (f : Y ⟶ X) (g : Z ⟶ Y)
-    {EY : Modules.{u, u} B S hS Y.1 Y.2} {EZ : Modules.{u, u} B S hS Z.1 Z.2}
+    {EY : Modules.{u, u} B S hS Y.obj Y.property} {EZ : Modules.{u, u} B S hS Z.obj Z.property}
     (eY : EY ≅ (modulePullback B S hS f).obj E) (eZ : EZ ≅ (modulePullback B S hS g).obj EY)
     (c : InvertibleQuotientClass X E) :
     invertibleQuotientBaseChangeClass g eZ (invertibleQuotientBaseChangeClass f eY c) =
@@ -139,7 +140,7 @@ theorem invertibleQuotientBaseChangeClass_comp (f : Y ⟶ X) (g : Z ⟶ Y)
 
 /-- **Base change along an identity is transport along the identification**, through the unit
 law `(𝟙 X)^* ≅ 𝟭` of Stacks 03LU. -/
-theorem invertibleQuotientBaseChangeClass_id {E' : Modules.{u, u} B S hS X.1 X.2}
+theorem invertibleQuotientBaseChangeClass_id {E' : Modules.{u, u} B S hS X.obj X.property}
     (e : E' ≅ (modulePullback B S hS (𝟙 X)).obj E) (Q : InvertibleQuotient X E) :
     invertibleQuotientBaseChangeClass (𝟙 X) e (Quotient.mk _ Q) =
       Quotient.mk (invertibleQuotientSetoid X E')
@@ -151,14 +152,15 @@ theorem invertibleQuotientBaseChangeClass_id {E' : Modules.{u, u} B S hS X.1 X.2
 
 /-- **The transport of isomorphism classes of invertible quotients** along an identification
 `ℰ' ≅ ℰ`. -/
-def invertibleQuotientTransportClass {E' : Modules.{u, u} B S hS X.1 X.2} (e : E' ≅ E) :
+def invertibleQuotientTransportClass {E' : Modules.{u, u} B S hS X.obj X.property} (e : E' ≅ E) :
     InvertibleQuotientClass X E → InvertibleQuotientClass X E' :=
   Quotient.map (InvertibleQuotient.transport e)
     fun _ _ h => InvertibleQuotient.IsEquivalent.transport e h
 
 /-- The transport of the isomorphism class of `Q` is the class of the transport of `Q`. -/
 @[simp]
-theorem invertibleQuotientTransportClass_mk {E' : Modules.{u, u} B S hS X.1 X.2} (e : E' ≅ E)
+theorem invertibleQuotientTransportClass_mk {E' : Modules.{u, u} B S hS X.obj X.property}
+    (e : E' ≅ E)
     (Q : InvertibleQuotient X E) :
     invertibleQuotientTransportClass e (Quotient.mk _ Q) =
       Quotient.mk (invertibleQuotientSetoid X E') (Q.transport e) :=
@@ -166,7 +168,7 @@ theorem invertibleQuotientTransportClass_mk {E' : Modules.{u, u} B S hS X.1 X.2}
 
 /-- Transport after base change is base change along the composite identification. -/
 theorem invertibleQuotientTransportClass_baseChangeClass (f : Y ⟶ X)
-    {EY EY' : Modules.{u, u} B S hS Y.1 Y.2} (a : EY' ≅ EY)
+    {EY EY' : Modules.{u, u} B S hS Y.obj Y.property} (a : EY' ≅ EY)
     (b : EY ≅ (modulePullback B S hS f).obj E) (c : InvertibleQuotientClass X E) :
     invertibleQuotientTransportClass a (invertibleQuotientBaseChangeClass f b c) =
       invertibleQuotientBaseChangeClass f (a ≪≫ b) c := by
@@ -177,7 +179,8 @@ theorem invertibleQuotientTransportClass_baseChangeClass (f : Y ⟶ X)
 
 /-- Base change after transport is base change along the composite identification. -/
 theorem invertibleQuotientBaseChangeClass_transportClass (f : Y ⟶ X)
-    {E' : Modules.{u, u} B S hS X.1 X.2} (a : E' ≅ E) {EY : Modules.{u, u} B S hS Y.1 Y.2}
+    {E' : Modules.{u, u} B S hS X.obj X.property} (a : E' ≅
+        E) {EY : Modules.{u, u} B S hS Y.obj Y.property}
     (b : EY ≅ (modulePullback B S hS f).obj E') (c : InvertibleQuotientClass X E) :
     invertibleQuotientBaseChangeClass f b (invertibleQuotientTransportClass a c) =
       invertibleQuotientBaseChangeClass f (b ≪≫ (modulePullback B S hS f).mapIso a) c := by
@@ -188,7 +191,7 @@ theorem invertibleQuotientBaseChangeClass_transportClass (f : Y ⟶ X)
 
 /-- Transport of isomorphism classes along `b` and then along `a` is transport along
 `a ≪≫ b`. -/
-theorem invertibleQuotientTransportClass_trans {E' E'' : Modules.{u, u} B S hS X.1 X.2}
+theorem invertibleQuotientTransportClass_trans {E' E'' : Modules.{u, u} B S hS X.obj X.property}
     (a : E'' ≅ E') (b : E' ≅ E) (c : InvertibleQuotientClass X E) :
     invertibleQuotientTransportClass a (invertibleQuotientTransportClass b c) =
       invertibleQuotientTransportClass (a ≪≫ b) c := by
@@ -206,7 +209,7 @@ theorem invertibleQuotientTransportClass_refl (c : InvertibleQuotientClass X E) 
   simp [InvertibleQuotient.transport]
 
 /-- Transport of isomorphism classes of invertible quotients along `ℰ' ≅ ℰ` is injective. -/
-theorem invertibleQuotientTransportClass_injective {E' : Modules.{u, u} B S hS X.1 X.2}
+theorem invertibleQuotientTransportClass_injective {E' : Modules.{u, u} B S hS X.obj X.property}
     (a : E' ≅ E) : Function.Injective (invertibleQuotientTransportClass a) := fun c c' h => by
   have := congrArg (invertibleQuotientTransportClass a.symm) h
   rwa [invertibleQuotientTransportClass_trans, invertibleQuotientTransportClass_trans,

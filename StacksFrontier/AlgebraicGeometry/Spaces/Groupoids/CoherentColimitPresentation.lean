@@ -27,6 +27,9 @@ result is used (Stacks 0GRF, Stacks 0GRJ):
 * [Stacks Project, Tag 0GPS](https://stacks.math.columbia.edu/tag/0GPS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -34,9 +37,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace QuasicoherentModule
 
@@ -49,7 +49,7 @@ private theorem exists_subobject_iso_intersectionPushforward
     (source_quasiCompact : IsQuasiCompact B S hS G.source.hom)
     (source_quasiSeparated : IsQuasiSeparated B S hS G.source.hom)
     (target_flat : IsFlat B S hS G.target.hom) (M : QuasicoherentModule B S hS G)
-    (H : CoherentSubobject B S hS G.objects.1 G.objects.2 M.F.obj) :
+    (H : CoherentSubobject B S hS G.objects.obj G.objects.property M.F.obj) :
     ∃ (Q : Subobject M) (e : (Q : QuasicoherentModule B S hS G).F.obj ≅
         intersectionPushforward B S hS G.source (transitionInclusion B S hS M H.obj.arrow)),
       e.hom ≫ intersectionPushforwardι B S hS G.source
@@ -87,8 +87,8 @@ of the site), whose colimit maps are monomorphisms and whose terms have coherent
 The construction is that of Stacks 0GPS: the terms are the submodules `ℱ ∩ s_*t^*ℋ` of `(ℱ, β)`
 for the coherent submodules `ℋ` of `ℱ`. -/
 theorem exists_colimitPresentation_mono_isCoherent (terminal_mem : B.Contains (⊤_ Scheme.{u}))
-    (objects_noetherian : IsNoetherian B S hS terminal_mem G.objects.1)
-    (arrows_noetherian : IsNoetherian B S hS terminal_mem G.arrows.1)
+    (objects_noetherian : IsNoetherian B S hS terminal_mem G.objects.obj)
+    (arrows_noetherian : IsNoetherian B S hS terminal_mem G.arrows.obj)
     (source_flat : IsFlat B S hS G.source.hom)
     (source_quasiCompact : IsQuasiCompact B S hS G.source.hom)
     (source_quasiSeparated : IsQuasiSeparated B S hS G.source.hom)
@@ -96,13 +96,13 @@ theorem exists_colimitPresentation_mono_isCoherent (terminal_mem : B.Contains (�
     (M : QuasicoherentModule B S hS G) :
     ∃ (I : Type u) (_ : SmallCategory I) (_ : IsFiltered I) (pres : ColimitPresentation I M),
       (∀ i, Mono (pres.ι.app i)) ∧
-        ∀ i, IsCoherent B S hS G.objects.1 G.objects.2 (pres.diag.obj i).F.obj := by
+        ∀ i, IsCoherent B S hS G.objects.obj G.objects.property (pres.diag.obj i).F.obj := by
   classical
   choose P e he using exists_subobject_iso_intersectionPushforward source_flat
     source_quasiCompact source_quasiSeparated target_flat M
-  have := isGrothendieckAbelian_modules B S hS G.objects.1 G.objects.2
-  let I := CoherentSubobject B S hS G.objects.1 G.objects.2 M.F.obj
-  have : Fact (HasEtaleLocalProperty B S hS G.objects.1
+  have := isGrothendieckAbelian_modules B S hS G.objects.obj G.objects.property
+  let I := CoherentSubobject B S hS G.objects.obj G.objects.property M.F.obj
+  have : Fact (HasEtaleLocalProperty B S hS G.objects.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨objects_noetherian.2.2⟩
   have : IsFiltered I := isFiltered_coherentSubobject B S hS _ _ M.F.obj
   have hPle : ∀ {H H' : I}, (H ⟶ H') → P H ≤ P H' := fun {H H'} g =>
@@ -121,10 +121,11 @@ theorem exists_colimitPresentation_mono_isCoherent (terminal_mem : B.Contains (�
   let φ : D ⟶ (Functor.const I).obj M :=
     { app := fun H => (P H).arrow
       naturality := fun {H H'} g => by
-        show Subobject.underlying.map (homOfLE (hPle g)) ≫ (P H').arrow = (P H).arrow ≫ 𝟙 M
+        change Subobject.underlying.map (homOfLE (hPle g)) ≫ (P H').arrow = (P H).arrow ≫ 𝟙 M
         rw [Category.comp_id, Subobject.underlying_arrow] }
-  have hcoh : ∀ H : I, IsCoherent B S hS G.objects.1 G.objects.2 (D.obj H).F.obj := fun H =>
-    isCoherent_of_iso B S hS G.objects.2 (e H).symm
+  have hcoh : ∀ H : I, IsCoherent B S hS G.objects.obj G.objects.property (D.obj
+      H).F.obj := fun H =>
+    isCoherent_of_iso B S hS G.objects.property (e H).symm
       (isCoherent_intersectionPushforward_transitionInclusion objects_noetherian.2.2
         arrows_noetherian.2.2 source_flat source_quasiCompact source_quasiSeparated target_flat M H)
   have hcolim : IsColimit (Cocone.mk M φ) :=
@@ -134,7 +135,8 @@ theorem exists_colimitPresentation_mono_isCoherent (terminal_mem : B.Contains (�
       (iSup_imageSubobject_eq_top_of_iso_intersectionPushforward terminal_mem objects_noetherian
         arrows_noetherian target_flat M P e he)
   -- the index category is essentially small: `Modules(U)` is well-powered at `u`
-  have : LocallySmall.{u} (Subobject (M.F.obj : Modules.{u, u} B S hS G.objects.1 G.objects.2)) :=
+  have : LocallySmall.{u} (Subobject
+      (M.F.obj : Modules.{u, u} B S hS G.objects.obj G.objects.property)) :=
     ⟨fun _ _ => inferInstance⟩
   have : EssentiallySmall.{u} I :=
     essentiallySmall_of_fully_faithful (coherentSubobjectProperty B S hS _ _ M.F.obj).ι

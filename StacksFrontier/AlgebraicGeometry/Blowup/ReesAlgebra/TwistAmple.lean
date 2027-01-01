@@ -37,28 +37,22 @@ generated. Relative ampleness is exactly ampleness on each `b⁻¹(V)`, so nothi
 * `AlgebraicGeometry.isInvertibleModule_twist_reesSituation`: **`𝒪_{X'}(n)` is invertible**, for
   every `n` and with no finiteness hypothesis on `ℐ`.
 * `AlgebraicGeometry.isRelativelyAmple_twist_reesSituation`: **`𝒪_{X'}(1)` is a `b`-relatively
-  ample invertible sheaf** when `ℐ` is of finite type. This is part (2) of Stacks tag 02NS.
+  ample invertible sheaf** when `ℐ` is of finite type, for the twist glued along any transition
+  datum.
 
-## The carried hypothesis
+## The transition datum
 
 The twisting sheaves of a relative `Proj` are glued from the chart twists along the comparison
-isomorphisms of Stacks tag 01NO, clauses (3) and (4). Those comparisons are not constructed in
-this repository; `Stacks.RelativeProj.Situation.TwistTransition`, the structure carrying exactly
-them, is what `Stacks.RelativeProj.Situation.twist` is already stated over, and the two results
-about `𝒪_{X'}(n)` below carry a term `t` of it as a hypothesis. Supplying it once tag 01NO is
-available is a substitution: no statement below says anything about `t` beyond its existence, and
-the twist is pinned by `Stacks.RelativeProj.Situation.twistChartIso`, which says it restricts to
-the absolute `𝒪(n)` on every chart.
+isomorphisms of Stacks tag 01NO, clauses (3) and (4), packaged as
+`Stacks.RelativeProj.Situation.TwistTransition`; `Stacks.RelativeProj.Situation.twist` is stated
+over such a datum, and the two results about `𝒪_{X'}(n)` below are stated for an arbitrary one.
+The canonical datum is `Stacks.RelativeProj.Situation.twistTransition`, and its instances are
+`AlgebraicGeometry.isInvertibleModule_blowUpTwist` and
+`AlgebraicGeometry.isRelativelyAmple_blowUpTwist` for `AlgebraicGeometry.blowUpTwist`.
 
-Nothing of tag 02NS's own content is assumed: neither projectivity, nor ampleness, nor
-invertibility of the twist is a hypothesis anywhere below.
-
-## Not done here
-
-Part (1) of tag 02NS — that `b` is a projective morphism — is not here. It asks for a closed
-immersion of `X'` into the projective bundle `𝐏(ℐ)` over `X`, which needs the surjection
-`Sym_{𝒪_X}(ℐ) ↠ ⨁_n ℐⁿ` of graded `𝒪_X`-algebras. Properness of `b`, which is weaker, is
-`AlgebraicGeometry.isProper_blowUpToBase_of_fg`.
+Part (1) of tag 02NS, that `b` is a projective morphism, is
+`AlgebraicGeometry.isProjective_blowUpToBase`, and the two parts together are
+`AlgebraicGeometry.isProjective_blowUpToBase_and_isRelativelyAmple_blowUpTwist`.
 
 ## References
 
@@ -82,7 +76,7 @@ This is the cartesian chart square of Stacks tag 01NQ read as an equality of ope
 relative `Proj`. -/
 public theorem relativeProjToBase_preimage_eq_opensRange (s : Situation.{u})
     (W : s.base.affineOpens) :
-    relativeProjToBase s ⁻¹ᵁ W.1 = (relativeProjChart s W).opensRange :=
+    relativeProjToBase s ⁻¹ᵁ W.val = (relativeProjChart s W).opensRange :=
   (chartData s).toBase_preimage_coe W
 
 end Stacks.RelativeProj.Situation
@@ -97,20 +91,20 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 degree one over an affine open of the base, so on the chart there every `𝒪(n)` is trivialized by
 the ratios of degree-one sections, whose standard opens cover the chart. -/
 public instance isInvertibleModule_twistingSheaf_reesSituation (W : X.affineOpens) (n : ℤ) :
-    Stacks.Ample.IsInvertibleModule (Proj ((reesSituation I).sectionRingGrading W.1))
-      (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.1) n) :=
+    Stacks.Ample.IsInvertibleModule (Proj ((reesSituation I).sectionRingGrading W.val))
+      (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.val) n) :=
   TwistMapsInvertible.isInvertibleModule_twistingSheaf_of_adjoin _
     (Situation.adjoin_sectionRingGrading_one_eq_top_of_isGeneratedInDegreeOne
-      (reesSituation I) W.1 (reesSituation_isGeneratedInDegreeOne I W)) n
+      (reesSituation I) W.val (reesSituation_isGeneratedInDegreeOne I W)) n
 
 /-- **`𝒪(1)` is ample on a blowup chart over an affine open on which the ideal is finitely
 generated.** The chart is quasi-compact, and a degree-one section nonvanishing at a given point
 has an affine standard open as its nonvanishing locus. -/
 public theorem isAmple_twistingSheaf_reesSituation (W : X.affineOpens) (hfg : (I.ideal W).FG) :
-    Stacks.Ample.IsAmple (Proj ((reesSituation I).sectionRingGrading W.1))
-      (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.1) 1) := by
+    Stacks.Ample.IsAmple (Proj ((reesSituation I).sectionRingGrading W.val))
+      (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.val) 1) := by
   have hgen := Situation.adjoin_sectionRingGrading_one_eq_top_of_isGeneratedInDegreeOne
-    (reesSituation I) W.1 (reesSituation_isGeneratedInDegreeOne I W)
+    (reesSituation I) W.val (reesSituation_isGeneratedInDegreeOne I W)
   refine (Stacks.AmpleBridge.isAmple_iff_isAmple _ _).mpr
     (Stacks.ProjDegreeOneCover.isAmple_twistingModule_one _
       (Stacks.Blowup.compactSpace_proj_reesSectionRingGrading hfg) fun x => ?_)
@@ -142,13 +136,10 @@ public instance isInvertibleModule_twist_reesSituation {n : ℤ}
       (Situation.relativeProjChart (reesSituation I) W)).app (Situation.twist t) ≪≫
     (Scheme.Modules.restrictFunctor U.ι).mapIso (Situation.twistChartIso t W) ≪≫ eU
 
-/-- **Stacks Project, Tag 02NS, part (2).** The twisting sheaf `𝒪_{X'}(1)` of the blowup of a
-scheme in a quasi-coherent sheaf of ideals of finite type is a relatively ample invertible sheaf
-for the blowup morphism: over an affine open `V` of the base the blowup is the `Proj` of the Rees
+/-- The twisting sheaf `𝒪_{X'}(1)` of the blowup of a scheme in a quasi-coherent sheaf of ideals
+of finite type, glued along a transition datum `t`, is a relatively ample invertible sheaf for the
+blowup morphism: over an affine open `V` of the base the blowup is the `Proj` of the Rees
 algebra of `ℐ(V)`, the twist restricts there to the absolute `𝒪(1)`, and that is ample. -/
-@[stacks 02NS "part (2): `𝒪_{X'}(1)` is a `b`-relatively ample invertible sheaf, for the twist \
-glued from the chart twists along a transition datum for Tag 01NO (3) and (4), which is carried \
-as the hypothesis `Stacks.RelativeProj.Situation.TwistTransition`"]
 public theorem isRelativelyAmple_twist_reesSituation (hI : I.IsFiniteType)
     (t : (reesSituation I).TwistTransition 1) :
     Stacks.RelativeAmple.IsRelativelyAmple (blowUpToBase I) (Situation.twist t) := by
@@ -164,22 +155,22 @@ public theorem isRelativelyAmple_twist_reesSituation (hI : I.IsFiniteType)
     IsOpenImmersion.isoOfRangeEq_hom_fac c (blowUpToBase I ⁻¹ᵁ V).ι hrange
   have hfac' : φ.inv ≫ c = (blowUpToBase I ⁻¹ᵁ V).ι := (Iso.inv_comp_eq φ).mpr hfac.symm
   have hinvC : Stacks.Ample.IsInvertibleModule
-      (Proj ((reesSituation I).sectionRingGrading W.1))
-      (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.1) 1) :=
+      (Proj ((reesSituation I).sectionRingGrading W.val))
+      (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.val) 1) :=
     isInvertibleModule_twistingSheaf_reesSituation I W 1
   have hinvP : Stacks.Ample.IsInvertibleModule (blowUpToBase I ⁻¹ᵁ V).toScheme
       ((Scheme.Modules.pullback φ.inv).obj
-        (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.1) 1)) :=
+        (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.val) 1)) :=
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback φ.inv.toLRSHom.toShHom _
   have hinvQ : Stacks.Ample.IsInvertibleModule (blowUpToBase I ⁻¹ᵁ V).toScheme
       ((Scheme.Modules.pullback (blowUpToBase I ⁻¹ᵁ V).ι).obj (Situation.twist t)) :=
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback
       (blowUpToBase I ⁻¹ᵁ V).ι.toLRSHom.toShHom _
   have hA := Stacks.AmplePullback.isAmple_modulePullback_of_isClosedImmersion φ.inv
-    (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.1) 1)
+    (ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.val) 1)
     (isAmple_twistingSheaf_reesSituation I W (hI W))
   have e₁ : (Scheme.Modules.pullback c).obj (Situation.twist t) ≅
-      ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.1) 1 :=
+      ProjectiveSpectrum.Proj.twistingSheaf ((reesSituation I).sectionRingGrading W.val) 1 :=
     ((Scheme.Modules.restrictFunctorIsoPullback c).app (Situation.twist t)).symm ≪≫
       Situation.twistChartIso t W
   have e := (Scheme.Modules.pullback φ.inv).mapIso e₁.symm ≪≫

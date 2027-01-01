@@ -41,14 +41,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 morphism `a` of the restrictions of two `𝒪_X`-modules to the atlas of an étale presentation,
 whose slice reading has equal relocalizations along the two legs of the presentation's relation,
 is the restriction of a unique morphism `M ⟶ N`. -/
-theorem existsUnique_hom_of_presentation (P : Presentation B S hS X.1 X.2)
-    (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem existsUnique_hom_of_presentation (P : Presentation B S hS X.obj X.property)
+    (M N : Modules.{u, u} B S hS X.obj X.property)
     (a : (chartModuleRestriction B S hS X (presentationChart P)).obj M ⟶
       (chartModuleRestriction B S hS X (presentationChart P)).obj N)
-    (hpq : homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) M.val N.val
+    (hpq : homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) M.val N.val
             (presentationRelationTargetHom P)
             (chartSliceHom B S hS X (presentationChart P) M N a) =
-        homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) M.val N.val
+        homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) M.val N.val
             (presentationRelationSourceHom P)
             (chartSliceHom B S hS X (presentationChart P) M N a)) :
     ∃! ψ : M ⟶ N, (chartModuleRestriction B S hS X (presentationChart P)).map ψ = a :=

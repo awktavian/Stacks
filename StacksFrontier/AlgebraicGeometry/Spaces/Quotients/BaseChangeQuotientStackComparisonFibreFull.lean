@@ -195,11 +195,11 @@ private theorem exists_prestack_hom_of_vertical (T : BigFppfOver C S hS)
 private theorem exists_vertical_hom_of_fiber (T : BigFppfOver C S hS)
     (W₁ W₂ : (quotientPrestack (invariantBaseChangeGroupoid G XtoB g φ hφB hφ)).p.Fiber T)
     (Φ : (toQuotientStack (invariantBaseChangeGroupoid G XtoB g φ hφB hφ) ⋙
-          baseChangeQuotientStackComparison.{u, w} G XtoB X'toB g hg φ hφB hφ).obj W₁.1 ⟶
+          baseChangeQuotientStackComparison.{u, w} G XtoB X'toB g hg φ hφB hφ).obj W₁.val ⟶
         (toQuotientStack (invariantBaseChangeGroupoid G XtoB g φ hφB hφ) ⋙
-          baseChangeQuotientStackComparison.{u, w} G XtoB X'toB g hg φ hφB hφ).obj W₂.1)
+          baseChangeQuotientStackComparison.{u, w} G XtoB X'toB g hg φ hφB hφ).obj W₂.val)
     (hΦ : (baseChangeTwoFibreProduct G XtoB g φ hφB hφ).IsHomLift (𝟙 T) Φ) :
-    ∃ χ : W₁.1 ⟶ W₂.1,
+    ∃ χ : W₁.val ⟶ W₂.val,
       (toQuotientStack (invariantBaseChangeGroupoid G XtoB g φ hφB hφ) ⋙
         baseChangeQuotientStackComparison.{u, w} G XtoB X'toB g hg φ hφB hφ).map χ = Φ := by
   obtain ⟨⟨b₁, u₁⟩, h₁⟩ := W₁
@@ -227,7 +227,7 @@ private theorem full_fiber_toQuotientStack_comp_comparison (T : BigFppfOver C S 
             G XtoB X'toB g hg φ hφB hφ)).comp_eq T).Full := by
   refine ⟨fun {W₁ W₂} Ψ => ?_⟩
   obtain ⟨χ, hχ⟩ := exists_vertical_hom_of_fiber.{u, w} G XtoB X'toB g hg φ hφB hφ T W₁ W₂
-    (Functor.Fiber.fiberInclusion.map Ψ) Ψ.2
+    (Functor.Fiber.fiberInclusion.map Ψ) Ψ.property
   have hχlift : (quotientPrestack
       (invariantBaseChangeGroupoid G XtoB g φ hφB hφ)).p.IsHomLift (𝟙 T) χ :=
     (Functor.isHomLift_map_iff_of_comp_eq
@@ -236,7 +236,7 @@ private theorem full_fiber_toQuotientStack_comp_comparison (T : BigFppfOver C S 
       ((isFibredOneMorphism_toQuotientStack
             (invariantBaseChangeGroupoid G XtoB g φ hφB hφ)).comp
           (isFibredOneMorphism_baseChangeQuotientStackComparison.{u, w}
-            G XtoB X'toB g hg φ hφB hφ)).comp_eq (𝟙 T) χ).mp (by rw [hχ]; exact Ψ.2)
+            G XtoB X'toB g hg φ hφB hφ)).comp_eq (𝟙 T) χ).mp (by rw [hχ]; exact Ψ.property)
   refine ⟨Functor.Fiber.homMk
     (quotientPrestack (invariantBaseChangeGroupoid G XtoB g φ hφB hφ)).p T χ,
     Functor.Fiber.hom_ext ?_⟩

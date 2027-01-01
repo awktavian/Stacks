@@ -311,7 +311,7 @@ private noncomputable def evenOddEmbedding (h2 : (2 : k) ≠ 0) (i₀ : σ) :
       simp only [oddPart, map_add]; ring
   map_smul' a f := by
     have ha : negVars k σ (a : MvPolynomial σ k) = a :=
-      (mem_evenSubalgebra_iff_negVars_eq h2).mp a.2
+      (mem_evenSubalgebra_iff_negVars_eq h2).mp a.property
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
     · change evenPart k σ ((a : MvPolynomial σ k) * f) = (a : MvPolynomial σ k) * evenPart k σ f
       simp only [evenPart, map_mul, ha]; ring
@@ -345,9 +345,9 @@ theorem rank_evenSubalgebra_eq_two (h2 : (2 : k) ≠ 0) [Nonempty σ] :
       rw [LinearIndependent.pair_iff]
       intro s t hst
       have hs : negVars k σ (s : MvPolynomial σ k) = s :=
-        (mem_evenSubalgebra_iff_negVars_eq h2).mp s.2
+        (mem_evenSubalgebra_iff_negVars_eq h2).mp s.property
       have ht : negVars k σ (t : MvPolynomial σ k) = t :=
-        (mem_evenSubalgebra_iff_negVars_eq h2).mp t.2
+        (mem_evenSubalgebra_iff_negVars_eq h2).mp t.property
       simp only [Algebra.smul_def, Subalgebra.algebraMap_apply, mul_one] at hst
       have himg := congrArg (negVars k σ) hst
       simp only [map_add, map_mul, map_zero, hs, ht, negVars_X] at himg
@@ -407,7 +407,7 @@ private theorem mem_vertexIdeal_of_coe_eq_monomial {a : evenSubalgebra k σ} {m 
   · have hmem : m ∈ (a : MvPolynomial σ k).support := by
       rw [mem_support_iff, h, coeff_monomial]
       simpa using hc
-    have heven : Even (Finsupp.degree m) := mem_evenSubalgebra_iff.mp a.2 m hmem
+    have heven : Even (Finsupp.degree m) := mem_evenSubalgebra_iff.mp a.property m hmem
     obtain ⟨i, j, m', he', hm'⟩ := exists_even_factor heven h0
     have hfac : a = (⟨X i * X j, X_mul_X_mem_evenSubalgebra i j⟩ : evenSubalgebra k σ) *
         ⟨monomial m' c, monomial_mem_evenSubalgebra he' c⟩ := by
@@ -430,17 +430,17 @@ theorem vertexIdeal_eq_under :
       have : (a : MvPolynomial σ k) ∈ idealOfVars σ k := ha
       rw [idealOfVars_eq_ker, RingHom.mem_ker] at this
       exact this
-    have heven := mem_evenSubalgebra_iff.mp a.2
+    have heven := mem_evenSubalgebra_iff.mp a.property
     have hsum : a = ∑ m ∈ (a : MvPolynomial σ k).support.attach,
-        (⟨monomial m.1 ((a : MvPolynomial σ k).coeff m.1),
-          monomial_mem_evenSubalgebra (heven m.1 m.2) _⟩ : evenSubalgebra k σ) := by
+        (⟨monomial m.val ((a : MvPolynomial σ k).coeff m.val),
+          monomial_mem_evenSubalgebra (heven m.val m.property) _⟩ : evenSubalgebra k σ) := by
       refine Subtype.ext ?_
       push_cast
       rw [Finset.sum_attach _ fun m ↦ monomial m ((a : MvPolynomial σ k).coeff m)]
       exact ((a : MvPolynomial σ k).as_sum)
     rw [hsum]
     refine Ideal.sum_mem _ fun m _ ↦ mem_vertexIdeal_of_coe_eq_monomial rfl fun h0 ↦ ?_
-    exact mem_support_iff.mp m.2 (by rw [h0]; exact hc0)
+    exact mem_support_iff.mp m.property (by rw [h0]; exact hc0)
 
 /-- The vertex `𝔪 = (tᵢtⱼ)` is a prime ideal. -/
 instance isPrime_vertexIdeal : (vertexIdeal k σ).IsPrime := by
@@ -622,7 +622,7 @@ private noncomputable def vertexDerivation (i : σ) :
         change (idealOfVars σ k).mkQ
           (pderiv i (algebraMap (evenSubalgebra k σ) (MvPolynomial σ k) c)) = 0
         rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-        exact pderiv_mem_idealOfVars i c.2
+        exact pderiv_mem_idealOfVars i c.property
       rw [Algebra.smul_def, D.leibniz, hv, smul_zero, add_zero, algebraMap_smul,
         RingHom.id_apply]
     map_one_eq_zero' := D.map_one_eq_zero

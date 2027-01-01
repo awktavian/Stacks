@@ -88,7 +88,7 @@ theorem norm_kronecker_one_le (a : Matrix m m K) : ‖a ⊗ₖ (1 : Matrix p p K
   rw [norm_le_iff (norm_nonneg _)]
   rintro ⟨i, j⟩ ⟨k, l⟩
   rw [kronecker_apply, norm_mul]
-  refine (mul_le_of_le_one_right (norm_nonneg _) ?_).trans (norm_entry_le_entrywise_sup_norm a)
+  refine (mul_le_of_le_one_right (norm_nonneg _) ?_).trans (norm_apply_le_norm a)
   by_cases h : j = l
   · subst h
     simp
@@ -100,7 +100,7 @@ theorem norm_one_kronecker_le (c : Matrix p p K) : ‖(1 : Matrix m m K) ⊗ₖ 
   rw [norm_le_iff (norm_nonneg _)]
   rintro ⟨i, j⟩ ⟨k, l⟩
   rw [kronecker_apply, norm_mul]
-  refine (mul_le_of_le_one_left (norm_nonneg _) ?_).trans (norm_entry_le_entrywise_sup_norm c)
+  refine (mul_le_of_le_one_left (norm_nonneg _) ?_).trans (norm_apply_le_norm c)
   by_cases h : i = k
   · subst h
     simp

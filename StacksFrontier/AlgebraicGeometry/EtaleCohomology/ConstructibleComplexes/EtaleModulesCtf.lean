@@ -139,6 +139,15 @@ public abbrev etaleModulesToSmallEtale :
       Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ) :=
   (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ)).inverse
 
+/-- The functor of `AlgebraicGeometry.SmallEtale.sheafEquiv`, the inverse of
+`etaleModulesToSmallEtale`, is additive: being an equivalence, it preserves zero morphisms and
+binary products. Instance search then finds `etaleModulesToSmallEtale` additive by
+`CategoryTheory.Equivalence.inverse_additive`. -/
+public instance (priority := 100) smallEtaleSheafEquiv_functor_additive (S : Scheme.{u})
+    (hS : B.Contains S) :
+    (SmallEtale.sheafEquiv B S hS (ModuleCat.{max (u + 1) r} Λ)).functor.Additive :=
+  Functor.additive_of_preserves_binary_products _
+
 /-- **A constructible flat sheaf of `Λ`-modules on Mathlib's small étale site.** Its transport to
 the small étale site of Stacks 021B is constructible flat: on a finite constructible
 stratification of every affine open it is locally constant with finite projective values. -/

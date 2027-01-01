@@ -63,7 +63,7 @@ theorem smoothAt_specMap_iff (q : PrimeSpectrum A) :
   constructor
   · rintro ⟨U, hqU, hU⟩
     obtain ⟨_, ⟨g, rfl⟩, hqg, hgU⟩ :=
-      PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hqU U.2
+      PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hqU U.is_open'
     refine ⟨g, hqg, (smooth_basicOpen_ι_comp_iff g).mp ?_⟩
     rw [smooth_resLE_top_iff] at hU
     obtain ⟨V, hV⟩ : ∃ V : (Spec (.of A)).Opens, V = PrimeSpectrum.basicOpen g := ⟨_, rfl⟩

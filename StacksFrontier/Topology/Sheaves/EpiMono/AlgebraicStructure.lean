@@ -162,19 +162,20 @@ noncomputable abbrev stalkPi (𝓕 : X.Presheaf S.C) (U : Opens X) : S.C :=
 /-- The map `𝓕(U) ⟶ ∏_{x ∈ U} 𝓕_x` assembling all germs. -/
 noncomputable def germPi (𝓕 : X.Presheaf S.C) (U : Opens X) :
     𝓕.obj (op U) ⟶ stalkPi 𝓕 U :=
-  Limits.Pi.lift fun x : U => germC S 𝓕 U x.1 x.2
+  Limits.Pi.lift fun x : U => germC S 𝓕 U x.val x.property
 
 /-- The component of `germPi` at a point `x` of `U` is the germ map at `x`. -/
 @[reassoc (attr := simp)]
 lemma germPi_π (𝓕 : X.Presheaf S.C) (U : Opens X) (x : U) :
-    germPi 𝓕 U ≫ Limits.Pi.π _ x = germC S 𝓕 U x.1 x.2 :=
-  Limits.Pi.lift_π _ _
+    germPi 𝓕 U ≫ Limits.Pi.π _ x = germC S 𝓕 U x.val x.property :=
+  Limits.Pi.lift_comp_π _ _
 
 /-- The component at `x` of the underlying function of `germPi` is the underlying function of the
 germ map at `x`. -/
 private lemma map_π_map_germPi_apply (𝓕 : X.Presheaf S.C) (U : Opens X) (x : U)
     (s : S.F.obj (𝓕.obj (op U))) :
-    S.F.map (Limits.Pi.π _ x) (S.F.map (germPi 𝓕 U) s) = S.F.map (germC S 𝓕 U x.1 x.2) s := by
+    S.F.map (Limits.Pi.π _ x) (S.F.map (germPi 𝓕 U) s) = S.F.map (germC S 𝓕 U x.val
+        x.property) s := by
   rw [← S.F.map_comp_apply, germPi_π]
 
 /-- The underlying function of `germPi` is injective when `𝓖 ⋙ S.F` is a sheaf: this is
@@ -194,12 +195,12 @@ lemma injective_map_germPi (h𝓖 : TopCat.Presheaf.IsSheaf (𝓖 ⋙ S.F)) (U :
 /-- The `C`-morphism `∏_{x ∈ U} 𝓕_x ⟶ ∏_{x ∈ U} 𝓖_x` induced by a family of stalk maps. -/
 noncomputable def stalkPiMap (T : StalkHom S 𝓕 𝓖 φ) (U : Opens X) :
     stalkPi 𝓕 U ⟶ stalkPi 𝓖 U :=
-  Limits.Pi.map fun x : U => T.ψ x.1
+  Limits.Pi.map fun x : U => T.ψ x.val
 
 /-- The component of `stalkPiMap` at a point `x` of `U` is the given stalk map `ψ x`. -/
 @[reassoc (attr := simp)]
 lemma stalkPiMap_π (T : StalkHom S 𝓕 𝓖 φ) (U : Opens X) (x : U) :
-    stalkPiMap T U ≫ Limits.Pi.π _ x = Limits.Pi.π _ x ≫ T.ψ x.1 :=
+    stalkPiMap T U ≫ Limits.Pi.π _ x = Limits.Pi.π _ x ≫ T.ψ x.val :=
   Limits.Pi.map_π _ _
 
 /-- The square of the source commutes on underlying sets: the germ family of `φ_U s` is the image
@@ -212,7 +213,7 @@ lemma germPi_comp_apply (T : StalkHom S 𝓕 𝓖 φ) (U : Opens X)
   refine map_pi_ext _ _ _ fun x => ?_
   rw [S.F.map_comp_apply, ← S.F.map_comp_apply _ (Limits.Pi.π _ x), stalkPiMap_π,
     S.F.map_comp_apply, map_π_map_germPi_apply, map_π_map_germPi_apply]
-  exact T.germ_ψ x.1 U x.2 s
+  exact T.germ_ψ x.val U x.property s
 
 end Aux
 

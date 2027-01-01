@@ -99,7 +99,7 @@ theorem image_orderEmbOfFin_univ (S : Finset (Fin (n + 1))) (h : S.card = p + 1)
 /-- Two values of a family of chart sections indexed by increasing tuples have the same
 underlying Laurent coefficient family as soon as the tuples agree. This is the congruence lemma
 the dependence of the chart on the tuple makes necessary. -/
-theorem coe_congr_ordTuple (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1))
+theorem coe_congr_ordTuple (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.val))
     {i j : OrdTuple n p} (h : i = j) :
     (f i : (Fin (n + 1) → ℤ) →₀ R) = (f j : (Fin (n + 1) → ℤ) →₀ R) := by
   subst h
@@ -108,23 +108,23 @@ theorem coe_congr_ordTuple (f : (i : OrdTuple n p) → twistChart R n d (Set.ran
 /-- The family of chart sections of a degree-`p` Čech cochain, indexed by increasing tuples: the
 value at a tuple is the value of the cochain at the set of values of that tuple. -/
 def ordChartFamily (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ)
-    (c : laurentCechCochains R n d p) (i : OrdTuple n p) : twistChart R n d (Set.range i.1) :=
-  ⟨(c : LaurentCochain R n) (Finset.image i.1 Finset.univ), by
-    rw [← coe_image_univ_eq_range i.1]
-    exact (mem_laurentCechCochains.1 c.2).1 _⟩
+    (c : laurentCechCochains R n d p) (i : OrdTuple n p) : twistChart R n d (Set.range i.val) :=
+  ⟨(c : LaurentCochain R n) (Finset.image i.val Finset.univ), by
+    rw [← coe_image_univ_eq_range i.val]
+    exact (mem_laurentCechCochains.1 c.property).1 _⟩
 
 /-- The underlying Laurent coefficient family of a value of `ordChartFamily`. -/
 @[simp]
 theorem coe_ordChartFamily (c : laurentCechCochains R n d p) (i : OrdTuple n p) :
     (ordChartFamily R n d p c i : (Fin (n + 1) → ℤ) →₀ R)
-      = (c : LaurentCochain R n) (Finset.image i.1 Finset.univ) :=
+      = (c : LaurentCochain R n) (Finset.image i.val Finset.univ) :=
   rfl
 
 /-- The Čech cochain assembled from a family of chart sections indexed by increasing tuples: on
 a `(p + 1)`-element index set its value is the value of the family at the increasing enumeration
 of that set, and on an index set of any other size it is zero. -/
 def ordChartCochain (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ)
-    (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1)) : LaurentCochain R n :=
+    (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.val)) : LaurentCochain R n :=
   fun S =>
     if h : S.card = p + 1 then
       ↑(f ⟨⇑(S.orderEmbOfFin h), (S.orderEmbOfFin h).strictMono⟩)
@@ -132,7 +132,7 @@ def ordChartCochain (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ)
 
 /-- The value of `ordChartCochain` on an index set of the right size. -/
 @[simp]
-theorem ordChartCochain_apply (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1))
+theorem ordChartCochain_apply (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.val))
     {S : Finset (Fin (n + 1))} (h : S.card = p + 1) :
     ordChartCochain R n d p f S = ↑(f ⟨⇑(S.orderEmbOfFin h), (S.orderEmbOfFin h).strictMono⟩) :=
   dite_eq_left h
@@ -140,18 +140,18 @@ theorem ordChartCochain_apply (f : (i : OrdTuple n p) → twistChart R n d (Set.
 /-- `ordChartCochain` vanishes on index sets of the wrong size. -/
 @[simp]
 theorem ordChartCochain_apply_of_card_ne
-    (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1))
+    (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.val))
     {S : Finset (Fin (n + 1))} (h : S.card ≠ p + 1) :
     ordChartCochain R n d p f S = 0 :=
   dite_eq_right h
 
 /-- `ordChartCochain` is a degree-`p` Čech cochain. -/
-theorem ordChartCochain_mem (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1)) :
+theorem ordChartCochain_mem (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.val)) :
     ordChartCochain R n d p f ∈ laurentCechCochains R n d p := by
   refine ⟨fun S => ?_, fun S hS => ordChartCochain_apply_of_card_ne f hS⟩
   by_cases h : S.card = p + 1
   · rw [ordChartCochain_apply f h, ← Finset.range_orderEmbOfFin S h]
-    exact (f ⟨⇑(S.orderEmbOfFin h), (S.orderEmbOfFin h).strictMono⟩).2
+    exact (f ⟨⇑(S.orderEmbOfFin h), (S.orderEmbOfFin h).strictMono⟩).property
   · rw [ordChartCochain_apply_of_card_ne f h]
     exact zero_mem _
 
@@ -161,7 +161,7 @@ cochain goes to the family of its values at the sets of values of those tuples, 
 goes to the cochain supported on the `(p + 1)`-element index sets that it prescribes. -/
 def ordChartEquiv (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ) :
     laurentCechCochains R n d p ≃ₗ[R]
-      ((i : OrdTuple n p) → twistChart R n d (Set.range i.1)) where
+      ((i : OrdTuple n p) → twistChart R n d (Set.range i.val)) where
   toFun := ordChartFamily R n d p
   map_add' _ _ := funext fun _ => Subtype.ext rfl
   map_smul' _ _ := funext fun _ => Subtype.ext rfl
@@ -172,20 +172,21 @@ def ordChartEquiv (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ) :
     · rw [ordChartCochain_apply _ h, coe_ordChartFamily]
       exact congrArg (c : LaurentCochain R n) (image_orderEmbOfFin_univ S h)
     · rw [ordChartCochain_apply_of_card_ne _ h]
-      exact ((mem_laurentCechCochains.1 c.2).2 S h).symm)
+      exact ((mem_laurentCechCochains.1 c.property).2 S h).symm)
   right_inv f := funext fun i => Subtype.ext (by
-    change ordChartCochain R n d p f (Finset.image i.1 Finset.univ)
+    change ordChartCochain R n d p f (Finset.image i.val Finset.univ)
       = (f i : (Fin (n + 1) → ℤ) →₀ R)
-    rw [ordChartCochain_apply f (card_image_univ_of_strictMono i.2)]
+    rw [ordChartCochain_apply f (card_image_univ_of_strictMono i.property)]
     exact coe_congr_ordTuple f
-      (Subtype.ext (orderEmbOfFin_image_univ i.2 (card_image_univ_of_strictMono i.2))))
+      (Subtype.ext
+        (orderEmbOfFin_image_univ i.property (card_image_univ_of_strictMono i.property))))
 
 /-- The reindexed cochain at an increasing tuple is the value of the cochain at the set of
 values of that tuple. -/
 @[simp]
 theorem coe_ordChartEquiv_apply (c : laurentCechCochains R n d p) (i : OrdTuple n p) :
-    ((ordChartEquiv R n d p c i : twistChart R n d (Set.range i.1)) : (Fin (n + 1) → ℤ) →₀ R)
-      = (c : LaurentCochain R n) (Finset.image i.1 Finset.univ) :=
+    ((ordChartEquiv R n d p c i : twistChart R n d (Set.range i.val)) : (Fin (n + 1) → ℤ) →₀ R)
+      = (c : LaurentCochain R n) (Finset.image i.val Finset.univ) :=
   rfl
 
 /-- **The Čech differential of the standard cover of `ℙⁿ_R` in the tuple indexing is the
@@ -195,31 +196,32 @@ reindexed by strictly increasing tuples. -/
 theorem coe_ordChartEquiv_laurentCechDiffRestrict (c : laurentCechCochains R n d p)
     (i : OrdTuple n (p + 1)) :
     ((ordChartEquiv R n d (p + 1) (laurentCechDiffRestrict R n d p c) i :
-        twistChart R n d (Set.range i.1)) : (Fin (n + 1) → ℤ) →₀ R)
+        twistChart R n d (Set.range i.val)) : (Fin (n + 1) → ℤ) →₀ R)
       = ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
-          ((ordChartEquiv R n d p c ⟨i.1 ∘ j.succAbove, i.2.comp (Fin.strictMono_succAbove j)⟩ :
-              twistChart R n d (Set.range (i.1 ∘ j.succAbove))) : (Fin (n + 1) → ℤ) →₀ R) := by
-  have hS : (Finset.image i.1 Finset.univ).card = p + 1 + 1 :=
-    card_image_univ_of_strictMono i.2
-  have hemb : ⇑((Finset.image i.1 Finset.univ).orderEmbOfFin hS) = i.1 :=
-    orderEmbOfFin_image_univ i.2 hS
+          ((ordChartEquiv R n d p c
+              ⟨i.val ∘ j.succAbove, i.property.comp (Fin.strictMono_succAbove j)⟩ :
+              twistChart R n d (Set.range (i.val ∘ j.succAbove))) : (Fin (n + 1) → ℤ) →₀ R) := by
+  have hS : (Finset.image i.val Finset.univ).card = p + 1 + 1 :=
+    card_image_univ_of_strictMono i.property
+  have hemb : ⇑((Finset.image i.val Finset.univ).orderEmbOfFin hS) = i.val :=
+    orderEmbOfFin_image_univ i.property hS
   rw [coe_ordChartEquiv_apply, laurentCechDiffRestrict_coe, laurentCechDiff_apply,
-    Finset.sum_image i.2.injective.injOn]
+    Finset.sum_image i.property.injective.injOn]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have hj : i.1 j = (Finset.image i.1 Finset.univ).orderEmbOfFin hS j :=
+  have hj : i.val j = (Finset.image i.val Finset.univ).orderEmbOfFin hS j :=
     (congrFun hemb j).symm
-  have hmem := (Finset.image i.1 Finset.univ).orderEmbOfFin_mem hS j
-  have hcard : ((Finset.image i.1 Finset.univ).erase
-      ((Finset.image i.1 Finset.univ).orderEmbOfFin hS j)).card = p + 1 := by
+  have hmem := (Finset.image i.val Finset.univ).orderEmbOfFin_mem hS j
+  have hcard : ((Finset.image i.val Finset.univ).erase
+      ((Finset.image i.val Finset.univ).orderEmbOfFin hS j)).card = p + 1 := by
     have := Finset.card_erase_of_mem hmem
     omega
-  have hsign : Cech.cechSign (Finset.image i.1 Finset.univ) (i.1 j) = (-1 : ℤ) ^ (j : ℕ) := by
+  have hsign : Cech.cechSign (Finset.image i.val Finset.univ) (i.val j) = (-1 : ℤ) ^ (j : ℕ) := by
     rw [hj]
     exact Cech.cechSign_orderEmbOfFin _ hS j
-  have herase : (Finset.image i.1 Finset.univ).erase (i.1 j)
-      = Finset.image (i.1 ∘ j.succAbove) Finset.univ := by
+  have herase : (Finset.image i.val Finset.univ).erase (i.val j)
+      = Finset.image (i.val ∘ j.succAbove) Finset.univ := by
     rw [hj, ← image_orderEmbOfFin_univ _ hcard,
-      Cech.orderEmbOfFin_erase (Finset.image i.1 Finset.univ) hS j hcard, hemb]
+      Cech.orderEmbOfFin_erase (Finset.image i.val Finset.univ) hS j hcard, hemb]
   rw [hsign, herase, coe_ordChartEquiv_apply]
 
 end Stacks.ProjectiveSpace.Cohomology

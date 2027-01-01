@@ -45,7 +45,7 @@ attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafi
 namespace AlgebraicGeometry.Space.RelativeProjSituation.InvertibleTwistingRestriction
 
 variable {s : RelativeProjSituation.{u, m}}
-  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.1}
+  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.obj}
   (R : s.InvertibleTwistingRestriction f) (hX : IsAlgebraicSpace s.site s.base s.containsBase X)
 
 /-- **`U(ψ)`, as an algebraic space** (an open subspace of the algebraic space `X`). -/
@@ -74,19 +74,19 @@ theorem invertibleSpaceMorphism_comp_π :
 the base change attached to the value `R.point w hw` of `r_{ℒ,ψ}` at `w`. -/
 def chartSection {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X)
     (hw : R.locusOpen W w = ⊤) : W ⟶ s.relativeProjPoints.fibre W (w ≫ f) :=
-  (s.relativeProjPoints.pointEquivOver W (w ≫ f) (𝟙 W) (R.point w hw)).1
+  (s.relativeProjPoints.pointEquivOver W (w ≫ f) (𝟙 W) (R.point w hw)).val
 
 /-- The section lies over the identity of `W`. -/
 theorem chartSection_fibreHom {W : BigFppfOver s.site s.base s.containsBase}
     (w : yoneda.obj W ⟶ X) (hw : R.locusOpen W w = ⊤) :
     R.chartSection w hw ≫ s.relativeProjPoints.fibreHom W (w ≫ f) = 𝟙 W :=
-  (s.relativeProjPoints.pointEquivOver W (w ≫ f) (𝟙 W) (R.point w hw)).2
+  (s.relativeProjPoints.pointEquivOver W (w ≫ f) (𝟙 W) (R.point w hw)).property
 
 /-- **The section followed by `W ×_Y Proj_Y(𝒜) ⟶ Proj_Y(𝒜)` is the value of `r_{ℒ,ψ}` at `w`.** -/
 theorem map_chartSection_fibreToSpace {W : BigFppfOver s.site s.base s.containsBase}
     (w : yoneda.obj W ⟶ X) (hw : R.locusOpen W w = ⊤) :
     yoneda.map (R.chartSection w hw) ≫ s.relativeProjPoints.fibreToSpace W (w ≫ f) =
-      (R.point w hw).1 :=
+      (R.point w hw).val :=
   s.relativeProjPoints.map_pointEquivOver W (w ≫ f) (𝟙 W) (R.point w hw)
 
 /-- **The section, read on schemes, is `r_w : W ⟶ Proj_W((f ∘ w)^*𝒜)`** through the

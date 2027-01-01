@@ -28,8 +28,8 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.torsorUnitBetween`,
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 def torsorUnitBetween' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.Cᵒᵖ)
-    (s t : F.1.presheaf.obj U) : (X.O.obj.obj U)ˣ :=
-  Additive.toMul (Multiplicative.toAdd (F.1.simplyTransitive U ⟨s⟩ s t).choose)
+    (s t : F.val.presheaf.obj U) : (X.O.obj.obj U)ˣ :=
+  Additive.toMul (Multiplicative.toAdd (F.val.simplyTransitive U ⟨s⟩ s t).choose)
 
 /-- The defining property of `torsorUnitBetween'`.
 
@@ -37,9 +37,9 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.torsorUnitBetween_act`,
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem torsorUnitBetween_act' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.Cᵒᵖ)
-    (s t : F.1.presheaf.obj U) :
-    F.1.act U (Multiplicative.ofAdd (Additive.ofMul (torsorUnitBetween' X F U s t))) s = t :=
-  (F.1.simplyTransitive U ⟨s⟩ s t).choose_spec.1
+    (s t : F.val.presheaf.obj U) :
+    F.val.act U (Multiplicative.ofAdd (Additive.ofMul (torsorUnitBetween' X F U s t))) s = t :=
+  (F.val.simplyTransitive U ⟨s⟩ s t).choose_spec.1
 
 /-- `torsorUnitBetween'` is the unique unit with that property.
 
@@ -47,11 +47,11 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.torsorUnitBetween_eq`,
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem torsorUnitBetween_eq' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.Cᵒᵖ)
-    (s t : F.1.presheaf.obj U) (a : (X.O.obj.obj U)ˣ)
-    (ha : F.1.act U (Multiplicative.ofAdd (Additive.ofMul a)) s = t) :
+    (s t : F.val.presheaf.obj U) (a : (X.O.obj.obj U)ˣ)
+    (ha : F.val.act U (Multiplicative.ofAdd (Additive.ofMul a)) s = t) :
     torsorUnitBetween' X F U s t = a :=
   congrArg (fun b => Additive.toMul (Multiplicative.toAdd b))
-    ((F.1.simplyTransitive U ⟨s⟩ s t).choose_spec.2 _ ha).symm
+    ((F.val.simplyTransitive U ⟨s⟩ s t).choose_spec.2 _ ha).symm
 
 /-- A section is carried to itself by the unit one.
 
@@ -59,8 +59,8 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.torsorUnitBetween_self`,
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem torsorUnitBetween_self' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.Cᵒᵖ)
-    (s : F.1.presheaf.obj U) : torsorUnitBetween' X F U s s = 1 :=
-  torsorUnitBetween_eq' X F U s s 1 (F.1.one_act U s)
+    (s : F.val.presheaf.obj U) : torsorUnitBetween' X F U s s = 1 :=
+  torsorUnitBetween_eq' X F U s s 1 (F.val.one_act U s)
 
 /-- `torsorUnitBetween'` is compatible with restriction.
 
@@ -68,12 +68,12 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.torsorUnitBetween_natural
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem torsorUnitBetween_naturality' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X))
-    {U V : X.Cᵒᵖ} (f : U ⟶ V) (s t : F.1.presheaf.obj U) :
-    torsorUnitBetween' X F V (F.1.presheaf.map f s) (F.1.presheaf.map f t) =
+    {U V : X.Cᵒᵖ} (f : U ⟶ V) (s t : F.val.presheaf.obj U) :
+    torsorUnitBetween' X F V (F.val.presheaf.map f s) (F.val.presheaf.map f t) =
       Units.map (X.O.obj.map f).hom.toMonoidHom (torsorUnitBetween' X F U s t) := by
   apply torsorUnitBetween_eq'
-  exact (F.1.naturality f _ s).symm.trans
-    (congrArg (fun z => F.1.presheaf.map f z) (torsorUnitBetween_act' X F U s t))
+  exact (F.val.naturality f _ s).symm.trans
+    (congrArg (fun z => F.val.presheaf.map f z) (torsorUnitBetween_act' X F U s t))
 
 /-- Translating the source divides `torsorUnitBetween'` by the translating unit.
 
@@ -81,22 +81,22 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.torsorUnitBetween_act_lef
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem torsorUnitBetween_act_left' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.Cᵒᵖ)
-    (s t : F.1.presheaf.obj U) (a : (X.O.obj.obj U)ˣ) :
-    torsorUnitBetween' X F U (F.1.act U (Multiplicative.ofAdd (Additive.ofMul a)) s) t =
+    (s t : F.val.presheaf.obj U) (a : (X.O.obj.obj U)ˣ) :
+    torsorUnitBetween' X F U (F.val.act U (Multiplicative.ofAdd (Additive.ofMul a)) s) t =
       a⁻¹ * torsorUnitBetween' X F U s t := by
   apply torsorUnitBetween_eq'
   have h : Multiplicative.ofAdd (Additive.ofMul (a⁻¹ * torsorUnitBetween' X F U s t)) *
       Multiplicative.ofAdd (Additive.ofMul a) =
       Multiplicative.ofAdd (Additive.ofMul (torsorUnitBetween' X F U s t)) := by
-    show Multiplicative.ofAdd (Additive.ofMul
+    change Multiplicative.ofAdd (Additive.ofMul
       ((a⁻¹ * torsorUnitBetween' X F U s t) * a)) = _
     congr 2
     simp [mul_comm]
-  have h1 := F.1.mul_act U
+  have h1 := F.val.mul_act U
     (Multiplicative.ofAdd (Additive.ofMul (a⁻¹ * torsorUnitBetween' X F U s t)))
     (Multiplicative.ofAdd (Additive.ofMul a)) s
   exact h1.symm.trans
-    ((congrArg (fun g => F.1.act U g s) h).trans (torsorUnitBetween_act' X F U s t))
+    ((congrArg (fun g => F.val.act U g s) h).trans (torsorUnitBetween_act' X F U s t))
 
 /-- Translating the target multiplies `torsorUnitBetween'` by the translating unit.
 
@@ -104,17 +104,17 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.torsorUnitBetween_act_rig
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem torsorUnitBetween_act_right' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.Cᵒᵖ)
-    (s t : F.1.presheaf.obj U) (a : (X.O.obj.obj U)ˣ) :
-    torsorUnitBetween' X F U s (F.1.act U (Multiplicative.ofAdd (Additive.ofMul a)) t) =
+    (s t : F.val.presheaf.obj U) (a : (X.O.obj.obj U)ˣ) :
+    torsorUnitBetween' X F U s (F.val.act U (Multiplicative.ofAdd (Additive.ofMul a)) t) =
       a * torsorUnitBetween' X F U s t := by
   apply torsorUnitBetween_eq'
   have h0 : Multiplicative.ofAdd (Additive.ofMul (a * torsorUnitBetween' X F U s t)) =
       Multiplicative.ofAdd (Additive.ofMul a) *
         Multiplicative.ofAdd (Additive.ofMul (torsorUnitBetween' X F U s t)) := rfl
-  have h1 := F.1.mul_act U (Multiplicative.ofAdd (Additive.ofMul a))
+  have h1 := F.val.mul_act U (Multiplicative.ofAdd (Additive.ofMul a))
     (Multiplicative.ofAdd (Additive.ofMul (torsorUnitBetween' X F U s t))) s
-  exact (congrArg (fun g => F.1.act U g s) h0).trans (h1.trans
-    (congrArg (fun z => F.1.act U (Multiplicative.ofAdd (Additive.ofMul a)) z)
+  exact (congrArg (fun g => F.val.act U g s) h0).trans (h1.trans
+    (congrArg (fun z => F.val.act U (Multiplicative.ofAdd (Additive.ofMul a)) z)
       (torsorUnitBetween_act' X F U s t)))
 
 attribute [local instance] coefficientFamilyModule'
@@ -126,25 +126,25 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.coefficientGenerator`,
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 def coefficientGenerator' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.C)
-    (s : F.1.presheaf.obj (op U)) : CoefficientSection' X F U := by
-  refine ⟨fun V t => (torsorUnitBetween' X F (op V.left) t (F.1.presheaf.map V.hom.op s)).val,
+    (s : F.val.presheaf.obj (op U)) : CoefficientSection' X F U := by
+  refine ⟨fun V t => (torsorUnitBetween' X F (op V.left) t (F.val.presheaf.map V.hom.op s)).val,
     ?_, ?_⟩
   · intro V W f t
-    have h : F.1.presheaf.map f.left.op (F.1.presheaf.map V.hom.op s) =
-        F.1.presheaf.map W.hom.op s := by
+    have h : F.val.presheaf.map f.left.op (F.val.presheaf.map V.hom.op s) =
+        F.val.presheaf.map W.hom.op s := by
       rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, Over.w f]
-    change (torsorUnitBetween' X F (op W.left) (F.1.presheaf.map f.left.op t)
-      (F.1.presheaf.map W.hom.op s)).val = _
+    change (torsorUnitBetween' X F (op W.left) (F.val.presheaf.map f.left.op t)
+      (F.val.presheaf.map W.hom.op s)).val = _
     calc
-      _ = (torsorUnitBetween' X F (op W.left) (F.1.presheaf.map f.left.op t)
-          (F.1.presheaf.map f.left.op (F.1.presheaf.map V.hom.op s))).val :=
+      _ = (torsorUnitBetween' X F (op W.left) (F.val.presheaf.map f.left.op t)
+          (F.val.presheaf.map f.left.op (F.val.presheaf.map V.hom.op s))).val :=
         congrArg (fun z => (torsorUnitBetween' X F (op W.left)
-          (F.1.presheaf.map f.left.op t) z).val) h.symm
+          (F.val.presheaf.map f.left.op t) z).val) h.symm
       _ = _ := congrArg Units.val
-        (torsorUnitBetween_naturality' X F f.left.op t (F.1.presheaf.map V.hom.op s))
+        (torsorUnitBetween_naturality' X F f.left.op t (F.val.presheaf.map V.hom.op s))
   · intro V g t
     exact congrArg Units.val
-      (torsorUnitBetween_act_left' X F (op V.left) t (F.1.presheaf.map V.hom.op s) g)
+      (torsorUnitBetween_act_left' X F (op V.left) t (F.val.presheaf.map V.hom.op s) g)
 
 /-- `coefficientGenerator'` is compatible with restriction.
 
@@ -152,13 +152,13 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.coefficientGenerator_rest
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem coefficientGenerator_restrict' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X))
-    {U V : X.C} (f : V ⟶ U) (s : F.1.presheaf.obj (op U)) :
+    {U V : X.C} (f : V ⟶ U) (s : F.val.presheaf.obj (op U)) :
     coefficientSectionRestrict' X F f (coefficientGenerator' X F U s) =
-      coefficientGenerator' X F V (F.1.presheaf.map f.op s) := by
+      coefficientGenerator' X F V (F.val.presheaf.map f.op s) := by
   apply Subtype.ext
   funext W t
-  show (torsorUnitBetween' X F _ t (F.1.presheaf.map (W.hom ≫ f).op s)).val =
-    (torsorUnitBetween' X F _ t (F.1.presheaf.map W.hom.op (F.1.presheaf.map f.op s))).val
+  change (torsorUnitBetween' X F _ t (F.val.presheaf.map (W.hom ≫ f).op s)).val =
+    (torsorUnitBetween' X F _ t (F.val.presheaf.map W.hom.op (F.val.presheaf.map f.op s))).val
   rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
 
 /-- Every coefficient section is a multiple of the one attached to a section of the torsor.
@@ -167,17 +167,17 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.coefficientSection_eq_smu
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem coefficientSection_eq_smul_generator' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.C)
-    (s : F.1.presheaf.obj (op U)) (a : CoefficientSection' X F U) :
+    (s : F.val.presheaf.obj (op U)) (a : CoefficientSection' X F U) :
     a = a.val (Over.mk (𝟙 U)) s • coefficientGenerator' X F U s := by
   apply Subtype.ext
   funext V t
-  let sV := F.1.presheaf.map V.hom.op s
+  let sV := F.val.presheaf.map V.hom.op s
   let q := torsorUnitBetween' X F (op V.left) t sV
   have he := a.property.2 V q t
   rw [torsorUnitBetween_act'] at he
   have hn := a.property.1 (Over.mk (𝟙 U)) V (Over.homMk V.hom) s
   change a.val V sV = (X.O.obj.map V.hom.op) (a.val (Over.mk (𝟙 U)) s) at hn
-  show a.val V t = (X.O.obj.map V.hom.op) (a.val (Over.mk (𝟙 U)) s) * q.val
+  change a.val V t = (X.O.obj.map V.hom.op) (a.val (Over.mk (𝟙 U)) s) * q.val
   calc
     a.val V t = q.val * ((q⁻¹).val * a.val V t) := by simp
     _ = q.val * a.val V sV := congrArg (q.val * ·) he.symm
@@ -191,15 +191,15 @@ This generalizes `Stacks.Cohomology.Torsors.Generators.coefficientGenerator_bije
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem coefficientGenerator_bijective' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.C)
-    (s : F.1.presheaf.obj (op U)) :
+    (s : F.val.presheaf.obj (op U)) :
     Function.Bijective (fun r : X.O.obj.obj (op U) => r • coefficientGenerator' X F U s) := by
   constructor
   · intro r t h
     have he := congrArg (fun a : CoefficientSection' X F U => a.val (Over.mk (𝟙 U)) s) h
     change (X.O.obj.map (𝟙 U).op) r *
-        (torsorUnitBetween' X F (op U) s (F.1.presheaf.map (𝟙 U).op s)).val =
+        (torsorUnitBetween' X F (op U) s (F.val.presheaf.map (𝟙 U).op s)).val =
       (X.O.obj.map (𝟙 U).op) t *
-        (torsorUnitBetween' X F (op U) s (F.1.presheaf.map (𝟙 U).op s)).val at he
+        (torsorUnitBetween' X F (op U) s (F.val.presheaf.map (𝟙 U).op s)).val at he
     simpa [torsorUnitBetween_self'] using he
   · intro a
     exact ⟨a.val (Over.mk (𝟙 U)) s, (coefficientSection_eq_smul_generator' X F U s a).symm⟩
@@ -226,14 +226,14 @@ attribute [local instance] coefficientSectionRingModule
 
 This generalizes `Stacks.Cohomology.Torsors.Generators.coefficientGeneratorSections`,
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
-def coefficientGeneratorSections' (U : X.C) (s : F.1.presheaf.obj (op U)) :
+def coefficientGeneratorSections' (U : X.C) (s : F.val.presheaf.obj (op U)) :
     GeneratorSections' X (coefficientSheaf' X F) U := by
   refine ⟨(coefficientSheafEquiv X F U).symm (coefficientGenerator' X F U s), ?_⟩
   intro V f
   have he : (coefficientSheaf' X F).val.restrictₛₗ f.op
         ((coefficientSheafEquiv X F U).symm (coefficientGenerator' X F U s)) =
       (coefficientSheafEquiv X F V).symm
-        (coefficientGenerator' X F V (F.1.presheaf.map f.op s)) := by
+        (coefficientGenerator' X F V (F.val.presheaf.map f.op s)) := by
     apply (coefficientSheafEquiv X F V).injective
     rw [coefficientSheafEquiv_restrict, Equiv.apply_symm_apply, Equiv.apply_symm_apply,
       coefficientGenerator_restrict']
@@ -241,16 +241,16 @@ def coefficientGeneratorSections' (U : X.C) (s : F.1.presheaf.obj (op U)) :
   rw [he]
   have hfun : (fun r : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op V) =>
         r • (coefficientSheafEquiv X F V).symm
-          (coefficientGenerator' X F V (F.1.presheaf.map f.op s))) =
+          (coefficientGenerator' X F V (F.val.presheaf.map f.op s))) =
       (coefficientSheafEquiv X F V).symm ∘
         (fun r : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op V) =>
-          r • coefficientGenerator' X F V (F.1.presheaf.map f.op s)) := by
+          r • coefficientGenerator' X F V (F.val.presheaf.map f.op s)) := by
     funext r
     apply (coefficientSheafEquiv X F V).injective
     simp only [Function.comp_apply, coefficientSheafEquiv_smul, Equiv.apply_symm_apply]
   rw [hfun]
   exact (coefficientSheafEquiv X F V).symm.bijective.comp
-    (coefficientGenerator_bijective' X F V (F.1.presheaf.map f.op s))
+    (coefficientGenerator_bijective' X F V (F.val.presheaf.map f.op s))
 
 /-- The module attached to a torsor under the units is invertible: it is locally free of rank
 one, because a section of the torsor trivializes it.
@@ -258,7 +258,7 @@ one, because a section of the torsor trivializes it.
 This generalizes `Stacks.Cohomology.Torsors.Generators.coefficientSheaf_isInvertible`,
 stated for `RingedSite.{u, u, u}`, to independent universes. -/
 theorem coefficientSheaf_isInvertible' :
-    Stacks.SheafOfModules.IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+    Stacks.SheafOfModules.IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
       (coefficientSheaf' X F) := by
   apply RingedSite.isInvertible_of_isFiniteLocallyFreeOfRank_one_of_essentiallySmall
   intro U
@@ -288,7 +288,7 @@ def coefficientGeneratorTorsorHom'
       apply (coefficientSheafEquiv X F V.unop).injective
       change coefficientSheafEquiv X F V.unop
           ((coefficientSheafEquiv X F V.unop).symm
-            (coefficientGenerator' X F V.unop (F.1.presheaf.map f s))) =
+            (coefficientGenerator' X F V.unop (F.val.presheaf.map f s))) =
         coefficientSheafEquiv X F V.unop ((coefficientSheaf' X F).val.restrictₛₗ f
           ((coefficientSheafEquiv X F U.unop).symm (coefficientGenerator' X F U.unop s)))
       rw [coefficientSheafEquiv_restrict, Equiv.apply_symm_apply, Equiv.apply_symm_apply,
@@ -300,7 +300,7 @@ def coefficientGeneratorTorsorHom'
     apply (coefficientSheafEquiv X F U.unop).injective
     change coefficientSheafEquiv X F U.unop
         ((coefficientSheafEquiv X F U.unop).symm
-          (coefficientGenerator' X F U.unop (F.1.act U a s))) =
+          (coefficientGenerator' X F U.unop (F.val.act U a s))) =
       coefficientSheafEquiv X F U.unop
         ((Additive.toMul (Multiplicative.toAdd a) :
               ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U.unop) : Type w)ˣ).val •
@@ -309,12 +309,12 @@ def coefficientGeneratorTorsorHom'
     apply Subtype.ext
     funext V t
     change (torsorUnitBetween' X F (op V.left) t
-        (F.1.presheaf.map V.hom.op (F.1.act U a s))).val =
+        (F.val.presheaf.map V.hom.op (F.val.act U a s))).val =
       (X.O.obj.map V.hom.op) (Additive.toMul (Multiplicative.toAdd a)).val *
-        (torsorUnitBetween' X F (op V.left) t (F.1.presheaf.map V.hom.op s)).val
-    rw [F.1.naturality]
+        (torsorUnitBetween' X F (op V.left) t (F.val.presheaf.map V.hom.op s)).val
+    rw [F.val.naturality]
     exact congrArg Units.val (torsorUnitBetween_act_right' X F (op V.left) t
-      (F.1.presheaf.map V.hom.op s)
+      (F.val.presheaf.map V.hom.op s)
       (Units.map (X.O.obj.map V.hom.op).hom.toMonoidHom
         (Additive.toMul (Multiplicative.toAdd a))))
 
@@ -414,7 +414,7 @@ theorem generatorSections_mapIso_bijective'
   · intro t
     refine ⟨generatorSections_mapIso' X e.symm U t, ?_⟩
     apply Subtype.ext
-    show (e.hom.val.app (op U)).hom ((e.inv.val.app (op U)).hom t.val) = t.val
+    change (e.hom.val.app (op U)).hom ((e.inv.val.app (op U)).hom t.val) = t.val
     have hcomp' : e.inv.val.app (op U) ≫ e.hom.val.app (op U) = 𝟙 _ := by
       simpa only [SheafOfModules.comp_val, SheafOfModules.id_val,
         PresheafOfModules.comp_app, PresheafOfModules.id_app] using
@@ -430,7 +430,7 @@ def generatorTorsorMapOfIso'
     (X : RingedSite.{u, v, w})
     {L N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (e : L ≅ N)
     (F : GeneratorTorsor' X L) (G : GeneratorTorsor' X N) (U : X.Cᵒᵖ)
-    (s : F.torsor.1.presheaf.obj U) : G.torsor.1.presheaf.obj U :=
+    (s : F.torsor.val.presheaf.obj U) : G.torsor.val.presheaf.obj U :=
   (G.sectionsEquiv U).symm (generatorSections_mapIso' X e U.unop (F.sectionsEquiv U s))
 
 /-- The induced map on sections is compatible with restriction.
@@ -441,21 +441,21 @@ theorem generatorTorsorMapOfIso_restrict'
     (X : RingedSite.{u, v, w})
     {L N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (e : L ≅ N)
     (F : GeneratorTorsor' X L) (G : GeneratorTorsor' X N) {U V : X.Cᵒᵖ} (f : U ⟶ V)
-    (s : F.torsor.1.presheaf.obj U) :
-    generatorTorsorMapOfIso' X e F G V (F.torsor.1.presheaf.map f s) =
-      G.torsor.1.presheaf.map f (generatorTorsorMapOfIso' X e F G U s) := by
+    (s : F.torsor.val.presheaf.obj U) :
+    generatorTorsorMapOfIso' X e F G V (F.torsor.val.presheaf.map f s) =
+      G.torsor.val.presheaf.map f (generatorTorsorMapOfIso' X e F G U s) := by
   apply (G.sectionsEquiv V).injective
   apply Subtype.ext
   rw [show (G.sectionsEquiv V) (generatorTorsorMapOfIso' X e F G V
-      (F.torsor.1.presheaf.map f s)) =
+      (F.torsor.val.presheaf.map f s)) =
       generatorSections_mapIso' X e V.unop (F.sectionsEquiv V
-        (F.torsor.1.presheaf.map f s)) from
+        (F.torsor.val.presheaf.map f s)) from
     Equiv.apply_symm_apply _ _]
   rw [G.sectionsEquiv_restrict f (generatorTorsorMapOfIso' X e F G U s),
     show (G.sectionsEquiv U) (generatorTorsorMapOfIso' X e F G U s) =
       generatorSections_mapIso' X e U.unop (F.sectionsEquiv U s) from
       Equiv.apply_symm_apply _ _]
-  show (e.hom.val.app V).hom (F.sectionsEquiv V (F.torsor.1.presheaf.map f s)).val =
+  change (e.hom.val.app V).hom (F.sectionsEquiv V (F.torsor.val.presheaf.map f s)).val =
     N.val.restrictₛₗ f ((e.hom.val.app U).hom (F.sectionsEquiv U s).val)
   rw [F.sectionsEquiv_restrict f s]
   exact PresheafOfModules.naturality_apply e.hom.val f (F.sectionsEquiv U s).val
@@ -469,28 +469,28 @@ theorem generatorTorsorMapOfIso_act'
     {L N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (e : L ≅ N)
     (F : GeneratorTorsor' X L) (G : GeneratorTorsor' X N) (U : X.Cᵒᵖ)
     (a : (Stacks.Cohomology.Torsors.abelianSheafAsGroupSheaf (unitsAddSheaf X)).presheaf.obj U)
-    (s : F.torsor.1.presheaf.obj U) :
-    generatorTorsorMapOfIso' X e F G U (F.torsor.1.act U a s) =
-      G.torsor.1.act U a (generatorTorsorMapOfIso' X e F G U s) := by
+    (s : F.torsor.val.presheaf.obj U) :
+    generatorTorsorMapOfIso' X e F G U (F.torsor.val.act U a s) =
+      G.torsor.val.act U a (generatorTorsorMapOfIso' X e F G U s) := by
   let : Module (X.O.obj.obj U) (L.val.obj U) := (L.val.obj U).isModule
   let : Module (X.O.obj.obj U) (N.val.obj U) := (N.val.obj U).isModule
   apply (G.sectionsEquiv U).injective
   apply Subtype.ext
   set b : (X.O.obj.obj U)ˣ := Additive.toMul (Multiplicative.toAdd a) with hb
   set x := generatorTorsorMapOfIso' X e F G U s with hx0
-  have hF : (F.sectionsEquiv U (F.torsor.1.act U a s)).val =
+  have hF : (F.sectionsEquiv U (F.torsor.val.act U a s)).val =
       @SMul.smul ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U) (L.val.obj U) _ b.val
         (F.sectionsEquiv U s).val := F.sectionsEquiv_smul U b s
-  have hG : (G.sectionsEquiv U (G.torsor.1.act U a x)).val =
+  have hG : (G.sectionsEquiv U (G.torsor.val.act U a x)).val =
       @SMul.smul ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U) (N.val.obj U) _ b.val
         (G.sectionsEquiv U x).val := G.sectionsEquiv_smul U b x
   have hx : G.sectionsEquiv U x = generatorSections_mapIso' X e U.unop (F.sectionsEquiv U s) :=
     Equiv.apply_symm_apply _ _
-  have hy : G.sectionsEquiv U (generatorTorsorMapOfIso' X e F G U (F.torsor.1.act U a s)) =
-      generatorSections_mapIso' X e U.unop (F.sectionsEquiv U (F.torsor.1.act U a s)) :=
+  have hy : G.sectionsEquiv U (generatorTorsorMapOfIso' X e F G U (F.torsor.val.act U a s)) =
+      generatorSections_mapIso' X e U.unop (F.sectionsEquiv U (F.torsor.val.act U a s)) :=
     Equiv.apply_symm_apply _ _
-  calc (G.sectionsEquiv U (generatorTorsorMapOfIso' X e F G U (F.torsor.1.act U a s))).val
-      = (e.hom.val.app U).hom (F.sectionsEquiv U (F.torsor.1.act U a s)).val := by
+  calc (G.sectionsEquiv U (generatorTorsorMapOfIso' X e F G U (F.torsor.val.act U a s))).val
+      = (e.hom.val.app U).hom (F.sectionsEquiv U (F.torsor.val.act U a s)).val := by
         rw [hy]
         rfl
     _ = (e.hom.val.app U).hom (@SMul.smul ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U)
@@ -502,7 +502,7 @@ theorem generatorTorsorMapOfIso_act'
           (G.sectionsEquiv U x).val := by
           rw [hx]
           rfl
-    _ = (G.sectionsEquiv U (G.torsor.1.act U a x)).val := hG.symm
+    _ = (G.sectionsEquiv U (G.torsor.val.act U a x)).val := hG.symm
 
 /-- The morphism of torsors induced by an isomorphism of modules.
 
@@ -511,7 +511,7 @@ stated for `RingedSite.{u, u, u}`, to independent universes. -/
 def generatorTorsorHomOfIso'
     (X : RingedSite.{u, v, w})
     {L N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (e : L ≅ N)
-    (F : GeneratorTorsor' X L) (G : GeneratorTorsor' X N) : F.torsor.1.Hom G.torsor.1 where
+    (F : GeneratorTorsor' X L) (G : GeneratorTorsor' X N) : F.torsor.val.Hom G.torsor.val where
   hom := {
     app := fun U => ↾(generatorTorsorMapOfIso' X e F G U)
     naturality := by
@@ -530,7 +530,7 @@ theorem generatorTorsor_isIsomorphic_of_iso'
     (F : GeneratorTorsor' X L) (G : GeneratorTorsor' X N) :
     Stacks.Cohomology.Torsors.AbelianTorsor.IsIsomorphic F.torsor G.torsor := by
   refine ⟨generatorTorsorHomOfIso' X e F G, ?_⟩
-  show IsIso (generatorTorsorHomOfIso' X e F G).hom
+  change IsIso (generatorTorsorHomOfIso' X e F G).hom
   rw [NatTrans.isIso_iff_isIso_app]
   intro U
   apply (ConcreteCategory.isIso_iff_bijective _).2

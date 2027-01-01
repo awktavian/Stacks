@@ -82,7 +82,7 @@ theorem IsCompletelyDecomposed.hasSeparableResidueFieldPoints {X Y : Scheme.{u}}
   let e := AlgEquiv.ofBijective (Algebra.ofId (Y.residueField (g x)) (X.residueField x)) hbij
   have : Algebra.FormallySmooth (Y.residueField (g x)) (X.residueField x) :=
     Algebra.FormallySmooth.of_equiv e
-  exact Algebra.FormallySmooth.isSeparableExtension _ _
+  exact Algebra.FormallySmooth.isTranscendentalSeparable _ _
 
 /-- If a closed subset of a stage of a cofiltered system with affine transition morphisms, base
 changed to a scheme `T` over that stage, contains the image of `(lim S_j) ×_{S_i} T`, then it

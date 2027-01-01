@@ -132,7 +132,7 @@ lemma sectionOfObj_eq_of_hom {z z' : 𝒮} {W : C} (h : p.obj z = W) (h' : p.obj
 lemma sectionOfObj_eq_of_fiberIso {z z' : 𝒮} {W : C} (h : p.obj z = W) (h' : p.obj z' = W)
     (i : (Functor.Fiber.mk h : p.Fiber W) ≅ Functor.Fiber.mk h') :
     sectionOfObj e z h = sectionOfObj e z' h' :=
-  sectionOfObj_eq_of_hom e h h' (Functor.Fiber.fiberInclusion.map i.hom) i.hom.2
+  sectionOfObj_eq_of_hom e h h' (Functor.Fiber.fiberInclusion.map i.hom) i.hom.property
 
 /-- A morphism of `𝒮` lying over `f : W' ⟶ W` names the restriction along `f` of the section
 named by its target. -/
@@ -181,7 +181,7 @@ lemma exists_hom_of_elementsFiberEquiv_map (G : Cᵒᵖ ⥤ Type a) {V U : C} (f
     (x : (presheafOfCategories (G ⋙ typeToCat)).p.Fiber U)
     (y : (presheafOfCategories (G ⋙ typeToCat)).p.Fiber V)
     (hs : elementsFiberEquiv G V y = G.map f.op (elementsFiberEquiv G U x)) :
-    ∃ φ : y.1 ⟶ x.1, (presheafOfCategories (G ⋙ typeToCat)).p.IsHomLift f φ := by
+    ∃ φ : y.val ⟶ x.val, (presheafOfCategories (G ⋙ typeToCat)).p.IsHomLift f φ := by
   obtain ⟨x, hx⟩ := x
   obtain ⟨y, hy⟩ := y
   change x.base = U at hx

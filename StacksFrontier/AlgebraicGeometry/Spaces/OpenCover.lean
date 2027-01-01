@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Basic
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Fibre products over a presheaf covered by open algebraic subspaces

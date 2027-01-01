@@ -130,13 +130,13 @@ theorem holdsOnEveryEtaleChart_closedSubspaceOfIdeal_ι_comp {P : MorphismProper
     (hP : IsEtaleLocalOnSourceAndTarget P) {Q R : BigFppfOver B S hS}
     (J : ((BigFppfOver.toScheme B S hS).obj Q).IdealSheafData) (m : Q ⟶ R)
     (h : P (J.subschemeι ≫ (BigFppfOver.toScheme B S hS).map m)) :
-    HoldsOnEveryEtaleChart B S hS P ((closedSubspaceOfIdeal Q J).1.ι ≫ yoneda.map m) := by
+    HoldsOnEveryEtaleChart B S hS P ((closedSubspaceOfIdeal Q J).val.ι ≫ yoneda.map m) := by
   set j := closedSubschemeOverι B S hS Q J with hjdef
   have : Mono j := (BigFppfOver.toScheme B S hS).mono_of_mono_map
     (inferInstanceAs (Mono J.subschemeι))
   have hι : (Subfunctor.range (yoneda.map j)).ι = inv (Subfunctor.toRange (yoneda.map j)) ≫
       yoneda.map j := (IsIso.eq_inv_comp _).2 (Subfunctor.toRange_ι _).symm
-  show HoldsOnEveryEtaleChart B S hS P ((Subfunctor.range (yoneda.map j)).ι ≫ yoneda.map m)
+  change HoldsOnEveryEtaleChart B S hS P ((Subfunctor.range (yoneda.map j)).ι ≫ yoneda.map m)
   rw [hι, Category.assoc, ← Functor.map_comp]
   refine holdsOnEveryEtaleChart_iso_comp _ _
     (holdsOnEveryEtaleChart_yoneda_map B S hS hP _ ?_)
@@ -145,9 +145,9 @@ theorem holdsOnEveryEtaleChart_closedSubspaceOfIdeal_ι_comp {P : MorphismProper
 
 /-- The points of the inverse image of a closed subspace are the inverse image of its points. -/
 theorem subspacePointSet_preimageClosedSubspace {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) :
-    subspacePointSet B S hS Y.1 (preimageClosedSubspace f Z).1 =
-      pointsMap B S hS Y.1 f.hom ⁻¹' subspacePointSet B S hS X.1 Z.1 :=
+    (Z : ClosedSubspaces B S hS X.obj) :
+    subspacePointSet B S hS Y.obj (preimageClosedSubspace f Z).val =
+      pointsMap B S hS Y.obj f.hom ⁻¹' subspacePointSet B S hS X.obj Z.val :=
   range_pointsMap_preimage_ι B S hS _ _
 
 /-- **The strict transform of a chart contains the complement of the exceptional divisor**, as
@@ -160,11 +160,11 @@ theorem openComplement_preimage_le_closedSubspaceOfIdeal_strictTransform
     (openComplementOfClosedSubspace B S hS (schemeSpace (blowUpChartObj g K))
       (preimageClosedSubspace (schemeSpaceMap (blowUpChartSnd g K))
         (preimageClosedSubspace (schemeSpaceMap (blowUpObjHom T K))
-          (closedSubspaceOfIdeal T K)))).1 ≤
+          (closedSubspaceOfIdeal T K)))).val ≤
       (closedSubspaceOfIdeal (blowUpChartObj g K)
         (Stacks.StrictTransform.ideal ((BigFppfOver.toScheme B S hS).map g)
           (_root_.AlgebraicGeometry.blowUpToBase K)
-          (_root_.AlgebraicGeometry.exceptionalIdeal K))).1 := by
+          (_root_.AlgebraicGeometry.exceptionalIdeal K))).val := by
   let O : ((BigFppfOver.toScheme B S hS).obj T).Opens :=
     ⟨(K.support : Set _)ᶜ, K.support.isClosed.isOpen_compl⟩
   have hK : K.supportSet = (O : Set _)ᶜ := (compl_compl _).symm
@@ -172,25 +172,25 @@ theorem openComplement_preimage_le_closedSubspaceOfIdeal_strictTransform
   let C := openComplementOfClosedSubspace B S hS (schemeSpace (blowUpChartObj g K))
     (preimageClosedSubspace (schemeSpaceMap (blowUpChartSnd g K))
       (preimageClosedSubspace (schemeSpaceMap (blowUpObjHom T K)) (closedSubspaceOfIdeal T K)))
-  have hC : C.1 = openSubspaceOfPoints B S hS (yoneda.obj (blowUpChartObj g K))
+  have hC : C.val = openSubspaceOfPoints B S hS (yoneda.obj (blowUpChartObj g K))
       (pointsToScheme B S hS _ ⁻¹' ((BigFppfOver.toScheme B S hS).map m ⁻¹ᵁ O : Set _)) := by
     refine (eq_openSubspaceOfPoints_range_pointsMap B S hS
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _) C.1 C.2).trans ?_
+      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _) C.val C.property).trans ?_
     congr 1
-    have hpts : subspacePointSet B S hS (schemeSpace T).1 (closedSubspaceOfIdeal T K).1 =
+    have hpts : subspacePointSet B S hS (schemeSpace T).obj (closedSubspaceOfIdeal T K).val =
         pointsToScheme B S hS T ⁻¹' (K.support : Set _) :=
       subspacePointSet_closedSubspaceOfIdeal T K
-    have h1 : Set.range (pointsMap B S hS _ C.1.ι) =
-        (subspacePointSet B S hS (schemeSpace (blowUpChartObj g K)).1
+    have h1 : Set.range (pointsMap B S hS _ C.val.ι) =
+        (subspacePointSet B S hS (schemeSpace (blowUpChartObj g K)).obj
           (preimageClosedSubspace (schemeSpaceMap (blowUpChartSnd g K))
             (preimageClosedSubspace (schemeSpaceMap (blowUpObjHom T K))
-              (closedSubspaceOfIdeal T K))).1)ᶜ :=
+              (closedSubspaceOfIdeal T K))).val)ᶜ :=
       subspacePointSet_openComplement B S hS _ _
     rw [subspacePointSet_preimageClosedSubspace, subspacePointSet_preimageClosedSubspace,
       hpts] at h1
     refine h1.trans ?_
     ext x
-    show ¬ pointsToScheme B S hS T (pointsMap B S hS (yoneda.obj (blowUpObj T K))
+    change ¬ pointsToScheme B S hS T (pointsMap B S hS (yoneda.obj (blowUpObj T K))
         (yoneda.map (blowUpObjHom T K)) (pointsMap B S hS (yoneda.obj (blowUpChartObj g K))
           (yoneda.map (blowUpChartSnd g K)) x)) ∈ (K.support : Set _) ↔
       pointsToScheme B S hS (blowUpChartObj g K) x ∈
@@ -198,7 +198,7 @@ theorem openComplement_preimage_le_closedSubspaceOfIdeal_strictTransform
     rw [pointsToScheme_pointsMap, pointsToScheme_pointsMap B S hS (blowUpChartSnd g K) x, hmdef,
       Functor.map_comp]
     exact Iff.rfl
-  show C.1 ≤ _
+  change C.val ≤ _
   rw [hC, openSubspaceOfPoints_preimage_pointsToScheme]
   refine (range_le_schemeTheoreticImageSubfunctor B S hS _).trans ?_
   rw [schemeTheoreticImageSubfunctor_yoneda_openSubHom, preimage_eq_exceptionalComplement g O K hK,
@@ -242,20 +242,20 @@ theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation_o
     ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ ⟨yoneda.obj T, hY⟩),
       Space.IsAdmissibleBlowup B S hS ⟨V, hV⟩ b ∧
         ∃ P : ObjectProperty (twoFibreProductSquare B S hS
-            (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).pt.val.val.obj,
+            (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).pt.val.val.obj,
           IsClosedSubstack _ P ∧
           (∀ x, ((twoFibreProductSquare B S hS
-              (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj
+              (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj
                 x).fiber.as ∈ (V.preimage b.hom).obj (Opposite.op ((twoFibreProductSquare B S hS
-                  (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj
+                  (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj
                     x).base) →
             P x) ∧
           ∀ hP : IsAlgebraicStack.{u, w} B S hS (fullSubcategoryBased _ P),
             IsFlat B S hS (fullSubcategoryInclusion _ P hP ≫ (twoFibreProductSquare B S hS
-              (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst) ∧
+              (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst) ∧
             IsFinitePresentation B S hS (fullSubcategoryInclusion _ P hP ≫
               (twoFibreProductSquare B S hS
-                (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst) := by
+                (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst) := by
   classical
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj T) :=
     Space.compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS hYqc
@@ -297,7 +297,7 @@ theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation_o
   have hb := Space.isBlowupAlong_closedSubspaceOfIdeal_schemeSpaceMap T K hKfp
   have hdisj : Disjoint (Space.subspacePointSet B S hS (yoneda.obj T)
       (Subfunctor.range (yoneda.map (Space.openSubHom T O))))
-      (Space.subspacePointSet B S hS (yoneda.obj T) (Space.closedSubspaceOfIdeal T K).1) := by
+      (Space.subspacePointSet B S hS (yoneda.obj T) (Space.closedSubspaceOfIdeal T K).val) := by
     rw [Space.subspacePointSet_closedSubspaceOfIdeal, Space.subspacePointSet,
       ← Space.openSubspaceOfPoints_preimage_pointsToScheme,
       Space.range_pointsMap_ι_openSubspaceOfPoints]
@@ -308,7 +308,7 @@ theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation_o
       hdisj, hb⟩, ?_⟩
   -- the chart `U ×_T Bl_K T ⟶ 𝒳_{Y'}`
   let Q := twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS
-    (AlgebraicGeometry.schemeSpace (Space.blowUpObj T K)).2 hY
+    (AlgebraicGeometry.schemeSpace (Space.blowUpObj T K)).property hY
       (yoneda.map (Space.blowUpObjHom T K))) f
   have hQ : Bicategory.IsTwoFibreProduct Q := isTwoFibreProduct_twoFibreProductSquare B S hS _ f
   have hP := isAlgebraicSpace_yoneda B S hS (Space.blowUpChartObj g K)
@@ -317,13 +317,14 @@ theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation_o
       (yoneda.map (Space.blowUpObjHom T K)) (yoneda.map g) :=
     ((Space.isPullback_blowUpChart g K).map yoneda).flip
   obtain ⟨c', hc'sm, hc'su, ⟨ec'⟩, -⟩ := Stack.exists_smooth_surjective_baseChangedChart B S hS
-    hY (AlgebraicGeometry.schemeSpace (Space.blowUpObj T K)).2 hUsp hP f _ c (yoneda.map g) ec hsq
+    hY (AlgebraicGeometry.schemeSpace (Space.blowUpObj T K)).property hUsp hP f _ c (yoneda.map
+        g) ec hsq
     Q hQ
   -- the closed substack cut out by the strict transform
   have hCfl : Space.IsFlat B S hS ((Space.closedSubspaceOfIdeal (Space.blowUpChartObj g K)
       (Stacks.StrictTransform.ideal ((BigFppfOver.toScheme B S hS).map g)
         (_root_.AlgebraicGeometry.blowUpToBase K)
-        (_root_.AlgebraicGeometry.exceptionalIdeal K))).1.ι ≫
+        (_root_.AlgebraicGeometry.exceptionalIdeal K))).val.ι ≫
       yoneda.map (Space.blowUpChartSnd g K)) :=
     Space.holdsOnEveryEtaleChart_closedSubspaceOfIdeal_ι_comp Flat.isEtaleLocalOnSourceAndTarget
       _ _ hKflat
@@ -331,7 +332,7 @@ theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation_o
       ((Space.closedSubspaceOfIdeal (Space.blowUpChartObj g K)
       (Stacks.StrictTransform.ideal ((BigFppfOver.toScheme B S hS).map g)
         (_root_.AlgebraicGeometry.blowUpToBase K)
-        (_root_.AlgebraicGeometry.exceptionalIdeal K))).1.ι ≫
+        (_root_.AlgebraicGeometry.exceptionalIdeal K))).val.ι ≫
       yoneda.map (Space.blowUpChartSnd g K)) :=
     Space.holdsOnEveryEtaleChart_closedSubspaceOfIdeal_ι_comp
       LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget _ _ hKfp'.1

@@ -61,12 +61,13 @@ after the cartesian identification `Ω_{I/U'} = Ω_{I/U}`). -/
 theorem isFinitePresentationOnSite_liftsDifferentials (ξ : EtaleSmoothLift B S hS ι hι W x hx)
     (hp : Space.IsSmooth B S hS ξ.selfIntersection.fst.hom) :
     (liftsDifferentials hι₁ ξ).IsFinitePresentationOnSite := by
-  have hsq := Subfunctor.isPullback_preimage ξ.selfIntersection.fst.hom (baseSubspace hι₁ ξ).1
+  have hsq := Subfunctor.isPullback_preimage ξ.selfIntersection.fst.hom (baseSubspace hι₁ ξ).val
   have hsm : Space.IsSmooth B S hS
       (Space.preimageProjection B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).hom :=
     Space.isSmooth_of_isPullback hsq
-      (Space.isClosedSubspace_preimage B S hS _ _ ξ.ambient.2 ξ.selfIntersection.pt.2
-        (baseSubspace hι₁ ξ).2).1 ξ.selfIntersection.pt.2 (baseSubspace hι₁ ξ).2.1 ξ.ambient.2 hp
+      (Space.isClosedSubspace_preimage B S hS _ _ ξ.ambient.property ξ.selfIntersection.pt.property
+        (baseSubspace hι₁ ξ).property).1 ξ.selfIntersection.pt.property (baseSubspace hι₁
+            ξ).property.1 ξ.ambient.property hp
   have hfree : SheafOfModules.IsFiniteLocallyFreeOnSite (liftsDifferentials hι₁ ξ) :=
     SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso
       (Space.cartesianDifferentialsIso B S hS (baseSubspace hι₁ ξ) ξ.selfIntersection.fst
@@ -77,13 +78,14 @@ theorem isFinitePresentationOnSite_liftsDifferentials (ξ : EtaleSmoothLift B S 
 /-- **The scalars on a chart.** A function `r` on an étale chart `T` of the base of `ξ`, read
 on the frame `ξ_T` and pulled back to `T` along `zs`, is `r` as a global function on `T`. -/
 theorem frameScalar_chartScalar (ξ : EtaleSmoothLift B S hS ι hι W x hx)
-    (T : Space.SmallEtale B S hS ξ.base.obj.left.1)
+    (T : Space.SmallEtale B S hS ξ.base.obj.left.obj)
     (r : (Space.structureRingSheaf B S hS ξ.base.obj.left).obj.obj (op T)) :
     Space.globalFunctionsMap B S hS
-        (U := (⟨(liftsZ hι₁ (frameFiber ξ T).1).1.toFunctor, (liftsZ hι₁ (frameFiber ξ T).1).2.1⟩ :
+        (U := (⟨(liftsZ hι₁ (frameFiber ξ T).val).val.toFunctor,
+            (liftsZ hι₁ (frameFiber ξ T).val).property.1⟩ :
           AlgebraicSpaces B S hS)) (V := Space.chartSpace B S hS ξ.base.obj.left T)
         (zSection hι₁ (frameAt ξ T))
-        (liftsScalar hι₁ (frameFiber ξ T).1 (frameScalar (frameFiber ξ T)
+        (liftsScalar hι₁ (frameFiber ξ T).val (frameScalar (frameFiber ξ T)
           (chartScalar B S hS W
             ((Space.smallEtalePostcomp B S hS ξ.base.obj.hom ξ.base.property).obj T) r))) =
       Space.chartRingMap B S hS T r :=
@@ -152,7 +154,8 @@ theorem isQuasicoherentOnSite_etaleModulePullback_bandModule
   have hfp := Space.isFinitePresentationOnSite_modulePullback B S hS (diagonalRestriction hι₁ ξ) _
     (isFinitePresentationOnSite_liftsDifferentials hι₁ ξ hp)
   refine Space.isQuasicoherentOnSite_of_chartReading_comp B S hS (frameInclusion hι₁ ξ)
-      ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+      ((Space.modulePullback B S hS
+          (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
         (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) (Space.conormalModule B S hS ξ.ambient (baseSubspace hι₁ ξ))
@@ -236,7 +239,7 @@ theorem isQuasicoherentOnSite_bandModule_over
             g.hom)).hom.app (op (Over.mk (𝟙 g.left))) a).down ≫
           (Functor.pullbackFiberIdIso (Functor.pullbackFiber
             (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _) ξ g.hom)).hom)
-    (V : Space.SmallEtale B S hS W.1)
+    (V : Space.SmallEtale B S hS W.obj)
     (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber
       ((Space.comparisonFunctor B S hS W).obj V)) :
     ((bandModule hι₁ hne hlc 𝒢 θ h₁ h₂ h₃).over V).IsQuasicoherentOnSite := by

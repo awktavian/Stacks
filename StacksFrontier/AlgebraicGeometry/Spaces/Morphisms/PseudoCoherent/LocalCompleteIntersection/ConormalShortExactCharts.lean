@@ -48,6 +48,8 @@ writes the short complex out in full, so that one elaboration of each arrow serv
 * [Stacks Project, Tag 06BA](https://stacks.math.columbia.edu/tag/06BA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -74,7 +76,7 @@ surjective on points gives it on the algebraic space, by
 Stacks 06CC to the case of schemes, Stacks 06BA, would deliver it. -/
 public theorem mono_universalThickeningCompConormalLeftMap_of_chart'
     (U : BigFppfOver B S hS)
-    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).1)
+    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).obj)
     (haEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
@@ -114,7 +116,7 @@ sequence along a scheme chart with the sequence of schemes whose middle exactnes
 `Stacks.Thickenings.transitivityConormalShortComplex_exact` carries. -/
 public theorem exact_universalThickeningConormalMapComp_of_chart
     (U : BigFppfOver B S hS)
-    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).1)
+    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).obj)
     (haEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
@@ -141,7 +143,7 @@ conormal sequence of the composition is exact along *every* étale scheme chart 
 lives on which is surjective on points, then the sequence is exact. -/
 public theorem exact_universalThickeningCompConormalSequence_of_forall_chart
     (h : ∀ (U : BigFppfOver B S hS)
-      (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).1),
+      (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).obj),
       (MorphismProperty.inverseImage
         (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf a →
@@ -158,7 +160,7 @@ public theorem exact_universalThickeningCompConormalSequence_of_forall_chart
       (universalThickeningConormalMap_comp_conormalMap_eq_zero
         B S hS i hZ hY hfac)).Exact := by
   obtain ⟨U, a, haSurj, haEtale⟩ :=
-    (universalThickeningCompConormalBase B S hS i hZ hY hfac).2.exists_atlas
+    (universalThickeningCompConormalBase B S hS i hZ hY hfac).property.exists_atlas
   exact exact_universalThickeningConormalMapComp_of_chart B S hS i hZ hY hfac U a
     haEtale haSurj (h U a haEtale haSurj)
 
@@ -194,7 +196,7 @@ to use it is the comparison named in the section *What is carried* of the
 module `ConormalShortExact` of this directory. -/
 public theorem shortExact_universalThickeningCompConormalSequence_of_chart
     (U : BigFppfOver B S hS)
-    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).1)
+    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).obj)
     (haEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)

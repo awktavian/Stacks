@@ -156,11 +156,7 @@ end Stacks.Cohomology.SiteModules
 
 universe u
 
-attribute [local instance 1]
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 namespace AlgebraicGeometry.Space
 
@@ -172,21 +168,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The ring of an affine chart is of finite presentation over the ring of the chart below
 it**, for `f` locally of finite presentation. -/
 theorem algebraFinitePresentation_chartDiagram (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebraInst B S hS f d
     Algebra.FinitePresentation (ToType ((smallEtaleRingedTopos B S hS Y).O.obj.obj (op d.V)))
       (ToType ((smallEtaleRingedTopos B S hS X).O.obj.obj (op d.U))) := by
   have hloc : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map d.g) :=
-    hf d.U.1.left d.V.1.left d.U.1.hom d.V.1.hom d.g d.U.2 d.V.2 d.comm.symm
-  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS X.1 ⋙
+    hf d.U.obj.left d.V.obj.left d.U.obj.hom d.V.obj.hom d.g d.U.property d.V.property d.comm.symm
+  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS X.obj ⋙
       BigFppfOver.toScheme B S hS).op.obj (op d.U))) := hU
-  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS Y.1 ⋙
+  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS Y.obj ⋙
       BigFppfOver.toScheme B S hS).op.obj (op d.V))) := hW
   exact HasRingHomProperty.appTop (P := @LocallyOfFinitePresentation) _ hloc
 
-variable (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+variable (d : ChartDiagram B S hS X.obj Y.obj f.hom)
 
 /-! ### Finiteness of `A`-modules read over `Γ` -/
 

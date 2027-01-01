@@ -69,7 +69,7 @@ abbrev freeModuleRightAdjoint (A : SimplicialObject (Sheaf J CommRingCat.{u})) :
 /-- `freeModule ⊣ freeModuleRightAdjoint`. -/
 def freeModuleAdjunction (A : SimplicialObject (Sheaf J CommRingCat.{u})) :
     freeModule J A ⊣ freeModuleRightAdjoint J A :=
-  (PresheafOfModules.freeAdjunction _).comp (PresheafOfModules.sheafificationAdjunction _)
+  (PresheafOfModules.freeAdjunction _).comp (PresheafOfModules.sheafificationAdjunction.{u} _)
 
 /-- Restriction of scalars does not change the underlying presheaf of sets. -/
 def restrictScalarsCompFreeModuleRightAdjointIso :
@@ -161,14 +161,14 @@ lemma freeCopowerIso_hom_toPresheaf_map_freeRestrictMap
 `freeRestrictMap` followed by the sheafification unit of `B_•⟨S⟩`; both are checked on
 generators. -/
 lemma sheafificationUnit_comp_baseChangeFreeModuleMap (S : (SimplexCategory × C)ᵒᵖ ⥤ Type u) :
-    (PresheafOfModules.sheafificationAdjunction (𝟙 _)).unit.app
+    (PresheafOfModules.sheafificationAdjunction.{u} (𝟙 _)).unit.app
         ((PresheafOfModules.free
           (Stacks.SheafOfModules.Tensor.ringSheaf (commRingSheaf J A)).obj).obj S) ≫
       (PresheafOfModules.restrictScalars (𝟙 _)).map ((SheafOfModules.forget _).map
         ((baseChangeAdjunction J φ).unit.app ((freeModule J A).obj S) ≫
           (restrictScalars J φ).map ((baseChangeFreeModuleIso J φ).hom.app S))) =
     freeRestrictMap J φ S ≫ (PresheafOfModules.restrictScalars (ringPresheafMap J φ)).map
-      ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).unit.app
+      ((PresheafOfModules.sheafificationAdjunction.{u} (𝟙 _)).unit.app
         ((PresheafOfModules.free
           (Stacks.SheafOfModules.Tensor.ringSheaf (commRingSheaf J B)).obj).obj S)) := by
   have hu := freeModuleAdjunction_unit_baseChangeFreeModuleIso J φ S
@@ -185,21 +185,21 @@ lemma sheafificationUnit_comp_baseChangeFreeModuleMap (S : (SimplexCategory × C
   refine hu.trans ?_
   have h1 : Functor.whiskerRight ((PresheafOfModules.toPresheaf _).map
       (freeRestrictMap J φ S ≫ (PresheafOfModules.restrictScalars (ringPresheafMap J φ)).map
-        ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).unit.app
+        ((PresheafOfModules.sheafificationAdjunction.{u} (𝟙 _)).unit.app
           ((PresheafOfModules.free
             (Stacks.SheafOfModules.Tensor.ringSheaf (commRingSheaf J B)).obj).obj S))))
         (forget Ab) =
       Functor.whiskerRight ((PresheafOfModules.toPresheaf _).map (freeRestrictMap J φ S))
           (forget Ab) ≫
         Functor.whiskerRight ((PresheafOfModules.toPresheaf _).map
-          ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).unit.app
+          ((PresheafOfModules.sheafificationAdjunction.{u} (𝟙 _)).unit.app
             ((PresheafOfModules.free
               (Stacks.SheafOfModules.Tensor.ringSheaf (commRingSheaf J B)).obj).obj S)))
           (forget Ab) := by
     rw [Functor.map_comp, Functor.whiskerRight_comp]
     rfl
   exact (congrArg (fun t => t ≫ Functor.whiskerRight ((PresheafOfModules.toPresheaf _).map
-      ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).unit.app
+      ((PresheafOfModules.sheafificationAdjunction.{u} (𝟙 _)).unit.app
         ((PresheafOfModules.free
           (Stacks.SheafOfModules.Tensor.ringSheaf (commRingSheaf J B)).obj).obj S))) (forget Ab))
       hf.symm).trans

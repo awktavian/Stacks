@@ -93,7 +93,7 @@ namespace AlgebraicGeometry
 on an affine open is an ideal of a Noetherian ring. -/
 theorem Scheme.IdealSheafData.isFiniteType_of_isLocallyNoetherian {S : Scheme.{u}}
     [IsLocallyNoetherian S] (I : S.IdealSheafData) : I.IsFiniteType := fun U ↦
-  have : IsNoetherianRing Γ(S, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(S, U.val) := IsLocallyNoetherian.component_noetherian U
   Ideal.fg_of_isNoetherianRing _
 
 /-- **The strata of a flat stratification cover the first closed subscheme of the chain.** Every
@@ -144,7 +144,7 @@ theorem exists_lt_closeds_of_dense_isOpen {T S : Type*} [TopologicalSpace T]
   have hDC : ∀ s ∈ i '' (U : Set T)ᶜ, s ∈ (C : Set S) := by
     rintro _ ⟨x, -, rfl⟩
     exact hC.le ⟨x, rfl⟩
-  refine ⟨⟨i '' (U : Set T)ᶜ, hi.isClosedMap _ U.2.isClosed_compl⟩,
+  refine ⟨⟨i '' (U : Set T)ᶜ, hi.isClosedMap _ U.is_open'.isClosed_compl⟩,
     lt_of_le_of_ne hDC fun hEq ↦ ?_, fun x ↦ ?_⟩
   · obtain ⟨y, hy⟩ : (C : Set S).Nonempty := by
       rcases Set.eq_empty_or_nonempty (C : Set S) with he | he

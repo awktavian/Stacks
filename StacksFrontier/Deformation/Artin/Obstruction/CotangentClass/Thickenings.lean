@@ -125,8 +125,8 @@ public theorem presentation_mem_site_of_finite {ι : Type u} [Finite ι]
 surjection lies in the kernel of the target surjection. -/
 public theorem mem_ker_comp {A₁ A₂ : Type u} [CommRing A₁] [CommRing A₂] {q₁ : A₁ →+* A}
     {q₂ : A₂ →+* A} (f : A₁ →+* A₂) (hf : q₂.comp f = q₁) (y : RingHom.ker q₁) :
-    f y.1 ∈ RingHom.ker q₂ := by
-  have hy : q₁ y.1 = 0 := y.2
+    f y.val ∈ RingHom.ker q₂ := by
+  have hy : q₁ y.val = 0 := y.property
   rw [RingHom.mem_ker, ← RingHom.comp_apply, hf, hy]
 
 /-- The restriction to kernels of a ring map over `A` between square-zero surjections onto
@@ -141,7 +141,7 @@ public def kerRestrict {A₁ A₂ : Type u} [CommRing A₁] [CommRing A₂] {q�
   letI := Stacks.Smooth.kerModule h₁.1 h₁.2
   letI := Stacks.Smooth.kerModule h₂.1 h₂.2
   refine
-    { toFun := fun y => ⟨f y.1, mem_ker_comp f hf y⟩
+    { toFun := fun y => ⟨f y.val, mem_ker_comp f hf y⟩
       map_add' := fun y z => Subtype.ext (by simp)
       map_smul' := ?_ }
   intro a y
@@ -159,7 +159,7 @@ public def kerRestrict {A₁ A₂ : Type u} [CommRing A₁] [CommRing A₂] {q�
 public theorem extensionCotangentMk_injective (F : Algebra.Extension.{u} Λ A)
     (hsq : F.ker ^ 2 = ⊥) {a b : RingHom.ker (algebraMap F.Ring A)}
     (h : Algebra.Extension.Cotangent.mk (P := F) a = Algebra.Extension.Cotangent.mk b) :
-    a.1 = b.1 := by
+    a.val = b.val := by
   have hz : Algebra.Extension.Cotangent.mk (P := F) (a - b) = 0 := by
     rw [map_sub, h, sub_self]
   have hs := (Algebra.Extension.Cotangent.mk_eq_zero_iff (P := F) (a - b)).mp hz
@@ -220,14 +220,14 @@ private theorem algebraMap_infinitesimal_mk (E : Algebra.Extension.{u} Λ A) (g 
 /-- The class in `P/J²` of an element of the kernel of the presentation lies in the kernel of
 `P/J² → A`. -/
 public theorem quotient_mk_mem_ker_infinitesimal (E : Algebra.Extension.{u} Λ A) (x : E.ker) :
-    Ideal.Quotient.mk (E.ker ^ 2) x.1 ∈ RingHom.ker (algebraMap E.infinitesimal.Ring A) :=
-  (algebraMap_infinitesimal_mk E x.1).trans x.2
+    Ideal.Quotient.mk (E.ker ^ 2) x.val ∈ RingHom.ker (algebraMap E.infinitesimal.Ring A) :=
+  (algebraMap_infinitesimal_mk E x.val).trans x.property
 
 /-- The identification of the kernel of `P/J² → A` with `J/J²` carries the class of `j ∈ J`
 in `P/J²` to the class of `j` in `J/J²`. -/
 public theorem infinitesimalKernelEquiv_mk (E : Algebra.Extension.{u} Λ A) (x : E.ker) :
     infinitesimalKernelEquiv E
-        ⟨Ideal.Quotient.mk (E.ker ^ 2) x.1, quotient_mk_mem_ker_infinitesimal E x⟩ =
+        ⟨Ideal.Quotient.mk (E.ker ^ 2) x.val, quotient_mk_mem_ker_infinitesimal E x⟩ =
       Algebra.Extension.Cotangent.mk x := by
   refine (Algebra.Extension.Cotangent.map_toInfinitesimal_bijective E).1 ?_
   rw [map_toInfinitesimal_infinitesimalKernelEquiv, Algebra.Extension.Cotangent.map_mk]
@@ -247,7 +247,7 @@ public def squareZeroExtKernelEquiv (M : ModuleCat.{u} A) :
       map_add' := fun y z => rfl
       map_smul' := ?_
       invFun := fun v => ⟨TrivSqZeroExt.inr v, TrivSqZeroExt.fst_inr A v⟩
-      left_inv := fun y => Subtype.ext (TrivSqZeroExt.ext y.2.symm rfl)
+      left_inv := fun y => Subtype.ext (TrivSqZeroExt.ext y.property.symm rfl)
       right_inv := fun v => rfl }
   intro a y
   obtain ⟨x, hx⟩ := (isDeformationSituation_squareZeroExt M).1 a
@@ -255,7 +255,7 @@ public def squareZeroExtKernelEquiv (M : ModuleCat.{u} A) :
   simp only [RingHom.id_apply]
   rw [Stacks.Smooth.kerModule_smul (isDeformationSituation_squareZeroExt M).1
     (isDeformationSituation_squareZeroExt M).2]
-  have hy : (y : squareZeroExt M).fst = 0 := y.2
+  have hy : (y : squareZeroExt M).fst = 0 := y.property
   have hcoe : ((x • y : RingHom.ker (squareZeroExtProj M)) : squareZeroExt M) =
       x * (y : squareZeroExt M) := rfl
   rw [hcoe, TrivSqZeroExt.snd_mul, hy]
@@ -291,7 +291,7 @@ public theorem squareZeroExtKernelEquiv_kerRestrict_infinitesimal
         ⟨Ideal.Quotient.mk (E.ker ^ 2) g, hy⟩) = (cotangentPushoutFun E g).snd := rfl
   have hsub : (⟨Ideal.Quotient.mk (E.ker ^ 2) g, hy⟩ :
       RingHom.ker (algebraMap E.infinitesimal.Ring A)) =
-      ⟨Ideal.Quotient.mk (E.ker ^ 2) (⟨g, hg⟩ : E.ker).1,
+      ⟨Ideal.Quotient.mk (E.ker ^ 2) (⟨g, hg⟩ : E.ker).val,
         quotient_mk_mem_ker_infinitesimal E ⟨g, hg⟩⟩ := rfl
   rw [hlhs, cotangentPushoutFun_snd, hsub, infinitesimalKernelEquiv_mk,
     Algebra.Extension.cotangentComplex_mk]
@@ -388,7 +388,7 @@ public def squareZeroExtBaseMap (M : ModuleCat.{u} A) : Λ →+* squareZeroExt M
 public theorem squareZeroExtBaseMap_spec (M : ModuleCat.{u} A) :
     (squareZeroExtProj M).comp (squareZeroExtBaseMap M) = algebraMap Λ A := by
   refine RingHom.ext fun r => ?_
-  show (TrivSqZeroExt.inl (algebraMap Λ A r) : squareZeroExt M).fst = algebraMap Λ A r
+  change (TrivSqZeroExt.inl (algebraMap Λ A r) : squareZeroExt M).fst = algebraMap Λ A r
   rw [TrivSqZeroExt.fst_inl]
 
 /-- The map `Λ ⟶ C` of the proof of 07YY, the structure map of the presentation followed by
@@ -401,7 +401,7 @@ public def cotangentPushoutBaseMap (E : Algebra.Extension.{u} Λ A) :
 public theorem cotangentPushoutBaseMap_spec (E : Algebra.Extension.{u} Λ A) :
     (cotangentPushoutProj E).comp (cotangentPushoutBaseMap E) = algebraMap Λ A := by
   refine RingHom.ext fun r => ?_
-  show (cotangentPushoutMap E (algebraMap Λ E.Ring r)).fst = algebraMap Λ A r
+  change (cotangentPushoutMap E (algebraMap Λ E.Ring r)).fst = algebraMap Λ A r
   rw [cotangentPushoutMap_algebraMap, TrivSqZeroExt.fst_inl]
 
 /-- The map `Λ ⟶ P/J²` of the proof of 07YY, the structure map of the presentation followed
@@ -652,7 +652,7 @@ public theorem arrow_comp_thickeningOverBaseRetraction (A' : Type u) [CommRing A
         thickeningOverBaseRetraction B S hS toS hA A' q hq hA' g hg affineOpen hfact s hsg =
       𝟙 (algebraOver A B S hS toS hA) := by
   ext
-  show Spec.map (CommRingCat.ofHom q) ≫ Spec.map (CommRingCat.ofHom s) =
+  change Spec.map (CommRingCat.ofHom q) ≫ Spec.map (CommRingCat.ofHom s) =
     𝟙 (Spec (.of A))
   rw [← Spec.map_comp]
   have h : CommRingCat.ofHom s ≫ CommRingCat.ofHom q = 𝟙 (CommRingCat.of A) := by

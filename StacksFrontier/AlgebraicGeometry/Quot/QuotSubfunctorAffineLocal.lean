@@ -43,8 +43,6 @@ by a condition that is local on the test scheme, once the Quot presheaf itself i
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation

@@ -88,19 +88,19 @@ def prodComponents (θ : GeomPt K (∏ᶜ fun a ↦ Over.mk (f a)).left) : Compa
 variable [Nonempty ι]
 
 /-- The base point in `U` of a compatible family. -/
-def basePoint (ψ : Compatible f) : GeomPt K U := map (f (Classical.arbitrary ι)) (ψ.1 _)
+def basePoint (ψ : Compatible f) : GeomPt K U := map (f (Classical.arbitrary ι)) (ψ.val _)
 
 /-- The morphism into the product determined by a compatible family. -/
 def prodPointHom (ψ : Compatible f) :
     Over.mk (toHom (basePoint f ψ)) ⟶ ∏ᶜ fun a ↦ Over.mk (f a) :=
-  Pi.lift fun a ↦ Over.homMk (toHom (ψ.1 a)) (by
-    change toHom (map (f a) (ψ.1 a)) = toHom (map (f _) (ψ.1 _))
-    rw [ψ.2 a])
+  Pi.lift fun a ↦ Over.homMk (toHom (ψ.val a)) (by
+    change toHom (map (f a) (ψ.val a)) = toHom (map (f _) (ψ.val _))
+    rw [ψ.property a])
 
 /-- Composing `prodPointHom f ψ` with the `a`-th projection gives the morphism of `ψ a`. -/
 lemma prodPointHom_π (ψ : Compatible f) (a : ι) :
-    (prodPointHom f ψ ≫ Pi.π (fun a ↦ Over.mk (f a)) a).left = toHom (ψ.1 a) := by
-  rw [prodPointHom, Pi.lift_π]
+    (prodPointHom f ψ ≫ Pi.π (fun a ↦ Over.mk (f a)) a).left = toHom (ψ.val a) := by
+  rw [prodPointHom, Pi.lift_comp_π]
   rfl
 
 /-- The geometric point of a product with prescribed components. -/
@@ -148,9 +148,9 @@ lemma prodComponents_reindex {ι' : Type*} [Nonempty ι'] (g : ι' → ι)
     [HasProduct fun b ↦ Over.mk (f (g b))]
     (θ : GeomPt K (∏ᶜ fun a ↦ Over.mk (f a)).left) (b : ι') :
     (prodComponents (fun b ↦ f (g b)) (map (Pi.lift fun b ↦
-      Pi.π (fun a ↦ Over.mk (f a)) (g b)).left θ)).1 b = (prodComponents f θ).1 (g b) := by
+      Pi.π (fun a ↦ Over.mk (f a)) (g b)).left θ)).val b = (prodComponents f θ).val (g b) := by
   change map _ (map _ θ) = map _ θ
-  rw [← map_comp, ← Over.comp_left, Pi.lift_π]
+  rw [← map_comp, ← Over.comp_left, Pi.lift_comp_π]
 
 /-- **Over an affine base, geometric points of a fibre product of affine objects are
 compatible families, homeomorphically.** -/

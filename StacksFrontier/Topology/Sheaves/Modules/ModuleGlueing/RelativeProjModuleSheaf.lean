@@ -107,8 +107,6 @@ open scoped Stacks.GradedLocalization
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace Stacks.ProjModuleComparison
@@ -132,7 +130,7 @@ public theorem fibreMap_comp_of_eq (φ : 𝒜 →+*ᵍ ℬ) (hφ : ℬ₊ ≤ �
     (f' : N →ₛₗ[ψ.toRingHom] P) (χ : 𝒜 →+*ᵍ 𝒞) (hχ : 𝒞₊ ≤ 𝒜₊.map χ) (hc : χ = ψ.comp φ)
     (fχ : M →ₛₗ[χ.toRingHom] P) (hfc : ∀ m : M, fχ m = f' (f m))
     (x : ProjectiveSpectrum 𝒞) {Q : ProjectiveSpectrum 𝒜 → Prop}
-    (a : ∀ q : Subtype Q, ModuleFiber (M := M) 𝒜 q.1)
+    (a : ∀ q : Subtype Q, ModuleFiber (M := M) 𝒜 q.val)
     (h₁ : Q (ProjectiveSpectrum.comapFun χ hχ x))
     (h₂ : Q (ProjectiveSpectrum.comapFun φ hφ (ProjectiveSpectrum.comapFun ψ hψ x))) :
     fibreMap χ hχ fχ x (a ⟨_, h₁⟩)
@@ -151,8 +149,8 @@ variable {s : Situation.{u}} (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u,
 `W` of the base: the sheaf of Tag 01M6 of the graded module of local sections of `ℳ` over `W`,
 over the graded ring of sections of the algebra over `W`. -/
 public noncomputable abbrev moduleChart (W : s.base.affineOpens) :
-    (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).Modules :=
-  associatedModuleSheaf (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1)
+    (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).Modules :=
+  associatedModuleSheaf (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val)
 
 /-- Restriction of sections along an equality of opens is bijective. -/
 private theorem bijective_presheaf_map_eqToHom {Y : Scheme.{u}} (Z : Y.Modules)
@@ -170,11 +168,12 @@ public def modulePushforwardMap {W W' : s.base.affineOpens} (h : W ≤ W') :
     (Scheme.Modules.pushforward (relativeProjChart s W')).obj (moduleChart ℳ W') ⟶
       (Scheme.Modules.pushforward (relativeProjChart s W)).obj (moduleChart ℳ W) :=
   (Scheme.Modules.pushforward (relativeProjChart s W')).map
-      (pushforwardModuleMap (gradedSectionRestriction s W.1 W'.1 h)
-        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+      (pushforwardModuleMap (gradedSectionRestriction s W.val W'.val h)
+        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
         (sectionModuleRestrictₛₗ ℳ h) (sectionModuleRestrictₛₗ_mem_grading ℳ h)) ≫
     (Scheme.Modules.pushforwardComp
-        (projInclusionMap s W.1 W'.1 h W.2 W'.2) (relativeProjChart s W')).hom.app _ ≫
+        (projInclusionMap s W.val W'.val h W.property W'.property)
+            (relativeProjChart s W')).hom.app _ ≫
     (Scheme.Modules.pushforwardCongr (relativeProjChart_transition s h)).hom.app _
 
 omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] in
@@ -186,8 +185,8 @@ public theorem modulePushforwardMap_apply {W W' : s.base.affineOpens} (h : W ≤
     (y : ToType (openSections (relativeProjChart s W') (moduleChart ℳ W') V)) :
     ((modulePushforwardMap ℳ h).val.app (op V)).hom y =
       (moduleChart ℳ W).presheaf.map (eqToHom (preimage_relativeProjChart_eq s h V)).op
-        (sectionsMap (gradedSectionRestriction s W.1 W'.1 h)
-          (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+        (sectionsMap (gradedSectionRestriction s W.val W'.val h)
+          (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
           (sectionModuleRestrictₛₗ ℳ h) (sectionModuleRestrictₛₗ_mem_grading ℳ h)
           (relativeProjChart s W' ⁻¹ᵁ V) y) := rfl
 
@@ -199,11 +198,11 @@ public theorem modulePushforwardMap_val {W W' : s.base.affineOpens} (h : W ≤ W
     {V : (relativeProj s).Opens}
     (y : ToType (openSections (relativeProjChart s W') (moduleChart ℳ W') V))
     (x : relativeProjChart s W ⁻¹ᵁ V) :
-    (((modulePushforwardMap ℳ h).val.app (op V)).hom y).1 x
-      = fibreMap (gradedSectionRestriction s W.1 W'.1 h)
-          (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
-          (sectionModuleRestrictₛₗ ℳ h) x.1
-          (y.1 ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩) := rfl
+    (((modulePushforwardMap ℳ h).val.app (op V)).hom y).val x
+      = fibreMap (gradedSectionRestriction s W.val W'.val h)
+          (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
+          (sectionModuleRestrictₛₗ ℳ h) x.val
+          (y.val ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩) := rfl
 
 /-- **The comparison is bijective on sections over an open of the relative projective spectrum
 lying in the chart over `W`**, because over such an open the comparison of the sheaves attached to
@@ -214,17 +213,17 @@ public theorem bijective_modulePushforwardMap_app {W W' : s.base.affineOpens} (h
   have hfun : ⇑((modulePushforwardMap ℳ h).val.app (op V)).hom =
       (fun z => (moduleChart ℳ W).presheaf.map
           (eqToHom (preimage_relativeProjChart_eq s h V)).op z) ∘
-        sectionsMap (gradedSectionRestriction s W.1 W'.1 h)
-          (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+        sectionsMap (gradedSectionRestriction s W.val W'.val h)
+          (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
           (sectionModuleRestrictₛₗ ℳ h) (sectionModuleRestrictₛₗ_mem_grading ℳ h)
           (relativeProjChart s W' ⁻¹ᵁ V) :=
     funext (modulePushforwardMap_apply ℳ h)
   rw [hfun]
   refine Function.Bijective.comp (bijective_presheaf_map_eqToHom _ _) ?_
-  refine bijective_sectionsMap_sectionModuleRestrict ℳ h W.2 W'.2 _ fun x => ?_
-  obtain ⟨z, hz⟩ := hV x.2
+  refine bijective_sectionsMap_sectionModuleRestrict ℳ h W.property W'.property _ fun x => ?_
+  obtain ⟨z, hz⟩ := hV x.property
   refine ⟨z, (relativeProjChart s W').isOpenEmbedding.injective ?_⟩
-  show relativeProjChart s W' (projInclusionMap s W.1 W'.1 h W.2 W'.2 z) = _
+  change relativeProjChart s W' (projInclusionMap s W.val W'.val h W.property W'.property z) = _
   rwa [← Scheme.Hom.comp_apply, relativeProjChart_transition s h]
 
 omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] in
@@ -237,16 +236,17 @@ public theorem modulePushforwardMap_comp_apply {W W' W'' : s.base.affineOpens} (
       = ((modulePushforwardMap ℳ h).val.app (op V)).hom
           (((modulePushforwardMap ℳ h').val.app (op V)).hom y) := by
   refine Subtype.ext (funext fun x => ?_)
-  exact fibreMap_comp_of_eq (gradedSectionRestriction s W'.1 W''.1 h')
-    (irrelevant_le_map_gradedSectionRestriction s W'.1 W''.1 h' W'.2 W''.2)
+  exact fibreMap_comp_of_eq (gradedSectionRestriction s W'.val W''.val h')
+    (irrelevant_le_map_gradedSectionRestriction s W'.val W''.val h' W'.property W''.property)
     (sectionModuleRestrictₛₗ ℳ h')
-    (gradedSectionRestriction s W.1 W'.1 h)
-    (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+    (gradedSectionRestriction s W.val W'.val h)
+    (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
     (sectionModuleRestrictₛₗ ℳ h)
-    (gradedSectionRestriction s W.1 W''.1 (h.trans h'))
-    (irrelevant_le_map_gradedSectionRestriction s W.1 W''.1 (h.trans h') W.2 W''.2)
-    (gradedSectionRestriction_comp s W.1 W'.1 W''.1 h h')
-    (sectionModuleRestrictₛₗ ℳ (h.trans h')) (sectionModuleRestrictₛₗ_trans ℳ h h') x.1 y.1
+    (gradedSectionRestriction s W.val W''.val (h.trans h'))
+    (irrelevant_le_map_gradedSectionRestriction s W.val W''.val (h.trans h') W.property
+        W''.property)
+    (gradedSectionRestriction_comp s W.val W'.val W''.val h h')
+    (sectionModuleRestrictₛₗ ℳ (h.trans h')) (sectionModuleRestrictₛₗ_trans ℳ h h') x.val y.val
     (comapFun_gradedSectionRestriction_mem s (h.trans h') x)
     (comapFun_gradedSectionRestriction_mem s h' ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩)
 

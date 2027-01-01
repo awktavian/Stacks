@@ -98,7 +98,7 @@ in degree zero turns its direct image into `(b_*𝒪_{W'}) ⊗ L`, and
 `Stacks.BlowupTwistUnit.pushforwardUnitIsoUnit` followed by the left unitor again gives `L`. -/
 def pushforwardPullbackIso (hreg : IsRegular W) (hdim : topologicalKrullDim W = 2) (w : W)
     (hw : IsClosed ({w} : Set W)) (L : W.Modules)
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 L] :
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property L] :
     (Scheme.Modules.pushforward (AlgebraicGeometry.blowUpToBase
           (Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W)))).obj
         ((Scheme.Modules.pullback (AlgebraicGeometry.blowUpToBase

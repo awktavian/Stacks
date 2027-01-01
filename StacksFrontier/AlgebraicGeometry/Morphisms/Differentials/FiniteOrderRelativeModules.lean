@@ -95,8 +95,8 @@ noncomputable def toInverseImageModules (a : X ⟶ S) :
     (SheafOfModules.restrictScalars.{u} (Scheme.Hom.relativeStructureSheafMapInverseImage a)).obj
       F.module
   map f := DiffOp.GlobalOp.restrictScalarsHomOfFiniteOrder
-    (Scheme.Hom.relativeStructureSheafMapInverseImage a) f.1
-    (exists_isGlobalDiffOpOfOrder_inverseImage f.2)
+    (Scheme.Hom.relativeStructureSheafMapInverseImage a) f.val
+    (exists_isGlobalDiffOpOfOrder_inverseImage f.property)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -111,8 +111,8 @@ an `a⁻¹𝒪_S`-linear map on local sections. -/
 lemma toInverseImageModules_map {F G : FiniteOrderDifferentialOperatorCategory a} (f : F ⟶ G) :
     (toInverseImageModules a).map f =
       DiffOp.GlobalOp.restrictScalarsHomOfFiniteOrder
-        (Scheme.Hom.relativeStructureSheafMapInverseImage a) f.1
-        (exists_isGlobalDiffOpOfOrder_inverseImage f.2) := rfl
+        (Scheme.Hom.relativeStructureSheafMapInverseImage a) f.val
+        (exists_isGlobalDiffOpOfOrder_inverseImage f.property) := rfl
 
 /-- The functor to `a⁻¹𝒪_S`-modules is additive. -/
 instance : (toInverseImageModules a).Additive where

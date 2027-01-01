@@ -50,6 +50,13 @@ Stacks 0DKI (3), which fails for the same reason; with `g` of finite Tor dimensi
 * [Stacks Project, Tag 0DKH](https://stacks.math.columbia.edu/tag/0DKH)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -57,10 +64,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /- The standard model of the derived category: the derived functors this file uses (derived
 pullback, pushforward, tensor product and internal Hom on ringed sites and topoi) are stated
@@ -81,11 +84,11 @@ theorem isIso_smallEtaleDerivedSheafHomBaseChangeMap_of_isPseudoCoherent
     (sq : IsPullback g' f' f g) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) (hg : HasFiniteTorDimension g)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ a b : ℤ, ∀ i, (i < a ∨ b < i) → IsZero (G.X i))
     (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) :
     IsIso (smallEtaleDerivedSheafHomBaseChangeMap f g f' g' sq.w E G) := by
   obtain ⟨a, b, hab⟩ := hGb
   have : G.IsStrictlyLE b := (CochainComplex.isStrictlyLE_iff G b).2 fun i hi => hab i (Or.inr hi)
@@ -103,13 +106,14 @@ theorem isIso_smallEtaleDerivedSheafHomBaseChangeMap_of_isPseudoCoherent
   have hKp : DerivedCategoryB.derivedCategoryBPlus
       (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
       (DerivedCategory.Q.obj G) :=
     ⟨⟨a, fun i hi => (DerivedCategory.Q.obj G).isZero_of_isGE a i hi⟩, hK⟩
   have hKp' : DerivedCategoryB.derivedCategoryBPlus
       (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O)))
       (DerivedCategory.Q.obj G') :=
     ⟨⟨a, fun i hi => (DerivedCategory.Q.obj G').isZero_of_isGE a i hi⟩, hK'⟩
   have h2 :=
@@ -160,13 +164,13 @@ theorem isIso_smallEtaleDerivedSheafHomBaseChangeMap_tag
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
-    (RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E →
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) :
+    (RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E →
       (∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) →
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
         (sq : IsPullback g' f' f g),
         IsIso (smallEtaleDerivedSheafHomBaseChangeMap f g f' g' sq.w E G)) ∧
-    (RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E →
+    (RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) E →
       (∃ a b : ℤ, ∀ i, (i < a ∨ b < i) → IsZero (G.X i)) →
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
         (sq : IsPullback g' f' f g), HasFiniteTorDimension g →

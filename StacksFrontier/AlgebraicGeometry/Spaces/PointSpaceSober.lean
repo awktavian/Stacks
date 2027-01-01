@@ -41,8 +41,8 @@ No new definitions are introduced.
 * `AlgebraicGeometry.Space.exists_scheme_in_closed_of_decentCore` derives that hypothesis from
   Tag 03KF for the closed subspaces of `X` together with the geometric core of Tag 086U, so the
   hypothesis is not stronger than those two inputs.
-* `AlgebraicGeometry.Space.stacksSober_points_of_isDecentSpace_of_exists_scheme_in_closed` and
-  `AlgebraicGeometry.Space.stacksSober_points_of_isDecentSpace_of_decentCore`: the conclusion of
+* `Space.t0Space_and_quasiSober_points_of_isDecentSpace_of_exists_scheme_in_closed` and
+  `Space.t0Space_and_quasiSober_points_of_isDecentSpace_of_decentCore`: the conclusion of
   Stacks 03K6 for a decent algebraic space over `S`, from the topological hypothesis and from
   the geometric core of Tag 086U alone respectively.
 
@@ -83,8 +83,8 @@ Tag 086U is **not available in this repository**. It is reduced, in
 `StacksFrontier/AlgebraicGeometry/Spaces/DenseSchematicLocusEquivalence.lean` shows to be
 *equivalent* to the theorem itself, so the gap recorded against it is the whole theorem and not
 a lemma inside it. It is therefore the single hypothesis of
-`AlgebraicGeometry.Space.stacksSober_points_of_isDecentSpace_of_decentCore`, as `hcore`, which
-is verbatim the hypothesis of
+`AlgebraicGeometry.Space.t0Space_and_quasiSober_points_of_isDecentSpace_of_decentCore`, as
+`hcore`, which is verbatim the hypothesis of
 `AlgebraicGeometry.Space.exists_denseRange_isRepresentable_isOpenSubspace_of_decentCore`.
 
 The other two tags the source's step consumes are both available and are therefore proved here
@@ -93,7 +93,8 @@ rather than assumed. Tag 03IQ is proved inside
 `(γ)` — `AlgebraicGeometry.Space.isDecentSpace_of_relativelyRepresentable`, specialized to
 closed subspaces as `AlgebraicGeometry.Space.isDecentSpace_of_isClosedSubspace` — which is the
 only instance of 03KF the proof uses, so it is supplied out of the decency of `X` in
-`AlgebraicGeometry.Space.stacksSober_points_of_isDecentSpace_of_decentCore`. Only 086U is owed.
+`AlgebraicGeometry.Space.t0Space_and_quasiSober_points_of_isDecentSpace_of_decentCore`. Only 086U
+is owed.
 `AlgebraicGeometry.Space.exists_scheme_in_closed_of_decentCore` keeps `h03KF` as a hypothesis
 because it does not assume `X` decent and so cannot derive it. **Nothing in this file carries
 `@[stacks 03K6]`**: the tag is not proved, only reduced.
@@ -331,7 +332,7 @@ irreducible closed set has a unique generic point — as soon as every irreducib
 points has a nonempty relatively open piece which is, topologically, the point space of an
 object of the site.
 
-Soberness is `T0Space` together with `QuasiSober`, by `stacksSober_iff_t0_and_quasiSober`: the
+Soberness is `T0Space` together with `QuasiSober`, by `sober_iff_t0Space_and_quasiSober`: the
 first factor is Stacks 03K3, out of
 `AlgebraicGeometry.Space.eq_of_specializes_of_specializes_points_of_isDecentSpace` above, and the
 second is `AlgebraicGeometry.Space.quasiSober_points_of_exists_scheme_in_closed`. The
@@ -340,19 +341,18 @@ hypothesis is supplied by Tags 03KF and 086U through
 property `(γ)` is available as
 `AlgebraicGeometry.Space.isDecentSpace_of_isClosedSubspace` and Tag 086U is not, so this
 declaration does not carry `@[stacks 03K6]`. -/
-theorem stacksSober_points_of_isDecentSpace_of_exists_scheme_in_closed
+theorem t0Space_and_quasiSober_points_of_isDecentSpace_of_exists_scheme_in_closed
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hXdec : IsDecentSpace B S hS X)
     (h : ∀ T : Set (points B S hS X), IsIrreducible T → IsClosed T →
       ∃ (V : BigFppfOver B S hS) (O : Set (points B S hS X))
         (e : (BigFppfOver.toScheme B S hS).obj V → points B S hS X),
         Topology.IsInducing e ∧ IsOpen O ∧ Set.range e = O ∩ T ∧ (Set.range e).Nonempty) :
-    StacksSober (points B S hS X) :=
-  stacksSober_iff_t0_and_quasiSober.mpr
-    ⟨(t0Space_iff_inseparable _).mpr fun _ _ hins =>
-        eq_of_specializes_of_specializes_points_of_isDecentSpace B S hS hX hXdec
-          hins.specializes hins.specializes',
-      quasiSober_points_of_exists_scheme_in_closed B S hS h⟩
+    T0Space (points B S hS X) ∧ QuasiSober (points B S hS X) :=
+  ⟨(t0Space_iff_inseparable _).mpr fun _ _ hins =>
+      eq_of_specializes_of_specializes_points_of_isDecentSpace B S hS hX hXdec
+        hins.specializes hins.specializes',
+    quasiSober_points_of_exists_scheme_in_closed B S hS h⟩
 
 /-- **Stacks 03K6 modulo the geometric core of Tag 086U.** The point space of a decent
 algebraic space over a scheme `S` is sober, granting that every nonempty decent algebraic space
@@ -366,15 +366,15 @@ subspaces of `X`, is supplied here by
 `AlgebraicGeometry.Space.isDecentSpace_of_isClosedSubspace`, Tag 03KF for property `(γ)`, out of
 the decency of `X`. Discharging `hcore` discharges the tag, with no further work on this file;
 until then this declaration does not carry `@[stacks 03K6]`. -/
-theorem stacksSober_points_of_isDecentSpace_of_decentCore
+theorem t0Space_and_quasiSober_points_of_isDecentSpace_of_decentCore
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hXdec : IsDecentSpace B S hS X)
     (hcore : ∀ Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u, IsAlgebraicSpace B S hS Y →
       IsDecentSpace B S hS Y → Nonempty (points B S hS Y) →
       ∃ H : Subfunctor Y, IsOpenSubspace B S hS H ∧ H.toFunctor.IsRepresentable ∧
         (Set.range (pointsMap B S hS H.toFunctor H.ι)).Nonempty) :
-    StacksSober (points B S hS X) :=
-  stacksSober_points_of_isDecentSpace_of_exists_scheme_in_closed B S hS hX hXdec
+    T0Space (points B S hS X) ∧ QuasiSober (points B S hS X) :=
+  t0Space_and_quasiSober_points_of_isDecentSpace_of_exists_scheme_in_closed B S hS hX hXdec
     (fun T hTirr hTcl =>
       exists_scheme_in_closed_of_decentCore B S hS hX
         (fun _ hZ => isDecentSpace_of_isClosedSubspace B S hS hXdec hZ)

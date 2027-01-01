@@ -56,13 +56,13 @@ variable {M M' M'' : Type (u + 1)} [AddCommGroup M] [Module Λ M] [AddCommGroup 
 `f`. -/
 lemma descentSheafMap_app (f : M →ₗ[Λ] M') (hf : ∀ h x, f (ρ h x) = ρ' h (f x)) (W : X.Etaleᵒᵖ)
     (c : (G.descentPresheaf Λ M ρ).obj W) (z : G.fiberProd W.unop) :
-    (((G.descentSheafMap f hf).hom.app W).hom c).1 z = f (c.1 z) := rfl
+    (((G.descentSheafMap f hf).hom.app W).hom c).val z = f (c.val z) := rfl
 
 /-- Two morphisms of descent sheaves are equal if they agree on every section at every point of
 the fibre product. -/
 lemma descentSheaf_hom_ext {φ ψ : G.descentSheaf.{u, 0, 0, u + 1} Λ M ρ ⟶
       G.descentSheaf.{u, 0, 0, u + 1} Λ M' ρ'}
-    (h : ∀ W c z, ((φ.hom.app W).hom c).1 z = ((ψ.hom.app W).hom c).1 z) : φ = ψ := by
+    (h : ∀ W c z, ((φ.hom.app W).hom c).val z = ((ψ.hom.app W).hom c).val z) : φ = ψ := by
   apply Sheaf.hom_ext
   ext W c
   exact Subtype.ext (LocallyConstant.ext (h W c))
@@ -182,8 +182,8 @@ def descentSheafShortComplex : ShortComplex (Stacks.EtaleCohomology.EtaleModules
     change ρ h x - e • ρ h x = ρ h (x - e • x)
     rw [map_sub, (ρ h).map_smul])
   zero := G.descentSheaf_hom_ext fun W c z => Subtype.ext (by
-    change ((c.1 z : fixPart (M := M) e hc) : M) - e • ((c.1 z : fixPart (M := M) e hc) : M) = 0
-    rw [(mem_fixPart e hc).1 (c.1 z).2, sub_self])
+    change ((c.val z : fixPart (M := M) e hc) : M) - e • ((c.val z : fixPart (M := M) e hc) : M) = 0
+    rw [(mem_fixPart e hc).1 (c.val z).property, sub_self])
 
 /-- The splitting of `D(eM) → D(M) → D((1 - e)M)`. -/
 def descentSheafSplitting : (G.descentSheafShortComplex ρ e hc he).Splitting where
@@ -191,13 +191,13 @@ def descentSheafSplitting : (G.descentSheafShortComplex ρ e hc he).Splitting wh
     Subtype.ext ((ρ h).map_smul e x).symm
   s := G.descentSheafMap (ρ₁ := killRep ρ e hc) (ρ₂ := ρ) (killPart e hc).subtype
     (killRep_apply_coe ρ e hc)
-  f_r := G.descentSheaf_hom_ext fun W c z => Subtype.ext ((mem_fixPart e hc).1 (c.1 z).2)
+  f_r := G.descentSheaf_hom_ext fun W c z => Subtype.ext ((mem_fixPart e hc).1 (c.val z).property)
   s_g := G.descentSheaf_hom_ext fun W c z => Subtype.ext ((by
-      rw [(mem_killPart e hc).1 (c.1 z).2, sub_zero] :
-      ((c.1 z : killPart (M := M) e hc) : M) - e • ((c.1 z : killPart (M := M) e hc) : M) =
-        (c.1 z : M)))
+      rw [(mem_killPart e hc).1 (c.val z).property, sub_zero] :
+      ((c.val z : killPart (M := M) e hc) : M) - e • ((c.val z : killPart (M := M) e hc) : M) =
+        (c.val z : M)))
   id := G.descentSheaf_hom_ext fun W c z =>
-    (by abel : (e • c.1 z + (c.1 z - e • c.1 z) : M) = c.1 z)
+    (by abel : (e • c.val z + (c.val z - e • c.val z) : M) = c.val z)
 
 /-- The short complex `0 → D(eM) → D(M) → D((1 - e)M) → 0` is short exact. -/
 lemma descentSheafShortComplex_shortExact :

@@ -37,12 +37,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   {R : Type u} [CommRing R] [IsDomain R] [IsNoetherianRing R]
   (hR : schemeSizeBelow B.cutoff (Spec (.of R)))
@@ -53,11 +53,11 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
 `g' : U' → V'` the base change of `g` and any compactification `jg'` of `g'`, every
 `Rʳ g'_!(G|_{U'})` is lisse. -/
 public theorem exists_ne_zero_dvd_forall_isLisse_higherDirectImageShriek {U : B.Scheme}
-    [IsNoetherian U.1] (g : U ⟶ Stacks.ArtinSchreier.specObject R B hR)
+    [IsNoetherian U.obj] (g : U ⟶ Stacks.ArtinSchreier.specObject R B hR)
     [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
     [IsSeparated (B.inclusion.map g)] (G : LAdicSheaf.{u, u + 1} B U ℓ) (hG : G.IsLisse)
     (h₀ : R) (hh₀ : h₀ ≠ 0) :
-    ∃ f : R, f ≠ 0 ∧ h₀ ∣ f ∧ ∀ (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1]
+    ∃ f : R, f ≠ 0 ∧ h₀ ∣ f ∧ ∀ (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian U'.obj]
       (jV' : V' ⟶ Stacks.ArtinSchreier.specObject R B hR) (jU : U' ⟶ U) (g' : U' ⟶ V')
       [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
       [IsSeparated (B.inclusion.map g')]
@@ -68,11 +68,11 @@ public theorem exists_ne_zero_dvd_forall_isLisse_higherDirectImageShriek {U : B.
         (B.inclusion.map jV') →
       ∀ r : ℕ, (LAdicSheaf.higherDirectImageShriek B ℓ g' jg'
         (LAdicSheaf.inverseImage jU G) r).IsLisse := by
-  have : IsReduced (Stacks.ArtinSchreier.specObject R B hR).1 :=
+  have : IsReduced (Stacks.ArtinSchreier.specObject R B hR).obj :=
     inferInstanceAs (IsReduced (Spec (.of R)))
-  have : IsNoetherian (Stacks.ArtinSchreier.specObject R B hR).1 :=
+  have : IsNoetherian (Stacks.ArtinSchreier.specObject R B hR).obj :=
     inferInstanceAs (IsNoetherian (Spec (.of R)))
-  have : Nonempty (Stacks.ArtinSchreier.specObject R B hR).1 :=
+  have : Nonempty (Stacks.ArtinSchreier.specObject R B hR).obj :=
     inferInstanceAs (Nonempty (PrimeSpectrum R))
   obtain ⟨V₀, jV₀, hjV₀, ⟨v⟩, hV₀⟩ :=
     LAdicSheaf.higherDirectImageLisseLocusInput_higherDirectImageShriek B ℓ
@@ -122,12 +122,12 @@ variable (k' : Type u) [Field k'] [Fintype k'] (B : BigEtaleSite.{u})
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The open `V` of Laumon's degeneration** (piece P2 of
@@ -142,8 +142,9 @@ public theorem exists_laumonFamily_lisseLocus
     (σ₁ : EtaleFundamentalGroup (Spec (.of (Polynomial k'))) (z.map (laumonFamilyPr₁ k')) →*
       GL (Fin m) E) (hσ₁ : Continuous (restrictScalarsRep b σ₁)) (Dline : Polynomial k')
     (hD : Dline ≠ 0) :
-    ∃ f : Polynomial k', f ≠ 0 ∧ Polynomial.X * Dline ∣ f ∧ ∀ (V' U' : B.Scheme) [IsNoetherian V'.1]
-      [IsNoetherian U'.1] (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)
+    ∃ f : Polynomial k', f ≠ 0 ∧ Polynomial.X * Dline ∣ f ∧ ∀ (V'
+        U' : B.Scheme) [IsNoetherian V'.obj]
+      [IsNoetherian U'.obj] (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)
       (jU : U' ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS) (g' : U' ⟶ V')
       [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
       [IsSeparated (B.inclusion.map g')]
@@ -156,7 +157,7 @@ public theorem exists_laumonFamily_lisseLocus
       ∀ r : ℕ, (LAdicSheaf.higherDirectImageShriek B ℓ g' jg'
         (LAdicSheaf.inverseImage jU
           (laumonFamilySheaf k' B hS b ψ' n₀ c z p₀ σ₁ hσ₁).toLAdicSheaf) r).IsLisse := by
-  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
+  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
     inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
   exact exists_ne_zero_dvd_forall_isLisse_higherDirectImageShriek B ℓ hL
     (laumonFamilyProjection k' B hS hL) _

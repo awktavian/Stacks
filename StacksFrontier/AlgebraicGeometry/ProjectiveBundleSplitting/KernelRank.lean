@@ -57,7 +57,7 @@ namespace Stacks.ProjectiveBundleSplitting
 Tag 0B8M, with the Tag 01CS twin crossed once by
 `Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry`. -/
 theorem isFiniteLocallyFreeOfRank_one_of_isInvertible {P : Scheme.{u}} (L : P.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
   (Stacks.SheafOfModules.Scheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one P L).mp
     ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hL)
@@ -67,7 +67,7 @@ of an epimorphism onto an invertible module is short exact, its third term has r
 rank is additive along a short exact sequence of finite locally free modules. -/
 theorem rank_eq_succ_of_epi_isInvertible {P : Scheme.{u}} {M L : P.Modules} (q : M ⟶ L)
     (hq : Epi q)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L)
     (n r : ℕ)
     (hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M n)
     (hker : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
@@ -85,7 +85,7 @@ rank: that rank is forced by additivity. This is the field `sub_rank` of
 `Stacks.Divisors.BundleSplittingDatum`, with the value of the rank no longer assumed. -/
 theorem isFiniteLocallyFreeOfRank_kernel_succ {P : Scheme.{u}} {M L : P.Modules} (q : M ⟶ L)
     (hq : Epi q)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L)
     (m r : ℕ)
     (hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M (m + 2))
     (hker : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}

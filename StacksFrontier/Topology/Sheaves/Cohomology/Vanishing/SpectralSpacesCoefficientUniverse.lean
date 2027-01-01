@@ -152,6 +152,7 @@ theorem subsingleton_sheafH_of_topologicalKrullDim_le_of_coefficients (d : ℕ) 
   let E : Sheaf (Opens.grothendieckTopology (ULift.{w} X)) AddCommGrpCat.{max u w} ≌
       Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u w} :=
     sheafEquivOfOpensOrderIso e hd
+  have : E.functor.PreservesZeroMorphisms := E.functor.preservesZeroMorphisms_of_isLeftAdjoint
   have : E.functor.Additive := E.functor.additive_of_preserves_binary_products
   exact subsingleton_ext_of_iso_source
     (constantSheafIsoOfOpensOrderIso e hd (AddCommGrpCat.of (ULift.{max u w} ℤ))) q

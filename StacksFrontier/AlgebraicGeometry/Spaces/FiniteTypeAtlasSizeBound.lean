@@ -104,37 +104,37 @@ theorem exists_atlas_size_le_of_isLocallyOfFiniteType
     (t : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS)))) (ht : IsLocallyOfFiniteType B S hS t)
     (μ : Cardinal.{u}) (hμ : μ < B.cutoff)
     (hT₀ : ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-      U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+      U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
         #(F.obj (op U)) ≤ μ) :
     ∃ (A : BigFppfOver B S hS) (a : yoneda.obj A ⟶ F),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a ∧
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a ∧
-      A.left.1.size ≤ max (2 ^ S.size) μ := by
+      A.left.obj.size ≤ max (2 ^ S.size) μ := by
   classical
   let κ := max (2 ^ S.size) μ
   have hκ0 : ℵ₀ ≤ κ := (S.aleph0_le_size.trans (cantor S.size).le).trans (le_max_left _ _)
   have hSκ : S.size ≤ κ := (cantor S.size).le.trans (le_max_left _ _)
   have hκ : κ < B.cutoff := max_lt (B.cutoff_isStrongPrelimit hS) hμ
-  let I := Σ d : finiteTypeFieldBaseData S, F.obj (op (fieldBaseOver B S hS d.1))
+  let I := Σ d : finiteTypeFieldBaseData S, F.obj (op (fieldBaseOver B S hS d.val))
   have hI : #I ≤ κ := by
     apply sigma_cardinal_le _ hκ0
     · exact ((Cardinal.mk_subtype_le _).trans (fieldBaseData_cardinal_le S)).trans
         (le_max_left _ _)
     · intro d
-      let : Field (FreeCommRing S.size.out ⧸ d.1.2.1.1) := fieldBaseField S d.1
-      exact (hT₀ (fieldBaseOver B S hS d.1) (FreeCommRing S.size.out ⧸ d.1.2.1.1) rfl
-        ⟨d.2.1, d.2.2⟩).trans (le_max_right _ _)
+      let : Field (FreeCommRing S.size.out ⧸ d.val.2.1.val) := fieldBaseField S d.val
+      exact (hT₀ (fieldBaseOver B S hS d.val) (FreeCommRing S.size.out ⧸ d.val.2.1.val) rfl
+        ⟨d.property.1, d.property.2⟩).trans (le_max_right _ _)
   let p : I → FieldValuedPoint B S hS F := fun i =>
-    let : Field (FreeCommRing S.size.out ⧸ i.1.1.2.1.1) := fieldBaseField S i.1.1
-    { carrier := FreeCommRing S.size.out ⧸ i.1.1.2.1.1
-      contained := fieldBase_spec_mem B S hS i.1.1
-      toBase := fieldBaseMap S i.1.1
+    let : Field (FreeCommRing S.size.out ⧸ i.1.val.2.1.val) := fieldBaseField S i.1.val
+    { carrier := FreeCommRing S.size.out ⧸ i.1.val.2.1.val
+      contained := fieldBase_spec_mem B S hS i.1.val
+      toBase := fieldBaseMap S i.1.val
       value := i.2 }
   have hft (i : I) : IsFiniteTypePoint B S hS F ((p i).class B S hS F) :=
     ⟨p i, rfl, isLocallyOfFiniteType_yonedaEquiv_symm_of_isLocallyOfFiniteType hF t
-      (fieldBaseOver B S hS i.1.1) i.2 i.1.2.1⟩
+      (fieldBaseOver B S hS i.1.val) i.2 i.1.property.1⟩
   choose U φ q hUaff hφ _ hmap using fun i =>
     (isFiniteTypePoint_iff_exists_isAffine_isClosed_etaleChart B S hS F hF _).1 (hft i)
   have hsizeU (i : I) : ((BigFppfOver.toScheme B S hS).obj (U i)).size ≤ κ := by
@@ -167,12 +167,13 @@ theorem exists_atlas_size_le_of_isLocallyOfFiniteType
         locallyOfFiniteType_of_isLocallyOfFiniteType_comp hF t ht _ _ hr
       have : QuasiCompact r.toBase := quasiCompact_of_spec_field r.toBase
       obtain ⟨d, e, he⟩ := exists_finiteTypeFieldBaseMap S r.carrier r.toBase
-      let : Field (FreeCommRing S.size.out ⧸ d.1.2.1.1) := fieldBaseField S d.1
-      have hw : Spec.map (CommRingCat.ofHom e.symm.toRingHom) ≫ r.toBase = fieldBaseMap S d.1 := by
+      let : Field (FreeCommRing S.size.out ⧸ d.val.2.1.val) := fieldBaseField S d.val
+      have hw : Spec.map (CommRingCat.ofHom
+          e.symm.toRingHom) ≫ r.toBase = fieldBaseMap S d.val := by
         have : CommRingCat.ofHom e.toRingHom ≫ CommRingCat.ofHom e.symm.toRingHom = 𝟙 _ :=
           CommRingCat.hom_ext <| RingHom.ext e.symm_apply_apply
         rw [← he, ← Category.assoc, ← Spec.map_comp, this, Spec.map_id, Category.id_comp]
-      let g : fieldBaseOver B S hS d.1 ⟶ r.siteObject B S hS F :=
+      let g : fieldBaseOver B S hS d.val ⟶ r.siteObject B S hS F :=
         Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom e.symm.toRingHom)))
           (by apply ObjectProperty.hom_ext; exact hw)
       let i : I := ⟨d, F.map g.op r.value⟩
@@ -184,7 +185,7 @@ theorem exists_atlas_size_le_of_isLocallyOfFiniteType
     exact fun x => by_contra fun hx => Set.notMem_empty x (hcl.symm.subset hx)
   refine ⟨Z, a, (presheafSurjective_iff_isSurjective_yoneda B S hS F hF Z a).2 hsurj,
     (isEtale_iff_presheaf_of_yoneda B S hS a).1 hetale, ?_⟩
-  show ((BigFppfOver.toScheme B S hS).obj Z).size ≤ κ
+  change ((BigFppfOver.toScheme B S hS).obj Z).size ≤ κ
   rcases isEmpty_or_nonempty I with hIe | hIne
   · refine (size_le_aleph0_of_isEmpty _ ⟨fun z => ?_⟩).trans hκ0
     obtain ⟨i, -⟩ := hcov z

@@ -112,11 +112,12 @@ immersion `i : V ⟶ S`, the restriction of a family of cycles on the fibres of 
 of `X ×_S V ⟶ V` along the tautological cartesian square is the base change along `i`. -/
 theorem restrictedFamily_eq_baseChangeFamily {X S V : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (i : V ⟶ S) [IsOpenImmersion i] (r : ℕ) (α : FamilyOfCycles f r) :
-    (restrictedFamily f (pullback.snd f i) (pullback.fst f i) i pullback.condition r α).1 =
+    (restrictedFamily f (pullback.snd f i) (pullback.fst f i) i pullback.condition r α).val =
       baseChangeFamily f i r α := by
   funext t
   refine fiberCycleGroup_ext fun x ↦ ?_
-  rw [(restrictedFamily f (pullback.snd f i) (pullback.fst f i) i pullback.condition r α).2 t x,
+  rw [(restrictedFamily f (pullback.snd f i) (pullback.fst f i) i pullback.condition r
+      α).property t x,
     baseChangeFamily_apply_of_isIso_residueFieldMap f i t r α x]
 
 /-! ### Changing the square along which one restricts -/
@@ -146,11 +147,11 @@ theorem restrictedFamily_apply_eq_fiberCycleRestrict {W T U₁ U₂ V : Scheme.{
     [IsOpenImmersion j₂] (i : V ⟶ T) [IsOpenImmersion i] (h₁ : j₁ ≫ p = p₁ ≫ i)
     (h₂ : j₂ ≫ p = p₂ ≫ i) (e : U₁ ⟶ U₂) [IsOpenImmersion e] (he₁ : e ≫ j₂ = j₁)
     (he₂ : e ≫ p₂ = p₁) (r : ℕ) (β : FamilyOfCycles p r) (t : V) :
-    (restrictedFamily p p₁ j₁ i h₁ r β).1 t =
-      fiberCycleRestrict p₂ p₁ e he₂ t r ((restrictedFamily p p₂ j₂ i h₂ r β).1 t) := by
+    (restrictedFamily p p₁ j₁ i h₁ r β).val t =
+      fiberCycleRestrict p₂ p₁ e he₂ t r ((restrictedFamily p p₂ j₂ i h₂ r β).val t) := by
   refine fiberCycleGroup_ext fun x ↦ ?_
-  rw [(restrictedFamily p p₁ j₁ i h₁ r β).2 t x, fiberCycleRestrict_apply,
-    (restrictedFamily p p₂ j₂ i h₂ r β).2 t,
+  rw [(restrictedFamily p p₁ j₁ i h₁ r β).property t x, fiberCycleRestrict_apply,
+    (restrictedFamily p p₂ j₂ i h₂ r β).property t,
     restrictedFiberMap_eq_fiberRestrict_comp p p₁ p₂ j₁ j₂ i h₁ h₂ e he₁ he₂ t,
     Scheme.Hom.comp_apply]
 
@@ -159,7 +160,7 @@ cycles along the top edge. -/
 theorem restrictedFamily_id_apply {W T U : Scheme.{u}} (p : W ⟶ T) [LocallyOfFiniteType p]
     (p₁ : U ⟶ T) [LocallyOfFiniteType p₁] (j : U ⟶ W) [IsOpenImmersion j]
     (h : j ≫ p = p₁ ≫ 𝟙 T) (h' : j ≫ p = p₁) (r : ℕ) (β : FamilyOfCycles p r) (t : T) :
-    (restrictedFamily p p₁ j (𝟙 T) h r β).1 t = fiberCycleRestrict p p₁ j h' t r (β t) := by
+    (restrictedFamily p p₁ j (𝟙 T) h r β).val t = fiberCycleRestrict p p₁ j h' t r (β t) := by
   have hmap : restrictedFiberMap p p₁ j (𝟙 T) h t = fiberRestrict p p₁ j h' t := by
     refine fiber_hom_ext p t ?_ ?_
     · exact (restrictedFiberMap_fiberι p p₁ j (𝟙 T) h t).trans
@@ -167,7 +168,7 @@ theorem restrictedFamily_id_apply {W T U : Scheme.{u}} (p : W ⟶ T) [LocallyOfF
     · refine (restrictedFiberMap_comp_fiberToSpecResidueField p p₁ j (𝟙 T) h t).trans ?_
       simp [fiberRestrict_fiberToSpecResidueField]
   refine fiberCycleGroup_ext fun x ↦ ?_
-  rw [(restrictedFamily p p₁ j (𝟙 T) h r β).2 t x, fiberCycleRestrict_apply, ← hmap]
+  rw [(restrictedFamily p p₁ j (𝟙 T) h r β).property t x, fiberCycleRestrict_apply, ← hmap]
   rfl
 
 /-- **Rigidity at one point.** Two families of cycles whose restrictions along a cartesian
@@ -177,14 +178,15 @@ theorem fiberCycle_eq_of_restrictedFamily_apply_eq_of_isPullback {W T W₁ T₁ 
     [IsOpenImmersion j] (i : T₁ ⟶ T) [IsOpenImmersion i] (h : j ≫ p = p₁ ≫ i)
     (hrange : (p : W → T) ⁻¹' Set.range (i : T₁ → T) ⊆ Set.range (j : W₁ → W)) {r : ℕ}
     (β γ : FamilyOfCycles p r) (t : T₁)
-    (hres : (restrictedFamily p p₁ j i h r β).1 t = (restrictedFamily p p₁ j i h r γ).1 t) :
+    (hres : (restrictedFamily p p₁ j i h r β).val t = (restrictedFamily p p₁ j i h r γ).val t) :
     β (i t) = γ (i t) := by
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro y
   obtain ⟨x, rfl⟩ :=
     surjective_restrictedFiberMap_of_preimage_subset_range p p₁ j i h hrange t y
-  simpa only [(restrictedFamily p p₁ j i h r β).2 t x, (restrictedFamily p p₁ j i h r γ).2 t x]
+  simpa only [(restrictedFamily p p₁ j i h r β).property t x,
+      (restrictedFamily p p₁ j i h r γ).property t x]
     using congrArg (fun c : FiberCycleGroup p₁ t r ↦ (c : AlgebraicCycle (p₁.fiber t) ℤ) x) hres
 
 /-- Restriction along a square of open immersions at a point `t` only depends on the member of
@@ -193,9 +195,10 @@ theorem restrictedFamily_apply_congr {W T W₁ T₁ : Scheme.{u}} (p : W ⟶ T) 
     (p₁ : W₁ ⟶ T₁) [LocallyOfFiniteType p₁] (j : W₁ ⟶ W) [IsOpenImmersion j] (i : T₁ ⟶ T)
     [IsOpenImmersion i] (h : j ≫ p = p₁ ≫ i) {r : ℕ} (β γ : FamilyOfCycles p r) (t : T₁)
     (he : β (i t) = γ (i t)) :
-    (restrictedFamily p p₁ j i h r β).1 t = (restrictedFamily p p₁ j i h r γ).1 t := by
+    (restrictedFamily p p₁ j i h r β).val t = (restrictedFamily p p₁ j i h r γ).val t := by
   refine fiberCycleGroup_ext fun x ↦ ?_
-  rw [(restrictedFamily p p₁ j i h r β).2 t x, (restrictedFamily p p₁ j i h r γ).2 t x, he]
+  rw [(restrictedFamily p p₁ j i h r β).property t x,
+      (restrictedFamily p p₁ j i h r γ).property t x, he]
 
 /-! ### Restriction of fibrewise cycles along a composite -/
 
@@ -247,7 +250,7 @@ theorem restrictedFamily_baseChangeFamily {X S T V : Scheme.{u}} (f : X ⟶ S)
     (hj₁ : j ≫ pullback.fst f g = pullback.fst f h)
     (hj₂ : j ≫ pullback.snd f g = pullback.snd f h ≫ i) (r : ℕ) (α : FamilyOfCycles f r) :
     (restrictedFamily (pullback.snd f g) (pullback.snd f h) j i hj₂ r
-        (baseChangeFamily f g r α)).1 = baseChangeFamily f h r α := by
+        (baseChangeFamily f g r α)).val = baseChangeFamily f h r α := by
   subst hh
   funext t
   let e := pullbackLeftPullbackSndIso f g i

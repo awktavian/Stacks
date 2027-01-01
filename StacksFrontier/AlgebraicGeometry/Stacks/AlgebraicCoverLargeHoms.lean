@@ -101,7 +101,7 @@ theorem isAlgebraicStack_of_smoothSurjectiveCoverLargeHoms
         unit_vertical := fun _ => by
           simp only [Iso.refl_hom, NatTrans.id_app]; exact IsHomLift.id rfl
         counit_vertical := fun _ => by
-          simp only [Iso.refl_hom, NatTrans.id_app]; exact IsHomLift.id rfl } 𝒵.2
+          simp only [Iso.refl_hom, NatTrans.id_app]; exact IsHomLift.id rfl } 𝒵.property
   let 𝒵' : CatFiberedInGroupoids.{u, max u v, u + 1, max (u + 1) w} (BigFppfOver B S hS) :=
     ⟨𝒵base, h𝒵fib⟩
   let up : 𝒵.val ⥤ᵇ 𝒵'.val := { toFunctor := e.functor, w := hfunctor }
@@ -140,7 +140,7 @@ theorem isAlgebraicStack_of_smoothSurjectiveCoverLargeHoms
   have lift' := fun P => relativeProperty_of_equivalences B S hS P
     (𝒳' := 𝒵) (𝒴' := 𝒴) (𝒳 := 𝒵') (𝒴 := 𝒴) atlas (a' ≫ q).hom up (BasedFunctor.id _)
     (Iso.refl _)
-  exact ⟨𝒴.2, ⟨hstack, hstack.isStackInGroupoids 𝒴.2⟩, hdiagonal, U, atlas, hatlas,
+  exact ⟨𝒴.property, ⟨hstack, hstack.isStackInGroupoids 𝒴.property⟩, hdiagonal, U, atlas, hatlas,
     fun V y hy F hF hh => ⟨lift' _ hcsurj V y hy F hF hh, lift' _ hcsmooth V y hy F hF hh⟩⟩
 
 /-- **Algebraicity along an étale surjective cover, in large universes.** Let `q : 𝒲 ⟶ 𝒴` be a

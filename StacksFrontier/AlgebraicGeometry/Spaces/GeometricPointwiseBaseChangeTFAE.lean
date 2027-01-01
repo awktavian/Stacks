@@ -16,6 +16,9 @@ of schemes over the square; they hold on one such diagram with `U' ⟶ X'` surje
 * `AlgebraicGeometry.Space.tfae_geometricPointwiseBaseChange`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 /- Instances that come into scope here only through the base versions of imported modules,
 and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
 attribute [-instance] SheafOfModules.hasBinBiprod
@@ -28,14 +31,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] BaseChangeChart.isOpenImmersion_incU BaseChangeChart.isOpenImmersion_incV
   BaseChangeChart.isOpenImmersion_incV'
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective

@@ -104,19 +104,23 @@ variable {X : RingedSpace.{u, u}} (U : Opens X.carrier)
 
 /-- Passing from an open of `U` to the corresponding object of `Opens X / U` is continuous, in
 the spelling of the two ringed sites. -/
-instance openSubspaceEquivalenceFunctorIsContinuous :
+theorem openSubspaceEquivalenceFunctorIsContinuous :
     U.overEquivalence.symm.functor.IsContinuous
       (ringedSite (openSubspace U).sheaf).J ((ringedSite X.sheaf).over U).J :=
   inferInstanceAs (U.overEquivalence.inverse.IsContinuous
     (Opens.grothendieckTopology ↥U) ((Opens.grothendieckTopology X.carrier).over U))
 
+attribute [local instance] Stacks.SheafOfModules.openSubspaceEquivalenceFunctorIsContinuous
+
 /-- Passing from an object of `Opens X / U` to the corresponding open of `U` is continuous, in
 the spelling of the two ringed sites. -/
-instance openSubspaceEquivalenceInverseIsContinuous :
+theorem openSubspaceEquivalenceInverseIsContinuous :
     U.overEquivalence.symm.inverse.IsContinuous
       ((ringedSite X.sheaf).over U).J (ringedSite (openSubspace U).sheaf).J :=
   inferInstanceAs (U.overEquivalence.functor.IsContinuous
     ((Opens.grothendieckTopology X.carrier).over U) (Opens.grothendieckTopology ↥U))
+
+attribute [local instance] Stacks.SheafOfModules.openSubspaceEquivalenceInverseIsContinuous
 
 /-- The structure map of `Stacks.SheafOfModules.openSubspaceEquiv`, read as the structure map of
 an equivalence of ringed sites. It is `Stacks.SheafOfModules.openSubspaceStructureMap`, the
@@ -129,8 +133,10 @@ abbrev openSubspacePhi :
   openSubspaceStructureMap U
 
 /-- The structure map of the open subspace is invertible: it is an identity. -/
-instance isIso_openSubspacePhi : IsIso (openSubspacePhi U) :=
+theorem isIso_openSubspacePhi : IsIso (openSubspacePhi U) :=
   inferInstanceAs (IsIso (𝟙 _))
+
+attribute [local instance] Stacks.SheafOfModules.isIso_openSubspacePhi
 
 /-- The pushforward along the structure map is the forward functor of
 `Stacks.SheafOfModules.openSubspaceEquiv`. -/
@@ -234,8 +240,12 @@ def openSubspaceHomologyGradedAlgebraHom
       U.overEquivalence.symm (openSubspacePhi U) (hφ := isIso_openSubspacePhi U))
     U.overEquivalence.symm (openSubspacePhi U) P
 
+omit [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
+    [(Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify ((Opens.grothendieckTopology X.carrier).over U) AddCommGrpCat.{u}]
+    [((Opens.grothendieckTopology X.carrier).over U).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **Every degree of the identification is an isomorphism.** -/
-instance isIso_openSubspaceHomologyGradedAlgebraHom_app
+theorem isIso_openSubspaceHomologyGradedAlgebraHom_app
     (P : CochainComplex
       (_root_.SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf ((ringedSite X.sheaf).over U).O)) ℤ) (n : ℤ) :
@@ -252,6 +262,8 @@ instance isIso_openSubspaceHomologyGradedAlgebraHom_app
       (X := (ringedSite X.sheaf).over U) (Y := ringedSite (openSubspace U).sheaf)
       U.overEquivalence.symm (openSubspacePhi U) (hφ := isIso_openSubspacePhi U))
     U.overEquivalence.symm (openSubspacePhi U) P n
+
+attribute [local instance] Stacks.SheafOfModules.isIso_openSubspaceHomologyGradedAlgebraHom_app
 
 omit [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]

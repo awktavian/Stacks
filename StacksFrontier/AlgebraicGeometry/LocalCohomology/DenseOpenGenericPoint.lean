@@ -160,7 +160,7 @@ theorem preimage_puncturedSpectrum_of_map_maximalIdeal {R S : CommRingCat.{u}} [
       IsLocalRing.maximalIdeal (ToType S)) :
     Spec.map φ ⁻¹ᵁ puncturedSpectrum R = puncturedSpectrum S := by
   have hloc : IsLocalHom φ.hom :=
-    ((IsLocalRing.local_hom_TFAE φ.hom).out 3 1).mp (le_of_eq hφ)
+    ((IsLocalRing.local_hom_tfae φ.hom).out 3 1).mp (le_of_eq hφ)
   refine TopologicalSpace.Opens.ext (Set.ext fun x => ?_)
   change PrimeSpectrum.comap φ.hom x ≠ IsLocalRing.closedPoint (ToType R) ↔
     x ≠ IsLocalRing.closedPoint (ToType S)

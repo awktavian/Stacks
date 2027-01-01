@@ -100,27 +100,27 @@ degree-zero homogeneous morphism commutes with the differentials, by
 def gradedCocyclesMapOf (ψ : (rightModuleCategory.{v} C).Cocycle M N) (X : C.Obj) (n : ℤ) :
     gradedCocycles M X n →ₗ[R] gradedCocycles N X n :=
   LinearMap.codRestrict _
-    ((ψ.1.1 ⟨X, n, n, add_zero n⟩).comp (gradedCocycles M X n).subtype)
+    ((ψ.val.val ⟨X, n, n, add_zero n⟩).comp (gradedCocycles M X n).subtype)
     fun a => by
       rw [mem_gradedCocycles]
-      change N.d (rfl : n + 1 = n + 1) (app ψ.1 (add_zero n) (a : M.obj X n)) = 0
-      rw [app_d_of_closed ψ.2 (rfl : n + 1 = n + 1) (a : M.obj X n),
-        show M.d (rfl : n + 1 = n + 1) (a : M.obj X n) = 0 from mem_gradedCocycles.1 a.2,
+      change N.d (rfl : n + 1 = n + 1) (app ψ.val (add_zero n) (a : M.obj X n)) = 0
+      rw [app_d_of_closed ψ.property (rfl : n + 1 = n + 1) (a : M.obj X n),
+        show M.d (rfl : n + 1 = n + 1) (a : M.obj X n) = 0 from mem_gradedCocycles.1 a.property,
         app_zero]
 
 /-- The underlying element of the image of a cocycle under `gradedCocyclesMapOf ψ X n` is the
 image of the underlying element under `ψ`. -/
 @[simp] theorem gradedCocyclesMapOf_val (ψ : (rightModuleCategory.{v} C).Cocycle M N) (X : C.Obj)
     (n : ℤ) (a : gradedCocycles M X n) :
-    (gradedCocyclesMapOf ψ X n a : N.obj X n) = app ψ.1 (add_zero n) (a : M.obj X n) := rfl
+    (gradedCocyclesMapOf ψ X n a : N.obj X n) = app ψ.val (add_zero n) (a : M.obj X n) := rfl
 
 /-- The induced map on cocycles commutes with the differential into the cocycles: both sides are
 the morphism applied after the differential. -/
 theorem gradedCocyclesMapOf_comp_gradedToCocycles (ψ : (rightModuleCategory.{v} C).Cocycle M N)
     (X : C.Obj) {i n : ℤ} (h : i + 1 = n) :
     (gradedCocyclesMapOf ψ X n).comp (gradedToCocycles M X h) =
-      (gradedToCocycles N X h).comp (ψ.1.1 ⟨X, i, i, add_zero i⟩) :=
-  LinearMap.ext fun a => Subtype.ext (app_d_of_closed ψ.2 h a).symm
+      (gradedToCocycles N X h).comp (ψ.val.val ⟨X, i, i, add_zero i⟩) :=
+  LinearMap.ext fun a => Subtype.ext (app_d_of_closed ψ.property h a).symm
 
 /-- The induced map carries the degree-`n` coboundaries of `M X` into those of `N X`. -/
 theorem gradedBoundaries_le_comap_gradedCocyclesMapOf
@@ -131,7 +131,7 @@ theorem gradedBoundaries_le_comap_gradedCocyclesMapOf
   rintro _ ⟨a, rfl⟩
   refine Submodule.mem_comap.2 ?_
   rw [gradedBoundaries_eq_range N X h]
-  exact ⟨app ψ.1 (add_zero (n - 1)) a,
+  exact ⟨app ψ.val (add_zero (n - 1)) a,
     (LinearMap.congr_fun (gradedCocyclesMapOf_comp_gradedToCocycles ψ X h) a).symm⟩
 
 /-- **The map induced on the degree-`n` explicit cohomology of `M X` by a morphism of
@@ -159,7 +159,7 @@ def shiftCocycle (ψ : (rightModuleCategory.{v} C).Cocycle M N) (n : ℤ) :
 
 /-- The underlying morphism of `shiftCocycle ψ n` is the shift `shiftMap ψ.1 n`. -/
 @[simp] theorem shiftCocycle_val (ψ : (rightModuleCategory.{v} C).Cocycle M N) (n : ℤ) :
-    (shiftCocycle ψ n).1 = shiftMap ψ.1 n := rfl
+    (shiftCocycle ψ n).val = shiftMap ψ.val n := rfl
 
 /-- The shift functor of `K(Mod^dg(C))` carries the homotopy class of a closed degree-zero
 morphism to the class of its shift. -/
@@ -184,7 +184,7 @@ theorem homKEquivGradedCohomology_comp (ψ : (rightModuleCategory.{v} C).Cocycle
   Quotient.inductionOn g fun f =>
     (homKEquivGradedCohomology_mk N X ((rightModuleCategory.{v} C).compCocycle ψ f)).trans
       ((congrArg Submodule.Quotient.mk
-            (Subtype.ext (app_homComp_zero ψ.1 f.1 (by omega) 0 (zero_add 0) (C.id X)) :
+            (Subtype.ext (app_homComp_zero ψ.val f.val (by omega) 0 (zero_add 0) (C.id X)) :
               yonedaCocyclesEquiv N X 0 ((rightModuleCategory.{v} C).compCocycle ψ f) =
                 gradedCocyclesMapOf ψ X 0 (yonedaCocyclesEquiv M X 0 f))).trans
         (congrArg (gradedCohomologyMapOf ψ X 0)
@@ -210,7 +210,7 @@ theorem gradedCohomologyShiftEquiv_gradedCohomologyMapOf
     refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
     rw [gradedCocyclesShiftEquiv'_rfl, gradedCocyclesShiftEquiv_val, gradedCocyclesMapOf_val,
       gradedCocyclesMapOf_val, gradedCocyclesShiftEquiv'_rfl, gradedCocyclesShiftEquiv_val,
-      shiftCocycle_val, app_shiftMap ψ.1 n (add_zero i) (a : (shift M n).obj X i), mul_zero,
+      shiftCocycle_val, app_shiftMap ψ.val n (add_zero i) (a : (shift M n).obj X i), mul_zero,
       Int.natAbs_zero, pow_zero, one_smul]
 
 /-! ### The first link, natural in the module variable -/

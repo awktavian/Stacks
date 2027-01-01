@@ -82,9 +82,9 @@ def chartDetSpecPresentationIso (L : PerfectTwoTermAmplitude X) (V : X.affineOpe
     letI := P.finite 0
     letI := P.projective 0
     chartDetSpec L V ≅
-      tilde (ModuleCat.of Γ(X, (V.1 : X.Opens))
+      tilde (ModuleCat.of Γ(X, (V.val : X.Opens))
         (TwoTermComplex.determinantLine (P.complex.d (-1) 0).hom)) :=
-  specDetPresentationIso Γ(X, (V.1 : X.Opens)) (chartObj L V) P
+  specDetPresentationIso Γ(X, (V.val : X.Opens)) (chartObj L V) P
 
 /-- **The determinant of `L` on an affine open is the determinant line of a presentation of the
 chart complex.** The comparison `AlgebraicGeometry.DeterminantTwoTerm.chartDetSpecPresentationIso`,
@@ -98,14 +98,14 @@ def chartDetPresentationIso (L : PerfectTwoTermAmplitude X) (V : X.affineOpens)
     letI := P.finite 0
     letI := P.projective 0
     chartDet L V ≅
-      (Scheme.Modules.pullback V.2.isoSpec.hom).obj
-        (tilde (ModuleCat.of Γ(X, (V.1 : X.Opens))
+      (Scheme.Modules.pullback V.property.isoSpec.hom).obj
+        (tilde (ModuleCat.of Γ(X, (V.val : X.Opens))
           (TwoTermComplex.determinantLine (P.complex.d (-1) 0).hom))) :=
   letI := P.finite (-1)
   letI := P.projective (-1)
   letI := P.finite 0
   letI := P.projective 0
-  (Scheme.Modules.pullback V.2.isoSpec.hom).mapIso (chartDetSpecPresentationIso L V P)
+  (Scheme.Modules.pullback V.property.isoSpec.hom).mapIso (chartDetSpecPresentationIso L V P)
 
 /-- **The canonical element of the determinant of `L` on a chart is the canonical element of a
 presentation.** For a rank-zero `L` and a rank-zero two-term finite-projective presentation `P` of
@@ -124,10 +124,10 @@ theorem chartDetSpecPresentationIso_chartDelta {L : PerfectTwoTermAmplitude X}
     letI := P.finite 0
     letI := P.projective 0
     Scheme.Modules.Hom.app (chartDetSpecPresentationIso L V P).hom ⊤ (chartDelta hL V) =
-      (tilde.toOpen (ModuleCat.of Γ(X, (V.1 : X.Opens))
+      (tilde.toOpen (ModuleCat.of Γ(X, (V.val : X.Opens))
         (TwoTermComplex.determinantLine (P.complex.d (-1) 0).hom)) ⊤).hom
           (TwoTermComplex.delta (P.complex.d (-1) 0).hom hP) :=
-  specDetPresentationIso_specDelta Γ(X, (V.1 : X.Opens)) (chartObj L V) P hP
+  specDetPresentationIso_specDelta Γ(X, (V.val : X.Opens)) (chartObj L V) P hP
     (isRankZeroSpec_chartObj hL V)
 
 end AlgebraicGeometry.DeterminantTwoTerm

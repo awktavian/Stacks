@@ -91,28 +91,28 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Henselian
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra (U.scheme.left.1.presheaf.stalk U.point) R]
-  [IsLocalRing.IsHenselization (U.scheme.left.1.presheaf.stalk U.point)
-    (IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point)) R]
+  [Algebra (U.scheme.left.obj.presheaf.stalk U.point) R]
+  [IsLocalRing.IsHenselization (U.scheme.left.obj.presheaf.stalk U.point)
+    (IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point)) R]
   (hR : B.Contains (Spec (.of R)))
 
 /-- The canonical morphism of schemes `Spec(R) ⟶ W`: the spectrum of the henselization maps to
 the spectrum of the local ring of `W` at `w`, which maps to `W`. -/
-def specToScheme : Spec (.of R) ⟶ U.scheme.left.1 :=
-  Spec.map (CommRingCat.ofHom (algebraMap (U.scheme.left.1.presheaf.stalk U.point) R)) ≫
-    U.scheme.left.1.fromSpecStalk U.point
+def specToScheme : Spec (.of R) ⟶ U.scheme.left.obj :=
+  Spec.map (CommRingCat.ofHom (algebraMap (U.scheme.left.obj.presheaf.stalk U.point) R)) ≫
+    U.scheme.left.obj.fromSpecStalk U.point
 
 /-- `Spec(R) = Spec(𝒪^h_{X, x})`, as an object of the big fppf site over `S`. -/
 def henselianObj : BigFppfOver B S hS :=
-  Over.mk (⟨U.specToScheme R ≫ U.scheme.hom.1⟩ : B.obj hR ⟶ B.obj hS)
+  Over.mk (⟨U.specToScheme R ≫ U.scheme.hom.hom⟩ : B.obj hR ⟶ B.obj hS)
 
 /-- The canonical morphism `Spec(R) ⟶ W` of objects of the site. -/
 def toSchemeHom : U.henselianObj R hR ⟶ U.scheme :=
   Over.homMk ⟨U.specToScheme R⟩ rfl
 
 omit [IsLocalRing R]
-  [IsLocalRing.IsHenselization (U.scheme.left.1.presheaf.stalk U.point)
-    (IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point)) R] in
+  [IsLocalRing.IsHenselization (U.scheme.left.obj.presheaf.stalk U.point)
+    (IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point)) R] in
 /-- The underlying morphism of schemes of the canonical morphism `Spec(R) ⟶ W` of objects of
 the site is `AlgebraicGeometry.Space.ElementaryEtaleNeighborhood.specToScheme`. -/
 @[simp]
@@ -133,8 +133,8 @@ def toSpaceHom : U.henselianSpace R hR ⟶ (⟨F, hF⟩ : AlgebraicSpaces B S hS
   ObjectProperty.homMk (yoneda.map (U.toSchemeHom R hR) ≫ U.toSpace)
 
 omit [IsLocalRing R]
-  [IsLocalRing.IsHenselization (U.scheme.left.1.presheaf.stalk U.point)
-    (IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point)) R] in
+  [IsLocalRing.IsHenselization (U.scheme.left.obj.presheaf.stalk U.point)
+    (IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point)) R] in
 /-- **The canonical morphism `c_x` factors through the chart.** The morphism of presheaves
 underlying `c_x` is the morphism `Spec(R) ⟶ W` of the site followed by the structure morphism
 `W ⟶ X` of the neighborhood. -/
@@ -148,8 +148,8 @@ def henselianClosedPoint : points B S hS (U.henselianSpace R hR).obj :=
     (B.residueField_spec_contains (U.henselianObj R hR).left.property
       (IsLocalRing.closedPoint R))
 
-omit [IsLocalRing.IsHenselization (U.scheme.left.1.presheaf.stalk U.point)
-  (IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point)) R] in
+omit [IsLocalRing.IsHenselization (U.scheme.left.obj.presheaf.stalk U.point)
+  (IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point)) R] in
 /-- The scheme point underlying `𝔪^h_x` is the closed point of `Spec(R)`. -/
 theorem pointsToScheme_henselianClosedPoint :
     pointsToScheme B S hS (U.henselianObj R hR) (U.henselianClosedPoint R hR) =
@@ -163,18 +163,18 @@ map of a henselization is local, so it carries the closed point to the closed po
 theorem specToScheme_closedPoint :
     U.specToScheme R (IsLocalRing.closedPoint R) = U.point := by
   have hlocal : IsLocalHom
-      (algebraMap (U.scheme.left.1.presheaf.stalk U.point) R) :=
+      (algebraMap (U.scheme.left.obj.presheaf.stalk U.point) R) :=
     IsLocalRing.IsHenselization.isLocalHom
-      (L := IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point))
+      (L := IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
   have hspec : (Spec.map (CommRingCat.ofHom
-        (algebraMap (U.scheme.left.1.presheaf.stalk U.point) R)))
+        (algebraMap (U.scheme.left.obj.presheaf.stalk U.point) R)))
           (IsLocalRing.closedPoint R) =
-      IsLocalRing.closedPoint (U.scheme.left.1.presheaf.stalk U.point) := by
-    show PrimeSpectrum.comap _ (IsLocalRing.closedPoint R) = _
+      IsLocalRing.closedPoint (U.scheme.left.obj.presheaf.stalk U.point) := by
+    change PrimeSpectrum.comap _ (IsLocalRing.closedPoint R) = _
     exact IsLocalRing.comap_closedPoint _
-  show U.scheme.left.1.fromSpecStalk U.point
+  change U.scheme.left.obj.fromSpecStalk U.point
       ((Spec.map (CommRingCat.ofHom
-        (algebraMap (U.scheme.left.1.presheaf.stalk U.point) R)))
+        (algebraMap (U.scheme.left.obj.presheaf.stalk U.point) R)))
           (IsLocalRing.closedPoint R)) = U.point
   rw [hspec]
   exact Scheme.fromSpecStalk_closedPoint

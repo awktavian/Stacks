@@ -28,6 +28,17 @@ concludes.
 * `AlgebraicGeometry.Space.exists_hasTorAmplitude_derivedModulePushforward_structureSheaf`
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.instIsClosedUnderExtensionsQuasicoherentSheavesSchemeUniverse
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -35,8 +46,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -50,7 +59,7 @@ morphism `f : X ⟶ Y` to a quasi-compact and quasi-separated algebraic space `Y
 theorem exists_hasTorAmplitude_derivedModulePushforward_structureSheaf
     (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hfl : IsFlat B S hS f.hom)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) :
     ∃ N : ℤ, Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
       (smallEtaleDerivedTensorProduct B S hS Y) ((derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj
@@ -59,7 +68,7 @@ theorem exists_hasTorAmplitude_derivedModulePushforward_structureSheaf
   let OX := (DerivedCategory.singleFunctor (SheafOfModules.{u}
     (ringedToposStructureRingSheaf B S hS X)) 0).obj
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X))
-  have hOX : QcohDerived B S hS X OX := (derivedStructureSheaf B S hS X.1 X.2).property
+  have hOX : QcohDerived B S hS X OX := (derivedStructureSheaf B S hS X.obj X.property).property
   refine ⟨N, (hasTorAmplitude_iff_hasTorAmplitudeOnQuasicoherent_standardModel hZ Y hYqs _ _
     (qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs OX hOX) 0 N).2
       fun F hF i hi => ?_⟩
@@ -88,7 +97,7 @@ theorem exists_hasTorAmplitude_derivedModulePushforward_structureSheaf
     have := keyLE ((tensorPullbackFunctor f
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X))).obj F)
     exact DerivedCategory.TStructure.t.isLE_of_iso eM.symm 0
-  let e := (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).mapIso
+  let e := (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).mapIso
     (@asIso _ _ _ _ (smallEtaleProjectionFormulaMap B S hS f OX
       ((DerivedCategory.singleFunctor _ 0).obj F))
       (isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs OX hOX _ hFq))

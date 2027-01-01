@@ -191,7 +191,7 @@ private theorem exists_differenceSequences_core (k : Type u) [Field k] {X : Sche
     denominatorIdeal_isQuasicoherent X L s hLinv
   have htq : (tensorModulesDecl X (denominatorIdeal X L s) G).IsQuasicoherent :=
     @AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace _ _ hIq hGq
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hLinv
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hLinv
   have hGLcoh : (tensorModulesDecl X G L).IsCoherent :=
     AlgebraicGeometry.SheafOfModules.isCoherent_tensorSheaf_of_isInvertible X G L
   -- the product `ℐ𝒢`, as the image of the action, is a quasi-coherent submodule of `𝒢`
@@ -200,7 +200,7 @@ private theorem exists_differenceSequences_core (k : Type u) [Field k] {X : Sche
       Stacks.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel
         (M := tensorModulesDecl X (denominatorIdeal X L s) G) (N := G)
         (denominatorIdealAction X L G s)
-    show (kernel (cokernel.π (denominatorIdealAction X L G s))).IsQuasicoherent
+    change (kernel (cokernel.π (denominatorIdealAction X L G s))).IsQuasicoherent
     exact @Stacks.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel X G _
       (cokernel.π (denominatorIdealAction X L G s)) inferInstance hcoker
   have hιmono : Mono (denominatorIdealTimesModuleι X L G s) :=
@@ -252,7 +252,7 @@ spelling of the category and the `Stacks.SheafOfModules.TensorSheafification.ten
 which are definitionally but not syntactically the ones [Stacks, Tag 02P2] is stated at. -/
 theorem exists_differenceSequences_of_supp_eq_univ (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (G : X.Modules) (hG : SheafOfModules.IsCoherent G) (hG0 : natDimSupp G ≠ 0)
     (hemb : HasNoEmbeddedAssociatedPoints G)
     (hsupp : SheafOfModules.supp G = Set.univ)
@@ -266,14 +266,14 @@ theorem exists_differenceSequences_of_supp_eq_univ (k : Type u) [Field k] {X : S
       Nonempty (S.X₂ ≅ G) ∧
       Nonempty (T.X₂ ≅ ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-          (X.ringCatSheaf.2)⟩).obj (G)).obj (L)) : X.Modules)) ∧
+          (X.ringCatSheaf.property)⟩).obj (G)).obj (L)) : X.Modules)) ∧
       Nonempty (S.X₁ ≅ T.X₁) ∧
       IsNowhereDense (SheafOfModules.supp S.X₃) ∧
       IsNowhereDense (SheafOfModules.supp T.X₃) ∧
       natDimSupp S.X₃ < natDimSupp G ∧ natDimSupp T.X₃ < natDimSupp G :=
   exists_differenceSequences_core k f L
     (inferInstanceAs (AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-      X.ringCatSheaf.2 L)) G hG hG0 hemb hsupp s hs
+      X.ringCatSheaf.property L)) G hG hG0 hemb hsupp s hs
 
 end AlgebraicGeometry
 

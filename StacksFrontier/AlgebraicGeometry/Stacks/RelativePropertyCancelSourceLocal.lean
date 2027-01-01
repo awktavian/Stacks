@@ -61,6 +61,19 @@ namespace AlgebraicGeometry.Stack
 
 open Opposite
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_relativePropertyCancelSourceLocal
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    Limits.HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_relativePropertyCancelSourceLocal
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    Limits.HasLimit (Limits.cospan f g) :=
+  (hasPullbacks_presheaf_relativePropertyCancelSourceLocal B S hS).has_limit _
+
 /- The arguments below reason about the fibre categories of the structure functors `𝒳.based.p`
 and about 2-fibre products over them. Those spellings are built from definitions that the
 `implicit` transparency level does not unfold -- `InducedBicategory`, so that the underlying
@@ -233,7 +246,7 @@ private lemma presheafMapOfFunctor_comp
   ext U x
   let a : (presheafOfCategories (F ⋙ typeToCat)).obj :=
     ⟨U.unop, Discrete.mk x⟩
-  show elementValue (K.obj (H.obj a)) _ =
+  change elementValue (K.obj (H.obj a)) _ =
     (presheafMapOfFunctor K hK).app U (elementValue (H.obj a) (Functor.congr_obj hH a))
   exact (presheafMapOfFunctor_app_elementValue K hK (H.obj a)
     (Functor.congr_obj hH a)).symm
@@ -497,7 +510,7 @@ private lemma isoOfElementValueEq_over
     (h : elementValue (e.hom.functor.obj x) ((Functor.congr_obj e.hom.w x).trans hx) =
       elementValue (e.hom.functor.obj y) ((Functor.congr_obj e.hom.w y).trans hy)) :
     p.IsHomLift (𝟙 U) (isoOfElementValueEq e x y hx hy h).hom :=
-  (PresheafOfCategories.fiberIsoOfSectionOfObj_eq e hx hy h).hom.2
+  (PresheafOfCategories.fiberIsoOfSectionOfObj_eq e hx hy h).hom.property
 
 private lemma equivalence_inv_section
     {C A : Type*} [Category C] [Category A] {p : A ⥤ C}
@@ -530,12 +543,12 @@ private lemma presheafMapOfFunctorOver_of_equivalence_apply
   have hm : (p ⋙ K).IsHomLift (𝟙 (K.obj (p.obj a))) (e.unitIso.inv.app a) := by
     apply IsHomLift.of_fac' (p ⋙ K) _ _
       (congrArg K.obj (IsHomLift.domain_eq p (𝟙 (p.obj a)) (e.unitIso.inv.app a))) rfl
-    show K.map (p.map (e.unitIso.inv.app a)) = _
+    change K.map (p.map (e.unitIso.inv.app a)) = _
     rw [IsHomLift.fac' p (𝟙 (p.obj a)) (e.unitIso.inv.app a)]
     simp [eqToHom_map]
   have := Functor.isHomLift_map_of_comp_eq hT (𝟙 (K.obj (p.obj a))) (e.unitIso.inv.app a)
   have he := element_eq (e.hom.functor.obj a) (Functor.congr_obj e.hom.w a)
-  show elementValue (T.obj (e.inv.functor.obj
+  change elementValue (T.obj (e.inv.functor.obj
     ⟨p.obj a, Discrete.mk (elementValue (e.hom.functor.obj a)
       (Functor.congr_obj e.hom.w a))⟩)) _ = _
   have hb : (T.obj (e.inv.functor.obj (e.hom.functor.obj a))).base = K.obj (p.obj a) :=
@@ -555,7 +568,7 @@ private lemma faithful_of_represented
   apply presheaf_hom_ext F
   have hf := Functor.congr_hom e.hom.w f
   have hg := Functor.congr_hom e.hom.w g
-  show (e.hom.functor.map f).base = _
+  change (e.hom.functor.map f).base = _
   rw [h] at hf
   exact hf.trans hg.symm
 
@@ -628,7 +641,7 @@ private lemma representedFibreMap_injective (d : D) :
     simp)
   have hm : (TwoFibreProductOver.fst K pA pB y M).IsHomLift (𝟙 d) m := by
     apply IsHomLift.of_fac' _ _ _ ha hb
-    show k = _
+    change k = _
     simp [k]
   have := Functor.isHomLift_map_of_comp_eq eH.hom.w (𝟙 d) m
   have hh := elementValue_eq_of_vertical
@@ -667,7 +680,7 @@ private lemma representedFibreMap_condition
   let a := eH.inv.functor.obj ⟨d, Discrete.mk x⟩
   have ha : a.x = d := Functor.congr_obj eH.inv.w _
   have hya : pA.obj a.y = K.obj d := a.hy.trans (a.hx.symm.trans (congrArg K.obj ha))
-  show q.app _ (elementValue (eA.hom.functor.obj a.y) _) = _
+  change q.app _ (elementValue (eA.hom.functor.obj a.y) _) = _
   rw [representedFibreMap_hq_transport pA pB M hM eA eB q hq a.y (K.obj d) hya]
   let k : d ⟶ a.x := eqToHom ha.symm
   have hk : K.IsHomLift (𝟙 (K.obj d)) k := by
@@ -751,7 +764,7 @@ private lemma relocalize_equivalence_compatible
         ((Functor.congr_obj eB'.hom.w _).trans
           (congrArg ((Over.map f).obj) (Functor.congr_obj hM a))) := by
   dsimp only
-  show ((OverShriek.relocalizePresheafFunctor f).map q).app _
+  change ((OverShriek.relocalizePresheafFunctor f).map q).app _
       (elementValue ((PresheafOfCategories.relocalizeToElements f F).obj
         (eA.hom.functor.obj a)) _) =
     elementValue ((PresheafOfCategories.relocalizeToElements f G).obj
@@ -765,7 +778,7 @@ private def relocalizeStructureMap
     {C : Type*} [Category.{u} C] {U V : C} (f : V ⟶ U)
     (H : (Over V)ᵒᵖ ⥤ Type u) :
     (OverShriek.relocalizePresheafFunctor f).obj H ⟶ yoneda.obj (Over.mk f) where
-  app _ := ↾fun s => Over.homMk s.1.1 s.2
+  app _ := ↾fun s => Over.homMk s.val.1 s.property
   naturality _ _ _ := by ext s; rfl
 
 private lemma relocalize_isPullback
@@ -790,7 +803,7 @@ private lemma relocalize_isPullback
     change W ⟶ V at ψ
     change ψ ≫ f = φ at hs
     subst φ
-    show q.app _ (OverShriek.relocalizeDescend f r rfl s) = _
+    change q.app _ (OverShriek.relocalizeDescend f r rfl s) = _
     rw [OverShriek.relocalizeDescend_self]
     exact hc (Over.mk ψ) s
   · intro x y h
@@ -816,7 +829,7 @@ private lemma relocalize_isPullback
     subst φ
     obtain ⟨z, hz⟩ := he (Over.mk ψ) x hk
     refine ⟨⟨⟨ψ, z⟩, rfl⟩, ?_, rfl⟩
-    show OverShriek.relocalizeDescend f r rfl z = x
+    change OverShriek.relocalizeDescend f r rfl z = x
     rw [OverShriek.relocalizeDescend_self]
     exact hz
 
@@ -829,7 +842,7 @@ private lemma isSurjective_iso_comp
   obtain ⟨x, hx⟩ := hf y
   refine ⟨AlgebraicGeometry.Space.pointsMap B S hS X e.inv x, ?_⟩
   rw [AlgebraicGeometry.Space.pointsMap_comp]
-  show AlgebraicGeometry.Space.pointsMap B S hS X f
+  change AlgebraicGeometry.Space.pointsMap B S hS X f
     ((AlgebraicGeometry.Space.pointsMap B S hS X' e.hom ∘
       AlgebraicGeometry.Space.pointsMap B S hS X e.inv) x) = y
   rw [← AlgebraicGeometry.Space.pointsMap_comp, e.inv_hom_id,
@@ -878,16 +891,16 @@ public theorem hasRelativeProperty_of_comp_of_cover
     (hg : AlgebraicGeometry.Stack.IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hcover :
       ∀ (U : AlgebraicGeometry.BigFppfOver B S hS)
-        (y : AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.based.obj)
+        (y : AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.based.obj)
         (_hy : y ⋙ 𝒴.based.p = Over.map U.hom)
-        (F : (AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : AlgebraicGeometry.IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : AlgebraicGeometry.IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.based.p 𝒴.based.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         let a := AlgebraicGeometry.algebraicSpaceMap B S hS U
-          ((AlgebraicGeometry.spacesOverSmallerBaseFunctor B U.left.1 S U.left.2
+          ((AlgebraicGeometry.spacesOverSmallerBaseFunctor B U.left.obj S U.left.property
             hS U.hom).obj ⟨F, hF⟩)
         (AlgebraicGeometry.Space.IsSurjective B S hS a.hom ∧
           (match τ with
@@ -932,13 +945,13 @@ public theorem hasRelativeProperty_of_comp_of_cover
             𝒵.based.p z (CatFiberedInGroupoids.homFunctor (f ≫ g)) :=
           congrArg (fun L => eComp.inv.functor ⋙ L) hMU
       _ = (presheafOfCategories (Fcomp ⋙ typeToCat)).p := eComp.inv.w
-  let qU : (⟨Fcomp, hFcomp⟩ : AlgebraicGeometry.AlgebraicSpaces B U.left.1 U.left.2) ⟶
+  let qU : (⟨Fcomp, hFcomp⟩ : AlgebraicGeometry.AlgebraicSpaces B U.left.obj U.left.property) ⟶
       ⟨Fg, hFg⟩ := ObjectProperty.homMk (presheafMapOfFunctor H hH)
-  let E := AlgebraicGeometry.spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom
-  let q : (⟨(E.obj ⟨Fcomp, hFcomp⟩).1.left,
+  let E := AlgebraicGeometry.spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom
+  let q : (⟨(E.obj ⟨Fcomp, hFcomp⟩).obj.left,
       (E.obj ⟨Fcomp, hFcomp⟩).property⟩ :
       AlgebraicGeometry.AlgebraicSpaces B S hS) ⟶
-    ⟨(E.obj ⟨Fg, hFg⟩).1.left,
+    ⟨(E.obj ⟨Fg, hFg⟩).obj.left,
       (E.obj ⟨Fg, hFg⟩).property⟩ :=
     ObjectProperty.homMk (E.map qU).hom.left
   have hqcomp : q ≫ AlgebraicGeometry.algebraicSpaceMap B S hS U
@@ -951,7 +964,8 @@ public theorem hasRelativeProperty_of_comp_of_cover
     ?_ (by rwa [hqcomp])
   obtain ⟨V, a, haSurj, haEtale⟩ :=
     (E.obj ⟨Fg, hFg⟩).property.exists_atlas
-  let i := AlgebraicGeometry.spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom
+  let i :=
+    AlgebraicGeometry.spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom
   let R := OverShriek.relocalizePresheafFunctor U.hom
   let aR := a ≫ (i.app ⟨Fg, hFg⟩).hom
   let eAS₀ := (eComp.compRight (Over.map U.hom)).trans
@@ -1059,8 +1073,8 @@ public theorem hasRelativeProperty_of_comp_of_cover
       (R.map qU.hom) hqR W x).trans (htR W))
     (fun W x hx => representedFibreMap_exists K pA pB t M ht hM eAS eBS eH
       (R.map qU.hom) hqR W x (hx.trans (htR W).symm))
-  let EV := AlgebraicGeometry.spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom
-  let j := (AlgebraicGeometry.spacesOverSmallerBaseFunctorForgetIso B V.left.1 S V.left.2
+  let EV := AlgebraicGeometry.spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom
+  let j := (AlgebraicGeometry.spacesOverSmallerBaseFunctorForgetIso B V.left.obj S V.left.property
     hS V.hom).app ⟨Fchart, hFchart⟩
   let d := AlgebraicGeometry.algebraicSpaceMap B S hS V (EV.obj ⟨Fchart, hFchart⟩)
   let b := j.hom ≫ OverShriek.relocalizeOfRestricted V.hom r ≫
@@ -1068,7 +1082,7 @@ public theorem hasRelativeProperty_of_comp_of_cover
   have hstruct : j.hom ≫ relocalizeStructureMap V.hom Fchart = d.hom := by
     ext W s
     have hh := AlgebraicGeometry.spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-      B V.left.1 S V.left.2 hS V.hom ⟨Fchart, hFchart⟩ W (j.hom.app W s)
+      B V.left.obj S V.left.property hS V.hom ⟨Fchart, hFchart⟩ W (j.hom.app W s)
     change d.hom.app W (j.inv.app W (j.hom.app W s)) = _ at hh
     have hj : j.inv.app W (j.hom.app W s) = s :=
       congrArg (fun k => k s) (NatTrans.congr_app j.hom_inv_id W)

@@ -38,8 +38,8 @@ inverse-image sheaf of ideals appearing there with the defining ideal:
   functions.
 
 **The route recorded in the "What is not proved" section of
-`StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleSchemeComparison.lean` is not the one taken.**
-That section proposes the base change of `ε^*` along an étale morphism
+`StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleSchemeComparison.lean` is not the one
+taken.** That section proposes the base change of `ε^*` along an étale morphism
 (`AlgebraicGeometry.Space.representedAssociatedModuleEtalePullbackIso`), flat base change for a
 sheaf of ideals and Descent 03DX (2).  None of the three is used: the passage to an arbitrary
 étale chart is naturality in the *module* of the Stacks 03DS identification, which is where
@@ -108,16 +108,16 @@ public theorem hom_toOver_obj_representedSmallEtaleEquivalence_functor :
     ((_root_.AlgebraicGeometry.SmallEtale.toOver (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj V) V.left.property).obj
       ((representedSmallEtaleEquivalence B S hS V).functor.obj A)).hom =
-      (BigFppfOver.toScheme B S hS).map (yonedaEquiv A.1.hom) := rfl
+      (BigFppfOver.toScheme B S hS).map (yonedaEquiv A.obj.hom) := rfl
 
 /-- The two spellings of the morphism of the site underlying an étale chart of a represented
 algebraic space agree: `CategoryTheory.yonedaEquiv` of the structure morphism is its
 `CategoryTheory.Functor.preimage` under Yoneda, both being the unique morphism whose Yoneda
 image it is. -/
 public theorem yonedaEquiv_chartHom_eq_preimage :
-    (yonedaEquiv A.1.hom : A.1.left ⟶ V) = yoneda.preimage A.1.hom :=
+    (yonedaEquiv A.obj.hom : A.obj.left ⟶ V) = yoneda.preimage A.obj.hom :=
   yoneda.map_injective ((yonedaEquiv.injective (by rw [yonedaEquiv_yoneda_map])).trans
-    (yoneda.map_preimage A.1.hom).symm)
+    (yoneda.map_preimage A.obj.hom).symm)
 
 variable (Z : ClosedSubspaces B S hS (yoneda.obj V))
 
@@ -129,9 +129,9 @@ with the kernel of pullback of regular functions along the base change of the su
 chart, and on an affine chart that kernel is cut out by a single ideal of global functions,
 `AlgebraicGeometry.Space.ker_rep_snd_eq_ofIdealTop_definingIdealAt`. -/
 public theorem comap_schemeSpaceIdeal_eq_ofIdealTop_definingIdealAt
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left)] :
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left)] :
     (schemeSpaceIdeal B S hS V Z).comap
-        ((BigFppfOver.toScheme B S hS).map (yonedaEquiv A.1.hom)) =
+        ((BigFppfOver.toScheme B S hS).map (yonedaEquiv A.obj.hom)) =
       Scheme.IdealSheafData.ofIdealTop (definingIdealAt B S hS (schemeSpace V) Z (op A)) := by
   rw [yonedaEquiv_chartHom_eq_preimage B S hS V A,
     ← ker_rep_snd_eq_comap_schemeSpaceIdeal B S hS V Z A]
@@ -143,17 +143,17 @@ Zariski sheaf of ideals are the defining ideal of the subspace at that chart.** 
 submodule of the structure sheaf, where the sections over an affine open are the ideal there by
 `AlgebraicGeometry.Scheme.IdealSheafData.unitSubmodule_obj_affine`. -/
 public theorem mem_comap_schemeSpaceIdeal_unitSubmodule_top_iff
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left)]
     (a : ToType ((structureRingSheaf B S hS (schemeSpace V)).obj.obj (op A))) :
     a ∈ (((schemeSpaceIdeal B S hS V Z).comap
           ((BigFppfOver.toScheme B S hS).map
-            (yonedaEquiv A.1.hom))).unitSubmodule).toSubmodule.obj (op ⊤) ↔
+            (yonedaEquiv A.obj.hom))).unitSubmodule).toSubmodule.obj (op ⊤) ↔
       a ∈ definingIdealAt B S hS (schemeSpace V) Z (op A) := by
   rw [Scheme.IdealSheafData.unitSubmodule_obj_affine _
-    ⟨⊤, isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj A.1.left)⟩]
+    ⟨⊤, isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj A.obj.left)⟩]
   refine Iff.of_eq (congrArg (fun J => a ∈ J) ?_)
   refine Eq.trans (congrArg (fun K => Scheme.IdealSheafData.ideal K
-    ⟨⊤, isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj A.1.left)⟩)
+    ⟨⊤, isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj A.obj.left)⟩)
     (comap_schemeSpaceIdeal_eq_ofIdealTop_definingIdealAt B S hS V A Z)) ?_
   exact Stacks.Divisors.ideal_ofIdealTop_top (isAffineOpen_top _) _
 
@@ -171,7 +171,7 @@ is not the one recorded there — no base change of `ε^*` along an étale morph
 `AlgebraicGeometry.SmallEtale.exists_idealAssociatedMap_app_eq_iff_mem`, transported along the
 equivalence of the small étale site of `h_V` with that of the representing scheme. -/
 public theorem exists_representedAssociatedModule_idealIota_app_eq_iff_mem_definingIdealAt
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left)]
     (a : ToType ((structureRingSheaf B S hS (schemeSpace V)).obj.obj (op A))) :
     (∃ m, ConcreteCategory.hom
         (((representedAssociatedModule B S hS V (schemeSpace V).property).map

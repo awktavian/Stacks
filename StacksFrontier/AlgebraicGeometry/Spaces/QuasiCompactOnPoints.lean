@@ -56,26 +56,26 @@ theorem isQuasiCompactMap_pointsMap {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
       IsCompact (pointsMap B S hS X f ⁻¹' U) := by
   intro U hUopen hUcompact
   obtain ⟨G, hG⟩ : ∃ G : {G : Subfunctor Y // IsOpenSubspace B S hS G},
-      Set.range (pointsMap B S hS G.1.toFunctor G.1.ι) = U := by
+      Set.range (pointsMap B S hS G.val.toFunctor G.val.ι) = U := by
     refine ⟨(openSubspacesOrderIso B S hS Y hY).symm ⟨U, hUopen⟩, ?_⟩
     rw [← openSubspacesOrderIso_apply B S hS Y hY, OrderIso.apply_symm_apply]
-  have hGemb : Topology.IsOpenEmbedding (pointsMap B S hS G.1.toFunctor G.1.ι) :=
+  have hGemb : Topology.IsOpenEmbedding (pointsMap B S hS G.val.toFunctor G.val.ι) :=
     Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap
-      (continuous_pointsMap B S hS G.1.ι)
-      (pointsMap_injective_of_mono B S hS G.1.ι)
-      (isOpenMap_pointsMap_of_isEtale B S hS G.1.ι G.2.1 hY
-        (isEtale_ι_of_isOpenSubspace G.2))
-  have hGcompact : CompactSpace (points B S hS G.1.toFunctor) := by
+      (continuous_pointsMap B S hS G.val.ι)
+      (pointsMap_injective_of_mono B S hS G.val.ι)
+      (isOpenMap_pointsMap_of_isEtale B S hS G.val.ι G.property.1 hY
+        (isEtale_ι_of_isOpenSubspace G.property))
+  have hGcompact : CompactSpace (points B S hS G.val.toFunctor) := by
     rwa [← isCompact_univ_iff, hGemb.isCompact_iff, Set.image_univ, hG]
-  have hGqc : IsQuasiCompactSpace B S hS G.1.toFunctor :=
-    (isQuasiCompactSpace_iff_compactSpace_points B S hS G.1.toFunctor G.2.1).2 hGcompact
-  have hPcompact : CompactSpace (points B S hS (pullback G.1.ι f)) :=
-    (isQuasiCompactSpace_iff_compactSpace_points B S hS (pullback G.1.ι f)
-      (isAlgebraicSpace_pullback B S hS G.1.ι f G.2.1 hX hY)).1
-      (hf G.1.toFunctor G.2.1 hGqc G.1.ι)
-  have hsq : IsPullback (pullback.fst G.1.ι f) (pullback.snd G.1.ι f) G.1.ι f :=
+  have hGqc : IsQuasiCompactSpace B S hS G.val.toFunctor :=
+    (isQuasiCompactSpace_iff_compactSpace_points B S hS G.val.toFunctor G.property.1).2 hGcompact
+  have hPcompact : CompactSpace (points B S hS (pullback G.val.ι f)) :=
+    (isQuasiCompactSpace_iff_compactSpace_points B S hS (pullback G.val.ι f)
+      (isAlgebraicSpace_pullback B S hS G.val.ι f G.property.1 hX hY)).1
+      (hf G.val.toFunctor G.property.1 hGqc G.val.ι)
+  have hsq : IsPullback (pullback.fst G.val.ι f) (pullback.snd G.val.ι f) G.val.ι f :=
     IsPullback.of_hasPullback _ _
-  have hrange : Set.range (pointsMap B S hS (pullback G.1.ι f) (pullback.snd G.1.ι f)) =
+  have hrange : Set.range (pointsMap B S hS (pullback G.val.ι f) (pullback.snd G.val.ι f)) =
       pointsMap B S hS X f ⁻¹' U := by
     ext x
     constructor
@@ -84,10 +84,10 @@ theorem isQuasiCompactMap_pointsMap {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
       exact Set.mem_range_self _
     · intro hx
       obtain ⟨y, hy⟩ : pointsMap B S hS X f x ∈
-          Set.range (pointsMap B S hS G.1.toFunctor G.1.ι) := hG ▸ hx
+          Set.range (pointsMap B S hS G.val.toFunctor G.val.ι) := hG ▸ hx
       obtain ⟨w, -, hw⟩ := exists_point_of_isPullback_presheaf B S hS hsq y x hy
       exact ⟨w, hw⟩
-  exact hrange ▸ isCompact_range (continuous_pointsMap B S hS (pullback.snd G.1.ι f))
+  exact hrange ▸ isCompact_range (continuous_pointsMap B S hS (pullback.snd G.val.ι f))
 
 end AlgebraicGeometry.Space
 

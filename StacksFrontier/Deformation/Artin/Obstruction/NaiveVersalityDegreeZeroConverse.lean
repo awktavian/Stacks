@@ -485,11 +485,12 @@ public theorem exists_extends_of_surjective_canonicalTangentMap
     ∀ (w : (Under.post p).Fiber (Under.mk (eqToHom
           (((Functor.chosenPullbacks p).pullbackFunctor
             (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
-              (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).2 ≫
+              (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
+                  ⟨x, hx⟩).property ≫
         squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk
           (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B)))),
-      ∃ b : w.1.right ⟶ x,
-        w.1.hom ≫ b = (Functor.chosenPullbacks p).map
+      ∃ b : w.val.right ⟶ x,
+        w.val.hom ≫ b = (Functor.chosenPullbacks p).map
           (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
             (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl) ⟨x, hx⟩ := by
   let : p.IsFibered := hp.isFibered
@@ -504,8 +505,8 @@ public theorem exists_extends_of_surjective_canonicalTangentMap
   have hclass := canonicalFieldBaseChangeEquiv_canonicalTangentMap Λ A k B S hS toS hA hAk p x hx
     hp hRS hΩ hk hkk baseMap baseFactorization θ y φ hφ
   obtain ⟨e⟩ := Quotient.exact (hclass.symm.trans (by rw [hθ, ht, hc]))
-  refine ⟨e.inv.1.right ≫ φ, ?_⟩
-  rw [← Category.assoc, Under.w e.inv.1]
+  refine ⟨e.inv.val.right ≫ φ, ?_⟩
+  rw [← Category.assoc, Under.w e.inv.val]
   exact canonicalDualNumbersConnectingArrow_fac Λ A k B S hS toS hA hAk p x hx hp hRS hΩ hkk
     baseMap baseFactorization θ y φ hφ
 

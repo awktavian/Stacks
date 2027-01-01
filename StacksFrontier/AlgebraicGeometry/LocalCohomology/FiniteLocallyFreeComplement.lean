@@ -198,7 +198,7 @@ public theorem isCoherent_rightDerived_of_isFiniteLocallyFree {U X : Scheme.{u}}
   intro p hp
   have key : (((Scheme.Modules.pushforward j).rightDerivedPlus (p : ℤ)).obj F).IsCoherent := by
     refine isCoherent_rightDerivedPlus_of_forall_isAffineOpen j F p (fun V => ?_)
-    have hVaff : IsAffine (V : X.Opens).toScheme := V.2
+    have hVaff : IsAffine (V : X.Opens).toScheme := V.property
     refine isCoherent_rightDerived_of_isFiniteLocallyFree_affine (j ∣_ (V : X.Opens)) n
       (fun p' hp' => ?_) _ ?_ p hp
     · have := Stacks.AlgebraicGeometry.ReflexiveModules.isCoherent_restrict_of_isOpenImmersion

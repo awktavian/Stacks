@@ -45,58 +45,58 @@ variable (i : X ⟶ X') (q : X' ⟶ X) (h : i ≫ q = 𝟙 X)
 include h in
 /-- If `i ≫ q = 𝟙 X`, then the underlying morphisms of presheaves satisfy
 `i.hom ≫ q.hom = 𝟙 X.1`. -/
-theorem retraction_hom_comp : i.hom ≫ q.hom = 𝟙 X.1 :=
+theorem retraction_hom_comp : i.hom ≫ q.hom = 𝟙 X.obj :=
   congrArg (fun t : X ⟶ X => t.hom) h
 
 /-- The chart map `(U ×_X X') ×_{X'} X ⟶ U`: the two cartesian projections. -/
-noncomputable def smallBaseChangeRetractionHom (U : SmallEtale B S hS X.1) :
+noncomputable def smallBaseChangeRetractionHom (U : SmallEtale B S hS X.obj) :
     (smallBaseChange B S hS q hq ⋙ smallBaseChange B S hS i hi).obj U ⟶ U :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (hi.snd (hq.fst U.1.hom) ≫ hq.snd U.1.hom) (by
-      change yoneda.map (hi.snd (hq.fst U.1.hom) ≫ hq.snd U.1.hom) ≫ U.1.hom =
-        hi.fst (hq.fst U.1.hom)
-      rw [yoneda.map_comp, Category.assoc, ← hq.w U.1.hom, ← Category.assoc, ← hi.w,
+    (hi.snd (hq.fst U.obj.hom) ≫ hq.snd U.obj.hom) (by
+      change yoneda.map (hi.snd (hq.fst U.obj.hom) ≫ hq.snd U.obj.hom) ≫ U.obj.hom =
+        hi.fst (hq.fst U.obj.hom)
+      rw [yoneda.map_comp, Category.assoc, ← hq.w U.obj.hom, ← Category.assoc, ← hi.w,
         Category.assoc, retraction_hom_comp B S hS i q h, Category.comp_id]))
 
 /-- The chart map `U ⟶ (U ×_X X') ×_{X'} X`: the section of the two cartesian projections. -/
-noncomputable def smallBaseChangeRetractionInv (U : SmallEtale B S hS X.1) :
+noncomputable def smallBaseChangeRetractionInv (U : SmallEtale B S hS X.obj) :
     U ⟶ (smallBaseChange B S hS q hq ⋙ smallBaseChange B S hS i hi).obj U :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (hi.lift U.1.hom (hq.lift (U.1.hom ≫ i.hom) (𝟙 U.1.left) (by
+    (hi.lift U.obj.hom (hq.lift (U.obj.hom ≫ i.hom) (𝟙 U.obj.left) (by
         rw [Category.assoc, retraction_hom_comp B S hS i q h, Category.comp_id,
           CategoryTheory.Functor.map_id, Category.id_comp])) (by
-        change U.1.hom ≫ i.hom = yoneda.map _ ≫ hq.fst U.1.hom
+        change U.obj.hom ≫ i.hom = yoneda.map _ ≫ hq.fst U.obj.hom
         rw [hq.lift_fst]))
     (hi.lift_fst _ _ _))
 
 /-- `smallBaseChangeRetractionInv` followed by `smallBaseChangeRetractionHom` is the identity
 of `U`. -/
-theorem smallBaseChangeRetractionInv_hom (U : SmallEtale B S hS X.1) :
+theorem smallBaseChangeRetractionInv_hom (U : SmallEtale B S hS X.obj) :
     smallBaseChangeRetractionInv B S hS i q h hi hq U ≫
       smallBaseChangeRetractionHom B S hS i q h hi hq U = 𝟙 U := by
   refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)
   exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ hq.snd U.1.hom) (hi.lift_snd _ _ _)).trans (hq.lift_snd _ _ _))
+    ((congrArg (· ≫ hq.snd U.obj.hom) (hi.lift_snd _ _ _)).trans (hq.lift_snd _ _ _))
 
 /-- `smallBaseChangeRetractionHom` followed by `smallBaseChangeRetractionInv` is the identity
 of `(U ×_X X') ×_{X'} X`. -/
-theorem smallBaseChangeRetractionHom_inv (U : SmallEtale B S hS X.1) :
+theorem smallBaseChangeRetractionHom_inv (U : SmallEtale B S hS X.obj) :
     smallBaseChangeRetractionHom B S hS i q h hi hq U ≫
       smallBaseChangeRetractionInv B S hS i q h hi hq U = 𝟙 _ := by
   refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)
-  have hw : yoneda.map (hi.snd (hq.fst U.1.hom) ≫ hq.snd U.1.hom) ≫ U.1.hom =
-      hi.fst (hq.fst U.1.hom) :=
+  have hw : yoneda.map (hi.snd (hq.fst U.obj.hom) ≫ hq.snd U.obj.hom) ≫ U.obj.hom =
+      hi.fst (hq.fst U.obj.hom) :=
     (smallBaseChangeRetractionHom B S hS i q h hi hq U).hom.w
-  let a : hi.pullback (hq.fst U.1.hom) ⟶ hq.pullback U.1.hom := hi.snd (hq.fst U.1.hom)
-  let b : hq.pullback U.1.hom ⟶ U.1.left := hq.snd U.1.hom
-  let l : U.1.left ⟶ hi.pullback (hq.fst U.1.hom) :=
+  let a : hi.pullback (hq.fst U.obj.hom) ⟶ hq.pullback U.obj.hom := hi.snd (hq.fst U.obj.hom)
+  let b : hq.pullback U.obj.hom ⟶ U.obj.left := hq.snd U.obj.hom
+  let l : U.obj.left ⟶ hi.pullback (hq.fst U.obj.hom) :=
     (smallBaseChangeRetractionInv B S hS i q h hi hq U).hom.left
   change (a ≫ b) ≫ l = 𝟙 _
-  have hl₁ : yoneda.map l ≫ hi.fst (hq.fst U.1.hom) = U.1.hom := hi.lift_fst _ _ _
-  have hw' : yoneda.map a ≫ yoneda.map b ≫ U.1.hom = hi.fst (hq.fst U.1.hom) := by
+  have hl₁ : yoneda.map l ≫ hi.fst (hq.fst U.obj.hom) = U.obj.hom := hi.lift_fst _ _ _
+  have hw' : yoneda.map a ≫ yoneda.map b ≫ U.obj.hom = hi.fst (hq.fst U.obj.hom) := by
     rw [← Category.assoc, ← yoneda.map_comp]
     exact hw
-  have hiw : hi.fst (hq.fst U.1.hom) ≫ i.hom = yoneda.map a ≫ hq.fst U.1.hom := hi.w _
+  have hiw : hi.fst (hq.fst U.obj.hom) ≫ i.hom = yoneda.map a ≫ hq.fst U.obj.hom := hi.w _
   have hm : l ≫ a ≫ b = 𝟙 _ :=
     congrArg (fun f => f.hom.left) (smallBaseChangeRetractionInv_hom B S hS i q h hi hq U)
   refine hi.hom_ext ?_ ?_
@@ -114,7 +114,7 @@ theorem smallBaseChangeRetractionHom_inv (U : SmallEtale B S hS X.1) :
 `(U ×_X X') ×_{X'} X ⟶ U ×_X X' ⟶ U` identify the iterated base change of an étale chart `U` of
 `X` with `U`. -/
 noncomputable def smallBaseChangeRetractionIso :
-    smallBaseChange B S hS q hq ⋙ smallBaseChange B S hS i hi ≅ 𝟭 (SmallEtale B S hS X.1) :=
+    smallBaseChange B S hS q hq ⋙ smallBaseChange B S hS i hi ≅ 𝟭 (SmallEtale B S hS X.obj) :=
   NatIso.ofComponents
     (fun U ↦
       { hom := smallBaseChangeRetractionHom B S hS i q h hi hq U
@@ -126,24 +126,24 @@ noncomputable def smallBaseChangeRetractionIso :
       refine CostructuredArrow.hom_ext _ _ ?_
       have h1 := smallBaseChange_map_snd B S hS i hi ((smallBaseChange B S hS q hq).map k)
       have h2 := smallBaseChange_map_snd B S hS q hq k
-      exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ hq.snd U'.1.hom) h1).trans
+      exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ hq.snd U'.obj.hom) h1).trans
         ((Category.assoc _ _ _).trans ((congrArg (hi.snd _ ≫ ·) h2).trans
           (Category.assoc _ _ _).symm))))
 
 /-- The component of `smallBaseChangeRetractionIso` at `U` is the composite of the two
 cartesian projections `(U ×_X X') ×_{X'} X ⟶ U ×_X X' ⟶ U`. -/
-theorem smallBaseChangeRetractionIso_hom_app_left (U : SmallEtale B S hS X.1) :
+theorem smallBaseChangeRetractionIso_hom_app_left (U : SmallEtale B S hS X.obj) :
     ((smallBaseChangeRetractionIso B S hS i q h hi hq).hom.app U).hom.left =
-      hi.snd (hq.fst U.1.hom) ≫ hq.snd U.1.hom := rfl
+      hi.snd (hq.fst U.obj.hom) ≫ hq.snd U.obj.hom := rfl
 
 /-- The inverse component of `smallBaseChangeRetractionIso` at `U` is the morphism
 `U ⟶ (U ×_X X') ×_{X'} X` induced by `U ⟶ X ⟶ X'` and the identity of `U`. -/
-theorem smallBaseChangeRetractionIso_inv_app_left (U : SmallEtale B S hS X.1) :
+theorem smallBaseChangeRetractionIso_inv_app_left (U : SmallEtale B S hS X.obj) :
     ((smallBaseChangeRetractionIso B S hS i q h hi hq).inv.app U).hom.left =
-      hi.lift U.1.hom (hq.lift (U.1.hom ≫ i.hom) (𝟙 U.1.left) (by
+      hi.lift U.obj.hom (hq.lift (U.obj.hom ≫ i.hom) (𝟙 U.obj.left) (by
         rw [Category.assoc, retraction_hom_comp B S hS i q h, Category.comp_id,
           CategoryTheory.Functor.map_id, Category.id_comp])) (by
-        change U.1.hom ≫ i.hom = yoneda.map _ ≫ hq.fst U.1.hom
+        change U.obj.hom ≫ i.hom = yoneda.map _ ≫ hq.fst U.obj.hom
         rw [hq.lift_fst]) := rfl
 
 end Retraction
@@ -151,11 +151,10 @@ end Retraction
 variable {i : X ⟶ X'} (hi : IsThickeningHom B S hS i) {q : X' ⟶ X} (h : i ≫ q = 𝟙 X)
   (hq : yoneda.relativelyRepresentable q.hom)
 
-include hi in
 /-- Base change of étale scheme charts along a retraction of a thickening is continuous. -/
 theorem isContinuous_smallBaseChange_retraction :
-    (smallBaseChange B S hS q hq).IsContinuous (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS X'.1) :=
+    (smallBaseChange B S hS q hq).IsContinuous (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS X'.obj) :=
   isContinuous_smallBaseChange B S hS q hq
 
 /-- **Restriction along chart base change along `i` and then along `q` is the identity**, on
@@ -165,14 +164,14 @@ noncomputable def sheafPushforwardRetractionIso (A : Type w) [Category.{w'} A] :
     letI := smallBaseChange_isDenseSubsite_of_isThickeningHom B S hS hi
     letI := isContinuous_smallBaseChange B S hS q hq
     (smallBaseChange B S hS i hi.isClosedImmersion.rep).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X'.1) (SmallEtale.topology B S hS X.1) ⋙
+        (SmallEtale.topology B S hS X'.obj) (SmallEtale.topology B S hS X.obj) ⋙
       (smallBaseChange B S hS q hq).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'.1) ≅ 𝟭 _ :=
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'.obj) ≅ 𝟭 _ :=
   letI := smallBaseChange_isDenseSubsite_of_isThickeningHom B S hS hi
   letI := isContinuous_smallBaseChange B S hS q hq
   letI := Functor.isContinuous_comp (smallBaseChange B S hS q hq)
-    (smallBaseChange B S hS i hi.isClosedImmersion.rep) (SmallEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS X'.1) (SmallEtale.topology B S hS X.1)
+    (smallBaseChange B S hS i hi.isClosedImmersion.rep) (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X'.obj) (SmallEtale.topology B S hS X.obj)
   Functor.sheafPushforwardContinuousComp _ _ _ _ _ _ ≪≫
     Functor.sheafPushforwardContinuousId'
       (smallBaseChangeRetractionIso B S hS i q h hi.isClosedImmersion.rep hq) _ _
@@ -182,14 +181,14 @@ restriction along chart base change along `i`, inverse the restriction along cha
 along `q`, and unit `AlgebraicGeometry.Space.sheafPushforwardRetractionIso`. -/
 noncomputable def thickeningRetractionEquivalence (A : Type w) [Category.{w'} A]
     [HasLimitsOfSize.{u, u} A] :
-    Sheaf (SmallEtale.topology B S hS X.1) A ≌ Sheaf (SmallEtale.topology B S hS X'.1) A :=
+    Sheaf (SmallEtale.topology B S hS X.obj) A ≌ Sheaf (SmallEtale.topology B S hS X'.obj) A :=
   letI := smallBaseChange_isDenseSubsite_of_isThickeningHom B S hS hi
   letI := isContinuous_smallBaseChange B S hS q hq
   letI := isEquivalence_sheafPushforward_smallBaseChange_of_isThickeningHom B S hS hi A
   letI G := (smallBaseChange B S hS i hi.isClosedImmersion.rep).sheafPushforwardContinuous A
-    (SmallEtale.topology B S hS X'.1) (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X'.obj) (SmallEtale.topology B S hS X.obj)
   letI F := (smallBaseChange B S hS q hq).sheafPushforwardContinuous A
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'.1)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'.obj)
   letI E := G.asEquivalence
   letI ε := sheafPushforwardRetractionIso B S hS hi h hq A
   (CategoryTheory.Equivalence.mk F G
@@ -206,7 +205,7 @@ theorem thickeningRetractionEquivalence_functor (A : Type w) [Category.{w'} A]
     letI := smallBaseChange_isDenseSubsite_of_isThickeningHom B S hS hi
     (thickeningRetractionEquivalence B S hS hi h hq A).functor =
       (smallBaseChange B S hS i hi.isClosedImmersion.rep).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X'.1) (SmallEtale.topology B S hS X.1) := rfl
+        (SmallEtale.topology B S hS X'.obj) (SmallEtale.topology B S hS X.obj) := rfl
 
 /-- The inverse of `thickeningRetractionEquivalence` is restriction along chart base change
 along `q`. -/
@@ -215,7 +214,7 @@ theorem thickeningRetractionEquivalence_inverse (A : Type w) [Category.{w'} A]
     letI := isContinuous_smallBaseChange B S hS q hq
     (thickeningRetractionEquivalence B S hS hi h hq A).inverse =
       (smallBaseChange B S hS q hq).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'.1) := rfl
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'.obj) := rfl
 
 /-- The unit of `thickeningRetractionEquivalence` is the inverse of
 `sheafPushforwardRetractionIso`. -/
@@ -230,8 +229,8 @@ theorem thickeningRetractionEquivalence_unitIso (A : Type w) [Category.{w'} A]
 chart base change along `q` and composing with the chart identification
 `AlgebraicGeometry.Space.sheafPushforwardRetractionIso`. -/
 theorem thickeningRetractionEquivalence_homEquiv_symm (A : Type w) [Category.{w'} A]
-    [HasLimitsOfSize.{u, u} A] (P : Sheaf (SmallEtale.topology B S hS X'.1) A)
-    (R : Sheaf (SmallEtale.topology B S hS X.1) A)
+    [HasLimitsOfSize.{u, u} A] (P : Sheaf (SmallEtale.topology B S hS X'.obj) A)
+    (R : Sheaf (SmallEtale.topology B S hS X.obj) A)
     (x : P ⟶ (thickeningRetractionEquivalence B S hS hi h hq A).functor.obj R) :
     ((thickeningRetractionEquivalence B S hS hi h hq A).symm.toAdjunction.homEquiv P R).symm x =
       (thickeningRetractionEquivalence B S hS hi h hq A).inverse.map x ≫

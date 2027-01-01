@@ -54,7 +54,7 @@ variable
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M) →
       (schemeMorphismObstructionExtFunctor f pY).obj M)
   (pullInv : ∀ M x x', IsIsomorphic x x' → pull M x = pull M x')
-  (pullNat : ∀ {M N : FGModuleCat.{u} k} (g : M ⟶ N) x y (a : x.1 ⟶ y.1),
+  (pullNat : ∀ {M N : FGModuleCat.{u} k} (g : M ⟶ N) x y (a : x.val ⟶ y.val),
     (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX)).IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a →
       pull N y = (schemeMorphismObstructionExtFunctor f pY).map g (pull M x))
@@ -63,7 +63,7 @@ variable
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M) →
       (schemeMorphismObstructionExtFunctor f pY).obj M)
   (pushInv : ∀ M y y', IsIsomorphic y y' → push M y = push M y')
-  (pushNat : ∀ {M N : FGModuleCat.{u} k} (g : M ⟶ N) x y (a : x.1 ⟶ y.1),
+  (pushNat : ∀ {M N : FGModuleCat.{u} k} (g : M ⟶ N) x y (a : x.val ⟶ y.val),
     (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a →
       push N y = (schemeMorphismObstructionExtFunctor f pY).map g (push M x))
@@ -147,7 +147,8 @@ theorem exact_schemeMorphismTangentPair'_obstructionLinearMapOfClasses
       (yε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).Fiber
         ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj (FGModuleCat.of k (ULift.{u} k)))),
       push _ yε = pull _ xε ↔
-        Nonempty (globalLiftsOverBase f xε.1 yε.1 (eqToHom (yε.2.trans xε.2.symm)))) :
+        Nonempty
+            (globalLiftsOverBase f xε.val yε.val (eqToHom (yε.property.trans xε.property.symm)))) :
     letI := schemeMorphismObstructionExtModule f pY
     Function.Exact (schemeMorphismTangentPair' f pX pY hf hM (FGModuleCat.of k (ULift.{u} k)))
       (schemeMorphismObstructionLinearMapOfClasses f pX pY pull pullInv pullNat push pushInv

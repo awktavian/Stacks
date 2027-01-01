@@ -37,6 +37,9 @@ is invertible.  The latter is a statement on `X`, local on `X`.
   an affine `X`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -44,10 +47,6 @@ open scoped CategoryTheory.Prod
 open Stacks.Cohomology.DerivedPushforward (derivedPushforward)
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -92,7 +91,7 @@ with `f` and `g` quasi-compact and quasi-separated and `Y'` affine, `E ∈ D_QCo
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensor (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom)
-    (hY' : IsAffineSpace B S hS Y'.1)
+    (hY' : IsAffineSpace B S hS Y'.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : QcohDerived B S hS X E)
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
@@ -106,7 +105,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensor (sq : IsPullback g
     isQuasiCompact_and_isQuasiSeparated_of_isPullback B S hS f g f' g' sq hfqc hfqs hgqc hgqs
   let O' := structureDerived Y'
   have hO' : QcohDerived B S hS Y' O' :=
-    qcohDerived_singleFunctor_structureModule (X := Y'.1) (hX := Y'.2)
+    qcohDerived_singleFunctor_structureModule (X := Y'.obj) (hX := Y'.property)
   let Rf := derivedModulePushforward B S hS f
   let Rg := derivedModulePushforward B S hS g
   let Lg := smallEtaleDerivedModulePullback B S hS g
@@ -141,8 +140,8 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensor (sq : IsPullback g
       (qcohDerived_derivedModulePushforward_obj B S hS f' hf'qc hf'qs _ hK') hO'
   have h₁ := isIso_of_isIso_derivedModulePushforward_map g hY' hsrc htgt _ key
   exact Stacks.CategoryTheory.KunnethBaseChange.isIso_of_isIso_uncurry_map_prod_id
-    (smallEtaleDerivedTensor B S hS Y') O' (smallEtaleDerivedTensorProduct B S hS Y').unitComplexNatIso
-    _ h₁
+    (smallEtaleDerivedTensor B S hS Y') O'
+    (smallEtaleDerivedTensorProduct B S hS Y').unitComplexNatIso _ h₁
 
 /-- `isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensor` for the composite
 `AlgebraicGeometry.Space.smallEtaleDerivedBaseChangeComp` of Stacks 0DKH. -/
@@ -150,7 +149,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensorBaseChangeCompMap
     (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom)
-    (hY' : IsAffineSpace B S hS Y'.1)
+    (hY' : IsAffineSpace B S hS Y'.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : QcohDerived B S hS X E)
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
@@ -167,7 +166,7 @@ invertible as soon as the composite `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E ⟶ Rf'_*K'` of
 theorem isIso_smallEtaleTensorBaseChangeCompMap_of_isIso (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom)
-    (hX : IsAffineSpace B S hS X.1)
+    (hX : IsAffineSpace B S hS X.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : QcohDerived B S hS X E)
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
@@ -179,7 +178,7 @@ theorem isIso_smallEtaleTensorBaseChangeCompMap_of_isIso (sq : IsPullback g' f' 
     isQuasiCompact_and_isQuasiSeparated_of_isPullback B S hS f g f' g' sq hfqc hfqs hgqc hgqs
   let O' := structureDerived Y'
   have hO' : QcohDerived B S hS Y' O' :=
-    qcohDerived_singleFunctor_structureModule (X := Y'.1) (hX := Y'.2)
+    qcohDerived_singleFunctor_structureModule (X := Y'.obj) (hX := Y'.property)
   let Rf := derivedModulePushforward B S hS f
   let Rg := derivedModulePushforward B S hS g
   have hRf : QcohDerived B S hS Y (Rf.obj E) :=

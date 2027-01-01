@@ -111,7 +111,7 @@ noncomputable def affineSheafEquiv :
 /-- The ringed topos of `𝒳`: the associated site of `𝒳` with a sheaf of commutative rings on it. -/
 noncomputable abbrev fullRingedTopos
     (O : Sheaf (associatedTopology B S hS p τ) CommRingCat.{max u v w}) :
-    AlgebraicGeometry.RingedTopos.{w, v, max u v w} where
+    AlgebraicGeometry.RingedSite.{v, w, max u v w} where
   C := 𝒳
   J := associatedTopology B S hS p τ
   O := O
@@ -120,7 +120,7 @@ noncomputable abbrev fullRingedTopos
 of a sheaf of commutative rings on the associated site. -/
 noncomputable abbrev affineRingedTopos
     (O : Sheaf (associatedTopology B S hS p τ) CommRingCat.{max u v w}) :
-    AlgebraicGeometry.RingedTopos.{w, v, max u v w} where
+    AlgebraicGeometry.RingedSite.{v, w, max u v w} where
   C := AffineCategory B S hS p
   J := associatedAffineTopology B S hS p J
   O := (affineRestriction B S hS p τ J CommRingCat.{max u v w}).obj O

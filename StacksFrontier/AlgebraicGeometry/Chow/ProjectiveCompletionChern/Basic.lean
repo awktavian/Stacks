@@ -96,8 +96,8 @@ instance isFiniteLocallyFree_module :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (module 𝒞) :=
   haveI : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (SheafOfModules.unit X.ringCatSheaf) :=
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ 1
-      (hM := isFiniteLocallyFreeOfRank_unit (X := X))
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree
+      (SheafOfModules.unit X.ringCatSheaf) 1 (hM := isFiniteLocallyFreeOfRank_unit (X := X))
   AlgebraicGeometry.SheafOfModules.isFiniteLocallyFree_biprod _ _
 
 /-- **The projective completion `E = Proj_X(Sym^*(𝒞)[T])`** of the vector bundle of `𝒞`. -/

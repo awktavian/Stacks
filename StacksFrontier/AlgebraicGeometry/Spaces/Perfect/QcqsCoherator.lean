@@ -49,6 +49,11 @@ inputs:
 * [Stacks Project, Tag 08H0](https://stacks.math.columbia.edu/tag/08H0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.qcohDerivedProp_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -57,47 +62,47 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 /-- Stacks 0CR4 for an algebraic space given as an object of `AlgebraicSpaces`. -/
 theorem isLeftAdjoint_qcohDerivedProp_ι_of_qcqs
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hFqc : IsQuasiCompactSpace B S hS X.1) (hFqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hFqc : IsQuasiCompactSpace B S hS X.obj) (hFqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
     (qcohDerivedProp B S hS X).ι.IsLeftAdjoint := by
   have := qcohDerivedProp_isTriangulated B S hS X
   have := coheratorDecomposable_isTriangulated B S hS X
   refine (coheratorDecomposable_eq_top_iff B S hS X).1 (eq_top_iff.2 fun K _ => ?_)
-  let e : 𝟭 (Modules.{u, u} B S hS X.1 X.2) ⋙ modulePushforward B S hS (𝟙 X) ≅
-      𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+  let e : 𝟭 (Modules.{u, u} B S hS X.obj X.property) ⋙ modulePushforward B S hS (𝟙 X) ≅
+      𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
     Functor.leftUnitor _ ≪≫ modulePushforwardIdIso B S hS X
   let eHC : (modulePushforward B S hS (𝟙 X)).mapHomotopyCategory (ComplexShape.up ℤ) ≅
-      𝟭 (HomotopyCategory (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+      𝟭 (HomotopyCategory (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
     (Functor.leftUnitor _).symm ≪≫
       Functor.isoWhiskerRight (Functor.mapHomotopyCategoryIdIso
-        (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)).symm _ ≪≫
+        (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)).symm _ ≪≫
       Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ) ≪≫
-      Functor.mapHomotopyCategoryIdIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)
-  let e' : DerivedCategory.Qh ⋙ 𝟭 (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) ≅
+      Functor.mapHomotopyCategoryIdIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)
+  let e' : DerivedCategory.Qh ⋙ 𝟭 (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) ≅
       (modulePushforward B S hS (𝟙 X)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh :=
     (Functor.isoWhiskerRight eHC DerivedCategory.Qh).symm
-  have hR : (𝟭 (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))).IsRightDerivedFunctor e'.inv
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+  have hR : (𝟭
+      (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))).IsRightDerivedFunctor e'.inv
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
     Functor.isRightDerivedFunctor_of_inverts _ _ e'
   exact prop_derivedPushforward_of_affine B S hS hZ hFqc hFqs (𝟙 X)
     (coheratorDecomposable B S hS X) (fun _ => ⊤) (fun _ _ _ _ => trivial)
     (fun Y y hy hYaff L _ R α hRα => by
       have := hRα
       exact coheratorDecomposable_derivedPushforward B S hS (y ≫ 𝟙 X)
-        (isEtale_comp B S hS hy (isEtale_of_isIso B S hS (𝟙 X.1)))
+        (isEtale_comp B S hS hy (isEtale_of_isIso B S hS (𝟙 X.obj)))
         (isLeftAdjoint_qcohDerivedProp_ι_of_isAffineSpace B S hS Y hYaff) R α
         (fun M hM => qcohDerivedProp_derivedPushforward_of_qcqs B S hS hZ
           hYaff.isQuasiCompactSpace
-          (isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZ Y.1
+          (isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZ Y.obj
             (isAbsolutelySeparated_of_isAffineSpace B S hS hZ hYaff)) hFqs (y ≫ 𝟙 X) R α M hM) L)
-    K trivial (𝟭 (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))) e'.inv
+    K trivial (𝟭 (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))) e'.inv
 
 /-- **Stacks 0CR4.**  Let `S` be a scheme and let `X` be a quasi-compact and quasi-separated
 algebraic space over `S`.  The inclusion functor `D_QCoh(𝒪_X) ⥤ D(𝒪_X)` has a right adjoint.

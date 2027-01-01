@@ -60,6 +60,10 @@ so neither restates the other, and no third equivalence is introduced here.
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 -/
 
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.hasMapBifunctor_sheafTensor
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Scheme
@@ -167,17 +171,24 @@ def sepClosedTensorUnit :
       sepClosedPointSections k Λ
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u + 1, u + 1, u + 1, u + 1}
           (ringedTopos Λ (Spec (.of k))).O).obj A).obj B) :=
-  ((PresheafOfModules.sheafificationAdjunction.{u + 1}
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ (Spec (.of k))).O).obj)).unit.app
+  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction.{_, _, _, u + 1}
+      (ringedTopos Λ (Spec (.of k))).O).unit.app
     (PresheafOfModules.tensorObj (O := (ringedTopos Λ (Spec (.of k))).O.obj) A.val B.val)).app
       (op (sepClosedPoint k))
 
 /-- The sheafification unit of the presheaf tensor product is bijective at the terminal object. -/
 theorem bijective_sepClosedTensorUnit : Function.Bijective (sepClosedTensorUnit k Λ A B).hom :=
+  haveI := Stacks.SheafOfModules.Tensor.isLocallyInjective_sheafificationAdjunction_unit_app
+    (ringedTopos Λ (Spec (.of k))).O
+    (PresheafOfModules.tensorObj (O := (ringedTopos Λ (Spec (.of k))).O.obj) A.val B.val)
+  haveI := Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationAdjunction_unit_app
+    (ringedTopos Λ (Spec (.of k))).O
+    (PresheafOfModules.tensorObj (O := (ringedTopos Λ (Spec (.of k))).O.obj) A.val B.val)
   bijective_app_of_forall_id_mem (J := topology (Spec (.of k)))
-    (CategoryTheory.toSheafify (topology (Spec (.of k)))
-      (PresheafOfModules.tensorObj (O := (ringedTopos Λ (Spec (.of k))).O.obj)
-        A.val B.val).presheaf)
+    ((PresheafOfModules.toPresheaf _).map
+      ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction.{_, _, _, u + 1}
+        (ringedTopos Λ (Spec (.of k))).O).unit.app
+          (PresheafOfModules.tensorObj (O := (ringedTopos Λ (Spec (.of k))).O.obj) A.val B.val)))
     (id_mem_of_mem_topology_terminal k)
 
 /-- The ring map `Λ ⟶ Λ̲(pt)`. -/
@@ -243,8 +254,7 @@ theorem lift_sepClosedPointTensorPairing_sepClosedPointTensorInv
     (w : sepClosedPointSections k Λ A ⊗[sepClosedPointRing k Λ] sepClosedPointSections k Λ B) :
     TensorProduct.lift (sepClosedPointTensorPairing k Λ A B) (sepClosedPointTensorInv k Λ A B w) =
       (sepClosedTensorUnit k Λ A B).hom w := by
-  induction w using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero, map_zero]; rfl
+  induction w using TensorProduct.inductionOn with
   | tmul x y => exact TensorProduct.lift.tmul _ _
   | add x y hx hy => rw [map_add, map_add, hx, hy]; exact (map_add _ _ _).symm
 
@@ -269,16 +279,7 @@ def sepClosedPointTensorLinearEquiv :
   __ := TensorProduct.lift (sepClosedPointTensorPairing k Λ A B)
   invFun z := sepClosedPointTensorInv k Λ A B ((sepClosedTensorUnitEquiv k Λ A B).symm z)
   left_inv z := by
-    induction z using TensorProduct.induction_on with
-    | zero =>
-      change sepClosedPointTensorInv k Λ A B ((sepClosedTensorUnitEquiv k Λ A B).symm
-        (TensorProduct.lift (sepClosedPointTensorPairing k Λ A B) 0)) = 0
-      exact (congrArg
-          (fun t => sepClosedPointTensorInv k Λ A B ((sepClosedTensorUnitEquiv k Λ A B).symm t))
-        (map_zero (TensorProduct.lift (sepClosedPointTensorPairing k Λ A B)))).trans
-        ((congrArg (sepClosedPointTensorInv k Λ A B)
-          ((sepClosedTensorUnitEquiv k Λ A B).symm.map_zero)).trans
-          (map_zero _))
+    induction z using TensorProduct.inductionOn with
     | tmul x y =>
       change sepClosedPointTensorInv k Λ A B ((sepClosedTensorUnitEquiv k Λ A B).symm
         ((sepClosedTensorUnitEquiv k Λ A B) (_ ⊗ₜ _))) = _
@@ -310,21 +311,19 @@ theorem sepClosedTensorUnit_naturality {A' B' : SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ (Spec (.of k))).O)}
     (f : A ⟶ A') (g : B ⟶ B') (x : sepClosedPointSections k Λ A)
     (y : sepClosedPointSections k Λ B) :
-    (((PresheafOfModules.sheafification.{u + 1} (R := Stacks.SheafOfModules.Tensor.ringSheaf
-          (ringedTopos Λ (Spec (.of k))).O)
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ (Spec (.of k))).O).obj)).map
+    (((Stacks.SheafOfModules.Tensor.sheafification.{_, _, _, u + 1}
+        (ringedTopos Λ (Spec (.of k))).O).map
           (PresheafOfModules.tensorHom (O := (ringedTopos Λ (Spec (.of k))).O.obj)
             f.val g.val)).val.app
             (op (sepClosedPoint k))).hom ((sepClosedTensorUnit k Λ A B).hom (x ⊗ₜ y)) =
       (sepClosedTensorUnit k Λ A' B').hom
         ((show sepClosedPointSections k Λ A' from (f.val.app (op (sepClosedPoint k))).hom x) ⊗ₜ
-          (show sepClosedPointSections k Λ B' from (g.val.app (op (sepClosedPoint k))).hom y)) := by
-  have h := NatTrans.naturality (PresheafOfModules.sheafificationAdjunction.{u + 1}
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ (Spec (.of k))).O).obj)).unit
-    (PresheafOfModules.tensorHom (O := (ringedTopos Λ (Spec (.of k))).O.obj) f.val g.val)
-  have h' := congrArg (fun m => (m.app (op (sepClosedPoint k))).hom (x ⊗ₜ y)) h
-  exact h'.symm.trans (congrArg (sepClosedTensorUnit k Λ A' B').hom
-    (PresheafOfModules.tensorHom_tmul f.val g.val (op (sepClosedPoint k)) x y))
+          (show sepClosedPointSections k Λ B' from (g.val.app (op (sepClosedPoint k))).hom y)) :=
+  (Stacks.SheafOfModules.Tensor.unit_naturality_apply
+      (PresheafOfModules.tensorHom (O := (ringedTopos Λ (Spec (.of k))).O.obj) f.val g.val)
+      (op (sepClosedPoint k)) (x ⊗ₜ y)).trans
+    (congrArg (sepClosedTensorUnit k Λ A' B').hom
+      (PresheafOfModules.tensorHom_tmul f.val g.val (op (sepClosedPoint k)) x y))
 
 end Tensor
 
@@ -389,12 +388,10 @@ section Derived
 attribute [local instance] HasDerivedCategory.standard
 
 /-- The equivalence of sections at the point is additive. -/
-instance : (modulesEquivOfSepClosed k Λ).functor.Additive :=
+theorem additive_modulesEquivOfSepClosed : (modulesEquivOfSepClosed k Λ).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-- Its inverse is additive. -/
-instance : (modulesEquivOfSepClosed k Λ).inverse.Additive :=
-  Functor.additive_of_preserves_binary_products _
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.additive_modulesEquivOfSepClosed
 
 /-- **`D((Spec k)_étale, Λ) ≃ D(Λ)` is compatible with `⊗^L`.** -/
 def derivedModulesEquivOfSepClosedTensorIso [HasDerivedCategory (ModuleCat.{u + 1} Λ)] :

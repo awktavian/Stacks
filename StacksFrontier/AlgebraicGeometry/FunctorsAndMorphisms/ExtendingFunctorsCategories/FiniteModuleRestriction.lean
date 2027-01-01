@@ -46,7 +46,7 @@ namespace ModuleCat
 the summand inclusions: the image of `Sigma.ι f j` followed by `PreservesCoproduct.iso G f`
 is the inclusion `Sigma.ι (G ∘ f) j`.
 
-Mathlib records only the backward direction, `PreservesCoproduct.inv_hom`, identifying the
+Mathlib records only the backward direction, `PreservesCoproduct.iso_inv`, identifying the
 inverse of this isomorphism with `sigmaComparison`; the forward direction is what a
 cancellation chain out of `G.obj (∐ f)` needs, and deriving it by `simp` from the definition
 of `PreservesCoproduct.iso` does not go. -/
@@ -71,8 +71,8 @@ theorem additive_of_finiteModuleRestriction
   intro X Y f g
   let IX := {P : Submodule A X // P.FG}
   let IY := {P : Submodule A Y // P.FG}
-  let GX : IX → Type v := fun i => i.1
-  let GY : IY → Type v := fun i => i.1
+  let GX : IX → Type v := fun i => i.val
+  let GY : IY → Type v := fun i => i.val
   let fx := Module.fgSystem A X
   let fy := Module.fgSystem A Y
   have : DirectedSystem GX (fun {i j} h => fx i j h) := {
@@ -166,12 +166,12 @@ theorem preservesCoproducts_of_finiteModuleRestriction
       change @Eq (E.obj (K.obj x.val) ⟶ ∐ fun y : T => E.obj (K.obj y.val))
         (E.map (Sigma.ι (fun y : S => K.obj y.val) x) ≫
           E.map (Sigma.desc fun y : S =>
-              Sigma.ι (fun z : T => K.obj z.val) ⟨y.val, h.down.down y.2⟩) ≫
+              Sigma.ι (fun z : T => K.obj z.val) ⟨y.val, h.down.down y.property⟩) ≫
             (PreservesCoproduct.iso E (fun y : T => K.obj y.val)).hom)
         (E.map (Sigma.ι (fun y : S => K.obj y.val) x) ≫
           (PreservesCoproduct.iso E (fun y : S => K.obj y.val)).hom ≫
             Sigma.desc fun y : S =>
-              Sigma.ι (fun z : T => E.obj (K.obj z.val)) ⟨y.val, h.down.down y.2⟩)
+              Sigma.ι (fun z : T => E.obj (K.obj z.val)) ⟨y.val, h.down.down y.property⟩)
       simp only [← Category.assoc, ← E.map_comp, Sigma.ι_comp_desc,
         map_ι_comp_preservesCoproduct_iso_hom])
     let csrc := CoproductsFromFiniteFiltered.finiteSubcoproductsCocone f
@@ -183,7 +183,7 @@ theorem preservesCoproducts_of_finiteModuleRestriction
     let cE := E.mapCocone csrc
     have hcE : IsColimit cE := isColimitOfPreserves E hcsrc
     let cD : Cocone D' := (Cocone.precompose α.inv).obj cE
-    have hcD : IsColimit cD := (IsColimit.precomposeHomEquiv α.symm cE).2 hcE
+    have hcD : IsColimit cD := (IsColimit.precomposeHomEquiv α.symm cE).invFun hcE
     have : HasColimit D' := ⟨⟨cD, hcD⟩⟩
     let ctgt := Limits.finiteSubsetCoproductCocone K'
     have hctgt : IsColimit ctgt.cocone := ctgt.isColimit

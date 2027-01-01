@@ -182,7 +182,7 @@ theorem mapsNonZeroDivisors_of_flatAtAssociatedPrimes
     ⟨b, hb0, by simpa [smul_eq_mul] using hfb⟩
   rw [← biUnion_associatedPrimes_eq_zero_divisors B B] at hzdiv
   rcases Set.mem_iUnion₂.mp hzdiv with ⟨p, hp, hfp⟩
-  let q : PrimeSpectrum B := ⟨p, hp.1⟩
+  let q : PrimeSpectrum B := ⟨p, hp.toIsPrime⟩
   let _ : q.asIdeal.IsPrime := q.isPrime
   have hq : q.asIdeal ∈ associatedPrimes B B := hp
   have hfq : algebraMap A B f ∈ q.asIdeal := hfp
@@ -200,7 +200,7 @@ theorem mapsNonZeroDivisors_of_flatAtAssociatedPrimes
       have hmem : (s : B) ∈ (⊥ : Submodule B B).colon {x} := by
         simpa [Submodule.mem_colon_singleton, Submodule.mem_bot, smul_eq_mul, mul_comm] using hsx
       exact (congrArg (fun I : Ideal B => (s : B) ∈ I) hx).mpr hmem
-    exact s.2 hsQ
+    exact s.property hsQ
   have hfx : algebraMap A (Localization.AtPrime q.asIdeal) f •
       algebraMap B (Localization.AtPrime q.asIdeal) x = 0 := by
     have hmem : algebraMap A B f ∈ (⊥ : Submodule B B).colon {x} :=
@@ -245,12 +245,12 @@ theorem fractionBaseChangeFlat_iff_flatAtPrimesOverAssociatedPrimes
         exact hpdisj.subset_compl_right
       obtain ⟨p', hp', hpp'⟩ :=
         (Ideal.subset_union_prime_finite (associatedPrimes.finite A A) (⊥ : Ideal A)
-          (⊥ : Ideal A) (fun r hr _ _ => (AssociatedPrimes.mem_iff.mp hr).1)
+          (⊥ : Ideal A) (fun r hr _ _ => (AssociatedPrimes.mem_iff.mp hr).toIsPrime)
           (I := p)).mp hpUnion
       let _ : qB.asIdeal.IsPrime := qB.isPrime
       have _ : qB.asIdeal.LiesOver p :=
         ⟨(Ideal.under_def A qB.asIdeal).symm⟩
-      let _ : p'.IsPrime := (AssociatedPrimes.mem_iff.mp hp').1
+      let _ : p'.IsPrime := (AssociatedPrimes.mem_iff.mp hp').toIsPrime
       obtain ⟨q', hqBq', hq'prime, hq'lies⟩ :=
         Ideal.exists_ideal_ge_liesOver_of_le (p := p) (q := p') qB.asIdeal hpp'
       have hq'comap : q'.comap (algebraMap A B) = p' := by

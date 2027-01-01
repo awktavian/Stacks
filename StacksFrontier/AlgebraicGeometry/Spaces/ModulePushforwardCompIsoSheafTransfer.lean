@@ -153,7 +153,7 @@ identification with the geometric comparison.  Both steps are taken on the secti
 sheaves of modules, which is what makes the identification affordable — see this file's
 implementation notes. -/
 theorem modulePushforwardCompIso_hom_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS g).obj ((modulePushforward B S hS f).obj F)).val.obj W) :
     ((modulePushforwardCompIso B S hS f g).hom.app F).val.app W z =
       ((smallToposMorphismTypeU_comp B S hS f g).hom.app
@@ -177,7 +177,7 @@ sections of `AlgebraicGeometry.Space.modulePushforwardCompIso_hom_app_val_app`, 
 `CategoryTheory.Sheaf.hom_ext_sections`; performing the renaming on sheaves instead exceeds the
 kernel's budget, as this file's implementation notes record. -/
 theorem moduleSheafFunctor_map_modulePushforwardCompIso_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((modulePushforwardCompIso B S hS f g).hom.app F) =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app
@@ -193,7 +193,7 @@ the underlying sheaf of sets.
 An isomorphism is determined by its `hom` (`CategoryTheory.Iso.ext`), so this carries no content
 beyond the previous result; it is stated because it is what gives the inverse half. -/
 theorem moduleSheafFunctor_mapIso_modulePushforwardCompIso_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).mapIso
         ((modulePushforwardCompIso B S hS f g).app F) =
       (smallToposMorphismTypeU_comp B S hS f g).app
@@ -210,7 +210,7 @@ This is the direction in which `AlgebraicGeometry.Space.moduleChartDirectImagePa
 since the inverse of `CategoryTheory.Functor.mapIso` is the image of the inverse and the inverse
 of `CategoryTheory.Iso.app` is the component of the inverse. -/
 theorem moduleSheafFunctor_map_modulePushforwardCompIso_inv_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((modulePushforwardCompIso B S hS f g).inv.app F) =
       (smallToposMorphismTypeU_comp B S hS f g).inv.app

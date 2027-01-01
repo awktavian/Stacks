@@ -81,7 +81,7 @@ theorem exists_fac_of_conj (u : P.obj →ₐ[ringOf B S hS T'] (descNerve T' hC 
       NerveDatum.ptAt (G := stackGroupoid a ι) (hκ := B.aleph0_lt_cutoff) (hC := hC) u
         (vₗ _ C' 0))
     {wb : P.obj →ₐ[ringOf B S hS T'] (red I (descNerve T' hC 0)).obj}
-    (hred : Arr.map a ι (qC hC I hI) η.1 = Arr.idt wb)
+    (hred : Arr.map a ι (qC hC I hI) η.val = Arr.idt wb)
     (heq : (stackGroupoid a ι).toHom
         (x := NerveDatum.ptAt (G := stackGroupoid a ι) (hκ := B.aleph0_lt_cutoff) (hC := hC) u
           (v₀ _ C' 1))
@@ -173,7 +173,7 @@ theorem exists_iso_of_chartLift
   have hq'' := map_liftArr_eq_chartRbar u ζ'' c φ'' hφ'' hcφ''
   obtain ⟨E₀, hE₀, heq⟩ := D.exists_infH_eq_conj sV tV εbar hsV htV hε hb rfl rfl rfl hq' rfl rfl
     hq'' ε₀ hε₀ (defectH_liftArr_eq_id u ζ') (defectH_liftArr_eq_id u ζ'')
-  have hred : Arr.map a ι (qC hC I hI) (D.infH sV tV εbar hsV htV hε hb rfl (vₗ _ C' 0) hE₀).1 =
+  have hred : Arr.map a ι (qC hC I hI) (D.infH sV tV εbar hsV htV hε hb rfl (vₗ _ C' 0) hE₀).val =
       Arr.idt (D.wAt (vₗ _ C' 0)) :=
     map_infOf (G := stackGroupoid a ι) b hb sV tV _ _ hE₀
   obtain ⟨ψ, hψ, hψq, hψζ⟩ := exists_fac_of_conj (I := I) (hI := hI) u ζ' ζ''

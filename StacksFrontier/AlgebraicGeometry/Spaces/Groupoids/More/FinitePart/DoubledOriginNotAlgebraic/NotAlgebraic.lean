@@ -18,6 +18,21 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 
 universe u
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) AlgebraicGeometry.Space.hasPullbacks_presheaf_notAlgebraic
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
+    (hS : B.Contains S) :
+    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) AlgebraicGeometry.Space.hasPullback_presheaf_notAlgebraic
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
+    (hS : B.Contains S)
+    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (AlgebraicGeometry.Space.hasPullbacks_presheaf_notAlgebraic B S hS).has_limit _
+
 namespace AlgebraicGeometry.Space
 
 /-! ### The fourth point does not extend off the origin -/
@@ -379,7 +394,7 @@ theorem not_isEtale_baseMap_doubledOriginFinitePart (hn : 0 < n)
       (yoneda.preimage (φ ≫ (doubledOriginFinitePart B k hk n).baseMap))) := inferInstance
   obtain ⟨y, hyO, hy⟩ := mem_closure_iff.mp (@mem_closure_preimage_puncturedAffineSpace k _ n hn _
     ((BigFppfOver.toScheme B (Spec (.of k)) hk).map
-      (yoneda.preimage (φ ≫ (doubledOriginFinitePart B k hk n).baseMap))) hbo u) O O.2 huO
+      (yoneda.preimage (φ ≫ (doubledOriginFinitePart B k hk n).baseMap))) hbo u) O O.is_open' huO
   exact hO y hyO hy
 
 end NotEtale
@@ -510,7 +525,7 @@ theorem not_isAlgebraicSpace_doubledOriginFinitePart (hn : 0 < n) :
   obtain ⟨E₀, x₀, g₀, hw₀, ⟨pt⟩⟩ := exists_lift_wholePair φ hsurj σ₀
   obtain ⟨O, hO, hOb⟩ := exists_opens_forall_notMem_of_comp_eq φ _ _ x₀ g₀ hw₀ pt
   obtain ⟨_, ⟨U₁, hU₁, rfl⟩, hvU₁, hU₁O⟩ :=
-    (q.obj U).isBasis_affineOpens.exists_subset_of_mem_open hO O.2
+    (q.obj U).isBasis_affineOpens.exists_subset_of_mem_open hO O.is_open'
   let bS : q.obj U ⟶ Spec (.of (MvPolynomial (Fin n) k)) := q.map b
   let r : Γ(Spec (.of (MvPolynomial (Fin n) k)), ⊤) :=
     (Scheme.ΓSpecIso _).inv (MvPolynomial.X ⟨0, hn⟩)
@@ -537,7 +552,7 @@ theorem not_isAlgebraicSpace_doubledOriginFinitePart (hn : 0 < n) :
     rwa [Scheme.Hom.mem_preimage, ← Scheme.Hom.comp_apply, ← CategoryTheory.Functor.map_comp, hρ]
   obtain ⟨_, ⟨E₁, hE₁, rfl⟩, heE₁, hE₁U⟩ :=
     (q.obj (hsurj.rep.pullback σN)).isBasis_affineOpens.exists_subset_of_mem_open he
-      (q.map xN ⁻¹ᵁ U₁).2
+      (q.map xN ⁻¹ᵁ U₁).is_open'
   have : Nonempty E₁ := ⟨⟨_, heE₁⟩⟩
   exact false_of_etale_of_comp_eq hn (q.map xN) bS gS ((q.map_comp _ _).symm.trans
     ((congrArg q.map (comp_eq_comp_of_yoneda_map hφb (wholePair_comp_baseMap _ _) hwN)).trans

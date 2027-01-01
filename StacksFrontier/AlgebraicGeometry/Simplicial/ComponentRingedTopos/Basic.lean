@@ -102,7 +102,7 @@ namespace CategoryTheory.SimplicialSiteSituation
 /-- The total ringed topos of a simplicial-site situation with a sheaf of commutative rings on
 its total site. -/
 def totalRingedTopos (S : SimplicialSiteSituation.{u})
-    (O : Sheaf S.totalTopology CommRingCat.{u}) : RingedTopos.{u, u, u} where
+    (O : Sheaf S.totalTopology CommRingCat.{u}) : RingedSite.{u, u, u} where
   C := S.totalCategory
   J := S.totalTopology
   O := O
@@ -111,7 +111,7 @@ def totalRingedTopos (S : SimplicialSiteSituation.{u})
 restriction of the total sheaf of commutative rings along the component inclusion. -/
 noncomputable def componentRingedTopos (S : SimplicialSiteSituation.{u})
     (O : Sheaf S.totalTopology CommRingCat.{u}) (n : SimplexCategory) :
-    RingedTopos.{u, u, u} where
+    RingedSite.{u, u, u} where
   C := S.component n
   J := S.componentTopology n
   O := ((componentFunctor S n).sheafPushforwardContinuous CommRingCat.{u}

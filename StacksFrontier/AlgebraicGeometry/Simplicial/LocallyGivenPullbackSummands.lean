@@ -41,6 +41,26 @@ identifications `(F|_{u(U_{m,j})})|_{u(U_{n,i})} = F|_{u(U_{n,i})}`. Consequentl
 * [Stacks Project, Tag 0D9W](https://stacks.math.columbia.edu/tag/0D9W)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_preservesFiniteColimits
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_preservesFiniteLimits
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.hasLeftDerivedFunctor_transition
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.isLeftDerivedFunctor_derivedTransitionPullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -118,16 +138,27 @@ def structurePullbackModules :
   (G.augmentationHom L).toModulesHom.pullbackModules
 
 /-- The pullback `a^*` of sheaves of modules is additive. -/
-instance : (G.structurePullbackModules L).Additive :=
+theorem additive_structurePullbackModules : (G.structurePullbackModules L).Additive :=
   inferInstanceAs (G.augmentationHom L).toModulesHom.pullbackModules.Additive
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.LocallyGiven.additive_structurePullbackModules
+
 /-- The pullback `a^*` of sheaves of modules preserves finite limits. -/
-instance : PreservesFiniteLimits (G.structurePullbackModules L) :=
+theorem preservesFiniteLimits_structurePullbackModules :
+    PreservesFiniteLimits (G.structurePullbackModules L) :=
   inferInstanceAs (PreservesFiniteLimits (G.augmentationHom L).toModulesHom.pullbackModules)
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.LocallyGiven.preservesFiniteLimits_structurePullbackModules
+
 /-- The pullback `a^*` of sheaves of modules preserves finite colimits. -/
-instance : PreservesFiniteColimits (G.structurePullbackModules L) :=
+theorem preservesFiniteColimits_structurePullbackModules :
+    PreservesFiniteColimits (G.structurePullbackModules L) :=
   inferInstanceAs (PreservesFiniteColimits (G.augmentationHom L).toModulesHom.pullbackModules)
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.LocallyGiven.preservesFiniteColimits_structurePullbackModules
 
 /-- `La^*` is the functor induced by the exact pullback `a^*` on derived categories. -/
 def structurePullbackIso :

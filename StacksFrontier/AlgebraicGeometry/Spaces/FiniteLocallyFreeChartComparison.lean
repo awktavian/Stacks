@@ -103,46 +103,50 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Postcomposition with an étale morphism `f : X ⟶ Y` of algebraic spaces, between the
 underlying categories of the small étale ringed sites. -/
 noncomputable abbrev smallEtaleRingedSitePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    (smallEtaleRingedSite B S hS X.1 X.2).C ⥤ (smallEtaleRingedSite B S hS Y.1 Y.2).C :=
+    (smallEtaleRingedSite B S hS X.obj X.property).C ⥤ (smallEtaleRingedSite B S hS Y.obj
+        Y.property).C :=
   smallEtalePostcomp B S hS f hf
 
 /-- **Stacks 04M0, slice form.** Postcomposition with an étale morphism `f : X ⟶ Y` of algebraic
 spaces is an equivalence from the slice of the small étale ringed site of `X` at a chart `V` onto
 the slice of the small étale ringed site of `Y` at the composite chart. -/
 noncomputable def smallEtaleRingedSitePostcompOverEquivalence (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     Over V ≌ Over ((smallEtaleRingedSitePostcomp B S hS f hf).obj V) :=
   SmallEtale.postcompOverEquivalence B S hS f hf V
 
 /-- The slice comparison is continuous for the localized topologies of the small étale ringed
 sites. -/
-instance smallEtaleRingedSite_isContinuous_postcompOverEquivalence_functor (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem smallEtaleRingedSite_isContinuous_postcompOverEquivalence_functor (f : X ⟶ Y)
+    (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).functor.IsContinuous
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over V)
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over V)
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)) :=
   SmallEtale.isContinuous_overPostcomp B S hS f hf V
 
 /-- The inverse of the slice comparison is continuous for the localized topologies of the small
 étale ringed sites. -/
-instance smallEtaleRingedSite_isContinuous_postcompOverEquivalence_inverse (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem smallEtaleRingedSite_isContinuous_postcompOverEquivalence_inverse (f : X ⟶ Y)
+    (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over V) :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over V) :=
   SmallEtale.isContinuous_postcompOverInverse B S hS f hf V
 
 /-- The slice comparison is an equivalence of sites in the dense-subsite sense, for the localized
 topologies of the small étale ringed sites. -/
-instance smallEtaleRingedSite_isDenseSubsite_postcompOverEquivalence_inverse (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem smallEtaleRingedSite_isDenseSubsite_postcompOverEquivalence_inverse (f : X ⟶ Y)
+    (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).inverse.IsDenseSubsite
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over V) :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over V) :=
   SmallEtale.isDenseSubsite_postcompOverInverse B S hS f hf V
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isDenseSubsite_postcompOverEquivalence_inverse
 
 /-! ### Finite local freeness on a slice under étale restriction -/
 
@@ -151,16 +155,17 @@ instance smallEtaleRingedSite_isDenseSubsite_postcompOverEquivalence_inverse (f 
 `𝒪_Y`-module to the slice at `V` is finite locally free exactly when the restriction of the
 module itself to the slice at the composite chart is. -/
 theorem isFiniteLocallyFreeOnSite_over_etaleModulePullback_iff (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     SheafOfModules.IsFiniteLocallyFreeOnSite
         (((etaleModulePullback B S hS f hf).obj M).over V) ↔
       SheafOfModules.IsFiniteLocallyFreeOnSite
         (M.over ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)) :=
   Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_reindex_iff
-    (J' := (smallEtaleRingedSite B S hS X.1 X.2).J.over V)
+    (J' := (smallEtaleRingedSite B S hS X.obj X.property).J.over V)
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V)
-    (((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).over
+    (((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).over
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
     (M.over ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
 
@@ -169,33 +174,33 @@ theorem isFiniteLocallyFreeOnSite_over_etaleModulePullback_iff (f : X ⟶ Y)
 `V` has rank `r` exactly when the restriction of the module itself to the slice at the composite
 chart has. -/
 theorem isFiniteLocallyFreeOfRank_over_etaleModulePullback_iff (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) (r : ℕ) :
-    RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS X.1 X.2).over V)
+    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) (r : ℕ) :
+    RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS X.obj X.property).over V)
         (((etaleModulePullback B S hS f hf).obj M).over V) r ↔
       RingedSite.IsFiniteLocallyFreeOfRank
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).over
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over
           ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
         (M.over ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)) r := by
   have _ : (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).functor.IsContinuous
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over V)
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).over
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over V)
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)).J :=
     SmallEtale.isContinuous_overPostcomp B S hS f hf V
   have _ : (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).over
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)).J
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over V) :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over V) :=
     SmallEtale.isContinuous_postcompOverInverse B S hS f hf V
   have _ : (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).inverse.IsDenseSubsite
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).over
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)).J
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over V) :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over V) :=
     SmallEtale.isDenseSubsite_postcompOverInverse B S hS f hf V
   exact RingedSite.isFiniteLocallyFreeOfRank_reindex_iff
-    ((smallEtaleRingedSite B S hS Y.1 Y.2).over
+    ((smallEtaleRingedSite B S hS Y.obj Y.property).over
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
-    ((smallEtaleRingedSite B S hS X.1 X.2).J.over V)
+    ((smallEtaleRingedSite B S hS X.obj X.property).J.over V)
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V)
     (M.over ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)) r
 
@@ -211,7 +216,7 @@ cartesian square with `g : Y' ⟶ Y` étale and an étale chart `V` of `Y'`, the
 `f_*𝒪_X` to the slice at the composite chart of `Y` is. -/
 theorem isFiniteLocallyFreeOnSite_over_pushforwardStructureModule_baseChange_iff
     (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y) (sq : IsPullback i f' f g)
-    (hg : IsEtale B S hS g.hom) (V : (smallEtaleRingedSite B S hS Y'.1 Y'.2).C) :
+    (hg : IsEtale B S hS g.hom) (V : (smallEtaleRingedSite B S hS Y'.obj Y'.property).C) :
     SheafOfModules.IsFiniteLocallyFreeOnSite
         ((pushforwardStructureModule B S hS f').over V) ↔
       SheafOfModules.IsFiniteLocallyFreeOnSite
@@ -233,11 +238,11 @@ the slice at `V` has rank `r` exactly when the restriction of `f_*𝒪_X` to the
 composite chart of `Y` has. -/
 theorem isFiniteLocallyFreeOfRank_over_pushforwardStructureModule_baseChange_iff
     (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y) (sq : IsPullback i f' f g)
-    (hg : IsEtale B S hS g.hom) (V : (smallEtaleRingedSite B S hS Y'.1 Y'.2).C) (r : ℕ) :
-    RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS Y'.1 Y'.2).over V)
+    (hg : IsEtale B S hS g.hom) (V : (smallEtaleRingedSite B S hS Y'.obj Y'.property).C) (r : ℕ) :
+    RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS Y'.obj Y'.property).over V)
         ((pushforwardStructureModule B S hS f').over V) r ↔
       RingedSite.IsFiniteLocallyFreeOfRank
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).over
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over
           ((smallEtaleRingedSitePostcomp B S hS g hg).obj V))
         ((pushforwardStructureModule B S hS f).over
           ((smallEtaleRingedSitePostcomp B S hS g hg).obj V)) r :=
@@ -254,6 +259,9 @@ theorem isFiniteLocallyFreeOfRank_over_pushforwardStructureModule_baseChange_iff
 end BaseChange
 
 end AlgebraicGeometry.Space
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isDenseSubsite_postcompOverEquivalence_inverse
 
 /-! ### The sheaf condition of Stacks 03DT in the underlying types -/
 

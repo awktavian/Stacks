@@ -35,6 +35,10 @@ corresponding module on `X_T` is so over `T`.
   corresponding module on `X_T` is so over `T`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 noncomputable section
@@ -115,7 +119,7 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
 
 /-- The structure morphism of an algebraic space over `T` to the final object `h_T`. -/
 abbrev toFinalHom (X : AlgebraicSpaces B T hT) : X ⟶ schemeSpace (Over.mk (𝟙 (B.obj hT))) :=
-  ObjectProperty.homMk (OverShriek.toYonedaMkId X.1)
+  ObjectProperty.homMk (OverShriek.toYonedaMkId X.obj)
 
 /-- An algebraic space `X` over `S` with a morphism `f : X ⟶ h_{(T, g)}` is the lower-shriek
 extension of an algebraic space `X_T` over `T`, by an isomorphism carrying `f` to `Λ` of the
@@ -123,7 +127,7 @@ structure morphism of `X_T`. -/
 theorem exists_relocalizeSpace_iso (X : AlgebraicSpaces B S hS) (f : X ⟶ schemeSpace (Over.mk g)) :
     ∃ (XT : AlgebraicSpaces B T hT) (e : relocalizeSpace B hT hS g XT ≅ X),
       e.hom ≫ f = relocalizeHom B hT hS g (toFinalHom B hT XT) ≫ relocalizeBaseHom B hT hS g := by
-  obtain ⟨F, hF, ⟨e, he⟩⟩ := exists_viewOver_iso B S hS T hT g X.2 f.hom
+  obtain ⟨F, hF, ⟨e, he⟩⟩ := exists_viewOver_iso B S hS T hT g X.property f.hom
   refine ⟨⟨F, hF⟩, ObjectProperty.isoMk _ e, ObjectProperty.hom_ext _ ?_⟩
   exact he.trans (relocalizeHom_comp_relocalizeBaseHom B hT hS g hF (toFinalHom B hT ⟨F, hF⟩)).symm
 
@@ -186,9 +190,9 @@ theorem isLocallyOfFiniteType_iff_of_relocalizeSpace_iso :
   holdsOnEveryEtaleChart_iff_of_relocalizeSpace_iso e _ (arrowIso_of_relocalizeSpace_iso e he)
 
 /-- The module on `X_T` attached to a module on `X` under `Λ X_T ≅ X`. -/
-abbrev relocalizeSpaceModule (F : Modules.{u, u} B S hS X.1 X.2) :
-    Modules.{u, u} B T hT XT.1 XT.2 :=
-  (relocalizeModulesEquivalence B hT hS g XT.1 XT.2).inverse.obj
+abbrev relocalizeSpaceModule (F : Modules.{u, u} B S hS X.obj X.property) :
+    Modules.{u, u} B T hT XT.obj XT.property :=
+  (relocalizeModulesEquivalence B hT hS g XT.obj XT.property).inverse.obj
     ((modulePullback B S hS e.hom).obj F)
 
 include he in
@@ -196,18 +200,18 @@ include he in
 over `h_{(T, g)}` exactly when the corresponding module on `X_T` under `Λ X_T ≅ X` is of finite
 presentation, flat over `T` and with support proper over `T`. -/
 theorem coefficientConditions_iff_of_relocalizeSpace_iso (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
-    (F.IsFinitePresentation ∧ IsFlatOver B S hS X.2 f.hom F ∧
-      HasProperSupport B S hS X.2 (schemeSpace (Over.mk g)).2 f.hom hf
+    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F.IsFinitePresentation ∧ IsFlatOver B S hS X.property f.hom F ∧
+      HasProperSupport B S hS X.property (schemeSpace (Over.mk g)).property f.hom hf
         ((SheafOfModules.toSheaf _).obj F)) ↔
     ((relocalizeSpaceModule e F).IsFinitePresentation ∧
-      IsFlatOver B T hT XT.2 fT.hom (relocalizeSpaceModule e F) ∧
-      HasProperSupport B T hT XT.2 (schemeSpace (Over.mk (𝟙 (B.obj hT)))).2 fT.hom
+      IsFlatOver B T hT XT.property fT.hom (relocalizeSpaceModule e F) ∧
+      HasProperSupport B T hT XT.property (schemeSpace (Over.mk (𝟙 (B.obj hT)))).property fT.hom
         ((isLocallyOfFiniteType_iff_of_relocalizeSpace_iso e he).1 hf)
         ((SheafOfModules.toSheaf _).obj (relocalizeSpaceModule e F))) := by
   have hfT := (isLocallyOfFiniteType_iff_of_relocalizeSpace_iso e he).1 hf
-  have hY := (schemeSpace (Over.mk (𝟙 (B.obj hT)))).2
-  let E := relocalizeModulesEquivalence B hT hS g XT.1 XT.2
+  have hY := (schemeSpace (Over.mk (𝟙 (B.obj hT)))).property
+  let E := relocalizeModulesEquivalence B hT hS g XT.obj XT.property
   have hlftrel : IsLocallyOfFiniteType B S hS (relocalizeHom B hT hS g fT).hom :=
     (isLocallyOfFiniteType_relocalize_iff B T hT S hS g fT.hom).2 hfT
   constructor
@@ -216,15 +220,19 @@ theorem coefficientConditions_iff_of_relocalizeSpace_iso (hf : IsLocallyOfFinite
       IsPullback.of_horiz_isIso ⟨he⟩
     obtain ⟨hMfp, hMflat, hMsupp⟩ :=
       modulePullback_coefficient_conditions sq hf F hFfp hFflat hFsupp
-    exact ⟨isFinitePresentation_relocalizeModulesEquivalence_inverse B hT hS g XT.1 XT.2 _ hMfp,
-      isFlatOver_relocalizeModulesEquivalence_inverse B hT hS g XT.2 hY fT.hom _ hMflat,
-      (hasProperSupport_relocalizeModulesEquivalence_inverse_iff B hT hS g XT.2 hY fT.hom hfT
+    exact ⟨isFinitePresentation_relocalizeModulesEquivalence_inverse B hT hS g XT.obj
+        XT.property _ hMfp,
+      isFlatOver_relocalizeModulesEquivalence_inverse B hT hS g XT.property hY fT.hom _ hMflat,
+      (hasProperSupport_relocalizeModulesEquivalence_inverse_iff B hT hS g XT.property hY fT.hom hfT
         _).2 hMsupp⟩
   · rintro ⟨hfp, hflat, hsupp⟩
     let N := E.functor.obj (relocalizeSpaceModule e F)
-    have hNfp := isFinitePresentation_relocalizeModulesEquivalence_functor B hT hS g XT.1 XT.2 _ hfp
-    have hNflat := isFlatOver_relocalizeModulesEquivalence_functor B hT hS g XT.2 hY fT.hom _ hflat
-    have hNsupp := (hasProperSupport_relocalizeModulesEquivalence_functor_iff B hT hS g XT.2 hY
+    have hNfp :=
+      isFinitePresentation_relocalizeModulesEquivalence_functor B hT hS g XT.obj XT.property _ hfp
+    have hNflat :=
+      isFlatOver_relocalizeModulesEquivalence_functor B hT hS g XT.property hY fT.hom _ hflat
+    have hNsupp := (hasProperSupport_relocalizeModulesEquivalence_functor_iff B hT hS g
+        XT.property hY
       fT.hom hfT _).2 hsupp
     have sq :
         IsPullback e.inv f (relocalizeHom B hT hS g fT) (inv (relocalizeBaseHom B hT hS g)) := by

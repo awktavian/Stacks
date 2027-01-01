@@ -54,7 +54,8 @@ global sections is `affineTilde`, built in `AffineComparison` from restriction a
 
 The auxiliary results are public, since the body of `coherentAdicSystemsEquivFGModuleCat` is
 exposed and mentions them. No heartbeat limit is raised: the construction of the system attached
-to a finite module fits inside the default budget as written, and fullness does once the identification of the functor's action
+to a finite module fits inside the default budget as written, and fullness does once the
+identification of the functor's action
 on a morphism is split off as `coherentSystemToFGModuleFunctor_map_hom_hom` and the remaining
 rewrites are replaced by explicit `congrArg` steps, which avoids re-checking a rewrite motive
 against the functor's unfolded body.
@@ -170,9 +171,9 @@ public noncomputable def globalSectionsFullyFaithful
 open. -/
 public def adicInverseSystemTransitionLinearMap
     (S : Stacks.Algebraization.AdicInverseSystem.{u}) (U : S.X.affineOpens) (n : ℕ) :
-    Γ(S.system.obj (op (n + 1)), U.1) →ₗ[Γ(S.X, U.1)]
-      Γ(S.system.obj (op n), U.1) where
-  toAddHom := ((S.system.map (homOfLE (Nat.le_succ n)).op).app U.1).hom
+    Γ(S.system.obj (op (n + 1)), U.val) →ₗ[Γ(S.X, U.val)]
+      Γ(S.system.obj (op n), U.val) where
+  toAddHom := ((S.system.map (homOfLE (Nat.le_succ n)).op).app U.val).hom
   map_smul' r x := Scheme.Modules.Hom.app_smul (S.system.map (homOfLE (Nat.le_succ n)).op) r x
 
 /-- The kernel of a transition of an adic inverse system on affine sections is the corresponding
@@ -182,13 +183,13 @@ public theorem adicInverseSystem_transition_ker
     LinearMap.ker
       (adicInverseSystemTransitionLinearMap S U n) =
       S.I.ideal U ^ (n + 1) •
-        (⊤ : Submodule Γ(S.X, U.1)
-          Γ(S.system.obj (op (n + 1)), U.1)) := by
+        (⊤ : Submodule Γ(S.X, U.val)
+          Γ(S.system.obj (op (n + 1)), U.val)) := by
   obtain ⟨e, he⟩ := Stacks.Algebraization.AdicInverseSystem.sectionsQuotientEquiv S U n
   have hcomp : e.toLinearMap.comp
       (Submodule.mkQ (S.I.ideal U ^ (n + 1) •
-        (⊤ : Submodule Γ(S.X, U.1)
-          Γ(S.system.obj (op (n + 1)), U.1)))) =
+        (⊤ : Submodule Γ(S.X, U.val)
+          Γ(S.system.obj (op (n + 1)), U.val)))) =
       adicInverseSystemTransitionLinearMap S U n := by
     ext x
     exact he x
@@ -512,7 +513,7 @@ public theorem coherentSystemToFGModuleFunctor_essSurj
       (completionModuleReductionLimitEquiv I N)
   have : Module.Finite (AdicCompletion I A) M := N.property
   have : IsScalarTower A (AdicCompletion I A) M := ⟨fun a r x => by
-    show (algebraMap A (AdicCompletion I A) a * r) • x =
+    change (algebraMap A (AdicCompletion I A) a * r) • x =
       algebraMap A (AdicCompletion I A) a • (r • x)
     exact mul_smul _ _ _⟩
   have hMcomplete : IsAdicComplete I M := finiteCompletionModule_isAdicComplete I
@@ -606,7 +607,7 @@ public theorem globalSectionsComparison_naturality
   apply ModuleCat.hom_ext
   ext x
   obtain ⟨y, rfl⟩ := (AdicCompletion.of_bijective I LF).2 x
-  show eG.symm (AdicCompletion.map I l.hom (AdicCompletion.of I LF y)) =
+  change eG.symm (AdicCompletion.map I l.hom (AdicCompletion.of I LF y)) =
     l.hom (eF.symm (AdicCompletion.of I LF y))
   rw [AdicCompletion.map_of, hsecG, hsecF]
 

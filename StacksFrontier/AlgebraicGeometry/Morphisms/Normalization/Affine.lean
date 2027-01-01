@@ -82,7 +82,7 @@ lemma fromSpecResidueField_appLE_eval
     exact hs.mem_open U.isOpen hx
   have h2 : ⊤ ≤ Spec.map (X.residue x) ⁻¹ᵁ (⊤ : (Spec (X.presheaf.stalk x)).Opens) := by
     simp
-  show (Spec.map (X.residue x) ≫ X.fromSpecStalk x).appLE U ⊤ hle ≫
+  change (Spec.map (X.residue x) ≫ X.fromSpecStalk x).appLE U ⊤ hle ≫
       (Scheme.ΓSpecIso (X.residueField x)).hom = _
   rw [← Scheme.Hom.appLE_comp_appLE (Spec.map (X.residue x)) (X.fromSpecStalk x)
     U ⊤ ⊤ h1 h2]
@@ -109,7 +109,7 @@ lemma app_comp_preimage_topIso_inv_appTop
   let W := f ⁻¹ᵁ U
   have hTop : ⊤ ≤ m ⁻¹ᵁ (⊤ : W.toScheme.Opens) := by simp
   rw [opensTopIso_inv_eq_ι_appLE Y W]
-  have hcomp : ⊤ ≤ (W.ι ≫ f) ⁻¹ᵁ U := fun y _ ↦ y.2
+  have hcomp : ⊤ ≤ (W.ι ≫ f) ⁻¹ᵁ U := fun y _ ↦ y.property
   have h12 : f.app U ≫ W.topIso.inv = (W.ι ≫ f).appLE U ⊤ hcomp := by
     rw [opensTopIso_inv_eq_ι_appLE Y W]
     convert Scheme.Hom.appLE_comp_appLE W.ι f U W ⊤ le_rfl W.ι_preimage_self.ge using 1
@@ -131,8 +131,8 @@ noncomputable def componentsEquivMinimalPrimes (R : Type u) [CommRing R] :
     have hval := congrArg (fun I : Ideal R => PrimeSpectrum.zeroLocus (I : Set R))
       (congrArg Subtype.val h)
     simp only [g, PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure] at hval
-    rwa [(isClosed_of_mem_irreducibleComponents _ C.2).closure_eq,
-      (isClosed_of_mem_irreducibleComponents _ D.2).closure_eq] at hval
+    rwa [(isClosed_of_mem_irreducibleComponents _ C.property).closure_eq,
+      (isClosed_of_mem_irreducibleComponents _ D.property).closure_eq] at hval
   have hsurj : Function.Surjective g := fun p ↦ by
     obtain ⟨C, hC, hEq⟩ : (p : Ideal R) ∈ PrimeSpectrum.vanishingIdeal ''
         irreducibleComponents (PrimeSpectrum R) := by
@@ -162,28 +162,28 @@ of its ring of sections, a generic point goes to the prime ideal that it is. -/
 lemma genericPointsAffineOpenEquiv_asIdeal {X : Scheme.{u}} {U : X.Opens}
     (hU : IsAffineOpen U) (η : genericPoints (U : Set X)) :
     ((genericPointsAffineOpenEquiv hU η : minimalPrimes Γ(X, U)) : Ideal Γ(X, U)) =
-      (hU.isoSpec.hom η.1).asIdeal := by
+      (hU.isoSpec.hom η.val).asIdeal := by
   classical
   let f : U.toScheme ≃ₜ Spec Γ(X, U) := hU.isoSpec.hom.homeomorph
   let : QuasiSober (U : Set X) := f.isOpenEmbedding.quasiSober
   let ce := irreducibleComponentsEquivOfIsPreirreducibleFiber f f.continuous f.isOpenMap
     (fun x => (Set.subsingleton_singleton.preimage f.injective).isPreirreducible) f.surjective
-  let x : U.toScheme := ⟨η.1.1, η.1.2⟩
-  have hx : x = η.1 := rfl
+  let x : U.toScheme := ⟨η.val.val, η.val.property⟩
+  have hx : x = η.val := rfl
   have hcl : f '' closure {x} = closure {f x} := by
     rw [← f.isClosedMap.closure_image_eq_of_continuous f.continuous, Set.image_singleton]
   let η' : genericPoints (PrimeSpectrum Γ(X, U)) :=
     ⟨f x, by
-      show closure {f x} ∈ irreducibleComponents (PrimeSpectrum Γ(X, U))
+      change closure {f x} ∈ irreducibleComponents (PrimeSpectrum Γ(X, U))
       rw [← hcl]
-      show f '' (genericPoints.component η).1 ∈ irreducibleComponents _
+      change f '' (genericPoints.component η).val ∈ irreducibleComponents _
       exact (ce.symm (genericPoints.component η)).property⟩
   have hcomp : genericPoints.component η' = ce.symm (genericPoints.component η) :=
     Subtype.ext hcl.symm
-  show PrimeSpectrum.vanishingIdeal
-      (ce.symm (genericPoints.component η)).1 = _
+  change PrimeSpectrum.vanishingIdeal
+      (ce.symm (genericPoints.component η)).val = _
   rw [← hcomp]
-  show PrimeSpectrum.vanishingIdeal (closure ({f x} : Set (PrimeSpectrum Γ(X, U)))) = _
+  change PrimeSpectrum.vanishingIdeal (closure ({f x} : Set (PrimeSpectrum Γ(X, U)))) = _
   rw [PrimeSpectrum.vanishingIdeal_closure]
   exact PrimeSpectrum.vanishingIdeal_singleton (f x)
 
@@ -191,22 +191,22 @@ lemma genericPointsAffineOpenEquiv_asIdeal {X : Scheme.{u}} {U : X.Opens}
 ring of sections of `U`. -/
 noncomputable def genericPointsInOpenEquivMinimalPrimes
     {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U) :
-    {η : genericPoints X // η.1 ∈ U} ≃ minimalPrimes Γ(X, U) :=
+    {η : genericPoints X // η.val ∈ U} ≃ minimalPrimes Γ(X, U) :=
   (Scheme.genericPointsInOpenEquiv X U).trans (genericPointsAffineOpenEquiv hU)
 
 /-- Under the correspondence between the generic points of `X` lying in an affine open and the
 minimal primes of its ring of sections, a generic point goes to the prime ideal that it is. -/
 lemma genericPointsInOpenEquivMinimalPrimes_asIdeal
     {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
-    (η : {η : genericPoints X // η.1 ∈ U}) :
+    (η : {η : genericPoints X // η.val ∈ U}) :
     ((genericPointsInOpenEquivMinimalPrimes hU η : minimalPrimes Γ(X, U)) :
         Ideal Γ(X, U)) =
-      (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal := by
+      (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal := by
   classical
-  have hη : (Scheme.genericPointsInOpenEquiv X U η).1 =
-      (⟨η.1.1, η.2⟩ : U.toScheme) :=
+  have hη : (Scheme.genericPointsInOpenEquiv X U η).val =
+      (⟨η.val.val, η.property⟩ : U.toScheme) :=
     Subtype.ext rfl
-  show ((genericPointsAffineOpenEquiv hU (Scheme.genericPointsInOpenEquiv X U η) :
+  change ((genericPointsAffineOpenEquiv hU (Scheme.genericPointsInOpenEquiv X U η) :
       minimalPrimes Γ(X, U)) : Ideal Γ(X, U)) = _
   simpa only [IsAffineOpen.primeIdealOf, hη] using
     genericPointsAffineOpenEquiv_asIdeal hU (Scheme.genericPointsInOpenEquiv X U η)
@@ -216,32 +216,32 @@ residue field is an isomorphism. -/
 @[sga "3 VIB 3.11" "partial"]
 lemma residue_isIso_of_genericPoint
     (X : Scheme.{u}) [IsReduced X] (η : genericPoints X) :
-    IsIso (X.residue η.1) := by
-  let : Field (X.presheaf.stalk η.1) :=
-    (isField_stalk_of_closure_mem_irreducibleComponents X η.1 η.2).toField
+    IsIso (X.residue η.val) := by
+  let : Field (X.presheaf.stalk η.val) :=
+    (isField_stalk_of_closure_mem_irreducibleComponents X η.val η.property).toField
   exact (ConcreteCategory.isIso_iff_bijective _).2
-    ⟨RingHom.injective (X.residue η.1).hom, X.residue_surjective η.1⟩
+    ⟨RingHom.injective (X.residue η.val).hom, X.residue_surjective η.val⟩
 
 /-- At a generic point of a reduced scheme lying in an affine open, the residue field is the
 localization of the ring of sections of that open at the corresponding prime. -/
 lemma residueField_isLocalizationAtPrime
     {X : Scheme.{u}} [IsReduced X] {U : X.Opens} (hU : IsAffineOpen U)
-    (η : {η : genericPoints X // η.1 ∈ U}) :
-    letI : Algebra Γ(X, U) (X.residueField η.1.1) :=
-      (X.evaluation U η.1.1 η.2).hom.toAlgebra
-    IsLocalization.AtPrime (X.residueField η.1.1)
-      (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal := by
-  let x : U := ⟨η.1.1, η.2⟩
-  let : Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
+    (η : {η : genericPoints X // η.val ∈ U}) :
+    letI : Algebra Γ(X, U) (X.residueField η.val.val) :=
+      (X.evaluation U η.val.val η.property).hom.toAlgebra
+    IsLocalization.AtPrime (X.residueField η.val.val)
+      (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal := by
+  let x : U := ⟨η.val.val, η.property⟩
+  let : Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
     X.presheaf.algebra_section_stalk x
-  let : IsLocalization.AtPrime (X.presheaf.stalk η.1.1)
+  let : IsLocalization.AtPrime (X.presheaf.stalk η.val.val)
       (hU.primeIdealOf x).asIdeal := hU.isLocalization_stalk x
-  let : Algebra Γ(X, U) (X.residueField η.1.1) :=
-    (X.evaluation U η.1.1 η.2).hom.toAlgebra
-  let : IsIso (X.residue η.1.1) := residue_isIso_of_genericPoint X η.1
-  let hres : (X.presheaf.stalk η.1.1) ≃+* (X.residueField η.1.1) :=
-    (asIso (X.residue η.1.1)).commRingCatIsoToRingEquiv
-  let hAlg : (X.presheaf.stalk η.1.1) ≃ₐ[Γ(X, U)] (X.residueField η.1.1) :=
+  let : Algebra Γ(X, U) (X.residueField η.val.val) :=
+    (X.evaluation U η.val.val η.property).hom.toAlgebra
+  let : IsIso (X.residue η.val.val) := residue_isIso_of_genericPoint X η.val
+  let hres : (X.presheaf.stalk η.val.val) ≃+* (X.residueField η.val.val) :=
+    (asIso (X.residue η.val.val)).commRingCatIsoToRingEquiv
+  let hAlg : (X.presheaf.stalk η.val.val) ≃ₐ[Γ(X, U)] (X.residueField η.val.val) :=
     AlgEquiv.ofRingEquiv (f := hres) fun _ ↦ rfl
   exact IsLocalization.isLocalization_of_algEquiv
     (hU.primeIdealOf x).asIdeal.primeCompl hAlg
@@ -249,30 +249,31 @@ lemma residueField_isLocalizationAtPrime
 /-- The part of the generic-point residue spectrum lying over an open `U` is the coproduct of the
 residue-field spectra at the generic points of `X` lying in `U`. -/
 noncomputable def genericPreimageIsoSigma (X : Scheme.{u}) (U : X.Opens) :
-    (∐ fun η : {η : genericPoints X // η.1 ∈ U} =>
-      Spec (.of (X.residueField η.1.1))) ≅
+    (∐ fun η : {η : genericPoints X // η.val ∈ U} =>
+      Spec (.of (X.residueField η.val.val))) ≅
         (Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U).toScheme := by
   classical
-  let I := {η : genericPoints X // η.1 ∈ U}
-  let C : genericPoints X → Scheme := fun η => Spec (.of (X.residueField η.1))
-  let B : I → Scheme := fun η => Spec (.of (X.residueField η.1.1))
+  let I := {η : genericPoints X // η.val ∈ U}
+  let C : genericPoints X → Scheme := fun η => Spec (.of (X.residueField η.val))
+  let B : I → Scheme := fun η => Spec (.of (X.residueField η.val.val))
   let f := Scheme.fromGenericPointResidueFields X
   let W := f ⁻¹ᵁ U
   let g : (∐ B) ⟶ Scheme.genericPointResidueSpectrum X :=
-    Sigma.desc fun η : I => Sigma.ι C η.1
-  have hpair : Pairwise (Function.onFun Disjoint fun η : I => Set.range (Sigma.ι C η.1)) := by
+    Sigma.desc fun η : I => Sigma.ι C η.val
+  have hpair : Pairwise (Function.onFun Disjoint fun η : I => Set.range (Sigma.ι C η.val)) := by
     intro i j hij
     refine Set.disjoint_left.mpr ?_
     rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
-    have hz : Sigma.ι C i.1 x ∈
-        (Sigma.ι C i.1).opensRange ⊓ (Sigma.ι C j.1).opensRange := ⟨⟨x, rfl⟩, ⟨y, hy⟩⟩
-    rwa [disjoint_iff.mp (disjoint_opensRange_sigmaι C i.1 j.1 fun h ↦ hij (Subtype.ext h))] at hz
-  have (η : I) : IsOpenImmersion (Sigma.ι C η.1) := inferInstance
+    have hz : Sigma.ι C i.val x ∈
+        (Sigma.ι C i.val).opensRange ⊓ (Sigma.ι C j.val).opensRange := ⟨⟨x, rfl⟩, ⟨y, hy⟩⟩
+    rwa [disjoint_iff.mp
+        (disjoint_opensRange_sigmaι C i.val j.val fun h ↦ hij (Subtype.ext h))] at hz
+  have (η : I) : IsOpenImmersion (Sigma.ι C η.val) := inferInstance
   have (η : I) : IsOpenImmersion (Sigma.ι B η) := inferInstance
   have : IsOpenImmersion g :=
-    isOpenImmersion_sigmaDesc B (fun η => Sigma.ι C η.1) hpair
-  have hg (η : I) : Sigma.ι B η ≫ g = Sigma.ι C η.1 := Sigma.ι_desc _ η
-  have hfcomp (η : genericPoints X) : Sigma.ι C η ≫ f = X.fromSpecResidueField η.1 := by
+    isOpenImmersion_sigmaDesc B (fun η => Sigma.ι C η.val) hpair
+  have hg (η : I) : Sigma.ι B η ≫ g = Sigma.ι C η.val := Sigma.ι_comp_desc _ η
+  have hfcomp (η : genericPoints X) : Sigma.ι C η ≫ f = X.fromSpecResidueField η.val := by
     simp [C, f]
   have hrange : Set.range g = Set.range W.ι := by
     ext z
@@ -290,22 +291,22 @@ noncomputable def genericPreimageIsoSigma (X : Scheme.{u}) (U : X.Opens) :
         have hgb := hg q.1
         dsimp only [B] at hgb
         rw [hgb]
-        change (Sigma.ι C q.1.1 ≫ f) q.2 ∈ U
-        rw [hfcomp q.1.1, Scheme.fromSpecResidueField_apply]
-        exact q.1.2
+        change (Sigma.ι C q.1.val ≫ f) q.2 ∈ U
+        rw [hfcomp q.1.val, Scheme.fromSpecResidueField_apply]
+        exact q.1.property
       exact ⟨⟨g z, hη⟩, rfl⟩
     · rintro ⟨w, rfl⟩
-      let z : Scheme.genericPointResidueSpectrum X := w.1
+      let z : Scheme.genericPointResidueSpectrum X := w.val
       let q := (sigmaMk (fun η : genericPoints X =>
-        Spec (.of (X.residueField η.1)))).symm z
+        Spec (.of (X.residueField η.val)))).symm z
       have hz : (sigmaMk C) q = z := (sigmaMk C).apply_symm_apply z
-      have hq : q.1.1 ∈ U := by
-        have hw : f z ∈ U := w.2
-        have hmap : f ((sigmaMk C) q) = q.1.1 := by
+      have hq : q.1.val ∈ U := by
+        have hw : f z ∈ U := w.property
+        have hmap : f ((sigmaMk C) q) = q.1.val := by
           cases q with
           | mk η x =>
             rw [show (sigmaMk C) ⟨η, x⟩ = Sigma.ι C η x by simp]
-            change (Sigma.ι C η ≫ f) x = η.1
+            change (Sigma.ι C η ≫ f) x = η.val
             rw [Scheme.genericPointResidueSpectrum_ι_fromGenericPointResidueFields,
               Scheme.fromSpecResidueField_apply]
         rw [← hz] at hw
@@ -326,35 +327,35 @@ noncomputable def genericPreimageIsoSigma (X : Scheme.{u}) (U : X.Opens) :
 /-- Under `AlgebraicGeometry.genericPreimageIsoSigma`, each summand of the coproduct maps to `X`
 by the residue-field morphism at the corresponding generic point. -/
 lemma genericPreimageIsoSigma_ι_comp (X : Scheme.{u}) (U : X.Opens)
-    (η : {η : genericPoints X // η.1 ∈ U}) :
-    Sigma.ι (fun η : {η : genericPoints X // η.1 ∈ U} =>
-      Spec (.of (X.residueField η.1.1))) η ≫
+    (η : {η : genericPoints X // η.val ∈ U}) :
+    Sigma.ι (fun η : {η : genericPoints X // η.val ∈ U} =>
+      Spec (.of (X.residueField η.val.val))) η ≫
         (genericPreimageIsoSigma X U).hom ≫
           (Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U).ι ≫
             Scheme.fromGenericPointResidueFields X =
-      X.fromSpecResidueField η.1.1 := by
+      X.fromSpecResidueField η.val.val := by
   classical
-  let I := {η : genericPoints X // η.1 ∈ U}
-  let C : genericPoints X → Scheme := fun η => Spec (.of (X.residueField η.1))
-  let B : I → Scheme := fun η => Spec (.of (X.residueField η.1.1))
+  let I := {η : genericPoints X // η.val ∈ U}
+  let C : genericPoints X → Scheme := fun η => Spec (.of (X.residueField η.val))
+  let B : I → Scheme := fun η => Spec (.of (X.residueField η.val.val))
   let f := Scheme.fromGenericPointResidueFields X
   let W := f ⁻¹ᵁ U
   let g : (∐ B) ⟶ Scheme.genericPointResidueSpectrum X :=
-    Sigma.desc fun η : I => Sigma.ι C η.1
+    Sigma.desc fun η : I => Sigma.ι C η.val
   have hfac : (genericPreimageIsoSigma X U).hom ≫ W.ι = g := by
     have hpair : Pairwise (Function.onFun Disjoint fun ξ : I =>
-        Set.range (Sigma.ι C ξ.1)) := by
+        Set.range (Sigma.ι C ξ.val)) := by
       intro i j hij
       refine Set.disjoint_left.mpr ?_
       rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
-      have hz : Sigma.ι C i.1 x ∈
-          (Sigma.ι C i.1).opensRange ⊓ (Sigma.ι C j.1).opensRange := ⟨⟨x, rfl⟩, ⟨y, hy⟩⟩
-      rwa [disjoint_iff.mp (disjoint_opensRange_sigmaι C i.1 j.1 fun h ↦ hij (Subtype.ext h))]
+      have hz : Sigma.ι C i.val x ∈
+          (Sigma.ι C i.val).opensRange ⊓ (Sigma.ι C j.val).opensRange := ⟨⟨x, rfl⟩, ⟨y, hy⟩⟩
+      rwa [disjoint_iff.mp (disjoint_opensRange_sigmaι C i.val j.val fun h ↦ hij (Subtype.ext h))]
         at hz
-    have (ξ : I) : IsOpenImmersion (Sigma.ι C ξ.1) := inferInstance
+    have (ξ : I) : IsOpenImmersion (Sigma.ι C ξ.val) := inferInstance
     have (ξ : I) : IsOpenImmersion (Sigma.ι B ξ) := inferInstance
     have : IsOpenImmersion g :=
-      isOpenImmersion_sigmaDesc B (fun ξ => Sigma.ι C ξ.1) hpair
+      isOpenImmersion_sigmaDesc B (fun ξ => Sigma.ι C ξ.val) hpair
     unfold genericPreimageIsoSigma
     exact IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
   calc
@@ -362,73 +363,73 @@ lemma genericPreimageIsoSigma_ι_comp (X : Scheme.{u}) (U : X.Opens)
       simp only [B, W, f, Category.assoc]
       rfl
     _ = (Sigma.ι B η ≫ g) ≫ f := by rw [hfac]
-    _ = (Sigma.ι C η.1) ≫ f := by
-      show (Sigma.ι B η ≫ Sigma.desc (fun ξ : I => Sigma.ι C ξ.1)) ≫ f = _
-      rw [Sigma.ι_desc]
-    _ = X.fromSpecResidueField η.1.1 := by
+    _ = (Sigma.ι C η.val) ≫ f := by
+      change (Sigma.ι B η ≫ Sigma.desc (fun ξ : I => Sigma.ι C ξ.val)) ≫ f = _
+      rw [Sigma.ι_comp_desc]
+    _ = X.fromSpecResidueField η.val.val := by
       simp [C, f]
 
 /-- The sections of the generic-point residue spectrum over the preimage of `U` form the product
 of the residue fields at the generic points lying in `U`. -/
 noncomputable def genericPreimageSectionsRingEquiv (X : Scheme.{u}) (U : X.Opens)
-    [Finite {η : genericPoints X // η.1 ∈ U}] :
+    [Finite {η : genericPoints X // η.val ∈ U}] :
     Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) ≃+*
-      (∀ η : {η : genericPoints X // η.1 ∈ U}, X.residueField η.1.1) := by
+      (∀ η : {η : genericPoints X // η.val ∈ U}, X.residueField η.val.val) := by
   classical
-  let I := {η : genericPoints X // η.1 ∈ U}
-  let R : I → CommRingCat := fun η => .of (X.residueField η.1.1)
+  let I := {η : genericPoints X // η.val ∈ U}
+  let R : I → CommRingCat := fun η => .of (X.residueField η.val.val)
   let σ := sigmaSpec R
   letI : IsIso σ := inferInstance
-  let eSigma : (∐ fun η : I => Spec (R η)) ≅ Spec (.of (∀ η : I, X.residueField η.1.1)) :=
+  let eSigma : (∐ fun η : I => Spec (R η)) ≅ Spec (.of (∀ η : I, X.residueField η.val.val)) :=
     asIso σ
   let W := Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U
-  let eW : W.toScheme ≅ Spec (.of (∀ η : I, X.residueField η.1.1)) :=
+  let eW : W.toScheme ≅ Spec (.of (∀ η : I, X.residueField η.val.val)) :=
     (genericPreimageIsoSigma X U).symm ≪≫ eSigma
   haveI : IsIso eW.inv.appTop := by
     change IsIso (eW.inv.app ⊤)
     infer_instance
   exact ((W.topIso).symm ≪≫ asIso eW.inv.appTop ≪≫
-    Scheme.ΓSpecIso (.of (∀ η : I, X.residueField η.1.1))).commRingCatIsoToRingEquiv
+    Scheme.ΓSpecIso (.of (∀ η : I, X.residueField η.val.val))).commRingCatIsoToRingEquiv
 
 /-- Projecting the product decomposition `AlgebraicGeometry.genericPreimageSectionsRingEquiv`
 onto one factor is the map on sections induced by the corresponding summand of the coproduct. -/
 lemma genericPreimageSectionsRingEquiv_eval_component
     (X : Scheme.{u}) (U : X.Opens)
-    [Finite {η : genericPoints X // η.1 ∈ U}]
-    (η : {η : genericPoints X // η.1 ∈ U}) :
+    [Finite {η : genericPoints X // η.val ∈ U}]
+    (η : {η : genericPoints X // η.val ∈ U}) :
     CommRingCat.ofHom (genericPreimageSectionsRingEquiv X U).toRingHom ≫
         CommRingCat.ofHom
-          (Pi.evalRingHom (fun η : {η : genericPoints X // η.1 ∈ U} =>
-            X.residueField η.1.1) η) =
+          (Pi.evalRingHom (fun η : {η : genericPoints X // η.val ∈ U} =>
+            X.residueField η.val.val) η) =
       (Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U).topIso.inv ≫
-        (Sigma.ι (fun η : {η : genericPoints X // η.1 ∈ U} =>
-          Spec (.of (X.residueField η.1.1))) η ≫
+        (Sigma.ι (fun η : {η : genericPoints X // η.val ∈ U} =>
+          Spec (.of (X.residueField η.val.val))) η ≫
             (genericPreimageIsoSigma X U).hom).appTop ≫
-              (Scheme.ΓSpecIso (X.residueField η.1.1)).hom := by
+              (Scheme.ΓSpecIso (X.residueField η.val.val)).hom := by
   classical
-  let I := {η : genericPoints X // η.1 ∈ U}
-  let R : I → CommRingCat := fun η => .of (X.residueField η.1.1)
+  let I := {η : genericPoints X // η.val ∈ U}
+  let R : I → CommRingCat := fun η => .of (X.residueField η.val.val)
   let σ := sigmaSpec R
   let eSigma := asIso σ
   let W := Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U
-  let eW : W.toScheme ≅ Spec (.of (∀ η : I, X.residueField η.1.1)) :=
+  let eW : W.toScheme ≅ Spec (.of (∀ η : I, X.residueField η.val.val)) :=
     (genericPreimageIsoSigma X U).symm ≪≫ eSigma
   have : IsIso eW.inv.appTop := by
-    show IsIso (eW.inv.app ⊤)
+    change IsIso (eW.inv.app ⊤)
     infer_instance
-  show (W.topIso.symm ≪≫ asIso eW.inv.appTop ≪≫
-      Scheme.ΓSpecIso (.of (∀ η : I, X.residueField η.1.1))).hom ≫
+  change (W.topIso.symm ≪≫ asIso eW.inv.appTop ≪≫
+      Scheme.ΓSpecIso (.of (∀ η : I, X.residueField η.val.val))).hom ≫
         CommRingCat.ofHom (Pi.evalRingHom _ η) = _
   simp only [Iso.trans_hom, Iso.symm_hom, asIso_hom, Category.assoc,
     ← Scheme.ΓSpecIso_naturality]
   have hgeom :
       Spec.map (CommRingCat.ofHom (Pi.evalRingHom
-          (fun η : I => X.residueField η.1.1) η)) ≫ eW.inv =
-        Sigma.ι (fun η : I => Spec (.of (X.residueField η.1.1))) η ≫
+          (fun η : I => X.residueField η.val.val) η)) ≫ eW.inv =
+        Sigma.ι (fun η : I => Spec (.of (X.residueField η.val.val))) η ≫
           (genericPreimageIsoSigma X U).hom := by
-    show Spec.map (CommRingCat.ofHom (Pi.evalRingHom
-        (fun η : I => X.residueField η.1.1) η)) ≫
+    change Spec.map (CommRingCat.ofHom (Pi.evalRingHom
+        (fun η : I => X.residueField η.val.val) η)) ≫
       eSigma.inv ≫ (genericPreimageIsoSigma X U).hom = _
     rw [← ι_sigmaSpec R η]
     have hcancel : sigmaSpec R ≫ eSigma.inv = 𝟙 _ := IsIso.hom_inv_id σ
@@ -444,8 +445,8 @@ lemma genericPreimageSectionsRingEquiv_eval_component
   calc
     _ = W.topIso.inv ≫
         (Spec.map (CommRingCat.ofHom (Pi.evalRingHom
-          (fun η : I => X.residueField η.1.1) η)) ≫ eW.inv).appTop ≫
-            (Scheme.ΓSpecIso (X.residueField η.1.1)).hom := by
+          (fun η : I => X.residueField η.val.val) η)) ≫ eW.inv).appTop ≫
+            (Scheme.ΓSpecIso (X.residueField η.val.val)).hom := by
       rw [Scheme.Hom.comp_appTop]
       simp only [Category.assoc]
       rfl
@@ -455,53 +456,53 @@ lemma genericPreimageSectionsRingEquiv_eval_component
 is evaluation at the corresponding generic point. -/
 lemma genericPreimageSectionsRingEquiv_comp_app
     (X : Scheme.{u}) (U : X.Opens)
-    [Finite {η : genericPoints X // η.1 ∈ U}]
-    (η : {η : genericPoints X // η.1 ∈ U}) :
+    [Finite {η : genericPoints X // η.val ∈ U}]
+    (η : {η : genericPoints X // η.val ∈ U}) :
     (Scheme.fromGenericPointResidueFields X).app U ≫
         CommRingCat.ofHom (genericPreimageSectionsRingEquiv X U).toRingHom ≫
           CommRingCat.ofHom
-            (Pi.evalRingHom (fun η : {η : genericPoints X // η.1 ∈ U} =>
-              X.residueField η.1.1) η) =
-      X.evaluation U η.1.1 η.2 := by
+            (Pi.evalRingHom (fun η : {η : genericPoints X // η.val ∈ U} =>
+              X.residueField η.val.val) η) =
+      X.evaluation U η.val.val η.property := by
   classical
   let f := Scheme.fromGenericPointResidueFields X
   let W := f ⁻¹ᵁ U
-  let m : Spec (.of (X.residueField η.1.1)) ⟶ W.toScheme :=
-    Sigma.ι (fun η : {η : genericPoints X // η.1 ∈ U} =>
-      Spec (.of (X.residueField η.1.1))) η ≫ (genericPreimageIsoSigma X U).hom
-  have hm : m ≫ W.ι ≫ f = X.fromSpecResidueField η.1.1 :=
+  let m : Spec (.of (X.residueField η.val.val)) ⟶ W.toScheme :=
+    Sigma.ι (fun η : {η : genericPoints X // η.val ∈ U} =>
+      Spec (.of (X.residueField η.val.val))) η ≫ (genericPreimageIsoSigma X U).hom
+  have hm : m ≫ W.ι ≫ f = X.fromSpecResidueField η.val.val :=
     genericPreimageIsoSigma_ι_comp X U η
   have hle : ⊤ ≤ (m ≫ W.ι ≫ f) ⁻¹ᵁ U := by
     rw [hm]
     intro y _
-    show X.fromSpecResidueField η.1.1 y ∈ U
+    change X.fromSpecResidueField η.val.val y ∈ U
     rw [Scheme.fromSpecResidueField_apply]
-    exact η.2
+    exact η.property
   rw [genericPreimageSectionsRingEquiv_eval_component X U η]
-  show f.app U ≫ W.topIso.inv ≫ m.appTop ≫
-      (Scheme.ΓSpecIso (X.residueField η.1.1)).hom = _
-  have hle' : ⊤ ≤ (X.fromSpecResidueField η.1.1) ⁻¹ᵁ U := by
+  change f.app U ≫ W.topIso.inv ≫ m.appTop ≫
+      (Scheme.ΓSpecIso (X.residueField η.val.val)).hom = _
+  have hle' : ⊤ ≤ (X.fromSpecResidueField η.val.val) ⁻¹ᵁ U := by
     simpa only [hm] using hle
   calc
     _ = (f.app U ≫ W.topIso.inv ≫ m.appTop) ≫
-        (Scheme.ΓSpecIso (X.residueField η.1.1)).hom := by rfl
+        (Scheme.ΓSpecIso (X.residueField η.val.val)).hom := by rfl
     _ = (m ≫ W.ι ≫ f).appLE U ⊤ hle ≫
-        (Scheme.ΓSpecIso (X.residueField η.1.1)).hom := by
+        (Scheme.ΓSpecIso (X.residueField η.val.val)).hom := by
       rw [app_comp_preimage_topIso_inv_appTop f U m hle]
-    _ = X.evaluation U η.1.1 η.2 := by
-      simpa only [hm] using fromSpecResidueField_appLE_eval X U η.1.1 η.2 hle'
+    _ = X.evaluation U η.val.val η.property := by
+      simpa only [hm] using fromSpecResidueField_appLE_eval X U η.val.val η.property hle'
 
 /-- For a reduced scheme, the sections of the generic-point residue spectrum over the preimage of
 an affine open form the total ring of fractions of the ring of sections of that open. -/
 noncomputable def genericPreimageSectionsAlgEquivFractionRing
     {X : Scheme.{u}} [IsReduced X] (U : X.Opens) (hU : IsAffineOpen U)
-    [Finite {η : genericPoints X // η.1 ∈ U}] :
+    [Finite {η : genericPoints X // η.val ∈ U}] :
     letI := (Scheme.fromGenericPointResidueFields X).app U |>.hom.toAlgebra
     Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) ≃ₐ[Γ(X, U)]
         FractionRing Γ(X, U) := by
   classical
-  let I := {η : genericPoints X // η.1 ∈ U}
+  let I := {η : genericPoints X // η.val ∈ U}
   let R := Γ(X, U)
   let S := Γ(Scheme.genericPointResidueSpectrum X,
     Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U)
@@ -511,21 +512,21 @@ noncomputable def genericPreimageSectionsAlgEquivFractionRing
   let eI := genericPointsInOpenEquivMinimalPrimes hU
   let q : I → Ideal R := fun η => (eI η : Ideal R)
   letI (η : I) : (q η).IsPrime := (eI η).property.left.left
-  letI (η : I) : Algebra R (X.residueField η.1.1) :=
-    (X.evaluation U η.1.1 η.2).hom.toAlgebra
-  letI (η : I) : IsLocalization.AtPrime (X.residueField η.1.1) (q η) := by
+  letI (η : I) : Algebra R (X.residueField η.val.val) :=
+    (X.evaluation U η.val.val η.property).hom.toAlgebra
+  letI (η : I) : IsLocalization.AtPrime (X.residueField η.val.val) (q η) := by
     simpa only [q, eI, genericPointsInOpenEquivMinimalPrimes_asIdeal hU η] using
       residueField_isLocalizationAtPrime hU η
-  let eS : S ≃+* (∀ η : I, X.residueField η.1.1) :=
+  let eS : S ≃+* (∀ η : I, X.residueField η.val.val) :=
     genericPreimageSectionsRingEquiv X U
-  let eSA : S ≃ₐ[R] (∀ η : I, X.residueField η.1.1) :=
+  let eSA : S ≃ₐ[R] (∀ η : I, X.residueField η.val.val) :=
     AlgEquiv.ofRingEquiv (f := eS) fun r ↦ funext fun η ↦
-      congrArg (fun k : Γ(X, U) ⟶ X.residueField η.1.1 => k r)
+      congrArg (fun k : Γ(X, U) ⟶ X.residueField η.val.val => k r)
         (genericPreimageSectionsRingEquiv_comp_app X U η)
-  let eL : (∀ η : I, X.residueField η.1.1) ≃ₐ[R]
+  let eL : (∀ η : I, X.residueField η.val.val) ≃ₐ[R]
       (∀ η : I, Localization.AtPrime (q η)) :=
     AlgEquiv.piCongrRight (fun η =>
-      IsLocalization.algEquiv (q η).primeCompl (X.residueField η.1.1)
+      IsLocalization.algEquiv (q η).primeCompl (X.residueField η.val.val)
         (Localization.AtPrime (q η)))
   letI : IsLocalization (nonZeroDivisors R)
       (∀ η : I, Localization.AtPrime (q η)) :=
@@ -544,8 +545,8 @@ noncomputable def integralClosureRingEquivOfBaseRingEquiv
     [Algebra A S] [Algebra R S] (e : A ≃+* R)
     (h : (algebraMap R S).comp e.toRingHom = algebraMap A S) :
     integralClosure R S ≃+* integralClosure A S :=
-  { toFun := fun x => ⟨x.1, (RingEquiv.isIntegral_iff e h x.1).mpr x.2⟩
-    invFun := fun x => ⟨x.1, (RingEquiv.isIntegral_iff e h x.1).mp x.2⟩
+  { toFun := fun x => ⟨x.val, (RingEquiv.isIntegral_iff e h x.val).mpr x.property⟩
+    invFun := fun x => ⟨x.val, (RingEquiv.isIntegral_iff e h x.val).mp x.property⟩
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl
     map_mul' := fun _ _ => rfl
@@ -578,7 +579,7 @@ lemma affineOpenCoordinateRingEquiv_specMap
     rfl
   rw [heR]
   have : IsAffine U.toScheme := hU
-  show (U.toScheme.isoSpec.hom ≫ Spec.map U.topIso.inv) ≫
+  change (U.toScheme.isoSpec.hom ≫ Spec.map U.topIso.inv) ≫
     Spec.map ((Scheme.ΓSpecIso (.of A)).inv ≫ e.inv.appTop ≫ U.topIso.hom) = e.inv
   simp only [Spec.map_comp, Category.assoc]
   simp only [← Spec.map_comp]
@@ -592,7 +593,7 @@ noncomputable def genericPreimageSectionsRingEquivFractionRingAffine
     {X : Scheme.{u}} [IsReduced X] {A : Type u} [CommRing A]
     (U : X.Opens) (hU : IsAffineOpen U)
     (e : Spec (.of A) ≅ U.toScheme)
-    [Finite {η : genericPoints X // η.1 ∈ U}] :
+    [Finite {η : genericPoints X // η.val ∈ U}] :
     Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) ≃+* FractionRing A := by
   letI : Algebra Γ(X, U)
@@ -611,7 +612,7 @@ lemma genericPreimageSectionsRingEquivFractionRingAffine_commutes
     {X : Scheme.{u}} [IsReduced X] {A : Type u} [CommRing A]
     (U : X.Opens) (hU : IsAffineOpen U)
     (e : Spec (.of A) ≅ U.toScheme)
-    [Finite {η : genericPoints X // η.1 ∈ U}] (a : A) :
+    [Finite {η : genericPoints X // η.val ∈ U}] (a : A) :
     (genericPreimageSectionsRingEquivFractionRingAffine U hU e)
         ((Scheme.fromGenericPointResidueFields X).app U
           ((affineOpenCoordinateRingEquiv U e) a)) =
@@ -625,8 +626,8 @@ lemma genericPreimageSectionsRingEquivFractionRingAffine_commutes
   let eQ : FractionRing Γ(X, U) ≃+* FractionRing A :=
     IsFractionRing.ringEquivOfRingEquiv eR.symm
   unfold genericPreimageSectionsRingEquivFractionRingAffine
-  show eQ (eS ((Scheme.fromGenericPointResidueFields X).app U (eR a))) = _
-  show eQ (eS (algebraMap Γ(X, U)
+  change eQ (eS ((Scheme.fromGenericPointResidueFields X).app U (eR a))) = _
+  change eQ (eS (algebraMap Γ(X, U)
     Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) (eR a))) = _
   rw [eS.commutes]
@@ -679,7 +680,7 @@ noncomputable def preimageNormalizationIsoSpecIntegralClosure
   have hU : IsAffineOpen U := IsAffine.of_isIso e.inv
   haveI : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hX U hU.isCompact)).to_subtype
-  letI : Finite {η : genericPoints X // η.1 ∈ U} :=
+  letI : Finite {η : genericPoints X // η.val ∈ U} :=
     Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
       (Scheme.genericPointsInOpenEquiv X U).injective
   let R := Γ(X, U)
@@ -721,7 +722,7 @@ theorem preimageNormalizationIsoSpecIntegralClosure_hom_comp
   have hU : IsAffineOpen U := IsAffine.of_isIso e.inv
   have : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hX U hU.isCompact)).to_subtype
-  let : Finite {η : genericPoints X // η.1 ∈ U} :=
+  let : Finite {η : genericPoints X // η.val ∈ U} :=
     Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
       (Scheme.genericPointsInOpenEquiv X U).injective
   let R := Γ(X, U)
@@ -750,19 +751,19 @@ theorem preimageNormalizationIsoSpecIntegralClosure_hom_comp
       rw [eIntegral.apply_symm_apply]
       exact Subtype.ext (eSA.commutes a).symm
     exact congrArg Subtype.val hEq
-  show (relativeNormalizationPreimageIso f U hU ≪≫
+  change (relativeNormalizationPreimageIso f U hU ≪≫
       Scheme.Spec.mapIso eIntegral.toCommRingCatIso.symm.op).hom ≫
         Spec.map (CommRingCat.ofHom
           (algebraMap A (integralClosure A (FractionRing A)))) =
       (f.fromNormalization ∣_ U) ≫ e.inv
-  show ((relativeNormalizationPreimageIso f U hU).hom ≫
+  change ((relativeNormalizationPreimageIso f U hU).hom ≫
       Spec.map eIntegral.symm.toCommRingCatIso.hom) ≫
         Spec.map (CommRingCat.ofHom
           (algebraMap A (integralClosure A (FractionRing A)))) =
       (f.fromNormalization ∣_ U) ≫ e.inv
   rw [Category.assoc, ← Spec.map_comp, he, Spec.map_comp, ← Category.assoc,
     relativeNormalizationPreimageIso_comp f U hU]
-  show (f.fromNormalization ∣_ U ≫ hU.isoSpec.hom) ≫
+  change (f.fromNormalization ∣_ U ≫ hU.isoSpec.hom) ≫
     Spec.map (CommRingCat.ofHom (affineOpenCoordinateRingEquiv U e).toRingHom) =
       (f.fromNormalization ∣_ U) ≫ e.inv
   rw [affineOpenCoordinateRingEquiv_specMap U hU e]

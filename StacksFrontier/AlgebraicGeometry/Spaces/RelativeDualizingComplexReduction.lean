@@ -31,6 +31,13 @@ All names below are in the namespace `AlgebraicGeometry.Space`.
   Stacks 0E60.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -42,9 +49,6 @@ namespace AlgebraicGeometry.Space
 -- No global `HasDerivedCategory` instance applies to the categories of modules here: the global
 -- `SheafOfModules.hasDerivedCategory` needs a `SmallCategory`, and small étale sites are not.
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -58,11 +62,11 @@ isomorphism. -/
 theorem isIso_smallEtaleDerivedHomothety_affineRightAdjoint_of_isPerfectRelativeTo
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
     (hfl : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.1)
+    (hY : IsAffineSpace B S hS Y.obj)
     (hperf : IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hfp.1
-      ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :
+      ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :
     IsIso (smallEtaleDerivedHomothety B S hS X
-      ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :=
+      ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :=
   isIso_smallEtaleDerivedHomothety_rightAdjoint_of_isPseudoCoherent hZ f
     (isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hfp.2.1 hY)
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfp.2.2 hY)
@@ -91,12 +95,12 @@ cohomology sheaves in positive degrees. -/
 theorem isIso_smallEtaleDerivedHomothety_and_isLE_of_isPerfectRelativeTo
     (ω : RelativeDualizingComplex hZ f hf hfl hfp)
     (hperf : ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
-      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1),
+      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj),
       IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f'
         ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq hfl)
         ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp).1
         ((affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-          (derivedStructureSheaf B S hS Y'.1 Y'.2)).obj) :
+          (derivedStructureSheaf B S hS Y'.obj Y'.property)).obj) :
     IsIso (smallEtaleDerivedHomothety B S hS X ω.ω) ∧
       ((derivedModulePushforward B S hS f).obj ω.ω).IsLE 0 :=
   ⟨ω.isIso_smallEtaleDerivedHomothety_of_affine fun _ _ f' g g' sq hY' =>
@@ -112,12 +116,12 @@ dualizing complexes `(ω₁, τ₁)`, `(ω₂, τ₂)` on `X/Y` have a unique is
 `e : ω₁ ≅ ω₂` with `τ₂ ∘ Rf_* e = τ₁`. -/
 theorem existsUnique_iso_of_isPerfectRelativeTo (D₁ D₂ : RelativeDualizingComplex hZ f hf hfl hfp)
     (hperf : ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
-      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1),
+      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj),
       IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f'
         ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq hfl)
         ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp).1
         ((affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-          (derivedStructureSheaf B S hS Y'.1 Y'.2)).obj) :
+          (derivedStructureSheaf B S hS Y'.obj Y'.property)).obj) :
     ∃! e : D₁.ω ≅ D₂.ω, (derivedModulePushforward B S hS f).map e.hom ≫ D₂.τ = D₁.τ :=
   existsUnique_iso_of_isIso_homothety D₁ D₂
     (D₁.isIso_smallEtaleDerivedHomothety_and_isLE_of_isPerfectRelativeTo hperf).1
@@ -140,19 +144,19 @@ base changes of `f` to the members of an étale covering `{Y_i ⟶ Y}` by affine
 theorem isAffineBaseChangePair_of_isEtaleCovering_of_isPerfectRelativeTo
     (P : RelativeDualizingPair f hfl hfp) (hf : IsProper B S hS f.hom)
     (hperf : ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
-      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1),
+      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj),
       IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f'
         ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq hfl)
         ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp).1
         ((affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-          (derivedStructureSheaf B S hS Y'.1 Y'.2)).obj)
+          (derivedStructureSheaf B S hS Y'.obj Y'.property)).obj)
     {ι : Type v} {Yi Xi : ι → AlgebraicSpaces B S hS} {fi : ∀ i, Xi i ⟶ Yi i}
     {gi : ∀ i, Yi i ⟶ Y} {g'i : ∀ i, Xi i ⟶ X} (sqi : ∀ i, IsPullback (g'i i) (fi i) f (gi i))
-    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).1)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (gi i).hom))
+    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).obj)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (gi i).hom))
     (hi : ∀ i, IsAffineBaseChangePair hZ (sqi i) hfp (hYi i) P.ω P.τ)
     ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
-    (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1) :
+    (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj) :
     IsAffineBaseChangePair hZ sq hfp hY' P.ω P.τ :=
   P.isAffineBaseChangePair_of_isEtaleCovering hf (fun _ _ f' g g' sq hY' =>
     let h := isProper_and_isFlat_and_isFinitePresentation_of_isPullback sq hf hfl hfp

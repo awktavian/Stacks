@@ -36,7 +36,7 @@ Noetherian and `T_Y` meets every nonempty closed subset of `|Y|`. The first hold
 of finite type over the Noetherian scheme `Spec Â` (Stacks 0316 for `Â`). For the second, the
 image of a nonempty closed subset of `|Y|` in `Spec Â` is closed, `Y ⟶ Spec Â` being proper; it
 contains a closed point, which lies in `V(I Â)` because `I Â` is contained in the Jacobson
-radical of the complete ring `Â` (Mathlib's `IsAdicComplete.le_jacobson_bot`), and so lies over
+radical of the complete ring `Â` (Mathlib's `IsAdicComplete.le_jacobson`), and so lies over
 `T`.
 
 ## References
@@ -58,6 +58,13 @@ namespace Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_modificationAgreement
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- Over `Spec Â`, the closed subset of `X' ×_V Spec Â` lying over `T` meets every nonempty
 closed subset: its image in `Spec Â` is closed and contains a closed point, which lies over
@@ -97,9 +104,10 @@ theorem inter_preimage_nonempty_of_isProper_adicCompletionObj
   have hIM : I ≤ Ideal.comap (algebraMap Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))) M.asIdeal := by
     have := AdicCompletion.isAdicComplete_self I (Ideal.fg_of_isNoetherianRing I)
-    exact Ideal.map_le_iff_le_comap.mp ((IsAdicComplete.le_jacobson_bot _).trans
-      (sInf_le ⟨bot_le, (PrimeSpectrum.isClosed_singleton_iff_isMaximal M).mp hMcl⟩))
-  show pointsMap B S hS X' f (pointsMap B S hS _ (pullback.snd _ f) c) ∈ T
+    have := (PrimeSpectrum.isClosed_singleton_iff_isMaximal M).mp hMcl
+    exact Ideal.map_le_iff_le_comap.mp ((IsAdicComplete.le_jacobson _).trans
+      (Ring.jacobson_le_of_isMaximal M.asIdeal))
+  change pointsMap B S hS X' f (pointsMap B S hS _ (pullback.snd _ f) c) ∈ T
   rw [← Function.comp_apply (f := pointsMap B S hS X' f), ← pointsMap_comp,
     ← pullback.condition, pointsMap_comp, Function.comp_apply, hTI,
     pointsToScheme_pointsMap_yoneda, hcM]
@@ -137,7 +145,7 @@ theorem completion_comp_pullback_fst_eq_snd_of_adicCompletionObj
   ext Zo s
   obtain ⟨Zo⟩ := Zo
   obtain ⟨⟨y⟩, hy⟩ := s
-  show ULift.up (h.app (op Zo)
+  change ULift.up (h.app (op Zo)
       ((pullback.fst (yoneda.map (adicCompletionObjHom B S hS V I)) f).app (op Zo) y)) =
     ULift.up (w'.app (op Zo)
       ((pullback.snd (yoneda.map (adicCompletionObjHom B S hS V I)) f).app (op Zo) y))
@@ -150,19 +158,19 @@ theorem completion_comp_pullback_fst_eq_snd_of_adicCompletionObj
       ((pullback.fst (yoneda.map (adicCompletionObjHom B S hS V I)) f).app (op Zo) y ≫
         adicCompletionObjHom B S hS V I) := ((completionMap B S hS (pullback.fst (yoneda.map
     (adicCompletionObjHom B S hS V I)) f ≫ yoneda.map (adicCompletionObjHom B S hS V I)) T).app
-      (op Zo) ⟨ULift.up y, hy'⟩).2
+      (op Zo) ⟨ULift.up y, hy'⟩).property
   have hx' : HasImageIn B S hS X' (pointsMap B S hS X' f ⁻¹' T) Zo
       ((pullback.snd (yoneda.map (adicCompletionObjHom B S hS V I)) f).app (op Zo) y) :=
     ((completionMap B S hS (pullback.snd (yoneda.map
     (adicCompletionObjHom B S hS V I)) f) (pointsMap B S hS X' f ⁻¹' T)).app
-      (op Zo) ⟨ULift.up y, hy⟩).2
+      (op Zo) ⟨ULift.up y, hy⟩).property
   have hfy : (pullback.fst (yoneda.map (adicCompletionObjHom B S hS V I)) f).app (op Zo) y ≫
       adicCompletionObjHom B S hS V I =
       f.app (op Zo) ((pullback.snd (yoneda.map (adicCompletionObjHom B S hS V I)) f).app
         (op Zo) y) := by
     have := congrArg (fun α => α.app (op Zo) y)
       (pullback.condition (f := yoneda.map (adicCompletionObjHom B S hS V I)) (g := f))
-    simp only [FunctorToTypes.comp] at this
+    simp only [NatTrans.comp_app_apply] at this
     exact this
   have hs : (⟨ULift.up ((pullback.fst (yoneda.map (adicCompletionObjHom B S hS V I)) f).app
         (op Zo) y ≫ adicCompletionObjHom B S hS V I), hz⟩ :

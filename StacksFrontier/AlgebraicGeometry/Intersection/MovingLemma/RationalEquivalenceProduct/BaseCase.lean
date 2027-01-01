@@ -4,8 +4,7 @@ public import
   StacksFrontier.AlgebraicGeometry.Intersection.MovingLemma.RationalEquivalenceProduct.Reduction
 public import
   StacksFrontier.AlgebraicGeometry.Intersection.MovingLemma.RationalEquivalenceProduct.Sections
-public import
-  StacksFrontier.AlgebraicGeometry.Intersection.MovingLemma.RationalEquivalenceProduct.FibreComponents
+public import StacksFrontier.AlgebraicGeometry.Intersection.MovingLemma.RationalEquivalenceProduct.FibreComponents
 public import StacksFrontier.AlgebraicGeometry.Intersection.RationalEquivalence.FibreSpecialCase
 public import StacksFrontier.AlgebraicGeometry.Intersection.TorFormula.CycleIntersectionProductComm
 
@@ -51,7 +50,7 @@ theorem topologicalKrullDim_support_of_relativeDimension
     (W : (projectiveLineProduct p).IdealSheafData)
     [IsIntegral W.subscheme] {r : ℕ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.1 = r + 1) :
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.val = r + 1) :
     topologicalKrullDim (W.support : Set (projectiveLineProduct p)) =
       ((r + 1 : ℕ) : WithBot ℕ∞) := by
   rw [topologicalKrullDim_support_eq, ← topologicalKrullDim_univ,
@@ -68,7 +67,7 @@ theorem torFormulaCycleIntersectionProduct_fibreDifference_mem_ratCycles (n r s 
     (hn : topologicalKrullDim X = (n : WithBot ℕ∞))
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.1 = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.val = r + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p))
     (z : X) (hz : topologicalKrullDim (closure ({z} : Set X)) = (s : WithBot ℕ∞))
@@ -80,9 +79,9 @@ theorem torFormulaCycleIntersectionProduct_fibreDifference_mem_ratCycles (n r s 
     haveI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) p hX ((r : ℤ) + s - n)
         ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (zeroFiber p W).subschemeι r).1 -
+            (zeroFiber p W).subschemeι r).val -
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (infinityFiber p W).subschemeι r).1)
+            (infinityFiber p W).subschemeι r).val)
         (Function.locallyFinsuppWithin.single z 1) ∈
       ratCycles (fieldChowSituation k) p ((r : ℤ) + s - n) := by
   have : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
@@ -113,7 +112,7 @@ theorem torFormulaCycleIntersectionProduct_fibreDifference_mem_ratCycles (n r s 
     rw [hdeg] at hmem
     rw [hsub, torFormulaCycleIntersectionProduct_comm, torFormulaCycleIntersectionProduct_comm
       (fieldChowSituation k) p hX _ (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-        (infinityFiber p W).subschemeι r).1]
+        (infinityFiber p W).subschemeι r).val]
     exact hmem
   · have h0e : ((zeroFiber p W).support : Set X) = ∅ :=
       Set.not_nonempty_iff_eq_empty.mp fun hne =>
@@ -123,7 +122,7 @@ theorem torFormulaCycleIntersectionProduct_fibreDifference_mem_ratCycles (n r s 
         hdom (isDominant_of_infinityFiber_nonempty k p W hInf hne)
     rw [cycleAssociatedToClosedSubscheme_eq_zero_of_support_eq_empty k p _ h0e,
       cycleAssociatedToClosedSubscheme_eq_zero_of_support_eq_empty k p _ hie, sub_self]
-    show cycleIntersectionProduct _ 0 _ ∈ _
+    change cycleIntersectionProduct _ 0 _ ∈ _
     rw [cycleIntersectionProduct_zero_left]
     exact AddSubgroup.zero_mem _
 

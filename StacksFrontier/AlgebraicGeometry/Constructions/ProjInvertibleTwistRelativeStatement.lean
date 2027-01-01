@@ -183,7 +183,7 @@ theorem relativeTag02NC :
     --    `𝒜_n(V) ⊗_{Γ(S,V)} ℒ^{⊗ n}(V) ⟶ ℬ_n(V)` is bijective, and the pure tensors span
     (∀ (V : S.Opens) (hV : IsAffineOpen V) (n : ℤ),
         Function.Bijective (twistPieceSectionsEquiv L 𝒜 hV n)) ∧
-      (∀ (V : S.Opens) (hV : IsAffineOpen V) (n : ℤ),
+      (∀ V : S.Opens, IsAffineOpen V → ∀ n : ℤ,
         Submodule.span Γ(S, V)
             (Set.range fun p : Γ(𝒜.piece n, V) × Γ(tpMod L n, V) =>
               gammaTmul (𝒜.piece n) (tpMod L n) V p.1 p.2) = ⊤) ∧
@@ -222,9 +222,9 @@ theorem relativeTag02NC :
       --    the basis of affine opens of `S` trivializing `ℒ`
       (∃! e : (RelativeProj.relativeProj (twist 𝒜 L)).scheme ≅ (RelativeProj.relativeProj 𝒜).scheme,
         (∀ V : trivializingOpens L,
-            (RelativeProj.relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ≫ e.hom =
+            (RelativeProj.relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ≫ e.hom =
               basisComparison L 𝒜 V ≫
-                (RelativeProj.relativeProj 𝒜).chart (V : S.Opens) V.2.1) ∧
+                (RelativeProj.relativeProj 𝒜).chart (V : S.Opens) V.property.1) ∧
           e.hom ≫ (RelativeProj.relativeProj 𝒜).toBase =
             (RelativeProj.relativeProj (twist 𝒜 L)).toBase) :=
   ⟨fun _ hV n => (twistPieceSectionsEquiv L 𝒜 hV n).bijective,

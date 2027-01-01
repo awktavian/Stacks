@@ -140,7 +140,7 @@ theorem exists_comp_situationEmbedding_eq {T : Scheme.{u}}
     simp only [Scheme.Modules.pullbackCongr, eqToIso_refl, Iso.refl_inv, NatTrans.id_app,
       Category.id_comp]
     rw [← Category.assoc, hnat, Category.assoc, ← Functor.map_comp]
-    show _ ≫ (Scheme.Modules.pullback t).map
+    change _ ≫ (Scheme.Modules.pullback t).map
       ((Scheme.Modules.pullback (Stacks.RelativeProj.projectiveBundleToBase X G)).map m ≫
         Stacks.RelativeProj.tautologicalDatumUniv G) = 0
     rw [ht, comp_zero]
@@ -171,16 +171,17 @@ theorem exists_comp_situationEmbedding_eq {T : Scheme.{u}}
     ((Scheme.Modules.pullback (t ≫ Stacks.RelativeProj.projectiveBundleToBase X G)).obj Q)
     (Iso.refl _)
   obtain ⟨t', ht'⟩ : ∃ t', e t' = Quotient.mk _ IQ := ⟨e.symm _, e.apply_symm_apply _⟩
-  obtain ⟨α, hα'⟩ : ∃ α : (Scheme.Modules.pullback t'.1).obj
+  obtain ⟨α, hα'⟩ : ∃ α : (Scheme.Modules.pullback t'.val).obj
         (Stacks.RelativeProj.tautologicalDatum Q).twist ≅
         (Scheme.Modules.pullback t).obj (Stacks.RelativeProj.tautologicalDatum G).twist,
-      (Stacks.RelativeProj.tautologicalDatum Q).overQuotientMap t'.1 t'.2 ≫ α.hom = Q' := by
+      (Stacks.RelativeProj.tautologicalDatum
+          Q).overQuotientMap t'.val t'.property ≫ α.hom = Q' := by
     obtain ⟨α, hα⟩ := (Stacks.RelativeProj.projectiveBundleOverEquiv_eq_iff _ _ t' IQ).1 ht'
     rw [Iso.refl_hom, Category.id_comp] at hα
     exact ⟨α, hα⟩
   clear_value e
   clear ht'
-  refine ⟨t'.1, ?_⟩
+  refine ⟨t'.val, ?_⟩
   obtain ⟨θ, hθ⟩ : ∃ θ : (Scheme.Modules.pullback (situationEmbedding g)).obj
         (Stacks.RelativeProj.tautologicalDatum G).twist ≅
         (Stacks.RelativeProj.tautologicalDatum Q).twist,
@@ -192,23 +193,23 @@ theorem exists_comp_situationEmbedding_eq {T : Scheme.{u}}
           (Scheme.Modules.pullback (Stacks.RelativeProj.projectiveBundleToBase X Q)).map g ≫
           (Stacks.RelativeProj.tautologicalDatum Q).univ :=
     exists_situationEmbedding_twistIso g
-  have ht'' : (t'.1 ≫ situationEmbedding g) ≫ Stacks.RelativeProj.projectiveBundleToBase X G =
+  have ht'' : (t'.val ≫ situationEmbedding g) ≫ Stacks.RelativeProj.projectiveBundleToBase X G =
       t ≫ Stacks.RelativeProj.projectiveBundleToBase X G := by
-    rw [Category.assoc, situationEmbedding_comp_toBase', t'.2]
+    rw [Category.assoc, situationEmbedding_comp_toBase', t'.property]
   let eG := Stacks.RelativeProj.projectiveBundleOverEquiv (X := X) (F := G)
     (f := t ≫ Stacks.RelativeProj.projectiveBundleToBase X G)
     ((Scheme.Modules.pullback (t ≫ Stacks.RelativeProj.projectiveBundleToBase X G)).obj G)
     (Iso.refl _)
-  have K : (Stacks.RelativeProj.tautologicalDatum G).overQuotientMap (t'.1 ≫ situationEmbedding g)
-        ht'' ≫ (Scheme.Modules.pullbackComp t'.1 (situationEmbedding g)).inv.app
+  have K : (Stacks.RelativeProj.tautologicalDatum G).overQuotientMap (t'.val ≫ situationEmbedding g)
+        ht'' ≫ (Scheme.Modules.pullbackComp t'.val (situationEmbedding g)).inv.app
           (Stacks.RelativeProj.tautologicalDatum G).twist ≫
-        (Scheme.Modules.pullback t'.1).map θ.hom =
+        (Scheme.Modules.pullback t'.val).map θ.hom =
       (Scheme.Modules.pullback (t ≫ Stacks.RelativeProj.projectiveBundleToBase X G)).map g ≫
-        (Stacks.RelativeProj.tautologicalDatum Q).overQuotientMap t'.1 t'.2 := by
+        (Stacks.RelativeProj.tautologicalDatum Q).overQuotientMap t'.val t'.property := by
     rw [Stacks.RelativeProj.TautologicalDatum.overQuotientMap_eq,
       Stacks.RelativeProj.TautologicalDatum.overQuotientMap_eq, Category.assoc]
     exact quotientMapAlong_comp_of_iso_of_eq _ _ _ (situationEmbedding_comp_toBase' g) g _ _ θ hθ
-      t'.1 ht'' t'.2
+      t'.val ht'' t'.property
   -- the invertible quotient classifying `t`, spelled on `t^*𝒪(1)`
   let IQG : Stacks.Divisors.InvertibleQuotient T
       ((Scheme.Modules.pullback (t ≫ Stacks.RelativeProj.projectiveBundleToBase X G)).obj G) :=
@@ -216,16 +217,16 @@ theorem exists_comp_situationEmbedding_eq {T : Scheme.{u}}
       invertible := IQ.invertible
       q := (Stacks.RelativeProj.tautologicalDatum G).overQuotientMap t rfl
       epi := Stacks.RelativeProj.TautologicalDatum.epi_overQuotientMap _ _ _ }
-  obtain ⟨α', hα'def⟩ : ∃ α' : (Scheme.Modules.pullback (t'.1 ≫ situationEmbedding g)).obj
+  obtain ⟨α', hα'def⟩ : ∃ α' : (Scheme.Modules.pullback (t'.val ≫ situationEmbedding g)).obj
         (Stacks.RelativeProj.tautologicalDatum G).twist ≅
         (Scheme.Modules.pullback t).obj (Stacks.RelativeProj.tautologicalDatum G).twist,
-      α'.hom = (Scheme.Modules.pullbackComp t'.1 (situationEmbedding g)).inv.app
+      α'.hom = (Scheme.Modules.pullbackComp t'.val (situationEmbedding g)).inv.app
           (Stacks.RelativeProj.tautologicalDatum G).twist ≫
-        (Scheme.Modules.pullback t'.1).map θ.hom ≫ α.hom :=
-    ⟨(Scheme.Modules.pullbackComp t'.1 (situationEmbedding g)).symm.app _ ≪≫
-      (Scheme.Modules.pullback t'.1).mapIso θ ≪≫ α, rfl⟩
+        (Scheme.Modules.pullback t'.val).map θ.hom ≫ α.hom :=
+    ⟨(Scheme.Modules.pullbackComp t'.val (situationEmbedding g)).symm.app _ ≪≫
+      (Scheme.Modules.pullback t'.val).mapIso θ ≪≫ α, rfl⟩
   have E : (Stacks.RelativeProj.tautologicalDatum G).overQuotientMap
-      (t'.1 ≫ situationEmbedding g) ht'' ≫ α'.hom =
+      (t'.val ≫ situationEmbedding g) ht'' ≫ α'.hom =
       (Stacks.RelativeProj.tautologicalDatum G).overQuotientMap t rfl := by
     rw [hα'def, ← hQ', ← hα', reassoc_of% K]
   have kgen : ∀ (s : T ⟶ Stacks.RelativeProj.projectiveBundle X G)

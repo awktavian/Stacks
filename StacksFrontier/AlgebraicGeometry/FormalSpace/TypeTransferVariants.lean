@@ -92,9 +92,8 @@ flat morphism of affine formal algebraic spaces representable by algebraic space
 rings of the target and of the source are related by a continuous taut homomorphism with
 faithfully flat maps on quotients by open ideals. -/
 theorem hasTautFaithfullyFlatPresentation : HasTautFaithfullyFlatPresentation' B S hS := by
-  intro X Y f _ hY hf hsurj hflat C _ _ _ _ hC A _ _ _ _ hA
-  exact exists_taut_faithfullyFlatQuotients_of_surjective_flat B S hS f hY hf hsurj hflat
-    hC hA
+  rintro X Y f - hY - hsurj hflat C _ _ _ _ hC A _ _ _ _ hA
+  exact exists_taut_faithfullyFlatQuotients_of_surjective_flat B S hS f hY hsurj hflat hC hA
 
 /-- The target of a surjective flat morphism representable by algebraic spaces with countably
 indexed source is countably indexed and McQuillan, and has a presenting ring. -/
@@ -152,30 +151,31 @@ theorem hasAffineEtaleRefinementWithProperty (P : FppfSheaf B S hS → Prop)
     (Space.isQuasiCompactSpaceULift_of_iso B S hS eT
       (Space.isQuasiCompactSpaceULift_uliftYoneda B S hS T hTcompact)) hwet hwsurj
   have hZaff : ∀ n : {n : Σ i, M i // n ∈ t},
-      IsAffineFormalAlgebraicSpace B S hS (V n.1.1 n.1.2) := fun n ↦ hVaff n.1.1 n.1.2
+      IsAffineFormalAlgebraicSpace B S hS (V n.val.1 n.val.2) := fun n ↦ hVaff n.val.1 n.val.2
   have hdescet : IsRepresentableEtale B S hS
       (Sigma.desc fun n : {n : Σ i, M i // n ∈ t} ↦
-        v n.1.1 n.1.2 ≫ pullback.snd (fi n.1.1) g) :=
+        v n.val.1 n.val.2 ≫ pullback.snd (fi n.val.1) g) :=
     coproductsRepresentableEtale' B S hS {n : Σ i, M i // n ∈ t}
-      (fun n ↦ V n.1.1 n.1.2) Y (fun n ↦ v n.1.1 n.1.2 ≫ pullback.snd (fi n.1.1) g)
-      inferInstance fun n ↦ hwet n.1
-  refine ⟨∐ fun n : {n : Σ i, M i // n ∈ t} ↦ V n.1.1 n.1.2,
-    Sigma.desc fun n : {n : Σ i, M i // n ∈ t} ↦ v n.1.1 n.1.2 ≫ pullback.snd (fi n.1.1) g,
+      (fun n ↦ V n.val.1 n.val.2) Y (fun n ↦ v n.val.1 n.val.2 ≫ pullback.snd (fi n.val.1) g)
+      inferInstance fun n ↦ hwet n.val
+  refine ⟨∐ fun n : {n : Σ i, M i // n ∈ t} ↦ V n.val.1 n.val.2,
+    Sigma.desc fun n : {n : Σ i, M i // n ∈ t} ↦ v n.val.1 n.val.2 ≫ pullback.snd (fi n.val.1) g,
     finiteCoproductsAffineFormal' B S hS _ _ inferInstance hZaff,
-    hPsigma _ _ inferInstance hZaff (fun n ↦ hPetale (v n.1.1 n.1.2 ≫ pullback.fst (fi n.1.1) g)
-      (hZaff n) (hXiaff n.1.1)
-      (IsRepresentableEtale.comp B S hS (hVet n.1.1 n.1.2) (hfstet n.1.1)) (hXiP n.1.1)),
+    hPsigma _ _ inferInstance hZaff
+        (fun n ↦ hPetale (v n.val.1 n.val.2 ≫ pullback.fst (fi n.val.1) g)
+      (hZaff n) (hXiaff n.val.1)
+      (IsRepresentableEtale.comp B S hS (hVet n.val.1 n.val.2) (hfstet n.val.1)) (hXiP n.val.1)),
     hdescet.1, fun p ↦ ?_, IsRepresentableEtale.isRepresentableFlat B S hS hdescet,
     IsRepresentableEtale.isLocallyOfFiniteType B S hS hdescet⟩
   obtain ⟨n, hnt, y, hy⟩ := ht p
   refine ⟨Space.pointsMapULift.{u + 1} B S hS (V n.1 n.2).obj
-    (Sigma.ι (fun n : {n : Σ i, M i // n ∈ t} ↦ V n.1.1 n.1.2) ⟨n, hnt⟩).hom y, ?_⟩
+    (Sigma.ι (fun n : {n : Σ i, M i // n ∈ t} ↦ V n.val.1 n.val.2) ⟨n, hnt⟩).hom y, ?_⟩
   refine (Space.pointsMapULift_comp_apply B S hS
-    (Sigma.ι (fun n : {n : Σ i, M i // n ∈ t} ↦ V n.1.1 n.1.2) ⟨n, hnt⟩).hom
+    (Sigma.ι (fun n : {n : Σ i, M i // n ∈ t} ↦ V n.val.1 n.val.2) ⟨n, hnt⟩).hom
     (Sigma.desc fun n : {n : Σ i, M i // n ∈ t} ↦
-      v n.1.1 n.1.2 ≫ pullback.snd (fi n.1.1) g).hom y).symm.trans ?_
+      v n.val.1 n.val.2 ≫ pullback.snd (fi n.val.1) g).hom y).symm.trans ?_
   refine Eq.trans (congrArg (Space.pointsMapULift B S hS _ · y) ?_) hy
-  rw [← ObjectProperty.FullSubcategory.comp_hom, Sigma.ι_desc]
+  rw [← ObjectProperty.FullSubcategory.comp_hom, Sigma.ι_comp_desc]
 
 /-- Let `X` be a formal algebraic space over `S` and let `P` be a property of
 affine formal algebraic spaces which descends along a morphism representable by algebraic

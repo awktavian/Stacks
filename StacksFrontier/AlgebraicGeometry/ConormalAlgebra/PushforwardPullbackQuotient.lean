@@ -62,10 +62,13 @@ is needed.
 
 Scalars on `Γ(𝓖, U)` are declared over `X.ringCatSheaf.obj.obj (op U)`, which instance search
 does not recognise as `Γ(X, U)`; `AlgebraicGeometry.secs` and the local instance
-`AlgebraicGeometry.sectionsModuleΓSheaf` are the spelling `StacksFrontier/AlgebraicGeometry/Duality/ExtensionZeroCoherent/IdealPowerIterate.lean` fixed for
+`AlgebraicGeometry.sectionsModuleΓSheaf` are the spelling
+`StacksFrontier/AlgebraicGeometry/Duality/ExtensionZeroCoherent/IdealPowerIterate.lean` fixed for
 that, and they are used here so that the two files' statements compose without a conversion.
 
-Converting the inclusion of `StacksFrontier/AlgebraicGeometry/Duality/ExtensionZeroCoherent/IdealPowerIterate.lean` from its "the preimage is everything" shape
+Converting the inclusion of
+`StacksFrontier/AlgebraicGeometry/Duality/ExtensionZeroCoherent/IdealPowerIterate.lean` from its
+"the preimage is everything" shape
 to an inclusion of subsheaves of `ℐ ^ n 𝓖` has to build a section of `ℐ ^ (n + m) 𝓖` out of a
 section of `ℐ ^ n 𝓖` and a membership proof. Done at the concrete subsheaf that is a kernel
 **deterministic timeout**: the anonymous constructor makes the kernel reduce the type
@@ -123,7 +126,7 @@ private theorem sheafSubmoduleComap_le_of_top_le {X : Scheme.{u}} {M : X.Modules
     sheafSubmoduleComap (submoduleι A') A ≤ T := by
   refine SheafOfModules.Submodule.le_iff.mpr fun U x hx => ?_
   exact SheafOfModules.Submodule.le_iff.mp h U
-    (mem_top_toSubmodule_obj U (⟨x.1, hx⟩ : Γ(subMod A, U.unop)))
+    (mem_top_toSubmodule_obj U (⟨x.val, hx⟩ : Γ(subMod A, U.unop)))
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules) [G.IsQuasicoherent]
 
@@ -131,17 +134,17 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules) [G.
 sections of `ℐ ^ n 𝓖` into the sections of `ℐ ^ (n + m) 𝓖`, because both are the corresponding
 products (`Stacks.AlgebraicGeometry.IdealPowerComparison.obj_idealPowerMultiple`) and
 `ℐ(U) ^ m ℐ(U) ^ n = ℐ(U) ^ (n + m)`. -/
-public theorem smul_mem_secs_idealPowerMultiple_add (U : X.affineOpens) {a : Γ(X, U.1)}
-    (ha : a ∈ I.ideal U ^ m) {z : Γ(G, U.1)}
-    (hz : z ∈ secs (idealPowerMultiple I n G) U.1) :
-    a • z ∈ secs (idealPowerMultiple I (n + m) G) U.1 := by
-  have hsecs : secs (idealPowerMultiple I n G) U.1 =
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) := obj_idealPowerMultiple I n G U
-  have hsum : secs (idealPowerMultiple I (n + m) G) U.1 =
-      I.ideal U ^ (n + m) • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) :=
+public theorem smul_mem_secs_idealPowerMultiple_add (U : X.affineOpens) {a : Γ(X, U.val)}
+    (ha : a ∈ I.ideal U ^ m) {z : Γ(G, U.val)}
+    (hz : z ∈ secs (idealPowerMultiple I n G) U.val) :
+    a • z ∈ secs (idealPowerMultiple I (n + m) G) U.val := by
+  have hsecs : secs (idealPowerMultiple I n G) U.val =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val)) := obj_idealPowerMultiple I n G U
+  have hsum : secs (idealPowerMultiple I (n + m) G) U.val =
+      I.ideal U ^ (n + m) • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val)) :=
     obj_idealPowerMultiple I (n + m) G U
-  have hpow : I.ideal U ^ m • (I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1))) =
-      I.ideal U ^ (n + m) • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) := by
+  have hpow : I.ideal U ^ m • (I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val))) =
+      I.ideal U ^ (n + m) • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val)) := by
     rw [← mul_smul, ← pow_add, Nat.add_comm m n]
   rw [hsecs] at hz
   rw [hsum, ← hpow]
@@ -164,7 +167,7 @@ public theorem idealPowerMultiple_le_sheafSubmoduleComap_submoduleι :
   intro U
   refine Submodule.smul_le.2 fun a ha x _ => ?_
   exact mem_sheafSubmoduleComap _ _ _
-    (smul_mem_secs_idealPowerMultiple_add I n m G U ha x.2)
+    (smul_mem_secs_idealPowerMultiple_add I n m G U ha x.property)
 
 /-- **`ℐ ^ (n + m) 𝓖` lands in `ℐ ^ m (ℐ ^ n 𝓖)`**, read as an inclusion of subsheaves of
 `ℐ ^ n 𝓖`. This is

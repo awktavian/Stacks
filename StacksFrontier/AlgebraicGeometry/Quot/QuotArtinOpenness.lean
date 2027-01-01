@@ -65,7 +65,7 @@ def liftElemOfFiber (D : AugmentedSiteRing A B S hS toS hA)
       (Under.mk (eqToHom hx ≫ D.arrow))) :
     F.obj (op D.siteOver) :=
   Stack.presheafFiberElement B S hS F
-    ⟨d.1.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow d⟩
+    ⟨d.val.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow d⟩
 
 /-- Isomorphic lifts name the same element. -/
 theorem liftElemOfFiber_eq_of_iso (D : AugmentedSiteRing A B S hS toS hA)
@@ -77,8 +77,8 @@ theorem liftElemOfFiber_eq_of_iso (D : AugmentedSiteRing A B S hS toS hA)
   have hl' : (Stack.fibredCategory B S hS F).val.p.IsHomLift (𝟙 D.siteOver)
       (Fiber.fiberInclusion.map i.hom).right := hl
   have h := Stack.presheafFiberElement_map B S hS F (𝟙 D.siteOver)
-    ⟨d.1.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow d⟩
-    ⟨e.1.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow e⟩
+    ⟨d.val.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow d⟩
+    ⟨e.val.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow e⟩
     (Fiber.fiberInclusion.map i.hom).right hl'
   simpa [liftElemOfFiber] using h.symm
 
@@ -102,7 +102,8 @@ theorem map_arrow_liftElem (D : AugmentedSiteRing A B S hS toS hA)
   induction z using Quotient.inductionOn with
   | h d =>
     exact Stack.presheafFiberElement_map B S hS F D.arrow ⟨x, hx⟩
-      ⟨d.1.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow d⟩ d.1.hom
+      ⟨d.val.right,
+          underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow d⟩ d.val.hom
       (underFiber_isHomLift _ hx D.arrow d)
 
 /-- **Pullback of lift classes is restriction of elements.** -/
@@ -117,8 +118,8 @@ theorem liftElem_map {D E : AugmentedSiteRing A B S hS toS hA} (f : AugmentedSit
       (Stack.fibredCategory B S hS F).isFiberedInGroupoids f d
     rw [hmap]
     exact (Stack.presheafFiberElement_map B S hS F f.right
-      ⟨e.1.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx E.arrow e⟩
-      ⟨d.1.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow d⟩ φ
+      ⟨e.val.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx E.arrow e⟩
+      ⟨d.val.right, underFiber_right_obj (Stack.fibredCategory B S hS F).val.p hx D.arrow d⟩ φ
       hφ.toIsHomLift).symm
 
 /-- Two objects of a fibre of `𝒮_F` naming the same element are equal. -/
@@ -142,8 +143,9 @@ theorem liftElem_injective (D : AugmentedSiteRing A B S hS toS hA) :
     let p := (Stack.fibredCategory B S hS F).val.p
     have hd := underFiber_right_obj p hx D.arrow d
     have he := underFiber_right_obj p hx D.arrow e
-    have hde : d.1.right = e.1.right :=
-      congrArg Subtype.val (fiber_eq_of_presheafFiberElement_eq ⟨d.1.right, hd⟩ ⟨e.1.right, he⟩ h)
+    have hde : d.val.right = e.val.right :=
+      congrArg Subtype.val (fiber_eq_of_presheafFiberElement_eq ⟨d.val.right, hd⟩
+          ⟨e.val.right, he⟩ h)
     have hsub : ∀ (a b : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D.arrow))),
         Subsingleton (a ⟶ b) := fun a b => ⟨fun φ ψ => by
       apply Subtype.ext
@@ -154,7 +156,7 @@ theorem liftElem_injective (D : AugmentedSiteRing A B S hS toS hA) :
         (Fiber.fiberInclusion.map ψ) inferInstance
       exact @Stack.hom_eq_of_isHomLift_fibredCategory B S hS F _ _ _ _ (𝟙 D.siteOver) _ _ hφ hψ⟩
     have mk : ∀ (a b : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D.arrow))),
-        a.1.right = b.1.right → (a ⟶ b) := fun a b hab => by
+        a.val.right = b.val.right → (a ⟶ b) := fun a b hab => by
       have ha := underFiber_right_obj p hx D.arrow a
       have hb := underFiber_right_obj p hx D.arrow b
       have hχ : p.IsHomLift (𝟙 D.siteOver) (eqToHom hab) :=
@@ -162,7 +164,7 @@ theorem liftElem_injective (D : AugmentedSiteRing A B S hS toS hA) :
       have hla := underFiber_isHomLift p hx D.arrow a
       have hlb := underFiber_isHomLift p hx D.arrow b
       refine underFiberHomMk p hx D.arrow (eqToHom hab) hχ ?_
-      have : p.IsHomLift (D.arrow ≫ 𝟙 D.siteOver) (a.1.hom ≫ eqToHom hab) := inferInstance
+      have : p.IsHomLift (D.arrow ≫ 𝟙 D.siteOver) (a.val.hom ≫ eqToHom hab) := inferInstance
       rw [Category.comp_id] at this
       exact Stack.hom_eq_of_isHomLift_fibredCategory B S hS D.arrow _ _
     exact ⟨⟨mk d e hde, mk e d hde.symm, Subsingleton.elim _ _, Subsingleton.elim _ _⟩⟩
@@ -259,7 +261,7 @@ theorem QuotSitePresheafModel.map_eq_iff {D : QuotSituation B S hS} (M : QuotSit
     (K' : D.properlySupportedQuotients (D.testOver ι T'))
     (hx : M.iso.hom.app (op T) (ULift.up x) = D.ofQuot ι T K)
     (hy : M.iso.hom.app (op T') (ULift.up y) = D.ofQuot ι T' K') :
-    M.presheaf.map g.op x = y ↔ D.quotientPullback (D.testHom ι g) K.1 = K'.1 := by
+    M.presheaf.map g.op x = y ↔ D.quotientPullback (D.testHom ι g) K.val = K'.val := by
   rw [← (M.iso_hom_app_injective (op T')).eq_iff, M.iso_hom_app_map, hx, hy]
   change (D.ofQuot ι T K).baseChange g = _ ↔ _
   rw [D.baseChange_ofQuot]
@@ -307,11 +309,12 @@ theorem QuotSitePresheafModel.towerEffective_of_quotients {D : QuotSituation B S
         (D.testOver ι (SquareZeroTower.level f Λ β hβ hβ0 hR n).siteOver),
       (∀ n, D.quotientPullback
           (D.testHom ι (SquareZeroTower.transition f Λ β hβ hβ0 hR n).toHom.right)
-          (K (n + 1)).1 = (K n).1) →
+          (K (n + 1)).val = (K n).val) →
         ∃ Kl : D.properlySupportedQuotients
             (D.testOver ι (SquareZeroTower.limitRing f Λ β hβ hβ0 hR).siteOver),
           ∀ n, D.quotientPullback
-            (D.testHom ι (SquareZeroTower.limitProj f Λ β hβ hβ0 hR n).toHom.right) Kl.1 = (K n).1)
+            (D.testHom ι (SquareZeroTower.limitProj f Λ β hβ hβ0 hR n).toHom.right) Kl.val =
+                (K n).val)
     (t : ∀ n, M.presheaf.obj (op (SquareZeroTower.level f Λ β hβ hβ0 hR n).siteOver))
     (ht : ∀ n, M.presheaf.map (SquareZeroTower.transition f Λ β hβ hβ0 hR n).toHom.right.op
       (t (n + 1)) = t n) :
@@ -332,7 +335,7 @@ of the site: the injectivity half is
 `AlgebraicGeometry.Space.QuotSitePresheafModel.exists_stage_eq`. -/
 theorem QuotSitePresheafModel.limitPreserving_of_exists_stage {D : QuotSituation B S hS}
     (M : QuotSitePresheafModel D)
-    (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.1.obj (op a)))
+    (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.obj.obj (op a)))
     (hFt : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hsurj : ∀ (I : Type u) [Category.{u} I] [IsCofiltered I] (E : I ⥤ BigFppfOver B S hS)
       (c : Cone E), IsLimit ((BigFppfOver.toScheme B S hS).mapCone c) →
@@ -369,7 +372,7 @@ theorem transition_right_comp_limitProj_right (n : ℕ) :
   have h : (SquareZeroTower.transition f Λ β hβ hβ0 hR n).comp
       (SquareZeroTower.limitProj f Λ β hβ hβ0 hR (n + 1)) =
         SquareZeroTower.limitProj f Λ β hβ hβ0 hR n :=
-    BasedSiteRing.RingMap.ext (RingHom.ext fun r => r.2 n)
+    BasedSiteRing.RingMap.ext (RingHom.ext fun r => r.property n)
   rw [← h, BasedSiteRing.RingMap.toHom_comp (SquareZeroTower.transition f Λ β hβ hβ0 hR n)
     (SquareZeroTower.limitProj f Λ β hβ hβ0 hR (n + 1))]
   rfl
@@ -465,11 +468,11 @@ private theorem exists_eq_of_exists_section {ε : Type} {src tgt : ε → ℕ}
     change (c.inv ≫ c.hom).app _ (a n) = a n
     rw [Iso.inv_hom_id]
     rfl
-  let x : ∀ n, yoneda.obj (T n) ⟶ H.1 := fun n => yonedaEquiv.symm (y n).1
+  let x : ∀ n, yoneda.obj (T n) ⟶ H.obj := fun n => yonedaEquiv.symm (y n).val
   have hx : ∀ n, x n ≫ p.hom = yoneda.map (l n) := fun n => by
     apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
-    exact (y n).2
+    exact (y n).property
   have hnat : ∀ {U W} (g : U ⟶ W) (z : spacePointsOverObj p W),
       Rf.map g.op (c.hom.app _ (ULift.up z)) =
         c.hom.app _ (ULift.up ((spacePointsOver p).map g.op z)) := fun g z =>
@@ -493,7 +496,7 @@ private theorem exists_eq_of_exists_section {ε : Type} {src tgt : ε → ℕ}
   refine Eq.trans ?_ (hcu n)
   congr 2
   apply Subtype.ext
-  change H.1.map _ (yonedaEquiv w) = (y n).1
+  change H.obj.map _ (yonedaEquiv w) = (y n).val
   rw [yonedaEquiv_naturality]
   change yonedaEquiv (yoneda.map (l n) ≫ w) = _
   rw [hwn]

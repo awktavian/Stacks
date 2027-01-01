@@ -125,14 +125,14 @@ theorem finite_setOf_not_hasNoConstantSimpleQuotient (hψ : ∑ a : k, ψ a = 0)
           ((pullback (fourierTwistModelMap k K) jV).isoSpec.inv ≫
             pullback.snd (fourierTwistModelMap k K) jV)).obj M ⊗
           fourierTwistModelSheaf k K jV Λ ψ B p₀ σ ⟶
-          etaleModuleConstantSheaf Λ (Ec I.1)
+          etaleModuleConstantSheaf Λ (Ec I.val)
             (Spec Γ(pullback (fourierTwistModelMap k K) jV, ⊤)), φ ≠ 0}
   have hS : ∀ I, (S I).Finite := fun I => by
-    have : IsSimpleModule Λ (Ec I.1) :=
-      isSimpleModule_iff_quot_maximal.2 ⟨I.1, I.2, ⟨ULift.moduleEquiv⟩⟩
-    have : Finite (Λ ⧸ I.1) := Finite.of_surjective _ Ideal.Quotient.mk_surjective
-    have : Finite (Ec I.1) := inferInstanceAs (Finite (ULift.{u + 1} (Λ ⧸ I.1)))
-    exact finite_setOf_ne_zero_fourierTwistModel k K jV Λ ψ B p₀ hψ hq hK M hM (Ec I.1)
+    have : IsSimpleModule Λ (Ec I.val) :=
+      isSimpleModule_iff_quot_maximal.2 ⟨I.val, I.property, ⟨ULift.moduleEquiv⟩⟩
+    have : Finite (Λ ⧸ I.val) := Finite.of_surjective _ Ideal.Quotient.mk_surjective
+    have : Finite (Ec I.val) := inferInstanceAs (Finite (ULift.{u + 1} (Λ ⧸ I.val)))
+    exact finite_setOf_ne_zero_fourierTwistModel k K jV Λ ψ B p₀ hψ hq hK M hM (Ec I.val)
   refine (Set.finite_iUnion hS).subset fun σ hσ => ?_
   obtain ⟨E, hE, φ, hφ⟩ := exists_ne_zero_fourierTwistModel k Λ ψ B p₀ K jV M σ hσ
   obtain ⟨I, hI, ⟨e⟩⟩ := isSimpleModule_iff_quot_maximal.1 hE

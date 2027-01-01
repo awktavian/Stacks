@@ -29,6 +29,10 @@ action of a scalar.
 * `ModuleCat.comparison_apply_of_fac`: the element computation for abstract functors.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Polynomial
@@ -84,7 +88,7 @@ theorem Module.Finite.of_restrictScalars_ringEquiv {R₁ R₂ Γ : Type*} [CommR
     | add y z _ _ hy hz => exact Submodule.add_mem _ hy hz
     | smul r y _ hy =>
       have : (show M from r • y) = (e.symm r) • (show M from y) := by
-        show g r • (show M from y) = g (e (e.symm r)) • (show M from y)
+        change g r • (show M from y) = g (e (e.symm r)) • (show M from y)
         rw [RingEquiv.apply_symm_apply]
       rw [this]
       exact Submodule.smul_mem _ _ hy
@@ -110,24 +114,21 @@ theorem CategoryTheory.Adjunction.comp_ofNatIsoRight_unit_app_comp {C D E : Type
 isomorphism `c'` be `H η`, and let `H' g` be multiplication by `b`. Then `H β ∘ H ρc ∘ H u` sends
 `y` to `c' (b • pb y)`. -/
 theorem ModuleCat.comparison_apply_of_fac {C C' : Type*} [Category C] [Category C'] {Γ Γ' : Type*}
-    [CommRing Γ] [CommRing Γ'] (H : C ⥤ ModuleCat.{v} Γ) (H' : C' ⥤ ModuleCat.{v} Γ')
+    [Ring Γ] [Ring Γ'] (H : C ⥤ ModuleCat.{v} Γ) (H' : C' ⥤ ModuleCat.{v} Γ')
     (φ : Γ →+* Γ') (P : C' ⥤ C) {N V : C} {K : C'} (u : N ⟶ V) (β : V ⟶ P.obj K)
     (η : N ⟶ P.obj K) (ρc : V ⟶ V) (g : K ⟶ K)
     (c' : (ModuleCat.restrictScalars φ).obj (H'.obj K) ≅ H.obj (P.obj K))
     (pb : H.obj N ⟶ (ModuleCat.restrictScalars φ).obj (H'.obj K))
     (hu : u ≫ β = η) (hρ : ρc ≫ β = β ≫ P.map g) (hfac : pb ≫ c'.hom = H.map η)
     (hnat : (ModuleCat.restrictScalars φ).map (H'.map g) ≫ c'.hom = c'.hom ≫ H.map (P.map g))
-    (b : Γ') (hg : H'.map g = b • 𝟙 _) (y : H.obj N) :
+    (b : Γ') (hg : ∀ x : H'.obj K, (H'.map g).hom x = b • x) (y : H.obj N) :
     (H.map β).hom ((H.map ρc).hom ((H.map u).hom y)) =
       c'.hom.hom (b • (show H'.obj K from pb.hom y)) := by
   have e1 : u ≫ ρc ≫ β = η ≫ P.map g := by rw [hρ, ← Category.assoc, hu]
   have e2 : (H.map β).hom ((H.map ρc).hom ((H.map u).hom y)) =
       (H.map (u ≫ ρc ≫ β)).hom y := by
     simp only [Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
-  have e3 : (b • (show H'.obj K from pb.hom y)) = (H'.map g).hom (pb.hom y) := by
-    rw [hg]
-    rfl
-  rw [e2, e1, e3]
+  rw [e2, e1, ← hg]
   have e4 := congrArg (fun m => m.hom (pb.hom y)) hnat
   have e5 := congrArg (fun m => m.hom y) hfac
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at e4 e5
@@ -136,18 +137,16 @@ theorem ModuleCat.comparison_apply_of_fac {C C' : Type*} [Category C] [Category 
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The cohomology `H^p(Y, −)` of modules on an algebraic space, as a functor to modules over
 `Γ(Y, 𝒪_Y)`. -/
 abbrev modulesCohomologyFunctor (Y : AlgebraicSpaces B S hS) (p : ℕ) :
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ ModuleCat.{u + 1}
-      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj) :=
-  have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ ModuleCat.{u + 1}
+      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj) :=
+  have := hasInjectiveResolutions_modules B S hS Y.obj Y.property
   (globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).rightDerived p
+    (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).rightDerived p
 
 section Composite
 
@@ -155,7 +154,7 @@ variable {X X₁ X₂ : AlgebraicSpaces B S hS}
 
 /-- The comparison carries the composite of the units to the unit of `ψ ≫ π`. -/
 theorem unit_comp_modulePushforwardPullbackComp (ψ : X₂ ⟶ X₁) (π : X₁ ⟶ X)
-    (N : Modules.{u, u} B S hS X.1 X.2) :
+    (N : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePullbackAdjunction B S hS π).unit.app N ≫ (modulePushforward B S hS π).map
       ((modulePullbackAdjunction B S hS ψ).unit.app ((modulePullback B S hS π).obj N))) ≫
       ((modulePushforwardCompIso B S hS ψ π).hom.app
@@ -170,8 +169,9 @@ theorem unit_comp_modulePushforwardPullbackComp (ψ : X₂ ⟶ X₁) (π : X₁ 
 
 /-- The comparison commutes with the multiplications by a global function of the source. -/
 theorem globalSmul_comp_modulePushforwardPullbackComp (ψ : X₂ ⟶ X₁) (π : X₁ ⟶ X)
-    (N : Modules.{u, u} B S hS X.1 X.2)
-    (c : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X₂.1 X₂.2).O).obj) :
+    (N : Modules.{u, u} B S hS X.obj X.property)
+    (c : RingCat.sectionsSubring
+        (ringSheaf (smallEtaleRingedSite B S hS X₂.obj X₂.property).O).obj) :
     (modulePushforward B S hS π).map ((modulePushforward B S hS ψ).map
         (globalSmul _ c ((modulePullback B S hS π ⋙ modulePullback B S hS ψ).obj N))) ≫
       ((modulePushforwardCompIso B S hS ψ π).hom.app
@@ -194,14 +194,15 @@ theorem globalSmul_comp_modulePushforwardPullbackComp (ψ : X₂ ⟶ X₁) (π :
 /-- **`π_*ψ_*ψ^*π^*N ≅ π'_*π'^*N` for `π' = ψ ≫ π`**, compatibly with the units and with the
 direct images of the multiplications by global functions. -/
 theorem exists_isIso_modulePushforward_pullback_of_comp_eq (ψ : X₂ ⟶ X₁) (π : X₁ ⟶ X)
-    (π' : X₂ ⟶ X) (h : ψ ≫ π = π') (N : Modules.{u, u} B S hS X.1 X.2) :
+    (π' : X₂ ⟶ X) (h : ψ ≫ π = π') (N : Modules.{u, u} B S hS X.obj X.property) :
     ∃ β : (modulePushforward B S hS π).obj ((modulePushforward B S hS ψ).obj
         ((modulePullback B S hS ψ).obj ((modulePullback B S hS π).obj N))) ⟶
       (modulePushforward B S hS π').obj ((modulePullback B S hS π').obj N), IsIso β ∧
       ((modulePullbackAdjunction B S hS π).unit.app N ≫ (modulePushforward B S hS π).map
         ((modulePullbackAdjunction B S hS ψ).unit.app ((modulePullback B S hS π).obj N))) ≫ β =
         (modulePullbackAdjunction B S hS π').unit.app N ∧
-      ∀ c : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X₂.1 X₂.2).O).obj,
+      ∀ c : RingCat.sectionsSubring (ringSheaf
+          (smallEtaleRingedSite B S hS X₂.obj X₂.property).O).obj,
         (modulePushforward B S hS π).map ((modulePushforward B S hS ψ).map
           (globalSmul _ c ((modulePullback B S hS ψ).obj ((modulePullback B S hS π).obj N)))) ≫ β =
           β ≫ (modulePushforward B S hS π').map
@@ -220,7 +221,7 @@ variable (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T
 `A = Γ(T₀, ⊤) ⟶ Γ(X, 𝒪_X)`; its values are `AlgebraicGeometry.Space.baseScalar`. -/
 def baseScalarRingHom :
     Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) →+*
-      RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj :=
+      RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj :=
   (globalSectionsRingHomSite B S hS f).comp (schemeSpaceGlobalSectionsEquiv B S hS T).symm.toRingHom
 
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] in
@@ -236,7 +237,7 @@ variable (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
   [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)]
 
 /-- The action of `A[t]` on `H^p(X, π_*ψ_*ψ^*π^*N)`, through `ρ`. -/
-def reesTotalCohomologyAction (N : Modules.{u, u} B S hS X.1 X.2) (p : ℕ) :
+def reesTotalCohomologyAction (N : Modules.{u, u} B S hS X.obj X.property) (p : ℕ) :
     basePolynomialRing B S hS T →+* AddMonoid.End ((modulesCohomologyFunctor B S hS X p).obj
       (algebraImageTotal B S hS T f (reesAlgebra J) (basePolynomialRing B S hS T)
         (reesAlgebra J).val N)) :=
@@ -264,7 +265,7 @@ theorem globalSectionsRingHomSite_algebraBaseChangeMap_projection (R R' : Type u
     [Algebra Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) R']
     [Algebra.FiniteType Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) R']
     (φ : R →ₐ[Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] R')
-    (b : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj) :
+    (b : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj) :
     globalSectionsRingHomSite B S hS (algebraBaseChangeMap B S hS T f R R' φ)
         (globalSectionsRingHomSite B S hS (algebraBaseChangeProjection B S hS T f R) b) =
       globalSectionsRingHomSite B S hS (algebraBaseChangeProjection B S hS T f R') b := by
@@ -293,7 +294,7 @@ theorem algebraBaseChangeScalar_polynomial_C (a : Γ((BigFppfOver.toScheme B S h
         (algebraBaseChangeProjection B S hS T f (reesAlgebra J))) e3.symm)))
 
 /-- **The constants act on `H^p(X, π_*ψ_*ψ^*π^*N)` through `Γ(X, 𝒪_X)`.** -/
-theorem reesTotalCohomologyAction_C (N : Modules.{u, u} B S hS X.1 X.2) (p : ℕ)
+theorem reesTotalCohomologyAction_C (N : Modules.{u, u} B S hS X.obj X.property) (p : ℕ)
     (a : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
     (q : (modulesCohomologyFunctor B S hS X p).obj
       (algebraImageTotal B S hS T f (reesAlgebra J) (basePolynomialRing B S hS T)
@@ -306,7 +307,7 @@ theorem reesTotalCohomologyAction_C (N : Modules.{u, u} B S hS X.1 X.2) (p : ℕ
   have h2 := rightDerived_globalSections_map_globalSmul B S hS X (baseScalarRingHom B S hS T f a)
     (algebraImageTotal B S hS T f (reesAlgebra J) (basePolynomialRing B S hS T)
         (reesAlgebra J).val N) p
-  show ((modulesCohomologyFunctor B S hS X p).map (algebraImageScalarEnd B S hS T f
+  change ((modulesCohomologyFunctor B S hS X p).map (algebraImageScalarEnd B S hS T f
     (reesAlgebra J) (basePolynomialRing B S hS T) (reesAlgebra J).val N
     (algebraBaseChangeScalar B S hS T f (basePolynomialRing B S hS T) (Polynomial.C a)))).hom q = _
   rw [h1]
@@ -315,7 +316,7 @@ theorem reesTotalCohomologyAction_C (N : Modules.{u, u} B S hS X.1 X.2) (p : ℕ
 /-- `π_*ψ_*ψ^*π^*N ≅ π'_*π'^*N` for the Rees algebra `R = A[Jt]`, compatibly with the unit
 `AlgebraicGeometry.Space.algebraImageTotalUnit` and the action
 `AlgebraicGeometry.Space.algebraImageScalarEnd`. -/
-theorem exists_isIso_algebraImageTotal (N : Modules.{u, u} B S hS X.1 X.2) :
+theorem exists_isIso_algebraImageTotal (N : Modules.{u, u} B S hS X.obj X.property) :
     ∃ β : algebraImageTotal B S hS T f (reesAlgebra J) (basePolynomialRing B S hS T)
         (reesAlgebra J).val N ⟶
       (modulePushforward B S hS (algebraBaseChangeProjection B S hS T f
@@ -330,13 +331,13 @@ theorem exists_isIso_algebraImageTotal (N : Modules.{u, u} B S hS X.1 X.2) :
           (reesAlgebra J).val N c ≫ β = β ≫ (modulePushforward B S hS
             (algebraBaseChangeProjection B S hS T f (basePolynomialRing B S hS T))).map
             (globalSmul _ c ((modulePullback B S hS (algebraBaseChangeProjection B S hS T f
-              (basePolynomialRing B S hS T))).obj N)) :=
-  exists_isIso_modulePushforward_pullback_of_comp_eq B S hS
+              (basePolynomialRing B S hS T))).obj N)) := by
+  have h := algebraBaseChangeMap_projection B S hS T f (reesAlgebra J)
+    (basePolynomialRing B S hS T) (reesAlgebra J).val
+  exact exists_isIso_modulePushforward_pullback_of_comp_eq B S hS
     (algebraBaseChangeMap B S hS T f (reesAlgebra J) (basePolynomialRing B S hS T)
       (reesAlgebra J).val) (algebraBaseChangeProjection B S hS T f (reesAlgebra J))
-    (algebraBaseChangeProjection B S hS T f (basePolynomialRing B S hS T))
-    (algebraBaseChangeMap_projection B S hS T f (reesAlgebra J) (basePolynomialRing B S hS T)
-      (reesAlgebra J).val) N
+    (algebraBaseChangeProjection B S hS T f (basePolynomialRing B S hS T)) h N
 
 end Rees
 

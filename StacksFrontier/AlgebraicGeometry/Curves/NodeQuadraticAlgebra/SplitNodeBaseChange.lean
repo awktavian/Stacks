@@ -108,9 +108,9 @@ theorem exists_nodalQuadraticRelation_map_of_map_maximalIdeal_eq
                 algebraMap A B b * (x' : B) * (y' : B) +
                   algebraMap A B c * (y' : B) ^ 2 ∈ maximalIdeal B ^ 3 := by
   have hmemx : algebraMap A B (x : A) ∈ maximalIdeal B :=
-    hmax ▸ Ideal.mem_map_of_mem (algebraMap A B) x.2
+    hmax ▸ Ideal.mem_map_of_mem (algebraMap A B) x.property
   have hmemy : algebraMap A B (y : A) ∈ maximalIdeal B :=
-    hmax ▸ Ideal.mem_map_of_mem (algebraMap A B) y.2
+    hmax ▸ Ideal.mem_map_of_mem (algebraMap A B) y.property
   have hspanB : Ideal.span ({algebraMap A B (x : A), algebraMap A B (y : A)} : Set B) =
       maximalIdeal B := by
     have hspan : Ideal.map (algebraMap A B) (Ideal.span ({(x : A), (y : A)} : Set A)) =
@@ -231,7 +231,7 @@ theorem nonempty_quadraticAlgebra_algEquiv_prod_of_map_maximalIdeal_eq_of_ringHo
         (AdjoinRoot.of (C (residue A a) * X ^ 2 + C (residue A b) * X + C (residue A c))) =
       ResidueField.map (algebraMap A B) := by
     refine RingHom.ext fun z => ?_
-    show ψ (eA.symm (AdjoinRoot.of _ z)) = _
+    change ψ (eA.symm (AdjoinRoot.of _ z)) = _
     rw [show AdjoinRoot.of
           (C (residue A a) * X ^ 2 + C (residue A b) * X + C (residue A c)) z =
         algebraMap (ResidueField A) (AdjoinRoot
@@ -262,7 +262,7 @@ Stated at an abstract algebra and an abstract ideal, and only then instantiated 
 algebra: applied directly to a maximal ideal of `Stacks.Curves.quadraticAlgebra A`, whose term
 carries the whole description of the normalization, instance synthesis for the module structure
 on the quotient exhausts the default budget. The same device is used in
-`Stacks.Curves.isSeparableExtension_residueField_integralClosure_fractionRing`. -/
+`Stacks.Curves.isTranscendentalSeparable_residueField_integralClosure_fractionRing`. -/
 theorem exists_finiteSeparable_algHom_of_isMaximal (κ : Type u) (T : Type v) [Field κ]
     [CommRing T] [Algebra κ T] [Module.Finite κ T] [Algebra.IsSeparable κ T]
     (m : Ideal T) (hm : m.IsMaximal) :
@@ -314,7 +314,7 @@ theorem exists_finiteSeparable_algHom_quadraticAlgebra_over_base (k : Type u) (A
     (hA : IsNodalAlgebra k A) (hfin : Module.Finite k (ResidueField A)) :
     ∃ (L : Type v) (_ : Field L) (_ : Algebra (ResidueField A) L) (_ : Algebra k L)
       (_ : IsScalarTower k (ResidueField A) L) (_ : Module.Finite k L)
-      (_ : Algebra.IsSeparableExtension k L),
+      (_ : Algebra.IsTranscendentalSeparable k L),
       Nonempty (quadraticAlgebra A →ₐ[ResidueField A] L) := by
   obtain ⟨L, hfld, halg, hfinL, hsepL, ⟨ψ⟩⟩ :=
     exists_finiteSeparable_algHom_quadraticAlgebra k A hA
@@ -325,10 +325,10 @@ theorem exists_finiteSeparable_algHom_quadraticAlgebra_over_base (k : Type u) (A
   let : Algebra k L :=
     ((algebraMap (ResidueField A) L).comp (algebraMap k (ResidueField A))).toAlgebra
   let : IsScalarTower k (ResidueField A) L := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  let : Algebra.IsSeparableExtension k (ResidueField A) := hA.1
+  let : Algebra.IsTranscendentalSeparable k (ResidueField A) := hA.1
   exact ⟨L, hfld, halg, ‹Algebra k L›, ‹IsScalarTower k (ResidueField A) L›,
     Module.Finite.trans (ResidueField A) L,
-    Algebra.IsSeparableExtension.trans_of_isSeparable k (ResidueField A) L, ⟨ψ⟩⟩
+    Algebra.IsTranscendentalSeparable.trans_of_isSeparable k (ResidueField A) L, ⟨ψ⟩⟩
 
 end SplittingField
 

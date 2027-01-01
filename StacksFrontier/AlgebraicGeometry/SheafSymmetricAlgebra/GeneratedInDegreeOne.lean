@@ -95,7 +95,7 @@ theorem eq_top_of_symMul_mem (n : ℕ)
   refine top_unique fun z _ => hmemQ z ?_
   have hz : (z : SymmetricAlgebra R M) ∈
       gradedPiece (R := R) M 1 * gradedPiece (R := R) M (n : ℤ) := by
-    rw [← gradedPiece_one_add M n]; exact z.2
+    rw [← gradedPiece_one_add M n]; exact z.property
   refine Submodule.mul_induction_on hz ?_ fun x y hx hy => Q.add_mem hx hy
   intro a ha b hb
   exact ⟨symMulₗ M 1 (n : ℤ) ⟨a, ha⟩ ⟨b, hb⟩, hP _ _, rfl⟩

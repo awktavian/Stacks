@@ -128,10 +128,10 @@ theorem exists_openSubstack
   refine ⟨(OpenSubstack.equivIsSubstackWith 𝒳).symm ⟨_, hsub⟩, fun z => ?_, fun y =>
     Iff.of_eq (congrArg (fun Y : Subfunctor (yoneda.obj W) => y.fiber.as ∈ Y.obj (op y.base)) hkey)⟩
   have hstrict := hsub.1
-  show presentationProperty (presentationProjection (groupoid eU eR) (canonical eU eR)
+  change presentationProperty (presentationProjection (groupoid eU eR) (canonical eU eR)
       (canonical_comp_p eU eR)) Z (f.hom.hom.obj z) ↔ _
   rw [← (presentationProperty (presentationProjection (groupoid eU eR) (canonical eU eR)
-      (canonical_comp_p eU eR)) Z).prop_iff_of_iso ((presentation eU eR).extends_f.1.app z)]
+      (canonical_comp_p eU eR)) Z).prop_iff_of_iso ((presentation eU eR).extends_f.val.app z)]
   exact Iff.of_eq (congrArg (fun Y : Subfunctor (yoneda.obj W) =>
     (eU.hom.functor.obj z).fiber.as ∈ Y.obj (op (eU.hom.functor.obj z).base)) hkey)
 
@@ -159,12 +159,12 @@ theorem isOpenSubstackCover_of_presentation
   intro T x
   -- the sieve of arrows along which the pullback of `x` lies in one of the substacks
   let R' : Sieve T :=
-    { arrows := fun V f => ∃ i, (𝒰 i).property (Functor.pullbackFiber 𝒳.val.val.p x f).1
+    { arrows := fun V f => ∃ i, (𝒰 i).property (Functor.pullbackFiber 𝒳.val.val.p x f).val
       downward_closed := by
         rintro V V' f ⟨i, hi⟩ g
         exact ⟨i, (𝒰 i).prop_of_hom B S hS (Functor.IsStronglyCartesian.map 𝒳.val.val.p f
-          (Functor.IsPreFibered.pullbackMap x.2 f) (f' := g ≫ f) (g := g) rfl
-          (Functor.IsPreFibered.pullbackMap x.2 (g ≫ f))) hi⟩ }
+          (Functor.IsPreFibered.pullbackMap x.property f) (f' := g ≫ f) (g := g) rfl
+          (Functor.IsPreFibered.pullbackMap x.property (g ≫ f))) hi⟩ }
   obtain ⟨R, hR, hloc⟩ := exists_local_hom_from_presentation (groupoid eU eR) (canonical eU eR)
     (canonical_comp_p eU eR) T x
   refine ⟨R', (BigFppfOver.topology B S hS).transitive hR R' ?_, fun V f hf => hf⟩
@@ -185,7 +185,7 @@ theorem isOpenSubstackCover_of_presentation
   have := 𝒳.val.isFiberedInGroupoids.isStronglyCartesian_homLift (g ≫ k) (ρ ≫ ζ)
   refine ⟨i, (𝒰 i).prop_of_hom B S hS ?_ hy⟩
   exact Functor.IsStronglyCartesian.map 𝒳.val.val.p (g ≫ k) (ρ ≫ ζ) (f' := g ≫ k) (g := 𝟙 _)
-    (by simp) (Functor.IsPreFibered.pullbackMap x.2 (g ≫ k))
+    (by simp) (Functor.IsPreFibered.pullbackMap x.property (g ≫ k))
 
 end FlatChart
 

@@ -83,7 +83,8 @@ That is the whole content of the statement: performed on the morphisms of the co
 instead, in either spelling of the category of modules, each of them costs the whole heartbeat
 budget — see this file's implementation notes. -/
 theorem comp_eq_of_moduleSheafFunctor_map_comp_eq (W : AlgebraicSpaces B S hS)
-    {M N P Q R : Modules.{u, u} B S hS W.1 W.2} (a : M ⟶ N) (b : N ⟶ P) (c : M ⟶ Q) (d : Q ⟶ R)
+    {M N P Q R : Modules.{u, u} B S hS W.obj W.property} (a : M ⟶ N) (b : N ⟶ P) (c : M ⟶
+        Q) (d : Q ⟶ R)
     (e : R ⟶ P)
     (h : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).map a ≫
         (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).map b =

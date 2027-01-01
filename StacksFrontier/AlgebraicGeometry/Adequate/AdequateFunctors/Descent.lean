@@ -113,20 +113,20 @@ public noncomputable def cechRingMap {A A' : Type u} [CommRing A] [CommRing A']
 
 /-- The functor `B ↦ F(B ⊗_A A')`, the degree-one term of the Čech diagram of `F`. -/
 public noncomputable abbrev cechOnce {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A) :
-    ModuleValuedFunctor.{w, u} A :=
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A)) :
+    PresheafOfModules.{w} (algebraRingDiagram.{u} A) :=
   (PresheafOfModules.pushforward (cechRingMap f)).obj F
 
 /-- The functor `B ↦ F(B ⊗_A A' ⊗_A A')`, the degree-two term of the Čech diagram
 of `F`. -/
 public noncomputable abbrev cechTwice {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A) :
-    ModuleValuedFunctor.{w, u} A :=
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A)) :
+    PresheafOfModules.{w} (algebraRingDiagram.{u} A) :=
   (PresheafOfModules.pushforward (cechRingMap f)).obj (cechOnce f F)
 
 /-- The Čech map induced by the unit on the inner factor. -/
 public noncomputable def cechMapInner {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A) :
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A)) :
     cechOnce f F ⟶ cechTwice f F where
   app X := (cechOnce f F).map ((cechUnit f).app X.unop.unop).op.op
   naturality := by
@@ -145,7 +145,7 @@ public noncomputable def cechMapInner {A A' : Type u} [CommRing A] [CommRing A']
 
 /-- The augmentation `F ⟶ F(- ⊗_A A')` of the Čech diagram. -/
 public noncomputable def cechAugmentation {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A) :
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A)) :
     F ⟶ cechOnce f F where
   app X := F.map ((cechUnit f).app X.unop.unop).op.op
   naturality := by
@@ -162,13 +162,13 @@ public noncomputable def cechAugmentation {A A' : Type u} [CommRing A] [CommRing
 
 /-- The Čech map induced by the unit on the outer factor. -/
 public noncomputable def cechMapOuter {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A) :
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A)) :
     cechOnce f F ⟶ cechTwice f F :=
   (PresheafOfModules.pushforward (cechRingMap f)).map (cechAugmentation f F)
 
 /-- The Čech differential, the difference of the two maps into the degree-two term. -/
 public noncomputable def cechDifferential {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A) :
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A)) :
     cechOnce f F ⟶ cechTwice f F := cechMapInner f F - cechMapOuter f F
 
 
@@ -194,7 +194,7 @@ public abbrev baseAlgebra {A A' : Type u} [CommRing A] [CommRing A']
 
 /-- The Čech condition on `F`: its values form an exact equalizer sequence for `f`. -/
 public abbrev CechExact {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A) : Prop :=
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A)) : Prop :=
   ∀ (B B₁ B₂ : CommAlgCat.{u} A)
     (iB : B ⟶ B₁) (iA : baseAlgebra f ⟶ B₁)
     (jB : B₁ ⟶ B₂) (jA : baseAlgebra f ⟶ B₂)
@@ -216,7 +216,7 @@ hypothesis of [Stacks, Tag 06VH] -- from the sheaf condition, say -- is easier i
 where the equalizer condition is a plain equation between elements of
 `F.obj (op (op B₂))`. -/
 public theorem cechExact_iff_eq {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A) :
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A)) :
     CechExact f F ↔
       ∀ (B B₁ B₂ : CommAlgCat.{u} A)
         (iB : B ⟶ B₁) (iA : baseAlgebra f ⟶ B₁)
@@ -268,8 +268,8 @@ public lemma cechBaseInclusion_naturality {A A' : Type u}
 with the restriction of `F`. -/
 @[no_expose] public noncomputable def cechOnceIsoPushforward {A A' : Type u}
     [CommRing A] [CommRing A'] (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, u} A)
-    (F' : ModuleValuedFunctor.{w, u} A')
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A))
+    (F' : PresheafOfModules.{w} (algebraRingDiagram.{u} A'))
     (e : F' ≅ (PresheafOfModules.pushforward₀ (restrictScalars f).op
       (algebraRingDiagram A)).obj F) :
     cechOnce f F ≅ pushforward f F' := by
@@ -307,7 +307,7 @@ with the restriction of `F`. -/
 applied to `F`. -/
 @[no_expose] public noncomputable def restrictFunctorIsoPushforwardZero {A A' : Type u}
     [CommRing A] [CommRing A'] (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, u} A) :
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A)) :
     (PresheafOfModules.pushforward₀ (restrictScalars f).op
       (algebraRingDiagram A)).obj F ≅
       (restrictFunctor f).obj F := by
@@ -471,7 +471,7 @@ over `A`. -/
 /-- The Čech condition, read at a single algebra: the augmentation is injective and a section
 killed by the differential comes from the base. -/
 private lemma cechExactAt {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A)
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A))
     (hexact : CechExact f F)
     (B : CommAlgCat A) :
     Function.Injective (F.map ((cechUnit f).app B).op.op) ∧
@@ -496,7 +496,7 @@ private lemma cechExactAt {A A' : Type u} [CommRing A] [CommRing A']
 degree-two term agree. -/
 private lemma cechDifferential_app_eq_iff {A A' : Type u}
     [CommRing A] [CommRing A'] (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, u} A)
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A))
     (B : CommAlgCat A) (y : F.obj (Opposite.op (Opposite.op ((cechBaseChange f).obj B)))) :
     (cechDifferential f F).app (Opposite.op (Opposite.op B)) y = 0 ↔
       HEq (F.map ((cechUnit f).app ((cechBaseChange f).obj B)).op.op y)
@@ -510,7 +510,7 @@ private lemma cechDifferential_app_eq_iff {A A' : Type u}
 /-- The Čech condition gives exactness of the augmentation followed by the differential at a
 single algebra. -/
 public lemma cechPointExactAt {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : ModuleValuedFunctor.{w, u} A)
+    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A))
     (hexact : CechExact f F)
     (B : CommAlgCat A) :
     Function.Exact
@@ -527,7 +527,7 @@ public lemma cechPointExactAt {A A' : Type u} [CommRing A] [CommRing A']
 /-- The augmentation composed with the Čech differential is zero. -/
 public lemma cechAugmentation_comp_differential {A A' : Type u}
     [CommRing A] [CommRing A'] (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, u} A)
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A))
     (hexact : CechExact f F) :
     cechAugmentation f F ≫ cechDifferential f F = 0 := by
   ext X x
@@ -539,7 +539,7 @@ public lemma cechAugmentation_comp_differential {A A' : Type u}
 differential. -/
 public noncomputable def cechAugmentationKernelIsLimit {A A' : Type u}
     [CommRing A] [CommRing A'] (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, u} A)
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A))
     (hexact : CechExact f F) :
     IsLimit (KernelFork.ofι (cechAugmentation f F)
       (cechAugmentation_comp_differential f F hexact)) := by
@@ -557,7 +557,7 @@ public noncomputable def cechAugmentationKernelIsLimit {A A' : Type u}
 /-- Under the Čech condition `F` is the kernel of its Čech differential. -/
 public noncomputable def cechAugmentationKernelIso {A A' : Type u}
     [CommRing A] [CommRing A'] (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, u} A)
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A))
     (hexact : CechExact f F) :
     F ≅ kernel (cechDifferential f F) :=
   (cechAugmentationKernelIsLimit f F hexact).conePointUniqueUpToIso
@@ -569,7 +569,7 @@ pushforward along `f` of the restriction of the functor to `A'`-algebras, which 
 `AdequateFunctor.cechOnce` itself this gives adequacy of `AdequateFunctor.cechTwice`. -/
 public lemma isAdequate_cechOnce {A A' : Type u}
     [CommRing A] [CommRing A'] (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, u} A)
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A))
     (hF : IsAdequate.{w, u} (𝟭 _) F) :
     IsAdequate.{w, u} (𝟭 _) (cechOnce f F) := by
   have hRestrict : IsAdequate.{w, u} (𝟭 _) ((restrictFunctor.{w, u} f).obj F) := by
@@ -585,8 +585,8 @@ public lemma isAdequate_cechOnce {A A' : Type u}
 @[stacks 06VH]
 public theorem isAdequate_of_descent {A A' : Type u}
     [CommRing A] [CommRing A'] (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, u} A)
-    (F' : ModuleValuedFunctor.{w, u} A')
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{u} A))
+    (F' : PresheafOfModules.{w} (algebraRingDiagram.{u} A'))
     (hF' : IsAdequate (𝟭 _) F')
     (hrestrict : Nonempty
       (F' ≅ (PresheafOfModules.pushforward₀ (restrictScalars f).op

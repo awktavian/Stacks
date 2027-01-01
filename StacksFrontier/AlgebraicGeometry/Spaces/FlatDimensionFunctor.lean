@@ -123,7 +123,7 @@ def subterminalFunctor {Y : AlgebraicSpaces B S hS} (Q : SchemesOver Y → Prop)
     (stable : ∀ {T T' : SchemesOver Y}, (T' ⟶ T) → Q T → Q T') :
     (SchemesOver Y)ᵒᵖ ⥤ Type u where
   obj T := {x : PUnit.{u + 1} // Q T.unop}
-  map g := ↾fun x => ⟨x.1, stable g.unop x.2⟩
+  map g := ↾fun x => ⟨x.val, stable g.unop x.property⟩
   map_id := by
     intro T
     apply ConcreteCategory.hom_ext
@@ -184,7 +184,7 @@ theorem isFiniteTypeOnSite_baseChangeModule (D : FlatDimensionSituation.{u} B S 
 dimensions `≥ n`, in the sense of **Stacks 0CWT**. -/
 def IsFlatInDimensionsGEAfterBaseChange (D : FlatDimensionSituation.{u} B S hS)
     (T : SchemesOver D.Y) (n : ℕ) : Prop :=
-  IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS (baseChangeSpace D.f T).2
+  IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS (baseChangeSpace D.f T).property
     (baseChangeInclusion D.f T).hom (D.toFlatnessSituation.baseChangeModule T) n
 
 /-- The condition on a test scheme is the definition of **Stacks 0CWT** for the base-changed
@@ -218,7 +218,7 @@ theorem isFlatInDimensionsGEAfterBaseChange_of_hom (D : FlatDimensionSituation.{
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
       (baseChangeProjection D.f T) D.F D.quasicoherent
   refine (isFlatOverInDimensionsGEOnEveryChartDiagram_iff_of_moduleIso B S hS
-    (baseChangeSpace D.f U).2 (baseChangeInclusion D.f U).hom
+    (baseChangeSpace D.f U).property (baseChangeInclusion D.f U).hom
     ((modulePullbackTriangle B S hS (baseChangeMap_comp_projection D.f g)).app D.F).symm n).mp ?_
   exact isFlatOverInDimensionsGE_modulePullback_of_isPullback B S hS
     (baseChangeInclusion D.f T) (D.toFlatnessSituation.baseChangeModule T)
@@ -245,7 +245,7 @@ theorem nonempty_flatDimensionFunctor_obj_iff (D : FlatDimensionSituation.{u} B 
     (T : SchemesOver D.Y) :
     Nonempty ((D.flatDimensionFunctor n).obj (Opposite.op T)) ↔
       D.IsFlatInDimensionsGEAfterBaseChange T n :=
-  ⟨fun ⟨x⟩ => x.2, fun hT => ⟨⟨PUnit.unit, hT⟩⟩⟩
+  ⟨fun ⟨x⟩ => x.property, fun hT => ⟨⟨PUnit.unit, hT⟩⟩⟩
 
 /-- The value of `F_n` at a test scheme has at most one element; with
 `nonempty_flatDimensionFunctor_obj_iff` this is the reading of equation 0CWV, that the value is

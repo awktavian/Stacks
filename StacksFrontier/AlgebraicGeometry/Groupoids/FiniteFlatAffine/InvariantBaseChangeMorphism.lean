@@ -554,8 +554,8 @@ rings.** Read through the canonical maps of Tag 03BK from the two new base rings
 rings of invariant functions, `invariantRingMap` of the induced morphism is `ψ`. -/
 theorem invariantRingMap_baseChangeHom_canonicalMap (x : C₁) :
     (invariantRingMap (baseChangeHom F ψ hψ bc bc')
-        (bc.canonicalMapToInvariantFunctions x)).1 =
-      (bc'.canonicalMapToInvariantFunctions (ψ x)).1 :=
+        (bc.canonicalMapToInvariantFunctions x)).val =
+      (bc'.canonicalMapToInvariantFunctions (ψ x)).val :=
   congrArg (fun k => k.hom x) (invInvariantSpectrum_appTop_baseChangeMapObjects F ψ hψ bc bc')
 
 /-- The source square of `AlgebraicGeometry.GroupoidScheme.baseChangeHom` is cartesian as soon

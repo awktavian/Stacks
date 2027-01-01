@@ -168,10 +168,10 @@ private theorem isQuasicoherent_derivedPushforward_restrict_affine
     (hbase : PreservesQuasicoherentOnAffineTarget.{u})
     {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f]
     (E : QuasicoherentDerivedCategory X) (V : S.affineOpens) (n : ℤ) :
-    (((Scheme.Modules.restrictFunctor V.1.ι).obj
+    (((Scheme.Modules.restrictFunctor V.val.ι).obj
       ((DerivedCategory.homologyFunctor S.Modules n).obj
         ((RingedSpace.derivedPushforward f.toLRSHom.toShHom).obj E.obj)))).IsQuasicoherent := by
-  let U : S.Opens := V.1
+  let U : S.Opens := V.val
   let W : X.Opens := f ⁻¹ᵁ U
   let X' : Scheme := W.toScheme
   let S' : Scheme := U.toScheme
@@ -209,7 +209,8 @@ private theorem isQuasicoherent_derivedPushforward_restrict_affine
     (SheafOfModules.isQuasicoherent S'.ringCatSheaf).prop_of_iso
       ((DerivedCategory.homologyFunctor S'.Modules n).mapIso (eBC.app E.obj)).symm
       (hbase g inferInstance inferInstance inferInstance E' n)
-  rw [show V.1 = U from rfl, Stacks.LocalCohomology.schemeRestrictFunctor_eq_moduleRestriction S U]
+  rw [show V.val = U from rfl,
+      Stacks.LocalCohomology.schemeRestrictFunctor_eq_moduleRestriction S U]
   exact (SheafOfModules.isQuasicoherent S'.ringCatSheaf).prop_of_iso
     (((mapDerivedCategoryCompHomologyFunctorIso Fj n).app (Df.obj E.obj)).trans
       ((pullbackOpenRestrictionIso S.toRingedSpace U).app _)) htarget

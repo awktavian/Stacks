@@ -58,10 +58,10 @@ theorem exists_local_retract [HasDerivedCategory.{d} (Mod X.sheaf)]
     (x : X) :
     letI := cochainComplexMonoidalCategory X
     ∃ U : Opens X, x ∈ U ∧ ∃ (S : Finset {ij : ℤ × ℤ // ij.1 + ij.2 = 0}) (n : S → ℕ)
-      (a : ∀ (ij : S) (_ : Fin (n ij)), (Mc.X ij.1.1.1).val.obj (op U)),
+      (a : ∀ (ij : S) (_ : Fin (n ij)), (Mc.X ij.val.val.1).val.obj (op U)),
       ∀ (W : Opens X) (hW : W ≤ U) (K : Complexes X.sheaf) (j : K ⟶ Mc)
         [Mono ((j ▷ Nc).f 1)],
-        (∀ ij k, ∃ y : (K.X ij.1.1.1).val.obj (op (topOpen X W)),
+        (∀ ij k, ∃ y : (K.X ij.val.val.1).val.obj (op (topOpen X W)),
           (j.f _).val.app _ y = res _ (le_topOpen_of_le X hW) (a ij k)) →
         Nonempty (Retract ((restrictMod X W).mapDerivedCategory.obj M)
           ((restrictMod X W).mapDerivedCategory.obj (DerivedCategory.Q.obj K))) := by

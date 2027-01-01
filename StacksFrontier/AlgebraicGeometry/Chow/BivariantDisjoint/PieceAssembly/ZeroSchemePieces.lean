@@ -604,7 +604,7 @@ theorem heq_chowGroupRestrict_flatPullbackChow (C : ChowSituation.{u}) {Z W : Sc
     HEq (chowGroupRestrict C sZ sW v hv k α)
       (flatPullbackChow C sW sZ v hv 0 hr k hfac α) := by
   have key : ∀ (n : ℤ), k = n → ∀ (x : CycleGroup C sW k) (y : CycleGroup C sW n),
-      x.1 = y.1 → HEq (QuotientAddGroup.mk' (rationalEquivalences C sW k) x)
+      x.val = y.val → HEq (QuotientAddGroup.mk' (rationalEquivalences C sW k) x)
         (QuotientAddGroup.mk' (rationalEquivalences C sW n) y) := by
     intro n hn x y h
     cases hn

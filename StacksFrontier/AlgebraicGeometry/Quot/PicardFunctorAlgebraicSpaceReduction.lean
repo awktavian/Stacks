@@ -61,7 +61,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : Coheren
 itself. -/
 def diagonalSection :
     (D.baseChange D.f).toPicardSituation.base ⟶ (D.baseChange D.f).toPicardSituation.X :=
-  ObjectProperty.homMk (pullback.lift (𝟙 D.X.1) (𝟙 D.X.1) rfl)
+  ObjectProperty.homMk (pullback.lift (𝟙 D.X.obj) (𝟙 D.X.obj) rfl)
 
 /-- The diagonal is a section of the base change of `f` along itself. -/
 theorem diagonalSection_comp :

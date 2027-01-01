@@ -199,7 +199,7 @@ private lemma three_le_depth_of_surjective
     (mem_maximalIdeal _).mp (hymem _ (List.mem_map_of_mem hx)) (hu.map (algebraMap R S))
   have hreg : RingTheory.Sequence.IsRegular S xs :=
     (IsLocalRing.isRegular_iff_isWeaklyRegular_of_subset_maximalIdeal hmem).mpr
-      ((isWeaklyRegular_map_algebraMap_iff S S xs).mp hyreg.1)
+      ((isWeaklyRegular_map_algebraMap_iff S S xs).mp hyreg.toIsWeaklyRegular)
   have hlen : (3 : ℕ∞) ≤ (xs.length : ℕ∞) := by
     change (Module.depth S (maximalIdeal S) S : WithBot ℕ∞) = ringKrullDim S at hCM
     rw [← hCM, ← hylen, List.length_map] at hdim
@@ -268,7 +268,7 @@ private lemma ringKrullDim_quotient_comap_le_one
       rw [← IsLocalization.map_under (Submonoid.powers f) F p]
       refine Ideal.map_mono ?_
       intro a ha
-      show Ideal.Quotient.mk q a ∈ r.asIdeal
+      change Ideal.Quotient.mk q a ∈ r.asIdeal
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha]
       exact r.asIdeal.zero_mem
     have htq : t = q := by
@@ -334,9 +334,9 @@ private lemma hasPurity_localization_quotient
   let Rp := Localization.AtPrime p
   let ts := rs.map (algebraMap R Rp)
   have hts : RingTheory.Sequence.IsRegular Rp ts :=
-    hrs.1.isRegular_of_isLocalization_of_mem Rp p (by
+    hrs.toIsWeaklyRegular.isRegular_of_isLocalization_of_mem Rp p (by
       intro x hx
-      show Ideal.Quotient.mk (Ideal.ofList rs) x ∈ q
+      change Ideal.Quotient.mk (Ideal.ofList rs) x ∈ q
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (s := {r : R | r ∈ rs}) hx)]
       exact q.zero_mem)
   have hmap : Ideal.ofList ts = (Ideal.ofList rs).map (algebraMap R Rp) :=
@@ -365,7 +365,7 @@ private lemma hasPurity_quotient_span_singleton_of_isAdicComplete
       HasPurity (Localization.AtPrime p))
     (hS : HasPurity S) :
     HasPurity (S ⧸ Ideal.span {x}) := by
-  have hxsmul : IsSMulRegular S x := (isWeaklyRegular_singleton_iff S x).mp hxseq.1
+  have hxsmul : IsSMulRegular S x := (isWeaklyRegular_singleton_iff S x).mp hxseq.toIsWeaklyRegular
   have hmul : ∀ z : S, x * z = 0 → z = 0 := fun z hz =>
     hxsmul (by simpa [smul_eq_mul] using hz)
   have hnzd : x ∈ nonZeroDivisors S :=

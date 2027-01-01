@@ -66,7 +66,7 @@ theorem chartSourceShapedIso_heq {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂
     {b₁ : Y₁ ⟶ P₁} {c₁ : T₁ ⟶ F₁}
     {b₁' : (⟨yoneda.obj F₁, isAlgebraicSpace_yoneda B₁ S₁ hS₁ F₁⟩ : AlgebraicSpaces B₁ S₁ hS₁) ⟶ P₁}
     {h₁ : a₁ ≫ b₁ = representedSpaceMap B₁ S₁ hS₁ c₁ ≫ b₁'}
-    {M₁ : Modules.{u, u} B₁ S₁ hS₁ P₁.1 P₁.2}
+    {M₁ : Modules.{u, u} B₁ S₁ hS₁ P₁.obj P₁.property}
     {N₁ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B₁ S₁ hS₁).obj F₁).ringCatSheaf).FullSubcategory}
     {E₁ : (modulePullback B₁ S₁ hS₁ b₁').obj M₁ ≅
@@ -76,7 +76,7 @@ theorem chartSourceShapedIso_heq {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂
     (b₂ : Y₂ ⟶ P₂) (c₂ : T₂ ⟶ F₂)
     (b₂' : (⟨yoneda.obj F₂, isAlgebraicSpace_yoneda B₂ S₂ hS₂ F₂⟩ : AlgebraicSpaces B₂ S₂ hS₂) ⟶ P₂)
     (h₂ : a₂ ≫ b₂ = representedSpaceMap B₂ S₂ hS₂ c₂ ≫ b₂')
-    (M₂ : Modules.{u, u} B₂ S₂ hS₂ P₂.1 P₂.2)
+    (M₂ : Modules.{u, u} B₂ S₂ hS₂ P₂.obj P₂.property)
     (N₂ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B₂ S₂ hS₂).obj F₂).ringCatSheaf).FullSubcategory)
     (E₂ : (modulePullback B₂ S₂ hS₂ b₂').obj M₂ ≅

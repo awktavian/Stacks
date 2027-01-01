@@ -54,29 +54,29 @@ local notation "𝒯" => BigFppfOver.toScheme B S hS
 /-- A morphism of the site out of the residue-field point of a scheme of the site, whose
 underlying morphism of schemes passes through a point `w` of the target, factors through the
 residue-field point of `w`. -/
-theorem exists_comp_residueFieldMap_eq {Q W : BigFppfOver B S hS} (q : Q.left.1)
+theorem exists_comp_residueFieldMap_eq {Q W : BigFppfOver B S hS} (q : Q.left.obj)
     (g : residueFieldObject B S hS Q q (B.residueField_spec_contains Q.left.property q) ⟶ W)
-    (w : W.left.1) (hw : B.Contains (Spec (.of (W.left.1.residueField w))))
+    (w : W.left.obj) (hw : B.Contains (Spec (.of (W.left.obj.residueField w))))
     (hg : ∀ x, (𝒯).map g x = w) :
     ∃ α : residueFieldObject B S hS Q q (B.residueField_spec_contains Q.left.property q) ⟶
         residueFieldObject B S hS W w hw,
       α ≫ residueFieldMap B S hS W w hw = g := by
-  set K := Q.left.1.residueField q
-  let g₀ : Spec (.of K) ⟶ W.left.1 := (𝒯).map g
+  set K := Q.left.obj.residueField q
+  let g₀ : Spec (.of K) ⟶ W.left.obj := (𝒯).map g
   have hpt : g₀ (IsLocalRing.closedPoint K) = w := hg _
-  let α₀ : Spec (.of K) ⟶ Spec (W.left.1.residueField w) :=
-    Spec.map (W.left.1.descResidueField (Scheme.stalkClosedPointTo g₀)) ≫
-      Spec.map (W.left.1.residueFieldCongr hpt.symm).hom
-  have hα₀ : α₀ ≫ W.left.1.fromSpecResidueField w = g₀ := by
+  let α₀ : Spec (.of K) ⟶ Spec (W.left.obj.residueField w) :=
+    Spec.map (W.left.obj.descResidueField (Scheme.stalkClosedPointTo g₀)) ≫
+      Spec.map (W.left.obj.residueFieldCongr hpt.symm).hom
+  have hα₀ : α₀ ≫ W.left.obj.fromSpecResidueField w = g₀ := by
     simp only [α₀, Category.assoc, Scheme.residueFieldCongr_fromSpecResidueField]
-    exact Scheme.descResidueField_stalkClosedPointTo_fromSpecResidueField K W.left.1 g₀
+    exact Scheme.descResidueField_stalkClosedPointTo_fromSpecResidueField K W.left.obj g₀
   obtain ⟨α, hα⟩ := BigFppfOver.exists_hom_of_comp_eq B S hS (X :=
       residueFieldObject B S hS Q q (B.residueField_spec_contains Q.left.property q))
     (Y := residueFieldObject B S hS W w hw) α₀ (by
-      show α₀ ≫ (W.left.1.fromSpecResidueField w ≫ W.hom.1) =
+      change α₀ ≫ (W.left.obj.fromSpecResidueField w ≫ W.hom.hom) =
         B.inclusion.map (residueFieldObject B S hS Q q _).hom
       rw [← Category.assoc, hα₀]
-      exact congrArg (fun k => k.1) (Over.w g))
+      exact congrArg (fun k => k.hom) (Over.w g))
   refine ⟨α, (𝒯).map_injective ?_⟩
   rwa [Functor.map_comp, hα]
 
@@ -90,7 +90,8 @@ with a common section `δ`. If every point of `P` over `t ∈ T` maps to `w`, th
 over `t` is in the range of `δ`. -/
 theorem mem_range_of_mono_residueFieldMap
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {W T G P Q : BigFppfOver B S hS}
-    (e : yoneda.obj W ⟶ X) (w : W.left.1) (hw : B.Contains (Spec (.of (W.left.1.residueField w))))
+    (e : yoneda.obj W ⟶
+        X) (w : W.left.obj) (hw : B.Contains (Spec (.of (W.left.obj.residueField w))))
     (hmono : Mono (yoneda.map (residueFieldMap B S hS W w hw) ≫ e))
     (gW : W ⟶ G) (gT : T ⟶ G) (j : P ⟶ pullback gW gT) [Mono j]
     (t : (𝒯).obj T)
@@ -132,7 +133,7 @@ theorem mem_range_of_mono_residueFieldMap
   have hφδ : (φ ≫ a) ≫ δ = φ := by
     apply huniq <;> simp [hδa, hδb, hφab]
   obtain ⟨x⟩ : Nonempty ((𝒯).obj (residueFieldObject B S hS Q q hK)) :=
-    inferInstanceAs (Nonempty (Spec (.of (Q.left.1.residueField q))))
+    inferInstanceAs (Nonempty (Spec (.of (Q.left.obj.residueField q))))
   refine ⟨(𝒯).map (φ ≫ a) x, ?_⟩
   rw [← Scheme.Hom.comp_apply, ← Functor.map_comp, hφδ, hφ]
 

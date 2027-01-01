@@ -55,10 +55,11 @@ theorem smallEtaleDerivedTensorSheafHomAdjunction_eq_transported
       TransportedTensorHom.adjunction (smallEtaleModelDerivedEquivalence B S hS X)
         (smallEtaleDerivedTensor B S hS X)
         (Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS X.1 X.2))
-        (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+          (smallEtaleModelRingedSite B S hS X.obj X.property))
+        (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
         (smallEtaleModelDerivedTensorIso B S hS X)
-        (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2))
+        (RingedSite.derivedTensorSheafHomAdjunction
+            (smallEtaleModelRingedSite B S hS X.obj X.property))
         P :=
   rfl
 
@@ -77,22 +78,26 @@ theorem smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural
     smallEtaleDerivedTensorSheafHomAdjunction_eq_transported]
   refine TransportedTensorHom.adjunction_homEquiv_symm_dinatural
     (smallEtaleModelDerivedEquivalence B S hS X) (smallEtaleDerivedTensor B S hS X)
-    (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (Stacks.SheafOfModules.derivedTensorProductFunctor
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
     (smallEtaleModelDerivedTensorIso B S hS X)
-    (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.obj X.property))
     (fun A C Q Q' v ψ => ?_) A C φ ψ
   have key : ∀ {Q₀ : _} (x : A ⟶ ((RingedSite.derivedSheafHomBifunctor
-      (smallEtaleModelRingedSite B S hS X.1 X.2)).obj (op Q₀)).obj C),
-      ((RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2)
+      (smallEtaleModelRingedSite B S hS X.obj X.property)).obj (op Q₀)).obj C),
+      ((RingedSite.derivedTensorSheafHomAdjunction
+          (smallEtaleModelRingedSite B S hS X.obj X.property)
         Q₀).homEquiv A C).symm x =
-        RingedSite.derivedCurryHomEquiv (smallEtaleModelRingedSite B S hS X.1 X.2) A Q₀ C x :=
+        RingedSite.derivedCurryHomEquiv (smallEtaleModelRingedSite B S hS X.obj
+            X.property) A Q₀ C x :=
     fun {Q₀} x => (Adjunction.homEquiv_counit _ _ _ _).trans
       ((congrArg (_ ≫ ·) (RingedSite.derivedTensorSheafHomAdjunction_counit_app _ Q₀ C)).trans
         ((RingedSite.derivedCurryHomEquiv_naturality_source _ x (𝟙 _)).symm.trans
           (congrArg _ (Category.comp_id x))))
   refine (key _).trans (Eq.trans ?_ (congrArg _ (key ψ).symm))
-  convert RingedSite.derivedCurryHomEquiv_dinaturality (smallEtaleModelRingedSite B S hS X.1 X.2)
+  convert RingedSite.derivedCurryHomEquiv_dinaturality (smallEtaleModelRingedSite B S hS X.obj
+      X.property)
     A C v ψ using 2
 
 end AlgebraicGeometry.Space

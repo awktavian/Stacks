@@ -79,11 +79,11 @@ abbrev IsLocallyBijectiveRestrictModulePullbackComparisonUnivLE [UnivLE.{u, m}]
     {x y : 𝒳} (φ : x ⟶ y)
     (F : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj) : Prop :=
   Presheaf.IsLocallyInjective
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       ((PresheafOfModules.toPresheaf _).map
         (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F)) ∧
     Presheaf.IsLocallySurjective
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       ((PresheafOfModules.toPresheaf _).map
         (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F))
 
@@ -94,17 +94,17 @@ theorem isIso_restrictModulePullbackComparisonUnivLE_iff_of_isSheaf [UnivLE.{u, 
     {x y : 𝒳} (φ : x ⟶ y)
     (F : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj)
     (hsrc : Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       ((PresheafOfModules.pullback.{m}
           (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ))
           (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
         (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F)).presheaf)
     (htgt : Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x τ hτ F).presheaf) :
     IsIso (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F) ↔
       IsLocallyBijectiveRestrictModulePullbackComparisonUnivLE B E h S hS p hp τ hτ φ F := by
-  set J := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
+  set J := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
   set c := restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F
   let f : (⟨_, hsrc⟩ : Sheaf J AddCommGrpCat.{m}) ⟶ ⟨_, htgt⟩ :=
     ⟨(PresheafOfModules.toPresheaf _).map c⟩
@@ -125,19 +125,19 @@ source. -/
 theorem isIso_sheafifiedRestrictModulePullbackComparison_iff {x y : 𝒳} (φ : x ⟶ y)
     (F : PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp τ hτ).obj)
     (hx : Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x τ hτ F).presheaf) :
     IsIso (((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj)).homEquiv _
               (restrictModuleToSmallEtaleSheaf B E h S hS p hp τ hτ F x hx)).symm
           (restrictModulePullbackComparison B E h S hS p hp φ τ hτ F)) ↔
       Presheaf.IsLocallyInjective
-          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
           ((PresheafOfModules.toPresheaf _).map
             (restrictModulePullbackComparison B E h S hS p hp φ τ hτ F)) ∧
         Presheaf.IsLocallySurjective
-          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
           ((PresheafOfModules.toPresheaf _).map
             (restrictModulePullbackComparison B E h S hS p hp φ τ hτ F)) :=
   PresheafOfModules.isIso_sheafificationAdjunction_homEquiv_symm_iff (𝟙 _) _

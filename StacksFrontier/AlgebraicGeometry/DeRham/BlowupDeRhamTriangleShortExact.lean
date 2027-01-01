@@ -97,7 +97,7 @@ lemma pushforward_pushforward_relativeDifferentialForms_eq {E W W' X : Scheme.{u
       (Scheme.Modules.pushforward h₂).obj ((Scheme.Modules.pushforward g₂).obj
         (Scheme.Hom.relativeDifferentialForms π₂ k)) := by
   subst hπ
-  show (Scheme.Modules.pushforward (g₁ ≫ h₁)).obj _ =
+  change (Scheme.Modules.pushforward (g₁ ≫ h₁)).obj _ =
     (Scheme.Modules.pushforward (g₂ ≫ h₂)).obj _
   rw [hw]
 
@@ -292,12 +292,6 @@ lemma arrow_mk_pushforward_inclusionChain_f' (k : ℕ) :
   exact heq_val_app_formsDirectImageComparison (exceptionalInclusion i) (blowupMap i ≫ f) k _ x'
     (inclusionChain_f_apply_heq f i k _ x x' hx)
 
-/-- Composing with an `eqToHom` does not change a morphism as an arrow. -/
-lemma arrow_mk_comp_eqToHom {C : Type*} [Category C] {A B B' : C} (φ : A ⟶ B) (h : B = B') :
-    Arrow.mk (φ ≫ eqToHom h) = Arrow.mk φ := by
-  subst h
-  simp
-
 /-- `b_*` of the canonical map `Ω^•_{X'/S} ⟶ j_*Ω^•_{E/S}` in degree `k ≥ 0` is the restriction to
 the base of `blowupFormsSquareRight`. -/
 lemma arrow_mk_pushforward_inclusionChain_f (k : ℕ) :
@@ -315,7 +309,7 @@ lemma arrow_mk_pushforward_inclusionChain_f (k : ℕ) :
   (arrow_mk_pushforward_inclusionChain_f' f i k).trans (congrArg
     (fun a : Arrow X.Modules => Arrow.mk
       ((modulePushforward (toInverseImageBase f)).map a.hom))
-    (arrow_mk_comp_eqToHom _ (blowupExceptionalForms_eq f i k))).symm
+    (Arrow.arrow_mk_comp_eqToHom _ (blowupExceptionalForms_eq f i k))).symm
 
 /-- The map `i_*Ω^•_{Z/S} ⟶ b_*j_*Ω^•_{E/S}` in degree `k ≥ 0` is the restriction to the base of
 `i_*` of the comparison map on direct images of forms along `p`. -/
@@ -356,8 +350,7 @@ lemma preservesFiniteColimits_modulePushforward_toInverseImageBase :
   Stacks.ClosedImmersion.preservesFiniteColimits_modulePushforward _
     (isClosedEmbedding_toInverseImageBase_base f)
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose SheafedSpace.sheaf
-  AlgebraicGeometry.RingedSpace.inverseImage in
+attribute [local implicit_reducible] AlgebraicGeometry.RingedSpace.inverseImage in
 /-- **The blowup square of de Rham complexes is short exact**: for a closed immersion `i : Z ⟶ X`
 of schemes smooth over `S`, of any codimension, the sequence
 `0 ⟶ Ω^•_{X/S} ⟶ b_*Ω^•_{X'/S} ⊕ i_*Ω^•_{Z/S} ⟶ b_*j_*Ω^•_{E/S} ⟶ 0` of complexes of

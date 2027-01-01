@@ -232,19 +232,19 @@ theorem IsQuasicoherentOnSite.biprod
     obtain ⟨I', V', f', hV', hPV'⟩ := hN.locally_hasGlobalPresentation U
     set S : Sieve U := Sieve.ofArrows V f ⊓ Sieve.ofArrows V' f' with hSdef
     have hS : S ∈ J U := J.intersection_covering hV hV'
-    refine ⟨{g : Over U // S g.hom}, fun a ↦ a.1.left, fun a ↦ a.1.hom, ?_, ?_⟩
-    · have hEq : Sieve.ofArrows (fun a : {g : Over U // S g.hom} ↦ a.1.left)
-          (fun a ↦ a.1.hom) = S := by
+    refine ⟨{g : Over U // S g.hom}, fun a ↦ a.val.left, fun a ↦ a.val.hom, ?_, ?_⟩
+    · have hEq : Sieve.ofArrows (fun a : {g : Over U // S g.hom} ↦ a.val.left)
+          (fun a ↦ a.val.hom) = S := by
         refine le_antisymm (fun Z g hg ↦ ?_) (fun Z g hg ↦ ?_)
         · obtain ⟨a, b, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hg
-          exact S.downward_closed a.2 b
+          exact S.downward_closed a.property b
         · rw [Sieve.mem_ofArrows_iff]
           exact ⟨⟨Over.mk g, hg⟩, 𝟙 Z, by simp⟩
       rw [hEq]
       exact hS
     · intro a
-      obtain ⟨i, c, hc⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp a.2.1
-      obtain ⟨i', c', hc'⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp a.2.2
+      obtain ⟨i, c, hc⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp a.property.1
+      obtain ⟨i', c', hc'⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp a.property.2
       exact HasGlobalPresentation.over_biprod _ (hres M c (hPV i)) (hres N c' (hPV' i'))
 
 section Closure

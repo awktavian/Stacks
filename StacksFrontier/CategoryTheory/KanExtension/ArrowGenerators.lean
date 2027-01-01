@@ -256,8 +256,8 @@ theorem arrow_ι_isDense : P.arrow.ι.IsDense := by
   have := final_π₁ P φ hP hgen
   have := final_π₂ P φ hP hgen
   exact ⟨Comma.fstSndJointlyReflectColimit
-    ((Functor.Final.isColimitWhiskerEquiv (π₁ P φ) _).2 (P.ι.denseAt φ.left))
-    ((Functor.Final.isColimitWhiskerEquiv (π₂ P φ) _).2 (P.ι.denseAt φ.right))⟩
+    ((Functor.Final.isColimitWhiskerEquiv (π₁ P φ) _).invFun (P.ι.denseAt φ.left))
+    ((Functor.Final.isColimitWhiskerEquiv (π₂ P φ) _).invFun (P.ι.denseAt φ.right))⟩
 
 end Final
 
@@ -315,8 +315,8 @@ theorem finallySmall_J : FinallySmall.{w} (J P φ) := by
   have : ∀ (i : I) (i' : I'), Small.{w}
       {b : pX.diag.obj i ⟶ pY.diag.obj i' // b ≫ pY.ι.app i' = pX.ι.app i ≫ φ.hom} :=
     fun i i' ↦ have := small_hom_of_mem (P := P) (hpX i) (hpY i'); inferInstance
-  let f : T → J P φ := fun t ↦ J.mk (Arrow.mk t.2.2.1) (hpX t.1) (hpY t.2.1)
-    (Arrow.homMk (pX.ι.app t.1) (pY.ι.app t.2.1) t.2.2.2.symm)
+  let f : T → J P φ := fun t ↦ J.mk (Arrow.mk t.2.2.val) (hpX t.1) (hpY t.2.1)
+    (Arrow.homMk (pX.ι.app t.1) (pY.ι.app t.2.1) t.2.2.property.symm)
   let s : Set (J P φ) := Set.range f
   have hs : ∀ c : J P φ, ∃ c' ∈ s, Nonempty (c ⟶ c') := by
     intro c

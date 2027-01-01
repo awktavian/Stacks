@@ -87,7 +87,8 @@ private theorem quotientStage_isDerivedComplete (A : Type*) [CommRing A]
   intro a ha
   apply isDerivedCompleteAt_of_isNilpotent
   refine ⟨n + 1, ?_⟩
-  rw [smul_id_pow]
+  ext
+  rw [smul_id_pow, End.zero_asHom]
   have hM : a ^ (n + 1) • 𝟙 (quotientStage A I n) = 0 := by
     ext x
     induction x using Submodule.Quotient.induction_on with | _ x =>
@@ -241,7 +242,7 @@ theorem derivedCompleteModules_not_exactColimits_nat :
       ι := { app := fun _ => 0, naturality := fun _ _ _ => by simp } }
   have coneZero (s : Cocone Y) (n : ℕ) : s.ι.app n = 0 := by
     apply ObjectProperty.hom_ext
-    refine quotientStage_hom_eq_zero f I hf s.pt.2 (fun n => (s.ι.app n).hom) (fun n => ?_) n
+    refine quotientStage_hom_eq_zero f I hf s.pt.property (fun n => (s.ι.app n).hom) (fun n => ?_) n
     have hw := congrArg (fun g => g.hom) (s.w (homOfLE (Nat.le_add_right n 1)))
     change Ybase.map (homOfLE (Nat.le_add_right n 1)) ≫ (s.ι.app (n + 1)).hom =
       (s.ι.app n).hom at hw
@@ -346,7 +347,7 @@ theorem derivedCompleteModules_abelian_exact_colimits_not_grothendieck :
       CompletionAdjunction.derivedCompleteModules_abelian_hasLimits_exact_hasColimits A I
     refine ⟨hab, hfl, hfc, hlim, hpres, fun hI => ?_⟩
     have := (hcol hI).1
-    exact ⟨fun _ => inferInstance, this⟩
+    exact ⟨⟨fun _ => inferInstance⟩, this⟩
   · dsimp only
     have hFG : (Ideal.span {(2 : ℤ_[2])}).FG := Submodule.fg_span_singleton _
     have hcol := ((CompletionAdjunction.derivedCompleteModules_abelian_hasLimits_exact_hasColimits

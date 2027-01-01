@@ -42,9 +42,6 @@ morphisms as well as objects.
 
 open CategoryTheory CategoryTheory.Limits
 
--- See `StacksFrontier/AlgebraicGeometry/Quot/ProjectiveQuotOverSpace/Bridge.lean`.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 
 open ProjectiveQuot
@@ -69,10 +66,10 @@ theorem modulePullback_representedSpaceMap_eq :
         (schemeSpace W')
         (schemeSpace W)
         (schemeSpaceMap g) :
-      Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W).1
-          (schemeSpace W).2 ⥤
-        Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W').1
-          (schemeSpace W').2) =
+      Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W).obj
+          (schemeSpace W).property ⥤
+        Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W').obj
+          (schemeSpace W').property) =
       Space.modulePullback B integerBase B.contains_integerBase (schemeSpaceMap g) :=
   rfl
 
@@ -81,16 +78,16 @@ theorem modulePullback_representedSpaceMap_eq :
 unification unfolds the inverse image of modules and does not terminate in reasonable time; the
 comparison goes through the equality of the functors instead.) -/
 theorem heq_map_modulePullback_representedSpaceMap
-    {M N : Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W).1
-      (schemeSpace W).2} (ψ : M ⟶ N) :
+    {M N : Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W).obj
+      (schemeSpace W).property} (ψ : M ⟶ N) :
     HEq ((Space.modulePullback B integerBase B.contains_integerBase
         (schemeSpaceMap g)).map ψ)
       ((Space.modulePullback B integerBase B.contains_integerBase (schemeSpaceMap g)).map ψ) :=
   (HEq.rfl : HEq (@CategoryTheory.Functor.map
-      (Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W).1
-        (schemeSpace W).2) _
-      (Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W').1
-        (schemeSpace W').2) _
+      (Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W).obj
+        (schemeSpace W).property) _
+      (Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W').obj
+        (schemeSpace W').property) _
       (@Space.modulePullback B integerBase B.contains_integerBase
         (schemeSpace W')
         (schemeSpace W)
@@ -98,9 +95,9 @@ theorem heq_map_modulePullback_representedSpaceMap
     ((Space.modulePullback B integerBase B.contains_integerBase
         (schemeSpaceMap g)).map ψ)).symm.trans
     (congr_arg_heq (fun F : Space.Modules.{u, u} B integerBase B.contains_integerBase
-        (schemeSpace W).1 (schemeSpace W).2 ⥤
-          Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W').1
-            (schemeSpace W').2 => F.map ψ)
+        (schemeSpace W).obj (schemeSpace W).property ⥤
+          Space.Modules.{u, u} B integerBase B.contains_integerBase (schemeSpace W').obj
+            (schemeSpace W').property => F.map ψ)
       (modulePullback_representedSpaceMap_eq g))
 
 end Spelling

@@ -270,9 +270,9 @@ theorem smallModelBaseChangeRestrictionComparison_cocycle_app (f : X ⟶ Y) (g :
 /-- Restriction of sheaves of sets along the chart of Stacks 03G1. -/
 abbrev spacesEtaleModelChartRestriction (Z : AlgebraicSpaces B S hS) :
     Sheaf (smallModelTopology B S hS Z) (Type u) ⥤
-      Sheaf (SmallEtale.topology B S hS Z.1) (Type u) :=
+      Sheaf (SmallEtale.topology B S hS Z.obj) (Type u) :=
   (spacesEtaleModelChart B S hS Z).sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B S hS Z.1) (smallModelTopology B S hS Z)
+    (SmallEtale.topology B S hS Z.obj) (smallModelTopology B S hS Z)
 
 /-- **The square of direct images of sheaves of sets is the comparison of the base changes,
 restricted, followed by the geometric comparison of Stacks 03G2, part (3).** -/

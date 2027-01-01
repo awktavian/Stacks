@@ -19,7 +19,7 @@ variable {k A : Type*} [CommSemiring k] [Semiring A] [Algebra k A]
 
 lemma Subalgebra.le_centralizer_iff_isMulCommutative (L : Subalgebra k A) :
     L ≤ Subalgebra.centralizer k (L : Set A) ↔ IsMulCommutative L :=
-  ⟨fun h ↦ ⟨⟨fun x y ↦ Subtype.ext <| h y.2 x x.2⟩⟩,
+  ⟨fun h ↦ ⟨⟨fun x y ↦ Subtype.ext <| h y.property x x.property⟩⟩,
     fun _ x hx y hy ↦ congrArg Subtype.val <| mul_comm' ⟨y, hy⟩ ⟨x, hx⟩⟩
 
 /-- Adjoining an element of the centralizer of a commutative subalgebra `L` to `L` yields a

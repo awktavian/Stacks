@@ -177,22 +177,30 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 /-- The naive cotangent complex `NL_{B/A}`, with the conormal sheaf `I/I²` of the presentation
 `P₀ ⟶ B` in cohomological degree `-1` and `B ⊗_{P₀} Ω_{P₀/A}` in degree `0`. -/
 noncomputable def naiveCotangentComplex : CochainComplex (targetModules.{u, v, w} J B) ℤ :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.double (naiveSequence.{u, v, w} J f).f
     ComplexShape.upIntRelNegOneZero
 
 /-- The conormal sheaf `I/I²` is the degree `-1` term of the naive cotangent complex. -/
 noncomputable def naiveCotangentComplexXNegOneIso :
     (naiveCotangentComplex.{u, v, w} J f).X (-1) ≅ (naiveSequence.{u, v, w} J f).X₁ :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.doubleXIso₀ _ ComplexShape.upIntRelNegOneZero
 
 /-- The sheaf `B ⊗_{P₀} Ω_{P₀/A}` is the degree `0` term of the naive cotangent complex. -/
 noncomputable def naiveCotangentComplexXZeroIso :
     (naiveCotangentComplex.{u, v, w} J f).X 0 ≅ (naiveSequence.{u, v, w} J f).X₂ :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.doubleXIso₁ _ ComplexShape.upIntRelNegOneZero (by decide)
 
 /-- The naive cotangent complex has no terms outside degrees `-1` and `0`. -/
 theorem naiveCotangentComplex_isZero_X (i : ℤ) (hneg : i ≠ -1) (hzero : i ≠ 0) :
     IsZero ((naiveCotangentComplex.{u, v, w} J f).X i) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.isZero_double_X _ _ i hneg hzero
 
 /-- The alternating sum of the face maps in simplicial degree one is `δ₀ - δ₁ + δ₂`. -/
@@ -225,6 +233,8 @@ of the standard resolution, and the identification of that presentation with
 `Stacks.Sites.FreeAlgebra.canonicalPresentation` is not carried"]
 noncomputable def naiveComparison :
     cotangentComplex.{u, v, w} J f ⟶ naiveCotangentComplex.{u, v, w} J f :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.mkHomToDouble ComplexShape.upIntRelNegOneZero (by decide)
     ((cotangentComplex_degreeIso.{u, v, w} J f 1).hom ≫ naiveComparisonNegOne.{u, v, w} J f)
     ((cotangentComplex_degreeIso.{u, v, w} J f 0).hom ≫ naiveComparisonZero.{u, v, w} J f)
@@ -247,6 +257,8 @@ theorem naiveComparison_f_negOne :
       ((cotangentComplex_degreeIso.{u, v, w} J f 1).hom ≫
           naiveComparisonNegOne.{u, v, w} J f) ≫
         (naiveCotangentComplexXNegOneIso.{u, v, w} J f).inv :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.toDoubleF_i₀ _ _ _ _
 
 /-- In degree `0` the comparison is the arrow `d p ⊗ b ↦ b ⊗ d p`. -/
@@ -255,11 +267,17 @@ theorem naiveComparison_f_zero :
       ((cotangentComplex_degreeIso.{u, v, w} J f 0).hom ≫
           naiveComparisonZero.{u, v, w} J f) ≫
         (naiveCotangentComplexXZeroIso.{u, v, w} J f).inv :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.toDoubleF_i₁ _ _ _ _
 
 /-- The naive cotangent complex has no cohomology outside degrees `-1` and `0`. -/
 theorem naiveCotangentComplex_isZero_homology (i : ℤ) (hneg : i ≠ -1) (hzero : i ≠ 0) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     IsZero ((naiveCotangentComplex.{u, v, w} J f).homology i) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (HomologicalComplex.ExactAt.of_isZero
     (naiveCotangentComplex_isZero_X.{u, v, w} J f i hneg hzero)).isZero_homology
 
@@ -280,11 +298,19 @@ Tag 08TZ. That tag IS carried as an isomorphism of complexes,
 comparison with the chaotic topology"]
 theorem naiveComparison_isIso_homologyMap
     (homologyZeroIsIso :
+      haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+      haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
       IsIso (HomologicalComplex.homologyMap (naiveComparison.{u, v, w} J f) 0))
     (homologyNegOneIsIso :
+      haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+      haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
       IsIso (HomologicalComplex.homologyMap (naiveComparison.{u, v, w} J f) (-1)))
     (i : ℤ) (hi : -1 ≤ i) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     IsIso (HomologicalComplex.homologyMap (naiveComparison.{u, v, w} J f) i) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   by_cases hneg : i = -1
   · exact hneg ▸ homologyNegOneIsIso
   by_cases hzero : i = 0
@@ -302,7 +328,7 @@ end CategoryTheory.Sheaf
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedTopos.{v, u, max u v w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, max u v w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
@@ -334,6 +360,8 @@ theorem naiveCotangentComplex_isZero_X (i : ℤ) (hneg : i ≠ -1) (hzero : i �
 
 /-- `NL_f` has no cohomology outside degrees `-1` and `0`. -/
 theorem naiveCotangentComplex_isZero_homology (i : ℤ) (hneg : i ≠ -1) (hzero : i ≠ 0) :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     IsZero ((f.naiveCotangentComplex).homology i) :=
   Sheaf.naiveCotangentComplex_isZero_homology.{u, v, w} X.J f.fSharpInverseImage i hneg hzero
 
@@ -368,9 +396,17 @@ the inverse-image isomorphism of Tag 08TZ. That tag IS carried as an isomorphism
 `Stacks.SheafOfModules.inverseImageNaiveCotangentComplexIso`; what is not carried is the
 comparison with the chaotic topology"]
 theorem naiveComparison_isIso_homologyMap
-    (homologyZeroIsIso : IsIso (HomologicalComplex.homologyMap f.naiveComparison 0))
-    (homologyNegOneIsIso : IsIso (HomologicalComplex.homologyMap f.naiveComparison (-1)))
+    (homologyZeroIsIso :
+      haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+      haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
+      IsIso (HomologicalComplex.homologyMap f.naiveComparison 0))
+    (homologyNegOneIsIso :
+      haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+      haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
+      IsIso (HomologicalComplex.homologyMap f.naiveComparison (-1)))
     (i : ℤ) (hi : -1 ≤ i) :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     IsIso (HomologicalComplex.homologyMap f.naiveComparison i) :=
   Sheaf.naiveComparison_isIso_homologyMap.{u, v, w} X.J f.fSharpInverseImage
     homologyZeroIsIso homologyNegOneIsIso i hi

@@ -248,10 +248,10 @@ private theorem exists_quasiRegular_generators_of_basis_local {W : LocallyRinged
       (List.ofFn (germFamily W.toRingedSpace V g y hy)))
     (hgen : IsGeneratedByOn W.toRingedSpace J V g) :
     ∃ (U : Opens W) (hxU : x ∈ U) (fU : Fin r → J.obj (op U)),
-      (∀ i, W.presheaf.germ U x hxU (fU i).1 = (f i).1) ∧
+      (∀ i, W.presheaf.germ U x hxU (fU i).val = (f i).val) ∧
         (∀ (y : W) (hy : y ∈ U), IsQuasiRegular (W.presheaf.stalk y)
-          (List.ofFn (germFamily W.toRingedSpace U (fun i => (fU i).1) y hy))) ∧
-        IsGeneratedByOn W.toRingedSpace J U fun i => (fU i).1 := by
+          (List.ofFn (germFamily W.toRingedSpace U (fun i => (fU i).val) y hy))) ∧
+        IsGeneratedByOn W.toRingedSpace J U fun i => (fU i).val := by
   classical
   obtain ⟨hrs, U, hxU, iUV, fU, A, hA, hfU, hchange⟩ :=
     Stacks.RingedSpace.exists_invertible_change_of_local_generators J x f b hf hne V hxV g
@@ -259,11 +259,11 @@ private theorem exists_quasiRegular_generators_of_basis_local {W : LocallyRinged
   subst hrs
   simp only [Fin.cast_refl, id_eq] at hchange
   have hUV : U ≤ V := leOfHom iUV
-  have hchange' : ∀ i, (fU i).1 = ∑ j, A i j * W.presheaf.map (homOfLE hUV).op (g j) := by
+  have hchange' : ∀ i, (fU i).val = ∑ j, A i j * W.presheaf.map (homOfLE hUV).op (g j) := by
     intro i
     simpa only [show iUV = homOfLE hUV from Subsingleton.elim _ _] using hchange i
   have hspan : ∀ (y : W) (hy : y ∈ U),
-      Jid (germFamily W.toRingedSpace U (fun i => (fU i).1) y hy) =
+      Jid (germFamily W.toRingedSpace U (fun i => (fU i).val) y hy) =
         Jid (germFamily W.toRingedSpace V g y (hUV hy)) := by
     intro y hy
     refine jid_eq_of_isUnit_matrix _ _ ((W.presheaf.germ U y hy).hom.mapMatrix A)
@@ -273,7 +273,7 @@ private theorem exists_quasiRegular_generators_of_basis_local {W : LocallyRinged
       W.presheaf.germ_res_apply, germFamily] using h
   refine ⟨U, hxU, fU, hfU, fun y hy => ?_, ?_⟩
   · exact (Koszul.regularity_of_generators_of_eq_span_range
-      (Jid (germFamily W.toRingedSpace U (fun i => (fU i).1) y hy)) _ rfl).1
+      (Jid (germFamily W.toRingedSpace U (fun i => (fU i).val) y hy)) _ rfl).1
       ⟨germFamily W.toRingedSpace V g y (hUV hy), (hspan y hy).symm, hqr y (hUV hy)⟩
   · refine isGeneratedByOn_of_forall_stalkIdeal_eq J _ fun y hy => ?_
     rw [hspan y hy]
@@ -393,7 +393,7 @@ private theorem exists_quasiRegular_tail_near_image (i : Z ⟶ Y) (j : Y ⟶ X) 
         (fun b => ⟨X.presheaf.germ U (j (i z)) hxU (g b), hgJ b⟩) (finSumFinEquiv.symm k))
       (bJ.reindex (finSumFinEquiv (m := n) (n := m))) hbJ'
       (stalkIdeal_definingIdealOfHom_ne_top (i ≫ j) z) Vc hxVc qc hqc hgenc
-  exact exists_quasiRegular_tail_of_families i j z U Vt hxU hxVt f (fun k => (t k).1)
+  exact exists_quasiRegular_tail_of_families i j z U Vt hxU hxVt f (fun k => (t k).val)
     (fun a => by
       have h := ht (Fin.castAdd m a)
       rw [finSumFinEquiv_symm_apply_castAdd] at h
@@ -477,10 +477,10 @@ private theorem exists_quasiRegular_generators_of_isQuasiRegularImmersion (g : Z
     (hf : ∀ a, b a = Submodule.Quotient.mk (f a)) :
     ∃ (U : X.Opens) (hxU : x ∈ U)
       (fU : Fin r → (definingIdealOfHom g).obj (op U)),
-      (∀ a, X.toLocallyRingedSpace.presheaf.germ U x hxU (fU a).1 = (f a).1) ∧
+      (∀ a, X.toLocallyRingedSpace.presheaf.germ U x hxU (fU a).val = (f a).val) ∧
         (∀ (y : X) (hy : y ∈ U), IsQuasiRegular (X.presheaf.stalk y)
-          (List.ofFn (germFamily X.toRingedSpace U (fun a => (fU a).1) y hy))) ∧
-          IsGeneratedByOn X.toRingedSpace (definingIdealOfHom g) U fun a => (fU a).1 := by
+          (List.ofFn (germFamily X.toRingedSpace U (fun a => (fU a).val) y hy))) ∧
+          IsGeneratedByOn X.toRingedSpace (definingIdealOfHom g) U fun a => (fU a).val := by
   subst hx
   obtain ⟨V, hxV, n, q, hQ, hgen⟩ := exists_quasiRegular_generators_near_image g hg z
   exact exists_quasiRegular_generators_of_basis_local (definingIdealOfHom g) (g z) f b hf
@@ -522,7 +522,7 @@ private theorem exists_quasiRegular_tail_of_retraction (i : Z ⟶ Y) (j : Y ⟶ 
     exists_quasiRegular_generators_of_isQuasiRegularImmersion (i ≫ j) hij z
       (x := j (i z)) rfl c bJ hbJ
   refine exists_quasiRegular_tail_of_families i j z Vf Vt hxVf hxVt
-    (fun a => (fU a).1) (fun k => (t k).1) (fun a => ?_) hgenf hQt hgent
+    (fun a => (fU a).val) (fun k => (t k).val) (fun a => ?_) hgenf hQt hgent
   rw [hfU a, ht (Fin.castAdd m a), hcv a]
 
 /-- **Quasi-regularity of the first of two immersions with the second retracted.** Let

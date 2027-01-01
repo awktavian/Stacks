@@ -111,7 +111,7 @@ private theorem pow_smul_pow_sub_smul_eq_of_mul_pow_smul_sub_eq_zero {f f' : R} 
 numerators `y` such that `g` is the fraction `y f / f ^ n` at every point of `D(f)`, and such that
 the compatibility `f' ^ n • y f = f ^ n • y f'` holds exactly in `N`. -/
 public theorem exists_uniform_fractions {W : Opens (PrimeSpectrum.Top R)}
-    (g : ∀ x : ↥W, Localizations N x.1) (hg : g ∈ sectionsSubmodule N W)
+    (g : ∀ x : ↥W, Localizations N x.val) (hg : g ∈ sectionsSubmodule N W)
     (G : Finset R) (hGW : ∀ f ∈ G, basicOpen f ≤ W) :
     ∃ (n : ℕ) (y : R → N),
       (∀ f ∈ G, ∀ (p : PrimeSpectrum R) (hp : f ∉ p.asIdeal) (hpW : p ∈ W),
@@ -141,7 +141,7 @@ public theorem exists_uniform_fractions {W : Opens (PrimeSpectrum.Top R)}
             hGW a ha ((PrimeSpectrum.mem_basicOpen a _).mpr hap)
           obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.mp
             ((hkm a ha ⟨P, hPp⟩ hap hQW).symm.trans (hkm b hb ⟨P, hPp⟩ hbp hQW))
-          refine ⟨u, u.2, ?_⟩
+          refine ⟨u, u.property, ?_⟩
           rw [smul_sub, sub_eq_zero]
           simpa [Submonoid.smul_def, smul_smul] using hu
         exact ⟨jj, fun _ _ => hjj⟩

@@ -72,7 +72,6 @@ universe u w
 
 namespace Stacks.AlgebraicGeometry.ProjTrivialization
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
@@ -90,8 +89,8 @@ def twistOneCoeff {f : S} (hf : f ∈ 𝒮 1) {W : Opens (ProjectiveSpectrum.top
 theorem twistOneCoeff_val_mul {f : S} (hf : f ∈ 𝒮 1) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (t : moduleSections 𝒮 (twistGrading 𝒮 1) W) (x : W) :
-    HomogeneousLocalization.val ((twistOneCoeff 𝒮 hf hW t).1 x) * trivializingFun 𝒮 1 hW x
-      = t.1 x :=
+    HomogeneousLocalization.val ((twistOneCoeff 𝒮 hf hW t).val x) * trivializingFun 𝒮 1 hW x
+      = t.val x :=
   val_trivializingEquiv_symm_mul 𝒮 hf 1 hW t x
 
 /-- The trivializing coefficient is additive. -/
@@ -124,7 +123,7 @@ theorem twistOneCoeff_map {f : S} (hf : f ∈ 𝒮 1) {V W : Opens (ProjectiveSp
           (twistOneCoeff 𝒮 hf hV t) :=
   Subtype.ext (funext fun x => eq_of_val_mul_eq 𝒮 1 hW x
     ((twistOneCoeff_val_mul 𝒮 hf hW _ x).trans
-      (twistOneCoeff_val_mul 𝒮 hf hV t ⟨x.1, hWV x.2⟩).symm))
+      (twistOneCoeff_val_mul 𝒮 hf hV t ⟨x.val, hWV x.property⟩).symm))
 
 /-- **A cross identity between two degree-one elements becomes an identity of constant fractions
 times trivializing values.** If `z · g = w · f` in `𝒮`, then at every point of
@@ -134,9 +133,9 @@ theorem algebraMap_mul_trivializingFun_comm {f g : S} {z w : S}
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hWf : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (hWg : W ≤ ProjectiveSpectrum.basicOpen 𝒮 g)
     (hzw : z * g = w * f) (x : W) :
-    algebraMap S (Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl) z *
+    algebraMap S (Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl) z *
         trivializingFun 𝒮 1 hWg x
-      = algebraMap S (Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl) w *
+      = algebraMap S (Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl) w *
         trivializingFun 𝒮 1 hWf x := by
   rw [trivializingFun, trivializingFun, ← Localization.mk_one_eq_algebraMap,
     ← Localization.mk_one_eq_algebraMap, Localization.mk_mul, Localization.mk_mul]
@@ -152,21 +151,21 @@ theorem twistOneCoeff_mul_comm {f g : S} (hf : f ∈ 𝒮 1) (hg : g ∈ 𝒮 1)
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hWf : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (hWg : W ≤ ProjectiveSpectrum.basicOpen 𝒮 g)
     (u v : Γ(AlgebraicGeometry.Proj 𝒮, W))
-    (huv : ∀ x : W, HomogeneousLocalization.val (u.1 x) * trivializingFun 𝒮 1 hWg x
-      = HomogeneousLocalization.val (v.1 x) * trivializingFun 𝒮 1 hWf x)
+    (huv : ∀ x : W, HomogeneousLocalization.val (u.val x) * trivializingFun 𝒮 1 hWg x
+      = HomogeneousLocalization.val (v.val x) * trivializingFun 𝒮 1 hWf x)
     (t : moduleSections 𝒮 (twistGrading 𝒮 1) W) :
     twistOneCoeff 𝒮 hf hWf t * u = twistOneCoeff 𝒮 hg hWg t * v := by
   refine Subtype.ext (funext fun x => HomogeneousLocalization.val_injective _ ?_)
   have hA := twistOneCoeff_val_mul 𝒮 hf hWf t x
   have hB := twistOneCoeff_val_mul 𝒮 hg hWg t x
-  show HomogeneousLocalization.val ((twistOneCoeff 𝒮 hf hWf t).1 x * u.1 x)
-      = HomogeneousLocalization.val ((twistOneCoeff 𝒮 hg hWg t).1 x * v.1 x)
+  change HomogeneousLocalization.val ((twistOneCoeff 𝒮 hf hWf t).val x * u.val x)
+      = HomogeneousLocalization.val ((twistOneCoeff 𝒮 hg hWg t).val x * v.val x)
   rw [HomogeneousLocalization.val_mul, HomogeneousLocalization.val_mul]
   refine ((isUnit_trivializingFun 𝒮 1 hWf x).mul
     (isUnit_trivializingFun 𝒮 1 hWg x)).mul_right_cancel ?_
   linear_combination
-    (HomogeneousLocalization.val (u.1 x) * trivializingFun 𝒮 1 hWg x) * hA -
-      (HomogeneousLocalization.val (v.1 x) * trivializingFun 𝒮 1 hWf x) * hB + t.1 x * (huv x)
+    (HomogeneousLocalization.val (u.val x) * trivializingFun 𝒮 1 hWg x) * hA -
+      (HomogeneousLocalization.val (v.val x) * trivializingFun 𝒮 1 hWf x) * hB + t.val x * (huv x)
 
 end Stacks.AlgebraicGeometry.ProjTrivialization
 
@@ -175,7 +174,6 @@ namespace AlgebraicGeometry
 open Stacks.AlgebraicGeometry.ProjTrivialization
 open Stacks.RelativeProj
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 variable {X : Scheme.{u}} (ℐ : X.IdealSheafData) (U : X.affineOpens)
@@ -190,27 +188,31 @@ The cross identity is `AlgebraicGeometry.sectionRingBaseMap_mul_reesDegreeOne_co
 pullbacks are read as constant fractions by
 `Stacks.RelativeProj.Situation.chartBaseSection_val`. -/
 theorem twistOneCoeff_mul_chartBaseSectionRes_comm (a a' : ℐ.ideal U)
-    {W : Opens (ProjectiveSpectrum.top ((reesSituation ℐ).sectionRingGrading U.1))}
-    (hWa : W ≤ ProjectiveSpectrum.basicOpen ((reesSituation ℐ).sectionRingGrading U.1)
-      (reesDegreeOne ℐ U a).1)
-    (hWa' : W ≤ ProjectiveSpectrum.basicOpen ((reesSituation ℐ).sectionRingGrading U.1)
-      (reesDegreeOne ℐ U a').1)
-    (t : moduleSections ((reesSituation ℐ).sectionRingGrading U.1)
-      (twistGrading ((reesSituation ℐ).sectionRingGrading U.1) 1) W) :
-    twistOneCoeff ((reesSituation ℐ).sectionRingGrading U.1) (reesDegreeOne ℐ U a).2 hWa t *
-        (reesSituation ℐ).chartBaseSectionRes U.1 U.2 (a : Γ(X, U.1)) W
-      = twistOneCoeff ((reesSituation ℐ).sectionRingGrading U.1) (reesDegreeOne ℐ U a').2 hWa' t *
-        (reesSituation ℐ).chartBaseSectionRes U.1 U.2 (a' : Γ(X, U.1)) W := by
-  refine twistOneCoeff_mul_comm _ (reesDegreeOne ℐ U a).2 (reesDegreeOne ℐ U a').2 hWa hWa'
+    {W : Opens (ProjectiveSpectrum.top ((reesSituation ℐ).sectionRingGrading U.val))}
+    (hWa : W ≤ ProjectiveSpectrum.basicOpen ((reesSituation ℐ).sectionRingGrading U.val)
+      (reesDegreeOne ℐ U a).val)
+    (hWa' : W ≤ ProjectiveSpectrum.basicOpen ((reesSituation ℐ).sectionRingGrading U.val)
+      (reesDegreeOne ℐ U a').val)
+    (t : moduleSections ((reesSituation ℐ).sectionRingGrading U.val)
+      (twistGrading ((reesSituation ℐ).sectionRingGrading U.val) 1) W) :
+    twistOneCoeff ((reesSituation ℐ).sectionRingGrading U.val)
+        (reesDegreeOne ℐ U a).property hWa t *
+        (reesSituation ℐ).chartBaseSectionRes U.val U.property (a : Γ(X, U.val)) W
+      = twistOneCoeff ((reesSituation ℐ).sectionRingGrading U.val)
+          (reesDegreeOne ℐ U a').property hWa' t *
+        (reesSituation ℐ).chartBaseSectionRes U.val U.property (a' : Γ(X, U.val)) W := by
+  refine twistOneCoeff_mul_comm _ (reesDegreeOne ℐ U a).property
+      (reesDegreeOne ℐ U a').property hWa hWa'
     _ _ (fun x => ?_) t
   refine Eq.trans (congrArg
-    (fun y => y * trivializingFun ((reesSituation ℐ).sectionRingGrading U.1) 1 hWa' x)
-    ((reesSituation ℐ).chartBaseSectionRes_val_eq U.1 U.2 (a : Γ(X, U.1)) x)) ?_
+    (fun y => y * trivializingFun ((reesSituation ℐ).sectionRingGrading U.val) 1 hWa' x)
+    ((reesSituation ℐ).chartBaseSectionRes_val_eq U.val U.property (a : Γ(X, U.val)) x)) ?_
   refine Eq.trans ?_ (congrArg
-    (fun y => y * trivializingFun ((reesSituation ℐ).sectionRingGrading U.1) 1 hWa x)
-    ((reesSituation ℐ).chartBaseSectionRes_val_eq U.1 U.2 (a' : Γ(X, U.1)) x)).symm
+    (fun y => y * trivializingFun ((reesSituation ℐ).sectionRingGrading U.val) 1 hWa x)
+    ((reesSituation ℐ).chartBaseSectionRes_val_eq U.val U.property (a' : Γ(X, U.val)) x)).symm
   exact algebraMap_mul_trivializingFun_comm _ hWa hWa'
-    (sectionRingBaseMap_mul_reesDegreeOne_comm ℐ U (a : Γ(X, U.1)) (a' : Γ(X, U.1)) a a' rfl rfl)
+    (sectionRingBaseMap_mul_reesDegreeOne_comm ℐ U (a : Γ(X, U.val)) (a' : Γ(X, U.val)) a
+        a' rfl rfl)
     x
 
 end AlgebraicGeometry

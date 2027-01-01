@@ -36,8 +36,8 @@ it.
 * `CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.ulift`: any family of points
   relative to `max w w'` containing the universe lifts of a `w`-small conservative family is
   conservative.
-* `CategoryTheory.GrothendieckTopology.IsConservativeFamily.ulift`: the universe lift of a
-  conservative family indexed by a `w`-small type is conservative.
+* `CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.ofObj_ulift`: the universe lift of
+  a conservative family indexed by a `w`-small type is conservative.
 * `CategoryTheory.GrothendieckTopology.hasEnoughPoints_ulift`: a site with enough points relative
   to `w` has enough points relative to `max w w'`.
 
@@ -138,15 +138,15 @@ theorem ObjectProperty.IsConservativeFamilyOfPoints.ulift
     [LocallySmall.{w} C] [HasSheafify J (Type w)] [J.WEqualsLocallyBijective (Type w)]
     [LocallySmall.{max w w'} C] [HasSheafify J (Type (max w w'))]
     (hP : P.IsConservativeFamilyOfPoints)
-    {Q : ObjectProperty (Point.{max w w'} J)} (hQ : ∀ Φ : Subtype P, Q (Φ.1.ulift.{w'})) :
+    {Q : ObjectProperty (Point.{max w w'} J)} (hQ : ∀ Φ : Subtype P, Q (Φ.val.ulift.{w'})) :
     Q.IsConservativeFamilyOfPoints := by
   apply ObjectProperty.IsConservativeFamilyOfPoints.mk'
   intro X S hS
   refine J.superset_covering
     (S := Sieve.ofArrows (fun j : Σ Z : C, { g : Z ⟶ X // S.arrows g } ↦ j.1)
-      (fun j ↦ j.2.1)) ?_ ?_
+      (fun j ↦ j.2.val)) ?_ ?_
   · rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
-    exact fun j ↦ j.2.2
+    exact fun j ↦ j.2.property
   · rw [hP.jointly_reflect_ofArrows_mem_of_small]
     intro Φ x
     obtain ⟨Z, g, hg, y, hy⟩ := hS ⟨_, hQ ⟨Φ.obj, Φ.property⟩⟩ (ULift.up x)
@@ -156,14 +156,14 @@ namespace GrothendieckTopology
 
 /-- The universe lift of a conservative family of points indexed by a `w`-small type is a
 conservative family of points relative to the larger universe. -/
-theorem IsConservativeFamily.ulift {ι : Type t} [Small.{w} ι] {p : ι → Point.{w} J}
+theorem _root_.CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.ofObj_ulift
+    {ι : Type t} [Small.{w} ι] {p : ι → Point.{w} J}
     [LocallySmall.{w} C] [HasSheafify J (Type w)] [J.WEqualsLocallyBijective (Type w)]
     [LocallySmall.{max w w'} C] [HasSheafify J (Type (max w w'))]
-    (hp : IsConservativeFamily p) :
-    IsConservativeFamily (fun i ↦ (p i).ulift.{w'}) := by
-  rw [isConservativeFamily_iff_ofObj]
-  refine ((isConservativeFamily_iff_ofObj p).1 hp).ulift.{w'} (fun Φ ↦ ?_)
-  obtain ⟨i, hi⟩ := (ObjectProperty.ofObj_iff p _).1 Φ.2
+    (hp : (ObjectProperty.ofObj p).IsConservativeFamilyOfPoints) :
+    (ObjectProperty.ofObj (fun i ↦ (p i).ulift.{w'})).IsConservativeFamilyOfPoints := by
+  refine hp.ulift.{w'} (fun Φ ↦ ?_)
+  obtain ⟨i, hi⟩ := (ObjectProperty.ofObj_iff p _).1 Φ.property
   rw [← hi]
   exact ObjectProperty.ofObj_apply _ i
 
@@ -176,7 +176,7 @@ theorem hasEnoughPoints_ulift (J : GrothendieckTopology C) [HasEnoughPoints.{w} 
   exists_objectProperty := by
     obtain ⟨P, hP₁, hP₂⟩ := HasEnoughPoints.exists_objectProperty.{w} J
     have : Small.{max w w'} (Subtype P) := Small.trans_univLE.{w, max w w'} _
-    exact ⟨ObjectProperty.ofObj (fun Φ : Subtype P ↦ Φ.1.ulift.{w'}), inferInstance,
+    exact ⟨ObjectProperty.ofObj (fun Φ : Subtype P ↦ Φ.val.ulift.{w'}), inferInstance,
       hP₂.ulift.{w'} (fun Φ ↦ ObjectProperty.ofObj_apply _ Φ)⟩
 
 end GrothendieckTopology

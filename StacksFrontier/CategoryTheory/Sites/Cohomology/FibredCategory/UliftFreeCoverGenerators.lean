@@ -123,6 +123,15 @@ generic statement is instantiated at `u := uC`, `v := max w uD vD uC`; the coeff
 * [Stacks Project, Tag 03EW](https://stacks.math.columbia.edu/tag/03EW)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianInverseImage_isRightAdjoint
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianLowerShriek_additive
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -245,6 +254,8 @@ end Stacks.Cohomology.DerivedLowerShriek
 namespace Stacks.Sites.FibredCategory
 
 namespace FibredCategorySituation
+
+attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
 
 section Derived
 

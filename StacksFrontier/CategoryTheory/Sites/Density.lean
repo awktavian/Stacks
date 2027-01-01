@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.CategoryTheory.Limits.Presheaf
+public import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
 public import Mathlib.CategoryTheory.Sites.Sheafification
 import StacksCore.Tactic.EgaSgaAttribute
@@ -152,11 +152,12 @@ sends `(U, s)` to `U`. -/
 def indexingDiagram : F.obj.Elementsᵒᵖ ⥤ C := (Functor.Elements.π F.obj).leftOp
 
 /-- The cocone on the sheafified representables `h_{U_i}^#` with point `F`: the sheafification
-of the tautological cocone on the representables, with `F^#` identified with `F`. -/
+of the tautological cocone `CategoryTheory.Functor.Elements.uliftYonedaCocone` on the
+representables, with `F^#` identified with `F`. -/
 noncomputable def coconeOfRepresentable :
     Cocone (indexingDiagram J F ⋙ sheafifiedYoneda J) :=
   ((presheafToSheaf J (Type max u v)).mapCocone
-      (Presheaf.coconeOfRepresentable F.obj)).extend (sheafificationIso F).inv
+      (Functor.Elements.uliftYonedaCocone.{u} F.obj)).extend (sheafificationIso F).inv
 
 /-- The point of the cocone on the sheafified representables is the sheaf `F` itself. -/
 @[simp]
@@ -164,14 +165,11 @@ theorem coconeOfRepresentable_pt : (coconeOfRepresentable J F).pt = F := rfl
 
 /-- A sheaf `F` of sets on a site `C` is the colimit of the sheafified representables
 `h_{U_i}^#` along the diagram `indexingDiagram J F`. -/
-@[stacks 0GLW "(main statement) Every sheaf of sets on a site is the colimit of the sheafified
-  representables over its category of elements. The final clause, that the diagram may be
-  taken to land in a given family of objects covering every object, is not covered.",
-  sga "4 IV 6.3" "for each sheaf F"]
+@[sga "4 IV 6.3" "for each sheaf F"]
 noncomputable def colimitOfRepresentable : IsColimit (coconeOfRepresentable J F) :=
   IsColimit.ofIsoColimit
     (isColimitOfPreserves (presheafToSheaf J (Type max u v))
-      (Presheaf.colimitOfRepresentable.{u} F.obj))
+      (Functor.Elements.isColimitUliftYonedaCocone.{u} F.obj))
     (Cocone.ext (sheafificationIso F).symm (fun _ => rfl))
 
 end CategoryTheory.Sheaf

@@ -112,7 +112,7 @@ private theorem specializationIntegralCycle_apply {R : Type u} [CommRing R] [IsD
     [IsDiscreteValuationRing R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R))
     [LocallyOfFiniteType f] (r : ℕ) (ξ : f.fiber (genericPoint (Spec (.of R))))
     (x : f.fiber (IsLocalRing.closedPoint R)) :
-    (specializationIntegralCycle f r ξ).1 x = specializationCoeff f r ξ x :=
+    (specializationIntegralCycle f r ξ).val x = specializationCoeff f r ξ x :=
   rfl
 
 /-- The specialization map sends the fundamental cycle of the integral closed subscheme of the
@@ -122,7 +122,7 @@ theorem specializationCycle_integralGenericCycle_coeff {R : Type u} [CommRing R]
     [LocallyOfFiniteType f] (r : ℕ) (ξ : f.fiber (genericPoint (Spec (.of R))))
     (hξ : fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ))
     (x : f.fiber (IsLocalRing.closedPoint R)) :
-    (specializationCycle f r (integralGenericCycle f r ξ)).1 x =
+    (specializationCycle f r (integralGenericCycle f r ξ)).val x =
       specializationCoeff f r ξ x := by
   rw [specializationCycle_integralGenericCycle f r ξ hξ]
   exact specializationIntegralCycle_apply f r ξ x

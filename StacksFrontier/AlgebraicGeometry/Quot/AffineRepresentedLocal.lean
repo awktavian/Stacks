@@ -69,15 +69,16 @@ theorem isAffineAlgebraicSpaceOver_of_isAffineRepresentedOver
     rw [isSheaf_iff_isSheaf_of_type] at hR ⊢
     exact (Presieve.isSheaf_comp_uliftFunctor_iff _).1 (Presieve.isSheaf_iso _ eR.symm hR)
   let H₀ := totalSpace R'
-  let p₀ : H₀ ⟶ Y.1 := totalSpaceProj R'
+  let p₀ : H₀ ⟶ Y.obj := totalSpaceProj R'
   let e₀ : presheafPointsOver p₀ ≅ R' := presheafPointsOverTotalSpaceIso R'
   have hH₀ : Presheaf.IsSheaf (BigFppfOver.topology B S hS) H₀ :=
     isSheaf_of_isSheaf_presheafPointsOver p₀ ((Presheaf.isSheaf_of_iso_iff e₀).2 hR')
-  obtain ⟨U, a, hs, he⟩ := Y.2.exists_atlas
+  obtain ⟨U, a, hs, he⟩ := Y.property.exists_atlas
   have hμ : (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ max lam
       ((BigFppfOver.toScheme B S hS).obj U).size < B.cutoff :=
     B.cutoff_isStrongPrelimit (B.cutoff_isStrongPrelimit (max_lt hlam U.left.property))
-  obtain ⟨hH₀alg, hπ⟩ := isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas B S hS Y.2 hH₀ p₀ hs he
+  obtain ⟨hH₀alg, hπ⟩ := isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas B S hS Y.property hH₀ p₀
+    hs he
     hμ fun V u hu hV => by
       let Z : SchemesOver Y :=
         CostructuredArrow.mk (Y := V) (ObjectProperty.homMk (yoneda.map u ≫ a))

@@ -200,29 +200,29 @@ private theorem relativeProperty_relativeDiagonal_of_relativeInertiaProjection
     (isEquivalence_relativeInertiaToSecondRelativeDiagonal B S hS f.hom)
     (isEquivalence_basedFunctorId B S hS 𝒳.val) hπ
   intro U y hy F hF hE
-  have := hBC U.left.1 U.left.2
+  have := hBC U.left.obj U.left.property
   -- the fibre of the relative diagonal at `y`, and at the diagonal point of its second component
   obtain ⟨A, hA, ⟨eA⟩⟩ := isAlgebraicSpace_relVertHomPresheaf_of_isAlgebraicStack.{u, u, u + 1}
-    B S hS 𝒳.val 𝒴.val f.hom 𝒳.2 𝒴.2 U y hy
+    B S hS 𝒳.val 𝒴.val f.hom 𝒳.property 𝒴.property U y hy
   obtain ⟨A', hA', ⟨eA'⟩⟩ := isAlgebraicSpace_relVertHomPresheaf_of_isAlgebraicStack.{u, u, u + 1}
-    B S hS 𝒳.val 𝒴.val f.hom 𝒳.2 𝒴.2 U (diagPoint y f.hom.hom.w)
+    B S hS 𝒳.val 𝒴.val f.hom 𝒳.property 𝒴.property U (diagPoint y f.hom.hom.w)
     (diagPoint_comp_relProdP hy f.hom.hom.w)
-  have hR : IsAlgebraicSpace B U.left.1 U.left.2
+  have hR : IsAlgebraicSpace B U.left.obj U.left.property
       (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids 𝒳.val.isFiberedInGroupoids hy
         f.hom.hom.w) :=
-    isAlgebraicSpace_of_iso B U.left.1 U.left.2
+    isAlgebraicSpace_of_iso B U.left.obj U.left.property
       (((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso eA) hA
-  have hG : IsAlgebraicSpace B U.left.1 U.left.2
+  have hG : IsAlgebraicSpace B U.left.obj U.left.property
       (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids 𝒳.val.isFiberedInGroupoids
         (diagPoint_comp_relProdP hy f.hom.hom.w) f.hom.hom.w) :=
-    isAlgebraicSpace_of_iso B U.left.1 U.left.2
+    isAlgebraicSpace_of_iso B U.left.obj U.left.property
       (((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso eA') hA'
-  have hT : IsAlgebraicSpace B U.left.1 U.left.2
-      (⊤_ ((BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)) :=
-    isAlgebraicSpace_of_iso B U.left.1 U.left.2
+  have hT : IsAlgebraicSpace B U.left.obj U.left.property
+      (⊤_ ((BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)) :=
+    isAlgebraicSpace_of_iso B U.left.obj U.left.property
       (terminalIsTerminal.uniqueUpToIso
-        (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj U.left.2)))))
-      (isAlgebraicSpace_yoneda B U.left.1 U.left.2 (Over.mk (𝟙 (B.obj U.left.2))))
+        (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj U.left.property)))))
+      (isAlgebraicSpace_yoneda B U.left.obj U.left.property (Over.mk (𝟙 (B.obj U.left.property))))
   -- the relative automorphism presheaf has `Q` over `U`
   obtain ⟨E⟩ := nonempty_baseChangeEquivalenceOver.{u, u, u + 1} B S hS
     𝒳.val (twoFibreProductAlgebraicStack B S hS f f).val 𝒳.val
@@ -240,17 +240,19 @@ private theorem relativeProperty_relativeDiagonal_of_relativeInertiaProjection
     (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids 𝒳.val.isFiberedInGroupoids
       (diagPoint_comp_relProdP hy f.hom.hom.w) f.hom.hom.w)).mpr ⟨Iso.refl _⟩
   have hGS := hpr U (Y₂' y) (h2' hy) _ hG ⟨E.trans e⟩
-  have hGU : Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q
+  have hGU : Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q
       (terminal.from (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids
         𝒳.val.isFiberedInGroupoids (diagPoint_comp_relProdP hy f.hom.hom.w) f.hom.hom.w)) := by
     have h1 := (prop_algebraicSpaceMap_iff B S hS (etaleChartProperty B S hS Q) U _ hG).mp hGS
-    have h2 := (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom
-      Q _).mp h1
-    exact Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.1 U.left.2
-      (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj U.left.2)))) terminalIsTerminal
-      (Space.toYonedaId B U.left.1 U.left.2 _) (terminal.from _) h2
+    have h2 :=
+      (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom
+        Q _).mp h1
+    exact Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.obj U.left.property
+      (Over.mkIdTerminal.isTerminalObj yoneda
+          (Over.mk (𝟙 (B.obj U.left.property)))) terminalIsTerminal
+      (Space.toYonedaId B U.left.obj U.left.property _) (terminal.from _) h2
   -- the shear: the self-fibre-product projection is a base change of it
-  have hsndG : Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q
+  have hsndG : Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q
       (pullback.snd
         (terminal.from (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids
           𝒳.val.isFiberedInGroupoids (diagPoint_comp_relProdP hy f.hom.hom.w) f.hom.hom.w))
@@ -263,44 +265,46 @@ private theorem relativeProperty_relativeDiagonal_of_relativeInertiaProjection
         𝒳.val.isFiberedInGroupoids hy f.hom.hom.w))
     have sq' : IsPullback
         (ObjectProperty.homMk (pullback.fst _ _) :
-          (⟨pullback _ _, isAlgebraicSpace_pullback B U.left.1 U.left.2 _ _ hG hR hT⟩ :
-            AlgebraicSpaces B U.left.1 U.left.2) ⟶ ⟨_, hG⟩)
+          (⟨pullback _ _, isAlgebraicSpace_pullback B U.left.obj U.left.property _ _ hG hR hT⟩ :
+            AlgebraicSpaces B U.left.obj U.left.property) ⟶ ⟨_, hG⟩)
         (ObjectProperty.homMk (pullback.snd _ _)) (ObjectProperty.homMk (terminal.from _))
-        (ObjectProperty.homMk (terminal.from _) : (⟨_, hR⟩ : AlgebraicSpaces B U.left.1 U.left.2) ⟶
+        (ObjectProperty.homMk
+            (terminal.from _) : (⟨_, hR⟩ : AlgebraicSpaces B U.left.obj U.left.property) ⟶
           ⟨_, hT⟩) :=
       IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ sq.w) sq
     exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
-      (P := etaleChartProperty B U.left.1 U.left.2 Q) sq' hGU
-  have hsnd : Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q
+      (P := etaleChartProperty B U.left.obj U.left.property Q) sq' hGU
+  have hsnd : Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q
       (pullback.snd
         (terminal.from (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids
           𝒳.val.isFiberedInGroupoids hy f.hom.hom.w))
         (terminal.from (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids
           𝒳.val.isFiberedInGroupoids hy f.hom.hom.w))) :=
     have : MorphismProperty.RespectsIso
-        (fun ⦃F G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u⦄ (k : F ⟶ G) =>
-          Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q k) :=
-      Space.holdsOnEveryEtaleChart_respectsIso_presheaf B U.left.1 U.left.2 _
+        (fun ⦃F G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u⦄ (k : F ⟶ G) =>
+          Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q k) :=
+      Space.holdsOnEveryEtaleChart_respectsIso_presheaf B U.left.obj U.left.property _
     (MorphismProperty.arrow_mk_iso_iff
-      (P := fun ⦃F G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u⦄ (k : F ⟶ G) =>
-        Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q k)
+      (P := fun ⦃F G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u⦄ (k : F ⟶ G) =>
+        Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q k)
       (arrowIsoPullbackSndShear 𝒴.val.isFiberedInGroupoids 𝒳.val.isFiberedInGroupoids hy
         f.hom.hom.w)).mpr hsndG
   -- descent along the self-base-change
   have hRU := hdesc hR hT (terminal.from (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids
       𝒳.val.isFiberedInGroupoids hy f.hom.hom.w))
     (isLocallyOfFiniteType_relVertHomPresheaf_of_isAlgebraicStack B S hS 𝒳.val 𝒴.val
-      f.hom 𝒳.2 𝒴.2 U y hy) hsnd
+      f.hom 𝒳.property 𝒴.property U y hy) hsnd
   -- back to the statement of Section 04XB
   obtain ⟨e₀⟩ := (nonempty_equivalenceOver_fst_iff 𝒴.val.isFiberedInGroupoids
     𝒳.val.isFiberedInGroupoids hy f.hom.hom.w F).mp hE
   refine (prop_algebraicSpaceMap_iff B S hS (etaleChartProperty B S hS Q) U F hF).mpr ?_
-  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom
+  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S
+      U.left.property hS U.hom
     Q F).mpr ?_
-  refine Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.1 U.left.2 terminalIsTerminal
-    (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj U.left.2)))) (terminal.from F)
-    (Space.toYonedaId B U.left.1 U.left.2 F) ?_
-  exact (Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.1 U.left.2 Q
+  refine Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.obj U.left.property terminalIsTerminal
+    (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj U.left.property)))) (terminal.from F)
+    (Space.toYonedaId B U.left.obj U.left.property F) ?_
+  exact (Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.obj U.left.property Q
     (((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso e₀)).mp hRU
 
 /-- **Stacks 0CL0, part (4), the direction (a) ⇒ (b).** If the relative inertia projection

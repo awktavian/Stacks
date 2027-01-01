@@ -105,8 +105,8 @@ theorem isH1RegularIdealSheaf_definingIdealOfHom_of_isPullback
   obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset
     (U := (⊤ : S.Opens)) (x := h (a (j' z'))) trivial
   obtain ⟨U, hU, hyU, hUle⟩ := exists_isAffineOpen_mem_and_subset
-    (show a (j' z') ∈ U₀.1 ⊓ h ⁻¹ᵁ V from ⟨hyU₀, hxV⟩)
-  have hUU₀ : U ≤ U₀.1 := hUle.trans inf_le_left
+    (show a (j' z') ∈ U₀.val ⊓ h ⁻¹ᵁ V from ⟨hyU₀, hxV⟩)
+  have hUU₀ : U ≤ U₀.val := hUle.trans inf_le_left
   have hUV : U ≤ h ⁻¹ᵁ V := hUle.trans inf_le_right
   have hσ : σ (h' (j' z')) = h (a (j' z')) :=
     congrArg (fun F : Y' ⟶ S => F.base (j' z')) HY.w
@@ -115,12 +115,12 @@ theorem isH1RegularIdealSheaf_definingIdealOfHom_of_isPullback
   -- the restriction of the generating family to `U`, still generating and `H₁`-regular
   set s : Fin r → Γ(Y, U) := fun b => Y.presheaf.map (homOfLE hUU₀).op (s₀ b) with hs
   have hgen : IsGeneratedByOn Y.toRingedSpace (definingIdealOfHom j) U s :=
-    isGeneratedByOn_of_le U₀.1 s₀
-      (isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j U₀.2 s₀ hker₀) U hUU₀
+    isGeneratedByOn_of_le U₀.val s₀
+      (isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j U₀.property s₀ hker₀) U hUU₀
   have hH1s : Koszul.IsH1Regular s := by
     refine (forall_isH1Regular_germFamily_iff Y hU s).mp fun y hy => ?_
-    rw [hs, germFamily_res U₀.1 U hUU₀ s₀ y hy]
-    exact (forall_isH1Regular_germFamily_iff Y U₀.2 s₀).mpr hH1₀ y (hUU₀ hy)
+    rw [hs, germFamily_res U₀.val U hUU₀ s₀ y hy]
+    exact (forall_isH1Regular_germFamily_iff Y U₀.property s₀).mpr hH1₀ y (hUU₀ hy)
   -- the affine open `U'` of `Y'`
   set U' : Y'.Opens := a ⁻¹ᵁ U ⊓ h' ⁻¹ᵁ W with hU'def
   have hU' : IsAffineOpen U' :=

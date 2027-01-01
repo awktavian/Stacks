@@ -40,20 +40,20 @@ universe u
 namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1)
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val)
 
 /-- The inverse image along `g` of the reduction `t⁻¹𝒪_{Y'} ⟶ 𝒪_Y` of the base extension is
 locally surjective; this is the instance that makes maps out of the base ideal of `problem g`
 linear over `g⁻¹𝒪_Y` as soon as they are over `g⁻¹t⁻¹𝒪_{Y'}`. -/
 theorem isLocallySurjective_inverseImage_baseReduction {X : AlgebraicSpaces B S hS}
-    (g : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    (g : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       ((smallEtaleInverseImageRing B S hS g).map (baseExtension hZ).reduction).hom := by
-  let i₁ : HasSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} :=
-    SmallEtale.instHasSheafify B S hS X.1 AddCommGrpCat.{u}
-  let i₂ : (SmallEtale.topology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    SmallEtale.instWEqualsLocallyBijective B S hS X.1 AddCommGrpCat.{u}
+  let i₁ : HasSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u} :=
+    SmallEtale.instHasSheafify B S hS X.obj AddCommGrpCat.{u}
+  let i₂ : (SmallEtale.topology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    SmallEtale.instWEqualsLocallyBijective B S hS X.obj AddCommGrpCat.{u}
   exact isLocallySurjective_inverseImageCommRingFunctor_map
     (smallEtaleRingedToposHom B S hS g).toToposHom (baseExtension hZ).reduction
     (baseExtension hZ).locallySurjective
@@ -62,35 +62,43 @@ section RingTransport
 
 variable {X X₀ W : AlgebraicSpaces B S hS} (ρ : X ≅ X₀) (g : X₀ ⟶ W)
 
+/-- Restriction of sheaves of sets along `ρ` preserves finite products; found directly, as
+instance search times out on it under Lean v4.35.0. -/
+local instance (priority := high) preservesFiniteProducts_smallEtalePostcomp_FibreTransport
+    {X X₀ : AlgebraicSpaces B S hS} (a : X ⟶ X₀) (ha : IsEtale B S hS a.hom) :
+    Limits.PreservesFiniteProducts ((smallEtalePostcomp B S hS a ha).sheafPushforwardContinuous
+      (Type u) (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X₀.obj)) :=
+  inferInstance
+
 /-- The restriction functor of sheaves of rings along `ρ`. -/
 abbrev fibreRingRes :=
-  Deformation.AlgebraExtension.ringRes (J := SmallEtale.topology B S hS X₀.1)
-    (SmallEtale.topology B S hS X.1)
+  Deformation.AlgebraExtension.ringRes (J := SmallEtale.topology B S hS X₀.obj)
+    (SmallEtale.topology B S hS X.obj)
     (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
 
 /-- **The inverse image along `ρ ≫ g` is the restriction along `ρ` of the inverse image along
 `g`**, for sheaves of commutative rings on the small étale site of `W`: the composition law of
 Stacks 03G8 followed by the identification of the inverse image along the étale `ρ` with
 restriction (Stacks 03LV). -/
-def fibreRingIso (A : Sheaf (SmallEtale.topology B S hS W.1) CommRingCat.{u}) :
+def fibreRingIso (A : Sheaf (SmallEtale.topology B S hS W.obj) CommRingCat.{u}) :
     (smallEtaleInverseImageRing B S hS (ρ.hom ≫ g)).obj A ≅
       (fibreRingRes ρ).obj ((smallEtaleInverseImageRing B S hS g).obj A) :=
   ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS ρ.hom g).app A).symm ≪≫
-    inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS X₀.1)
+    inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS X₀.obj)
       (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
       (smallEtaleRingedToposHom B S hS ρ.hom).toToposHom
       (smallToposMorphismTypeU_inverseImageIso B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
       ((smallEtaleInverseImageRing B S hS g).obj A)
 
 /-- The isomorphism `fibreRingIso` is natural in the sheaf of rings `A`. -/
-theorem fibreRingIso_naturality {A A' : Sheaf (SmallEtale.topology B S hS W.1) CommRingCat.{u}}
+theorem fibreRingIso_naturality {A A' : Sheaf (SmallEtale.topology B S hS W.obj) CommRingCat.{u}}
     (m : A ⟶ A') :
     (smallEtaleInverseImageRing B S hS (ρ.hom ≫ g)).map m ≫ (fibreRingIso ρ g A').hom =
       (fibreRingIso ρ g A).hom ≫
         (fibreRingRes ρ).map ((smallEtaleInverseImageRing B S hS g).map m) := by
-  have hn := inverseImageCommRingRestrictionIso_naturality (SmallEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS X₀.1)
+  have hn := inverseImageCommRingRestrictionIso_naturality (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X₀.obj)
     (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
     (smallEtaleRingedToposHom B S hS ρ.hom).toToposHom
     (smallToposMorphismTypeU_inverseImageIso B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
@@ -115,76 +123,76 @@ abbrev fibreModuleRes :=
 of sheaf categories induced by the equivalence of small étale sites. -/
 instance isEquivalence_fibreSheafRes :
     ((smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).sheafPushforwardContinuous
-      AddCommGrpCat.{u} (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS X₀.1)).IsEquivalence := by
+      AddCommGrpCat.{u} (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS X₀.obj)).IsEquivalence := by
   have := isDenseSubsite_smallEtalePostcomp_of_iso B S hS ρ
   let e := (SmallEtale.congr B S hS ((ObjectProperty.ι _).mapIso ρ)).symm
-  have : e.inverse.IsDenseSubsite (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS X₀.1) := isDenseSubsite_smallEtalePostcomp_of_iso B S hS ρ
-  exact (e.sheafCongr (SmallEtale.topology B S hS X₀.1) (SmallEtale.topology B S hS X.1)
+  have : e.inverse.IsDenseSubsite (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS X₀.obj) := isDenseSubsite_smallEtalePostcomp_of_iso B S hS ρ
+  exact (e.sheafCongr (SmallEtale.topology B S hS X₀.obj) (SmallEtale.topology B S hS X.obj)
     AddCommGrpCat.{u}).isEquivalence_functor
 
 /-- Restriction of `𝒪_{X₀}`-modules along `ρ` is full. -/
 instance full_fibreModuleRes : (fibreModuleRes ρ).Full := by
   have := isDenseSubsite_smallEtalePostcomp_of_iso B S hS ρ
   exact SheafOfModules.full_pushforward_of_iso
-      (R := (sheafCompose (SmallEtale.topology B S hS X₀.1)
+      (R := (sheafCompose (SmallEtale.topology B S hS X₀.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
       (smallEtaleRingedTopos B S hS X₀).O) _
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
       (etaleRestrictionStructureSheafIso B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).symm)
 
 /-- Restriction of `𝒪_{X₀}`-modules along `ρ` is faithful. -/
 instance faithful_fibreModuleRes : (fibreModuleRes ρ).Faithful := by
   have := isDenseSubsite_smallEtalePostcomp_of_iso B S hS ρ
   exact SheafOfModules.faithful_pushforward_of_iso
-      (R := (sheafCompose (SmallEtale.topology B S hS X₀.1)
+      (R := (sheafCompose (SmallEtale.topology B S hS X₀.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
       (smallEtaleRingedTopos B S hS X₀).O) _
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
       (etaleRestrictionStructureSheafIso B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).symm)
 
 /-- Restriction of `𝒪_{X₀}`-modules along `ρ` is essentially surjective. -/
 instance essSurj_fibreModuleRes : (fibreModuleRes ρ).EssSurj := by
   have := isDenseSubsite_smallEtalePostcomp_of_iso B S hS ρ
   exact SheafOfModules.essSurj_pushforward_of_iso
-      (R := (sheafCompose (SmallEtale.topology B S hS X₀.1)
+      (R := (sheafCompose (SmallEtale.topology B S hS X₀.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
       (smallEtaleRingedTopos B S hS X₀).O) _
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
       (etaleRestrictionStructureSheafIso B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).symm)
 
 /-- Restriction along `ρ` of modules over `g⁻¹𝒪_W`, as modules over `(ρ ≫ g)⁻¹𝒪_W`. -/
 abbrev fibreScalarRes :
-    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X₀.1)
+    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X₀.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((smallEtaleInverseImageRing B S hS g).obj (smallEtaleRingedTopos B S hS W).O)) ⥤
-    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
+    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((smallEtaleInverseImageRing B S hS (ρ.hom ≫ g)).obj (smallEtaleRingedTopos B S hS W).O)) :=
   SheafOfModules.pushforward.{u}
     (F := smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
       (fibreRingIso ρ g (smallEtaleRingedTopos B S hS W).O).hom)
 
 /-- Restriction along `ρ` of modules over `g⁻¹𝒪_W` is full. -/
 instance full_fibreScalarRes : (fibreScalarRes ρ g).Full := by
   have := isDenseSubsite_smallEtalePostcomp_of_iso B S hS ρ
   exact SheafOfModules.full_pushforward_of_iso
-      (R := (sheafCompose (SmallEtale.topology B S hS X₀.1)
+      (R := (sheafCompose (SmallEtale.topology B S hS X₀.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
       ((smallEtaleInverseImageRing B S hS g).obj (smallEtaleRingedTopos B S hS W).O)) _
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
       (fibreRingIso ρ g (smallEtaleRingedTopos B S hS W).O))
 
 /-- Restriction along `ρ` of modules over `g⁻¹𝒪_W` is faithful. -/
 instance faithful_fibreScalarRes : (fibreScalarRes ρ g).Faithful := by
   have := isDenseSubsite_smallEtalePostcomp_of_iso B S hS ρ
   exact SheafOfModules.faithful_pushforward_of_iso
-      (R := (sheafCompose (SmallEtale.topology B S hS X₀.1)
+      (R := (sheafCompose (SmallEtale.topology B S hS X₀.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
       ((smallEtaleInverseImageRing B S hS g).obj (smallEtaleRingedTopos B S hS W).O)) _
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
       (fibreRingIso ρ g (smallEtaleRingedTopos B S hS W).O))
 
 /-- **Restriction along `ρ` commutes with restriction of scalars along the structure maps**:
@@ -193,26 +201,26 @@ both composites send an `𝒪_{X₀}`-module to its sections over the charts `ρ
 étale restriction. -/
 def fibreResCommIso :
     fibreModuleRes ρ ⋙ SheafOfModules.restrictScalars
-        ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+        ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
           (structureSharpInverseImage B S hS (ρ.hom ≫ g))) ≅
       SheafOfModules.restrictScalars
-          ((sheafCompose (SmallEtale.topology B S hS X₀.1)
+          ((sheafCompose (SmallEtale.topology B S hS X₀.obj)
             (forget₂ CommRingCat.{u} RingCat.{u})).map (structureSharpInverseImage B S hS g)) ⋙
         fibreScalarRes ρ g :=
   SheafOfModules.pushforwardRestrictScalarsIso
-    (O := (sheafCompose (SmallEtale.topology B S hS X₀.1)
+    (O := (sheafCompose (SmallEtale.topology B S hS X₀.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X₀).O)
-    (A := (sheafCompose (SmallEtale.topology B S hS X₀.1)
+    (A := (sheafCompose (SmallEtale.topology B S hS X₀.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((smallEtaleInverseImageRing B S hS g).obj (smallEtaleRingedTopos B S hS W).O))
-    (O' := (sheafCompose (SmallEtale.topology B S hS X.1)
+    (O' := (sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)
-    (A' := (sheafCompose (SmallEtale.topology B S hS X.1)
+    (A' := (sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((smallEtaleInverseImageRing B S hS (ρ.hom ≫ g)).obj (smallEtaleRingedTopos B S hS W).O))
     _ _ _ _ (by
       have h := congrArg
-        (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         (etaleRestrictionRingComparison B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ) g).comm
       rw [Functor.map_comp, Functor.map_comp] at h
       exact h)
@@ -224,11 +232,11 @@ end RingTransport
 section IdealTransport
 
 variable {X X₀ : AlgebraicSpaces B S hS} (ρ : X ≅ X₀)
-  (g : X₀ ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+  (g : X₀ ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- The image of a section of the base ideal of `problem (ρ ≫ g)` in the restriction of
 `g⁻¹t⁻¹𝒪_{Y'}`. -/
-abbrev fibreIdealImage (U : (SmallEtale B S hS X.1)ᵒᵖ)
+abbrev fibreIdealImage (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (m : (problem (ρ.hom ≫ g) hZ).I.val.obj U) :
     ((smallEtaleInverseImageRing B S hS g).obj (baseExtension hZ).extension).obj.obj
       ((smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).op.obj U) :=
@@ -239,7 +247,7 @@ abbrev fibreIdealImage (U : (SmallEtale B S hS X.1)ᵒᵖ)
 
 /-- The image `fibreIdealImage` of a section of the base ideal of `problem (ρ ≫ g)` is killed by
 the reduction `g⁻¹t⁻¹𝒪_{Y'} ⟶ g⁻¹𝒪_Y`. -/
-theorem fibreIdealImage_reduction (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem fibreIdealImage_reduction (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (m : (problem (ρ.hom ≫ g) hZ).I.val.obj U) :
     ((smallEtaleInverseImageRing B S hS g).map (baseExtension hZ).reduction).hom.app _
       (fibreIdealImage hZ ρ g U m) = 0 := by
@@ -258,7 +266,7 @@ theorem fibreIdealImage_reduction (U : (SmallEtale B S hS X.1)ᵒᵖ)
 /-- **The base ideal of `problem (ρ ≫ g)`, read on the restriction of that of `problem g`**: a
 section is sent to the unique section of the base ideal of `problem g` over `ρ(U)` with the same
 image in `g⁻¹t⁻¹𝒪_{Y'}`, read through `fibreRingIso`. -/
-def fibreIdealApp (U : (SmallEtale B S hS X.1)ᵒᵖ) (m : (problem (ρ.hom ≫ g) hZ).I.val.obj U) :
+def fibreIdealApp (U : (SmallEtale B S hS X.obj)ᵒᵖ) (m : (problem (ρ.hom ≫ g) hZ).I.val.obj U) :
     (problem g hZ).I.val.obj
       ((smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).op.obj U) :=
   ((problem g hZ).idealUniversal _ (fibreIdealImage hZ ρ g U m)
@@ -266,7 +274,7 @@ def fibreIdealApp (U : (SmallEtale B S hS X.1)ᵒᵖ) (m : (problem (ρ.hom ≫ 
 
 /-- The section `fibreIdealApp` of the base ideal of `problem g` has image `fibreIdealImage` in
 `g⁻¹t⁻¹𝒪_{Y'}`. -/
-theorem incl_fibreIdealApp (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem incl_fibreIdealApp (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (m : (problem (ρ.hom ≫ g) hZ).I.val.obj U) :
     (show ((smallEtaleInverseImageRing B S hS g).obj (baseExtension hZ).extension).obj.obj
         ((smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).op.obj U) from
@@ -276,7 +284,7 @@ theorem incl_fibreIdealApp (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (fibreIdealImage_reduction hZ ρ g U m)).exists.choose_spec
 
 /-- Sections of the base ideal of `problem g` are determined by their image. -/
-theorem fibreIdeal_ext {V : (SmallEtale B S hS X₀.1)ᵒᵖ} {n n' : (problem g hZ).I.val.obj V}
+theorem fibreIdeal_ext {V : (SmallEtale B S hS X₀.obj)ᵒᵖ} {n n' : (problem g hZ).I.val.obj V}
     (h : (show ((smallEtaleInverseImageRing B S hS g).obj (baseExtension hZ).extension).obj.obj V
         from (problem g hZ).idealInclusion.val.app V n) =
       (problem g hZ).idealInclusion.val.app V n') : n = n' := by

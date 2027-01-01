@@ -139,15 +139,14 @@ def gammaTensorMap (F G : S.Modules) (V : S.Opens) :
     gammaTensorMap F G V (a ⊗ₜ[Γ(S, V)] b) = gammaTmul F G V a b :=
   rfl
 
-/-- The canonical map is the sheafification unit, in the `Stacks.RingedSpace.tensorSheafUnit`
-spelling that the comparison lemmas of
+/-- The canonical map is the unit of the sealed sheafification adjunction
+`Stacks.SheafOfModules.Tensor.sheafificationAdjunction`, the spelling that the comparison lemmas of
 `Stacks.AlgebraicGeometry.RestrictionSections` are stated in. -/
 theorem gammaTensorMap_tmul_eq_unit (F G : S.Modules) (V : S.Opens)
     (a : Γ(F, V)) (b : Γ(G, V)) :
     gammaTensorMap F G V (a ⊗ₜ[Γ(S, V)] b) =
-      Hom.app ((PresheafOfModules.sheafificationAdjunction.{u}
-          (R := Stacks.RingedSpace.structureRingSheaf (S.toRingedSpace))
-          (𝟙 (Stacks.RingedSpace.structureRingSheaf (S.toRingedSpace)).obj)).unit.app
+      Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+          ⟨S.toRingedSpace.presheaf, S.toRingedSpace.IsSheaf⟩).unit.app
           (PresheafOfModules.tensorObj (O := (S.toRingedSpace).presheaf)
             ((ofScheme F)).val ((ofScheme G)).val))
         (op V) (a ⊗ₜ b) :=
@@ -207,15 +206,12 @@ same two sections, read over the image `j(⊤)` of `⊤`. -/
 theorem chartComparisonInv_unit_tmul (hV : IsAffineOpen V) (F G : S.Modules)
     (a : Γ(resMod hV F, ⊤)) (b : Γ(resMod hV G, ⊤)) :
     chartComparisonInv hV F G
-        (Hom.app ((PresheafOfModules.sheafificationAdjunction.{u}
-            (R := Stacks.RingedSpace.structureRingSheaf ((Spec Γ(S, V)).toRingedSpace))
-            (𝟙 (Stacks.RingedSpace.structureRingSheaf
-              ((Spec Γ(S, V)).toRingedSpace)).obj)).unit.app
+        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+            ⟨(Spec Γ(S, V)).toRingedSpace.presheaf, (Spec Γ(S, V)).toRingedSpace.IsSheaf⟩).unit.app
             (PresheafOfModules.tensorObj (O := ((Spec Γ(S, V)).toRingedSpace).presheaf)
               ((resMod hV F)).val ((resMod hV G)).val)) (op ⊤) (a ⊗ₜ b)) =
-      Hom.app ((PresheafOfModules.sheafificationAdjunction.{u}
-          (R := Stacks.RingedSpace.structureRingSheaf (S.toRingedSpace))
-          (𝟙 (Stacks.RingedSpace.structureRingSheaf (S.toRingedSpace)).obj)).unit.app
+      Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+          ⟨S.toRingedSpace.presheaf, S.toRingedSpace.IsSheaf⟩).unit.app
           (PresheafOfModules.tensorObj (O := (S.toRingedSpace).presheaf)
             ((ofScheme F)).val ((ofScheme G)).val))
         (op (hV.fromSpec ''ᵁ (⊤ : (Spec Γ(S, V)).Opens))) (a ⊗ₜ b) := by
@@ -262,9 +258,7 @@ theorem gammaTensorInv_eq (hV : IsAffineOpen V) (F G : S.Modules)
     [F.IsQuasicoherent] [G.IsQuasicoherent] (z : Γ(F, V) ⊗[Γ(S, V)] Γ(G, V)) :
     gammaTensorInv hV F G z = gammaTensorMap F G V z := by
   dsimp only [gammaTensorInv]
-  induction z using TensorProduct.induction_on with
-  | zero =>
-      rw [map_zero, map_zero, chartComparisonInv_zero, map_zero, map_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul a b =>
       rw [TensorProduct.congr_tmul, AffineTensorRecovery.gammaTensorEquiv_tmul]
       refine Eq.trans (congrArg (affineSectionsLinearEquiv (tensorMod F G) hV)
@@ -272,9 +266,8 @@ theorem gammaTensorInv_eq (hV : IsAffineOpen V) (F G : S.Modules)
       refine Eq.trans (affineSectionsLinearEquiv_eq hV (tensorMod F G) _) ?_
       refine Eq.trans (tensorSheafUnit_val_map (ofScheme F) (ofScheme G)
         (eqToHom (image_top_fromSpec hV).symm).op _ _) ?_
-      exact congrArg₂ (fun p q => Hom.app ((PresheafOfModules.sheafificationAdjunction.{u}
-          (R := Stacks.RingedSpace.structureRingSheaf (S.toRingedSpace))
-          (𝟙 (Stacks.RingedSpace.structureRingSheaf (S.toRingedSpace)).obj)).unit.app
+      exact congrArg₂ (fun p q => Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+          ⟨S.toRingedSpace.presheaf, S.toRingedSpace.IsSheaf⟩).unit.app
           (PresheafOfModules.tensorObj (O := (S.toRingedSpace).presheaf)
             ((ofScheme F)).val ((ofScheme G)).val)) (op V) (p ⊗ₜ q))
         (((affineSectionsLinearEquiv_eq hV F _).symm).trans
@@ -332,8 +325,7 @@ theorem span_gammaTmul_eq_top (hV : IsAffineOpen V) (F G : S.Modules)
       Submodule.span Γ(S, V)
         (Set.range fun p : Γ(F, V) × Γ(G, V) => gammaTmul F G V p.1 p.2) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simpa only [map_zero] using Submodule.zero_mem _
+    induction z using TensorProduct.inductionOn with
     | tmul a b => exact Submodule.subset_span ⟨(a, b), rfl⟩
     | add z w hz hw => simpa only [map_add] using Submodule.add_mem _ hz hw
   refine le_antisymm le_top fun x _ => ?_

@@ -132,7 +132,7 @@ theorem hasPerfectStalks_extensionByZero {U X : Scheme.{u}} (j : U ⟶ X) [IsOpe
     rw [IsZero.iff_id_eq_zero]
     ext n : 1
     refine IsZero.eq_of_src ?_ _ _
-    show IsZero (((Scheme.pointSmallEtale s.hom).sheafFiber (A := ModuleCat.{u + 1} Λ)).obj
+    change IsZero (((Scheme.pointSmallEtale s.hom).sheafFiber (A := ModuleCat.{u + 1} Λ)).obj
       ((etaleModuleExtensionByZero.{u, 0} Λ j).obj (K.obj.X n)))
     have hd : Disjoint (Set.range s.hom.base) (Set.range j.base) := by
       rw [Set.disjoint_left]
@@ -185,8 +185,9 @@ def CohomologicalTraceFormula (Y : Over (Spec (.of k)))
     ∀ [Fintype (rationalPoints Y.hom)],
       perfectDerivedTrace Λ ⟨_, hp⟩ (DerivedCategory.Plus.ι.map
           (frobeniusRestrictionCohomologyEndo.{u, 0} Λ Y kbar p q hcard C)) =
-        ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hC (rationalGeometricPoint kbar y.1)⟩
-          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard y.1 C))
+        ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_,
+            hC (rationalGeometricPoint kbar y.val)⟩
+          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard y.val C))
 
 /-- **The trace formula only depends on the complex up to isomorphism.** -/
 theorem cohomologicalTraceFormula_of_iso {Y : Over (Spec (.of k))}
@@ -209,7 +210,7 @@ theorem cohomologicalTraceFormula_of_iso {Y : Over (Spec (.of k))}
   let e' : ∀ n, C.obj.X n ≅ C'.obj.X n := fun n =>
     (HomologicalComplex.eval _ (ComplexShape.up ℤ) n).mapIso ((ObjectProperty.ι _).mapIso e)
   refine Fintype.sum_congr _ _ fun y => ?_
-  exact perfectDerivedTrace_rationalPointStalkFrobenius_congr Λ kbar p q hcard y.1 e'
+  exact perfectDerivedTrace_rationalPointStalkFrobenius_congr Λ kbar p q hcard y.val e'
     (fun a b => (e.hom.hom.comm a b).symm) _ _
 
 /-- **Step 2 of [Stacks, Tag 03UG]: the trace formula on a finite étale `k`-scheme.** -/
@@ -300,12 +301,12 @@ theorem cohomologicalTraceFormula_directImage {Z Y : Over (Spec (.of k))} (i : Z
   · intro y hy
     refine perfectDerivedTrace_eq_zero_of_isZero Λ _ ?_ _
     refine Functor.map_isZero DerivedCategory.Q
-      (isZero_rationalPointStalkComplex_directImage Λ i.left kbar y.1 ?_ G)
+      (isZero_rationalPointStalkComplex_directImage Λ i.left kbar y.val ?_ G)
     rintro ⟨t, ht⟩
-    obtain ⟨g, hg⟩ := exists_lift_of_isPreimmersion i.left y.1 t ht
-    exact hy ⟨⟨g, by rw [← Over.w i, ← Category.assoc, hg]; exact y.2⟩, Subtype.ext hg⟩
+    obtain ⟨g, hg⟩ := exists_lift_of_isPreimmersion i.left y.val t ht
+    exact hy ⟨⟨g, by rw [← Over.w i, ← Category.assoc, hg]; exact y.property⟩, Subtype.ext hg⟩
   · intro z
-    exact (perfectDerivedTrace_rationalPointStalkFrobenius_directImage Λ i.left kbar z.1 _ rfl
+    exact (perfectDerivedTrace_rationalPointStalkFrobenius_directImage Λ i.left kbar z.val _ rfl
       p q hcard G _ _).symm
 
 /-- **The trace formula for a complex supported on a finite étale closed subscheme**: if `C`

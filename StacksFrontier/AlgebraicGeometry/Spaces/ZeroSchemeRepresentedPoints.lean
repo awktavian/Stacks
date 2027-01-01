@@ -54,7 +54,8 @@ attribute [local instance 10000] smallEtaleModulesAbelian
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The global section of the zero morphism out of the structure sheaf is zero. -/
-theorem unitHomEquiv_zero {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2) :
+theorem unitHomEquiv_zero {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj
+    X.property) :
     M.unitHomEquiv 0 = 0 := by
   refine PresheafOfModules.sections_ext _ _ fun U => ?_
   rw [SheafOfModules.unitHomEquiv_apply_coe]
@@ -63,7 +64,7 @@ theorem unitHomEquiv_zero {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S h
 /-- **The inverse image of a global section vanishes exactly when the inverse image of the
 morphism from the structure sheaf it defines does.** -/
 theorem modulePullbackSections_eq_zero_iff {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections) :
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections) :
     modulePullbackSections B S hS f L s = 0 ↔
       (modulePullback B S hS f).map (L.unitHomEquiv.symm s) = 0 := by
   rw [modulePullbackSections, ← unitHomEquiv_zero B S hS ((modulePullback B S hS f).obj L),
@@ -74,7 +75,7 @@ theorem modulePullbackSections_eq_zero_iff {X Y : AlgebraicSpaces B S hS} (f : Y
 /-- The inverse image of a morphism of modules along a composite vanishes exactly when the
 iterated inverse image does. -/
 theorem modulePullback_comp_map_eq_zero_iff {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) :
+    (g : Y ⟶ Z) {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) :
     (modulePullback B S hS (f ≫ g)).map φ = 0 ↔
       (modulePullback B S hS f).map ((modulePullback B S hS g).map φ) = 0 := by
   have n := (modulePullbackCompIso B S hS f g).hom.naturality φ
@@ -141,11 +142,11 @@ theorem range_yonedaEquiv_symm_le_iff {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
 /-- **The points of the zero scheme of a section**: a point `x ∈ X(b)` lies in `Z(s)` exactly when
 the inverse image along `x` of the morphism `𝒪_X ⟶ L` given by `s` vanishes (Stacks 0846 (2)). -/
 theorem mem_zeroScheme_iff_modulePullback_map_eq_zero (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : L.sections) {b : BigFppfOver B S hS} (x : X.1.obj (op b)) :
-    x ∈ (zeroScheme B S hS X L s).1.obj (op b) ↔
+    (s : L.sections) {b : BigFppfOver B S hS} (x : X.obj.obj (op b)) :
+    x ∈ (zeroScheme B S hS X L s).val.obj (op b) ↔
       (modulePullback B S hS (ObjectProperty.homMk (yonedaEquiv.symm x) :
         representedAlgebraicSpace B S hS b ⟶ X)).map (L.unitHomEquiv.symm s) = 0 := by
   rw [← modulePullbackSections_eq_zero_iff,

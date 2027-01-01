@@ -38,7 +38,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Pullback of global functions along the chart morphism named by a chart diagram is pullback
 along its vertical morphism. -/
 theorem chartPullback_indexOfChartDiagram_appTop {X Y : AlgebraicSpaces B S hS} (k : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 k.hom) (x : Γ(chartScheme d.V, ⊤)) :
+    (d : ChartDiagram B S hS X.obj Y.obj k.hom) (x : Γ(chartScheme d.V, ⊤)) :
     chartPullback B S hS k d.V (indexOfChartDiagram B S hS k d) x = d.schemeMap.appTop x := by
   rw [chartPullback, chartBaseChangeMap_indexOfChartDiagram]
   rfl
@@ -46,10 +46,10 @@ theorem chartPullback_indexOfChartDiagram_appTop {X Y : AlgebraicSpaces B S hS} 
 /-- Along an equality `f' = f` of morphisms, the chart components of `eqToHom _ ≫ φ` over `f`
 agree with those of `φ` over `f'` at indices with the same chart base change map. -/
 theorem inverseImageHomChartRingHom_eqToHom {X Y : AlgebraicSpaces B S hS} {f f' : X ⟶ Y}
-    (hf : f' = f) (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
+    (hf : f' = f) (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
     (φ : (smallEtaleRingedToposHom B S hS f').toToposHom.inverseImageRing.obj
-      (smallEtaleRingedTopos B S hS Y).O ⟶ A) (V : SmallEtale B S hS Y.1)
-    {T : SmallEtale B S hS X.1}
+      (smallEtaleRingedTopos B S hS Y).O ⟶ A) (V : SmallEtale B S hS Y.obj)
+    {T : SmallEtale B S hS X.obj}
     (a : (comparisonFunctor B S hS X).obj T ⟶ chartBaseChange B S hS f V)
     (a' : (comparisonFunctor B S hS X).obj T ⟶ chartBaseChange B S hS f' V)
     (ha : chartBaseChangeMap B S hS f V (StructuredArrow.mk a.op) =
@@ -105,9 +105,9 @@ theorem inverseImageHomChartRingHom_quotientSheafIso_hom (W : OverPresentation P
 /-- **`W' ⟶ X' ⟶ Y` is `W' ⟶ V ⟶ Y`** for a chart `W` of `X` over `U` and any chart diagram
 `W ⟶ V` over `f`. -/
 theorem thickenedChartHom_comp_thickeningQuotientToBase (W : OverPresentation P)
-    {V : SmallEtale B S hS Y.1}
-    (g : (SmallEtale.toOver B S hS X.1).obj W.obj ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (c : W.obj.1.hom ≫ f.hom = yoneda.map g ≫ V.1.hom) :
+    {V : SmallEtale B S hS Y.obj}
+    (g : (SmallEtale.toOver B S hS X.obj).obj W.obj ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (c : W.obj.obj.hom ≫ f.hom = yoneda.map g ≫ V.obj.hom) :
     ((E.thickenedChartFunctor P hU hR).obj W).obj.hom ≫
         (E.thickeningQuotientToBase P Q gU hgU gR hgt hgs hU hR).hom =
       yoneda.map (E.chartRealizedSchemeOverToBase ⟨W.obj, V, g, c⟩
@@ -115,15 +115,15 @@ theorem thickenedChartHom_comp_thickeningQuotientToBase (W : OverPresentation P)
   let a := Classical.choice W.property
   have hW := E.contains_chartRealizedScheme_of_hom a hU
   let d₀ := thickeningChartDiagram P Q gU hgU
-  let g₀ : (SmallEtale.toOver B S hS X.1).obj W.obj ⟶
-      (SmallEtale.toOver B S hS Y.1).obj (presentationChart Q) :=
-    (SmallEtale.toOver B S hS X.1).map a ≫ d₀.g
-  have ca : W.obj.1.hom ≫ f.hom = yoneda.map g₀ ≫ (presentationChart Q).1.hom :=
+  let g₀ : (SmallEtale.toOver B S hS X.obj).obj W.obj ⟶
+      (SmallEtale.toOver B S hS Y.obj).obj (presentationChart Q) :=
+    (SmallEtale.toOver B S hS X.obj).map a ≫ d₀.g
+  have ca : W.obj.obj.hom ≫ f.hom = yoneda.map g₀ ≫ (presentationChart Q).obj.hom :=
     (congrArg (· ≫ f.hom) (CostructuredArrow.w a.hom).symm).trans
       ((Category.assoc _ _ _).trans
-        ((congrArg (yoneda.map ((SmallEtale.toOver B S hS X.1).map a) ≫ ·) d₀.comm).trans
+        ((congrArg (yoneda.map ((SmallEtale.toOver B S hS X.obj).map a) ≫ ·) d₀.comm).trans
           ((Category.assoc _ _ _).symm.trans
-            (congrArg (· ≫ (presentationChart Q).1.hom) (yoneda.map_comp _ _).symm))))
+            (congrArg (· ≫ (presentationChart Q).obj.hom) (yoneda.map_comp _ _).symm))))
   have key : E.chartRealizedSchemeOverMap hS a hU hW ≫ E.thickeningChartToBase P Q gU hgU hU =
       E.chartRealizedSchemeOverToBase ⟨W.obj, presentationChart Q, g₀, ca⟩ hW := by
     refine BigFppfOver.map_toScheme_injective B S hS ?_
@@ -132,7 +132,7 @@ theorem thickenedChartHom_comp_thickeningQuotientToBase (W : OverPresentation P)
     refine (E.chartRealizedSchemeMap_comp_chartRealizedSchemeToBase E.toBase E.toBase_π
       d₀ ⟨W.obj, presentationChart Q, g₀, ca⟩ a (𝟙 _)
       ((Category.comp_id _).symm.trans (congrArg (_ ≫ ·)
-        ((SmallEtale.toOver B S hS Y.1).map_id _).symm))).trans ?_
+        ((SmallEtale.toOver B S hS Y.obj).map_id _).symm))).trans ?_
     exact (congrArg (_ ≫ ·) ((BigFppfOver.toScheme B S hS).map_id _)).trans (Category.comp_id _)
   change (yoneda.map (E.chartRealizedSchemeOverMap hS a hU hW) ≫
     E.thickeningQuotientMap P hU hR) ≫ _ = _
@@ -142,10 +142,10 @@ theorem thickenedChartHom_comp_thickeningQuotientToBase (W : OverPresentation P)
 
 omit E in
 /-- The restriction of a chart diagram to the whole of its target chart. -/
-theorem restrictChartOpens_top_comm (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
-    (SmallEtale.toOver B S hS X.1).map (chartOpensTopHom B S hS X d.U) ≫ d.g =
+theorem restrictChartOpens_top_comm (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (SmallEtale.toOver B S hS X.obj).map (chartOpensTopHom B S hS X d.U) ≫ d.g =
       (d.restrictChartOpens ⊤).g ≫
-        (SmallEtale.toOver B S hS Y.1).map (chartOpensTopHom B S hS Y d.V) := by
+        (SmallEtale.toOver B S hS Y.obj).map (chartOpensTopHom B S hS Y d.V) := by
   apply Over.OverMorphism.ext
   apply B.inclusion.map_injective
   change (d.schemeMap ⁻¹ᵁ ⊤).ι ≫ d.schemeMap = (d.schemeMap ∣_ ⊤) ≫ (⊤ : (chartScheme d.V).Opens).ι
@@ -153,7 +153,7 @@ theorem restrictChartOpens_top_comm (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
 
 /-- **The global sections of `W' ⟶ V` are the chart component of the algebra structure**, read on
 `W` through `𝒜(W) ⟶ 𝒜(W|_⊤) = Γ(W', ⊤)`. -/
-theorem chartRealizedSchemeToBase_appTop (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem chartRealizedSchemeToBase_appTop (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (x : Γ(chartScheme d.V, ⊤)) :
     (E.chartRealizedSchemeToBase E.toBase E.toBase_π d).appTop x =
       (E.chartRealizedSchemeΓIso d.U).hom
@@ -186,8 +186,8 @@ theorem toBase_eq_thickeningQuotientToBase :
     StructuredArrow.mk (Y := op W.obj) a.op
   let g₁ := chartBaseChangeMap B S hS f V j
   have c₁ := (chartDiagramOfIndex B S hS f V j).comm
-  let d : ChartDiagram B S hS X.1 Y.1 f.hom := ⟨W.obj, V, g₁, c₁⟩
-  let dh : ChartDiagram B S hS (E.thickeningQuotient hS P hU hR).1 Y.1 h.hom :=
+  let d : ChartDiagram B S hS X.obj Y.obj f.hom := ⟨W.obj, V, g₁, c₁⟩
+  let dh : ChartDiagram B S hS (E.thickeningQuotient hS P hU hR).obj Y.obj h.hom :=
     ⟨(E.thickenedChartFunctor P hU hR).obj W, V, E.chartRealizedSchemeOverToBase d hW,
       E.thickenedChartHom_comp_thickeningQuotientToBase P Q gU hgU gR hgt hgs hU hR W g₁ c₁⟩
   let tcd := E.thickenedChartDiagram P hU hR W

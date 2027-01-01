@@ -117,8 +117,8 @@ with `Spec (R[X] ⊗[R] R[X])`, addition is induced by the ring map sending
 lemma additionMorphism_pullbackSpecIso :
     (pullbackSpecIso (ULift.{u} ℤ) (Polynomial (ULift.{u} ℤ))
       (Polynomial (ULift.{u} ℤ))).inv ≫ additionMorphism =
-      Spec.map (CommRingCat.ofHom additionRingHom) := by
-  simp [additionMorphism]
+      Spec.map (CommRingCat.ofHom additionRingHom) :=
+  Iso.inv_hom_id_assoc _ _
 
 /-- The group-object structure on the affine line over the integers. -/
 @[stacks 022V "additive_group_scheme"]

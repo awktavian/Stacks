@@ -93,26 +93,26 @@ whether the restriction to charts is done before or after restricting along post
 def smallEtalePostcompComparisonSquare (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (smallEtaleToposEquiv B S hS Y).functor ⋙
         (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous (Type (u + 1))
-          (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) ≅
+          (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) ≅
       (spacesEtalePostcomp B S hS f hf).sheafPushforwardContinuous (Type (u + 1))
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
         (smallEtaleToposEquiv B S hS X).functor :=
   have : (comparisonFunctor B S hS X ⋙ spacesEtalePostcomp B S hS f hf).IsContinuous
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS Y) :=
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS Y) :=
     Functor.isContinuous_comp _ _ _ (SpacesEtale.topology B S hS X) _
   Functor.sheafPushforwardContinuousComp'
       (eqToIso (comparisonFunctor_smallEtalePostcomp B S hS f hf)) (Type (u + 1))
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
       (SpacesEtale.topology B S hS Y) ≪≫
     (Functor.sheafPushforwardContinuousComp (comparisonFunctor B S hS X)
-      (spacesEtalePostcomp B S hS f hf) (Type (u + 1)) (SmallEtale.topology B S hS X.1)
+      (spacesEtalePostcomp B S hS f hf) (Type (u + 1)) (SmallEtale.topology B S hS X.obj)
       (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y)).symm
 
 /-- Restriction of sheaves along postcomposition of charts is a left adjoint of the small étale
 direct image of `f`. -/
 def smallEtalePostcompAdjunctionPushforward (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) ⊣
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) ⊣
       (smallToposMorphism B S hS f).pushforward :=
   ((((smallEtaleToposEquiv B S hS Y).symm.toAdjunction.comp
         ((spacesEtalePostcompAdjunction B S hS f hf).sheafPushforwardContinuous
@@ -129,20 +129,20 @@ attached to the cocontinuous postcomposition functor on charts. -/
 def smallToposMorphism_pushforwardIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (smallToposMorphism B S hS f).pushforward ≅
       (smallEtalePostcomp B S hS f hf).sheafPushforwardCocontinuous (Type (u + 1))
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
   (smallEtalePostcompAdjunctionPushforward B S hS f hf).rightAdjointUniq
     ((smallEtalePostcomp B S hS f hf).sheafAdjunctionCocontinuous (Type (u + 1))
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1))
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj))
 
 /-- Sections of the small étale inverse image along an étale morphism over a chart `U ⟶ X` are
 the sections of the original sheaf over the composite chart `U ⟶ Y`. -/
 @[stacks 03LP "the formula on sections"]
 def smallToposMorphism_inverseImageObjObjIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)))
-    (U : SmallEtale B S hS X.1) :
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)))
+    (U : SmallEtale B S hS X.obj) :
     ((smallToposMorphism B S hS f).inverseImage.obj G).obj.obj (Opposite.op U) ≅
       G.obj.obj (Opposite.op ((smallEtalePostcomp B S hS f hf).obj U)) :=
-  (sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ⋙
+  (sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ⋙
     (evaluation _ (Type (u + 1))).obj (Opposite.op U)).mapIso
       ((smallToposMorphism_inverseImageIso B S hS f hf).app G)
 

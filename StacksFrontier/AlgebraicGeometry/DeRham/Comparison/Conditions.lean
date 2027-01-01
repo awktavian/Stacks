@@ -127,7 +127,7 @@ theorem tensor_hom_ext_of_isBasis
   refine tensor_hom_ext fun U a b => ?_
   obtain ⟨U⟩ := U
   have hc : ∀ x : U, ∃ V ∈ 𝔅, (x : Z.carrier) ∈ V ∧ V ≤ U := fun x =>
-    (Opens.isBasis_iff_nbhd.mp h𝔅) x.2
+    (Opens.isBasis_iff_nbhd.mp h𝔅) x.property
   choose W hW𝔅 hxW hWU using hc
   have key : ∀ (x : U) (θ : A ⊗ B ⟶ Q),
       Q.val.map (homOfLE (hWU x)).op (θ.val.app (op U) (tmul Z A B (op U) a b)) =

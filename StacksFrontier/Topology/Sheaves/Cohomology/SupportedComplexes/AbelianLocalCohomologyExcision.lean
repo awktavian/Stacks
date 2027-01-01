@@ -106,6 +106,10 @@ homological algebra it uses is tagged where it is proved ([Stacks, Tag 015Z] and
 * [Stacks Project, Tag 015Z](https://stacks.math.columbia.edu/tag/015Z)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopCat TopologicalSpace
@@ -251,7 +255,7 @@ def supportedSectionsToRestrict (F : X.Sheaf AddCommGrpCat.{u}) :
     (abelianRestrictOpen U).obj (supportedSectionsSheaf T F) ⟶
       supportedSectionsSheaf (preimageSubset U T) ((abelianRestrictOpen U).obj F) :=
   ⟨{ app := fun V => AddCommGrpCat.ofHom <| AddMonoidHom.mk'
-       (fun s => ⟨s.1, (mem_supportedSections_restrict_iff T U F V s.1).2 s.2⟩)
+       (fun s => ⟨s.val, (mem_supportedSections_restrict_iff T U F V s.val).2 s.property⟩)
        (by intro a b; apply Subtype.ext; rfl)
      naturality := by
        intro V W i
@@ -263,7 +267,7 @@ def supportedSectionsFromRestrict (F : X.Sheaf AddCommGrpCat.{u}) :
     supportedSectionsSheaf (preimageSubset U T) ((abelianRestrictOpen U).obj F) ⟶
       (abelianRestrictOpen U).obj (supportedSectionsSheaf T F) :=
   ⟨{ app := fun V => AddCommGrpCat.ofHom <| AddMonoidHom.mk'
-       (fun s => ⟨s.1, (mem_supportedSections_restrict_iff T U F V s.1).1 s.2⟩)
+       (fun s => ⟨s.val, (mem_supportedSections_restrict_iff T U F V s.val).1 s.property⟩)
        (by intro a b; apply Subtype.ext; rfl)
      naturality := by
        intro V W i

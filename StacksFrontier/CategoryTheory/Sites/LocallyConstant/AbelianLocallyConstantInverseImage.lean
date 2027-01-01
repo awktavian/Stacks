@@ -224,12 +224,12 @@ public lemma isLocallyConstant_abelianInverseImage_of_smallSites
         fun W => by
           obtain ⟨I, Z, g, hg, hc⟩ := hG.exists_cover W
           exact ⟨I, Z, g, hg, hc⟩) U
-    refine ⟨Σ V : C, {g : V ⟶ U // T.1.arrows g}, fun p => p.1, fun p => p.2.1,
-      sieve_ofArrows_arrows_mem J _ T.2, fun p => ?_⟩
-    obtain ⟨i, ⟨x⟩⟩ := hT p.1 p.2.1 p.2.2
-    have := i.2
-    obtain ⟨E, ⟨c⟩⟩ := Sheaf.mem_essImage_of_isConstant (K.over i.1)
-      ((K.overPullback AddCommGrpCat.{w} i.1).obj G)
+    refine ⟨Σ V : C, {g : V ⟶ U // T.val.arrows g}, fun p => p.1, fun p => p.2.val,
+      sieve_ofArrows_arrows_mem J _ T.property, fun p => ?_⟩
+    obtain ⟨i, ⟨x⟩⟩ := hT p.1 p.2.val p.2.property
+    have := i.property
+    obtain ⟨E, ⟨c⟩⟩ := Sheaf.mem_essImage_of_isConstant (K.over i.val)
+      ((K.overPullback AddCommGrpCat.{w} i.val).obj G)
     exact ⟨E, ⟨abelianConstantIsoOverPullbackInverseImageOfSection J K f
       (Stacks.Topos.sectionHom J _ x) G E c⟩⟩
 

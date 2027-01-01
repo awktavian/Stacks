@@ -22,6 +22,15 @@ Stacks 0CTN to `E ⊗^𝐋 Lq^*𝒪(d)`.
 * `AlgebraicGeometry.Space.isPseudoCoherent_derivedModulePushforward_tensor_single_of_isInvertible`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -30,9 +39,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
   isGrothendieckAbelian_ringedToposStructureRingSheaf
@@ -41,7 +47,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T X P : Alg
 
 /-- The pullback of an invertible module along a morphism of algebraic spaces is invertible
 (Stacks 0B8P). -/
-theorem isInvertibleModule_pullbackModules (q : T ⟶ P) (L : Modules.{u, u} B S hS P.1 P.2)
+theorem isInvertibleModule_pullbackModules (q : T ⟶ P) (L : Modules.{u, u} B S hS P.obj P.property)
     (hL : IsInvertibleModule P L) :
     IsInvertibleModule T
       (((smallEtaleRingedToposHom B S hS q).toModulesHom.pullbackModules).obj L) :=
@@ -50,7 +56,7 @@ theorem isInvertibleModule_pullbackModules (q : T ⟶ P) (L : Modules.{u, u} B S
     (smallEtaleRingedToposHom B S hS q).toModulesHom _
 
 /-- An invertible module on an algebraic space is of finite presentation. -/
-theorem isFinitePresentation_of_isInvertibleModule (L : Modules.{u, u} B S hS T.1 T.2)
+theorem isFinitePresentation_of_isInvertibleModule (L : Modules.{u, u} B S hS T.obj T.property)
     (hL : IsInvertibleModule T L) : L.IsFinitePresentation :=
   Stacks.SheafOfModules.isFinitePresentation_of_isInvertible _ L hL
 
@@ -59,19 +65,19 @@ pseudo-coherent and `ℒ` a flat invertible module, by the perfectness part of S
 theorem isPseudoCoherent_derivedModulePushforward_tensor_single_of_isInvertible
     (p : T ⟶ X) (hpfl : IsFlat B S hS p.hom) (hppr : IsProper B S hS p.hom)
     (hpfp : IsFinitePresentation B S hS p.hom) (q : T ⟶ P)
-    (L : Modules.{u, u} B S hS P.1 P.2) (hL : IsInvertibleModule P L)
+    (L : Modules.{u, u} B S hS P.obj P.property) (hL : IsInvertibleModule P L)
     (hLf : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
       (O := (smallEtaleRingedTopos B S hS P).O) L)
-    (E : DerivedCategory (Modules.{u, u} B S hS T.1 T.2))
-    (hE : (smallEtaleRingedSite B S hS T.1 T.2).IsPseudoCoherent E) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent
+    (E : DerivedCategory (Modules.{u, u} B S hS T.obj T.property))
+    (hE : (smallEtaleRingedSite B S hS T.obj T.property).IsPseudoCoherent E) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent
       ((derivedModulePushforward B S hS p).obj
         (((smallEtaleDerivedTensor B S hS T).obj E).obj
           ((smallEtaleDerivedModulePullback B S hS q).obj
             ((DerivedCategory.singleFunctor _ 0).obj L)))) := by
   let L' := ((smallEtaleRingedToposHom B S hS q).toModulesHom.pullbackModules).obj L
   have hL' : IsInvertibleModule T L' := isInvertibleModule_pullbackModules q L hL
-  let G := (HomologicalComplex.single (Modules.{u, u} B S hS T.1 T.2)
+  let G := (HomologicalComplex.single (Modules.{u, u} B S hS T.obj T.property)
     (ComplexShape.up ℤ) 0).obj L'
   have hG : ∀ n, n ≠ 0 → IsZero (G.X n) := fun n hn =>
     HomologicalComplex.isZero_single_obj_X _ _ _ _ hn

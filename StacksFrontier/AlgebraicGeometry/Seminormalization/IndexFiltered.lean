@@ -183,12 +183,12 @@ theorem exists_cocone_maps_seminormalizationIndex
   have hftB : Algebra.FiniteType A B := Algebra.FiniteType.of_finitePresentation
   obtain ⟨s, hs⟩ := hftB.out
   let I : Ideal C :=
-    Ideal.span (Set.range fun b : {x : B // x ∈ s} => f.hom.hom b.1 - g.hom.hom b.1)
+    Ideal.span (Set.range fun b : {x : B // x ∈ s} => f.hom.hom b.val - g.hom.hom b.val)
   have hI_fg : I.FG := Submodule.fg_span (Set.finite_range _)
   have hIle : I ≤ nilradical C := Ideal.span_le.mpr <| by
     rintro _ ⟨b, rfl⟩
     exact mem_nilradical.2 <|
-      isNilpotent_sub_of_universalHomeomorphism A B C X.property.1 f.hom.hom g.hom.hom b.1
+      isNilpotent_sub_of_universalHomeomorphism A B C X.property.1 f.hom.hom g.hom.hom b.val
   have hI_nil : ∀ x ∈ I, IsNilpotent x := fun _ hx => mem_nilradical.1 (hIle hx)
   have hfpE : Algebra.FinitePresentation A (C ⧸ I) :=
     Algebra.FinitePresentation.quotient hI_fg

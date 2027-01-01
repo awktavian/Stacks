@@ -51,6 +51,11 @@ global sections of a direct image are global sections upstairs.
 * [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -59,7 +64,6 @@ universe u m
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -70,13 +74,13 @@ variable (B S hS) in
 /-- The global sections of an `𝒪_X`-module are its sections over a terminal étale chart: a
 compatible family is the family of restrictions of its value there. -/
 def moduleSectionsAddEquivOfIsTerminal {X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, m} B S hS X.1 X.2) {V : SmallEtale B S hS X.1} (hV : IsTerminal V) :
+    (M : Modules.{u, m} B S hS X.obj X.property) {V : SmallEtale B S hS X.obj} (hV : IsTerminal V) :
     M.sections ≃+ M.val.obj (op V) where
   toFun s := s.eval (op V)
   invFun a := ⟨fun W => M.val.map (hV.from W.unop).op a, fun {W _} g =>
     (PresheafOfModules.map_comp_apply M.val (hV.from W.unop).op g a).symm.trans
       (PresheafOfModules.congr_map_apply M.val (Quiver.Hom.unop_inj (hV.hom_ext _ _)) a)⟩
-  left_inv s := Subtype.ext (funext fun W => s.2 (hV.from W.unop).op)
+  left_inv s := Subtype.ext (funext fun W => s.property (hV.from W.unop).op)
   right_inv a :=
     (PresheafOfModules.congr_map_apply M.val
       (congrArg Quiver.Hom.op (hV.hom_ext (hV.from V) (𝟙 V))) a).trans
@@ -87,7 +91,7 @@ def moduleSectionsAddEquivOfIsTerminal {X : AlgebraicSpaces B S hS}
 variable (B S hS) in
 /-- Equal geometric points have the same stalks. -/
 def geometricModuleStalkAddEquivOfEq (X : AlgebraicSpaces B S hS)
-    {y z : GeometricPoint B S hS X.1} (h : y = z) (M : Modules.{u, m} B S hS X.1 X.2) :
+    {y z : GeometricPoint B S hS X.obj} (h : y = z) (M : Modules.{u, m} B S hS X.obj X.property) :
     geometricModuleStalk B S hS X y M ≃+ geometricModuleStalk B S hS X z M := by
   subst h
   exact AddEquiv.refl _
@@ -97,21 +101,21 @@ def geometricModuleStalkAddEquivOfEq (X : AlgebraicSpaces B S hS)
 /-- **The strict henselization `Spec(𝒪_{X, x̄})` of an algebraic space at a geometric point**, as
 an algebraic space over `S`: the represented presheaf of
 `AlgebraicGeometry.Space.strictHenselizationObj`. -/
-abbrev strictHenselizationSpace (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1) :
+abbrev strictHenselizationSpace (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj) :
     AlgebraicSpaces B S hS :=
-  ⟨yoneda.obj (strictHenselizationObj X.2 x), isAlgebraicSpace_yoneda B S hS _⟩
+  ⟨yoneda.obj (strictHenselizationObj X.property x), isAlgebraicSpace_yoneda B S hS _⟩
 
 /-- **The canonical morphism `Spec(𝒪_{X, x̄}) ⟶ X`** of Stacks 04KG, as a morphism of algebraic
 spaces. -/
-abbrev strictHenselizationSpaceHom (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1) :
+abbrev strictHenselizationSpaceHom (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj) :
     strictHenselizationSpace X x ⟶ X :=
-  ObjectProperty.homMk (strictHenselizationToSpace X.2 x)
+  ObjectProperty.homMk (strictHenselizationToSpace X.property x)
 
 /-! ### Flat base change along `Spec(𝒪_{X, x̄}) ⟶ X` in degree zero -/
 
 variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hqc : IsQuasiCompact B S hS f.hom)
-  (hqs : IsQuasiSeparated B S hS f.hom) (x : GeometricPoint B S hS X.1)
-  (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : G.IsQuasicoherentOnSite)
+  (hqs : IsQuasiSeparated B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+  (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : G.IsQuasicoherentOnSite)
 
 /-- **Stacks 073K, part (1), in degree zero, along `h : Spec(𝒪_{X, x̄}) ⟶ X`**: for the cartesian
 square with `p : Y ×_X Spec(𝒪_{X, x̄}) ⟶ Y` and `f' : Y ×_X Spec(𝒪_{X, x̄}) ⟶ Spec(𝒪_{X, x̄})`,
@@ -134,7 +138,7 @@ def strictHenselizationFlatBaseChangeIso :
       ((modulePushforward B S hS f).rightDerivedZeroIsoSelf.app G).symm ≪≫
     @asIso _ _ _ _ _ (isIso_higherDirectImageBaseChangeMap_of_isFlat
       (IsPullback.of_hasPullback f (strictHenselizationSpaceHom X x))
-      (isFlat_strictHenselizationToSpace X.2 x) hqc hqs G hG 0) ≪≫
+      (isFlat_strictHenselizationToSpace X.property x) hqc hqs G hG 0) ≪≫
     (modulePushforward B S hS
       (pullback.snd f (strictHenselizationSpaceHom X x))).rightDerivedZeroIsoSelf.app _
 
@@ -164,22 +168,23 @@ def directImageGeometricStalkAddEquiv :
       ((modulePullback B S hS (pullback.fst f (strictHenselizationSpaceHom X x))).obj
         G).sections :=
   (geometricModuleStalkAddEquivOfEq B S hS X
-      (geometricPointMap_strictHenselizationGeometricPoint X.2 x) _).symm.trans <|
+      (geometricPointMap_strictHenselizationGeometricPoint X.property x) _).symm.trans <|
   (ModuleCat.extendScalarsRingEquivAddEquiv (RingEquiv.ofBijective _
-      (bijective_etaleLocalRingMap_strictHenselizationToSpace X.2 x)) _).trans <|
+      (bijective_etaleLocalRingMap_strictHenselizationToSpace X.property x)) _).trans <|
   (geometricModuleStalkPullbackIso B S hS (strictHenselizationSpaceHom X x)
-      (strictHenselizationGeometricPoint X.2 x)
+      (strictHenselizationGeometricPoint X.property x)
       ((modulePushforward B S hS f).obj G)).symm.toLinearEquiv.toAddEquiv.trans <|
   (AddEquiv.ofBijective (geometricModuleStalkGerm B S hS (strictHenselizationSpace X x)
-      (strictHenselizationGeometricPoint X.2 x) _ (strictHenselizationIdNeighborhood X.2 x))
+      (strictHenselizationGeometricPoint X.property x) _
+          (strictHenselizationIdNeighborhood X.property x))
       (bijective_geometricModuleStalkGerm_of_isInitial B S hS _ _ _
-        (isInitialStrictHenselizationIdNeighborhood X.2 x))).symm.trans <|
+        (isInitialStrictHenselizationIdNeighborhood X.property x))).symm.trans <|
   (moduleSectionsAddEquivOfIsTerminal B S hS _
-      (isTerminal_idChart B S hS (strictHenselizationObj X.2 x))).symm.trans <|
+      (isTerminal_idChart B S hS (strictHenselizationObj X.property x))).symm.trans <|
   ((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (strictHenselizationSpace X x).1
-          (strictHenselizationSpace X x).2).O)).mapIso
+        (smallEtaleRingedSite B S hS (strictHenselizationSpace X x).obj
+          (strictHenselizationSpace X x).property).O)).mapIso
       (strictHenselizationFlatBaseChangeIso f hqc hqs x G hG)).toLinearEquiv.toAddEquiv.trans <|
   ((globalSectionsModulePushforwardIso B S hS
       (pullback.snd f (strictHenselizationSpaceHom X x))).app _).addCommGroupIsoToAddEquiv

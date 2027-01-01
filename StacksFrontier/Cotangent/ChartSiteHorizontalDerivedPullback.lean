@@ -71,6 +71,9 @@ along the functor of the small model, taken at the same morphism of sheaves of r
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

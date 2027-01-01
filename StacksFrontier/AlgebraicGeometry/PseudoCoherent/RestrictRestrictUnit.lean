@@ -167,7 +167,7 @@ bounded, and it preserves being a direct summand of a finite free module. -/
 public theorem isStrictlyPerfect_compare {P : CochainComplex (OXMod.{u, u} (D.subspace)) ℤ}
     (hP : IsStrictlyPerfect P) :
     IsStrictlyPerfect (((D.compare).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) where
-  bounded := hP.bounded.subset fun _ hi hz => hi ((D.compare).isZero_obj hz)
+  bounded := hP.bounded.subset fun _ hi hz => hi ((D.compare).map_isZero hz)
   directSummand i := D.isDirectSummandOfFiniteFree_compare (hP.directSummand i)
 
 end CorrespondingOpens

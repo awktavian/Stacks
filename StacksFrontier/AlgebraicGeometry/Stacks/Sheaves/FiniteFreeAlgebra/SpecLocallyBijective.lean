@@ -94,10 +94,10 @@ theorem isLocallyBijective_specFiniteCover (U : BigFppfOver 𝒞 S hS)
   · intro g s t hst
     refine BigFppfOver.mem_overTopology_of_openSubObj 𝒞 S hS g.unop _ fun i => ?_
     have : IsAffine ((BigFppfOver.toScheme 𝒞 S hS).obj
-        (Over.mk (BigFppfOver.openSubHom 𝒞 S hS g.unop.left i.down.1.1 ≫ g.unop.hom)).left) :=
+        (Over.mk (BigFppfOver.openSubHom 𝒞 S hS g.unop.left i.down.1.val ≫ g.unop.hom)).left) :=
       BigFppfOver.isAffine_affineSubordinateCoverSlice_obj 𝒞 S hS g.unop i
     refine (bijective_morPresheafMap_app U a b (Opposite.op
-      (Over.mk (BigFppfOver.openSubHom 𝒞 S hS g.unop.left i.down.1.1 ≫ g.unop.hom)))).1 ?_
+      (Over.mk (BigFppfOver.openSubHom 𝒞 S hS g.unop.left i.down.1.val ≫ g.unop.hom)))).1 ?_
     rw [NatTrans.naturality_apply, NatTrans.naturality_apply, hst]
   · intro g s
     refine BigFppfOver.mem_overTopology_of_openSubObj 𝒞 S hS g _ fun i => ?_

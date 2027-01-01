@@ -101,7 +101,7 @@ theorem smallerBaseFormalSpectrumIso_ι (D : QuotientSystem B V hV A)
           ((BigAffineFppf.inclusion B V hV).obj (D.diagram.obj J)) ≫
         formalSpectrumInclusion (smallerBaseQuotientSystem B V S hV hS g D) J := by
   simp only [smallerBaseFormalSpectrumIso]
-  exact (ι_preservesColimitIso_hom_assoc _ _ J _).trans (HasColimit.isoOfNatIso_ι_hom _ J)
+  exact (ι_preservesColimitIso_hom_assoc _ _ J _).trans (HasColimit.ι_isoOfNatIso_hom _ J)
 
 /-- The comparison `AlgebraicGeometry.FormalSpace.smallerBaseFormalSpectrumIso` is compatible with
 the maps of formal spectra. -/
@@ -118,9 +118,9 @@ theorem smallerBaseFormalSpectrumIso_naturality [IsTopologicalRing A] [IsLinearT
   obtain ⟨I, hI⟩ := hA.1
   let K' := OrderDual.ofDual K
   let J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    ⟨I ⊓ Ideal.comap f.toRingHom K'.1,
-      hI.1.inter (K'.2.1.preimage f.continuous), fun x hx => hI.2 x (Ideal.mem_inf.mp hx).1⟩
-  have hJK : J.1 ≤ Ideal.comap f.toRingHom K'.1 := inf_le_right
+    ⟨I ⊓ Ideal.comap f.toRingHom K'.val,
+      hI.1.inter (K'.property.1.preimage f.continuous), fun x hx => hI.2 x (Ideal.mem_inf.mp hx).1⟩
+  have hJK : J.val ≤ Ideal.comap f.toRingHom K'.val := inf_le_right
   let Ψ := smallerBaseSheafFunctor B V S hV hS g
   have h1 := ((Ψ.map_comp _ _).symm.trans
     (congrArg Ψ.map (formalSpectrumMap_spec hA f J K' hJK))).trans (Ψ.map_comp _ _)

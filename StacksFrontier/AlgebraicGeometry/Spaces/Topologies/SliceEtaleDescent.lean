@@ -55,7 +55,7 @@ algebraic spaces is an étale covering in the sense of Stacks 041E. -/
 def IsEtaleSheafOnSlice : Prop :=
   ∀ (U : Over X) (E : PreZeroHypercover.{u + 2} U),
     IsEtaleCovering B S hS
-      (fun i ↦ (E.X i).left.1) (fun i ↦ (E.f i).left.hom) →
+      (fun i ↦ (E.X i).left.obj) (fun i ↦ (E.f i).left.hom) →
     Presieve.IsSheafFor F E.presieve₀
 
 /-- The fibre product of two morphisms of the slice category of algebraic spaces over `X`: the

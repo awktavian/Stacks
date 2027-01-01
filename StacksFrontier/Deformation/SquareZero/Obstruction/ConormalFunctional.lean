@@ -46,24 +46,24 @@ public noncomputable def reducedRelationDifference
       (Classical.choose (reducedRelation_has_lift D (x + y))) (lx + ly) ?_).trans
       (map_add _ lx ly)
     calc
-      _ = (x + y).1 := Classical.choose_spec (reducedRelation_has_lift D (x + y))
-      _ = x.1 + y.1 := rfl
-      _ = coefficientReduction D lx.1 + coefficientReduction D ly.1 := by rw [hx, hy]
-      _ = coefficientReduction D (lx + ly).1 := by
-        rw [show (lx + ly).1 = lx.1 + ly.1 from rfl, map_add]
+      _ = (x + y).val := Classical.choose_spec (reducedRelation_has_lift D (x + y))
+      _ = x.val + y.val := rfl
+      _ = coefficientReduction D lx.val + coefficientReduction D ly.val := by rw [hx, hy]
+      _ = coefficientReduction D (lx + ly).val := by
+        rw [show (lx + ly).val = lx.val + ly.val from rfl, map_add]
 
 /-- The coefficient reduction of a relation is a relation of the reduced presentation. -/
 private theorem coefficientReduction_mem_ker
     (D : CompatibleSquareZeroDeformationDiagram.{u₁, u₂, u₃, u₄,
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x : RingHom.ker (presentationToB D)) :
-    coefficientReduction D x.1 ∈ RingHom.ker (reducedPresentationToB D) := by
+    coefficientReduction D x.val ∈ RingHom.ker (reducedPresentationToB D) := by
   apply RingHom.mem_ker.mpr
-  have h := DFunLike.congr_fun (presentationToB_factor D) x.1
-  change reducedPresentationToB D (coefficientReduction D x.1) =
-    presentationToB D x.1 at h
+  have h := DFunLike.congr_fun (presentationToB_factor D) x.val
+  change reducedPresentationToB D (coefficientReduction D x.val) =
+    presentationToB D x.val at h
   rw [h]
-  exact RingHom.mem_ker.mp x.2
+  exact RingHom.mem_ker.mp x.property
 
 /-- The reduced relation difference of the coefficient reduction of a relation is its relation
 difference. -/
@@ -72,13 +72,13 @@ public theorem reducedRelationDifference_spec
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x : RingHom.ker (presentationToB D)) :
     reducedRelationDifference D
-      ⟨coefficientReduction D x.1, by
+      ⟨coefficientReduction D x.val, by
         apply RingHom.mem_ker.mpr
-        have h := DFunLike.congr_fun (presentationToB_factor D) x.1
-        change reducedPresentationToB D (coefficientReduction D x.1) =
-          presentationToB D x.1 at h
+        have h := DFunLike.congr_fun (presentationToB_factor D) x.val
+        change reducedPresentationToB D (coefficientReduction D x.val) =
+          presentationToB D x.val at h
         rw [h]
-        exact RingHom.mem_ker.mp x.2⟩ = relationDifference D x := by
+        exact RingHom.mem_ker.mp x.property⟩ = relationDifference D x := by
   let y : RingHom.ker (reducedPresentationToB D) := ⟨_, coefficientReduction_mem_ker D x⟩
   unfold reducedRelationDifference
   change relationDifference D (Classical.choose (reducedRelation_has_lift D y)) =
@@ -92,7 +92,7 @@ private theorem reducedRelationDifference_eq_of_eq_coefficientReduction
     (D : CompatibleSquareZeroDeformationDiagram.{u₁, u₂, u₃, u₄,
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x : RingHom.ker (reducedPresentationToB D)) (y : RingHom.ker (presentationToB D))
-    (h : x.1 = coefficientReduction D y.1) :
+    (h : x.val = coefficientReduction D y.val) :
     reducedRelationDifference D x = relationDifference D y := by
   rw [← reducedRelationDifference_spec D y]
   exact congrArg _ (Subtype.ext h)
@@ -104,19 +104,19 @@ public theorem reducedRelationDifference_mul
       v₁, v₂, v₃, v₄, w₁, w₂})
     (q : MvPolynomial D.S₁.B D.S₁.A)
     (x : RingHom.ker (reducedPresentationToB D)) :
-    reducedRelationDifference D ⟨q * x.1, by
+    reducedRelationDifference D ⟨q * x.val, by
       apply RingHom.mem_ker.mpr
-      rw [map_mul, RingHom.mem_ker.mp x.2, mul_zero]⟩ =
+      rw [map_mul, RingHom.mem_ker.mp x.property, mul_zero]⟩ =
       (reducedPresentationToB D q) • reducedRelationDifference D x := by
   obtain ⟨p, hp⟩ := coefficientReduction_surjective D q
   obtain ⟨y, hy⟩ := reducedRelation_has_lift D x
-  let z : RingHom.ker (presentationToB D) := ⟨p * y.1, by
+  let z : RingHom.ker (presentationToB D) := ⟨p * y.val, by
     apply RingHom.mem_ker.mpr
-    rw [map_mul, RingHom.mem_ker.mp y.2, mul_zero]⟩
+    rw [map_mul, RingHom.mem_ker.mp y.property, mul_zero]⟩
   rw [reducedRelationDifference_eq_of_eq_coefficientReduction D _ z
-    (by change q * x.1 = coefficientReduction D (p * y.1); rw [map_mul, hp, hy]),
+    (by change q * x.val = coefficientReduction D (p * y.val); rw [map_mul, hp, hy]),
     reducedRelationDifference_eq_of_eq_coefficientReduction D x y hy.symm]
-  change relationDifference D ⟨p * y.1, _⟩ =
+  change relationDifference D ⟨p * y.val, _⟩ =
     (reducedPresentationToB D q) • relationDifference D y
   rw [relationDifference_mul D p y]
   have h := DFunLike.congr_fun (presentationToB_factor D) p
@@ -136,7 +136,7 @@ public noncomputable def reducedRelationDifferenceLinear
     Module.compHom D.S₂.N (reducedPresentationToB D)
   refine { __ := reducedRelationDifference D, map_smul' := ?_ }
   intro p x
-  change reducedRelationDifference D ⟨p * x.1, _⟩ =
+  change reducedRelationDifference D ⟨p * x.val, _⟩ =
     (reducedPresentationToB D p) • reducedRelationDifference D x
   exact reducedRelationDifference_mul D p x
 
@@ -149,7 +149,7 @@ public theorem reducedRelationDifference_mul_eq_zero
   obtain ⟨lx, hx⟩ := reducedRelation_has_lift D x
   obtain ⟨ly, hy⟩ := reducedRelation_has_lift D y
   rw [reducedRelationDifference_eq_of_eq_coefficientReduction D (x * y) (lx * ly)
-    (by change x.1 * y.1 = coefficientReduction D (lx.1 * ly.1); rw [map_mul, hx, hy]),
+    (by change x.val * y.val = coefficientReduction D (lx.val * ly.val); rw [map_mul, hx, hy]),
     relationDifference_mul_eq_zero]
 
 /-- The reduced relation difference descends to the conormal module `J/J²` of the reduced

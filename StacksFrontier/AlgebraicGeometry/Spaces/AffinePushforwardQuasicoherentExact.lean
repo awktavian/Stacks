@@ -61,16 +61,16 @@ than stated.
 * [Stacks Project, Tag 03WF](https://stacks.math.columbia.edu/tag/03WF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
-counterpart leave a stuck universe constraint against modules in the pinned universe `u + 1`. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -87,7 +87,7 @@ limits, being the right adjoint of the adjunction of Stacks 03LU; epimorphy of t
 map is `AlgebraicGeometry.Space.epi_modulePushforward_map_of_isAffineHom`, the quotient being
 quasi-coherent by `AlgebraicGeometry.Space.isQuasicoherentOnSite_cokernel_unconditional`. -/
 theorem shortExact_map_modulePushforward_of_isAffineHom (h : Z ⟶ W)
-    (hh : IsAffineHom B S hS h.hom) (G : Modules.{u, u} B S hS Z.1 Z.2)
+    (hh : IsAffineHom B S hS h.hom) (G : Modules.{u, u} B S hS Z.obj Z.property)
     (hG : G.IsQuasicoherentOnSite) (K : G.Submodule)
     (hK : K.toSheafOfModules.IsQuasicoherentOnSite) :
     ((submoduleQuotientShortComplex B S hS Z G K).map
@@ -100,7 +100,7 @@ theorem shortExact_map_modulePushforward_of_isAffineHom (h : Z ⟶ W)
   have hGi : G.IsQuasicoherentOnSite := hG
   have hKi : K.toSheafOfModules.IsQuasicoherentOnSite := hK
   have hcok : (cokernel K.ι).IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_cokernel_unconditional B S hS Z.1 Z.2 K.ι
+    isQuasicoherentOnSite_cokernel_unconditional B S hS Z.obj Z.property K.ι
   exact { exact := ShortComplex.exact_of_f_is_kernel _ hfk
           mono_f := mono_of_isLimit_fork hfk
           epi_g := epi_modulePushforward_map_of_isAffineHom h hh hG hcok (cokernel.π K.ι) }
@@ -111,13 +111,13 @@ the inclusion of a quasi-coherent submodule of a quasi-coherent module.**
 The direct image of the short exact sequence is short exact, and the right-hand map of a short
 exact sequence in an abelian category is a cokernel of its left-hand map. -/
 theorem preservesCokernel_submoduleι_modulePushforward_of_isAffineHom (h : Z ⟶ W)
-    (hh : IsAffineHom B S hS h.hom) (G : Modules.{u, u} B S hS Z.1 Z.2)
+    (hh : IsAffineHom B S hS h.hom) (G : Modules.{u, u} B S hS Z.obj Z.property)
     (hG : G.IsQuasicoherentOnSite) (K : G.Submodule)
     (hK : K.toSheafOfModules.IsQuasicoherentOnSite) :
     PreservesColimit (parallelPair K.ι 0) (modulePushforward B S hS h) := by
   have hSE := shortExact_map_modulePushforward_of_isAffineHom B S hS h hh G hG K hK
   refine preservesColimit_of_preserves_colimit_cocone (cokernelIsCokernel K.ι) ?_
-  exact (CokernelCofork.isColimitMapCoconeEquiv _ (modulePushforward B S hS h)).2
+  exact (CokernelCofork.isColimitMapCoconeEquiv _ (modulePushforward B S hS h)).invFun
     hSE.gIsCokernel
 
 end AlgebraicGeometry.Space

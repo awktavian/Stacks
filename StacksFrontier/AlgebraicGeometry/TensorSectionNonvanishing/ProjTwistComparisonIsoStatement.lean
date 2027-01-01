@@ -74,8 +74,6 @@ namespace Stacks.AlgebraicGeometry.ProjTwistComparisonIso
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (m : ℕ) (R : Type u) [CommRing R]
 
@@ -134,7 +132,7 @@ theorem gradedModule_and_isIso_comparison
           (a : MvPolynomial (Fin (m + 1)) R) •
               DirectSum.of (twistSections (projectiveGrading m R) F) k s =
             DirectSum.of (twistSections (projectiveGrading m R) F) (e + k)
-              (gsmul (projectiveGrading m R) F a.2 k (e + k) rfl s)) ∧
+              (gsmul (projectiveGrading m R) F a.property k (e + k) rfl s)) ∧
       (∃! φ : associatedTwistSectionSheaf (projectiveGrading m R) F ⟶ F,
           ∀ p : PositiveElem (projectiveGrading m R),
             φ.val.app (op (positiveBasicOpen (projectiveGrading m R) p)) =

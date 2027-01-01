@@ -54,29 +54,29 @@ structure Situation.AffineChart where
   /-- The affine open of `S`. -/
   V : D.S.affineOpens
   /-- `U` lies over `V`. -/
-  le : U.1 ≤ D.f ⁻¹ᵁ V.1
+  le : U.val ≤ D.f ⁻¹ᵁ V.val
 
 namespace Situation.AffineChart
 
 variable {D} (c : D.AffineChart)
 
 /-- The functions on `U`. -/
-abbrev A : Type u := Γ(D.X, c.U.1)
+abbrev A : Type u := Γ(D.X, c.U.val)
 
 /-- The functions on `V`. -/
-abbrev R : Type u := Γ(D.S, c.V.1)
+abbrev R : Type u := Γ(D.S, c.V.val)
 
 /-- `Γ(X, U)` as a `Γ(S, V)`-algebra. -/
-abbrev algebraRA : Algebra c.R c.A := (D.f.appLE c.V.1 c.U.1 c.le).hom.toAlgebra
+abbrev algebraRA : Algebra c.R c.A := (D.f.appLE c.V.val c.U.val c.le).hom.toAlgebra
 
 /-- The Kähler differentials of `Γ(S, V) → Γ(X, U)`. -/
-abbrev ΩA : ModuleCat.{u} c.A := CommRingCat.KaehlerDifferential (D.f.appLE c.V.1 c.U.1 c.le)
+abbrev ΩA : ModuleCat.{u} c.A := CommRingCat.KaehlerDifferential (D.f.appLE c.V.val c.U.val c.le)
 
 /-- **The relative forms of `X` over `U`, as Kähler forms** `⋀^p Ω[Γ(X, U)⁄Γ(S, V)]`. -/
 abbrev formsX (p : ℕ) :
-    ModuleCat.of c.A Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1) ≅
+    ModuleCat.of c.A Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val) ≅
       ModuleCat.of c.A (⋀[c.A]^p c.ΩA) :=
-  Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso D.f c.U.2 c.V.2 c.le p
+  Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso D.f c.U.property c.V.property c.le p
 
 end Situation.AffineChart
 

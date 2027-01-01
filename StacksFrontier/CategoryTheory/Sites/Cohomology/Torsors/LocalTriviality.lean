@@ -188,8 +188,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{h} (Sheaf J AddCommGrpCat.{t})] in
 /-- An equivariant morphism of torsors preserves differences of sections. -/
-lemma torsorDifference_hom {F F' : AbelianTorsor H} (e : F.1.Hom F'.1) (V : Cᵒᵖ)
-    (x y : F.1.presheaf.obj V) :
+lemma torsorDifference_hom {F F' : AbelianTorsor H} (e : F.val.Hom F'.val) (V : Cᵒᵖ)
+    (x y : F.val.presheaf.obj V) :
     torsorDifference H F' V (e.hom.app V x) (e.hom.app V y) = torsorDifference H F V x y := by
   apply torsorDifference_eq_of_act
   exact (e.map_act V (Multiplicative.ofAdd (torsorDifference H F V x y)) y).symm.trans
@@ -200,7 +200,7 @@ omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{h} (Sheaf J AddCommGrpCat.{t})] 
 comparing the pairs `(x, x')` and `(y, y')` agree, both being a decomposition of the difference
 of `x` and `y'`. -/
 lemma torsorDifference_sub_comm (F : AbelianTorsor H)
-    (V : Cᵒᵖ) (x x' y y' : F.1.presheaf.obj V) :
+    (V : Cᵒᵖ) (x x' y y' : F.val.presheaf.obj V) :
     torsorDifference H F V x x' - torsorDifference H F V y y' =
       torsorDifference H F V x y - torsorDifference H F V x' y' := by
   rw [sub_eq_sub_iff_add_eq_add, ← torsorDifference_trans H F V x x' y',
@@ -209,16 +209,16 @@ lemma torsorDifference_sub_comm (F : AbelianTorsor H)
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{h} (Sheaf J AddCommGrpCat.{t})] in
 /-- The zero section of the coefficient sheaf acts trivially, the unit of the multiplicative
 group underlying it being the image of zero. -/
-lemma act_zero (F : AbelianTorsor H) (V : Cᵒᵖ) (y : F.1.presheaf.obj V) :
-    F.1.act V (Multiplicative.ofAdd (0 : H.obj.obj V)) y = y :=
-  F.1.one_act V y
+lemma act_zero (F : AbelianTorsor H) (V : Cᵒᵖ) (y : F.val.presheaf.obj V) :
+    F.val.act V (Multiplicative.ofAdd (0 : H.obj.obj V)) y = y :=
+  F.val.one_act V y
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{h} (Sheaf J AddCommGrpCat.{t})] in
 /-- Two sections of a torsor with vanishing difference are equal. -/
 lemma eq_of_torsorDifference_eq_zero (F : AbelianTorsor H) (V : Cᵒᵖ)
-    (x y : F.1.presheaf.obj V) (hxy : torsorDifference H F V x y = 0) : x = y :=
+    (x y : F.val.presheaf.obj V) (hxy : torsorDifference H F V x y = 0) : x = y :=
   (torsorDifference_act H F V x y).symm.trans
-    ((congrArg (fun a ↦ F.1.act V (Multiplicative.ofAdd a) y) hxy).trans (act_zero H F V y))
+    ((congrArg (fun a ↦ F.val.act V (Multiplicative.ofAdd a) y) hxy).trans (act_zero H F V y))
 
 end Difference
 
@@ -236,26 +236,26 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {U : C}
 /-- The restriction of the local section indexed by `k m` to the iterated fibre product indexed
 by the tuple `k`. -/
 def sectionRestriction (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 1) → E.I₀)
-    (m : Fin (n + 1)) : F.1.presheaf.obj (op (∏ᶜ fun j ↦ Over.mk (E.f (k j)))) :=
-  F.1.presheaf.map (Pi.π (fun j ↦ Over.mk (E.f (k j))) m).op (s (k m))
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 1) → E.I₀)
+    (m : Fin (n + 1)) : F.val.presheaf.obj (op (∏ᶜ fun j ↦ Over.mk (E.f (k j)))) :=
+  F.val.presheaf.map (Pi.π (fun j ↦ Over.mk (E.f (k j))) m).op (s (k m))
 
 omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{t}]
   [HasExt.{h} (Sheaf (J.over U) AddCommGrpCat.{t})] in
 /-- Restricting a local section along a face projection of an iterated fibre product is
 restricting it along the corresponding projection of the bigger product. -/
 lemma map_sectionRestriction (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 2) → E.I₀)
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 2) → E.I₀)
     (j : Fin (n + 2)) (m : Fin (n + 1)) :
-    F.1.presheaf.map (faceProjection E k j).op
+    F.val.presheaf.map (faceProjection E k j).op
         (sectionRestriction E G F s (fun b ↦ k (j.succAbove b)) m) =
       sectionRestriction E G F s k (j.succAbove m) := by
   have hc : faceProjection E k j ≫ Pi.π (fun b ↦ Over.mk (E.f (k (j.succAbove b)))) m =
       Pi.π (fun c ↦ Over.mk (E.f (k c))) (j.succAbove m) := Pi.lift_comp_π _ _
-  change F.1.presheaf.map (faceProjection E k j).op
-      (F.1.presheaf.map (Pi.π (fun b ↦ Over.mk (E.f (k (j.succAbove b)))) m).op
+  change F.val.presheaf.map (faceProjection E k j).op
+      (F.val.presheaf.map (Pi.π (fun b ↦ Over.mk (E.f (k (j.succAbove b)))) m).op
         (s (k (j.succAbove m)))) =
-    F.1.presheaf.map (Pi.π (fun c ↦ Over.mk (E.f (k c))) (j.succAbove m)).op
+    F.val.presheaf.map (Pi.π (fun c ↦ Over.mk (E.f (k c))) (j.succAbove m)).op
       (s (k (j.succAbove m)))
   rw [← Functor.map_comp_apply, ← op_comp, hc]
 
@@ -264,20 +264,20 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{
 /-- Restricting a restricted local section further along a morphism into the iterated fibre
 product is restricting the local section along the composite. -/
 lemma map_sectionRestriction_comp (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 1) → E.I₀)
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 1) → E.I₀)
     (m : Fin (n + 1)) {W : Over U} (g : W ⟶ (∏ᶜ fun j ↦ Over.mk (E.f (k j)))) :
-    F.1.presheaf.map g.op (sectionRestriction E G F s k m) =
-      F.1.presheaf.map (g ≫ Pi.π (fun j ↦ Over.mk (E.f (k j))) m).op (s (k m)) := by
-  change F.1.presheaf.map g.op
-      (F.1.presheaf.map (Pi.π (fun j ↦ Over.mk (E.f (k j))) m).op (s (k m))) = _
+    F.val.presheaf.map g.op (sectionRestriction E G F s k m) =
+      F.val.presheaf.map (g ≫ Pi.π (fun j ↦ Over.mk (E.f (k j))) m).op (s (k m)) := by
+  change F.val.presheaf.map g.op
+      (F.val.presheaf.map (Pi.π (fun j ↦ Over.mk (E.f (k j))) m).op (s (k m))) = _
   rw [← Functor.map_comp_apply, ← op_comp]
 
 omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{t}]
   [HasExt.{h} (Sheaf (J.over U) AddCommGrpCat.{t})] in
 /-- An equivariant morphism of torsors carries restricted local sections to restricted local
 sections. -/
-lemma sectionRestriction_hom {F F' : AbelianTorsor (G.over U)} (e : F.1.Hom F'.1)
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 1) → E.I₀)
+lemma sectionRestriction_hom {F F' : AbelianTorsor (G.over U)} (e : F.val.Hom F'.val)
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 1) → E.I₀)
     (m : Fin (n + 1)) :
     sectionRestriction E G F' (fun i ↦ e.hom.app _ (s i)) k m =
       e.hom.app _ (sectionRestriction E G F s k m) :=
@@ -287,7 +287,7 @@ lemma sectionRestriction_hom {F F' : AbelianTorsor (G.over U)} (e : F.1.Hom F'.1
 fibre product indexed by `(i₀, i₁)` it is the section of `G` carrying the restriction of
 `s_{i₀}` to the restriction of `s_{i₁}`. -/
 def transitionCochain (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) : cechCochain E G.obj 1 :=
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) : cechCochain E G.obj 1 :=
   fun k ↦ torsorDifference (G.over U) F (op (∏ᶜ fun j ↦ Over.mk (E.f (k j))))
     (sectionRestriction E G F s k 1) (sectionRestriction E G F s k 0)
 
@@ -297,7 +297,7 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] in
   /-- Restricting a difference of restricted local sections along a face projection is the
   difference of the corresponding restrictions along the bigger product. -/
   private lemma map_face_torsorDifference_sectionRestriction (F : AbelianTorsor (G.over U))
-      (s s' : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 2) → E.I₀)
+      (s s' : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) {n : ℕ} (k : Fin (n + 2) → E.I₀)
       (j : Fin (n + 2)) (m m' : Fin (n + 1)) :
       G.obj.map (faceProjection E k j).left.op
           (torsorDifference (G.over U) F (op (∏ᶜ fun b ↦ Over.mk (E.f (k (j.succAbove b)))))
@@ -314,7 +314,7 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{
 /-- The restriction of the transition cochain along a face projection is the difference of the
 two corresponding restricted local sections. -/
 lemma map_face_transitionCochain (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) (k : Fin 3 → E.I₀) (j : Fin 3) :
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) (k : Fin 3 → E.I₀) (j : Fin 3) :
     G.obj.map (faceProjection E k j).left.op
         (transitionCochain E G F s (fun b ↦ k (j.succAbove b))) =
       torsorDifference (G.over U) F (op (∏ᶜ fun c ↦ Over.mk (E.f (k c))))
@@ -327,7 +327,7 @@ omit [HasSheafify (J.over U) AddCommGrpCat.{t}]
 /-- **The transition cochain is a Čech `1`-cocycle.** Over a triple fibre product the three
 restricted differences compose, which is exactly the Čech cocycle identity. -/
 lemma transitionCochain_mem_cocycles1 (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) :
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) :
     transitionCochain E G F s ∈ cocycles1 E G.obj := by
   rw [mem_cocycles1_iff']
   intro k
@@ -337,12 +337,12 @@ lemma transitionCochain_mem_cocycles1 (F : AbelianTorsor (G.over U))
 /-- The Čech `1`-cocycle of differences of a family of local sections of a torsor. -/
 @[ega "IV 16.5.15" "special case", sga "4½ Cycle 1.1.2" "more general"]
 def transitionCocycle (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) : cocycles1 E G.obj :=
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) : cocycles1 E G.obj :=
   ⟨transitionCochain E G F s, transitionCochain_mem_cocycles1 E G F s⟩
 
 /-- The Čech `0`-cochain of differences of two families of local sections of a torsor. -/
 def sectionDifferenceCochain (F : AbelianTorsor (G.over U))
-    (s s' : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) : cechCochain E G.obj 0 :=
+    (s s' : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) : cechCochain E G.obj 0 :=
   fun l ↦ torsorDifference (G.over U) F (op (∏ᶜ fun j ↦ Over.mk (E.f (l j))))
     (sectionRestriction E G F s l 0) (sectionRestriction E G F s' l 0)
 
@@ -350,7 +350,7 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{
   [HasExt.{h} (Sheaf (J.over U) AddCommGrpCat.{t})] in
 /-- The restriction of the cochain of section differences along a face projection. -/
 lemma map_face_sectionDifferenceCochain (F : AbelianTorsor (G.over U))
-    (s s' : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) (k : Fin 2 → E.I₀) (j : Fin 2) :
+    (s s' : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) (k : Fin 2 → E.I₀) (j : Fin 2) :
     G.obj.map (faceProjection E k j).left.op
         (sectionDifferenceCochain E G F s s' (fun b ↦ k (j.succAbove b))) =
       torsorDifference (G.over U) F (op (∏ᶜ fun c ↦ Over.mk (E.f (k c))))
@@ -364,7 +364,7 @@ omit [HasSheafify (J.over U) AddCommGrpCat.{t}]
 cochains differ by the Čech coboundary of their cochain of differences. -/
 @[ega "IV 16.5.15" "special case"]
 lemma cechDifferential_sectionDifferenceCochain (F : AbelianTorsor (G.over U))
-    (s s' : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) :
+    (s s' : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) :
     cechDifferential E G.obj 0 (sectionDifferenceCochain E G F s s') =
       transitionCochain E G F s - transitionCochain E G F s' := by
   funext k
@@ -380,7 +380,7 @@ omit [HasSheafify (J.over U) AddCommGrpCat.{t}]
 @[stacks 0A6G "variant: independence of the chosen local sections; \
 the tag is Stacks.CechSite.cechH1ToSliceH_injective_and_range_eq", ega "IV 16.5.15" "special case"]
 lemma cls_transitionCocycle_congr (F : AbelianTorsor (G.over U))
-    (s s' : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) :
+    (s s' : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) :
     cls E G.obj (transitionCocycle E G F s) = cls E G.obj (transitionCocycle E G F s') :=
   QuotientAddGroup.eq_iff_sub_mem.mpr ((mem_coboundaries1_iff E G.obj _).mpr
     ⟨sectionDifferenceCochain E G F s s', cechDifferential_sectionDifferenceCochain E G F s s'⟩)
@@ -388,8 +388,8 @@ lemma cls_transitionCocycle_congr (F : AbelianTorsor (G.over U))
 omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{t}]
   [HasExt.{h} (Sheaf (J.over U) AddCommGrpCat.{t})] in
 /-- The transition cochain is carried along an equivariant morphism of torsors. -/
-lemma transitionCochain_hom {F F' : AbelianTorsor (G.over U)} (e : F.1.Hom F'.1)
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) :
+lemma transitionCochain_hom {F F' : AbelianTorsor (G.over U)} (e : F.val.Hom F'.val)
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) :
     transitionCochain E G F' (fun i ↦ e.hom.app _ (s i)) = transitionCochain E G F s := by
   funext k
   change torsorDifference (G.over U) F' _
@@ -406,8 +406,8 @@ torsor.** -/
 the tag is Stacks.CechSite.cechH1ToSliceH_injective_and_range_eq", ega "IV 16.5.15" "partial"]
 lemma cls_transitionCocycle_eq_of_isIsomorphic {F F' : AbelianTorsor (G.over U)}
     (hFF' : AbelianTorsor.IsIsomorphic F F')
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i))))
-    (s' : ∀ i, F'.1.presheaf.obj (op (Over.mk (E.f i)))) :
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i))))
+    (s' : ∀ i, F'.val.presheaf.obj (op (Over.mk (E.f i)))) :
     cls E G.obj (transitionCocycle E G F s) = cls E G.obj (transitionCocycle E G F' s') := by
   obtain ⟨e, -⟩ := hFF'
   exact (congrArg (cls E G.obj) (Subtype.ext (transitionCochain_hom E G e s).symm)).trans
@@ -429,7 +429,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {U : C}
 /-- A torsor under `G|_U` is *trivial on the members of* `𝒰` when its restriction to the
 localization of `(C/U, J.over U)` at each member `U_i → U` of the family is a trivial torsor. -/
 def IsTrivialOnMembers (F : AbelianTorsor (G.over U)) : Prop :=
-  ∀ i, (F.1.over (Over.mk (E.f i))).IsTrivial
+  ∀ i, (F.val.over (Over.mk (E.f i))).IsTrivial
 
 omit [HasProducts.{w} AddCommGrpCat.{t}]
   [∀ (n : ℕ) (i : Fin (n + 1) → E.I₀), HasProduct (fun j ↦ Over.mk (E.f (i j)))]
@@ -442,8 +442,8 @@ section over every member. -/
 the tag is Stacks.CechSite.cechH1ToSliceH_injective_and_range_eq", sga "3 IV 5.1.5" "(ii)"]
 theorem isTrivialOnMembers_iff (F : AbelianTorsor (G.over U)) :
     IsTrivialOnMembers E G F ↔
-      ∀ i, Nonempty (F.1.presheaf.obj (op (Over.mk (E.f i)))) :=
-  forall_congr' fun i ↦ PseudoTorsor.isTrivial_over_iff F.1 (Over.mk (E.f i))
+      ∀ i, Nonempty (F.val.presheaf.obj (op (Over.mk (E.f i)))) :=
+  forall_congr' fun i ↦ PseudoTorsor.isTrivial_over_iff F.val (Over.mk (E.f i))
 
 /-- An isomorphism class of torsors under `G|_U` is *locally trivial on* `𝒰` when it has a
 representative with a section over every member of the family, equivalently (by
@@ -451,7 +451,7 @@ representative with a section over every member of the family, equivalently (by
 torsor over every member. -/
 def IsLocallyTrivialOn (c : torsorIsoClasses (G.over U)) : Prop :=
   ∃ F : AbelianTorsor (G.over U), Quotient.mk (torsorSetoid (G.over U)) F = c ∧
-    ∀ i, Nonempty (F.1.presheaf.obj (op (Over.mk (E.f i))))
+    ∀ i, Nonempty (F.val.presheaf.obj (op (Over.mk (E.f i))))
 
 /-- The isomorphism classes of torsors under `G|_U` which are locally trivial on `𝒰`. -/
 def LocallyTrivialClass : Type _ :=
@@ -462,8 +462,8 @@ transition cocycle of any family of local sections of any representative with se
 members of the family. -/
 @[sga "4½ Cycle 1.1.2" "more general"]
 def cechClass (c : LocallyTrivialClass E G) : cechH1 E G.obj :=
-  cls E G.obj (transitionCocycle E G (Classical.choose c.2)
-    (fun i ↦ Classical.choice ((Classical.choose_spec c.2).2 i)))
+  cls E G.obj (transitionCocycle E G (Classical.choose c.property)
+    (fun i ↦ Classical.choice ((Classical.choose_spec c.property).2 i)))
 
 omit [HasSheafify (J.over U) AddCommGrpCat.{t}]
   [HasExt.{h} (Sheaf (J.over U) AddCommGrpCat.{t})] in
@@ -471,8 +471,8 @@ omit [HasSheafify (J.over U) AddCommGrpCat.{t}]
 of local sections of it. -/
 @[sga "4½ Cycle 1.1.2" "partial"]
 lemma cechClass_mk (F : AbelianTorsor (G.over U))
-    (hF : ∀ i, Nonempty (F.1.presheaf.obj (op (Over.mk (E.f i)))))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) :
+    (hF : ∀ i, Nonempty (F.val.presheaf.obj (op (Over.mk (E.f i)))))
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) :
     cechClass E G ⟨Quotient.mk (torsorSetoid (G.over U)) F, ⟨F, rfl, hF⟩⟩ =
       cls E G.obj (transitionCocycle E G F s) := by
   refine cls_transitionCocycle_eq_of_isIsomorphic E G ?_ _ s
@@ -484,14 +484,14 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{
 /-- A compatible family of sections over all objects of `C/U` has vanishing transition
 cochain: its restrictions to a fibre product along the two projections agree. -/
 lemma transitionCochain_eq_zero_of_sectionFamily (F : AbelianTorsor (G.over U))
-    (σ : ∀ W : (Over U)ᵒᵖ, F.1.presheaf.obj W)
-    (hσ : ∀ {W W' : (Over U)ᵒᵖ} (f : W ⟶ W'), F.1.presheaf.map f (σ W) = σ W') :
+    (σ : ∀ W : (Over U)ᵒᵖ, F.val.presheaf.obj W)
+    (hσ : ∀ {W W' : (Over U)ᵒᵖ} (f : W ⟶ W'), F.val.presheaf.map f (σ W) = σ W') :
     transitionCochain E G F (fun i ↦ σ (op (Over.mk (E.f i)))) = 0 := by
   funext k
   have heq : sectionRestriction E G F (fun i ↦ σ (op (Over.mk (E.f i)))) k 1 =
       sectionRestriction E G F (fun i ↦ σ (op (Over.mk (E.f i)))) k 0 := by
-    change F.1.presheaf.map _ (σ (op (Over.mk (E.f (k 1))))) =
-      F.1.presheaf.map _ (σ (op (Over.mk (E.f (k 0)))))
+    change F.val.presheaf.map _ (σ (op (Over.mk (E.f (k 1))))) =
+      F.val.presheaf.map _ (σ (op (Over.mk (E.f (k 0)))))
     rw [hσ, hσ]
   change torsorDifference (G.over U) F _ _ _ = 0
   rw [heq]
@@ -501,10 +501,10 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{
   [HasExt.{h} (Sheaf (J.over U) AddCommGrpCat.{t})] in
   /-- A trivial torsor has a family of local sections with vanishing transition cochain. -/
   private lemma exists_transitionCochain_eq_zero_of_isTrivial (F : AbelianTorsor (G.over U))
-      (hF : F.1.IsTrivial) :
-      ∃ s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i))), transitionCochain E G F s = 0 := by
+      (hF : F.val.IsTrivial) :
+      ∃ s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i))), transitionCochain E G F s = 0 := by
     obtain ⟨σ, hσ⟩ := (Stacks.Cohomology.Torsors.nonempty_globalSections_iff_sectionFamily
-      F.1.presheaf).1 (nonempty_globalSections_of_isTrivial F.1 hF)
+      F.val.presheaf).1 (nonempty_globalSections_of_isTrivial F.val hF)
     exact ⟨fun i ↦ σ (op (Over.mk (E.f i))),
       transitionCochain_eq_zero_of_sectionFamily E G F σ hσ⟩
 
@@ -515,8 +515,8 @@ local sections all of whose differences vanish. -/
 @[stacks 0A6G "variant: the trivial torsor has vanishing Čech class; \
 the tag is Stacks.CechSite.cechH1ToSliceH_injective_and_range_eq", ega "IV 16.5.15" "partial"]
 theorem cechClass_eq_zero_of_isTrivial (F : AbelianTorsor (G.over U))
-    (hF : F.1.IsTrivial)
-    (hs : ∀ i, Nonempty (F.1.presheaf.obj (op (Over.mk (E.f i))))) :
+    (hF : F.val.IsTrivial)
+    (hs : ∀ i, Nonempty (F.val.presheaf.obj (op (Over.mk (E.f i))))) :
     cechClass E G ⟨Quotient.mk (torsorSetoid (G.over U)) F, ⟨F, rfl, hs⟩⟩ = 0 := by
   obtain ⟨s, hs0⟩ := exists_transitionCochain_eq_zero_of_isTrivial E G F hF
   rw [cechClass_mk E G F hs s, cls_eq_zero_iff]
@@ -543,10 +543,10 @@ family of local sections vanishes then, for any object `W` of `C/U` and any two 
 the pair of morphisms factors through the fibre product of the two members, where the vanishing
 of the transition cochain says exactly that. -/
 lemma map_eq_of_transitionCochain_eq_zero (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i))))
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i))))
     (hs : transitionCochain E G F s = 0) {W : Over U} (k : Fin 2 → E.I₀)
     (a : W ⟶ Over.mk (E.f (k 0))) (b : W ⟶ Over.mk (E.f (k 1))) :
-    F.1.presheaf.map a.op (s (k 0)) = F.1.presheaf.map b.op (s (k 1)) := by
+    F.val.presheaf.map a.op (s (k 0)) = F.val.presheaf.map b.op (s (k 1)) := by
   let u : W ⟶ (∏ᶜ fun m ↦ Over.mk (E.f (k m))) :=
     Pi.lift (fun m ↦ match m with | 0 => a | 1 => b)
   have h0 : u ≫ Pi.π (fun m ↦ Over.mk (E.f (k m))) 0 = a := Pi.lift_comp_π _ _
@@ -580,13 +580,13 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{
 transition cochain, an arrow of the covering sieve carries a section of the torsor which is the
 restriction of the local section along *any* morphism to *any* member of the family. -/
 lemma exists_glueValue (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i))))
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i))))
     (hs : transitionCochain E G F s = 0) {W : Over U} (f : W ⟶ Over.mk (𝟙 U))
     (hf : E.sieve₀.arrows f.left) :
-    ∃ x : F.1.presheaf.obj (op W),
-      ∀ (i : E.I₀) (g : W ⟶ Over.mk (E.f i)), F.1.presheaf.map g.op (s i) = x := by
+    ∃ x : F.val.presheaf.obj (op W),
+      ∀ (i : E.I₀) (g : W ⟶ Over.mk (E.f i)), F.val.presheaf.map g.op (s i) = x := by
   obtain ⟨i, ⟨a⟩⟩ := exists_hom_over_member E f hf
-  exact ⟨F.1.presheaf.map a.op (s i),
+  exact ⟨F.val.presheaf.map a.op (s i),
     fun j b ↦ map_eq_of_transitionCochain_eq_zero E G F s hs ![j, i] b a⟩
 
 omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{t}]
@@ -599,16 +599,16 @@ a section is trivial by Stacks 03AI. -/
 the tag is Stacks.CechSite.cechH1ToSliceH_injective_and_range_eq"]
 theorem isTrivial_of_transitionCochain_eq_zero (hE : E.sieve₀ ∈ J U)
     (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i))))
-    (hs : transitionCochain E G F s = 0) : F.1.IsTrivial := by
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i))))
+    (hs : transitionCochain E G F s = 0) : F.val.IsTrivial := by
   classical
   let S : Sieve (Over.mk (𝟙 U)) := (Sieve.overEquiv (Over.mk (𝟙 U))).symm E.sieve₀
   have hmem : ∀ {W : Over U} {f : W ⟶ Over.mk (𝟙 U)}, S.arrows f → E.sieve₀.arrows f.left :=
     fun hf ↦ hf
-  let fam : Presieve.FamilyOfElements F.1.presheaf S.arrows :=
+  let fam : Presieve.FamilyOfElements F.val.presheaf S.arrows :=
     fun _ f hf ↦ Classical.choose (exists_glueValue E G F s hs f (hmem hf))
   have hfam : ∀ {W : Over U} (f : W ⟶ Over.mk (𝟙 U)) (hf : S.arrows f) (i : E.I₀)
-      (g : W ⟶ Over.mk (E.f i)), F.1.presheaf.map g.op (s i) = fam f hf :=
+      (g : W ⟶ Over.mk (E.f i)), F.val.presheaf.map g.op (s i) = fam f hf :=
     fun f hf ↦ Classical.choose_spec (exists_glueValue E G F s hs f (hmem hf))
   have hcompat : fam.Compatible := by
     intro Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ _
@@ -617,9 +617,9 @@ theorem isTrivial_of_transitionCochain_eq_zero (hE : E.sieve₀ ∈ J U)
     rw [← hfam f₁ h₁ i₁ a₁, ← hfam f₂ h₂ i₂ a₂, ← Functor.map_comp_apply,
       ← Functor.map_comp_apply, ← op_comp, ← op_comp]
     exact map_eq_of_transitionCochain_eq_zero E G F s hs ![i₁, i₂] (g₁ ≫ a₁) (g₂ ≫ a₂)
-  obtain ⟨x, -, -⟩ := (isSheaf_iff_isSheaf_of_type (J.over U) F.1.presheaf).1 F.1.isSheaf S
+  obtain ⟨x, -, -⟩ := (isSheaf_iff_isSheaf_of_type (J.over U) F.val.presheaf).1 F.val.isSheaf S
     (J.overEquiv_symm_mem_over (Over.mk (𝟙 U)) E.sieve₀ hE) fam hcompat
-  exact PseudoTorsor.isTrivial_of_terminal_section Over.mkIdTerminal F.1 x
+  exact PseudoTorsor.isTrivial_of_terminal_section Over.mkIdTerminal F.val x
 
 omit [HasProducts.{w} AddCommGrpCat.{t}] [HasSheafify (J.over U) AddCommGrpCat.{t}]
   [HasExt.{h} (Sheaf (J.over U) AddCommGrpCat.{t})] in
@@ -631,8 +631,8 @@ chosen to agree on all the fibre products. -/
 the tag is Stacks.CechSite.cechH1ToSliceH_injective_and_range_eq"]
 theorem isTrivial_iff_exists_transitionCochain_eq_zero (hE : E.sieve₀ ∈ J U)
     (F : AbelianTorsor (G.over U)) :
-    F.1.IsTrivial ↔
-      ∃ s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i))), transitionCochain E G F s = 0 := by
+    F.val.IsTrivial ↔
+      ∃ s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i))), transitionCochain E G F s = 0 := by
   exact ⟨exists_transitionCochain_eq_zero_of_isTrivial E G F,
     fun ⟨s, hs⟩ ↦ isTrivial_of_transitionCochain_eq_zero E G hE F s hs⟩
 

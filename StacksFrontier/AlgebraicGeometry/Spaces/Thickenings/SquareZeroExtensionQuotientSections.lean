@@ -51,7 +51,7 @@ variable (P : Presentation B S hS X.obj X.property)
 
 /-- **The chart diagram `W ⟶ W'` over `X ⟶ X'`** of a chart `W` of `X` over `U`. -/
 noncomputable def thickenedChartDiagram (W : OverPresentation P) :
-    ChartDiagram B S hS X.1 (E.thickeningQuotient hS P hU hR).1
+    ChartDiagram B S hS X.obj (E.thickeningQuotient hS P hU hR).obj
       (E.thickeningImmersion P hU hR).hom where
   U := W.obj
   V := (E.thickenedChartFunctor P hU hR).obj W
@@ -61,20 +61,20 @@ noncomputable def thickenedChartDiagram (W : OverPresentation P) :
 
 /-- The chart diagram `W ⟶ W'` over `X ⟶ X'` is cartesian: `W = X ×_{X'} W'`. -/
 theorem isPullback_thickenedChartDiagram (W : OverPresentation P) :
-    IsPullback (E.thickenedChartDiagram P hU hR W).U.1.hom
+    IsPullback (E.thickenedChartDiagram P hU hR W).U.obj.hom
       (yoneda.map (E.thickenedChartDiagram P hU hR W).g) (E.thickeningImmersion P hU hR).hom
-      (E.thickenedChartDiagram P hU hR W).V.1.hom :=
+      (E.thickenedChartDiagram P hU hR W).V.obj.hom :=
   E.isPullback_thickenedChartHom P hU hR (Classical.choice W.property)
 
 /-- **Projecting the sections of `i_*𝒜` over `W'` to `W` is bijective**, for every sheaf of
 commutative rings `𝒜` on the small étale site of `X`: the chart `W` is an initial index of the
 limit computing those sections, `W` being `X ×_{X'} W'`. -/
 theorem bijective_ringChartProjection_thickenedChartDiagram
-    (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) (W : OverPresentation P) :
+    (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) (W : OverPresentation P) :
     Function.Bijective (ringDirectImageRanChartProjection B S hS (E.thickeningImmersion P hU hR) A
       (E.thickenedChartDiagram P hU hR W).V
       (indexOfChartDiagram B S hS _ (E.thickenedChartDiagram P hU hR W))) := by
-  let Q := (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).obj
+  let Q := (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).obj
     (ringSheafOf B S hS A)
   have e : ⇑(ringDirectImageRanChartProjection B S hS (E.thickeningImmersion P hU hR) A
       (E.thickenedChartDiagram P hU hR W).V
@@ -89,7 +89,7 @@ theorem bijective_ringChartProjection_thickenedChartDiagram
 
 /-- **`(i_*𝒜)(W') ≃+* 𝒜(W)`** for a chart `W` of `X` over `U`, by projection. -/
 noncomputable def thickenedChartRingEquiv
-    (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) (W : OverPresentation P) :
+    (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) (W : OverPresentation P) :
     (ringDirectImageRan B S hS (E.thickeningImmersion P hU hR) A).obj.obj
         (op ((E.thickenedChartFunctor P hU hR).obj W)) ≃+*
       A.obj.obj (op W.obj) :=
@@ -97,7 +97,7 @@ noncomputable def thickenedChartRingEquiv
 
 /-- `thickenedChartRingEquiv` sends a section of `i_*𝒜` over `W'` to its projection to `𝒜(W)`. -/
 theorem thickenedChartRingEquiv_apply
-    (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) (W : OverPresentation P)
+    (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) (W : OverPresentation P)
     (x : (ringDirectImageRan B S hS (E.thickeningImmersion P hU hR) A).obj.obj
         (op ((E.thickenedChartFunctor P hU hR).obj W))) :
     E.thickenedChartRingEquiv P hU hR A W x =
@@ -108,12 +108,12 @@ theorem thickenedChartRingEquiv_apply
 
 /-- **`𝒜(W) ≅ Γ(W', ⊤)`**: the regular functions on the chart thickening `W'` are the sections of
 `𝒜` over the chart cut out by the whole of `W`, which is `W` itself (`chartOpensTopHom`). -/
-noncomputable def chartRealizedSchemeΓIso (W : SmallEtale B S hS X.1) :
+noncomputable def chartRealizedSchemeΓIso (W : SmallEtale B S hS X.obj) :
     E.A.obj.obj (op W) ≅ (E.chartRealizedScheme W).presheaf.obj (op ⊤) :=
   E.A.obj.mapIso (asIso (chartOpensTopHom B S hS X W)).op
 
 /-- The forward map of `chartRealizedSchemeΓIso` is restriction of `𝒜` along `chartOpensTopHom`. -/
-theorem chartRealizedSchemeΓIso_hom (W : SmallEtale B S hS X.1) :
+theorem chartRealizedSchemeΓIso_hom (W : SmallEtale B S hS X.obj) :
     (E.chartRealizedSchemeΓIso W).hom = E.A.obj.map (chartOpensTopHom B S hS X W).op :=
   rfl
 

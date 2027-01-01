@@ -141,7 +141,7 @@ theorem intersectProperly_coherentSheafCycle_pushforward (K : Type u) [Field K]
     (SheafOfModules.isClosed_supp _).inter (SheafOfModules.isClosed_supp G)
   have hTclosed : IsClosed T :=
     (SheafOfModules.isClosed_supp F).inter
-      ((SheafOfModules.isClosed_supp G).preimage f.base.hom.2)
+      ((SheafOfModules.isClosed_supp G).preimage f.base.hom.continuous_toFun)
   have hST : S ⊆ f.base '' T := by
     intro y hy
     obtain ⟨x, hxF, hxy⟩ :=

@@ -175,7 +175,7 @@ noncomputable def separationData_of_section {U : BigFppfOver B S hS}
      inv := ε.inv.val
      hom_inv_id := congrArg (fun h => Functor.Fiber.fiberInclusion.map h) ε.hom_inv_id
      inv_hom_id := congrArg (fun h => Functor.Fiber.fiberInclusion.map h) ε.inv_hom_id },
-   ε.hom.2⟩
+   ε.hom.property⟩
 
 /-- **The comparison 1-morphism `𝒮_U ×_{x, 𝒴, x} 𝒮_U ⟶ ℐ_𝒴 ×_𝒴 𝒮_U`**, for `x` a section of a
 1-morphism `q : 𝒴 ⟶ 𝒮_U`: the equivalence

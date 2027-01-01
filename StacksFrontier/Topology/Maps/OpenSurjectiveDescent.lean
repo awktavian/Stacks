@@ -156,7 +156,7 @@ theorem isClosedMap_of_isClosedMap_fibreProduct [TopologicalSpace B] [Topologica
     (hp : IsClosedMap fun z : {z : B × C // b z.1 = q z.2} ↦ z.val.1) :
     IsClosedMap q :=
   isClosedMap_of_isClosedMap_comm_of_isOpenMap_surjective
-    (fun z ↦ z.property) hb hbsurj (continuous_subtype_val.snd)
+    (fun z ↦ z.property) hb hbsurj (continuous_subtypeVal.snd)
     (fun y c h ↦ ⟨⟨(y, c), h⟩, rfl, rfl⟩) hp
 
 /-- Openness of a map can be tested after base change along an open surjection: if `b` is open
@@ -167,7 +167,7 @@ theorem isOpenMap_of_isOpenMap_fibreProduct [TopologicalSpace B] [TopologicalSpa
     (hp : IsOpenMap fun z : {z : B × C // b z.1 = q z.2} ↦ z.val.1) :
     IsOpenMap q :=
   isOpenMap_of_isOpenMap_comm_of_isOpenMap_surjective
-    (fun z ↦ z.property) hb hbsurj (continuous_subtype_val.snd)
+    (fun z ↦ z.property) hb hbsurj (continuous_subtypeVal.snd)
     (fun y c h ↦ ⟨⟨(y, c), h⟩, rfl, rfl⟩) hp
 
 end

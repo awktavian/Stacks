@@ -199,7 +199,7 @@ public theorem exists_chain_isImmediateSpecialization_fiber_eq_of_isClosed
       (V.ι ≫ g) p q hpq hq
   exact ⟨fun i ↦ V.ι (c i), by simpa only [hc0] using hιp,
     fun i ↦ isImmediateSpecialization_val_of_isOpen V.isOpen (hcstep i),
-    by simpa only [hclast] using hιq, fun i ↦ (c i).2⟩
+    by simpa only [hclast] using hιq, fun i ↦ (c i).property⟩
 
 /-- **Stacks 053V.** Let `f : X ⟶ S` be locally of finite type, let `x ⤳ x'` with `x'` closed in
 its own fibre and `x = x'` or `f x ≠ f x'`, and let `W` be a closed subset of the fibre `X_{f x}`

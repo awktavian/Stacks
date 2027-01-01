@@ -87,7 +87,7 @@ theorem subsingleton_localized_ker_mkLinearMap (q : Ideal R) [q.IsPrime] :
   refine subsingleton_of_forall_eq 0 fun c ↦ ?_
   induction c using LocalizedModule.induction_on with
   | h x s =>
-      obtain ⟨r, hrS, hr⟩ := LocalizedModule.mem_ker_mkLinearMap_iff.mp x.2
+      obtain ⟨r, hrS, hr⟩ := LocalizedModule.mem_ker_mkLinearMap_iff.mp x.property
       rw [← LocalizedModule.zero_mk s, LocalizedModule.mk_eq]
       refine ⟨⟨r, hrS⟩, ?_⟩
       simp only [smul_zero]
@@ -136,7 +136,7 @@ theorem exists_pow_smul_mem_ker_mkLinearMap [IsNoetherianRing R] [Module.Finite 
   have hlin : (LocalizedModule.mk (a • x) (1 : q.asIdeal.primeCompl) :
       LocalizedModule q.asIdeal.primeCompl M) = a • LocalizedModule.mk x 1 :=
     (LocalizedModule.mkLinearMap q.asIdeal.primeCompl M).map_smul a x
-  show LocalizedModule.mk (a • x) 1 = 0
+  change LocalizedModule.mk (a • x) 1 = 0
   rw [hlin, ← IsScalarTower.algebraMap_smul (Localization.AtPrime q.asIdeal) a]
   exact hmem
 
@@ -153,7 +153,7 @@ theorem support_quotient_ker_subset_zeroLocus [IsNoetherianRing R] [Module.Finit
   induction z using Submodule.Quotient.induction_on with
   | H x =>
       rw [Submodule.mem_bot]
-      show (LinearMap.ker (LocalizedModule.mkLinearMap q.asIdeal.primeCompl M)).mkQ (a • x) = 0
+      change (LinearMap.ker (LocalizedModule.mkLinearMap q.asIdeal.primeCompl M)).mkQ (a • x) = 0
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
       exact hn a ha x
 
@@ -261,7 +261,7 @@ theorem exact_map_iff_subsingleton_localized_quotient_range (S : Submonoid R)
     intro z
     induction z using LocalizedModule.induction_on with
     | h a s =>
-        rw [LocalizedModule.map_mk, LocalizedModule.map_mk, show φ (ι a) = 0 from a.2]
+        rw [LocalizedModule.map_mk, LocalizedModule.map_mk, show φ (ι a) = 0 from a.property]
         exact LocalizedModule.zero_mk s
   refine ⟨fun hex ↦ subsingleton_of_forall_eq 0 fun C ↦ ?_, fun hsub y ↦ ⟨fun hy ↦ ?_, ?_⟩⟩
   · obtain ⟨z, rfl⟩ := hmkQsurj C

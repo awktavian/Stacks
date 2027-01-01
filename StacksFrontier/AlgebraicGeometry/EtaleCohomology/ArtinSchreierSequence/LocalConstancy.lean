@@ -61,7 +61,7 @@ theorem prod_X_pow_sub_X (p : ℕ) [Fact p.Prime] :
   have hroots : (X ^ p - X : (ZMod p)[X]).roots = Finset.univ.val := by
     simpa [hcard] using FiniteField.roots_X_pow_card_sub_X (ZMod p)
   have key := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmonic
-    (by rw [hroots, FiniteField.X_pow_card_sub_X_natDegree_eq _ hp1]; simp [hcard])
+    (by rw [hroots, natDegree_X_pow_sub_X hp1]; simp [hcard])
   rw [hroots] at key
   exact key.symm
 

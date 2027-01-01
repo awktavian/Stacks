@@ -372,7 +372,7 @@ def compatibleAffineOpens : Type u :=
 /-- **The affine opens of `X` lying over an affine open of `S` form a basis.** Every point has an
 affine neighbourhood inside the preimage of an affine neighbourhood of its image. -/
 theorem isBasis_compatibleAffineOpens :
-    Opens.IsBasis (Set.range fun p : compatibleAffineOpens f ↦ (p.1.1 : X.Opens)) := by
+    Opens.IsBasis (Set.range fun p : compatibleAffineOpens f ↦ (p.val.1 : X.Opens)) := by
   refine Opens.isBasis_iff_nbhd.mpr fun {U x} hx ↦ ?_
   obtain ⟨V, hV, hfxV, -⟩ :=
     Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens (show f x ∈ (⊤ : S.Opens) from trivial)
@@ -509,17 +509,17 @@ functor on finite étale covers and the inclusion of the quasi-coherent algebras
 faithful, so they reflect it back to an isomorphism of covers. -/
 theorem isIso_comparison : IsIso (coequalizerBaseChangeComparison f a b) := by
   have h : ∀ p : compatibleAffineOpens f,
-      IsIso ((quasicoherentSectionsFunctor X (p.1.1 : X.Opens)).map
+      IsIso ((quasicoherentSectionsFunctor X (p.val.1 : X.Opens)).map
         ((finiteEtalePushforwardFunctor X).map
           (coequalizerBaseChangeComparison f a b).op)) :=
-    fun p ↦ isIso_sections_comparison f a b p.1.2.2 p.1.1.2 p.2
+    fun p ↦ isIso_sections_comparison f a b p.val.2.property p.val.1.property p.property
   have hsh : IsIso (((IsQuasicoherentAlgebra X).ι.map ((finiteEtalePushforwardFunctor X).map
       (coequalizerBaseChangeComparison f a b).op)).right) := by
     refine TopCat.Sheaf.isIso_iff_isIso_basis (isBasis_compatibleAffineOpens f) ?_
     intro i
     have h2 := h i
-    exact (CategoryTheory.Under.forget Γ(X, (i.1.1 : X.Opens))).map_isIso
-      ((quasicoherentSectionsFunctor X (i.1.1 : X.Opens)).map
+    exact (CategoryTheory.Under.forget Γ(X, (i.val.1 : X.Opens))).map_isIso
+      ((quasicoherentSectionsFunctor X (i.val.1 : X.Opens)).map
         ((finiteEtalePushforwardFunctor X).map (coequalizerBaseChangeComparison f a b).op))
   have h3 : IsIso ((CategoryTheory.Under.forget X.sheaf).map
       ((IsQuasicoherentAlgebra X).ι.map ((finiteEtalePushforwardFunctor X).map

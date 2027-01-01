@@ -52,9 +52,8 @@ open Stacks.AlgebraicGeometry.ProjShared Stacks.AlgebraicGeometry.ProjTwistChain
 
 namespace Stacks.AlgebraicGeometry.ProjTwistCompare
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -68,20 +67,20 @@ each point is a homogeneous fraction of equal degrees, whose numerator is homoge
 degree the degree-zero twist asks for. -/
 public def unitSection (U : (AlgebraicGeometry.Proj 𝒮).Opens)
     (r : Γ(AlgebraicGeometry.Proj 𝒮, U)) : (twistingSheaf 𝒮 0).val.obj (.op U) := by
-  refine ⟨fun x => (r.1 x).val, fun x => ?_⟩
-  obtain ⟨V, hxV, iV, k, num, den, hden, hw⟩ := r.2 x
-  refine ⟨V, hxV, iV, k, num.1, den.1, ?_, den.2, hden, ?_⟩
-  · simp [num.2]
+  refine ⟨fun x => (r.val x).val, fun x => ?_⟩
+  obtain ⟨V, hxV, iV, k, num, den, hden, hw⟩ := r.property x
+  refine ⟨V, hxV, iV, k, num.val, den.val, ?_, den.property, hden, ?_⟩
+  · simp [num.property]
   · intro y
-    have hwy : r.1 (iV y) = HomogeneousLocalization.mk ⟨k, num, den, hden y⟩ := hw y
-    change (r.1 (iV y)).val = LocalizedModule.mk num.1 ⟨den.1, hden y⟩
+    have hwy : r.val (iV y) = HomogeneousLocalization.mk ⟨k, num, den, hden y⟩ := hw y
+    change (r.val (iV y)).val = LocalizedModule.mk num.val ⟨den.val, hden y⟩
     rw [hwy]
     rfl
 
 /-- The defining formula for `unitSection`. -/
 public theorem unitSection_val (U : (AlgebraicGeometry.Proj 𝒮).Opens)
     (r : Γ(AlgebraicGeometry.Proj 𝒮, U)) (x : ↥U) :
-    (unitSection 𝒮 U r).1 x = (r.1 x).val := rfl
+    (unitSection 𝒮 U r).val x = (r.val x).val := rfl
 
 /-- The unit of the graded twisting algebra on the underlying presheaves of abelian groups. -/
 public def unitPresheafMap :
@@ -107,7 +106,7 @@ public def twistUnitMap :
 /-- The defining formula for the unit, read off the morphism. -/
 public theorem twistUnitMap_app_val (U : (Opens ↑(AlgebraicGeometry.Proj 𝒮))ᵒᵖ)
     (r : (SheafOfModules.unit (AlgebraicGeometry.Proj 𝒮).ringCatSheaf).val.obj U) (x : ↑U.unop) :
-    (((twistUnitMap 𝒮).val.app U).hom' r).1 x = (r.1 x).val := rfl
+    (((twistUnitMap 𝒮).val.app U).hom' r).val x = (r.val x).val := rfl
 
 end one
 
@@ -140,12 +139,12 @@ public def restrictTwistUnit (ψ : 𝒜 →+*ᵍ ℬ) :
       (Scheme.Modules.restrictFunctor (mapDomain 𝒜 ℬ ψ).ι).obj (twistingSheaf ℬ 0) :=
   ⟨PresheafOfModules.homMk (restrictUnitPresheafMap 𝒜 ℬ ψ) (fun V r m => by
     refine Subtype.ext (funext fun z => ?_)
-    have hL : ((ConcreteCategory.hom ((restrictUnitPresheafMap 𝒜 ℬ ψ).app V)) (r • m)).1 z =
-        (r.1 z).val * (m.1 z).val := HomogeneousLocalization.val_mul _ _
-    have hR : (r • (ConcreteCategory.hom ((restrictUnitPresheafMap 𝒜 ℬ ψ).app V)) m).1 z =
-        ((((mapDomain 𝒜 ℬ ψ).ι.appIso V.unop).inv.hom' r).1 z).val * (m.1 z).val := rfl
+    have hL : ((ConcreteCategory.hom ((restrictUnitPresheafMap 𝒜 ℬ ψ).app V)) (r • m)).val z =
+        (r.val z).val * (m.val z).val := HomogeneousLocalization.val_mul _ _
+    have hR : (r • (ConcreteCategory.hom ((restrictUnitPresheafMap 𝒜 ℬ ψ).app V)) m).val z =
+        ((((mapDomain 𝒜 ℬ ψ).ι.appIso V.unop).inv.hom' r).val z).val * (m.val z).val := rfl
     rw [hL, hR]
-    exact congrArg (fun t => (t.1 z).val * (m.1 z).val)
+    exact congrArg (fun t => (t.val z).val * (m.val z).val)
       (ι_appIso_inv_apply 𝒜 ℬ ψ V.unop r).symm)⟩
 
 /-- The unit of `ℬ`'s twisting algebra on `U(ψ)`, pushed forward along `mapHom`. -/

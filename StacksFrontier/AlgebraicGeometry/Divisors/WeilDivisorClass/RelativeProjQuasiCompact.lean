@@ -84,10 +84,10 @@ theorem compactSpace_proj_of_finset_generators
     (hadj : Algebra.adjoin (𝒜 0) (t : Set A) = ⊤) :
     CompactSpace (Proj 𝒜) := by
   classical
-  have hspan := (generates_algebra_iff_generates_irrelevant 𝒜 (fun x : t => x.1)
-    (fun x => Classical.choose (ht x.1 x.2))
-    (fun x => (Classical.choose_spec (ht x.1 x.2)).1)
-    (fun x => (Classical.choose_spec (ht x.1 x.2)).2)).mp (by simpa using hadj)
+  have hspan := (generates_algebra_iff_generates_irrelevant 𝒜 (fun x : t => x.val)
+    (fun x => Classical.choose (ht x.val x.property))
+    (fun x => (Classical.choose_spec (ht x.val x.property)).1)
+    (fun x => (Classical.choose_spec (ht x.val x.property)).2)).mp (by simpa using hadj)
   refine (Proj.compactSpace_iff 𝒜).2 ⟨t, ht, ?_⟩
   rw [← show Ideal.span (t : Set A) = (HomogeneousIdeal.irrelevant 𝒜).toIdeal by simpa using hspan]
   exact Ideal.le_radical

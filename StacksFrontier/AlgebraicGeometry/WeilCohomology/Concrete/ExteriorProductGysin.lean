@@ -132,7 +132,7 @@ theorem chowGroupRestrict_partProdIncl_codimensionGysin_fst (n : ℕ) (d : Fin (
         (Stacks.WeilCohomology.relativeDimension_fst k _ _ (relativeDimension_partBase sY (n - d)))
         ((d : ℤ) - i) (flatPullbackFactorsThroughRationalEquivalence_general _ _ _ _ _ _ _ _)
         (α d) := by
-  have hdn : (d : ℕ) ≤ n := Nat.lt_succ_iff.1 d.2
+  have hdn : (d : ℕ) ≤ n := Nat.lt_succ_iff.1 d.isLt
   exact chowGroupRestrict_partProdIncl_codimensionGysin_of_comm sX sY sX rfl n d d (n - d)
     (by omega) _ _ (Stacks.WeilCohomology.relativeDimension_fst k _ _
       (relativeDimension_partBase sY (n - d))) (by rw [partProdIncl_ι_assoc, partProdMap_fst]) i α
@@ -153,7 +153,7 @@ theorem chowGroupRestrict_partProdIncl_codimensionGysin_snd (n : ℕ) (d : Fin (
         (((n - d : ℕ) : ℤ) - j)
         (flatPullbackFactorsThroughRationalEquivalence_general _ _ _ _ _ _ _ _)
         (β (n - d)) := by
-  have hdn : (d : ℕ) ≤ n := Nat.lt_succ_iff.1 d.2
+  have hdn : (d : ℕ) ≤ n := Nat.lt_succ_iff.1 d.isLt
   exact chowGroupRestrict_partProdIncl_codimensionGysin_of_comm sX sY sY pullback.condition.symm n
     d (n - d) d (by omega) _ _ (Stacks.WeilCohomology.relativeDimension_snd k _ _
       (relativeDimension_partBase sX d)) (by rw [partProdIncl_ι_assoc, partProdMap_snd]) j β
@@ -176,7 +176,7 @@ theorem codimensionExteriorProduct_eq_codimensionIntersectionProduct (i j : ℤ)
     (fun d ↦ partProdIncl k sX sY n d.down) (fun d ↦ partProdIncl_comp_partBase k sX sY n d.down)
     hdec (n - (i + j))).injective (funext fun d ↦ ?_)
   obtain ⟨d⟩ := d
-  have hdn : (d : ℕ) ≤ n := Nat.lt_succ_iff.1 d.2
+  have hdn : (d : ℕ) ≤ n := Nat.lt_succ_iff.1 d.isLt
   rw [chowGroupClopenRestrictEquiv_apply, chowGroupClopenRestrictEquiv_apply]
   -- the left-hand side: only the summand of `X_d ×_k Y_{n-d}` survives
   have hdisj : Pairwise fun a b : Fin (n + 1) ↦ Disjoint (Set.range (partProdIncl k sX sY n a).base)

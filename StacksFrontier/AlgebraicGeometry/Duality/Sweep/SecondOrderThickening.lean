@@ -65,8 +65,8 @@ private lemma cokernel_comp_shortExact_of_eq {C : Type*} [Category C] [Abelian C
     {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) [Mono g]
     (k : X ⟶ Z) (h : f ≫ g = k) :
     (ShortComplex.mk
-      (cokernel.map f k (𝟙 X) g (by simpa only [Category.id_comp] using h))
-      (cokernel.map k g f (𝟙 Z) (by simpa only [Category.comp_id] using h.symm))
+      (cokernel.map f k (𝟙 X) g (by simpa only [Category.id_comp] using h.symm))
+      (cokernel.map k g f (𝟙 Z) (by simpa only [Category.comp_id] using h))
       (by
         apply (cancel_epi (cokernel.π f)).1
         simp [cokernel.map, Category.assoc])).ShortExact := by

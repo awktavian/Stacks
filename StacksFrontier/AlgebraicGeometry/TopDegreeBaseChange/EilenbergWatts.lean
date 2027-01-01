@@ -262,7 +262,7 @@ lemma isIso_app_of_isIso_app_self (τ : G ⟶ H) (h : IsIso (τ.app (ModuleCat.o
     (isIso_app_finsupp τ h _) (isIso_app_finsupp τ h _)
   apply le_antisymm
   · rintro x ⟨b, rfl⟩
-    exact ((Stacks.ModuleCat.freeCover (ModuleCat.of R ↥K)).hom b).2
+    exact ((Stacks.ModuleCat.freeCover (ModuleCat.of R ↥K)).hom b).property
   · intro x hx
     refine ⟨Finsupp.single ⟨x, hx⟩ 1, ?_⟩
     change K.subtype ((Stacks.ModuleCat.freeCover (ModuleCat.of R ↥K)).hom
@@ -412,7 +412,7 @@ instance isIso_trans_app (M : ModuleCat.{u} R) : IsIso ((trans F).app M) := by
     (isIso_trans_app_finsupp F _) (isIso_trans_app_finsupp F _)
   apply le_antisymm
   · rintro x ⟨b, rfl⟩
-    exact ((Stacks.ModuleCat.freeCover (ModuleCat.of R ↥K)).hom b).2
+    exact ((Stacks.ModuleCat.freeCover (ModuleCat.of R ↥K)).hom b).property
   · intro x hx
     refine ⟨Finsupp.single ⟨x, hx⟩ 1, ?_⟩
     change K.subtype ((Stacks.ModuleCat.freeCover (ModuleCat.of R ↥K)).hom

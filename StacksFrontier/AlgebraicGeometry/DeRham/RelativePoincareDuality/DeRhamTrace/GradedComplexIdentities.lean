@@ -58,6 +58,10 @@ multiplication of `Ω^•_{X/S}` is that lax comparison followed by the wedge pr
 (`AlgebraicGeometry.SheafOfModules.laxComparison_comp_restrictScalars_mulSheaf`).
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -72,9 +76,8 @@ universe u
 
 namespace AlgebraicGeometry.RelativeDualitySituation
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable (D : RelativeDualitySituation.{u})
 
@@ -327,7 +330,7 @@ theorem pairingCompatible_commShift_inducedDeRhamPairing
 
 section GradedMul
 
-attribute [local implicit_reducible] structureSheafRing TopCat.Presheaf.IsSheaf
+attribute [local implicit_reducible] structureSheafRing
 
 /-- **The multiplication of `Ω^•_{X/S}` on the summand `Ω^p ⊗_{f⁻¹𝒪_S} Ω^q`** of degree
 `n = p + q` is the lax comparison of restriction of scalars followed by `ι_*` of the wedge product

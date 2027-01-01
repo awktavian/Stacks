@@ -169,7 +169,7 @@ instance hasImage_generatedSubobjectHom (J : Finset σ.I) :
 
 /-- For `J ≤ J'`, the morphism from the free module on `J` factors through the one on `J'`. -/
 lemma generatedSubobjectHom_factor {J J' : Finset σ.I} (h : J ≤ J') :
-    (freeOnMap (fun x : ↥J => (⟨x.1, h x.2⟩ : ↥J')) : freeOn Y (↥J) ⟶ _) ≫
+    (freeOnMap (fun x : ↥J => (⟨x.val, h x.property⟩ : ↥J')) : freeOn Y (↥J) ⟶ _) ≫
       generatedSubobjectHom σ J' = generatedSubobjectHom σ J :=
   (Category.assoc _ _ _).symm.trans
     (congrArg (· ≫ generatingSectionsDesc σ) (freeOnMap_comp _ _))
@@ -178,7 +178,7 @@ lemma generatedSubobjectHom_factor {J J' : Finset σ.I} (h : J ≤ J') :
 lemma generatedSubobject_monotone : Monotone (generatedSubobject σ) := by
   intro J J' h
   refine imageSubobject_le (generatedSubobjectHom σ J)
-    (freeOnMap (fun x : ↥J => (⟨x.1, h x.2⟩ : ↥J')) ≫
+    (freeOnMap (fun x : ↥J => (⟨x.val, h x.property⟩ : ↥J')) ≫
       factorThruImageSubobject (generatedSubobjectHom σ J')) ?_
   exact (Category.assoc _ _ _).trans
     ((congrArg _ (imageSubobject_arrow_comp _)).trans (generatedSubobjectHom_factor σ h))

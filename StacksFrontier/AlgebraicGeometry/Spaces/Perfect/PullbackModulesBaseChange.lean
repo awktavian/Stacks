@@ -49,8 +49,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' Y Y' : AlgebraicSpaces B S hS}
 
@@ -83,8 +81,8 @@ over `Y` along `f`, then for a cartesian square `X' = X ×_Y Y'` the pullback `(
 theorem isFlatOverAtGeometricPoint_smallEtalePullbackModules_obj {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     {f : X ⟶ Y} {g : Y' ⟶ Y} (hpb : IsPullback g' f' f g)
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (hfl : IsFlatOver B S hS X.2 f.hom M)
-    (x' : GeometricPoint B S hS X'.1) :
+    (hM : M.IsQuasicoherentOnSite) (hfl : IsFlatOver B S hS X.property f.hom M)
+    (x' : GeometricPoint B S hS X'.obj) :
     IsFlatOverAtGeometricPoint B S hS f'
       ((Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
         (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS X)
@@ -93,19 +91,19 @@ theorem isFlatOverAtGeometricPoint_smallEtalePullbackModules_obj {g' : X' ⟶ X}
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g' M hM
   exact (@isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS _ _ f' _
     (isQuasicoherentOnSite_smallEtalePullbackModules_obj g' M hM)).1
-    (IsFlatOver.of_iso B S hS X'.2 ((pullbackModulesIsoModulePullback B S hS g').app M).symm
+    (IsFlatOver.of_iso B S hS X'.property ((pullbackModulesIsoModulePullback B S hS g').app M).symm
       (@isFlatOver_modulePullback B S hS _ _ _ _ _ _ _ _ hpb M hM h2 hfl)) x'
 
 /-- **Flatness over the base is preserved by restriction along an étale morphism**, for the
 pullback along the morphism of small étale ringed topoi. -/
 theorem isFlatOver_smallEtalePullbackModules_obj_comp (j : X' ⟶ X) (hj : IsEtale B S hS j.hom)
     (f : X ⟶ Y) (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hM : IsFlatOver B S hS X.2 f.hom M) :
-    IsFlatOver B S hS X'.2 (j ≫ f).hom
+    (hM : IsFlatOver B S hS X.property f.hom M) :
+    IsFlatOver B S hS X'.property (j ≫ f).hom
       ((Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
         (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS X)
           (smallEtaleRingedToposHom B S hS j).toModulesHom).obj M) :=
-  IsFlatOver.of_iso B S hS X'.2 ((etaleModulePullbackIsoPullbackModules B S hS j hj).app M)
+  IsFlatOver.of_iso B S hS X'.property ((etaleModulePullbackIsoPullbackModules B S hS j hj).app M)
     (isFlatOver_etaleModulePullback_comp B S hS j hj f M hM)
 
 end AlgebraicGeometry.Space

@@ -159,18 +159,18 @@ theorem TautologicalDatum.kernelTwistUnitMap_eq_zero_of_kernelTwistMap_eq_zero
     (D : TautologicalDatum X F) (Q : InvertibleQuotient X F) (h : D.kernelTwistMap Q = 0) :
     D.kernelTwistUnitMap Q = 0 := by
   have := tensorPower_isInvertible (projectiveBundle X F).presheaf
-    (projectiveBundle X F).ringCatSheaf.2 D.twist (-1)
+    (projectiveBundle X F).ringCatSheaf.property D.twist (-1)
   have := tensorRightFunctor_isEquivalence (projectiveBundle X F).presheaf
-    (projectiveBundle X F).ringCatSheaf.2 D.twistInv
+    (projectiveBundle X F).ringCatSheaf.property D.twistInv
   have : ((sheafTensor ⟨(projectiveBundle X F).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (projectiveBundle X F).presheaf
           (forget₂ CommRingCat RingCat)
-          (projectiveBundle X F).ringCatSheaf.2⟩).flip.obj
+          (projectiveBundle X F).ringCatSheaf.property⟩).flip.obj
       D.twistInv).PreservesZeroMorphisms := inferInstance
   have hmz : ((sheafTensor ⟨(projectiveBundle X F).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (projectiveBundle X F).presheaf
           (forget₂ CommRingCat RingCat)
-          (projectiveBundle X F).ringCatSheaf.2⟩).flip.obj
+          (projectiveBundle X F).ringCatSheaf.property⟩).flip.obj
       D.twistInv).map (D.kernelTwistMap Q) = 0 := by
     rw [h]
     exact Functor.map_zero _ _ _
@@ -227,8 +227,8 @@ theorem TautologicalDatum.isZero_pullback_of_isIso_pullback_conormalMap_of_kerne
     (hiso : IsIso ((Scheme.Modules.pullback g).map (D.conormalMap σ hσ Q α hα))) :
     IsZero ((Scheme.Modules.pullback g).obj
       (((sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-            (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj (kernel Q.q)).obj
-        (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)))) :=
+            (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj (kernel Q.q)).obj
+        (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)))) :=
   have : (Scheme.Modules.pullback g).PreservesZeroMorphisms := inferInstance
   Stacks.isZero_obj_of_isIso_map_comp_mid_eq_zero _ _ _ _
     (pullback_kernelTwistIdealMap_eq_zero D σ hσ Q α hα h) hiso
@@ -243,8 +243,8 @@ theorem TautologicalDatum.isZero_of_isIso_conormalMap_of_kernelTwistMap_eq_zero
     (hα : D.pullbackQuotientMap σ hσ ≫ α.hom = Q.q) (h : D.kernelTwistMap Q = 0)
     (hiso : IsIso (D.conormalMap σ hσ Q α hα)) :
     IsZero (((sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj (kernel Q.q)).obj
-      (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))) :=
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj (kernel Q.q)).obj
+      (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))) :=
   Stacks.isZero_src_of_isIso_comp_mid_eq_zero _ _ _
     (pullback_kernelTwistIdealMap_eq_zero D σ hσ Q α hα h) hiso
 
@@ -310,8 +310,8 @@ theorem TautologicalDatum.isZero_of_isIso_conormalMap_ofInvertibleQuotient
     (hiso : IsIso ((TautologicalDatum.ofInvertibleQuotient X F Q.L Q.invertible Q.q
       Q.epi).conormalMap σ hσ Q α hα)) :
     IsZero (((sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj (kernel Q.q)).obj
-      (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))) :=
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj (kernel Q.q)).obj
+      (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))) :=
   TautologicalDatum.isZero_of_isIso_conormalMap_of_kernelTwistMap_eq_zero _ σ hσ Q α hα
     (TautologicalDatum.kernelTwistMap_ofInvertibleQuotient_eq_zero Q) hiso
 
@@ -332,8 +332,8 @@ theorem TautologicalDatum.isZero_pullback_of_isIso_conormalMap_ofInvertibleQuoti
         Q.epi).conormalMap σ hσ Q α hα))) :
     IsZero ((Scheme.Modules.pullback g).obj
       (((sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-            (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj (kernel Q.q)).obj
-        (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)))) :=
+            (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj (kernel Q.q)).obj
+        (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)))) :=
   TautologicalDatum.isZero_pullback_of_isIso_pullback_conormalMap_of_kernelTwistMap_eq_zero _ σ hσ
     Q α hα (TautologicalDatum.kernelTwistMap_ofInvertibleQuotient_eq_zero Q) g hiso
 

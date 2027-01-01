@@ -166,7 +166,7 @@ theorem mem_range_chartLift {e : ℕ} (he : 0 < e) (β : powSections L e) {x : s
   · rintro ⟨y, rfl⟩
     exact (Stacks.GradedLocalization.mem_gradedModuleDegreeZeroLocalization_iff (grading L)
       (Stacks.TwistedSections.moduleGrading F L) hβ _).1
-        ((divisionEquiv L hL F he β).symm y).2
+        ((divisionEquiv L hL F he β).symm y).property
   · intro hz
     exact ⟨divisionEquiv L hL F he β
       ⟨z, (Stacks.GradedLocalization.mem_gradedModuleDegreeZeroLocalization_iff (grading L)
@@ -191,7 +191,7 @@ theorem exists_chartLift_eq_mk {e : ℕ} (he : 0 < e) (β : powSections L e) {x 
       ((divisionEquiv L hL F he β).symm y)
   obtain ⟨t, rfl⟩ := Stacks.TwistedSections.mem_moduleGrading_natCast_iff.1 hm
   refine ⟨n, t, ?_, hzm⟩
-  show localizedEquivOfEq hx ((divisionEquiv L hL F he β).symm y).1 = _
+  change localizedEquivOfEq hx ((divisionEquiv L hL F he β).symm y).val = _
   rw [hzm, localizedEquivOfEq_mk]
 
 /-- **The lift is compatible with restriction.** Let `x = β` and `x' = β'` be homogeneous of
@@ -238,7 +238,7 @@ theorem chartLift_restrict {e e' j : ℕ} (he : 0 < e) (he' : 0 < e') (β : powS
         DirectSum.of (twistSections F L) (n * e) t ∈
           Stacks.TwistedSections.moduleGrading F L ((n * e : ℕ) : ℤ))
     convert h1 using 2
-    show (0 : ℤ) + n • (e' : ℤ) = ((j * n : ℕ) : ℤ) + ((n * e : ℕ) : ℤ)
+    change (0 : ℤ) + n • (e' : ℤ) = ((j * n : ℕ) : ℤ) + ((n * e : ℕ) : ℤ)
     rw [← hj]
     push_cast
     ring
@@ -250,10 +250,10 @@ theorem chartLift_restrict {e e' j : ℕ} (he : 0 < e) (he' : 0 < e') (β : powS
   rw [hy] at hchange
   have : (divisionEquiv L hL F he' β').symm (F.presheaf.map i.op y) = ⟨_, hmem⟩ :=
     (AddEquiv.symm_apply_eq _).2 hchange.symm
-  show localizedEquivOfEq hx' ((divisionEquiv L hL F he' β').symm
-    (F.presheaf.map i.op y)).1 = _
+  change localizedEquivOfEq hx' ((divisionEquiv L hL F he' β').symm
+    (F.presheaf.map i.op y)).val = _
   rw [this]
-  show localizedEquivOfEq hx' (LocalizedModule.mk _ ⟨(DirectSum.of (powSections L) e' β') ^ n,
+  change localizedEquivOfEq hx' (LocalizedModule.mk _ ⟨(DirectSum.of (powSections L) e' β') ^ n,
     n, rfl⟩) = _
   rw [localizedEquivOfEq_mk, hc]
 
@@ -299,22 +299,22 @@ theorem prodDeg_pos (t : Finset (Fin r)) (ht : t.Nonempty) : 0 < prodDeg L α t 
   exact (hd i).trans_le (Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi)
 
 /-- A finite set of cardinality `p + 1` is nonempty. -/
-theorem nonempty_of_card {p : ℕ} (t : {t : Finset (Fin r) // t.card = p + 1}) : t.1.Nonempty :=
-  Finset.card_pos.1 (by rw [t.2]; omega)
+theorem nonempty_of_card {p : ℕ} (t : {t : Finset (Fin r) // t.card = p + 1}) : t.val.Nonempty :=
+  Finset.card_pos.1 (by rw [t.property]; omega)
 
 /-- The intersection of the charts along a strictly increasing tuple is the nonvanishing open of
 the product chart of its set of indices. -/
 theorem inter_eq_nvOpen_prodSec {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p) :
-    CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.1 =
-      nvOpen L (prodSec L α (Stacks.LocalCohomology.ordIndexEquiv p σ).1
+    CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.val =
+      nvOpen L (prodSec L α (Stacks.LocalCohomology.ordIndexEquiv p σ).val
         (nonempty_of_card (Stacks.LocalCohomology.ordIndexEquiv p σ))) := by
   rw [nvOpen_prodSec]
   apply le_antisymm
   · refine le_iInf₂ fun i hi => ?_
-    obtain ⟨k, hk⟩ := (Stacks.LocalCohomology.mem_cechTupleIndices ULift.down σ.1 i).1 hi
+    obtain ⟨k, hk⟩ := (Stacks.LocalCohomology.mem_cechTupleIndices ULift.down σ.val i).1 hi
     exact (iInf_le _ k).trans (by rw [← hk])
-  · exact le_iInf fun k => iInf₂_le (σ.1 k).down
-      ((Stacks.LocalCohomology.mem_cechTupleIndices ULift.down σ.1 _).2 ⟨k, rfl⟩)
+  · exact le_iInf fun k => iInf₂_le (σ.val k).down
+      ((Stacks.LocalCohomology.mem_cechTupleIndices ULift.down σ.val _).2 ⟨k, rfl⟩)
 
 end Charts
 
@@ -329,8 +329,8 @@ open Stacks.LocalCohomology (ordIndexEquiv cechComponent)
 /-- The lift of a section over the intersection of the charts along a strictly increasing tuple
 into the Čech localization at its set of indices. -/
 def tupleLift {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p) :
-    Γ(F, CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.1) →+
-      Cech.cechMod (gen L α) (twistModule F L) (ordIndexEquiv p σ).1 :=
+    Γ(F, CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.val) →+
+      Cech.cechMod (gen L α) (twistModule F L) (ordIndexEquiv p σ).val :=
   (chartLift L hL F (prodDeg_pos L hd α _ (nonempty_of_card (ordIndexEquiv p σ)))
       (prodSec L α _ (nonempty_of_card (ordIndexEquiv p σ)))
       (of_prodSec L α _ (nonempty_of_card (ordIndexEquiv p σ)))).comp
@@ -354,10 +354,11 @@ theorem tupleLift_injective {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u
 /-- The image of `tupleLift` along a strictly increasing tuple is the degree-zero part of the
 localization at the product of the `gᵢ` over its set of indices. -/
 theorem mem_range_tupleLift {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p)
-    (z : Cech.cechMod (gen L α) (twistModule F L) (ordIndexEquiv p σ).1) :
+    (z : Cech.cechMod (gen L α) (twistModule F L) (ordIndexEquiv p σ).val) :
     z ∈ (tupleLift L hL F hd α σ).range ↔
       z ∈ Stacks.GradedLocalization.gradedPiece (grading L)
-        (Stacks.TwistedSections.moduleGrading F L) (∏ i ∈ (ordIndexEquiv p σ).1, gen L α i) 0 := by
+        (Stacks.TwistedSections.moduleGrading F L) (∏ i ∈ (ordIndexEquiv p σ).val,
+            gen L α i) 0 := by
   rw [← mem_range_chartLift L hL F (prodDeg_pos L hd α _ (nonempty_of_card (ordIndexEquiv p σ)))
     (prodSec L α _ (nonempty_of_card (ordIndexEquiv p σ)))
     (of_prodSec L α _ (nonempty_of_card (ordIndexEquiv p σ)))]
@@ -375,24 +376,25 @@ strictly increasing tuple to the intersection along the tuple, and lifting, is t
 of the Čech complex applied to the lift. -/
 theorem tupleLift_face {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) (p + 1))
     (j : Fin (p + 2))
-    (y : Γ(F, CechCochains.inter (X := TopCat.of X) (chartOpen L α) (σ.1 ∘ j.succAbove))) :
+    (y : Γ(F, CechCochains.inter (X := TopCat.of X) (chartOpen L α) (σ.val ∘ j.succAbove))) :
     tupleLift L hL F hd α σ
         (CechCochains.restr (Stacks.Cohomology.CechSheaf.abSections F)
-          (CechCochains.inter_le_omit (chartOpen L α) σ.1 j) y) =
+          (CechCochains.inter_le_omit (chartOpen L α) σ.val j) y) =
       Cech.cechι (gen L α) (twistModule F L)
         (Stacks.LocalCohomology.ordIndexEquiv_omit_subset σ j)
-        (tupleLift L hL F hd α ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩ y) := by
+        (tupleLift L hL F hd α
+            ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩ y) := by
   classical
   set σj : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p :=
-    ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩
-  set S := (ordIndexEquiv p σj).1
-  set T := (ordIndexEquiv (p + 1) σ).1
+    ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩
+  set S := (ordIndexEquiv p σj).val
+  set T := (ordIndexEquiv (p + 1) σ).val
   have hST : S ⊆ T := Stacks.LocalCohomology.ordIndexEquiv_omit_subset σ j
   have hS := nonempty_of_card (ordIndexEquiv p σj)
   have hT := nonempty_of_card (ordIndexEquiv (p + 1) σ)
   have hle : nvOpen L (prodSec L α T hT) ≤ nvOpen L (prodSec L α S hS) := by
     rw [← inter_eq_nvOpen_prodSec L α σ, ← inter_eq_nvOpen_prodSec L α σj]
-    exact CechCochains.inter_le_omit (chartOpen L α) σ.1 j
+    exact CechCochains.inter_le_omit (chartOpen L α) σ.val j
   have hh : (∏ i ∈ T \ S, gen L α i) ∈ grading L (∑ i ∈ T \ S, d i) :=
     SetLike.prod_mem_graded (grading L) d (gen L α)
       (fun i _ => Stacks.ExternalGrading.of_mem_summand (d i) (α i))
@@ -406,7 +408,7 @@ theorem tupleLift_face {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u} (Fi
     (fun m n => Cech.cechι_mk_pow (gen L α) hST m n)
     (F.presheaf.map (eqToHom (inter_eq_nvOpen_prodSec L α σj).symm).op y)
   refine Eq.trans ?_ key
-  show chartLift L hL F _ _ _ (F.presheaf.map _ (F.presheaf.map _ y)) =
+  change chartLift L hL F _ _ _ (F.presheaf.map _ (F.presheaf.map _ y)) =
     chartLift L hL F _ _ _ (F.presheaf.map _ (F.presheaf.map _ y))
   simp only [← ConcreteCategory.comp_apply, ← Functor.map_comp]
   rfl
@@ -420,11 +422,11 @@ def ordCochainLift (p : ℕ) :
       Cech.cechTerm (gen L α) (twistModule F L) (p + 1) :=
   ∑ σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p,
     ((DirectSum.lof (sectionRing L) {t : Finset (Fin r) // t.card = p + 1}
-      (fun t => Cech.cechMod (gen L α) (twistModule F L) t.1)
+      (fun t => Cech.cechMod (gen L α) (twistModule F L) t.val)
         (ordIndexEquiv p σ)).toAddMonoidHom.comp
       ((tupleLift L hL F hd α σ).comp
         (Pi.evalAddMonoidHom (fun σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p =>
-          Γ(F, CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.1)) σ)))
+          Γ(F, CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.val)) σ)))
 
 /-- The value of `ordCochainLift` on a cochain `s` is the sum over strictly increasing tuples `σ`
 of `tupleLift (s σ)`, placed in the summand indexed by the set of indices of `σ`. -/
@@ -433,7 +435,7 @@ theorem ordCochainLift_apply (p : ℕ)
       (Stacks.Cohomology.CechSheaf.abSections F) p) :
     ordCochainLift L hL F hd α p s = ∑ σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p,
       DirectSum.lof (sectionRing L) {t : Finset (Fin r) // t.card = p + 1}
-        (fun t => Cech.cechMod (gen L α) (twistModule F L) t.1) (ordIndexEquiv p σ)
+        (fun t => Cech.cechMod (gen L α) (twistModule F L) t.val) (ordIndexEquiv p σ)
         (tupleLift L hL F hd α σ (s σ)) := by
   simp [ordCochainLift]
   rfl
@@ -473,7 +475,7 @@ theorem mem_range_ordCochainLift (p : ℕ) (z : Cech.cechTerm (gen L α) (twistM
   · rintro ⟨s, rfl⟩ t
     obtain ⟨σ, rfl⟩ := (ordIndexEquiv p).surjective t
     have := cechComponent_ordCochainLift L hL F hd α p s σ
-    show (ordCochainLift L hL F hd α p s) (ordIndexEquiv p σ) ∈ _
+    change (ordCochainLift L hL F hd α p s) (ordIndexEquiv p σ) ∈ _
     rw [show (ordCochainLift L hL F hd α p s) (ordIndexEquiv p σ) =
       cechComponent (gen L α) (ModuleCat.of (sectionRing L) (twistModule F L)) (p + 1)
         (ordIndexEquiv p σ) (ordCochainLift L hL F hd α p s) from rfl, this]
@@ -497,8 +499,8 @@ theorem ordCochainLift_ordD (p : ℕ)
   have hd' : CechCochains.ordD (chartOpen L α) (Stacks.Cohomology.CechSheaf.abSections F) p s σ =
       ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         CechCochains.restr (Stacks.Cohomology.CechSheaf.abSections F)
-          (CechCochains.inter_le_omit (chartOpen L α) σ.1 j)
-          (s ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩) := rfl
+          (CechCochains.inter_le_omit (chartOpen L α) σ.val j)
+          (s ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩) := rfl
   have h1 := cechComponent_ordCochainLift L hL F hd α (p + 1)
     (CechCochains.ordD (chartOpen L α) (Stacks.Cohomology.CechSheaf.abSections F) p s) σ
   have h2 := Stacks.LocalCohomology.cechComponent_cechD_ordIndexEquiv (gen L α)
@@ -508,8 +510,8 @@ theorem ordCochainLift_ordD (p : ℕ)
       ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         Cech.cechι (gen L α) (twistModule F L)
           (Stacks.LocalCohomology.ordIndexEquiv_omit_subset σ j)
-          (tupleLift L hL F hd α ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩
-            (s ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩)) := by
+          (tupleLift L hL F hd α ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩
+            (s ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩)) := by
     refine (congrArg (tupleLift L hL F hd α σ) hd').trans ?_
     refine (map_sum (tupleLift L hL F hd α σ) _ Finset.univ).trans ?_
     refine Finset.sum_congr rfl fun j _ => ?_

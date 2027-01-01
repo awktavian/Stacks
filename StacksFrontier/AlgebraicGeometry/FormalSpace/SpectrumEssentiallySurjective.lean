@@ -138,19 +138,19 @@ theorem exists_iso_comp_eq_of_toScheme_iso {X Y Z : BigFppfOver B S hS} (q : X �
 /-- An isomorphism `A ⧸ JA ≃+* R₀` compatible with a map `R ⧸ J → R₀` induces an isomorphism
 from the quotient of the relative completion by the kernel of its projection at `J`. -/
 theorem exists_ringEquiv_quotient_kerProjectionIdeal {A : Type u} [CommRing A] (f : R →+* A)
-    (J : WeakIdealOfDefinitionIndex R) {R₀ : Type u} [CommRing R₀] {f₀ : R ⧸ J.1 →+* R₀}
-    (e₀ : (A ⧸ J.1.map f) ≃+* R₀)
-    (he₀ : e₀.toRingHom.comp (Ideal.quotientMap (J.1.map f) f Ideal.le_comap_map) = f₀)
+    (J : WeakIdealOfDefinitionIndex R) {R₀ : Type u} [CommRing R₀] {f₀ : R ⧸ J.val →+* R₀}
+    (e₀ : (A ⧸ J.val.map f) ≃+* R₀)
+    (he₀ : e₀.toRingHom.comp (Ideal.quotientMap (J.val.map f) f Ideal.le_comap_map) = f₀)
     (φ : R →+* CompletionOver f) (hφ : φ = canonicalMap f)
-    (hJ : J.1 ≤ Ideal.comap φ (kerProjectionIdeal f J).1) :
-    ∃ e : (CompletionOver f ⧸ (kerProjectionIdeal f J).1) ≃+* R₀,
+    (hJ : J.val ≤ Ideal.comap φ (kerProjectionIdeal f J).val) :
+    ∃ e : (CompletionOver f ⧸ (kerProjectionIdeal f J).val) ≃+* R₀,
       e.toRingHom.comp (Ideal.quotientMap _ φ hJ) = f₀ := by
   refine ⟨((projection f J).quotientKerEquivOfSurjective (projection_surjective f J)).trans e₀,
     Ideal.Quotient.ringHom_ext (RingHom.ext fun b ↦ ?_)⟩
   change e₀ ((projection f J).quotientKerEquivOfSurjective (projection_surjective f J)
-    (Ideal.Quotient.mk (RingHom.ker (projection f J)) (φ b))) = f₀ (Ideal.Quotient.mk J.1 b)
+    (Ideal.Quotient.mk (RingHom.ker (projection f J)) (φ b))) = f₀ (Ideal.Quotient.mk J.val b)
   rw [RingHom.quotientKerEquivOfSurjective_apply_mk, hφ, projection_canonicalMap]
-  exact RingHom.congr_fun he₀ (Ideal.Quotient.mk J.1 b)
+  exact RingHom.congr_fun he₀ (Ideal.Quotient.mk J.val b)
 
 /-- If the coordinate ring of an affine object `W` over the stage `Spec (R ⧸ J₀)` is identified
 with `A ⧸ J₀A`, compatibly with the structure maps, then `W` is the base change of the morphism
@@ -161,15 +161,15 @@ theorem exists_isPullback_formalSpectrumMap_of_ringEquiv (hR : IsWeaklyAdmissibl
     (hg : g.toRingHom = canonicalMap f) (J₀ : WeakIdealOfDefinitionIndex R)
     {W : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
     (q : W ⟶ (BigAffineFppf.inclusion B S hS).obj (D.stage J₀))
-    (e₀ : (A ⧸ J₀.1.map f) ≃+* Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
-    (he₀ : e₀.toRingHom.comp (Ideal.quotientMap (J₀.1.map f) f Ideal.le_comap_map) =
+    (e₀ : (A ⧸ J₀.val.map f) ≃+* Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
+    (he₀ : e₀.toRingHom.comp (Ideal.quotientMap (J₀.val.map f) f Ideal.le_comap_map) =
       ((BigFppfOver.toScheme B S hS).map q).appTop.hom.comp
-        (Scheme.ΓSpecIso (.of (R ⧸ J₀.1))).inv.hom) :
+        (Scheme.ΓSpecIso (.of (R ⧸ J₀.val))).inv.hom) :
     ∃ p, IsPullback p ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map q)
       (formalSpectrumMap hR g) (formalSpectrumInclusion D (OrderDual.toDual J₀)) := by
   have hJK := le_comap_kerProjectionIdeal f g hg J₀
-  let u₀ : R ⧸ J₀.1 →+* CompletionOver f ⧸ (kerProjectionIdeal f J₀).1 :=
-    Ideal.quotientMap (kerProjectionIdeal f J₀).1 g.toRingHom hJK
+  let u₀ : R ⧸ J₀.val →+* CompletionOver f ⧸ (kerProjectionIdeal f J₀).val :=
+    Ideal.quotientMap (kerProjectionIdeal f J₀).val g.toRingHom hJK
   obtain ⟨er, her⟩ := exists_ringEquiv_quotient_kerProjectionIdeal f J₀ e₀ he₀ g.toRingHom hg hJK
   let eSch : (BigFppfOver.toScheme B S hS).obj W ≅
       (BigFppfOver.toScheme B S hS).obj
@@ -182,7 +182,7 @@ theorem exists_isPullback_formalSpectrumMap_of_ringEquiv (hR : IsWeaklyAdmissibl
     change ((BigFppfOver.toScheme B S hS).obj W).isoSpec.hom ≫
       Spec.map (CommRingCat.ofHom er.toRingHom) ≫ Spec.map (CommRingCat.ofHom u₀) = _
     rw [← Spec.map_comp, show CommRingCat.ofHom u₀ ≫ CommRingCat.ofHom er.toRingHom =
-      (Scheme.ΓSpecIso (.of (R ⧸ J₀.1))).inv ≫ ((BigFppfOver.toScheme B S hS).map q).appTop
+      (Scheme.ΓSpecIso (.of (R ⧸ J₀.val))).inv ≫ ((BigFppfOver.toScheme B S hS).map q).appTop
       from CommRingCat.hom_ext her]
     exact isoSpec_hom_comp_Spec_map_ΓSpecIso_inv_appTop _
   obtain ⟨eSite, heSite⟩ := exists_iso_comp_eq_of_toScheme_iso q
@@ -220,7 +220,7 @@ theorem exists_etale_completion_formalSpectrum (hR : IsWeaklyAdmissible R)
   -- the chosen weak ideal of definition and the base change of `v` to its stage
   let J₀ : WeakIdealOfDefinitionIndex R := ⟨hR.1.choose, hR.1.choose_spec⟩
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((BigAffineFppf.inclusion B S hS).obj (D.stage J₀))) := (D.stage J₀).2
+      ((BigAffineFppf.inclusion B S hS).obj (D.stage J₀))) := (D.stage J₀).property
   let W₀ := hvAff.rep.pullback (formalSpectrumInclusion D J₀)
   let q₀ : W₀ ⟶ (BigAffineFppf.inclusion B S hS).obj (D.stage J₀) :=
     hvAff.rep.snd (formalSpectrumInclusion D J₀)
@@ -233,17 +233,17 @@ theorem exists_etale_completion_formalSpectrum (hR : IsWeaklyAdmissible R)
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj W₀) :=
     isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map q₀)
   -- the coordinate ring of the base change is an étale `R ⧸ J₀`-algebra
-  let f₀ : R ⧸ J₀.1 →+* Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤) :=
+  let f₀ : R ⧸ J₀.val →+* Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤) :=
     ((BigFppfOver.toScheme B S hS).map q₀).appTop.hom.comp
-      (Scheme.ΓSpecIso (.of (R ⧸ J₀.1))).inv.hom
+      (Scheme.ΓSpecIso (.of (R ⧸ J₀.val))).inv.hom
   have hf₀ : RingHom.Etale f₀ :=
     RingHom.Etale.stableUnderComposition _ _
       (RingHom.Etale.of_bijective (ConcreteCategory.bijective_of_isIso
-        (Scheme.ΓSpecIso (.of (R ⧸ J₀.1))).inv))
+        (Scheme.ΓSpecIso (.of (R ⧸ J₀.val))).inv))
       (AlgebraicGeometry.HasRingHomProperty.appTop (@AlgebraicGeometry.Etale.{u})
         (Q := @RingHom.Etale) _ (hvEt.property_snd (formalSpectrumInclusion D J₀)))
   -- Stacks 04D1 lifts it to an étale `R`-algebra
-  obtain ⟨A, instA, f, hf, e₀, he₀⟩ := exists_etale_lift_of_quotient_etale J₀.1 f₀ hf₀
+  obtain ⟨A, instA, f, hf, e₀, he₀⟩ := exists_etale_lift_of_quotient_etale J₀.val f₀ hf₀
   let := instA
   have hfft : f.FiniteType := finiteType_of_etale f hf
   -- Stacks 0ANM: the relative completion over `S`, and the morphism of formal spectra

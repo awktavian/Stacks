@@ -102,7 +102,7 @@ theorem quasiCompact_iInf_ι_comp [IsAffine S] (f : X ⟶ S) [QuasiCompact f] [Q
     refine QuasiSeparatedSpace.isCompact_sInter_of_nonempty (Set.finite_range _)
       ⟨_, Set.mem_range_self 0⟩ ?_ ?_
     · rintro t ⟨j, rfl⟩
-      exact Or.inl (U (s j)).2
+      exact Or.inl (U (s j)).is_open'
     · rintro t ⟨j, rfl⟩
       exact (hU (s j)).isCompact
   have : CompactSpace (⨅ j, U (s j) : X.Opens).toScheme := isCompact_iff_compactSpace.mp hc

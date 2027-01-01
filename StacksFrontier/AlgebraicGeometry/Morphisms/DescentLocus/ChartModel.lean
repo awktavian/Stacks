@@ -47,7 +47,7 @@ theorem map_mem_ker_mulVecLin {β r : ℕ} (D : Matrix (Fin β) (Fin r) A) {B B'
     [CommRing B] [CommRing B'] (φ : A →+* B) (ψ : B →+* B')
     (v : LinearMap.ker (Matrix.mulVecLin (D.map φ))) :
     ψ ∘ (v : Fin r → B) ∈ LinearMap.ker (Matrix.mulVecLin (D.map (ψ.comp φ))) := by
-  have hv := v.2
+  have hv := v.property
   rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hv ⊢
   funext i
   have h := RingHom.map_mulVec ψ (D.map φ) (v : Fin r → B) i
@@ -161,7 +161,7 @@ theorem Φ_congr {B : Type u} [CommRing B] {φ₁ φ₂ : A →+* B} (hφ : φ�
     (H₂ : IsPullback g₂ f' f₀ (Spec.map (CommRingCat.ofHom φ₂)))
     (v : LinearMap.ker (Matrix.mulVecLin (M.D.map φ₁))) :
     ((Scheme.Modules.pullbackCongr hgg).hom.app F).app ⊤ (M.Φ φ₁ hg₁ H₁ v) =
-      M.Φ φ₂ hg₂ H₂ ⟨(v : Fin M.r → B), hφ ▸ v.2⟩ := by
+      M.Φ φ₂ hg₂ H₂ ⟨(v : Fin M.r → B), hφ ▸ v.property⟩ := by
   subst hφ hgg
   simp [Scheme.Modules.pullbackCongr]
 
@@ -256,7 +256,7 @@ theorem nonempty_iso_free_of_exists_lift {X' T : Scheme.{u}} {q : X' ⟶ X₀} {
   obtain ⟨l, hl, hrange⟩ := (exists_lift_chartOver_iff (pullback.snd f₀ M.ιY) M.isoOpen M.ιY t).1 hl
   have hrange' : Set.range (M.liftY H l hl) ⊆ M.isoOpen :=
     (range_subset_iff_of_isPullback _ _ (M.isPullback_liftY H l hl)).2 hrange
-  have hr' := AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+  have hr' := AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
     (M.liftYIso H l hl).symm hr
   have hiso : IsIso ((Scheme.Modules.pullback (M.liftY H l hl)).map M.σ) :=
     (M.isoOpen_spec _ hr').2 hrange'
@@ -284,7 +284,7 @@ theorem map_D_eq_zero {B : Type u} [CommRing B] (φ : A →+* B) (hg : IsUnit (�
   let bB := basisOverBase f' hp0 _ bΓ
   let b : Fin M.r → Fin M.r → B := fun j ↦ ((M.Φ φ hg H).symm (bB j) : Fin M.r → B)
   have hb : ∀ j, Matrix.mulVec (M.D.map φ) (b j) = 0 := fun j ↦ by
-    have := ((M.Φ φ hg H).symm (bB j)).2
+    have := ((M.Φ φ hg H).symm (bB j)).property
     rwa [LinearMap.mem_ker, Matrix.mulVecLin_apply] at this
   have hzero := Matrix.eq_zero_of_mulVec_eq_zero_of_linearIndependent_residueField
     (M.D.map φ) b hb (fun Q _ ↦ ?_)
@@ -415,7 +415,7 @@ theorem exists_lift_of_iso_free {B : Type u} [CommRing B] (φ : A →+* B) (hg :
   have hr' : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback h').obj ((Scheme.Modules.pullback (pullback.fst f₀ M.ιY)).obj F))
         M.r :=
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
       ((M.liftYIso H l hl) ≪≫ e').symm
       (AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_free (R := X'.ringCatSheaf) M.r)
   have hrange := (M.isoOpen_spec h' hr').1 hiso

@@ -183,17 +183,17 @@ abbrev pullbackCmp {a b : LocallyDiscrete 𝒮ᵒᵖ} (φ : a ⟶ b) (X : F.obj 
       (fiberPullback φ.as.unop).obj ((fiberFunctor F a.as.unop).obj X) :=
   letI := CoGrothendieck.isStronglyCartesian_homCartesianLift X φ.as.unop
   Functor.fiberIsoOfCartesian φ.as.unop (CoGrothendieck.cartesianLift X φ.as.unop)
-    (IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj X).2 φ.as.unop)
+    (IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj X).property φ.as.unop)
     (Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian
       (CoGrothendieck.forget F) φ.as.unop (CoGrothendieck.cartesianLift X φ.as.unop))
-    (IsPreFibered.pullbackMap.IsCartesian ((fiberFunctor F a.as.unop).obj X).2 φ.as.unop)
+    (IsPreFibered.pullbackMap.IsCartesian ((fiberFunctor F a.as.unop).obj X).property φ.as.unop)
 
 /-- The defining triangle of `CategoryTheory.Pseudofunctor.CoGrothendieck.pullbackCmp`: it carries
 the tautological cartesian lift to the chosen one. -/
 @[reassoc]
 lemma pullbackCmp_hom_fac {a b : LocallyDiscrete 𝒮ᵒᵖ} (φ : a ⟶ b) (X : F.obj a) :
     Fiber.fiberInclusion.map (pullbackCmp F φ X).hom ≫
-        IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj X).2 φ.as.unop =
+        IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj X).property φ.as.unop =
       CoGrothendieck.cartesianLift X φ.as.unop :=
   letI := CoGrothendieck.isStronglyCartesian_homCartesianLift X φ.as.unop
   Functor.fiberIsoOfCartesian_hom_fac (p := CoGrothendieck.forget F) φ.as.unop _ _ _ _
@@ -207,9 +207,9 @@ def pullbackCmpIso {a b : LocallyDiscrete 𝒮ᵒᵖ} (φ : a ⟶ b) :
   NatIso.ofComponents (pullbackCmp F φ) (by
     intro X Y α
     refine Functor.fiber_hom_ext_of_cartesian φ.as.unop
-      (IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj Y).2 φ.as.unop)
+      (IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj Y).property φ.as.unop)
       (IsPreFibered.pullbackMap.IsCartesian
-        ((fiberFunctor F a.as.unop).obj Y).2 φ.as.unop) _ _ ?_
+        ((fiberFunctor F a.as.unop).obj Y).property φ.as.unop) _ _ ?_
     rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
       pullbackCmp_hom_fac]
     change Fiber.fiberInclusion.map
@@ -218,7 +218,7 @@ def pullbackCmpIso {a b : LocallyDiscrete 𝒮ᵒᵖ} (φ : a ⟶ b) :
       Fiber.fiberInclusion.map (pullbackCmp F φ X).hom ≫
         Fiber.fiberInclusion.map
           (fiberPullbackMap φ.as.unop ((fiberFunctor F a.as.unop).map α)) ≫
-          IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj Y).2 φ.as.unop
+          IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj Y).property φ.as.unop
     rw [fiberPullbackMap_comm, ← Category.assoc, pullbackCmp_hom_fac]
     exact vertHom_comp_cartesianLift F φ.as.unop α)
 

@@ -221,7 +221,7 @@ theorem isGE_derivedExtensionScalars_of_isGE_tensorProduct {R A R' : Type u} [Co
     (algebraMap R A) (algebraMap R R') (algebraMap A (A ⊗[R] R')) (algebraMap R' (A ⊗[R] R'))
     sq Dbase.functor Dtop.functor Dbase.comparison Dtop.comparison
     Dbase.isLeftDerived Dtop.isLeftDerived
-  have hcmp : IsIso cmp.2.1 :=
+  have hcmp : IsIso cmp.2.val :=
     @derivedBaseChangeComparison_isIso_of_torIndependent.{u, u, u, u,
       u, u + 1, u + 1, u + 1, u + 1}
     R A R' (A ⊗[R] R') _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
@@ -233,7 +233,7 @@ theorem isGE_derivedExtensionScalars_of_isGE_tensorProduct {R A R' : Type u} [Co
       ((Dtop.functor ⋙
         (ModuleCat.restrictScalars (algebraMap R' (A ⊗[R] R'))).mapDerivedCategory).obj K) n :=
     h2
-  exact DerivedCategory.TStructure.t.isGE_of_iso (asIso (cmp.2.1.app K)).symm n
+  exact DerivedCategory.TStructure.t.isGE_of_iso (asIso (cmp.2.val.app K)).symm n
 
 end BaseChange
 

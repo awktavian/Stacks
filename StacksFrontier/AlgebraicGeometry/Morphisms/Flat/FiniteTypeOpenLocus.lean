@@ -72,10 +72,10 @@ theorem isOpen_setOf_isFlatAt_of_locallyOfFiniteType {X S : Scheme.{u}} (f : X �
   intro x hx
   obtain ⟨W, hxW, hWfin⟩ := hS (f x)
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUW⟩ :=
-    S.isBasis_affineOpens.exists_subset_of_mem_open hxW W.2
+    S.isBasis_affineOpens.exists_subset_of_mem_open hxW W.is_open'
   have hxPreU : x ∈ f ⁻¹ᵁ U := by simpa using hxU
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxPreU (f ⁻¹ᵁ U).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxPreU (f ⁻¹ᵁ U).is_open'
   have hWA : (weaklyAssociatedPrimes (Γ(S, U) : Type u) (Γ(S, U) : Type u)).Finite :=
     weaklyAssociatedPrimes_sections_finite (SheafOfModules.unit S.ringCatSheaf) hU hUW hWfin
   let _ : Algebra (Γ(S, U) : Type u) (Γ(X, V) : Type u) := (f.appLE U V hVU).hom.toAlgebra
@@ -88,8 +88,8 @@ theorem isOpen_setOf_isFlatAt_of_locallyOfFiniteType {X S : Scheme.{u}} (f : X �
   have hOrel : IsOpen (e ⁻¹' T) := hT.preimage e.continuous
   refine ⟨Subtype.val '' (e ⁻¹' T), ?_, ?_, ?_⟩
   · rintro y ⟨yV, hyT, rfl⟩
-    exact (isFlatAt_iff_flat_localizedModule_appLE f hU hV hVU yV.2).mpr hyT
-  · exact V.2.isOpenEmbedding_subtypeVal.isOpen_iff_image_isOpen.mp hOrel
+    exact (isFlatAt_iff_flat_localizedModule_appLE f hU hV hVU yV.property).mpr hyT
+  · exact V.is_open'.isOpenEmbedding_subtypeVal.isOpen_iff_image_isOpen.mp hOrel
   · exact Set.mem_image_of_mem (f := (Subtype.val : V → X))
       (show (⟨x, hxV⟩ : V) ∈ e ⁻¹' T from
         (isFlatAt_iff_flat_localizedModule_appLE f hU hV hVU hxV).mp hx)

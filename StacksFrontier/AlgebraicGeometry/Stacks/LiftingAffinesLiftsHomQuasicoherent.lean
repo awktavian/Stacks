@@ -81,12 +81,13 @@ theorem liftsActingGroup_eq : LiftsActingGroup hι₁ ξ = (liftsSource hι₁ �
 theorem isFinitePresentationOnSite_liftsSource
     (hp : Space.IsSmooth B S hS ξ.selfIntersection.fst.hom) :
     (liftsSource hι₁ ξ).IsFinitePresentationOnSite := by
-  have hsq := Subfunctor.isPullback_preimage ξ.selfIntersection.fst.hom (baseSubspace hι₁ ξ).1
+  have hsq := Subfunctor.isPullback_preimage ξ.selfIntersection.fst.hom (baseSubspace hι₁ ξ).val
   have hsm : Space.IsSmooth B S hS
       (Space.preimageProjection B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).hom :=
     Space.isSmooth_of_isPullback hsq
-      (Space.isClosedSubspace_preimage B S hS _ _ ξ.ambient.2 ξ.selfIntersection.pt.2
-        (baseSubspace hι₁ ξ).2).1 ξ.selfIntersection.pt.2 (baseSubspace hι₁ ξ).2.1 ξ.ambient.2 hp
+      (Space.isClosedSubspace_preimage B S hS _ _ ξ.ambient.property ξ.selfIntersection.pt.property
+        (baseSubspace hι₁ ξ).property).1 ξ.selfIntersection.pt.property (baseSubspace hι₁
+            ξ).property.1 ξ.ambient.property hp
   have hfree : SheafOfModules.IsFiniteLocallyFreeOnSite (liftsDifferentials hι₁ ξ) :=
     SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso
       (Space.cartesianDifferentialsIso B S hS (baseSubspace hι₁ ξ) ξ.selfIntersection.fst
@@ -98,10 +99,10 @@ theorem isFinitePresentationOnSite_liftsSource
 /-- **The sheaf `SheafHom(Δ^*Ω_{I/U'}, 𝒞_{U/U'})` on the small étale site of `i(U)` is
 quasi-coherent** when `p' : I' ⟶ U'` is smooth (Stacks 0CKG (2), the quasi-coherence input). -/
 theorem isQuasicoherentOnSite_liftsHom (hp : Space.IsSmooth B S hS ξ.selfIntersection.fst.hom) :
-    letI := Space.smallEtaleRingedSite_essentiallySmall B S hS (liftsZSpace hι₁ ξ).1
-      (liftsZSpace hι₁ ξ).2
+    letI := Space.smallEtaleRingedSite_essentiallySmall B S hS (liftsZSpace hι₁ ξ).obj
+      (liftsZSpace hι₁ ξ).property
     (RingedSite.internalHomSheafSmall
-      (Space.smallEtaleRingedSite B S hS (liftsZSpace hι₁ ξ).1 (liftsZSpace hι₁ ξ).2)
+      (Space.smallEtaleRingedSite B S hS (liftsZSpace hι₁ ξ).obj (liftsZSpace hι₁ ξ).property)
       (liftsSource hι₁ ξ) (liftsTarget hι₁ ξ)).IsQuasicoherentOnSite := by
   have := isFinitePresentationOnSite_liftsSource hι₁ ξ hp
   exact Space.isQuasicoherentOnSite_internalHomSheafSmall B S hS _ _ _ _ inferInstance

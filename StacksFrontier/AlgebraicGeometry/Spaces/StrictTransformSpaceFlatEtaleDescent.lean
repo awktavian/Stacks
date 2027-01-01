@@ -72,19 +72,19 @@ theorem isLocallyOfFinitePresentation_of_comp_of_isEtale_of_isSurjective
     ⟨PUnit.{1}, _, _, rfl, hY, fun _ => hX, isFppfCovering_of_isEtaleCovering B S hS
       ⟨hY, fun _ => hX, fun _ => hq,
         Set.eq_univ_iff_forall.mpr fun y => Set.mem_iUnion.mpr ⟨⟨⟩, hqs y⟩⟩⟩
-  show P (ObjectProperty.homMk f : Ys ⟶ Zs)
+  change P (ObjectProperty.homMk f : Ys ⟶ Zs)
   exact MorphismProperty.IsLocalAtSource.of_forall_comp (P := P) hR fun _ _ ⟨_⟩ => hf
 
 /-- The inverse image of a closed subspace along the identity is the closed subspace itself. -/
 @[simp]
 theorem preimageClosedSubspace_id {A : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS A.1) : preimageClosedSubspace (𝟙 A) Z = Z :=
-  Subtype.ext (Subfunctor.preimage_id Z.1)
+    (Z : ClosedSubspaces B S hS A.obj) : preimageClosedSubspace (𝟙 A) Z = Z :=
+  Subtype.ext (Subfunctor.preimage_id Z.val)
 
 /-- The comparison map `G.fromPreimage can` of a subfunctor `G` of `Y` is surjective whenever
 `can : X ⟶ Y` is, being a base change of `can`. -/
 private theorem isSurjective_fromPreimage_of_isSurjective {X Y : AlgebraicSpaces B S hS}
-    (can : X ⟶ Y) (G : Subfunctor Y.1) (hG : IsAlgebraicSpace B S hS G.toFunctor)
+    (can : X ⟶ Y) (G : Subfunctor Y.obj) (hG : IsAlgebraicSpace B S hS G.toFunctor)
     (hGp : IsAlgebraicSpace B S hS (G.preimage can.hom).toFunctor)
     (hcan : IsSurjective B S hS can.hom) :
     IsSurjective B S hS (G.fromPreimage can.hom) := by
@@ -109,30 +109,30 @@ By part (2) of Stacks 0863, `exists_strictTransformSubfunctor_eq_preimage` at th
 along an étale morphism `V ×_A A' ⟶ X ×_A A'` which is a base change of `u`; so `V' ⟶ X'` is
 surjective and étale, and the two properties descend along it (Stacks 06ET, 06EV). -/
 theorem isFlat_and_isLocallyOfFinitePresentation_strictTransformSpaceToBlowUp_of_comp
-    {A X V A' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS A.1} {b : A' ⟶ A}
+    {A X V A' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS A.obj} {b : A' ⟶ A}
     (hb : IsBlowupAlong B S hS Z b) (f : X ⟶ A) (u : V ⟶ X) (hu : IsEtale B S hS u.hom)
     (hus : IsSurjective B S hS u.hom)
     (hflat : IsFlat B S hS
-      (strictTransformSpaceToBlowUp B S hS (u ≫ f) b (Z.1.preimage b.hom)).hom)
+      (strictTransformSpaceToBlowUp B S hS (u ≫ f) b (Z.val.preimage b.hom)).hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS
-      (strictTransformSpaceToBlowUp B S hS (u ≫ f) b (Z.1.preimage b.hom)).hom) :
-    IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom ∧
+      (strictTransformSpaceToBlowUp B S hS (u ≫ f) b (Z.val.preimage b.hom)).hom) :
+    IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom ∧
       IsLocallyOfFinitePresentation B S hS
-        (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom := by
+        (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom := by
   obtain ⟨m, can, hpbm, hcan, -, h2, hpb, heq⟩ :=
     exists_strictTransformSubfunctor_eq_preimage hb (v := 𝟙 A)
-      (isEtale_of_isIso B S hS (𝟙 A.1) : IsEtale B S hS (show A ⟶ A from 𝟙 A).hom) hu
+      (isEtale_of_isIso B S hS (𝟙 A.obj) : IsEtale B S hS (show A ⟶ A from 𝟙 A).hom) hu
       (w := u ≫ f) (Category.comp_id _).symm (by rwa [preimageClosedSubspace_id])
   rw [preimageClosedSubspace_id] at heq
-  change strictTransformSubfunctor B S hS (u ≫ f) b (Z.1.preimage b.hom) =
-    (strictTransformSubfunctor B S hS f b (Z.1.preimage b.hom)).preimage can.hom at heq
-  set G := strictTransformSubfunctor B S hS f b (Z.1.preimage b.hom) with hG
+  change strictTransformSubfunctor B S hS (u ≫ f) b (Z.val.preimage b.hom) =
+    (strictTransformSubfunctor B S hS f b (Z.val.preimage b.hom)).preimage can.hom at heq
+  set G := strictTransformSubfunctor B S hS f b (Z.val.preimage b.hom) with hG
   have hGcl : IsClosedSubspace B S hS G :=
     strictTransformSubfunctor_isClosedSubspace B S hS f b _
   have hGpcl : IsClosedSubspace B S hS (G.preimage can.hom) :=
-    isClosedSubspace_preimage B S hS can.hom G (strictTransformPullback B S hS f b).2
-      (strictTransformPullback B S hS (u ≫ f) b).2 hGcl
-  show IsFlat B S hS (G.ι ≫ (strictTransformPullbackToBlowUp B S hS f b).hom) ∧
+    isClosedSubspace_preimage B S hS can.hom G (strictTransformPullback B S hS f b).property
+      (strictTransformPullback B S hS (u ≫ f) b).property hGcl
+  change IsFlat B S hS (G.ι ≫ (strictTransformPullbackToBlowUp B S hS f b).hom) ∧
     IsLocallyOfFinitePresentation B S hS
       (G.ι ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)
   -- the morphism `m : A' ⟶ A'` of part (1) is an isomorphism, being a base change of `𝟙 A`
@@ -149,12 +149,13 @@ theorem isFlat_and_isLocallyOfFinitePresentation_strictTransformSpaceToBlowUp_of
     rw [← h2', ← Category.assoc, ← Category.assoc, ← Subfunctor.fromPreimage_ι]
   have hr : IsEtale B S hS (G.fromPreimage can.hom) :=
     isEtale_of_isPullback_of_isAlgebraicSpace B S hS hsq hGpcl.1 hGcl.1
-      (strictTransformPullback B S hS (u ≫ f) b).2 (strictTransformPullback B S hS f b).2 hcan
+      (strictTransformPullback B S hS (u ≫ f) b).property (strictTransformPullback B S hS f
+          b).property hcan
   have hrs := isSurjective_fromPreimage_of_isSurjective can G hGcl.1 hGpcl.1
     (isSurjective_of_isPullback B S hS hpb.flip hus)
   -- both properties transfer from `V' ⟶ A'` to `V' ⟶ X' ⟶ A'` along the isomorphism `m`
   have key : ∀ P : MorphismProperty Scheme.{u}, HoldsOnEveryEtaleChart B S hS P
-      ((strictTransformSubfunctor B S hS (u ≫ f) b (Z.1.preimage b.hom)).ι ≫
+      ((strictTransformSubfunctor B S hS (u ≫ f) b (Z.val.preimage b.hom)).ι ≫
         (strictTransformPullbackToBlowUp B S hS (u ≫ f) b).hom) →
       HoldsOnEveryEtaleChart B S hS P (G.fromPreimage can.hom ≫
         (G.ι ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)) := fun P h => by
@@ -163,7 +164,8 @@ theorem isFlat_and_isLocallyOfFinitePresentation_strictTransformSpaceToBlowUp_of
     exact (holdsOnEveryEtaleChart_comp_iso_iff B S hS _ _ m.hom).2 h
   exact ⟨isFlat_of_comp_of_isSurjective_of_isFlat B S hS hGpcl.1 hGcl.1 _ _ hrs
       (isFlat_of_isEtale B S hS hr) (key _ hflat),
-    isLocallyOfFinitePresentation_of_comp_of_isEtale_of_isSurjective hGpcl.1 hGcl.1 A'.2 hr hrs
+    isLocallyOfFinitePresentation_of_comp_of_isEtale_of_isSurjective hGpcl.1 hGcl.1
+        A'.property hr hrs
       (key _ hlfp)⟩
 
 end AlgebraicGeometry.Space

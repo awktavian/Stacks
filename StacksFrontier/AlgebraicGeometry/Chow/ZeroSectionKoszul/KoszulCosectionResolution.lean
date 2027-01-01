@@ -61,7 +61,6 @@ universe u
 namespace Stacks.Chow
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {Y : Scheme.{u}} {ℰ : Y.Modules} {φ : ℰ ⟶ SheafOfModules.unit Y.ringCatSheaf}
 

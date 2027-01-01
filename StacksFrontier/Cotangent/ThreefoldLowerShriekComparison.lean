@@ -37,6 +37,13 @@ projectives, and the identity `π⁻¹ = gᵢ⁻¹ ∘ πᵢ⁻¹`, which holds 
 * [Stacks Project, Tag 09T5](https://stacks.math.columbia.edu/tag/09T5)
 -/
 
+attribute [local instance] CommAlgCat.hasSheafify_polynomialTopology
+attribute [local instance] CommAlgCat.hasSheafify_polynomialTowerTopology
+attribute [local instance] CommAlgCat.polynomialStar_isContinuous
+attribute [local instance] CommAlgCat.polynomialTowerFirst_isContinuous
+attribute [local instance] CommAlgCat.polynomialTowerSecond_isContinuous
+attribute [local instance] CommAlgCat.polynomialTowerThird_isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -164,10 +171,12 @@ variable {A : Type u} [CommRing A] {B : Type u} [CommRing B] [Algebra A B]
   {C : Type u} [CommRing C] [Algebra A C] [Algebra B C] [IsScalarTower A B C]
 
 /-- The projection of `C_{C/B/A}` to the point is continuous. -/
-instance polynomialTowerStar_isContinuous :
+theorem polynomialTowerStar_isContinuous :
     (Functor.star (polynomialTowerSite A B C)).IsContinuous (polynomialTowerTopology A B C)
       (GrothendieckTopology.trivial (Discrete PUnit.{u + 2})) :=
   (polynomialTowerRingedPoint A B C).fibredSituation.isContinuous
+
+attribute [local instance] CommAlgCat.polynomialTowerStar_isContinuous
 
 /-- **Tag 08QW, `Lπ_! ∘ g₁⁻¹ = Lπ_{1,!}`.** For any left derived functors `L` of lower shriek
 along `π : C_{C/B/A} ⥤ *` and `L₁` of lower shriek along `π₁ : C_{B/A} ⥤ *`, and any derived

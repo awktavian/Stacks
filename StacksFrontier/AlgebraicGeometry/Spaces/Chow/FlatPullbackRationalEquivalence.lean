@@ -93,7 +93,7 @@ theorem finite_support_flatPullbackMult_mul_pushforward {J : Type v}
     (m : ℤ) (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sY) m)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (Function.support fun s : IntegralClosedSubspace D.site D.base D.base_mem Y × J =>
-      (integralClosedSubspacePushforward D sY hY (W s.2) m (c s.2)).1 s.1 *
+      (integralClosedSubspacePushforward D sY hY (W s.2) m (c s.2)).val s.1 *
         flatPullbackMult D sX hX sY hY f hbase r hflat hr s.1 T).Finite := by
   classical
   obtain ⟨V₀, hV₀, hV₀fin⟩ := hWfin (pointsMap D.site D.base D.base_mem X f
@@ -103,9 +103,9 @@ theorem finite_support_flatPullbackMult_mul_pushforward {J : Type v}
   refine (hV₀fin.biUnion fun j _ => (hUfin j).image fun V =>
     ((V, j) : IntegralClosedSubspace D.site D.base D.base_mem Y × J)).subset ?_
   rintro ⟨V, j⟩ hVj
-  have hterm : (integralClosedSubspacePushforward D sY hY (W j) m (c j)).1 V *
+  have hterm : (integralClosedSubspacePushforward D sY hY (W j) m (c j)).val V *
       flatPullbackMult D sX hX sY hY f hbase r hflat hr V T ≠ 0 := hVj
-  have hpj : (integralClosedSubspacePushforward D sY hY (W j) m (c j)).1 V ≠ 0 :=
+  have hpj : (integralClosedSubspacePushforward D sY hY (W j) m (c j)).val V ≠ 0 :=
     left_ne_zero_of_mul hterm
   have hmV : flatPullbackMult D sX hX sY hY f hbase r hflat hr V T ≠ 0 :=
     right_ne_zero_of_mul hterm
@@ -134,26 +134,26 @@ theorem flatPullbackMap_cycleFamilySum_apply {J : Type v}
     (m n : ℤ) (hmn : m + (r : ℤ) = n) (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sY) m)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn
-        (cycleFamilySum D sY hY W hWfin m c)).1 T =
+        (cycleFamilySum D sY hY W hWfin m c)).val T =
       ∑ᶠ j : J, (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn
-        (integralClosedSubspacePushforward D sY hY (W j) m (c j))).1 T := by
+        (integralClosedSubspacePushforward D sY hY (W j) m (c j))).val T := by
   calc (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn
-        (cycleFamilySum D sY hY W hWfin m c)).1 T
+        (cycleFamilySum D sY hY W hWfin m c)).val T
       = ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem Y,
-          (cycleFamilySum D sY hY W hWfin m c).1 V *
+          (cycleFamilySum D sY hY W hWfin m c).val V *
             flatPullbackMult D sX hX sY hY f hbase r hflat hr V T := rfl
     _ = ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem Y, ∑ᶠ j : J,
-          (integralClosedSubspacePushforward D sY hY (W j) m (c j)).1 V *
+          (integralClosedSubspacePushforward D sY hY (W j) m (c j)).val V *
             flatPullbackMult D sX hX sY hY f hbase r hflat hr V T := finsum_congr fun V => by
           rw [cycleFamilySum_apply, finsum_mul]
     _ = ∑ᶠ j : J, ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem Y,
-          (integralClosedSubspacePushforward D sY hY (W j) m (c j)).1 V *
+          (integralClosedSubspacePushforward D sY hY (W j) m (c j)).val V *
             flatPullbackMult D sX hX sY hY f hbase r hflat hr V T :=
         Stacks.Chow.finsum_finsum_comm_of_finite_support _
           (finite_support_flatPullbackMult_mul_pushforward D sX hX sY hY f hbase r hflat hr
             W hWfin m c T)
     _ = ∑ᶠ j : J, (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn
-          (integralClosedSubspacePushforward D sY hY (W j) m (c j))).1 T := rfl
+          (integralClosedSubspacePushforward D sY hY (W j) m (c j))).val T := rfl
 
 /-! ### Flat pullback and rational equivalence -/
 
@@ -195,15 +195,15 @@ theorem isRationallyEquivalentToZero_flatPullbackMap_of_pushforwardDivisor (m n 
   refine ⟨(j : J) × K j, fun s => U s.1 s.2, hVfin, fun s => e s.1 s.2,
     fun s => hUdim s.1 s.2, fun s => hUprin s.1 s.2, Subtype.ext (funext fun T => ?_)⟩
   have hterm : ∀ j : J, (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn
-      (integralClosedSubspacePushforward D sY hY (W j) m (c j))).1 T =
+      (integralClosedSubspacePushforward D sY hY (W j) m (c j))).val T =
         ∑ᶠ l : K j,
-          (integralClosedSubspacePushforward D sX hX (U j l) n (e j l)).1 T := fun j => by
+          (integralClosedSubspacePushforward D sX hX (U j l) n (e j l)).val T := fun j => by
     rw [heq j]
     exact cycleFamilySum_apply D sX hX (U j) (hUfin j) n (e j) T
   rw [hsum, flatPullbackMap_cycleFamilySum_apply D sX hX sY hY f hbase r hflat hr W hWfin m n hmn
     c T, finsum_congr hterm]
   exact (Stacks.Chow.finsum_sigma (fun s : (j : J) × K j =>
-    (integralClosedSubspacePushforward D sX hX (U s.1 s.2) n (e s.1 s.2)).1 T)
+    (integralClosedSubspacePushforward D sX hX (U s.1 s.2) n (e s.1 s.2)).val T)
     (finite_support_cycleFamilyCoeff D sX hX (fun s : (j : J) × K j => U s.1 s.2) hVfin n
       (fun s => e s.1 s.2) T)).symm
 

@@ -113,6 +113,9 @@ the right adjoints of `u₁` and `u₂`, which needs no acyclicity hypothesis an
 * [Stacks Project, Tag 08Q7](https://stacks.math.columbia.edu/tag/08Q7)
 -/
 
+attribute [local instance] CommAlgCat.polynomialTowerFirst_isContinuous
+attribute [local instance] CommAlgCat.polynomialTowerSecond_isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -678,9 +681,9 @@ theorem subsingleton_hom_secondFiberTower
       (polynomialTowerSecond A B C).IsHomLift (𝟙 ((polynomialTowerSecond A B C).obj Z)) m →
       (polynomialTowerSecond A B C).map m = 𝟙 _ :=
     fun m hm => (@CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _ _ Z _ _ m hm).symm
-  have h : (polynomialTowerSecondAugmentations A B C).map m₁.1.unop =
-      (polynomialTowerSecondAugmentations A B C).map m₂.1.unop :=
-    Quiver.Hom.op_inj ((hid _ m₁.2).trans (hid _ m₂.2).symm)
+  have h : (polynomialTowerSecondAugmentations A B C).map m₁.val.unop =
+      (polynomialTowerSecondAugmentations A B C).map m₂.val.unop :=
+    Quiver.Hom.op_inj ((hid _ m₁.property).trans (hid _ m₂.property).symm)
   exact congrArg CategoryTheory.InducedCategory.Hom.hom h
 
 /-- **The fibre category of `u₂` over `(Q → C)` has a final object**, namely `(A → B, Q → C)`.
@@ -838,9 +841,9 @@ def firstFiberTowerIsTerminal (P : PolynomialAugmentation A (towerBaseAlgebra A 
     refine Functor.Fiber.hom_ext (Quiver.Hom.unop_inj
       ((firstFiberHomEquiv A B C _ Z.unop).injective ?_))
     have h : (𝟙 ((polynomialTowerFirst A B C).obj Z)) =
-        (polynomialTowerFirst A B C).map m.1 :=
+        (polynomialTowerFirst A B C).map m.val :=
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _ (polynomialTowerFirst A B C) Z
-        (Opposite.op (firstFiberTower A B C Z.unop.obj.left)) _ m.1 m.2
+        (Opposite.op (firstFiberTower A B C Z.unop.obj.left)) _ m.val m.property
     exact (Quiver.Hom.op_inj h).symm
 
 /-- The fibre category of `u₁` over `(P → B)` has a final object. -/
@@ -922,31 +925,39 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- The opposite of `(P → B) ↦ (P → B, P → C)` is continuous for the chaotic topologies on
 `C_{B/A}` and `C_{C/B/A}`. -/
-instance polynomialTowerFirstSection_isContinuous :
+theorem polynomialTowerFirstSection_isContinuous :
     ((firstFiberFunctor A B C).op).IsContinuous
       (polynomialTopology A (towerBaseAlgebra A B)) (polynomialTowerTopology A B C) :=
   Stacks.ChaoticSite.isContinuous_of_eq_bot _ _ _
     (polynomialTopology_eq_bot A (towerBaseAlgebra A B))
 
+attribute [local instance] CommAlgCat.polynomialTowerFirstSection_isContinuous
+
 /-- The opposite of `(Q → C) ↦ (A → B, Q → C)` is continuous for the chaotic topologies on
 `C_{C/A}` and `C_{C/B/A}`. -/
-instance polynomialTowerSecondSection_isContinuous :
+theorem polynomialTowerSecondSection_isContinuous :
     ((secondFiberFunctor A B C).op).IsContinuous
       (polynomialTopology A (towerTotalAlgebra A C)) (polynomialTowerTopology A B C) :=
   Stacks.ChaoticSite.isContinuous_of_eq_bot _ _ _
     (polynomialTopology_eq_bot A (towerTotalAlgebra A C))
 
+attribute [local instance] CommAlgCat.polynomialTowerSecondSection_isContinuous
+
 /-- Abelian presheaves on `C_{C/B/A}` with the chaotic topology admit sheafification. -/
-instance hasSheafify_polynomialTowerTopology :
+theorem hasSheafify_polynomialTowerTopology :
     HasSheafify (polynomialTowerTopology A B C) AddCommGrpCat.{u + 1} := by
   rw [polynomialTowerTopology_eq_bot]
   infer_instance
 
+attribute [local instance] CommAlgCat.hasSheafify_polynomialTowerTopology
+
 /-- Abelian presheaves on `C_{D/A}` with the chaotic topology admit sheafification. -/
-instance hasSheafify_polynomialTopology (D : CommAlgCat.{u} A) :
+theorem hasSheafify_polynomialTopology (D : CommAlgCat.{u} A) :
     HasSheafify (polynomialTopology A D) AddCommGrpCat.{u + 1} := by
   rw [polynomialTopology_eq_bot]
   infer_instance
+
+attribute [local instance] CommAlgCat.hasSheafify_polynomialTopology
 
 /-- **Tag 08QW, the case `i = 1`.** Inverse image along `g₁` followed by derived lower shriek is
 the identity of `D(Ab(C_{B/A}))`. On abelian sheaves `g₁⁻¹` is restriction along `u₁`, which is

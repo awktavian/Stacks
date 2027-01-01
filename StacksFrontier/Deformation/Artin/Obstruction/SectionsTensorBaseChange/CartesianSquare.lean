@@ -327,9 +327,9 @@ theorem tensorBaseChangeIsoGen_inv_naturality {M N : ModuleCat.{u} A} (f : M ⟶
       (𝟙 ((Scheme.Modules.pullback p).obj F))).symm
   rw [tensorBaseChangeIsoGen_inv, tensorBaseChangeIsoGen_inv, hbase, hfibre]
   exact tensorChain_comp_naturality
-      ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+      ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨W.toRingedSpace.presheaf, W.toRingedSpace.IsSheaf⟩)))
-    ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+    ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩))) (Scheme.Modules.pushforward p)
     ((Scheme.Modules.pullback g).map
       ((tilde.functor Λ).map ((ModuleCat.restrictScalars φ.hom).map f)))

@@ -90,21 +90,21 @@ theorem principalDivisorPushforward_eq_properPushforward (C : ChowSituation.{u})
     {X : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme) (k : ℤ) (g : (rationalFunctions W.subscheme)ˣ)
     (γ : CycleGroup C (W.subschemeι ≫ sX) k)
-    (hγ : γ.1 =
+    (hγ : γ.val =
       letI := hW
       letI : IsLocallyNoetherian W.subscheme :=
         LocallyOfFiniteType.isLocallyNoetherian (W.subschemeι ≫ sX)
-      principalCycle W.subscheme ((rationalFunctionsEquivFunctionField W.subscheme).1
+      principalCycle W.subscheme ((rationalFunctionsEquivFunctionField W.subscheme).val
         (g : rationalFunctions W.subscheme))) :
     principalDivisorPushforward C sX W hW g =
-      (properPushforward C (W.subschemeι ≫ sX) sX W.subschemeι rfl k γ).1 := by
+      (properPushforward C (W.subschemeι ≫ sX) sX W.subschemeι rfl k γ).val := by
   have := hW
   have : IsLocallyNoetherian W.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (W.subschemeι ≫ sX)
-  have hmap : (properPushforward C (W.subschemeι ≫ sX) sX W.subschemeι rfl k γ).1 =
+  have hmap : (properPushforward C (W.subschemeι ≫ sX) sX W.subschemeι rfl k γ).val =
       AlgebraicCycle.map W.subschemeι
         (relativeDimension C.dimensionFunction (W.subschemeι ≫ sX))
-        (relativeDimension C.dimensionFunction sX) γ.1 := rfl
+        (relativeDimension C.dimensionFunction sX) γ.val := rfl
   rw [hmap, hγ]
   rfl
 
@@ -173,17 +173,17 @@ theorem flatPullback_principalDivisorPushforward_apply (C : ChowSituation.{u})
     letI := flat_comapRestrict W f
     (flatPullback C sX' sX f hbase r hf k
         ⟨principalDivisorPushforward C sX W hW g,
-          principalDivisorPushforward_mem_cyclesOfDimension C sX k W hW hDim g⟩).1 x' =
+          principalDivisorPushforward_mem_cyclesOfDimension C sX k W hW hDim g⟩).val x' =
       ∑ᶠ V : irreducibleComponents (W.comap f).subscheme,
         (cycleAssociatedToClosedSubscheme C ((W.comap f).subschemeι ≫ sX')
-            (𝟙 (W.comap f).subscheme) (k + 1 + (r : ℤ))).1 V.2.1.genericPoint *
-          (letI : IsIntegral (integralComponentAt V.2.1.genericPoint).subscheme :=
+            (𝟙 (W.comap f).subscheme) (k + 1 + (r : ℤ))).val V.property.1.genericPoint *
+          (letI : IsIntegral (integralComponentAt V.property.1.genericPoint).subscheme :=
              isIntegral_integralComponentAt _
            letI := isDominant_subschemeι_integralComponentAt_comp (comapRestrict W f) V
            (properPushforward C
-             ((integralComponentAt V.2.1.genericPoint).subschemeι ≫
+             ((integralComponentAt V.property.1.genericPoint).subschemeι ≫
                ((W.comap f).subschemeι ≫ sX')) sX'
-             ((integralComponentAt V.2.1.genericPoint).subschemeι ≫ (W.comap f).subschemeι)
+             ((integralComponentAt V.property.1.genericPoint).subschemeι ≫ (W.comap f).subschemeι)
              (by rw [Category.assoc]) (k + 1 + (r : ℤ) - 1)
              (principalDivisorCycle C _
                (schemeDeltaDimension_integralComponentAt_comp C ((W.comap f).subschemeι ≫ sX')
@@ -191,9 +191,9 @@ theorem flatPullback_principalDivisorPushforward_apply (C : ChowSituation.{u})
                  (comapRestrict_comp_base C sX' sX f hbase W) r
                  (relativeDimension_comapRestrict W f hf) hDim V)
                (dominantFunctionFieldMap
-                 ((integralComponentAt V.2.1.genericPoint).subschemeι ≫ comapRestrict W f)
-                 ((rationalFunctionsEquivFunctionField W.subscheme).1
-                   (g : rationalFunctions W.subscheme))))).1 x') := by
+                 ((integralComponentAt V.property.1.genericPoint).subschemeι ≫ comapRestrict W f)
+                 ((rationalFunctionsEquivFunctionField W.subscheme).val
+                   (g : rationalFunctions W.subscheme))))).val x') := by
   have := hW
   have : IsLocallyNoetherian W.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (W.subschemeι ≫ sX)
@@ -203,7 +203,7 @@ theorem flatPullback_principalDivisorPushforward_apply (C : ChowSituation.{u})
     relativeDimension_comapRestrict W f hf
   have hbq : comapRestrict W f ≫ (W.subschemeι ≫ sX) = (W.comap f).subschemeι ≫ sX' :=
     comapRestrict_comp_base C sX' sX f hbase W
-  set gg := (rationalFunctionsEquivFunctionField W.subscheme).1
+  set gg := (rationalFunctionsEquivFunctionField W.subscheme).val
     (g : rationalFunctions W.subscheme) with hggdef
   have hgg : gg ≠ 0 := rationalFunctionsEquivFunctionField_ne_zero _ g
   -- the principal divisor of `g` on `W`, read in degree `k`
@@ -224,13 +224,13 @@ theorem flatPullback_principalDivisorPushforward_apply (C : ChowSituation.{u})
     rw [properPushforward_apply_image_of_isClosedImmersion]
     -- the flat pullback along the restriction, in the degree Stacks 0EPH uses
     have hdeg : (flatPullback C ((W.comap f).subschemeι ≫ sX') (W.subschemeι ≫ sX)
-          (comapRestrict W f) hbq r hqr k γ).1 z =
+          (comapRestrict W f) hbq r hqr k γ).val z =
         (flatPullback C ((W.comap f).subschemeι ≫ sX') (W.subschemeι ≫ sX)
           (comapRestrict W f) hbq r hqr (k + 1 - 1)
-          (principalDivisorCycle C (W.subschemeι ≫ sX) hDim gg)).1 z := by
+          (principalDivisorCycle C (W.subschemeι ≫ sX) hDim gg)).val z := by
       rw [flatPullback_apply, flatPullback_apply]
-      have hcoeff : γ.1 ((comapRestrict W f).base z) =
-          (principalDivisorCycle C (W.subschemeι ≫ sX) hDim gg).1
+      have hcoeff : γ.val ((comapRestrict W f).base z) =
+          (principalDivisorCycle C (W.subschemeι ≫ sX) hDim gg).val
             ((comapRestrict W f).base z) := rfl
       have hk : k + (r : ℤ) = k + 1 - 1 + (r : ℤ) := by omega
       rw [hcoeff, hk]
@@ -238,28 +238,28 @@ theorem flatPullback_principalDivisorPushforward_apply (C : ChowSituation.{u})
       ((W.comap f).subschemeι ≫ sX') (W.subschemeι ≫ sX) (comapRestrict W f) hbq r hqr hDim
       gg hgg z]
     refine finsum_congr fun V ↦ ?_
-    have : IsIntegral (integralComponentAt V.2.1.genericPoint).subscheme :=
+    have : IsIntegral (integralComponentAt V.property.1.genericPoint).subscheme :=
       isIntegral_integralComponentAt _
     have := isDominant_subschemeι_integralComponentAt_comp (comapRestrict W f) V
     congr 1
     -- the pushforward to `X'` of a cycle on a component, read at the image point
     have hcomp := congrFun (properPushforward_comp C
-      ((integralComponentAt V.2.1.genericPoint).subschemeι ≫ ((W.comap f).subschemeι ≫ sX'))
+      ((integralComponentAt V.property.1.genericPoint).subschemeι ≫ ((W.comap f).subschemeι ≫ sX'))
       ((W.comap f).subschemeι ≫ sX') sX'
-      (integralComponentAt V.2.1.genericPoint).subschemeι (W.comap f).subschemeι rfl rfl
+      (integralComponentAt V.property.1.genericPoint).subschemeι (W.comap f).subschemeι rfl rfl
       (k + 1 + (r : ℤ) - 1))
       (principalDivisorCycle C _
         (schemeDeltaDimension_integralComponentAt_comp C ((W.comap f).subschemeι ≫ sX')
           (W.subschemeι ≫ sX) (comapRestrict W f) hbq r hqr hDim V)
         (dominantFunctionFieldMap
-          ((integralComponentAt V.2.1.genericPoint).subschemeι ≫ comapRestrict W f) gg))
+          ((integralComponentAt V.property.1.genericPoint).subschemeι ≫ comapRestrict W f) gg))
     rw [← hcomp, Function.comp_apply, properPushforward_apply_image_of_isClosedImmersion]
   · rw [properPushforward_apply_of_notMem_range _ _ _ _ _ _ _ hx]
     refine (finsum_eq_zero_of_forall_eq_zero fun V ↦ ?_).symm
     refine mul_eq_zero_of_right _ ?_
     refine properPushforward_apply_of_notMem_range _ _ _ _ _ _ _ fun hmem ↦ hx ?_
     obtain ⟨w, hw⟩ := hmem
-    exact ⟨(integralComponentAt V.2.1.genericPoint).subschemeι.base w, hw⟩
+    exact ⟨(integralComponentAt V.property.1.genericPoint).subschemeι.base w, hw⟩
 
 end Stacks.Chow
 

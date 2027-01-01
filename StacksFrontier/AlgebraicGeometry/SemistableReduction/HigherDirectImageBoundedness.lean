@@ -220,7 +220,7 @@ private theorem topologicalKrullDim_fiber_le {X' X : Scheme.{u}} [IsIntegral X']
       topologicalKrullDimAt (g.fiber x) z ≤ (n : WithBot ℕ∞) := by
     intro z
     have hy : g (g.fiberι x z) = x := by
-      have hz := (g.fiberHomeo x z).2
+      have hz := (g.fiberHomeo x z).property
       exact Set.mem_singleton_iff.mp (Set.mem_preimage.mp hz)
     have hpoint : fiberHomeomorphOfEq g hy (g.asFiber (g.fiberι x z)) = z := by
       refine (g.fiberι x).isEmbedding.injective ?_
@@ -549,7 +549,7 @@ of `f'`. -/
 private theorem fibre_subset_specialFibreSet (x : S.X) (hx : x ∈ S.positiveFibreLocus) :
     S.g ⁻¹' {x} ⊆ S.specialFibreSet := by
   intro y (hy : S.g y = x)
-  show S.f (S.g y) = S.closedPoint
+  change S.f (S.g y) = S.closedPoint
   rw [hy]
   exact (S.dimension_data_of_mem_positiveFibreLocus x hx).2.2
 
@@ -567,24 +567,24 @@ private theorem exists_strict_specialization_of_mem_positiveFibreLocus (x : S.X)
   have _ : QuasiSober ↥(S.g ⁻¹' {x}) := hclosedP.isClosedEmbedding_subtypeVal.quasiSober
   obtain ⟨Z₀, Z₁, hZ⟩ := Order.krullDim_pos_iff.mp (by
     simpa only [topologicalKrullDim] using hdim)
-  obtain ⟨w₁, hw₁⟩ := QuasiSober.sober Z₁.2 Z₁.3
-  obtain ⟨w₀, hw₀⟩ := Z₀.2.nonempty
+  obtain ⟨w₁, hw₁⟩ := QuasiSober.sober Z₁.isIrreducible' Z₁.isClosed'
+  obtain ⟨w₀, hw₀⟩ := Z₀.isIrreducible'.nonempty
   have hsub : (Z₀ : Set ↥(S.g ⁻¹' {x})) ⊆ Z₁ := hZ.le
   have hne : w₀ ≠ w₁ := by
     intro h
     have hw₁Z₀ : w₁ ∈ (Z₀ : Set ↥(S.g ⁻¹' {x})) := h ▸ hw₀
     have hsub' : (Z₁ : Set ↥(S.g ⁻¹' {x})) ⊆ Z₀ := by
       have hcl : closure ({w₁} : Set ↥(S.g ⁻¹' {x})) ⊆ Z₀ :=
-        closure_minimal (Set.singleton_subset_iff.2 hw₁Z₀) Z₀.3
+        closure_minimal (Set.singleton_subset_iff.2 hw₁Z₀) Z₀.isClosed'
       rwa [hw₁.def] at hcl
     exact absurd (show Z₁ ≤ Z₀ from hsub') (not_le_of_gt hZ)
-  refine ⟨w₀.1, w₁.1, w₀.2, w₁.2, ?_, fun h => hne (Subtype.ext h)⟩
+  refine ⟨w₀.val, w₁.val, w₀.property, w₁.property, ?_, fun h => hne (Subtype.ext h)⟩
   have hmem : w₀ ∈ closure ({w₁} : Set ↥(S.g ⁻¹' {x})) := by
     rw [hw₁.def]
     exact hsub hw₀
   have himg : ((Subtype.val '' closure ({w₁} : Set ↥(S.g ⁻¹' {x}))) : Set S.X') ⊆
       closure (Subtype.val '' ({w₁} : Set ↥(S.g ⁻¹' {x}))) :=
-    image_closure_subset_closure_image continuous_subtype_val
+    image_closure_subset_closure_image continuous_subtypeVal
   simpa using himg ⟨w₀, hmem, rfl⟩
 
 /-- The special fibre of `f'` is the preimage under `f'` of the closed point of `Spec(A)`. -/
@@ -604,7 +604,7 @@ chain not an irreducible component, the special fibre would contain a chain of l
 have dimension at least two. -/
 private theorem exists_component_of_mem_positiveFibreLocus (x : S.X)
     (hx : x ∈ S.positiveFibreLocus) :
-    ∃ w : ↥S.specialFibreSet, S.g w.1 = x ∧
+    ∃ w : ↥S.specialFibreSet, S.g w.val = x ∧
       closure ({w} : Set ↥S.specialFibreSet) = irreducibleComponent w := by
   obtain ⟨y₀, y₁, hy₀, hy₁, hclos, hne⟩ :=
     S.exists_strict_specialization_of_mem_positiveFibreLocus x hx
@@ -668,10 +668,10 @@ theorem finite_positiveFibreLocus : S.positiveFibreLocus.Finite := by
   have _ : Finite ↥(irreducibleComponents ↥S.specialFibreSet) :=
     NoetherianSpace.finite_irreducibleComponents.to_subtype
   let pt : S.positiveFibreLocus → ↥S.specialFibreSet := fun x =>
-    Classical.choose (S.exists_component_of_mem_positiveFibreLocus x.1 x.2)
-  have hpt (x : S.positiveFibreLocus) : S.g (pt x).1 = x.1 ∧
+    Classical.choose (S.exists_component_of_mem_positiveFibreLocus x.val x.property)
+  have hpt (x : S.positiveFibreLocus) : S.g (pt x).val = x.val ∧
       closure ({pt x} : Set ↥S.specialFibreSet) = irreducibleComponent (pt x) :=
-    Classical.choose_spec (S.exists_component_of_mem_positiveFibreLocus x.1 x.2)
+    Classical.choose_spec (S.exists_component_of_mem_positiveFibreLocus x.val x.property)
   let φ : S.positiveFibreLocus → ↥(irreducibleComponents ↥S.specialFibreSet) := fun x =>
     ⟨irreducibleComponent (pt x), irreducibleComponent_mem_irreducibleComponents _⟩
   have hinj : Function.Injective φ := by

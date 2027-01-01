@@ -60,7 +60,7 @@ theorem pow_le_natCard_poleSpace [Fintype k] {v : Pl → AddValuation K (WithTop
   set T : Finset ℕ := Finset.Icc (e * e) o with hT
   have hrep : ∀ t : T, ∃ y : K, y ∈ poleSpace v P₀ t ∧ y ≠ 0 ∧ ordZ (v P₀) y = -(t : ℤ) := by
     intro t
-    obtain ⟨i, j, hij⟩ := exists_mul_add_mul_succ_eq (Finset.mem_Icc.1 t.2).1
+    obtain ⟨i, j, hij⟩ := exists_mul_add_mul_succ_eq (Finset.mem_Icc.1 t.property).1
     refine ⟨a ^ i * b ^ j, ?_, mul_ne_zero (pow_ne_zero _ ha0) (pow_ne_zero _ hb0), ?_⟩
     · rw [← hij]
       exact mul_mem_poleSpace (pow_mem_poleSpace ha i) (pow_mem_poleSpace hb j)
@@ -70,7 +70,7 @@ theorem pow_le_natCard_poleSpace [Fintype k] {v : Pl → AddValuation K (WithTop
       ring
   choose y hyL hy0 hyord using hrep
   have hyo : ∀ t : T, y t ∈ poleSpace v P₀ o := fun t =>
-    poleSpace_mono (Finset.mem_Icc.1 t.2).2 (hyL t)
+    poleSpace_mono (Finset.mem_Icc.1 t.property).2 (hyL t)
   let F : (T → k) → poleSpace v P₀ o := fun c =>
     ⟨∑ t, algebraMap k K (c t) * y t,
       sum_mem_poleSpace _ fun t _ => smul_mem_poleSpace (hyo t) (c t)⟩

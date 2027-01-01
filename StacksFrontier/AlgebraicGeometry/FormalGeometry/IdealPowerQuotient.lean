@@ -77,7 +77,7 @@ public noncomputable def idealPowerMultiple {X : Scheme.{u}} (I : X.IdealSheafDa
     (n : ℕ) (M : X.Modules) : M.Submodule :=
   sInf { N | ∀ U : X.affineOpens,
     I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤
-      N.toSubmodule.obj (op U.1) }
+      N.toSubmodule.obj (op U.val) }
 
 /-- The canonical sheaf quotient `M / I ^ n M`. -/
 public noncomputable abbrev idealPowerQuotient {X : Scheme.{u}} (I : X.IdealSheafData)
@@ -90,12 +90,12 @@ public lemma idealPowerMultiple_le_iff {X : Scheme.{u}} (I : X.IdealSheafData)
     idealPowerMultiple I n M ≤ N ↔
       ∀ U : X.affineOpens,
         I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤
-      N.toSubmodule.obj (op U.1) := by
-  refine ⟨fun h U ↦ le_trans ?_ (h (op U.1)), fun h ↦ sInf_le h⟩
+      N.toSubmodule.obj (op U.val) := by
+  refine ⟨fun h U ↦ le_trans ?_ (h (op U.val)), fun h ↦ sInf_le h⟩
   change _ ≤ (sInf ((fun P : M.Submodule => P.toSubmodule) ''
     {P : M.Submodule | ∀ V : X.affineOpens,
       I.ideal V ^ n • (⊤ : Submodule Γ(X, V) Γ(M, V)) ≤
-        P.toSubmodule.obj (op V.1)})).obj (op U.1)
+        P.toSubmodule.obj (op V.val)})).obj (op U.val)
   rw [PresheafOfModules.Submodule.sInf_obj]
   refine le_iInf₂ fun P hP ↦ ?_
   obtain ⟨Q, hQ, rfl⟩ := hP

@@ -50,6 +50,23 @@ namespace AlgebraicGeometry.BigFppfSpaceSite
 variable {S : Scheme.{u}} (T : BigFppfSpaceSite S) (E : BigEtaleSpaceSite S)
   (h : T.schemeSite = E.fppfSite)
 
+/-- Discrete limits of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_bigFppfSmallEtaleDescent
+    (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver T.schemeSite S T.scheme_mem)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_bigFppfSmallEtaleDescent :
+    HasPullbacks ((BigFppfOver T.schemeSite S T.scheme_mem)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_bigFppfSmallEtaleDescent
+    {X Y Z : (BigFppfOver T.schemeSite S T.scheme_mem)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- Restriction of big fppf sheaves of sets on an algebraic space `X` along
 `Ψ_s : (Sch/A) ⥤ (Spaces/X)` (`AlgebraicGeometry.Space.schemeSliceToSpaceSlice`), for a scheme
 `A` over `S` and a morphism `s : h_A ⟶ X`: a sheaf on the big fppf site of the scheme `A`. -/
@@ -240,10 +257,10 @@ theorem fppfToSmallEtale_essImage_of_bigFppfInverseImage {X Y : T.Spaces} (f : X
   have het : Space.IsEtale T.schemeSite S T.scheme_mem t.hom :=
     (Space.isEtale_iff_presheaf_of_yoneda _ _ _ t₀).2 ht_et
   have htsurj : Space.IsSurjective T.schemeSite S T.scheme_mem t.hom :=
-    (Space.surjective_iff_surjective_pointsMap _ _ _ Y.1 Y.property U₀ t₀).1 ht_surj
+    (Space.surjective_iff_surjective_pointsMap _ _ _ Y.obj Y.property U₀ t₀).1 ht_surj
   let P := AlgebraicSpaces.fiberProduct T.schemeSite S T.scheme_mem f t
   obtain ⟨X₀, c₀, hc_surj, hc_et⟩ := P.property.exists_atlas
-  let a₀ : yoneda.obj X₀ ⟶ X.1 := c₀ ≫ pullback.fst f.hom t.hom
+  let a₀ : yoneda.obj X₀ ⟶ X.obj := c₀ ≫ pullback.fst f.hom t.hom
   let q₀ : yoneda.obj X₀ ⟶ yoneda.obj U₀ := c₀ ≫ pullback.snd f.hom t.hom
   let f₀ : X₀ ⟶ U₀ := yoneda.preimage q₀
   let a : (schemeSpaceFunctor T.schemeSite S T.scheme_mem).obj X₀ ⟶ X := ObjectProperty.homMk a₀
@@ -274,7 +291,7 @@ theorem fppfToSmallEtale_essImage_of_bigFppfInverseImage {X Y : T.Spaces} (f : X
     hlfp X₀ U₀ a₀ t₀ f₀ ha_et ht_et hsq₀
   have hsurj₀ : Surjective ((BigFppfOver.toScheme T.schemeSite S T.scheme_mem).map f₀) := by
     have hc : Space.IsSurjective T.schemeSite S T.scheme_mem c₀ :=
-      (Space.surjective_iff_surjective_pointsMap _ _ _ P.1 P.property X₀ c₀).1 hc_surj
+      (Space.surjective_iff_surjective_pointsMap _ _ _ P.obj P.property X₀ c₀).1 hc_surj
     have hsnd := Space.isSurjective_of_isPullback _ _ _
       (AlgebraicSpaces.isPullback_fiberProduct T.schemeSite S T.scheme_mem f t) hsurj
     have hq₀ : Space.IsSurjective T.schemeSite S T.scheme_mem q₀ :=

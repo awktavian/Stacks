@@ -60,8 +60,7 @@ private noncomputable def moduleExtensionUliftIso {A : Type u} [CommRing A]
   ext x
   cases x with
   | up x =>
-      induction x using TensorProduct.induction_on with
-      | zero => rfl
+      induction x using TensorProduct.inductionOn with
       | tmul b m =>
           change (uliftTensorEquiv A (Y.unop.unop) M)
               (ULift.up (f.unop.unop.hom b ⊗ₜ[A] m)) =
@@ -82,12 +81,11 @@ public lemma isAdequate_moduleExtension {A : Type u} [CommRing A]
   let f : M' ⟶ z := 0
   have hf : (moduleExtensionFunctor.{max u v w, v} A).map f = 0 := by
     ext X x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul b m => simp [f, moduleExtensionFunctor_map_app_tmul]
     | add x y hx hy => simp [hx, hy]
   refine ⟨M', z, f, ?_⟩
-  show Nonempty ((presheafOfModulesUliftFunctor.{max u v, max u v w}
+  change Nonempty ((presheafOfModulesUliftFunctor.{max u v, max u v w}
       (algebraRingDiagram.{v} A)).obj (moduleExtension.{w, v} A M) ≅
     kernel ((moduleExtensionFunctor.{max u v w, v} A).map f))
   exact ⟨moduleExtensionUliftIso (A := A) M ≪≫
@@ -99,7 +97,8 @@ public lemma isAdequate_moduleExtension {A : Type u} [CommRing A]
 private theorem uliftPreservesFiniteLimits {A : Type u} [CommRing A] :
     PreservesFiniteLimits
       (presheafOfModulesUliftFunctor.{max u v, w} (algebraRingDiagram.{v} A)) := by
-  let L : ModuleValuedFunctor.{w, v} A ⥤ ModuleValuedFunctor.{max w (max u v), v} A :=
+  let L : PresheafOfModules.{w} (algebraRingDiagram.{v} A) ⥤
+      PresheafOfModules.{max w (max u v)} (algebraRingDiagram.{v} A) :=
     presheafOfModulesUliftFunctor.{max u v, w} (algebraRingDiagram.{v} A)
   refine ⟨fun J _ _ => { preservesLimit := ?_ }⟩
   intro D
@@ -117,7 +116,7 @@ private theorem uliftPreservesFiniteLimits {A : Type u} [CommRing A] :
 
 /-- The universe lift of a kernel is the kernel of the universe lift. -/
 private noncomputable def uliftKernelIso {A : Type u} [CommRing A]
-    {F G : ModuleValuedFunctor.{w, v} A} (f : F ⟶ G) :
+    {F G : PresheafOfModules.{w} (algebraRingDiagram.{v} A)} (f : F ⟶ G) :
     (presheafOfModulesUliftFunctor.{max u v, w}
       (algebraRingDiagram.{v} A)).obj (kernel f) ≅
       kernel ((presheafOfModulesUliftFunctor.{max u v, w}
@@ -130,7 +129,7 @@ private noncomputable def uliftKernelIso {A : Type u} [CommRing A]
 /-- The kernel of a map of adequate module-valued functors is adequate. -/
 @[stacks 06V3]
 public lemma isAdequate_kernel {A : Type u} [CommRing A]
-    {F G : ModuleValuedFunctor.{w, v} A} (φ : F ⟶ G)
+    {F G : PresheafOfModules.{w} (algebraRingDiagram.{v} A)} (φ : F ⟶ G)
     (hF : IsAdequate (𝟭 _) F) (hG : IsAdequate (𝟭 _) G) :
     IsAdequate (𝟭 _) (kernel φ) := by
   let L := presheafOfModulesUliftFunctor.{max u v, w} (algebraRingDiagram.{v} A)
@@ -158,11 +157,11 @@ public lemma isAdequate_kernel {A : Type u} [CommRing A]
   let graph : F' ⟶ E.obj M ⊞ E.obj M' := biprod.lift uF (φ' ≫ uG)
   let j : F' ⟶ E.obj P := graph ≫ eP.inv
   have eP_fst : eP.hom ≫ biprod.fst = E.map biprod.fst := by
-    show (Functor.mapBiprod E M M').hom ≫ biprod.fst = E.map biprod.fst
+    change (Functor.mapBiprod E M M').hom ≫ biprod.fst = E.map biprod.fst
     rw [Functor.mapBiprod_hom]
     simp
   have eP_snd : eP.hom ≫ biprod.snd = E.map biprod.snd := by
-    show (Functor.mapBiprod E M M').hom ≫ biprod.snd = E.map biprod.snd
+    change (Functor.mapBiprod E M M').hom ≫ biprod.snd = E.map biprod.snd
     rw [Functor.mapBiprod_hom]
     simp
   have eP_inv_fst : eP.inv ≫ E.map biprod.fst = biprod.fst := by
@@ -245,7 +244,7 @@ public lemma isAdequate_kernel {A : Type u} [CommRing A]
   let liftPair (s : Fork j₂ 0) : s.pt ⟶ kernel φ' :=
     kernel.lift φ' (factorToF s) (factorToF_phi s)
   have liftPair_comp (s : Fork j₂ 0) : liftPair s ≫ η = s.ι := by
-    show kernel.lift φ' (factorToF s) (factorToF_phi s) ≫ kernel.ι φ' ≫ j = s.ι
+    change kernel.lift φ' (factorToF s) (factorToF_phi s) ≫ kernel.ι φ' ≫ j = s.ι
     rw [kernel.lift_ι_assoc, factorToF_comp]
   have hPair : IsLimit (KernelFork.ofι η hη) := by
     refine Fork.IsLimit.mk _ liftPair (fun s => liftPair_comp s) ?_
@@ -261,7 +260,7 @@ public lemma isAdequate_kernel {A : Type u} [CommRing A]
   let eKernel := (uliftKernelIso (A := A) φ).trans
     (hFinal.conePointUniqueUpToIso (kernelIsKernel (E.map H)))
   refine ⟨P, K ⊞ M', H, ?_⟩
-  show Nonempty ((presheafOfModulesUliftFunctor.{max u v, w}
+  change Nonempty ((presheafOfModulesUliftFunctor.{max u v, w}
     (algebraRingDiagram.{v} A)).obj (kernel φ) ≅ kernel (E.map H))
   exact ⟨eKernel⟩
 

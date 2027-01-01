@@ -34,13 +34,16 @@ carrying the 007M tag, in
 counterpart of this lemma (Stacks 00AH) is proved over the same structure in
 `StacksFrontier/Topology/Sheaves/ClosedImmersion/PushforwardAlgStruct.lean`.
 
-Note the `[HasColimits S.C]` in the statements below. 007L asks only for *filtered*
-colimits; realizing `j_{p!}` as the left Kan extension `(opensFunctor X U).op.lan`
-needs arbitrary ones, because the indexing comma category is empty at opens `V ⊄ U`
-and the empty category is not filtered. So the results here are proved under a
-hypothesis slightly stronger than 007L, and it is written into the statements rather
-than hidden inside the bundle. Defining `j_{p!}` by the source's explicit formula
-(`F(V)` for `V ⊆ U`, the initial object otherwise) would remove the hypothesis.
+The statements here take `AlgebraicStructureType.{u, u}` with `[HasColimits S.C]` and
+assumed sheafification. Such a `C` is small with all small colimits, hence thin (Freyd), so
+they cover only a degenerate case and cannot be applied to `Type u`, `Ab.{u}` or
+`CommRingCat.{u}`. Stacks 00AA itself is
+`AlgebraicStructureType.extendByInitialSheaf_full_faithful_and_mem_essImage_iff` in
+`StacksFrontier/Topology/Sheaves/AlgebraicStructure/ExtensionByInitial.lean`: it takes
+`S : AlgebraicStructureType.{v, u}` (homs in the universe of `X`, objects in any universe)
+and assumes only 007L and an initial object, with `j_{p!}` given by the source's explicit
+formula (`F(V)` for `V ⊆ U`, the initial object otherwise), sheafification by the plus
+construction and stalks by Stacks 007H.
 -/
 
 @[expose] public section
@@ -53,13 +56,26 @@ namespace Stacks
 /-- The open inclusion `j : U → X` of an open subset, regarded as a morphism in `TopCat`. -/
 @[implicit_reducible]
 noncomputable def openInclusion (X : TopCat.{u}) (U : Opens X) : TopCat.of (U : Type _) ⟶ X :=
-  TopCat.ofHom ⟨((↑) : U → X), continuous_subtype_val⟩
+  TopCat.ofHom ⟨((↑) : U → X), continuous_subtypeVal⟩
 
 /-- The induced functor on opens `Opens U ⥤ Opens X` sending an open `V' ⊆ U` to itself viewed
 as an open in `X`. -/
 @[implicit_reducible]
 noncomputable def opensFunctor (X : TopCat.{u}) (U : Opens X) : Opens (U : Type _) ⥤ Opens X :=
-  IsOpenMap.functor (f := openInclusion X U) U.isOpen.isOpenMap_subtype_val
+  IsOpenMap.functor (f := openInclusion X U) U.isOpen.isOpenMap_subtypeVal
+
+/-- Pointwise left Kan extensions along `(opensFunctor X U).op` exist when `C` has colimits.
+Stated explicitly: since Lean v4.35.0 the instance search for the `∀ F` form times out. -/
+instance opensFunctor_op_hasPointwiseLeftKanExtension (X : TopCat.{u}) (U : Opens X)
+    {C : Type u} [Category.{u} C] [HasColimits C] (F : (Opens (U : Type _))ᵒᵖ ⥤ C) :
+    (opensFunctor X U).op.HasPointwiseLeftKanExtension F :=
+  fun _ => inferInstance
+
+/-- Left Kan extensions along `(opensFunctor X U).op` exist when `C` has colimits. -/
+instance opensFunctor_op_hasLeftKanExtension (X : TopCat.{u}) (U : Opens X)
+    {C : Type u} [Category.{u} C] [HasColimits C] (F : (Opens (U : Type _))ᵒᵖ ⥤ C) :
+    (opensFunctor X U).op.HasLeftKanExtension F :=
+  Functor.HasLeftKanExtension.mk _ (Functor.pointwiseLeftKanExtensionUnit _ F)
 
 /-- The **presheaf extension by initial** `j_{p!}`.
 
@@ -168,7 +184,7 @@ instance opensFunctor_isCocontinuous (X : TopCat.{u}) (U : Opens X) :
     intro V S hS x hx
     obtain ⟨W', f', hf', hxW'⟩ := hS (x : X) ⟨x, hx, rfl⟩
     exact
-      ⟨⟨Subtype.val ⁻¹' (W' : Set X), W'.isOpen.preimage continuous_subtype_val⟩,
+      ⟨⟨Subtype.val ⁻¹' (W' : Set X), W'.isOpen.preimage continuous_subtypeVal⟩,
         homOfLE
           (fun y hy => by
             obtain ⟨z, hz, hzy⟩ := (leOfHom f') hy
@@ -187,7 +203,7 @@ instance opensFunctor_isContinuous (X : TopCat.{u}) (U : Opens X) :
   · apply compatiblePreservingOfDownwardsClosed
     intro V W hW
     set c' : Opens (U : Type _) :=
-      ⟨Subtype.val ⁻¹' (W : Set X), W.isOpen.preimage continuous_subtype_val⟩
+      ⟨Subtype.val ⁻¹' (W : Set X), W.isOpen.preimage continuous_subtypeVal⟩
     refine ⟨c', ?_⟩
     have heq : (opensFunctor X U).obj c' = W := by
       apply Opens.ext
@@ -315,7 +331,7 @@ private noncomputable def lan_obj_isInitial' (X : TopCat.{u}) (U : Opens X) {C :
     constructor
     intro ⟨W_op, _, f⟩
     obtain ⟨z, -, hz⟩ := leOfHom f.unop hxV
-    exact hxU (hz ▸ z.2)
+    exact hxU (hz ▸ z.property)
   have iso := L.leftKanExtensionObjIsoColimit P (op V)
   set D := CostructuredArrow.proj L (op V) ⋙ P
   have hinit : IsInitial (colimit D) := by
@@ -397,7 +413,7 @@ private lemma sheafIsIso_of_stalkwise_iso' {C : Type u} [Category.{u} C] [HasCol
   let fF : PF ⟶ QF := ObjectProperty.homMk (((Functor.whiskeringRight _ _ _).obj F).map f.hom)
   have hfF_stalk : ∀ x : ↑X, IsIso ((TopCat.Presheaf.stalkFunctor (Type u) x).map fF.hom) := by
     intro x
-    show IsIso (colimMap (Functor.whiskerRight ((OpenNhds.inclusion x).op.whiskerLeft f.hom) F))
+    change IsIso (colimMap (Functor.whiskerRight ((OpenNhds.inclusion x).op.whiskerLeft f.hom) F))
     rw [colimMap_whiskerRight_eq']
     have : IsIso (colimMap ((OpenNhds.inclusion x).op.whiskerLeft f.hom)) := hiso x
     exact IsIso.comp_isIso
@@ -437,14 +453,14 @@ private lemma isIso_sheafPushforwardContinuous_map_counit_hom (S : AlgebraicStru
 `x ∈ U`. -/
 private noncomputable def openNhdsFunctor (X : TopCat.{u}) (U : Opens X) (x : X)
     (hxU : x ∈ (U : Set X)) : @OpenNhds (TopCat.of (U : Type _)) ⟨x, hxU⟩ ⥤ @OpenNhds X x where
-  obj V := ⟨(opensFunctor X U).obj V.1, ⟨⟨x, hxU⟩, V.2, rfl⟩⟩
+  obj V := ⟨(opensFunctor X U).obj V.val, ⟨⟨x, hxU⟩, V.property, rfl⟩⟩
   map f := homOfLE ((opensFunctor X U).monotone (leOfHom f))
 
 /-- `openNhdsFunctor` is initial, being left adjoint to taking preimages along the inclusion. -/
 private instance openNhdsFunctor_initial (X : TopCat.{u}) (U : Opens X) (x : X)
     (hxU : x ∈ (U : Set X)) : (openNhdsFunctor X U x hxU).Initial := by
   let R : @OpenNhds X x ⥤ @OpenNhds (TopCat.of (U : Type _)) ⟨x, hxU⟩ :=
-    { obj := fun W => ⟨(Opens.map (openInclusion X U)).obj W.1, W.2⟩
+    { obj := fun W => ⟨(Opens.map (openInclusion X U)).obj W.val, W.property⟩
       map := fun f => homOfLE ((Opens.map (openInclusion X U)).monotone (leOfHom f)) }
   have adj : openNhdsFunctor X U x hxU ⊣ R :=
     Adjunction.mkOfHomEquiv
@@ -534,12 +550,18 @@ lemma jLowerShriek_essImage_iff (S : AlgebraicStructureType.{u, u}) [HasColimits
       ∀ x : X, x ∉ (U : Set X) → Nonempty (IsInitial (G.presheaf.stalk x)) :=
   ⟨essImage_imp_stalks_initial S X U G, stalks_initial_imp_essImage S X U G⟩
 
-/-- **Stacks 00AA.** For `S = (C, F)` a type of algebraic structure whose category
+/-- For `S = (C, F)` an `AlgebraicStructureType.{u, u}` with all colimits whose category
 `C` has an initial object, and `j : U → X` the inclusion of an open subset, the
-extension-by-initial functor `j_! : Sh(U, C) ⥤ Sh(X, C)` is full and faithful, and
-a sheaf `G ∈ Sh(X, C)` lies in its essential image exactly when the stalk `G_x` is
-an initial object of `C` for every `x ∈ X ∖ U`. -/
-@[stacks 00AA]
+extension-by-initial functor `j_! : Sh(U, C) ⥤ Sh(X, C)` (here the sheafified left Kan
+extension) is full and faithful, and a sheaf `G ∈ Sh(X, C)` lies in its essential image
+exactly when the stalk `G_x` is an initial object of `C` for every `x ∈ X ∖ U`.
+
+Objects and homs of `C` both live in `Type u` here, and a small category with all small
+colimits is thin (Freyd), so this covers only a degenerate case and cannot be applied to
+`Type u`, `Ab.{u}` or `CommRingCat.{u}`; it also assumes all colimits and sheafification.
+Stacks 00AA itself, for `AlgebraicStructureType.{v, u}` with objects in any universe and
+with no hypothesis beyond 007L and the initial object, is
+`AlgebraicStructureType.extendByInitialSheaf_full_faithful_and_mem_essImage_iff`. -/
 theorem full_and_faithful_and_essImage_jLowerShriek (S : AlgebraicStructureType.{u, u})
     [HasColimits S.C] [HasInitial S.C] (X : TopCat.{u}) (U : Opens X)
     [HasWeakSheafify (Opens.grothendieckTopology X) S.C]

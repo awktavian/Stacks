@@ -4,6 +4,8 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.FormalSpace.CompletionAffineMcQuillan
 public import StacksFrontier.AlgebraicGeometry.Spaces.SiteCoproductLargeValued
 public import StacksFrontier.CategoryTheory.Sites.SubcanonicalSheafifiedYoneda
+-- Imported for the priority it gives Mathlib's `hasColimitsEssentiallySmallSite`.
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # The stage atlas of the completion of an affine scheme
@@ -87,7 +89,7 @@ theorem hasStageAtlas : HasStageAtlas B S hS hA f I := by
       _ = 2 ^ #A := mk_set
       _ ≤ μ := le_max_right _ _
   have hX : ∀ K, ((BigFppfOver.toScheme B S hS).obj (X K)).size ≤ μ := fun K ↦ by
-    change (Spec (.of (A ⧸ K.1))).size ≤ μ
+    change (Spec (.of (A ⧸ K.val))).size ≤ μ
     rw [Scheme.size_Spec]
     exact max_le (le_max_left _ _)
       (mk_quotient_le.trans ((Cardinal.cantor _).le.trans (le_max_right _ _)))

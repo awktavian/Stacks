@@ -81,10 +81,8 @@ with `N = 1` — fed by
 `RΓ(V ×_Y X, E).IsLE b`.
 
 **The local instance attributes carry the universe discipline** of the neighbouring files on the
-small étale modules of an algebraic space: `CategoryTheory.SheafOfModules.instAbelian` is
-raised, and the universe-pinned homological instances at module universe `u` are made local, so
-that instance search does not commit to the module-universe-`max u v r w` instances of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/Modules/CohomologyOfModules.lean`.
+small étale modules of an algebraic space: the universe-pinned homological instances at module
+universe `u` are made local, so that instance search finds them at that universe.
 `AlgebraicGeometry.Space.modulePushforward_additive` is raised for the same reason, and the
 additivity of `AlgebraicGeometry.Space.smallBaseChangeModulePushforward` — a `def`, which
 instance search does not unfold — is re-enabled from
@@ -103,11 +101,14 @@ file found that it makes elaboration stick on `u + 1 =?= max (u + 1) ?u`.
 * [Stacks Project, Tag 08GY](https://stacks.math.columbia.edu/tag/08GY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 
@@ -251,14 +252,14 @@ are identified only by unfolding the direct image, which exhausts the elaborator
 that happens inside a larger goal. -/
 private theorem evaluation_mapHomologicalComplex_smallBaseChangeModulePushforward (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
-    (W : SmallEtale B S hS Y.1) :
+    (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
+    (W : SmallEtale B S hS Y.obj) :
     ((PresheafOfModules.evaluation
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj
       (op W)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (((SheafOfModules.forget
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)).mapHomologicalComplex
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I)) =
@@ -266,7 +267,7 @@ private theorem evaluation_mapHomologicalComplex_smallBaseChangeModulePushforwar
         ((smallBaseChangeSharp B S hS f hrep).hom.app (op W)).hom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((SheafOfModules.evaluation
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
           (op ((smallBaseChange B S hS f hrep).obj W))).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj I) := rfl
 
@@ -295,19 +296,19 @@ which is again an affine chart by
 `AlgebraicGeometry.Space.isZero_homology_evaluationComplex_of_isAffineChart`. -/
 private theorem isZero_evaluation_homology_smallBaseChangeModulePushforward (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (hf : IsAffineHom B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hcoh : ∀ j : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS X.1 X.2) j).obj E).IsQuasicoherentOnSite)
-    (b : ℤ) (hE : E.IsLE b) (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+      (Modules.{u, u} B S hS X.obj X.property) j).obj E).IsQuasicoherentOnSite)
+    (b : ℤ) (hE : E.IsLE b) (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hI : I.IsKInjective) (eQ : DerivedCategory.Q.obj I ≅ E)
-    (W : SmallEtale B S hS Y.1) (hW : IsAffineChart B S hS Y.1 W)
+    (W : SmallEtale B S hS Y.obj) (hW : IsAffineChart B S hS Y.obj W)
     (i : ℤ) (hi : b < i) :
     IsZero ((PresheafOfModules.evaluation
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (op W)).obj
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (op W)).obj
       ((((SheafOfModules.forget
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)).mapHomologicalComplex
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I)).homology i)) := by
@@ -317,8 +318,8 @@ private theorem isZero_evaluation_homology_smallBaseChangeModulePushforward (f :
   have : PreservesFiniteColimits (ModuleCat.restrictScalars.{u}
       ((smallBaseChangeSharp B S hS f hrep).hom.app (op W)).hom) :=
     ⟨fun _ _ _ ↦ ⟨fun {_} ↦ inferInstance⟩⟩
-  have hvan := isZero_homology_evaluationComplex_of_isAffineChart B S hS X.1 X.2 E hcoh b hE
-    I hI eQ ((smallBaseChange B S hS f hrep).obj W)
+  have hvan := isZero_homology_evaluationComplex_of_isAffineChart B S hS X.obj X.property E hcoh
+    b hE I hI eQ ((smallBaseChange B S hS f hrep).obj W)
     (isAffine_smallBaseChange_obj B S hS f hrep hf W hW) i hi
   refine (isZero_homology_map_iff _ i).1 ?_
   rw [evaluation_mapHomologicalComplex_smallBaseChangeModulePushforward B S hS f hrep I W]
@@ -332,19 +333,19 @@ representability through `AlgebraicGeometry.Space.relativelyRepresentable_of_isA
 comparison is applied degreewise, its compatibility with the differentials being naturality. -/
 private theorem isZero_evaluation_homology_modulePushforward (f : X ⟶ Y)
     (hf : IsAffineHom B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hcoh : ∀ j : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS X.1 X.2) j).obj E).IsQuasicoherentOnSite)
-    (b : ℤ) (hE : E.IsLE b) (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+      (Modules.{u, u} B S hS X.obj X.property) j).obj E).IsQuasicoherentOnSite)
+    (b : ℤ) (hE : E.IsLE b) (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hI : I.IsKInjective) (eQ : DerivedCategory.Q.obj I ≅ E)
-    (W : SmallEtale B S hS Y.1) (hW : IsAffineChart B S hS Y.1 W)
+    (W : SmallEtale B S hS Y.obj) (hW : IsAffineChart B S hS Y.obj W)
     (i : ℤ) (hi : b < i) :
     IsZero ((PresheafOfModules.evaluation
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (op W)).obj
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (op W)).obj
       ((((SheafOfModules.forget
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)).mapHomologicalComplex
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((modulePushforward B S hS f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I)).homology i)) := by
@@ -362,14 +363,15 @@ private theorem isZero_evaluation_homology_modulePushforward (f : X ⟶ Y)
       hf E hcoh b hE I hI eQ W hW i hi)
     ((PresheafOfModules.evaluation
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (op W)).mapIso
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (op W)).mapIso
       ((HomologicalComplex.homologyFunctor
         (PresheafOfModules.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)
         (ComplexShape.up ℤ) i).mapIso
         (((SheafOfModules.forget
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O)).mapHomologicalComplex
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)).mapHomologicalComplex
           (ComplexShape.up ℤ)).mapIso ecx)))
 
 /-! ### Sheafifying the presheaf-level cohomology -/
@@ -385,33 +387,34 @@ the sheafification.  The covering family is a *presieve*: a family of affine cha
 never downward closed. -/
 private theorem isZero_sheafification_homology_modulePushforward (f : X ⟶ Y)
     (hf : IsAffineHom B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hcoh : ∀ j : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS X.1 X.2) j).obj E).IsQuasicoherentOnSite)
-    (b : ℤ) (hE : E.IsLE b) (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+      (Modules.{u, u} B S hS X.obj X.property) j).obj E).IsQuasicoherentOnSite)
+    (b : ℤ) (hE : E.IsLE b) (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hI : I.IsKInjective) (eQ : DerivedCategory.Q.obj I ≅ E) (i : ℤ) (hi : b < i) :
     IsZero ((PresheafOfModules.sheafification
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)).obj
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)).obj
       ((((SheafOfModules.forget
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)).mapHomologicalComplex
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((modulePushforward B S hS f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I)).homology i)) := by
   refine Stacks.Cohomology.ModuleDirectImageOnACover.isZero_moduleSheafification_of_locallyZero
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O) _ (fun V x ↦ ?_)
-  have hsub : ∀ W' : SmallEtale B S hS Y.1, IsAffineChart B S hS Y.1 W' →
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O) _ (fun V x ↦ ?_)
+  have hsub : ∀ W' : SmallEtale B S hS Y.obj, IsAffineChart B S hS Y.obj W' →
       Subsingleton (ToType (((((SheafOfModules.forget
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)).mapHomologicalComplex
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((modulePushforward B S hS f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I)).homology i).presheaf.obj (op W'))) :=
     fun W' hW' ↦ ModuleCat.isZero_iff_subsingleton.mp
       (isZero_evaluation_homology_modulePushforward B S hS f hf E hcoh b hE I hI eQ W' hW' i hi)
-  obtain ⟨ι, Ui, gi, hcov, haffchart⟩ := hasEnoughObjects_isAffineChart B S hS Y.1 V
-  refine (SmallEtale.topology B S hS Y.1).superset_covering
+  obtain ⟨ι, Ui, gi, hcov, haffchart⟩ := hasEnoughObjects_isAffineChart B S hS Y.obj V
+  refine (SmallEtale.topology B S hS Y.obj).superset_covering
     ((Sieve.generate_le_iff (Presieve.ofArrows Ui gi) _).mpr ?_) hcov
   rintro W k ⟨idx⟩
   have := hsub (Ui idx) (haffchart idx)
@@ -427,37 +430,38 @@ space needs.  That sheafification vanishes by
 `AlgebraicGeometry.Space.isZero_sheafification_homology_modulePushforward`. -/
 private theorem isZero_homology_mapHomologicalComplex_modulePushforward (f : X ⟶ Y)
     (hf : IsAffineHom B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hcoh : ∀ j : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS X.1 X.2) j).obj E).IsQuasicoherentOnSite)
-    (b : ℤ) (hE : E.IsLE b) (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+      (Modules.{u, u} B S hS X.obj X.property) j).obj E).IsQuasicoherentOnSite)
+    (b : ℤ) (hE : E.IsLE b) (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hI : I.IsKInjective) (eQ : DerivedCategory.Q.obj I ≅ E) (i : ℤ) (hi : b < i) :
     IsZero ((((modulePushforward B S hS f).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj I).homology i) := by
   refine IsZero.of_iso ?_ ((HomotopyCategory.homologyFunctorFactors
-    (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ) i).app
+    (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ) i).app
     (((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).symm
   refine IsZero.of_iso ?_
     ((Stacks.Cohomology.SiteCohomologyPresheaf.homotopySheafificationHomologyIso
-      (smallEtaleRingedSite B S hS Y.1 Y.2) i).app
-      ((HomotopyCategory.quotient (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)).obj
+      (smallEtaleRingedSite B S hS Y.obj Y.property) i).app
+      ((HomotopyCategory.quotient (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)).obj
         (((modulePushforward B S hS f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I))).symm
   refine IsZero.of_iso (isZero_sheafification_homology_modulePushforward B S hS f hf E hcoh b hE
     I hI eQ i hi) ((PresheafOfModules.sheafification
       (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)).mapIso ?_)
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)).mapIso ?_)
   exact (DerivedCategory.homologyFunctorFactorsh
       (PresheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj) i).app _ ≪≫
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj) i).app _ ≪≫
     (HomotopyCategory.homologyFunctorFactors
       (PresheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)
       (ComplexShape.up ℤ) i).app
       (((SheafOfModules.forget
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)).mapHomologicalComplex
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))
 
@@ -486,17 +490,17 @@ an affine morphism has no higher cohomology on quasi-coherent modules ([Stacks, 
 `stacks` attribute is placed; see the implementation notes of this file. -/
 theorem isLE_derivedModulePushforward_obj_of_isAffineHom (f : X ⟶ Y)
     (hf : IsAffineHom B S hS f.hom)
-    (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (Rf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
     [Rf.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS X.1 X.2) i).obj E).IsQuasicoherentOnSite)
+      (Modules.{u, u} B S hS X.obj X.property) i).obj E).IsQuasicoherentOnSite)
     (b : ℤ) (hE : E.IsLE b) : (Rf.obj E).IsLE b := by
-  obtain ⟨I, s, hI, hs⟩ := exists_quasiIso_isKInjective_modules B S hS X.1 X.2
+  obtain ⟨I, s, hI, hs⟩ := exists_quasiIso_isKInjective_modules B S hS X.obj X.property
     (DerivedCategory.Q.objPreimage E)
   have : IsIso (DerivedCategory.Q.map s) := by
     rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
@@ -508,15 +512,15 @@ theorem isLE_derivedModulePushforward_obj_of_isAffineHom (f : X ⟶ Y)
   intro i hi
   have hz := IsZero.of_iso (isZero_homology_mapHomologicalComplex_modulePushforward B S hS f hf E
       hcoh b hE I hI eQ i hi)
-    ((DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS Y.1 Y.2) i).app
+    ((DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS Y.obj Y.property) i).app
       (((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))
   refine IsZero.of_iso hz ((DerivedCategory.homologyFunctor
-    (Modules.{u, u} B S hS Y.1 Y.2) i).mapIso ?_)
+    (Modules.{u, u} B S hS Y.obj Y.property) i).mapIso ?_)
   refine (Rf.mapIso eQ).symm ≪≫ ?_
   refine (Rf.mapIso ((DerivedCategory.quotientCompQhIso
-    (Modules.{u, u} B S hS X.1 X.2)).app I)).symm ≪≫ ?_
+    (Modules.{u, u} B S hS X.obj X.property)).app I)).symm ≪≫ ?_
   exact (@asIso _ _ _ _ _ hiso).symm ≪≫
-    (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.1 Y.2)).app
+    (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.obj Y.property)).app
       (((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
 
 end Pushforward

@@ -63,7 +63,7 @@ public theorem ofArrows_mem_precoverage_of_isOpenImmersion {T : E.Scheme} {ι : 
     Presieve.ofArrows Y g ∈ E.precoverage T := by
   let W : Covering E.Scheme := ⟨T, ⟨ι, Y, g⟩⟩
   have hW : IsEtaleCovering W := by
-    show Presieve.ofArrows _ (fun i => E.inclusion.map (g i)) ∈
+    change Presieve.ofArrows _ (fun i => E.inclusion.map (g i)) ∈
       AlgebraicGeometry.Scheme.etalePrecoverage _
     unfold AlgebraicGeometry.Scheme.etalePrecoverage
     exact (AlgebraicGeometry.Scheme.ofArrows_mem_precoverage_iff (@Etale)).2
@@ -79,7 +79,8 @@ private theorem ofArrows_obj_mem_precoverage {T : E.Scheme} {J : Type u}
     (hj : ∀ k, IsOpenImmersion (j k)) (hcov : ⋃ k, Set.range (j k) = Set.univ) :
     Presieve.ofArrows
       (fun k : ULift.{u + 1} J =>
-        E.obj (V k.down) (AlgebraicGeometry.Scheme.size_lt_of_isOpenImmersion (j k.down) T.2))
+        E.obj (V k.down)
+            (AlgebraicGeometry.Scheme.size_lt_of_isOpenImmersion (j k.down) T.property))
       (fun k => ObjectProperty.homMk (j k.down)) ∈ E.precoverage T :=
   E.ofArrows_mem_precoverage_of_isOpenImmersion _ _ (fun k => hj k.down) fun y => by
     obtain ⟨k, hk⟩ := Set.mem_iUnion.mp (hcov ▸ Set.mem_univ y)
@@ -96,7 +97,8 @@ public theorem exists_properRefinement_of_affine (K : Precoverage E.Scheme) {U :
     {R : Presieve U}
     (h : ∀ (O : (E.inclusion.obj U).Opens), IsAffineOpen O →
       ∃ (W : E.Scheme)
-        (f : W ⟶ E.obj O.toScheme (AlgebraicGeometry.Scheme.size_lt_of_isOpenImmersion O.ι U.2)),
+        (f : W ⟶
+            E.obj O.toScheme (AlgebraicGeometry.Scheme.size_lt_of_isOpenImmersion O.ι U.property)),
         IsProper (E.inclusion.map f) ∧ Presieve.singleton f ∈ K _ ∧
         ∃ (J : Type u) (V : J → AlgebraicGeometry.Scheme.{u}) (j : ∀ k, V k ⟶ E.inclusion.obj W),
           (∀ k, IsOpenImmersion (j k)) ∧ (⋃ k, Set.range (j k)) = Set.univ ∧
@@ -108,15 +110,15 @@ public theorem exists_properRefinement_of_affine (K : Precoverage E.Scheme) {U :
           Presieve.singleton f ∈ K V ∧
           ∃ T : Presieve W, T ∈ E.precoverage W ∧ T.FactorsThruAlong R (f ≫ v) := by
   refine ⟨_, E.ofArrows_obj_mem_precoverage
-    (fun a : (E.inclusion.obj U).affineOpens => a.1.toScheme) (fun a => a.1.ι)
+    (fun a : (E.inclusion.obj U).affineOpens => a.val.toScheme) (fun a => a.val.ι)
     (fun a => inferInstance) ?_, ?_⟩
   · refine Set.eq_univ_of_forall fun x => ?_
-    have hx : x ∈ (⨆ V : (E.inclusion.obj U).affineOpens, V.1) := by
+    have hx : x ∈ (⨆ V : (E.inclusion.obj U).affineOpens, V.val) := by
       rw [iSup_affineOpens_eq_top]; trivial
     obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact Set.mem_iUnion.2 ⟨V, by simpa using hxV⟩
   rintro _ _ ⟨a⟩
-  obtain ⟨W, f, hp, hK, J, V, j, hj, hcov, hfac⟩ := h a.down.1 a.down.2
+  obtain ⟨W, f, hp, hK, J, V, j, hj, hcov, hfac⟩ := h a.down.val a.down.property
   refine ⟨W, f, hp, hK, _, E.ofArrows_obj_mem_precoverage V j hj (by rw [hcov]), ?_⟩
   rintro _ _ ⟨k⟩
   obtain ⟨Z', e, he, h, hh⟩ := hfac k.down

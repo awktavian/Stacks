@@ -60,6 +60,9 @@ so the extension over *all* algebras is a monomorphism, which is the criterion
 * [Stacks Project, Tag 06ZJ](https://stacks.math.columbia.edu/tag/06ZJ)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -86,7 +89,7 @@ public theorem universallyInjective_of_mono_moduleExtensionOn_map {M N : ModuleC
   apply PresheafOfModules.mono_of_injective
   intro R x y hxy
   obtain ⟨z, hz⟩ := BigSite.exists_preimage_of_siteAlgebras B
-    (F := (0 : AdequateFunctor.ModuleValuedFunctor.{u, u} ↑A))
+    (F := (0 : PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} ↑A)))
     (AdequateFunctor.isAdequate_moduleExtension M)
     (AdequateFunctor.isAdequate_moduleExtension N) 0
     ((AdequateFunctor.moduleExtensionFunctor.{u, u} (↑A)).map φ)
@@ -239,7 +242,9 @@ public theorem universallyInjective_of_mono_associatedAdequate_map {M N : Module
     (φ : M ⟶ N) (hφ : Mono ((associatedAdequate B).map φ)) : UniversallyInjective φ.hom := by
   let := abelian_adequate B
   apply universallyInjective_of_mono_moduleExtensionOn_map B φ
-  have := preservesFiniteLimits_affineSections B
+  have hpl := preservesFiniteLimits_affineSections B
+  have : PreservesLimitsOfShape WalkingCospan (adequateSections B) :=
+    hpl.preservesFiniteLimits WalkingCospan
   have : (adequateSections B).PreservesMonomorphisms :=
     preservesMonomorphisms_of_preservesLimitsOfShape _
   have h1 : Mono ((adequateSections B).map ((associatedAdequate B).map φ)) :=
@@ -292,7 +297,7 @@ public theorem exact_associatedAdequate_map {X Y Z : ModuleCat.{u} A} (f : X ⟶
   have := additive_associatedAdequate B
   have hfg0 : f ≫ g = 0 := ModuleCat.hom_ext hfg.linearMap_comp_eq_zero
   let S0 : ShortComplex (ModuleCat.{u} A) := ShortComplex.mk f g hfg0
-  show (S0.map (associatedAdequate B)).Exact
+  change (S0.map (associatedAdequate B)).Exact
   rw [← ShortComplex.exact_map_iff_of_faithful _ (adequateSections B), ← ShortComplex.map_comp]
   exact (ShortComplex.exact_iff_of_iso (S0.mapNatIso (moduleExtensionOnIsoAdequateSections B))).1
     (exact_moduleExtensionOn_map B f g _ hQ)
@@ -339,9 +344,9 @@ public theorem injective_associatedAdequate_obj (I : ModuleCat.{u} A)
   have hr' : φ ≫ ModuleCat.ofHom r = 𝟙 I := ModuleCat.hom_ext hr
   let s : P ⟶ (associatedAdequate B).obj I := m ≫ (associatedAdequate B).map (ModuleCat.ofHom r)
   have hsplit : j ≫ s = 𝟙 _ := by
-    show j ≫ (m ≫ _) = _
+    change j ≫ (m ≫ _) = _
     rw [← Category.assoc]
-    show k ≫ _ = _
+    change k ≫ _ = _
     rw [← hkφ, ← Functor.map_comp, hr']
     exact (associatedAdequate B).map_id I
   refine ⟨pushout.inl f g ≫ s, ?_⟩

@@ -101,10 +101,10 @@ theorem exists_homogeneous_pos_notMem {I : Ideal A} (hI : I.IsHomogeneous 𝒜)
   refine Ideal.sum_mem _ fun d _ => ?_
   by_cases hd : d = 0
   · subst hd
-    rw [eq_zero_of_mem_graded_zero 𝒜 hIrr (decompose 𝒜 f 0).2 (hI 0 hfI)]
+    rw [eq_zero_of_mem_graded_zero 𝒜 hIrr (decompose 𝒜 f 0).property (hI 0 hfI)]
     exact P.zero_mem
   · by_contra hmem
-    exact hcon ⟨d, (decompose 𝒜 f d : A), Nat.pos_of_ne_zero hd, (decompose 𝒜 f d).2,
+    exact hcon ⟨d, (decompose 𝒜 f d : A), Nat.pos_of_ne_zero hd, (decompose 𝒜 f d).property,
       hI d hfI, hmem⟩
 
 /-- A finite product of homogeneous ideals is homogeneous. -/

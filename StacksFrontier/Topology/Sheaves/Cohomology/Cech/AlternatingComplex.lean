@@ -91,13 +91,13 @@ def alternatingCechDifferential (p : ℕ) :
   AddCommGrpCat.ofHom <|
     ((cechD U ℱ p).comp (alternatingSubgroup U ℱ p).subtype).codRestrict
       (alternatingSubgroup U ℱ (p + 1))
-      (fun s ↦ cechD_mem_alternating U ℱ p s.1 s.2)
+      (fun s ↦ cechD_mem_alternating U ℱ p s.val s.property)
 
 /-- Two consecutive restricted Čech differentials compose to zero. -/
 theorem alternatingCechDifferential_comp (p : ℕ) :
     alternatingCechDifferential U ℱ p ≫ alternatingCechDifferential U ℱ (p + 1) = 0 := by
   ext s
-  exact cechD_cechD U ℱ p s.1
+  exact cechD_cechD U ℱ p s.val
 
 /-- The usual Čech complex, presented using explicit families of sections.
 

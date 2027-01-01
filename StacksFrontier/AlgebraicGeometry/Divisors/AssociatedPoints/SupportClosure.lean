@@ -95,7 +95,7 @@ theorem exists_mem_associatedPrimes_annihilator_le {R M : Type*} [CommRing R]
   have hsmul : ∀ r : R, r • m = 0 → r ∈ Module.annihilator R (Submodule.span R {m}) := by
     intro r hr
     refine Module.mem_annihilator.2 fun n => Subtype.ext ?_
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 n.2
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 n.property
     have hn : r • (n : M) = 0 := by rw [← hc, smul_comm, hr, smul_zero]
     simpa using hn
   have hann : Module.annihilator R (Submodule.span R {m}) ≠ ⊤ := by
@@ -129,7 +129,7 @@ private noncomputable def pointOfPrime {X : Scheme.{u}} {U : X.Opens} (hU : IsAf
 private theorem primeIdealOf_pointOfPrime {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
     (p : PrimeSpectrum Γ(X, U)) :
     hU.primeIdealOf (pointOfPrime hU p) = p := by
-  show (hU.isoSpec.inv ≫ hU.isoSpec.hom) p = p
+  change (hU.isoSpec.inv ≫ hU.isoSpec.hom) p = p
   rw [hU.isoSpec.inv_hom_id]
   rfl
 
@@ -143,7 +143,7 @@ private theorem exists_isAssociatedPoint_of_mem_associatedPrimes {X : Scheme.{u}
       (hU.primeIdealOf ⟨z, hz⟩).asIdeal = q := by
   let Q : PrimeSpectrum Γ(X, U) := ⟨q, IsAssociatedPrime.isPrime hq⟩
   let z := pointOfPrime hU Q
-  have hzU : (z : X) ∈ U := z.2
+  have hzU : (z : X) ∈ U := z.property
   have hpz : hU.primeIdealOf ⟨(z : X), hzU⟩ = Q := primeIdealOf_pointOfPrime hU Q
   refine ⟨(z : X), hzU, ?_, congrArg PrimeSpectrum.asIdeal hpz⟩
   refine (isAssociatedPrime_sections_iff_isAssociatedPoint_of_isLocallyNoetherian F U hU hzU).1 ?_

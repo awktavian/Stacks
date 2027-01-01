@@ -3,6 +3,7 @@ module
 public import Mathlib.CategoryTheory.Sites.Over
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Construction.PresheafObjects
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.JoinCovering
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Lifting a pair of simplices of a hypercovering

@@ -65,18 +65,18 @@ def toPushforwardPresheafOfSets :
     where
   app V := TypeCat.ofHom fun s ↦
     ofSection (g := ConcreteCategory.hom g) (𝒢 := 𝒢)
-      (W := (Opens.map g).obj V.unop) (V := V.unop) (fun z ↦ z.2) s
+      (W := (Opens.map g).obj V.unop) (V := V.unop) (fun z ↦ z.property) s
   naturality {V V'} i := by
     refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
     refine GermPullback.ext fun z ↦ ?_
-    exact congrArg (fun t ↦ (⟨ConcreteCategory.hom g z.1, t⟩ : Germs 𝒢))
-      (𝒢.germOfSize_res_apply i.unop _ z.2 s)
+    exact congrArg (fun t ↦ (⟨ConcreteCategory.hom g z.val, t⟩ : Germs 𝒢))
+      (𝒢.germOfSize_res_apply i.unop _ z.property s)
 
 /-- The unit sends `s ∈ 𝒢(V)` to its family of germs, i.e. to `GermPullback.ofSection`. -/
 lemma toPushforwardPresheafOfSets_app_apply (V : Opens Y) (s : 𝒢.obj (op V)) :
     (toPushforwardPresheafOfSets g 𝒢).app (op V) s =
       ofSection (g := ConcreteCategory.hom g) (𝒢 := 𝒢)
-        (W := (Opens.map g).obj V) (V := V) (fun z ↦ z.2) s :=
+        (W := (Opens.map g).obj V) (V := V) (fun z ↦ z.property) s :=
   rfl
 
 /-- **The unit of the germ model, for sheaves of sets.** A sheaf of sets on `Y` maps to the
@@ -98,7 +98,7 @@ lemma snd_eq_of_mk_eq {y : Y} {a b : 𝒢.stalkOfSize y} (h : (⟨y, a⟩ : Germ
 
 /-- Restriction of a germwise pullback is the germwise pullback of the same section. -/
 lemma map_ofSection {A B : Opens Z} (j : B ⟶ A) {V : Opens Y}
-    (hV : ∀ z : A, (ConcreteCategory.hom g) z.1 ∈ V) (s : 𝒢.obj (op V)) :
+    (hV : ∀ z : A, (ConcreteCategory.hom g) z.val ∈ V) (s : 𝒢.obj (op V)) :
     (sheaf (ConcreteCategory.hom g) 𝒢).presheaf.map j.op (ofSection hV s) =
       ofSection (fun z ↦ hV (j z)) s :=
   ext fun _ ↦ rfl
@@ -109,22 +109,22 @@ and `s₂` have the same germ at `g x` for every `x ∈ W₁ ∩ W₂`. -/
 lemma germ_eq_of_restrict_eq {W : Opens Z}
     (σ : (sheaf (ConcreteCategory.hom g) 𝒢).presheaf.obj (op W))
     {W₁ W₂ : Opens Z} (i₁ : W₁ ⟶ W) (i₂ : W₂ ⟶ W) {V₁ V₂ : Opens Y}
-    (h₁ : ∀ z : W₁, (ConcreteCategory.hom g) z.1 ∈ V₁)
-    (h₂ : ∀ z : W₂, (ConcreteCategory.hom g) z.1 ∈ V₂)
+    (h₁ : ∀ z : W₁, (ConcreteCategory.hom g) z.val ∈ V₁)
+    (h₂ : ∀ z : W₂, (ConcreteCategory.hom g) z.val ∈ V₂)
     (s₁ : 𝒢.obj (op V₁)) (s₂ : 𝒢.obj (op V₂))
     (e₁ : (sheaf (ConcreteCategory.hom g) 𝒢).presheaf.map i₁.op σ = ofSection h₁ s₁)
     (e₂ : (sheaf (ConcreteCategory.hom g) 𝒢).presheaf.map i₂.op σ = ofSection h₂ s₂)
     {x : Z} (hx₁ : x ∈ W₁) (hx₂ : x ∈ W₂) :
     𝒢.germOfSize V₁ ((ConcreteCategory.hom g) x) (h₁ ⟨x, hx₁⟩) s₁ =
       𝒢.germOfSize V₂ ((ConcreteCategory.hom g) x) (h₂ ⟨x, hx₂⟩) s₂ := by
-  have k₁ : σ.1 (i₁ ⟨x, hx₁⟩) =
+  have k₁ : σ.val (i₁ ⟨x, hx₁⟩) =
       ⟨(ConcreteCategory.hom g) x, 𝒢.germOfSize V₁ ((ConcreteCategory.hom g) x) (h₁ ⟨x, hx₁⟩) s₁⟩ :=
-    congrArg (fun τ ↦ τ.1 ⟨x, hx₁⟩) e₁
-  have k₂ : σ.1 (i₂ ⟨x, hx₂⟩) =
+    congrArg (fun τ ↦ τ.val ⟨x, hx₁⟩) e₁
+  have k₂ : σ.val (i₂ ⟨x, hx₂⟩) =
       ⟨(ConcreteCategory.hom g) x, 𝒢.germOfSize V₂ ((ConcreteCategory.hom g) x) (h₂ ⟨x, hx₂⟩) s₂⟩ :=
-    congrArg (fun τ ↦ τ.1 ⟨x, hx₂⟩) e₂
+    congrArg (fun τ ↦ τ.val ⟨x, hx₂⟩) e₂
   have hi : i₁ ⟨x, hx₁⟩ = i₂ ⟨x, hx₂⟩ := Subtype.ext rfl
-  exact snd_eq_of_mk_eq ((k₁.symm.trans (congrArg σ.1 hi)).trans k₂)
+  exact snd_eq_of_mk_eq ((k₁.symm.trans (congrArg σ.val hi)).trans k₂)
 
 /-- Naturality of `φ`, read on elements. -/
 lemma app_map_apply {V V' : Opens Y} (k : V' ⟶ V) (s : 𝒢.obj (op V)) :
@@ -135,7 +135,7 @@ lemma app_map_apply {V V' : Opens Y} (k : V' ⟶ V) (s : 𝒢.obj (op V)) :
 open `V` of `Y`, then `φ` sends `s ∈ 𝒢(V)` into `H(g⁻¹V)`, and restriction gives an element of
 `H(W)`. -/
 def localValue {W : Opens Z} {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom g) z.1 ∈ V) (s : 𝒢.obj (op V)) : H.obj (op W) :=
+    (hV : ∀ z : W, (ConcreteCategory.hom g) z.val ∈ V) (s : 𝒢.obj (op V)) : H.obj (op W) :=
   H.map (homOfLE (fun z hz ↦ hV ⟨z, hz⟩) : W ⟶ (Opens.map g).obj V).op (φ.app (op V) s)
 
 /-- Restricting twice along maps of opens is restricting along the composite, whatever the map. -/
@@ -146,22 +146,22 @@ private lemma map_map_apply_of_comp_eq {X : TopCat.{u}} (P : X.Presheaf (Type (m
 
 /-- The local value is compatible with restriction of the open of `Z`. -/
 lemma localValue_map {W W' : Opens Z} (j : W' ⟶ W) {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom g) z.1 ∈ V) (s : 𝒢.obj (op V)) :
+    (hV : ∀ z : W, (ConcreteCategory.hom g) z.val ∈ V) (s : 𝒢.obj (op V)) :
     H.map j.op (localValue φ hV s) = localValue φ (fun z ↦ hV (j z)) s := by
   exact map_map_apply_of_comp_eq H _ _ _ _
 
 /-- Over the full inverse image `g⁻¹V`, the local value of `s` is `φ s` itself. -/
 lemma localValue_self {V : Opens Y} (s : 𝒢.obj (op V)) :
-    localValue φ (fun z : (Opens.map g).obj V ↦ z.2) s = φ.app (op V) s := by
+    localValue φ (fun z : (Opens.map g).obj V ↦ z.property) s = φ.app (op V) s := by
   simp only [localValue]
-  rw [show (homOfLE (fun z hz ↦ (fun z : (Opens.map g).obj V ↦ z.2) ⟨z, hz⟩) :
+  rw [show (homOfLE (fun z hz ↦ (fun z : (Opens.map g).obj V ↦ z.property) ⟨z, hz⟩) :
       (Opens.map g).obj V ⟶ (Opens.map g).obj V) = 𝟙 _ from Subsingleton.elim _ _,
     op_id, H.map_id, ConcreteCategory.id_apply]
 
 /-- Restricting the generating section of `𝒢` does not change the local value. -/
 lemma localValue_map_section {W : Opens Z} {V V' : Opens Y} (k : V' ⟶ V)
-    (hV' : ∀ z : W, (ConcreteCategory.hom g) z.1 ∈ V')
-    (hV : ∀ z : W, (ConcreteCategory.hom g) z.1 ∈ V) (s : 𝒢.obj (op V)) :
+    (hV' : ∀ z : W, (ConcreteCategory.hom g) z.val ∈ V')
+    (hV : ∀ z : W, (ConcreteCategory.hom g) z.val ∈ V) (s : 𝒢.obj (op V)) :
     localValue φ hV' (𝒢.map k.op s) = localValue φ hV s := by
   rw [localValue, localValue, app_map_apply φ k s]
   exact map_map_apply_of_comp_eq H _ _ _ _
@@ -169,7 +169,7 @@ lemma localValue_map_section {W : Opens Z} {V V' : Opens Y} (k : V' ⟶ V)
 /-- The germ of a local value at a point is the germ there of the `φ`-image of the generating
 section, taken over the full inverse image `g⁻¹V`. -/
 lemma germ_localValue {W : Opens Z} {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom g) z.1 ∈ V) (s : 𝒢.obj (op V)) {x : Z} (hx : x ∈ W) :
+    (hV : ∀ z : W, (ConcreteCategory.hom g) z.val ∈ V) (s : 𝒢.obj (op V)) {x : Z} (hx : x ∈ W) :
     H.germOfSize W x hx (localValue φ hV s) =
       H.germOfSize ((Opens.map g).obj V) x (hV ⟨x, hx⟩) (φ.app (op V) s) :=
   H.germOfSize_res_apply _ x hx _
@@ -177,8 +177,8 @@ lemma germ_localValue {W : Opens Z} {V : Opens Y}
 /-- **Local values with the same generating germ have the same germ.** If `s₁ ∈ 𝒢(V₁)` and
 `s₂ ∈ 𝒢(V₂)` have the same germ at `g x`, then their local values have the same germ at `x`. -/
 lemma germ_localValue_eq {W₁ W₂ : Opens Z} {V₁ V₂ : Opens Y}
-    (h₁ : ∀ z : W₁, (ConcreteCategory.hom g) z.1 ∈ V₁)
-    (h₂ : ∀ z : W₂, (ConcreteCategory.hom g) z.1 ∈ V₂)
+    (h₁ : ∀ z : W₁, (ConcreteCategory.hom g) z.val ∈ V₁)
+    (h₂ : ∀ z : W₂, (ConcreteCategory.hom g) z.val ∈ V₂)
     (s₁ : 𝒢.obj (op V₁)) (s₂ : 𝒢.obj (op V₂)) {x : Z} (hx₁ : x ∈ W₁) (hx₂ : x ∈ W₂)
     (he : 𝒢.germOfSize V₁ ((ConcreteCategory.hom g) x) (h₁ ⟨x, hx₁⟩) s₁ =
       𝒢.germOfSize V₂ ((ConcreteCategory.hom g) x) (h₂ ⟨x, hx₂⟩) s₂) :
@@ -199,13 +199,13 @@ lemma germ_localValue_eq {W₁ W₂ : Opens Z} {V₁ V₂ : Opens Y}
 /-- Local values generated by equal germwise pullbacks over the same open are equal. -/
 lemma localValue_eq_of_ofSection_eq (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z}
     {V₁ V₂ : Opens Y}
-    (h₁ : ∀ z : W, (ConcreteCategory.hom g) z.1 ∈ V₁)
-    (h₂ : ∀ z : W, (ConcreteCategory.hom g) z.1 ∈ V₂)
+    (h₁ : ∀ z : W, (ConcreteCategory.hom g) z.val ∈ V₁)
+    (h₂ : ∀ z : W, (ConcreteCategory.hom g) z.val ∈ V₂)
     (s₁ : 𝒢.obj (op V₁)) (s₂ : 𝒢.obj (op V₂)) (e : ofSection h₁ s₁ = ofSection h₂ s₂) :
     localValue φ h₁ s₁ = localValue φ h₂ s₂ := by
   refine TopCat.Presheaf.sectionOfSize_ext (⟨H, hH⟩ : Z.Sheaf (Type (max u t))) W _ _ fun x hx ↦ ?_
   refine germ_localValue_eq φ h₁ h₂ s₁ s₂ hx hx ?_
-  exact snd_eq_of_mk_eq (congrArg (fun τ ↦ τ.1 ⟨x, hx⟩) e)
+  exact snd_eq_of_mk_eq (congrArg (fun τ ↦ τ.val ⟨x, hx⟩) e)
 
 /-- **The defining property of the value of the mapping-out morphism at a section `σ`.** An element
 `t ∈ H(W)` *is* the value at `σ` when, on every open `W₀ ≤ W` where `σ` is the germwise pullback of
@@ -213,7 +213,7 @@ a section `s` of `𝒢`, the restriction of `t` is the local value of `s`. -/
 def IsAppValue {W : Opens Z} (σ : (sheaf (ConcreteCategory.hom g) 𝒢).presheaf.obj (op W))
     (t : H.obj (op W)) : Prop :=
   ∀ ⦃W₀ : Opens Z⦄ (i : W₀ ⟶ W) ⦃V : Opens Y⦄
-    (hV : ∀ z : W₀, (ConcreteCategory.hom g) z.1 ∈ V) (s : 𝒢.obj (op V)),
+    (hV : ∀ z : W₀, (ConcreteCategory.hom g) z.val ∈ V) (s : 𝒢.obj (op V)),
     (sheaf (ConcreteCategory.hom g) 𝒢).presheaf.map i.op σ = ofSection hV s →
       H.map i.op t = localValue φ hV s
 
@@ -223,7 +223,7 @@ theorem existsUnique_isAppValue (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z}
     (σ : (sheaf (ConcreteCategory.hom g) 𝒢).presheaf.obj (op W)) :
     ∃! t : H.obj (op W), IsAppValue φ σ t := by
   classical
-  choose A hmem ii V hV s hs using fun z : W ↦ exists_repr σ z.2
+  choose A hmem ii V hV s hs using fun z : W ↦ exists_repr σ z.property
   have hres : ∀ z : W,
       (sheaf (ConcreteCategory.hom g) 𝒢).presheaf.map (ii z).op σ = ofSection (hV z) (s z) :=
     fun z ↦ ext fun x ↦ hs z x
@@ -274,7 +274,7 @@ lemma appValue_unique (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z}
 
 /-- **`appValue` at a germwise pullback is the local value.** -/
 lemma appValue_ofSection (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z} {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom g) z.1 ∈ V) (s : 𝒢.obj (op V)) :
+    (hV : ∀ z : W, (ConcreteCategory.hom g) z.val ∈ V) (s : 𝒢.obj (op V)) :
     appValue φ hH (ofSection hV s) = localValue φ hV s := by
   refine (appValue_unique φ hH ?_).symm
   intro W₀ i V₀ hV₀ s₀ he
@@ -324,7 +324,7 @@ lemma toPushforwardPresheafOfSets_comp_eq_iff
       ∀ (V : Opens Y) (s : 𝒢.obj (op V)),
         ψ.app (op ((Opens.map g).obj V))
             (ofSection (g := ConcreteCategory.hom g) (𝒢 := 𝒢)
-              (W := (Opens.map g).obj V) (V := V) (fun z ↦ z.2) s) =
+              (W := (Opens.map g).obj V) (V := V) (fun z ↦ z.property) s) =
           φ.app (op V) s := by
   refine ⟨by rintro rfl V s; rfl, fun h ↦ ?_⟩
   ext V s
@@ -336,7 +336,7 @@ lemma toPushforwardPresheafOfSets_comp_mapOut (hH : TopCat.Presheaf.IsSheaf H) :
       (TopCat.Presheaf.pushforward (Type (max u t)) g).map (mapOut φ hH) = φ :=
   (toPushforwardPresheafOfSets_comp_eq_iff φ _).2 fun V s ↦
     (appValue_ofSection φ hH (W := (Opens.map g).obj V)
-      (fun z : (Opens.map g).obj V ↦ z.2) s).trans (localValue_self φ s)
+      (fun z : (Opens.map g).obj V ↦ z.property) s).trans (localValue_self φ s)
 
 /-- **`mapOut` is the only solution of the mapping-out problem**: a morphism whose composite with
 the unit is `φ` is `mapOut φ hH`. -/
@@ -371,9 +371,9 @@ theorem existsUnique_mapOutSheafOfSets (F : Y.Sheaf (Type (max u t))) (H : Z.She
     ∃! ψ : sheaf (⇑g) F.presheaf ⟶ H,
       toPushforwardOfSets g F ≫ (TopCat.Sheaf.pushforward (Type (max u t)) g).map ψ = φ := by
   obtain ⟨ψ, hψ, huniq⟩ := Sets.existsUnique_mapOut (g := g) (𝒢 := F.presheaf)
-    (H := H.presheaf) φ.1 H.2
+    (H := H.presheaf) φ.hom H.property
   refine ⟨⟨ψ⟩, Sheaf.hom_ext hψ, fun ρ hρ ↦ ?_⟩
-  exact Sheaf.hom_ext (huniq ρ.1 (congrArg (fun k ↦ k.1) hρ))
+  exact Sheaf.hom_ext (huniq ρ.hom (congrArg (fun k ↦ k.hom) hρ))
 
 /-- **The comparison of the germ model with Mathlib's sheaf pullback**: the transpose of the
 germ-model unit `toPushforwardOfSets` across the pullback–pushforward adjunction. It is an
@@ -441,15 +441,15 @@ homeomorphism carrying `W'` into `W` and `W` into `W'` the other way, and the tw
 `e.symm`. -/
 lemma bijective_comap_of_homeomorph {T T' : TopCat.{u}} {ℋ : Y.Presheaf (Type (max u t))}
     {p : ↥T → ↥Y} {p' : ↥T' → ↥Y} (e : ↥T' ≃ₜ ↥T) (hcomp : ∀ z, p' z = p (e z))
-    {W : Opens T} {W' : Opens T'} (hW : ∀ z : W', e z.1 ∈ W) (hW' : ∀ z : W, e.symm z.1 ∈ W') :
+    {W : Opens T} {W' : Opens T'} (hW : ∀ z : W', e z.val ∈ W) (hW' : ∀ z : W, e.symm z.val ∈ W') :
     Function.Bijective
       (fun σ : (sheaf p ℋ).presheaf.obj (op W) => comap (𝒢 := ℋ) e.continuous hcomp hW σ) := by
   have hcomp' : ∀ z, p z = p' (e.symm z) := fun z => by
     rw [hcomp (e.symm z), e.apply_symm_apply]
   refine Function.bijective_iff_has_inverse.2
     ⟨fun τ => comap (𝒢 := ℋ) e.symm.continuous hcomp' hW' τ, fun σ => ?_, fun τ => ?_⟩
-  · exact ext fun z => congrArg σ.1 (Subtype.ext (e.apply_symm_apply z.1))
-  · exact ext fun z => congrArg τ.1 (Subtype.ext (e.symm_apply_apply z.1))
+  · exact ext fun z => congrArg σ.val (Subtype.ext (e.apply_symm_apply z.val))
+  · exact ext fun z => congrArg τ.val (Subtype.ext (e.symm_apply_apply z.val))
 
 end GermPullback
 

@@ -69,7 +69,7 @@ iterated inverse images are both identified with the inverse image along the com
 composite. -/
 def canonicalComparison {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q) (b : P ⟶ R)
     (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     (modulePullback B S hS a).obj ((modulePullback B S hS fi).obj M) ≅
       (modulePullback B S hS b).obj ((modulePullback B S hS fj).obj M) :=
   (pullbackComparison B S hS a fi (a ≫ fi) rfl M).symm ≪≫
@@ -79,7 +79,7 @@ def canonicalComparison {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q) (b : P 
 /-- At the composite itself, the comparison of an inverse image with an iterated inverse image
 is the comparison of Stacks 03LU. -/
 theorem pullbackComparison_rfl {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     pullbackComparison B S hS g p (g ≫ p) rfl M =
       ((modulePullbackCompIso B S hS g p).app M).symm := by
   apply Iso.ext
@@ -90,7 +90,7 @@ theorem pullbackComparison_rfl {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p
 Stacks 03LU. -/
 theorem canonicalComparison_eq {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q) (b : P ⟶ R)
     (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     canonicalComparison a b fi fj h M =
       (modulePullbackCompIso B S hS a fi).app M ≪≫
         eqToIso (congrArg (fun q : P ⟶ A => (modulePullback B S hS q).obj M) h) ≪≫
@@ -100,7 +100,7 @@ theorem canonicalComparison_eq {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q) 
 /-- Transporting the inverse image of a module along an equality of morphisms commutes with the
 comparison of iterated inverse images. -/
 theorem modulePullbackCompIso_eqToIso {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P)
-    {p q : P ⟶ A} (h : p = q) (M : Modules.{u, u} B S hS A.1 A.2) :
+    {p q : P ⟶ A} (h : p = q) (M : Modules.{u, u} B S hS A.obj A.property) :
     ((modulePullbackCompIso B S hS g p).app M).symm ≪≫
         (modulePullback B S hS g).mapIso
           (eqToIso (congrArg (fun r : P ⟶ A => (modulePullback B S hS r).obj M) h)) ≪≫
@@ -115,7 +115,7 @@ read through the comparisons for `v`.  This is the associativity coherence of St
 solved for the inverse image of one comparison. -/
 theorem modulePullback_mapIso_compIso (hassoc : ModulePullbackCompIsoAssoc B S hS)
     {A P Q T : AlgebraicSpaces B S hS} (v : T ⟶ P) (a : P ⟶ Q) (fi : Q ⟶ A)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     (modulePullback B S hS v).mapIso ((modulePullbackCompIso B S hS a fi).app M) =
       (modulePullbackCompIso B S hS v a).app ((modulePullback B S hS fi).obj M) ≪≫
         (modulePullbackCompIso B S hS (v ≫ a) fi).app M ≪≫

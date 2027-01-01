@@ -153,20 +153,20 @@ private theorem isLocalizedModule_restrictScalars_of_smul_eq
   map_units a := by
     refine (Module.End.isUnit_iff _).mpr ?_
     have hb := (Module.End.isUnit_iff _).mp
-      (IsLocalizedModule.map_units g ⟨algebraMap R B (a : R), hST a a.2⟩)
+      (IsLocalizedModule.map_units g ⟨algebraMap R B (a : R), hST a a.property⟩)
     convert hb using 1
     exact funext fun x => by
       rw [Module.algebraMap_end_apply, Module.algebraMap_end_apply, algebraMap_smul]
   surj x := by
     obtain ⟨⟨m, t⟩, ht⟩ := IsLocalizedModule.surj T g x
-    obtain ⟨a, ha, _, hP⟩ := hTS t t.2
+    obtain ⟨a, ha, _, hP⟩ := hTS t t.property
     refine ⟨⟨m, ⟨a, ha⟩⟩, ?_⟩
     have h1 : (a : R) • x = (t : B) • x := by
       rw [hP x, algebraMap_smul]
     simpa [Submonoid.smul_def, h1] using ht
   exists_of_eq {m₁ m₂} e := by
     obtain ⟨t, ht⟩ := IsLocalizedModule.exists_of_eq (S := T) (f := g) e
-    obtain ⟨a, ha, hM, _⟩ := hTS t t.2
+    obtain ⟨a, ha, hM, _⟩ := hTS t t.property
     refine ⟨⟨a, ha⟩, ?_⟩
     have h1 : ∀ m : M, (a : R) • m = (t : B) • m := fun m => by
       rw [hM m, algebraMap_smul]
@@ -352,7 +352,7 @@ private theorem isLocalizedModule_specializationLevelMap
   let := stalkModule (G.obj.obj (op k)) y'
   let : Module (X.presheaf.stalk y') ((G.obj.obj (op k)).presheaf.stalk y) :=
     stalkSpecializesModule (G.obj.obj (op k)) h
-  show IsLocalizedModule qq.asIdeal.primeCompl
+  change IsLocalizedModule qq.asIdeal.primeCompl
     (((formalStalkQuotientEquivStalk G y k).restrictScalars
         (X.presheaf.stalk y')).symm.toLinearMap ∘ₗ
       (stalkSpecializesₗ (G.obj.obj (op k)) h) ∘ₗ

@@ -63,7 +63,8 @@ this file, because the equivalence is proved only under that hypothesis.
 `CategoryTheory.Comma.pullbackProj` reports its codomain in the unfolded `CategoryTheory.Over`
 form, which the enlarged site's fppf topology is not accepted against, so the statements below are
 taken relative to `AlgebraicGeometry.Stack.pullbackQuotientStackProj`, which fixes the codomain.
-The comparison of `StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.ChangeBigSiteQuotientComparison`
+The comparison of
+`StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.ChangeBigSiteQuotientComparison`
 is restated against that functor by
 `AlgebraicGeometry.Stack.isFibredOneMorphism_changeBigSiteQuotientComparison'`.
 
@@ -310,12 +311,12 @@ theorem locallyEssSurjOnFibers_changeBigSiteQuotientEquivalenceFunctor :
       (isFibredOneMorphism_changeBigSiteQuotientComparison' B B' h S hS G).comp_eq W).obj z, ⟨?_⟩⟩
   refine ?_ ≪≫ e
   refine Functor.Fiber.isoMk
-    ((changeBigSiteQuotientEquivalenceUnit B B' h S hS G hmor).app z.1) ?_
+    ((changeBigSiteQuotientEquivalenceUnit B B' h S hS G hmor).app z.val) ?_
   have hz : (pullbackQuotientStack h S hS G).p.IsHomLift
-      (𝟙 ((pullbackQuotientStackProj h S hS G).obj z.1))
-      ((changeBigSiteQuotientEquivalenceUnit B B' h S hS G hmor).hom.app z.1) :=
-    Functor.Stackification.isHomLift_unit_app _ _ _ _ _ _ z.1
-  rw [z.2] at hz
+      (𝟙 ((pullbackQuotientStackProj h S hS G).obj z.val))
+      ((changeBigSiteQuotientEquivalenceUnit B B' h S hS G hmor).hom.app z.val) :=
+    Functor.Stackification.isHomLift_unit_app _ _ _ _ _ _ z.val
+  rw [z.property] at hz
   exact hz
 
 /-- **The canonical equivalence `[f⁻¹U/f⁻¹R] ⟶ f⁻¹[U/R]`**, as an equivalence in the 2-category

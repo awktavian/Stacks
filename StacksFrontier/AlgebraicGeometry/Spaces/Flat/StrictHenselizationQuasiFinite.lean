@@ -219,7 +219,8 @@ private theorem exists_isImpurity_universallyClosed_of_isLocallyQuasiFinite
     refine injective_pointsToScheme B S hS _ ?_
     change pointsToScheme B S hS T₃ w = pointsToScheme B S hS T₃ t₃
     rw [ht₃pt]
-    exact Subtype.ext (huniqU (pointsToScheme B S hS T₃ w).1 (pointsToScheme B S hS T₃ w).2 hw')
+    exact Subtype.ext (huniqU (pointsToScheme B S hS T₃ w).val
+        (pointsToScheme B S hS T₃ w).property hw')
 
 /-- **Stacks 0CVB, (4) ⟹ (1).** In Situation 0CV6, let `ȳ` be a geometric point of `Y` over `y`.
 If there is an impurity `(T ⟶ Y, t' ⤳ t, ξ)` of `ℱ` above `y` with `T ⟶ Y` quasi-finite at `t`,

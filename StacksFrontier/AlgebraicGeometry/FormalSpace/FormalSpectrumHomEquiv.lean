@@ -61,7 +61,7 @@ public def IsCompatibleStageFamily (D : QuotientSystem B S hS A)
     (F : Sheaf (BigFppfOver.topology B S hS) (Type (u + 1)))
     (x : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
       F.obj.obj (op (D.stageObj J))) : Prop :=
-  ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (h : J.1 ≤ L.1),
+  ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (h : J.val ≤ L.val),
     F.obj.map ((BigAffineFppf.inclusion B S hS).map (D.transition h)).op (x J) = x L
 
 variable (D : QuotientSystem B S hS A)
@@ -87,7 +87,7 @@ public def stageSection (g : formalSpectrum D ⟶ F)
 /-- The transition map of the system, represented, is the map of the diagram of quotient
 stages. -/
 public theorem sheafifiedYoneda_map_transition
-    {J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.1 ≤ L.1) :
+    {J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.val ≤ L.val) :
     (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
         ((BigAffineFppf.inclusion B S hS).map (D.transition h)) ≫
       formalSpectrumInclusion D (OrderDual.toDual J) =
@@ -130,7 +130,7 @@ public theorem stageSection_desc_stageCocone
     (hx : IsCompatibleStageFamily D F x)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
     stageSection D F (colimit.desc (formalSpectrumDiagram D) (stageCocone D F hx)) J = x J := by
-  show Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
+  change Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
       (formalSpectrumInclusion D (OrderDual.toDual J) ≫
         colimit.desc (formalSpectrumDiagram D) (stageCocone D F hx)) = x J
   rw [colimit.ι_desc]
@@ -145,18 +145,18 @@ public def formalSpectrumHomEquiv :
       { x : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
           F.obj.obj (op (D.stageObj J)) // IsCompatibleStageFamily D F x } where
   toFun g := ⟨stageSection D F g, isCompatibleStageFamily_stageSection D F g⟩
-  invFun x := colimit.desc (formalSpectrumDiagram D) (stageCocone D F x.2)
+  invFun x := colimit.desc (formalSpectrumDiagram D) (stageCocone D F x.property)
   left_inv g := by
     refine formalSpectrum_hom_ext D F fun J => ?_
     refine (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).injective ?_
     exact stageSection_desc_stageCocone D F (isCompatibleStageFamily_stageSection D F g) J
-  right_inv x := Subtype.ext (funext fun J => stageSection_desc_stageCocone D F x.2 J)
+  right_inv x := Subtype.ext (funext fun J => stageSection_desc_stageCocone D F x.property J)
 
 /-- The family attached to a morphism out of the formal spectrum is its family of stage
 restrictions. -/
 public theorem formalSpectrumHomEquiv_apply (g : formalSpectrum D ⟶ F)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    (formalSpectrumHomEquiv D F g).1 J = stageSection D F g J :=
+    (formalSpectrumHomEquiv D F g).val J = stageSection D F g J :=
   rfl
 
 /-- The morphism out of the formal spectrum attached to a compatible family restricts on each
@@ -165,8 +165,8 @@ public theorem stageSection_formalSpectrumHomEquiv_symm
     (x : { x : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
         F.obj.obj (op (D.stageObj J)) // IsCompatibleStageFamily D F x })
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    stageSection D F ((formalSpectrumHomEquiv D F).symm x) J = x.1 J :=
-  stageSection_desc_stageCocone D F x.2 J
+    stageSection D F ((formalSpectrumHomEquiv D F).symm x) J = x.val J :=
+  stageSection_desc_stageCocone D F x.property J
 
 end AlgebraicGeometry.FormalSpace
 

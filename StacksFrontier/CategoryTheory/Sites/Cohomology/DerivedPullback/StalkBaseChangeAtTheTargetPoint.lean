@@ -78,7 +78,7 @@ differ only by associativity of composition of functors and by the unfolding of 
 so writing the statements out keeps each definitional unfolding small and local rather than
 leaving a single long composite for the elaborator to reconcile in one step.
 
-**Universes.**  Both ringed topoi are taken at `AlgebraicGeometry.RingedTopos.{u, u, u}`, as
+**Universes.**  Both ringed topoi are taken at `AlgebraicGeometry.RingedSite.{u, u, u}`, as
 they are for `kFlat_pullbackComplex_of_morphismOfSites`; the base-change interchange at a point
 of a site and `ModuleCat.extendScalarsComp` are likewise stated with all rings and all modules
 in one universe.
@@ -110,7 +110,7 @@ universe u
 
 namespace Stacks.Sheaves.DerivedPullback.KFlatPullbackMorphismOfSites
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -254,7 +254,7 @@ is proved for a commutative square of morphisms of ringed topoi, with the square
 @[stacks 05V5 "the formula `(f^*F)_p ≅ F_q ⊗_{O'_q} O_p` at a point `p` of the source site,
 naturally in the `O'`-module `F`, with `q = f ∘ p` the point of the target site induced by `p`;
 for a morphism of ringed topoi whose underlying functor is a morphism of the underlying sites,
-at `RingedTopos.{u, u, u}`", ega "0 4.3.1" "more general"]
+at `RingedSite.{u, u, u}`", ega "0 4.3.1" "more general"]
 def stalkFunctorIso :
     f.pullbackTopos ⋙ Stacks.sheafModuleFiberOfCommRing Φ X.O ≅
       Stacks.sheafModuleFiberOfCommRing (targetPoint f hu Φ) Y.O ⋙

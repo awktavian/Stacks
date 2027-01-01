@@ -57,33 +57,33 @@ def IdealRestriction.comapOfFac (ρ : IdealRestriction.{u, u, u, u} φ₂ G) (ψ
     (hψ : ψ ≫ φ₂ = φ₁) : IdealRestriction.{u, u, u, u} φ₁ G where
   app X :=
     { toFun := fun z => ρ.app X ⟨(ψ.hom.app X).hom z,
-        kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom (hom_of_comp_eq hψ) X z.2⟩
+        kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom (hom_of_comp_eq hψ) X z.property⟩
       map_zero' := (congrArg (ρ.app X) (Subtype.ext (map_zero (ψ.hom.app X).hom))).trans
         (map_zero _)
       map_add' := fun z z' => (congrArg (ρ.app X)
-        (Subtype.ext (map_add (ψ.hom.app X).hom z.1 z'.1))).trans (map_add _ _ _) }
+        (Subtype.ext (map_add (ψ.hom.app X).hom z.val z'.val))).trans (map_add _ _ _) }
   app_smul X r z := by
     have hs : presentationScalar φ₂ X ((ψ.hom.app X).hom r) = presentationScalar φ₁ X r :=
       congrArg (fun t : A₁ ⟶ B => (t.hom.app X).hom r) hψ
-    have e : (⟨(ψ.hom.app X).hom (r • z).1, kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom
-        (hom_of_comp_eq hψ) X (r • z).2⟩ : ↥(kernelIdeal φ₂.hom X)) =
-        (ψ.hom.app X).hom r • ⟨(ψ.hom.app X).hom z.1, kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom
-          (hom_of_comp_eq hψ) X z.2⟩ :=
-      Subtype.ext (map_mul (ψ.hom.app X).hom r z.1)
+    have e : (⟨(ψ.hom.app X).hom (r • z).val, kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom
+        (hom_of_comp_eq hψ) X (r • z).property⟩ : ↥(kernelIdeal φ₂.hom X)) =
+        (ψ.hom.app X).hom r • ⟨(ψ.hom.app X).hom z.val, kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom
+          (hom_of_comp_eq hψ) X z.property⟩ :=
+      Subtype.ext (map_mul (ψ.hom.app X).hom r z.val)
     refine (congrArg (ρ.app X) e).trans ?_
     refine (ρ.app_smul X ((ψ.hom.app X).hom r) ⟨(ψ.hom.app X).hom z,
-      kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom (hom_of_comp_eq hψ) X z.2⟩).trans ?_
+      kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom (hom_of_comp_eq hψ) X z.property⟩).trans ?_
     exact congrArg (· • _) hs
   app_map {X Y} f z := by
     refine (congrArg (ρ.app Y) (Subtype.ext ?_)).trans (ρ.app_map f _)
-    exact congrArg (fun t => t.hom z.1) (ψ.hom.naturality f)
+    exact congrArg (fun t => t.hom z.val) (ψ.hom.naturality f)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The restriction datum `ρ.comapOfFac ψ hψ` sends a section `z` of `Ker φ₁` to `ρ(ψ z)`. -/
 theorem IdealRestriction.comapOfFac_app (ρ : IdealRestriction.{u, u, u, u} φ₂ G) (ψ : A₁ ⟶ A₂)
     (hψ : ψ ≫ φ₂ = φ₁) (X : Cᵒᵖ) (z : ↥(kernelIdeal φ₁.hom X)) :
     (ρ.comapOfFac ψ hψ).app X z = ρ.app X ⟨(ψ.hom.app X).hom z,
-      kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom (hom_of_comp_eq hψ) X z.2⟩ :=
+      kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom (hom_of_comp_eq hψ) X z.property⟩ :=
   rfl
 
 end Fac
@@ -128,7 +128,7 @@ theorem IdealRestriction.app_eq_of_generators {I : Type*} (u : I → ↥(A.obj.o
     (h : ∀ m, ρ.app (op ⊤) ⟨u m, hu m⟩ = σ.app (op ⊤) ⟨u m, hu m⟩)
     (V : (Opens X)ᵒᵖ) (z : ↥(kernelIdeal φ.hom V)) : ρ.app V z = σ.app V z := by
   obtain ⟨V⟩ := V
-  obtain ⟨J, W, hW, hcov, hz⟩ := hgen V z.1 z.2
+  obtain ⟨J, W, hW, hcov, hz⟩ := hgen V z.val z.property
   refine TopCat.Sheaf.eq_of_locally_eq' (IdealRestriction.LocalRule.abSheaf (G := G)) W V
     (fun j => homOfLE (hW j)) hcov _ _ fun j => ?_
   change G.val.map (homOfLE (hW j)).op (ρ.app (op V) z) =
@@ -155,7 +155,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) {pY : Y ⟶ baseSpec (residueFieldBase
     ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)}
   {y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).Fiber
     ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj N)}
-  {a : x.1 ⟶ y.1}
+  {a : x.val ⟶ y.val}
 
 /-- **The canonical ideal maps commute with the map induced by a morphism of deformations.**
 For a morphism `a : Y'_x ⟶ Y'_y` of deformations of `Y` over the map `k[M] ⟶ k[N]` of
@@ -168,11 +168,11 @@ theorem schemeMorphismSourceIdeal_transition {g : M ⟶ N}
     (ha : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a)
     (V : (Opens X.carrier)ᵒᵖ)
-    (z : ↥(kernelIdeal (Scheme.liftSourceReduction x.1.specialMap f).hom V)) :
+    (z : ↥(kernelIdeal (Scheme.liftSourceReduction x.val.specialMap f).hom V)) :
     (schemeMorphismSourceIdeal f pY y).app V ⟨(sourceIdealTransition f a).hom.app V z,
-        kernelIdeal_le_comap (Scheme.liftSourceReduction x.1.specialMap f).hom
-          (Scheme.liftSourceReduction y.1.specialMap f).hom (sourceIdealTransition f a).hom
-          (hom_of_comp_eq (sourceIdealTransition_comp_reduction f a)) V z.2⟩ =
+        kernelIdeal_le_comap (Scheme.liftSourceReduction x.val.specialMap f).hom
+          (Scheme.liftSourceReduction y.val.specialMap f).hom (sourceIdealTransition f a).hom
+          (hom_of_comp_eq (sourceIdealTransition_comp_reduction f a)) V z.property⟩ =
       (((schemeMorphismCoefficientSheafFunctor f pY).map g).val.app V).hom
         ((schemeMorphismSourceIdeal f pY x).app V z) :=
   IdealRestriction.app_eq_of_generators

@@ -53,11 +53,11 @@ variable {X Y Z W V : AlgebraicSpaces B S hS}
 
 /-- A point in the image of `|V| ⟶ |Y|` is the image point of a geometric point of the form
 `geometricPointMap g v`. -/
-private theorem exists_geometricPointMap_image_eq (g : V ⟶ Y) {x : points B S hS Y.1}
-    (hx : x ∈ Set.range (pointsMap B S hS V.1 g.hom)) :
-    ∃ v : GeometricPoint B S hS V.1, (geometricPointMap g.hom v).image = x := by
+private theorem exists_geometricPointMap_image_eq (g : V ⟶ Y) {x : points B S hS Y.obj}
+    (hx : x ∈ Set.range (pointsMap B S hS V.obj g.hom)) :
+    ∃ v : GeometricPoint B S hS V.obj, (geometricPointMap g.hom v).image = x := by
   obtain ⟨v₀, hv₀⟩ := hx
-  obtain ⟨v, hv⟩ := exists_geometricRepresentative B S hS V.1 v₀
+  obtain ⟨v, hv⟩ := exists_geometricRepresentative B S hS V.obj v₀
   exact ⟨v, by rw [geometricPointMap_image, hv, hv₀]⟩
 
 /-- **A sheaf with vanishing restriction to an open subspace is supported on the complement.**
@@ -70,11 +70,11 @@ A point outside `T` is the image of a point of `V`, which carries a geometric po
 stalk of the inverse image, Stacks 04K2 part (4), hence zero, and the stalk at any other
 geometric point over the same point of `Y` is isomorphic to it by Stacks 04K4. -/
 theorem supportOfSheaf_subset_of_isZero_smallEtaleAbelianInverseImage (j : V ⟶ Y)
-    (hj : yoneda.relativelyRepresentable j.hom) (T : Set (points B S hS Y.1))
-    (hT : Tᶜ ⊆ Set.range (pointsMap B S hS V.1 j.hom))
+    (hj : yoneda.relativelyRepresentable j.hom) (T : Set (points B S hS Y.obj))
+    (hT : Tᶜ ⊆ Set.range (pointsMap B S hS V.obj j.hom))
     (P : abelianSheaves.{u + 1} B S hS Y)
     (hP : IsZero ((smallEtaleAbelianInverseImage B S hS j hj).obj P)) :
-    supportOfSheaf B S hS Y.1 P ⊆ T := by
+    supportOfSheaf B S hS Y.obj P ⊆ T := by
   intro x hx
   by_contra hxT
   obtain ⟨v, hy⟩ := exists_geometricPointMap_image_eq B S hS j (hT hxT)
@@ -94,7 +94,7 @@ theorem supportOfSheaf_subset_of_isZero_smallEtaleAbelianInverseImage (j : V ⟶
 counit at that sheaf is: the comparison is that stalk preceded by the identification of
 Stacks 04K2 part (4). -/
 theorem isIso_app_smallEtaleAbelianPushforwardStalkMap_iff_counit (f : Y ⟶ X)
-    (hfr : yoneda.relativelyRepresentable f.hom) (y : GeometricPoint B S hS Y.1)
+    (hfr : yoneda.relativelyRepresentable f.hom) (y : GeometricPoint B S hS Y.obj)
     (K : abelianSheaves.{u + 1} B S hS Y) :
     IsIso ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).app K) ↔
       IsIso ((smallEtaleAbelianStalk B S hS y).map
@@ -116,10 +116,10 @@ theorem isIso_app_smallEtaleAbelianPushforwardStalkMap_of_support_of_notMem (f :
     (hi : IsClosedImmersion B S hS i.hom) (i' : W ⟶ Y)
     (hi' : IsClosedImmersion B S hS i'.hom) (f' : W ⟶ Z)
     (hf'int : IsIntegralHom B S hS f'.hom)
-    (sq : IsPullback f' i' i f) (y : GeometricPoint B S hS Y.1)
+    (sq : IsPullback f' i' i f) (y : GeometricPoint B S hS Y.obj)
     (K : abelianSheaves.{u + 1} B S hS Y)
-    (hK : supportOfSheaf B S hS Y.1 K ⊆ Set.range (pointsMap B S hS W.1 i'.hom))
-    (hy : y.image ∉ Set.range (pointsMap B S hS W.1 i'.hom)) :
+    (hK : supportOfSheaf B S hS Y.obj K ⊆ Set.range (pointsMap B S hS W.obj i'.hom))
+    (hy : y.image ∉ Set.range (pointsMap B S hS W.obj i'.hom)) :
     IsIso ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).app K) := by
   have hf'r := relativelyRepresentable_of_isIntegralHom B S hS f' hf'int
   have htgt : IsZero ((smallEtaleAbelianStalk B S hS y).obj K) := by
@@ -129,9 +129,9 @@ theorem isIso_app_smallEtaleAbelianPushforwardStalkMap_of_support_of_notMem (f :
     by_contra hns
     exact hy (hK ⟨y, rfl, hns⟩)
   have hx : (geometricPointMap f.hom y).image ∉
-      Set.range (pointsMap B S hS Z.1 i.hom) := by
+      Set.range (pointsMap B S hS Z.obj i.hom) := by
     rintro ⟨z, hz⟩
-    have heq : pointsMap B S hS Z.1 i.hom z = pointsMap B S hS Y.1 f.hom y.image := hz
+    have heq : pointsMap B S hS Z.obj i.hom z = pointsMap B S hS Y.obj f.hom y.image := hz
     obtain ⟨c, -, hc⟩ := exists_point_of_isPullback B S hS sq z y.image heq
     exact hy ⟨c, hc⟩
   have hunit : IsIso ((smallEtaleAbelianInverseImageAdjunction B S hS i' hi'.rep).unit.app K) :=
@@ -167,11 +167,11 @@ theorem isIso_app_smallEtaleAbelianPushforwardStalkMap_of_support_of_isPullback 
     (hi : IsClosedImmersion B S hS i.hom) (i' : W ⟶ Y)
     (hi' : IsClosedImmersion B S hS i'.hom) (f' : W ⟶ Z)
     (hf'int : IsIntegralHom B S hS f'.hom) (hf'inj : UniversallyInjective B S hS f'.hom)
-    (sq : IsPullback f' i' i f) (y : GeometricPoint B S hS Y.1)
+    (sq : IsPullback f' i' i f) (y : GeometricPoint B S hS Y.obj)
     (K : abelianSheaves.{u + 1} B S hS Y)
-    (hK : supportOfSheaf B S hS Y.1 K ⊆ Set.range (pointsMap B S hS W.1 i'.hom)) :
+    (hK : supportOfSheaf B S hS Y.obj K ⊆ Set.range (pointsMap B S hS W.obj i'.hom)) :
     IsIso ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).app K) := by
-  by_cases hy : y.image ∈ Set.range (pointsMap B S hS W.1 i'.hom)
+  by_cases hy : y.image ∈ Set.range (pointsMap B S hS W.obj i'.hom)
   · obtain ⟨w, hlift⟩ := exists_geometricPointMap_image_eq B S hS i' hy
     have h₀ := isIso_app_smallEtaleAbelianPushforwardStalkMap_of_support B S hS f hfr i hi i'
       hi' f' hf'int hf'inj sq.w.symm w K hK
@@ -180,7 +180,7 @@ theorem isIso_app_smallEtaleAbelianPushforwardStalkMap_of_support_of_isPullback 
       AddCommGrpCat.{u + 1} (geometricPointMap i'.hom w) y hlift rfl
     rwa [isIso_app_smallEtaleAbelianPushforwardStalkMap_iff_counit,
       ← NatIso.isIso_map_iff (Functor.isoWhiskerLeft
-        (sheafToPresheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) e) _]
+        (sheafToPresheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) e) _]
   · exact isIso_app_smallEtaleAbelianPushforwardStalkMap_of_support_of_notMem B S hS f hfr i hi
       i' hi' f' hf'int sq y K hK hy
 

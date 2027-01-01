@@ -50,10 +50,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- If a quasi-coherent `𝒪_X`-module has no weakly associated point, neither has its
 restriction to the scheme of an étale chart: a weakly associated point of the restriction maps
 to a weakly associated point of the module by Stacks 0CTW. -/
-theorem weaklyAssociatedPoints_restrictToChart_eq_empty (F : Modules.{u, u} B S hS X.1 X.2)
+theorem weaklyAssociatedPoints_restrictToChart_eq_empty (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (h : weaklyAssociatedPoints B S hS X F = ∅)
-    (U : SmallEtale B S hS X.1) :
-    Stacks.Divisors.weaklyAssociatedPoints (restrictToChart B S hS X.2 F U) = ∅ :=
+    (U : SmallEtale B S hS X.obj) :
+    Stacks.Divisors.weaklyAssociatedPoints (restrictToChart B S hS X.property F U) = ∅ :=
   Set.eq_empty_of_forall_notMem fun u hu =>
     Set.eq_empty_iff_forall_notMem.mp h _
       ((isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint B S hS X F U u).mp hu)
@@ -65,10 +65,10 @@ The restriction of the module to the scheme of `U` vanishes by Stacks 05AP, and 
 over the whole scheme are the sections of the module over the chart that the whole scheme cuts
 out, which is `U` itself. -/
 theorem subsingleton_sections_of_weaklyAssociatedPoints_eq_empty
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (h : weaklyAssociatedPoints B S hS X F = ∅) (U : SmallEtale B S hS X.1) :
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (h : weaklyAssociatedPoints B S hS X F = ∅) (U : SmallEtale B S hS X.obj) :
     Subsingleton (F.val.obj (op U)) := by
-  have : (restrictToChart B S hS X.2 F U).IsQuasicoherent :=
+  have : (restrictToChart B S hS X.property F U).IsQuasicoherent :=
     isQuasicoherent_restrictToChart B S hS X F ‹_› U
   have hz : IsZero (chartRestrictionSheaf B S hS X F U) :=
     ((_root_.AlgebraicGeometry.isZero_iff_weaklyAssociatedPoints_eq_empty _).mpr
@@ -88,7 +88,7 @@ theorem subsingleton_sections_of_weaklyAssociatedPoints_eq_empty
 
 /-- **Stacks 0CU0, the substantive direction.** A quasi-coherent `𝒪_X`-module on an algebraic
 space with no weakly associated point is zero. -/
-theorem isZero_of_weaklyAssociatedPoints_eq_empty (F : Modules.{u, u} B S hS X.1 X.2)
+theorem isZero_of_weaklyAssociatedPoints_eq_empty (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (h : weaklyAssociatedPoints B S hS X F = ∅) : IsZero F := by
   refine (IsZero.iff_id_eq_zero F).mpr ?_
   ext U s
@@ -97,7 +97,7 @@ theorem isZero_of_weaklyAssociatedPoints_eq_empty (F : Modules.{u, u} B S hS X.1
 /-- **Stacks 0CU0.** A quasi-coherent `𝒪_X`-module on an algebraic space is zero if and only if
 it has no weakly associated point. -/
 @[stacks 0CU0]
-theorem isZero_iff_weaklyAssociatedPoints_eq_empty (F : Modules.{u, u} B S hS X.1 X.2)
+theorem isZero_iff_weaklyAssociatedPoints_eq_empty (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] : IsZero F ↔ weaklyAssociatedPoints B S hS X F = ∅ :=
   ⟨weaklyAssociatedPoints_eq_empty_of_isZero B S hS X F,
     isZero_of_weaklyAssociatedPoints_eq_empty B S hS X F⟩

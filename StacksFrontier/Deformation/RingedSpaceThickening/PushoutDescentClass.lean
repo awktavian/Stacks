@@ -83,7 +83,7 @@ attribute [local instance] PresheafOfModules.moduleMulOpposite
   PresheafOfModules.isCentralScalar_of_commRing
 
 attribute [local implicit_reducible] CategoryTheory.ConcreteCategory.hom
-  CategoryTheory.sheafCompose SheafOfModules.unit PresheafOfModules.unit
+  SheafOfModules.unit PresheafOfModules.unit
   SheafOfModules.forget SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
   PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'

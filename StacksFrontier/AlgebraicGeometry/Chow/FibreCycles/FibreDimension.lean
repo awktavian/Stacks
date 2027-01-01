@@ -86,8 +86,8 @@ namespace Stacks.Chow
 
 /-- A generic point of an irreducible component of a scheme is maximal for the specialization
 order: any point of which it is a specialization is equal to it. -/
-theorem isMax_of_mem_genericPoints {W : Scheme.{u}} (y : genericPoints W) : IsMax y.1 :=
-  fun _ hb ↦ le_of_eq (Topology.eq_of_specializes_isGenericPoint y.2
+theorem isMax_of_mem_genericPoints {W : Scheme.{u}} (y : genericPoints W) : IsMax y.val :=
+  fun _ hb ↦ le_of_eq (Topology.eq_of_specializes_isGenericPoint y.property
     (genericPoints.isGenericPoint y) hb)
 
 /-- Conversely, a point of a scheme that is maximal for the specialization order is a generic
@@ -97,17 +97,17 @@ theorem mem_genericPoints_of_isMax {W : Scheme.{u}} {x : W} (hx : IsMax x) :
     x ∈ genericPoints W := by
   let c : irreducibleComponents W :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
-  have hbx : (genericPoints.ofComponent c).1 ⤳ x :=
+  have hbx : (genericPoints.ofComponent c).val ⤳ x :=
     (genericPoints.isGenericPoint_ofComponent c).specializes mem_irreducibleComponent
   rw [(Specializes.antisymm (hx hbx) hbx).eq]
-  exact (genericPoints.ofComponent c).2
+  exact (genericPoints.ofComponent c).property
 
 /-- The local ring of a scheme at a generic point of an irreducible component has Krull
 dimension zero: such a point is maximal for the specialization order, so its coheight
 vanishes. -/
 @[ega "I 2.4.3" "partial"]
 theorem ringKrullDim_stalk_eq_zero_of_mem_genericPoints {W : Scheme.{u}}
-    (y : genericPoints W) : ringKrullDim (W.presheaf.stalk y.1) = 0 := by
+    (y : genericPoints W) : ringKrullDim (W.presheaf.stalk y.val) = 0 := by
   rw [ringKrullDim_stalk_eq_coheight, Order.coheight_eq_zero.mpr (isMax_of_mem_genericPoints y)]
   rfl
 
@@ -116,7 +116,7 @@ theorem ringKrullDim_stalk_eq_zero_of_mem_genericPoints {W : Scheme.{u}}
 /-- If a family of dimensions contains the Krull dimension of the local ring at a generic point of
 an irreducible component, then it contains a value at most zero. -/
 private lemma exists_le_zero_of_exists_eq_stalk {W : Scheme.{u}} (y : genericPoints W) {ι : Type*}
-    {d : ι → WithBot ℕ∞} (h : ∃ t, d t = ringKrullDim (W.presheaf.stalk y.1)) : ∃ t, d t ≤ 0 :=
+    {d : ι → WithBot ℕ∞} (h : ∃ t, d t = ringKrullDim (W.presheaf.stalk y.val)) : ∃ t, d t ≤ 0 :=
   h.imp fun _ ht ↦ by rw [ht, ringKrullDim_stalk_eq_zero_of_mem_genericPoints y]
 
 /-- At a generic point of an irreducible component of the zero fibre, the quotient of the local
@@ -130,13 +130,13 @@ theorem exists_localEquation_ringKrullDim_quotient_le_zero_zeroFiber
     {X S : Scheme.{u}} (f : X ⟶ S) (Z : (projectiveLineProduct f).IdealSheafData)
     (y : genericPoints (zeroFiber f Z).subscheme) :
     ∃ t : (projectiveLineProduct f).presheaf.stalk
-        (zeroSection f ((zeroFiber f Z).subschemeι y.1)),
+        (zeroSection f ((zeroFiber f Z).subschemeι y.val)),
       ringKrullDim ((projectiveLineProduct f).presheaf.stalk
-            (zeroSection f ((zeroFiber f Z).subschemeι y.1)) ⧸
+            (zeroSection f ((zeroFiber f Z).subschemeι y.val)) ⧸
           (Ideal.span {t} ⊔
-            IdealSheafData.stalk Z (zeroSection f ((zeroFiber f Z).subschemeι y.1)))) ≤ 0 :=
+            IdealSheafData.stalk Z (zeroSection f ((zeroFiber f Z).subschemeι y.val)))) ≤ 0 :=
   exists_le_zero_of_exists_eq_stalk y
-    (exists_localEquation_ringKrullDim_quotient_eq_zeroFiber f Z y.1)
+    (exists_localEquation_ringKrullDim_quotient_eq_zeroFiber f Z y.val)
 
 /-- At a generic point of an irreducible component of the infinity fibre, the quotient of the
 local ring of `X ×_S 𝐏¹_S` by a local equation of the infinity section together with the stalk
@@ -149,14 +149,14 @@ theorem exists_localEquation_ringKrullDim_quotient_le_zero_infinityFiber
     {X S : Scheme.{u}} (f : X ⟶ S) (Z : (projectiveLineProduct f).IdealSheafData)
     (y : genericPoints (infinityFiber f Z).subscheme) :
     ∃ t : (projectiveLineProduct f).presheaf.stalk
-        (infinitySection f ((infinityFiber f Z).subschemeι y.1)),
+        (infinitySection f ((infinityFiber f Z).subschemeι y.val)),
       ringKrullDim ((projectiveLineProduct f).presheaf.stalk
-            (infinitySection f ((infinityFiber f Z).subschemeι y.1)) ⧸
+            (infinitySection f ((infinityFiber f Z).subschemeι y.val)) ⧸
           (Ideal.span {t} ⊔
             IdealSheafData.stalk Z
-              (infinitySection f ((infinityFiber f Z).subschemeι y.1)))) ≤ 0 :=
+              (infinitySection f ((infinityFiber f Z).subschemeι y.val)))) ≤ 0 :=
   exists_le_zero_of_exists_eq_stalk y
-    (exists_localEquation_ringKrullDim_quotient_eq_infinityFiber f Z y.1)
+    (exists_localEquation_ringKrullDim_quotient_eq_infinityFiber f Z y.val)
 
 /-! ### The second dimension hypothesis -/
 

@@ -58,12 +58,14 @@ subscheme `{x}` is the prime corresponding to `x`. -/
 public theorem ideal_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set X))
     (U : X.affineOpens) (hxU : x ∈ (U : Set X)) :
     (Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X)).ideal U
-      = (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal := by
-  have hpre : (U.2.fromSpec ⁻¹' ((⟨{x}, hx⟩ : Closeds X) : Set X))
-      = {U.2.primeIdealOf (⟨x, hxU⟩ : U.1)} :=
-    Set.eq_singleton_iff_unique_mem.mpr ⟨U.2.fromSpec_primeIdealOf (⟨x, hxU⟩ : U.1), fun q hq =>
-      (U.2.fromSpec.isOpenEmbedding (H := U.2.isOpenImmersion_fromSpec)).injective
-        ((hq : U.2.fromSpec.base q = x).trans (U.2.fromSpec_primeIdealOf (⟨x, hxU⟩ : U.1)).symm)⟩
+      = (U.property.primeIdealOf (⟨x, hxU⟩ : U.val)).asIdeal := by
+  have hpre : (U.property.fromSpec ⁻¹' ((⟨{x}, hx⟩ : Closeds X) : Set X))
+      = {U.property.primeIdealOf (⟨x, hxU⟩ : U.val)} :=
+    Set.eq_singleton_iff_unique_mem.mpr ⟨U.property.fromSpec_primeIdealOf (⟨x, hxU⟩ : U.val),
+        fun q hq =>
+      (U.property.fromSpec.isOpenEmbedding (H := U.property.isOpenImmersion_fromSpec)).injective
+        ((hq : U.property.fromSpec.base q = x).trans
+            (U.property.fromSpec_primeIdealOf (⟨x, hxU⟩ : U.val)).symm)⟩
   rw [Scheme.IdealSheafData.vanishingIdeal_ideal]
   exact (congrArg PrimeSpectrum.vanishingIdeal hpre).trans
     (PrimeSpectrum.vanishingIdeal_singleton _)
@@ -72,14 +74,14 @@ public theorem ideal_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set 
 `𝒪_{X,x}`. -/
 public theorem map_germ_ideal_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set X))
     (U : X.affineOpens) (hxU : x ∈ (U : Set X)) :
-    Ideal.map (X.presheaf.germ U.1 x hxU).hom
+    Ideal.map (X.presheaf.germ U.val x hxU).hom
         ((Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X)).ideal U)
       = maximalIdeal (X.presheaf.stalk x) := by
-  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.1)
-  have _ := U.2.isLocalization_stalk (⟨x, hxU⟩ : U.1)
+  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.val)
+  have _ := U.property.isLocalization_stalk (⟨x, hxU⟩ : U.val)
   rw [ideal_vanishingIdeal_singleton hx U hxU]
   exact IsLocalization.AtPrime.map_eq_maximalIdeal
-    (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal (X.presheaf.stalk x)
+    (U.property.primeIdealOf (⟨x, hxU⟩ : U.val)).asIdeal (X.presheaf.stalk x)
 
 /-- A closed point is the whole support of its own reduced structure. -/
 public theorem supportSet_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set X)) :

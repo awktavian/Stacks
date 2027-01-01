@@ -82,9 +82,9 @@ universe u
 at a generic point of a reduced scheme is a field, so its length over itself is one. -/
 theorem componentMultiplicity_eq_one_of_isReduced {X : Scheme.{u}} [IsReduced X]
     (ξ : genericPointsOne X) : componentMultiplicity X ξ = 1 := by
-  have h : Module.length (X.presheaf.stalk ξ.1) (X.presheaf.stalk ξ.1) = 1 :=
+  have h : Module.length (X.presheaf.stalk ξ.val) (X.presheaf.stalk ξ.val) = 1 :=
     length_stalk_eq_one_of_isMax
-      (isMax_of_mem_genericPoints ξ.1 (mem_genericPointsOne_iff.mp ξ.2).1)
+      (isMax_of_mem_genericPoints ξ.val (mem_genericPointsOne_iff.mp ξ.property).1)
   simp [componentMultiplicity, h]
 
 /-- On a reduced scheme the multiplicity weights in the sum of Stacks Tag 0AYW are all one. -/
@@ -137,13 +137,13 @@ theorem genericPoint_self_mem_genericPointsOne (X : Scheme.{u}) [IrreducibleSpac
 /-- On an irreducible scheme of dimension one there is nothing to index but the generic point. -/
 theorem eq_genericPoint_of_mem_genericPointsOne (X : Scheme.{u}) [IrreducibleSpace X]
     (hX : topologicalKrullDim (X : Type u) = 1) (ξ : genericPointsOne X) :
-    ξ.1 = genericPoint (X : Type u) :=
-  Set.eq_of_mem_singleton ((genericPointsOne_eq_singleton X hX).subset ξ.2)
+    ξ.val = genericPoint (X : Type u) :=
+  Set.eq_of_mem_singleton ((genericPointsOne_eq_singleton X hX).subset ξ.property)
 
 /-- **On an integral scheme the closed immersion of the component at the generic point is an
 isomorphism.** The scheme is its own reduced one-dimensional component. -/
 theorem isIso_reducedComponentι_of_isIntegral (X : Scheme.{u}) [IsIntegral X]
-    (ξ : genericPointsOne X) (hξ : ξ.1 = genericPoint (X : Type u)) :
+    (ξ : genericPointsOne X) (hξ : ξ.val = genericPoint (X : Type u)) :
     IsIso (reducedComponentι X ξ) := by
   obtain ⟨ψ, hψ, hfac⟩ :=
     exists_isIso_hom_to_reducedComponent (𝟙 X) ξ (by simpa using hξ.symm)

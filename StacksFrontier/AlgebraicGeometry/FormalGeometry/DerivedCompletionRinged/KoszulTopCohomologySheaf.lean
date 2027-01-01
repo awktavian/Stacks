@@ -132,15 +132,15 @@ abbrev topIdx (r : ℕ) : Idx r ((r : ℤ) - 1 + 1) :=
 /-- The top-degree term has exactly one index: a subset of cardinality `r` is everything. -/
 theorem eq_topIdx (S : Idx r ((r : ℤ) - 1 + 1)) : S = topIdx r := by
   refine Subtype.ext ?_
-  have h : (S.1.card : ℤ) = (r : ℤ) - 1 + 1 := S.2
-  have hc : S.1.card = Fintype.card (Fin r) := by rw [Fintype.card_fin]; omega
+  have h : (S.val.card : ℤ) = (r : ℤ) - 1 + 1 := S.property
+  have hc : S.val.card = Fintype.card (Fin r) := by rw [Fintype.card_fin]; omega
   rw [Finset.card_eq_iff_eq_univ] at hc
   exact hc
 
 /-- The complement of a subset of `Fin r` of cardinality `r - 1` is a single element. -/
-theorem card_compl_eq_one (S : Idx r ((r : ℤ) - 1)) : S.1ᶜ.card = 1 := by
-  have h : (S.1.card : ℤ) = (r : ℤ) - 1 := S.2
-  have hle : S.1.card ≤ r := by simpa using Finset.card_le_univ S.1
+theorem card_compl_eq_one (S : Idx r ((r : ℤ) - 1)) : S.valᶜ.card = 1 := by
+  have h : (S.val.card : ℤ) = (r : ℤ) - 1 := S.property
+  have hle : S.val.card ≤ r := by simpa using Finset.card_le_univ S.val
   rw [Finset.card_compl, Fintype.card_fin]
   omega
 
@@ -149,7 +149,7 @@ def missing (S : Idx r ((r : ℤ) - 1)) : Fin r :=
   (Finset.card_eq_one.mp (card_compl_eq_one S)).choose
 
 /-- The complement of a subset `S` of cardinality `r - 1` is the singleton `{missing S}`. -/
-theorem compl_eq_singleton_missing (S : Idx r ((r : ℤ) - 1)) : S.1ᶜ = {missing S} :=
+theorem compl_eq_singleton_missing (S : Idx r ((r : ℤ) - 1)) : S.valᶜ = {missing S} :=
   (Finset.card_eq_one.mp (card_compl_eq_one S)).choose_spec
 
 /-- **The subset `{1, …, r} ∖ {i}`, as an index of degree `r - 1`.** -/
@@ -161,8 +161,8 @@ abbrev coIdx (i : Fin r) : Idx r ((r : ℤ) - 1) :=
 
 /-- A subset of cardinality `r - 1` omits the element whose complement it is. -/
 theorem missing_eq_of_val_eq_erase {S : Idx r ((r : ℤ) - 1)} {k : Fin r}
-    (h : S.1 = Finset.univ.erase k) : missing S = k := by
-  have h1 : S.1ᶜ = {k} := by
+    (h : S.val = Finset.univ.erase k) : missing S = k := by
+  have h1 : S.valᶜ = {k} := by
     rw [h, Finset.compl_erase]
     simp
   have h2 := compl_eq_singleton_missing S
@@ -177,11 +177,11 @@ theorem missing_coIdx (i : Fin r) : missing (coIdx i) = i :=
 /-- A subset of cardinality `r - 1` is the complement of the element it omits. -/
 theorem coIdx_missing (S : Idx r ((r : ℤ) - 1)) : coIdx (missing S) = S := by
   refine Subtype.ext ?_
-  change Finset.univ.erase (missing S) = S.1
+  change Finset.univ.erase (missing S) = S.val
   rw [← Finset.compl_singleton, ← compl_eq_singleton_missing S, compl_compl]
 
 /-- The complement of `i` is contained in the full subset. -/
-theorem coIdx_subset_topIdx (i : Fin r) : (coIdx i).1 ⊆ (topIdx r).1 :=
+theorem coIdx_subset_topIdx (i : Fin r) : (coIdx i).val ⊆ (topIdx r).val :=
   Finset.erase_subset _ _
 
 end CategoryTheory.AlternatingCech
@@ -241,7 +241,7 @@ def koszulTopProjInv : M ⟶ (∏ᶜ fun _ : AlternatingCech.Idx r ((r : ℤ) - 
 theorem koszulTopProjInv_comp_pi (S : AlternatingCech.Idx r ((r : ℤ) - 1 + 1)) :
     koszulTopProjInv X r M ≫
         Pi.π (fun _ : AlternatingCech.Idx r ((r : ℤ) - 1 + 1) => M) S = 𝟙 M :=
-  Pi.lift_π _ S
+  Pi.lift_comp_π _ S
 
 /-- The projection of the top-degree term onto its unique factor is an isomorphism. -/
 instance isIso_koszulTopProj : IsIso (koszulTopProj X r M) := by
@@ -269,7 +269,7 @@ theorem toCoIdxProduct_comp_pi (i : Fin r) :
     toCoIdxProduct X r M ≫
         Pi.π (fun _ : AlternatingCech.Idx r ((r : ℤ) - 1) => M) (AlternatingCech.coIdx i) =
       Cech.cechSign Finset.univ i • Pi.π (fun _ : Fin r => M) i := by
-  refine Eq.trans (Pi.lift_π _ (AlternatingCech.coIdx i)) ?_
+  refine Eq.trans (Pi.lift_comp_π _ (AlternatingCech.coIdx i)) ?_
   rw [AlternatingCech.missing_coIdx]
 
 /-- The `i`-th component of `fromCoIdxProduct` is the projection onto the factor `coIdx i`
@@ -278,7 +278,7 @@ theorem fromCoIdxProduct_comp_pi (i : Fin r) :
     fromCoIdxProduct X r M ≫ Pi.π (fun _ : Fin r => M) i =
       Cech.cechSign Finset.univ i •
         Pi.π (fun _ : AlternatingCech.Idx r ((r : ℤ) - 1) => M) (AlternatingCech.coIdx i) :=
-  Pi.lift_π _ i
+  Pi.lift_comp_π _ i
 
 end Products
 
@@ -308,21 +308,21 @@ theorem koszulTopDifferential_eq :
   have hd := AlternatingCech.d_comp_pi (koszulPowerFunctorOn X f M n) ((r : ℤ) - 1)
     (AlternatingCech.topIdx r)
   refine hd.trans ?_
-  have step : ∀ k : ((AlternatingCech.topIdx r).1 : Finset (Fin r)),
-      Cech.cechSign (AlternatingCech.topIdx r).1 k.1 •
+  have step : ∀ k : ((AlternatingCech.topIdx r).val : Finset (Fin r)),
+      Cech.cechSign (AlternatingCech.topIdx r).val k.val •
           AlternatingCech.proj (koszulPowerFunctorOn X f M n)
             ((AlternatingCech.topIdx r).erase k)
             ((AlternatingCech.topIdx r).erase_subset k) =
-        Cech.cechSign Finset.univ k.1 •
+        Cech.cechSign Finset.univ k.val •
           (Pi.π (fun _ : AlternatingCech.Idx r ((r : ℤ) - 1) => M)
-              (AlternatingCech.coIdx k.1) ≫
-            koszulScalarOn X f (koszulGenExp n k.1) M) := by
+              (AlternatingCech.coIdx k.val) ≫
+            koszulScalarOn X f (koszulGenExp n k.val) M) := by
     intro k
     exact congrArg
-      (fun φ : M ⟶ M => Cech.cechSign Finset.univ k.1 •
+      (fun φ : M ⟶ M => Cech.cechSign Finset.univ k.val •
         (Pi.π (fun _ : AlternatingCech.Idx r ((r : ℤ) - 1) => M)
-            (AlternatingCech.coIdx k.1) ≫ φ))
-      (koszulPowerFunctorOn_map_coIdx X f n M k.1)
+            (AlternatingCech.coIdx k.val) ≫ φ))
+      (koszulPowerFunctorOn_map_coIdx X f n M k.val)
   refine Eq.trans (Finset.sum_congr rfl fun k _ => step k) ?_
   exact Finset.sum_attach Finset.univ fun i => Cech.cechSign Finset.univ i •
     (Pi.π (fun _ : AlternatingCech.Idx r ((r : ℤ) - 1) => M) (AlternatingCech.coIdx i) ≫
@@ -383,8 +383,8 @@ def homologyIsoCokernelKoszulGeneratorsMap' :
           ((ComplexShape.up ℤ).prev_eq' rfl))
         (cokernelIsCokernel _) ≪≫
       cokernelIsoOfEq (AlternatingCech.complex_d (koszulPowerFunctorOn X f M n) ((r : ℤ) - 1)) ≪≫
-      (cokernelCompIsIso (AlternatingCech.d (koszulPowerFunctorOn X f M n) ((r : ℤ) - 1))
-        (koszulTopProj X r M)).symm ≪≫
+      (cokernelCompIsIso (koszulTopProj X r M)
+        (AlternatingCech.d (koszulPowerFunctorOn X f M n) ((r : ℤ) - 1))).symm ≪≫
       Stacks.cokernelIsoOfFactors (koszulTopDifferential X f n M) (koszulGeneratorsMap X f n M)
         (toCoIdxProduct X r M) (koszulGeneratorsMap_eq_comp X f n M)
         (fromCoIdxProduct X r M) (koszulTopDifferential_comp_eq X f n M)

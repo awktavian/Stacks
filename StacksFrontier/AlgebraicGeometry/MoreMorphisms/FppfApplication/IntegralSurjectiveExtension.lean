@@ -77,8 +77,10 @@ over the whole scheme, without changing its restriction to the open subscheme. T
 statement of [Stacks, Tag 0CNX] is false;
 `AlgebraicGeometry.exists_integral_surjective_extension_and_not_forall` pairs this theorem with
 the failure of the statement for an arbitrary open subscheme. -/
-@[stacks 0CNX "a surjective integral morphism over a retrocompact open of S extends to a \
-  surjective integral morphism over S with the same restriction to the open"]
+@[stacks 0CNX "the lemma as corrected in the errata (U retrocompact in S; false for an \
+arbitrary open, see exists_integral_surjective_extension_and_not_forall): a surjective \
+integral V ⟶ U extends to a surjective integral morphism over S whose base change along \
+U ↪ S is V, as schemes over U"]
 theorem exists_integral_surjective_extension
     {S : Scheme.{u}} (U : S.Opens) [QuasiCompact U.ι]
     {V : Scheme.{u}} (f : V ⟶ U.toScheme) [IsIntegralHom f] [Surjective f] :
@@ -90,7 +92,7 @@ theorem exists_integral_surjective_extension
   let q : V ⟶ S := f ≫ U.ι
   have hqCompact : QuasiCompact q := by infer_instance
   have hqSeparated : QuasiSeparated q := by infer_instance
-  let T : Closeds S := ⟨(U : Set S)ᶜ, U.2.isClosed_compl⟩
+  let T : Closeds S := ⟨(U : Set S)ᶜ, U.is_open'.isClosed_compl⟩
   let I := Scheme.IdealSheafData.vanishingIdeal T
   let zι : I.subscheme ⟶ S := I.subschemeι
   have hzRange : Set.range zι = (U : Set S)ᶜ := by

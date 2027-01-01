@@ -86,7 +86,7 @@ theorem trdeg_residueField_eq_add_one_of_isImmediateSpecialization
     intro z
     exact iff_of_true
       (Topology.IsInducing.subtypeVal.specializes_iff.mp
-        (show x ⤳ z.1 from specializes_iff_mem_closure.mpr z.2)) (Set.mem_univ z)
+        (show x ⤳ z.val from specializes_iff_mem_closure.mpr z.property)) (Set.mem_univ z)
   let g : Y ⟶ Spec (.of k) := i ≫ f
   let : LocallyOfFiniteType g := by
     let : LocallyOfFiniteType i := inferInstance
@@ -102,7 +102,7 @@ theorem trdeg_residueField_eq_add_one_of_isImmediateSpecialization
   have hformula := topologicalKrullDimAt_eq_trdeg_add_krullDim_stalk k Y g y'
   obtain ⟨U, hU, hy'U, -⟩ :=
     exists_isAffineOpen_mem_and_subset (show y' ∈ (⊤ : Y.Opens) from trivial)
-  have hyU : y ∈ U := hyy'.mem_open U.2 hy'U
+  have hyU : y ∈ U := hyy'.mem_open U.is_open' hy'U
   let p : PrimeSpectrum Γ(Y, U) := hU.primeIdealOf ⟨y, hyU⟩
   let q : PrimeSpectrum Γ(Y, U) := hU.primeIdealOf ⟨y', hy'U⟩
   let yU : U.toScheme := ⟨y, hyU⟩
@@ -113,7 +113,7 @@ theorem trdeg_residueField_eq_add_one_of_isImmediateSpecialization
     let e := hU.isoSpec.hom.homeomorph
     let z : U.toScheme := e.symm r
     have hzr : e z = r := e.apply_symm_apply r
-    have hyzY : y ⤳ z.1 := hy.specializes_iff_mem.mpr (Set.mem_univ z.1)
+    have hyzY : y ⤳ z.val := hy.specializes_iff_mem.mpr (Set.mem_univ z.val)
     have hyzU : yU ⤳ z := Topology.IsInducing.subtypeVal.specializes_iff.mp hyzY
     have hspec := e.continuous.specialization_monotone hyzU
     have hs : p ≤ r := by

@@ -115,8 +115,8 @@ include L in
 /-- Every point of an open has a trivializing affine open neighbourhood inside that open: the
 basic opens of `AlgebraicGeometry.exists_basicOpen_linearEquiv` are affine and cofinal. -/
 theorem exists_affineOpens_linearEquiv_le (x : X) (V : X.Opens) (hx : x ∈ V) :
-    ∃ U : X.affineOpens, x ∈ U.1 ∧ U.1 ≤ V ∧
-      Nonempty (Γ(L, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)) := by
+    ∃ U : X.affineOpens, x ∈ U.val ∧ U.val ≤ V ∧
+      Nonempty (Γ(L, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val)) := by
   obtain ⟨-, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hx V.isOpen
   obtain ⟨g, hxg, hgW, he⟩ := exists_basicOpen_linearEquiv L ⟨W, hW⟩ x hxW
@@ -128,23 +128,23 @@ include L in
 `e (s|_U)` generating the ideal of `Z(s)` has a nonzerodivisor germ at every point of `U`. -/
 theorem isRegular_germ_of_isEffectiveCartierDivisor (s : Γ(L, ⊤))
     (hI : Stacks.Divisors.IsEffectiveCartierDivisor (zeroScheme X L s))
-    (U : X.affineOpens) (e : Γ(L, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)) (x : X) (hxU : x ∈ U.1) :
-    IsRegular ((X.presheaf.germ U.1 x hxU).hom
+    (U : X.affineOpens) (e : Γ(L, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val)) (x : X) (hxU : x ∈ U.val) :
+    IsRegular ((X.presheaf.germ U.val x hxU).hom
       (e (L.presheaf.map (homOfLE le_top).op s))) := by
   classical
   set I : X.IdealSheafData := zeroScheme X L s with hIdef
-  set a : Γ(X, U.1) := e (L.presheaf.map (homOfLE le_top).op s) with hadef
+  set a : Γ(X, U.val) := e (L.presheaf.map (homOfLE le_top).op s) with hadef
   have hgenU : I.ideal U = Ideal.span {a} :=
     zeroScheme_ideal_of_trivialization X L s U e a rfl
   obtain ⟨V, hV, hxV, f, hf, hgenV⟩ :=
     Stacks.Divisors.exists_affineOpen_ideal_eq_span_of_isEffectiveCartierDivisor I hI x
   obtain ⟨-, ⟨W, hW, rfl⟩, hxW, hWmeet⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ U.1 ⊓ V from ⟨hxU, hxV⟩) (U.1 ⊓ V).isOpen
+      (show x ∈ U.val ⊓ V from ⟨hxU, hxV⟩) (U.val ⊓ V).isOpen
   have hWU : (⟨W, hW⟩ : X.affineOpens) ≤ U := fun y hy => (hWmeet hy).1
   have hWV : (⟨W, hW⟩ : X.affineOpens) ≤ (⟨V, hV⟩ : X.affineOpens) := fun y hy => (hWmeet hy).2
   -- a generator of the ideal on a larger affine open restricts to a generator on `W`
-  have hspan {V' : X.affineOpens} (h : (⟨W, hW⟩ : X.affineOpens) ≤ V') {g : Γ(X, V'.1)}
+  have hspan {V' : X.affineOpens} (h : (⟨W, hW⟩ : X.affineOpens) ≤ V') {g : Γ(X, V'.val)}
       (hg : I.ideal V' = Ideal.span {g}) :
       I.ideal ⟨W, hW⟩ = Ideal.span {(X.presheaf.map (homOfLE h).op).hom g} := by
     rw [← I.map_ideal h, hg, Ideal.map_span, Set.image_singleton]
@@ -176,21 +176,21 @@ theorem eq_of_smul_restrict_eq_of_isEffectiveCartierDivisor (s : Γ(L, ⊤))
     (⟨X.presheaf, X.IsSheaf⟩ : TopCat.Sheaf CommRingCat.{u} X.toTopCat) T r t
   intro x hx
   obtain ⟨U, hxU, hUT, ⟨e⟩⟩ := exists_affineOpens_linearEquiv_le X L x T hx
-  set a : Γ(X, U.1) := e (L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op s) with hadef
-  have ha : IsRegular ((X.presheaf.germ U.1 x hxU).hom a) :=
+  set a : Γ(X, U.val) := e (L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op s) with hadef
+  have ha : IsRegular ((X.presheaf.germ U.val x hxU).hom a) :=
     isRegular_germ_of_isEffectiveCartierDivisor X L s hI U e x hxU
   have hres := congrArg (fun z : Γ(L, T) => L.presheaf.map (homOfLE hUT).op z) hrt
   simp only [Scheme.Modules.map_smul, Scheme.Modules.map_map_le_top L s hUT] at hres
-  have hcoord (q : Γ(X, U.1)) :
-      e (q • L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op s) = q * a := by
+  have hcoord (q : Γ(X, U.val)) :
+      e (q • L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op s) = q * a := by
     rw [map_smul, hadef, smul_eq_mul]
   have hprod : (X.presheaf.map (homOfLE hUT).op).hom r * a =
       (X.presheaf.map (homOfLE hUT).op).hom t * a := by
     simpa only [hcoord] using congrArg e hres
-  have hcancel : (X.presheaf.germ U.1 x hxU).hom ((X.presheaf.map (homOfLE hUT).op).hom r) =
-      (X.presheaf.germ U.1 x hxU).hom ((X.presheaf.map (homOfLE hUT).op).hom t) := by
+  have hcancel : (X.presheaf.germ U.val x hxU).hom ((X.presheaf.map (homOfLE hUT).op).hom r) =
+      (X.presheaf.germ U.val x hxU).hom ((X.presheaf.map (homOfLE hUT).op).hom t) := by
     refine ha.right ?_
-    simpa only [map_mul] using congrArg (X.presheaf.germ U.1 x hxU).hom hprod
+    simpa only [map_mul] using congrArg (X.presheaf.germ U.val x hxU).hom hprod
   simpa only [X.presheaf.germ_res_apply] using hcancel
 
 omit [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
@@ -199,17 +199,17 @@ affine open `U`, the function `e (s|_U)` representing a nonzerodivisor global se
 nonzerodivisor in `Γ(X, U)`. -/
 theorem isRegular_coordinate_of_isRegularSection (s : L.sections)
     (hs : IsRegularSection X.sheaf.obj X.ringCatSheaf.property s)
-    (U : X.affineOpens) (e : Γ(L, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)) :
-    IsRegular (e (L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (s.eval (op ⊤)))) := by
-  have hinj := Scheme.Modules.injective_unitHomEquiv_symm_app_of_isRegularSection L s hs U.1
-  have hcoord (q : Γ(X, U.1)) :
-      e (q • L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (s.eval (op ⊤))) =
-        e (L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (s.eval (op ⊤))) * q := by
+    (U : X.affineOpens) (e : Γ(L, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val)) :
+    IsRegular (e (L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (s.eval (op ⊤)))) := by
+  have hinj := Scheme.Modules.injective_unitHomEquiv_symm_app_of_isRegularSection L s hs U.val
+  have hcoord (q : Γ(X, U.val)) :
+      e (q • L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (s.eval (op ⊤))) =
+        e (L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (s.eval (op ⊤))) * q := by
     rw [map_smul, smul_eq_mul, mul_comm]
   refine isLeftRegular_iff_isRegular.mp fun q q' hqq' => ?_
   refine hinj ?_
-  rw [Scheme.Modules.unitHomEquiv_symm_app_apply L s U.1 q,
-    Scheme.Modules.unitHomEquiv_symm_app_apply L s U.1 q']
+  rw [Scheme.Modules.unitHomEquiv_symm_app_apply L s U.val q,
+    Scheme.Modules.unitHomEquiv_symm_app_apply L s U.val q']
   refine e.injective ?_
   rw [hcoord, hcoord]
   exact hqq'
@@ -235,7 +235,8 @@ theorem isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection (s : L.section
   · intro hs
     refine Stacks.Divisors.isEffectiveCartierDivisor_of_forall_exists_affineOpen _ fun x => ?_
     obtain ⟨U, hxU, -, ⟨e⟩⟩ := exists_affineOpens_linearEquiv_le X L x ⊤ trivial
-    refine ⟨U.1, U.2, hxU, e (L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (s.eval (op ⊤))),
+    refine ⟨U.val, U.property, hxU,
+        e (L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (s.eval (op ⊤))),
       isRegular_coordinate_of_isRegularSection X L s hs U e, ?_⟩
     exact zeroScheme_ideal_of_trivialization X L (s.eval (op ⊤)) U e _ rfl
 

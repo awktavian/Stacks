@@ -88,7 +88,7 @@ instance hasMapBifunctor_sheafTensor
     letI : ∀ left : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf),
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).obj left).Additive :=
       Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u} X.sheaf
-    HomologicalComplex.HasMapBifunctorReg K L
+    HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf)
       (ComplexShape.up ℤ) :=
   Stacks.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor.{u, u, u, u, u}

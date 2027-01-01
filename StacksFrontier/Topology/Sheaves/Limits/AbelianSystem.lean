@@ -241,7 +241,7 @@ written out, so that instance search sees the carrier to be `D.F.obj j`. -/
 abbrev space (j : J) : SheafedSpace.{_, _, max v u} AddCommGrpCat.{max v u} where
   carrier := D.F.obj j
   presheaf := (A.sheaf j).presheaf
-  IsSheaf := (A.sheaf j).2
+  IsSheaf := (A.sheaf j).property
 
 /-- The transition map of the system as a morphism of sheafed spaces: the transition map of `D`
 on spaces, and the `f_a`-map on sheaves. -/

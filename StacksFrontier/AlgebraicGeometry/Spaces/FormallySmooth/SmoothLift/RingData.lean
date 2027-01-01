@@ -52,7 +52,7 @@ abbrev M := ↥(sqIdeal C R)
 
 /-- The module `M = CR` is annihilated by the ideal `CR`. -/
 theorem isTorsionBySet_M : Module.IsTorsionBySet R (M C R) (sqIdeal C R) :=
-  fun m a ↦ Subtype.ext (mul_eq_zero_of_mem C R a.2 m.2)
+  fun m a ↦ Subtype.ext (mul_eq_zero_of_mem C R a.property m.property)
 
 /-- The square-zero ideal `CR` as a module over the reduction `R ⧸ CR`. -/
 noncomputable instance moduleQ : Module (Q C R) (M C R) :=
@@ -96,7 +96,7 @@ noncomputable abbrev P := (fstE C R).pullback (Ideal.Quotient.mk (sqIdeal C R))
 
 /-- The action ring map `σ : P → R`, `((q, m), r) ↦ r + m`. -/
 noncomputable def sigma : P C R →+* R where
-  toFun x := x.1.2 + ((x.1.1.snd : M C R) : R)
+  toFun x := x.val.2 + ((x.val.1.snd : M C R) : R)
   map_one' := by simp
   map_mul' x y := by
     obtain ⟨⟨e, r⟩, hx⟩ := x
@@ -111,13 +111,13 @@ noncomputable def sigma : P C R →+* R where
     have h1 : (MulOpposite.op e'.fst • e.snd : M C R) = e'.fst • e.snd := rfl
     rw [h1, hx', hy', mk_smul, mk_smul]
     simp only [Submodule.coe_add, Submodule.coe_smul, smul_eq_mul]
-    have h0 := mul_eq_zero_of_mem C R (e.snd).2 (e'.snd).2
+    have h0 := mul_eq_zero_of_mem C R (e.snd).property (e'.snd).property
     rw [mul_comm ((e.snd : M C R) : R)] at h0
     ring_nf
     rw [h0, add_zero]
   map_zero' := by simp
   map_add' x y := by
-    change (x.1.2 + y.1.2) + (((x.1.1 + y.1.1).snd : M C R) : R) = _
+    change (x.val.2 + y.val.2) + (((x.val.1 + y.val.1).snd : M C R) : R) = _
     simp only [TrivSqZeroExt.snd_add, Submodule.coe_add]
     ring
 
@@ -127,7 +127,7 @@ theorem mk_comp_sigma : (Ideal.Quotient.mk (sqIdeal C R)).comp (sigma C R) =
   ext ⟨⟨e, r⟩, hx⟩
   have hx' : e.fst = Ideal.Quotient.mk (sqIdeal C R) r := hx
   change Ideal.Quotient.mk _ (r + ((e.snd : M C R) : R)) = e.fst
-  rw [hx', map_add, Ideal.Quotient.eq_zero_iff_mem.mpr (e.snd).2, add_zero]
+  rw [hx', map_add, Ideal.Quotient.eq_zero_iff_mem.mpr (e.snd).property, add_zero]
 
 /-! ### Scalar multiplication on the tangent thickening -/
 
@@ -194,7 +194,7 @@ theorem qMap_comp_mk : (qMap C h).comp (Ideal.Quotient.mk (sqIdeal C R)) =
 
 /-- The map of square-zero ideals induced by an algebra map. -/
 def mMap : M C R →+ M C R' where
-  toFun x := ⟨h (x : R), mem_sqIdeal_of_mem C h x.2⟩
+  toFun x := ⟨h (x : R), mem_sqIdeal_of_mem C h x.property⟩
   map_zero' := Subtype.ext (map_zero h)
   map_add' x y := Subtype.ext (map_add h (x : R) y)
 
@@ -239,9 +239,9 @@ theorem eMap_comp_smulE (a : Q C R) :
 
 /-- The map of the fibre products `E ×_Q R` induced by an algebra map. -/
 noncomputable def pMap : P C R →+* P C R' where
-  toFun x := ⟨(eMap C h x.1.1, h x.1.2), by
-    have hx : x.1.1.fst = Ideal.Quotient.mk _ x.1.2 := x.2
-    change (eMap C h x.1.1).fst = Ideal.Quotient.mk _ (h x.1.2)
+  toFun x := ⟨(eMap C h x.val.1, h x.val.2), by
+    have hx : x.val.1.fst = Ideal.Quotient.mk _ x.val.2 := x.property
+    change (eMap C h x.val.1).fst = Ideal.Quotient.mk _ (h x.val.2)
     rw [fst_eMap, hx, qMap_mk]⟩
   map_one' := by ext <;> simp
   map_mul' x y := by ext <;> simp
@@ -261,8 +261,8 @@ theorem pullbackSnd_comp_pMap :
 /-- `pMap h` intertwines the action maps `σ`. -/
 theorem sigma_comp_pMap : (sigma C R').comp (pMap C h) = h.toRingHom.comp (sigma C R) := by
   ext x
-  change h x.1.2 + (((eMap C h x.1.1).snd : M C R') : R') =
-    h (x.1.2 + ((x.1.1.snd : M C R) : R))
+  change h x.val.2 + (((eMap C h x.val.1).snd : M C R') : R') =
+    h (x.val.2 + ((x.val.1.snd : M C R) : R))
   rw [snd_eMap, mMap_coe, map_add]
 
 /-! ### Composition -/
@@ -288,7 +288,7 @@ theorem pMap_comp : pMap C (h'.comp h) = (pMap C h').comp (pMap C h) := by
   intro x
   apply Subtype.ext
   apply Prod.ext
-  · change eMap C (h'.comp h) x.1.1 = eMap C h' (eMap C h x.1.1)
+  · change eMap C (h'.comp h) x.val.1 = eMap C h' (eMap C h x.val.1)
     rw [eMap_comp]
     rfl
   · rfl

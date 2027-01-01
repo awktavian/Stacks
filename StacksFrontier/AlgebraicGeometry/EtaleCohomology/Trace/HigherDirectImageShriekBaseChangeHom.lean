@@ -45,15 +45,15 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {U W U' V : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] [IsNoetherian U'.1]
-  [IsNoetherian V.1] (g : U ⟶ W)
+  {U W U' V : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] [IsNoetherian U'.obj]
+  [IsNoetherian V.obj] (g : U ⟶ W)
   [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
   [IsSeparated (B.inclusion.map g)] (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
   (g' : U' ⟶ V) [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
@@ -67,14 +67,14 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
 
 /-- Proper base change (Tag 0F7L) for `R^r g_!` of ℓ-power torsion sheaves along the square. -/
 def lowerShriekHomologyTorsionBaseChangeIso (r : ℤ) :
-    (IsLPowerTorsion ℓ U.1).ι ⋙ etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jU) ⋙
+    (IsLPowerTorsion ℓ U.obj).ι ⋙ etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jU) ⋙
         lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g') jg' r ≅
-      (IsLPowerTorsion ℓ U.1).ι ⋙ lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r ⋙
+      (IsLPowerTorsion ℓ U.obj).ι ⋙ lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r ⋙
         etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jV) :=
-  haveI : CompactSpace (B.inclusion.obj V) := (inferInstance : CompactSpace V.1)
+  haveI : CompactSpace (B.inclusion.obj V) := (inferInstance : CompactSpace V.obj)
   haveI : QuasiSeparatedSpace (B.inclusion.obj V) :=
-    @IsLocallyNoetherian.quasiSeparatedSpace V.1 IsNoetherian.toIsLocallyNoetherian
-  lowerShriekHomologyBaseChangeIso ℤ_[ℓ] hpb jg jg' (IsLPowerTorsion ℓ U.1)
+    @IsLocallyNoetherian.quasiSeparatedSpace V.obj IsNoetherian.toIsLocallyNoetherian
+  lowerShriekHomologyBaseChangeIso ℤ_[ℓ] hpb jg jg' (IsLPowerTorsion ℓ U.obj)
     (fun _ ⟨N, hN⟩ => ⟨ℓ ^ N, pow_pos (Fact.out : ℓ.Prime).pos N, hN⟩) r
 
 /-- An isomorphism `P.ι ⋙ F₁ ⋙ F₂ ≅ P.ι ⋙ G₁ ⋙ G₂` of functors on a full subcategory, read
@@ -102,7 +102,7 @@ def LAdicSheaf.lowerShriekTowerBaseChangeIso (r : ℤ) :
         lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g') jg' r ≅
       LAdicSheaf.lowerShriekTower B ℓ g jg K r ⋙
         etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jV) :=
-  (IsLPowerTorsion ℓ U.1).liftWhiskerIso
+  (IsLPowerTorsion ℓ U.obj).liftWhiskerIso
     (LAdicSheaf.padicTower B U ℓ (LAdicSheaf.flatModel B ℓ K))
     (fun m => ⟨m.unop + 1, LAdicSheaf.padicTower_annihilated B U ℓ _ m.unop⟩)
     (lowerShriekHomologyTorsionBaseChangeIso B ℓ g jg g' jg' jU jV hpb r)

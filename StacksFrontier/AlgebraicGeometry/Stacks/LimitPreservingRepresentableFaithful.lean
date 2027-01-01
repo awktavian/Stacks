@@ -75,11 +75,11 @@ theorem faithful_fiberFunctorOfCompEq_of_faithful (f : 𝒳 ⟶ 𝒴)
 /-- **A 1-morphism with faithful underlying functor is faithful on split fibres.** -/
 theorem faithful_splitFiberMap_of_faithful (f : 𝒳 ⟶ 𝒴)
     (hf : (CatFiberedInGroupoids.homFunctor f).Faithful) (V : BigFppfOver B S hS) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (splitFiberMap B S hS f V).Faithful := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let := faithful_fiberFunctorOfCompEq_of_faithful B S hS f hf V
   refine ⟨fun {o o'} α β h => Functor.SplitFiber.toFiberHom_injective ?_⟩
   have h' := congrArg Functor.SplitFiber.toFiberHom h
@@ -96,10 +96,10 @@ theorem faithful_fiberDiagramMap_app_of_faithful (f : 𝒳 ⟶ 𝒴)
     (hf : (CatFiberedInGroupoids.homFunctor f).Faithful) (E : I ⥤ BigFppfOver B S hS)
     (j : Iᵒᵖ) :
     ((fiberDiagramMap B S hS f E).app j).toFunctor.Faithful := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let := faithful_splitFiberMap_of_faithful B S hS f hf (E.obj j.unop)
-  show (AsSmall.down ⋙ splitFiberMap B S hS f (E.obj j.unop) ⋙ AsSmall.up).Faithful
+  change (AsSmall.down ⋙ splitFiberMap B S hS f (E.obj j.unop) ⋙ AsSmall.up).Faithful
   infer_instance
 
 /-- **Faithfulness of the comparison out of the canonical square of Stacks 0CMR**, for a
@@ -110,8 +110,8 @@ theorem faithful_toCategoricalPullbackFunctor_canonicalSquare [IsCofiltered I] (
     (d : Cone E) :
     (Cat.toCategoricalPullbackFunctor
       (canonicalSquare.{u, v, w, uX, vX} B S hS f E d)).Faithful := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let : (colimMap (fiberDiagramMap B S hS f E)).toFunctor.Faithful :=
     Cat.faithful_colimMap.{max vX (u + 1) uX u, v, w} (fiberDiagramMap B S hS f E)
       (faithful_fiberDiagramMap_app_of_faithful B S hS f hf E)

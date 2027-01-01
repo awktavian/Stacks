@@ -91,14 +91,14 @@ variable {S : Scheme.{u}} {A σ : S.affineOpens → Type u} [∀ U, CommRing (A 
 /-- A member of `S.affineOpens` is an affine open. The membership proof and the predicate are the
 same statement, but only this spelling has the predicate as its type, which is what the lemmas
 about `IsAffineOpen.isoSpec` need in order to rewrite. -/
-theorem isAffineOpen (U : S.affineOpens) : IsAffineOpen (U : S.Opens) := U.2
+theorem isAffineOpen (U : S.affineOpens) : IsAffineOpen (U : S.Opens) := U.property
 
 /-- The structure morphism `Proj (𝒜 U) ⟶ U` of the chart over an affine open `U`: the structure
 morphism of `Proj` to `Spec` of its degree-zero part, followed by `Spec` of the identification
 `b` of that degree-zero part with the sections over `U`, followed by the affine identification of
 `U` with `Spec Γ(S, U)`. -/
-def chartToOpen (U : S.affineOpens) (b : Γ(S, U.1) ⟶ CommRingCat.of (𝒜 U 0)) :
-    Proj (𝒜 U) ⟶ U.1.toScheme :=
+def chartToOpen (U : S.affineOpens) (b : Γ(S, U.val) ⟶ CommRingCat.of (𝒜 U 0)) :
+    Proj (𝒜 U) ⟶ U.val.toScheme :=
   Proj.toSpecZero (𝒜 U) ≫ Spec.map b ≫ (isAffineOpen U).isoSpec.inv
 
 /-- For affine opens `U ≤ V` of a scheme, the inclusion `U ⟶ V` is `Spec` of the restriction map
@@ -121,7 +121,7 @@ makes them compatible with the degree-zero identifications, and `isOpenImmersion
 with `opensRange_map` say that `Proj (𝒜 U)` is the preimage of `U` in `Proj (𝒜 V)`. -/
 structure Data where
   /-- The identification of the degree-zero part of `𝒜 U` with the sections of `S` over `U`. -/
-  base (U : S.affineOpens) : Γ(S, U.1) ⟶ CommRingCat.of (𝒜 U 0)
+  base (U : S.affineOpens) : Γ(S, U.val) ⟶ CommRingCat.of (𝒜 U 0)
   /-- The restriction map of graded rings along an inclusion of affine opens. -/
   restrict {U V : S.affineOpens} (h : U ≤ V) : 𝒜 V →+*ᵍ 𝒜 U
   /-- The irrelevant ideal of `𝒜 U` is covered by that of `𝒜 V`, so that `Proj.map` applies. -/
@@ -211,7 +211,7 @@ def chartι (U : S.affineOpens) : Proj (𝒜 U) ⟶ d.relativeProj :=
 property of a relative `Proj`: it is a scheme over `S` whose restriction to each affine open `U`
 of the base is `Proj (𝒜 U)`. -/
 theorem isPullback_chartι (U : S.affineOpens) :
-    IsPullback (chartToOpen 𝒜 U (d.base U)) (d.chartι U) U.1.ι d.toBase :=
+    IsPullback (chartToOpen 𝒜 U (d.base U)) (d.chartι U) U.val.ι d.toBase :=
   d.gluingData.isPullback_natTrans_ι_toBase U
 
 /-- The chart over an affine open of the base is an open immersion into the relative `Proj`. -/
@@ -238,7 +238,7 @@ theorem iSup_opensRange_chartι : ⨆ U : S.affineOpens, (d.chartι U).opensRang
 structure morphism. -/
 @[reassoc]
 theorem chartι_toBase (U : S.affineOpens) :
-    d.chartι U ≫ d.toBase = chartToOpen 𝒜 U (d.base U) ≫ U.1.ι :=
+    d.chartι U ≫ d.toBase = chartToOpen 𝒜 U (d.base U) ≫ U.val.ι :=
   ((d.isPullback_chartι U).w).symm
 
 end Data

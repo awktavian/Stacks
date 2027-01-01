@@ -239,9 +239,9 @@ private theorem exists_pullHom_eq_sectionRestrict
       IsIso (baseChangeProj B hX hS f U).toLRSHom.toHom.c)
     {T : BigFppfOver B S hS} (L' M' : (baseChange B hX hS f T).Modules)
     (hL' : Stacks.SheafOfModules.IsInvertible (baseChange B hX hS f T).presheaf
-      (baseChange B hX hS f T).ringCatSheaf.2 L')
+      (baseChange B hX hS f T).ringCatSheaf.property L')
     (hM' : Stacks.SheafOfModules.IsInvertible (baseChange B hX hS f T).presheaf
-      (baseChange B hX hS f T).ringCatSheaf.2 M')
+      (baseChange B hX hS f T).ringCatSheaf.property M')
     (β : (modulePullbackPseudofunctor.map
           (baseChangeSection B hX hS f σ hσ T).op.toLoc).toFunctor.obj L' ≅
       (modulePullbackPseudofunctor.map
@@ -281,13 +281,13 @@ private theorem exists_pullHom_eq_sectionRestrict
     (baseChangeMap B hX hS f g) (baseChangeProj B hX hS f U)
     (baseChangeSection B hX hS f σ hσ U) hsec (hOiso U) M' M' hM' hM' (Iso.refl _) _ _ rfl rfl
   refine ⟨⟨a, b, hLL.injective ?_, hMM.injective ?_⟩, ha'⟩
-  · show pullHom (a ≫ b) _ _ _ rfl rfl = pullHom (𝟙 _) _ _ _ rfl rfl
+  · change pullHom (a ≫ b) _ _ _ rfl rfl = pullHom (𝟙 _) _ _ _ rfl rfl
     rw [Stacks.Picard.pullHom_comp' a b (baseChangeSection B hX hS f σ hσ U) _ _ _ rfl rfl rfl,
       ha', hb', sectionRestrict_hom_comp_inv]
     exact (Stacks.Picard.pullHom_id' (F := modulePullbackPseudofunctor) L'
       (baseChangeMap B hX hS f g)
       (baseChangeSection B hX hS f σ hσ U) _ rfl).symm
-  · show pullHom (b ≫ a) _ _ _ rfl rfl = pullHom (𝟙 _) _ _ _ rfl rfl
+  · change pullHom (b ≫ a) _ _ _ rfl rfl = pullHom (𝟙 _) _ _ _ rfl rfl
     rw [Stacks.Picard.pullHom_comp' b a (baseChangeSection B hX hS f σ hσ U) _ _ _ rfl rfl rfl,
       ha', hb', sectionRestrict_inv_comp_hom]
     exact (Stacks.Picard.pullHom_id' (F := modulePullbackPseudofunctor) M'
@@ -392,9 +392,9 @@ private theorem pullHom_eq_of_pullHom_section_eq
       IsIso (baseChangeProj B hX hS f U).toLRSHom.toHom.c)
     {T : BigFppfOver B S hS} (L' M' : (baseChange B hX hS f T).Modules)
     (hL' : Stacks.SheafOfModules.IsInvertible (baseChange B hX hS f T).presheaf
-      (baseChange B hX hS f T).ringCatSheaf.2 L')
+      (baseChange B hX hS f T).ringCatSheaf.property L')
     (hM' : Stacks.SheafOfModules.IsInvertible (baseChange B hX hS f T).presheaf
-      (baseChange B hX hS f T).ringCatSheaf.2 M')
+      (baseChange B hX hS f T).ringCatSheaf.property M')
     (β : (modulePullbackPseudofunctor.map
           (baseChangeSection B hX hS f σ hσ T).op.toLoc).toFunctor.obj L' ⟶
       (modulePullbackPseudofunctor.map
@@ -504,11 +504,11 @@ theorem eq_zero_of_schemePullbackClass_baseChangeSection_eq_zero
     c = 0 := by
   classical
   have hLinv : Stacks.SheafOfModules.IsInvertible (baseChange B hX hS f T).presheaf
-      (baseChange B hX hS f T).ringCatSheaf.2
+      (baseChange B hX hS f T).ringCatSheaf.property
       (Stacks.Picard.picardRepresentative (baseChange B hX hS f T).toRingedSpace c).obj :=
     (Stacks.Picard.picardRepresentative (baseChange B hX hS f T).toRingedSpace c).property
   have hOinv : Stacks.SheafOfModules.IsInvertible (baseChange B hX hS f T).presheaf
-      (baseChange B hX hS f T).ringCatSheaf.2
+      (baseChange B hX hS f T).ringCatSheaf.property
       (SheafOfModules.unit (baseChange B hX hS f T).ringCatSheaf) :=
     Stacks.SheafOfModules.isInvertible_unit _ _
   obtain ⟨β⟩ := Stacks.Picard.nonempty_pullHomIso_of_schemePullbackClass_eq_zero

@@ -60,13 +60,13 @@ theorem bijective_gradedAddHom_quotientFactor (h : I ≤ J) (d : ℕ)
     (hd : ∀ a ∈ 𝒜 d, a ∈ J.toIdeal → a ∈ I.toIdeal) :
     Function.Bijective (GradedRingHom.gradedAddHom (quotientFactor 𝒜 h) d) := by
   refine ⟨(injective_iff_map_eq_zero _).2 fun x hx => ?_, fun y => ?_⟩
-  · obtain ⟨a, ha, hax⟩ := (mem_quotientGrading_iff 𝒜 I).1 x.2
+  · obtain ⟨a, ha, hax⟩ := (mem_quotientGrading_iff 𝒜 I).1 x.property
     have h0 : Ideal.Quotient.mk J.toIdeal a = 0 := by
       rw [← quotientFactor_mk 𝒜 h, hax]
       exact congrArg Subtype.val hx
     exact Subtype.ext <| hax.symm.trans <|
       Ideal.Quotient.eq_zero_iff_mem.2 (hd a ha (Ideal.Quotient.eq_zero_iff_mem.1 h0))
-  · obtain ⟨a, ha, hay⟩ := (mem_quotientGrading_iff 𝒜 J).1 y.2
+  · obtain ⟨a, ha, hay⟩ := (mem_quotientGrading_iff 𝒜 J).1 y.property
     exact ⟨⟨Ideal.Quotient.mk I.toIdeal a, quotientGrading_mk_mem 𝒜 I ha⟩, Subtype.ext hay⟩
 
 /-- The irrelevant ideal of `A ⧸ J` is contained in the image of that of `A ⧸ I` under the graded
@@ -76,7 +76,7 @@ theorem irrelevant_le_map_quotientFactor (h : I ≤ J) :
       (HomogeneousIdeal.irrelevant (quotientGrading 𝒜 I)).map (quotientFactor 𝒜 h) := by
   refine (HomogeneousIdeal.irrelevant_le (quotientGrading 𝒜 J)).2 fun j hj x hx => ?_
   obtain ⟨a, ha, rfl⟩ := (mem_quotientGrading_iff 𝒜 J).1 hx
-  show Ideal.Quotient.mk J.toIdeal a ∈
+  change Ideal.Quotient.mk J.toIdeal a ∈
     ((HomogeneousIdeal.irrelevant (quotientGrading 𝒜 I)).map (quotientFactor 𝒜 h)).toAddSubmonoid
   rw [← quotientFactor_mk 𝒜 h a]
   exact Ideal.mem_map_of_mem _ (HomogeneousIdeal.mem_irrelevant_of_mem _ hj

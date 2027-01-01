@@ -168,7 +168,7 @@ public abbrev ChangeOfFieldsPullbackData.object
 public abbrev ChangeOfFieldsPullbackData.pullbackEquiv
     {S : ChangeOfFieldsSituation.{u, v, w}}
     {B : ArtinianLocalAlgCat.{u, x, w} S.Λ S.l}
-    (d : ChangeOfFieldsPullbackData S B) := d.2.1
+    (d : ChangeOfFieldsPullbackData S B) := d.2.val
 
 public noncomputable def changeOfFieldsPullbackData
     (S : ChangeOfFieldsSituation.{u, v, w})
@@ -382,9 +382,9 @@ public noncomputable def comparisonFunctor
         calc
           DC.object.residueEquiv (residue DC.object (m a)) =
               (DC.pullbackEquiv (m a)).val.2 :=
-            DC.2.2 (m a)
+            DC.2.property (m a)
           _ = (DB.pullbackEquiv a).val.2 := comparisonPullbackAlgHom_snd S f a
-          _ = DB.object.residueEquiv (residue DB.object a) := (DB.2.2 a).symm
+          _ = DB.object.residueEquiv (residue DB.object a) := (DB.2.property a).symm
     · intro B
       apply ArtinianLocalAlgCat.hom_ext
       apply AlgHom.ext
@@ -435,7 +435,7 @@ public noncomputable def comparisonFunctor
   · intro B a
     rfl
   · intro B a
-    exact (changeOfFieldsPullbackData S B).2.2 a
+    exact (changeOfFieldsPullbackData S B).2.property a
   · intro B C f a
     exact comparisonPullbackAlgHom_fst S f a
   · intro B C f a
@@ -767,21 +767,21 @@ public theorem changeOfFieldsIsoClassMap_naturality
       (changeOfFieldsProjection_isCofiberedInGroupoids S p hp).isFibered
     let a' : p.Fiber ((comparisonFunctor S).functor.obj C) :=
       ⟨(CategoryTheory.Functor.pullbackFiber p.op
-        (⟨Opposite.op a.1, congrArg Opposite.op a.2⟩ :
+        (⟨Opposite.op a.val, congrArg Opposite.op a.property⟩ :
           p.op.Fiber (Opposite.op ((comparisonFunctor S).functor.obj B)))
-        ((comparisonFunctor S).functor.map f).op).1.unop,
+        ((comparisonFunctor S).functor.map f).op).val.unop,
         congrArg Opposite.unop (CategoryTheory.Functor.pullbackFiber p.op
-          (⟨Opposite.op a.1, congrArg Opposite.op a.2⟩ :
+          (⟨Opposite.op a.val, congrArg Opposite.op a.property⟩ :
             p.op.Fiber (Opposite.op ((comparisonFunctor S).functor.obj B)))
-          ((comparisonFunctor S).functor.map f).op).2⟩
+          ((comparisonFunctor S).functor.map f).op).property⟩
     (changeOfFieldsProjection S p).op.isoClassPresheaf.map f.op.op
       (CategoryTheory.Functor.isoClassMk (changeOfFieldsProjection S p).op
-        (⟨Opposite.op ((changeOfFieldsFiberInclusion S p B).obj a).1,
-          congrArg Opposite.op ((changeOfFieldsFiberInclusion S p B).obj a).2⟩ :
+        (⟨Opposite.op ((changeOfFieldsFiberInclusion S p B).obj a).val,
+          congrArg Opposite.op ((changeOfFieldsFiberInclusion S p B).obj a).property⟩ :
           (changeOfFieldsProjection S p).op.Fiber (Opposite.op B))) =
       CategoryTheory.Functor.isoClassMk (changeOfFieldsProjection S p).op
-        (⟨Opposite.op ((changeOfFieldsFiberInclusion S p C).obj a').1,
-          congrArg Opposite.op ((changeOfFieldsFiberInclusion S p C).obj a').2⟩ :
+        (⟨Opposite.op ((changeOfFieldsFiberInclusion S p C).obj a').val,
+          congrArg Opposite.op ((changeOfFieldsFiberInclusion S p C).obj a').property⟩ :
           (changeOfFieldsProjection S p).op.Fiber (Opposite.op C)) := by
   classical
   let : p.op.IsFibered := hp.isFibered
@@ -790,34 +790,34 @@ public theorem changeOfFieldsIsoClassMap_naturality
   intro a'
   let q := changeOfFieldsProjection S p
   let x : q.op.Fiber (Opposite.op B) :=
-    ⟨Opposite.op ((changeOfFieldsFiberInclusion S p B).obj a).1,
-      congrArg Opposite.op ((changeOfFieldsFiberInclusion S p B).obj a).2⟩
+    ⟨Opposite.op ((changeOfFieldsFiberInclusion S p B).obj a).val,
+      congrArg Opposite.op ((changeOfFieldsFiberInclusion S p B).obj a).property⟩
   let y : q.op.Fiber (Opposite.op C) :=
-    ⟨Opposite.op ((changeOfFieldsFiberInclusion S p C).obj a').1,
-      congrArg Opposite.op ((changeOfFieldsFiberInclusion S p C).obj a').2⟩
+    ⟨Opposite.op ((changeOfFieldsFiberInclusion S p C).obj a').val,
+      congrArg Opposite.op ((changeOfFieldsFiberInclusion S p C).obj a').property⟩
   change q.op.isoClassPresheaf.map f.op.op (q.op.isoClassMk x) = q.op.isoClassMk y
   rw [Functor.isoClassPresheaf_map_isoClassMk]
   apply Functor.isoClassMk_eq_of_iso
   let g := (comparisonFunctor S).functor
-  let α : Opposite.op a'.1 ⟶ Opposite.op a.1 :=
-    Functor.IsPreFibered.pullbackMap (congrArg Opposite.op a.2) (g.map f).op
-  let m : Opposite.unop x.1 ⟶ Opposite.unop y.1 :=
+  let α : Opposite.op a'.val ⟶ Opposite.op a.val :=
+    Functor.IsPreFibered.pullbackMap (congrArg Opposite.op a.property) (g.map f).op
+  let m : Opposite.unop x.val ⟶ Opposite.unop y.val :=
     { fst := α.unop
       snd := f
       w := by
-        change p.map α.unop ≫ (eqToIso a'.2).hom =
-          (eqToIso a.2).hom ≫ g.map f
+        change p.map α.unop ≫ (eqToIso a'.property).hom =
+          (eqToIso a.property).hom ≫ g.map f
         have hα := IsHomLift.fac' p.op (g.map f).op α
-        have hα' : (eqToHom a'.2).op ≫ p.op.map α =
-            (g.map f).op ≫ (eqToHom a.2).op := by
+        have hα' : (eqToHom a'.property).op ≫ p.op.map α =
+            (g.map f).op ≫ (eqToHom a.property).op := by
           rw [hα]
           simp
         simpa using congrArg Quiver.Hom.unop hα' }
-  let γ : y.1 ⟶ x.1 := m.op
+  let γ : y.val ⟶ x.val := m.op
   have hm : q.op.map γ = f.op := rfl
   have : q.op.IsHomLift f.op γ := hm ▸ IsHomLift.map q.op γ
-  let δ := Functor.IsPreFibered.pullbackMap x.2 f.op
-  have : q.op.IsCartesian f.op δ := Functor.IsPreFibered.pullbackMap.IsCartesian x.2 f.op
+  let δ := Functor.IsPreFibered.pullbackMap x.property f.op
+  have : q.op.IsCartesian f.op δ := Functor.IsPreFibered.pullbackMap.IsCartesian x.property f.op
   have hβexist :=
     (Functor.IsCartesian.universal_property (p := q.op) (f := f.op) (φ := δ) γ).exists
   let β := Classical.choose hβexist

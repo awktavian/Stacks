@@ -33,7 +33,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 comparison. -/
 theorem eqToIso_trans_canonicalComparison {A P Q R : AlgebraicSpaces B S hS} {a a' : P ⟶ Q}
     (b : P ⟶ R) (fi : Q ⟶ A) (fj : R ⟶ A) (e : a = a') (h' : a' ≫ fi = b ≫ fj)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     eqToIso (congrArg (fun q : P ⟶ Q => (modulePullback B S hS q).obj
         ((modulePullback B S hS fi).obj M)) e) ≪≫ canonicalComparison a' b fi fj h' M =
       canonicalComparison a b fi fj (e ▸ h') M := by
@@ -43,7 +43,7 @@ theorem eqToIso_trans_canonicalComparison {A P Q R : AlgebraicSpaces B S hS} {a 
 /-- The canonical comparison between the inverse images along two equal morphisms is the
 transport along their equality. -/
 theorem canonicalComparison_self {A P Q : AlgebraicSpaces B S hS} {a b : P ⟶ Q} (fi : Q ⟶ A)
-    (e : a = b) (h : a ≫ fi = b ≫ fi) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (e : a = b) (h : a ≫ fi = b ≫ fi) (M : Modules.{u, u} B S hS A.obj A.property) :
     canonicalComparison a b fi fi h M = eqToIso (congrArg (fun q : P ⟶ Q =>
         (modulePullback B S hS q).obj ((modulePullback B S hS fi).obj M)) e) := by
   subst e
@@ -52,7 +52,7 @@ theorem canonicalComparison_self {A P Q : AlgebraicSpaces B S hS} {a b : P ⟶ Q
 
 /-- The canonical comparison unfolded into the comparisons of iterated inverse images. -/
 theorem canonicalComparison_def {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q) (b : P ⟶ R)
-    (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj) (M : Modules.{u, u} B S hS A.obj A.property) :
     canonicalComparison a b fi fj h M =
       (pullbackComparison B S hS a fi (a ≫ fi) rfl M).symm ≪≫
         eqToIso (congrArg (fun q : P ⟶ A => (modulePullback B S hS q).obj M) h) ≪≫
@@ -61,7 +61,7 @@ theorem canonicalComparison_def {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q)
 /-- `pair_coherence`, solved for the inverse image of the canonical comparison. -/
 theorem mapIso_canonicalComparison {A P Q R T : AlgebraicSpaces B S hS} (v : T ⟶ P) (a : P ⟶ Q)
     (b : P ⟶ R) (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     (modulePullback B S hS v).mapIso (canonicalComparison a b fi fj h M) =
       (pullbackComparison B S hS v a (v ≫ a) rfl ((modulePullback B S hS fi).obj M)).symm ≪≫
         canonicalComparison (v ≫ a) (v ≫ b) fi fj
@@ -75,7 +75,7 @@ s'^*φ'^*f^*D` factors through `fU^*φ^*D` and the comparison along `ρ ≫ t, �
 theorem canonicalComparison_eq_of_square {X Y U U' R R' : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (φ : U ⟶ X) (φ' : U' ⟶ Y) (fU : U' ⟶ U) (t s : R ⟶ U) (t' s' : R' ⟶ U')
     (ρ : R' ⟶ R) (hsq : φ' ≫ f = fU ≫ φ) (ht : t' ≫ fU = ρ ≫ t) (hs : ρ ≫ s = s' ≫ fU)
-    (hw : t ≫ φ = s ≫ φ) (hw' : t' ≫ φ' = s' ≫ φ') (D : Modules.{u, u} B S hS X.1 X.2) :
+    (hw : t ≫ φ = s ≫ φ) (hw' : t' ≫ φ' = s' ≫ φ') (D : Modules.{u, u} B S hS X.obj X.property) :
     canonicalComparison t' s' φ' φ' hw' ((modulePullback B S hS f).obj D) =
       (modulePullback B S hS t').mapIso (canonicalComparison φ' fU f φ hsq D) ≪≫
         canonicalComparison t' ρ fU t ht ((modulePullback B S hS φ).obj D) ≪≫
@@ -106,7 +106,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Carrying transitions is closed under composition of the morphisms. -/
 theorem TransitionCommutes.trans {U V : AlgebraicSpaces B S hS} {a b : V ⟶ U}
-    {F G H : Modules.{u, u} B S hS U.1 U.2}
+    {F G H : Modules.{u, u} B S hS U.obj U.property}
     {α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F}
     {β : (modulePullback B S hS a).obj G ⟶ (modulePullback B S hS b).obj G}
     {γ : (modulePullback B S hS a).obj H ⟶ (modulePullback B S hS b).obj H}
@@ -122,15 +122,15 @@ to `β'`, then `φ'^*f^*D ≅ fU^*φ^*D ≅ fU^*C ≅ C'` carries the canonical 
 theorem transitionCommutes_canonicalComparison_of_square {X Y U U' R R' : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (φ : U ⟶ X) (φ' : U' ⟶ Y) (fU : U' ⟶ U) (t s : R ⟶ U) (t' s' : R' ⟶ U')
     (ρ : R' ⟶ R) (hsq : φ' ≫ f = fU ≫ φ) (ht : t' ≫ fU = ρ ≫ t) (hs : ρ ≫ s = s' ≫ fU)
-    (hw : t ≫ φ = s ≫ φ) (hw' : t' ≫ φ' = s' ≫ φ') (D : Modules.{u, u} B S hS X.1 X.2)
-    {C : Modules.{u, u} B S hS U.1 U.2} (c : (modulePullback B S hS φ).obj D ≅ C)
+    (hw : t ≫ φ = s ≫ φ) (hw' : t' ≫ φ' = s' ≫ φ') (D : Modules.{u, u} B S hS X.obj X.property)
+    {C : Modules.{u, u} B S hS U.obj U.property} (c : (modulePullback B S hS φ).obj D ≅ C)
     (αX : (modulePullback B S hS t).obj ((modulePullback B S hS φ).obj D) ⟶
       (modulePullback B S hS s).obj ((modulePullback B S hS φ).obj D))
     (hα : (canonicalComparison (ρ ≫ t) (ρ ≫ s) φ φ
         (by rw [Category.assoc, Category.assoc, hw]) D).hom = modulePullbackReindex ρ αX)
     (β : (modulePullback B S hS t).obj C ⟶ (modulePullback B S hS s).obj C)
     (hcomm : TransitionCommutes B S hS αX β c.hom)
-    {C' : Modules.{u, u} B S hS U'.1 U'.2} (ε : (modulePullback B S hS fU).obj C ≅ C')
+    {C' : Modules.{u, u} B S hS U'.obj U'.property} (ε : (modulePullback B S hS fU).obj C ≅ C')
     (β' : (modulePullback B S hS t').obj C' ⟶ (modulePullback B S hS s').obj C')
     (hC : TransitionCommutes B S hS ((canonicalComparison t' ρ fU t ht C).hom ≫
       (modulePullback B S hS ρ).map β ≫ (canonicalComparison ρ s' s fU hs C).hom) β' ε.hom) :
@@ -163,7 +163,7 @@ theorem transitionCommutes_canonicalComparison_of_square {X Y U U' R R' : Algebr
 /-- An isomorphism carrying one transition to another carries the second back to the first by its
 inverse. -/
 theorem TransitionCommutes.inv {U V : AlgebraicSpaces B S hS} {a b : V ⟶ U}
-    {F G : Modules.{u, u} B S hS U.1 U.2}
+    {F G : Modules.{u, u} B S hS U.obj U.property}
     {α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F}
     {β : (modulePullback B S hS a).obj G ⟶ (modulePullback B S hS b).obj G}
     {e : Iso.{u + 1} F G} (h : TransitionCommutes B S hS α β e.hom) :
@@ -185,8 +185,8 @@ canonical descent datum of `M` to a transition `β_M` on `R`, and a transition `
 A morphism `θ : C ⟶ D` carrying `β_M` to `β_N` makes `κ_M ≫ θ ≫ κ_N` the inverse image of a unique
 morphism `M ⟶ N`. -/
 theorem Presentation.existsUnique_modulePullback_atlas_map_eq_of_transitionCommutes
-    {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.1 X.2)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.obj X.property)
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     {C D : Modules.{u, u} B S hS (yoneda.obj P.U) (isAlgebraicSpace_yoneda B S hS P.U)}
     {βM : (modulePullback B S hS P.relationTarget).obj C ⟶
       (modulePullback B S hS P.relationSource).obj C}
@@ -230,7 +230,7 @@ def schemeTransitionPullback :
 /-- The canonical comparison written with the contractions of iterated inverse images. -/
 theorem canonicalComparison_eq_compIso {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q)
     (b : P ⟶ R) (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    (N : Modules.{u, u} B S hS A.1 A.2) :
+    (N : Modules.{u, u} B S hS A.obj A.property) :
     QuasiCoherentDescent.canonicalComparison a b fi fj h N =
       (modulePullbackCompIso B S hS a fi).app N ≪≫
         eqToIso (congrArg (fun q : P ⟶ A => (modulePullback B S hS q).obj N) h) ≪≫
@@ -240,14 +240,14 @@ theorem canonicalComparison_eq_compIso {A P Q R : AlgebraicSpaces B S hS} (a : P
 
 /-- The transport along an equality of morphisms is the transport of `eqToIso`. -/
 theorem eqToIso_hom_eq_pullbackTransport {A P : AlgebraicSpaces B S hS} {f g : P ⟶ A} (h : f = g)
-    (N : Modules.{u, u} B S hS A.1 A.2) :
+    (N : Modules.{u, u} B S hS A.obj A.property) :
     (eqToIso (congrArg (fun q : P ⟶ A => (modulePullback B S hS q).obj N) h)).hom =
       pullbackTransport N h := rfl
 
 /-- The morphism underlying the composite of the contractions and the transport. -/
 theorem canonicalComparison_compIso_hom_eq {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q)
     (b : P ⟶ R) (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    (N : Modules.{u, u} B S hS A.1 A.2) :
+    (N : Modules.{u, u} B S hS A.obj A.property) :
     ((modulePullbackCompIso B S hS a fi).app N ≪≫
         eqToIso (congrArg (fun q : P ⟶ A => (modulePullback B S hS q).obj N) h) ≪≫
         ((modulePullbackCompIso B S hS b fj).app N).symm).hom =
@@ -258,7 +258,7 @@ theorem canonicalComparison_compIso_hom_eq {A P Q R : AlgebraicSpaces B S hS} (a
 /-- `AlgebraicGeometry.Space.canonicalComparison_eq_compIso`, read on the morphisms. -/
 theorem canonicalComparison_hom_eq_compIso {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q)
     (b : P ⟶ R) (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    (N : Modules.{u, u} B S hS A.1 A.2) :
+    (N : Modules.{u, u} B S hS A.obj A.property) :
     (QuasiCoherentDescent.canonicalComparison a b fi fj h N).hom =
       ((modulePullbackCompIso B S hS a fi).app N).hom ≫ pullbackTransport N h ≫
         ((modulePullbackCompIso B S hS b fj).app N).inv :=
@@ -297,7 +297,8 @@ theorem pullbackTransport_modulePullbackRepresentedQuasicoherentIso_hom {V U : B
   exact (Category.id_comp _).trans (Category.comp_id _).symm
 
 /-- Two composites of two transports along equalities of morphisms with the same ends agree. -/
-theorem pullbackTransport_comp_eq {T Y : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Y.1 Y.2)
+theorem pullbackTransport_comp_eq {T Y : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Y.obj
+    Y.property)
     {a b c d : T ⟶ Y} (h₁ : a = b) (h₂ : b = c) (h₃ : a = d) (h₄ : d = c) :
     pullbackTransport N h₁ ≫ pullbackTransport N h₂ =
       pullbackTransport N h₃ ≫ pullbackTransport N h₄ := by
@@ -307,7 +308,8 @@ theorem pullbackTransport_comp_eq {T Y : AlgebraicSpaces B S hS} (N : Modules.{u
 /-- A composite of three transports along equalities of morphisms is the transport along the
 composite equality. -/
 theorem pullbackTransport_comp_comp {T Y : AlgebraicSpaces B S hS}
-    (N : Modules.{u, u} B S hS Y.1 Y.2) {a b c d : T ⟶ Y} (h₁ : a = b) (h₂ : b = c) (h₃ : c = d)
+    (N : Modules.{u, u} B S hS Y.obj Y.property) {a b c d : T ⟶ Y} (h₁ : a = b) (h₂ : b =
+        c) (h₃ : c = d)
     (h₄ : a = d) :
     pullbackTransport N h₁ ≫ pullbackTransport N h₂ ≫ pullbackTransport N h₃ =
       pullbackTransport N h₄ := by
@@ -317,7 +319,7 @@ theorem pullbackTransport_comp_comp {T Y : AlgebraicSpaces B S hS}
 /-- The transport along an equality of morphisms, as the component of the transport of the
 inverse image functors. -/
 theorem eqToIso_modulePullback_app_hom {T Y : AlgebraicSpaces B S hS} {a b : T ⟶ Y} (h : a = b)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) :
     ((eqToIso (congrArg (modulePullback B S hS) h)).app N).hom = pullbackTransport N h := by
   subst h
   rfl
@@ -494,10 +496,11 @@ private theorem transitionCommutes_pullback_of_readings {𝒞 : Type*} [Category
   rw [reassoc_of% h₄, reassoc_of% h₇, reassoc_of% hX, reassoc_of% h₁₁, key]
 
 private theorem transitionCommutes_of_readings {U V : AlgebraicSpaces B S hS} {a b : V ⟶ U}
-    {F G : Modules.{u, u} B S hS U.1 U.2}
+    {F G : Modules.{u, u} B S hS U.obj U.property}
     {α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F}
     {β : (modulePullback B S hS a).obj G ⟶ (modulePullback B S hS b).obj G} {f : F ⟶ G}
-    {A1 A2 A3 A4 A5 A6 A9 A10 A11 A12 A14 A15 A16 A17 A18 A19 : Modules.{u, u} B S hS V.1 V.2}
+    {A1 A2 A3 A4 A5 A6 A9 A10 A11 A12 A14 A15 A16 A17 A18 A19 :
+      Modules.{u, u} B S hS V.obj V.property}
     {c₁ : (modulePullback B S hS a).obj F ⟶ A3} {X : A3 ⟶ A4}
     {c₂ : A4 ⟶ (modulePullback B S hS b).obj F}
     {k₁ : (modulePullback B S hS a).obj F ⟶ A1} {p₁ : A1 ⟶ A2} {k₂ : A2 ⟶ A3} {l₁ : A4 ⟶ A5}

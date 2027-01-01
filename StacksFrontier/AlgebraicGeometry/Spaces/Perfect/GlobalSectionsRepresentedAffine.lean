@@ -33,6 +33,16 @@ morphisms vanish as soon as `RΓ(U, Rf_* M)` lies in degrees `< i` in `D(R)`.
 latter vanish when `RΓ(U, N)` lies in negative degrees since `R` is projective.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -41,9 +51,6 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe v w u
 
@@ -62,7 +69,6 @@ end StacksDraft.PseudoCoherence
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -103,11 +109,12 @@ attribute [local instance 20000] ModuleCat.hasDerivedCategory
 /-- **`Hⁱ(X, M)` through a morphism `f : X ⟶ Y`.** For `M` in `D(𝒪_X)`, `Hⁱ(X, M) = 0` exactly when
 every morphism `𝒪_Y[0] ⟶ (Rf_* M)⟦i⟧` of `D(𝒪_Y)` vanishes. -/
 theorem isZero_homology_derivedModuleGlobalSectionsSmallEtale_iff_derivedModulePushforward
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶
+        Y) (M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (i : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj M)) ↔
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj M)) ↔
       ∀ g : (DerivedCategory.singleFunctor _ 0).obj (structureModule Y) ⟶
         ((derivedModulePushforward B S hS f).obj M)⟦i⟧, g = 0 := by
   rw [isZero_homology_derivedModuleGlobalSectionsSmallEtale_iff X M i]

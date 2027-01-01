@@ -44,30 +44,34 @@ morphism is unchanged (Stacks 0D2U).
 * [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
 namespace AlgebraicGeometry.Space.CoherentObject
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : CoherentSituation B S hS}
-  (A : CoherentObject D) (Z : ClosedSubspaces B S hS (D.space A.T).1) (t : A.testScheme)
+  (A : CoherentObject D) (Z : ClosedSubspaces B S hS (D.space A.T).obj) (t : A.testScheme)
 
 /-- **The fibre `W_t ⊆ X_t` of a closed subspace `W ⊆ X_T` over a point `t`**: the inverse image
 of `W` along `X_t ⟶ X_T`. -/
-def closedFibre : ClosedSubspaces B S hS (A.fibreSpace t).1 :=
-  ⟨Z.1.preimage (D.relativeMap (A.pointTestHom t)).hom,
-    isClosedSubspace_preimage B S hS _ _ (D.space A.T).2 (A.fibreSpace t).2 Z.2⟩
+def closedFibre : ClosedSubspaces B S hS (A.fibreSpace t).obj :=
+  ⟨Z.val.preimage (D.relativeMap (A.pointTestHom t)).hom,
+    isClosedSubspace_preimage B S hS _ _ (D.space A.T).property (A.fibreSpace t).property
+        Z.property⟩
 
 /-- The map `W_t ⟶ W`. -/
 def closedFibreToSubspace :
     closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t) ⟶
       closedSubspaceToSpace B S hS (D.space A.T) Z :=
-  ObjectProperty.homMk (Z.1.fromPreimage (D.relativeMap (A.pointTestHom t)).hom)
+  ObjectProperty.homMk (Z.val.fromPreimage (D.relativeMap (A.pointTestHom t)).hom)
 
 /-- The square `W_t ⟶ W`, `W_t ⟶ X_t`, `W ⟶ X_T`, `X_t ⟶ X_T` is cartesian. -/
 theorem isPullback_closedFibre :
@@ -80,9 +84,9 @@ theorem isPullback_closedFibre :
 
 /-- The inclusion `W ⟶ X` of a closed subspace is an affine morphism. -/
 theorem isAffineHom_closedSubspaceInclusion {X : AlgebraicSpaces B S hS}
-    (W : ClosedSubspaces B S hS X.1) :
+    (W : ClosedSubspaces B S hS X.obj) :
     IsAffineHom B S hS (closedSubspaceInclusion B S hS X W).hom :=
-  isAffineHom_of_isClosedImmersion B S hS W.1.ι W.2.2
+  isAffineHom_of_isClosedImmersion B S hS W.val.ι W.property.2
 
 /-- **The twisted Euler characteristic of an object whose module is `i_*𝒪_W`, on the fibre
 `W_t`.**  If the module of an object `(T, 𝓕)` of `Coh_{X/Y}` is the direct image `i_*𝒪_W` of the
@@ -93,15 +97,15 @@ structure sheaf of a closed subspace `W ⊆ X_T`, then at a point `t ∈ T`
 `𝓕_t = i_{t,*}𝒪_{W_t}` by Stacks 07U8 for the affine morphism `i`, and the comparison of the
 Euler characteristics is
 `AlgebraicGeometry.Space.CoherentObject.twistedEuler_eq_eulerCharacteristicAlong_closedSubspace`. -/
-theorem twistedEuler_eq_of_closedSubspace (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem twistedEuler_eq_of_closedSubspace (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (eZ : A.F ≅ pushforwardStructureSheaf B S hS (D.space A.T) Z) (n : ℤ) :
     twistedEuler L A t n =
       eulerCharacteristicAlong B S hS
-        (closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t)).1
-        (closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t)).2
+        (closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t)).obj
+        (closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t)).property
         (A.testScheme.residueField t)
         (smallerBaseRingHom B S hS
           (closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t))
@@ -110,8 +114,8 @@ theorem twistedEuler_eq_of_closedSubspace (L : Modules.{u, u} B S hS D.X.1 D.X.2
             A.fibreProjection t))
         (((Stacks.SheafOfModules.Tensor.sheafTensor
           (smallEtaleRingedSite B S hS
-            (closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t)).1
-            (closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t)).2).O).obj
+            (closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t)).obj
+            (closedSubspaceToSpace B S hS (A.fibreSpace t) (A.closedFibre Z t)).property).O).obj
             (SheafOfModules.unit _)).obj
           ((modulePullback B S hS
             (closedSubspaceInclusion B S hS (A.fibreSpace t) (A.closedFibre Z t))).obj
@@ -164,8 +168,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D D' : Quot
   (hK : K ∈ D.properlySupportedQuotients (CostructuredArrow.mk a))
   {K' : Subobject (D'.baseChangeModule (CostructuredArrow.mk a'))}
   (hK' : K' ∈ D'.properlySupportedQuotients (CostructuredArrow.mk a'))
-  {Z : ClosedSubspaces B S hS (D.space (CostructuredArrow.mk a)).1}
-  {Z' : ClosedSubspaces B S hS (D'.space (CostructuredArrow.mk a')).1}
+  {Z : ClosedSubspaces B S hS (D.space (CostructuredArrow.mk a)).obj}
+  {Z' : ClosedSubspaces B S hS (D'.space (CostructuredArrow.mk a')).obj}
   (eZ : D.quotientModule (CostructuredArrow.mk a) K ≅
     pushforwardStructureSheaf B S hS (D.space (CostructuredArrow.mk a)) Z)
   (eZ' : D'.quotientModule (CostructuredArrow.mk a') K' ≅
@@ -215,35 +219,35 @@ isomorphism over `T` carrying the restriction of `L^{⊗ n}` to `W` to the restr
 `L'^{⊗ n}` to `W'` for every `n`.  Then at every point `t ∈ T` the twisted Euler characteristics
 of the two objects agree: both are the Euler characteristics on the fibres `W_t ≅ W'_t`
 (`AlgebraicGeometry.Space.CoherentObject.twistedEuler_eq_of_closedSubspace`). -/
-theorem twistedEuler_cohObject_eq_of_iso (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem twistedEuler_cohObject_eq_of_iso (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
-    (L' : Modules.{u, u} B S hS D'.X.1 D'.X.2)
-    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D'.X.1)
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+    (L' : Modules.{u, u} B S hS D'.X.obj D'.X.property)
+    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D'.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D'.X.1 D'.X.2).O)).property L']
+        (smallEtaleRingedSite B S hS D'.X.obj D'.X.property).O)).property L']
     (eL : ∀ n : ℤ, (modulePullback B S hS
         (closedSubspaceInclusion B S hS (D.space (CostructuredArrow.mk a)) Z ≫
           D.sourceProjection (CostructuredArrow.mk a))).obj
-        (invertibleTensorPower B S hS D.X.1 D.X.2 L n) ≅
+        (invertibleTensorPower B S hS D.X.obj D.X.property L n) ≅
       (modulePullback B S hS (φ.hom ≫
         closedSubspaceInclusion B S hS (D'.space (CostructuredArrow.mk a')) Z' ≫
           D'.sourceProjection (CostructuredArrow.mk a'))).obj
-        (invertibleTensorPower B S hS D'.X.1 D'.X.2 L' n))
+        (invertibleTensorPower B S hS D'.X.obj D'.X.property L' n))
     (t : (BigFppfOver.toScheme B S hS).obj T) (n : ℤ) :
     @CoherentObject.twistedEuler B S hS D.toCoherentSituation L hL
         (D.cohObject (CostructuredArrow.mk a) K hK) t n =
       @CoherentObject.twistedEuler B S hS D'.toCoherentSituation L' hL'
         (D'.cohObject (CostructuredArrow.mk a') K' hK') t n := by
   let hLc : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS D.toCoherentSituation.X.1)
+      (structurePresheaf B S hS D.toCoherentSituation.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
+        D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
   let hLc' : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS D'.toCoherentSituation.X.1)
+      (structurePresheaf B S hS D'.toCoherentSituation.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        D'.toCoherentSituation.X.1 D'.toCoherentSituation.X.2).O)).property L' := hL'
+        D'.toCoherentSituation.X.obj D'.toCoherentSituation.X.property).O)).property L' := hL'
   set A := D.cohObject (CostructuredArrow.mk a) K hK
   set A' := D'.cohObject (CostructuredArrow.mk a') K' hK'
   obtain ⟨E, hE1, hE2⟩ := exists_closedFibre_iso hK hK' φ hφ t
@@ -253,8 +257,8 @@ theorem twistedEuler_cohObject_eq_of_iso (L : Modules.{u, u} B S hS D.X.1 D.X.2)
   let i' := closedSubspaceInclusion B S hS (A'.fibreSpace t) (A'.closedFibre Z' t)
   let pt := baseChangeProjection D.f (A.pointTest t)
   let p't := baseChangeProjection D'.f (A'.pointTest t)
-  let Ln := invertibleTensorPower B S hS D.X.1 D.X.2 L n
-  let L'n := invertibleTensorPower B S hS D'.X.1 D'.X.2 L' n
+  let Ln := invertibleTensorPower B S hS D.X.obj D.X.property L n
+  let L'n := invertibleTensorPower B S hS D'.X.obj D'.X.property L' n
   -- the two ways around the fibre squares
   have h1 := A.closedFibreToSubspace_comp_projection Z t
   have h1' := A'.closedFibreToSubspace_comp_projection Z' t
@@ -276,27 +280,28 @@ theorem twistedEuler_cohObject_eq_of_iso (L : Modules.{u, u} B S hS D.X.1 D.X.2)
   -- the modules on the fibres correspond
   have hinv' := isInvertible_modulePullback B S hS p't L'n
   let Mm := ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS Z't.1 Z't.2).O).obj (SheafOfModules.unit _)).obj
+      (smallEtaleRingedSite B S hS Z't.obj Z't.property).O).obj (SheafOfModules.unit _)).obj
     ((modulePullback B S hS i').obj (fibreTwist L' A' t n))
   let e := ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS Zt.1 Zt.2).O).obj (SheafOfModules.unit _)).mapIso tw ≪≫
+      (smallEtaleRingedSite B S hS Zt.obj Zt.property).O).obj (SheafOfModules.unit _)).mapIso tw ≪≫
     ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS Zt.1 Zt.2).O).mapIso
+      (smallEtaleRingedSite B S hS Zt.obj Zt.property).O).mapIso
         (modulePullbackUnitIso B S hS E.hom).symm).app _ ≪≫
     (modulePullbackSheafTensorIso B S hS E.hom _ _).symm
   have hM : Mm.IsQuasicoherentOnSite :=
     @Stacks.SheafOfModules.TensorLocalProperties.tensorSheaf_isQuasicoherentOnSite.{u + 1, u, u}
-      _ _ (smallEtaleRingedSite B S hS Z't.1 Z't.2).J _ _ _
-      (smallEtaleRingedSite B S hS Z't.1 Z't.2).O _ _ (SheafOfModules.isQuasicoherentOnSite_unit _)
+      _ _ (smallEtaleRingedSite B S hS Z't.obj Z't.property).J _ _ _
+      (smallEtaleRingedSite B S hS Z't.obj
+          Z't.property).O _ _ (SheafOfModules.isQuasicoherentOnSite_unit _)
       (isQuasicoherentOnSite_modulePullback_of_isInvertible i' _ hinv')
   -- the ring maps from `κ(t)` are compatible with `E`
   have hproj : E.inv.hom ≫ (i.hom ≫ A.fibreProjection t) = i'.hom ≫ A'.fibreProjection t :=
     congrArg (fun k => k.hom) ((Iso.inv_comp_eq E).2 hE2.symm)
   have hc : GlobalSectionRingHomsCompatible B S hS E.inv
       (relativelyRepresentable_of_isAffineHom B S hS E.inv (isAffineHom_of_isIso E.inv.hom))
-      ((globalSectionsRingHom B S hS Zt.1 Zt.2 (i.hom ≫ A.fibreProjection t)).comp
+      ((globalSectionsRingHom B S hS Zt.obj Zt.property (i.hom ≫ A.fibreProjection t)).comp
         (Scheme.ΓSpecIso (.of (A.testScheme.residueField t))).inv.hom)
-      ((globalSectionsRingHom B S hS Z't.1 Z't.2 (i'.hom ≫ A'.fibreProjection t)).comp
+      ((globalSectionsRingHom B S hS Z't.obj Z't.property (i'.hom ≫ A'.fibreProjection t)).comp
         (Scheme.ΓSpecIso (.of (A.testScheme.residueField t))).inv.hom) := by
     rw [← hproj]
     exact globalSectionRingHomsCompatible_globalSectionsRingHom B S hS E.inv _
@@ -338,21 +343,22 @@ theorem twistedEuler_hilbertCohObject_eq_of_iso
     (hφ : φ.hom ≫ x'.subspaceInclusion ≫ schemeBaseChangeProjectionHom B S hS f'
         (CostructuredArrow.mk x'.toBase) =
       x.subspaceInclusion ≫ schemeBaseChangeProjectionHom B S hS f (CostructuredArrow.mk x.toBase))
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L]
-    (L' : Modules.{u, u} B S hS X'.1 X'.2)
-    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.1)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.1 X'.2).O)).property L']
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L]
+    (L' : Modules.{u, u} B S hS X'.obj X'.property)
+    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O)).property L']
     (eL : ∀ n : ℤ, (modulePullback B S hS (x.subspaceInclusion ≫
         (ObjectProperty.homMk (pullback.fst f.hom x.toBase) :
           schemeBaseChangeSpace f (CostructuredArrow.mk x.toBase) ⟶ X))).obj
-        (invertibleTensorPower B S hS X.1 X.2 L n) ≅
+        (invertibleTensorPower B S hS X.obj X.property L n) ≅
       (modulePullback B S hS (φ.hom ≫ x'.subspaceInclusion ≫
         (ObjectProperty.homMk (pullback.fst f'.hom x'.toBase) :
           schemeBaseChangeSpace f' (CostructuredArrow.mk x'.toBase) ⟶ X'))).obj
-        (invertibleTensorPower B S hS X'.1 X'.2 L' n))
+        (invertibleTensorPower B S hS X'.obj X'.property L' n))
     (t : (BigFppfOver.toScheme B S hS).obj T) (n : ℤ) :
     @CoherentObject.twistedEuler B S hS (structureSheafQuotSituation f hf).toCoherentSituation L hL
         (hilbertCohObject f hf x) t n =
@@ -376,20 +382,21 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **An isomorphism of the inverse images of two invertible modules gives isomorphisms of the
 inverse images of all their tensor powers.** -/
 def modulePullbackInvertibleTensorPowerCongr {W X X' : AlgebraicSpaces B S hS} (p : W ⟶ X)
-    (p' : W ⟶ X') (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L]
-    (L' : Modules.{u, u} B S hS X'.1 X'.2)
-    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.1)
+    (p' : W ⟶ X') (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.1 X'.2).O)).property L']
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L]
+    (L' : Modules.{u, u} B S hS X'.obj X'.property)
+    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O)).property L']
     (e : (modulePullback B S hS p).obj L ≅ (modulePullback B S hS p').obj L') (n : ℤ) :
-    (modulePullback B S hS p).obj (invertibleTensorPower B S hS X.1 X.2 L n) ≅
-      (modulePullback B S hS p').obj (invertibleTensorPower B S hS X'.1 X'.2 L' n) :=
+    (modulePullback B S hS p).obj (invertibleTensorPower B S hS X.obj X.property L n) ≅
+      (modulePullback B S hS p').obj (invertibleTensorPower B S hS X'.obj X'.property L' n) :=
   haveI := stacksIsInvertible_modulePullback_obj B S hS p L
   haveI := stacksIsInvertible_modulePullback_obj B S hS p' L'
   modulePullbackInvertibleTensorPowerIso B S hS p L n ≪≫
-    invertibleTensorPowerCongr B S hS W.1 W.2 e n ≪≫
+    invertibleTensorPowerCongr B S hS W.obj W.property e n ≪≫
     (modulePullbackInvertibleTensorPowerIso B S hS p' L' n).symm
 
 end AlgebraicGeometry.Space

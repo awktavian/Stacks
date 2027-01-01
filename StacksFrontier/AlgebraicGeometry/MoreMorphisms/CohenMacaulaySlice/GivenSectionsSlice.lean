@@ -118,7 +118,7 @@ theorem exists_basicOpen_appTop_eq_of_germ_eq {Z : Scheme.{u}} [IsAffine Z] {r :
   refine ⟨∏ i, (m i : Γ(Z, ⊤)), ?_, fun i => ?_⟩
   · rw [Scheme.mem_basicOpen_top, ← halg]
     exact (IsLocalization.AtPrime.isUnit_to_map_iff (Z.presheaf.stalk y) p _).2
-      (Submonoid.prod_mem _ fun i _ => (m i).2)
+      (Submonoid.prod_mem _ fun i _ => (m i).property)
   · have hmul : (∏ j, (m j : Γ(Z, ⊤))) * a i = (∏ j, (m j : Γ(Z, ⊤))) * c i := by
       rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), mul_right_comm, hm i, mul_right_comm]
     refine (isUnit_appTop_ι_basicOpen (∏ j, (m j : Γ(Z, ⊤)))).mul_left_cancel ?_
@@ -153,44 +153,44 @@ theorem exists_affineOpenImmersion_flat_zeroScheme_of_isRegular_fiber
   obtain ⟨U, hx, a, hgerm, hsupp, hreg, hflatZ, hlfpZ, hbc⟩ :=
     exists_affineOpen_regularImmersion_flat_of_isRegular_fiber f x
       (fun i => X.presheaf.germ ⊤ x trivial (b i)) hflat hregular
-  have hZ : IsAffine U.1.toScheme := U.2
-  have hgerm2 : ∀ i, U.1.toScheme.presheaf.germ ⊤ (⟨x, hx⟩ : U.1.toScheme) trivial (a i)
-      = U.1.toScheme.presheaf.germ ⊤ (⟨x, hx⟩ : U.1.toScheme) trivial
-          (U.1.ι.appTop (b i)) := fun i =>
+  have hZ : IsAffine U.val.toScheme := U.property
+  have hgerm2 : ∀ i, U.val.toScheme.presheaf.germ ⊤ (⟨x, hx⟩ : U.val.toScheme) trivial (a i)
+      = U.val.toScheme.presheaf.germ ⊤ (⟨x, hx⟩ : U.val.toScheme) trivial
+          (U.val.ι.appTop (b i)) := fun i =>
     (hgerm i).symm.trans
-      (germ_appTop_eq_stalkMap_germ U.1.ι (⟨x, hx⟩ : U.1.toScheme) (b i)).symm
+      (germ_appTop_eq_stalkMap_germ U.val.ι (⟨x, hx⟩ : U.val.toScheme) (b i)).symm
   obtain ⟨s, hys, hagree⟩ := exists_basicOpen_appTop_eq_of_germ_eq a
-    (fun i => U.1.ι.appTop (b i)) (⟨x, hx⟩ : U.1.toScheme) hgerm2
+    (fun i => U.val.ι.appTop (b i)) (⟨x, hx⟩ : U.val.toScheme) hgerm2
   have hideal : Scheme.IdealSheafData.ofIdealTop
         (Ideal.ofList (List.ofFn fun i =>
-          ((U.1.toScheme.basicOpen s).ι ≫ U.1.ι).appTop (b i)))
+          ((U.val.toScheme.basicOpen s).ι ≫ U.val.ι).appTop (b i)))
       = (Scheme.IdealSheafData.ofIdealTop
-          (Ideal.ofList (List.ofFn a))).comap (U.1.toScheme.basicOpen s).ι := by
-    rw [comap_ofIdealTop (U.1.toScheme.basicOpen s).ι (Ideal.ofList (List.ofFn a)),
+          (Ideal.ofList (List.ofFn a))).comap (U.val.toScheme.basicOpen s).ι := by
+    rw [comap_ofIdealTop (U.val.toScheme.basicOpen s).ι (Ideal.ofList (List.ofFn a)),
       Ideal.ofList_ofFn, Ideal.ofList_ofFn, Ideal.map_span, ← Set.range_comp]
     exact congrArg (Scheme.IdealSheafData.ofIdealTop ∘ Ideal.span)
       (congrArg Set.range (funext fun i => by
         simp only [Function.comp_apply, Scheme.Hom.comp_appTop, CommRingCat.comp_apply]
         exact (hagree i).symm))
-  have hW : IsAffine (U.1.toScheme.basicOpen s).toScheme :=
-    (isAffineOpen_top U.1.toScheme).basicOpen s
+  have hW : IsAffine (U.val.toScheme.basicOpen s).toScheme :=
+    (isAffineOpen_top U.val.toScheme).basicOpen s
   have hcomm : ((Scheme.IdealSheafData.ofIdealTop
-        (Ideal.ofList (List.ofFn a))).comap (U.1.toScheme.basicOpen s).ι).subschemeι ≫
-          ((U.1.toScheme.basicOpen s).ι ≫ U.1.ι) ≫ f
+        (Ideal.ofList (List.ofFn a))).comap (U.val.toScheme.basicOpen s).ι).subschemeι ≫
+          ((U.val.toScheme.basicOpen s).ι ≫ U.val.ι) ≫ f
       = (((Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a))).comapIso
-            (U.1.toScheme.basicOpen s).ι).hom ≫
-          pullback.snd (U.1.toScheme.basicOpen s).ι
+            (U.val.toScheme.basicOpen s).ι).hom ≫
+          pullback.snd (U.val.toScheme.basicOpen s).ι
             (Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a))).subschemeι) ≫
         ((Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a))).subschemeι ≫
-          U.1.ι ≫ f) := by
+          U.val.ι ≫ f) := by
     rw [← Scheme.IdealSheafData.comapIso_hom_fst
       (Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a)))
-      (U.1.toScheme.basicOpen s).ι]
+      (U.val.toScheme.basicOpen s).ι]
     simp only [Category.assoc]
-    rw [← Category.assoc (pullback.fst (U.1.toScheme.basicOpen s).ι _)
-      (U.1.toScheme.basicOpen s).ι, pullback.condition]
+    rw [← Category.assoc (pullback.fst (U.val.toScheme.basicOpen s).ι _)
+      (U.val.toScheme.basicOpen s).ι, pullback.condition]
     simp only [Category.assoc]
-  refine ⟨(U.1.toScheme.basicOpen s).toScheme, (U.1.toScheme.basicOpen s).ι ≫ U.1.ι,
+  refine ⟨(U.val.toScheme.basicOpen s).toScheme, (U.val.toScheme.basicOpen s).ι ≫ U.val.ι,
     inferInstance, ⟨⟨x, hx⟩, hys⟩, hW, rfl, ?_, ?_⟩ <;> rw [hideal, hcomm] <;> infer_instance
 
 end Stacks.AlgebraicGeometry

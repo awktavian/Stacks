@@ -87,49 +87,49 @@ private theorem sections_map_eq_zero_of_comp_eq {W V : AlgebraicSpaces B S hS} (
     (h : structureSharpInverseImageSet B S hS r ≫ universalDerivationHom B S hS p =
       structureSharpInverseImageSet B S hS r ≫
         zeroDerivationHom (structureRingSheaf B S hS Y) (sheafOfDifferentials B S hS p))
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
-    (a : (sectionsFunctor (SmallEtale.topology B S hS Y.1) U).obj
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (a : (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).obj
       ((smallEtaleRingedToposHom B S hS r).toToposHom.inverseImage.obj
         (structureSetSheaf B S hS W))) :
-    (sectionsFunctor (SmallEtale.topology B S hS Y.1) U).map
+    (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).map
         (structureSharpInverseImageSet B S hS r ≫ universalDerivationHom B S hS p) a =
       moduleZeroObj (structureRingSheaf B S hS Y) (sheafOfDifferentials B S hS p)
-        (sectionsFunctor (SmallEtale.topology B S hS Y.1) U) :=
-  (congrArg (fun m ↦ (sectionsFunctor (SmallEtale.topology B S hS Y.1) U).map m a) h).trans
+        (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U) :=
+  (congrArg (fun m ↦ (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).map m a) h).trans
   (map_zeroDerivationHom (structureRingSheaf B S hS Y) (sheafOfDifferentials B S hS p)
-    (sectionsFunctor (SmallEtale.topology B S hS Y.1) U)
-    ((sectionsFunctor (SmallEtale.topology B S hS Y.1) U).map
+    (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U)
+    ((sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).map
       (structureSharpInverseImageSet B S hS r) a))
 
 /-- `d_{Y/Z}` vanishes on the image of `(q ≫ i)^♯`, on local sections. -/
-theorem universalDerivationHom_app_eq_zero_of_comp (U : (SmallEtale B S hS Y.1)ᵒᵖ)
-    (a : (sectionsFunctor (SmallEtale.topology B S hS Y.1) U).obj
+theorem universalDerivationHom_app_eq_zero_of_comp (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (a : (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).obj
       ((smallEtaleRingedToposHom B S hS (q ≫ i)).toToposHom.inverseImage.obj
         (structureSetSheaf B S hS Z'))) :
-    (sectionsFunctor (SmallEtale.topology B S hS Y.1) U).map
+    (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).map
         (structureSharpInverseImageSet B S hS (q ≫ i) ≫ universalDerivationHom B S hS q) a =
       moduleZeroObj (structureRingSheaf B S hS Y) (sheafOfDifferentials B S hS q)
-        (sectionsFunctor (SmallEtale.topology B S hS Y.1) U) :=
+        (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U) :=
   sections_map_eq_zero_of_comp_eq B S hS q (q ≫ i)
     (structureSharpInverseImageSet_comp_universalDerivationHom_of_comp B S hS q i) U a
 
 /-- `d_{Y/Z'}` vanishes on the image of `q^♯` for a closed immersion `i`, on local sections. -/
 theorem universalDerivationHom_app_eq_zero_of_isClosedImmersion
-    (hi : IsClosedImmersion B S hS i.hom) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
-    (a : (sectionsFunctor (SmallEtale.topology B S hS Y.1) U).obj
+    (hi : IsClosedImmersion B S hS i.hom) (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (a : (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).obj
       ((smallEtaleRingedToposHom B S hS q).toToposHom.inverseImage.obj
         (structureSetSheaf B S hS Z))) :
-    (sectionsFunctor (SmallEtale.topology B S hS Y.1) U).map
+    (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).map
         (structureSharpInverseImageSet B S hS q ≫ universalDerivationHom B S hS (q ≫ i)) a =
       moduleZeroObj (structureRingSheaf B S hS Y) (sheafOfDifferentials B S hS (q ≫ i))
-        (sectionsFunctor (SmallEtale.topology B S hS Y.1) U) :=
+        (sectionsFunctor (SmallEtale.topology B S hS Y.obj) U) :=
   sections_map_eq_zero_of_comp_eq B S hS (q ≫ i) q
     (structureSharpInverseImageSet_comp_universalDerivationHom_of_isClosedImmersion
       B S hS q i hi) U a
 
 /-- `d_{Y/Z}`, read as a `Z'`-derivation. -/
 def universalDerivationOfComp :
-    (sheafOfDifferentials B S hS q).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation' (sheafOfDifferentials B S hS q).val
       (structureSharpInverseImage B S hS (q ≫ i)).hom where
   d := (universalDerivation B S hS q).d
   d_mul := (universalDerivation B S hS q).d_mul
@@ -138,7 +138,7 @@ def universalDerivationOfComp :
 
 /-- `d_{Y/Z'}`, read as a `Z`-derivation, for a closed immersion `i : Z ⟶ Z'`. -/
 def universalDerivationOfIsClosedImmersion (hi : IsClosedImmersion B S hS i.hom) :
-    (sheafOfDifferentials B S hS (q ≫ i)).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation' (sheafOfDifferentials B S hS (q ≫ i)).val
       (structureSharpInverseImage B S hS q).hom where
   d := (universalDerivation B S hS (q ≫ i)).d
   d_mul := (universalDerivation B S hS (q ≫ i)).d_mul
@@ -186,31 +186,31 @@ def sheafOfDifferentialsCompClosedImmersionIso :
   inv := sheafOfDifferentialsCompClosedImmersionInv B S hS q i hi
   hom_inv_id := by
     refine (differentialsHomEquiv B S hS (q ≫ i) _).injective ?_
-    refine Eq.trans (PresheafOfModules.Derivation'.postcomp_comp _ _ _) ?_
-    refine Eq.trans ?_ (PresheafOfModules.Derivation'.postcomp_id _).symm
+    refine Eq.trans (PresheafOfModulesOfCommRing.Derivation'.postcomp_comp _ _ _) ?_
+    refine Eq.trans ?_ (PresheafOfModulesOfCommRing.Derivation'.postcomp_id _).symm
     rw [postcomp_sheafOfDifferentialsCompClosedImmersionHom]
-    apply PresheafOfModules.Derivation.ext
+    apply PresheafOfModulesOfCommRing.Derivation.ext
     ext U x
-    exact PresheafOfModules.Derivation.congr_d
+    exact PresheafOfModulesOfCommRing.Derivation.congr_d
       (postcomp_sheafOfDifferentialsCompClosedImmersionInv B S hS q i hi) x
   inv_hom_id := by
     refine (differentialsHomEquiv B S hS q _).injective ?_
-    refine Eq.trans (PresheafOfModules.Derivation'.postcomp_comp _ _ _) ?_
-    refine Eq.trans ?_ (PresheafOfModules.Derivation'.postcomp_id _).symm
+    refine Eq.trans (PresheafOfModulesOfCommRing.Derivation'.postcomp_comp _ _ _) ?_
+    refine Eq.trans ?_ (PresheafOfModulesOfCommRing.Derivation'.postcomp_id _).symm
     rw [postcomp_sheafOfDifferentialsCompClosedImmersionInv]
-    apply PresheafOfModules.Derivation.ext
+    apply PresheafOfModulesOfCommRing.Derivation.ext
     ext U x
-    exact PresheafOfModules.Derivation.congr_d
+    exact PresheafOfModulesOfCommRing.Derivation.congr_d
       (postcomp_sheafOfDifferentialsCompClosedImmersionHom B S hS q i) x
 
 /-- The identification `Ω_{Y/Z'} ≅ Ω_{Y/Z}` carries `d_{Y/Z'}(t)` to `d_{Y/Z}(t)`, so it is the
 canonical one and not merely some isomorphism. -/
-theorem sheafOfDifferentialsCompClosedImmersionIso_hom_d {U : (SmallEtale B S hS Y.1)ᵒᵖ}
+theorem sheafOfDifferentialsCompClosedImmersionIso_hom_d {U : (SmallEtale B S hS Y.obj)ᵒᵖ}
     (x : (structureRingSheaf B S hS Y).obj.obj U) :
     (((sheafOfDifferentialsCompClosedImmersionIso B S hS q i hi).hom.val.app U).hom)
         ((universalDerivation B S hS (q ≫ i)).d x) =
       (universalDerivation B S hS q).d x :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (postcomp_sheafOfDifferentialsCompClosedImmersionHom B S hS q i) x
 
 end AlgebraicGeometry.Space

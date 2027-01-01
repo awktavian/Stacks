@@ -37,6 +37,13 @@ because two dualizing complexes on a locally Noetherian scheme are
 * [Stacks Project, Tag 0A7F](https://stacks.math.columbia.edu/tag/0A7F)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory Opposite
@@ -44,6 +51,17 @@ open CategoryTheory CategoryTheory.MonoidalCategory Opposite
 universe u
 
 namespace Stacks.SheafOfModules
+
+/-- Weak sheafification of abelian presheaves on a small site, from the project's global
+instance, made a local instance of high priority so that the lemmas below do not pick up the
+section variable `[HasSheafify J AddCommGrpCat.{u}]`. -/
+private abbrev hasWeakSheafifyAddCommGrpCat {C : Type u} [SmallCategory C]
+    (J : GrothendieckTopology C) : HasWeakSheafify J AddCommGrpCat.{u} :=
+  inferInstance
+
+attribute [local instance high] hasWeakSheafifyAddCommGrpCat
+
+attribute [-instance] instHasWeakSheafifyOfHasSheafify
 
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -90,8 +108,7 @@ theorem isFinitePresentation_of_isZero {M : _root_.SheafOfModules.{u} R} (hM : L
   exact ⟨q, ⟨fun Y => ⟨⟨inferInstanceAs (Finite PEmpty.{u + 1})⟩,
     ⟨inferInstanceAs (Finite PEmpty.{u + 1})⟩⟩⟩⟩
 
-omit [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [Limits.HasBinaryProducts C] in
+omit [Limits.HasBinaryProducts C] in
 /-- **The cohomology sheaves of the structure sheaf in degree zero are of finite presentation**:
 `H^0` is the structure sheaf and the others vanish. -/
 theorem isFinitePresentation_homology_singleFunctor_unit
@@ -150,24 +167,25 @@ and `K`, `K'` dualizing complexes on `X`. If the biduality morphisms of `R𝓗om
 equi-universe model are isomorphisms at the structure sheaf and at `K'`, then
 `K' ≅ K ⊗^L_{𝒪_X} L` for an invertible object `L` of `D(𝒪_X)`. -/
 theorem exists_isInvertible_tensor_iso_of_isIso_derivedBiduality
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (K K' : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (hK : IsDualizingComplexOnSpace B S hS X.1 X.2 hN K)
-    (hK' : IsDualizingComplexOnSpace B S hS X.1 X.2 hN K')
-    (hO : IsIso (RingedSite.derivedBiduality (smallEtaleModelRingedSite B S hS X.1 X.2)
-      ((modelDerivedEquivalence B S hS X.1 X.2).functor.obj K.obj)
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (K K' : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (hK : IsDualizingComplexOnSpace B S hS X.obj X.property hN K)
+    (hK' : IsDualizingComplexOnSpace B S hS X.obj X.property hN K')
+    (hO : IsIso (RingedSite.derivedBiduality (smallEtaleModelRingedSite B S hS X.obj X.property)
+      ((modelDerivedEquivalence B S hS X.obj X.property).functor.obj K.obj)
       ((@DerivedCategory.singleFunctor _ _ _ (HasDerivedCategory.standard _) 0).obj
         (SheafOfModules.unit _))))
-    (hK'bid : IsIso (RingedSite.derivedBiduality (smallEtaleModelRingedSite B S hS X.1 X.2)
-      ((modelDerivedEquivalence B S hS X.1 X.2).functor.obj K.obj)
-      ((modelDerivedEquivalence B S hS X.1 X.2).functor.obj K'.obj))) :
-    letI := derivedMonoidalOfModel B S hS X.1 X.2
+    (hK'bid : IsIso (RingedSite.derivedBiduality (smallEtaleModelRingedSite B S hS X.obj X.property)
+      ((modelDerivedEquivalence B S hS X.obj X.property).functor.obj K.obj)
+      ((modelDerivedEquivalence B S hS X.obj X.property).functor.obj K'.obj))) :
+    letI := derivedMonoidalOfModel B S hS X.obj X.property
     ∃ L, IsInvertible L ∧ Nonempty (K'.obj ≅ K.obj ⊗ L) :=
-  exists_isInvertible_tensor_iso_of_model B S hS X.1 X.2 K.obj K'.obj
+  exists_isInvertible_tensor_iso_of_model B S hS X.obj X.property K.obj K'.obj
     (exists_isInvertibleObject_tensor_iso_of_dualizing_of_biduality B S hS X hN K K' hK hK'
       (RingedSite.nonempty_derivedSheafHom_self_iso_of_isIso_derivedBiduality
-        (smallEtaleModelRingedSite B S hS X.1 X.2) _ hO)
-      ⟨@asIso _ _ _ _ (RingedSite.derivedBiduality (smallEtaleModelRingedSite B S hS X.1 X.2) _ _)
+        (smallEtaleModelRingedSite B S hS X.obj X.property) _ hO)
+      ⟨@asIso _ _ _ _
+          (RingedSite.derivedBiduality (smallEtaleModelRingedSite B S hS X.obj X.property) _ _)
         hK'bid⟩)
 
 /-- **Stacks 0E52.** Let `S` be a scheme and `X` a locally Noetherian algebraic space over `S`. If
@@ -182,14 +200,15 @@ of `K` (Stacks 0A7F, 0ATP) and `R𝓗om(K, K) = 𝒪_X`, and `K' ≅ R𝓗om(R�
 biduality (Stacks 0E51). -/
 @[stacks 0E52]
 theorem exists_isInvertible_tensor_iso_of_isDualizingComplexOnSpace
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (K K' : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (hK : IsDualizingComplexOnSpace B S hS X.1 X.2 hN K)
-    (hK' : IsDualizingComplexOnSpace B S hS X.1 X.2 hN K') :
-    letI := derivedMonoidalOfModel B S hS X.1 X.2
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (K K' : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (hK : IsDualizingComplexOnSpace B S hS X.obj X.property hN K)
+    (hK' : IsDualizingComplexOnSpace B S hS X.obj X.property hN K') :
+    letI := derivedMonoidalOfModel B S hS X.obj X.property
     ∃ L, IsInvertible L ∧ Nonempty (K'.obj ≅ K.obj ⊗ L) :=
   exists_isInvertible_tensor_iso_of_isIso_derivedBiduality B S hS X hN K K' hK hK'
-    (isIso_derivedBiduality_model_unit B S hS X.1 X.2 hN K hK)
-    (isIso_derivedBiduality_model_of_isDualizingComplexOnSpace B S hS X.1 X.2 hN K K' hK hK')
+    (isIso_derivedBiduality_model_unit B S hS X.obj X.property hN K hK)
+    (isIso_derivedBiduality_model_of_isDualizingComplexOnSpace B S hS X.obj X.property hN K
+        K' hK hK')
 
 end AlgebraicGeometry.Space

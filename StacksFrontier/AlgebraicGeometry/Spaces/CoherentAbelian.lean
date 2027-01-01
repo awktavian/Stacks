@@ -74,6 +74,13 @@ principle enters a statement.
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderCokernels
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderKernels
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -129,14 +136,16 @@ theorem isCoherent_X₂_of_shortExact {T : ShortComplex (Modules.{u, u} B S hS F
 
 /-- **The coherent modules on an algebraic space are closed under extensions.**  This is
 `AlgebraicGeometry.Space.isCoherent_X₂_of_shortExact` as a closure property. -/
-instance isCoherent_isClosedUnderExtensions :
+theorem isCoherent_isClosedUnderExtensions :
     (isCoherent.{u, u} B S hS F hF).IsClosedUnderExtensions where
   prop_X₂_of_shortExact hT h₁ h₃ := isCoherent_X₂_of_shortExact B S hS F hF hT h₁ h₃
+
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderExtensions
 
 /-- **The coherent modules on an algebraic space are closed under binary coproducts.**  A binary
 coproduct in an additive category is a biproduct, hence an extension of one summand by the
 other, so this is closure under extensions. -/
-instance isCoherent_isClosedUnderBinaryCoproducts :
+theorem isCoherent_isClosedUnderBinaryCoproducts :
     (isCoherent.{u, u} B S hS F hF).IsClosedUnderBinaryCoproducts := by
   refine ObjectProperty.IsClosedUnderColimitsOfShape.mk' ?_
   rintro _ ⟨G, hG⟩
@@ -146,12 +155,17 @@ instance isCoherent_isClosedUnderBinaryCoproducts :
     ((isCoherent.{u, u} B S hS F hF).prop_biprod (hG ⟨WalkingPair.left⟩)
       (hG ⟨WalkingPair.right⟩))
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderBinaryCoproducts
+
 /-- **The coherent modules on an algebraic space are closed under finite coproducts.**  The
 empty coproduct is a zero module, which is coherent, and the binary case is closure under
 extensions; the general finite case follows from those two. -/
-instance isCoherent_isClosedUnderFiniteCoproducts :
+theorem isCoherent_isClosedUnderFiniteCoproducts :
     (isCoherent.{u, u} B S hS F hF).IsClosedUnderFiniteCoproducts :=
-  ObjectProperty.IsClosedUnderFiniteCoproducts.mk'
+  @ObjectProperty.IsClosedUnderFiniteCoproducts.mk' _ _ _
+    (hasFiniteCoproducts_of_hasFiniteBiproducts _) _ _
+
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderFiniteCoproducts
 
 /-- **[Stacks, Tag 07UC].** The category `Coh(𝒪_F)` of coherent modules on an algebraic space is
 abelian.

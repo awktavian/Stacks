@@ -76,6 +76,7 @@ open Stacks.Perfect.CechDerivedSupportImmersion
 open Stacks.Perfect.ExtendedAlternatingCech (cplx)
 open Stacks.Perfect.SupportedQuasicoherent (derivedSupportedPushforward)
 open StacksDraft.DerivedCategoryHomology
+open ComplexShape (embeddingUpNat_f)
 
 universe u
 

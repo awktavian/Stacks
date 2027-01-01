@@ -96,7 +96,7 @@ of finite type over the field. Then `G_x` is unramified over the field if and on
 geometrically reduced over the field and has dimension at most zero. -/
 theorem isUnramifiedAutomorphismGroupSpace_iff_isGeometricallyReduced_and_dimension_le_zero
     (𝒳 : AlgebraicStacks.{u, w} B S hS) (x : FieldValuedPoint B S hS 𝒳.val.val)
-    (hlft : Space.IsLocallyOfFiniteType B x.base.left.1 x.base.left.2
+    (hlft : Space.IsLocallyOfFiniteType B x.base.left.obj x.base.left.property
       (automorphismGroupSpace B S hS 𝒳.val 𝒳.property x.base ⟨x.obj, x.over⟩).obj.X.hom) :
     IsUnramifiedAutomorphismGroupSpace B S hS 𝒳 x ↔
       Space.IsGeometricallyReduced x.carrier B (contains_spectrum_fieldValuedPoint B S hS x)
@@ -106,7 +106,7 @@ theorem isUnramifiedAutomorphismGroupSpace_iff_isGeometricallyReduced_and_dimens
           (automorphismGroupSpaceOverField B S hS 𝒳 x)
           (isAlgebraicSpace_automorphismGroupSpaceOverField B S hS 𝒳 x) ≤ 0 :=
   Space.isUnramified_iff_isGeometricallyReduced_viewOver_and_dimension_le_zero x.carrier B
-    (contains_spectrum_fieldValuedPoint B S hS x) x.base.left.2 (x.toFieldSpectrum B S hS)
+    (contains_spectrum_fieldValuedPoint B S hS x) x.base.left.property (x.toFieldSpectrum B S hS)
     (automorphismGroupSpace B S hS 𝒳.val 𝒳.property x.base ⟨x.obj, x.over⟩).property _ hlft
 
 /-- The automorphism group of a field-valued point, viewed over the field, does not have dimension
@@ -142,7 +142,7 @@ unramified over the field if and only if it is geometrically reduced over the fi
 dimension `0`. -/
 theorem isUnramifiedAutomorphismGroupSpace_iff_isGeometricallyReduced_and_dimension_eq_zero
     (𝒳 : AlgebraicStacks.{u, w} B S hS) (x : FieldValuedPoint B S hS 𝒳.val.val)
-    (hlft : Space.IsLocallyOfFiniteType B x.base.left.1 x.base.left.2
+    (hlft : Space.IsLocallyOfFiniteType B x.base.left.obj x.base.left.property
       (automorphismGroupSpace B S hS 𝒳.val 𝒳.property x.base ⟨x.obj, x.over⟩).obj.X.hom) :
     IsUnramifiedAutomorphismGroupSpace B S hS 𝒳 x ↔
       Space.IsGeometricallyReduced x.carrier B (contains_spectrum_fieldValuedPoint B S hS x)
@@ -211,9 +211,9 @@ lies in the Deligne–Mumford locus exactly when its automorphism group algebrai
 `Isom_𝒳(x, x)` is unramified over `U`. -/
 theorem dmLocus_iff_isUnramified_automorphismGroupSpace (𝒳 : AlgebraicStacks.{u, w} B S hS)
     {U : BigFppfOver B S hS} (x : 𝒳.val.val.p.Fiber U) :
-    dmLocus B S hS hZ 𝒳 x.1 ↔ Space.IsUnramified B U.left.1 U.left.2
+    dmLocus B S hS hZ 𝒳 x.val ↔ Space.IsUnramified B U.left.obj U.left.property
       (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x).obj.X.hom :=
-  (dmLocus_iff_automorphismLocus B S hS hZ 𝒳 x.1).trans
+  (dmLocus_iff_automorphismLocus B S hS hZ 𝒳 x.val).trans
     ((automorphismLocus_iff B S hS _ 𝒳 x).trans
       (holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 _ U x x).symm)
 

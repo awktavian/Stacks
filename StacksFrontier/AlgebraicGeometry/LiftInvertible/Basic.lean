@@ -185,7 +185,7 @@ theorem discreteTopology_compl_of_topologicalKrullDim_le_one (X : Scheme.{u})
       simp [Subtype.ext_iff]
     rw [he]
     exact (Stacks.Topology.Dimension.isClosed_singleton_of_not_irreducibleComponent_subset
-      hdim hT hV x.2).preimage continuous_subtype_val
+      hdim hT hV x.property).preimage continuous_subtypeVal
   infer_instance
 
 /-- **Tag 09NY for a closed immersion that is an isomorphism off a discrete closed set.** If

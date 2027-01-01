@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.CompositeRightDerivedFunctors
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cohomology of an abelian sheaf on a site, from an injective resolution

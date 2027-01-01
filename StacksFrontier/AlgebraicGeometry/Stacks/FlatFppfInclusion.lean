@@ -212,7 +212,7 @@ its own asserts nothing and is left untagged, exactly as
 `AlgebraicGeometry.Stack.FlatFppf.isIso_abelianShriekAdjunction_unit`.
 
 The second abelian layer, at `AlgebraicGeometry.Stack.FlatFppf.inclusionTopology` and at the
-single coefficient universe `AbCat.{u, u + 1} = Ab.{u + 1}`, is the general theory of
+single coefficient universe `Ab.{u + 1}`, is the general theory of
 **Stacks 077I** (`StacksFrontier.CategoryTheory.Sites.Cocontinuous.LowerShriekFullyFaithful`)
 specialised to this inclusion: no construction is repeated, because the inclusion satisfies that
 file's three hypotheses — continuous, cocontinuous and fully faithful. It is what the derived
@@ -737,7 +737,7 @@ end Abelian
 
 The three functors `g⁻¹`, `g_*`, `g_!` and the two canonical maps of **Stacks 077I**, read at
 `AlgebraicGeometry.Stack.FlatFppf.inclusionTopology` and at the single coefficient universe
-`AbCat.{u, u + 1}`, through the general theory of
+`Ab.{u + 1}`, through the general theory of
 `StacksFrontier.CategoryTheory.Sites.Cocontinuous.LowerShriekFullyFaithful`. The closure property is
 carried as an explicit hypothesis here, which is the form the derived lower shriek of
 **Stacks 07AS** consumes.
@@ -755,8 +755,8 @@ include h
 closure property**: restriction of an abelian sheaf on the fppf site of `𝒳` to the flat
 objects. -/
 noncomputable abbrev abelianInverseImage :
-    Sheaf (associatedTopology B S hS 𝒳.val.val.p B.topology) AbCat.{u, u + 1} ⥤
-      Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1} :=
+    Sheaf (associatedTopology B S hS 𝒳.val.val.p B.topology) Ab.{u + 1} ⥤
+      Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1} :=
   haveI := isContinuous_inclusion B S hS 𝒳 h
   haveI := isCocontinuous_inclusion B S hS 𝒳 h
   gInv (objectProperty B S hS 𝒳).ι _ _
@@ -764,8 +764,8 @@ noncomputable abbrev abelianInverseImage :
 /-- **The direct image `g_*` of Stacks 0788 (2)(a) on abelian sheaves, conditional on the
 closure property.** -/
 noncomputable abbrev abelianPushforward :
-    Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1} ⥤
-      Sheaf (associatedTopology B S hS 𝒳.val.val.p B.topology) AbCat.{u, u + 1} :=
+    Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1} ⥤
+      Sheaf (associatedTopology B S hS 𝒳.val.val.p B.topology) Ab.{u + 1} :=
   haveI := isContinuous_inclusion B S hS 𝒳 h
   haveI := isCocontinuous_inclusion B S hS 𝒳 h
   gStar (objectProperty B S hS 𝒳).ι _ _
@@ -774,8 +774,8 @@ noncomputable abbrev abelianPushforward :
 closure property**: the left adjoint of restriction, obtained from the continuous inclusion as a
 left Kan extension followed by sheafification. -/
 noncomputable abbrev abelianLowerShriek :
-    Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1} ⥤
-      Sheaf (associatedTopology B S hS 𝒳.val.val.p B.topology) AbCat.{u, u + 1} :=
+    Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1} ⥤
+      Sheaf (associatedTopology B S hS 𝒳.val.val.p B.topology) Ab.{u + 1} :=
   haveI := isContinuous_inclusion B S hS 𝒳 h
   haveI := isCocontinuous_inclusion B S hS 𝒳 h
   gShriek (objectProperty B S hS 𝒳).ι _ _
@@ -798,7 +798,7 @@ noncomputable abbrev abelianPushforwardAdjunction :
 defining the lower shriek on abelian sheaves is an isomorphism: the inclusion is continuous,
 cocontinuous and fully faithful, which is exactly the hypothesis of Stacks 077I. -/
 theorem isIso_abelianLowerShriek_unit
-    (F : Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}) :
+    (F : Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}) :
     IsIso ((abelianLowerShriekAdjunction B S hS 𝒳 h).unit.app F) := by
   have := isContinuous_inclusion B S hS 𝒳 h
   have := isCocontinuous_inclusion B S hS 𝒳 h
@@ -807,7 +807,7 @@ theorem isIso_abelianLowerShriek_unit
 /-- **Stacks 077I for the flat-fppf inclusion**, counit half: the counit `g⁻¹ (g_* F) ⟶ F` of
 the adjunction of the morphism of topoi is an isomorphism. -/
 theorem isIso_abelianPushforward_counit
-    (F : Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}) :
+    (F : Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}) :
     IsIso ((abelianPushforwardAdjunction B S hS 𝒳 h).counit.app F) := by
   have := isContinuous_inclusion B S hS 𝒳 h
   have := isCocontinuous_inclusion B S hS 𝒳 h

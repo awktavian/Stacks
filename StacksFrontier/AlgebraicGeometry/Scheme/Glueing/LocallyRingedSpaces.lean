@@ -153,11 +153,11 @@ noncomputable def homOutEquiv
       D.f i j ≫ D.ι i ≫ h = (D.f i j ≫ D.ι i) ≫ h := by rw [← Category.assoc]
       _ = (D.t i j ≫ D.f j i ≫ D.ι j) ≫ h := by rw [D.glue_condition]
       _ = D.t i j ≫ D.f j i ≫ D.ι j ≫ h := by simp only [Category.assoc]⟩
-  invFun F := Multicoequalizer.desc _ _ F.1 (by
+  invFun F := Multicoequalizer.desc _ _ F.val (by
     rintro ⟨i, j⟩
-    change D.f i j ≫ F.1 i = (D.t i j ≫ D.f j i) ≫ F.1 j
+    change D.f i j ≫ F.val i = (D.t i j ≫ D.f j i) ≫ F.val j
     rw [Category.assoc]
-    exact F.2 i j)
+    exact F.property i j)
   left_inv h := by
     apply Multicoequalizer.hom_ext
     intro i
@@ -165,7 +165,7 @@ noncomputable def homOutEquiv
   right_inv F := by
     apply Subtype.ext
     funext i
-    exact Multicoequalizer.π_desc D.diagram Y F.1 _ i
+    exact Multicoequalizer.π_desc D.diagram Y F.val _ i
 
 /-- The pullbacks of the canonical charts along a morphism into the glued space jointly cover its
 source. -/

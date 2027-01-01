@@ -125,13 +125,6 @@ theorem toGrothendieck_eq_of_refines (J₁ J₂ : Precoverage C)
     J₁.toGrothendieck = J₂.toGrothendieck :=
   le_antisymm (toGrothendieck_le_of_refines J₁ J₂ h₁) (toGrothendieck_le_of_refines J₂ J₁ h₂)
 
-/-- A precoverage contained in another one is in particular refined by it, so the comparison of
-generated topologies specialises to `CategoryTheory.Precoverage.toGrothendieck_mono`. -/
-theorem toGrothendieck_le_of_le {J₁ J₂ : Precoverage C} (h : J₁ ≤ J₂) :
-    J₁.toGrothendieck ≤ J₂.toGrothendieck :=
-  toGrothendieck_le_of_refines J₁ J₂ fun X R hR =>
-    ⟨R, h X hR, Presieve.factorsThru_of_le _ _ le_rfl⟩
-
 end Precoverage
 
 end CategoryTheory

@@ -33,6 +33,13 @@ sheaf property for the fpqc topology on the schemes over `X`.
 * [Stacks Project, Tag 08JL](https://stacks.math.columbia.edu/tag/08JL)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -119,7 +126,7 @@ theorem relHomMap_eq_of_relKerFunctor_map_eq (hP : P.IsCoherent) (κ : ConeTo π
     (a₂ : (P.relKerFunctor hP κ M φ).obj (Opposite.op i₂))
     (h : (P.relKerFunctor hP κ M φ).map f₁.op a₁ = (P.relKerFunctor hP κ M φ).map f₂.op a₂)
     (α₁ : P.relHomObj κ M K i₁) (α₂ : P.relHomObj κ M K i₂)
-    (h₁ : α₁ ≫ (P.pull (κ.leg i₁)).map ι = a₁.1) (h₂ : α₂ ≫ (P.pull (κ.leg i₂)).map ι = a₂.1) :
+    (h₁ : α₁ ≫ (P.pull (κ.leg i₁)).map ι = a₁.val) (h₂ : α₂ ≫ (P.pull (κ.leg i₂)).map ι = a₂.val) :
     P.relHomMap κ M K f₁ α₁ = P.relHomMap κ M K f₂ α₂ := by
   refine (cancel_mono ((P.pull (κ.leg j)).map ι)).1 ?_
   rw [relHomMap_comp_map, relHomMap_comp_map, h₁, h₂]
@@ -135,15 +142,15 @@ theorem relHomMap_eq_of_compatible (hP : P.IsCoherent) (κ : ConeTo π a₀) (M 
     {i₁ i₂ j : I} (f₁ : j ⟶ i₁) (f₂ : j ⟶ i₂) {g₁ : i₁ ⟶ T} {g₂ : i₂ ⟶ T} (hg₁ : R g₁)
     (hg₂ : R g₂) (hcomp : f₁ ≫ g₁ = f₂ ≫ g₂) [Mono ((P.pull (κ.leg j)).map ι)]
     (α₁ : P.relHomObj κ M K i₁) (α₂ : P.relHomObj κ M K i₂)
-    (h₁ : α₁ ≫ (P.pull (κ.leg i₁)).map ι = (x g₁ hg₁).1)
-    (h₂ : α₂ ≫ (P.pull (κ.leg i₂)).map ι = (x g₂ hg₂).1) :
+    (h₁ : α₁ ≫ (P.pull (κ.leg i₁)).map ι = (x g₁ hg₁).val)
+    (h₂ : α₂ ≫ (P.pull (κ.leg i₂)).map ι = (x g₂ hg₂).val) :
     P.relHomMap κ M K f₁ α₁ = P.relHomMap κ M K f₂ α₂ :=
   P.relHomMap_eq_of_relKerFunctor_map_eq hP κ M φ ι f₁ f₂ _ _ (hx f₁ f₂ hg₁ hg₂ hcomp) α₁ α₂ h₁ h₂
 
 /-- Two sections of a relative kernel functor with the same underlying morphism are equal. -/
 theorem relKerFunctor_obj_ext (hP : P.IsCoherent) (κ : ConeTo π a₀) (M : D' a₀) {N N' : D' a₀}
     (φ : N ⟶ N') {T : I} {a b : (P.relKerFunctor hP κ M φ).obj (Opposite.op T)}
-    (h : a.1 = b.1) : a = b :=
+    (h : a.val = b.val) : a = b :=
   Subtype.ext h
 
 /-- If `ι ≫ φ = 0`, a lift `δ` over `T` whose restrictions are lifts `α i` through `ι` of the
@@ -154,9 +161,9 @@ theorem exists_isAmalgamation_of_relHomMap_eq (hP : P.IsCoherent) (κ : ConeTo �
     {U : J → I} (g : ∀ i, U i ⟶ T)
     (x : Presieve.FamilyOfElements (P.relKerFunctor hP κ M φ) (Presieve.ofArrows U g))
     (δ : P.relHomObj κ M K T) (α : ∀ i, P.relHomObj κ M K (U i))
-    (hα : ∀ i, α i ≫ (P.pull (κ.leg (U i))).map ι = (x (g i) (Presieve.ofArrows.mk i)).1)
+    (hα : ∀ i, α i ≫ (P.pull (κ.leg (U i))).map ι = (x (g i) (Presieve.ofArrows.mk i)).val)
     (hδ : ∀ i, P.relHomMap κ M K (g i) δ = α i) :
-    ∃ t, x.IsAmalgamation t ∧ t.1 = δ ≫ (P.pull (κ.leg T)).map ι := by
+    ∃ t, x.IsAmalgamation t ∧ t.val = δ ≫ (P.pull (κ.leg T)).map ι := by
   refine ⟨⟨δ ≫ (P.pull (κ.leg T)).map ι, by
     rw [Category.assoc, ← Functor.map_comp, hι, Functor.map_zero, Limits.comp_zero]⟩, ?_, rfl⟩
   rintro _ _ ⟨i⟩
@@ -171,8 +178,8 @@ theorem relHomMap_eq_of_isAmalgamation (hP : P.IsCoherent) (κ : ConeTo π a₀)
     {x : Presieve.FamilyOfElements (P.relKerFunctor hP κ M φ) R}
     {t : (P.relKerFunctor hP κ M φ).obj (Opposite.op T)} (ht : x.IsAmalgamation t) {i : I}
     {gi : i ⟶ T} (hgi : R gi) [Mono ((P.pull (κ.leg i)).map ι)] (β : P.relHomObj κ M K T)
-    (hβ : β ≫ (P.pull (κ.leg T)).map ι = t.1) (αi : P.relHomObj κ M K i)
-    (hαi : αi ≫ (P.pull (κ.leg i)).map ι = (x gi hgi).1) :
+    (hβ : β ≫ (P.pull (κ.leg T)).map ι = t.val) (αi : P.relHomObj κ M K i)
+    (hαi : αi ≫ (P.pull (κ.leg i)).map ι = (x gi hgi).val) :
     P.relHomMap κ M K gi β = αi := by
   exact (cancel_mono ((P.pull (κ.leg i)).map ι)).1 <|
     (relHomMap_comp_map P κ M ι gi β).trans ((congrArg (P.relHomMap κ M N gi) hβ).trans
@@ -186,9 +193,6 @@ end CategoryTheory.PullbackData
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local irreducible] modulePullback
 
@@ -221,7 +225,8 @@ include hK e in
 theorem isQuasicoherentOnSite_homology_of_isPseudoCoherentObject (j : ℤ) :
     (P₀.homology j).IsQuasicoherentOnSite := by
   obtain ⟨K', hK', ⟨e'⟩⟩ := hK
-  have h := isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom_unconditional B S hS X.1 X.2 K
+  have h := isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom_unconditional B S hS X.obj
+    X.property K
     (j - 1) j ⟨K', hK' (j - 1), ⟨e'⟩⟩ (by omega)
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     (((DerivedCategory.homologyFunctor _ j).mapIso e).symm ≪≫
@@ -259,8 +264,8 @@ theorem existsUnique_lift_kernel
   have : PreservesLimit (parallelPair d 0) ((toposModulePullbackData B S hS).pull c) :=
     preservesKernel_modulePullback_of_isFlat B S hS c hc d
   let hl := isLimitOfHasKernelOfPreservesLimit ((toposModulePullbackData B S hS).pull c) d
-  exact ⟨(KernelFork.IsLimit.lift' hl β hβ).1, (KernelFork.IsLimit.lift' hl β hβ).2,
-    fun α hα => Fork.IsLimit.hom_ext hl (hα.trans (KernelFork.IsLimit.lift' hl β hβ).2.symm)⟩
+  exact ⟨(KernelFork.IsLimit.lift' hl β hβ).val, (KernelFork.IsLimit.lift' hl β hβ).property,
+    fun α hα => Fork.IsLimit.hom_ext hl (hα.trans (KernelFork.IsLimit.lift' hl β hβ).property.symm)⟩
 
 include hc in
 /-- Along a flat morphism the inverse image of the inclusion of a kernel is a monomorphism. -/
@@ -412,15 +417,16 @@ theorem isSheafFor_relKerFunctor_of_kernel
       (toposModulePullbackData_isCoherent B S hS)
       (schemesOverCone ((schemeSpaceFunctor B S hS).obj Y₀)) A d) (Presieve.ofArrows U g) := by
   have hw : IsFlat B S hS ((schemesOverCone ((schemeSpaceFunctor B S hS).obj Y₀)).leg
-      (idTest Y₀)).hom := isFlat_id B S hS ((schemeSpaceFunctor B S hS).obj Y₀).2
+      (idTest Y₀)).hom := isFlat_id B S hS ((schemeSpaceFunctor B S hS).obj Y₀).property
   have hqf : ∀ i, IsFlat B S hS ((schemesOverCone ((schemeSpaceFunctor B S hS).obj Y₀)).leg
       (U i)).hom := fun i => by
     rw [← (schemesOverCone ((schemeSpaceFunctor B S hS).obj Y₀)).w (g i)]
     exact isFlat_comp B S hS (isAlgebraicSpace_yoneda B S hS _)
-      ((schemeSpaceFunctor B S hS).obj Y₀).2 ((schemeSpaceFunctor B S hS).obj Y₀).2 _ _ (hg.1 i) hw
+      ((schemeSpaceFunctor B S hS).obj Y₀).property ((schemeSpaceFunctor B S hS).obj
+          Y₀).property _ _ (hg.1 i) hw
   intro x hx
   choose α hα _ using fun i => existsUnique_lift_kernel _ (hqf i) d
-    (x (g i) (Presieve.ofArrows.mk i)).1 (x (g i) (Presieve.ofArrows.mk i)).2
+    (x (g i) (Presieve.ofArrows.mk i)).val (x (g i) (Presieve.ofArrows.mk i)).property
   have hL : ∀ i j (h₂ : (schemeSpaceFunctor B S hS).map (pullback.snd (g i).left (g j).left) ≫
       (U j).hom = (schemeSpaceFunctor B S hS).map (pullback.fst (g i).left (g j).left) ≫ (U i).hom),
       (toposModulePullbackData B S hS).relHomMap
@@ -452,7 +458,7 @@ theorem isSheafFor_relKerFunctor_of_kernel
     have hV : IsFlat B S hS (κ.leg V).hom := by
       rw [← κ.w f₁]
       exact isFlat_comp B S hS (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _)
-        ((schemeSpaceFunctor B S hS).obj Y₀).2 _ _ hfl (hqf i)
+        ((schemeSpaceFunctor B S hS).obj Y₀).property _ _ hfl (hqf i)
     have : Mono (((toposModulePullbackData B S hS).pull (κ.leg V)).map (kernel.ι d)) :=
       mono_map_kernel_ι _ hV d
     have hcomp : f₁ ≫ g i = f₂ ≫ g j := CostructuredArrow.hom_ext _ _ pullback.condition
@@ -466,7 +472,7 @@ theorem isSheafFor_relKerFunctor_of_kernel
     (schemesOverCone ((schemeSpaceFunctor B S hS).obj Y₀))
     A d (kernel.ι d) (kernel.condition d) g x δ α hα hδ
   refine ⟨t, ht, fun t' ht' => ?_⟩
-  obtain ⟨β, hβ, -⟩ := existsUnique_lift_kernel _ hw d t'.1 t'.2
+  obtain ⟨β, hβ, -⟩ := existsUnique_lift_kernel _ hw d t'.val t'.property
   have hβδ : β = δ := huniq β fun i => by
     have := mono_map_kernel_ι _ (hqf i) d
     exact (toposModulePullbackData B S hS).relHomMap_eq_of_isAmalgamation

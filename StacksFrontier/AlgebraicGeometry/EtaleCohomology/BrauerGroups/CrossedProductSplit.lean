@@ -66,7 +66,7 @@ theorem isMulCoboundary₂_of_rep (Φ : CrossedProduct c → Module.End K L)
     rw [single_one_mul_incl, hincl] at h1
     rw [incl_mul_single_one, hincl] at h2
     have h3 := LinearMap.congr_fun (h1.symm.trans h2) (1 : L)
-    simp only [Module.End.mul_apply] at h3
+    simp only [mul_apply_eq_comp] at h3
     rw [hbdef]
     simpa using h3
   have hbne : ∀ σ : Gal(L/K), b σ ≠ 0 := by
@@ -81,7 +81,7 @@ theorem isMulCoboundary₂_of_rep (Φ : CrossedProduct c → Module.End K L)
     have h := hmul (single σ 1) (single τ 1)
     rw [single_one_mul_single_one, hmul, hincl] at h
     have h3 := LinearMap.congr_fun h (1 : L)
-    simp only [Module.End.mul_apply] at h3
+    simp only [mul_apply_eq_comp] at h3
     rw [← hbdef (σ * τ), ← hbdef τ, hsemi σ (b τ)] at h3
     simpa using h3.symm
   refine ⟨fun σ ↦ Units.mk0 (b σ) (hbne σ), fun σ τ ↦ ?_⟩
@@ -165,11 +165,11 @@ def coboundaryAlgHom (b : Gal(L/K) → Lˣ)
     rw [coboundaryRep_apply, Finset.sum_eq_single 1 (fun g _ hg ↦ by
       rw [one_def, single_apply_of_ne _ hg, zero_mul, zero_mul])
       (fun h ↦ absurd (Finset.mem_univ _) h), one_def, single_apply_self, AlgEquiv.one_apply,
-      map_one_of_isMulCoboundary₂ hb, Module.End.one_apply]
+      map_one_of_isMulCoboundary₂ hb, one_apply_eq_self]
     linear_combination t * Units.inv_mul (c (1, 1))
   map_mul' x y := by
     refine LinearMap.ext fun t ↦ ?_
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     have hR : coboundaryRep b x (coboundaryRep b y t)
         = ∑ σ : Gal(L/K), ∑ τ : Gal(L/K),
           x σ * ((b σ : Lˣ) : L) * (σ (y τ) * σ ((b τ : Lˣ) : L) * (σ * τ) t) := by

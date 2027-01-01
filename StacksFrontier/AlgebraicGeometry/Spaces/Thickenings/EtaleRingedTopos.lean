@@ -112,10 +112,10 @@ form of its structure map is the identity, by
 whose inverse-image structure map is invertible is locally ringed (Stacks 04H9).  That each of
 the two *sites* is a locally ringed site is a different assertion; the ambient one is Stacks 04KH
 (`AlgebraicGeometry.Space.smallEtaleRingedSite_isLocallyRinged`), and transporting it along the
-comparison is out of reach of `AlgebraicGeometry.RingedTopos.isLocallyRinged_iff_of_equivalence`,
+comparison is out of reach of `AlgebraicGeometry.RingedSite.isLocallyRinged_iff_of_equivalence`,
 which inherits from Stacks 04H7, part (2) the restriction that the three universes of each ringed
 topos agree — the small étale ringed topos of an algebraic space is a
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`.
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`.
 
 **The components of `AlgebraicGeometry.Space.agreeingPushforwardIso` are reachable only through
 `AlgebraicGeometry.Space.agreeingPushforwardIso_hom`, and this is necessary, not a precaution.**
@@ -143,7 +143,7 @@ whiskered comparison, which are exactly the first two factors of
 have equal comorphisms read through the thickening is the right input, and no further geometry is
 needed.  What is missing is a reconciliation of three presentations of the structure map, which
 this corner carries in parallel and nowhere identifies: `forgetFSharp` is at sheaves of sets
-obtained from `CommRingCat` by `AlgebraicGeometry.RingedTopos.forgetRing`;
+obtained from `CommRingCat` by `AlgebraicGeometry.RingedSite.forgetRing`;
 `AlgebraicGeometry.Space.structureSharpThroughThickening` is at `RingCat`; and
 `AlgebraicGeometry.Space.forgetCommRingSheaf_map_fSharp` connects `CommRingCat` to `RingCat` but
 not either to `Type u`.  Closing it means identifying
@@ -179,14 +179,14 @@ universe w' w u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-- The comma categories indexing the right Kan extension along base change of étale scheme
 charts along the inclusion of a thickening have limits in any category with limits of
 `u`-small shapes. -/
 theorem hasLimitsOfShape_structuredArrow_thickeningChartBaseChange
     (hG : IsThickening B S hS X G) (A : Type w) [Category.{w'} A] [HasLimitsOfSize.{u, u} A]
-    (W : (SmallEtale B S hS (IsThickening.space B S hS hG).1)ᵒᵖ) :
+    (W : (SmallEtale B S hS (IsThickening.space B S hS hG).obj)ᵒᵖ) :
     HasLimitsOfShape (StructuredArrow W (thickeningChartBaseChange B S hS hG).op) A :=
   have : EssentiallySmall.{u}
       (StructuredArrow W (thickeningChartBaseChange B S hS hG).op) := inferInstance
@@ -199,8 +199,8 @@ theorem thickeningChartBaseChange_sheafEquivalence (hG : IsThickening B S hS X G
     (A : Type w) [Category.{w'} A] [HasLimitsOfSize.{u, u} A] :
     letI := thickeningChartBaseChange_isDenseSubsite B S hS hG
     ((thickeningChartBaseChange B S hS hG).sheafPushforwardContinuous A
-      (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)).IsEquivalence := by
+      (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)).IsEquivalence := by
   let := thickeningChartBaseChange_isDenseSubsite B S hS hG
   let := hasLimitsOfShape_structuredArrow_thickeningChartBaseChange B S hS hG A
   infer_instance
@@ -209,12 +209,12 @@ theorem thickeningChartBaseChange_sheafEquivalence (hG : IsThickening B S hS X G
 the small étale site of a thickening `G ⊂ X` of it are equivalent, by restriction along base
 change of étale scheme charts. -/
 def smallEtaleRingSheafEquiv_of_isThickening (hG : IsThickening B S hS X G) :
-    Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u + 1} ≌
-      Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1) CommRingCat.{u + 1} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u + 1} ≌
+      Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj) CommRingCat.{u + 1} :=
   letI := thickeningChartBaseChange_isDenseSubsite B S hS hG
   letI := thickeningChartBaseChange_sheafEquivalence B S hS hG CommRingCat.{u + 1}
-  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
     (thickeningChartBaseChange B S hS hG) CommRingCat.{u + 1}
 
 /-- **The fundamental equivalence of a thickening, at sheaves of rings.**  For a thickening
@@ -228,12 +228,12 @@ def spacesEtaleRingSheafEquiv_of_isThickening (hG : IsThickening B S hS X G) :
       Sheaf (SpacesEtale.topology B S hS (IsThickening.space B S hS hG))
         CommRingCat.{u + 1} :=
   ((comparisonFunctor B S hS X).sheafPushforwardContinuous CommRingCat.{u + 1}
-        (SmallEtale.topology B S hS X.1)
+        (SmallEtale.topology B S hS X.obj)
         (SpacesEtale.topology B S hS X)).asEquivalence.trans
     ((smallEtaleRingSheafEquiv_of_isThickening B S hS hG).trans
       ((comparisonFunctor B S hS (IsThickening.space B S hS hG)).sheafPushforwardContinuous
           CommRingCat.{u + 1}
-          (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+          (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
           (SpacesEtale.topology B S hS
             (IsThickening.space B S hS hG))).asEquivalence.symm)
 
@@ -260,16 +260,16 @@ def thickeningStructureSheaf_restrictIso (hG : IsThickening B S hS X G) :
 along base change: the sections of a sheaf on the site of the thickening over the base change
 of a chart `V` are the sections of its restriction over `V`. -/
 theorem smallEtaleRingSheafEquiv_inverse_obj_obj (hG : IsThickening B S hS X G)
-    (M : Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
-      CommRingCat.{u + 1}) (V : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (M : Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
+      CommRingCat.{u + 1}) (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
     ((smallEtaleRingSheafEquiv_of_isThickening B S hS hG).inverse.obj M).obj.obj V =
       M.obj.obj (op ((thickeningChartBaseChange B S hS hG).obj V.unop)) := rfl
 
 /-- The sections over the base change of a chart `V` of a sheaf of rings carried from the small
 étale site of the ambient space to that of the thickening are its sections over `V`. -/
 def smallEtaleRingSheafEquiv_functor_obj_obj_iso (hG : IsThickening B S hS X G)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u + 1})
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u + 1})
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
     ((smallEtaleRingSheafEquiv_of_isThickening B S hS hG).functor.obj F).obj.obj
         (op ((thickeningChartBaseChange B S hS hG).obj V.unop)) ≅ F.obj.obj V :=
   ((sheafToPresheaf _ _ ⋙ (evaluation _ _).obj V).mapIso
@@ -278,8 +278,8 @@ def smallEtaleRingSheafEquiv_functor_obj_obj_iso (hG : IsThickening B S hS X G)
 /-! ### The fundamental equivalence as a morphism of locally ringed topoi -/
 
 /-- The direct image of sheaves of sets along the inclusion of a thickening is an equivalence. -/
-private theorem isEquivalence_pushforward_subspaceInclusion (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsThickening B S hS X Z.1) :
+private theorem isEquivalence_pushforward_subspaceInclusion (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsThickening B S hS X Z.val) :
     (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward.IsEquivalence := by
   let : (smallToposMorphismTypeU B S hS
       (subspaceInclusion B S hS X Z)).pushforward.EssSurj :=
@@ -320,9 +320,9 @@ thickening is of first order. -/
 @[stacks 05ZM "the right hand pair of the equation, in the presentation of scheme charts and \
 with the structure sheaf of the ambient space read on the smaller site as its inverse image"]
 abbrev thickeningInverseImageRingedTopos (hG : IsThickening B S hS X G) :
-    RingedTopos.{u, u + 1, u} :=
-  inverseImageRingedTopos (SmallEtale B S hS (IsThickening.space B S hS hG).1)
-    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+    RingedSite.{u + 1, u, u} :=
+  inverseImageRingedTopos (SmallEtale B S hS (IsThickening.space B S hS hG).obj)
+    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
     (smallEtaleRingedTopos B S hS X)
     (smallToposMorphismTypeU B S hS (IsThickening.inclusion B S hS hG))
 
@@ -344,8 +344,8 @@ inclusion, and its structure map is the unit of the adjunction at the ambient st
 def thickeningFundamentalHom (hG : IsThickening B S hS X G) :
     RingedToposHom (thickeningInverseImageRingedTopos B S hS hG)
       (smallEtaleRingedTopos B S hS X) :=
-  inverseImageRingedToposHom (SmallEtale B S hS (IsThickening.space B S hS hG).1)
-    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+  inverseImageRingedToposHom (SmallEtale B S hS (IsThickening.space B S hS hG).obj)
+    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
     (smallEtaleRingedTopos B S hS X)
     (smallToposMorphismTypeU B S hS (IsThickening.inclusion B S hS hG))
 
@@ -476,7 +476,7 @@ about the component at the structure sheaf, and it is not reached: see the imple
 
 section Agreement
 
-variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The unit of `i^{-1} ⊣ i_*` is invertible at every sheaf of sets, for a thickening.**  The
 direct image along the inclusion of a thickening is fully faithful and essentially surjective, so
@@ -486,8 +486,8 @@ the objects in the essential image of the right adjoint.
 This is the sheaf-of-sets form of `AlgebraicGeometry.Space.isIso_ringUnit_of_isThickening`, at
 every sheaf rather than at the structure sheaf; the same step appears inside the proof of
 `AlgebraicGeometry.Space.isIso_thickeningFundamentalHom_fSharp` at the structure sheaf alone. -/
-theorem isIso_smallEtalePushforwardUnit_of_isThickening (hZ : IsThickening B S hS X Z.1)
-    (M : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+theorem isIso_smallEtalePushforwardUnit_of_isThickening (hZ : IsThickening B S hS X Z.val)
+    (M : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     IsIso ((smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).adj.unit.app M) := by
   have := isEquivalence_pushforward_subspaceInclusion B S hS Z hZ
   exact NatIso.isIso_app_of_isIso _ _
@@ -497,8 +497,8 @@ sheaves of sets.**  This is the equivalence of the two small étale topoi of Sta
 form which cancels the inclusion from a whiskered comparison, and it is the natural form of
 `AlgebraicGeometry.Space.thickeningRingUnitIso`, which bundles the same unit at the structure
 sheaf and at sheaves of rings. -/
-def smallEtalePushforwardUnitIso (hZ : IsThickening B S hS X Z.1) :
-    𝟭 (Sheaf (SmallEtale.topology B S hS X.1) (Type u)) ≅
+def smallEtalePushforwardUnitIso (hZ : IsThickening B S hS X Z.val) :
+    𝟭 (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) ≅
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).inverseImage ⋙
         (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward :=
   NatIso.ofComponents
@@ -509,8 +509,8 @@ def smallEtalePushforwardUnitIso (hZ : IsThickening B S hS X Z.1) :
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).adj.unit.naturality f)
 
 /-- `AlgebraicGeometry.Space.smallEtalePushforwardUnitIso` is the unit. -/
-theorem smallEtalePushforwardUnitIso_hom_app (hZ : IsThickening B S hS X Z.1)
-    (M : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+theorem smallEtalePushforwardUnitIso_hom_app (hZ : IsThickening B S hS X Z.val)
+    (M : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     (smallEtalePushforwardUnitIso B S hS Z hZ).hom.app M =
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).adj.unit.app M :=
   rfl
@@ -524,7 +524,7 @@ The isomorphism is strictly weaker than an isomorphism `c_* ≅ c'_*`: it is
 `AlgebraicGeometry.Space.agreeingPushforwardIso` which cancels the inclusion from it, and that
 needs the thickening hypothesis. -/
 def agreeingPushforwardWhiskerIso (c c' : X ⟶ W)
-    (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e) :
     (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward ⋙
@@ -533,7 +533,7 @@ def agreeingPushforwardWhiskerIso (c c' : X ⟶ W)
         (smallToposMorphismTypeU B S hS c').pushforward :=
   smallToposMorphismTypeU_comp B S hS (subspaceInclusion B S hS X Z) c ≪≫
     eqToIso (congrArg
-      (fun m : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W ↦
+      (fun m : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W ↦
         (smallToposMorphismTypeU B S hS m).pushforward) (h.trans h'.symm)) ≪≫
     (smallToposMorphismTypeU_comp B S hS (subspaceInclusion B S hS X Z) c').symm
 
@@ -549,8 +549,8 @@ This is the geometric field of a `AlgebraicGeometry.RingedToposHom.TwoIso` of
 `AlgebraicGeometry.Space.smallEtaleRingedToposHom` at `c` and at `c'`, for an **arbitrary**
 thickening; the structure-map field is what remains, and the implementation notes say what blocks
 it. -/
-def agreeingPushforwardIso (hZ : IsThickening B S hS X Z.1) (c c' : X ⟶ W)
-    (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+def agreeingPushforwardIso (hZ : IsThickening B S hS X Z.val) (c c' : X ⟶ W)
+    (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e) :
     (smallToposMorphismTypeU B S hS c).pushforward ≅
@@ -567,8 +567,8 @@ def agreeingPushforwardIso (hZ : IsThickening B S hS X Z.1) (c c' : X ⟶ W)
 consumers rewrite with it rather than unfold the definition.  **It is the only route to the
 components**: the same equation read at an object is a kernel timeout, as the implementation notes
 record. -/
-theorem agreeingPushforwardIso_hom (hZ : IsThickening B S hS X Z.1) (c c' : X ⟶ W)
-    (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+theorem agreeingPushforwardIso_hom (hZ : IsThickening B S hS X Z.val) (c c' : X ⟶ W)
+    (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e) :
     (agreeingPushforwardIso B S hS Z hZ c c' e h h').hom =
@@ -586,11 +586,11 @@ image along `c` of the unit, the whiskered comparison at the inverse image, and 
 direct image along `c'` of the unit.  At the structure sheaf the first two factors are the two
 factors of `AlgebraicGeometry.Space.structureSharpThroughThickening`, which is why the comorphism
 read through the thickening is what feeds the structure-map field of the 2-isomorphism. -/
-theorem agreeingPushforwardIso_hom_app (hZ : IsThickening B S hS X Z.1) (c c' : X ⟶ W)
-    (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+theorem agreeingPushforwardIso_hom_app (hZ : IsThickening B S hS X Z.val) (c c' : X ⟶ W)
+    (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e)
-    (M : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (M : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     (agreeingPushforwardIso B S hS Z hZ c c' e h h').hom.app M =
       (smallToposMorphismTypeU B S hS c).pushforward.map
           ((smallToposMorphismTypeU B S hS

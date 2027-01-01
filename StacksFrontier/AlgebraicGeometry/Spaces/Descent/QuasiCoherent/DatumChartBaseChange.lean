@@ -125,8 +125,8 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 /-- A morphism of modules which is the component of an isomorphism equal to the identity acts as
 the identity on a section.  Stated on variables. -/
 theorem hom_val_app_refl_congr {D₀ : AlgebraicSpaces B S hS}
-    {P : Modules.{u, u} B S hS D₀.1 D₀.2} {e : P ≅ P} (h : e = Iso.refl P) (ψ : P ⟶ P)
-    (hψ : ψ = e.hom) (U : SmallEtale B S hS D₀.1) (m : P.val.obj (.op U)) :
+    {P : Modules.{u, u} B S hS D₀.obj D₀.property} {e : P ≅ P} (h : e = Iso.refl P) (ψ : P ⟶ P)
+    (hψ : ψ = e.hom) (U : SmallEtale B S hS D₀.obj) (m : P.val.obj (.op U)) :
     ψ.val.app (.op U) m = m := by
   rw [hψ, h]
   rfl
@@ -148,7 +148,7 @@ the identity on a section. -/
 theorem transitionHom_id_apply (D : DescentDatum B S hS Yi f) {T : AlgebraicSpaces B S hS} (i : I)
     (v : T ⟶ pair B S hS Yi f i i) (w : T ⟶ Yi i)
     (hi : v ≫ pairFst B S hS Yi f i i = w) (hj : v ≫ pairSnd B S hS Yi f i i = w)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (m : ((modulePullback B S hS w).obj (D.F i)).val.obj (.op U)) :
     (transitionHom B S hS Yi f D i i v w w hi hj).val.app (.op U) m = m :=
   hom_val_app_refl_congr B S hS (transitionOn_refl B S hS Yi f D i v w hi hj)
@@ -162,7 +162,7 @@ written out, as in
 theorem transitionSect_id (D : DescentDatum B S hS Yi f) {T : AlgebraicSpaces B S hS} (i : I)
     (v : T ⟶ pair B S hS Yi f i i) (w : T ⟶ Yi i) (hw : IsEtale B S hS w.hom)
     (hi : v ≫ pairFst B S hS Yi f i i = w) (hj : v ≫ pairSnd B S hS Yi f i i = w)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS w hw).obj U))) :
     etaleSect B S hS w hw (D.F i) U
         ((transitionHom B S hS Yi f D i i v w w hi hj).val.app (.op U)
@@ -179,10 +179,10 @@ fourth agree, on a section, with the component of that fourth.  The four morphis
 identified with the four components by hypotheses, which is what lets a consumer state the
 conclusion in its own spelling of each of them. -/
 theorem hom_val_app_trans₃_congr {D₀ : AlgebraicSpaces B S hS}
-    {P Q R W : Modules.{u, u} B S hS D₀.1 D₀.2} {e₁ : P ≅ Q} {e₂ : Q ≅ R} {e₃ : R ≅ W}
+    {P Q R W : Modules.{u, u} B S hS D₀.obj D₀.property} {e₁ : P ≅ Q} {e₂ : Q ≅ R} {e₃ : R ≅ W}
     {E : P ≅ W} (h : e₁ ≪≫ e₂ ≪≫ e₃ = E) (ψ₁ : P ⟶ Q) (ψ₂ : Q ⟶ R) (ψ₃ : R ⟶ W) (ψ : P ⟶ W)
     (hψ₁ : ψ₁ = e₁.hom) (hψ₂ : ψ₂ = e₂.hom) (hψ₃ : ψ₃ = e₃.hom) (hψ : ψ = E.hom)
-    (U : SmallEtale B S hS D₀.1) (m : P.val.obj (.op U)) :
+    (U : SmallEtale B S hS D₀.obj) (m : P.val.obj (.op U)) :
     ψ.val.app (.op U) m = ψ₃.val.app (.op U) (ψ₂.val.app (.op U) (ψ₁.val.app (.op U) m)) := by
   subst hψ₁ hψ₂ hψ₃ hψ
   rw [← h]
@@ -216,7 +216,7 @@ theorem transitionHom_base_apply (D : DescentDatum B S hS Yi f)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
     (hi' : (w ≫ v) ≫ pairFst B S hS Yi f i j = w ≫ vi)
     (hj' : (w ≫ v) ≫ pairSnd B S hS Yi f i j = w ≫ vj)
-    (U : SmallEtale B S hS T'.1)
+    (U : SmallEtale B S hS T'.obj)
     (m : ((modulePullback B S hS (w ≫ vi)).obj (D.F i)).val.obj (.op U)) :
     etaleSect B S hS (w ≫ vj) hwvj (D.F j) U
         ((transitionHom B S hS Yi f D i j (w ≫ v) (w ≫ vi) (w ≫ vj) hi' hj').val.app
@@ -248,8 +248,8 @@ iterated inverse image, through the comparison of Stacks 03LU, is reading it bac
 second factor over the induced chart. -/
 theorem etaleSect_compIso_inv_etaleSectInv {C₁ T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T)
     (hw : IsEtale B S hS w.hom) (vi : T ⟶ C₁) (hvi : IsEtale B S hS vi.hom)
-    (hwvi : IsEtale B S hS (w ≫ vi).hom) (M : Modules.{u, u} B S hS C₁.1 C₁.2)
-    (U : SmallEtale B S hS T'.1)
+    (hwvi : IsEtale B S hS (w ≫ vi).hom) (M : Modules.{u, u} B S hS C₁.obj C₁.property)
+    (U : SmallEtale B S hS T'.obj)
     (s : M.val.obj (.op ((smallEtalePostcomp B S hS vi hvi).obj
       ((smallEtalePostcomp B S hS w hw).obj U)))) :
     etaleSect B S hS w hw ((modulePullback B S hS vi).obj M) U
@@ -285,7 +285,7 @@ theorem transitionSect_base (D : DescentDatum B S hS Yi f) {T T' : AlgebraicSpac
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
     (hi' : (w ≫ v) ≫ pairFst B S hS Yi f i j = w ≫ vi)
     (hj' : (w ≫ v) ≫ pairSnd B S hS Yi f i j = w ≫ vj)
-    (U : SmallEtale B S hS T'.1)
+    (U : SmallEtale B S hS T'.obj)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS vi hvi).obj
       ((smallEtalePostcomp B S hS w hw).obj U)))) :
     etaleSect B S hS (w ≫ vj) hwvj (D.F j) U
@@ -328,8 +328,8 @@ def transitionEtaleForm (D : DescentDatum B S hS Yi f) {T : AlgebraicSpaces B S 
 are variables, which is what lets a consumer cross from the composite spelling to its own in one
 definitional step. -/
 theorem val_app_trans₃_apply {D₀ : AlgebraicSpaces B S hS}
-    {P Q R W : Modules.{u, u} B S hS D₀.1 D₀.2} (α : P ⟶ Q) (β : Q ⟶ R) (γ : R ⟶ W)
-    (θ : P ⟶ W) (hθ : θ = α ≫ β ≫ γ) (U : SmallEtale B S hS D₀.1)
+    {P Q R W : Modules.{u, u} B S hS D₀.obj D₀.property} (α : P ⟶ Q) (β : Q ⟶ R) (γ : R ⟶ W)
+    (θ : P ⟶ W) (hθ : θ = α ≫ β ≫ γ) (U : SmallEtale B S hS D₀.obj)
     (m : P.val.obj (.op U)) :
     θ.val.app (.op U) m =
       γ.val.app (.op U) (β.val.app (.op U) (α.val.app (.op U) m)) :=
@@ -338,22 +338,23 @@ theorem val_app_trans₃_apply {D₀ : AlgebraicSpaces B S hS}
 /-- The étale restriction of a morphism of modules, read on a section over a chart of the source:
 restriction along an étale morphism is restriction of charts, so it is that morphism read over
 the composite chart.  Stated on variables. -/
-theorem etaleModulePullback_map_val_app_apply {C₁ T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T)
-    (hw : IsEtale B S hS w.hom) {P Q : Modules.{u, u} B S hS T.1 T.2} (θ : P ⟶ Q)
-    (U : SmallEtale B S hS T'.1) (m : P.val.obj (.op ((smallEtalePostcomp B S hS w hw).obj U))) :
+theorem etaleModulePullback_map_val_app_apply {T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T)
+    (hw : IsEtale B S hS w.hom) {P Q : Modules.{u, u} B S hS T.obj T.property} (θ : P ⟶ Q)
+    (U : SmallEtale B S hS T'.obj) (m : P.val.obj (.op ((smallEtalePostcomp B S hS w hw).obj U))) :
     ((etaleModulePullback.{u, u} B S hS w hw).map θ).val.app (.op U) m =
       θ.val.app (.op ((smallEtalePostcomp B S hS w hw).obj U)) m := rfl
 
 /-- A morphism of modules which is the component of an isomorphism equal to the identity is the
 identity.  Stated on variables. -/
-theorem hom_eq_id_of_refl {D₀ : AlgebraicSpaces B S hS} {P : Modules.{u, u} B S hS D₀.1 D₀.2}
+theorem hom_eq_id_of_refl {D₀ : AlgebraicSpaces B S hS}
+    {P : Modules.{u, u} B S hS D₀.obj D₀.property}
     {e : P ≅ P} (h : e = Iso.refl P) (ψ : P ⟶ P) (hψ : ψ = e.hom) : ψ = 𝟙 P :=
   hψ.trans (congrArg Iso.hom h)
 
 /-- An isomorphism conjugating the identity is the identity.  Stated on variables, so that the
 conjugate never has to be matched against a concrete term. -/
 theorem inv_comp_comp_hom_eq_id {D₀ : AlgebraicSpaces B S hS}
-    {P Q : Modules.{u, u} B S hS D₀.1 D₀.2} (e : P ≅ Q) (ψ : P ⟶ P) (hψ : ψ = 𝟙 P)
+    {P Q : Modules.{u, u} B S hS D₀.obj D₀.property} (e : P ≅ Q) (ψ : P ⟶ P) (hψ : ψ = 𝟙 P)
     (θ : Q ⟶ Q) (hθ : θ = e.inv ≫ ψ ≫ e.hom) : θ = 𝟙 Q := by
   subst hψ hθ
   simp
@@ -380,7 +381,7 @@ compose to the component of that third.  This is
 read on a section; as there, the three are variables identified with the three components by
 hypotheses. -/
 theorem hom_comp_congr {D₀ : AlgebraicSpaces B S hS}
-    {P Q R : Modules.{u, u} B S hS D₀.1 D₀.2} {e : P ≅ Q} {e' : Q ≅ R} {e'' : P ≅ R}
+    {P Q R : Modules.{u, u} B S hS D₀.obj D₀.property} {e : P ≅ Q} {e' : Q ≅ R} {e'' : P ≅ R}
     (h : e ≪≫ e' = e'') (ψ : P ⟶ Q) (ψ' : Q ⟶ R) (ψ'' : P ⟶ R)
     (hψ : ψ = e.hom) (hψ' : ψ' = e'.hom) (hψ'' : ψ'' = e''.hom) : ψ ≫ ψ' = ψ'' := by
   subst hψ hψ' hψ''
@@ -390,7 +391,8 @@ theorem hom_comp_congr {D₀ : AlgebraicSpaces B S hS}
 /-- Three isomorphisms conjugating a composable pair of morphisms carry their composite to the
 composite of the conjugates.  Stated on variables. -/
 theorem etaleForm_comp_congr {D₀ : AlgebraicSpaces B S hS}
-    {P P' Q Q' R R' : Modules.{u, u} B S hS D₀.1 D₀.2} (ei : P ≅ P') (ej : Q ≅ Q') (ek : R ≅ R')
+    {P P' Q Q' R R' : Modules.{u, u} B S hS D₀.obj D₀.property} (ei : P ≅ P') (ej : Q ≅
+        Q') (ek : R ≅ R')
     (ψij : P ⟶ Q) (ψjk : Q ⟶ R) (ψik : P ⟶ R) (h : ψij ≫ ψjk = ψik)
     (θij : P' ⟶ Q') (θjk : Q' ⟶ R') (θik : P' ⟶ R')
     (hij : θij = ei.inv ≫ ψij ≫ ej.hom) (hjk : θjk = ej.inv ≫ ψjk ≫ ek.hom)

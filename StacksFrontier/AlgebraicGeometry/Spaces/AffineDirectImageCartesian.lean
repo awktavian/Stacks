@@ -103,7 +103,7 @@ theorem Algebra.IsPushout.bijective_liftBaseChange_of_addEquiv
   have : IsScalarTower Sr Bb N' := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   let : Module R N' := Module.compHom N' (algebraMap R Bb)
   have : IsScalarTower R Sr N' := IsScalarTower.of_algebraMap_smul fun r x => by
-    show algebraMap Sr Bb (algebraMap R Sr r) • x = algebraMap R Bb r • x
+    change algebraMap Sr Bb (algebraMap R Sr r) • x = algebraMap R Bb r • x
     rw [IsScalarTower.algebraMap_apply R Sr Bb r]
   have : IsScalarTower R A N' := IsScalarTower.of_algebraMap_smul fun r x => by
     rw [← algebraMap_smul Bb (algebraMap R A r) x, ← IsScalarTower.algebraMap_apply]
@@ -138,65 +138,74 @@ The rings of global functions of the four charts form a pushout square
 `𝒪(V) ⊗_{𝒪(W)} M(W ×_X X') ≅ 𝒪(V ×_X X') ⊗_{𝒪(W ×_X X')} M(W ×_X X')`. -/
 theorem bijective_sectionsBaseChange_smallBaseChangeModulePushforward_of_isAffineHom
     (f : X' ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-    (M : Modules.{u, m} B S hS X'.1 X'.2) {V W : SmallEtale B S hS X.1} (k : V ⟶ W)
-    (hXW : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback W.1.hom)))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left))
+    (M : Modules.{u, m} B S hS X'.obj X'.property) {V W : SmallEtale B S hS X.obj} (k : V ⟶ W)
+    (hXW : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback W.obj.hom)))
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left))
     (hM : Function.Bijective (sectionsBaseChange M ((smallBaseChange B S hS f hf).map k))) :
-    Function.Bijective (sectionsBaseChange (F := X.1) (hF := X.2)
+    Function.Bijective (sectionsBaseChange (F := X.obj) (hF := X.property)
       ((smallBaseChangeModulePushforward B S hS f hf).obj M) k) := by
   let G := smallBaseChange B S hS f hf
-  let sW : chartRing B S hS X.1 X.2 W →+* chartRing B S hS X'.1 X'.2 (G.obj W) :=
+  let sW : chartRing B S hS X.obj X.property W →+* chartRing B S hS X'.obj X'.property (G.obj W) :=
     ((smallBaseChangeSharp B S hS f hf).hom.app (op W)).hom
-  let sV : chartRing B S hS X.1 X.2 V →+* chartRing B S hS X'.1 X'.2 (G.obj V) :=
+  let sV : chartRing B S hS X.obj X.property V →+* chartRing B S hS X'.obj X'.property (G.obj V) :=
     ((smallBaseChangeSharp B S hS f hf).hom.app (op V)).hom
-  let : Algebra (chartRing B S hS X.1 X.2 W) (chartRing B S hS X.1 X.2 V) := chartAlgebra k
-  let : Algebra (chartRing B S hS X.1 X.2 W) (chartRing B S hS X'.1 X'.2 (G.obj W)) :=
+  let : Algebra (chartRing B S hS X.obj X.property W) (chartRing B S hS X.obj X.property
+      V) := chartAlgebra k
+  let : Algebra (chartRing B S hS X.obj X.property W) (chartRing B S hS X'.obj X'.property
+      (G.obj W)) :=
     sW.toAlgebra
-  let : Algebra (chartRing B S hS X'.1 X'.2 (G.obj W)) (chartRing B S hS X'.1 X'.2 (G.obj V)) :=
+  let : Algebra (chartRing B S hS X'.obj X'.property (G.obj W)) (chartRing B S hS X'.obj X'.property
+      (G.obj V)) :=
     chartAlgebra (G.map k)
-  let : Algebra (chartRing B S hS X.1 X.2 V) (chartRing B S hS X'.1 X'.2 (G.obj V)) :=
+  let : Algebra (chartRing B S hS X.obj X.property V) (chartRing B S hS X'.obj X'.property
+      (G.obj V)) :=
     sV.toAlgebra
-  let : Algebra (chartRing B S hS X.1 X.2 W) (chartRing B S hS X'.1 X'.2 (G.obj V)) :=
+  let : Algebra (chartRing B S hS X.obj X.property W) (chartRing B S hS X'.obj X'.property
+      (G.obj V)) :=
     (sV.comp (chartRestrict k)).toAlgebra
   have hsq : (chartRestrict (G.map k)).comp sW = sV.comp (chartRestrict k) :=
     RingHom.ext fun x => ConcreteCategory.congr_hom
       ((smallBaseChangeSharp B S hS f hf).hom.naturality k.op).symm x
-  have : IsScalarTower (chartRing B S hS X.1 X.2 W) (chartRing B S hS X'.1 X'.2 (G.obj W))
-      (chartRing B S hS X'.1 X'.2 (G.obj V)) :=
+  have : IsScalarTower (chartRing B S hS X.obj X.property W) (chartRing B S hS X'.obj X'.property
+      (G.obj W))
+      (chartRing B S hS X'.obj X'.property (G.obj V)) :=
     IsScalarTower.of_algebraMap_eq fun r => (RingHom.congr_fun hsq r).symm
-  have : IsScalarTower (chartRing B S hS X.1 X.2 W) (chartRing B S hS X.1 X.2 V)
-      (chartRing B S hS X'.1 X'.2 (G.obj V)) :=
+  have : IsScalarTower (chartRing B S hS X.obj X.property W) (chartRing B S hS X.obj X.property V)
+      (chartRing B S hS X'.obj X'.property (G.obj V)) :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have : Algebra.IsPushout (chartRing B S hS X.1 X.2 W) (chartRing B S hS X.1 X.2 V)
-      (chartRing B S hS X'.1 X'.2 (G.obj W)) (chartRing B S hS X'.1 X'.2 (G.obj V)) := by
+  have : Algebra.IsPushout (chartRing B S hS X.obj X.property W) (chartRing B S hS X.obj
+      X.property V)
+      (chartRing B S hS X'.obj X'.property (G.obj W)) (chartRing B S hS X'.obj X'.property
+          (G.obj V)) := by
     refine (CommRingCat.isPushout_iff_isPushout.1 ?_).symm
     exact (isPushout_appTop_representablePullback B S hS f hf k hXW hV hW)
-  let : Module (chartRing B S hS X.1 X.2 W)
+  let : Module (chartRing B S hS X.obj X.property W)
       (((smallBaseChangeModulePushforward B S hS f hf).obj M).val.obj (op W)) :=
     (((smallBaseChangeModulePushforward B S hS f hf).obj M).val.obj (op W)).isModule
-  let : Module (chartRing B S hS X.1 X.2 V)
+  let : Module (chartRing B S hS X.obj X.property V)
       (((smallBaseChangeModulePushforward B S hS f hf).obj M).val.obj (op V)) :=
     (((smallBaseChangeModulePushforward B S hS f hf).obj M).val.obj (op V)).isModule
-  let : Module (chartRing B S hS X.1 X.2 W)
+  let : Module (chartRing B S hS X.obj X.property W)
       (((smallBaseChangeModulePushforward B S hS f hf).obj M).val.obj (op V)) :=
-    chartSectionsModule (F := X.1) (hF := X.2) ((smallBaseChangeModulePushforward B S hS f hf).obj
+    chartSectionsModule (F := X.obj) (hF :=
+        X.property) ((smallBaseChangeModulePushforward B S hS f hf).obj
         M) k
-  have : IsScalarTower (chartRing B S hS X.1 X.2 W) (chartRing B S hS X.1 X.2 V)
+  have : IsScalarTower (chartRing B S hS X.obj X.property W) (chartRing B S hS X.obj X.property V)
       (((smallBaseChangeModulePushforward B S hS f hf).obj M).val.obj (op V)) :=
-    chartSections_isScalarTower (F := X.1) (hF := X.2)
+    chartSections_isScalarTower (F := X.obj) (hF := X.property)
       ((smallBaseChangeModulePushforward B S hS f hf).obj M) k
-  let : Module (chartRing B S hS X'.1 X'.2 (G.obj W)) (M.val.obj (op (G.obj V))) :=
+  let : Module (chartRing B S hS X'.obj X'.property (G.obj W)) (M.val.obj (op (G.obj V))) :=
     chartSectionsModule M (G.map k)
-  have : IsScalarTower (chartRing B S hS X'.1 X'.2 (G.obj W))
-      (chartRing B S hS X'.1 X'.2 (G.obj V)) (M.val.obj (op (G.obj V))) :=
+  have : IsScalarTower (chartRing B S hS X'.obj X'.property (G.obj W))
+      (chartRing B S hS X'.obj X'.property (G.obj V)) (M.val.obj (op (G.obj V))) :=
     chartSections_isScalarTower M (G.map k)
   exact Algebra.IsPushout.bijective_liftBaseChange_of_addEquiv (chartRestrictLinear M (G.map k)) hM
-    (iR₂ := chartSectionsModule (F := X.1) (hF := X.2)
+    (iR₂ := chartSectionsModule (F := X.obj) (hF := X.property)
       ((smallBaseChangeModulePushforward B S hS f hf).obj M) k)
-    (iT₂ := chartSections_isScalarTower (F := X.1) (hF := X.2)
+    (iT₂ := chartSections_isScalarTower (F := X.obj) (hF := X.property)
       ((smallBaseChangeModulePushforward B S hS f hf).obj M) k)
-    (chartRestrictLinear (F := X.1) (hF := X.2)
+    (chartRestrictLinear (F := X.obj) (hF := X.property)
       ((smallBaseChangeModulePushforward B S hS f hf).obj M) k) (AddEquiv.refl _) (AddEquiv.refl _)
           (fun _ _ => rfl) (fun _ _ => rfl) (fun _ => rfl)
 
@@ -204,8 +213,8 @@ theorem bijective_sectionsBaseChange_smallBaseChangeModulePushforward_of_isAffin
 cartesian on affine charts.** -/
 theorem isCartesianOnAffineCharts_smallBaseChangeModulePushforward_of_isAffineHom
     (f : X' ⟶ X) (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    {M : Modules.{u, m} B S hS X'.1 X'.2} (hM : IsCartesianOnAffineCharts M) :
-    IsCartesianOnAffineCharts (F := X.1) (hF := X.2)
+    {M : Modules.{u, m} B S hS X'.obj X'.property} (hM : IsCartesianOnAffineCharts M) :
+    IsCartesianOnAffineCharts (F := X.obj) (hF := X.property)
       ((smallBaseChangeModulePushforward B S hS f hf).obj M) := fun W V hW hV k =>
   bijective_sectionsBaseChange_smallBaseChangeModulePushforward_of_isAffineHom f hf M k
     (isAffine_smallBaseChange_obj B S hS f hf haff W hW) hV hW
@@ -216,16 +225,16 @@ theorem isCartesianOnAffineCharts_smallBaseChangeModulePushforward_of_isAffineHo
 for the direct image along base change of charts. -/
 theorem isQuasicoherentOnSite_smallBaseChangeModulePushforward_of_isAffineHom
     (f : X' ⟶ X) (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    {M : Modules.{u, u} B S hS X'.1 X'.2} (hM : M.IsQuasicoherentOnSite) :
+    {M : Modules.{u, u} B S hS X'.obj X'.property} (hM : M.IsQuasicoherentOnSite) :
     ((smallBaseChangeModulePushforward B S hS f hf).obj M).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isCartesianOnAffineCharts _
     (isCartesianOnAffineCharts_smallBaseChangeModulePushforward_of_isAffineHom f hf haff
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.1 X'.2 M hM))
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.obj X'.property M hM))
 
 /-- **The quasi-coherence assertion of Stacks 07U8.** The direct image of Stacks 03LU of a
 quasi-coherent module along an affine morphism of algebraic spaces is quasi-coherent. -/
 theorem isQuasicoherentOnSite_modulePushforward_of_isAffineHom' (f : X' ⟶ X)
-    (haff : IsAffineHom B S hS f.hom) {M : Modules.{u, u} B S hS X'.1 X'.2}
+    (haff : IsAffineHom B S hS f.hom) {M : Modules.{u, u} B S hS X'.obj X'.property}
     (hM : M.IsQuasicoherentOnSite) :
     ((modulePushforward B S hS f).obj M).IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso

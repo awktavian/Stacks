@@ -58,11 +58,11 @@ theorem exists_comp_eq_of_isAmple_of_isIso_unitToPushforwardObjUnit_left [Surjec
       (structureSheafRing Y.toRingedSpace).property L (n : ℤ)).sections //
     IsAffineOpen (Stacks.SheafOfModules.nonvanishingOpen (X := Y.toRingedSpace) _ s)}
   let V : ι → Y.Opens := fun i =>
-    Stacks.SheafOfModules.nonvanishingOpen (X := Y.toRingedSpace) _ i.2.1
+    Stacks.SheafOfModules.nonvanishingOpen (X := Y.toRingedSpace) _ i.2.val
   let V₀ : ι → Y₀.Opens := fun i =>
-    Stacks.SheafOfModules.nonvanishingOpen (X := Y₀.toRingedSpace) _ (key i.1 i.2.1).choose
-  have hV₀ : ∀ i, d ⁻¹ᵁ V₀ i = c ⁻¹ᵁ V i := fun i => (key i.1 i.2.1).choose_spec.symm
-  refine exists_comp_eq d c V₀ V (fun i => i.2.2) (fun i => (hV₀ i).le) (fun i => ?_) ?_
+    Stacks.SheafOfModules.nonvanishingOpen (X := Y₀.toRingedSpace) _ (key i.1 i.2.val).choose
+  have hV₀ : ∀ i, d ⁻¹ᵁ V₀ i = c ⁻¹ᵁ V i := fun i => (key i.1 i.2.val).choose_spec.symm
+  refine exists_comp_eq d c V₀ V (fun i => i.2.property) (fun i => (hV₀ i).le) (fun i => ?_) ?_
   · have hO : IsIso (C := Y₀.Modules)
         (SheafOfModules.unitToPushforwardObjUnit d.toRingCatSheafHom) := hd
     let e := ((Scheme.Modules.toPresheaf Y₀).mapIso (@asIso _ _ _ _ _ hO)).app (op (V₀ i))
@@ -71,7 +71,7 @@ theorem exists_comp_eq_of_isAmple_of_isIso_unitToPushforwardObjUnit_left [Surjec
     obtain ⟨x, rfl⟩ := d.surjective y₀
     obtain ⟨n, -, s, hxs, haff⟩ := hL.exists_affine_nonvanishingLocus (c x)
     refine Opens.mem_iSup.2 ⟨⟨n, s, haff⟩, ?_⟩
-    show x ∈ d ⁻¹ᵁ V₀ ⟨n, s, haff⟩
+    change x ∈ d ⁻¹ᵁ V₀ ⟨n, s, haff⟩
     rw [hV₀]
     exact hxs
 

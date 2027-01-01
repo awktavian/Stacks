@@ -64,13 +64,13 @@ morphism, with the tensor product sheaf matched with the monoidal product by
 `AlgebraicGeometry.Space.modulesTensorObjIso` on each side. -/
 @[stacks 03EL "for the small étale ringed topoi of a morphism of algebraic spaces"]
 noncomputable def modulePullbackTensorIso (f : X ⟶ Y)
-    (G G' : Modules.{u, u} B S hS Y.1 Y.2) :
+    (G G' : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).obj (G ⊗ G') ≅
       (modulePullback B S hS f).obj G ⊗ (modulePullback B S hS f).obj G' :=
-  (modulePullback B S hS f).mapIso (modulesTensorObjIso B S hS Y.1 Y.2 G G') ≪≫
+  (modulePullback B S hS f).mapIso (modulesTensorObjIso B S hS Y.obj Y.property G G') ≪≫
     (Stacks.SheafOfModules.pullbackTensorIso
       (smallEtaleRingedToposModulesHom B S hS f)).app (G, G') ≪≫
-    (modulesTensorObjIso B S hS X.1 X.2 ((modulePullback B S hS f).obj G)
+    (modulesTensorObjIso B S hS X.obj X.property ((modulePullback B S hS f).obj G)
       ((modulePullback B S hS f).obj G')).symm
 
 /-- The comparison of `φ^*(F ⊗_{𝒪_X} f^*G)` with `φ^*F ⊗_{𝒪_{X'}} (φ ≫ f)^*G`, for
@@ -79,7 +79,7 @@ noncomputable def modulePullbackTensorIso (f : X ⟶ Y)
 It is the monoidality of the inverse image along `φ` followed, in the second factor, by the
 composition comparison `φ^*f^*G ≅ (φ ≫ f)^*G` of Stacks 03LU. -/
 noncomputable def modulePullbackTensorCompIso (φ : X' ⟶ X) (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS φ).obj (F ⊗ (modulePullback B S hS f).obj G) ≅
       (modulePullback B S hS φ).obj F ⊗ (modulePullback B S hS (φ ≫ f)).obj G :=
   modulePullbackTensorIso B S hS φ F ((modulePullback B S hS f).obj G) ≪≫

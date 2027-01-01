@@ -89,14 +89,15 @@ makes it a cartesian square for `f'` over `V`, and the pullback of `L` to its up
 is the pullback of `L'` by `AlgebraicGeometry.Space.baseChangeModuleCompIso`. -/
 theorem isAmpleOnBaseChange_of_isPullback {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     {g : Y' ⟶ Y} {p : X' ⟶ X} {f' : X' ⟶ Y'} (hsq : IsPullback p f' f g)
-    (L : Modules.{u, u} B S hS X.1 X.2) (V : BigFppfOver B S hS) (t : yoneda.obj V ⟶ Y'.1)
+    (L : Modules.{u, u} B S hS X.obj X.property) (V : BigFppfOver B S hS) (t : yoneda.obj V
+        ⟶ Y'.obj)
     (h : IsAmpleOnBaseChange B S hS f' ((modulePullback B S hS p).obj L) V t) :
     IsAmpleOnBaseChange B S hS f L V (t ≫ g.hom) := by
   have hsq' : IsPullback p.hom f'.hom f.hom g.hom := AlgebraicSpaces.isPullback_hom B S hS hsq
   obtain ⟨⟨U₀, q₀, p₀, hsq₀⟩, hamp⟩ := h
   refine ⟨⟨U₀, q₀, p₀ ≫ p.hom, hsq₀.paste_horiz hsq'⟩, fun U pU q htest => ?_⟩
   obtain ⟨pU', hsq₂, hpU⟩ :
-      ∃ pU' : yoneda.obj U ⟶ X'.1, IsPullback pU' (yoneda.map q) f'.hom t ∧ pU' ≫ p.hom = pU :=
+      ∃ pU' : yoneda.obj U ⟶ X'.obj, IsPullback pU' (yoneda.map q) f'.hom t ∧ pU' ≫ p.hom = pU :=
     ⟨_, htest.of_right' hsq', hsq'.lift_fst _ _ _⟩
   obtain ⟨hInv, hAmp⟩ := hamp U pU' q hsq₂
   have := hInv
@@ -133,7 +134,7 @@ section Fpqc
 variable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {I : Type v}
   {Yᵢ Xᵢ : I → AlgebraicSpaces B S hS} {gᵢ : ∀ i, Yᵢ i ⟶ Y} {fᵢ : ∀ i, Xᵢ i ⟶ Yᵢ i}
   {pᵢ : ∀ i, Xᵢ i ⟶ X} (hsq : ∀ i, IsPullback (pᵢ i) (fᵢ i) f (gᵢ i))
-  (L : Modules.{u, u} B S hS X.1 X.2)
+  (L : Modules.{u, u} B S hS X.obj X.property)
 
 include hsq
 
@@ -163,7 +164,7 @@ theorem exists_affineFpqcRefinement_isAmpleOnBaseChange
     (hfpqc : IsFpqcCovering B S hS fun i => (gᵢ i).hom)
     (h : ∀ i, IsRelativelyAmple B S hS (fᵢ i) ((modulePullback B S hS (pᵢ i)).obj L))
     (T : BigAffineFppf B S hS)
-    (g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj T) ⟶ Y.1) :
+    (g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj T) ⟶ Y.obj) :
     ∃ U : PreZeroHypercover.{u + 1} T, Finite U.I₀ ∧
       Presieve.map (BigAffineFppf.toScheme B S hS) U.presieve₀ ∈
         Scheme.fpqcPrecoverage ((BigAffineFppf.toScheme B S hS).obj T) ∧
@@ -190,8 +191,9 @@ and at such a scheme it is
 @[stacks 0D3C "full equivalence, with the hypotheses of the source: L invertible and the
 family an fpqc covering"]
 theorem isRelativelyAmple_iff_forall_isRelativelyAmple_baseChange
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
     (hfpqc : IsFpqcCovering B S hS fun i => (gᵢ i).hom) :
     IsRelativelyAmple B S hS f L ↔
       ∀ i, IsRelativelyAmple B S hS (fᵢ i) ((modulePullback B S hS (pᵢ i)).obj L) := by
@@ -199,7 +201,7 @@ theorem isRelativelyAmple_iff_forall_isRelativelyAmple_baseChange
     fun h => ?_⟩
   -- the covering, as a covering of the fpqc precoverage of algebraic spaces
   have hR : Presieve.ofArrows Yᵢ gᵢ ∈ Topology.precoverage.{u, v} .fpqc B S hS Y :=
-    ⟨I, Yᵢ, gᵢ, rfl, Y.2, fun i => (Yᵢ i).2, hfpqc⟩
+    ⟨I, Yᵢ, gᵢ, rfl, Y.property, fun i => (Yᵢ i).property, hfpqc⟩
   -- `f` is quasi-compact and separated, these being fpqc local on the base (041L, 0421)
   have := quasiCompact_isLocalAtTarget_fpqc.{u, v} B S hS
   have := separated_isLocalAtTarget_fpqc.{u, v} B S hS

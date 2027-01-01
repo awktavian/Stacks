@@ -85,12 +85,12 @@ variable (p : 𝒳 ⥤ 𝒮) [∀ U : 𝒮, EssentiallySmall.{w} (p.Fiber U)]
 small model of that fibre: its image under the inverse of `CategoryTheory.equivSmallModel`, read
 as an object of `𝒳`. -/
 noncomputable def fibreRepresentative (i : Σ U : 𝒮, SmallModel.{w} (p.Fiber U)) : 𝒳 :=
-  ((equivSmallModel.{w} (p.Fiber i.1)).inverse.obj i.2).1
+  ((equivSmallModel.{w} (p.Fiber i.1)).inverse.obj i.2).val
 
 /-- A representative attached to an object of the small model of `𝒳_U` lies over `U`. -/
 lemma fibreRepresentative_proj (i : Σ U : 𝒮, SmallModel.{w} (p.Fiber U)) :
     p.obj (p.fibreRepresentative i) = i.1 :=
-  ((equivSmallModel.{w} (p.Fiber i.1)).inverse.obj i.2).2
+  ((equivSmallModel.{w} (p.Fiber i.1)).inverse.obj i.2).property
 
 /-- The full subcategory `𝒳_small` of Stacks 03ZZ: the objects of `𝒳` that are chosen
 representatives of isomorphism classes of the fibres of `p`. -/
@@ -110,7 +110,7 @@ lemma isoOverId_fibreRepresentatives (X : 𝒳) : IsoOverId p p.fibreRepresentat
   refine ⟨p.fibreRepresentative ⟨p.obj X, (equivSmallModel.{w} (p.Fiber (p.obj X))).functor.obj
       ⟨X, rfl⟩⟩, ⟨_⟩, (Fiber.fiberInclusion (p := p) (S := p.obj X)).mapIso
       ((equivSmallModel.{w} (p.Fiber (p.obj X))).unitIso.app ⟨X, rfl⟩), ?_⟩
-  exact ((equivSmallModel.{w} (p.Fiber (p.obj X))).unitIso.app ⟨X, rfl⟩).hom.2
+  exact ((equivSmallModel.{w} (p.Fiber (p.obj X))).unitIso.app ⟨X, rfl⟩).hom.property
 
 /-- Each fibre of the cutdown is a set at the universe of condition (4): the fibre over `U` is
 covered by the small model of `𝒳_U`. -/
@@ -148,7 +148,7 @@ theorem IsStack.fibreRepresentatives (J : GrothendieckTopology 𝒮) (hp : p.IsS
   · intro _ _ Y _ _ _ _ _
     exact p.isoOverId_fibreRepresentatives Y
   · intro _ _ _ _ _ X _
-    exact p.isoOverId_fibreRepresentatives X.1
+    exact p.isoOverId_fibreRepresentatives X.val
 
 end CategoryTheory.Functor
 

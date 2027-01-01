@@ -140,7 +140,7 @@ public theorem coeffToAway_eq_mk (r : R) :
 /-- The affine coordinate `T_j / T_i`. -/
 public def chartCoord (j : {j : Fin (n + 1) // j ≠ i}) :
     Away (polyGrading R n) (MvPolynomial.X i) :=
-  Away.mk (polyGrading R n) (X_mem_one R n i) 1 (MvPolynomial.X j.1) (X_mem_smul R n j.1)
+  Away.mk (polyGrading R n) (X_mem_one R n i) 1 (MvPolynomial.X j.val) (X_mem_smul R n j.val)
 
 /-- The comparison `R[Y_j : j ≠ i] → R[T]_{(Tᵢ)}`, sending `Y_j` to the affine coordinate
 `T_j / T_i`. -/
@@ -169,9 +169,9 @@ public def setOneHom :
 
 /-- The substitution `setOneHom` sends `T_j` to `Y_j` for `j ≠ i`. -/
 @[simp] public theorem setOneHom_X_ne (j : {j : Fin (n + 1) // j ≠ i}) :
-    setOneHom R n i (MvPolynomial.X j.1) = MvPolynomial.X j := by
+    setOneHom R n i (MvPolynomial.X j.val) = MvPolynomial.X j := by
   simp only [setOneHom, MvPolynomial.eval₂Hom_X']
-  exact dite_eq_right j.2
+  exact dite_eq_right j.property
 
 /-- The substitution `setOneHom` fixes constants. -/
 @[simp] public theorem setOneHom_C (r : R) :
@@ -231,29 +231,29 @@ that occurs in the numerator turns `(∏_k T_k^{a_k}) / Tᵢ^a` with `∑_k a_k 
 public theorem chartHom_prod_X (ak : Fin (n + 1) → ℕ) (a : ℕ) (hsum : ∑ k, ak k = a)
     (ha : (∏ k, (MvPolynomial.X k : MvPolynomial (Fin (n + 1)) R) ^ ak k) ∈
       polyGrading R n (a • 1)) :
-    chartHom R n i (∏ j : {j : Fin (n + 1) // j ≠ i}, MvPolynomial.X j ^ ak j.1) =
+    chartHom R n i (∏ j : {j : Fin (n + 1) // j ≠ i}, MvPolynomial.X j ^ ak j.val) =
       Away.mk (polyGrading R n) (X_mem_one R n i) a
         (∏ k, (MvPolynomial.X k : MvPolynomial (Fin (n + 1)) R) ^ ak k) ha := by
   have hprod : (∏ k, (MvPolynomial.X k : MvPolynomial (Fin (n + 1)) R) ^ ak k) =
       MvPolynomial.X i ^ ak i *
         ∏ j : {j : Fin (n + 1) // j ≠ i},
-          (MvPolynomial.X j.1 : MvPolynomial (Fin (n + 1)) R) ^ ak j.1 := by
+          (MvPolynomial.X j.val : MvPolynomial (Fin (n + 1)) R) ^ ak j.val := by
     exact Fintype.prod_eq_mul_prod_subtype_ne
       (fun k => (MvPolynomial.X k : MvPolynomial (Fin (n + 1)) R) ^ ak k) i
-  have hsum' : ak i + ∑ j : {j : Fin (n + 1) // j ≠ i}, ak j.1 = a := by
+  have hsum' : ak i + ∑ j : {j : Fin (n + 1) // j ≠ i}, ak j.val = a := by
     rw [← hsum]
     exact (Fintype.sum_eq_add_sum_subtype_ne ak i).symm
   rw [map_prod]
   simp only [map_pow, chartHom_X, chartCoord]
   rw [HomogeneousLocalization.ext_iff_val]
   rw [show (∏ j : {j : Fin (n + 1) // j ≠ i},
-        Away.mk (polyGrading R n) (X_mem_one R n i) 1 (MvPolynomial.X j.1) (X_mem_smul R n j.1)
-          ^ ak j.1).val
+        Away.mk (polyGrading R n) (X_mem_one R n i) 1 (MvPolynomial.X j.val) (X_mem_smul R n j.val)
+          ^ ak j.val).val
       = algebraMap (Away (polyGrading R n) (MvPolynomial.X i))
           (Localization (Submonoid.powers (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R)))
           (∏ j : {j : Fin (n + 1) // j ≠ i},
-            Away.mk (polyGrading R n) (X_mem_one R n i) 1 (MvPolynomial.X j.1)
-              (X_mem_smul R n j.1) ^ ak j.1) from
+            Away.mk (polyGrading R n) (X_mem_one R n i) 1 (MvPolynomial.X j.val)
+              (X_mem_smul R n j.val) ^ ak j.val) from
       (HomogeneousLocalization.algebraMap_apply _).symm, map_prod]
   simp only [map_pow, HomogeneousLocalization.algebraMap_apply, Away.val_mk,
     Localization.mk_pow, Localization.mk_prod]
@@ -276,7 +276,7 @@ public theorem chartHom_surjective : Function.Surjective (chartHom R n i) := by
   induction hz using Submodule.span_induction with
   | mem x hx =>
       obtain ⟨b, ak, hai, rfl⟩ := hx
-      exact ⟨∏ j : {j : Fin (n + 1) // j ≠ i}, MvPolynomial.X j ^ ak j.1,
+      exact ⟨∏ j : {j : Fin (n + 1) // j ≠ i}, MvPolynomial.X j ^ ak j.val,
         chartHom_prod_X R n i ak b (by simpa using hai) _⟩
   | zero => exact ⟨0, map_zero _⟩
   | add x y hx hy ihx ihy =>

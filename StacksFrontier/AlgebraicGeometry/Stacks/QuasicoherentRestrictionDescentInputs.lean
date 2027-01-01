@@ -70,7 +70,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
 
 /-! ### The quasi-inverse, named -/
 
@@ -78,7 +78,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 (`CategoryTheory.Functor.leftAdjoint`) of restriction to the small étale site of the algebraic
 space `X` representing `𝒳`, at the module universe `max u m`. -/
 noncomputable def projectionModulePullback :
-    Modules.{u, max u m} B S hS X.1 X.2 ⥤
+    Modules.{u, max u m} B S hS X.obj X.property ⥤
       SheafOfModules.{max u m} (FibredSite.ringStructureSheafCore B S hS p hp .etale) :=
   letI := isRightAdjoint_moduleRestriction'.{u, v, w, m} B S hS X p hp e
   (moduleRestriction.{u, v, w, max u m} B S hS X p hp e).leftAdjoint
@@ -105,7 +105,7 @@ on the underlying `𝒪_X`-modules.  Since `AlgebraicGeometry.FibredSite.toSiteM
 faithful and changes neither the underlying presheaf of modules nor the morphisms, this says that
 `π_X^*𝒢` is quasi-coherent in the sense of Stacks 06WG for quasi-coherent `𝒢`. -/
 abbrev ProjectionPullbackPreservesQuasicoherent : Prop :=
-  ∃ Pq : QuasicoherentSheaves.{u, max u m} B S hS X.1 X.2 ⥤
+  ∃ Pq : QuasicoherentSheaves.{u, max u m} B S hS X.obj X.property ⥤
       FibredSite.quasicoherentModules.{u, v, w, max u m} B S hS p hp,
     Nonempty (Pq ⋙ FibredSite.toSiteModules B S hS p hp .etale ≅
       (quasicoherentModulesProperty.{u, max u m} B S hS X).ι ⋙

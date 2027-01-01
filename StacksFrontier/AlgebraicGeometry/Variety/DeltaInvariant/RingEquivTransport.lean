@@ -72,16 +72,16 @@ def integralClosureFractionRingCongr
       algebraMap S (FractionRing R) := rfl
   let f : integralClosure R (FractionRing R) →+*
       integralClosure S (FractionRing S) :=
-    { toFun := fun x => ⟨eK x.1,
-        (e.isIntegral_iff hRS (eK x.1)).mp ((isIntegral_algEquiv eKR).mpr x.2)⟩
+    { toFun := fun x => ⟨eK x.val,
+        (e.isIntegral_iff hRS (eK x.val)).mp ((isIntegral_algEquiv eKR).mpr x.property)⟩
       map_one' := Subtype.ext (by simp)
       map_mul' := fun _ _ => Subtype.ext (by simp)
       map_zero' := Subtype.ext (by simp)
       map_add' := fun _ _ => Subtype.ext (by simp) }
   exact RingEquiv.ofBijective f
     ⟨fun x y h => Subtype.ext (eK.injective (congrArg Subtype.val h)),
-      fun y => ⟨⟨eK.symm y.1, (e.symm.isIntegral_iff hSR (eK.symm y.1)).mp
-        ((isIntegral_algEquiv eKS).mpr y.2)⟩, Subtype.ext (eK.apply_symm_apply y.1)⟩⟩
+      fun y => ⟨⟨eK.symm y.val, (e.symm.isIntegral_iff hSR (eK.symm y.val)).mp
+        ((isIntegral_algEquiv eKS).mpr y.property)⟩, Subtype.ext (eK.apply_symm_apply y.val)⟩⟩
 
 /-- The transport of the integral closure along `e : R ≃+* S` commutes with the canonical maps
 from the base rings. -/

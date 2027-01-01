@@ -46,12 +46,14 @@ is a base change of `i`, hence a surjective closed immersion. So the left-hand o
 is controlled by `a`, is a thickening of the right-hand object, whose shape is what affineness
 respectively representability of `b` asks about — and transferring either shape *up* a thickening
 of algebraic spaces is Stacks 07VT, that an algebraic space receiving a surjective universally
-closed morphism from an affine scheme is affine. The library form of Stacks 07VT,
-`AlgebraicGeometry.Space.isAffineSpace_of_isSurjective_of_universallyClosed`, carries three
+closed morphism from an affine scheme is affine. Stacks 07VT is proved outright as
+`AlgebraicGeometry.Space.isAffineSpace_of_isSurjective_of_universallyClosed_of_isAffineSpace`,
+but the statements here go through its conditional form
+`AlgebraicGeometry.Space.isAffineSpace_of_isSurjective_of_universallyClosed`, which carries three
 hypotheses, and so does Stacks 05ZR through
 `AlgebraicGeometry.Space.isRepresentable_of_isIntegralHom_of_bijective`; they are passed through
 here unchanged and used for nothing else, so the three implications from the thin side are exactly
-as conditional as Stacks 07VT and no more. The three implications *to* the thin side — from `b` to
+as conditional as that form and no more. The three implications *to* the thin side — from `b` to
 `a` — are unconditional, and are a cancellation along the square: `a ≫ j = i ≫ b` has the property
 because `i` and `j` do, and then `j` separated (parts (1) and (5)) respectively `j` a monomorphism
 (part (9)) cancels it off the back.
@@ -64,8 +66,8 @@ conjunction of part (1) with part (4), and part (4) is already proved, unconditi
 ## Main results
 
 **None of the three thickening statements below is registered.** Each carries the three
-hypotheses of the library's Stacks 07VT, and one of them, `h07SQ`, is Stacks 07SQ with no bound
-on the index set, which is false in this development (an index as large as the site's size
+hypotheses of the conditional form of Stacks 07VT, and one of them, `h07SQ`, is Stacks 07SQ with no
+bound on the index set, which is false in this development (an index as large as the site's size
 cutoff can have the empty space as limit with no affine stage). They are therefore
 stated as conditional lemmas without a `@[stacks 09ZY …]` attribute.
 
@@ -118,6 +120,17 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_AffineIntegralRepresentableTransfer :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- The limit of a cospan of presheaves on the big fppf site over `S`, found directly. -/
+local instance (priority := high) hasPullback_presheaf_AffineIntegralRepresentableTransfer
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-! ### From an isomorphism with a representable presheaf to a cartesian square -/
 
@@ -383,7 +396,7 @@ end Square
 
 section Thickening
 
-variable {X Y : AlgebraicSpaces B S hS} {G : Subfunctor X.1} {H : Subfunctor Y.1}
+variable {X Y : AlgebraicSpaces B S hS} {G : Subfunctor X.obj} {H : Subfunctor Y.obj}
 
 /-- **Stacks 09ZY, part (1).** In a morphism of thickenings of algebraic spaces over `S` the
 morphism on the closed subspaces is affine if and only if the morphism on the ambient spaces
@@ -405,7 +418,7 @@ theorem isAffineHom_iff_isAffineHom_of_isThickening
       IsFinitePresentation B S hS g → IsSurjective B S hS g → IsAffineSpace B S hS X₀ →
       IsAffineSpace B S hS Y₀) :
     IsAffineHom B S hS f.left ↔ IsAffineHom B S hS f.right :=
-  isAffineHom_iff_isAffineHom_of_isClosedImmersion_square B S hS hG.1.1 X.2 Y.2
+  isAffineHom_iff_isAffineHom_of_isClosedImmersion_square B S hS hG.1.1 X.property Y.property
     f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f) h09YA h07SQ hFinitePresentation
 
 /-- **Stacks 09ZY, part (5).** In a morphism of thickenings of algebraic spaces over `S` the
@@ -428,7 +441,8 @@ theorem isIntegralHom_iff_isIntegralHom_of_isThickening
       IsFinitePresentation B S hS g → IsSurjective B S hS g → IsAffineSpace B S hS X₀ →
       IsAffineSpace B S hS Y₀) :
     IsIntegralHom B S hS f.left ↔ IsIntegralHom B S hS f.right :=
-  isIntegralHom_iff_isIntegralHom_of_isClosedImmersion_square B S hS hG.1.1 X.2 hH.1.1 Y.2
+  isIntegralHom_iff_isIntegralHom_of_isClosedImmersion_square B S hS hG.1.1 X.property hH.1.1
+    Y.property
     f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f) h09YA h07SQ hFinitePresentation
 
 /-- **Stacks 09ZY, part (9).** In a morphism of thickenings of algebraic spaces over `S` the
@@ -452,7 +466,8 @@ theorem relativelyRepresentable_iff_relativelyRepresentable_of_isThickening
       IsAffineSpace B S hS Y₀) :
     yoneda.relativelyRepresentable f.left ↔ yoneda.relativelyRepresentable f.right :=
   relativelyRepresentable_iff_relativelyRepresentable_of_isClosedImmersion_square B S hS
-    hG.1.1 X.2 Y.2 f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f) h09YA h07SQ hFinitePresentation
+    hG.1.1 X.property Y.property f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w
+        f) h09YA h07SQ hFinitePresentation
 
 end Thickening
 

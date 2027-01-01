@@ -1,7 +1,7 @@
 module
 
 public import
-  StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedLimit.TruncationTowerConvergenceUnconditional
+StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedLimit.TruncationTowerConvergenceUnconditional
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -55,21 +55,24 @@ Here `R lim τ_{≥ -n} E` is an object `L` with a distinguished triangle
 the product projections are the truncation maps `E ⟶ τ_{≥ -n} E`. -/
 @[stacks 0D6P]
 theorem isIso_to_isDerivedLimit_truncGETower_of_vanishing_uniform
-    (O : Sheaf J RingCat.{r})
-    (E : DerivedCategory (SheafOfModules.{max u v r w} O))
-    (d : ℤ) (hd : 0 ≤ d) (B : Set C)
-    (basisCover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
-      𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
-    (vanishing : ∀ (V : C), B V → ∀ (p : ℕ), d < (p : ℤ) → ∀ (q : ℤ), q < 0 →
-      IsZero (@moduleCohomology C instC J O hasSheafifyMax.{u, v, r, w}
-        wEqualsLocallyBijectiveMax.{u, v, r, w}
+    (O : Sheaf J RingCat.{r}) :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+    ∀ (E : DerivedCategory (SheafOfModules.{max u v r w} O))
+    (d : ℤ) (_ : 0 ≤ d) (B : Set C)
+    (_ : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
+      𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
+    (_ : ∀ (V : C), V ∈ B → ∀ (p : ℕ), d < (p : ℤ) → ∀ (q : ℤ), q < 0 →
+      IsZero (@moduleCohomology C instC J O
+        SiteModules.site_hasSheafify_addCommGrp.{u, v, max r w}
+        SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, max r w}
         (SiteModules.moduleSheavesEnoughInjectives.{u, v, r, w} O) V p
         ((DerivedCategory.homologyFunctor (SheafOfModules.{max u v r w} O) q).obj E)))
     (L : DerivedCategory (SheafOfModules.{max u v r w} O))
     (c : E ⟶ L)
     (q : L ⟶ ∏ᶜ fun n : ℕ ↦
       (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).obj ⟨n⟩)
-    (hL : ∃ δ : (∏ᶜ fun n : ℕ ↦
+    (_ : ∃ δ : (∏ᶜ fun n : ℕ ↦
         (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).obj ⟨n⟩) ⟶
           L⟦(1 : ℤ)⟧,
       Triangle.mk q (Pi.lift fun n : ℕ ↦
@@ -81,16 +84,19 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_vanishing_uniform
             (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).map
               (homOfLE (Nat.le_succ n)).op) δ ∈
         distTriang (DerivedCategory (SheafOfModules.{max u v r w} O)))
-    (hc : ∀ n : ℕ, c ≫ q ≫
+    (_ : ∀ n : ℕ, c ≫ q ≫
       Pi.π (fun n : ℕ ↦
         (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).obj ⟨n⟩) n =
-        (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E) :
+        (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E),
     IsIso c := by
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+  intro E d hd B basisCover vanishing L c q hL hc
   classical
   obtain ⟨δ, hL⟩ := hL
   refine isIso_to_isDerivedLimit_truncGETower_of_vanishing O E B basisCover
     (fun _ _ m ↦ d + max 0 m)
-    (fun V _ ↦ {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, B (𝒰.X i)})
+    (fun V _ ↦ {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, 𝒰.X i ∈ B})
     (fun _ _ _ h𝒰 ↦ h𝒰.1) ?_
     (fun _ _ _ h𝒰 i p m hm ↦ vanishing _ (h𝒰.2 i) p (by omega) _ (by omega))
     L c q δ hL hc

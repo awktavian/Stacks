@@ -60,10 +60,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
 
 /-- **The chartwise transpose of the map of defining ideal sheaves is the chartwise map.**  This
@@ -80,12 +80,12 @@ theorem modulePullbackHomFMap_idealSheafMap :
 functions.**  On a commutative diagram `d` of étale scheme charts, the value of
 `AlgebraicGeometry.Space.idealSheafMap` on the unit section of a regular function `s` in the
 defining ideal of `Z'` is the pullback of `s` along the vertical morphism of `d`. -/
-theorem idealSheafMap_unitSection_coe (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+theorem idealSheafMap_unitSection_coe (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (definingIdealSheaf B S hS X' Z').toSheafOfModules.val.obj (op d.V)) :
     (((idealSheafMap B S hS Z Z' g f hsq).val.app (op d.U)
         (modulePullbackUnitSection B S hS g
-          (definingIdealSheaf B S hS X' Z').toSheafOfModules d s)) : ToType _).1 =
-      chartDiagramPullback B S hS g d s.1 := by
+          (definingIdealSheaf B S hS X' Z').toSheafOfModules d s)) : ToType _).val =
+      chartDiagramPullback B S hS g d s.val := by
   rw [← modulePullbackHomFMap_app B S hS g (definingIdealSheaf B S hS X' Z').toSheafOfModules
       (definingIdealSheaf B S hS X Z).toSheafOfModules (idealSheafMap B S hS Z Z' g f hsq) d s,
     modulePullbackHomFMap_idealSheafMap B S hS Z Z' g f hsq]
@@ -96,13 +96,13 @@ functions in the defining ideal of `Z'` locally span the defining ideal of `Z`.*
 family is the one of `AlgebraicGeometry.Space.moduleFMapSpanningSet` at
 `AlgebraicGeometry.Space.idealSheafFMap`. -/
 theorem epi_idealSheafMap_of_spanSieve_mem
-    (h : ∀ (W : SmallEtale B S hS X.1)
+    (h : ∀ (W : SmallEtale B S hS X.obj)
       (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj (op W)),
       Stacks.SheafOfModules.spanSieve (definingIdealSheaf B S hS X Z).toSheafOfModules
           (moduleFMapSpanningSet B S hS g (definingIdealSheaf B S hS X' Z').toSheafOfModules
             (definingIdealSheaf B S hS X Z).toSheafOfModules
             (idealSheafFMap B S hS Z Z' g f hsq)) x ∈
-        SmallEtale.topology B S hS X.1 W) :
+        SmallEtale.topology B S hS X.obj W) :
     Epi (idealSheafMap B S hS Z Z' g f hsq) := by
   refine epi_of_spanSieve_moduleFMapSpanningSet_mem B S hS g
     (definingIdealSheaf B S hS X' Z').toSheafOfModules

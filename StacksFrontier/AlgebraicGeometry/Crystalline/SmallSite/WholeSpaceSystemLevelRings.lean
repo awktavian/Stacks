@@ -114,6 +114,13 @@ may be stated against the bundle.
 * [Stacks Project, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace
@@ -511,7 +518,7 @@ theorem surjective_envelopeToLevelRingLimit :
       Ideal.Quotient.mk (P ^ (N + e)) (f e) = Ideal.Quotient.mk (P ^ (N + e)) (f e') := by
     intro e e' h
     have hres := wholeSpaceSystemLevelRingEquiv_restrict hp n (homOfLE h) (a.val e')
-    rw [a.2 (homOfLE h)] at hres
+    rw [a.property (homOfLE h)] at hres
     rw [hf e, hres, ← hf e', wholeSpaceSystemLevelMap_mk]
   obtain ⟨L, hL⟩ := IsPrecomplete.prec (wholeSpaceSystemEnvelope hp n).isComplete.toIsPrecomplete
     (f := fun k ↦ f (k - N)) (by

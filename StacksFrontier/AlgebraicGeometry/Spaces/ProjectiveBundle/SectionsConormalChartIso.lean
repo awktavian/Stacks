@@ -42,15 +42,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (Q : InvertibleQuotient X E)
 
 /-- The source `Ker(q) ⊗ ℒ^{⊗ -1}` of the conormal isomorphism of Stacks 0B4I. -/
-abbrev sectionConormalSource : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev sectionConormalSource : Modules.{u, u} B S hS X.obj X.property :=
   haveI : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property Q.L :=
     Q.invertible.toAlgebraicGeometry
   kernel Q.q ⊗ Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
     (structureRingSheaf B S hS X).property Q.L (-1)
 
 /-- The target `𝒞_{σ(X)/𝐏(ℰ)}` of the conormal isomorphism of Stacks 0B4I. -/
-abbrev sectionConormalTarget : Modules.{u, u} B S hS X.1 X.2 :=
-  conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+abbrev sectionConormalTarget : Modules.{u, u} B S hS X.obj X.property :=
+  conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE
+      hb).property X.property σ.hom
     (isImmersion_of_isClosedImmersion B S hS
       (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))
 
@@ -66,7 +67,7 @@ theorem isQuasicoherentOnSite_sectionConormalSource :
 /-- The pullback of the conormal module of `σ` to an étale scheme point is quasi-coherent: it is
 the conormal module of the closed immersion `k_x` of schemes. -/
 theorem isQuasicoherentOnSite_pointPullback_sectionConormalTarget (T : BigFppfOver B S hS)
-    (x : yoneda.obj T ⟶ X.1) (hx : IsEtale B S hS x) :
+    (x : yoneda.obj T ⟶ X.obj) (hx : IsEtale B S hS x) :
     ((modulePullback B S hS (pointHom x)).obj
       (sectionConormalTarget X E hE hb σ hσ)).IsQuasicoherentOnSite :=
   have := isClosedImmersion_sectionFibreLift X E hE hb σ hσ T x
@@ -79,7 +80,7 @@ Stacks 0B3V at `s_x`, the identification of `s_x` with the section `k_x` of the 
 reading of the conormal module of `k_x` (Stacks 09RR along the fibre). -/
 def sectionConormalPointReadingIso
     (hQ : projectiveBundleSectionsEquiv X E hE hb ⟨σ, hσ⟩ = Quotient.mk _ Q)
-    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (hx : IsEtale B S hS x) :
+    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (hx : IsEtale B S hS x) :
     (zariskiReadingFunctor T).obj
         ((modulePullback B S hS (pointHom x)).obj (sectionConormalSource X E Q)) ≅
       (zariskiReadingFunctor T).obj
@@ -95,7 +96,7 @@ def sectionConormalPointReadingIso
 the lift of `sectionConormalPointReadingIso` along the Zariski reading. -/
 def sectionConormalPointIso
     (hQ : projectiveBundleSectionsEquiv X E hE hb ⟨σ, hσ⟩ = Quotient.mk _ Q)
-    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (hx : IsEtale B S hS x) :
+    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (hx : IsEtale B S hS x) :
     (modulePullback B S hS (pointHom x)).obj (sectionConormalSource X E Q) ≅
       (modulePullback B S hS (pointHom x)).obj (sectionConormalTarget X E hE hb σ hσ) :=
   isoOfZariskiReadingIso T
@@ -107,7 +108,7 @@ def sectionConormalPointIso
 /-- The reading of the chart isomorphism is the reading isomorphism. -/
 theorem zariskiReading_map_sectionConormalPointIso_hom
     (hQ : projectiveBundleSectionsEquiv X E hE hb ⟨σ, hσ⟩ = Quotient.mk _ Q)
-    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (hx : IsEtale B S hS x) :
+    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (hx : IsEtale B S hS x) :
     (zariskiReadingFunctor T).map (sectionConormalPointIso X E hE hb σ hσ Q hQ T x hx).hom =
       (sectionConormalPointReadingIso X E hE hb σ hσ Q hQ T x hx).hom :=
   zariskiReading_map_isoOfZariskiReadingIso_hom T _ _ _

@@ -66,13 +66,13 @@ theorem ofArrows_nonempty_mem_topology (Y : B.Scheme) {U : SmallEtale B Y.obj Y.
     {I : Type*} (V : I → SmallEtale B Y.obj Y.property) (f : ∀ i, V i ⟶ U)
     (hf : Sieve.ofArrows V f ∈ SmallEtale.topology B Y.obj Y.property U) :
     Sieve.ofArrows (fun j : {i // Nonempty ((SmallEtale.toScheme B Y.obj Y.property).obj (V i))} =>
-        V j.1) (fun j => f j.1) ∈ SmallEtale.topology B Y.obj Y.property U := by
+        V j.val) (fun j => f j.val) ∈ SmallEtale.topology B Y.obj Y.property U := by
   refine (SmallEtale.topology B Y.obj Y.property).transitive hf _ (fun W g hg => ?_)
   obtain ⟨i, h, rfl⟩ := (Sieve.mem_ofArrows_iff V f g).1 hg
   by_cases hi : Nonempty ((SmallEtale.toScheme B Y.obj Y.property).obj (V i))
   · rw [Sieve.pullback_eq_top_of_mem _ (Sieve.downward_closed _
       (Sieve.ofArrows_mk _ (fun j : {i // Nonempty ((SmallEtale.toScheme B Y.obj Y.property).obj
-        (V i))} => f j.1) ⟨i, hi⟩) h)]
+        (V i))} => f j.val) ⟨i, hi⟩) h)]
     exact (SmallEtale.topology B Y.obj Y.property).top_mem W
   · have hW : IsEmpty ((SmallEtale.toScheme B Y.obj Y.property).obj W) :=
       ⟨fun x => hi ⟨((SmallEtale.toScheme B Y.obj Y.property).map h).base x⟩⟩
@@ -120,11 +120,12 @@ public theorem isConstructibleFlatModuleSheaf_of_flat_etaleModuleStalk [IsNoethe
   refine ⟨σ, fun i U' => ?_⟩
   obtain ⟨I, V, f, hcov, hloc⟩ := hσ i U'
   refine ⟨{j // Nonempty ((SmallEtale.toScheme B (σ.piece i).obj (σ.piece i).property).obj
-      (V j))}, fun j => V j.1, fun j => f j.1,
+      (V j))}, fun j => V j.val, fun j => f j.val,
     ofArrows_nonempty_mem_topology B (σ.piece i) V f hcov, fun j => ?_⟩
-  obtain ⟨E, hE, ⟨e⟩⟩ := hloc j.1
-  obtain ⟨v⟩ := j.2
-  obtain ⟨s, ⟨eE⟩⟩ := exists_iso_etaleModuleStalk_of_constant B X Λ (σ.inclusion i) F (V j.1) v E e
+  obtain ⟨E, hE, ⟨e⟩⟩ := hloc j.val
+  obtain ⟨v⟩ := j.property
+  obtain ⟨s, ⟨eE⟩⟩ := exists_iso_etaleModuleStalk_of_constant B X Λ (σ.inclusion i) F (V
+      j.val) v E e
   have : Module.Finite Λ E := by rwa [ModuleCat.isFG_iff] at hE
   have := hflat s
   have : Module.Flat Λ E := Module.Flat.of_linearEquiv eE.toLinearEquiv

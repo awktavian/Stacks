@@ -72,15 +72,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 /-! ### The geometric Frobenius on the rational stalk -/
 
@@ -88,12 +88,12 @@ variable [IsNoetherian X.1] [Fact ℓ.Prime]
 rational stalk `ℚ_ℓ ⊗_{ℤ_ℓ} F_x̄` of a `ℚ_ℓ`-sheaf at the geometric point at `x`: the action on
 the rational stalk of the geometric Frobenius of `κ(x)`, read as an endomorphism of that geometric
 point. -/
-public def LAdicSheaf.rationalStalkFrobenius (F : LAdicSheaf B X ℓ) (x : X.1)
-    (hx : Finite (X.1.residueField x)) :
-    LAdicSheaf.rationalStalkLeft B X ℓ F (geometricPointAt X.1 x) →ₗ[Padic ℓ]
-      LAdicSheaf.rationalStalkLeft B X ℓ F (geometricPointAt X.1 x) :=
+public def LAdicSheaf.rationalStalkFrobenius (F : LAdicSheaf B X ℓ) (x : X.obj)
+    (hx : Finite (X.obj.residueField x)) :
+    LAdicSheaf.rationalStalkLeft B X ℓ F (geometricPointAt X.obj x) →ₗ[Padic ℓ]
+      LAdicSheaf.rationalStalkLeft B X ℓ F (geometricPointAt X.obj x) :=
   haveI := hx
-  LAdicSheaf.rationalStalkEnd B X ℓ F (frobeniusPointHom X.1 x)
+  LAdicSheaf.rationalStalkEnd B X ℓ F (frobeniusPointHom X.obj x)
 
 /-! ### The L-function -/
 
@@ -102,33 +102,35 @@ variable {k : Type u} [Field k] [Finite k]
 /-- The matrices of the geometric Frobenius actions on the rational stalks of a `ℚ_ℓ`-sheaf at the
 closed points of `X`.  The rank at `x` is the dimension over `ℚ_ℓ` of the rational stalk there,
 which is finite because the `ℓ`-adic stalk is a finite `ℤ_ℓ`-module. -/
-public def LAdicSheaf.frobeniusMatrices (F : LAdicSheaf B X ℓ) (f : X.1 ⟶ Spec (.of k))
+public def LAdicSheaf.frobeniusMatrices (F : LAdicSheaf B X ℓ) (f : X.obj ⟶ Spec (.of k))
     [LocallyOfFiniteType f] : FrobeniusMatrices f (Padic ℓ) where
-  rank x := rankOf (Padic ℓ) (LAdicSheaf.rationalStalkLeft B X ℓ F (geometricPointAt X.1 x.1))
+  rank x := rankOf (Padic ℓ) (LAdicSheaf.rationalStalkLeft B X ℓ F (geometricPointAt X.obj x.val))
   matrix x := matrixOf (Padic ℓ)
-    (LAdicSheaf.rationalStalkLeft B X ℓ F (geometricPointAt X.1 x.1))
-    (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2))
+    (LAdicSheaf.rationalStalkLeft B X ℓ F (geometricPointAt X.obj x.val))
+    (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val (finite_residueField f x.val x.property))
 
 /-- The local factor of the matrix at `x` is the basis-free local factor
 `det(1 - π_x^* T ^ d | F_x̄)` of the geometric Frobenius on the rational stalk, so the choice of a
 basis in which to write `π_x^*` is immaterial. -/
 public theorem LAdicSheaf.localCharSeries_frobeniusMatrices (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : closedPoints X.1) (d : ℕ) :
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : closedPoints X.obj) (d : ℕ) :
     localCharSeries ((LAdicSheaf.frobeniusMatrices B X ℓ F f).matrix x) d =
       charPowerSeries
-        (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2)) d :=
-  (charPowerSeries_eq_localCharSeries_matrixOf (Padic ℓ) _ _ d).symm
+        (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val
+            (finite_residueField f x.val x.property)) d :=
+  (charPowerSeries_eq_localCharSeries_matrixOf (Padic ℓ)
+    (LAdicSheaf.rationalStalkLeft B X ℓ F (geometricPointAt X.obj x.val)) _ d).symm
 
 /-- The factor of the Euler product at a closed point `x` is
 `det(1 - π_x^* T ^ (deg x) | F_x̄) ⁻¹`. -/
 @[sga "4½ Rapport 1.6" "special case"]
 public theorem LAdicSheaf.localFactor_frobeniusMatrices (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : closedPoints X.1) :
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : closedPoints X.obj) :
     (LAdicSheaf.frobeniusMatrices B X ℓ F f).localFactor x =
       PowerSeries.invOfUnit
         (charPowerSeries
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2))
-          (residueDegree f x.1)) 1 := by
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val (finite_residueField f x.val x.property))
+          (residueDegree f x.val)) 1 := by
   rw [FrobeniusMatrices.localFactor, localEulerFactor,
     LAdicSheaf.localCharSeries_frobeniusMatrices]
 
@@ -146,7 +148,7 @@ any given degree, so each coefficient is already computed by a finite subproduct
 closed points of the inverse characteristic series of the geometric Frobenius on the rational \
 stalks",
   sga "4½ Rapport 1.6" "adic coefficients"]
-public def LAdicSheaf.rationalLFunction (F : LAdicSheaf B X ℓ) (f : X.1 ⟶ Spec (.of k))
+public def LAdicSheaf.rationalLFunction (F : LAdicSheaf B X ℓ) (f : X.obj ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] : PowerSeries (Padic ℓ) :=
   (LAdicSheaf.frobeniusMatrices B X ℓ F f).lFunction
 
@@ -155,8 +157,8 @@ by the product of the local factors over any finite set of closed points contain
 degree at most `j`. -/
 @[stacks 03UX "the product converges since there are finitely many points of a given degree"]
 public theorem LAdicSheaf.coeff_rationalLFunction_eq (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
-    {j : ℕ} {t : Finset (closedPoints X.1)}
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+    {j : ℕ} {t : Finset (closedPoints X.obj)}
     (ht : (LAdicSheaf.frobeniusMatrices B X ℓ F f).eulerSystem.support j ⊆ t) :
     PowerSeries.coeff j (LAdicSheaf.rationalLFunction B X ℓ F f) =
       PowerSeries.coeff j
@@ -165,13 +167,13 @@ public theorem LAdicSheaf.coeff_rationalLFunction_eq (F : LAdicSheaf B X ℓ)
 
 /-- The L-function of a `ℚ_ℓ`-sheaf has constant coefficient `1`. -/
 public theorem LAdicSheaf.constantCoeff_rationalLFunction (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] :
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] :
     PowerSeries.constantCoeff (LAdicSheaf.rationalLFunction B X ℓ F f) = 1 :=
   FrobeniusMatrices.constantCoeff_lFunction _
 
 /-- The L-function of a `ℚ_ℓ`-sheaf is a unit of `ℚ_ℓ⟦T⟧`. -/
 public theorem LAdicSheaf.isUnit_rationalLFunction (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] :
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] :
     IsUnit (LAdicSheaf.rationalLFunction B X ℓ F f) :=
   FrobeniusMatrices.isUnit_lFunction _
 

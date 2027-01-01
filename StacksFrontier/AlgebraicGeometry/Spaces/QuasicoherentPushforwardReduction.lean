@@ -132,7 +132,7 @@ Its source is the algebraic space `U = V ×_Y X` of
 `AlgebraicGeometry.Space.chartBaseChange`, étale over `X`, and its target is the algebraic
 space represented by the scheme underlying `V`.  The morphism is the cartesian projection of
 the base-change datum `AlgebraicGeometry.Space.spacesBaseChange` on the spaces-étale sites. -/
-noncomputable abbrev chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable abbrev chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     (SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V) ⟶
       (SpacesEtale.toSpaces B S hS Y).obj ((comparisonFunctor B S hS Y).obj V) :=
   (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V)
@@ -143,17 +143,17 @@ algebraic space `U = V ×_Y X` is the fibre product of the chart `V ⟶ Y` and `
 This is the `isPullback` field of `AlgebraicGeometry.Space.spacesBaseChange` transported from
 the category of algebraic spaces to presheaves by
 `AlgebraicGeometry.AlgebraicSpaces.isPullback_hom`. -/
-theorem isPullback_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+theorem isPullback_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     IsPullback (chartBaseChangeProjection B S hS f V).hom
-      (chartBaseChange B S hS f V).1.hom.hom
-      ((comparisonFunctor B S hS Y).obj V).1.hom.hom f.hom :=
+      (chartBaseChange B S hS f V).obj.hom.hom
+      ((comparisonFunctor B S hS Y).obj V).obj.hom.hom f.hom :=
   AlgebraicSpaces.isPullback_hom _ _ _ ((spacesBaseChange B S hS f).isPullback
     ((comparisonFunctor B S hS Y).obj V))
 
 /-- **Stacks 03HF for the base change along an étale chart.** The base change of a
 quasi-compact morphism of algebraic spaces along an étale scheme chart of its target is
 quasi-compact. -/
-theorem isQuasiCompact_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem isQuasiCompact_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (hfqc : IsQuasiCompact B S hS f.hom) :
     IsQuasiCompact B S hS (chartBaseChangeProjection B S hS f V).hom :=
   isQuasiCompact_of_isPullback B S hS
@@ -162,7 +162,7 @@ theorem isQuasiCompact_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B
 /-- **Stacks 03KL, part (3), for the base change along an étale chart.** The base change of a
 quasi-separated morphism of algebraic spaces along an étale scheme chart of its target is
 quasi-separated. -/
-theorem isQuasiSeparated_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem isQuasiSeparated_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (hfqs : IsQuasiSeparated B S hS f.hom) :
     IsQuasiSeparated B S hS (chartBaseChangeProjection B S hS f V).hom :=
   isQuasiSeparated_of_isPullback B S hS
@@ -172,9 +172,9 @@ theorem isQuasiSeparated_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale
 
 The presheaf it represents is an affine algebraic space, and an affine algebraic space is
 quasi-compact in the sense of Stacks 03E3. -/
-theorem isQuasiCompactSpace_chart (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V))) :
-    IsQuasiCompactSpace B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V)) :=
+theorem isQuasiCompactSpace_chart (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V))) :
+    IsQuasiCompactSpace B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V)) :=
   IsAffineSpace.isQuasiCompactSpace ⟨_, hV, ⟨Iso.refl _⟩⟩
 
 /-- For a quasi-compact `f` and an *affine* étale chart `V` of `Y` the algebraic space
@@ -183,14 +183,14 @@ theorem isQuasiCompactSpace_chart (V : SmallEtale B S hS Y.1)
 This is quasi-compactness of `f` in the sense of Stacks 03HE applied to the quasi-compact
 algebraic space represented by the scheme underlying `V`, together with invariance of
 quasi-compactness of an algebraic space under isomorphism. -/
-theorem isQuasiCompactSpace_chartBaseChange (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
+theorem isQuasiCompactSpace_chartBaseChange (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
     (hfqc : IsQuasiCompact B S hS f.hom) :
     IsQuasiCompactSpace B S hS
-      ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).1 :=
+      ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).obj :=
   IsQuasiCompactSpace.of_iso B S hS
     (hfqc _ (isAlgebraicSpace_yoneda B S hS _) (isQuasiCompactSpace_chart B S hS V hV)
-      ((comparisonFunctor B S hS Y).obj V).1.hom.hom)
+      ((comparisonFunctor B S hS Y).obj V).obj.hom.hom)
     (IsPullback.isoPullback (h := isPullback_chartBaseChangeProjection B S hS f V)).symm
 
 /-- **Stacks 03H6 for the base change along an affine étale chart.** For a quasi-compact `f`
@@ -200,19 +200,19 @@ and an affine étale chart `V` of `Y` the algebraic space `U = V ×_Y X` admits 
 This is the chart that the second step of the proof of Stacks 03M9 feeds to the exact sequence
 of Stacks 03M8. -/
 theorem exists_affine_etale_surjective_chart_chartBaseChange (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
+    (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
     (hfqc : IsQuasiCompact B S hS f.hom) :
     ∃ (W : BigFppfOver B S hS)
       (p : yoneda.obj W ⟶
-        ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).1),
+        ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) ∧
         (MorphismProperty.inverseImage
           (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf p ∧
         IsEtale B S hS p :=
   (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _
-    ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).2).1
+    ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).property).1
     (isQuasiCompactSpace_chartBaseChange B S hS f V hV hfqc)
 
 /-! ### The reduction of Stacks 03M9 to an affine base -/
@@ -227,11 +227,11 @@ and the restriction of `f_*F` to such a chart is identified with `f'_*(F|_U)` by
 `AlgebraicGeometry.Space.modulePushforward_comp_overFunctorIso`; quasi-coherence on a site is
 invariant under isomorphism.  No hypothesis on `f` and no quasi-coherence of `F` is used. -/
 theorem isQuasicoherentOnSite_modulePushforward_iff_forall_affine (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite ↔
-      ∀ V : SmallEtale B S hS Y.1,
+      ∀ V : SmallEtale B S hS Y.obj,
         IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS Y.1).obj V)) →
+          ((SmallEtale.toOver B S hS Y.obj).obj V)) →
         ((chartLocalizedModulePushforward B S hS f V).obj
           ((moduleChartBaseChangeRestriction B S hS f V).obj F)).IsQuasicoherentOnSite := by
   rw [isQuasicoherentOnSite_iff_forall_affine_over]
@@ -256,9 +256,9 @@ notes, which also record why `haffine` cannot be stated with `f'_*` taken to be
 `AlgebraicGeometry.Space.chartBaseChangeProjection`. -/
 theorem pushforward_isQuasicoherentOnSite_of_forall_affine (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (haffine : ∀ V : SmallEtale B S hS Y.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (haffine : ∀ V : SmallEtale B S hS Y.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) →
       IsQuasiCompact B S hS (chartBaseChangeProjection B S hS f V).hom →
       IsQuasiSeparated B S hS (chartBaseChangeProjection B S hS f V).hom →
       ((chartLocalizedModulePushforward B S hS f V).obj

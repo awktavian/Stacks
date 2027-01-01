@@ -67,15 +67,15 @@ theorem isAmple_of_mem_nonvanishingLocus_genericPointsOne (k : Type u) [Field k]
   have hNV : ι.base ⁻¹' Stacks.Ample.nonvanishingLocus L s =
       Stacks.Ample.nonvanishingLocus L' s' :=
     Stacks.NonvanishingPullback.preimage_nonvanishingLocus_pullbackGlobalSections ι L s
-  have hrange : Set.range ι.base = closure ({ζ.1} : Set X) := by
+  have hrange : Set.range ι.base = closure ({ζ.val} : Set X) := by
     rw [Scheme.IdealSheafData.range_subschemeι]
     rfl
-  obtain ⟨y, hy, hyNV⟩ := hzero ζ.1 ζ.2
+  obtain ⟨y, hy, hyNV⟩ := hzero ζ.val ζ.property
   obtain ⟨y', rfl⟩ : y ∈ Set.range ι.base := hrange ▸ hy
   have hgen' : genericPoint (reducedComponent X ζ) ∈ Stacks.Ample.nonvanishingLocus L' s' := by
     rw [← hNV, Set.mem_preimage]
     rw [reducedComponentι_genericPoint X ζ]
-    exact hgen ζ.1 ζ.2
+    exact hgen ζ.val ζ.property
   have hs' : s' ≠ 0 := by
     rintro h
     rw [h, Stacks.Ample.mem_nonvanishingLocus_iff, map_zero] at hgen'

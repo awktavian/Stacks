@@ -368,7 +368,7 @@ theorem koszulD_unique
   · obtain ⟨k, rfl⟩ : ∃ k : ℕ, p = (k : ℤ) := ⟨p.toNat, (Int.toNat_of_nonneg hp).symm⟩
     refine sheafification_hom_ext_apply (𝟙 (toRingCat J Osharp).obj) fun U s => ?_
     exact koszulD_eq_on_exteriorUnit J F φ D hgen' hleib U k
-      (s : ↥(ExteriorAlgebra.intPiece _ _ ((k : ℕ) : ℤ))).2 ((k : ℕ) : ℤ) q rfl h s rfl
+      (s : ↥(ExteriorAlgebra.intPiece _ _ ((k : ℕ) : ℤ))).property ((k : ℕ) : ℤ) q rfl h s rfl
 
 variable {D}
 

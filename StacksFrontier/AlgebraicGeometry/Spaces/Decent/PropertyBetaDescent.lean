@@ -3,6 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent
 public import StacksFrontier.AlgebraicGeometry.Spaces.MonomorphicFieldRepresentative
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactEtaleOverField
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Property `(β)` descends along a quasi-compact étale morphism
@@ -143,14 +144,14 @@ theorem hasFiniteRelationFibersAtEveryPoint_of_surjective_isEtale
     ((BigFppfOver.toScheme B S hS).map mR ≫ eU.hom)
   -- so the first projection of the self-intersection is étale, and its source is quasi-compact
   have hprojFactor : eSub.hom ≫ Sigma.desc (fun j : J ↦
-      Spec.map (CommRingCat.ofHom (algebraMap pY.carrier (K j.1)))) =
+      Spec.map (CommRingCat.ofHom (algebraMap pY.carrier (K j.val)))) =
       (BigFppfOver.toScheme B S hS).map r₁ ≫ heV.hom := by
     have hdesc : Sigma.desc (fun j : J ↦ Sigma.ι
-          (fun i : I ↦ Spec (CommRingCat.of (K i))) j.1) ≫
+          (fun i : I ↦ Spec (CommRingCat.of (K i))) j.val) ≫
         Sigma.desc (fun i : I ↦ Spec.map
           (CommRingCat.ofHom (algebraMap pY.carrier (K i)))) =
         Sigma.desc (fun j : J ↦ Spec.map
-          (CommRingCat.ofHom (algebraMap pY.carrier (K j.1)))) :=
+          (CommRingCat.ofHom (algebraMap pY.carrier (K j.val)))) :=
       Sigma.hom_ext _ _ fun j ↦ by simp
     rw [← hdesc, ← Category.assoc, heSub, Category.assoc, heUmap, ← Category.assoc,
       ← Functor.map_comp, hmRv]
@@ -159,11 +160,11 @@ theorem hasFiniteRelationFibersAtEveryPoint_of_surjective_isEtale
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) _ heV.hom).1
       ((AlgebraicGeometry.etale_iff_iso_coproduct_spectra_finite_separable pY.carrier
           ((BigFppfOver.toScheme B S hS).map r₁ ≫ heV.hom)).2
-        ⟨J, (fun j : J ↦ K j.1), (fun j ↦ hKfield j.1), (fun j ↦ hKalg j.1),
-          (fun j ↦ hKfin j.1), (fun j ↦ hKsep j.1), eSub, hprojFactor⟩)
+        ⟨J, (fun j : J ↦ K j.val), (fun j ↦ hKfield j.val), (fun j ↦ hKalg j.val),
+          (fun j ↦ hKfin j.val), (fun j ↦ hKsep j.val), eSub, hprojFactor⟩)
   have hRcpt : CompactSpace ((BigFppfOver.toScheme B S hS).obj R) := by
-    have _ : CompactSpace ↥(∐ fun j : J ↦ Spec (CommRingCat.of (K j.1))) :=
-      (AlgebraicGeometry.sigmaMk fun j : J ↦ Spec (CommRingCat.of (K j.1))).compactSpace
+    have _ : CompactSpace ↥(∐ fun j : J ↦ Spec (CommRingCat.of (K j.val))) :=
+      (AlgebraicGeometry.sigmaMk fun j : J ↦ Spec (CommRingCat.of (K j.val))).compactSpace
     exact (Scheme.homeoOfIso eSub.symm).compactSpace
   have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj pY.siteObject) :=
     IsAffine.of_isIso heV.hom

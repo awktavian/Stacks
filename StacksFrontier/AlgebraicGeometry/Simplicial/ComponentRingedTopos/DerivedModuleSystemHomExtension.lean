@@ -30,6 +30,9 @@ zero, provided the transitions of `O` are flat (so that `Lf_𝟙^*` is the ident
   the extension of a degree-zero map whose two transports to degree one agree.
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

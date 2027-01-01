@@ -97,14 +97,15 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) [IsProper f] [LocallyOfFiniteType f]
 /-- The Picard class of `X_T` classified by a morphism `T ⟶ A`, through a representation of
 `Pic⁰_{X/S,σ}` by `A`. -/
 def representedClass {T : Over S} (a : T ⟶ A.X) : Stacks.Picard.ofScheme (bc f T) :=
-  smallEquiv _ (Multiplicative.toAdd ((e.hom.app (op T)).hom a)).1.1
+  smallEquiv _ (Multiplicative.toAdd ((e.hom.app (op T)).hom a)).val.val
 
 /-- The class classified by a morphism `T ⟶ A` determines the morphism. -/
 theorem representedClass_injective (T : Over S) :
     Function.Injective (representedClass f hdim σ hσ e (T := T)) := by
   intro a b hab
-  have h0 : (Multiplicative.toAdd ((e.hom.app (op T)).hom a)).1.1 =
-      (Multiplicative.toAdd ((e.hom.app (op T)).hom b)).1.1 := (smallEquiv (bc f T)).injective hab
+  have h0 : (Multiplicative.toAdd ((e.hom.app (op T)).hom a)).val.val =
+      (Multiplicative.toAdd ((e.hom.app (op T)).hom b)).val.val := (smallEquiv
+          (bc f T)).injective hab
   have h1 : (Multiplicative.toAdd ((e.hom.app (op T)).hom a)) =
       (Multiplicative.toAdd ((e.hom.app (op T)).hom b)) :=
     Subtype.ext (Subtype.ext h0)
@@ -124,7 +125,7 @@ theorem representedClass_mul {T : Over S} (a b : T ⟶ A.X) :
   simp only [representedClass]
   rw [← map_add]
   congr 1
-  exact congrArg (fun z => (Multiplicative.toAdd z).1.1) h
+  exact congrArg (fun z => (Multiplicative.toAdd z).val.val) h
 
 /-- The class classified by `a ^ n` is `n` times the class classified by `a`. -/
 theorem representedClass_zpow {T : Over S} (a : T ⟶ A.X) (n : ℤ) :
@@ -133,7 +134,7 @@ theorem representedClass_zpow {T : Over S} (a : T ⟶ A.X) (n : ℤ) :
   simp only [representedClass]
   rw [← map_zsmul]
   congr 1
-  exact congrArg (fun z => (Multiplicative.toAdd z).1.1) h
+  exact congrArg (fun z => (Multiplicative.toAdd z).val.val) h
 
 /-- **Naturality of the classified class**: the class classified by `g ≫ a` is the pullback of
 the class classified by `a` along `X_{T'} ⟶ X_T`. -/
@@ -145,13 +146,13 @@ theorem representedClass_comp {T' T : Over S} (g : T' ⟶ T) (a : T ⟶ A.X) :
   simp only [representedClass]
   rw [← smallEquiv_smallSchemePullbackClassHom]
   congr 1
-  exact congrArg (fun z => (Multiplicative.toAdd z).1.1) h
+  exact congrArg (fun z => (Multiplicative.toAdd z).val.val) h
 
 /-- The class classified by a morphism `T ⟶ A` is the image of a rigidified class of degree zero.
 -/
 theorem representedClass_mem_groupZero {T : Over S} (a : T ⟶ A.X) :
-    ∃ x ∈ groupZero f hdim σ hσ T, smallEquiv _ x.1 = representedClass f hdim σ hσ e a :=
-  ⟨_, (Multiplicative.toAdd ((e.hom.app (op T)).hom a)).2, rfl⟩
+    ∃ x ∈ groupZero f hdim σ hσ T, smallEquiv _ x.val = representedClass f hdim σ hσ e a :=
+  ⟨_, (Multiplicative.toAdd ((e.hom.app (op T)).hom a)).property, rfl⟩
 
 /-- The morphism into `A` classifying a rigidified class of degree zero. -/
 def classifyingHom {T : Over S} (x : group f σ hσ T) (hx : x ∈ groupZero f hdim σ hσ T) :
@@ -161,7 +162,7 @@ def classifyingHom {T : Over S} (x : group f σ hσ T) (hx : x ∈ groupZero f h
 /-- The class classified by `classifyingHom x hx` is the class of `x`. -/
 theorem representedClass_classifyingHom {T : Over S} (x : group f σ hσ T)
     (hx : x ∈ groupZero f hdim σ hσ T) :
-    representedClass f hdim σ hσ e (classifyingHom f hdim σ hσ e x hx) = smallEquiv _ x.1 := by
+    representedClass f hdim σ hσ e (classifyingHom f hdim σ hσ e x hx) = smallEquiv _ x.val := by
   simp only [representedClass, classifyingHom]
   have : (e.hom.app (op T)).hom ((e.inv.app (op T)).hom (Multiplicative.ofAdd ⟨x, hx⟩)) =
       Multiplicative.ofAdd ⟨x, hx⟩ := by
@@ -174,7 +175,7 @@ theorem representedClass_classifyingHom {T : Over S} (x : group f σ hσ T)
 /-- Every rigidified class of degree zero is classified by a morphism into `A`. -/
 theorem exists_representedClass_eq {T : Over S} (x : group f σ hσ T)
     (hx : x ∈ groupZero f hdim σ hσ T) :
-    ∃ a : T ⟶ A.X, representedClass f hdim σ hσ e a = smallEquiv _ x.1 :=
+    ∃ a : T ⟶ A.X, representedClass f hdim σ hσ e a = smallEquiv _ x.val :=
   ⟨_, representedClass_classifyingHom f hdim σ hσ e x hx⟩
 
 end Represented

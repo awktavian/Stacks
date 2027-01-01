@@ -103,7 +103,7 @@ morphism to the spectrum of a field removed; see the module documentation. -/
 def suppStalkPiAddEquivOfIsLocallyNoetherian {X : Scheme.{u}} [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent]
     (hF : topologicalKrullDim (_root_.SheafOfModules.supp F) ≤ 0) :
-    Γ(F, ⊤) ≃+ ∀ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.1 :=
+    Γ(F, ⊤) ≃+ ∀ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.val :=
   AddEquiv.ofBijective (suppGermHom F) (bijective_suppGermHom_of_isLocallyNoetherian F hF)
 
 /-- **`AlgebraicGeometry.suppGermHom` is linear over any ring acting through `Γ(X, 𝒪_X)`**, the
@@ -116,7 +116,7 @@ def suppGermLinearMap {A : Type*} [CommRing A] {X : Scheme.{u}} [Algebra A ↑Γ
       Module.compHom _ (((X.presheaf.Γgerm x).hom :
         ↑Γ(X, ⊤) →+* ↑(X.presheaf.stalk x)).comp (algebraMap A ↑Γ(X, ⊤)))
     ↑Γ(F, ⊤) →ₗ[A]
-      ∀ x : ↥(_root_.SheafOfModules.supp F), ↑((Scheme.Modules.presheaf F).stalk x.1) :=
+      ∀ x : ↥(_root_.SheafOfModules.supp F), ↑((Scheme.Modules.presheaf F).stalk x.val) :=
   letI : Module A ↑Γ(F, ⊤) := Module.compHom _ (algebraMap A ↑Γ(X, ⊤))
   letI : ∀ x : X, Module A ↑((Scheme.Modules.presheaf F).stalk x) := fun x =>
     Module.compHom _ (((X.presheaf.Γgerm x).hom :
@@ -125,7 +125,7 @@ def suppGermLinearMap {A : Type*} [CommRing A] {X : Scheme.{u}} [Algebra A ↑Γ
     map_add' := (suppGermHom F).map_add
     map_smul' := fun a s => by
       funext x
-      exact PresheafOfModules.germ_smul F.val x.1 ⊤ trivial (algebraMap A ↑Γ(X, ⊤) a) s }
+      exact PresheafOfModules.germ_smul F.val x.val ⊤ trivial (algebraMap A ↑Γ(X, ⊤) a) s }
 
 /-- **The length of the global sections of a coherent module with finite support is the sum of
 the lengths of its stalks**, over any ring acting through `Γ(X, 𝒪_X)`. The finite set `T` is the
@@ -156,7 +156,7 @@ theorem length_globalSections_eq_sum_length_stalk {A : Type*} [CommRing A] {X : 
   have hbij : Function.Bijective (suppGermLinearMap (A := A) F) :=
     bijective_suppGermHom_of_isLocallyNoetherian F hF
   let e : ↑Γ(F, ⊤) ≃ₗ[A]
-      ∀ x : ↥(_root_.SheafOfModules.supp F), ↑((Scheme.Modules.presheaf F).stalk x.1) :=
+      ∀ x : ↥(_root_.SheafOfModules.supp F), ↑((Scheme.Modules.presheaf F).stalk x.val) :=
     LinearEquiv.ofBijective (suppGermLinearMap (A := A) F) hbij
   rw [e.length_eq, Module.length_pi_of_fintype]
   exact (Finset.sum_subtype T (fun x => by rw [hT, Finset.mem_coe])

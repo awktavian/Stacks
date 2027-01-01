@@ -107,7 +107,7 @@ theorem homEquiv_baseToSourceIdeal_comp (D : MorphismOfThickenings.{u})
         ((modulePullbackPushforwardAdjunction D.f).homEquiv _ _
           (D.baseToSourceIdeal ≫ ψ)) =
     (modulePullbackPushforwardAdjunction D.f').homEquiv _ _
-        (D.idealMap.1 ≫ (modulePullbackPushforwardAdjunction D.i).homEquiv _ _ ψ) ≫
+        (D.idealMap.val ≫ (modulePullbackPushforwardAdjunction D.i).homEquiv _ _ ψ) ≫
       (modulePushforwardSquareIso D.f D.f' D.i D.t D.comm).hom.app Q := by
   rw [MorphismOfThickenings.baseToSourceIdeal, reducedPullbackComparison_eq, Iso.app_inv,
     Category.assoc, homEquiv_modulePullbackSquareIso_inv,
@@ -195,7 +195,7 @@ theorem baseToSourceIdeal_comp_thickeningIdealMap (i₂ : X ⟶ X₂) (t₂ : S 
       (modulePushforwardSquareIso D₃.f D₃.f' D₃.i D₃.t D₃.comm).inv.app Q ≫ _ = _
     rw [Iso.hom_inv_id_app_assoc, ← Adjunction.homEquiv_naturality_right, Category.assoc]
     change ((modulePullbackPushforwardAdjunction f₃).homEquiv _ _)
-      (D₃.idealMap.1 ≫ (modulePullbackPushforwardAdjunction (i₂ ≫ h)).homEquiv _ _ THX ≫ X1) = _
+      (D₃.idealMap.val ≫ (modulePullbackPushforwardAdjunction (i₂ ≫ h)).homEquiv _ _ THX ≫ X1) = _
     rw [hT]
     exact (congrArg _ (Category.assoc _ _ _).symm).trans
       ((Adjunction.homEquiv_naturality_right _ _ _).trans
@@ -231,7 +231,7 @@ theorem baseToSourceIdeal_comp_thickeningIdealMap (i₂ : X ⟶ X₂) (t₂ : S 
   have hb2 : (modulePullbackPushforwardAdjunction t₂).homEquiv _ _
       ((modulePullbackPushforwardAdjunction f).homEquiv _ _ D₂.baseToSourceIdeal) =
       (modulePullbackPushforwardAdjunction f₂).homEquiv _ _
-          (D₂.idealMap.1 ≫ (modulePullbackPushforwardAdjunction i₂).unit.app
+          (D₂.idealMap.val ≫ (modulePullbackPushforwardAdjunction i₂).unit.app
             (AlgebraicGeometry.SheafOfModules.idealSheaf i₂)) ≫
         (modulePushforwardSquareIso f f₂ i₂ t₂ r₂).hom.app Q := by
     have := homEquiv_baseToSourceIdeal_comp D₂ (𝟙 _)
@@ -251,7 +251,7 @@ theorem baseToSourceIdeal_comp_thickeningIdealMap (i₂ : X ⟶ X₂) (t₂ : S 
     simp only [Category.assoc]
     rw [reassoc_of% hτ, modulePushforwardComp_eqToHom_naturality f₂ g h f₃ c.symm X0]
     have hu : (modulePullbackPushforwardAdjunction f₂).homEquiv _ _
-          (D₂.idealMap.1 ≫ (modulePullbackPushforwardAdjunction i₂).unit.app
+          (D₂.idealMap.val ≫ (modulePullbackPushforwardAdjunction i₂).unit.app
             (AlgebraicGeometry.SheafOfModules.idealSheaf i₂)) ≫ (modulePushforward f₂).map X0 =
         Stacks.ClosedImmersion.idealSheafι t₂ ≫ structureSheafModuleHom f₂ := by
       rw [← Adjunction.homEquiv_naturality_right, Category.assoc, IsIso.hom_inv_id_assoc]
@@ -318,7 +318,7 @@ theorem thickeningIdealMap_eq' {X X₁ X₂ : RingedSpace.{u, u}} (i₁ : X ⟶ 
 /-- The ideal-sheaf map of a square is the canonical ideal map of **Stacks 08KZ** of the same
 square: both are the kernel lift of the same map into the structure sheaf. -/
 theorem idealSheafMap_eq_idealMap (D : MorphismOfThickenings.{u}) (e : D.i ≫ D.f' = D.f ≫ D.t) :
-    Stacks.ClosedImmersion.idealSheafMap e = D.idealMap.1 := rfl
+    Stacks.ClosedImmersion.idealSheafMap e = D.idealMap.val := rfl
 
 namespace FirstOrderThickeningSequence
 
@@ -332,8 +332,8 @@ theorem thickeningIdealMap_eq_idealMap₂₁ (h : S.HasInducedIdealMaps) :
   have hp := MorphismOfThickenings.pullback_idealMap_eq S.square₁₂ S.firstOrder₁ S.firstOrder₂ _
     S.idealComparison₂ S.idealMap₂₁ h.1
   have hk : S.idealMap₂₁ = S.idealComparison₂.hom ≫ S.square₁₂.reducedPullbackComparison.inv ≫
-      (modulePullback S.i₁).map S.square₁₂.idealMap.1 := by
-    change _ = _ ≫ _ ≫ (modulePullback S.square₁₂.i).map S.square₁₂.idealMap.1
+      (modulePullback S.i₁).map S.square₁₂.idealMap.val := by
+    change _ = _ ≫ _ ≫ (modulePullback S.square₁₂.i).map S.square₁₂.idealMap.val
     rw [hp, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
   rw [hk, thickeningIdealMap_eq', idealSheafMap_eq_idealMap S.square₁₂]
   simp only [idealComparison₂, MorphismOfThickenings.reducedPullbackComparison, square₁₂,
@@ -349,8 +349,8 @@ theorem thickeningIdealMap_eq_idealMap₃₂ (h : S.HasInducedIdealMaps) :
   have hp := MorphismOfThickenings.pullback_idealMap_eq S.square₂₃ S.firstOrder₂ S.firstOrder₃ _
     S.idealComparison₃ S.idealMap₃₂ h.2
   have hk : S.idealMap₃₂ = S.idealComparison₃.hom ≫ S.square₂₃.reducedPullbackComparison.inv ≫
-      (modulePullback S.i₂).map S.square₂₃.idealMap.1 := by
-    change _ = _ ≫ _ ≫ (modulePullback S.square₂₃.i).map S.square₂₃.idealMap.1
+      (modulePullback S.i₂).map S.square₂₃.idealMap.val := by
+    change _ = _ ≫ _ ≫ (modulePullback S.square₂₃.i).map S.square₂₃.idealMap.val
     rw [hp, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
   rw [hk, thickeningIdealMap_eq', idealSheafMap_eq_idealMap S.square₂₃]
   simp only [idealComparison₃, MorphismOfThickenings.reducedPullbackComparison, square₂₃,

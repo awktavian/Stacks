@@ -95,7 +95,7 @@ theorem modulePullback_compat_of_modulesPseudofunctor
         (Space.QuasiCoherentDescent.canonicalComparison p₁ p₂ s₀ s₀ hp N).hom =
       (Space.QuasiCoherentDescent.canonicalComparison p₁ p₂ s₀ s₀ hp M).hom ≫
         (Space.modulePullback B integerBase (hZ B) p₂).map w := by
-  have e : ∀ L : Space.Modules.{u, u} B integerBase (hZ B) X.1 X.2,
+  have e : ∀ L : Space.Modules.{u, u} B integerBase (hZ B) X.obj X.property,
       (Space.QuasiCoherentDescent.canonicalComparison p₁ p₂ s₀ s₀ hp L).hom =
         (Space.QuasiCoherentDescent.pullbackComparison B integerBase (hZ B) p₁ s₀ k hk₁ L).inv ≫
           (Space.QuasiCoherentDescent.pullbackComparison B integerBase (hZ B) p₂ s₀ k hk₂ L).hom :=
@@ -175,7 +175,7 @@ attribute [-instance] CategoryTheory.catToReflQuiver in
 modules. The two languages are compared here at variable modules only. -/
 theorem modulesPseudofunctor_map_injective {X Y : AlgebraicSpaces B integerBase (hZ B)}
     (g : X ⟶ Y)
-    (hinj : ∀ {M N : Space.Modules.{u, u} B integerBase (hZ B) Y.1 Y.2} (a b : M ⟶ N),
+    (hinj : ∀ {M N : Space.Modules.{u, u} B integerBase (hZ B) Y.obj Y.property} (a b : M ⟶ N),
       (Space.modulePullback B integerBase (hZ B) g).map a =
         (Space.modulePullback B integerBase (hZ B) g).map b → a = b)
     {M N : (Space.modulesPseudofunctor B integerBase (hZ B)).obj ⟨op Y⟩} (a b : M ⟶ N)
@@ -352,7 +352,8 @@ instance isIso_prodPointPairMap_hom : IsIso (prodPointPairMap ξ).hom := by
 
 /-- Inverse images along `prodPointPairMap` are injective on morphisms. -/
 theorem prodPointPairMap_injective
-    {M N : Space.Modules B integerBase (hZ B) (atlasPair ξ).1 (atlasPair ξ).2} (φ ψ : M ⟶ N)
+    {M N : Space.Modules B integerBase (hZ B) (atlasPair ξ).obj (atlasPair ξ).property} (φ
+        ψ : M ⟶ N)
     (h : (Space.modulePullback B integerBase (hZ B) (prodPointPairMap ξ)).map φ =
       (Space.modulePullback B integerBase (hZ B) (prodPointPairMap ξ)).map ψ) : φ = ψ :=
   Space.QuasiCoherentDescent.modulePullback_map_injective_of_isEtaleCovering B integerBase (hZ B)

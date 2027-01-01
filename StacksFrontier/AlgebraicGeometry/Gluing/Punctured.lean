@@ -58,10 +58,10 @@ as a subset of the second open. -/
 theorem isCompact_inter_of_quasiCompact_ι {S : Scheme.{u}} (V W : S.Opens)
     (hqc : QuasiCompact V.ι) (hW : IsCompact (W : Set S)) :
     IsCompact ((W.ι ⁻¹ᵁ V : Set (W : Scheme.{u}))) := by
-  have h := (hqc.isCompact_preimage _ W.2 hW).image V.ι.continuous
+  have h := (hqc.isCompact_preimage _ W.is_open' hW).image V.ι.continuous
   rw [Set.image_preimage_eq_inter_range, V.range_ι] at h
   rw [W.ι.isOpenEmbedding.isEmbedding.isCompact_iff]
-  show IsCompact (W.ι '' (W.ι ⁻¹' (V : Set S)))
+  change IsCompact (W.ι '' (W.ι ⁻¹' (V : Set S)))
   rwa [Set.image_preimage_eq_inter_range, W.range_ι, Set.inter_comm]
 
 variable {I : Type u} [Category.{u} I] (D : I ⥤ Scheme.{u})
@@ -74,7 +74,7 @@ theorem compactSpace_opensDiagram_obj_of_isCompact (i : I) (U : (D.obj i).Opens)
     (hU : IsCompact (U : Set (D.obj i))) (j : Over i) :
     CompactSpace ((opensDiagram D i U).obj j) :=
   isCompact_iff_compactSpace.mp
-    (QuasiCompact.isCompact_preimage (f := D.map j.hom) _ U.2 hU)
+    (QuasiCompact.isCompact_preimage (f := D.map j.hom) _ U.is_open' hU)
 
 omit [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] in
 /-- If every stage of `D` is quasi-separated, every object of
@@ -82,7 +82,7 @@ omit [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] in
 theorem quasiSeparatedSpace_opensDiagram_obj [∀ j : I, QuasiSeparatedSpace (D.obj j)] (i : I)
     (U : (D.obj i).Opens) (j : Over i) :
     QuasiSeparatedSpace ((opensDiagram D i U).obj j) :=
-  (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ U).2).mp
+  (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ U).is_open').mp
     (.of_quasiSeparatedSpace _)
 
 end Compactness
@@ -99,9 +99,9 @@ theorem compactSpace_puncturedAffineOpenNhdsDiagram_obj
     (hqc : QuasiCompact (complementOfClosedPoints s hs).ι) (i : I)
     (W₀ : AffineOpenNhds S (s i)) (j : Over W₀) :
     CompactSpace ((opensDiagram (affineOpenNhdsDiagram S (s i)) W₀
-      (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ complementOfClosedPoints s hs)).obj j) :=
+      (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ complementOfClosedPoints s hs)).obj j) :=
   compactSpace_opensDiagram_obj_of_isCompact _ _ _
-    (isCompact_inter_of_quasiCompact_ι (complementOfClosedPoints s hs) W₀.obj.1 hqc
+    (isCompact_inter_of_quasiCompact_ι (complementOfClosedPoints s hs) W₀.obj.val hqc
       W₀.property.isCompact) j
 
 omit [Finite I] in
@@ -110,46 +110,46 @@ subscheme of an affine one. -/
 theorem quasiSeparatedSpace_puncturedAffineOpenNhdsDiagram_obj (i : I)
     (W₀ : AffineOpenNhds S (s i)) (V : S.Opens) (j : Over W₀) :
     QuasiSeparatedSpace ((opensDiagram (affineOpenNhdsDiagram S (s i)) W₀
-      (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ V)).obj j) :=
+      (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ V)).obj j) :=
   quasiSeparatedSpace_opensDiagram_obj _ _ _ j
 
 /-- The open complement of every member of the family *except* `s i`. -/
 def complementOfOtherClosedPoints (i : I) : S.Opens where
-  carrier := ⋂ j : {j : I // j ≠ i}, ({s j.1}ᶜ : Set S)
+  carrier := ⋂ j : {j : I // j ≠ i}, ({s j.val}ᶜ : Set S)
   is_open' :=
-    isOpen_iInter_of_finite fun j ↦ (mem_closedPoints_iff.mp (hs j.1)).isOpen_compl
+    isOpen_iInter_of_finite fun j ↦ (mem_closedPoints_iff.mp (hs j.val)).isOpen_compl
 
 include hs in
 /-- The complement of the whole family is contained in the complement of all but one of its
 members. -/
 theorem complementOfClosedPoints_le_complementOfOtherClosedPoints (i : I) :
     complementOfClosedPoints s hs ≤ complementOfOtherClosedPoints s hs i :=
-  fun _ hx ↦ Set.mem_iInter.mpr fun j ↦ Set.mem_iInter.mp hx j.1
+  fun _ hx ↦ Set.mem_iInter.mpr fun j ↦ Set.mem_iInter.mp hx j.val
 
 include hs in
 /-- For an injective family, the point `s i` lies in the complement of all the other points of
 the family. -/
 theorem mem_complementOfOtherClosedPoints (hinj : Function.Injective s) (i : I) :
     s i ∈ complementOfOtherClosedPoints s hs i :=
-  Set.mem_iInter.mpr fun j (h : s i = s j.1) ↦ j.2 (hinj h.symm)
+  Set.mem_iInter.mpr fun j (h : s i = s j.val) ↦ j.property (hinj h.symm)
 
 include hs in
 /-- With one index, the complement of the other points is the whole scheme. -/
 theorem complementOfOtherClosedPoints_eq_top (i : I) (hI : ∀ j : I, j = i) :
     complementOfOtherClosedPoints s hs i = ⊤ :=
   TopologicalSpace.Opens.ext
-    (Set.eq_univ_of_forall fun _ ↦ Set.mem_iInter.mpr fun j ↦ absurd (hI j.1) j.2)
+    (Set.eq_univ_of_forall fun _ ↦ Set.mem_iInter.mpr fun j ↦ absurd (hI j.val) j.property)
 
 include hs in
 /-- For an injective family, inside any affine open neighbourhood of `s i` there is one avoiding
 every other point of the family. -/
 theorem exists_affineOpenNhds_le_avoiding (hinj : Function.Injective s) (i : I)
     (W₀ : AffineOpenNhds S (s i)) :
-    ∃ W : AffineOpenNhds S (s i), W.obj.1 ≤ W₀.obj.1 ∧ ∀ j, j ≠ i → s j ∉ W.obj.1 := by
+    ∃ W : AffineOpenNhds S (s i), W.obj.val ≤ W₀.obj.val ∧ ∀ j, j ≠ i → s j ∉ W.obj.val := by
   obtain ⟨W, hW⟩ := exists_affineOpenNhds_le S (s i)
-    ⟨W₀.obj.1 ⊓ complementOfOtherClosedPoints s hs i,
-      ⟨W₀.obj.2, mem_complementOfOtherClosedPoints s hs hinj i⟩⟩
-  have hle : W.obj.1 ≤ W₀.obj.1 ⊓ complementOfOtherClosedPoints s hs i := hW
+    ⟨W₀.obj.val ⊓ complementOfOtherClosedPoints s hs i,
+      ⟨W₀.obj.property, mem_complementOfOtherClosedPoints s hs hinj i⟩⟩
+  have hle : W.obj.val ≤ W₀.obj.val ⊓ complementOfOtherClosedPoints s hs i := hW
   exact ⟨W, le_trans hle inf_le_left, fun j hj hmem ↦
     Set.mem_iInter.mp (le_trans hle inf_le_right hmem) ⟨j, hj⟩ rfl⟩
 
@@ -164,7 +164,7 @@ theorem preimage_complementOfClosedPoints_of_avoiding (i : I) (W : S.Opens)
   refine ⟨fun h ↦ Set.mem_iInter.mp h i, fun h ↦ Set.mem_iInter.mpr fun j ↦ ?_⟩
   by_cases hji : j = i
   · exact hji ▸ h
-  · exact fun (hmem : _ ∈ ({s j} : Set S)) ↦ hW j hji (hmem ▸ w.2)
+  · exact fun (hmem : _ ∈ ({s j} : Set S)) ↦ hW j hji (hmem ▸ w.property)
 
 include hs in
 /-- The complement of the whole family, together with an open neighbourhood `W` of `s i` cut

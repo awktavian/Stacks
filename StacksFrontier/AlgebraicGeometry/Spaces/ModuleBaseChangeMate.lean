@@ -185,7 +185,7 @@ theorem modulePullbackSquareComparison_inv_eq (comm : g' ≫ f = f' ≫ g) :
 /-- The comparison of the two composite inverse images around a square, at a module, written out
 as its three factors. -/
 theorem modulePullbackSquareComparison_inv_app (comm : g' ≫ f = f' ≫ g)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackSquareComparison f g f' g' comm).inv.app M =
       (modulePullbackCompIso B S hS f' g).hom.app M ≫
         (transportNatTrans
@@ -199,7 +199,7 @@ counit of the adjunction of `f`, transported across the comparison of the two co
 images around the square.  Since the adjunct is a bijection this pins the map down, and it is the
 description the source gives the map by. -/
 theorem moduleBaseChangeMap_adjoint_split (comm : g' ≫ f = f' ≫ g)
-    (K : Modules.{u, u} B S hS X.1 X.2) :
+    (K : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePullbackAdjunction B S hS f').homEquiv _ _).symm
         ((moduleBaseChangeMap f g f' g' comm).app K) =
       (modulePullbackSquareComparison f g f' g' comm).inv.app
@@ -213,7 +213,7 @@ theorem moduleBaseChangeMap_adjoint_split (comm : g' ≫ f = f' ≫ g)
 inverse images written out as its three factors.  This is the shape the pasting argument
 consumes. -/
 theorem moduleBaseChangeMap_adjoint_split' (comm : g' ≫ f = f' ≫ g)
-    (K : Modules.{u, u} B S hS X.1 X.2) :
+    (K : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePullbackAdjunction B S hS f').homEquiv _ _).symm
         ((moduleBaseChangeMap f g f' g' comm).app K) =
       ((modulePullbackCompIso B S hS f' g).hom.app ((modulePushforward B S hS f).obj K) ≫
@@ -241,7 +241,7 @@ theorem pasteBaseComm (comm₁ : g' ≫ f = f' ≫ g) (comm₂ : h' ≫ f' = f''
 /-- The comparison of inverse images along a composite is compatible with an equality of its
 first morphism. -/
 theorem modulePullbackCompIso_congr_left {V W Z : AlgebraicSpaces B S hS} {k₁ k₂ : V ⟶ W}
-    (e : k₁ = k₂) (a : W ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (e : k₁ = k₂) (a : W ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (transportNatTrans
           (congrArg (fun k : V ⟶ W => modulePullback B S hS k) e)).app
           ((modulePullback B S hS a).obj M) ≫
@@ -255,7 +255,7 @@ theorem modulePullbackCompIso_congr_left {V W Z : AlgebraicSpaces B S hS} {k₁ 
 /-- The comparison of inverse images along a composite is compatible with an equality of its
 second morphism. -/
 theorem modulePullbackCompIso_congr_right {V W Z : AlgebraicSpaces B S hS} (a : V ⟶ W)
-    {k₁ k₂ : W ⟶ Z} (e : k₁ = k₂) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    {k₁ k₂ : W ⟶ Z} (e : k₁ = k₂) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullback B S hS a).map
           ((transportNatTrans
             (congrArg (fun k : W ⟶ Z => modulePullback B S hS k) e)).app M) ≫

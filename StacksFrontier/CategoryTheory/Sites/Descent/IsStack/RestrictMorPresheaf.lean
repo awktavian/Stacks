@@ -55,12 +55,12 @@ variable (p : 𝒳 ⥤ 𝒮) (P : ObjectProperty 𝒳) [p.IsFibered]
 along `f` taken in `𝒳`. -/
 noncomputable def pullbackFiberιIso {U : 𝒮} (x : (restrict p P).Fiber U) {V : 𝒮} (f : V ⟶ U) :
     haveI := isFibered_restrict_of_closed p P h1
-    P.ι.obj (pullbackFiber (restrict p P) x f).1 ≅ (pullbackFiber p (fiberι p P x) f).1 :=
+    P.ι.obj (pullbackFiber (restrict p P) x f).val ≅ (pullbackFiber p (fiberι p P x) f).val :=
   haveI := isFibered_restrict_of_closed p P h1
-  haveI : p.IsCartesian f (P.ι.map (IsPreFibered.pullbackMap x.2 f)) :=
-    isCartesian_map_ι p P h1 f _ (IsPreFibered.pullbackMap.IsCartesian x.2 f)
-  IsCartesian.domainUniqueUpToIso p f (IsPreFibered.pullbackMap (fiberι p P x).2 f)
-    (P.ι.map (IsPreFibered.pullbackMap x.2 f))
+  haveI : p.IsCartesian f (P.ι.map (IsPreFibered.pullbackMap x.property f)) :=
+    isCartesian_map_ι p P h1 f _ (IsPreFibered.pullbackMap.IsCartesian x.property f)
+  IsCartesian.domainUniqueUpToIso p f (IsPreFibered.pullbackMap (fiberι p P x).property f)
+    (P.ι.map (IsPreFibered.pullbackMap x.property f))
 
 variable {p P}
 
@@ -68,9 +68,9 @@ variable {p P}
 private lemma isCartesian_map_ι_pullbackMap {U : 𝒮} (x : (restrict p P).Fiber U) {V : 𝒮}
     (f : V ⟶ U) :
     haveI := isFibered_restrict_of_closed p P h1
-    p.IsCartesian f (P.ι.map (IsPreFibered.pullbackMap x.2 f)) :=
+    p.IsCartesian f (P.ι.map (IsPreFibered.pullbackMap x.property f)) :=
   haveI := isFibered_restrict_of_closed p P h1
-  isCartesian_map_ι p P h1 f _ (IsPreFibered.pullbackMap.IsCartesian x.2 f)
+  isCartesian_map_ι p P h1 f _ (IsPreFibered.pullbackMap.IsCartesian x.property f)
 
 /-- The forward direction of `pullbackFiberιIso` lies over the identity, so it is an isomorphism
 of the fibre of `p` over `V`. -/
@@ -80,7 +80,8 @@ lemma isHomLift_pullbackFiberιIso_hom {U : 𝒮} (x : (restrict p P).Fiber U) {
   have := isFibered_restrict_of_closed p P h1
   have := isCartesian_map_ι_pullbackMap h1 x f
   IsCartesian.domainUniqueUpToIso_inv_isHomLift p f
-    (IsPreFibered.pullbackMap (fiberι p P x).2 f) (P.ι.map (IsPreFibered.pullbackMap x.2 f))
+    (IsPreFibered.pullbackMap (fiberι p P x).property f) (P.ι.map
+        (IsPreFibered.pullbackMap x.property f))
 
 /-- The inverse of `pullbackFiberιIso` lies over the identity. -/
 lemma isHomLift_pullbackFiberιIso_inv {U : 𝒮} (x : (restrict p P).Fiber U) {V : 𝒮} (f : V ⟶ U) :
@@ -89,18 +90,19 @@ lemma isHomLift_pullbackFiberιIso_inv {U : 𝒮} (x : (restrict p P).Fiber U) {
   have := isFibered_restrict_of_closed p P h1
   have := isCartesian_map_ι_pullbackMap h1 x f
   IsCartesian.domainUniqueUpToIso_hom_isHomLift p f
-    (IsPreFibered.pullbackMap (fiberι p P x).2 f) (P.ι.map (IsPreFibered.pullbackMap x.2 f))
+    (IsPreFibered.pullbackMap (fiberι p P x).property f) (P.ι.map
+        (IsPreFibered.pullbackMap x.property f))
 
 /-- `pullbackFiberιIso` is compatible with the two chosen cartesian lifts it compares. -/
 @[reassoc]
 lemma pullbackFiberιIso_hom_fac {U : 𝒮} (x : (restrict p P).Fiber U) {V : 𝒮} (f : V ⟶ U) :
     haveI := isFibered_restrict_of_closed p P h1
-    (pullbackFiberιIso p P h1 x f).hom ≫ IsPreFibered.pullbackMap (fiberι p P x).2 f =
-      P.ι.map (IsPreFibered.pullbackMap x.2 f) :=
+    (pullbackFiberιIso p P h1 x f).hom ≫ IsPreFibered.pullbackMap (fiberι p P x).property f =
+      P.ι.map (IsPreFibered.pullbackMap x.property f) :=
   have := isFibered_restrict_of_closed p P h1
   have := isCartesian_map_ι_pullbackMap h1 x f
-  IsCartesian.fac p f (IsPreFibered.pullbackMap (fiberι p P x).2 f)
-    (P.ι.map (IsPreFibered.pullbackMap x.2 f))
+  IsCartesian.fac p f (IsPreFibered.pullbackMap (fiberι p P x).property f)
+    (P.ι.map (IsPreFibered.pullbackMap x.property f))
 
 /-- Conjugating by `pullbackFiberιIso` turns the restriction map of the chosen pullbacks of `x`
 inside the full subcategory into the restriction map of the chosen pullbacks of `ι x` in `𝒳`. This
@@ -115,7 +117,7 @@ lemma map_pullbackFiberMap_restrict {U : 𝒮} (x : (restrict p P).Fiber U) {g�
   have := isHomLift_pullbackFiberιIso_hom h1 x g₂.hom
   have := (isHomLift_restrict_iff p P h.left _).1 (pullbackFiberMap_isHomLift (restrict p P) x h)
   refine IsStronglyCartesian.ext p g₂.hom
-    (IsPreFibered.pullbackMap (fiberι p P x).2 g₂.hom) h.left ?_
+    (IsPreFibered.pullbackMap (fiberι p P x).property g₂.hom) h.left ?_
   rw [Category.assoc, Category.assoc, pullbackFiberιIso_hom_fac, pullbackFiberMap_fac,
     pullbackFiberιIso_hom_fac, ← Functor.map_comp, pullbackFiberMap_fac]
 
@@ -129,14 +131,14 @@ noncomputable def morSectionιEquiv {U : 𝒮} (x y : (restrict p P).Fiber U) (g
   { toFun := fun m => ⟨(pullbackFiberιIso p P h1 x g.hom).inv ≫
         P.ι.map (Fiber.fiberInclusion.map m) ≫ (pullbackFiberιIso p P h1 y g.hom).hom,
       isHomLift_id_comp p _ _ (isHomLift_pullbackFiberιIso_inv h1 x g.hom)
-        (isHomLift_id_comp p _ _ ((isHomLift_restrict_iff p P (𝟙 g.left) _).1 m.2)
+        (isHomLift_id_comp p _ _ ((isHomLift_restrict_iff p P (𝟙 g.left) _).1 m.property)
           (isHomLift_pullbackFiberιIso_hom h1 y g.hom))⟩
     invFun := fun n => ⟨P.fullyFaithfulι.preimage ((pullbackFiberιIso p P h1 x g.hom).hom ≫
         Fiber.fiberInclusion.map n ≫ (pullbackFiberιIso p P h1 y g.hom).inv), by
       apply (isHomLift_restrict_iff p P (𝟙 g.left) _).2
       rw [P.fullyFaithfulι.map_preimage]
       exact isHomLift_id_comp p _ _ (isHomLift_pullbackFiberιIso_hom h1 x g.hom)
-        (isHomLift_id_comp p _ _ n.2 (isHomLift_pullbackFiberιIso_inv h1 y g.hom))⟩
+        (isHomLift_id_comp p _ _ n.property (isHomLift_pullbackFiberιIso_inv h1 y g.hom))⟩
     left_inv := fun m => by
       apply Fiber.hom_ext
       apply P.ι.map_injective
@@ -178,12 +180,12 @@ noncomputable def morPresheafιIso {U : 𝒮} (x y : (restrict p P).Fiber U) :
     change ((pullbackFiberιIso p P h1 x g₁.hom).inv ≫
           P.ι.map (Fiber.fiberInclusion.map (morRestrict (restrict p P) x y h m)) ≫
           (pullbackFiberιIso p P h1 y g₁.hom).hom) ≫
-        IsPreFibered.pullbackMap (fiberι p P y).2 g₁.hom =
+        IsPreFibered.pullbackMap (fiberι p P y).property g₁.hom =
       pullbackFiberMap p (fiberι p P x) h ≫
         ((pullbackFiberιIso p P h1 x g₂.hom).inv ≫
           P.ι.map (Fiber.fiberInclusion.map m) ≫
           (pullbackFiberιIso p P h1 y g₂.hom).hom) ≫
-        IsPreFibered.pullbackMap (fiberι p P y).2 g₂.hom
+        IsPreFibered.pullbackMap (fiberι p P y).property g₂.hom
     simp only [Category.assoc]
     rw [pullbackFiberιIso_hom_fac, ← Functor.map_comp, morRestrict_fac, Functor.map_comp,
       Functor.map_comp, ← pullbackFiberιIso_hom_fac h1 y g₂.hom,

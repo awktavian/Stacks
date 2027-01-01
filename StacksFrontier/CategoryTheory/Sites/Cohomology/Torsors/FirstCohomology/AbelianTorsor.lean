@@ -120,7 +120,7 @@ equivariant morphism between them whose underlying presheaf morphism is an
 isomorphism. -/
 public def AbelianTorsor.IsIsomorphic {H : Sheaf J AddCommGrpCat.{t}}
     (F F' : AbelianTorsor H) : Prop :=
-  ∃ e : F.1.Hom F'.1, e.IsIso
+  ∃ e : F.val.Hom F'.val, e.IsIso
 
 /-- Equivariant isomorphism is an equivalence relation on torsors under an
 abelian sheaf. -/
@@ -129,7 +129,7 @@ public def torsorSetoid (H : Sheaf J AddCommGrpCat.{t}) : Setoid (AbelianTorsor 
   iseqv := {
     refl := by
       intro F
-      let e : F.1.Hom F.1 := { hom := 𝟙 _, map_act := by simp }
+      let e : F.val.Hom F.val := { hom := 𝟙 _, map_act := by simp }
       refine ⟨e, ?_⟩
       change IsIso e.hom
       infer_instance
@@ -137,7 +137,7 @@ public def torsorSetoid (H : Sheaf J AddCommGrpCat.{t}) : Setoid (AbelianTorsor 
       intro F F' h
       obtain ⟨e, he⟩ := h
       let : IsIso e.hom := he
-      let eInv : PseudoTorsor.Hom F'.1 F.1 :=
+      let eInv : PseudoTorsor.Hom F'.val F.val :=
         { hom := inv e.hom
           map_act := by
             intro U g s
@@ -154,7 +154,7 @@ public def torsorSetoid (H : Sheaf J AddCommGrpCat.{t}) : Setoid (AbelianTorsor 
       obtain ⟨e', he'⟩ := h'
       let : IsIso e.hom := he
       let : IsIso e'.hom := he'
-      let ee' : PseudoTorsor.Hom F.1 F''.1 :=
+      let ee' : PseudoTorsor.Hom F.val F''.val :=
         { hom := e.hom ≫ e'.hom
           map_act := by
             intro U g s
@@ -183,11 +183,11 @@ private theorem act_bijective_at {G : SheafOfGroups (C := C) J} (F : PseudoTorso
 /-- Two additive maps out of a free abelian group agree on `map g x` and `x` if they agree on
 generators. -/
 private theorem lift_map_apply_eq {X Y M N : Type*} [AddCommGroup M] [AddCommGroup N]
-    (L : FreeAbelianGroup Y →+ N) (g : X → Y) (T : FreeAbelianGroup X →+ M) (k : M →+ N)
-    (h : ∀ s, L (FreeAbelianGroup.of (g s)) = k (T (FreeAbelianGroup.of s)))
-    (x : FreeAbelianGroup X) : L (FreeAbelianGroup.map g x) = k (T x) :=
-  DFunLike.congr_fun (FreeAbelianGroup.lift_ext (L.comp (FreeAbelianGroup.map g)) (k.comp T)
-    fun s => by simpa only [AddMonoidHom.comp_apply, FreeAbelianGroup.map_of_apply] using h s) x
+    (L : FreeAddCommGroup Y →+ N) (g : X → Y) (T : FreeAddCommGroup X →+ M) (k : M →+ N)
+    (h : ∀ s, L (FreeAddCommGroup.of (g s)) = k (T (FreeAddCommGroup.of s)))
+    (x : FreeAddCommGroup X) : L (FreeAddCommGroup.map g x) = k (T x) :=
+  DFunLike.congr_fun (FreeAddCommGroup.lift_ext (L.comp (FreeAddCommGroup.map g)) (k.comp T)
+    fun s => by simpa only [AddMonoidHom.comp_apply, FreeAddCommGroup.map_of_apply] using h s) x
 
 variable [HasSheafify J AddCommGrpCat.{t}]
   [HasExt.{w} (Sheaf J AddCommGrpCat.{t})]
@@ -228,45 +228,45 @@ public lemma torsorHom_isIso_of_sections (H : Sheaf J AddCommGrpCat.{t})
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 /-- An equivariant map between torsors is injective on every set of sections. -/
 public lemma torsorHom_injective (H : Sheaf J AddCommGrpCat.{t})
-    (F F' : AbelianTorsor H) (e : F.1.Hom F'.1) (U : Cᵒᵖ) :
+    (F F' : AbelianTorsor H) (e : F.val.Hom F'.val) (U : Cᵒᵖ) :
     Function.Injective (e.hom.app U) := by
   intro s s' h
-  obtain ⟨g, hg, _⟩ := F.1.simplyTransitive U ⟨s⟩ s s'
-  have hge : F'.1.act U g (e.hom.app U s) = e.hom.app U s := by
+  obtain ⟨g, hg, _⟩ := F.val.simplyTransitive U ⟨s⟩ s s'
+  have hge : F'.val.act U g (e.hom.app U s) = e.hom.app U s := by
     calc
-      F'.1.act U g (e.hom.app U s) = e.hom.app U (F.1.act U g s) :=
+      F'.val.act U g (e.hom.app U s) = e.hom.app U (F.val.act U g s) :=
         (e.map_act U g s).symm
       _ = e.hom.app U s' := congrArg (e.hom.app U) hg
       _ = e.hom.app U s := h.symm
   obtain ⟨g₀, _, hu⟩ :=
-    F'.1.simplyTransitive U ⟨e.hom.app U s⟩ (e.hom.app U s) (e.hom.app U s)
+    F'.val.simplyTransitive U ⟨e.hom.app U s⟩ (e.hom.app U s) (e.hom.app U s)
   calc
-    s = F.1.act U 1 s := (F.1.one_act U s).symm
-    _ = F.1.act U g s := by rw [(hu g hge).trans (hu 1 (F'.1.one_act U _)).symm]
+    s = F.val.act U 1 s := (F.val.one_act U s).symm
+    _ = F.val.act U g s := by rw [(hu g hge).trans (hu 1 (F'.val.one_act U _)).symm]
     _ = s' := hg
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 /-- An equivariant map between torsors is locally surjective. -/
 public lemma torsorHom_locallySurjective (H : Sheaf J AddCommGrpCat.{t})
-    (F F' : AbelianTorsor H) (e : F.1.Hom F'.1) :
+    (F F' : AbelianTorsor H) (e : F.val.Hom F'.val) :
     Presheaf.IsLocallySurjective J e.hom := by
   constructor
   intro U y
-  obtain ⟨R, hR, hsections⟩ := F.2 U
+  obtain ⟨R, hR, hsections⟩ := F.property U
   refine J.superset_covering (S := R) (fun V f hf => ?_) hR
   obtain ⟨s⟩ := hsections hf
-  let z := F'.1.presheaf.map f.op y
-  obtain ⟨g, hg, _⟩ := F'.1.simplyTransitive (Opposite.op V)
+  let z := F'.val.presheaf.map f.op y
+  obtain ⟨g, hg, _⟩ := F'.val.simplyTransitive (Opposite.op V)
     ⟨e.hom.app (Opposite.op V) s⟩ (e.hom.app (Opposite.op V) s) z
-  exact ⟨F.1.act (Opposite.op V) g s, by rw [e.map_act, hg]⟩
+  exact ⟨F.val.act (Opposite.op V) g s, by rw [e.map_act, hg]⟩
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 /-- Every equivariant map between torsors for the same group sheaf is an
 isomorphism. -/
 public lemma torsorHom_isIso (H : Sheaf J AddCommGrpCat.{t})
-    (F F' : AbelianTorsor H) (e : F.1.Hom F'.1) : e.IsIso := by
-  let A : Sheaf J (Type t) := ⟨F.1.presheaf, F.1.isSheaf⟩
-  let B : Sheaf J (Type t) := ⟨F'.1.presheaf, F'.1.isSheaf⟩
+    (F F' : AbelianTorsor H) (e : F.val.Hom F'.val) : e.IsIso := by
+  let A : Sheaf J (Type t) := ⟨F.val.presheaf, F.val.isSheaf⟩
+  let B : Sheaf J (Type t) := ⟨F'.val.presheaf, F'.val.isSheaf⟩
   let e' : A ⟶ B := ⟨e.hom⟩
   have hInj : Sheaf.IsLocallyInjective e' :=
     Presheaf.isLocallyInjective_of_injective J e.hom
@@ -280,24 +280,24 @@ public lemma torsorHom_isIso (H : Sheaf J AddCommGrpCat.{t})
 /-- The unique coefficient taking one torsor section to another. -/
 public noncomputable def torsorDifference (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (s s' : F.1.presheaf.obj U) : H.obj.obj U :=
+    (s s' : F.val.presheaf.obj U) : H.obj.obj U :=
   Multiplicative.toAdd
-    (Classical.choose (F.1.simplyTransitive U ⟨s'⟩ s' s))
+    (Classical.choose (F.val.simplyTransitive U ⟨s'⟩ s' s))
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorDifference_act (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (s s' : F.1.presheaf.obj U) :
-    F.1.act U (Multiplicative.ofAdd (torsorDifference H F U s s')) s' = s :=
-  (Classical.choose_spec (F.1.simplyTransitive U ⟨s'⟩ s' s)).1
+    (s s' : F.val.presheaf.obj U) :
+    F.val.act U (Multiplicative.ofAdd (torsorDifference H F U s s')) s' = s :=
+  (Classical.choose_spec (F.val.simplyTransitive U ⟨s'⟩ s' s)).1
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorDifference_eq_of_act (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (s s' : F.1.presheaf.obj U) (a : H.obj.obj U)
-    (ha : F.1.act U (Multiplicative.ofAdd a) s' = s) :
+    (s s' : F.val.presheaf.obj U) (a : H.obj.obj U)
+    (ha : F.val.act U (Multiplicative.ofAdd a) s' = s) :
     torsorDifference H F U s s' = a := by
-  have h := (Classical.choose_spec (F.1.simplyTransitive U ⟨s'⟩ s' s)).2
+  have h := (Classical.choose_spec (F.val.simplyTransitive U ⟨s'⟩ s' s)).2
     (Multiplicative.ofAdd a) ha
   exact (congrArg Multiplicative.toAdd h).symm
 
@@ -308,57 +308,57 @@ identification sits behind a structure projection; it is recorded here once and 
 of rewriting with `PseudoTorsor.mul_act`. -/
 public lemma act_ofAdd_add (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ) (a b : H.obj.obj U)
-    (s : F.1.presheaf.obj U) :
-    F.1.act U (Multiplicative.ofAdd (a + b)) s =
-      F.1.act U (Multiplicative.ofAdd a) (F.1.act U (Multiplicative.ofAdd b) s) :=
-  F.1.mul_act U (Multiplicative.ofAdd a) (Multiplicative.ofAdd b) s
+    (s : F.val.presheaf.obj U) :
+    F.val.act U (Multiplicative.ofAdd (a + b)) s =
+      F.val.act U (Multiplicative.ofAdd a) (F.val.act U (Multiplicative.ofAdd b) s) :=
+  F.val.mul_act U (Multiplicative.ofAdd a) (Multiplicative.ofAdd b) s
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorDifference_trans (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (s s' s'' : F.1.presheaf.obj U) :
+    (s s' s'' : F.val.presheaf.obj U) :
     torsorDifference H F U s s'' =
       torsorDifference H F U s s' + torsorDifference H F U s' s'' := by
   refine torsorDifference_eq_of_act H F U s s'' _ ?_
   refine (act_ofAdd_add H F U _ _ s'').trans ?_
-  exact (congrArg (F.1.act U (Multiplicative.ofAdd (torsorDifference H F U s s')))
+  exact (congrArg (F.val.act U (Multiplicative.ofAdd (torsorDifference H F U s s')))
     (torsorDifference_act H F U s' s'')).trans
     (torsorDifference_act H F U s s')
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorDifference_naturality (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) {U V : Cᵒᵖ} (f : U ⟶ V)
-    (s s' : F.1.presheaf.obj U) :
+    (s s' : F.val.presheaf.obj U) :
     H.obj.map f (torsorDifference H F U s s') =
-      torsorDifference H F V (F.1.presheaf.map f s) (F.1.presheaf.map f s') := by
+      torsorDifference H F V (F.val.presheaf.map f s) (F.val.presheaf.map f s') := by
   symm
   apply torsorDifference_eq_of_act
-  change F.1.act V
+  change F.val.act V
     ((abelianSheafAsGroupSheaf H).presheaf.map f
       (Multiplicative.ofAdd (torsorDifference H F U s s')))
-      (F.1.presheaf.map f s') = F.1.presheaf.map f s
-  exact (F.1.naturality f _ s').symm.trans
-    (congrArg (fun x => F.1.presheaf.map f x) (torsorDifference_act H F U s s'))
+      (F.val.presheaf.map f s') = F.val.presheaf.map f s
+  exact (F.val.naturality f _ s').symm.trans
+    (congrArg (fun x => F.val.presheaf.map f x) (torsorDifference_act H F U s s'))
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorDifference_act_left (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (h : H.obj.obj U) (s s' : F.1.presheaf.obj U) :
-    torsorDifference H F U (F.1.act U (Multiplicative.ofAdd h) s) s' =
+    (h : H.obj.obj U) (s s' : F.val.presheaf.obj U) :
+    torsorDifference H F U (F.val.act U (Multiplicative.ofAdd h) s) s' =
       h + torsorDifference H F U s s' := by
   rw [torsorDifference_trans H F U _ s s']
   rw [torsorDifference_eq_of_act H F U _ s h rfl]
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorDifference_self (H : Sheaf J AddCommGrpCat.{t})
-    (F : AbelianTorsor H) (U : Cᵒᵖ) (s : F.1.presheaf.obj U) :
+    (F : AbelianTorsor H) (U : Cᵒᵖ) (s : F.val.presheaf.obj U) :
     torsorDifference H F U s s = 0 :=
-  torsorDifference_eq_of_act H F U s s 0 (F.1.one_act U s)
+  torsorDifference_eq_of_act H F U s s 0 (F.val.one_act U s)
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorDifference_rev (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (s s' : F.1.presheaf.obj U) :
+    (s s' : F.val.presheaf.obj U) :
     torsorDifference H F U s s' = -torsorDifference H F U s' s := by
   have h := torsorDifference_trans H F U s s' s
   rw [torsorDifference_self] at h
@@ -367,8 +367,8 @@ public lemma torsorDifference_rev (H : Sheaf J AddCommGrpCat.{t})
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorDifference_act_right (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (h : H.obj.obj U) (s s' : F.1.presheaf.obj U) :
-    torsorDifference H F U s (F.1.act U (Multiplicative.ofAdd h) s') =
+    (h : H.obj.obj U) (s s' : F.val.presheaf.obj U) :
+    torsorDifference H F U s (F.val.act U (Multiplicative.ofAdd h) s') =
       torsorDifference H F U s s' - h := by
   rw [torsorDifference_trans H F U s s' _]
   rw [torsorDifference_rev H F U s' _]
@@ -381,11 +381,11 @@ coefficient morphism. -/
 public lemma torsorDifference_map
     {H H' : Sheaf J AddCommGrpCat.{t}} (φ : H ⟶ H')
     (F : AbelianTorsor H) (F' : AbelianTorsor H')
-    (f : F.1.presheaf ⟶ F'.1.presheaf)
-    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.1.presheaf.obj U),
-      f.app U (F.1.act U (Multiplicative.ofAdd h) s) =
-        F'.1.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s))
-    (U : Cᵒᵖ) (s s' : F.1.presheaf.obj U) :
+    (f : F.val.presheaf ⟶ F'.val.presheaf)
+    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.val.presheaf.obj U),
+      f.app U (F.val.act U (Multiplicative.ofAdd h) s) =
+        F'.val.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s))
+    (U : Cᵒᵖ) (s s' : F.val.presheaf.obj U) :
     torsorDifference H' F' U (f.app U s) (f.app U s') =
       φ.hom.app U (torsorDifference H F U s s') := by
   apply torsorDifference_eq_of_act
@@ -402,40 +402,40 @@ public noncomputable def freeAbelianPresheafAugmentation
     freeAbelianPresheaf P ⟶
       (Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{t} ℤ)) where
   app U := AddCommGrpCat.ofHom
-    (FreeAbelianGroup.lift (fun _ : P.obj U => (⟨1⟩ : ULift.{t} ℤ)))
+    (FreeAddCommGroup.lift (fun _ : P.obj U => (⟨1⟩ : ULift.{t} ℤ)))
   naturality := by
     intro U V f
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro x
-    simp [freeAbelianPresheaf, AddCommGrpCat.free, FreeAbelianGroup.lift_apply_of]
+    simp [freeAbelianPresheaf, AddCommGrpCat.free, FreeAddCommGroup.lift_apply_of]
 
 /-- Given a base section of a torsor, linearly extend the difference from
 that base section to the free abelian group. -/
 public noncomputable def torsorAffineLinearMap (H : Sheaf J AddCommGrpCat.{t})
-    (F : AbelianTorsor H) (U : Cᵒᵖ) (s₀ : F.1.presheaf.obj U) :
-    FreeAbelianGroup (F.1.presheaf.obj U) →+ H.obj.obj U :=
-  FreeAbelianGroup.lift (fun s => torsorDifference H F U s s₀)
+    (F : AbelianTorsor H) (U : Cᵒᵖ) (s₀ : F.val.presheaf.obj U) :
+    FreeAddCommGroup (F.val.presheaf.obj U) →+ H.obj.obj U :=
+  FreeAddCommGroup.lift (fun s => torsorDifference H F U s s₀)
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorAffineLinearMap_of (H : Sheaf J AddCommGrpCat.{t})
-    (F : AbelianTorsor H) (U : Cᵒᵖ) (s₀ s : F.1.presheaf.obj U) :
-    torsorAffineLinearMap H F U s₀ (FreeAbelianGroup.of s) =
+    (F : AbelianTorsor H) (U : Cᵒᵖ) (s₀ s : F.val.presheaf.obj U) :
+    torsorAffineLinearMap H F U s₀ (FreeAddCommGroup.of s) =
     torsorDifference H F U s s₀ :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 /-- Changing the chosen base section alters the affine linear map by the
 augmentation times a fixed coefficient. -/
 public lemma torsorAffineLinearMap_change_base (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (s₀ s₁ : F.1.presheaf.obj U) :
+    (s₀ s₁ : F.val.presheaf.obj U) :
     torsorAffineLinearMap H F U s₁ =
       torsorAffineLinearMap H F U s₀ +
         ((uliftZMultiplesHom _) (torsorDifference H F U s₀ s₁)).comp
-          (FreeAbelianGroup.lift
-            (fun _ : F.1.presheaf.obj U => (⟨1⟩ : ULift.{t} ℤ))) := by
-  apply FreeAbelianGroup.lift_ext
+          (FreeAddCommGroup.lift
+            (fun _ : F.val.presheaf.obj U => (⟨1⟩ : ULift.{t} ℤ))) := by
+  apply FreeAddCommGroup.lift_ext
   intro s
   simp only [torsorAffineLinearMap_of, AddMonoidHom.add_apply,
     AddMonoidHom.comp_apply, uliftZMultiplesHom_apply_apply]
@@ -448,12 +448,12 @@ omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] 
 augmentation kernel. -/
 public lemma torsorAffineLinearMap_eq_on_augKernel (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (s₀ s₁ : F.1.presheaf.obj U)
-    (x : FreeAbelianGroup (F.1.presheaf.obj U))
-    (hx : (FreeAbelianGroup.lift
-      (fun _ : F.1.presheaf.obj U => (⟨1⟩ : ULift.{t} ℤ))) x = 0) :
+    (s₀ s₁ : F.val.presheaf.obj U)
+    (x : FreeAddCommGroup (F.val.presheaf.obj U))
+    (hx : (FreeAddCommGroup.lift
+      (fun _ : F.val.presheaf.obj U => (⟨1⟩ : ULift.{t} ℤ))) x = 0) :
     torsorAffineLinearMap H F U s₁ x = torsorAffineLinearMap H F U s₀ x := by
-  have h := congrArg (fun φ : FreeAbelianGroup (F.1.presheaf.obj U) →+
+  have h := congrArg (fun φ : FreeAddCommGroup (F.val.presheaf.obj U) →+
     H.obj.obj U => φ x) (torsorAffineLinearMap_change_base H F U s₀ s₁)
   simpa [hx] using h
 
@@ -462,12 +462,12 @@ omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] 
 also restricted. -/
 public lemma torsorAffineLinearMap_naturality (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) {U V : Cᵒᵖ} (f : U ⟶ V)
-    (s₀ : F.1.presheaf.obj U) (x : FreeAbelianGroup (F.1.presheaf.obj U)) :
-    torsorAffineLinearMap H F V (F.1.presheaf.map f s₀)
-        (FreeAbelianGroup.map (F.1.presheaf.map f) x) =
+    (s₀ : F.val.presheaf.obj U) (x : FreeAddCommGroup (F.val.presheaf.obj U)) :
+    torsorAffineLinearMap H F V (F.val.presheaf.map f s₀)
+        (FreeAddCommGroup.map (F.val.presheaf.map f) x) =
       H.obj.map f (torsorAffineLinearMap H F U s₀ x) := by
-  refine lift_map_apply_eq (torsorAffineLinearMap H F V (F.1.presheaf.map f s₀))
-    (F.1.presheaf.map f) (torsorAffineLinearMap H F U s₀) (H.obj.map f).hom (fun s => ?_) x
+  refine lift_map_apply_eq (torsorAffineLinearMap H F V (F.val.presheaf.map f s₀))
+    (F.val.presheaf.map f) (torsorAffineLinearMap H F U s₀) (H.obj.map f).hom (fun s => ?_) x
   simpa only [torsorAffineLinearMap_of] using (torsorDifference_naturality H F f s s₀).symm
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
@@ -476,14 +476,14 @@ sheaf. -/
 public lemma torsorAffineLinearMap_map
     {H H' : Sheaf J AddCommGrpCat.{t}} (φ : H ⟶ H')
     (F : AbelianTorsor H) (F' : AbelianTorsor H')
-    (f : F.1.presheaf ⟶ F'.1.presheaf)
-    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.1.presheaf.obj U),
-      f.app U (F.1.act U (Multiplicative.ofAdd h) s) =
-        F'.1.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s))
-    (U : Cᵒᵖ) (s₀ : F.1.presheaf.obj U)
-    (x : FreeAbelianGroup (F.1.presheaf.obj U)) :
+    (f : F.val.presheaf ⟶ F'.val.presheaf)
+    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.val.presheaf.obj U),
+      f.app U (F.val.act U (Multiplicative.ofAdd h) s) =
+        F'.val.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s))
+    (U : Cᵒᵖ) (s₀ : F.val.presheaf.obj U)
+    (x : FreeAddCommGroup (F.val.presheaf.obj U)) :
     torsorAffineLinearMap H' F' U (f.app U s₀)
-        (FreeAbelianGroup.map (f.app U) x) =
+        (FreeAddCommGroup.map (f.app U) x) =
       φ.hom.app U (torsorAffineLinearMap H F U s₀ x) := by
   refine lift_map_apply_eq (torsorAffineLinearMap H' F' U (f.app U s₀)) (f.app U)
     (torsorAffineLinearMap H F U s₀) (φ.hom.app U).hom (fun s => ?_) x
@@ -498,12 +498,12 @@ public abbrev freeAbelianPresheafAugmentationKernel
 Its value is independent of the base section whenever one exists. -/
 public noncomputable def torsorAugmentationKernelMapAt
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H) (U : Cᵒᵖ) :
-    (freeAbelianPresheafAugmentationKernel F.1.presheaf).obj U →+
+    (freeAbelianPresheafAugmentationKernel F.val.presheaf).obj U →+
       H.obj.obj U := by
   classical
-  exact if h : Nonempty (F.1.presheaf.obj U) then
+  exact if h : Nonempty (F.val.presheaf.obj U) then
     (torsorAffineLinearMap H F U (Classical.choice h)).comp
-      ((Limits.kernel.ι (freeAbelianPresheafAugmentation F.1.presheaf)).app U).hom
+      ((Limits.kernel.ι (freeAbelianPresheafAugmentation F.val.presheaf)).app U).hom
   else 0
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
@@ -511,31 +511,31 @@ omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] 
 as its base. -/
 public lemma torsorAugmentationKernelMapAt_eq
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (s₀ : F.1.presheaf.obj U)
-    (x : (freeAbelianPresheafAugmentationKernel F.1.presheaf).obj U) :
+    (s₀ : F.val.presheaf.obj U)
+    (x : (freeAbelianPresheafAugmentationKernel F.val.presheaf).obj U) :
     torsorAugmentationKernelMapAt H F U x =
       torsorAffineLinearMap H F U s₀
-        (((Limits.kernel.ι (freeAbelianPresheafAugmentation F.1.presheaf)).app U) x) := by
+        (((Limits.kernel.ι (freeAbelianPresheafAugmentation F.val.presheaf)).app U) x) := by
   classical
   have hz :
-      ((freeAbelianPresheafAugmentation F.1.presheaf).app U)
-        (((Limits.kernel.ι (freeAbelianPresheafAugmentation F.1.presheaf)).app U) x) =
+      ((freeAbelianPresheafAugmentation F.val.presheaf).app U)
+        (((Limits.kernel.ι (freeAbelianPresheafAugmentation F.val.presheaf)).app U) x) =
       0 := by
-    have h := Limits.kernel.condition (freeAbelianPresheafAugmentation F.1.presheaf)
+    have h := Limits.kernel.condition (freeAbelianPresheafAugmentation F.val.presheaf)
     have hU := congrArg (fun α => α.app U) h
     have hx := congrArg (fun β => β x) hU
-    change ((Limits.kernel.ι (freeAbelianPresheafAugmentation F.1.presheaf)).app U ≫
-      (freeAbelianPresheafAugmentation F.1.presheaf).app U) x = 0 at hx
+    change ((Limits.kernel.ι (freeAbelianPresheafAugmentation F.val.presheaf)).app U ≫
+      (freeAbelianPresheafAugmentation F.val.presheaf).app U) x = 0 at hx
     simpa only [ConcreteCategory.comp_apply] using hx
   simp only [torsorAugmentationKernelMapAt, dite_eq_left (show Nonempty
-    (F.1.presheaf.obj U) from ⟨s₀⟩)]
+    (F.val.presheaf.obj U) from ⟨s₀⟩)]
   exact torsorAffineLinearMap_eq_on_augKernel H F U s₀
-    (Classical.choice (show Nonempty (F.1.presheaf.obj U) from ⟨s₀⟩)) _ hz
+    (Classical.choice (show Nonempty (F.val.presheaf.obj U) from ⟨s₀⟩)) _ hz
 
 omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma torsorAugmentationKernelMapAt_eq_zero_of_empty
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H) (U : Cᵒᵖ)
-    (h : ¬ Nonempty (F.1.presheaf.obj U)) :
+    (h : ¬ Nonempty (F.val.presheaf.obj U)) :
     torsorAugmentationKernelMapAt H F U = 0 := by
   classical
   simp [torsorAugmentationKernelMapAt, h]
@@ -545,30 +545,30 @@ omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] 
 public lemma torsorAugmentationKernelMapAt_naturality
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H)
     {U V : Cᵒᵖ} (f : U ⟶ V)
-    (x : (freeAbelianPresheafAugmentationKernel F.1.presheaf).obj U) :
+    (x : (freeAbelianPresheafAugmentationKernel F.val.presheaf).obj U) :
     torsorAugmentationKernelMapAt H F V
-      ((freeAbelianPresheafAugmentationKernel F.1.presheaf).map f x) =
+      ((freeAbelianPresheafAugmentationKernel F.val.presheaf).map f x) =
     H.obj.map f (torsorAugmentationKernelMapAt H F U x) := by
   classical
-  let ι := Limits.kernel.ι (freeAbelianPresheafAugmentation F.1.presheaf)
+  let ι := Limits.kernel.ι (freeAbelianPresheafAugmentation F.val.presheaf)
   have hnat := NatTrans.naturality_apply ι f x
-  by_cases hs : Nonempty (F.1.presheaf.obj U)
+  by_cases hs : Nonempty (F.val.presheaf.obj U)
   · let s := Classical.choice hs
-    rw [torsorAugmentationKernelMapAt_eq H F V (F.1.presheaf.map f s),
+    rw [torsorAugmentationKernelMapAt_eq H F V (F.val.presheaf.map f s),
       torsorAugmentationKernelMapAt_eq H F U s]
-    change torsorAffineLinearMap H F V (F.1.presheaf.map f s)
-        (ι.app V ((freeAbelianPresheafAugmentationKernel F.1.presheaf).map f x)) =
+    change torsorAffineLinearMap H F V (F.val.presheaf.map f s)
+        (ι.app V ((freeAbelianPresheafAugmentationKernel F.val.presheaf).map f x)) =
       H.obj.map f (torsorAffineLinearMap H F U s (ι.app U x))
     rw [hnat]
     exact torsorAffineLinearMap_naturality H F f s (ι.app U x)
-  · have : IsEmpty (F.1.presheaf.obj U) := ⟨fun s => hs ⟨s⟩⟩
-    have : Subsingleton ((freeAbelianPresheaf F.1.presheaf).obj U) := by
-      change Subsingleton (FreeAbelianGroup (F.1.presheaf.obj U))
+  · have : IsEmpty (F.val.presheaf.obj U) := ⟨fun s => hs ⟨s⟩⟩
+    have : Subsingleton ((freeAbelianPresheaf F.val.presheaf).obj U) := by
+      change Subsingleton (FreeAddCommGroup (F.val.presheaf.obj U))
       infer_instance
-    have hιZero : (ι.app U x : FreeAbelianGroup (F.1.presheaf.obj U)) = 0 :=
+    have hιZero : (ι.app U x : FreeAddCommGroup (F.val.presheaf.obj U)) = 0 :=
       Subsingleton.elim _ _
     have hKZero :
-        (freeAbelianPresheafAugmentationKernel F.1.presheaf).map f x = 0 := by
+        (freeAbelianPresheafAugmentationKernel F.val.presheaf).map f x = 0 := by
       apply (AddCommGrpCat.mono_iff_injective (ι.app V)).1 inferInstance
       simpa only [hιZero, map_zero] using hnat
     rw [hKZero, map_zero,
@@ -579,7 +579,7 @@ public lemma torsorAugmentationKernelMapAt_naturality
 sheafification. -/
 public noncomputable def torsorAugmentationKernelMap
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H) :
-    freeAbelianPresheafAugmentationKernel F.1.presheaf ⟶ H.obj where
+    freeAbelianPresheafAugmentationKernel F.val.presheaf ⟶ H.obj where
   app U := AddCommGrpCat.ofHom (torsorAugmentationKernelMapAt H F U)
   naturality := by
     intro U V f
@@ -591,7 +591,7 @@ kernel to its sheafification. -/
 public noncomputable def torsorSheafAugmentationKernelMap
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H) :
     (presheafToSheaf J AddCommGrpCat).obj
-      (freeAbelianPresheafAugmentationKernel F.1.presheaf) ⟶ H :=
+      (freeAbelianPresheafAugmentationKernel F.val.presheaf) ⟶ H :=
   ((sheafificationAdjunction J AddCommGrpCat).homEquiv _ _).symm
     (torsorAugmentationKernelMap H F)
 
@@ -600,10 +600,10 @@ omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 on presheaf sections. -/
 public lemma torsorSheafAugmentationKernelMap_on_sections
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H) :
-    toSheafify J (freeAbelianPresheafAugmentationKernel F.1.presheaf) ≫
+    toSheafify J (freeAbelianPresheafAugmentationKernel F.val.presheaf) ≫
       (torsorSheafAugmentationKernelMap H F).hom =
         torsorAugmentationKernelMap H F := by
-  change toSheafify J (freeAbelianPresheafAugmentationKernel F.1.presheaf) ≫
+  change toSheafify J (freeAbelianPresheafAugmentationKernel F.val.presheaf) ≫
     sheafifyLift J (torsorAugmentationKernelMap H F) H.property = _
   exact toSheafify_sheafifyLift _ _ _
 
@@ -624,16 +624,16 @@ surjective. -/
 public lemma freeAbelianPresheafAugmentation_locallySurjective
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H) :
     Presheaf.IsLocallySurjective J
-      (freeAbelianPresheafAugmentation F.1.presheaf) := by
+      (freeAbelianPresheafAugmentation F.val.presheaf) := by
   constructor
   intro U y
-  obtain ⟨R, hR, hsections⟩ := F.2 U
+  obtain ⟨R, hR, hsections⟩ := F.property U
   refine J.superset_covering (S := R) (fun V f hf => ?_) hR
   obtain ⟨s⟩ := hsections hf
-  refine ⟨y.down • FreeAbelianGroup.of s, ?_⟩
-  change (FreeAbelianGroup.lift (fun _ : F.1.presheaf.obj (Opposite.op V) =>
-    (⟨1⟩ : ULift.{t} ℤ))) (y.down • FreeAbelianGroup.of s) = y
-  rw [map_zsmul, FreeAbelianGroup.lift_apply_of]
+  refine ⟨y.down • FreeAddCommGroup.of s, ?_⟩
+  change (FreeAddCommGroup.lift (fun _ : F.val.presheaf.obj (Opposite.op V) =>
+    (⟨1⟩ : ULift.{t} ℤ))) (y.down • FreeAddCommGroup.of s) = y
+  rw [map_zsmul, FreeAddCommGroup.lift_apply_of]
   cases y with
   | up n =>
     apply ULift.ext
@@ -665,8 +665,8 @@ public lemma torsor_class_eq_trivial_iff (H : Sheaf J AddCommGrpCat.{t})
       ⟨trivialTorsor (abelianSheafAsGroupSheaf H),
         trivialTorsor_isTorsor (abelianSheafAsGroupSheaf H)⟩ =
       Quotient.mk (torsorSetoid H) F ↔
-      Nonempty (GlobalSections F.1.presheaf) := by
+      Nonempty (GlobalSections F.val.presheaf) := by
   rw [Quotient.eq]
-  exact isTrivial_iff_nonempty_globalSections F.1 F.2
+  exact isTrivial_iff_nonempty_globalSections F.val F.property
 
 end Stacks.Cohomology.Torsors

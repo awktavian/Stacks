@@ -132,7 +132,7 @@ lemma conormalSheafMapOfSquare_conormalClass (X : Cᵒᵖ) (x : kernelIdeal φ�
       (conormalClass.{v, u, w, z} J R₁ A₁ B₁ a₁ φ₁ X x) =
       conormalClass.{v, u, w, z} J R₂ A₂ B₂ a₂ φ₂ X
         ⟨ψ.hom.app X x, kernelIdeal_le_comap_square φ₁.hom φ₂.hom ψ.hom β.hom
-          (hom_of_square hsq) X x.2⟩ := by
+          (hom_of_square hsq) X x.property⟩ := by
   apply sheafifyLiftDesc_toAssociatedModule.{v, u, w, z}
 
 include hsq ha in

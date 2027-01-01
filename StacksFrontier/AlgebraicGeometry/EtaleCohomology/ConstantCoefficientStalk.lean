@@ -215,11 +215,14 @@ def toModuleSheafOverConstantCoefficients
 
 /-- The fibre functor at a point of the small étale site inverts the sheafification map of the
 module presheaf over the constant presheaf of rings: that map is locally bijective. -/
-instance isIso_presheafFiber_map_toModuleSheafOverConstantCoefficients
+theorem isIso_presheafFiber_map_toModuleSheafOverConstantCoefficients
     (Φ : (SmallEtale.topology B X.obj X.property).Point.{max (u + 1) w r})
     (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{w} Λ)) :
     IsIso (Φ.presheafFiber.map (toModuleSheafOverConstantCoefficients.{u, w, r} B X Λ F)) :=
   Φ.W_isInvertedBy_presheafFiber _ (GrothendieckTopology.W_toSheafify _ _)
+
+attribute [local instance]
+  AlgebraicGeometry.isIso_presheafFiber_map_toModuleSheafOverConstantCoefficients
 
 /-- The family of ring maps from `Λ` to the sections of the constant coefficient ring sheaf
 which the module structure of a sheaf of `Λ`-modules is semilinear over. -/
@@ -297,7 +300,7 @@ instance upliftedEtaleFiberFunctor_preservesZeroMorphisms
 /-- The functor sending a sheaf of `Λ`-modules to the stalk at `Φ` of the associated sheaf of
 modules over the constant coefficient ring sheaf, with scalars restricted to `Λ`, preserves zero
 morphisms. -/
-instance moduleSheafOverConstantCoefficientsFiber_preservesZeroMorphisms
+theorem moduleSheafOverConstantCoefficientsFiber_preservesZeroMorphisms
     (Φ : (SmallEtale.topology B X.obj X.property).Point.{max (u + 1) w r}) :
     (moduleSheafOverConstantCoefficientsFunctor.{u, w, r} B X Λ ⋙
       Stacks.sheafModuleFiberOfCommRing Φ (constantCoefficientSheaf.{u, w, r} B X Λ) ⋙
@@ -306,6 +309,9 @@ instance moduleSheafOverConstantCoefficientsFiber_preservesZeroMorphisms
             Φ).toRingHom).PreservesZeroMorphisms :=
   Functor.preservesZeroMorphisms_of_iso
     (moduleSheafOverConstantCoefficientsFiberNatIso.{u, w, r} B X Λ Φ)
+
+attribute [local instance]
+  AlgebraicGeometry.moduleSheafOverConstantCoefficientsFiber_preservesZeroMorphisms
 
 /-- **The comparison applied degreewise to cochain complexes.** The complex of fibres of a
 cochain complex of sheaves of `Λ`-modules is the complex of stalks of the associated complex of
@@ -364,7 +370,7 @@ lemma preservesColimit_moduleCatUliftFunctor {K : Type uK} [Category.{vK} K]
       hasColimitsOfShape_of_finallySmall K _
     have : PreservesColimit D (ModuleCat.uliftFunctor.{w'} R ⋙
         forget₂ (ModuleCat.{max w w'} R) AddCommGrpCat.{max w w'}) := by
-      show PreservesColimit D (forget₂ (ModuleCat.{w} R) AddCommGrpCat.{w} ⋙
+      change PreservesColimit D (forget₂ (ModuleCat.{w} R) AddCommGrpCat.{w} ⋙
         AddCommGrpCat.uliftFunctor.{w'})
       infer_instance
     exact preservesColimit_of_reflects_of_preserves (ModuleCat.uliftFunctor.{w'} R)
@@ -386,16 +392,16 @@ def uliftPointPresheafFiberIso :
       (ModuleCat.uliftFunctor.{w'} R).obj ((p.presheafFiber (A := ModuleCat.{w} R)).obj P) :=
   haveI : (Functor.Elements.ulift.{z'} p.fiber).Initial :=
     Functor.initial_of_adjunction (Functor.Elements.uliftEquiv.{z'} p.fiber).toAdjunction
-  haveI : PreservesColimit ((CategoryOfElements.π p.fiber).op ⋙ P)
+  haveI : PreservesColimit ((Functor.Elements.π p.fiber).op ⋙ P)
       (ModuleCat.uliftFunctor.{w'} R) :=
-    preservesColimit_moduleCatUliftFunctor R ((CategoryOfElements.π p.fiber).op ⋙ P)
+    preservesColimit_moduleCatUliftFunctor R ((Functor.Elements.π p.fiber).op ⋙ P)
   haveI hshape : HasColimitsOfShape ((p.ulift.{z'}).fiber.Elementsᵒᵖ)
       (ModuleCat.{max w w'} R) := hasColimitsOfShape_of_finallySmall _ _
   (@Functor.Final.colimitIso _ _ _ _ (Functor.Elements.ulift.{z'} p.fiber).op _ _ _
-      ((CategoryOfElements.π (p.ulift.{z'}).fiber).op ⋙ P ⋙
+      ((Functor.Elements.π (p.ulift.{z'}).fiber).op ⋙ P ⋙
         ModuleCat.uliftFunctor.{w'} R) (hshape.has_colimit _)).symm ≪≫
     (preservesColimitIso (ModuleCat.uliftFunctor.{w'} R)
-      ((CategoryOfElements.π p.fiber).op ⋙ P)).symm
+      ((Functor.Elements.π p.fiber).op ⋙ P)).symm
 
 /-- The comparison takes the germ at a lift of the point of a ulifted section to the uplift of
 the germ of that section. -/
@@ -405,20 +411,20 @@ lemma uliftPointPresheafFiberIso_hom_toPresheafFiber (X : C) (x : p.fiber.obj X)
       (ModuleCat.uliftFunctor.{w'} R).map (p.toPresheafFiber X x P) :=
   have : (Functor.Elements.ulift.{z'} p.fiber).Initial :=
     Functor.initial_of_adjunction (Functor.Elements.uliftEquiv.{z'} p.fiber).toAdjunction
-  have : PreservesColimit ((CategoryOfElements.π p.fiber).op ⋙ P)
+  have : PreservesColimit ((Functor.Elements.π p.fiber).op ⋙ P)
       (ModuleCat.uliftFunctor.{w'} R) :=
-    preservesColimit_moduleCatUliftFunctor R ((CategoryOfElements.π p.fiber).op ⋙ P)
+    preservesColimit_moduleCatUliftFunctor R ((Functor.Elements.π p.fiber).op ⋙ P)
   have hshape : HasColimitsOfShape ((p.ulift.{z'}).fiber.Elementsᵒᵖ)
       (ModuleCat.{max w w'} R) := hasColimitsOfShape_of_finallySmall _ _
   Eq.trans (Category.assoc _ _ _).symm
     (Eq.trans
       (congrArg (fun k => k ≫ (preservesColimitIso (ModuleCat.uliftFunctor.{w'} R)
-          ((CategoryOfElements.π p.fiber).op ⋙ P)).inv)
+          ((Functor.Elements.π p.fiber).op ⋙ P)).inv)
         (@Functor.Final.ι_colimitIso_inv _ _ _ _ (Functor.Elements.ulift.{z'} p.fiber).op _ _ _
-          ((CategoryOfElements.π (p.ulift.{z'}).fiber).op ⋙ P ⋙
-            ModuleCat.uliftFunctor.{w'} R) (hshape.has_colimit _) (op ⟨X, x⟩)))
+          ((Functor.Elements.π (p.ulift.{z'}).fiber).op ⋙ P ⋙
+            ModuleCat.uliftFunctor.{w'} R) (hshape.has_colimit _) (op (Functor.elementsMk _ X x))))
       (ι_preservesColimitIso_inv (ModuleCat.uliftFunctor.{w'} R)
-        ((CategoryOfElements.π p.fiber).op ⋙ P) (op ⟨X, x⟩)))
+        ((Functor.Elements.π p.fiber).op ⋙ P) (op (Functor.elementsMk _ X x))))
 
 end UniverseLift
 
@@ -480,7 +486,7 @@ lemma presheafFiberOverIso_hom_toPresheafFiber (P : Cᵒᵖ ⥤ A) (W : Over V)
         ((GrothendieckTopology.Point.presheafFiberOverIso Φ x A).app P).hom =
       Φ.toPresheafFiber W.left y.val P :=
   Functor.Final.ι_colimitIso_hom (GrothendieckTopology.Point.overElements Φ x).op
-    ((CategoryOfElements.π Φ.fiber).op ⋙ P) (op ⟨W, y⟩)
+    ((Functor.Elements.π Φ.fiber).op ⋙ P) (op (Functor.elementsMk _ W y))
 
 /-- A morphism of presheaves which the fibre functor at `Φ` inverts is inverted, after
 restriction to the slice site over `V`, by the fibre functor at the lift `Φ.over x`: the two
@@ -651,7 +657,7 @@ def moduleSheafOverConstantCoefficientsOverFiberNatIso :
 /-- The functor sending a sheaf of `Λ`-modules to the stalk at `Φ.over x` of the restriction to
 the slice over `V` of the associated sheaf of modules over the constant coefficient ring sheaf,
 with scalars restricted to `Λ`, preserves zero morphisms. -/
-instance moduleSheafOverConstantCoefficientsOverFiber_preservesZeroMorphisms :
+theorem moduleSheafOverConstantCoefficientsOverFiber_preservesZeroMorphisms :
     (moduleSheafOverConstantCoefficientsFunctor.{u, w, r} B X Λ ⋙
       SheafOfModules.overFunctor
           (Stacks.commRingSheafToRingSheaf.{u, u + 1, max (u + 1) w r}
@@ -663,6 +669,9 @@ instance moduleSheafOverConstantCoefficientsOverFiber_preservesZeroMorphisms :
               x).toRingHom).PreservesZeroMorphisms :=
   Functor.preservesZeroMorphisms_of_iso
     (moduleSheafOverConstantCoefficientsOverFiberNatIso.{u, w, r} B X Λ Φ x)
+
+attribute [local instance]
+  AlgebraicGeometry.moduleSheafOverConstantCoefficientsOverFiber_preservesZeroMorphisms
 
 /-- **The slice comparison applied degreewise to cochain complexes.** The complex of fibres at
 `Φ` of a cochain complex of sheaves of `Λ`-modules is the complex of stalks at `Φ.over x` of the
@@ -683,6 +692,9 @@ def moduleSheafOverConstantCoefficientsOverFiberComplexIso :
     (moduleSheafOverConstantCoefficientsOverFiberNatIso.{u, w, r} B X Λ Φ x) (ComplexShape.up ℤ)
 
 end Localized
+
+attribute [local instance]
+  AlgebraicGeometry.moduleSheafOverConstantCoefficientsOverFiber_preservesZeroMorphisms
 
 /-! ### The universe lift collapses at the module universe of the trivialization chain -/
 

@@ -130,17 +130,17 @@ public theorem modProjectionFiberSummandsIso_hom_apply (s : GeometricPoint Y.obj
 /-- The germ of a generator, read through both decompositions of the fibre, componentwise. -/
 public theorem moduleFiberStalksIso_modFiniteSupportFiberIso_generator
     (F : ModuleSheaf.{u, v, max (u + 1) v} B X Λ) (s : GeometricPoint Y.obj)
-    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.1)
+    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.obj)
     (a : (finiteSupportDiagram B f ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F)
-      U.1).obj E) (x : GeometricFiberPoint B f s) :
+      U.obj).obj E) (x : GeometricFiberPoint B f s) :
     (moduleFiberStalksIso.{u, v, max (u + 1) v} B Λ f s F).hom
         ((modFiniteSupportFiberIso B Λ f F s).hom
-          ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+          ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
             ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F)
-            (modFiniteSupportGenerator B Λ f F U.1 E a))) x =
-      modFiberComponent B Λ f F s U.1 U.2 E a x := by
+            (modFiniteSupportGenerator B Λ f F U.obj E a))) x =
+      modFiberComponent B Λ f F s U.obj U.val E a x := by
   rw [modFiniteSupportFiberIso_generator B Λ f F s U E a]
-  exact moduleEtaleStalkIso_fiberStalkComponent B Λ f F s U.1 U.2 E a x
+  exact moduleEtaleStalkIso_fiberStalkComponent B Λ f F s U.obj U.val E a x
 
 /-- The fibre comparison, with its first four legs exposed: the last two are the inverses of
 the forward decomposition of the target's fibre and cancel against it. -/
@@ -170,32 +170,32 @@ public theorem modProjectionFiberIso_germ_tmul (s : GeometricPoint Y.obj)
     (F : ModuleSheaf.{u, v, max (u + 1) v} B X Λ)
     (G : ModuleSheaf.{u, v, max (u + 1) v} B Y Λ)
     (U : (geometricPointFiber B Y.obj Y.property s).Elements)
-    (p : ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F).obj (op U.1))
-    (t : G.obj.obj (op U.1)) (x : GeometricFiberPoint B f s) :
+    (p : ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F).obj (op U.obj))
+    (t : G.obj.obj (op U.obj)) (x : GeometricFiberPoint B f s) :
     (moduleFiberStalksIso.{u, v, max (u + 1) v} B Λ f s
           (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G)).hom
         ((modFiniteSupportFiberIso B Λ f
             (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) s).hom
           ((modProjectionFiberIso.{u, v} B Λ f s F G).hom
-            ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+            ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
               ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F ⊗ G.obj)
               (p ⊗ₜ[Λ] t)))) x =
       (modProjectionFiberSummandIso.{u, v} B Λ f s F G x).hom
         ((moduleFiberStalksIso.{u, v, max (u + 1) v} B Λ f s F).hom
             ((modFiniteSupportFiberIso B Λ f F s).hom
-              ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+              ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
                 ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F) p)) x ⊗ₜ[Λ]
-          (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2 G.obj t) := by
+          (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val G.obj t) := by
   have hδ : (Functor.Monoidal.μIso
         ((geometricPointSitePoint B Y.obj Y.property s).presheafFiber)
         ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F) G.obj).inv
-      ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+      ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
         ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F ⊗ G.obj) (p ⊗ₜ[Λ] t)) =
-      (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+      (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
           ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F) p ⊗ₜ[Λ]
-        (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2 G.obj t :=
+        (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val G.obj t :=
     ConcreteCategory.congr_hom
-      ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber_δ U.1 U.2
+      ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber_δ U.obj U.val
         ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F) G.obj) (p ⊗ₜ[Λ] t)
   have h : ((modFiberStalksTensorIso.{u, v} B Λ f s F
           ((modStalkFunctor.{u, v, max (u + 1) v} B Λ Y s).obj G)).hom
@@ -204,19 +204,19 @@ public theorem modProjectionFiberIso_germ_tmul (s : GeometricPoint Y.obj)
           ((Functor.Monoidal.μIso
               ((geometricPointSitePoint B Y.obj Y.property s).presheafFiber)
               ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F) G.obj).inv
-            ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+            ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
               ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F ⊗ G.obj)
               (p ⊗ₜ[Λ] t))))) x =
       (moduleFiberStalksIso.{u, v, max (u + 1) v} B Λ f s F).hom
           ((modFiniteSupportFiberIso B Λ f F s).hom
-            ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+            ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
               ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F) p)) x ⊗ₜ[Λ]
-        (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2 G.obj t := by
+        (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val G.obj t := by
     rw [hδ]
     exact modFiberStalksTensorIso_hom_apply B Λ f s F _ _ _ x
   refine Eq.trans (DFunLike.congr_fun
     (ConcreteCategory.congr_hom (modProjectionFiberIso_hom_comp B Λ f s F G)
-      ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+      ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
         ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F ⊗ G.obj)
         (p ⊗ₜ[Λ] t))) x) ?_
   exact congrArg (fun z => (modProjectionFiberSummandIso.{u, v} B Λ f s F G x).hom z) h
@@ -226,53 +226,53 @@ the germ of `(Z, a) ⊗ t` goes to the germ of the supported section `a ⊗ f^{-
 public theorem modProjectionFiberIso_germ_generator (s : GeometricPoint Y.obj)
     (F : ModuleSheaf.{u, v, max (u + 1) v} B X Λ)
     (G : ModuleSheaf.{u, v, max (u + 1) v} B Y Λ)
-    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.1)
+    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.obj)
     (a : (finiteSupportDiagram B f ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F)
-      U.1).obj E) (t : G.obj.obj (op U.1)) (x : GeometricFiberPoint B f s) :
+      U.obj).obj E) (t : G.obj.obj (op U.obj)) (x : GeometricFiberPoint B f s) :
     (moduleFiberStalksIso.{u, v, max (u + 1) v} B Λ f s
           (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G)).hom
         ((modFiniteSupportFiberIso B Λ f
             (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) s).hom
           ((modProjectionFiberIso.{u, v} B Λ f s F G).hom
-            ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+            ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
               ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F ⊗ G.obj)
-              (modFiniteSupportGenerator B Λ f F U.1 E a ⊗ₜ[Λ] t)))) x =
-      modFiberComponent B Λ f (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) s U.1 U.2 E
+              (modFiniteSupportGenerator B Λ f F U.obj E a ⊗ₜ[Λ] t)))) x =
+      modFiberComponent B Λ f (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) s U.obj U.val E
         (tensorSupportedSectionsHom B Λ F ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)
-          (baseChange B f U.1) (modPullbackUnitSection B Λ f G U.1 t) E.1
-          (finiteSupport_isLocallyClosed B f U.1 E) a) x := by
+          (baseChange B f U.obj) (modPullbackUnitSection B Λ f G U.obj t) E.val
+          (finiteSupport_isLocallyClosed B f U.obj E) a) x := by
   rw [modProjectionFiberIso_germ_tmul B Λ f s F G U _ t x,
     moduleFiberStalksIso_modFiniteSupportFiberIso_generator B Λ f F s U E a x]
-  exact modProjectionFiberSummandIso_germ B Λ f s F G U.1 U.2 E a t x
+  exact modProjectionFiberSummandIso_germ B Λ f s F G U.obj U.val E a t x
 
 /-- **The projection map on the germ of a generator tensored with a germ**, componentwise: the
 recipe `(Z, a) ⊗ t ↦ (Z, a ⊗ f^{-1}t)` lands on the same germ. -/
 public theorem modFiniteSupportTensorBilinear_germ_generator (s : GeometricPoint Y.obj)
     (F : ModuleSheaf.{u, v, max (u + 1) v} B X Λ)
     (G : ModuleSheaf.{u, v, max (u + 1) v} B Y Λ)
-    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.1)
+    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.obj)
     (a : (finiteSupportDiagram B f ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F)
-      U.1).obj E) (t : G.obj.obj (op U.1)) (x : GeometricFiberPoint B f s) :
+      U.obj).obj E) (t : G.obj.obj (op U.obj)) (x : GeometricFiberPoint B f s) :
     (moduleFiberStalksIso.{u, v, max (u + 1) v} B Λ f s
           (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G)).hom
         ((modFiniteSupportFiberIso B Λ f
             (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) s).hom
-          ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+          ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
             ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj
               (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G))
-            (modFiniteSupportTensorBilinear B Λ f F G U.1
-              (modFiniteSupportGenerator B Λ f F U.1 E a ⊗ₜ[Λ] t)))) x =
-      modFiberComponent B Λ f (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) s U.1 U.2 E
+            (modFiniteSupportTensorBilinear B Λ f F G U.obj
+              (modFiniteSupportGenerator B Λ f F U.obj E a ⊗ₜ[Λ] t)))) x =
+      modFiberComponent B Λ f (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) s U.obj U.val E
         (tensorSupportedSectionsHom B Λ F ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)
-          (baseChange B f U.1) (modPullbackUnitSection B Λ f G U.1 t) E.1
-          (finiteSupport_isLocallyClosed B f U.1 E) a) x := by
-  rw [show modFiniteSupportTensorBilinear B Λ f F G U.1
-        (modFiniteSupportGenerator B Λ f F U.1 E a ⊗ₜ[Λ] t) =
-      modFiniteSupportGenerator B Λ f (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) U.1 E
+          (baseChange B f U.obj) (modPullbackUnitSection B Λ f G U.obj t) E.val
+          (finiteSupport_isLocallyClosed B f U.obj E) a) x := by
+  rw [show modFiniteSupportTensorBilinear B Λ f F G U.obj
+        (modFiniteSupportGenerator B Λ f F U.obj E a ⊗ₜ[Λ] t) =
+      modFiniteSupportGenerator B Λ f (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) U.obj E
         (tensorSupportedSectionsHom B Λ F ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)
-          (baseChange B f U.1) (modPullbackUnitSection B Λ f G U.1 t) E.1
-          (finiteSupport_isLocallyClosed B f U.1 E) a) from
-    ConcreteCategory.congr_hom (modFiniteSupportTensorHom_generator B Λ f F G U.1 t E) a]
+          (baseChange B f U.obj) (modPullbackUnitSection B Λ f G U.obj t) E.val
+          (finiteSupport_isLocallyClosed B f U.obj E) a) from
+    ConcreteCategory.congr_hom (modFiniteSupportTensorHom_generator B Λ f F G U.obj t E) a]
   exact moduleFiberStalksIso_modFiniteSupportFiberIso_generator B Λ f
     (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) s U E _ x
 
@@ -288,26 +288,26 @@ public theorem exists_modFiniteSupportGenerator_sum
   obtain ⟨n, Z, a, ha⟩ := exists_finiteSupport_sum B f
     ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V
     (eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-      (fun _ => inferInstance)).2.obj_eq
+      (fun _ => inferInstance)).property.obj_eq
       ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V) w)
   refine ⟨n, Z, a, ?_⟩
   have hid : eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-        (fun _ => inferInstance)).2.obj_eq
+        (fun _ => inferInstance)).property.obj_eq
         ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V) ≫
       eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-        (fun _ => inferInstance)).2.obj_eq
+        (fun _ => inferInstance)).property.obj_eq
         ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V).symm = 𝟙 _ := by
     rw [eqToHom_trans, eqToHom_refl]
   refine Eq.trans (show w = eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-      (fun _ => inferInstance)).2.obj_eq
+      (fun _ => inferInstance)).property.obj_eq
       ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V).symm
         (eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-          (fun _ => inferInstance)).2.obj_eq
+          (fun _ => inferInstance)).property.obj_eq
           ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V) w)
         from (ConcreteCategory.congr_hom hid w).symm) ?_
   rw [ha]
   exact map_sum (eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-      (fun _ => inferInstance)).2.obj_eq
+      (fun _ => inferInstance)).property.obj_eq
       ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V).symm).hom
     (fun i => colimit.ι (finiteSupportDiagram B f
       ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V) (Z i) (a i)) Finset.univ

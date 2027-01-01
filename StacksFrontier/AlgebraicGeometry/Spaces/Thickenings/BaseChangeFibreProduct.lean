@@ -77,14 +77,14 @@ and in particular the one that the `isPullback` field of
 implementation notes. -/
 @[stacks 09ZX "base change of a thickening, at a chosen fibre product"]
 theorem isThickening_range_of_isPullback {X U P : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.1} (hG : IsThickening B S hS X G) {φ : U ⟶ X} {q : P ⟶ U}
+    {G : Subfunctor X.obj} (hG : IsThickening B S hS X G) {φ : U ⟶ X} {q : P ⟶ U}
     {p : P ⟶ IsThickening.space B S hS hG}
     (sq : IsPullback q p φ (IsThickening.inclusion B S hS hG)) :
     IsThickening B S hS U (Subfunctor.range q.hom) := by
   have hrange : Subfunctor.range q.hom = G.preimage φ.hom :=
     (Subfunctor.range_eq_preimage_of_isPullback
         (AlgebraicSpaces.isPullback_hom B S hS sq)).trans
-      (congrArg (fun T : Subfunctor X.1 => T.preimage φ.hom) (Subfunctor.range_ι G))
+      (congrArg (fun T : Subfunctor X.obj => T.preimage φ.hom) (Subfunctor.range_ι G))
   exact hrange ▸ isThickening_preimage B S hS G φ hG
 
 end AlgebraicGeometry.Space

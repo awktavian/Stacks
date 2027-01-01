@@ -104,17 +104,17 @@ a morphism of it to `U`.  That is the form
 needed, because a statement proved on the good charts does not pass to arbitrary charts over
 them. -/
 theorem exists_ofArrows_hasAffineChartDiagram {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
-    (U : SmallEtale B S hS X.1) :
-    ∃ (I : Type (u + 1)) (Y : I → SmallEtale B S hS X.1) (π : ∀ j, Y j ⟶ U),
-      Sieve.ofArrows Y π ∈ SmallEtale.topology B S hS X.1 U ∧
+    (U : SmallEtale B S hS X.obj) :
+    ∃ (I : Type (u + 1)) (Y : I → SmallEtale B S hS X.obj) (π : ∀ j, Y j ⟶ U),
+      Sieve.ofArrows Y π ∈ SmallEtale.topology B S hS X.obj U ∧
       ∀ j, HasAffineChartDiagram B S hS g (Y j) := by
-  refine ⟨Σ W : SmallEtale B S hS X.1, {a : W ⟶ U // HasAffineChartDiagram B S hS g W},
-    fun j => j.1, fun j => j.2.1, ?_, fun j => j.2.2⟩
+  refine ⟨Σ W : SmallEtale B S hS X.obj, {a : W ⟶ U // HasAffineChartDiagram B S hS g W},
+    fun j => j.1, fun j => j.2.val, ?_, fun j => j.2.property⟩
   refine mem_topology_of_hasAffineChartDiagram B S hS g U _ ?_
   intro W a hW
-  exact Sieve.ofArrows_mk (fun j : Σ W : SmallEtale B S hS X.1,
+  exact Sieve.ofArrows_mk (fun j : Σ W : SmallEtale B S hS X.obj,
       {a : W ⟶ U // HasAffineChartDiagram B S hS g W} => j.1)
-    (fun j => j.2.1) ⟨W, a, hW⟩
+    (fun j => j.2.val) ⟨W, a, hW⟩
 
 namespace ModuleMapSituation
 
@@ -155,13 +155,13 @@ that `u_T` vanishes and is in general false. -/
 theorem isZeroAt_of_forall_mem_smul_top (D : ModuleMapSituation.{u, u} B S hS)
     {Y₀ : BigFppfOver B S hS} (hDY : D.Y = schemeSpace Y₀) (T : D.SchemesOver)
     (k : T.left ⟶ Y₀) (hk : T.hom.hom ≫ (eqToHom hDY).hom = yoneda.map k)
-    (α : ∀ A : SmallEtale B S hS D.X.1, chartFppfObject B S hS D.X A ⟶ Y₀)
-    (hα : ∀ A : SmallEtale B S hS D.X.1,
-      (A.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map (α A))
+    (α : ∀ A : SmallEtale B S hS D.X.obj, chartFppfObject B S hS D.X A ⟶ Y₀)
+    (hα : ∀ A : SmallEtale B S hS D.X.obj,
+      (A.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map (α A))
     (J : Ideal (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u))
     (hJT : J ≤ RingHom.ker ((BigFppfOver.toScheme B S hS).map k).appTop.hom)
-    (hJ : ∀ A : SmallEtale B S hS D.X.1,
-      IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
+    (hJ : ∀ A : SmallEtale B S hS D.X.obj,
+      IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
       letI : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
           (D.G.val.obj (op A) : Type u) :=
         Module.compHom _ (chartToSiteRingHom B S hS D.X A (α A))
@@ -205,8 +205,8 @@ vertical morphism of `AlgebraicGeometry.Space.baseChartDiagram` — along which 
 pullback of functions is pullback of functions to the base by definition — and the hypothesis
 that `J` dies in `\Gamma(Z, ⊤)` is `AlgebraicGeometry.ker_appTop_specQuotientToBase`. -/
 theorem isZeroAt_specQuotient_of_forall_mem_smul_top (J : Ideal Γ(S, ⊤))
-    (hJ : ∀ V : SmallEtale B S hS D.X.1,
-      IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) →
+    (hJ : ∀ V : SmallEtale B S hS D.X.obj,
+      IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) →
       letI : Module Γ(S, ⊤) (D.G.val.obj (op V) : Type u) :=
         Module.compHom _ (chartToBaseRingHom B S hS D.X V)
       ∀ m : D.F.val.obj (op V), D.u.val.app (op V) m ∈

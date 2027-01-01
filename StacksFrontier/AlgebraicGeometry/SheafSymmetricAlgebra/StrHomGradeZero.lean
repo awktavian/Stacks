@@ -35,8 +35,8 @@ identification `Stacks.SymGraded.pieceZeroIso` of
 ## Implementation notes
 
 The two spellings of a degree-zero local section are the reason the bijectivity statement is
-restated here rather than used directly from
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SymmetricAlgebraConstruction/DegreeZero/Basic.lean`.
+restated here rather than used directly from the module
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricAlgebraConstruction.DegreeZero.Basic`.
 `Mathlib/AlgebraicGeometry/Modules/Sheaf.lean` writes `Γ(M, U)` for
 `(Scheme.Modules.presheaf M).obj (op U)`, an object of `Ab`, and keys the instance
 `Module Γ(S, U) Γ(M, U)` on that spelling together with `M : S.Modules`, while the graded-algebra
@@ -87,7 +87,7 @@ nonzero function on `U` is a unit. This is the hypothesis `hfield` of
 `Stacks.GradedRationalPoint.exists_mem_degreeOne_forall_notMem`. -/
 theorem isUnit_coe_of_ne_zero (hU : ∀ r : Γ(S, U), r ≠ 0 → IsUnit r)
     (c : ↥(A.grading U 0)) (hc : c ≠ 0) : IsUnit ((c : A.sectionRing U)) := by
-  obtain ⟨r, hr⟩ := exists_strHom_eq_of_mem_grading_zero A U hbij c.2
+  obtain ⟨r, hr⟩ := exists_strHom_eq_of_mem_grading_zero A U hbij c.property
   have hr0 : r ≠ 0 := by
     intro h
     refine hc (Subtype.ext ?_)

@@ -41,17 +41,17 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
 
@@ -104,18 +104,18 @@ theorem relativeMapSpaceMor_comp_π :
 morphisms `Q_R ⇉ Q_U` of Stacks 084B (3) presenting `Q = Q_U / Q_R`
 (`AlgebraicGeometry.Space.RelativeProjPoints.presentation`, along which the twists `𝒪_Q(n)` are
 descended). -/
-def relativeMapPresentation (Px : Presentation B S hS X.1 X.2) :
-    Presentation B S hS (relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).1
-      (relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).2 :=
-  (𝔥).presentationOfBase Px (relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).2
+def relativeMapPresentation (Px : Presentation B S hS X.obj X.property) :
+    Presentation B S hS (relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).obj
+      (relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).property :=
+  (𝔥).presentationOfBase Px (relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).property
 
 /-- The chart scheme of the presentation of `U(ψ)` is the chart `U(ψ) ×_X U`. -/
-theorem relativeMapPresentation_U (Px : Presentation B S hS X.1 X.2) :
+theorem relativeMapPresentation_U (Px : Presentation B S hS X.obj X.property) :
     (relativeMapPresentation h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px).U =
       (𝔥).chartObj Px.U Px.toSpace := rfl
 
 /-- The chart morphism of the presentation of `U(ψ)` is the chart map `U(ψ) ×_X U ⟶ U(ψ)`. -/
-theorem relativeMapPresentation_toSpace (Px : Presentation B S hS X.1 X.2) :
+theorem relativeMapPresentation_toSpace (Px : Presentation B S hS X.obj X.property) :
     (relativeMapPresentation h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px).toSpace =
       (𝔥).chartToSubfunctor Px.U Px.toSpace := rfl
 

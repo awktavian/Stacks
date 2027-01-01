@@ -50,11 +50,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The Fitting ideal sheaves of a quasi-coherent module of finite type are
 quasi-coherent.** -/
 theorem isQuasicoherentOnSite_fittingIdeal_of_isFiniteTypeOnSite
-    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
     (hGqc : G.IsQuasicoherentOnSite) (hGft : SheafOfModules.IsFiniteTypeOnSite G) (r : ℕ) :
-    (fittingIdeal B S hS X.1 X.2 G r).toSheafOfModules.IsQuasicoherentOnSite :=
+    (fittingIdeal B S hS X.obj X.property G r).toSheafOfModules.IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_fittingIdeal G
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G hGqc)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G hGqc)
     (module_finite_sections_of_isFiniteTypeOnSite G hGqc hGft) r
 
 /-! ### The chain of Fitting closed subspaces and clause (1) of Stacks 0CZ9 -/
@@ -64,12 +64,12 @@ quasi-coherent `𝒪_X`-module of finite type. Then the Fitting ideals of `G` cu
 chain `X ⊇ Z_0 ⊇ Z_1 ⊇ …` of closed subspaces of `X`, and the intersection of that chain is the
 empty algebraic subspace. -/
 theorem exists_fittingClosedSubspaces_of_isFiniteTypeOnSite
-    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
     (hGqc : G.IsQuasicoherentOnSite) (hGft : SheafOfModules.IsFiniteTypeOnSite G) :
-    ∃ Z : ℕ → ClosedSubspaces B S hS X.1,
-      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) ∧
-        (Antitone fun r ↦ (Z r).1) ∧
-          (⨅ r : ℕ, (Z r).1) = (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS) := by
+    ∃ Z : ℕ → ClosedSubspaces B S hS X.obj,
+      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) ∧
+        (Antitone fun r ↦ (Z r).val) ∧
+          (⨅ r : ℕ, (Z r).val) = (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS) := by
   obtain ⟨Z, hZ, hanti⟩ := exists_fittingClosedSubspaces B S hS X G
     fun r ↦ isQuasicoherentOnSite_fittingIdeal_of_isFiniteTypeOnSite B S hS X G hGqc hGft r
   exact ⟨Z, hZ, hanti, iInf_fittingClosedSubspace_eq_sheafify_bot B S hS X G Z hZ
@@ -85,20 +85,20 @@ closed subspaces of `X`, every point of `X` lies in exactly one stratum, and the
 `X' = ∐_{r ≥ 0} X_r` is an algebraic space over `S` whose structural morphism restricts on the
 `r`-th summand to the inclusion of `X_r`. -/
 theorem exists_fittingRankStratification_of_isFinitePresentationOnSite
-    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G) :
-    ∃ Z : ℕ → ClosedSubspaces B S hS X.1,
-      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) ∧
-        (Antitone fun r ↦ (Z r).1) ∧
-          (⨅ r : ℕ, (Z r).1) = (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS) ∧
+    ∃ Z : ℕ → ClosedSubspaces B S hS X.obj,
+      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) ∧
+        (Antitone fun r ↦ (Z r).val) ∧
+          (⨅ r : ℕ, (Z r).val) = (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS) ∧
             (∀ r : ℕ, IsLocallyClosedSubspace B S hS (fittingRankStratum B S hS X Z r)) ∧
               (∀ r s : ℕ, r ≠ s →
                   fittingRankStratum B S hS X Z r ⊓ fittingRankStratum B S hS X Z s ≤
-                    (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS)) ∧
-                (∀ x : points B S hS X.1, ∃! r : ℕ,
-                    x ∉ Set.range (pointsMap B S hS (Z r).1.toFunctor (Z r).1.ι) ∧
+                    (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS)) ∧
+                (∀ x : points B S hS X.obj, ∃! r : ℕ,
+                    x ∉ Set.range (pointsMap B S hS (Z r).val.toFunctor (Z r).val.ι) ∧
                       ∀ k < r, x ∈ Set.range
-                        (pointsMap B S hS (Z k).1.toFunctor (Z k).1.ι)) ∧
+                        (pointsMap B S hS (Z k).val.toFunctor (Z k).val.ι)) ∧
                   IsAlgebraicSpace B S hS (fittingRankStratification B S hS X Z).obj ∧
                     ∀ r : ℕ, Sigma.ι (fun k : ℕ ↦ fittingRankStratumSpace B S hS X Z k) r ≫
                         fittingRankStratificationHom B S hS X Z =

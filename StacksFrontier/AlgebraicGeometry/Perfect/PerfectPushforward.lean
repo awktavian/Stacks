@@ -65,19 +65,24 @@ image perfect:
   tags that this file does not derive; each field says so in its own docstring.
 
 The derived direct image itself is `Stacks.Cohomology.ProperSupportPerfection.derivedPushforwardOX`
-of `StacksFrontier/AlgebraicGeometry/Perfect/ProperSupportPerfection.lean`, where [Stacks, Tag 08EV]
-already concludes about it.
+of `StacksFrontier/AlgebraicGeometry/Perfect/ProperSupportPerfection.lean`, where the conditional
+form of [Stacks, Tag 08EV] that this file consumes concludes about it.
 
 ## Main results
 
 * `Stacks.Cohomology.PerfectPushforward.pushforwardPerfectionCriterion_of_residues` derives the
-  criterion from [Stacks, Tag 08EV] as proved in
-  `StacksFrontier/AlgebraicGeometry/Perfect/ProperSupportPerfection.lean`, leaving that proof's two
+  criterion from the conditional form of [Stacks, Tag 08EV] in
+  `StacksFrontier/AlgebraicGeometry/Perfect/ProperSupportPerfection.lean`, leaving that form's two
   residues as the hypotheses.
-* `Stacks.Cohomology.PerfectPushforward.isPerfect_derivedPushforward_derivedTensor` is
-  [Stacks, Tag 0DJQ]; the two residues above and one of the four clauses of
-  [Stacks, Tag 08EV]'s hypothesis for `E ⊗^L_{𝒪_X} 𝒢` are what it assumes.  See the
-  implementation notes.
+* `Stacks.Cohomology.PerfectPushforward.isPerfect_derivedPushforward_derivedTensor` is a
+  conditional form of [Stacks, Tag 0DJQ]; the two residues above and one of the four clauses of
+  [Stacks, Tag 08EV]'s hypothesis for `E ⊗^L_{𝒪_X} 𝒢` are what it assumes.  It is not the
+  registration of that tag: [Stacks, Tag 0DJQ] is proved with none of these inputs, as
+  `Stacks.Cohomology.PerfectPushforward.isPerfect_derivedPushforward_derivedTensor_of_isPerfect`
+  (`StacksFrontier/AlgebraicGeometry/Perfect/PerfectPushforwardDerivedTensor.lean`) and, at the
+  canonical derived tensor product, as the registered
+  `Stacks.Cohomology.PerfectPushforward.isPerfect_derivedPushforward_derivedTensorProductFunctor`
+  (`StacksFrontier/AlgebraicGeometry/Perfect/PerfectPushforwardCanonicalTensor.lean`).
 * `Stacks.Cohomology.PerfectPushforward.exists_local_tensorComplex_models` is the geometric step
   of [Stacks, Tag 0DJQ], and is proved: `E ⊗^L_{𝒪_X} 𝒢` is represented by `Tot(A ⊗_{𝒪_X} 𝒢)`
   for a K-flat `A`, and on a covering of `X` that complex is, in the derived category, the total
@@ -137,19 +142,26 @@ space uses — [Stacks, Tag 08DP] and [Stacks, Tag 09J5] among others — and `D
 
 **What is carried.**  Both source proofs run through [Stacks, Tag 08EV]: the statement that a
 bounded object with coherent cohomology, proper cohomological support and finite Tor dimension
-over `f⁻¹𝒪_S` has perfect derived direct image.  That tag is proved in
-`StacksFrontier/AlgebraicGeometry/Perfect/ProperSupportPerfection.lean`, as
+over `f⁻¹𝒪_S` has perfect derived direct image.  That tag is proved unconditionally as
+`Stacks.AlgebraicGeometry.ProperSupportCoherent.isPerfect_derivedPushforward_of_isProperOver_supp`,
+at the `AlgebraicGeometry.Scheme.Modules` spelling and for the canonical derived tensor product
+on `(X, f⁻¹𝒪_S)`.  This file is stated instead at the `StrictlyPerfect.OXMod` spelling with an
+arbitrary certified derived tensor datum `D`, for which the tag is available only in the
+conditional form
 `Stacks.Cohomology.ProperSupportPerfection.isPerfect_derivedPushforward_of_properSupport`, under
-two named residues of its own, and
+two named residues, and
 `Stacks.Cohomology.PerfectPushforward.pushforwardPerfectionCriterion_of_residues` carries that
 theorem to the criterion `PushforwardPerfectionCriterion` of this file with no comparison needed:
 the four clauses of `PushforwardPerfectionInput` are literally that theorem's four hypotheses,
 and its `AlgebraicGeometry.IsLocallyNoetherian` assumption on `S` is weaker than the
 `AlgebraicGeometry.IsNoetherian` the two results below already make.  So the two results carry
 `PushforwardCoherenceResidue` and `PushforwardTorDimensionResidue` instead of the criterion
-itself; those are [Stacks, Tag 08E2] for the direct-image functor, whose own obstruction is
-[Stacks, Tag 02O5], and the source's closing Tor-dimension estimate, whose obstructions are
-[Stacks, Tag 08EU] beyond its base case and one direction of [Stacks, Tag 08EA].
+itself; those are [Stacks, Tag 08E2] for the direct-image functor and the source's closing
+Tor-dimension estimate.  Both are proved inside the proof of the complete theorem above; what
+stands between them and this file is the spelling, and above all the datum `D`, whose underived
+tensor product is a field rather than the tensor product of modules, so that Tor dimension for
+`D` does not give Tor dimension for the canonical derived tensor product.  Restating the two
+results below at the canonical derived tensor product would let them apply the complete theorem.
 
 The clauses of the criterion are `PushforwardPerfectionInput`, written in the vocabulary of the
 repository:
@@ -279,13 +291,15 @@ compactness of `X` itself in place of compactness of the support, and with the l
 
 The Tor-dimension clause needs the same local description transported through
 `AlgebraicGeometry.Scheme.Hom.derivedScalarRestriction`, and then flatness of the `𝒢^q` over `S`
-converted into a Tor-amplitude interval.  Of those the second is the obstruction, twice over: no
-statement in the tree derives a Tor-amplitude bound from flatness over the *base* rather than
-over `𝒪_X` (the latter is [Stacks, Tag 08CI], in the namespace
-`Stacks.Cohomology.TorAmplitude.BoundedFlatRepresentative`), and
+converted into a Tor-amplitude interval.  At the `Stacks.Cohomology.TorAmplitude` predicate both
+are done elsewhere in the tree: `AlgebraicGeometry.exists_hasTorAmplitudeOver_derivedTensor`
+bounds the Tor amplitude of `E ⊗^L 𝒢` over the base from flatness of the `𝒢^q` over `S`, and
+`Stacks.Cohomology.PerfectPushforward.hasFiniteTorDimension_derivedTensor`
+(`StacksFrontier/AlgebraicGeometry/Perfect/PerfectPushforwardDerivedTensor.lean`) is the clause
+there.  What keeps it carried in this file is only the spelling:
 `AlgebraicGeometry.RingedSpace.CertifiedDerivedSheafTensoring.HasFiniteTorDimension` — which
-is what the clause is written with, at an arbitrary certified tensoring `D` — has no comparison
-with the `Stacks.Cohomology.TorAmplitude` predicate that [Stacks, Tag 08CI] is stated at.
+is what the clause is written with here, at an arbitrary certified tensoring `D` — has no
+comparison with the `Stacks.Cohomology.TorAmplitude` predicate.
 
 **What is proved.**  The reduction of [Stacks, Tag 0B6F] to [Stacks, Tag 0DJQ].  A flat proper
 morphism to a Noetherian scheme is locally of finite type, so `X` is locally Noetherian and
@@ -389,7 +403,7 @@ structure PushforwardPerfectionInput [LocallyOfFiniteType f]
 
 This property is *not* carried as a hypothesis by the results below:
 `Stacks.Cohomology.ProperSupportPerfection.isPerfect_derivedPushforward_of_properSupport` proves
-[Stacks, Tag 08EV], and
+the conditional form of [Stacks, Tag 08EV] at this spelling, and
 `Stacks.Cohomology.PerfectPushforward.pushforwardPerfectionCriterion_of_residues` turns it into
 this property.  What the results below carry instead are that theorem's own two residues,
 `Stacks.Cohomology.PerfectPushforward.PushforwardCoherenceResidue` and
@@ -409,11 +423,11 @@ sheaves, `Rf_*K` is pseudo-coherent.
 
 This is `hpushforwardCoherence` of
 `Stacks.Cohomology.ProperSupportPerfection.isPerfect_derivedPushforward_of_properSupport`,
-quantified over `K`.  [Stacks, Tag 08E2] is not formalized in either tree; the obstruction is
-coherence of the direct image along a proper morphism, [Stacks, Tag 02O5], which this repository
-proves only conditionally (`AlgebraicGeometry.isCoherent_pushforward_of_isProper` takes the
-affine-base form of that tag as a hypothesis) or for a morphism which is in addition affine,
-finite, mono or locally quasi-finite. -/
+quantified over `K`.  At the `AlgebraicGeometry.Scheme.Modules` spelling, for
+`AlgebraicGeometry.derivedPushforwardModules` and a Noetherian base, the statement is proved, as
+`isPseudoCoherent_derivedPushforward_of_isProperOver_supp_unconditional` in the namespace
+`Stacks.AlgebraicGeometry.ProperSupportCoherent`; it is not transported here to an arbitrary
+functor `Rf`. -/
 def PushforwardCoherenceResidue [LocallyOfFiniteType f]
     (Rf : DerivedCategory (OXMod.{u, u} X.toRingedSpace) ⥤
       DerivedCategory (OXMod.{u, u} S.toRingedSpace)) : Prop :=
@@ -430,12 +444,11 @@ finite Tor dimension over `𝒪_S`.
 
 This is `hpushforwardTorDimension` of
 `Stacks.Cohomology.ProperSupportPerfection.isPerfect_derivedPushforward_of_properSupport`,
-quantified over `K`.  The source obtains it from the projection formula of [Stacks, Tag 08EU]
-and the test-module reduction of [Stacks, Tag 08EA]; of those, [Stacks, Tag 08EU] is available
-only in its base case
-(`Stacks.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_unitObject`), and the
-direction of [Stacks, Tag 08EA] the argument needs is recorded as missing in
-`StacksFrontier/AlgebraicGeometry/Perfect/TorAmplitudeQuasiCoherentTests.lean`. -/
+quantified over `K`.  For the canonical derived tensor product on `(X, f⁻¹𝒪_S)` and
+`AlgebraicGeometry.derivedPushforwardModules` the corresponding statement is proved, as
+`AlgebraicGeometry.locallyHasFiniteTorDimension_derivedPushforward_of_isProperOver`; for an
+arbitrary certified datum `D` the hypothesis `D.HasFiniteTorDimension` is about the underived
+tensor product carried by `D`, not about the tensor product of modules, and does not give it. -/
 def PushforwardTorDimensionResidue [LocallyOfFiniteType f]
     (D : RingedSpace.CertifiedDerivedSheafTensoring
       (RingedSpace.inverseImage S.toRingedSpace f.base))
@@ -446,7 +459,7 @@ def PushforwardTorDimensionResidue [LocallyOfFiniteType f]
     D.HasFiniteTorDimension ((Scheme.Hom.derivedScalarRestriction f).obj K) →
     Stacks.Cohomology.TorAmplitude.HasFiniteTorDimension S.toRingedSpace (Rf.obj K)
 
-/-- **[Stacks, Tag 08EV] discharges the criterion.**  The four clauses of
+/-- **The conditional form of [Stacks, Tag 08EV] discharges the criterion.**  The four clauses of
 `Stacks.Cohomology.PerfectPushforward.PushforwardPerfectionInput` are, field for field, the four
 hypotheses of
 `Stacks.Cohomology.ProperSupportPerfection.isPerfect_derivedPushforward_of_properSupport`, so
@@ -459,7 +472,7 @@ that theorem quantified over `K`.
 free.
 
 The functor is `Stacks.Cohomology.ProperSupportPerfection.derivedPushforwardOX f`, since that is
-what [Stacks, Tag 08EV] concludes about.  Only the two residues are quantified over a functor,
+what that conditional form concludes about.  Only the two residues are quantified over a functor,
 which is right: each is a property *of* a functor, and the theorem applies both to this one. -/
 theorem pushforwardPerfectionCriterion_of_residues [IsLocallyNoetherian S] [LocallyOfFiniteType f]
     (D : RingedSpace.CertifiedDerivedSheafTensoring
@@ -583,10 +596,12 @@ modules flat over `S`, not over `𝒪_X` — need not be resolved. -/
 private def tensorKFlatRepresentativeIso
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (A G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ)
     (hA : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat X.toRingedSpace A)
@@ -678,10 +693,12 @@ shape every locality principle in this chapter asks for. -/
 theorem exists_local_tensorComplex_models
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ)
     (hE : RingedSpace.IsPerfect (X := X.toRingedSpace) E) :
@@ -766,7 +783,8 @@ factor, on a scheme; this file needs the right factor, since `𝒢` is the right
 `A ⊗_{𝒪_X} 𝒢`, and needs it on a ringed space. -/
 private theorem subsingleton_grpStalk_tensorSheaf_of_right {Y : RingedSpace.{u, u}}
     (F G : OXMod.{u, u} Y) (x : Y.carrier) (hG : Subsingleton (grpStalk Y G.val x)) :
-    Subsingleton (grpStalk Y ((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨((Y)).presheaf, ((Y)).IsSheaf⟩).obj (F)).obj (G))).val x) := by
+    Subsingleton (grpStalk Y ((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+        ⟨((Y)).presheaf, ((Y)).IsSheaf⟩).obj (F)).obj (G))).val x) := by
   have iF : Module (ringStalk Y x) (grpStalk Y F.val x) := stalkModule Y F.val x
   have iG : Module (ringStalk Y x) (grpStalk Y G.val x) := stalkModule Y G.val x
   have hT : Subsingleton (TensorProduct (ringStalk Y x)
@@ -828,10 +846,12 @@ because its right factor does. -/
 private theorem subsingleton_grpStalk_tensorComplex_X
     (A G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (x : X) (hG : ∀ q : ℤ, Subsingleton (grpStalk X.toRingedSpace (G.X q).val x)) (n : ℤ) :
     Subsingleton (grpStalk X.toRingedSpace
       ((((Stacks.SheafOfModules.Tensor.tensorComplex
@@ -857,10 +877,12 @@ from. -/
 theorem supp_homology_derivedTensor_subset
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ)
     (hE : RingedSpace.IsPerfect (X := X.toRingedSpace) E)
@@ -1009,10 +1031,12 @@ coherence clause through
 private def restrictHomologyLocalModelIso
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (G A : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ)
     (eA : DerivedCategory.Q.obj
@@ -1061,10 +1085,12 @@ cohomology sheaf with the cohomology of `Tot(P ⊗_{𝒪_U} 𝒢|_U)`, and the l
 private theorem exists_isZero_restrictModules_homology
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (G A : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ) (aG bG : ℤ)
     (hG : ∀ q : ℤ, q < aG ∨ bG < q → IsZero (G.X q))
@@ -1149,10 +1175,12 @@ terms of `𝒢` play no part in this clause. -/
 theorem exists_isZero_homology_derivedTensor [IsNoetherian S] [LocallyOfFiniteType f]
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ)
     (hE : RingedSpace.IsPerfect (X := X.toRingedSpace) E)
@@ -1198,20 +1226,20 @@ Stated for a predicate rather than for a finite subset, so that the predicate th
 "the first degree lies in the range of the strictly perfect factor" — is usable as it stands. -/
 private def sigmaSubtypeIsoOfIsZero {C : Type*} [Category C] [Preadditive C]
     {J : Type*} (M : J → C) (p : J → Prop) [DecidablePred p] [HasCoproduct M]
-    [HasCoproduct fun j : Subtype p => M j.1]
+    [HasCoproduct fun j : Subtype p => M j.val]
     (h : ∀ j, ¬ p j → IsZero (M j)) :
-    (∐ fun j : Subtype p => M j.1) ≅ ∐ M where
-  hom := Sigma.desc fun j => Sigma.ι M j.1
+    (∐ fun j : Subtype p => M j.val) ≅ ∐ M where
+  hom := Sigma.desc fun j => Sigma.ι M j.val
   inv := Sigma.desc fun j =>
-    if hj : p j then Sigma.ι (fun k : Subtype p => M k.1) ⟨j, hj⟩ else 0
+    if hj : p j then Sigma.ι (fun k : Subtype p => M k.val) ⟨j, hj⟩ else 0
   hom_inv_id := by
     refine Sigma.hom_ext _ _ fun j => ?_
-    rw [Sigma.ι_desc_assoc, Sigma.ι_desc, dite_eq_left j.2, Category.comp_id]
+    rw [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc, dite_eq_left j.property, Category.comp_id]
   inv_hom_id := by
     refine Sigma.hom_ext _ _ fun j => ?_
-    rw [Sigma.ι_desc_assoc, Category.comp_id]
+    rw [Sigma.ι_comp_desc_assoc, Category.comp_id]
     by_cases hj : p j
-    · rw [dite_eq_left hj, Sigma.ι_desc]
+    · rw [dite_eq_left hj, Sigma.ι_comp_desc]
     · rw [dite_eq_right hj, zero_comp]
       exact (h j hj).eq_of_src _ _
 
@@ -1228,7 +1256,7 @@ private theorem prop_coproduct_of_finite_support {C : Type*} [Category C] [Pread
   have : Finite {j : J // ¬ IsZero (M j)} := hfin.to_subtype
   exact Q.prop_of_iso
     (sigmaSubtypeIsoOfIsZero M (fun j => ¬ IsZero (M j)) fun _ hj => not_not.1 hj)
-    (Q.prop_coproduct fun j => hQ j.1)
+    (Q.prop_coproduct fun j => hQ j.val)
 
 /-- **In the fibre of `(p, q) ↦ p + q` over `n` only finitely many pairs have first coordinate in
 a bounded interval**, because such a pair is determined by its first coordinate: the second is
@@ -1348,10 +1376,12 @@ are crossed by `SheafOfModules.IsCoherent.stacksIsCoherent` and
 theorem isCoherent_homology_derivedTensor [IsNoetherian S] [LocallyOfFiniteType f]
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ)
     (hE : RingedSpace.IsPerfect (X := X.toRingedSpace) E)
@@ -1441,10 +1471,12 @@ theorem TensorPushforwardData.isCoherent [IsNoetherian S] [LocallyOfFiniteType f
       (RingedSpace.inverseImage S.toRingedSpace f.base)}
     {T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf}
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     {E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)}
     {G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ}
     (h : TensorPushforwardData f D T E G) (i : ℤ) :
@@ -1463,10 +1495,12 @@ theorem TensorPushforwardData.bounded [IsNoetherian S] [LocallyOfFiniteType f]
       (RingedSpace.inverseImage S.toRingedSpace f.base)}
     {T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf}
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     {E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)}
     {G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ}
     (h : TensorPushforwardData f D T E G) :
@@ -1490,10 +1524,12 @@ theorem TensorPushforwardData.input [IsNoetherian S] [LocallyOfFiniteType f]
       (RingedSpace.inverseImage S.toRingedSpace f.base)}
     {T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf}
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     {E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)}
     {G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ}
     (h : TensorPushforwardData f D T E G) :
@@ -1505,15 +1541,16 @@ theorem TensorPushforwardData.input [IsNoetherian S] [LocallyOfFiniteType f]
     exact ⟨Z, hZ, supp_homology_derivedTensor_subset X T E G h.isPerfect _ hsub i⟩
   hasFiniteTorDimension := h.hasFiniteTorDimension
 
-/-- **[Stacks, Tag 0DJQ].**  Let `S` be a Noetherian scheme, `f : X ⟶ S` a morphism locally of
-finite type, `E` a perfect object of `D(𝒪_X)` and `𝒢` a bounded complex of coherent
+/-- **[Stacks, Tag 0DJQ], conditional form (not the registration of the tag).**  Let `S` be a
+Noetherian scheme, `f : X ⟶ S` a morphism locally of finite type, `E` a perfect object of `D(𝒪_X)`
+and `𝒢` a bounded complex of coherent
 `𝒪_X`-modules, flat over `S`, whose support is proper over `S`.  Then
 `Rf_*(E ⊗^L_{𝒪_X} 𝒢)` is a perfect object of `D(𝒪_S)`, with `Rf_*` the derived direct image
 `Stacks.Cohomology.ProperSupportPerfection.derivedPushforwardOX f` — the total right derived
 functor of degreewise pushforward — and not a functor left unspecified.
 
-[Stacks, Tag 08EV] itself is *not* a hypothesis: it is proved in
-`StacksFrontier/AlgebraicGeometry/Perfect/ProperSupportPerfection.lean`, and
+[Stacks, Tag 08EV] itself is *not* a hypothesis: its conditional form at this spelling is proved
+in `StacksFrontier/AlgebraicGeometry/Perfect/ProperSupportPerfection.lean`, and
 `Stacks.Cohomology.PerfectPushforward.pushforwardPerfectionCriterion_of_residues` turns it into
 the criterion this proof consumes.  What is carried in its place are that theorem's own two
 residues, `hcoh` and `htor` — [Stacks, Tag 08E2] for `Rf_*` and the source's closing
@@ -1532,23 +1569,24 @@ clause: see
 remaining clause runs on — that `E ⊗^L_{𝒪_X} 𝒢` is, locally on a covering of `X`, the total tensor
 complex of a strictly perfect complex with the restriction of `𝒢` — is proved above, as
 `Stacks.Cohomology.PerfectPushforward.exists_local_tensorComplex_models`; what reading it off that
-still needs is listed in the implementation notes of this file. -/
-@[stacks 0DJQ "the direct image is the derived pushforward, not an arbitrary functor; Tag 08EV is \
-  proved in ProperSupportPerfection and applied here, so what stands in its place are its own two \
-  residues about that same functor, Tag 08E2 for it and the source's closing Tor-dimension \
-  estimate; of Tag 08EV's four clauses for the derived tensor product three are proved here and \
-  the fourth, finiteness of the Tor dimension over the inverse image of the structure sheaf of \
-  the base, is carried, with the geometric step it runs on proved as \
-  exists_local_tensorComplex_models"]
+still needs is listed in the implementation notes of this file.
+
+The tag itself is proved with none of these inputs, as
+`Stacks.Cohomology.PerfectPushforward.isPerfect_derivedPushforward_derivedTensor_of_isPerfect`,
+and registered at the canonical derived tensor product as
+`Stacks.Cohomology.PerfectPushforward.isPerfect_derivedPushforward_derivedTensorProductFunctor`;
+this conditional form is kept because the reduction of [Stacks, Tag 0B6F] below runs through it. -/
 theorem isPerfect_derivedPushforward_derivedTensor [IsNoetherian S] [LocallyOfFiniteType f]
     (D : RingedSpace.CertifiedDerivedSheafTensoring
       (RingedSpace.inverseImage S.toRingedSpace f.base))
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (hcoh : PushforwardCoherenceResidue f (derivedPushforwardOX f))
     (htor : PushforwardTorDimensionResidue f D (derivedPushforwardOX f))
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
@@ -1632,7 +1670,7 @@ private theorem flat_compHom_of_addEquiv {A B C : Type u} [CommRing A] [CommRing
   let _ : Module A B := Module.compHom B φ
   let _ : Module A C := Module.compHom C φ
   refine Module.Flat.of_linearEquiv (M := B) (N := C) { ε with map_smul' := fun a c => ?_ }
-  show ε (φ a • c) = φ a • ε c
+  change ε (φ a • c) = φ a • ε c
   rw [hε, smul_eq_mul]
 
 /-- **A subsingleton module is flat**, whatever its module structure: it is free, being a
@@ -1673,7 +1711,7 @@ private theorem unitStalk_smul_eq {Y : TopCat.{u}} (R : TopCat.Presheaf CommRing
   have h1 := SemilinearStalk.comm_smul_eq R y
     (PresheafOfModules.unit (R ⋙ forget₂ CommRingCat.{u} RingCat.{u})) (e1.symm b) m
   rw [hs] at h1
-  show e1 (e0 (b • m)) = b * e1 (e0 m)
+  change e1 (e0 (b • m)) = b * e1 (e0 m)
   rw [h1, map_smul e0, smul_eq_mul, map_mul, hs]
 
 /-- **A zero `𝒪_X`-module is flat over `S`.**  Its stalk at a point is a zero object of
@@ -1762,11 +1800,15 @@ by `DerivedCategory.singleFunctor`; `DerivedCategory.singleFunctorIsoCompQ` is t
 that with the localization of `HomologicalComplex.single`. -/
 def tensorStructureComplexIso
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
-    [tensorAdditive : (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [tensorObjAdditive : ∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
-    [tensorTotalization : ∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
+    [tensorAdditive : (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).Additive]
+    [tensorObjAdditive : ∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
+    [tensorTotalization : ∀ K L :
+      CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) :
     (T.tensor.obj E).obj (DerivedCategory.Q.obj (structureComplex X)) ≅ E :=
   (T.tensor.obj E).mapIso
@@ -1925,7 +1967,7 @@ of `X` (`Stacks.Cohomology.PerfectPushforward.exists_isZero_homology_of_isProper
 coherence clause from [Stacks, Tag 0FEP]
 (`Stacks.Cohomology.PerfectPushforward.FlatProperPushforwardData.isCoherent`).
 [Stacks, Tag 08EV] itself is not a
-hypothesis: it is proved in
+hypothesis: its conditional form at this spelling is proved in
 `StacksFrontier/AlgebraicGeometry/Perfect/ProperSupportPerfection.lean` and reaches this proof
 through `Stacks.Cohomology.PerfectPushforward.pushforwardPerfectionCriterion_of_residues`, so
 `hcoh` and `htor` — its two residues, [Stacks, Tag 08E2] for `Rf_*` and the source's closing
@@ -1935,10 +1977,12 @@ theorem isPerfect_derivedPushforward_of_flatProper [IsNoetherian S] [Flat f] [Is
       (RingedSpace.inverseImage S.toRingedSpace f.base))
     (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf).obj M).Additive]
+    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.toRingedSpace.sheaf).obj M).Additive]
     [∀ K L : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf) ℤ,
       HomologicalComplex.HasMapBifunctor K L
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf) (ComplexShape.up ℤ)]
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.toRingedSpace.sheaf)
+        (ComplexShape.up ℤ)]
     (hcoh : PushforwardCoherenceResidue f (derivedPushforwardOX f))
     (htor : PushforwardTorDimensionResidue f D (derivedPushforwardOX f))
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))

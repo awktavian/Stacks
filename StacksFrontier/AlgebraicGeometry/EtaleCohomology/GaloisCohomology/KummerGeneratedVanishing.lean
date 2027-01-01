@@ -130,7 +130,7 @@ theorem kummerGenerated_adjoin (hS₀ : S₀ ≤ (algebraMap F Ω).fieldRange)
       rw [hF', adjoin_le_iff]
       rintro _ ⟨k, rfl⟩
       exact (le_iSup (fun k ↦ F⟮α k⟯) k) (mem_adjoin_simple_self F (α k))
-    have hmem : (a : Ω) ∈ ((⨆ k, F⟮α k⟯ : IntermediateField F Ω) : Set Ω) := hle a.2
+    have hmem : (a : Ω) ∈ ((⨆ k, F⟮α k⟯ : IntermediateField F Ω) : Set Ω) := hle a.property
     rw [IntermediateField.coe_iSup_of_directed hmono.directed_le, Set.mem_iUnion] at hmem
     exact hmem
   -- `a = u * c * α_K ^ j`

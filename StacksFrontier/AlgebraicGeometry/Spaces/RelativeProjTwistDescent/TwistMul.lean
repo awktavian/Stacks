@@ -363,7 +363,7 @@ site and `v : V ⟶ X`, the multiplication `𝒪(i) ⊗ 𝒪(j) ⟶ 𝒪(i + j)`
 `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`, as a morphism of quasi-coherent
 modules. -/
 def twistPieceMul (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) (i j : ℤ) :
+    (v : yoneda.obj V ⟶ s.space.obj) (i j : ℤ) :
     quasicoherentTensorObj s.site s.base s.containsBase (s.relativeProjPoints.fibre V v)
         (s.twistPieceQcoh V v i) (s.twistPieceQcoh V v j) ⟶
       s.twistPieceQcoh V v (i + j) :=
@@ -373,7 +373,7 @@ def twistPieceMul (V : BigFppfOver s.site s.base s.containsBase)
 /-- `AlgebraicGeometry.Space.pullbackIsoOfSquare_hom_mul` at the comparison of the twists along
 a morphism of base changes. -/
 private theorem twistPieceComparison_mul_aux {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (i j : ℤ) :
@@ -397,7 +397,7 @@ private theorem twistPieceComparison_mul_aux {U V : BigFppfOver s.site s.base s.
 /-- The underlying morphism of the comparison of the twists along a morphism lying over `k` is the
 comparison along the square of `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`. -/
 private theorem twistPieceComparison_hom_hom_eq {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (n : ℤ) :
@@ -417,7 +417,7 @@ private theorem twistPieceComparison_hom_hom_eq {U V : BigFppfOver s.site s.base
 /-- The tensor product of two comparisons of the twists, in the uncurried spelling. -/
 private theorem quasicoherentTensorHom_twistPieceComparison_hom
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (i j : ℤ) :
@@ -437,7 +437,7 @@ private theorem quasicoherentTensorHom_twistPieceComparison_hom
 multiplication of the twists of `U ×_X P`, pulled back along `y` and read through Stacks 01CD, to
 the multiplication of the twists of `V ×_X P`. -/
 theorem twistPieceComparison_mul {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (i j : ℤ) :

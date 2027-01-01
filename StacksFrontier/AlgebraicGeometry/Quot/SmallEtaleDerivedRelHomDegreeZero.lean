@@ -48,6 +48,10 @@ All names are in the namespace `AlgebraicGeometry.Space`.
 * [Stacks Project, Tag 08JQ](https://stacks.math.columbia.edu/tag/08JQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.toposPullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -59,8 +63,6 @@ namespace AlgebraicGeometry.Space
 /- The derived pullbacks of algebraic spaces are stated on the standard model of the derived
 category, so the comparisons with them must be too. -/
 attribute [local instance] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

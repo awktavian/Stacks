@@ -35,7 +35,7 @@ noncomputable def powQuotScalar (x : powQuot I q n) : (A ⧸ I ^ n) →ₗ[A] po
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [powSub, Submodule.mem_comap, Submodule.coe_subtype, SetLike.val_smul,
         smul_eq_mul]
-      have h : a * (y : A) ∈ I ^ n * I ^ q := Ideal.mul_mem_mul ha y.2
+      have h : a * (y : A) ∈ I ^ n * I ^ q := Ideal.mul_mem_mul ha y.property
       rw [← pow_add] at h
       exact Ideal.pow_le_pow_right (by omega) h)
 
@@ -136,7 +136,7 @@ variable {A : Type u} [CommRing A] (I : Ideal A) (n c : ℕ) {g f : ℕ}
 subtype `I^c`, so that the map depends on no proof argument. -/
 noncomputable def powQuotSmulIdeal (hgf : g + c = f) (a : (I ^ c : Ideal A)) :
     powQuot I g n →ₗ[A] powQuot I f n :=
-  powQuotSmul I a.2 hgf
+  powQuotSmul I a.property hgf
 
 /-- `powQuotSmulIdeal` at `⟨a, ha⟩` is multiplication by `a`, i.e. `powQuotSmul I ha hgf`. -/
 theorem powQuotSmulIdeal_eq (hgf : g + c = f) {a : A} (ha : a ∈ (I ^ c : Ideal A)) :
@@ -205,8 +205,8 @@ theorem exists_sum_of_mem_divisibleMaps (hgf : g + c = f) {M : ModuleCat.{u} (A 
       (ψ : Fin N → (resModule I n M →ₗ[A] powQuot I g n)),
       ξ = ∑ i, (powQuotSmul I (ha i) hgf).comp (ψ i) := by
   obtain ⟨N, t, w, hsum⟩ := Submodule.mem_span_set'.mp hξ
-  choose a ψ hw using fun i => (w i).2
-  refine ⟨N, fun i => ((a i : A)), fun i => (a i).2, fun i => t i • ψ i, ?_⟩
+  choose a ψ hw using fun i => (w i).property
+  refine ⟨N, fun i => ((a i : A)), fun i => (a i).property, fun i => t i • ψ i, ?_⟩
   rw [← hsum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [hw i]
@@ -237,7 +237,7 @@ structure DualSituation (A : Type u) [CommRing A] [IsNoetherianRing A] (I : Idea
   /-- Evaluating a section of `p^*(M^∨)(q)` against the elements of `M`, as a map
   `H⁰(X, p^*(M^∨)(q)) → Hom_A(M, I^q/I^{q+n})`, defined for `q ≥ q(S)`. -/
   ev : ∀ (M : ANCModule I n c) (q : ℕ), toSituation.q₀ ≤ q →
-    toModuleSituation.H M.dual 0 (q : ℤ) →ₗ[A] (resModule I n M.1 →ₗ[A] powQuot I q n)
+    toModuleSituation.H M.dual 0 (q : ℤ) →ₗ[A] (resModule I n M.val →ₗ[A] powQuot I q n)
   /-- The dictionary is natural in the twist: evaluating the image of a section under
   `H⁰(X, p^*(M^∨)(q)) → H⁰(X, p^*(M^∨)(q'))` is evaluating the section and then composing
   with `I^q/I^{q+n} → I^{q'}/I^{q'+n}`. -/
@@ -250,7 +250,7 @@ structure DualSituation (A : Type u) [CommRing A] [IsNoetherianRing A] (I : Idea
   `p^*(M^∨)(q)` attached to `x ⊗ λ` with `x ∈ I^q/I^{q+n}` and `λ ∈ M^∨` evaluates on `z ∈ M`
   to `λ(z)·x`. -/
   ev_secM : ∀ (M : ANCModule I n c) (q : ℕ) (hq : toSituation.q₀ ≤ q) (x : powQuot I q n)
-      (lam : resModule I n (M.dual).1),
+      (lam : resModule I n (M.dual).val),
     ev M q hq (toTwistedModuleSituation.secM M.dual q (x ⊗ₜ[A] lam)) = dualHom I n q lam x
 
 namespace DualSituation
@@ -266,12 +266,9 @@ This is the last step of the proof of Tag 0GAC: the element `τ ∈ I^{n-(1+d)c}
 map. Here the decomposition happens on the subquotients of `A` and is
 `mem_span_powQuotSmulIdeal`, while the passage from `τᵢ` to `ψᵢ` is `ev_secM`. -/
 theorem ev_secM_mem_divisibleMaps (M : ANCModule I n c) {g f : ℕ} (hgf : g + c = f)
-    (hq : S.q₀ ≤ f) (t : powTensor I n f (M.dual).1) :
-    S.ev M f hq (S.secM M.dual f t) ∈ divisibleMaps I n c hgf M.1 := by
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    rw [map_zero, map_zero]
-    exact Submodule.zero_mem _
+    (hq : S.q₀ ≤ f) (t : powTensor I n f (M.dual).val) :
+    S.ev M f hq (S.secM M.dual f t) ∈ divisibleMaps I n c hgf M.val := by
+  induction t using TensorProduct.inductionOn with
   | tmul x lam =>
     rw [S.ev_secM M f hq x lam]
     exact dualHom_mem_divisibleMaps I n c hgf lam x
@@ -293,7 +290,7 @@ Here `k` is `d - 1` for `d ≥ 1` and `0` for `d = 0`, i.e. `k + 1 = max(d, 1)`,
 theorem exists_ev_secM_eq (M : ANCModule I n c) {e f k : ℕ}
     (hk : max S.d 1 = k + 1) (he : f + k * c = e) (hq : S.q₀ ≤ f)
     (σ' : S.H M.dual 0 (e : ℤ)) :
-    ∃ t : powTensor I n f (M.dual).1,
+    ∃ t : powTensor I n f (M.dual).val,
       S.ev M f hq (S.secM M.dual f t) =
         (powQuotLe I (Nat.le.intro he)).comp (S.ev M e (hq.trans (Nat.le.intro he)) σ') := by
   rcases le_or_gt S.d 1 with hd | hd
@@ -356,13 +353,13 @@ is derived: the `(d-1)c` drop is Tag 0GAA clause (5) for `d ≥ 2` and clause (4
 only level n - 2c while the source states n - c; its one open input is the level-(n-2c) \
 section σ' of p^*(M^∨) produced by factoring through can, hypothesis `hσ`"]
 theorem exists_sum_powQuotSmul (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) {g f e k : ℕ}
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) {g f e k : ℕ}
     (hgf : g + c = f) (hk : max S.d 1 = k + 1) (he : f + k * c = e) (hen : e + 2 * c = n)
     (hq : S.q₀ ≤ f) (σ' : S.H M.dual 0 (e : ℤ))
     (hσ : S.ev M e (hq.trans (Nat.le.intro he)) σ' =
       (powQuotLe I (Nat.le.intro hen)).comp φ) :
     ∃ (N : ℕ) (a : Fin N → A) (ha : ∀ i, a i ∈ I ^ c)
-      (ψ : Fin N → (resModule I n M.1 →ₗ[A] powQuot I g n)),
+      (ψ : Fin N → (resModule I n M.val →ₗ[A] powQuot I g n)),
       (powQuotLe I ((Nat.le.intro he).trans (Nat.le.intro hen))).comp φ =
         ∑ i, (powQuotSmul I (ha i) hgf).comp (ψ i) := by
   obtain ⟨t, ht⟩ := S.exists_ev_secM_eq M hk he hq σ'
@@ -419,8 +416,7 @@ theorem dualHomTensorLift_powTensorLe {q q' : ℕ} (h : q' ≤ q) (M : ModuleCat
     dualHomTensorLift I n q' M
         (powTensorLe I n (ModuleCat.of (A ⧸ I ^ n) (Module.Dual (A ⧸ I ^ n) M)) h t) =
       (powQuotLe I h).comp (dualHomTensorLift I n q M t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero, LinearMap.comp_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul x lam =>
     rw [powTensorLe, LinearMap.rTensor_tmul, dualHomTensorLift_tmul, dualHomTensorLift_tmul,
       comp_dualHom]
@@ -437,23 +433,23 @@ Unlike `topTwistedModuleSituation` this witness is not degenerate; see
 `bijective_affineTwistedModuleSituation_secM` and `not_free_quotPowANCModule`. -/
 noncomputable def affineDualSituation (hcn : c ≤ n) : DualSituation A I n c :=
   { affineTwistedModuleSituation I n c hcn with
-    ev := fun M q _ => dualHomTensorLift I n q M.1
-    ev_Htr := fun M _q _q' _ _ h _ x => dualHomTensorLift_powTensorLe I n h M.1 x
+    ev := fun M q _ => dualHomTensorLift I n q M.val
+    ev_Htr := fun M _q _q' _ _ h _ x => dualHomTensorLift_powTensorLe I n h M.val x
     ev_secM := fun _ _ _ _ _ => rfl }
 
 /-- The evaluation dictionary of `affineDualSituation` at level `q` is `dualHomTensorLift`. -/
 @[simp] theorem affineDualSituation_ev (hcn : c ≤ n) (M : ANCModule I n c) (q : ℕ)
     (hq : (affineDualSituation I n c hcn).q₀ ≤ q) :
-    (affineDualSituation I n c hcn).ev M q hq = dualHomTensorLift I n q M.1 := rfl
+    (affineDualSituation I n c hcn).ev M q hq = dualHomTensorLift I n q M.val := rfl
 
 /-- In the affine witness the open input `hσ` of Tag 0GAC is satisfied by every `φ` of the form
 `z ↦ λ(z)·y`: the section `σ'` is `y ⊗ λ` twisted down to level `e`. -/
 theorem affineDualSituation_ev_tmul (hcn : c ≤ n) (M : ANCModule I n c) {e : ℕ} (hen : e ≤ n)
     (hq : (affineDualSituation I n c hcn).q₀ ≤ e)
-    (lam : resModule I n (M.dual).1) (y : powQuot I n n) :
+    (lam : resModule I n (M.dual).val) (y : powQuot I n n) :
     (affineDualSituation I n c hcn).ev M e hq (powQuotLe I hen y ⊗ₜ[A] lam) =
       (powQuotLe I hen).comp (dualHom I n n (asDual I n lam) y) :=
-  (dualHomTensorLift_tmul I n e M.1 (powQuotLe I hen y) lam).trans
+  (dualHomTensorLift_tmul I n e M.val (powQuotLe I hen y) lam).trans
     (comp_dualHom I n n (powQuotLe I hen) (asDual I n lam) y).symm
 
 end AffineDualWitness

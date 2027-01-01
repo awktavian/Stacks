@@ -74,9 +74,10 @@ images of the old ones, and those indexed by `S` are the extra ones needed becau
 the defining ideal of `P → B` need not generate that of `P' → B'`.
 
 The second diagram displayed in the source, which compares the above with the canonical maps
-`L_{B/A} → L` and `L_{B'/A'} → L'` of Tag 09CG, is not carried here: those maps are available
-only relative to a chain-level comparison datum, which the present construction does not
-produce.
+`L_{B/A} → L` and `L_{B'/A'} → L'` of Tag 09CG, is
+`LichtenbaumSchlessingerHom.canonicalCotangentToLichtenbaumSchlessinger_naturality` in
+the namespace `Algebra.Presentation`, in the module
+`StacksFrontier.Cotangent.LichtenbaumSchlessingerComparisonNatural`.
 
 ## References
 
@@ -168,7 +169,7 @@ lemma relationMap_freeMap (x : T →₀ P.Ring) :
 /-- The map `Rel → Rel'` induced by `F → F'`. -/
 def relationsMap : relations P →ₛₗ[f.ringHom] relations P' :=
   (f.freeMap.domRestrict (relations P)).codRestrict (relations P') fun r ↦ by
-    have hr : relationMap P (r : T →₀ P.Ring) = 0 := LinearMap.mem_ker.1 r.2
+    have hr : relationMap P (r : T →₀ P.Ring) = 0 := LinearMap.mem_ker.1 r.property
     refine LinearMap.mem_ker.2 ?_
     change relationMap P' (f.freeMap (r : T →₀ P.Ring)) = 0
     rw [f.relationMap_freeMap, hr, map_zero]

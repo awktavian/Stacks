@@ -186,12 +186,12 @@ theorem zeroScheme_powSec_degreeOneSection (hL : Stacks.Ample.IsAmple X L) (s : 
   obtain ⟨m, -, hcov, hcov'⟩ :=
     Stacks.SectionRingVeroneseChart.exists_consecutive_iSup_nvOpen_eq_top L hL
   have hpt : ∀ x : X, ∃ (V : X.affineOpens) (u : powSections L m) (u' : powSections L (m + 1)),
-      x ∈ V.1 ∧ V.1 ≤ nvOpen L u ∧ V.1 ≤ nvOpen L u' := by
+      x ∈ V.val ∧ V.val ≤ nvOpen L u ∧ V.val ≤ nvOpen L u' := by
     intro x
     obtain ⟨u, hxu⟩ := Opens.mem_iSup.1 (hcov ▸ (Opens.mem_top x) : x ∈ ⨆ a, nvOpen L a)
     obtain ⟨u', hxu'⟩ := Opens.mem_iSup.1 (hcov' ▸ (Opens.mem_top x) : x ∈ ⨆ a, nvOpen L a)
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVsub⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-      (Opens.mem_inf.2 ⟨hxu, hxu'⟩) (nvOpen L u ⊓ nvOpen L u').2
+      (Opens.mem_inf.2 ⟨hxu, hxu'⟩) (nvOpen L u ⊓ nvOpen L u').is_open'
     exact ⟨⟨V, hV⟩, u, u', hxV, fun y hy => (hVsub hy).1, fun y hy => (hVsub hy).2⟩
   choose V u u' hxV hVu hVu' using hpt
   exact zeroScheme_pow_eq_of_cover L (natTensorPow L (1 * D)) s _ D V

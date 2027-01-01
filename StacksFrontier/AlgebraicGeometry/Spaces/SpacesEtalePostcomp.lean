@@ -83,7 +83,7 @@ noncomputable def spacesEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) 
 with `f`. -/
 theorem spacesEtalePostcomp_obj_hom (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (W : SpacesEtale B S hS X) :
-    ((spacesEtalePostcomp B S hS f hf).obj W).1.hom = W.1.hom ≫ f :=
+    ((spacesEtalePostcomp B S hS f hf).obj W).obj.hom = W.obj.hom ≫ f :=
   rfl
 
 /-- Postcomposition leaves the underlying algebraic space over `S` unchanged, on objects and

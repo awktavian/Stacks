@@ -179,7 +179,7 @@ private theorem exists_factorsThrough_of_isEmpty {T : Scheme.{u}} [IsEmpty T] (U
 /-- A morphism factors through the empty open subscheme exactly when its source is empty. -/
 public theorem factorsThrough_bot_iff {T : Scheme.{u}} (g : T ⟶ S) :
     (∃ h : T ⟶ (⊥ : S.Opens).toScheme, h ≫ (⊥ : S.Opens).ι = g) ↔ IsEmpty T := by
-  refine ⟨fun ⟨h, _⟩ => ⟨fun t => by simpa using (h.base t).2⟩,
+  refine ⟨fun ⟨h, _⟩ => ⟨fun t => by simpa using (h.base t).property⟩,
     fun _ => exists_factorsThrough_of_isEmpty _ g⟩
 
 /-- **[Stacks, Tag 0B9S].** Let `f : X ⟶ S` be a proper morphism of finite presentation, let `ℱ`

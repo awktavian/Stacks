@@ -153,7 +153,7 @@ everywhere on `Proj ℬ`, the point of `Proj ℬ` determined by `φ`, followed b
 `Proj ℬ ⟶ Proj 𝒜`, is the point determined by `φ ∘ ψ`. -/
 theorem point_comp_mapHom (ψ : 𝒜 →+*ᵍ ℬ) (hdom : mapDomain 𝒜 ℬ ψ = ⊤) (φ : A' →+* B)
     {s : A} {d : ℕ} (hs : s ∈ 𝒜 d) (hd : 0 < d) (hu : IsUnit (φ (ψ s))) :
-    ProjPoint.point ℬ φ (ψ s) (ψ.2 hs) hd hu ≫ (Scheme.topIso _).inv ≫
+    ProjPoint.point ℬ φ (ψ s) (ψ.map_mem hs) hd hu ≫ (Scheme.topIso _).inv ≫
         (Scheme.isoOfEq _ hdom.symm).hom ≫ mapHom 𝒜 ℬ ψ =
       ProjPoint.point 𝒜 (φ.comp (ψ : A →+* A')) s hs hd hu := by
   have hι : (Proj.basicOpen ℬ (ψ s)).ι ≫ (Scheme.topIso _).inv ≫
@@ -163,7 +163,7 @@ theorem point_comp_mapHom (ψ : 𝒜 →+*ᵍ ℬ) (hdom : mapDomain 𝒜 ℬ ψ
     simp
   unfold ProjPoint.point
   rw [Proj.awayι, Category.assoc, Category.assoc, reassoc_of% hι, homOfLE_mapHom, mapAwayHom,
-    ← Proj.basicOpenIsoSpec_hom ℬ (ψ s) (ψ.2 hs) hd, Iso.inv_hom_id_assoc, ← Category.assoc,
+    ← Proj.basicOpenIsoSpec_hom ℬ (ψ s) (ψ.map_mem hs) hd, Iso.inv_hom_id_assoc, ← Category.assoc,
     ← Spec.map_comp, ← CommRingCat.ofHom_comp, ProjPoint.awayEval_comp_awayMapOfGraded 𝒜 ψ φ hs hu]
 
 end MapHom
@@ -228,7 +228,7 @@ theorem polyPoint_comp_iso_inv (c : B) :
   · have hX := coordinateMap_X_eq B 1
     rw [Category.assoc, polynomialComparison_inv_snd, section'_snd, polyPoint,
       ProjPoint.point_congr _ _ hX.symm _
-        ((polynomialComparison B 1).coordinateMap.2 (X_mem _ 1)) _ _ (by rw [hX]; simp)]
+        ((polynomialComparison B 1).coordinateMap.map_mem (X_mem _ 1)) _ _ (by rw [hX]; simp)]
     refine (point_comp_mapHom _ _ (polynomialComparison B 1).coordinateMap
       (polynomialComparison B 1).domain_eq_top (polyHom B c) (X_mem _ 1) one_pos _).trans ?_
     exact ProjPoint.point_congr_ringHom _ (polyHom_comp_coordinateMap B c) _ _ _ _ _
@@ -265,7 +265,7 @@ theorem point_comp_iso_inv {L : Type u} [CommRing L] (φ : MvPolynomial (Fin (1 
     rw [key]
   · rw [Category.assoc, polynomialComparison_inv_snd, pullback.lift_snd,
       ProjPoint.point_congr _ _ (coordinateMap_X B s).symm
-      _ ((polynomialComparison B 1).coordinateMap.2 (X_mem _ s)) _ _
+      _ ((polynomialComparison B 1).coordinateMap.map_mem (X_mem _ s)) _ _
       (by rwa [coordinateMap_X])]
     exact point_comp_mapHom _ _ (polynomialComparison B 1).coordinateMap
       (polynomialComparison B 1).domain_eq_top φ (X_mem _ s) one_pos _
@@ -292,7 +292,7 @@ It is the linear action of the inverse of `diag(a, 1)`, which `Proj` turns into 
 `T₀ ↦ a T₀`, `T₁ ↦ T₁`. -/
 def scaling (a : K) (ha : a ≠ 0) :
     projectiveSpaceOverRing 1 (.of K) ≅ projectiveSpaceOverRing 1 (.of K) :=
-  projectiveSpaceMatrixToAut K 1 (scalingMatrix a ha)⁻¹
+  (projectiveSpaceMatrixToAut K 1 (scalingMatrix a ha)⁻¹).asIso
 
 /-- The scaling lies over `K`. -/
 @[simp] theorem scaling_hom_comp_structure (a : K) (ha : a ≠ 0) :
@@ -327,7 +327,8 @@ theorem section'_comp_scaling (a c : K) (ha : a ≠ 0) :
         Matrix (Fin 2) (Fin 2) K) (X 1) := by
     rw [inv_inv, matrixSubstGradedHom_X]
     simp [scalingMatrix, Fin.sum_univ_two, Matrix.diagonal_apply]
-  rw [polyPoint, ProjPoint.point_congr _ _ hX _ ((matrixSubstGradedHom K 1 _).2 (X_mem _ 1)) _ _
+  rw [polyPoint,
+      ProjPoint.point_congr _ _ hX _ ((matrixSubstGradedHom K 1 _).map_mem (X_mem _ 1)) _ _
       (by rw [← hX]; simp), ProjPoint.point_comp_map, polyPoint]
   exact ProjPoint.point_congr_ringHom _ (polyHom_comp_matrixSubst a c ha) _ _ _ _ _
 
@@ -473,8 +474,8 @@ theorem section'_comp_genericFibreMap (b : R) :
     section' K (algebraMap R K b) ≫ genericFibreMap (R := R) (K := K) =
       Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ section' R b := by
   refine (lift_comp_genericFibreMap (𝟙 _) _).trans (pullback.hom_ext ?_ ?_)
-  · simp [pullback.lift_fst]
-  · simp [pullback.lift_snd, SpecMap_comp_intPoint]
+  · simp
+  · simp [SpecMap_comp_intPoint]
 
 omit [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] in
 /-- The image of a uniformizer in the fraction field is nonzero. -/

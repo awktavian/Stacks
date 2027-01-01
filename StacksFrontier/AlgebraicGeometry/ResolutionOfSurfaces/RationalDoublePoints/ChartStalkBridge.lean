@@ -74,22 +74,23 @@ def MemChart {b : A} (hb : b ∈ maximalIdeal A) (z : blowUp (maximalIdealSheaf 
 through `B`: the germ of a section of `U`, pushed to the stalk of the blowup and then to the stalk
 of `Spec B`, is the germ in `Spec B` of its image in `B`. -/
 theorem germ_stalkMap_stalkMap_of_chart {X : Scheme.{u}} (I : X.IdealSheafData)
-    (U : X.affineOpens) (B : CommRingCat.{u}) (j : Spec B ⟶ blowUp I) (q : Γ(X, U.1) ⟶ B)
-    (hj : j ≫ blowUpToBase I = Spec.map q ≫ U.2.fromSpec) (w : Spec B)
-    (hw : blowUpToBase I (j w) ∈ U.1) :
-    X.presheaf.germ U.1 (blowUpToBase I (j w)) hw ≫
+    (U : X.affineOpens) (B : CommRingCat.{u}) (j : Spec B ⟶ blowUp I) (q : Γ(X, U.val) ⟶ B)
+    (hj : j ≫ blowUpToBase I = Spec.map q ≫ U.property.fromSpec) (w : Spec B)
+    (hw : blowUpToBase I (j w) ∈ U.val) :
+    X.presheaf.germ U.val (blowUpToBase I (j w)) hw ≫
         (blowUpToBase I).stalkMap (j w) ≫ j.stalkMap w =
       q ≫ StructureSheaf.toStalk B w := by
-  have : IsOpenImmersion U.2.fromSpec := IsAffineOpen.isOpenImmersion_fromSpec U.2
+  have : IsOpenImmersion U.property.fromSpec := IsAffineOpen.isOpenImmersion_fromSpec U.property
   apply Spec.map_injective
-  apply (cancel_mono U.2.fromSpec).mp
+  apply (cancel_mono U.property.fromSpec).mp
   simp only [Spec.map_comp, Category.assoc]
-  rw [show Spec.map (X.presheaf.germ U.1 (blowUpToBase I (j w)) hw) ≫ U.2.fromSpec =
-    X.fromSpecStalk (blowUpToBase I (j w)) from U.2.fromSpecStalk_eq_fromSpecStalk hw,
+  rw [show Spec.map (X.presheaf.germ U.val (blowUpToBase I (j w)) hw) ≫ U.property.fromSpec =
+    X.fromSpecStalk (blowUpToBase I (j w)) from U.property.fromSpecStalk_eq_fromSpecStalk hw,
     Scheme.SpecMap_stalkMap_fromSpecStalk, ← Category.assoc,
     Scheme.SpecMap_stalkMap_fromSpecStalk, Category.assoc, hj, Spec.fromSpecStalk_eq']
   exact (Category.assoc _ _ _).symm.trans
-    (congrArg (fun v => v ≫ U.2.fromSpec) (Spec.map_comp q (StructureSheaf.toStalk B w)).symm)
+    (congrArg (fun v => v ≫ U.property.fromSpec)
+        (Spec.map_comp q (StructureSheaf.toStalk B w)).symm)
 
 /-- The stalk isomorphism of `Spec C` sends the germ of `c` to its image in the localization. -/
 theorem Spec.stalkIso_hom_toStalk (C : CommRingCat.{u}) (w : Spec C) (c : C) :
@@ -141,7 +142,7 @@ theorem exists_isMaximal_ringEquiv_stalk_compat_of_chart {C : CommRingCat.{u}}
     intro r hr
     have hr' : r ∈ (closedPoint A).asIdeal := hr
     rw [← hcomap] at hr'
-    show E (algebraMap A _ r) ∈ w.asIdeal
+    change E (algebraMap A _ r) ∈ w.asIdeal
     rwa [hE r]
   let ε : (blowUp (maximalIdealSheaf A)).presheaf.stalk (ι w) ≃+*
       Localization.AtPrime (w.asIdeal.comap E.toRingHom) :=
@@ -155,7 +156,7 @@ theorem exists_isMaximal_ringEquiv_stalk_compat_of_chart {C : CommRingCat.{u}}
     congrArg (fun f => f.hom ((Scheme.ΓSpecIso (.of A)).inv.hom a))
       (germ_stalkMap_stalkMap_of_chart (maximalIdealSheaf A) (specTopAffineOpen A) C ι φ hι w
         (show _ ∈ (⊤ : (Spec (.of A)).Opens) from trivial))
-  show (Localization.localRingEquiv _ w.asIdeal E rfl).symm
+  change (Localization.localRingEquiv _ w.asIdeal E rfl).symm
     ((Spec.stalkIso C w).hom ((ι.stalkMap w).hom (maximalIdealBlowUpStalkHom A (ι w) a))) = _
   rw [h3, Spec.stalkIso_hom_toStalk, ← hE a]
   exact (RingEquiv.symm_apply_eq _).2
@@ -208,15 +209,16 @@ theorem memChart_of_map_maximalIdeal_eq_span {b : A} (hb : b ∈ maximalIdeal A)
     (h : Ideal.map (maximalIdealBlowUpStalkHom A z) (maximalIdeal A) =
       Ideal.span {maximalIdealBlowUpStalkHom A z b}) :
     MemChart hb z := by
-  have hzU : blowUpToBase (maximalIdealSheaf A) z ∈ (specTopAffineOpen A).1 := trivial
+  have hzU : blowUpToBase (maximalIdealSheaf A) z ∈ (specTopAffineOpen A).val := trivial
   have hexc : AlgebraicGeometry.IdealSheafData.stalk (exceptionalIdeal (maximalIdealSheaf A)) z =
       Ideal.span {((blowUpToBase (maximalIdealSheaf A)).stalkMap z)
-        ((Spec (.of A)).presheaf.germ (specTopAffineOpen A).1
-          (blowUpToBase (maximalIdealSheaf A) z) hzU
-          ((maximalIdealSheafSection hb : (maximalIdealSheaf A).ideal (specTopAffineOpen A)) :
-            Γ(Spec (.of A), (specTopAffineOpen A).1)))} := by
+                    ((Spec (.of A)).presheaf.germ (specTopAffineOpen A).val
+                      (blowUpToBase (maximalIdealSheaf A) z) hzU
+                      ((maximalIdealSheafSection hb :
+                          (maximalIdealSheaf A).ideal (specTopAffineOpen A)) :
+                        Γ(Spec (.of A), (specTopAffineOpen A).val)))} := by
     have key : Ideal.map (((blowUpToBase (maximalIdealSheaf A)).stalkMap z).hom.comp
-        ((Spec (.of A)).presheaf.germ (specTopAffineOpen A).1
+        ((Spec (.of A)).presheaf.germ (specTopAffineOpen A).val
           (blowUpToBase (maximalIdealSheaf A) z) hzU).hom)
         ((maximalIdealSheaf A).ideal (specTopAffineOpen A)) =
         Ideal.map (maximalIdealBlowUpStalkHom A z) (maximalIdeal A) := by

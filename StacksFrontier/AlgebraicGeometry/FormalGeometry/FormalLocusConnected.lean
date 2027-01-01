@@ -67,7 +67,7 @@ private lemma isIso_comparisonMap_unitModule_of_isReduced (A : Type u) [CommRing
     IsIso (comparisonMap A I a (unitModule (complementZeroLocus A a : Scheme))) :=
   isIso_comparisonMap_of_associatedPointsClosureDimensionBound I a hIa inferInstance ⟨K, hK⟩ _
     fun x hx hxI _ z hxz haz =>
-      hdim x.1 z (mem_minimalPrimes_of_mem_associatedPoints_unitModule A a x hx) hxI hxz haz
+      hdim x.val z (mem_minimalPrimes_of_mem_associatedPoints_unitModule A a x hx) hxI hxz haz
 
 /-- **Stacks Project, Tag 0EG5.** Let `I ⊆ 𝔞` be ideals of a Noetherian ring `A`. Assume
 
@@ -121,7 +121,7 @@ public theorem eq_empty_or_isConnected_zeroLocus_sdiff_of_isDualizingComplex (A 
         H p ∈ PrimeSpectrum.zeroLocus (I : Set A) \
           PrimeSpectrum.zeroLocus (a : Set A) := by
     intro p
-    show (I.map φ ≤ p.asIdeal ∧ ¬ a.map φ ≤ p.asIdeal) ↔
+    change (I.map φ ≤ p.asIdeal ∧ ¬ a.map φ ≤ p.asIdeal) ↔
       (I ≤ p.asIdeal.comap φ ∧ ¬ a ≤ p.asIdeal.comap φ)
     simp only [Ideal.map_le_iff_le_comap]
   have himage : H '' (PrimeSpectrum.zeroLocus ((I.map φ : Ideal B) : Set B) \

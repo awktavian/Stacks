@@ -82,7 +82,7 @@ private theorem inclusion_comp_diagonal_comp_selfIntersectionMap_edge :
         Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) :=
   Space.comp_assoc_of_square_algebraicSpaces B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ η)
     (liftsW₀ hι₁ ξ) η.diagonal (liftsEdge hι₁ η) (selfIntersectionMapRestriction hι₁ m)
-    (liftsBase hι₁ η).2.2.square (selfIntersectionMap m)
+    (liftsBase hι₁ η).property.2.square (selfIntersectionMap m)
     (selfIntersectionMapRestriction_square hι₁ m)
 
 /-- The restricted diagonal `Φ_m ∘ Δ'_η` lies over `m.ambient` on the final object of `V'`. -/
@@ -93,7 +93,7 @@ private theorem diagonal_comp_selfIntersectionMap_fst_final
         (Space.SpacesEtale.final B S hS η.ambient)).hom ≫ 𝟙 η.ambient) ≫ m.ambient :=
   Space.comp_comp_eq_comp_of_comp_eq B S hS (selfIntersectionMap m) η.selfIntersection.fst
     ξ.selfIntersection.fst m.ambient (selfIntersectionMap_fst m) η.diagonal _
-    (liftsBase hι₁ η).2.1.1
+    (liftsBase hι₁ η).property.1.1
 
 /-- The square `V ⊂ V' ⟶ I'_ξ` of the restricted diagonal `Φ_m ∘ Δ'_η`, over the edge
 `Δ_ξ ∘ f`. -/
@@ -167,14 +167,14 @@ def movePostcomp (θ : LiftsActingGroup hι₁ η) : η.ambient ⟶ ξ.selfInter
     (η.diagonal ≫ selfIntersectionMap m)
     (Space.comp_assoc_of_square_algebraicSpaces B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ η)
       (liftsW₀ hι₁ ξ) η.diagonal (liftsEdge hι₁ η) (selfIntersectionMapRestriction hι₁ m)
-      (liftsBase hι₁ η).2.2.square (selfIntersectionMap m)
+      (liftsBase hι₁ η).property.2.square (selfIntersectionMap m)
       (selfIntersectionMapRestriction_square hι₁ m))
     (postcompParam hι₁ m θ)
     ((((Space.SpacesEtale.inclusion B S hS η.ambient).obj
       (Space.SpacesEtale.final B S hS η.ambient)).hom ≫ 𝟙 η.ambient) ≫ m.ambient)
     (Space.comp_comp_eq_comp_of_comp_eq B S hS (selfIntersectionMap m) η.selfIntersection.fst
       ξ.selfIntersection.fst m.ambient (selfIntersectionMap_fst m) η.diagonal _
-      (liftsBase hι₁ η).2.1.1)
+      (liftsBase hι₁ η).property.1.1)
 
 /-- The restricted diagonal `Φ_m ∘ Δ'_η` moved over the edge `Δ_ξ ∘ f` by
 `postcompParamEdge hι₁ m θ` is `movePostcomp hι₁ m θ`. -/
@@ -206,7 +206,8 @@ theorem movePostcomp_autParam (τ : Hom η η) (hτ : τ.base = 𝟙 η.base) :
     (Space.isFirstOrderThickening_preimage B S hS _ _
       (isFirstOrderThickening_range_inclusion hι₁ η))
     (isFirstOrderThickening_preimage_fst hι₁ η) (isFirstOrderThickening_preimage_fst hι₁ ξ)
-    η.diagonal (liftsBase hι₁ η).2.2.square (autParam hι₁ η τ hτ) _ (liftsBase hι₁ η).2.1.1
+    η.diagonal (liftsBase hι₁ η).property.2.square (autParam hι₁ η τ hτ) _ (liftsBase hι₁
+        η).property.1.1
   exact hcomp.symm.trans (congrArg (· ≫ selfIntersectionMap m) hη).symm
 
 /-- The restricted diagonal `Φ_m ∘ Δ'_η` moved over the edge `Δ_ξ ∘ f` by the datum of `θ_τ` is
@@ -256,7 +257,8 @@ along `n` of the reading of the datum of `θ_τ` along `m`. -/
 theorem readParam_comp_eq (τ' : Hom η' η') (τ : Hom η η) (hτ' : τ'.base = 𝟙 η'.base)
     (hτ : τ.base = 𝟙 η.base) (h : τ'.comp n = n.comp τ) :
     (Iso.homCongr ((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (n.comp m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
+            (liftsZMap hι₁ (n.comp m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) (conormalRestrictionAlongFinal hι₁ (n.comp m))).symm
@@ -264,7 +266,7 @@ theorem readParam_comp_eq (τ' : Hom η' η') (τ : Hom η η) (hτ' : τ'.base 
       Space.QuasiCoherentDescent.restrictForm B S hS (liftsZRestriction hι₁ n) (liftsZMap hι₁ m)
         (liftsZMap hι₁ (n.comp m)) (liftsZRestriction_comp_liftsZMap hι₁ n m)
         ((Iso.homCongr ((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ m)
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ m)
             (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
               (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
                 ξ.selfIntersection.fst))) (conormalRestrictionAlongFinal hι₁ m)).symm
@@ -301,7 +303,8 @@ theorem readParam_comp_eq (τ' : Hom η' η') (τ : Hom η η) (hτ' : τ'.base 
       (diagonal_comp_selfIntersectionMap n).symm)).trans ((Category.assoc _ _ _).trans
         (congrArg (η'.diagonal ≫ ·) (selfIntersectionMap_comp n m).symm))) _ _ _ _ H'
   exact (congrArg (Iso.homCongr ((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (n.comp m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
+            (liftsZMap hι₁ (n.comp m))
     (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
       (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
         ξ.selfIntersection.fst))) (conormalRestrictionAlongFinal hι₁ (n.comp m))).symm

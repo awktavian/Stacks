@@ -91,11 +91,11 @@ public instance etale_inclusion_map_comp {T'' T' T : B.Scheme} (h : T'' ⟶ T') 
 /-- **Composition with an identity is the identity**, on the small étale site of `T`. This is
 `CategoryTheory.Over.mapId` restricted to the étale objects. -/
 public def smallEtalePostcomposeId (T : B.Scheme) :
-    smallEtalePostcompose B T.1 T.property (SmallEtale.ofEtaleHom B (𝟙 T)) ≅
-      𝟭 (SmallEtale B T.1 T.property) :=
+    smallEtalePostcompose B T.obj T.property (SmallEtale.ofEtaleHom B (𝟙 T)) ≅
+      𝟭 (SmallEtale B T.obj T.property) :=
   NatIso.ofComponents
-    (fun V ↦ (BigEtaleOver.IsEtaleOver B T.1 T.property).isoMk
-      ((Over.mapId T).app ((SmallEtale.inclusion B T.1 T.property).obj V)))
+    (fun V ↦ (BigEtaleOver.IsEtaleOver B T.obj T.property).isoMk
+      ((Over.mapId T).app ((SmallEtale.inclusion B T.obj T.property).obj V)))
     (fun f ↦ ObjectProperty.hom_ext _ (by
       simp [smallEtalePostcompose, SmallEtale.inclusion]))
 
@@ -103,16 +103,16 @@ public def smallEtalePostcomposeId (T : B.Scheme) :
 the small étale sites. This is `CategoryTheory.Over.mapComp` restricted to the étale objects. -/
 public def smallEtalePostcomposeComp {T'' T' T : B.Scheme} (h : T'' ⟶ T') (k : T' ⟶ T)
     [Etale (B.inclusion.map h)] [Etale (B.inclusion.map k)] :
-    smallEtalePostcompose B T'.1 T'.property (SmallEtale.ofEtaleHom B h) ⋙
-        smallEtalePostcompose B T.1 T.property (SmallEtale.ofEtaleHom B k) ≅
-      smallEtalePostcompose B T.1 T.property (SmallEtale.ofEtaleHom B (h ≫ k)) :=
+    smallEtalePostcompose B T'.obj T'.property (SmallEtale.ofEtaleHom B h) ⋙
+        smallEtalePostcompose B T.obj T.property (SmallEtale.ofEtaleHom B k) ≅
+      smallEtalePostcompose B T.obj T.property (SmallEtale.ofEtaleHom B (h ≫ k)) :=
   NatIso.ofComponents
-    (fun V ↦ (BigEtaleOver.IsEtaleOver B T.1 T.property).isoMk
-      ((Over.mapComp h k).symm.app ((SmallEtale.inclusion B T''.1 T''.property).obj V)))
+    (fun V ↦ (BigEtaleOver.IsEtaleOver B T.obj T.property).isoMk
+      ((Over.mapComp h k).symm.app ((SmallEtale.inclusion B T''.obj T''.property).obj V)))
     (fun f ↦ ObjectProperty.hom_ext _ (by
       simpa [smallEtalePostcompose, SmallEtale.inclusion] using
         (Over.mapComp h k).symm.hom.naturality
-          ((SmallEtale.inclusion B T''.1 T''.property).map f)))
+          ((SmallEtale.inclusion B T''.obj T''.property).map f)))
 
 section
 
@@ -125,17 +125,17 @@ attribute [local implicit_reducible] smallEtaleBaseChange
 comparison for base change.** -/
 public theorem conjugateEquiv_smallEtalePostcomposeId (T : B.Scheme) :
     conjugateEquiv (smallEtalePostcomposeBaseChangeAdjunction B (𝟙 T))
-        (Adjunction.id (C := SmallEtale B T.1 T.property))
+        (Adjunction.id (C := SmallEtale B T.obj T.property))
         (smallEtalePostcomposeId B T).inv =
       (smallEtaleBaseChange_idIso B T).hom := by
   refine NatTrans.ext (funext fun V ↦
-    (SmallEtale.inclusion B T.1 T.property).map_injective ?_)
+    (SmallEtale.inclusion B T.obj T.property).map_injective ?_)
   have key := conjugateEquiv_of_counit_comm_app
     (Over.mapPullbackAdj (𝟙 T))
     (Adjunction.id (C := Over T))
     (smallEtalePostcomposeBaseChangeAdjunction B (𝟙 T))
-    (Adjunction.id (C := SmallEtale B T.1 T.property))
-    (eqToIso (smallEtalePostcompose_comp_inclusion B T.1 T.property
+    (Adjunction.id (C := SmallEtale B T.obj T.property))
+    (eqToIso (smallEtalePostcompose_comp_inclusion B T.obj T.property
       (SmallEtale.ofEtaleHom B (𝟙 T))).symm)
     (eqToIso (smallEtaleBaseChange_comp_inclusion B (𝟙 T)).symm)
     (Iso.refl _) (Iso.refl _)
@@ -143,17 +143,24 @@ public theorem conjugateEquiv_smallEtalePostcomposeId (T : B.Scheme) :
     (fun Y ↦ by simp)
     (Over.mapId T).inv (smallEtalePostcomposeId B T).inv
     (fun X ↦ by
-      simp [smallEtalePostcomposeId, ObjectProperty.isoMk, ObjectProperty.homMk,
-        smallEtalePostcompose, ObjectProperty.lift]
+      simp only [Over.mk_left, ObjectProperty.ι_obj, Functor.id_obj, smallEtalePostcompose,
+        ObjectProperty.lift, Over.mk_hom, Functor.comp_obj, Functor.comp_map,
+        ObjectProperty.ι_map, ObjectProperty.homMk, Iso.refl_hom, NatTrans.id_app,
+        smallEtalePostcomposeId, ObjectProperty.isoMk, Iso.app_hom, Iso.app_inv,
+        NatIso.ofComponents_inv_app, Category.id_comp]
       exact Category.comp_id _) V
   have hpb : conjugateEquiv (Over.mapPullbackAdj (𝟙 T)) (Adjunction.id (C := Over T))
       (Over.mapId T).inv = (Over.pullbackId (X := T)).hom := rfl
   rw [hpb] at key
-  have hid : (SmallEtale.inclusion B T.1 T.property).map
+  have hid : (SmallEtale.inclusion B T.obj T.property).map
       ((smallEtaleBaseChange_idIso B T).hom.app V) = Over.pullbackId.hom.app V.obj := by
     simp only [smallEtaleBaseChange_idIso, Functor.fullyFaithfulCancelRight]
-    simp
-    exact (SmallEtale.inclusion B T.1 T.property).map_preimage _
+    simp only [ObjectProperty.ι_obj, smallEtaleBaseChange_obj_obj, Functor.id_obj, eqToIso_refl,
+      Iso.refl_trans, NatIso.trans_app, Functor.comp_obj, NatIso.ofComponents_hom_app,
+      Functor.preimageIso_hom, Iso.trans_hom, Iso.app_hom, Functor.isoWhiskerLeft_hom,
+      Functor.whiskerLeft_app, Functor.rightUnitor_hom_app, Iso.symm_hom,
+      Functor.leftUnitor_inv_app, Category.comp_id, ObjectProperty.ι_map]
+    exact (SmallEtale.inclusion B T.obj T.property).map_preimage _
   exact (Category.id_comp _).symm.trans (key.trans ((Category.comp_id _).trans hid.symm))
 
 end
@@ -168,19 +175,19 @@ public theorem conjugateEquiv_smallEtalePostcomposeComp {T'' T' T : B.Scheme} (h
         (smallEtalePostcomposeComp B h k).hom =
       (smallEtaleBaseChange_compIso B T'' T' T h k).val.inv := by
   refine NatTrans.ext (funext fun V ↦
-    (SmallEtale.inclusion B T''.1 T''.property).map_injective ?_)
+    (SmallEtale.inclusion B T''.obj T''.property).map_injective ?_)
   have key := conjugateEquiv_of_counit_comm_app
     (Over.mapPullbackAdj (h ≫ k))
     ((Over.mapPullbackAdj h).comp (Over.mapPullbackAdj k))
     (smallEtalePostcomposeBaseChangeAdjunction B (h ≫ k))
     ((smallEtalePostcomposeBaseChangeAdjunction B h).comp
       (smallEtalePostcomposeBaseChangeAdjunction B k))
-    (eqToIso (smallEtalePostcompose_comp_inclusion B T.1 T.property
+    (eqToIso (smallEtalePostcompose_comp_inclusion B T.obj T.property
       (SmallEtale.ofEtaleHom B (h ≫ k))).symm)
     (eqToIso (smallEtaleBaseChange_comp_inclusion B (h ≫ k)).symm)
-    (commIsoComp (eqToIso (smallEtalePostcompose_comp_inclusion B T'.1 T'.property
+    (commIsoComp (eqToIso (smallEtalePostcompose_comp_inclusion B T'.obj T'.property
         (SmallEtale.ofEtaleHom B h)).symm)
-      (eqToIso (smallEtalePostcompose_comp_inclusion B T.1 T.property
+      (eqToIso (smallEtalePostcompose_comp_inclusion B T.obj T.property
         (SmallEtale.ofEtaleHom B k)).symm))
     (commIsoComp (eqToIso (smallEtaleBaseChange_comp_inclusion B k).symm)
       (eqToIso (smallEtaleBaseChange_comp_inclusion B h).symm))
@@ -190,17 +197,20 @@ public theorem conjugateEquiv_smallEtalePostcomposeComp {T'' T' T : B.Scheme} (h
       (counit_comm_restrictFullyFaithful _ _ _ _ _))
     (Over.mapComp h k).inv (smallEtalePostcomposeComp B h k).hom
     (fun X ↦ by
-      simp [smallEtalePostcomposeComp, commIsoComp, ObjectProperty.isoMk,
-        ObjectProperty.homMk, smallEtalePostcompose, ObjectProperty.lift]
+      simp only [Over.mk_left, ObjectProperty.ι_obj, Functor.comp_obj, smallEtalePostcompose,
+        ObjectProperty.lift, Over.mk_hom, Functor.comp_map, ObjectProperty.ι_map,
+        ObjectProperty.homMk, commIsoComp, NatIso.ofComponents_hom_app, Iso.trans_hom,
+        Functor.mapIso_hom, Iso.app_hom, smallEtalePostcomposeComp, ObjectProperty.isoMk,
+        Iso.symm_hom, Iso.app_inv, Iso.symm_inv, Category.assoc]
       exact Category.comp_id _) V
   have hpb : conjugateEquiv (Over.mapPullbackAdj (h ≫ k))
       ((Over.mapPullbackAdj h).comp (Over.mapPullbackAdj k))
       (Over.mapComp h k).inv = (Over.pullbackComp h k).hom := rfl
   rw [hpb] at key
-  have hc : (SmallEtale.inclusion B T''.1 T''.property).map
+  have hc : (SmallEtale.inclusion B T''.obj T''.property).map
       ((smallEtaleBaseChange_compIso B T'' T' T h k).val.inv.app V) =
       (Over.pullbackComp h k).hom.app V.obj := by
-    have hh : (SmallEtale.inclusion B T''.1 T''.property).mapIso
+    have hh : (SmallEtale.inclusion B T''.obj T''.property).mapIso
         ((smallEtaleBaseChange_compIso B T'' T' T h k).val.app V) =
         (Over.pullbackComp h k).symm.app V.obj :=
       Iso.ext (smallEtaleBaseChange_compIso_app B T'' T' T h k V)
@@ -220,9 +230,9 @@ base change occurs in the type of `AlgebraicGeometry.smallEtalePostcomposeBaseCh
 and instance search does not identify it with `T'`. -/
 public instance isContinuous_smallEtaleBaseChange_ofEtaleHom_source {T' T : B.Scheme}
     (f : T' ⟶ T) [Etale (B.inclusion.map f)] :
-    Functor.IsContinuous (C := SmallEtale B T.1 T.property) (D := SmallEtale B T'.1 T'.property)
+    Functor.IsContinuous (C := SmallEtale B T.obj T.property) (D := SmallEtale B T'.obj T'.property)
       (@smallEtaleBaseChange B T (SmallEtale.ofEtaleHom B f).obj.left f)
-      (SmallEtale.topology B T.1 T.property) (SmallEtale.topology B T'.1 T'.property) :=
+      (SmallEtale.topology B T.obj T.property) (SmallEtale.topology B T'.obj T'.property) :=
   smallEtaleBaseChange_isContinuous B f
 
 /-- Composition with an étale morphism `f : T' ⟶ T` is continuous, with its source written as the
@@ -232,9 +242,9 @@ in which the source arises when composition with `f` is composed with another fu
 as in `AlgebraicGeometry.smallEtalePostcomposeSheafComp`. -/
 public instance isContinuous_smallEtalePostcompose_ofEtaleHom_source {T' T : B.Scheme}
     (f : T' ⟶ T) [Etale (B.inclusion.map f)] :
-    Functor.IsContinuous (C := SmallEtale B T'.1 T'.property)
-      (smallEtalePostcompose B T.1 T.property (SmallEtale.ofEtaleHom B f))
-      (SmallEtale.topology B T'.1 T'.property) (SmallEtale.topology B T.1 T.property) :=
+    Functor.IsContinuous (C := SmallEtale B T'.obj T'.property)
+      (smallEtalePostcompose B T.obj T.property (SmallEtale.ofEtaleHom B f))
+      (SmallEtale.topology B T'.obj T'.property) (SmallEtale.topology B T.obj T.property) :=
   isContinuous_smallEtalePostcompose_ofEtaleHom B f
 
 variable (A : Type*) [Category A]
@@ -242,43 +252,44 @@ variable (A : Type*) [Category A]
 /-- **The strict identity comparison of the restriction functor on sheaves.** Restriction along
 composition with `𝟙 T` is the identity functor on small étale sheaves of `T`. -/
 public def smallEtalePostcomposeSheafId (T : B.Scheme) :
-    (smallEtalePostcompose B T.1 T.property
+    (smallEtalePostcompose B T.obj T.property
         (SmallEtale.ofEtaleHom B (𝟙 T))).sheafPushforwardContinuous A
-        (SmallEtale.topology B T.1 T.property) (SmallEtale.topology B T.1 T.property) ≅
-      𝟭 (Sheaf (SmallEtale.topology B T.1 T.property) A) :=
+        (SmallEtale.topology B T.obj T.property) (SmallEtale.topology B T.obj T.property) ≅
+      𝟭 (Sheaf (SmallEtale.topology B T.obj T.property) A) :=
   Functor.sheafPushforwardContinuousId' (smallEtalePostcomposeId B T) A
-    (SmallEtale.topology B T.1 T.property)
+    (SmallEtale.topology B T.obj T.property)
 
 /-- **The strict composition comparison of the restriction functors on sheaves.** Restriction
 along composition with `k` followed by restriction along composition with `h` is restriction
 along composition with `h ≫ k`. -/
 public def smallEtalePostcomposeSheafComp {T'' T' T : B.Scheme} (h : T'' ⟶ T') (k : T' ⟶ T)
     [Etale (B.inclusion.map h)] [Etale (B.inclusion.map k)] :
-    (smallEtalePostcompose B T.1 T.property (SmallEtale.ofEtaleHom B k)).sheafPushforwardContinuous
-        A (SmallEtale.topology B T'.1 T'.property) (SmallEtale.topology B T.1 T.property) ⋙
-      (smallEtalePostcompose B T'.1 T'.property
+    (smallEtalePostcompose B T.obj T.property
+        (SmallEtale.ofEtaleHom B k)).sheafPushforwardContinuous
+        A (SmallEtale.topology B T'.obj T'.property) (SmallEtale.topology B T.obj T.property) ⋙
+      (smallEtalePostcompose B T'.obj T'.property
         (SmallEtale.ofEtaleHom B h)).sheafPushforwardContinuous
-        A (SmallEtale.topology B T''.1 T''.property) (SmallEtale.topology B T'.1 T'.property) ≅
-      (smallEtalePostcompose B T.1 T.property
+        A (SmallEtale.topology B T''.obj T''.property) (SmallEtale.topology B T'.obj T'.property) ≅
+      (smallEtalePostcompose B T.obj T.property
         (SmallEtale.ofEtaleHom B (h ≫ k))).sheafPushforwardContinuous
-        A (SmallEtale.topology B T''.1 T''.property) (SmallEtale.topology B T.1 T.property) :=
+        A (SmallEtale.topology B T''.obj T''.property) (SmallEtale.topology B T.obj T.property) :=
   Functor.sheafPushforwardContinuousComp' (smallEtalePostcomposeComp B h k) A
-    (SmallEtale.topology B T''.1 T''.property) (SmallEtale.topology B T'.1 T'.property)
-    (SmallEtale.topology B T.1 T.property)
+    (SmallEtale.topology B T''.obj T''.property) (SmallEtale.topology B T'.obj T'.property)
+    (SmallEtale.topology B T.obj T.property)
 
 /-- **On sheaves, the adjoint mate of the strict identity comparison of the restriction functor
 is the identity comparison of the direct images.** -/
 public theorem conjugateEquiv_smallEtalePostcomposeSheafId (T : B.Scheme) :
-    conjugateEquiv (Adjunction.id (C := Sheaf (SmallEtale.topology B T.1 T.property) A))
+    conjugateEquiv (Adjunction.id (C := Sheaf (SmallEtale.topology B T.obj T.property) A))
         (smallEtalePostcomposePushforwardAdjunction B (𝟙 T) A)
         (smallEtalePostcomposeSheafId B A T).hom =
-      (Functor.sheafPushforwardContinuousId' (C := SmallEtale B T.1 T.property)
-        (smallEtaleBaseChange_idIso B T) A (SmallEtale.topology B T.1 T.property)).inv := by
+      (Functor.sheafPushforwardContinuousId' (C := SmallEtale B T.obj T.property)
+        (smallEtaleBaseChange_idIso B T) A (SmallEtale.topology B T.obj T.property)).inv := by
   have ht := conjugateEquiv_sheafPushforwardContinuousNatTrans
-    (C := SmallEtale B T.1 T.property) (D := SmallEtale B T.1 T.property)
-    (Adjunction.id (C := SmallEtale B T.1 T.property))
+    (C := SmallEtale B T.obj T.property) (D := SmallEtale B T.obj T.property)
+    (Adjunction.id (C := SmallEtale B T.obj T.property))
     (smallEtalePostcomposeBaseChangeAdjunction B (𝟙 T))
-    A (SmallEtale.topology B T.1 T.property) (SmallEtale.topology B T.1 T.property)
+    A (SmallEtale.topology B T.obj T.property) (SmallEtale.topology B T.obj T.property)
     (smallEtalePostcomposeId B T).inv
   rw [conjugateEquiv_smallEtalePostcomposeId B T,
     Adjunction.sheafPushforwardContinuous_id] at ht
@@ -295,27 +306,27 @@ public theorem conjugateEquiv_smallEtalePostcomposeSheafComp {T'' T' T : B.Schem
         (smallEtalePostcomposeSheafComp B A h k).inv =
       (smallEtaleSheafPushforwardCompIso B T'' T' T h k A).hom := by
   have := Functor.isContinuous_comp
-    (smallEtalePostcompose B T'.1 T'.property (SmallEtale.ofEtaleHom B h))
-    (smallEtalePostcompose B T.1 T.property (SmallEtale.ofEtaleHom B k))
-    (SmallEtale.topology B T''.1 T''.property) (SmallEtale.topology B T'.1 T'.property)
-    (SmallEtale.topology B T.1 T.property)
+    (smallEtalePostcompose B T'.obj T'.property (SmallEtale.ofEtaleHom B h))
+    (smallEtalePostcompose B T.obj T.property (SmallEtale.ofEtaleHom B k))
+    (SmallEtale.topology B T''.obj T''.property) (SmallEtale.topology B T'.obj T'.property)
+    (SmallEtale.topology B T.obj T.property)
   have := Functor.isContinuous_comp (smallEtaleBaseChange B k) (smallEtaleBaseChange B h)
-    (SmallEtale.topology B T.1 T.property) (SmallEtale.topology B T'.1 T'.property)
-    (SmallEtale.topology B T''.1 T''.property)
+    (SmallEtale.topology B T.obj T.property) (SmallEtale.topology B T'.obj T'.property)
+    (SmallEtale.topology B T''.obj T''.property)
   have ht := conjugateEquiv_sheafPushforwardContinuousNatTrans
-    (C := SmallEtale B T''.1 T''.property) (D := SmallEtale B T.1 T.property)
+    (C := SmallEtale B T''.obj T''.property) (D := SmallEtale B T.obj T.property)
     ((smallEtalePostcomposeBaseChangeAdjunction B h).comp
       (smallEtalePostcomposeBaseChangeAdjunction B k))
     (smallEtalePostcomposeBaseChangeAdjunction B (h ≫ k))
-    A (SmallEtale.topology B T''.1 T''.property) (SmallEtale.topology B T.1 T.property)
+    A (SmallEtale.topology B T''.obj T''.property) (SmallEtale.topology B T.obj T.property)
     (smallEtalePostcomposeComp B h k).hom
   rw [conjugateEquiv_smallEtalePostcomposeComp B h k,
-    Adjunction.sheafPushforwardContinuous_comp (C := SmallEtale B T''.1 T''.property)
-      (D := SmallEtale B T'.1 T'.property) (E := SmallEtale B T.1 T.property)
+    Adjunction.sheafPushforwardContinuous_comp (C := SmallEtale B T''.obj T''.property)
+      (D := SmallEtale B T'.obj T'.property) (E := SmallEtale B T.obj T.property)
       (smallEtalePostcomposeBaseChangeAdjunction B h)
       (smallEtalePostcomposeBaseChangeAdjunction B k) A
-      (SmallEtale.topology B T''.1 T''.property) (SmallEtale.topology B T'.1 T'.property)
-      (SmallEtale.topology B T.1 T.property)] at ht
+      (SmallEtale.topology B T''.obj T''.property) (SmallEtale.topology B T'.obj T'.property)
+      (SmallEtale.topology B T.obj T.property)] at ht
   exact (congrArg _ (Category.comp_id _)).trans (ht.trans (Category.id_comp _).symm)
 
 /-! ### Compatibility of the identification with identities and composition -/
@@ -327,20 +338,20 @@ restriction along composition with `𝟙 T`, followed by the strict identity com
 restriction functor. -/
 public theorem smallInverseImageIsoPostcomposePushforward_id (T : B.Scheme)
     [((smallEtaleBaseChange B (𝟙 T)).sheafPushforwardContinuous A
-      (SmallEtale.topology B T.1 T.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint] :
+      (SmallEtale.topology B T.obj T.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint] :
     (Adjunction.leftAdjointIdIso (B.smallPullbackAdjunction (𝟙 T) A)
-        (Functor.sheafPushforwardContinuousId' (C := SmallEtale B T.1 T.property)
-          (smallEtaleBaseChange_idIso B T) A (SmallEtale.topology B T.1 T.property))).hom =
+        (Functor.sheafPushforwardContinuousId' (C := SmallEtale B T.obj T.property)
+          (smallEtaleBaseChange_idIso B T) A (SmallEtale.topology B T.obj T.property))).hom =
       (smallInverseImageIsoPostcomposePushforward B (𝟙 T) A).hom ≫
         (smallEtalePostcomposeSheafId B A T).hom := by
   have hA := Adjunction.conjugateEquiv_leftAdjointIdIso_hom (B.smallPullbackAdjunction (𝟙 T) A)
-    (Functor.sheafPushforwardContinuousId' (C := SmallEtale B T.1 T.property)
-      (smallEtaleBaseChange_idIso B T) A (SmallEtale.topology B T.1 T.property))
+    (Functor.sheafPushforwardContinuousId' (C := SmallEtale B T.obj T.property)
+      (smallEtaleBaseChange_idIso B T) A (SmallEtale.topology B T.obj T.property))
   have hnat := Stacks.CategoryTheory.leftAdjointUniq_naturality
     (B.smallPullbackAdjunction (𝟙 T) A) (smallEtalePostcomposePushforwardAdjunction B (𝟙 T) A)
-    (Adjunction.id (C := Sheaf (SmallEtale.topology B T.1 T.property) A))
-    (Adjunction.id (C := Sheaf (SmallEtale.topology B T.1 T.property) A))
+    (Adjunction.id (C := Sheaf (SmallEtale.topology B T.obj T.property) A))
+    (Adjunction.id (C := Sheaf (SmallEtale.topology B T.obj T.property) A))
     _ (smallEtalePostcomposeSheafId B A T).hom
     (hA.trans (conjugateEquiv_smallEtalePostcomposeSheafId B A T).symm)
   rw [Adjunction.leftAdjointUniq_refl] at hnat
@@ -354,23 +365,23 @@ functors. -/
 public theorem smallInverseImageIsoPostcomposePushforward_comp {T'' T' T : B.Scheme}
     (h : T'' ⟶ T') (k : T' ⟶ T) [Etale (B.inclusion.map h)] [Etale (B.inclusion.map k)]
     [((smallEtaleBaseChange B h).sheafPushforwardContinuous A
-      (SmallEtale.topology B T'.1 T'.property)
-      (SmallEtale.topology B T''.1 T''.property)).IsRightAdjoint]
+      (SmallEtale.topology B T'.obj T'.property)
+      (SmallEtale.topology B T''.obj T''.property)).IsRightAdjoint]
     [((smallEtaleBaseChange B k).sheafPushforwardContinuous A
-      (SmallEtale.topology B T.1 T.property)
-      (SmallEtale.topology B T'.1 T'.property)).IsRightAdjoint]
+      (SmallEtale.topology B T.obj T.property)
+      (SmallEtale.topology B T'.obj T'.property)).IsRightAdjoint]
     [((smallEtaleBaseChange B (h ≫ k)).sheafPushforwardContinuous A
-      (SmallEtale.topology B T.1 T.property)
-      (SmallEtale.topology B T''.1 T''.property)).IsRightAdjoint] :
+      (SmallEtale.topology B T.obj T.property)
+      (SmallEtale.topology B T''.obj T''.property)).IsRightAdjoint] :
     (Adjunction.leftAdjointCompIso (B.smallPullbackAdjunction k A)
         (B.smallPullbackAdjunction h A) (B.smallPullbackAdjunction (h ≫ k) A)
         (smallEtaleSheafPushforwardCompIso B T'' T' T h k A)).inv ≫
         (Functor.whiskerRight (smallInverseImageIsoPostcomposePushforward B k A).hom
             (B.smallInverseImage h A) ≫
           Functor.whiskerLeft
-            ((smallEtalePostcompose B T.1 T.property
+            ((smallEtalePostcompose B T.obj T.property
               (SmallEtale.ofEtaleHom B k)).sheafPushforwardContinuous A
-              (SmallEtale.topology B T'.1 T'.property) (SmallEtale.topology B T.1 T.property))
+              (SmallEtale.topology B T'.obj T'.property) (SmallEtale.topology B T.obj T.property))
             (smallInverseImageIsoPostcomposePushforward B h A).hom) =
       (smallInverseImageIsoPostcomposePushforward B (h ≫ k) A).hom ≫
         (smallEtalePostcomposeSheafComp B A h k).inv := by

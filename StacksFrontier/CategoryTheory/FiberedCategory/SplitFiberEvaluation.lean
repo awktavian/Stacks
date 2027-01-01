@@ -102,7 +102,7 @@ composite is compatible with the projection to the first chosen pullback. -/
 lemma pullbackFiberCompIso_hom_pullbackFiberProj {V W : 𝒞} (g : W ⟶ V) (o : p.SplitFiber V) :
     Fiber.fiberInclusion.map (pullbackFiberCompIso o.obj o.hom g).hom ≫
         pullbackFiberProj o.obj o.hom g =
-      IsPreFibered.pullbackMap o.toFiber.2 g := by
+      IsPreFibered.pullbackMap o.toFiber.property g := by
   apply IsStronglyCartesian.ext p o.hom o.proj g
   rw [Category.assoc, pullbackFiberProj_fac, pullbackFiberCompIso_hom_fac]
 
@@ -116,8 +116,8 @@ noncomputable def evaluationPullbackIso {V W : 𝒞} (g : W ⟶ V) :
   NatIso.ofComponents (fun o => pullbackFiberCompIso o.obj o.hom g)
     (fun {o o'} α => by
       apply fiber_hom_ext_of_cartesian (g ≫ o'.hom)
-        (IsPreFibered.pullbackMap o'.obj.2 (g ≫ o'.hom))
-        (IsPreFibered.pullbackMap.IsCartesian o'.obj.2 (g ≫ o'.hom))
+        (IsPreFibered.pullbackMap o'.obj.property (g ≫ o'.hom))
+        (IsPreFibered.pullbackMap.IsCartesian o'.obj.property (g ≫ o'.hom))
       change Fiber.fiberInclusion.map
           ((chosenPullbacks p).homMap g (toFiberHom α) ≫
             (pullbackFiberCompIso o'.obj o'.hom g).hom) ≫ _ =

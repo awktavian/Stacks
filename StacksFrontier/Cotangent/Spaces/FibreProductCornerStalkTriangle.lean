@@ -34,6 +34,11 @@ Stacks 09DM is `CommAlgCat.homology_cone_fundamentalMor_of_weaklyEtale`: for `A 
 * [Stacks Project, Tag 08T0](https://stacks.math.columbia.edu/tag/08T0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+attribute [local instance high] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -335,7 +340,7 @@ theorem exists_distTriang_derivedModuleFiber_fundamental (a : A ⟶ A₂)
     letI : Algebra ((Φ.presheafFiber (A := CommRingCat)).obj A₂.obj) ((Φ.presheafFiber (A :=
         CommRingCat)).obj D.obj) := ((Φ.presheafFiber (A := CommRingCat)).map f₂.hom).hom.toAlgebra
     letI := isScalarTower_pointStalk_base J Φ g h a hsq
-    ∃ (b' : CommAlgCat.fundamentalVertex₃.{max u v w, max u v w, max u v w + 1} ((Φ.presheafFiber
+    ∃ (b' : CommAlgCat.fundamentalVertex₃.{max u v w, max u v w + 1} ((Φ.presheafFiber
         (A := CommRingCat)).obj A₂.obj) ((Φ.presheafFiber (A := CommRingCat)).obj D.obj) ⟶
         (Stacks.derivedModuleFiber Φ D).obj M)
       (e' : (Stacks.derivedModuleFiber Φ D).obj M ⟶
@@ -366,7 +371,7 @@ theorem exists_distTriang_derivedModuleFiber_fundamental (a : A ⟶ A₂)
           ((Φ.presheafFiber (A := CommRingCat)).obj A.obj) ((Φ.presheafFiber (A :=
               CommRingCat)).obj B.obj) ((Φ.presheafFiber (A := CommRingCat)).obj D.obj))
       (e₂ : (Stacks.derivedModuleFiber Φ D).obj (DerivedCategory.Q.obj (cotangentComplex J f₂)) ≅
-        CommAlgCat.fundamentalVertex₃.{max u v w, max u v w, max u v w + 1} ((Φ.presheafFiber (A :=
+        CommAlgCat.fundamentalVertex₃.{max u v w, max u v w + 1} ((Φ.presheafFiber (A :=
             CommRingCat)).obj A₂.obj) ((Φ.presheafFiber (A := CommRingCat)).obj D.obj)),
       (Stacks.derivedModuleFiber Φ D).map
           (e.hom ≫ DerivedCategory.Q.map (towerCotangentBaseChange.{u, v, w} J g h ≫ Θ)) =
@@ -418,9 +423,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y Z W : AlgebraicSpaces B S hS} {f : X ⟶ Z} {g : Y ⟶ Z} {p : W ⟶ X} {q : W ⟶ Y}
 
 attribute [local instance] HasDerivedCategory.standard
-
-attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 attribute [local instance high] hasSheafify_smallEtaleRingedToposULift
   wEqualsLocallyBijective_smallEtaleRingedToposULift
@@ -514,7 +516,7 @@ abbrev columnChain (h : p ≫ f = q ≫ g) :=
     (RingedToposHom.compCotangentComplexIso.{u, u + 1, u, u, u + 1} (smallEtaleRingedToposHomULift
         f)
       (smallEtaleRingedToposHomULift p)).hom ≫
-    Sheaf.towerCotangentChangeOfBase.{u + 1, u, u} (SmallEtale.topology B S hS W.1)
+    Sheaf.towerCotangentChangeOfBase.{u + 1, u, u} (SmallEtale.topology B S hS W.obj)
       (RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u + 1, u + 1}
         (smallEtaleRingedToposHomULift f) (smallEtaleRingedToposHomULift p))
       (smallEtaleRingedToposHomULift p).fSharpInverseImage ≫
@@ -523,8 +525,8 @@ abbrev columnChain (h : p ≫ f = q ≫ g) :=
 /-- **The string after the first arrow of 08SZ changes the base along `columnBaseMap`** at every
 point of the small étale site of `W`. -/
 theorem isPointStalkBaseMap_columnChain (h : p ≫ f = q ≫ g)
-    (Φ : (SmallEtale.topology B S hS W.1).Point.{u + 1}) :
-    Sheaf.IsPointStalkBaseMap.{u + 1, u, u} (SmallEtale.topology B S hS W.1) Φ
+    (Φ : (SmallEtale.topology B S hS W.obj).Point.{u + 1}) :
+    Sheaf.IsPointStalkBaseMap.{u + 1, u, u} (SmallEtale.topology B S hS W.obj) Φ
       (columnBaseMap h) (sq_columnBaseMap h) (columnChain h) := by
   have h7 := isPointStalkBaseMap_cotangentComplexIso Φ p (sq_cotangentComplexIso p)
   have h6 := isPointStalkBaseMap_towerCotangentChangeOfBase Φ p f
@@ -550,7 +552,7 @@ theorem fibreProductColumnUnit_comp_transitivityCounit_eq (h : p ≫ f = q ≫ g
     fibreProductColumnUnit h ≫ transitivityCounit p f =
       (derivedPullbackCotangentComplexIso q g).hom ≫
         DerivedCategory.Q.map (Sheaf.towerCotangentBaseChange.{u + 1, u, u}
-            (SmallEtale.topology B S hS W.1)
+            (SmallEtale.topology B S hS W.obj)
             (RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u + 1, u + 1}
               (smallEtaleRingedToposHomULift g) (smallEtaleRingedToposHomULift q))
             (smallEtaleRingedToposHomULift q).fSharpInverseImage ≫ columnChain h) := by

@@ -116,10 +116,10 @@ namespace Stacks.Chow
 
 /-! ### The dimension of a local ring on a `δ`-equidimensional scheme -/
 
-/-- A scheme is sober in the unbundled sense used by the catenarity criterion: every irreducible
-closed subset has a unique generic point. -/
+/-- A scheme is sober: its underlying space is Kolmogorov and quasi-sober, which is how the
+catenarity criterion takes soberness. -/
 @[ega "I 1.1.14" "more general", ega "I 2.1.5", sga "4 IV 4.2.1" "partial", sga "4 VIII 7.9.3"]
-private alias isSoberSpace_scheme := scheme_stacksSober
+private alias isSoberSpace_scheme := scheme_t0Space_and_quasiSober
 
 /-- A bundled dimension function is a dimension function in the sense used by the catenarity
 criterion: the two notions of immediate specialization are the same conjunction, written in a
@@ -149,11 +149,10 @@ for the statement about the local ring. -/
 theorem coheight_eq_toNat_sub_relativeDimension (C : ChowSituation.{u}) {X : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] {n : ℤ}
     (hgen : ∀ W : irreducibleComponents X,
-      relativeDimension C.dimensionFunction sX W.2.1.genericPoint = n)
+      relativeDimension C.dimensionFunction sX W.property.1.genericPoint = n)
     (x : X) :
     Order.coheight x =
       (((n - relativeDimension C.dimensionFunction sX x).toNat : ℕ) : ℕ∞) := by
-  have hsober : StacksSober X := isSoberSpace_scheme X
   set d := deltaDimensionFunction C sX with hdset
   have hdapp : ∀ y : X, d y = relativeDimension C.dimensionFunction sX y := fun y => by
     rw [hdset, deltaDimensionFunction_apply]
@@ -174,7 +173,7 @@ theorem coheight_eq_toNat_sub_relativeDimension (C : ChowSituation.{u}) {X : Sch
         isIrreducible := fun _ => isIrreducible_singleton.closure
         strictMono := fun _ _ h => closure_singleton_ssubset_iff_lt.mpr (p.strictMono h) }
     have hbound : (p.length : ℤ) ≤ d p.last - d x :=
-      chain_length_le_delta_diff hsober d hcat p.last x p.length _ hchain
+      chain_length_le_delta_diff d hcat p.last x p.length _ hchain
     have hlast := hub p.last
     have : p.length ≤ (n - relativeDimension C.dimensionFunction sX x).toNat := by
       rw [← hdx]; omega
@@ -182,21 +181,22 @@ theorem coheight_eq_toNat_sub_relativeDimension (C : ChowSituation.{u}) {X : Sch
   · -- The extremal chain of the codimension formula, taken from the generic point of a
     -- component through `x` down to `x`, has length exactly `n - δ(x)`.
     obtain ⟨W, hxW⟩ := exists_mem_irreducibleComponents x
-    have hη : IsGenericPoint W.2.1.genericPoint (W : Set X) :=
-      W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents (W : Set X) W.2)
-    have hdη : d W.2.1.genericPoint = n := by rw [hdapp, hgen W]
-    obtain ⟨f, hf⟩ := exists_chain_of_length_delta_diff hsober d hcat
-      W.2.1.genericPoint x (hη.specializes hxW)
-    obtain ⟨w, hw⟩ := exists_generic_point_function hsober _ f _ _ hf
+    have hη : IsGenericPoint W.property.1.genericPoint (W : Set X) :=
+      W.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents (W : Set X) W.property)
+    have hdη : d W.property.1.genericPoint = n := by rw [hdapp, hgen W]
+    obtain ⟨f, hf⟩ := exists_chain_of_length_delta_diff d hcat
+      W.property.1.genericPoint x (hη.specializes hxW)
+    obtain ⟨w, hw⟩ := exists_generic_point_function _ f _ _ hf
     have hwmono : StrictMono w := fun k l hkl =>
       closure_singleton_ssubset_iff_lt.mp (by rw [hw k, hw l]; exact hf.strictMono hkl)
     have hw0 : w 0 = x :=
-      eq_of_closure_singleton_eq hsober x (w 0) (by rw [hw 0, hf.first])
-    have heq : (d W.2.1.genericPoint - d x).toNat
+      eq_of_closure_singleton_eq x (w 0) (by rw [hw 0, hf.first])
+    have heq : (d W.property.1.genericPoint - d x).toNat
         = (n - relativeDimension C.dimensionFunction sX x).toNat := by rw [hdη, hdx]
     rw [← heq]
     exact_mod_cast Order.length_le_coheight (x := x)
-      (p := LTSeries.mk (d W.2.1.genericPoint - d x).toNat w hwmono) (le_of_eq hw0.symm)
+      (p := LTSeries.mk (d W.property.1.genericPoint - d x).toNat w hwmono) (le_of_eq hw0.symm)
 
 /-- **The `δ`-dimension computes the dimension of the local ring.** On a scheme locally of
 finite type over the base of a Chow situation all of whose irreducible components have
@@ -207,7 +207,7 @@ This is the step "by assumption (2) we see that `dim(𝒪_{Y, ξ}) = r`" of the 
 theorem ringKrullDim_stalk_eq_toNat_sub_relativeDimension (C : ChowSituation.{u})
     {X : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFiniteType sX] {n : ℤ}
     (hgen : ∀ W : irreducibleComponents X,
-      relativeDimension C.dimensionFunction sX W.2.1.genericPoint = n)
+      relativeDimension C.dimensionFunction sX W.property.1.genericPoint = n)
     (x : X) :
     ringKrullDim (X.presheaf.stalk x) =
       ((((n - relativeDimension C.dimensionFunction sX x).toNat : ℕ) : ℕ∞) : WithBot ℕ∞) := by
@@ -240,7 +240,7 @@ theorem isRegular_of_isCohenMacaulayLocalRing_stalk (C : ChowSituation.{u})
     (i : Z ⟶ X) [IsClosedImmersion i] (g : Y ⟶ X) [LocallyOfFiniteType g] {n : ℤ} {r : ℕ}
     (hY : ∀ W : irreducibleComponents Y,
       deltaDimension C (g ≫ sX)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩ = n)
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩ = n)
     (hZY : schemeDeltaDimension C (pullback.snd i g ≫ (g ≫ sX)) ≤ ((n - r : ℤ) : EInt))
     (ξ : (pullback i g : Scheme.{u}))
     (hξ : relativeDimension C.dimensionFunction (g ≫ sX) ((pullback.snd i g).base ξ) = n - r)
@@ -260,10 +260,10 @@ theorem isRegular_of_isCohenMacaulayLocalRing_stalk (C : ChowSituation.{u})
   have hgp : ξ ∈ genericPoints (pullback i g : Scheme.{u}) := by
     obtain ⟨W, hW⟩ :=
       isGenericPoint_component_of_relativeDimension_eq C (g ≫ sX) (pullback.snd i g) hZY ξ hξ
-    show closure ({ξ} : Set (pullback i g : Scheme.{u})) ∈
+    change closure ({ξ} : Set (pullback i g : Scheme.{u})) ∈
       irreducibleComponents (pullback i g : Scheme.{u})
     rw [hW.def]
-    exact W.2
+    exact W.property
   -- The stalk of `Z ×_X Y` at `ξ` is the quotient of `𝒪_{Y, ξ}` by the ideal.
   have hquot : ringKrullDim (Y.presheaf.stalk ((pullback.snd i g).base ξ) ⧸
       RingHom.ker ((pullback.snd i g).stalkMap ξ).hom) = 0 := by

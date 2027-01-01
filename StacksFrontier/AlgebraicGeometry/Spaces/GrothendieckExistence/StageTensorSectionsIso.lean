@@ -48,6 +48,9 @@ It is natural in `E`, and an isomorphism as soon as `E` has quasi-coherent cohom
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -56,9 +59,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 namespace FlatSheafExistenceSituation
@@ -120,7 +120,7 @@ omit E in
 /-- Step 1 of `ψ_H`: `RΓ(X, - ⊗^𝐋 -)` of the identification `(iₙ,* H)[0] ≅ Riₙ,*(H[0])`
 (`derivedModulePushforwardSingleIsoOfIsAffineHom`, inverse). -/
 def stageTensorSectionsSingleNatTrans
-    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).1 (D.stage n).2)
+    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).obj (D.stage n).property)
     (hH : H.IsQuasicoherentOnSite) :=
   Functor.whiskerRight ((smallEtaleDerivedTensor D.B D.S D.containsLimitBase D.X.left).flip.map
       (derivedModulePushforwardSingleIsoOfIsAffineHom D.B D.S D.containsLimitBase
@@ -133,7 +133,7 @@ omit E in
 /-- Step 2 of `ψ_H`: `RΓ(X, -)` of the projection formula `smallEtaleProjectionFormulaSndNatTrans`
 at `H[0]`. -/
 def stageTensorSectionsProjectionNatTrans
-    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).1 (D.stage n).2) :=
+    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).obj (D.stage n).property) :=
   Functor.whiskerRight (smallEtaleProjectionFormulaSndNatTrans (D.closedImmersion n)
       ((DerivedCategory.singleFunctor _ 0).obj H))
     (derivedModulePushforward D.B D.S D.containsLimitBase D.X.hom ⋙
@@ -143,7 +143,7 @@ def stageTensorSectionsProjectionNatTrans
 omit E in
 /-- Step 3 of `ψ_H`: `affineBaseDerivedSectionsPushforwardIso` at `Liₙ^*(-) ⊗^𝐋 H[0]`. -/
 def stageTensorSectionsPushforwardNatTrans
-    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).1 (D.stage n).2) :=
+    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).obj (D.stage n).property) :=
   Functor.whiskerLeft (smallEtaleDerivedModulePullback D.B D.S D.containsLimitBase
       (D.closedImmersion n) ⋙
     (smallEtaleDerivedTensor D.B D.S D.containsLimitBase (D.stage n)).flip.obj
@@ -158,7 +158,7 @@ omit E in
 `(iₙ,* H)[0] ≅ Riₙ,*(H[0])`, the projection formula `smallEtaleProjectionFormulaSndNatTrans`, and
 `affineBaseDerivedSectionsPushforwardIso`. -/
 def stageTensorSectionsNatTransOf
-    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).1 (D.stage n).2)
+    (H : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).obj (D.stage n).property)
     (hH : H.IsQuasicoherentOnSite) :
     (smallEtaleDerivedTensor D.B D.S D.containsLimitBase D.X.left).flip.obj
         ((DerivedCategory.singleFunctor _ 0).obj

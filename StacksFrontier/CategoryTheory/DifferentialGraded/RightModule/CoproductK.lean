@@ -82,7 +82,7 @@ theorem dPrime_eq_homD (h : HomogeneousMap M N (-1)) :
 /-- Composition of cocycles is composition of homogeneous morphisms. -/
 theorem compCocycle_val (g : (rightModuleCategory.{w} C).Cocycle N P)
     (f : (rightModuleCategory.{w} C).Cocycle M N) :
-    ((rightModuleCategory.{w} C).compCocycle g f).1 = homComp (add_zero 0) g.1 f.1 :=
+    ((rightModuleCategory.{w} C).compCocycle g f).val = homComp (add_zero 0) g.val f.val :=
   rfl
 
 /-- Composition in the homotopy category of `Mod^dg(C)`, on representatives. -/
@@ -151,18 +151,18 @@ def coprodιCocycle (a : α) : (rightModuleCategory.{w} C).Cocycle (M' a) (copro
 degree-zero morphism out of the direct sum. -/
 def coprodDescCocycle (φ : ∀ a, (rightModuleCategory.{w} C).Cocycle (M' a) N) :
     (rightModuleCategory.{w} C).Cocycle (coprod M') N := by
-  refine ⟨coprodDesc M' (fun a => (φ a).1), ?_⟩
-  rw [show (rightModuleCategory.{w} C).d (coprodDesc M' (fun a => (φ a).1)) =
-    homD (coprodDesc M' (fun a => (φ a).1)) from rfl, homD_coprodDesc]
+  refine ⟨coprodDesc M' (fun a => (φ a).val), ?_⟩
+  rw [show (rightModuleCategory.{w} C).d (coprodDesc M' (fun a => (φ a).val)) =
+    homD (coprodDesc M' (fun a => (φ a).val)) from rfl, homD_coprodDesc]
   refine coprod_hom_ext fun a x i j e y => ?_
-  rw [app_coprodDesc_lof, zero_app, show homD (φ a).1 = 0 from (φ a).2, zero_app]
+  rw [app_coprodDesc_lof, zero_app, show homD (φ a).val = 0 from (φ a).property, zero_app]
 
 /-- The assembled cocycle restricts on each summand to the cocycle it was assembled from. -/
 theorem compCocycle_coprodDescCocycle
     (φ : ∀ a, (rightModuleCategory.{w} C).Cocycle (M' a) N) (a : α) :
     (rightModuleCategory.{w} C).compCocycle (coprodDescCocycle M' φ) (coprodιCocycle M' a) =
       φ a :=
-  Subtype.ext (coprodDesc_coprodι M' (fun a => (φ a).1) a)
+  Subtype.ext (coprodDesc_coprodι M' (fun a => (φ a).val) a)
 
 /-- **Two closed morphisms out of a direct sum whose restrictions to the summands are homotopic
 are homotopic.** The homotopy is the assembly of the homotopies on the summands. -/
@@ -230,8 +230,7 @@ the universe of the modules: they are the degreewise direct sums. -/
 instance hasCoproducts_rightModuleHomotopyCategory :
     HasCoproducts.{w} (rightModuleCategory.{w} C).K := by
   classical
-  intro α
-  refine ⟨fun F => ?_⟩
+  refine .mk fun α => ⟨fun F => ?_⟩
   have : HasColimit (Discrete.functor (F.obj ∘ Discrete.mk)) :=
     ⟨⟨_, RightModule.isColimitCoprodCofan (F.obj ∘ Discrete.mk)⟩⟩
   exact hasColimit_of_iso Discrete.natIsoFunctor

@@ -61,7 +61,7 @@ theorem IsLocalization.isPrincipalIdealRing {R S : Type*} [CommRing R] [CommRing
   refine ⟨fun I => ?_⟩
   obtain ⟨g, hg⟩ := (IsPrincipalIdealRing.principal (I.comap (algebraMap R S))).principal
   refine ⟨⟨algebraMap R S g, ?_⟩⟩
-  rw [← IsLocalization.map_comap M S I, show Ideal.under R I = Ideal.span {g} from hg,
+  rw [← IsLocalization.map_under M S I, show Ideal.under R I = Ideal.span {g} from hg,
     Ideal.map_span, Set.image_singleton]
 
 /-- In a local ring, an element generating the maximal ideal has order of vanishing one. -/
@@ -189,8 +189,8 @@ noncomputable def polynomialRingEquiv : Polynomial k ≃+* Γ((affineLine k).lef
 /-- `polynomialRingEquiv` sends the variable `X` to the standard coordinate. -/
 theorem polynomialRingEquiv_X : polynomialRingEquiv k Polynomial.X = coordinate k := by
   rw [polynomialRingEquiv, RingEquiv.trans_apply, RingEquiv.symm_apply_eq,
-    globalSectionsEquiv_coordinate, ← Polynomial.monomial_one_one_eq_X, AlgEquiv.toRingEquiv_eq_coe,
-    AlgEquiv.coe_ringEquiv,
+    globalSectionsEquiv_coordinate, ← Polynomial.monomial_one_one_eq_X,
+    AlgEquiv.coe_toRingEquiv,
     show (1 : ℕ) = (Finsupp.single PUnit.unit 1 : PUnit.{u + 1} →₀ ℕ) PUnit.unit by simp,
     MvPolynomial.uniqueAlgEquiv_symm_monomial]
   rfl
@@ -298,7 +298,7 @@ theorem exists_eq_div_puncturedRestriction (F : FractionRing Γ((puncturedAffine
     exact IsLocalization.mk'_spec _ _ _
   have hyK : algebraMap _ (FractionRing Γ((puncturedAffineLine k).left, ⊤))
       (y : Γ((puncturedAffineLine k).left, ⊤)) ≠ 0 :=
-    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors y.2
+    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors y.property
   have h1 := congrArg (algebraMap _ (FractionRing Γ((puncturedAffineLine k).left, ⊤))) hxe
   have h2 := congrArg (algebraMap _ (FractionRing Γ((puncturedAffineLine k).left, ⊤))) hye
   rw [map_mul] at h1 h2
@@ -316,7 +316,7 @@ theorem primeIdealOf_eq_span_coordinate_of_notMem {z : (affineLine k).left}
   have hU := isAffineOpen_top (affineLine k).left
   have hmem : coordinate k ∈ (hU.primeIdealOf ⟨z, trivial⟩).asIdeal := by
     by_contra h
-    exact hz ((hU.mem_basicOpen_iff_notMem_primeIdealOf (coordinate k) trivial).2 h)
+    exact hz ((hU.mem_basicOpen_iff_notMem_primeIdealOf ⟨z, trivial⟩ (coordinate k)).2 h)
   exact ((isMaximal_span_coordinate k).eq_of_le
     (hU.primeIdealOf ⟨z, trivial⟩).isPrime.ne_top
     ((Ideal.span_singleton_le_iff_mem _).2 hmem)).symm
@@ -356,7 +356,7 @@ theorem coheight_origin : Order.coheight (origin k) = 1 := by
 theorem genericPoint_mem_puncturedAffineLineOpen :
     genericPoint (affineLine k).left ∈ puncturedAffineLineOpen k :=
   ((genericPoint_spec (affineLine k).left).mem_open_set_iff (puncturedAffineLineOpen k).isOpen).2
-    ⟨_, trivial, (Classical.arbitrary (puncturedAffineLine k).left).2⟩
+    ⟨_, trivial, (Classical.arbitrary (puncturedAffineLine k).left).property⟩
 
 /-- The affine line over a field has dimension one. -/
 theorem topologicalKrullDim_affineLine : topologicalKrullDim (affineLine k).left = 1 := by

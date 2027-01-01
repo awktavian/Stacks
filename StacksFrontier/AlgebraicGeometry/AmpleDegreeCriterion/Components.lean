@@ -125,7 +125,7 @@ This is literally the hypothesis list of
 public def HasCurveDegreePositivityInputs (k : Type u) [Field k] {C : Scheme.{u}}
     (g : C ⟶ Spec (.of k)) [IsCurve k g] [IsProper g] (hdim : topologicalKrullDim C ≤ 1)
     (M : C.Modules)
-    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 M] : Prop :=
+    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property M] : Prop :=
   (∀ P : C.Modules → Prop,
       (∀ T : ShortComplex C.Modules, T.ShortExact → SheafOfModules.IsCoherent T.X₁ →
         SheafOfModules.IsCoherent T.X₂ → SheafOfModules.IsCoherent T.X₃ →
@@ -169,7 +169,7 @@ biconditional, whose converse adds a fifth, is
 public theorem invertibleCurveDegree_pos_of_isAmple_of_inputs (k : Type u) [Field k]
     {C : Scheme.{u}} (g : C ⟶ Spec (.of k)) [IsCurve k g] [IsProper g]
     (hdim : topologicalKrullDim C ≤ 1) (M : C.Modules)
-    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 M]
+    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property M]
     (hin : HasCurveDegreePositivityInputs k g hdim M)
     (hM : Scheme.Modules.IsAmple C M) :
     0 < invertibleCurveDegree k g hdim M :=
@@ -219,7 +219,7 @@ not covered; see the implementation notes of this file. -/
 public theorem invertibleCurveDegree_pos_of_isAmple_of_isClosedImmersion (k : Type u) [Field k]
     {X C : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : C ⟶ X) [IsClosedImmersion i]
     [IsCurve k (i ≫ f)] (hdim : topologicalKrullDim C ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hin : HasCurveDegreePositivityInputs k (i ≫ f) hdim
       ((modulePullback i.toLRSHom.toShHom).obj L))
     (hL : Scheme.Modules.IsAmple X L) :
@@ -242,7 +242,7 @@ The dimension bound on the component is automatic from the one on `X`
 public theorem invertibleCurveDegree_subscheme_pos_of_isAmple (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdimX : topologicalKrullDim (X : Type u) ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     {Z : Set X} (hZ : Z ∈ irreducibleComponents (X : Type u))
     [IsCurve k ((Scheme.IdealSheafData.vanishingIdeal
       ⟨Z, isClosed_of_mem_irreducibleComponents Z hZ⟩).subschemeι ≫ f)]
@@ -278,7 +278,7 @@ an implication it forces nothing — at every `M` of non-positive degree it is i
 — so the hypothesis set is consistent with both sides of the biconditional below being false. -/
 public def HasCurveAmpleFromDegreeInput (k : Type u) [Field k] {C : Scheme.{u}}
     (g : C ⟶ Spec (.of k)) [IsProper g] (hdim : topologicalKrullDim C ≤ 1) (M : C.Modules)
-    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 M] : Prop :=
+    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property M] : Prop :=
   0 < invertibleCurveDegree k g hdim M →
     ∀ {W : Scheme.{u}} (j : W ⟶ C), IsClosedImmersion j → ∃ n : ℕ, 1 ≤ n ∧
       IsZero (((moduleGlobalSections C).rightDerived 1).obj
@@ -296,7 +296,7 @@ invertible module of positive degree on a proper curve over a field is ample. -/
 -- `AlgebraicGeometry.invertibleCurveDegree_pos_of_isAmple_of_isCurve` of `CurveInputs.lean`.
 public theorem isAmple_of_invertibleCurveDegree_pos_of_input (k : Type u) [Field k]
     {C : Scheme.{u}} (g : C ⟶ Spec (.of k)) [IsProper g] (hdim : topologicalKrullDim C ≤ 1)
-    (M : C.Modules) [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 M]
+    (M : C.Modules) [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property M]
     (hvan : HasCurveAmpleFromDegreeInput k g hdim M)
     (hpos : 0 < invertibleCurveDegree k g hdim M) :
     Scheme.Modules.IsAmple C M :=
@@ -309,7 +309,7 @@ neither side of the biconditional of [Stacks, Tag 0B5Y] below. This is the joint
 guard that a biconditional with a positivity condition on one side needs. -/
 public theorem hasCurveAmpleFromDegreeInput_of_not_pos (k : Type u) [Field k] {C : Scheme.{u}}
     (g : C ⟶ Spec (.of k)) [IsProper g] (hdim : topologicalKrullDim C ≤ 1) (M : C.Modules)
-    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 M]
+    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property M]
     (hneg : ¬ 0 < invertibleCurveDegree k g hdim M) :
     HasCurveAmpleFromDegreeInput k g hdim M :=
   fun h => absurd h hneg
@@ -335,7 +335,7 @@ surjective (the images cover), and then cites [Stacks, Tag 0B5V] to pass amplene
 So this is carried, and it is the whole of the converse's debt beyond [Stacks, Tag 0B5X]. -/
 public def AmpleDescendsAlongFiniteClosedCover {X : Scheme.{u}} {ι : Type u} [Finite ι]
     {C : ι → Scheme.{u}} (i : ∀ j, C j ⟶ X) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] : Prop :=
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] : Prop :=
   (⋃ j, Set.range (i j).base) = Set.univ →
     (∀ j, Scheme.Modules.IsAmple (C j)
       ((modulePullback (i j).toLRSHom.toShHom).obj L)) →
@@ -368,7 +368,7 @@ public theorem isAmple_iff_forall_invertibleCurveDegree_pos (k : Type u) [Field 
     {C : ι → Scheme.{u}} (i : ∀ j, C j ⟶ X) [∀ j, IsClosedImmersion (i j)]
     (hdim : ∀ j, topologicalKrullDim (C j) ≤ 1)
     (hmem : ∀ j, IsCurve k (i j ≫ f) ∨ IsAffine (C j))
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hin : ∀ (j : ι) (_ : IsCurve k (i j ≫ f)),
       HasCurveDegreePositivityInputs k (i j ≫ f) (hdim j)
         ((modulePullback (i j).toLRSHom.toShHom).obj L))

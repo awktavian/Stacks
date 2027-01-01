@@ -178,8 +178,8 @@ this is an order embedding; what matters below is that it is cofinal. -/
 def idealOfDefinitionIndex (A : Type u) [CommRing A] [TopologicalSpace A] :
     OrderDual (IdealsOfDefinition A) →o WeakIdeals A where
   toFun I := OrderDual.toDual
-    ⟨(OrderDual.ofDual I).1,
-      TopologicalRing.isWeakIdealOfDefinition_of_isIdealOfDefinition (OrderDual.ofDual I).2⟩
+    ⟨(OrderDual.ofDual I).val,
+      TopologicalRing.isWeakIdealOfDefinition_of_isIdealOfDefinition (OrderDual.ofDual I).property⟩
   monotone' _ _ h := h
 
 omit [IsTopologicalRing A] in
@@ -196,17 +196,17 @@ colimit of the remark and the formal spectrum of Stacks 0AIF have the same index
 theorem final_idealOfDefinitionIndex (hA : TopologicalRing.IsPreAdmissible A) :
     (idealOfDefinitionIndex A).monotone.functor.Final := by
   let : IsDirectedOrder (IdealsOfDefinition A)ᵒᵈ := ⟨fun I J ↦ by
-    refine ⟨OrderDual.toDual ⟨(OrderDual.ofDual I).1 ⊓ (OrderDual.ofDual J).1,
-      TopologicalRing.IsIdealOfDefinition.inf (OrderDual.ofDual I).2
-        (OrderDual.ofDual J).2⟩, ?_, ?_⟩
-    · exact show (OrderDual.ofDual I).1 ⊓ (OrderDual.ofDual J).1 ≤ (OrderDual.ofDual I).1 from
+    refine ⟨OrderDual.toDual ⟨(OrderDual.ofDual I).val ⊓ (OrderDual.ofDual J).val,
+      TopologicalRing.IsIdealOfDefinition.inf (OrderDual.ofDual I).property
+        (OrderDual.ofDual J).property⟩, ?_, ?_⟩
+    · exact show (OrderDual.ofDual I).val ⊓ (OrderDual.ofDual J).val ≤ (OrderDual.ofDual I).val from
         inf_le_left
-    · exact show (OrderDual.ofDual I).1 ⊓ (OrderDual.ofDual J).1 ≤ (OrderDual.ofDual J).1 from
+    · exact show (OrderDual.ofDual I).val ⊓ (OrderDual.ofDual J).val ≤ (OrderDual.ofDual J).val from
         inf_le_right⟩
   refine (idealOfDefinitionIndex A).monotone.final_functor_iff.mpr fun J ↦ ?_
   obtain ⟨I, hI, hIJ⟩ :=
     TopologicalRing.exists_isIdealOfDefinition_le_of_isWeakIdealOfDefinition hA
-      (OrderDual.ofDual J).2
+      (OrderDual.ofDual J).property
   exact ⟨OrderDual.toDual ⟨I, hI⟩, hIJ⟩
 
 variable [IsLinearTopology A A]

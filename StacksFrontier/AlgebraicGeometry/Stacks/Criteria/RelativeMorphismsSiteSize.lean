@@ -78,9 +78,9 @@ variable {V Zs : BigFppfOver B S hS}
 
 /-- **An affine open of a scheme has at most as many global sections as the scheme has size.** -/
 private theorem mk_sections_affineOpen_le_size (X : Scheme.{u}) (U : X.affineOpens) :
-    #Γ(U.1.toScheme, ⊤) ≤ X.size := by
-  have _ : IsAffine (U.1.toScheme) := U.2
-  refine le_trans ?_ (Scheme.size_coe_opens_le X U.1)
+    #Γ(U.val.toScheme, ⊤) ≤ X.size := by
+  have _ : IsAffine (U.val.toScheme) := U.property
+  refine le_trans ?_ (Scheme.size_coe_opens_le X U.val)
   rw [Scheme.size_of_isAffine]
   exact le_max_right _ _
 
@@ -124,7 +124,7 @@ theorem contains_relativeHomRepresenting (z : Zs ⟶ V)
       (Scheme.aleph0_le_size _).trans (le_max_left _ _)⟩
   -- the affine opens of a scheme of size at most `μ`, and their sections, are bounded by `μ`
   have hT : ∀ T : Scheme.{u}, T.size ≤ μ →
-      #T.affineOpens ≤ μ ∧ ∀ U : T.affineOpens, #Γ(U.1.toScheme, ⊤) ≤ μ := fun T h =>
+      #T.affineOpens ≤ μ ∧ ∀ U : T.affineOpens, #Γ(U.val.toScheme, ⊤) ≤ μ := fun T h =>
     ⟨(Scheme.mk_affineOpens_le_size _).trans h,
       fun U => (mk_sections_affineOpen_le_size _ U).trans h⟩
   have hYsize : ∀ i, (Y i).size ≤ μ := by

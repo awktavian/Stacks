@@ -175,7 +175,7 @@ private theorem isLocalCompleteIntersection_of_smooth_of_ker_eq_span
             = Ideal.Quotient.mk (RingHom.ker p.toRingHom) x := by
           rw [RingEquiv.symm_apply_eq]
           rfl
-        show (Ideal.Quotient.lift _ _ hzero)
+        change (Ideal.Quotient.lift _ _ hzero)
           ((RingHom.quotientKerEquivOfSurjective hp).symm (p.toRingHom x)) = _
         rw [hx]
         rfl
@@ -272,44 +272,44 @@ private theorem isLocalCompleteIntersection_away_of_smooth_of_ker_eq_span
 affine open neighbourhood is a local complete intersection over the target. -/
 private theorem isLocalCompleteIntersection_appLE_basicOpen_of_koszulAt
     {X S : Scheme.{u}} [IsAffine S] {f : X ⟶ S} {x : X} (hx : KoszulAt f x) :
-    ∃ V : X.affineOpens, x ∈ V.1 ∧ ∀ d : Γ(X, V.1),
+    ∃ V : X.affineOpens, x ∈ V.val ∧ ∀ d : Γ(X, V.val),
       RingHom.IsLocalCompleteIntersection (f.appLE ⊤ (X.basicOpen d) le_top).hom := by
   obtain ⟨-, U, hxU, P, i, π, hi, hreg, hπ, hfact⟩ := hx
   let _ := hi
   let _ := hπ
   obtain ⟨V₀, hzV₀, r, fam, hfam, hkerfam, -⟩ :=
     Stacks.AlgebraicGeometry.exists_affine_koszul_kernel i.liftCoborder hreg ⟨x, hxU⟩
-  have hWaff : IsAffineOpen (i.liftCoborder ⁻¹ᵁ V₀.1) := V₀.2.preimage i.liftCoborder
-  have hOaff : IsAffineOpen (i.coborderRange.ι ''ᵁ V₀.1) :=
-    V₀.2.image_of_isOpenImmersion i.coborderRange.ι
-  set VX := U.ι ''ᵁ (i.liftCoborder ⁻¹ᵁ V₀.1) with hVX
+  have hWaff : IsAffineOpen (i.liftCoborder ⁻¹ᵁ V₀.val) := V₀.property.preimage i.liftCoborder
+  have hOaff : IsAffineOpen (i.coborderRange.ι ''ᵁ V₀.val) :=
+    V₀.property.image_of_isOpenImmersion i.coborderRange.ι
+  set VX := U.ι ''ᵁ (i.liftCoborder ⁻¹ᵁ V₀.val) with hVX
   have hVXaff : IsAffineOpen VX := hWaff.image_of_isOpenImmersion U.ι
-  have eWO : (i.liftCoborder ⁻¹ᵁ V₀.1) ≤ i ⁻¹ᵁ (i.coborderRange.ι ''ᵁ V₀.1) :=
-    le_of_eq (i.liftCoborder_preimage V₀.1)
-  set φ := i.appLE (i.coborderRange.ι ''ᵁ V₀.1) (i.liftCoborder ⁻¹ᵁ V₀.1) eWO with hφ
-  set a := π.appLE ⊤ (i.coborderRange.ι ''ᵁ V₀.1) le_top with ha
+  have eWO : (i.liftCoborder ⁻¹ᵁ V₀.val) ≤ i ⁻¹ᵁ (i.coborderRange.ι ''ᵁ V₀.val) :=
+    le_of_eq (i.liftCoborder_preimage V₀.val)
+  set φ := i.appLE (i.coborderRange.ι ''ᵁ V₀.val) (i.liftCoborder ⁻¹ᵁ V₀.val) eWO with hφ
+  set a := π.appLE ⊤ (i.coborderRange.ι ''ᵁ V₀.val) le_top with ha
   -- the ambient affine chart is smooth over the target
   have hasm : RingHom.Smooth a.hom :=
     HasRingHomProperty.appLE (@Smooth) π ‹Smooth π› ⟨⊤, isAffineOpen_top S⟩ ⟨_, hOaff⟩ le_top
   -- on that chart the morphism is a surjection with Koszul-regular kernel
-  have hiapp : φ = i.liftCoborder.app V₀.1 := by
+  have hiapp : φ = i.liftCoborder.app V₀.val := by
     rw [hφ, liftCoborder_app, Scheme.Hom.appLE]
     congr 2
   have hsurj : Function.Surjective φ.hom := by
-    rw [hiapp]; exact i.liftCoborder.app_surjective V₀.1 V₀.2
+    rw [hiapp]; exact i.liftCoborder.app_surjective V₀.val V₀.property
   have hkerφ : RingHom.ker φ.hom = Ideal.span (Set.range fam) := by
     rw [hiapp]; exact hkerfam
   -- and the morphism factors through it on sections
-  have h1 : (U.ι ≫ f).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.1) le_top = f.appLE ⊤ VX le_top :=
+  have h1 : (U.ι ≫ f).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.val) le_top = f.appLE ⊤ VX le_top :=
     appLE_opens_ι_comp f U ⊤ _ le_top le_top
-  have h2 : (i ≫ π).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.1) le_top = a ≫ φ :=
-    (Scheme.Hom.appLE_comp_appLE i π ⊤ (i.coborderRange.ι ''ᵁ V₀.1)
-      (i.liftCoborder ⁻¹ᵁ V₀.1) le_top eWO).symm
-  have h3 : (U.ι ≫ f).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.1) le_top
-      = (i ≫ π).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.1) le_top := by rw [hfact]
+  have h2 : (i ≫ π).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.val) le_top = a ≫ φ :=
+    (Scheme.Hom.appLE_comp_appLE i π ⊤ (i.coborderRange.ι ''ᵁ V₀.val)
+      (i.liftCoborder ⁻¹ᵁ V₀.val) le_top eWO).symm
+  have h3 : (U.ι ≫ f).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.val) le_top
+      = (i ≫ π).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.val) le_top := by rw [hfact]
   have hfac : f.appLE ⊤ VX le_top = a ≫ φ := h1.symm.trans (h3.trans h2)
   obtain ⟨ψ, hψsurj, hψker, hψfac⟩ :
-      ∃ ψ : Γ(P, i.coborderRange.ι ''ᵁ V₀.1) →+* Γ(X, VX),
+      ∃ ψ : Γ(P, i.coborderRange.ι ''ᵁ V₀.val) →+* Γ(X, VX),
         Function.Surjective ψ ∧ RingHom.ker ψ = Ideal.span (Set.range fam) ∧
           ψ.comp a.hom = (f.appLE ⊤ VX le_top).hom :=
     ⟨φ.hom, hsurj, hkerφ, by rw [hfac]; rfl⟩
@@ -343,13 +343,13 @@ private theorem isLocalCompleteIntersection_appTop_of_isLocalCompleteIntersectio
     intro x
     obtain ⟨V, hxV, H⟩ := isLocalCompleteIntersection_appLE_basicOpen_of_koszulAt (hf x)
     obtain ⟨b, hbV, hxb⟩ :=
-      (isAffineOpen_top X).exists_basicOpen_le (V := V.1) ⟨x, hxV⟩ (Set.mem_univ x)
+      (isAffineOpen_top X).exists_basicOpen_le (V := V.val) ⟨x, hxV⟩ (Set.mem_univ x)
     refine ⟨b, hxb, ?_⟩
-    have hdb : X.basicOpen (X.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op b)
+    have hdb : X.basicOpen (X.presheaf.map (homOfLE (le_top : V.val ≤ ⊤)).op b)
         = X.basicOpen b := by
       rw [Scheme.basicOpen_res]
       exact inf_eq_right.mpr hbV
-    have hH := H (X.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op b)
+    have hH := H (X.presheaf.map (homOfLE (le_top : V.val ≤ ⊤)).op b)
     rw [hdb] at hH
     have hAway : IsLocalization.Away b Γ(X, X.basicOpen b) :=
       (isAffineOpen_top X).isLocalization_basicOpen b
@@ -373,11 +373,11 @@ private theorem isLocalCompleteIntersection_appTop_of_isLocalCompleteIntersectio
       ext y
       refine ⟨?_, fun hy => ⟨Fintype.equivFin ↥t ⟨y, hy⟩, by simp⟩⟩
       rintro ⟨j, rfl⟩
-      exact ((Fintype.equivFin ↥t).symm j).2
+      exact ((Fintype.equivFin ↥t).symm j).property
     rw [hr]
     exact Ideal.eq_top_of_isUnit_mem _ ht1 isUnit_one
   · intro j
-    obtain ⟨x, hx⟩ := hts ((Fintype.equivFin ↥t).symm j).2
+    obtain ⟨x, hx⟩ := hts ((Fintype.equivFin ↥t).symm j).property
     rw [← hx]
     exact hlci x
 
@@ -422,7 +422,7 @@ private theorem isKoszulRegularImmersion_of_isKoszulRegularIdealSheaf
     IsKoszulRegularImmersion j := by
   have hcb : ∀ y : Y, y ∈ j.coborderRange := by
     intro y
-    show y ∈ coborder (Set.range j.base)
+    change y ∈ coborder (Set.range j.base)
     rw [j.isClosedEmbedding.isClosed_range.coborder_eq]
     exact Set.mem_univ y
   refine (isKoszulRegularImmersion_iff j _
@@ -497,7 +497,7 @@ private theorem isLocalCompleteIntersectionMorphism_of_isLocalCompleteIntersecti
     CommRingCat.ofHom (algebraMap Γ(S, ⊤) (MvPolynomial (Fin n) Γ(S, ⊤)))
   have hψsm : Smooth (Spec.map ψ) := by
     rw [HasRingHomProperty.Spec_iff (P := @Smooth)]
-    show RingHom.Smooth (algebraMap Γ(S, ⊤) (MvPolynomial (Fin n) Γ(S, ⊤)))
+    change RingHom.Smooth (algebraMap Γ(S, ⊤) (MvPolynomial (Fin n) Γ(S, ⊤)))
     rw [RingHom.smooth_algebraMap]
     exact ⟨inferInstance, inferInstance⟩
   let π : Spec (CommRingCat.of (MvPolynomial (Fin n) Γ(S, ⊤))) ⟶ S :=

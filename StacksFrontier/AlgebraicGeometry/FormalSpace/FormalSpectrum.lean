@@ -149,12 +149,12 @@ public structure QuotientSystem (B : BigFppfSite.{u})
     [CommRing A] [TopologicalSpace A] where
   /-- For each weak ideal of definition `J`, the spectrum of `A ⧸ J` lies in the site `B`. -/
   inSite : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-    B.Contains (Spec (.of (A ⧸ J.1)))
+    B.Contains (Spec (.of (A ⧸ J.val)))
   /-- For each weak ideal of definition `J`, a structure morphism `Spec (A ⧸ J) ⟶ S`. -/
   overS : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-    Spec (.of (A ⧸ J.1)) ⟶ S
+    Spec (.of (A ⧸ J.val)) ⟶ S
   compatible : ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      (h : J.1 ≤ L.1),
+      (h : J.val ≤ L.val),
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ overS J = overS L
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -167,10 +167,10 @@ private def weakIdealComapIntersection
     (f : A →+* C) (hf : Continuous f)
     (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I }) :
     { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-  ⟨I ⊓ Ideal.comap f K.1, by
+  ⟨I ⊓ Ideal.comap f K.val, by
     constructor
-    · change IsOpen ((I : Set A) ∩ f ⁻¹' (K.1 : Set C))
-      exact hI.1.inter (K.2.1.preimage hf)
+    · change IsOpen ((I : Set A) ∩ f ⁻¹' (K.val : Set C))
+      exact hI.1.inter (K.property.1.preimage hf)
     · intro x hx
       exact hI.2 x (Ideal.mem_inf.mp hx).1⟩
 
@@ -181,7 +181,7 @@ private theorem exists_weakIdeal_below_comap
     (hf : Continuous f)
     (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I }) :
     ∃ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ Ideal.comap f K.1 := by
+      J.val ≤ Ideal.comap f K.val := by
   rcases hA.1 with ⟨I, hI⟩
   exact ⟨weakIdealComapIntersection I hI f hf K, inf_le_right⟩
 
@@ -194,7 +194,7 @@ private def weakIdealComapFunctor
       OrderDual { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } where
   obj K := weakIdealComapIntersection I hI f hf K
   map {K L} g := homOfLE (by
-    change I ⊓ Ideal.comap f L.1 ≤ I ⊓ Ideal.comap f K.1
+    change I ⊓ Ideal.comap f L.val ≤ I ⊓ Ideal.comap f K.val
     exact le_inf inf_le_left
       (inf_le_right.trans (Ideal.comap_mono (leOfHom g))))
   map_id _ := Subsingleton.elim _ _
@@ -206,14 +206,14 @@ public def QuotientSystem.stage (D : QuotientSystem B S hS A)
     BigAffineFppf B S hS :=
   ⟨Over.mk (ObjectProperty.homMk (D.overS J) :
       B.obj (D.inSite J) ⟶ B.obj hS), by
-    change IsAffine (Spec (.of (A ⧸ J.1)))
+    change IsAffine (Spec (.of (A ⧸ J.val)))
     infer_instance⟩
 
 /-- The map of quotient spectra induced by an inclusion of weak ideals. -/
 public def QuotientSystem.transition (D : QuotientSystem B S hS A)
     {J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }}
-    (h : J.1 ≤ L.1) : D.stage L ⟶ D.stage J :=
-  ObjectProperty.homMk <| Over.homMk (U := (D.stage L).1) (V := (D.stage J).1)
+    (h : J.val ≤ L.val) : D.stage L ⟶ D.stage J :=
+  ObjectProperty.homMk <| Over.homMk (U := (D.stage L).obj) (V := (D.stage J).obj)
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))))
     (by apply ObjectProperty.hom_ext; exact D.compatible J L h)
 
@@ -265,7 +265,7 @@ public def formalSpectrum (D : QuotientSystem B S hS A) :
 atlas built from all the weak quotient spectra. -/
 public abbrev QuotientSystem.HasLargeSite (_D : QuotientSystem B S hS A) : Prop :=
   B.Contains (∐ (fun J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } ↦
-    Spec (.of (A ⧸ J.1))))
+    Spec (.of (A ⧸ J.val))))
 
 /-- The transition morphisms of the canonical diagram of quotient spectra are thickenings: an
 element of a weak ideal of definition is topologically nilpotent, hence nilpotent modulo any
@@ -281,35 +281,35 @@ public theorem QuotientSystem.isThickening_map_diagram
   classical
   let J₁ : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } := OrderDual.ofDual i
   let L₁ : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } := OrderDual.ofDual j
-  have hJL : L₁.1 ≤ J₁.1 := leOfHom f
+  have hJL : L₁.val ≤ J₁.val := leOfHom f
   let q := Ideal.Quotient.factor hJL
-  have hker : RingHom.ker q ≤ nilradical (A ⧸ L₁.1) := by
+  have hker : RingHom.ker q ≤ nilradical (A ⧸ L₁.val) := by
     rw [Ideal.Quotient.factor_ker hJL]
     apply Ideal.map_le_iff_le_comap.mpr
     intro x hx
     rw [Ideal.mem_comap, mem_nilradical]
-    obtain ⟨n, hn⟩ := (J₁.2.2 x hx).exists_pow_mem_of_mem_nhds
-      (L₁.2.1.mem_nhds (Ideal.zero_mem L₁.1))
+    obtain ⟨n, hn⟩ := (J₁.property.2 x hx).exists_pow_mem_of_mem_nhds
+      (L₁.property.1.mem_nhds (Ideal.zero_mem L₁.val))
     refine ⟨n, ?_⟩
     rw [← map_pow]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hn
   have hqSurj : Function.Surjective q := Ideal.Quotient.factor_surjective hJL
   have hSpecSurj : Function.Surjective (PrimeSpectrum.comap q) := by
     intro p
-    let p' : PrimeSpectrum (A ⧸ J₁.1) :=
+    let p' : PrimeSpectrum (A ⧸ J₁.val) :=
       ⟨p.asIdeal.map q,
         Ideal.map_isPrime_of_surjective hqSurj
           (hker.trans (nilradical_le_prime p.asIdeal))⟩
     refine ⟨p', ?_⟩
     apply PrimeSpectrum.ext
-    show (p.asIdeal.map q).comap q = p.asIdeal
+    change (p.asIdeal.map q).comap q = p.asIdeal
     rw [Ideal.comap_map_of_surjective q hqSurj p.asIdeal,
       ← RingHom.ker_eq_comap_bot,
       sup_eq_left.mpr (hker.trans (nilradical_le_prime p.asIdeal))]
   let _ : Surjective (Spec.map (CommRingCat.ofHom q)) := ⟨hSpecSurj⟩
   have hclosed : IsClosedImmersion (Spec.map (CommRingCat.ofHom q)) :=
     IsClosedImmersion.spec_of_surjective (CommRingCat.ofHom q) hqSurj
-  show Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom q))
+  change Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom q))
   exact ⟨hclosed, Scheme.Hom.surjective _⟩
 
 /-- Weak ideals of definition, ordered by reverse inclusion, indexed by `ULift (u + 1)`. -/
@@ -335,15 +335,15 @@ private theorem isThickening_map_liftedDiagram
 /-- The intersection of two weak ideals of definition. -/
 private def weakIdealInf (J J' : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
     { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-  ⟨J.1 ⊓ J'.1, ⟨J.2.1.inter J'.2.1, fun x hx => J.2.2 x hx.1⟩⟩
+  ⟨J.val ⊓ J'.val, ⟨J.property.1.inter J'.property.1, fun x hx => J.property.2 x hx.1⟩⟩
 
 private theorem isDirected_uliftWeakIdeal :
     IsDirected
       (ULift.{u + 1} (OrderDual { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }))
       (· ≤ ·) :=
   ⟨fun i j => ⟨ULift.up (weakIdealInf i.down j.down),
-    (inf_le_left : i.down.1 ⊓ j.down.1 ≤ i.down.1),
-    (inf_le_right : i.down.1 ⊓ j.down.1 ≤ j.down.1)⟩⟩
+    (inf_le_left : i.down.val ⊓ j.down.val ≤ i.down.val),
+    (inf_le_right : i.down.val ⊓ j.down.val ≤ j.down.val)⟩⟩
 
 private theorem nonempty_uliftWeakIdeal [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A) :
@@ -401,12 +401,12 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
     invFun := fun i => ULift.up (OrderDual.toDual i)
     left_inv := by intro i; cases i; rfl
     right_inv := by intro i; rfl }
-  let X : I → Scheme.{u} := fun i => Spec (.of (A ⧸ (weakIndex i).1))
-  let X₀ : I₀ → Scheme.{u} := fun i => Spec (.of (A ⧸ i.1))
+  let X : I → Scheme.{u} := fun i => Spec (.of (A ⧸ (weakIndex i).val))
+  let X₀ : I₀ → Scheme.{u} := fun i => Spec (.of (A ⧸ i.val))
   let : Small.{u} I := Small.mk' (Equiv.ulift : I ≃ OrderDual I₀)
   let eScheme : (∐ X₀) ≅ ∐ X := (Sigma.reindex eIndex X₀).symm
   have hSite : B.Contains (∐ X) := by
-    show (∐ X).size < B.cutoff
+    change (∐ X).size < B.cutoff
     rw [← Scheme.size_congr eScheme]
     exact hB
   let U : BigFppfOver B S hS :=
@@ -420,11 +420,11 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
       (show B.inclusion.obj (Xsite i).left ⟶ B.inclusion.obj U.left from Sigma.ι X i)) (by
         apply B.inclusion.map_injective
         rw [B.inclusion.map_comp, B.inclusion.map_preimage]
-        show Sigma.ι X i ≫ B.inclusion.map
+        change Sigma.ι X i ≫ B.inclusion.map
           (B.inclusion.preimage (X := B.obj hSite) (Y := B.obj hS)
             (Sigma.desc (f := X) fun i => D.overS (weakIndex i))) = D.overS (weakIndex i)
         exact (congrArg (fun t => Sigma.ι X i ≫ t) (B.inclusion.map_preimage _)).trans
-          (Sigma.ι_desc (f := X) (fun i => D.overS (weakIndex i)) i))
+          (Sigma.ι_comp_desc (f := X) (fun i => D.overS (weakIndex i)) i))
   let E : Covering B.Schemes := ⟨B.obj hSite, {
     I₀ := I
     X := fun i => B.obj (D.inSite (weakIndex i))
@@ -432,7 +432,7 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
       (Y := B.obj hSite) (show B.inclusion.obj (B.obj (D.inSite (weakIndex i))) ⟶
         B.inclusion.obj (B.obj hSite) from Sigma.ι X i) }⟩
   have hEfp : IsFppfCovering E := by
-    show E.2.presieve₀ ∈ Scheme.fppfPrecoverage.comap B.inclusion E.1
+    change E.2.presieve₀ ∈ Scheme.fppfPrecoverage.comap B.inclusion E.1
     rw [Precoverage.mem_comap_iff]
     have hsigma : (AlgebraicGeometry.sigmaOpenCover X).presieve₀ ∈
         Scheme.fppfPrecoverage (∐ X) :=
@@ -441,7 +441,7 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
     have hpres : (AlgebraicGeometry.sigmaOpenCover X).presieve₀ =
         Presieve.ofArrows (fun i => B.inclusion.obj (E.2.X i))
           (fun i => B.inclusion.map (E.2.f i)) := by
-      show Presieve.ofArrows X (Sigma.ι X) = _
+      change Presieve.ofArrows X (Sigma.ι X) = _
       dsimp only [E]
       simp only [B.inclusion.map_preimage]
       rfl
@@ -451,7 +451,7 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
       simp [PreZeroHypercover.presieve₀, Presieve.map_ofArrows]
     have hpres' : (AlgebraicGeometry.sigmaOpenCover X).presieve₀ =
         E.2.presieve₀.map B.inclusion := hpres.trans hmap.symm
-    show E.2.presieve₀.map B.inclusion ∈ Scheme.fppfPrecoverage (∐ X)
+    change E.2.presieve₀.map B.inclusion ∈ Scheme.fppfPrecoverage (∐ X)
     rw [← hpres']
     exact hsigma
   obtain ⟨E', hE', hComb⟩ := B.fppf_has_representative E hEfp
@@ -467,14 +467,14 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
     rw [PreZeroHypercover.presieve₀_eq_of_combinatoriallyEquivalent hComb]
     exact hE'cover
   have hcov : Sieve.ofArrows Xsite c.inj ∈ J U := by
-    show Sieve.overEquiv U (Sieve.ofArrows Xsite c.inj) ∈ B.topology U.left
-    show Sieve.functorPushforward (Over.forget (B.obj hS))
+    change Sieve.overEquiv U (Sieve.ofArrows Xsite c.inj) ∈ B.topology U.left
+    change Sieve.functorPushforward (Over.forget (B.obj hS))
       (Sieve.ofArrows Xsite c.inj) ∈ B.topology U.left
     rw [Sieve.functorPushforward_ofArrows]
     exact hEcover
   let : B.topology.Subcanonical := BigFppfSite.subcanonical_topology B
   let : J.Subcanonical := by
-    show (B.topology.over (B.obj hS)).Subcanonical
+    change (B.topology.over (B.obj hS)).Subcanonical
     infer_instance
   let eH : J.uliftYoneda.{u + 1} ≅ Sheaf.sheafifiedYoneda J :=
     (Functor.isoWhiskerLeft J.uliftYoneda
@@ -485,7 +485,7 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
     intro Y hY
     let E₀ : PreZeroHypercover Y.left := PreZeroHypercover.empty Y.left
     let hEmptyTarget : B.Contains (∅ : Scheme.{u}) := by
-      show (∅ : Scheme.{u}).size < B.cutoff
+      change (∅ : Scheme.{u}).size < B.cutoff
       have hsize : (∅ : Scheme.{u}).size ≤ Cardinal.aleph0 := by
         unfold Scheme.size
         refine max_le le_rfl (max_le ?_ (ciSup_le' fun U => ?_))
@@ -493,7 +493,7 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
             ⟨fun _ _ => Subtype.ext
               (TopologicalSpace.Opens.ext (by ext x; exact isEmptyElim x))⟩
           exact (Cardinal.le_one_iff_subsingleton.mpr this).trans Cardinal.one_le_aleph0
-        · have : Subsingleton Γ((∅ : Scheme.{u}), U.1) := inferInstance
+        · have : Subsingleton Γ((∅ : Scheme.{u}), U.val) := inferInstance
           exact (Cardinal.le_one_iff_subsingleton.mpr this).trans Cardinal.one_le_aleph0
       exact lt_of_le_of_lt hsize B.aleph0_lt_cutoff
     let emptyOver : BigFppfOver B S hS :=
@@ -507,10 +507,10 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
     let e : Y ≅ emptyOver := hY.uniqueUpToIso hEmptyOver
     let eScheme : B.inclusion.obj Y.left ≅ (∅ : Scheme.{u}) :=
       B.inclusion.mapIso ((Over.forget (B.obj hS)).mapIso e)
-    have : IsEmpty (B.inclusion.obj Y.left) := eScheme.hom.base.hom.1.isEmpty
+    have : IsEmpty (B.inclusion.obj Y.left) := eScheme.hom.base.hom.toFun.isEmpty
     have hE₀ : B.IsCovering ⟨Y.left, E₀⟩ := by
       constructor
-      · show E₀.presieve₀ ∈ Scheme.fppfPrecoverage.comap B.inclusion Y.left
+      · change E₀.presieve₀ ∈ Scheme.fppfPrecoverage.comap B.inclusion Y.left
         rw [Precoverage.mem_comap_iff, PreZeroHypercover.presieve₀_empty]
         simpa [Scheme.fppfPrecoverage] using
           (Scheme.bot_mem_precoverage
@@ -521,7 +521,7 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
         Precoverage.generate_mem_toGrothendieck
           (show E₀.presieve₀ ∈ B.precoverage Y.left from ⟨E₀, rfl, hE₀⟩)
       simpa [E₀, PreZeroHypercover.presieve₀_empty] using hgen
-    show Sieve.overEquiv Y ⊥ ∈ B.topology Y.left
+    change Sieve.overEquiv Y ⊥ ∈ B.topology Y.left
     simpa [Sieve.overEquiv] using hbot
   have hcUlift : IsColimit (Cofan.mk (J.uliftYoneda.{u + 1}.obj U)
       (fun i => J.uliftYoneda.{u + 1}.map (c.inj i))) :=
@@ -536,7 +536,7 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
           exact MonoCoprod.mono_ι X i
         have hmap : B.inclusion.map (B.inclusion.preimage ιi) = ιi :=
           B.inclusion.map_preimage ιi
-        show Mono (B.inclusion.map (B.inclusion.preimage ιi))
+        change Mono (B.inclusion.map (B.inclusion.preimage ιi))
         rw [hmap]
         exact hιi
       exact Over.mono_of_mono_left _
@@ -545,7 +545,7 @@ public theorem isAffineFormalAlgebraicSpace_formalSpectrum
       have hinitScheme : IsInitial (B.inclusion.obj Y.left) := by
         apply IsInitial.ofCoproductDisjointOfCommSq hij
           (coproductIsCoproduct X) (B.inclusion.map a.left) (B.inclusion.map b.left)
-        show B.inclusion.map a.left ≫ Sigma.ι X i =
+        change B.inclusion.map a.left ≫ Sigma.ι X i =
           B.inclusion.map b.left ≫ Sigma.ι X j
         have heq : B.inclusion.map (a.left ≫ B.inclusion.preimage
               (X := (Xsite i).left) (Y := U.left) (Sigma.ι X i)) =
@@ -592,8 +592,8 @@ public structure ContinuousHom (D : QuotientSystem B S hS A)
   continuous : Continuous toRingHom
   overS : ∀ (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
       (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I })
-      (h : J.1 ≤ Ideal.comap toRingHom K.1),
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 toRingHom h)) ≫
+      (h : J.val ≤ Ideal.comap toRingHom K.val),
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val toRingHom h)) ≫
       D.overS J = E.overS K
 
 /-- The morphism of affine quotient schemes induced by a continuous map over
@@ -602,10 +602,10 @@ public def ContinuousHom.stageMap {D : QuotientSystem B S hS A}
     {E : QuotientSystem B S hS C} (f : ContinuousHom D E)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
     (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I })
-    (h : J.1 ≤ Ideal.comap f.toRingHom K.1) : E.stage K ⟶ D.stage J :=
-  ObjectProperty.homMk <| Over.homMk (U := (E.stage K).1) (V := (D.stage J).1)
+    (h : J.val ≤ Ideal.comap f.toRingHom K.val) : E.stage K ⟶ D.stage J :=
+  ObjectProperty.homMk <| Over.homMk (U := (E.stage K).obj) (V := (D.stage J).obj)
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom
-      (Ideal.quotientMap K.1 f.toRingHom h))))
+      (Ideal.quotientMap K.val f.toRingHom h))))
     (by apply ObjectProperty.hom_ext; exact f.overS J K h)
 
 /-- Morphisms between affine `S`-schemes are equal when their underlying scheme maps are. -/
@@ -639,24 +639,24 @@ private theorem continuousHom_stageMap_natural
         D.diagram.map ((weakIdealComapFunctor I hI f.toRingHom f.continuous).map g) := by
   classical
   let ψ := weakIdealComapFunctor I hI f.toRingHom f.continuous
-  have hLK : (OrderDual.ofDual L).1 ≤ (OrderDual.ofDual K).1 := leOfHom g
-  have hJK : (OrderDual.ofDual (ψ.obj L)).1 ≤
-      (OrderDual.ofDual (ψ.obj K)).1 := leOfHom (ψ.map g)
+  have hLK : (OrderDual.ofDual L).val ≤ (OrderDual.ofDual K).val := leOfHom g
+  have hJK : (OrderDual.ofDual (ψ.obj L)).val ≤
+      (OrderDual.ofDual (ψ.obj K)).val := leOfHom (ψ.map g)
   change weakIdealComapIntersection I hI f.toRingHom f.continuous
       (OrderDual.ofDual L) ≤
     weakIdealComapIntersection I hI f.toRingHom f.continuous
       (OrderDual.ofDual K) at hJK
-  change I ⊓ Ideal.comap f.toRingHom (OrderDual.ofDual L).1 ≤
-      I ⊓ Ideal.comap f.toRingHom (OrderDual.ofDual K).1 at hJK
+  change I ⊓ Ideal.comap f.toRingHom (OrderDual.ofDual L).val ≤
+      I ⊓ Ideal.comap f.toRingHom (OrderDual.ofDual K).val at hJK
   dsimp only [QuotientSystem.diagram, QuotientSystem.transition,
     ContinuousHom.stageMap, weakIdealComapFunctor]
   refine stage_hom_ext ?_
-  show Spec.map (CommRingCat.ofHom
+  change Spec.map (CommRingCat.ofHom
       (Ideal.Quotient.factor hLK)) ≫
       Spec.map (CommRingCat.ofHom
-        (Ideal.quotientMap (OrderDual.ofDual L).1 f.toRingHom inf_le_right)) =
+        (Ideal.quotientMap (OrderDual.ofDual L).val f.toRingHom inf_le_right)) =
     Spec.map (CommRingCat.ofHom
-        (Ideal.quotientMap (OrderDual.ofDual K).1 f.toRingHom inf_le_right)) ≫
+        (Ideal.quotientMap (OrderDual.ofDual K).val f.toRingHom inf_le_right)) ≫
       Spec.map (CommRingCat.ofHom
         (Ideal.Quotient.factor hJK))
   rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
@@ -668,14 +668,14 @@ private theorem continuousHom_stageMap_comp_transition
     (f : ContinuousHom D E)
     {J J' : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }}
     {K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I }}
-    (hJ : J'.1 ≤ J.1) (h : J.1 ≤ Ideal.comap f.toRingHom K.1)
-    (h' : J'.1 ≤ Ideal.comap f.toRingHom K.1) :
+    (hJ : J'.val ≤ J.val) (h : J.val ≤ Ideal.comap f.toRingHom K.val)
+    (h' : J'.val ≤ Ideal.comap f.toRingHom K.val) :
     f.stageMap J K h ≫ D.transition hJ = f.stageMap J' K h' := by
   dsimp only [ContinuousHom.stageMap, QuotientSystem.transition]
   refine stage_hom_ext ?_
-  show Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f.toRingHom h)) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f.toRingHom h)) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hJ)) =
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f.toRingHom h'))
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f.toRingHom h'))
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
   exact spec_map_ofHom_quotient_ext fun a => by
     simp [Ideal.Quotient.factor_mk, Ideal.quotientMap_mk]
@@ -685,8 +685,8 @@ private theorem stageMap_colimit_eq_of_le
     (f : ContinuousHom D E)
     {J J' : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }}
     {K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I }}
-    (hJ : J'.1 ≤ J.1) (h : J.1 ≤ Ideal.comap f.toRingHom K.1)
-    (h' : J'.1 ≤ Ideal.comap f.toRingHom K.1) :
+    (hJ : J'.val ≤ J.val) (h : J.val ≤ Ideal.comap f.toRingHom K.val)
+    (h' : J'.val ≤ Ideal.comap f.toRingHom K.val) :
     (BigAffineFppf.inclusion B S hS ⋙
       Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
         (f.stageMap J K h) ≫ formalSpectrumInclusion D (OrderDual.toDual J) =
@@ -699,7 +699,7 @@ private theorem stageMap_colimit_eq_of_le
     (homOfLE hJ : OrderDual.toDual J ⟶ OrderDual.toDual J')
   change H.map (D.transition hJ) ≫ formalSpectrumInclusion D (OrderDual.toDual J') =
     formalSpectrumInclusion D (OrderDual.toDual J) at hw
-  show H.map _ ≫ _ = H.map _ ≫ _
+  change H.map _ ≫ _ = H.map _ ≫ _
   refine (congrArg (fun t => H.map (f.stageMap J K h) ≫ t) hw.symm).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (fun t => t ≫ formalSpectrumInclusion D (OrderDual.toDual J'))
@@ -712,8 +712,8 @@ private theorem stageMap_colimit_eq
     (f : ContinuousHom D E)
     (J J' : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
     (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I })
-    (h : J.1 ≤ Ideal.comap f.toRingHom K.1)
-    (h' : J'.1 ≤ Ideal.comap f.toRingHom K.1) :
+    (h : J.val ≤ Ideal.comap f.toRingHom K.val)
+    (h' : J'.val ≤ Ideal.comap f.toRingHom K.val) :
     (BigAffineFppf.inclusion B S hS ⋙
       Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
         (f.stageMap J K h) ≫ formalSpectrumInclusion D (OrderDual.toDual J) =
@@ -721,7 +721,7 @@ private theorem stageMap_colimit_eq
       Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
         (f.stageMap J' K h') ≫ formalSpectrumInclusion D (OrderDual.toDual J') := by
   let L := weakIdealInf J J'
-  have hL : L.1 ≤ Ideal.comap f.toRingHom K.1 := inf_le_left.trans h
+  have hL : L.val ≤ Ideal.comap f.toRingHom K.val := inf_le_left.trans h
   exact (stageMap_colimit_eq_of_le f (J' := L) inf_le_left h hL).trans
     (stageMap_colimit_eq_of_le f (J' := L) inf_le_right h' hL).symm
 
@@ -745,7 +745,7 @@ private theorem exists_formalSpectrumMap
                 (weakIdealComapIntersection I hI f.toRingHom f.continuous K))) ∧
       (∀ (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
         (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I })
-        (h : J.1 ≤ Ideal.comap f.toRingHom K.1),
+        (h : J.val ≤ Ideal.comap f.toRingHom K.val),
         formalSpectrumInclusion E (OrderDual.toDual K) ≫ φ =
           (Sheaf.sheafifiedYoneda
             (BigFppfOver.topology B S hS)).map
@@ -772,7 +772,7 @@ private theorem exists_formalSpectrumMap
         H.map (f.stageMap (weakIdealComapIntersection I hI f.toRingHom f.continuous K)
           K inf_le_right) ≫ formalSpectrumInclusion D
             (OrderDual.toDual (weakIdealComapIntersection I hI f.toRingHom f.continuous K)) := by
-    show colimit.ι (formalSpectrumDiagram E) (OrderDual.toDual K) ≫
+    change colimit.ι (formalSpectrumDiagram E) (OrderDual.toDual K) ≫
       colimit.desc (formalSpectrumDiagram E) c = _
     rw [colimit.ι_desc]
     rfl
@@ -791,7 +791,7 @@ public theorem existsUnique_formalSpectrumMap
     ∃! φ : formalSpectrum E ⟶ formalSpectrum D,
       ∀ (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
         (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I })
-        (h : J.1 ≤ Ideal.comap f.toRingHom K.1),
+        (h : J.val ≤ Ideal.comap f.toRingHom K.val),
         formalSpectrumInclusion E (OrderDual.toDual K) ≫ φ =
           (Sheaf.sheafifiedYoneda
             (BigFppfOver.topology B S hS)).map
@@ -806,7 +806,7 @@ public theorem existsUnique_formalSpectrumMap
   intro K
   let K' := OrderDual.ofDual K
   let J := weakIdealComapIntersection I hI f.toRingHom f.continuous K'
-  have hJK : J.1 ≤ Ideal.comap f.toRingHom K'.1 := inf_le_right
+  have hJK : J.val ≤ Ideal.comap f.toRingHom K'.val := inf_le_right
   exact (hψ J K' hJK).trans (hφ K').symm
 
 /-- The canonical contravariant map on formal spectra. -/
@@ -826,7 +826,7 @@ public theorem formalSpectrumMap_spec
     (f : ContinuousHom D E)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
     (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I })
-    (h : J.1 ≤ Ideal.comap f.toRingHom K.1) :
+    (h : J.val ≤ Ideal.comap f.toRingHom K.val) :
     formalSpectrumInclusion E (OrderDual.toDual K) ≫ formalSpectrumMap hA f =
       (Sheaf.sheafifiedYoneda
         (BigFppfOver.topology B S hS)).map
@@ -846,18 +846,18 @@ public theorem formalSpectrumMap_id
   apply colimit.hom_ext
   intro Jd
   let J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } := OrderDual.ofDual Jd
-  show formalSpectrumInclusion D (OrderDual.toDual J) ≫ formalSpectrumMap hA f =
+  change formalSpectrumInclusion D (OrderDual.toDual J) ≫ formalSpectrumMap hA f =
     formalSpectrumInclusion D (OrderDual.toDual J) ≫ 𝟙 (formalSpectrum D)
-  have hJJ : J.1 ≤ Ideal.comap f.toRingHom J.1 := by
+  have hJJ : J.val ≤ Ideal.comap f.toRingHom J.val := by
     intro x hx
-    show f.toRingHom x ∈ J.1
+    change f.toRingHom x ∈ J.val
     rw [hf]
     exact hx
   have hstage : f.stageMap J J hJJ = 𝟙 (D.stage J) := by
     dsimp only [ContinuousHom.stageMap]
     refine stage_hom_ext ?_
-    show Spec.map (CommRingCat.ofHom
-      (Ideal.quotientMap J.1 f.toRingHom hJJ)) = 𝟙 _
+    change Spec.map (CommRingCat.ofHom
+      (Ideal.quotientMap J.val f.toRingHom hJJ)) = 𝟙 _
     rw [← Spec.map_id, ← CommRingCat.ofHom_id]
     exact spec_map_ofHom_quotient_ext fun a => by simp [Ideal.quotientMap_mk, hf]
   have hspec : colimit.ι (formalSpectrumDiagram D) (OrderDual.toDual J) ≫ formalSpectrumMap hA f =
@@ -892,21 +892,21 @@ public theorem formalSpectrumMap_comp
     exists_weakIdeal_below_comap hC g.toRingHom g.continuous L
   obtain ⟨J, hJK⟩ :=
     exists_weakIdeal_below_comap hA f.toRingHom f.continuous K
-  have hJL : J.1 ≤ Ideal.comap gf.toRingHom L.1 := by
+  have hJL : J.val ≤ Ideal.comap gf.toRingHom L.val := by
     intro x hx
-    show gf.toRingHom x ∈ L.1
+    change gf.toRingHom x ∈ L.val
     rw [hgf]
     exact hKL (hJK hx)
   have hstage :
       g.stageMap K L hKL ≫ f.stageMap J K hJK = gf.stageMap J L hJL := by
     dsimp only [ContinuousHom.stageMap]
     refine stage_hom_ext ?_
-    show Spec.map (CommRingCat.ofHom
-        (Ideal.quotientMap L.1 g.toRingHom hKL)) ≫
+    change Spec.map (CommRingCat.ofHom
+        (Ideal.quotientMap L.val g.toRingHom hKL)) ≫
       Spec.map (CommRingCat.ofHom
-        (Ideal.quotientMap K.1 f.toRingHom hJK)) =
+        (Ideal.quotientMap K.val f.toRingHom hJK)) =
       Spec.map (CommRingCat.ofHom
-        (Ideal.quotientMap L.1 gf.toRingHom hJL))
+        (Ideal.quotientMap L.val gf.toRingHom hJL))
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
     exact spec_map_ofHom_quotient_ext fun a => by simp [Ideal.quotientMap_mk, hgf]
   let H := BigAffineFppf.inclusion B S hS

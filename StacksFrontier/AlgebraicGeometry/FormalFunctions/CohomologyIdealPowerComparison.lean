@@ -113,18 +113,18 @@ function by `A`-linearity of cohomology. -/
 def cohomologyMulTop {k m : ℕ} (h : m ≤ k) :
     ↥(I ^ k) →ₗ[A] cohomology X F p →ₗ[A] cohomologyIdealPower I X F p m where
   toFun a := (((cohomologyFunctor X p).map
-    (idealPowerSmulTop I X F h (a : A) a.2)).hom).restrictScalars A
+    (idealPowerSmulTop I X F h (a : A) a.property)).hom).restrictScalars A
   map_add' a a' := by
     refine LinearMap.ext fun x ↦ ?_
     change ((cohomologyFunctor X p).map
       (idealPowerSmulTop I X F h ((a : A) + (a' : A)) _)).hom x = _
-    rw [idealPowerSmulTop_add I X F h (a : A) (a' : A) a.2 a'.2, Functor.map_add]
+    rw [idealPowerSmulTop_add I X F h (a : A) (a' : A) a.property a'.property, Functor.map_add]
     rfl
   map_smul' r a := by
     refine LinearMap.ext fun x ↦ ?_
     change ((cohomologyFunctor X p).map
       (idealPowerSmulTop I X F h (r * (a : A)) _)).hom x = _
-    rw [idealPowerSmulTop_smul I X F h r (a : A) a.2, Functor.map_smul]
+    rw [idealPowerSmulTop_smul I X F h r (a : A) a.property, Functor.map_smul]
     rfl
 
 /-- A power of `I` is contained in the same power of the extension of `I` along the identity.
@@ -157,20 +157,20 @@ def cohomologyTopMulSystem :
   proj_mulTop := fun {_ _} h a x ↦
     (cohomologyFunctor_map_comp_apply X p _ _ x).trans
       ((congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
-        (idealPowerSmulTop_comp_ι I X F h (a : A) a.2)).trans
+        (idealPowerSmulTop_comp_ι I X F h (a : A) a.property)).trans
         (cohomologyFunctor_map_smul_id_apply X p (a : A) x))
   tr_mulTop := fun {_ _ _} h h' hj a x ↦
     (cohomologyFunctor_map_comp_apply X p _ _ x).trans
       (congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
-        (idealPowerSmulTop_comp_idealPowerMultipleMap I X F h hj h' (a : A) a.2))
+        (idealPowerSmulTop_comp_idealPowerMultipleMap I X F h hj h' (a : A) a.property))
   mulTop_congr := fun {_ _ _} h h' a a' x e ↦
     congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
-      (idealPowerSmulTop_congr I X F h h' a.2 a'.2 e)
+      (idealPowerSmulTop_congr I X F h h' a.property a'.property e)
   tr_mul_eq_mulTop_proj k _ a x :=
     (cohomologyFunctor_map_comp_apply X p _ _ x).trans
       ((congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
         (idealPowerSmul_comp_idealPowerMultipleMap_eq I X F (a : A)
-          (mem_pow_of_mem_map_id I (Submodule.inclusion (pow_le_map_id_pow I k) a).2))).trans
+          (mem_pow_of_mem_map_id I (Submodule.inclusion (pow_le_map_id_pow I k) a).property))).trans
         (cohomologyFunctor_map_comp_apply X p _ _ x).symm)
 
 /-- **The inverse system `n ↦ Hᵖ(X, Iⁿℱ)`** as a functor `ℕᵒᵖ ⥤ ModuleCat A`: the first of the

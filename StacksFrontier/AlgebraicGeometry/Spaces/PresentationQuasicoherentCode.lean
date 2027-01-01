@@ -50,14 +50,14 @@ abbrev presentationObjectCode :=
 /-- The pullback of a finitely presented module along a morphism of algebraic spaces is of finite
 presentation. -/
 theorem FinitePresentationModules.isFinitePresentationOnSite_modulePullback
-    {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) (M : FinitePresentationModules Y.1 Y.2) :
-    SheafOfModules.IsFinitePresentationOnSite ((modulePullback B S hS g).obj M.1) :=
-  (modulePullbackStabilityOfFinitePresentation B S hS).finitePresentation g M.1 M.2.2
+    {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) (M : FinitePresentationModules Y.obj Y.property) :
+    SheafOfModules.IsFinitePresentationOnSite ((modulePullback B S hS g).obj M.val) :=
+  (modulePullbackStabilityOfFinitePresentation B S hS).finitePresentation g M.val M.property.2
 
 /-- The finitely presented quasi-coherent module `t^*W` on the relation scheme. -/
 def pullbackFinitePresentationModule {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
-    (M : FinitePresentationModules Y.1 Y.2) : FinitePresentationModules X.1 X.2 :=
-  ⟨(modulePullback B S hS g).obj M.1,
+    (M : FinitePresentationModules Y.obj Y.property) : FinitePresentationModules X.obj X.property :=
+  ⟨(modulePullback B S hS g).obj M.val,
     have := FinitePresentationModules.isFinitePresentationOnSite_modulePullback g M
     inferInstance,
     FinitePresentationModules.isFinitePresentationOnSite_modulePullback g M⟩
@@ -112,30 +112,31 @@ theorem exists_code_of_presentation
             (idChart B S hS P.U))
           #(chartRing B S hS (yoneda.obj P.R) (isAlgebraicSpace_yoneda B S hS P.R)
             (idChart B S hS P.R))))
-      (c : FinitePresentationModules F hF → ι), ∀ M M', c M = c M' → Nonempty (M.1 ≅ M'.1) := by
+      (c : FinitePresentationModules F hF → ι), ∀ M M', c M = c M' → Nonempty (M.val ≅ M'.val) := by
   classical
   let G := presentationGroupoid P
   obtain ⟨cU, hcU⟩ := exists_code_of_isTerminal (isAlgebraicSpace_yoneda B S hS P.U)
     (isTerminal_idChart B S hS P.U) hU
   let K := {κ : presentationObjectCode P // ∃ W, cU W = κ}
-  choose rep hrep using fun κ : K => κ.2
+  choose rep hrep using fun κ : K => κ.property
   let Wt : K → FinitePresentationModules (yoneda.obj P.R) (isAlgebraicSpace_yoneda B S hS P.R) :=
     fun κ => pullbackFinitePresentationModule G.target (rep κ)
   let Ws : K → FinitePresentationModules (yoneda.obj P.R) (isAlgebraicSpace_yoneda B S hS P.R) :=
     fun κ => pullbackFinitePresentationModule G.source (rep κ)
   choose n w hw using fun κ : K => exists_injective_hom_of_isTerminal
     (isAlgebraicSpace_yoneda B S hS P.R) (isTerminal_idChart B S hS P.R) hR
-    (Wt κ).1 (Ws κ).1 (Wt κ).2.1 (Wt κ).2.2
+    (Wt κ).val (Ws κ).val (Wt κ).property.1 (Wt κ).property.2
   have := isEquivalence_quasicoherentFromSpaceBase B S hS G (presentationAtlas P)
     (presentationAtlas_isEtale P) (presentationAtlas_comm P)
     (presentationAtlas_isEtaleCovering P) (presentationAtlas_relativelyRepresentable P)
     (presentationGroupoid_isPullback P)
   let Φ := quasicoherentFromSpaceBase B S hS G (presentationAtlas P) (presentationAtlas_comm P)
   let Y : FinitePresentationModules F hF → QuasicoherentModule B S hS G :=
-    fun M => Φ.obj ⟨M.1, M.2.1⟩
+    fun M => Φ.obj ⟨M.val, M.property.1⟩
   have hYfp : ∀ M, SheafOfModules.IsFinitePresentationOnSite (Y M).F.obj := fun M => by
-    show SheafOfModules.IsFinitePresentationOnSite
-      (spaceBaseObj B S hS G (presentationAtlas P) (presentationAtlas_comm P) ⟨M.1, M.2.1⟩).F.obj
+    change SheafOfModules.IsFinitePresentationOnSite
+      (spaceBaseObj B S hS G (presentationAtlas P) (presentationAtlas_comm P)
+          ⟨M.val, M.property.1⟩).F.obj
     rw [spaceBaseObj_F_obj]
     exact FinitePresentationModules.isFinitePresentationOnSite_modulePullback
       (Y := ⟨F, hF⟩) (presentationAtlas P) M
@@ -143,9 +144,9 @@ theorem exists_code_of_presentation
       FinitePresentationModules (yoneda.obj P.U) (isAlgebraicSpace_yoneda B S hS P.U) :=
     fun M => ⟨(Y M).F.obj, (Y M).F.property, hYfp M⟩
   let κ : FinitePresentationModules F hF → K := fun M => ⟨cU (WY M), WY M, rfl⟩
-  let e : ∀ M, (Y M).F.obj ≅ (rep (κ M)).1 := fun M =>
+  let e : ∀ M, (Y M).F.obj ≅ (rep (κ M)).val := fun M =>
     (hcU (WY M) (rep (κ M)) (hrep (κ M)).symm).some
-  let ι := Σ κ : K, Fin (n κ) → (Ws κ).1.val.obj (op (idChart B S hS P.R))
+  let ι := Σ κ : K, Fin (n κ) → (Ws κ).val.val.obj (op (idChart B S hS P.R))
   refine ⟨ι, ?_, fun M => ⟨κ M, w (κ M) (transportedTransition (Y M) (e M))⟩, ?_⟩
   · have hc := le_max_left ℵ₀ (max #(chartRing B S hS (yoneda.obj P.U)
       (isAlgebraicSpace_yoneda B S hS P.U) (idChart B S hS P.U))
@@ -154,13 +155,13 @@ theorem exists_code_of_presentation
     refine Cardinal.mk_sigma_le_of_le hc ?_ fun κ => ?_
     · exact (mk_subtype_le _).trans <| mk_sigma_nat_le hc fun n => mk_sigma_nat_le hc fun k =>
         mk_fin_fin_le hc ((le_max_left _ _).trans (le_max_right _ _)) k n
-    · have := module_finitePresentation_sections_of_isFinitePresentationOnSite (Ws κ).1
-        (Ws κ).2.1 (Ws κ).2.2 (idChart B S hS P.R) hR
+    · have := module_finitePresentation_sections_of_isFinitePresentationOnSite (Ws κ).val
+        (Ws κ).property.1 (Ws κ).property.2 (idChart B S hS P.R) hR
       exact mk_fin_arrow_le_of_module_finite hc ((le_max_right _ _).trans (le_max_right _ _)) _
   · intro M M' h
     have hκ : κ M = κ M' := congrArg Sigma.fst h
     obtain ⟨i⟩ := nonempty_iso_of_heq_transportedTransition
-      (congrArg (fun κ => (rep κ).1) hκ) (e M) (e M')
+      (congrArg (fun κ => (rep κ).val) hκ) (e M) (e M')
       (heq_of_heq_of_injective w hw hκ (Sigma.mk.inj_iff.mp h).2)
     exact ⟨(ObjectProperty.ι _).mapIso ((Functor.FullyFaithful.ofFullyFaithful Φ).preimageIso i)⟩
 

@@ -147,7 +147,7 @@ theorem cyclesMap_gradedCyclesIso_hom (ψ : (rightModuleCategory.{v} C).Cocycle 
   ext z
   simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at h ⊢
   exact (gradedCyclesIso_hom_val N X n _).trans ((h z).trans
-    (congrArg (fun a : M.obj X n => app ψ.1 (add_zero n) a)
+    (congrArg (fun a : M.obj X n => app ψ.val (add_zero n) a)
       (gradedCyclesIso_hom_val M X n z)).symm)
 
 /-- **The identification of the homology with the explicit cohomology is natural in the

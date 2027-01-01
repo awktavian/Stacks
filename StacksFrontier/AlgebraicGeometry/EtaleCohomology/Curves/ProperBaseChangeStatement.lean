@@ -57,10 +57,13 @@ extension `k'/k` of algebraically closed fields. -/
 @[stacks 0A59 "item (7) of Situation 0A52, as a predicate on the situation"]
 def TorsionSheafSituation.ProperBaseChangeStatement (S : TorsionSheafSituation.{u, v}) : Prop :=
   IsProper S.structureMorphism →
-    ∀ (k' : Type u) [Field k'] [Algebra S.k k'] [IsAlgClosed k']
-      [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-      [HasExt.{w} (Sheaf (scalarExtension S.k k' S.structureMorphism).smallEtaleTopology
-        AddCommGrpCat.{max (u + 1) v})] (q : ℕ),
+    ∀ (k' : Type u) [Field k'] [Algebra S.k k'] [IsAlgClosed k'],
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+        (scalarExtension S.k k' S.structureMorphism)
+      ∀ [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+        [HasExt.{w} (Sheaf (scalarExtension S.k k' S.structureMorphism).smallEtaleTopology
+          AddCommGrpCat.{max (u + 1) v})] (q : ℕ),
       Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w}
         (scalarExtensionFst S.k k' S.structureMorphism) S.F q)
 
@@ -69,6 +72,9 @@ for every situation. -/
 theorem TorsionSheafSituation.properBaseChangeStatement_of_properBaseChangeOverAlgClosed
     (habc : ProperBaseChangeOverAlgClosed.{u, v}) (S : TorsionSheafSituation.{u, v}) :
     S.ProperBaseChangeStatement.{u, v, w} := fun _ k' _ _ _ _ _ q ↦
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+    (scalarExtension S.k k' S.structureMorphism)
   (etaleCohomologyRestrictionMap_bijective_iff_isBijectiveOnExt.{u, v, w}
       (scalarExtensionFst S.k k' S.structureMorphism) S.F q).mpr
     (habc S.k k' S.structureMorphism S.dimension_le_one S.F S.isTorsion q)
@@ -81,13 +87,19 @@ theorem bijective_etaleCohomologyRestrictionMap_scalarExtensionFst_of_forall
     (k k' : Type u) [Field k] [Field k'] [Algebra k k'] [IsAlgClosed k] [IsAlgClosed k']
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1)
-    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [HasExt.{w} (Sheaf (scalarExtension k k' f).smallEtaleTopology
-      AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (scalarExtension k k' f);
+      HasExt.{w} (Sheaf (scalarExtension k k' f).smallEtaleTopology
+        AddCommGrpCat.{max (u + 1) v})]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (hF : Stacks.Torsion.torsionSheafProperty.{max (u + 1) v} X.smallEtaleTopology F) (q : ℕ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (scalarExtension k k' f)
     Function.Bijective
       (etaleCohomologyRestrictionMap.{u, v, w} (scalarExtensionFst k k' f) F q) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (scalarExtension k k' f)
   h { k := k, X := X, structureMorphism := f, dimension_le_one := hdim, F := F, isTorsion := hF }
     inferInstance k' q
 

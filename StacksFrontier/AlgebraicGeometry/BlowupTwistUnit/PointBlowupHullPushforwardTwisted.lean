@@ -109,7 +109,7 @@ the same three steps with `b_*𝒪_{W'} ≅ 𝒪_W` in place of `b_*𝒪_{W'}(E)
 def pushforwardExceptionalTwistPullbackIso (w : W) (hw : IsClosed ({w} : Set W))
     [IsRegularLocalRing (W.presheaf.stalk w)]
     (hstalkdim : ringKrullDim (W.presheaf.stalk w) = 2)
-    (L : W.Modules) [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 L] :
+    (L : W.Modules) [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property L] :
     (Scheme.Modules.pushforward (AlgebraicGeometry.blowUpToBase (pointIdeal w hw))).obj
         ((Stacks.ProjectionFormula.tensorRightInvertible
             (AlgebraicGeometry.blowUp (pointIdeal w hw))

@@ -51,11 +51,6 @@ open CategoryTheory
 
 universe u
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the `𝒪_X`-modules at the universe of the schemes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -173,9 +168,9 @@ theorem baseRingTensorSection_conormalModuleRangeSchemeIso_trans_inv
 back along `e`, read through `K`, then the pullback of `t` along `q`, read through the pullback of
 `K`, is the pullback of the pullback of `s`. -/
 theorem modulePullbackGlobalSection_mapIso_inv {X Y Z : AlgebraicSpaces B S hS} (q : X ⟶ Y)
-    (e : Y ⟶ Z) {C : Modules.{u, u} B S hS Z.1 Z.2}
+    (e : Y ⟶ Z) {C : Modules.{u, u} B S hS Z.obj Z.property}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Z) ⟶ C)
-    {N : Modules.{u, u} B S hS Y.1 Y.2} (K : (modulePullback B S hS e).obj C ≅ N)
+    {N : Modules.{u, u} B S hS Y.obj Y.property} (K : (modulePullback B S hS e).obj C ≅ N)
     (t : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ N)
     (ht : t ≫ K.inv = modulePullbackGlobalSection B S hS e s) :
     modulePullbackGlobalSection B S hS q t ≫ ((modulePullback B S hS q).mapIso K).inv =

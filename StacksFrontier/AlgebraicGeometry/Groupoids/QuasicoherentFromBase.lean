@@ -201,6 +201,40 @@ theorem reindexHom_baseComparison (u : W' ⟶ W) {a b : W ⟶ V} (φ : V ⟶ X)
   rw [tail]
   simp
 
+/-- The comparison of pullbacks along an equality of underlying morphisms of composites in an
+over category, written with the composites of the underlying morphisms. -/
+private theorem pullbackCongr_comp_left_hom_app {S : Scheme.{u}} {P A A' Z : Over S}
+    (a : P ⟶ A) (b : A ⟶ Z) (c : P ⟶ A') (d : A' ⟶ Z) (p : (a ≫ b).left = (c ≫ d).left)
+    (F : Z.left.Modules) :
+    (Scheme.Modules.pullbackCongr p).hom.app F =
+      (Scheme.Modules.pullbackCongr (f := a.left ≫ b.left) (g := c.left ≫ d.left) p).hom.app F :=
+  rfl
+
+/-- The successive-descent morphism, with each comparison of pullbacks taken between the
+composites of the underlying morphisms of schemes rather than the underlying morphisms of the
+composites. -/
+private theorem successiveDescent_eq {S : Scheme.{u}} (G : GroupoidScheme S)
+    {F : G.objects.left.Modules}
+    (α : (Scheme.Modules.pullback G.target.left).obj F ⟶
+      (Scheme.Modules.pullback G.source.left).obj F) :
+    GroupoidScheme.successiveDescent G α =
+      (Scheme.Modules.pullbackCongr (f := G.comp.left ≫ G.target.left)
+          (g := (pullback.fst G.source G.target).left ≫ G.target.left)
+          (congrArg Over.Hom.left G.target_comp)).hom.app F ≫
+        reindexHom (pullback.fst G.source G.target).left α ≫
+        (Scheme.Modules.pullbackCongr
+          (f := (pullback.fst G.source G.target).left ≫ G.source.left)
+          (g := (pullback.snd G.source G.target).left ≫ G.target.left)
+          (congrArg Over.Hom.left (pullback.condition : pullback.fst G.source G.target ≫ G.source =
+            pullback.snd G.source G.target ≫ G.target))).hom.app F ≫
+        reindexHom (pullback.snd G.source G.target).left α ≫
+        (Scheme.Modules.pullbackCongr
+          (f := (pullback.snd G.source G.target).left ≫ G.source.left)
+          (g := G.comp.left ≫ G.source.left)
+          (congrArg Over.Hom.left G.source_comp).symm).hom.app F := by
+  rw [GroupoidScheme.successiveDescent, pullbackCongr_comp_left_hom_app,
+    pullbackCongr_comp_left_hom_app, pullbackCongr_comp_left_hom_app]
+
 /-! ### The quasi-coherent module on the groupoid -/
 
 namespace GroupoidScheme
@@ -224,8 +258,9 @@ arrows. -/
 theorem baseDescent_cocycle (F : X.Modules) :
     successiveDescent G (baseDescent G φ hφ F) =
       reindexHom G.comp.left (baseDescent G φ hφ F) := by
-  simp only [successiveDescent, baseDescent, reindexHom_baseComparison,
-    pullbackCongr_hom_app_eq_baseComparison, baseComparison_comp]
+  rw [successiveDescent_eq]
+  simp only [baseDescent, reindexHom_baseComparison, pullbackCongr_hom_app_eq_baseComparison,
+    baseComparison_comp]
 
 /-- The canonical descent morphism restricts to the identity along the identity section. -/
 theorem baseDescent_identity (F : X.Modules) :

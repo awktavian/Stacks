@@ -62,12 +62,14 @@ the source's definition can be formed; the results here are about modules with s
 * [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -83,18 +85,19 @@ variable (T : CohomologyVanishingSituation.{u, u})
 universe of the structure sheaf.**  For a quasi-coherent `𝒪_X`-module `𝓕` whose sections lie in
 the universe of the schemes, `H¹(X, 𝓕) = 0`. -/
 theorem isZero_rightDerived_one_globalSectionsFunctor
-    (F : Modules.{u, u} T.site T.base T.containsBase T.space.1 T.space.2)
+    (F : Modules.{u, u} T.site T.base T.containsBase T.space.obj T.space.property)
     (hF : F.IsQuasicoherentOnSite) :
-    have := enoughInjectives_modules T.site T.base T.containsBase T.space.1 T.space.2
+    have := enoughInjectives_modules T.site T.base T.containsBase T.space.obj T.space.property
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite T.site T.base T.containsBase T.space.1 T.space.2).O)).rightDerived
+      (smallEtaleRingedSite T.site T.base T.containsBase T.space.obj
+          T.space.property).O)).rightDerived
         1).obj F) := by
-  have := enoughInjectives_modules T.site T.base T.containsBase T.space.1 T.space.2
+  have := enoughInjectives_modules T.site T.base T.containsBase T.space.obj T.space.property
   have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf T.site T.base
-    T.containsBase T.space.1 T.space.2
+    T.containsBase T.space.obj T.space.property
   let Γ := globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite T.site T.base T.containsBase T.space.1 T.space.2).O)
-  let Q : ShortComplex (Modules.{u, u} T.site T.base T.containsBase T.space.1 T.space.2) :=
+    (smallEtaleRingedSite T.site T.base T.containsBase T.space.obj T.space.property).O)
+  let Q : ShortComplex (Modules.{u, u} T.site T.base T.containsBase T.space.obj T.space.property) :=
     ShortComplex.mk (Injective.ι F) (cokernel.π (Injective.ι F)) (cokernel.condition _)
   have hQ : Q.ShortExact :=
     { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel _)
@@ -120,14 +123,15 @@ morphism of algebraic spaces and let `𝓕'` be a quasi-coherent `𝒪_{X'}`-mod
 theorem isZero_rightDerived_one_globalSectionsFunctor_of_isAffineHom
     {X' : AlgebraicSpaces T.site T.base T.containsBase} (f : X' ⟶ T.space)
     (hf : IsAffineHom T.site T.base T.containsBase f.hom)
-    (F : Modules.{u, u} T.site T.base T.containsBase X'.1 X'.2)
+    (F : Modules.{u, u} T.site T.base T.containsBase X'.obj X'.property)
     (hF : F.IsQuasicoherentOnSite) :
-    have := enoughInjectives_modules T.site T.base T.containsBase X'.1 X'.2
+    have := enoughInjectives_modules T.site T.base T.containsBase X'.obj X'.property
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite T.site T.base T.containsBase X'.1 X'.2).O)).rightDerived 1).obj F) := by
-  have := enoughInjectives_modules T.site T.base T.containsBase X'.1 X'.2
-  have := hasInjectiveResolutions_modules T.site T.base T.containsBase X'.1 X'.2
-  have := hasInjectiveResolutions_modules T.site T.base T.containsBase T.space.1 T.space.2
+      (smallEtaleRingedSite T.site T.base T.containsBase X'.obj X'.property).O)).rightDerived
+          1).obj F) := by
+  have := enoughInjectives_modules T.site T.base T.containsBase X'.obj X'.property
+  have := hasInjectiveResolutions_modules T.site T.base T.containsBase X'.obj X'.property
+  have := hasInjectiveResolutions_modules T.site T.base T.containsBase T.space.obj T.space.property
   have hpush : ((modulePushforward T.site T.base T.containsBase f).obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePushforward_of_isAffineHom_unconditional _ _ _ f hf _ hF
   exact _root_.isZero_of_faithful (forget₂ _ AddCommGrpCat.{u + 1})

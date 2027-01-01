@@ -32,6 +32,20 @@ be a simplicial object of `SR(B)`, `K = u(L)`, and let `E` be an object of `D(O)
 * [Stacks Project, Tag 0DCA](https://stacks.math.columbia.edu/tag/0DCA)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_preservesFiniteColimits
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_preservesFiniteLimits
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.hasLeftDerivedFunctor_transition
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -56,11 +70,11 @@ theorem globalProperty_of_degreeZero
   have hU := degreeZeroSieve_mem P H U
   rw [← preZeroHypercoverOfSieve_sieve₀ (degreeZeroSieve H.toSimplicialObject U)] at hU
   refine (T.locality U _ hU _).2 fun p ↦ ?_
-  obtain ⟨j, ⟨φ⟩⟩ := p.2.2
+  obtain ⟨j, ⟨φ⟩⟩ := p.2.property
   have := T.weakSerre p.1
   refine (T.A p.1).prop_of_iso ?_ (T.restriction φ _ (hN j))
   exact (SheafOfModules.overFunctorMap (Stacks.SheafOfModules.Tensor.ringSheaf OC) φ).app N ≪≫
-    ((SheafOfModules.overFunctorMap (Stacks.SheafOfModules.Tensor.ringSheaf OC) p.2.1).app N).symm
+    ((SheafOfModules.overFunctorMap (Stacks.SheafOfModules.Tensor.ringSheaf OC) p.2.val).app N).symm
 
 end Stacks.Cohomology.CohomologicalDescent.LocalSerreFamily
 

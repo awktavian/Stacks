@@ -32,6 +32,18 @@ component satisfying the cocycle condition of Stacks 0GMF.
   components realizing to it.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite in
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite

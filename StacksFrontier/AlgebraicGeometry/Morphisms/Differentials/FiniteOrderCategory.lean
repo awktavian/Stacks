@@ -81,7 +81,7 @@ attribute [instance] isQuasicoherent
 noncomputable def homAddSubgroup
     (F G : FiniteOrderDifferentialOperatorCategory a) :
     AddSubgroup (DiffOp.GlobalOp F.module G.module) where
-  carrier D := ∃ k, DiffOp.IsGlobalDiffOpOfOrder a.relativeStructureSheafMap k D
+  carrier := {D | ∃ k, DiffOp.IsGlobalDiffOpOfOrder a.relativeStructureSheafMap k D}
   zero_mem' := by
     refine ⟨0, fun U => ⟨?_, ?_⟩⟩
     · intro Y Y' h s
@@ -141,10 +141,10 @@ has finite order, bounded by the sum of the two orders. -/
 @[sga "3 VIIA 1.2" "special case", sga "3 VIIA 1.4" "partial"]
 noncomputable def comp {F G H : FiniteOrderDifferentialOperatorCategory a}
     (f : Hom F G) (g : Hom G H) : Hom F H := by
-  refine ⟨DiffOp.GlobalOp.comp g.1 f.1, ?_⟩
+  refine ⟨DiffOp.GlobalOp.comp g.val f.val, ?_⟩
   obtain ⟨k, hf⟩ := f.property
   obtain ⟨l, hg⟩ := g.property
-  exact ⟨k + l, DiffOp.isGlobalDiffOpOfOrder_comp a.relativeStructureSheafMap f.1 g.1 hf hg⟩
+  exact ⟨k + l, DiffOp.isGlobalDiffOpOfOrder_comp a.relativeStructureSheafMap f.val g.val hf hg⟩
 
 /-- A morphism of the underlying sheaves of modules, regarded as a morphism of the category of
 finite-order differential operators: it is a differential operator of order zero. -/
@@ -197,7 +197,7 @@ noncomputable instance instPreadditive :
     apply Subtype.ext
     funext U
     ext s
-    exact (h.1 U).map_add _ _
+    exact (h.val U).map_add _ _
 
 end FiniteOrderDifferentialOperatorCategory
 

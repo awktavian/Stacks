@@ -131,12 +131,12 @@ the absence of clause (2), and it is what this file removes.
 rewrite's motive sees through it: `(Y₀.zariskiRingedTopos).J`, `.C` and `.category` do not reduce
 to `TopologicalSpace.Opens.grothendieckTopology ↥Y₀`, `Y₀.Opens` and
 `Preorder.smallCategory _`.  A comparison of direct images has its *type* in the
-`AlgebraicGeometry.RingedTopos.Topos` spelling, since that is what
+`AlgebraicGeometry.RingedSite.Topos` spelling, since that is what
 `AlgebraicGeometry.RingedToposHom` carries, and its
 `CategoryTheory.Functor.sheafPushforwardContinuous` factors in the other; with the two mixed, no
 factor can be abstracted.  Two measures keep this file clear of that:
 
-* every topology is written at the `AlgebraicGeometry.RingedTopos.J` spelling, and the continuity
+* every topology is written at the `AlgebraicGeometry.RingedSite.J` spelling, and the continuity
   of each branch is restated there — the statements are the existing ones, re-read.  Because
   instance search does not see through the `def` either, the two composite instances pass their
   arguments to `CategoryTheory.Functor.isContinuous_comp` explicitly, as
@@ -233,25 +233,27 @@ instance isContinuous_representedChartBaseChange :
 `(X₀.zariskiRingedTopos).J` rather than as `TopologicalSpace.Opens.grothendieckTopology ↥X₀`.
 The two are definitionally equal, but `AlgebraicGeometry.Scheme.zariskiRingedTopos` is a `def`, so
 neither instance search nor a rewrite's motive sees through it: a comparison of direct images
-whose *type* is in the `AlgebraicGeometry.RingedTopos.Topos` spelling — which is what
+whose *type* is in the `AlgebraicGeometry.RingedSite.Topos` spelling — which is what
 `AlgebraicGeometry.RingedToposHom` carries — and whose
 `CategoryTheory.Functor.sheafPushforwardContinuous` factors are in the other cannot have one of
-those factors abstracted.  With one spelling throughout, `AlgebraicGeometry.RingedTopos.Topos`
+those factors abstracted.  With one spelling throughout, `AlgebraicGeometry.RingedSite.Topos`
 being a reducible abbreviation for `CategoryTheory.Sheaf _.J _`, the two agree syntactically.
 That is why the continuity of each branch is restated below at this spelling. -/
 
 /-- Taking preimages of opens along the representing morphism of schemes is continuous, at the
 spelling of the topology that the morphisms of ringed topoi use. -/
-instance isContinuous_opensMap_zariskiRingedTopos :
+theorem isContinuous_opensMap_zariskiRingedTopos :
     (Opens.map ((BigFppfOver.toScheme B S hS).map φ).base).IsContinuous
       ((BigFppfOver.toScheme B S hS).obj V).zariskiRingedTopos.J
       ((BigFppfOver.toScheme B S hS).obj U).zariskiRingedTopos.J :=
   _root_.AlgebraicGeometry.SmallEtale.isContinuous_opensMap (associatedBigEtaleSite B)
     (Over.Hom.left φ)
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_opensMap_zariskiRingedTopos
+
 /-- The inclusion of the small Zariski site of the representing scheme into its small étale site
 is continuous, at the spelling of the topology that the morphisms of ringed topoi use. -/
-instance isContinuous_opensToSmallEtale_zariskiRingedTopos (W : BigFppfOver B S hS) :
+theorem isContinuous_opensToSmallEtale_zariskiRingedTopos (W : BigFppfOver B S hS) :
     (_root_.AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj W) W.left.property).IsContinuous
       ((BigFppfOver.toScheme B S hS).obj W).zariskiRingedTopos.J
@@ -260,18 +262,22 @@ instance isContinuous_opensToSmallEtale_zariskiRingedTopos (W : BigFppfOver B S 
   _root_.AlgebraicGeometry.SmallEtale.isContinuous_opensToSmallEtale (associatedBigEtaleSite B)
     ((BigFppfOver.toScheme B S hS).obj W) W.left.property
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_opensToSmallEtale_zariskiRingedTopos
+
 /-- The site functor underlying `ε` is continuous: it is the continuous inclusion of the small
 Zariski site into the small étale site of the representing scheme, followed by the equivalence
 of that site with the small étale site of the represented space. -/
-instance isContinuous_representedEpsilonFunctor (W : BigFppfOver B S hS) :
+theorem isContinuous_representedEpsilonFunctor (W : BigFppfOver B S hS) :
     (representedEpsilonFunctor B S hS W).IsContinuous
       ((BigFppfOver.toScheme B S hS).obj W).zariskiRingedTopos.J
       (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS W)).J :=
   @Functor.isContinuous_comp _ _ _ _ _ _ _ _ _ _ _
     (isContinuous_opensToSmallEtale_zariskiRingedTopos B S hS W) inferInstance
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_representedEpsilonFunctor
+
 /-- The left-and-down branch `representedEpsilonCharts` of the square of sites is continuous. -/
-instance isContinuous_representedEpsilonCharts :
+theorem isContinuous_representedEpsilonCharts :
     (representedEpsilonCharts B S hS φ).IsContinuous
       ((BigFppfOver.toScheme B S hS).obj V).zariskiRingedTopos.J
       (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).J :=
@@ -280,9 +286,11 @@ instance isContinuous_representedEpsilonCharts :
     (isContinuous_opensMap_zariskiRingedTopos B S hS φ)
     (isContinuous_representedEpsilonFunctor B S hS U)
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_representedEpsilonCharts
+
 /-- The up-and-right branch `representedEpsilonChartsBaseChange` of the square of sites is
 continuous. -/
-instance isContinuous_representedEpsilonChartsBaseChange :
+theorem isContinuous_representedEpsilonChartsBaseChange :
     (representedEpsilonChartsBaseChange B S hS φ).IsContinuous
       ((BigFppfOver.toScheme B S hS).obj V).zariskiRingedTopos.J
       (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).J :=
@@ -290,6 +298,8 @@ instance isContinuous_representedEpsilonChartsBaseChange :
     (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS V)).J _
     (isContinuous_representedEpsilonFunctor B S hS V)
     (isContinuous_representedChartBaseChange B S hS φ)
+
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_representedEpsilonChartsBaseChange
 
 /-! ### The square of sites -/
 
@@ -378,7 +388,7 @@ structure morphism of the étale `U`-scheme it came from. -/
 theorem representedSmallEtaleEquivalence_inverse_chartMap (W : BigFppfOver B S hS)
     (Z : _root_.AlgebraicGeometry.SmallEtale (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj W) W.left.property) :
-    (yonedaEquiv ((representedSmallEtaleEquivalence B S hS W).inverse.obj Z).1.hom).left =
+    (yonedaEquiv ((representedSmallEtaleEquivalence B S hS W).inverse.obj Z).obj.hom).left =
       Z.obj.hom :=
   rfl
 
@@ -471,7 +481,7 @@ theorem representedEpsilonChartTriangle_apply
         pullback.fst (_root_.AlgebraicGeometry.SmallEtale.opensSchemeι
           (associatedBigEtaleSite B) O) (Over.Hom.left φ) =
       ((relativelyRepresentable_yoneda_map B S hS φ).snd
-        ((representedEpsilonFunctor B S hS V).obj O).1.hom).left :=
+        ((representedEpsilonFunctor B S hS V).obj O).obj.hom).left :=
   representedEpsilonChartTriangle B S hS φ O _ _ _ (representedChart_w B S hS m)
     (isPullback_representedChart_schemes B S hS φ
       (relativelyRepresentable_yoneda_map B S hS φ)
@@ -505,7 +515,7 @@ theorem representedEpsilonGamma (O : ((BigFppfOver.toScheme B S hS).obj V).Opens
     (Scheme.Opens.topIso O).inv ≫
         ((BigFppfOver.toScheme B S hS).map
           ((relativelyRepresentable_yoneda_map B S hS φ).snd
-            ((representedEpsilonFunctor B S hS V).obj O).1.hom)).appTop =
+            ((representedEpsilonFunctor B S hS V).obj O).obj.hom)).appTop =
       (((BigFppfOver.toScheme B S hS).map φ).app O ≫
           (Scheme.Opens.topIso (((BigFppfOver.toScheme B S hS).map φ) ⁻¹ᵁ O)).inv) ≫
         (B.inclusion.map m.hom.left.left).appTop := by
@@ -699,7 +709,7 @@ theorem representedEpsilonSquare_key_app
     (hG.symm.trans ((congrArg (fun z ↦ (forget CommRingCat.{u}).map
         (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
           ((relativelyRepresentable_yoneda_map B S hS φ).snd
-            ((representedEpsilonFunctor B S hS V).obj Oop.unop).1.hom)).op) z)
+            ((representedEpsilonFunctor B S hS V).obj Oop.unop).obj.hom)).op) z)
       hV).symm.trans (hP.symm.trans hC.symm)))
 
 /-- **The structure maps of the two composites agree through the comparison of their direct

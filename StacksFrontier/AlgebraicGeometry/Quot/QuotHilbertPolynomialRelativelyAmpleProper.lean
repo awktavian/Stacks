@@ -36,11 +36,11 @@ and the affine case of Stacks 0DPB is
 * [Stacks Project, Tag 0D31](https://stacks.math.columbia.edu/tag/0D31)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModuleBase
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -60,11 +60,12 @@ theorem isProperAlgebraicSpaceOver_hilbertPolynomialQuot_of_isRelativelyAmple
     (D : QuotSituation B integerBase B.contains_integerBase)
     (hf : IsProper B integerBase B.contains_integerBase D.f.hom)
     (hF : SheafOfModules.IsFinitePresentationOnSite D.F)
-    (L : Modules.{u, u} B integerBase B.contains_integerBase D.X.1 D.X.2)
+    (L : Modules.{u, u} B integerBase B.contains_integerBase D.X.obj D.X.property)
     [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B integerBase
-      B.contains_integerBase D.X.1)
+      B.contains_integerBase D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B integerBase B.contains_integerBase D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B integerBase B.contains_integerBase D.X.obj
+            D.X.property).O)).property L]
     (hamp : IsRelativelyAmple B integerBase B.contains_integerBase D.f L)
     {P : ℤ → ℤ} {p : Polynomial ℚ} (hP : ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)) :
     D.IsProperAlgebraicSpaceOver (D.hilbertPolynomialQuot L P) :=

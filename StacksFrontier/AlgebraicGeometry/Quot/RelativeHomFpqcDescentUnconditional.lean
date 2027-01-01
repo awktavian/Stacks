@@ -63,7 +63,7 @@ the faithfulness half, `…modulePullback_map_injective_of_isFpqcCovering`. -/
 theorem existsUnique_modulePullback_map_eq {I : Type v} {W : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (c : ∀ i, Zi i ⟶ W)
     (hc : IsFpqcCovering B S hS fun i => (c i).hom)
-    {M N : Modules.{u, u} B S hS W.1 W.2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS W.obj W.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite)
     (w : ∀ i, (modulePullback B S hS (c i)).obj M ⟶ (modulePullback B S hS (c i)).obj N)
     (hw : IsPairwiseCompatible B S hS Zi c w) :
@@ -81,7 +81,7 @@ at each pair of members, the common factorization being the composite through th
 projection. -/
 theorem isPairwiseCompatible_of_restrictForm_eq {I : Type v} {W : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (c : ∀ i, Zi i ⟶ W)
-    {M N : Modules.{u, u} B S hS W.1 W.2}
+    {M N : Modules.{u, u} B S hS W.obj W.property}
     (w : ∀ i, (modulePullback B S hS (c i)).obj M ⟶ (modulePullback B S hS (c i)).obj N)
     (hw : ∀ i j, restrictForm B S hS (pairFst B S hS Zi c i j) (c i)
         (pairFst B S hS Zi c i j ≫ c i) rfl (w i) =

@@ -123,7 +123,7 @@ theorem exists_roots_labelling {m : ℕ} (f : K[X][X]) (hf : f.Monic) (hm : f.na
     (fun a ha b hb h ↦ by simpa using congrArg (fun i ↦ ((e i : _) : L)) h)
     (fun i _ ↦ ⟨(e i : L), ?_, by simp⟩) (fun x hx ↦ by simp)).trans rfl
   · exact (mem_rootSet_iff_mem_roots_map fF x).mpr (Multiset.mem_toFinset.mp hx)
-  · exact Multiset.mem_toFinset.mpr ((mem_rootSet_iff_mem_roots_map fF _).mp (e i).2)
+  · exact Multiset.mem_toFinset.mpr ((mem_rootSet_iff_mem_roots_map fF _).mp (e i).property)
 
 /-- `L` with its `F`-algebra structure twisted by a ring endomorphism `tw` of `F`. -/
 def TwistedField (F L : Type*) [Field F] [Field L] [Algebra F L] (_tw : F →+* F) : Type _ := L
@@ -190,7 +190,7 @@ theorem exists_factors_galoisResolvent {K : Type*} [Field K] {m : ℕ} (f : K[X]
   have hirrF : Irreducible fF :=
     (hf.irreducible_iff_irreducible_map_fraction_map).mp hirr
   let G := fF.Gal
-  have hbroot : ∀ i, b i ∈ fF.rootSet L := fun i ↦ (e i).2
+  have hbroot : ∀ i, b i ∈ fF.rootSet L := fun i ↦ (e i).property
   let σ : G →* Equiv.Perm (Fin m) :=
     (Equiv.permCongrHom e.symm).toMonoidHom.comp (MulAction.toPermHom G (fF.rootSet L))
   have hσ : ∀ g i, b (σ g i) = g (b i) := fun g i ↦ by

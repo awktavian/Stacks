@@ -139,22 +139,22 @@ public theorem exists_isZero_Hgroup_transitionKernel_tensorPowModule_of_pos
   -- `𝓘` annihilates every homogeneous piece of the graded module — the degree-zero piece of the
   -- associated graded algebra is `𝒪_X/𝓘` and its unit acts as the identity — hence it
   -- annihilates the coproduct of the pieces over an affine open, hence `π_* F'`.
-  have hann : ∀ (U : X.affineOpens) (a : Γ(X, U.1)),
+  have hann : ∀ (U : X.affineOpens) (a : Γ(X, U.val)),
       a ∈ (baseIdealSheaf A I f).ideal U →
       ∀ m : Γ((AlgebraicGeometry.Scheme.Modules.pushforward
           (Stacks.Cohomology.FormalFunctions.reesRelativeSpec I (Over.mk f)).hom).obj
             (Stacks.Cohomology.FormalFunctions.reesBaseChangeModule I (Over.mk f) M hqc hneg),
-          U.1), a • m = 0 :=
+          U.val), a • m = 0 :=
     fun U a ha m =>
       Stacks.GradedProperCohomology.smul_sections_eq_zero_of_coprodIso
         (fun n : ℕ => M.piece (n : ℤ))
         (Stacks.Cohomology.FormalFunctions.reesCoprodPushforwardIso I (Over.mk f) M hqc hneg)
-        U.2.isCompact a
+        U.property.isCompact a
         (fun n x =>
           smul_piece_eq_zero_of_mem D.toAssociatedGradedAlgebraData D.module U ha (n : ℤ) x) m
   -- Serre vanishing upstairs, brought down to `X`.
   obtain ⟨d₀, hd₀⟩ :=
-    @Stacks.GradedProperCohomology.exists_isZero_Hgroup_tensorPowTwist_of_coprodIso_of_isAmple_subscheme
+    @GradedProperCohomology.exists_isZero_Hgroup_tensorPowTwist_of_coprodIso_of_isAmple_subscheme
       X (Stacks.Cohomology.FormalFunctions.reesRelativeSpec I (Over.mk f)).left
       ↥(reesAlgebra I) _ hBN
       (Stacks.Cohomology.FormalFunctions.reesRelativeSpec I (Over.mk f)).hom _

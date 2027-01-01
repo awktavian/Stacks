@@ -94,6 +94,11 @@ topoi, which pins them up to unique isomorphism.
 * [Stacks Project, Tag 08F4](https://stacks.math.columbia.edu/tag/08F4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -102,38 +107,37 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The subcategories `D_{QCoh,T}` -/
 
 section Subcategories
 
-variable (X : AlgebraicSpaces B S hS) [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.1 X.2)]
+variable (X : AlgebraicSpaces B S hS) [HasDerivedCategory.{u + 1}
+    (Modules.{u, u} B S hS X.obj X.property)]
 
 /-- The objects of `D(𝒪_X)` whose cohomology sheaves are quasi-coherent, for any model of the
 derived category. At the standard model these are the objects of
 `AlgebraicGeometry.Space.QuasicoherentDerivedCategory`. -/
 abbrev quasicoherentDerivedObjects :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
+    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :=
   DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- `D_{QCoh,T}(𝒪_X)`: the objects of `D(𝒪_X)` whose cohomology sheaves are quasi-coherent and
 supported on `T` (Stacks 08GF). -/
-abbrev supportedQuasicoherentDerived (T : Set (points B S hS X.1)) :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
+abbrev supportedQuasicoherentDerived (T : Set (points B S hS X.obj)) :
+    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :=
   quasicoherentDerivedObjects B S hS X ⊓
     DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T)
 
 /-- `D_{QCoh,T}(𝒪_X)` is closed under isomorphisms. -/
-theorem supportedQuasicoherentDerived_isClosedUnderIsomorphisms (T : Set (points B S hS X.1)) :
+theorem supportedQuasicoherentDerived_isClosedUnderIsomorphisms (T : Set (points B S hS X.obj)) :
     (supportedQuasicoherentDerived B S hS X T).IsClosedUnderIsomorphisms := by
   have : (quasicoherentDerivedObjects B S hS X).IsClosedUnderIsomorphisms :=
     ⟨fun e hE n => (inferInstance : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).IsClosedUnderIsomorphisms).of_iso
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).IsClosedUnderIsomorphisms).of_iso
       ((DerivedCategory.homologyFunctor _ n).mapIso e) (hE n)⟩
   have := derivedCategoryB_supportedModules_isClosedUnderIsomorphisms B S hS X T
   infer_instance
@@ -145,24 +149,24 @@ end Subcategories
 section Equivalence
 
 variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.1 X.2)]
-  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.1 Y.2)]
-  (T : Set (points B S hS X.1))
-  (Lf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) [Lf.CommShift ℤ] [Lf.IsTriangulated]
-  (Rf : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (adj : Lf ⊣ Rf)
+  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.obj X.property)]
+  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.obj Y.property)]
+  (T : Set (points B S hS X.obj))
+  (Lf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) [Lf.CommShift ℤ] [Lf.IsTriangulated]
+  (Rf : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (adj : Lf ⊣ Rf)
   (hRfQ : ∀ E, quasicoherentDerivedObjects B S hS Y E →
     quasicoherentDerivedObjects B S hS X (Rf.obj E))
   (hLfQ : ∀ E, quasicoherentDerivedObjects B S hS X E →
     quasicoherentDerivedObjects B S hS Y (Lf.obj E))
   (hLfS : ∀ E, DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T) E →
     DerivedCategoryB.derivedCategoryB
-      (supportedModules B S hS Y (pointsMap B S hS Y.1 f.hom ⁻¹' T)) (Lf.obj E))
+      (supportedModules B S hS Y (pointsMap B S hS Y.obj f.hom ⁻¹' T)) (Lf.obj E))
   (hRfS : ∀ E, DerivedCategoryB.derivedCategoryB
-      (supportedModules B S hS Y (pointsMap B S hS Y.1 f.hom ⁻¹' T)) E →
+      (supportedModules B S hS Y (pointsMap B S hS Y.obj f.hom ⁻¹' T)) E →
     DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T) (Rf.obj E))
-  (hcounit : ∀ E, supportedQuasicoherentDerived B S hS Y (pointsMap B S hS Y.1 f.hom ⁻¹' T) E →
+  (hcounit : ∀ E, supportedQuasicoherentDerived B S hS Y (pointsMap B S hS Y.obj f.hom ⁻¹' T) E →
     IsIso (adj.counit.app E))
   (hker : ∀ E, DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T) E →
     IsZero (Lf.obj E) → IsZero E)
@@ -176,13 +180,13 @@ of `D(𝒪_X)` supported on `T`. The deduction is the dual of Stacks 09J1,
 `D_T(𝒪_X)` (`AlgebraicGeometry.Space.derivedCategoryB_supportedModules_isTriangulated`) in which
 the cone of the unit at an object of `D_{QCoh,T}(𝒪_X)` lies. -/
 def supportedQuasicoherentDerivedEquivalence :
-    (supportedQuasicoherentDerived B S hS Y (pointsMap B S hS Y.1 f.hom ⁻¹' T)).FullSubcategory ≌
+    (supportedQuasicoherentDerived B S hS Y (pointsMap B S hS Y.obj f.hom ⁻¹' T)).FullSubcategory ≌
       (supportedQuasicoherentDerived B S hS X T).FullSubcategory :=
   haveI := derivedCategoryB_supportedModules_isTriangulated B S hS X T
   haveI := derivedCategoryB_supportedModules_isClosedUnderIsomorphisms B S hS X T
   (Stacks.Triangulated.restrictedEquivalenceOfIsIsoCounit adj
     (supportedQuasicoherentDerived B S hS X T)
-    (supportedQuasicoherentDerived B S hS Y (pointsMap B S hS Y.1 f.hom ⁻¹' T))
+    (supportedQuasicoherentDerived B S hS Y (pointsMap B S hS Y.obj f.hom ⁻¹' T))
     (DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T)) (fun _ hE => hE.2)
     (fun E hE => ⟨hLfQ E hE.1, hLfS E hE.2⟩)
     (fun E hE => ⟨hRfQ E hE.1, hRfS E hE.2⟩)
@@ -191,7 +195,7 @@ def supportedQuasicoherentDerivedEquivalence :
 /-- The functor of `AlgebraicGeometry.Space.supportedQuasicoherentDerivedEquivalence` is `Rf_*`. -/
 theorem supportedQuasicoherentDerivedEquivalence_functor_obj_obj
     (E : (supportedQuasicoherentDerived B S hS Y
-      (pointsMap B S hS Y.1 f.hom ⁻¹' T)).FullSubcategory) :
+      (pointsMap B S hS Y.obj f.hom ⁻¹' T)).FullSubcategory) :
     ((supportedQuasicoherentDerivedEquivalence B S hS f T Lf Rf adj hRfQ hLfQ hLfS hRfS hcounit
       hker).functor.obj E).obj = Rf.obj E.obj :=
   rfl
@@ -223,16 +227,16 @@ finitely presented closed subspace `Z` with `f⁻¹Z ⟶ Z` an isomorphism and `
 `|f⁻¹Z| = |f|⁻¹|Z|` (`AlgebraicGeometry.Space.subspacePointSet_preimage`). -/
 theorem isIso_derivedAdjunction_counit_app_of_supportedDerivedCounitIsIso
     (h0AEU : SupportedDerivedCounitIsIso B S hS) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z)
+    (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z)
     (hZfp : IsFinitePresentation B S hS Z.ι) (hiso : IsIso (Z.fromPreimage f.hom))
     (hflat : ∀ y : points B S hS (Z.preimage f.hom).toFunctor,
       IsFlatAt B S hS f.hom
         (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι y)) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
     ∀ E, supportedQuasicoherentDerived B S hS Y
-        (pointsMap B S hS Y.1 f.hom ⁻¹' subspacePointSet B S hS X.1 Z) E →
+        (pointsMap B S hS Y.obj f.hom ⁻¹' subspacePointSet B S hS X.obj Z) E →
       IsIso ((derivedAdjunction (smallEtaleRingedToposHom B S hS f)).counit.app E) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
   intro E hE
   refine h0AEU f Z hZ hZfp hiso hflat ⟨E, hE.1⟩ ?_
   have h := hE.2
@@ -259,8 +263,8 @@ functor written out here. -/
 def DerivedPushforwardQcohDerivedStatement : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y), IsQuasiCompact B S hS f.hom →
     IsQuasiSeparated B S hS f.hom →
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
     ∀ E, QcohDerived B S hS X E → QcohDerived B S hS Y
       ((derivedPushforward (X := smallEtaleRingedTopos B S hS X)
         (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)).obj E)
@@ -273,43 +277,45 @@ total right derived functor of the direct image of the ringed topoi, which is a 
 functor of `AlgebraicGeometry.Space.modulePushforward`, the two direct images being equal
 (`AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward`). -/
 theorem derivedCategoryB_supportedModules_smallEtaleDerivedPushforward
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (T : Set (points B S hS X.1))
-    (hT : @IsClosed _ (pointTopology B S hS X.1) T) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
-    let Rf : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-        DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (T : Set (points B S hS X.obj))
+    (hT : @IsClosed _ (pointTopology B S hS X.obj) T) :
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
+    let Rf : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+        DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
       derivedPushforward (X := smallEtaleRingedTopos B S hS Y)
         (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS f)
     ∀ E, DerivedCategoryB.derivedCategoryB
-        (supportedModules B S hS Y (pointsMap B S hS Y.1 f.hom ⁻¹' T)) E →
+        (supportedModules B S hS Y (pointsMap B S hS Y.obj f.hom ⁻¹' T)) E →
       DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T) (Rf.obj E) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
   intro Rf
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O))
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O))
   let φ := smallEtaleRingedToposHom B S hS f
-  let F₀ : HomotopyCategory (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+  let F₀ : HomotopyCategory (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
     pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS Y)
       (Y := smallEtaleRingedTopos B S hS X) φ
   have hEq : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh = F₀ := by
-    have key : ∀ (G : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2),
+    have key : ∀ (G : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj
+        X.property),
         φ.pushforwardModules = G → ∀ [G.Additive],
           G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh = F₀ := by
       intro G hG _
       subst hG
       rfl
     exact key _ (pushforwardModules_eq_modulePushforward B S hS f)
-  have gen : ∀ (F' : HomotopyCategory (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ) ⥤
-        DerivedCategory (Modules.{u, u} B S hS X.1 X.2)), F' = F₀ →
+  have gen : ∀ (F' : HomotopyCategory (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ) ⥤
+        DerivedCategory (Modules.{u, u} B S hS X.obj X.property)), F' = F₀ →
       ∃ α : F' ⟶ DerivedCategory.Qh ⋙ Rf,
         Rf.IsRightDerivedFunctor α
-          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) := by
+          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property)
+              (ComplexShape.up ℤ)) := by
     intro F' hF'
     subst hF'
     have hI : (derivedPushforward (X := smallEtaleRingedTopos B S hS Y)
@@ -352,21 +358,21 @@ def FormalGlueingSituation.supportedDerivedEquivalence (D : FormalGlueingSituati
     (H : DerivedPullbackStalkComparisonStatement B S hS)
     (hLfS : DerivedPullbackCohomologySupportedOnStatement B S hS)
     (hRfQ : DerivedPushforwardQcohDerivedStatement B S hS) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property)
     (supportedQuasicoherentDerived B S hS D.spaceY
         (subspacePointSet B S hS D.Y (D.Z.preimage D.f))).FullSubcategory ≌
       (supportedQuasicoherentDerived B S hS D.spaceX
         (subspacePointSet B S hS D.X D.Z)).FullSubcategory := by
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property)
   have hT : @IsClosed _ (pointTopology B S hS D.X) (subspacePointSet B S hS D.X D.Z) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS D.algebraicSpace_X D.Z.ι D.closed_Z.2
-  let Lf : DerivedCategory (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) :=
+  let Lf : DerivedCategory (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property) :=
     smallEtaleDerivedModulePullback B S hS D.ambientMorphism
-  let Rf : DerivedCategory (Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2) :=
+  let Rf : DerivedCategory (Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property) :=
     derivedPushforward (X := smallEtaleRingedTopos B S hS D.spaceY)
       (Y := smallEtaleRingedTopos B S hS D.spaceX)
       (smallEtaleRingedToposHom B S hS D.ambientMorphism)

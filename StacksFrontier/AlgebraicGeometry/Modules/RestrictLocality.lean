@@ -124,7 +124,7 @@ lemma isCompact_preimage_of_le_opensRange (f : Y ⟶ X) [IsOpenImmersion f] {W :
     IsCompact ((f ⁻¹ᵁ W : Y.Opens) : Set Y) := by
   rw [f.isOpenEmbedding.isEmbedding.isCompact_iff]
   convert hc using 1
-  show (f.base) '' ((f.base) ⁻¹' (W : Set X)) = _
+  change (f.base) '' ((f.base) ⁻¹' (W : Set X)) = _
   rw [Set.image_preimage_eq_inter_range]
   exact Set.inter_eq_self_of_subset_left hW
 
@@ -240,16 +240,16 @@ theorem isFiniteType_of_restrict_of_isQuasicoherent (M : X.Modules) [M.IsQuasico
     {I : Type w} (U : I → X.Opens) (hU : iSup U = ⊤)
     (h : ∀ i, ((Scheme.Modules.restrictFunctor (U i).ι).obj M).IsFiniteType) :
     M.IsFiniteType := by
-  have hcov : IsOpenCover (fun s : {V : X.Opens // IsAffineOpen V ∧ ∃ i, V ≤ U i} => s.1) := by
+  have hcov : IsOpenCover (fun s : {V : X.Opens // IsAffineOpen V ∧ ∃ i, V ≤ U i} => s.val) := by
     rw [IsOpenCover, eq_top_iff]
     intro x _
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (show x ∈ iSup U from hU ▸ trivial)
     obtain ⟨V, hVaff, hxV, hVU⟩ := exists_isAffineOpen_mem_and_subset hi
     exact Opens.mem_iSup.mpr ⟨⟨V, hVaff, i, hVU⟩, hxV⟩
-  refine isFiniteType_of_cover_isFiniteTildeOn M _ hcov (fun s => s.2.1) fun s => ?_
-  obtain ⟨i, hi⟩ := s.2.2
-  exact isFiniteTildeOn_of_finite_specModule M s.1 s.2.1
-    (finite_specModule_of_isFiniteType M s.2.1 (isFiniteType_restrict_of_le M hi (h i)))
+  refine isFiniteType_of_cover_isFiniteTildeOn M _ hcov (fun s => s.property.1) fun s => ?_
+  obtain ⟨i, hi⟩ := s.property.2
+  exact isFiniteTildeOn_of_finite_specModule M s.val s.property.1
+    (finite_specModule_of_isFiniteType M s.property.1 (isFiniteType_restrict_of_le M hi (h i)))
 
 /-! ### The two-open case -/
 
@@ -257,10 +257,10 @@ theorem isFiniteType_of_restrict_of_isQuasicoherent (M : X.Modules) [M.IsQuasico
 private lemma isOpenCover_preimage_sup (U V : X.Opens) :
     IsOpenCover (fun b : Bool => if b then (U ⊔ V).ι ⁻¹ᵁ U else (U ⊔ V).ι ⁻¹ᵁ V) := by
   rw [IsOpenCover, iSup_bool_eq]
-  show (U ⊔ V).ι ⁻¹ᵁ U ⊔ (U ⊔ V).ι ⁻¹ᵁ V = ⊤
+  change (U ⊔ V).ι ⁻¹ᵁ U ⊔ (U ⊔ V).ι ⁻¹ᵁ V = ⊤
   ext x
   simp only [Opens.coe_sup, Set.mem_union, Opens.coe_top, Set.mem_univ, iff_true]
-  exact x.2
+  exact x.property
 
 /-- **Quasi-coherence over a union of two opens.** -/
 theorem isQuasicoherent_restrict_sup (M : X.Modules) {U V : X.Opens}

@@ -40,7 +40,7 @@ instance on ringed topoi — its two arguments may live in different universes �
 reduction map of a thickening of a ringed topos by itself.
 
 `forgetRing_map_id_fSharp` is stated in the spelling its consumers want — the structure map
-read through `AlgebraicGeometry.RingedTopos.forgetRing`, as in
+read through `AlgebraicGeometry.RingedSite.forgetRing`, as in
 `AlgebraicGeometry.RingedToposHom.comp_fSharp_forget` — so that the two ways of writing the
 identity on underlying sheaves of sets never have to be identified inside a proof.
 
@@ -60,7 +60,7 @@ namespace AlgebraicGeometry
 
 namespace RingedToposHom
 
-variable (X : RingedTopos.{v, u, w})
+variable (X : RingedSite.{u, v, w})
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 

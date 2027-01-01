@@ -43,6 +43,9 @@ No covering condition is needed for either statement; it enters only when proper
 glued submodule are deduced from properties of its restrictions.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -56,7 +59,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Restrict
 
 variable {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-  {M : Modules.{u, u} B S hS X.1 X.2}
+  {M : Modules.{u, u} B S hS X.obj X.property}
 
 /-- **The restriction of a submodule along an étale morphism.**  For an étale `g : Y ⟶ X` and a
 submodule `N` of an `𝒪_X`-module `M`, the submodule of the étale pullback `M|_Y` whose sections
@@ -72,7 +75,7 @@ def etaleSubmoduleRestrict (N : M.Submodule) :
   isSheaf := by
     rintro ⟨V⟩ s hs
     refine N.isSheaf (X := op ((smallEtalePostcomp B S hS g hg).obj V)) s ?_
-    refine (SmallEtale.topology B S hS X.1).superset_covering ?_
+    refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
       ((SmallEtale.coverPreserving_smallEtalePostcomp B S hS g hg).cover_preserve hs)
     rintro W w ⟨V', h, w', hh, rfl⟩
     have h' := N.map_mem w'.op hh
@@ -85,7 +88,7 @@ def etaleSubmoduleRestrict (N : M.Submodule) :
 /-- A section of `M|_Y` over a chart `V` lies in `N|_Y` if and only if it lies in `N` over the
 chart `g ∘ V`. -/
 @[simp]
-theorem mem_etaleSubmoduleRestrict_obj (N : M.Submodule) (V : SmallEtale B S hS Y.1)
+theorem mem_etaleSubmoduleRestrict_obj (N : M.Submodule) (V : SmallEtale B S hS Y.obj)
     (s : M.val.obj (op ((smallEtalePostcomp B S hS g hg).obj V))) :
     s ∈ (etaleSubmoduleRestrict B S hS g hg N).obj (op V) ↔
       s ∈ N.obj (op ((smallEtalePostcomp B S hS g hg).obj V)) := Iff.rfl
@@ -107,7 +110,7 @@ def etaleSubmoduleAlong {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : IsEtale
   isSheaf := by
     rintro ⟨V⟩ s hs
     refine N.isSheaf (X := op ((smallEtalePostcomp B S hS k hk).obj V)) s ?_
-    refine (SmallEtale.topology B S hS Z.1).superset_covering ?_
+    refine (SmallEtale.topology B S hS Z.obj).superset_covering ?_
       ((SmallEtale.coverPreserving_smallEtalePostcomp B S hS k hk).cover_preserve hs)
     rintro W w ⟨V', g, w', hg, rfl⟩
     have h' := N.map_mem w'.op hg
@@ -121,7 +124,7 @@ theorem mem_etaleSubmoduleAlong_obj {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z)
     (hk : IsEtale B S hS k.hom) (h : Z ⟶ X) (hh : IsEtale B S hS h.hom)
     (hkh : IsEtale B S hS (k ≫ h).hom)
     (N : ((etaleModulePullback.{u, u} B S hS h hh).obj M).Submodule)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     (s : ((etaleModulePullback.{u, u} B S hS (k ≫ h) hkh).obj M).val.obj (op V)) :
     s ∈ (etaleSubmoduleAlong B S hS k hk h hh hkh N).obj (op V) ↔
       s ∈ N.obj (op ((ringedSitePostcomp B S hS k hk).obj V)) := Iff.rfl
@@ -155,7 +158,7 @@ def etaleSubmoduleCompToIter {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : Is
   isSheaf := by
     rintro ⟨V⟩ s hs
     refine N.isSheaf (X := op V) s ?_
-    refine (SmallEtale.topology B S hS Y.1).superset_covering ?_ hs
+    refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_ hs
     intro W w hw
     exact hw
 
@@ -171,7 +174,7 @@ def etaleSubmoduleIterToComp {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : Is
   isSheaf := by
     rintro ⟨V⟩ s hs
     refine N.isSheaf (X := op V) s ?_
-    refine (SmallEtale.topology B S hS Y.1).superset_covering ?_ hs
+    refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_ hs
     intro W w hw
     exact hw
 
@@ -260,22 +263,23 @@ theorem etaleSubmoduleCongr_restrict {a b : Y ⟶ X} (hab : a = b)
 end Restrict
 
 /-- Restriction along an identity is the identity, on sections of an `𝒪_X`-module. -/
-theorem moduleMap_id_apply {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).Cᵒᵖ) (s : M.val.obj V) :
+theorem moduleMap_id_apply {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).Cᵒᵖ) (s : M.val.obj V) :
     M.val.map (𝟙 V) s = s := by
   simp only [PresheafOfModules.map_id]
   rfl
 
 /-- Restriction along an identity is the identity, on sections over a chart. -/
-theorem moduleMap_id_apply' {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) (s : M.val.obj (op V)) :
+theorem moduleMap_id_apply' {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj
+    X.property)
+    (V : SmallEtale B S hS X.obj) (s : M.val.obj (op V)) :
     M.val.map (𝟙 (op V)) s = s :=
   moduleMap_id_apply B S hS M (op V) s
 
 /-- Restriction along the image of an identity under postcomposition is the identity. -/
 theorem moduleMap_postcomp_id_apply {X Y : AlgebraicSpaces B S hS} (ψ : Y ⟶ X)
-    (hψ : IsEtale B S hS ψ.hom) (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (hψ : IsEtale B S hS ψ.hom) (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     (s : M.val.obj (op ((ringedSitePostcomp B S hS ψ hψ).obj V))) :
     M.val.map ((ringedSitePostcomp B S hS ψ hψ).map (𝟙 V)).op s = s := by
   rw [CategoryTheory.Functor.map_id, op_id]
@@ -285,15 +289,15 @@ section Glue
 
 variable {X : AlgebraicSpaces B S hS} {ι : Type*} (Y : ι → AlgebraicSpaces B S hS)
   (g : ∀ i, Y i ⟶ X) (hg : ∀ i, IsEtale B S hS (g i).hom)
-  {M : Modules.{u, u} B S hS X.1 X.2}
+  {M : Modules.{u, u} B S hS X.obj X.property}
   (N : ∀ i, ((etaleModulePullback.{u, u} B S hS (g i) (hg i)).obj M).Submodule)
 
 /-- **A family of submodules of the restrictions of `M` is compatible** if the restriction along
 every morphism of charts of `X` from a chart of one member to a chart of another carries the
 submodule of the target member into the submodule of the source member. -/
 def EtaleSubmoduleFamily.Compatible : Prop :=
-  ∀ (i j : ι) (V : (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).C)
-    (V' : (smallEtaleRingedSite B S hS (Y j).1 (Y j).2).C)
+  ∀ (i j : ι) (V : (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).C)
+    (V' : (smallEtaleRingedSite B S hS (Y j).obj (Y j).property).C)
     (φ : (ringedSitePostcomp B S hS (g i) (hg i)).obj V ⟶
       (ringedSitePostcomp B S hS (g j) (hg j)).obj V')
     (t : M.val.obj (op ((ringedSitePostcomp B S hS (g j) (hg j)).obj V'))),
@@ -304,7 +308,7 @@ restriction along every chart morphism `gᵢ ∘ V ⟶ T` from a chart of a memb
 submodule of that member. -/
 def etaleSubmoduleGlue : M.Submodule where
   obj T :=
-    { carrier := {s | ∀ (i : ι) (V : (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).C)
+    { carrier := {s | ∀ (i : ι) (V : (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).C)
         (φ : (ringedSitePostcomp B S hS (g i) (hg i)).obj V ⟶ T.unop),
           M.val.map φ.op s ∈ (N i).obj (op V)}
       add_mem' := fun {a b} ha hb i V φ => by
@@ -323,9 +327,9 @@ def etaleSubmoduleGlue : M.Submodule where
   isSheaf := by
     rintro ⟨T⟩ s hs i V φ
     refine (N i).isSheaf (X := op V) (M.val.map φ.op s) ?_
-    have hpb := (SmallEtale.topology B S hS X.1).pullback_stable φ hs
+    have hpb := (SmallEtale.topology B S hS X.obj).pullback_stable φ hs
     have hlift := SmallEtale.smallEtalePostcomp_cover_lift B S hS (g i) (hg i) V _ hpb
-    refine (SmallEtale.topology B S hS (Y i).1).superset_covering ?_ hlift
+    refine (SmallEtale.topology B S hS (Y i).obj).superset_covering ?_ hlift
     intro Z ψ hψ
     change M.val.map ((ringedSitePostcomp B S hS (g i) (hg i)).map ψ).op
       (M.val.map φ.op s) ∈ (N i).obj (op Z)
@@ -338,10 +342,10 @@ def etaleSubmoduleGlue : M.Submodule where
 
 /-- A section of `M` over a chart `T` lies in the glued submodule if and only if its restriction
 along every chart morphism `gᵢ ∘ V ⟶ T` lies in the submodule of the member `i`. -/
-theorem mem_etaleSubmoduleGlue_obj (T : (smallEtaleRingedSite B S hS X.1 X.2).C)
+theorem mem_etaleSubmoduleGlue_obj (T : (smallEtaleRingedSite B S hS X.obj X.property).C)
     (s : M.val.obj (op T)) :
     s ∈ (etaleSubmoduleGlue B S hS Y g hg N).obj (op T) ↔
-      ∀ (i : ι) (V : (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).C)
+      ∀ (i : ι) (V : (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).C)
         (φ : (ringedSitePostcomp B S hS (g i) (hg i)).obj V ⟶ T),
         M.val.map φ.op s ∈ (N i).obj (op V) := Iff.rfl
 

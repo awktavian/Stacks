@@ -138,7 +138,7 @@ theorem extReesLaurent_apply_coeff (W : X.Opens)
     exact (extReesAmbient_zero I n W).symm
   | incl k x =>
     rw [extReesLaurent_incl, ← LaurentPolynomial.single_eq_C_mul_T, AddMonoidAlgebra.coeff_single]
-    show (Finsupp.single k (extReesAmbient I k W x)) n = extReesAmbient I n W
+    change (Finsupp.single k (extReesAmbient I k W x)) n = extReesAmbient I n W
       ((DirectSum.of (fun k => ((extReesGradedAlgebra I).piece k).val.obj (op W)) k x) n)
     by_cases h : k = n
     · subst h
@@ -167,14 +167,14 @@ theorem extReesLaurent_injective (W : X.Opens) : Function.Injective (extReesLaur
 nonzerodivisor is a nonzerodivisor. -/
 theorem isRegular_of_injective {A B : Type*} [Ring A] [CommRing B] (f : A →+* B)
     (hf : Function.Injective f) {a : A} (ha : IsRegular (f a)) : IsRegular a :=
-  ⟨fun x y h => hf (ha.1 (by simpa only [map_mul] using congrArg f h)),
-    fun x y h => hf (ha.2 (by simpa only [map_mul] using congrArg f h))⟩
+  ⟨fun x y h => hf (ha.left (by simpa only [map_mul] using congrArg f h)),
+    fun x y h => hf (ha.right (by simpa only [map_mul] using congrArg f h))⟩
 
 /-- The image of a nonzerodivisor under a ring isomorphism is a nonzerodivisor. -/
 theorem isRegular_map_ringEquiv {A B : Type*} [Ring A] [Ring B] (e : A ≃+* B) {a : A}
     (ha : IsRegular a) : IsRegular (e a) := by
-  exact ⟨fun x y h => e.symm.injective (ha.1 (e.injective (by simpa using h))),
-    fun x y h => e.symm.injective (ha.2 (e.injective (by simpa using h)))⟩
+  exact ⟨fun x y h => e.symm.injective (ha.left (e.injective (by simpa using h))),
+    fun x y h => e.symm.injective (ha.right (e.injective (by simpa using h)))⟩
 
 /-- The image of a nonzerodivisor under a bijective ring map is a nonzerodivisor. -/
 theorem isRegular_map_of_bijective {A B : Type*} [Ring A] [Ring B] (f : A →+* B)
@@ -219,16 +219,16 @@ def paramChartOf (W : X.Opens) :
   ((universalAlgebraMap (extReesSituation I)).right.app (op W)).hom (paramSectionOf I W)
 
 /-- **`t⁻¹` is a nonzerodivisor on every affine chart of the deformation space.** -/
-theorem isRegular_paramChartOf (W : X.affineOpens) : IsRegular (paramChartOf I W.1) := by
+theorem isRegular_paramChartOf (W : X.affineOpens) : IsRegular (paramChartOf I W.val) := by
   have := isIso_universalAlgebraMap_app (extReesSituation I) W
   refine isRegular_map_of_bijective _ (ConcreteCategory.bijective_of_isIso
-    ((universalAlgebraMap (extReesSituation I)).right.app (op W.1))) ?_
+    ((universalAlgebraMap (extReesSituation I)).right.app (op W.val))) ?_
   refine isRegular_map_of_bijective _ (bijective_algebraSheafIso_app
     (ungradedAlgebraSheafIsoGradedAlgebraSheaf X (extReesGradedAlgebra I)
-      (extReesGradedAlgebra_mul_comm I)) W.1) ?_
+      (extReesGradedAlgebra_mul_comm I)) W.val) ?_
   exact isRegular_map_of_bijective _ (bijective_ungradedCommUnit_of_isAffineOpen X
-    (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.2)
-    (isRegular_incl_paramPiece I W.1)
+    (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.property)
+    (isRegular_incl_paramPiece I W.val)
 
 /-- The restriction of the section `t⁻¹` of the ungraded algebra sheaf from `W` to `W' ⊆ W` is the
 section `t⁻¹` over `W'`. -/
@@ -242,7 +242,7 @@ theorem paramUngraded_restrict {W W' : X.Opens} (h : W' ≤ W) :
         (extReesGradedAlgebra_mul_comm I))).naturality (homOfLE h).op)
     ((extReesGradedAlgebra I).toPresheafGradedAlgebra.incl (-1) (paramPiece I W))
   refine hnat.symm.trans ?_
-  show (ungradedCommUnit X (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W').hom
+  change (ungradedCommUnit X (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W').hom
       ((extReesGradedAlgebra I).toPresheafGradedAlgebra.totalRestrict (homOfLE h).op
         ((extReesGradedAlgebra I).toPresheafGradedAlgebra.incl (-1) (paramPiece I W))) = _
   exact congrArg
@@ -285,7 +285,7 @@ theorem paramGlobal_restrict (W : X.Opens) :
     (deformationSpace I).presheaf.map (homOfLE le_top :
         deformationSpaceToBase I ⁻¹ᵁ W ⟶ ⊤).op (paramGlobal I) = paramChartOf I W := by
   refine Eq.trans ?_ (paramChartOf_restrict I (le_top : W ≤ ⊤))
-  show ((deformationSpace I).presheaf.map _ ≫ (deformationSpace I).presheaf.map _).hom _ = _
+  change ((deformationSpace I).presheaf.map _ ≫ (deformationSpace I).presheaf.map _).hom _ = _
   rw [← Functor.map_comp]
   rfl
 
@@ -293,11 +293,11 @@ theorem paramGlobal_restrict (W : X.Opens) :
 theorem zeroScheme_paramGlobal_ideal (W : X.affineOpens) :
     (Stacks.Divisors.zeroScheme (deformationSpace I) (Scheme.unitModule (deformationSpace I))
         (paramGlobal I)).ideal
-        ⟨deformationSpaceToBase I ⁻¹ᵁ W.1,
+        ⟨deformationSpaceToBase I ⁻¹ᵁ W.val,
           Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation I) W⟩ =
-      Ideal.span {paramChartOf I W.1} :=
+      Ideal.span {paramChartOf I W.val} :=
   Stacks.Divisors.zeroScheme_ideal_of_trivialization _ _ _ _ (LinearEquiv.refl _ _) _
-    (paramGlobal_restrict I W.1)
+    (paramGlobal_restrict I W.val)
 
 /-- **`Z(t⁻¹)` is an effective Cartier divisor on the deformation space.** -/
 theorem isEffectiveCartierDivisor_zeroScheme_paramGlobal :
@@ -307,7 +307,7 @@ theorem isEffectiveCartierDivisor_zeroScheme_paramGlobal :
   refine Stacks.Divisors.isEffectiveCartierDivisor_of_forall_exists_affineOpen _ fun x => ?_
   obtain ⟨W, hW⟩ := Stacks.Divisors.exists_affineOpens_mem (deformationSpaceToBase I x)
   exact ⟨_, Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation I) W, hW,
-    paramChartOf I W.1, isRegular_paramChartOf I W, zeroScheme_paramGlobal_ideal I W⟩
+    paramChartOf I W.val, isRegular_paramChartOf I W, zeroScheme_paramGlobal_ideal I W⟩
 
 end Stacks.Deformation
 
@@ -324,7 +324,7 @@ theorem ker_normalConeToDeformation :
         (paramGlobal (coborderIdeal i)) := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
     (fun W : i.coborderRange.toScheme.affineOpens =>
-      (⟨deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.1,
+      (⟨deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.val,
         Stacks.RelativeSpec.isAffineOpen_toBase_preimage (deformationSituation i) W⟩ :
           (deformationSpace (coborderIdeal i)).affineOpens)) ?_ fun W => ?_
   · rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top, Scheme.Hom.preimage_top]

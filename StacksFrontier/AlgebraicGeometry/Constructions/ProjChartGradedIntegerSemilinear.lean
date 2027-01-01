@@ -150,7 +150,7 @@ theorem intChartSection_smul (hd : 0 < d) (n : ℤ) (a : HomogeneousLocalization
     (y : gradedPiece 𝒜 (integerGrading (S := A) 𝒜) f n) :
     intChartSection ψ hf hV hd n
         ⟨HomogeneousLocalization.val a • (y : LocalizedModule.Away f A),
-          smul_mem_gradedPiece 𝒜 _ hf n a y.2⟩
+          smul_mem_gradedPiece 𝒜 _ hf n a y.property⟩
       = (ψ.homogeneousRatios hf hV).lift hd a • intChartSection ψ hf hV hd n y := by
   obtain ⟨i, p, hp, rfl⟩ := HomogeneousLocalization.Away.mk_surjective 𝒜 hf a
   obtain ⟨j, e, he, x, hx, hy⟩ := exists_int_rep hf hd n y

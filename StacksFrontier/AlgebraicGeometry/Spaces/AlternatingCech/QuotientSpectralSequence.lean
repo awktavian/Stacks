@@ -69,7 +69,7 @@ namespace AlgebraicGeometry.Space.SpacesEtale
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (U : SpacesEtale B S hS X)
-    (hsep : IsSeparated B S hS U.1.hom.hom) (p : ℕ)
+    (hsep : IsSeparated B S hS U.obj.hom.hom) (p : ℕ)
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
 
 /-- **`ℱ|_{U_p} ⊗_ℤ ℤ(χ_p)`**: the restriction of `ℱ` to the quotient `U_p = W_p/S_{p+1}`,
@@ -101,7 +101,7 @@ conjunct records the first page in the `Ext` form of [Stacks 0725] out of the te
 @[stacks 0728 "the E₁-page is H^q(U_p, F|_{U_p} ⊗ Z(χ_p)) in every degree q, and the \
 convergence to H^{p+q}(X, F)"]
 theorem exists_alternatingCechQuotientSpectralSequence
-    (hsurj : IsSurjective B S hS U.1.hom.hom)
+    (hsurj : IsSurjective B S hS U.obj.hom.hom)
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1}) :
     ∃ E : CohomologicalSpectralSequence AddCommGrpCat.{u + 2} 1,
       (∀ (p : ℕ) (q : ℤ), Nonempty ((E.page 1).X ((p : ℤ), q) ≅

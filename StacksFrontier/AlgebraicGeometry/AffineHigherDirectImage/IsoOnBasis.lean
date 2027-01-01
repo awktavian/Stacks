@@ -51,8 +51,8 @@ theorem isIso_rightDerivedPlus_pushforward_map_of_isIso_hgroup {F G : X.Modules}
     Stacks.AlgebraicGeometry.MeromorphicConstantModule.isIso_sheafification_map_of_bijective_basis
     (B := (Subtype.val : B → S.Opens)) _ (by rwa [Subtype.range_coe]) _ fun V => ?_
   have h := (NatIso.isIso_map_iff
-    (preimageCohomologyPresheaf_evaluation_iso (Stacks.SchemeCohomology.hom f) V.1 n) φ).2
-      (hiso V.1 V.2)
+    (preimageCohomologyPresheaf_evaluation_iso (Stacks.SchemeCohomology.hom f) V.val n) φ).2
+      (hiso V.val V.property)
   exact (ConcreteCategory.isIso_iff_bijective (C := AddCommGrpCat.{u}) _).1 h
 
 end Stacks.AffineHigherDirectImage

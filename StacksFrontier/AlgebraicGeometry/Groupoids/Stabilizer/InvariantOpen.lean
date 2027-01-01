@@ -39,11 +39,11 @@ private theorem compact_stable_eq_iInter_compact_open
   obtain ⟨V₀, hV₀c, hV₀o, hKV₀, _⟩ :=
     PrespectralSpace.exists_isCompact_and_isOpen_between hK isOpen_univ (Set.subset_univ K)
   refine ⟨I, ⟨⟨V₀, hV₀o, hV₀c, hKV₀⟩⟩, Subtype.val,
-    fun i => ⟨i.2.1, i.2.2.1⟩, ?_⟩
+    fun i => ⟨i.property.1, i.property.2.1⟩, ?_⟩
   obtain ⟨S, hSo, hS⟩ := stableUnderGeneralization_iff_exists_sInter_eq.mp hgen
   apply Set.Subset.antisymm
   · intro x hx
-    exact Set.mem_iInter.mpr (fun i => i.2.2.2 hx)
+    exact Set.mem_iInter.mpr (fun i => i.property.2.2 hx)
   · intro x hx
     rw [← hS]
     refine Set.mem_sInter.mpr (fun U hUS => ?_)
@@ -67,9 +67,9 @@ theorem target_image_source_preimage_eq_iInter_compact_open
       (∀ i, IsOpen (V i) ∧ IsCompact (V i)) ∧
         G.target.left.base '' (G.source.left.base ⁻¹' (W : Set G.objects.left)) = ⋂ i, V i :=
   compact_stable_eq_iInter_compact_open
-    ((QuasiCompact.isCompact_preimage _ W.2 hW).image G.target.left.continuous)
+    ((QuasiCompact.isCompact_preimage _ W.is_open' hW).image G.target.left.continuous)
     ((Flat.generalizingMap G.target.left).stableUnderGeneralization_image
-      (W.2.stableUnderGeneralization.preimage G.source.left.continuous))
+      (W.is_open'.stableUnderGeneralization.preimage G.source.left.continuous))
 
 end AlgebraicGeometry.GroupoidScheme
 

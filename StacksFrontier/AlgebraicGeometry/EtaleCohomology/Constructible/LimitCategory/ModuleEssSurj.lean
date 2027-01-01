@@ -53,9 +53,9 @@ def moduleShriekConstantMapIso (X : B.Scheme) {U U' : SmallEtale B X.obj X.prope
       moduleShriekConstant.{u, u + 1, u + 1} B X Λ U' :=
   letI := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B X Λ
   moduleShriekConstantIsoCopower B X Λ U ≪≫
-    (Sheaf.composeAndSheafify (SmallEtale.topology B X.1 X.property)
+    (Sheaf.composeAndSheafify (SmallEtale.topology B X.obj X.property)
       (ModuleCat.copower (ModuleCat.of Λ (ULift.{max (u + 1) (u + 1)} Λ)))).mapIso
-        ((Sheaf.sheafifiedUliftYoneda.{u + 1} (SmallEtale.topology B X.1 X.property)).mapIso e) ≪≫
+        ((Sheaf.sheafifiedUliftYoneda.{u + 1} (SmallEtale.topology B X.obj X.property)).mapIso e) ≪≫
     (moduleShriekConstantIsoCopower B X Λ U').symm
 
 variable {I : Type u} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
@@ -153,7 +153,7 @@ theorem smallEtaleStagesEssSurj_isConstructibleModuleSheaf [IsNoetherianRing Λ]
       HasCokernel f := fun f => HasCokernels.has_colimit f
   exact PreservesCokernel.iso (smallEtaleStageProjection B (ModuleCat.{u + 1} Λ) Dg c hX j) b ≪≫
     cokernelIsoOfEq hPjb ≪≫ cokernelEpiComp _ _ ≪≫ cokernelCompIsIso _ _ ≪≫
-    cokernelEpiComp eC.hom _ ≪≫ cokernelEpiComp q _ ≪≫ cokernelCompIsIso _ _ ≪≫
+    cokernelEpiComp _ eC.hom ≪≫ cokernelEpiComp _ q ≪≫ cokernelCompIsIso _ _ ≪≫
     (cokernelIsCokernel (kernel.ι p)).coconePointUniqueUpToIso
       (Abelian.epiIsCokernelOfKernel (Fork.ofι (kernel.ι p) (kernel.condition p))
         (kernelIsKernel p))

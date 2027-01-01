@@ -131,13 +131,13 @@ private theorem eq_of_isGenericPoint_image_val {α : Type*} [TopologicalSpace α
     C' = C := by
   have hclosed : IsClosed (Subtype.val '' (C' : Set T)) :=
     hT.isClosedEmbedding_subtypeVal.isClosedMap _
-      (isClosed_of_mem_irreducibleComponents _ C'.2)
+      (isClosed_of_mem_irreducibleComponents _ C'.property)
   have hsub : Subtype.val '' (C : Set T) ⊆ Subtype.val '' (C' : Set T) := by
     rw [← hx]
     exact closure_minimal (Set.singleton_subset_iff.2 hx') hclosed
   have hCC' : (C : Set T) ⊆ (C' : Set T) :=
     (Set.image_subset_image_iff Subtype.val_injective).1 hsub
-  exact Subtype.ext (Set.Subset.antisymm (C.2.2 C'.2.1 hCC') hCC')
+  exact Subtype.ext (Set.Subset.antisymm (C.property.2 C'.property.1 hCC') hCC')
 
 /-- Let `φ` be a continuous open map into a Kolmogorov space, `ξ` a generic point of a subset
 `V` of the target, and assume the irreducible components of `φ ⁻¹' V` are locally finite. Then a
@@ -158,7 +158,7 @@ private theorem isGenericPoint_map_of_isGenericPoint_image_val {α β : Type*}
     (hx : IsGenericPoint x (Subtype.val '' (C : Set (φ ⁻¹' V)))) :
     IsGenericPoint (φ x) V := by
   obtain ⟨c, -, hc⟩ := hx.mem
-  have hxT : x ∈ φ ⁻¹' V := hc ▸ c.2
+  have hxT : x ∈ φ ⁻¹' V := hc ▸ c.property
   obtain ⟨U, hU, hUfin⟩ := hlf x
   obtain ⟨W, hWU, hWopen, hxW⟩ := mem_nhds_iff.1 hU
   set E := {C' : irreducibleComponents (φ ⁻¹' V) | C' ≠ C ∧
@@ -170,7 +170,7 @@ private theorem isGenericPoint_map_of_isGenericPoint_image_val {α β : Type*}
   have hKclosed : IsClosed (⋃ C' ∈ E, Subtype.val '' (C' : Set (φ ⁻¹' V))) :=
     hEfin.isClosed_biUnion fun C' _ =>
       hT.isClosedEmbedding_subtypeVal.isClosedMap _
-        (isClosed_of_mem_irreducibleComponents _ C'.2)
+        (isClosed_of_mem_irreducibleComponents _ C'.property)
   have hxK : x ∉ ⋃ C' ∈ E, Subtype.val '' (C' : Set (φ ⁻¹' V)) := by
     intro hmem
     obtain ⟨C', hC'E, hxC'⟩ := Set.mem_iUnion₂.1 hmem
@@ -227,7 +227,7 @@ theorem IntegralClosedSubspace.isClosedSubspace_preimage (f : X ⟶ Y)
 
 /-- The set of points of the inverse image of an integral closed subspace of `Y` along a
 morphism `f : X ⟶ Y`, that is, the inverse image of its set of points. -/
-abbrev IntegralClosedSubspace.preimagePointSet (f : X ⟶ Y)
+noncomputable abbrev IntegralClosedSubspace.preimagePointSet (f : X ⟶ Y)
     (Z : IntegralClosedSubspace B S hS Y) : Set (points B S hS X) :=
   pointsMap B S hS X f ⁻¹' subspacePointSet B S hS Y Z.subspace
 
@@ -254,10 +254,10 @@ noncomputable def IntegralClosedSubspace.preimageComponentPoints (f : X ⟶ Y)
     (C : irreducibleComponents (Z.preimagePointSet B S hS f)) :
     IrreducibleCloseds (points B S hS X) where
   carrier := Subtype.val '' (C : Set (Z.preimagePointSet B S hS f))
-  isIrreducible' := C.2.1.image _ continuous_subtype_val.continuousOn
+  isIrreducible' := C.property.1.image _ continuous_subtypeVal.continuousOn
   isClosed' :=
     (Z.isClosed_preimagePointSet B S hS f hY).isClosedEmbedding_subtypeVal.isClosedMap _
-      (isClosed_of_mem_irreducibleComponents _ C.2)
+      (isClosed_of_mem_irreducibleComponents _ C.property)
 
 /-- **Stacks 0EPY, second part.** An irreducible component of the inverse image of an integral
 closed subspace of `Y` along a morphism `f : X ⟶ Y`, as an integral closed subspace of a decent

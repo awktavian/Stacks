@@ -56,7 +56,7 @@ theorem Scheme.finite_setOf_forall_specializes_eq {Y : Scheme.{u}} [IsNoetherian
   obtain ⟨𝒮, h𝒮fin, h𝒮closed, h𝒮irred, h𝒮union⟩ :=
     TopologicalSpace.NoetherianSpace.exists_finite_set_isClosed_irreducible hT
   have : Finite 𝒮 := h𝒮fin.to_subtype
-  refine (Set.finite_range fun t : 𝒮 ↦ (h𝒮irred t.1 t.2).genericPoint).subset ?_
+  refine (Set.finite_range fun t : 𝒮 ↦ (h𝒮irred t.val t.property).genericPoint).subset ?_
   rintro z ⟨hzT, hz⟩
   obtain ⟨t, ht𝒮, hzt⟩ : z ∈ ⋃₀ 𝒮 := h𝒮union ▸ hzT
   have hgen : closure ({(h𝒮irred t ht𝒮).genericPoint} : Set Y) = t :=
@@ -80,7 +80,7 @@ theorem Scheme.ringKrullDim_stalk_eq_zero_of_specializes {Y : Scheme.{u}} {t z :
   rw [h1] at h2
   have h3 : Order.coheight t = 0 := by
     by_contra h0
-    have h1' : (1 : ℕ∞) ≤ Order.coheight t := ENat.one_le_iff_ne_zero.mpr h0
+    have h1' : (1 : ℕ∞) ≤ Order.coheight t := Order.one_le_iff_ne_zero.mpr h0
     have : (1 : ℕ∞) + 1 ≤ 1 := (add_le_add_left h1' 1).trans h2
     norm_num at this
   rw [h3]
@@ -92,7 +92,7 @@ theorem Scheme.finite_setOf_ringKrullDim_stalk_eq_zero (Y : Scheme.{u}) [IsNoeth
   refine (Scheme.finite_setOf_forall_specializes_eq Set.univ isClosed_univ).subset
     fun z hz ↦ ⟨trivial, fun t _ htz ↦ ?_⟩
   have hz' : Order.coheight z = 0 := by
-    rw [Set.mem_setOf_eq, ringKrullDim_stalk_eq_coheight] at hz
+    rw [Set.mem_ofPred_eq, ringKrullDim_stalk_eq_coheight] at hz
     exact_mod_cast hz
   exact (htz.antisymm (Order.coheight_eq_zero.mp hz' htz)).eq
 
@@ -294,24 +294,24 @@ theorem descendsAfterFrobenius_of_isNormal {X Y : Scheme.{u}} (f : X ⟶ Y) [Fla
   -- a Frobenius power making `ℰ` free over the local schemes at the points of codimension zero
   let G₀ := (Scheme.finite_setOf_ringKrullDim_stalk_eq_zero Y).toFinset
   choose N₀f hN₀f using fun y : {y : Y // ringKrullDim (Y.presheaf.stalk y) = 0} ↦
-    exists_isFreeOverLocalScheme_of_ringKrullDim_eq_zero f hX hE y.1 y.2
-  let N₀ : ℕ := G₀.attach.sup fun y ↦ N₀f ⟨y.1, by
-    simpa only [G₀, Set.Finite.mem_toFinset, Set.mem_setOf_eq] using y.2⟩
+    exists_isFreeOverLocalScheme_of_ringKrullDim_eq_zero f hX hE y.val y.property
+  let N₀ : ℕ := G₀.attach.sup fun y ↦ N₀f ⟨y.val, by
+    simpa only [G₀, Set.Finite.mem_toFinset, Set.mem_ofPred_eq] using y.property⟩
   have hP₀ : ∀ y : Y, ringKrullDim (Y.presheaf.stalk y) = 0 →
       IsFreeOverLocalScheme f ((frobeniusPullbackIter X p hX N₀).obj E).obj y := by
     intro y hy
     have hyG : y ∈ G₀ := (Set.Finite.mem_toFinset _).mpr hy
     exact (hN₀f ⟨y, hy⟩).frobeniusPullbackIter_mono hX
-      (Finset.le_sup (f := fun y : G₀ ↦ N₀f ⟨y.1, by
-        simpa only [G₀, Set.Finite.mem_toFinset, Set.mem_setOf_eq] using y.2⟩)
+      (Finset.le_sup (f := fun y : G₀ ↦ N₀f ⟨y.val, by
+        simpa only [G₀, Set.Finite.mem_toFinset, Set.mem_ofPred_eq] using y.property⟩)
         (Finset.mem_attach G₀ ⟨y, hyG⟩))
   -- the open set where this holds, and the finitely many points of codimension one outside it
   let O := {s : Y | IsFreeOverLocalScheme f ((frobeniusPullbackIter X p hX N₀).obj E).obj s}
   have hO' : IsOpen O := isOpen_setOf_isFreeOverLocalScheme f _
   let Z₁ := (Scheme.finite_setOf_ringKrullDim_stalk_eq_one_of_notMem O hO' hP₀).toFinset
   choose N₁f hN₁f using fun z : {z : Y // ringKrullDim (Y.presheaf.stalk z) = 1} ↦
-    exists_isFreeOverLocalScheme_of_ringKrullDim_eq_one f hX hE z.1 z.2
-  let N : ℕ := N₀ + Z₁.attach.sup fun z ↦ N₁f ⟨z.1, ((Set.Finite.mem_toFinset _).mp z.2).2⟩
+    exists_isFreeOverLocalScheme_of_ringKrullDim_eq_one f hX hE z.val z.property
+  let N : ℕ := N₀ + Z₁.attach.sup fun z ↦ N₁f ⟨z.val, ((Set.Finite.mem_toFinset _).mp z.property).2⟩
   have hP : ∀ s : Y, ringKrullDim (Y.presheaf.stalk s) ≤ 1 →
       IsFreeOverLocalScheme f ((frobeniusPullbackIter X p hX N).obj E).obj s := by
     intro s hs
@@ -328,7 +328,8 @@ theorem descendsAfterFrobenius_of_isNormal {X Y : Scheme.{u}} (f : X ⟶ Y) [Fla
       have hsZ : s ∈ Z₁ := (Set.Finite.mem_toFinset _).mpr ⟨hsO, hs1⟩
       refine (hN₁f ⟨s, hs1⟩).frobeniusPullbackIter_mono hX ?_
       refine le_trans ?_ (Nat.le_add_left _ N₀)
-      exact Finset.le_sup (f := fun z : Z₁ ↦ N₁f ⟨z.1, ((Set.Finite.mem_toFinset _).mp z.2).2⟩)
+      exact Finset.le_sup (f :=
+          fun z : Z₁ ↦ N₁f ⟨z.val, ((Set.Finite.mem_toFinset _).mp z.property).2⟩)
         (Finset.mem_attach Z₁ ⟨s, hsZ⟩)
   -- the counit of `f^* ⊣ f_*` at `F^{N,*}ℰ` is an isomorphism, by the argument of Tag 0EXG
   let EN := ((frobeniusPullbackIter X p hX N).obj E).obj

@@ -61,11 +61,11 @@ theorem exists_basis_lof [∀ j, FiniteDimensional R (M j)] (a b : ℤ)
   classical
   let J := Σ j : Set.Icc a b, Fin (Module.finrank R (M j))
   let F : J → DirectSum ℤ M := fun t =>
-    DirectSum.lof R ℤ M t.1.1 (Module.finBasis R (M t.1.1) t.2)
+    DirectSum.lof R ℤ M t.1.val (Module.finBasis R (M t.1.val) t.2)
   have hli : LinearIndependent R F := by
     have h := DFinsupp.linearIndependent_single (R := R) (M := M)
       (fun j => Module.finBasis R (M j)) (fun j => (Module.finBasis R (M j)).linearIndependent)
-    refine h.comp (fun t : J => (⟨t.1.1, t.2⟩ : Σ j : ℤ, Fin (Module.finrank R (M j)))) ?_
+    refine h.comp (fun t : J => (⟨t.1.val, t.2⟩ : Σ j : ℤ, Fin (Module.finrank R (M j)))) ?_
     rintro ⟨⟨j, hj⟩, s⟩ ⟨⟨j', hj'⟩, s'⟩ h
     simp only [Sigma.mk.inj_iff] at h
     obtain ⟨rfl, h⟩ := h
@@ -90,8 +90,8 @@ theorem exists_basis_lof [∀ j, FiniteDimensional R (M j)] (a b : ℤ)
         exact Submodule.zero_mem _
   let B₀ := Module.Basis.mk hli fun x _ => hsp x
   let e := Fintype.equivFin J
-  refine ⟨Fintype.card J, fun i => (e.symm i).1.1,
-    fun i => Module.finBasis R (M (e.symm i).1.1) (e.symm i).2, B₀.reindex e, fun i => ?_⟩
+  refine ⟨Fintype.card J, fun i => (e.symm i).1.val,
+    fun i => Module.finBasis R (M (e.symm i).1.val) (e.symm i).2, B₀.reindex e, fun i => ?_⟩
   rw [Module.Basis.reindex_apply, Module.Basis.mk_apply]
 
 /-- **The vectors of degree `m` of a homogeneous basis form a basis of `M_m`.** If the `i`-th

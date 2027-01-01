@@ -105,9 +105,9 @@ theorem isIso_app_smallEtaleAbelianDirectImageStalkMap_of_support (f : Y ⟶ X) 
     (hi : IsClosedImmersion B S hS i.hom) (i' : W ⟶ Y)
     (hi' : IsClosedImmersion B S hS i'.hom) (f' : W ⟶ Z)
     (hf'int : IsIntegralHom B S hS f'.hom) (hf'inj : UniversallyInjective B S hS f'.hom)
-    (hsq : i' ≫ f = f' ≫ i) (w : GeometricPoint B S hS W.1)
-    (K : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
-    (hK : supportOfSheaf B S hS Y.1 K ⊆ Set.range (pointsMap B S hS W.1 i'.hom)) :
+    (hsq : i' ≫ f = f' ≫ i) (w : GeometricPoint B S hS W.obj)
+    (K : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
+    (hK : supportOfSheaf B S hS Y.obj K ⊆ Set.range (pointsMap B S hS W.obj i'.hom)) :
     IsIso ((smallEtaleAbelianDirectImageStalkMap B S hS f
       (geometricPointMap i'.hom w)).app K) := by
   have hf'r := relativelyRepresentable_of_isIntegralHom B S hS f' hf'int

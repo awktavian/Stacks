@@ -769,15 +769,15 @@ theorem isIso_colimit_post_rightDerived_globalSections_of_finite_covers
       hfb i (p i k) (hVle i (p i k) (Sieve.ofArrows_mk (V i) (p i) k)).2
     choose jb cb hcb using hBFactors
     let δ := {z : Σ i : Fin n, Fin (r i) // ja z.1 z.2 = jb z.1 z.2}
-    let cb' (z : δ) : V z.1.1 z.1.2 ⟶ U' (ja z.1.1 z.1.2) :=
-      Eq.mp (congrArg (fun j : Fin n' => V z.1.1 z.1.2 ⟶ U' j) z.2.symm)
-        (cb z.1.1 z.1.2)
+    let cb' (z : δ) : V z.val.1 z.val.2 ⟶ U' (ja z.val.1 z.val.2) :=
+      Eq.mp (congrArg (fun j : Fin n' => V z.val.1 z.val.2 ⟶ U' j) z.property.symm)
+        (cb z.val.1 z.val.2)
     have hEqChoices : ∀ z : δ,
         ∃ (s : ℕ) (W : Fin s → C), (∀ l, W l ∈ B) ∧
-          ∃ (q : ∀ l, W l ⟶ V z.1.1 z.1.2),
-          ∃ hq : ∀ l, q l ≫ ca z.1.1 z.1.2 = q l ≫ cb' z,
+          ∃ (q : ∀ l, W l ⟶ V z.val.1 z.val.2),
+          ∃ hq : ∀ l, q l ≫ ca z.val.1 z.val.2 = q l ≫ cb' z,
             Sheaf.IsLocallySurjective (Sigma.desc fun l =>
-              equalizer.lift (f := (Sheaf.sheafifiedYoneda J).map (ca z.1.1 z.1.2))
+              equalizer.lift (f := (Sheaf.sheafifiedYoneda J).map (ca z.val.1 z.val.2))
                 (g := (Sheaf.sheafifiedYoneda J).map (cb' z))
                 ((Sheaf.sheafifiedYoneda J).map (q l)) (by
                   simpa only [Functor.map_comp] using
@@ -789,43 +789,43 @@ theorem isIso_colimit_post_rightDerived_globalSections_of_finite_covers
       exact ⟨s, W, hW, q, hq, hqsurj⟩
     choose s W hW q hq hqsurj using hEqChoices
     have hcb' (z : δ) :
-        (Sheaf.sheafifiedYoneda J).map (p z.1.1 z.1.2) ≫
-            Sigma.ι A z.1.1 ≫ b' =
-          (Sheaf.sheafifiedYoneda J).map (cb' z) ≫ Sigma.ι A' (ja z.1.1 z.1.2) := by
+        (Sheaf.sheafifiedYoneda J).map (p z.val.1 z.val.2) ≫
+            Sigma.ι A z.val.1 ≫ b' =
+          (Sheaf.sheafifiedYoneda J).map (cb' z) ≫ Sigma.ι A' (ja z.val.1 z.val.2) := by
       rw [show (Sheaf.sheafifiedYoneda J).map (cb' z) ≫
-          Sigma.ι A' (ja z.1.1 z.1.2) =
-          (Sheaf.sheafifiedYoneda J).map (cb z.1.1 z.1.2) ≫
-            Sigma.ι A' (jb z.1.1 z.1.2) from
-          sheafifiedYoneda_map_cast_comp_sigma_ι U' z.2 (cb z.1.1 z.1.2)]
-      exact hcb z.1.1 z.1.2
+          Sigma.ι A' (ja z.val.1 z.val.2) =
+          (Sheaf.sheafifiedYoneda J).map (cb z.val.1 z.val.2) ≫
+            Sigma.ι A' (jb z.val.1 z.val.2) from
+          sheafifiedYoneda_map_cast_comp_sigma_ι U' z.property (cb z.val.1 z.val.2)]
+      exact hcb z.val.1 z.val.2
     let Tidx := Σ z : δ, Fin (s z)
     let X : Tidx → C := fun t => W t.1 t.2
     let L := ∐ fun t : Tidx => (Sheaf.sheafifiedYoneda J).obj (X t)
-    let pK (t : Tidx) : X t ⟶ U t.1.1.1 := q t.1 t.2 ≫ p t.1.1.1 t.1.1.2
+    let pK (t : Tidx) : X t ⟶ U t.1.val.1 := q t.1 t.2 ≫ p t.1.val.1 t.1.val.2
     let vK (t : Tidx) : (Sheaf.sheafifiedYoneda J).obj (X t) ⟶ K :=
-      (Sheaf.sheafifiedYoneda J).map (pK t) ≫ Sigma.ι A t.1.1.1 ≫ e.inv
+      (Sheaf.sheafifiedYoneda J).map (pK t) ≫ Sigma.ι A t.1.val.1 ≫ e.inv
     have hvEq (t : Tidx) : vK t ≫ a = vK t ≫ b := by
       apply (cancel_mono e'.hom).1
-      change (Sheaf.sheafifiedYoneda J).map (pK t) ≫ Sigma.ι A t.1.1.1 ≫ a' =
-        (Sheaf.sheafifiedYoneda J).map (pK t) ≫ Sigma.ι A t.1.1.1 ≫ b'
+      change (Sheaf.sheafifiedYoneda J).map (pK t) ≫ Sigma.ι A t.1.val.1 ≫ a' =
+        (Sheaf.sheafifiedYoneda J).map (pK t) ≫ Sigma.ι A t.1.val.1 ≫ b'
       rcases t with ⟨z, l⟩
       dsimp only [pK]
       rw [Functor.map_comp]
       simp only [Category.assoc]
       calc
         (Sheaf.sheafifiedYoneda J).map (q z l) ≫
-            ((Sheaf.sheafifiedYoneda J).map (p z.1.1 z.1.2) ≫
-              Sigma.ι A z.1.1 ≫ a') =
+            ((Sheaf.sheafifiedYoneda J).map (p z.val.1 z.val.2) ≫
+              Sigma.ι A z.val.1 ≫ a') =
           (Sheaf.sheafifiedYoneda J).map (q z l) ≫
-            ((Sheaf.sheafifiedYoneda J).map (ca z.1.1 z.1.2) ≫
-              Sigma.ι A' (ja z.1.1 z.1.2)) := by rw [hca]
+            ((Sheaf.sheafifiedYoneda J).map (ca z.val.1 z.val.2) ≫
+              Sigma.ι A' (ja z.val.1 z.val.2)) := by rw [hca]
         _ = (Sheaf.sheafifiedYoneda J).map (q z l) ≫
             ((Sheaf.sheafifiedYoneda J).map (cb' z) ≫
-              Sigma.ι A' (ja z.1.1 z.1.2)) := by
+              Sigma.ι A' (ja z.val.1 z.val.2)) := by
               simp only [← Functor.map_comp_assoc, hq]
         _ = (Sheaf.sheafifiedYoneda J).map (q z l) ≫
-            ((Sheaf.sheafifiedYoneda J).map (p z.1.1 z.1.2) ≫
-              Sigma.ι A z.1.1 ≫ b') := by rw [hcb']
+            ((Sheaf.sheafifiedYoneda J).map (p z.val.1 z.val.2) ≫
+              Sigma.ι A z.val.1 ≫ b') := by rw [hcb']
     let v (t : Tidx) : (Sheaf.sheafifiedYoneda J).obj (X t) ⟶ equalizer a b :=
       equalizer.lift (vK t) (hvEq t)
     let f : L ⟶ equalizer a b := Sigma.desc v

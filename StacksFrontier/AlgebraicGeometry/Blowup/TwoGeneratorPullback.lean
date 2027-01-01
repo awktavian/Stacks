@@ -192,7 +192,7 @@ theorem tensorExceptionalHom_mem (d : ℕ) {q : MvPolynomial (Fin 2) (centerRing
       Stacks.ProjBaseChange.grading (modificationSubmoduleGrading A f₁ f₂)
         (centerRing A f₁ f₂) d := by
   have hsum : tensorExceptionalHom A f₁ f₂ q = ∑ m ∈ q.support,
-      tensorExceptionalHom A f₁ f₂ (MvPolynomial.monomial m (MvPolynomial.coeff m q)) := by
+      tensorExceptionalHom A f₁ f₂ (MvPolynomial.monomial m (q.coeff m)) := by
     rw [← map_sum, ← MvPolynomial.as_sum]
   rw [hsum]
   refine Submodule.sum_mem _ fun m hm ↦ ?_
@@ -211,7 +211,7 @@ theorem tensorExceptionalHom_exceptionalTensorHom
       AlgHom.id (centerRing A f₁ f₂) _ := by
     refine Algebra.TensorProduct.ext_ring (AlgHom.ext fun b ↦ ?_)
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective b
-    show tensorExceptionalHom A f₁ f₂ (exceptionalTensorHom A f₁ f₂ (1 ⊗ₜ[A] _)) = _
+    change tensorExceptionalHom A f₁ f₂ (exceptionalTensorHom A f₁ f₂ (1 ⊗ₜ[A] _)) = _
     rw [exceptionalTensorHom_tmul_one, tensorExceptionalHom_map]
     rfl
   exact congr($key x)
@@ -223,7 +223,7 @@ theorem exceptionalTensorHom_tensorExceptionalHom
   have key : (exceptionalTensorHom A f₁ f₂).comp (tensorExceptionalHom A f₁ f₂) =
       AlgHom.id (centerRing A f₁ f₂) _ := by
     refine MvPolynomial.algHom_ext fun i ↦ ?_
-    show exceptionalTensorHom A f₁ f₂ (tensorExceptionalHom A f₁ f₂ (MvPolynomial.X i)) = _
+    change exceptionalTensorHom A f₁ f₂ (tensorExceptionalHom A f₁ f₂ (MvPolynomial.X i)) = _
     rw [tensorExceptionalHom, MvPolynomial.aeval_X, exceptionalTensorHom_tmul_one,
       MvPolynomial.map_X]
     rfl
@@ -278,7 +278,7 @@ theorem irrelevant_le_map_exceptionalSubmoduleGradedHom :
   have hax : exceptionalSubmoduleGradedHom A f₁ f₂ (a : modificationRing A f₁ f₂) = x :=
     congrArg Subtype.val ha
   have ha' : (a : modificationRing A f₁ f₂) ∈ modificationSubmoduleGrading A f₁ f₂ i :=
-    (Stacks.GradedRegrading.mem_congr (coe_modificationSubmoduleGrading A f₁ f₂)).mp a.2
+    (Stacks.GradedRegrading.mem_congr (coe_modificationSubmoduleGrading A f₁ f₂)).mp a.property
   exact hax ▸ Ideal.mem_map_of_mem _ (mem_irrelevant_of_mem _ hi ha')
 
 /-- On degree-zero parts, the comparison isomorphism carries the structure map of the base change
@@ -290,7 +290,7 @@ theorem gradedZeroRingHom_exceptionalTensorGradedHom_comp :
             (centerRing A f₁ f₂) 0)) =
       centerRingHom A f₁ f₂ := by
   refine RingHom.ext fun s ↦ Subtype.ext ?_
-  show exceptionalTensorHom A f₁ f₂
+  change exceptionalTensorHom A f₁ f₂
     (algebraMap (centerRing A f₁ f₂) (centerRing A f₁ f₂ ⊗[A] modificationRing A f₁ f₂) s) =
       MvPolynomial.C s
   rw [AlgHom.commutes]

@@ -48,7 +48,8 @@ theorem exists_eq_comp_sliceElementsComparison {U : BigFppfOver B S hS}
     {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (θ : (schemeFibredCategory B S hS U).val ⥤ᵇ (fibredCategory B S hS W).val) :
     ∃ ψ : yoneda.obj U ⟶ W,
-      θ = BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS ψ).1.hom := by
+      θ = BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS
+          ψ).val.hom := by
   let θ' : (fibredCategory B S hS (yoneda.obj U)).val ⥤ᵇ (fibredCategory B S hS W).val :=
     BasedFunctor.comp ⟨(PresheafOfCategories.sliceElementsEquivalenceOver U).inv.functor,
       (PresheafOfCategories.sliceElementsEquivalenceOver U).inv.w⟩ θ
@@ -59,7 +60,7 @@ theorem exists_eq_comp_sliceElementsComparison {U : BigFppfOver B S hS}
   refine Functor.IsFiberedInSets.eq_of_obj_eq _ _ _ _ θ.w
     (BasedFunctor.comp (sliceElementsComparison B S hS U)
       (associatedMap B S hS
-        (PresheafOfCategories.natTransOfBasedFunctor θ'.toFunctor θ'.w)).1.hom).w
+        (PresheafOfCategories.natTransOfBasedFunctor θ'.toFunctor θ'.w)).val.hom).w
     (fun z => ?_)
   exact (obj_eq_mk_natTransOfBasedFunctor θ' ((sliceElementsComparison B S hS U).obj z)).trans
     (associatedMap_obj B S hS _ _).symm
@@ -68,7 +69,7 @@ theorem exists_eq_comp_sliceElementsComparison {U : BigFppfOver B S hS}
 `yoneda U ⟶ W`. -/
 theorem comp_sliceElementsComparison_obj {U : BigFppfOver B S hS}
     {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (ψ : yoneda.obj U ⟶ W) (z : Over U) :
-    (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS ψ).1.hom).obj z =
+    (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS ψ).val.hom).obj z =
       ⟨z.left, Discrete.mk (ψ.app (op z.left) z.hom)⟩ :=
   associatedMap_obj B S hS ψ ((sliceElementsComparison B S hS U).obj z)
 
@@ -77,9 +78,10 @@ theorem comp_sliceElementsComparison_obj {U : BigFppfOver B S hS}
 private theorem app_eq_of_comp_sliceElementsComparison_obj_eq {U : BigFppfOver B S hS}
     {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (ψ₁ ψ₂ : yoneda.obj U ⟶ W) {V : BigFppfOver B S hS}
     (x y : V ⟶ U)
-    (h : (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS ψ₁).1.hom).obj
+    (h : (BasedFunctor.comp (sliceElementsComparison B S hS U)
+        (associatedMap B S hS ψ₁).val.hom).obj
         (Over.mk x) =
-      (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS ψ₂).1.hom).obj
+      (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS ψ₂).val.hom).obj
         (Over.mk y)) : ψ₁.app (op V) x = ψ₂.app (op V) y := by
   rw [comp_sliceElementsComparison_obj, comp_sliceElementsComparison_obj] at h
   injection h with hb hf
@@ -89,9 +91,10 @@ private theorem app_eq_of_comp_sliceElementsComparison_obj_eq {U : BigFppfOver B
 at the tautological object. -/
 theorem eq_of_comp_sliceElementsComparison_obj_eq {U : BigFppfOver B S hS}
     {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (ψ₁ ψ₂ : yoneda.obj U ⟶ W)
-    (h : (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS ψ₁).1.hom).obj
+    (h : (BasedFunctor.comp (sliceElementsComparison B S hS U)
+        (associatedMap B S hS ψ₁).val.hom).obj
         (Over.mk (𝟙 U)) =
-      (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS ψ₂).1.hom).obj
+      (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS ψ₂).val.hom).obj
         (Over.mk (𝟙 U))) : ψ₁ = ψ₂ := by
   exact yonedaEquiv.injective (app_eq_of_comp_sliceElementsComparison_obj_eq _ _ _ _ h)
 
@@ -107,16 +110,17 @@ variable {𝒳 : AlgebraicStacks.{u, w} B S hS} (K : WellNighAffineChart.{u, w} 
 theorem baseChart_comp_fst :
     BasedFunctor.comp (K.baseChart ha hpb.w).hom
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).1 K.moduliMap.hom).fst.hom = baseFst pr₁ e := rfl
+        (associatedMap B S hS a.hom).val K.moduliMap.hom).fst.hom = baseFst pr₁ e := rfl
 
 include hpb in
 /-- **A 1-morphism from `T ×_M 𝒳` to an algebraic space, restricted to `U'`, identifies `s'` and
 `t'`.** -/
 theorem yoneda_comp_eq_of_baseChart {W : AlgebraicSpaces B S hS} (ψ : yoneda.obj U' ⟶ W.obj)
     (g : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val ⥤ᵇ (fibredCategory B S hS W.obj).val)
+        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val ⥤ᵇ
+            (fibredCategory B S hS W.obj).val)
     (hψ : BasedFunctor.comp (K.baseChart ha hpb.w).hom g =
-      BasedFunctor.comp (sliceElementsComparison B S hS U') (associatedMap B S hS ψ).1.hom)
+      BasedFunctor.comp (sliceElementsComparison B S hS U') (associatedMap B S hS ψ).val.hom)
     {V' : BigFppfOver B S hS} (s' t' : V' ⟶ U') (ρ : V' ⟶ K.V)
     (hs : s' ≫ pr₂ = ρ ≫ K.s) (ht : t' ≫ pr₂ = ρ ≫ K.t) (hpr : s' ≫ pr₁ = t' ≫ pr₁) :
     yoneda.map s' ≫ ψ = yoneda.map t' ≫ ψ := by
@@ -133,9 +137,9 @@ theorem yoneda_comp_eq_of_baseChart {W : AlgebraicSpaces B S hS} (ψ : yoneda.ob
 /-- The first leg followed by the 1-morphism attached to `h : Y' ⟶ W` is the 1-morphism attached to
 the composite `U' ⟶ T ≅ Y' ⟶ W`. -/
 theorem baseFst_comp_associatedMap {W : AlgebraicSpaces B S hS} (h : Y' ⟶ W) :
-    BasedFunctor.comp (baseFst pr₁ e) (associatedMap B S hS h.hom).1.hom =
+    BasedFunctor.comp (baseFst pr₁ e) (associatedMap B S hS h.hom).val.hom =
       BasedFunctor.comp (sliceElementsComparison B S hS U')
-        (associatedMap B S hS (yoneda.map pr₁ ≫ e.inv ≫ h.hom)).1.hom := by
+        (associatedMap B S hS (yoneda.map pr₁ ≫ e.inv ≫ h.hom)).val.hom := by
   rw [← Category.assoc, associatedMap_comp]
   rfl
 
@@ -151,7 +155,7 @@ theorem isCategoricalModuliSpaceIn_baseChange
       ∀ ψ : U' ⟶ Z, s' ≫ ψ = t' ≫ ψ → ∃! h : T ⟶ Z, pr₁ ≫ h = ψ) :
     IsCategoricalModuliSpaceIn B S hS (fun W => Space.IsAffineSpace B S hS W.obj) Y'
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).1 K.moduliMap.hom).fst := by
+        (associatedMap B S hS a.hom).val K.moduliMap.hom).fst := by
   refine ⟨⟨T, hT, ⟨e⟩⟩, fun W hW g => ?_⟩
   obtain ⟨Z, hZ, ⟨eW⟩⟩ := hW
   obtain ⟨ψ, hψ⟩ := exists_eq_comp_sliceElementsComparison
@@ -164,29 +168,29 @@ theorem isCategoricalModuliSpaceIn_baseChange
   obtain ⟨h₀, hh₀, hu⟩ := hmod Z hZ ψ₀ hinv
   let h : Y' ⟶ W := ObjectProperty.homMk (e.hom ≫ yoneda.map h₀ ≫ eW.inv)
   have hψh : yoneda.map pr₁ ≫ e.inv ≫ h.hom = ψ := by
-    show yoneda.map pr₁ ≫ e.inv ≫ e.hom ≫ yoneda.map h₀ ≫ eW.inv = ψ
+    change yoneda.map pr₁ ≫ e.inv ≫ e.hom ≫ yoneda.map h₀ ≫ eW.inv = ψ
     rw [Iso.inv_hom_id_assoc, ← Category.assoc, ← yoneda.map_comp, hh₀, hψ₀, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]
   have key : BasedFunctor.comp (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).1 K.moduliMap.hom).fst.hom
-      (associatedMap B S hS h.hom).1.hom = g.hom := by
+        (associatedMap B S hS a.hom).val K.moduliMap.hom).fst.hom
+      (associatedMap B S hS h.hom).val.hom = g.hom := by
     refine K.baseChart_ext ha hpb _ _ (Eq.trans ?_ hψ.symm)
-    show BasedFunctor.comp (BasedFunctor.comp (K.baseChart ha hpb.w).hom
+    change BasedFunctor.comp (BasedFunctor.comp (K.baseChart ha hpb.w).hom
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-          (associatedMap B S hS a.hom).1 K.moduliMap.hom).fst.hom)
-      (associatedMap B S hS h.hom).1.hom = _
+          (associatedMap B S hS a.hom).val K.moduliMap.hom).fst.hom)
+      (associatedMap B S hS h.hom).val.hom = _
     rw [K.baseChart_comp_fst ha hpb, baseFst_comp_associatedMap, hψh]
   refine ⟨h, ⟨eqToIso (Bicategory.InducedBicategory.hom_ext key)⟩, ?_⟩
   rintro h' ⟨i⟩
   have key' : BasedFunctor.comp (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).1 K.moduliMap.hom).fst.hom
-      (associatedMap B S hS h'.hom).1.hom = g.hom :=
+        (associatedMap B S hS a.hom).val K.moduliMap.hom).fst.hom
+      (associatedMap B S hS h'.hom).val.hom = g.hom :=
     basedFunctor_eq_of_basedNatTrans i.hom.hom
   have hψh' : yoneda.map pr₁ ≫ e.inv ≫ h'.hom = ψ := by
     refine eq_of_comp_sliceElementsComparison_obj_eq _ _ ?_
     rw [← baseFst_comp_associatedMap, ← K.baseChart_comp_fst ha hpb, ← hψ]
     exact congrArg (fun L : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val ⥤ᵇ
+        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val ⥤ᵇ
           (fibredCategory B S hS W.obj).val =>
       L.obj ((K.baseChart ha hpb.w).hom.obj (Over.mk (𝟙 U')))) key'
   let h'₀ : T ⟶ Z := yoneda.preimage (e.inv ≫ h'.hom ≫ eW.hom)
@@ -195,7 +199,7 @@ theorem isCategoricalModuliSpaceIn_baseChange
     rw [yoneda.map_comp, hh'₀, hψ₀, ← hψh']
     simp only [Category.assoc])
   apply ObjectProperty.hom_ext
-  show h'.hom = e.hom ≫ yoneda.map h₀ ≫ eW.inv
+  change h'.hom = e.hom ≫ yoneda.map h₀ ≫ eW.inv
   rw [← hu h'₀ hfac, hh'₀]
   simp
 

@@ -32,6 +32,13 @@ Stacks 0DKL.
   isomorphism on cohomology in high degrees.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
@@ -39,10 +46,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -57,7 +60,7 @@ under the strong monoidal functor `Lg^*` of the exact pairing of `K` and `K^∨`
 @[instance_reducible]
 def smallEtaleDerivedPullbackDualExactPairing (g : Y' ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K) :
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K) :
     @ExactPairing _ _ (smallEtaleDerivedMonoidal Y')
       ((smallEtaleDerivedModulePullback B S hS g).obj K)
       ((smallEtaleDerivedModulePullback B S hS g).obj (smallEtaleDerivedDual B S hS Y K)) :=
@@ -96,7 +99,7 @@ being right duals of `Lg^*K` (`Lg^*K^∨` through `smallEtaleDerivedPullbackDual
 `(Lg^*K)^∨` because `Lg^*K` is perfect, Stacks 08H6), and right duals being unique. -/
 def smallEtaleDerivedPullbackDualIso (g : Y' ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K) :
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K) :
     (smallEtaleDerivedModulePullback B S hS g).obj (smallEtaleDerivedDual B S hS Y K) ≅
       smallEtaleDerivedDual B S hS Y' ((smallEtaleDerivedModulePullback B S hS g).obj K) :=
   @rightDualIso _ _ (smallEtaleDerivedMonoidal Y') _ _ _

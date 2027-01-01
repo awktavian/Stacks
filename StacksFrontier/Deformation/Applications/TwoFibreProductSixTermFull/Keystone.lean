@@ -153,8 +153,8 @@ arrows agree after precomposition with it; there the chase is the four hypothese
 is how a conjugation relation at the dual numbers is carried to the re-based square-zero
 extension, where the boundary map is built. -/
 public theorem conj_of_map (P : ChosenPushforwardsAt p x) {U V : Under (p.obj x)} (ψ : U ⟶ V)
-    {Z Z' : F} {A : (P.obj U).1 ⟶ (P.obj U).1} {A' : (P.obj V).1 ⟶ (P.obj V).1}
-    {D : (P.obj V).1 ⟶ Z} {Dd : (P.obj U).1 ⟶ Z'} {m : Z' ⟶ Z}
+    {Z Z' : F} {A : (P.obj U).val ⟶ (P.obj U).val} {A' : (P.obj V).val ⟶ (P.obj V).val}
+    {D : (P.obj V).val ⟶ Z} {Dd : (P.obj U).val ⟶ Z'} {m : Z' ⟶ Z}
     {θ : Z ⟶ Z} {θd : Z' ⟶ Z'}
     (hA : P.map ψ ≫ A' = A ≫ P.map ψ) (hD : P.map ψ ≫ D = Dd ≫ m)
     (hAd : A ≫ Dd = Dd ≫ θd) (hm : m ≫ θ = θd ≫ m)
@@ -307,7 +307,7 @@ public theorem eqToHom_comp_squareZeroCross {A B : ArtinianLocalAlgCat.{u, max v
       ((squareZeroAlgFunctor.{u, v, w} A).obj M).right) :
     eqToHom h ≫ squareZeroCross.{u, v, w} A M = squareZeroCross.{u, v, w} B M := by
   refine ArtinianLocalAlgCat.hom_ext (AlgHom.ext fun t => ?_)
-  show (squareZeroCross.{u, v, w} A M).hom ((eqToHom h).hom t) =
+  change (squareZeroCross.{u, v, w} A M).hom ((eqToHom h).hom t) =
     (squareZeroCross.{u, v, w} B M).hom t
   rw [squareZeroCross_hom, squareZeroCross_hom]
   exact eq_of_heq (hom_eqToHom_apply_heq.{u, v, w} h t)
@@ -323,8 +323,8 @@ pushforwards at the extension read as an algebra under the base to
 and the chosen inclusion of `f(y₀)` is strongly cocartesian, so it is enough that they agree
 after precomposition with it. -/
 public theorem map_cross_comp_boundaryCompareFst
-    (H₃ : (PF.obj (squareZeroUnder.{u, v, w} (f ⋙ pF) y₀ M)).1 ≅
-      f.obj (QH.obj (squareZeroUnder.{u, v, w} (f ⋙ pF) y₀ M)).1)
+    (H₃ : (PF.obj (squareZeroUnder.{u, v, w} (f ⋙ pF) y₀ M)).val ≅
+      f.obj (QH.obj (squareZeroUnder.{u, v, w} (f ⋙ pF) y₀ M)).val)
     (hi₃ : PF.inclusion (squareZeroUnder.{u, v, w} (f ⋙ pF) y₀ M) ≫ H₃.hom =
       f.map (QH.inclusion (squareZeroUnder.{u, v, w} (f ⋙ pF) y₀ M)))
     (hl₃ : pF.IsHomLift (𝟙 (squareZeroUnder.{u, v, w} (f ⋙ pF) y₀ M).right) H₃.hom) :
@@ -419,8 +419,8 @@ pushforward of `w₀`**, at the re-based square-zero extension. Both are codomai
 cocartesian arrows out of `y₀` lifting the structure arrow of that extension. -/
 public noncomputable def crossCompareFst :
     (QH.obj
-        (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj w₀.x) M)).1 ≅
-      (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).1.x :=
+        (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj w₀.x) M)).val ≅
+      (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).val.x :=
   letI := QH.inclusion_cocartesian
     (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj w₀.x) M)
   letI := isStronglyCocartesian_of_isCofiberedInGroupoids hcofH
@@ -464,8 +464,8 @@ public theorem isHomLift_crossCompareFst :
 pushforward of `w₀`**, at the re-based square-zero extension. -/
 public noncomputable def crossCompareSnd :
     (QG.obj
-        (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj w₀.y) M)).1 ≅
-      (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).1.y :=
+        (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj w₀.y) M)).val ≅
+      (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).val.y :=
   letI := QG.inclusion_cocartesian
     (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj w₀.y) M)
   letI := isStronglyCocartesian_of_isCofiberedInGroupoids hcofG
@@ -536,28 +536,28 @@ public theorem boundaryCompare_comp_crossCompare_eq
     (boundaryCompareFst.{u, v, w} f QH PF hcofF M).hom ≫
         f.map (crossCompareFst.{u, v, w} f g PW M QH hcofH).hom ≫
           (PW.obj
-              (squareZeroCrossUnder.{u, v, w} w₀.base M)).1.iso.hom =
+              (squareZeroCrossUnder.{u, v, w} w₀.base M)).val.iso.hom =
       (boundaryCompareSnd.{u, v, w} f g (w₀.hy.trans w₀.hx.symm)
           (isHomLift_fibreProduct_iso_hom.{u, v, w} pF f g w₀) QG PF hcofF
           M).hom ≫
         g.map (crossCompareSnd.{u, v, w} f g PW M QG hcofG).hom := by
   have hWb : (TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g).obj
-      (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).1 =
+      (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).val =
       (squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M :=
-    (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).2
+    (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).property
   have hLv : pF.IsHomLift
       (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
       ((boundaryCompareFst.{u, v, w} f QH PF hcofF M).hom ≫
         f.map (crossCompareFst.{u, v, w} f g PW M QH hcofH).hom ≫
           (PW.obj
-              (squareZeroCrossUnder.{u, v, w} w₀.base M)).1.iso.hom) := by
+              (squareZeroCrossUnder.{u, v, w} w₀.base M)).val.iso.hom) := by
     have h1 :=
       (isHomLift_boundaryCompareFst.{u, v, w} f QH PF hcofF M).1
     have h2 := isHomLift_map_of_comp f
       (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
       (crossCompareFst.{u, v, w} f g PW M QH hcofH).hom
       (isHomLift_crossCompareFst.{u, v, w} f g PW M QH hcofH)
-    have h3 := (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).1.vertical
+    have h3 := (PW.obj (squareZeroCrossUnder.{u, v, w} w₀.base M)).val.vertical
     exact @IsHomLift.comp_lift_id_right' _ _ _ _ pF _ _ _ _ _ _ _ h1 _ _
       (@IsHomLift.comp_lift_id_right' _ _ _ _ pF _ _ _ _ _ _ _ h2 _ _ h3)
   have hRv : pF.IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
@@ -584,7 +584,7 @@ public theorem boundaryCompare_comp_crossCompare_eq
     (isHomLift_fibreProduct_iso_hom.{u, v, w} pF f g w₀) QG PF hcofF M).hom with hcc
   set u₁ := f.map (crossCompareFst.{u, v, w} f g PW M QH hcofH).hom with hu₁
   set u₂ := g.map (crossCompareSnd.{u, v, w} f g PW M QG hcofG).hom with hu₂
-  set WI := (PW.obj T).1.iso.hom with hWI
+  set WI := (PW.obj T).val.iso.hom with hWI
   have hb : PF.inclusion U ≫ bb = f.map (QH.inclusion U) :=
     inclusion_comp_boundaryCompareFst_hom.{u, v, w} f QH PF hcofF M
   have hc : PF.inclusion U ≫ cc = w₀.iso.hom ≫ g.map (QG.inclusion V) :=

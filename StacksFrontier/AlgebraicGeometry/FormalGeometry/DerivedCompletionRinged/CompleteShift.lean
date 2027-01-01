@@ -70,16 +70,24 @@ restriction to the slice is exact. -/
 theorem isDerivedComplete_shiftFunctor_obj (X : RingedSite.{u, v, r})
     (I : SheafOfModules.Submodule
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
-    {K : DerivedCategory
-      (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))} (n : ℤ)
+    {K : haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+      haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+      DerivedCategory (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))}
+    (n : ℤ)
     (hK : IsDerivedComplete.{u, v, r, w} X I K) :
+    haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+    haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
     IsDerivedComplete.{u, v, r, w} X I (K⟦n⟧) := by
+  have := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+  have := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
   intro U f hf
+  have := hasSheafifyAddCommGroup.{max u v, v, max u v w} (X.J.over U)
+  have := wEqualsLocallyBijectiveAddCommGroup.{max u v, v, max u v w} (X.J.over U)
   let R := ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).over U
   let A := SheafOfModules.{max u v w} R
   let : Linear (CatCenter A) A := Linear.ofRingMorphism (RingHom.id (CatCenter A))
   let : ∀ V : (Over U)ᵒᵖ, IsMulCommutative (R.obj.obj V) := fun V ↦ by
-    show IsMulCommutative (X.O.obj.obj (Opposite.op V.unop.left))
+    change IsMulCommutative (X.O.obj.obj (Opposite.op V.unop.left))
     infer_instance
   let F := SheafOfModules.overFunctor.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) U
   obtain ⟨hAdd, hLim, hColim, hProducts, hComplete⟩ := hK U f hf
@@ -98,16 +106,24 @@ the shift by `ℤ`. -/
 instance (X : RingedSite.{u, v, r})
     (I : SheafOfModules.Submodule
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
-    ObjectProperty.IsStableUnderShift (IsDerivedComplete.{u, v, r, w} X I) ℤ where
-  isStableUnderShiftBy n := ⟨fun _ hK ↦ isDerivedComplete_shiftFunctor_obj X I n hK⟩
+    haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+    haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+    ObjectProperty.IsStableUnderShift (IsDerivedComplete.{u, v, r, w} X I) ℤ :=
+  haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+  haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+  { isStableUnderShiftBy n := ⟨fun _ hK ↦ isDerivedComplete_shiftFunctor_obj X I n hK⟩ }
 
 /-- Derived completeness along a sheaf of ideals, as a property of objects of `D(𝒪)` closed
 under isomorphism. -/
 instance (X : RingedSite.{u, v, r})
     (I : SheafOfModules.Submodule
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
-    ObjectProperty.IsClosedUnderIsomorphisms (IsDerivedComplete.{u, v, r, w} X I) where
-  of_iso e hK := (isDerivedComplete_iff_of_iso X I e).mp hK
+    haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+    haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+    ObjectProperty.IsClosedUnderIsomorphisms (IsDerivedComplete.{u, v, r, w} X I) :=
+  haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+  haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+  { of_iso e hK := (isDerivedComplete_iff_of_iso X I e).mp hK }
 
 end AlgebraicGeometry.RingedSite
 

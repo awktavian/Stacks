@@ -18,21 +18,12 @@ map of Stacks 0DJ7 of the second square of stalk rings, at the base changes of t
 * `AlgebraicGeometry.Space.isIso_geometricStalkBaseChangeCohomologyMap_iff_of_isEtale_square`
 -/
 
-/- Instances that come into scope here only through the base versions of imported modules,
-and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 @[expose] public noncomputable section
 
 open CategoryTheory
 open RingTheory.TorIndependence
 
 universe u
-
-/- A module imported on the base (`Stacks.Cohomology.SiteModules.moduleSheavesAbelian`, through
-`StacksFrontier.AlgebraicGeometry.Spaces.Perfect.TorIndependentDerivedPullback`) gives `Abelian` for
-these categories of modules at a universe join that is never the one used here. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -48,10 +39,10 @@ variable {X X' Y Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' :
 /-- **The square of geometric stalk rings of a commutative square, with transported points.**
 For a commutative square and geometric points `p`, `q`, `y` equal to the images of `x̄'`, going
 round by `X` and going round by `Y'` give the same homomorphism `𝒪_{Y,y} ⟶ 𝒪_{X',x̄'}`. -/
-theorem stalkStructureMap_cube (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.1)
-    (p : GeometricPoint B S hS X.1) (hp : p = geometricPointMap g'.hom x')
-    (q : GeometricPoint B S hS Y'.1) (hq : q = geometricPointMap f'.hom x')
-    (y : GeometricPoint B S hS Y.1) (hy₁ : y = geometricPointMap f.hom p)
+theorem stalkStructureMap_cube (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.obj)
+    (p : GeometricPoint B S hS X.obj) (hp : p = geometricPointMap g'.hom x')
+    (q : GeometricPoint B S hS Y'.obj) (hq : q = geometricPointMap f'.hom x')
+    (y : GeometricPoint B S hS Y.obj) (hy₁ : y = geometricPointMap f.hom p)
     (hy₂ : y = geometricPointMap g.hom q) :
     (eqToHom (congrArg (fun z => geometricStalkRing B S hS (X := X) z) hp) ≫
         stalkStructureMap B S hS g' x').hom.comp
@@ -67,8 +58,8 @@ theorem stalkStructureMap_cube (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B 
 
 /-- `AlgebraicGeometry.Space.stalkStructureMap_cube` when only the first leg carries a transport
 of points. -/
-theorem stalkStructureMap_cube_left (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.1)
-    (p : GeometricPoint B S hS X.1) (hp : p = geometricPointMap g'.hom x')
+theorem stalkStructureMap_cube_left (w : g' ≫ f = f' ≫ g) (x' : GeometricPoint B S hS X'.obj)
+    (p : GeometricPoint B S hS X.obj) (hp : p = geometricPointMap g'.hom x')
     (hy : geometricPointMap f.hom p = geometricPointMap g.hom (geometricPointMap f'.hom x')) :
     (eqToHom (congrArg (fun z => geometricStalkRing B S hS (X := X) z) hp) ≫
         stalkStructureMap B S hS g' x').hom.comp (stalkStructureMap B S hS f p).hom =
@@ -84,7 +75,7 @@ end Cube
 /-- The homomorphism of geometric stalk rings of an étale morphism, after a transport of the
 point, is bijective. -/
 theorem bijective_eqToHom_comp_stalkStructureMap {X X' : AlgebraicSpaces B S hS} (φ : X' ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS X'.1) (p : GeometricPoint B S hS X.1)
+    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS X'.obj) (p : GeometricPoint B S hS X.obj)
     (h : p = geometricPointMap φ.hom y) :
     Function.Bijective (eqToHom (congrArg (fun z => geometricStalkRing B S hS (X := X) z) h) ≫
       stalkStructureMap B S hS φ y).hom := by
@@ -108,7 +99,7 @@ theorem isIso_geometricStalkBaseChangeCohomologyMap_iff_of_isEtale_square
     (hfa : f₁ ≫ b = a ≫ f) (hgb : g₁ ≫ b = c ≫ g) (hfc : f₁' ≫ c = a' ≫ f')
     (ha' : g₁' ≫ a = a' ≫ g') (hae : IsEtale B S hS a.hom) (hbe : IsEtale B S hS b.hom)
     (hce : IsEtale B S hS c.hom) (hae' : IsEtale B S hS a'.hom)
-    (x : GeometricPoint B S hS X₁'.1)
+    (x : GeometricPoint B S hS X₁'.obj)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K') (n : ℤ) :

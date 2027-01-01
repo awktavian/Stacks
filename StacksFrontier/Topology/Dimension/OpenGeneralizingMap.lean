@@ -116,15 +116,15 @@ theorem topologicalKrullDim_image_eq_of_isOpen
     topologicalKrullDim (↥W) = topologicalKrullDim (↥(f '' W)) := by
   have : QuasiSober (↥W) := hW.isOpenEmbedding_subtypeVal.quasiSober
   have : QuasiSober (↥(f '' W)) := (hop W hW).isOpenEmbedding_subtypeVal.quasiSober
-  let g : ↥W → ↥(f '' W) := fun a ↦ ⟨f a.1, ⟨a.1, a.2, rfl⟩⟩
-  have hgcont : Continuous g := (hf.comp continuous_subtype_val).subtype_mk _
+  let g : ↥W → ↥(f '' W) := fun a ↦ ⟨f a.val, ⟨a.val, a.property, rfl⟩⟩
+  have hgcont : Continuous g := (hf.comp continuous_subtypeVal).subtype_mk _
   have hgsurj : Function.Surjective g := by
     rintro ⟨y, ⟨a, ha, rfl⟩⟩
     exact ⟨⟨a, ha⟩, rfl⟩
   have hglift : GeneralizingMap g := by
     intro a y hspec
     obtain ⟨a', ha', hfa'⟩ := hlift ((subtype_specializes_iff y (g a)).mp hspec)
-    exact ⟨⟨a', ha'.mem_open hW a.2⟩,
+    exact ⟨⟨a', ha'.mem_open hW a.property⟩,
       (subtype_specializes_iff _ a).mpr ha', Subtype.ext hfa'⟩
   have hgnc : ∀ ⦃a b : ↥W⦄, a ⤳ b → g a = g b → a = b := fun a b hab heq ↦
     Subtype.ext (hnc ((subtype_specializes_iff a b).mp hab) (congrArg Subtype.val heq))
@@ -144,20 +144,20 @@ theorem topologicalKrullDimAt_eq_of_isOpenMap_of_generalizingMap
   unfold topologicalKrullDimAt
   refine le_antisymm (le_iInf fun V ↦ ?_) (le_iInf fun W ↦ ?_)
   · calc (⨅ W : {W : Set X // a ∈ W ∧ IsOpen W}, topologicalKrullDim (↥W.val))
-        ≤ topologicalKrullDim (↥(f ⁻¹' V.1)) :=
-          iInf_le _ (⟨f ⁻¹' V.1, V.2.1, V.2.2.preimage hf⟩ :
+        ≤ topologicalKrullDim (↥(f ⁻¹' V.val)) :=
+          iInf_le _ (⟨f ⁻¹' V.val, V.property.1, V.property.2.preimage hf⟩ :
             {W : Set X // a ∈ W ∧ IsOpen W})
-      _ = topologicalKrullDim (↥(f '' (f ⁻¹' V.1))) :=
-          topologicalKrullDim_image_eq_of_isOpen f hf hop hlift hnc (V.2.2.preimage hf)
-      _ ≤ topologicalKrullDim (↥V.1) :=
+      _ = topologicalKrullDim (↥(f '' (f ⁻¹' V.val))) :=
+          topologicalKrullDim_image_eq_of_isOpen f hf hop hlift hnc (V.property.2.preimage hf)
+      _ ≤ topologicalKrullDim (↥V.val) :=
           (IsEmbedding.inclusion
-            (Set.image_preimage_subset f V.1)).isInducing.topologicalKrullDim_le
+            (Set.image_preimage_subset f V.val)).isInducing.topologicalKrullDim_le
   · calc (⨅ V : {V : Set Y // f a ∈ V ∧ IsOpen V}, topologicalKrullDim (↥V.val))
-        ≤ topologicalKrullDim (↥(f '' W.1)) :=
-          iInf_le _ (⟨f '' W.1, ⟨a, W.2.1, rfl⟩, hop W.1 W.2.2⟩ :
+        ≤ topologicalKrullDim (↥(f '' W.val)) :=
+          iInf_le _ (⟨f '' W.val, ⟨a, W.property.1, rfl⟩, hop W.val W.property.2⟩ :
             {V : Set Y // f a ∈ V ∧ IsOpen V})
-      _ = topologicalKrullDim (↥W.1) :=
-          (topologicalKrullDim_image_eq_of_isOpen f hf hop hlift hnc W.2.2).symm
+      _ = topologicalKrullDim (↥W.val) :=
+          (topologicalKrullDim_image_eq_of_isOpen f hf hop hlift hnc W.property.2).symm
 
 end Topology
 

@@ -35,9 +35,9 @@ That source is `ι ⋙ (Tot(- ⊗_O -) ⋙ (whiskeringRight _ _ _).obj Q)`, i.e.
 coherence on cochain complexes followed by `CategoryTheory.Functor.CommShift₂.postcompInt` and
 `precomp₁`.  Instance search does not cross the first step unaided, because `tensorComplex` is a
 plain `def` and so is not unfolded when the discrimination tree is consulted;
-`tensorComplex_commShift₂Int` crosses it with the coherence of the copy
-`CategoryTheory.Functor.map₂HomologicalComplexReg` that `tensorComplex` unfolds to, and instance
-search at the unfolded spelling of the composite does the rest.
+`tensorComplex_commShift₂Int` crosses it with the coherence of Mathlib's
+`CategoryTheory.Functor.map₂CochainComplex` that `tensorComplex` unfolds to, and instance search
+at the unfolded spelling of the composite does the rest.
 
 **Exactness is the part that is not a descent.**
 `CategoryTheory.Localization.isTriangulated_objCommShift` reduces each exactness goal to the
@@ -78,51 +78,6 @@ universe c u d
 
 namespace Stacks.SheafOfModules
 
-/-! ### The shift compatibility of `bifunctorPhiFactors`, read at the copy
-
-`Stacks.SheafOfModules.Tensor.tensorComplex` unfolds to
-`CategoryTheory.Functor.map₂HomologicalComplexReg`, Mathlib's
-`CategoryTheory.Functor.map₂HomologicalComplex` with the regular-hinted copies
-`HomologicalComplex.mapBifunctorReg` and `HomologicalComplex.mapBifunctorMapReg` as objects and
-morphisms, while `Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors` and
-`bifunctorPhiRFactors` are stated with Mathlib's. The exactness proofs below need the
-compatibility of these two isomorphisms with the shifts when their targets are read at the copy.
-The two lemmas state it for an arbitrary bifunctor, where the kernel compares the copy with
-Mathlib's spelling without evaluating a tensor product. They exist only because of the copies of
-`StacksFrontier/Algebra/Homology/MapBifunctorReg.lean`, and go away with them. -/
-
-namespace Tensor.Reduction
-
-variable {A B D : Type*} [Category A] [Category B] [Category D]
-  [Preadditive A] [Preadditive B] [Preadditive D]
-  (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
-  [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
-      (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
-    K₁.HasMapBifunctorReg K₂ F (ComplexShape.up ℤ)]
-
-/-- `bifunctorPhiFactors F G` commutes with the shifts when its target `Tot(F(G, -)) ⋙ quotient`
-carries the shift of the copy `CategoryTheory.Functor.map₂HomologicalComplexReg`. -/
-theorem bifunctorPhiFactors_commShift_reg (G : HomologicalComplex A (ComplexShape.up ℤ)) :
-    letI := bifunctorXi F G
-    NatTrans.CommShift (Iso.hom
-      (Y := (F.map₂HomologicalComplexReg (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-        (ComplexShape.up ℤ)).obj G ⋙ HomotopyCategory.quotient D (ComplexShape.up ℤ))
-      (bifunctorPhiFactors F G)) ℤ :=
-  Quotient.liftCommShift_compatibility _ _ _ _
-
-/-- `bifunctorPhiFactors_commShift_reg` for the right factor: `bifunctorPhiRFactors F G`
-commutes with the shifts when its target `Tot(F(-, G)) ⋙ quotient` carries the shift of the
-copy. -/
-theorem bifunctorPhiRFactors_commShift_reg (G : HomologicalComplex B (ComplexShape.up ℤ)) :
-    letI := bifunctorXiR F G
-    NatTrans.CommShift (Iso.hom
-      (Y := (F.map₂HomologicalComplexReg (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-        (ComplexShape.up ℤ)).flip.obj G ⋙ HomotopyCategory.quotient D (ComplexShape.up ℤ))
-      (bifunctorPhiRFactors F G)) ℤ :=
-  Quotient.liftCommShift_compatibility _ _ _ _
-
-end Tensor.Reduction
-
 variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -130,7 +85,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{c, u, u, u, u} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
   [HasDerivedCategory.{d}
     (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))]
@@ -142,7 +97,9 @@ attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.tensorComplex
 shifts in both variables, with Mathlib's sign coherence. -/
 instance tensorComplex_commShift₂Int :
     (Stacks.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
-  Functor.map₂HomologicalComplexReg_commShift₂Int _
+  -- a type ascription: `inferInstanceAs` costs ten times as many heartbeats here
+  (inferInstance :
+    (Stacks.SheafOfModules.Tensor.sheafTensor X.O).map₂CochainComplex.CommShift₂Int)
 
 /-- The functor sending a K-flat complex `K` and a complex `L` to the image of `Tot(K ⊗_O L)` in
 the derived category commutes with the shifts in both variables. -/
@@ -172,7 +129,7 @@ instance complexSubcategoryQuotient_commShift :
     ((kFlatComplexes X).ι ⋙
       HomotopyCategory.quotient
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))
-        (ComplexShape.up ℤ)) (fun Y ↦ Y.2)) ℤ
+        (ComplexShape.up ℤ)) (fun Y ↦ Y.property)) ℤ
 
 /-- The isomorphism of `complexSubcategoryQuotient_commShift` is itself compatible with the
 shifts. -/
@@ -181,7 +138,7 @@ instance complexSubcategoryQuotient_liftCompιIso_commShift :
       ((kFlatComplexes X).ι ⋙
         HomotopyCategory.quotient
           (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))
-          (ComplexShape.up ℤ)) (fun Y ↦ Y.2)).hom ℤ :=
+          (ComplexShape.up ℤ)) (fun Y ↦ Y.property)).hom ℤ :=
   Functor.CommShift.ofComp_compatibility _ _
 
 /-- The comparison of the two factorisations of `Pc.ι ⋙ Q` is compatible with the shifts. -/
@@ -194,7 +151,7 @@ instance complexSubcategoryQuotientCompIso_commShift :
           ((kFlatComplexes X).ι ⋙
             HomotopyCategory.quotient
               (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))
-              (ComplexShape.up ℤ)) (fun Y ↦ Y.2)).hom DerivedCategory.Qh ≫
+              (ComplexShape.up ℤ)) (fun Y ↦ Y.property)).hom DerivedCategory.Qh ≫
         (Functor.associator _ _ _).hom ≫
         Functor.whiskerLeft _ (DerivedCategory.quotientCompQhIso
           (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))).hom :=
@@ -227,18 +184,10 @@ instance derivedTensorBifunctor_isTriangulated_obj
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) Â.obj
       have := Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhi_isTriangulated
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) Â.obj
-      -- `bifunctorPhiFactors` with its target at `tensorComplex`: instance search compares the
-      -- functors of the composites below at implicit transparency, where `tensorComplex` unfolds
-      -- to the copy but not to Mathlib's `map₂HomologicalComplex`.
-      let φ : HomotopyCategory.quotient _ (ComplexShape.up ℤ) ⋙
-            Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhi
-              (Stacks.SheafOfModules.Tensor.sheafTensor X.O) Â.obj ≅
-          (Stacks.SheafOfModules.Tensor.tensorComplex X.O).obj Â.obj ⋙
-            HomotopyCategory.quotient _ (ComplexShape.up ℤ) :=
-        Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors
-          (Stacks.SheafOfModules.Tensor.sheafTensor X.O) Â.obj
-      have : NatTrans.CommShift φ.hom ℤ :=
-        Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors_commShift_reg _ Â.obj
+      have : NatTrans.CommShift
+          (Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors
+            (Stacks.SheafOfModules.Tensor.sheafTensor X.O) Â.obj).hom ℤ :=
+        Quotient.liftCommShift_compatibility _ _ _ _
       let : ((derivedTensorBifunctor X).obj ((kFlatComplexQ X).obj Â)).CommShift ℤ :=
         Functor.commShiftOfLocalization DerivedCategory.Q
           (HomologicalComplex.quasiIso
@@ -276,7 +225,9 @@ instance derivedTensorBifunctor_isTriangulated_obj
           (Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhi
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) Â.obj ⋙ DerivedCategory.Qh) :=
         ⟨(Functor.associator _ _ _).symm ≪≫
-          Functor.isoWhiskerRight φ DerivedCategory.Qh ≪≫
+          Functor.isoWhiskerRight
+            (Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors
+              (Stacks.SheafOfModules.Tensor.sheafTensor X.O) Â.obj) DerivedCategory.Qh ≪≫
           Functor.associator _ _ _ ≪≫
           Functor.isoWhiskerLeft
             ((Stacks.SheafOfModules.Tensor.tensorComplex X.O).obj Â.obj)
@@ -316,7 +267,10 @@ instance derivedTensorBifunctor_isTriangulated_obj
                 ((Stacks.SheafOfModules.Tensor.tensorComplex X.O).obj Â.obj)
                 (DerivedCategory.quotientCompQhIso _).inv ≫
               (Functor.associator _ _ _).inv) ≫
-            Functor.whiskerRight φ.inv DerivedCategory.Qh) ≫
+            Functor.whiskerRight
+              (Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors
+                (Stacks.SheafOfModules.Tensor.sheafTensor X.O) Â.obj).inv
+              DerivedCategory.Qh) ≫
             (Functor.associator _ _ _).hom :=
         rfl
       have : NatTrans.CommShift
@@ -427,17 +381,10 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) B
       have := Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiR_isTriangulated
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) B
-      -- `bifunctorPhiRFactors` with its target at `tensorComplex`, as in
-      -- `derivedTensorBifunctor_isTriangulated_obj`.
-      let φ : HomotopyCategory.quotient _ (ComplexShape.up ℤ) ⋙
-            Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiR
-              (Stacks.SheafOfModules.Tensor.sheafTensor X.O) B ≅
-          (Stacks.SheafOfModules.Tensor.tensorComplex X.O).flip.obj B ⋙
-            HomotopyCategory.quotient _ (ComplexShape.up ℤ) :=
-        Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiRFactors
-          (Stacks.SheafOfModules.Tensor.sheafTensor X.O) B
-      have : NatTrans.CommShift φ.hom ℤ :=
-        Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiRFactors_commShift_reg _ B
+      have : NatTrans.CommShift
+          (Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiRFactors
+            (Stacks.SheafOfModules.Tensor.sheafTensor X.O) B).hom ℤ :=
+        Quotient.liftCommShift_compatibility _ _ _ _
       let : ((derivedTensorBifunctor X).flip.obj (DerivedCategory.Q.obj B)).CommShift ℤ :=
         Functor.commShiftOfLocalization (kFlatComplexQ X) (kFlatComplexQuasiIso X) ℤ
           ((kFlatTensorToDerived X).flip.obj B)
@@ -472,13 +419,15 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
               ((kFlatComplexes X).ι ⋙
                 HomotopyCategory.quotient
                   (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))
-                  (ComplexShape.up ℤ)) (fun Y ↦ Y.2))
+                  (ComplexShape.up ℤ)) (fun Y ↦ Y.property))
             (Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiR
               (Stacks.SheafOfModules.Tensor.sheafTensor X.O) B ⋙ DerivedCategory.Qh) ≪≫
           Functor.associator _ _ _ ≪≫
           Functor.isoWhiskerLeft (kFlatComplexes X).ι
             ((Functor.associator _ _ _).symm ≪≫
-              Functor.isoWhiskerRight φ DerivedCategory.Qh ≪≫
+              Functor.isoWhiskerRight
+                (Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiRFactors
+                  (Stacks.SheafOfModules.Tensor.sheafTensor X.O) B) DerivedCategory.Qh ≪≫
               Functor.associator _ _ _ ≪≫
               Functor.isoWhiskerLeft
                 ((Stacks.SheafOfModules.Tensor.tensorComplex X.O).flip.obj B)
@@ -515,7 +464,10 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
                       ((Stacks.SheafOfModules.Tensor.tensorComplex X.O).flip.obj B)
                       (DerivedCategory.quotientCompQhIso _).inv ≫
                     (Functor.associator _ _ _).inv) ≫
-                  Functor.whiskerRight φ.inv DerivedCategory.Qh) ≫
+                  Functor.whiskerRight
+                    (Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiRFactors
+                      (Stacks.SheafOfModules.Tensor.sheafTensor X.O) B).inv
+                    DerivedCategory.Qh) ≫
                   (Functor.associator _ _ _).hom) ≫
               (Functor.associator _ _ _).inv) ≫
             Functor.whiskerRight
@@ -523,7 +475,7 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
                 ((kFlatComplexes X).ι ⋙
                   HomotopyCategory.quotient
                     (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))
-                    (ComplexShape.up ℤ)) (fun Y ↦ Y.2)).inv
+                    (ComplexShape.up ℤ)) (fun Y ↦ Y.property)).inv
               (Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiR
                 (Stacks.SheafOfModules.Tensor.sheafTensor X.O) B ⋙
                   DerivedCategory.Qh)) ≫

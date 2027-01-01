@@ -91,9 +91,9 @@ def smallEtaleBaseChangeSchemeHomEquiv (U : SmallEtale B X.obj X.property)
           B.inclusion.map U.obj.hom ≫ B.inclusion.map f} where
   toFun k := ⟨baseChangeSchemeHom f U V k, baseChangeSchemeHom_comp f U V k⟩
   invFun m := (smallEtaleBaseChangeOverHomEquiv f U V).symm
-    (Over.homMk (B.inclusion.preimage m.1) (by
+    (Over.homMk (B.inclusion.preimage m.val) (by
       refine B.inclusion.map_injective ?_
-      rw [B.inclusion.map_comp, B.inclusion.map_preimage, m.2, Over.map_obj_hom,
+      rw [B.inclusion.map_comp, B.inclusion.map_preimage, m.property, Over.map_obj_hom,
         B.inclusion.map_comp]))
   left_inv k := by
     refine Eq.trans (congrArg (smallEtaleBaseChangeOverHomEquiv f U V).symm ?_)
@@ -104,16 +104,16 @@ def smallEtaleBaseChangeSchemeHomEquiv (U : SmallEtale B X.obj X.property)
     refine Subtype.ext ?_
     change B.inclusion.map
       ((smallEtaleBaseChangeOverHomEquiv f U V) ((smallEtaleBaseChangeOverHomEquiv f U V).symm
-        (Over.homMk (B.inclusion.preimage m.1) _))).left = m.1
+        (Over.homMk (B.inclusion.preimage m.val) _))).left = m.val
     rw [(smallEtaleBaseChangeOverHomEquiv f U V).apply_symm_apply]
-    exact B.inclusion.map_preimage m.1
+    exact B.inclusion.map_preimage m.val
 
 /-- The morphism of schemes underlying `smallEtaleBaseChangeSchemeHomEquiv f U V k` is
 `baseChangeSchemeHom f U V k`. -/
 @[simp]
 theorem smallEtaleBaseChangeSchemeHomEquiv_apply_coe (U : SmallEtale B X.obj X.property)
     (V : SmallEtale B Y.obj Y.property) (k : U ⟶ (smallEtaleBaseChange B f).obj V) :
-    (smallEtaleBaseChangeSchemeHomEquiv f U V k).1 = baseChangeSchemeHom f U V k :=
+    (smallEtaleBaseChangeSchemeHomEquiv f U V k).val = baseChangeSchemeHom f U V k :=
   rfl
 
 /-- **The universal property of the fibre product is natural in the chart**, before passing to
@@ -141,9 +141,9 @@ with `k`. -/
 theorem smallEtaleBaseChangeSchemeHomEquiv_naturality
     {U U' : SmallEtale B X.obj X.property} (k : U' ⟶ U)
     (V : SmallEtale B Y.obj Y.property) (g : U ⟶ (smallEtaleBaseChange B f).obj V) :
-    (smallEtaleBaseChangeSchemeHomEquiv f U' V (k ≫ g)).1 =
+    (smallEtaleBaseChangeSchemeHomEquiv f U' V (k ≫ g)).val =
       (SmallEtale.toScheme B X.obj X.property).map k ≫
-        (smallEtaleBaseChangeSchemeHomEquiv f U V g).1 := by
+        (smallEtaleBaseChangeSchemeHomEquiv f U V g).val := by
   rw [smallEtaleBaseChangeSchemeHomEquiv_apply_coe,
     smallEtaleBaseChangeSchemeHomEquiv_apply_coe]
   change B.inclusion.map (smallEtaleBaseChangeOverHomEquiv f U' V (k ≫ g)).left = _
@@ -199,13 +199,13 @@ def baseChangeHomEquivSolutions (U : SmallEtale B X.obj X.property) :
 morphism of schemes `smallEtaleBaseChangeSchemeHomEquiv f U V g`. -/
 theorem baseChangeHomEquivSolutions_apply_coe (U : SmallEtale B X.obj X.property)
     (g : U ⟶ (smallEtaleBaseChange B f).obj V) (i : Fin n) :
-    (baseChangeHomEquivSolutions f V P pres U g).1 i =
+    (baseChangeHomEquivSolutions f V P pres U g).val i =
       (Stacks.EtaleCohomology.homOverEquivSolutions
         ((SmallEtale.toScheme B X.obj X.property).obj U)
         ((SmallEtale.toScheme B Y.obj Y.property).obj V)
         (B.inclusion.map V.obj.hom)
         (B.inclusion.map U.obj.hom ≫ B.inclusion.map f) P pres
-        (smallEtaleBaseChangeSchemeHomEquiv f U V g)).1 i :=
+        (smallEtaleBaseChangeSchemeHomEquiv f U V g)).val i :=
   rfl
 
 /-- **The base change `X ×_Y V` is a solution presentation on the source.**  This is the lower
@@ -229,7 +229,7 @@ def baseChangeSolutionPresentation :
       ((SmallEtale.toScheme B X.obj X.property).obj U')
       ((SmallEtale.toScheme B Y.obj Y.property).obj V)
       (B.inclusion.map V.obj.hom)
-      (B.inclusion.map U'.obj.hom ≫ B.inclusion.map f) P pres m).1 i) ?_
+      (B.inclusion.map U'.obj.hom ≫ B.inclusion.map f) P pres m).val i) ?_
     exact Subtype.ext (smallEtaleBaseChangeSchemeHomEquiv_naturality f k V g)
 
 /-- The object of `baseChangeSolutionPresentation f V P pres` is the base change `X ×_Y V`. -/

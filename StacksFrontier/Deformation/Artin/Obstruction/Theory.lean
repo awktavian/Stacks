@@ -152,7 +152,7 @@ public def kernelObj (t : DeformationSituation B S hS a) : ModuleCat.{u} a.carri
 /-- The element of `A'` underlying an element of the kernel of a deformation situation. -/
 public def kernelVal (t : DeformationSituation B S hS a) (z : (t.kernelObj : Type u)) :
     t.top.carrier :=
-  z.1
+  z.val
 
 end DeformationSituation
 
@@ -180,15 +180,15 @@ public structure Hom (P Q : AffineObject B S hS p) where
   /-- The underlying map of `S`-algebras. -/
   alg : SiteAlgebra.Hom P.alg Q.alg
   /-- The morphism of the fibred category. -/
-  objMap : Q.obj.1 ⟶ P.obj.1
+  objMap : Q.obj.val ⟶ P.obj.val
   /-- It lifts the morphism of spectra. -/
   objMap_isHomLift : p.IsHomLift alg.specMap objMap
 
 /-- The identity morphism of an object over an `S`-algebra. -/
 public abbrev Hom.id (P : AffineObject B S hS p) : Hom P P where
   alg := SiteAlgebra.Hom.id P.alg
-  objMap := 𝟙 P.obj.1
-  objMap_isHomLift := IsHomLift.id P.obj.2
+  objMap := 𝟙 P.obj.val
+  objMap_isHomLift := IsHomLift.id P.obj.property
 
 /-- The composition of two morphisms of objects over `S`-algebras. -/
 public abbrev Hom.comp {P Q R : AffineObject B S hS p} (h : Hom P Q) (k : Hom Q R) :

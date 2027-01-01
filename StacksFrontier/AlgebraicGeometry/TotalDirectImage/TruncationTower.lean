@@ -58,8 +58,8 @@ theorem hasEnoughObjects_of_isBasis {T : Type u} [TopologicalSpace T] {B : Set (
     (hB : Opens.IsBasis B) :
     (Opens.grothendieckTopology T).HasEnoughObjects (· ∈ B) := by
   intro U
-  refine ⟨{V : Opens T // V ∈ B ∧ V ≤ U}, fun i ↦ i.1, fun i ↦ homOfLE i.2.2, ?_,
-    fun i ↦ i.2.1⟩
+  refine ⟨{V : Opens T // V ∈ B ∧ V ≤ U}, fun i ↦ i.val, fun i ↦ homOfLE i.property.2, ?_,
+    fun i ↦ i.property.1⟩
   refine (Opens.mem_grothendieckTopology T).2 fun x hx ↦ ?_
   obtain ⟨V, hV, hxV, hVU⟩ := (Opens.isBasis_iff_nbhd.mp hB) hx
   exact ⟨V, homOfLE hVU, (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨V, hV, hVU⟩, 𝟙 V, by simp⟩, hxV⟩

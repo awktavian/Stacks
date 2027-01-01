@@ -44,6 +44,16 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation`.
 * [Stacks Project, Tag 04BD](https://stacks.math.columbia.edu/tag/04BD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -105,7 +115,7 @@ objects of `CRIS(X/S)`, is a global section of the pullback `u^* N`. -/
 def changeBaseBigSections (N : SmallSite.BigModuleSheaf S') (x : N.sections) :
     ((changeBaseBigModulePullback S S' f g h).obj N).sections :=
   ⟨fun A => x.val (op ((changeBase S S' f g h).obj A.unop)),
-    fun {_ _} k => x.2 ((changeBase S S' f g h).op.map k)⟩
+    fun {_ _} k => x.property ((changeBase S S' f g h).op.map k)⟩
 
 variable {S S' f g h}
 

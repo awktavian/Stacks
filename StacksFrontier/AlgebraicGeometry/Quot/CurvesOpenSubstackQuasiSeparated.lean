@@ -64,7 +64,7 @@ def isomSpaceFullSubcategoryIso (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (hQ : IsAlgebraicStack.{u, w} B S hS (fullSubcategoryBased 𝒳 Q))
     (U : BigFppfOver B S hS) (x y : (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val.val.p.Fiber U) :
     isomSpace B S hS (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val U x y ≅
-      isomSpace B S hS 𝒳.val U ⟨x.1.obj, x.2⟩ ⟨y.1.obj, y.2⟩ :=
+      isomSpace B S hS 𝒳.val U ⟨x.val.obj, x.property⟩ ⟨y.val.obj, y.property⟩ :=
   letI : (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val.val.p.IsFibered :=
     (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val.isFiberedInGroupoids.isFibered
   letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
@@ -98,7 +98,7 @@ theorem prop_relocalizeToYoneda_isomSpace_fullSubcategory_iff
     P (OverShriek.relocalizeToYoneda U.hom
         (isomSpace B S hS (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val U x y)) ↔
       P (OverShriek.relocalizeToYoneda U.hom
-        (isomSpace B S hS 𝒳.val U ⟨x.1.obj, x.2⟩ ⟨y.1.obj, y.2⟩)) := by
+        (isomSpace B S hS 𝒳.val U ⟨x.val.obj, x.property⟩ ⟨y.val.obj, y.property⟩)) := by
   rw [← OverShriek.relocalizePresheafFunctor_map_comp_relocalizeToYoneda U.hom
     (isomSpaceFullSubcategoryIso B S hS 𝒳 Q hQ U x y).hom]
   exact P.cancel_left_of_respectsIso _ _
@@ -119,8 +119,8 @@ quasi-separated being separated (Stacks 0DPN, 0DPP), both in the sense of Stacks
 theorem isQuasiSeparated_curvesSmallOpenSubstack_of_isQuasiCompact_isomSpace
     {P : ObjectProperty (CurveFamily B hZ)} (hP : IsOpenCurvesLocus B hZ P)
     (hqc : ∀ {U : BigFppfOver B integerBase hZ} (y₁ y₂ : (curvesSmall B hZ).val.p.Fiber U),
-      P (ShrinkHoms.fromShrinkHoms y₁.1 : CurveFamily B hZ) →
-      P (ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ) →
+      P (ShrinkHoms.fromShrinkHoms y₁.val : CurveFamily B hZ) →
+      P (ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ) →
       Space.IsQuasiCompact B integerBase hZ (OverShriek.relocalizeToYoneda U.hom
         (Stack.isomSpace B integerBase hZ (curvesSmall B hZ) U y₁ y₂))) :
     Stack.AlgebraicStacks.IsQuasiSeparated B integerBase hZ
@@ -129,11 +129,11 @@ theorem isQuasiSeparated_curvesSmallOpenSubstack_of_isQuasiCompact_isomSpace
   set W := curvesSmallOpenSubstack B hZ h hP
   have hmem : ∀ {U : BigFppfOver B integerBase hZ}
       (x : W.toAlgebraicStack.val.val.p.Fiber U),
-      P (ShrinkHoms.fromShrinkHoms x.1.obj : CurveFamily B hZ) := fun x =>
+      P (ShrinkHoms.fromShrinkHoms x.val.obj : CurveFamily B hZ) := fun x =>
     have := W.strictlyFull
     (curvesSmallOpenSubstack_property_iff B hZ h hP _).1
-      (W.property.prop_of_iso ((curvesSmallEquivalence B hZ h).counitIso.symm.app x.1.obj)
-        x.1.property)
+      (W.property.prop_of_iso ((curvesSmallEquivalence B hZ h).counitIso.symm.app x.val.obj)
+        x.val.property)
   have hqcR : MorphismProperty.RespectsIso (@Space.IsQuasiCompact B integerBase hZ) :=
     MorphismProperty.RespectsIso.of_respects_arrow_iso _ (fun f g e hf =>
       Space.isQuasiCompact_of_arrowIso B integerBase hZ f.hom g.hom e.hom.left e.hom.right

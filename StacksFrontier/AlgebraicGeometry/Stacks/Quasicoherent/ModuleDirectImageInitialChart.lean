@@ -36,10 +36,6 @@ the first projection of a terminal object of the fibre of `f` over the chart of 
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 namespace AlgebraicGeometry.Stack
 
 universe u
@@ -151,7 +147,7 @@ def isInitialStructuredArrowOfIsTerminal {z : D} (hz : IsTerminal z) {t : C}
   IsInitial.ofUniqueHom
     (fun B => StructuredArrow.homMk (ht.from B.right.unop).op
       (Quiver.Hom.unop_inj (hz.hom_ext _ _)))
-    (fun B m => StructuredArrow.ext _ _ (Quiver.Hom.unop_inj (ht.hom_ext _ _)))
+    (fun _ _ => StructuredArrow.ext _ _ (Quiver.Hom.unop_inj (ht.hom_ext _ _)))
 
 end TerminalChart
 

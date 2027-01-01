@@ -53,7 +53,7 @@ lemma exists_algebraMap_eq_of_pow_card_eq (z : kbar) (hz : z ^ Fintype.card k = 
   simp only [not_exists] at hcon
   have hq : 1 < Fintype.card k := Fintype.one_lt_card
   have hne : (Polynomial.X ^ Fintype.card k - Polynomial.X : kbar[X]) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero kbar hq
+    X_pow_sub_X_ne_zero hq
   set S : Finset kbar := insert z (Finset.univ.image (algebraMap k kbar))
   have hsub : S.val ⊆ (Polynomial.X ^ Fintype.card k - Polynomial.X : kbar[X]).roots := by
     intro w hw
@@ -64,7 +64,7 @@ lemma exists_algebraMap_eq_of_pow_card_eq (z : kbar) (hz : z ^ Fintype.card k = 
       rw [← map_pow, FiniteField.pow_card]
   have hcard := (Multiset.card_le_card (Multiset.le_iff_subset S.nodup |>.2 hsub)).trans
     (card_roots' _)
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq kbar hq, Finset.card_val,
+  rw [natDegree_X_pow_sub_X hq, Finset.card_val,
     Finset.card_insert_of_notMem (fun h => by
       obtain ⟨c, -, hc⟩ := Finset.mem_image.1 h
       exact hcon c hc),
@@ -91,7 +91,7 @@ theorem exists_rationalPoint_of_specMap_comp_eq (σ : kbar ≃ₐ[k] kbar)
           (Scheme.SpecToEquivOfField kbar X).symm ⟨y, ι⟩ := by
       simp only [Scheme.SpecToEquivOfField_symm_apply, Spec.map_comp, Category.assoc]
       exact hfix
-    exact eq_of_heq (Sigma.mk.inj_iff.1 ((Scheme.SpecToEquivOfField kbar X).symm.injective h1)).2
+    exact sigma_mk_injective (i := y) ((Scheme.SpecToEquivOfField kbar X).symm.injective h1)
   have hsurj : Function.Surjective (fieldToResidue f y).hom := by
     intro t
     have ht : (ι.hom t) ^ Fintype.card k = ι.hom t := by
@@ -143,22 +143,22 @@ omit [Etale Y.hom] [IsFinite Y.hom] in
 /-- The first projection of a `π̄`-fixed `k̄`-point is fixed by the arithmetic Frobenius. -/
 lemma specMap_comp_fixedSection_fst (y : FixedSections Y kbar p q hcard) :
     Spec.map (CommRingCat.ofHom (arithmeticFrobenius k kbar p q hcard).toAlgHom.toRingHom) ≫
-        y.1.1 ≫ pullback.fst Y.hom (specAlgebraMap k kbar) =
-      y.1.1 ≫ pullback.fst Y.hom (specAlgebraMap k kbar) := by
+        y.val.val ≫ pullback.fst Y.hom (specAlgebraMap k kbar) =
+      y.val.val ≫ pullback.fst Y.hom (specAlgebraMap k kbar) := by
   rw [← comp_geometricFrobenius_left, Category.assoc,
-    ← geometricFrobeniusBaseChange_comp_fst, ← Category.assoc, ← y.2]
+    ← geometricFrobeniusBaseChange_comp_fst, ← Category.assoc, ← y.property]
 
 omit [IsAlgClosed kbar] [Etale Y.hom] [IsFinite Y.hom] [CharP kbar p] in
 /-- The first projection of a `π̄`-fixed `k̄`-point is a `k̄`-point of `Y` over `k`. -/
 lemma fixedSection_fst_comp (y : FixedSections Y kbar p q hcard) :
-    (y.1.1 ≫ pullback.fst Y.hom (specAlgebraMap k kbar)) ≫ Y.hom = specAlgebraMap k kbar := by
-  rw [Category.assoc, pullback.condition, ← Category.assoc, y.1.2, Category.id_comp]
+    (y.val.val ≫ pullback.fst Y.hom (specAlgebraMap k kbar)) ≫ Y.hom = specAlgebraMap k kbar := by
+  rw [Category.assoc, pullback.condition, ← Category.assoc, y.val.property, Category.id_comp]
 
 omit [Etale Y.hom] [IsFinite Y.hom] in
 /-- The first projection of a `π̄`-fixed `k̄`-point comes from a rational point of `Y`. -/
 lemma exists_rationalPoint_of_fixedSection (y : FixedSections Y kbar p q hcard) :
     ∃ x : Spec (.of k) ⟶ Y.left, x ≫ Y.hom = 𝟙 _ ∧
-      specAlgebraMap k kbar ≫ x = y.1.1 ≫ pullback.fst Y.hom (specAlgebraMap k kbar) :=
+      specAlgebraMap k kbar ≫ x = y.val.val ≫ pullback.fst Y.hom (specAlgebraMap k kbar) :=
   exists_rationalPoint_of_specMap_comp_eq kbar Y.hom (arithmeticFrobenius k kbar p q hcard)
     (fun z => arithmeticFrobenius_apply k kbar p q hcard z) _
     (fixedSection_fst_comp Y kbar p q hcard y) (specMap_comp_fixedSection_fst Y kbar p q hcard y)
@@ -168,28 +168,29 @@ corresponds to the `k̄`-point `ȳ = (x̄, id)` over it. -/
 def fixedSectionsEquivRationalPoints : FixedSections Y kbar p q hcard ≃ rationalPoints Y.hom where
   toFun y := ⟨(exists_rationalPoint_of_fixedSection Y kbar p q hcard y).choose,
     (exists_rationalPoint_of_fixedSection Y kbar p q hcard y).choose_spec.1⟩
-  invFun x := ⟨⟨rationalPointBaseChangeLift Y kbar x.1 x.2,
-    rationalPointBaseChangeLift_snd Y kbar x.1 x.2⟩,
-    (rationalPointBaseChangeLift_comp_geometricFrobeniusBaseChange Y kbar x.1 x.2 p q hcard).symm⟩
+  invFun x := ⟨⟨rationalPointBaseChangeLift Y kbar x.val x.property,
+    rationalPointBaseChangeLift_snd Y kbar x.val x.property⟩,
+    (rationalPointBaseChangeLift_comp_geometricFrobeniusBaseChange Y kbar x.val x.property p q
+        hcard).symm⟩
   left_inv y := Subtype.ext (Subtype.ext (pullback.hom_ext
     ((rationalPointBaseChangeLift_fst Y kbar _
         (exists_rationalPoint_of_fixedSection Y kbar p q hcard y).choose_spec.1).trans
       (exists_rationalPoint_of_fixedSection Y kbar p q hcard y).choose_spec.2)
     ((rationalPointBaseChangeLift_snd Y kbar _
         (exists_rationalPoint_of_fixedSection Y kbar p q hcard y).choose_spec.1).trans
-      y.1.2.symm)))
+      y.val.property.symm)))
   right_inv x := by
     have : Epi (specAlgebraMap k kbar) := Flat.epi_of_flat_of_surjective _
     exact Subtype.ext ((cancel_epi (specAlgebraMap k kbar)).1
       ((exists_rationalPoint_of_fixedSection Y kbar p q hcard _).choose_spec.2.trans
-        (rationalPointBaseChangeLift_fst Y kbar x.1 x.2)))
+        (rationalPointBaseChangeLift_fst Y kbar x.val x.property)))
 
 omit [Etale Y.hom] [IsFinite Y.hom] in
 /-- The `k̄`-point corresponding to a rational point `x` is `rationalPointBaseChangeLift`. -/
 @[simp]
 lemma fixedSectionsEquivRationalPoints_symm_apply (x : rationalPoints Y.hom) :
-    ((fixedSectionsEquivRationalPoints Y kbar p q hcard).symm x).1.1 =
-      rationalPointBaseChangeLift Y kbar x.1 x.2 :=
+    ((fixedSectionsEquivRationalPoints Y kbar p q hcard).symm x).val.val =
+      rationalPointBaseChangeLift Y kbar x.val x.property :=
   rfl
 
 end Equiv
@@ -230,18 +231,20 @@ theorem perfectDerivedTrace_sectionsTwistEndo_eq_sum_rationalPoints
         (etaleSectionObj (pullback.snd Y.hom (specAlgebraMap k kbar)) y)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj C.obj)))
     (hstalk : ∀ x : rationalPoints Y.hom, StacksDraft.Perfect.IsPerfect
-      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.1 C))) :
+      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.val C))) :
     perfectDerivedTrace Λ ⟨_, hC⟩ (DerivedCategory.Q.map
         ((NatTrans.mapHomologicalComplex (sectionsTwistEndo Λ Y kbar p q hcard) _).app C.obj)) =
       ∑ x : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hstalk x⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.1 C)) := by
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.val C)) := by
   rw [perfectDerivedTrace_sectionsTwistEndo_eq_sum Λ Y kbar p q hcard C.obj hC hP,
     ← Equiv.sum_comp (fixedSectionsEquivRationalPoints Y kbar p q hcard).symm]
   refine Fintype.sum_congr _ _ fun x => ?_
   exact perfectDerivedTrace_congr Λ _ _ (DerivedCategory.Q.mapIso
-    ((NatIso.mapHomologicalComplex (rationalPointSectionsStalkIso Λ Y kbar x.1 x.2) _).app C.obj))
+    ((NatIso.mapHomologicalComplex (rationalPointSectionsStalkIso Λ Y kbar x.val x.property)
+        _).app C.obj))
     _ _ (Q_map_comp_mapIso_hom_eq _ _ _ fun n =>
-      rationalPointFrobeniusEndo_comp_rationalPointSectionsStalkIso_hom Λ Y kbar x.1 x.2 p q hcard
+      rationalPointFrobeniusEndo_comp_rationalPointSectionsStalkIso_hom Λ Y kbar x.val x.property
+          p q hcard
         (C.obj.X n))
 
 /-- **Global sections of the direct image to `Spec k̄` are the sections over `baseChangeTop`**,
@@ -297,12 +300,12 @@ theorem perfectDerivedTrace_frobeniusRestrictionCohomologyEndo_eq_sum_of_etale
         (etaleSectionObj (pullback.snd Y.hom (specAlgebraMap k kbar)) y)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj C.obj)))
     (hstalk : ∀ x : rationalPoints Y.hom, StacksDraft.Perfect.IsPerfect
-      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.1 C))) :
+      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.val C))) :
     perfectDerivedTrace Λ ⟨_, hperf⟩
         (DerivedCategory.Plus.ι.map
           (frobeniusRestrictionCohomologyEndo.{u, r} Λ Y kbar p q hcard C)) =
       ∑ x : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hstalk x⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.1 C)) := by
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.val C)) := by
   have hC := StacksDraft.Perfect.isPerfect_of_iso (sectionsComplexIso Λ Y kbar C).symm
     ((isPerfect_frobeniusRestrictionSectionsComplex_iff Λ Y kbar C).1 hperf)
   rw [perfectDerivedTrace_frobeniusRestrictionCohomologyEndo_eq_of_isFinite Λ Y kbar p q hcard C
@@ -317,12 +320,12 @@ theorem perfectDerivedTrace_frobeniusRestrictionCohomologyEndo_eq_sum_of_etale
 of `Y`, naturally in `C`. -/
 def sectionStalkIso (y : EtaleSections (pullback.snd Y.hom (specAlgebraMap k kbar))) :
     restrictionSections Λ Y kbar (etaleSectionObj _ y) ≅
-      (Scheme.pointSmallEtale (y.1 ≫ fieldBaseChangeProj Y kbar)).sheafFiber
+      (Scheme.pointSmallEtale (y.val ≫ fieldBaseChangeProj Y kbar)).sheafFiber
         (A := ModuleCat.{max (u + 1) r} Λ) :=
-  haveI := etale_of_section _ y.1 y.2
+  haveI := etale_of_section _ y.val y.property
   Functor.isoWhiskerLeft _ (Functor.isoWhiskerLeft (sheafToPresheaf _ _)
-      (presheafFiberSelfIso y.1 (ModuleCat.{max (u + 1) r} Λ))) ≪≫
-    etaleModuleStalkPullbackIso Λ (fieldBaseChangeProj Y kbar) y.1
+      (presheafFiberSelfIso y.val (ModuleCat.{max (u + 1) r} Λ))) ≪≫
+    etaleModuleStalkPullbackIso Λ (fieldBaseChangeProj Y kbar) y.val
 
 omit [Fintype k] [IsFinite Y.hom] in
 /-- If the stalk of `C` at the geometric point `ȳ ≫ pr` of `Y` is perfect, then so are the
@@ -330,7 +333,7 @@ sections of `C|_{Y_k̄}` over the `k̄`-point `ȳ`. -/
 lemma isPerfect_restrictionSections_of_stalk (C : CochainComplex (EtaleModules.{u, r} Λ Y.left) ℤ)
     (y : EtaleSections (pullback.snd Y.hom (specAlgebraMap k kbar)))
     (h : StacksDraft.Perfect.IsPerfect (DerivedCategory.Q.obj
-      (((Scheme.pointSmallEtale (y.1 ≫ fieldBaseChangeProj Y kbar)).sheafFiber
+      (((Scheme.pointSmallEtale (y.val ≫ fieldBaseChangeProj Y kbar)).sheafFiber
         (A := ModuleCat.{max (u + 1) r} Λ)).mapHomologicalComplex (ComplexShape.up ℤ) |>.obj C))) :
     StacksDraft.Perfect.IsPerfect (DerivedCategory.Q.obj
       (((restrictionSections Λ Y kbar
@@ -357,11 +360,11 @@ theorem perfectDerivedTrace_frobeniusRestrictionCohomologyEndo_eq_sum_of_etale'
         (DerivedCategory.Plus.ι.map
           (frobeniusRestrictionCohomologyEndo.{u, r} Λ Y kbar p q hcard C)) =
       ∑ x : rationalPoints Y.hom, perfectDerivedTrace Λ
-        ⟨_, hstalk (rationalGeometricPoint kbar x.1)⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.1 C)) :=
+        ⟨_, hstalk (rationalGeometricPoint kbar x.val)⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.val C)) :=
   perfectDerivedTrace_frobeniusRestrictionCohomologyEndo_eq_sum_of_etale Λ Y kbar p q hcard C hperf
     (fun y => isPerfect_restrictionSections_of_stalk Λ Y kbar C.obj y
-      (hstalk ⟨kbar, y.1 ≫ fieldBaseChangeProj Y kbar⟩)) _
+      (hstalk ⟨kbar, y.val ≫ fieldBaseChangeProj Y kbar⟩)) _
 
 end Trace
 

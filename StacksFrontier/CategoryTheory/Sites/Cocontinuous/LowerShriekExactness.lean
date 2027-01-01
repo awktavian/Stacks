@@ -10,6 +10,7 @@ public import StacksFrontier.CategoryTheory.Sites.Continuous
 public import StacksFrontier.CategoryTheory.Sites.Presheaf.Functoriality.StructuredArrowCompletion
 public import StacksFrontier.RingTheory.Ideal.AssociatedPrime.Colimits
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Exactness of lower shriek on abelian sheaves

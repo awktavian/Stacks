@@ -250,7 +250,7 @@ section
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) {r : ℕ}
   (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
 
 /-- **Additivity of the Euler characteristic of twists over a biproduct**, given
 [Stacks, Tag 02O6]. This is
@@ -372,7 +372,7 @@ theorem isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints [IsProper f]
     isNowhereDense_preimage_val_congr hQsupp hnd2
   set KL : X.Modules := (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-          (X.ringCatSheaf.2)⟩).obj ((K : X.Modules))).obj ((L i))) with hKL
+          (X.ringCatSheaf.property)⟩).obj ((K : X.Modules))).obj ((L i))) with hKL
   have hKLc : KL.IsCoherent := isCoherent_tensorSheaf_invertible L (K : X.Modules) hKcoh i
   have hKLsub : SheafOfModules.supp KL ⊆ SheafOfModules.supp (K : X.Modules) := fun y hy => by
     by_contra hyK

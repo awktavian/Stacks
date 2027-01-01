@@ -92,7 +92,7 @@ universes are independent.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf
-open AlgebraicGeometry (RingedTopos)
+open AlgebraicGeometry (RingedSite)
 open Stacks.Sheaves.RingedToposModules
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 
@@ -114,7 +114,7 @@ section of `R`; this is that reading, for the sections of `R` presented as an el
 At `a = 1` it is `CategoryTheory.Sheaf.ringOneHom`, by `ringSectionHom_one`. -/
 def ringSectionHom (R : Sheaf J RingCat.{w}) (a : RingCat.sectionsSubring R.obj) :
     ⊤_ (Sheaf J (Type w)) ⟶ ringSheaf R :=
-  constHom (E := ringSheaf R) (fun Z ↦ a.1 Z) (fun g ↦ a.2 g)
+  constHom (E := ringSheaf R) (fun Z ↦ a.val Z) (fun g ↦ a.property g)
 
 /-- The unit section of a sheaf of rings, read as a morphism out of the terminal sheaf, is
 `CategoryTheory.Sheaf.ringOneHom`. -/
@@ -128,7 +128,7 @@ terminal sheaf over `Z` to the section `a` over `Z`. -/
 lemma ringSectionHom_hom_app (R : Sheaf J RingCat.{w})
     (a : RingCat.sectionsSubring R.obj) (Z : Cᵒᵖ)
     (p : (⊤_ (Sheaf J (Type w))).obj.obj Z) :
-    (ringSectionHom R a).hom.app Z p = a.1 Z :=
+    (ringSectionHom R a).hom.app Z p = a.val Z :=
   rfl
 
 variable [J.HasSheafCompose (forget AddCommGrpCat.{w})]
@@ -142,7 +142,7 @@ lemma unitTerminalHomEquiv_unitEnd (R : Sheaf J RingCat.{w})
     (a : RingCat.sectionsSubring R.obj) :
     unitTerminalHomEquiv R (SheafOfModules.unit R)
         (Stacks.Cohomology.SiteModules.unitEnd R a) = ringSectionHom R a :=
-  hom_ext_sections fun Z _ ↦ one_mul (a.1 Z)
+  hom_ext_sections fun Z _ ↦ one_mul (a.val Z)
 
 end RingSection
 
@@ -150,7 +150,7 @@ end CategoryTheory.Sheaf
 
 namespace Stacks.Cohomology.SiteModules
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -283,7 +283,7 @@ theorem ringSectionHom_globalSectionsRingHom_inverseImage
 This is what lets a caller compute the ring map rather than only characterise it. -/
 theorem globalSectionsRingHom_val_apply
     (a : RingCat.sectionsSubring (ringSheaf Y.O).obj) (Z : X.Cᵒᵖ) :
-    (globalSectionsRingHom f a).1 Z =
+    (globalSectionsRingHom f a).val Z =
       ((MorphismOfTopoi.inverseImageTerminalIso f.toToposHom).inv ≫
         f.toToposHom.inverseImage.map (Sheaf.ringSectionHom (ringSheaf Y.O) a) ≫
           (sheafCompose X.J (forget RingCat.{w})).map f.fSharpInverseImage).hom.app Z
@@ -298,7 +298,7 @@ Both sides evaluate the same three-fold composite of morphisms of sheaves of set
 section, so the two differ by nothing but the bracketing of a function composition. -/
 theorem globalSectionsRingHom_val_apply_fSharpInverseImage
     (a : RingCat.sectionsSubring (ringSheaf Y.O).obj) (Z : X.Cᵒᵖ) :
-    (globalSectionsRingHom f a).1 Z =
+    (globalSectionsRingHom f a).val Z =
       (f.fSharpInverseImage.hom.app Z).hom
         (((MorphismOfTopoi.inverseImageTerminalIso f.toToposHom).inv ≫
           f.toToposHom.inverseImage.map

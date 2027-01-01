@@ -80,7 +80,7 @@ theorem finiteType_iff_residueField_comp_finiteType
         intro y _
         have hy : y = g (IsLocalRing.closedPoint (IsLocalRing.ResidueField A)) :=
           Subsingleton.elim _ _
-        change f y ∈ U.1
+        change f y ∈ U.val
         rw [hy]
         exact hVU hxV
       set W : (Spec (CommRingCat.of A)).Opens := f ⁻¹ᵁ U

@@ -170,7 +170,8 @@ theorem classMap_unitClass (q : ℤ)
         (formsDataTotal f g U haff) (fun i : ULift.{u} (Fin r) => n i.down) x hx
         (formsDataRel f g U haff) q i) =
       (SheafOfModules.deRhamCohomologyAbelianIsoDeRhamCohomology _ _ q).hom.hom
-        (DeRhamLerayHirsch.castClass f n (relativeClasses f g U hU n x hx) q ⟨i.1.down, i.2⟩) := by
+        (DeRhamLerayHirsch.castClass f n (relativeClasses f g U hU n x hx) q
+            ⟨i.val.down, i.property⟩) := by
   obtain ⟨⟨i⟩, rfl⟩ := i
   have hpx : ((cechTot U f.sectionsDeRhamComplex).d (n i) (n i + 1)).hom
       ((Stacks.KatzOda.Cech.projHom (chartData f g U haff) (formsDataTotal f g U haff)
@@ -204,7 +205,7 @@ theorem bijective_sum_smul_unitClass [IsProper f]
   refine (Function.Bijective.of_comp_iff' (bijective_classMap f U hU hUaff q) _).1 ?_
   let e : {i : ULift.{u} (Fin r) // ((n i.down : ℕ) : ℤ) = q} ≃
       {j : Fin r // ((n j : ℕ) : ℤ) = q} :=
-    ⟨fun i => ⟨i.1.down, i.2⟩, fun j => ⟨⟨j.1⟩, j.2⟩, fun _ => rfl, fun _ => rfl⟩
+    ⟨fun i => ⟨i.val.down, i.property⟩, fun j => ⟨⟨j.val⟩, j.property⟩, fun _ => rfl, fun _ => rfl⟩
   refine Eq.subst (motive := Function.Bijective) ?_
     ((DeRhamLerayHirsch.bijective_sum_smul_deRhamClass f n (relativeClasses f g U hU n x hx)
       q).comp (e.arrowCongr (Equiv.refl Γ(Y, ⊤))).bijective)
@@ -254,7 +255,8 @@ theorem exists_ulift_affineOpens_cover (X : Scheme.{u}) [CompactSpace X] :
     ∃ (m : ℕ) (U : ULift.{u} (Fin m) → X.Opens), (⊤ = ⨆ i, U i) ∧ ∀ i, IsAffineOpen (U i) := by
   obtain ⟨m, A, -, hA⟩ := exists_finite_affineOpens_cover_of_isCompact (Set.univ : Set X)
     isCompact_univ ⊤ (by simp)
-  refine ⟨m, fun i => (A i.down).1, le_antisymm (fun p _ => ?_) le_top, fun i => (A i.down).2⟩
+  refine ⟨m, fun i => (A i.down).val, le_antisymm (fun p _ => ?_) le_top,
+      fun i => (A i.down).property⟩
   obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (hA (Set.mem_univ p))
   exact Opens.mem_iSup.mpr ⟨⟨j⟩, hj⟩
 

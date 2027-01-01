@@ -27,10 +27,7 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-- The adjunct of `δ⁻¹ ≫ δ ≫ x^♭` is `x`, with every object a variable. -/
 theorem _root_.CategoryTheory.Adjunction.homEquiv_inv_hom_symm_apply {C D : Type*} [Category C]

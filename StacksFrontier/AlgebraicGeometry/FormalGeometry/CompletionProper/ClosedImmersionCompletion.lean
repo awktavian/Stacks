@@ -108,31 +108,31 @@ lies in `ℐ ⁿ` of that element by
 `AlgebraicGeometry.Scheme.IdealSheafData.map_ideal` — and those elements cover `V`. -/
 public theorem idealPowerMultiple_le_of_basis {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ)
     (M : X.Modules) (N : M.Submodule) {J : Type v} (B : J → X.affineOpens)
-    (hbasis : ∀ (W : X.Opens) (x : X), x ∈ W → ∃ j, x ∈ (B j).1 ∧ (B j).1 ≤ W)
-    (h : ∀ j, I.ideal (B j) ^ n • (⊤ : Submodule Γ(X, (B j).1) Γ(M, (B j).1)) ≤
-      N.toSubmodule.obj (op (B j).1)) :
+    (hbasis : ∀ (W : X.Opens) (x : X), x ∈ W → ∃ j, x ∈ (B j).val ∧ (B j).val ≤ W)
+    (h : ∀ j, I.ideal (B j) ^ n • (⊤ : Submodule Γ(X, (B j).val) Γ(M, (B j).val)) ≤
+      N.toSubmodule.obj (op (B j).val)) :
     idealPowerMultiple I n M ≤ N := by
   refine (idealPowerMultiple_le_iff I n M N).2 fun V => ?_
   refine Submodule.smul_le.mpr fun r hr x _ => ?_
   refine N.isSheaf (r • x) ?_
   rw [Opens.mem_grothendieckTopology]
   intro z hz
-  obtain ⟨j, hzj, hjV⟩ := hbasis V.1 z hz
-  refine ⟨(B j).1, homOfLE hjV, ?_, hzj⟩
+  obtain ⟨j, hzj, hjV⟩ := hbasis V.val z hz
+  refine ⟨(B j).val, homOfLE hjV, ?_, hzj⟩
   have hrj : (X.presheaf.map (homOfLE hjV).op).hom r ∈ I.ideal (B j) ^ n := by
     rw [← I.map_ideal (U := B j) (V := V) hjV, ← Ideal.map_pow]
     exact Ideal.mem_map_of_mem _ hr
   have hmem := Submodule.smul_le.mp (h j) _ hrj
     (M.val.map (homOfLE hjV).op x) Submodule.mem_top
-  exact Eq.mpr (congrArg (fun y => y ∈ N.toSubmodule.obj (op (B j).1))
+  exact Eq.mpr (congrArg (fun y => y ∈ N.toSubmodule.obj (op (B j).val))
     (M.val.map_smul (homOfLE hjV).op r x)) hmem
 
 /-- **Annihilation by `ℐ ⁿ` may be checked on a basis of affine opens.** The case `N = ⊥` of
 `Stacks.Algebraization.idealPowerMultiple_le_of_basis`, stated elementwise. -/
 public theorem idealPowerMultiple_eq_bot_of_basis {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ)
     (M : X.Modules) {J : Type v} (B : J → X.affineOpens)
-    (hbasis : ∀ (W : X.Opens) (x : X), x ∈ W → ∃ j, x ∈ (B j).1 ∧ (B j).1 ≤ W)
-    (h : ∀ j, ∀ r ∈ I.ideal (B j) ^ n, ∀ x : Γ(M, (B j).1), r • x = 0) :
+    (hbasis : ∀ (W : X.Opens) (x : X), x ∈ W → ∃ j, x ∈ (B j).val ∧ (B j).val ≤ W)
+    (h : ∀ j, ∀ r ∈ I.ideal (B j) ^ n, ∀ x : Γ(M, (B j).val), r • x = 0) :
     idealPowerMultiple I n M = ⊥ := by
   refine le_antisymm (idealPowerMultiple_le_of_basis I n M ⊥ B hbasis fun j => ?_) bot_le
   rw [bot_submodule_obj_eq_bot]
@@ -149,10 +149,10 @@ subscheme `Z`.** Given an open `W` of `Z` and a point `z` of `W`, the image of t
 `W` is closed in `X` and misses `i z`, so an affine open neighbourhood of `i z` inside its
 complement has preimage inside `W`. -/
 public theorem exists_affineOpen_preimage_le (W : Z.Opens) (z : Z) (hz : z ∈ W) :
-    ∃ U : X.affineOpens, z ∈ i ⁻¹ᵁ U.1 ∧ i ⁻¹ᵁ U.1 ≤ W := by
+    ∃ U : X.affineOpens, z ∈ i ⁻¹ᵁ U.val ∧ i ⁻¹ᵁ U.val ≤ W := by
   have hcl : IsClosed (i.base '' (Wᶜ : Set Z)) :=
     (IsClosedImmersion.isClosedEmbedding i).isClosedMap _
-      (by simpa using W.2.isClosed_compl)
+      (by simpa using W.is_open'.isClosed_compl)
   have hmem : i.base z ∈ (i.base '' (Wᶜ : Set Z))ᶜ := by
     rintro ⟨y, hy, hxy⟩
     exact hy ((IsClosedImmersion.isClosedEmbedding i).injective hxy ▸ hz)
@@ -166,8 +166,9 @@ public theorem exists_affineOpen_preimage_le (W : Z.Opens) (z : Z) (hz : z ∈ W
 `ℐ` under the comorphism, which is `Stacks.IdealSheaf.ideal_comap_appLE` for the pair of charts
 `(U, i ⁻¹ U)`. -/
 public theorem ideal_comap_preimage (I : X.IdealSheafData) (U : X.affineOpens) :
-    (I.comap i).ideal ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ = Ideal.map (i.app U.1).hom (I.ideal U) := by
-  rw [Stacks.IdealSheaf.ideal_comap_appLE I i U ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ le_rfl]
+    (I.comap i).ideal ⟨i ⁻¹ᵁ U.val,
+        U.property.preimage i⟩ = Ideal.map (i.app U.val).hom (I.ideal U) := by
+  rw [Stacks.IdealSheaf.ideal_comap_appLE I i U ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ le_rfl]
   congr 1
   simp [Scheme.Hom.appLE]
 
@@ -176,8 +177,8 @@ public theorem ideal_comap_preimage (I : X.IdealSheafData) (U : X.affineOpens) :
 /-- The `m`-th power of the ideal of `ℐ 𝒪_Z` on `i ⁻¹ U` is the image of that of `ℐ(U)`. -/
 private theorem map_ideal_pow_eq_comap_ideal_pow (I : X.IdealSheafData) (m : ℕ)
     (U : X.affineOpens) :
-    Ideal.map (i.app U.1).hom (I.ideal U ^ m) =
-      (I.comap i).ideal ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ ^ m := by
+    Ideal.map (i.app U.val).hom (I.ideal U ^ m) =
+      (I.comap i).ideal ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ ^ m := by
   rw [Ideal.map_pow, ideal_comap_preimage i I U]
 
 /-- `ℐ ᵐ (i_* G)` is killed by the direct image of the projection `G ⟶ G / (ℐ 𝒪_Z) ᵐ G`. -/
@@ -189,14 +190,14 @@ public theorem idealPowerMultiple_pushforward_comp_eq_zero
   rw [submodule_ι_comp_eq_zero_iff]
   refine (idealPowerMultiple_le_iff I m _ _).2 fun U => ?_
   refine Submodule.smul_le.mpr fun r hr x _ => ?_
-  have hV : IsAffineOpen (i ⁻¹ᵁ U.1) := U.2.preimage i
-  have hr' : (i.app U.1).hom r ∈ (I.comap i).ideal ⟨i ⁻¹ᵁ U.1, hV⟩ ^ m := by
+  have hV : IsAffineOpen (i ⁻¹ᵁ U.val) := U.property.preimage i
+  have hr' : (i.app U.val).hom r ∈ (I.comap i).ideal ⟨i ⁻¹ᵁ U.val, hV⟩ ^ m := by
     rw [← map_ideal_pow_eq_comap_ideal_pow i I m U]
     exact Ideal.mem_map_of_mem _ hr
-  have hle : (I.comap i).ideal ⟨i ⁻¹ᵁ U.1, hV⟩ ^ m •
-      (⊤ : Submodule Γ(Z, i ⁻¹ᵁ U.1) Γ(G, i ⁻¹ᵁ U.1)) ≤
-      (idealPowerMultiple (I.comap i) m G).toSubmodule.obj (op (i ⁻¹ᵁ U.1)) :=
-    (idealPowerMultiple_le_iff (I.comap i) m G _).1 le_rfl ⟨i ⁻¹ᵁ U.1, hV⟩
+  have hle : (I.comap i).ideal ⟨i ⁻¹ᵁ U.val, hV⟩ ^ m •
+      (⊤ : Submodule Γ(Z, i ⁻¹ᵁ U.val) Γ(G, i ⁻¹ᵁ U.val)) ≤
+      (idealPowerMultiple (I.comap i) m G).toSubmodule.obj (op (i ⁻¹ᵁ U.val)) :=
+    (idealPowerMultiple_le_iff (I.comap i) m G _).1 le_rfl ⟨i ⁻¹ᵁ U.val, hV⟩
   have hker := (submodule_ι_comp_eq_zero_iff (idealPowerMultiple (I.comap i) m G)
       (cokernel.π (C := Z.Modules) (idealPowerMultiple (I.comap i) m G).ι)).1
     (cokernel.condition (C := Z.Modules) _)
@@ -224,19 +225,19 @@ It suffices to check the products `i^♯ a • y` for `a ∈ ℐ(U) ᵐ` on the 
 affine opens `U` of `X`, since these preimages form a basis of `Z`. -/
 private theorem idealPowerMultiple_comap_ι_comp_eq_zero
     (I : X.IdealSheafData) (m : ℕ) {G S : Z.Modules} (ρ : G ⟶ S)
-    (h : ∀ (U : X.affineOpens), ∀ a ∈ I.ideal U ^ m, ∀ y : Γ(G, i ⁻¹ᵁ U.1),
-      ρ.app (i ⁻¹ᵁ U.1) ((i.app U.1).hom a • y) = 0) :
+    (h : ∀ (U : X.affineOpens), ∀ a ∈ I.ideal U ^ m, ∀ y : Γ(G, i ⁻¹ᵁ U.val),
+      ρ.app (i ⁻¹ᵁ U.val) ((i.app U.val).hom a • y) = 0) :
     (idealPowerMultiple (I.comap i) m G).ι ≫ ρ = 0 := by
   rw [submodule_ι_comp_eq_zero_iff]
   refine idealPowerMultiple_le_of_basis _ _ _ _
-    (fun U : X.affineOpens => (⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ : Z.affineOpens))
+    (fun U : X.affineOpens => (⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ : Z.affineOpens))
     (fun W z hz => exists_affineOpen_preimage_le i W z hz) fun U => ?_
   rw [← map_ideal_pow_eq_comap_ideal_pow i I m U]
   refine Submodule.smul_le.mpr fun c hc y _ => ?_
-  change ρ.app (i ⁻¹ᵁ U.1) (c • y) = 0
+  change ρ.app (i ⁻¹ᵁ U.val) (c • y) = 0
   refine Submodule.span_induction
-    (p := fun (c : Γ(Z, i ⁻¹ᵁ U.1)) _ =>
-      ∀ w : Γ(G, i ⁻¹ᵁ U.1), ρ.app (i ⁻¹ᵁ U.1) (c • w) = 0)
+    (p := fun (c : Γ(Z, i ⁻¹ᵁ U.val)) _ =>
+      ∀ w : Γ(G, i ⁻¹ᵁ U.val), ρ.app (i ⁻¹ᵁ U.val) (c • w) = 0)
     ?_ ?_ ?_ ?_ hc y
   · rintro _ ⟨a, ha, rfl⟩
     exact h U a ha
@@ -290,12 +291,12 @@ public theorem isIso_pushforwardAdicQuotientMap (I : X.IdealSheafData) (n : ℕ)
   set piZ := cokernel.π (C := Z.Modules) (idealPowerMultiple (I.comap i) (n + 1) G).ι
   have hrhoker : (idealPowerMultiple (I.comap i) (n + 1) G).ι ≫ rho = 0 := by
     refine idealPowerMultiple_comap_ι_comp_eq_zero i I (n + 1) rho fun U a ha y => ?_
-    have h1 : rho.app (i ⁻¹ᵁ U.1) ((i.app U.1).hom a • y) =
-        (piX ≫ eN.inv).app U.1 (a • (show Γ(M, U.1) from y)) := by
+    have h1 : rho.app (i ⁻¹ᵁ U.val) ((i.app U.val).hom a • y) =
+        (piX ≫ eN.inv).app U.val (a • (show Γ(M, U.val) from y)) := by
       rw [← hrhomap]
       rfl
     rw [h1, Scheme.Modules.Hom.comp_app]
-    change eN.inv.app U.1 (piX.app U.1 (a • (show Γ(M, U.1) from y))) = 0
+    change eN.inv.app U.val (piX.app U.val (a • (show Γ(M, U.val) from y))) = 0
     rw [Scheme.Modules.Hom.app_smul,
       affine_sections_annihilated_of_idealPowerMultiple_eq_bot hNprop.2 U ha _, map_zero]
   set sigma := cokernel.desc (C := Z.Modules) _ rho hrhoker
@@ -347,7 +348,7 @@ public def pushforwardCompletionComponentIso (I : X.IdealSheafData)
     ((completionFunctor X I).obj (pushforwardCoherentObj i G)).obj.obj (op n) ≅
       (((completionFunctor Z (I.comap i)).obj G).obj ⋙
         Scheme.Modules.pushforward i).obj (op n) :=
-  haveI hc : G.obj.IsCoherent := G.property
+  haveI : G.obj.IsCoherent := G.property
   haveI hiso : IsIso (C := X.Modules) (pushforwardAdicQuotientMap i I (n + 1) G.obj) :=
     isIso_pushforwardAdicQuotientMap i I n G.obj
   eqToIso (completionFunctor_obj X I (pushforwardCoherentObj i G) n) ≪≫

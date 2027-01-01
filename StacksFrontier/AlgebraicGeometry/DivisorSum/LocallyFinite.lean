@@ -93,7 +93,7 @@ theorem finsetProd_ideal_le_of_le {ι : Type*} (D : ι → X.IdealSheafData) {n 
     (∏ i ∈ s, D i ^ m i).ideal U ≤ (∏ i ∈ s, D i ^ n i).ideal U := by
   rw [Scheme.IdealSheafData.ideal_finsetProd_eq_prod,
     Scheme.IdealSheafData.ideal_finsetProd_eq_prod]
-  refine Finset.prod_le_prod' fun i _ => ?_
+  refine Finset.prod_le_prod fun i _ => ?_
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply]
   exact Ideal.pow_le_pow_right (h i)
 
@@ -125,7 +125,7 @@ theorem iInf_finsetProd_ideal {ι : Type*} (D : ι → X.IdealSheafData) (n : ι
 /-- For a locally finite family, the intersection of the partial sums is compatible with
 restriction to a basic open. -/
 theorem map_iInf_finsetProd_ideal {ι : Type*} {D : ι → X.IdealSheafData}
-    (hD : IsLocallyFiniteFamily D) (n : ι → ℕ) (U : X.affineOpens) (g : Γ(X, U.1)) :
+    (hD : IsLocallyFiniteFamily D) (n : ι → ℕ) (U : X.affineOpens) (g : Γ(X, U.val)) :
     (⨅ s : Finset ι, (∏ i ∈ s, D i ^ n i).ideal U).map
         (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom =
       ⨅ s : Finset ι, (∏ i ∈ s, D i ^ n i).ideal (X.affineBasicOpen g) := by
@@ -186,19 +186,19 @@ theorem isEffectiveCartierDivisor_locallyFiniteSum {ι : Type*} {D : ι → X.Id
     exists_affineOpen_ideal_eq_span_of_isEffectiveCartierDivisor _
       (isEffectiveCartierDivisor_prod t D n fun i _ => hcart i) x
   obtain ⟨a, b, hab, hxW⟩ :=
-    AlgebraicGeometry.exists_basicOpen_le_affine_inter U.2 hV x ⟨hxU, hxV⟩
+    AlgebraicGeometry.exists_basicOpen_le_affine_inter U.property hV x ⟨hxU, hxV⟩
   let V' : X.affineOpens := ⟨V, hV⟩
-  let a' : Γ(X, U.1) := a
-  let b' : Γ(X, V'.1) := b
+  let a' : Γ(X, U.val) := a
+  let b' : Γ(X, V'.val) := b
   let W : X.affineOpens := X.affineBasicOpen a'
   have hWU : W ≤ U := X.affineBasicOpen_le a'
-  have hWV : W.1 ≤ V'.1 := hab.trans_le (X.affineBasicOpen_le b')
+  have hWV : W.val ≤ V'.val := hab.trans_le (X.affineBasicOpen_le b')
   have hgoal : (locallyFiniteSum D n).ideal W =
       Ideal.span {(X.presheaf.map (homOfLE hWV).op).hom f} := by
     rw [locallyFiniteSum_ideal_eq_finsetProd hD n W (forall_ideal_eq_top_of_le hWU ht),
       ← (∏ i ∈ t, D i ^ n i).map_ideal hWV, hJf, Ideal.map_span, Set.image_singleton]
     rfl
-  exact ⟨W.1, W.2, hxW, (X.presheaf.map (homOfLE hWV).op).hom f,
+  exact ⟨W.val, W.property, hxW, (X.presheaf.map (homOfLE hWV).op).hom f,
     isRegular_res_of_eq_basicOpen hWV b' f hab hf, hgoal⟩
 
 /-! ### Cancellation: a sum determines its complementary summand -/
@@ -224,7 +224,7 @@ theorem eq_of_span_singleton_mul_eq {R : Type*} [CommRing R] {f : R}
 `J` and `K` have the same defining ideal on every affine open on which `I` is cut out by a single
 nonzerodivisor. -/
 theorem ideal_eq_of_mul_eq_mul_of_ideal_eq_span {I J K : X.IdealSheafData} (h : I * J = I * K)
-    (U : X.affineOpens) {f : Γ(X, U.1)} (hf : IsRegular f) (hIf : I.ideal U = Ideal.span {f}) :
+    (U : X.affineOpens) {f : Γ(X, U.val)} (hf : IsRegular f) (hIf : I.ideal U = Ideal.span {f}) :
     J.ideal U = K.ideal U := by
   have h' : (I * J).ideal U = (I * K).ideal U :=
     congrFun (congrArg Scheme.IdealSheafData.ideal h) U
@@ -237,65 +237,65 @@ theorem ideal_eq_of_mul_eq_mul_of_ideal_eq_span {I J K : X.IdealSheafData} (h : 
 basic opens.** If around every point of an affine open `U` there is a basic open of `U` on which
 `J` is contained in `K`, then `J.ideal U ≤ K.ideal U`. -/
 theorem ideal_le_of_forall_exists_basicOpen {J K : X.IdealSheafData} (U : X.affineOpens)
-    (h : ∀ x ∈ (U.1 : Set X), ∃ g : Γ(X, U.1), x ∈ X.basicOpen g ∧
+    (h : ∀ x ∈ (U.val : Set X), ∃ g : Γ(X, U.val), x ∈ X.basicOpen g ∧
       J.ideal (X.affineBasicOpen g) ≤ K.ideal (X.affineBasicOpen g)) :
     J.ideal U ≤ K.ideal U := by
   classical
   intro x hx
-  let s : Set Γ(X, U.1) :=
+  let s : Set Γ(X, U.val) :=
     {g | J.ideal (X.affineBasicOpen g) ≤ K.ideal (X.affineBasicOpen g)}
-  have hcover : (⨆ f : s, X.basicOpen (f : Γ(X, U.1))) = U.1 := by
+  have hcover : (⨆ f : s, X.basicOpen (f : Γ(X, U.val))) = U.val := by
     refine le_antisymm (iSup_le fun f => X.basicOpen_le _) fun y hy => ?_
     obtain ⟨g, hyg, hg⟩ := h y hy
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg⟩, hyg⟩
-  have hspan : Ideal.span s = ⊤ := U.2.iSup_basicOpen_eq_self_iff.mp hcover
-  let C : Ideal Γ(X, U.1) :=
-    Submodule.comap (LinearMap.toSpanSingleton Γ(X, U.1) Γ(X, U.1) x) (K.ideal U)
-  have hmemC : ∀ c : Γ(X, U.1), c ∈ C ↔ c * x ∈ K.ideal U := by
+  have hspan : Ideal.span s = ⊤ := U.property.iSup_basicOpen_eq_self_iff.mp hcover
+  let C : Ideal Γ(X, U.val) :=
+    Submodule.comap (LinearMap.toSpanSingleton Γ(X, U.val) Γ(X, U.val) x) (K.ideal U)
+  have hmemC : ∀ c : Γ(X, U.val), c ∈ C ↔ c * x ∈ K.ideal U := by
     intro c
-    show c • x ∈ K.ideal U ↔ c * x ∈ K.ideal U
+    change c • x ∈ K.ideal U ↔ c * x ∈ K.ideal U
     rw [smul_eq_mul]
   have hrad : ∀ g ∈ s, g ∈ C.radical := by
     intro g hg
     have hWU : X.affineBasicOpen g ≤ U := X.affineBasicOpen_le g
-    let : Algebra Γ(X, U.1) Γ(X, (X.affineBasicOpen g).1) :=
+    let : Algebra Γ(X, U.val) Γ(X, (X.affineBasicOpen g).val) :=
       (X.presheaf.map (homOfLE hWU).op).hom.toAlgebra
-    have : IsLocalization.Away g Γ(X, (X.affineBasicOpen g).1) :=
-      U.2.isLocalization_of_eq_basicOpen g (homOfLE hWU) rfl
-    have hJW : algebraMap Γ(X, U.1) Γ(X, (X.affineBasicOpen g).1) x ∈
+    have : IsLocalization.Away g Γ(X, (X.affineBasicOpen g).val) :=
+      U.property.isLocalization_of_eq_basicOpen g (homOfLE hWU) rfl
+    have hJW : algebraMap Γ(X, U.val) Γ(X, (X.affineBasicOpen g).val) x ∈
         J.ideal (X.affineBasicOpen g) := by
       rw [← J.map_ideal_basicOpen U g]
       exact Ideal.mem_map_of_mem _ hx
-    have hKW : algebraMap Γ(X, U.1) Γ(X, (X.affineBasicOpen g).1) x ∈
-        Ideal.map (algebraMap Γ(X, U.1) Γ(X, (X.affineBasicOpen g).1)) (K.ideal U) := by
-      rw [show Ideal.map (algebraMap Γ(X, U.1) Γ(X, (X.affineBasicOpen g).1)) (K.ideal U) =
+    have hKW : algebraMap Γ(X, U.val) Γ(X, (X.affineBasicOpen g).val) x ∈
+        Ideal.map (algebraMap Γ(X, U.val) Γ(X, (X.affineBasicOpen g).val)) (K.ideal U) := by
+      rw [show Ideal.map (algebraMap Γ(X, U.val) Γ(X, (X.affineBasicOpen g).val)) (K.ideal U) =
         K.ideal (X.affineBasicOpen g) from K.map_ideal_basicOpen U g]
       exact hg hJW
     obtain ⟨p, hp⟩ := (IsLocalization.mem_map_algebraMap_iff (Submonoid.powers g)
-      Γ(X, (X.affineBasicOpen g).1)).mp hKW
-    have hp' : algebraMap Γ(X, U.1) Γ(X, (X.affineBasicOpen g).1) (x * (p.2 : Γ(X, U.1))) =
-        algebraMap Γ(X, U.1) Γ(X, (X.affineBasicOpen g).1) (p.1 : Γ(X, U.1)) := by
+      Γ(X, (X.affineBasicOpen g).val)).mp hKW
+    have hp' : algebraMap Γ(X, U.val) Γ(X, (X.affineBasicOpen g).val) (x * (p.2 : Γ(X, U.val))) =
+        algebraMap Γ(X, U.val) Γ(X, (X.affineBasicOpen g).val) (p.1 : Γ(X, U.val)) := by
       rw [map_mul]; exact hp
     obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers g)
-      Γ(X, (X.affineBasicOpen g).1)).mp hp'
-    obtain ⟨n, hn⟩ := Submonoid.mem_powers_iff _ _ |>.mp (c * p.2).2
+      Γ(X, (X.affineBasicOpen g).val)).mp hp'
+    obtain ⟨n, hn⟩ := Submonoid.mem_powers_iff _ _ |>.mp (c * p.2).property
     refine ⟨n, (hmemC _).mpr ?_⟩
-    have hgn : g ^ n * x = (c : Γ(X, U.1)) * (p.1 : Γ(X, U.1)) := by
+    have hgn : g ^ n * x = (c : Γ(X, U.val)) * (p.1 : Γ(X, U.val)) := by
       rw [hn]
-      show ((c : Γ(X, U.1)) * (p.2 : Γ(X, U.1))) * x = _
+      change ((c : Γ(X, U.val)) * (p.2 : Γ(X, U.val))) * x = _
       linear_combination hc
     rw [hgn]
-    exact Ideal.mul_mem_left _ _ p.1.2
+    exact Ideal.mul_mem_left _ _ p.1.property
   have hle : Ideal.span s ≤ C.radical := Ideal.span_le.mpr hrad
   have hCtop : C = ⊤ := Ideal.radical_eq_top.mp (le_antisymm le_top (hspan ▸ hle))
-  have h1 : (1 : Γ(X, U.1)) ∈ C := by rw [hCtop]; exact Submodule.mem_top
+  have h1 : (1 : Γ(X, U.val)) ∈ C := by rw [hCtop]; exact Submodule.mem_top
   simpa using (hmemC 1).mp h1
 
 /-- **A quasi-coherent sheaf of ideals is determined by its restrictions to basic opens.** Two
 sheaves of ideals agreeing around every point of an affine open, on a basic open of it, agree on
 that affine open. -/
 theorem ideal_eq_of_forall_exists_basicOpen {J K : X.IdealSheafData} (U : X.affineOpens)
-    (h : ∀ x ∈ (U.1 : Set X), ∃ g : Γ(X, U.1), x ∈ X.basicOpen g ∧
+    (h : ∀ x ∈ (U.val : Set X), ∃ g : Γ(X, U.val), x ∈ X.basicOpen g ∧
       J.ideal (X.affineBasicOpen g) = K.ideal (X.affineBasicOpen g)) :
     J.ideal U = K.ideal U :=
   le_antisymm

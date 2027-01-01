@@ -147,7 +147,7 @@ theorem homologyAddEquiv_mapHomologyIso_homologyπ {K M : CochainComplex C ℤ}
     ConcreteCategory.congr_hom
       (ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom ((K.HomComplex M).sc 0)
         (leftHomologyData K M 0)) w
-  have h6 : ((leftHomologyData K M 0).cyclesIso.hom w).1 = Cochain.ofHom f :=
+  have h6 : ((leftHomologyData K M 0).cyclesIso.hom w).val = Cochain.ofHom f :=
     (ConcreteCategory.congr_hom (leftHomologyData K M 0).cyclesIso_hom_comp_i w).trans hi
   rw [h1, h2]
   exact h5.trans (congrArg CohomologyClass.mk (Subtype.ext h6))

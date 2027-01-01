@@ -73,10 +73,10 @@ theorem isSurjective_formalSpectrumMap_iff_surjective_stage
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (φ : ContinuousHom D E)
     (I : TopologicalRing.WeakIdealOfDefinitionIndex A)
     (K : TopologicalRing.WeakIdealOfDefinitionIndex C)
-    (hIK : I.1 ≤ Ideal.comap φ.toRingHom K.1) :
+    (hIK : I.val ≤ Ideal.comap φ.toRingHom K.val) :
     IsSurjective B S hS (formalSpectrumMap hA φ) ↔
       Surjective (Spec.map (CommRingCat.ofHom
-        (Ideal.quotientMap K.1 φ.toRingHom hIK))) := by
+        (Ideal.quotientMap K.val φ.toRingHom hIK))) := by
   have hsource := bijective_pointsMapULift_formalSpectrumInclusion B S hS hC E K
   have htarget := bijective_pointsMapULift_formalSpectrumInclusion B S hS hA D I
   have hspec := formalSpectrumMap_spec hA φ I K hIK
@@ -130,7 +130,6 @@ ideals of `A` are faithfully flat. -/
 theorem exists_taut_faithfullyFlatQuotients_of_surjective_flat
     {X Y : FppfSheaf B S hS} (f : X ⟶ Y)
     (hY : IsAffineFormalAlgebraicSpace B S hS Y)
-    (hf : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS f.hom)
     (hsurj : IsSurjective B S hS f)
     (hflat : ∃ hf : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS f.hom,
       Space.HasPropertyULift.{u + 1} B S hS (Space.flatPropertyULift.{u + 1} B S hS) f.hom hf)

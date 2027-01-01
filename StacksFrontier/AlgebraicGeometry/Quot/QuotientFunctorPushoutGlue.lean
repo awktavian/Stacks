@@ -24,8 +24,6 @@ to `Z` give an isomorphism `θ : c^*A ≅ d^*B'` compatible with the two project
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 universe u

@@ -147,7 +147,7 @@ public theorem isClosed_movingGraph {ι : Type*} [Fintype ι]
   refine isClosed_iInter fun p => ?_
   refine IsOpen.isClosed_compl ?_
   exact (Stacks.SheafOfModules.nonvanishingOpen (X := (movingProd k V L).toRingedSpace)
-    (boxModule k V L) (propSection k V L b p.1 p.2)).2
+    (boxModule k V L) (propSection k V L b p.1 p.2)).is_open'
 
 end AlgebraicGeometry.ProjectiveSpaceOfModule
 

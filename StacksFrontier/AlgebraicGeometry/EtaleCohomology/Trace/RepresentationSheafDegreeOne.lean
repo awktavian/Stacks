@@ -39,17 +39,18 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (Λ : Type) [Ring Λ] [Finite Λ]
 
 /-- **The underlying abelian sheaf of `ℱ_M` becomes constant on a surjective finite étale
 cover**, with finite value killed by `#Λ`. -/
 theorem exists_finiteEtale_inverseImage_underlyingAbelian_iso_constant
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
-    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.1) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π)
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
+    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.obj) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π)
       (A : AddCommGrpCat.{u + 1}) (_ : Finite A) (_ : ∀ a : A, Nat.card Λ • a = 0),
       Nonempty ((etaleAbelianInverseImage.{u, 0} π).obj
-          ((etaleModuleUnderlyingAbelian X.1 Λ).obj ((representationSheaf.{u, 0} B X x Λ).obj M)) ≅
+          ((etaleModuleUnderlyingAbelian X.obj Λ).obj
+              ((representationSheaf.{u, 0} B X x Λ).obj M)) ≅
         (constantSheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}).obj A) := by
   obtain ⟨Y, π, hf, he, hs, E, hE, ⟨e⟩⟩ :=
     exists_finiteEtale_inverseImage_representationSheaf_iso_constant B X x Λ M
@@ -75,25 +76,25 @@ local instance (priority := 3000) etaleModules_enoughInjectives_objectUniverse_d
     (Λ : Type) [Ring Λ] (Y : Scheme.{u}) : EnoughInjectives (EtaleModules.{u, 0} Λ Y) :=
   etaleModules_enoughInjectives.{u, 0} Λ Y
 
-variable {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
+variable {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
 
 /-- **The effacement hypothesis in degree one.** For `X` quasi-compact and quasi-separated over
 `k`, `K/k` algebraic and `X_K` connected, every class of `H¹(X_K, ℱ_M)` dies under the restriction
 to `X_K` of the unit `ℱ_M ⟶ π_* π^* ℱ_M` of some surjective finite étale `π : Y ⟶ X`. -/
-theorem exists_unit_map_eq_zero_of_eq_one [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+theorem exists_unit_map_eq_zero_of_eq_one [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     [Algebra.IsAlgebraic k K] [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
     (ξ : ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (0 + 1)).obj
           ((geometricRepresentationSheaf B X x Λ f K).obj M)) :
-    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.1) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
+    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.obj) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
       ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (0 + 1)).map
         ((etaleModuleInverseImage.{u, 0} Λ
           (pullback.fst (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K))).map
           ((etaleModuleInverseImageAdj.{u, 0} Λ π).unit.app
             ((representationSheaf.{u, 0} B X x Λ).obj M))) ξ = 0 := by
-  have : ConnectedSpace (Over.mk f).left := inferInstanceAs (ConnectedSpace X.1)
+  have : ConnectedSpace (Over.mk f).left := inferInstanceAs (ConnectedSpace X.obj)
   let i' := pullback.fst (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K)
   have hdom : DominatesFiniteEtale i' := dominatesFiniteEtale_pullbackFst_of_isAlgebraic k K f
   obtain ⟨T, p, hpf, hpe, hps, A, hA, -, ⟨e⟩⟩ :=

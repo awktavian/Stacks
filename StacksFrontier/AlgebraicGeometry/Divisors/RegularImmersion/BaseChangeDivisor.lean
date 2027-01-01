@@ -164,47 +164,47 @@ theorem isEffectiveCartierDivisor_comap_pullback {X S S' : Scheme.{u}}
     exists_isAffineOpen_mem_and_subset (X := S) (U := ⊤) (x := f (p x)) (by simp)
   let V : S.affineOpens := ⟨V₀, hV₀⟩
   obtain ⟨V'₀, hV'₀, hsV', hV'sub⟩ :=
-    exists_isAffineOpen_mem_and_subset (X := S') (U := g ⁻¹ᵁ V.1) (x := s)
+    exists_isAffineOpen_mem_and_subset (X := S') (U := g ⁻¹ᵁ V.val) (x := s)
       (by simpa [hs] using hfxV)
   let V' : S'.affineOpens := ⟨V'₀, hV'₀⟩
-  have hV'V : V'.1 ≤ g ⁻¹ᵁ V.1 := fun y hy => hV'sub hy
-  have hpV : p x ∈ f ⁻¹ᵁ V.1 := hfxV
-  obtain ⟨b, hb, hxb⟩ := U₀a.2.exists_basicOpen_le ⟨p x, hpV⟩ hxU₀
+  have hV'V : V'.val ≤ g ⁻¹ᵁ V.val := fun y hy => hV'sub hy
+  have hpV : p x ∈ f ⁻¹ᵁ V.val := hfxV
+  obtain ⟨b, hb, hxb⟩ := U₀a.property.exists_basicOpen_le ⟨p x, hpV⟩ hxU₀
   let U : X.affineOpens := X.affineBasicOpen b
   have hUU₀ : U ≤ U₀a := X.affineBasicOpen_le b
-  have hUV : U.1 ≤ f ⁻¹ᵁ V.1 := by simpa [U] using hb
-  have hxU : p x ∈ U.1 := by simpa [U] using hxb
-  let rU : Γ(X, U₀a.1) →+* Γ(X, U.1) :=
+  have hUV : U.val ≤ f ⁻¹ᵁ V.val := by simpa [U] using hb
+  have hxU : p x ∈ U.val := by simpa [U] using hxb
+  let rU : Γ(X, U₀a.val) →+* Γ(X, U.val) :=
     (X.presheaf.map (CategoryTheory.homOfLE hUU₀).op).hom
-  let aU : Γ(X, U.1) := rU a
+  let aU : Γ(X, U.val) := rU a
   have haU : IsRegular aU := isRegular_res_basicOpen hUU₀ b a rfl ha
   have hspanU : I.ideal U = Ideal.span {aU} :=
     ideal_eq_span_res_of_chart I hUU₀ a e he
   let Y := pullback g f
-  let W : Y.Opens := pullback.fst g f ⁻¹ᵁ V'.1 ⊓ pullback.snd g f ⁻¹ᵁ U.1
+  let W : Y.Opens := pullback.fst g f ⁻¹ᵁ V'.val ⊓ pullback.snd g f ⁻¹ᵁ U.val
   have hPB : IsPullback
-      ((pullback.fst g f).resLE V'.1 W (by simp [W]))
-      ((pullback.snd g f).resLE U.1 W (by simp [W]))
-      (g.resLE V.1 V'.1 hV'V) (f.resLE V.1 U.1 hUV) := by
+      ((pullback.fst g f).resLE V'.val W (by simp [W]))
+      ((pullback.snd g f).resLE U.val W (by simp [W]))
+      (g.resLE V.val V'.val hV'V) (f.resLE V.val U.val hUV) := by
     simpa [W] using Scheme.Hom.isPullback_resLE (IsPullback.of_hasPullback g f)
-      (US := V.1) (UT := U.1) (UX := V'.1) hUV hV'V (UY := W) (by rfl)
-  let _ : IsAffine V'.1.toScheme := V'.2
-  let _ : IsAffine V.1.toScheme := V.2
-  let _ : IsAffine U.1.toScheme := U.2
+      (US := V.val) (UT := U.val) (UX := V'.val) hUV hV'V (UY := W) (by rfl)
+  let _ : IsAffine V'.val.toScheme := V'.property
+  let _ : IsAffine V.val.toScheme := V.property
+  let _ : IsAffine U.val.toScheme := U.property
   let Waff : Y.affineOpens := ⟨W, by
-    show IsAffine W.toScheme
-    let _ : IsAffineHom (g.resLE V.1 V'.1 hV'V) := inferInstance
+    change IsAffine W.toScheme
+    let _ : IsAffineHom (g.resLE V.val V'.val hV'V) := inferInstance
     exact IsAffine.of_isPullback hPB.flip⟩
   have hxW : x ∈ W := by
-    show pullback.fst g f x ∈ V'.1 ∧ pullback.snd g f x ∈ U.1
+    change pullback.fst g f x ∈ V'.val ∧ pullback.snd g f x ∈ U.val
     exact ⟨hsV', hxU⟩
-  have hWU : W ≤ p ⁻¹ᵁ U.1 := fun y hy => hy.2
+  have hWU : W ≤ p ⁻¹ᵁ U.val := fun y hy => hy.2
   let a' : Γ(Y, W) := (p.appLE U Waff hWU).hom aU
   have hJideal : J.ideal Waff = Ideal.span {a'} := by
     rw [Stacks.IdealSheaf.ideal_comap_appLE I p U Waff hWU, hspanU, Ideal.map_span,
       Set.image_singleton]
-  let A := Γ(S, V.1)
-  let B := Γ(X, U.1)
+  let A := Γ(S, V.val)
+  let B := Γ(X, U.val)
   let Q := B ⧸ Ideal.span {aU}
   let fVU := (f.appLE V U hUV).hom
   let q : B →+* Q := Ideal.Quotient.mk (Ideal.span {aU})
@@ -224,56 +224,56 @@ theorem isEffectiveCartierDivisor_comap_pullback {X S S' : Scheme.{u}}
   have hPush : IsPushout
       (f.appLE V U hUV) (g.appLE V V' hV'V) (p.appLE U Waff hWU)
       ((pullback.fst g f).appLE V' Waff (by intro y hy; exact hy.1)) := by
-    let _ : IsAffine W.toScheme := Waff.2
+    let _ : IsAffine W.toScheme := Waff.property
     let hp := isPushout_appTop_of_isPullback hPB.flip
-    let eTop := arrowResLEAppIso f V.1 U.1 hUV
-    let eLeft := arrowResLEAppIso g V.1 V'.1 hV'V
-    let eRight := arrowResLEAppIso p U.1 W inf_le_right
-    let eBottom := arrowResLEAppIso (pullback.fst g f) V'.1 W inf_le_left
+    let eTop := arrowResLEAppIso f V.val U.val hUV
+    let eLeft := arrowResLEAppIso g V.val V'.val hV'V
+    let eRight := arrowResLEAppIso p U.val W inf_le_right
+    let eBottom := arrowResLEAppIso (pullback.fst g f) V'.val W inf_le_left
     exact CategoryTheory.IsPushout.of_iso hp
-      V.1.topIso U.1.topIso V'.1.topIso W.topIso
+      V.val.topIso U.val.topIso V'.val.topIso W.topIso
       eTop.hom.w.symm eLeft.hom.w.symm eRight.hom.w.symm eBottom.hom.w.symm
-  let ePush : B ⊗[A] Γ(S', V'.1) ≃+* Γ(Y, W) :=
-    ((CommRingCat.isPushout_tensorProduct A B Γ(S', V'.1)).isoIsPushout
-      B Γ(S', V'.1) hPush).commRingCatIsoToRingEquiv
+  let ePush : B ⊗[A] Γ(S', V'.val) ≃+* Γ(Y, W) :=
+    ((CommRingCat.isPushout_tensorProduct A B Γ(S', V'.val)).isoIsPushout
+      B Γ(S', V'.val) hPush).commRingCatIsoToRingEquiv
   have hTensorReg : IsRegular
-      (Algebra.TensorProduct.includeRight (R := A) (A := Γ(S', V'.1)) aU) :=
-    isRegular_includeRight_of_flat_quotient (A := A) (B := B) (A' := Γ(S', V'.1)) aU haU
-  let cSwap : (Γ(S', V'.1) ⊗[A] B) ≃+* (B ⊗[A] Γ(S', V'.1)) :=
-    (Algebra.TensorProduct.comm A Γ(S', V'.1) B).toRingEquiv
+      (Algebra.TensorProduct.includeRight (R := A) (A := Γ(S', V'.val)) aU) :=
+    isRegular_includeRight_of_flat_quotient (A := A) (B := B) (A' := Γ(S', V'.val)) aU haU
+  let cSwap : (Γ(S', V'.val) ⊗[A] B) ≃+* (B ⊗[A] Γ(S', V'.val)) :=
+    (Algebra.TensorProduct.comm A Γ(S', V'.val) B).toRingEquiv
   have hSwap : cSwap (Algebra.TensorProduct.includeRight
-      (R := A) (A := Γ(S', V'.1)) aU) =
+      (R := A) (A := Γ(S', V'.val)) aU) =
       Algebra.TensorProduct.includeLeft (R := A) (S := A) (A := B)
-        (B := Γ(S', V'.1)) aU := by
+        (B := Γ(S', V'.val)) aU := by
     simp [cSwap]
   have hTensorReg' : IsRegular
       (Algebra.TensorProduct.includeLeft (R := A) (S := A) (A := B)
-        (B := Γ(S', V'.1)) aU) := by
+        (B := Γ(S', V'.val)) aU) := by
     rw [← hSwap]
     exact isRegular_ringEquiv cSwap hTensorReg
   have ha' : IsRegular a' := by
     have hImage := isRegular_ringEquiv ePush hTensorReg'
     have hMap : ePush.toRingHom.comp
         (Algebra.TensorProduct.includeLeftRingHom (R := A) (A := B)) = rBtoD := by
-      let hTensorPush := CommRingCat.isPushout_tensorProduct A B Γ(S', V'.1)
+      let hTensorPush := CommRingCat.isPushout_tensorProduct A B Γ(S', V'.val)
       have hIso : CommRingCat.ofHom
           (Algebra.TensorProduct.includeLeftRingHom (R := A) (A := B)) ≫
-          (hTensorPush.isoIsPushout B Γ(S', V'.1) hPush).hom = p.appLE U Waff hWU :=
+          (hTensorPush.isoIsPushout B Γ(S', V'.val) hPush).hom = p.appLE U Waff hWU :=
         CategoryTheory.IsPushout.inl_isoIsPushout_hom
           (h := hTensorPush) (h' := hPush)
       have hIso' := congrArg CommRingCat.Hom.hom hIso
-      show (CommRingCat.Hom.hom
-          (hTensorPush.isoIsPushout B Γ(S', V'.1) hPush).hom).comp
+      change (CommRingCat.Hom.hom
+          (hTensorPush.isoIsPushout B Γ(S', V'.val) hPush).hom).comp
           (Algebra.TensorProduct.includeLeftRingHom (R := A) (A := B)) = rBtoD
       simpa only [CommRingCat.hom_comp, CommRingCat.hom_ofHom] using hIso'
     have hePush : ePush (Algebra.TensorProduct.includeLeft
-        (R := A) (S := A) (A := B) (B := Γ(S', V'.1)) aU) = a' := by
-      show ePush.toRingHom
+        (R := A) (S := A) (A := B) (B := Γ(S', V'.val)) aU) = a' := by
+      change ePush.toRingHom
           ((Algebra.TensorProduct.includeLeftRingHom (R := A) (A := B)) aU) = _
       exact congrArg (fun k : B →+* Γ(Y, W) => k aU) hMap
     rwa [hePush] at hImage
-  obtain ⟨eJ, heJ⟩ := exists_quotient_chart_of_ideal_span J W Waff.2 a' hJideal
-  exact ⟨W, Waff.2, hxW, a', ha', eJ, heJ⟩
+  obtain ⟨eJ, heJ⟩ := exists_quotient_chart_of_ideal_span J W Waff.property a' hJideal
+  exact ⟨W, Waff.property, hxW, a', ha', eJ, heJ⟩
 
 end AlgebraicGeometry
 

@@ -78,7 +78,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 
 /-- The Zariski reading on `T` of the inverse image of `ℒ^{⊗ n}` along a scheme point
 `x : T ⟶ X`, as a quasi-coherent module on `T`. -/
-abbrev pointLaurentReadingQcoh (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ) :
+abbrev pointLaurentReadingQcoh (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf).FullSubcategory :=
   zariskiReadingQcoh T ((etalePointAlgebra (Stacks.SheafOfModules.TensorPower.laurentAlgebra
@@ -94,7 +94,7 @@ abbrev pointLaurentReadingQcoh (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.
 `x : T ⟶ X`: the degree-`n` piece of the Laurent algebra of the restriction `x^*ℒ`, which is
 quasi-coherent as the image of the Zariski reading of `x^*(ℒ^{⊗ n})` under
 `AlgebraicGeometry.Space.pointLaurentHom`. -/
-def pointLaurentPieceQcoh (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ) :
+def pointLaurentPieceQcoh (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf).FullSubcategory :=
   ⟨(laurent (pointLine B S hS L T x)).piece n,
@@ -104,7 +104,7 @@ def pointLaurentPieceQcoh (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n
 
 /-- The identification of the Zariski reading of `x^*(ℒ^{⊗ n})` with `(x^*ℒ)^{⊗ n}`, as
 quasi-coherent modules on `T`. -/
-def pointLaurentReadingIso (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ) :
+def pointLaurentReadingIso (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     pointLaurentReadingQcoh L T x n ≅ pointLaurentPieceQcoh L T x n :=
   ObjectProperty.isoMk _ (@asIso _ _ _ _ ((pointLaurentHom B S hS L T x).app n)
         (isIso_pointLaurentHom_app B S hS L T x n))
@@ -115,7 +115,7 @@ def pointLaurentReadingIso (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (
 identification of a quasi-coherent module with the module attached to its Zariski reading
 (`AlgebraicGeometry.Space.zariskiReadingQuasicoherentIso`) followed by the module attached to
 `AlgebraicGeometry.Space.pointLaurentHom`. -/
-def pointTargetIso (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ) :
+def pointTargetIso (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (modulePullback B S hS (pointHom x)).obj
         (SheafOfModules.GradedAlgebra.piece (R := structureRingSheaf B S hS X)
           (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
@@ -138,7 +138,7 @@ def pointTargetIso (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ)
         (pointLaurentReadingIso L T x n))
 
 /-- The identification of the inverse image of `ℒ^{⊗ n}`, written out. -/
-theorem pointTargetIso_hom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ) :
+theorem pointTargetIso_hom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     (pointTargetIso L T x n).hom =
       (zariskiReadingQuasicoherentIso T
         ((etalePointAlgebra (Stacks.SheafOfModules.TensorPower.laurentAlgebra
@@ -154,7 +154,7 @@ theorem pointTargetIso_hom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (
         (pointLaurentReadingIso L T x n).hom).hom :=
   rfl
 
-variable {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1)
+variable {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj)
 
 /-- The comparison `τ^*((x^*ℒ)^{⊗ n}) ≅ ((x ∘ τ)^*ℒ)^{⊗ n}` of quasi-coherent modules on `T'`:
 the comparison of tensor powers under pullback followed by the tensor power of

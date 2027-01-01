@@ -168,7 +168,7 @@ theorem isIso_pullback_canonicalSectionHom_exceptionalIdeal (V : X.Opens)
   refine isIso_pullback_canonicalSectionHom_of_disjoint (exceptionalIdeal M)
     (blowUpToBase M ⁻¹ᵁ V) fun y ↦ ?_
   rw [Scheme.IdealSheafData.mem_supportSet_iff_mem_support]
-  exact hle y.2
+  exact hle y.property
 
 /-- **The comparison map `𝒪_X ⟶ b_*𝒪_{X'}(E)` is invertible**, given the invertibility of its
 stalk at each point of the centre.

@@ -46,8 +46,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The scheme of an object of the site, pointed at one of its points, as an elementary étale
 neighbourhood of the point of the represented algebraic space defined by that point. -/
-abbrev self (W : BigFppfOver B S hS) (w : W.left.1)
-    (hw : B.Contains (Spec (.of (W.left.1.residueField w)))) :
+abbrev self (W : BigFppfOver B S hS) (w : W.left.obj)
+    (hw : B.Contains (Spec (.of (W.left.obj.residueField w)))) :
     ElementaryEtaleNeighborhood B S hS (yoneda.obj W) (isAlgebraicSpace_yoneda B S hS W)
       (presheafPoint B S hS W w hw) where
   scheme := W
@@ -59,7 +59,7 @@ abbrev self (W : BigFppfOver B S hS) (w : W.left.1)
   mono_residueField := by
     rw [Category.comp_id]
     have := (BigFppfOver.toScheme B S hS).mono_of_mono_map (f := residueFieldMap B S hS W w hw)
-      (inferInstanceAs (Mono (W.left.1.fromSpecResidueField w)))
+      (inferInstanceAs (Mono (W.left.obj.fromSpecResidueField w)))
     infer_instance
 
 /-- The scheme point underlying the image of a point of a represented presheaf under a morphism
@@ -74,28 +74,28 @@ theorem pointsToScheme_pointsMap_of_eq {U V : BigFppfOver B S hS} (f : U ⟶ V)
 
 /-- **An affine elementary étale neighbourhood of a point of an affine representable space is
 refined by one whose distinguished point is the only point above the given one.** -/
-theorem exists_hom_of_unique_point (W : BigFppfOver B S hS) (w : W.left.1)
-    (hw : B.Contains (Spec (.of (W.left.1.residueField w))))
+theorem exists_hom_of_unique_point (W : BigFppfOver B S hS) (w : W.left.obj)
+    (hw : B.Contains (Spec (.of (W.left.obj.residueField w))))
     (E : ElementaryEtaleNeighborhood B S hS (yoneda.obj W) (isAlgebraicSpace_yoneda B S hS W)
-      (presheafPoint B S hS W w hw)) (hE : IsAffine E.scheme.left.1) :
+      (presheafPoint B S hS W w hw)) (hE : IsAffine E.scheme.left.obj) :
     ∃ E' : ElementaryEtaleNeighborhood B S hS (yoneda.obj W) (isAlgebraicSpace_yoneda B S hS W)
         (presheafPoint B S hS W w hw),
-      IsAffine E'.scheme.left.1 ∧
+      IsAffine E'.scheme.left.obj ∧
       (∀ y : points B S hS (yoneda.obj E'.scheme),
         pointsMap B S hS (yoneda.obj E'.scheme) E'.toSpace y = presheafPoint B S hS W w hw →
           y = presheafPoint B S hS E'.scheme E'.point E'.residueField_contained) ∧
       Nonempty (E' ⟶ E) := by
   let q : E.scheme ⟶ W := yoneda.preimage E.toSpace
   have hq : yoneda.map q = E.toSpace := Functor.map_preimage _ _
-  let f : E.scheme.left.1 ⟶ W.left.1 := (BigFppfOver.toScheme B S hS).map q
+  let f : E.scheme.left.obj ⟶ W.left.obj := (BigFppfOver.toScheme B S hS).map q
   have hfe : Etale f := (presheaf_yoneda_map_etale_iff B S hS q).mp
     ((isEtale_iff_presheaf_of_yoneda B S hS _).mp (hq.symm ▸ E.etale_toSpace))
   have hlqf : LocallyQuasiFinite f := by
     rw [HasRingHomProperty.iff_appLE (P := @LocallyQuasiFinite)]
     intro U V e
     algebraize [(f.appLE U V e).hom]
-    have := RingHom.Etale.toAlgebra (f.etale_appLE U.2 V.2 e)
-    exact inferInstanceAs (Algebra.QuasiFinite Γ(W.left.1, U) Γ(E.scheme.left.1, V))
+    have := RingHom.Etale.toAlgebra (f.etale_appLE U.property V.property e)
+    exact inferInstanceAs (Algebra.QuasiFinite Γ(W.left.obj, U) Γ(E.scheme.left.obj, V))
   have hpt : ∀ {V : BigFppfOver B S hS} (r : V ⟶ E.scheme) (y : points B S hS (yoneda.obj V)),
       pointsMap B S hS (yoneda.obj V) (yoneda.map r ≫ E.toSpace) y =
           presheafPoint B S hS W w hw →
@@ -111,10 +111,10 @@ theorem exists_hom_of_unique_point (W : BigFppfOver B S hS) (w : W.left.1)
         (by rw [yoneda.map_id, Category.id_comp]; exact E.map_point)
   obtain ⟨o, ho, hos⟩ := isDiscrete_iff_forall_mem_exists_isOpen.mp
     (f.isDiscrete_preimage_singleton w) E.point hew
-  obtain ⟨g, hgo, hge⟩ := (isAffineOpen_top E.scheme.left.1).exists_basicOpen_le
+  obtain ⟨g, hgo, hge⟩ := (isAffineOpen_top E.scheme.left.obj).exists_basicOpen_le
     (V := ⟨o, ho⟩) ⟨E.point, (Set.ext_iff.mp hos E.point).mpr rfl |>.1⟩ trivial
-  let O := E.scheme.left.1.basicOpen g
-  have hO : IsAffineOpen O := (isAffineOpen_top E.scheme.left.1).basicOpen g
+  let O := E.scheme.left.obj.basicOpen g
+  have hO : IsAffineOpen O := (isAffineOpen_top E.scheme.left.obj).basicOpen g
   let E' := openRestrictionNeighborhood B S hS (yoneda.obj W) (isAlgebraicSpace_yoneda B S hS W)
     (presheafPoint B S hS W w hw) E O hge
   refine ⟨E', hO, ?_, ⟨openRestrictionNeighborhoodHom B S hS (yoneda.obj W)
@@ -125,7 +125,7 @@ theorem exists_hom_of_unique_point (W : BigFppfOver B S hS) (w : W.left.1)
   have h := hpt (openRestrictionMap B S hS (yoneda.obj W) (isAlgebraicSpace_yoneda B S hS W)
     (presheafPoint B S hS W w hw) E O) y hy
   set y₀ := pointsToScheme B S hS E'.scheme y
-  have hmem : y₀.1 ∈ o ∩ f ⁻¹' {w} := ⟨hgo y₀.2, h⟩
+  have hmem : y₀.val ∈ o ∩ f ⁻¹' {w} := ⟨hgo y₀.property, h⟩
   rw [hos] at hmem
   exact injective_pointsToScheme B S hS E'.scheme
     (by rw [pointsToScheme_presheafPoint]; exact Subtype.ext hmem)

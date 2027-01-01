@@ -305,18 +305,18 @@ theorem injective_of_separatesClosedPoints {k : Type u} [Field k] [IsAlgClosed k
   by_contra hne
   set ea := (pointEquivClosedPoint p) ⟨a, ha⟩ with hea'
   set eb := (pointEquivClosedPoint p) ⟨b, hb⟩ with heb'
-  have hea : pointOfClosedPoint p ea.1 ea.2 = a :=
+  have hea : pointOfClosedPoint p ea.val ea.property = a :=
     congrArg Subtype.val ((pointEquivClosedPoint p).symm_apply_apply ⟨a, ha⟩)
-  have heb : pointOfClosedPoint p eb.1 eb.2 = b :=
+  have heb : pointOfClosedPoint p eb.val eb.property = b :=
     congrArg Subtype.val ((pointEquivClosedPoint p).symm_apply_apply ⟨b, hb⟩)
-  have hxy : ea.1 ≠ eb.1 := fun h => hne (congrArg Subtype.val
+  have hxy : ea.val ≠ eb.val := fun h => hne (congrArg Subtype.val
     ((pointEquivClosedPoint p).injective (Subtype.ext h)))
-  obtain ⟨v, hv, hw⟩ := hsep ea.1 eb.1 ea.2 eb.2 hxy
+  obtain ⟨v, hv, hw⟩ := hsep ea.val eb.val ea.property eb.property hxy
   refine hw ?_
-  rw [← vanishesAlong_pointOfClosedPoint_iff p eb.1 eb.2, heb,
+  rw [← vanishesAlong_pointOfClosedPoint_iff p eb.val eb.property, heb,
     ← vanishesAlong_comp_iff_of_pullbackIso f θ (htψ v) b, ← vanishesAlong_congr_iff hab,
     vanishesAlong_comp_iff_of_pullbackIso f θ (htψ v) a, ← hea,
-    vanishesAlong_pointOfClosedPoint_iff p ea.1 ea.2]
+    vanishesAlong_pointOfClosedPoint_iff p ea.val ea.property]
   exact hv
 
 end Points
@@ -385,10 +385,10 @@ lemma exists_bijective_dualNumberRingHom (x : X) [IsIso (f.residueFieldMap x)] :
   refine ⟨dualNumberRingHomOfRingEquiv e.symm,
     bijective_dualNumberRingHomOfRingEquiv e.symm, fun _ => rfl, fun _ => rfl, ?_⟩
   ext z
-  · show e.symm ((f.residueFieldMap x).hom z) = z
-    show e.symm (e z) = z
+  · change e.symm ((f.residueFieldMap x).hom z) = z
+    change e.symm (e z) = z
     exact e.symm_apply_apply z
-  · show e.symm 0 = 0
+  · change e.symm 0 = 0
     exact map_zero _
 
 /-- **The content of condition (2) of Stacks Project, Tag 0E8S.** Let `f : X ⟶ Y` be a morphism
@@ -498,7 +498,7 @@ theorem mono_of_isProper_of_formallyUnramified {k : Type u} [Field k] [IsAlgClos
       · simp [hd']
       · simpa [hd'] using hab
     refine ⟨(c ≫ Limits.pullback.fst f f) (IsLocalRing.closedPoint k), ?_⟩
-    show ((c ≫ Limits.pullback.fst f f) ≫ d) (IsLocalRing.closedPoint k) = z
+    change ((c ≫ Limits.pullback.fst f f) ≫ d) (IsLocalRing.closedPoint k) = z
     rw [hcd]
     exact pointOfClosedPoint_apply r z hz _
   have : Surjective d := ⟨fun z => by

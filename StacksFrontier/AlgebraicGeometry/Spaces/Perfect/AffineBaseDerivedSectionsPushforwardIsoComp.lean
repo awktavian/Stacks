@@ -30,6 +30,9 @@ composition law of derived restriction of scalars.
   `AlgebraicGeometry.Space.affineBaseDerivedSectionsPushforwardIso_hom_comp_of_eq` along equations.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -38,7 +41,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 section PushforwardIsoComp

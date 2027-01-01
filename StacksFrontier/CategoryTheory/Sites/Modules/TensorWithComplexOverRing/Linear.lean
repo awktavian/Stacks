@@ -32,6 +32,9 @@ acyclic modules. The argument is that of
 * [Stacks Project, Tag 0CS6](https://stacks.math.columbia.edu/tag/0CS6)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,11 +61,11 @@ theorem dgFunctorToComplexes_tensorWithComplexDG_map_smul_id
       r • 𝟙 ((dgFunctorToComplexes (tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor).obj
         M) := by
   refine HomologicalComplex.hom_ext _ _ fun i => ?_
-  have h : (cocycleOfHom _ (r • 𝟙 M)).1 =
+  have h : (cocycleOfHom _ (r • 𝟙 M)).val =
       r • (dgCategory (Rep.{u, u, u, u, u, u} X R K).algebra).id M := by
     rfl
   change ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.map
-    (cocycleOfHom _ (r • 𝟙 M)).1).v i i (add_zero i) = _
+    (cocycleOfHom _ (r • 𝟙 M)).val).v i i (add_zero i) = _
   rw [h, (tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.map_smul,
     (tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.map_id]
   rfl

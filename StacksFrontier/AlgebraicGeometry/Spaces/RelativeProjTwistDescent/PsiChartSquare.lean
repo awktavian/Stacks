@@ -146,7 +146,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 commutes with the inverse images of a morphism `f : M ⟶ N`. -/
 theorem modulePullback_map_map_comp₂_modulePullbackCompIso_eq {W V U R : AlgebraicSpaces B S hS}
     (y : W ⟶ V) (fU : V ⟶ U) (fR : W ⟶ R) (k : R ⟶ U) (e : y ≫ fU = fR ≫ k)
-    {M N : Modules.{u, u} B S hS U.1 U.2} (f : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS U.obj U.property} (f : M ⟶ N) :
     comp₂ ((modulePullback B S hS y).map ((modulePullback B S hS fU).map f))
       (comp₂ ((modulePullbackCompIso B S hS y fU).hom.app N)
         (comp₂ (pullbackTransport N e) ((modulePullbackCompIso B S hS fR k).inv.app N))) =
@@ -182,7 +182,7 @@ theorem modulePullback_map_zariskiReadingQuasicoherentIso_hom_comp_pointComparis
     {W : BigFppfOver B S hS} (g : W ⟶ T') {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
-    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
     comp₂ ((modulePullback B S hS (representedSpaceMap B S hS g)).map
       ((modulePullback B S hS (representedSpaceMap B S hS τ)).map
         (zariskiReadingQuasicoherentIso T ((etalePointAlgebra A T f).piece n)

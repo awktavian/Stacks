@@ -112,9 +112,9 @@ theorem topologicalKrullDim_closure_image_le (k : Type u) [Field k] {X Y : Schem
     NoetherianSpace.exists_finite_set_isClosed_irreducible hA
   have : Finite S := hSfin
   -- a generic point for each irreducible piece of `A`
-  choose η hη using fun t : S ↦ QuasiSober.sober (hSirr t.1 t.2) (hScl t.1 t.2)
+  choose η hη using fun t : S ↦ QuasiSober.sober (hSirr t.val t.property) (hScl t.val t.property)
   have hmem : ∀ t : S, closure ({η t} : Set X) ⊆ A := fun t ↦ by
-    rw [hη t, hSA]; exact subset_sUnion_of_mem t.2
+    rw [hη t, hSA]; exact subset_sUnion_of_mem t.property
   -- the finite union of the closures of the images of those generic points
   have hUclosed : IsClosed (⋃ t : S, closure ({f (η t)} : Set Y)) :=
     isClosed_iUnion_of_finite fun _ ↦ isClosed_closure

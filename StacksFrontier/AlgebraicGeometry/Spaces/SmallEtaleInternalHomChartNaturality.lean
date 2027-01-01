@@ -134,7 +134,7 @@ functors is a `whnf` timeout, and that is what
 `AlgebraicGeometry.Space.etaleModulePullbackComp` is for. -/
 theorem etaleModulePullback_obj_comp {Y Z W : AlgebraicSpaces B S hS} (f : Y ⟶ Z) (g : Z ⟶ W)
     (hf : IsEtale B S hS f.hom) (hg : IsEtale B S hS g.hom)
-    (hfg : IsEtale B S hS (f ≫ g).hom) (M : Modules.{u, u} B S hS W.1 W.2) :
+    (hfg : IsEtale B S hS (f ≫ g).hom) (M : Modules.{u, u} B S hS W.obj W.property) :
     (etaleModulePullback.{u, u} B S hS f hf).obj
         ((etaleModulePullback.{u, u} B S hS g hg).obj M) =
       (etaleModulePullback.{u, u} B S hS (f ≫ g) hfg).obj M :=
@@ -155,14 +155,14 @@ the structure map.  The equality needs no transport: the two structure maps agre
 triangle `CategoryTheory.CostructuredArrow.w` of `w`, and
 `AlgebraicGeometry.Space.over_mk_eq_of_hom_eq` turns that agreement into the equality of
 objects. -/
-theorem chartLocalization_smallEtalePostcomp_obj {V U : SmallEtale B S hS X.1} (w : V ⟶ U)
-    (W : SmallEtale B S hS (chartSpace B S hS X V).1) :
-    (SmallEtale.chartLocalization B S hS X.1 U).obj
+theorem chartLocalization_smallEtalePostcomp_obj {V U : SmallEtale B S hS X.obj} (w : V ⟶ U)
+    (W : SmallEtale B S hS (chartSpace B S hS X V).obj) :
+    (SmallEtale.chartLocalization B S hS X.obj U).obj
         ((smallEtalePostcomp B S hS (chartMap B S hS X w)
           (isEtale_chartMap B S hS X w)).obj W) =
-      (Over.map w).obj ((SmallEtale.chartLocalization B S hS X.1 V).obj W) :=
+      (Over.map w).obj ((SmallEtale.chartLocalization B S hS X.obj V).obj W) :=
   (over_mk_eq_of_hom_eq
-    (((Category.assoc W.obj.hom (yoneda.map ((SmallEtale.toOver B S hS X.1).map w))
+    (((Category.assoc W.obj.hom (yoneda.map ((SmallEtale.toOver B S hS X.obj).map w))
         U.obj.hom).trans
       (congrArg (fun t => W.obj.hom ≫ t) (CostructuredArrow.w w.hom))).symm) _ _ rfl).symm
 
@@ -173,10 +173,10 @@ the two functors agree on objects by
 `AlgebraicGeometry.Space.chartLocalization_smallEtalePostcomp_obj`, and on morphisms because a
 morphism of the small étale site of `X` is determined by the underlying morphism of the big fppf
 site, which neither reading changes. -/
-theorem smallEtalePostcomp_comp_chartLocalization {V U : SmallEtale B S hS X.1} (w : V ⟶ U) :
+theorem smallEtalePostcomp_comp_chartLocalization {V U : SmallEtale B S hS X.obj} (w : V ⟶ U) :
     smallEtalePostcomp B S hS (chartMap B S hS X w) (isEtale_chartMap B S hS X w) ⋙
-        SmallEtale.chartLocalization B S hS X.1 U =
-      SmallEtale.chartLocalization B S hS X.1 V ⋙ Over.map w :=
+        SmallEtale.chartLocalization B S hS X.obj U =
+      SmallEtale.chartLocalization B S hS X.obj V ⋙ Over.map w :=
   CategoryTheory.Functor.ext fun W => chartLocalization_smallEtalePostcomp_obj B S hS X w W
 
 /-- **The chart restriction of an `𝒪_X`-module is its étale restriction along the structure
@@ -185,7 +185,7 @@ chart followed by the comparison of [Stacks Project, Tag 04M0] is restriction al
 followed by the slice projection, and that composite is postcomposition with the structure
 morphism of the chart, `AlgebraicGeometry.Space.chartLocalization_comp_forget`. -/
 theorem chartSmallEtaleRestriction_eq_etaleModulePullback_obj
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj) :
     chartSmallEtaleRestriction B S hS X M A =
       (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X A)
         (isEtale_chartToSpace B S hS X A)).obj M :=
@@ -210,7 +210,7 @@ along `AlgebraicGeometry.Space.chartMap_comp_chartToSpace` — each as a stated 
 in the implementation notes. -/
 theorem chartSmallEtaleRestrictionEtaleModulePullbackEq
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    {V U : SmallEtale B S hS X.1} (w : V ⟶ U) :
+    {V U : SmallEtale B S hS X.obj} (w : V ⟶ U) :
     (etaleModulePullback.{u, u} B S hS (chartMap B S hS X w)
           (isEtale_chartMap B S hS X w)).obj (chartSmallEtaleRestriction B S hS X M U) =
       chartSmallEtaleRestriction B S hS X M V :=
@@ -228,7 +228,7 @@ theorem chartSmallEtaleRestrictionEtaleModulePullbackEq
 
 section ChartNaturality
 
-variable {V U : SmallEtale B S hS X.1} (w : V ⟶ U)
+variable {V U : SmallEtale B S hS X.obj} (w : V ⟶ U)
 
 /-- **The left-hand leg of the square, contracted.**  Restricting an `𝒪_X`-module from the slice
 of the small étale site of `X` at `U` to the slice at `V`, and then reading it on the small étale
@@ -242,24 +242,24 @@ cheap precisely because that lemma's `rfl` is checked at generic functors of sit
 `rfl` written here is a `whnf` timeout. -/
 theorem overMap_comp_chartLocalizationPushforward_eq_pushforward :
     SheafOfModules.overMap (structureRingSheaf B S hS X) w ⋙ (@SheafOfModules.pushforward _ _ _ _
-          (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-          ((SmallEtale.topology B S hS X.1).over V)
-          (SmallEtale.chartLocalization B S hS X.1 V)
+          (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+          ((SmallEtale.topology B S hS X.obj).over V)
+          (SmallEtale.chartLocalization B S hS X.obj V)
           (chartStructureRingSheaf B S hS X V)
           ((structureRingSheaf B S hS X).over V)
           (isContinuous_chartLocalization_chartSpace B S hS X V)
           (𝟙 _)) =
       (@SheafOfModules.pushforward _ _ _ _
-        (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-        ((SmallEtale.topology B S hS X.1).over U)
-        ((SmallEtale.chartLocalization B S hS X.1 V) ⋙ Over.map w)
+        (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+        ((SmallEtale.topology B S hS X.obj).over U)
+        ((SmallEtale.chartLocalization B S hS X.obj V) ⋙ Over.map w)
         (chartStructureRingSheaf B S hS X V)
         ((structureRingSheaf B S hS X).over U)
         (@Functor.isContinuous_comp _ _ _ _ _ _
-          (SmallEtale.chartLocalization B S hS X.1 V) (Over.map w)
-          (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-          ((SmallEtale.topology B S hS X.1).over V)
-          ((SmallEtale.topology B S hS X.1).over U)
+          (SmallEtale.chartLocalization B S hS X.obj V) (Over.map w)
+          (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+          ((SmallEtale.topology B S hS X.obj).over V)
+          ((SmallEtale.topology B S hS X.obj).over U)
           (isContinuous_chartLocalization_chartSpace B S hS X V) inferInstance)
         (𝟙 _)) :=
   @Stacks.SheafOfModules.pushforwardComp_id_eq _ _ _ _ _ _ _ _ _ _ _
@@ -275,9 +275,9 @@ the identity structure map, so this is again
 `Stacks.SheafOfModules.pushforwardComp_id_eq`. -/
 theorem chartLocalizationPushforward_comp_etaleModulePullback_eq_pushforward :
     (@SheafOfModules.pushforward _ _ _ _
-          (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-          ((SmallEtale.topology B S hS X.1).over U)
-          (SmallEtale.chartLocalization B S hS X.1 U)
+          (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+          ((SmallEtale.topology B S hS X.obj).over U)
+          (SmallEtale.chartLocalization B S hS X.obj U)
           (chartStructureRingSheaf B S hS X U)
           ((structureRingSheaf B S hS X).over U)
           (isContinuous_chartLocalization_chartSpace B S hS X U)
@@ -285,23 +285,23 @@ theorem chartLocalizationPushforward_comp_etaleModulePullback_eq_pushforward :
         (etaleModulePullback.{u, u} B S hS (chartMap B S hS X w)
           (isEtale_chartMap B S hS X w)) =
       (@SheafOfModules.pushforward _ _ _ _
-        (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-        ((SmallEtale.topology B S hS X.1).over U)
+        (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+        ((SmallEtale.topology B S hS X.obj).over U)
         ((smallEtalePostcomp B S hS (chartMap B S hS X w)
           (isEtale_chartMap B S hS X w)) ⋙
-          (SmallEtale.chartLocalization B S hS X.1 U))
+          (SmallEtale.chartLocalization B S hS X.obj U))
         (chartStructureRingSheaf B S hS X V)
         ((structureRingSheaf B S hS X).over U)
         (@Functor.isContinuous_comp _ _ _ _ _ _
           (smallEtalePostcomp B S hS (chartMap B S hS X w) (isEtale_chartMap B S hS X w))
-          (SmallEtale.chartLocalization B S hS X.1 U)
-          (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-          (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-          ((SmallEtale.topology B S hS X.1).over U)
+          (SmallEtale.chartLocalization B S hS X.obj U)
+          (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+          (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+          ((SmallEtale.topology B S hS X.obj).over U)
           inferInstance (isContinuous_chartLocalization_chartSpace B S hS X U))
         (𝟙 _)) :=
   @Stacks.SheafOfModules.pushforwardComp_id_eq _ _ _ _ _ _
-    (SmallEtale.topology B S hS (chartSpace B S hS X V).1) _ _
+    (SmallEtale.topology B S hS (chartSpace B S hS X V).obj) _ _
     (smallEtalePostcomp B S hS (chartMap B S hS X w) (isEtale_chartMap B S hS X w)) _
     inferInstance (isContinuous_chartLocalization_chartSpace B S hS X U) _ _ _
 
@@ -323,32 +323,32 @@ The *section modules* are not identified here, and cannot be: at a chart of the 
 are compared. -/
 theorem pushforward_chartLocalization_comp_overMap_eq :
     (@SheafOfModules.pushforward _ _ _ _
-        (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-        ((SmallEtale.topology B S hS X.1).over U)
-        ((SmallEtale.chartLocalization B S hS X.1 V) ⋙ Over.map w)
+        (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+        ((SmallEtale.topology B S hS X.obj).over U)
+        ((SmallEtale.chartLocalization B S hS X.obj V) ⋙ Over.map w)
         (chartStructureRingSheaf B S hS X V)
         ((structureRingSheaf B S hS X).over U)
         (@Functor.isContinuous_comp _ _ _ _ _ _
-          (SmallEtale.chartLocalization B S hS X.1 V) (Over.map w)
-          (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-          ((SmallEtale.topology B S hS X.1).over V)
-          ((SmallEtale.topology B S hS X.1).over U)
+          (SmallEtale.chartLocalization B S hS X.obj V) (Over.map w)
+          (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+          ((SmallEtale.topology B S hS X.obj).over V)
+          ((SmallEtale.topology B S hS X.obj).over U)
           (isContinuous_chartLocalization_chartSpace B S hS X V) inferInstance)
         (𝟙 _)) =
       (@SheafOfModules.pushforward _ _ _ _
-        (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-        ((SmallEtale.topology B S hS X.1).over U)
+        (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+        ((SmallEtale.topology B S hS X.obj).over U)
         ((smallEtalePostcomp B S hS (chartMap B S hS X w)
           (isEtale_chartMap B S hS X w)) ⋙
-          (SmallEtale.chartLocalization B S hS X.1 U))
+          (SmallEtale.chartLocalization B S hS X.obj U))
         (chartStructureRingSheaf B S hS X V)
         ((structureRingSheaf B S hS X).over U)
         (@Functor.isContinuous_comp _ _ _ _ _ _
           (smallEtalePostcomp B S hS (chartMap B S hS X w) (isEtale_chartMap B S hS X w))
-          (SmallEtale.chartLocalization B S hS X.1 U)
-          (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-          (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-          ((SmallEtale.topology B S hS X.1).over U)
+          (SmallEtale.chartLocalization B S hS X.obj U)
+          (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+          (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+          ((SmallEtale.topology B S hS X.obj).over U)
           inferInstance (isContinuous_chartLocalization_chartSpace B S hS X U))
         (𝟙 _)) :=
   @Stacks.SheafOfModules.pushforward_eq_of_heq _ _ _ _ _ _ _ _
@@ -376,17 +376,17 @@ Being an equality of functors rather than an isomorphism, this feeds
 `CategoryTheory.Functor.congr_hom` and `CategoryTheory.Functor.hcongr_hom` directly. -/
 theorem overMap_comp_chartLocalizationPushforward_eq :
     SheafOfModules.overMap (structureRingSheaf B S hS X) w ⋙ (@SheafOfModules.pushforward _ _ _ _
-          (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-          ((SmallEtale.topology B S hS X.1).over V)
-          (SmallEtale.chartLocalization B S hS X.1 V)
+          (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+          ((SmallEtale.topology B S hS X.obj).over V)
+          (SmallEtale.chartLocalization B S hS X.obj V)
           (chartStructureRingSheaf B S hS X V)
           ((structureRingSheaf B S hS X).over V)
           (isContinuous_chartLocalization_chartSpace B S hS X V)
           (𝟙 _)) =
       (@SheafOfModules.pushforward _ _ _ _
-          (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-          ((SmallEtale.topology B S hS X.1).over U)
-          (SmallEtale.chartLocalization B S hS X.1 U)
+          (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+          ((SmallEtale.topology B S hS X.obj).over U)
+          (SmallEtale.chartLocalization B S hS X.obj U)
           (chartStructureRingSheaf B S hS X U)
           ((structureRingSheaf B S hS X).over U)
           (isContinuous_chartLocalization_chartSpace B S hS X U)
@@ -410,17 +410,17 @@ morphisms do not share a type.  This is
 theorem overMap_comp_chartLocalizationPushforward_map_heq
     {M N : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U)} (f : M ⟶ N) :
     (SheafOfModules.overMap (structureRingSheaf B S hS X) w ⋙ (@SheafOfModules.pushforward _ _ _ _
-          (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-          ((SmallEtale.topology B S hS X.1).over V)
-          (SmallEtale.chartLocalization B S hS X.1 V)
+          (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+          ((SmallEtale.topology B S hS X.obj).over V)
+          (SmallEtale.chartLocalization B S hS X.obj V)
           (chartStructureRingSheaf B S hS X V)
           ((structureRingSheaf B S hS X).over V)
           (isContinuous_chartLocalization_chartSpace B S hS X V)
           (𝟙 _))).map f ≍
       ((@SheafOfModules.pushforward _ _ _ _
-          (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-          ((SmallEtale.topology B S hS X.1).over U)
-          (SmallEtale.chartLocalization B S hS X.1 U)
+          (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+          ((SmallEtale.topology B S hS X.obj).over U)
+          (SmallEtale.chartLocalization B S hS X.obj U)
           (chartStructureRingSheaf B S hS X U)
           ((structureRingSheaf B S hS X).over U)
           (isContinuous_chartLocalization_chartSpace B S hS X U)

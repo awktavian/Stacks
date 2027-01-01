@@ -309,7 +309,7 @@ theorem exteriorProductWeight_fstMap_of_isClosedImmersion (C : ChowSituation.{u}
       Scheme.IdealSheafData.ker_fst_of_isClosedImmersion]
     refine le_trans (Scheme.IdealSheafData.comap_mono _ ?_) le_sup_left
     rw [← Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal]
-    show closure ({v.base x'} : Set X) ⊆ (v.ker.support : Set X)
+    change closure ({v.base x'} : Set X) ⊆ (v.ker.support : Set X)
     rw [Scheme.Hom.support_ker]
     exact closure_mono (Set.singleton_subset_iff.mpr ⟨x', rfl⟩)
   unfold exteriorProductWeight
@@ -341,16 +341,16 @@ theorem exteriorProductWeight_sigmaDesc (C : ChowSituation.{u}) {X Y : Scheme.{u
         ((pullback.snd sW sY).base z)
         ((exteriorProductFstMap sX sY sW (Sigma.desc v) hπ).base z) := by
   obtain ⟨i, t0, ht0⟩ := exists_mem_range_sigmaι Z ((pullback.fst sW sY).base z)
-  have hv : v i ≫ sX = Sigma.ι Z i ≫ sW := by rw [← hπ, ← Category.assoc, Sigma.ι_desc]
+  have hv : v i ≫ sX = Sigma.ι Z i ≫ sW := by rw [← hπ, ← Category.assoc, Sigma.ι_comp_desc]
   obtain ⟨t, rfl, htfst⟩ := exists_exteriorProductFstMap_eq sW sY (Sigma.ι Z i ≫ sW) (Sigma.ι Z i)
     rfl z t0 ht0.symm
   have hcomp : (exteriorProductFstMap sX sY sW (Sigma.desc v) hπ).base
       ((exteriorProductFstMap sW sY (Sigma.ι Z i ≫ sW) (Sigma.ι Z i) rfl).base t) =
       (exteriorProductFstMap sX sY (Sigma.ι Z i ≫ sW) (v i) hv).base t := by
     rw [← Scheme.Hom.comp_apply, exteriorProductFstMap_comp,
-      exteriorProductFstMap_congr sX sY (Sigma.ι Z i ≫ sW) _ _ (Sigma.ι_desc v i) hv]
+      exteriorProductFstMap_congr sX sY (Sigma.ι Z i ≫ sW) _ _ (Sigma.ι_comp_desc v i) hv]
   rw [exteriorProductFstMap_base_fst, exteriorProductFstMap_base_snd, htfst, hcomp,
-    exteriorProductWeight_fstMap_of_isOpenImmersion, ← Scheme.Hom.comp_apply, Sigma.ι_desc,
+    exteriorProductWeight_fstMap_of_isOpenImmersion, ← Scheme.Hom.comp_apply, Sigma.ι_comp_desc,
     exteriorProductWeight_fstMap_of_isClosedImmersion]
 
 /-! ### Proper pushforward in the first variable of the exterior product of cycles -/
@@ -376,8 +376,8 @@ theorem properPushforward_exteriorProduct_fstMap (C : ChowSituation.{u}) {X W Y 
         exteriorProductWeight C sX sY (n + m) (π.base ((pullback.fst sW sY).base z))
           ((pullback.snd sW sY).base z) ((exteriorProductFstMap sX sY sW π hπ).base z))
     (a : CycleGroup C sX n) (a' : CycleGroup C sW n)
-    (e : ↥(Function.support (a.1 : X → ℤ)) → W) (he : ∀ i, π.base (e i) = (i : X))
-    (ha' : ∀ i, a'.1 (e i) = a.1 (i : X)) (hsupp : ∀ x : W, a'.1 x ≠ 0 → ∃ i, x = e i)
+    (e : ↥(Function.support (a.val : X → ℤ)) → W) (he : ∀ i, π.base (e i) = (i : X))
+    (ha' : ∀ i, a'.val (e i) = a.val (i : X)) (hsupp : ∀ x : W, a'.val x ≠ 0 → ∃ i, x = e i)
     (c : CycleGroup C sY m) :
     properPushforward C (pullback.fst sW sY ≫ sW) (pullback.fst sX sY ≫ sX)
         (exteriorProductFstMap sX sY sW π hπ)
@@ -387,21 +387,21 @@ theorem properPushforward_exteriorProduct_fstMap (C : ChowSituation.{u}) {X W Y 
   classical
   set F := exteriorProductFstMap sX sY sW π hπ with hF
   -- the coefficient identity at a point over the support of `a'`
-  have hcoef : ∀ (z : (pullback sW sY : Scheme.{u})) (i : ↥(Function.support (a.1 : X → ℤ))),
+  have hcoef : ∀ (z : (pullback sW sY : Scheme.{u})) (i : ↥(Function.support (a.val : X → ℤ))),
       (pullback.fst sW sY).base z = e i →
-        (exteriorProduct C sW sY n m a' c).1 z =
-          (exteriorProduct C sX sY n m a c).1 (F.base z) := by
+        (exteriorProduct C sW sY n m a' c).val z =
+          (exteriorProduct C sX sY n m a c).val (F.base z) := by
     intro z i hz
     rw [exteriorProduct_apply, exteriorProduct_apply, hweight z, hF,
       exteriorProductFstMap_base_fst, exteriorProductFstMap_base_snd, hz, ha', he]
-  have hlift : ∀ w : ↥(Function.support ((exteriorProduct C sX sY n m a c).1 :
+  have hlift : ∀ w : ↥(Function.support ((exteriorProduct C sX sY n m a c).val :
       ↥(pullback sX sY) → ℤ)), (pullback.fst sX sY).base (w : _) ∈
-        Function.support (a.1 : X → ℤ) := by
+        Function.support (a.val : X → ℤ) := by
     intro w
-    have hw : (exteriorProduct C sX sY n m a c).1 (w : _) ≠ 0 := w.2
+    have hw : (exteriorProduct C sX sY n m a c).val (w : _) ≠ 0 := w.property
     rw [exteriorProduct_apply] at hw
     exact (mul_ne_zero_iff.1 (mul_ne_zero_iff.1 hw).1).1
-  have hex : ∀ w : ↥(Function.support ((exteriorProduct C sX sY n m a c).1 :
+  have hex : ∀ w : ↥(Function.support ((exteriorProduct C sX sY n m a c).val :
       ↥(pullback sX sY) → ℤ)), ∃ z : (pullback sW sY : Scheme.{u}),
         F.base z = (w : _) ∧ (pullback.fst sW sY).base z = e ⟨_, hlift w⟩ := fun w ↦
     exists_exteriorProductFstMap_eq sX sY sW π hπ (w : _) (e ⟨_, hlift w⟩) (he ⟨_, hlift w⟩).symm
@@ -411,16 +411,16 @@ theorem properPushforward_exteriorProduct_fstMap (C : ChowSituation.{u}) {X W Y 
   refine properPushforward_eq_of_support_section C (pullback.fst sX sY ≫ sX)
     (pullback.fst sW sY ≫ sW) F _ (n + m) hres _ _ E hE1 (fun w ↦ ?_) (fun z hz ↦ ?_)
   · rw [hcoef (E w) ⟨_, hlift w⟩ (hE2 w), hE1 w]
-  · have hz' : a'.1 ((pullback.fst sW sY).base z) ≠ 0 := by
+  · have hz' : a'.val ((pullback.fst sW sY).base z) ≠ 0 := by
       rw [exteriorProduct_apply] at hz
       exact (mul_ne_zero_iff.1 (mul_ne_zero_iff.1 hz).1).1
     obtain ⟨i, hi⟩ := hsupp _ hz'
-    have hw : (exteriorProduct C sX sY n m a c).1 (F.base z) ≠ 0 := by
+    have hw : (exteriorProduct C sX sY n m a c).val (F.base z) ≠ 0 := by
       rwa [← hcoef z i hi]
     refine ⟨⟨F.base z, hw⟩, ?_⟩
-    have hidx : (⟨_, hlift ⟨F.base z, hw⟩⟩ : ↥(Function.support (a.1 : X → ℤ))) = i := by
+    have hidx : (⟨_, hlift ⟨F.base z, hw⟩⟩ : ↥(Function.support (a.val : X → ℤ))) = i := by
       refine Subtype.ext ?_
-      show (pullback.fst sX sY).base (F.base z) = (i : X)
+      change (pullback.fst sX sY).base (F.base z) = (i : X)
       rw [hF, exteriorProductFstMap_base_fst, hi, he]
     refine exteriorProductFstMap_injective_of_fst_eq sX sY sW π hπ (hE1 ⟨F.base z, hw⟩).symm ?_
     rw [hE2, hidx, hi]
@@ -658,7 +658,7 @@ theorem commutesExteriorProductCapAt_of_isOpenImmersion_cover {I : Type u}
     (fun i ↦ ?_)
   · obtain ⟨i, hi⟩ := hcover ((pullback.fst sW sY).base x)
     exact ⟨i, (hrange i).symm ▸ hi⟩
-  · show Disjoint _ _
+  · change Disjoint _ _
     rw [hrange, hrange]
     exact (hdisjoint hil).preimage _
   · rw [map_sub, sub_eq_zero]
@@ -685,8 +685,8 @@ theorem chowExteriorProduct_mk_eq_properChowPushforward (C : ChowSituation.{u})
         exteriorProductWeight C sX sT j (π.base ((pullback.fst sW sT).base z))
           ((pullback.snd sW sT).base z) ((exteriorProductFstMap sX sT sW π hπ).base z))
     (a : CycleGroup C sX n) (a' : CycleGroup C sW n)
-    (e : ↥(Function.support (a.1 : X → ℤ)) → W) (he : ∀ i, π.base (e i) = (i : X))
-    (ha' : ∀ i, a'.1 (e i) = a.1 (i : X)) (hsupp : ∀ x : W, a'.1 x ≠ 0 → ∃ i, x = e i)
+    (e : ↥(Function.support (a.val : X → ℤ)) → W) (he : ∀ i, π.base (e i) = (i : X))
+    (ha' : ∀ i, a'.val (e i) = a.val (i : X)) (hsupp : ∀ x : W, a'.val x ≠ 0 → ∃ i, x = e i)
     {T : Scheme.{u}} (sT : T ⟶ C.S) [LocallyOfFiniteType sT] (k : ℤ) (δ : chowGroup C sT k) :
     chowExteriorProduct C hδ sX sT n k
         (TensorProduct.tmul ℤ (QuotientAddGroup.mk' (rationalEquivalences C sX n) a) δ) =
@@ -777,7 +777,7 @@ class of the integral scheme `Zᵢ`, flat over the field of relative dimension i
 equation is `Stacks.Chow.commutesExteriorProductCapAt_fundamentalChowClass_of_invertible`. -/
 theorem commutesExteriorProductCapAt_mk_of_integralPresentation (n m : ℤ)
     (a : CycleGroup (fieldChowSituation k) sX n)
-    (Zs : ↥(Function.support (a.1 : X → ℤ)) → Scheme.{u}) [∀ i, IsIntegral (Zs i)]
+    (Zs : ↥(Function.support (a.val : X → ℤ)) → Scheme.{u}) [∀ i, IsIntegral (Zs i)]
     (v : ∀ i, Zs i ⟶ X) [∀ i, IsClosedImmersion (v i)]
     (hv : ∀ i, (v i).base (genericPoint (Zs i)) = (i : X))
     (hlf : LocallyFinite fun i ↦ Set.range (v i)) :
@@ -788,32 +788,32 @@ theorem commutesExteriorProductCapAt_mk_of_integralPresentation (n m : ℤ)
   have : IsProper (Sigma.desc v) := isProper_sigmaDesc_of_locallyFinite Zs v hlf
   have : SurjectiveOnStalks (Sigma.desc v) := surjectiveOnStalks_sigmaDesc Zs v
   have hti : ∀ i, Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX) = v i ≫ sX := fun i ↦ by
-    rw [← Category.assoc, Sigma.ι_desc]
+    rw [← Category.assoc, Sigma.ι_comp_desc]
   have hdim : ∀ i, relativeDimension (fieldChowSituation k).dimensionFunction
       (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) (genericPoint (Zs i)) = n := fun i ↦ by
     rw [hti i, relativeDimension_comp_closedImmersion, hv i]
-    exact (mem_cyclesOfDimension_iff_forall_point _ sX n a.1).1 a.2 _ i.2
+    exact (mem_cyclesOfDimension_iff_forall_point _ sX n a.val).1 a.property _ i.property
   have hcoeff : ∀ i, ∀ z : Zs i,
-      (a.1 (i : X) • fundamentalCycle (fieldChowSituation k)
-        (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) n).1 z =
-        if z = genericPoint (Zs i) then a.1 (i : X) else 0 := fun i z ↦ by
-    show a.1 (i : X) • (fundamentalCycle (fieldChowSituation k)
-      (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) n).1 z = _
+      (a.val (i : X) • fundamentalCycle (fieldChowSituation k)
+        (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) n).val z =
+        if z = genericPoint (Zs i) then a.val (i : X) else 0 := fun i z ↦ by
+    change a.val (i : X) • (fundamentalCycle (fieldChowSituation k)
+      (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) n).val z = _
     rw [fundamentalCycle_eq_single (fieldChowSituation k) (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX))
       genericPoints_eq_singleton (hdim i) (Field.toIsField _)]
     simp [Function.locallyFinsuppWithin.single_apply]
   -- the cycle `∑ a(i) [Zᵢ]` on the coproduct
   obtain ⟨a', ha'⟩ := exists_cycleGroup_of_sigma (fieldChowSituation k) Zs (Sigma.desc v ≫ sX)
     (fun i ↦ Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) (fun i ↦ rfl) n
-    (fun i ↦ a.1 (i : X) • fundamentalCycle (fieldChowSituation k)
+    (fun i ↦ a.val (i : X) • fundamentalCycle (fieldChowSituation k)
       (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) n)
   have he : ∀ i, (Sigma.desc v).base (Sigma.ι Zs i (genericPoint (Zs i))) = (i : X) := fun i ↦ by
-    rw [← Scheme.Hom.comp_apply, Sigma.ι_desc]
+    rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
     exact hv i
-  have hae : ∀ i, a'.1 (Sigma.ι Zs i (genericPoint (Zs i))) = a.1 (i : X) := fun i ↦ by
+  have hae : ∀ i, a'.val (Sigma.ι Zs i (genericPoint (Zs i))) = a.val (i : X) := fun i ↦ by
     rw [ha' i, hcoeff i]
     simp
-  have hsupp : ∀ x : (∐ Zs : Scheme.{u}), a'.1 x ≠ 0 →
+  have hsupp : ∀ x : (∐ Zs : Scheme.{u}), a'.val x ≠ 0 →
       ∃ i, x = Sigma.ι Zs i (genericPoint (Zs i)) := fun x hx ↦ by
     obtain ⟨⟨i, z⟩, rfl⟩ := (sigmaMk Zs).surjective x
     rw [sigmaMk_mk, ha' i, hcoeff i] at hx
@@ -841,11 +841,11 @@ theorem commutesExteriorProductCapAt_mk_of_integralPresentation (n m : ℤ)
       (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) (Sigma.desc v ≫ sX)
         (d : ℤ)) a') =
       QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k)
-        (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) (d : ℤ)) (a.1 (i : X) • fundamentalCycle
+        (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) (d : ℤ)) (a.val (i : X) • fundamentalCycle
           (fieldChowSituation k) (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) (d : ℤ)) := by
     have hcyc : cycleGroupRestrict (fieldChowSituation k) (Sigma.desc v ≫ sX)
         (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) (Sigma.ι Zs i) rfl (d : ℤ) a' =
-        a.1 (i : X) • fundamentalCycle (fieldChowSituation k)
+        a.val (i : X) • fundamentalCycle (fieldChowSituation k)
           (Sigma.ι Zs i ≫ (Sigma.desc v ≫ sX)) (d : ℤ) := by
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
       rw [cycleGroupRestrict_apply]
@@ -869,7 +869,7 @@ theorem commutesExteriorProductCapAt_of_field (n m : ℤ)
       (gysinSystemOfInvertible (fieldChowSituation k)) sX sY sZ u hu p c n m α := by
   induction α using QuotientAddGroup.induction_on with
   | H a =>
-    have : ∀ i : ↥(Function.support (a.1 : X → ℤ)),
+    have : ∀ i : ↥(Function.support (a.val : X → ℤ)),
         IsIntegral (integralComponentAt (i : X)).subscheme := fun i ↦
       isIntegral_integralComponentAt (i : X)
     exact commutesExteriorProductCapAt_mk_of_integralPresentation k sX sY sZ u hu p c n m a

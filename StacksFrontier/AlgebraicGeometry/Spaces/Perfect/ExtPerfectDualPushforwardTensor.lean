@@ -21,6 +21,15 @@ duals `K^∨`.
   `(Rf_* RSheafHom(E, 𝒢^•))^∨ ≅ (Rf_*(E^∨ ⊗^L 𝒢^•))^∨`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -29,8 +38,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
@@ -39,7 +46,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 derived direct image of the morphism of small étale ringed topoi. -/
 def dualPushforwardTensorIsoExtPerfectDirectImageObj (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) :
     (smallEtaleDerivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X E)).obj
@@ -52,7 +59,7 @@ def dualPushforwardTensorIsoExtPerfectDirectImageObj (f : X ⟶ Y)
 `AlgebraicGeometry.Space.dualPushforwardTensorIsoExtPerfectDirectImageObj`. -/
 def extPerfectDualObjIsoDualPushforwardTensor (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) :
     extPerfectDualObj B S hS f E G ≅
       smallEtaleDerivedDual B S hS Y ((smallEtaleDerivedModulePushforward B S hS f).obj

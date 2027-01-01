@@ -135,13 +135,13 @@ theorem exists_finite_affine_le {V : SmallEtale B S hS}
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
     (fun x ↦ Set.range ((toScheme B S hS).map (g x))) hopen
     (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hx x⟩)
-  refine ⟨⟨{x // x ∈ s}, fun t ↦ W t.1, fun t ↦ g t.1⟩, inferInstance, fun t ↦ hW t.1,
+  refine ⟨⟨{x // x ∈ s}, fun t ↦ W t.val, fun t ↦ g t.val⟩, inferInstance, fun t ↦ hW t.val,
     fun x ↦ ?_, ?_⟩
   · obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact ⟨⟨y, hy⟩, hxy⟩
   · rw [PreZeroHypercover.sieve₀, Sieve.generate_le_iff]
     rintro _ _ ⟨t⟩
-    exact hg t.1
+    exact hg t.val
 
 /-- **Sections over an affine object of a short exact sequence with quasi-coherent first term
 are surjective.**  This is [Stacks, Tag 03F8] applied to the finite affine coverings of the

@@ -49,7 +49,7 @@ theorem spaceRestrictionPreservesQuasicoherent (X : AlgebraicSpaces C S hS) :
 /-- The functor `𝒮_X ⥤ 𝒮_Y` attached to `h` commutes with the projections to the base. -/
 theorem spaceFunctor_comp_spaceProj (h : X ⟶ Y) :
     spaceFunctor h ⋙ spaceProj Y = spaceProj X :=
-  (associatedMap C S hS h.hom).1.hom.w
+  (associatedMap C S hS h.hom).val.hom.w
 
 /-- The topology of `C` is coarser than itself. -/
 theorem topology_le_self (C : BigFppfSite.{u}) : C.topology ≤ C.topology := le_rfl
@@ -65,7 +65,7 @@ abbrev spaceEtale (M : SheafOfModules.{u} (spaceRing X)) :=
 
 /-- `M ↦ M|_{Y_étale}`. -/
 abbrev selfChartRestriction (M : SheafOfModules.{u} (spaceRing Y)) :
-    Space.Modules.{u, u} C S hS Y.1 Y.2 :=
+    Space.Modules.{u, u} C S hS Y.obj Y.property :=
   Space.etaleRestrictedModuleInverseImage C S hS (spaceProj Y) (spaceProj Y)
     (isFiberedInGroupoids_spaceProj Y) (isFiberedInGroupoids_spaceProj Y)
     (spacePresentation Y) (𝟭 _) (isFibredOneMorphism_spaceId Y) (spaceEtale M)
@@ -77,9 +77,12 @@ abbrev spaceQuasicoherentRestriction (Y : AlgebraicSpaces C S hS) :=
     (spaceRestrictionPreservesQuasicoherent Y)
 
 /-- The restriction functor `spaceQuasicoherentRestriction Y` is an equivalence of categories. -/
-instance (Y : AlgebraicSpaces C S hS) : (spaceQuasicoherentRestriction Y).IsEquivalence :=
+theorem isEquivalence_spaceQuasicoherentRestriction
+    (Y : AlgebraicSpaces C S hS) : (spaceQuasicoherentRestriction Y).IsEquivalence :=
   Space.isEquivalence_quasicoherentRestriction_unconditional C S hS Y _
     (isFiberedInGroupoids_spaceProj Y) (spacePresentation Y)
+
+attribute [local instance] AlgebraicGeometry.Stack.isEquivalence_spaceQuasicoherentRestriction
 
 /-- `ψ ↦ ψ|_{Y_étale}`. -/
 abbrev selfChartRestrictionMap {M M' : SheafOfModules.{u} (spaceRing Y)} (ψ : M ⟶ M') :
@@ -98,7 +101,7 @@ theorem spaceQuasicoherentRestriction_map_hom
 
 /-- `M ↦ h^*M|_{X_étale}`. -/
 abbrev spaceEtaleInverseImage (h : X ⟶ Y) (M : SheafOfModules.{u} (spaceRing Y)) :
-    Space.Modules.{u, u} C S hS X.1 X.2 :=
+    Space.Modules.{u, u} C S hS X.obj X.property :=
   Space.etaleRestrictedModuleInverseImage C S hS (spaceProj X) (spaceProj Y)
     (isFiberedInGroupoids_spaceProj X) (isFiberedInGroupoids_spaceProj Y)
     (spacePresentation X) (spaceFunctor h) (isFibredOneMorphism_spaceFunctor h) (spaceEtale M)
@@ -158,7 +161,7 @@ theorem isHomLift_spaceRefl_inv_app (h : X ⟶ Y) (k : Y ⟶ Z) (W : spaceCat X)
 
 /-- `M ↦ (h ⋙ k)^*M|_{X_étale}`, along the composite of the two 1-morphisms. -/
 abbrev spaceEtaleInverseImage₂ (h : X ⟶ Y) (k : Y ⟶ Z) (M : SheafOfModules.{u} (spaceRing Z)) :
-    Space.Modules.{u, u} C S hS X.1 X.2 :=
+    Space.Modules.{u, u} C S hS X.obj X.property :=
   Space.etaleRestrictedModuleInverseImage C S hS (spaceProj X) (spaceProj Z)
     (isFiberedInGroupoids_spaceProj X) (isFiberedInGroupoids_spaceProj Z)
     (spacePresentation X) (spaceFunctor h ⋙ spaceFunctor k)
@@ -183,12 +186,12 @@ theorem spaceEtaleInverseImage_eq (k : Y ⟶ Z) (M : SheafOfModules.{u} (spaceRi
 
 /-- The transport along `spaceEtaleInverseImage_eq` acts as the identity on sections. -/
 theorem eqToHom_spaceChartRestriction_eq_val_app (k : Y ⟶ Z) (M : SheafOfModules.{u} (spaceRing Z))
-    (W : (Space.SmallEtale C S hS Y.1)ᵒᵖ) (x : (spaceEtaleInverseImage k M).val.obj W) :
+    (W : (Space.SmallEtale C S hS Y.obj)ᵒᵖ) (x : (spaceEtaleInverseImage k M).val.obj W) :
     (eqToHom (spaceEtaleInverseImage_eq k M)).val.app W x = x := rfl
 
 /-- The inverse transport along `spaceEtaleInverseImage_eq` acts as the identity on sections. -/
 theorem eqToHom_spaceChartRestriction_eq_symm_val_app (k : Y ⟶ Z)
-    (M : SheafOfModules.{u} (spaceRing Z)) (W : (Space.SmallEtale C S hS Y.1)ᵒᵖ)
+    (M : SheafOfModules.{u} (spaceRing Z)) (W : (Space.SmallEtale C S hS Y.obj)ᵒᵖ)
     (x : (selfChartRestriction ((spacePullback k).obj M)).val.obj W) :
     (eqToHom (spaceEtaleInverseImage_eq k M).symm).val.app W x = x := rfl
 
@@ -282,7 +285,7 @@ example (h : X ⟶ Y) (k : Y ⟶ Z) (M : SheafOfModules.{u} (spaceRing Z)) :
 
 /-- The transport along `spaceEtaleInverseImage_comp` acts as the identity on sections. -/
 theorem eqToHom_spaceChartRestriction_comp_val_app (h : X ⟶ Y) (k : Y ⟶ Z)
-    (M : SheafOfModules.{u} (spaceRing Z)) (W : (Space.SmallEtale C S hS X.1)ᵒᵖ)
+    (M : SheafOfModules.{u} (spaceRing Z)) (W : (Space.SmallEtale C S hS X.obj)ᵒᵖ)
     (x : (spaceEtaleInverseImage (h ≫ k) M).val.obj W) :
     (eqToHom (spaceEtaleInverseImage_comp h k M)).val.app W x = x := rfl
 
@@ -296,7 +299,7 @@ theorem spaceEtale_spacePullback_map_apply (k : Y ⟶ Z) (M : SheafOfModules.{u}
 /-- The image under `spaceFunctor k` of the comparison morphism along `h` is the comparison
 morphism for the triangle `h ⋙ k = h ⋙ k`. -/
 theorem spaceFunctor_map_comparisonMorphism (h : X ⟶ Y) (k : Y ⟶ Z)
-    (d : Space.ChartDiagram C S hS X.1 Y.1 h.hom) :
+    (d : Space.ChartDiagram C S hS X.obj Y.obj h.hom) :
     (spaceFunctor k).map (Space.comparisonMorphism C S hS (spaceProj X) (spaceProj Y)
         (spacePresentation X) (spacePresentation Y) (spaceFunctor h) (spaceFunctor h) (𝟭 _)
         (Functor.rightUnitor _) h (spaceFunctorChartIso h) d) =

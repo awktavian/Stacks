@@ -65,7 +65,7 @@ theorem forall_mem_idealPowerMultiple_iff_exists_restrict_eq_zero
         F.presheaf.map (homOfLE hO).op s = 0 := by
       rintro z ⟨hzI, hzW⟩
       obtain ⟨_, ⟨U, hU, rfl⟩, hzU, hUW⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hzW W.2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hzW W.is_open'
       replace hUW : U ≤ W := hUW
       let U' : X.affineOpens := ⟨U, hU⟩
       have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian U'
@@ -94,13 +94,13 @@ theorem forall_mem_idealPowerMultiple_iff_exists_restrict_eq_zero
         exact hunit.smul_eq_zero.mp hres.symm
     choose O hOW hzO hO0 using key
     let S : Set X := (I.support : Set X) ∩ W
-    refine ⟨⨆ z : S, O z.1 z.2, iSup_le fun z => hOW z.1 z.2,
+    refine ⟨⨆ z : S, O z.val z.property, iSup_le fun z => hOW z.val z.property,
       fun z hz => Opens.mem_iSup.2 ⟨⟨z, hz⟩, hzO z hz⟩, ?_⟩
     refine Stacks.Algebraization.eq_zero_of_locally_eq_zero F _ _ fun x hx => ?_
     obtain ⟨z, hxz⟩ := Opens.mem_iSup.1 hx
-    refine ⟨O z.1 z.2, le_iSup (fun z : S => O z.1 z.2) z, hxz, ?_⟩
+    refine ⟨O z.val z.property, le_iSup (fun z : S => O z.val z.property) z, hxz, ?_⟩
     rw [presheaf_map_map]
-    exact hO0 z.1 z.2
+    exact hO0 z.val z.property
   · rintro ⟨V, hVW, hsupp, hs0⟩ n
     let P := Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple I n F
     have htop : ∀ (O : X.Opens), O ≤ I.support.compl → ∀ t : Γ(F, O),
@@ -114,7 +114,7 @@ theorem forall_mem_idealPowerMultiple_iff_exists_restrict_eq_zero
     intro x hxW
     by_cases hx : x ∈ V
     · refine ⟨V, homOfLE hVW, ?_, hx⟩
-      show F.presheaf.map (homOfLE hVW).op s ∈ P.toSubmodule.obj (op V)
+      change F.presheaf.map (homOfLE hVW).op s ∈ P.toSubmodule.obj (op V)
       rw [hs0]
       exact zero_mem _
     · exact ⟨W ⊓ I.support.compl, homOfLE inf_le_left, htop _ inf_le_right _, hxW,

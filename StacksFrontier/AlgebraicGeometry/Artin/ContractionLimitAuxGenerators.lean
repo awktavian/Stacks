@@ -60,10 +60,10 @@ complete adic ring: if `B` is `I₀`-adically complete for an ideal `I₀` defin
 a family `g_J : R → B ⧸ J` compatible with the projections `B ⧸ J → B ⧸ L` for `J ≤ L` is
 `R → B → B ⧸ J` for a ring map `R → B`. -/
 theorem exists_ringHom_mk_comp_eq {I₀ : Ideal Bt} (hI₀ : IsAdic I₀) [IsAdicComplete I₀ Bt]
-    (g : ∀ J : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J }, R →+* Bt ⧸ J.1)
+    (g : ∀ J : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J }, R →+* Bt ⧸ J.val)
     (hg : ∀ (J L : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J })
-      (h : J.1 ≤ L.1), (Ideal.Quotient.factor h).comp (g J) = g L) :
-    ∃ ρ : R →+* Bt, ∀ J, (Ideal.Quotient.mk J.1).comp ρ = g J := by
+      (h : J.val ≤ L.val), (Ideal.Quotient.factor h).comp (g J) = g L) :
+    ∃ ρ : R →+* Bt, ∀ J, (Ideal.Quotient.mk J.val).comp ρ = g J := by
   classical
   let P : ℕ → { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J } := fun n =>
     ⟨I₀ ^ (n + 1), TopologicalRing.isWeakIdealOfDefinition_pow_of_isAdic hI₀ n⟩
@@ -71,14 +71,14 @@ theorem exists_ringHom_mk_comp_eq {I₀ : Ideal Bt} (hI₀ : IsAdic I₀) [IsAdi
     (Ideal.Quotient.factor (Ideal.pow_le_pow_right (Nat.le_succ n))).comp (g (P n))
   have hf : ∀ {m n : ℕ} (hle : m ≤ n), (Ideal.Quotient.factorPow I₀ hle).comp (f n) = f m := by
     intro m n hle
-    have hPP : (P n).1 ≤ (P m).1 := Ideal.pow_le_pow_right (by omega)
+    have hPP : (P n).val ≤ (P m).val := Ideal.pow_le_pow_right (by omega)
     simp only [f, ← RingHom.comp_assoc, ← hg (P n) (P m) hPP]
     congr 1
     exact Ideal.Quotient.ringHom_ext (RingHom.ext fun _ => rfl)
   refine ⟨IsAdicComplete.liftRingHom I₀ f hf, fun J => ?_⟩
-  obtain ⟨n, -, hn⟩ := hI₀.hasBasis_nhds_zero.mem_iff.mp (J.2.1.mem_nhds J.1.zero_mem)
-  have hJ : (P n).1 ≤ J.1 := (Ideal.pow_le_pow_right (Nat.le_succ n)).trans hn
-  have hPn : (Ideal.Quotient.mk (P n).1).comp (IsAdicComplete.liftRingHom I₀ f hf) = g (P n) := by
+  obtain ⟨n, -, hn⟩ := hI₀.hasBasis_nhds_zero.mem_iff.mp (J.property.1.mem_nhds J.val.zero_mem)
+  have hJ : (P n).val ≤ J.val := (Ideal.pow_le_pow_right (Nat.le_succ n)).trans hn
+  have hPn : (Ideal.Quotient.mk (P n).val).comp (IsAdicComplete.liftRingHom I₀ f hf) = g (P n) := by
     rw [← hg (P (n + 1)) (P n) (Ideal.pow_le_pow_right (by omega))]
     exact IsAdicComplete.mk_comp_liftRingHom I₀ f hf (n + 1)
   rw [← hg (P n) J hJ, ← hPn]
@@ -150,7 +150,7 @@ theorem relative_etale_of_isIso {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (u + 
   have h1 : IsIso ((uliftYoneda.{u + 1}).map snd) := hpb.isIso_snd_of_isIso
   have h2 : IsIso snd :=
     Functor.FullyFaithful.isIso_of_isIso_map (ULiftYoneda.fullyFaithful _) snd
-  show AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map snd)
+  change AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map snd)
   infer_instance
 
 variable (B S hS) in
@@ -211,7 +211,7 @@ theorem exists_ringHom_overS_eq (O : S.Opens) [IsAffine (O : Scheme.{u})]
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj (openObj hS O hOC)) :
     ∃ ρ : Γ((O : Scheme.{u}), ⊤) →+* Bt,
       ∀ J : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J },
-        DB.overS J = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk J.1).comp ρ)) ≫
+        DB.overS J = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk J.val).comp ρ)) ≫
           (O : Scheme.{u}).isoSpec.inv ≫ O.ι := by
   classical
   let JT := BigFppfOver.topology B S hS
@@ -223,12 +223,13 @@ theorem exists_ringHom_overS_eq (O : S.Opens) [IsAffine (O : Scheme.{u})]
   have ht : ∀ J, F.map (t J) = FormalSpace.formalSpectrumInclusion DB (OrderDual.toDual J) ≫ π :=
     fun J => F.map_preimage _
   let tS : ∀ J : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J },
-      Spec (CommRingCat.of (Bt ⧸ J.1)) ⟶ (O : Scheme.{u}) := fun J =>
+      Spec (CommRingCat.of (Bt ⧸ J.val)) ⟶ (O : Scheme.{u}) := fun J =>
     (BigFppfOver.toScheme B S hS).map (t J)
   have htS : ∀ J, tS J ≫ O.ι = DB.overS J := fun J =>
     congrArg (fun m => B.inclusion.map m) (Over.w (t J))
   have htr : ∀ (J L : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J })
-      (h : J.1 ≤ L.1), Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ tS J = tS L := by
+      (h : J.val ≤
+          L.val), Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ tS J = tS L := by
     intro J L h
     have h₀ : (BigAffineFppf.inclusion B S hS).map (DB.transition h) ≫ t J = t L := by
       apply F.map_injective
@@ -238,12 +239,12 @@ theorem exists_ringHom_overS_eq (O : S.Opens) [IsAffine (O : Scheme.{u})]
     exact ((BigFppfOver.toScheme B S hS).map_comp _ _).symm.trans
       (congrArg (BigFppfOver.toScheme B S hS).map h₀)
   let g : ∀ J : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J },
-      Γ((O : Scheme.{u}), ⊤) →+* Bt ⧸ J.1 := fun J =>
+      Γ((O : Scheme.{u}), ⊤) →+* Bt ⧸ J.val := fun J =>
     (Spec.preimage (tS J ≫ (O : Scheme.{u}).isoSpec.hom)).hom
   have hg : ∀ J, Spec.map (CommRingCat.ofHom (g J)) = tS J ≫ (O : Scheme.{u}).isoSpec.hom :=
     fun J => Spec.map_preimage _
   have hcomp : ∀ (J L : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J })
-      (h : J.1 ≤ L.1), (Ideal.Quotient.factor h).comp (g J) = g L := by
+      (h : J.val ≤ L.val), (Ideal.Quotient.factor h).comp (g J) = g L := by
     intro J L h
     have h1 : Spec.map (CommRingCat.ofHom ((Ideal.Quotient.factor h).comp (g J))) =
         Spec.map (CommRingCat.ofHom (g L)) := by
@@ -271,7 +272,7 @@ theorem exists_ringHom_overS_dense_subring_closure (c : ContractionSituation B S
     {DB : FormalSpace.QuotientSystem B S hS Bt} (e : W₀ ≅ FormalSpace.formalSpectrum DB) :
     ∃ ρ : Γ((O : Scheme.{u}), ⊤) →+* Bt,
       (∀ J : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J },
-        DB.overS J = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk J.1).comp ρ)) ≫
+        DB.overS J = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk J.val).comp ρ)) ≫
           (O : Scheme.{u}).isoSpec.inv ≫ O.ι) ∧
       ∃ s : Finset Bt, Dense (Subring.closure ((ρ.range : Set Bt) ∪ (s : Set Bt)) : Set Bt) := by
   obtain ⟨ρ, hρ⟩ := exists_ringHom_overS_eq O hOC hBadic (e.inv ≫ π)
@@ -279,7 +280,7 @@ theorem exists_ringHom_overS_dense_subring_closure (c : ContractionSituation B S
   have hlft := locallyOfFiniteType_overS_nilIdx c ω hω hB hBadic e
   rw [hρ] at hlft
   have := locallyOfFiniteType_of_comp (Spec.map (CommRingCat.ofHom
-    ((Ideal.Quotient.mk (TopologicalRing.nilIdx hB.1).1).comp ρ)))
+    ((Ideal.Quotient.mk (TopologicalRing.nilIdx hB.1).val).comp ρ)))
     ((O : Scheme.{u}).isoSpec.inv ≫ O.ι)
   exact (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mp this
 

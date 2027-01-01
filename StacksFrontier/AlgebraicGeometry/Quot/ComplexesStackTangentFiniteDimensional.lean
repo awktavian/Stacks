@@ -71,10 +71,6 @@ attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWea
 
 attribute [local instance] complexesCategory
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- In Situation 0DLE (`f : X ⟶ Y` proper, flat and of finite presentation, the `B` of the source
 being `Y`), assume that `S` is locally Noetherian and `Y ⟶ S` is locally of finite presentation.
 Let `k` be a field of finite type over `S`, presented as in Stacks Section 07T2 through an affine

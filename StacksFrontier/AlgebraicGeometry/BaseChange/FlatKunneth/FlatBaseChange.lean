@@ -101,7 +101,7 @@ theorem isIso_derivedBaseChangeComp_single_of_isQuasicoherent {X X' S S' : Schem
     hGqcoh
     (fun U V hU hV hUV => kFlat_sectionsComplex_pullback_fromSpec f hU hV hUV
       (ProperFlatBaseChange.singleDegreeComplex F)
-      ((CochainComplex.minus_iff _).2 ⟨0, inferInstance⟩) hGqcoh
+      ((CochainComplex.minus_iff _ _).2 ⟨0, inferInstance⟩) hGqcoh
       (ProperFlatBaseChange.isFlatOver_singleDegreeComplex f F hflat))
   refine (Stacks.Cohomology.BaseChangeCover.isIso_bc_derivedPullbackNatTrans_iff_of_iso
     g'.toLRSHom.toShHom f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom

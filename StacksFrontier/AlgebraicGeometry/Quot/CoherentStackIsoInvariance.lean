@@ -292,27 +292,27 @@ def isoFunctor (cd : CoherentCategoryData hc D)
   letI : Category.{u + 1} (CoherentObject (isoSituation D f' hf')) := cd'.category
   letI : Category.{u + 1} (CoherentObject D) := cd.category
   { obj := isoObject hf' e he hst
-    map := fun {A A'} m => (Equiv.cast (cd.hom_type _ _)).symm
-      (isoHom hf' e he hst ((Equiv.cast (cd'.hom_type A A')) m))
+    map := fun {A A'} m => cd.homEquiv.symm
+      (isoHom hf' e he hst (cd'.homEquiv m))
     map_id := fun A => by
-      refine (Equiv.cast (cd.hom_type _ _)).injective ?_
+      refine cd.homEquiv.injective ?_
       rw [Equiv.apply_symm_apply, cd'.identity, cd.identity]
       exact isoHom_id hf' e he hc hst A
     map_comp := fun {A A' A''} m n => by
-      refine (Equiv.cast (cd.hom_type _ _)).injective ?_
+      refine cd.homEquiv.injective ?_
       rw [Equiv.apply_symm_apply, cd.composition, Equiv.apply_symm_apply,
         Equiv.apply_symm_apply, cd'.composition]
       exact isoHom_comp hf' e he hc hst _ _ }
 
 /-- On morphisms, `isoFunctor` is `isoHom` read through the identifications of the hom types. -/
-theorem isoFunctor_cast (cd : CoherentCategoryData hc D)
+theorem isoFunctor_homEquiv (cd : CoherentCategoryData hc D)
     (cd' : CoherentCategoryData hc (isoSituation D f' hf'))
     {A A' : CoherentObject (isoSituation D f' hf')} :
     letI : Category.{u + 1} (CoherentObject (isoSituation D f' hf')) := cd'.category
     letI : Category.{u + 1} (CoherentObject D) := cd.category
     ∀ m : A ⟶ A',
-      (Equiv.cast (cd.hom_type _ _)) ((isoFunctor hf' e he hc hst cd cd').map m) =
-        isoHom hf' e he hst ((Equiv.cast (cd'.hom_type A A')) m) :=
+      cd.homEquiv ((isoFunctor hf' e he hc hst cd cd').map m) =
+        isoHom hf' e he hst (cd'.homEquiv m) :=
   fun _ => Equiv.apply_symm_apply _ _
 
 /-- The functor commutes with the projections to the site on the nose. -/
@@ -324,9 +324,9 @@ theorem isoFunctor_comp_projection (cd : CoherentCategoryData hc D)
   let _ : Category.{u + 1} (CoherentObject (isoSituation D f' hf')) := cd'.category
   let _ : Category.{u + 1} (CoherentObject D) := cd.category
   refine CategoryTheory.Functor.ext (fun A => rfl) (fun A A' m => ?_)
-  show ((Equiv.cast (cd.hom_type _ _)) ((isoFunctor hf' e he hc hst cd cd').map m)).base.left =
-    𝟙 _ ≫ ((Equiv.cast (cd'.hom_type A A')) m).base.left ≫ 𝟙 _
-  rw [Category.id_comp, Category.comp_id, isoFunctor_cast hf' e he hc hst cd cd' m]
+  change (cd.homEquiv ((isoFunctor hf' e he hc hst cd cd').map m)).base.left =
+    𝟙 _ ≫ (cd'.homEquiv m).base.left ≫ 𝟙 _
+  rw [Category.id_comp, Category.comp_id, isoFunctor_homEquiv hf' e he hc hst cd cd' m]
   rfl
 
 include hc in
@@ -373,10 +373,11 @@ theorem isoFunctor_faithful (cd : CoherentCategoryData hc D)
   let _ : Category.{u + 1} (CoherentObject D) := cd.category
   constructor
   intro A A' m n h
-  refine (Equiv.cast (cd'.hom_type A A')).injective ?_
+  refine (cd'.homEquiv (A := A) (A' := A')).injective ?_
   refine isoHom_injective hf' e he hc hst ?_
-  rw [← isoFunctor_cast hf' e he hc hst cd cd' m, ← isoFunctor_cast hf' e he hc hst cd cd' n]
-  exact congrArg (Equiv.cast (cd.hom_type _ _)) h
+  rw [← isoFunctor_homEquiv hf' e he hc hst cd cd' m,
+    ← isoFunctor_homEquiv hf' e he hc hst cd cd' n]
+  exact congrArg cd.homEquiv h
 
 /-- The functor `Coh_{X'/Y} ⥤ Coh_{X/Y}` is full. -/
 theorem isoFunctor_full (cd : CoherentCategoryData hc D)
@@ -388,10 +389,10 @@ theorem isoFunctor_full (cd : CoherentCategoryData hc D)
   let _ : Category.{u + 1} (CoherentObject D) := cd.category
   constructor
   intro A A' m
-  obtain ⟨k, hk⟩ := exists_isoHom hf' e he hc hst ((Equiv.cast (cd.hom_type _ _)) m)
-  refine ⟨(Equiv.cast (cd'.hom_type A A')).symm k, ?_⟩
-  refine (Equiv.cast (cd.hom_type _ _)).injective ?_
-  rw [isoFunctor_cast hf' e he hc hst cd cd', Equiv.apply_symm_apply, hk]
+  obtain ⟨k, hk⟩ := exists_isoHom hf' e he hc hst (cd.homEquiv m)
+  refine ⟨(cd'.homEquiv (A := A) (A' := A')).symm k, ?_⟩
+  refine cd.homEquiv.injective ?_
+  rw [isoFunctor_homEquiv hf' e he hc hst cd cd', Equiv.apply_symm_apply, hk]
   rfl
 
 /-- The object of `Coh_{X'/Y}` whose transport is a given object of `Coh_{X/Y}`. -/
@@ -439,9 +440,9 @@ theorem nonempty_isEquivalenceOver_isoFunctor (cd : CoherentCategoryData hc D)
   refine nonempty_isEquivalenceOver_of_forall_verticalObjPreimage _ _ _
     (isoFunctor_comp_projection hf' e he hc hst cd cd') fun y => ?_
   let φ : y ⟶ (isoFunctor hf' e he hc hst cd cd').obj (isoPreimage hf' e he hst y) :=
-    (Equiv.cast (cd.hom_type _ _)).symm (isoPreimageHom hf' e he hc hst y)
+    cd.homEquiv.symm (isoPreimageHom hf' e he hc hst y)
   have hφ : (coherentSiteProjection cd).map φ = 𝟙 _ := by
-    show ((Equiv.cast (cd.hom_type _ _)) ((Equiv.cast (cd.hom_type _ _)).symm
+    change (cd.homEquiv (cd.homEquiv.symm
       (isoPreimageHom hf' e he hc hst y))).base.left = _
     rw [Equiv.apply_symm_apply]
     rfl
@@ -455,7 +456,7 @@ theorem nonempty_isEquivalenceOver_isoFunctor (cd : CoherentCategoryData hc D)
       exact (eqToHom_refl _ _).symm)
   have hiso : IsIso φ := Functor.isIso_of_isHomLift_id' (coherentSiteProjection cd) hfib φ hvert
   refine ⟨isoPreimage hf' e he hst y, rfl, asIso φ, ?_⟩
-  show (coherentSiteProjection cd).map φ = _
+  change (coherentSiteProjection cd).map φ = _
   rw [hφ]
   rfl
 

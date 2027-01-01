@@ -122,8 +122,8 @@ lemma pullbackCmp_comp_pbMapComp {a b c : LocallyDiscrete 𝒮ᵒᵖ} (f : a ⟶
     show (cartComp (p := CoGrothendieck.forget F) f.as.unop g.as.unop).proj
           ((fiberFunctor F a.as.unop).obj X)
         = IsPreFibered.pullbackMap
-            ((fiberPullback f.as.unop).obj ((fiberFunctor F a.as.unop).obj X)).2 g.as.unop ≫
-          IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj X).2 f.as.unop from rfl]
+            ((fiberPullback f.as.unop).obj ((fiberFunctor F a.as.unop).obj X)).property g.as.unop ≫
+          IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj X).property f.as.unop from rfl]
   -- Slide the `g`-pullback of the comparison at `f` past the chosen lift of `g`, then cancel the
   -- comparison at `f` against its triangle.
   rw [show (fiberPullback g.as.unop).map ((pullbackCmpIso F f).hom.app X)

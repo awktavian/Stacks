@@ -65,8 +65,6 @@ namespace Stacks.AlgebraicGeometry.TwistUnique
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### Locality of morphisms of sheaves of modules on a scheme -/
 
@@ -166,8 +164,8 @@ public theorem hom_app_eq (D E : TwistData A) (e₁ e₂ : D.algebra ≅ E.algeb
   hom_ext_of_cover
     (RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A))
     fun i _W hW s =>
-      app_eq_of_restrict_chart_eq (i.1 : S.Opens) i.2
-        (restrictFunctor_map_hom_app_eq D E e₁ e₂ h₁ h₂ (i.1 : S.Opens) i.2 n) hW s
+      app_eq_of_restrict_chart_eq (i.val : S.Opens) i.property
+        (restrictFunctor_map_hom_app_eq D E e₁ e₂ h₁ h₂ (i.val : S.Opens) i.property n) hW s
 
 /-- At most one isomorphism of the glued graded algebras of two twist data commutes with the
 homogeneous-section maps. -/

@@ -39,7 +39,7 @@ This generalizes `CoefficientFamily`, stated for `RingedSite.{u, u, u}`,
 to independent universes. -/
 abbrev CoefficientFamily' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.C) :=
-  ∀ V : Over U, F.1.presheaf.obj (op V.left) → X.O.obj.obj (op V.left)
+  ∀ V : Over U, F.val.presheaf.obj (op V.left) → X.O.obj.obj (op V.left)
 
 /-- The module structure on the coefficient families, with scalars restricted along the
 structure morphisms of the slice.
@@ -62,10 +62,10 @@ to independent universes. -/
 def coefficientSubmodule' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) (U : X.C) :
     Submodule (X.O.obj.obj (op U)) (CoefficientFamily' X F U) where
-  carrier := {a | (∀ (V W : Over U) (f : W ⟶ V) (s : F.1.presheaf.obj (op V.left)),
-      a W (F.1.presheaf.map f.left.op s) = (X.O.obj.map f.left.op) (a V s)) ∧
-    ∀ (V : Over U) (g : (X.O.obj.obj (op V.left))ˣ) (s : F.1.presheaf.obj (op V.left)),
-      a V (F.1.act _ (Multiplicative.ofAdd (Additive.ofMul g)) s) =
+  carrier := {a | (∀ (V W : Over U) (f : W ⟶ V) (s : F.val.presheaf.obj (op V.left)),
+      a W (F.val.presheaf.map f.left.op s) = (X.O.obj.map f.left.op) (a V s)) ∧
+    ∀ (V : Over U) (g : (X.O.obj.obj (op V.left))ˣ) (s : F.val.presheaf.obj (op V.left)),
+      a V (F.val.act _ (Multiplicative.ofAdd (Additive.ofMul g)) s) =
         (g⁻¹ : (X.O.obj.obj (op V.left))ˣ).val * a V s}
   zero_mem' := ⟨fun _ _ f _ => (map_zero (X.O.obj.map f.left.op).hom).symm,
     fun _ _ _ => (mul_zero _).symm⟩
@@ -157,10 +157,10 @@ This generalizes `equivariantHomSubfunctor`, stated for `RingedSite.{u, u, u}`,
 to independent universes. -/
 def equivariantHomSubfunctor' (X : RingedSite.{u, v, w})
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (unitsAddSheaf X)) :
-    Subfunctor (presheafHom F.1.presheaf (X.O.obj ⋙ forget CommRingCat)) where
+    Subfunctor (presheafHom F.val.presheaf (X.O.obj ⋙ forget CommRingCat)) where
   obj U := {a | ∀ (V : Over U.unop) (g : (X.O.obj.obj (op V.left))ˣ)
-      (s : F.1.presheaf.obj (op V.left)),
-      a.app (op V) (F.1.act _ (Multiplicative.ofAdd (Additive.ofMul g)) s) =
+      (s : F.val.presheaf.obj (op V.left)),
+      a.app (op V) (F.val.act _ (Multiplicative.ofAdd (Additive.ofMul g)) s) =
         @HMul.hMul (X.O.obj.obj (op V.left)) (X.O.obj.obj (op V.left))
           (X.O.obj.obj (op V.left)) inferInstance (g⁻¹).val (a.app (op V) s)}
   map f _ ha W g s := ha ((Over.map f.unop).obj W) g s
@@ -197,37 +197,37 @@ theorem equivariantHomSubfunctor_isSheaf' (X : RingedSite.{u, v, w})
     Presheaf.isSheaf_comp_of_isSheaf X.J _ _ X.O.property
   apply (isSheaf_iff_isSheaf_of_type X.J _).2
   rw [Subfunctor.isSheaf_iff (G := equivariantHomSubfunctor' X F)
-    ((isSheaf_iff_isSheaf_of_type X.J _).1 (Presheaf.IsSheaf.hom F.1.presheaf R hR))]
+    ((isSheaf_iff_isSheaf_of_type X.J _).1 (Presheaf.IsSheaf.hom F.val.presheaf R hR))]
   intro U a ha V g s
   apply (hR.isSheafFor (((equivariantHomSubfunctor' X F).sieveOfSection a).pullback V.hom)
     (X.J.pullback_stable _ ha)).isSeparatedFor.ext
   intro W f hf
   let gW : (X.O.obj.obj (op W))ˣ := Units.map (X.O.obj.map f.op).hom.toMonoidHom g
-  have hnat (t : F.1.presheaf.obj (op V.left)) :
-      a.app (op (Over.mk (f ≫ V.hom))) (F.1.presheaf.map f.op t) =
+  have hnat (t : F.val.presheaf.obj (op V.left)) :
+      a.app (op (Over.mk (f ≫ V.hom))) (F.val.presheaf.map f.op t) =
         R.map f.op (a.app (op V) t) :=
     NatTrans.naturality_apply a (Over.homMk f : Over.mk (f ≫ V.hom) ⟶ V).op t
-  have hres : ((presheafHom F.1.presheaf R).map (f ≫ V.hom).op a).app (op (Over.mk (𝟙 W))) =
+  have hres : ((presheafHom F.val.presheaf R).map (f ≫ V.hom).op a).app (op (Over.mk (𝟙 W))) =
       a.app (op (Over.mk (f ≫ V.hom))) :=
     presheafHom_map_app (𝟙 W) (f ≫ V.hom) (f ≫ V.hom) (by simp) a
-  have hlocal := hf (Over.mk (𝟙 W)) gW (F.1.presheaf.map f.op s)
+  have hlocal := hf (Over.mk (𝟙 W)) gW (F.val.presheaf.map f.op s)
   rw [hres] at hlocal
-  have hact : F.1.presheaf.map f.op
-      (F.1.act (op V.left) (Multiplicative.ofAdd (Additive.ofMul g)) s) =
-      F.1.act (op W) (Multiplicative.ofAdd (Additive.ofMul gW))
-        (F.1.presheaf.map f.op s) := F.1.naturality f.op _ s
+  have hact : F.val.presheaf.map f.op
+      (F.val.act (op V.left) (Multiplicative.ofAdd (Additive.ofMul g)) s) =
+      F.val.act (op W) (Multiplicative.ofAdd (Additive.ofMul gW))
+        (F.val.presheaf.map f.op s) := F.val.naturality f.op _ s
   have hgW : (gW⁻¹ : (X.O.obj.obj (op W))ˣ).val =
       R.map f.op (g⁻¹ : (X.O.obj.obj (op V.left))ˣ).val := rfl
   calc R.map f.op (a.app (op V)
-          (F.1.act (op V.left) (Multiplicative.ofAdd (Additive.ofMul g)) s))
-      = a.app (op (Over.mk (f ≫ V.hom))) (F.1.presheaf.map f.op
-          (F.1.act (op V.left) (Multiplicative.ofAdd (Additive.ofMul g)) s)) := (hnat _).symm
+          (F.val.act (op V.left) (Multiplicative.ofAdd (Additive.ofMul g)) s))
+      = a.app (op (Over.mk (f ≫ V.hom))) (F.val.presheaf.map f.op
+          (F.val.act (op V.left) (Multiplicative.ofAdd (Additive.ofMul g)) s)) := (hnat _).symm
     _ = a.app (op (Over.mk (f ≫ V.hom)))
-          (F.1.act (op W) (Multiplicative.ofAdd (Additive.ofMul gW))
-            (F.1.presheaf.map f.op s)) := congrArg _ hact
+          (F.val.act (op W) (Multiplicative.ofAdd (Additive.ofMul gW))
+            (F.val.presheaf.map f.op s)) := congrArg _ hact
     _ = @HMul.hMul (X.O.obj.obj (op W)) (X.O.obj.obj (op W)) (X.O.obj.obj (op W))
           inferInstance (gW⁻¹).val
-          (a.app (op (Over.mk (f ≫ V.hom))) (F.1.presheaf.map f.op s)) := hlocal
+          (a.app (op (Over.mk (f ≫ V.hom))) (F.val.presheaf.map f.op s)) := hlocal
     _ = @HMul.hMul (X.O.obj.obj (op W)) (X.O.obj.obj (op W)) (X.O.obj.obj (op W))
           inferInstance (R.map f.op (g⁻¹ : (X.O.obj.obj (op V.left))ˣ).val)
           (R.map f.op (a.app (op V) s)) := by rw [hgW, hnat s]
@@ -279,7 +279,7 @@ instance small_coefficientSection (U : X.C) : Small.{w} (CoefficientSection' X F
     (fun (V : SmallModel.{w} (Over U)) =>
       a.val ((equivSmallModel.{w} (Over U)).inverse.obj V) :
       ∀ V : SmallModel.{w} (Over U),
-        F.1.presheaf.obj (op ((equivSmallModel.{w} (Over U)).inverse.obj V).left) →
+        F.val.presheaf.obj (op ((equivSmallModel.{w} (Over U)).inverse.obj V).left) →
           X.O.obj.obj (op ((equivSmallModel.{w} (Over U)).inverse.obj V).left)))
   intro a b hab
   apply Subtype.ext
@@ -289,8 +289,8 @@ instance small_coefficientSection (U : X.C) : Small.{w} (CoefficientSection' X F
     (equivSmallModel.{w} (Over U)).unitIso.app W
   have hcomp : e.hom.left ≫ e.inv.left = 𝟙 W.left := by
     rw [← Over.comp_left, e.hom_inv_id, Over.id_left]
-  set s := F.1.presheaf.map e.inv.left.op t with hs
-  have hts : F.1.presheaf.map e.hom.left.op s = t := by
+  set s := F.val.presheaf.map e.inv.left.op t with hs
+  have hts : F.val.presheaf.map e.hom.left.op s = t := by
     rw [hs, ← Functor.map_comp_apply, ← op_comp, hcomp, op_id,
       Functor.map_id_apply]
   have ha := a.property.1 _ W e.hom s

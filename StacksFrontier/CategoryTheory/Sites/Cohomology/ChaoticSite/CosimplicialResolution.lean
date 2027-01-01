@@ -519,16 +519,15 @@ def pointResolutionHom (hU : IsPointResolution U) (W : C) : U.obj (SimplexCatego
 of the section along that morphism. -/
 lemma freeRepresentableHom_app_apply_of {G : Cᵒᵖ ⥤ AddCommGrpCat.{u}} (W : C)
     (s : G.obj (op W)) (Y : Cᵒᵖ) (g : Y.unop ⟶ W) :
-    (freeRepresentableHom W s).app Y (FreeAbelianGroup.of g) = (G.map g.op) s := by
-  change (FreeAbelianGroup.lift fun k : Y.unop ⟶ W ↦ (G.map k.op) s)
-      (FreeAbelianGroup.of g) = _
-  rw [FreeAbelianGroup.lift_apply_of]
+    (freeRepresentableHom W s).app Y (FreeAddCommGroup.of g) = (G.map g.op) s := by
+  change (FreeAddCommGroup.lift fun k : Y.unop ⟶ W ↦ (G.map k.op) s)
+      (FreeAddCommGroup.of g) = _
+  rw [FreeAddCommGroup.lift_apply_of]
 
 /-- The augmentation sends every generator to the generator of `ℤ`. -/
 lemma freeAugmentation_apply_of (W : C) (Y : Cᵒᵖ) (g : Y.unop ⟶ W) :
-    (AddCommGrpCat.free.map ((yonedaPointCocone W).ι.app Y)) (FreeAbelianGroup.of g) =
-      FreeAbelianGroup.of PUnit.unit := by
-  rw [AddCommGrpCat.free_map_coe, FreeAbelianGroup.map_of]
+    (AddCommGrpCat.free.map ((yonedaPointCocone W).ι.app Y)) (FreeAddCommGroup.of g) =
+      FreeAddCommGroup.of PUnit.unit :=
   rfl
 
 /-- **Any two morphisms `U_0 ⟶ W` restrict identically into a map killing the degree-one
@@ -546,16 +545,16 @@ theorem map_op_comp_eq_of_isPointResolution (hU : IsPointResolution U)
       Category.assoc, hh, comp_zero]
   obtain ⟨m, hm⟩ := exists_comp_freeAugmentation U hU W _ hd
   have key : ∀ g'' : U.obj (SimplexCategory.mk 0) ⟶ W,
-      (G.map g''.op ≫ h) s = m (FreeAbelianGroup.of PUnit.unit) := by
+      (G.map g''.op ≫ h) s = m (FreeAddCommGroup.of PUnit.unit) := by
     intro g''
-    have h1 := ConcreteCategory.congr_hom hm (FreeAbelianGroup.of g'')
+    have h1 := ConcreteCategory.congr_hom hm (FreeAddCommGroup.of g'')
     have hA : (AddCommGrpCat.free.map ((yonedaPointCocone W).ι.app
-        (op (U.obj (SimplexCategory.mk 0)))) ≫ m) (FreeAbelianGroup.of g'')
-          = m (FreeAbelianGroup.of PUnit.unit) :=
+        (op (U.obj (SimplexCategory.mk 0)))) ≫ m) (FreeAddCommGroup.of g'')
+          = m (FreeAddCommGroup.of PUnit.unit) :=
       (ConcreteCategory.comp_apply _ _ _).trans
         (congrArg (fun z ↦ m z) (freeAugmentation_apply_of W _ g''))
     have hB : (((cosimplicialMooreComplex U).map (freeRepresentableHom W s)).f 0 ≫ h)
-        (FreeAbelianGroup.of g'') = (G.map g''.op ≫ h) s :=
+        (FreeAddCommGroup.of g'') = (G.map g''.op ≫ h) s :=
       (ConcreteCategory.comp_apply _ _ _).trans
         ((congrArg (fun z ↦ h z)
             (freeRepresentableHom_app_apply_of W s (op (U.obj (SimplexCategory.mk 0))) g'')).trans

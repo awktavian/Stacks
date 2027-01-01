@@ -190,9 +190,9 @@ theorem deformationLiftsEquivHom_add (P : SchemeDeformationCategory (Λ := Λ) (
     (coordinate : P.base ≃ₐ[Λ] DualNumber k)
     (θ η : Stacks.Smooth.pullbackCotangentSheaf X.hom (𝟙 X.left) ⟶
       Stacks.Thickenings.conormalModules P.specialMap) :
-    (deformationLiftsEquivHom P coordinate (θ + η)).1
-      = (deformationLiftsEquivHom P coordinate θ).1
-          ≫ (deformationLiftsEquivHom P coordinate η).1 :=
+    (deformationLiftsEquivHom P coordinate (θ + η)).val
+      = (deformationLiftsEquivHom P coordinate θ).val
+          ≫ (deformationLiftsEquivHom P coordinate η).val :=
   Stacks.Thickenings.derivationActionGlobalEquivOfBase_comp _ _ _ _ _ θ η
 
 /-- **The self-maps of the total space of a deformation over the base fixing the special fibre
@@ -214,12 +214,12 @@ theorem deformationSelfMapsEquivDerivations_symm_add
     (P : SchemeDeformationCategory (Λ := Λ) (k := k) X)
     (coordinate : P.base ≃ₐ[Λ] DualNumber k)
     (θ η : schemeMorphismDerivations (Λ := Λ) (k := k) (𝟙 X.left) X.hom) :
-    ((deformationSelfMapsEquivDerivations P coordinate).symm (θ + η)).1
-      = ((deformationSelfMapsEquivDerivations P coordinate).symm θ).1
-          ≫ ((deformationSelfMapsEquivDerivations P coordinate).symm η).1 := by
+    ((deformationSelfMapsEquivDerivations P coordinate).symm (θ + η)).val
+      = ((deformationSelfMapsEquivDerivations P coordinate).symm θ).val
+          ≫ ((deformationSelfMapsEquivDerivations P coordinate).symm η).val := by
   change (deformationLiftsEquivHom P coordinate
       ((schemeMorphismLiftHomAddEquiv (Λ := Λ) (k := k) (𝟙 X.left) X.hom P.specialMap
-        (deformationConormalIsoUnit P coordinate)).symm (θ + η))).1 = _
+        (deformationConormalIsoUnit P coordinate)).symm (θ + η))).val = _
   rw [map_add]
   exact deformationLiftsEquivHom_add P coordinate _ _
 
@@ -239,8 +239,8 @@ def fiberAutEquivSelfMapsOfBase (P : SchemeDeformationCategory (Λ := Λ) (k := 
 touching the underlying morphism. -/
 theorem fiberAutEquivSelfMapsOfBase_mul (P : SchemeDeformationCategory (Λ := Λ) (k := k) X)
     (a b : Aut (deformationFiberObj P)) :
-    (fiberAutEquivSelfMapsOfBase P (a * b)).1
-      = (fiberAutEquivSelfMapsOfBase P a).1 ≫ (fiberAutEquivSelfMapsOfBase P b).1 :=
+    (fiberAutEquivSelfMapsOfBase P (a * b)).val
+      = (fiberAutEquivSelfMapsOfBase P a).val ≫ (fiberAutEquivSelfMapsOfBase P b).val :=
   fiberAutEquivSelfMaps_mul P a b
 
 /-- **Composition of self-maps is addition of derivations**, which is
@@ -250,7 +250,7 @@ theorem deformationSelfMapsEquivDerivations_comp
     (coordinate : P.base ≃ₐ[Λ] DualNumber k)
     (c c₁ c₂ : { e : P.scheme ⟶ P.scheme //
       e ≫ P.toBase = P.toBase ∧ P.specialMap ≫ e = P.specialMap })
-    (hc : c.1 = c₁.1 ≫ c₂.1) :
+    (hc : c.val = c₁.val ≫ c₂.val) :
     deformationSelfMapsEquivDerivations P coordinate c
       = deformationSelfMapsEquivDerivations P coordinate c₁
           + deformationSelfMapsEquivDerivations P coordinate c₂ := by
@@ -289,23 +289,23 @@ def infinitesimalAutomorphismGroupMulEquivDerivations
     {xε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (coordinate : xε.1.base ≃ₐ[Λ] DualNumber k)
-    (i : x₀.1 ⟶ xε.1)
+    (coordinate : xε.val.base ≃ₐ[Λ] DualNumber k)
+    (i : x₀.val ⟶ xε.val)
     (hi : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).IsHomLift g i) :
     infinitesimalAutomorphismGroup hp g e hpair i hi
       ≃* Multiplicative (schemeMorphismDerivations (Λ := Λ) (k := k) (𝟙 X.left) X.hom) where
   toEquiv := ((infinitesimalAutomorphismGroupMulEquivFiberAut hp g e hpair i hi).toEquiv.trans
-      (fiberAutEquivSelfMapsOfBase xε.1)).trans
-    ((deformationSelfMapsEquivDerivations xε.1 coordinate).trans Multiplicative.ofAdd)
+      (fiberAutEquivSelfMapsOfBase xε.val)).trans
+    ((deformationSelfMapsEquivDerivations xε.val coordinate).trans Multiplicative.ofAdd)
   map_mul' a b := by
     refine Eq.trans ?_ (ofAdd_add _ _)
     refine congrArg Multiplicative.ofAdd ?_
-    change deformationSelfMapsEquivDerivations xε.1 coordinate
-        (fiberAutEquivSelfMapsOfBase xε.1
+    change deformationSelfMapsEquivDerivations xε.val coordinate
+        (fiberAutEquivSelfMapsOfBase xε.val
           (infinitesimalAutomorphismGroupMulEquivFiberAut hp g e hpair i hi (a * b))) = _
     rw [map_mul]
-    exact deformationSelfMapsEquivDerivations_comp xε.1 coordinate _ _ _
-      (fiberAutEquivSelfMapsOfBase_mul xε.1 _ _)
+    exact deformationSelfMapsEquivDerivations_comp xε.val coordinate _ _ _
+      (fiberAutEquivSelfMapsOfBase_mul xε.val _ _)
 
 end SelfMaps
 

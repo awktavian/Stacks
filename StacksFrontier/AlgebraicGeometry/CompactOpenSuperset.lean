@@ -29,6 +29,6 @@ public theorem exists_opens_superset_isCompact {X : Scheme.{u}} {K : Set X} (hK 
   refine ⟨⨆ A ∈ t, (A : X.Opens), ?_, ?_⟩
   · simpa only [Opens.coe_iSup] using ht
   · simp only [Opens.coe_iSup]
-    exact t.finite_toSet.isCompact_biUnion fun A _ => A.2.isCompact
+    exact t.finite_toSet.isCompact_biUnion fun A _ => A.property.isCompact
 
 end AlgebraicGeometry

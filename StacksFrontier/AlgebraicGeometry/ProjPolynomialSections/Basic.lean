@@ -268,7 +268,7 @@ read through the identification of the chart with the polynomial model.** -/
 public theorem chart_eq (U : S.AffineZariskiSite) :
     hp.toIntegralCharts.chart U =
       (hp.projIso U).hom ≫ projCompare ↥Γ(S, U.toOpens) n ≫
-        Stacks.FiniteMorphismProjective.baseTransport n U.2.isoSpec.symm := by
+        Stacks.FiniteMorphismProjective.baseTransport n U.property.isoSpec.symm := by
   refine pullback.hom_ext ?_ ?_
   · rw [IntegralCharts.chart_fst]
     simp only [Category.assoc, Stacks.FiniteMorphismProjective.baseTransport_fst, Iso.symm_hom]

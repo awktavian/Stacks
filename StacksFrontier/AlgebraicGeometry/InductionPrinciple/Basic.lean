@@ -91,7 +91,7 @@ theorem exists_finset_basicOpen_of_isCompact {A W : X.Opens} (hA : IsAffineOpen 
     ∃ s : Finset Γ(X, A), W = ⨆ g ∈ s, X.basicOpen g := by
   classical
   have hlocal : ∀ x : W, ∃ g : Γ(X, A), X.basicOpen g ≤ W ∧ (x : X) ∈ X.basicOpen g :=
-    fun x => hA.exists_basicOpen_le x (hWA x.2)
+    fun x => hA.exists_basicOpen_le x (hWA x.property)
   choose g hgle hgmem using hlocal
   obtain ⟨t, ht⟩ := hW.elim_finite_subcover (fun x : W => (X.basicOpen (g x) : Set X))
     (fun x => (X.basicOpen (g x)).isOpen) fun x hx =>
@@ -178,9 +178,9 @@ theorem induction_isCompact_open [QuasiSeparatedSpace X] (W : X.Opens)
         have hB : ∀ i : X.affineOpens, ∃ u : Finset Γ(X, (a : X.Opens)),
             ((i : X.Opens) ⊓ (a : X.Opens)) = ⨆ g ∈ u, X.basicOpen g := by
           intro i
-          refine exists_finset_basicOpen_of_isCompact a.2 ?_ inf_le_right
+          refine exists_finset_basicOpen_of_isCompact a.property ?_ inf_le_right
           rw [Opens.coe_inf]
-          exact i.2.isCompact.inter_of_isOpen a.2.isCompact
+          exact i.property.isCompact.inter_of_isOpen a.property.isCompact
             (i : X.Opens).isOpen (a : X.Opens).isOpen
         choose u hu using hB
         have hinter : (⨆ i ∈ t, (i : X.Opens)) ⊓ (a : X.Opens)
@@ -188,9 +188,10 @@ theorem induction_isCompact_open [QuasiSeparatedSpace X] (W : X.Opens)
           rw [Finset.iSup_biUnion]
           simp only [iSup_inf_eq]
           exact iSup_congr fun i => iSup_congr fun _ => hu i
-        refine of_insert_iSup P haffine hsup _ _ a (fun i _ => i.2.isCompact) a.2 ih ?_
+        refine of_insert_iSup P haffine hsup _ _ a (fun i _ =>
+            i.property.isCompact) a.property ih ?_
         rw [hinter]
-        exact of_finset_basicOpen P haffine hsup a.2 _ _ le_rfl
+        exact of_finset_basicOpen P haffine hsup a.property _ _ le_rfl
   have hfin : (⨆ i ∈ s, (i : X.Opens)) = ⨆ i ∈ hs.toFinset, (i : X.Opens) := by
     simp [Set.Finite.mem_toFinset]
   rw [hfin]

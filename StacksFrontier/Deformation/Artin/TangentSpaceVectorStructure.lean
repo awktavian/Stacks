@@ -102,7 +102,7 @@ def tangentSpaceModuleOfSatisfiesRS : ModuleCat.{max (u + 1) v w} k :=
   let hD := isDeformationCategory_predeformationCategory B S hS p hp hRS iΛ x₀ hx₀ hfinite hqc
   letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor D.projection).p) :=
     ⟨hD.predeformation⟩
-  letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
+  letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
       (isomorphismClasses (BasedCategory.ofFunctor D.projection) hD.predeformation.cofibered))) :=
     ⟨tangentConditionS2 hD⟩
   ModuleCat.of k (tangentSpaceArtinian Λ k
@@ -136,7 +136,7 @@ def infinitesimalAutomorphismModuleOfSatisfiesRS
         (residueFieldObject.{u, u, u} Λ k)))
     (P : letI := (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).category
       ChosenPushforwardsAt (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection
-        x.1) :
+        x.val) :
     ModuleCat.{max u w} k :=
   let D := predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀
   letI := D.category
@@ -157,19 +157,19 @@ theorem infinitesimalAutomorphismModuleOfSatisfiesRS_carrier
         (residueFieldObject.{u, u, u} Λ k)))
     (P : letI := (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).category
       ChosenPushforwardsAt (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection
-        x.1) :
+        x.val) :
     letI := (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).category
     ∃ h : ((infinitesimalAutomorphismModuleOfSatisfiesRS B S hS p hp hRS iΛ x₀ hx₀ hfinite hqc
         x P : ModuleCat k) : Type _) =
         infinitesimalAutomorphismKernel P
           (squareZeroUnderRed (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀
-            hx₀).projection x.1 (FGModuleCat.of k (ULift.{u} k))),
+            hx₀).projection x.val (FGModuleCat.of k (ULift.{u} k))),
       (∀ a b, cast h (a + b) = cast h a * cast h b) ∧
-        ∀ (c : k) a, (cast h (c • a)).1 =
+        ∀ (c : k) a, (cast h (c • a)).val =
           P.transportAutHom (squareZeroUnderMap
-            (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection x.1
+            (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection x.val
             (FGModuleCat.ofHom (c • LinearMap.id : ULift.{u} k →ₗ[k] ULift.{u} k)))
-            (cast h a).1 := by
+            (cast h a).val := by
   let D := predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀
   let := D.category
   let hD := isDeformationCategory_predeformationCategory B S hS p hp hRS iΛ x₀ hx₀ hfinite hqc
@@ -207,7 +207,7 @@ theorem isFiniteDimensionalDeformationCategory_predeformationCategory_iff :
   let D := predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀
   let := D.category
   let hD := isDeformationCategory_predeformationCategory B S hS p hp hRS iΛ x₀ hx₀ hfinite hqc
-  refine ⟨fun ⟨_, hT, hI⟩ => ⟨hT, fun x P => hI x.1 x.2 P⟩,
+  refine ⟨fun ⟨_, hT, hI⟩ => ⟨hT, fun x P => hI x.val x.property P⟩,
     fun ⟨hT, hI⟩ => ⟨hD, hT, fun x hx P => hI ⟨x, hx⟩ P⟩⟩
 
 end FiniteDimensional

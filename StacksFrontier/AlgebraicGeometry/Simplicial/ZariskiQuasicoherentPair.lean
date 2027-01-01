@@ -80,16 +80,21 @@ noncomputable def quasicoherentToCartesianZariski :
     (fun M => ((isQuasicoherentOnSite_iff_isCartesianModule_and_zero M.obj).1 M.property).1)
 
 /-- The functor `quasicoherentToCartesianZariski X` is faithful. -/
-instance : (quasicoherentToCartesianZariski X).Faithful :=
+theorem faithful_quasicoherentToCartesianZariski : (quasicoherentToCartesianZariski X).Faithful :=
   have : (quasicoherentToCartesianZariski X ⋙ ObjectProperty.ι (IsCartesianModule X)).Faithful :=
     (inferInstance : (ObjectProperty.ι _).Faithful)
   Functor.Faithful.of_comp _ (ObjectProperty.ι (IsCartesianModule X))
 
+attribute [local instance]
+  AlgebraicGeometry.SimplicialScheme.faithful_quasicoherentToCartesianZariski
+
 /-- The functor `quasicoherentToCartesianZariski X` is full. -/
-instance : (quasicoherentToCartesianZariski X).Full :=
+theorem full_quasicoherentToCartesianZariski : (quasicoherentToCartesianZariski X).Full :=
   have : (quasicoherentToCartesianZariski X ⋙ ObjectProperty.ι (IsCartesianModule X)).Full :=
     (inferInstance : (ObjectProperty.ι _).Full)
   Functor.Full.of_comp_faithful _ (ObjectProperty.ι (IsCartesianModule X))
+
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.full_quasicoherentToCartesianZariski
 
 variable (X) in
 /-- The functor from quasi-coherent modules on the total Zariski site to pairs with
@@ -99,16 +104,20 @@ noncomputable def quasicoherentToPair : QuasicoherentZariskiModule X ⥤ Quasico
     (fun M => ((isQuasicoherentOnSite_iff_isCartesianModule_and_zero M.obj).1 M.property).2)
 
 /-- The functor `quasicoherentToPair X` is faithful. -/
-instance : (quasicoherentToPair X).Faithful :=
+theorem faithful_quasicoherentToPair : (quasicoherentToPair X).Faithful :=
   have : (quasicoherentToPair X ⋙ ObjectProperty.ι _).Faithful :=
     (inferInstance : (quasicoherentToCartesianZariski X ⋙ zariskiPairFunctor X).Faithful)
   Functor.Faithful.of_comp _ (ObjectProperty.ι _)
 
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.faithful_quasicoherentToPair
+
 /-- The functor `quasicoherentToPair X` is full. -/
-instance : (quasicoherentToPair X).Full :=
+theorem full_quasicoherentToPair : (quasicoherentToPair X).Full :=
   have : (quasicoherentToPair X ⋙ ObjectProperty.ι _).Full :=
     (inferInstance : (quasicoherentToCartesianZariski X ⋙ zariskiPairFunctor X).Full)
   Functor.Full.of_comp_faithful _ (ObjectProperty.ι _)
+
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.full_quasicoherentToPair
 
 /-- Every pair with quasi-coherent module is isomorphic to the image under
 `quasicoherentToPair X` of a quasi-coherent module on the total Zariski site. -/

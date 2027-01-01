@@ -52,16 +52,16 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X₂ X W T : AlgebraicSpaces B S hS} (Z₂ : ClosedSubspaces B S hS X₂.1)
-  (Z : ClosedSubspaces B S hS X.1) (W₀ : ClosedSubspaces B S hS W.1) (h' : X₂ ⟶ X)
-  (h : (⟨Z₂.1.toFunctor, Z₂.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+  {X₂ X W T : AlgebraicSpaces B S hS} (Z₂ : ClosedSubspaces B S hS X₂.obj)
+  (Z : ClosedSubspaces B S hS X.obj) (W₀ : ClosedSubspaces B S hS W.obj) (h' : X₂ ⟶ X)
+  (h : (⟨Z₂.val.toFunctor, Z₂.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
   (hsq : subspaceInclusion B S hS X₂ Z₂ ≫ h' = h ≫ subspaceInclusion B S hS X Z)
   (q : W ⟶ T)
-  (hZ₂ : IsFirstOrderThickening B S hS X₂ Z₂.1) (hZ : IsFirstOrderThickening B S hS X Z.1)
-  (hW : IsFirstOrderThickening B S hS W W₀.1)
+  (hZ₂ : IsFirstOrderThickening B S hS X₂ Z₂.val) (hZ : IsFirstOrderThickening B S hS X Z.val)
+  (hW : IsFirstOrderThickening B S hS W W₀.val)
 
 include hsq in
 /-- The square of a morphism of thickenings `(e₀, c)` precomposed with `(h, h')`, with the
@@ -126,8 +126,9 @@ theorem ι_derivationFamilyOfHom_comp_source_eq
     (θ : (modulePullback B S hS e₀).obj
         (sheafOfDifferentials B S hS (subspaceInclusion B S hS W W₀ ≫ q)) ⟶
       conormalModule B S hS X Z)
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
-    (y : (structureRingSheaf B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS)).obj.obj
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
+    (y : (structureRingSheaf B S hS
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS)).obj.obj
       V) :
     (restrictedSquareZeroValues B S hS Z₂ W₀
         (@CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ h e₀) hZ₂).ι
@@ -160,7 +161,8 @@ theorem ι_derivationFamilyOfHom_comp_source
     (θ : (modulePullback B S hS e₀).obj
         (sheafOfDifferentials B S hS (subspaceInclusion B S hS W W₀ ≫ q)) ⟶
       conormalModule B S hS X Z)
-    (hD : ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (hD : ∀ (V : (SmallEtale B S hS
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
         (x : ToType ((structureRingSheafInverseImage B S hS
           (subspaceInclusion B S hS W W₀)).obj.obj V)),
         (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι
@@ -170,7 +172,7 @@ theorem ι_derivationFamilyOfHom_comp_source
                 x)) =
           (restrictedSharpThroughThickening B S hS Z W₀ c e₀ hc).hom.app V x -
             (restrictedSharpThroughThickening B S hS Z W₀ b e₀ hb).hom.app V x)
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : ToType ((structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS W W₀)).obj.obj V)) :
     (restrictedSquareZeroValues B S hS Z₂ W₀
@@ -230,7 +232,8 @@ theorem comp_eq_derivationMove (b : X ⟶ W)
     (hb : subspaceInclusion B S hS X Z ≫ b = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hbq : b ≫ q = p)
     (hcm : conormalMap B S hS Z W₀ c e₀ hc = conormalMap B S hS Z W₀ b e₀ hb)
-    (hD : ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (hD : ∀ (V : (SmallEtale B S hS
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
         (x : ToType ((structureRingSheafInverseImage B S hS
           (subspaceInclusion B S hS W W₀)).obj.obj V)),
         (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι

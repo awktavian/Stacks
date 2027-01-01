@@ -84,6 +84,12 @@ and it carries no `@[stacks 073K]` attribute.  The existing part-(2) carrier
 * [Stacks Project, Tag 04JC](https://stacks.math.columbia.edu/tag/04JC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -92,7 +98,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] enoughInjectives_modules
 
 /-- The standard derived category of the `𝒪`-modules of an algebraic space, pinned so that it is
@@ -121,16 +126,16 @@ cohomology, `Stacks.DerivedFunctor.exactRightDerivedPlusHomologyIso`.
 `isIso_toposModuleHomologyBaseChangeMap_iff` says that invertibility of these for all `i` is
 invertibility of the base change map of `D⁺`. -/
 def toposModuleHomologyBaseChangeMap (comm : g' ≫ f = f' ≫ g) (i : ℤ)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property)) :
     (modulePullback B S hS g).obj
-        ((DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+        ((DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj
           ((toposModulePushforward f).rightDerivedFunctorPlus.obj M)) ⟶
-      (DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) i).obj
+      (DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) i).obj
         ((toposModulePushforward f').rightDerivedFunctorPlus.obj
           ((modulePullback B S hS g').rightDerivedFunctorPlus.obj M)) :=
   (Stacks.DerivedFunctor.exactRightDerivedPlusHomologyIso (modulePullback B S hS g) i).inv.app
       ((toposModulePushforward f).rightDerivedFunctorPlus.obj M) ≫
-    (DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) i).map
+    (DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) i).map
       ((toposModuleDerivedBaseChangeMap f g f' g' comm).app M)
 
 /-- **The base change map of Stacks 0736 is invertible in every degree exactly when it is
@@ -141,7 +146,7 @@ maps are (`CategoryTheory.DerivedCategory.Plus.isIso_iff`), and the degreewise m
 the degree-`i` cohomology map only by the comparison isomorphism of the derived inverse image with
 cohomology. -/
 theorem isIso_toposModuleHomologyBaseChangeMap_iff (comm : g' ≫ f = f' ≫ g)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property)) :
     (∀ i : ℤ, IsIso (toposModuleHomologyBaseChangeMap f g f' g' comm i M)) ↔
       IsIso ((toposModuleDerivedBaseChangeMap f g f' g' comm).app M) := by
   rw [DerivedCategory.Plus.isIso_iff]
@@ -155,7 +160,7 @@ base change map is invertible in every degree.
 This is the direction the source's clause (1) consumes; it asserts nothing about invertibility
 itself. -/
 theorem isIso_toposModuleHomologyBaseChangeMap (comm : g' ≫ f = f' ≫ g)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2))
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property))
     (hM : IsIso ((toposModuleDerivedBaseChangeMap f g f' g' comm).app M)) (i : ℤ) :
     IsIso (toposModuleHomologyBaseChangeMap f g f' g' comm i M) :=
   (isIso_toposModuleHomologyBaseChangeMap_iff f g f' g' comm M).2 hM i

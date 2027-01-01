@@ -27,6 +27,8 @@ Consequently the strict transform of the `𝒪_X`-module `𝒪_X` is `j_*𝒪_{X
 * [Stacks Project, Tag 09RP](https://stacks.math.columbia.edu/tag/09RP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -47,15 +49,15 @@ by its sections supported on the exceptional preimage is the quotient by the def
 `X'` (`AlgebraicGeometry.Space.definingIdealSheaf_strictTransform_of_isBlowupAlong`), and that
 quotient is `j_*𝒪_{X'}` (Stacks 09RP in degree zero). -/
 theorem nonempty_strictTransformSheaf_unit_iso {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A)
-    (b : A' ⟶ A) {Z : ClosedSubspaces B S hS A.1} (hb : IsBlowupAlong B S hS Z b) :
-    Nonempty (strictTransformSheaf B S hS f b (Z.1.preimage b.hom)
+    (b : A' ⟶ A) {Z : ClosedSubspaces B S hS A.obj} (hb : IsBlowupAlong B S hS Z b) :
+    Nonempty (strictTransformSheaf B S hS f b (Z.val.preimage b.hom)
         (SheafOfModules.unit (structureRingSheaf B S hS X)) ≅
       pushforwardStructureSheaf B S hS (strictTransformPullback B S hS f b)
-        (strictTransform B S hS f b (Z.1.preimage b.hom))) := by
+        (strictTransform B S hS f b (Z.val.preimage b.hom))) := by
   have e₂ := conormalAlgebraDegreeZeroIso B S hS (strictTransformPullback B S hS f b)
-    (strictTransform B S hS f b (Z.1.preimage b.hom))
+    (strictTransform B S hS f b (Z.val.preimage b.hom))
   change cokernel (definingIdealSheaf B S hS (strictTransformPullback B S hS f b)
-    (strictTransform B S hS f b (preimageClosedSubspace b Z).1)).ι ≅ _ at e₂
+    (strictTransform B S hS f b (preimageClosedSubspace b Z).val)).ι ≅ _ at e₂
   rw [definingIdealSheaf_strictTransform_of_isBlowupAlong B S hS f b Z hb] at e₂
   exact ⟨supportedSectionsQuotientMapIso B S hS _ _ _
       (modulePullbackUnitIso B S hS (strictTransformPullbackToSource B S hS f b)) ≪≫ e₂⟩

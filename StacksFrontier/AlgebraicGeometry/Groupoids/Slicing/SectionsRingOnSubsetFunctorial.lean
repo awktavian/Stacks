@@ -76,7 +76,7 @@ namespace AlgebraicGeometry
 subset `E' ⊆ X` mapping into a subset `E ⊆ Y`. -/
 def subsetBaseMap {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y) (E' : Set X)
     (h : E' ⊆ f.base ⁻¹' E) : TopCat.of E' ⟶ TopCat.of E :=
-  TopCat.ofHom ⟨fun x ↦ ⟨f.base x.1, h x.2⟩, by fun_prop⟩
+  TopCat.ofHom ⟨fun x ↦ ⟨f.base x.val, h x.property⟩, by fun_prop⟩
 
 /-- Restricting a composition of morphisms of schemes to subsets is composing the restrictions. -/
 lemma subsetBaseMap_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (EZ : Set Z) (EY : Set Y)
@@ -279,7 +279,7 @@ lemma Scheme.stageToSubset_comp_sectionsRingOnSubsetMap {X Y : Scheme.{u}} (f : 
   have hnat := (inverseImageSheafMap f E E' h).hom.naturality
     (homOfLE (show (⊤ : TopologicalSpace.Opens (TopCat.of E)) ≤
         (TopologicalSpace.Opens.map (Stacks.subsetInclusion (TopCat.of Y) E)).obj (U i.val) from
-      fun x _ ↦ hE i.val x.2)).op
+      fun x _ ↦ hE i.val x.property)).op
   have key :
       ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
             (Stacks.subsetInclusion (TopCat.of Y) E)).unit.app

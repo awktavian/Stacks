@@ -75,17 +75,17 @@ private theorem exists_finite_affineBasicChart_cover
     ∃ (J : Type u) (_ : Fintype J) (c : J → AffineBasicChart f),
       ∀ x : X, ∃ j, x ∈ X.basicOpen (c j).basic := by
   classical
-  let hV (x : X) : ∃ V : S.affineOpens, f x ∈ V.1 := by
+  let hV (x : X) : ∃ V : S.affineOpens, f x ∈ V.val := by
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
     exact ⟨⟨V, hV⟩, hxV⟩
   let V (x : X) : S.affineOpens := Classical.choose (hV x)
-  have hxV (x : X) : f x ∈ (V x).1 := Classical.choose_spec (hV x)
+  have hxV (x : X) : f x ∈ (V x).val := Classical.choose_spec (hV x)
   let hU (x : X) : ∃ r : Γ(X, ⊤), IsAffineOpen (X.basicOpen r) ∧
-      x ∈ X.basicOpen r ∧ X.basicOpen r ≤ f ⁻¹ᵁ (V x).1 := by
+      x ∈ X.basicOpen r ∧ X.basicOpen r ≤ f ⁻¹ᵁ (V x).val := by
     obtain ⟨W, hW, hxr, hrV⟩ :=
       (Scheme.IsQuasiAffine.isBasis_basicOpen X).exists_subset_of_mem_open (hxV x)
-        (f ⁻¹ᵁ (V x).1).2
+        (f ⁻¹ᵁ (V x).val).is_open'
     rcases hW with ⟨U, hUmem, hUW⟩
     rcases hUmem with ⟨r, hr, hUr⟩
     have hbasic : W = ((X.basicOpen r : X.Opens) : Set X) :=
@@ -93,16 +93,16 @@ private theorem exists_finite_affineBasicChart_cover
     exact ⟨r, hr, by simpa [hbasic] using hxr,
       SetLike.coe_subset_coe.mp (hbasic ▸ hrV)⟩
   let c : X → AffineBasicChart f := fun x =>
-    ⟨(V x).1, (V x).2, Classical.choose (hU x),
+    ⟨(V x).val, (V x).property, Classical.choose (hU x),
       (Classical.choose_spec (hU x)).1, (Classical.choose_spec (hU x)).2.2⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
     (fun x => (X.basicOpen (c x).basic : Set X))
-    (fun x => (X.basicOpen (c x).basic).2) (by
+    (fun x => (X.basicOpen (c x).basic).is_open') (by
       intro x _
       exact Set.mem_iUnion.mpr ⟨x, (Classical.choose_spec (hU x)).2.1⟩)
   let J := {x // x ∈ t}
   let _ : Fintype J := Fintype.ofFinite J
-  refine ⟨J, inferInstance, fun x => c x.1, ?_⟩
+  refine ⟨J, inferInstance, fun x => c x.val, ?_⟩
   intro x
   rcases Set.mem_iUnion₂.mp (ht (Set.mem_univ x)) with ⟨y, hyt, hxy⟩
   exact ⟨⟨y, hyt⟩, hxy⟩

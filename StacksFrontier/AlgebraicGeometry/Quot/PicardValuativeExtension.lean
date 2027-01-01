@@ -46,7 +46,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The sheaf `𝒪_X(D - D')` only depends on the two closed subspaces. -/
 theorem differenceDivisorSheaf_congr (X : AlgebraicSpaces B S hS)
-    {D D' E E' : ClosedSubspaces B S hS X.1} (h : D = E) (h' : D' = E')
+    {D D' E E' : ClosedSubspaces B S hS X.obj} (h : D = E) (h' : D' = E')
     (hD : IsEffectiveCartierDivisor B S hS X D) (hD' : IsEffectiveCartierDivisor B S hS X D')
     (hE : IsEffectiveCartierDivisor B S hS X E) (hE' : IsEffectiveCartierDivisor B S hS X E') :
     differenceDivisorSheaf B S hS X D D' hD hD' = differenceDivisorSheaf B S hS X E E' hE hE' := by
@@ -67,9 +67,9 @@ theorem exists_isInvertibleModule_modulePullback_iso_of_valuationRing
     (hTR : (BigFppfOver.toScheme B S hS).obj TR.left = Spec (.of R))
     (hg : (BigFppfOver.toScheme B S hS).map g.left =
       eqToHom hTK ≫ Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ eqToHom hTR.symm)
-    (L : Modules.{u, u} B S hS (s.baseChange TK).1 (s.baseChange TK).2)
+    (L : Modules.{u, u} B S hS (s.baseChange TK).obj (s.baseChange TK).property)
     (hL : IsInvertibleModule (s.baseChange TK) L) :
-    ∃ M : Modules.{u, u} B S hS (s.baseChange TR).1 (s.baseChange TR).2,
+    ∃ M : Modules.{u, u} B S hS (s.baseChange TR).obj (s.baseChange TR).property,
       IsInvertibleModule (s.baseChange TR) M ∧
         Nonempty ((modulePullback B S hS (baseChangeMap s.f g)).obj M ≅ L) := by
   obtain ⟨hsep, hnoeth, hreg⟩ :=

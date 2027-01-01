@@ -275,7 +275,7 @@ theorem exists_comp_restrictOpenHom_eq_of_le {A B : CrystallineThickening S} (g 
     ∃ p : A.restrictOpen W ⟶ B.restrictOpen V,
       p ≫ B.restrictOpenHom V = A.restrictOpenHom W ≫ g :=
   CrystallineThickening.exists_comp_restrictOpenHom_eq V (A.restrictOpenHom W ≫ g)
-    fun x ↦ hW (show W.toScheme from x).2
+    fun x ↦ hW (show W.toScheme from x).property
 
 /-- **Every open cover of the ambient scheme of an object of `Cris(X/S)` is refined by a cover by
 affine opens.**  The refinement is indexed by the points of the ambient scheme: around each point

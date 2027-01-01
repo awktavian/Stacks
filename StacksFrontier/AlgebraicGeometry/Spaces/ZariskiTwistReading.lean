@@ -28,6 +28,9 @@ in the proof of Stacks 0D39.
   with `ℒ'|_U` invertible.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
@@ -43,17 +46,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Pullback
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS Y.1 Y.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- Inverse image commutes with one twist. -/
-def modulePullbackTwistIso (M : Modules.{u, u} B S hS Y.1 Y.2) :
+def modulePullbackTwistIso (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).obj ((modulesTensorRightFunctor L).obj M) ≅
       (modulesTensorRightFunctor ((modulePullback B S hS f).obj L)).obj
         ((modulePullback B S hS f).obj M) :=
   (Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS f)).app (M, L)
 
 /-- **Inverse image commutes with the iterated twists.** -/
-def modulePullbackTwistPowIso (M : Modules.{u, u} B S hS Y.1 Y.2) : ∀ d,
+def modulePullbackTwistPowIso (M : Modules.{u, u} B S hS Y.obj Y.property) : ∀ d,
     (modulePullback B S hS f).obj ((twistPowFunctor L d).obj M) ≅
       (twistPowFunctor ((modulePullback B S hS f).obj L) d).obj ((modulePullback B S hS f).obj M)
   | 0 => Iso.refl _
@@ -73,16 +76,16 @@ variable (U : BigFppfOver B S hS)
 
 /-- A twist of a quasi-coherent module by a quasi-coherent module is quasi-coherent. -/
 theorem isQuasicoherentOnSite_twistFunctor_obj
-    {X : AlgebraicSpaces B S hS} (N L' : Modules.{u, u} B S hS X.1 X.2)
+    {X : AlgebraicSpaces B S hS} (N L' : Modules.{u, u} B S hS X.obj X.property)
     (hN : N.IsQuasicoherentOnSite) (hL : L'.IsQuasicoherentOnSite) :
     ((modulesTensorRightFunctor L').obj N).IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.DerivedTensorProduct.isQuasicoherentOnSite_sheafTensor
-    (X := smallEtaleRingedSite B S hS X.1 X.2) N L' hN hL
+    (X := smallEtaleRingedSite B S hS X.obj X.property) N L' hN hL
 
 /-- Every iterated twist `N ⊗ ℒ'^{⊗ d}` of a quasi-coherent module `N` by a quasi-coherent
 module `ℒ'` is quasi-coherent. -/
 theorem isQuasicoherentOnSite_twistPowFunctor_obj
-    {X : AlgebraicSpaces B S hS} (N L' : Modules.{u, u} B S hS X.1 X.2)
+    {X : AlgebraicSpaces B S hS} (N L' : Modules.{u, u} B S hS X.obj X.property)
     (hN : N.IsQuasicoherentOnSite) (hL : L'.IsQuasicoherentOnSite) :
     ∀ d, ((twistPowFunctor L' d).obj N).IsQuasicoherentOnSite
   | 0 => hN

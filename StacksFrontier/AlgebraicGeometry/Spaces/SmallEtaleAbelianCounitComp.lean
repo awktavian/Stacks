@@ -129,7 +129,7 @@ counit of `a` at `G`. -/
 theorem counit_app_smallEtaleAbelianInverseImageAdjunction_comp (a : W ⟶ Y) (b : Y ⟶ X)
     (c : W ⟶ X) (ha : yoneda.relativelyRepresentable a.hom)
     (hb : yoneda.relativelyRepresentable b.hom) (hc : yoneda.relativelyRepresentable c.hom)
-    (h : a ≫ b = c) (G : Sheaf (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u + 1}) :
+    (h : a ≫ b = c) (G : Sheaf (SmallEtale.topology B S hS W.obj) AddCommGrpCat.{u + 1}) :
     (smallEtaleAbelianInverseImageAdjunction B S hS c hc).counit.app G =
       (smallEtaleAbelianInverseImageCompIso B S hS a b c ha hb hc h).hom.app
           ((smallEtaleAbelianPushforward.{u + 1} B S hS c hc).obj G) ≫
@@ -148,7 +148,7 @@ at `G`. -/
 theorem isIso_counit_app_smallEtaleAbelianInverseImageAdjunction_comp (a : W ⟶ Y) (b : Y ⟶ X)
     (c : W ⟶ X) (ha : yoneda.relativelyRepresentable a.hom)
     (hb : yoneda.relativelyRepresentable b.hom) (hc : yoneda.relativelyRepresentable c.hom)
-    (h : a ≫ b = c) (G : Sheaf (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u + 1})
+    (h : a ≫ b = c) (G : Sheaf (SmallEtale.topology B S hS W.obj) AddCommGrpCat.{u + 1})
     (hcb : IsIso ((smallEtaleAbelianInverseImageAdjunction B S hS b hb).counit.app
       ((smallEtaleAbelianPushforward.{u + 1} B S hS a ha).obj G)))
     (hca : IsIso ((smallEtaleAbelianInverseImageAdjunction B S hS a ha).counit.app G)) :
@@ -165,7 +165,7 @@ theorem isIso_counit_app_smallEtaleAbelianInverseImageAdjunction_comp (a : W ⟶
 theorem isIso_map_counit_app_smallEtaleAbelianInverseImageAdjunction_comp (a : W ⟶ Y)
     (b : Y ⟶ X) (c : W ⟶ X) (ha : yoneda.relativelyRepresentable a.hom)
     (hb : yoneda.relativelyRepresentable b.hom) (hc : yoneda.relativelyRepresentable c.hom)
-    (h : a ≫ b = c) (G : Sheaf (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u + 1})
+    (h : a ≫ b = c) (G : Sheaf (SmallEtale.topology B S hS W.obj) AddCommGrpCat.{u + 1})
     (hcc : IsIso ((smallEtaleAbelianInverseImageAdjunction B S hS c hc).counit.app G))
     (hca : IsIso ((smallEtaleAbelianInverseImageAdjunction B S hS a ha).counit.app G)) :
     IsIso ((smallEtaleAbelianInverseImage B S hS a ha).map

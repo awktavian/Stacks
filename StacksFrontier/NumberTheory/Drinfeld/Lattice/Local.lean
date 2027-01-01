@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.Algebra.Module.Lattice
+public import Mathlib.Algebra.Module.Lattice.Basic
+public import Mathlib.Algebra.Module.Lattice.Full
 public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 public import StacksFrontier.NumberTheory.Adeles.GlobalFunctionField.HeckeData
@@ -10,7 +11,7 @@ public import StacksFrontier.NumberTheory.Adeles.GlobalFunctionField.HeckeData
 
 Let `v` be a place of a field `K`, with completion `K_v` and ring of integers `O_v`. An
 `O_v`-lattice in `K_v^n` is a finitely generated `O_v`-submodule spanning `K_v^n` over `K_v`
-(Mathlib's `Submodule.IsLattice`). The group `GL_n(K_v)` acts on the `O_v`-submodules of `K_v^n`
+(Mathlib's `Submodule.IsFullLattice`). The group `GL_n(K_v)` acts on the `O_v`-submodules of `K_v^n`
 by `g · Λ = g Λ`, preserving lattices. We show that the stabiliser of the standard lattice
 `O_v^n` is `GL_n(O_v)`, that is, the matrices `g` with `g` and `g⁻¹` integral, and that at a
 discrete place (every place of a function field) `O_v` is a discrete valuation ring and every
@@ -23,7 +24,8 @@ lattice is `g O_v^n` for some `g ∈ GL_n(K_v)`.
 
 ## Main results
 
-* `Stacks.Drinfeld.Lattice.isLattice_stdLattice`, `Stacks.Drinfeld.Lattice.isLattice_translate`.
+* `Stacks.Drinfeld.Lattice.isFullLattice_stdLattice`,
+  `Stacks.Drinfeld.Lattice.isFullLattice_translate`.
 * `Stacks.Drinfeld.Lattice.translate_stdLattice_eq_iff` — `g O_v^n = O_v^n` exactly when `g` and
   `g⁻¹` have entries in `O_v`.
 * `Stacks.Drinfeld.Lattice.isDiscreteValuationRing_integers` — `O_v` is a DVR at a discrete place.
@@ -54,7 +56,7 @@ public theorem mem_stdLattice {x : Fin n → v.completion} :
     x ∈ stdLattice v n ↔ ∀ i, x i ∈ v.integers := by
   constructor
   · rintro ⟨y, rfl⟩ i
-    exact (y i).2
+    exact (y i).property
   · intro h
     exact ⟨fun i => ⟨x i, h i⟩, rfl⟩
 
@@ -69,8 +71,8 @@ private theorem single_one_mem_stdLattice (j : Fin n) :
 
 variable (v n) in
 /-- `O_v^n` is a lattice in `K_v^n`. -/
-public theorem isLattice_stdLattice : (stdLattice v n).IsLattice v.completion where
-  fg := by
+public theorem isFullLattice_stdLattice : (stdLattice v n).IsFullLattice v.completion where
+  toIsLattice := .of_fg v.completion <| by
     rw [stdLattice, LinearMap.range_eq_map]
     exact (Module.Finite.fg_top).map _
   span_eq_top := by
@@ -140,10 +142,10 @@ public theorem translate_inv_translate (g : GL (Fin n) v.completion)
   rw [← translate_mul, inv_mul_cancel, translate_one]
 
 /-- `g Λ` is a lattice when `Λ` is. -/
-public theorem isLattice_translate (g : GL (Fin n) v.completion)
-    {Λ : Submodule v.integers (Fin n → v.completion)} (hΛ : Λ.IsLattice v.completion) :
-    (translate g Λ).IsLattice v.completion where
-  fg := hΛ.fg.map _
+public theorem isFullLattice_translate (g : GL (Fin n) v.completion)
+    {Λ : Submodule v.integers (Fin n → v.completion)} (hΛ : Λ.IsFullLattice v.completion) :
+    (translate g Λ).IsFullLattice v.completion where
+  toIsLattice := .of_fg v.completion ((Submodule.IsLattice.fg v.completion Λ).map _)
   span_eq_top := by
     rw [translate, Submodule.map_coe, LinearMap.coe_restrictScalars, Submodule.span_image,
       hΛ.span_eq_top, Submodule.map_top, LinearMap.range_eq_top]
@@ -186,7 +188,7 @@ public theorem isDiscreteValuationRing_integers (hv : v.IsDiscrete) :
   set π : v.integers := ⟨v.coeRingHom v.unif, Place.coeRingHom_unif_mem_integers hv⟩
   have hπ := Place.isUniformizer_unif hv
   have hπv : Valued.v (π : v.completion) = v.unifVal := by
-    show Valued.v (v.coeRingHom v.unif) = _
+    change Valued.v (v.coeRingHom v.unif) = _
     rw [Place.valued_coeRingHom]
     rfl
   have hπ0 : (π : v.completion) ≠ 0 := by
@@ -198,7 +200,8 @@ public theorem isDiscreteValuationRing_integers (hv : v.IsDiscrete) :
       (fun h => hπ0 (congrArg Subtype.val h)) hπ.symm, fun {x} hx => ?_⟩
   have hx0 : (x : v.completion) ≠ 0 := fun h => hx (Subtype.ext h)
   have hord : 0 ≤ v.ordC x :=
-    ((Place.mem_ball_iff_ordC hv (m := 0)).1 (Place.mem_ball_zero_iff.2 x.2)).resolve_left hx0
+    ((Place.mem_ball_iff_ordC hv (m := 0)).1
+        (Place.mem_ball_zero_iff.2 x.property)).resolve_left hx0
   obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le hord
   have hpow0 : (π : v.completion) ^ m ≠ 0 := pow_ne_zero _ hπ0
   have hval : Valued.v ((x : v.completion) * ((π : v.completion) ^ m)⁻¹) = 1 := by
@@ -209,20 +212,25 @@ public theorem isDiscreteValuationRing_integers (hv : v.IsDiscrete) :
   have hunit : IsUnit (⟨_, hu⟩ : v.integers) :=
     (v.integers.valuation_eq_one_iff _).2 ((Place.integers_valuation_eq_one_iff _).2 hval)
   refine ⟨m, hunit.unit, Subtype.ext ?_⟩
-  show (π : v.completion) ^ m * ((x : v.completion) * ((π : v.completion) ^ m)⁻¹) = x
+  change (π : v.completion) ^ m * ((x : v.completion) * ((π : v.completion) ^ m)⁻¹) = x
   rw [mul_comm, mul_assoc, inv_mul_cancel₀ hpow0, mul_one]
 
 /-- **Every lattice is a translate of the standard lattice**: at a discrete place, every
 `O_v`-lattice `Λ ⊆ K_v^n` is `g O_v^n` for some `g ∈ GL_n(K_v)`, the matrix whose columns are an
 `O_v`-basis of `Λ`. -/
 public theorem exists_eq_translate_stdLattice (hv : v.IsDiscrete)
-    {Λ : Submodule v.integers (Fin n → v.completion)} (hΛ : Λ.IsLattice v.completion) :
+    {Λ : Submodule v.integers (Fin n → v.completion)} (hΛ : Λ.IsFullLattice v.completion) :
     ∃ g : GL (Fin n) v.completion, Λ = translate g (stdLattice v n) := by
   have := isDiscreteValuationRing_integers hv
   have := hΛ
+  have : FaithfulSMul v.integers v.completion :=
+    (faithfulSMul_iff_algebraMap_injective _ _).mpr Subtype.val_injective
+  have := Submodule.IsLattice.free v.completion Λ
+  have := Submodule.IsLattice.finite v.completion Λ
   let b : Basis (Fin n) v.integers Λ := Module.finBasisOfFinrankEq _ _
-    (by rw [Submodule.IsLattice.finrank_of_pi v.completion Λ, Fintype.card_fin])
-  let bK := b.extendOfIsLattice v.completion
+    (by rw [Submodule.IsFullLattice.finrank_eq v.completion Λ,
+      Module.finrank_fintype_fun_eq_card, Fintype.card_fin])
+  let bK := b.extendOfIsFullLattice v.completion
   let M : Matrix (Fin n) (Fin n) v.completion := (Pi.basisFun v.completion (Fin n)).toMatrix bK
   let : Invertible M := (Pi.basisFun v.completion (Fin n)).invertibleToMatrix bK
   refine ⟨unitOfInvertible M, ?_⟩
@@ -236,13 +244,13 @@ public theorem exists_eq_translate_stdLattice (hv : v.IsDiscrete)
   constructor
   · intro hx
     refine ⟨fun j => (b.repr ⟨x, hx⟩ j : v.completion),
-      mem_stdLattice.2 fun j => (b.repr ⟨x, hx⟩ j).2, ?_⟩
+      mem_stdLattice.2 fun j => (b.repr ⟨x, hx⟩ j).property, ?_⟩
     simp only [LinearMap.coe_restrictScalars, Matrix.toLin'_apply]
-    show M *ᵥ _ = x
+    change M *ᵥ _ = x
     rw [key, b.sum_repr]
   · rintro ⟨y, hy, rfl⟩
     simp only [LinearMap.coe_restrictScalars, Matrix.toLin'_apply]
-    show M *ᵥ y ∈ Λ
+    change M *ᵥ y ∈ Λ
     have hy' : y = fun j => ((⟨y j, mem_stdLattice.1 hy j⟩ : v.integers) : v.completion) := rfl
     rw [hy', key]
     exact Subtype.coe_prop _

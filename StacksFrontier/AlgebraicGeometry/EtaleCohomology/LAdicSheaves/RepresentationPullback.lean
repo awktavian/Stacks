@@ -35,19 +35,19 @@ universe u
 
 namespace Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X) [ConnectedSpace X.1]
-  [ConnectedSpace Y.1]
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X) [ConnectedSpace X.obj]
+  [ConnectedSpace Y.obj]
 
 /-- The canonical equivalence of Tag 0DV5 (2) has the functor of the chosen one. -/
 public theorem canonicalFiniteLocallyConstantAbelianSheafEquivalence_functor
-    (x : GeometricPoint X.1) :
+    (x : GeometricPoint X.obj) :
     (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x).functor =
       (finiteLocallyConstantAbelianSheafEquivalence B X x).functor :=
   rfl
 
 /-- The canonical equivalence of Tag 0DV5 (2) has the inverse functor of the chosen one. -/
 public theorem canonicalFiniteLocallyConstantAbelianSheafEquivalence_inverse
-    (x : GeometricPoint X.1) :
+    (x : GeometricPoint X.obj) :
     (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x).inverse =
       (finiteLocallyConstantAbelianSheafEquivalence B X x).inverse :=
   rfl
@@ -56,7 +56,7 @@ public theorem canonicalFiniteLocallyConstantAbelianSheafEquivalence_inverse
 canonical equivalence commutes with inverse image, the action being restricted along
 `π₁(Y, ȳ) → π₁(X, f(ȳ))`. -/
 public theorem nonempty_canonicalFiniteLocallyConstantAbelianSheafEquivalence_pullbackIso
-    (y : GeometricPoint Y.1) :
+    (y : GeometricPoint Y.obj) :
     Nonempty ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)).functor ⋙
         ContinuousGAddCommGrp.resIsFinite (etaleFundamentalGroupMap f.hom y) ≅
       finiteLocallyConstantAbelianSheafPullback B f ⋙
@@ -65,7 +65,7 @@ public theorem nonempty_canonicalFiniteLocallyConstantAbelianSheafEquivalence_pu
 
 /-- **The conjugate of Tag 0DV6 on inverse functors**: `f⁻¹ (E_X⁻¹ M) ≅ E_Y⁻¹ (res M)`, naturally
 in the finite `π₁(X, f(ȳ))`-module `M`. -/
-public theorem nonempty_pullback_inverse_iso (y : GeometricPoint Y.1) :
+public theorem nonempty_pullback_inverse_iso (y : GeometricPoint Y.obj) :
     Nonempty ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)).inverse ⋙
         finiteLocallyConstantAbelianSheafPullback B f ≅
       ContinuousGAddCommGrp.resIsFinite (etaleFundamentalGroupMap f.hom y) ⋙
@@ -83,12 +83,12 @@ end Stacks.EtaleCohomology
 
 namespace Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X) [ConnectedSpace X.1]
-  [ConnectedSpace Y.1] {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X) [ConnectedSpace X.obj]
+  [ConnectedSpace Y.obj] {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
 
 /-- Restricting the level module of `ρ` along `φ` gives the level module of `ρ ∘ φ`. -/
-public theorem resIsFinite_levelAbelian (y : GeometricPoint Y.1)
-    (ρ : EtaleFundamentalGroup X.1 (y.map f.hom) →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
+public theorem resIsFinite_levelAbelian (y : GeometricPoint Y.obj)
+    (ρ : EtaleFundamentalGroup X.obj (y.map f.hom) →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
     (k : ℕ) :
     (ContinuousGAddCommGrp.resIsFinite (etaleFundamentalGroupMap f.hom y)).obj
         (levelAbelian ρ hρ k) =
@@ -99,8 +99,8 @@ public theorem resIsFinite_levelAbelian (y : GeometricPoint Y.1)
 /-- **The levels of `f⁻¹ℱ_ρ` are those of `ℱ_{ρ ∘ f_*}`, compatibly with reduction**: on the
 underlying finite locally constant abelian sheaves, there are isomorphisms
 `f⁻¹ E_X⁻¹((ℤ/ℓ^k)^r_ρ) ≅ E_Y⁻¹((ℤ/ℓ^k)^r_{ρ ∘ f_*})` intertwining the reduction maps. -/
-public theorem exists_pullback_representationLevelAbelian_iso (y : GeometricPoint Y.1)
-    (ρ : EtaleFundamentalGroup X.1 (y.map f.hom) →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ) :
+public theorem exists_pullback_representationLevelAbelian_iso (y : GeometricPoint Y.obj)
+    (ρ : EtaleFundamentalGroup X.obj (y.map f.hom) →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ) :
     ∃ γ : ∀ k, (finiteLocallyConstantAbelianSheafPullback B f).obj
         ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)).inverse.obj
           (levelAbelian ρ hρ k)) ≅

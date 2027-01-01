@@ -102,14 +102,14 @@ variable (s : RelativeProjSituation.{u, u})
 étale chart `V` of `X`, the graded ring of sections of `𝒜|_V` is a finite type algebra over its
 degree-zero piece.  This is the second conjunct of condition (1) of Stacks 084I. -/
 def IsFiniteTypeOverDegreeZero : Prop :=
-  ∀ V : SmallEtale s.site s.base s.containsBase s.space.1,
+  ∀ V : SmallEtale s.site s.base s.containsBase s.space.obj,
     (relativeProjChartSituationOfSituation s V).IsFiniteTypeOverDegreeZero
 
 /-- **`𝒜` is of finite type as an `𝒪_X`-algebra.**  Over every affine open of the scheme of every
 étale chart `V` of `X`, the graded ring of sections of `𝒜|_V` is a finite type algebra over the
 functions on that open.  This is the second conjunct of condition (2) of Stacks 084I. -/
 def IsFiniteTypeOverBase : Prop :=
-  ∀ V : SmallEtale s.site s.base s.containsBase s.space.1,
+  ∀ V : SmallEtale s.site s.base s.containsBase s.space.obj,
     (relativeProjChartSituationOfSituation s V).IsFiniteTypeOverBase
 
 /-! ### The degree-zero condition: on the sheaf `𝒜₀` and on the charts -/
@@ -117,9 +117,9 @@ def IsFiniteTypeOverBase : Prop :=
 /-- The degree-zero piece of the chart situation at `V` is the restriction of `𝒜₀` to the scheme
 of `V`, read through `AlgebraicGeometry.Space.restrictToChart`. -/
 theorem relativeProjChartSituation_piece_zero_eq
-    (V : SmallEtale s.site s.base s.containsBase s.space.1) :
+    (V : SmallEtale s.site s.base s.containsBase s.space.obj) :
     (relativeProjChartSituationOfSituation s V).algebra.piece 0 =
-      restrictToChart s.site s.base s.containsBase s.space.2 (s.algebra.piece 0) V :=
+      restrictToChart s.site s.base s.containsBase s.space.property (s.algebra.piece 0) V :=
   (relativeProjChartSituationOfSituation_algebra_piece s V 0).trans
     (restrictToChart_eq_restrictToChartScheme _ _ _ _ _ _).symm
 
@@ -130,9 +130,9 @@ degree-zero condition is finite type of that piece,
 piece of the chart situation is the restriction of `𝒜₀`,
 `AlgebraicGeometry.Space.RelativeProjSituation.relativeProjChartSituation_piece_zero_eq`. -/
 theorem isDegreeZeroFiniteType_chart_iff
-    (V : SmallEtale s.site s.base s.containsBase s.space.1) :
+    (V : SmallEtale s.site s.base s.containsBase s.space.obj) :
     (relativeProjChartSituationOfSituation s V).IsDegreeZeroFiniteType ↔
-      (restrictToChart s.site s.base s.containsBase s.space.2 (s.algebra.piece 0)
+      (restrictToChart s.site s.base s.containsBase s.space.property (s.algebra.piece 0)
         V).IsFiniteType := by
   rw [Stacks.RelativeProj.Situation.isDegreeZeroFiniteType_iff_isFiniteType,
     relativeProjChartSituation_piece_zero_eq s V]
@@ -145,7 +145,7 @@ at each chart `AlgebraicGeometry.Space.RelativeProjSituation.isDegreeZeroFiniteT
 concludes. -/
 theorem isFiniteTypeOnSite_iff_forall_isDegreeZeroFiniteType :
     SheafOfModules.IsFiniteTypeOnSite (s.algebra.piece 0) ↔
-      ∀ V : SmallEtale s.site s.base s.containsBase s.space.1,
+      ∀ V : SmallEtale s.site s.base s.containsBase s.space.obj,
         (relativeProjChartSituationOfSituation s V).IsDegreeZeroFiniteType :=
   (isFiniteTypeOnSite_iff_isFiniteTypeOnCharts s.site s.base s.containsBase s.space
     (s.algebra.piece 0) (s.isQuasicoherent 0)).trans
@@ -188,12 +188,12 @@ is Stacks 084H, fed the integrality of `𝒪_X ⟶ 𝒜₀` that finiteness supp
 chart presentation whose chart-level situation is the restriction `𝒜|_V`. -/
 theorem isProper_relativeProj_of_chart
     {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u}
-    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.1)
+    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.obj)
     (c : RelativeProjSituationChart s π)
     (hzero : SheafOfModules.IsFiniteTypeOnSite (s.algebra.piece 0))
     (hft : s.IsFiniteTypeOverDegreeZero) :
     IsProper s.site s.base s.containsBase π :=
-  isProper_relativeProj s.site s.base s.containsBase hP s.space.2 π c.toChart
+  isProper_relativeProj s.site s.base s.containsBase hP s.space.property π c.toChart
     ((RelativeProjSituation.isFiniteTypeOnSite_iff_forall_isDegreeZeroFiniteType s).1 hzero
       c.chart) (hft c.chart)
 
@@ -201,7 +201,7 @@ theorem isProper_relativeProj_of_chart
 hypothesis gives the first, by the equivalence, and then properness. -/
 theorem isProper_relativeProj_of_chart_of_isFiniteTypeOverBase
     {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u}
-    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.1)
+    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.obj)
     (c : RelativeProjSituationChart s π)
     (hzero : SheafOfModules.IsFiniteTypeOnSite (s.algebra.piece 0))
     (hft : s.IsFiniteTypeOverBase) :
@@ -237,7 +237,7 @@ theorem properFiniteType_tfae_and_isProper :
           SheafOfModules.IsFiniteTypeOnSite (s.algebra.piece 0) ∧ s.IsFiniteTypeOverBase] ∧
       (SheafOfModules.IsFiniteTypeOnSite (s.algebra.piece 0) ∧ s.IsFiniteTypeOverDegreeZero →
         ∀ {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u},
-          IsAlgebraicSpace s.site s.base s.containsBase P → ∀ (π : P ⟶ s.space.1),
+          IsAlgebraicSpace s.site s.base s.containsBase P → ∀ (π : P ⟶ s.space.obj),
             RelativeProjSituationChart s π → IsProper s.site s.base s.containsBase π) :=
   ⟨properFiniteType_tfae s, fun ⟨hzero, hft⟩ _ hP π c =>
     isProper_relativeProj_of_chart s hP π c hzero hft⟩

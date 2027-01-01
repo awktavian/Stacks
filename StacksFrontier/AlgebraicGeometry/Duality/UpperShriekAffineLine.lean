@@ -191,14 +191,14 @@ theorem nonempty_upperShriekHomology_affineLineProj_iso :
       subst hm
       exact ⟨φ, fun y => (isIso_stalkMap_iff_isIso_stalkAb y φ).1
         ((hφ' y).2 (InfinitesimalLifting.smoothAt_of_smooth _ _))⟩
-    · exact ⟨0, fun y => absurd ⟨y.1, y.2⟩ hne⟩
+    · exact ⟨0, fun y => absurd ⟨y.val, y.property⟩ hne⟩
   choose ψ hψs using hψ
   have hcov' : ⨆ a : ULift.{u} A, V a.down = ⊤ := by
     rw [← hcov]
     exact le_antisymm (iSup_le fun a => le_iSup V a.down)
       (iSup_le fun a => le_iSup (fun b : ULift.{u} A => V b.down) ⟨a⟩)
   have hdisj' : Pairwise (Function.onFun Disjoint fun a : ULift.{u} A => V a.down) :=
-    fun a b hab => hdisj (fun h => hab (ULift.ext _ _ h))
+    fun a b hab => hdisj (fun h => hab (ULift.ext h))
   obtain ⟨Φ, hΦ⟩ := SmoothLocus.exists_hom_restrict_eq_of_pairwise_disjoint _ hcov' hdisj' ψ
   have hΦs : ∀ x, IsIso ((Stacks.ConormalSequenceRight.stalkAb _ x).map Φ) := by
     intro x

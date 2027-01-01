@@ -78,8 +78,8 @@ theorem exists_pow_smul_mem_span_of_span_image_eq_top
   rw [Submonoid.smul_def, ← LinearMap.map_smul, ← Submodule.map_span] at ht
   obtain ⟨z, hz, hzeq⟩ := ht
   obtain ⟨c, hc⟩ := (IsLocalizedModule.eq_iff_exists (Submonoid.powers f) g).1 hzeq
-  obtain ⟨a, ha⟩ := (Submonoid.mem_powers_iff _ _).1 t.2
-  obtain ⟨b, hb⟩ := (Submonoid.mem_powers_iff _ _).1 c.2
+  obtain ⟨a, ha⟩ := (Submonoid.mem_powers_iff _ _).1 t.property
+  obtain ⟨b, hb⟩ := (Submonoid.mem_powers_iff _ _).1 c.property
   refine ⟨b + a, ?_⟩
   have h1 : f ^ (b + a) • x = (c : R) • ((t : R) • x) := by
     rw [← ha, ← hb, smul_smul, pow_add]

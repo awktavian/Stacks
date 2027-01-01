@@ -74,7 +74,7 @@ images along equal morphisms. -/
 @[reassoc]
 theorem pullbackTransport_comp_moduleBaseChangeApp {g₁ g₂ : Y' ⟶ Y} {g₁' g₂' : X' ⟶ X}
     (p : g₁ = g₂) (p' : g₁' = g₂') (w₁ : g₁' ≫ f = f' ≫ g₁) (w₂ : g₂' ≫ f = f' ≫ g₂)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     pullbackTransport ((modulePushforward B S hS f).obj F) p ≫ moduleBaseChangeApp f f' w₂ F =
       moduleBaseChangeApp f f' w₁ F ≫
         (modulePushforward B S hS f').map (pullbackTransport F p') := by
@@ -90,7 +90,7 @@ composite horizontal morphisms. -/
 theorem moduleBaseChangeApp_paste {g : Y' ⟶ Y} {g' : X' ⟶ X} (w₁ : g' ≫ f = f' ≫ g)
     {W W' : AlgebraicSpaces B S hS} (k : W ⟶ Y') (q : W' ⟶ W) (k' : W' ⟶ X')
     (w₂ : k' ≫ f' = q ≫ k) (w : (k' ≫ g') ≫ f = q ≫ (k ≫ g))
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     moduleBaseChangeApp f q w F =
       (modulePullbackCompIso B S hS k g).inv.app ((modulePushforward B S hS f).obj F) ≫
         (modulePullback B S hS k).map (moduleBaseChangeApp f f' w₁ F) ≫
@@ -108,7 +108,7 @@ two rectangles obtained by stacking the square of `k` under the squares of `g` a
 direct image along `q` of the reindexing of `α` along `k'`. -/
 @[reassoc]
 theorem modulePullbackReindex_baseChangeTransition {g h : Y' ⟶ Y} {g' h' : X' ⟶ X}
-    (wg : g' ≫ f = f' ≫ g) (wh : h' ≫ f = f' ≫ h) (F : Modules.{u, u} B S hS X.1 X.2)
+    (wg : g' ≫ f = f' ≫ g) (wh : h' ≫ f = f' ≫ h) (F : Modules.{u, u} B S hS X.obj X.property)
     (α : (modulePullback B S hS g').obj F ⟶ (modulePullback B S hS h').obj F)
     (e : (modulePullback B S hS h).obj ((modulePushforward B S hS f).obj F) ≅
       (modulePushforward B S hS f').obj ((modulePullback B S hS h').obj F))
@@ -141,7 +141,7 @@ section Laws
 
 variable {X Y V V' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f₁ : V ⟶ V')
   {t s : V ⟶ X} {t' s' : V' ⟶ Y} (wt : t ≫ f = f₁ ≫ t') (ws : s ≫ f = f₁ ≫ s')
-  (F : Modules.{u, u} B S hS X.1 X.2)
+  (F : Modules.{u, u} B S hS X.obj X.property)
   (α : (modulePullback B S hS t).obj F ⟶ (modulePullback B S hS s).obj F)
   (e : (modulePullback B S hS s').obj ((modulePushforward B S hS f).obj F) ≅
     (modulePushforward B S hS f₁).obj ((modulePullback B S hS s).obj F))
@@ -216,7 +216,7 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶ Y')
 `f'`, the base change map is the comparison of the two composite inverse images around the
 square followed by the inverse image along `g'` of the counit of `f^* ⊣ f_*`. -/
 theorem homEquiv_symm_moduleBaseChangeApp {g : Y' ⟶ Y} {g' : X' ⟶ X}
-    (wg : g' ≫ f = f' ≫ g) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (wg : g' ≫ f = f' ≫ g) (M : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePullbackAdjunction B S hS f').homEquiv _ _).symm (moduleBaseChangeApp f f' wg M) =
       ((modulePullbackCompIso B S hS f' g).hom.app ((modulePushforward B S hS f).obj M) ≫
           (transportNatTrans
@@ -261,7 +261,8 @@ theorem isFlat_comp_comp_source (G : GroupoidInAlgebraicSpaces B S hS A)
     (hsflat : IsFlat B S hS G.source.hom) : IsFlat B S hS (G.comp ≫ G.source).hom := by
   rw [comp_comp_source G]
   exact isFlat_comp B S hS
-    (AlgebraicSpaces.fiberProduct B S hS G.source G.target).2 G.arrows.2 G.objects.2
+    (AlgebraicSpaces.fiberProduct B S hS G.source
+        G.target).property G.arrows.property G.objects.property
     (secondArrow G).hom G.source.hom
     ((isFlat_isStableUnderBaseChange B S hS).of_isPullback
       (AlgebraicSpaces.isPullback_fiberProduct B S hS G.source G.target) hsflat) hsflat
@@ -271,7 +272,8 @@ quasi-coherent module, when the vertical morphism is quasi-compact and quasi-sep
 private theorem mono_moduleBaseChangeApp_of_isPullback {X Y V V' : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     {g : V' ⟶ Y} {g' : V ⟶ X} {f' : V ⟶ V'} (w : g' ≫ f = f' ≫ g) (hpb : IsPullback g' f' f g)
-    (hg : IsFlat B S hS g.hom) (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (hg : IsFlat B S hS g.hom) (F : Modules.{u, u} B S hS X.obj
+        X.property) (hF : F.IsQuasicoherentOnSite) :
     Mono (moduleBaseChangeApp f f' w F) :=
   @IsIso.mono_of_iso _ _ _ _ _ (flatBaseChangeZero B S hS f hqc hqs g f' g' w hpb hg F hF)
 
@@ -288,7 +290,7 @@ morphism `α` of a quasi-coherent module on `(U, R, s, t, c)` satisfies the cocy
 space of composable pairs of arrows, then so does `f_*α` on the space of composable pairs of
 arrows of `(U', R', s', t', c')`. -/
 theorem groupoidModulePushforwardTransition_cocycle
-    (F : Modules.{u, u} B S hS G.objects.1 G.objects.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS G.objects.obj G.objects.property) (hF : F.IsQuasicoherentOnSite)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F)
     (hcocycle : groupoidPullbackTransition B S hS G F α G.comp =
       groupoidTransitionComposite B S hS G F α) :
@@ -327,7 +329,7 @@ morphism `α` of a quasi-coherent module on `(U, R, s, t, c)` restricts along th
 the canonical identification, then so does `f_*α` along the unit arrow of
 `(U', R', s', t', c')`. -/
 theorem groupoidModulePushforwardTransition_unit
-    (F : Modules.{u, u} B S hS G.objects.1 G.objects.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS G.objects.obj G.objects.property) (hF : F.IsQuasicoherentOnSite)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F)
     (hunit : groupoidPullbackTransition B S hS G F α (identityArrow G) =
       pullbackTransport F ((identityArrow_comp_target G).trans
@@ -345,7 +347,7 @@ theorem groupoidModulePushforwardTransition_unit
     φ.identityArrow_comp_arrowsMap
   have hflat : IsFlat B S hS (identityArrow G' ≫ G'.source).hom := by
     rw [identityArrow_comp_source]
-    exact isFlat_id B S hS G'.objects.2
+    exact isFlat_id B S hS G'.objects.property
   have := mono_moduleBaseChangeApp_of_isPullback φ.objectsMap hqc hqs wus
     φ.isPullback_identityArrow_source hflat F hF
   exact baseChangeTransition_unit φ.objectsMap φ.arrowsMap φ.arrowsMap_comp_target.symm

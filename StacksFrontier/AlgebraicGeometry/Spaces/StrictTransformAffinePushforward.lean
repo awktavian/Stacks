@@ -55,6 +55,9 @@ import out of that file and putting this tag here is the whole of the remedy.
 * [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -106,8 +109,8 @@ subspace, an affine morphism of algebraic spaces over it, and a quasi-coherent m
 the base-change isomorphism of the base-change clause of Stacks 07U8, Stacks 02KG for an \
 affine morphism of algebraic spaces, is proved on the way"]
 theorem exists_modulePushforward_strictTransformSheaf_iso_unconditional
-    (Z : ClosedSubspaces B S hS A.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (Z : ClosedSubspaces B S hS A.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hb : IsBlowupAlong B S hS Z b) (hg : IsAffineHom B S hS g.hom) :
     ∃ (α : (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)).obj
               ((modulePullback B S hS
@@ -115,12 +118,12 @@ theorem exists_modulePushforward_strictTransformSheaf_iso_unconditional
             (modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
               ((modulePushforward B S hS g).obj F))
         (e : (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)).obj
-              (strictTransformSheaf B S hS (g ≫ f) b (Z.1.preimage b.hom) F) ≅
-            strictTransformSheaf B S hS f b (Z.1.preimage b.hom)
+              (strictTransformSheaf B S hS (g ≫ f) b (Z.val.preimage b.hom) F) ≅
+            strictTransformSheaf B S hS f b (Z.val.preimage b.hom)
               ((modulePushforward B S hS g).obj F)),
       (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)).map
-            (strictTransformSheafQuotient B S hS (g ≫ f) b (Z.1.preimage b.hom) F) ≫ e.hom =
-        α.hom ≫ strictTransformSheafQuotient B S hS f b (Z.1.preimage b.hom)
+            (strictTransformSheafQuotient B S hS (g ≫ f) b (Z.val.preimage b.hom) F) ≫ e.hom =
+        α.hom ≫ strictTransformSheafQuotient B S hS f b (Z.val.preimage b.hom)
           ((modulePushforward B S hS g).obj F) := by
   -- the base change `g'` of the affine morphism `g` is affine, Stacks 03WI
   have hg' : IsAffineHom B S hS (strictTransformPullbackMap B S hS g f b).hom :=
@@ -135,16 +138,16 @@ theorem exists_modulePushforward_strictTransformSheaf_iso_unconditional
     (strictTransformPullbackToSource B S hS f b)
     (isPullback_strictTransformPullbackMap B S hS g f b) hg hg' F hF
   -- `E = b^{-1}Z` is a closed subspace of `A'`, so the exceptional preimage is a closed set
-  have hE : IsClosedSubspace B S hS (Z.1.preimage b.hom) :=
-    isClosedSubspace_preimage B S hS b.hom Z.1 A.2 A'.2 Z.2
+  have hE : IsClosedSubspace B S hS (Z.val.preimage b.hom) :=
+    isClosedSubspace_preimage B S hS b.hom Z.val A.property A'.property Z.property
   -- Stacks 085B, transported along `α`: the direct image of the sections supported on the
   -- exceptional preimage is the submodule of sections of `pr_Y^*(g_*F)` supported there
   obtain ⟨β, hβ⟩ := exists_iso_modulePushforward_supportedSectionsSubmodule_of_eq_preimage B S hS
     (strictTransformPullbackMap B S hS g f b)
-    (exceptionalPreimageSet B S hS f b (Z.1.preimage b.hom))
-    (isClosed_exceptionalPreimageSet B S hS f b (Z.1.preimage b.hom) hE)
-    (exceptionalPreimageSet B S hS (g ≫ f) b (Z.1.preimage b.hom))
-    (exceptionalPreimageSet_comp_eq_preimage B S hS g f b (Z.1.preimage b.hom)) _ _ α
+    (exceptionalPreimageSet B S hS f b (Z.val.preimage b.hom))
+    (isClosed_exceptionalPreimageSet B S hS f b (Z.val.preimage b.hom) hE)
+    (exceptionalPreimageSet B S hS (g ≫ f) b (Z.val.preimage b.hom))
+    (exceptionalPreimageSet_comp_eq_preimage B S hS g f b (Z.val.preimage b.hom)) _ _ α
   -- `pr_X^*F` is quasi-coherent, Stacks 03GA
   have hP := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
     (strictTransformPullbackToSource B S hS (g ≫ f) b) F hF
@@ -153,7 +156,7 @@ theorem exists_modulePushforward_strictTransformSheaf_iso_unconditional
   have hlp := isLocallyPrincipal_definingIdealSheaf_of_isEffectiveCartierDivisor B S hS A' _
     (isEffectiveCartierDivisor_exceptionalDivisor hb)
   have hK := isQuasicoherentOnSite_supportedSections_exceptionalPreimage B S hS (g ≫ f) b
-    (Z.1.preimage b.hom) _ hlp _ hP
+    (Z.val.preimage b.hom) _ hlp _ hP
   -- hence the affine direct image preserves the cokernel defining the strict transform
   have := preservesCokernel_submoduleι_modulePushforward_of_isAffineHom B S hS
     (strictTransformPullbackMap B S hS g f b) hg' _ hP _ hK

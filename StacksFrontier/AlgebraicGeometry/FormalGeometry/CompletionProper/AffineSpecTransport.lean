@@ -299,14 +299,14 @@ morphism *onto `V` itself* rather than onto `Spec B`, so that no datum of the si
 has to be transported across `AlgebraicGeometry.IsAffineOpen.isoSpec`. -/
 public abbrev affineOpenAdicCompletionChart {X : Scheme.{u}} (J : X.IdealSheafData)
     (V : X.affineOpens) :
-    Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1))) ⟶ V.1.toScheme :=
-  adicCompletionChart ↥Γ(X, V.1) (J.ideal V) V.2.isoSpec
+    Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val))) ⟶ V.val.toScheme :=
+  adicCompletionChart ↥Γ(X, V.val) (J.ideal V) V.property.isoSpec
 
 variable {X' X : Scheme.{u}} [IsNoetherian X'] [IsNoetherian X] (π : X' ⟶ X) [IsProper π]
   (J : X.IdealSheafData) (G : CoherentAdicSystems J)
   (𝓕 : AlgebraicGeometry.SheafOfModules.CoherentModules X'.ringCatSheaf)
   (β : (coherentAdicPullback π J).obj G ≅ (completionFunctor X' (J.comap π)).obj 𝓕)
-  (V : X.affineOpens) [IsNoetherianRing ↥Γ(X, V.1)]
+  (V : X.affineOpens) [IsNoetherianRing ↥Γ(X, V.val)]
 
 /-- **The local solution of Stacks 088B for `π ∣_ V` over an affine open `V` of the base, from a
 solution of the pulled-back problem over `Spec (Γ(X, V) ^∧)`.**
@@ -325,42 +325,42 @@ at `Y = V`, the chart of the affine open, and the restricted data of
 `Stacks.Algebraization.hasAffineLocalDirectImageSolution_of_morphismRestrict` asks about.
 **Unconditional.** -/
 public theorem exists_isDirectImageCharacterized_morphismRestrict_of_adicCompletionChart
-    (ψ : ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.1.ι)).obj
-        ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)).obj ⟶
-      ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.1.ι)).obj
-        ((completionFunctor V.1.toScheme (J.comap V.1.ι)).obj
-          (properPushforwardCoherent (π ∣_ V.1)
-            (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)))).obj)
+    (ψ : ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.val.ι)).obj
+        ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)).obj ⟶
+      ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.val.ι)).obj
+        ((completionFunctor V.val.toScheme (J.comap V.val.ι)).obj
+          (properPushforwardCoherent (π ∣_ V.val)
+            (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)))).obj)
     (hψ : ∀ n : ℕ, ψ.app (op n) ≫
           (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map
-            (eqToHom (completionFunctor_obj V.1.toScheme (J.comap V.1.ι)
-                (properPushforwardCoherent (π ∣_ V.1)
-                  (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)) n) ≫
-              directImageQuotientComparison (π ∣_ V.1) (J.comap V.1.ι) (n + 1)
-                (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕).obj) =
+            (eqToHom (completionFunctor_obj V.val.toScheme (J.comap V.val.ι)
+                (properPushforwardCoherent (π ∣_ V.val)
+                  (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)) n) ≫
+              directImageQuotientComparison (π ∣_ V.val) (J.comap V.val.ι) (n + 1)
+                (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕).obj) =
         (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map
-          ((directImageComparison (π ∣_ V.1) (J.comap V.1.ι)
-              ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-              (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-              (restrictDirectImageIso π V.1 J G 𝓕 β)).app (op n) ≫
-            eqToHom (pushforward_completion_obj (π ∣_ V.1) (J.comap V.1.ι)
-              (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕) n))) :
-    ∃ α : ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G).obj ⟶
-        ((completionFunctor V.1.toScheme (J.comap V.1.ι)).obj
-          (properPushforwardCoherent (π ∣_ V.1)
-            (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕))).obj,
-      IsDirectImageCharacterized (π ∣_ V.1) (J.comap V.1.ι)
-          ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-          (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-          (restrictDirectImageIso π V.1 J G 𝓕 β) α ∧
+          ((directImageComparison (π ∣_ V.val) (J.comap V.val.ι)
+              ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+              (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+              (restrictDirectImageIso π V.val J G 𝓕 β)).app (op n) ≫
+            eqToHom (pushforward_completion_obj (π ∣_ V.val) (J.comap V.val.ι)
+              (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕) n))) :
+    ∃ α : ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G).obj ⟶
+        ((completionFunctor V.val.toScheme (J.comap V.val.ι)).obj
+          (properPushforwardCoherent (π ∣_ V.val)
+            (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕))).obj,
+      IsDirectImageCharacterized (π ∣_ V.val) (J.comap V.val.ι)
+          ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+          (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+          (restrictDirectImageIso π V.val J G 𝓕 β) α ∧
         ∀ n : ℕᵒᵖ,
           (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map (α.app n) =
             ψ.app n :=
-  exists_isDirectImageCharacterized_of_adicCompletionChartPullback ↥Γ(X, V.1) (J.ideal V)
-    V.2.isoSpec (comap_adicIdealSheaf_isoSpec J V.2) (π ∣_ V.1)
-    (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-    ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-    (restrictDirectImageIso π V.1 J G 𝓕 β) ψ hψ
+  exists_isDirectImageCharacterized_of_adicCompletionChartPullback ↥Γ(X, V.val) (J.ideal V)
+    V.property.isoSpec (comap_adicIdealSheaf_isoSpec J V.property) (π ∣_ V.val)
+    (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+    ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+    (restrictDirectImageIso π V.val J G 𝓕 β) ψ hψ
 
 end AffineOpen
 
@@ -414,39 +414,39 @@ public theorem hasAffineLocalDirectImageSolution_of_adicCompletionChart
       (𝓕 : AlgebraicGeometry.SheafOfModules.CoherentModules X'.ringCatSheaf)
       (β : (coherentAdicPullback π J).obj G ≅ (completionFunctor X' (J.comap π)).obj 𝓕),
       IsIso (π ∣_ K.support.compl) → ∀ V : X.affineOpens,
-        letI : IsNoetherianRing ↥Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+        letI : IsNoetherianRing ↥Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
         ∃ ψ : ((coherentAdicPullback (affineOpenAdicCompletionChart J V)
-              (J.comap V.1.ι)).obj ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)).obj ⟶
-            ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.1.ι)).obj
-              ((completionFunctor V.1.toScheme (J.comap V.1.ι)).obj
-                (properPushforwardCoherent (π ∣_ V.1)
-                  (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)))).obj,
+              (J.comap V.val.ι)).obj ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)).obj ⟶
+            ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.val.ι)).obj
+              ((completionFunctor V.val.toScheme (J.comap V.val.ι)).obj
+                (properPushforwardCoherent (π ∣_ V.val)
+                  (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)))).obj,
           (∀ n : ℕ, ψ.app (op n) ≫
                 (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map
-                  (eqToHom (completionFunctor_obj V.1.toScheme (J.comap V.1.ι)
-                      (properPushforwardCoherent (π ∣_ V.1)
-                        (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)) n) ≫
-                    directImageQuotientComparison (π ∣_ V.1) (J.comap V.1.ι) (n + 1)
-                      (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕).obj) =
+                  (eqToHom (completionFunctor_obj V.val.toScheme (J.comap V.val.ι)
+                      (properPushforwardCoherent (π ∣_ V.val)
+                        (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)) n) ≫
+                    directImageQuotientComparison (π ∣_ V.val) (J.comap V.val.ι) (n + 1)
+                      (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕).obj) =
               (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map
-                ((directImageComparison (π ∣_ V.1) (J.comap V.1.ι)
-                    ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-                    (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-                    (restrictDirectImageIso π V.1 J G 𝓕 β)).app (op n) ≫
-                  eqToHom (pushforward_completion_obj (π ∣_ V.1) (J.comap V.1.ι)
-                    (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕) n))) ∧
-            ∀ α : ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G).obj ⟶
-              ((completionFunctor V.1.toScheme (J.comap V.1.ι)).obj
-                (properPushforwardCoherent (π ∣_ V.1)
-                  (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕))).obj,
+                ((directImageComparison (π ∣_ V.val) (J.comap V.val.ι)
+                    ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+                    (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+                    (restrictDirectImageIso π V.val J G 𝓕 β)).app (op n) ≫
+                  eqToHom (pushforward_completion_obj (π ∣_ V.val) (J.comap V.val.ι)
+                    (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕) n))) ∧
+            ∀ α : ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G).obj ⟶
+              ((completionFunctor V.val.toScheme (J.comap V.val.ι)).obj
+                (properPushforwardCoherent (π ∣_ V.val)
+                  (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕))).obj,
               (∀ n : ℕᵒᵖ,
                   (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map
                     (α.app n) = ψ.app n) →
-                IsKernelCokernelAnnihilatedByPower (K.comap V.1.ι) α) :
+                IsKernelCokernelAnnihilatedByPower (K.comap V.val.ι) α) :
     HasAffineLocalDirectImageSolution.{u} := by
   refine hasAffineLocalDirectImageSolution_of_morphismRestrict ?_
   intro X' X _ _ π _ J K G 𝓕 β hiso V
-  let : IsNoetherianRing ↥Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  let : IsNoetherianRing ↥Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
   obtain ⟨ψ, hψ, hann⟩ := h π J K G 𝓕 β hiso V
   obtain ⟨α, hchar, hpb⟩ :=
     exists_isDirectImageCharacterized_morphismRestrict_of_adicCompletionChart π J G 𝓕 β V ψ hψ
@@ -663,7 +663,7 @@ variable {X' X : Scheme.{u}} [IsNoetherian X'] [IsNoetherian X] (π : X' ⟶ X) 
   (J : X.IdealSheafData) (G : CoherentAdicSystems J)
   (𝓕 : AlgebraicGeometry.SheafOfModules.CoherentModules X'.ringCatSheaf)
   (β : (coherentAdicPullback π J).obj G ≅ (completionFunctor X' (J.comap π)).obj 𝓕)
-  (V : X.affineOpens) [IsNoetherianRing ↥Γ(X, V.1)]
+  (V : X.affineOpens) [IsNoetherianRing ↥Γ(X, V.val)]
 
 /-- **The first clause of the hypothesis of
 `Stacks.Algebraization.hasAffineLocalDirectImageSolution_of_adicCompletionChart`, from the two
@@ -689,89 +689,89 @@ No `stacks` attribute is attached: this is the assembly of a hypothesis, not a s
 source. -/
 public theorem exists_pullbackCharacterization_morphismRestrict_of_adicCompletionChartSquares
     {X'' : Scheme.{u}} [IsNoetherian X'']
-    (π' : X'' ⟶ Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1)))) [IsProper π']
+    (π' : X'' ⟶ Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val)))) [IsProper π']
     (𝓕' : AlgebraicGeometry.SheafOfModules.CoherentModules X''.ringCatSheaf)
     (β' : (coherentAdicPullback π'
-          ((J.comap V.1.ι).comap (affineOpenAdicCompletionChart J V))).obj
-        ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.1.ι)).obj
-          ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)) ≅
+          ((J.comap V.val.ι).comap (affineOpenAdicCompletionChart J V))).obj
+        ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.val.ι)).obj
+          ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)) ≅
       (completionFunctor X''
-        (((J.comap V.1.ι).comap (affineOpenAdicCompletionChart J V)).comap π')).obj 𝓕')
-    (𝒦 : (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1)))).IdealSheafData)
+        (((J.comap V.val.ι).comap (affineOpenAdicCompletionChart J V)).comap π')).obj 𝓕')
+    (𝒦 : (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val)))).IdealSheafData)
     (hc : ∀ 𝒜 : AlgebraicGeometry.SheafOfModules.CoherentModules
-        (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1)))).ringCatSheaf,
-      ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.1.ι)).obj
-            ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G) ≅
-          (completionFunctor (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1))))
-            ((J.comap V.1.ι).comap (affineOpenAdicCompletionChart J V))).obj 𝒜) →
+        (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val)))).ringCatSheaf,
+      ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.val.ι)).obj
+            ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G) ≅
+          (completionFunctor (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val))))
+            ((J.comap V.val.ι).comap (affineOpenAdicCompletionChart J V))).obj 𝒜) →
         IsIso ((Scheme.Modules.restrictFunctor (Scheme.Opens.ι 𝒦.support.compl)).map
           ((Scheme.Modules.pullbackPushforwardAdjunction π').unit.app 𝒜.obj)))
-    (ι : ((completionFunctor (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1))))
-          ((J.comap V.1.ι).comap (affineOpenAdicCompletionChart J V))).obj
+    (ι : ((completionFunctor (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val))))
+          ((J.comap V.val.ι).comap (affineOpenAdicCompletionChart J V))).obj
         (properPushforwardCoherent π' 𝓕')).obj ⟶
-      ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.1.ι)).obj
-        ((completionFunctor V.1.toScheme (J.comap V.1.ι)).obj
-          (properPushforwardCoherent (π ∣_ V.1)
-            (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)))).obj)
+      ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.val.ι)).obj
+        ((completionFunctor V.val.toScheme (J.comap V.val.ι)).obj
+          (properPushforwardCoherent (π ∣_ V.val)
+            (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)))).obj)
     (θ : ∀ n : ℕ, (Scheme.Modules.pushforward π').obj
           (idealPowerQuotient
-            (((J.comap V.1.ι).comap (affineOpenAdicCompletionChart J V)).comap π')
+            (((J.comap V.val.ι).comap (affineOpenAdicCompletionChart J V)).comap π')
             (n + 1) 𝓕'.obj) ⟶
       (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).obj
-        ((Scheme.Modules.pushforward (π ∣_ V.1)).obj
-          (idealPowerQuotient ((J.comap V.1.ι).comap (π ∣_ V.1)) (n + 1)
-            (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕).obj)))
+        ((Scheme.Modules.pushforward (π ∣_ V.val)).obj
+          (idealPowerQuotient ((J.comap V.val.ι).comap (π ∣_ V.val)) (n + 1)
+            (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕).obj)))
     (hδ : ∀ n : ℕ, ι.app (op n) ≫
           (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map
-            (eqToHom (completionFunctor_obj V.1.toScheme (J.comap V.1.ι)
-                (properPushforwardCoherent (π ∣_ V.1)
-                  (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)) n) ≫
-              directImageQuotientComparison (π ∣_ V.1) (J.comap V.1.ι) (n + 1)
-                (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕).obj) =
+            (eqToHom (completionFunctor_obj V.val.toScheme (J.comap V.val.ι)
+                (properPushforwardCoherent (π ∣_ V.val)
+                  (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)) n) ≫
+              directImageQuotientComparison (π ∣_ V.val) (J.comap V.val.ι) (n + 1)
+                (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕).obj) =
         (eqToHom (completionFunctor_obj
-              (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1))))
-              ((J.comap V.1.ι).comap (affineOpenAdicCompletionChart J V))
+              (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val))))
+              ((J.comap V.val.ι).comap (affineOpenAdicCompletionChart J V))
               (properPushforwardCoherent π' 𝓕') n) ≫
             directImageQuotientComparison π'
-              ((J.comap V.1.ι).comap (affineOpenAdicCompletionChart J V)) (n + 1) 𝓕'.obj) ≫ θ n)
+              ((J.comap V.val.ι).comap (affineOpenAdicCompletionChart J V)) (n + 1) 𝓕'.obj) ≫ θ n)
     (hγ : ∀ n : ℕ,
-        (directImageComparison π' ((J.comap V.1.ι).comap (affineOpenAdicCompletionChart J V))
-              ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.1.ι)).obj
-                ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)) 𝓕' β').app (op n) ≫
+        (directImageComparison π' ((J.comap V.val.ι).comap (affineOpenAdicCompletionChart J V))
+              ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.val.ι)).obj
+                ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)) 𝓕' β').app (op n) ≫
             eqToHom (pushforward_completion_obj π'
-              ((J.comap V.1.ι).comap (affineOpenAdicCompletionChart J V)) 𝓕' n) ≫ θ n =
+              ((J.comap V.val.ι).comap (affineOpenAdicCompletionChart J V)) 𝓕' n) ≫ θ n =
           (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map
-            ((directImageComparison (π ∣_ V.1) (J.comap V.1.ι)
-                ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-                (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-                (restrictDirectImageIso π V.1 J G 𝓕 β)).app (op n) ≫
-              eqToHom (pushforward_completion_obj (π ∣_ V.1) (J.comap V.1.ι)
-                (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕) n))) :
+            ((directImageComparison (π ∣_ V.val) (J.comap V.val.ι)
+                ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+                (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+                (restrictDirectImageIso π V.val J G 𝓕 β)).app (op n) ≫
+              eqToHom (pushforward_completion_obj (π ∣_ V.val) (J.comap V.val.ι)
+                (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕) n))) :
     ∃ ψ : ((coherentAdicPullback (affineOpenAdicCompletionChart J V)
-          (J.comap V.1.ι)).obj ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)).obj ⟶
-        ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.1.ι)).obj
-          ((completionFunctor V.1.toScheme (J.comap V.1.ι)).obj
-            (properPushforwardCoherent (π ∣_ V.1)
-              (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)))).obj,
+          (J.comap V.val.ι)).obj ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)).obj ⟶
+        ((coherentAdicPullback (affineOpenAdicCompletionChart J V) (J.comap V.val.ι)).obj
+          ((completionFunctor V.val.toScheme (J.comap V.val.ι)).obj
+            (properPushforwardCoherent (π ∣_ V.val)
+              (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)))).obj,
       ∀ n : ℕ, ψ.app (op n) ≫
             (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map
-              (eqToHom (completionFunctor_obj V.1.toScheme (J.comap V.1.ι)
-                  (properPushforwardCoherent (π ∣_ V.1)
-                    (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)) n) ≫
-                directImageQuotientComparison (π ∣_ V.1) (J.comap V.1.ι) (n + 1)
-                  (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕).obj) =
+              (eqToHom (completionFunctor_obj V.val.toScheme (J.comap V.val.ι)
+                  (properPushforwardCoherent (π ∣_ V.val)
+                    (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)) n) ≫
+                directImageQuotientComparison (π ∣_ V.val) (J.comap V.val.ι) (n + 1)
+                  (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕).obj) =
           (Scheme.Modules.pullback (affineOpenAdicCompletionChart J V)).map
-            ((directImageComparison (π ∣_ V.1) (J.comap V.1.ι)
-                ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-                (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-                (restrictDirectImageIso π V.1 J G 𝓕 β)).app (op n) ≫
-              eqToHom (pushforward_completion_obj (π ∣_ V.1) (J.comap V.1.ι)
-                (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕) n)) :=
-  exists_pullbackCharacterization_of_adicCompletionChartSquares ↥Γ(X, V.1) (J.ideal V)
-    V.2.isoSpec (comap_adicIdealSheaf_isoSpec J V.2) (π ∣_ V.1)
-    (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-    ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-    (restrictDirectImageIso π V.1 J G 𝓕 β) π' 𝓕' β' 𝒦 hc ι θ hδ hγ
+            ((directImageComparison (π ∣_ V.val) (J.comap V.val.ι)
+                ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+                (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+                (restrictDirectImageIso π V.val J G 𝓕 β)).app (op n) ≫
+              eqToHom (pushforward_completion_obj (π ∣_ V.val) (J.comap V.val.ι)
+                (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕) n)) :=
+  exists_pullbackCharacterization_of_adicCompletionChartSquares ↥Γ(X, V.val) (J.ideal V)
+    V.property.isoSpec (comap_adicIdealSheaf_isoSpec J V.property) (π ∣_ V.val)
+    (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+    ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+    (restrictDirectImageIso π V.val J G 𝓕 β) π' 𝓕' β' 𝒦 hc ι θ hδ hγ
 
 end AffineOpenSquares
 

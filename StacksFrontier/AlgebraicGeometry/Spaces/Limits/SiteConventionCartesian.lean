@@ -68,12 +68,12 @@ instance initial_post_limitTailForget {I : Type u} [Preorder I] [IsDirected I (�
     (Over.post (X := j) (limitTailForget i₀)).Initial := by
   have _ : IsDirected (LimitTail I i₀) (· ≤ ·) := by
     refine ⟨fun x y => ?_⟩
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
-    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
+    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
+    exact ⟨⟨k, x.property.trans hxk⟩, hxk, hyk⟩
   refine Functor.initial_of_exists_of_isCofiltered _ (fun d => ?_) (fun {d c} s s' => ?_)
-  · have hd : j.unop.1 ≤ d.left.unop := leOfHom d.hom.unop
-    let c : Over j := Over.mk (X := j) (Y := op ⟨d.left.unop, j.unop.2.trans hd⟩)
-      (homOfLE (show j.unop ≤ ⟨d.left.unop, j.unop.2.trans hd⟩ from hd)).op
+  · have hd : j.unop.val ≤ d.left.unop := leOfHom d.hom.unop
+    let c : Over j := Over.mk (X := j) (Y := op ⟨d.left.unop, j.unop.property.trans hd⟩)
+      (homOfLE (show j.unop ≤ ⟨d.left.unop, j.unop.property.trans hd⟩ from hd)).op
     exact ⟨c, ⟨Over.homMk (𝟙 d.left) (Subsingleton.elim _ _)⟩⟩
   · exact ⟨c, 𝟙 c, by ext; exact Subsingleton.elim _ _⟩
 

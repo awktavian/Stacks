@@ -34,6 +34,10 @@ What remains is the 08JR hypothesis on `𝒢^• = 𝒪_X[0]` and the action of 
 * [Stacks Project, Remark 0D1P](https://stacks.math.columbia.edu/tag/0D1P)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -44,7 +48,6 @@ namespace AlgebraicGeometry.Space.ProperFlatLift
 
 open Deformation.Artin Stacks.Cohomology.SiteModules
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- One standard-model line, scoped to this file: the base declarations
 -- `Deformation.Artin.derivedCohomology` and `Deformation.Artin.boundaryMap` are stated in the
 -- model `HasDerivedCategory.standard`.
@@ -82,7 +85,7 @@ theorem isLocallyOfFiniteType_chartStructureMap :
 
 /-- `Spec A`, for `A` Noetherian, is a Noetherian algebraic space. -/
 theorem isNoetherian_schemeSpace_algebraOver [IsNoetherianRing A] :
-    IsNoetherian B S hS B.contains_terminal (schemeSpace (algebraOver A B S hS toS hA)).1 :=
+    IsNoetherian B S hS B.contains_terminal (schemeSpace (algebraOver A B S hS toS hA)).obj :=
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS (algebraOver A B S hS toS hA)
       (inferInstanceAs (IsAffine (Spec (.of A)))),
     isAbsolutelyQuasiSeparated_yoneda_obj B S hS B.contains_terminal _

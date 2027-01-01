@@ -40,16 +40,21 @@ No declaration here carries a `stacks` attribute: these are steps of the proof o
 The derived categories are those of the standard model, fixed by `letI` inside the statements.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace StacksDraft.Perfect
 
@@ -104,7 +109,7 @@ theorem isZero_homology_residueField_derivedSections_of_hasRelativeDimensionLE_o
     (hn : n < 0 ∨ 1 < n) :
     letI := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
     letI := HasDerivedCategory.standard (ModuleCat.{u} p.ResidueField)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
     letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} p.ResidueField) n).obj
@@ -114,7 +119,7 @@ theorem isZero_homology_residueField_derivedSections_of_hasRelativeDimensionLE_o
           ((DerivedCategory.singleFunctor _ 0).obj (structureModule X)))))) := by
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
   let := HasDerivedCategory.standard (ModuleCat.{u} p.ResidueField)
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   let := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U))
   let g := residueFieldSiteMapOfIsAffine B S hS U p
@@ -125,7 +130,7 @@ theorem isZero_homology_residueField_derivedSections_of_hasRelativeDimensionLE_o
     (isAlgebraicSpace_yoneda B S hS U'))
   let gY := representedSpaceMap B S hS g
   let X' := pullback f gY
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
@@ -136,7 +141,7 @@ theorem isZero_homology_residueField_derivedSections_of_hasRelativeDimensionLE_o
   let i : X' ⟶ X := pullback.fst f gY
   have sq : IsPullback i f' f gY := IsPullback.of_hasPullback f gY
   obtain ⟨-, hf', -, hd'⟩ := curveFamilyConditions_of_isPullback B S hS (m := g)
-    (AlgebraicSpaces.isPullback_hom B S hS sq) X.2 X'.2 hfl hf hfp hd
+    (AlgebraicSpaces.isPullback_hom B S hS sq) X.property X'.property hfl hf hfp hd
   have : Subsingleton ((BigFppfOver.toScheme B S hS).obj U') :=
     inferInstanceAs (Subsingleton (Spec ((specGlobalSectionsOver B S hS U).left.residueField
       (specGlobalSectionsPoint B S hS U p))))

@@ -73,20 +73,22 @@ private theorem isGerbeOver_fst_fullSubcategory_of_isGerbeOver
     {Y' : AlgebraicSpaces B S hS} (b : Y' ⟶ ⟨Y, hY⟩)
     (hV' : Space.IsOpenSubspace B S hS (V.preimage b.hom))
     (P : ObjectProperty (twoFibreProductSquare B S hS
-      (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).pt.val.val.obj)
+      (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).pt.val.val.obj)
     (hP : IsAlgebraicStack.{u, w} B S hS (fullSubcategoryBased _ P))
     (hPV : ∀ x, ((twoFibreProductSquare B S hS
-      (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj x).fiber.as ∈
+      (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj x).fiber.as ∈
         (V.preimage b.hom).obj (op ((twoFibreProductSquare B S hS
-          (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj x).base) → P x)
+          (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj
+              x).base) → P x)
     (hG : IsGerbeOver B S hS (twoFibreProductSquareAlgebraicStacks B S hS
       (algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι) f).fst) :
     IsGerbeOver B S hS (twoFibreProductSquare B S hS
-      (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 (V.preimage b.hom).ι)
+      (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property (V.preimage b.hom).ι)
       (fullSubcategoryInclusion _ P hP ≫ (twoFibreProductSquare B S hS
-        (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst)).fst := by
-  let Q := twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f
-  let V' : Subfunctor Y'.1 := V.preimage b.hom
+        (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst)).fst := by
+  let Q :=
+    twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f
+  let V' : Subfunctor Y'.obj := V.preimage b.hom
   let c : V'.toFunctor ⟶ V.toFunctor := V.fromPreimage b.hom
   have hcι : c ≫ V.ι = V'.ι ≫ b.hom := Subfunctor.fromPreimage_ι V b.hom
   -- `(𝒳 ×_Y Y')_{V'} ⟶ V'` is a gerbe: two pastings of 2-fibre products over `V' ⟶ Y`.
@@ -96,12 +98,13 @@ private theorem isGerbeOver_fst_fullSubcategory_of_isGerbeOver
     isTwoFibreProduct_twoFibreProductSquare B S hS _ GV.fst
   have hWg : IsGerbeOver B S hS W.fst :=
     isGerbeOver_of_isTwoFibreProduct B S hS W.swap (Bicategory.isTwoFibreProduct_swap hW) hG
-  let T := twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 V'.ι)
-    Q.fst
+  let T :=
+    twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property V'.ι)
+      Q.fst
   have heq : algebraicSpaceStackMap.{u, w} B S hS hV'.1 hV.1 c ≫
         algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι =
-      algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 V'.ι ≫
-        algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom := by
+      algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property V'.ι ≫
+        algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom := by
     rw [← algebraicSpaceStackMap_comp, ← algebraicSpaceStackMap_comp, hcι]
   have hTg : IsGerbeOver B S hS T.fst :=
     isGerbeOver_snd_of_isGerbeOver_snd B S hS
@@ -112,13 +115,14 @@ private theorem isGerbeOver_fst_fullSubcategory_of_isGerbeOver
   have hTP : ∀ d : T.pt.val.val.obj, P (T.snd.hom.hom.obj d) := by
     rintro ⟨U, x, y, hx, hy, e, he⟩
     refine hPV _ ?_
-    have h : (Q.fst.hom.hom.obj y).fiber.as = Y'.1.map e.inv.base.op x.fiber.as.1 :=
+    have h : (Q.fst.hom.hom.obj y).fiber.as = Y'.obj.map e.inv.base.op x.fiber.as.val :=
       Discrete.eq_of_hom e.inv.fiber
-    show (Q.fst.hom.hom.obj y).fiber.as ∈ V'.obj (op (Q.fst.hom.hom.obj y).base)
+    change (Q.fst.hom.hom.obj y).fiber.as ∈ V'.obj (op (Q.fst.hom.hom.obj y).base)
     rw [h]
-    exact V'.map e.inv.base.op x.fiber.as.2
-  let R := twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 V'.ι)
-    (fullSubcategoryInclusion Q.pt P hP ≫ Q.fst)
+    exact V'.map e.inv.base.op x.fiber.as.property
+  let R :=
+    twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property V'.ι)
+      (fullSubcategoryInclusion Q.pt P hP ≫ Q.fst)
   let E := TwoFibreProductOver.fullSubcategorySndEquivalence P hTP
   let u : T.pt ⟶ R.pt := Bicategory.InducedBicategory.mkHom
     (Bicategory.InducedBicategory.mkHom ⟨E.functor, rfl⟩)
@@ -163,17 +167,18 @@ theorem hasProperCompactifiableCover_of_flat_case_of_noetherian
     exists_isAdmissibleBlowup_isClosedSubstack_isFlat_of_noetherian B S hS
       hY hYqc hYqs hYN f hft (isQuasiSeparated_of_isSeparated B S hS hsep) V hV hVqc hGfl hGlfp
   obtain ⟨-, hP, hci⟩ := hPc
-  let Q := twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f
+  let Q :=
+    twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f
   have hQ : Bicategory.IsTwoFibreProduct Q := isTwoFibreProduct_twoFibreProductSquare B S hS _ f
   let ι := fullSubcategoryInclusion Q.pt P hP
   let f' : fullSubcategoryAlgebraicStack Q.pt P hP ⟶
-    algebraicSpaceStack.{u, w} B S hS Y'.1 Y'.2 := ι ≫ Q.fst
+    algebraicSpaceStack.{u, w} B S hS Y'.obj Y'.property := ι ≫ Q.fst
   -- `𝒳' ⟶ 𝒳` is proper.
   have hbp : Space.IsProper B S hS b.hom := Space.IsAdmissibleBlowup.isProper B S hS hb
   have hQsnd : IsProper B S hS Q.snd :=
-    isProper_baseChange B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f Q.swap
+    isProper_baseChange B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f Q.swap
       (Bicategory.isTwoFibreProduct_swap hQ)
-      ((isProper_algebraicSpaceStackMap_iff.{u, w} B S hS Y'.2 hY b.hom).2 hbp)
+      ((isProper_algebraicSpaceStackMap_iff.{u, w} B S hS Y'.property hY b.hom).2 hbp)
   have ha : IsProper B S hS (ι ≫ Q.snd) :=
     isProper_comp B S hS ι Q.snd (isProper_of_isClosedImmersion B S hS ι hci) hQsnd
   -- `𝒳' ⟶ Y'` is separated, flat and of finite presentation, hence of finite type.
@@ -184,29 +189,29 @@ theorem hasProperCompactifiableCover_of_flat_case_of_noetherian
   obtain ⟨hf'fl, hf'fp⟩ := hPfl hP
   have hf'ft : IsFiniteType B S hS f' := isFiniteType_of_isFinitePresentation B S hS f' hf'fp
   -- `Y'` is quasi-compact and quasi-separated, being proper over `Y`.
-  have hY'qc : Space.IsQuasiCompactSpace B S hS Y'.1 :=
+  have hY'qc : Space.IsQuasiCompactSpace B S hS Y'.obj :=
     Space.isQuasiCompactSpace_of_isQuasiCompact B S hS hY hYqc b.hom hbp.2.1.2
-  have hY'qs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y'.1 :=
-    Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y'.2 hYqs
+  have hY'qs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y'.obj :=
+    Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y'.property hYqs
       (Space.isQuasiSeparated_of_isSeparated B S hS hbp.1)
   -- `b` restricts to an isomorphism `V' = b⁻¹V ≅ V`, `V` missing the centre (Stacks 085T).
-  let V' : Subfunctor Y'.1 := V.preimage b.hom
+  let V' : Subfunctor Y'.obj := V.preimage b.hom
   have hV' : Space.IsOpenSubspace B S hS V' :=
-    Space.isOpenSubspace_preimage B S hS b.hom V hY Y'.2 hV
+    Space.isOpenSubspace_preimage B S hS b.hom V hY Y'.property hV
   have hc : IsIso (V.fromPreimage b.hom) := by
     obtain ⟨Z, -, hdisj, hbl⟩ := hb
     refine Space.isIso_fromPreimage_of_le b.hom (Space.le_of_range_pointsMap_ι_subset B S hS
-      (Space.openComplementOfClosedSubspace B S hS ⟨Y, hY⟩ Z).2 ?_)
+      (Space.openComplementOfClosedSubspace B S hS ⟨Y, hY⟩ Z).property ?_)
       (Space.isIso_fromPreimage_openComplement hbl)
-    show Space.subspacePointSet B S hS Y V ⊆ Space.subspacePointSet B S hS Y _
+    change Space.subspacePointSet B S hS Y V ⊆ Space.subspacePointSet B S hS Y _
     rw [Space.subspacePointSet_openComplement]
     exact hdisj.subset_compl_right
   have hVV' := Space.range_pointsMap_subset_image_of_isAdmissibleBlowup (X := ⟨Y, hY⟩) _ hb
   -- The initial remark.
-  exact HasProperCompactifiableCover.of_proper B S hS hY Y'.2 f f' b.hom hbp (ι ≫ Q.snd) ha
+  exact HasProperCompactifiableCover.of_proper B S hS hY Y'.property f f' b.hom hbp (ι ≫ Q.snd) ha
     (Bicategory.associator _ _ _ ≪≫ Bicategory.whiskerLeftIso ι Q.iso.symm ≪≫
       (Bicategory.associator _ _ _).symm) V V' hVV'
-    (hflat Y'.1 Y'.2 _ f' V' hV' hf'sep hf'ft hf'fl hf'fp hY'qc hY'qs
+    (hflat Y'.obj Y'.property _ f' V' hV' hf'sep hf'ft hf'fl hf'fp hY'qc hY'qs
       (hVqc.of_iso B S hS (asIso (V.fromPreimage b.hom)).symm)
       (isGerbeOver_fst_fullSubcategory_of_isGerbeOver B S hS hY f V hV b hV' P hP hPV hG))
 

@@ -265,8 +265,9 @@ private theorem compactSpace_of_isProper_of_isNoetherian {X Y : Scheme.{u}} (g :
     [hY : IsNoetherian Y] : CompactSpace X := by
   obtain ⟨-, huc, -⟩ := (isProper_iff g).mp ‹_›
   -- `QuasiCompact` follows from `UniversallyClosed` by the priority-900 instance of
-  -- Mathlib's `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/UniversallyClosed.lean`; it is bound here rather than left to
-  -- search, which does not reach through the chain at this project's instance-search depth.
+  -- Mathlib's `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/UniversallyClosed.lean`; it is
+  -- bound here rather than left to search, which does not reach through the chain at this
+  -- project's instance-search depth.
   have hqc : QuasiCompact g := inferInstance
   exact @QuasiCompact.compactSpace_of_compactSpace _ _ g hqc hY.toCompactSpace
 
@@ -315,7 +316,7 @@ theorem exists_mem_isRelativelyAmple_of_isAmple_fibre_of_qcqs {X S : Scheme.{u}}
             (Category.id_comp _).trans
               ((Category.assoc _ _ _).trans
                 (congrArg (fun z => iso.inv ≫ z) (c.w g))).symm } }
-  have hc' : IsLimit c' := hc.ofIsoLimit (Cones.ext iso fun j => by simp [c'])
+  have hc' : IsLimit c' := hc.ofIsoLimit (Cone.ext iso fun j => by simp [c'])
   have hA : IsLimit (Arrow.leftFunc.mapCone c') := isLimitLeftFuncMapCone D c' hc'
   have hB : IsLimit (Arrow.rightFunc.mapCone c') := isLimitRightFuncMapCone D c' hc'
   have hpr : ∀ j, IsProper (D.obj j).hom := hproper

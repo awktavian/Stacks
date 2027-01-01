@@ -68,7 +68,7 @@ private theorem etale_of_coproduct_desc {σ : Type u} {T' : σ → BigFppfOver B
       e.inv ≫ Sigma.desc fun a => (BigFppfOver.toScheme B S hS).map (κ a) := by
     rw [Iso.eq_inv_comp]
     refine Sigma.hom_ext _ _ fun a => ?_
-    rw [← Category.assoc, hce a, ← Functor.map_comp, hd a, Sigma.ι_desc]
+    rw [← Category.assoc, hce a, ← Functor.map_comp, hd a, Sigma.ι_comp_desc]
   rw [hmap]
   exact MorphismProperty.comp_mem (@AlgebraicGeometry.Etale) _ _
     (inferInstance : AlgebraicGeometry.Etale _) (IsZariskiLocalAtSource.sigmaDesc hκ)
@@ -122,7 +122,7 @@ theorem exists_affine_chart_cover {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     obtain ⟨x, hx⟩ := Scheme.Hom.surjective ((BigFppfOver.toScheme B S hS).map b) t
     exact Set.mem_iUnion.2 ⟨x, x, hCx x, hx⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover _
-    (fun x => hbopen _ (C x).2) hcover
+    (fun x => hbopen _ (C x).is_open') hcover
   -- the chosen affine opens as objects of the site
   have hCcont : ∀ x, B.Contains (C x).toScheme := fun x =>
     Scheme.size_lt_of_isOpenImmersion (C x).ι P.left.property
@@ -147,7 +147,7 @@ theorem exists_affine_chart_cover {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     intro x
     refine BigFppfOver.exists_hom_of_comp_eq B S hS (X := V x) (Y := Y x)
       (α.resLE (A x) (C x) (hCle x)) ?_
-    show α.resLE (A x) (C x) (hCle x) ≫ (A x).ι ≫ B.inclusion.map U.hom =
+    change α.resLE (A x) (C x) (hCle x) ≫ (A x).ι ≫ B.inclusion.map U.hom =
       (C x).ι ≫ B.inclusion.map P.hom
     rw [← Category.assoc, Scheme.Hom.resLE_comp_ι, Category.assoc, hPover]
   choose μ hμmap using hm
@@ -161,24 +161,24 @@ theorem exists_affine_chart_cover {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   have hσ : Cardinal.mk σ ≤ Cardinal.aleph0 := Cardinal.mk_le_aleph0
   obtain ⟨Z, cZ, eZ, hZι, huZ⟩ :=
     BigFppfOver.exists_coproduct_of_mk_le_aleph0 (B := B) (S := S) (hS := hS) hσ
-      fun k : σ => Y k.1
+      fun k : σ => Y k.val
   obtain ⟨W, cW, eW, hWι, huW⟩ :=
     BigFppfOver.exists_coproduct_of_mk_le_aleph0 (B := B) (S := S) (hS := hS) hσ
-      fun k : σ => V k.1
-  obtain ⟨dU, hdU⟩ := huZ fun k : σ => κ k.1
-  obtain ⟨dP, hdP⟩ := huW fun k : σ => ρ k.1
-  obtain ⟨m, hm⟩ := huW fun k : σ => μ k.1 ≫ cZ k
+      fun k : σ => V k.val
+  obtain ⟨dU, hdU⟩ := huZ fun k : σ => κ k.val
+  obtain ⟨dP, hdP⟩ := huW fun k : σ => ρ k.val
+  obtain ⟨m, hm⟩ := huW fun k : σ => μ k.val ≫ cZ k
   -- affineness
-  have : ∀ k : σ, IsAffine ((BigFppfOver.toScheme B S hS).obj (Y k.1)) := fun k => hA k.1
-  have : ∀ k : σ, IsAffine ((BigFppfOver.toScheme B S hS).obj (V k.1)) := fun k => hC k.1
+  have : ∀ k : σ, IsAffine ((BigFppfOver.toScheme B S hS).obj (Y k.val)) := fun k => hA k.val
+  have : ∀ k : σ, IsAffine ((BigFppfOver.toScheme B S hS).obj (V k.val)) := fun k => hC k.val
   have hZaff : IsAffine ((BigFppfOver.toScheme B S hS).obj Z) := IsAffine.of_isIso eZ.inv
   have hWaff : IsAffine ((BigFppfOver.toScheme B S hS).obj W) := IsAffine.of_isIso eW.inv
   -- étaleness of the two coproduct maps
   have hdUe : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map dU) :=
-    etale_of_coproduct_desc B S hS hZι (fun k : σ => κ k.1) hdU fun k => by
+    etale_of_coproduct_desc B S hS hZι (fun k : σ => κ k.val) hdU fun k => by
       rw [hκmap]; infer_instance
   have hdPe : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map dP) :=
-    etale_of_coproduct_desc B S hS hWι (fun k : σ => ρ k.1) hdP fun k => by
+    etale_of_coproduct_desc B S hS hWι (fun k : σ => ρ k.val) hdP fun k => by
       rw [hρmap]; infer_instance
   refine ⟨Z, W, yoneda.map dU ≫ f, m, dP ≫ b, hZaff, hWaff,
     etale_comp_of_scheme B S hS dU f hdUe hfE, ?_, ?_, ?_⟩
@@ -193,7 +193,7 @@ theorem exists_affine_chart_cover {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     rw [← Scheme.Hom.comp_apply, ← Functor.map_comp, ← Category.assoc, hdP, Functor.map_comp,
       Scheme.Hom.comp_apply, hρmap]
   · have h1 : m ≫ dU = dP ≫ a := coproduct_hom_ext B S hS hWι fun k => by
-      rw [← Category.assoc, hm k, Category.assoc, hdU k, htri k.1, ← Category.assoc, hdP k]
+      rw [← Category.assoc, hm k, Category.assoc, hdU k, htri k.val, ← Category.assoc, hdP k]
     rw [← Category.assoc, ← Functor.map_comp, h1, Functor.map_comp, Category.assoc, hsq,
       ← Category.assoc, ← Functor.map_comp]
 

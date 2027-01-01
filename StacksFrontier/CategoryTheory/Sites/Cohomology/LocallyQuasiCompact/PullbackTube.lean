@@ -54,13 +54,13 @@ variable (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
 the corresponding open subset of `Z.left` has image in `W`. -/
 theorem opensToSlice_mem_of_over_hom {T : S.category} {Z : Over T} {V : Opens Z.left.obj}
     {W : Opens T.obj}
-    (cm : Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶
-      (S.opensToSlice T).1.obj W)
+    (cm : Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶
+      (S.opensToSlice T).val.obj W)
     {q : Z.left.obj} (hq : q ∈ V) :
     (Z.hom : Z.left.obj → T.obj) q ∈ W := by
   obtain ⟨p, hp⟩ := exists_opensToSlice_preimage S (Z := Z) V hq
   have hw := congrArg
-    (fun k : (Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom)).left ⟶ T =>
+    (fun k : (Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom)).left ⟶ T =>
       (k : _ → T.obj) p) (Over.w cm)
   simp only [Over.mk_hom, site_hom_comp_apply, hp] at hw
   exact hw ▸ opensToSlice_hom_mem S W _
@@ -70,13 +70,13 @@ factors through the open subobject of `Z` cut out by `V`. -/
 theorem exists_over_hom_opensToSlice_factor {T : S.category} {Z E : Over T}
     (κ : E ⟶ Z) (V : Opens Z.left.obj)
     (hκ : ∀ e : E.left.obj, (κ.left : E.left.obj → Z.left.obj) e ∈ V) :
-    ∃ θ : E ⟶ Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom),
-      θ ≫ (Over.homMk (((S.opensToSlice Z.left).1.obj V).hom) :
-        Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z) = κ := by
+    ∃ θ : E ⟶ Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom),
+      θ ≫ (Over.homMk (((S.opensToSlice Z.left).val.obj V).hom) :
+        Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z) = κ := by
   obtain ⟨ψ, hψ⟩ := exists_hom_comp_eq_of_range_subset S κ.left
-    (((S.opensToSlice Z.left).1.obj V).hom) ((S.opensToSlice Z.left).2 V).1
+    (((S.opensToSlice Z.left).val.obj V).hom) ((S.opensToSlice Z.left).property V).1
     (by
-      rw [((S.opensToSlice Z.left).2 V).2]
+      rw [((S.opensToSlice Z.left).property V).2]
       rintro q ⟨e, rfl⟩
       exact hκ e)
   refine ⟨Over.homMk ψ ?_, ?_⟩

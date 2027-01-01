@@ -86,19 +86,19 @@ theorem localEssSurj_productMap (x : 𝒯₁ ⟶ 𝒳) (y : 𝒯₂ ⟶ 𝒳)
     (hx : ∀ (U : BigFppfOver B S hS) (t : 𝒳.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒯₁.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor x).obj z ⟶ t.1,
+          ∃ z : 𝒯₁.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor x).obj z ⟶ t.val,
             𝒳.val.p.IsHomLift k φ)
     (hy : ∀ (U : BigFppfOver B S hS) (t : 𝒳.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒯₂.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor y).obj z ⟶ t.1,
+          ∃ z : 𝒯₂.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor y).obj z ⟶ t.val,
             𝒳.val.p.IsHomLift k φ) :
     ∀ (U : BigFppfOver B S hS) (t : (CatFiberedInGroupoids.product 𝒳 𝒳).val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : (CatFiberedInGroupoids.product 𝒯₁ 𝒯₂).val.obj,
             ∃ φ : (CatFiberedInGroupoids.homFunctor
-                (CatFiberedInGroupoids.productMap x y)).obj z ⟶ t.1,
+                (CatFiberedInGroupoids.productMap x y)).obj z ⟶ t.val,
               (CatFiberedInGroupoids.product 𝒳 𝒳).val.p.IsHomLift k φ := by
   intro U t
   obtain ⟨T, hT⟩ := t

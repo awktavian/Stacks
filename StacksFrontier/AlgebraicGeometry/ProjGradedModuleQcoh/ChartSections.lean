@@ -61,10 +61,8 @@ open AlgebraicGeometry
 
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local implicit_reducible] PresheafOfModules.presheaf SheafOfModules.toSheaf
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u v w t
 

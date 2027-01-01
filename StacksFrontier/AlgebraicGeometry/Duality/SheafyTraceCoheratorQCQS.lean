@@ -138,8 +138,6 @@ theorem isIso_pullbackProjectionFormulaMap [QuasiCompact f] [QuasiSeparated f]
     AlgebraicGeometry.isIso_adjunctionTensorMapRight_of_quasicoherent f inferInstance
       inferInstance L M hL hM
 
-omit [HasSheafify (Opens.grothendieckTopology Y) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology Y).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The derived pullback of an object of `D_QCoh(𝒪_Y)` tensored with an object of `D_QCoh(𝒪_X)`
 has quasi-coherent cohomology: [Stacks, Tag 08DW] part (1) for the pullback and
 [Stacks, Tag 08DX] part (1) for the tensor product. -/
@@ -150,7 +148,7 @@ theorem isQuasicoherent_homology_derivedTensor_derivedPullback
         ((derivedPullbackRS f.toLRSHom.toShHom).obj M.obj)).obj L.obj)).IsQuasicoherent :=
   isQuasicoherent_homology_derivedTensor_anyModel X
     ((derivedPullbackRS f.toLRSHom.toShHom).obj M.obj) L.obj
-    (fun j => isQuasicoherent_homology_derivedPullback_anyModel f M.obj M.2 j) L.2 i
+    (fun j => isQuasicoherent_homology_derivedPullback_anyModel f M.obj M.property j) L.property i
 
 /-! ### The trace map on groups of morphisms -/
 
@@ -180,7 +178,7 @@ theorem bijective_comp_sheafyTrace_of_qcqs [QuasiCompact f] [QuasiSeparated f]
           (a.obj K).obj) => g ≫ sheafyTrace f DX DY hpush adj L K :=
   bijective_comp_sheafyTrace f hpush adj DX DY L K
     (isQuasicoherent_homology_derivedTensor_derivedPullback f · L)
-    (fun M => isIso_pullbackProjectionFormulaMap f M.obj L.obj M.2 L.2) M
+    (fun M => isIso_pullbackProjectionFormulaMap f M.obj L.obj M.property L.property) M
 
 end General
 

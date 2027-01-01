@@ -159,29 +159,29 @@ form of `AlgebraicGeometry.Space.IsFibreFlatOnChartSquares` is the chart conditi
 `AlgebraicGeometry.Space.flatQuotSMul_chartZariskiModuleStalk_iff_isFibreFlatOverAtGeometricPoint`,
 by definition. -/
 theorem isFibreFlatOnChartSquares_chartPoint {X Y Z : AlgebraicSpaces B S hS}
-    (F : Modules.{u, m} B S hS X.1 X.2) {xbar : GeometricPoint B S hS X.1}
-    (N : SmallEtaleNeighborhood xbar) (Vc : SmallEtale B S hS Y.1)
-    (g₁ : N.chart.obj.left ⟶ Vc.obj.left) (Wc : SmallEtale B S hS Z.1)
+    (F : Modules.{u, m} B S hS X.obj X.property) {xbar : GeometricPoint B S hS X.obj}
+    (N : SmallEtaleNeighborhood xbar) (Vc : SmallEtale B S hS Y.obj)
+    (g₁ : N.chart.obj.left ⟶ Vc.obj.left) (Wc : SmallEtale B S hS Z.obj)
     (g₂ : Vc.obj.left ⟶ Wc.obj.left) :
-    IsFibreFlatOnChartSquares B S hS X.1 X.2 F N.chart Vc Wc g₁ g₂
-        (chartPoint B S hS X.1 N) ↔
+    IsFibreFlatOnChartSquares B S hS X.obj X.property F N.chart Vc Wc g₁ g₂
+        (chartPoint B S hS X.obj N) ↔
       Module.FlatQuotSMul
-        (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.1 N)).hom
+        (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.obj N)).hom
         ((maximalIdeal ↥((chartScheme Wc).presheaf.stalk
             (((BigFppfOver.toScheme B S hS).map g₂).base
               (((BigFppfOver.toScheme B S hS).map g₁).base
-                (chartPoint B S hS X.1 N))))).map
+                (chartPoint B S hS X.obj N))))).map
           (((BigFppfOver.toScheme B S hS).map g₂).stalkMap
-            (((BigFppfOver.toScheme B S hS).map g₁).base (chartPoint B S hS X.1 N))).hom)
+            (((BigFppfOver.toScheme B S hS).map g₁).base (chartPoint B S hS X.obj N))).hom)
         (((maximalIdeal ↥((chartScheme Wc).presheaf.stalk
               (((BigFppfOver.toScheme B S hS).map g₂).base
                 (((BigFppfOver.toScheme B S hS).map g₁).base
-                  (chartPoint B S hS X.1 N))))).map
+                  (chartPoint B S hS X.obj N))))).map
             (((BigFppfOver.toScheme B S hS).map g₂).stalkMap
               (((BigFppfOver.toScheme B S hS).map g₁).base
-                (chartPoint B S hS X.1 N))).hom).map
-          (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.1 N)).hom)
-        rfl ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F) :=
+                (chartPoint B S hS X.obj N))).hom).map
+          (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.obj N)).hom)
+        rfl ↥(chartZariskiModuleStalk B S hS X.obj X.property N F) :=
   Iff.rfl
 
 /-! ### Stacks 05WY, condition (3) as the source states it -/
@@ -210,25 +210,25 @@ states it rather than a lift of the geometric point; condition (3) read on the l
 the charts"]
 theorem exists_chartPoint_isFibreFlatOnChartSquares_iff_isFibreFlatOverAtGeometricPoint
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (xbar : GeometricPoint B S hS X.1) :
-    (∃ (U : SmallEtale B S hS X.1) (Vc : SmallEtale B S hS Y.1) (Wc : SmallEtale B S hS Z.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (xbar : GeometricPoint B S hS X.obj) :
+    (∃ (U : SmallEtale B S hS X.obj) (Vc : SmallEtale B S hS Y.obj) (Wc : SmallEtale B S hS Z.obj)
         (g₁ : U.obj.left ⟶ Vc.obj.left)
         (_hcomm₁ : U.obj.hom ≫ f.hom = yoneda.map g₁ ≫ Vc.obj.hom)
         (g₂ : Vc.obj.left ⟶ Wc.obj.left)
         (_hcomm₂ : Vc.obj.hom ≫ h.hom = yoneda.map g₂ ≫ Wc.obj.hom)
         (u : chartScheme U),
       ChartPoint B S hS U.obj.left U.obj.hom u xbar.image ∧
-        IsFibreFlatOnChartSquares B S hS X.1 X.2 F U Vc Wc g₁ g₂ u) ↔
+        IsFibreFlatOnChartSquares B S hS X.obj X.property F U Vc Wc g₁ g₂ u) ↔
       IsFibreFlatOverAtGeometricPoint B S hS f h F xbar := by
   constructor
   · rintro ⟨U, Vc, Wc, g₁, hcomm₁, g₂, hcomm₂, u, hcp, hflat⟩
-    obtain ⟨q, hq, rfl⟩ := exists_chartLift_of_chartPoint B S hS X.2 xbar U u hcp
+    obtain ⟨q, hq, rfl⟩ := exists_chartLift_of_chartPoint B S hS X.property xbar U u hcp
     exact (flatQuotSMul_chartZariskiModuleStalk_iff_isFibreFlatOverAtGeometricPoint
       B S hS f h ⟨U, q, hq⟩ Vc g₁ hcomm₁ Wc g₂ hcomm₂ F _ rfl _ rfl).1 hflat
   · intro hgeom
     obtain ⟨N, Vc, g₁, hcomm₁, Wc, g₂, hcomm₂⟩ := exists_chartSquares B S hS f h xbar
-    exact ⟨N.chart, Vc, Wc, g₁, hcomm₁, g₂, hcomm₂, chartPoint B S hS X.1 N,
+    exact ⟨N.chart, Vc, Wc, g₁, hcomm₁, g₂, hcomm₂, chartPoint B S hS X.obj N,
       chartPoint_isChartPoint B S hS xbar N,
       (flatQuotSMul_chartZariskiModuleStalk_iff_isFibreFlatOverAtGeometricPoint B S hS f h
         N Vc g₁ hcomm₁ Wc g₂ hcomm₂ F _ rfl _ rfl).2 hgeom⟩
@@ -241,8 +241,8 @@ condition (1) of Stacks 05WY holds at `x̄` exactly when it holds at `x̄'`. -/
 @[stacks 05WY "well-posedness of 'pick a geometric point xbar of X lying over x' in \
 condition (1): the condition at a geometric point depends only on its image in |X|"]
 theorem isFibreFlatOverAtGeometricPoint_congr_of_image_eq {X Y Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (h : Y ⟶ Z) (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (xbar xbar' : GeometricPoint B S hS X.1) (himage : xbar.image = xbar'.image) :
+    (f : X ⟶ Y) (h : Y ⟶ Z) (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (xbar xbar' : GeometricPoint B S hS X.obj) (himage : xbar.image = xbar'.image) :
     IsFibreFlatOverAtGeometricPoint B S hS f h F xbar ↔
       IsFibreFlatOverAtGeometricPoint B S hS f h F xbar' := by
   rw [← exists_chartPoint_isFibreFlatOnChartSquares_iff_isFibreFlatOverAtGeometricPoint

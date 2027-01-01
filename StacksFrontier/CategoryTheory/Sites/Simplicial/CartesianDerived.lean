@@ -3,6 +3,7 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.CartesianWeakSerre
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.DerivedSystem
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cartesian objects of the derived category of a simplicial site

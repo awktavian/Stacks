@@ -142,9 +142,9 @@ theorem hasFiniteLocalSections_of_forall_integral_surjective_extension
   have : IsOpenImmersion d := hdopen
   refine ⟨A, a, haint, hasurj, fun α hα => ?_⟩
   have hαmem : α ∈ d.opensRange := by
-    show α ∈ Set.range d.base
+    change α ∈ Set.range d.base
     rw [hdrange]
-    show a.base α ∈ Ω
+    change a.base α ∈ Ω
     rw [hα]
     exact hy
   refine ⟨d.opensRange, isAffineOpen_opensRange d, hαmem, d.isoOpensRange.inv, ?_⟩
@@ -205,9 +205,9 @@ private theorem exists_isAffineOpen_lift {S U W : Scheme.{u}} (f : U ⟶ S) [IsO
     (g : W ⟶ S) (w : W) (hw : g.base w ∈ Set.range f.base) :
     ∃ Θ : W.Opens, IsAffineOpen Θ ∧ w ∈ Θ ∧ ∃ θ : Θ.toScheme ⟶ U, θ ≫ f = Θ.ι ≫ g := by
   obtain ⟨-, ⟨Θ, hΘ, rfl⟩, h₁, h₂⟩ := W.isBasis_affineOpens.exists_subset_of_mem_open
-    (show w ∈ (g ⁻¹ᵁ f.opensRange : Set W) from hw) (g ⁻¹ᵁ f.opensRange).2
+    (show w ∈ (g ⁻¹ᵁ f.opensRange : Set W) from hw) (g ⁻¹ᵁ f.opensRange).is_open'
   exact ⟨Θ, hΘ, h₁,
-    IsOpenImmersion.lift f (Scheme.Opens.ι Θ ≫ g) (by rintro - ⟨p, rfl⟩; exact h₂ p.2),
+    IsOpenImmersion.lift f (Scheme.Opens.ι Θ ≫ g) (by rintro - ⟨p, rfl⟩; exact h₂ p.property),
     IsOpenImmersion.lift_fac _ _ _⟩
 
 /-- The product of a family of integral surjective morphisms to `S` is integral and surjective
@@ -260,7 +260,7 @@ theorem hasFiniteLocalSections_of_dense (H : HasFiniteLocalSectionsOfDense.{u}) 
   obtain ⟨y', hy'⟩ : y ∈ Set.range ιY.base := by
     rw [hY'range]; exact subset_closure hy
   have hy'mem : y' ∈ (ιY ⁻¹ᵁ Ω : Y'.Opens) := by
-    show ιY.base y' ∈ Ω
+    change ιY.base y' ∈ Ω
     rw [hy']; exact hy
   have hΩ'aff : IsAffineOpen (ιY ⁻¹ᵁ Ω : Y'.Opens) := hΩ.preimage ιY
   -- The base change of the given morphism to `Ω'`.
@@ -436,8 +436,9 @@ theorem exists_integral_surjective_refinement_of_hasFiniteLocalSections
   choose B b hbint hbsurj hsec using hBex
   -- The product, over the points of `A x` lying over `x`, of those, in schemes over `A x`.
   choose C c hcint hcsurj pB hpB using fun x : S =>
-    exists_integral_surjective_product (fun p : {α : A x // (a x).base α = x} => b x p.1 p.2)
-      (fun p => hbint x p.1 p.2) (fun p => hbsurj x p.1 p.2)
+    exists_integral_surjective_product (fun p : {α : A x // (a x).base α = x} =>
+        b x p.val p.property)
+      (fun p => hbint x p.val p.property) (fun p => hbsurj x p.val p.property)
   -- The product over the points of `S` of those, in schemes over `S`.
   obtain ⟨S', g, hgint, hgsurj, pC, hpC⟩ :=
     exists_integral_surjective_product (fun x : S => c x ≫ a x)
@@ -451,18 +452,18 @@ theorem exists_integral_surjective_refinement_of_hasFiniteLocalSections
     rw [← Scheme.Hom.comp_apply, Category.assoc, hpC (g.base z)]
   set idx : ∀ z : S', {α : A (g.base z) // (a (g.base z)).base α = g.base z} :=
     fun z => ⟨(pC (g.base z) ≫ c (g.base z)).base z, hαover z⟩ with hidx
-  set φ : ∀ z : S', S' ⟶ B (g.base z) (idx z).1 (idx z).2 :=
+  set φ : ∀ z : S', S' ⟶ B (g.base z) (idx z).val (idx z).property :=
     fun z => pC (g.base z) ≫ pB (g.base z) (idx z) with hφ
-  have hφb : ∀ z : S', φ z ≫ b (g.base z) (idx z).1 (idx z).2
+  have hφb : ∀ z : S', φ z ≫ b (g.base z) (idx z).val (idx z).property
       = pC (g.base z) ≫ c (g.base z) := by
     intro z
     rw [hφ, Category.assoc, hpB]
-  have hβover : ∀ z : S', (b (g.base z) (idx z).1 (idx z).2).base ((φ z).base z)
-      = (idx z).1 := by
+  have hβover : ∀ z : S', (b (g.base z) (idx z).val (idx z).property).base ((φ z).base z)
+      = (idx z).val := by
     intro z
     rw [← Scheme.Hom.comp_apply, hφb z]
   choose Vz hVzaff hVzmem vz hvz using
-    fun z : S' => hsec (g.base z) (idx z).1 (idx z).2 ((φ z).base z) (hβover z)
+    fun z : S' => hsec (g.base z) (idx z).val (idx z).property ((φ z).base z) (hβover z)
   refine ⟨S', g, hgint, hgsurj, S',
     fun z => ((φ z) ⁻¹ᵁ Vz z).toScheme, fun z => ((φ z) ⁻¹ᵁ Vz z).ι, ?_, ?_⟩
   · rw [Scheme.ofArrows_mem_precoverage_iff (P := @IsOpenImmersion)]
@@ -470,9 +471,9 @@ theorem exists_integral_surjective_refinement_of_hasFiniteLocalSections
     rw [Scheme.Opens.range_ι]
     exact hVzmem z
   · intro z
-    refine ⟨iIdx (g.base z) (idx z).1 (idx z).2,
+    refine ⟨iIdx (g.base z) (idx z).val (idx z).property,
       (φ z).resLE (Vz z) ((φ z) ⁻¹ᵁ Vz z) le_rfl ≫ vz z ≫
-        lMap (g.base z) (idx z).1 (idx z).2, ?_⟩
+        lMap (g.base z) (idx z).val (idx z).property, ?_⟩
     simp only [Category.assoc, hlMap, reassoc_of% hvz z, Scheme.Hom.resLE_comp_ι_assoc,
       reassoc_of% hφb z, hpC]
 

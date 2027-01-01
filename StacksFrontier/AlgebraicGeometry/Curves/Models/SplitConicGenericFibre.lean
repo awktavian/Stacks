@@ -36,9 +36,10 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 /-! ### Rescaling evaluations of homogeneous polynomials -/
 
 /-- Rescaling all the coordinates by `μ` rescales a homogeneous form of degree `n` by `μⁿ`. -/
-theorem eval₂_mul_of_isHomogeneous {σ R C : Type*} [Fintype σ] [CommSemiring R] [CommSemiring C]
+theorem eval₂_mul_of_isHomogeneous {σ R C : Type*} [Finite σ] [CommSemiring R] [CommSemiring C]
     (f : R →+* C) (μ : C) (v : σ → C) {n : ℕ} {p : MvPolynomial σ R} (hp : p.IsHomogeneous n) :
     eval₂ f (fun i => μ * v i) p = μ ^ n * eval₂ f v p := by
+  have := Fintype.ofFinite σ
   simp only [eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
   have hdeg : ∑ i, d i = n := by
@@ -614,7 +615,7 @@ theorem point_comp_baseConic {L : Type u} [CommRing L] (f : S →+* L) (x : Fin 
     · simp only [RingHom.comp_apply, conicHom_mk, eval₂_X]
       change conicHom (φ π) f x hx (Ideal.Quotient.mk _ (MvPolynomial.map φ (X i))) = _
       rw [map_X, conicHom_mk, eval₂_X]
-  rw [ProjPoint.point_congr _ _ hmt.symm _ ((baseHom φ π).2 (conicCoord_mem π s)) _ _
+  rw [ProjPoint.point_congr _ _ hmt.symm _ ((baseHom φ π).map_mem (conicCoord_mem π s)) _ _
     (by rw [hmt, conicHom_coord]; exact hu), baseConic, ProjPoint.point_comp_map]
   exact ProjPoint.point_congr_ringHom _ hring _ _ _ _ _
 

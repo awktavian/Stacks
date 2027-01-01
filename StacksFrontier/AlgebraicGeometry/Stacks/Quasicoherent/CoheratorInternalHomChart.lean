@@ -42,8 +42,6 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 
 universe u w
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : Stack.AlgebraicStacks.{u, w} B S hS)
   (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hU : IsAlgebraicSpace B S hS U)
@@ -59,7 +57,7 @@ theorem isAffine_chartFunctor_obj (W : Space.SmallEtale B S hS U)
     (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((Space.SmallEtale.toOver B S hS U).obj W))) :
     IsAffine ((𝒳.val.val.p ⋙ BigFppfOver.toScheme B S hS).obj
       ((chartFunctor B S hS 𝒳 U hU f).obj W)) := by
-  show IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒳.val.val.p.obj
+  change IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒳.val.val.p.obj
     ((chartFunctor B S hS 𝒳 U hU f).obj W)))
   rwa [chartFunctor_obj_base]
 
@@ -71,8 +69,8 @@ theorem bijective_chartRingHom_app (W : (Space.SmallEtale B S hS U)ᵒᵖ) :
     dsimp only [chartRingHom, Space.etaleChartStructureHom, Functor.whiskerRight_app,
       NatTrans.op_app]
     rw [eqToHom_app, eqToHom_op, eqToHom_map]
-    generalize_proofs _ h
-    exact (eqToIso h).isIso_hom
+    rw [← eqToIso.hom]
+    exact Iso.isIso_hom _
   exact ConcreteCategory.bijective_of_isIso _
 
 /-- **The comparison map `d(Hom(F, G)) ⟶ Hom(d(F), d(G))`** of the restriction
@@ -211,15 +209,15 @@ theorem bijective_chartInternalHomComparison_app_of_isAffine
         (show ((restrFun (Space.smallEtaleRingedSite B S hS U hU).O.obj
           V).obj (spaceChartRestriction B S hS 𝒳 U hU f F).val).obj T from m)).symm
     have hgP : ∀ k : Module.BaseChange.Relations (fibredSectionRing B S hS 𝒳.val.val.p x)
-        (F.val.obj (op x)), (k.1.sum fun i r ↦ r • gP i) = 0 := fun k ↦ by
-      calc (k.1.sum fun i r ↦ r • gP i) = k.1.sum fun i r ↦ gP (r • i) :=
+        (F.val.obj (op x)), (k.val.sum fun i r ↦ r • gP i) = 0 := fun k ↦ by
+      calc (k.val.sum fun i r ↦ r • gP i) = k.val.sum fun i r ↦ gP (r • i) :=
             Finset.sum_congr rfl fun i _ ↦ hlin _ _
-        _ = gP (k.1.sum fun i r ↦ r • i) := (map_finsuppSum ψT.hom _ _).symm
-        _ = 0 := by rw [k.2]; exact map_zero ψT.hom
+        _ = gP (k.val.sum fun i r ↦ r • i) := (map_finsuppSum ψT.hom _ _).symm
+        _ = 0 := by rw [k.property]; exact map_zero ψT.hom
     obtain ⟨α', hα'⟩ := Stacks.SheafOfModules.FreeSheafification.exists_hom_of_terminal
       (Over.mk (𝟙 x)) (Over.isTerminalMkId x) (F.over x) (F.val.obj (op x))
       (Module.BaseChange.Relations (fibredSectionRing B S hS 𝒳.val.val.p x) (F.val.obj (op x)))
-      (fun i ↦ i) (fun k ↦ k.1) (fun k ↦ k.2) hgenX hrelX (G.over x) gP hgP
+      (fun i ↦ i) (fun k ↦ k.val) (fun k ↦ k.property) hgenX hrelX (G.over x) gP hgP
     refine ⟨α'.val, ?_⟩
     have := Space.smallEtaleRingedSite_hasSheafify_over B S hS U hU V
     have := Space.smallEtaleRingedSite_wEqualsLocallyBijective_over B S hS U hU V

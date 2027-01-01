@@ -26,6 +26,13 @@ are compared with those on the small étale sites by
   the point form of Stacks 0CTM, given the descent of perfect objects.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -71,8 +78,6 @@ theorem nonempty_pushforwardPullbackToBaseRingIso_of_isPullback {S : Scheme.{u}}
 section Perfect
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
@@ -87,11 +92,11 @@ theorem isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_isProper
       ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
           ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).Modules,
         (spacesEtaleModelRingedTopos B _ hZ
-          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).toRingedSite.IsPerfect E →
+          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).IsPerfect E →
         ∃ (i : I) (_ : D.base ≤ i) (Eᵢ : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
             ⟨D.system.obj (op i), D.algebraicSpace i⟩).Modules),
           (spacesEtaleModelRingedTopos B _ hZ
-            ⟨D.system.obj (op i), D.algebraicSpace i⟩).toRingedSite.IsPerfect Eᵢ ∧
+            ⟨D.system.obj (op i), D.algebraicSpace i⟩).IsPerfect Eᵢ ∧
           Nonempty ((derivedPullback (spacesEtaleModelHom B _ hZ
             (ObjectProperty.homMk (D.limitCone.π.app (op i)) :
               (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B _ hZ) ⟶
@@ -101,8 +106,8 @@ theorem isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_isProper
     (f : X ⟶ schemeSpace T) (hf : IsProper B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (hflat : IsFlat B S hS f.hom)
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
-    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
+    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E) :=
   isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_noetherianModels hZ hdescent
     (fun _ _ _ _ f f₀ g j hT hT₀ sq =>

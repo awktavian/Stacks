@@ -20,8 +20,8 @@ algebra is `Crystalline.cosimplicialDoubleComplexRowComparisonHomologyIso`, whic
 degeneration of `StacksFrontier/Algebra/Homology/TotalDegeneration.lean` and the second one from a
 *rowwise comparison* rather than a rowwise vanishing; what remains are its four inputs, kept as
 named hypotheses.  [Stacks, Tag 07LG] itself is
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`SmallSite/CrystalDeRhamComputesCohomology.lean`, which supplies those inputs for the cosimplicial
+`...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`SmallSite/CrystalDeRhamDerived07LG.lean`, which supplies those inputs for the cosimplicial
 pair `...SmallSite.crystalCosimplicialPair` of a crystal.
 
 ## The named hypotheses, and what each is
@@ -167,8 +167,8 @@ library proves on the small site, and hypothesis (2) by
   `Crystalline.CosimplicialCompletedPair.rowZeroHomologyIso`, so what is left of `hrow0` is
   exactly that ring isomorphism carried through the completion, the forms and the completed
   tensor product.  `hcolumn0` is the column `a = 0`, which is
-  `M(•)`: that is entry 6 in the list of missing inputs of `SmallSite/AffineCohomology.lean`, and it is the one
-  place the crystal property enters, so `hcolumn0` is stated as a *consequence* of
+  `M(•)`: that is entry 6 in the list of missing inputs of `SmallSite/AffineCohomology.lean`, and
+  it is the one place the crystal property enters, so `hcolumn0` is stated as a *consequence* of
   `...SmallSite.IsCrystalLevelQuotient` rather than unconditionally.
 
   For a `K` built as `Crystalline.CosimplicialCompletedPair.doubleComplex` the first half of
@@ -207,8 +207,8 @@ cosimplicial object on `rowTarget` identifies it with the cohomology of its row 
 them is the comparison `hcomp` asked for.
 
 **No tag attribute is placed**: the statement below is a reduction with named hypotheses.
-[Stacks, Tag 07LG] is `...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`SmallSite/CrystalDeRhamComputesCohomology.lean`, proved through the cosimplicial pair
+[Stacks, Tag 07LG] is `...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`SmallSite/CrystalDeRhamDerived07LG.lean`, proved through the cosimplicial pair
 `...SmallSite.crystalCosimplicialPair` of a general crystal.
 
 ## Main result
@@ -224,6 +224,13 @@ them is the comparison `hcomp` asked for.
 * [Stacks Project, Lemma 60.19.3, Tag 07LF](https://stacks.math.columbia.edu/tag/07LF)
 * [Stacks Project, Lemma 60.21.2, Tag 07LD](https://stacks.math.columbia.edu/tag/07LD)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 
@@ -293,15 +300,15 @@ public theorem computes07LG_of_doubleComplex
             (hsq F hF)).homology j) ≅
         ((cosimplicialDoubleComplexFunctor.obj (K F hF)).flip.X 0).homology (j : ℤ)))
     (hcolumn0 : ∀ (F : SheafOfModules.{u} (structureSheaf S)) (hF : F.IsQuasicoherentOnSite),
-      IsCrystalLevelQuotient (wholeSpaceSystem S hp) (abelianSheaf F).val
+      IsCrystalLevelQuotient (wholeSpaceSystem S hp) (abelianSheaf F).obj
           (wholeSpaceLevelExponent hp) →
         ∀ j : ℕ, Nonempty (((alternatingCofaceMapComplex AddCommGrpCat.{u + 1}).obj
             ((K F hF).X 0)).homology j ≅
           (sectionsComplex (wholeSpaceSystem S hp) (abelianSheaf F).obj).homology j))
     (hker : ∀ (F : SheafOfModules.{u} (structureSheaf S)) (_hF : F.IsQuasicoherentOnSite)
-      (n e : ℕ) (x : (abelianSheaf F).val.obj
+      (n e : ℕ) (x : (abelianSheaf F).obj.obj
         (op (((wholeSpaceSystem S hp).obj (op ⦋n⦌)).obj (e + 1)))),
-      levelMap (wholeSpaceSystem S hp) (abelianSheaf F).val n e x = 0 →
+      levelMap (wholeSpaceSystem S hp) (abelianSheaf F).obj n e x = 0 →
         ∃ y, x = S.p ^ wholeSpaceLevelExponent hp e • y) :
     Computes07LG S A Dr g Om der p dx wedge deRham hleib hp R h07IT hsq := by
   refine computes07LG_of_sectionsComplexHomologyIso S A Dr g Om der p dx wedge deRham hleib hp R

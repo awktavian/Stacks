@@ -3,6 +3,7 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Quotient.PreEquivalenceRelation
 public import StacksFrontier.AlgebraicGeometry.Spaces.Topologies.FppfCoverings
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Restricting a pre-relation and the quotient sheaf of the restriction
@@ -112,7 +113,7 @@ theorem isPreEquivalenceRelation_restrict (g : U' ⟶ U) (hj : IsPreEquivalenceR
   intro T b
   have hg : g.left ≫ U.hom = U'.hom := Over.w g
   let Tb : Over Z := Over.mk b
-  let pointHom : ∀ {V : Over Z}, TestPoint T b V → (Tb ⟶ V) := fun x ↦ Over.homMk x.1 x.2
+  let pointHom : ∀ {V : Over Z}, TestPoint T b V → (Tb ⟶ V) := fun x ↦ Over.homMk x.val x.property
   have liftRel : ∀ {x y : TestPoint T b U'},
       j.Rel b (mapTestPoint g x) (mapTestPoint g y) → (restrict j g).Rel b x y := by
     rintro x y ⟨r, hr₁, hr₂⟩
@@ -305,7 +306,7 @@ theorem restrictQuotientSheafMap_mono (j : PreRelation R U) (g : U' ⟶ U)
     intro x y hxy
     obtain ⟨𝒰, hxrep⟩ := exists_local_toQuotientSheaf_preimage hU' j' T.unop x
     obtain ⟨𝒱, hyrep⟩ := exists_local_toQuotientSheaf_preimage hU' j' T.unop y
-    let 𝒲 : J.Cover T.unop := ⟨𝒰.1 ⊓ 𝒱.1, J.intersection_covering 𝒰.2 𝒱.2⟩
+    let 𝒲 : J.Cover T.unop := ⟨𝒰.val ⊓ 𝒱.val, J.intersection_covering 𝒰.property 𝒱.property⟩
     have hlocalArrows : ∀ I : 𝒲.Arrow,
         (quotientSheaf j').obj.map I.f.op x = (quotientSheaf j').obj.map I.f.op y := by
       intro I
@@ -341,7 +342,7 @@ theorem restrictQuotientSheafMap_mono (j : PreRelation R U) (g : U' ⟶ U)
         _ = (toQuotientSheaf j').app (op I.Y) b :=
             (toQuotientSheaf_eq_iff_locally_related j' hj' I.Y a b).2 ⟨E, hE, hrel'⟩
         _ = _ := hyb.symm
-    exact (quotientSheaf j').property.isSeparated T.unop 𝒲.1 𝒲.2 x y
+    exact (quotientSheaf j').property.isSeparated T.unop 𝒲.val 𝒲.property x y
       fun Y f hf ↦ hlocalArrows ⟨Y, f, hf⟩
   exact Sheaf.Hom.mono_of_presheaf_mono J (Type u) q
 

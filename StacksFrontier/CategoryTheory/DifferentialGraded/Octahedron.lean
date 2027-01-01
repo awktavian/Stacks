@@ -93,127 +93,127 @@ private theorem connectingHom_natural_raw
     (E : GradedSplitShortExact (A := A) x y z)
     (E' : GradedSplitShortExact (A := A) x' y' z')
     (u : A.Cocycle x x') (v : A.Cocycle y y') (w : A.Cocycle z z')
-    (hu : A.comp (by omega : (0 : ℤ) + 0 = 0) v.1 E.a.1 =
-      A.comp (by omega : (0 : ℤ) + 0 = 0) E'.a.1 u.1)
-    (hw : A.comp (by omega : (0 : ℤ) + 0 = 0) E'.b.1 v.1 =
-      A.comp (by omega : (0 : ℤ) + 0 = 0) w.1 E.b.1) :
+    (hu : A.comp (by omega : (0 : ℤ) + 0 = 0) v.val E.a.val =
+      A.comp (by omega : (0 : ℤ) + 0 = 0) E'.a.val u.val)
+    (hw : A.comp (by omega : (0 : ℤ) + 0 = 0) E'.b.val v.val =
+      A.comp (by omega : (0 : ℤ) + 0 = 0) w.val E.b.val) :
     A.comp (by omega : (1 : ℤ) + 0 = 1)
-        (GradedSplitShortExact.connectingHom E') w.1 -
-      A.comp (by omega : (0 : ℤ) + 1 = 1) u.1
+        (GradedSplitShortExact.connectingHom E') w.val -
+      A.comp (by omega : (0 : ℤ) + 1 = 1) u.val
         (GradedSplitShortExact.connectingHom E) =
       A.d (-(A.comp (by omega : (0 : ℤ) + 0 = 0)
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) E'.π v.1) E.s)) := by
-  have hπa' : E'.a.1 ≫₀ E'.π = A.id x' := E'.π_a
-  have hbs : E.s ≫₀ E.b.1 = A.id z := E.b_s
-  have hsplit : E.π ≫₀ E.a.1 + E.b.1 ≫₀ E.s = A.id y := E.a_π_add_s_b
-  have hproj : v.1 ≫₀ E'.π = E.π ≫₀ u.1 +
-      E.b.1 ≫₀ (E.s ≫₀ (v.1 ≫₀ E'.π)) := by
-    have h := congrArg (fun t : A.Hom y y 0 => t ≫₀ (v.1 ≫₀ E'.π)) hsplit
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) E'.π v.val) E.s)) := by
+  have hπa' : E'.a.val ≫₀ E'.π = A.id x' := E'.π_a
+  have hbs : E.s ≫₀ E.b.val = A.id z := E.b_s
+  have hsplit : E.π ≫₀ E.a.val + E.b.val ≫₀ E.s = A.id y := E.a_π_add_s_b
+  have hproj : v.val ≫₀ E'.π = E.π ≫₀ u.val +
+      E.b.val ≫₀ (E.s ≫₀ (v.val ≫₀ E'.π)) := by
+    have h := congrArg (fun t : A.Hom y y 0 => t ≫₀ (v.val ≫₀ E'.π)) hsplit
     rw [add_comp0, id_comp0] at h
-    have hu' : E.a.1 ≫₀ v.1 = u.1 ≫₀ E'.a.1 := by
+    have hu' : E.a.val ≫₀ v.val = u.val ≫₀ E'.a.val := by
       simpa [comp0] using hu
-    have hfirst : (E.π ≫₀ E.a.1) ≫₀ (v.1 ≫₀ E'.π) =
-        E.π ≫₀ u.1 := by
+    have hfirst : (E.π ≫₀ E.a.val) ≫₀ (v.val ≫₀ E'.π) =
+        E.π ≫₀ u.val := by
       calc
-        (E.π ≫₀ E.a.1) ≫₀ (v.1 ≫₀ E'.π) =
-            E.π ≫₀ (E.a.1 ≫₀ (v.1 ≫₀ E'.π)) := comp0_assoc _ _ _
-        _ = E.π ≫₀ ((E.a.1 ≫₀ v.1) ≫₀ E'.π) := by
-          rw [(comp0_assoc E.a.1 v.1 E'.π).symm]
-        _ = E.π ≫₀ ((u.1 ≫₀ E'.a.1) ≫₀ E'.π) := by rw [hu']
-        _ = E.π ≫₀ u.1 := by rw [comp0_assoc, hπa', comp0_id]
-    have hsecond : (E.b.1 ≫₀ E.s) ≫₀ (v.1 ≫₀ E'.π) =
-        E.b.1 ≫₀ (E.s ≫₀ (v.1 ≫₀ E'.π)) := comp0_assoc _ _ _
+        (E.π ≫₀ E.a.val) ≫₀ (v.val ≫₀ E'.π) =
+            E.π ≫₀ (E.a.val ≫₀ (v.val ≫₀ E'.π)) := comp0_assoc _ _ _
+        _ = E.π ≫₀ ((E.a.val ≫₀ v.val) ≫₀ E'.π) := by
+          rw [(comp0_assoc E.a.val v.val E'.π).symm]
+        _ = E.π ≫₀ ((u.val ≫₀ E'.a.val) ≫₀ E'.π) := by rw [hu']
+        _ = E.π ≫₀ u.val := by rw [comp0_assoc, hπa', comp0_id]
+    have hsecond : (E.b.val ≫₀ E.s) ≫₀ (v.val ≫₀ E'.π) =
+        E.b.val ≫₀ (E.s ≫₀ (v.val ≫₀ E'.π)) := comp0_assoc _ _ _
     simpa only [hfirst, hsecond] using h.symm
-  have hws : w.1 = (E.s ≫₀ v.1) ≫₀ E'.b.1 := by
-    have hw' : v.1 ≫₀ E'.b.1 = E.b.1 ≫₀ w.1 := by
+  have hws : w.val = (E.s ≫₀ v.val) ≫₀ E'.b.val := by
+    have hw' : v.val ≫₀ E'.b.val = E.b.val ≫₀ w.val := by
       simpa [comp0] using hw
     calc
-      w.1 = A.id z ≫₀ w.1 := (id_comp0 w.1).symm
-      _ = (E.s ≫₀ E.b.1) ≫₀ w.1 := by rw [hbs]
-      _ = E.s ≫₀ (E.b.1 ≫₀ w.1) := comp0_assoc E.s E.b.1 w.1
-      _ = E.s ≫₀ (v.1 ≫₀ E'.b.1) := by
+      w.val = A.id z ≫₀ w.val := (id_comp0 w.val).symm
+      _ = (E.s ≫₀ E.b.val) ≫₀ w.val := by rw [hbs]
+      _ = E.s ≫₀ (E.b.val ≫₀ w.val) := comp0_assoc E.s E.b.val w.val
+      _ = E.s ≫₀ (v.val ≫₀ E'.b.val) := by
         rw [← hw']
-      _ = (E.s ≫₀ v.1) ≫₀ E'.b.1 := (comp0_assoc E.s v.1 E'.b.1).symm
-  have hbd : A.comp (by lia : (0 : ℤ) + 1 = 1) E.b.1 (A.d E.s) = 0 := by
+      _ = (E.s ≫₀ v.val) ≫₀ E'.b.val := (comp0_assoc E.s v.val E'.b.val).symm
+  have hbd : A.comp (by lia : (0 : ℤ) + 1 = 1) E.b.val (A.d E.s) = 0 := by
     have h := congrArg A.d hbs
     rw [A.d_id] at h
-    change A.d (A.comp (by lia : (0 : ℤ) + 0 = 0) E.b.1 E.s) = 0 at h
-    rw [A.leibniz (by lia : (0 : ℤ) + 0 = 0) E.b.1 E.s,
-      E.b.2, A.comp_zero_left] at h
+    change A.d (A.comp (by lia : (0 : ℤ) + 0 = 0) E.b.val E.s) = 0 at h
+    rw [A.leibniz (by lia : (0 : ℤ) + 0 = 0) E.b.val E.s,
+      E.b.property, A.comp_zero_left] at h
     simpa [Int.natAbs] using h
   have hprojD :
       A.comp (by lia : (0 : ℤ) + 1 = 1) (A.comp (by lia : (0 : ℤ) + 0 = 0)
-        E'.π v.1) (A.d E.s) =
+        E'.π v.val) (A.d E.s) =
       A.comp (by lia : (0 : ℤ) + 1 = 1)
-        (A.comp (by lia : (0 : ℤ) + 0 = 0) u.1 E.π) (A.d E.s) := by
+        (A.comp (by lia : (0 : ℤ) + 0 = 0) u.val E.π) (A.d E.s) := by
     have h := congrArg (fun f : A.Hom y x' 0 =>
       A.comp (by lia : (0 : ℤ) + 1 = 1) f (A.d E.s)) hproj
     rw [A.comp_add_left] at h
     have hkill : A.comp (by lia : (0 : ℤ) + 1 = 1)
-        (E.b.1 ≫₀ (E.s ≫₀ (v.1 ≫₀ E'.π))) (A.d E.s) = 0 := by
+        (E.b.val ≫₀ (E.s ≫₀ (v.val ≫₀ E'.π))) (A.d E.s) = 0 := by
       change A.comp (by lia : (0 : ℤ) + 1 = 1)
           (A.comp (by lia : (0 : ℤ) + 0 = 0)
             (A.comp (by lia : (0 : ℤ) + 0 = 0)
-              (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.1) E.s) E.b.1)
+              (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.val) E.s) E.b.val)
           (A.d E.s) = 0
       calc
         A.comp (by lia : (0 : ℤ) + 1 = 1)
             (A.comp (by lia : (0 : ℤ) + 0 = 0)
               (A.comp (by lia : (0 : ℤ) + 0 = 0)
-                (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.1) E.s)
-              E.b.1)
+                (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.val) E.s)
+              E.b.val)
             (A.d E.s) = A.comp (by lia : (0 : ℤ) + 1 = 1)
               (A.comp (by lia : (0 : ℤ) + 0 = 0)
-                (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.1) E.s)
-              (A.comp (by lia : (0 : ℤ) + 1 = 1) E.b.1 (A.d E.s)) :=
+                (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.val) E.s)
+              (A.comp (by lia : (0 : ℤ) + 1 = 1) E.b.val (A.d E.s)) :=
               (A.assoc (by lia : (0 : ℤ) + 1 = 1)
                 (by lia : (0 : ℤ) + 1 = 1) (by lia : (0 : ℤ) + 0 = 0)
                 (by lia : (0 : ℤ) + 1 = 1)
                 (A.comp (by lia : (0 : ℤ) + 0 = 0)
-                  (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.1) E.s)
-                E.b.1 (A.d E.s)).symm
+                  (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.val) E.s)
+                E.b.val (A.d E.s)).symm
         _ = 0 := by rw [hbd, A.comp_zero_right]
     rw [hkill, add_zero] at h
     simpa only [comp0] using h
   have hdeltaW :
       A.comp (by lia : (1 : ℤ) + 0 = 1)
-          (GradedSplitShortExact.connectingHom E') w.1 =
+          (GradedSplitShortExact.connectingHom E') w.val =
         A.comp (by lia : (1 : ℤ) + 0 = 1)
-          (A.d (-E'.π)) (A.comp (by lia : (0 : ℤ) + 0 = 0) v.1 E.s) := by
+          (A.d (-E'.π)) (A.comp (by lia : (0 : ℤ) + 0 = 0) v.val E.s) := by
     rw [hws]
     change A.comp (by lia : (1 : ℤ) + 0 = 1)
         (GradedSplitShortExact.connectingHom E')
         (A.comp (by lia : (0 : ℤ) + 0 = 0)
-          E'.b.1 (A.comp (by lia : (0 : ℤ) + 0 = 0) v.1 E.s)) = _
+          E'.b.val (A.comp (by lia : (0 : ℤ) + 0 = 0) v.val E.s)) = _
     rw [A.assoc (by lia : (0 : ℤ) + 0 = 0)
       (by lia : (1 : ℤ) + 0 = 1) (by lia : (1 : ℤ) + 0 = 1)
-      (by lia : (1 : ℤ) + 0 = 1) (GradedSplitShortExact.connectingHom E') E'.b.1
-        (A.comp (by lia : (0 : ℤ) + 0 = 0) v.1 E.s),
+      (by lia : (1 : ℤ) + 0 = 1) (GradedSplitShortExact.connectingHom E') E'.b.val
+        (A.comp (by lia : (0 : ℤ) + 0 = 0) v.val E.s),
       ← GradedSplitShortExact.connectingHom_comp E']
   have hder : A.d (A.comp (by lia : (0 : ℤ) + 0 = 0)
-      (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.1) E.s) =
+      (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.val) E.s) =
       A.comp (by lia : (1 : ℤ) + 0 = 1) (A.d E'.π)
-          (A.comp (by lia : (0 : ℤ) + 0 = 0) v.1 E.s) +
+          (A.comp (by lia : (0 : ℤ) + 0 = 0) v.val E.s) +
         A.comp (by lia : (0 : ℤ) + 1 = 1)
-          (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.1) (A.d E.s) := by
+          (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.val) (A.d E.s) := by
     rw [A.leibniz (by lia : (0 : ℤ) + 0 = 0)
-      (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.1) E.s,
-      A.leibniz (by lia : (0 : ℤ) + 0 = 0) E'.π v.1,
-      v.2, A.comp_zero_right]
+      (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.val) E.s,
+      A.leibniz (by lia : (0 : ℤ) + 0 = 0) E'.π v.val,
+      v.property, A.comp_zero_right]
     simp only [Int.natAbs, pow_zero, one_smul, add_zero]
     rw [(A.assoc (by lia : (0 : ℤ) + 0 = 0)
       (by lia : (1 : ℤ) + 0 = 1) (by lia : (1 : ℤ) + 0 = 1)
-      (by lia : (1 : ℤ) + 0 = 1) (A.d E'.π) v.1 E.s).symm]
+      (by lia : (1 : ℤ) + 0 = 1) (A.d E'.π) v.val E.s).symm]
   have hconnAssoc :
-      A.comp (by lia : (0 : ℤ) + 1 = 1) u.1
+      A.comp (by lia : (0 : ℤ) + 1 = 1) u.val
           (GradedSplitShortExact.connectingHom E) =
         A.comp (by lia : (0 : ℤ) + 1 = 1)
-          (A.comp (by lia : (0 : ℤ) + 0 = 0) u.1 E.π) (A.d E.s) := by
-    change A.comp (by lia : (0 : ℤ) + 1 = 1) u.1
+          (A.comp (by lia : (0 : ℤ) + 0 = 0) u.val E.π) (A.d E.s) := by
+    change A.comp (by lia : (0 : ℤ) + 1 = 1) u.val
         (A.comp (by lia : (0 : ℤ) + (0 + 1) = 1) E.π (A.d E.s)) = _
     exact A.assoc (by lia : (0 : ℤ) + 1 = 1)
       (by lia : (0 : ℤ) + 1 = 1) (by lia : (0 : ℤ) + 0 = 0)
-      (by lia : (0 : ℤ) + 1 = 1) u.1 E.π (A.d E.s)
+      (by lia : (0 : ℤ) + 1 = 1) u.val E.π (A.d E.s)
   rw [hdeltaW, d_neg_eq, d_neg_eq, hder, dg_comp_neg_left, hprojD, hconnAssoc]
   abel_nf
 
@@ -223,10 +223,10 @@ private theorem connectingHom_natural_classes
     (E : GradedSplitShortExact (A := A) x y z)
     (E' : GradedSplitShortExact (A := A) x' y' z')
     (u : A.Cocycle x x') (v : A.Cocycle y y') (w : A.Cocycle z z')
-    (hu : A.comp (by omega : (0 : ℤ) + 0 = 0) v.1 E.a.1 =
-      A.comp (by omega : (0 : ℤ) + 0 = 0) E'.a.1 u.1)
-    (hw : A.comp (by omega : (0 : ℤ) + 0 = 0) E'.b.1 v.1 =
-      A.comp (by omega : (0 : ℤ) + 0 = 0) w.1 E.b.1) :
+    (hu : A.comp (by omega : (0 : ℤ) + 0 = 0) v.val E.a.val =
+      A.comp (by omega : (0 : ℤ) + 0 = 0) E'.a.val u.val)
+    (hw : A.comp (by omega : (0 : ℤ) + 0 = 0) E'.b.val v.val =
+      A.comp (by omega : (0 : ℤ) + 0 = 0) w.val E.b.val) :
     Quotient.mk (A.homotopySetoid z ((S.shiftFunctor 1).obj x'))
         (A.compCocycle (S.connectingCocycle E') w) =
       Quotient.mk (A.homotopySetoid z ((S.shiftFunctor 1).obj x'))
@@ -234,7 +234,7 @@ private theorem connectingHom_natural_classes
           (S.connectingCocycle E)) := by
   let t : A.Hom z x' 0 :=
     A.comp (by lia : (0 : ℤ) + 0 = 0)
-      (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.1) E.s
+      (A.comp (by lia : (0 : ℤ) + 0 = 0) E'.π v.val) E.s
   let t' : A.Hom z x' (-1 + 1) := by simpa using t
   let h : A.Hom z ((S.shiftFunctor 1).obj x') (-1) :=
     S.toShift 1 z x' (-1) t'
@@ -244,27 +244,27 @@ private theorem connectingHom_natural_classes
   have hshiftL :
       S.toShift 1 z x' 0
           (A.comp (by lia : (1 : ℤ) + 0 = 1)
-            (GradedSplitShortExact.connectingHom E') w.1) =
+            (GradedSplitShortExact.connectingHom E') w.val) =
         A.comp (by lia : (0 : ℤ) + 0 = 0)
-          (S.connectingCocycle E').1 w.1 := by
+          (S.connectingCocycle E').val w.val := by
     exact S.toShift_comp_right (n := 1) (m := 0) (l := 0)
-      (GradedSplitShortExact.connectingHom E') w.1
+      (GradedSplitShortExact.connectingHom E') w.val
   have hshiftR :
       S.toShift 1 z x' 0
-          (A.comp (by lia : (0 : ℤ) + 1 = 1) u.1
+          (A.comp (by lia : (0 : ℤ) + 1 = 1) u.val
             (GradedSplitShortExact.connectingHom E)) =
         A.comp (by lia : (0 : ℤ) + 0 = 0)
-          ((S.shiftFunctor 1).map u.1)
-          (S.connectingCocycle E).1 := by
+          ((S.shiftFunctor 1).map u.val)
+          (S.connectingCocycle E).val := by
     change S.toShift 1 z x' 0
-        (A.comp (by lia : (0 : ℤ) + 1 = 1) u.1
+        (A.comp (by lia : (0 : ℤ) + 1 = 1) u.val
           (GradedSplitShortExact.connectingHom E)) =
       A.comp (by lia : (0 : ℤ) + 0 = 0)
-        ((S.shiftFunctor 1).map u.1)
+        ((S.shiftFunctor 1).map u.val)
         (S.toShift 1 z x 0 (GradedSplitShortExact.connectingHom E))
     simpa [Int.natAbs] using
       (S.toShift_comp_left (n := 1) (m := 0) (l := 0)
-        u.1 (GradedSplitShortExact.connectingHom E))
+        u.val (GradedSplitShortExact.connectingHom E))
   have hshiftD :
       S.toShift 1 z x' 0 (A.d (-t)) = A.d h := by
     have ht := S.toShift_d 1 z x' (-1) (-t')
@@ -283,9 +283,9 @@ private theorem connectingHom_natural_classes
         (S.connectingCocycle E)) := by
     refine ⟨h, ?_⟩
     change A.comp (by lia : (0 : ℤ) + 0 = 0)
-        (S.connectingCocycle E').1 w.1 -
+        (S.connectingCocycle E').val w.val -
       A.comp (by lia : (0 : ℤ) + 0 = 0)
-        ((S.shiftFunctor 1).map u.1) (S.connectingCocycle E).1 =
+        ((S.shiftFunctor 1).map u.val) (S.connectingCocycle E).val =
       A.d h
     rw [← hshiftL, ← hshiftR]
     exact hmap
@@ -297,48 +297,48 @@ private theorem compositeProjection_closed
     (E₃ : GradedSplitShortExact (A := A) y z q₃)
     (E₄ : GradedSplitShortExact (A := A) q₁ q₂ q₃)
     (hδ : GradedSplitShortExact.connectingHom E₄ =
-      A.comp (by omega : (0 : ℤ) + 1 = 1) E₁.b.1
+      A.comp (by omega : (0 : ℤ) + 1 = 1) E₁.b.val
         (GradedSplitShortExact.connectingHom E₃)) :
-    A.d (E₃.π ≫₀ (E₁.b.1 ≫₀ E₄.a.1) + E₃.b.1 ≫₀ E₄.s) = 0 := by
+    A.d (E₃.π ≫₀ (E₁.b.val ≫₀ E₄.a.val) + E₃.b.val ≫₀ E₄.s) = 0 := by
   have hpi : A.d E₃.π =
       -A.comp (by lia : (1 : ℤ) + 0 = 1)
-        (GradedSplitShortExact.connectingHom E₃) E₃.b.1 := by
+        (GradedSplitShortExact.connectingHom E₃) E₃.b.val := by
     have heq := GradedSplitShortExact.connectingHom_comp E₃
     rw [d_neg_eq] at heq
     rw [heq, neg_neg]
   have hmid : A.d
-      (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.1 E₁.b.1) = 0 := by
-    rw [A.leibniz (by lia : (0 : ℤ) + 0 = 0) E₄.a.1 E₁.b.1,
-      E₄.a.2, E₁.b.2]
+      (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.val E₁.b.val) = 0 := by
+    rw [A.leibniz (by lia : (0 : ℤ) + 0 = 0) E₄.a.val E₁.b.val,
+      E₄.a.property, E₁.b.property]
     simp
   have hfirst :
       A.d (A.comp (by lia : (0 : ℤ) + 0 = 0)
-        (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.1 E₁.b.1) E₃.π) =
+        (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.val E₁.b.val) E₃.π) =
       A.comp (by lia : (0 : ℤ) + 1 = 1)
-        (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.1 E₁.b.1) (A.d E₃.π) := by
+        (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.val E₁.b.val) (A.d E₃.π) := by
     rw [A.leibniz (by lia : (0 : ℤ) + 0 = 0)
-      (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.1 E₁.b.1) E₃.π,
+      (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.val E₁.b.val) E₃.π,
       hmid]
     simp
   have hsecond :
-      A.d (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.s E₃.b.1) =
-      A.comp (by lia : (1 : ℤ) + 0 = 1) (A.d E₄.s) E₃.b.1 := by
-    simp [A.leibniz, E₃.b.2, pow_zero, A.comp_zero_right]
+      A.d (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.s E₃.b.val) =
+      A.comp (by lia : (1 : ℤ) + 0 = 1) (A.d E₄.s) E₃.b.val := by
+    simp [A.leibniz, E₃.b.property, pow_zero, A.comp_zero_right]
   rw [A.d_add]
   change A.d (A.comp (by lia : (0 : ℤ) + 0 = 0)
-      (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.1 E₁.b.1) E₃.π) +
-    A.d (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.s E₃.b.1) = 0
+      (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.val E₁.b.val) E₃.π) +
+    A.d (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.s E₃.b.val) = 0
   rw [hfirst, hsecond, hpi, ← GradedSplitShortExact.comp_connectingHom E₄, hδ]
   simp only [dg_comp_neg_right]
   have h₁ := A.assoc (by lia : (0 : ℤ) + 1 = 1)
     (by lia : (0 : ℤ) + 1 = 1) (by lia : (0 : ℤ) + 0 = 0)
-    (by lia : (0 : ℤ) + 1 = 1) E₄.a.1 E₁.b.1
+    (by lia : (0 : ℤ) + 1 = 1) E₄.a.val E₁.b.val
       (GradedSplitShortExact.connectingHom E₃)
   have h₂ := A.assoc (by lia : (1 : ℤ) + 0 = 1)
     (by lia : (0 : ℤ) + 1 = 1) (by lia : (0 : ℤ) + 1 = 1)
     (by lia : (1 : ℤ) + 0 = 1)
-      (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.1 E₁.b.1)
-      (GradedSplitShortExact.connectingHom E₃) E₃.b.1
+      (A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.val E₁.b.val)
+      (GradedSplitShortExact.connectingHom E₃) E₃.b.val
   rw [h₁, ← h₂]
   abel
 
@@ -350,67 +350,67 @@ private theorem composeGradedSplitShortExact
     (E₃ : GradedSplitShortExact (A := A) y z q₃)
     (E₄ : GradedSplitShortExact (A := A) q₁ q₂ q₃)
     (hclosed : A.d
-      (E₃.π ≫₀ (E₁.b.1 ≫₀ E₄.a.1) + E₃.b.1 ≫₀ E₄.s) = 0) :
+      (E₃.π ≫₀ (E₁.b.val ≫₀ E₄.a.val) + E₃.b.val ≫₀ E₄.s) = 0) :
     ∃ E₂ : GradedSplitShortExact (A := A) x z q₂,
-      E₂.a.1 = A.comp (by rfl : (0 : ℤ) + 0 = 0) E₃.a.1 E₁.a.1 ∧
-      E₁.b.1 ≫₀ E₄.a.1 = E₃.a.1 ≫₀ E₂.b.1 ∧
-      E₂.b.1 ≫₀ E₄.b.1 = E₃.b.1 := by
-  have hπa₁ : E₁.a.1 ≫₀ E₁.π = A.id x := E₁.π_a
-  have hbs₁ : E₁.s ≫₀ E₁.b.1 = A.id q₁ := E₁.b_s
+      E₂.a.val = A.comp (by rfl : (0 : ℤ) + 0 = 0) E₃.a.val E₁.a.val ∧
+      E₁.b.val ≫₀ E₄.a.val = E₃.a.val ≫₀ E₂.b.val ∧
+      E₂.b.val ≫₀ E₄.b.val = E₃.b.val := by
+  have hπa₁ : E₁.a.val ≫₀ E₁.π = A.id x := E₁.π_a
+  have hbs₁ : E₁.s ≫₀ E₁.b.val = A.id q₁ := E₁.b_s
   have hπs₁ : E₁.s ≫₀ E₁.π = 0 := E₁.π_s
-  have hsplit₁ : E₁.π ≫₀ E₁.a.1 + E₁.b.1 ≫₀ E₁.s = A.id y := E₁.a_π_add_s_b
-  have hπa₃ : E₃.a.1 ≫₀ E₃.π = A.id y := E₃.π_a
-  have hbs₃ : E₃.s ≫₀ E₃.b.1 = A.id q₃ := E₃.b_s
+  have hsplit₁ : E₁.π ≫₀ E₁.a.val + E₁.b.val ≫₀ E₁.s = A.id y := E₁.a_π_add_s_b
+  have hπa₃ : E₃.a.val ≫₀ E₃.π = A.id y := E₃.π_a
+  have hbs₃ : E₃.s ≫₀ E₃.b.val = A.id q₃ := E₃.b_s
   have hπs₃ : E₃.s ≫₀ E₃.π = 0 := E₃.π_s
-  have hsplit₃ : E₃.π ≫₀ E₃.a.1 + E₃.b.1 ≫₀ E₃.s = A.id z := E₃.a_π_add_s_b
-  have hπa₄ : E₄.a.1 ≫₀ E₄.π = A.id q₁ := E₄.π_a
-  have hbs₄ : E₄.s ≫₀ E₄.b.1 = A.id q₃ := E₄.b_s
+  have hsplit₃ : E₃.π ≫₀ E₃.a.val + E₃.b.val ≫₀ E₃.s = A.id z := E₃.a_π_add_s_b
+  have hπa₄ : E₄.a.val ≫₀ E₄.π = A.id q₁ := E₄.π_a
+  have hbs₄ : E₄.s ≫₀ E₄.b.val = A.id q₃ := E₄.b_s
   have hπs₄ : E₄.s ≫₀ E₄.π = 0 := E₄.π_s
-  have hsplit₄ : E₄.π ≫₀ E₄.a.1 + E₄.b.1 ≫₀ E₄.s = A.id q₂ := E₄.a_π_add_s_b
-  have hab₁ : E₁.a.1 ≫₀ E₁.b.1 = 0 := by
+  have hsplit₄ : E₄.π ≫₀ E₄.a.val + E₄.b.val ≫₀ E₄.s = A.id q₂ := E₄.a_π_add_s_b
+  have hab₁ : E₁.a.val ≫₀ E₁.b.val = 0 := by
     simpa [comp0] using GradedSplitShortExact.comp_zero E₁
-  have hab₃ : E₃.a.1 ≫₀ E₃.b.1 = 0 := by
+  have hab₃ : E₃.a.val ≫₀ E₃.b.val = 0 := by
     simpa [comp0] using GradedSplitShortExact.comp_zero E₃
-  have hab₄ : E₄.a.1 ≫₀ E₄.b.1 = 0 := by
+  have hab₄ : E₄.a.val ≫₀ E₄.b.val = 0 := by
     simpa [comp0] using GradedSplitShortExact.comp_zero E₄
   have hcancel₁ : ∀ {t : A.Obj} (f : A.Hom t q₁ 0),
-      (f ≫₀ E₁.s) ≫₀ E₁.b.1 = f :=
-    fun f => comp0_cancel f E₁.s E₁.b.1 hbs₁
+      (f ≫₀ E₁.s) ≫₀ E₁.b.val = f :=
+    fun f => comp0_cancel f E₁.s E₁.b.val hbs₁
   have hzero₁ : ∀ {t : A.Obj} (f : A.Hom t q₁ 0),
       (f ≫₀ E₁.s) ≫₀ E₁.π = 0 :=
     fun f => comp0_cancel_zero f E₁.s E₁.π hπs₁
   have hcancel₃ : ∀ {t : A.Obj} (f : A.Hom t y 0),
-      (f ≫₀ E₃.a.1) ≫₀ E₃.π = f :=
-    fun f => comp0_cancel f E₃.a.1 E₃.π hπa₃
+      (f ≫₀ E₃.a.val) ≫₀ E₃.π = f :=
+    fun f => comp0_cancel f E₃.a.val E₃.π hπa₃
   have hzero₃ : ∀ {t : A.Obj} (f : A.Hom t y 0),
-      (f ≫₀ E₃.a.1) ≫₀ E₃.b.1 = 0 :=
-    fun f => comp0_cancel_zero f E₃.a.1 E₃.b.1 hab₃
+      (f ≫₀ E₃.a.val) ≫₀ E₃.b.val = 0 :=
+    fun f => comp0_cancel_zero f E₃.a.val E₃.b.val hab₃
   have hzero₃' : ∀ {t : A.Obj} (f : A.Hom t q₃ 0),
       (f ≫₀ E₃.s) ≫₀ E₃.π = 0 :=
     fun f => comp0_cancel_zero f E₃.s E₃.π hπs₃
   have hcancel₃' : ∀ {t : A.Obj} (f : A.Hom t q₃ 0),
-      (f ≫₀ E₃.s) ≫₀ E₃.b.1 = f :=
-    fun f => comp0_cancel f E₃.s E₃.b.1 hbs₃
+      (f ≫₀ E₃.s) ≫₀ E₃.b.val = f :=
+    fun f => comp0_cancel f E₃.s E₃.b.val hbs₃
   have hzero₄ : ∀ {t : A.Obj} (f : A.Hom t q₁ 0),
-      (f ≫₀ E₄.a.1) ≫₀ E₄.b.1 = 0 :=
-    fun f => comp0_cancel_zero f E₄.a.1 E₄.b.1 hab₄
+      (f ≫₀ E₄.a.val) ≫₀ E₄.b.val = 0 :=
+    fun f => comp0_cancel_zero f E₄.a.val E₄.b.val hab₄
   have hcancel₄ : ∀ {t : A.Obj} (f : A.Hom t q₃ 0),
-      (f ≫₀ E₄.s) ≫₀ E₄.b.1 = f :=
-    fun f => comp0_cancel f E₄.s E₄.b.1 hbs₄
+      (f ≫₀ E₄.s) ≫₀ E₄.b.val = f :=
+    fun f => comp0_cancel f E₄.s E₄.b.val hbs₄
   have hcancelA₄ : ∀ {t : A.Obj} (f : A.Hom t q₁ 0),
-      (f ≫₀ E₄.a.1) ≫₀ E₄.π = f :=
-    fun f => comp0_cancel f E₄.a.1 E₄.π hπa₄
+      (f ≫₀ E₄.a.val) ≫₀ E₄.π = f :=
+    fun f => comp0_cancel f E₄.a.val E₄.π hπa₄
   have hzeroPi₄ : ∀ {t : A.Obj} (f : A.Hom t q₃ 0),
       (f ≫₀ E₄.s) ≫₀ E₄.π = 0 :=
     fun f => comp0_cancel_zero f E₄.s E₄.π hπs₄
   let a₂ := A.compCocycle E₃.a E₁.a
   let b₂ : A.Hom z q₂ 0 :=
-    E₃.π ≫₀ (E₁.b.1 ≫₀ E₄.a.1) + E₃.b.1 ≫₀ E₄.s
+    E₃.π ≫₀ (E₁.b.val ≫₀ E₄.a.val) + E₃.b.val ≫₀ E₄.s
   let π₂ : A.Hom z x 0 := E₃.π ≫₀ E₁.π
   let s₂ : A.Hom q₂ z 0 :=
-    E₄.π ≫₀ (E₁.s ≫₀ E₃.a.1) + E₄.b.1 ≫₀ E₃.s
+    E₄.π ≫₀ (E₁.s ≫₀ E₃.a.val) + E₄.b.val ≫₀ E₃.s
   have hb₂s₂ : b₂ ≫₀ s₂ =
-      (E₃.π ≫₀ E₁.b.1 ≫₀ E₁.s) ≫₀ E₃.a.1 + E₃.b.1 ≫₀ E₃.s := by
+      (E₃.π ≫₀ E₁.b.val ≫₀ E₁.s) ≫₀ E₃.a.val + E₃.b.val ≫₀ E₃.s := by
     simp [b₂, s₂, ← comp0_assoc, comp0_add, add_comp0,
       hcancelA₄, hzeroPi₄, hzero₄, hcancel₄]
   let E₂ : GradedSplitShortExact (A := A) x z q₂ := {
@@ -419,14 +419,14 @@ private theorem composeGradedSplitShortExact
     π := π₂
     s := s₂
     π_a := by
-      change (E₁.a.1 ≫₀ E₃.a.1) ≫₀ (E₃.π ≫₀ E₁.π) = A.id x
+      change (E₁.a.val ≫₀ E₃.a.val) ≫₀ (E₃.π ≫₀ E₁.π) = A.id x
       calc
-        (E₁.a.1 ≫₀ E₃.a.1) ≫₀ (E₃.π ≫₀ E₁.π) =
-            E₁.a.1 ≫₀ (E₃.a.1 ≫₀ (E₃.π ≫₀ E₁.π)) := by
+        (E₁.a.val ≫₀ E₃.a.val) ≫₀ (E₃.π ≫₀ E₁.π) =
+            E₁.a.val ≫₀ (E₃.a.val ≫₀ (E₃.π ≫₀ E₁.π)) := by
               rw [comp0_assoc]
-        _ = E₁.a.1 ≫₀ ((E₃.a.1 ≫₀ E₃.π) ≫₀ E₁.π) := by
+        _ = E₁.a.val ≫₀ ((E₃.a.val ≫₀ E₃.π) ≫₀ E₁.π) := by
               congr 1
-              exact (comp0_assoc E₃.a.1 E₃.π E₁.π).symm
+              exact (comp0_assoc E₃.a.val E₃.π E₁.π).symm
         _ = A.id x := by rw [hπa₃, id_comp0, hπa₁]
     b_s := by
       change s₂ ≫₀ b₂ = A.id q₂
@@ -437,35 +437,35 @@ private theorem composeGradedSplitShortExact
       simp [π₂, s₂, ← comp0_assoc, add_comp0,
         hcancel₃, hzero₁, hzero₃']
     a_π_add_s_b := by
-      change (π₂ ≫₀ a₂.1) + (b₂ ≫₀ s₂) = A.id z
+      change (π₂ ≫₀ a₂.val) + (b₂ ≫₀ s₂) = A.id z
       rw [hb₂s₂]
-      have hfirst : π₂ ≫₀ a₂.1 =
-          E₃.π ≫₀ (E₁.π ≫₀ E₁.a.1) ≫₀ E₃.a.1 := by
-        change (E₃.π ≫₀ E₁.π) ≫₀ (E₁.a.1 ≫₀ E₃.a.1) = _
+      have hfirst : π₂ ≫₀ a₂.val =
+          E₃.π ≫₀ (E₁.π ≫₀ E₁.a.val) ≫₀ E₃.a.val := by
+        change (E₃.π ≫₀ E₁.π) ≫₀ (E₁.a.val ≫₀ E₃.a.val) = _
         simp only [comp0_assoc]
       rw [hfirst]
       have hfac :
-          E₃.π ≫₀ ((E₁.π ≫₀ E₁.a.1) + (E₁.b.1 ≫₀ E₁.s)) ≫₀ E₃.a.1 =
-            E₃.π ≫₀ E₃.a.1 := by
+          E₃.π ≫₀ ((E₁.π ≫₀ E₁.a.val) + (E₁.b.val ≫₀ E₁.s)) ≫₀ E₃.a.val =
+            E₃.π ≫₀ E₃.a.val := by
         have h := congrArg (fun f : A.Hom y y 0 =>
-          (E₃.π ≫₀ f) ≫₀ E₃.a.1) hsplit₁
+          (E₃.π ≫₀ f) ≫₀ E₃.a.val) hsplit₁
         simpa [comp0_assoc, comp0_add, add_comp0,
           comp0_id] using h
       have hdistrib :
-          (E₃.π ≫₀ (E₁.π ≫₀ E₁.a.1) ≫₀ E₃.a.1) +
-            ((E₃.π ≫₀ E₁.b.1 ≫₀ E₁.s) ≫₀ E₃.a.1) =
-          E₃.π ≫₀ ((E₁.π ≫₀ E₁.a.1) + (E₁.b.1 ≫₀ E₁.s)) ≫₀ E₃.a.1 := by
+          (E₃.π ≫₀ (E₁.π ≫₀ E₁.a.val) ≫₀ E₃.a.val) +
+            ((E₃.π ≫₀ E₁.b.val ≫₀ E₁.s) ≫₀ E₃.a.val) =
+          E₃.π ≫₀ ((E₁.π ≫₀ E₁.a.val) + (E₁.b.val ≫₀ E₁.s)) ≫₀ E₃.a.val := by
         simp [comp0_assoc, comp0_add, add_comp0]
       calc
-        E₃.π ≫₀ (E₁.π ≫₀ E₁.a.1) ≫₀ E₃.a.1 +
-            ((E₃.π ≫₀ E₁.b.1 ≫₀ E₁.s) ≫₀ E₃.a.1 + E₃.b.1 ≫₀ E₃.s) =
-            (E₃.π ≫₀ (E₁.π ≫₀ E₁.a.1) ≫₀ E₃.a.1 +
-              (E₃.π ≫₀ E₁.b.1 ≫₀ E₁.s) ≫₀ E₃.a.1) + E₃.b.1 ≫₀ E₃.s := by
+        E₃.π ≫₀ (E₁.π ≫₀ E₁.a.val) ≫₀ E₃.a.val +
+            ((E₃.π ≫₀ E₁.b.val ≫₀ E₁.s) ≫₀ E₃.a.val + E₃.b.val ≫₀ E₃.s) =
+            (E₃.π ≫₀ (E₁.π ≫₀ E₁.a.val) ≫₀ E₃.a.val +
+              (E₃.π ≫₀ E₁.b.val ≫₀ E₁.s) ≫₀ E₃.a.val) + E₃.b.val ≫₀ E₃.s := by
                 rw [add_assoc]
         _ = (E₃.π ≫₀
-              ((E₁.π ≫₀ E₁.a.1) + (E₁.b.1 ≫₀ E₁.s)) ≫₀ E₃.a.1) +
-              E₃.b.1 ≫₀ E₃.s := by rw [hdistrib]
-        _ = E₃.π ≫₀ E₃.a.1 + E₃.b.1 ≫₀ E₃.s := by rw [hfac]
+              ((E₁.π ≫₀ E₁.a.val) + (E₁.b.val ≫₀ E₁.s)) ≫₀ E₃.a.val) +
+              E₃.b.val ≫₀ E₃.s := by rw [hdistrib]
+        _ = E₃.π ≫₀ E₃.a.val + E₃.b.val ≫₀ E₃.s := by rw [hfac]
         _ = A.id z := hsplit₃
   }
   refine ⟨E₂, ?_, ?_, ?_⟩
@@ -474,15 +474,15 @@ private theorem composeGradedSplitShortExact
     rw [comp0_add]
     symm
     calc
-      E₃.a.1 ≫₀ (E₃.π ≫₀ (E₁.b.1 ≫₀ E₄.a.1)) +
-          E₃.a.1 ≫₀ (E₃.b.1 ≫₀ E₄.s) =
-        (E₃.a.1 ≫₀ E₃.π) ≫₀ (E₁.b.1 ≫₀ E₄.a.1) +
-          (E₃.a.1 ≫₀ E₃.b.1) ≫₀ E₄.s := by
-            rw [← comp0_assoc E₃.a.1 E₃.π (E₁.b.1 ≫₀ E₄.a.1),
-              comp0_assoc E₃.a.1 E₃.b.1 E₄.s]
-      _ = E₁.b.1 ≫₀ E₄.a.1 := by
+      E₃.a.val ≫₀ (E₃.π ≫₀ (E₁.b.val ≫₀ E₄.a.val)) +
+          E₃.a.val ≫₀ (E₃.b.val ≫₀ E₄.s) =
+        (E₃.a.val ≫₀ E₃.π) ≫₀ (E₁.b.val ≫₀ E₄.a.val) +
+          (E₃.a.val ≫₀ E₃.b.val) ≫₀ E₄.s := by
+            rw [← comp0_assoc E₃.a.val E₃.π (E₁.b.val ≫₀ E₄.a.val),
+              comp0_assoc E₃.a.val E₃.b.val E₄.s]
+      _ = E₁.b.val ≫₀ E₄.a.val := by
         rw [hπa₃, hab₃, id_comp0]
-        change E₁.b.1 ≫₀ E₄.a.1 + A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.s 0 = _
+        change E₁.b.val ≫₀ E₄.a.val + A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.s 0 = _
         rw [A.comp_zero_right, add_zero]
   · simp [E₂, b₂, ← comp0_assoc, add_comp0,
       hzero₄, hcancel₄]
@@ -503,7 +503,7 @@ theorem admissibleMonomorphisms_octahedronIso
       (E₄ : GradedSplitShortExact (A := A) q₁ q₂ q₃),
       let T₂ := S.shift.associatedKTriangle E₂
       let T₄ := S.shift.associatedKTriangle E₄
-      (E₂.a.1 = A.comp (by rfl : (0 : ℤ) + 0 = 0) E₃.a.1 E₁.a.1) ∧
+      (E₂.a.val = A.comp (by rfl : (0 : ℤ) + 0 = 0) E₃.a.val E₁.a.val) ∧
       (T₁.mor₁ ≫ T₃.mor₁ = T₂.mor₁) ∧
       (T₁.mor₂ ≫ T₄.mor₁ = T₃.mor₁ ≫ T₂.mor₂) ∧
       (T₄.mor₁ ≫ T₂.mor₃ = T₁.mor₃) ∧
@@ -512,7 +512,7 @@ theorem admissibleMonomorphisms_octahedronIso
       (T₄.mor₃ = T₃.mor₃ ≫ T₁.mor₂⟦1⟧') := by
   classical
   let α := A.compCocycle E₃.a E₁.a
-  have hα : A.d α.1 = 0 := α.2
+  have hα : A.d α.val = 0 := α.property
   let c := S.cone α
   let Ec := S.coneSequence α
   let F := S.shift.shiftFunctor 1
@@ -523,58 +523,58 @@ theorem admissibleMonomorphisms_octahedronIso
   let q₂ := S.cone f
   let Ec₄ := S.coneSequence f
   let E₄ : GradedSplitShortExact (A := A) q₁ q₂ q₃ := Ec₄.transportQuotient e
-  have hinv0 : e.inv.1 ≫₀ e.hom.1 = A.id q₃ := inv_hom_comp0 e
-  have hround : F.map (S.shift.shiftedConnecting E₃).1 =
-      e.hom.1 ≫₀ (S.shift.connectingCocycle E₃).1 :=
+  have hinv0 : e.inv.val ≫₀ e.hom.val = A.id q₃ := inv_hom_comp0 e
+  have hround : F.map (S.shift.shiftedConnecting E₃).val =
+      e.hom.val ≫₀ (S.shift.connectingCocycle E₃).val :=
     congrArg Subtype.val (S.shift.shift_shiftedConnecting hS E₃)
   have hcone : S.shift.toShift 1 ((S.shift.shiftFunctor 1).obj
         ((S.shift.shiftFunctor (-1)).obj q₃)) q₁ 0
-      (GradedSplitShortExact.connectingHom Ec₄) = F.map f.1 :=
+      (GradedSplitShortExact.connectingHom Ec₄) = F.map f.val :=
     congrArg Subtype.val (S.cone_connecting f)
-  have hmapcomp : F.map f.1 =
-      F.map (S.shift.shiftedConnecting E₃).1 ≫₀ F.map E₁.b.1 := by
-    change F.map (A.comp (by lia : (0 : ℤ) + 0 = 0) E₁.b.1
-        (S.shift.shiftedConnecting E₃).1) =
-      A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map E₁.b.1)
-        (F.map (S.shift.shiftedConnecting E₃).1)
+  have hmapcomp : F.map f.val =
+      F.map (S.shift.shiftedConnecting E₃).val ≫₀ F.map E₁.b.val := by
+    change F.map (A.comp (by lia : (0 : ℤ) + 0 = 0) E₁.b.val
+        (S.shift.shiftedConnecting E₃).val) =
+      A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map E₁.b.val)
+        (F.map (S.shift.shiftedConnecting E₃).val)
     rw [F.map_comp]
-  have hcollapse : A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map f.1) e.inv.1 =
-      A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map E₁.b.1)
-        (S.shift.connectingCocycle E₃).1 := by
-    change e.inv.1 ≫₀ F.map f.1 = (S.shift.connectingCocycle E₃).1 ≫₀ F.map E₁.b.1
+  have hcollapse : A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map f.val) e.inv.val =
+      A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map E₁.b.val)
+        (S.shift.connectingCocycle E₃).val := by
+    change e.inv.val ≫₀ F.map f.val = (S.shift.connectingCocycle E₃).val ≫₀ F.map E₁.b.val
     rw [hmapcomp, hround, ← comp0_assoc, ← comp0_assoc, hinv0, id_comp0]
   have htrans : GradedSplitShortExact.connectingHom E₄ =
       A.comp (by lia : (1 : ℤ) + 0 = 1)
-        (GradedSplitShortExact.connectingHom Ec₄) e.inv.1 :=
+        (GradedSplitShortExact.connectingHom Ec₄) e.inv.val :=
     GradedSplitShortExact.connectingHom_transportQuotient Ec₄ e
   have hcomp : S.shift.toShift 1 q₃ q₁ 0
         (A.comp (by lia : (1 : ℤ) + 0 = 1)
-          (GradedSplitShortExact.connectingHom Ec₄) e.inv.1) =
+          (GradedSplitShortExact.connectingHom Ec₄) e.inv.val) =
       A.comp (by lia : (0 : ℤ) + 0 = 0)
         (S.shift.toShift 1 ((S.shift.shiftFunctor 1).obj
           ((S.shift.shiftFunctor (-1)).obj q₃)) q₁ 0
-          (GradedSplitShortExact.connectingHom Ec₄)) e.inv.1 := by
+          (GradedSplitShortExact.connectingHom Ec₄)) e.inv.val := by
     simpa using S.shift.toShift_comp_right (n := 1) (x := q₃)
       (y := (S.shift.shiftFunctor 1).obj ((S.shift.shiftFunctor (-1)).obj q₃))
-      (z := q₁) (l := 0) (m := 0) (GradedSplitShortExact.connectingHom Ec₄) e.inv.1
+      (z := q₁) (l := 0) (m := 0) (GradedSplitShortExact.connectingHom Ec₄) e.inv.val
   have hδ : GradedSplitShortExact.connectingHom E₄ =
-      A.comp (by lia : (0 : ℤ) + 1 = 1) E₁.b.1
+      A.comp (by lia : (0 : ℤ) + 1 = 1) E₁.b.val
         (GradedSplitShortExact.connectingHom E₃) := by
     apply (S.shift.toShift 1 q₃ q₁ 0).injective
     calc
       S.shift.toShift 1 q₃ q₁ 0 (GradedSplitShortExact.connectingHom E₄) =
-          A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map f.1) e.inv.1 := by
+          A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map f.val) e.inv.val := by
             rw [htrans, hcomp, hcone]
-      _ = A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map E₁.b.1)
-            (S.shift.connectingCocycle E₃).1 := hcollapse
+      _ = A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map E₁.b.val)
+            (S.shift.connectingCocycle E₃).val := hcollapse
       _ = S.shift.toShift 1 q₃ q₁ 0
-          (A.comp (by lia : (0 : ℤ) + 1 = 1) E₁.b.1
+          (A.comp (by lia : (0 : ℤ) + 1 = 1) E₁.b.val
             (GradedSplitShortExact.connectingHom E₃)) := by
-              change A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map E₁.b.1)
+              change A.comp (by lia : (0 : ℤ) + 0 = 0) (F.map E₁.b.val)
                   (S.shift.toShift 1 q₃ y 0 (GradedSplitShortExact.connectingHom E₃)) = _
               simpa [pow_zero, one_smul, Int.natAbs] using
                 (S.shift.toShift_comp_left (n := 1) (m := 0) (l := 0)
-                  E₁.b.1 (GradedSplitShortExact.connectingHom E₃)).symm
+                  E₁.b.val (GradedSplitShortExact.connectingHom E₃)).symm
   have hclosed := compositeProjection_closed E₁ E₃ E₄ hδ
   obtain ⟨E₂, h₂a, h₂b₁, h₂b₂⟩ :=
     composeGradedSplitShortExact E₁ E₃ E₄ hclosed
@@ -593,10 +593,10 @@ theorem admissibleMonomorphisms_octahedronIso
   let idX : A.Cocycle x x := ⟨A.id x, A.d_id x⟩
   let idZ : A.Cocycle z z := ⟨A.id z, A.d_id z⟩
   let idQ₃ : A.Cocycle q₃ q₃ := ⟨A.id q₃, A.d_id q₃⟩
-  have hu₁ : A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.a.1 E₁.a.1 =
-      A.comp (by lia : (0 : ℤ) + 0 = 0) E₂.a.1 idX.1 := by
-    change A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.a.1 E₁.a.1 =
-      A.comp (by lia : (0 : ℤ) + 0 = 0) E₂.a.1 (A.id x)
+  have hu₁ : A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.a.val E₁.a.val =
+      A.comp (by lia : (0 : ℤ) + 0 = 0) E₂.a.val idX.val := by
+    change A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.a.val E₁.a.val =
+      A.comp (by lia : (0 : ℤ) + 0 = 0) E₂.a.val (A.id x)
     rw [A.comp_id]
     exact h₂a.symm
   have hn₁ := connectingHom_natural_classes S.shift E₁ E₂ idX E₃.a E₄.a hu₁
@@ -612,28 +612,28 @@ theorem admissibleMonomorphisms_octahedronIso
     apply Subtype.ext
     change A.comp (by lia : (0 : ℤ) + 0 = 0)
         ((S.shift.shiftFunctor 1).map (A.id x))
-        (S.shift.connectingCocycle E₁).1 =
-      (S.shift.connectingCocycle E₁).1
+        (S.shift.connectingCocycle E₁).val =
+      (S.shift.connectingCocycle E₁).val
     rw [(S.shift.shiftFunctor 1).map_id, A.id_comp]
   have hn₁' := hn₁.trans hid₁
-  have hu₂ : A.comp (by lia : (0 : ℤ) + 0 = 0) idZ.1 E₂.a.1 =
-      A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.a.1 E₁.a.1 := by
-    change A.comp (by lia : (0 : ℤ) + 0 = 0) (A.id z) E₂.a.1 =
-      A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.a.1 E₁.a.1
+  have hu₂ : A.comp (by lia : (0 : ℤ) + 0 = 0) idZ.val E₂.a.val =
+      A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.a.val E₁.a.val := by
+    change A.comp (by lia : (0 : ℤ) + 0 = 0) (A.id z) E₂.a.val =
+      A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.a.val E₁.a.val
     rw [A.id_comp, h₂a]
   have hn₂ := connectingHom_natural_classes S.shift E₂ E₃ E₁.a idZ E₄.b
     hu₂ (by
-      change A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.b.1 (A.id z) =
-        A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.b.1 E₂.b.1
+      change A.comp (by lia : (0 : ℤ) + 0 = 0) E₃.b.val (A.id z) =
+        A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.b.val E₂.b.val
       rw [A.comp_id]
       exact h₂b₂.symm)
-  have hu₃ : A.comp (by lia : (0 : ℤ) + 0 = 0) E₂.b.1 E₃.a.1 =
-      A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.1 E₁.b.1 := by
+  have hu₃ : A.comp (by lia : (0 : ℤ) + 0 = 0) E₂.b.val E₃.a.val =
+      A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.a.val E₁.b.val := by
     simpa [comp0] using h₂b₁.symm
   have hn₃ := connectingHom_natural_classes S.shift E₃ E₄ E₁.b E₂.b idQ₃
     hu₃ (by
-      change A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.b.1 E₂.b.1 =
-        A.comp (by lia : (0 : ℤ) + 0 = 0) (A.id q₃) E₃.b.1
+      change A.comp (by lia : (0 : ℤ) + 0 = 0) E₄.b.val E₂.b.val =
+        A.comp (by lia : (0 : ℤ) + 0 = 0) (A.id q₃) E₃.b.val
       rw [A.id_comp]
       exact h₂b₂)
   have hid₃ :
@@ -771,7 +771,7 @@ theorem admissibleMonomorphisms_octahedron
       (E₄ : GradedSplitShortExact (A := A) q₁ q₂ q₃),
       let T₂ := GradedSplitShortExact.associatedKTriangle S.shift E₂
       let T₄ := GradedSplitShortExact.associatedKTriangle S.shift E₄
-      (E₂.a.1 = A.comp (by rfl : (0 : ℤ) + 0 = 0) E₃.a.1 E₁.a.1) ∧
+      (E₂.a.val = A.comp (by rfl : (0 : ℤ) + 0 = 0) E₃.a.val E₁.a.val) ∧
       (T₁.mor₁ ≫ T₃.mor₁ = T₂.mor₁) ∧
       (T₁.mor₂ ≫ T₄.mor₁ = T₃.mor₁ ≫ T₂.mor₂) ∧
       (T₄.mor₁ ≫ T₂.mor₃ = T₁.mor₃) ∧

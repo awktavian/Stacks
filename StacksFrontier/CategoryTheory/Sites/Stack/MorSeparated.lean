@@ -48,16 +48,16 @@ object. -/
 lemma fiberInclusion_map_pullbackFiberCompIso'_inv_comp_pullbackMap (x : p.Fiber U)
     {g₁ g₂ : Over U} (h : g₁ ⟶ g₂) :
     Fiber.fiberInclusion.map (pullbackFiberCompIso' x g₂.hom h.left g₁.hom (Over.w h)).inv ≫
-        IsPreFibered.pullbackMap (pullbackFiber p x g₂.hom).2 h.left =
+        IsPreFibered.pullbackMap (pullbackFiber p x g₂.hom).property h.left =
       pullbackFiberMap p x h := by
   have hl : p.IsHomLift h.left
       (Fiber.fiberInclusion.map (pullbackFiberCompIso' x g₂.hom h.left g₁.hom (Over.w h)).inv ≫
-        IsPreFibered.pullbackMap (pullbackFiber p x g₂.hom).2 h.left) := by
+        IsPreFibered.pullbackMap (pullbackFiber p x g₂.hom).property h.left) := by
     have h0 : p.IsHomLift (𝟙 g₁.left ≫ h.left)
         (Fiber.fiberInclusion.map (pullbackFiberCompIso' x g₂.hom h.left g₁.hom (Over.w h)).inv ≫
-          IsPreFibered.pullbackMap (pullbackFiber p x g₂.hom).2 h.left) := inferInstance
+          IsPreFibered.pullbackMap (pullbackFiber p x g₂.hom).property h.left) := inferInstance
     rwa [Category.id_comp] at h0
-  refine IsStronglyCartesian.ext p g₂.hom (IsPreFibered.pullbackMap x.2 g₂.hom) h.left ?_
+  refine IsStronglyCartesian.ext p g₂.hom (IsPreFibered.pullbackMap x.property g₂.hom) h.left ?_
   rw [Category.assoc, pullbackFiberCompIso'_inv_fac, pullbackFiberMap_fac]
 
 /-- The restriction map of `Mor(x, y)` along `h : f₁ ⟶ f₂` is determined by the base change of a
@@ -67,7 +67,7 @@ lemma morRestrict_eq_of_pullbackFiberHom_eq (x y : p.Fiber U) {g₁ g₂ : Over 
     (s t : pullbackFiber p x g₂.hom ⟶ pullbackFiber p y g₂.hom)
     (hst : pullbackFiberHom s h.left = pullbackFiberHom t h.left) :
     morRestrict p x y h s = morRestrict p x y h t := by
-  refine fiber_hom_ext_of_cartesian g₁.hom (IsPreFibered.pullbackMap y.2 g₁.hom)
+  refine fiber_hom_ext_of_cartesian g₁.hom (IsPreFibered.pullbackMap y.property g₁.hom)
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   rw [morRestrict_fac, morRestrict_fac,
     ← fiberInclusion_map_pullbackFiberCompIso'_inv_comp_pullbackMap p x h, Category.assoc,

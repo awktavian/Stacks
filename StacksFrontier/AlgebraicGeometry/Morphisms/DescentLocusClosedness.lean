@@ -107,7 +107,7 @@ end IsDescentLocus
 
 /-- **An invertible module isomorphic to a free module is trivial**, on a nonempty scheme. -/
 theorem nonempty_iso_unit_of_iso_free {Y : Scheme.{u}} [Nonempty Y] (M : Y.Modules)
-    [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M] {I : Type u}
+    [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M] {I : Type u}
     (e : M ≅ SheafOfModules.free (R := Y.ringCatSheaf) I) :
     Nonempty (M ≅ SheafOfModules.unit Y.ringCatSheaf) := by
   obtain ⟨y⟩ := ‹Nonempty Y›
@@ -138,7 +138,7 @@ theorem nonempty_iso_unit_of_iso_free {Y : Scheme.{u}} [Nonempty Y] (M : Y.Modul
 and the fibre is nonempty: the descended module on the spectrum of a field is free, and an
 invertible module isomorphic to a free one is trivial. -/
 theorem nonempty_iso_unit_of_descendsFromBase {X S : Scheme.{u}} (f : X ⟶ S) (E : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 E] (K : Type u) [Field K]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property E] (K : Type u) [Field K]
     (k : Spec (.of K) ⟶ S) [Nonempty ↥(pullback f k)] (h : DescendsFromBase f E k) :
     Nonempty ((modulePullback (pullback.fst f k).toLRSHom.toShHom).obj E ≅
       SheafOfModules.unit (pullback f k).ringCatSheaf) := by
@@ -168,7 +168,7 @@ theorem IsDescentLocus.isClosedImmersion_hom_of_geometricallyIntegral
     {X S : Scheme.{u}} (f : X ⟶ S) [IsProper f] [Flat f] [LocallyOfFinitePresentation f]
     (hO : ∀ {T : Scheme.{u}} (a : T ⟶ S),
       IsIso (structureSheafHom (pullback.snd f a).toLRSHom.toShHom))
-    (E : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 E]
+    (E : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property E]
     (hgeom : ∀ (k : Type u) [Field k] [IsAlgClosed k] (s : Spec (.of k) ⟶ S),
       IsIntegral (pullback f s))
     {Z : Over S} (hZ : IsDescentLocus f E Z) :
@@ -177,7 +177,8 @@ theorem IsDescentLocus.isClosedImmersion_hom_of_geometricallyIntegral
   refine hZ.isClosedImmersion_hom_of_valuationRing fun A _ _ _ K _ _ _ h hK => ?_
   set g : Spec (.of K) ⟶ Spec (.of A) := Spec.map (CommRingCat.ofHom (algebraMap A K))
   let EA : (pullback f h).Modules := (modulePullback (pullback.fst f h).toLRSHom.toShHom).obj E
-  have : SheafOfModules.IsInvertible (pullback f h).presheaf (pullback f h).ringCatSheaf.2 EA :=
+  have : SheafOfModules.IsInvertible (pullback f h).presheaf (pullback f
+      h).ringCatSheaf.property EA :=
     modulePullback_isInvertible_scheme (pullback.fst f h) E
   let φ := pullbackLeftPullbackSndIso f h g
   -- the generic fibre
@@ -185,7 +186,7 @@ theorem IsDescentLocus.isClosedImmersion_hom_of_geometricallyIntegral
     GeometricallyIntegral.geometrically_isIntegral _ _ _ (.of_hasPullback _ _)
   obtain ⟨t⟩ := nonempty_iso_unit_of_descendsFromBase f E K (g ≫ h) hK
   have hgen : SheafOfModules.IsTrivial (pullback (pullback.snd f h) g).presheaf
-      (pullback (pullback.snd f h) g).ringCatSheaf.2
+      (pullback (pullback.snd f h) g).ringCatSheaf.property
       ((modulePullback (pullback.fst (pullback.snd f h) g).toLRSHom.toShHom).obj EA) := by
     have hfst : pullback.fst (pullback.snd f h) g ≫ pullback.fst f h =
         φ.hom ≫ pullback.fst f (g ≫ h) := (pullbackLeftPullbackSndIso_hom_fst f h g).symm

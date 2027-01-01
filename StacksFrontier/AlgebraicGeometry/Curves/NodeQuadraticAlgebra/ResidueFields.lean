@@ -17,7 +17,7 @@ algebra `Stacks.Curves.quadraticAlgebra A = A' ⧸ 𝔪_A A'`, which is a separa
 residue field `κ` of `A` (Stacks Tag 0CBT); a quotient of a separable algebra is separable
 (`Stacks.Curves.isSeparable_quotient`), so `A' ⧸ m` is a separable algebraic extension of `κ`.
 Nodality gives separability of `κ/k`, and
-`Algebra.IsSeparableExtension.trans_of_isSeparable` composes the two steps of the tower
+`Algebra.IsTranscendentalSeparable.trans_of_isSeparable` composes the two steps of the tower
 `k ⊆ κ ⊆ A' ⧸ m`.
 
 What remains is the identification of `Ideal.ResidueField m`, which Mathlib defines through
@@ -32,7 +32,7 @@ comparison map is bijective (`Stacks.Curves.residueFieldAlgEquivQuotient`).
 
 ## Main results
 
-* `Stacks.Curves.isSeparableExtension_residueField_integralClosure_fractionRing` — the residue
+* `Stacks.Curves.isTranscendentalSeparable_residueField_integralClosure_fractionRing` — the residue
   field at every maximal ideal of the normalization of a nodal Nagata local algebra is separable
   over the ground field.
 
@@ -45,7 +45,7 @@ data: a `have` makes it opaque and the `nonZeroDivisors` of the quotient then el
 a different multiplicative structure than the localization statements expect.
 
 The tower step is stated at an abstract ideal of an abstract algebra
-(`Stacks.Curves.isSeparableExtension_of_quotient_algEquiv`) and only then instantiated. Applied
+(`Stacks.Curves.isTranscendentalSeparable_of_quotient_algEquiv`) and only then instantiated. Applied
 directly to the concrete ideal, synthesis of `IsScalarTower k κ (T ⧸ I)` exhausts the default
 budget, because the ideal's term carries the whole description of the normalization; at an
 abstract ideal the same synthesis is immediate. The instance itself is present:
@@ -70,54 +70,44 @@ namespace Stacks.Curves
 
 /-! ### The residue field of a maximal ideal is the quotient -/
 
-/-- **The comparison map `R ⧸ m → κ(m)` is bijective for a maximal ideal `m`.** Mathlib's
-`Ideal.ResidueField m` is a field of fractions of `R ⧸ m`, and a field is its own field of
-fractions. -/
-public theorem bijective_algebraMap_residueField_of_isMaximal {R : Type u} [CommRing R]
-    (m : Ideal R) [m.IsMaximal] :
-    Function.Bijective (algebraMap (R ⧸ m) m.ResidueField) := by
-  let fld : Field (R ⧸ m) := Ideal.Quotient.field m
-  exact (IsFractionRing.self_iff_bijective m.ResidueField).mp
-    (IsLocalization.self fun _ hx => isUnit_iff_ne_zero.mpr (nonZeroDivisors.ne_zero hx))
-
 /-- **For a maximal ideal `m` of an algebra `R` over `k`, the residue field of `m` is `R ⧸ m`**,
 as a `k`-algebra. -/
 public def residueFieldAlgEquivQuotient (k : Type u) {R : Type v} [CommRing k] [CommRing R]
     [Algebra k R] (m : Ideal R) [m.IsMaximal] : (R ⧸ m) ≃ₐ[k] m.ResidueField :=
   AlgEquiv.ofBijective (IsScalarTower.toAlgHom k (R ⧸ m) m.ResidueField)
-    (bijective_algebraMap_residueField_of_isMaximal m)
+    (Ideal.bijective_algebraMap_quotient_residueField m)
 
 /-! ### Separability of a field identified with a separable quotient -/
 
 /-- **A field isomorphic to a quotient of a separable `κ`-algebra, with `κ/k` separable, is
 separable over `k`.** The two steps of the tower `k ⊆ κ ⊆ T ⧸ I` are composed by
-`Algebra.IsSeparableExtension.trans_of_isSeparable`, and the result transported along the
+`Algebra.IsTranscendentalSeparable.trans_of_isSeparable`, and the result transported along the
 isomorphism. The quotient being a field is an argument, since it is not an instance, and is
 supplied as `IsField` so that the field structure built from it is the quotient's own. -/
-public theorem isSeparableExtension_of_quotient_ringEquiv {k κ T L : Type*} [Field k] [Field κ]
+public theorem isTranscendentalSeparable_of_quotient_ringEquiv {k κ T L : Type*} [Field k] [Field κ]
     [CommRing T] [Field L] [Algebra k κ] [Algebra κ T] [Algebra k T] [IsScalarTower k κ T]
-    [Algebra k L] [Algebra.IsSeparableExtension k κ] (I : Ideal T)
+    [Algebra k L] [Algebra.IsTranscendentalSeparable k κ] (I : Ideal T)
     (hfld : IsField (T ⧸ I)) (hsep : Algebra.IsSeparable κ (T ⧸ I)) (e : (T ⧸ I) ≃+* L)
     (he : ∀ c : k, e (algebraMap k (T ⧸ I) c) = algebraMap k L c) :
-    Algebra.IsSeparableExtension k L := by
+    Algebra.IsTranscendentalSeparable k L := by
   let fld : Field (T ⧸ I) := hfld.toField
-  have htower : Algebra.IsSeparableExtension k (T ⧸ I) :=
-    Algebra.IsSeparableExtension.trans_of_isSeparable k κ (T ⧸ I)
-  exact Algebra.IsSeparableExtension.of_algEquiv { __ := e, commutes' := he }
+  have htower : Algebra.IsTranscendentalSeparable k (T ⧸ I) :=
+    Algebra.IsTranscendentalSeparable.trans_of_isSeparable k κ (T ⧸ I)
+  exact Algebra.IsTranscendentalSeparable.of_algEquiv { __ := e, commutes' := he }
 
 /-! ### Separability of the residue fields of the normalization -/
 
 /-- **The residue field at every maximal ideal of the normalization of a nodal Nagata local
 algebra is separable over the ground field.** -/
 @[stacks 0C4A "residue field extensions"]
-public theorem isSeparableExtension_residueField_integralClosure_fractionRing
+public theorem isTranscendentalSeparable_residueField_integralClosure_fractionRing
     (k : Type u) (A : Type v) [Field k] [CommRing A] [IsLocalRing A] [Algebra k A]
     (hA : IsNagataRing A) (hNodal : IsNodalAlgebra k A)
     (m : MaximalSpectrum ↥(integralClosure A (FractionRing A))) :
-    Algebra.IsSeparableExtension k m.asIdeal.ResidueField := by
+    Algebra.IsTranscendentalSeparable k m.asIdeal.ResidueField := by
   have : IsNoetherianRing A := hA.isNoetherianRing
   have hm : m.asIdeal.IsMaximal := m.isMaximal
-  have hsepκ : Algebra.IsSeparableExtension k (ResidueField A) := hNodal.1
+  have hsepκ : Algebra.IsTranscendentalSeparable k (ResidueField A) := hNodal.1
   have hsep : Algebra.IsSeparable (ResidueField A) (quadraticAlgebra A) :=
     isSeparable_quadraticAlgebra_of_isNodalAlgebra k A hNodal
   -- the third isomorphism theorem identifies `(A' ⧸ 𝔪_A A') ⧸ m̄` with `A' ⧸ m`
@@ -128,7 +118,7 @@ public theorem isSeparableExtension_residueField_integralClosure_fractionRing
   let fld : Field (↥(integralClosure A (FractionRing A)) ⧸ m.asIdeal) :=
     Ideal.Quotient.field m.asIdeal
   let etot := e.trans (residueFieldAlgEquivQuotient k m.asIdeal)
-  exact isSeparableExtension_of_quotient_ringEquiv (κ := ResidueField A) _
+  exact isTranscendentalSeparable_of_quotient_ringEquiv (κ := ResidueField A) _
     (e.toRingEquiv.toMulEquiv.isField (Field.toIsField _))
     (isSeparable_quotient (ResidueField A) _) etot.toRingEquiv etot.commutes
 

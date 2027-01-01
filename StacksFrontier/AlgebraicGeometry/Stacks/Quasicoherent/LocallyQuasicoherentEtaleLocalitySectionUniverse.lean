@@ -70,36 +70,36 @@ private theorem isQuasicoherentOnSite_over_etaleChart'
     (hQC : (⟨restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp z F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (p.obj z).left.1
+      SheafOfModules (SmallEtale.structureSheaf E (p.obj z).left.obj
         (contains_base B E h S hS p z))).IsQuasicoherentOnSite) :
     ((⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp x F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x))).over
       (etaleChart B E h S hS p φ hφ)).IsQuasicoherentOnSite := by
   let hx := contains_base B E h S hS p x
   let U := etaleChart B E h S hS p φ hφ
-  let R := SmallEtale.structureSheaf E (p.obj x).left.1 hx
+  let R := SmallEtale.structureSheaf E (p.obj x).left.obj hx
   let M : SheafOfModules R :=
     ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B) F,
       restrictModuleToSmallEtale_isSheaf B E h S hS p hp x F hF⟩
-  let eqv := smallEtaleEquivalenceOver E (p.obj x).left.1 hx U
-  let N : SheafOfModules (SmallEtale.structureSheaf E U.obj.left.1 U.obj.left.property) :=
+  let eqv := smallEtaleEquivalenceOver E (p.obj x).left.obj hx U
+  let N : SheafOfModules (SmallEtale.structureSheaf E U.obj.left.obj U.obj.left.property) :=
     ⟨restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
       (etaleTopology_le_topology B) F,
       restrictModuleToSmallEtale_isSheaf B E h S hS p hp z F hF⟩
   have eM : ((SheafOfModules.pushforward.{m}
       (𝟙 (Stacks.SheafOfModules.reindexRing
-        (SmallEtale.topology E U.obj.left.1 U.obj.left.property) eqv (R.over U)))).obj
+        (SmallEtale.topology E U.obj.left.obj U.obj.left.property) eqv (R.over U)))).obj
       (M.over U)).val ≅ N.val :=
     (PresheafOfModules.pushforwardComp (F := eqv.functor) (G := Over.forget U)
       (T := R.obj) (𝟙 _) (𝟙 _)).app M.val ≪≫
       restrictModulePostcomposeIso B E h S hS p hp φ hφ F
   let eSheaf : (SheafOfModules.pushforward.{m}
       (𝟙 (Stacks.SheafOfModules.reindexRing
-        (SmallEtale.topology E U.obj.left.1 U.obj.left.property) eqv (R.over U)))).obj
+        (SmallEtale.topology E U.obj.left.obj U.obj.left.property) eqv (R.over U)))).obj
       (M.over U) ≅ N :=
     (SheafOfModules.fullyFaithfulForget _).preimageIso eM
   exact Stacks.SheafOfModules.isQuasicoherentOnSite_of_reindex' eqv (R.over U) (M.over U)
@@ -128,14 +128,14 @@ theorem isQuasicoherentOnSite_restrictModuleToSmallEtale_of_etaleCover'
     (hQC : ∀ i, (⟨restrictModuleToSmallEtale B E h S hS p hp (y i) (etaleTopology B)
         (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp (y i) F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (p.obj (y i)).left.1
+      SheafOfModules (SmallEtale.structureSheaf E (p.obj (y i)).left.obj
         (contains_base B E h S hS p (y i)))).IsQuasicoherentOnSite) :
     (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp x F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x))).IsQuasicoherentOnSite := by
-  let M : SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.1
+  let M : SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)) :=
     ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B) F,

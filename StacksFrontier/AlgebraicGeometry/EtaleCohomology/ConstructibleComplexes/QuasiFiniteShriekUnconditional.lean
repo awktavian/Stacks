@@ -198,7 +198,7 @@ and `f ∘ j_U` is a morphism between affine schemes. -/
 private theorem isConstructibleModuleSheaf_fShriekMod_moduleShriekConstant {X Y : B.Scheme}
     (f : X ⟶ Y) [LocallyQuasiFinite (B.inclusion.map f)]
     [LocallyOfFinitePresentation (B.inclusion.map f)] [IsAffine Y.obj]
-    (U : SmallEtale B X.1 X.property) (hU : SmallEtale.IsAffine B X.1 X.property U) :
+    (U : SmallEtale B X.obj X.property) (hU : SmallEtale.IsAffine B X.obj X.property U) :
     IsConstructibleModuleSheaf B Y Λ ((fShriekMod.{u, u, u + 1} B Λ f).obj
       (moduleShriekConstant.{u, u + 1, u + 1} B X Λ U)) := by
   have : IsAffine U.obj.left.obj := hU
@@ -235,8 +235,8 @@ private theorem isConstructibleModuleSheaf_fShriekMod_of_isAffine {X Y : B.Schem
     QuasiCompact.compactSpace_of_compactSpace (B.inclusion.map f)
   have : QuasiSeparatedSpace (B.inclusion.obj X) :=
     quasiSeparatedSpace_of_quasiSeparated (B.inclusion.map f)
-  have : CompactSpace X.1 := ‹CompactSpace (B.inclusion.obj X)›
-  have : QuasiSeparatedSpace X.1 := ‹QuasiSeparatedSpace (B.inclusion.obj X)›
+  have : CompactSpace X.obj := ‹CompactSpace (B.inclusion.obj X)›
+  have : QuasiSeparatedSpace X.obj := ‹QuasiSeparatedSpace (B.inclusion.obj X)›
   let P : ObjectProperty (ModuleSheaf.{u, u, u + 1} B Y Λ) :=
     fun F => IsConstructibleModuleSheaf B Y Λ F
   have : P.IsWeakSerreClass :=
@@ -249,12 +249,12 @@ private theorem isConstructibleModuleSheaf_fShriekMod_of_isAffine {X Y : B.Schem
   obtain ⟨n, m, U, V, hU, hV, φ, ⟨e⟩⟩ :=
     (isConstructibleModuleSheaf_iff_hasFiniteAffineShriekPresentation B X Λ G).1 hG
   let eG : cokernel φ ≅ G :=
-    (sheafToPresheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ)).preimageIso
+    (sheafToPresheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)).preimageIso
       (e ≪≫ Functor.isoWhiskerLeft G.obj (ModuleCat.uliftFunctorSelfIso.{u + 1, u + 1} Λ) ≪≫
         G.obj.rightUnitor)
   let F := fShriekMod.{u, u, u + 1} B Λ f
-  have hcop : ∀ {n : ℕ} (W : Fin n → SmallEtale B X.1 X.property),
-      (∀ i, SmallEtale.IsAffine B X.1 X.property (W i)) →
+  have hcop : ∀ {n : ℕ} (W : Fin n → SmallEtale B X.obj X.property),
+      (∀ i, SmallEtale.IsAffine B X.obj X.property (W i)) →
       P (F.obj (∐ fun i => moduleShriekConstant.{u, u + 1, u + 1} B X Λ (W i))) := fun W hW =>
     P.prop_of_iso (PreservesCoproduct.iso F _).symm <|
       P.prop_of_iso ((biproduct.isoProduct _).symm ≪≫ biproduct.isoCoproduct _) <|
@@ -337,7 +337,9 @@ which is locally quasi-finite and of finite presentation. The functor
 `f_! : D(X_étale, Λ) ⥤ D(Y_étale, Λ)` of Stacks 0F5N, induced by the direct image with compact
 support `AlgebraicGeometry.SmallEtale.fShriekMod` with coefficients in `Λ`, sends
 `D_c(X_étale, Λ)` into `D_c(Y_étale, Λ)`. -/
-@[stacks 0GK3, sga "4 XVII 5.3.6" "Quasi-finite case"]
+@[stacks 0GK3 "for f locally quasi-finite and of finite presentation and Λ Noetherian, the \
+  derived f_! of fShriekMod sends every K in D_c(X_étale, Λ) to D_c(Y_étale, Λ)",
+  sga "4 XVII 5.3.6" "Quasi-finite case"]
 public theorem isConstructible_moduleFShriekDerivedFunctor_general
     (K : DerivedCategory (ModuleSheaf.{u, u, u + 1} B X Λ)) (hK : IsConstructible B X Λ K) :
     IsConstructible B Y Λ ((moduleFShriekDerivedFunctor B Λ f (fShriekMod.{u, u, u + 1} B Λ f)

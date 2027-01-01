@@ -43,7 +43,8 @@ open SmoothProjectiveScheme in
 def GlobalSectionsAxiom : Prop :=
   ∀ X : (SmoothProjectiveScheme k).FullSubcategory,
     Function.Bijective fun a : 𝔇.grade (spec k (globalSections X)) 0 =>
-      (⟨𝔇.pull (toSpecGlobalSections X) a, 𝔇.pull_grade (toSpecGlobalSections X) 0 a.1 a.2⟩ :
+      (⟨𝔇.pull (toSpecGlobalSections X) a,
+          𝔇.pull_grade (toSpecGlobalSections X) 0 a.val a.property⟩ :
         𝔇.grade X 0)
 
 end FirstChernClassData

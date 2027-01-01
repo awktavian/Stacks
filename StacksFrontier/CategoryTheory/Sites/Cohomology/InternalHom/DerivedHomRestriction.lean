@@ -100,7 +100,6 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'

@@ -265,15 +265,15 @@ theorem isQuasiCompact_isomSpace_of_fullyFaithful {𝒳' 𝒳 : AlgebraicStacks.
     (i : 𝒳' ⟶ 𝒳) [(CatFiberedInGroupoids.homFunctor i.hom).Full]
     [(CatFiberedInGroupoids.homFunctor i.hom).Faithful]
     (hqc : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
+      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
         (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom),
-        Space.IsQuasiCompact B U.left.1 U.left.2
+        Space.IsQuasiCompact B U.left.obj U.left.property
           (terminal.from (isomSpace B S hS 𝒳.val U (Functor.sliceValue 𝒳.val.val.p U y hy)
             (Functor.sliceValue 𝒳.val.val.p U y hy)))) :
     letI : 𝒳'.val.val.p.IsFibered := 𝒳'.val.isFiberedInGroupoids.isFibered
-    ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳'.val.val.obj)
+    ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳'.val.val.obj)
       (hy : y ⋙ 𝒳'.val.val.p = Over.map U.hom),
-      Space.IsQuasiCompact B U.left.1 U.left.2
+      Space.IsQuasiCompact B U.left.obj U.left.property
         (terminal.from (isomSpace B S hS 𝒳'.val U (Functor.sliceValue 𝒳'.val.val.p U y hy)
           (Functor.sliceValue 𝒳'.val.val.p U y hy))) := by
   let : 𝒳'.val.val.p.IsFibered := 𝒳'.val.isFiberedInGroupoids.isFibered
@@ -284,13 +284,13 @@ theorem isQuasiCompact_isomSpace_of_fullyFaithful {𝒳' 𝒳 : AlgebraicStacks.
     exact (congrArg (fun F => y ⋙ F) i.hom.hom.w).trans hy
   obtain ⟨e⟩ := nonempty_isomSpace_iso_of_fullyFaithful B S hS i U
     (Functor.sliceValue 𝒳'.val.val.p U y hy)
-  have hP : (Space.quasiCompactPresheafProperty B U.left.1 U.left.2).RespectsIso :=
+  have hP : (Space.quasiCompactPresheafProperty B U.left.obj U.left.property).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   rw [show terminal.from (isomSpace B S hS 𝒳'.val U (Functor.sliceValue 𝒳'.val.val.p U y hy)
       (Functor.sliceValue 𝒳'.val.val.p U y hy)) = e.hom ≫ terminal.from _ from
     terminal.hom_ext _ _]
   exact (MorphismProperty.cancel_left_of_respectsIso
-    (Space.quasiCompactPresheafProperty B U.left.1 U.left.2) e.hom _).2 (hqc U _ hy')
+    (Space.quasiCompactPresheafProperty B U.left.obj U.left.property) e.hom _).2 (hqc U _ hy')
 
 /-- **Stacks 06RC, with the quasi-compactness read on the automorphism spaces.** Let `𝒳` be a
 reduced algebraic stack over `S` whose automorphism spaces at scheme-valued points are
@@ -298,9 +298,9 @@ quasi-compact. Then there is an open substack `𝒰` of `𝒳`, dense in `|𝒳|
 theorem exists_dense_openSubstack_isGerbe_of_isomSpace
     (𝒳 : AlgebraicStacks.{u, w} B S hS) (hred : IsReducedStack B S hS 𝒳)
     (hqc : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
+      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
         (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom),
-        Space.IsQuasiCompact B U.left.1 U.left.2
+        Space.IsQuasiCompact B U.left.obj U.left.property
           (terminal.from (isomSpace B S hS 𝒳.val U (Functor.sliceValue 𝒳.val.val.p U y hy)
             (Functor.sliceValue 𝒳.val.val.p U y hy)))) :
     ∃ 𝒰 : OpenSubstack 𝒳, @Dense _ (pointTopology B S hS 𝒳.val) (𝒰.pointSet B S hS) ∧

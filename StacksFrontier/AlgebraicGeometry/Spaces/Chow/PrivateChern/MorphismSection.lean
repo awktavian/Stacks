@@ -45,6 +45,8 @@ invertible submodule `ℒ ⊆ ℰ`, applied to `π^*ℒ ⟶ π^*ℰ ⟶ 𝒪(1)`
 * [Stacks Project, Tag 0ES8](https://stacks.math.columbia.edu/tag/0ES8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory
@@ -53,16 +55,14 @@ universe u
 
 namespace AlgebraicGeometry.Space.PrivateChern
 
-attribute [-instance] CategoryTheory.catToReflQuiver
-
 attribute [local instance] modulesMonoidalCategory
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Z : AlgebraicSpaces B S hS}
-  {A : Modules.{u, u} B S hS Z.1 Z.2} (hA : IsInvertibleModule Z A)
-  (M : Modules.{u, u} B S hS Z.1 Z.2)
+  {A : Modules.{u, u} B S hS Z.obj Z.property} (hA : IsInvertibleModule Z A)
+  (M : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- **The module `𝒜^{-1} ⊗ ℳ`** for an invertible `𝒜`. -/
-def morphismSectionModule : Modules.{u, u} B S hS Z.1 Z.2 :=
+def morphismSectionModule : Modules.{u, u} B S hS Z.obj Z.property :=
   hA.hasInverse.inv ⊗ M
 
 /-- The cancellation `𝒜 ⊗ (𝒜^{-1} ⊗ ℳ) ≅ ℳ`. -/
@@ -72,15 +72,15 @@ def morphismSectionTensorIso : A ⊗ morphismSectionModule hA M ≅ M :=
 /-- `𝒜^{-1} ⊗ ℳ` is invertible when `ℳ` is. -/
 theorem isInvertibleModule_morphismSectionModule (hM : IsInvertibleModule Z M) :
     IsInvertibleModule Z (morphismSectionModule hA M) :=
-  Stacks.SheafOfModules.isInvertible_of_hasInverse (structureSheaf B S hS Z.1 Z.2).obj
-    (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)
+  Stacks.SheafOfModules.isInvertible_of_hasInverse (structureSheaf B S hS Z.obj Z.property).obj
+    (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)
     (hA.hasInverse.hasInverseInv.tensor hM.hasInverse)
 
 variable {M} (s : A ⟶ M)
 
 /-- **The morphism `a : 𝒪_Z ⟶ 𝒜^{-1} ⊗ ℳ` attached to `s : 𝒜 ⟶ ℳ`**, the preimage of `s` under
 tensoring by `𝒜`. -/
-def morphismSectionHom : 𝟙_ (Modules.{u, u} B S hS Z.1 Z.2) ⟶ morphismSectionModule hA M :=
+def morphismSectionHom : 𝟙_ (Modules.{u, u} B S hS Z.obj Z.property) ⟶ morphismSectionModule hA M :=
   (hA.hasInverse.exists_whiskerLeft_tensorCancel s).choose
 
 /-- `(𝒜 ◁ a) ≫ cancel = ρ ≫ s`. -/
@@ -115,7 +115,7 @@ theorem modulePullback_map_morphismSectionHom_eq_zero_iff {T : AlgebraicSpaces B
   · intro h
     have h' : F.map (A ◁ morphismSectionHom hA s) = 0 := by
       rw [h1, h]
-      show Functor.OplaxMonoidal.δ F A _ ≫
+      change Functor.OplaxMonoidal.δ F A _ ≫
         (tensorLeft (F.obj A)).map (0 : F.obj (𝟙_ _) ⟶ F.obj (morphismSectionModule hA M)) ≫
           Functor.LaxMonoidal.μ F A _ = 0
       rw [Functor.map_zero, Limits.zero_comp, Limits.comp_zero]
@@ -132,7 +132,7 @@ theorem modulePullback_map_morphismSectionHom_eq_zero_iff {T : AlgebraicSpaces B
       rwa [← F.map_comp, Iso.hom_inv_id, F.map_id, Category.comp_id] at h6
     rw [h1] at h3
     have h4 : (tensorLeft (F.obj A)).map (F.map (morphismSectionHom hA s)) = 0 := by
-      show F.obj A ◁ F.map (morphismSectionHom hA s) = 0
+      change F.obj A ◁ F.map (morphismSectionHom hA s) = 0
       have := congrArg (fun k => Functor.LaxMonoidal.μ F A _ ≫ k ≫
         Functor.OplaxMonoidal.δ F A _) h3
       simpa only [Category.assoc, Functor.Monoidal.μ_δ, Functor.Monoidal.μ_δ_assoc,
@@ -152,7 +152,7 @@ theorem modulePullbackSections_morphismSection_eq_zero_iff {T : AlgebraicSpaces 
   rw [← modulePullback_map_morphismSectionHom_eq_zero_iff hA s g]
   unfold modulePullbackSections
   rw [unitHomEquiv_symm_morphismSection]
-  have h0 : ∀ {M' : Modules.{u, u} B S hS T.1 T.2},
+  have h0 : ∀ {M' : Modules.{u, u} B S hS T.obj T.property},
       SheafOfModules.unitHomEquiv M' 0 = 0 := fun {M'} =>
     Subtype.ext (funext fun X => rfl)
   constructor
@@ -173,9 +173,9 @@ vanishes**, for `ℳ` invertible. -/
 theorem exists_comp_eq_zeroScheme_morphismSection_iff (hM : IsInvertibleModule Z M)
     {T : AlgebraicSpaces B S hS} (g : T ⟶ Z) :
     (∃ h : T ⟶ (⟨(zeroScheme B S hS Z (morphismSectionModule hA M)
-        (morphismSection hA s)).1.toFunctor,
-        (zeroScheme B S hS Z _ (morphismSection hA s)).2.1⟩ : AlgebraicSpaces B S hS),
-      h ≫ ObjectProperty.homMk (zeroScheme B S hS Z _ (morphismSection hA s)).1.ι = g) ↔
+        (morphismSection hA s)).val.toFunctor,
+        (zeroScheme B S hS Z _ (morphismSection hA s)).property.1⟩ : AlgebraicSpaces B S hS),
+      h ≫ ObjectProperty.homMk (zeroScheme B S hS Z _ (morphismSection hA s)).val.ι = g) ↔
       (modulePullback B S hS g).map s = 0 :=
   (modulePullbackSections_eq_zero_iff_exists_comp_eq_zeroScheme B S hS Z T _
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _

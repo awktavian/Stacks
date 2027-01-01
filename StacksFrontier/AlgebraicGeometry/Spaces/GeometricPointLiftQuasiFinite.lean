@@ -50,7 +50,7 @@ theorem isClosed_singleton_of_quasiFiniteAt {W : Scheme.{u}} {K : Type u} [Field
   have hclosed : IsClosed (π ⁻¹' {π w}) := hfib ▸ isClosed_univ
   have e : π.fiberHomeo (π w) (π.asFiber w) = ⟨w, rfl⟩ := by
     simp only [Scheme.Hom.asFiber, Homeomorph.apply_symm_apply]
-  have := hclosed.isClosedMap_subtype_val _ h
+  have := hclosed.isClosedMap_subtypeVal _ h
   rwa [e, Set.image_singleton] at this
 
 end AlgebraicGeometry
@@ -58,6 +58,17 @@ end AlgebraicGeometry
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_GeometricPointLiftQuasiFinite :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_GeometricPointLiftQuasiFinite
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  hasPullbacks_presheaf_GeometricPointLiftQuasiFinite.has_limit _
 
 /-- **A geometric point lifts along a morphism quasi-finite at a point over it, without changing
 its field.** Let `p : X ⟶ Y` be a morphism of algebraic spaces over `S`, locally of finite type,
@@ -131,21 +142,21 @@ theorem exists_geometricPoint_lift_of_isQuasiFiniteAt {X Y : (BigFppfOver B S hS
       toBase := ybar.val.toBase
       value := σ' }
   refine ⟨⟨FieldValuedPoint.map B S hS _ (c ≫ pullback.fst p a) q, ybar.property⟩, ?_, ?_⟩
-  · show (FieldValuedPoint.map B S hS _ (c ≫ pullback.fst p a) q).class B S hS X = x
+  · change (FieldValuedPoint.map B S hS _ (c ≫ pullback.fst p a) q).class B S hS X = x
     rw [← pointsMap_class, pointsMap_comp_apply]
     have hq : q.class B S hS (yoneda.obj W) = w := by
       refine injective_pointsToScheme B S hS W ?_
       rw [pointsToScheme_class]
-      show T.map σ' (IsLocalRing.closedPoint ybar.val.carrier) = w₀
+      change T.map σ' (IsLocalRing.closedPoint ybar.val.carrier) = w₀
       rw [hTσ', hσw]
     rw [hq, hw, hx'1]
   · apply Subtype.ext
     have hv : p.app _ ((c ≫ pullback.fst p a).app _ σ') = ybar.val.value := by
       have h1 : c ≫ pullback.fst p a ≫ p = c ≫ pullback.snd p a ≫ a := by
         rw [pullback.condition]
-      show (c ≫ pullback.fst p a ≫ p).app _ σ' = _
+      change (c ≫ pullback.fst p a ≫ p).app _ σ' = _
       rw [h1, ← Category.assoc, ← hτ]
-      show a.app _ (σ' ≫ τ) = _
+      change a.app _ (σ' ≫ τ) = _
       rw [hστ]
       exact haone
     exact congrArg (fun v : Y.obj (Opposite.op O) => { ybar.val with value := v }) hv

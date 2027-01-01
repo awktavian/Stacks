@@ -283,7 +283,7 @@ structure InvertibleQuotient (X : Scheme.{u}) (E : X.Modules) where
   /-- The invertible quotient module. -/
   L : X.Modules
   /-- It is invertible. -/
-  invertible : IsInvertible X.presheaf X.ringCatSheaf.2 L
+  invertible : IsInvertible X.presheaf X.ringCatSheaf.property L
   /-- The quotient map. -/
   q : E ⟶ L
   /-- The quotient map is surjective. -/
@@ -463,10 +463,10 @@ noncomputable def quotientKernelBaseChangeIsoOfMono
 one: it satisfies the normalization, and the normalization determines the morphism. -/
 theorem quotientKernelBaseChangeIso_hom
     [PreservesLimit (parallelPair Q.q 0) (Scheme.Modules.pullback g)] :
-    (quotientKernelBaseChangeIso g E E' hE Q Q' hL hq).1.hom =
+    (quotientKernelBaseChangeIso g E E' hE Q Q' hL hq).val.hom =
       quotientKernelBaseChangeMap g E E' hE Q Q' hL hq :=
   eq_quotientKernelBaseChangeMap g E E' hE Q Q' hL hq _
-    (quotientKernelBaseChangeIso g E E' hE Q Q' hL hq).2
+    (quotientKernelBaseChangeIso g E E' hE Q Q' hL hq).property
 
 end KernelBaseChange
 
@@ -482,20 +482,21 @@ noncomputable def inverseQuotientBaseChangeIso
     (hL : Q'.L ≅ (Scheme.Modules.pullback g).obj Q.L)
     (hpair : ((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨X'.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X'.presheaf
-        (forget₂ CommRingCat RingCat) X'.ringCatSheaf.2⟩).obj ((Scheme.Modules.pullback g).obj
+        (forget₂ CommRingCat RingCat) X'.ringCatSheaf.property⟩).obj
+            ((Scheme.Modules.pullback g).obj
           (letI := Q.invertible
-           tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)))).obj
+           tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)))).obj
              ((Scheme.Modules.pullback g).obj Q.L) ≅
       SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf X'.presheaf
-        X'.ringCatSheaf.2)) :
+        X'.ringCatSheaf.property)) :
     (Scheme.Modules.pullback g).obj
       (letI := Q.invertible
-       tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)) ≅
+       tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)) ≅
       (letI := Q'.invertible
-       tensorPower X'.presheaf X'.ringCatSheaf.2 Q'.L (-1)) :=
+       tensorPower X'.presheaf X'.ringCatSheaf.property Q'.L (-1)) :=
   letI := Q.invertible
   letI := Q'.invertible
-  isoTensorPowerNegOne X'.presheaf X'.ringCatSheaf.2 Q'.L _
-    (tensorProductIso X'.presheaf X'.ringCatSheaf.2 (Iso.refl _) hL ≪≫ hpair)
+  isoTensorPowerNegOne X'.presheaf X'.ringCatSheaf.property Q'.L _
+    (tensorProductIso X'.presheaf X'.ringCatSheaf.property (Iso.refl _) hL ≪≫ hpair)
 
 end Stacks.Divisors

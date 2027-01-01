@@ -5,6 +5,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.Hi
 public import StacksFrontier.Homology.DerivedIndexing.Basic
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The comparison class on the finer site is a weak Serre subcategory

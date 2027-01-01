@@ -55,15 +55,17 @@ def zariskiDirectImageNatTrans {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) :
       directImageSelfOpensSection_map τ O.unop ((Sheaf.moduleSheafFunctor (testRing T')).map g) x))
 
 /-- The identification of sections is a natural isomorphism. -/
-instance isIso_zariskiDirectImageNatTrans {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) :
+theorem isIso_zariskiDirectImageNatTrans {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) :
     IsIso (zariskiDirectImageNatTrans τ) :=
   @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun M => isIso_zariskiDirectImageModuleHom τ M
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_zariskiDirectImageNatTrans
 
 /-- The pieces of a pulled-back quasi-coherent algebra are quasi-coherent. -/
 theorem isQuasicoherentOnSite_etalePointAlgebra_piece
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite) {T : BigFppfOver B S hS}
-    (f : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.obj) (n : ℤ) :
     ((etalePointAlgebra A T f).piece n).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS (pointHom f) _ (hA n)
 
@@ -71,8 +73,8 @@ theorem isQuasicoherentOnSite_etalePointAlgebra_piece
 theorem isIso_pointRestriction_transpose
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1)
-    (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
     IsIso (((Stacks.RingedSpace.pullbackAdjunction
       (Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.ringedSpaceHom
         ((BigFppfOver.toScheme B S hS).map τ))).homEquiv _ _).symm
@@ -106,8 +108,8 @@ theorem isIso_pointRestriction_transpose
 theorem isIso_pointComparison_app
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1)
-    (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
     IsIso ((pointComparison A τ f f' hf).app n) := by
   have h6 : (pointComparison A τ f f' hf).app n = ((Stacks.RingedSpace.pullbackAdjunction
             (Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.ringedSpaceHom

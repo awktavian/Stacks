@@ -154,16 +154,16 @@ namespace AlgebraicGeometry
 principal ideal divides the degree-one element attached to any member of that ideal. -/
 public theorem reesDegreeOne_dvd_of_mem_span_singleton {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (a x : I.ideal U)
-    (hx : (x : Γ(X, U.1)) ∈ Ideal.span {(a : Γ(X, U.1))}) :
-    (reesDegreeOne I U a).1 ∣ (reesDegreeOne I U x).1 := by
+    (hx : (x : Γ(X, U.val)) ∈ Ideal.span {(a : Γ(X, U.val))}) :
+    (reesDegreeOne I U a).val ∣ (reesDegreeOne I U x).val := by
   obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.mp hx
-  refine ⟨(reesSituation I).sectionRingBaseMap U.1 r, ?_⟩
+  refine ⟨(reesSituation I).sectionRingBaseMap U.val r, ?_⟩
   dsimp only [reesDegreeOne]
   rw [mul_comm]
   refine Eq.trans ?_ (Stacks.RelativeProj.Situation.sectionRingBaseMap_mul_of
-    (reesSituation I) U.1 1
-    (show (reesSituation I).base.ringCatSheaf.obj.obj (op U.1) from r) _).symm
-  refine congrArg (DirectSum.of ((reesSituation I).sectionPieces U.1) 1) ?_
+    (reesSituation I) U.val 1
+    (show (reesSituation I).base.ringCatSheaf.obj.obj (op U.val) from r) _).symm
+  refine congrArg (DirectSum.of ((reesSituation I).sectionPieces U.val) 1) ?_
   apply ((reesAlgebraData I).pieceEquiv 1 (by omega) U).injective
   apply Subtype.ext
   rw [(reesAlgebraData I).pieceEquiv_smul,
@@ -182,8 +182,8 @@ public theorem supportedSectionsIdeal_ideal_top_eq_ker {Y : Scheme.{u}} [IsAffin
   let U : Y.affineOpens := ⟨⊤, isAffineOpen_top Y⟩
   let F : Y.Modules := SheafOfModules.unit Y.ringCatSheaf
   let W : Y.Opens := Y.basicOpen t
-  have hWU : W ≤ U.1 := Y.basicOpen_le t
-  have hZeq (x : Y) (hx : x ∈ U.1) : x ∈ K.support ↔ x ∉ W := by
+  have hWU : W ≤ U.val := Y.basicOpen_le t
+  have hZeq (x : Y) (hx : x ∈ U.val) : x ∈ K.support ↔ x ∉ W := by
     rw [K.mem_support_iff_of_mem (U := U) hx, ht, Scheme.zeroLocus_span]
     simp [W, Scheme.mem_zeroLocus_iff]
   have hZc : IsRetrocompact ((K.support : Set Y))ᶜ := by
@@ -196,10 +196,10 @@ public theorem supportedSectionsIdeal_ideal_top_eq_ker {Y : Scheme.{u}} [IsAffin
   ext s
   rw [supportedSectionsIdeal_ideal (K.support : Set Y) K.support.isClosed hZc U, RingHom.mem_ker,
     IsLocalization.Away.algebraMap_eq_zero_iff t s]
-  have hgerm : (∀ (x : Y) (hx : x ∈ U.1), x ∉ (K.support : Set Y) →
-        TopCat.Presheaf.germ F.presheaf U.1 x hx s = 0) ↔
+  have hgerm : (∀ (x : Y) (hx : x ∈ U.val), x ∉ (K.support : Set Y) →
+        TopCat.Presheaf.germ F.presheaf U.val x hx s = 0) ↔
       F.presheaf.map (homOfLE hWU).op s = 0 := by
-    rw [section_map_eq_zero_iff_germs F U.1 W hWU s]
+    rw [section_map_eq_zero_iff_germs F U.val W hWU s]
     constructor
     · intro hs x hx
       exact hs x (hWU hx) fun hmem ↦ (hZeq x (hWU hx)).1 (SetLike.mem_coe.mp hmem) hx
@@ -207,7 +207,7 @@ public theorem supportedSectionsIdeal_ideal_top_eq_ker {Y : Scheme.{u}} [IsAffin
       refine hs x ?_
       by_contra hn
       exact hxZ (SetLike.mem_coe.mpr ((hZeq x hx).2 hn))
-  exact (Scheme.Modules.mem_supportedSectionsSubmodule_iff (K.support : Set Y) F U.1 s).trans
+  exact (Scheme.Modules.mem_supportedSectionsSubmodule_iff (K.support : Set Y) F U.val s).trans
     (hgerm.trans (IsLocalization.Away.algebraMap_eq_zero_iff (S := Γ(Y, W)) t s))
 
 end AlgebraicGeometry
@@ -356,20 +356,20 @@ public theorem isAlmostBlowUpSquare_quotient_of_pow_mul_eq_zero (A : Type u) [Co
       simpa [I, U, Scheme.IdealSheafData.ofIdealTop_ideal] using
         Ideal.mem_map_of_mem ((Scheme.ΓSpecIso (.of A)).inv.hom)
           (Ideal.mem_span_singleton_self f)⟩
-    have hIideal : I.ideal U = Ideal.span {(a : Γ(X, U.1))} := by
+    have hIideal : I.ideal U = Ideal.span {(a : Γ(X, U.val))} := by
       ext x
       simp [I, a, U, Scheme.IdealSheafData.ofIdealTop_ideal, Ideal.map_span]
-    let grading := (reesSituation I).sectionRingGrading U.1
-    let := (reesSituation I).sectionRingGradedRing U.1
-    let := (reesSituation I).sectionRingGradingGradedRing U.1
+    let grading := (reesSituation I).sectionRingGrading U.val
+    let := (reesSituation I).sectionRingGradedRing U.val
+    let := (reesSituation I).sectionRingGradingGradedRing U.val
     let d (x : I.ideal U) := reesDegreeOne I U x
     let chartAt (x : I.ideal U) :=
-      (Proj.basicOpen grading (d x).1).ι ≫
+      (Proj.basicOpen grading (d x).val).ι ≫
         Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U
     let chart := (affineBlowupStandardOpenIso I U a).hom ≫ chartAt a
     have hfactor (x : I.ideal U) :
         chartAt x = (Proj grading).homOfLE
-          (Proj.basicOpen_mono grading (d a).1 (d x).1
+          (Proj.basicOpen_mono grading (d a).val (d x).val
             (reesDegreeOne_dvd_of_mem_span_singleton I U a x (by
               rw [← hIideal]
               exact x.property))) ≫ chartAt a := by
@@ -391,11 +391,11 @@ public theorem isAlmostBlowUpSquare_quotient_of_pow_mul_eq_zero (A : Type u) [Co
       intro z
       have hz : z ∈ ⋃ x : I.ideal U, Set.range (chartAt x) := by
         rw [hcover]
-        exact show z ∈ (blowUpToBase I ⁻¹ᵁ U.1).1 by simp [U]
+        exact show z ∈ (blowUpToBase I ⁻¹ᵁ U.val).carrier by simp [U]
       obtain ⟨x, y, rfl⟩ := Set.mem_iUnion.mp hz
       exact hsub x ⟨y, rfl⟩
     have hchartOpen : IsOpenImmersion chart := by
-      have hUimm : IsOpenImmersion U.1.ι := by
+      have hUimm : IsOpenImmersion U.val.ι := by
         dsimp only [U]
         infer_instance
       dsimp only [chart, chartAt]
@@ -411,7 +411,7 @@ public theorem isAlmostBlowUpSquare_quotient_of_pow_mul_eq_zero (A : Type u) [Co
     let Y := Spec (CommRingCat.of (A ⧸ J))
     let V : Y.affineOpens := ⟨⊤, isAffineOpen_top Y⟩
     let K : Y.IdealSheafData := I.comap b
-    let a0 : Γ(X, ⊤) := (a : Γ(X, U.1))
+    let a0 : Γ(X, ⊤) := (a : Γ(X, U.val))
     let t : Γ(Y, ⊤) := b.appTop.hom a0
     have hKideal : K.ideal V = Ideal.span {t} := by
       rw [Stacks.IdealSheaf.ideal_comap_top_of_isAffine I b, hIideal, Ideal.map_span]
@@ -454,39 +454,40 @@ public theorem isAlmostBlowUpSquare_quotient_of_pow_mul_eq_zero (A : Type u) [Co
     have hLmap : L.map b = T := by
       apply Scheme.IdealSheafData.ext_of_isAffine
       simpa [T, Scheme.IdealSheafData.ofIdealTop_ideal] using hLmapIdeal
-    let C := affineBlowupAlgebra (I.ideal U) (a : Γ(X, U.1))
-      (Localization.Away (a : Γ(X, U.1)))
+    let C := affineBlowupAlgebra (I.ideal U) (a : Γ(X, U.val))
+      (Localization.Away (a : Γ(X, U.val)))
     let ψ : Γ(X, ⊤) →+* C := algebraMap _ _
     have hUaff : IsAffineOpen (⊤ : X.Opens) := isAffineOpen_top X
     have hbase : chart ≫ blowUpToBase I =
         Spec.map (CommRingCat.ofHom ψ) ≫ hUaff.fromSpec := by
       let e := affineBlowupStandardOpenIso I U a
-      let p := (Proj.basicOpen grading (d a).1).ι
+      let p := (Proj.basicOpen grading (d a).val).ι
       let c := Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U
-      let q := Stacks.RelativeProj.Situation.projInclusionToOpen (reesSituation I) U.1 U.2
+      let q := Stacks.RelativeProj.Situation.projInclusionToOpen (reesSituation I) U.val U.property
       change ((e.hom ≫ p) ≫ c) ≫ blowUpToBase I = _
-      have hpull : c ≫ blowUpToBase I = q ≫ U.1.ι :=
+      have hpull : c ≫ blowUpToBase I = q ≫ U.val.ι :=
         (Stacks.RelativeProj.Situation.relativeProjChart_isPullback (reesSituation I) U).w
       have hover := affineBlowupStandardOpenIso_over I U a
       have hover' : (e.hom ≫ p) ≫ q =
-          Spec.map (CommRingCat.ofHom (algebraMap (Γ(X, U.1)) C)) ≫ U.2.isoSpec.inv := by
+          Spec.map (CommRingCat.ofHom (algebraMap (Γ(X, U.val)) C)) ≫ U.property.isoSpec.inv := by
         simpa only [e, p, q, Category.assoc, C] using hover
       calc
         ((e.hom ≫ p) ≫ c) ≫ blowUpToBase I =
             (e.hom ≫ p) ≫ (c ≫ blowUpToBase I) := Category.assoc _ _ _
-        _ = (e.hom ≫ p) ≫ (q ≫ U.1.ι) := by rw [hpull]
-        _ = ((e.hom ≫ p) ≫ q) ≫ U.1.ι := (Category.assoc _ _ _).symm
-        _ = (Spec.map (CommRingCat.ofHom ψ) ≫ U.2.isoSpec.inv) ≫ U.1.ι := by rw [hover']
-        _ = Spec.map (CommRingCat.ofHom ψ) ≫ U.2.isoSpec.inv ≫ U.1.ι := Category.assoc _ _ _
+        _ = (e.hom ≫ p) ≫ (q ≫ U.val.ι) := by rw [hpull]
+        _ = ((e.hom ≫ p) ≫ q) ≫ U.val.ι := (Category.assoc _ _ _).symm
+        _ = (Spec.map (CommRingCat.ofHom ψ) ≫ U.property.isoSpec.inv) ≫ U.val.ι := by rw [hover']
+        _ = Spec.map (CommRingCat.ofHom
+            ψ) ≫ U.property.isoSpec.inv ≫ U.val.ι := Category.assoc _ _ _
     have hψsurj : Function.Surjective ψ :=
-      affineBlowupAlgebra_map_surjective (I.ideal U) (a : Γ(X, U.1)) hIideal
+      affineBlowupAlgebra_map_surjective (I.ideal U) (a : Γ(X, U.val)) hIideal
     have hciso : IsIso chart := hchartIso
     have hbaseImm : IsClosedImmersion (blowUpToBase I) :=
       isClosedImmersion_of_chart hUaff ψ (blowUpToBase I) chart hbase hψsurj
     have hi2ker : (blowUpToBase I).ker = T := by
       rw [ker_eq_ofIdealTop_of_chart hUaff ψ (blowUpToBase I) chart hbase]
       exact congrArg Scheme.IdealSheafData.ofIdealTop
-        (affineBlowupAlgebra_map_ker (I.ideal U) (a : Γ(X, U.1)) hIideal)
+        (affineBlowupAlgebra_map_ker (I.ideal U) (a : Γ(X, U.val)) hIideal)
     let i1 : L.subscheme ⟶ X := L.subschemeι ≫ b
     have hi1ker : i1.ker = T := by
       change (L.subschemeι ≫ b).ker = T

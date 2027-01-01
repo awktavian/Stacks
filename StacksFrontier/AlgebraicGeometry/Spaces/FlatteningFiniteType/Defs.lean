@@ -38,14 +38,14 @@ are a finitely presented closed subspace `Z ⊆ A` disjoint from `U` and a blowu
 `Z` along which the strict transform of `X` is flat and locally of finite presentation over
 `A'`. -/
 abbrev FlattensByBlowup {A X : AlgebraicSpaces B S hS} (f : X ⟶ A)
-    (U : OpenSubspaces B S hS A.1) : Prop :=
-  ∃ (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.1),
-    IsFinitePresentation B S hS Z.1.ι ∧
-      Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1) ∧
+    (U : OpenSubspaces B S hS A.obj) : Prop :=
+  ∃ (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.obj),
+    IsFinitePresentation B S hS Z.val.ι ∧
+      Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val) ∧
         IsBlowupAlong B S hS Z b ∧
-          IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom ∧
+          IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom ∧
             IsLocallyOfFinitePresentation B S hS
-              (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom
+              (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom
 
 end AlgebraicGeometry.Space
 

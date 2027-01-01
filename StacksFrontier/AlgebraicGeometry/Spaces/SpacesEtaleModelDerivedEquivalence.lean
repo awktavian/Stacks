@@ -20,6 +20,9 @@ morphism `X ⟶ (pt, R)` and its derived pullback and pushforward live.
   `D((X_{spaces,étale})_model, 𝒪_X) ≌ D(𝒪_X)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -28,8 +31,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
@@ -38,7 +39,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 exact equivalence `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv`. -/
 def spacesEtaleModelDerivedEquiv :
     DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules ≌
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
   let e := spacesEtaleModelModulesEquiv B S hS X
   haveI : PreservesFiniteLimits e.functor := @PreservesLimitsOfSize.preservesFiniteLimits.{0, 0}
     _ _ _ _ _ e.symm.toAdjunction.rightAdjoint_preservesLimits

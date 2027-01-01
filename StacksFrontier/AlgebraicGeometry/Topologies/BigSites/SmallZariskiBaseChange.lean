@@ -47,29 +47,29 @@ variable (B : BigZariskiSite.{u}) {S T : B.Schemes} (f : T ⟶ S)
 
 /-- The inclusion of the small Zariski site of `X` into the category of schemes over `X`. -/
 public abbrev smallSiteInSchemesOver (X : B.Schemes) :
-    SmallZariski B X.1 X.property ⥤ Over X.1 :=
-  SmallZariski.inclusion B X.1 X.property ⋙
+    SmallZariski B X.obj X.property ⥤ Over X.obj :=
+  SmallZariski.inclusion B X.obj X.property ⋙
     Over.post B.inclusion
 
-private theorem baseChange_openImmersion (X : SmallZariski B S.1 S.property) :
+private theorem baseChange_openImmersion (X : SmallZariski B S.obj S.property) :
     IsOpenImmersion (B.inclusion.map ((Over.pullback f).obj X.obj).hom) := by
-  show IsOpenImmersion (B.inclusion.map (pullback.snd X.obj.hom f))
+  change IsOpenImmersion (B.inclusion.map (pullback.snd X.obj.hom f))
   rw [← PreservesPullback.iso_hom_snd B.inclusion X.obj.hom f]
   let : IsOpenImmersion (B.inclusion.map X.obj.hom) := X.property
   infer_instance
 
 private noncomputable def smallZariskiBaseChangeFunctor :
-    SmallZariski B S.1 S.property ⥤
-      SmallZariski B T.1 T.property where
+    SmallZariski B S.obj S.property ⥤
+      SmallZariski B T.obj T.property where
   obj X := ⟨(Over.pullback f).obj X.obj, baseChange_openImmersion B f X⟩
   map g := ObjectProperty.homMk ((Over.pullback f).map g.hom)
-  map_id X := (SmallZariski.inclusion B T.1 T.property).map_injective
+  map_id X := (SmallZariski.inclusion B T.obj T.property).map_injective
     ((Over.pullback f).map_id X.obj)
-  map_comp g h := (SmallZariski.inclusion B T.1 T.property).map_injective
+  map_comp g h := (SmallZariski.inclusion B T.obj T.property).map_injective
     ((Over.pullback f).map_comp g.hom h.hom)
 
 private noncomputable def smallZariskiBaseChangeComparisonApp
-    (X : SmallZariski B S.1 S.property) :
+    (X : SmallZariski B S.obj S.property) :
     (smallSiteInSchemesOver B T).obj ((smallZariskiBaseChangeFunctor B f).obj X) ≅
       (Over.pullback (B.inclusion.map f)).obj ((smallSiteInSchemesOver B S).obj X) := by
   let e := PreservesPullback.iso B.inclusion X.obj.hom f
@@ -143,7 +143,7 @@ private lemma isCovering_of_isPullback
   let : (Scheme.zariskiPrecoverage : Precoverage Scheme.{u}).IsStableUnderBaseChange :=
     Scheme.zariskiPrecoverage_isStableUnderBaseChange
   refine ⟨?_, hE.2⟩
-  show (PreZeroHypercover.mk E.I₀ P p₁ |>.map B.inclusion).presieve₀ ∈
+  change (PreZeroHypercover.mk E.I₀ P p₁ |>.map B.inclusion).presieve₀ ∈
     Scheme.zariskiPrecoverage (B.inclusion.obj Y)
   let : (Scheme.zariskiPretopology.toPrecoverage).IsStableUnderBaseChange :=
     Scheme.zariskiPrecoverage_isStableUnderBaseChange.{u}
@@ -167,7 +167,7 @@ private lemma isCovering_overPullback
     (fun i => ((Over.pullback f).map (E.f i)).left)
     (fun i => pullback.fst (E.X i).hom f)
   intro i
-  show IsPullback
+  change IsPullback
     (pullback.lift (pullback.fst (E.X i).hom f ≫ (E.f i).left)
       (pullback.snd (E.X i).hom f) _)
     (pullback.fst (E.X i).hom f) (pullback.fst X.hom f) (E.f i).left
@@ -175,64 +175,64 @@ private lemma isCovering_overPullback
 
 /-- Base change on small sites is compatible with the inclusions into schemes over `S` and `T`. -/
 private noncomputable def smallZariskiBaseChangeInclusionIso :
-    SmallZariski.inclusion B S.1 S.property ⋙ Over.pullback f ≅
-      smallZariskiBaseChangeFunctor B f ⋙ SmallZariski.inclusion B T.1 T.property :=
+    SmallZariski.inclusion B S.obj S.property ⋙ Over.pullback f ≅
+      smallZariskiBaseChangeFunctor B f ⋙ SmallZariski.inclusion B T.obj T.property :=
   eqToIso (CategoryTheory.Functor.ext (fun _ => rfl) (fun _ _ _ => rfl))
 
 private lemma preservesPullbacks_baseChange :
     PreservesLimitsOfShape WalkingCospan (smallZariskiBaseChangeFunctor B f) := by
   let := hasPullbacks_bigZariskiSite B
-  let := preservesPullbacks_smallZariskiInclusion B S.1 S.property
+  let := preservesPullbacks_smallZariskiInclusion B S.obj S.property
   have : PreservesLimitsOfShape WalkingCospan
-      (SmallZariski.inclusion B S.1 S.property ⋙ Over.pullback f) := inferInstance
+      (SmallZariski.inclusion B S.obj S.property ⋙ Over.pullback f) := inferInstance
   let := preservesLimitsOfShape_of_natIso (J := WalkingCospan)
     (smallZariskiBaseChangeInclusionIso B f)
   exact preservesLimitsOfShape_of_reflects_of_preserves
     (smallZariskiBaseChangeFunctor B f)
-    (SmallZariski.inclusion B T.1 T.property)
+    (SmallZariski.inclusion B T.obj T.property)
 
 private lemma preservesTerminal_baseChange :
     PreservesLimit (Functor.empty.{0}
-      (SmallZariski B S.1 S.property))
+      (SmallZariski B S.obj S.property))
       (smallZariskiBaseChangeFunctor B f) := by
   let := hasPullbacks_bigZariskiSite B
-  let := preservesTerminal_smallZariskiInclusion B S.1 S.property
+  let := preservesTerminal_smallZariskiInclusion B S.obj S.property
   have : PreservesLimit (Functor.empty.{0}
-      (SmallZariski B S.1 S.property))
-      (SmallZariski.inclusion B S.1 S.property ⋙ Over.pullback f) := inferInstance
+      (SmallZariski B S.obj S.property))
+      (SmallZariski.inclusion B S.obj S.property ⋙ Over.pullback f) := inferInstance
   let := preservesLimit_of_natIso
-    (Functor.empty.{0} (SmallZariski B S.1 S.property))
+    (Functor.empty.{0} (SmallZariski B S.obj S.property))
     (smallZariskiBaseChangeInclusionIso B f)
   exact preservesLimit_of_reflects_of_preserves
     (smallZariskiBaseChangeFunctor B f)
-    (SmallZariski.inclusion B T.1 T.property)
+    (SmallZariski.inclusion B T.obj T.property)
 
 private lemma coverPreserving_baseChange :
     CoverPreserving
-      (SmallZariski.topology B S.1 S.property)
-      (SmallZariski.topology B T.1 T.property)
+      (SmallZariski.topology B S.obj S.property)
+      (SmallZariski.topology B T.obj T.property)
       (smallZariskiBaseChangeFunctor B f) := by
-  let := hasPullbacks_smallZariski B S.1 S.property
+  let := hasPullbacks_smallZariski B S.obj S.property
   let := preservesPullbacks_baseChange B f
   apply coverPreserving_of_generators
     (smallZariskiBaseChangeFunctor B f)
-    (SmallZariski.precoverage B S.1 S.property)
-    (SmallZariski.topology B T.1 T.property)
+    (SmallZariski.precoverage B S.obj S.property)
+    (SmallZariski.topology B T.obj T.property)
   intro X R hR
   obtain ⟨E, rfl, hE⟩ :=
-    (SmallZariski.mem_precoverage_iff B S.1 S.property).1 hR
+    (SmallZariski.mem_precoverage_iff B S.obj S.property).1 hR
   rw [← PreZeroHypercover.sieve₀_map]
   apply Precoverage.generate_mem_toGrothendieck
-  apply (SmallZariski.mem_precoverage_iff B T.1 T.property).2
+  apply (SmallZariski.mem_precoverage_iff B T.obj T.property).2
   refine ⟨E.map (smallZariskiBaseChangeFunctor B f), rfl, ?_⟩
   exact isCovering_overPullback B f
-    (E.map (SmallZariski.inclusion B S.1 S.property)) hE
+    (E.map (SmallZariski.inclusion B S.obj S.property)) hE
 
 private lemma representablyFlat_baseChange :
     RepresentablyFlat (smallZariskiBaseChangeFunctor B f) := by
-  let := hasPullbacks_smallZariski B S.1 S.property
-  let := hasTerminal_smallZariski B S.1 S.property
-  let : HasFiniteLimits (SmallZariski B S.1 S.property) :=
+  let := hasPullbacks_smallZariski B S.obj S.property
+  let := hasTerminal_smallZariski B S.obj S.property
+  let : HasFiniteLimits (SmallZariski B S.obj S.property) :=
     hasFiniteLimits_of_hasTerminal_and_pullbacks
   let := preservesPullbacks_baseChange B f
   let := preservesTerminal_baseChange B f
@@ -245,8 +245,8 @@ private lemma representablyFlat_baseChange :
 
 private theorem smallZariskiBaseChange_isContinuous :
     Functor.IsContinuous (smallZariskiBaseChangeFunctor B f)
-      (SmallZariski.topology B S.1 S.property)
-      (SmallZariski.topology B T.1 T.property) := by
+      (SmallZariski.topology B S.obj S.property)
+      (SmallZariski.topology B T.obj T.property) := by
   let := representablyFlat_baseChange B f
   exact Functor.isContinuous_iff_coverPreserving.2
     (coverPreserving_baseChange B f)
@@ -254,12 +254,12 @@ private theorem smallZariskiBaseChange_isContinuous :
 private theorem smallZariskiBaseChangeFunctor_sheafPullback_preservesFiniteLimits
     (f : T ⟶ S)
     [Functor.IsContinuous (smallZariskiBaseChangeFunctor B f)
-      (SmallZariski.topology B S.1 S.property)
-      (SmallZariski.topology B T.1 T.property)] :
+      (SmallZariski.topology B S.obj S.property)
+      (SmallZariski.topology B T.obj T.property)] :
     PreservesFiniteLimits
       ((smallZariskiBaseChangeFunctor B f).sheafPullback (Type (u + 1))
-        (SmallZariski.topology B S.1 S.property)
-        (SmallZariski.topology B T.1 T.property)) := by
+        (SmallZariski.topology B S.obj S.property)
+        (SmallZariski.topology B T.obj T.property)) := by
   let := representablyFlat_baseChange B f
   let : PreservesFiniteLimits
       ((smallZariskiBaseChangeFunctor B f).op.lan :
@@ -274,28 +274,28 @@ including both small sites into schemes over `T` and `S`, is naturally isomorphi
 along `f`. -/
 @[stacks 0211 "f_small"]
 public theorem exists_smallZariskiBaseChange :
-    ∃ F : SmallZariski B S.1 S.property ⥤
-        SmallZariski B T.1 T.property,
+    ∃ F : SmallZariski B S.obj S.property ⥤
+        SmallZariski B T.obj T.property,
       _root_.IsMorphismOfSites.{u + 1} F
-        (SmallZariski.topology B S.1 S.property)
-        (SmallZariski.topology B T.1 T.property) ∧
+        (SmallZariski.topology B S.obj S.property)
+        (SmallZariski.topology B T.obj T.property) ∧
       Nonempty (F ⋙ smallSiteInSchemesOver B T ≅
         smallSiteInSchemesOver B S ⋙ Over.pullback (B.inclusion.map f)) := by
   refine ⟨smallZariskiBaseChangeFunctor B f, ?_, ⟨smallZariskiBaseChangeComparison B f⟩⟩
   have := smallZariskiBaseChange_isContinuous B f
   exact ⟨(smallZariskiBaseChangeFunctor B f).sheafPullback (Type (u + 1))
-    (SmallZariski.topology B S.1 S.property)
-    (SmallZariski.topology B T.1 T.property),
+    (SmallZariski.topology B S.obj S.property)
+    (SmallZariski.topology B T.obj T.property),
     ⟨(smallZariskiBaseChangeFunctor B f).sheafAdjunctionContinuous (Type (u + 1))
-      (SmallZariski.topology B S.1 S.property)
-      (SmallZariski.topology B T.1 T.property)⟩,
+      (SmallZariski.topology B S.obj S.property)
+      (SmallZariski.topology B T.obj T.property)⟩,
     smallZariskiBaseChangeFunctor_sheafPullback_preservesFiniteLimits B f⟩
 
 /-- The continuous base-change functor on small Zariski sites. -/
 @[stacks 0211 "f_small", implicit_reducible]
 public noncomputable def smallZariskiBaseChange :
-    SmallZariski B S.1 S.property ⥤
-      SmallZariski B T.1 T.property :=
+    SmallZariski B S.obj S.property ⥤
+      SmallZariski B T.obj T.property :=
   Classical.choose (exists_smallZariskiBaseChange B f)
 
 /-- After inclusion into schemes over `T` and `S`, the functor `smallZariskiBaseChange B f` is
@@ -309,8 +309,8 @@ public noncomputable def smallZariskiBaseChangeIso :
 /-- Base change defines a morphism of small Zariski sites. -/
 public instance smallZariskiBaseChange_isMorphismOfSites :
     _root_.IsMorphismOfSites.{u + 1} (smallZariskiBaseChange B f)
-      (SmallZariski.topology B S.1 S.property)
-      (SmallZariski.topology B T.1 T.property) :=
+      (SmallZariski.topology B S.obj S.property)
+      (SmallZariski.topology B T.obj T.property) :=
   (Classical.choose_spec (exists_smallZariskiBaseChange B f)).1
 
 end AlgebraicGeometry

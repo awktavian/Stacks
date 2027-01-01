@@ -57,6 +57,8 @@ datum.
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -409,7 +411,7 @@ theorem hasDerivedModulePullbacks : BottomRankStratum.HasDerivedModulePullbacks 
 /-- The inverse image of `𝒪`-modules along morphisms of algebraic spaces of Stacks 03LU, with
 its unit law and its composition comparison, as a pullback pseudofunctor datum. -/
 def modulePullbackData :
-    PullbackData (AlgebraicSpaces B S hS) (fun X => Modules.{u, u} B S hS X.1 X.2) where
+    PullbackData (AlgebraicSpaces B S hS) (fun X => Modules.{u, u} B S hS X.obj X.property) where
   pull f := modulePullback B S hS f
   idIso X := (modulePushforwardCoherence B S hS).modulePullbackIdIso X
   compIso f g := (modulePullbackCompIso B S hS f g).symm
@@ -435,15 +437,17 @@ theorem toModulesHom_pullbackModules_eq_modulePullback {X Y : AlgebraicSpaces B 
 the pullback of modules of the morphism of ringed topoi
 `(smallEtaleRingedToposHom f).toModulesHom`. -/
 abbrev modulePullbackDataTopos :
-    PullbackData (AlgebraicSpaces B S hS) (fun X => Modules.{u, u} B S hS X.1 X.2) :=
+    PullbackData (AlgebraicSpaces B S hS) (fun X => Modules.{u, u} B S hS X.obj X.property) :=
   (modulePullbackData B S hS).ofEq
     (fun f => (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules)
     (fun f => toModulesHom_pullbackModules_eq_modulePullback B S hS f)
 
 /-- The inverse image of `𝒪`-modules along a morphism of algebraic spaces is additive. -/
-instance modulePullbackDataTopos_additive {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+theorem modulePullbackDataTopos_additive {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     ((modulePullbackDataTopos B S hS).pull f).Additive :=
   RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHom B S hS f)
+
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
 
 /-- **The derived pullback of `𝒪`-modules along morphisms of algebraic spaces as left derived
 functors of degreewise pullback**, computed on the K-flat complexes with flat terms. -/

@@ -79,7 +79,7 @@ theorem isEffectiveCartierDivisor_mul (I J : X.IdealSheafData)
   have hWU : W ≤ (⟨U, hU⟩ : X.affineOpens) := X.affineBasicOpen_le (V := ⟨U, hU⟩) f₀
   have hWV : W ≤ (⟨V, hV⟩ : X.affineOpens) :=
     hfg.trans_le (X.affineBasicOpen_le (V := ⟨V, hV⟩) g₀)
-  refine ⟨W, W.2, hxW, (X.presheaf.map (homOfLE hWU).op).hom f *
+  refine ⟨W, W.property, hxW, (X.presheaf.map (homOfLE hWU).op).hom f *
     (X.presheaf.map (homOfLE hWV).op).hom g,
     (isRegular_res_of_isAffineOpen hU hf hWU).mul (isRegular_res_of_isAffineOpen hV hg hWV), ?_⟩
   have hmul : (I * J).ideal W = I.ideal W * J.ideal W := rfl

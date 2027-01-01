@@ -128,7 +128,7 @@ noncomputable def toWitnessRing :
     DividedPowers.DPMorphism (envelope p).object.dividedPowers
       (witnessRing p).dividedPowers :=
   (((envelope p).homEquiv (witnessRing p) (witnessStructureMap p)).symm
-    ⟨witnessPresentation p, witnessPresentation_comp p⟩).1
+    ⟨witnessPresentation p, witnessPresentation_comp p⟩).val
 
 /-- The morphism `D_{P, γ}(J) → B` extends the presentation `P → B` along the canonical map from
 `P` to the envelope.  This is the content of the universal property's characterisation. -/

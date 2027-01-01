@@ -155,7 +155,6 @@ private lemma mor₃_comp_hom₁_comp_mor₁ (S : Triangle C) (hS : S ∈ distTr
     (F : (Triangle.shiftFunctor C (1 : ℤ)).obj S ⟶ S') : S.mor₃ ≫ F.hom₁ ≫ S'.mor₁ = 0 := by
   have h : S.mor₃ ≫ ((Triangle.shiftFunctor C (1 : ℤ)).obj S).mor₁ = 0 := by
     simp [Triangle.shiftFunctor, Int.negOnePow_one, comp_distTriang_mor_zero₃₁ S hS]
-    rfl
   exact (congrArg (fun z => S.mor₃ ≫ z) F.comm₁.symm).trans
     (((Category.assoc _ _ _).symm.trans (congrArg (· ≫ F.hom₂) h)).trans Limits.zero_comp)
 

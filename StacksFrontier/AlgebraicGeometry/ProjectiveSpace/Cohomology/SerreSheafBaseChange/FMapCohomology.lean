@@ -187,6 +187,49 @@ section Ordered
 
 open Stacks.Homology.HomologyRep
 
+/-- **The cohomology of a quasi-coherent module is the homology of the ordered Čech complex of a
+covering with affine finite intersections**, as `Γ(X, U)`-modules: the identification
+`Stacks.Cohomology.CechIso.cechHomologyIsoRightDerived` of [Stacks, Tag 01XD] followed by the
+`Γ(X, U)`-linear comparison `Stacks.Cohomology.CechSheaf.orderedCechHomologyModuleIso` of
+[Stacks, Tags 01FJ and 01FM].
+
+It is one declaration, with no ring sheaf among its arguments, so that a statement about a module
+whose type spells the structure sheaf in another way (such as a twisting sheaf on `Proj`) and a
+statement about an `X.Modules` name the same constant: comparing the two composites instead makes
+the kernel evaluate them. -/
+def orderedCechHomologyIsoRightDerived (X : Scheme.{u}) {I : Type u} [LinearOrder I]
+    (U : X.Opens) (Ui : I → X.Opens) (hU : U = ⨆ i, Ui i)
+    (haffine : ∀ (r : ℕ) (s : Fin (r + 1) → I), IsAffineOpen (⨅ k, Ui (s k)))
+    (F : X.Modules) [hF : F.IsQuasicoherent] (p : ℕ) :
+    ((Stacks.Cohomology.sectionsFunctor X U).rightDerived p).obj F ≅
+      (orderedModuleComplex U Ui hU F).homology p :=
+  cechHomologyIsoRightDerived X U Ui hU haffine F p ≪≫
+    (orderedCechHomologyModuleIso U Ui hU F p).symm
+
+/-- The forward map of `Stacks.Cohomology.CechIso.orderedCechHomologyIsoRightDerived`. -/
+theorem orderedCechHomologyIsoRightDerived_hom (X : Scheme.{u}) {I : Type u} [LinearOrder I]
+    (U : X.Opens) (Ui : I → X.Opens) (hU : U = ⨆ i, Ui i)
+    (haffine : ∀ (r : ℕ) (s : Fin (r + 1) → I), IsAffineOpen (⨅ k, Ui (s k)))
+    (F : X.Modules) [F.IsQuasicoherent] (p : ℕ) :
+    (orderedCechHomologyIsoRightDerived X U Ui hU haffine F p).hom =
+      (cechHomologyIsoRightDerived X U Ui hU haffine F p).hom ≫
+        (orderedCechHomologyModuleIso U Ui hU F p).inv :=
+  rfl
+
+/-- The forward map of `Stacks.Cohomology.CechIso.orderedCechHomologyIsoRightDerived`, on
+elements. -/
+theorem orderedCechHomologyIsoRightDerived_hom_apply (X : Scheme.{u}) {I : Type u}
+    [LinearOrder I] (U : X.Opens) (Ui : I → X.Opens) (hU : U = ⨆ i, Ui i)
+    (haffine : ∀ (r : ℕ) (s : Fin (r + 1) → I), IsAffineOpen (⨅ k, Ui (s k)))
+    (F : X.Modules) [F.IsQuasicoherent] (p : ℕ)
+    (x : ((Stacks.Cohomology.sectionsFunctor X U).rightDerived p).obj F) :
+    ConcreteCategory.hom (orderedCechHomologyIsoRightDerived X U Ui hU haffine F p).hom x =
+      ConcreteCategory.hom (orderedCechHomologyModuleIso U Ui hU F p).inv
+        (ConcreteCategory.hom (cechHomologyIsoRightDerived X U Ui hU haffine F p).hom x) :=
+  (ConcreteCategory.congr_hom
+    (orderedCechHomologyIsoRightDerived_hom X U Ui hU haffine F p) x).trans
+    (ConcreteCategory.comp_apply _ _ _)
+
 variable {I : Type u} [LinearOrder I] (U' : I → X.Opens) (V' : I → Y.Opens)
   (hU' : (⊤ : X.Opens) = ⨆ i, U' i) (hV' : (⊤ : Y.Opens) = ⨆ j, V' j)
   (haffU' : ∀ (r : ℕ) (s : Fin (r + 1) → I), IsAffineOpen (⨅ k, U' (s k)))
@@ -200,13 +243,17 @@ theorem rep_fMapCohomology (q : ℕ)
     (x : ((Stacks.Cohomology.sectionsFunctor Y ⊤).rightDerived q).obj G)
     (v : (orderedModuleComplex (⊤ : Y.Opens) V' hV' G).X q)
     (H : Rep (orderedModuleComplex (⊤ : Y.Opens) V' hV' G) q
-      (ConcreteCategory.hom (orderedCechHomologyModuleIso (⊤ : Y.Opens) V' hV' G q).inv
-        (ConcreteCategory.hom (cechHomologyIsoRightDerived Y ⊤ V' hV' haffV' G q).hom x)) v) :
+      (ConcreteCategory.hom (orderedCechHomologyIsoRightDerived Y ⊤ V' hV' haffV' G q).hom x) v) :
     Rep (orderedModuleComplex (⊤ : X.Opens) U' hU' F) q
-      (ConcreteCategory.hom (orderedCechHomologyModuleIso (⊤ : X.Opens) U' hU' F q).inv
-        (ConcreteCategory.hom (cechHomologyIsoRightDerived X ⊤ U' hU' haffU' F q).hom
-          (ConcreteCategory.hom (fMapCohomology g F G φ q) x)))
+      (ConcreteCategory.hom (orderedCechHomologyIsoRightDerived X ⊤ U' hU' haffU' F q).hom
+        (ConcreteCategory.hom (fMapCohomology g F G φ q) x))
       (Stacks.Cohomology.CechRefinement.refineOrd g.toLRSHom.toShHom F G φ U' V' hc' v) := by
+  replace H := (congrArg (fun z => Rep (orderedModuleComplex (⊤ : Y.Opens) V' hV' G) q z v)
+    (orderedCechHomologyIsoRightDerived_hom_apply Y ⊤ V' hV' haffV' G q x)).mp H
+  refine (congrArg (fun z => Rep (orderedModuleComplex (⊤ : X.Opens) U' hU' F) q z
+    (Stacks.Cohomology.CechRefinement.refineOrd g.toLRSHom.toShHom F G φ U' V' hc' v))
+    (orderedCechHomologyIsoRightDerived_hom_apply X ⊤ U' hU' haffU' F q
+      (ConcreteCategory.hom (fMapCohomology g F G φ q) x))).mpr ?_
   have e1 : ConcreteCategory.hom (HomologicalComplex.homologyMap
       (orderedToCechComplex (⊤ : Y.Opens) V' hV' G) q)
       (ConcreteCategory.hom (orderedCechHomologyModuleIso (⊤ : Y.Opens) V' hV' G q).inv

@@ -167,8 +167,8 @@ theorem isCoherentOnSite_of_bijective_pi :
     · refine ih (G := fun i : Fin n ↦ G i.succ)
         (fun i ↦ _root_.SheafOfModules.kerIota (π 0) ≫ π i.succ) (fun U ↦ ⟨?_, ?_⟩) fun i ↦ hG _
       · intro z z' h
-        have hz : (π 0).val.app U z.val = 0 := z.2
-        have hz' : (π 0).val.app U z'.val = 0 := z'.2
+        have hz : (π 0).val.app U z.val = 0 := z.property
+        have hz' : (π 0).val.app U z'.val = 0 := z'.property
         refine Subtype.ext ((hπ U).1 (funext fun i ↦ ?_))
         induction i using Fin.cases with
         | zero => exact hz.trans hz'.symm

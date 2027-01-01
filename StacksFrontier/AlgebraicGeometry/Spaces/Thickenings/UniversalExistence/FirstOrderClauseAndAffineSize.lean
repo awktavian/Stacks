@@ -93,10 +93,10 @@ This is the form in which the construction below consumes Stacks 05ZH; it is pro
 unconditionally by `Stacks.Spaces.UniversalThickening.etaleExtendsAlongFirstOrderThickening`. -/
 abbrev EtaleExtendsAlongFirstOrderThickening
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop :=
-  ∀ {Y' Z : AlgebraicGeometry.AlgebraicSpaces B S hS} (Y : Subfunctor Y'.1),
+  ∀ {Y' Z : AlgebraicGeometry.AlgebraicSpaces B S hS} (Y : Subfunctor Y'.obj),
     AlgebraicGeometry.Space.IsFirstOrderThickening B S hS Y' Y →
-    ∀ (a : Z.1 ⟶ Y.toFunctor), AlgebraicGeometry.Space.IsEtale B S hS a →
-    ∃ (W' : AlgebraicGeometry.AlgebraicSpaces B S hS) (g : W' ⟶ Y') (j : Z.1 ⟶ W'.1),
+    ∀ (a : Z.obj ⟶ Y.toFunctor), AlgebraicGeometry.Space.IsEtale B S hS a →
+    ∃ (W' : AlgebraicGeometry.AlgebraicSpaces B S hS) (g : W' ⟶ Y') (j : Z.obj ⟶ W'.obj),
       AlgebraicGeometry.Space.IsEtale B S hS g.hom ∧ IsPullback a j Y.ι g.hom
 
 /-- **Stacks 05ZH for the spaces-étale site**, in the form the construction below consumes it.
@@ -130,19 +130,19 @@ theorem etaleExtendsAlongFirstOrderThickening
     Functor.EssSurj.mem_essImage
       (F := (AlgebraicGeometry.Space.spacesBaseChange B S hS f).functor) C
   let eZ := (AlgebraicGeometry.Space.SpacesEtale.toSpaces B S hS X).mapIso e
-  have hw : eZ.hom ≫ C.1.hom =
-      ((AlgebraicGeometry.Space.spacesBaseChange B S hS f).functor.obj V).1.hom :=
+  have hw : eZ.hom ≫ C.obj.hom =
+      ((AlgebraicGeometry.Space.spacesBaseChange B S hS f).functor.obj V).obj.hom :=
     Over.w e.hom.hom
-  have hsq : IsPullback C.1.hom
+  have hsq : IsPullback C.obj.hom
       (eZ.inv ≫ (AlgebraicGeometry.Space.spacesBaseChange B S hS f).projection.app V)
-      f V.1.hom := by
+      f V.obj.hom := by
     refine ((AlgebraicGeometry.Space.spacesBaseChange B S hS f).isPullback V).flip.of_iso
       eZ (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
     · rw [Iso.refl_hom, Category.comp_id, hw]
     · simp
     · simp
     · simp
-  exact ⟨V.1.left, V.1.hom,
+  exact ⟨V.obj.left, V.obj.hom,
     (eZ.inv ≫ (AlgebraicGeometry.Space.spacesBaseChange B S hS f).projection.app V).hom,
     V.property, AlgebraicGeometry.AlgebraicSpaces.isPullback_hom B S hS hsq⟩
 
@@ -153,7 +153,7 @@ theorem etaleExtendsAlongFirstOrderThickening
 private theorem exists_smallEtaleChart_over_chart
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Q : AlgebraicGeometry.AlgebraicSpaces B S hS}
-    {V : AlgebraicGeometry.BigFppfOver B S hS} (q : yoneda.obj V ⟶ Q.1)
+    {V : AlgebraicGeometry.BigFppfOver B S hS} (q : yoneda.obj V ⟶ Q.obj)
     (hqsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf q)
@@ -161,25 +161,25 @@ private theorem exists_smallEtaleChart_over_chart
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf q)
     (hqe : AlgebraicGeometry.Space.IsEtale B S hS q)
-    (W : AlgebraicGeometry.Space.SmallEtale B S hS Q.1) :
-    ∃ (W' : AlgebraicGeometry.Space.SmallEtale B S hS (AlgebraicGeometry.schemeSpace V).1)
+    (W : AlgebraicGeometry.Space.SmallEtale B S hS Q.obj) :
+    ∃ (W' : AlgebraicGeometry.Space.SmallEtale B S hS (AlgebraicGeometry.schemeSpace V).obj)
       (a : (AlgebraicGeometry.Space.smallEtalePostcomp B S hS
           (ObjectProperty.homMk q : AlgebraicGeometry.schemeSpace V ⟶ Q) hqe).obj W' ⟶ W),
       Presieve.ofArrows
         (fun _ : PUnit.{u + 1} => (AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj
-          ((AlgebraicGeometry.Space.SmallEtale.toOver B S hS Q.1).obj
+          ((AlgebraicGeometry.Space.SmallEtale.toOver B S hS Q.obj).obj
             ((AlgebraicGeometry.Space.smallEtalePostcomp B S hS
               (ObjectProperty.homMk q : AlgebraicGeometry.schemeSpace V ⟶ Q) hqe).obj W')))
         (fun _ : PUnit.{u + 1} => (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-          ((AlgebraicGeometry.Space.SmallEtale.toOver B S hS Q.1).map a)) ∈
+          ((AlgebraicGeometry.Space.SmallEtale.toOver B S hS Q.obj).map a)) ∈
       Scheme.etalePrecoverage ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj
-        ((AlgebraicGeometry.Space.SmallEtale.toOver B S hS Q.1).obj W)) := by
+        ((AlgebraicGeometry.Space.SmallEtale.toOver B S hS Q.obj).obj W)) := by
   classical
   set Tsite := AlgebraicGeometry.BigFppfOver.toScheme B S hS with hTsite
   have hrep : yoneda.relativelyRepresentable q := hqetale.rep
-  set φ : yoneda.obj W.1.left ⟶ Q.1 := W.1.hom with hφ
+  set φ : yoneda.obj W.obj.left ⟶ Q.obj := W.obj.hom with hφ
   set T : AlgebraicGeometry.BigFppfOver B S hS := hrep.pullback φ with hT
-  set π : T ⟶ W.1.left := hrep.snd φ with hπ
+  set π : T ⟶ W.obj.left := hrep.snd φ with hπ
   set m : T ⟶ V := yoneda.preimage (hrep.fst φ) with hm
   have hmmap : yoneda.map m = hrep.fst φ := yoneda.map_preimage _
   have hpb : IsPullback (yoneda.map m) (yoneda.map π) q φ := by
@@ -217,7 +217,7 @@ private theorem exists_smallEtaleChart_over_chart
     ObjectProperty.homMk (CostructuredArrow.homMk π hpb.w.symm), ?_⟩
   refine (AlgebraicGeometry.Scheme.ofArrows_mem_precoverage_iff
     (@AlgebraicGeometry.Etale.{u})).mpr ⟨fun x => ⟨PUnit.unit, ?_⟩, fun _ => hπEtale⟩
-  obtain ⟨y, hy⟩ := hπSurjective.1 x
+  obtain ⟨y, hy⟩ := hπSurjective.surj x
   exact ⟨y, hy⟩
 
 /-- **The vanishing of a power of the defining ideal descends along a surjective étale chart.**
@@ -231,8 +231,8 @@ of the inverse image there. -/
 private theorem definingIdealAt_pow_eq_bot_of_surjectiveEtaleChart
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (n : ℕ) {Q : AlgebraicGeometry.AlgebraicSpaces B S hS}
-    (Z : AlgebraicGeometry.Space.ClosedSubspaces B S hS Q.1)
-    {V : AlgebraicGeometry.BigFppfOver B S hS} (q : yoneda.obj V ⟶ Q.1)
+    (Z : AlgebraicGeometry.Space.ClosedSubspaces B S hS Q.obj)
+    {V : AlgebraicGeometry.BigFppfOver B S hS} (q : yoneda.obj V ⟶ Q.obj)
     (hqsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf q)
@@ -241,11 +241,12 @@ private theorem definingIdealAt_pow_eq_bot_of_surjectiveEtaleChart
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf q)
     (hqe : AlgebraicGeometry.Space.IsEtale B S hS q)
     (hpre : ∀ W' : AlgebraicGeometry.Space.SmallEtale B S hS
-        (AlgebraicGeometry.schemeSpace V).1,
+        (AlgebraicGeometry.schemeSpace V).obj,
       AlgebraicGeometry.Space.definingIdealAt B S hS (AlgebraicGeometry.schemeSpace V)
-          ⟨Z.1.preimage q, AlgebraicGeometry.Space.isClosedSubspace_preimage B S hS q Z.1
-            Q.2 (AlgebraicGeometry.schemeSpace V).2 Z.2⟩ (Opposite.op W') ^ (n + 1) = ⊥)
-    (W : AlgebraicGeometry.Space.SmallEtale B S hS Q.1) :
+          ⟨Z.val.preimage q, AlgebraicGeometry.Space.isClosedSubspace_preimage B S hS q Z.val
+            Q.property (AlgebraicGeometry.schemeSpace V).property Z.property⟩ (Opposite.op W') ^
+                (n + 1) = ⊥)
+    (W : AlgebraicGeometry.Space.SmallEtale B S hS Q.obj) :
     AlgebraicGeometry.Space.definingIdealAt B S hS Q Z (Opposite.op W) ^ (n + 1) = ⊥ := by
   obtain ⟨W', a, hcov⟩ :=
     exists_smallEtaleChart_over_chart B S hS q hqsurj hqetale hqe W
@@ -253,7 +254,7 @@ private theorem definingIdealAt_pow_eq_bot_of_surjectiveEtaleChart
     (fun _ : PUnit.{u + 1} => (AlgebraicGeometry.Space.smallEtalePostcomp B S hS
       (ObjectProperty.homMk q : AlgebraicGeometry.schemeSpace V ⟶ Q) hqe).obj W')
     (fun _ => a)
-    (AlgebraicGeometry.Space.SmallEtale.ofArrows_mem_topology B S hS Q.1 _ _ hcov)
+    (AlgebraicGeometry.Space.SmallEtale.ofArrows_mem_topology B S hS Q.obj _ _ hcov)
     (fun _ => ?_)
   rw [AlgebraicGeometry.Space.definingIdealAt_preimage_eq_definingIdealAt_smallEtalePostcomp
     B S hS (ObjectProperty.homMk q : AlgebraicGeometry.schemeSpace V ⟶ Q) hqe Z W']
@@ -278,9 +279,9 @@ charts of `Q`. -/
 @[stacks 0BPI "first-order clause, along a surjective etale chart"]
 theorem isClosedSubspace_and_isFirstOrderThickening_of_surjectiveEtaleChart
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {Q : AlgebraicGeometry.AlgebraicSpaces B S hS} (Y : Subfunctor Q.1)
+    {Q : AlgebraicGeometry.AlgebraicSpaces B S hS} (Y : Subfunctor Q.obj)
     (hYsheaf : Presheaf.IsSheaf (AlgebraicGeometry.BigFppfOver.topology B S hS) Y.toFunctor)
-    {V : AlgebraicGeometry.BigFppfOver B S hS} (q : yoneda.obj V ⟶ Q.1)
+    {V : AlgebraicGeometry.BigFppfOver B S hS} (q : yoneda.obj V ⟶ Q.obj)
     (hqsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf q)
@@ -315,7 +316,7 @@ theorem isClosedSubspace_and_isFirstOrderThickening_of_surjectiveEtaleChart
   have hqpts : Function.Surjective
       (AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj V) q) :=
     (AlgebraicGeometry.Space.presheafSurjective_iff_isSurjective_yoneda B S hS
-      Q.1 Q.property V q).mp hqsurj
+      Q.obj Q.property V q).mp hqsurj
   have hsndpts : Function.Surjective (AlgebraicGeometry.Space.pointsMap B S hS
       (Limits.pullback Y.ι q) (Limits.pullback.snd Y.ι q)) := by
     have hfac : Subfunctor.toRange (Limits.pullback.snd Y.ι q) ≫
@@ -362,9 +363,9 @@ theorem isClosedSubspace_and_isFirstOrderThickening_of_surjectiveEtaleChart
     hqsurj hqetale hqe (fun W' => ?_) W
   have hZeq : (⟨Subfunctor.range (Limits.pullback.snd Y.ι q), hfirst.1.1⟩ :
       AlgebraicGeometry.Space.ClosedSubspaces B S hS
-        (AlgebraicGeometry.schemeSpace V).1) =
+        (AlgebraicGeometry.schemeSpace V).obj) =
       ⟨Y.preimage q, AlgebraicGeometry.Space.isClosedSubspace_preimage B S hS q Y
-        Q.2 (AlgebraicGeometry.schemeSpace V).2 hYclosed⟩ := Subtype.ext hrange
+        Q.property (AlgebraicGeometry.schemeSpace V).property hYclosed⟩ := Subtype.ext hrange
   rw [← hZeq]
   exact hfirst.2 W'
 
@@ -458,14 +459,14 @@ private lemma cardinalMk_universalExtension_le_max
       apply AlgHom.ext
       intro x
       apply eP.injective
-      show eP ((Ideal.Quotient.mk (RingHom.ker b)) (d x)) =
+      change eP ((Ideal.Quotient.mk (RingHom.ker b)) (d x)) =
         eP (eP.symm (b x))
       rw [Ideal.quotientKerAlgEquivOfSurjective_mk, AlgEquiv.apply_symm_apply]
       exact congrArg (fun k : P.Ring →ₐ[R] S => k x) hd
     obtain ⟨_, _, huniqP⟩ := hP.existsUnique_lift P.ker hP.ker_sq_eq_bot
       eP.symm.toAlgHom
     have hvc : b.comp ((Subalgebra.val A).comp c) = b := by
-      show f.comp c = IsScalarTower.toAlgHom R P.Ring S
+      change f.comp c = IsScalarTower.toAlgHom R P.Ring S
       exact hfc
     have hid : b.comp (AlgHom.id R P.Ring) = b := by simp
     have heq : (Subalgebra.val A).comp c = AlgHom.id R P.Ring :=
@@ -484,7 +485,7 @@ private lemma contains_spec_universalExtension
     (hP : P.IsUniversalFirstOrderThickening)
     (hR : Cardinal.mk R < B.cutoff) (hS : Cardinal.mk S < B.cutoff) :
     B.Contains (AlgebraicGeometry.Spec (CommRingCat.of P.Ring)) := by
-  show (AlgebraicGeometry.Spec (CommRingCat.of P.Ring)).size < B.cutoff
+  change (AlgebraicGeometry.Spec (CommRingCat.of P.Ring)).size < B.cutoff
   rw [AlgebraicGeometry.Scheme.size_Spec]
   exact max_lt B.aleph0_lt_cutoff
     ((cardinalMk_universalExtension_le_max P hP).trans_lt
@@ -595,13 +596,13 @@ private lemma bridge_size_le_universalThickening_affine
   let g : H ⟶ X := H.isoSpec.hom ≫
     Spec.map (CommRingCat.ofHom (Subalgebra.val A).toRingHom)
   have hgi : i ≫ g = j := by
-    show (i ≫ H.toSpecΓ) ≫
+    change (i ≫ H.toSpecΓ) ≫
       Spec.map (CommRingCat.ofHom (Subalgebra.val A).toRingHom) =
       V.toSpecΓ ≫ Spec.map (CommRingCat.ofHom f)
     rw [Scheme.toSpecΓ_naturality i, Category.assoc, ← Spec.map_comp]
     rfl
   have hgb : g ≫ b = p := by
-    show (H.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (Subalgebra.val A).toRingHom) ≫
+    change (H.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (Subalgebra.val A).toRingHom) ≫
       Spec.map (CommRingCat.ofHom r)) ≫ U.isoSpec.inv = p
     rw [Category.assoc H.toSpecΓ]
     rw [← Spec.map_comp]
@@ -610,7 +611,7 @@ private lemma bridge_size_le_universalThickening_affine
         CommRingCat.ofHom p.appTop.hom from by
           apply CommRingCat.hom_ext
           exact hri]
-    show H.toSpecΓ ≫ Spec.map p.appTop ≫ U.isoSpec.inv = p
+    change H.toSpecΓ ≫ Spec.map p.appTop ≫ U.isoSpec.inv = p
     rw [← Category.assoc]
     rw [← Scheme.toSpecΓ_naturality p]
     simp [Scheme.isoSpec]
@@ -654,27 +655,27 @@ private lemma bridge_contains_universalThickening_affine
 private lemma universalThickening_iso
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y' Z' : AlgebraicGeometry.AlgebraicSpaces B S hS}
-    (Y : Subfunctor Y'.1) (Z : Subfunctor Z'.1)
+    (Y : Subfunctor Y'.obj) (Z : Subfunctor Z'.obj)
     (p : Y' ⟶ X) (q : Z' ⟶ X)
     (hY : AlgebraicGeometry.Space.IsUniversalFirstOrderThickening B S hS Y p)
     (hZ : AlgebraicGeometry.Space.IsUniversalFirstOrderThickening B S hS Z q)
     (e : Z.toFunctor ≅ Y.toFunctor)
     (he : Z.ι ≫ q.hom = e.hom ≫ Y.ι ≫ p.hom) :
-    ∃ e' : Z'.1 ≅ Y'.1,
+    ∃ e' : Z'.obj ≅ Y'.obj,
       Z.ι ≫ e'.hom = e.hom ≫ Y.ι ∧ e'.hom ≫ p.hom = q.hom := by
   obtain ⟨f, hf, _⟩ := hY.existsUnique_lift Z hZ.firstOrder e.hom q.hom he
   have he' : Y.ι ≫ p.hom = e.inv ≫ Z.ι ≫ q.hom := by
     rw [he]
     simp
   obtain ⟨g, hg, _⟩ := hZ.existsUnique_lift Y hY.firstOrder e.inv p.hom he'
-  have hfg : f ≫ g = 𝟙 Z'.1 := by
+  have hfg : f ≫ g = 𝟙 Z'.obj := by
     apply (hZ.existsUnique_lift Z hZ.firstOrder (𝟙 _) q.hom (by simp)).unique
     · constructor
       · simp only [← Category.assoc, hf.1]
         simp only [Category.assoc, hg.1, Iso.hom_inv_id_assoc, Category.id_comp]
       · simp only [Category.assoc, hg.2, hf.2]
     · simp
-  have hgf : g ≫ f = 𝟙 Y'.1 := by
+  have hgf : g ≫ f = 𝟙 Y'.obj := by
     apply (hY.existsUnique_lift Y hY.firstOrder (𝟙 _) p.hom (by simp)).unique
     · constructor
       · simp only [← Category.assoc, hg.1]
@@ -686,7 +687,7 @@ private lemma universalThickening_iso
 private lemma isEtale_of_universalThickening_comparison
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y' Z' W' : AlgebraicGeometry.AlgebraicSpaces B S hS}
-    (Y : Subfunctor Y'.1) (Z : Subfunctor Z'.1) (W : Subfunctor W'.1)
+    (Y : Subfunctor Y'.obj) (Z : Subfunctor Z'.obj) (W : Subfunctor W'.obj)
     (p : Y' ⟶ X) (q : Z' ⟶ X)
     (hY : AlgebraicGeometry.Space.IsUniversalFirstOrderThickening B S hS Y p)
     (hZ : AlgebraicGeometry.Space.IsUniversalFirstOrderThickening B S hS Z q)

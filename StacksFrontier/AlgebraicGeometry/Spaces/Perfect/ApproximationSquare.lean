@@ -48,6 +48,13 @@ this changes nothing in the statement.
 * [Stacks Project, Tag 08HM](https://stacks.math.columbia.edu/tag/08HM)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,8 +65,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
@@ -69,24 +74,25 @@ attribute [local instance] pointTopology etaleModulePullback_additive
 
 /-- Stacks 08HN at an algebraic space given as an object of `AlgebraicSpaces`. -/
 theorem approximationByPerfectComplexes_of_eds {W : AlgebraicSpaces B S hS}
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.1} {f : V ⟶ W.1}
-    (hsq' : IsElementaryDistinguishedSquare B S hS W.2 U f)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.obj} {f : V ⟶ W.obj}
+    (hsq' : IsElementaryDistinguishedSquare B S hS W.property U f)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (hVaff : IsAffineSpace B S hS V)
     (hUVqc : IsQuasiCompactSpace B S hS (U.preimage f).toFunctor)
     (hU : ApproximationByPerfectComplexes.{u, u} B S hS U.toFunctor hsq'.isOpenSubspace.1) :
-    ApproximationByPerfectComplexes.{u, u} B S hS W.1 W.2 := by
-  have hUVqc' : IsQuasiCompactSpace B S hS (edsInter B S hS hsq').1 :=
+    ApproximationByPerfectComplexes.{u, u} B S hS W.obj W.property := by
+  have hUVqc' : IsQuasiCompactSpace B S hS (edsInter B S hS hsq').obj :=
     isQuasiCompactSpace_of_iso B S hS ((Subfunctor.isPullback_preimage f U).isoPullback ≪≫
-      (Iso.refl _ : pullback U.ι f ≅ (edsInter B S hS hsq').1)) hUVqc
-  refine approximationByPerfectComplexes_of_amplitudeInduction B S hS W.1 W.2
+      (Iso.refl _ : pullback U.ι f ≅ (edsInter B S hS hsq').obj)) hUVqc
+  refine approximationByPerfectComplexes_of_amplitudeInduction B S hS W.obj W.property
     (edsComplementPoints B S hS U)
-    ⟨fun T Tri hTri h₁ h₃ => cohomologySupportedOn_obj₂_of_distinguished B S hS W.1 W.2 T Tri hTri
+    ⟨fun T Tri hTri h₁ h₃ =>
+        cohomologySupportedOn_obj₂_of_distinguished B S hS W.obj W.property T Tri hTri
       h₁ h₃, ?_⟩
   intro T hT hTqc
   have hTU : IsClosed (pointsMap B S hS U.toFunctor U.ι ⁻¹' T) :=
     hT.preimage (continuous_pointsMap B S hS _)
-  have hTUqc := isQuasiCompact_openSubspacesOrderIso_symm_preimage B S hS W.2
+  have hTUqc := isQuasiCompact_openSubspacesOrderIso_symm_preimage B S hS W.property
     hsq'.isOpenSubspace.1 U.ι T hT hTqc hTU
   obtain ⟨rU, hrU⟩ := hU _ hTU hTUqc
   obtain ⟨rV, hrV⟩ := exists_approximation_edsEtale B S hS hsq' hVaff hUVqc' T hT hTqc
@@ -97,31 +103,34 @@ theorem approximationByPerfectComplexes_of_eds {W : AlgebraicSpaces B S hS}
     have hT'U : T ∩ edsComplementPoints B S hS U ⊆ edsComplementPoints B S hS U :=
       Set.inter_subset_right
     have hsuppT' : ∀ i : ℤ, m - max rV 0 ≤ i →
-        supportOfSheaf B S hS W.1 ((SheafOfModules.toSheaf
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) i).obj E.obj)) ⊆
+        supportOfSheaf B S hS W.obj ((SheafOfModules.toSheaf
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS W.obj W.property).O))).obj
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.obj W.property) i).obj
+              E.obj)) ⊆
         T ∩ edsComplementPoints B S hS U := fun i hi =>
       Set.subset_inter (hin.2 i (by omega)) (hamp i (by omega))
     have happrox := hrV ((quasicoherentDerivedEtalePullback B S hS (edsEtaleHom B S hS hsq')
         (isEtale_edsEtaleHom B S hS hsq')).obj E) m
-      (isPseudoCoherentFrom_mono B S hS _ _ (isPseudoCoherentFrom_etaleModulePullback B S hS
+      (isPseudoCoherentFrom_of_le B S hS _ _ (isPseudoCoherentFrom_etaleModulePullback B S hS
         (edsEtaleHom B S hS hsq') (isEtale_edsEtaleHom B S hS hsq') E.obj _ hin.1) (by omega))
       (fun i hi p hp => by
         have hp' := (supportOfSheaf_eq_of_iso B S hS (edsEtale B S hS hsq')
           (((edsRestrictEtale B S hS hsq').mapDerivedCategoryHomologyIso i).app E.obj)).le hp
         have hp'' := (Set.ext_iff.1 (supportOfSheaf_toSheaf_etaleModulePullback B S hS
           (edsEtaleHom B S hS hsq') (isEtale_edsEtaleHom B S hS hsq')
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) i).obj E.obj)) p).1 hp'
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.obj W.property) i).obj E.obj))
+            p).1 hp'
         exact hsuppT' i (by omega) hp'')
     obtain ⟨P, hP, hPs, α, hαi, hαe⟩ := approximationHolds_of_approximationHolds_edsEtale B S hS
       hsq' (T ∩ edsComplementPoints B S hS U) hT'U E m happrox
       (fun i hi => hsuppT' i (by omega))
-    exact ⟨P, hP, hPs.mono B S hS W.1 W.2 Set.inter_subset_left, α, hαi, hαe⟩
+    exact ⟨P, hP, hPs.mono B S hS W.obj W.property Set.inter_subset_left, α, hαi, hαe⟩
   · -- the step
     intro m t E ht hin hamp
     refine exists_approximation_step B S hS hsq' T hlift (max rU 0) (fun E' m' hpc hs => ?_)
       _ _ le_rfl m t E ht hin hamp
-    exact hrU E' m' (isPseudoCoherentFrom_mono B S hS _ _ hpc (by omega))
+    exact hrU E' m' (isPseudoCoherentFrom_of_le B S hS _ _ hpc (by omega))
       (fun i hi => hs i (by omega))
   · -- the amplitude exists, `U` being quasi-compact
     intro m E hin

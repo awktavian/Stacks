@@ -736,7 +736,7 @@ theorem exists_covering_forall_pderiv_mem (X : Cᵒᵖ)
     (q : (polynomialPresheaf J A E).obj X) h, fun Y g hg ↦ ?_⟩
   refine (conormalToTensorApp_toCotangent_eq_zero_iff J A B E a e (op Y)
     ⟨(polynomialPresheaf J A E).map g.op (q : (polynomialPresheaf J A E).obj X),
-      map_kernel (polynomialEvaluation J A B E a e) g.op q.2⟩).mp ?_
+      map_kernel (polynomialEvaluation J A B E a e) g.op q.property⟩).mp ?_
   refine Eq.trans (conormalToTensorApp_toCotangent (polynomialEvaluation J A B E a e)
     (polynomialCoefficientMap J A E) (op Y) _) ?_
   refine Eq.trans (tensorPresheaf_map_one_tmul_d J B (polynomialEvaluation J A B E a e)

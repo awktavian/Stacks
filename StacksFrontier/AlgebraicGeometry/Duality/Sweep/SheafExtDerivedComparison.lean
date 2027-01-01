@@ -85,6 +85,8 @@ abbrev internalHomResolution : CochainComplex
   ((internalHomSecondFunctor.{u, u, u, u} (Opens.grothendieckTopology Y.carrier) Y.sheaf
     F).mapHomologicalComplex (ComplexShape.up ℕ)).obj (injectiveResolution G).cocomplex
 
+omit [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
+  [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The projection of the degree-`m` term of `SheafHom^•(F[0], I)` onto its only nonvanishing
 factor `𝓗om(F, I^m)` is an isomorphism. -/
 theorem isIso_homDegreeProjection_singleSource
@@ -100,6 +102,8 @@ theorem isIso_homDegreeProjection_singleSource
     fun q hq => RingedSite.internalHomSheaf_isZero_of_isZero _
       (isZero_single_obj_X (ComplexShape.up ℤ) 0 F (-q) (by omega))
 
+omit [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
+  [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The differential of `SheafHom^•(F[0], I)` read on the factor `𝓗om(F, I^m)` is
 postcomposition with the differential of `I`.** By the Leibniz rule the other summand of the
 differential precomposes with the differential of `F[0]`, which vanishes. -/
@@ -174,6 +178,8 @@ def sheafHomSingleSourceXIso
     (internalHomSecondFunctor.{u, u, u, u} (Opens.grothendieckTopology Y.carrier) Y.sheaf
       F).mapIso (I.XIsoOfEq (sub_zero i))
 
+omit [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
+  [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The degreewise identification commutes with the differentials. -/
 theorem sheafHomSingleSourceXIso_comm
     (I : CochainComplex

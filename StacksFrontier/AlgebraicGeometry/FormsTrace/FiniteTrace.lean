@@ -76,57 +76,57 @@ variable [IsFinite f] [Flat f] [LocallyOfFinitePresentation f]
 /-- The trace `Γ(Y, f⁻¹U) → Γ(X, U)` over an affine open `U`, as a map of the sections of
 `f_*𝒪_Y` and `𝒪_X`. -/
 def affineTrace (U : X.affineOpens) :
-    ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit Y.ringCatSheaf)).val.obj (op U.1) ⟶
-      (SheafOfModules.unit X.ringCatSheaf).val.obj (op U.1) := by
-  letI := (f.app U.1).hom.toAlgebra
-  haveI := f.moduleFinite_app U.1 U.2
-  haveI := f.moduleProjective_app U.1 U.2
-  change ModuleCat.of Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) ⟶ ModuleCat.of Γ(X, U.1) Γ(X, U.1)
-  exact ModuleCat.ofHom (Stacks.FormsTrace.trace Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1))
+    ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit Y.ringCatSheaf)).val.obj (op U.val) ⟶
+      (SheafOfModules.unit X.ringCatSheaf).val.obj (op U.val) := by
+  letI := (f.app U.val).hom.toAlgebra
+  haveI := f.moduleFinite_app U.val U.property
+  haveI := f.moduleProjective_app U.val U.property
+  change ModuleCat.of Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) ⟶ ModuleCat.of Γ(X, U.val) Γ(X, U.val)
+  exact ModuleCat.ofHom (Stacks.FormsTrace.trace Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val))
 
 omit [Flat f] [LocallyOfFinitePresentation f] in
 /-- For a finite `f` and affine opens `V ⊆ U` of `X`, the square of rings
 `Γ(X, U) → Γ(Y, f⁻¹U)`, `Γ(X, V) → Γ(Y, f⁻¹V)` is a pushout. -/
-theorem isPushout_app_restrict (U V : X.affineOpens) (h : V.1 ≤ U.1) :
-    IsPushout (f.app U.1) (X.presheaf.map (homOfLE h).op)
-      (Y.presheaf.map (homOfLE (f.preimage_mono h)).op) (f.app V.1) := by
+theorem isPushout_app_restrict (U V : X.affineOpens) (h : V.val ≤ U.val) :
+    IsPushout (f.app U.val) (X.presheaf.map (homOfLE h).op)
+      (Y.presheaf.map (homOfLE (f.preimage_mono h)).op) (f.app V.val) := by
   have hpo := Stacks.Morphisms.isPushout_appLE_of_isPullback (IsPullback.id_vert f).flip U V
-    (show V.1 ≤ (𝟙 X) ⁻¹ᵁ U.1 from h) (show f ⁻¹ᵁ V.1 ≤ (𝟙 Y) ⁻¹ᵁ (f ⁻¹ᵁ U.1) from
+    (show V.val ≤ (𝟙 X) ⁻¹ᵁ U.val from h) (show f ⁻¹ᵁ V.val ≤ (𝟙 Y) ⁻¹ᵁ (f ⁻¹ᵁ U.val) from
       f.preimage_mono h)
   simp only [Scheme.Hom.appLE, Scheme.Hom.id_app] at hpo
   convert hpo using 1 <;> exact (Category.id_comp _).symm
 
 /-- **The traces over affine opens commute with restriction.** -/
-theorem affineTrace_restrict (U V : X.affineOpens) (h : V.1 ≤ U.1)
+theorem affineTrace_restrict (U V : X.affineOpens) (h : V.val ≤ U.val)
     (s : ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit Y.ringCatSheaf)).val.obj
-      (op U.1)) :
+      (op U.val)) :
     f.affineTrace V
         (((Scheme.Modules.pushforward f).obj (SheafOfModules.unit Y.ringCatSheaf)).val.map
           (homOfLE h).op s) =
       (SheafOfModules.unit X.ringCatSheaf).val.map (homOfLE h).op (f.affineTrace U s) := by
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-  let : Algebra Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
-  let : Algebra Γ(X, U.1) Γ(X, V.1) := (X.presheaf.map (homOfLE h).op).hom.toAlgebra
-  let : Algebra Γ(Y, f ⁻¹ᵁ U.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+  let : Algebra Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(X, V.val) := (X.presheaf.map (homOfLE h).op).hom.toAlgebra
+  let : Algebra Γ(Y, f ⁻¹ᵁ U.val) Γ(Y, f ⁻¹ᵁ V.val) :=
     (Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom.toAlgebra
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ V.1) :=
-    (f.app U.1 ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ V.val) :=
+    (f.app U.val ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom.toAlgebra
   have hsq := isPushout_app_restrict f U V h
-  have : IsScalarTower Γ(X, U.1) Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+  have : IsScalarTower Γ(X, U.val) Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) :=
     IsScalarTower.of_algebraMap_eq fun x => by
-      change (f.app U.1 ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom x =
-        (X.presheaf.map (homOfLE h).op ≫ f.app V.1).hom x
+      change (f.app U.val ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom x =
+        (X.presheaf.map (homOfLE h).op ≫ f.app V.val).hom x
       rw [hsq.w]
-  have : IsScalarTower Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+  have : IsScalarTower Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) Γ(Y, f ⁻¹ᵁ V.val) :=
     IsScalarTower.of_algebraMap_eq fun x => rfl
-  have : Algebra.IsPushout Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+  have : Algebra.IsPushout Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) :=
     (CommRingCat.isPushout_iff_isPushout.mp hsq.flip).symm
-  have := f.moduleFinite_app U.1 U.2
-  have := f.moduleProjective_app U.1 U.2
-  have := f.moduleFinite_app V.1 V.2
-  have := f.moduleProjective_app V.1 V.2
-  exact Stacks.FormsTrace.trace_algebraMap_of_isPushout (R₁ := Γ(X, U.1))
-    (B₁ := Γ(Y, f ⁻¹ᵁ U.1)) (R₂ := Γ(X, V.1)) (B₂ := Γ(Y, f ⁻¹ᵁ V.1)) s
+  have := f.moduleFinite_app U.val U.property
+  have := f.moduleProjective_app U.val U.property
+  have := f.moduleFinite_app V.val V.property
+  have := f.moduleProjective_app V.val V.property
+  exact Stacks.FormsTrace.trace_algebraMap_of_isPushout (R₁ := Γ(X, U.val))
+    (B₁ := Γ(Y, f ⁻¹ᵁ U.val)) (R₂ := Γ(X, V.val)) (B₂ := Γ(Y, f ⁻¹ᵁ V.val)) s
 
 /-- **The trace `Trace_f : f_*𝒪_Y → 𝒪_X`** of a finite flat morphism of finite presentation
 (Discriminants, Section 0BVH): over an affine open `U` it is the trace of the finite projective
@@ -134,13 +134,13 @@ theorem affineTrace_restrict (U V : X.affineOpens) (h : V.1 ≤ U.1)
 def finiteTrace :
     (Scheme.Modules.pushforward f).obj (SheafOfModules.unit Y.ringCatSheaf) ⟶
       SheafOfModules.unit X.ringCatSheaf :=
-  Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis _ _ (fun U : X.affineOpens => U.1)
+  Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis _ _ (fun U : X.affineOpens => U.val)
     f.affineTrace (by simpa using X.isBasis_affineOpens)
     (fun U V h s => f.affineTrace_restrict U V h s)
 
 /-- On an affine open the trace `Trace_f` is `Trace_{Γ(Y, f⁻¹U)/Γ(X, U)}`. -/
 theorem finiteTrace_val_app (U : X.affineOpens) :
-    (f.finiteTrace).val.app (op U.1) = f.affineTrace U :=
+    (f.finiteTrace).val.app (op U.val) = f.affineTrace U :=
   Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis_app _ _ _ _ _ _ U
 
 /-- **On an affine open `U`, `Trace_f` is the trace of the finite projective algebra

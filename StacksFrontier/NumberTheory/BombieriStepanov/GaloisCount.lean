@@ -72,7 +72,7 @@ theorem natCard_inertia_le_natCard_frobSet [Module.Finite R S] (p : Ideal R) [p.
   · rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, mul_smul, map_pow, ← hφ, ← hσ₀,
       Ideal.Quotient.stabilizerHom_apply, sub_eq_zero]
     have hτ : Ideal.Quotient.mk P ((τ : G) • x) = Ideal.Quotient.mk P x :=
-      Ideal.Quotient.eq.2 ((AddSubgroup.mem_inertia).1 τ.2 x)
+      Ideal.Quotient.eq.2 ((AddSubgroup.mem_inertia).1 τ.property x)
     have h := congrArg (Ideal.Quotient.stabilizerHom P p G σ₀) hτ
     rwa [Ideal.Quotient.stabilizerHom_apply, Ideal.Quotient.stabilizerHom_apply] at h
   · intro τ τ' h
@@ -86,17 +86,17 @@ theorem natCard_le_sum_inertiaDeg_mul_natCard_frobSet [IsDomain R] [IsDomain S]
     [Module.Finite R S] [Module.Flat R S] (p : Ideal R) [p.IsMaximal] [Finite (R ⧸ p)]
     [Fintype (p.primesOver S)] (j : ℕ) :
     Nat.card G ≤ ∑ P : p.primesOver S,
-      P.1.inertiaDeg R * Nat.card (frobSet G P.1 (Nat.card (R ⧸ p) ^ j)) := by
+      P.val.inertiaDeg R * Nat.card (frobSet G P.val (Nat.card (R ⧸ p) ^ j)) := by
   rw [← sum_ramification_inertia_eq_card (S := S) (p := p) (G := G)]
   refine Finset.sum_le_sum fun P _ => ?_
-  have := P.2.1
-  have := P.2.2
+  have := P.property.1
+  have := P.property.2
   have : PerfectField p.ResidueField := inferInstance
   rw [mul_comm]
   refine Nat.mul_le_mul_left _ ?_
-  rw [← ramificationIdxIn_eq_ramificationIdx p P.1 G,
-    ← card_inertia_eq_ramificationIdxIn (G := G) p P.1]
-  exact natCard_inertia_le_natCard_frobSet G p P.1 j
+  rw [← ramificationIdxIn_eq_ramificationIdx p P.val G,
+    ← card_inertia_eq_ramificationIdxIn (G := G) p P.val]
+  exact natCard_inertia_le_natCard_frobSet G p P.val j
 
 /-- **Two twisting elements differ by inertia.** If `σ₀` and `σ` both make the maximal ideal `P`
 twisted, then `σ₀⁻¹ σ` lies in the inertia group of `P`; so the twisting elements form at most one
@@ -127,9 +127,9 @@ theorem natCard_frobSet_le_natCard_inertia {G : Type*} [Group G] [Finite G] [Mul
       rw [Ideal.mem_comap, MulSemiringAction.toRingHom_apply, smul_inv_smul]
       exact hy
     rwa [← hJ] at this
-  refine Nat.card_le_card_of_injective (fun σ => ⟨σ₀⁻¹ * σ.1, fun x => ?_⟩) ?_
-  · have h : σ.1 • x - σ₀ • x ∈ P := by
-      have := P.sub_mem (σ.2 x) (hσ₀ x)
+  refine Nat.card_le_card_of_injective (fun σ => ⟨σ₀⁻¹ * σ.val, fun x => ?_⟩) ?_
+  · have h : σ.val • x - σ₀ • x ∈ P := by
+      have := P.sub_mem (σ.property x) (hσ₀ x)
       simpa using this
     have h' := hinv _ h
     simpa [mul_smul, smul_sub] using h'

@@ -79,15 +79,15 @@ variable {D : SchemeSystem.{u}} (M : Crystal D)
 /-- **The spans of a family of sets of sections of a crystal**, as submodules of the sections of
 `F i` over the affine opens of `X i`. -/
 def familySubmodule (T : M.Family) (i : D.I) (W : (D.X i).affineOpens) :
-    Submodule Γ(D.X i, W.1) Γ(M.F i, W.1) :=
-  Submodule.span Γ(D.X i, W.1) (T ⟨i, W⟩)
+    Submodule Γ(D.X i, W.val) Γ(M.F i, W.val) :=
+  Submodule.span Γ(D.X i, W.val) (T ⟨i, W⟩)
 
 /-- The restriction half of the compatibility of a family is exactly the compatibility condition
 of Stacks 077N on each scheme of the system. -/
 theorem isCompatible_familySubmodule (T : M.Family)
-    (hT : ∀ (i : D.I) (U W : (D.X i).affineOpens) (h : W.1 ≤ U.1),
-      Submodule.span Γ(D.X i, W.1) (T ⟨i, W⟩)
-        = Submodule.span Γ(D.X i, W.1) ((M.F i).presheaf.map (homOfLE h).op '' T ⟨i, U⟩))
+    (hT : ∀ (i : D.I) (U W : (D.X i).affineOpens) (h : W.val ≤ U.val),
+      Submodule.span Γ(D.X i, W.val) (T ⟨i, W⟩)
+        = Submodule.span Γ(D.X i, W.val) ((M.F i).presheaf.map (homOfLE h).op '' T ⟨i, U⟩))
     (i : D.I) : GabberColimit.IsCompatible (M.F i) (M.familySubmodule T i) :=
   GabberColimit.isCompatible_span (M.F i) (fun W => T ⟨i, W⟩) fun U W h => hT i U W h
 
@@ -160,7 +160,7 @@ theorem mem_range_familySubobject_arrow_app (i : D.I) (U : (D.X i).Opens) (s : �
     s ∈ Set.range ((M.familySubobject T hc i).arrow.app U) := by
   refine ⟨(Subobject.underlyingIso (M.familySubmoduleHom T hc i)).inv.app U
     (M.familyMkSection T hc i s hs), ?_⟩
-  show (Subobject.mk (M.familySubmoduleHom T hc i)).arrow.app U
+  change (Subobject.mk (M.familySubmoduleHom T hc i)).arrow.app U
       ((Subobject.underlyingIso (M.familySubmoduleHom T hc i)).inv.app U
         (M.familyMkSection T hc i s hs)) = s
   rw [← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app,
@@ -173,17 +173,17 @@ The family is the closure of the one-element family consisting of the given sect
 theorem exists_bounded_compatible_family_isLocallyIn {κ : Cardinal.{u}}
     (hκ : Cardinal.aleph0 ≤ κ) (hΦ : Cardinal.mk D.Φ ≤ κ)
     (hX : ∀ i : D.I, Cardinal.mk (D.X i).affineOpens ≤ κ) (i₀ : D.I)
-    (U₀ : (D.X i₀).affineOpens) (s : Γ(M.F i₀, U₀.1)) :
+    (U₀ : (D.X i₀).affineOpens) (s : Γ(M.F i₀, U₀.val)) :
     ∃ T : M.Family, (∀ p, Cardinal.mk (T p) ≤ κ) ∧
-      (∀ (i : D.I) (U W : (D.X i).affineOpens) (h : W.1 ≤ U.1),
-        Submodule.span Γ(D.X i, W.1) (T ⟨i, W⟩)
-          = Submodule.span Γ(D.X i, W.1)
+      (∀ (i : D.I) (U W : (D.X i).affineOpens) (h : W.val ≤ U.val),
+        Submodule.span Γ(D.X i, W.val) (T ⟨i, W⟩)
+          = Submodule.span Γ(D.X i, W.val)
             ((M.F i).presheaf.map (homOfLE h).op '' T ⟨i, U⟩)) ∧
       (∀ (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens) (V : (D.X (D.j φ).2).affineOpens)
-        (h : V.1 ≤ (D.f φ) ⁻¹ᵁ U.1),
-        Submodule.span Γ(D.X (D.j φ).2, V.1) (T ⟨(D.j φ).2, V⟩)
-          = Submodule.span Γ(D.X (D.j φ).2, V.1)
-            ((fun a => M.transitionSection φ U.1 V.1 h a) '' T ⟨(D.j φ).1, U⟩)) ∧
+        (h : V.val ≤ (D.f φ) ⁻¹ᵁ U.val),
+        Submodule.span Γ(D.X (D.j φ).2, V.val) (T ⟨(D.j φ).2, V⟩)
+          = Submodule.span Γ(D.X (D.j φ).2, V.val)
+            ((fun a => M.transitionSection φ U.val V.val h a) '' T ⟨(D.j φ).1, U⟩)) ∧
       GabberColimit.IsLocallyIn (M.F i₀) (M.familySubmodule T i₀) s := by
   obtain ⟨T, hST, hTb, hTres, hTtrans⟩ :=
     M.exists_bounded_compatible_family hκ hΦ hX

@@ -87,7 +87,8 @@ variable {X S : Scheme.{u}}
 right adjoint of the pullback. -/
 public instance preservesLimitsOfShape_pushforward (f : X ⟶ S) (J : Type u) :
     PreservesLimitsOfShape (Discrete J) (Scheme.Modules.pushforward f) :=
-  (Scheme.Modules.pullbackPushforwardAdjunction f).rightAdjoint_preservesLimits.1
+  (Scheme.Modules.pullbackPushforwardAdjunction
+      f).rightAdjoint_preservesLimits.preservesLimitsOfShape
 
 /-- The absolute Čech coefficient presheaf `A ↦ A.hom_* A.hom ^* ℱ` on `Over X`, as a functor of
 the quasi-coherent module `ℱ`.  This is `𝔠(𝒰, ℱ)` in the notation of [Stacks, Tag 01XL]. -/

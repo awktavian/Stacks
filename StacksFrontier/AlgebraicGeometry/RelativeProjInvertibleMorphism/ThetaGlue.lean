@@ -18,6 +18,7 @@ both carry `ψ(a)` to `ψ(a)`, every section is `ψ(x)/ψ(g)^j`, and `ψ(g)^j` c
 ## Main results
 
 * `…GradedPowerMap.thetaLoc_nested`: the nested compatibility of the local data.
+* `…GradedPowerMap.localApp_thetaLoc_eq`: their compatibility over an arbitrary pair of charts.
 * `…GradedPowerMap.restrict_thetaPush`, `…GradedPowerMap.eq_thetaPush`: over the chart of every
   affine open `V` of the base `thetaPush` is the local datum built from [Stacks, Tag 01NK]'s `θ`
   for the induced datum, and it is the only morphism with this property.
@@ -183,36 +184,38 @@ theorem thetaLoc_nested_basicOpen (V : S.Opens) (hV : IsAffineOpen V) (V' : S.Op
   exact (P.psiVal_cancel V hV hg he j n _ _ key).symm
 
 /-- **The nested compatibility of the local data**, over an arbitrary open seen by both charts. -/
-theorem thetaLoc_nested (n : ℤ) (m m' : S.affineOpens) (hmm : m'.1 ≤ m.1)
+theorem thetaLoc_nested (n : ℤ) (m m' : S.affineOpens) (hmm : m'.val ≤ m.val)
     (O : (relativeProj A).scheme.Opens)
-    (W₁ : (AlgebraicGeometry.Proj (A.grading m.1)).Opens)
-    (W₂ : (AlgebraicGeometry.Proj (A.grading m'.1)).Opens)
-    (h₁ : (relativeProj A).chart m.1 m.2 ''ᵁ W₁ = O)
-    (h₂ : (relativeProj A).chart m'.1 m'.2 ''ᵁ W₂ = O) :
-    localApp ((relativeProj A).chart m.1 m.2) (P.thetaLoc m.1 m.2 n) h₁ =
-      localApp ((relativeProj A).chart m'.1 m'.2) (P.thetaLoc m'.1 m'.2 n) h₂ := by
+    (W₁ : (AlgebraicGeometry.Proj (A.grading m.val)).Opens)
+    (W₂ : (AlgebraicGeometry.Proj (A.grading m'.val)).Opens)
+    (h₁ : (relativeProj A).chart m.val m.property ''ᵁ W₁ = O)
+    (h₂ : (relativeProj A).chart m'.val m'.property ''ᵁ W₂ = O) :
+    localApp ((relativeProj A).chart m.val m.property) (P.thetaLoc m.val m.property n) h₁ =
+      localApp ((relativeProj A).chart m'.val m'.property) (P.thetaLoc m'.val m'.property
+          n) h₂ := by
   refine ConcreteCategory.hom_ext _ _ fun s => ?_
-  let ι := {p : Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.Idx (A.grading m.1) //
-    AlgebraicGeometry.Proj.basicOpen (A.grading m.1) (p.1.2 : A.sectionRing m.1) ≤ W₁}
+  let ι := {p : Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.Idx (A.grading m.val) //
+    AlgebraicGeometry.Proj.basicOpen (A.grading m.val) (p.val.2 : A.sectionRing m.val) ≤ W₁}
   let U : ι → (relativeProj A).scheme.Opens := fun k =>
-    (relativeProj A).chart m.1 m.2 ''ᵁ
-      AlgebraicGeometry.Proj.basicOpen (A.grading m.1) (k.1.1.2 : A.sectionRing m.1)
-  have hUO : ∀ k, U k ≤ O := fun k => h₁ ▸ Scheme.Hom.image_mono _ k.2
+    (relativeProj A).chart m.val m.property ''ᵁ
+      AlgebraicGeometry.Proj.basicOpen (A.grading m.val) (k.val.val.2 : A.sectionRing m.val)
+  have hUO : ∀ k, U k ≤ O := fun k => h₁ ▸ Scheme.Hom.image_mono _ k.property
   have hcov : O ≤ ⨆ k, U k := by
     rintro _ hx
     rw [← h₁] at hx
     obtain ⟨z, hz, rfl⟩ := hx
     obtain ⟨d, g, hd, hg, hzg, hgW⟩ :=
-      Stacks.AlgebraicGeometry.ProjShared.exists_basicOpen_homogeneous_le (A.grading m.1) hz
+      Stacks.AlgebraicGeometry.ProjShared.exists_basicOpen_homogeneous_le (A.grading m.val) hz
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨⟨d, ⟨g, hg⟩⟩, hd⟩, hgW⟩, ⟨z, hzg, rfl⟩⟩
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (P.pushK n).isSheaf U hUO hcov
     fun k => ?_
-  have hk₂ : (relativeProj A).chart m'.1 m'.2 ''ᵁ
-      ((relativeProj A).chart m'.1 m'.2 ⁻¹ᵁ U k) = U k :=
+  have hk₂ : (relativeProj A).chart m'.val m'.property ''ᵁ
+      ((relativeProj A).chart m'.val m'.property ⁻¹ᵁ U k) = U k :=
     image_preimage_eq_self _ ((hUO k).trans (h₂ ▸ Scheme.Hom.image_mono _ le_top))
   refine (localApp_map _ _ h₁ rfl (hUO k) s).symm.trans ?_
   refine Eq.trans ?_ (localApp_map _ _ h₂ hk₂ (hUO k) s)
-  exact P.thetaLoc_nested_basicOpen m.1 m.2 m'.1 m'.2 hmm k.1.1.2.2 k.1.2 n rfl hk₂ _
+  exact P.thetaLoc_nested_basicOpen m.val m.property m'.val m'.property hmm k.val.val.2.property
+    k.val.property n rfl hk₂ _
 
 /-- **The degree-`n` component of the relative `θ`, in pushforward form, exists and is unique**:
 there is exactly one morphism `𝒪_{Proj_S(𝒜)}(n) ⟶ (r_{ℒ,ψ})_*(ℒ^{⊗ n}|_{U(ψ)})` restricting on
@@ -220,32 +223,56 @@ the chart over each affine open `V` of the base to the local datum built from
 [Stacks, Tag 01NK]'s `θ` for the induced datum over `V`. -/
 theorem existsUnique_thetaPush (n : ℤ) :
     ∃! φ : Otw A n ⟶ P.pushK n, ∀ m : S.affineOpens,
-      (Scheme.Modules.restrictFunctor ((relativeProj A).chart m.1 m.2)).map φ =
-        P.thetaLoc m.1 m.2 n :=
+      (Scheme.Modules.restrictFunctor ((relativeProj A).chart m.val m.property)).map φ =
+        P.thetaLoc m.val m.property n :=
   RelativeProjChartGlue.existsUnique_hom_of_chart_nested (relativeProj A)
-    (fun m => P.thetaLoc m.1 m.2 n) (P.thetaLoc_nested n)
+    (fun m => P.thetaLoc m.val m.property n) (P.thetaLoc_nested n)
+
+/-- **The compatibility of the local data over an arbitrary pair of charts**: the nested case
+`…GradedPowerMap.thetaLoc_nested`, through
+`…RelativeProjChartGlue.localApp_eq_of_nested_affineOpens`. -/
+theorem localApp_thetaLoc_eq (n : ℤ) (m m' : S.affineOpens)
+    (W₁ : (AlgebraicGeometry.Proj (A.grading m.val)).Opens)
+    (W₂ : (AlgebraicGeometry.Proj (A.grading m'.val)).Opens) (O : (relativeProj A).scheme.Opens)
+    (h₁ : (relativeProj A).chart m.val m.property ''ᵁ W₁ = O)
+    (h₂ : (relativeProj A).chart m'.val m'.property ''ᵁ W₂ = O) :
+    localApp ((relativeProj A).chart m.val m.property) (P.thetaLoc m.val m.property n) h₁ =
+      localApp ((relativeProj A).chart m'.val m'.property) (P.thetaLoc m'.val m'.property n) h₂ :=
+  RelativeProjChartGlue.localApp_eq_of_nested_affineOpens (relativeProj A).toBase
+    (fun m : S.affineOpens => (relativeProj A).chart m.val m.property)
+    (RelativeProjChartGlue.chart_image_top_affineOpens (relativeProj A))
+    (fun m => P.thetaLoc m.val m.property n) (P.thetaLoc_nested n) m m' W₁ W₂ O h₁ h₂
 
 /-! ### The glued pushforward form -/
 
 /-- **The degree-`n` component of the relative `θ` in pushforward form**,
-`𝒪_{Proj_S(𝒜)}(n) ⟶ (r_{ℒ,ψ})_*(ℒ^{⊗ n}|_{U(ψ)})`, glued from the local data over the charts. -/
+`𝒪_{Proj_S(𝒜)}(n) ⟶ (r_{ℒ,ψ})_*(ℒ^{⊗ n}|_{U(ψ)})`, glued from the local data over the charts by
+`Stacks.AlgebraicGeometry.ModuleHomGlue.homOfRestrictCover`. -/
 def thetaPush (n : ℤ) : Otw A n ⟶ P.pushK n :=
-  (P.existsUnique_thetaPush n).exists.choose
+  -- The compatibility is the named lemma rather than a proof term: with both proofs written out
+  -- here, the definition takes three times as long to check.
+  homOfRestrictCover (fun m : S.affineOpens => (relativeProj A).chart m.val m.property)
+    (RelativeProjChartGlue.iSup_image_top_eq_top (relativeProj A).toBase
+      (fun m : S.affineOpens => (relativeProj A).chart m.val m.property)
+      (RelativeProjChartGlue.chart_image_top_affineOpens (relativeProj A)))
+    (fun m => P.thetaLoc m.val m.property n) (P.localApp_thetaLoc_eq n)
 
 /-- **Over the chart of an affine open `V` of the base, `θ` is [Stacks, Tag 01NK]'s `θ` for the
 induced datum over `V`**, read through the identifications of the local datum. -/
 theorem restrict_thetaPush (V : S.Opens) (hV : IsAffineOpen V) (n : ℤ) :
     (Scheme.Modules.restrictFunctor ((relativeProj A).chart V hV)).map (P.thetaPush n) =
       P.thetaLoc V hV n :=
-  (P.existsUnique_thetaPush n).exists.choose_spec ⟨V, hV⟩
+  restrictFunctor_map_homOfRestrictCover
+    (fun m : S.affineOpens => (relativeProj A).chart m.val m.property) _
+    (fun m => P.thetaLoc m.val m.property n) _ ⟨V, hV⟩
 
 /-- **`thetaPush` is the only morphism with that restriction property.** -/
 theorem eq_thetaPush (n : ℤ) {φ : Otw A n ⟶ P.pushK n}
     (hφ : ∀ (V : S.Opens) (hV : IsAffineOpen V),
       (Scheme.Modules.restrictFunctor ((relativeProj A).chart V hV)).map φ =
         P.thetaLoc V hV n) : φ = P.thetaPush n :=
-  (P.existsUnique_thetaPush n).unique (fun m => hφ m.1 m.2)
-    (P.existsUnique_thetaPush n).exists.choose_spec
+  eq_homOfRestrictCover (fun m : S.affineOpens => (relativeProj A).chart m.val m.property) _
+    (fun m => P.thetaLoc m.val m.property n) _ (fun m => hφ m.val m.property)
 
 /-- On an open `O` in the image of the chart over an affine open `V` of the base, `thetaPush` is
 the local datum over `V`, read through that chart. -/
@@ -270,7 +297,7 @@ theorem chart_image_preimage (V : S.Opens) (hV : IsAffineOpen V)
 /-- Every open `O` of `Proj_S(𝒜)` is covered by its intersections with the preimages of the
 affine opens of the base. -/
 theorem iSup_inf_preimage (O : (relativeProj A).scheme.Opens) :
-    O ≤ ⨆ m : S.affineOpens, O ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1 := by
+    O ≤ ⨆ m : S.affineOpens, O ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val := by
   rw [← inf_iSup_eq, ← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top,
     Scheme.Hom.preimage_top, inf_top_eq]
 
@@ -295,16 +322,18 @@ theorem thetaPush_mul (i j : ℤ) (U : (relativeProj A).scheme.Opensᵒᵖ)
         ((P.thetaPush i).val.app U x) ((P.thetaPush j).val.app U y) := by
   obtain ⟨U⟩ := U
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (P.pushK (i + j)).isSheaf
-    (fun m : S.affineOpens => U ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1) (fun _ => inf_le_left)
+    (fun m : S.affineOpens => U ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val) (fun _ => inf_le_left)
     (iSup_inf_preimage U) fun m => ?_
-  have hle : U ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1 ≤ U := inf_le_left
+  have hle : U ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val ≤ U := inf_le_left
   refine (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (P.thetaPush (i + j)) hle
     (((twD A).algebra.mul i j).app (op U) x y)).trans ?_
-  refine Eq.trans (congrArg ((P.thetaPush (i + j)).app (U ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1))
+  refine Eq.trans (congrArg ((P.thetaPush (i + j)).app (U ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val))
     (((twD A).algebra.mul i j).naturality (homOfLE hle).op x y)) ?_
-  refine (P.thetaPush_app_eq_localApp m.1 m.2 (i + j) (chart_image_preimage m.1 m.2 U)
+  refine (P.thetaPush_app_eq_localApp m.val m.property (i + j)
+      (chart_image_preimage m.val m.property U)
     _).trans ?_
-  refine (P.localApp_thetaLoc_mul m.1 m.2 i j (chart_image_preimage m.1 m.2 U) _ _).trans ?_
+  refine (P.localApp_thetaLoc_mul m.val m.property i j (chart_image_preimage m.val m.property U) _
+      _).trans ?_
   have hnatB := ((Stacks.RingedSpace.pushforwardAlgebra
           (P.globalMorphism (relativeProj A)).toLRSHom.toShHom
           (Stacks.AlgebraicGeometry.ProjChartGradedTriple.laurentOn P.L
@@ -314,14 +343,15 @@ theorem thetaPush_mul (i j : ℤ) (U : (relativeProj A).scheme.Opensᵒᵖ)
   refine Eq.trans ?_ hnatB.symm
   refine Eq.trans ?_ (P.pushforward_laurentOn_mul i j _ _ _).symm
   have hpk : ∀ (k : ℤ) (z : ((twD A).algebra.piece k).val.obj (op U)),
-      localApp ((relativeProj A).chart m.1 m.2) (P.thetaLoc m.1 m.2 k)
-          (chart_image_preimage m.1 m.2 U) ((Otw A k).presheaf.map (homOfLE hle).op z) =
+      localApp ((relativeProj A).chart m.val m.property) (P.thetaLoc m.val m.property k)
+          (chart_image_preimage m.val m.property U) ((Otw A k).presheaf.map (homOfLE hle).op z) =
         ((Stacks.RingedSpace.pushforwardAlgebra
           (P.globalMorphism (relativeProj A)).toLRSHom.toShHom
           (Stacks.AlgebraicGeometry.ProjChartGradedTriple.laurentOn P.L P.coveringOpen)).piece
             k).val.map (homOfLE hle).op ((P.thetaPush k).val.app (op U) z) := fun k z =>
     ((Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (P.thetaPush k) hle z).trans
-      (P.thetaPush_app_eq_localApp m.1 m.2 k (chart_image_preimage m.1 m.2 U) _)).symm.trans
+      (P.thetaPush_app_eq_localApp m.val m.property k (chart_image_preimage m.val m.property U)
+          _)).symm.trans
       (pushforwardAlgebra_piece_map (P.globalMorphism (relativeProj A))
         (Stacks.AlgebraicGeometry.ProjChartGradedTriple.laurentOn P.L P.coveringOpen) k
         (homOfLE hle) _).symm

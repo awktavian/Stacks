@@ -60,9 +60,9 @@ ring on the right is `q_*𝒪_T`, which
 def multiplicativeTorsorDirectImageEquivalence :
     QuasicoherentSheaves.{u, u} D.site D.base D.base_mem
         (multiplicativeTorsorSpace D p hp L hL E
-          (isQuasicoherent_laurentAlgebraSheaf D p hp L hL)).1
+          (isQuasicoherent_laurentAlgebraSheaf D p hp L hL)).obj
         (multiplicativeTorsorSpace D p hp L hL E
-          (isQuasicoherent_laurentAlgebraSheaf D p hp L hL)).2 ≌
+          (isQuasicoherent_laurentAlgebraSheaf D p hp L hL)).property ≌
       (SheafOfModules.isQuasicoherentOnSite (affineDirectImageAlgebra D.site D.base D.base_mem
         (multiplicativeTorsorProjection D p hp L hL E
           (isQuasicoherent_laurentAlgebraSheaf D p hp L hL)))).FullSubcategory :=

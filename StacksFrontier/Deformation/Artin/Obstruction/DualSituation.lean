@@ -157,7 +157,7 @@ public structure SquareZeroThickening.Hom {A : Type u} [CommRing A] {B : BigFppf
   /-- The induced map of kernels. -/
   kernelMap : D₁.kernel ⟶ D₂.kernel
   /-- It is the restriction of the map of thickened algebras. -/
-  kernelMap_spec : ∀ i : RingHom.ker D₁.q, (kernelMap i).1 = ringHom i.1
+  kernelMap_spec : ∀ i : RingHom.ker D₁.q, (kernelMap i).val = ringHom i.val
 
 /-- **Stacks 07YX.** A dual deformation situation: a complex `K` of `A`-modules whose first
 derived-tensor cohomology is the tangent functor of `x`, together with obstruction elements

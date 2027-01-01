@@ -164,10 +164,10 @@ theorem exists_oneMorphism_representingMap_eq'
     ∃ a : 𝒜 ⟶ 𝒞, representingMap B S hS 𝒜 𝒞 F G eF eG a = c := by
   obtain ⟨Φ, hΦ⟩ := Quotient.exists_rep
     ((morphismSpaceEquiv B S hS 𝒜 𝒞 F G eF eG).symm c)
-  refine ⟨(CatFiberedInGroupoids.homEquivBasedFunctor 𝒜 𝒞).symm ⟨Φ.1, Φ.2⟩, ?_⟩
+  refine ⟨(CatFiberedInGroupoids.homEquivBasedFunctor 𝒜 𝒞).symm ⟨Φ.val, Φ.property⟩, ?_⟩
   have hclass : (Quotient.mk (Functor.twoIsoSetoid 𝒜.val.p 𝒞.val.p)
       ⟨CatFiberedInGroupoids.homFunctor
-        ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒜 𝒞).symm ⟨Φ.1, Φ.2⟩),
+        ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒜 𝒞).symm ⟨Φ.val, Φ.property⟩),
         CatFiberedInGroupoids.homFunctor_comp_p _⟩) =
       Quotient.mk _ Φ := by
     congr 1

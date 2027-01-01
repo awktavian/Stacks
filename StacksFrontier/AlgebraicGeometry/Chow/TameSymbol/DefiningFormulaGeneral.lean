@@ -134,7 +134,7 @@ theorem ringKrullDim_localization_eq_one (hinj : Function.Injective (algebraMap 
     Stacks.Length.isLocalHom_algebraMap_localization q
   refine ringKrullDim_eq_one_of_mem_maximalIdeal_mem_nonZeroDivisors
     (x := algebraMap A (Localization.AtPrime q.asIdeal) x) ?_
-    (toExtensionNonZeroDivisor hB q ⟨x, hx⟩).2
+    (toExtensionNonZeroDivisor hB q ⟨x, hx⟩).property
   exact (mem_maximalIdeal _).mpr fun hu =>
     (mem_maximalIdeal x).mp hxm (IsLocalHom.map_nonunit _ hu)
 

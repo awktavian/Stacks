@@ -96,6 +96,13 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Discrete limits of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance (priority := high)
+    hasLimitsOfShape_discrete_presheaf_completionSubspaceAffineChart
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
 /-! ### The ideal of a closed subspace of a representable -/
 
 /-- The object of the site cutting out a closed subspace of a representable algebraic space:
@@ -301,11 +308,11 @@ theorem ker_pow_eq_bot_closedChartHom_preimage {V W : BigFppfOver B S hS}
       (closedChartHom B S hS (G.preimage (yoneda.map g)) hG')) :=
     isClosedImmersion_closedChartHom B S hS (G.preimage (yoneda.map g)) hG'
   refine Scheme.ker_pow_eq_bot_of_forall_affineOpens _ fun V₀ ↦ ?_
-  have hV₀ : IsAffine V₀.1.toScheme := V₀.2
-  refine ⟨pullback V₀.1.ι ((BigFppfOver.toScheme B S hS).map
+  have hV₀ : IsAffine V₀.val.toScheme := V₀.property
+  refine ⟨pullback V₀.val.ι ((BigFppfOver.toScheme B S hS).map
       (closedChartHom B S hS (G.preimage (yoneda.map g)) hG')),
     pullback.fst _ _, pullback.snd _ _, IsPullback.of_hasPullback _ _, ?_⟩
-  have hpaste := (IsPullback.of_hasPullback V₀.1.ι ((BigFppfOver.toScheme B S hS).map
+  have hpaste := (IsPullback.of_hasPullback V₀.val.ι ((BigFppfOver.toScheme B S hS).map
     (closedChartHom B S hS (G.preimage (yoneda.map g)) hG'))).flip.paste_horiz hsqS
   rw [← hpaste.isoPullback_hom_snd, Stacks.AlgebraicGeometry.ker_appTop_comp_iso,
     Stacks.AlgebraicGeometry.ker_appTop_pullback_snd, ← Ideal.map_pow]
@@ -313,7 +320,7 @@ theorem ker_pow_eq_bot_closedChartHom_preimage {V W : BigFppfOver B S hS}
   have ha' : ((BigFppfOver.toScheme B S hS).map g).appTop.hom a = 0 :=
     RingHom.mem_ker.1 (hle ha)
   rw [Scheme.Hom.comp_appTop]
-  show V₀.1.ι.appTop.hom (((BigFppfOver.toScheme B S hS).map g).appTop.hom a) = 0
+  change V₀.val.ι.appTop.hom (((BigFppfOver.toScheme B S hS).map g).appTop.hom a) = 0
   rw [ha', map_zero]
 
 /-- The property of being represented by `n`th-order thickenings is the corresponding property
@@ -450,7 +457,7 @@ theorem mem_completionSubspaceSubfunctor_of_factor {A : Type u} [CommRing A]
       rw [Functor.map_comp, Scheme.Hom.comp_appTop]
       intro a ha
       refine RingHom.mem_ker.2 ?_
-      show ((BigFppfOver.toScheme B S hS).map t).appTop.hom
+      change ((BigFppfOver.toScheme B S hS).map t).appTop.hom
         (((BigFppfOver.toScheme B S hS).map (quotientToAffineOver B S hS str hA
           (closedChartRingIdeal B S hS str hA G hG ^ (n + 1)))).appTop.hom a) = 0
       rw [RingHom.mem_ker.1 ha, map_zero]
@@ -509,7 +516,7 @@ theorem exists_factor_of_mem_completionSubspaceSubfunctor {A : Type u} [CommRing
       rw [← RingHom.comp_apply, ← CommRingCat.hom_comp,
         (Scheme.ΓSpecIso (CommRingCat.of A)).hom_inv_id, CommRingCat.hom_id,
         RingHom.id_apply]
-    show sS.appTop.hom
+    change sS.appTop.hom
       ((Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom
         ((Scheme.ΓSpecIso (CommRingCat.of A)).hom.hom b)) = 0
     rw [hinv, hb0]
@@ -535,7 +542,7 @@ theorem exists_factor_of_mem_completionSubspaceSubfunctor {A : Type u} [CommRing
     have hws : sS ≫ str = B.inclusion.map V.hom := by
       rw [hsS, ← Over.w s]
       rfl
-    show (((BigFppfOver.toScheme B S hS).obj V).toSpecΓ ≫ Spec.map ψ) ≫
+    change (((BigFppfOver.toScheme B S hS).obj V).toSpecΓ ≫ Spec.map ψ) ≫
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
         (closedChartRingIdeal B S hS str hA G hG ^ (n + 1)))) ≫ str) = _
     rw [← Category.assoc, hfac]
@@ -571,7 +578,7 @@ theorem quotientOverTransition_comp_quotientToAffineOver {A : Type u} [CommRing 
       quotientToAffineOver B S hS str hA K := by
   refine (BigFppfOver.toScheme B S hS).map_injective ?_
   rw [Functor.map_comp]
-  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J)) =
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, Ideal.Quotient.factor_comp_mk]
@@ -657,7 +664,8 @@ def chartNeighbourhoodCocone :
 /-- The neighbourhood a section of the union is chosen to factor through. -/
 def chartUnionIndex {V : (BigFppfOver B S hS)ᵒᵖ}
     (x : (chartUnionFunctor B S hS str hA G).obj V) : ℕ :=
-  (exists_factor_of_mem_completionSubspaceSubfunctor B S hS str hA G hG x.1.down x.2).choose
+  (exists_factor_of_mem_completionSubspaceSubfunctor B S hS str hA G hG x.val.down
+      x.property).choose
 
 /-- The chosen factorization of a section of the union through a neighbourhood. -/
 def chartUnionFactor {V : (BigFppfOver B S hS)ᵒᵖ}
@@ -666,7 +674,7 @@ def chartUnionFactor {V : (BigFppfOver B S hS)ᵒᵖ}
       (closedChartRingIdeal B S hS str hA G hG ^
         (chartUnionIndex B S hS str hA G hG x + 1))) :=
   (exists_factor_of_mem_completionSubspaceSubfunctor B S hS str hA G hG
-    x.1.down x.2).choose_spec.choose
+    x.val.down x.property).choose_spec.choose
 
 /-- The chosen factorization `chartUnionFactor x`, followed by the closed immersion of the
 neighbourhood into the chart, recovers the section `x`. -/
@@ -674,9 +682,9 @@ theorem chartUnionFactor_spec {V : (BigFppfOver B S hS)ᵒᵖ}
     (x : (chartUnionFunctor B S hS str hA G).obj V) :
     chartUnionFactor B S hS str hA G hG x ≫ quotientToAffineOver B S hS str hA
         (closedChartRingIdeal B S hS str hA G hG ^
-          (chartUnionIndex B S hS str hA G hG x + 1)) = x.1.down :=
+          (chartUnionIndex B S hS str hA G hG x + 1)) = x.val.down :=
   (exists_factor_of_mem_completionSubspaceSubfunctor B S hS str hA G hG
-    x.1.down x.2).choose_spec.choose_spec
+    x.val.down x.property).choose_spec.choose_spec
 
 end Colimit
 

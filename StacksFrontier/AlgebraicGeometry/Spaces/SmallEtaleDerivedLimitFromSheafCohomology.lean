@@ -51,12 +51,13 @@ injectives.  That comparison is a separate piece of work and is not done here.
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] HasDerivedCategory.standard
 

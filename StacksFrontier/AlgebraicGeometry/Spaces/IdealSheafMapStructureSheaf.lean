@@ -148,6 +148,9 @@ refuted there.
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -157,21 +160,22 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-! ### Naturality of the chartwise universal property of the direct image -/
 
-variable {F F' : Modules.{u, u} B S hS X.1 X.2} {G G' : Modules.{u, u} B S hS X'.1 X'.2}
+variable {F F' : Modules.{u, u} B S hS X.obj X.property}
+  {G G' : Modules.{u, u} B S hS X'.obj X'.property}
 
 /-- The chartwise universal property of the direct image of [Stacks Project, Tag 03LU] is
 natural in the module on the target: the linear map of sections of a composite `a ≫ b` is the
 one of `b` precomposed with the sections of `a`. -/
 theorem modulePushforwardHomEquiv_app_comp_left (a : G' ⟶ G)
     (b : G ⟶ (modulePushforward B S hS g).obj F)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : G'.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : G'.val.obj (op d.V)) :
     (modulePushforwardHomEquiv B S hS g F G' (a ≫ b)).app d s =
       (modulePushforwardHomEquiv B S hS g F G b).app d (a.val.app (op d.V) s) :=
   rfl
@@ -180,7 +184,7 @@ theorem modulePushforwardHomEquiv_app_comp_left (a : G' ⟶ G)
 natural in the module on the source: the linear map of sections of `a` followed by the direct
 image of `c` is the one of `a` postcomposed with the sections of `c`. -/
 theorem modulePushforwardHomEquiv_app_comp_right (a : G ⟶ (modulePushforward B S hS g).obj F)
-    (c : F ⟶ F') (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : G.val.obj (op d.V)) :
+    (c : F ⟶ F') (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : G.val.obj (op d.V)) :
     (modulePushforwardHomEquiv B S hS g F' G
           (a ≫ (modulePushforward B S hS g).map c)).app d s =
       c.val.app (op d.U) ((modulePushforwardHomEquiv B S hS g F G a).app d s) :=
@@ -201,11 +205,11 @@ noncomputable def structureModuleFMap :
   app d s := chartDiagramPullback B S hS g d s
   naturality d d' i j hij s := by
     have hcomm : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X'.1).map j)).op ≫
+          ((SmallEtale.toOver B S hS X'.obj).map j)).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d'.g).op =
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS X.1).map i)).op := by
+            ((SmallEtale.toOver B S hS X.obj).map i)).op := by
       rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, ← Functor.map_comp,
         ← Functor.map_comp, hij]
     exact ConcreteCategory.congr_hom hcomm s
@@ -251,7 +255,7 @@ definition — has been unfolded, so a statement that hands
 functor is not type-correct at `implicit` transparency and every step touching it pays that
 unfolding.  Naming the object with its type written in the first spelling pays it once. -/
 noncomputable abbrev structureUnitModule (T : AlgebraicSpaces B S hS) :
-    Modules.{u, u} B S hS T.1 T.2 :=
+    Modules.{u, u} B S hS T.obj T.property :=
   SheafOfModules.unit (structureRingSheaf B S hS T)
 
 /-- **The canonical map `g^*𝒪_{X'} ⟶ 𝒪_X`, with source and target in the `Modules` spelling.**

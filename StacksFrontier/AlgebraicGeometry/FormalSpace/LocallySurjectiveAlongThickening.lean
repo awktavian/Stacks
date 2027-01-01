@@ -139,7 +139,7 @@ theorem isLocallySurjective_sigmaDesc_of_isRepresentableEtale
   have hpt : ∀ x : (BigFppfOver.toScheme B S hS).obj T,
       ∃ k, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (c k)).base := by
     intro x
-    obtain ⟨K, instK, hK, ρ, hρ⟩ := Space.exists_fieldSpec_at_point B T.left.2 x
+    obtain ⟨K, instK, hK, ρ, hρ⟩ := Space.exists_fieldSpec_at_point B T.left.property x
     let r : B.obj hK ⟶ T.left := B.inclusion.preimage (X := B.obj hK) (Y := T.left) ρ
     let m : (Over.mk (r ≫ T.hom) : BigFppfOver B S hS) ⟶ T := Over.homMk r
     let p : Space.FieldValuedPointULift.{u + 1} B S hS ((uliftYoneda.{u + 1}).obj T) :=
@@ -147,7 +147,7 @@ theorem isLocallySurjective_sigmaDesc_of_isRepresentableEtale
     have hmρ : (BigFppfOver.toScheme B S hS).map m = ρ :=
       B.inclusion.map_preimage (X := B.obj hK) (Y := T.left) ρ
     have hpx : Space.schemePointULift B S hS T p = x := by
-      show (BigFppfOver.toScheme B S hS).map m (IsLocalRing.closedPoint K) = x
+      change (BigFppfOver.toScheme B S hS).map m (IsLocalRing.closedPoint K) = x
       rw [hmρ]
       exact hρ _
     obtain ⟨k, z, hz⟩ := hsurj (Space.pointsMapULift.{u + 1} B S hS

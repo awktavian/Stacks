@@ -141,7 +141,7 @@ private lemma eventually_stalk_eq_zero (F : SheafOfModules.{u} R) [F.IsFiniteTyp
   have hepi := epi_freeToOver_generatorsSection F (σ.generators i)
   obtain ⟨W₀, hW₀V, hxW₀, hu⟩ := exists_nbhd_forall_res_eq_zero F hxV
     (generatorsSection F (σ.generators i)) fun j => hx _
-  refine Filter.mem_of_superset (W₀.2.mem_nhds hxW₀) fun y hy => ?_
+  refine Filter.mem_of_superset (W₀.is_open'.mem_nhds hxW₀) fun y hy => ?_
   exact eq_zero_of_res_generators_eq_zero F hW₀V _ hu hy
 
 end Auxiliary

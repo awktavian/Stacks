@@ -52,9 +52,9 @@ variable (B : BigZariskiSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The representative in the small Zariski site of an open of the underlying space. -/
 public noncomputable def smallOpenObject
     (T : BigZariskiOver B S hS)
-    (U : T.left.1.Opens) : SmallZariski B T.left.1 T.left.2 := by
+    (U : T.left.obj.Opens) : SmallZariski B T.left.obj T.left.property := by
   let U₀ : B.Schemes :=
-    ⟨(U : Scheme), (Scheme.size_coe_opens_le T.left.1 U).trans_lt T.left.2⟩
+    ⟨(U : Scheme), (Scheme.size_coe_opens_le T.left.obj U).trans_lt T.left.property⟩
   let i : U₀ ⟶ T.left := ObjectProperty.homMk U.ι
   refine ⟨Over.mk i, ?_⟩
   change IsOpenImmersion (B.inclusion.map i)
@@ -63,8 +63,8 @@ public noncomputable def smallOpenObject
 /-- Its image under the comparison with opens is the given open. -/
 public theorem smallOpenObject_toOpens
     (T : BigZariskiOver B S hS)
-    (U : T.left.1.Opens) :
-    (smallZariskiToOpens B T.left.1 T.left.2).obj
+    (U : T.left.obj.Opens) :
+    (smallZariskiToOpens B T.left.obj T.left.property).obj
       (smallOpenObject B S hS T U) = U := by
   simp [smallZariskiToOpens, smallOpenObject]
 
@@ -72,24 +72,24 @@ public theorem smallOpenObject_toOpens
 larger open. -/
 public theorem smallSiteArrow_range_subset
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    (X : SmallZariski B T'.left.1 T'.left.2)
-    (Y : SmallZariski B T.left.1 T.left.2)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (X : SmallZariski B T'.left.obj T'.left.property)
+    (Y : SmallZariski B T.left.obj T.left.property)
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y)) :
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y)) :
     Set.range (B.inclusion.map X.obj.hom ≫ (BigZariskiOver.toScheme B S hS).map f) ⊆
       Set.range (B.inclusion.map Y.obj.hom) := by
   let i := B.inclusion.map X.obj.hom
   let j := B.inclusion.map Y.obj.hom
   let g := (BigZariskiOver.toScheme B S hS).map f
   rintro _ ⟨x, rfl⟩
-  have hxU : i x ∈ (smallZariskiToOpens B T'.left.1 T'.left.2).obj X :=
+  have hxU : i x ∈ (smallZariskiToOpens B T'.left.obj T'.left.property).obj X :=
     ⟨x, rfl⟩
   have hxV := hXY hxU
   change i x ∈ ((Opens.map g.base).obj
-    ((smallZariskiToOpens B T.left.1 T.left.2).obj Y)).1 at hxV
+    ((smallZariskiToOpens B T.left.obj T.left.property).obj Y)).carrier at hxV
   change g.base.hom' (i.base.hom' x) ∈
-    ((smallZariskiToOpens B T.left.1 T.left.2).obj Y).1 at hxV
+    ((smallZariskiToOpens B T.left.obj T.left.property).obj Y).carrier at hxV
   have hxV' : g.base.hom' (i.base.hom' x) ∈ j.opensRange := by
     simpa [j, smallZariskiToOpens,
       smallZariskiOpenImmersion] using hxV
@@ -99,11 +99,11 @@ public theorem smallSiteArrow_range_subset
 /-- A map between arbitrary open-site representatives over a scheme. -/
 public noncomputable def smallSiteArrow
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    (X : SmallZariski B T'.left.1 T'.left.2)
-    (Y : SmallZariski B T.left.1 T.left.2)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (X : SmallZariski B T'.left.obj T'.left.property)
+    (Y : SmallZariski B T.left.obj T.left.property)
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y)) :
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y)) :
     (smallZariskiToBigZariskiFunctor B T'.left ⟨S, hS⟩ T'.hom).obj X ⟶
       (smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom).obj Y := by
   let i := B.inclusion.map X.obj.hom
@@ -135,11 +135,11 @@ public noncomputable def smallSiteArrow
 schemes through the two open immersions. -/
 public theorem smallSiteArrow_fac
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    (X : SmallZariski B T'.left.1 T'.left.2)
-    (Y : SmallZariski B T.left.1 T.left.2)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (X : SmallZariski B T'.left.obj T'.left.property)
+    (Y : SmallZariski B T.left.obj T.left.property)
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y)) :
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y)) :
     B.inclusion.map (smallSiteArrow B S hS f X Y hXY).left ≫
         B.inclusion.map Y.obj.hom =
       B.inclusion.map X.obj.hom ≫ B.inclusion.map f.left := by
@@ -148,31 +148,31 @@ public theorem smallSiteArrow_fac
   let g := (BigZariskiOver.toScheme B S hS).map f
   have hset : Set.range (i ≫ g) ⊆ Set.range j := smallSiteArrow_range_subset B S hS f X Y hXY
   let ℓ := IsOpenImmersion.lift j (i ≫ g) hset
-  show B.inclusion.map (B.inclusion.preimage ℓ) ≫ j = i ≫ B.inclusion.map f.left
+  change B.inclusion.map (B.inclusion.preimage ℓ) ≫ j = i ≫ B.inclusion.map f.left
   rw [B.inclusion.map_preimage]
   exact IsOpenImmersion.lift_fac j (i ≫ g) hset
 
 /-- Opens contained in the preimage of an open have representatives with the same containment. -/
 private theorem smallOpenObject_le_preimage
-    {T T' : BigZariskiOver B S hS} (φ : T'.left.1 ⟶ T.left.1)
-    {U : T'.left.1.Opens} {V : T.left.1.Opens} (h : U ≤ (Opens.map φ.base).obj V) :
-    (smallZariskiToOpens B T'.left.1 T'.left.2).obj (smallOpenObject B S hS T' U) ≤
+    {T T' : BigZariskiOver B S hS} (φ : T'.left.obj ⟶ T.left.obj)
+    {U : T'.left.obj.Opens} {V : T.left.obj.Opens} (h : U ≤ (Opens.map φ.base).obj V) :
+    (smallZariskiToOpens B T'.left.obj T'.left.property).obj (smallOpenObject B S hS T' U) ≤
       (Opens.map φ.base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj (smallOpenObject B S hS T V)) := by
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj (smallOpenObject B S hS T V)) := by
   rwa [smallOpenObject_toOpens, smallOpenObject_toOpens]
 
 /-- The open-site maps commute with restrictions in both variables. -/
 private theorem smallSiteArrow_naturality
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    {X X' : SmallZariski B T'.left.1 T'.left.2}
-    {Y Y' : SmallZariski B T.left.1 T.left.2}
+    {X X' : SmallZariski B T'.left.obj T'.left.property}
+    {Y Y' : SmallZariski B T.left.obj T.left.property}
     (gX : X' ⟶ X) (gY : Y' ⟶ Y)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y))
-    (hX'Y' : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X' ≤
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y))
+    (hX'Y' : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X' ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y')) :
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y')) :
     smallSiteArrow B S hS f X' Y' hX'Y' ≫
         (smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom).map gY =
       (smallZariskiToBigZariskiFunctor B T'.left ⟨S, hS⟩ T'.hom).map gX ≫
@@ -183,11 +183,11 @@ private theorem smallSiteArrow_naturality
   simp only [Over.comp_left, B.inclusion.map_comp]
   have ha' := smallSiteArrow_fac B S hS f X' Y' hX'Y'
   have ha := smallSiteArrow_fac B S hS f X Y hXY
-  have hg : ∀ (T : BigZariskiOver B S hS) {X X' : SmallZariski B T.left.1 T.left.2}
+  have hg : ∀ (T : BigZariskiOver B S hS) {X X' : SmallZariski B T.left.obj T.left.property}
       (g : X' ⟶ X), B.inclusion.map g.hom.left ≫ B.inclusion.map X.obj.hom =
         B.inclusion.map X'.obj.hom := fun T X X' g => by
     simpa [smallZariskiOpenImmersion, SmallZariski.toScheme] using
-      smallZariskiOpenImmersion_comp B T.left.1 T.left.2 g
+      smallZariskiOpenImmersion_comp B T.left.obj T.left.property g
   have hgy := hg T gY
   have hgx := hg T' gX
   calc
@@ -209,61 +209,61 @@ small-to-big morphism of topoi, followed by the small-Zariski comparison. -/
 public noncomputable def canonicalSmallSheaf
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS) :
-    Sheaf (Opens.grothendieckTopology T.left.1.toTopCat) (Type (max u v)) := by
+    Sheaf (Opens.grothendieckTopology T.left.obj.toTopCat) (Type (max u v)) := by
   let := smallZariskiToBigZariskiFunctor_isContinuous
     B T.left ⟨S, hS⟩ T.hom
-  exact (smallZariskiSheafEquiv B T.left.1 T.left.2).functor.obj
+  exact (smallZariskiSheafEquiv B T.left.obj T.left.property).functor.obj
     (((smallZariskiToBigZariskiFunctor B T.left
       ⟨S, hS⟩ T.hom).sheafPushforwardContinuous (Type (max u v))
-        (SmallZariski.topology B T.left.1 T.left.2)
+        (SmallZariski.topology B T.left.obj T.left.property)
         (BigZariskiOver.topology B S hS)).obj F)
 
 /-- Canonical small-site restriction, functorial in the big-site sheaf. -/
 public noncomputable def canonicalSmallSheafFunctor
     (T : BigZariskiOver B S hS) :
     Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)) ⥤
-      Sheaf (Opens.grothendieckTopology T.left.1.toTopCat) (Type (max u v)) := by
+      Sheaf (Opens.grothendieckTopology T.left.obj.toTopCat) (Type (max u v)) := by
   let := smallZariskiToBigZariskiFunctor_isContinuous
     B T.left ⟨S, hS⟩ T.hom
   exact (smallZariskiToBigZariskiFunctor B T.left
       ⟨S, hS⟩ T.hom).sheafPushforwardContinuous (Type (max u v))
-        (SmallZariski.topology B T.left.1 T.left.2)
+        (SmallZariski.topology B T.left.obj T.left.property)
         (BigZariskiOver.topology B S hS) ⋙
-      (smallZariskiSheafEquiv B T.left.1 T.left.2).functor
+      (smallZariskiSheafEquiv B T.left.obj T.left.property).functor
 
 /-- Sections of the canonical small-site sheaf over an open subset of `T` are the sections of
 the big-site sheaf at the corresponding open subscheme of `T` over `S`. -/
 public noncomputable def canonicalSmallOpenSectionsIso
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
-    (T : BigZariskiOver B S hS) (U : T.left.1.Opens) :
-    (canonicalSmallSheaf B S hS F T).1.obj (op U) ≅
-      F.1.obj (op ((smallZariskiToBigZariskiFunctor B T.left
+    (T : BigZariskiOver B S hS) (U : T.left.obj.Opens) :
+    (canonicalSmallSheaf B S hS F T).obj.obj (op U) ≅
+      F.obj.obj (op ((smallZariskiToBigZariskiFunctor B T.left
         ⟨S, hS⟩ T.hom).obj
-        ((smallZariskiSiteEquiv B T.left.1 T.left.2).inverse.obj U))) := by
+        ((smallZariskiSiteEquiv B T.left.obj T.left.property).inverse.obj U))) := by
   let := smallZariskiToBigZariskiFunctor_isContinuous
     B T.left ⟨S, hS⟩ T.hom
   let G := (smallZariskiToBigZariskiFunctor B T.left
     ⟨S, hS⟩ T.hom).sheafPushforwardContinuous (Type (max u v))
-      (SmallZariski.topology B T.left.1 T.left.2)
+      (SmallZariski.topology B T.left.obj T.left.property)
       (BigZariskiOver.topology B S hS)
-  let X := (smallZariskiSiteEquiv B T.left.1 T.left.2).inverse.obj U
+  let X := (smallZariskiSiteEquiv B T.left.obj T.left.property).inverse.obj U
   let ρ := (smallZariskiToBigZariskiFunctor B T.left
     ⟨S, hS⟩ T.hom).sheafPushforwardContinuousCompSheafToPresheafIso
-      (Type (max u v)) (SmallZariski.topology B T.left.1 T.left.2)
+      (Type (max u v)) (SmallZariski.topology B T.left.obj T.left.property)
       (BigZariskiOver.topology B S hS)
-  change (G.obj F).1.obj (op X) ≅
-    F.1.obj (op ((smallZariskiToBigZariskiFunctor B T.left
+  change (G.obj F).obj.obj (op X) ≅
+    F.obj.obj (op ((smallZariskiToBigZariskiFunctor B T.left
       ⟨S, hS⟩ T.hom).obj X))
   exact asIso ((ρ.hom.app F).app (op X))
 
 private theorem canonicalSmallOpenSectionsIso_naturality
     {F G : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v))}
-    (α : F ⟶ G) (T : BigZariskiOver B S hS) (U : T.left.1.Opens) :
+    (α : F ⟶ G) (T : BigZariskiOver B S hS) (U : T.left.obj.Opens) :
     (canonicalSmallOpenSectionsIso B S hS F T U).hom ≫
-        α.1.app (op ((smallZariskiToBigZariskiFunctor B T.left
+        α.hom.app (op ((smallZariskiToBigZariskiFunctor B T.left
           ⟨S, hS⟩ T.hom).obj
-          ((smallZariskiSiteEquiv B T.left.1 T.left.2).inverse.obj U))) =
-      ((canonicalSmallSheafFunctor B S hS T).map α).1.app (op U) ≫
+          ((smallZariskiSiteEquiv B T.left.obj T.left.property).inverse.obj U))) =
+      ((canonicalSmallSheafFunctor B S hS T).map α).hom.app (op U) ≫
         (canonicalSmallOpenSectionsIso B S hS G T U).hom :=
   rfl
 
@@ -272,35 +272,35 @@ its corresponding open. -/
 public noncomputable def canonicalSmallSiteSectionsIso
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS)
-    (X : SmallZariski B T.left.1 T.left.2) :
-    (canonicalSmallSheaf B S hS F T).1.obj
-        (op ((smallZariskiToOpens B T.left.1 T.left.2).obj X)) ≅
-      F.1.obj (op ((smallZariskiToBigZariskiFunctor B T.left
+    (X : SmallZariski B T.left.obj T.left.property) :
+    (canonicalSmallSheaf B S hS F T).obj.obj
+        (op ((smallZariskiToOpens B T.left.obj T.left.property).obj X)) ≅
+      F.obj.obj (op ((smallZariskiToBigZariskiFunctor B T.left
         ⟨S, hS⟩ T.hom).obj X)) := by
-  let E := smallZariskiSiteEquiv B T.left.1 T.left.2
+  let E := smallZariskiSiteEquiv B T.left.obj T.left.property
   let j := smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom
-  let U := (smallZariskiToOpens B T.left.1 T.left.2).obj X
+  let U := (smallZariskiToOpens B T.left.obj T.left.property).obj X
   have e : X ≅ E.inverse.obj U := E.unitIso.app X
   exact (canonicalSmallOpenSectionsIso B S hS F T U).trans
-    (F.1.mapIso (j.mapIso e).op)
+    (F.obj.mapIso (j.mapIso e).op)
 
 private theorem canonicalSmallSiteSectionsIso_naturality
     {F G : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v))}
     (α : F ⟶ G) (T : BigZariskiOver B S hS)
-    (X : SmallZariski B T.left.1 T.left.2) :
+    (X : SmallZariski B T.left.obj T.left.property) :
     (canonicalSmallSiteSectionsIso B S hS F T X).hom ≫
-        α.1.app (op ((smallZariskiToBigZariskiFunctor B T.left
+        α.hom.app (op ((smallZariskiToBigZariskiFunctor B T.left
           ⟨S, hS⟩ T.hom).obj X)) =
-      ((canonicalSmallSheafFunctor B S hS T).map α).1.app
-          (op ((smallZariskiToOpens B T.left.1 T.left.2).obj X)) ≫
+      ((canonicalSmallSheafFunctor B S hS T).map α).hom.app
+          (op ((smallZariskiToOpens B T.left.obj T.left.property).obj X)) ≫
         (canonicalSmallSiteSectionsIso B S hS G T X).hom := by
-  let E := smallZariskiSiteEquiv B T.left.1 T.left.2
+  let E := smallZariskiSiteEquiv B T.left.obj T.left.property
   let j := smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom
-  let U := (smallZariskiToOpens B T.left.1 T.left.2).obj X
+  let U := (smallZariskiToOpens B T.left.obj T.left.property).obj X
   let e := E.unitIso.app X
   let q := (j.mapIso e).op
   have hOpen := canonicalSmallOpenSectionsIso_naturality B S hS α T U
-  have hα := (α.1).naturality q.hom
+  have hα := (α.hom).naturality q.hom
   dsimp [canonicalSmallSiteSectionsIso]
   cat_disch
 
@@ -308,28 +308,28 @@ private theorem canonicalSmallSiteSectionsIso_naturality
 private theorem canonicalSmallOpenSectionsIso_map
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS)
-    {U V : T.left.1.Opens} (hUV : (U : Opens T.left.1.carrier) ≤ V)
-    (s : (canonicalSmallSheaf B S hS F T).1.obj (op V)) :
+    {U V : T.left.obj.Opens} (hUV : (U : Opens T.left.obj.carrier) ≤ V)
+    (s : (canonicalSmallSheaf B S hS F T).obj.obj (op V)) :
     (canonicalSmallOpenSectionsIso B S hS F T U).hom
-        ((canonicalSmallSheaf B S hS F T).1.map (homOfLE hUV).op s) =
-      F.1.map ((smallZariskiToBigZariskiFunctor B T.left
+        ((canonicalSmallSheaf B S hS F T).obj.map (homOfLE hUV).op s) =
+      F.obj.map ((smallZariskiToBigZariskiFunctor B T.left
         ⟨S, hS⟩ T.hom).map
-          ((smallZariskiSiteEquiv B T.left.1 T.left.2).inverse.map
+          ((smallZariskiSiteEquiv B T.left.obj T.left.property).inverse.map
             (homOfLE hUV))).op
         ((canonicalSmallOpenSectionsIso B S hS F T V).hom s) := by
   let := smallZariskiToBigZariskiFunctor_isContinuous
     B T.left ⟨S, hS⟩ T.hom
   let j := smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom
-  let E := smallZariskiSiteEquiv B T.left.1 T.left.2
+  let E := smallZariskiSiteEquiv B T.left.obj T.left.property
   let G := j.sheafPushforwardContinuous (Type (max u v))
-    (SmallZariski.topology B T.left.1 T.left.2)
+    (SmallZariski.topology B T.left.obj T.left.property)
     (BigZariskiOver.topology B S hS)
   let ρ := j.sheafPushforwardContinuousCompSheafToPresheafIso
-    (Type (max u v)) (SmallZariski.topology B T.left.1 T.left.2)
+    (Type (max u v)) (SmallZariski.topology B T.left.obj T.left.property)
     (BigZariskiOver.topology B S hS)
-  show ((ρ.hom.app F).app (op (E.inverse.obj U)))
-      ((G.obj F).1.map (E.inverse.map (homOfLE hUV)).op s) =
-    F.1.map (j.map (E.inverse.map (homOfLE hUV))).op
+  change ((ρ.hom.app F).app (op (E.inverse.obj U)))
+      ((G.obj F).obj.map (E.inverse.map (homOfLE hUV)).op s) =
+    F.obj.map (j.map (E.inverse.map (homOfLE hUV))).op
       (((ρ.hom.app F).app (op (E.inverse.obj V))) s)
   exact NatTrans.naturality_apply (ρ.hom.app F)
     (E.inverse.map (homOfLE hUV)).op s
@@ -338,53 +338,53 @@ private theorem canonicalSmallOpenSectionsIso_map
 private theorem canonicalSmallSiteSectionsIso_map
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS)
-    {X X' : SmallZariski B T.left.1 T.left.2} (k : X' ⟶ X)
-    (s : (canonicalSmallSheaf B S hS F T).1.obj
-      (op ((smallZariskiToOpens B T.left.1 T.left.2).obj X))) :
+    {X X' : SmallZariski B T.left.obj T.left.property} (k : X' ⟶ X)
+    (s : (canonicalSmallSheaf B S hS F T).obj.obj
+      (op ((smallZariskiToOpens B T.left.obj T.left.property).obj X))) :
     (canonicalSmallSiteSectionsIso B S hS F T X').hom
-      ((canonicalSmallSheaf B S hS F T).1.map
-        ((smallZariskiToOpens B T.left.1 T.left.2).map k).op s) =
-      F.1.map ((smallZariskiToBigZariskiFunctor B T.left
+      ((canonicalSmallSheaf B S hS F T).obj.map
+        ((smallZariskiToOpens B T.left.obj T.left.property).map k).op s) =
+      F.obj.map ((smallZariskiToBigZariskiFunctor B T.left
         ⟨S, hS⟩ T.hom).map k).op
         ((canonicalSmallSiteSectionsIso B S hS F T X).hom s) := by
-  let E := smallZariskiSiteEquiv B T.left.1 T.left.2
+  let E := smallZariskiSiteEquiv B T.left.obj T.left.property
   let j := smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom
   let U := E.functor.obj X
   let U' := E.functor.obj X'
   let t : E.functor.obj X' ⟶ E.functor.obj X := E.functor.map k
   let e := E.unitIso.app X
   let e' := E.unitIso.app X'
-  have hfun : E.functor = smallZariskiToOpens B T.left.1 T.left.2 := rfl
+  have hfun : E.functor = smallZariskiToOpens B T.left.obj T.left.property := rfl
   have hmap := canonicalSmallOpenSectionsIso_map B S hS F T t.le s
   have ht : t = homOfLE t.le := Subsingleton.elim _ _
   rw [← ht] at hmap
   have hmap' : (canonicalSmallOpenSectionsIso B S hS F T U').hom
-      ((canonicalSmallSheaf B S hS F T).1.map t.op s) =
-      F.1.map (j.map (E.inverse.map t)).op
+      ((canonicalSmallSheaf B S hS F T).obj.map t.op s) =
+      F.obj.map (j.map (E.inverse.map t)).op
         ((canonicalSmallOpenSectionsIso B S hS F T U).hom s) := by
     simpa [U, U', hfun, j] using hmap
-  show (F.1.mapIso (j.mapIso e').op).hom
+  change (F.obj.mapIso (j.mapIso e').op).hom
       ((canonicalSmallOpenSectionsIso B S hS F T U').hom
-        ((canonicalSmallSheaf B S hS F T).1.map t.op s)) = _
+        ((canonicalSmallSheaf B S hS F T).obj.map t.op s)) = _
   rw [hmap']
-  show F.1.map (j.map e'.hom).op
-      (F.1.map (j.map (E.inverse.map t)).op
+  change F.obj.map (j.map e'.hom).op
+      (F.obj.map (j.map (E.inverse.map t)).op
         ((canonicalSmallOpenSectionsIso B S hS F T U).hom s)) = _
   have hn := E.unitIso.hom.naturality k
   change k ≫ e.hom = e'.hom ≫ E.inverse.map (E.functor.map k) at hn
   have hmaps :
-      F.1.map (j.map (E.inverse.map t)).op ≫ F.1.map (j.map e'.hom).op =
-        F.1.map (j.map e.hom).op ≫ F.1.map (j.map k).op := by
+      F.obj.map (j.map (E.inverse.map t)).op ≫ F.obj.map (j.map e'.hom).op =
+        F.obj.map (j.map e.hom).op ≫ F.obj.map (j.map k).op := by
     calc
-      _ = F.1.map ((j.map (E.inverse.map t)).op ≫ (j.map e'.hom).op) :=
-        (F.1.map_comp _ _).symm
-      _ = F.1.map ((j.map (e'.hom ≫ E.inverse.map t)).op) := by simp
-      _ = F.1.map ((j.map (k ≫ e.hom)).op) := by rw [← hn]
+      _ = F.obj.map ((j.map (E.inverse.map t)).op ≫ (j.map e'.hom).op) :=
+        (F.obj.map_comp _ _).symm
+      _ = F.obj.map ((j.map (e'.hom ≫ E.inverse.map t)).op) := by simp
+      _ = F.obj.map ((j.map (k ≫ e.hom)).op) := by rw [← hn]
       _ = _ := by simp
-  show (F.1.map (j.map (E.inverse.map t)).op ≫
-      F.1.map (j.map e'.hom).op)
+  change (F.obj.map (j.map (E.inverse.map t)).op ≫
+      F.obj.map (j.map e'.hom).op)
       ((canonicalSmallOpenSectionsIso B S hS F T U).hom s) =
-    (F.1.map (j.map e.hom).op ≫ F.1.map (j.map k).op)
+    (F.obj.map (j.map e.hom).op ≫ F.obj.map (j.map k).op)
       ((canonicalSmallOpenSectionsIso B S hS F T U).hom s)
   exact congrArg (fun g => g ((canonicalSmallOpenSectionsIso B S hS F T U).hom s)) hmaps
 
@@ -392,12 +392,12 @@ private theorem canonicalSmallSiteSectionsIso_map
 private theorem canonicalSmallSiteSectionsIso_map_comp
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS)
-    {X X' : SmallZariski B T.left.1 T.left.2} (k : X' ⟶ X) :
-    (canonicalSmallSheaf B S hS F T).1.map
-        ((smallZariskiToOpens B T.left.1 T.left.2).map k).op ≫
+    {X X' : SmallZariski B T.left.obj T.left.property} (k : X' ⟶ X) :
+    (canonicalSmallSheaf B S hS F T).obj.map
+        ((smallZariskiToOpens B T.left.obj T.left.property).map k).op ≫
       (canonicalSmallSiteSectionsIso B S hS F T X').hom =
     (canonicalSmallSiteSectionsIso B S hS F T X).hom ≫
-      F.1.map ((smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom).map k).op := by
+      F.obj.map ((smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom).map k).op := by
   ext s
   exact canonicalSmallSiteSectionsIso_map B S hS F T k s
 
@@ -406,27 +406,27 @@ identified with values of the big-site sheaf at its image. -/
 public noncomputable def canonicalSmallRepresentativeSectionsIso
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS)
-    (U : T.left.1.Opens)
-    (X : SmallZariski B T.left.1 T.left.2)
-    (hX : (smallZariskiToOpens B T.left.1 T.left.2).obj X = U) :
-    (canonicalSmallSheaf B S hS F T).1.obj (op U) ≅
-      F.1.obj (op ((smallZariskiToBigZariskiFunctor B T.left
+    (U : T.left.obj.Opens)
+    (X : SmallZariski B T.left.obj T.left.property)
+    (hX : (smallZariskiToOpens B T.left.obj T.left.property).obj X = U) :
+    (canonicalSmallSheaf B S hS F T).obj.obj (op U) ≅
+      F.obj.obj (op ((smallZariskiToBigZariskiFunctor B T.left
         ⟨S, hS⟩ T.hom).obj X)) :=
-  ((canonicalSmallSheaf B S hS F T).1.mapIso (eqToIso hX).op).trans
+  ((canonicalSmallSheaf B S hS F T).obj.mapIso (eqToIso hX).op).trans
     (canonicalSmallSiteSectionsIso B S hS F T X)
 
 private theorem canonicalSmallRepresentativeSectionsIso_naturality
     {F G : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v))}
     (α : F ⟶ G) (T : BigZariskiOver B S hS)
-    (U : T.left.1.Opens) (X : SmallZariski B T.left.1 T.left.2)
-    (hX : (smallZariskiToOpens B T.left.1 T.left.2).obj X = U) :
+    (U : T.left.obj.Opens) (X : SmallZariski B T.left.obj T.left.property)
+    (hX : (smallZariskiToOpens B T.left.obj T.left.property).obj X = U) :
     (canonicalSmallRepresentativeSectionsIso B S hS F T U X hX).hom ≫
-        α.1.app (op ((smallZariskiToBigZariskiFunctor B T.left
+        α.hom.app (op ((smallZariskiToBigZariskiFunctor B T.left
           ⟨S, hS⟩ T.hom).obj X)) =
-      ((canonicalSmallSheafFunctor B S hS T).map α).1.app (op U) ≫
+      ((canonicalSmallSheafFunctor B S hS T).map α).hom.app (op U) ≫
         (canonicalSmallRepresentativeSectionsIso B S hS G T U X hX).hom := by
   let q := (eqToIso hX).op
-  have hα := ((canonicalSmallSheafFunctor B S hS T).map α).1.naturality q.hom
+  have hα := ((canonicalSmallSheafFunctor B S hS T).map α).hom.naturality q.hom
   have hsite := canonicalSmallSiteSectionsIso_naturality B S hS α T X
   dsimp [canonicalSmallRepresentativeSectionsIso]
   cat_disch
@@ -457,17 +457,17 @@ sheaf at `T`. -/
 public noncomputable def canonicalSmallTopSectionsIso
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS) :
-    (canonicalSmallSheaf B S hS F T).1.obj (op ⊤) ≅ F.1.obj (op T) :=
+    (canonicalSmallSheaf B S hS F T).obj.obj (op ⊤) ≅ F.obj.obj (op T) :=
   (canonicalSmallRepresentativeSectionsIso B S hS F T ⊤
       (smallOpenObject B S hS T ⊤) (smallOpenObject_toOpens B S hS T ⊤)).trans
-    (F.1.mapIso (canonicalSmallTopRepresentativeIso B S hS T).symm.op)
+    (F.obj.mapIso (canonicalSmallTopRepresentativeIso B S hS T).symm.op)
 
 /-- The identification of global sections is natural in the big-site sheaf. -/
 public theorem canonicalSmallTopSectionsIso_naturality
     {F G : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v))}
     (α : F ⟶ G) (T : BigZariskiOver B S hS) :
-    (canonicalSmallTopSectionsIso B S hS F T).hom ≫ α.1.app (op T) =
-      ((canonicalSmallSheafFunctor B S hS T).map α).1.app (op ⊤) ≫
+    (canonicalSmallTopSectionsIso B S hS F T).hom ≫ α.hom.app (op T) =
+      ((canonicalSmallSheafFunctor B S hS T).map α).hom.app (op ⊤) ≫
         (canonicalSmallTopSectionsIso B S hS G T).hom := by
   let X := smallOpenObject B S hS T ⊤
   let j := smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom
@@ -479,10 +479,10 @@ public theorem canonicalSmallTopSectionsIso_naturality
   let q := r.symm.op.hom
   have hrep := canonicalSmallRepresentativeSectionsIso_naturality B S hS α T ⊤ X
     (smallOpenObject_toOpens B S hS T ⊤)
-  have hα := (α.1).naturality q
-  show (repF.hom ≫ F.1.map q) ≫ α.1.app (op T) =
-    ((canonicalSmallSheafFunctor B S hS T).map α).1.app (op ⊤) ≫
-      (repG.hom ≫ G.1.map q)
+  have hα := (α.hom).naturality q
+  change (repF.hom ≫ F.obj.map q) ≫ α.hom.app (op T) =
+    ((canonicalSmallSheafFunctor B S hS T).map α).hom.app (op ⊤) ≫
+      (repG.hom ≫ G.obj.map q)
   simp only [Category.assoc]
   rw [hα]
   simp only [← Category.assoc]
@@ -490,17 +490,17 @@ public theorem canonicalSmallTopSectionsIso_naturality
   rfl
 
 private noncomputable def smallOpenSiteArrow
-    {T : BigZariskiOver B S hS} {U V : T.left.1.Opens}
-    (hUV : (U : Opens T.left.1.carrier) ≤ V) :
+    {T : BigZariskiOver B S hS} {U V : T.left.obj.Opens}
+    (hUV : (U : Opens T.left.obj.carrier) ≤ V) :
     smallOpenObject B S hS T U ⟶ smallOpenObject B S hS T V :=
-  (smallZariskiToOpens B T.left.1 T.left.2).preimage
+  (smallZariskiToOpens B T.left.obj T.left.property).preimage
     (eqToHom (smallOpenObject_toOpens B S hS T U) ≫ homOfLE hUV ≫
       eqToHom (smallOpenObject_toOpens B S hS T V).symm)
 
 private theorem smallOpenSiteArrow_map
-    {T : BigZariskiOver B S hS} {U V : T.left.1.Opens}
-    (hUV : (U : Opens T.left.1.carrier) ≤ V) :
-    (smallZariskiToOpens B T.left.1 T.left.2).map
+    {T : BigZariskiOver B S hS} {U V : T.left.obj.Opens}
+    (hUV : (U : Opens T.left.obj.carrier) ≤ V) :
+    (smallZariskiToOpens B T.left.obj T.left.property).map
       (smallOpenSiteArrow B S hS hUV) =
         eqToHom (smallOpenObject_toOpens B S hS T U) ≫ homOfLE hUV ≫
           eqToHom (smallOpenObject_toOpens B S hS T V).symm := by
@@ -511,23 +511,23 @@ private theorem smallOpenSiteArrow_map
 private theorem canonicalSmallRepresentativeSectionsIso_map
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS)
-    {U V : T.left.1.Opens} (hUV : (U : Opens T.left.1.carrier) ≤ V)
-    (s : (canonicalSmallSheaf B S hS F T).1.obj (op V)) :
+    {U V : T.left.obj.Opens} (hUV : (U : Opens T.left.obj.carrier) ≤ V)
+    (s : (canonicalSmallSheaf B S hS F T).obj.obj (op V)) :
     (canonicalSmallRepresentativeSectionsIso B S hS F T U
       (smallOpenObject B S hS T U) (smallOpenObject_toOpens B S hS T U)).hom
-      ((canonicalSmallSheaf B S hS F T).1.map (homOfLE hUV).op s) =
-    F.1.map ((smallZariskiToBigZariskiFunctor B T.left
+      ((canonicalSmallSheaf B S hS F T).obj.map (homOfLE hUV).op s) =
+    F.obj.map ((smallZariskiToBigZariskiFunctor B T.left
       ⟨S, hS⟩ T.hom).map (smallOpenSiteArrow B S hS hUV)).op
       ((canonicalSmallRepresentativeSectionsIso B S hS F T V
         (smallOpenObject B S hS T V) (smallOpenObject_toOpens B S hS T V)).hom s) := by
-  let E := smallZariskiToOpens B T.left.1 T.left.2
+  let E := smallZariskiToOpens B T.left.obj T.left.property
   let j := smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom
   let X := smallOpenObject B S hS T U
   let Y := smallOpenObject B S hS T V
   let eX := smallOpenObject_toOpens B S hS T U
   let eY := smallOpenObject_toOpens B S hS T V
   let g := smallOpenSiteArrow B S hS hUV
-  let sY := (canonicalSmallSheaf B S hS F T).1.map (eqToHom eY).op s
+  let sY := (canonicalSmallSheaf B S hS F T).obj.map (eqToHom eY).op s
   have hsite := canonicalSmallSiteSectionsIso_map B S hS F T g sY
   have hfac : E.map g = eqToHom eX ≫ homOfLE hUV ≫ eqToHom eY.symm :=
     smallOpenSiteArrow_map B S hS hUV
@@ -538,36 +538,36 @@ private theorem canonicalSmallRepresentativeSectionsIso_map
       (homOfLE hUV).op ≫ (eqToHom eX).op := by
     simpa only [op_comp] using congrArg (fun q => q.op) hcat
   have hcatmap :
-      (canonicalSmallSheaf B S hS F T).1.map (homOfLE hUV).op ≫
-          (canonicalSmallSheaf B S hS F T).1.map (eqToHom eX).op =
-        (canonicalSmallSheaf B S hS F T).1.map (eqToHom eY).op ≫
-          (canonicalSmallSheaf B S hS F T).1.map (E.map g).op := by
-    rw [← (canonicalSmallSheaf B S hS F T).1.map_comp,
-      ← (canonicalSmallSheaf B S hS F T).1.map_comp]
-    exact congrArg ((canonicalSmallSheaf B S hS F T).1.map) hcatop
-  show (canonicalSmallSiteSectionsIso B S hS F T X).hom
-      ((canonicalSmallSheaf B S hS F T).1.map (eqToHom eX).op
-        ((canonicalSmallSheaf B S hS F T).1.map (homOfLE hUV).op s)) =
-    F.1.map (j.map g).op
+      (canonicalSmallSheaf B S hS F T).obj.map (homOfLE hUV).op ≫
+          (canonicalSmallSheaf B S hS F T).obj.map (eqToHom eX).op =
+        (canonicalSmallSheaf B S hS F T).obj.map (eqToHom eY).op ≫
+          (canonicalSmallSheaf B S hS F T).obj.map (E.map g).op := by
+    rw [← (canonicalSmallSheaf B S hS F T).obj.map_comp,
+      ← (canonicalSmallSheaf B S hS F T).obj.map_comp]
+    exact congrArg ((canonicalSmallSheaf B S hS F T).obj.map) hcatop
+  change (canonicalSmallSiteSectionsIso B S hS F T X).hom
+      ((canonicalSmallSheaf B S hS F T).obj.map (eqToHom eX).op
+        ((canonicalSmallSheaf B S hS F T).obj.map (homOfLE hUV).op s)) =
+    F.obj.map (j.map g).op
       ((canonicalSmallSiteSectionsIso B S hS F T Y).hom sY)
   calc
     _ = (canonicalSmallSiteSectionsIso B S hS F T X).hom
-        ((canonicalSmallSheaf B S hS F T).1.map (E.map g).op sY) :=
+        ((canonicalSmallSheaf B S hS F T).obj.map (E.map g).op sY) :=
           congrArg
             (fun m => (canonicalSmallSiteSectionsIso B S hS F T X).hom (m s)) hcatmap
-    _ = F.1.map (j.map g).op
+    _ = F.obj.map (j.map g).op
         ((canonicalSmallSiteSectionsIso B S hS F T Y).hom sY) := hsite
 
 private theorem canonicalSmallRepresentativeSectionsIso_map_comp
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS)
-    {U V : T.left.1.Opens} (hUV : (U : Opens T.left.1.carrier) ≤ V) :
-    (canonicalSmallSheaf B S hS F T).1.map (homOfLE hUV).op ≫
+    {U V : T.left.obj.Opens} (hUV : (U : Opens T.left.obj.carrier) ≤ V) :
+    (canonicalSmallSheaf B S hS F T).obj.map (homOfLE hUV).op ≫
         (canonicalSmallRepresentativeSectionsIso B S hS F T U
           (smallOpenObject B S hS T U) (smallOpenObject_toOpens B S hS T U)).hom =
       (canonicalSmallRepresentativeSectionsIso B S hS F T V
           (smallOpenObject B S hS T V) (smallOpenObject_toOpens B S hS T V)).hom ≫
-        F.1.map ((smallZariskiToBigZariskiFunctor B T.left
+        F.obj.map ((smallZariskiToBigZariskiFunctor B T.left
           ⟨S, hS⟩ T.hom).map (smallOpenSiteArrow B S hS hUV)).op := by
   ext s
   exact canonicalSmallRepresentativeSectionsIso_map B S hS F T hUV s
@@ -575,20 +575,20 @@ private theorem canonicalSmallRepresentativeSectionsIso_map_comp
 private theorem smallSiteArrow_naturality_map
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    {X X' : SmallZariski B T'.left.1 T'.left.2}
-    {Y Y' : SmallZariski B T.left.1 T.left.2}
+    {X X' : SmallZariski B T'.left.obj T'.left.property}
+    {Y Y' : SmallZariski B T.left.obj T.left.property}
     (gX : X' ⟶ X) (gY : Y' ⟶ Y)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y))
-    (hX'Y' : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X' ≤
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y))
+    (hX'Y' : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X' ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y')) :
-    F.1.map ((smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom).map gY).op ≫
-        F.1.map (smallSiteArrow B S hS f X' Y' hX'Y').op =
-      F.1.map (smallSiteArrow B S hS f X Y hXY).op ≫
-        F.1.map ((smallZariskiToBigZariskiFunctor B T'.left ⟨S, hS⟩ T'.hom).map gX).op := by
-  rw [← F.1.map_comp, ← F.1.map_comp]
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y')) :
+    F.obj.map ((smallZariskiToBigZariskiFunctor B T.left ⟨S, hS⟩ T.hom).map gY).op ≫
+        F.obj.map (smallSiteArrow B S hS f X' Y' hX'Y').op =
+      F.obj.map (smallSiteArrow B S hS f X Y hXY).op ≫
+        F.obj.map ((smallZariskiToBigZariskiFunctor B T'.left ⟨S, hS⟩ T'.hom).map gX).op := by
+  rw [← F.obj.map_comp, ← F.obj.map_comp]
   congr 1
   simpa using congrArg (fun q => q.op) (smallSiteArrow_naturality B S hS f gX gY hXY hX'Y')
 
@@ -597,19 +597,19 @@ representatives using the corresponding arrow of the big site. -/
 public noncomputable def canonicalSmallPairMap
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    (U : T'.left.1.Opens) (V : T.left.1.Opens)
-    (X : SmallZariski B T'.left.1 T'.left.2)
-    (Y : SmallZariski B T.left.1 T.left.2)
-    (hX : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X = U)
-    (hY : (smallZariskiToOpens B T.left.1 T.left.2).obj Y = V)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (U : T'.left.obj.Opens) (V : T.left.obj.Opens)
+    (X : SmallZariski B T'.left.obj T'.left.property)
+    (Y : SmallZariski B T.left.obj T.left.property)
+    (hX : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X = U)
+    (hY : (smallZariskiToOpens B T.left.obj T.left.property).obj Y = V)
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y)) :
-    (canonicalSmallSheaf B S hS F T).1.obj (op V) ⟶
-      (canonicalSmallSheaf B S hS F T').1.obj (op U) := by
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y)) :
+    (canonicalSmallSheaf B S hS F T).obj.obj (op V) ⟶
+      (canonicalSmallSheaf B S hS F T').obj.obj (op U) := by
   let a := smallSiteArrow B S hS f X Y hXY
   exact (canonicalSmallRepresentativeSectionsIso B S hS F T V Y hY).hom ≫
-    F.1.map a.op ≫
+    F.obj.map a.op ≫
       (canonicalSmallRepresentativeSectionsIso B S hS F T' U X hX).inv
 
 /-- On the open sets represented by small-site objects, the section maps commute
@@ -617,37 +617,37 @@ with restrictions in both variables. -/
 private noncomputable def canonicalSmallSitePairMap
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    (X : SmallZariski B T'.left.1 T'.left.2)
-    (Y : SmallZariski B T.left.1 T.left.2)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (X : SmallZariski B T'.left.obj T'.left.property)
+    (Y : SmallZariski B T.left.obj T.left.property)
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y)) :
-    (canonicalSmallSheaf B S hS F T).1.obj
-      (op ((smallZariskiToOpens B T.left.1 T.left.2).obj Y)) ⟶
-    (canonicalSmallSheaf B S hS F T').1.obj
-      (op ((smallZariskiToOpens B T'.left.1 T'.left.2).obj X)) :=
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y)) :
+    (canonicalSmallSheaf B S hS F T).obj.obj
+      (op ((smallZariskiToOpens B T.left.obj T.left.property).obj Y)) ⟶
+    (canonicalSmallSheaf B S hS F T').obj.obj
+      (op ((smallZariskiToOpens B T'.left.obj T'.left.property).obj X)) :=
   (canonicalSmallSiteSectionsIso B S hS F T Y).hom ≫
-    F.1.map (smallSiteArrow B S hS f X Y hXY).op ≫
+    F.obj.map (smallSiteArrow B S hS f X Y hXY).op ≫
       (canonicalSmallSiteSectionsIso B S hS F T' X).inv
 
 private theorem canonicalSmallSitePairMap_naturality
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    {X X' : SmallZariski B T'.left.1 T'.left.2}
-    {Y Y' : SmallZariski B T.left.1 T.left.2}
+    {X X' : SmallZariski B T'.left.obj T'.left.property}
+    {Y Y' : SmallZariski B T.left.obj T.left.property}
     (gX : X' ⟶ X) (gY : Y' ⟶ Y)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y))
-    (hX'Y' : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X' ≤
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y))
+    (hX'Y' : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X' ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y')) :
-    (canonicalSmallSheaf B S hS F T).1.map
-        ((smallZariskiToOpens B T.left.1 T.left.2).map gY).op ≫
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y')) :
+    (canonicalSmallSheaf B S hS F T).obj.map
+        ((smallZariskiToOpens B T.left.obj T.left.property).map gY).op ≫
       canonicalSmallSitePairMap B S hS F f X' Y' hX'Y' =
     canonicalSmallSitePairMap B S hS F f X Y hXY ≫
-      (canonicalSmallSheaf B S hS F T').1.map
-        ((smallZariskiToOpens B T'.left.1 T'.left.2).map gX).op := by
+      (canonicalSmallSheaf B S hS F T').obj.map
+        ((smallZariskiToOpens B T'.left.obj T'.left.property).map gX).op := by
   let a := smallSiteArrow B S hS f X Y hXY
   let a' := smallSiteArrow B S hS f X' Y' hX'Y'
   let jX := smallZariskiToBigZariskiFunctor B T'.left ⟨S, hS⟩ T'.hom
@@ -670,12 +670,12 @@ private theorem canonicalSmallSitePairMap_naturality
 private theorem canonicalSmallPairMap_naturality
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    {U U' : T'.left.1.Opens} {V V' : T.left.1.Opens}
-    (hU : (U' : Opens T'.left.1.carrier) ≤ U)
-    (hV : (V' : Opens T.left.1.carrier) ≤ V)
+    {U U' : T'.left.obj.Opens} {V V' : T.left.obj.Opens}
+    (hU : (U' : Opens T'.left.obj.carrier) ≤ U)
+    (hV : (V' : Opens T.left.obj.carrier) ≤ V)
     (hUV : U ≤ (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj V)
     (hU'V' : U' ≤ (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj V') :
-    (canonicalSmallSheaf B S hS F T).1.map (homOfLE hV).op ≫
+    (canonicalSmallSheaf B S hS F T).obj.map (homOfLE hV).op ≫
       canonicalSmallPairMap B S hS F f U' V'
         (smallOpenObject B S hS T' U') (smallOpenObject B S hS T V')
         (smallOpenObject_toOpens B S hS T' U')
@@ -686,7 +686,7 @@ private theorem canonicalSmallPairMap_naturality
         (smallOpenObject_toOpens B S hS T' U)
         (smallOpenObject_toOpens B S hS T V) (by
           simpa only [smallOpenObject_toOpens] using hUV) ≫
-      (canonicalSmallSheaf B S hS F T').1.map (homOfLE hU).op := by
+      (canonicalSmallSheaf B S hS F T').obj.map (homOfLE hU).op := by
   let X := smallOpenObject B S hS T' U
   let X' := smallOpenObject B S hS T' U'
   let Y := smallOpenObject B S hS T V
@@ -714,18 +714,18 @@ sheaf. -/
 public theorem canonicalSmallPairMap_naturality_in_F
     {F G : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v))}
     (α : F ⟶ G) {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    (U : T'.left.1.Opens) (V : T.left.1.Opens)
-    (X : SmallZariski B T'.left.1 T'.left.2)
-    (Y : SmallZariski B T.left.1 T.left.2)
-    (hX : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X = U)
-    (hY : (smallZariskiToOpens B T.left.1 T.left.2).obj Y = V)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (U : T'.left.obj.Opens) (V : T.left.obj.Opens)
+    (X : SmallZariski B T'.left.obj T'.left.property)
+    (Y : SmallZariski B T.left.obj T.left.property)
+    (hX : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X = U)
+    (hY : (smallZariskiToOpens B T.left.obj T.left.property).obj Y = V)
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y)) :
-    ((canonicalSmallSheafFunctor B S hS T).map α).1.app (op V) ≫
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y)) :
+    ((canonicalSmallSheafFunctor B S hS T).map α).hom.app (op V) ≫
         canonicalSmallPairMap B S hS G f U V X Y hX hY hXY =
       canonicalSmallPairMap B S hS F f U V X Y hX hY hXY ≫
-        ((canonicalSmallSheafFunctor B S hS T').map α).1.app (op U) := by
+        ((canonicalSmallSheafFunctor B S hS T').map α).hom.app (op U) := by
   let a := smallSiteArrow B S hS f X Y hXY
   let iFY := canonicalSmallRepresentativeSectionsIso B S hS F T V Y hY
   let iGY := canonicalSmallRepresentativeSectionsIso B S hS G T V Y hY
@@ -733,39 +733,39 @@ public theorem canonicalSmallPairMap_naturality_in_F
   let iGX := canonicalSmallRepresentativeSectionsIso B S hS G T' U X hX
   have hYα := canonicalSmallRepresentativeSectionsIso_naturality B S hS α T V Y hY
   have hXα := canonicalSmallRepresentativeSectionsIso_naturality B S hS α T' U X hX
-  have hYα' : iFY.hom ≫ α.1.app
+  have hYα' : iFY.hom ≫ α.hom.app
       (op ((smallZariskiToBigZariskiFunctor B T.left
         ⟨S, hS⟩ T.hom).obj Y)) =
-      ((canonicalSmallSheafFunctor B S hS T).map α).1.app (op V) ≫ iGY.hom := hYα
-  have hXα' : iFX.hom ≫ α.1.app
+      ((canonicalSmallSheafFunctor B S hS T).map α).hom.app (op V) ≫ iGY.hom := hYα
+  have hXα' : iFX.hom ≫ α.hom.app
       (op ((smallZariskiToBigZariskiFunctor B T'.left
         ⟨S, hS⟩ T'.hom).obj X)) =
-      ((canonicalSmallSheafFunctor B S hS T').map α).1.app (op U) ≫ iGX.hom := hXα
-  have hα := (α.1).naturality a.op
-  have hXinv : α.1.app
+      ((canonicalSmallSheafFunctor B S hS T').map α).hom.app (op U) ≫ iGX.hom := hXα
+  have hα := (α.hom).naturality a.op
+  have hXinv : α.hom.app
       (op ((smallZariskiToBigZariskiFunctor B T'.left
         ⟨S, hS⟩ T'.hom).obj X)) ≫ iGX.inv =
-      iFX.inv ≫ ((canonicalSmallSheafFunctor B S hS T').map α).1.app (op U) := by
+      iFX.inv ≫ ((canonicalSmallSheafFunctor B S hS T').map α).hom.app (op U) := by
     apply (cancel_mono iGX.hom).mp
     calc
-      _ = α.1.app
+      _ = α.hom.app
           (op ((smallZariskiToBigZariskiFunctor B T'.left
             ⟨S, hS⟩ T'.hom).obj X)) := by simp
-      _ = iFX.inv ≫ iFX.hom ≫ α.1.app
+      _ = iFX.inv ≫ iFX.hom ≫ α.hom.app
           (op ((smallZariskiToBigZariskiFunctor B T'.left
             ⟨S, hS⟩ T'.hom).obj X)) := by simp
-      _ = iFX.inv ≫ ((canonicalSmallSheafFunctor B S hS T').map α).1.app
+      _ = iFX.inv ≫ ((canonicalSmallSheafFunctor B S hS T').map α).hom.app
           (op U) ≫ iGX.hom := by
         rw [hXα']
         exact Category.assoc _ _ _
       _ = _ := (Category.assoc _ _ _).symm
-  show ((canonicalSmallSheafFunctor B S hS T).map α).1.app (op V) ≫
-      (iGY.hom ≫ G.1.map a.op ≫ iGX.inv) =
-      (iFY.hom ≫ F.1.map a.op ≫ iFX.inv) ≫
-      ((canonicalSmallSheafFunctor B S hS T').map α).1.app (op U)
-  have h1 := congrArg (fun q => q ≫ G.1.map a.op ≫ iGX.inv) hYα'.symm
+  change ((canonicalSmallSheafFunctor B S hS T).map α).hom.app (op V) ≫
+      (iGY.hom ≫ G.obj.map a.op ≫ iGX.inv) =
+      (iFY.hom ≫ F.obj.map a.op ≫ iFX.inv) ≫
+      ((canonicalSmallSheafFunctor B S hS T').map α).hom.app (op U)
+  have h1 := congrArg (fun q => q ≫ G.obj.map a.op ≫ iGX.inv) hYα'.symm
   have h2 := congrArg (fun q => iFY.hom ≫ q ≫ iGX.inv) hα.symm
-  have h3 := congrArg (fun q => iFY.hom ≫ F.1.map a.op ≫ q) hXinv
+  have h3 := congrArg (fun q => iFY.hom ≫ F.obj.map a.op ≫ q) hXinv
   convert h1.trans (h2.trans h3) using 1
   cat_disch
 
@@ -797,18 +797,18 @@ public noncomputable def canonicalSmallPullbackFamily
 
 private theorem smallSiteArrow_comp
     {T T' T'' : BigZariskiOver B S hS} (f : T' ⟶ T) (g : T'' ⟶ T')
-    (X : SmallZariski B T''.left.1 T''.left.2)
-    (Y : SmallZariski B T'.left.1 T'.left.2)
-    (Z : SmallZariski B T.left.1 T.left.2)
-    (hXY : (smallZariskiToOpens B T''.left.1 T''.left.2).obj X ≤
+    (X : SmallZariski B T''.left.obj T''.left.property)
+    (Y : SmallZariski B T'.left.obj T'.left.property)
+    (Z : SmallZariski B T.left.obj T.left.property)
+    (hXY : (smallZariskiToOpens B T''.left.obj T''.left.property).obj X ≤
       (Opens.map (B.inclusion.map g.left).base).obj
-        ((smallZariskiToOpens B T'.left.1 T'.left.2).obj Y))
-    (hYZ : (smallZariskiToOpens B T'.left.1 T'.left.2).obj Y ≤
+        ((smallZariskiToOpens B T'.left.obj T'.left.property).obj Y))
+    (hYZ : (smallZariskiToOpens B T'.left.obj T'.left.property).obj Y ≤
       (Opens.map (B.inclusion.map f.left).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Z))
-    (hXZ : (smallZariskiToOpens B T''.left.1 T''.left.2).obj X ≤
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Z))
+    (hXZ : (smallZariskiToOpens B T''.left.obj T''.left.property).obj X ≤
       (Opens.map (B.inclusion.map (g ≫ f).left).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Z)) :
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Z)) :
     smallSiteArrow B S hS g X Y hXY ≫ smallSiteArrow B S hS f Y Z hYZ =
       smallSiteArrow B S hS (g ≫ f) X Z hXZ := by
   apply Over.OverMorphism.ext
@@ -823,7 +823,7 @@ private theorem smallSiteArrow_comp
 public theorem canonicalSmallPullbackFamily_comp
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     {T T' T'' : BigZariskiOver B S hS} (f : T' ⟶ T) (g : T'' ⟶ T')
-    (W : T''.left.1.Opens) (U : T'.left.1.Opens) (V : T.left.1.Opens)
+    (W : T''.left.obj.Opens) (U : T'.left.obj.Opens) (V : T.left.obj.Opens)
     (hWU : W ≤ (Opens.map (B.inclusion.map g.left).base).obj U)
     (hUV : U ≤ (Opens.map (B.inclusion.map f.left).base).obj V)
     (hWV : W ≤ (Opens.map (B.inclusion.map (g ≫ f).left).base).obj V)
@@ -840,7 +840,7 @@ public theorem canonicalSmallPullbackFamily_comp
   have hXY := smallOpenObject_le_preimage B S hS (B.inclusion.map g.left) hWU
   have hYZ := smallOpenObject_le_preimage B S hS (B.inclusion.map f.left) hUV
   have hXZ := smallOpenObject_le_preimage B S hS (B.inclusion.map (g ≫ f).left) hWV
-  show (canonicalSmallPairMap B S hS F f U V Y Z hY hZ hYZ ≫
+  change (canonicalSmallPairMap B S hS F f U V Y Z hY hZ hYZ ≫
     canonicalSmallPairMap B S hS F g W U X Y hX hY hXY) s =
     (canonicalSmallPairMap B S hS F (g ≫ f) W V X Z hX hZ hXZ) s
   apply congrArg (fun k : (canonicalSmallSheaf B S hS F T).obj.obj (op V) ⟶
@@ -854,14 +854,14 @@ as soon as the image of the source open is the target open. -/
 public theorem smallSiteArrow_isIso
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
     [IsOpenImmersion (B.inclusion.map f.left)]
-    (X : SmallZariski B T'.left.1 T'.left.2)
-    (Y : SmallZariski B T.left.1 T.left.2)
-    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
+    (X : SmallZariski B T'.left.obj T'.left.property)
+    (Y : SmallZariski B T.left.obj T.left.property)
+    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
       (Opens.map (B.inclusion.map f.left).base).obj
-        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y))
+        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y))
     (himage : (B.inclusion.map f.left) ''
-      ((smallZariskiToOpens B T'.left.1 T'.left.2).obj X : Set T'.left.1) =
-      ((smallZariskiToOpens B T.left.1 T.left.2).obj Y : Set T.left.1)) :
+      ((smallZariskiToOpens B T'.left.obj T'.left.property).obj X : Set T'.left.obj) =
+      ((smallZariskiToOpens B T.left.obj T.left.property).obj Y : Set T.left.obj)) :
     IsIso (smallSiteArrow B S hS f X Y hXY) := by
   let a := smallSiteArrow B S hS f X Y hXY
   let i := B.inclusion.map X.obj.hom
@@ -875,9 +875,9 @@ public theorem smallSiteArrow_isIso
   have : IsOpenImmersion k := IsOpenImmersion.of_comp k j
   have hk : Function.Surjective k := by
     intro y
-    have hy : j y ∈ (smallZariskiToOpens B T.left.1 T.left.2).obj Y :=
+    have hy : j y ∈ (smallZariskiToOpens B T.left.obj T.left.property).obj Y :=
       ⟨y, rfl⟩
-    change j y ∈ ((smallZariskiToOpens B T.left.1 T.left.2).obj Y : Set T.left.1) at hy
+    change j y ∈ ((smallZariskiToOpens B T.left.obj T.left.property).obj Y : Set T.left.obj) at hy
     rw [← himage] at hy
     obtain ⟨_, ⟨z, rfl⟩, hxy⟩ := hy
     refine ⟨z, (Scheme.Hom.isOpenEmbedding j).injective ?_⟩

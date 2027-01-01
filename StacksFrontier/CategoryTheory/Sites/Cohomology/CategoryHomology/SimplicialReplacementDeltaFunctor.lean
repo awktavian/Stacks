@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Sites.Sheaf
 public import StacksCore.CategoryTheory.Abelian.DeltaFunctor.Basic
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.SimplicialReplacement
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The homology δ-functor of the simplicial replacement
@@ -242,7 +243,7 @@ noncomputable def simplicialReplacementComplexFunctor :
 /-- The underlying simplicial replacement complex functor. -/
 noncomputable abbrev replacementComplexFunctor :
     (Cᵒᵖ ⥤ AddCommGrpCat.{v}) ⥤ ChainComplex AddCommGrpCat.{max u v} ℕ :=
-  (simplicialReplacementComplexFunctor (C := C)).1
+  (simplicialReplacementComplexFunctor (C := C)).val
 
 /-- The simplicial replacement complex functor is additive. -/
 noncomputable instance : (replacementComplexFunctor (C := C)).Additive :=

@@ -117,7 +117,7 @@ def pulledKernelSection (W : (Opens X.carrier)ᵒᵖ) (a : (inverseImageSheaf (f
 theorem pulledKernelSection_val (W : (Opens X.carrier)ᵒᵖ)
     (a : (inverseImageSheaf (f ≫ t)).obj.obj W)
     (ha : ((baseStructureMap f t).hom.app W).hom a = 0) :
-    (pulledKernelSection f t W a ha).1 = a := rfl
+    (pulledKernelSection f t W a ha).val = a := rfl
 
 /-- A section of `𝒪_{S'}` killed by the ideal-sheaf inclusion's target map: the sections of
 `𝒥 = Ker(t^♯)`, read in `𝒪_{S'}`, are killed by `t^♯`. -/
@@ -199,7 +199,7 @@ theorem exists_preimage_le (ht : IsIso t.hom.base) (U : Opens S.carrier) (x : S.
     (hx : x ∈ U) :
     ∃ V : Opens S'.carrier, t.hom.base x ∈ V ∧ (Opens.map t.hom.base).obj V ≤ U := by
   have e := (TopCat.isIso_iff_isHomeomorph t.hom.base).mp ht
-  refine ⟨⟨t.hom.base '' U, e.isOpenMap _ U.2⟩, ⟨x, hx, rfl⟩, ?_⟩
+  refine ⟨⟨t.hom.base '' U, e.isOpenMap _ U.is_open'⟩, ⟨x, hx, rfl⟩, ?_⟩
   rintro z ⟨w, hw, hwz⟩
   exact e.injective hwz ▸ hw
 
@@ -272,11 +272,11 @@ section PulledIdealIso
 /-- Restriction of a section of `𝒦` is restriction in `(f ∘ t)⁻¹𝒪_{S'}`. -/
 theorem pulledKernel_map_val {W W' : (Opens X.carrier)ᵒᵖ} (i : W ⟶ W')
     (k : (pulledKernel f t).val.obj W) :
-    ((pulledKernel f t).val.map i k).1 = ((inverseImageSheaf (f ≫ t)).obj.map i).hom k.1 := rfl
+    ((pulledKernel f t).val.map i k).val = ((inverseImageSheaf (f ≫ t)).obj.map i).hom k.val := rfl
 
 /-- `idealToPulledKernel` on sections. -/
 theorem idealToPulledKernel_app_val (V : (Opens S'.carrier)ᵒᵖ) (y : (baseIdeal t).val.obj V) :
-    ((idealToPulledKernel f t).val.app V y).1 =
+    ((idealToPulledKernel f t).val.app V y).val =
       AlgebraicGeometry.SheafOfModules.inverseImageRingUnitApp (f ≫ t).hom.base S'.sheaf V
         ((Stacks.ClosedImmersion.idealSheafι t).val.app V y) := rfl
 
@@ -345,9 +345,9 @@ theorem surjective_stalkMap_pulledIdealHom (ht : IsThickening t) (x : X.carrier)
   obtain ⟨W, hW, a, rfl⟩ := TopCat.Presheaf.exists_germ_eq (X := X.carrier)
     (C := AddCommGrpCat.{u}) (pulledKernel f t).val.presheaf k
   let a₁ : (inverseImageSheaf (f ≫ t)).obj.obj (op W) :=
-    (a : (pulledKernel f t).val.obj (op W)).1
+    (a : (pulledKernel f t).val.obj (op W)).val
   have ha : ((baseStructureMap f t).hom.app (op W)).hom a₁ = 0 :=
-    (a : (pulledKernel f t).val.obj (op W)).2
+    (a : (pulledKernel f t).val.obj (op W)).property
   obtain ⟨z, hz⟩ := (Stacks.InverseImageStalk.ringStalkEquiv (f ≫ t).hom.base S'.sheaf x).surjective
     (((inverseImageSheaf (f ≫ t)).presheaf.germ W x hW).hom a₁)
   obtain ⟨V, hV, b, rfl⟩ := S'.sheaf.presheaf.exists_germ_eq z
@@ -396,7 +396,7 @@ theorem surjective_stalkMap_pulledIdealHom (ht : IsThickening t) (x : X.carrier)
     (W₁ ⊓ (Opens.map (f ≫ t).hom.base).obj (V ⊓ V₂)) ⟨hxW₁, hpV₁⟩ (homOfLE inf_le_right)
     (homOfLE (inf_le_left.trans i₂.le)) ?_
   refine Subtype.ext ?_
-  show ((inverseImageSheaf (f ≫ t)).presheaf.map (homOfLE inf_le_right :
+  change ((inverseImageSheaf (f ≫ t)).presheaf.map (homOfLE inf_le_right :
       W₁ ⊓ (Opens.map (f ≫ t).hom.base).obj (V ⊓ V₂) ⟶
         (Opens.map (f ≫ t).hom.base).obj (V ⊓ V₂)).op).hom
       (AlgebraicGeometry.SheafOfModules.inverseImageRingUnitApp (f ≫ t).hom.base S'.sheaf
@@ -650,7 +650,7 @@ theorem pulledIdealConormalIso_transpose (ht : IsFirstOrderThickening t) :
               (pulledConormal f ht))) ≫
         (pushforwardRestrictIso f t (pulledConormalExtended f ht)).hom := by
   have := isLocallySurjective_baseStructureMap f ht.1
-  show (modulePullbackPushforwardAdjunction (f ≫ t)).homEquiv _ _
+  change (modulePullbackPushforwardAdjunction (f ≫ t)).homEquiv _ _
       ((modulePullbackCompUniq f t).hom.app (AlgebraicGeometry.SheafOfModules.idealSheaf t) ≫
         pulledIdealConormalHomEquiv f ht _ (𝟙 _)) = _
   rw [pulledIdealConormalHomEquiv_apply, Iso.hom_inv_id_app_assoc, Equiv.apply_symm_apply]

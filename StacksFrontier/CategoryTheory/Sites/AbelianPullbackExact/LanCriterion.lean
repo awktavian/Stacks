@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.CategoryTheory.Functor.Flat
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.CategoryTheory.Sites.Pullback
 public import StacksFrontier.RingTheory.Ideal.AssociatedPrime.Colimits
@@ -110,7 +111,7 @@ theorem preservesFiniteLimits_sheafPullback_of_span_and_coequalizer
     preservesFiniteLimits_lan_of_span_and_coequalizer u A h
   have : PreservesFiniteLimits
       (Functor.sheafPullbackConstruction.sheafPullback u A J K) := by
-    show PreservesFiniteLimits
+    change PreservesFiniteLimits
       (sheafToPresheaf J A ⋙ u.op.lan ⋙ presheafToSheaf K A)
     apply comp_preservesFiniteLimits
   exact preservesFiniteLimits_of_natIso

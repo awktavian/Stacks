@@ -146,7 +146,7 @@ initial segments are countable. -/
 theorem Iio_eq_empty_of_not {a : I} (hc : (Set.Iio a).Countable) (hl : ¬ IsLimitPt a)
     (hp : ¬ HasPred a) : Set.Iio a = ∅ := by
   by_contra hne
-  refine hl (exists_isCofinalSeq hc (Set.nonempty_iff_ne_empty.mpr hne) fun γ hγ ↦ ?_)
+  refine hl (exists_isCofinalSeq hc (Set.ne_empty_iff_nonempty.mp hne) fun γ hγ ↦ ?_)
   by_contra hno
   refine hp ⟨γ, hγ, fun d hd ↦ ?_⟩
   by_contra hdγ
@@ -325,7 +325,7 @@ theorem finite_fibre_of_finite_fibre_Iio {K : Type v}
     (f := fun k : ℕ ↦ (e k : I)) (fun k l hkl ↦ e.injective (Subtype.ext hkl))
     ((hg a n).subset ?_)
   rintro x ⟨k, rfl⟩
-  exact ⟨ha _ ⟨k, rfl⟩, (e k).2⟩
+  exact ⟨ha _ ⟨k, rfl⟩, (e k).property⟩
 
 /-- **The family is not uniformizable.** On an uncountable well-order whose initial segments are
 countable, no single function `g : I → K` into a countable type agrees, after relabelling the

@@ -108,6 +108,10 @@ specialised situation is `ℤ`, so the situation produced lives at
 * [Stacks Project, Tag 027X](https://stacks.math.columbia.edu/tag/027X)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -163,10 +167,10 @@ section Specialisation
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (D : CoherentSituation B S hS)
-    [∀ U : (smallEtaleRingedSite B S hS D.X.1 D.X.2).C,
-      HasSheafify ((smallEtaleRingedSite B S hS D.X.1 D.X.2).J.over U) AddCommGrpCat.{u}]
-    [∀ U : (smallEtaleRingedSite B S hS D.X.1 D.X.2).C,
-      ((smallEtaleRingedSite B S hS D.X.1 D.X.2).J.over U).WEqualsLocallyBijective
+    [∀ U : (smallEtaleRingedSite B S hS D.X.obj D.X.property).C,
+      HasSheafify ((smallEtaleRingedSite B S hS D.X.obj D.X.property).J.over U) AddCommGrpCat.{u}]
+    [∀ U : (smallEtaleRingedSite B S hS D.X.obj D.X.property).C,
+      ((smallEtaleRingedSite B S hS D.X.obj D.X.property).J.over U).WEqualsLocallyBijective
         AddCommGrpCat.{u}]
 
 /-- **Stacks 0DNF, the specialisation of Situation 0DNC.**  Over a separated morphism
@@ -184,25 +188,25 @@ assumes but which no clause of the specialisation uses. -/
 family `n ↦ L^{⊗ n}`; perfectness of those twists is a hypothesis, and openness and closedness
 (Lemma 0DNE) and the disjoint union decomposition are not established"]
 def NumericalSituation.ofInvertibleTwists (separated : IsSeparated B S hS D.f.hom)
-    (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+    (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
-    (perfect : ∀ n : ℤ, (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect
-      (invertibleTwistObject B S hS D.X.1 D.X.2 L n))
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+    (perfect : ∀ n : ℤ, (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect
+      (invertibleTwistObject B S hS D.X.obj D.X.property L n))
     (P : ℤ → ℤ) : NumericalSituation.{u, 0, u} B S hS D where
   separated := separated
   I := ℤ
-  E n := invertibleTwistObject B S hS D.X.1 D.X.2 L n
+  E n := invertibleTwistObject B S hS D.X.obj D.X.property L n
   perfect := perfect
   P := P
 
-variable (separated : IsSeparated B S hS D.f.hom) (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+variable (separated : IsSeparated B S hS D.f.hom) (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
-    (perfect : ∀ n : ℤ, (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect
-      (invertibleTwistObject B S hS D.X.1 D.X.2 L n))
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+    (perfect : ∀ n : ℤ, (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect
+      (invertibleTwistObject B S hS D.X.obj D.X.property L n))
     (P : ℤ → ℤ)
 
 /-- The index set of the specialised situation is `ℤ`, as the source's `I = ℤ` asks. -/
@@ -214,7 +218,7 @@ theorem NumericalSituation.ofInvertibleTwists_I :
 @[simp]
 theorem NumericalSituation.ofInvertibleTwists_E (n : ℤ) :
     (NumericalSituation.ofInvertibleTwists B S hS D separated L perfect P).E n =
-      invertibleTwistObject B S hS D.X.1 D.X.2 L n :=
+      invertibleTwistObject B S hS D.X.obj D.X.property L n :=
   rfl
 
 /-- The prescribed invariants of the specialised situation are `P` itself. -/

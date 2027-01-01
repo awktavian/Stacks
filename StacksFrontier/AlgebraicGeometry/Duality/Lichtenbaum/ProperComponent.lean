@@ -139,13 +139,13 @@ theorem not_isProper_irreducibleComponent_of_forall_subsingleton_cohomologyOverF
     (d : ℕ) (h : ∀ (F : X.Modules) [F.IsCoherent], Subsingleton (cohomologyOverField k f F d)) :
     ∀ Z : irreducibleComponents X,
       let C := Scheme.IdealSheafData.vanishingIdeal (X := X)
-        ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩
+        ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩
       topologicalKrullDim C.subscheme = d → ¬ IsProper (C.subschemeι ≫ f) := by
   intro Z C hdim hproper
   have : IrreducibleSpace C.subscheme :=
     Scheme.IdealSheafData.irreducibleSpace_subscheme X C (by
       rw [Scheme.IdealSheafData.range_subschemeι_vanishingIdeal]
-      exact Z.2.1)
+      exact Z.property.1)
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   let M := relativeDualizingModule (C.subschemeι ≫ f)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs (C.subschemeι ≫ f))
@@ -167,7 +167,7 @@ theorem not_isProper_irreducibleComponent_of_forall_isZero_rightDerived
       IsZero (((moduleGlobalSections X).rightDerived d).obj F)) :
     ∀ Z : irreducibleComponents X,
       let C := Scheme.IdealSheafData.vanishingIdeal (X := X)
-        ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩
+        ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩
       topologicalKrullDim C.subscheme = d → ¬ IsProper (C.subschemeι ≫ f) :=
   not_isProper_irreducibleComponent_of_forall_subsingleton_cohomologyOverField k f d
     fun F _ ↦ (ModuleCat.isZero_iff_subsingleton.mp (h F) :)

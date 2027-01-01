@@ -12,6 +12,11 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.GrothendieckExistence.Equi
 public import StacksFrontier.AlgebraicGeometry.C1573Port.FormalGeometry.CompletionFunctor.AffineSectionProjection
 public import StacksFrontier.AlgebraicGeometry.C1573Port.FormalGeometry.CompletionProper.ExceptionalComparisonMapAdjoint
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 namespace Stacks.Submodule.C1573
 end Stacks.Submodule.C1573
 namespace Stacks.Algebraization.C1573
@@ -66,10 +71,6 @@ theorem Stacks.Algebraization.C1573.ι_comp_eq_zero_of_le_kernelSubmodule
   have hx := hP (op U) x.property
   rwa [Stacks.Algebraization.kernelSubmodule_toSubmodule_obj] at hx
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 open _root_.AlgebraicGeometry.C1573 _root_.AlgebraicGeometry.Space.C1573
@@ -78,8 +79,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The chart restriction of a coherent module to a locally Noetherian chart scheme is
 coherent.** -/
 theorem C1573.isCoherent_chartZariskiModule (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
-    (A : SmallEtale B S hS X.1) (hA : IsLocallyNoetherian (chartScheme A)) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M)
+    (A : SmallEtale B S hS X.obj) (hA : IsLocallyNoetherian (chartScheme A)) :
     SheafOfModules.IsCoherent ((chartZariskiModule B S hS X A).obj M) :=
   Stacks.AlgebraicGeometry.IrreducibleDevissage.isCoherent_of_iso'
     ((restrictToChartSchemeIsoChartComparisonPushforward B S hS X A M).symm ≪≫
@@ -87,9 +88,10 @@ theorem C1573.isCoherent_chartZariskiModule (X : AlgebraicSpaces B S hS)
     (isCoherent_chartSchemeModule_of_isLocallyNoetherian B S hS X M hM A hA)
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-  (V : SmallEtale B S hS Y.1) [IsAffine (chartScheme V)]
+  (V : SmallEtale B S hS Y.obj) [IsAffine (chartScheme V)]
   (J : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
 
 /-- The inverse image along `f_V` of the ideal sheaf `𝒥(V)~` of the affine scheme `V`. -/
 abbrev C1573.chartBaseChangeIdeal :
@@ -98,7 +100,7 @@ abbrev C1573.chartBaseChangeIdeal :
     (chartBaseChangeSchemeHom B S hS f hf V)
 
 variable [IsLocallyNoetherian (chartScheme ((smallBaseChange B S hS f hf).obj V))]
-  (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+  (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
 
 /-- The chart restriction of a coherent module, as a coherent module on the chart scheme. -/
 abbrev C1573.chartCoherentModule :
@@ -113,14 +115,15 @@ theorem C1573.chartAdicQuotient_annihilated (n : ℕ)
     (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
     (W : (chartScheme ((smallBaseChange B S hS f hf).obj V)).affineOpens) :
     (chartBaseChangeIdeal B S hS f hf V J).ideal W ^ (n + 1) •
-      (⊤ : Submodule Γ(chartScheme ((smallBaseChange B S hS f hf).obj V), W.1)
+      (⊤ : Submodule Γ(chartScheme ((smallBaseChange B S hS f hf).obj V), W.val)
         Γ((chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).obj
-          (smallEtaleAdicQuotient B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1) F),
-          W.1)) = ⊥ := by
+          (smallEtaleAdicQuotient B S hS X.obj X.property (inverseImageIdeal B S hS f hf J)
+              (n + 1) F),
+          W.val)) = ⊥ := by
   obtain ⟨W, hW⟩ := W
   refine le_antisymm (Submodule.smul_le.2 fun r hr x _ => ?_) bot_le
   let g : Γ(chartScheme ((smallBaseChange B S hS f hf).obj V), W) →+*
-      chartRing B S hS X.1 X.2
+      chartRing B S hS X.obj X.property
         (openChartOfComparison B S hS X ((smallBaseChange B S hS f hf).obj V) W) :=
     chartSectionsRingHom B S hS X _ W
   have hmem := (Ideal.map_pow g _ (n + 1)).le (Ideal.mem_map_of_mem g hr)
@@ -128,7 +131,7 @@ theorem C1573.chartAdicQuotient_annihilated (n : ℕ)
     chartIdeal B S hS X (inverseImageIdeal B S hS f hf J)
       (openChartOfComparison B S hS X ((smallBaseChange B S hS f hf).obj V) W) from
     map_chartSectionsRingHom_ideal_comap B S hS f hf V J hJ W hW] at hmem
-  exact isPowAnnihilated_smallEtaleAdicQuotient B S hS X.1 X.2
+  exact isPowAnnihilated_smallEtaleAdicQuotient B S hS X.obj X.property
     (inverseImageIdeal B S hS f hf J) (n + 1) F _ _ hmem x
 
 /-- **The comparison `𝓕|_U / ℐⁿ⁺¹ 𝓕|_U ⟶ (𝓕 / 𝓘ⁿ⁺¹𝓕)|_U`**, induced by the chart restriction of
@@ -137,11 +140,12 @@ def C1573.chartAdicQuotientHom (hJ : IsCartesianOnAffineCharts J.toSheafOfModule
     ((Stacks.Algebraization.completionFunctor _ (chartBaseChangeIdeal B S hS f hf V J)).obj
         (chartCoherentModule B S hS f hf V F hF)).obj.obj (op n) ⟶
       (chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).obj
-        (smallEtaleAdicQuotient B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1) F) :=
+        (smallEtaleAdicQuotient B S hS X.obj X.property (inverseImageIdeal B S hS f hf J)
+            (n + 1) F) :=
   eqToHom (Stacks.Algebraization.completionFunctor_obj _ _ _ n) ≫
     cokernel.desc (C := (chartScheme ((smallBaseChange B S hS f hf).obj V)).Modules) _
       ((chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).map
-        (smallEtaleAdicQuotientProjection B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J)
+        (smallEtaleAdicQuotientProjection B S hS X.obj X.property (inverseImageIdeal B S hS f hf J)
           (n + 1) F))
       (Stacks.Algebraization.C1573.ι_comp_eq_zero_of_le_kernelSubmodule _ _
         (Stacks.Coherent.idealPowerMultiple_le_kernelSubmodule _ (n + 1) _
@@ -155,7 +159,7 @@ theorem C1573.completionProjection_comp_chartAdicQuotientHom
         (chartCoherentModule B S hS f hf V F hF) n ≫
         chartAdicQuotientHom B S hS f hf V J F hF hJ n =
       (chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).map
-        (smallEtaleAdicQuotientProjection B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J)
+        (smallEtaleAdicQuotientProjection B S hS X.obj X.property (inverseImageIdeal B S hS f hf J)
           (n + 1) F) := by
   rw [Stacks.Algebraization.completionProjection, chartAdicQuotientHom]
   refine (Category.assoc (obj := (chartScheme ((smallBaseChange B S hS f hf).obj V)).Modules)
@@ -172,44 +176,45 @@ on affine charts with finitely generated ideals of sections over the affine char
 affine open `W` both sides are the quotient of the sections of `𝓕` over the chart `W` cuts out by
 the `(n+1)`-st power of one ideal. -/
 theorem C1573.isIso_chartAdicQuotientHom (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
-    (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
+    (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
       (chartSectionsIdeal B S hS Y J Q).FG) (n : ℕ) :
     IsIso (chartAdicQuotientHom B S hS f hf V J F hF hJ n) := by
   have hIcart := isCartesianOnAffineCharts_pullbackIdealSubsheaf B S hS f hf J hJ hJfg
-  have hFcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 F
+  have hFcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property F
     hF.toIsQuasicoherentOnSite
   refine Scheme.Modules.C1573.isIso_of_bijective_app_affineOpens _ fun ⟨W, hW⟩ => ?_
   have hWc : IsAffine (chartScheme
       (openChartOfComparison B S hS X ((smallBaseChange B S hS f hf).obj V) W)) := hW
   have hcomp := congrArg (fun k => k.val.app (op W))
     (completionProjection_comp_chartAdicQuotientHom B S hS f hf V J F hF hJ n)
-  have hπ := surjective_val_app_idealPowerQuotient_π B S hS X.1 X.2
+  have hπ := surjective_val_app_idealPowerQuotient_π B S hS X.obj X.property
     (inverseImageIdeal B S hS f hf J) hIcart F hFcart (n + 1) hWc
-  have hπk := ker_val_app_idealPowerQuotient_π B S hS X.1 X.2
+  have hπk := ker_val_app_idealPowerQuotient_π B S hS X.obj X.property
     (inverseImageIdeal B S hS f hf J) hIcart F hFcart (n + 1) hWc
   have hx : ∀ x : Γ((chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).obj F, W),
       (chartAdicQuotientHom B S hS f hf V J F hF hJ n).app W
         ((Stacks.Algebraization.completionProjection _ (chartBaseChangeIdeal B S hS f hf V J)
           (chartCoherentModule B S hS f hf V F hF) n).val.app (op W) x) =
-      (cokernel.π (idealPowerMultiple B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1)
+      (cokernel.π
+          (idealPowerMultiple B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) (n + 1)
         F).ι).val.app (op (openChartOfComparison B S hS X ((smallBaseChange B S hS f hf).obj V) W))
           x :=
     fun x => ConcreteCategory.congr_hom hcomp x
-  show Function.Bijective ((chartAdicQuotientHom B S hS f hf V J F hF hJ n).app W)
+  change Function.Bijective ((chartAdicQuotientHom B S hS f hf V J F hF hJ n).app W)
   refine ⟨(injective_iff_map_eq_zero _).2 fun y hy => ?_, fun z => ?_⟩
   · obtain ⟨x, rfl⟩ := Stacks.Algebraization.completionProjection_app_surjective _
       (chartBaseChangeIdeal B S hS f hf V J) (chartCoherentModule B S hS f hf V F hF) n ⟨W, hW⟩ y
     replace hy := (hx x).symm.trans hy
     let g : Γ(chartScheme ((smallBaseChange B S hS f hf).obj V), W) →+*
-        chartRing B S hS X.1 X.2
+        chartRing B S hS X.obj X.property
           (openChartOfComparison B S hS X ((smallBaseChange B S hS f hf).obj V) W) :=
       chartSectionsRingHom B S hS X _ W
     have hg : Ideal.map g ((chartBaseChangeIdeal B S hS f hf V J).ideal ⟨W, hW⟩) =
-        chartSectionIdeal B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J)
+        chartSectionIdeal B S hS X.obj X.property (inverseImageIdeal B S hS f hf J)
           (openChartOfComparison B S hS X ((smallBaseChange B S hS f hf).obj V) W) :=
       map_chartSectionsRingHom_ideal_comap B S hS f hf V J hJ W hW
     have hmem : x ∈ (Ideal.map g ((chartBaseChangeIdeal B S hS f hf V J).ideal ⟨W, hW⟩)) ^ (n + 1) •
-          (⊤ : Submodule (chartRing B S hS X.1 X.2 (openChartOfComparison B S hS X
+          (⊤ : Submodule (chartRing B S hS X.obj X.property (openChartOfComparison B S hS X
             ((smallBaseChange B S hS f hf).obj V) W)) (F.val.obj (op (openChartOfComparison B S hS X
             ((smallBaseChange B S hS f hf).obj V) W)))) := by
       rwa [hg, ← hπk]
@@ -227,22 +232,24 @@ theorem C1573.isIso_chartAdicQuotientHom (hJ : IsCartesianOnAffineCharts J.toShe
 
 /-- **The chart restriction of `𝓕 / 𝓘ⁿ⁺¹𝓕` is `𝓕|_U / ℐⁿ⁺¹ 𝓕|_U`.** -/
 def C1573.chartAdicQuotientIso (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
-    (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
+    (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
       (chartSectionsIdeal B S hS Y J Q).FG) (n : ℕ) :
     ((Stacks.Algebraization.completionFunctor _ (chartBaseChangeIdeal B S hS f hf V J)).obj
         (chartCoherentModule B S hS f hf V F hF)).obj.obj (op n) ≅
       (chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).obj
-        (smallEtaleAdicQuotient B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1) F) :=
+        (smallEtaleAdicQuotient B S hS X.obj X.property (inverseImageIdeal B S hS f hf J)
+            (n + 1) F) :=
   haveI := isIso_chartAdicQuotientHom B S hS f hf V J F hF hJ hJfg n
   asIso (chartAdicQuotientHom B S hS f hf V J F hF hJ n)
 
 /-- **The sections over `V` of the direct image of `𝓕 / 𝓘ⁿ⁺¹𝓕` are the global sections of
 `𝓕|_U / ℐⁿ⁺¹ 𝓕|_U`**, linearly over `Γ(V, 𝒪_V)`. -/
 def C1573.chartDirectImageAdicQuotientIso (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
-    (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
+    (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
       (chartSectionsIdeal B S hS Y J Q).FG) (n : ℕ) :
     (chartSectionsTop B S hS V).obj ((modulePushforward B S hS f).obj
-        (smallEtaleAdicQuotient B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1) F)) ≅
+        (smallEtaleAdicQuotient B S hS X.obj X.property (inverseImageIdeal B S hS f hf J)
+            (n + 1) F)) ≅
       (Stacks.Algebraization.affineSectionFunctor ⟨⊤, isAffineOpen_top (chartScheme V)⟩).obj
         ((Scheme.Modules.pushforward (chartBaseChangeSchemeHom B S hS f hf V)).obj
           (((Stacks.Algebraization.completionFunctor _ (chartBaseChangeIdeal B S hS f hf V J)).obj
@@ -257,9 +264,9 @@ of `𝓕 / 𝓘ⁿ⁺¹𝓕` over `V` to the image under the inverse of `chartAd
 over the chart scheme of `U`. -/
 theorem C1573.chartDirectImageAdicQuotientIso_hom_apply
     (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
-    (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
+    (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
       (chartSectionsIdeal B S hS Y J Q).FG) (n : ℕ)
-    (y : ((modulePushforward B S hS f).obj (smallEtaleAdicQuotient B S hS X.1 X.2
+    (y : ((modulePushforward B S hS f).obj (smallEtaleAdicQuotient B S hS X.obj X.property
       (inverseImageIdeal B S hS f hf J) (n + 1) F)).val.obj (op V)) :
     (chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).hom y =
       (chartAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).inv.app _
@@ -276,11 +283,11 @@ private theorem hom_app_apply_congr {T : AlgebraicGeometry.Scheme.{u}} {M N : T.
 image of the projection to the projection of the chart restriction. -/
 theorem C1573.chartDirectImageAdicQuotientIso_hom_projection
     (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
-    (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
+    (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
       (chartSectionsIdeal B S hS Y J Q).FG) (n : ℕ)
     (x : ((modulePushforward B S hS f).obj F).val.obj (op V)) :
     (chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).hom
-        (((modulePushforward B S hS f).map (smallEtaleAdicQuotientProjection B S hS X.1 X.2
+        (((modulePushforward B S hS f).map (smallEtaleAdicQuotientProjection B S hS X.obj X.property
           (inverseImageIdeal B S hS f hf J) (n + 1) F)).val.app (op V) x) =
       ((Scheme.Modules.pushforward (chartBaseChangeSchemeHom B S hS f hf V)).map
         (Stacks.Algebraization.completionProjection _ (chartBaseChangeIdeal B S hS f hf V J)
@@ -288,7 +295,8 @@ theorem C1573.chartDirectImageAdicQuotientIso_hom_projection
         (chartBaseChangeSectionsMap B S hS f hf V F x) := by
   rw [chartDirectImageAdicQuotientIso_hom_apply, chartBaseChangeSectionsMap_naturality]
   have h2 : (chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).map
-      (smallEtaleAdicQuotientProjection B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1)
+      (smallEtaleAdicQuotientProjection B S hS X.obj X.property
+          (inverseImageIdeal B S hS f hf J) (n + 1)
         F) ≫
       (chartAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).inv =
       Stacks.Algebraization.completionProjection _ (chartBaseChangeIdeal B S hS f hf V J)
@@ -317,10 +325,10 @@ theorem C1573.openChartOfComparisonHom_comp_toChart
 the restriction to `W` of the image of a section of `f_*(𝓕/𝓘ⁿ⁺¹𝓕)` over `V` to the canonical map
 of sections at the chart diagram of `W`.** -/
 theorem C1573.chartAdicQuotientHom_app_restrict (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
-    (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
+    (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
       (chartSectionsIdeal B S hS Y J Q).FG) (n : ℕ)
     (W : (chartScheme ((smallBaseChange B S hS f hf).obj V)).Opens)
-    (y : ((modulePushforward B S hS f).obj (smallEtaleAdicQuotient B S hS X.1 X.2
+    (y : ((modulePushforward B S hS f).obj (smallEtaleAdicQuotient B S hS X.obj X.property
       (inverseImageIdeal B S hS f hf J) (n + 1) F)).val.obj (op V)) :
     (chartAdicQuotientHom B S hS f hf V J F hF hJ n).app W
         ((((Stacks.Algebraization.completionFunctor _ (chartBaseChangeIdeal B S hS f hf V J)).obj
@@ -339,28 +347,28 @@ theorem C1573.chartAdicQuotientHom_app_restrict (hJ : IsCartesianOnAffineCharts 
     ⊤ (chartBaseChangeSectionsMap B S hS f hf V _ y)
   refine (congrArg (fun z =>
     ((chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).obj
-      (smallEtaleAdicQuotient B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1)
+      (smallEtaleAdicQuotient B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) (n + 1)
         F)).presheaf.map (homOfLE (le_top : W ≤ ⊤)).op z) h2).trans ?_
-  have hcond : (SmallEtale.toOver B S hS X.1).map (openChartOfComparisonToChart B S hS X _ W) ≫
+  have hcond : (SmallEtale.toOver B S hS X.obj).map (openChartOfComparisonToChart B S hS X _ W) ≫
       (baseChangeChartDiagram B S hS f hf V).g =
-      (baseChangeOpenChartDiagram B S hS f hf V W).g ≫ (SmallEtale.toOver B S hS Y.1).map (𝟙 V) :=
+      (baseChangeOpenChartDiagram B S hS f hf V W).g ≫ (SmallEtale.toOver B S hS Y.obj).map (𝟙 V) :=
     (Category.comp_id _).symm.trans
       (congrArg (fun k => (baseChangeOpenChartDiagram B S hS f hf V W).g ≫ k)
-        ((SmallEtale.toOver B S hS Y.1).map_id V).symm)
+        ((SmallEtale.toOver B S hS Y.obj).map_id V).symm)
   have h3 := modulePushforwardCounitApp_naturality B S hS f
-    (smallEtaleAdicQuotient B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1) F)
+    (smallEtaleAdicQuotient B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) (n + 1) F)
     (baseChangeChartDiagram B S hS f hf V) (baseChangeOpenChartDiagram B S hS f hf V W)
     (openChartOfComparisonToChart B S hS X _ W) (𝟙 V) hcond y
-  have h4 : ((modulePushforward B S hS f).obj (smallEtaleAdicQuotient B S hS X.1 X.2
+  have h4 : ((modulePushforward B S hS f).obj (smallEtaleAdicQuotient B S hS X.obj X.property
       (inverseImageIdeal B S hS f hf J) (n + 1) F)).val.map (𝟙 V).op y = y :=
     ConcreteCategory.congr_hom (((modulePushforward B S hS f).obj (smallEtaleAdicQuotient B S hS
-      X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1) F)).val.presheaf.map_id (op V)) y
+      X.obj X.property (inverseImageIdeal B S hS f hf J) (n + 1) F)).val.presheaf.map_id (op V)) y
   have h3' := (congrArg (modulePushforwardCounitApp B S hS f
-    (smallEtaleAdicQuotient B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1) F)
+    (smallEtaleAdicQuotient B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) (n + 1) F)
     (baseChangeOpenChartDiagram B S hS f hf V W)) h4).symm.trans h3
   refine Eq.trans ?_ h3'.symm
   exact (PresheafOfModules.map_comp_apply
-    (smallEtaleAdicQuotient B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1) F).val
+    (smallEtaleAdicQuotient B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) (n + 1) F).val
     (openChartOfComparisonToChart B S hS X ((smallBaseChange B S hS f hf).obj V) ⊤).op
     (openChartOfComparisonHom B S hS X ((smallBaseChange B S hS f hf).obj V) (le_top : W ≤ ⊤)).op
     _).symm.trans (PresheafOfModules.congr_map_apply _
@@ -415,13 +423,14 @@ variable (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
 /-- The sections over `V` of `(f_*𝓕) / 𝒥ⁿ⁺¹(f_*𝓕)` are `(f_*𝓕)(V) / 𝒥(V)ⁿ⁺¹`, read over
 `Γ(V, 𝒪_V)`. -/
 def C1573.chartAdicQuotientSectionsEquiv (n : ℕ) :
-    (chartSectionsTop B S hS V).obj (smallEtaleAdicQuotient B S hS Y.1 Y.2 J (n + 1)
+    (chartSectionsTop B S hS V).obj (smallEtaleAdicQuotient B S hS Y.obj Y.property J (n + 1)
         ((modulePushforward B S hS f).obj F)) ≃ₗ[Γ(chartScheme V, ⊤)]
       (chartSectionsTop B S hS V).obj ((modulePushforward B S hS f).obj F) ⧸
         (chartTopIdeal B S hS V J ^ (n + 1) •
           (⊤ : Submodule Γ(chartScheme V, ⊤)
             ((chartSectionsTop B S hS V).obj ((modulePushforward B S hS f).obj F)))) :=
-  adicQuotientSectionsEquivOfIsAffine B S hS Y.1 Y.2 J hJ _ hM (n + 1) ‹IsAffine (chartScheme V)›
+  adicQuotientSectionsEquivOfIsAffine B S hS Y.obj Y.property J hJ _ hM (n +
+      1) ‹IsAffine (chartScheme V)›
 
 /-- The projection of the global sections of `f_{V*}𝓕|_U` onto those of its `n`-th completion
 term, read on the sections of `f_*𝓕` over `V`. -/
@@ -472,7 +481,7 @@ theorem C1573.ker_chartPushforwardProjection (n : ℕ) :
 /-- **The sections over `V` of `(f_*𝓕) / 𝒥ⁿ⁺¹(f_*𝓕)` are the global sections of the `n`-th term
 of the completion of `f_{V*}𝓕|_U` along `𝒥(V)~`.** -/
 def C1573.chartPushforwardAdicQuotientEquiv (n : ℕ) :
-    (chartSectionsTop B S hS V).obj (smallEtaleAdicQuotient B S hS Y.1 Y.2 J (n + 1)
+    (chartSectionsTop B S hS V).obj (smallEtaleAdicQuotient B S hS Y.obj Y.property J (n + 1)
         ((modulePushforward B S hS f).obj F)) ≃ₗ[Γ(chartScheme V, ⊤)]
       Γ(((Stacks.Algebraization.completionFunctor _
           (Scheme.IdealSheafData.ofIdealTop (chartTopIdeal B S hS V J))).obj
@@ -487,13 +496,13 @@ def C1573.chartPushforwardAdicQuotientEquiv (n : ℕ) :
 theorem C1573.chartPushforwardAdicQuotientEquiv_projection (n : ℕ)
     (x : ((modulePushforward B S hS f).obj F).val.obj (op V)) :
     chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n
-        ((smallEtaleAdicQuotientProjection B S hS Y.1 Y.2 J (n + 1)
+        ((smallEtaleAdicQuotientProjection B S hS Y.obj Y.property J (n + 1)
           ((modulePushforward B S hS f).obj F)).val.app (op V) x) =
       chartPushforwardProjection B S hS f hf V J F hF hfp n x := by
   have h : chartAdicQuotientSectionsEquiv B S hS f V J F hJ hM n
-      ((smallEtaleAdicQuotientProjection B S hS Y.1 Y.2 J (n + 1)
+      ((smallEtaleAdicQuotientProjection B S hS Y.obj Y.property J (n + 1)
         ((modulePushforward B S hS f).obj F)).val.app (op V) x) = Submodule.Quotient.mk x :=
-    adicQuotientSectionsEquivOfIsAffine_projection B S hS Y.1 Y.2 J hJ _ hM (n + 1)
+    adicQuotientSectionsEquivOfIsAffine_projection B S hS Y.obj Y.property J hJ _ hM (n + 1)
       ‹IsAffine (chartScheme V)› x
   exact (congrArg (fun z => ((Submodule.quotEquivOfEq _ _
     (ker_chartPushforwardProjection B S hS f hf V J F hF hfp n).symm).trans
@@ -504,9 +513,9 @@ theorem C1573.chartPushforwardAdicQuotientEquiv_projection (n : ℕ)
 comparison `(f_{V*}𝓕|_U)^ ⟶ f_{V*}(𝓕|_U^)` of Stacks 088B on global sections**, through the two
 identifications of sections. -/
 theorem C1573.chartDirectImageAdicQuotientIso_comparison
-    (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
+    (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
       (chartSectionsIdeal B S hS Y J Q).FG) (n : ℕ)
-    (y : (smallEtaleAdicQuotient B S hS Y.1 Y.2 J (n + 1)
+    (y : (smallEtaleAdicQuotient B S hS Y.obj Y.property J (n + 1)
       ((modulePushforward B S hS f).obj F)).val.obj (op V)) :
     haveI := isCoherent_chartZariskiModule B S hS X F hF ((smallBaseChange B S hS f hf).obj V)
       inferInstance
@@ -525,9 +534,9 @@ theorem C1573.chartDirectImageAdicQuotientIso_comparison
   have := isCoherent_chartZariskiModule B S hS X F hF ((smallBaseChange B S hS f hf).obj V)
     inferInstance
   have := isCoherent_pushforward_chartZariskiModule B S hS f hf V F hF hfp
-  obtain ⟨x, rfl⟩ : ∃ x, (smallEtaleAdicQuotientProjection B S hS Y.1 Y.2 J (n + 1)
+  obtain ⟨x, rfl⟩ : ∃ x, (smallEtaleAdicQuotientProjection B S hS Y.obj Y.property J (n + 1)
       ((modulePushforward B S hS f).obj F)).val.app (op V) x = y :=
-    surjective_val_app_idealPowerQuotient_π B S hS Y.1 Y.2 J hJ _ hM (n + 1)
+    surjective_val_app_idealPowerQuotient_π B S hS Y.obj Y.property J hJ _ hM (n + 1)
       ‹IsAffine (chartScheme V)› y
   have h1 := congrArg (fun k => k.val.app (op V) x)
     (projection_directImageQuotientComparison B S hS f hf J F (n + 1))

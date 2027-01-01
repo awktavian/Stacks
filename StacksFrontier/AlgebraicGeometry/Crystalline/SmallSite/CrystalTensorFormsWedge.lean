@@ -26,6 +26,15 @@ crystalline site.  The comparison `Ω²_{X/S}(A|_W) ⟶ Γ(W, Ω²_{T/S,δ})` of
 * [Stacks Project, Tag 07J4](https://stacks.math.columbia.edu/tag/07J4)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory Opposite
@@ -119,7 +128,7 @@ theorem formsDeRham_smul_d (B : CrystallineThickening S) (r c : crysFormRing S B
       (exteriorPower.oneEquiv_symm_apply _ _ _)
   · apply crysFormVal_injective
     rw [crysFormVal_formsWedge]
-    show ((exteriorPower.ιMulti (crysFormRing S B) 2 (fun j ↦ crysD S B (![r, c] j)) :
+    change ((exteriorPower.ιMulti (crysFormRing S B) 2 (fun j ↦ crysD S B (![r, c] j)) :
       ⋀[crysFormRing S B]^2 ((crysDifferentials S).obj (op B))) :
         ExteriorAlgebra (crysFormRing S B) ((crysDifferentials S).obj (op B))) = _
     rw [exteriorPower.ιMulti_apply_coe, ExteriorAlgebra.ιMulti_apply]

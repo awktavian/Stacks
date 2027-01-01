@@ -137,7 +137,7 @@ public theorem isStrictlyPerfect_compareInverse
     {P : CochainComplex (OXMod.{u, u} (D.basespace)) ℤ} (hP : IsStrictlyPerfect P) :
     IsStrictlyPerfect
       (((D.compareInverse).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) where
-  bounded := hP.bounded.subset fun _ hi hz => hi ((D.compareInverse).isZero_obj hz)
+  bounded := hP.bounded.subset fun _ hi hz => hi ((D.compareInverse).map_isZero hz)
   directSummand i := D.isDirectSummandOfFiniteFree_compareInverse (hP.directSummand i)
 
 /-! ### Compatibility of `Ψ` with restriction -/
@@ -202,10 +202,10 @@ public theorem isPseudoCoherentComplexFrom_restrictComplex
     (K : CochainComplex (OXMod.{u, u} X) ℤ) (m : ℤ) (hK : IsPseudoCoherentComplexFrom K m)
     (W : Opens X.carrier) : IsPseudoCoherentComplexFrom (restrictComplex K W) m := by
   intro q
-  obtain ⟨U, hxU, P, hP, α, hα, hα₀⟩ := hK (show ↥W from q).1
+  obtain ⟨U, hxU, P, hP, α, hα, hα₀⟩ := hK (show ↥W from q).val
   refine ⟨(CorrespondingOpens.ofBase (X := X) (U := W) (W := U ⊓ W) inf_le_right).sub,
     ((CorrespondingOpens.ofBase (X := X) (U := W) (W := U ⊓ W) inf_le_right).mem_sub_iff
-      (show ↥W from q)).2 ⟨hxU, (show ↥W from q).2⟩, ?_⟩
+      (show ↥W from q)).2 ⟨hxU, (show ↥W from q).property⟩, ?_⟩
   have h := homologyMap_map_comp_hom (restrictModulesOfLE X (inf_le_left : U ⊓ W ≤ U)) α
     (restrictComplexOfLEIso X (inf_le_left : U ⊓ W ≤ U) K) m hα hα₀
   exact CorrespondingOpens.exists_approximation_sub _ K m

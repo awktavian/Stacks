@@ -135,18 +135,18 @@ public def localizationFiberPoint
     (F : LocalizationFunctorData (Λ := Λ) (k := k) S)
     (x : (ringDeformationProjection Λ k P).Fiber A) :
     (ringDeformationProjection Λ k (Localization S)).Fiber A :=
-  ⟨F.functor.obj x.1, (F.functor.w_obj x.1).trans x.2⟩
+  ⟨F.functor.obj x.val, (F.functor.w_obj x.val).trans x.property⟩
 
 /-- The two canonical presentations of the base of a point of a fibre over `k ⊕ V` and of its
 localization agree through the identification of the two bases. -/
 public theorem fiberSquareZeroEquiv_localizationFiberPoint (W : FGModuleCat.{w} k)
     (F : LocalizationFunctorData (Λ := Λ) (k := k) S)
     (x : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W))
-    (a : (((F.functor.obj x.1).left.base) : Type w)) :
-    fiberSquareZeroEquiv W x ((eqToHom (F.functor.w_obj x.1)).hom a)
+    (a : (((F.functor.obj x.val).left.base) : Type w)) :
+    fiberSquareZeroEquiv W x ((eqToHom (F.functor.w_obj x.val)).hom a)
       = fiberSquareZeroEquiv W (localizationFiberPoint F x) a :=
-  (congrArg (fiberSquareZeroEquiv W x) (hom_eqToHom_apply (F.functor.w_obj x.1) a)).trans
-    (ringEquivOfEq_trans_apply (F.functor.w_obj x.1) x.2 a)
+  (congrArg (fiberSquareZeroEquiv W x) (hom_eqToHom_apply (F.functor.w_obj x.val) a)).trans
+    (ringEquivOfEq_trans_apply (F.functor.w_obj x.val) x.property a)
 
 /-- The canonical presentations of the two bases carry the same element of `k ⊕ V` to elements
 matched by the identification of the bases. -/
@@ -154,7 +154,7 @@ public theorem eqToHom_fiberSquareZeroEquiv_symm_localization (W : FGModuleCat.{
     (F : LocalizationFunctorData (Λ := Λ) (k := k) S)
     (x : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W))
     (a : TrivSqZeroExt k W.obj) :
-    (eqToHom (F.functor.w_obj x.1)).hom
+    (eqToHom (F.functor.w_obj x.val)).hom
         ((fiberSquareZeroEquiv W (localizationFiberPoint F x)).symm a)
       = (fiberSquareZeroEquiv W x).symm a :=
   (fiberSquareZeroEquiv W x).injective <|
@@ -186,54 +186,54 @@ public theorem squareZeroFiberExtClass_localization (W : FGModuleCat.{w} k)
   let _ := fiber_isScalarTower_aug x
   let _ := fiber_isScalarTower_red x
   let _ := fiber_isPushout x
-  let _ := algebraOfBaseEquiv x.1.left.fiber eX
-  let _ := baseAlgebraOfBaseEquiv x.1.left.fiber eX
-  let _ := isScalarTower_baseAlgebraOfBaseEquiv x.1.left.fiber eX
-  let _ := flat_algebraOfBaseEquiv x.1.left.fiber eX
-    (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX)
+  let _ := algebraOfBaseEquiv x.val.left.fiber eX
+  let _ := baseAlgebraOfBaseEquiv x.val.left.fiber eX
+  let _ := isScalarTower_baseAlgebraOfBaseEquiv x.val.left.fiber eX
+  let _ := flat_algebraOfBaseEquiv x.val.left.fiber eX
+    (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX)
   let _ := fiberAugAlgebra y
   let _ := fiberRedAlgebra y
   let _ := fiberBaseAlgebra y
   let _ := fiber_isScalarTower_aug y
   let _ := fiber_isScalarTower_red y
   let _ := fiber_isPushout y
-  let _ := algebraOfBaseEquiv y.1.left.fiber eY
-  let _ := baseAlgebraOfBaseEquiv y.1.left.fiber eY
-  let _ := isScalarTower_baseAlgebraOfBaseEquiv y.1.left.fiber eY
-  let _ := flat_algebraOfBaseEquiv y.1.left.fiber eY
-    (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY)
+  let _ := algebraOfBaseEquiv y.val.left.fiber eY
+  let _ := baseAlgebraOfBaseEquiv y.val.left.fiber eY
+  let _ := isScalarTower_baseAlgebraOfBaseEquiv y.val.left.fiber eY
+  let _ := flat_algebraOfBaseEquiv y.val.left.fiber eY
+    (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY)
   have hρX := fiberAug_fiberSquareZeroEquiv W x
   have hρY := fiberAug_fiberSquareZeroEquiv W y
   have hgbase : ∀ a : TrivSqZeroExt k W.obj,
-      F.localizationMap x.1 (algebraMap (TrivSqZeroExt k W.obj) x.1.left.fiber a)
-        = algebraMap (TrivSqZeroExt k W.obj) y.1.left.fiber a := by
+      F.localizationMap x.val (algebraMap (TrivSqZeroExt k W.obj) x.val.left.fiber a)
+        = algebraMap (TrivSqZeroExt k W.obj) y.val.left.fiber a := by
     intro a
-    have h₁ : algebraMap (TrivSqZeroExt k W.obj) x.1.left.fiber a
-        = algebraMap ((x.1.left.base : Type w)) x.1.left.fiber (eX.symm a) := by
+    have h₁ : algebraMap (TrivSqZeroExt k W.obj) x.val.left.fiber a
+        = algebraMap ((x.val.left.base : Type w)) x.val.left.fiber (eX.symm a) := by
       conv_lhs => rw [← eX.apply_symm_apply a]
-      exact algebraMap_algebraOfBaseEquiv x.1.left.fiber eX (eX.symm a)
-    have h₂ : algebraMap (TrivSqZeroExt k W.obj) y.1.left.fiber a
-        = algebraMap ((y.1.left.base : Type w)) y.1.left.fiber (eY.symm a) := by
+      exact algebraMap_algebraOfBaseEquiv x.val.left.fiber eX (eX.symm a)
+    have h₂ : algebraMap (TrivSqZeroExt k W.obj) y.val.left.fiber a
+        = algebraMap ((y.val.left.base : Type w)) y.val.left.fiber (eY.symm a) := by
       conv_lhs => rw [← eY.apply_symm_apply a]
-      exact algebraMap_algebraOfBaseEquiv y.1.left.fiber eY (eY.symm a)
+      exact algebraMap_algebraOfBaseEquiv y.val.left.fiber eY (eY.symm a)
     rw [h₁, h₂, ← eqToHom_fiberSquareZeroEquiv_symm_localization W F x a]
-    exact localizationMap_algebraMap F x.1 (eY.symm a)
+    exact localizationMap_algebraMap F x.val (eY.symm a)
   exact extClass_eq_towerMap_of_middleRingHom (V := W.obj)
-    (reductionOfBaseEquiv (P := P) x.1.left.fiber eX
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX) hρX)
-    (surjective_algebraMap_of_isPushout x.1.left.fiber (fiberAug_surjective x))
-    (isFirstOrderReduction_reductionOfBaseEquiv x.1.left.fiber eX
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX) hρX)
-    (mem_kerIdeal_smul_of_algebraMap_eq_zero x.1.left.fiber eX
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX) hρX (fiberAug_surjective x))
-    (reductionOfBaseEquiv (P := Localization S) y.1.left.fiber eY
-      (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY) hρY)
-    (surjective_algebraMap_of_isPushout y.1.left.fiber (fiberAug_surjective y))
-    (isFirstOrderReduction_reductionOfBaseEquiv y.1.left.fiber eY
-      (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY) hρY)
-    (mem_kerIdeal_smul_of_algebraMap_eq_zero y.1.left.fiber eY
-      (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY) hρY (fiberAug_surjective y))
-    c hc (F.localizationMap x.1) hgbase (localizationMap_reduction F x.1)
+    (reductionOfBaseEquiv (P := P) x.val.left.fiber eX
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX) hρX)
+    (surjective_algebraMap_of_isPushout x.val.left.fiber (fiberAug_surjective x))
+    (isFirstOrderReduction_reductionOfBaseEquiv x.val.left.fiber eX
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX) hρX)
+    (mem_kerIdeal_smul_of_algebraMap_eq_zero x.val.left.fiber eX
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX) hρX (fiberAug_surjective x))
+    (reductionOfBaseEquiv (P := Localization S) y.val.left.fiber eY
+      (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY) hρY)
+    (surjective_algebraMap_of_isPushout y.val.left.fiber (fiberAug_surjective y))
+    (isFirstOrderReduction_reductionOfBaseEquiv y.val.left.fiber eY
+      (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY) hρY)
+    (mem_kerIdeal_smul_of_algebraMap_eq_zero y.val.left.fiber eY
+      (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY) hρY (fiberAug_surjective y))
+    c hc (F.localizationMap x.val) hgbase (localizationMap_reduction F x.val)
 
 end Fibre
 

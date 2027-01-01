@@ -74,21 +74,21 @@ theorem OpenFiniteFactorization.localEquiv_ofFiniteTrace_trans_eq
     (F₁ F₂ : OpenFiniteFactorization g)
     (j : CompactificationOf (Over.mk g.left)) {N' : A.left.Modules}
     (α : N' ≅ upperShriekStructureSheafZeroth g j) (U : B.left.affineOpens)
-    (V : A.left.affineOpens) (hVU : V.1 ≤ g.left ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(B.left, U.1) Γ(A.left, V.1) := (g.left.appLE U V hVU).hom.toAlgebra
-    ∀ (G : Stacks.Discriminant.FiniteOpenFactorization.{u, u, u} Γ(B.left, U.1) Γ(A.left, V.1))
-      (s : Γ(N', V.1)),
+    (V : A.left.affineOpens) (hVU : V.val ≤ g.left ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(B.left, U.val) Γ(A.left, V.val) := (g.left.appLE U V hVU).hom.toAlgebra
+    ∀ (G : Stacks.Discriminant.FiniteOpenFactorization.{u, u, u} Γ(B.left, U.val) Γ(A.left, V.val))
+      (s : Γ(N', V.val)),
       (Stacks.Discriminant.RelativeDualizingModuleData.ofFiniteTrace F₁.fac
           (finiteZeroTwisted F₁) (finiteTrace F₁) (bijective_traceDual_finiteTrace F₁)
           (α ≪≫ upperShriekStructureSheafZerothIso F₁ j)).localEquiv U V hVU G s =
         (Stacks.Discriminant.RelativeDualizingModuleData.ofFiniteTrace F₂.fac
           (finiteZeroTwisted F₂) (finiteTrace F₂) (bijective_traceDual_finiteTrace F₂)
           (α ≪≫ upperShriekStructureSheafZerothIso F₂ j)).localEquiv U V hVU G s := by
-  let : Algebra Γ(B.left, U.1) Γ(A.left, V.1) := (g.left.appLE U V hVU).hom.toAlgebra
+  let : Algebra Γ(B.left, U.val) Γ(A.left, V.val) := (g.left.appLE U V hVU).hom.toAlgebra
   intro G s
   exact (Stacks.Discriminant.ofFiniteTraceLocalEquiv_trans _ _ _ _ _ _ U V hVU G s).trans
-    ((congrArg (fun φ : Γ(upperShriekStructureSheafZeroth g j, V.1) ≃ₗ[Γ(A.left, V.1)]
-        Stacks.Discriminant.dualizingModule G => φ (α.hom.app V.1 s))
+    ((congrArg (fun φ : Γ(upperShriekStructureSheafZeroth g j, V.val) ≃ₗ[Γ(A.left, V.val)]
+        Stacks.Discriminant.dualizingModule G => φ (α.hom.app V.val s))
       (OpenFiniteFactorization.localEquiv_relativeDualizingModuleData_eq F₁ F₂ j U V hVU G)).trans
       (Stacks.Discriminant.ofFiniteTraceLocalEquiv_trans _ _ _ _ _ _ U V hVU G s).symm)
 
@@ -150,38 +150,41 @@ variable [LocallyQuasiFinite f]
 /-- The chosen open-finite factorization of `V → Y` for an affine open `V ⊆ X`. -/
 def affineFactorization (V : X.affineOpens) :
     haveI := hq.source_noetherian
-    OpenFiniteFactorization (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)) :=
+    OpenFiniteFactorization (ftsHomSelf
+        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)) :=
   haveI := hq.source_noetherian
   haveI : LocallyQuasiFinite
-      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)).left :=
-    inferInstanceAs (LocallyQuasiFinite (V.1.ι ≫ f))
+      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)).left :=
+    inferInstanceAs (LocallyQuasiFinite (V.val.ι ≫ f))
   chosenOpenFiniteFactorization _
 
 /-- The identification of `H⁰(f_new^! 𝒪_Y)|_V` with the module `M|_V` of a factorization
 `V → T → Y`. -/
 def affineIso (V : X.affineOpens) :
     haveI := hq.source_noetherian
-    ∀ F : OpenFiniteFactorization (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)),
-    (newShriekStructureSheafZeroth c f 𝒦X 𝒦Y).restrict V.1.ι ≅
+    ∀ F : OpenFiniteFactorization (ftsHomSelf
+        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)),
+    (newShriekStructureSheafZeroth c f 𝒦X 𝒦Y).restrict V.val.ι ≅
       @Scheme.Modules.restrict _ _ (finiteZeroTwisted F) F.immersion
         F.isOpenImmersion_immersion :=
   haveI := hq.source_noetherian
-  fun F => (newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y V.1 ≪≫
-    newShriekStructureSheafZerothIso c (comp_structure_ι hpe V.1) hωS
-      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2) (𝒦X.restrict V.1) 𝒦Y) ≪≫
-    upperShriekStructureSheafZerothIso F (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2))
+  fun F => (newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y V.val ≪≫
+    newShriekStructureSheafZerothIso c (comp_structure_ι hpe V.val) hωS
+      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property) (𝒦X.restrict V.val) 𝒦Y) ≪≫
+    upperShriekStructureSheafZerothIso F (c _
+        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property))
 
 /-- The chart data of `ω_{V/Y}` on `H⁰(f_new^! 𝒪_Y)|_V` for an affine open `V ⊆ X`, through the
 chosen factorization of `V → Y`. -/
 def affineData (V : X.affineOpens) :
     haveI := hp.source_noetherian
     haveI := hq.source_noetherian
-    Stacks.Discriminant.RelativeDualizingModuleData (V.1.ι ≫ f) :=
+    Stacks.Discriminant.RelativeDualizingModuleData (V.val.ι ≫ f) :=
   haveI := hp.source_noetherian
   haveI := hq.source_noetherian
   haveI : LocallyQuasiFinite
-      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)).left :=
-    inferInstanceAs (LocallyQuasiFinite (V.1.ι ≫ f))
+      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)).left :=
+    inferInstanceAs (LocallyQuasiFinite (V.val.ι ≫ f))
   Stacks.Discriminant.RelativeDualizingModuleData.ofFiniteTrace
     (affineFactorization (hp := hp) (hq := hq) hpe V).fac
     (finiteZeroTwisted (affineFactorization (hp := hp) (hq := hq) hpe V))
@@ -190,10 +193,12 @@ def affineData (V : X.affineOpens) :
     (affineIso c 𝒦X 𝒦Y hpe hωS V (affineFactorization (hp := hp) (hq := hq) hpe V))
 
 /-- The restriction of a factorization of `V → Y` to an open `W ⊆ V`. -/
-def restrictFactorization {V W : X.affineOpens} (hWV : W.1 ≤ V.1) :
+def restrictFactorization {V W : X.affineOpens} (hWV : W.val ≤ V.val) :
     haveI := hq.source_noetherian
-    OpenFiniteFactorization (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)) →
-      OpenFiniteFactorization (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.2)) :=
+    OpenFiniteFactorization (ftsHomSelf
+        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)) →
+      OpenFiniteFactorization (ftsHomSelf
+          (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.property)) :=
   haveI := hq.source_noetherian
   fun F =>
   { space := F.space

@@ -167,7 +167,7 @@ public theorem isAlgebraic_of_isRoot_map_of_forall_norm_le {K : Type} [Field K] 
   have hβalg : IsAlgebraic ℚ β := by
     refine isAlgebraic_of_forall_norm_le hL (R := R) fun ι => h (ι.comp (algebraMap K L)) _ ?_
     rw [← Polynomial.map_map]
-    exact ((mem_roots hQ0).1 hβ).map
+    exact ((mem_roots hQ0).1 hβ).map ι
   exact hβalg.algHom ι₀'.toRingHom.toRatAlgHom
 
 /-! ### Weights of all the eigenvalues -/

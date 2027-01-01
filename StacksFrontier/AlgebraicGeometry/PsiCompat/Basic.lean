@@ -109,9 +109,7 @@ namespace Stacks.AlgebraicGeometry.Tag01NRPsiCompat
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
   {algebra : SchemeGradedAlgebra (relativeProj A).scheme}
@@ -186,8 +184,8 @@ variable {D}
 
 /-- The inverse images of the affine opens of the base below `U` cover the inverse image of `U`. -/
 private theorem preimage_le_iSup_affineOpens (U : S.Opens) :
-    (relativeProj A).toBase ⁻¹ᵁ U ≤ ⨆ i : {V : S.affineOpens // V.1 ≤ U},
-      (relativeProj A).toBase ⁻¹ᵁ (i.1.1 : S.Opens) :=
+    (relativeProj A).toBase ⁻¹ᵁ U ≤ ⨆ i : {V : S.affineOpens // V.val ≤ U},
+      (relativeProj A).toBase ⁻¹ᵁ (i.val.val : S.Opens) :=
   le_of_eq <| (congrArg ((relativeProj A).toBase ⁻¹ᵁ ·)
     (iSup_affineOpens_subtype_eq U).symm).trans (Scheme.Hom.preimage_iSup _ _)
 
@@ -225,14 +223,15 @@ public theorem psi_one (hD : IsGradedChartIso D) (hpsi : PsiChart D psi) (U : S.
     (psi 0).val.app (op U) (A.one U) =
       algebra.one.eval (op ((relativeProj A).toBase ⁻¹ᵁ U)) := by
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (algebra.piece ((0 : ℕ) : ℤ)).isSheaf
-    (fun i : {V : S.affineOpens // V.1 ≤ U} => (relativeProj A).toBase ⁻¹ᵁ (i.1.1 : S.Opens))
-    (fun i => Scheme.Hom.preimage_mono _ i.2) ?_ fun i => ?_
+    (fun i : {V : S.affineOpens // V.val ≤ U} => (relativeProj A).toBase ⁻¹ᵁ (i.val.val : S.Opens))
+    (fun i => Scheme.Hom.preimage_mono _ i.property) ?_ fun i => ?_
   · exact preimage_le_iSup_affineOpens U
   · refine Eq.trans ?_ (PresheafOfModules.sections_property algebra.one
-      (homOfLE (Scheme.Hom.preimage_mono (relativeProj A).toBase i.2)).op).symm
-    refine Eq.trans ?_ (psi_one_affine hD hpsi (i.1.1 : S.Opens) i.1.2)
-    refine Eq.trans ?_ (congrArg ((psi 0).val.app (op (i.1.1 : S.Opens))) (A.one_res i.2))
-    exact (PresheafOfModules.app_resLE (psi 0).val i.2 (A.one U)).symm
+      (homOfLE (Scheme.Hom.preimage_mono (relativeProj A).toBase i.property)).op).symm
+    refine Eq.trans ?_ (psi_one_affine hD hpsi (i.val.val : S.Opens) i.val.property)
+    refine Eq.trans ?_ (congrArg ((psi 0).val.app (op (i.val.val : S.Opens)))
+        (A.one_res i.property))
+    exact (PresheafOfModules.app_resLE (psi 0).val i.property (A.one U)).symm
 
 /-! ### The product -/
 
@@ -273,19 +272,19 @@ public theorem psi_mul_eq (hD : IsGradedChartIso D) (hpsi : PsiChart D psi) (U :
         ((psi n).val.app (op U) a) ((psi m).val.app (op U) b) := by
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf
     (algebra.piece ((n : ℤ) + (m : ℤ))).isSheaf
-    (fun i : {V : S.affineOpens // V.1 ≤ U} => (relativeProj A).toBase ⁻¹ᵁ (i.1.1 : S.Opens))
-    (fun i => Scheme.Hom.preimage_mono _ i.2) ?_ fun i => ?_
+    (fun i : {V : S.affineOpens // V.val ≤ U} => (relativeProj A).toBase ⁻¹ᵁ (i.val.val : S.Opens))
+    (fun i => Scheme.Hom.preimage_mono _ i.property) ?_ fun i => ?_
   · exact preimage_le_iSup_affineOpens U
-  · refine Eq.trans (PresheafOfModules.app_resLE (psi (n + m)).val i.2 _).symm ?_
-    refine Eq.trans (congrArg ((psi (n + m)).val.app (op (i.1.1 : S.Opens)))
-      ((A.mul (n : ℤ) (m : ℤ)).naturality i.2 a b)) ?_
-    refine Eq.trans (psi_mul_affine hD hpsi (i.1.1 : S.Opens) i.1.2 n m _ _) ?_
+  · refine Eq.trans (PresheafOfModules.app_resLE (psi (n + m)).val i.property _).symm ?_
+    refine Eq.trans (congrArg ((psi (n + m)).val.app (op (i.val.val : S.Opens)))
+      ((A.mul (n : ℤ) (m : ℤ)).naturality i.property a b)) ?_
+    refine Eq.trans (psi_mul_affine hD hpsi (i.val.val : S.Opens) i.val.property n m _ _) ?_
     refine Eq.trans (TwistRigidity.mul_app_congr algebra (n : ℤ) (m : ℤ)
-      (op ((relativeProj A).toBase ⁻¹ᵁ (i.1.1 : S.Opens)))
-      (PresheafOfModules.app_resLE (psi n).val i.2 a)
-      (PresheafOfModules.app_resLE (psi m).val i.2 b)) ?_
+      (op ((relativeProj A).toBase ⁻¹ᵁ (i.val.val : S.Opens)))
+      (PresheafOfModules.app_resLE (psi n).val i.property a)
+      (PresheafOfModules.app_resLE (psi m).val i.property b)) ?_
     exact ((algebra.mul (n : ℤ) (m : ℤ)).naturality
-      (homOfLE (Scheme.Hom.preimage_mono (relativeProj A).toBase i.2)).op _ _).symm
+      (homOfLE (Scheme.Hom.preimage_mono (relativeProj A).toBase i.property)).op _ _).symm
 
 /-- **The section map preserves the product**, in the heterogeneous form the `ψ_mul` field of a
 twist datum states: the two sides lie in the pieces indexed by the natural-number sum and by the

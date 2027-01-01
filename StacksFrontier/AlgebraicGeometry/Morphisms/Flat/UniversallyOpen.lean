@@ -30,8 +30,9 @@ property of a finite flat module (Tag 080T).
 * `AlgebraicGeometry.generalizingMap_of_isFlatOver_of_supp_eq_univ`: such a morphism is
   generalizing.
 * `AlgebraicGeometry.universallyOpen_of_isFlatOver_of_supp_eq_univ` is the statement of the tag.
-* `AlgebraicGeometry.universallyOpen_of_flat_of_locallyOfFinitePresentation`: a flat morphism
-  locally of finite presentation is universally open.
+
+The case of the structure sheaf, that a flat morphism locally of finite presentation is
+universally open (Tag 01UA), is Mathlib's instance `AlgebraicGeometry.UniversallyOpen.of_flat`.
 
 ## Implementation notes
 
@@ -59,16 +60,17 @@ namespace AlgebraicGeometry
 support of its module of sections is the whole spectrum. -/
 private theorem support_sections_eq_univ {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
     (hsupp : SheafOfModules.supp F = Set.univ) (U : X.affineOpens) :
-    Module.support Γ(X, U.1) Γ(F, U.1) = Set.univ := by
+    Module.support Γ(X, U.val) Γ(F, U.val) = Set.univ := by
   rw [Set.eq_univ_iff_forall]
   intro p
-  set x : U.1 := U.2.isoSpec.inv p with hx
-  have hxprime : U.2.primeIdealOf x = p := by
-    change U.2.isoSpec.hom (U.2.isoSpec.inv p) = p
-    exact congrArg (fun q : Spec Γ(X, U.1) ⟶ Spec Γ(X, U.1) => q p) U.2.isoSpec.inv_hom_id
+  set x : U.val := U.property.isoSpec.inv p with hx
+  have hxprime : U.property.primeIdealOf x = p := by
+    change U.property.isoSpec.hom (U.property.isoSpec.inv p) = p
+    exact congrArg (fun q : Spec Γ(X, U.val) ⟶ Spec Γ(X, U.val) =>
+        q p) U.property.isoSpec.inv_hom_id
   rw [← hxprime]
   have hxfull : (x : X) ∈ SheafOfModules.supp F := by rw [hsupp]; exact Set.mem_univ _
-  simpa using (Scheme.Modules.mem_support_sections_iff_mem_supp F U (x : X) x.2).mpr hxfull
+  simpa using (Scheme.Modules.mem_support_sections_iff_mem_supp F U (x : X) x.property).mpr hxfull
 
 /-- **Stacks Project, Tag 0CVT**, the generalizing half. A morphism carrying a finite type
 quasi-coherent module of full support which is flat over the target is generalizing.
@@ -85,23 +87,23 @@ public theorem generalizingMap_of_isFlatOver_of_supp_eq_univ {X Y : Scheme.{u}} 
   change topologically GeneralizingMap f
   rw [HasRingHomProperty.iff_appLE (P := topologically GeneralizingMap)]
   intro U V hVU
-  algebraize [(f.appLE U.1 V.1 hVU).hom]
+  algebraize [(f.appLE U.val V.val hVU).hom]
   have hcrit := ((isFlatOver_tfae f F).out 1 2).mp hflat
-  let : Module Γ(Y, U.1) Γ(F, V.1) :=
-    Module.compHom Γ(F, V.1) (f.appLE U.1 V.1 hVU).hom
-  have hsuppN : Module.support Γ(X, V.1) Γ(F, V.1) = Set.univ :=
+  let : Module Γ(Y, U.val) Γ(F, V.val) :=
+    Module.compHom Γ(F, V.val) (f.appLE U.val V.val hVU).hom
+  have hsuppN : Module.support Γ(X, V.val) Γ(F, V.val) = Set.univ :=
     support_sections_eq_univ F hsupp V
-  have : IsScalarTower Γ(Y, U.1) Γ(X, V.1) Γ(F, V.1) :=
+  have : IsScalarTower Γ(Y, U.val) Γ(X, V.val) Γ(F, V.val) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : Module.Flat Γ(Y, U.1) Γ(F, V.1) := hcrit V.1 V.2 U.1 U.2 hVU
-  have : Module.Finite Γ(X, V.1) Γ(F, V.1) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F V.2
+  have : Module.Flat Γ(Y, U.val) Γ(F, V.val) := hcrit V.val V.property U.val U.property hVU
+  have : Module.Finite Γ(X, V.val) Γ(F, V.val) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F V.property
   have hgen : GeneralizingMap
-      (suppMap (R := Γ(Y, U.1)) (S := Γ(X, V.1)) (N := Γ(F, V.1))) := generalizingMap_suppMap
-  change GeneralizingMap fun q : PrimeSpectrum Γ(X, V.1) =>
-    PrimeSpectrum.comap (f.appLE U.1 V.1 hVU).hom q
+      (suppMap (R := Γ(Y, U.val)) (S := Γ(X, V.val)) (N := Γ(F, V.val))) := generalizingMap_suppMap
+  change GeneralizingMap fun q : PrimeSpectrum Γ(X, V.val) =>
+    PrimeSpectrum.comap (f.appLE U.val V.val hVU).hom q
   intro q q' hqq'
-  have hq : q ∈ Module.support Γ(X, V.1) Γ(F, V.1) := hsuppN.symm ▸ Set.mem_univ _
+  have hq : q ∈ Module.support Γ(X, V.val) Γ(F, V.val) := hsuppN.symm ▸ Set.mem_univ _
   obtain ⟨qsub, hqsub, hqmap⟩ := hgen (a := ⟨q, hq⟩) (b := q')
     (by simpa [suppMap, RingHom.algebraMap_toAlgebra] using hqq')
   exact ⟨qsub.val, (subtype_specializes_iff qsub ⟨q, hq⟩).mp hqsub, by
@@ -132,18 +134,6 @@ public theorem universallyOpen_of_isFlatOver_of_supp_eq_univ {X Y : Scheme.{u}} 
   exact isOpenMap_of_generalizingMap _
     (generalizingMap_of_isFlatOver_of_supp_eq_univ _ _ hF'supp
       (@modulePullback_isFlatOver _ _ _ _ _ _ _ _ hpull F hFqc hflat))
-
-/-- **Stacks Project, Tag 01UA.** A flat morphism of schemes which is locally of finite
-presentation is universally open. -/
-@[stacks 01UA,
-  ega "IV 15.2.1",
-  ega "IV 2.4.6",
-  sga "3 VIB 4.3",
-  sga "3 XVI 2.1" "more general",
-  sga "6 VIII 1.3" "more general"]
-public theorem universallyOpen_of_flat_of_locallyOfFinitePresentation {X Y : Scheme.{u}}
-    (f : X ⟶ Y) [Flat f] [LocallyOfFinitePresentation f] : UniversallyOpen f :=
-  UniversallyOpen.of_flat f
 
 end AlgebraicGeometry
 

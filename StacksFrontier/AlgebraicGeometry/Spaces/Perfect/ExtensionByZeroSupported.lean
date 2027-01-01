@@ -64,6 +64,11 @@ square to `V`; at the level of stalks it is immediate, and that is the proof giv
 * [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -90,7 +95,7 @@ theorem isIso_homologyFunctor_map_mapHomologicalComplex_counit_app (adj : F ⊣ 
       ((adj.mapHomologicalComplex (ComplexShape.up ℤ)).counit.app K)) := by
   have : PreservesFiniteLimits (G ⋙ F) := comp_preservesFiniteLimits G F
   have : PreservesFiniteColimits (G ⋙ F) := comp_preservesFiniteColimits G F
-  show IsIso (ShortComplex.homologyMap ((K.sc i).mapNatTrans adj.counit))
+  change IsIso (ShortComplex.homologyMap ((K.sc i).mapNatTrans adj.counit))
   rw [ShortComplex.homologyMap_mapNatTrans]
   have : IsIso (adj.counit.app (K.sc i).homology) := hi
   infer_instance
@@ -106,7 +111,7 @@ theorem isIso_homologyFunctor_map_mapHomologicalComplex_unit_app (adj : F ⊣ G)
       ((adj.mapHomologicalComplex (ComplexShape.up ℤ)).unit.app K)) := by
   have : PreservesFiniteLimits (F ⋙ G) := comp_preservesFiniteLimits F G
   have : PreservesFiniteColimits (F ⋙ G) := comp_preservesFiniteColimits F G
-  show IsIso (ShortComplex.homologyMap ((K.sc i).mapNatTrans adj.unit))
+  change IsIso (ShortComplex.homologyMap ((K.sc i).mapNatTrans adj.unit))
   rw [ShortComplex.homologyMap_mapNatTrans]
   have : IsIso (adj.unit.app (K.sc i).homology) := hi
   infer_instance
@@ -204,7 +209,7 @@ theorem subsingleton_stalkSet_iff_isZero_sheafFiber {F : (BigFppfOver B S hS)ᵒ
     Subsingleton (stalkSet x (G.obj ⋙ forget AddCommGrpCat.{u})) ↔
       IsZero ((etaleSitePoint B S hS F x hF).sheafFiber.obj G) := by
   let p := etaleSitePoint B S hS F x hF
-  let D := (CategoryOfElements.π p.fiber).op ⋙ G.obj
+  let D := (Functor.Elements.π p.fiber).op ⋙ G.obj
   let e₀ : (D ⋙ forget AddCommGrpCat.{u}).ColimitType ≃
       stalkSet x (G.obj ⋙ forget AddCommGrpCat.{u}) :=
     { toFun := Quot.map
@@ -223,7 +228,7 @@ theorem subsingleton_stalkSet_iff_isZero_sheafFiber {F : (BigFppfOver B S hS)ᵒ
     ⟨isColimitOfPreserves (forget AddCommGrpCat.{u}) (colimit.isColimit D)⟩
   let e : stalkSet x (G.obj ⋙ forget AddCommGrpCat.{u}) ≃ ToType (p.sheafFiber.obj G) :=
     e₀.symm.trans hc.equiv
-  rw [isZero_addCommGrpCat_iff_subsingleton]
+  rw [AddCommGrpCat.isZero_iff_subsingleton]
   exact e.subsingleton_congr
 
 /-- A coproduct of zero abelian groups is zero. -/
@@ -235,18 +240,20 @@ theorem isZero_sigma_of_forall_isZero {I : Type u} (K : I → AddCommGrpCat.{u})
 /-- **Stacks 04KA through the points of the site.**  A point lies in the support of an abelian
 sheaf exactly when the fibre of the sheaf at some geometric point above it is nonzero. -/
 theorem mem_supportOfSheaf_iff_exists_not_isZero_sheafFiber (Z : AlgebraicSpaces B S hS)
-    (G : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u}) (pt : points B S hS Z.1) :
-    pt ∈ supportOfSheaf B S hS Z.1 G ↔
-      ∃ p : GeometricPoint B S hS Z.1, p.LiesOver pt ∧
-        ¬ IsZero ((etaleSitePoint B S hS Z.1 p Z.2).sheafFiber.obj G) := by
-  simp only [mem_supportOfSheaf_iff_exists, subsingleton_stalkSet_iff_isZero_sheafFiber B S hS Z.2]
+    (G : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u}) (pt : points B S hS Z.obj) :
+    pt ∈ supportOfSheaf B S hS Z.obj G ↔
+      ∃ p : GeometricPoint B S hS Z.obj, p.LiesOver pt ∧
+        ¬ IsZero ((etaleSitePoint B S hS Z.obj p Z.property).sheafFiber.obj G) := by
+  simp only [mem_supportOfSheaf_iff_exists,
+      subsingleton_stalkSet_iff_isZero_sheafFiber B S hS Z.property]
 
 /-- The fibre of an abelian sheaf at a geometric point whose image is outside the support
 vanishes. -/
 theorem isZero_sheafFiber_of_image_notMem_supportOfSheaf (Z : AlgebraicSpaces B S hS)
-    (G : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u}) (p : GeometricPoint B S hS Z.1)
-    (hp : p.image ∉ supportOfSheaf B S hS Z.1 G) :
-    IsZero ((etaleSitePoint B S hS Z.1 p Z.2).sheafFiber.obj G) := by
+    (G : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u}) (p : GeometricPoint B S
+        hS Z.obj)
+    (hp : p.image ∉ supportOfSheaf B S hS Z.obj G) :
+    IsZero ((etaleSitePoint B S hS Z.obj p Z.property).sheafFiber.obj G) := by
   by_contra h
   exact hp ((mem_supportOfSheaf_iff_exists_not_isZero_sheafFiber B S hS Z G _).2 ⟨p, rfl, h⟩)
 
@@ -266,9 +273,9 @@ inverse image of `T ⊆ |Y|` along an étale morphism `f : X ⟶ Y`, then the su
 lies in `T`: the stalk of `f_!G` at a geometric point is the direct sum of the stalks of `G` at
 its lifts. -/
 theorem supportOfSheaf_abelianEtaleExtensionByZero_subset
-    (G : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) (T : Set (points B S hS Y.1))
-    (hG : supportOfSheaf B S hS X.1 G ⊆ pointsMap B S hS X.1 f.hom ⁻¹' T) :
-    supportOfSheaf B S hS Y.1 ((abelianEtaleExtensionByZero B S hS f hf).obj G) ⊆ T := by
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}) (T : Set (points B S hS Y.obj))
+    (hG : supportOfSheaf B S hS X.obj G ⊆ pointsMap B S hS X.obj f.hom ⁻¹' T) :
+    supportOfSheaf B S hS Y.obj ((abelianEtaleExtensionByZero B S hS f hf).obj G) ⊆ T := by
   intro pt hpt
   obtain ⟨p, rfl, hp⟩ := (mem_supportOfSheaf_iff_exists_not_isZero_sheafFiber B S hS Y _ pt).1 hpt
   by_contra hT
@@ -281,9 +288,9 @@ theorem supportOfSheaf_abelianEtaleExtensionByZero_subset
 /-- **The unit of extension by zero on stalks.**  At the point attached to a lift `t` of a
 geometric point `x̄` of `Y`, the stalk of the unit `G ⟶ (f_!G)|_X`, followed by the
 identifications of Equation 08GT and Equation 08GU, is the inclusion of the summand of `t`. -/
-theorem sheafFiber_unit_comp_stalkExtensionByZeroIso (x : GeometricPoint B S hS Y.1)
+theorem sheafFiber_unit_comp_stalkExtensionByZeroIso (x : GeometricPoint B S hS Y.obj)
     (t : GeometricPointLift B S hS f.hom x)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}) :
     (liftSitePoint B S hS f t).sheafFiber.map
         ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).unit.app G) ≫
       (restrictionSheafFiberIso B S hS f hf t).hom.app
@@ -301,18 +308,19 @@ theorem sheafFiber_unit_comp_stalkExtensionByZeroIso (x : GeometricPoint B S hS 
     (EtaleShriekStalk.stalkExtensionByZeroIso_germ B S hS f hf x G W t w)
 
 /-- A geometric point `ȳ` of `X` is a lift of its image `f(ȳ)`. -/
-def selfLift (y : GeometricPoint B S hS X.1) :
+def selfLift (y : GeometricPoint B S hS X.obj) :
     GeometricPointLift B S hS f.hom (geometricPointMap f.hom y) :=
   ⟨y.val.value, rfl⟩
 
 /-- The geometric point attached to the lift `ȳ` of `f(ȳ)` is `ȳ`. -/
-theorem liftGeometricPoint_selfLift (y : GeometricPoint B S hS X.1) :
+theorem liftGeometricPoint_selfLift (y : GeometricPoint B S hS X.obj) :
     liftGeometricPoint B S hS f (selfLift B S hS f y) = y :=
   rfl
 
 /-- **The unit of extension by zero of modules, on underlying abelian sheaves**, is the unit of
 abelian extension by zero followed by the restriction of the comparison of Tag 0798. -/
-theorem toSheaf_map_etaleModuleLowerShriekAdjunction_unit_app (M : Modules.{u, u} B S hS X.1 X.2) :
+theorem toSheaf_map_etaleModuleLowerShriekAdjunction_unit_app (M : Modules.{u, u} B S hS X.obj
+    X.property) :
     (SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map
         ((etaleModuleLowerShriekAdjunction B S hS f hf).unit.app M) =
       (abelianEtaleExtensionByZeroAdjunction B S hS f hf).unit.app
@@ -332,12 +340,12 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
 
 /-- The support of the module extension by zero, through Tag 0798. -/
 theorem supportOfSheaf_toSheaf_etaleModuleLowerShriek_subset
-    (M : Modules.{u, u} B S hS X.1 X.2) (T : Set (points B S hS Y.1))
-    (hM : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).obj M) ⊆
-      pointsMap B S hS X.1 f.hom ⁻¹' T) :
-    supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).obj
+    (M : Modules.{u, u} B S hS X.obj X.property) (T : Set (points B S hS Y.obj))
+    (hM : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).obj M) ⊆
+      pointsMap B S hS X.obj f.hom ⁻¹' T) :
+    supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).obj
       ((etaleModuleLowerShriek B S hS f hf).obj M)) ⊆ T :=
-  (supportOfSheaf_subset_of_isIso B S hS Y.1 Y.2
+  (supportOfSheaf_subset_of_isIso B S hS Y.obj Y.property
     ((etaleModuleShriekForgetIso B S hS f hf).app M).symm).trans
     (supportOfSheaf_abelianEtaleExtensionByZero_subset B S hS f hf _ T hM)
 
@@ -350,21 +358,21 @@ At a geometric point `ȳ` of `X` over `f^{-1}T` the stalk of the unit is the inc
 summand of `ȳ` into the stalk of Equation 08GU, which has only that summand; at any other
 geometric point both stalks vanish, the target because `f_!M` is supported on `T`. -/
 theorem isIso_etaleModuleLowerShriekAdjunction_unit_app_of_supportOfSheaf_subset
-    (T : Set (points B S hS Y.1))
-    (hT : ∀ x : GeometricPoint B S hS Y.1, x.image ∈ T →
+    (T : Set (points B S hS Y.obj))
+    (hT : ∀ x : GeometricPoint B S hS Y.obj, x.image ∈ T →
       Subsingleton (GeometricPointLift B S hS f.hom x))
-    (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).obj M) ⊆
-      pointsMap B S hS X.1 f.hom ⁻¹' T) :
+    (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).obj M) ⊆
+      pointsMap B S hS X.obj f.hom ⁻¹' T) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS f hf).unit.app M) := by
-  refine isIso_of_isIso_geometricModuleStalk B S hS X.1 X.2 (etaleRingSheaf B S hS X) _
+  refine isIso_of_isIso_geometricModuleStalk B S hS X.obj X.property (etaleRingSheaf B S hS X) _
     fun v => isIso_edsModuleStalk_of_isIso_sheafFiber B S hS _ v ?_
   set M' := (SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).obj M
-  have hmap := (congrArg (etaleSitePoint B S hS X.1 v X.2).sheafFiber.map
+  have hmap := (congrArg (etaleSitePoint B S hS X.obj v X.property).sheafFiber.map
     (toSheaf_map_etaleModuleLowerShriekAdjunction_unit_app B S hS f hf M)).trans
-      ((etaleSitePoint B S hS X.1 v X.2).sheafFiber.map_comp _ _)
+      ((etaleSitePoint B S hS X.obj v X.property).sheafFiber.map_comp _ _)
   refine (congrArg IsIso hmap).mpr (@IsIso.comp_isIso _ _ _ _ _ _ _ ?_
-    (Iso.isIso_hom ((etaleSitePoint B S hS X.1 v X.2).sheafFiber.mapIso
+    (Iso.isIso_hom ((etaleSitePoint B S hS X.obj v X.property).sheafFiber.mapIso
       ((abelianEtaleRestriction B S hS f hf).mapIso
         ((etaleModuleShriekForgetIso B S hS f hf).app M)))))
   set t := selfLift B S hS f v
@@ -398,14 +406,14 @@ At a geometric point over `T` this is the counit formula of Equation 08GU with o
 any other geometric point both stalks vanish, the source because `N|_X` is supported on
 `f^{-1}T`. -/
 theorem isIso_etaleModuleLowerShriekAdjunction_counit_app_of_supportOfSheaf_subset
-    (T : Set (points B S hS Y.1))
-    (hT : ∀ x : GeometricPoint B S hS Y.1, x.image ∈ T →
+    (T : Set (points B S hS Y.obj))
+    (hT : ∀ x : GeometricPoint B S hS Y.obj, x.image ∈ T →
       Nonempty (Unique (GeometricPointLift B S hS f.hom x)))
-    (N : Modules.{u, u} B S hS Y.1 Y.2)
-    (hN : supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).obj N) ⊆
+    (N : Modules.{u, u} B S hS Y.obj Y.property)
+    (hN : supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).obj N) ⊆
       T) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS f hf).counit.app N) := by
-  refine isIso_of_isIso_geometricModuleStalk B S hS Y.1 Y.2 (etaleRingSheaf B S hS Y) _
+  refine isIso_of_isIso_geometricModuleStalk B S hS Y.obj Y.property (etaleRingSheaf B S hS Y) _
     fun x => isIso_edsModuleStalk_of_isIso_sheafFiber B S hS _ x ?_
   refine isIso_sheafFiber_toSheaf_etaleModuleCounit B S hS f hf x N ?_
   set N' := (SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).obj N
@@ -432,11 +440,11 @@ spaces and `T ⊆ |Y|`.  If `F` in `D(𝒪_X)` is supported on `f^{-1}T`, then `
 on `T`: extension by zero is exact, so `Hⁱ(f_!F) = f_!Hⁱ(F)`, and the stalk formula applies. -/
 theorem cohomologySupportedOn_etaleModuleLowerShriek_mapDerivedCategory
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (F : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hF : CohomologySupportedOn B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T) F) :
-    CohomologySupportedOn B S hS Y.1 Y.2 T
+    (T : Set (points B S hS Y.obj)) (F : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hF : CohomologySupportedOn B S hS X.obj X.property (pointsMap B S hS X.obj f.hom ⁻¹' T) F) :
+    CohomologySupportedOn B S hS Y.obj Y.property T
       ((etaleModuleLowerShriek B S hS f hf).mapDerivedCategory.obj F) := fun i =>
-  (supportOfSheaf_subset_of_isIso B S hS Y.1 Y.2
+  (supportOfSheaf_subset_of_isIso B S hS Y.obj Y.property
     ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).mapIso
       (((etaleModuleLowerShriek B S hS f hf).mapDerivedCategoryHomologyIso i).app F))).trans
     (supportOfSheaf_toSheaf_etaleModuleLowerShriek_subset B S hS f hf _ T (hF i))
@@ -451,8 +459,8 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- The adjunction `j_! ⊣ (-)|_V` of extension by zero along the étale morphism `j : V ⟶ X` of an
 elementary distinguished square, on unbounded derived categories. -/
@@ -466,23 +474,24 @@ abbrev edsEtaleDerivedAdjunction :=
 the unit `G ⟶ (j_!G)|_V` is an isomorphism: a geometric point of `X` over `T` has exactly one
 lift to `V`. -/
 theorem isIso_edsEtale_unit_app_of_supportOfSheaf_subset
-    (G : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)
-    (hG : supportOfSheaf B S hS (edsEtale B S hS hsq).1
+    (G : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)
+    (hG : supportOfSheaf B S hS (edsEtale B S hS hsq).obj
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).obj G) ⊆
         edsEtalePreimageComplementPoints B S hS hsq) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).unit.app G) :=
   isIso_etaleModuleLowerShriekAdjunction_unit_app_of_supportOfSheaf_subset B S hS
     (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq) (edsComplementPoints B S hS Uo)
-    (fun x hx => subsingleton_geometricPointLift_of_notMem_range_pointsMap B S hS W.2 Uo fV hsq x
+    (fun x hx =>
+        subsingleton_geometricPointLift_of_notMem_range_pointsMap B S hS W.property Uo fV hsq x
       hx) G hG
 
 /-- **The counit `j_!(F|_V) ⟶ F` of an elementary distinguished square is an isomorphism on a
 module `F` supported on `T = |X| \ |U|`**: a geometric point of `X` over `T` has exactly one
 lift to `V`. -/
 theorem isIso_edsEtale_counit_app_of_supportOfSheaf_subset
-    (F : Modules.{u, u} B S hS W.1 W.2)
-    (hF : supportOfSheaf B S hS W.1 ((SheafOfModules.toSheaf (etaleRingSheaf B S hS W)).obj F) ⊆
+    (F : Modules.{u, u} B S hS W.obj W.property)
+    (hF : supportOfSheaf B S hS W.obj ((SheafOfModules.toSheaf (etaleRingSheaf B S hS W)).obj F) ⊆
       edsComplementPoints B S hS Uo) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).counit.app F) :=
@@ -493,8 +502,8 @@ theorem isIso_edsEtale_counit_app_of_supportOfSheaf_subset
 /-- **The restriction to `U` of the extension by zero of a module supported on `j^{-1}T`
 vanishes**, `T = |X| \ |U|`: the extension by zero is supported on `T`, which `U` misses. -/
 theorem isZero_edsOpen_restrict_shriek_of_supportOfSheaf_subset
-    (G : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)
-    (hG : supportOfSheaf B S hS (edsEtale B S hS hsq).1
+    (G : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)
+    (hG : supportOfSheaf B S hS (edsEtale B S hS hsq).obj
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).obj G) ⊆
         edsEtalePreimageComplementPoints B S hS hsq) :
     IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -515,8 +524,9 @@ isomorphism by the stalk computation of Equation 08GU, the square having exactly
 each geometric point over `T`. -/
 @[stacks 08GG "clause (2)(a): F ⟶ (j_!F)|_V is an isomorphism for F supported on j^{-1}T"]
 theorem isIso_edsEtaleDerivedAdjunction_unit_app_of_cohomologySupportedOn
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory
+        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsIso ((edsEtaleDerivedAdjunction B S hS hsq).unit.app F) :=
   Adjunction.isIso_mapDerivedCategory_unit_app_of_forall _ F fun i =>
@@ -525,19 +535,20 @@ theorem isIso_edsEtaleDerivedAdjunction_unit_app_of_cohomologySupportedOn
 /-- **The derived counit `j_!(E|_V) ⟶ E` is an isomorphism on `Hⁱ` as soon as `Hⁱ(E)` is
 supported on `T = |X| \ |U|`.** -/
 theorem isIso_homologyFunctor_map_edsEtaleDerivedAdjunction_counit_app
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) (i : ℤ)
-    (hE : supportOfSheaf B S hS W.1 ((SheafOfModules.toSheaf (etaleRingSheaf B S hS W)).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) i).obj E)) ⊆
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) (i : ℤ)
+    (hE : supportOfSheaf B S hS W.obj ((SheafOfModules.toSheaf (etaleRingSheaf B S hS W)).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.obj W.property) i).obj E)) ⊆
         edsComplementPoints B S hS Uo) :
-    IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) i).map
+    IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.obj W.property) i).map
       ((edsEtaleDerivedAdjunction B S hS hsq).counit.app E)) :=
   Adjunction.isIso_homologyFunctor_map_mapDerivedCategory_counit_app _ E i
     (isIso_edsEtale_counit_app_of_supportOfSheaf_subset B S hS hsq _ hE)
 
 /-- **The restriction to `U` of `j_!F` vanishes for `F` in `D(𝒪_V)` supported on `j^{-1}T`.** -/
 theorem isZero_edsDerivedRestrictOpen_shriek_of_cohomologySupportedOn
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory
+        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsZero ((edsDerivedRestrictOpen B S hS hsq).obj ((etaleModuleLowerShriek B S hS
       (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.obj F)) := by

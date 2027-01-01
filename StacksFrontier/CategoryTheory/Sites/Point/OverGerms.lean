@@ -34,7 +34,7 @@ theorem toPresheafFiber_presheafFiberOverIso_hom (P : Cᵒᵖ ⥤ A) (Y : Over X
     (y : (Φ.over x).fiber.obj Y) :
     (Φ.over x).toPresheafFiber Y y ((Over.forget X).op ⋙ P) ≫
         (presheafFiberOverIso Φ x A).hom.app P =
-      Φ.toPresheafFiber Y.left y.1 P := by
+      Φ.toPresheafFiber Y.left y.val P := by
   change colimit.ι _ (op ((Φ.over x).fiber.elementsMk Y y)) ≫
     (Functor.Final.colimitIso (overElements Φ x).op ((Functor.Elements.π Φ.fiber).op ⋙ P)).hom = _
   rw [Functor.Final.colimitIso_hom]

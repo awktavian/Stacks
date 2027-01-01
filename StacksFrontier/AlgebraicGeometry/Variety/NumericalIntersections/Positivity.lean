@@ -63,24 +63,24 @@ public theorem topologicalKrullDim_subscheme_of_isEffectiveCartierDivisor (k : T
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian g
   rw [topologicalKrullDim_eq_iSup_trdeg_residueField k D.subscheme (D.subschemeι ≫ g)]
   have hvalue (ξ : genericPoints D.subscheme) :
-      letI : Algebra k (D.subscheme.residueField ξ.1) :=
+      letI : Algebra k (D.subscheme.residueField ξ.val) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ (D.subschemeι ≫ g).appTop ≫
-          D.subscheme.Γevaluation ξ.1).hom.toAlgebra
-      (Cardinal.toENat (Algebra.trdeg k (D.subscheme.residueField ξ.1)) : WithBot ℕ∞) =
+          D.subscheme.Γevaluation ξ.val).hom.toAlgebra
+      (Cardinal.toENat (Algebra.trdeg k (D.subscheme.residueField ξ.val)) : WithBot ℕ∞) =
         (d : WithBot ℕ∞) := by
-    let : Algebra k (Y.residueField (D.subschemeι ξ.1)) :=
+    let : Algebra k (Y.residueField (D.subschemeι ξ.val)) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫
-        Y.Γevaluation (D.subschemeι ξ.1)).hom.toAlgebra
-    let : Algebra k (D.subscheme.residueField ξ.1) :=
+        Y.Γevaluation (D.subschemeι ξ.val)).hom.toAlgebra
+    let : Algebra k (D.subscheme.residueField ξ.val) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ (D.subschemeι ≫ g).appTop ≫
-        D.subscheme.Γevaluation ξ.1).hom.toAlgebra
-    rw [← trdeg_residueField_of_surjectiveOnStalks k g D.subschemeι ξ.1]
-    have hlocal := ringKrullDim_stalk_eq_one_of_isEffectiveCartierDivisor D hD ξ.1
-      ⟨⟨closure {ξ.1}, ξ.2⟩, rfl⟩
+        D.subscheme.Γevaluation ξ.val).hom.toAlgebra
+    rw [← trdeg_residueField_of_surjectiveOnStalks k g D.subschemeι ξ.val]
+    have hlocal := ringKrullDim_stalk_eq_one_of_isEffectiveCartierDivisor D hD ξ.val
+      ⟨⟨closure {ξ.val}, ξ.property⟩, rfl⟩
     have hformula := topologicalKrullDimAt_eq_trdeg_add_krullDim_stalk k Y g
-      (D.subschemeι ξ.1)
+      (D.subschemeι ξ.val)
     rw [← topologicalKrullDim_eq_topologicalKrullDimAt_of_irreducible k Y g
-      (D.subschemeι ξ.1), hdim, hlocal] at hformula
+      (D.subschemeι ξ.val), hdim, hlocal] at hformula
     refine ENat.WithBot.add_one_cancel.mp ?_
     simpa only [Nat.cast_add, Nat.cast_one] using hformula.symm
   simp_rw [hvalue]
@@ -97,42 +97,42 @@ zeroth tensor power. -/
 private theorem intersectionNumber_eq_update_zeroPower_add (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞)) (L M : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)]
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M q)]
     (j : Fin d) (hoff : ∀ q, q ≠ j → M q = L q) (e : L j ≅ M j) :
-    haveI : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-        (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.2 (M j) 0) q) :=
+    haveI : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+        (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.property (M j) 0) q) :=
       isInvertible_update M j _
     intersectionNumber k f i d hd L = intersectionNumber k f i d hd M +
       intersectionNumber k f i d hd
-        (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.2 (M j) 0)) := by
-  have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-      (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.2 (M j) 0) q) :=
+        (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.property (M j) 0)) := by
+  have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.property (M j) 0) q) :=
     isInvertible_update M j _
   exact intersectionNumber_tensor k f i d hd j L M
-    (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.2 (M j) 0)) hoff
+    (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.property (M j) 0)) hoff
     (fun q hq => (Function.update_of_ne hq _ _).trans (hoff q hq))
     (e ≪≫ (Stacks.SheafOfModules.Invertible.tensorProductRightUnitor X.presheaf
-        X.ringCatSheaf.2 (M j)).symm ≪≫ eqToIso (congrArg
+        X.ringCatSheaf.property (M j)).symm ≪≫ eqToIso (congrArg
           (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-              (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj (M j)).obj)
+              (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj (M j)).obj)
           ((Stacks.SheafOfModules.Invertible.tensorPower_zero X.presheaf
-              X.ringCatSheaf.2 (M j)).symm.trans (Function.update_self j _ M).symm)))
+              X.ringCatSheaf.property (M j)).symm.trans (Function.update_self j _ M).symm)))
 
 /-- Replacing one entry of the family by its zeroth tensor power makes the intersection number
 zero. -/
 public theorem intersectionNumber_update_zeroPower (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)] (j : Fin d) :
-    haveI : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-        (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.2 (L j) 0) q) :=
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)] (j : Fin d) :
+    haveI : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+        (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.property (L j) 0) q) :=
       isInvertible_update L j _
     intersectionNumber k f i d hd
-      (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.2 (L j) 0)) = 0 := by
-  have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-      (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.2 (L j) 0) q) :=
+      (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.property (L j) 0)) = 0 := by
+  have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.property (L j) 0) q) :=
     isInvertible_update L j _
   have h := intersectionNumber_eq_update_zeroPower_add k f i d hd L L j (fun _ _ => rfl)
     (Iso.refl _)
@@ -143,12 +143,12 @@ module. -/
 public theorem intersectionNumber_eq_of_iso_at (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞)) (L M : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)]
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M q)]
     (j : Fin d) (hoff : ∀ q, q ≠ j → M q = L q) (e : L j ≅ M j) :
     intersectionNumber k f i d hd L = intersectionNumber k f i d hd M := by
-  have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-      (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.2 (M j) 0) q) :=
+  have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      (Function.update M j (tensorPower X.presheaf X.ringCatSheaf.property (M j) 0) q) :=
     isInvertible_update M j _
   have h0 := intersectionNumber_update_zeroPower k f i d hd M j
   have hL := intersectionNumber_eq_update_zeroPower_add k f i d hd L M j hoff e
@@ -159,39 +159,39 @@ number by `n`. -/
 public theorem intersectionNumber_update_tensorPower (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)]
     (j : Fin d) (n : ℕ) :
-    haveI : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-        (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.2 (L j) (n : ℤ)) q) :=
+    haveI : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+        (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.property (L j) (n : ℤ)) q) :=
       isInvertible_update L j _
     intersectionNumber k f i d hd
-        (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.2 (L j) (n : ℤ))) =
+        (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.property (L j) (n : ℤ))) =
       n * intersectionNumber k f i d hd L := by
-  have hupd : ∀ m : ℕ, ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-      (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.2 (L j) (m : ℤ)) q) :=
+  have hupd : ∀ m : ℕ, ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.property (L j) (m : ℤ)) q) :=
     fun m => isInvertible_update L j _
   have hsucc : ∀ m : ℕ,
       intersectionNumber k f i d hd
           (Function.update L j
-            (tensorPower X.presheaf X.ringCatSheaf.2 (L j) ((m + 1 : ℕ) : ℤ)))
+            (tensorPower X.presheaf X.ringCatSheaf.property (L j) ((m + 1 : ℕ) : ℤ)))
         = intersectionNumber k f i d hd
-            (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.2 (L j) (m : ℤ))) +
+            (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.property (L j) (m : ℤ))) +
           intersectionNumber k f i d hd L := by
     intro m
     refine intersectionNumber_tensor k f i d hd j
       (Function.update L j
-        (tensorPower X.presheaf X.ringCatSheaf.2 (L j) ((m + 1 : ℕ) : ℤ)))
-      (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.2 (L j) (m : ℤ))) L
+        (tensorPower X.presheaf X.ringCatSheaf.property (L j) ((m + 1 : ℕ) : ℤ)))
+      (Function.update L j (tensorPower X.presheaf X.ringCatSheaf.property (L j) (m : ℤ))) L
       (fun q hq => (Function.update_of_ne hq _ _).trans (Function.update_of_ne hq _ _).symm)
       (fun q hq => (Function.update_of_ne hq _ _).symm)
       (eqToIso (Function.update_self j _ L) ≪≫
-        eqToIso (congrArg (tensorPower X.presheaf X.ringCatSheaf.2 (L j))
+        eqToIso (congrArg (tensorPower X.presheaf X.ringCatSheaf.property (L j))
           (show ((m + 1 : ℕ) : ℤ) = (m : ℤ) + 1 by push_cast; ring)) ≪≫
-        (tensorPowerSuccIso X.presheaf X.ringCatSheaf.2 (L j) (m : ℤ)).symm ≪≫
+        (tensorPowerSuccIso X.presheaf X.ringCatSheaf.property (L j) (m : ℤ)).symm ≪≫
         eqToIso (congrArg
           (fun A : X.Modules => ((Stacks.SheafOfModules.Tensor.sheafTensor
             ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-              (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj A).obj (L j))
+              (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj A).obj (L j))
           (Function.update_self j _ L).symm))
   induction n with
   | zero => simpa using intersectionNumber_update_zeroPower k f i d hd L j
@@ -205,7 +205,7 @@ private theorem intersectionNumber_pos_aux (k : Type u) [Field k] {X : Scheme.{u
     (f : X ⟶ Spec (.of k)) [IsProper f] :
     ∀ (d : ℕ) {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
       (hdim : topologicalKrullDim Z = (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-      [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)],
+      [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)],
       (∀ j, Scheme.Modules.IsAmple X (L j)) →
       0 < intersectionNumber k f i d hdim.le L := by
   classical
@@ -217,54 +217,54 @@ private theorem intersectionNumber_pos_aux (k : Type u) [Field k] {X : Scheme.{u
   | succ d ih =>
       intro Z i _ hdim L _ hL
       refine intersectionNumber_pos_of_pos_topDimComponents k f i (d + 1) hdim L fun W => ?_
-      have : IsIntegral W.1.subscheme := W.2.1
-      have hdimW : topologicalKrullDim W.1.subscheme = ((d + 1 : ℕ) : WithBot ℕ∞) := by
-        refine W.2.2.2.trans ?_
+      have : IsIntegral W.val.subscheme := W.property.1
+      have hdimW : topologicalKrullDim W.val.subscheme = ((d + 1 : ℕ) : WithBot ℕ∞) := by
+        refine W.property.2.2.trans ?_
         rwa [Stacks.Chow.supp_pushforwardStructureSheaf i, topologicalKrullDim_range_eq i]
-      have hposdim : 0 < topologicalKrullDim W.1.subscheme := by
+      have hposdim : 0 < topologicalKrullDim W.val.subscheme := by
         rw [hdimW]
         exact_mod_cast Nat.succ_pos d
-      have hMample : Scheme.Modules.IsAmple W.1.subscheme
-          ((Scheme.Modules.pullback W.1.subschemeι).obj (L 0)) :=
+      have hMample : Scheme.Modules.IsAmple W.val.subscheme
+          ((Scheme.Modules.pullback W.val.subschemeι).obj (L 0)) :=
         Stacks.PowerFamilyBridge.modulesIsAmple_of_isAmple _ _
           (Stacks.AmplePullbackCovering.isAmple_modulePullback_of_immersion_or_isEmbedding
-            W.1.subschemeι (L 0)
+            W.val.subschemeι (L 0)
             (Stacks.PowerFamilyBridge.isAmple_of_modulesIsAmple X (L 0) (hL 0))
             (Or.inl ⟨inferInstance, inferInstance⟩))
       obtain ⟨n, D, hn, hDcartier, hDne, ⟨e⟩⟩ :=
-        exists_effectiveCartierDivisor_tensorPower_of_isAmple k (W.1.subschemeι ≫ f) hposdim
-          ((Scheme.Modules.pullback W.1.subschemeι).obj (L 0)) hMample
+        exists_effectiveCartierDivisor_tensorPower_of_isAmple k (W.val.subschemeι ≫ f) hposdim
+          ((Scheme.Modules.pullback W.val.subschemeι).obj (L 0)) hMample
       have hDdim : topologicalKrullDim D.subscheme = (d : WithBot ℕ∞) :=
         topologicalKrullDim_subscheme_of_isEffectiveCartierDivisor k
-          (W.1.subschemeι ≫ f) D hDcartier hdimW
+          (W.val.subschemeι ≫ f) D hDcartier hdimW
       set N : Fin (d + 1) → X.Modules :=
-        Function.update L 0 (tensorPower X.presheaf X.ringCatSheaf.2 (L 0) (n : ℤ))
-      have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (N q) :=
+        Function.update L 0 (tensorPower X.presheaf X.ringCatSheaf.property (L 0) (n : ℤ))
+      have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (N q) :=
         isInvertible_update L 0 _
       have hNsucc : ∀ t : Fin d, N t.succ = L t.succ := fun t =>
         Function.update_of_ne (Fin.succ_ne_zero t) _ _
-      have hNiso : (Scheme.Modules.pullback W.1.subschemeι).obj (N 0) ≅
-          (Stacks.Divisors.invertibleSheaf D : W.1.subscheme.Modules) := by
+      have hNiso : (Scheme.Modules.pullback W.val.subschemeι).obj (N 0) ≅
+          (Stacks.Divisors.invertibleSheaf D : W.val.subscheme.Modules) := by
         refine Iso.trans ?_ e
-        exact eqToIso (congrArg (Scheme.Modules.pullback W.1.subschemeι).obj
+        exact eqToIso (congrArg (Scheme.Modules.pullback W.val.subschemeι).obj
             (Function.update_self (0 : Fin (d + 1)) _ L)) ≪≫
-          Scheme.Modules.pullbackTensorPowerIso W.1.subschemeι (L 0) n
+          Scheme.Modules.pullbackTensorPowerIso W.val.subschemeι (L 0) n
       have : Stacks.Divisors.IsEffectiveCartierDivisor D := hDcartier
-      have hBEU := intersectionNumber_eq_of_isEffectiveCartierDivisor k f W.1.subschemeι d
+      have hBEU := intersectionNumber_eq_of_isEffectiveCartierDivisor k f W.val.subschemeι d
         (le_of_eq hdimW) N D (le_of_eq hDdim) hNiso
-      have hrec : 0 < intersectionNumber k f (D.subschemeι ≫ W.1.subschemeι) d
+      have hrec : 0 < intersectionNumber k f (D.subschemeι ≫ W.val.subschemeι) d
           (le_of_eq hDdim) (fun t : Fin d => N t.succ) := by
         have hNsucc' : (fun t : Fin d => N t.succ) = fun t : Fin d => L t.succ :=
           funext hNsucc
-        have := ih (D.subschemeι ≫ W.1.subschemeι) hDdim (fun t : Fin d => L t.succ)
+        have := ih (D.subschemeι ≫ W.val.subschemeι) hDdim (fun t : Fin d => L t.succ)
           (fun t => hL t.succ)
         simpa only [hNsucc'] using this
-      have hNpos : 0 < intersectionNumber k f W.1.subschemeι (d + 1) (le_of_eq hdimW) N := by
+      have hNpos : 0 < intersectionNumber k f W.val.subschemeι (d + 1) (le_of_eq hdimW) N := by
         rwa [hBEU]
-      have hmul := intersectionNumber_update_tensorPower k f W.1.subschemeι (d + 1)
+      have hmul := intersectionNumber_update_tensorPower k f W.val.subschemeι (d + 1)
         (le_of_eq hdimW) L 0 n
       have hprod : (0 : ℤ) <
-          (n : ℤ) * intersectionNumber k f W.1.subschemeι (d + 1) (le_of_eq hdimW) L := by
+          (n : ℤ) * intersectionNumber k f W.val.subschemeι (d + 1) (le_of_eq hdimW) L := by
         rwa [← hmul]
       exact (mul_pos_iff_of_pos_left (show (0 : ℤ) < (n : ℤ) by exact_mod_cast hn)).mp hprod
 
@@ -275,7 +275,7 @@ private theorem intersectionNumber_pos_aux (k : Type u) [Field k] {X : Scheme.{u
 public theorem intersectionNumber_pos (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hdim : topologicalKrullDim Z = (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
     (hL : ∀ j, Scheme.Modules.IsAmple X (L j)) :
     0 < intersectionNumber k f i d hdim.le L :=
   intersectionNumber_pos_aux k f d i hdim L hL
@@ -286,7 +286,7 @@ invertible module. -/
 public theorem selfIntersectionNumber_pos (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hdim : topologicalKrullDim Z = (d : WithBot ℕ∞)) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) :
     0 < selfIntersectionNumber k f i d hdim.le L :=
   intersectionNumber_pos k f i d hdim (fun _ => L) fun _ => hL
@@ -297,7 +297,7 @@ closed subscheme with respect to an ample invertible module is positive. -/
 public theorem degreeWithRespectTo_pos (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hdim : topologicalKrullDim Z = (d : WithBot ℕ∞)) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) :
     0 < degreeWithRespectTo k f i d hdim L hL :=
   selfIntersectionNumber_pos k f i d hdim L hL

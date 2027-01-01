@@ -28,19 +28,27 @@ the fibres, and the algebra is
   statement above.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppfOver B S hS}
   {X : AlgebraicSpaces B S hS} (f : X ⟶ representedSpace T)
@@ -50,33 +58,34 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppf
 with affine scheme, whose chart `U ×_X X_s` of the fibre is affine, and `E ∈ D_QCoh(𝒪_X)`, the
 `i`-th cohomology sheaf of `E` pulled back to `U ×_X X_s` vanishes exactly when the `i`-th
 cohomology of the base change `RΓ(U, E) ⊗^L_{Γ(U)} Γ(U ×_X X_s)` does. -/
-theorem isZero_homology_residueFibreChart_iff (U : SmallEtale B S hS X.1)
+theorem isZero_homology_residueFibreChart_iff (U : SmallEtale B S hS X.obj)
     [hU : IsAffine (chartScheme U)] [hW : IsAffine (chartScheme (residueFibreChart f s U))]
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : QcohDerived B S hS X E) (i : ℤ) :
-    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
-    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj (residueFibreChart f s U).1.left) := hW
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : QcohDerived B S hS X
+        E) (i : ℤ) :
+    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj (residueFibreChart f s U).obj.left) := hW
     IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS
-        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).1
-        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).2) i).obj
+        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).obj
+        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).property) i).obj
         ((smallEtaleDerivedModulePullback B S hS
           (chartToSpace B S hS (residueFibre f s) (residueFibreChart f s U))).obj
           ((smallEtaleDerivedModulePullback B S hS (residueFibreι f s)).obj E))) ↔
       IsZero ((DerivedCategory.homologyFunctor _ i).obj
         ((representedAffineDerivedExtension B S hS (residueFibreChartFst f s U)).functor.obj
-        ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.1).obj U)).obj
+        ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).obj
           ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X U)).obj E)))) := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (residueFibreChart f s U).1.left) := hW
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (residueFibreChart f s U).obj.left) := hW
   let F := (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X U)).obj E
   have hF : QcohDerived B S hS (chartSpace B S hS X U) F :=
     derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS X U) E hE
   have := isIso_representedAffineDerivedAdjunction_counit_app B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U) F hF
-  let K := (representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.1).obj U)).obj F
+    ((SmallEtale.toOver B S hS X.obj).obj U) F hF
+  let K := (representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).obj F
   let e : (smallEtaleDerivedModulePullback B S hS
         (chartToSpace B S hS (residueFibre f s) (residueFibreChart f s U))).obj
         ((smallEtaleDerivedModulePullback B S hS (residueFibreι f s)).obj E) ≅
-      (representedAffineDerivedAssociated B S hS (residueFibreChart f s U).1.left).obj
+      (representedAffineDerivedAssociated B S hS (residueFibreChart f s U).obj.left).obj
         ((representedAffineDerivedExtension B S hS (residueFibreChartFst f s U)).functor.obj K) :=
     (smallEtaleDerivedModulePullbackCompIso B S hS _ _).app E ≪≫
       (smallEtaleDerivedModulePullbackCongr B S hS
@@ -85,14 +94,14 @@ theorem isZero_homology_residueFibreChart_iff (U : SmallEtale B S hS X.1)
       (smallEtaleDerivedModulePullback B S hS
         (representedSpaceMap B S hS (residueFibreChartFst f s U))).mapIso
         (asIso ((representedAffineDerivedAdjunction B S hS
-          ((SmallEtale.toOver B S hS X.1).obj U)).counit.app F)).symm ≪≫
+          ((SmallEtale.toOver B S hS X.obj).obj U)).counit.app F)).symm ≪≫
       (representedAffineDerivedBaseChangeIso B S hS (residueFibreChartFst f s U)).app K
   have e1 := (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS
-        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).1
-        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).2) i).mapIso e
+        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).obj
+        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).property) i).mapIso e
   refine (Iso.isZero_iff e1).trans ?_
   have e2 := ((representedAffineAssociated B S hS
-      (residueFibreChart f s U).1.left).mapDerivedCategoryHomologyIso i).app
+      (residueFibreChart f s U).obj.left).mapDerivedCategoryHomologyIso i).app
     ((representedAffineDerivedExtension B S hS (residueFibreChartFst f s U)).functor.obj K)
   exact (Iso.isZero_iff e2).trans (isZero_representedAffineAssociated_obj_iff B S hS _ _)
 
@@ -101,9 +110,10 @@ quasi-coherent `𝒪_X`-module `𝒢`, étale `a : U ⟶ X`, `b : V ⟶ Y` with 
 `f₀ : U ⟶ V` over `f`, if the sections `Γ(U, a^*𝒢)` are a flat `Γ(V, 𝒪)`-module then `𝒢` is flat
 over `Y` on the commuting square of étale charts cut out by `a`, `b` and `f₀`. This is the
 converse of `AlgebraicGeometry.Space.flat_representedAffineSections_modulePullback_of_isFlatOver`
-on that square. -/
+on that square, and it goes back along the same equivalence
+`AlgebraicGeometry.Space.representedAffineSectionsLinearEquiv`. -/
 theorem isFlatOverOnChartDiagram_of_flat_representedAffineSections
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS X.1 X.2)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS X.obj X.property)
     (hGq : G.IsQuasicoherentOnSite)
     {U V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
@@ -114,7 +124,7 @@ theorem isFlatOverOnChartDiagram_of_flat_representedAffineSections
     (hflat : Module.Flat Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       ((ModuleCat.restrictScalars.{u} (representedAffineCommRingCatHom B S hS f₀).hom).obj
         ((representedAffineSections B S hS U).obj ((modulePullback B S hS a).obj G)))) :
-    IsFlatOverOnChartDiagram B S hS X.2 G
+    IsFlatOverOnChartDiagram B S hS X.property G
       { U := etaleChartOfIsEtale B S hS a.hom ha
         V := etaleChartOfIsEtale B S hS b.hom hb
         g := f₀
@@ -126,38 +136,13 @@ theorem isFlatOverOnChartDiagram_of_flat_representedAffineSections
   let : Module Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       Γ(representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P, ⊤) :=
     Module.compHom _ ((BigFppfOver.toScheme B S hS).map f₀).appTop.hom
-  let i := restrictToChartSelfChartIsoRestrictModule B S hS U P
-  let l :=
-    (show ((ModuleCat.restrictScalars.{u} (representedAffineCommRingCatHom B S hS f₀).hom).obj
-        ((representedAffineSections B S hS U).obj P) : Type u) ≃+
-      Γ(representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P, ⊤) from
-      { toFun := fun x => (i.inv.val.app (op ⊤)).hom x
-        invFun := fun y => (i.hom.val.app (op ⊤)).hom y
-        left_inv := fun x => congrArg (fun φ => (φ.val.app (op ⊤)).hom x) i.inv_hom_id
-        right_inv := fun y => congrArg (fun φ => (φ.val.app (op ⊤)).hom y) i.hom_inv_id
-        map_add' := fun x y => map_add _ x y })
-  have hl : ∀ (r : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) m, l (r • m) = r • l m := by
-    intro r m
-    have hx : ∀ t : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤),
-        (((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom.appTop).hom
-          ((Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv.hom t) = t := fun t => by
-      rw [Scheme.isoSpec_hom, Scheme.toSpecΓ_appTop]
-      exact congrArg (fun φ => φ.hom t)
-        (Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv_hom_id
-    refine ((i.inv.val.app (op ⊤)).hom.map_smul
-      (show ((etaleChartScheme B S hS (selfChart B S hS U)).ringCatSheaf.obj.obj (op ⊤) :
-          Type u) from
-        (((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom.appTop).hom
-          ((Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv.hom
-            ((representedAffineCommRingCatHom B S hS f₀).hom r))) m).trans ?_
-    exact congrArg (fun t : ((etaleChartScheme B S hS (selfChart B S hS U)).ringCatSheaf.obj.obj
-      (op ⊤) : Type u) => t • (i.inv.val.app (op ⊤)).hom m) (hx _)
+  let L := representedAffineSectionsLinearEquiv B S hS U P
   have h3 : Module.Flat Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       Γ(representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P, ⊤) :=
-    Module.Flat.of_semilinearEquiv (RingEquiv.refl _) l.symm (fun r m => by
-      apply l.injective
-      rw [hl, AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
-      rfl)
+    Module.Flat.of_semilinearEquiv
+      (N := (ModuleCat.restrictScalars.{u} (representedAffineCommRingCatHom B S hS f₀).hom).obj
+        ((representedAffineSections B S hS U).obj P)) (RingEquiv.refl _) L.symm.toAddEquiv
+      (fun r m => L.symm.map_smul ((representedAffineCommRingCatHom B S hS f₀).hom r) m)
   have h2 := (AlgebraicGeometry.isFlatOver_iff_flat_sections
     ((BigFppfOver.toScheme B S hS).map f₀)
     (representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P)).2 h3
@@ -269,16 +254,16 @@ scheme, and let `E ∈ D(𝒪_X)` be pseudo-coherent. If for every point `s ∈ 
 sheaves only in degree `n` and `H^n(E)` is flat over `T`. -/
 theorem isZero_homology_and_isFlatOver_of_isZero_homology_residueFibre
     (hfl : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) (n : ℤ)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) (n : ℤ)
     (hfib : ∀ (s : (BigFppfOver.toScheme B S hS).obj T) (i : ℤ), i ≠ n →
       IsZero ((DerivedCategory.homologyFunctor _ i).obj
         ((smallEtaleDerivedModulePullback B S hS (residueFibreι f s)).obj E))) :
     (∀ i, i ≠ n → IsZero ((DerivedCategory.homologyFunctor _ i).obj E)) ∧
-      IsFlatOver B S hS X.2 f.hom ((DerivedCategory.homologyFunctor _ n).obj E) := by
+      IsFlatOver B S hS X.property f.hom ((DerivedCategory.homologyFunctor _ n).obj E) := by
   have hEq : QcohDerived B S hS X E :=
-    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE
-  have hEc : ∀ U : SmallEtale B S hS X.1,
+    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE
+  have hEc : ∀ U : SmallEtale B S hS X.obj,
       QcohDerived B S hS (chartSpace B S hS X U)
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X U)).obj E) :=
     fun U => derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS X U)
@@ -286,7 +271,7 @@ theorem isZero_homology_and_isFlatOver_of_isZero_homology_residueFibre
   let K : ∀ c : OpenAffineChartSquare f,
       DerivedCategory (ModuleCat.{u} Γ(chartScheme c.toChartDiagram.U, ⊤)) := fun c =>
     (representedAffineDerivedSections B S hS
-      ((SmallEtale.toOver B S hS X.1).obj c.toChartDiagram.U)).obj
+      ((SmallEtale.toOver B S hS X.obj).obj c.toChartDiagram.U)).obj
       ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X c.toChartDiagram.U)).obj E)
   have hKpc : ∀ c : OpenAffineChartSquare f, StacksDraft.PseudoCoherence.IsPseudoCoherent (K c) :=
     fun c => (StacksDraft.PseudoCoherence.pseudoCoherent_iff_all _).2 fun m =>
@@ -341,12 +326,13 @@ theorem isZero_homology_and_isFlatOver_of_isZero_homology_residueFibre
       (U := (⊤ : ((BigFppfOver.toScheme B S hS).obj T).Opens)) (x := t) trivial
     exact ⟨O, hO, htO⟩
   have hover : ∀ (c : OpenAffineChartSquare f) (i : ℤ), i ≠ n →
-      IsZero (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E).over
-        (c.U : (smallEtaleRingedSite B S hS X.1 X.2).C)) := fun c i hi => by
+      IsZero (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+          i).obj E).over
+        (c.U : (smallEtaleRingedSite B S hS X.obj X.property).C)) := fun c i hi => by
     have := c.isAffine_U
     exact (isZero_over_homology_iff X E c.U i).2
       ((isZero_homology_iff_representedAffineDerivedSections
-        ((SmallEtale.toOver B S hS X.1).obj c.toChartDiagram.U) _
+        ((SmallEtale.toOver B S hS X.obj).obj c.toChartDiagram.U) _
         (hEc c.U) i).2 ((hring c).1 i hi))
   refine ⟨fun i hi => ?_, ?_⟩
   · refine isZero_of_supportOfSheaf_eq_empty B S hS X _ ?_
@@ -372,10 +358,10 @@ theorem isZero_homology_and_isFlatOver_of_isZero_homology_residueFibre
     have := preservesFiniteLimits_etaleModulePullback B S hS a ha
     have := preservesFiniteColimits_etaleModulePullback B S hS a ha
     let eK : (DerivedCategory.homologyFunctor _ n).obj (K c) ≅
-        (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.1).obj c.U)).obj
+        (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.obj).obj c.U)).obj
           ((modulePullback B S hS a).obj ((DerivedCategory.homologyFunctor _ n).obj E)) :=
       representedAffineDerivedSectionsHomologyIso B S hS _ _ (hEc c.U) n ≪≫
-        (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.1).obj c.U)).mapIso
+        (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.obj).obj c.U)).mapIso
           ((DerivedCategory.homologyFunctor _ n).mapIso
               ((smallEtaleDerivedModulePullbackIsoEtale B S hS a ha).app E) ≪≫
             ((etaleModulePullback.{u, u} B S hS a ha).mapDerivedCategoryHomologyIso n).app E ≪≫
@@ -386,7 +372,7 @@ theorem isZero_homology_and_isFlatOver_of_isZero_homology_residueFibre
           eK).toLinearEquiv).1 (hring c).2
     have hd := isFlatOverOnChartDiagram_of_flat_representedAffineSections f _ hqc a ha b hb
       c.toChartDiagram.g hf₀ hflat
-    refine ⟨_, _, ?_, hd (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj c.U) y)⟩
+    refine ⟨_, _, ?_, hd (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj c.U) y)⟩
     exact (congrArg (pointsMap B S hS _ a.hom) (Equiv.symm_apply_apply _ y)).trans hy
 
 end AlgebraicGeometry.Space

@@ -95,7 +95,7 @@ theorem locallyFinite_closure_support {R : Type*} [Zero R] {c : X → R}
   have h : {j : Function.support c | (j : X) ∈ t} =
       Subtype.val ⁻¹' (t ∩ Function.support c) := by
     ext j
-    exact ⟨fun hj ↦ ⟨hj, j.2⟩, fun hj ↦ hj.1⟩
+    exact ⟨fun hj ↦ ⟨hj, j.property⟩, fun hj ↦ hj.1⟩
   rw [h]
   exact Set.Finite.preimage Subtype.val_injective.injOn hfin
 

@@ -165,7 +165,7 @@ end Degreewise
 
 section Cube
 
-variable {ET EW ET' EW' : RingedTopos.{v, u, w}} {ZT ZW ZT' ZW' : RingedTopos.{v₀, u₀, w₀}}
+variable {ET EW ET' EW' : RingedSite.{u, v, w}} {ZT ZW ZT' ZW' : RingedSite.{u₀, v₀, w₀}}
   [ET.J.HasSheafCompose (forget RingCat.{w})]
   [ET.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [ET.J.HasSheafCompose (forget AddCommGrpCat.{w})]

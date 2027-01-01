@@ -44,8 +44,8 @@ theorem isQuasicoherentOnSite_of_coversTop_isQuasicoherentOnSite_over
     (M : SheafOfModules.{m} R) {I : Type u} {V : I → C} (hV : J.CoversTop V)
     (h : ∀ i, (M.over (V i)).IsQuasicoherentOnSite) : M.IsQuasicoherentOnSite := by
   refine isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation M
-    (W := fun a : {Z : C // (M.over Z).HasGlobalPresentation} => a.1) (fun U => ?_)
-    (fun a => a.2)
+    (W := fun a : {Z : C // (M.over Z).HasGlobalPresentation} => a.val) (fun U => ?_)
+    (fun a => a.property)
   refine J.transitive (hV U) _ fun Z f hf => ?_
   obtain ⟨i, ⟨g⟩⟩ := (Sieve.mem_ofObjects_iff V f).mp hf
   obtain ⟨K, T, t, hcov, hpres⟩ := (h i).locally_hasGlobalPresentation (Over.mk g)
@@ -113,18 +113,18 @@ theorem isQuasicoherentOnSite_bandModule_of_frames
         (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).morPresheaf ξ ξ ⋙
           uliftFunctor.{u + 1, u + 1})
     (h₁ h₂ h₃) -- the clauses of Stacks 0CJY, as in `bandModule`
-    (hloc : ∀ (V : Space.SmallEtale B S hS W.1)
+    (hloc : ∀ (V : Space.SmallEtale B S hS W.obj)
       (_ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber
         ((Space.comparisonFunctor B S hS W).obj V)),
       ((bandModule hι₁ hne hlc 𝒢 θ h₁ h₂ h₃).over V).IsQuasicoherentOnSite) :
     (bandModule hι₁ hne hlc 𝒢 θ h₁ h₂ h₃).IsQuasicoherentOnSite := by
   have := Space.comparisonFunctor_full B S hS W
   refine Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_isQuasicoherentOnSite_over _
-    (V := fun a : {V : Space.SmallEtale B S hS W.1 // Nonempty
+    (V := fun a : {V : Space.SmallEtale B S hS W.obj // Nonempty
       ((proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber
-        ((Space.comparisonFunctor B S hS W).obj V))} => a.1) (fun Y => ?_)
-    (fun a => hloc a.1 a.2.some)
-  refine (Space.SmallEtale.topology B S hS W.1).superset_covering (fun Z f hf => ?_)
+        ((Space.comparisonFunctor B S hS W).obj V))} => a.val) (fun Y => ?_)
+    (fun a => hloc a.val a.property.some)
+  refine (Space.SmallEtale.topology B S hS W.obj).superset_covering (fun Z f hf => ?_)
     (Functor.mem_of_locallyNonempty_of_isDenseSubsite (Space.comparisonFunctor B S hS W) _
       (Space.SpacesEtale.topology B S hS W) proj hne Y)
   exact (Sieve.mem_ofObjects_iff _ _).mpr ⟨⟨Z, hf⟩, ⟨𝟙 Z⟩⟩

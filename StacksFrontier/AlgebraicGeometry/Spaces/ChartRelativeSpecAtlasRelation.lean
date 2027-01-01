@@ -132,14 +132,14 @@ namespace AlgebraicGeometry.Space
 open Stacks.Groupoids
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
     (hA : A.IsQuasicoherent)
 
 /-! ### The two legs are étale, and surjective when the charts are -/
 
 section Legs
 
-variable {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V)
+variable {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V)
 
 /-- **The morphism of relative spectra induced by a morphism of étale charts is étale.**
 
@@ -172,10 +172,10 @@ variable {B S hS X A hA} in
 /-- The structure morphism to `S` of a chart of `X` is unchanged by a morphism of charts: the
 triangle of `AlgebraicGeometry.Space.chartSchemeMap` over `S`. -/
 theorem chartSchemeMap_comp_inclusion_map_hom :
-    chartSchemeMap h ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj V).hom =
-      B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj V').hom := by
+    chartSchemeMap h ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj V).hom =
+      B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj V').hom := by
   rw [show chartSchemeMap h =
-      B.inclusion.map ((SmallEtale.toOver B S hS X.1).map h).left from rfl,
+      B.inclusion.map ((SmallEtale.toOver B S hS X.obj).map h).left from rfl,
     ← B.inclusion.map_comp, Over.w]
 
 end Legs
@@ -190,15 +190,15 @@ Containment of the underlying scheme is a hypothesis: for the integral closure o
 `f_* 𝒪_Y` it is
 `AlgebraicGeometry.Space.contains_chartRelativeSpec_integralClosureSheaf_pushforwardAlgebra`, at
 the two hypotheses of Definition 0822. -/
-def chartRelativeSpecSite (V : SmallEtale B S hS X.1)
+def chartRelativeSpecSite (V : SmallEtale B S hS X.obj)
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V)) : BigFppfOver B S hS :=
-  BigFppfOver.siteObjectOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) hV
+  BigFppfOver.siteObjectOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) hV
     (chartRelativeSpecToChart B S hS X A hA V)
 
 /-- The underlying scheme of `AlgebraicGeometry.Space.chartRelativeSpecSite` is the relative
 spectrum `AlgebraicGeometry.Space.chartRelativeSpec` over the chart. -/
 @[simp]
-theorem toScheme_obj_chartRelativeSpecSite (V : SmallEtale B S hS X.1)
+theorem toScheme_obj_chartRelativeSpecSite (V : SmallEtale B S hS X.obj)
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V)) :
     (BigFppfOver.toScheme B S hS).obj (chartRelativeSpecSite B S hS X A hA V hV) =
       chartRelativeSpec B S hS X A hA V :=
@@ -206,7 +206,7 @@ theorem toScheme_obj_chartRelativeSpecSite (V : SmallEtale B S hS X.1)
 
 section SiteMap
 
-variable {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V)
+variable {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V)
     (hV' : B.Contains (chartRelativeSpec B S hS X A hA V'))
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V))
 
@@ -220,9 +220,9 @@ def chartRelativeSpecSiteMap :
     apply ObjectProperty.hom_ext
     change chartRelativeSpecChartMap B S hS X A hA h ≫
         chartRelativeSpecToChart B S hS X A hA V ≫
-          B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj V).hom =
+          B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj V).hom =
       chartRelativeSpecToChart B S hS X A hA V' ≫
-        B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj V').hom
+        B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj V').hom
     rw [← Category.assoc, chartRelativeSpecChartMap_comp_chartRelativeSpecToChart,
       Category.assoc, chartSchemeMap_comp_inclusion_map_hom])
 
@@ -254,7 +254,7 @@ end SiteMap
 
 section SiteCocycle
 
-variable {V'' V' V : SmallEtale B S hS X.1}
+variable {V'' V' V : SmallEtale B S hS X.obj}
     (hV'' : B.Contains (chartRelativeSpec B S hS X A hA V''))
     (hV' : B.Contains (chartRelativeSpec B S hS X A hA V'))
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V))
@@ -284,7 +284,7 @@ end SiteCocycle
 
 section Relation
 
-variable {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
+variable {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
     (hV' : B.Contains (chartRelativeSpec B S hS X A hA V'))
 
 /-- **The pair of morphisms of relative spectra attached to a pair of morphisms of étale charts

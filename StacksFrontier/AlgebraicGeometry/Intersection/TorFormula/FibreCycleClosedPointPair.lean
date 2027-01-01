@@ -110,13 +110,13 @@ theorem tag_0B07 (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
           pullback.snd p (relativeProjectiveLine C.S ↘ C.S)) x = b) ∧
       (∀ W : (projectiveLineProduct p).IdealSheafData, IsIntegral W.subscheme →
         (∀ ξ : genericPoints W.subscheme,
-          relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1) →
+          relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1) →
         ∀ hWD : schemeDeltaDimension C
             ((W ⊔ (closedPointSection Kf hC a ha p).ker).subschemeι ≫
               (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt),
           (cycleAssociatedToClosedSubscheme C
               (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-              (W ⊔ (closedPointSection Kf hC a ha p).ker).subschemeι k).1 =
+              (W ⊔ (closedPointSection Kf hC a ha p).ker).subschemeι k).val =
             intersectionProductCycle C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
               (isRegular_projectiveLineProduct_of_eq p hC hX)
               (subschemeStructureSheaf W)
@@ -147,15 +147,15 @@ theorem tag_0B07 (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
             cycleAssociatedToClosedSubscheme C p
               (W.comap (closedPointSection Kf hC a ha p)).subschemeι k) ∧
       (∀ α : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1),
-          ∀ hT₁ : ∀ x ∈ Function.support α.1, ¬ Set.range (integralComponentAt x).subschemeι ⊆
+          ∀ hT₁ : ∀ x ∈ Function.support α.val, ¬ Set.range (integralComponentAt x).subschemeι ⊆
             Set.range (closedPointSection Kf hC a ha p),
-          ∀ hT₂ : ∀ x ∈ Function.support α.1, ¬ Set.range (integralComponentAt x).subschemeι ⊆
+          ∀ hT₂ : ∀ x ∈ Function.support α.val, ¬ Set.range (integralComponentAt x).subschemeι ⊆
             Set.range (closedPointSection Kf hC b hb p),
             properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
                 (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
                 ⟨torFormulaCycleIntersectionProduct C
                     (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-                    (isRegular_projectiveLineProduct_of_eq p hC hX) k α.1
+                    (isRegular_projectiveLineProduct_of_eq p hC hX) k α.val
                     (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
                       (Classical.decEq _) _
                       ((closedPointSection Kf hC a ha p) (genericPoint X)) (1 : ℤ)),
@@ -167,7 +167,7 @@ theorem tag_0B07 (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
                 (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
                 ⟨torFormulaCycleIntersectionProduct C
                     (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-                    (isRegular_projectiveLineProduct_of_eq p hC hX) k α.1
+                    (isRegular_projectiveLineProduct_of_eq p hC hX) k α.val
                     (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
                       (Classical.decEq _) _
                       ((closedPointSection Kf hC b hb p) (genericPoint X)) (1 : ℤ)),

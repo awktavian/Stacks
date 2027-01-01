@@ -369,9 +369,10 @@ public theorem unit_comp_pushforwardSectionComparison {A B C : Scheme.{u}} (a : 
   simp only [Functor.comp_map, Functor.comp_obj] at hnat
   rw [pushforwardSectionComparison, CategoryTheory.Functor.map_comp]
   slice_lhs 3 4 => rw [hnat]
-  slice_lhs 1 3 => rw [unit_app_comp a b M]
-  slice_lhs 2 3 => rw [← CategoryTheory.Functor.map_comp]
-  slice_lhs 2 2 => rw [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
+  simp only [Category.assoc]
+  rw [reassoc_of% unit_app_comp a b M, ← CategoryTheory.Functor.map_comp_assoc,
+    ← Category.assoc ((Scheme.Modules.pullbackComp a b).inv.app M), Iso.inv_hom_id_app,
+    Category.id_comp]
   exact unit_app_pullbackCongr hw M
 
 /-- **The canonical map on global sections is the direct-image comparison, read at the top

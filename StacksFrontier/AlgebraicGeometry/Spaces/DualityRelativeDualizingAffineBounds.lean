@@ -25,6 +25,13 @@ algebraic space, `H^q(Rf_* a(𝒪_Y)) = 0`.
 * `AlgebraicGeometry.Space.isLE_derivedModulePushforward_affineRightAdjoint`: Stacks 0E5V (2).
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -34,7 +41,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -49,16 +55,16 @@ presentation, `Rf_* a(𝒪_Y)` has vanishing cohomology sheaves in positive degr
 @[stacks 0E5V "(2)"]
 theorem isLE_derivedModulePushforward_affineRightAdjoint (hf : IsProper B S hS f.hom)
     (hfl : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.1) :
+    (hY : IsAffineSpace B S hS Y.obj) :
     ((derivedModulePushforward B S hS f).obj
       ((affineRightAdjoint hZ f hfp hY).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj).IsLE 0 := by
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj).IsLE 0 := by
   let R := derivedModulePushforward B S hS f
-  let OY := derivedStructureSheaf B S hS Y.1 Y.2
+  let OY := derivedStructureSheaf B S hS Y.obj Y.property
   let ω := (affineRightAdjoint hZ f hfp hY).obj OY
   let OX : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
     (DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _)
-  have hOX : QcohDerived B S hS X OX := (derivedStructureSheaf B S hS X.1 X.2).property
+  have hOX : QcohDerived B S hS X OX := (derivedStructureSheaf B S hS X.obj X.property).property
   let adj := quasicoherentDerivedRightAdjointAdjunction hZ f
     (isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hfp.2.1 hY)
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfp.2.2 hY)
@@ -73,9 +79,9 @@ theorem isLE_derivedModulePushforward_affineRightAdjoint (hf : IsProper B S hS f
   rw [DerivedCategory.isLE_iff]
   intro q hq
   obtain ⟨T₀, hT₀, ⟨i⟩⟩ := id hY
-  refine isZero_homology_of_forall_homFromUnit_eq_zero (X := Y.1) (hX := Y.2)
+  refine isZero_homology_of_forall_homFromUnit_eq_zero (X := Y.obj) (hX := Y.property)
     (chartOfIso B S hS T₀ i) (isTerminalChartOfIso T₀ i) hT₀ _ hK q fun g => ?_
-  let M : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+  let M : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
     ⟨OX⟦-q⟧, qcohDerived_shift OX (-q) hOX⟩
   let e : ((DerivedCategory.singleFunctor _ 0).obj (structureModule Y) ⟶ (R.obj ω.obj)⟦q⟧) ≃
       (R.obj OX ⟶ (DerivedCategory.singleFunctor _ (-q)).obj

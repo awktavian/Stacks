@@ -55,8 +55,6 @@ open Stacks.Sites.FreeAlgebra (underlyingPresheaf freeAlgebraSheaf freeAlgebraSh
 
 universe u
 
-attribute [local instance 5000] _root_.SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry.RingedSpaceThickening.SquareZeroAlgebraExtension
@@ -75,24 +73,24 @@ variable (P Q : SquareZeroAlgebraExtension f G)
 def pairGenerators : (Opens X.carrier)ᵒᵖ ⥤ Type u where
   obj U := {x : P.sheaf.obj.obj U × Q.sheaf.obj.obj U //
     P.reduction.hom.app U x.1 = Q.reduction.hom.app U x.2}
-  map {U V} g := TypeCat.ofHom fun x ↦ ⟨(P.sheaf.obj.map g x.1.1, Q.sheaf.obj.map g x.1.2),
-    by rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.2]⟩
+  map {U V} g := TypeCat.ofHom fun x ↦ ⟨(P.sheaf.obj.map g x.val.1, Q.sheaf.obj.map g x.val.2),
+    by rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.property]⟩
   map_id U := by
     ext x
-    · exact CategoryTheory.congr_fun (P.sheaf.obj.map_id U) x.1.1
-    · exact CategoryTheory.congr_fun (Q.sheaf.obj.map_id U) x.1.2
+    · exact CategoryTheory.congr_fun (P.sheaf.obj.map_id U) x.val.1
+    · exact CategoryTheory.congr_fun (Q.sheaf.obj.map_id U) x.val.2
   map_comp f g := by
     ext x
-    · exact CategoryTheory.congr_fun (P.sheaf.obj.map_comp f g) x.1.1
-    · exact CategoryTheory.congr_fun (Q.sheaf.obj.map_comp f g) x.1.2
+    · exact CategoryTheory.congr_fun (P.sheaf.obj.map_comp f g) x.val.1
+    · exact CategoryTheory.congr_fun (Q.sheaf.obj.map_comp f g) x.val.2
 
 /-- The first projection `𝒪'₁ ×_{𝒪_X} 𝒪'₂ ⟶ 𝒪'₁`. -/
 def pairFst : pairGenerators P Q ⟶ P.generators where
-  app U := TypeCat.ofHom fun x ↦ x.1.1
+  app U := TypeCat.ofHom fun x ↦ x.val.1
 
 /-- The second projection `𝒪'₁ ×_{𝒪_X} 𝒪'₂ ⟶ 𝒪'₂`. -/
 def pairSnd : pairGenerators P Q ⟶ Q.generators where
-  app U := TypeCat.ofHom fun x ↦ x.1.2
+  app U := TypeCat.ofHom fun x ↦ x.val.2
 
 /-- The family of generators `𝒪'₁ ×_{𝒪_X} 𝒪'₂ ⟶ 𝒪_X`. -/
 abbrev pairMap : pairGenerators P Q ⟶
@@ -102,7 +100,7 @@ abbrev pairMap : pairGenerators P Q ⟶
 /-- The two projections of `𝒪'₁ ×_{𝒪_X} 𝒪'₂` agree after reduction to `𝒪_X`. -/
 theorem pairSnd_comp_generatorsMap : pairSnd P Q ≫ Q.generatorsMap = pairMap P Q := by
   ext U x
-  exact x.2.symm
+  exact x.property.symm
 
 /-- The first projection `𝒪'₁ ×_{𝒪_X} 𝒪'₂ ⟶ 𝒪'₁` is locally surjective. -/
 instance isLocallySurjective_pairFst :
@@ -302,7 +300,7 @@ def twistApp (U : (Opens X.carrier)ᵒᵖ) : (pairRing P Q).obj.obj U →+* Q.sh
 theorem twistApp_naturality {U V : (Opens X.carrier)ᵒᵖ} (i : U ⟶ V)
     (x : (pairRing P Q).obj.obj U) :
     twistApp θ V ((pairRing P Q).obj.map i x) = Q.sheaf.obj.map i (twistApp θ U x) := by
-  show ((liftSnd P Q).hom.app V).hom ((pairRing P Q).obj.map i x) +
+  change ((liftSnd P Q).hom.app V).hom ((pairRing P Q).obj.map i x) +
       Q.incl V (derivation θ V ((pairRing P Q).obj.map i x)) =
     (Q.sheaf.obj.map i).hom (((liftSnd P Q).hom.app U).hom x +
       Q.incl U (derivation θ U x))
@@ -331,7 +329,7 @@ include hθ in
 two restriction data. -/
 theorem derivation_of_mem (U : (Opens X.carrier)ᵒᵖ)
     (x : kernelIdeal (pairPresentation P Q).hom U) :
-    derivation θ U x.1 = (presentedFst P Q).idealRestriction.app U x -
+    derivation θ U x.val = (presentedFst P Q).idealRestriction.app U x -
       (presentedSnd P Q).idealRestriction.app U x := by
   refine (congrArg (θ.val.app U) (Stacks.Sites.Conormal.conormalSequence_f_class.{u, u, u, u}
     _ _ _ _ _ _ U x).symm).trans ?_
@@ -373,7 +371,7 @@ theorem descendedTwist_app (U : (Opens X.carrier)ᵒᵖ) (x : (pairRing P Q).obj
 theorem twist_comp_reduction : twist θ ≫ Q.reduction = pairPresentation P Q := by
   apply Sheaf.hom_ext
   ext U x
-  show (Q.reduction.hom.app U).hom (((twist θ).hom.app U).hom x) = _
+  change (Q.reduction.hom.app U).hom (((twist θ).hom.app U).hom x) = _
   rw [twist_app, map_add, Q.reduction_incl, add_zero, reduction_liftSnd]
 
 /-- The morphism `𝒪'₁ ⟶ 𝒪'₂` commutes with the reductions to `𝒪_X`. -/
@@ -396,7 +394,7 @@ theorem base_comp_descendedTwist : P.base ≫ descendedTwist θ hθ = Q.base := 
     refine Eq.trans ?_ hQ
     apply Sheaf.hom_ext
     ext U a
-    show ((twist θ).hom.app U).hom (((pairCoefficient P Q).hom.app U).hom a) = _
+    change ((twist θ).hom.app U).hom (((pairCoefficient P Q).hom.app U).hom a) = _
     rw [twist_app, derivation_coefficient, Q.incl_zero, add_zero]
     rfl
   exact (congrArg (· ≫ descendedTwist θ hθ) hP).symm.trans ((Category.assoc _ _ _).trans
@@ -411,7 +409,7 @@ theorem ideal_descendedTwist_lift (U : (Opens X.carrier)ᵒᵖ) (x : (pairRing P
       P.ideal.app U ⟨_, hx⟩ := by
   have hx' := mem_kernelIdeal_pairPresentation P Q U x hx
   have h2 : ((liftSnd P Q).hom.app U).hom x ∈ kernelIdeal Q.reduction.hom U := by
-    show (Q.reduction.hom.app U).hom _ = 0
+    change (Q.reduction.hom.app U).hom _ = 0
     rw [reduction_liftSnd]
     exact hx'
   have hsplit : (⟨((descendedTwist θ hθ).hom.app U).hom (((liftFst P Q).hom.app U).hom x),
@@ -427,20 +425,20 @@ theorem ideal_descendedTwist_lift (U : (Opens X.carrier)ᵒᵖ) (x : (pairRing P
 /-- **The morphism `𝒪'₁ ⟶ 𝒪'₂` is the identity on `𝒢`.** Locally a section of the square-zero
 ideal of `𝒪'₁` is `φ₁(x)`, where this is `ideal_descendedTwist_lift`. -/
 theorem ideal_descendedTwist (U : (Opens X.carrier)ᵒᵖ) (y : kernelIdeal P.reduction.hom U) :
-    Q.ideal.app U ⟨((descendedTwist θ hθ).hom.app U).hom y.1,
+    Q.ideal.app U ⟨((descendedTwist θ hθ).hom.app U).hom y.val,
       map_mem_kernelIdeal _ (descendedTwist_comp_reduction θ hθ) U y⟩ = P.ideal.app U y := by
   refine Stacks.Sites.SqZeroPushout.eq_of_locally_eq (Stacks.SheafOfModules.isSheaf_forget G)
-    (Presheaf.imageSieve_mem _ (liftFst P Q).hom y.1) _ _ fun V g hg ↦ ?_
+    (Presheaf.imageSieve_mem _ (liftFst P Q).hom y.val) _ _ fun V g hg ↦ ?_
   obtain ⟨x, hx⟩ := hg
   have hxk : ((liftFst P Q).hom.app (op V)).hom x ∈ kernelIdeal P.reduction.hom (op V) := by
-    rw [show ((liftFst P Q).hom.app (op V)).hom x = (P.sheaf.obj.map g.op).hom y.1 from hx]
-    exact Stacks.Sites.Conormal.map_kernel P.reduction.hom g.op y.2
-  show G.val.map g.op _ = G.val.map g.op _
+    rw [show ((liftFst P Q).hom.app (op V)).hom x = (P.sheaf.obj.map g.op).hom y.val from hx]
+    exact Stacks.Sites.Conormal.map_kernel P.reduction.hom g.op y.property
+  change G.val.map g.op _ = G.val.map g.op _
   rw [← Q.ideal.app_map, ← P.ideal.app_map]
   refine Eq.trans ?_ ((ideal_descendedTwist_lift θ hθ (op V) x hxk).trans
     (congrArg (P.ideal.app (op V)) (Subtype.ext hx)))
   refine congrArg (Q.ideal.app (op V)) (Subtype.ext ?_)
-  refine (NatTrans.naturality_apply (descendedTwist θ hθ).hom g.op y.1).symm.trans ?_
+  refine (NatTrans.naturality_apply (descendedTwist θ hθ).hom g.op y.val).symm.trans ?_
   exact congrArg ((descendedTwist θ hθ).hom.app (op V)).hom hx.symm
 
 /-- The morphism of extensions `𝒪'₁ ⟶ 𝒪'₂` built from a factorization `θ` of the difference of

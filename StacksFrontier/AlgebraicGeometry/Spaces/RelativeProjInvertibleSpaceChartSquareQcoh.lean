@@ -216,7 +216,7 @@ variable {s : RelativeProjSituation.{u, m}}
 the identity transport, is on the underlying modules the comparison `ρ` of the targets of
 `…InvertibleTwistingRestriction.chartTheta_square` at the datum `…ofUnitalHom s f L ψ`. -/
 theorem pointLaurentPiecePullbackHom_comp_eqToHom_hom (d : ℤ)
-    {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1) :
+    {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj) :
     (pointLaurentPiecePullbackHom L τ x d ≫
         eqToHom (congrArg (fun k => pointLaurentPieceQcoh L T' k d)
           (rfl : yoneda.map τ ≫ x = yoneda.map τ ≫ x))).hom =
@@ -233,7 +233,7 @@ spelling of `…InvertibleTwistingRestriction.chartTheta_square`**: the contract
 algebra of the twist and the relative homogeneous spectrum read through
 `s.relativeProjPoints.algebra` and `r_x` as the chart lift followed by the global morphism. -/
 theorem chartSchemeTheta_hom_heq (d : ℤ) {T : BigFppfOver s.site s.base s.containsBase}
-    (x : yoneda.obj T ⟶ X.1) (hx : (ofUnitalHom s f L ψ).locusOpen T x = ⊤) :
+    (x : yoneda.obj T ⟶ X.obj) (hx : (ofUnitalHom s f L ψ).locusOpen T x = ⊤) :
     HEq (chartSchemeTheta s f L ψ x hx d).hom
       ((Scheme.Modules.pullbackComp ((BigFppfOver.toScheme s.site s.base s.containsBase).map
           ((ofUnitalHom s f L ψ).chartSection x hx)) (s.toRelativeProj T (x ≫ f.hom) :
@@ -269,7 +269,7 @@ square of `…RelativeProjSituation.toRelativeProj`, the inverse contraction and
 piece of `…RelativeProjSituation.pointTwistComparison`, with the graded algebras read through
 `s.relativeProjPoints.algebra`. -/
 theorem twistPieceComparison_hom_hom_heq {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (n : ℤ) :
@@ -332,7 +332,7 @@ theorem twistPieceComparison_hom_hom_heq {U V : BigFppfOver s.site s.base s.cont
 `v` and the morphism `y` of base changes on the two sides as separate variables, equal (`u`, `v`)
 or heterogeneously equal (`y`): the two sides may then spell them differently. -/
 theorem twistPieceComparison_hom_hom_heq_of_eq {U V : BigFppfOver s.site s.base s.containsBase}
-    {u₁ u₂ : yoneda.obj U ⟶ s.space.1} {v₁ v₂ : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
+    {u₁ u₂ : yoneda.obj U ⟶ s.space.obj} {v₁ v₂ : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
     {hv₁ : yoneda.map k ≫ u₁ = v₁} {hv₂ : yoneda.map k ≫ u₂ = v₂}
     {y₁ : s.relativeProjPoints.fibre V v₁ ⟶ s.relativeProjPoints.fibre U u₁}
     {y₂ : s.relativeProjPoints.fibre V v₂ ⟶ s.relativeProjPoints.fibre U u₂}
@@ -407,7 +407,7 @@ the comparison `ρ` of the targets the underlying morphism of
 `AlgebraicGeometry.Space.pointLaurentPiecePullbackHom`. -/
 theorem chartTheta_square_ofUnitalHom (d : ℤ)
     {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
-    (x : yoneda.obj T ⟶ X.1) (hx : (ofUnitalHom s f L ψ).locusOpen T x = ⊤)
+    (x : yoneda.obj T ⟶ X.obj) (hx : (ofUnitalHom s f L ψ).locusOpen T x = ⊤)
     (hx' : (ofUnitalHom s f L ψ).locusOpen T' (yoneda.map τ ≫ x) = ⊤)
     (y : s.relativeProjPoints.fibre T' ((yoneda.map τ ≫ x) ≫ f.hom) ⟶
       s.relativeProjPoints.fibre T (x ≫ f.hom))
@@ -422,8 +422,8 @@ and `x'` at `T'` with `x ∘ τ = x'`, the two sections and the two points of `Y
 hypotheses `hc`, `hv`. -/
 theorem chartSchemeTheta_square_of_eq (d : ℤ)
     {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
-    (x : yoneda.obj T ⟶ X.1) (hx : (ofUnitalHom s f L ψ).locusOpen T x = ⊤)
-    (x' : yoneda.obj T' ⟶ X.1) (hx' : (ofUnitalHom s f L ψ).locusOpen T' x' = ⊤)
+    (x : yoneda.obj T ⟶ X.obj) (hx : (ofUnitalHom s f L ψ).locusOpen T x = ⊤)
+    (x' : yoneda.obj T' ⟶ X.obj) (hx' : (ofUnitalHom s f L ψ).locusOpen T' x' = ⊤)
     (e : yoneda.map τ ≫ x = x')
     (y : s.relativeProjPoints.fibre T' (x' ≫ f.hom) ⟶ s.relativeProjPoints.fibre T (x ≫ f.hom))
     (hy : s.relativeProjPoints.LiesOver y τ)

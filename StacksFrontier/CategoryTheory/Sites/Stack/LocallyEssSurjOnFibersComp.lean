@@ -118,7 +118,7 @@ theorem locallyEssSurjOnFibers_congr
     refine ⟨R, hR, fun V f hf => ?_⟩ <;> obtain ⟨x, ⟨ex⟩⟩ := hloc f hf <;>
     have e₀ : (Functor.Fiber.mapOfComp X.p Y.p F.toFunctor F.w V).obj x ≅
         (Functor.Fiber.mapOfComp X.p Y.p G.toFunctor G.w V).obj x :=
-      Functor.Fiber.isoMk (e.app x.1) (he x.1 x.2)
+      Functor.Fiber.isoMk (e.app x.val) (he x.val x.property)
   exacts [⟨x, ⟨e₀.symm ≪≫ ex⟩⟩, ⟨x, ⟨e₀ ≪≫ ex⟩⟩]
 
 /-- **A strongly cartesian morphism exhibits its domain as the chosen pullback.** Given an object
@@ -130,14 +130,14 @@ This is how a local preimage produced by a construction rather than by the chose
 turned into the datum that `CategoryTheory.Functor.LocallyEssSurjOnFibers` asks for. -/
 noncomputable def fiberIsoPullbackFiber {𝒮 : Type u₁} [Category.{v₁} 𝒮] {𝒳 : Type u₂}
     [Category.{v₂} 𝒳] (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {U V : 𝒮} (x : p.Fiber U) (f : V ⟶ U)
-    (w : p.Fiber V) (ψ : w.1 ⟶ x.1) (hψ : p.IsStronglyCartesian f ψ) :
+    (w : p.Fiber V) (ψ : w.val ⟶ x.val) (hψ : p.IsStronglyCartesian f ψ) :
     w ≅ pullbackFiber p x f := by
   have := hψ
   have hbase : f = (Iso.refl V).hom ≫ f := by simp
   refine Fiber.isoMk
-    (IsStronglyCartesian.domainIsoOfBaseIso p hbase (IsPreFibered.pullbackMap x.2 f) ψ) ?_
-  rw [IsStronglyCartesian.domainIsoOfBaseIso_hom p hbase (IsPreFibered.pullbackMap x.2 f) ψ]
-  simpa using IsStronglyCartesian.map_isHomLift p f (IsPreFibered.pullbackMap x.2 f) hbase ψ
+    (IsStronglyCartesian.domainIsoOfBaseIso p hbase (IsPreFibered.pullbackMap x.property f) ψ) ?_
+  rw [IsStronglyCartesian.domainIsoOfBaseIso_hom p hbase (IsPreFibered.pullbackMap x.property f) ψ]
+  simpa using IsStronglyCartesian.map_isHomLift p f (IsPreFibered.pullbackMap x.property f) hbase ψ
 
 end CategoryTheory.Functor
 

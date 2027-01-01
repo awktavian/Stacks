@@ -34,6 +34,10 @@ global function `g` (`AlgebraicGeometry.Scheme.Hom.bijective_globalFunctionClass
 * [Stacks Project, Tag 0G8I](https://stacks.math.columbia.edu/tag/0G8I)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open scoped Stacks.StandardDerivedModel Stacks.Topology.SheafTensorAdditiveOnOpens

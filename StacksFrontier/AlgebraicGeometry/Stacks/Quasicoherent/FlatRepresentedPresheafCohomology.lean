@@ -46,6 +46,10 @@ of `A` is zero.
 * [Stacks Project, Tag 0775](https://stacks.math.columbia.edu/tag/0775)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite
@@ -195,7 +199,7 @@ theorem ext_freeAbelianSheaf_eq_zero_of_flatRepresented (hτ : τ = .etale ∨ �
       Functor.isZero _ fun x => @AddCommGrpCat.isZero_of_subsingleton _ (hA _ x.unop.property)
     exact (IsZero.iff_id_eq_zero _).2 (Sheaf.hom_ext (hz'.eq_of_src _ _))
   exact (AddCommGrpCat.subsingleton_of_isZero ((iso.app A).isZero_iff.2
-    (Functor.map_isZero (extFunctorObj ((Presheaf.freeAbelianSheaf
+    (Functor.map_isZero (extFunctorObj ((Presheaf.freeAbelianSheaf.{u + 1}
       (subsiteTopology B S hS 𝒳.val.val.p (B.baseTopology τ)
         (FlatFppf.objectProperty B S hS 𝒳))).obj
           ((FlatFppf.objectProperty B S hS 𝒳).ι.op ⋙ G)) n) hz))).elim e 0

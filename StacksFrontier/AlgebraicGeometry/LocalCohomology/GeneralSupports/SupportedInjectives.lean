@@ -177,7 +177,7 @@ lemma supportedModule_has_ambientInjective_envelope
     (X : ModulesSupportedIn.{u, max u v} R T) :
     ∃ (J : ModuleCat.{max u v} R),
       supportModuleProperty.{u, max u v} R T J ∧
-      ∃ (i : X.1 ⟶ J), Mono i ∧ CategoryTheory.Injective (ModuleCat.of R (↑J)) :=
+      ∃ (i : X.obj ⟶ J), Mono i ∧ CategoryTheory.Injective (ModuleCat.of R (↑J)) :=
   exists_injective_supported_envelope.{u, v} T hT X
 
 end Module

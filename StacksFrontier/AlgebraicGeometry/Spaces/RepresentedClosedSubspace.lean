@@ -77,7 +77,14 @@ declaration.
 
 ## What this leaves owed
 
-This is the dictionary, not the kernel step of clause (2) of `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/LocalCompleteIntersection/Conormal.lean` in
+The comparison `AlgebraicGeometry.Space.RepresentableConormalSheafComparison` itself is proved,
+by another route, as `AlgebraicGeometry.Space.representableConormalSheafComparison`, from
+`AlgebraicGeometry.Space.isFiniteLocallyFreeOnSite_conormalSheaf_of_scheme` of
+`StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/RepresentableConormal.lean`; what follows is
+what this file's own route would still need.
+
+This is the dictionary, not the kernel step of clause (2) of
+`Conormal.lean` in
 `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/LocalCompleteIntersection/`.
 `AlgebraicGeometry.Space.definingIdealSheafIsoKernel` presents the defining ideal sheaf of `Z` as
 the kernel of `AlgebraicGeometry.Space.structureProjection`, which is
@@ -118,20 +125,20 @@ representable algebraic space.**  The inclusion `Z ⟶ yoneda.obj T` is a closed
 relatively representable, so its base change along the identity of `yoneda.obj T` is represented;
 this is the representing object. -/
 noncomputable def representingObj : BigFppfOver B S hS :=
-  Z.2.2.rep.pullback (𝟙 (yoneda.obj T))
+  Z.property.2.rep.pullback (𝟙 (yoneda.obj T))
 
 /-- **The representing morphism of a closed subspace of a representable algebraic space**: the
 morphism of the big fppf category over `S` from `AlgebraicGeometry.Space.representingObj` to `T`
 produced by the representability of the inclusion `Z ⟶ yoneda.obj T` at the identity chart. -/
 noncomputable def representingHom : representingObj B S hS T Z ⟶ T :=
-  Z.2.2.rep.snd (𝟙 (yoneda.obj T))
+  Z.property.2.rep.snd (𝟙 (yoneda.obj T))
 
 /-- The representing morphism is the base change along the identity chart whose defining ideal
 sheaf `AlgebraicGeometry.Space.definingIdealOfHom_obj_selfChart_eq_openChartIdeal` compares with
 the ideal sheaf of the closed subspace: the identity chart of a representable presheaf is the
 identity. -/
 theorem rep_snd_selfChart_eq_representingHom :
-    Z.2.2.rep.snd (selfChart B S hS T).1.hom = representingHom B S hS T Z := rfl
+    Z.property.2.rep.snd (selfChart B S hS T).obj.hom = representingHom B S hS T Z := rfl
 
 /-- **The morphism of schemes underlying the representing morphism is a closed immersion.**  It
 is a represented base change of the closed immersion `Z ⟶ yoneda.obj T`, and every represented
@@ -140,7 +147,7 @@ definition of Stacks 02YU (3). -/
 theorem isClosedImmersion_map_representingHom :
     _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (representingHom B S hS T Z)) :=
-  Z.2.2.property_snd (𝟙 (yoneda.obj T))
+  Z.property.2.property_snd (𝟙 (yoneda.obj T))
 
 /-- `AlgebraicGeometry.Space.isClosedImmersion_map_representingHom` in the spelling the small
 étale machinery of the big étale site carried by the same category of schemes uses. -/
@@ -165,8 +172,9 @@ theorem isAffineHom_schemeHom_representingHom :
 represented**, by `AlgebraicGeometry.Space.representingObj`: the base-change projection of the
 representability square of the inclusion at the identity is an isomorphism. -/
 noncomputable def representingIso :
-    yoneda.obj (representingObj B S hS T Z) ≅ Z.1.toFunctor :=
-  @asIso _ _ _ _ (Z.2.2.rep.fst (𝟙 (yoneda.obj T))) (isIso_rep_fst_id B S hS Z.1 Z.2)
+    yoneda.obj (representingObj B S hS T Z) ≅ Z.val.toFunctor :=
+  @asIso _ _ _ _ (Z.property.2.rep.fst (𝟙 (yoneda.obj T))) (isIso_rep_fst_id B S hS Z.val
+      Z.property)
 
 /-- **A closed subspace of a representable algebraic space is isomorphic, as an algebraic space
 over `S`, to the algebraic space represented by `AlgebraicGeometry.Space.representingObj`.**  The
@@ -175,7 +183,7 @@ subcategory of algebraic spaces, that subcategory being full. -/
 noncomputable def representedSubspaceIso :
     (⟨yoneda.obj (representingObj B S hS T Z),
         isAlgebraicSpace_yoneda B S hS (representingObj B S hS T Z)⟩ :
-      AlgebraicSpaces B S hS) ≅ ⟨Z.1.toFunctor, Z.2.1⟩ :=
+      AlgebraicSpaces B S hS) ≅ ⟨Z.val.toFunctor, Z.property.1⟩ :=
   ObjectProperty.isoMk _ (representingIso B S hS T Z)
 
 /-- **The dictionary: the represented morphism of the representing morphism of a closed subspace
@@ -190,7 +198,7 @@ theorem representedSpaceMap_representingHom :
         subspaceInclusion B S hS
           ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ Z := by
   apply ObjectProperty.hom_ext
-  exact ((Z.2.2.rep.w (𝟙 (yoneda.obj T))).trans (Category.comp_id _)).symm
+  exact ((Z.property.2.rep.w (𝟙 (yoneda.obj T))).trans (Category.comp_id _)).symm
 
 /-- `AlgebraicGeometry.Space.representedSpaceMap_representingHom` solved for the inclusion: the
 inclusion of a closed subspace of a representable algebraic space is the inverse of

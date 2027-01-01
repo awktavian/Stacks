@@ -38,6 +38,14 @@ underived unit) followed by `Rπ_{X,*}` of the first map
 * `AlgebraicGeometry.BigFppfSpaceSite.isIso_derivedUnits_of_quasicoherent`: **Stacks 0DGR**.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_spacesEtaleRestriction
+attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.fppfToBigEtale_hasLeftDerivedFunctor
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -57,7 +65,7 @@ variable {S : Scheme.{u}} (T : BigFppfSpaceSite S) (E : BigEtaleSpaceSite S)
   (h : T.schemeSite = E.fppfSite)
 
 /-- `La_X^*` exists, `a_X = π_X ∘ ε_X`. -/
-instance hasLeftDerivedFunctor_fppfToSmallEtale (X : T.Spaces) :
+theorem hasLeftDerivedFunctor_fppfToSmallEtale (X : T.Spaces) :
     (pullbackOnHomotopy ((BigEtaleSpaceSite.spacesEtaleRestrictionRingedSiteHom E
       (etaleSpace T E h X)).toRingedToposSiteHom.comp (epsilonHom T E h X))).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -69,6 +77,8 @@ instance hasLeftDerivedFunctor_fppfToSmallEtale (X : T.Spaces) :
       (fppfToBigEtaleRingedHom T E h X).isMorphismOfSites
       (BigEtaleSpaceSite.spacesEtaleRestrictionRingedSiteHom E
         (etaleSpace T E h X)).isMorphismOfSites)
+
+attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.hasLeftDerivedFunctor_fppfToSmallEtale
 
 /-- **Stacks 0DGR, granted K-flat quasi-coherent models on affine algebraic spaces.** -/
 theorem isIso_derivedUnits_of_kFlatModel

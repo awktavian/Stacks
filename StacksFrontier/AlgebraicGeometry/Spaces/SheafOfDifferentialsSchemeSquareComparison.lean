@@ -320,7 +320,7 @@ site of `U` of the direct image along `k` of a module on the small étale site o
 `yoneda.obj U'`, read as the direct image along the morphism of schemes of its restriction to
 the small Zariski site of `U'`. -/
 def representedSquareComparison
-    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2) :
+    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property) :
     (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj
         ((SheafOfModules.pushforward.{u} (representedStructureMapInverse B S hS U)).obj

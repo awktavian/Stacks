@@ -169,8 +169,8 @@ The unit of the small étale restriction adjunction along `h ≫ g`, on a sectio
 the target, is the unit along `g` followed by the direct image along `g` of the unit along `h`
 and by the comparison of direct images of Stacks 03G2, part (3). -/
 theorem smallEtaleSetRestrictionAdjunction_unit_comp_app_sections
-    (Q : Sheaf (SmallEtale.topology B S hS C.1) (Type u))
-    (U : (SmallEtale B S hS C.1)ᵒᵖ) (s : Q.obj.obj U) :
+    (Q : Sheaf (SmallEtale.topology B S hS C.obj) (Type u))
+    (U : (SmallEtale B S hS C.obj)ᵒᵖ) (s : Q.obj.obj U) :
     ((smallEtaleSetRestrictionAdjunction B S hS (h ≫ g) hhg).unit.app Q).hom.app U s =
       ((smallToposMorphismTypeU_comp B S hS h g).hom.app
           ((smallEtaleSetRestriction B S hS (h ≫ g) hhg).obj Q)).hom.app U
@@ -184,7 +184,7 @@ theorem smallEtaleSetRestrictionAdjunction_unit_comp_app_sections
 /-- **The direct image of a morphism of modules, read on a section, is the geometric direct
 image of the underlying map of sheaves of sets.** -/
 theorem modulePushforward_map_val_app_geometric (f : X ⟶ Y)
-    {M₁ M₂ : Modules.{u, u} B S hS X.1 X.2} (φ : M₁ ⟶ M₂) (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+    {M₁ M₂ : Modules.{u, u} B S hS X.obj X.property} (φ : M₁ ⟶ M₂) (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ((modulePushforward B S hS f).obj M₁).val.obj V) :
     ((modulePushforward B S hS f).map φ).val.app V y =
       ((smallToposMorphismTypeU B S hS f).pushforward.map
@@ -197,7 +197,7 @@ theorem modulePushforward_map_val_app_geometric (f : X ⟶ Y)
 and codomain are the module-side spellings of the sections of the iterated direct image and of the
 direct image along the composite. -/
 noncomputable def modulePushforwardCompGeometricSection (f : X ⟶ Y) (k : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.obj X.property) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (y : ((modulePushforward B S hS f ⋙ modulePushforward B S hS k).obj N).val.obj V) :
     ((modulePushforward B S hS (f ≫ k)).obj N).val.obj V :=
   ((smallToposMorphismTypeU_comp B S hS f k).hom.app
@@ -207,7 +207,7 @@ noncomputable def modulePushforwardCompGeometricSection (f : X ⟶ Y) (k : Y ⟶
 of direct images of Stacks 03LU acts on a section of the iterated direct image by
 `AlgebraicGeometry.Space.modulePushforwardCompGeometricSection`. -/
 theorem modulePushforwardCompIso_hom_app_val_app_geometricSection (f : X ⟶ Y) (k : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.obj X.property) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (y : ((modulePushforward B S hS f ⋙ modulePushforward B S hS k).obj N).val.obj V) :
     ((modulePushforwardCompIso B S hS f k).hom.app N).val.app V y =
       modulePushforwardCompGeometricSection B S hS f k N V y :=
@@ -216,7 +216,7 @@ theorem modulePushforwardCompIso_hom_app_val_app_geometricSection (f : X ⟶ Y) 
 /-- **Iterated étale restriction is restriction along the composite chart, at a concrete
 module.**  Both sides are the pushforward of sheaves of modules along postcomposition with the
 composite chart, so the two objects are equal on the nose. -/
-theorem etaleModulePullbackComp_obj_eq (M : Modules.{u, u} B S hS C.1 C.2) :
+theorem etaleModulePullbackComp_obj_eq (M : Modules.{u, u} B S hS C.obj C.property) :
     (etaleModulePullback.{u, u} B S hS g hg ⋙
         etaleModulePullback.{u, u} B S hS h hh).obj M =
       (etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M :=
@@ -226,7 +226,7 @@ theorem etaleModulePullbackComp_obj_eq (M : Modules.{u, u} B S hS C.1 C.2) :
 restriction along the composite chart: the two restrictions are the same module, so their direct
 images are the same module. -/
 theorem modulePushforward_obj_etaleModulePullbackComp_eq
-    (M : Modules.{u, u} B S hS C.1 C.2) :
+    (M : Modules.{u, u} B S hS C.obj C.property) :
     (modulePushforward B S hS h).obj
         ((etaleModulePullback.{u, u} B S hS h hh).obj
           ((etaleModulePullback.{u, u} B S hS g hg).obj M)) =
@@ -238,7 +238,7 @@ theorem modulePushforward_obj_etaleModulePullbackComp_eq
 codomain written at the composite chart.**  This is
 `(etaleModulePullbackAdjunction B S hS h hh).unit` at `g^*M`, retyped through
 `AlgebraicGeometry.Space.modulePushforward_obj_etaleModulePullbackComp_eq`. -/
-noncomputable def etaleUnitAtCompositeChart (M : Modules.{u, u} B S hS C.1 C.2) :
+noncomputable def etaleUnitAtCompositeChart (M : Modules.{u, u} B S hS C.obj C.property) :
     (etaleModulePullback.{u, u} B S hS g hg).obj M ⟶
       (modulePushforward B S hS h).obj
         ((etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M) :=

@@ -51,6 +51,11 @@ derived adjunction are formed; the model is introduced locally where a statement
 * [Stacks Project, Tag 0FPI](https://stacks.math.columbia.edu/tag/0FPI)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward_openSubspaceHom
+attribute [local instance] AlgebraicGeometry.Space.additive_openSubspaceRestriction_hV
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -104,9 +109,6 @@ end CochainComplex.DerivedExtensionScalars
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] additive_smallEtalePullbackModules additive_smallEtalePushforwardModules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -115,19 +117,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Support
 
-variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (Z : Subfunctor X.1)
+variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (Z : Subfunctor X.obj)
   (hZ : IsClosedSubspace B S hS Z) (hfZ : IsIso (Z.fromPreimage f.hom))
 
 include hZ hfZ in
 /-- **`θ : (f_*M)_x̄ ⟶ M_ȳ` is invertible at a module supported on `|f⁻¹Z|`** when
 `f⁻¹Z ⟶ Z` is an isomorphism: the degree-zero case of Stacks 0AEQ. -/
-theorem isIso_directImageFiberMap_of_supportOfSheaf_preimage (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (hM : supportOfSheaf B S hS Y.1
+theorem isIso_directImageFiberMap_of_supportOfSheaf_preimage (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (hM : supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M) ⊆
       Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)) :
     IsIso ((directImageFiberMap B S hS f y).app M) := by
-  have hP := isClosedSubspace_preimage B S hS f.hom Z X.2 Y.2 hZ
+  have hP := isClosedSubspace_preimage B S hS f.hom Z X.property Y.property hZ
   have sq : IsPullback
       (ObjectProperty.homMk (Z.fromPreimage f.hom) :
         (⟨(Z.preimage f.hom).toFunctor, hP.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Z.toFunctor, hZ.1⟩)
@@ -143,18 +145,19 @@ theorem isIso_directImageFiberMap_of_supportOfSheaf_preimage (y : GeometricPoint
 
 /-- **Off the support of `M` the fibre of `f_*M` vanishes**, as soon as `θ` is invertible
 at `M`. -/
-theorem isZero_sheafModuleFiber_pushforwardModules (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hθ : IsIso ((directImageFiberMap B S hS f y).app M))
-    (hy : y.image ∉ supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj M)) :
+theorem isZero_sheafModuleFiber_pushforwardModules (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hθ : IsIso
+        ((directImageFiberMap B S hS f y).app M))
+    (hy : y.image ∉ supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj M)) :
     IsZero ((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
         (smallEtaleRingedTopos B S hS X).O).obj
       ((smallEtaleRingedToposHom B S hS f).pushforwardModules.obj M)) := by
   have h₀ := (ModuleCat.restrictScalars (smallEtaleStalkPullbackRingMap B S hS f y)).map_isZero
     (isZero_sheafModuleFiberOfCommRing_obj_of_not_mem B S hS Y y M hy)
   have h₁ := h₀.of_iso (asIso ((directImageFiberMap B S hS f y).app M))
   exact h₁.of_iso ((Stacks.sheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+    (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
     (smallEtaleRingedTopos B S hS X).O).mapIso
       ((pushforwardModulesIsoModulePushforward B S hS f).app M))
 
@@ -167,25 +170,25 @@ supported on a finitely presented closed subspace `Z'`, and let `J` be a complex
 `𝒪_Y`-modules with `Hⁿ(Q) ≅ Hⁿ(J)` for every `n`. At every geometric point `ȳ` the cohomology
 modules of the stalk complex `J_ȳ` are power torsion for the stalk of the ideal of `Z'`. -/
 theorem isIPowerTorsion_homology_sheafModuleFiber_of_iso (Y : AlgebraicSpaces B S hS)
-    (Z' : ClosedSubspaces B S hS Y.1) (hZ' : IsFinitePresentation B S hS Z'.1.ι)
-    (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hQ : CohomologySupportedOn B S hS Y.1 Y.2
-      (Set.range (pointsMap B S hS Z'.1.toFunctor Z'.1.ι)) Q.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
-    (e : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
-      ∀ n, (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj Q.1 ≅
+    (Z' : ClosedSubspaces B S hS Y.obj) (hZ' : IsFinitePresentation B S hS Z'.val.ι)
+    (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hQ : CohomologySupportedOn B S hS Y.obj Y.property
+      (Set.range (pointsMap B S hS Z'.val.toFunctor Z'.val.ι)) Q.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
+    (e : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
+      ∀ n, (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj Q.obj ≅
         J.homology n)
-    (y : GeometricPoint B S hS Y.1) (n : ℤ) :
+    (y : GeometricPoint B S hS Y.obj) (n : ℤ) :
     IsIPowerTorsion _
-      ((((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      ((((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           J).homology n)
       (pointStalkIdeal B S hS Y y (closedSubspaceStalkIdeal B S hS Y Z' y)) :=
   Stacks.LocalCohomology.isIPowerTorsion_of_iso
-    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapIso (e n) ≪≫
       ((StacksDraft.DerivedCategoryHomology.mapHomologicalComplexHomologyIso
-        (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+        (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
           (smallEtaleRingedTopos B S hS Y).O) (ComplexShape.up ℤ) n).app J).symm)
     (isIPowerTorsion_moduleStalk_of_geometricModuleStalk B S hS Y y _ _
       (isIPowerTorsion_geometricModuleStalk_homology_of_cohomologySupportedOn B S hS Y Z' hZ' Q
@@ -204,32 +207,36 @@ private def homologyIsoOfIsoQ {C : Type*} [Category C] [Abelian C] [HasDerivedCa
 cohomology sheaves supported on a closed subspace `W`. Then `Q` is represented by a K-injective
 complex `J` every term of which is supported on `W`. -/
 theorem exists_isKInjective_iso_of_cohomologySupportedOn (Y : AlgebraicSpaces B S hS)
-    (W : ClosedSubspaces B S hS Y.1) (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hQ : CohomologySupportedOn B S hS Y.1 Y.2 (subspacePointSet B S hS Y.1 W.1) Q.1) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
-    ∃ J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ, J.IsKInjective ∧
-      (∀ n, supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj (J.X n)) ⊆
-        subspacePointSet B S hS Y.1 W.1) ∧ Nonempty (Q.1 ≅ DerivedCategory.Q.obj J) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
-  obtain ⟨I, g, hI, hg, hinj⟩ := exists_quasiIso_isKInjective_injective_modules B S hS Y.1 Y.2
-    (DerivedCategory.Q.objPreimage Q.1)
+    (W : ClosedSubspaces B S hS Y.obj) (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj
+        Y.property)
+    (hQ : CohomologySupportedOn B S hS Y.obj Y.property
+        (subspacePointSet B S hS Y.obj W.val) Q.obj) :
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
+    ∃ J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ, J.IsKInjective ∧
+      (∀ n, supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj (J.X n)) ⊆
+        subspacePointSet B S hS Y.obj W.val) ∧ Nonempty (Q.obj ≅ DerivedCategory.Q.obj J) := by
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
+  obtain ⟨I, g, hI, hg, hinj⟩ :=
+    exists_quasiIso_isKInjective_injective_modules B S hS Y.obj Y.property
+      (DerivedCategory.Q.objPreimage Q.obj)
   let V := openComplementOfClosedSubspace B S hS Y W
-  have hVW : Set.range (pointsMap B S hS V.1.toFunctor V.1.ι) =
-      (subspacePointSet B S hS Y.1 W.1)ᶜ :=
+  have hVW : Set.range (pointsMap B S hS V.val.toFunctor V.val.ι) =
+      (subspacePointSet B S hS Y.obj W.val)ᶜ :=
     subspacePointSet_openComplement B S hS Y W
-  let eI : Q.1 ≅ DerivedCategory.Q.obj I :=
-    (DerivedCategory.Q.objObjPreimageIso Q.1).symm ≪≫ asIso (DerivedCategory.Q.map g)
-  have hacyc := acyclic_openSubspaceRestriction_of_isZero B S hS V.1 V.2 I fun n ↦ by
-    refine isZero_openSubspaceRestriction_of_disjoint B S hS V.1 V.2 _ ?_
+  let eI : Q.obj ≅ DerivedCategory.Q.obj I :=
+    (DerivedCategory.Q.objObjPreimageIso Q.obj).symm ≪≫ asIso (DerivedCategory.Q.map g)
+  have hacyc := acyclic_openSubspaceRestriction_of_isZero B S hS V.val V.property I fun n ↦ by
+    refine isZero_openSubspaceRestriction_of_disjoint B S hS V.val V.property _ ?_
     rw [hVW]
     exact Set.disjoint_compl_right_iff_subset.mpr
-      ((supportOfSheaf_toSheaf_subset_of_epi B S hS Y (homologyIsoOfIsoQ eI n).hom).trans (hQ n))
-  have hι := quasiIso_sectionsOffOpen_ι B S hS V.1 V.2 I hacyc
-  refine ⟨_, isKInjective_sectionsOffOpen B S hS V.1 V.2 I, fun n ↦ ?_,
+      ((@supportOfSheaf_toSheaf_subset_of_epi B S hS Y _ _ (homologyIsoOfIsoQ eI n).hom
+        (IsIso.epi_of_iso _)).trans (hQ n))
+  have hι := quasiIso_sectionsOffOpen_ι B S hS V.val V.property I hacyc
+  refine ⟨_, isKInjective_sectionsOffOpen B S hS V.val V.property I, fun n ↦ ?_,
     ⟨eI ≪≫ (asIso (DerivedCategory.Q.map
       (Stacks.Injectives.SectionsKilledByRestriction.sectionsShortComplex
-        (openSubspacePushforwardAdjunction B S hS V.1 V.2) I).f)).symm⟩⟩
-  have h := disjoint_supportOfSheaf_sectionsOffOpen B S hS V.1 V.2 (I.X n)
+        (openSubspacePushforwardAdjunction B S hS V.val V.property) I).f)).symm⟩⟩
+  have h := disjoint_supportOfSheaf_sectionsOffOpen B S hS V.val V.property (I.X n)
   rw [hVW] at h
   exact Set.disjoint_compl_right_iff_subset.mp h
 
@@ -251,12 +258,12 @@ theorem pullbackAdjPushforwardMapHomotopy_counit_app_quotient
 /-- **The stalk at `ȳ` of the degreewise counit `f^*f_*J ⟶ J` is invertible in the derived
 category** when `θ` is invertible in every degree of `J` and the action map
 `𝒪_{Y,ȳ} ⊗ J_ȳ ⟶ J_ȳ` is a quasi-isomorphism. -/
-theorem isIso_geometricDerivedStalk_map_Qh_map_ringedToposCounit (y : GeometricPoint B S hS Y.1)
+theorem isIso_geometricDerivedStalk_map_Qh_map_ringedToposCounit (y : GeometricPoint B S hS Y.obj)
     (J : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
     (hθ : ∀ n : ℤ, IsIso ((directImageFiberMap B S hS f y).app (J.X n)))
     (hc : QuasiIso ((NatTrans.mapHomologicalComplex (ModuleCat.extendRestrictScalarsAdj.{u}
         (smallEtaleStalkPullbackRingMap B S hS f y)).counit (ComplexShape.up ℤ)).app
-      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj J))) :
     letI := HasDerivedCategory.standard
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
@@ -265,7 +272,7 @@ theorem isIso_geometricDerivedStalk_map_Qh_map_ringedToposCounit (y : GeometricP
         (smallEtaleRingedToposHom B S hS f)).counit.app
           ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj J)))) := by
   rw [pullbackAdjPushforwardMapHomotopy_counit_app_quotient]
-  exact ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+  exact ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
     (smallEtaleRingedTopos B S hS Y).O).isIso_mapDerivedCategory_map_Qh_map_quotient_map_iff
       _).2
     (quasiIso_sheafModuleFiber_ringedToposCounit B S hS f y J hθ hc)
@@ -281,17 +288,17 @@ adjunction is an isomorphism. -/
 theorem isIso_derivedAdjunction_counit_app_of_forall_geometricPoint
     (J : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
     [J.IsKInjective]
-    (ha : ∀ y : GeometricPoint B S hS Y.1, IsIso ((geometricDerivedStalk B S hS y).map
+    (ha : ∀ y : GeometricPoint B S hS Y.obj, IsIso ((geometricDerivedStalk B S hS y).map
       ((smallEtaleDerivedModulePullbackComparison B S hS f).app
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
           (((smallEtaleRingedToposHom B S hS f).pushforwardModules.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj J)))))
-    (hθ : ∀ (y : GeometricPoint B S hS Y.1) (n : ℤ),
+    (hθ : ∀ (y : GeometricPoint B S hS Y.obj) (n : ℤ),
       IsIso ((directImageFiberMap B S hS f y).app (J.X n)))
-    (hc : ∀ y : GeometricPoint B S hS Y.1,
+    (hc : ∀ y : GeometricPoint B S hS Y.obj,
       QuasiIso ((NatTrans.mapHomologicalComplex (ModuleCat.extendRestrictScalarsAdj.{u}
         (smallEtaleStalkPullbackRingMap B S hS f y)).counit (ComplexShape.up ℤ)).app
-      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj J))) :
     letI := HasDerivedCategory.standard
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
@@ -312,7 +319,7 @@ section Inputs
 
 open CochainComplex.DerivedExtensionScalars
 
-variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (Z : Subfunctor X.1)
+variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (Z : Subfunctor X.obj)
   (hZ : IsClosedSubspace B S hS Z) (hfZ : IsIso (Z.fromPreimage f.hom))
   (hflat : ∀ p : points B S hS (Z.preimage f.hom).toFunctor,
     IsFlatAt B S hS f.hom (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι p))
@@ -322,14 +329,14 @@ include hZ hfZ in
 vanishes termwise. -/
 theorem isZero_sheafModuleFiber_pushforwardModules_X_of_supported
     (J : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
-    (hsupp : ∀ n, supportOfSheaf B S hS Y.1
+    (hsupp : ∀ n, supportOfSheaf B S hS Y.obj
       ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj (J.X n)) ⊆
         Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι))
-    (y : GeometricPoint B S hS Y.1)
+    (y : GeometricPoint B S hS Y.obj)
     (hy : y.image ∉ Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι))
     (n : ℤ) :
     IsZero ((((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (((smallEtaleRingedToposHom B S hS f).pushforwardModules.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj J)).X n) :=
@@ -343,10 +350,10 @@ supported on `|f⁻¹Z|`, granted the stalk formula for derived pullbacks. -/
 theorem isIso_geometricDerivedStalk_map_comparison_of_supported
     (H : DerivedPullbackStalkComparisonStatement B S hS)
     (J : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
-    (hsupp : ∀ n, supportOfSheaf B S hS Y.1
+    (hsupp : ∀ n, supportOfSheaf B S hS Y.obj
       ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj (J.X n)) ⊆
         Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι))
-    (y : GeometricPoint B S hS Y.1) :
+    (y : GeometricPoint B S hS Y.obj) :
     IsIso ((geometricDerivedStalk B S hS y).map
       ((smallEtaleDerivedModulePullbackComparison B S hS f).app
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
@@ -366,19 +373,19 @@ include hZ hfZ hflat in
 supported on `|f⁻¹Z|` representing `Q`. -/
 theorem quasiIso_extendRestrictScalarsAdj_counit_sheafModuleFiber_of_supported
     (hZfp : IsFinitePresentation B S hS Z.ι)
-    (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hQ : CohomologySupportedOn B S hS Y.1 Y.2
-      (Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)) Q.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
-    (e : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
-      ∀ n, (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj Q.1 ≅
+    (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hQ : CohomologySupportedOn B S hS Y.obj Y.property
+      (Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)) Q.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
+    (e : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
+      ∀ n, (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj Q.obj ≅
         J.homology n)
-    (hsupp : ∀ n, supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj (J.X n)) ⊆
+    (hsupp : ∀ n, supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj (J.X n)) ⊆
       Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι))
-    (y : GeometricPoint B S hS Y.1) :
+    (y : GeometricPoint B S hS Y.obj) :
     QuasiIso ((NatTrans.mapHomologicalComplex (ModuleCat.extendRestrictScalarsAdj.{u}
         (smallEtaleStalkPullbackRingMap B S hS f y)).counit (ComplexShape.up ℤ)).app
-      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj J)) := by
   by_cases hy : y.image ∈
     Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)
@@ -401,18 +408,18 @@ include hZ hfZ hflat in
 `|f⁻¹Z|`** is an isomorphism, granted the stalk formula for derived pullbacks. -/
 theorem isIso_derivedAdjunction_counit_app_of_supported_representative
     (H : DerivedPullbackStalkComparisonStatement B S hS) (hZfp : IsFinitePresentation B S hS Z.ι)
-    (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hQ : CohomologySupportedOn B S hS Y.1 Y.2
-      (Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)) Q.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (hJ : J.IsKInjective)
-    (hsupp : ∀ n, supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj (J.X n)) ⊆
+    (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hQ : CohomologySupportedOn B S hS Y.obj Y.property
+      (Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)) Q.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (hJ : J.IsKInjective)
+    (hsupp : ∀ n, supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj (J.X n)) ⊆
       Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι))
-    (e : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
-      Q.1 ≅ DerivedCategory.Q.obj J) :
+    (e : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
+      Q.obj ≅ DerivedCategory.Q.obj J) :
     IsIso ((Stacks.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction
-      (smallEtaleRingedToposHom B S hS f)).counit.app Q.1) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
-  have e' : Q.1 ≅ DerivedCategory.Qh.obj
+      (smallEtaleRingedToposHom B S hS f)).counit.app Q.obj) := by
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
+  have e' : Q.obj ≅ DerivedCategory.Qh.obj
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj J) :=
     e ≪≫ ((DerivedCategory.quotientCompQhIso _).app J).symm
   have : CochainComplex.IsKInjective

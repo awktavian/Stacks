@@ -68,8 +68,8 @@ include hred in
 /-- A morphism of sheaves of rings over `𝒪_X` carries the square-zero ideal into the square-zero
 ideal. -/
 theorem map_mem_kernelIdeal (U : (Opens X.carrier)ᵒᵖ) (y : kernelIdeal P.reduction.hom U) :
-    (N.hom.app U).hom y.1 ∈ kernelIdeal P'.reduction.hom U :=
-  kernelIdeal_le_comap P.reduction.hom P'.reduction.hom N.hom (hom_of_comp_eq hred) U y.2
+    (N.hom.app U).hom y.val ∈ kernelIdeal P'.reduction.hom U :=
+  kernelIdeal_le_comap P.reduction.hom P'.reduction.hom N.hom (hom_of_comp_eq hred) U y.property
 
 /-- The map `f⁻¹𝒪_S[ℰ] ⟶ f⁻¹𝒪_S[ℰ']` induced by a morphism of families of generators. -/
 abbrev generatorsMap : freeAlgebraSheaf (Opens.grothendieckTopology X.carrier)
@@ -116,12 +116,12 @@ homomorphism of the first is that of the second precomposed with the map of cono
 sheaves. -/
 theorem conormalToIdeal_eq_comp
     (hideal : ∀ (U : (Opens X.carrier)ᵒᵖ) (y : kernelIdeal P.reduction.hom U),
-      P'.ideal.app U ⟨(N.hom.app U).hom y.1, map_mem_kernelIdeal P P' N hred U y⟩ =
+      P'.ideal.app U ⟨(N.hom.app U).hom y.val, map_mem_kernelIdeal P P' N hred U y⟩ =
         P.ideal.app U y) :
     P.conormalToIdeal = conormalMap h hα ≫ P'.conormalToIdeal := by
   refine conormal_hom_ext.{u, u, u, u} (generatorsPresentation f E α) G (fun U x ↦ ?_)
   refine (conormalDesc_toAssociatedModule.{u, u, u, u} _ G P.idealRestriction U x).trans ?_
-  show _ = P'.conormalToIdeal.val.app U ((conormalMap h hα).val.app U _)
+  change _ = P'.conormalToIdeal.val.app U ((conormalMap h hα).val.app U _)
   refine Eq.trans ?_ (congrArg (P'.conormalToIdeal.val.app U)
     (Stacks.Sites.Conormal.conormalSheafMapOfFac_toAssociatedModule.{u, u, u, u}
       (Opens.grothendieckTopology X.carrier) X.sheaf _ _ _ _ _ _ U _)).symm
@@ -129,7 +129,7 @@ theorem conormalToIdeal_eq_comp
     P'.idealRestriction U _).symm
   refine (hideal U ⟨_, P.lift_mem_kernelIdeal U x⟩).symm.trans ?_
   refine congrArg (P'.ideal.app U) (Subtype.ext ?_)
-  exact congrArg (fun t ↦ (t.hom.app U).hom x.1) (lift_comp_eq P P' h N hbase hgen)
+  exact congrArg (fun t ↦ (t.hom.app U).hom x.val) (lift_comp_eq P P' h N hbase hgen)
 
 section Derived
 
@@ -182,7 +182,7 @@ extensions carrying the lift of `ℰ` to the lift of `ℰ'`, the two classes in
 `Ext¹_{𝒪_X}(𝖭𝖫_{X/S}, 𝒢)` agree. -/
 theorem extClass_eq_of_hom
     (hideal : ∀ (U : (Opens X.carrier)ᵒᵖ) (y : kernelIdeal P.reduction.hom U),
-      P'.ideal.app U ⟨(N.hom.app U).hom y.1, map_mem_kernelIdeal P P' N hred U y⟩ =
+      P'.ideal.app U ⟨(N.hom.app U).hom y.val, map_mem_kernelIdeal P P' N hred U y⟩ =
         P.ideal.app U y) :
     P.extClass = P'.extClass := by
   have hnat := Stacks.SheafOfModules.naiveCotangentComplexComparison_naturality.{u, u, u, u}

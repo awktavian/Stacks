@@ -89,7 +89,11 @@ omit [Presheaf.IsLocallySurjective J p.hom] in
 include hψ in
 /-- `ψ` kills the kernel of `p`, on underlying sheaves of abelian groups. -/
 theorem kernel_ι_ringSheafAbMap :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     kernel.ι (ringSheafAbMap J p) ≫ ringSheafAbMap J ψ = 0 := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ext U x
   have hx : p.hom.app U ((kernel.ι (ringSheafAbMap J p)).hom.app U x) = 0 :=
     ConcreteCategory.congr_hom
@@ -98,6 +102,8 @@ theorem kernel_ι_ringSheafAbMap :
 
 /-- The underlying map of abelian groups of the descended homomorphism. -/
 noncomputable def descendRingHomAb : ringSheafAb J Q ⟶ ringSheafAb J R :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := epi_ringSheafAbMap p
   (Abelian.epiIsCokernelOfKernel (Fork.ofι (kernel.ι (ringSheafAbMap J p)) (kernel.condition _))
     (kernelIsKernel (ringSheafAbMap J p))).desc
@@ -107,6 +113,8 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
 /-- The descended map of abelian groups factors `ψ` through `p`. -/
 theorem ringSheafAbMap_descendRingHomAb :
     ringSheafAbMap J p ≫ descendRingHomAb p ψ hψ = ringSheafAbMap J ψ :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := epi_ringSheafAbMap p
   (Abelian.epiIsCokernelOfKernel (Fork.ofι (kernel.ι (ringSheafAbMap J p)) (kernel.condition _))
     (kernelIsKernel (ringSheafAbMap J p))).fac _ WalkingParallelPair.one

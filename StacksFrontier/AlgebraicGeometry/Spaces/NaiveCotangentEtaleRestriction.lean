@@ -82,6 +82,9 @@ on which one is found.
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -108,21 +111,23 @@ noncomputable def etaleModuleRestriction (p : U ⟶ X) (hp : IsEtale B S hS p.ho
       _root_.SheafOfModules.{u + 1}
         (Stacks.SheafOfModules.Tensor.ringSheaf.{u + 1, u, u} (smallEtaleRingedTopos B S hS U).O) :=
   Stacks.Sites.Conormal.ringSheafModuleRestriction.{u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)
       (smallEtalePostcomp B S hS p hp) (smallEtaleRingedTopos B S hS X).O ⋙
     _root_.SheafOfModules.restrictScalars.{u + 1}
       (underlyingRingHomOfSite.{u, u + 1, u} (etaleRestrictionStructureSheafIso B S hS p hp).inv)
 
 /-- Restriction to `U_étale` is additive: on sections it is the identity of the abelian
 groups of sections over the objects of the form `W ⟶ U ⟶ X`. -/
-instance etaleModuleRestriction_additive (p : U ⟶ X) (hp : IsEtale B S hS p.hom) :
+theorem etaleModuleRestriction_additive (p : U ⟶ X) (hp : IsEtale B S hS p.hom) :
     (etaleModuleRestriction B S hS p hp).Additive :=
   inferInstanceAs (Stacks.Sites.Conormal.ringSheafModuleRestriction.{u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)
       (smallEtalePostcomp B S hS p hp) (smallEtaleRingedTopos B S hS X).O ⋙
     _root_.SheafOfModules.restrictScalars.{u + 1}
       (underlyingRingHomOfSite.{u, u + 1, u}
         (etaleRestrictionStructureSheafIso B S hS p hp).inv)).Additive
+
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleRestriction_additive
 
 /-- **The identification of the base rings** `(f⁻¹𝒪_Y)|_{U_étale} ≅ g⁻¹𝒪_V`, for a commuting
 square `p ≫ f = g ≫ q` of algebraic spaces with `p` and `q` étale: restriction to `U_étale` is
@@ -132,11 +137,11 @@ square and the clause `q⁻¹𝒪_Y = 𝒪_V` of Stacks 03LV,
 noncomputable def etaleRestrictionNaiveBaseRingIso {p : U ⟶ X} {f : X ⟶ Y} {g : U ⟶ V}
     {q : V ⟶ Y} (h : p ≫ f = g ≫ q) (hp : IsEtale B S hS p.hom) (hq : IsEtale B S hS q.hom) :
     ((smallEtalePostcomp B S hS p hp).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)).obj
+          (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)).obj
         ((smallEtaleInverseImageRing B S hS f).obj (smallEtaleRingedTopos B S hS Y).O) ≅
       (smallEtaleInverseImageRing B S hS g).obj (smallEtaleRingedTopos B S hS V).O :=
-  (inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.1)
-      (SmallEtale.topology B S hS X.1) (smallEtalePostcomp B S hS p hp)
+  (inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.obj)
+      (SmallEtale.topology B S hS X.obj) (smallEtalePostcomp B S hS p hp)
       (smallEtaleRingedToposHom B S hS p).toToposHom
       (smallToposMorphismTypeU_inverseImageIso B S hS p hp)
       ((smallEtaleInverseImageRing B S hS f).obj (smallEtaleRingedTopos B S hS Y).O)).symm ≪≫
@@ -148,13 +153,13 @@ structure map `f⁻¹𝒪_Y ⟶ 𝒪_X` to the structure map `g⁻¹𝒪_V ⟶ �
 theorem etaleRestrictionNaiveBaseRingIso_fSharp {p : U ⟶ X} {f : X ⟶ Y} {g : U ⟶ V}
     {q : V ⟶ Y} (h : p ≫ f = g ≫ q) (hp : IsEtale B S hS p.hom) (hq : IsEtale B S hS q.hom) :
     ((smallEtalePostcomp B S hS p hp).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)).map
+          (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)).map
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImage ≫
         (etaleRestrictionStructureSheafIso B S hS p hp).hom =
       (etaleRestrictionNaiveBaseRingIso B S hS h hp hq).hom ≫
         (smallEtaleRingedToposHom B S hS g).fSharpInverseImage := by
-  have h₁ := inverseImageCommRingRestrictionIso_inv_naturality (SmallEtale.topology B S hS U.1)
-    (SmallEtale.topology B S hS X.1) (smallEtalePostcomp B S hS p hp)
+  have h₁ := inverseImageCommRingRestrictionIso_inv_naturality (SmallEtale.topology B S hS U.obj)
+    (SmallEtale.topology B S hS X.obj) (smallEtalePostcomp B S hS p hp)
     (smallEtaleRingedToposHom B S hS p).toToposHom
     (smallToposMorphismTypeU_inverseImageIso B S hS p hp)
     (smallEtaleRingedToposHom B S hS f).fSharpInverseImage
@@ -191,23 +196,23 @@ noncomputable def naiveCotangentEtaleRestrictionIso {p : U ⟶ X} {f : X ⟶ Y} 
         (etaleRestrictionStructureSheafIso B S hS p hp).inv)).mapHomologicalComplex
       (ComplexShape.up ℤ)).mapIso
     (Stacks.SheafOfModules.restrictionNaiveCotangentComplexIso.{u, u + 1, u, u}
-      (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)
       (smallEtalePostcomp B S hS p hp) (smallEtaleRingedToposHom B S hS p).toToposHom
       (smallToposMorphismTypeU_inverseImageIso B S hS p hp)
       ((smallEtaleInverseImageRing B S hS f).obj (smallEtaleRingedTopos B S hS Y).O)
       (smallEtaleRingedTopos B S hS X).O (smallEtaleRingedToposHom B S hS f).fSharpInverseImage) ≪≫
     (Stacks.SheafOfModules.naiveCotangentComplexIsoOfSquare.{u, u + 1, u, u}
-      (SmallEtale.topology B S hS U.1)
+      (SmallEtale.topology B S hS U.obj)
       ((smallEtaleInverseImageRing B S hS g).obj (smallEtaleRingedTopos B S hS V).O)
       (smallEtaleRingedTopos B S hS U).O (smallEtaleRingedToposHom B S hS g).fSharpInverseImage
       (((smallEtalePostcomp B S hS p hp).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)).obj
+          (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)).obj
         ((smallEtaleInverseImageRing B S hS f).obj (smallEtaleRingedTopos B S hS Y).O))
       (((smallEtalePostcomp B S hS p hp).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)).obj
+          (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)).obj
         (smallEtaleRingedTopos B S hS X).O)
       (((smallEtalePostcomp B S hS p hp).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)).map
+          (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)).map
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImage)
       (etaleRestrictionNaiveBaseRingIso B S hS h hp hq).symm
       (etaleRestrictionStructureSheafIso B S hS p hp).symm

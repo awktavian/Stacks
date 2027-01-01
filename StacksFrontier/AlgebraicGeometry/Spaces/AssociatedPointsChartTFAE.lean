@@ -97,12 +97,12 @@ finitely generated and association at `w` is weak association at `w` by Stacks 0
 conditions (1) and (2). -/
 @[stacks 0CTW "conditions (4) and (5) at a point of a chart scheme"]
 theorem isAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (W : SmallEtale B S hS X.1) (w : chartScheme W) :
-    Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.2 F W) w ↔
-      IsWeaklyAssociatedPoint B S hS X F (chartSchemeToPoints B S hS X.1 W w) :=
-  (mem_associatedPoints_iff_mem_weaklyAssociatedPoints (restrictToChart B S hS X.2 F W) w
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (W : SmallEtale B S hS X.obj) (w : chartScheme W) :
+    Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.property F W) w ↔
+      IsWeaklyAssociatedPoint B S hS X F (chartSchemeToPoints B S hS X.obj W w) :=
+  (mem_associatedPoints_iff_mem_weaklyAssociatedPoints (restrictToChart B S hS X.property F W) w
     (fg_maximalIdeal_stalk_chartScheme B S hS X hLN W w)).trans
     (isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint B S hS X F W w)
 
@@ -114,12 +114,13 @@ is *some* étale scheme chart `W` of `X` and some point `w` of its scheme above 
 associated to the restriction `F|_W`. -/
 @[stacks 0CTW "condition (4)"]
 theorem isWeaklyAssociatedPoint_iff_exists_isAssociatedPoint_restrictToChart
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (x : points B S hS X.1) :
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (x : points B S
+        hS X.obj) :
     IsWeaklyAssociatedPoint B S hS X F x ↔
-      ∃ (W : SmallEtale B S hS X.1) (w : chartScheme W),
-        chartSchemeToPoints B S hS X.1 W w = x ∧
-          Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.2 F W) w := by
+      ∃ (W : SmallEtale B S hS X.obj) (w : chartScheme W),
+        chartSchemeToPoints B S hS X.obj W w = x ∧
+          Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.property F W) w := by
   constructor
   · intro hx
     obtain ⟨W, w, rfl⟩ := exists_chartSchemeToPoints_eq B S hS X x
@@ -134,12 +135,13 @@ quasi-coherent `𝒪_X`-module. A point `x` of `X` is weakly associated to `F` e
 restriction of `F` to that chart. -/
 @[stacks 0CTW "condition (5)"]
 theorem isWeaklyAssociatedPoint_iff_forall_isAssociatedPoint_restrictToChart
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (x : points B S hS X.1) :
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (x : points B S
+        hS X.obj) :
     IsWeaklyAssociatedPoint B S hS X F x ↔
-      ∀ (W : SmallEtale B S hS X.1) (w : chartScheme W),
-        chartSchemeToPoints B S hS X.1 W w = x →
-          Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.2 F W) w := by
+      ∀ (W : SmallEtale B S hS X.obj) (w : chartScheme W),
+        chartSchemeToPoints B S hS X.obj W w = x →
+          Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.property F W) w := by
   constructor
   · rintro hx W w rfl
     exact (isAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint B S hS X hLN F W w).mpr
@@ -154,14 +156,15 @@ association of some point of some étale scheme chart above `x` is ordinary asso
 point of every such chart. -/
 @[stacks 0CTW "conditions (4) and (5)"]
 theorem exists_isAssociatedPoint_restrictToChart_iff_forall
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (x : points B S hS X.1) :
-    (∃ (W : SmallEtale B S hS X.1) (w : chartScheme W),
-        chartSchemeToPoints B S hS X.1 W w = x ∧
-          Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.2 F W) w) ↔
-      ∀ (W : SmallEtale B S hS X.1) (w : chartScheme W),
-        chartSchemeToPoints B S hS X.1 W w = x →
-          Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.2 F W) w :=
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (x : points B S
+        hS X.obj) :
+    (∃ (W : SmallEtale B S hS X.obj) (w : chartScheme W),
+        chartSchemeToPoints B S hS X.obj W w = x ∧
+          Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.property F W) w) ↔
+      ∀ (W : SmallEtale B S hS X.obj) (w : chartScheme W),
+        chartSchemeToPoints B S hS X.obj W w = x →
+          Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.property F W) w :=
   (isWeaklyAssociatedPoint_iff_exists_isAssociatedPoint_restrictToChart
       B S hS X hLN F x).symm.trans
     (isWeaklyAssociatedPoint_iff_forall_isAssociatedPoint_restrictToChart B S hS X hLN F x)
@@ -175,22 +178,22 @@ Noetherian algebraic space, `F` a quasi-coherent `𝒪_X`-module and `φ : (U, �
 geometric stalk `F_{x̄}`. -/
 @[stacks 0CTW "conditions (4) and (5) against condition (3)"]
 theorem isAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPrime
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    {xbar : GeometricPoint B S hS X.1} (V : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] :
-    Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
-        (chartPoint B S hS X.1 V) ↔
-      letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-        isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
-      letI : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    {xbar : GeometricPoint B S hS X.obj} (V : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] :
+    Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.property F V.chart)
+        (chartPoint B S hS X.obj V) ↔
+      letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+        isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+      letI : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
         (geometricModuleStalk B S hS X xbar F).isModule
-      IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
+      IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
         (geometricModuleStalk B S hS X xbar F)
-        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)) := by
+        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)) := by
   refine Iff.trans ?_ (isWeaklyAssociatedPoint_restrictToChart_iff B S hS X V F)
   exact mem_associatedPoints_iff_mem_weaklyAssociatedPoints
-    (restrictToChart B S hS X.2 F V.chart) (chartPoint B S hS X.1 V)
-    (fg_maximalIdeal_stalk_chartScheme B S hS X hLN V.chart (chartPoint B S hS X.1 V))
+    (restrictToChart B S hS X.property F V.chart) (chartPoint B S hS X.obj V)
+    (fg_maximalIdeal_stalk_chartScheme B S hS X hLN V.chart (chartPoint B S hS X.obj V))
 
 /-- **Stacks 0CTW, conditions (4) and (5) against condition (6).** In the situation of
 `AlgebraicGeometry.Space.isAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPrime`, `u` is
@@ -198,25 +201,25 @@ associated to `φ^*F` exactly when the maximal ideal of the étale local ring `�
 associated prime of the geometric stalk `F_{x̄}`. -/
 @[stacks 0CTW "conditions (4) and (5) against condition (6)"]
 theorem isAssociatedPoint_restrictToChart_iff_isAssociatedPrimeStacks
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    {xbar : GeometricPoint B S hS X.1} (V : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] :
-    letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-      isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
-    letI : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    {xbar : GeometricPoint B S hS X.obj} (V : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] :
+    letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+      isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+    letI : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
       (geometricModuleStalk B S hS X xbar F).isModule
-    (Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
-        (chartPoint B S hS X.1 V) ↔
-      IsAssociatedPrimeStacks (etaleLocalRing B S hS X.1 xbar)
+    (Stacks.Divisors.IsAssociatedPoint (restrictToChart B S hS X.property F V.chart)
+        (chartPoint B S hS X.obj V) ↔
+      IsAssociatedPrimeStacks (etaleLocalRing B S hS X.obj xbar)
         (geometricModuleStalk B S hS X xbar F)
-        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar))) := by
-  let : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
-  have : IsNoetherianRing (etaleLocalRing B S hS X.1 xbar) :=
-    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS X.1 X.2 hLN xbar
+        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar))) := by
+  let : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+  have : IsNoetherianRing (etaleLocalRing B S hS X.obj xbar) :=
+    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS X.obj X.property hLN xbar
   exact (isAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPrime B S hS X hLN V F).trans
     (isWeaklyAssociatedPrime_maximalIdeal_iff_isAssociatedPrimeStacks B S hS X F xbar
-      (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)).fg_of_isNoetherianRing)
+      (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)).fg_of_isNoetherianRing)
 
 end AlgebraicGeometry.Space
 

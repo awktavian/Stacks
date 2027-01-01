@@ -36,6 +36,10 @@ In the namespace `AlgebraicGeometry.Space.ProperFlatLift`:
 * [Stacks Project, Tag 07UB](https://stacks.math.columbia.edu/tag/07UB)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -46,7 +50,6 @@ namespace AlgebraicGeometry.Space.ProperFlatLift
 
 open Deformation.Artin
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- One standard-model line, scoped to this file: the base declarations
 -- `Deformation.Artin.derivedCohomology` and `Deformation.Artin.boundaryMap` are stated in the
 -- model `HasDerivedCategory.standard`.
@@ -87,20 +90,20 @@ theorem flatProperSupportComplex_structureSingleComplex [IsNoetherianRing A] :
   isCoherent q := by
     by_cases h : q = 0
     · subst h
-      have : Fact (HasEtaleLocalProperty B S hS x.obj.obj.left.1
+      have : Fact (HasEtaleLocalProperty B S hS x.obj.obj.left.obj
           (fun V : Scheme.{u} => AlgebraicGeometry.IsLocallyNoetherian V)) :=
-        ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS x.obj.obj.left.2
-          (schemeSpace (algebraOver A B S hS toS hA)).2 (chartStructureMap x hx).hom
+        ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS x.obj.obj.left.property
+          (schemeSpace (algebraOver A B S hS toS hA)).property (chartStructureMap x hx).hom
           (isLocallyOfFiniteType_chartStructureMap x hx) isNoetherian_schemeSpace_algebraOver.2.2⟩
-      exact isCoherent_of_iso B S hS x.obj.obj.left.2
+      exact isCoherent_of_iso B S hS x.obj.obj.left.property
         (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 _).symm
-        (isCoherent_structureSheaf B S hS x.obj.obj.left.1 x.obj.obj.left.2)
+        (isCoherent_structureSheaf B S hS x.obj.obj.left.obj x.obj.obj.left.property)
     · exact isCoherent_of_isZero B S hS x.obj.obj.left
         (HomologicalComplex.isZero_single_obj_X _ _ _ _ h)
   isFlatOver q := by
     by_cases h : q = 0
     · subst h
-      exact IsFlatOver.of_iso B S hS x.obj.obj.left.2
+      exact IsFlatOver.of_iso B S hS x.obj.obj.left.property
         (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 _).symm
         (isFlatOver_of_isInvertibleModule (chartStructureMap x hx) _
           (isFlat_chartStructureMap x hx) (isInvertibleModule_structureModule x.obj.obj.left))
@@ -108,9 +111,11 @@ theorem flatProperSupportComplex_structureSingleComplex [IsNoetherianRing A] :
         (HomologicalComplex.isZero_single_obj_X _ _ _ _ h)
   properSupport := ⟨Set.univ, isClosed_univ,
     isProper_comp B S hS
-      (isAlgebraicSpace_reducedClosedSubspace B S hS x.obj.obj.left.1 x.obj.obj.left.2 Set.univ
-        isClosed_univ) x.obj.obj.left.2 (schemeSpace (algebraOver A B S hS toS hA)).2 _ _
-      (isProper_ι_reducedClosedSubspace B S hS x.obj.obj.left.1 x.obj.obj.left.2 Set.univ
+      (isAlgebraicSpace_reducedClosedSubspace B S hS x.obj.obj.left.obj
+          x.obj.obj.left.property Set.univ
+        isClosed_univ) x.obj.obj.left.property
+            (schemeSpace (algebraOver A B S hS toS hA)).property _ _
+      (isProper_ι_reducedClosedSubspace B S hS x.obj.obj.left.obj x.obj.obj.left.property Set.univ
         isClosed_univ) (isProper_chartStructureMap x hx),
     fun _ => Set.subset_univ _⟩
 

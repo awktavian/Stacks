@@ -43,8 +43,8 @@ public theorem toImage_isSchemeTheoreticallyDominant {X Y : Scheme} (f : X ⟶ Y
     [QuasiCompact f] : IsSchemeTheoreticallyDominant f.toImage := by
   rw [isSchemeTheoreticallyDominant_iff]
   let W : Y.affineOpens → f.image.affineOpens := fun U =>
-    ⟨f.imageι ⁻¹ᵁ U.1, U.2.preimage f.imageι⟩
-  have hW : ⨆ U, (W U).1 = ⊤ :=
+    ⟨f.imageι ⁻¹ᵁ U.val, U.property.preimage f.imageι⟩
+  have hW : ⨆ U, (W U).val = ⊤ :=
     f.imageι.iSup_preimage_eq_top (iSup_affineOpens_eq_top Y)
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top W hW fun U => ?_
   simp only [Scheme.Hom.ker_apply, Scheme.IdealSheafData.ideal_bot, Pi.bot_apply]

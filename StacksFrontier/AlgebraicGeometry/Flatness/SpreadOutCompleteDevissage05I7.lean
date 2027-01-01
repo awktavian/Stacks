@@ -149,7 +149,7 @@ theorem isLocalHom_algebraMap_localization_of_comap_eq {R R₁ : Type u} [CommRi
     [IsLocalRing R] [Algebra R R₁] (p : Ideal R₁) [p.IsPrime]
     (hp : p.comap (algebraMap R R₁) = IsLocalRing.maximalIdeal R) :
     IsLocalHom (algebraMap R (Localization p.primeCompl)) := by
-  refine ((IsLocalRing.local_hom_TFAE (algebraMap R (Localization p.primeCompl))).out 4 1).mp ?_
+  refine ((IsLocalRing.local_hom_tfae (algebraMap R (Localization p.primeCompl))).out 4 1).mp ?_
   intro x hx
   rw [← hp] at hx
   change algebraMap R (Localization p.primeCompl) x

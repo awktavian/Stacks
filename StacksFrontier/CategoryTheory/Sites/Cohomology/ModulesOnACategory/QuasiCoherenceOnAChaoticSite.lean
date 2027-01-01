@@ -596,7 +596,7 @@ private noncomputable def relMap.{u', v', r', m'} {C : Type u'} [Category.{v'} C
     (G : SheafOfModules.{max u' v' r' m'} R) :
     relObj.{u', v', r', m'} R T hT G ⟶ genObj.{u', v', r', m'} R T G :=
   Sigma.desc fun x ↦
-    generatorHom.{u', v', r', m'} R T hT (genObj.{u', v', r', m'} R T G) x.1
+    generatorHom.{u', v', r', m'} R T hT (genObj.{u', v', r', m'} R T G) x.val
 
 /-- `relMap` restricted to the summand at the index `x` is `generatorHom` at `x`. -/
 private theorem ι_comp_relMap.{u', v', r', m'} {C : Type u'} [Category.{v'} C]
@@ -604,7 +604,7 @@ private theorem ι_comp_relMap.{u', v', r', m'} {C : Type u'} [Category.{v'} C]
     (G : SheafOfModules.{max u' v' r' m'} R) (x : relIdx.{u', v', r', m'} R T hT G) :
     Sigma.ι (fun _ : relIdx.{u', v', r', m'} R T hT G ↦ freeOne.{u', v', r', m'} R) x ≫
         relMap.{u', v', r', m'} R T hT G =
-      generatorHom.{u', v', r', m'} R T hT (genObj.{u', v', r', m'} R T G) x.1 :=
+      generatorHom.{u', v', r', m'} R T hT (genObj.{u', v', r', m'} R T G) x.val :=
   Sigma.ι_comp_desc _ _
 
 /-- The relation map sends the canonical generator at the index `x` to `x`. -/
@@ -614,9 +614,9 @@ private theorem relMap_apply_gen.{u', v', r', m'} {C : Type u'} [Category.{v'} C
     ((relMap.{u', v', r', m'} R T hT G).val.app (Opposite.op T)).hom
       (((Sigma.ι (fun _ : relIdx.{u', v', r', m'} R T hT G ↦
           freeOne.{u', v', r', m'} R) x).val.app (Opposite.op T)).hom
-        (ULift.up (1 : R.obj.obj (Opposite.op T)))) = x.1 := by
+        (ULift.up (1 : R.obj.obj (Opposite.op T)))) = x.val := by
   rw [← freeOne_comp_gen.{u', v', r', m'}, ← comp_val_app, ι_comp_relMap]
-  exact generatorHom_gen.{u', v', r', m'} R T hT _ x.1
+  exact generatorHom_gen.{u', v', r', m'} R T hT _ x.val
 
 /-- The relations are killed by the presentation map. -/
 private theorem relMap_comp_genMap.{u', v', r', m'} {C : Type u'} [Category.{v'} C]
@@ -624,7 +624,7 @@ private theorem relMap_comp_genMap.{u', v', r', m'} {C : Type u'} [Category.{v'}
     (G : SheafOfModules.{max u' v' r' m'} R) :
     relMap.{u', v', r', m'} R T hT G ≫ genMap.{u', v', r', m'} R T hT G = 0 := by
   refine Sigma.hom_ext _ _ fun x ↦ ?_
-  rw [← Category.assoc, ι_comp_relMap, comp_zero, generatorHom_comp, x.2, generatorHom_zero]
+  rw [← Category.assoc, ι_comp_relMap, comp_zero, generatorHom_comp, x.property, generatorHom_zero]
 
 end Presentation
 

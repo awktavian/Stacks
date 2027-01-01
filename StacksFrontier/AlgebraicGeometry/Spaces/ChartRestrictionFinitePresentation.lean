@@ -39,22 +39,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 an `𝒪_X`-module to an étale scheme chart, read on the small étale site of the chart, is of finite
 presentation exactly when the restriction to the slice of the small étale site of `X` is. -/
 theorem isFinitePresentation_chartSmallEtaleRestriction_iff
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.1) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.obj) :
     (chartSmallEtaleRestriction B S hS X M U).IsFinitePresentation ↔
       (M.over U).IsFinitePresentation := by
-  let (V : Over U) : HasSheafify (((SmallEtale.topology B S hS X.1).over U).over V)
+  let (V : Over U) : HasSheafify (((SmallEtale.topology B S hS X.obj).over U).over V)
       AddCommGrpCat.{u} := AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective
-  let (V : SmallEtale B S hS (chartSpace B S hS X U).1) :
-      HasSheafify ((SmallEtale.topology B S hS (chartSpace B S hS X U).1).over V)
+  let (V : SmallEtale B S hS (chartSpace B S hS X U).obj) :
+      HasSheafify ((SmallEtale.topology B S hS (chartSpace B S hS X U).obj).over V)
         AddCommGrpCat.{u} := AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective
   exact (@Stacks.SheafOfModules.isFinitePresentation_reindex_iff _ _ _ _
-    ((SmallEtale.topology B S hS X.1).over U)
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    ((SmallEtale.topology B S hS X.obj).over U)
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
-    inferInstance
     ((structureRingSheaf B S hS X).over U)
-    inferInstance inferInstance inferInstance inferInstance
     inferInstance inferInstance inferInstance inferInstance
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U)
     (isDenseSubsite_chartLocalization_chartSpace B S hS X U)

@@ -38,13 +38,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Invertibility is étale local.**  An `𝒪_X`-module whose restriction to every étale scheme
 chart of `X` is invertible is invertible. -/
 theorem isInvertibleModule_of_forall_chartModuleRestriction (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (h : ∀ U : SmallEtale B S hS X.1,
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (h : ∀ U : SmallEtale B S hS X.obj,
       IsInvertibleModule (chartSpace B S hS X U) ((chartModuleRestriction B S hS X U).obj L)) :
     IsInvertibleModule X L := by
   refine (isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one L).2
     (isFiniteLocallyFreeOfRank_one_of_forall_mem_etaleRankOneFreeLocus B S hS L fun x => ?_)
-  obtain ⟨U, p, hp⟩ := exists_chart_point B S hS X.1 X.2 x
+  obtain ⟨U, p, hp⟩ := exists_chart_point B S hS X.obj X.property x
   obtain ⟨V, a, hae, ⟨v, hv⟩, ⟨e⟩⟩ :=
     mem_etaleRankOneFreeLocus_of_isInvertibleModule (chartSpace B S hS X U) _ (h U) p
   refine ⟨V, a ≫ chartToSpace B S hS X U,

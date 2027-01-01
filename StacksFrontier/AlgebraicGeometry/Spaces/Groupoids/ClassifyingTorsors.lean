@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.GroupScheme.OverField.Torsor
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupActions
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The category of torsors under a group object over a sheaf

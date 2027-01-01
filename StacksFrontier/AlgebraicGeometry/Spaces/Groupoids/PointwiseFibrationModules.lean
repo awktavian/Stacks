@@ -51,14 +51,14 @@ abbrev targetPullback : SheafOfModules.{u} (objRing G) ⥤ SheafOfModules.{u} (a
   modulePullback C S hS (fibredCategory C S hS G.arrows.obj).val.p
     (fibredCategory C S hS G.objects.obj).val.p (fibredCategory C S hS G.arrows.obj).property
     (fibredCategory C S hS G.objects.obj).property (quotientStackTargetLeg G)
-    (associatedMap C S hS G.target.hom).1.hom.w C.topology le_rfl
+    (associatedMap C S hS G.target.hom).val.hom.w C.topology le_rfl
 
 /-- Inverse image of modules along the source `s : 𝒮_R ⟶ 𝒮_U` (Stacks 06WE). -/
 abbrev sourcePullback : SheafOfModules.{u} (objRing G) ⥤ SheafOfModules.{u} (arrRing G) :=
   modulePullback C S hS (fibredCategory C S hS G.arrows.obj).val.p
     (fibredCategory C S hS G.objects.obj).val.p (fibredCategory C S hS G.arrows.obj).property
     (fibredCategory C S hS G.objects.obj).property (quotientStackSourceLeg G)
-    (associatedMap C S hS G.source.hom).1.hom.w C.topology le_rfl
+    (associatedMap C S hS G.source.hom).val.hom.w C.topology le_rfl
 
 variable {G}
 
@@ -82,13 +82,13 @@ variable (G) in
 /-- The source of the identity arrow at a `T`-point `a` of `U` is `a`. -/
 theorem source_identity (T : BigFppfOver C S hS) (a : G.toGroupoidInFunctors.Evaluation (op T)) :
     G.source.hom.app (op T) (G.toGroupoidInFunctors.identity (op T) a) = a :=
-  (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a a (𝟙 a)).2.1
+  (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a a (𝟙 a)).property.1
 
 variable (G) in
 /-- The target of the identity arrow at a `T`-point `a` of `U` is `a`. -/
 theorem target_identity (T : BigFppfOver C S hS) (a : G.toGroupoidInFunctors.Evaluation (op T)) :
     G.target.hom.app (op T) (G.toGroupoidInFunctors.identity (op T) a) = a :=
-  (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a a (𝟙 a)).2.2
+  (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a a (𝟙 a)).property.2
 
 variable (G) in
 /-- The composite `c(a, b)` of composable `T`-points of `R` has the source of `b` and the target
@@ -104,15 +104,15 @@ private theorem source_target_compose (T : BigFppfOver C S hS) (a b : G.arrows.o
     (G.target.hom.app (op T) b)).symm ⟨b, rfl, rfl⟩
   let g := (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) (G.target.hom.app (op T) b)
     (G.target.hom.app (op T) a)).symm ⟨a, h, rfl⟩
-  have hc : (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _ (f ≫ g)).1 =
+  have hc : (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _ (f ≫ g)).val =
       G.toGroupoidInFunctors.compose (op T) a b h :=
     (Deformation.GroupoidInFunctors.evaluationArrowEquiv_comp _ _ _ _).trans
       (compose_congr' G _ _ _ (congrArg Subtype.val (Equiv.apply_symm_apply _ _))
         (congrArg Subtype.val (Equiv.apply_symm_apply _ _)))
   exact ⟨(congrArg (G.source.hom.app (op T)) hc).symm.trans
-    (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _ (f ≫ g)).2.1,
+    (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _ (f ≫ g)).property.1,
     (congrArg (G.target.hom.app (op T)) hc).symm.trans
-    (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _ (f ≫ g)).2.2⟩
+    (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _ (f ≫ g)).property.2⟩
 
 variable (G) in
 /-- The source of the composite `c(a, b)` of composable `T`-points of `R` is the source of `b`. -/
@@ -440,7 +440,7 @@ theorem isIso_vertHom (T : BigFppfOver C S hS) {a b : G.objects.obj.obj (op T)}
     (evaluationGroupoidFunctor G.toGroupoidInFunctors)).isStronglyCartesian (vertHom G T r hs ht)
   have : IsIso ((presheafOfGroupoids (evaluationGroupoidFunctor G.toGroupoidInFunctors)).p.map
       (vertHom G T r hs ht)) := by
-    show IsIso (𝟙 T)
+    change IsIso (𝟙 T)
     infer_instance
   exact Functor.IsStronglyCartesian.isIso_of_base_isIso
     (presheafOfGroupoids (evaluationGroupoidFunctor G.toGroupoidInFunctors)).p
@@ -549,7 +549,7 @@ theorem sourceLeg_comp_p :
     (quotientStackSourceLeg G ⋙ pointwiseObjectInclusion G) ⋙
         (presheafOfGroupoids (evaluationGroupoidFunctor G.toGroupoidInFunctors)).p =
       (fibredCategory C S hS G.arrows.obj).val.p :=
-  (associatedMap C S hS G.source.hom).1.hom.w
+  (associatedMap C S hS G.source.hom).val.hom.w
 
 variable (G) in
 /-- The composite `𝒮_R ⟶ 𝒮_U ⟶ [U/_pR]` through the target commutes with the projections to
@@ -558,7 +558,7 @@ theorem targetLeg_comp_p :
     (quotientStackTargetLeg G ⋙ pointwiseObjectInclusion G) ⋙
         (presheafOfGroupoids (evaluationGroupoidFunctor G.toGroupoidInFunctors)).p =
       (fibredCategory C S hS G.arrows.obj).val.p :=
-  (associatedMap C S hS G.target.hom).1.hom.w
+  (associatedMap C S hS G.target.hom).val.hom.w
 
 variable (G) in
 /-- The underlying abelian presheaf of `t^*` of the restriction of `N` to the object space is that
@@ -619,7 +619,7 @@ def objectRestrictionTargetIso :
         C.topology le_rfl := by
   haveI := isContinuous_associatedTopology _ _ (fibredCategory C S hS G.arrows.obj).property
     (fibredCategory C S hS G.objects.obj).property (quotientStackTargetLeg G)
-    (associatedMap C S hS G.target.hom).1.hom.w
+    (associatedMap C S hS G.target.hom).val.hom.w
   haveI := isContinuous_associatedTopology _ _ (fibredCategory C S hS G.objects.obj).property
     (isFiberedInGroupoids_presheafOfGroupoids _) (pointwiseObjectInclusion G)
     (pointwiseObjectInclusion_comp_p G)
@@ -644,7 +644,7 @@ def objectRestrictionSourceIso :
         C.topology le_rfl := by
   haveI := isContinuous_associatedTopology _ _ (fibredCategory C S hS G.arrows.obj).property
     (fibredCategory C S hS G.objects.obj).property (quotientStackSourceLeg G)
-    (associatedMap C S hS G.source.hom).1.hom.w
+    (associatedMap C S hS G.source.hom).val.hom.w
   haveI := isContinuous_associatedTopology _ _ (fibredCategory C S hS G.objects.obj).property
     (isFiberedInGroupoids_presheafOfGroupoids _) (pointwiseObjectInclusion G)
     (pointwiseObjectInclusion_comp_p G)

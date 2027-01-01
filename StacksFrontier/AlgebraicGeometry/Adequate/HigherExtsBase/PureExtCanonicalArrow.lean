@@ -43,15 +43,12 @@ cocycle `f^a` of the resolution `(Iᐧ)^a`, read in `Mod(𝒪)`: exactly the sou
 * [Stacks Project, Tag 0708](https://stacks.math.columbia.edu/tag/0708)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
-
--- The import of Tag 06ZW's module brings these instances into scope; they would replace the
--- abelian structure of the sheaves of modules used by every statement below.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 universe u
 
@@ -174,7 +171,7 @@ public lemma pureExtToExt_naturality_left {M M' : ModuleCat.{u} A} (N : ModuleCa
           (Module.homComplexPrecomp g.hom (Module.pureExtResolution (A := A) N)) n).hom x) =
       (Ext.mk₀ ((associatedTilde B).map g)).comp (pureExtToExt B M N n x) (zero_add n) := by
   have := additive_associatedAdequate B
-  show (adequate.{u, u} B).ι.mapExtAddHom _ _ n (Module.pureExtAddEquivExt _ _ _ _
+  change (adequate.{u, u} B).ι.mapExtAddHom _ _ n (Module.pureExtAddEquivExt _ _ _ _
       (fullyFaithfulAssociatedAdequate B) M' N n _) = _
   rw [Module.pureExtAddEquivExt_naturality_left, Functor.mapExtAddHom_apply,
     Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀, ι_map_associatedAdequate]
@@ -208,7 +205,7 @@ public lemma pureExtToExt_naturality_right (M : ModuleCat.{u} A) {N N' : ModuleC
         ((HomologicalComplex.homologyMap (Module.homComplexPostcomp M F) n).hom x) =
       (pureExtToExt B M N n x).comp (Ext.mk₀ ((associatedTilde B).map g)) (add_zero n) := by
   have := additive_associatedAdequate B
-  show (adequate.{u, u} B).ι.mapExtAddHom _ _ n (Module.pureExtAddEquivExt _ _ _ _
+  change (adequate.{u, u} B).ι.mapExtAddHom _ _ n (Module.pureExtAddEquivExt _ _ _ _
       (fullyFaithfulAssociatedAdequate B) M N' n _) = _
   rw [Module.pureExtAddEquivExt_naturality_right _ _ _ _ _ M g F hF, Functor.mapExtAddHom_apply,
     Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀, ι_map_associatedAdequate]
@@ -234,7 +231,7 @@ public lemma bijective_pureExtToExt_iff (M N : ModuleCat.{u} A) (n : ℕ) :
     Function.Bijective (pureExtToExt B M N n) ↔
       Function.Bijective ((adequate.{u, u} B).ι.mapExtAddHom.{u + 1, u + 1}
         ((associatedAdequate B).obj M) ((associatedAdequate B).obj N) n) := by
-  show Function.Bijective (⇑((adequate.{u, u} B).ι.mapExtAddHom.{u + 1, u + 1}
+  change Function.Bijective (⇑((adequate.{u, u} B).ι.mapExtAddHom.{u + 1, u + 1}
       ((associatedAdequate B).obj M) ((associatedAdequate B).obj N) n) ∘
     ⇑(pureExtAddEquivExtAdequate B M N n)) ↔ _
   exact Function.Bijective.of_comp_iff _ (pureExtAddEquivExtAdequate B M N n).bijective

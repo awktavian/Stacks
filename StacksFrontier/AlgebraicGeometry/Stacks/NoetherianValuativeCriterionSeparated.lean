@@ -162,15 +162,15 @@ private theorem isSeparated_of_discreteLift (f : 𝒳 ⟶ 𝒴)
     (hft : IsLocallyOfFiniteType B S hS f)
     (hqs : IsQuasiSeparated B S hS f)
     (hlift : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ (twoFibreProduct B S hS f f).val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ (twoFibreProduct B S hS f f).val.val.obj)
       (_hy : y ⋙ (twoFibreProduct B S hS f f).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
       (_e : StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
           (twoFibreProduct B S hS f f).val.val.p y
           (CatFiberedInGroupoids.homFunctor (relativeDiagonal B S hS f).hom))
         (presheafOfCategories (F ⋙ typeToCat)).p)
-      (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))
+      (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))
       (q : Space.ValuativeSquare p), IsDiscreteValuationRing q.R →
         Nonempty q.Lift ∧ Subsingleton q.Lift) :
     IsSeparated B S hS f := by
@@ -208,7 +208,7 @@ private theorem isSeparated_of_discreteLift (f : 𝒳 ⟶ 𝒴)
           (schemeStack.{u, w} B S hS U).val.val))
   have hkUe : Functor.IsEquivalence (CatFiberedInGroupoids.homFunctor kU.hom) := hbe
   -- the chart as a scheme-valued point of `𝒳 ×_𝒴 𝒳`
-  let y : BigFppfOver B U.left.1 U.left.2 ⥤ (twoFibreProduct B S hS f f).val.val.obj :=
+  let y : BigFppfOver B U.left.obj U.left.property ⥤ (twoFibreProduct B S hS f f).val.val.obj :=
     CatFiberedInGroupoids.homFunctor (kU ≫ gpres).hom
   have hy : y ⋙ (twoFibreProduct B S hS f f).val.val.p = Over.map U.hom :=
     CatFiberedInGroupoids.homFunctor_comp_p (kU ≫ gpres).hom
@@ -227,12 +227,12 @@ private theorem isSeparated_of_discreteLift (f : 𝒳 ⟶ 𝒴)
     Stack.isRepresentableByAlgebraicSpaces_relativeDiagonal_algebraicStacks B S hS f
   obtain ⟨F, hF, ⟨e⟩⟩ := hΔrep U y hy
   -- local Noetherianity of the base over the site of `U`
-  have hNoethU : Space.HasEtaleLocalProperty B U.left.1 U.left.2
-      (yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))
+  have hNoethU : Space.HasEtaleLocalProperty B U.left.obj U.left.property
+      (yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))
       (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
-    (Space.exists_atlas_iff_of_representable B U.left.1 U.left.2
-      (yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))
-      (fun T : Scheme.{u} => IsLocallyNoetherian T) (Over.mk (𝟙 (B.obj U.left.2)))
+    (Space.exists_atlas_iff_of_representable B U.left.obj U.left.property
+      (yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))
+      (fun T : Scheme.{u} => IsLocallyNoetherian T) (Over.mk (𝟙 (B.obj U.left.property)))
       (Iso.refl _)).mpr hUN
   -- the three non-valuative hypotheses of Stacks 0ARK, read over `S` at the chart
   have hqcS : Space.IsQuasiCompact B S hS (OverShriek.relocalizeToYoneda U.hom F) :=
@@ -247,17 +247,21 @@ private theorem isSeparated_of_discreteLift (f : 𝒳 ⟶ 𝒴)
       ((Stack.isLocallyOfFiniteType_relativeDiagonal_of_isAlgebraicStack B S hS f).2
         U y hy F hF ⟨e⟩)
   -- Stacks 0ARK over the site of `U`
-  have hproperU : Space.IsProper B U.left.1 U.left.2
-      (Space.toYonedaId B U.left.1 U.left.2 F) :=
-    Space.isProper_of_isQuasiSeparated_of_discreteValuativeCriterion B U.left.1 U.left.2 hF
-      (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _) _ hNoethU
-      ⟨(isLocallyOfFiniteType_relocalizeToYoneda_iff B S hS U.left.1 U.left.2 U.hom F).mp hftS,
-        (Space.isQuasiCompact_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom F).mp hqcS⟩
-      ((Space.isQuasiSeparated_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom F).mp hqsS)
+  have hproperU : Space.IsProper B U.left.obj U.left.property
+      (Space.toYonedaId B U.left.obj U.left.property F) :=
+    Space.isProper_of_isQuasiSeparated_of_discreteValuativeCriterion B U.left.obj U.left.property hF
+      (isAlgebraicSpace_yoneda B U.left.obj U.left.property _) _ hNoethU
+      ⟨(isLocallyOfFiniteType_relocalizeToYoneda_iff B S hS U.left.obj U.left.property U.hom
+          F).mp hftS,
+        (Space.isQuasiCompact_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom
+            F).mp hqcS⟩
+      ((Space.isQuasiSeparated_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom
+          F).mp hqsS)
       (hlift U y hy F e _)
   -- and back over `S`
   have hproperS : Space.IsProper B S hS (OverShriek.relocalizeToYoneda U.hom F) :=
-    (Space.isProper_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom F hF).mpr hproperU
+    (Space.isProper_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom F
+        hF).mpr hproperU
   -- Stacks 0CPP along the chart
   have hQ : Bicategory.IsTwoFibreProduct
       (twoFibreProductSquare B S hS c (relativeDiagonal B S hS f)) :=
@@ -270,7 +274,7 @@ private theorem isSeparated_of_discreteLift (f : 𝒳 ⟶ 𝒴)
       (toCatFiberedInGroupoids B S hS
         (twoFibreProductSquare B S hS c (relativeDiagonal B S hS f)))
       (isTwoFibreProduct_toCatFiberedInGroupoids B S hS _ hQ) hΔrep
-  have hV := isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom F hF
+  have hV := isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom F hF
   -- over the represented base `U` the relative property is a single morphism of algebraic spaces,
   -- which by Stacks 04SW is the structural morphism of the lower-shriek extension
   have key : Space.properProperty B S hS

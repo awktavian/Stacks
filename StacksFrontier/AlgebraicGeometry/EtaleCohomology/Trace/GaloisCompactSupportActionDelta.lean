@@ -203,7 +203,7 @@ lemma integralDirectImageCohomologyIso_hom_geometricSmoothModelGaloisAut
           (EtaleModules.{u, 0} Λ (geometricSmoothModel f j kbar).Vb) 0).obj N)) := by
   have hu := Stacks.DerivedFunctor.exactSingleFunctorRightDerivedPlusIso_hom
       (etaleModuleDirectImage.{u, 0} Λ (geometricSmoothModelGaloisAut f j kbar σ))
-  show (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} Λ) i).map
+  change (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} Λ) i).map
       ((etaleModuleGlobalSections.{u, 0} Λ
       (geometricSmoothModel f j kbar).Vb).rightDerivedFunctorPlus.map
       ((Stacks.DerivedFunctor.exactSingleFunctorRightDerivedPlusIso (etaleModuleDirectImage.{u, 0} Λ
@@ -425,9 +425,9 @@ open Stacks.GroupCohomology Stacks.EtaleCohomology
 
 attribute [local instance high] etaleModules_hasSheafify
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type) [Ring Λ] [Finite Λ]
-  {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type) [Ring Λ] [Finite Λ]
+  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
   [GeometricallyConnected f] (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] (σ : kbar ≃ₐ[k] kbar)
 
@@ -467,7 +467,7 @@ def compactSupportRepresentationCohomologyGalois :
 /-- **In degree `q` the action of `σ` is the pullback action of `s̃_σ` on the smooth model**,
 read through the two indexings of the right derived functors. -/
 theorem compactSupportRepresentationCohomologyGalois_app_app (q : ℕ)
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
     ((compactSupportRepresentationCohomologyGalois B X x Λ f j kbar σ).app q).app ρ =
       (Stacks.DerivedIndexing.rightDerivedIso
           (etaleModuleGlobalSections.{u, 0} Λ (geometricSmoothModel f j kbar).Vb) q).hom.app

@@ -73,14 +73,15 @@ theorem one_le_length_quotient_map_maximalIdeal {R T : Type*} [CommRing R] [Comm
 pullback along a flat morphism: the length multiplies by the positive colength of the extended
 maximal ideal, Stacks 02M1. -/
 theorem geometricLength_unit_le_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsFlat B S hS f.hom) (x : GeometricPoint B S hS X.1) :
+    (hf : IsFlat B S hS f.hom) (x : GeometricPoint B S hS X.obj) :
     geometricLength B S hS Y (geometricPointMap f.hom x) (SheafOfModules.unit _) ≤
       geometricLength B S hS X x (SheafOfModules.unit _) := by
-  have : IsLocalRing ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x)) :=
-    isLocalRing_etaleLocalRing B S hS Y.1 Y.2 (geometricPointMap f.hom x)
-  have : IsLocalRing ↥(etaleLocalRing B S hS X.1 x) := isLocalRing_etaleLocalRing B S hS X.1 X.2 x
-  have : IsLocalHom (etaleLocalRingMap X.2 f.hom x) :=
-    isLocalHom_etaleLocalRingMap B S hS X.2 Y.2 f.hom x
+  have : IsLocalRing ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x)) :=
+    isLocalRing_etaleLocalRing B S hS Y.obj Y.property (geometricPointMap f.hom x)
+  have : IsLocalRing ↥(etaleLocalRing B S hS X.obj
+      x) := isLocalRing_etaleLocalRing B S hS X.obj X.property x
+  have : IsLocalHom (etaleLocalRingMap X.property f.hom x) :=
+    isLocalHom_etaleLocalRingMap B S hS X.property Y.property f.hom x
   have h := geometricLength_mul_length_quotient_extendedMaximalIdeal B S hS f hf x
     (SheafOfModules.unit _)
   rw [geometricLength_eq_of_iso B S hS X x (modulePullbackUnitIso B S hS f)] at h
@@ -90,7 +91,7 @@ theorem geometricLength_unit_le_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : X 
 /-- **The length of the structure sheaf is invariant under an isomorphism of algebraic
 spaces.** -/
 theorem geometricLength_unit_eq_of_isIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    [IsIso f.hom] (x : GeometricPoint B S hS X.1) :
+    [IsIso f.hom] (x : GeometricPoint B S hS X.obj) :
     geometricLength B S hS Y (geometricPointMap f.hom x) (SheafOfModules.unit _) =
       geometricLength B S hS X x (SheafOfModules.unit _) := by
   let g : Y ⟶ X := ObjectProperty.homMk (inv f.hom)
@@ -99,7 +100,7 @@ theorem geometricLength_unit_eq_of_isIso {X Y : AlgebraicSpaces B S hS} (f : X �
   refine le_antisymm (geometricLength_unit_le_of_isFlat B S hS f hfl x) ?_
   have h := geometricLength_unit_le_of_isFlat B S hS g hgl (geometricPointMap f.hom x)
   have hx : geometricPointMap g.hom (geometricPointMap f.hom x) = x := by
-    show geometricPointMap (f.hom ≫ inv f.hom) x = x
+    change geometricPointMap (f.hom ≫ inv f.hom) x = x
     rw [IsIso.hom_inv_id]
     rfl
   rwa [hx] at h

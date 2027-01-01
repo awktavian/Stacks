@@ -101,22 +101,22 @@ public theorem conj_mul_conj_eq_one {R : Type*} [CommRing R] {a b : ℕ}
   simp only [Matrix.mul_assoc, units_mul_inv_mul_cancel]
   rw [← Matrix.mul_assoc A', h, Matrix.one_mul, Units.inv_mul]
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (e : (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B X.1 X.2)).FullSubcategory ≌
-    (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1} (EtaleFundamentalGroup X.1 x)).FullSubcategory)
+      (SmallEtale.topology B X.obj X.property)).FullSubcategory ≌
+    (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1} (EtaleFundamentalGroup X.obj x)).FullSubcategory)
   [e.functor.Additive]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [IsNoetherian X.1]
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [IsNoetherian X.obj]
 
 section Map
 
-variable {ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]} (hρ : Continuous ρ)
-  {ρ' : EtaleFundamentalGroup X.1 x →* GL (Fin r') ℤ_[ℓ]} (hρ' : Continuous ρ')
+variable {ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]} (hρ : Continuous ρ)
+  {ρ' : EtaleFundamentalGroup X.obj x →* GL (Fin r') ℤ_[ℓ]} (hρ' : Continuous ρ')
 
 /-- The morphism induced by an intertwiner only depends on the matrix. -/
 public theorem representationLAdicSheafMap_eq_of_eq {A A' : Matrix (Fin r') (Fin r) ℤ_[ℓ]}
@@ -161,16 +161,21 @@ end Map
 
 section Cohomology
 
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
-  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n)
 
+omit [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
+  [Fintype k] in
 /-- **An intertwiner with a left inverse up to `ℓ ^ M` induces an injection on
 `Hⁱ_c(X_k̄, - ⊗ ℚ_ℓ)` commuting with `π_X^*`.**  For continuous `ℤ_ℓ`-representations `ρ₁`,
 `ρ₂` and intertwiners `A : ρ₁ → ρ₂`, `A' : ρ₂ → ρ₁` with `A' A = ℓ ^ M`, the map induced by
@@ -178,8 +183,8 @@ variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
 geometric Frobenius
 (`LAdicSheaf.geometricCompactlySupportedCohomologyMap_frobenius`). -/
 public theorem injective_rationalCohomologyMap_representationLAdicSheafMap
-    {r₁ r₂ : ℕ} {ρ₁ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℤ_[ℓ]} (hρ₁ : Continuous ρ₁)
-    {ρ₂ : EtaleFundamentalGroup X.1 x →* GL (Fin r₂) ℤ_[ℓ]} (hρ₂ : Continuous ρ₂)
+    {r₁ r₂ : ℕ} {ρ₁ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℤ_[ℓ]} (hρ₁ : Continuous ρ₁)
+    {ρ₂ : EtaleFundamentalGroup X.obj x →* GL (Fin r₂) ℤ_[ℓ]} (hρ₂ : Continuous ρ₂)
     (A : Matrix (Fin r₂) (Fin r₁) ℤ_[ℓ]) (hA : ∀ g, A * (ρ₁ g).val = (ρ₂ g).val * A)
     (A' : Matrix (Fin r₁) (Fin r₂) ℤ_[ℓ]) (hA' : ∀ g, A' * (ρ₂ g).val = (ρ₁ g).val * A')
     (M : ℕ) (hM : A' * A = ((ℓ ^ M : ℕ) : ℤ_[ℓ]) • 1) (i : ℤ) :
@@ -217,8 +222,8 @@ public theorem injective_rationalCohomologyMap_representationLAdicSheafMap
 `A' A = ℓ ^ M`, if the characteristic roots of `π_X^*` on `Hⁱ_c(X_k̄, ℱ_{ρ₂} ⊗ ℚ_ℓ)` have
 absolute values `q ^ (w / 2)` with `w ≤ b`, so do those on `Hⁱ_c(X_k̄, ℱ_{ρ₁} ⊗ ℚ_ℓ)`. -/
 public theorem isCharpolyNormMixedOfWeightLE_representationLAdicSheaf_of_intertwiner
-    {r₁ r₂ : ℕ} {ρ₁ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℤ_[ℓ]} (hρ₁ : Continuous ρ₁)
-    {ρ₂ : EtaleFundamentalGroup X.1 x →* GL (Fin r₂) ℤ_[ℓ]} (hρ₂ : Continuous ρ₂)
+    {r₁ r₂ : ℕ} {ρ₁ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℤ_[ℓ]} (hρ₁ : Continuous ρ₁)
+    {ρ₂ : EtaleFundamentalGroup X.obj x →* GL (Fin r₂) ℤ_[ℓ]} (hρ₂ : Continuous ρ₂)
     (A : Matrix (Fin r₂) (Fin r₁) ℤ_[ℓ]) (hA : ∀ g, A * (ρ₁ g).val = (ρ₂ g).val * A)
     (A' : Matrix (Fin r₁) (Fin r₂) ℤ_[ℓ]) (hA' : ∀ g, A' * (ρ₂ g).val = (ρ₁ g).val * A')
     (M : ℕ) (hM : A' * A = ((ℓ ^ M : ℕ) : ℤ_[ℓ]) • 1) (i : ℤ)
@@ -243,10 +248,11 @@ public theorem isCharpolyNormMixedOfWeightLE_representationLAdicSheaf_of_intertw
   simp only [Functor.map_comp, ModuleCat.hom_comp] at h
   exact h.symm
 
+omit [Fintype k] in
 /-- **Finite dimensionality along an intertwiner with a left inverse up to `ℓ ^ M`.** -/
 public theorem finiteDimensional_representationLAdicSheaf_of_intertwiner
-    {r₁ r₂ : ℕ} {ρ₁ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℤ_[ℓ]} (hρ₁ : Continuous ρ₁)
-    {ρ₂ : EtaleFundamentalGroup X.1 x →* GL (Fin r₂) ℤ_[ℓ]} (hρ₂ : Continuous ρ₂)
+    {r₁ r₂ : ℕ} {ρ₁ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℤ_[ℓ]} (hρ₁ : Continuous ρ₁)
+    {ρ₂ : EtaleFundamentalGroup X.obj x →* GL (Fin r₂) ℤ_[ℓ]} (hρ₂ : Continuous ρ₂)
     (A : Matrix (Fin r₂) (Fin r₁) ℤ_[ℓ]) (hA : ∀ g, A * (ρ₁ g).val = (ρ₂ g).val * A)
     (A' : Matrix (Fin r₁) (Fin r₂) ℤ_[ℓ]) (hA' : ∀ g, A' * (ρ₂ g).val = (ρ₁ g).val * A')
     (M : ℕ) (hM : A' * A = ((ℓ ^ M : ℕ) : ℤ_[ℓ]) • 1) (i : ℤ)
@@ -258,10 +264,10 @@ public theorem finiteDimensional_representationLAdicSheaf_of_intertwiner
     (injective_rationalCohomologyMap_representationLAdicSheafMap B X x e f j kbar hρ₁ hρ₂ A hA A'
       hA' M hM i) h₂
 
-omit [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+omit [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The lift to `ℤ_ℓ` of an intertwiner of two integral conjugates, after clearing
 denominators: if the `ℤ_ℓ`-representations `ρᵢ` are `Pᵢ⁻¹ σᵢ Pᵢ` over `ℚ_ℓ` and `A` intertwines
@@ -295,10 +301,10 @@ public theorem exists_intertwiner_of_map_eq {G : Type*} [Group G] {r₁ r₂ : �
 `Hⁱ_c(X_k̄, ℱ_{ρ₁} ⊗ ℚ_ℓ)` are among those on `Hⁱ_c(X_k̄, ℱ_{ρ₂} ⊗ ℚ_ℓ)`, and the former is
 finite dimensional if the latter is. -/
 public theorem isCharpolyNormMixedOfWeightLE_representationLAdicSheaf_of_map_eq
-    {r₁ r₂ : ℕ} {σ₁ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℚ_[ℓ]}
-    {σ₂ : EtaleFundamentalGroup X.1 x →* GL (Fin r₂) ℚ_[ℓ]}
-    {ρ₁ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℤ_[ℓ]} (hρ₁ : Continuous ρ₁)
-    {ρ₂ : EtaleFundamentalGroup X.1 x →* GL (Fin r₂) ℤ_[ℓ]} (hρ₂ : Continuous ρ₂)
+    {r₁ r₂ : ℕ} {σ₁ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℚ_[ℓ]}
+    {σ₂ : EtaleFundamentalGroup X.obj x →* GL (Fin r₂) ℚ_[ℓ]}
+    {ρ₁ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℤ_[ℓ]} (hρ₁ : Continuous ρ₁)
+    {ρ₂ : EtaleFundamentalGroup X.obj x →* GL (Fin r₂) ℤ_[ℓ]} (hρ₂ : Continuous ρ₂)
     (P₁ : GL (Fin r₁) ℚ_[ℓ]) (P₂ : GL (Fin r₂) ℚ_[ℓ])
     (h₁ : ∀ g, (ρ₁ g).val.map (PadicInt.Coe.ringHom (p := ℓ)) = (P₁⁻¹ * σ₁ g * P₁).val)
     (h₂ : ∀ g, (ρ₂ g).val.map (PadicInt.Coe.ringHom (p := ℓ)) = (P₂⁻¹ * σ₂ g * P₂).val)
@@ -337,8 +343,8 @@ continuous `ρ₁ : π₁(X, x̄) → GL_{r₁}(ℚ_ℓ)`, `ρ₂ : π₁(X, x̄
 the characteristic roots of `π_X^*` on `Hⁱ_c(X_k̄, ℱ_{ρ₂} ⊗ ℚ_ℓ)` have absolute values
 `q ^ (w / 2)` with `w ≤ b`, so do those on `Hⁱ_c(X_k̄, ℱ_{ρ₁} ⊗ ℚ_ℓ)`. -/
 public theorem isCharpolyNormMixedOfWeightLE_representationSheaf_of_intertwiner
-    {r₁ r₂ : ℕ} {ρ₁ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℚ_[ℓ]} (hρ₁ : Continuous ρ₁)
-    {ρ₂ : EtaleFundamentalGroup X.1 x →* GL (Fin r₂) ℚ_[ℓ]} (hρ₂ : Continuous ρ₂)
+    {r₁ r₂ : ℕ} {ρ₁ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℚ_[ℓ]} (hρ₁ : Continuous ρ₁)
+    {ρ₂ : EtaleFundamentalGroup X.obj x →* GL (Fin r₂) ℚ_[ℓ]} (hρ₂ : Continuous ρ₂)
     (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ]) (hA : ∀ g, A * (ρ₁ g).val = (ρ₂ g).val * A)
     (A' : Matrix (Fin r₁) (Fin r₂) ℚ_[ℓ]) (hA' : ∀ g, A' * (ρ₂ g).val = (ρ₁ g).val * A')
     (hAA : A' * A = 1) (i : ℤ)
@@ -353,7 +359,7 @@ public theorem isCharpolyNormMixedOfWeightLE_representationSheaf_of_intertwiner
     IsCharpolyNormMixedOfWeightLE q ι b
       (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p n hcard
         (LAdicSheaf.representationSheaf B X x ρ₁ hρ₁) i).hom := by
-  have := compactSpace_etaleFundamentalGroup X.1 x
+  have := compactSpace_etaleFundamentalGroup X.obj x
   exact (isCharpolyNormMixedOfWeightLE_representationLAdicSheaf_of_map_eq B X x _ f j kbar p n hcard
     (continuous_integralModel ρ₁ hρ₁) (continuous_integralModel ρ₂ hρ₂) _ _
     (fun g => congrArg Units.val (map_integralModel ρ₁ hρ₁ g))

@@ -18,10 +18,6 @@ make the two maps invertible together.
 * `AlgebraicGeometry.Space.isIso_geometricStalkBaseChangeCohomologyMap_iff_of_iso`
 -/
 
-/- Instances that come into scope here only through the base versions of imported modules,
-and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -32,8 +28,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -42,7 +36,7 @@ variable {X X' Y Y' : AlgebraicSpaces B S hS}
 /-- The input of Equation 0DKF, the derived pullback-stalk comparison followed by the stalk of
 `φ`, carries compatible isomorphisms of the data to a commutative square. -/
 theorem derivedPullbackGeometricStalkMap_app_comp_map_of_iso (g' : X' ⟶ X)
-    (x' : GeometricPoint B S hS X'.1)
+    (x' : GeometricPoint B S hS X'.obj)
     {K K₁ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     {K' K₁' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))}
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')
@@ -64,7 +58,7 @@ theorem derivedPullbackGeometricStalkMap_app_comp_map_of_iso (g' : X' ⟶ X)
 `(K, K', φ)` at `x̄'` in degree `n` invertible exactly when the one for `(K₁, K₁', φ₁)` is. -/
 theorem isIso_geometricStalkBaseChangeCohomologyMap_iff_of_iso
     (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
-    (x' : GeometricPoint B S hS X'.1)
+    (x' : GeometricPoint B S hS X'.obj)
     {K K₁ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     {K' K₁' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))}
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')

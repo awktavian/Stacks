@@ -78,16 +78,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 morphism of charts cartesian. -/
 structure CartesianChartFamily (X : AlgebraicSpaces B S hS) where
   /-- The scheme over a chart. -/
-  obj : SmallEtale B S hS X.1 → Scheme.{u}
+  obj : SmallEtale B S hS X.obj → Scheme.{u}
   /-- Its structure morphism to the scheme of the chart. -/
   toChart : ∀ V, obj V ⟶ chartScheme V
   /-- The morphism over a morphism of charts. -/
-  map : ∀ {V V' : SmallEtale B S hS X.1}, (V' ⟶ V) → (obj V' ⟶ obj V)
+  map : ∀ {V V' : SmallEtale B S hS X.obj}, (V' ⟶ V) → (obj V' ⟶ obj V)
   /-- The square over a morphism of charts is cartesian. -/
-  isPullback : ∀ {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V),
+  isPullback : ∀ {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V),
     IsPullback (map h) (toChart V') (toChart V) (chartSchemeMap h)
   /-- The composition law. -/
-  map_comp : ∀ {V V' V'' : SmallEtale B S hS X.1} (h : V' ⟶ V) (h' : V'' ⟶ V'),
+  map_comp : ∀ {V V' V'' : SmallEtale B S hS X.obj} (h : V' ⟶ V) (h' : V'' ⟶ V'),
     map (h' ≫ h) = map h' ≫ map h
   /-- Every scheme of the family is an object of the site. -/
   contains : ∀ V, B.Contains (obj V)
@@ -98,13 +98,13 @@ variable {X : AlgebraicSpaces B S hS} (F : CartesianChartFamily X)
 
 /-- The morphism over a morphism of charts lies over it. -/
 @[reassoc]
-theorem map_comp_toChart {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem map_comp_toChart {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     F.map h ≫ F.toChart V = F.toChart V' ≫ chartSchemeMap h :=
   (F.isPullback h).w
 
 /-- **The identity law.**  The morphism over the identity is idempotent by the composition law
 and invertible as a base change of an isomorphism, hence the identity. -/
-theorem map_id (V : SmallEtale B S hS X.1) : F.map (𝟙 V) = 𝟙 (F.obj V) := by
+theorem map_id (V : SmallEtale B S hS X.obj) : F.map (𝟙 V) = 𝟙 (F.obj V) := by
   have : IsIso (F.map (𝟙 V)) :=
     (F.isPullback (𝟙 V)).isIso_fst_of_isIso
       (show IsIso (𝟙 (chartScheme V)) from inferInstance)
@@ -113,13 +113,13 @@ theorem map_id (V : SmallEtale B S hS X.1) : F.map (𝟙 V) = 𝟙 (F.obj V) := 
 
 /-- The morphism over a morphism of charts inherits every base-change-stable property of the
 morphism of chart schemes. -/
-theorem map_of_isStableUnderBaseChange {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V)
+theorem map_of_isStableUnderBaseChange {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V)
     (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange] (hP : P (chartSchemeMap h)) :
     P (F.map h) :=
   MorphismProperty.of_isPullback (F.isPullback h).flip hP
 
 /-- The morphism over a morphism of charts is étale. -/
-theorem etale_map {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) : Etale (F.map h) :=
+theorem etale_map {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) : Etale (F.map h) :=
   have : MorphismProperty.IsStableUnderBaseChange
       (@Etale.{u} : MorphismProperty Scheme.{u}) :=
     Etale.etale_isStableUnderBaseChange
@@ -130,61 +130,61 @@ theorem etale_map {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) : Etale (F.map h
 
 /-- The scheme over a chart as an object of the big fppf site over `S`, with structure morphism
 its structure morphism to the chart followed by that of the chart. -/
-def site (V : SmallEtale B S hS X.1) : BigFppfOver B S hS :=
-  BigFppfOver.siteObjectOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) (F.contains V)
+def site (V : SmallEtale B S hS X.obj) : BigFppfOver B S hS :=
+  BigFppfOver.siteObjectOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) (F.contains V)
     (F.toChart V)
 
 /-- The scheme underlying the site object over a chart is the scheme over that chart. -/
 @[simp]
-theorem toScheme_obj_site (V : SmallEtale B S hS X.1) :
+theorem toScheme_obj_site (V : SmallEtale B S hS X.obj) :
     (BigFppfOver.toScheme B S hS).obj (F.site V) = F.obj V :=
   rfl
 
 /-- The structure morphism to the chart, as a morphism of the site. -/
-def siteToChart (V : SmallEtale B S hS X.1) :
-    F.site V ⟶ (SmallEtale.toOver B S hS X.1).obj V :=
-  BigFppfOver.siteMapOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) (F.contains V)
+def siteToChart (V : SmallEtale B S hS X.obj) :
+    F.site V ⟶ (SmallEtale.toOver B S hS X.obj).obj V :=
+  BigFppfOver.siteMapOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) (F.contains V)
     (F.toChart V)
 
 /-- The scheme morphism underlying `siteToChart` is the structure morphism to the chart. -/
 @[simp]
-theorem toScheme_map_siteToChart (V : SmallEtale B S hS X.1) :
+theorem toScheme_map_siteToChart (V : SmallEtale B S hS X.obj) :
     (BigFppfOver.toScheme B S hS).map (F.siteToChart V) = F.toChart V :=
   rfl
 
 /-- The morphism over a morphism of charts, as a morphism of the site. -/
-def siteMap {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) : F.site V' ⟶ F.site V :=
+def siteMap {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) : F.site V' ⟶ F.site V :=
   Over.homMk (ObjectProperty.homMk (F.map h)) (by
     apply ObjectProperty.hom_ext
-    change F.map h ≫ F.toChart V ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj V).hom =
-      F.toChart V' ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj V').hom
+    change F.map h ≫ F.toChart V ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj V).hom =
+      F.toChart V' ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj V').hom
     rw [← Category.assoc, F.map_comp_toChart, Category.assoc,
       chartSchemeMap_comp_inclusion_map_hom])
 
 /-- The scheme morphism underlying `siteMap h` is the morphism over `h`. -/
 @[simp]
-theorem toScheme_map_siteMap {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem toScheme_map_siteMap {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     (BigFppfOver.toScheme B S hS).map (F.siteMap h) = F.map h :=
   rfl
 
 /-- The composition law, read in the site. -/
-theorem siteMap_comp {V V' V'' : SmallEtale B S hS X.1} (h : V' ⟶ V) (h' : V'' ⟶ V') :
+theorem siteMap_comp {V V' V'' : SmallEtale B S hS X.obj} (h : V' ⟶ V) (h' : V'' ⟶ V') :
     F.siteMap (h' ≫ h) = F.siteMap h' ≫ F.siteMap h :=
   Over.OverMorphism.ext (ObjectProperty.hom_ext _ (F.map_comp h h'))
 
 /-- The identity law, read in the site. -/
-theorem siteMap_id (V : SmallEtale B S hS X.1) : F.siteMap (𝟙 V) = 𝟙 (F.site V) :=
+theorem siteMap_id (V : SmallEtale B S hS X.obj) : F.siteMap (𝟙 V) = 𝟙 (F.site V) :=
   Over.OverMorphism.ext (ObjectProperty.hom_ext _ (F.map_id V))
 
 /-- **The cartesian square over a morphism of charts, read in the site.** -/
-theorem isPullback_siteMap {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem isPullback_siteMap {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     IsPullback (F.siteMap h) (F.siteToChart V') (F.siteToChart V)
-      ((SmallEtale.toOver B S hS X.1).map h) :=
+      ((SmallEtale.toOver B S hS X.obj).map h) :=
   IsPullback.of_map_of_faithful (BigFppfOver.toScheme B S hS) (F.isPullback h)
 
 /-- The morphism of site objects is étale, in the form the étale equivalence relations of the
 big fppf site consume. -/
-theorem inverseImage_etale_siteMap {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem inverseImage_etale_siteMap {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)) (F.siteMap h) :=
   F.etale_map h
@@ -193,12 +193,12 @@ theorem inverseImage_etale_siteMap {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V)
 
 /-- The morphism `F(V) ⟶ X` attached to a chart: the structure morphism to the chart followed by
 the chart. -/
-def siteToSpace (V : SmallEtale B S hS X.1) : yoneda.obj (F.site V) ⟶ X.1 :=
+def siteToSpace (V : SmallEtale B S hS X.obj) : yoneda.obj (F.site V) ⟶ X.obj :=
   yoneda.map (F.siteToChart V) ≫ V.obj.hom
 
 /-- The morphisms to `X` attached to the charts are compatible with the morphisms of the
 family. -/
-theorem siteMap_comp_siteToSpace {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem siteMap_comp_siteToSpace {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     yoneda.map (F.siteMap h) ≫ F.siteToSpace V = F.siteToSpace V' := by
   rw [siteToSpace, siteToSpace, ← Category.assoc, ← CategoryTheory.Functor.map_comp,
     (F.isPullback_siteMap h).w, CategoryTheory.Functor.map_comp, Category.assoc,
@@ -218,9 +218,9 @@ private theorem relation_target_eq_post_map {Ro Wo : BigFppfOver B S hS} (sR tR 
 
 section Relation
 
-variable {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+variable {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
 
 include hsq in
 /-- The two morphisms of the family over a relation of charts are jointly monic. -/
@@ -244,11 +244,11 @@ theorem isPullback_siteMap₂ :
     IsPullback (F.siteMap (Limits.pullback.snd pr₁ pr₂)) (F.siteMap (Limits.pullback.fst pr₁ pr₂))
       (F.siteMap pr₂) (F.siteMap pr₁) := by
   have hbase : IsPullback
-      ((SmallEtale.toOver B S hS X.1).map (Limits.pullback.snd pr₁ pr₂))
-      ((SmallEtale.toOver B S hS X.1).map (Limits.pullback.fst pr₁ pr₂))
-      ((SmallEtale.toOver B S hS X.1).map pr₂)
-      ((SmallEtale.toOver B S hS X.1).map pr₁) :=
-    (IsPullback.of_hasPullback pr₁ pr₂).flip.map (SmallEtale.toOver B S hS X.1)
+      ((SmallEtale.toOver B S hS X.obj).map (Limits.pullback.snd pr₁ pr₂))
+      ((SmallEtale.toOver B S hS X.obj).map (Limits.pullback.fst pr₁ pr₂))
+      ((SmallEtale.toOver B S hS X.obj).map pr₂)
+      ((SmallEtale.toOver B S hS X.obj).map pr₁) :=
+    (IsPullback.of_hasPullback pr₁ pr₂).flip.map (SmallEtale.toOver B S hS X.obj)
   have houter := (F.isPullback_siteMap (Limits.pullback.snd pr₁ pr₂)).paste_vert hbase
   rw [← (F.isPullback_siteMap (Limits.pullback.fst pr₁ pr₂)).w,
     ← (F.isPullback_siteMap pr₂).w] at houter
@@ -316,7 +316,6 @@ family over a relation of étale charts. -/
 def quotient : AlgebraicSpaces B S hS :=
   ⟨F.quotientPresheaf pr₁ pr₂, F.isAlgebraicSpace_quotientPresheaf pr₁ pr₂ hsq⟩
 
-include hsq in
 /-- The chart's morphism to `X`, read on the restricted functor of points, identifies the two
 projections of the relation. -/
 theorem sourceMap_comp_siteToSpace :
@@ -337,9 +336,9 @@ to along the quotient map. -/
 def quotientHom : F.quotient pr₁ pr₂ hsq ⟶ X :=
   ObjectProperty.homMk
     (Stacks.Groupoids.quotientSheafDesc (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-      (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨X.1, X.property.isSheaf⟩
+      (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨X.obj, X.property.isSheaf⟩
       ((pointsYonedaIso (Over.post B.inclusion) (F.site V₂)).hom ≫ F.siteToSpace V₂)
-      (F.sourceMap_comp_siteToSpace pr₁ pr₂ hsq)).hom
+      (F.sourceMap_comp_siteToSpace pr₁ pr₂)).hom
 
 /-- The structure morphism restricts on the chart to the chart's own morphism to `X`. -/
 theorem toQuotientSheaf_comp_quotientHom :
@@ -359,14 +358,14 @@ theorem quotientHom_unique (d : F.quotient pr₁ pr₂ hsq ⟶ X)
   refine ObjectProperty.hom_ext _ ?_
   exact congrArg (·.hom) (Stacks.Groupoids.quotientSheafDesc_unique (BigFppfOver.topology B S hS)
     (Over.post B.inclusion) (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁))
-    ⟨X.1, X.property.isSheaf⟩
+    ⟨X.obj, X.property.isSheaf⟩
     ((pointsYonedaIso (Over.post B.inclusion) (F.site V₂)).hom ≫ F.siteToSpace V₂)
-    (F.sourceMap_comp_siteToSpace pr₁ pr₂ hsq) ⟨d.hom⟩ hd)
+    (F.sourceMap_comp_siteToSpace pr₁ pr₂) ⟨d.hom⟩ hd)
 
 /-! ### The chart of the glued space -/
 
 /-- The chart `F(V₂) ⟶ F_X` of the glued space. -/
-abbrev quotientChart : yoneda.obj (F.site V₂) ⟶ (F.quotient pr₁ pr₂ hsq).1 :=
+abbrev quotientChart : yoneda.obj (F.site V₂) ⟶ (F.quotient pr₁ pr₂ hsq).obj :=
   Stacks.Groupoids.quotientChart (BigFppfOver.topology B S hS)
     (Over.post (X := B.obj hS) B.inclusion) (F.site V₂)
     (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁))
@@ -400,8 +399,8 @@ theorem surjective_quotientChart :
 two relations. -/
 theorem post_siteToChart_comp_source :
     (Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V') ≫
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁)).source =
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁)).source =
       (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)).source ≫
         (Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V₂) := by
   rw [relation_source_eq_post_map, relation_source_eq_post_map, ← Functor.map_comp,
@@ -411,8 +410,8 @@ theorem post_siteToChart_comp_source :
 two relations. -/
 theorem post_siteToChart_comp_target :
     (Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V') ≫
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁)).target =
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁)).target =
       (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)).target ≫
         (Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V₂) := by
   rw [relation_target_eq_post_map, relation_target_eq_post_map, ← Functor.map_comp,
@@ -422,8 +421,8 @@ theorem post_siteToChart_comp_target :
 theorem isPullback_post_siteToChart :
     IsPullback ((Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V'))
       (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)).source
-      (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-        ((SmallEtale.toOver B S hS X.1).map pr₁)).source
+      (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+        ((SmallEtale.toOver B S hS X.obj).map pr₁)).source
       ((Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V₂)) := by
   rw [relation_source_eq_post_map, relation_source_eq_post_map]
   exact ((F.isPullback_siteMap pr₂).flip).map (Over.post (X := B.obj hS) B.inclusion)
@@ -446,19 +445,19 @@ theorem isPullback_quotientHom
   have := isEquivalenceRelation_chartRelation B S hS X pr₁ pr₂ hsq
   obtain ⟨e, he⟩ := exists_iso_chartQuotientSheaf B S hS X pr₁ pr₂ hsq hsurj
   have hbase : Stacks.Groupoids.quotientChart (BigFppfOver.topology B S hS)
-        (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.1).obj V₂)
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁)) ≫ e.inv = V₂.obj.hom := by
+        (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.obj).obj V₂)
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁)) ≫ e.inv = V₂.obj.hom := by
     rw [← he, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have htqs := toQuotientSheaf_comp_of_quotientChart_comp (BigFppfOver.topology B S hS)
-    (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.1).obj V₂)
-    (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-      ((SmallEtale.toOver B S hS X.1).map pr₁)) e.inv V₂.obj.hom hbase
+    (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.obj).obj V₂)
+    (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+      ((SmallEtale.toOver B S hS X.obj).map pr₁)) e.inv V₂.obj.hom hbase
   have h07S3 := Stacks.Groupoids.isPullback_toQuotientSheaf_of_subcanonical
     (BigFppfOver.topology B S hS) (Over.post (X := B.obj hS) B.inclusion)
     (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁))
-    (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-      ((SmallEtale.toOver B S hS X.1).map pr₁))
+    (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+      ((SmallEtale.toOver B S hS X.obj).map pr₁))
     ((Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V'))
     ((Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V₂))
     (F.post_siteToChart_comp_source pr₁ pr₂) (F.post_siteToChart_comp_target pr₁ pr₂)
@@ -466,8 +465,8 @@ theorem isPullback_quotientHom
   have hnu : (Stacks.Groupoids.quotientSheafMap (BigFppfOver.topology B S hS)
           (Over.post (X := B.obj hS) B.inclusion)
           (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁))
-          (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-            ((SmallEtale.toOver B S hS X.1).map pr₁))
+          (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+            ((SmallEtale.toOver B S hS X.obj).map pr₁))
           ((Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V'))
           ((Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V₂))
           (F.post_siteToChart_comp_source pr₁ pr₂)
@@ -494,17 +493,17 @@ theorem isPullback_quotientHom
       ((Over.post (X := B.obj hS) B.inclusion).op.whiskerLeft (yoneda.map
         ((Over.post (X := B.obj hS) B.inclusion).map (F.siteToChart V₂))))
       (Stacks.Groupoids.yonedaToPoints (Over.post (X := B.obj hS) B.inclusion)
-        ((SmallEtale.toOver B S hS X.1).obj V₂)) :=
+        ((SmallEtale.toOver B S hS X.obj).obj V₂)) :=
     IsPullback.of_horiz_isIso ⟨Stacks.Groupoids.yonedaToPoints_naturality
       (Over.post (X := B.obj hS) B.inclusion) (F.siteToChart V₂)⟩
   have hbot : IsPullback
       (Stacks.Groupoids.yonedaToPoints (Over.post (X := B.obj hS) B.inclusion)
-          ((SmallEtale.toOver B S hS X.1).obj V₂) ≫
+          ((SmallEtale.toOver B S hS X.obj).obj V₂) ≫
         Stacks.Groupoids.toQuotientSheaf (BigFppfOver.topology B S hS)
           (Over.post (X := B.obj hS) B.inclusion)
-          (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-            ((SmallEtale.toOver B S hS X.1).map pr₁)))
-      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V₂))) e.inv V₂.obj.hom :=
+          (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+            ((SmallEtale.toOver B S hS X.obj).map pr₁)))
+      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V₂))) e.inv V₂.obj.hom :=
     IsPullback.of_vert_isIso ⟨by rwa [Category.id_comp]⟩
   have hpaste := (hleft.paste_horiz h07S3).paste_vert hbot
   rwa [Category.comp_id, hnu] at hpaste

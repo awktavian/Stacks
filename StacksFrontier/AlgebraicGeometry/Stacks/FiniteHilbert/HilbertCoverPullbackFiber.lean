@@ -109,8 +109,8 @@ theorem isHomLift_fiberPointHom {V U : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber U) (ε : V ⟶ U) :
     (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift ε
       (fiberPointHom x (Over.mk ε)) :=
-  CategoryTheory.IsHomLift.of_fac' _ ε (fiberPointHom x (Over.mk ε)) rfl x.2 (by
-    show (Over.mk ε).hom ≫ eqToHom x.2.symm = eqToHom rfl ≫ ε ≫ eqToHom x.2.symm
+  CategoryTheory.IsHomLift.of_fac' _ ε (fiberPointHom x (Over.mk ε)) rfl x.property (by
+    change (Over.mk ε).hom ≫ eqToHom x.property.symm = eqToHom rfl ≫ ε ≫ eqToHom x.property.symm
     simp)
 
 /-- The morphism of `ℋ_d` out of the base change of `x` along `ε` is cartesian over `ε`. -/
@@ -133,9 +133,9 @@ abbrev pullbackFiberIsoPointObj {V U : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber U) (ε : V ⟶ U) :
     Functor.pullbackFiber (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε ≅
       fiberPointObj x ε :=
-  Functor.fiberIsoOfCartesian ε (Functor.IsPreFibered.pullbackMap x.2 ε)
+  Functor.fiberIsoOfCartesian ε (Functor.IsPreFibered.pullbackMap x.property ε)
     (fiberPointHom x (Over.mk ε))
-    (Functor.IsPreFibered.pullbackMap.IsCartesian x.2 ε) (isCartesian_fiberPointHom x ε)
+    (Functor.IsPreFibered.pullbackMap.IsCartesian x.property ε) (isCartesian_fiberPointHom x ε)
 
 /-- **The chosen cartesian lift of `ε` at `x` is the projection of the fibre product of the cover
 of `x` along `ε`, read through the comparison.** This is the equation that rewrites the chosen
@@ -145,7 +145,7 @@ theorem fiberInclusion_pullbackFiberIsoPointObj_hom_comp {V U : BigFppfOver B S 
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber U) (ε : V ⟶ U) :
     Functor.Fiber.fiberInclusion.map (pullbackFiberIsoPointObj x ε).hom ≫
         fiberPointHom x (Over.mk ε) =
-      Functor.IsPreFibered.pullbackMap x.2 ε := by
+      Functor.IsPreFibered.pullbackMap x.property ε := by
   simp
 
 /-- **The projection of the fibre product of the cover of `x` along `ε` is the chosen cartesian
@@ -156,7 +156,7 @@ direction. -/
 theorem fiberInclusion_pullbackFiberIsoPointObj_inv_comp {V U : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber U) (ε : V ⟶ U) :
     Functor.Fiber.fiberInclusion.map (pullbackFiberIsoPointObj x ε).inv ≫
-        Functor.IsPreFibered.pullbackMap x.2 ε =
+        Functor.IsPreFibered.pullbackMap x.property ε =
       fiberPointHom x (Over.mk ε) := by
   simp
 

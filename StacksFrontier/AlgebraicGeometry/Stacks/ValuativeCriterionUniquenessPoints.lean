@@ -84,7 +84,7 @@ private def valuativeDiagramTargetPoint
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS}
     {f : 𝒳 ⟶ 𝒴} (D : ValuativeDiagram B S hS 𝒳 𝒴 f) :
-    BigFppfOver B D.whole.left.1 D.whole.left.2 ⥤ 𝒴.val.val.obj :=
+    BigFppfOver B D.whole.left.obj D.whole.left.property ⥤ 𝒴.val.val.obj :=
   Over.iteratedSliceBackward D.whole ⋙ D.y.hom.toFunctor
 
 /-- `AlgebraicGeometry.Stack.valuativeDiagramTargetPoint` is a scheme-valued point over
@@ -106,7 +106,7 @@ private noncomputable def dottedArrowSection
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS}
     {f : 𝒳 ⟶ 𝒴} (D : ValuativeDiagram B S hS 𝒳 𝒴 f)
     (a : CategoryTheory.DottedArrow D.x D.j f.hom D.y D.γ) :
-    BigFppfOver B D.whole.left.1 D.whole.left.2 ⥤
+    BigFppfOver B D.whole.left.obj D.whole.left.property ⥤
       TwoFibreProductOver (Over.map D.whole.hom) 𝒳.val.val.p 𝒴.val.val.p
         (valuativeDiagramTargetPoint B S hS D) f.hom.hom.toFunctor :=
   TwoFibreProductOver.lift (Over.map D.whole.hom) 𝒳.val.val.p 𝒴.val.val.p
@@ -168,7 +168,7 @@ private theorem nonempty_iso_of_dottedArrowSection_iso
       (TwoFibreProductOver.fst (Over.map D.whole.hom) 𝒳.val.val.p 𝒴.val.val.p
         (valuativeDiagramTargetPoint B S hS D) f.hom.hom.toFunctor)
       (𝟙 V) (η.hom.app V)) ?_
-    show 𝟙 _ ≫ 𝟙 V ≫ 𝟙 _ = 𝟙 V
+    change 𝟙 _ ≫ 𝟙 V ≫ 𝟙 _ = 𝟙 V
     simp
   have hw : (valuativeDiagramTargetPoint B S hS D).map (η.hom.app V).a ≫
       b.β.hom.toNatTrans.app ((Over.iteratedSliceBackward D.whole).obj V) =
@@ -191,7 +191,7 @@ private theorem nonempty_iso_of_sections_eq
     {f : 𝒳 ⟶ 𝒴} [f.hom.hom.toFunctor.Faithful]
     (D : ValuativeDiagram B S hS 𝒳 𝒴 f)
     (a b : CategoryTheory.DottedArrow D.x D.j f.hom D.y D.γ)
-    {F : (BigFppfOver B D.whole.left.1 D.whole.left.2)ᵒᵖ ⥤ Type u}
+    {F : (BigFppfOver B D.whole.left.obj D.whole.left.property)ᵒᵖ ⥤ Type u}
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map D.whole.hom) 𝒳.val.val.p 𝒴.val.val.p
         (valuativeDiagramTargetPoint B S hS D) f.hom.hom.toFunctor)
@@ -217,7 +217,7 @@ private theorem sectionOfBasedFunctor_dottedArrowSection_eq
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS}
     {f : 𝒳 ⟶ 𝒴} (D : ValuativeDiagram B S hS 𝒳 𝒴 f)
     (a b : CategoryTheory.DottedArrow D.x D.j f.hom D.y D.γ)
-    {F : (BigFppfOver B D.whole.left.1 D.whole.left.2)ᵒᵖ ⥤ Type u}
+    {F : (BigFppfOver B D.whole.left.obj D.whole.left.property)ᵒᵖ ⥤ Type u}
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map D.whole.hom) 𝒳.val.val.p 𝒴.val.val.p
         (valuativeDiagramTargetPoint B S hS D) f.hom.hom.toFunctor)
@@ -228,7 +228,7 @@ private theorem sectionOfBasedFunctor_dottedArrowSection_eq
       sectionOfBasedFunctor (dottedArrowSection B S hS D b ⋙ e.hom.functor)
         (e.comp_hom_functor_comp_eq (dottedArrowSection_comp_fst B S hS D b))
         (Over.mk D.inclusion.left) := by
-  let V : BigFppfOver B D.whole.left.1 D.whole.left.2 := Over.mk D.inclusion.left
+  let V : BigFppfOver B D.whole.left.obj D.whole.left.property := Over.mk D.inclusion.left
   let z := Over.mk (𝟙 D.generic)
   let I := Over.iteratedSliceBackward D.whole
   have hz : D.j.hom.toFunctor.obj z = (Over.map D.inclusion).obj z :=
@@ -236,7 +236,7 @@ private theorem sectionOfBasedFunctor_dottedArrowSection_eq
   let ζ : I.obj V ≅ D.j.hom.toFunctor.obj z :=
     (show I.obj V ≅ (Over.map D.inclusion).obj z from
       Over.isoMk (Over.isoMk (Iso.refl _) (by
-        show 𝟙 _ ≫ D.generic.hom = D.inclusion.left ≫ D.whole.hom
+        change 𝟙 _ ≫ D.generic.hom = D.inclusion.left ≫ D.whole.hom
         simpa only [Category.id_comp] using (Over.w D.inclusion).symm))
         (by ext; simp [V, I, z, Over.iteratedSliceBackward])) ≪≫ (eqToIso hz).symm
   obtain ⟨θ, hθ⟩ := CategoryTheory.DottedArrow.exists_hom_beta_app_of_iso_image a b z ζ
@@ -277,33 +277,34 @@ private theorem nonempty_iso_of_baseChange_uniqueness
     {f : 𝒳 ⟶ 𝒴} [f.hom.hom.toFunctor.Faithful]
     (D : ValuativeDiagram B S hS 𝒳 𝒴 f)
     (a b : CategoryTheory.DottedArrow D.x D.j f.hom D.y D.γ)
-    {F : (BigFppfOver B D.whole.left.1 D.whole.left.2)ᵒᵖ ⥤ Type u}
+    {F : (BigFppfOver B D.whole.left.obj D.whole.left.property)ᵒᵖ ⥤ Type u}
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map D.whole.hom) 𝒳.val.val.p 𝒴.val.val.p
         (valuativeDiagramTargetPoint B S hS D) f.hom.hom.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj D.whole.left.2))))
+    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj D.whole.left.property))))
     (hu : Space.ValuativeCriterion.Uniqueness p) : Nonempty (a ≅ b) := by
   let _ := D.ring
   let _ := D.domain
   let _ := D.valuation
   have hC : ∀ {X Y : Scheme.{u}}, (X ≅ Y) → B.Contains Y → B.Contains X := fun i h =>
     lt_of_eq_of_lt (Scheme.size_congr i) h
-  have hR : B.Contains (Spec (.of D.R)) := hC D.whole_iso.symm D.whole.left.2
-  have hL : B.Contains (Spec (.of (FractionRing D.R))) := hC D.generic_iso.symm D.generic.left.2
+  have hR : B.Contains (Spec (.of D.R)) := hC D.whole_iso.symm D.whole.left.property
+  have hL : B.Contains (Spec
+      (.of (FractionRing D.R))) := hC D.generic_iso.symm D.generic.left.property
   refine nonempty_iso_of_sections_eq B S hS D a b e ?_
-  refine Space.sectionOfBasedFunctor_eq_of_uniqueness B D.whole.left.1 D.whole.left.2 p hu
+  refine Space.sectionOfBasedFunctor_eq_of_uniqueness B D.whole.left.obj D.whole.left.property p hu
     (dottedArrowSection B S hS D a ⋙ e.hom.functor)
     (dottedArrowSection B S hS D b ⋙ e.hom.functor)
     (e.comp_hom_functor_comp_eq (dottedArrowSection_comp_fst B S hS D a))
     (e.comp_hom_functor_comp_eq (dottedArrowSection_comp_fst B S hS D b))
     D.R (FractionRing D.R) hR hL D.whole_iso.symm ?_
-  let i : siteObject B D.whole.left.1 D.whole.left.2 hL
+  let i : siteObject B D.whole.left.obj D.whole.left.property hL
       (Spec.map (CommRingCat.ofHom (algebraMap D.R (FractionRing D.R))) ≫
         D.whole_iso.inv) ⟶ Over.mk D.inclusion.left :=
     Over.homMk (ObjectProperty.homMk D.generic_iso.inv) (by
       apply ObjectProperty.hom_ext
-      show D.generic_iso.inv ≫ D.inclusion.left.hom = _
+      change D.generic_iso.inv ≫ D.inclusion.left.hom = _
       have hd := D.inclusion_spec
       change D.inclusion.left.hom = D.generic_iso.hom ≫
         Spec.map (CommRingCat.ofHom (algebraMap D.R (FractionRing D.R))) ≫
@@ -328,7 +329,7 @@ theorem eq_of_hom_sliceSectionOfHom {C : Type*} [Category C] {F : Cᵒᵖ ⥤ Ty
     (rfl : ((sliceSectionOfHom n₁).obj X).base = X.left)
     (rfl : ((sliceSectionOfHom n₂).obj X).base = X.left) (𝟙 X.left) ψ
     (IsHomLift.of_fac' (discreteProjection F) (𝟙 X.left) ψ rfl rfl (by
-      show ψ.base = 𝟙 _ ≫ 𝟙 X.left ≫ 𝟙 _
+      change ψ.base = 𝟙 _ ≫ 𝟙 X.left ≫ 𝟙 _
       simpa using hψ))
   have hval : n₁.app (op X.left) (𝟙 _ ≫ X.hom) = n₂.app (op X.left) (𝟙 _ ≫ X.hom) := by
     rw [Category.id_comp]
@@ -366,18 +367,18 @@ theorem subsingleton_lift_baseChange_point
     (h : ∀ D : ValuativeDiagram B S hS 𝒳 𝒴 f, @Pred D.R D.ring D.domain D.valuation →
       ∀ a b : CategoryTheory.DottedArrow D.x D.j f.hom D.y D.γ, Nonempty (a ≅ b))
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y f.hom.hom.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))
+    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))
     (q : Space.ValuativeSquare p) (hq : Pred q.R) : Subsingleton q.Lift := by
   classical
   refine ⟨fun l m => ?_⟩
-  let A := siteObject B U.left.1 U.left.2 q.ring_mem q.base
-  let G := siteObject B U.left.1 U.left.2 q.field_mem
+  let A := siteObject B U.left.obj U.left.property q.ring_mem q.base
+  let G := siteObject B U.left.obj U.left.property q.field_mem
     (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)
   let i : G ⟶ A := Over.homMk
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K))))
@@ -399,7 +400,7 @@ theorem subsingleton_lift_baseChange_point
   let j : T' ⟶ T := InducedBicategory.mkHom ⟨Over.map (r.map i), rfl⟩
   let a := CatFiberedInGroupoids.diagonalOfSection (T := T) r y f.hom s hs H hH
   let b := CatFiberedInGroupoids.diagonalOfSection (T := T) r y f.hom s hs K hK
-  let yT : T ⟶ 𝒴.1 := CatFiberedInGroupoids.targetOfSection (T := T) r y hy s hs
+  let yT : T ⟶ 𝒴.val := CatFiberedInGroupoids.targetOfSection (T := T) r y hy s hs
   let βa : yT ⟶ a ≫ f.hom :=
     CatFiberedInGroupoids.betaOfSection (T := T) r y hy f.hom s hs H hH
   let βb : yT ⟶ b ≫ f.hom :=
@@ -436,7 +437,7 @@ theorem subsingleton_lift_baseChange_point
       whole_iso := Iso.refl _
       inclusion := r.map i
       inclusion_spec := by
-        show Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) =
+        change Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) =
           Spec.map eC.hom ≫
             Spec.map (CommRingCat.ofHom (algebraMap q.R (FractionRing q.R))) ≫ 𝟙 _
         rw [Category.comp_id, ← Spec.map_comp]
@@ -460,7 +461,7 @@ theorem subsingleton_lift_baseChange_point
       compat := by
         refine InducedBicategory.hom₂_ext (BasedNatTrans.ext _ _ (NatTrans.ext ?_))
         funext z
-        show βa.hom.toNatTrans.app (j.hom.toFunctor.obj z) ≫ 𝟙 _ =
+        change βa.hom.toNatTrans.app (j.hom.toFunctor.obj z) ≫ 𝟙 _ =
           βb.hom.toNatTrans.app (j.hom.toFunctor.obj z) ≫ 𝟙 _ ≫
             f.hom.hom.toFunctor.map ((eqToHom hab.symm).hom.toNatTrans.app z)
         refine Eq.trans (Category.comp_id _) ?_
@@ -501,7 +502,7 @@ theorem subsingleton_lift_baseChange_point
     exact eq_id_of_conj_eqToHom (Functor.congr_obj hH z)
       (Functor.congr_obj hK z).symm ψ.base hh2
   have hi : IsIso (J.obj z).hom := by
-    show IsIso (Over.homMk (𝟙 A.left) : Over.mk (𝟙 A.left ≫ A.hom) ⟶ A)
+    change IsIso (Over.homMk (𝟙 A.left) : Over.mk (𝟙 A.left ≫ A.hom) ⟶ A)
     exact (Over.isoMk (Iso.refl _) (by simp) : Over.mk (𝟙 A.left ≫ A.hom) ≅ A).isIso_hom
   have hlm : l.map = m.map := eq_of_hom_sliceSectionOfHom l.map m.map (J.obj z) ψ hψ
   cases l
@@ -525,14 +526,14 @@ theorem valuativeCriterionUniqueness_iff_baseChange
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom) :
     ValuativeCriterion.Uniqueness B S hS f ↔
       ∀ U : BigFppfOver B S hS,
-        let 𝒰 := BigFppfOver B U.left.1 U.left.2
+        let 𝒰 := BigFppfOver B U.left.obj U.left.property
         let p𝒰 : 𝒰 ⥤ BigFppfOver B S hS := Over.map U.hom
         ∀ (y : 𝒰 ⥤ 𝒴.val.val.obj) (_hy : y ⋙ 𝒴.val.val.p = p𝒰) (F : 𝒰ᵒᵖ ⥤ Type u)
-          (_hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+          (_hF : IsAlgebraicSpace B U.left.obj U.left.property F)
           (_e : StacksRepresentableCFG.EquivalenceOver
             (TwoFibreProductOver.fst p𝒰 𝒳.val.val.p 𝒴.val.val.p y f.hom.hom.toFunctor)
             (presheafOfCategories (F ⋙ typeToCat)).p)
-          (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2)))),
+          (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property)))),
           Space.ValuativeCriterion.Uniqueness p := by
   have hfaith : f.hom.hom.toFunctor.Faithful :=
     faithful_homFunctor_of_isRepresentableByAlgebraicSpaces B S hS f.hom hf
@@ -546,7 +547,7 @@ theorem valuativeCriterionUniqueness_iff_baseChange
   · intro hbase D a b
     obtain ⟨F, hF, ⟨e⟩⟩ := hf D.whole (valuativeDiagramTargetPoint B S hS D)
       (valuativeDiagramTargetPoint_comp B S hS D)
-    let p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj D.whole.left.2))) :=
+    let p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj D.whole.left.property))) :=
       { app := fun V => ↾fun _ => Over.mkIdTerminal.from V.unop
         naturality := by
           intros

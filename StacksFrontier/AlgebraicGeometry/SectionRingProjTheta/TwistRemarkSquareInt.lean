@@ -674,14 +674,14 @@ theorem twistSquareOf :
         (Scheme.Modules.pullback (projHomOfIsAmple L hL)).map (twistIdent L F N β he).hom ≫
         (pullbackTildeComparison L hL).app (F ⊗ N) := by
   have := Stacks.SectionRingProjImmersion.isOpenImmersion_projHomOfIsAmple L hL
-  refine monoidal_hom_ext_of_isBasis (fun c : GoodChart L hL => nvOpen L c.1.val)
+  refine monoidal_hom_ext_of_isBasis (fun c : GoodChart L hL => nvOpen L c.val.val)
     (Stacks.SectionRingProjQuasicoherent.isBasis_goodChart L hL) fun c x y => ?_
   obtain ⟨a, rfl⟩ := pullbackSection_surjective L hL _ c x
   obtain ⟨b, rfl⟩ := pullbackSection_surjective L hL _ c y
   refine (tensorHom_app_pullbackSection L hL F N c (unitTwistIdent L N β he).hom a
     b).trans (Eq.trans ?_ (twistTop_comp_app_pullbackSection L hL F (F ⊗ N) n c
       (twistIdent L F N β he).hom a b).symm)
-  exact twistSquareInt_basicOpen L F N β he c.1.val c.1.deg_pos le_rfl a b
+  exact twistSquareInt_basicOpen L F N β he c.val.val c.val.deg_pos le_rfl a b
 
 end Sheaf
 
@@ -729,10 +729,11 @@ def twistThetaInt (n : ℤ) :
 /-- **The twist square commutes**, for every `𝒪_X`-module `𝓕` and every integer `n`:
 `θ_𝓕 ⊗ θ_{𝓛^{⊗ n}}` is the pullback of the multiplication `M̃ ⊗ 𝒪_Y(n) ⟶ M(n)~` of Equation 01MQ
 (`twistTop`) followed by `θ_{𝓕 ⊗ 𝓛^{⊗ n}}`, read through `twistModuleIdent`. -/
-@[stacks 01QK "assertion (ii): the square commutes -- theta_F (x) theta_{L^n} is the pullback of
-the multiplication of Equation 01MQ followed by theta_{F (x) L^n}, read through the obvious
-identification M(n) = Gamma_*(X, L, F (x) L^n), for every O_X-module F and every integer n, theta
-being the constructed comparison of Tag 01QJ"]
+@[stacks 01QK "assertion (ii), with no extra hypothesis: the square commutes -- theta_F (x)
+theta_{L^n} is the pullback of the multiplication of Equation 01MQ followed by theta_{F (x) L^n},
+read through the obvious identification M(n) = Gamma_*(X, L, F (x) L^n), for every O_X-module F
+and every integer n, theta being the constructed comparison pullbackTildeComparison of Tag 01QJ,
+so no compatibility of a binder family is assumed (contrast pullbackComparison_tensorHom)"]
 theorem twistSquareInt (F : X.Modules) (n : ℤ) :
     ((pullbackTildeComparison L hL).app F ⊗ₘ twistThetaInt L hL n) =
       twistTop L hL F n ≫

@@ -159,7 +159,7 @@ noncomputable def kerIncludeLeftSubRightEquiv :
     ⟨fun _ _ hab =>
       Module.FaithfullyFlat.tensorProduct_mk_injective N (Subtype.ext_iff.mp hab),
      fun x => by
-      obtain ⟨n, hn⟩ := (exact_mk_rTensor_includeLeftSubRight R B N).linearMap_ker_eq.le x.2
+      obtain ⟨n, hn⟩ := (exact_mk_rTensor_includeLeftSubRight R B N).linearMap_ker_eq.le x.property
       exact ⟨n, Subtype.ext hn⟩⟩
 
 /-- The equivalence `Stacks.Descent.kerIncludeLeftSubRightEquiv` sends `n` to `1 ⊗ₜ n`. -/
@@ -206,7 +206,7 @@ noncomputable def baseChangeHomEquiv :
     (fun f => ⟨f.baseChange B, by rw [homBaseChange_baseChange, homBaseChange_baseChange]⟩)
     ⟨fun _ _ h =>
       baseChange_injective_of_faithfullyFlat R B (Subtype.ext_iff.mp h),
-     fun ψ => (exists_baseChange_eq R B ψ.1 ψ.2).imp fun _ hf => Subtype.ext hf⟩
+     fun ψ => (exists_baseChange_eq R B ψ.val ψ.property).imp fun _ hf => Subtype.ext hf⟩
 
 /-- The bijection `Stacks.Descent.baseChangeHomEquiv` sends `f` to its base change
 `f.baseChange B`. -/

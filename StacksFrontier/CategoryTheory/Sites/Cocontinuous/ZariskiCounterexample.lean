@@ -54,7 +54,7 @@ variable {X : Type*} [TopologicalSpace X]
 is the comap of `U` along the inclusion `↥Z → X`; as a set of the subspace `↥Z` it is
 `{ z // (z : X) ∈ U }`, i.e. `Z ∩ U`. -/
 noncomputable def uOpens (Z : Set X) (U : Opens X) : Opens (↥Z) :=
-  U.comap ⟨(Subtype.val : ↥Z → X), continuous_subtype_val⟩
+  U.comap ⟨(Subtype.val : ↥Z → X), continuous_subtypeVal⟩
 
 /-- Definition 2: `u : X_Zar → Z_Zar` is cocontinuous (with `u U = Z ∩ U`).
 For every open `U` of `X` and every covering `{V j}` of `u U = Z ∩ U` in `Z_Zar`
@@ -86,8 +86,8 @@ abbrev Z₀ : Set ℝ := {x : ℝ | x ≠ 0}
 Each is open in the subspace `↥Z₀` (preimage of an open half-line under the
 continuous coercion). -/
 noncomputable def Vcover : Option ℕ → Opens (↥Z₀) := fun
-  | none   => ⟨{z : ↥Z₀ | (z : ℝ) < 0}, isOpen_Iio.preimage continuous_subtype_val⟩
-  | some n => ⟨{z : ↥Z₀ | (1 : ℝ)/(n+1) < (z : ℝ)}, isOpen_Ioi.preimage continuous_subtype_val⟩
+  | none   => ⟨{z : ↥Z₀ | (z : ℝ) < 0}, isOpen_Iio.preimage continuous_subtypeVal⟩
+  | some n => ⟨{z : ↥Z₀ | (1 : ℝ)/(n+1) < (z : ℝ)}, isOpen_Ioi.preimage continuous_subtypeVal⟩
 
 /-- Step 2 of the informal proof: the family `Vcover` covers all of `↥Z₀`, i.e. its
 supremum is `⊤ = uOpens Z₀ ⊤`. Every nonzero real is either negative (lands in
@@ -99,7 +99,7 @@ theorem Vcover_iSup_eq_top : (⨆ j, Vcover j) = uOpens Z₀ ⊤ := by
   rw [mem_uOpens]
   refine ⟨fun _ => trivial, fun _ => ?_⟩
   rw [TopologicalSpace.Opens.mem_iSup]
-  rcases lt_or_gt_of_ne z.2 with hneg | hpos
+  rcases lt_or_gt_of_ne z.property with hneg | hpos
   · exact ⟨none, hneg⟩
   · obtain ⟨n, hn⟩ := exists_nat_one_div_lt hpos
     exact ⟨some n, hn⟩
@@ -193,3 +193,46 @@ theorem real_punctured_uOpens_not_cocontinuous :
       have ha : (1 : ℝ) / (n + 1) < a := key a ha_neg.ne ha_mem
       have hpos' : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
       linarith
+
+/-- The necessary condition in Stacks Tag 00XV (Example 7.21.9): if `u : X_Zar → Z_Zar`,
+`U ↦ Z ∩ U`, is cocontinuous, then every nonempty open `U` of `X` meets `Z`. If `Z ∩ U` were
+empty, the empty family would cover `u U`, and the only coverings of `U` refining it are
+empty, which forces `U = ∅`. -/
+theorem CocontinuousZar.inter_nonempty {Z : Set X} (h : CocontinuousZar Z) (U : Opens X)
+    (hU : (U : Set X).Nonempty) : (Z ∩ U).Nonempty := by
+  by_contra hZU
+  rw [Set.not_nonempty_iff_eq_empty] at hZU
+  have hbot : (⨆ j, (PEmpty.elim j : Opens (↥Z))) = uOpens Z U := by
+    rw [iSup_of_empty]
+    refine (SetLike.ext fun z => ?_)
+    simp only [mem_uOpens]
+    refine ⟨fun hz => hz.elim, fun hz => ?_⟩
+    have : (z : X) ∈ Z ∩ U := ⟨z.property, hz⟩
+    rw [hZU] at this
+    exact this.elim
+  obtain ⟨I, W, hWsup, hWref⟩ := h U (fun j : PEmpty => PEmpty.elim j) hbot
+  have : IsEmpty I := ⟨fun i => (hWref i).choose.elim⟩
+  rw [iSup_of_empty] at hWsup
+  obtain ⟨x, hx⟩ := hU
+  rw [← hWsup] at hx
+  exact hx
+
+/-- Every nonempty open subset of `ℝ` meets `ℝ \ {0}`. -/
+theorem real_punctured_inter_nonempty (U : Opens ℝ) (hU : (U : Set ℝ).Nonempty) :
+    ({x : ℝ | x ≠ 0} ∩ U).Nonempty := by
+  have hd : Dense ({x : ℝ | x ≠ 0}) := dense_compl_singleton (0 : ℝ)
+  exact Set.inter_comm (U : Set ℝ) _ ▸ hd.inter_open_nonempty U U.isOpen hU
+
+/-- Stacks Tag 00XV (Example 7.21.9), both claims. For a topological space `X` and a subset
+`Z ⊆ X` with the induced topology, if the functor `u : X_Zar → Z_Zar`, `U ↦ Z ∩ U`, is
+cocontinuous then every nonempty open `U` of `X` has nonempty intersection with `Z`. This
+condition is not sufficient: for `X = ℝ` and `Z = ℝ \ {0}` every nonempty open of `ℝ` meets `Z`,
+yet `u` is not cocontinuous. -/
+@[stacks 00XV]
+theorem uOpens_cocontinuous_inter_nonempty_and_not_sufficient :
+    (∀ (X : Type*) [TopologicalSpace X] (Z : Set X), CocontinuousZar Z →
+        ∀ U : Opens X, (U : Set X).Nonempty → (Z ∩ U).Nonempty) ∧
+      (∀ U : Opens ℝ, (U : Set ℝ).Nonempty → ({x : ℝ | x ≠ 0} ∩ U).Nonempty) ∧
+      ¬ CocontinuousZar (X := ℝ) {x : ℝ | x ≠ 0} :=
+  ⟨fun _ _ _ h U hU => h.inter_nonempty U hU, real_punctured_inter_nonempty,
+    real_punctured_uOpens_not_cocontinuous⟩

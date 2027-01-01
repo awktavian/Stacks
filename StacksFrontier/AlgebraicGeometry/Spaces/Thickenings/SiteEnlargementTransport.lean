@@ -69,32 +69,32 @@ structure SiteTransport {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
   /-- The transported morphism. -/
   f' : X' ⟶ Y'
   /-- The source is the restriction of the transported source. -/
-  XIso : X.1 ≅ (inclusionOver hB S hS).op ⋙ X'.1
+  XIso : X.obj ≅ (inclusionOver hB S hS).op ⋙ X'.obj
   /-- The target is the restriction of the transported target. -/
-  YIso : Y.1 ≅ (inclusionOver hB S hS).op ⋙ Y'.1
+  YIso : Y.obj ≅ (inclusionOver hB S hS).op ⋙ Y'.obj
   /-- The morphism is the restriction of the transported morphism. -/
   map_compatibility :
     XIso.hom ≫ ((inclusionOver hB S hS).op.whiskerLeft f'.hom) = f.hom ≫ YIso.hom
   /-- The transport of étale charts. -/
-  chartTransport : SmallEtale B S hS X.1 ⥤ SmallEtale B' S hS' X'.1
+  chartTransport : SmallEtale B S hS X.obj ⥤ SmallEtale B' S hS' X'.obj
   /-- The transport of étale charts lies over the inclusion of big fppf sites. -/
   chartCompatibility :
-    SmallEtale.toOver B S hS X.1 ⋙ inclusionOver hB S hS ≅
-      chartTransport ⋙ SmallEtale.toOver B' S hS' X'.1
+    SmallEtale.toOver B S hS X.obj ⋙ inclusionOver hB S hS ≅
+      chartTransport ⋙ SmallEtale.toOver B' S hS' X'.obj
   /-- The transported square-zero extension. -/
   extension : SquareZeroExtension B' S hS' f'
   /-- The extension sheaf is the restriction of the transported extension sheaf. -/
-  extensionIso : E.A.val ≅ chartTransport.op ⋙ extension.A.val
+  extensionIso : E.A.obj ≅ chartTransport.op ⋙ extension.A.obj
   /-- The kernel is the restriction of the transported kernel. -/
   kernelIso : E.I.val.presheaf ≅ chartTransport.op ⋙ extension.I.val.presheaf
   /-- The two comparisons are compatible with the inclusions of the kernels. -/
-  kernel_compatibility (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : E.I.val.obj U) :
+  kernel_compatibility (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : E.I.val.obj U) :
     extensionIso.hom.app U (E.ι U x) =
       extension.ι (chartTransport.op.obj U) (kernelIso.hom.app U x)
   /-- The structure sheaf of `X` is the restriction of the structure sheaf of `X'`. -/
   structureIso :
-    (smallEtaleRingedTopos B S hS X).O.val ≅
-      chartTransport.op ⋙ (smallEtaleRingedTopos B' S hS' X').O.val
+    (smallEtaleRingedTopos B S hS X).O.obj ≅
+      chartTransport.op ⋙ (smallEtaleRingedTopos B' S hS' X').O.obj
   /-- The comparisons are compatible with the surjections onto the structure sheaves. -/
   quotient_compatibility :
     extensionIso.hom ≫ (chartTransport.op.whiskerLeft extension.π.hom) =
@@ -102,10 +102,10 @@ structure SiteTransport {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
   /-- The inverse image `f⁻¹𝒪_Y` is the restriction of `f'⁻¹𝒪_{Y'}`. -/
   baseAlgebraIso :
     ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImageRing.obj
-      (smallEtaleRingedTopos B S hS Y).O).val ≅
+      (smallEtaleRingedTopos B S hS Y).O).obj ≅
     chartTransport.op ⋙
       ((smallEtaleRingedToposHom B' S hS' f').toToposHom.inverseImageRing.obj
-        (smallEtaleRingedTopos B' S hS' Y').O).val
+        (smallEtaleRingedTopos B' S hS' Y').O).obj
   /-- The comparisons are compatible with the algebra structures. -/
   baseAlgebra_compatibility :
     baseAlgebraIso.hom ≫ (chartTransport.op.whiskerLeft extension.toBase.hom) =

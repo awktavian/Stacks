@@ -98,7 +98,7 @@ compatibility equation hold.
 
 The universes are forced to be those of a Stacks site, as in Stacks 03CJ: `C` and `D` are
 `SmallCategory`s on `Type u` and the structure sheaves take values in `CommRingCat.{u}`, so the
-ringed topoi are `RingedTopos.{u, u, u}`. See the implementation notes of
+ringed topoi are `RingedSite.{u, u, u}`. See the implementation notes of
 `StacksFrontier/CategoryTheory/Sites/Topos/ToposReplacement.lean` for why.
 
 ## References
@@ -129,12 +129,12 @@ intermediate site lifts to a factorization of the morphism of *ringed* topoi, on
 structure sheaf is taken to be `g_*O_C`: the structure map of the middle morphism is `f♯` read
 through the given isomorphism, and the square 2-commutes. In particular the middle structure map is
 an isomorphism as soon as `f♯` is. -/
-private theorem exists_ringedHom_twoIso {X Y : RingedTopos.{u, u, u}} {C : Type u}
+private theorem exists_ringedHom_twoIso {X Y : RingedSite.{u, u, u}} {C : Type u}
     [SmallCategory C] {J : GrothendieckTopology C}
     (g₀ : MorphismOfTopoi X.Topos (Sheaf J (Type u)))
     (h₀ : MorphismOfTopoi (Sheaf J (Type u)) Y.Topos) (f : RingedToposHom X Y)
     (ε : (h₀.comp g₀).pushforward ≅ f.toToposHom.pushforward) :
-    let X' : RingedTopos.{u, u, u} :=
+    let X' : RingedSite.{u, u, u} :=
       { C := C, J := J, O := g₀.pushforwardRing.obj X.O }
     let g : RingedToposHom X X' := { toToposHom := g₀, fSharp := 𝟙 _ }
     ∃ h : RingedToposHom X' Y, h.toToposHom = h₀ ∧ (IsIso f.fSharp → IsIso h.fSharp) ∧
@@ -182,7 +182,7 @@ The source's addendum, on the case of an equivalence, is
   limits, with both replacement sites having all finite limits and subcanonical topologies and
   with prescribed families of sheaves becoming representable on them. Conclusions (1)-(7); the
   addendum on an equivalence is `exists_oneSided_isDenseSubsite_of_isEquivalence`."]
-theorem exists_twoSided_isDenseSubsite_morphismOfSites (X Y : RingedTopos.{u, u, u})
+theorem exists_twoSided_isDenseSubsite_morphismOfSites (X Y : RingedSite.{u, u, u})
     (f : RingedToposHom X Y) {ι : Type u} (F : ι → Sheaf X.J (Type u)) {κ : Type u}
     (G : κ → Sheaf Y.J (Type u)) :
     ∃ (C' : Type u) (_ : SmallCategory C') (J' : GrothendieckTopology C') (D' : Type u)
@@ -192,10 +192,10 @@ theorem exists_twoSided_isDenseSubsite_morphismOfSites (X Y : RingedTopos.{u, u,
       (_ : K'.Subcanonical) (_ : u.IsContinuous K' J')
       (_ : PreservesFiniteLimits u) (_ : RepresentablyFlat u)
       (hu : u.IsMorphismOfSites K' J'),
-      let X' : RingedTopos.{u, u, u} :=
+      let X' : RingedSite.{u, u, u} :=
         { C := C', J := J',
           O := (Functor.IsDenseSubsite.morphismOfTopoi X.J J' v).pushforwardRing.obj X.O }
-      let Y' : RingedTopos.{u, u, u} :=
+      let Y' : RingedSite.{u, u, u} :=
         { C := D', J := K',
           O := (Functor.IsDenseSubsite.morphismOfTopoi Y.J K' w).pushforwardRing.obj Y.O }
       let g : RingedToposHom X X' :=
@@ -241,16 +241,16 @@ ringed topoi they induce as in Stacks 03CR,
   identity morphism of topoi together with an isomorphism `e_*O_D ≅ g_*O_C` of the two
   replacement structure sheaves, which is the agreement of the structure sheaves the source
   asserts. See the module's implementation notes for why that isomorphism cannot be an equality."]
-theorem exists_oneSided_isDenseSubsite_of_isEquivalence (X Y : RingedTopos.{u, u, u})
+theorem exists_oneSided_isDenseSubsite_of_isEquivalence (X Y : RingedSite.{u, u, u})
     (f : RingedToposHom X Y) [f.toToposHom.pushforward.IsEquivalence] [IsIso f.fSharp]
     {ι : Type u} (F : ι → Sheaf X.J (Type u)) {κ : Type u} (G : κ → Sheaf Y.J (Type u)) :
     ∃ (C' : Type u) (_ : SmallCategory C') (J' : GrothendieckTopology C') (v : X.C ⥤ C')
       (w : Y.C ⥤ C') (_ : v.IsDenseSubsite X.J J') (_ : w.IsDenseSubsite Y.J J')
       (_ : HasFiniteLimits C') (_ : J'.Subcanonical),
-      let X' : RingedTopos.{u, u, u} :=
+      let X' : RingedSite.{u, u, u} :=
         { C := C', J := J',
           O := (Functor.IsDenseSubsite.morphismOfTopoi X.J J' v).pushforwardRing.obj X.O }
-      let Y' : RingedTopos.{u, u, u} :=
+      let Y' : RingedSite.{u, u, u} :=
         { C := C', J := J',
           O := (Functor.IsDenseSubsite.morphismOfTopoi Y.J J' w).pushforwardRing.obj Y.O }
       let g : RingedToposHom X X' :=

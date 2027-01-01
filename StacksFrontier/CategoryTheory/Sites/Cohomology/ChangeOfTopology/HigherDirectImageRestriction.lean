@@ -4,6 +4,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.Co
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.HigherDirectImages
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.CohomologyViaSectionComplex
 public import StacksFrontier.Homology.CompositeCollapse
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Restriction and the higher direct images of a change of topology

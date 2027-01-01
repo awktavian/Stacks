@@ -128,26 +128,26 @@ namespace AlgebraicGeometry.Space.PullbackComparisonData
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {f' : X' ⟶ Y'}
-  [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS Y.1 Y.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS Y.1 Y.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS X'.1 X'.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS X'.1 X'.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS Y'.1 Y'.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS Y'.1 Y'.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS Y.obj Y.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS Y.obj Y.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS X'.obj X'.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS X'.obj X'.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS Y'.obj Y'.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS Y'.obj Y'.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (D : PullbackComparisonData B S hS f) (D' : PullbackComparisonData B S hS f')
-  [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2),
+  [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property),
     IsIso (D.projectionFormulaMap E K)]
-  [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X'.1 X'.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y'.1 Y'.2),
+  [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X'.obj X'.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y'.obj Y'.property),
     IsIso (D'.projectionFormulaMap E K)]
-  {a : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
+  {a : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property}
   (adja : D.pushforward ⊣ a)
-  {a' : QuasicoherentDerivedCategory.{u, u} B S hS Y'.1 Y'.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS X'.1 X'.2}
+  {a' : QuasicoherentDerivedCategory.{u, u} B S hS Y'.obj Y'.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS X'.obj X'.property}
   (adja' : D'.pushforward ⊣ a')
 
 /-- **The comparison maps of Stacks 0E5P under base change** (the argument of Stacks 0E5R), for
@@ -155,10 +155,10 @@ the data of two morphisms of algebraic spaces related by functors `G`, `G'` with
 invertible base change map `β`, maps `α` compatible with the traces, identifications `c` and
 tensor comparisons satisfying the hexagon of Stacks 0E48. -/
 theorem compareWithPullbackTensor_baseChange
-    (G : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS Y'.1 Y'.2)
-    (G' : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS X'.1 X'.2)
+    (G : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS Y'.obj Y'.property)
+    (G' : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS X'.obj X'.property)
     (β : ∀ E, G.obj (D.pushforward.obj E) ⟶ D'.pushforward.obj (G'.obj E)) [∀ E, IsIso (β E)]
     (hβ : ∀ {E E'} (φ : E ⟶ E'), G.map (D.pushforward.map φ) ≫ β E' =
       β E ≫ D'.pushforward.map (G'.map φ))
@@ -174,7 +174,7 @@ theorem compareWithPullbackTensor_baseChange
         D'.projectionFormulaMap (G'.obj E) (G.obj K) =
       G.map (D.projectionFormulaMap E K) ≫ β ((D.tensorX.obj (D.pullback.obj K)).obj E) ≫
         D'.pushforward.map (μX _ E ≫ (D'.tensorX.map (c K)).app (G'.obj E)))
-    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     G'.map (D.compareWithPullbackTensor adja K L) ≫ α _ ≫ a'.map (μY K L) =
       μX (D.pullback.obj K) (a.obj L) ≫ (D'.tensorX.map (c K)).app _ ≫
         (D'.tensorX.obj (D'.pullback.obj (G.obj K))).map (α L) ≫

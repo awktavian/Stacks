@@ -160,7 +160,7 @@ public theorem isIso_phEtaleTorsionHigherBaseChange
     (i : ℕ) :
     IsIso (higherSmallEtaleFineBaseChange (phAssociatedBigEtaleSite B) B.precoverage
       (BigPHSite.etalePrecoverage_le_precoverage B)
-      (fun X F => (smallEtaleInverseImage_isSheaf_ph B X.1 X.2 F).1)
+      (fun X F => (smallEtaleInverseImage_isSheaf_ph B X.obj X.property F).1)
       (properDirectImageComparison _) (BigPHSite.exists_properRefinement B) f F i) :=
   isIso_phHigherSmallEtaleBaseChange B
     isIso_smallEtaleSetBaseChange_of_isProper
@@ -201,7 +201,7 @@ public theorem isIso_phEtaleTorsionDerivedBaseChange
       ((DerivedCategory.Plus.homologyFunctor _ i).obj K)) :
     IsIso (derivedSmallEtaleFineBaseChange (phAssociatedBigEtaleSite B) B.precoverage
       (BigPHSite.etalePrecoverage_le_precoverage B)
-      (fun X F => (smallEtaleInverseImage_isSheaf_ph B X.1 X.2 F).1)
+      (fun X F => (smallEtaleInverseImage_isSheaf_ph B X.obj X.property F).1)
       (properDirectImageComparison _) (BigPHSite.exists_properRefinement B) f K) :=
   isIso_phDerivedSmallEtaleBaseChange B
     isIso_smallEtaleSetBaseChange_of_isProper

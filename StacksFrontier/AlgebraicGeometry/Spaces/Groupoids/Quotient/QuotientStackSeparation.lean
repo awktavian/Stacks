@@ -120,6 +120,13 @@ universe u w
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_quotientStackSeparation
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The structure morphism of the square of the object space, composed with `(t, s)`, is the
 structure morphism of the arrow space. -/
 theorem sourceTarget_comp_objectPairs_toBase {A : AlgebraicSpaces B S hS}

@@ -33,8 +33,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 noncomputable section
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Y' : RingedTopos.{v₁, u₁, w₁}} {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Y' : RingedSite.{u₁, v₁, w₁}} {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Y'.J.HasSheafCompose (forget RingCat.{w₁})] [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

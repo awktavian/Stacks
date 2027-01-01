@@ -6,6 +6,7 @@ public import StacksCore.CategoryTheory.Pullback
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Category
 public import StacksFrontier.AlgebraicGeometry.Spaces.DiagonalRepresentable
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Representable transformations of presheaves on a big fppf site
@@ -124,12 +125,12 @@ public def compatibleFamilyToNatTrans {C : Type u₁} [Category.{v₁, u₁} C]
     {X : C} {P : Cᵒᵖ ⥤ Type v₁} (R : Sieve X)
     (x : Presieve.FamilyOfElements P R.arrows) (hx : x.Compatible) :
     R.functor ⟶ P where
-  app Y := ↾fun g ↦ x g.1 g.2
+  app Y := ↾fun g ↦ x g.val g.property
   naturality := by
     intro Y Z f
     ext g
-    change x (f.unop ≫ g.1) _ = P.map f (x g.1 g.2)
-    simpa using (Presieve.compatible_iff_sieveCompatible x).1 hx g.1 f.unop g.2
+    change x (f.unop ≫ g.val) _ = P.map f (x g.val g.property)
+    simpa using (Presieve.compatible_iff_sieveCompatible x).1 hx g.val f.unop g.property
 
 /-- Let `a : F ⟶ G` be a transformation of presheaves on the big fppf site over `S` into a
 sheaf `G`. If the base change of `a` along every morphism from a representable presheaf is a
@@ -169,7 +170,7 @@ theorem isSheaf_of_forall_isSheaf_pullback
     have htrestrict : R.functorInclusion ≫ tYon = fNat := by
       ext Y z
       rcases z with ⟨f, hf⟩
-      show F.map f.op t = fNat.app Y ⟨f, hf⟩
+      change F.map f.op t = fNat.app Y ⟨f, hf⟩
       simpa [fNat, compatibleFamilyToNatTrans] using ht f hf
     have hta : tYon ≫ a = gG :=
       hgGuniq (tYon ≫ a) <| by

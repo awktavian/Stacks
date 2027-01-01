@@ -39,8 +39,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The projection of the sections of a direct image to a chart, through the right Kan extension
 along the comparison functor: the comparison with the Kan extension form, restriction along the
 cartesian form of the chart diagram, and the counit of the Kan extension adjunction. -/
-theorem modulePushforwardCounitApp_eq_ran (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (e : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem modulePushforwardCounitApp_eq_ran (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (e : ChartDiagram B S hS X.obj Y.obj f.hom)
     (x : ((modulePushforward B S hS f).obj F).val.obj (op e.V)) :
     modulePushforwardCounitApp B S hS f F e x =
       ((comparisonAdjunction B S hS X).counit.app (moduleSetSheaf B S hS X F)).hom.app (op e.U)
@@ -59,23 +59,25 @@ theorem bijective_sheaf_hom_app {C : Type*} [Category C] {J : GrothendieckTopolo
 
 /-- The counit of the Kan extension adjunction of the comparison functor is bijective on
 sections. -/
-theorem bijective_comparisonAdjunction_counit (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+theorem bijective_comparisonAdjunction_counit (G : Sheaf (SmallEtale.topology B S hS X.obj)
+    (Type u))
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Bijective (((comparisonAdjunction B S hS X).counit.app G).hom.app U) :=
   bijective_sheaf_hom_app _ U
 
 /-- The comparison of the direct image with its right Kan extension form is bijective on
 sections. -/
 theorem bijective_smallEtaleDirectImageRanIso (f : X ⟶ Y)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     Function.Bijective (((smallEtaleDirectImageRanIso B S hS f).hom.app G).hom.app V) :=
   bijective_sheaf_hom_app _ V
 
 section Equalizer
 
-variable (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) (e : ChartDiagram B S hS X.1 Y.1 f.hom)
+variable (f : X ⟶
+    Y) (F : Modules.{u, u} B S hS X.obj X.property) (e : ChartDiagram B S hS X.obj Y.obj f.hom)
   (hc : IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map (chartLift B S hS f e)).hom)
-  {R R' : SmallEtale B S hS X.1} (t s : R ⟶ e.U)
+  {R R' : SmallEtale B S hS X.obj} (t s : R ⟶ e.U)
   (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
     (chartLift B S hS f e) (chartLift B S hS f e)) (k : R' ⟶ R)
   (hk : IsSurjective B S hS
@@ -106,8 +108,9 @@ theorem injective_modulePushforwardCounitApp :
 
 /-- The counit of the Kan extension adjunction is natural along morphisms of étale scheme
 charts. -/
-theorem comparisonAdjunction_counit_naturality (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    {U U' : SmallEtale B S hS X.1} (m : U' ⟶ U)
+theorem comparisonAdjunction_counit_naturality (G : Sheaf (SmallEtale.topology B S hS X.obj)
+    (Type u))
+    {U U' : SmallEtale B S hS X.obj} (m : U' ⟶ U)
     (y : ((smallEtaleComparisonRan B S hS X).obj G).obj.obj
       (op ((comparisonFunctor B S hS X).obj U))) :
     ((comparisonAdjunction B S hS X).counit.app G).hom.app (op U')
@@ -156,11 +159,12 @@ theorem exists_modulePushforwardCounitApp_eq (p : (moduleSetSheaf B S hS X F).ob
       (congrArg (ε.hom.app (op e.U)) hz).trans hy⟩
 
 /-- The two morphisms of a presentation of `W ×_{V ×_Y X} W` have the same composite to `V`. -/
-theorem chartMap_comp_eq_of_isPullback (f : X ⟶ Y) (e : ChartDiagram B S hS X.1 Y.1 f.hom)
-    {R : SmallEtale B S hS X.1} {t s : R ⟶ e.U}
+theorem chartMap_comp_eq_of_isPullback (f : X ⟶ Y) (e : ChartDiagram B S hS X.obj Y.obj f.hom)
+    {R : SmallEtale B S hS X.obj} {t s : R ⟶ e.U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       (chartLift B S hS f e) (chartLift B S hS f e)) :
-    (SmallEtale.toOver B S hS X.1).map t ≫ e.g = (SmallEtale.toOver B S hS X.1).map s ≫ e.g := by
+    (SmallEtale.toOver B S hS X.obj).map t ≫ e.g = (SmallEtale.toOver B S hS
+        X.obj).map s ≫ e.g := by
   apply yoneda.map_injective
   have h1 := congrArg (fun φ => ((SpacesEtale.toSpaces B S hS X).map φ ≫
     (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj e.V)).hom) hR.w
@@ -175,13 +179,14 @@ theorem chartMap_comp_eq_of_isPullback (f : X ⟶ Y) (e : ChartDiagram B S hS X.
 
 /-- Precomposing the vertical morphism of a chart diagram with a morphism of charts gives a chart
 diagram. -/
-theorem chart_comp_comm (f : X ⟶ Y) {V : SmallEtale B S hS Y.1} {U W : SmallEtale B S hS X.1}
-    (m : U ⟶ W) (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom) :
-    U.1.hom ≫ f.hom = yoneda.map ((SmallEtale.toOver B S hS X.1).map m ≫ b) ≫ V.1.hom :=
+theorem chart_comp_comm (f : X ⟶ Y) {V : SmallEtale B S hS Y.obj} {U W : SmallEtale B S hS X.obj}
+    (m : U ⟶ W) (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶
+        (SmallEtale.toOver B S hS Y.obj).obj V)
+    (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom) :
+    U.obj.hom ≫ f.hom = yoneda.map ((SmallEtale.toOver B S hS X.obj).map m ≫ b) ≫ V.obj.hom :=
   (congrArg (· ≫ f.hom) (CostructuredArrow.w m.hom).symm).trans ((Category.assoc _ _ _).trans
-    ((congrArg (yoneda.map ((SmallEtale.toOver B S hS X.1).map m) ≫ ·) hb).trans
-      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ V.1.hom) (yoneda.map_comp _ _).symm))))
+    ((congrArg (yoneda.map ((SmallEtale.toOver B S hS X.obj).map m) ≫ ·) hb).trans
+      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ V.obj.hom) (yoneda.map_comp _ _).symm))))
 
 end Equalizer
 
@@ -195,11 +200,11 @@ chart `W` of `X` with a morphism `W ⟶ V` over `f` whose cartesian form `W ⟶ 
 surjective, an étale scheme chart `R` of `X` presenting `W ×_{V ×_Y X} W`, and a surjective
 morphism to `R` from an affine étale scheme chart. -/
 theorem exists_affine_presentation_chartBaseChange (hfqc : IsQuasiCompact B S hS f.hom)
-    (hfqs : IsQuasiSeparated B S hS f.hom) (V : SmallEtale B S hS Y.1)
+    (hfqs : IsQuasiSeparated B S hS f.hom) (V : SmallEtale B S hS Y.obj)
     (hV : IsAffine (chartScheme V)) :
-    ∃ (W : SmallEtale B S hS X.1)
-      (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-      (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom) (R R' : SmallEtale B S hS X.1)
+    ∃ (W : SmallEtale B S hS X.obj)
+      (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+      (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom) (R R' : SmallEtale B S hS X.obj)
       (t s : R ⟶ W) (k : R' ⟶ R),
       IsAffine (chartScheme W) ∧ IsAffine (chartScheme R') ∧
       IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map
@@ -210,20 +215,20 @@ theorem exists_affine_presentation_chartBaseChange (hfqc : IsQuasiCompact B S hS
         ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map k)).hom := by
   obtain ⟨T₀, p₀, hT₀, hsurj₀, het₀⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS
-      (chartBaseChangeSpace B S hS f V).1 (chartBaseChangeSpace B S hS f V).2).1
+      (chartBaseChangeSpace B S hS f V).obj (chartBaseChangeSpace B S hS f V).property).1
       (isQuasiCompactSpace_chartBaseChange B S hS f V hV hfqc)
   have P1 := AlgebraicSpaces.isPullback_hom B S hS (isPullback_chartBaseChangeInclusion B S hS f V)
-  let W : SmallEtale B S hS X.1 :=
+  let W : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk (p₀ ≫ (chartBaseChangeInclusion B S hS f V).hom),
       presheaf_etale_of_isEtale B S hS (isEtale_comp B S hS het₀
         (isEtale_chartBaseChangeInclusion B S hS f V))⟩
-  let b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V :=
-    yoneda.preimage (show yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W) ⟶
-      yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V) from
+  let b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj V :=
+    yoneda.preimage (show yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W) ⟶
+      yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V) from
         p₀ ≫ (chartBaseChangeProjection B S hS f V).hom)
   have hyb : yoneda.map b = p₀ ≫ (chartBaseChangeProjection B S hS f V).hom :=
     yoneda.map_preimage _
-  have hb : W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom := by
+  have hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom := by
     rw [hyb]
     exact (Category.assoc _ _ _).trans ((congrArg (p₀ ≫ ·) P1.w).trans
       (Category.assoc _ _ _).symm)
@@ -233,8 +238,8 @@ theorem exists_affine_presentation_chartBaseChange (hfqc : IsQuasiCompact B S hS
     (chartLift_eq B S hS f ⟨W, V, b, hb⟩ c₀ (ObjectProperty.hom_ext _ hyb.symm)).symm
   obtain ⟨T, t, s, hpb, ht, -⟩ := exists_etale_kernelPair B S hS p₀
     ((isEtale_iff_presheaf_of_yoneda B S hS p₀).1 het₀)
-  let R : SmallEtale B S hS X.1 :=
-    ⟨CostructuredArrow.mk (yoneda.map t ≫ W.1.hom), etale_comp_of_scheme B S hS t _ ht W.2⟩
+  let R : SmallEtale B S hS X.obj :=
+    ⟨CostructuredArrow.mk (yoneda.map t ≫ W.obj.hom), etale_comp_of_scheme B S hS t _ ht W.property⟩
   let t₀ : R ⟶ W := ObjectProperty.homMk (CostructuredArrow.homMk t rfl)
   let s₀ : R ⟶ W := ObjectProperty.homMk (CostructuredArrow.homMk s (by
     change yoneda.map s ≫ p₀ ≫ (chartBaseChangeInclusion B S hS f V).hom =
@@ -264,11 +269,11 @@ theorem exists_affine_presentation_chartBaseChange (hfqc : IsQuasiCompact B S hS
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS (yoneda.obj T)
       (isAlgebraicSpace_yoneda B S hS T)).1 hRqc
   let q' : T₁ ⟶ T := yoneda.preimage q
-  let R' : SmallEtale B S hS X.1 :=
-    ⟨CostructuredArrow.mk (q ≫ R.1.hom), presheaf_etale_of_isEtale B S hS
-      (isEtale_comp B S hS hqe (isEtale_of_presheaf_etale B S hS R.2))⟩
+  let R' : SmallEtale B S hS X.obj :=
+    ⟨CostructuredArrow.mk (q ≫ R.obj.hom), presheaf_etale_of_isEtale B S hS
+      (isEtale_comp B S hS hqe (isEtale_of_presheaf_etale B S hS R.property))⟩
   let k : R' ⟶ R := ObjectProperty.homMk (CostructuredArrow.homMk q' (by
-    change yoneda.map q' ≫ R.1.hom = q ≫ R.1.hom
+    change yoneda.map q' ≫ R.obj.hom = q ≫ R.obj.hom
     rw [yoneda.map_preimage]))
   refine ⟨W, b, hb, R, R', t₀, s₀, k, hT₀, hT₁, ?_, hlift ▸ hpbT, ?_⟩
   · rw [hlift]

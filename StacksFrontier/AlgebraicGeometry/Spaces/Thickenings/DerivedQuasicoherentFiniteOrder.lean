@@ -40,6 +40,8 @@ recovered.
 * [Stacks Project, Tag 08F4](https://stacks.math.columbia.edu/tag/08F4)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -47,8 +49,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -58,14 +58,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 cohomology. -/
 private theorem derivedCategoryB_isQuasicoherentOnSite_of_iso {A : AlgebraicSpaces B S hS}
     {K L : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.1 A.2).O))}
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.obj A.property).O))}
     (e : L ≅ K)
     (hL : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.1 A.2).O))) L) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS A.obj A.property).O))) L) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.1 A.2).O))) K :=
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS A.obj A.property).O))) K :=
   fun n => SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((DerivedCategory.homologyFunctor _ n).mapIso e) (hL n)
 
@@ -77,11 +79,12 @@ theorem derivedCategoryB_smallEtaleDerivedModulePullback_of_comp_eq
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS C)))
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A'.1 A'.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS A'.obj A'.property).O)))
       ((smallEtaleDerivedPullbackData B S hS).pull g |>.obj K)) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.1 A.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.obj A.property).O)))
       ((smallEtaleDerivedPullbackData B S hS).pull k |>.obj K) := by
   exact derivedCategoryB_isQuasicoherentOnSite_of_iso B S hS
     (((smallEtaleDerivedPullbackData B S hS).triangle hk).app K).symm
@@ -90,32 +93,33 @@ theorem derivedCategoryB_smallEtaleDerivedModulePullback_of_comp_eq
 /-- If `V ∩ W ⊂ W` is a first-order thickening of closed subspaces of `X'` and the derived
 pullback of `K` to `V` has quasi-coherent cohomology, so does its derived pullback to `W`. -/
 theorem qcohDerived_smallEtaleDerivedPullback_of_isFirstOrderThickening_preimage
-    {X' : AlgebraicSpaces B S hS} (V W : ClosedSubspaces B S hS X'.1)
-    (hVW : IsFirstOrderThickening B S hS ⟨W.1.toFunctor, W.2.1⟩ (V.1.preimage W.1.ι))
+    {X' : AlgebraicSpaces B S hS} (V W : ClosedSubspaces B S hS X'.obj)
+    (hVW : IsFirstOrderThickening B S hS ⟨W.val.toFunctor, W.property.1⟩ (V.val.preimage W.val.ι))
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS V.1.toFunctor V.2.1).O)))
+          (smallEtaleRingedSite B S hS V.val.toFunctor V.property.1).O)))
       ((smallEtaleDerivedPullbackData B S hS).pull (subspaceInclusion B S hS X' V) |>.obj K)) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.1.toFunctor W.2.1).O)))
+          (smallEtaleRingedSite B S hS W.val.toFunctor W.property.1).O)))
       ((smallEtaleDerivedPullbackData B S hS).pull (subspaceInclusion B S hS X' W) |>.obj K) := by
-  let P : ClosedSubspaces B S hS W.1.toFunctor := ⟨V.1.preimage W.1.ι, hVW.1.1⟩
-  have hrange : Subfunctor.range (P.1.ι ≫ W.1.ι) ≤ V.1 := by
+  let P : ClosedSubspaces B S hS W.val.toFunctor := ⟨V.val.preimage W.val.ι, hVW.1.1⟩
+  have hrange : Subfunctor.range (P.val.ι ≫ W.val.ι) ≤ V.val := by
     rintro T _ ⟨x, rfl⟩
-    exact x.2
-  let e : (⟨P.1.toFunctor, P.2.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨V.1.toFunctor, V.2.1⟩ :=
-    ObjectProperty.homMk (Subfunctor.lift (P.1.ι ≫ W.1.ι) hrange)
+    exact x.property
+  let e : (⟨P.val.toFunctor, P.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      ⟨V.val.toFunctor, V.property.1⟩ :=
+    ObjectProperty.homMk (Subfunctor.lift (P.val.ι ≫ W.val.ι) hrange)
   have hsq : e ≫ subspaceInclusion B S hS X' V =
-      subspaceInclusion B S hS ⟨W.1.toFunctor, W.2.1⟩ P ≫ subspaceInclusion B S hS X' W :=
+      subspaceInclusion B S hS ⟨W.val.toFunctor, W.property.1⟩ P ≫ subspaceInclusion B S hS X' W :=
     ObjectProperty.hom_ext _ rfl
   exact qcohDerived_of_qcohDerived_smallEtaleDerivedModulePullback_of_isFirstOrderThickening
-    B S hS (Y := ⟨W.1.toFunctor, W.2.1⟩) P hVW
+    B S hS (Y := ⟨W.val.toFunctor, W.property.1⟩) P hVW
     ((smallEtaleDerivedPullbackData B S hS).pull (subspaceInclusion B S hS X' W) |>.obj K)
-    (derivedCategoryB_isQuasicoherentOnSite_of_iso B S hS (A := ⟨P.1.toFunctor, P.2.1⟩)
+    (derivedCategoryB_isQuasicoherentOnSite_of_iso B S hS (A := ⟨P.val.toFunctor, P.property.1⟩)
       (((smallEtaleDerivedPullbackData B S hS).compIso _ _).app K)
       (derivedCategoryB_smallEtaleDerivedModulePullback_of_comp_eq B S hS e _ _ hsq K hK))
 
@@ -123,8 +127,8 @@ theorem qcohDerived_smallEtaleDerivedPullback_of_isFirstOrderThickening_preimage
 finite-order thickening of algebraic spaces with inclusion `i`, and let `K' ∈ D(𝒪_{X'})`. If
 `Li^*K'` has quasi-coherent cohomology sheaves, so does `K'`. -/
 theorem qcohDerived_of_qcohDerived_smallEtaleDerivedModulePullback_of_isFiniteOrderThickening
-    {X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.1)
-    (hZ : IsFiniteOrderThickening B S hS X' Z.1)
+    {X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.obj)
+    (hZ : IsFiniteOrderThickening B S hS X' Z.val)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (hK :
       haveI := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS
@@ -132,25 +136,26 @@ theorem qcohDerived_of_qcohDerived_smallEtaleDerivedModulePullback_of_isFiniteOr
       DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Z.1.toFunctor Z.2.1).O)))
+            (smallEtaleRingedSite B S hS Z.val.toFunctor Z.property.1).O)))
         ((smallEtaleDerivedModulePullback B S hS (subspaceInclusion B S hS X' Z)).obj K)) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O)))
       K := by
   obtain ⟨n, hn⟩ := hZ
   obtain ⟨Xs, -, -, -, h0, htop, -, hfo⟩ := exists_firstOrderThickening_filtration B S hS X' hn
-  let QCs : ClosedSubspaces B S hS X'.1 → Prop := fun W => DerivedCategoryB.derivedCategoryB
+  let QCs : ClosedSubspaces B S hS X'.obj → Prop := fun W => DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS W.1.toFunctor W.2.1).O)))
+        (smallEtaleRingedSite B S hS W.val.toFunctor W.property.1).O)))
     ((smallEtaleDerivedPullbackData B S hS).pull (subspaceInclusion B S hS X' W) |>.obj K)
   have hall : ∀ k, QCs (Xs k) := fun k => Nat.rec ((congrArg QCs (Subtype.ext h0)).mpr hK)
     (fun k hk => qcohDerived_smallEtaleDerivedPullback_of_isFirstOrderThickening_preimage B S hS
       (Xs k) (Xs (k + 1)) (hfo k) K hk) k
-  have hrange : Subfunctor.range (𝟙 X'.1) ≤ (Xs n).1 := htop ▸ le_top
-  let s : X' ⟶ ⟨(Xs n).1.toFunctor, (Xs n).2.1⟩ :=
-    ObjectProperty.homMk (Subfunctor.lift (𝟙 X'.1) hrange)
+  have hrange : Subfunctor.range (𝟙 X'.obj) ≤ (Xs n).val := htop ▸ le_top
+  let s : X' ⟶ ⟨(Xs n).val.toFunctor, (Xs n).property.1⟩ :=
+    ObjectProperty.homMk (Subfunctor.lift (𝟙 X'.obj) hrange)
   have hs : s ≫ subspaceInclusion B S hS X' (Xs n) = 𝟙 X' :=
     ObjectProperty.hom_ext _ rfl
   exact derivedCategoryB_isQuasicoherentOnSite_of_iso B S hS

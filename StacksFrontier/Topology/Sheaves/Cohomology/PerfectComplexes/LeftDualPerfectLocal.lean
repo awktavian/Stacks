@@ -17,7 +17,8 @@ variable (X : RingedSpace.{u, u})
 
 /-- The biproduct of a family of objects indexed by an empty finite type is a zero object. -/
 theorem isZero_biproduct_of_isEmpty {C : Type*} [Category* C] [Preadditive C]
-    [HasFiniteBiproducts C] {J : Type} [Fintype J] [IsEmpty J] (f : J → C) : IsZero (⨁ f) := by
+    [HasFiniteBiproducts C] {J : Type} [IsEmpty J] (f : J → C) : IsZero (⨁ f) := by
+  have := Fintype.ofIsEmpty (α := J)
   rw [IsZero.iff_id_eq_zero, ← biproduct.total]
   simp
 
@@ -58,9 +59,9 @@ theorem isStrictlyPerfect_restrict_subcomplex (L : Complexes X.sheaf) {I : ℤ �
 /-- A finite set of pairs `(i, j)` of integers with `i + j = 0` has a lower bound on the first
 coordinates. -/
 theorem exists_lower_bound_of_finset (S : Finset {ij : ℤ × ℤ // ij.1 + ij.2 = 0}) :
-    ∃ c : ℤ, ∀ ij ∈ S, c ≤ ij.1.1 :=
-  ⟨-(S.sum fun ij => |ij.1.1|), fun _ hij => neg_le.1 ((neg_le_abs _).trans
-    (Finset.single_le_sum (f := fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = 0} => |ij.1.1|)
+    ∃ c : ℤ, ∀ ij ∈ S, c ≤ ij.val.1 :=
+  ⟨-(S.sum fun ij => |ij.val.1|), fun _ hij => neg_le.1 ((neg_le_abs _).trans
+    (Finset.single_le_sum (f := fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = 0} => |ij.val.1|)
       (fun _ _ => abs_nonneg _) hij))⟩
 
 universe d d' d''
@@ -98,8 +99,8 @@ theorem exists_isPerfect_restrict_of_isLE [HasDerivedCategory.{d} (Mod X.sheaf)]
   obtain ⟨c, hcS⟩ := exists_lower_bound_of_finset S₀
   obtain ⟨Z, hZ, hxZ, S, hS, -, hfam, hd⟩ := exists_closed_span (ringO X) L U ιP hc b c
     (fun n hn => L.isZero_of_isStrictlyLE b n hn) x hxU₀
-    (ι := Σ ij : S₀, Fin (n₀ ij)) (fun i => i.1.1.1.1) (fun i => a i.1 i.2)
-    (fun i => hcS i.1.1 i.1.2)
+    (ι := Σ ij : S₀, Fin (n₀ ij)) (fun i => i.1.val.val.1) (fun i => a i.1 i.2)
+    (fun i => hcS i.1.val i.1.property)
   refine ⟨Z, hxZ, ?_⟩
   let := cochainComplexMonoidalCategory X
   have : Mono ((subcomplexι hS hd ▷ Nc).f 1) :=

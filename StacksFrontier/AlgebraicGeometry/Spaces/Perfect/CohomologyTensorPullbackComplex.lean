@@ -35,6 +35,15 @@ All names are in the namespace `AlgebraicGeometry.Space`.
 * `exists_cohomologyTensorDirectImage_iso`: Stacks 0A1M.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -48,9 +57,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -59,9 +65,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 section Comparison
 
 variable (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-  (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.1)
+  (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.obj)
   (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-  (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
+  (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
   (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
   (hG : FlatProperSupportComplex B S hS f hf G)
 
@@ -90,7 +96,8 @@ theorem exists_unitHomProjectionFormula_tensorDirectImage :
           preadditiveCoyoneda.obj (op (structureDerived X)),
       ∀ M, QcohDerived B S hS Y M → IsIso (θ.app M) := by
   obtain ⟨Z, hZcl, hZp, hGZ⟩ := hG.properSupport
-  have hZc : IsCompact Z := isCompact_of_isProperOver B S hS X.2 Y.2 hY.1 f.hom hf Z hZcl hZp
+  have hZc : IsCompact Z :=
+    isCompact_of_isProperOver B S hS X.property Y.property hY.1 f.hom hf Z hZcl hZp
   have hQG : QcohDerived B S hS X (DerivedCategory.Q.obj G) :=
     (qcohDerived_Q_obj_iff B S hS G).2 fun q => isQuasicoherentOnSite_homology B S hS G
       (fun n => (hG.isCoherent n).toIsQuasicoherentOnSite) q
@@ -206,20 +213,22 @@ abbrev cohomologyTensorDirectImage (i : ℤ) :
     SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y) ⥤ AddCommGrpCat.{u + 1} :=
   CochainComplex.singleFunctor _ 0 ⋙ DerivedCategory.Q ⋙
     (smallEtaleDerivedTensor B S hS Y).obj (tensorDirectImageObj B S hS f E G) ⋙
-    derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2 ⋙
+    derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property ⋙
     DerivedCategory.homologyFunctor
-      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) i ⋙
-    forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) AddCommGrpCat.{u + 1}
+      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) i ⋙
+    forget₂ (ModuleCat.{u + 1}
+        (globalSectionRingSmallEtale B S hS Y.obj Y.property)) AddCommGrpCat.{u + 1}
 
 /-- **`H^i(X, E ⊗^L (𝒢^• ⊗ f^*ℱ))`** as a functor of the `𝒪_Y`-module `ℱ`. -/
 abbrev cohomologyTensorPullbackComplex (i : ℤ) :
     SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y) ⥤ AddCommGrpCat.{u + 1} :=
   CochainComplex.singleFunctor _ 0 ⋙ tensorPullbackComplex f G ⋙ DerivedCategory.Q ⋙
     (smallEtaleDerivedTensor B S hS X).obj E ⋙
-    derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2 ⋙
+    derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property ⋙
     DerivedCategory.homologyFunctor
-      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i ⋙
-    forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) AddCommGrpCat.{u + 1}
+      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i ⋙
+    forget₂ (ModuleCat.{u + 1}
+        (globalSectionRingSmallEtale B S hS X.obj X.property)) AddCommGrpCat.{u + 1}
 
 /-- The comparison `H^i(Y, K ⊗^L M) ⟶ H^i(X, E ⊗^L (𝒢^• ⊗ f^*M))` for a complex `M` of
 `𝒪_Y`-modules, universe-lifted: `H^i = Hom(𝒪, -[i])` on both sides, the shifted comparison of
@@ -228,16 +237,16 @@ abbrev cohomologyTensorPullbackComplex (i : ℤ) :
 def cohomologyTensorDirectImageComplexNatTrans (i : ℤ) :
     DerivedCategory.Q ⋙
         (smallEtaleDerivedTensor B S hS Y).obj (tensorDirectImageObj B S hS f E G) ⋙
-        derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2 ⋙
+        derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property ⋙
         DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) i ⋙
-        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) i ⋙
+        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1} ⟶
       tensorPullbackComplex f G ⋙ DerivedCategory.Q ⋙ (smallEtaleDerivedTensor B S hS X).obj E ⋙
-        derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2 ⋙
+        derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property ⋙
         DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i ⋙
-        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i ⋙
+        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1} :=
   Functor.whiskerLeft DerivedCategory.Q (Functor.whiskerLeft
       ((smallEtaleDerivedTensor B S hS Y).obj (tensorDirectImageObj B S hS f E G))
@@ -476,11 +485,12 @@ theorem cohomologyIsoUnitHomShift_homologySequenceδ_mk (W : AlgebraicSpaces B S
     {A₁ A₂ A₃ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS W))}
     (u' : A₁ ⟶ A₂) (v : A₂ ⟶ A₃) (w : A₃ ⟶ A₁⟦(1 : ℤ)⟧) (i j : ℤ) (h : i + 1 = j)
     (h' : 1 + i = j) :
-    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS W.1 W.2))
+    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS W.obj W.property))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1}).map
         ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS W.1 W.2)) 0).homologySequenceδ
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS W.1 W.2).mapTriangle.obj
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS W.obj W.property))
+              0).homologySequenceδ
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS W.obj W.property).mapTriangle.obj
             (Pretriangulated.Triangle.mk u' v w)) i j h) ≫
         (cohomologyIsoUnitHomShift W j).hom.app A₁ =
       (cohomologyIsoUnitHomShift W i).hom.app A₃ ≫
@@ -522,11 +532,12 @@ theorem cohomologyTensorDirectImageComplexNatTrans_δ
         (DerivedCategory.Q.obj Sc.X₁) ≫ ((tensorPullbackComplexNatTrans f G).app Sc.X₁)⟦(1 : ℤ)⟧' =
         (tensorPullbackComplexNatTrans f G).app Sc.X₃ ≫ DerivedCategory.triangleOfSESδ hΨS)
     (i j : ℤ) (h : i + 1 = j) :
-    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
+    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1}).map
         ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).homologySequenceδ
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).mapTriangle.obj
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+              0).homologySequenceδ
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).mapTriangle.obj
             (((smallEtaleDerivedTensor B S hS Y).obj
               (tensorDirectImageObj B S hS f E G)).mapTriangle.obj
               (DerivedCategory.triangleOfSES
@@ -536,11 +547,12 @@ theorem cohomologyTensorDirectImageComplexNatTrans_δ
           Sc.X₁ =
       (cohomologyTensorDirectImageComplexNatTrans B S hS hTop f hf hfqs hY E hE G hG i).app
           Sc.X₃ ≫
-        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1}).map
         ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) 0).homologySequenceδ
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).mapTriangle.obj
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
+              0).homologySequenceδ
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).mapTriangle.obj
             (((smallEtaleDerivedTensor B S hS X).obj E).mapTriangle.obj
               (DerivedCategory.triangleOfSES hΨS)))
           i j h) := by
@@ -635,11 +647,12 @@ theorem cohomologyTensorDirectImageComplexNatTrans_δ_single
     (hGf : ∀ n x, IsFlatOverAtGeometricPoint B S hS f (G.X n) x)
     {T : ShortComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (hT : T.ShortExact) (i j : ℤ) (h : i + 1 = j) :
-    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
+    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1}).map
         ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).homologySequenceδ
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).mapTriangle.obj
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+              0).homologySequenceδ
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).mapTriangle.obj
             (((smallEtaleDerivedTensor B S hS Y).obj
               (tensorDirectImageObj B S hS f E G)).mapTriangle.obj
               (DerivedCategory.triangleOfSES
@@ -655,11 +668,12 @@ theorem cohomologyTensorDirectImageComplexNatTrans_δ_single
           (T.map (HomologicalComplex.single (SheafOfModules.{u}
             (ringedToposStructureRingSheaf B S hS Y))
         (ComplexShape.up ℤ) 0)).X₃ ≫
-        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1}).map
         ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) 0).homologySequenceδ
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).mapTriangle.obj
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
+              0).homologySequenceδ
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).mapTriangle.obj
             (((smallEtaleDerivedTensor B S hS X).obj E).mapTriangle.obj
               (DerivedCategory.triangleOfSES (shortExact_tensorPullbackComplex_map_single hGf hT))))
           i j h) :=
@@ -674,11 +688,12 @@ include hG in
 theorem cohomologyTensorDirectImageNatTrans_δ
     {T : ShortComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (hT : T.ShortExact) (i j : ℤ) (h : i + 1 = j) :
-    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
+    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
           AddCommGrpCat.{u + 1}).map
         ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).homologySequenceδ
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).mapTriangle.obj
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+              0).homologySequenceδ
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).mapTriangle.obj
             (((smallEtaleDerivedTensor B S hS Y).obj
               (tensorDirectImageObj B S hS f E G)).mapTriangle.obj
               (DerivedCategory.triangleOfSES
@@ -687,11 +702,12 @@ theorem cohomologyTensorDirectImageNatTrans_δ
           i j h) ≫
         (cohomologyTensorDirectImageNatTrans B S hS hTop f hf hfqs hY E hE G hG j).app T.X₁ =
       (cohomologyTensorDirectImageNatTrans B S hS hTop f hf hfqs hY E hE G hG i).app T.X₃ ≫
-        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
           AddCommGrpCat.{u + 1}).map
         ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) 0).homologySequenceδ
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).mapTriangle.obj
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
+              0).homologySequenceδ
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).mapTriangle.obj
             (((smallEtaleDerivedTensor B S hS X).obj E).mapTriangle.obj
               (DerivedCategory.triangleOfSES (shortExact_tensorPullbackComplex_map_single
                 ((FlatProperSupportComplex.isFlatOverAtGeometricPoint B S hS hG)) hT))))
@@ -725,11 +741,13 @@ theorem exists_cohomologyTensorDirectImage_iso :
         F.IsQuasicoherentOnSite → IsIso ((η i).app F)) ∧
       ∀ {T : ShortComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
         (hT : T.ShortExact) (i j : ℤ) (h : i + 1 = j),
-        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
+        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
               AddCommGrpCat.{u + 1}).map
             ((DerivedCategory.homologyFunctor
-              (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).homologySequenceδ
-              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).mapTriangle.obj
+              (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+                  0).homologySequenceδ
+              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj
+                  Y.property).mapTriangle.obj
                 (((smallEtaleDerivedTensor B S hS Y).obj
                   (tensorDirectImageObj B S hS f E G)).mapTriangle.obj
                   (DerivedCategory.triangleOfSES
@@ -737,11 +755,13 @@ theorem exists_cohomologyTensorDirectImage_iso :
                       (ringedToposStructureRingSheaf B S hS Y)) (ComplexShape.up ℤ) 0)))))
               i j h) ≫ (η j).app T.X₁ =
           (η i).app T.X₃ ≫
-            (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+            (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
               AddCommGrpCat.{u + 1}).map
             ((DerivedCategory.homologyFunctor
-              (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) 0).homologySequenceδ
-              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).mapTriangle.obj
+              (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
+                  0).homologySequenceδ
+              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj
+                  X.property).mapTriangle.obj
                 (((smallEtaleDerivedTensor B S hS X).obj E).mapTriangle.obj
                   (DerivedCategory.triangleOfSES (shortExact_tensorPullbackComplex_map_single
                     ((FlatProperSupportComplex.isFlatOverAtGeometricPoint B S hS hG))

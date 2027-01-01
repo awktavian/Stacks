@@ -100,7 +100,9 @@ This is the `IsDirected` half of `Stacks.Flatness.finitePresentationSubscheme_is
 proves it as a step inside its own proof and so does not make it available to instance search. -/
 instance isDirected_finitePresentationSubscheme {Y : Scheme.{u}} (K : Y.IdealSheafData) :
     IsDirected (FinitePresentationSubscheme K) (· ≤ ·) :=
-  ⟨fun J H ↦ ⟨⟨J.1 ⊔ H.1, finitePresentation_subschemeι_sup J.2.1 H.2.1, sup_le J.2.2 H.2.2⟩,
+  ⟨fun J H ↦
+      ⟨⟨J.val ⊔ H.val, finitePresentation_subschemeι_sup J.property.1 H.property.1,
+      sup_le J.property.2 H.property.2⟩,
     Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩⟩
 
 variable {X Y S : Scheme.{u}}
@@ -227,12 +229,12 @@ theorem exists_isLimit_finitePresentation_isClosedImmersion (f : X ⟶ S) [Local
     exact IsClosedImmersion.of_comp a b
   refine ⟨I, hpre, hne, hdir, D, tY ≫ (Functor.const Iᵒᵖ).map q, p, hlim, ?_, ?_, ?_, ?_⟩
   · ext i
-    show p.app i ≫ tY.app i ≫ q = f
+    change p.app i ≫ tY.app i ≫ q = f
     rw [← Category.assoc, hproj, hjq]
   · intro i
     have hfp : FinitePresentation (tY.app i) := (hstage i).2
     refine ⟨?_, ?_, ?_⟩
-    · show FinitePresentation (tY.app i ≫ q)
+    · change FinitePresentation (tY.app i ≫ q)
       exact hfp.comp hq
     · exact @QuasiCompact.compactSpace_of_compactSpace _ _ (tY.app i) hfp.quasiCompact hYc
     · exact @quasiSeparatedSpace_of_quasiSeparated _ _ (tY.app i) hYq hfp.quasiSeparated

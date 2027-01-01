@@ -334,16 +334,16 @@ private theorem annihilatedByKer_kerAnnihilator_of_isLocallyNoetherian (i : Z �
     [F.IsCoherent] : AnnihilatedByKer i (kerAnnihilator i F).toSheafOfModules := by
   rw [annihilatedByKer_iff_ker_ideal]
   intro U a ha m
-  have ha' : (i.app U.1).hom a = 0 := RingHom.mem_ker.mp (i.ideal_ker_le U ha)
-  have hq : ((unitComorphism i).val.app (op U.1)).hom a = 0 := ha'
-  obtain ⟨b, hb⟩ := kernel_section_lift (unitComorphism i) U.1 a hq
-  set mF : Γ(F, U.1) :=
-    Scheme.Modules.Hom.app (X := X) (kerAnnihilator i F).ι U.1 m
+  have ha' : (i.app U.val).hom a = 0 := RingHom.mem_ker.mp (i.ideal_ker_le U ha)
+  have hq : ((unitComorphism i).val.app (op U.val)).hom a = 0 := ha'
+  obtain ⟨b, hb⟩ := kernel_section_lift (unitComorphism i) U.val a hq
+  set mF : Γ(F, U.val) :=
+    Scheme.Modules.Hom.app (X := X) (kerAnnihilator i F).ι U.val m
   have hz := (@AlgebraicGeometry.mem_annihilatorSubsheaf_iff_of_isAffine X
     (kernel (unitComorphism i)) F (kernel.ι (unitComorphism i)) (mono_kernel_ι _)
     (isQuasicoherent_kernel_unitComorphism i) U mF).mp m.property b
   refine Subtype.ext ?_
-  change (show Γ(X, U.1) from a) • mF = 0
+  change (show Γ(X, U.val) from a) • mF = 0
   rwa [← hb]
 
 /-- The inclusion of the annihilator subsheaf is surjective on the stalk at `i ξ`. By

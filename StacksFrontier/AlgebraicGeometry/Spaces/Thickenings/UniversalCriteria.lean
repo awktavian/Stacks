@@ -82,17 +82,17 @@ is an `n`th-order thickening: on an étale chart `V` of the source the defining 
 inverse image is the defining ideal of the original closed subspace on the étale chart of the
 target obtained by composing `V` with the morphism. -/
 private theorem isNthOrderThickening_preimage_of_etale {n : ℕ} {X Y : AlgebraicSpaces B S hS}
-    (f : Y.1 ⟶ X.1)
+    (f : Y.obj ⟶ X.obj)
     (hf : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) f)
-    (G : Subfunctor X.1) (hG : IsNthOrderThickening B S hS n X G) :
+    (G : Subfunctor X.obj) (hG : IsNthOrderThickening B S hS n X G) :
     IsNthOrderThickening B S hS n Y (G.preimage f) := by
   obtain ⟨hthick, hpow⟩ := hG
   refine ⟨isThickening_preimage B S hS G (ObjectProperty.homMk f : Y ⟶ X) hthick, fun V ↦ ?_⟩
   have hmul := (isMultiplicative_presheaf_etale B S hS).toIsStableUnderComposition
-  let W : SmallEtale B S hS X.1 :=
-    ⟨CostructuredArrow.mk (V.1.hom ≫ f), MorphismProperty.comp_mem _ _ _ V.2 hf⟩
+  let W : SmallEtale B S hS X.obj :=
+    ⟨CostructuredArrow.mk (V.obj.hom ≫ f), MorphismProperty.comp_mem _ _ _ V.property hf⟩
   have key := definingIdealAt_preimage B S hS (ObjectProperty.homMk f : Y ⟶ X) ⟨G, hthick.1⟩ V
   have key2 := definingIdealAt_eq_ker B S hS X ⟨G, hthick.1⟩ W
   exact (congrArg (· ^ (n + 1)) (key.trans key2.symm)).trans (hpow W)
@@ -100,11 +100,11 @@ private theorem isNthOrderThickening_preimage_of_etale {n : ℕ} {X Y : Algebrai
 /-- The inverse image of a first-order thickening along an étale morphism of algebraic spaces
 is a first-order thickening. -/
 private theorem isFirstOrderThickening_preimage_of_etale {X Y : AlgebraicSpaces B S hS}
-    (f : Y.1 ⟶ X.1)
+    (f : Y.obj ⟶ X.obj)
     (hf : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) f)
-    (G : Subfunctor X.1) (hG : IsFirstOrderThickening B S hS X G) :
+    (G : Subfunctor X.obj) (hG : IsFirstOrderThickening B S hS X G) :
     IsFirstOrderThickening B S hS Y (G.preimage f) :=
   isNthOrderThickening_preimage_of_etale B S hS f hf G hG
 
@@ -114,7 +114,7 @@ site which is étale on underlying schemes. -/
 private theorem presheaf_etale_yoneda_map_comp {T' : AlgebraicSpaces B S hS}
     {V W : BigFppfOver B S hS} (j : V ⟶ W)
     (hj : _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map j))
-    (m : yoneda.obj W ⟶ T'.1)
+    (m : yoneda.obj W ⟶ T'.obj)
     (hm : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) m) :
     (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -128,9 +128,9 @@ private theorem presheaf_etale_yoneda_map_comp {T' : AlgebraicSpaces B S hS}
 thickening restricts, along any morphism `n` into the source of `m`, to a dotted arrow over
 the chart `n ≫ m`. -/
 private theorem lift_cond_restrict
-    {X Z' T' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
-    (T : Subfunctor T'.1) (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
-    {A A' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (m : A ⟶ T'.1) (n : A' ⟶ A) (c : A ⟶ Z'.1)
+    {X Z' T' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
+    (T : Subfunctor T'.obj) (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
+    {A A' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (m : A ⟶ T'.obj) (n : A' ⟶ A) (c : A ⟶ Z'.obj)
     (hc1 : (T.preimage m).ι ≫ c = T.fromPreimage m ≫ a ≫ Z.ι)
     (hc2 : c ≫ p.hom = m ≫ b) :
     (T.preimage (n ≫ m)).ι ≫ (n ≫ c) = T.fromPreimage (n ≫ m) ≫ a ≫ Z.ι ∧
@@ -154,9 +154,9 @@ private theorem lift_cond_restrict
 /-- A commuting square for a thickening restricts to a commuting square over any chart `m` of
 its ambient space. -/
 private theorem lift_comm_restrict
-    {X Z' T' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
-    (T : Subfunctor T'.1) (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
-    (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom) {A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (m : A ⟶ T'.1) :
+    {X Z' T' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
+    (T : Subfunctor T'.obj) (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
+    (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom) {A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (m : A ⟶ T'.obj) :
     (T.preimage m).ι ≫ m ≫ b = (T.fromPreimage m ≫ a) ≫ Z.ι ≫ p.hom := by
   rw [← Category.assoc _ m b, ← Subfunctor.fromPreimage_ι, Category.assoc _ T.ι b, comm,
     ← Category.assoc]
@@ -165,17 +165,17 @@ private theorem lift_comm_restrict
 and an fppf sheaf `Y`, arrows `T' ⟶ Y` are determined by their composite with `f`, and every
 arrow `U ⟶ Y` which agrees on the two projections of any kernel pair of `f` comes from one. -/
 private theorem atlas_descent {T' : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ T'.1)
+    (f : yoneda.obj U ⟶ T'.obj)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) f)
     (hetale : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) f)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hY : Presheaf.IsSheaf (BigFppfOver.topology B S hS) Y) :
-    (∀ c d : T'.1 ⟶ Y, f ≫ c = f ≫ d → c = d) ∧
+    (∀ c d : T'.obj ⟶ Y, f ≫ c = f ≫ d → c = d) ∧
       ∀ l : yoneda.obj U ⟶ Y, (∀ {R : BigFppfOver B S hS} (s t : R ⟶ U),
         IsPullback (yoneda.map s) (yoneda.map t) f f → yoneda.map s ≫ l = yoneda.map t ≫ l) →
-      ∃ c : T'.1 ⟶ Y, f ≫ c = l := by
+      ∃ c : T'.obj ⟶ Y, f ≫ c = l := by
   classical
   let _ : HasPullbacks (BigFppfOver B S hS) := inferInstance
   let _ : HasBinaryProducts (BigFppfOver B S hS) :=
@@ -190,7 +190,7 @@ private theorem atlas_descent {T' : AlgebraicSpaces B S hS} {U : BigFppfOver B S
     isCoequalizer_of_surjectiveEtale B S hS f s t hR T'.property hsurj hetale
   let J := BigFppfOver.topology B S hS
   let UF : Sheaf J (Type u) := ⟨yoneda.obj U, hUsh⟩
-  let TF : Sheaf J (Type u) := ⟨T'.1, T'.property.isSheaf⟩
+  let TF : Sheaf J (Type u) := ⟨T'.obj, T'.property.isSheaf⟩
   let YF : Sheaf J (Type u) := ⟨Y, hY⟩
   let RF : Sheaf J (Type u) := ⟨yoneda.obj (hrel.pullback f), hRsh⟩
   let sf : RF ⟶ UF := ⟨yoneda.map s⟩
@@ -210,15 +210,15 @@ private theorem atlas_descent {T' : AlgebraicSpaces B S hS} {U : BigFppfOver B S
 unique solution over every étale chart of the ambient space, it has a unique solution: the
 solution over a surjective étale atlas is invariant under the kernel pair, hence descends. -/
 private theorem lift_existsUnique_of_chart_lifting
-    {X Z' T' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
-    (T : Subfunctor T'.1) (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
-    (hchart : ∀ {W : BigFppfOver B S hS} (m : yoneda.obj W ⟶ T'.1),
+    {X Z' T' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
+    (T : Subfunctor T'.obj) (hT : IsFirstOrderThickening B S hS T' T)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
+    (hchart : ∀ {W : BigFppfOver B S hS} (m : yoneda.obj W ⟶ T'.obj),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) m →
-      ∃! c : yoneda.obj W ⟶ Z'.1,
+      ∃! c : yoneda.obj W ⟶ Z'.obj,
         (T.preimage m).ι ≫ c = T.fromPreimage m ≫ a ≫ Z.ι ∧ c ≫ p.hom = m ≫ b) :
-    ∃! c : T'.1 ⟶ Z'.1, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b) := by
+    ∃! c : T'.obj ⟶ Z'.obj, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b) := by
   obtain ⟨U, f, hsurj, hetale⟩ := T'.property.exists_atlas
   obtain ⟨l, hl1, hl2⟩ := (hchart f hetale).exists
   have hZ := atlas_descent B S hS f hsurj hetale Z'.property.isSheaf
@@ -247,7 +247,7 @@ private theorem lift_existsUnique_of_chart_lifting
       ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
         (Subfunctor.isPullback_preimage f T).flip hetale)
     have : Epi qSh := inferInstance
-    let ZF : Sheaf J (Type u) := ⟨Z'.1, Z'.property.isSheaf⟩
+    let ZF : Sheaf J (Type u) := ⟨Z'.obj, Z'.property.isSheaf⟩
     have h' : qSh ≫ (⟨T.ι ≫ c⟩ : _ ⟶ ZF) = qSh ≫ ⟨a ≫ Z.ι⟩ := by
       apply Sheaf.hom_ext
       change T.fromPreimage f ≫ T.ι ≫ c = T.fromPreimage f ≫ a ≫ Z.ι
@@ -263,21 +263,21 @@ property for thickenings whose ambient space is representable, the lifting probl
 an étale chart of the ambient space has a unique solution, because the inverse image of the
 thickening along the chart is a first-order thickening of a representable algebraic space. -/
 private theorem lift_chart_existsUnique_of_scheme_lifting
-    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
+    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
     (h : ∀ {T' : AlgebraicSpaces B S hS}
-      (_hT' : T'.1.IsRepresentable) (T : Subfunctor T'.1),
+      (_hT' : T'.obj.IsRepresentable) (T : Subfunctor T'.obj),
       IsFirstOrderThickening B S hS T' T →
-      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
         T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-        ∃! c : T'.1 ⟶ Z'.1, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
-    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+        ∃! c : T'.obj ⟶ Z'.obj, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
+    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
     (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom)
-    {W : BigFppfOver B S hS} (m : yoneda.obj W ⟶ T'.1)
+    {W : BigFppfOver B S hS} (m : yoneda.obj W ⟶ T'.obj)
     (hm : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) m) :
-    ∃! c : yoneda.obj W ⟶ Z'.1,
+    ∃! c : yoneda.obj W ⟶ Z'.obj,
       (T.preimage m).ι ≫ c = T.fromPreimage m ≫ a ≫ Z.ι ∧ c ≫ p.hom = m ≫ b := by
   simpa only [Category.assoc] using
     h (T' := ⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩) inferInstance (T.preimage m)
@@ -289,18 +289,18 @@ private theorem lift_chart_existsUnique_of_scheme_lifting
 lifting property for thickenings whose ambient space is representable, every solid diagram
 over a first-order thickening of algebraic spaces admits a dotted arrow. -/
 private theorem lift_exists_of_scheme_lifting
-    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
+    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
     (h : ∀ {T' : AlgebraicSpaces B S hS}
-      (_hT' : T'.1.IsRepresentable) (T : Subfunctor T'.1),
+      (_hT' : T'.obj.IsRepresentable) (T : Subfunctor T'.obj),
       IsFirstOrderThickening B S hS T' T →
-      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
         T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-        ∃! c : T'.1 ⟶ Z'.1, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
-    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+        ∃! c : T'.obj ⟶ Z'.obj, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
+    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
     (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom) :
-    ∃ c : T'.1 ⟶ Z'.1, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b) :=
+    ∃ c : T'.obj ⟶ Z'.obj, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b) :=
   (lift_existsUnique_of_chart_lifting B S hS Z p T hT a b
     (lift_chart_existsUnique_of_scheme_lifting B S hS Z p h T hT a b comm)).exists
 
@@ -308,18 +308,18 @@ private theorem lift_exists_of_scheme_lifting
 lifting property for thickenings whose ambient space is representable, two dotted arrows of
 one solid diagram agree. -/
 private theorem lift_unique_of_scheme_lifting
-    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
+    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
     (h : ∀ {T' : AlgebraicSpaces B S hS}
-      (_hT' : T'.1.IsRepresentable) (T : Subfunctor T'.1),
+      (_hT' : T'.obj.IsRepresentable) (T : Subfunctor T'.obj),
       IsFirstOrderThickening B S hS T' T →
-      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
         T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-        ∃! c : T'.1 ⟶ Z'.1, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
-    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+        ∃! c : T'.obj ⟶ Z'.obj, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
+    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
     (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom)
-    (c d : T'.1 ⟶ Z'.1)
+    (c d : T'.obj ⟶ Z'.obj)
     (hc : (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
     (hd : (T.ι ≫ d = a ≫ Z.ι) ∧ (d ≫ p.hom = b)) : c = d :=
   (lift_existsUnique_of_chart_lifting B S hS Z p T hT a b
@@ -330,13 +330,13 @@ private theorem lift_unique_of_scheme_lifting
 /-- **A chart through the smaller space.** The inverse image of a closed subspace along a
 chart which factors through its inclusion is everything, so a dotted arrow over such a chart
 is determined: it is the factorisation composed with the given arrow out of the subspace. -/
-private theorem lift_cond_of_factors {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+private theorem lift_cond_of_factors {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     {A Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (n : A ⟶ T.toFunctor) (φ : A ⟶ Y)
     (α : T.toFunctor ⟶ Y)
     (H : (T.preimage (n ≫ T.ι)).ι ≫ φ = T.fromPreimage (n ≫ T.ι) ≫ α) :
     φ = n ≫ α := by
   have htop : T.preimage (n ≫ T.ι) = ⊤ :=
-    le_antisymm le_top fun i x _ ↦ (n.app i x).2
+    le_antisymm le_top fun i x _ ↦ (n.app i x).property
   have _ : IsIso (T.preimage (n ≫ T.ι)).ι := (Subfunctor.eq_top_iff_isIso _).1 htop
   have hfrom : T.fromPreimage (n ≫ T.ι) = (T.preimage (n ≫ T.ι)).ι ≫ n := by
     refine (cancel_mono T.ι).1 ?_
@@ -349,9 +349,9 @@ morphism as the base change of the inclusion of the thickening along a chart `m`
 arrow restricting to the given arrow along that morphism also restricts to it along the
 inclusion of the inverse image of the thickening. -/
 private theorem preimage_cond_of_isPullback {Z' T' : AlgebraicSpaces B S hS}
-    (Z : Subfunctor Z'.1) (T : Subfunctor T'.1) (a : T.toFunctor ⟶ Z.toFunctor)
-    {A A₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {m : A ⟶ T'.1} {i : A₀ ⟶ A}
-    {p₀ : A₀ ⟶ T.toFunctor} (hpb : IsPullback p₀ i T.ι m) (c : A ⟶ Z'.1)
+    (Z : Subfunctor Z'.obj) (T : Subfunctor T'.obj) (a : T.toFunctor ⟶ Z.toFunctor)
+    {A A₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {m : A ⟶ T'.obj} {i : A₀ ⟶ A}
+    {p₀ : A₀ ⟶ T.toFunctor} (hpb : IsPullback p₀ i T.ι m) (c : A ⟶ Z'.obj)
     (H : i ≫ c = p₀ ≫ a ≫ Z.ι) :
     (T.preimage m).ι ≫ c = T.fromPreimage m ≫ a ≫ Z.ι := by
   obtain ⟨χ, h1, h2⟩ : ∃ χ : (T.preimage m).toFunctor ⟶ A₀,
@@ -372,19 +372,19 @@ chart of the ambient space of a first-order thickening agree: they agree over ea
 of the chart, where the inverse image of the thickening is a first-order thickening of an
 affine algebraic space, and the target is an fppf sheaf. -/
 private theorem lift_unique_of_affine_lifting_chart
-    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
-    (h : ∀ {T' : AlgebraicSpaces B S hS} (_hT' : IsAffineSpace B S hS T'.1)
-      (T : Subfunctor T'.1), IsFirstOrderThickening B S hS T' T →
-      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
+    (h : ∀ {T' : AlgebraicSpaces B S hS} (_hT' : IsAffineSpace B S hS T'.obj)
+      (T : Subfunctor T'.obj), IsFirstOrderThickening B S hS T' T →
+      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
         T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-        ∃! c : T'.1 ⟶ Z'.1, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
-    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+        ∃! c : T'.obj ⟶ Z'.obj, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
+    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
-    {W : BigFppfOver B S hS} (m : yoneda.obj W ⟶ T'.1)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
+    {W : BigFppfOver B S hS} (m : yoneda.obj W ⟶ T'.obj)
     (hm : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) m)
-    (c d : yoneda.obj W ⟶ Z'.1)
+    (c d : yoneda.obj W ⟶ Z'.obj)
     (hc1 : (T.preimage m).ι ≫ c = T.fromPreimage m ≫ a ≫ Z.ι)
     (hc2 : c ≫ p.hom = m ≫ b)
     (hd1 : (T.preimage m).ι ≫ d = T.fromPreimage m ≫ a ≫ Z.ι)
@@ -429,20 +429,20 @@ each affine open of the chart, the local solutions agree over the pairwise inter
 because they solve one and the same lifting problem there, and the fppf sheaf condition of the
 target glues them. -/
 private theorem lift_exists_of_affine_lifting_chart
-    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
-    (h : ∀ {T' : AlgebraicSpaces B S hS} (_hT' : IsAffineSpace B S hS T'.1)
-      (T : Subfunctor T'.1), IsFirstOrderThickening B S hS T' T →
-      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
+    (h : ∀ {T' : AlgebraicSpaces B S hS} (_hT' : IsAffineSpace B S hS T'.obj)
+      (T : Subfunctor T'.obj), IsFirstOrderThickening B S hS T' T →
+      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
         T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-        ∃! c : T'.1 ⟶ Z'.1, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
-    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+        ∃! c : T'.obj ⟶ Z'.obj, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b))
+    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
     (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom)
-    {W : BigFppfOver B S hS} (m : yoneda.obj W ⟶ T'.1)
+    {W : BigFppfOver B S hS} (m : yoneda.obj W ⟶ T'.obj)
     (hm : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) m) :
-    ∃ c : yoneda.obj W ⟶ Z'.1,
+    ∃ c : yoneda.obj W ⟶ Z'.obj,
       (T.preimage m).ι ≫ c = T.fromPreimage m ≫ a ≫ Z.ι ∧ c ≫ p.hom = m ≫ b := by
   classical
   obtain ⟨V, r, haff, hoi, hcov⟩ := exists_affineOpenFamily B S hS W
@@ -551,15 +551,15 @@ thickening of algebraic spaces can already be checked on the diagrams of Stacks 
 ambient test space is an affine scheme. -/
 @[stacks 0603 "equivalence of (1) and (3)"]
 theorem isUniversalFirstOrderThickening_iff_affine_lifting
-    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
+    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
     (hZ : IsFirstOrderThickening B S hS Z' Z) :
     IsUniversalFirstOrderThickening B S hS Z p ↔
-      ∀ {T' : AlgebraicSpaces B S hS} (_hT' : IsAffineSpace B S hS T'.1)
-        (T : Subfunctor T'.1),
+      ∀ {T' : AlgebraicSpaces B S hS} (_hT' : IsAffineSpace B S hS T'.obj)
+        (T : Subfunctor T'.obj),
         IsFirstOrderThickening B S hS T' T →
-        ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+        ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
           T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-          ∃! c : T'.1 ⟶ Z'.1, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b) := by
+          ∃! c : T'.obj ⟶ Z'.obj, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b) := by
   constructor
   · intro hU _T' _hT' T hT a b comm
     exact hU.existsUnique_lift T hT a b comm

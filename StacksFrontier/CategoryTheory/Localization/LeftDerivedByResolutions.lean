@@ -72,7 +72,10 @@ stated for an arbitrary category with a right calculus of fractions and an arbit
 class of objects, so that every construction of a left derived functor by resolutions — K-flat
 resolutions of complexes of modules being the case of interest — can cite it instead of
 re-deriving it. Anything found elsewhere in the tree proving these statements again is a
-duplicate of this file.
+duplicate of this file. The results below apply Mathlib's
+`LocalizerMorphism.Derives.hasPointwiseLeftDerivedFunctor`, `LocalizerMorphism.Derives.isIso'`
+and `LocalizerMorphism.Derives.isLeftDerivedFunctor_of_isIso`, which hold for any left
+derivability structure deriving a functor.
 
 The analogue for a *left* calculus of fractions is false: correcting the auxiliary object would
 need a morphism of `W` *into* an object satisfying `P`, which resolutions do not provide.
@@ -87,97 +90,12 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
 
 namespace CategoryTheory.LeftDerivedByResolutions
 
-universe v₁ v₂ v₃ u₁ u₂ u₃
+universe v₁ v₂ u₁ u₂
 
 section Abstract
 
-variable {C₁ : Type u₁} {C₂ : Type u₂} {H : Type u₃}
-  [Category.{v₁} C₁] [Category.{v₂} C₂] [Category.{v₃} H]
+variable {C₁ : Type u₁} {C₂ : Type u₂} [Category.{v₁} C₁] [Category.{v₂} C₂]
   {W₁ : MorphismProperty C₁} {W₂ : MorphismProperty C₂}
-
-/-- Along a left derivability structure `Φ`, the functor `F` has a pointwise left derived
-functor at `Φ.functor.obj X` if and only if `Φ.functor ⋙ F` has one at `X`.
-
-This is the left analogue of Mathlib's
-`LocalizerMorphism.hasPointwiseRightDerivedFunctorAt_iff_of_isRightDerivabilityStructure`,
-obtained by applying `TwoSquare.hasPointwiseRightKanExtensionAt_iff` to the transposed 2-square,
-which is Guitart exact by definition of a left derivability structure. -/
-public lemma hasPointwiseLeftDerivedFunctorAt_iff_of_isLeftDerivabilityStructure
-    (Φ : LocalizerMorphism W₁ W₂) [Φ.IsLeftDerivabilityStructure] (F : C₂ ⥤ H) (X : C₁) :
-    (Φ.functor ⋙ F).HasPointwiseLeftDerivedFunctorAt W₁ X ↔
-      F.HasPointwiseLeftDerivedFunctorAt W₂ (Φ.functor.obj X) := by
-  have hw : TwoSquare.GuitartExact ((Φ.catCommSq W₁.Q W₂.Q).iso).inv :=
-    IsLeftDerivabilityStructure.guitartExact'
-  have := (TwoSquare.guitartExact_iff_initial ((Φ.catCommSq W₁.Q W₂.Q).iso).inv).1 hw
-    (W₁.Q.obj X)
-  let e : W₂.Q.obj (Φ.functor.obj X) ≅ (Φ.localizedFunctor W₁.Q W₂.Q).obj (W₁.Q.obj X) :=
-    ((Φ.catCommSq W₁.Q W₂.Q).iso).app X
-  rw [F.hasPointwiseLeftDerivedFunctorAt_iff W₂.Q W₂ (Φ.functor.obj X),
-    (Φ.functor ⋙ F).hasPointwiseLeftDerivedFunctorAt_iff W₁.Q W₁ X,
-    TwoSquare.hasPointwiseRightKanExtensionAt_iff ((Φ.catCommSq W₁.Q W₂.Q).iso).inv F
-      (W₁.Q.obj X),
-    Functor.hasPointwiseRightKanExtensionAt_iff_of_iso W₂.Q F e]
-
-/-- If `Φ` is a left derivability structure which derives `F`, i.e. `Φ.functor ⋙ F` inverts `W₁`,
-then `F` has a pointwise left derived functor with respect to `W₂`.
-
-This is the left analogue of
-`CategoryTheory.LocalizerMorphism.Derives.hasPointwiseRightDerivedFunctor`. -/
-public lemma hasPointwiseLeftDerivedFunctor_of_derives
-    (Φ : LocalizerMorphism W₁ W₂) [Φ.IsLeftDerivabilityStructure] (F : C₂ ⥤ H)
-    (h : Φ.Derives F) : F.HasPointwiseLeftDerivedFunctor W₂ := by
-  intro X₂
-  have L : Φ.LeftResolution X₂ := Classical.arbitrary _
-  rw [← F.hasPointwiseLeftDerivedFunctorAt_iff_of_mem W₂ L.w L.hw,
-    ← hasPointwiseLeftDerivedFunctorAt_iff_of_isLeftDerivabilityStructure Φ F L.X₁]
-  exact (Functor.hasPointwiseLeftDerivedFunctor_of_inverts _ h) L.X₁
-
-
-/-- On a resolving object, the counit of a derived functor is invertible. -/
-public lemma isIso_app_of_derives
-    (Φ : LocalizerMorphism W₁ W₂) [Φ.IsLeftDerivabilityStructure] (F : C₂ ⥤ H)
-    (h : Φ.Derives F) {D : Type*} [Category D]
-    (L : C₂ ⥤ D) [L.IsLocalization W₂] (LF : D ⥤ H)
-    (α : L ⋙ LF ⟶ F) [LF.IsLeftDerivedFunctor α W₂] (X : C₁) :
-    IsIso (α.app (Φ.functor.obj X)) := by
-  have := hasPointwiseLeftDerivedFunctor_of_derives Φ F h
-  let E := (RightExtension.mk LF α).compTwoSquare
-    ((Φ.catCommSq W₁.Q L).iso).inv
-  have : E.left.IsLeftDerivedFunctor E.hom W₁ :=
-    ⟨((LF.isPointwiseRightKanExtensionOfHasPointwiseLeftDerivedFunctor α W₂).compTwoSquare
-      ((Φ.catCommSq W₁.Q L).iso).inv).isRightKanExtension⟩
-  have : IsIso E.hom := Functor.isIso_of_isLeftDerivedFunctor_of_inverts E.left E.hom h
-  have : IsIso (E.hom.app X) := inferInstance
-  simpa [E, RightExtension.compTwoSquare] using this
-
-
-/-- A functor is full as soon as it is full on the objects in the image of an essentially
-surjective functor. -/
-public lemma full_of_essSurj {D₁ : Type u₂} {D₂ : Type u₃} [Category.{v₂} D₁]
-    [Category.{v₃} D₂] {C : Type u₁} [Category.{v₁} C]
-    (E : C ⥤ D₁) [E.EssSurj] (G : D₁ ⥤ D₂)
-    (h : ∀ (X Y : C) (f : G.obj (E.obj X) ⟶ G.obj (E.obj Y)),
-      ∃ a : E.obj X ⟶ E.obj Y, G.map a = f) :
-    G.Full where
-  map_surjective {X Y} f := by
-    obtain ⟨a, ha⟩ := h (E.objPreimage X) (E.objPreimage Y)
-      (G.map (E.objObjPreimageIso X).hom ≫ f ≫ G.map (E.objObjPreimageIso Y).inv)
-    refine ⟨(E.objObjPreimageIso X).inv ≫ a ≫ (E.objObjPreimageIso Y).hom, ?_⟩
-    rw [G.map_comp, G.map_comp, ha]
-    simp [← G.map_comp]
-
-/-- A functor is faithful as soon as it is faithful on the objects in the image of an
-essentially surjective functor. -/
-public lemma faithful_of_essSurj {D₁ : Type u₂} {D₂ : Type u₃} [Category.{v₂} D₁]
-    [Category.{v₃} D₂] {C : Type u₁} [Category.{v₁} C]
-    (E : C ⥤ D₁) [E.EssSurj] (G : D₁ ⥤ D₂)
-    (h : ∀ (X Y : C) (f₁ f₂ : E.obj X ⟶ E.obj Y), G.map f₁ = G.map f₂ → f₁ = f₂) :
-    G.Faithful where
-  map_injective {X Y} f₁ f₂ hf := by
-    simpa using h (E.objPreimage X) (E.objPreimage Y)
-      ((E.objObjPreimageIso X).hom ≫ f₁ ≫ (E.objObjPreimageIso Y).inv)
-      ((E.objObjPreimageIso X).hom ≫ f₂ ≫ (E.objObjPreimageIso Y).inv)
-      (by rw [G.map_comp, G.map_comp, G.map_comp, G.map_comp, hf])
 
 /-- The image under a localizer morphism `Φ` of a right fraction for `W₁` is a right fraction
 for `W₂`. -/
@@ -336,7 +254,7 @@ public lemma isLocalizedEquivalence_inclusionLocalizerMorphism (W : MorphismProp
   have hE : (W.inverseImage P.ι).Q.EssSurj :=
     Localization.essSurj (W.inverseImage P.ι).Q (W.inverseImage P.ι)
   have hfull : (inclusionLocalizedFunctor W P).Full := by
-    refine full_of_essSurj (W.inverseImage P.ι).Q _ (fun X₀ Y₀ h => ?_)
+    refine Functor.full_of_comp_essSurj _ (W.inverseImage P.ι).Q (fun X₀ Y₀ h => ?_)
     obtain ⟨ψ, hψ⟩ := Localization.exists_rightFraction W.Q W
       (e.hom.app X₀ ≫ h ≫ e.inv.app Y₀)
     obtain ⟨M⟩ := ‹(inclusionLocalizerMorphism W P).HasLeftResolutions› ψ.X'
@@ -359,7 +277,7 @@ public lemma isLocalizedEquivalence_inclusionLocalizerMorphism (W : MorphismProp
     rw [← cancel_mono (e.inv.app Y₀)]
     simpa using key
   have hfaith : (inclusionLocalizedFunctor W P).Faithful := by
-    refine faithful_of_essSurj (W.inverseImage P.ι).Q _ (fun X₀ Y₀ f₁ f₂ hf => ?_)
+    refine Functor.faithful_of_comp_essSurj _ (W.inverseImage P.ι).Q (fun X₀ Y₀ f₁ f₂ hf => ?_)
     obtain ⟨φ₁, h₁⟩ :=
       Localization.exists_rightFraction (W.inverseImage P.ι).Q (W.inverseImage P.ι) f₁
     obtain ⟨φ₂, h₂⟩ :=
@@ -417,7 +335,7 @@ public lemma hasPointwiseLeftDerivedFunctor_of_hasLeftResolutions
     (hF : ∀ {X Y : C} (s : X ⟶ Y), W s → P X → P Y → IsIso (F.map s)) :
     F.HasPointwiseLeftDerivedFunctor W := by
   have := isLeftDerivabilityStructure_inclusionLocalizerMorphism W P
-  exact hasPointwiseLeftDerivedFunctor_of_derives (inclusionLocalizerMorphism W P) F
+  exact Derives.hasPointwiseLeftDerivedFunctor (Φ := inclusionLocalizerMorphism W P)
     (fun X Y s hs => hF (P.ι.map s) hs X.property Y.property)
 
 /-- `hasPointwiseLeftDerivedFunctor_of_hasLeftResolutions`, with the existence of resolutions as
@@ -441,8 +359,8 @@ public lemma isIso_app_of_hasLeftResolutions
     (L : C ⥤ D) [L.IsLocalization W] (LF : D ⥤ H) (α : L ⋙ LF ⟶ F)
     [LF.IsLeftDerivedFunctor α W] (X : C) (hX : P X) : IsIso (α.app X) := by
   have := isLeftDerivabilityStructure_inclusionLocalizerMorphism W P
-  exact isIso_app_of_derives (inclusionLocalizerMorphism W P) F
-    (fun X Y s hs => hF (P.ι.map s) hs X.property Y.property) L LF α ⟨X, hX⟩
+  exact Derives.isIso' (Φ := inclusionLocalizerMorphism W P)
+    (fun X Y s hs => hF (P.ι.map s) hs X.property Y.property) α ⟨X, hX⟩
 
 /-- `isIso_app_of_hasLeftResolutions`, with the existence of resolutions as the explicit
 hypothesis `hP` instead of an instance. -/
@@ -466,23 +384,10 @@ public lemma isLeftDerivedFunctor_of_isIso_app_of_hasLeftResolutions
     (hF : ∀ {X Y : C} (s : X ⟶ Y), W s → P X → P Y → IsIso (F.map s))
     (L : C ⥤ D) [L.IsLocalization W] (LF : D ⥤ H) (α : L ⋙ LF ⟶ F)
     (hα : ∀ X : C, P X → IsIso (α.app X)) : LF.IsLeftDerivedFunctor α W := by
-  have hP := (hasLeftResolutions_inclusionLocalizerMorphism_iff W P).1 inferInstance
-  have := hasPointwiseLeftDerivedFunctor_of_hasLeftResolutions W P F hF
-  let G := F.totalLeftDerived L W
-  let β := F.totalLeftDerivedCounit L W
-  let φ := G.leftDerivedLift β W LF α
-  have hφ : IsIso φ := by
-    refine (NatTrans.isIso_iff_isIso_app _).2 fun Y => ?_
-    have := Localization.essSurj L W
-    obtain ⟨X, hX, s, hs⟩ := hP (L.objPreimage Y)
-    let e : L.obj X ≅ Y := Localization.isoOfHom L W s hs ≪≫ L.objObjPreimageIso Y
-    rw [NatTrans.isIso_app_iff_of_iso φ e.symm]
-    have := isIso_app_of_hasLeftResolutions W P F hF L G β X hX
-    have := hα X hX
-    rw [← isIso_comp_right_iff (φ.app (L.obj X)) (β.app X)]
-    simp only [φ, leftDerived_fac_app]
-    infer_instance
-  exact (G.isLeftDerivedFunctor_iff_isIso_leftDerivedLift β W LF α).2 hφ
+  have := isLeftDerivabilityStructure_inclusionLocalizerMorphism W P
+  exact Derives.isLeftDerivedFunctor_of_isIso (Φ := inclusionLocalizerMorphism W P)
+    (fun X Y s hs => hF (P.ι.map s) hs X.property Y.property) α
+    (fun X => hα X.obj X.property)
 
 /-- `isLeftDerivedFunctor_of_isIso_app_of_hasLeftResolutions`, with the existence of resolutions
 as the explicit hypothesis `hP` instead of an instance. -/

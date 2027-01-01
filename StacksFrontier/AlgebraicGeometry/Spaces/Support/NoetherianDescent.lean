@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLo
 public import StacksFrontier.AlgebraicGeometry.Spaces.SiteProperties
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 public import StacksFrontier.RingTheory.Flat.FaithfullyFlat.Descent
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Descent of local Noetherianity along a surjective affine flat morphism of spaces
@@ -103,18 +104,18 @@ theorem isLocallyNoetherian_of_surjective_affine_flat
   obtain ⟨U, u, huSurjective, huEtale⟩ := hTSpace.exists_atlas
   refine ⟨U, u, huSurjective, huEtale, ?_⟩
   let X := (BigFppfOver.toScheme B S hS).obj U
-  show IsLocallyNoetherian X
+  change IsLocallyNoetherian X
   rw [isLocallyNoetherian_iff_of_iSup_eq_top (S := fun i : X.affineOpens => i)
     (iSup_affineOpens_eq_top X)]
   intro i
-  let Y : Scheme.{u} := (i.1 : X.Opens).toScheme
-  have hYcut : Y.size < B.cutoff := (Scheme.size_coe_opens_le _ i.1).trans_lt U.left.2
+  let Y : Scheme.{u} := (i.val : X.Opens).toScheme
+  have hYcut : Y.size < B.cutoff := (Scheme.size_coe_opens_le _ i.val).trans_lt U.left.property
   let ab : (⟨Y, hYcut⟩ : B.Schemes) ⟶ U.left :=
     B.inclusion.preimage (show B.inclusion.obj ⟨Y, hYcut⟩ ⟶ B.inclusion.obj U.left from
-      (i.1 : X.Opens).ι)
+      (i.val : X.Opens).ι)
   let V : BigFppfOver B S hS := Over.mk (ab ≫ U.hom)
   let vU : V ⟶ U := Over.homMk ab rfl
-  let Va : BigAffineFppf B S hS := ⟨V, show IsAffine (↑(i.1 : X.Opens)) from i.2⟩
+  let Va : BigAffineFppf B S hS := ⟨V, show IsAffine (↑(i.val : X.Opens)) from i.property⟩
   obtain ⟨W, wZ, q, sq⟩ := hpAffine Va (yoneda.map vU ≫ u)
   let QEtale := MorphismProperty.inverseImage
     (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)
@@ -127,7 +128,7 @@ theorem isLocallyNoetherian_of_surjective_affine_flat
     MorphismProperty.relative_isStableUnderComposition QEtale
   have hvUEtale : QEtale.presheaf (yoneda.map vU) := by
     apply MorphismProperty.relative_map
-    show Etale (B.inclusion.map ab)
+    change Etale (B.inclusion.map ab)
     rw [B.inclusion.map_preimage]
     infer_instance
   have hgEtale : QEtale.presheaf (yoneda.map vU ≫ u) :=
@@ -148,7 +149,8 @@ theorem isLocallyNoetherian_of_surjective_affine_flat
   have : IsNoetherianRing Γ(Y, ⊤) :=
     isNoetherianRing_of_flat_surjective_of_isAffine ((BigFppfOver.toScheme B S hS).map q)
   exact isNoetherianRing_of_ringEquiv _
-    (asIso ((i.1 : X.Opens).ι.appLE i.1 ⊤ (fun x _ ↦ x.2))).commRingCatIsoToRingEquiv.symm
+    (asIso ((i.val : X.Opens).ι.appLE i.val ⊤
+        (fun x _ ↦ x.property))).commRingCatIsoToRingEquiv.symm
 
 end AlgebraicGeometry.Space
 

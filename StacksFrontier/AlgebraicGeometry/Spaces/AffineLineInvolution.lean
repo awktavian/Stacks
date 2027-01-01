@@ -85,10 +85,10 @@ theorem coprodComparison_comp_left_coprod_desc {S : Scheme.{u}} {X Y Z : Over S}
       = coprod.desc a.left b.left := by
   refine coprod.hom_ext ?_ ?_
   · simp only [coprodComparison, coprod.inl_desc_assoc, coprod.inl_desc]
-    show ((coprod.inl : X ⟶ X ⨿ Y) ≫ coprod.desc a b).left = _
+    change ((coprod.inl : X ⟶ X ⨿ Y) ≫ coprod.desc a b).left = _
     rw [coprod.inl_desc]
   · simp only [coprodComparison, coprod.inr_desc_assoc, coprod.inr_desc]
-    show ((coprod.inr : Y ⟶ X ⨿ Y) ≫ coprod.desc a b).left = _
+    change ((coprod.inr : Y ⟶ X ⨿ Y) ≫ coprod.desc a b).left = _
     rw [coprod.inr_desc]
 
 /-- A morphism property which respects isomorphisms holds for the underlying morphism of
@@ -110,11 +110,11 @@ theorem property_coprod_desc {X Y Z : Scheme.{u}} (P : MorphismProperty Scheme.{
     (hP : P.RespectsIso) (hloc : IsZariskiLocalAtSource P) (f : X ⟶ Z) (g : Y ⟶ Z)
     (hf : P f) (hg : P g) : P (coprod.desc f g) := by
   have hd : P (Sigma.desc (fun i : ULift.{u} WalkingPair =>
-      i.1.casesOn (motive := fun j => (j.casesOn X Y : Scheme.{u}) ⟶ Z) f g)) :=
+      i.down.casesOn (motive := fun j => (j.casesOn X Y : Scheme.{u}) ⟶ Z) f g)) :=
     IsZariskiLocalAtSource.sigmaDesc (fun i => by
       obtain ⟨i⟩ := i; cases i <;> assumption)
   have he : (coprodIsoSigma X Y).hom ≫ Sigma.desc (fun i : ULift.{u} WalkingPair =>
-      i.1.casesOn (motive := fun j => (j.casesOn X Y : Scheme.{u}) ⟶ Z) f g)
+      i.down.casesOn (motive := fun j => (j.casesOn X Y : Scheme.{u}) ⟶ Z) f g)
       = coprod.desc f g := by
     refine coprod.hom_ext ?_ ?_
     · rw [coprod.inl_desc, ← ι_left_coprodIsoSigma_inv, Category.assoc,

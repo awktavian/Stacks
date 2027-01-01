@@ -100,7 +100,7 @@ lemma pullbackCmp_comp_pbMapId (a : LocallyDiscrete 𝒮ᵒᵖ) (X : F.obj a) :
       (fiberFunctor F a.as.unop).map ((F.mapId a).hom.toNatTrans.app X) := by
   apply Fiber.fiberInclusion.map_injective
   have hfac : Fiber.fiberInclusion.map (pullbackCmp F (𝟙 a) X).hom ≫
-      IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj X).2 (𝟙 a.as.unop) =
+      IsPreFibered.pullbackMap ((fiberFunctor F a.as.unop).obj X).property (𝟙 a.as.unop) =
         CoGrothendieck.cartesianLift X (𝟙 a.as.unop) :=
     pullbackCmp_hom_fac F (𝟙 a) X
   rw [CategoryTheory.Functor.map_comp, pbMapId_hom_app, cmpUnderlying_cartPullback_cartId,

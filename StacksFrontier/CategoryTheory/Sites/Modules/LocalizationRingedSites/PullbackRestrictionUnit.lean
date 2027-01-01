@@ -84,8 +84,17 @@ theorem map_unit_comp_localizationPullbackIsoRestriction
         ((Stacks.SheafOfModules.pullbackExtendAdj (X.localizationMorphism U)).unit.app
           ((inverseImageModules (X.localizationMorphism U).toToposHom
             (Stacks.SheafOfModules.Tensor.ringSheaf X.ringedTopos.O)).obj Z)) ≫
-      (localizationModuleForgetTarget X U).map
-        ((X.localizationPullbackIsoRestriction U).hom.app Z) = 𝟙 _ := by
+      -- The type of the comparison is given, so that its source is read off it instead of being
+      -- solved for from the unit's target, through the sealed sections of the extension of
+      -- scalars.  A named source argument alone does not help: the map is then still elaborated
+      -- against the unit's target, which costs as much as solving for the source.
+      ((localizationModuleForgetTarget X U).map
+          ((X.localizationPullbackIsoRestriction U).hom.app Z) :
+        (localizationModuleForgetTarget X U).obj
+            ((X.localizationMorphism U).pullbackModules.obj Z) ⟶
+          (localizationModuleForgetTarget X U).obj
+            ((SheafOfModules.overFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).obj Z)) =
+      𝟙 _ := by
   have hret := X.moduleSheafFunctor_map_localizationRestrictScalars_eq_hom_app U
     ((X.localizationExtendScalars U).obj
       ((inverseImageModules (X.localizationMorphism U).toToposHom
@@ -98,8 +107,9 @@ theorem map_unit_comp_localizationPullbackIsoRestriction
       (X.unit_comp_restrictScalars_map_localizationPullbackIsoRestriction U Z))
   have hv := moduleSheafFunctor_map_restrictScalars_map (X.overInverseImageRingIso U).hom
     ((X.localizationPullbackIsoRestriction U).hom.app Z)
-  exact unit_retyping_triangle hu hret hm
-    (X.moduleSheafFunctor_map_restrictionModuleIso_hom_app U Z) hv
+  -- `(… :)`: assembled from the five equations alone, and only then matched with the goal.
+  exact (unit_retyping_triangle hu hret hm
+    (X.moduleSheafFunctor_map_restrictionModuleIso_hom_app U Z) hv :)
 
 end AlgebraicGeometry.RingedSite
 

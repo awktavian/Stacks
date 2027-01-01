@@ -84,11 +84,11 @@ theorem isCompact_of_isFiniteType_of_support_eq_compl {X : Scheme.{u}} [CompactS
     (hIU : (I.support : Set X) = (U : Set X)ᶜ) : IsCompact (U : Set X) := by
   refine isCompact_of_forall_isCompact_inter_affineOpens U fun V ↦ ?_
   have hset : (U : Set X) ∩ (V : Set X) =
-      (X.zeroLocus (U := V.1) (I.ideal V : Set Γ(X, V.1)))ᶜ ∩ (V : Set X) := by
+      (X.zeroLocus (U := V.val) (I.ideal V : Set Γ(X, V.val)))ᶜ ∩ (V : Set X) := by
     refine Set.ext fun x ↦ ?_
     by_cases hxV : x ∈ (V : Set X)
     · have hxSupport : x ∈ (I.support : Set X) ↔
-          x ∈ X.zeroLocus (U := V.1) (I.ideal V : Set Γ(X, V.1)) :=
+          x ∈ X.zeroLocus (U := V.val) (I.ideal V : Set Γ(X, V.val)) :=
         I.mem_support_iff_of_mem hxV
       have hxU : x ∈ (U : Set X) ↔ x ∉ (I.support : Set X) := by
         rw [hIU]
@@ -97,7 +97,7 @@ theorem isCompact_of_isFiniteType_of_support_eq_compl {X : Scheme.{u}} [CompactS
       simp [hxV]
     · simp [hxV]
   rw [hset]
-  exact isCompact_compl_zeroLocus_inter_of_fg V.2 (I.ideal V) (hI V)
+  exact isCompact_compl_zeroLocus_inter_of_fg V.property (I.ideal V) (hI V)
 
 end AlgebraicGeometry
 

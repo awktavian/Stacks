@@ -136,12 +136,12 @@ private theorem isDirectedInverseLimitOfFiniteSober_of_isClosed
   let p (J : Finset I) := Profinite.IndexFunctor.π_app S (· ∈ J)
   let L := (TopCat.limitCone F).pt
   let g (a : L) : SierpinskiProduct I := fun i =>
-    (a.1 (Opposite.op {i})).1 ⟨i, Finset.mem_singleton_self i⟩
+    (a.val (Opposite.op {i})).val ⟨i, Finset.mem_singleton_self i⟩
   have hg (a : L) (J : Finset I) :
-      (fun i : J => g a i) = (a.1 (Opposite.op J)).1 := by
+      (fun i : J => g a i) = (a.val (Opposite.op J)).val := by
     funext i
-    have h := a.2 (homOfLE (Finset.singleton_subset_iff.mpr i.2)).op
-    exact (congrArg (fun z => z.1 ⟨i.1, Finset.mem_singleton_self i.1⟩) h).symm
+    have h := a.property (homOfLE (Finset.singleton_subset_iff.mpr i.property)).op
+    exact (congrArg (fun z => z.val ⟨i.val, Finset.mem_singleton_self i.val⟩) h).symm
   have hgS (a : L) : g a ∈ S := by
     rw [constructibleTopology_sierpinskiProduct] at hS
     apply @closure_minimal _ (piDiscreteTopology I) S S Set.Subset.rfl hS
@@ -149,7 +149,7 @@ private theorem isDirectedInverseLimitOfFiniteSober_of_isClosed
     intro U hU haU
     obtain ⟨J, v, hv, hJv⟩ :=
       (@isOpen_pi_iff I (fun _ => Prop) (fun _ => ⊥) U).mp hU (g a) haU
-    obtain ⟨x, hxS, hx⟩ := (a.1 (Opposite.op J)).2
+    obtain ⟨x, hxS, hx⟩ := (a.val (Opposite.op J)).property
     refine ⟨x, hJv fun i hi => ?_, hxS⟩
     have hxi : x i = g a i := congrFun (hx.trans (hg a J).symm) ⟨i, hi⟩
     exact hxi ▸ (hv i hi).2
@@ -162,7 +162,7 @@ private theorem isDirectedInverseLimitOfFiniteSober_of_isClosed
         (continuous_pi fun J => (p J.unop).continuous).subtype_mk _
       continuous_invFun := Continuous.subtype_mk (continuous_pi fun i =>
         (continuous_apply (⟨i, Finset.mem_singleton_self i⟩ : ({i} : Finset I))).comp
-          (continuous_subtype_val.comp
+          (continuous_subtypeVal.comp
             ((TopCat.limitCone F).π.app (Opposite.op {i})).hom.continuous)) _ }
   refine ⟨(Finset I)ᵒᵖ, inferInstance, inferInstance, F,
     fun J => inferInstanceAs (Finite (Profinite.IndexFunctor.obj S (· ∈ J.unop))),

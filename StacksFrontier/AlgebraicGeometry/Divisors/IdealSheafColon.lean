@@ -61,7 +61,7 @@ def colon (I J : X.IdealSheafData)
     X.IdealSheafData where
   ideal U := (I.ideal U).colon ((J.ideal U : Ideal Γ(X, U)) : Set Γ(X, U))
   map_ideal_basicOpen U f := by
-    let _ := U.2.isLocalization_basicOpen f
+    let _ := U.property.isLocalization_basicOpen f
     have h := Ideal.map_colon_of_fg (Submonoid.powers f) Γ(X, X.basicOpen f)
       (I.ideal U) (J.ideal U) (hJ U)
     rw [show (algebraMap Γ(X, U) Γ(X, X.basicOpen f)) =

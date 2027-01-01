@@ -194,7 +194,7 @@ theorem isImmersion_right_of_isClosedImmersion_into_openSubspace
     existsUnique_isOpenSubspace_preimage_eq_of_isThickening B S hS T.targetThickening V hV
   subst hV'pre
   let V'sp : AlgebraicSpaces B S hS := ⟨V'.toFunctor, hV'open.1⟩
-  let W : Subfunctor V'sp.1 := T.Y.preimage V'.ι
+  let W : Subfunctor V'sp.obj := T.Y.preimage V'.ι
   have hWthick : IsThickening B S hS V'sp W :=
     isThickening_preimage B S hS T.Y (ObjectProperty.homMk V'.ι : V'sp ⟶ T.Y') T.targetThickening
   have hA : IsPullback (V'.fromPreimage T.Y.ι) (V'.preimage T.Y.ι).ι V'.ι T.Y.ι :=
@@ -213,7 +213,7 @@ theorem isImmersion_right_of_isClosedImmersion_into_openSubspace
     rw [Category.assoc, hA.w, ← Category.assoc, hcι]
     exact T.morphism.w
   -- The ambient map factors through `V'`, the two thickenings being bijective on points.
-  have hrange : Set.range (pointsMap B S hS T.X'.1 T.f') ⊆
+  have hrange : Set.range (pointsMap B S hS T.X'.obj T.f') ⊆
       Set.range (pointsMap B S hS V'.toFunctor V'.ι) := by
     rintro y' ⟨x', rfl⟩
     obtain ⟨x, rfl⟩ := T.sourceThickening.2 x'
@@ -223,7 +223,8 @@ theorem isImmersion_right_of_isClosedImmersion_into_openSubspace
     rw [hmaps] at h
     exact h.symm.trans (congrFun (pointsMap_comp B S hS T.X.toFunctor T.X.ι T.f') x)
   obtain ⟨g', hg'⟩ :=
-    (factorsThrough_openSubspace_iff_points B S hS T.Y'.2 T.X'.2 V' hV'open T.f').2 hrange
+    (factorsThrough_openSubspace_iff_points B S hS T.Y'.property T.X'.property V' hV'open
+        T.f').2 hrange
   have hw : (c ≫ e.hom) ≫ W.ι = T.X.ι ≫ g' := by
     refine (cancel_mono V'.ι).mp ?_
     rw [Category.assoc c, he_snd, hmaps, Category.assoc, hg']

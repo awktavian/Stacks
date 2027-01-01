@@ -55,6 +55,10 @@ image of sheaves of `Λ`-modules by
 * [Stacks Project, Tag 09BZ](https://stacks.math.columbia.edu/tag/09BZ)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.RingedSite.moduleHasSheafify
+  AlgebraicGeometry.RingedSite.moduleWEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

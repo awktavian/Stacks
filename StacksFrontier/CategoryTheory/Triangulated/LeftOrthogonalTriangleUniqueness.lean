@@ -46,7 +46,6 @@ lemma eq_zero_of_comp_mor₁_eq_zero_of_leftOrthogonal (T : Triangle C) (hT : T 
     (hu : u ≫ T.mor₁ = 0) : u = 0 := by
   obtain ⟨g, hg⟩ := Triangle.coyoneda_exact₂ _ (inv_rot_of_distTriang _ hT) u hu
   rw [hg, hA g (P.le_shift (-1 : ℤ) _ hB), Limits.zero_comp]
-  rfl
 
 /-- If `f' = φ ≫ f` and `f = ψ ≫ f'` for the first morphisms of two distinguished triangles, the
 first with `A` left orthogonal to `𝒫` and the third object in `𝒫`, then `ψ ≫ φ = 𝟙 A`. -/

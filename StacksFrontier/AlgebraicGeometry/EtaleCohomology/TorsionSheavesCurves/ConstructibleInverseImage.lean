@@ -26,6 +26,10 @@ quasi-compact monomorphism such as a closed immersion.
   quasi-compact monomorphism.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry
@@ -39,9 +43,15 @@ variable {X Y : Scheme.{u}}
 /-- Tag 095G on Mathlib's small étale site, for a morphism of a big étale site. -/
 theorem isConstructibleAbelianSheaf_toBoundedSite_inverseImage (B : BigEtaleSite.{u})
     {S T : B.Scheme} (f : T ⟶ S) (F : Sheaf S.obj.smallEtaleTopology AddCommGrpCat.{u + 1})
-    (hF : IsConstructibleAbelianSheaf B S ((toBoundedSiteAb B S.property).obj F)) :
+    (hF :
+      haveI :=
+        AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
+      IsConstructibleAbelianSheaf B S ((toBoundedSiteAb B S.property).obj F)) :
+    haveI :=
+      AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     IsConstructibleAbelianSheaf B T ((toBoundedSiteAb B T.property).obj
       ((etaleAbelianInverseImage.{u, u + 1} (B.inclusion.map f)).obj F)) := by
+  have := AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   have e := SmallEtale.sheafEquivPullbackBaseChangeIso B f AddCommGrpCat.{u + 1}
     (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
       (Stacks.EtaleCohomology.smallEtaleBaseChange (B.inclusion.map f)) AddCommGrpCat.{u + 1}

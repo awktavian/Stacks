@@ -45,9 +45,7 @@ universe u w
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-- The underlying ideal of the homogeneous prime ideal of a point of `Proj` is prime. -/
 local instance instIsPrime (x : ProjectiveSpectrum.top 𝒮) :
@@ -62,8 +60,8 @@ theorem exists_localization_mk_of_mem {a : ℤ} {W : Opens (ProjectiveSpectrum.t
     {x : ProjectiveSpectrum.top 𝒮} (hx : x ∈ W) :
     ∃ (n : ℕ) (f : S) (g : x.asHomogeneousIdeal.toIdeal.primeCompl),
       f ∈ integerGrading (S := S) 𝒮 ((n : ℤ) + a) ∧ (g : S) ∈ 𝒮 n ∧
-        ς.1 ⟨x, hx⟩ = Localization.mk f g := by
-  obtain ⟨V, hxV, i, n, m, s, hm, hs, hn, heq⟩ := ς.2 ⟨x, hx⟩
+        ς.val ⟨x, hx⟩ = Localization.mk f g := by
+  obtain ⟨V, hxV, i, n, m, s, hm, hs, hn, heq⟩ := ς.property ⟨x, hx⟩
   exact ⟨n, m, ⟨s, hn ⟨x, hxV⟩⟩, hm, hs, heq ⟨x, hxV⟩⟩
 
 /-- A homogeneous element whose image in the local ring at `x` is a unit does not vanish
@@ -87,7 +85,7 @@ theorem mem_ratioLocus_of_isUnit_mul {d : ℕ} {a b : ℤ} (ha : a = (d : ℤ))
     {W : Opens (ProjectiveSpectrum.top 𝒮)} {x : ProjectiveSpectrum.top 𝒮} (hx : x ∈ W)
     (ς : moduleSections 𝒮 (twistGrading (S := S) 𝒮 a) W)
     (τ : moduleSections 𝒮 (twistGrading (S := S) 𝒮 b) W)
-    (h : IsUnit (ς.1 ⟨x, hx⟩ * τ.1 ⟨x, hx⟩)) :
+    (h : IsUnit (ς.val ⟨x, hx⟩ * τ.val ⟨x, hx⟩)) :
     x ∈ ProjShared.ratioLocus 𝒮 d := by
   obtain ⟨n, f, g, hf, hg, hς⟩ := exists_localization_mk_of_mem 𝒮 ς hx
   obtain ⟨n', f', g', hf', -, hτ⟩ := exists_localization_mk_of_mem 𝒮 τ hx
@@ -104,7 +102,7 @@ theorem mem_ratioLocus_of_isUnit_mul {d : ℕ} {a b : ℤ} (ha : a = (d : ℤ))
     rw [ha, show (n : ℤ) + (d : ℤ) = ((n + d : ℕ) : ℤ) by push_cast; ring,
       integerGrading_natCast] at hf
     exact hf
-  exact (ProjShared.mem_ratioLocus_iff 𝒮 d x).mpr ⟨n, f, g, hfdeg, hg, hfx, g.2⟩
+  exact (ProjShared.mem_ratioLocus_iff 𝒮 d x).mpr ⟨n, f, g, hfdeg, hg, hfx, g.property⟩
 
 /-- A finite sum of products of values of sections of `𝒪(d)` and `𝒪(b)` at `x` which is a unit
 of the local ring at `x` puts `x` in the ratio locus. -/
@@ -113,9 +111,9 @@ theorem mem_ratioLocus_of_isUnit_sum {d : ℕ} {a b : ℤ} (ha : a = (d : ℤ))
     {ι : Type*} (t : Finset ι)
     (ς : ι → moduleSections 𝒮 (twistGrading (S := S) 𝒮 a) W)
     (τ : ι → moduleSections 𝒮 (twistGrading (S := S) 𝒮 b) W)
-    (h : IsUnit (∑ i ∈ t, (ς i).1 ⟨x, hx⟩ * (τ i).1 ⟨x, hx⟩)) :
+    (h : IsUnit (∑ i ∈ t, (ς i).val ⟨x, hx⟩ * (τ i).val ⟨x, hx⟩)) :
     x ∈ ProjShared.ratioLocus 𝒮 d := by
-  have h' : IsUnit (∑ i ∈ t, ((ς i).1 ⟨x, hx⟩ * (τ i).1 ⟨x, hx⟩ :
+  have h' : IsUnit (∑ i ∈ t, ((ς i).val ⟨x, hx⟩ * (τ i).val ⟨x, hx⟩ :
       Localization.AtPrime x.asHomogeneousIdeal.toIdeal)) := h
   obtain ⟨i, -, hi⟩ := IsLocalRing.exists_of_isUnit_sum h'
   exact mem_ratioLocus_of_isUnit_mul 𝒮 ha hx (ς i) (τ i) hi
@@ -127,7 +125,7 @@ theorem mem_ratioLocus_of_sum_eq_one {d : ℕ} {a b : ℤ} (ha : a = (d : ℤ))
     {ι : Type*} (t : Finset ι)
     (ς : ι → moduleSections 𝒮 (twistGrading (S := S) 𝒮 a) W)
     (τ : ι → moduleSections 𝒮 (twistGrading (S := S) 𝒮 b) W)
-    (h : (∑ i ∈ t, (ς i).1 ⟨x, hx⟩ * (τ i).1 ⟨x, hx⟩) = 1) :
+    (h : (∑ i ∈ t, (ς i).val ⟨x, hx⟩ * (τ i).val ⟨x, hx⟩) = 1) :
     x ∈ ProjShared.ratioLocus 𝒮 d := by
   refine mem_ratioLocus_of_isUnit_sum 𝒮 ha hx t ς τ ?_
   rw [h]

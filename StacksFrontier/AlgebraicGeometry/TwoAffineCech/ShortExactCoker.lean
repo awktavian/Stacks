@@ -56,7 +56,7 @@ theorem injective_cechMap {F G : X.Modules} (φ : F ⟶ G) (p : ℕ)
     (h : ∀ i : Fin (p + 1) → Cover.{u}, Function.Injective (φ.app (CechCochains.inter U i))) :
     Function.Injective (cechMap f U φ p) := fun _ _ hst =>
   Subtype.ext <| funext fun i =>
-    h i (congrArg (fun z : (Stacks.Cech.alternatingCechModuleComplex f U G).X p => z.1 i) hst)
+    h i (congrArg (fun z : (Stacks.Cech.alternatingCechModuleComplex f U G).X p => z.val i) hst)
 
 /-- Exactness of Čech cochains from exactness of sections over every intersection, the first
 map being injective on sections. -/
@@ -66,20 +66,20 @@ theorem exact_cechMap {F G H : X.Modules} (φ : F ⟶ G) (ψ : G ⟶ H) (p : ℕ
       Function.Exact (φ.app (CechCochains.inter U i)) (ψ.app (CechCochains.inter U i))) :
     Function.Exact (cechMap f U φ p) (cechMap f U ψ p) := by
   refine fun s => ⟨fun hs => ?_, ?_⟩
-  · choose m hm using fun i => (hex i (s.1 i)).1
-      (congrArg (fun z : (Stacks.Cech.alternatingCechModuleComplex f U H).X p => z.1 i) hs)
+  · choose m hm using fun i => (hex i (s.val i)).1
+      (congrArg (fun z : (Stacks.Cech.alternatingCechModuleComplex f U H).X p => z.val i) hs)
     have halt : CechCochains.IsAlternating U F.presheaf m := by
       refine ⟨fun i hi => hinj i ?_, fun i a b hab => hinj _ ?_⟩
       · rw [hm i, map_zero]
-        exact s.2.1 i hi
+        exact s.property.1 i hi
       · rw [hm, map_neg]
-        refine (s.2.2 i a b hab).trans ?_
+        refine (s.property.2 i a b hab).trans ?_
         congr 1
         rw [← hm i]
         exact (ConcreteCategory.congr_hom (φ.mapPresheaf.naturality _) (m i)).symm
     exact ⟨⟨m, halt⟩, Subtype.ext (funext hm)⟩
   · rintro ⟨m, rfl⟩
-    exact Subtype.ext (funext fun i => (hex i _).2 ⟨m.1 i, rfl⟩)
+    exact Subtype.ext (funext fun i => (hex i _).2 ⟨m.val i, rfl⟩)
 
 /-- In degree zero, a morphism of modules onto on the sections over each open of the cover is
 onto on Čech cochains. -/
@@ -87,8 +87,9 @@ theorem surjective_cechMap_zero {F G : X.Modules} (φ : F ⟶ G)
     (h : ∀ i : Fin 1 → Cover.{u}, Function.Surjective (φ.app (CechCochains.inter U i))) :
     Function.Surjective (cechMap f U φ 0) := by
   intro s
-  choose m hm using fun i => h i (s.1 i)
-  have h1 : ∀ a b : Fin (0 + 1), a = b := fun a b => Fin.ext (by have := a.2; have := b.2; omega)
+  choose m hm using fun i => h i (s.val i)
+  have h1 : ∀ a b : Fin (0 +
+      1), a = b := fun a b => Fin.ext (by have := a.isLt; have := b.isLt; omega)
   have halt : CechCochains.IsAlternating U F.presheaf m :=
     ⟨fun i hi => (hi fun a b _ => h1 a b).elim, fun i a b hab => (hab (h1 a b)).elim⟩
   exact ⟨⟨m, halt⟩, Subtype.ext (funext hm)⟩
@@ -129,7 +130,7 @@ theorem kerMap_sectionCocycle {F G : X.Modules} (φ : F ⟶ G) (s : Γ(F, ⊤)) 
     Stacks.TwoTermComplex.kerMap (cechD_comp_cechMap f U φ) (sectionCocycle f U F s) =
       sectionCocycle f U G (φ.app ⊤ s) := by
   refine Subtype.ext (Subtype.ext (funext fun i => ?_))
-  show φ.app _ (F.presheaf.map (homOfLE le_top).op s) = G.presheaf.map (homOfLE le_top).op _
+  change φ.app _ (F.presheaf.map (homOfLE le_top).op s) = G.presheaf.map (homOfLE le_top).op _
   exact ConcreteCategory.congr_hom (φ.mapPresheaf.naturality
     (homOfLE (le_top : CechCochains.inter U i ≤ ⊤)).op) s
 

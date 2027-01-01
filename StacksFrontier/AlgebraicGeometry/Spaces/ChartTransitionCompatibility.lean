@@ -175,8 +175,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The chart restriction of the inclusion `ℐⁿ𝒢 ⟶ ℐᵏ𝒢`, which is the transition map of the
 direct system `k ↦ Hom(ℐᵏ𝒢|_A, ℱ|_A)` at the chart. -/
-abbrev chartPushHomOfLE (I : IdealSheaves B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS X.1 X.2) (A : SmallEtale B S hS X.1) {k n : ℕ} (h : k ≤ n) :
+abbrev chartPushHomOfLE (I : IdealSheaves B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS X.obj X.property) (A : SmallEtale B S hS
+        X.obj) {k n : ℕ} (h : k ≤ n) :
     chartPush B S hS X (idealPowModule I n G) A ⟶
       chartPush B S hS X (idealPowModule I k G) A :=
   (SheafOfModules.pushforward.{u} (chartComparisonRingMap B S hS X A)).map
@@ -189,11 +190,11 @@ scheme is lowering it on `X` and then factoring at `k`.
 This is what identifies the chart-level direct system `k ↦ Hom(ℐᵏ𝒢|_A, ℱ|_A)` with the direct
 system of the first display of [Stacks, Tag 01YB] on the chart's scheme *as a direct system*; the
 degreewise identification is `AlgebraicGeometry.Space.chartPushFactorIso`. -/
-theorem chartPushFactor_comp_idealPowSmulMap (I : IdealSheaves B S hS X.1 X.2)
+theorem chartPushFactor_comp_idealPowSmulMap (I : IdealSheaves B S hS X.obj X.property)
     (hIc : IsCartesianOnAffineCharts I.toSheafOfModules)
-    (G : Modules.{u, u} B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS X.obj X.property)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hGq : G.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) {k n : ℕ} (h : k ≤ n) :
+    (A : SmallEtale B S hS X.obj) {k n : ℕ} (h : k ≤ n) :
     chartPushFactor B S hS X I hIc G hIq hGq A n ≫
         Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmulMap
           (idealSheafDataOfChart B S hS X I hIc A) (chartPush B S hS X G A) h =
@@ -229,14 +230,14 @@ The sources agree by `AlgebraicGeometry.Space.openChart_eq_chartLocalization_ope
 structural morphisms agree after that transport: tested at the level of schemes, both are the
 inclusion of the open, one through `CategoryTheory.Functor.preimage` and the other through
 `CategoryTheory.yonedaEquiv`. -/
-theorem openChartOfComparisonOver_eq (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens) :
+theorem openChartOfComparisonOver_eq (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens) :
     openChartOfComparisonOver B S hS X A V =
-      Over.mk (openChartInclusion B S hS X.1 A V) := by
+      Over.mk (openChartInclusion B S hS X.obj A V) := by
   refine Stacks.CategoryTheory.over_ext_of_faithful
-    (SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS)
+    (SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS)
     (openChart_eq_chartLocalization_opensObj B S hS X A V) ?_
   refine Eq.trans ?_ (CategoryTheory.eqToHom_comp_of_refl _ _).symm
-  refine Eq.trans ?_ (toScheme_map_toOver_map_openChartInclusion B S hS X.1 A V).symm
+  refine Eq.trans ?_ (toScheme_map_toOver_map_openChartInclusion B S hS X.obj A V).symm
   exact congrArg (fun f => (BigFppfOver.toScheme B S hS).map f) (yonedaEquiv_yoneda_map _)
 
 /-- **The transport of a component of a morphism on the slice across
@@ -247,13 +248,13 @@ the component formula
 `StacksFrontier/AlgebraicGeometry/Spaces/ChartPushBaseChange.lean`, which name the same object as
 `Over.mk (openChartInclusion … A V)`. -/
 theorem val_app_hom_apply_openChartOfComparisonOver
-    (M N : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1)
+    (M N : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (x : ((M.over A).val.obj (op (openChartOfComparisonOver B S hS X A V)) : Type u)) :
     (α.val.app (op (openChartOfComparisonOver B S hS X A V))).hom x =
       cast (congrArg (fun W : CategoryTheory.Over A => ((N.over A).val.obj (op W) : Type u))
           (openChartOfComparisonOver_eq B S hS X A V)).symm
-        ((α.val.app (op (Over.mk (openChartInclusion B S hS X.1 A V)))).hom
+        ((α.val.app (op (Over.mk (openChartInclusion B S hS X.obj A V)))).hom
           (cast (congrArg (fun W : CategoryTheory.Over A =>
               ((M.over A).val.obj (op W) : Type u))
             (openChartOfComparisonOver_eq B S hS X A V)) x)) :=

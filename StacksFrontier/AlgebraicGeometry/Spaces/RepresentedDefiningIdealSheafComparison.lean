@@ -75,14 +75,14 @@ subspace `Z ⊆ X` and an étale scheme chart `A` of `X`, the sections over an a
 sections of `AlgebraicGeometry.Space.definingIdealSheaf` over the étale chart `V ⟶ X`, read
 through `AlgebraicGeometry.Scheme.Opens.topIso`. -/
 theorem definingIdealOfHom_obj_eq_openChartIdeal (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1)
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).affineOpens) :
     (Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom
-        ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom))).obj (op V.1) =
-      openChartIdeal B S hS X (definingIdealSheaf B S hS X Z) A V.1 := by
+        ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom))).obj (op V.val) =
+      openChartIdeal B S hS X (definingIdealSheaf B S hS X Z) A V.val := by
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)) :=
-    Z.2.2.property A.1.hom _ _ (Z.2.2.rep.isPullback A.1.hom)
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)) :=
+    Z.property.2.property A.obj.hom _ _ (Z.property.2.rep.isPullback A.obj.hom)
   exact (Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom_obj_eq_ker _ V).trans
     (congrArg (fun J : (chartScheme A).IdealSheafData => J.ideal V)
       (ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z A))
@@ -98,10 +98,10 @@ theorem definingIdealOfHom_obj_selfChart_eq_openChartIdeal (U : BigFppfOver B S 
     (V : (chartScheme (selfChart B S hS U)).affineOpens) :
     (Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom
         ((BigFppfOver.toScheme B S hS).map
-          (Z.2.2.rep.snd (selfChart B S hS U).1.hom))).obj (op V.1) =
+          (Z.property.2.rep.snd (selfChart B S hS U).obj.hom))).obj (op V.val) =
       openChartIdeal B S hS (⟨yoneda.obj U, hU⟩ : AlgebraicSpaces B S hS)
         (definingIdealSheaf B S hS (⟨yoneda.obj U, hU⟩ : AlgebraicSpaces B S hS) Z)
-        (selfChart B S hS U) V.1 :=
+        (selfChart B S hS U) V.val :=
   definingIdealOfHom_obj_eq_openChartIdeal B S hS
     (⟨yoneda.obj U, hU⟩ : AlgebraicSpaces B S hS) Z (selfChart B S hS U) V
 

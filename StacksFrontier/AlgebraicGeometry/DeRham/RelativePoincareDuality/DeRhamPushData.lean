@@ -48,6 +48,10 @@ identity carries that reading of the type), and every shift in a statement is th
 * [Stacks Project, Tag 0B68](https://stacks.math.columbia.edu/tag/0B68)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

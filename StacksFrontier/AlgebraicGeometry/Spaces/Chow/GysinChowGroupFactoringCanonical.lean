@@ -113,7 +113,7 @@ attribute [local instance] pointTopology
 variable (D : BaseSpaceDimensionSituation.{u})
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (p : X ⟶ D.space) (hp : D.IsGood p)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ)
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ)
     (rule : GysinComponentRule D p E k)
 
 /-! ### The Gysin cycle map of a locally finite sum of pushforwards -/
@@ -130,25 +130,25 @@ theorem finite_support_gysinComponentCycle_mul_pushforward {J : Type v}
     (hWfin : LocallyFinite fun j : J =>
       subspacePointSet D.site D.base D.base_mem X (W j).subspace)
     (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ p) (k + 1))
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
     (Function.support fun s : IntegralClosedSubspace D.site D.base D.base_mem X × J =>
-      (integralClosedSubspacePushforward D p hp (W s.2) (k + 1) (c s.2)).1 s.1 *
-        (gysinComponentCycle D p E hE k rule s.1).1 T).Finite := by
+      (integralClosedSubspacePushforward D p hp (W s.2) (k + 1) (c s.2)).val s.1 *
+        (gysinComponentCycle D p E hE k rule s.1).val T).Finite := by
   classical
-  set t : points D.site D.base D.base_mem E.1.toFunctor :=
+  set t : points D.site D.base D.base_mem E.val.toFunctor :=
     pointsMap D.site D.base D.base_mem T.subspace.toFunctor T.subspace.ι
       (T.genericPoint D.site D.base D.base_mem) with ht
-  have htT : t ∈ subspacePointSet D.site D.base D.base_mem E.1.toFunctor T.subspace := ⟨_, rfl⟩
+  have htT : t ∈ subspacePointSet D.site D.base D.base_mem E.val.toFunctor T.subspace := ⟨_, rfl⟩
   set ξ : points D.site D.base D.base_mem X :=
-    pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι t with hξ
+    pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι t with hξ
   obtain ⟨V₀, hV₀, hV₀fin⟩ := hWfin ξ
   choose U hU hUfin using fun j : J =>
     locallyFinite_pushforward_support D p hp (W j) (k + 1) (c j) ξ
   refine (hV₀fin.biUnion fun j _ => (hUfin j).image fun V =>
     ((V, j) : IntegralClosedSubspace D.site D.base D.base_mem X × J)).subset ?_
   rintro ⟨V, j⟩ hVj
-  have hterm : (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j)).1 V *
-      (gysinComponentCycle D p E hE k rule V).1 T ≠ 0 := hVj
+  have hterm : (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j)).val V *
+      (gysinComponentCycle D p E hE k rule V).val T ≠ 0 := hVj
   have hpj := left_ne_zero_of_mul hterm
   have hξV : ξ ∈ subspacePointSet D.site D.base D.base_mem X V.subspace :=
     subspacePointSet_subset_of_gysinComponentCycle_ne_zero D p E hE k rule V T
@@ -171,25 +171,25 @@ theorem gysinCycleMap_cycleFamilySum_apply {J : Type v}
     (hWfin : LocallyFinite fun j : J =>
       subspacePointSet D.site D.base D.base_mem X (W j).subspace)
     (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ p) (k + 1))
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
-    (gysinCycleMap D p E hE k rule (cycleFamilySum D p hp W hWfin (k + 1) c)).1 T =
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
+    (gysinCycleMap D p E hE k rule (cycleFamilySum D p hp W hWfin (k + 1) c)).val T =
       ∑ᶠ j : J, (gysinCycleMap D p E hE k rule
-        (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j))).1 T := by
-  calc (gysinCycleMap D p E hE k rule (cycleFamilySum D p hp W hWfin (k + 1) c)).1 T
+        (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j))).val T := by
+  calc (gysinCycleMap D p E hE k rule (cycleFamilySum D p hp W hWfin (k + 1) c)).val T
       = ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X,
-          (cycleFamilySum D p hp W hWfin (k + 1) c).1 V *
-            (gysinComponentCycle D p E hE k rule V).1 T := rfl
+          (cycleFamilySum D p hp W hWfin (k + 1) c).val V *
+            (gysinComponentCycle D p E hE k rule V).val T := rfl
     _ = ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X, ∑ᶠ j : J,
-          (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j)).1 V *
-            (gysinComponentCycle D p E hE k rule V).1 T :=
+          (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j)).val V *
+            (gysinComponentCycle D p E hE k rule V).val T :=
         finsum_congr fun V => by rw [cycleFamilySum_apply, finsum_mul]
     _ = ∑ᶠ j : J, ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X,
-          (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j)).1 V *
-            (gysinComponentCycle D p E hE k rule V).1 T :=
+          (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j)).val V *
+            (gysinComponentCycle D p E hE k rule V).val T :=
         Stacks.Chow.finsum_finsum_comm_of_finite_support _
           (finite_support_gysinComponentCycle_mul_pushforward D p hp E hE k rule W hWfin c T)
     _ = ∑ᶠ j : J, (gysinCycleMap D p E hE k rule
-          (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j))).1 T := rfl
+          (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j))).val T := rfl
 
 /-! ### Factoring the Gysin cycle map through rational equivalence at the canonical embeddings -/
 
@@ -208,7 +208,7 @@ form the source states, because the `div_{W_j}(f_j)` of its part (1) is read at 
 embedding. -/
 def GysinCycleMapFactorsThroughRationalEquivalenceCanonical : Prop :=
   ∀ α : CycleGroup D p (k + 1), IsRationallyEquivalentToZeroCanonical.{v} D p hp (k + 1) α →
-    IsRationallyEquivalentToZeroCanonical.{v} D (E.1.ι ≫ p) hE k
+    IsRationallyEquivalentToZeroCanonical.{v} D (E.val.ι ≫ p) hE k
       (gysinCycleMap D p E hE k rule α)
 
 /-- The Gysin homomorphism on Chow groups at the canonical embeddings,
@@ -217,10 +217,10 @@ of Stacks 0EQ6 part (4) read at the canonical embeddings, given that it factors 
 equivalence there. -/
 def gysinChowGroupMapCanonical
     (hfac : GysinCycleMapFactorsThroughRationalEquivalenceCanonical.{v} D p hp E hE k rule) :
-    chowGroupCanonical.{v} D p hp (k + 1) →+ chowGroupCanonical.{v} D (E.1.ι ≫ p) hE k :=
+    chowGroupCanonical.{v} D p hp (k + 1) →+ chowGroupCanonical.{v} D (E.val.ι ≫ p) hE k :=
   chowGroupCanonicalLift D p hp (k + 1)
-    ((chowClassCanonical.{v} D (E.1.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule))
-    fun α hα => (chowClassCanonical_eq_zero_iff.{v} D (E.1.ι ≫ p) hE k _).2 (hfac α hα)
+    ((chowClassCanonical.{v} D (E.val.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule))
+    fun α hα => (chowClassCanonical_eq_zero_iff.{v} D (E.val.ι ≫ p) hE k _).2 (hfac α hα)
 
 /-- The descended Gysin map sends the class of a cycle `α` to the class of `i^*α`. -/
 @[simp]
@@ -229,7 +229,7 @@ theorem gysinChowGroupMapCanonical_chowClassCanonical
     (α : CycleGroup D p (k + 1)) :
     gysinChowGroupMapCanonical.{v} D p hp E hE k rule hfac
         (chowClassCanonical.{v} D p hp (k + 1) α) =
-      chowClassCanonical.{v} D (E.1.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α) :=
+      chowClassCanonical.{v} D (E.val.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α) :=
   rfl
 
 /-- The descended Gysin map, composed with the class map of `X`, is the class map of `E` after
@@ -238,16 +238,16 @@ theorem gysinChowGroupMapCanonical_comp_chowClassCanonical
     (hfac : GysinCycleMapFactorsThroughRationalEquivalenceCanonical.{v} D p hp E hE k rule) :
     (gysinChowGroupMapCanonical.{v} D p hp E hE k rule hfac).comp
         (chowClassCanonical.{v} D p hp (k + 1)) =
-      (chowClassCanonical.{v} D (E.1.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule) :=
+      (chowClassCanonical.{v} D (E.val.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule) :=
   rfl
 
 /-- The descended Gysin map is the only homomorphism of Chow groups at the canonical embeddings
 sending the class of `α` to the class of `i^*α`: the class map of `X` is surjective. -/
 theorem eq_gysinChowGroupMapCanonical
     (hfac : GysinCycleMapFactorsThroughRationalEquivalenceCanonical.{v} D p hp E hE k rule)
-    (F : chowGroupCanonical.{v} D p hp (k + 1) →+ chowGroupCanonical.{v} D (E.1.ι ≫ p) hE k)
+    (F : chowGroupCanonical.{v} D p hp (k + 1) →+ chowGroupCanonical.{v} D (E.val.ι ≫ p) hE k)
     (hF : F.comp (chowClassCanonical.{v} D p hp (k + 1)) =
-      (chowClassCanonical.{v} D (E.1.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule)) :
+      (chowClassCanonical.{v} D (E.val.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule)) :
     F = gysinChowGroupMapCanonical.{v} D p hp E hE k rule hfac :=
   AddMonoidHom.ext fun c => QuotientAddGroup.induction_on c fun α =>
     congrFun (congrArg DFunLike.coe hF) α
@@ -264,15 +264,15 @@ the vanishing is known, and unique by
 theorem gysinCycleMapFactorsThroughRationalEquivalenceCanonical_iff :
     GysinCycleMapFactorsThroughRationalEquivalenceCanonical.{v} D p hp E hE k rule ↔
       ∃ F : chowGroupCanonical.{v} D p hp (k + 1) →+
-          chowGroupCanonical.{v} D (E.1.ι ≫ p) hE k,
+          chowGroupCanonical.{v} D (E.val.ι ≫ p) hE k,
         F.comp (chowClassCanonical.{v} D p hp (k + 1)) =
-          (chowClassCanonical.{v} D (E.1.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule) := by
+          (chowClassCanonical.{v} D (E.val.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule) := by
   refine ⟨fun hfac => ⟨gysinChowGroupMapCanonical.{v} D p hp E hE k rule hfac,
     gysinChowGroupMapCanonical_comp_chowClassCanonical.{v} D p hp E hE k rule hfac⟩,
     fun ⟨F, hF⟩ α hα => ?_⟩
-  refine (chowClassCanonical_eq_zero_iff.{v} D (E.1.ι ≫ p) hE k _).1 ?_
+  refine (chowClassCanonical_eq_zero_iff.{v} D (E.val.ι ≫ p) hE k _).1 ?_
   have h : F (chowClassCanonical.{v} D p hp (k + 1) α) =
-      chowClassCanonical.{v} D (E.1.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α) :=
+      chowClassCanonical.{v} D (E.val.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α) :=
     congrFun (congrArg DFunLike.coe hF) α
   rw [← h, (chowClassCanonical_eq_zero_iff.{v} D p hp (k + 1) α).2 hα, map_zero]
 
@@ -293,45 +293,46 @@ theorem gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_pushforwardDi
       ∀ d : CycleGroup D (V.subspace.ι ≫ p) (k + 1),
         IsPrincipalDivisorCycleOfGood D (V.subspace.ι ≫ p)
             (isGood_integralClosedSubspace D p hp V) V.isIntegralSpace (k + 1) d →
-          ∃ (K : Type v) (U : K → IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor)
+          ∃ (K : Type v) (U : K → IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor)
             (hUfin : LocallyFinite fun l : K =>
-              subspacePointSet D.site D.base D.base_mem E.1.toFunctor (U l).subspace)
-            (e : ∀ l, CycleGroup D ((U l).subspace.ι ≫ (E.1.ι ≫ p)) k),
-            (∀ l, subspacePointSet D.site D.base D.base_mem E.1.toFunctor (U l).subspace ⊆
-                pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
+              subspacePointSet D.site D.base D.base_mem E.val.toFunctor (U l).subspace)
+            (e : ∀ l, CycleGroup D ((U l).subspace.ι ≫ (E.val.ι ≫ p)) k),
+            (∀ l, subspacePointSet D.site D.base D.base_mem E.val.toFunctor (U l).subspace ⊆
+                pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
                   subspacePointSet D.site D.base D.base_mem X V.subspace) ∧
-              (∀ l, deltaDimension D (E.1.ι ≫ p) (U l) = k + 1) ∧
-                (∀ l, IsPrincipalDivisorCycleOfGood D ((U l).subspace.ι ≫ (E.1.ι ≫ p))
-                  (isGood_integralClosedSubspace D (E.1.ι ≫ p) hE (U l)) (U l).isIntegralSpace k
+              (∀ l, deltaDimension D (E.val.ι ≫ p) (U l) = k + 1) ∧
+                (∀ l, IsPrincipalDivisorCycleOfGood D ((U l).subspace.ι ≫ (E.val.ι ≫ p))
+                  (isGood_integralClosedSubspace D (E.val.ι ≫ p) hE (U l)) (U l).isIntegralSpace k
                   (e l)) ∧
                   gysinCycleMap D p E hE k rule
                       (integralClosedSubspacePushforward D p hp V (k + 1) d) =
-                    cycleFamilySum D (E.1.ι ≫ p) hE U hUfin k e) :
+                    cycleFamilySum D (E.val.ι ≫ p) hE U hUfin k e) :
     GysinCycleMapFactorsThroughRationalEquivalenceCanonical.{v} D p hp E hE k rule := by
   intro α hα
   obtain ⟨J, W, hWfin, c, hdim, hprin, hsum⟩ := hα
   choose K U hUfin e hsub hUdim hUprin heq using
     fun j : J => hgys (W j) (hdim j) (c j) (hprin j)
   have hTfin : LocallyFinite fun j : J =>
-      pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
+      pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
         subspacePointSet D.site D.base D.base_mem X (W j).subspace :=
-    hWfin.preimage_continuous (continuous_pointsMap D.site D.base D.base_mem E.1.ι)
+    hWfin.preimage_continuous (continuous_pointsMap D.site D.base D.base_mem E.val.ι)
   have hVfin : LocallyFinite fun s : (j : J) × K j =>
-      subspacePointSet D.site D.base D.base_mem E.1.toFunctor (U s.1 s.2).subspace :=
+      subspacePointSet D.site D.base D.base_mem E.val.toFunctor (U s.1 s.2).subspace :=
     locallyFinite_sigma_of_subset hTfin hUfin hsub
   refine ⟨(j : J) × K j, fun s => U s.1 s.2, hVfin, fun s => e s.1 s.2,
     fun s => hUdim s.1 s.2, fun s => hUprin s.1 s.2, Subtype.ext (funext fun T => ?_)⟩
   have hterm : ∀ j : J, (gysinCycleMap D p E hE k rule
-      (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j))).1 T =
+      (integralClosedSubspacePushforward D p hp (W j) (k + 1) (c j))).val T =
         ∑ᶠ l : K j,
-          (integralClosedSubspacePushforward D (E.1.ι ≫ p) hE (U j l) k (e j l)).1 T := fun j => by
+          (integralClosedSubspacePushforward D (E.val.ι ≫ p) hE (U j l) k
+              (e j l)).val T := fun j => by
     rw [heq j]
-    exact cycleFamilySum_apply D (E.1.ι ≫ p) hE (U j) (hUfin j) k (e j) T
+    exact cycleFamilySum_apply D (E.val.ι ≫ p) hE (U j) (hUfin j) k (e j) T
   rw [hsum, gysinCycleMap_cycleFamilySum_apply D p hp E hE k rule W hWfin c T,
     finsum_congr hterm]
   exact (Stacks.Chow.finsum_sigma (fun s : (j : J) × K j =>
-    (integralClosedSubspacePushforward D (E.1.ι ≫ p) hE (U s.1 s.2) k (e s.1 s.2)).1 T)
-    (finite_support_cycleFamilyCoeff D (E.1.ι ≫ p) hE (fun s : (j : J) × K j => U s.1 s.2) hVfin k
+    (integralClosedSubspacePushforward D (E.val.ι ≫ p) hE (U s.1 s.2) k (e s.1 s.2)).val T)
+    (finite_support_cycleFamilyCoeff D (E.val.ι ≫ p) hE (fun s : (j : J) × K j => U s.1 s.2) hVfin k
       (fun s => e s.1 s.2) T)).symm
 
 end AlgebraicGeometry.Space

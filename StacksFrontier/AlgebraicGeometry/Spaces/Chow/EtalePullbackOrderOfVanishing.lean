@@ -69,7 +69,7 @@ def etaleChartComp (V : SmallEtale B S hS X) : SmallEtale B S hS Y :=
 /-- A point of the scheme of a chart of `X` lies, as a point of the same scheme read as a chart
 of `Y`, over the image under `f` of the point of `|X|` it lies over. -/
 theorem chartSchemeToPoints_etaleChartComp (V : SmallEtale B S hS X)
-    (v : V.obj.left.left.1) :
+    (v : V.obj.left.left.obj) :
     chartSchemeToPoints B S hS Y (etaleChartComp B S hS hetale V) v =
       pointsMap B S hS X f (chartSchemeToPoints B S hS X V v) := by
   have h1 : chartSchemeToPoints B S hS Y (etaleChartComp B S hS hetale V) v =
@@ -87,16 +87,16 @@ theorem chartSchemeToPoints_etaleChartComp (V : SmallEtale B S hS X)
 
 /-- Restriction of global sections along the identity of a chart is the identity. -/
 private theorem chartGlobalSectionsRestrict_id (U : BigFppfOver B S hS) :
-    chartGlobalSectionsRestrict B S hS (𝟙 U) = RingHom.id Γ(U.left.1, ⊤) := by
+    chartGlobalSectionsRestrict B S hS (𝟙 U) = RingHom.id Γ(U.left.obj, ⊤) := by
   rw [chartGlobalSectionsRestrict, CategoryTheory.Functor.map_id]
   rfl
 
 /-- Restriction on total rings of fractions along the identity of a chart is the identity. -/
 private theorem chartFractionMap_id (U : BigFppfOver B S hS)
-    (hj : nonZeroDivisors Γ(U.left.1, ⊤) ≤ (nonZeroDivisors Γ(U.left.1, ⊤)).comap
+    (hj : nonZeroDivisors Γ(U.left.obj, ⊤) ≤ (nonZeroDivisors Γ(U.left.obj, ⊤)).comap
       (chartGlobalSectionsRestrict B S hS (𝟙 U))) :
-    chartFractionMap B S hS (𝟙 U) hj = RingHom.id (FractionRing Γ(U.left.1, ⊤)) :=
-  IsLocalization.ringHom_ext (nonZeroDivisors Γ(U.left.1, ⊤)) (RingHom.ext fun a => by
+    chartFractionMap B S hS (𝟙 U) hj = RingHom.id (FractionRing Γ(U.left.obj, ⊤)) :=
+  IsLocalization.ringHom_ext (nonZeroDivisors Γ(U.left.obj, ⊤)) (RingHom.ext fun a => by
     rw [RingHom.comp_apply, chartFractionMap_algebraMap, chartGlobalSectionsRestrict_id]
     rfl)
 
@@ -129,29 +129,29 @@ theorem ord_rationalFunctionMap_eq_ord_of_isEtale
         (Units.map (rationalFunctionMap B S hS hX hY hintX hintY f hgen).toMonoidHom g) ZX =
       (genericFractionEmbedding B S hS hY hdecY hintY hNY).ord g ZY := by
   set V := ZX.genericEtaleChart B S hS hX hdecX with hVdef
-  have : IsAffine V.obj.left.left.1 := ZX.isAffine_genericChart B S hS hX hdecX
-  have : IsReduced V.obj.left.left.1 :=
+  have : IsAffine V.obj.left.left.obj := ZX.isAffine_genericChart B S hS hX hdecX
+  have : IsReduced V.obj.left.left.obj :=
     (exists_atlas_iff_forall_etale B S hS X (fun T : Scheme.{u} => IsReduced T) hX).mp hintX.1
       V.obj.left V.obj.hom V.property
-  have : IsLocallyNoetherian V.obj.left.left.1 :=
+  have : IsLocallyNoetherian V.obj.left.left.obj :=
     (exists_atlas_iff_forall_etale B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T) hX).mp
       hNX V.obj.left V.obj.hom V.property
-  obtain ⟨v, hvdef⟩ : ∃ v : V.obj.left.left.1, v = (ZX.genericChart B S hS hX hdecX).point :=
+  obtain ⟨v, hvdef⟩ : ∃ v : V.obj.left.left.obj, v = (ZX.genericChart B S hS hX hdecX).point :=
     ⟨_, rfl⟩
   have hvX : chartSchemeToPoints B S hS X V v = ZX.genericPoint B S hS X := by
     rw [hvdef]
     exact ZX.chartSchemeToPoints_genericEtaleChart_point B S hS hX hdecX
   have := ZX.krullDimLE_chartStalk B S hS hX hdecX V v hvX
   set W := etaleChartComp B S hS hetale V with hWdef
-  have : IsAffine W.obj.left.left.1 := ‹IsAffine V.obj.left.left.1›
-  have : IsReduced W.obj.left.left.1 := ‹IsReduced V.obj.left.left.1›
-  have : IsLocallyNoetherian W.obj.left.left.1 := ‹IsLocallyNoetherian V.obj.left.left.1›
+  have : IsAffine W.obj.left.left.obj := ‹IsAffine V.obj.left.left.obj›
+  have : IsReduced W.obj.left.left.obj := ‹IsReduced V.obj.left.left.obj›
+  have : IsLocallyNoetherian W.obj.left.left.obj := ‹IsLocallyNoetherian V.obj.left.left.obj›
   have hvY : chartSchemeToPoints B S hS Y W v = ZY.genericPoint B S hS Y :=
     (chartSchemeToPoints_etaleChartComp B S hS hetale V v).trans (by rw [hvX, hZ])
-  have : Ring.KrullDimLE 1 (W.obj.left.left.1.presheaf.stalk v) :=
-    ‹Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v)›
-  have hj : nonZeroDivisors Γ(V.obj.left.left.1, ⊤) ≤
-      (nonZeroDivisors Γ(V.obj.left.left.1, ⊤)).comap
+  have : Ring.KrullDimLE 1 (W.obj.left.left.obj.presheaf.stalk v) :=
+    ‹Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v)›
+  have hj : nonZeroDivisors Γ(V.obj.left.left.obj, ⊤) ≤
+      (nonZeroDivisors Γ(V.obj.left.left.obj, ⊤)).comap
       (chartGlobalSectionsRestrict B S hS (𝟙 V.obj.left)) := by
     rw [chartGlobalSectionsRestrict_id]
     exact fun _ h => h
@@ -165,11 +165,11 @@ theorem ord_rationalFunctionMap_eq_ord_of_isEtale
         (rationalFunctionMap B S hS hX hY hintX hintY f hgen
           (g : rationalFunctions B S hS hY)) =
       chartPointRationalFunctionMap B S hS hY W v (g : rationalFunctions B S hS hY) :=
-    congrArg (V.obj.left.left.1.totalFractionRingToStalkFractionRing v) (by rw [key]; rfl)
+    congrArg (V.obj.left.left.obj.totalFractionRingToStalkFractionRing v) (by rw [key]; rfl)
   rw [ZX.ord_eq_ordTotalFracInt_chartPointRationalFunctionMap B S hS hX hdecX hintX hNX V v hvX
       (Units.map (rationalFunctionMap B S hS hX hY hintX hintY f hgen).toMonoidHom g),
     ZY.ord_eq_ordTotalFracInt_chartPointRationalFunctionMap B S hS hY hdecY hintY hNY W v hvY g]
-  exact Ring.ordTotalFracInt_congr (V.obj.left.left.1.presheaf.stalk v) _ _ hread
+  exact Ring.ordTotalFracInt_congr (V.obj.left.left.obj.presheaf.stalk v) _ _ hread
 
 end EtaleOrd
 

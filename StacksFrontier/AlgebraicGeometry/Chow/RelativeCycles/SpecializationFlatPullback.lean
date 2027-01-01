@@ -104,7 +104,7 @@ theorem exists_coeff_fiberCycleFlatPullback {X S U : Scheme.{u}} (f : X ⟶ S)
     (he : AlgebraicGeometry.RelativeDimension j e) (s : S) (r : ℕ) :
     ∃ q : fU.fiber s → f.fiber s, ∃ m : fU.fiber s → ℤ,
       ∀ (z : FiberCycleGroup f s r) (y : fU.fiber s),
-        (fiberCycleFlatPullback f fU j h e he s r z).1 y = z.1 (q y) * m y :=
+        (fiberCycleFlatPullback f fU j h e he s r z).val y = z.val (q y) * m y :=
   ⟨fun y ↦ fiberRestrict f fU j h s y,
     fun y ↦ flatPullbackWeight (fieldChowSituation (S.residueField s))
       (fU.fiberToSpecResidueField s) (fiberRestrict f fU j h s) ((r : ℤ) + (e : ℤ)) y,
@@ -202,22 +202,22 @@ theorem fiberCycleFlatPullback_comp_specializationCycleHom :
     (IsLocalRing.closedPoint R) r
   have hgroup : ∀ ξ : f.fiber (genericPoint (Spec (.of R))),
       (∑' z : q ⁻¹' {ξ},
-          (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r c).1 z.1 *
+          (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r c).val z.val *
             (specializationCycle fX' (r + e)
-              (integralGenericCycle fX' (r + e) z.1)).1 x) =
-        c.1 ξ * (fiberCycleFlatPullback f fX' p hp e he (IsLocalRing.closedPoint R) r
-          (specializationCycle f r (integralGenericCycle f r ξ))).1 x := by
+              (integralGenericCycle fX' (r + e) z.val)).val x) =
+        c.val ξ * (fiberCycleFlatPullback f fX' p hp e he (IsLocalRing.closedPoint R) r
+          (specializationCycle f r (integralGenericCycle f r ξ))).val x := by
     intro ξ
     by_cases hd : fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)
     · have hsupp : Function.support (fun z ↦
           (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r
-              (integralGenericCycle f r ξ)).1 z *
+              (integralGenericCycle f r ξ)).val z *
             (specializationCycle fX' (r + e)
-              (integralGenericCycle fX' (r + e) z)).1 x) ⊆ q ⁻¹' {ξ} := by
+              (integralGenericCycle fX' (r + e) z)).val x) ⊆ q ⁻¹' {ξ} := by
         intro z hz
         by_contra hne
         have h0 : (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r
-            (integralGenericCycle f r ξ)).1 z = 0 := by
+            (integralGenericCycle f r ξ)).val z = 0 := by
           rw [hm (integralGenericCycle f r ξ) z,
             integralGenericCycle_apply_eq_zero f r ξ (q z) (Or.inl hne), zero_mul]
         exact hz (by simp only [h0, zero_mul])
@@ -226,40 +226,40 @@ theorem fiberCycleFlatPullback_comp_specializationCycleHom :
           (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r
             (integralGenericCycle f r ξ)) x)
       have hB : HasSum (fun z : q ⁻¹' {ξ} ↦
-          (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r c).1 z.1 *
+          (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r c).val z.val *
             (specializationCycle fX' (r + e)
-              (integralGenericCycle fX' (r + e) z.1)).1 x)
-          (c.1 ξ * (specializationCycle fX' (r + e)
+              (integralGenericCycle fX' (r + e) z.val)).val x)
+          (c.val ξ * (specializationCycle fX' (r + e)
             (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r
-              (integralGenericCycle f r ξ))).1 x) := by
-        refine (hA.mul_left (c.1 ξ)).congr_fun ?_
+              (integralGenericCycle f r ξ))).val x) := by
+        refine (hA.mul_left (c.val ξ)).congr_fun ?_
         intro z
-        have hz : q z.1 = ξ := z.2
+        have hz : q z.val = ξ := z.property
         simp only [Function.comp_apply]
-        rw [hm c z.1, hm (integralGenericCycle f r ξ) z.1, hz,
+        rw [hm c z.val, hm (integralGenericCycle f r ξ) z.val, hz,
           integralGenericCycle_apply_self f r ξ hd, one_mul, mul_assoc]
       rw [hB.tsum_eq, specializationCycle_fiberCycleFlatPullback_integralGenericCycle f fX' p hp
         e he r ξ hd]
-    · have hc : c.1 ξ = 0 := by
+    · have hc : c.val ξ = 0 := by
         by_contra hne
         exact hd (fiberPointDimension_of_coeff_ne_zero f _ r c ξ hne)
       rw [hc, zero_mul, ← tsum_zero]
       refine tsum_congr fun z ↦ ?_
-      have hz : q z.1 = ξ := z.2
-      rw [hm c z.1, hz, hc, zero_mul, zero_mul]
+      have hz : q z.val = ξ := z.property
+      rw [hm c z.val, hz, hc, zero_mul, zero_mul]
   have hleft : HasSum (fun ξ : f.fiber (genericPoint (Spec (.of R))) ↦
-      c.1 ξ * (fiberCycleFlatPullback f fX' p hp e he (IsLocalRing.closedPoint R) r
-        (specializationCycle f r (integralGenericCycle f r ξ))).1 x)
+      c.val ξ * (fiberCycleFlatPullback f fX' p hp e he (IsLocalRing.closedPoint R) r
+        (specializationCycle f r (integralGenericCycle f r ξ))).val x)
       ((specializationCycle fX' (r + e)
-        (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r c)).1 x) :=
+        (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r c)).val x) :=
     ((hasSum_specializationCycle_of_forall fX' (r + e)
       (fiberCycleFlatPullback f fX' p hp e he (genericPoint (Spec (.of R))) r c)
       x).tsum_fiberwise q).congr_fun fun ξ ↦ (hgroup ξ).symm
   have hright : HasSum (fun ξ : f.fiber (genericPoint (Spec (.of R))) ↦
-      c.1 ξ * (fiberCycleFlatPullback f fX' p hp e he (IsLocalRing.closedPoint R) r
-        (specializationCycle f r (integralGenericCycle f r ξ))).1 x)
+      c.val ξ * (fiberCycleFlatPullback f fX' p hp e he (IsLocalRing.closedPoint R) r
+        (specializationCycle f r (integralGenericCycle f r ξ))).val x)
       ((fiberCycleFlatPullback f fX' p hp e he (IsLocalRing.closedPoint R) r
-        (specializationCycle f r c)).1 x) := by
+        (specializationCycle f r c)).val x) := by
     rw [hm₀ (specializationCycle f r c) x]
     refine ((hasSum_specializationCycle_of_forall f r c (q₀ x)).mul_right (m₀ x)).congr_fun ?_
     intro ξ

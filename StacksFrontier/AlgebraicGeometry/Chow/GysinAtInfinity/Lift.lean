@@ -489,11 +489,11 @@ theorem onChow_chowPushforward_zeroScheme_eq_zero {Y : Scheme.{u}} (q : Y ⟶ C.
         (Stacks.Divisors.zeroScheme Y M t).subschemeι rfl (m + 1) δ) = 0 := by
   induction δ using QuotientAddGroup.induction_on with
   | H d =>
-    show (gysinSystemOfInvertible C).onChow q M t m
+    change (gysinSystemOfInvertible C).onChow q M t m
       (chowPushforwardOfIsClosedImmersion C _ q _ rfl (m + 1)
         (QuotientAddGroup.mk' (rationalEquivalences C _ (m + 1)) d)) = 0
     rw [chowPushforwardOfIsClosedImmersion_mk, GysinSystem.onChow_mk]
-    show gysinHomomorphismOfInvertible C q m M t _ = 0
+    change gysinHomomorphismOfInvertible C q m M t _ = 0
     rw [gysinHomomorphismOfInvertible_properPushforward_zeroSchemeι]
     obtain ⟨e⟩ := htriv
     rw [firstChernClassCapOfInvertible_congr C _ m _
@@ -521,7 +521,7 @@ variable (C : ChowSituation.{u}) {X W U : Scheme.{u}} (f : X ⟶ C.S) [LocallyOf
 abbrev divisorClass :
     BivariantClass C (gysinSystemOfInvertible C) (gysinTripleInclusion L s ≫ (π ≫ f)) (π ≫ f)
       (gysinTripleInclusion L s) rfl 1 :=
-  (gysinBivariantClass C (π ≫ f) L s).1
+  (gysinBivariantClass C (π ≫ f) L s).val
 
 omit [LocallyOfFiniteType π] [IsOpenImmersion j] [Flat (j ≫ π)] in
 include hcompl in
@@ -549,7 +549,7 @@ theorem IsLift.cap_eq {T : Scheme.{u}} {g : T ⟶ X} [LocallyOfFiniteType g] {k 
     (gysinTripleDivisor L s (pullback.fst π g)).subschemeι rfl (openBaseChange π j g)
     (openBaseChange_comp_testStr C f π j g) (range_gysinTripleDivisor π j L s hcompl g) (k + 1)
     (β - β') (IsLift.sub C f π j hU hβ hβ')
-  rw [← sub_eq_zero, ← map_sub, ← hδ, (gysinBivariantClass C (π ≫ f) L s).2,
+  rw [← sub_eq_zero, ← map_sub, ← hδ, (gysinBivariantClass C (π ≫ f) L s).property,
     gysinBivariantCap_apply]
   have htrivg := Stacks.Divisors.isTrivial_pullback_zeroScheme_pullbackGlobalSections
     (pullback.fst π g) L s htriv

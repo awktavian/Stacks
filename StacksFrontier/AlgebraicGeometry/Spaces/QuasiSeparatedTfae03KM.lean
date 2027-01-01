@@ -213,7 +213,7 @@ theorem isQuasiCompactSpace_of_surjective_etale (f : F ⟶ G)
     (BigFppfOver.toScheme B S hS)
   let _ : MorphismProperty.IsStableUnderComposition
       (@Surjective.{u} : MorphismProperty Scheme.{u}) :=
-    ⟨fun _ _ hf hg ↦ ⟨hg.1.comp hf.1⟩⟩
+    ⟨fun _ _ hf hg ↦ ⟨hg.surj.comp hf.surj⟩⟩
   let _ : P.IsStableUnderComposition :=
     MorphismProperty.IsStableUnderComposition.inverseImage
       (F := BigFppfOver.toScheme B S hS)

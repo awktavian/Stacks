@@ -109,7 +109,7 @@ private lemma exists_extension_of_sections_finiteEtale
     affineCover_isPullback_of_globalSectionsIso A _
       (@NoetherianSpace.compactSpace _ _
         (NoetherianSpace.set
-          ((Stacks.Divisors.puncturedSpectrum A).1 : Set (PrimeSpectrum A)))) V π⟩
+          ((Stacks.Divisors.puncturedSpectrum A).carrier : Set (PrimeSpectrum A)))) V π⟩
 
 private noncomputable def localStalkEquiv
     (A : Type u) [CommRing A] [IsLocalRing A] :

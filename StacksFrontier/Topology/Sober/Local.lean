@@ -44,7 +44,8 @@ quasi-sober exactly when every `U i` is, and the same holds for soberness.
 
 * `kolmogorov_iff_of_locallyClosed_cover`: `T0Space` is local for locally closed coverings.
 * `quasiSober_iff_of_open_cover`: `QuasiSober` is local for open coverings.
-* `sober_iff_of_open_cover`: soberness (`StacksSober`) is local for open coverings.
+* `sober_iff_of_open_cover`: soberness (`T0Space` together with `QuasiSober`) is local for open
+  coverings.
 -/
 
 @[expose] public section
@@ -97,9 +98,8 @@ theorem sober_iff_of_open_cover
     {I : Type*} (U : I → Set X)
     (hcov : ⋃ i, U i = Set.univ)
     (hopen : ∀ i, IsOpen (U i)) :
-    StacksSober X ↔ ∀ i, StacksSober (U i) := by
+    T0Space X ∧ QuasiSober X ↔ ∀ i, T0Space (U i) ∧ QuasiSober (U i) := by
   have hlc : ∀ i, IsLocallyClosed (U i) := fun i => (hopen i).isLocallyClosed
-  simp only [stacksSober_iff_t0_and_quasiSober]
   rw [kolmogorov_iff_of_locallyClosed_cover U hcov hlc,
       quasiSober_iff_of_open_cover U hcov hopen]
   exact ⟨fun ⟨hT, hQ⟩ i => ⟨hT i, hQ i⟩,

@@ -35,6 +35,13 @@ modules. The unit is then invertible on `D_QCoh(𝒪_{X_0})` because `ε^*` is c
   `D_QCoh(𝒪_{X_0}) ≌ D_QCoh(𝒪_X)`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedZariskiModulePushforward
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -44,9 +51,6 @@ open Stacks.Cohomology.DerivedPushforward (derivedPushforward pushforwardOnHomot
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 open AlgebraicGeometry AlgebraicGeometry.RingedToposHom Stacks.Cohomology.HypercohomologyEdge
 
 namespace Stacks.Cohomology.DerivedPullbackOfToposHom
@@ -55,7 +59,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 universe v₁ u₁ w₁ v₂ u₂ w₂
 
-variable {X : RingedTopos.{v₁, u₁, w₁}} {Y : RingedTopos.{v₂, u₂, w₂}}
+variable {X : RingedSite.{u₁, v₁, w₁}} {Y : RingedSite.{u₂, v₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w₁})] [Y.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
@@ -95,28 +99,34 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
 /-- The pullback `ε^*` of modules preserves finite limits. -/
-instance preservesFiniteLimits_representedZariskiModulePullback :
+theorem preservesFiniteLimits_representedZariskiModulePullback :
     PreservesFiniteLimits
       (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS U) :=
   ((exactFunctor_iff _).1
     (representedZariskiModulePullback_exact_representedZariskiPullbackExact B S hS U)).1
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePullback
+
 /-- The pullback `ε^*` of modules preserves finite colimits. -/
-instance preservesFiniteColimits_representedZariskiModulePullback :
+theorem preservesFiniteColimits_representedZariskiModulePullback :
     PreservesFiniteColimits
       (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS U) :=
   ((exactFunctor_iff _).1
     (representedZariskiModulePullback_exact_representedZariskiPullbackExact B S hS U)).2
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedZariskiModulePullback
+
 /-- The pullback `ε^*` of modules is additive. -/
-instance additive_representedZariskiModulePullback :
+theorem additive_representedZariskiModulePullback :
     (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS U).Additive :=
   RingedToposHom.pullbackModules_additive
     (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U)
 
-section
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
 
-attribute [local instance 5000] SheafOfModules.instAbelian
+section
 
 /-- Degreewise `ε^*` inverts quasi-isomorphisms, `ε^*` being exact. -/
 theorem quasiIso_isInvertedBy_representedZariskiPullbackOnHomotopy :
@@ -138,7 +148,7 @@ theorem quasiIso_isInvertedBy_representedZariskiPullbackOnHomotopy :
     (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS U)
     (ComplexShape.up ℤ)).hom.naturality f₀
   dsimp only [Functor.comp_map] at h₁
-  show IsIso (DerivedCategory.Qh.map
+  change IsIso (DerivedCategory.Qh.map
     (((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS U).mapHomotopyCategory
       (ComplexShape.up ℤ)).map ((HomotopyCategory.quotient _ _).map f₀)))
   have h₂ : IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map
@@ -152,25 +162,31 @@ theorem quasiIso_isInvertedBy_representedZariskiPullbackOnHomotopy :
   infer_instance
 
 /-- The derived pullback along `ε` exists. -/
-instance hasLeftDerivedFunctor_representedZariskiPullbackOnHomotopy :
+theorem hasLeftDerivedFunctor_representedZariskiPullbackOnHomotopy :
     Functor.HasLeftDerivedFunctor
       (pullbackOnHomotopy (X := smallEtaleRingedTopos B S hS (representedSpace U))
         (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedTopos)
         (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U))
       (quasiIsoTarget
         (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedTopos)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (X := smallEtaleRingedTopos B S hS (representedSpace U))
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (X := smallEtaleRingedTopos B S hS (representedSpace U))
     (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedTopos)
     (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_representedZariskiPullbackOnHomotopy
+
 /-- **`Lε^*` is computed by degreewise pullback**: the comparison of the derived pullback with
 degreewise `ε^*` is an isomorphism, `ε^*` being exact. -/
-instance isIso_representedZariskiDerivedPullbackComparison :
+theorem isIso_representedZariskiDerivedPullbackComparison :
     IsIso (derivedPullbackComparison (X := smallEtaleRingedTopos B S hS (representedSpace U))
       (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedTopos)
       (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U)) :=
   Functor.isIso_of_isLeftDerivedFunctor_of_inverts _ _
     (quasiIso_isInvertedBy_representedZariskiPullbackOnHomotopy B S hS U)
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_representedZariskiDerivedPullbackComparison
 
 /-- The derived pullback `Lε^*`. -/
 abbrev representedZariskiDerivedPullback :=
@@ -204,13 +220,20 @@ def representedZariskiDerivedPullbackHomologyIso (q : ℤ) :
 
 end
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_representedZariskiPullbackOnHomotopy
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_representedZariskiDerivedPullbackComparison
+
 /-- The modules on the small étale ringed topos of a representable algebraic space are
 Grothendieck abelian, at the spelling the derived direct image is formed over. -/
-instance isGrothendieckAbelian_representedSpaceModules :
+theorem isGrothendieckAbelian_representedSpaceModules :
     IsGrothendieckAbelian.{u} (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u + 1, u, u}
         (smallEtaleRingedTopos B S hS (representedSpace U)).O)) :=
   isGrothendieckAbelian_ringedToposStructureRingSheaf B S hS (representedSpace U)
+
+attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_representedSpaceModules
 
 /-- The derived direct image `Rε_*`. -/
 abbrev representedZariskiDerivedPushforward :=
@@ -228,8 +251,6 @@ abbrev representedZariskiDerivedAdjunction :
     (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U)
 
 section
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- The degreewise counit `ε^* ε_* I ⟶ I` becomes invertible in the derived category at a
 K-injective complex with quasi-coherent cohomology. -/
@@ -435,16 +456,16 @@ theorem isIso_representedZariskiDerivedAdjunction_unit_app
 def representedZariskiQuasicoherentDerivedPullback :
     Stacks.Duality.quasiCoherentDerivedCategory
         (representedSchemeRepresentedZariskiRingedToposHom B S hS U) ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).1
-        (representedSpace U).2 :=
+      QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).obj
+        (representedSpace U).property :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ representedZariskiDerivedPullback B S hS U)
     (fun F => isQuasicoherentOnSite_homology_representedZariskiDerivedPullback_obj B S hS U F.obj
       F.property)
 
 /-- `Rε_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_{X_0})`. -/
 def representedZariskiQuasicoherentDerivedPushforward :
-    QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).1
-        (representedSpace U).2 ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).obj
+        (representedSpace U).property ⥤
       Stacks.Duality.quasiCoherentDerivedCategory
         (representedSchemeRepresentedZariskiRingedToposHom B S hS U) :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ representedZariskiDerivedPushforward B S hS U)
@@ -456,8 +477,8 @@ def representedZariskiQuasicoherentDerivedPushforward :
 def representedZariskiQuasicoherentDerivedEquivalence :
     Stacks.Duality.quasiCoherentDerivedCategory
         (representedSchemeRepresentedZariskiRingedToposHom B S hS U) ≌
-      QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).1
-        (representedSpace U).2 :=
+      QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).obj
+        (representedSpace U).property :=
   CategoryTheory.Equivalence.mk (representedZariskiQuasicoherentDerivedPullback B S hS U)
     (representedZariskiQuasicoherentDerivedPushforward B S hS U)
     (NatIso.ofComponents

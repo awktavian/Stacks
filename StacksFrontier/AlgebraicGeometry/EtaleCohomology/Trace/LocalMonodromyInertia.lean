@@ -55,7 +55,7 @@ public theorem isClosed_inertia
         {σ : Gal(L/K) | σ (b : L) = (c : L)} := by
     ext σ
     simp only [SetLike.mem_coe, Ideal.mem_inertia, Set.mem_iInter, Set.mem_iUnion,
-      Set.mem_setOf_eq, exists_prop]
+      Set.mem_ofPred_eq, exists_prop]
     refine forall_congr' fun b => ⟨fun h => ⟨σ • b, h, ?_⟩, fun ⟨c, hc, hσc⟩ => ?_⟩
     · exact (algebraMap_galRestrict_apply A σ b).symm
     · have : σ • b = c := Subtype.ext ((algebraMap_galRestrict_apply A σ b).trans hσc)
@@ -80,7 +80,7 @@ public theorem isClosed_inertia
         {z : L | ∃ c : integralClosure A L, c - b ∈ P ∧ (c : L) = z},
         {σ : Gal(L/K) | σ (b : L) = z} := by
     ext σ
-    simp only [Set.mem_iUnion, Set.mem_setOf_eq, exists_prop, Set.mem_inter_iff,
+    simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop, Set.mem_inter_iff,
       Set.mem_range]
     constructor
     · rintro ⟨c, hc, h⟩
@@ -141,13 +141,13 @@ public theorem exists_monodromy_logarithm_of_inertia
   have : CompactSpace J := isCompact_iff_compactSpace.mp hJ.isCompact
   let t' : J →* Multiplicative ℤ_[ℓ] := t.comp (Subgroup.inclusion inf_le_left)
   have ht' : Continuous t' :=
-    htc.comp (continuous_subtype_val.subtype_mk fun x => (inf_le_left : J ≤ _) x.2)
+    htc.comp (continuous_subtypeVal.subtype_mk fun x => (inf_le_left : J ≤ _) x.property)
   have hker : ∀ τ : J, t' τ = 1 → ρ τ = 1 := fun τ h =>
-    map_eq_one_of_forall_exists_coprime_pow_mem hρ τ.2.2 (htker _ h)
+    map_eq_one_of_forall_exists_coprime_pow_mem hρ τ.property.2 (htker _ h)
   obtain ⟨T, hgen⟩ := Stacks.FundamentalGroup.exists_forall_exists_eq_mul_of_compactSpace t' ht'
-  refine ⟨T, T.2.1, T.2.2, fun σ hσI hσ v hv =>
+  refine ⟨T, T.property.1, T.property.2, fun σ hσI hσ v hv =>
     mulVec_eq_of_tame hρ t' ht' hker T hgen hv ⟨σ, hσI, hσ⟩, fun Fr hFrD hFr => ?_⟩
   have hq : 2 ≤ q := Finite.one_lt_card
-  exact exists_monodromy_logarithm_of_tame hρ hq T.2.2 (hτ Fr hFrD hFr T T.2.1)
+  exact exists_monodromy_logarithm_of_tame hρ hq T.property.2 (hτ Fr hFrD hFr T T.property.1)
 
 end Stacks.EtaleCohomology

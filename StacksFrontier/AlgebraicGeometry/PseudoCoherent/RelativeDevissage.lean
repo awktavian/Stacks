@@ -293,12 +293,12 @@ public theorem isPseudoCoherentFrom_of_isLE [LocallyOfFiniteType f]
   obtain ⟨n, i, hi, hio⟩ := exists_isClosedImmersion_affineSpace_resLE f V U hUV
   have := hi
   refine ⟨n, i, hi, hio, (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).2 ?_⟩
-  have h1 : ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj E).IsLE (m - 1) :=
+  have h1 : ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj E).IsLE (m - 1) :=
     DerivedCategory.isLE_mapDerivedCategory _ E (m - 1) ‹_›
   have h2 := DerivedCategory.isLE_mapDerivedCategory (Scheme.Modules.pushforward i)
-    ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj E) (m - 1) h1
+    ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj E) (m - 1) h1
   exact @RingedSpace.isPseudoCoherentFrom_of_isLE
-    (AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).toRingedSpace _ _ m h2
+    (AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})).toRingedSpace _ _ m h2
 
 /-- **Shifting once raises by one the degree an object is relatively pseudo-coherent from.** Both
 directions are Stacks 09UL at the contractible triangle `(E, 0, E⟦1⟧)`, whose middle term is

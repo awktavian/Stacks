@@ -62,7 +62,7 @@ variable (B S hS) {U X Z ZU : AlgebraicSpaces B S hS}
 theorem modulePullbackSquareCompIso_hom_naturality (p : ZU ⟶ Z) (iU : ZU ⟶ U) (i : Z ⟶ X)
     (φ : U ⟶ X)
     (hsq : iU ≫ φ = p ≫ i)
-    {M M' : Modules.{u, u} B S hS X.1 X.2} (f : M ⟶ M') :
+    {M M' : Modules.{u, u} B S hS X.obj X.property} (f : M ⟶ M') :
     (modulePullback B S hS p).map ((modulePullback B S hS i).map f) ≫
         (modulePullbackSquareCompIso B S hS p iU i φ hsq).hom.app M' =
       (modulePullbackSquareCompIso B S hS p iU i φ hsq).hom.app M ≫
@@ -98,7 +98,7 @@ theorem modulePullbackSquareCompIso_hom_eq (p : ZU ⟶ Z) (iU : ZU ⟶ U) (i : Z
 /-- `AlgebraicGeometry.Space.modulePullbackSquareCompIso_hom_eq` at a module. -/
 theorem modulePullbackSquareCompIso_hom_app_eq (p : ZU ⟶ Z) (iU : ZU ⟶ U) (i : Z ⟶ X) (φ : U ⟶ X)
     (hsq : iU ≫ φ = p ≫ i)
-    (c : ZU ⟶ X) (h₁ : p ≫ i = c) (h₂ : iU ≫ φ = c) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (c : ZU ⟶ X) (h₁ : p ≫ i = c) (h₂ : iU ≫ φ = c) (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullbackSquareCompIso B S hS p iU i φ hsq).hom.app M =
       (modulePullbackCompIsoOfEq B S hS p i h₁).hom.app M ≫
         (modulePullbackCompIsoOfEq B S hS iU φ h₂).inv.app M :=
@@ -163,7 +163,11 @@ theorem eqToHom_conormalAlgebra_piece_one (i : Z ⟶ X) :
     eqToHom (conormalAlgebra_piece_one B S hS i) =
       (modulePullback B S hS i).map (eqToHom (congrArg SheafOfModules.Submodule.toSheafOfModules
         (kernelIdealSheafZPow_one B S hS i))) :=
-  (eqToHom_map _ _).symm
+  -- The functor and the equation are explicit: left to unification against the statement, the
+  -- functor is not found, since `(conormalAlgebra i).piece 1` is an extension of scalars, which
+  -- ends in the sealed sheafification.
+  (eqToHom_map (modulePullback B S hS i) (congrArg SheafOfModules.Submodule.toSheafOfModules
+    (kernelIdealSheafZPow_one B S hS i))).symm
 
 /-- The inverse of the identification in `eqToHom_conormalAlgebra_piece_one` is the inverse image
 along `i` of the identification of the kernel ideal sheaf with its first power. -/

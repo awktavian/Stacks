@@ -94,7 +94,7 @@ abbrev IsJointlyLocallyEssSurj {J : Type v}
     ∃ R ∈ BigFppfOver.topology B S hS U,
       ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
         ∃ (j : J) (z : (𝒜 j).val.obj)
-          (φ : (CatFiberedInGroupoids.homFunctor (a j)).obj z ⟶ y.1), ℬ.val.p.IsHomLift k φ
+          (φ : (CatFiberedInGroupoids.homFunctor (a j)).obj z ⟶ y.val), ℬ.val.p.IsHomLift k φ
 
 variable {B S hS}
 
@@ -114,7 +114,7 @@ theorem IsJointlyLocallyEssSurj.of_localEssSurj
     (ha : ∀ (U : BigFppfOver B S hS) (y : ℬ.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒜.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ y.1,
+          ∃ z : 𝒜.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ y.val,
             ℬ.val.p.IsHomLift k φ) :
     IsJointlyLocallyEssSurj B S hS (fun _ : PUnit.{v + 1} => a) := by
   intro U y
@@ -175,18 +175,18 @@ theorem IsJointlyLocallyEssSurj.twoFibreProductSquare_fst {J : Type v}
   intro U y
   have hwg : CatFiberedInGroupoids.homFunctor g ⋙ ℬ.val.p = 𝒵.val.p :=
     CatFiberedInGroupoids.homFunctor_comp_p g
-  have hgy : ℬ.val.p.obj ((CatFiberedInGroupoids.homFunctor g).obj y.1) = U :=
-    (Functor.congr_obj hwg y.1).trans y.2
+  have hgy : ℬ.val.p.obj ((CatFiberedInGroupoids.homFunctor g).obj y.val) = U :=
+    (Functor.congr_obj hwg y.val).trans y.property
   obtain ⟨R, hR, hRl⟩ := ha U ⟨_, hgy⟩
   refine ⟨R, hR, fun V k hk => ?_⟩
   obtain ⟨j, x, φ, hφ⟩ := hRl hk
-  obtain ⟨z₁, ζ, hζ⟩ := 𝒵.2.exists_lift k y.1 y.2
+  obtain ⟨z₁, ζ, hζ⟩ := 𝒵.property.exists_lift k y.val y.property
   have hgζ : ℬ.val.p.IsHomLift k ((CatFiberedInGroupoids.homFunctor g).map ζ) :=
     PresheafOfCategories.isHomLift_map_of_comp hwg k ζ hζ
-  have := ℬ.2.isStronglyCartesian_homLift k ((CatFiberedInGroupoids.homFunctor g).map ζ)
+  have := ℬ.property.isStronglyCartesian_homLift k ((CatFiberedInGroupoids.homFunctor g).map ζ)
   let θ := Functor.IsStronglyCartesian.map ℬ.val.p k
     ((CatFiberedInGroupoids.homFunctor g).map ζ) (Category.id_comp k).symm φ
-  have : IsIso θ := ℬ.2.isIso_of_isHomLift_id θ (inferInstance : ℬ.val.p.IsHomLift (𝟙 V) θ)
+  have : IsIso θ := ℬ.property.isIso_of_isHomLift_id θ (inferInstance : ℬ.val.p.IsHomLift (𝟙 V) θ)
   have hinv : ℬ.val.p.IsHomLift (𝟙 V) (inv θ) := inferInstance
   let P : TwoFibreProductOver 𝒵.val.p (𝒜 j).val.p ℬ.val.p (CatFiberedInGroupoids.homFunctor g)
       (CatFiberedInGroupoids.homFunctor (a j)) :=
@@ -289,7 +289,7 @@ private theorem property_of_chart_family
     {J : Type v} {𝒰 : J → AlgebraicStacks.{u, w} B S hS}
     (u : ∀ j, 𝒰 j ⟶ algebraicSpaceStack.{u, w} B S hS V hV)
     (v : ∀ j, 𝒰 j ⟶ algebraicSpaceStack.{u, w} B S hS W hW)
-    (hcomm : ∀ j, u j ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1 :
+    (hcomm : ∀ j, u j ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val :
         algebraicSpaceStack.{u, w} B S hS V hV ⟶ algebraicSpaceStack.{u, w} B S hS W hW) ≅ v j)
     (hu : IsJointlyLocallyEssSurj B S hS (fun j => (u j).hom)) (hv : ∀ j, PSt (v j)) :
     P h := by
@@ -354,7 +354,7 @@ theorem isFlat_of_chart_family
     {J : Type v} {𝒰 : J → AlgebraicStacks.{u, w} B S hS}
     (u : ∀ j, 𝒰 j ⟶ algebraicSpaceStack.{u, w} B S hS V hV)
     (v : ∀ j, 𝒰 j ⟶ algebraicSpaceStack.{u, w} B S hS W hW)
-    (hcomm : ∀ j, u j ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1 :
+    (hcomm : ∀ j, u j ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val :
         algebraicSpaceStack.{u, w} B S hS V hV ⟶ algebraicSpaceStack.{u, w} B S hS W hW) ≅ v j)
     (hu : IsJointlyLocallyEssSurj B S hS (fun j => (u j).hom))
     (hvflat : ∀ j, AlgebraicStacks.IsFlat B S hS (v j)) :
@@ -375,7 +375,7 @@ theorem isLocallyOfFinitePresentation_of_chart_family
     {J : Type v} {𝒰 : J → AlgebraicStacks.{u, w} B S hS}
     (u : ∀ j, 𝒰 j ⟶ algebraicSpaceStack.{u, w} B S hS V hV)
     (v : ∀ j, 𝒰 j ⟶ algebraicSpaceStack.{u, w} B S hS W hW)
-    (hcomm : ∀ j, u j ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1 :
+    (hcomm : ∀ j, u j ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val :
         algebraicSpaceStack.{u, w} B S hS V hV ⟶ algebraicSpaceStack.{u, w} B S hS W hW) ≅ v j)
     (hu : IsJointlyLocallyEssSurj B S hS (fun j => (u j).hom))
     (hvlfp : ∀ j, AlgebraicStacks.IsLocallyOfFinitePresentation B S hS (v j)) :
@@ -433,7 +433,7 @@ private theorem hasPropertyOnEverySmoothDiagram_of_isJointlyLocallyEssSurj
       {𝒰 : J → Stack.AlgebraicStacks.{u, w} B S hS}
       (u : ∀ j, 𝒰 j ⟶ Stack.algebraicSpaceStack.{u, w} B S hS V hV)
       (v : ∀ j, 𝒰 j ⟶ Stack.algebraicSpaceStack.{u, w} B S hS W hW),
-      (∀ j, u j ≫ (Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS h).1 :
+      (∀ j, u j ≫ (Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS h).val :
         Stack.algebraicSpaceStack.{u, w} B S hS V hV ⟶
           Stack.algebraicSpaceStack.{u, w} B S hS W hW) ≅ v j) →
       IsJointlyLocallyEssSurj B S hS (fun j => (u j).hom) → (∀ j, PSt (v j)) → P h)
@@ -473,7 +473,7 @@ private theorem hasPropertyOnEverySmoothDiagram_of_isJointlyLocallyEssSurj
     Stack.isTwoFibreProduct_twoFibreProductSquareAlgebraicStacks B S hS kSt (E j).fst
   let hSt : Stack.algebraicSpaceStack.{u, w} B S hS V hV ⟶
       Stack.algebraicSpaceStack.{u, w} B S hS W hW :=
-    Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS h).1
+    Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS h).val
   have hKst : hSt ≅ kSt ≫ D.fst :=
     Bicategory.InducedBicategory.isoMk (f := hSt) (g := kSt ≫ D.fst) k₀.isoFst
   -- the first projections of the `R j` are jointly locally essentially surjective

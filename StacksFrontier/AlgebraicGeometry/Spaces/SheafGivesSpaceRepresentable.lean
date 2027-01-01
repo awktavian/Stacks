@@ -145,7 +145,7 @@ theorem yonedaCorepEquiv_yonedaIso_hom_comp (U : C) {H : Sheaf K (Type v)}
     (k : K.yoneda.obj (u.obj U) ⟶ H) :
     adj.yonedaCorepEquiv U H ((adj.yonedaIso U).hom ≫ k) = k := by
   rw [yonedaCorepEquiv_comp]
-  show (adj.yonedaCorepEquiv U _) ((adj.yonedaCorepEquiv U _).symm (𝟙 _)) ≫ k = k
+  change (adj.yonedaCorepEquiv U _) ((adj.yonedaCorepEquiv U _).symm (𝟙 _)) ≫ k = k
   rw [Equiv.apply_symm_apply, Category.id_comp]
 
 /-- The transpose of `CategoryTheory.Adjunction.yonedaIso` followed by a morphism `k` out of
@@ -183,6 +183,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_SheafGivesSpaceRepresentable :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_SheafGivesSpaceRepresentable
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 namespace SpacesEtale
 
 variable {X : AlgebraicSpaces B S hS}
@@ -196,52 +206,53 @@ over `X` because its composite with the structure morphism descends the structur
 the members, as the structure morphism of the target does. -/
 theorem isSheafFor_yoneda_of_jointlySurjective (A : SpacesEtale B S hS X)
     {U : SpacesEtale B S hS X} (P : Presieve U)
-    (hP : ∀ x : points B S hS ((toSpaces B S hS X).obj U).1, ∃ (Z : SpacesEtale B S hS X)
-      (h : Z ⟶ U), P h ∧ ∃ y : points B S hS ((toSpaces B S hS X).obj Z).1,
-        pointsMap B S hS ((toSpaces B S hS X).obj Z).1 ((toSpaces B S hS X).map h).hom y = x) :
+    (hP : ∀ x : points B S hS ((toSpaces B S hS X).obj U).obj, ∃ (Z : SpacesEtale B S hS X)
+      (h : Z ⟶ U), P h ∧ ∃ y : points B S hS ((toSpaces B S hS X).obj Z).obj,
+        pointsMap B S hS ((toSpaces B S hS X).obj Z).obj ((toSpaces B S hS X).map h).hom y = x) :
     Presieve.IsSheafFor (yoneda.obj A) P := by
   intro x hx
   let I : Type (u + 1) := Σ Z : SpacesEtale B S hS X, {h : Z ⟶ U // P h}
   let Xi : I → AlgebraicSpaces B S hS := fun i => (toSpaces B S hS X).obj i.1
-  let fi : ∀ i, Xi i ⟶ (toSpaces B S hS X).obj U := fun i => (toSpaces B S hS X).map i.2.1
+  let fi : ∀ i, Xi i ⟶ (toSpaces B S hS X).obj U := fun i => (toSpaces B S hS X).map i.2.val
   have hfpqc := isFpqcCovering_of_isEtaleCovering B S hS _ _
-    (isEtaleCovering_of_isCovering B S hS X (fun i : I => i.1) (fun i => i.2.1) (by
+    (isEtaleCovering_of_isCovering B S hS X (fun i : I => i.1) (fun i => i.2.val) (by
       intro pt
       obtain ⟨Z, h, hh, y, hy⟩ := hP pt
       exact ⟨⟨Z, h, hh⟩, y, hy⟩) :
-      IsEtaleCovering B S hS (fun i => (Xi i).1) (fun i => (fi i).hom))
+      IsEtaleCovering B S hS (fun i => (Xi i).obj) (fun i => (fi i).hom))
   have hstr : ∀ i : I, fi i ≫ U.obj.hom = i.1.obj.hom := fun i =>
-    toSpaces_map_comp_structure B S hS X i.2.1
+    toSpaces_map_comp_structure B S hS X i.2.val
   let p₁ : ∀ i j : I, AlgebraicSpaces.fiberProduct B S hS (fi i) (fi j) ⟶ Xi i := fun i j =>
     ObjectProperty.homMk (pullback.fst (fi i).hom (fi j).hom)
   let p₂ : ∀ i j : I, AlgebraicSpaces.fiberProduct B S hS (fi i) (fi j) ⟶ Xi j := fun i j =>
     ObjectProperty.homMk (pullback.snd (fi i).hom (fi j).hom)
   have hpair : ∀ i j : I,
       ∀ {Q : AlgebraicSpaces B S hS} (k : (toSpaces B S hS X).obj A ⟶ Q),
-        p₁ i j ≫ (toSpaces B S hS X).map (x i.2.1 i.2.2) ≫ k =
-          p₂ i j ≫ (toSpaces B S hS X).map (x j.2.1 j.2.2) ≫ k := by
+        p₁ i j ≫ (toSpaces B S hS X).map (x i.2.val i.2.property) ≫ k =
+          p₂ i j ≫ (toSpaces B S hS X).map (x j.2.val j.2.property) ≫ k := by
     intro i j Q k
     have hsq := AlgebraicSpaces.isPullback_fiberProduct B S hS (fi i) (fi j)
     have hp₁ : IsEtale B S hS (p₁ i j).hom :=
-      isEtale_of_isPullback B S hS _ _ _ _ hsq.flip (isEtale_toSpaces_map B S hS X j.2.1)
+      isEtale_of_isPullback B S hS _ _ _ _ hsq.flip (isEtale_toSpaces_map B S hS X j.2.val)
     let Pij : SpacesEtale B S hS X :=
       ⟨Over.mk (p₁ i j ≫ i.1.obj.hom), isEtale_comp B S hS hp₁ i.1.property⟩
     have hw : p₂ i j ≫ j.1.obj.hom = p₁ i j ≫ i.1.obj.hom := by
       rw [← hstr i, ← hstr j, ← Category.assoc, ← Category.assoc, hsq.w]
     let q₁ : Pij ⟶ i.1 := ObjectProperty.homMk (Over.homMk (p₁ i j) rfl)
     let q₂ : Pij ⟶ j.1 := ObjectProperty.homMk (Over.homMk (p₂ i j) hw)
-    have hc : q₁ ≫ x i.2.1 i.2.2 = q₂ ≫ x j.2.1 j.2.2 :=
-      hx q₁ q₂ i.2.2 j.2.2 (ObjectProperty.hom_ext _ (Over.OverMorphism.ext hsq.w))
+    have hc : q₁ ≫ x i.2.val i.2.property = q₂ ≫ x j.2.val j.2.property :=
+      hx q₁ q₂ i.2.property j.2.property (ObjectProperty.hom_ext _ (Over.OverMorphism.ext hsq.w))
     have hc' := congrArg (fun m => (toSpaces B S hS X).map m ≫ k) hc
     simp only [Functor.map_comp, Category.assoc] at hc'
     exact hc'
   obtain ⟨t, ht, htu⟩ := existsUnique_desc_of_fpqcCovering B S hS fi hfpqc
-    ((toSpaces B S hS X).obj A) (fun i => (toSpaces B S hS X).map (x i.2.1 i.2.2))
+    ((toSpaces B S hS X).obj A) (fun i => (toSpaces B S hS X).map (x i.2.val i.2.property))
     (fun i j => by simpa using hpair i j (𝟙 _))
   have hover : t ≫ A.obj.hom = U.obj.hom := by
     obtain ⟨t', -, hu⟩ := existsUnique_desc_of_fpqcCovering B S hS fi hfpqc X
       (fun i => i.1.obj.hom) (fun i j => by
-        have e : ∀ i : I, (toSpaces B S hS X).map (x i.2.1 i.2.2) ≫ A.obj.hom = i.1.obj.hom :=
+        have e : ∀ i : I,
+            (toSpaces B S hS X).map (x i.2.val i.2.property) ≫ A.obj.hom = i.1.obj.hom :=
           fun i => toSpaces_map_comp_structure B S hS X _
         have h := hpair i j A.obj.hom
         rwa [e i, e j] at h)
@@ -253,7 +264,7 @@ theorem isSheafFor_yoneda_of_jointlySurjective (A : SpacesEtale B S hS X)
   intro t₂ ht₂
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext ?_)
   refine htu ((toSpaces B S hS X).map t₂) (fun i => ?_)
-  have h : i.2.1 ≫ t₂ = x i.2.1 i.2.2 := ht₂ i.2.1 i.2.2
+  have h : i.2.val ≫ t₂ = x i.2.val i.2.property := ht₂ i.2.val i.2.property
   rw [← h, Functor.map_comp]
 
 /-- **The spaces-étale topology is subcanonical**: the presheaf represented by any algebraic
@@ -329,7 +340,7 @@ theorem sheafPairsPresheafMap_id (G : spacesEtaleSheafCat B S hS Y) :
     sheafPairsPresheafMap B S hS (𝟙 G) = 𝟙 _ := by
   ext T : 2
   refine TypeCat.homEquiv.injective (funext fun p => ?_)
-  show (⟨p.1, p.2 ≫ (spacesEtaleInverseImage B S hS p.1).map (𝟙 G)⟩ :
+  change (⟨p.1, p.2 ≫ (spacesEtaleInverseImage B S hS p.1).map (𝟙 G)⟩ :
     (sheafPairsPresheaf B S hS G).obj T) = p
   rw [CategoryTheory.Functor.map_id, Category.comp_id]
   rfl
@@ -342,7 +353,7 @@ theorem sheafPairsPresheafMap_comp {G G' G'' : spacesEtaleSheafCat B S hS Y} (α
       sheafPairsPresheafMap B S hS α ≫ sheafPairsPresheafMap B S hS β := by
   ext T : 2
   refine TypeCat.homEquiv.injective (funext fun p => ?_)
-  show (⟨p.1, p.2 ≫ (spacesEtaleInverseImage B S hS p.1).map (α ≫ β)⟩ :
+  change (⟨p.1, p.2 ≫ (spacesEtaleInverseImage B S hS p.1).map (α ≫ β)⟩ :
     (sheafPairsPresheaf B S hS G'').obj T) =
       ⟨p.1, (p.2 ≫ (spacesEtaleInverseImage B S hS p.1).map α) ≫
         (spacesEtaleInverseImage B S hS p.1).map β⟩
@@ -423,7 +434,7 @@ theorem spacesEtaleInverseImage_comp_inv_app_comp_baseChangeYonedaIso_hom
   rw [Adjunction.homEquiv_naturality_left]
   apply (Adjunction.pushforwardYonedaEquiv V _).injective
   rw [← Adjunction.yonedaEquiv_yonedaCorepEquiv, Adjunction.yonedaCorepEquiv_yonedaIso_hom_comp]
-  show (spacesBaseChange_comp B S hS k y).hom.app V ≫
+  change (spacesBaseChange_comp B S hS k y).hom.app V ≫
       Adjunction.pushforwardYonedaEquiv (u := (spacesBaseChange B S hS (k ≫ y)).functor) V _
         ((spacesEtaleAdjunction B S hS (k ≫ y)).homEquiv _ _
           (baseChangeYonedaIso B S hS (k ≫ y) V).hom) =
@@ -451,8 +462,8 @@ noncomputable def baseChangeSectionEquiv {T : AlgebraicSpaces B S hS} (y : T ⟶
     {g : T ⟶ W.obj.left // g ≫ W.obj.hom = y} ≃
       (SpacesEtale.idObj B S hS T ⟶ (spacesBaseChange B S hS y).functor.obj W) where
   toFun g := ObjectProperty.homMk (Over.homMk
-    (((spacesBaseChange B S hS y).isPullback W).lift g.1 (𝟙 T)
-      (g.2.trans (Category.id_comp y).symm))
+    (((spacesBaseChange B S hS y).isPullback W).lift g.val (𝟙 T)
+      (g.property.trans (Category.id_comp y).symm))
     (((spacesBaseChange B S hS y).isPullback W).lift_snd _ _ _))
   invFun m := ⟨m.hom.left ≫ (spacesBaseChange B S hS y).projection.app W, by
     exact (Category.assoc _ _ _).trans ((congrArg (m.hom.left ≫ ·)
@@ -522,7 +533,7 @@ theorem baseChangeSectionEquiv_comp {T' T : AlgebraicSpaces B S hS} (k : T' ⟶ 
   apply (baseChangeSectionEquiv B S hS W (k ≫ y)).symm.injective
   rw [Equiv.symm_apply_apply]
   refine Subtype.ext ?_
-  show ((isTerminal_spacesBaseChange_idObj B S hS k).from
+  change ((isTerminal_spacesBaseChange_idObj B S hS k).from
       (SpacesEtale.idObj B S hS T')).hom.left ≫
         ((spacesBaseChange B S hS k).functor.map
           (baseChangeSectionEquiv B S hS W y ⟨g, hg⟩)).hom.left ≫
@@ -562,7 +573,7 @@ theorem pullSection_representableSectionEquiv {T' T : AlgebraicSpaces B S hS} (k
     ← baseChangeSectionEquiv_comp B S hS W k y g hg]
   simp only [LocallyDiscrete.pullSection, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [spacesEtaleInverseImage_comp_inv_app_comp_baseChangeYonedaIso_hom]
-  simp only [CategoryTheory.Functor.map_comp, Category.assoc, Iso.map_inv_hom_id_assoc]
+  simp only [CategoryTheory.Functor.map_comp, Category.assoc, Iso.inv_hom_id_map_assoc]
   rw [Adjunction.map_yoneda_map_comp_yonedaIso_hom_assoc (spacesEtaleAdjunction B S hS k)]
   have hterm : (spacesEtaleInverseImage_isTerminal_obj B S hS k
       (terminalSpacesEtaleSheaf_isTerminal B S hS T)).from (terminalSpacesEtaleSheaf B S hS T') ≫
@@ -590,7 +601,7 @@ theorem representablePairsEquiv_naturality {T' T : AlgebraicSpaces B S hS} (k : 
     (sheafPairsPresheaf B S hS ((SpacesEtale.topology B S hS Y).yoneda.obj W)).map k.op
         (representablePairsEquiv B S hS W T g) =
       representablePairsEquiv B S hS W T' (k ≫ g) := by
-  show (⟨k ≫ g ≫ W.obj.hom, LocallyDiscrete.pullSection (spacesEtaleSheafCat B S hS)
+  change (⟨k ≫ g ≫ W.obj.hom, LocallyDiscrete.pullSection (spacesEtaleSheafCat B S hS)
         (fun {_ _} f => spacesEtaleInverseImage B S hS f)
         (fun X => terminalSpacesEtaleSheaf B S hS X)
         (fun X => terminalSpacesEtaleSheaf_isTerminal B S hS X)

@@ -180,7 +180,7 @@ private theorem exists_hom_overProd_opens {S T : Scheme.{u}} {n : ℕ} {Y : Fin 
       rw [← Category.assoc, ht, hcomp]) : Over.mk h ⟶ Over.mk ((U i).ι ≫ g i))
   refine ⟨bO.left, bO.w, fun i ↦ ?_⟩
   have hb : bO.left ≫ overProdπ (fun i ↦ (U i).ι ≫ g i) i = t i :=
-    congrArg Over.Hom.left (Limits.Pi.lift_π _ i)
+    congrArg Over.Hom.left (Limits.Pi.lift_comp_π _ i)
   rw [← Category.assoc, hb, ht]
 
 private theorem isOpenImmersion_and_range_overProdOpensι {S : Scheme.{u}} {n : ℕ}
@@ -204,7 +204,7 @@ private theorem isOpenImmersion_and_range_overProdOpensι {S : Scheme.{u}} {n : 
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨x, rfl⟩
     refine (hWmem _).mpr fun i ↦ ?_
-    show (overProdπ g i).base (j.base x) ∈ (U i : Set (Y i))
+    change (overProdπ g i).base (j.base x) ∈ (U i : Set (Y i))
     rw [← Scheme.Opens.range_ι]
     exact ⟨(overProdπ (fun i ↦ (U i).ι ≫ g i) i).base x,
       congrArg (fun φ : (overProd fun i ↦ (U i).ι ≫ g i).left ⟶ Y i ↦ φ.base x) (hj i).symm⟩
@@ -307,7 +307,7 @@ theorem properPushforward_apply_eq_zero_of_notMem_range (C : ChowSituation.{u})
     {X Y : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sY : Y ⟶ C.S)
     [LocallyOfFiniteType sY] (f : X ⟶ Y) [IsProper f] (hf : f ≫ sY = sX) (k : ℤ)
     (α : CycleGroup C sX k) (y : Y) (hy : y ∉ Set.range f.base) :
-    (properPushforward C sX sY f hf k α).1 y = 0 := by
+    (properPushforward C sX sY f hf k α).val y = 0 := by
   rw [properPushforward_apply]
   have he : f.base ⁻¹' {y} = ∅ := by
     ext x
@@ -319,7 +319,7 @@ theorem properPushforward_apply_eq_zero_of_notMem_range (C : ChowSituation.{u})
 the residue degree of that point over the base. -/
 theorem cycleDegree_single (C : ChowSituation.{u}) (hδ : ∀ s : C.S, C.dimensionFunction s = 0)
     {X : Scheme.{u}} (p : X ⟶ C.S) [IsProper p] (x : X) (α : CycleGroup C p 0)
-    (hα : α.1 =
+    (hα : α.val =
       @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _ x (1 : ℤ)) :
     cycleDegree C p (p.base x) α = (p.residueDegree x : ℤ) := by
   have hd : relativeDimension C.dimensionFunction (𝟙 C.S) (p.base x) = 0 := by
@@ -333,12 +333,12 @@ theorem cycleDegree_single (C : ChowSituation.{u}) (hδ : ∀ s : C.S, C.dimensi
 `d`, then so is the degree of the cycle. -/
 theorem dvd_cycleDegree_of_dvd_residueDegree (C : ChowSituation.{u}) {X : Scheme.{u}}
     (p : X ⟶ C.S) [IsProper p] (s : C.S) (d : ℤ) (α : CycleGroup C p 0)
-    (h : ∀ x : X, α.1 x ≠ 0 → d ∣ (p.residueDegree x : ℤ)) :
+    (h : ∀ x : X, α.val x ≠ 0 → d ∣ (p.residueDegree x : ℤ)) :
     d ∣ cycleDegree C p s α := by
   rw [cycleDegree_apply, properPushforward_apply]
   refine finsum_mem_induction (fun z : ℤ ↦ d ∣ z) (dvd_zero d) (fun _ _ ↦ dvd_add) ?_
   intro x _
-  by_cases hx : α.1 x = 0
+  by_cases hx : α.val x = 0
   · rw [hx, zero_mul]
     exact dvd_zero d
   · split_ifs
@@ -359,7 +359,7 @@ theorem single_notMem_rationalEquivalences_of_dvd_boundary_residueDegree
     [IsOpenImmersion j] (hj : j ≫ p = pV) {d : ℤ} (hd : ¬ d ∣ (1 : ℤ))
     (hboundary : ∀ x : X, x ∉ Set.range j.base → d ∣ (p.residueDegree x : ℤ))
     (v : V) (hv : p.residueDegree (j.base v) = 1) (α : CycleGroup C pV 0)
-    (hα : α.1 =
+    (hα : α.val =
       @Function.locallyFinsuppWithin.single V _ ℤ (Classical.decEq V) _ v (1 : ℤ)) :
     α ∉ rationalEquivalences C pV 0 := by
   subst hj
@@ -389,7 +389,7 @@ theorem single_notMem_rationalEquivalences_of_dvd_boundary_residueDegree
     have hdimW : relativeDimension C.dimensionFunction (W.ι ≫ p) (e.hom.base v) = 0 := by
       rw [relativeDimension_comp_isOpenImmersion, hebase]
       exact hdimX
-    have hpush : (properPushforward C (j ≫ p) (W.ι ≫ p) e.hom hecomm 0 α).1 =
+    have hpush : (properPushforward C (j ≫ p) (W.ι ≫ p) e.hom hecomm 0 α).val =
         @Function.locallyFinsuppWithin.single (W : Scheme.{u}) _ ℤ
           (Classical.decEq (W : Scheme.{u})) _ (e.hom.base v) (1 : ℤ) := by
       rw [properPushforward_single C (j ≫ p) (W.ι ≫ p) e.hom hecomm 0 v α hα,
@@ -398,12 +398,12 @@ theorem single_notMem_rationalEquivalences_of_dvd_boundary_residueDegree
     rw [cycleGroupOpensRestrict_apply, hpush]
     by_cases hz : z = e.hom.base v
     · rw [hz, classicalSingle_self]
-      show (@Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
+      change (@Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
         (j.base v) (1 : ℤ)) (W.ι.base (e.hom.base v)) = 1
       rw [hebase]
       exact classicalSingle_self _ _
     · rw [classicalSingle_of_ne hz]
-      show (@Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
+      change (@Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
         (j.base v) (1 : ℤ)) (W.ι.base z) = 0
       refine classicalSingle_of_ne ?_ _
       intro hcon
@@ -411,7 +411,7 @@ theorem single_notMem_rationalEquivalences_of_dvd_boundary_residueDegree
   -- the rational equivalence on the open subscheme
   have hres : RationallyEquivalent C (W.ι ≫ p) 0 (cycleGroupOpensRestrict C p W 0 a)
       (cycleGroupOpensRestrict C p W 0 0) := by
-    show cycleGroupOpensRestrict C p W 0 a - cycleGroupOpensRestrict C p W 0 0 ∈
+    change cycleGroupOpensRestrict C p W 0 a - cycleGroupOpensRestrict C p W 0 0 ∈
       rationalEquivalences C (W.ι ≫ p) 0
     rw [map_zero, sub_zero, hβ]
     exact properPushforwardFactorsThroughRationalEquivalence_of_isProper C (j ≫ p) (W.ι ≫ p)
@@ -461,7 +461,7 @@ theorem chowClass_overProdOpens_section_ne_zero (C : ChowSituation.{u})
       σ ≫ (overProd fun i ↦ (U i).ι ≫ f i).hom = 𝟙 C.S ∧
         (∀ i, σ ≫ overProdπ (fun i ↦ (U i).ι ≫ f i) i ≫ (U i).ι = P i) ∧
           ∀ s₀ : C.S, ∃ α : CycleGroup C (overProd fun i ↦ (U i).ι ≫ f i).hom 0,
-            α.1 = @Function.locallyFinsuppWithin.single _ _ ℤ
+            α.val = @Function.locallyFinsuppWithin.single _ _ ℤ
                 (Classical.decEq (overProd fun i ↦ (U i).ι ≫ f i).left) _ (σ.base s₀) (1 : ℤ) ∧
               QuotientAddGroup.mk' (rationalEquivalences C
                 (overProd fun i ↦ (U i).ι ≫ f i).hom 0) α ≠ 0 := by

@@ -117,8 +117,8 @@ lemma toFiberPullback_map_mapPullbackFiberIso_hom_fst :
           (hΔ.mapPullbackFiberIso x h).hom).fst =
       (pullbackFiberFstIsoOfFiberedInGroupoids p𝒮 p𝒮 p𝒮' G G hG hG
         ((Functor.fiberFunctorOfCompEq hΔ.comp_eq U).obj x) h h𝒮).hom := by
-  refine Functor.fiber_hom_ext_of_cartesian h (Functor.IsPreFibered.pullbackMap x.2 h)
-    (Functor.IsPreFibered.pullbackMap.IsCartesian x.2 h) _ _ ?_
+  refine Functor.fiber_hom_ext_of_cartesian h (Functor.IsPreFibered.pullbackMap x.property h)
+    (Functor.IsPreFibered.pullbackMap.IsCartesian x.property h) _ _ ?_
   exact (congrArg Hom.a (hΔ.mapPullbackFiberIso_hom_fac x h)).trans
     (pullbackFiberFstIsoOfFiberedInGroupoids_hom_fac p𝒮 p𝒮 p𝒮' G G hG hG
       ((Functor.fiberFunctorOfCompEq hΔ.comp_eq U).obj x) h h𝒮).symm
@@ -147,8 +147,8 @@ lemma toFiberPullback_map_mapPullbackFiberIso_hom_snd :
           (hΔ.mapPullbackFiberIso x h).hom).snd =
       (pullbackFiberSndIsoOfFiberedInGroupoids p𝒮 p𝒮 p𝒮' G G hG hG
         ((Functor.fiberFunctorOfCompEq hΔ.comp_eq U).obj x) h h𝒮).hom := by
-  refine Functor.fiber_hom_ext_of_cartesian h (Functor.IsPreFibered.pullbackMap x.2 h)
-    (Functor.IsPreFibered.pullbackMap.IsCartesian x.2 h) _ _ ?_
+  refine Functor.fiber_hom_ext_of_cartesian h (Functor.IsPreFibered.pullbackMap x.property h)
+    (Functor.IsPreFibered.pullbackMap.IsCartesian x.property h) _ _ ?_
   exact (congrArg Hom.b (hΔ.mapPullbackFiberIso_hom_fac x h)).trans
     (pullbackFiberSndIsoOfFiberedInGroupoids_hom_fac p𝒮 p𝒮 p𝒮' G G hG hG
       ((Functor.fiberFunctorOfCompEq hΔ.comp_eq U).obj x) h h𝒮).symm

@@ -68,14 +68,14 @@ theorem mem_range_pointsMap_yoneda_map_iff {A A' : BigFppfOver B S hS} (h : A' �
 /-- A point of a chart `A` of `X` has image in the point set of a closed subspace `Z ⊆ X` exactly
 when it lies in the image of the canonical base change `Z ×_X A ⟶ A`. -/
 theorem mem_range_pointsMap_ι_iff (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.1)
+    (Z : ClosedSubspaces B S hS X.obj) {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.obj)
     (w : points B S hS (yoneda.obj A)) :
     pointsMap B S hS (yoneda.obj A) q w ∈
-        Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) ↔
+        Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) ↔
       pointsToScheme B S hS A w ∈
-        Set.range ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd q)) := by
-  rw [← mem_range_pointsMap_yoneda_map_iff B S hS (Z.2.2.rep.snd q) w,
-    ← preimage_range_pointsMap_eq_range_pointsMap_snd B S hS Z.2.2.rep q]
+        Set.range ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd q)) := by
+  rw [← mem_range_pointsMap_yoneda_map_iff B S hS (Z.property.2.rep.snd q) w,
+    ← preimage_range_pointsMap_eq_range_pointsMap_snd B S hS Z.property.2.rep q]
   exact Iff.rfl
 
 /-! ### The image of a closed immersion into an affine scheme -/
@@ -100,17 +100,17 @@ theorem range_eq_zeroLocus_ker_appTop {T T' : Scheme.{u}} (m : T' ⟶ T)
 /-- On an affine étale scheme chart `W` of `X`, the image of the canonical base change
 `Z ×_X W ⟶ W` of a closed subspace `Z` is the zero locus of the defining ideal of `Z` on `W`. -/
 theorem range_rep_snd_eq_zeroLocus_definingIdealAt (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (W : SmallEtale B S hS X.1)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left)] :
-    Set.range ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd W.1.hom)) =
-      ((BigFppfOver.toScheme B S hS).obj W.1.left).zeroLocus
-        {k : Γ((BigFppfOver.toScheme B S hS).obj W.1.left, ⊤) |
+    (Z : ClosedSubspaces B S hS X.obj) (W : SmallEtale B S hS X.obj)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left)] :
+    Set.range ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd W.obj.hom)) =
+      ((BigFppfOver.toScheme B S hS).obj W.obj.left).zeroLocus
+        {k : Γ((BigFppfOver.toScheme B S hS).obj W.obj.left, ⊤) |
           k ∈ definingIdealAt B S hS X Z (op W)} := by
   have : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd W.1.hom)) :=
-    Z.2.2.property_snd W.1.hom
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd W.obj.hom)) :=
+    Z.property.2.property_snd W.obj.hom
   rw [range_eq_zeroLocus_ker_appTop _
-    (isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj W.1.left))]
+    (isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj W.obj.left))]
   congr 1
   refine Set.ext fun k => ?_
   simp only [Set.mem_ofPred_eq, SetLike.mem_coe, definingIdealAt_eq_ker B S hS X Z W]
@@ -123,24 +123,24 @@ point of an étale scheme chart `U` of `X` lifts to an affine étale chart `W` o
 global regular function `a` whose zero locus is exactly the preimage in `W` of the point set of
 `Z`. -/
 theorem exists_affine_chart_mem_range_pointsMap_iff (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (hZ : IsLocallyPrincipal B S hS X Z)
-    (U : SmallEtale B S hS X.1) (x : (BigFppfOver.toScheme B S hS).obj U.1.left) :
-    ∃ (W : SmallEtale B S hS X.1) (g : W ⟶ U),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
-      (∃ x' : (BigFppfOver.toScheme B S hS).obj W.1.left,
+    (Z : ClosedSubspaces B S hS X.obj) (hZ : IsLocallyPrincipal B S hS X Z)
+    (U : SmallEtale B S hS X.obj) (x : (BigFppfOver.toScheme B S hS).obj U.obj.left) :
+    ∃ (W : SmallEtale B S hS X.obj) (g : W ⟶ U),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧
+      (∃ x' : (BigFppfOver.toScheme B S hS).obj W.obj.left,
         ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map g)) x' = x) ∧
-      ∃ a : Γ((BigFppfOver.toScheme B S hS).obj W.1.left, ⊤),
-        ∀ w : points B S hS (yoneda.obj W.1.left),
-          pointsMap B S hS (yoneda.obj W.1.left) W.1.hom w ∈
-              Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) ↔
-            pointsToScheme B S hS W.1.left w ∈
-              ((BigFppfOver.toScheme B S hS).obj W.1.left).zeroLocus {a} := by
+          ((SmallEtale.toOver B S hS X.obj).map g)) x' = x) ∧
+      ∃ a : Γ((BigFppfOver.toScheme B S hS).obj W.obj.left, ⊤),
+        ∀ w : points B S hS (yoneda.obj W.obj.left),
+          pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom w ∈
+              Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) ↔
+            pointsToScheme B S hS W.obj.left w ∈
+              ((BigFppfOver.toScheme B S hS).obj W.obj.left).zeroLocus {a} := by
   obtain ⟨W, g, hWaff, hlift, a, ha⟩ :=
     exists_affine_chart_zeroLocus_definingIdealAt_eq B S hS X Z hZ U x
   refine ⟨W, g, hWaff, hlift, a, fun w => ?_⟩
   have := hWaff
-  rw [mem_range_pointsMap_ι_iff B S hS X Z W.1.hom w,
+  rw [mem_range_pointsMap_ι_iff B S hS X Z W.obj.hom w,
     range_rep_snd_eq_zeroLocus_definingIdealAt B S hS X Z W, ha]
 
 end AlgebraicGeometry.Space

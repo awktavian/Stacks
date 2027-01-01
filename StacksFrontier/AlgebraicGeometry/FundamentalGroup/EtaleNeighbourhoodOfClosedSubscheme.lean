@@ -69,7 +69,7 @@ public theorem exists_isOpen_etale_morphismRestrict_of_etaleAt {W X : Scheme.{u}
       (isPullback_morphismRestrict f ⟨(f.base '' {w : W | EtaleAt f w}ᶜ)ᶜ,
         hclosed.isOpen_compl⟩).flip (Or.inr inferInstance) w).mp ?_
     by_contra hcon
-    exact w.2 ⟨_, hcon, rfl⟩
+    exact w.property ⟨_, hcon, rfl⟩
 
 /-- **A finite morphism that is étale over every infinitesimal neighbourhood of a closed
 subscheme is finite étale over an open neighbourhood of it.** Part (2) of [Stacks, Tag 0A43]

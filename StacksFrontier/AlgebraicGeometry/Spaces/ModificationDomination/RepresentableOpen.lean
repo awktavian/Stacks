@@ -93,7 +93,7 @@ represented by `Q`, is the closed subspace cut out by the kernel of `𝒪_Q ⟶ 
 theorem schemeTheoreticImageSubfunctor_yoneda_openSubHom (Q : BigFppfOver B S hS)
     (O : ((BigFppfOver.toScheme B S hS).obj Q).Opens) :
     schemeTheoreticImageSubfunctor B S hS (yoneda.map (openSubHom Q O)) =
-      (closedSubspaceOfIdeal Q O.ι.ker).1 := by
+      (closedSubspaceOfIdeal Q O.ι.ker).val := by
   have hO : ((BigFppfOver.toScheme B S hS).map (openSubHom Q O)).ker = O.ι.ker :=
     congrArg Scheme.Hom.ker (toScheme_map_openSubHom B S hS Q O)
   have hj : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map
@@ -101,7 +101,7 @@ theorem schemeTheoreticImageSubfunctor_yoneda_openSubHom (Q : BigFppfOver B S hS
     inferInstanceAs (AlgebraicGeometry.IsClosedImmersion O.ι.ker.subschemeι)
   refine le_antisymm ?_ ?_
   · -- `O` lies in the closed subscheme `V(ker)`
-    refine schemeTheoreticImageSubfunctor_le B S hS _ (closedSubspaceOfIdeal Q O.ι.ker).2 ?_
+    refine schemeTheoreticImageSubfunctor_le B S hS _ (closedSubspaceOfIdeal Q O.ι.ker).property ?_
     exact (range_yoneda_map_le_iff_ker_le B S hS (closedSubschemeOverι B S hS Q O.ι.ker)
       (openSubHom Q O) hj).2 (hO ▸ (Scheme.IdealSheafData.ker_subschemeι O.ι.ker).le)
   · -- the closure is cut out by a closed immersion through which `O` factors
@@ -130,14 +130,14 @@ theorem schemeTheoreticImageSubfunctor_yoneda_openSubHom (Q : BigFppfOver B S hS
 /-- **The points of `Z_K` are the points over the support of `K`.** -/
 theorem subspacePointSet_closedSubspaceOfIdeal (T : BigFppfOver B S hS)
     (K : ((BigFppfOver.toScheme B S hS).obj T).IdealSheafData) :
-    subspacePointSet B S hS (yoneda.obj T) (closedSubspaceOfIdeal T K).1 =
+    subspacePointSet B S hS (yoneda.obj T) (closedSubspaceOfIdeal T K).val =
       pointsToScheme B S hS T ⁻¹' (K.support : Set _) := by
   ext w
   have h := mem_range_pointsMap_ι_iff B S hS (schemeSpace T) (closedSubspaceOfIdeal T K)
     (𝟙 (yoneda.obj T)) w
   have h' : pointsMap B S hS (yoneda.obj T) (𝟙 (yoneda.obj T)) w = w :=
     congrFun (pointsMap_id B S hS (yoneda.obj T)) w
-  refine ((congrArg (fun z => z ∈ Set.range (pointsMap B S hS _ (closedSubspaceOfIdeal T K).1.ι))
+  refine ((congrArg (fun z => z ∈ Set.range (pointsMap B S hS _ (closedSubspaceOfIdeal T K).val.ι))
     h').symm.to_iff.trans h).trans ?_
   have h4 := range_rep_snd_eq_support_chartKer (schemeSpace T) (closedSubspaceOfIdeal T K)
     (𝟙 (yoneda.obj T))

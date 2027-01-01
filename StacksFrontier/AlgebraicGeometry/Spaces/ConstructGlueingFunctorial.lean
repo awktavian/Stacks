@@ -103,8 +103,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Chart
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsIntegralHom B S hS f.hom)
-  {Ky : BigFppfOver B S hS} {y : yoneda.obj Ky ⟶ Y.1} (hy : IsClosedImmersion B S hS y)
-  {V V' : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.1} {v' : yoneda.obj V' ⟶ Y.1}
+  {Ky : BigFppfOver B S hS} {y : yoneda.obj Ky ⟶ Y.obj} (hy : IsClosedImmersion B S hS y)
+  {V V' : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.obj} {v' : yoneda.obj V' ⟶ Y.obj}
   (a : V ⟶ V') (ha : yoneda.map a ≫ v' = v)
 
 /-! ### The two chart-level morphisms -/
@@ -452,7 +452,7 @@ theorem etale_glueingChartPushoutMap
   MorphismProperty.IsStableUnderBaseChange.of_isPullback
     (isPullback_glueingChartPushoutMap B S hS f hf hy a ha het hsep).flip het
 
-variable {V'' : BigFppfOver B S hS} {v'' : yoneda.obj V'' ⟶ Y.1}
+variable {V'' : BigFppfOver B S hS} {v'' : yoneda.obj V'' ⟶ Y.obj}
   (b : V' ⟶ V'') (hb : yoneda.map b ≫ v'' = v')
 
 include ha hb in

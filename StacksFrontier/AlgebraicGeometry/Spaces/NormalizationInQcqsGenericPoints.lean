@@ -31,7 +31,8 @@ decent space `X'` has no proper generization, so `f'(y₀) = x'`;  finally `y₀
 No `@[stacks 0AYG]` attribute is placed: the tag asks only that `f` be quasi-compact and
 quasi-separated, and assumes nothing on `X`, so universal closedness of `f` and decency of `X`
 are hypotheses the source does not make.  This is the case Stacks 0AYI uses: there `f` is
-proper and `X` is integral, hence decent.
+proper and `X` is integral, hence decent.  Stacks 0AYG itself, at the source's hypotheses, is
+`AlgebraicGeometry.Space.exists_localRingDimension_eq_zero_pointsMap_toNormalizationInQcqs`.
 
 ## References
 
@@ -55,25 +56,26 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The normalization of a decent algebraic space in another is decent: the structure morphism
 `ν : X' ⟶ X` is separated, hence quasi-separated, so Stacks 03M5 and Stacks 0ABY apply. -/
-theorem isDecentSpace_normalizationInQcqs (hXdec : IsDecentSpace B S hS X.1) :
-    IsDecentSpace B S hS (normalizationInQcqs B S hS f hfqc hfqs).1 :=
-  isDecentSpace_source_of_isQuasiSeparated B S hS (normalizationInQcqs B S hS f hfqc hfqs).2 X.2
+theorem isDecentSpace_normalizationInQcqs (hXdec : IsDecentSpace B S hS X.obj) :
+    IsDecentSpace B S hS (normalizationInQcqs B S hS f hfqc hfqs).obj :=
+  isDecentSpace_source_of_isQuasiSeparated B S hS (normalizationInQcqs B S hS f hfqc
+      hfqs).property X.property
     _ (isQuasiSeparated_normalizationInQcqsHom B S hS f hfqc hfqs) hXdec
 
 /-- Every point of a decent algebraic space is a specialization of a generic point of an
 irreducible component of its point space: the point space is sober. -/
-theorem exists_mem_genericPoints_specializes (hY : IsAlgebraicSpace B S hS Y.1)
-    (hYdec : IsDecentSpace B S hS Y.1) (y : points B S hS Y.1) :
-    ∃ y₀ ∈ genericPoints (points B S hS Y.1), y₀ ⤳ y := by
+theorem exists_mem_genericPoints_specializes (hY : IsAlgebraicSpace B S hS Y.obj)
+    (hYdec : IsDecentSpace B S hS Y.obj) (y : points B S hS Y.obj) :
+    ∃ y₀ ∈ genericPoints (points B S hS Y.obj), y₀ ⤳ y := by
   have := quasiSober_points_of_isDecentSpace B S hS hY hYdec
   obtain ⟨Z, hZ, hyZ⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
-    ({y} : Set (points B S hS Y.1)) isIrreducible_singleton
+    ({y} : Set (points B S hS Y.obj)) isIrreducible_singleton
   have hZirr : IsIrreducible Z := hZ.1
   have hZcl : IsClosed Z := isClosed_of_mem_irreducibleComponents Z hZ
   have hgen : IsGenericPoint hZirr.genericPoint Z := by
     simpa only [hZcl.closure_eq] using hZirr.isGenericPoint_genericPoint_closure
   refine ⟨hZirr.genericPoint, ?_, ?_⟩
-  · change closure {hZirr.genericPoint} ∈ irreducibleComponents (points B S hS Y.1)
+  · change closure {hZirr.genericPoint} ∈ irreducibleComponents (points B S hS Y.obj)
     rw [hgen.def]
     exact hZ
   · exact hgen.specializes (hyZ rfl)
@@ -85,18 +87,18 @@ point `x'` of `|X'|` of codimension `0` is the image under `f' : Y ⟶ X'` of a 
 codimension `0`.  This is Stacks 0AYG under the two extra hypotheses that `f` is universally
 closed and `X` decent. -/
 theorem exists_localRingDimension_eq_zero_of_universallyClosed
-    (hfuc : UniversallyClosed B S hS f.hom) (hXdec : IsDecentSpace B S hS X.1)
-    (x' : points B S hS (normalizationInQcqs B S hS f hfqc hfqs).1)
+    (hfuc : UniversallyClosed B S hS f.hom) (hXdec : IsDecentSpace B S hS X.obj)
+    (x' : points B S hS (normalizationInQcqs B S hS f hfqc hfqs).obj)
     (hx' : localRingDimension B S hS x' = 0) :
-    ∃ y : points B S hS Y.1, localRingDimension B S hS y = 0 ∧
-      pointsMap B S hS Y.1 (toNormalizationInQcqs f hfqc hfqs).hom y = x' := by
-  have hYdec : IsDecentSpace B S hS Y.1 :=
-    isDecentSpace_source_of_isQuasiSeparated B S hS Y.2 X.2 f.hom hfqs hXdec
+    ∃ y : points B S hS Y.obj, localRingDimension B S hS y = 0 ∧
+      pointsMap B S hS Y.obj (toNormalizationInQcqs f hfqc hfqs).hom y = x' := by
+  have hYdec : IsDecentSpace B S hS Y.obj :=
+    isDecentSpace_source_of_isQuasiSeparated B S hS Y.property X.property f.hom hfqs hXdec
   obtain ⟨y, rfl⟩ := isSurjective_toNormalizationInQcqs B S hS f hfqc hfqs hfuc x'
-  obtain ⟨y₀, hy₀, hy₀y⟩ := exists_mem_genericPoints_specializes B S hS Y.2 hYdec y
-  refine ⟨y₀, localRingDimension_eq_zero_of_mem_genericPoints B S hS Y.2 hYdec hy₀,
+  obtain ⟨y₀, hy₀, hy₀y⟩ := exists_mem_genericPoints_specializes B S hS Y.property hYdec y
+  refine ⟨y₀, localRingDimension_eq_zero_of_mem_genericPoints B S hS Y.property hYdec hy₀,
     eq_of_specializes_of_localRingDimension_eq_zero B S hS
-      (normalizationInQcqs B S hS f hfqc hfqs).2
+      (normalizationInQcqs B S hS f hfqc hfqs).property
       (isDecentSpace_normalizationInQcqs B S hS f hfqc hfqs hXdec) hx' _ ?_⟩
   exact hy₀y.map (continuous_pointsMap B S hS _)
 

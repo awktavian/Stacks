@@ -120,50 +120,50 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The ideal sheaf on a scheme chart of `X` cutting out the base change of a closed subspace
 of `X`. -/
-noncomputable def chartKer {U : BigFppfOver B S hS} (D : ClosedSubspaces B S hS X.1)
-    (φ : yoneda.obj U ⟶ X.1) :
+noncomputable def chartKer {U : BigFppfOver B S hS} (D : ClosedSubspaces B S hS X.obj)
+    (φ : yoneda.obj U ⟶ X.obj) :
     ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData :=
-  ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd φ)).ker
+  ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd φ)).ker
 
 /-- The chart ideal sheaf is the kernel of pullback of regular functions along the base change
 of the inclusion of the closed subspace. -/
-theorem chartKer_eq {U : BigFppfOver B S hS} (D : ClosedSubspaces B S hS X.1)
-    (φ : yoneda.obj U ⟶ X.1) :
-    chartKer B S hS X D φ = ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd φ)).ker :=
+theorem chartKer_eq {U : BigFppfOver B S hS} (D : ClosedSubspaces B S hS X.obj)
+    (φ : yoneda.obj U ⟶ X.obj) :
+    chartKer B S hS X D φ = ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd φ)).ker :=
   rfl
 
 /-- The base change of a closed subspace along a chart is a closed immersion of schemes. -/
 instance isClosedImmersion_rep_snd {U : BigFppfOver B S hS}
-    (D : ClosedSubspaces B S hS X.1) (φ : yoneda.obj U ⟶ X.1) :
+    (D : ClosedSubspaces B S hS X.obj) (φ : yoneda.obj U ⟶ X.obj) :
     _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd φ)) :=
-  D.2.2.property_snd φ
+      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd φ)) :=
+  D.property.2.property_snd φ
 
 /-- The subobject presented by the chart ideal sheaf of a closed subspace is the one presented
 by the base change of its inclusion. -/
-theorem subobject_mk_chartKer {U : BigFppfOver B S hS} (D : ClosedSubspaces B S hS X.1)
-    (φ : yoneda.obj U ⟶ X.1) :
+theorem subobject_mk_chartKer {U : BigFppfOver B S hS} (D : ClosedSubspaces B S hS X.obj)
+    (φ : yoneda.obj U ⟶ X.obj) :
     Subobject.mk (chartKer B S hS X D φ).subschemeι =
-      Subobject.mk ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd φ)) :=
+      Subobject.mk ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd φ)) :=
   Scheme.subobject_mk_ker_subschemeι _
 
 /-- Along a morphism of charts the inverse image of the chart ideal sheaf at the target is the
 chart ideal sheaf at the source. -/
-theorem comap_chartKer {U V : BigFppfOver B S hS} (D : ClosedSubspaces B S hS X.1)
-    (φ : yoneda.obj U ⟶ X.1) (r : V ⟶ U) (ψ : yoneda.obj V ⟶ X.1)
+theorem comap_chartKer {U V : BigFppfOver B S hS} (D : ClosedSubspaces B S hS X.obj)
+    (φ : yoneda.obj U ⟶ X.obj) (r : V ⟶ U) (ψ : yoneda.obj V ⟶ X.obj)
     (hψ : yoneda.map r ≫ φ = ψ) :
     (chartKer B S hS X D φ).comap ((BigFppfOver.toScheme B S hS).map r) =
       chartKer B S hS X D ψ := by
   rw [← Scheme.IdealSheafData.subobject_mk_subschemeι_inj,
     ← Scheme.IdealSheafData.subobject_pullback_mk_subschemeι, subobject_mk_chartKer,
     subobject_mk_chartKer]
-  exact pullback_obj_mk_snd B S hS φ D.2.2.rep r ψ hψ
+  exact pullback_obj_mk_snd B S hS φ D.property.2.rep r ψ hψ
 
 /-! ### The sum formed on a chart -/
 
 section Chart
 
-variable {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.1}
+variable {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.obj}
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) φ)
@@ -173,10 +173,10 @@ variable {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.1}
 include hs in
 /-- The closed subscheme cut out by the product of the chart ideal sheaves of two closed
 subspaces is invariant under the relation of the chart. -/
-theorem isInvariantSubscheme_mul_chartKer (D₁ D₂ : ClosedSubspaces B S hS X.1) :
+theorem isInvariantSubscheme_mul_chartKer (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
     IsInvariantSubscheme B S hS hs
       (Subobject.mk (chartKer B S hS X D₁ φ * chartKer B S hS X D₂ φ).subschemeι) := by
-  show (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
+  change (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
       (atlasRelationTarget B S hS hs))).obj
         (Subobject.mk (chartKer B S hS X D₁ φ * chartKer B S hS X D₂ φ).subschemeι) =
       (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
@@ -194,8 +194,8 @@ include hs he in
 /-- The sum of two closed subspaces formed on a chart: the closed subspace of `X` descended from
 the closed subscheme that the product of the chart ideal sheaves of `D₁` and `D₂` cuts out on a
 surjective étale scheme chart `φ : U ⟶ X`. -/
-noncomputable def sumOfChart (D₁ D₂ : ClosedSubspaces B S hS X.1) :
-    ClosedSubspaces B S hS X.1 :=
+noncomputable def sumOfChart (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
+    ClosedSubspaces B S hS X.obj :=
   ⟨invariantSubspace B S hS φ
     (Subobject.mk (chartKer B S hS X D₁ φ * chartKer B S hS X D₂ φ).subschemeι),
     isClosedSubspace_invariantSubspace_subschemeι B S hS X hs he _
@@ -205,14 +205,14 @@ include hs he in
 /-- Over an étale chart `A` of `X` lying over the chart used to form the sum, the defining ideal of
 the sum is the ideal of regular functions on `A` killed by the closed subscheme that the product of
 the chart ideal sheaves of `D₁` and `D₂` at `A` cuts out. -/
-theorem definingIdealAt_sumOfChart (D₁ D₂ : ClosedSubspaces B S hS X.1)
-    (A : SmallEtale B S hS X.1)
-    (m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1)) :
+theorem definingIdealAt_sumOfChart (D₁ D₂ : ClosedSubspaces B S hS X.obj)
+    (A : SmallEtale B S hS X.obj)
+    (m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj)) :
     definingIdealAt B S hS X (sumOfChart B S hS X hs he D₁ D₂) (op A) =
-      RingHom.ker ((chartKer B S hS X D₁ A.1.hom *
-        chartKer B S hS X D₂ A.1.hom).subschemeι.appTop).hom := by
-  have hw : yoneda.map ((SmallEtale.toOver B S hS X.1).map m) ≫ φ = A.1.hom :=
-    CostructuredArrow.w m.1
+      RingHom.ker ((chartKer B S hS X D₁ A.obj.hom *
+        chartKer B S hS X D₂ A.obj.hom).subschemeι.appTop).hom := by
+  have hw : yoneda.map ((SmallEtale.toOver B S hS X.obj).map m) ≫ φ = A.obj.hom :=
+    CostructuredArrow.w m.hom
   rw [show sumOfChart B S hS X hs he D₁ D₂ =
       ⟨invariantSubspace B S hS φ
         (Subobject.mk (chartKer B S hS X D₁ φ * chartKer B S hS X D₂ φ).subschemeι),
@@ -227,17 +227,17 @@ include hs he in
 /-- A closed subspace of `X` whose defining ideal over every affine étale chart lying over the
 chart is the ideal cut out there by the product of the chart ideal sheaves of `D₁` and `D₂` is
 the sum of `D₁` and `D₂`. -/
-theorem eq_sumOfChart_of_definingIdealAt (D₁ D₂ Z : ClosedSubspaces B S hS X.1)
-    (h : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
-      ∀ _ : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1),
+theorem eq_sumOfChart_of_definingIdealAt (D₁ D₂ Z : ClosedSubspaces B S hS X.obj)
+    (h : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
+      ∀ _ : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj),
       definingIdealAt B S hS X Z (op A) =
-        RingHom.ker ((chartKer B S hS X D₁ A.1.hom *
-          chartKer B S hS X D₂ A.1.hom).subschemeι.appTop).hom) :
+        RingHom.ker ((chartKer B S hS X D₁ A.obj.hom *
+          chartKer B S hS X D₂ A.obj.hom).subschemeι.appTop).hom) :
     Z = sumOfChart B S hS X hs he D₁ D₂ :=
   definingIdealSheaf_injective B S hS X <| structureSubmodule_ext_of_forall_isAffine_hom B S hS X
-    (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1)
-    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U φ).1 hs) _ _
+    (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj)
+    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U φ).1 hs) _ _
     fun A hA m => (h A hA m).trans (definingIdealAt_sumOfChart B S hS X hs he D₁ D₂ A m).symm
 
 end Chart
@@ -245,32 +245,32 @@ end Chart
 /-! ### The sum of two closed subspaces -/
 
 /-- The scheme chart of an algebraic space supplied by its defining hypothesis. -/
-noncomputable def atlasObj : BigFppfOver B S hS := X.2.exists_atlas.choose
+noncomputable def atlasObj : BigFppfOver B S hS := X.property.exists_atlas.choose
 
 /-- The structure morphism of the chart `AlgebraicGeometry.Space.atlasObj`. -/
-noncomputable def atlasHom : yoneda.obj (atlasObj B S hS X) ⟶ X.1 :=
-  X.2.exists_atlas.choose_spec.choose
+noncomputable def atlasHom : yoneda.obj (atlasObj B S hS X) ⟶ X.obj :=
+  X.property.exists_atlas.choose_spec.choose
 
 /-- The chart of an algebraic space is surjective after every representable base change. -/
 theorem atlasHom_surjective :
     (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) (atlasHom B S hS X) :=
-  X.2.exists_atlas.choose_spec.choose_spec.1
+  X.property.exists_atlas.choose_spec.choose_spec.1
 
 /-- The chart of an algebraic space is étale after every representable base change. -/
 theorem atlasHom_etale :
     (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) (atlasHom B S hS X) :=
-  X.2.exists_atlas.choose_spec.choose_spec.2
+  X.property.exists_atlas.choose_spec.choose_spec.2
 
 /-- The *sum* `D₁ + D₂` of two closed subspaces of an algebraic space `X`: the
 closed subspace cut out by the product `𝓘_{D₁} 𝓘_{D₂}` of their defining ideals, formed on a
 surjective étale scheme chart of `X` and descended. -/
 @[stacks 083U "the sum of two effective Cartier divisors, for arbitrary closed subspaces"]
-noncomputable def sumClosedSubspaces (D₁ D₂ : ClosedSubspaces B S hS X.1) :
-    ClosedSubspaces B S hS X.1 :=
+noncomputable def sumClosedSubspaces (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
+    ClosedSubspaces B S hS X.obj :=
   sumOfChart B S hS X (atlasHom_surjective B S hS X) (atlasHom_etale B S hS X) D₁ D₂
 
 /-- The sum is cut out by the product of the ideal sheaves of the summands: over an étale chart of
@@ -278,30 +278,30 @@ noncomputable def sumClosedSubspaces (D₁ D₂ : ClosedSubspaces B S hS X.1) :
 regular functions killed by the closed subscheme that the product of the chart ideal sheaves of
 `D₁` and `D₂` cuts out there. -/
 @[stacks 083U "the sum of two effective Cartier divisors, for arbitrary closed subspaces"]
-theorem definingIdealAt_sumClosedSubspaces (D₁ D₂ : ClosedSubspaces B S hS X.1)
-    (A : SmallEtale B S hS X.1)
+theorem definingIdealAt_sumClosedSubspaces (D₁ D₂ : ClosedSubspaces B S hS X.obj)
+    (A : SmallEtale B S hS X.obj)
     (m : A ⟶ (⟨CostructuredArrow.mk (atlasHom B S hS X), atlasHom_etale B S hS X⟩ :
-      SmallEtale B S hS X.1)) :
+      SmallEtale B S hS X.obj)) :
     definingIdealAt B S hS X (sumClosedSubspaces B S hS X D₁ D₂) (op A) =
-      RingHom.ker ((chartKer B S hS X D₁ A.1.hom *
-        chartKer B S hS X D₂ A.1.hom).subschemeι.appTop).hom :=
+      RingHom.ker ((chartKer B S hS X D₁ A.obj.hom *
+        chartKer B S hS X D₂ A.obj.hom).subschemeι.appTop).hom :=
   definingIdealAt_sumOfChart B S hS X (atlasHom_surjective B S hS X)
     (atlasHom_etale B S hS X) D₁ D₂ A m
 
 /-- On an affine étale chart the defining ideal of the sum is the product of
 the defining ideals of the summands. -/
 @[stacks 083U "the sum of two effective Cartier divisors, for arbitrary closed subspaces"]
-theorem definingIdealAt_sumClosedSubspaces_of_isAffine (D₁ D₂ : ClosedSubspaces B S hS X.1)
-    (A : SmallEtale B S hS X.1)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left)]
+theorem definingIdealAt_sumClosedSubspaces_of_isAffine (D₁ D₂ : ClosedSubspaces B S hS X.obj)
+    (A : SmallEtale B S hS X.obj)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left)]
     (m : A ⟶ (⟨CostructuredArrow.mk (atlasHom B S hS X), atlasHom_etale B S hS X⟩ :
-      SmallEtale B S hS X.1)) :
+      SmallEtale B S hS X.obj)) :
     definingIdealAt B S hS X (sumClosedSubspaces B S hS X D₁ D₂) (op A) =
       definingIdealAt B S hS X D₁ (op A) * definingIdealAt B S hS X D₂ (op A) := by
-  have h : ∀ D : ClosedSubspaces B S hS X.1, chartKer B S hS X D A.1.hom =
+  have h : ∀ D : ClosedSubspaces B S hS X.obj, chartKer B S hS X D A.obj.hom =
       Scheme.IdealSheafData.ofIdealTop (definingIdealAt B S hS X D (op A)) :=
     fun D => ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS X D A
-  have h₃ : chartKer B S hS X D₁ A.1.hom * chartKer B S hS X D₂ A.1.hom =
+  have h₃ : chartKer B S hS X D₁ A.obj.hom * chartKer B S hS X D₂ A.obj.hom =
       Scheme.IdealSheafData.ofIdealTop (definingIdealAt B S hS X D₁ (op A) *
         definingIdealAt B S hS X D₂ (op A)) := by
     rw [h D₁, h D₂]
@@ -319,7 +319,7 @@ open Stacks.SheafOfModules.TensorSheafification
 /-- The multiplication `𝓘_{D₁} ⊗_{𝒪_X} 𝓘_{D₂} ⟶ 𝒪_X` of the defining ideal sheaves of two
 closed subspaces: tensor the inclusion of `𝓘_{D₁}` with `𝓘_{D₂}`, undo the unit, and include
 `𝓘_{D₂}`. -/
-noncomputable def definingIdealTensorMul (D₁ D₂ : ClosedSubspaces B S hS X.1) :
+noncomputable def definingIdealTensorMul (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
         ⟨(structureCommRings B S hS X), Presheaf.isSheaf_of_isSheaf_comp _
           ((structureCommRings B S hS X)) (forget₂ CommRingCat RingCat)
@@ -337,7 +337,7 @@ noncomputable def definingIdealTensorMul (D₁ D₂ : ClosedSubspaces B S hS X.1
 
 /-- Tensoring the inclusion of `𝓘_{D₁}` with `𝓘_{D₂}` is the value on that inclusion of the
 functor "tensor on the right by `𝓘_{D₂}`". -/
-theorem tensorRightFunctor_map_ι (D₁ D₂ : ClosedSubspaces B S hS X.1) :
+theorem tensorRightFunctor_map_ι (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
         ⟨(structureCommRings B S hS X), Presheaf.isSheaf_of_isSheaf_comp _
           (structureCommRings B S hS X) (forget₂ CommRingCat RingCat)

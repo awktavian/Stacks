@@ -147,7 +147,8 @@ theorem restrictFunctor_map_injective_of_isIso {A B : Scheme.{u}} (e : A ⟶ B)
   have hx := α.hom.naturality x
   have hy := α.hom.naturality y
   simp only [Functor.id_map, Functor.comp_map] at hx hy
-  rw [← cancel_mono (α.hom.app N), hx, hy, h]
+  refine (Iso.cancel_iso_hom_right x y (α.app N)).1 ?_
+  rw [Iso.app_hom, hx, hy, h]
 
 /-- An isomorphism in a full subcategory, read on the underlying objects, typed by the
 `ObjectProperty.FullSubcategory.obj` projection. -/
@@ -556,12 +557,12 @@ theorem isAffineHom_ι_of_isAffineOpen {U : S.Opens} (hU : IsAffineOpen U) : IsA
 
 /-- The inclusion of a member of `S.affineOpens` is affine. -/
 theorem isAffineHom_ι_affineOpens (i : S.affineOpens) : IsAffineHom (i : S.Opens).ι :=
-  isAffineHom_ι_of_isAffineOpen i.2
+  isAffineHom_ι_of_isAffineOpen i.property
 
 /-- The inclusion of the intersection of two members of `S.affineOpens` is affine. -/
 theorem isAffineHom_ι_affineOpens_inf (i j : S.affineOpens) :
     IsAffineHom ((i : S.Opens) ⊓ (j : S.Opens)).ι :=
-  isAffineHom_ι_of_isAffineOpen (IsAffineOpen.inf i.2 j.2)
+  isAffineHom_ι_of_isAffineOpen (IsAffineOpen.inf i.property j.property)
 
 end AffineFamily
 
@@ -620,48 +621,49 @@ theorem openComparison_cechRestr {U W : X.left.Opens} (hU : IsAffineOpen U)
       (openComparison R X Y F hF hU ((openKernelSystem R X Y F hF).chartKernelIso hU)).hom.app
           ((qcohRestrict U.ι).obj G) ≫
         (quasicoherentIntegralTransform R X Y (openKernelSystem R X Y F hF).glued).map
-          ((cechRestr (X := X.left) (V := U) (W := W) h).app G) := by
+          ((cechRestr (X := X.left) (V := U) (W := W) h).app G) :=
   letI : IsAffine (openSubOver R X U).left := hU
   letI : IsAffine (openSubOver R X W).left := hW
-  let : QuasiCompact (X.left.homOfLE h) :=
-    inferInstanceAs (QuasiCompact (openSubInclusionOver R X h).left)
-  let : QuasiSeparated (X.left.homOfLE h) :=
-    inferInstanceAs (QuasiSeparated (openSubInclusionOver R X h).left)
-  have hD := cechRestr_app_eq R X hU hW h G
-  have hK := kernelComparison_comp_app' R X Y F (openKernelSystem R X Y F hF).glued
-    (openSubOverHom R X U) (openSubInclusionOver R X h) (openSubInclusionOver_comp R X h)
-    (affineSourceKernelIso R X Y F hF (openSubOverHom R X U))
-    (affineSourceKernelIso R X Y F hF (openSubOverHom R X W))
-    ((openKernelSystem R X Y F hF).restrictIso hU hW h)
-    (sourceChangeIso_hom_comp_map_affineSourceKernelRestrictIso R X Y F hF
-      (openSubOverHom R X U) (openSubInclusionOver R X h) (openSubInclusionOver_comp R X h))
-    ((openKernelSystem R X Y F hF).chartKernelIso hU)
-    ((openKernelSystem R X Y F hF).chartKernelRestrictIso hU hW h)
-    ((openKernelSystem R X Y F hF).chartKernelRestrictIso_hom hU hW h)
-    ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G))
-  have hK' : (openComparison R X Y F hF hW
-        ((openKernelSystem R X Y F hF).chartKernelRestrictIso hU hW h)).hom.app
-          ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G)) =
-      F.map ((eqToIso (quasicoherentPushforward_eq_comp (openSubOverHom R X U)
-          (openSubInclusionOver R X h) (openSubInclusionOver_comp R X h))).hom.app
-            ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G))) ≫
-        (openComparison R X Y F hF hU ((openKernelSystem R X Y F hF).chartKernelIso hU)).hom.app
-          ((quasicoherentPushforward (openSubInclusionOver R X h).left).obj
-            ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G))) ≫
-        (quasicoherentIntegralTransform R X Y (openKernelSystem R X Y F hF).glued).map
-          ((eqToIso (quasicoherentPushforward_eq_comp (openSubOverHom R X U)
-          (openSubInclusionOver R X h) (openSubInclusionOver_comp R X h))).inv.app
-            ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G))) := hK
-  have nW := (openComparison R X Y F hF hW
-    ((openKernelSystem R X Y F hF).chartKernelRestrictIso hU hW h)).hom.naturality
-      (qcohRestrictComp R X h G).hom
-  have nU := (openComparison R X Y F hF hU
-    ((openKernelSystem R X Y F hF).chartKernelIso hU)).hom.naturality
-      ((qcohRestrictAdjunction (X.left.homOfLE h)).unit.app ((qcohRestrict U.ι).obj G))
-  simp only [Functor.comp_map] at nW nU
-  exact cechRestr_comparison_chase F
-    (quasicoherentIntegralTransform R X Y (openKernelSystem R X Y F hF).glued) _ _ _ _ hD _
-    (Iso.inv_hom_id_app _ _) _ _ _ _ nW hK' nU
+  by
+    let : QuasiCompact (X.left.homOfLE h) :=
+      inferInstanceAs (QuasiCompact (openSubInclusionOver R X h).left)
+    let : QuasiSeparated (X.left.homOfLE h) :=
+      inferInstanceAs (QuasiSeparated (openSubInclusionOver R X h).left)
+    have hD := cechRestr_app_eq R X hU hW h G
+    have hK := kernelComparison_comp_app' R X Y F (openKernelSystem R X Y F hF).glued
+      (openSubOverHom R X U) (openSubInclusionOver R X h) (openSubInclusionOver_comp R X h)
+      (affineSourceKernelIso R X Y F hF (openSubOverHom R X U))
+      (affineSourceKernelIso R X Y F hF (openSubOverHom R X W))
+      ((openKernelSystem R X Y F hF).restrictIso hU hW h)
+      (sourceChangeIso_hom_comp_map_affineSourceKernelRestrictIso R X Y F hF
+        (openSubOverHom R X U) (openSubInclusionOver R X h) (openSubInclusionOver_comp R X h))
+      ((openKernelSystem R X Y F hF).chartKernelIso hU)
+      ((openKernelSystem R X Y F hF).chartKernelRestrictIso hU hW h)
+      ((openKernelSystem R X Y F hF).chartKernelRestrictIso_hom hU hW h)
+      ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G))
+    have hK' : (openComparison R X Y F hF hW
+          ((openKernelSystem R X Y F hF).chartKernelRestrictIso hU hW h)).hom.app
+            ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G)) =
+        F.map ((eqToIso (quasicoherentPushforward_eq_comp (openSubOverHom R X U)
+            (openSubInclusionOver R X h) (openSubInclusionOver_comp R X h))).hom.app
+              ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G))) ≫
+          (openComparison R X Y F hF hU ((openKernelSystem R X Y F hF).chartKernelIso hU)).hom.app
+            ((quasicoherentPushforward (openSubInclusionOver R X h).left).obj
+              ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G))) ≫
+          (quasicoherentIntegralTransform R X Y (openKernelSystem R X Y F hF).glued).map
+            ((eqToIso (quasicoherentPushforward_eq_comp (openSubOverHom R X U)
+            (openSubInclusionOver R X h) (openSubInclusionOver_comp R X h))).inv.app
+              ((qcohRestrict (X.left.homOfLE h)).obj ((qcohRestrict U.ι).obj G))) := hK
+    have nW := (openComparison R X Y F hF hW
+      ((openKernelSystem R X Y F hF).chartKernelRestrictIso hU hW h)).hom.naturality
+        (qcohRestrictComp R X h G).hom
+    have nU := (openComparison R X Y F hF hU
+      ((openKernelSystem R X Y F hF).chartKernelIso hU)).hom.naturality
+        ((qcohRestrictAdjunction (X.left.homOfLE h)).unit.app ((qcohRestrict U.ι).obj G))
+    simp only [Functor.comp_map] at nW nU
+    exact cechRestr_comparison_chase F
+      (quasicoherentIntegralTransform R X Y (openKernelSystem R X Y F hF).glued) _ _ _ _ hD _
+      (Iso.inv_hom_id_app _ _) _ _ _ _ nW hK' nU
 
 /-! ### The transformation `t : F ⟶ F_K` -/
 
@@ -725,7 +727,8 @@ abbrev cechLeg (G : Scheme.QuasicoherentModules X.left) (i : X.left.affineOpens)
     F.obj G ⟶ ((cechIndex (Subtype.val : X.left.affineOpens → X.left.Opens) G).multicospan ⋙
         quasicoherentIntegralTransform R X Y (openKernelSystem R X Y F hF).glued).obj (.left i) :=
   F.map ((cechUnit (i : X.left.Opens)).app G) ≫
-    (openComparison R X Y F hF i.2 ((openKernelSystem R X Y F hF).chartKernelIso i.2)).hom.app
+    (openComparison R X Y F hF i.property
+        ((openKernelSystem R X Y F hF).chartKernelIso i.property)).hom.app
       ((qcohRestrict (i : X.left.Opens).ι).obj G)
 
 /-- The legs of `AlgebraicGeometry.cechLegCone` agree on the double overlaps. -/
@@ -739,7 +742,7 @@ theorem cechLeg_fst_snd (G : Scheme.QuasicoherentModules X.left)
         ((cechIndex (Subtype.val : X.left.affineOpens → X.left.Opens) G).multicospan ⋙
           quasicoherentIntegralTransform R X Y (openKernelSystem R X Y F hF).glued).map
             (multicospanSnd p) :=
-  ((Category.assoc _ _ _).trans (cechLeg_compat R X Y F hF p.1.2 p.2.2 G)).trans
+  ((Category.assoc _ _ _).trans (cechLeg_compat R X Y F hF p.1.property p.2.property G)).trans
     (Category.assoc _ _ _).symm
 
 /-- **The cone `F(G) ⟶ F_K(Čech diagram of G)`** for the cover of `X` by all its affine opens. -/
@@ -768,7 +771,8 @@ theorem kernelTransformApp_comp (G : Scheme.QuasicoherentModules X.left)
         (quasicoherentIntegralTransform R X Y (openKernelSystem R X Y F hF).glued).map
           ((cechUnit (i : X.left.Opens)).app G) =
       F.map ((cechUnit (i : X.left.Opens)).app G) ≫
-        (openComparison R X Y F hF i.2 ((openKernelSystem R X Y F hF).chartKernelIso i.2)).hom.app
+        (openComparison R X Y F hF i.property
+            ((openKernelSystem R X Y F hF).chartKernelIso i.property)).hom.app
           ((qcohRestrict (i : X.left.Opens).ι).obj G) :=
   (isLimitCech R X Y F hF G).fac _ (.left i)
 
@@ -800,8 +804,8 @@ def kernelTransform :
   naturality G G' φ := integralTransform_hom_ext R X Y F hF G' fun i => by
     have n1 := (cechUnit (i : X.left.Opens)).naturality φ
     simp only [Functor.id_map] at n1
-    have nψ := (openComparison R X Y F hF i.2
-      ((openKernelSystem R X Y F hF).chartKernelIso i.2)).hom.naturality
+    have nψ := (openComparison R X Y F hF i.property
+      ((openKernelSystem R X Y F hF).chartKernelIso i.property)).hom.naturality
         ((qcohRestrict (i : X.left.Opens).ι).map φ)
     simp only [Functor.comp_map] at nψ
     exact kernelTransform_naturality_chase F
@@ -844,8 +848,8 @@ theorem isIso_kernelTransform_app_pushforward (k : X.left.affineOpens)
         ((cechUnit (k : X.left.Opens)).app G)) := by
     rw [kernelTransformApp_comp R X Y F hF G k]
     exact IsIso.comp_isIso' (Functor.map_isIso F _)
-      (Iso.isIso_hom ((openComparison R X Y F hF k.2
-        ((openKernelSystem R X Y F hF).chartKernelIso k.2)).app
+      (Iso.isIso_hom ((openComparison R X Y F hF k.property
+        ((openKernelSystem R X Y F hF).chartKernelIso k.property)).app
           ((qcohRestrict (k : X.left.Opens).ι).obj G)))
   exact IsIso.of_isIso_comp_right (kernelTransformApp R X Y F hF G)
     ((quasicoherentIntegralTransform R X Y (openKernelSystem R X Y F hF).glued).map
@@ -871,7 +875,7 @@ theorem isIso_kernelTransform_app_pushforward_pushforward {X' : Scheme.{u}} (f :
     (M : Scheme.QuasicoherentModules W.toScheme) :
     IsIso ((kernelTransform R X Y F hF).app
       ((quasicoherentPushforward f).obj ((quasicoherentPushforward W.ι).obj M))) := by
-  have : IsAffine (k : X.left.Opens).toScheme := k.2
+  have : IsAffine (k : X.left.Opens).toScheme := k.property
   have hg :
       (X'.homOfLE hW ≫ f ∣_ (k : X.left.Opens)) ≫ (k : X.left.Opens).ι = W.ι ≫ f := by
     rw [Category.assoc, morphismRestrict_ι, ← Category.assoc, Scheme.homOfLE_ι]
@@ -909,9 +913,9 @@ theorem isIso_whiskerLeft_kernelTransform [CompactSpace X.left]
   have hV : TopologicalSpace.IsOpenCover V := by
     simpa [TopologicalSpace.IsOpenCover, V, Scheme.Hom.preimage_iSup] using
       congrArg (fun W : X.left.Opens => f.left ⁻¹ᵁ W) (iSup_affineOpens_eq_top X.left)
-  have hVa : ∀ i, IsAffine (V i).toScheme := fun i => IsAffineOpen.preimage i.2 f.left
+  have hVa : ∀ i, IsAffine (V i).toScheme := fun i => IsAffineOpen.preimage i.property f.left
   have hVb : ∀ i j, IsAffine (V i ⊓ V j).toScheme := fun i j =>
-    IsAffineOpen.preimage (IsAffineOpen.inf i.2 j.2) f.left
+    IsAffineOpen.preimage (IsAffineOpen.inf i.property j.property) f.left
   have : ∀ i, QuasiCompact (V i).ι := fun i => by have := hVa i; infer_instance
   have : ∀ i j, QuasiCompact (V i ⊓ V j).ι := fun i j => by have := hVb i j; infer_instance
   let G : (rightExactLinearCoproductFunctor R X' Y).FullSubcategory :=

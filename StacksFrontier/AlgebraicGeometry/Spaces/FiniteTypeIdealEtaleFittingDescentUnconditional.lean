@@ -59,25 +59,26 @@ is defined for representable morphisms; a separated étale morphism is represent
 Stacks 0418, and the statement names that proof. -/
 @[stacks 087B]
 theorem exists_isFiniteTypeQuasicoherentIdeal_disjoint_pullbackIdealSubsheaf_eq_idealSmul
-    {X W : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    {X W : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
     (φ : W ⟶ X) (hφqc : IsQuasiCompact B S hS φ.hom) (hφsep : IsSeparated B S hS φ.hom)
     (hφet : IsEtale B S hS φ.hom)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS W I)
     (hIU : Disjoint (idealZeroLocus B S hS W I)
-      (subspacePointSet B S hS W.1 (U.preimage φ.hom))) :
+      (subspacePointSet B S hS W.obj (U.preimage φ.hom))) :
     ∃ J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
       IsFiniteTypeQuasicoherentIdeal B S hS X J ∧
-        Disjoint (idealZeroLocus B S hS X J) (subspacePointSet B S hS X.1 U) ∧
+        Disjoint (idealZeroLocus B S hS X J) (subspacePointSet B S hS X.obj U) ∧
         ∃ I' : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule,
           IsFiniteTypeQuasicoherentIdeal B S hS W I' ∧
             pullbackIdealSubsheaf B S hS φ
-                (relativelyRepresentable_of_isLocallyQuasiFinite_isSeparated B S hS φ.hom W.2 X.2
+                (relativelyRepresentable_of_isLocallyQuasiFinite_isSeparated B S hS φ.hom W.property
+                    X.property
                   (isLocallyQuasiFinite_of_isEtale' B S hS hφet) hφsep) J =
-              Stacks.Sites.idealSmul (O := structureSheaf B S hS W.1 W.2) I I' :=
+              Stacks.Sites.idealSmul (O := structureSheaf B S hS W.obj W.property) I I' :=
   exists_isFiniteTypeQuasicoherentIdeal_pullbackIdealSubsheaf_eq_idealSmul
     (fun g hX hY hg hYqc hYqs =>
       exists_integralFiniteSystem_of_isFinite B S hS g hX hY hg hYqc hYqs)

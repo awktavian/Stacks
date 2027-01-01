@@ -47,6 +47,16 @@ flatness are local for such a covering, and a finitely presented flat module is 
 * [Stacks Project, Tag 00NX](https://stacks.math.columbia.edu/tag/00NX)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -155,21 +165,21 @@ theorem IsFiniteLocallyFreeQuasicoherentCrystal.finitePresentation_flat_val_obj
     refine top_le_iff.1 fun x _ ↦ ?_
     obtain ⟨r, hxr, hr⟩ := hM.exists_basicOpen_isFiniteFree A x
     exact Opens.mem_iSup.2 ⟨⟨r, hr⟩, hxr⟩
-  let g : ∀ r : s, A.restrictOpen (X.basicOpen r.1) ⟶ A := fun r ↦ A.restrictOpenHom _
-  have : ∀ r : s, IsAffine (A.restrictOpen (X.basicOpen r.1)).thickening.target.scheme :=
-    fun r ↦ (isAffineOpen_top X).basicOpen r.1
-  have hloc : ∀ r : s, IsLocalization.Away r.1 (ringAlong (g r)) :=
-    fun r ↦ Γ_restrict_isLocalization X r.1
+  let g : ∀ r : s, A.restrictOpen (X.basicOpen r.val) ⟶ A := fun r ↦ A.restrictOpenHom _
+  have : ∀ r : s, IsAffine (A.restrictOpen (X.basicOpen r.val)).thickening.target.scheme :=
+    fun r ↦ (isAffineOpen_top X).basicOpen r.val
+  have hloc : ∀ r : s, IsLocalization.Away r.val (ringAlong (g r)) :=
+    fun r ↦ Γ_restrict_isLocalization X r.val
   have hfree : ∀ r : s, Module.Projective (ringAlong (g r))
         (ringAlong (g r) ⊗[R] M.val.obj (op A)) ∧
       Module.Finite (ringAlong (g r)) (ringAlong (g r) ⊗[R] M.val.obj (op A)) := by
     intro r
     let e := extensionSectionsLinearEquivAlong M (g r) hM.isQuasicoherentOnSite
-    have h₁ : Module.Free (ringAlong (g r)) (M.val.obj (op (A.restrictOpen (X.basicOpen r.1)))) :=
-      r.2.free_val_obj (op (Over.mk (𝟙 _)))
+    have h₁ : Module.Free (ringAlong (g r)) (M.val.obj (op (A.restrictOpen (X.basicOpen r.val)))) :=
+      r.property.free_val_obj (op (Over.mk (𝟙 _)))
     have h₂ : Module.Finite (ringAlong (g r))
-        (M.val.obj (op (A.restrictOpen (X.basicOpen r.1)))) :=
-      r.2.finite_val_obj (op (Over.mk (𝟙 _)))
+        (M.val.obj (op (A.restrictOpen (X.basicOpen r.val)))) :=
+      r.property.finite_val_obj (op (Over.mk (𝟙 _)))
     have := Module.Free.of_equiv e.symm
     exact ⟨Module.Projective.of_free, Module.Finite.equiv e.symm⟩
   have : ∀ r : s, Module.FinitePresentation (ringAlong (g r))
@@ -186,7 +196,7 @@ theorem IsFiniteLocallyFreeQuasicoherentCrystal.finitePresentation_flat_val_obj
   have := (hfree r).1
   have : Module.Flat (ringAlong (g r)) (ringAlong (g r) ⊗[R] M.val.obj (op A)) :=
     Module.Flat.of_projective
-  have : Module.Flat R (ringAlong (g r)) := IsLocalization.flat _ (Submonoid.powers r.1)
+  have : Module.Flat R (ringAlong (g r)) := IsLocalization.flat _ (Submonoid.powers r.val)
   exact Module.Flat.trans R (ringAlong (g r)) _
 
 /-- **Stacks Project, Tag 07IU, the values of a crystal in finite locally free modules.**  The

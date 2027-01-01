@@ -65,10 +65,10 @@ public theorem bigEtalePrecoverage_eq_comap
   rw [AlgebraicGeometry.BigEtaleSite.mem_precoverage_iff, Precoverage.mem_comap_iff]
   refine ⟨fun ⟨E, hR, hE⟩ => hR ▸ E.presieve₀_map (F := B.inclusion) ▸ hE.1, fun hR => ?_⟩
   let E : PreZeroHypercover.{u + 1} X :=
-    ⟨R.uncurry, fun i => i.1.1, fun i => i.1.2⟩
+    ⟨R.uncurry, fun i => i.val.1, fun i => i.val.2⟩
   have hE : E.presieve₀ = R := by
     funext Y g
-    exact propext ⟨fun ⟨i⟩ => i.2, fun hg => Presieve.ofArrows.mk (⟨⟨Y, g⟩, hg⟩ : R.uncurry)⟩
+    exact propext ⟨fun ⟨i⟩ => i.property, fun hg => Presieve.ofArrows.mk (⟨⟨Y, g⟩, hg⟩ : R.uncurry)⟩
   have hEt : AlgebraicGeometry.IsEtaleCovering ⟨X, E⟩ := by
     change (E.map B.inclusion).presieve₀ ∈ _
     rw [PreZeroHypercover.presieve₀_map, hE]

@@ -106,7 +106,7 @@ sections over `V`, `AlgebraicGeometry.Space.smallEtaleDirectImageRanIso` being
 those sections is evaluation at the base-changed chart. -/
 theorem chartSetProj_eq_moduleChartProjection (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
     (z : ((smallEtaleDirectImage B S hS f).obj F).obj.obj (op V)) :
     chartSetProj B S hS f hrep F V z =
       (moduleChartProjection B S hS f V (smallBaseChangeIndex B S hS f hrep V)).app F z := by
@@ -124,7 +124,7 @@ This is the general form of `AlgebraicGeometry.Space.chartSetProj_eq_moduleChart
 which is the case `j = smallBaseChangeIndex …` with the transition the identity. -/
 theorem moduleChartProjection_eq_map_chartSetProj (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (z : ((smallEtaleDirectImage B S hS f).obj F).obj.obj (op V)) :
     (moduleChartProjection B S hS f V j).app F z =
@@ -145,8 +145,8 @@ This is the spelling in which the consumers of `moduleChartProjection` carry the
 through it — so it is the form the comparison is needed in. -/
 theorem moduleChartProjection_indexOfChartDiagram_eq_map_chartSetProj (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (z : ((smallEtaleDirectImage B S hS f).obj F).obj.obj (op d.V)) :
     (moduleChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d)).app F z =
       F.obj.map ((smallBaseChangeIndex_isInitial B S hS f hrep d.V).to

@@ -92,8 +92,8 @@ noncomputable abbrev meromorphicFunctions : X.Modules :=
 sheaf of the spectrum of the local ring `𝒪_{X, η}`, pushed forward to `X` along the canonical
 morphism `Spec 𝒪_{X, η} ⟶ X`. -/
 noncomputable abbrev genericPointStalkModule (η : genericPoints X) : X.Modules :=
-  (Scheme.Modules.pushforward (X.fromSpecStalk η.1)).obj
-    (SheafOfModules.unit (Spec (X.presheaf.stalk η.1)).ringCatSheaf)
+  (Scheme.Modules.pushforward (X.fromSpecStalk η.val)).obj
+    (SheafOfModules.unit (Spec (X.presheaf.stalk η.val)).ringCatSheaf)
 
 /-- The contribution of a generic point `η` to the sheaf of meromorphic sections of an
 `𝒪_X`-module `F`: the pullback of `F` to the spectrum of the local ring at `η`, pushed forward
@@ -102,8 +102,8 @@ again to `X`. This is the summand `j_{η,*} F_η` that the displayed decompositi
 `j_{η,*} κ(η)`, the corresponding summand of the decomposition of `𝒦_X` itself. -/
 noncomputable abbrev genericPointStalkModuleOf (F : X.Modules) (η : genericPoints X) :
     X.Modules :=
-  (Scheme.Modules.pushforward (X.fromSpecStalk η.1)).obj
-    ((Scheme.Modules.pullback (X.fromSpecStalk η.1)).obj F)
+  (Scheme.Modules.pushforward (X.fromSpecStalk η.val)).obj
+    ((Scheme.Modules.pullback (X.fromSpecStalk η.val)).obj F)
 
 /-- The sheaf of meromorphic sections of an `𝒪_X`-module `F`, regarded again as an
 `𝒪_X`-module by restricting its scalars along the canonical morphism from the structure sheaf

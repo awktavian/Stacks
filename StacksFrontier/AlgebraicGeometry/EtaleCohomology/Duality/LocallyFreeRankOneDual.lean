@@ -59,7 +59,7 @@ theorem bijective_lift_of_bijective_of_linearEquiv (p : A →ₗ[Λ] L →ₗ[Λ
     refine ⟨fun f₁ f₂ h => LinearMap.ext fun x => ?_, fun c => ⟨c • lL.toLinearMap, ?_⟩⟩
     · rw [hx x, map_smul, map_smul]
       exact congrArg (lL x • ·) h
-    · show c * lL (lL.symm 1) = c
+    · change c * lL (lL.symm 1) = c
       rw [LinearEquiv.apply_symm_apply, mul_one]
   have heq : TensorProduct.lift p = (ev ∘ₗ p) ∘ₗ (TensorProduct.rid Λ A).toLinearMap ∘ₗ
       TensorProduct.map LinearMap.id lL.toLinearMap := by
@@ -97,7 +97,7 @@ theorem exists_linearEquiv_sheafFiber_of_isLocallyConstantWith (Q : ModuleCat.{u
   have : ∀ V : Y.Etale, (Y.smallEtaleTopology.over V).WEqualsLocallyBijective
       (ModuleCat.{u + 1} Λ) := fun _ =>
     Stacks.ConstantSheaf.wEqualsLocallyBijective_moduleCat.{u, u + 1, u + 1, 0} _ Λ
-  obtain ⟨⟨X, x⟩⟩ : Nonempty Φ.fiber.Elements := IsCofiltered.nonempty
+  obtain ⟨@⟨X, x⟩⟩ : Nonempty Φ.fiber.Elements := IsCofiltered.nonempty
   obtain ⟨I, V, f, hcov, htriv⟩ := hN X
   obtain ⟨Y₀, g, ⟨Z, p, q, ⟨i⟩, rfl⟩, y₀, -⟩ := Φ.jointly_surjective _ hcov x
   obtain ⟨E, hE, ⟨e⟩⟩ := htriv i

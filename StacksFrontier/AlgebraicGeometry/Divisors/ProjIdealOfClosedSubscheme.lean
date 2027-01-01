@@ -74,7 +74,7 @@ theorem idealOfClosedSubscheme_isHomogeneous {Z : Scheme.{u}} (i : Z ⟶ Proj �
     (idealOfClosedSubscheme 𝒮 i).IsHomogeneous 𝒮 :=
   Ideal.homogeneous_span 𝒮 _ <| by
     rintro a ⟨n, b, rfl, -⟩
-    exact ⟨n, b.2⟩
+    exact ⟨n, b.property⟩
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj
 

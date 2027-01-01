@@ -46,7 +46,7 @@ attribute [local instance] complexesCategory
 have boundedly many isomorphism classes, by one cardinal below the cutoff of the site. -/
 theorem exists_bound_mk_quotient_fiber (D : ComplexesSituation B S hS) :
     ∃ κ : Cardinal.{u}, κ < B.cutoff ∧
-      ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k], U.left.1 = Spec (.of k) →
+      ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k], U.left.obj = Spec (.of k) →
         #k ≤ S.size →
         Cardinal.lift.{u, u + 1}
             #(Quotient (isIsomorphicSetoid ((complexesBasedCategory D).p.Fiber U))) ≤
@@ -56,7 +56,7 @@ theorem exists_bound_mk_quotient_fiber (D : ComplexesSituation B S hS) :
   refine ⟨2 ^ 2 ^ 2 ^ max S.size μ, hsl (hsl (hsl (max_lt hS hμ))), fun U k _ hU hk => ?_⟩
   refine (h U k hU).trans (Cardinal.lift_le.mpr ?_)
   have hsize : ((BigFppfOver.toScheme B S hS).obj U).size ≤ S.size := by
-    show (U.left.1).size ≤ S.size
+    change (U.left.obj).size ≤ S.size
     rw [hU, Scheme.size_Spec]
     exact max_le S.aleph0_le_size hk
   exact power_le_power_left two_ne_zero (power_le_power_left two_ne_zero
@@ -75,17 +75,17 @@ theorem isAlgebraicStack_of_charts (D : ComplexesSituation B S hS)
     {ι : Type u} (W : ι → BigFppfOver B S hS)
     (a : ∀ i, (Stack.schemeFibredCategory B S hS (W i)).val ⥤ᵇ complexesBasedCategory D)
     (hsmooth : ∀ i (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.1 V.left.2 ⥤ (complexesBasedCategory D).obj)
+      (y : BigFppfOver B V.left.obj V.left.property ⥤ (complexesBasedCategory D).obj)
       (_hy : y ⋙ (complexesBasedCategory D).p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom)
           (Stack.schemeFibredCategory B S hS (W i)).val.p (complexesBasedCategory D).p y
           (a i).toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsSmooth B S hS (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom)
     (hlft : ∀ i, LocallyOfFiniteType (B.inclusion.map (W i).hom))
     (hsurj : ∀ (U : BigFppfOver B S hS), Stack.IsFieldObject B S hS U →
       ∀ (y : (complexesBasedCategory D).obj), (complexesBasedCategory D).p.obj y = U →

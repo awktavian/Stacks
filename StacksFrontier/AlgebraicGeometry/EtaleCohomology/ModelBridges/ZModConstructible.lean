@@ -1,4 +1,5 @@
 module
+public import StacksFrontier.AlgebraicGeometry.Etale.FShriekStalk
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExamplesSheaves.ConstantSheafSections
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Integral.Fiber
 public import StacksFrontier.Topology.Sheaves.Modules.TensorExactness
@@ -65,6 +66,9 @@ commutes with forgetting on the nose.
 * [Stacks Project, Tag 03RW](https://stacks.math.columbia.edu/tag/03RW)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.hasSheafify_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -77,7 +81,7 @@ namespace Stacks.ConstantSheaf
 `ℤ ⟶ ℤ/nℤ`, a left adjoint, followed by the equivalence of `ℤ`-modules with abelian groups. -/
 theorem forget₂_zmod_isLeftAdjoint (n : ℕ) :
     (forget₂ (ModuleCat.{w} (ZMod n)) AddCommGrpCat.{w}).IsLeftAdjoint := by
-  show (ModuleCat.restrictScalars (Int.castRingHom (ZMod n)) ⋙
+  change (ModuleCat.restrictScalars (Int.castRingHom (ZMod n)) ⋙
     forget₂ (ModuleCat ℤ) AddCommGrpCat).IsLeftAdjoint
   infer_instance
 
@@ -125,7 +129,7 @@ theorem exists_constantSheaf_iso_of_constantSheaf_iso_forget {T : C} (hT : IsTer
   let a : A ⟶ M'.obj.obj (op T) := adj.homEquiv A M' φ.hom
   have ha : f₀ ≫ a = 0 := by
     ext x
-    show a (n • x) = 0
+    change a (n • x) = 0
     rw [map_nsmul]
     exact ZModModule.char_nsmul_eq_zero n (show M.obj.obj (op T) from a x)
   let a' : Q ⟶ M'.obj.obj (op T) := cokernel.desc _ a ha
@@ -233,10 +237,14 @@ underlying abelian sheaf of the inverse image, and that is then locally constant
 generated values. -/
 theorem isConstructibleModuleSheaf_zmod_of_isConstructibleAbelianSheaf (X : B.Scheme)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} (ZMod n)))
-    (hF : IsConstructibleAbelianSheaf B X
-      ((sheafCompose _
-        (forget₂ (ModuleCat.{max (u + 1) r} (ZMod n)) AddCommGrpCat.{max (u + 1) r})).obj F)) :
+    (hF : haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, r} B
+      haveI := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, r} B
+      IsConstructibleAbelianSheaf B X
+        ((sheafCompose _
+          (forget₂ (ModuleCat.{max (u + 1) r} (ZMod n)) AddCommGrpCat.{max (u + 1) r})).obj F)) :
     IsConstructibleModuleSheaf B X (ZMod n) F := by
+  have := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, r} B
+  have := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, r} B
   have : ∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
       ((SmallEtale.topology B T.obj T.property).over V).PreservesSheafification
         (forget₂ (ModuleCat.{max (u + 1) r} (ZMod n)) AddCommGrpCat.{max (u + 1) r}) :=

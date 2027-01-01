@@ -95,7 +95,7 @@ square presents.**  `AlgebraicGeometry.Space.chartDiagramOfIsPullback` and
 no identification is needed between the statements written for one and those written for the
 other. -/
 theorem chartDiagramOfIsPullback_U {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {U V : BigFppfOver B S hS} (q : U ⟶ V) (p : yoneda.obj U ⟶ X.1) (gV : yoneda.obj V ⟶ Y.1)
+    {U V : BigFppfOver B S hS} (q : U ⟶ V) (p : yoneda.obj U ⟶ X.obj) (gV : yoneda.obj V ⟶ Y.obj)
     (hgV : IsEtale B S hS gV) (hsq : IsPullback p (yoneda.map q) f.hom gV) :
     (chartDiagramOfIsPullback B S hS f q p gV hgV hsq).U =
       etaleChartOfIsPullback B S hS X hgV hsq :=
@@ -125,19 +125,19 @@ and `AlgebraicGeometry.Space.epi_of_spanSieve_moduleFMapSpanningSet_mem` conclud
 theorem exists_finiteLocallyFree_modulePullback_epi_of_chartSections
     (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hYres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2)
-    (H : Modules.{u, u} B S hS X.1 X.2) (hH : H.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) f.hom d.V.1.hom)
-    (hVaff : IsAffine (chartScheme d.V)) (hsurj : IsSurjective B S hS d.U.1.hom)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property)
+    (H : Modules.{u, u} B S hS X.obj X.property) (hH : H.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) f.hom d.V.obj.hom)
+    (hVaff : IsAffine (chartScheme d.V)) (hsurj : IsSurjective B S hS d.U.obj.hom)
     {I : Type u} [Finite I] (a : I → H.val.obj (op d.U))
     (hgen : ∀ O : (chartScheme d.U).Opens, IsAffineOpen O →
-      ∀ y : (restrictToChartScheme B S hS X.1 X.2 H d.U).val.obj (op O),
+      ∀ y : (restrictToChartScheme B S hS X.obj X.property H d.U).val.obj (op O),
         y ∈ Submodule.span ((chartScheme d.U).ringCatSheaf.obj.obj (op O))
           (Set.range fun i => chartSectionsToRestrict X H d.U O
-            (H.val.map (openChartInclusion B S hS X.1 d.U O).op (a i)))) :
-    ∃ (E : Modules.{u, u} B S hS Y.1 Y.2)
+            (H.val.map (openChartInclusion B S hS X.obj d.U O).op (a i)))) :
+    ∃ (E : Modules.{u, u} B S hS Y.obj Y.property)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite ((modulePullback B S hS f).obj E))
       (ψ : (modulePullback B S hS f).obj E ⟶ H), Epi ψ := by
   have := Fintype.ofFinite I

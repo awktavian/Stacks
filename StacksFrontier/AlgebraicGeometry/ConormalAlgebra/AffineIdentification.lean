@@ -171,7 +171,7 @@ theorem le_coborderRange_of_isClosedImmersion_morphismRestrict {Z X : Scheme.{u}
     rwa [← Set.range_restrictPreimage (U : Set X) i.base]
   rw [isClosed_preimage_val] at hcl
   intro x hx
-  exact mem_coborder_iff_imp.2 fun hxc => hcl ⟨hx, U.2.inter_closure ⟨hx, hxc⟩⟩
+  exact mem_coborder_iff_imp.2 fun hxc => hcl ⟨hx, U.is_open'.inter_closure ⟨hx, hxc⟩⟩
 
 /-! ### The affine model of an immersion over an affine open -/
 

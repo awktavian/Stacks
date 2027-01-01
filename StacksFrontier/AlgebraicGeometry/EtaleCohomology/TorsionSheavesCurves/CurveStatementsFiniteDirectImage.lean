@@ -42,6 +42,10 @@ those for `F` the `Ext`-groups over the scalar extension of `X` must exist too.
 * [Stacks Project, Tag 0959](https://stacks.math.columbia.edu/tag/0959)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits

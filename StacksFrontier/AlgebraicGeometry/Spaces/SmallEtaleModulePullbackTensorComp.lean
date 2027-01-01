@@ -79,6 +79,10 @@ proof, by `have`, after rewriting with `AlgebraicGeometry.Space.modulePullbackCo
 * [Stacks Project, Tag 084D](https://stacks.math.columbia.edu/tag/084D)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory MonoidalCategory
@@ -93,9 +97,9 @@ open Stacks.Sheaves.RingedToposModules (pullbackModulesCompIso)
 
 universe w w' w'' v u₁ v' u' v'' u''
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
-    {Y : AlgebraicGeometry.RingedTopos.{v', u', w'}}
-    {Z : AlgebraicGeometry.RingedTopos.{v'', u'', w''}}
+variable {X : AlgebraicGeometry.RingedSite.{u₁, v, w}}
+    {Y : AlgebraicGeometry.RingedSite.{u', v', w'}}
+    {Z : AlgebraicGeometry.RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -191,36 +195,36 @@ theorem modulesTensorObjIso_hom_naturality {F : (BigFppfOver B S hS)ᵒᵖ ⥤ T
 
 /-- **The monoidality of the inverse image on algebraic spaces is natural in both factors.** -/
 theorem modulePullbackTensorIso_hom_naturality (f : X ⟶ Y)
-    {G G₁ G' G₁' : Modules.{u, u} B S hS Y.1 Y.2} (a : G ⟶ G₁) (b : G' ⟶ G₁') :
+    {G G₁ G' G₁' : Modules.{u, u} B S hS Y.obj Y.property} (a : G ⟶ G₁) (b : G' ⟶ G₁') :
     (modulePullback B S hS f).map (a ⊗ₘ b) ≫ (modulePullbackTensorIso B S hS f G₁ G₁').hom =
       (modulePullbackTensorIso B S hS f G G').hom ≫
         ((modulePullback B S hS f).map a ⊗ₘ (modulePullback B S hS f).map b) := by
   have h1 : (modulePullback B S hS f).map (a ⊗ₘ b) ≫
-      (modulePullback B S hS f).map (modulesTensorObjIso B S hS Y.1 Y.2 G₁ G₁').hom =
-      (modulePullback B S hS f).map (modulesTensorObjIso B S hS Y.1 Y.2 G G').hom ≫
+      (modulePullback B S hS f).map (modulesTensorObjIso B S hS Y.obj Y.property G₁ G₁').hom =
+      (modulePullback B S hS f).map (modulesTensorObjIso B S hS Y.obj Y.property G G').hom ≫
         (modulePullback B S hS f).map
           (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-            (structureSheaf B S hS Y.1 Y.2)).map a).app G' ≫
+            (structureSheaf B S hS Y.obj Y.property)).map a).app G' ≫
           ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-            (structureSheaf B S hS Y.1 Y.2)).obj G₁).map b) :=
+            (structureSheaf B S hS Y.obj Y.property)).obj G₁).map b) :=
     ((modulePullback B S hS f).map_comp _ _).symm.trans
       ((congrArg (modulePullback B S hS f).map
         (modulesTensorObjIso_hom_naturality B S hS a b)).trans
         ((modulePullback B S hS f).map_comp _ _))
   have h2 : (modulePullback B S hS f).map
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS Y.1 Y.2)).map a).app G' ≫
+          (structureSheaf B S hS Y.obj Y.property)).map a).app G' ≫
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS Y.1 Y.2)).obj G₁).map b) ≫
+          (structureSheaf B S hS Y.obj Y.property)).obj G₁).map b) ≫
       ((Stacks.SheafOfModules.pullbackTensorIso
         (smallEtaleRingedToposModulesHom B S hS f)).app (G₁, G₁')).hom =
       ((Stacks.SheafOfModules.pullbackTensorIso
         (smallEtaleRingedToposModulesHom B S hS f)).app (G, G')).hom ≫
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS X.1 X.2)).map ((modulePullback B S hS f).map a)).app
+          (structureSheaf B S hS X.obj X.property)).map ((modulePullback B S hS f).map a)).app
             ((modulePullback B S hS f).obj G') ≫
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS X.1 X.2)).obj ((modulePullback B S hS f).obj G₁)).map
+          (structureSheaf B S hS X.obj X.property)).obj ((modulePullback B S hS f).obj G₁)).map
             ((modulePullback B S hS f).map b) :=
     Stacks.SheafOfModules.pullbackTensorIso_hom_naturality_map
       (smallEtaleRingedToposModulesHom B S hS f) a b
@@ -256,7 +260,7 @@ noncomputable def modulePushforwardCompSpellingIso (f : X ⟶ Y) (g : Y ⟶ Z) :
 `AlgebraicGeometry.Space.pushforwardSetCompNatIso` is the comparison of Stacks 03G2,
 part (3). -/
 theorem pushforwardModulesCompNatIso_hom_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (z : ((pushforwardModules (X := smallEtaleRingedTopos B S hS Y)
       (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposModulesHom B S hS g)).obj
         ((pushforwardModules (X := smallEtaleRingedTopos B S hS X)
@@ -270,8 +274,8 @@ theorem pushforwardModulesCompNatIso_hom_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The sheaf of sets underlying the composite of the direct images of the morphisms of small
 étale ringed topoi of `f` and `g` of the sheaf of sets underlying a module. -/
 noncomputable abbrev compPushforwardSetSheaf (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) :
-    Sheaf (SmallEtale.topology B S hS Z.1) (Type u) :=
+    (N : Modules.{u, u} B S hS X.obj X.property) :
+    Sheaf (SmallEtale.topology B S hS Z.obj) (Type u) :=
   (MorphismOfTopoi.comp (smallToposMorphismTypeU B S hS g)
     (smallToposMorphismTypeU B S hS f)).pushforward.obj
       ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj N)
@@ -279,7 +283,7 @@ noncomputable abbrev compPushforwardSetSheaf (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- On sections, the two factors of the comparison of the two spellings of the composite of two
 direct images of modules are the identity. -/
 theorem modulePushforwardCompSpellingFactors_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (z : (compPushforwardSetSheaf B S hS f g N).obj.obj W) :
     (show (compPushforwardSetSheaf B S hS f g N).obj.obj W from
       ((modulePushforwardIso B S hS g).hom.app ((modulePushforward B S hS f).obj N)).val.app W
@@ -302,7 +306,7 @@ theorem modulePushforwardCompSpellingFactors_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- On sections, the comparison of the two spellings of the composite of two direct images of
 modules is the identity. -/
 theorem modulePushforwardCompSpellingIso_hom_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (z : (compPushforwardSetSheaf B S hS f g N).obj.obj W) :
     (show (compPushforwardSetSheaf B S hS f g N).obj.obj W from
       ((modulePushforwardCompSpellingIso B S hS f g).hom.app N).val.app W z) = z :=
@@ -312,7 +316,7 @@ theorem modulePushforwardCompSpellingIso_hom_app_val_app (f : X ⟶ Y) (g : Y �
 `AlgebraicGeometry.Space.pushforwardModulesCompNatIso` followed by the identification of
 the two spellings of the direct image of `f ≫ g` is the comparison of Stacks 03G2, part (3). -/
 theorem pushforwardModulesCompNatIso_hom_app_comp_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (z : ((pushforwardModules (X := smallEtaleRingedTopos B S hS Y)
       (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposModulesHom B S hS g)).obj
         ((pushforwardModules (X := smallEtaleRingedTopos B S hS X)
@@ -329,7 +333,7 @@ theorem pushforwardModulesCompNatIso_hom_app_comp_val_app (f : X ⟶ Y) (g : Y �
 /-- On sections, the identification of the two spellings of the composite of two direct images
 followed by the comparison of Stacks 03LU is the comparison of Stacks 03G2, part (3). -/
 theorem modulePushforwardCompSpellingIso_hom_app_comp_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (z : ((pushforwardModules (X := smallEtaleRingedTopos B S hS Y)
       (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposModulesHom B S hS g)).obj
         ((pushforwardModules (X := smallEtaleRingedTopos B S hS X)
@@ -355,7 +359,7 @@ theorem modulePushforwardCompSpellingIso_hom_app_comp_val_app (f : X ⟶ Y) (g :
 /-- `AlgebraicGeometry.Space.pushforwardModulesCompNatIso_hom_comp_modulePushforwardIso_hom`
 at one module. -/
 theorem pushforwardModulesCompNatIso_hom_app_comp_modulePushforwardIso_hom_app
-    (f : X ⟶ Y) (g : Y ⟶ Z) (N : Modules.{u, u} B S hS X.1 X.2) :
+    (f : X ⟶ Y) (g : Y ⟶ Z) (N : Modules.{u, u} B S hS X.obj X.property) :
     (pushforwardModulesCompNatIso B S hS f g).hom.app N ≫
         (modulePushforwardIso B S hS (f ≫ g)).hom.app N =
       (modulePushforwardCompSpellingIso B S hS f g).hom.app N ≫

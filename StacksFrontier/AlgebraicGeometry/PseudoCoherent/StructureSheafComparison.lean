@@ -319,7 +319,7 @@ public theorem sectionsRelativelyPseudoCoherentFrom_of_forall_mem [LocallyOfFini
     (by rwa [show Set.range (fun i : {x // x ∈ t} ↦ (i : Γ(X, U))) = (t : Set Γ(X, U)) from
       Subtype.range_coe]) m fun i ↦ ?_
   have hi : SectionsRelativelyPseudoCoherentFrom f m (X.basicOpen (i : Γ(X, U)))
-      (hU.basicOpen _) V hV ((X.basicOpen_le _).trans e) := hts i.2
+      (hU.basicOpen _) V hV ((X.basicOpen_le _).trans e) := hts i.property
   let algQ : Algebra Γ(S, V) Γ(X, X.basicOpen (i : Γ(X, U))) :=
     (f.appLE V _ ((X.basicOpen_le _).trans e)).hom.toAlgebra
   let hFTQ : Algebra.FiniteType Γ(S, V) Γ(X, X.basicOpen (i : Γ(X, U))) :=
@@ -347,9 +347,10 @@ public theorem forall_sectionsRelativelyPseudoCoherentFrom_of_exists_cover
     [LocallyOfFiniteType f] (m : ℤ)
     (hcov : ∃ (ι : Type u) (Vc : ι → S.affineOpens), (⨆ i, (Vc i : S.Opens)) = ⊤ ∧
       ∀ i, ∃ (κ : Type u) (Uc : κ → X.affineOpens),
-        (⨆ j, (Uc j : X.Opens)) = f ⁻¹ᵁ (Vc i).1 ∧
-        ∀ j, ∃ hj : (Uc j).1 ≤ f ⁻¹ᵁ (Vc i).1,
-          SectionsRelativelyPseudoCoherentFrom f m (Uc j).1 (Uc j).2 (Vc i).1 (Vc i).2 hj) :
+        (⨆ j, (Uc j : X.Opens)) = f ⁻¹ᵁ (Vc i).val ∧
+        ∀ j, ∃ hj : (Uc j).val ≤ f ⁻¹ᵁ (Vc i).val,
+          SectionsRelativelyPseudoCoherentFrom f m (Uc j).val (Uc j).property (Vc i).val
+              (Vc i).property hj) :
     ∀ (U : X.Opens) (hU : IsAffineOpen U) (V : S.Opens) (hV : IsAffineOpen V) (e : U ≤ f ⁻¹ᵁ V),
       SectionsRelativelyPseudoCoherentFrom f m U hU V hV e := by
   obtain ⟨ι, Vc, hVcov, hinner⟩ := hcov
@@ -365,7 +366,8 @@ public theorem forall_sectionsRelativelyPseudoCoherentFrom_of_exists_cover
     exact hi
   obtain ⟨j, hj⟩ := Opens.mem_iSup.mp humem
   obtain ⟨hle, hpc⟩ := hUloc j
-  exact exists_basicOpen_sectionsRelativelyPseudoCoherentFrom f m hU hV e (Uc j).2 (Vc i).2 hle
+  exact exists_basicOpen_sectionsRelativelyPseudoCoherentFrom f m hU hV e (Uc j).property (Vc
+      i).property hle
     hpc u hu hj
 
 /-! ### Stacks 09UJ at the structure sheaf, and Stacks 067Y -/
@@ -390,14 +392,16 @@ public theorem affinePairComparison_structureSheaf (hft : LocallyOfFiniteType f)
   let := hft
   refine ⟨fun h U V hUV ↦ ?_,
     fun h ↦ Scheme.Hom.isPseudoCoherentFrom_of_forall_affinePair f _ m h⟩
-  refine (affinePairStructureSheafComparison f hft m U.1 U.2 V.1 V.2 hUV).2 ?_
-  refine forall_sectionsRelativelyPseudoCoherentFrom_of_exists_cover f m ?_ U.1 U.2 V.1 V.2 hUV
+  refine (affinePairStructureSheafComparison f hft m U.val U.property V.val V.property hUV).2 ?_
+  refine forall_sectionsRelativelyPseudoCoherentFrom_of_exists_cover f m ?_ U.val U.property V.val
+    V.property hUV
   obtain ⟨ι, Vc, hVcov, hinner⟩ := h
   refine ⟨ι, Vc, hVcov, fun i ↦ ?_⟩
   obtain ⟨κ, Uc, hUcov, hUloc⟩ := hinner i
   refine ⟨κ, Uc, hUcov, fun j ↦ ?_⟩
   obtain ⟨hle, hpc⟩ := hUloc j
-  exact ⟨hle, (affinePairStructureSheafComparison f hft m _ (Uc j).2 _ (Vc i).2 hle).1 hpc⟩
+  exact ⟨hle,
+      (affinePairStructureSheafComparison f hft m _ (Uc j).property _ (Vc i).property hle).1 hpc⟩
 
 /-- **The comparison of Stacks 09VF and Stacks 09UJ at the structure sheaf, with no
 hypotheses.** For `f : X ⟶ S` locally of finite type and `m` an integer, `𝒪_X` is relatively

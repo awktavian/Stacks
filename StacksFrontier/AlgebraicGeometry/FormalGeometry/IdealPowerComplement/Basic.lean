@@ -76,8 +76,8 @@ lemma idealComplement_eq_support_compl {X : Scheme.{u}} (I : X.IdealSheafData) :
 /-- The sections of `I ^ n 𝒪_X` over an affine open are the `n`-th power of the ideal there. -/
 lemma idealPowerMultiple_unit_toSubmodule_obj_affine {X : Scheme.{u}} (I : X.IdealSheafData)
     (n : ℕ) (U : X.affineOpens) :
-    (((idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1) :
-        Submodule Γ(X, U.1) Γ(X, U.1)))
+    (((idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val) :
+        Submodule Γ(X, U.val) Γ(X, U.val)))
       = I.ideal U ^ n :=
   (idealPowerMultiple_toSubmodule_obj_affine I n
     (SheafOfModules.unit X.ringCatSheaf) U).trans (ideal_smul_top _)
@@ -95,7 +95,7 @@ lemma one_mem_idealPowerMultiple_of_le_idealComplement
   have hcov : Sieve.generate R ∈ Opens.grothendieckTopology X V := by
     intro x hx
     obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAV⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
     exact ⟨A, homOfLE hAV, ⟨A, 𝟙 _, homOfLE hAV, ⟨(⟨A, hA⟩ : X.affineOpens), rfl, hAV⟩, by simp⟩,
       hxA⟩
   have hR : R ≤ P.toSubmodule.toSubfunctor.sieveOfSection (1 : Γ(X, V)) := by
@@ -119,7 +119,7 @@ lemma complementUnitLift_spec {X : Scheme.{u}}
     (hV : V ≤ Stacks.LocalCohomology.idealComplement I) :
     (((idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).ι.val.app (op V)).hom
       (complementUnitLift I n V hV)) = (1 : Γ(X, V)) := by
-  show (show Γ(SheafOfModules.unit X.ringCatSheaf, V) from
+  change (show Γ(SheafOfModules.unit X.ringCatSheaf, V) from
       (1 : Γ(X, V))) = _
   rfl
 

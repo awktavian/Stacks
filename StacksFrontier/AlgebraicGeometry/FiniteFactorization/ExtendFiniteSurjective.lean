@@ -64,7 +64,7 @@ theorem exists_finite_surjective_extension {S V : Scheme.{u}}
   let I : Scheme := j.image
   have : QuasiCompact j := hjqc
   let πI : I ⟶ S := j.imageι ≫ π
-  let C : TopologicalSpace.Closeds S := ⟨(U : Set S)ᶜ, U.2.isClosed_compl⟩
+  let C : TopologicalSpace.Closeds S := ⟨(U : Set S)ᶜ, U.is_open'.isClosed_compl⟩
   let Z : Scheme := (Scheme.IdealSheafData.vanishingIdeal C).subscheme
   let k : Z ⟶ S := (Scheme.IdealSheafData.vanishingIdeal C).subschemeι
   let Y : ULift.{u, 0} Bool → Scheme
@@ -169,7 +169,7 @@ theorem exists_finite_surjective_extension {S V : Scheme.{u}}
     · rintro ⟨v, rfl⟩
       change g ((j.toImage ≫ Sigma.ι Y (.up true)) v) ∈ U
       rw [← Scheme.Hom.comp_apply, hcomp]
-      exact (f v).2
+      exact (f v).property
     · intro hx
       change g x ∈ U at hx
       cases hxy : (sigmaMk Y).symm x with

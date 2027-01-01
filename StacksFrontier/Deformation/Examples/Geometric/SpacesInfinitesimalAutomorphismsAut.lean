@@ -56,7 +56,7 @@ variable {Aε : ArtinianLocalAlgCat.{u, u, u} Λ k}
   {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
   {g : residueFieldObject.{u, u, u} Λ k ⟶ Aε} {e : Aε ⟶ residueFieldObject.{u, u, u} Λ k}
   (hpair : IsCanonicalDualNumberPair g e)
-  (i : x₀.1 ⟶ xε.1)
+  (i : x₀.val ⟶ xε.val)
 
 /-- The group `Hom_{𝒪_G}(e₀^*Ω_{X/k}, 𝒞_{G/X'})` acting on the lifts of `e₀ = π|_G`. -/
 abbrev SpaceLiftHom : Type _ :=
@@ -65,18 +65,18 @@ abbrev SpaceLiftHom : Type _ :=
         (subspaceInclusion B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)
           (topSubspace B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)) ≫
           spaceStructureMap B hΛ hSpec X hX toK)) ⟶
-    conormalModule B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
-      (spacePointSpecial B hΛ hSpec X hX toK xε.1)
+    conormalModule B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
+      (spacePointSpecial B hΛ hSpec X hX toK xε.val)
 
 /-- The lifts of `e₀ = π|_G` over `Spec k`. -/
 abbrev SpaceLifts : Type _ :=
-  TopLifts B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.1)
+  TopLifts B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.val)
     (spaceStructureMap B hΛ hSpec X hX toK) (spaceRetractionSpecial B hΛ hSpec X hX toK i)
     (spaceRetraction B hΛ hSpec X hX toK i)
 
 /-- The torsor of lifts, based at `π`. -/
 def spaceLiftsEquiv : SpaceLiftHom B hΛ hSpec X hX toK i ≃ SpaceLifts B hΛ hSpec X hX toK i :=
-  topLiftsEquiv B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.1)
+  topLiftsEquiv B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.val)
     (isFirstOrderThickening_spacePointSpecial B hΛ hSpec X hX toK hpair)
     (spaceStructureMap B hΛ hSpec X hX toK) (spaceRetractionSpecial B hΛ hSpec X hX toK i)
     (spaceRetraction B hΛ hSpec X hX toK i) (spaceRetractionSpecial_spec B hΛ hSpec X hX toK i)
@@ -84,20 +84,20 @@ def spaceLiftsEquiv : SpaceLiftHom B hΛ hSpec X hX toK i ≃ SpaceLifts B hΛ h
 /-- The self-map of the total space of a fibre automorphism, as a morphism of algebraic
 spaces. -/
 abbrev spaceAutHom (a : Aut xε) :
-    spaceTotalSpace B hΛ hSpec xε.1.left ⟶ spaceTotalSpace B hΛ hSpec xε.1.left :=
+    spaceTotalSpace B hΛ hSpec xε.val.left ⟶ spaceTotalSpace B hΛ hSpec xε.val.left :=
   ObjectProperty.homMk (spaceFiberAutMap B hΛ hSpec X hX toK a)
 
 /-- A self-map of `X'` fixing the special-fibre map restricts to the identity of `G`, as
 morphisms of algebraic spaces. -/
 theorem subspaceInclusion_comp_of_fixes
-    (c : spaceTotalSpace B hΛ hSpec xε.1.left ⟶ spaceTotalSpace B hΛ hSpec xε.1.left)
-    (hc : spaceSpecialMap B hΛ hSpec X hX toK xε.1 ≫ c.hom =
-      spaceSpecialMap B hΛ hSpec X hX toK xε.1) :
-    subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
-        (spacePointSpecial B hΛ hSpec X hX toK xε.1) ≫ c =
-      𝟙 _ ≫ subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
-        (spacePointSpecial B hΛ hSpec X hX toK xε.1) :=
-  ObjectProperty.hom_ext _ (spacePointSpecial_ι_comp_of_fixes B hΛ hSpec X hX toK xε.1 c.hom hc)
+    (c : spaceTotalSpace B hΛ hSpec xε.val.left ⟶ spaceTotalSpace B hΛ hSpec xε.val.left)
+    (hc : spaceSpecialMap B hΛ hSpec X hX toK xε.val ≫ c.hom =
+      spaceSpecialMap B hΛ hSpec X hX toK xε.val) :
+    subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
+        (spacePointSpecial B hΛ hSpec X hX toK xε.val) ≫ c =
+      𝟙 _ ≫ subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
+        (spacePointSpecial B hΛ hSpec X hX toK xε.val) :=
+  ObjectProperty.hom_ext _ (spacePointSpecial_ι_comp_of_fixes B hΛ hSpec X hX toK xε.val c.hom hc)
 
 /-- **The lift `a ≫ π` of a fibre automorphism `a`.** -/
 def spaceAutLift (a : Aut xε) : SpaceLifts B hΛ hSpec X hX toK i :=
@@ -127,60 +127,61 @@ def spaceAutToHom (a : Aut xε) : SpaceLiftHom B hΛ hSpec X hX toK i :=
 
 /-- The lift `θ · π` of the map `θ` attached to a fibre automorphism `a` is `a ≫ π`. -/
 theorem spaceLiftsEquiv_spaceAutToHom (a : Aut xε) :
-    (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i (spaceAutToHom B hΛ hSpec X hX toK hpair i a)).1 =
+    (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i
+        (spaceAutToHom B hΛ hSpec X hX toK hpair i a)).val =
       spaceAutHom B hΛ hSpec X hX toK a ≫ spaceRetraction B hΛ hSpec X hX toK i :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
 /-- The identity square of the special fibre. -/
 theorem subspaceInclusion_comp_id_special :
-    subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
-        (spacePointSpecial B hΛ hSpec X hX toK xε.1) ≫ 𝟙 _ =
-      𝟙 _ ≫ subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
-        (spacePointSpecial B hΛ hSpec X hX toK xε.1) :=
+    subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
+        (spacePointSpecial B hΛ hSpec X hX toK xε.val) ≫ 𝟙 _ =
+      𝟙 _ ≫ subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
+        (spacePointSpecial B hΛ hSpec X hX toK xε.val) :=
   (Category.comp_id _).trans (Category.id_comp _).symm
 
 /-- **Precomposition with a self-map over `Spec Aε` fixing `X` commutes with the action** on the
 lifts. -/
 theorem comp_derivationMove_spaceRetraction
-    (c : spaceTotalSpace B hΛ hSpec xε.1.left ⟶ spaceTotalSpace B hΛ hSpec xε.1.left)
-    (hcb : c.hom ≫ xε.1.left.toBase = xε.1.left.toBase)
-    (hc : spaceSpecialMap B hΛ hSpec X hX toK xε.1 ≫ c.hom =
-      spaceSpecialMap B hΛ hSpec X hX toK xε.1)
+    (c : spaceTotalSpace B hΛ hSpec xε.val.left ⟶ spaceTotalSpace B hΛ hSpec xε.val.left)
+    (hcb : c.hom ≫ xε.val.left.toBase = xε.val.left.toBase)
+    (hc : spaceSpecialMap B hΛ hSpec X hX toK xε.val ≫ c.hom =
+      spaceSpecialMap B hΛ hSpec X hX toK xε.val)
     (θ : SpaceLiftHom B hΛ hSpec X hX toK i)
-    (hac : subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
-        (spacePointSpecial B hΛ hSpec X hX toK xε.1) ≫ c ≫ spaceRetraction B hΛ hSpec X hX toK i =
+    (hac : subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
+        (spacePointSpecial B hΛ hSpec X hX toK xε.val) ≫ c ≫ spaceRetraction B hΛ hSpec X hX toK i =
       spaceRetractionSpecial B hΛ hSpec X hX toK i ≫
         subspaceInclusion B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)
           (topSubspace B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX))) :
-    c ≫ (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).1 =
-      derivationMove B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.1)
+    c ≫ (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).val =
+      derivationMove B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.val)
         (topSubspace B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX))
         (spaceRetractionSpecial B hΛ hSpec X hX toK i) (spaceStructureMap B hΛ hSpec X hX toK)
         (isFirstOrderThickening_spacePointSpecial B hΛ hSpec X hX toK hpair)
         (c ≫ spaceRetraction B hΛ hSpec X hX toK i) hac θ
         ((c ≫ spaceRetraction B hΛ hSpec X hX toK i) ≫ spaceStructureMap B hΛ hSpec X hX toK)
         rfl :=
-  comp_derivationMove_top B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.1)
+  comp_derivationMove_top B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.val)
     (isFirstOrderThickening_spacePointSpecial B hΛ hSpec X hX toK hpair)
     (spaceStructureMap B hΛ hSpec X hX toK) (spaceRetractionSpecial B hΛ hSpec X hX toK i)
     (spaceRetraction B hΛ hSpec X hX toK i) (spaceRetractionSpecial_spec B hΛ hSpec X hX toK i)
     c (subspaceInclusion_comp_of_fixes B hΛ hSpec X hX toK c hc)
     (subspaceInclusion_comp_id_special B hΛ hSpec X hX toK)
-    (conormalMap_spaceSpecialSubspace_eq_id B hΛ hSpec xε.1.left xε.1.hom.base c
+    (conormalMap_spaceSpecialSubspace_eq_id B hΛ hSpec xε.val.left xε.val.hom.base c
       (ObjectProperty.hom_ext _ hcb) _ _) θ hac
 
 /-- **`(θ₁ + θ₂) · π = θ₁ · (θ₂ · π)`**, with the outer action based at the lift `θ₂ · π`. -/
 theorem spaceLiftsEquiv_add (θ₁ θ₂ : SpaceLiftHom B hΛ hSpec X hX toK i) :
-    (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i (θ₁ + θ₂)).1 =
-      derivationMove B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.1)
+    (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i (θ₁ + θ₂)).val =
+      derivationMove B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.val)
         (topSubspace B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX))
         (spaceRetractionSpecial B hΛ hSpec X hX toK i) (spaceStructureMap B hΛ hSpec X hX toK)
         (isFirstOrderThickening_spacePointSpecial B hΛ hSpec X hX toK hpair)
-        (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ₂).1
-        (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ₂).2.1 θ₁
+        (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ₂).val
+        (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ₂).property.1 θ₁
         (spaceRetraction B hΛ hSpec X hX toK i ≫ spaceStructureMap B hΛ hSpec X hX toK)
-        (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ₂).2.2 :=
-  derivationMove_add B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.1)
+        (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ₂).property.2 :=
+  derivationMove_add B (Spec (.of Λ)) hΛ (spacePointSpecial B hΛ hSpec X hX toK xε.val)
     (topSubspace B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX))
     (spaceRetractionSpecial B hΛ hSpec X hX toK i) (spaceStructureMap B hΛ hSpec X hX toK)
     (isFirstOrderThickening_spacePointSpecial B hΛ hSpec X hX toK hpair)
@@ -200,74 +201,76 @@ theorem spaceAutToHom_mul (a b : Aut xε) :
   have hcomm := comp_derivationMove_spaceRetraction B hΛ hSpec X hX toK hpair i
     (spaceAutHom B hΛ hSpec X hX toK a) (spaceFiberAutMap_comp_toBase B hΛ hSpec X hX toK a)
     (spaceSpecialMap_comp_spaceFiberAutMap B hΛ hSpec X hX toK a)
-    (spaceAutToHom B hΛ hSpec X hX toK hpair i b) (spaceAutLift B hΛ hSpec X hX toK i a).2.1
+    (spaceAutToHom B hΛ hSpec X hX toK hpair i b) (spaceAutLift B hΛ hSpec X hX toK i a).property.1
   rw [hB] at hcomm
   refine Eq.trans ?_ (Eq.trans hcomm ?_)
   · rfl
   · exact derivationMove_congr_of_eq B (Spec (.of Λ)) hΛ _
       (isFirstOrderThickening_spacePointSpecial B hΛ hSpec X hX toK hpair) _ _ rfl
       (spaceLiftsEquiv_spaceAutToHom B hΛ hSpec X hX toK hpair i a).symm _ _
-      (spaceAutLift B hΛ hSpec X hX toK i a).2.2 _ _
+      (spaceAutLift B hΛ hSpec X hX toK i a).property.2 _ _
 
 /-! ### The automorphism attached to a map -/
 
 /-- The self-map of `X'` over `Spec Aε` attached to `θ`: the morphism into the pullback
 `X' = X ×_{Spec k} Spec Aε` with components `θ · π` and the structure morphism. -/
 def spaceSelfMapOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
-    xε.1.left.space ⟶ xε.1.left.space :=
+    xε.val.left.space ⟶ xε.val.left.space :=
   i.left.cartesian.lift
-    ((spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).1.hom ≫
-      spaceSpecialMap B hΛ hSpec X hX toK x₀.1)
-    xε.1.left.toBase (by
-      have hℓ := congrArg (fun m => m.hom) (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).2.2
-      change (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).1.hom ≫ toK =
+    ((spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).val.hom ≫
+      spaceSpecialMap B hΛ hSpec X hX toK x₀.val)
+    xε.val.left.toBase (by
+      have hℓ :=
+        congrArg (fun m => m.hom) (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).property.2
+      change (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).val.hom ≫ toK =
         (spaceRetraction B hΛ hSpec X hX toK i).hom ≫ toK at hℓ
-      calc ((spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).1.hom ≫
-            spaceSpecialMap B hΛ hSpec X hX toK x₀.1) ≫ x₀.1.left.toBase
-          = (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).1.hom ≫
-              (toK ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.1.hom.base)) :=
+      calc ((spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).val.hom ≫
+            spaceSpecialMap B hΛ hSpec X hX toK x₀.val) ≫ x₀.val.left.toBase
+          = (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).val.hom ≫
+              (toK ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.val.hom.base)) :=
             (Category.assoc _ _ _).trans
-              (congrArg (_ ≫ ·) (spaceSpecialMap_isPullback B hΛ hSpec X hX toK x₀.1).w)
+              (congrArg (_ ≫ ·) (spaceSpecialMap_isPullback B hΛ hSpec X hX toK x₀.val).w)
         _ = (spaceRetraction B hΛ hSpec X hX toK i).hom ≫
-              (toK ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.1.hom.base)) :=
+              (toK ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.val.hom.base)) :=
             (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hℓ).trans (Category.assoc _ _ _))
         _ = _ := spaceRetraction_comp_toK B hΛ hSpec X hX toK i)
 
 /-- The self-map of `X'` attached to `θ` lies over `Spec Aε`. -/
 theorem spaceSelfMapOfHom_comp_toBase (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
-    spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ ≫ xε.1.left.toBase = xε.1.left.toBase :=
+    spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ ≫ xε.val.left.toBase = xε.val.left.toBase :=
   i.left.cartesian.lift_snd _ _ _
 
 /-- The self-map of `X'` attached to `θ`, followed by the retraction `π`, is `θ · π`. -/
 theorem spaceSelfMapOfHom_comp_retraction (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
     spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ ≫ (spaceRetraction B hΛ hSpec X hX toK i).hom =
-      (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).1.hom := by
+      (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).val.hom := by
   have := isIso_spaceSpecialMap_of_residueFieldObject B hΛ hSpec X hX toK x₀
-  show spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ ≫ i.left.map ≫
-    inv (spaceSpecialMap B hΛ hSpec X hX toK x₀.1) = _
+  change spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ ≫ i.left.map ≫
+    inv (spaceSpecialMap B hΛ hSpec X hX toK x₀.val) = _
   rw [← Category.assoc, spaceSelfMapOfHom, IsPullback.lift_fst, Category.assoc,
     IsIso.hom_inv_id, Category.comp_id]
 
 /-- The self-map attached to `θ` fixes the special-fibre map. -/
 theorem spaceSpecialMap_comp_spaceSelfMapOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
-    spaceSpecialMap B hΛ hSpec X hX toK xε.1 ≫ spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ =
-      spaceSpecialMap B hΛ hSpec X hX toK xε.1 := by
-  have hG : (spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι ≫
+    spaceSpecialMap B hΛ hSpec X hX toK xε.val ≫ spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ =
+      spaceSpecialMap B hΛ hSpec X hX toK xε.val := by
+  have hG : (spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι ≫
       spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ =
-      (spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι := by
+      (spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι := by
     refine spaceTotal_hom_ext B hΛ hSpec X hX toK i ?_ ?_
     · rw [Category.assoc, spaceSelfMapOfHom_comp_retraction]
-      exact congrArg (fun m => m.hom) ((spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).2.1.trans
-        (spaceRetractionSpecial_spec B hΛ hSpec X hX toK i).symm)
+      exact congrArg (fun m => m.hom)
+        ((spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).property.1.trans
+          (spaceRetractionSpecial_spec B hΛ hSpec X hX toK i).symm)
     · rw [Category.assoc, spaceSelfMapOfHom_comp_toBase]
   rw [← spaceSpecialMapToSpecial_ι, Category.assoc, hG]
 
 /-- The self-map of `θ`, followed by `π`, is `θ · π`, as morphisms of algebraic spaces. -/
 theorem spaceSelfMapOfHom_lift (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
     (ObjectProperty.homMk (spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ) :
-        spaceTotalSpace B hΛ hSpec xε.1.left ⟶ spaceTotalSpace B hΛ hSpec xε.1.left) ≫
+        spaceTotalSpace B hΛ hSpec xε.val.left ⟶ spaceTotalSpace B hΛ hSpec xε.val.left) ≫
         spaceRetraction B hΛ hSpec X hX toK i =
-      (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).1 :=
+      (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).val :=
   ObjectProperty.hom_ext _ (spaceSelfMapOfHom_comp_retraction B hΛ hSpec X hX toK hpair i θ)
 
 /-- **`m_θ ≫ m_{θ'}` is `m_{θ' + θ}`**, after `π`: the action commutes with precomposition. -/
@@ -275,15 +278,15 @@ theorem spaceSelfMapOfHom_comp_comp_retraction (θ θ' : SpaceLiftHom B hΛ hSpe
     (spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ ≫
         spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ') ≫
         (spaceRetraction B hΛ hSpec X hX toK i).hom =
-      (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i (θ' + θ)).1.hom := by
-  let c : spaceTotalSpace B hΛ hSpec xε.1.left ⟶ spaceTotalSpace B hΛ hSpec xε.1.left :=
+      (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i (θ' + θ)).val.hom := by
+  let c : spaceTotalSpace B hΛ hSpec xε.val.left ⟶ spaceTotalSpace B hΛ hSpec xε.val.left :=
     ObjectProperty.homMk (spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ)
   have hcomm := comp_derivationMove_spaceRetraction B hΛ hSpec X hX toK hpair i c
     (spaceSelfMapOfHom_comp_toBase B hΛ hSpec X hX toK hpair i θ)
     (spaceSpecialMap_comp_spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ) θ'
     (by
       rw [spaceSelfMapOfHom_lift]
-      exact (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).2.1)
+      exact (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).property.1)
   refine (Category.assoc _ _ _).trans ?_
   rw [spaceSelfMapOfHom_comp_retraction]
   refine (congrArg (fun m => m.hom) hcomm).trans ?_
@@ -293,7 +296,7 @@ theorem spaceSelfMapOfHom_comp_comp_retraction (θ θ' : SpaceLiftHom B hΛ hSpe
       (spaceSelfMapOfHom_lift B hΛ hSpec X hX toK hpair i θ) _ _
       ((congrArg (· ≫ spaceStructureMap B hΛ hSpec X hX toK)
         (spaceSelfMapOfHom_lift B hΛ hSpec X hX toK hpair i θ)).trans
-        (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).2.2) _ _)
+        (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i θ).property.2) _ _)
 
 /-- `m_θ ≫ m_{-θ} = 𝟙`. -/
 theorem spaceSelfMapOfHom_comp_neg (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
@@ -302,7 +305,7 @@ theorem spaceSelfMapOfHom_comp_neg (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
   refine spaceTotal_hom_ext B hΛ hSpec X hX toK i ?_ ?_
   · rw [spaceSelfMapOfHom_comp_comp_retraction, neg_add_cancel, Category.id_comp]
     exact congrArg (fun m => m.hom) (topLiftsEquiv_zero B (Spec (.of Λ)) hΛ
-      (spacePointSpecial B hΛ hSpec X hX toK xε.1)
+      (spacePointSpecial B hΛ hSpec X hX toK xε.val)
       (isFirstOrderThickening_spacePointSpecial B hΛ hSpec X hX toK hpair)
       (spaceStructureMap B hΛ hSpec X hX toK) (spaceRetractionSpecial B hΛ hSpec X hX toK i)
       (spaceRetraction B hΛ hSpec X hX toK i) (spaceRetractionSpecial_spec B hΛ hSpec X hX toK i))
@@ -324,7 +327,7 @@ theorem isIso_spaceSelfMapOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
     spaceSelfMapOfHom_neg_comp B hΛ hSpec X hX toK hpair i θ⟩⟩
 
 /-- The endomorphism of the family of `xε` attached to `θ`. -/
-def spaceFamilyHomOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) : xε.1.left ⟶ xε.1.left where
+def spaceFamilyHomOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) : xε.val.left ⟶ xε.val.left where
   base := 𝟙 _
   map := spaceSelfMapOfHom B hΛ hSpec X hX toK hpair i θ
   cartesian := by
@@ -335,7 +338,7 @@ def spaceFamilyHomOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) : xε.1.left 
         (Category.comp_id _).symm⟩
 
 /-- The endomorphism of the point `xε` of the deformation category attached to `θ`. -/
-def spaceOverHomOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) : xε.1 ⟶ xε.1 :=
+def spaceOverHomOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) : xε.val ⟶ xε.val :=
   Over.homMk (spaceFamilyHomOfHom B hΛ hSpec X hX toK hpair i θ) (by
     apply FlatAlgebraicSpaceFamily.Hom.ext
     · exact Category.id_comp _
@@ -345,7 +348,7 @@ def spaceOverHomOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) : xε.1 ⟶ xε
 theorem spaceOverHomOfHom_isHomLift (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
     (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift (𝟙 Aε)
       (spaceOverHomOfHom B hΛ hSpec X hX toK hpair i θ) :=
-  IsHomLift.of_fac' _ (𝟙 Aε) _ xε.2 xε.2 (by
+  IsHomLift.of_fac' _ (𝟙 Aε) _ xε.property xε.property (by
     rw [Category.id_comp, eqToHom_trans, eqToHom_refl]
     rfl)
 
@@ -375,11 +378,12 @@ theorem spaceFiberHomOfHom_neg_comp (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :
 
 /-- **The fibre automorphism of `xε` attached to `θ`**: the self-map of `X'` over `Spec Aε` with
 `m ≫ π = θ · π`, whose inverse is attached to `-θ`. -/
-def spaceAutOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) : Aut xε where
-  hom := spaceFiberHomOfHom B hΛ hSpec X hX toK hpair i θ
-  inv := spaceFiberHomOfHom B hΛ hSpec X hX toK hpair i (-θ)
-  hom_inv_id := spaceFiberHomOfHom_comp_neg B hΛ hSpec X hX toK hpair i θ
-  inv_hom_id := spaceFiberHomOfHom_neg_comp B hΛ hSpec X hX toK hpair i θ
+def spaceAutOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) : Aut xε :=
+  Aut.of
+    { hom := spaceFiberHomOfHom B hΛ hSpec X hX toK hpair i θ
+      inv := spaceFiberHomOfHom B hΛ hSpec X hX toK hpair i (-θ)
+      hom_inv_id := spaceFiberHomOfHom_comp_neg B hΛ hSpec X hX toK hpair i θ
+      inv_hom_id := spaceFiberHomOfHom_neg_comp B hΛ hSpec X hX toK hpair i θ }
 
 /-- The map attached to the fibre automorphism of `θ` is `θ`. -/
 theorem spaceAutToHom_spaceAutOfHom (θ : SpaceLiftHom B hΛ hSpec X hX toK i) :

@@ -31,15 +31,15 @@ omit [Fintype k] in
 theorem injective_fieldValuedPoints_affineLine (K : Type u) [Field K] [Algebra k K] :
     Function.Injective fun v : fieldValuedPoints
         (Spec.map (CommRingCat.ofHom (algebraMap k (Polynomial k)))) K =>
-      (Spec.preimage v.1).hom Polynomial.X := by
+      (Spec.preimage v.val).hom Polynomial.X := by
   intro v w hvw
   have hk : ∀ u : fieldValuedPoints (Spec.map (CommRingCat.ofHom (algebraMap k (Polynomial k)))) K,
-      CommRingCat.ofHom (algebraMap k (Polynomial k)) ≫ Spec.preimage u.1 =
+      CommRingCat.ofHom (algebraMap k (Polynomial k)) ≫ Spec.preimage u.val =
         CommRingCat.ofHom (algebraMap k K) := fun u => by
     apply Spec.map_injective
     rw [Spec.map_comp, Spec.map_preimage]
-    exact u.2
-  have hφ : Spec.preimage v.1 = Spec.preimage w.1 := by
+    exact u.property
+  have hφ : Spec.preimage v.val = Spec.preimage w.val := by
     ext1
     refine Polynomial.ringHom_ext (fun a => ?_) hvw
     have h1 := congrArg (fun φ => φ.hom a) (hk v)
@@ -48,7 +48,7 @@ theorem injective_fieldValuedPoints_affineLine (K : Type u) [Field K] [Algebra k
       Polynomial.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply] at h1 h2
     rw [h1, h2]
   apply Subtype.ext
-  rw [← Spec.map_preimage v.1, ← Spec.map_preimage w.1, hφ]
+  rw [← Spec.map_preimage v.val, ← Spec.map_preimage w.val, hφ]
 
 omit [Fintype k] in
 /-- A finite field has an extension of every degree `N > 0` in its own universe: the image of
@@ -76,23 +76,23 @@ public theorem finsum_residueDegree_le_of_isOpenImmersion_affineLine (p : ℕ) [
     (e : V ⟶ Spec (.of (Polynomial k))) [IsOpenImmersion e]
     (he : e ≫ Spec.map (CommRingCat.ofHom (algebraMap k (Polynomial k))) = f) (N : ℕ)
     (hN : 0 < N) :
-    (∑ᶠ (y : closedPoints V) (_ : residueDegree f y.1 ∣ N), (residueDegree f y.1 : ℝ)) ≤
+    (∑ᶠ (y : closedPoints V) (_ : residueDegree f y.val ∣ N), (residueDegree f y.val : ℝ)) ≤
       (Fintype.card k : ℝ) ^ N := by
   classical
   obtain ⟨K, _, _, _, hfin⟩ := exists_finite_extension_finrank_eq (k := k) p N hN
-  have hS : {y : closedPoints V | residueDegree f y.1 ∣ N}.Finite :=
+  have hS : {y : closedPoints V | residueDegree f y.val ∣ N}.Finite :=
     (finite_setOf_closedPoints_residueDegree_le f N).subset fun y hy => Nat.le_of_dvd hN hy
-  show ∑ᶠ y ∈ {y : closedPoints V | residueDegree f y.1 ∣ N}, (residueDegree f y.1 : ℝ) ≤ _
+  change ∑ᶠ y ∈ {y : closedPoints V | residueDegree f y.val ∣ N}, (residueDegree f y.val : ℝ) ≤ _
   rw [finsum_mem_eq_finite_toFinset_sum _ hS]
   have hset : hS.toFinset = (closedPointsDegreeLE f (Module.finrank k K)).filter
-      (fun x => residueDegree f x.1 ∣ Module.finrank k K) := by
+      (fun x => residueDegree f x.val ∣ Module.finrank k K) := by
     ext y
-    simp only [Set.Finite.mem_toFinset, Set.mem_setOf_eq, Finset.mem_filter, closedPointsDegreeLE,
+    simp only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, Finset.mem_filter, closedPointsDegreeLE,
       hfin]
     exact ⟨fun h => ⟨Nat.le_of_dvd hN h, h⟩, fun h => h.2⟩
   rw [hset, ← Nat.cast_sum, ← natCard_fieldValuedPoints f K]
   have hinjV : Function.Injective fun u : fieldValuedPoints f K =>
-      (⟨u.1 ≫ e, by rw [Category.assoc, he]; exact u.2⟩ : fieldValuedPoints
+      (⟨u.val ≫ e, by rw [Category.assoc, he]; exact u.property⟩ : fieldValuedPoints
         (Spec.map (CommRingCat.ofHom (algebraMap k (Polynomial k)))) K) :=
     fun u u' h => Subtype.ext ((cancel_mono e).1 (congrArg Subtype.val h))
   have hinjA := injective_fieldValuedPoints_affineLine (k := k) K

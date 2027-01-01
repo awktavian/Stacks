@@ -221,7 +221,7 @@ theorem memberFunctorOfLawsV_map_apply {obj : (MemberSite B S hS Yi f hf)ᵒᵖ 
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-! ### The laws at a descent datum, at the reading through the two named factors -/
 

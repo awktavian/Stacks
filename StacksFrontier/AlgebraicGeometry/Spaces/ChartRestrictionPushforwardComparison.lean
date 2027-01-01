@@ -108,7 +108,7 @@ section ChartSectionNaturality
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- **The chart component of the unit of the Stacks 03D7 adjunction is natural in the diagram of
 étale scheme charts**: restricting the chart of `Y` and the chart of `X` compatibly commutes with
@@ -120,9 +120,9 @@ diagram, which is what a family of components indexed by charts needs in order t
 of sheaves.  It is the `naturality` field of
 `AlgebraicGeometry.Space.modulePullbackChartFMap`, whose values are the chart components. -/
 theorem modulePullbackChartSection_naturality
-    (d d' : ChartDiagram B S hS X.1 Y.1 f.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
-    (hcond : (SmallEtale.toOver B S hS X.1).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS Y.1).map j)
+    (d d' : ChartDiagram B S hS X.obj Y.obj f.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
+    (hcond : (SmallEtale.toOver B S hS X.obj).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS Y.obj).map j)
     (s : M.val.obj (op d.V)) :
     modulePullbackChartSection B S hS f M d' (M.val.map j.op s) =
       ((modulePullback B S hS f).obj M).val.map i.op
@@ -177,8 +177,8 @@ section ChartOpen
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Z : AlgebraicSpaces B S hS} (a : X ⟶ Z)
-    (V : SmallEtale B S hS Z.1) (W : SmallEtale B S hS X.1)
-    (g : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Z.1).obj V)
+    (V : SmallEtale B S hS Z.obj) (W : SmallEtale B S hS X.obj)
+    (g : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Z.obj).obj V)
     (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom)
 
 /-- The restriction of `g` to the preimage of a Zariski open `O` of the chart of `Z`, as a
@@ -207,7 +207,7 @@ theorem chartOpenDiagramHom_comp_ι (O : (etaleChartScheme B S hS V).Opens) :
 `Z`**: the chart `O` cuts out of `V` below, the chart `g⁻¹O` cuts out of `W` above, and the
 restriction of `g` between them. -/
 def chartOpenDiagram (O : (etaleChartScheme B S hS V).Opens) :
-    ChartDiagram B S hS X.1 Z.1 a.hom where
+    ChartDiagram B S hS X.obj Z.obj a.hom where
   U := (chartOpens B S hS W).obj ((BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ O)
   V := (chartOpens B S hS V).obj O
   g := chartOpenDiagramHom B S hS V W g O
@@ -223,12 +223,12 @@ This is the hypothesis under which
 `AlgebraicGeometry.Space.modulePullbackChartSection_naturality` applies to the chart diagrams of
 two nested opens. -/
 theorem chartOpenDiagram_restriction {O O' : (etaleChartScheme B S hS V).Opens} (i : O' ⟶ O) :
-    (SmallEtale.toOver B S hS X.1).map ((chartOpens B S hS W).map
+    (SmallEtale.toOver B S hS X.obj).map ((chartOpens B S hS W).map
         ((TopologicalSpace.Opens.map
           ((BigFppfOver.toScheme B S hS).map g).base).map i)) ≫
         (chartOpenDiagram B S hS a V W g hg O).g =
       (chartOpenDiagram B S hS a V W g hg O').g ≫
-        (SmallEtale.toOver B S hS Z.1).map ((chartOpens B S hS V).map i) := by
+        (SmallEtale.toOver B S hS Z.obj).map ((chartOpens B S hS V).map i) := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
   exact homOfLE_comp_resLE ((BigFppfOver.toScheme B S hS).map g) i
@@ -247,19 +247,19 @@ vertical morphism is the restriction of `g` to the preimage of `O`, so this is
 theorem chartRestrictionPushforward_scalars (O : (etaleChartScheme B S hS V).Opens)
     (r : (etaleChartScheme B S hS V).ringCatSheaf.obj.obj (op O)) :
     chartDiagramRestrict B S hS a (chartOpenDiagram B S hS a V W g hg O)
-        (((chartRestrictionRingHom B S hS Z.2 V).app (op O)).hom r) =
-      ((chartRestrictionRingHom B S hS X.2 W).app
+        (((chartRestrictionRingHom B S hS Z.property V).app (op O)).hom r) =
+      ((chartRestrictionRingHom B S hS X.property W).app
           (op ((BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ O))).hom
         ((((Scheme.Hom.toRingCatSheafHom
             ((BigFppfOver.toScheme B S hS).map g)).hom.app (op O)).hom r :
           (etaleChartScheme B S hS W).ringCatSheaf.obj.obj
             (op ((BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ O))) : _) := by
   have hsource : chartDiagramRestrict B S hS a (chartOpenDiagram B S hS a V W g hg O)
-      (((chartRestrictionRingHom B S hS Z.2 V).app (op O)).hom r) =
+      (((chartRestrictionRingHom B S hS Z.property V).app (op O)).hom r) =
       ((((BigFppfOver.toScheme B S hS).map g).resLE O
           ((BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ O) le_rfl).appTop).hom
         ((O.topIso.inv).hom r) := rfl
-  have htarget : ((chartRestrictionRingHom B S hS X.2 W).app
+  have htarget : ((chartRestrictionRingHom B S hS X.property W).app
           (op ((BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ O))).hom
         ((((Scheme.Hom.toRingCatSheafHom
             ((BigFppfOver.toScheme B S hS).map g)).hom.app (op O)).hom r :
@@ -273,7 +273,7 @@ theorem chartRestrictionPushforward_scalars (O : (etaleChartScheme B S hS V).Ope
 
 /-! ### The morphism of sheaves of modules -/
 
-variable (G : Modules.{u, u} B S hS Z.1 Z.2)
+variable (G : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- **The morphism of sheaves of modules `G|_V ⟶ g_*((a^*G)|_W)`**, on the unsheafified reading
 `AlgebraicGeometry.Space.chartRestrictionSheaf` of the chart restriction.
@@ -303,7 +303,7 @@ def chartRestrictionPushforwardHom :
           (chartOpenDiagram B S hS a V W g hg O.unop) x.down y.down)
     · intro m x
       refine congrArg ULift.up (Eq.trans ?_ (congrArg
-        (fun c : chartRing B S hS X.1 X.2
+        (fun c : chartRing B S hS X.obj X.property
             (chartOpenDiagram B S hS a V W g hg O.unop).U ↦
           c • modulePullbackChartSection B S hS a G
             (chartOpenDiagram B S hS a V W g hg O.unop) x.down)
@@ -342,9 +342,9 @@ It is the morphism whose absence was recorded in the implementation notes of
 `AlgebraicGeometry.Space.restrictToChartBaseChangeIso` is a morphism of this type, and there was
 nothing independently given for it to be proved equal to. -/
 def restrictToChartPushforwardHom :
-    restrictToChart B S hS Z.2 G V ⟶
+    restrictToChart B S hS Z.property G V ⟶
       (Scheme.Modules.pushforward ((BigFppfOver.toScheme B S hS).map g)).obj
-        (restrictToChart B S hS X.2 ((modulePullback B S hS a).obj G) W) :=
+        (restrictToChart B S hS X.property ((modulePullback B S hS a).obj G) W) :=
   (restrictToChartIsoChartRestrictionSheaf B S hS Z G V).hom ≫
     chartRestrictionPushforwardHom B S hS a V W g hg G ≫
       (Scheme.Modules.pushforward ((BigFppfOver.toScheme B S hS).map g)).map

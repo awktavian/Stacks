@@ -252,12 +252,12 @@ private theorem resPiece_localization (A : SheafGradedAlgebra S) (hU : IsAffineO
   refine ⟨fun y => ?_, fun a ha => ?_⟩
   · obtain ⟨⟨a, m⟩, hm⟩ :=
       IsLocalizedModule.surj (Submonoid.powers f) (restrictₗ (A.piece (n : ℤ)) hVU) y
-    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp m.2
+    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp m.property
     exact ⟨a, k, by rw [hk]; exact hm⟩
   · obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq
       (S := Submonoid.powers f) (f := restrictₗ (A.piece (n : ℤ)) hVU) (x₁ := a) (x₂ := 0)
       (by rw [map_zero]; exact ha)
-    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp c.2
+    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp c.property
     exact ⟨k, by rw [hk]; exact hc.trans (smul_zero _)⟩
 
 /-- **Degreewise surjectivity.** A homogeneous section over a basic open becomes, after
@@ -384,7 +384,7 @@ public noncomputable def toGradedAlgebra : RelativeProj.GradedAlgebra S where
     rw [A.resRingHom_comp hUV hVW]
     rfl
   res_str h r := A.resRingHom_strHom h r
-  isLocalization U f := A.isLocalization_strHom U.2 f rfl (S.basicOpen_le f)
+  isLocalization U f := A.isLocalization_strHom U.property f rfl (S.basicOpen_le f)
 
 end SheafGradedAlgebra
 

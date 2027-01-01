@@ -79,7 +79,7 @@ comparison.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
 universe v u w v' u' w' v'' u'' w'' v''' u''' w'''
@@ -88,7 +88,7 @@ namespace Deformation.ToposThickening
 
 section Thickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -109,8 +109,8 @@ namespace MorphismOfThickenings
 
 section IdealMap
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w'}}
-  {S : RingedTopos.{v'', u'', w''}} {S' : RingedTopos.{v''', u''', w'''}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w'}}
+  {S : RingedSite.{u'', v'', w''}} {S' : RingedSite.{u''', v''', w'''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w'})]
   [S.J.HasSheafCompose (forget RingCat.{w''})] [S'.J.HasSheafCompose (forget RingCat.{w'''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

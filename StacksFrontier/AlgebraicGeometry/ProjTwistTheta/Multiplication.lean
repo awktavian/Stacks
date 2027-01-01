@@ -38,7 +38,8 @@ compatibility: the comparison on sections is multiplicative.
 
 Four identifications were checked, and all four hold by `rfl`, so no bridge is needed between
 the ringed-space vocabulary in which Tag 01CD is proved and the scheme vocabulary in which the
-Proj statements are stated: the structure sheaf of a scheme read as a sheaf of rings is the structure
+Proj statements are stated: the structure sheaf of a scheme read as a sheaf of rings is the
+structure
 sheaf of its underlying ringed space read the same way; the morphism of sheaves of rings that
 `CategoryTheory.SheafOfModules.pushforward` consumes is the same on both sides; hence
 `AlgebraicGeometry.Scheme.Modules.pullback` of a morphism of schemes *is*
@@ -61,11 +62,10 @@ the comparison on sections is multiplicativity of the fibre comparison, which is
 
 ## Implementation notes
 
-The uniqueness principle is the sheafification adjunction with
-`CategoryTheory.Adjunction.homEquiv_unit` applied as a *term* on each side rather than by
-`rw`: after `refine ... .injective ?_` the goal mentions the tensor product through its own
-definition, and a rewrite fails its motive check because the category instance on the
-sheafification is reached by a different route than the one on the tensor product.
+The uniqueness principle is `Stacks.SheafOfModules.Tensor.sheafification_hom_ext`, the
+injectivity of the adjoint transpose for the sealed sheafification through which the tensor
+product is defined, combined with `PresheafOfModules.tensorObj_hom_ext` on the objectwise
+tensor product.
 
 ## What is not done
 
@@ -115,10 +115,8 @@ namespace Stacks.AlgebraicGeometry.ProjTwistTheta
 
 universe u w w'
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-  TopCat.Presheaf.IsSheaf
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### Morphisms out of a tensor product of sheaves of modules -/
 
@@ -139,7 +137,7 @@ public theorem tensorSheaf_hom_ext {X : RingedSpace.{u, u}}
         (β.val.app U).hom
           (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X F G U (x ⊗ₜ y))) :
     α = β := by
-  refine PresheafOfModules.sheafification_hom_ext
+  refine Stacks.SheafOfModules.Tensor.sheafification_hom_ext
     (PresheafOfModules.tensorObj_hom_ext fun U x y => ?_)
   exact h U x y
 
@@ -213,9 +211,9 @@ public theorem twistPushforwardMap_mul_val (ψ : 𝒜 →+*ᵍ ℬ) (n m : ℤ)
         (((twistMultiplicationMap 𝒜 n m).val.app (.op U)).hom
           (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
             (AlgebraicGeometry.Proj 𝒜).toRingedSpace
-            (twistingSheaf 𝒜 n) (twistingSheaf 𝒜 m) (.op U) (s ⊗ₜ t)))).1 z =
-      (((twistPushforwardMap 𝒜 ℬ ψ n).val.app (.op U)).hom' s).1 z *
-        (((twistPushforwardMap 𝒜 ℬ ψ m).val.app (.op U)).hom' t).1 z := by
+            (twistingSheaf 𝒜 n) (twistingSheaf 𝒜 m) (.op U) (s ⊗ₜ t)))).val z =
+      (((twistPushforwardMap 𝒜 ℬ ψ n).val.app (.op U)).hom' s).val z *
+        (((twistPushforwardMap 𝒜 ℬ ψ m).val.app (.op U)).hom' t).val z := by
   refine Eq.trans (twistPushforwardMap_app_val 𝒜 ℬ ψ (n + m) (.op U) _ z) ?_
   refine Eq.trans (congrArg (twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z))
     (Stacks.AlgebraicGeometry.TwistTensor.twistMultiplicationMap_tmul 𝒜 n m U s t

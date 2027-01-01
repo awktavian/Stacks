@@ -88,7 +88,7 @@ variable {Y T : Scheme.{u}} (π : Y ⟶ T)
 
 /-- Invertibility in the sense of Stacks, transported to the `AlgebraicGeometry` notion. -/
 private theorem isInvertible_sheaf_of_stacks {Z : Scheme.{u}} {L : Z.Modules}
-    (hL : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L) :
+    (hL : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L) :
     SheafOfModules.IsInvertible Z.sheaf.obj Z.ringCatSheaf.property L :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp hL
 
@@ -122,7 +122,7 @@ theorem isFiniteLocallyFreeOfRank_of_fiber (D : Y.IdealSheafData)
 
 /-- **The class of the zero scheme of a regular section is the class of the module.** -/
 theorem picardClass_zeroScheme {Z : Scheme.{u}} (L : Z.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L)
+    (hL : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L)
     [SheafOfModules.IsInvertible Z.sheaf.obj Z.ringCatSheaf.property L] (s : Γ(L, ⊤))
     [Stacks.Divisors.IsEffectiveCartierDivisor (Stacks.Divisors.zeroScheme Z L s)] :
     Stacks.Divisors.picardClass (Stacks.Divisors.zeroScheme Z L s) =
@@ -163,7 +163,7 @@ theorem exists_relativeEffectiveCartierDivisor_picardClass_eq {k : Type u} [Fiel
     (Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace
       (c + schemePullbackClass π n)).obj
   have hL : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-      (pullback f T.hom).ringCatSheaf.2 L :=
+      (pullback f T.hom).ringCatSheaf.property L :=
     (Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace
       (c + schemePullbackClass π n)).property
   have hvan : ∀ t : T.left, ∃ V : T.left.Opens, IsAffineOpen V ∧ t ∈ V ∧ ∀ p : ℕ, 0 < p →
@@ -269,7 +269,7 @@ theorem exists_linearMap_of_iso (L : Y.Modules)
         (Scheme.Modules.Hom.app e.hom ⊤ (1 : Γ(T, ⊤)))) = (1 : Γ(T, V)) := by
     have hnat := PresheafOfModules.naturality_apply e.hom.val (homOfLE (le_top : V ≤ ⊤)).op
       (1 : Γ(T, ⊤))
-    show Scheme.Modules.Hom.app e.inv V
+    change Scheme.Modules.Hom.app e.inv V
       (((Scheme.Modules.pushforward π).obj L).presheaf.map (homOfLE (le_top : V ≤ ⊤)).op
         (Scheme.Modules.Hom.app e.hom ⊤ (1 : Γ(T, ⊤)))) = (1 : Γ(T, V))
     have h1 : ((Scheme.Modules.pushforward π).obj L).presheaf.map (homOfLE (le_top : V ≤ ⊤)).op
@@ -289,7 +289,7 @@ open Stacks.Picard in
 `[ℒ] + π^*m` is the zero scheme of `e(1)`**, for `𝒪_T ≅ π_*ℒ`, as soon as it does not contain any
 fibre. -/
 theorem comap_eq_comap_zeroScheme [IsProper π] [Flat π] (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L)
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L)
     [SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.property L]
     (e : (SheafOfModules.unit T.ringCatSheaf : T.Modules) ≅ (Scheme.Modules.pushforward π).obj L)
     {V : T.Opens} (hV : IsAffineOpen V) (hne : ∀ t ∈ V, Nonempty (π.fiber t))
@@ -304,7 +304,7 @@ theorem comap_eq_comap_zeroScheme [IsProper π] [Flat π] (L : Y.Modules)
   set s := Scheme.Modules.Hom.app e.hom ⊤ (1 : Γ(T, ⊤))
   set MZ : Y.Modules :=
     (Stacks.Picard.picardRepresentative Y.toRingedSpace (Stacks.Divisors.picardClass Z)).obj
-  have hMZ : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 MZ :=
+  have hMZ : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property MZ :=
     (Stacks.Picard.picardRepresentative Y.toRingedSpace (Stacks.Divisors.picardClass Z)).property
   have := isInvertible_sheaf_of_stacks hMZ
   obtain ⟨eZ⟩ := (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _
@@ -324,7 +324,7 @@ theorem comap_eq_comap_zeroScheme [IsProper π] [Flat π] (L : Y.Modules)
     refine (pullbackClass_classOf ι.toLRSHom.toShHom MZ hMZ).symm.trans (Eq.trans ?_
       (pullbackClass_classOf ι.toLRSHom.toShHom L hL))
     refine Eq.trans ?_ hcl
-    show schemePullbackClass ι _ = schemePullbackClass ι _
+    change schemePullbackClass ι _ = schemePullbackClass ι _
     rw [classOf_picardRepresentative]
   obtain ⟨φ⟩ := (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ hιM hιL).1 hcl'
   set F := (Scheme.Modules.pullback ι).obj L
@@ -365,7 +365,7 @@ theorem comap_eq_comap_zeroScheme [IsProper π] [Flat π] (L : Y.Modules)
     apply hτt
     refine (Stacks.AlgebraicGeometry.ProperFlatGlobalSections.pullbackSectionsBaseₗ_top_apply
       _ fV _ _ F _ τ).symm.trans (h1.trans ?_)
-    show ((residueOfMem t ht).hom (ℓ τ) • (Stacks.Cech.pullbackSectionsBaseₗ
+    change ((residueOfMem t ht).hom (ℓ τ) • (Stacks.Cech.pullbackSectionsBaseₗ
       (fiberιOfMem π t ht) F (residueOfMem t ht).hom fV (π.fiberToSpecResidueField t)
       (fun W => Stacks.Cech.baseRingHom_comp_app _ fV _ _ hsq W) ⊤)
         (pullbackGlobalSections ι L s) : Γ((Scheme.Modules.pullback (fiberιOfMem π t ht)).obj F,
@@ -386,7 +386,7 @@ open Stacks.Picard in
 /-- **A divisor of class `[ℒ] + π^*m` containing no fibre is the zero scheme of `e(1)`**, for
 `𝒪_T ≅ π_*ℒ` and `π` proper and flat with nonempty fibres. -/
 theorem eq_zeroScheme_of_picardClass_eq [IsProper π] [Flat π] (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L)
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L)
     [SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.property L]
     (e : (SheafOfModules.unit T.ringCatSheaf : T.Modules) ≅ (Scheme.Modules.pushforward π).obj L)
     (hne : ∀ t : T, Nonempty (π.fiber t))
@@ -437,7 +437,7 @@ theorem eq_of_abelClass_eq (T : Over (Spec (.of k)))
   have : SmoothOfRelativeDimension 1 π := smoothOfRelativeDimension_one_pullback_snd f T.hom
   obtain ⟨n', hn'⟩ := hZZ'
   obtain ⟨n, ⟨e⟩⟩ := exists_iso_unit_pushforward_picardRepresentative π (abelClass f Z) hZ
-  have hL : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2
+  have hL : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.property
       (Stacks.Picard.picardRepresentative (bc f T).toRingedSpace
         (abelClass f Z + schemePullbackClass π n)).obj :=
     (Stacks.Picard.picardRepresentative (bc f T).toRingedSpace
@@ -460,11 +460,11 @@ theorem eq_of_abelClass_eq (T : Over (Spec (.of k)))
   have : Stacks.Divisors.IsEffectiveCartierDivisor I := Z.isRelativeEffectiveCartierDivisor.1
   have : Stacks.Divisors.IsEffectiveCartierDivisor I' := Z'.isRelativeEffectiveCartierDivisor.1
   have h1 := eq_zeroScheme_of_picardClass_eq π _ hL e hne I (hfib Z) (-n) (by
-    show abelClass f Z = _
+    change abelClass f Z = _
     rw [hclL, add_assoc, ← schemePullbackClass_add, add_neg_cancel]
     exact (add_zero _).symm.trans (congrArg _ (map_zero (schemePullbackClassHom π)).symm))
   have h2 := eq_zeroScheme_of_picardClass_eq π _ hL e hne I' (hfib Z') (n' - n) (by
-    show abelClass f Z' = _
+    change abelClass f Z' = _
     rw [hn', hclL, add_assoc, ← schemePullbackClass_add, add_sub_cancel])
   exact Stacks.Hilbert.HilbertFamily.ext (h1.trans h2.symm)
 

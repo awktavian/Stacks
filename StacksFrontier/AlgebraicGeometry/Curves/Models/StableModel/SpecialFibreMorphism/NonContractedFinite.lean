@@ -52,30 +52,30 @@ theorem isFinite_of_forall_genericPointsOne_exists_ne {X' X : Scheme.{u}} (f : X
   have hT1 : T1Space (f.base ⁻¹' {y}) := by
     rw [t1Space_iff_specializes_imp_eq]
     intro a b hab
-    have hab' : a.1 ⤳ b.1 := hab.map continuous_subtype_val
+    have hab' : a.val ⤳ b.val := hab.map continuous_subtypeVal
     by_contra hne
-    have hne' : a.1 ≠ b.1 := fun h => hne (Subtype.ext h)
+    have hne' : a.val ≠ b.val := fun h => hne (Subtype.ext h)
     -- a non-closed point is the generic point of a one-dimensional component
     have hgen : ∀ x : X', ¬ IsClosed ({x} : Set X') → x ∈ genericPointsOne X' := fun x hx =>
       by_contra fun h => hx (isClosed_singleton_of_notMem_genericPointsOne hdim h)
-    have ha : a.1 ∈ genericPointsOne X' := hgen _ fun hcl => hne'
+    have ha : a.val ∈ genericPointsOne X' := hgen _ fun hcl => hne'
       (Set.mem_singleton_iff.mp (hcl.closure_eq ▸ specializes_iff_mem_closure.mp hab')).symm
     -- `b` is closed
-    have hb : IsClosed ({b.1} : Set X') := by
+    have hb : IsClosed ({b.val} : Set X') := by
       by_contra hb
       have hbg := hgen _ hb
-      have hcomp : closure ({b.1} : Set X') ∈ irreducibleComponents X' :=
+      have hcomp : closure ({b.val} : Set X') ∈ irreducibleComponents X' :=
         (mem_genericPointsOne_iff.mp hbg).1
-      have hsub : closure ({b.1} : Set X') ⊆ closure ({a.1} : Set X') :=
+      have hsub : closure ({b.val} : Set X') ⊆ closure ({a.val} : Set X') :=
         specializes_iff_closure_subset.mp hab'
-      have hsup := hcomp.2 (isIrreducible_singleton (x := a.1)).closure hsub
+      have hsup := hcomp.2 (isIrreducible_singleton (x := a.val)).closure hsub
       exact hne' (hab'.antisymm (specializes_iff_closure_subset.mpr hsup)).eq
     -- so `y` is closed, and `f` maps the closure of `a` to `y`
     have hy : IsClosed ({y} : Set X) := by
-      simpa [show f.base b.1 = y from b.2] using f.isClosedMap _ hb
-    obtain ⟨z, hz, hzne⟩ := hnc a.1 ha
-    have hfz : f.base a.1 ⤳ f.base z := (specializes_iff_mem_closure.mpr hz).map f.continuous
-    rw [show f.base a.1 = y from a.2] at hfz hzne
+      simpa [show f.base b.val = y from b.property] using f.isClosedMap _ hb
+    obtain ⟨z, hz, hzne⟩ := hnc a.val ha
+    have hfz : f.base a.val ⤳ f.base z := (specializes_iff_mem_closure.mpr hz).map f.continuous
+    rw [show f.base a.val = y from a.property] at hfz hzne
     exact hzne (Set.mem_singleton_iff.mp (hy.closure_eq ▸ specializes_iff_mem_closure.mp hfz))
   have : T1Space (f.fiber y) := (f.fiberHomeo y).isEmbedding.t1Space
   simpa using Stacks.Topology.Dimension.topologicalKrullDim_le_zero_of_quasiSober_of_t1Space
@@ -90,8 +90,8 @@ of degree zero; but an ample module has positive degree on `E` ([Stacks, Tag 0B5
 theorem isFinite_of_pullback_iso_of_isAmple (k : Type u) [Field k] {X' X : Scheme.{u}}
     (g : X' ⟶ Spec (.of k)) [IsProper g] (hdim : topologicalKrullDim X' ≤ 1)
     (f : X' ⟶ X) [IsProper f] (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (L₀ : X'.Modules)
-    [SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2 L₀]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (L₀ : X'.Modules)
+    [SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property L₀]
     (hL₀ : Scheme.Modules.IsAmple X' L₀) (e : (Scheme.Modules.pullback f).obj L ≅ L₀) :
     IsFinite f := by
   refine f.isFinite_of_forall_genericPointsOne_exists_ne hdim fun ξ hξ => ?_

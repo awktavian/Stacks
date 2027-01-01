@@ -337,7 +337,7 @@ shift. This is the membership in `CategoryTheory.CatCenter.shiftSubalgebra` that
 `ModuleCat.centerToShiftCenterDerived` establishes, read as compatibility with the shift. -/
 lemma commShift_centerToCatCenterDerived (a : Subalgebra.center R A) :
     NatTrans.CommShift (centerToCatCenterDerived R A a).asHom ℤ :=
-  (CatCenter.mem_shiftSubalgebra_iff_commShift _).1 (centerToShiftCenterDerived R A a).2
+  (CatCenter.mem_shiftSubalgebra_iff_commShift _).1 (centerToShiftCenterDerived R A a).property
 
 /-- **The central element of `A` attached to a central element of `D(A)`.** The functor placing a
 module in degree zero is fully faithful, so the components of a central element of the derived
@@ -461,8 +461,8 @@ theorem exists_app_single_eq
       (centerToCatCenterDerived R A a).app ((singleFunctor (ModuleCat.{u} A) n).obj M) =
         (z : CatCenter (DerivedCategory (ModuleCat.{u} A))).app
           ((singleFunctor (ModuleCat.{u} A) n).obj M) :=
-  ⟨derivedCenterValue R A z.1, fun n M => app_single_derivedCenterValue R A z.1
-    ((CatCenter.mem_shiftSubalgebra_iff_commShift _).1 z.2) n M⟩
+  ⟨derivedCenterValue R A z.val, fun n M => app_single_derivedCenterValue R A z.val
+    ((CatCenter.mem_shiftSubalgebra_iff_commShift _).1 z.property) n M⟩
 
 /-- **The surjectivity owed by Tag 09SD, reduced to an extension principle.** If a
 shift-compatible central element of `D(A)` is determined by its components at the complexes
@@ -482,12 +482,12 @@ theorem centerToShiftCenterDerived_surjective_of_ext_single
           w.app ((singleFunctor (ModuleCat.{u} A) n).obj M)) → z = w) :
     Function.Surjective (centerToShiftCenterDerived R A) := by
   intro z
-  refine ⟨derivedCenterValue R A z.1, Subtype.ext ?_⟩
+  refine ⟨derivedCenterValue R A z.val, Subtype.ext ?_⟩
   rw [centerToShiftCenterDerived_coe]
   exact hext _ _ (commShift_centerToCatCenterDerived R A _)
-    ((CatCenter.mem_shiftSubalgebra_iff_commShift _).1 z.2)
-    (app_single_derivedCenterValue R A z.1
-      ((CatCenter.mem_shiftSubalgebra_iff_commShift _).1 z.2))
+    ((CatCenter.mem_shiftSubalgebra_iff_commShift _).1 z.property)
+    (app_single_derivedCenterValue R A z.val
+      ((CatCenter.mem_shiftSubalgebra_iff_commShift _).1 z.property))
 
 /-- **The input owed by Tag 09SD, in its sharpest form: a shift-compatible central element of
 `D(A)` vanishing on the modules is zero.** The degreewise action

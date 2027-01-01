@@ -67,18 +67,18 @@ def ringEquiv_equalizer_of_intertwine {A C₀ D₀ C D : Type*} [CommRing A] [Co
     [Algebra A D] (eC : C₀ ≃+* C) (eD : D₀ ≃+* D) (ρ₀ σ₀ : C₀ →ₐ[A] D₀)
     (ρ σ : C →ₐ[A] D) (hρ : ∀ x, ρ (eC x) = eD (ρ₀ x)) (hσ : ∀ x, σ (eC x) = eD (σ₀ x)) :
     AlgHom.equalizer ρ₀ σ₀ ≃+* AlgHom.equalizer ρ σ where
-  toFun x := ⟨eC x.1, by
-    have hx : ρ₀ x.1 = σ₀ x.1 := x.2
-    change ρ (eC x.1) = σ (eC x.1)
+  toFun x := ⟨eC x.val, by
+    have hx : ρ₀ x.val = σ₀ x.val := x.property
+    change ρ (eC x.val) = σ (eC x.val)
     rw [hρ, hσ, hx]⟩
-  invFun y := ⟨eC.symm y.1, by
-    have h : ρ y.1 = σ y.1 := y.2
-    rw [← eC.apply_symm_apply y.1, hρ, hσ] at h
+  invFun y := ⟨eC.symm y.val, by
+    have h : ρ y.val = σ y.val := y.property
+    rw [← eC.apply_symm_apply y.val, hρ, hσ] at h
     exact eD.injective h⟩
-  left_inv x := Subtype.ext (eC.symm_apply_apply x.1)
-  right_inv y := Subtype.ext (eC.apply_symm_apply y.1)
-  map_mul' x y := Subtype.ext (eC.map_mul x.1 y.1)
-  map_add' x y := Subtype.ext (eC.map_add x.1 y.1)
+  left_inv x := Subtype.ext (eC.symm_apply_apply x.val)
+  right_inv y := Subtype.ext (eC.apply_symm_apply y.val)
+  map_mul' x y := Subtype.ext (eC.map_mul x.val y.val)
+  map_add' x y := Subtype.ext (eC.map_add x.val y.val)
 
 /-- The equalizer of the two ring homomorphisms underlying a pair of algebra homomorphisms is
 the equalizer of that pair. -/
@@ -86,13 +86,13 @@ def eqLocusRingEquivEqualizer {A C D : Type*} [CommRing A] [CommRing C] [CommRin
     [Algebra A C] [Algebra A D] (ρ σ : C →ₐ[A] D) (ρ' σ' : C →+* D)
     (hρ : ∀ x, ρ' x = ρ x) (hσ : ∀ x, σ' x = σ x) :
     RingHom.eqLocus ρ' σ' ≃+* AlgHom.equalizer ρ σ where
-  toFun x := ⟨x.1, by
-    have hx : ρ' x.1 = σ' x.1 := x.2
-    change ρ x.1 = σ x.1
+  toFun x := ⟨x.val, by
+    have hx : ρ' x.val = σ' x.val := x.property
+    change ρ x.val = σ x.val
     rw [← hρ, ← hσ, hx]⟩
-  invFun x := ⟨x.1, by
-    have hx : ρ x.1 = σ x.1 := x.2
-    change ρ' x.1 = σ' x.1
+  invFun x := ⟨x.val, by
+    have hx : ρ x.val = σ x.val := x.property
+    change ρ' x.val = σ' x.val
     rw [hρ, hσ, hx]⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -123,7 +123,7 @@ theorem toScheme_map_siteTerminalHom_specAlgebraObj :
     (BigFppfOver.toScheme B (Spec (.of A)) hA).map
         (siteTerminalHom B (Spec (.of A)) hA (specAlgebraObj A T B hA hT)) =
       Spec.map (CommRingCat.ofHom (algebraMap A T)) := by
-  show B.inclusion.map (B.inclusion.preimage (X := B.obj hT) (Y := B.obj hA)
+  change B.inclusion.map (B.inclusion.preimage (X := B.obj hT) (Y := B.obj hA)
     (Spec.map (CommRingCat.ofHom (algebraMap A T)))) = _
   rw [Functor.map_preimage]
 
@@ -302,7 +302,6 @@ theorem chartSectionsRestrictionAlgHom_siteBaseChangeHom_apply
     intro t
     rw [hcomp, ← Functor.map_comp, hbc, siteBaseChangeHom_comp_snd]
   induction x with
-  | zero => simp
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul t c =>
     rw [Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq,

@@ -169,10 +169,10 @@ lemma combinatoriallyEquivalent_canonical
   let α (i : E.I₀) : E.presieve₀.preZeroHypercover.I₀ :=
     ⟨⟨E.X i, E.f i⟩, E.presieve₀_f i⟩
   let β (j : E.presieve₀.preZeroHypercover.I₀) : E.I₀ :=
-    (Presieve.ofArrows_surj E.f j.1.2 j.2).choose
+    (Presieve.ofArrows_surj E.f j.val.2 j.property).choose
   refine ⟨⟨α, fun _ => rfl, ?_⟩,
-    ⟨β, fun j => (Presieve.ofArrows_surj E.f j.1.2 j.2).choose_spec.1.symm,
-      fun j => (Presieve.ofArrows_surj E.f j.1.2 j.2).choose_spec.2⟩⟩
+    ⟨β, fun j => (Presieve.ofArrows_surj E.f j.val.2 j.property).choose_spec.1.symm,
+      fun j => (Presieve.ofArrows_surj E.f j.val.2 j.property).choose_spec.2⟩⟩
   intro i
   change E.f i = eqToHom rfl ≫ E.f i
   simp
@@ -209,7 +209,7 @@ structure LocallyQuasiCompactQcSite
   bound_representative :
     ∀ {X Y : LocallyQuasiCompactHausdorff.{u}},
       lcSize X < boundedSubcategory.cutoff → lcSize Y ≤ bound (lcSize X) →
-        ∃ Z : LCSizeCutoff boundedSubcategory.cutoff, Nonempty (Y ≅ Z.1)
+        ∃ Z : LCSizeCutoff boundedSubcategory.cutoff, Nonempty (Y ≅ Z.obj)
   /-- The chosen subcategory has the pullbacks needed by a pretopology. -/
   [hasPullbacks : HasPullbacks (LCSizeCutoff boundedSubcategory.cutoff)]
   /-- The selected set `Cov`, with the site axioms. -/
@@ -329,7 +329,7 @@ lemma isQcCovering_bind {P : LocallyQuasiCompactHausdorff.{u} → Prop}
     (hF : ∀ i, _root_.IsQcCovering
       (fun j => ((F i).f j : ((F i).X j).obj → (E.X i).obj))) :
     _root_.IsQcCovering (fun ij => ((E.bind F).f ij : ((E.bind F).X ij).obj → X.obj)) :=
-  isQcCovering_comp _ (fun i => (ConcreteCategory.hom (E.f i)).continuous) _ hE hF
+  isQcCovering_comp _ _ hE hF
 
 /-- **Stacks 09X1 (1)** inside a full subcategory of `LC`: an isomorphism is a homeomorphism,
 so the constant family it spans is a quasi-compact covering. -/

@@ -54,6 +54,11 @@ abelian sheaves.
 * [Stacks Project, Tag 0GV1](https://stacks.math.columbia.edu/tag/0GV1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
@@ -73,13 +78,13 @@ noncomputable local instance (priority := high) abelianModulesPushforwardUnitTen
     Abelian (Modules.{u, u} B S hS F hF) :=
   SheafOfModules.instAbelian _
 
-variable {B S hS f hf} {E : Modules.{u, u} B S hS X.1 X.2}
+variable {B S hS f hf} {E : Modules.{u, u} B S hS X.obj X.property}
     (φ : E ⟶ chartBaseChangeStructureModule B S hS f hf)
 
 /-! ### The product `b φ(e)` on sections -/
 
 /-- The section `b φ(e)` of `f_*𝒪_Y`. -/
-def pushforwardUnitScale {V : SmallEtale B S hS X.1} (e : E.val.obj (op V))
+def pushforwardUnitScale {V : SmallEtale B S hS X.obj} (e : E.val.obj (op V))
     (b : (chartBaseChangeStructureModule B S hS f hf).val.obj (op V)) :
     (chartBaseChangeStructureModule B S hS f hf).val.obj (op V) :=
   (show chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj V) from b) *
@@ -87,7 +92,7 @@ def pushforwardUnitScale {V : SmallEtale B S hS X.1} (e : E.val.obj (op V))
       φ.val.app (op V) e)
 
 /-- The product `b φ(e)` is additive in `e`. -/
-theorem pushforwardUnitScale_add_left {V : SmallEtale B S hS X.1}
+theorem pushforwardUnitScale_add_left {V : SmallEtale B S hS X.obj}
     (e₁ e₂ : E.val.obj (op V)) (b : (chartBaseChangeStructureModule B S hS f hf).val.obj (op V)) :
     pushforwardUnitScale φ (e₁ + e₂) b =
       pushforwardUnitScale φ e₁ b + pushforwardUnitScale φ e₂ b := by
@@ -96,15 +101,16 @@ theorem pushforwardUnitScale_add_left {V : SmallEtale B S hS X.1}
   exact mul_add (R := chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj V)) _ _ _
 
 /-- The product `b φ(e)` is additive in `b`. -/
-theorem pushforwardUnitScale_add_right {V : SmallEtale B S hS X.1}
+theorem pushforwardUnitScale_add_right {V : SmallEtale B S hS X.obj}
     (e : E.val.obj (op V)) (b₁ b₂ : (chartBaseChangeStructureModule B S hS f hf).val.obj (op V)) :
     pushforwardUnitScale φ e (b₁ + b₂) =
       pushforwardUnitScale φ e b₁ + pushforwardUnitScale φ e b₂ :=
   add_mul (R := chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj V)) _ _ _
 
 /-- The product `b φ(e)` is linear in `e` over the sections of `𝒪_X`. -/
-theorem pushforwardUnitScale_smul_left {V : SmallEtale B S hS X.1}
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
+theorem pushforwardUnitScale_smul_left {V : SmallEtale B S hS X.obj}
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
       (op V))
     (e : E.val.obj (op V)) (b : (chartBaseChangeStructureModule B S hS f hf).val.obj (op V)) :
     pushforwardUnitScale φ (r • e) b = r • pushforwardUnitScale φ e b := by
@@ -113,8 +119,9 @@ theorem pushforwardUnitScale_smul_left {V : SmallEtale B S hS X.1}
   exact mul_left_comm (G := chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj V)) _ _ _
 
 /-- The product `b φ(e)` is linear in `b` over the sections of `𝒪_X`. -/
-theorem pushforwardUnitScale_smul_right {V : SmallEtale B S hS X.1}
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
+theorem pushforwardUnitScale_smul_right {V : SmallEtale B S hS X.obj}
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
       (op V))
     (e : E.val.obj (op V)) (b : (chartBaseChangeStructureModule B S hS f hf).val.obj (op V)) :
     pushforwardUnitScale φ e (r • b) = r • pushforwardUnitScale φ e b :=
@@ -122,7 +129,7 @@ theorem pushforwardUnitScale_smul_right {V : SmallEtale B S hS X.1}
 
 /-- Restricting `b` along `g : W ⟶ V` and multiplying by a `φ(e)` that restricts `m` gives the
 restriction of `b * m`. -/
-private theorem pushforwardUnitScale_map_mul {V W : SmallEtale B S hS X.1} (g : W ⟶ V)
+private theorem pushforwardUnitScale_map_mul {V W : SmallEtale B S hS X.obj} (g : W ⟶ V)
     (e : E.val.obj (op W)) (b m : chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj V))
     (he : φ.val.app (op W) e =
       ((chartBaseChangeStructureModule B S hS f hf).val.map g.op).hom m) :
@@ -131,11 +138,11 @@ private theorem pushforwardUnitScale_map_mul {V W : SmallEtale B S hS X.1} (g : 
   unfold pushforwardUnitScale
   dsimp only
   rw [he]
-  exact (map_mul ((smallEtaleRingSheaf B S hS Y.1 Y.2).obj.map
+  exact (map_mul ((smallEtaleRingSheaf B S hS Y.obj Y.property).obj.map
     ((smallBaseChange B S hS f hf).map g).op).hom _ _).symm
 
 /-- The product `b φ(e)` commutes with restriction along a morphism `g : W ⟶ V`. -/
-theorem pushforwardUnitScale_map {V W : SmallEtale B S hS X.1} (g : W ⟶ V)
+theorem pushforwardUnitScale_map {V W : SmallEtale B S hS X.obj} (g : W ⟶ V)
     (e : E.val.obj (op V)) (b : (chartBaseChangeStructureModule B S hS f hf).val.obj (op V))
     (e' : E.val.obj (op W)) (b' : (chartBaseChangeStructureModule B S hS f hf).val.obj (op W))
     (he : e' = (E.val.map g.op).hom e)
@@ -156,11 +163,11 @@ def pushforwardUnitTensorMulPresheafHom :
     (fun e b => pushforwardUnitScale φ (V := U.unop) e b)
     (fun e₁ e₂ b => pushforwardUnitScale_add_left φ e₁ e₂ b)
     (fun (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj U) e b =>
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj U) e b =>
       pushforwardUnitScale_smul_left φ r e b)
     (fun e b₁ b₂ => pushforwardUnitScale_add_right φ e b₁ b₂)
     (fun (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj U) e b =>
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj U) e b =>
       pushforwardUnitScale_smul_right φ r e b)
   naturality g := ModuleCat.MonoidalCategory.tensor_ext fun e b =>
     pushforwardUnitScale_map φ g.unop e b _ _ rfl rfl
@@ -168,7 +175,7 @@ def pushforwardUnitTensorMulPresheafHom :
 /-- **The multiplication morphism** `E ⊗ f_*𝒪_Y ⟶ f_*𝒪_Y`, `e ⊗ b ↦ b φ(e)`, out of the tensor
 product sheaf: `φ ⊗ 𝟙` followed by the multiplication of `f_*𝒪_Y`. -/
 def pushforwardUnitTensorMulHom :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).obj
+    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.obj X.property).O).obj
       E).obj (chartBaseChangeStructureModule B S hS f hf) ⟶
       (chartBaseChangeStructureModule B S hS f hf) :=
   Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom.symm
@@ -181,40 +188,39 @@ private theorem tensorHomEquivPresheafTensorHom_mulHom :
   Equiv.apply_symm_apply Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom _
 
 /-- **Every product `b φ(e)` of sections is a value of the multiplication morphism.** -/
-theorem exists_pushforwardUnitTensorMulHom_app_eq (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem exists_pushforwardUnitTensorMulHom_app_eq (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (e : E.val.obj U) (b : (chartBaseChangeStructureModule B S hS f hf).val.obj U) :
     ∃ z : (((Stacks.SheafOfModules.Tensor.sheafTensor
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj E).obj
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj E).obj
           (chartBaseChangeStructureModule B S hS f hf)).val.obj U,
       (pushforwardUnitTensorMulHom φ).val.app U z = pushforwardUnitScale φ (V := U.unop) e b := by
-  have h := congrArg (fun ψ => ψ.app U (e ⊗ₜ[(smallEtaleRingedSite B S hS X.1 X.2).O.obj.obj U] b))
-    (PresheafOfModules.toPresheaf_map_sheafificationHomEquiv_def
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj) (pushforwardUnitTensorMulHom φ))
-  refine ⟨_, h.symm.trans ?_⟩
-  erw [tensorHomEquivPresheafTensorHom_mulHom]
-  rfl
+  refine ⟨_, (PresheafOfModules.hom_congr_apply'
+    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction _).homEquiv_unit _ _
+      (pushforwardUnitTensorMulHom φ)) U
+        (e ⊗ₜ[(smallEtaleRingedSite B S hS X.obj X.property).O.obj.obj U] b)).symm.trans ?_⟩
+  exact PresheafOfModules.hom_congr_apply' (tensorHomEquivPresheafTensorHom_mulHom φ) U
+    (e ⊗ₜ[(smallEtaleRingedSite B S hS X.obj X.property).O.obj.obj U] b)
 
 /-! ### The image is the kernel of the cokernel map, locally -/
 
 /-- A section of the image of `φ` is killed by the cokernel map. -/
-private theorem cokernelπ_app_eq_zero_of_mem_imageSubmodule {Q : SmallEtale B S hS X.1}
+private theorem cokernelπ_app_eq_zero_of_mem_imageSubmodule {Q : SmallEtale B S hS X.obj}
     (z : (chartBaseChangeStructureModule B S hS f hf).val.obj (op Q))
     (hz : z ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).obj (op Q)) :
     (cokernel.π φ).val.app (op Q) z = 0 :=
   Stacks.AbelianSheaves.app_eq_zero_of_imageSieve_mem
     ((SheafOfModules.toSheaf _).map φ) ((SheafOfModules.toSheaf _).map (cokernel.π φ))
     (by rw [← Functor.map_comp, cokernel.condition, Functor.map_zero]) Q z
-    ((SmallEtale.topology B S hS X.1).superset_covering (fun _ _ hg => hg) hz)
+    ((SmallEtale.topology B S hS X.obj).superset_covering (fun _ _ hg => hg) hz)
 
 /-- A section killed by the cokernel map lies in the image of `φ`. -/
-private theorem mem_imageSubmodule_of_cokernelπ_app_eq_zero {Q : SmallEtale B S hS X.1}
+private theorem mem_imageSubmodule_of_cokernelπ_app_eq_zero {Q : SmallEtale B S hS X.obj}
     (z : (chartBaseChangeStructureModule B S hS f hf).val.obj (op Q))
     (hz : (cokernel.π φ).val.app (op Q) z = 0) :
     z ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).obj (op Q) := by
   let SC := (ShortComplex.mk φ (cokernel.π φ) (cokernel.condition φ)).map
     (SheafOfModules.toSheaf _)
-  exact (SmallEtale.topology B S hS X.1).superset_covering (fun _ _ hg => hg)
+  exact (SmallEtale.topology B S hS X.obj).superset_covering (fun _ _ hg => hg)
     (Stacks.AbelianSheaves.imageSieve_mem_of_exact SC
       ((Stacks.SheafOfModules.exact_iff_toSheaf_exact _ _).mpr (ShortComplex.exact_cokernel φ))
       Q z hz)
@@ -224,7 +230,7 @@ private theorem mem_imageSubmodule_of_cokernelπ_app_eq_zero {Q : SmallEtale B S
 /-- **If `ℰ ⊗ f_*𝒪_Y ⟶ f_*𝒪_Y ⟶ coker φ` vanishes, the image of `φ` is closed under
 multiplication by `f_*𝒪_Y`.** -/
 theorem mul_mem_imageSubmodule_of_pushforwardUnitTensorMulHom_comp_eq_zero
-    (h : pushforwardUnitTensorMulHom φ ≫ cokernel.π φ = 0) (Q : SmallEtale B S hS X.1)
+    (h : pushforwardUnitTensorMulHom φ ≫ cokernel.π φ = 0) (Q : SmallEtale B S hS X.obj)
     (b m : chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
     (hm : m ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).obj (op Q)) :
     b * m ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).obj (op Q) := by
@@ -233,27 +239,27 @@ theorem mul_mem_imageSubmodule_of_pushforwardUnitTensorMulHom_comp_eq_zero
     ((SheafOfModules.toSheaf _).map (pushforwardUnitTensorMulHom φ))
     ((SheafOfModules.toSheaf _).map (cokernel.π φ))
     (by rw [← Functor.map_comp, h, Functor.map_zero]) Q (b * m) ?_
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_ hm
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ hm
   rintro W g ⟨e, he⟩
   obtain ⟨z, hz⟩ := exists_pushforwardUnitTensorMulHom_app_eq φ (op W) e
     (((chartBaseChangeStructureModule B S hS f hf).val.map g.op).hom b)
   exact ⟨z, hz.trans (pushforwardUnitScale_map_mul φ g e b m he)⟩
 
 /-- Morphisms out of the tensor product sheaf read on presheaves commute with postcomposition. -/
-private theorem tensorHomEquivPresheafTensorHom_comp {N : Modules.{u, u} B S hS X.1 X.2}
-    (a : ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).obj
+private theorem tensorHomEquivPresheafTensorHom_comp {N : Modules.{u, u} B S hS X.obj X.property}
+    (a : ((Stacks.SheafOfModules.Tensor.sheafTensor
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj
       E).obj (chartBaseChangeStructureModule B S hS f hf) ⟶
         (chartBaseChangeStructureModule B S hS f hf))
     (c : (chartBaseChangeStructureModule B S hS f hf) ⟶ N) :
     Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom (a ≫ c) =
       Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom a ≫ c.val :=
-  (PresheafOfModules.sheafificationAdjunction (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.1 X.2).O).obj)).homEquiv_naturality_right a c
+  (Stacks.SheafOfModules.Tensor.sheafificationAdjunction _).homEquiv_naturality_right a c
 
 /-- **If the image of `φ` is closed under multiplication by `f_*𝒪_Y`, then
 `ℰ ⊗ f_*𝒪_Y ⟶ f_*𝒪_Y ⟶ coker φ` vanishes.** -/
 theorem pushforwardUnitTensorMulHom_comp_eq_zero_of_mul_mem
-    (hmul : ∀ (Q : SmallEtale B S hS X.1)
+    (hmul : ∀ (Q : SmallEtale B S hS X.obj)
       (b m : chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q)),
         m ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).obj (op Q) →
           b * m ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).obj (op Q)) :
@@ -272,7 +278,7 @@ theorem pushforwardUnitTensorMulHom_comp_eq_zero_of_mul_mem
 multiplication by the sections of `f_*𝒪_Y`.** -/
 theorem pushforwardUnitTensorMulHom_comp_eq_zero_iff :
     pushforwardUnitTensorMulHom φ ≫ cokernel.π φ = 0 ↔
-      ∀ (Q : SmallEtale B S hS X.1)
+      ∀ (Q : SmallEtale B S hS X.obj)
         (b m : chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q)),
           m ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).obj (op Q) →
             b * m ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).obj (op Q) :=
@@ -287,13 +293,13 @@ theorem exists_ideal_pushforwardSubmodule_eq_imageSubmodule (haff : IsAffineHom 
     (h : pushforwardUnitTensorMulHom φ ≫ cokernel.π φ = 0)
     (hM : (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).toSheafOfModules
       |>.IsQuasicoherentOnSite) :
-    ∃ I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.1 Y.2)).Submodule,
+    ∃ I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.obj Y.property)).Submodule,
       I.toSheafOfModules.IsQuasicoherentOnSite ∧
       (SheafOfModules.IsFiniteTypeOnSite
           ((Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).toSheafOfModules :
-            Modules.{u, u} B S hS X.1 X.2) →
+            Modules.{u, u} B S hS X.obj X.property) →
         SheafOfModules.IsFiniteTypeOnSite
-          (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)) ∧
+          (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)) ∧
       pushforwardSubmodule B S hS f hf _ I =
         Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ :=
   exists_ideal_pushforwardSubmodule_eq B S hS f hf

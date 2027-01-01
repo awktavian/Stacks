@@ -171,7 +171,7 @@ open Stacks.Perfect.SupportedFraction (globalSmul fractionClassTrans)
 open Stacks.Perfect.SupportedFraction (lastDif cplx_d_lastDif fractionHom
   equationsMultiplication supportedFractionClass cokernelπ_comp_supportedFractionClass
   supportCohomologySheaf cokernelLastDifToSupport isIso_cokernelLastDifToSupport
-  supportedFractionSource cplx_d_top_eq_zero derivedQHomologyIso embeddingUpNat_f
+  supportedFractionSource cplx_d_top_eq_zero derivedQHomologyIso
   derivedQHomologyIso_hom_naturality cokernelLastDifIsoHomology
   cokernelπ_comp_cokernelLastDifIsoHomology cechHomologyToSupport extendHomologyToSupport
   supportPush supportPushSingle cechToSupport cechToDerivedSupport isIso_cechToSupport)
@@ -184,6 +184,7 @@ open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 open Stacks.DerivedPullback.Composition (derivedPullbackComparisonOnComplex)
 open AlgebraicGeometry.RingedSpaceThickening (derivedPullbackSingleObj)
 open scoped AlgebraicGeometry
+open ComplexShape (embeddingUpNat_f)
 
 universe u
 
@@ -383,7 +384,7 @@ public theorem cokernelπ_comp_cokernelIsoHomologySucc :
     cokernel.π φ ≫ (cokernelIsoHomologySucc K p h φ hφ).hom =
       (K.iCyclesIso (p + 1) (p + 1 + 1) (CochainComplex.next ℕ (p + 1)) h).inv ≫
         K.homologyπ (p + 1) :=
-  CokernelCofork.π_mapOfIsColimit (cokernelIsCokernel φ) _ _
+  CokernelCofork.π_mapOfIsColimit _ (cokernelIsCokernel φ) _
 
 /-- **A map of cochain complexes over `ℕ`, read in top cohomology, is the map it induces on the
 cokernels of the last differentials.**  The two cokernels are identified with the two top
@@ -822,7 +823,7 @@ public theorem globalSmul_comp_cokernelπ_pullback (i : Fin (d + 1)) :
   have h : Sigma.ι (fun _ : Fin (d + 1) => (Scheme.Modules.pullback g).obj F) i ≫
       equationsMultiplication (fun j => g.appTop (f j)) ((Scheme.Modules.pullback g).obj F) =
       globalSmul (g.appTop (f i)) ((Scheme.Modules.pullback g).obj F) :=
-    Sigma.ι_desc _ _
+    Sigma.ι_comp_desc _ _
   rw [← h, Category.assoc, cokernel.condition, comp_zero]
 
 /-- The transpose along `g^* ⊣ g_*` of the bottom arrow `equationsQuotientBaseChange` is well

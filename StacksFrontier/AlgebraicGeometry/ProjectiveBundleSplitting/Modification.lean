@@ -85,7 +85,7 @@ private theorem isFiniteLocallyFreeOfRank_kernel_pullback_of_epi {X P : Scheme.{
     (E : X.Modules) (m : ℕ)
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E (m + 2))
     {L : P.Modules} (q : (Scheme.Modules.pullback g).obj E ⟶ L) (hq : Epi q)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (kernel q) (m + 1) :=
   have := hE
   isFiniteLocallyFreeOfRank_kernel_of_epi_isInvertible_pred q hq hL (m + 1)

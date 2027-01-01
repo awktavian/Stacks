@@ -123,7 +123,7 @@ lemma globalSmul_unit (a : GlobalSectionRing R) :
     globalSmul R a (_root_.SheafOfModules.unit R) = unitEnd R a := by
   refine _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun X =>
     ModuleCat.hom_ext (LinearMap.ext fun x => ?_))
-  exact mul_comm (a.1 X) (show R.obj.obj X from x)
+  exact mul_comm (a.val X) (show R.obj.obj X from x)
 
 variable [PreservesColimitsOfSize.{w, w} Φ]
 

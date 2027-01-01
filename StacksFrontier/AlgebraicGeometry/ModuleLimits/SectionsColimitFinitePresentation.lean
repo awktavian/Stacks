@@ -188,14 +188,15 @@ theorem isStagesColimit_stagePullbackSection_of_isFinitePresentation
     (hF₀ : F₀.IsFinitePresentation) :
     Stacks.IsStagesColimit
       (fun (a b : {a : α // a₀ ≤ a}) (h : a ≤ b) =>
-        stagePullbackSectionTransition E a.2 b.2 (Subtype.coe_le_coe.mpr h) F₀)
-      (fun a : {a : α // a₀ ≤ a} => stagePullbackSectionProjection E a.2 F₀ c) where
+        stagePullbackSectionTransition E a.property b.property (Subtype.coe_le_coe.mpr h) F₀)
+      (fun a : {a : α // a₀ ≤ a} => stagePullbackSectionProjection E a.property F₀ c) where
   ι_trans a b h x :=
-    sectionsMap_canHom_modulePullbackSection_comp (c.π.app (op b.1))
-      (E.map (homOfLE (Subtype.coe_le_coe.mpr h)).op) (E.map (homOfLE a.2).op)
-      (c.π.app (op a.1)) (c.w (homOfLE (Subtype.coe_le_coe.mpr h)).op)
-      (E.map (homOfLE b.2).op) (map_homOfLE_op_comp E a.2 b.2 (Subtype.coe_le_coe.mpr h))
-      (c.π.app (op a₀)) (c.w (homOfLE a.2).op) (c.w (homOfLE b.2).op) F₀ x
+    sectionsMap_canHom_modulePullbackSection_comp (c.π.app (op b.val))
+      (E.map (homOfLE (Subtype.coe_le_coe.mpr h)).op) (E.map (homOfLE a.property).op)
+      (c.π.app (op a.val)) (c.w (homOfLE (Subtype.coe_le_coe.mpr h)).op)
+      (E.map (homOfLE b.property).op) (map_homOfLE_op_comp E a.property b.property
+          (Subtype.coe_le_coe.mpr h))
+      (c.π.app (op a₀)) (c.w (homOfLE a.property).op) (c.w (homOfLE b.property).op) F₀ x
   exists_stage t := by
     obtain ⟨k, e, t', ht⟩ := exists_canonical_section_eq_of_isLimit E c hc (op a₀) F₀ hF₀ t
     obtain ⟨k⟩ := k
@@ -203,10 +204,10 @@ theorem isStagesColimit_stagePullbackSection_of_isFinitePresentation
       exists_stagePullbackSectionProjection_eq_aux E (leOfHom e.unop) c F₀ e t ⟨t', ht⟩⟩
   exists_trans_eq a x y hxy := by
     obtain ⟨l, g, hg⟩ := exists_canonical_section_eq_of_canonical_section_eq_of_isLimit E c hc
-      (op a₀) F₀ hF₀ (op a.1) (homOfLE a.2).op x y hxy
+      (op a₀) F₀ hF₀ (op a.val) (homOfLE a.property).op x y hxy
     obtain ⟨l⟩ := l
-    exact ⟨⟨l, a.2.trans (leOfHom g.unop)⟩, Subtype.coe_le_coe.mp (leOfHom g.unop),
-      stagePullbackSectionTransition_eq_aux E a.2 (a.2.trans (leOfHom g.unop))
+    exact ⟨⟨l, a.property.trans (leOfHom g.unop)⟩, Subtype.coe_le_coe.mp (leOfHom g.unop),
+      stagePullbackSectionTransition_eq_aux E a.property (a.property.trans (leOfHom g.unop))
         (leOfHom g.unop) F₀ g x y hg⟩
 
 end AlgebraicGeometry

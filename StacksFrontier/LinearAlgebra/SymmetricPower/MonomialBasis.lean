@@ -148,10 +148,10 @@ theorem exists_prod_ι_eq_coe_basisSymmetricPower {κ : Type*} (b : Module.Basis
   set l : List M := ((d : κ →₀ ℕ).toMultiset.map b).toList with hl
   have hlen : l.length = n := by
     rw [hl, Multiset.length_toList, Multiset.card_map, Finsupp.card_toMultiset]
-    exact d.2
-  refine ⟨fun i => l[(i.cast hlen.symm : Fin l.length).1], ?_⟩
+    exact d.property
+  refine ⟨fun i => l[(i.cast hlen.symm : Fin l.length).val], ?_⟩
   rw [coe_basisSymmetricPower_apply]
-  rw [Fin.prod_congr' (fun i : Fin l.length => SymmetricAlgebra.ι R M l[i.1]) hlen.symm,
+  rw [Fin.prod_congr' (fun i : Fin l.length => SymmetricAlgebra.ι R M l[i.val]) hlen.symm,
     ← Fin.prod_ofFn, List.ofFn_getElem_eq_map, hl, ← Multiset.prod_coe, ← Multiset.map_coe,
     Multiset.coe_toList, Multiset.map_map, Finsupp.prod_map_toMultiset, Finsupp.prod]
   exact Finset.prod_congr rfl fun i _ => rfl

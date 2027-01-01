@@ -125,7 +125,7 @@ theorem isRepresentableByAlgebraicSpaces_relativeDiagonal_algebraicStacks
     IsRepresentableByAlgebraicSpaces B S hS
       (relativeDiagonalBasedFunctor B S hS 𝒳.val 𝒴.val f.hom.hom) :=
   isRepresentableByAlgebraicSpaces_relativeDiagonal_of_isAlgebraicStack.{u, u, u + 1}
-    B S hS 𝒳.val 𝒴.val f.hom 𝒳.2 𝒴.2
+    B S hS 𝒳.val 𝒴.val f.hom 𝒳.property 𝒴.property
 
 /-- **The Isom-sheaf square of Stacks 04XT, for a 1-morphism of algebraic stacks.** Let
 `f : 𝒳 ⟶ 𝒴` be a 1-morphism of algebraic stacks, let `U` be a scheme over `S` and let `Y` be a
@@ -151,11 +151,11 @@ theorem isAlgebraicSpace_relVertHomPresheaf_of_isAlgebraicStack
     (h𝒳 : IsAlgebraicStack.{u, t} B S hS 𝒳.val)
     (h𝒴 : IsAlgebraicStack.{u, t} B S hS 𝒴.val)
     (U : BigFppfOver B S hS)
-    (Y : BigFppfOver B U.left.1 U.left.2 ⥤
+    (Y : BigFppfOver B U.left.obj U.left.property ⥤
       TwoFibreProductOver 𝒳.val.p 𝒳.val.p 𝒴.val.p f.hom.toFunctor f.hom.toFunctor)
     (hY : Y ⋙ RelProdP 𝒳.val.p 𝒴.val.p f.hom.toFunctor = Over.map U.hom) :
-    ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+    ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.obj U.left.property F ∧
         Nonempty (relVertHomPresheaf 𝒴.isFiberedInGroupoids 𝒳.isFiberedInGroupoids hY f.hom.w ⋙
             uliftFunctor.{u, max u v} ≅ F ⋙ uliftFunctor.{max u v, u}) :=
   (isRepresentableByAlgebraicSpaces_relativeDiagonal_iff B S hS 𝒳 𝒴 f.hom).mp

@@ -133,6 +133,17 @@ attribute [local instance] SmallEtale.isRightAdjoint_overPost_addCommGrp
 
 variable (B : BigEtaleSite.{u}) (X : B.Scheme)
 
+/-- Pushforward of abelian sheaves along small étale base change, with coefficients in
+`AddCommGrpCat.{max (u + 1) w}`, is a right adjoint. Supplied locally because instance search
+for it exceeds the default heartbeat budget. -/
+theorem SmallEtale.isRightAdjoint_baseChange_addCommGrp (S T : B.Scheme) (f : T ⟶ S) :
+    ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) w}
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint :=
+  inferInstance
+
+attribute [local instance] SmallEtale.isRightAdjoint_baseChange_addCommGrp
+
 /-- **The zero abelian sheaf is constructible.** Its restriction to the single stratum of
 `AlgebraicGeometry.ConstructibleStratification.singleReduced` is zero, and the zero sheaf is
 finite locally constant by `Stacks.ConstantSheaf.isFiniteLocallyConstant_zero`.
@@ -141,13 +152,13 @@ This is the nonemptiness half of the weak Serre criterion. -/
 public theorem isConstructibleAbelianSheaf_zero' : IsConstructibleAbelianSheaf B X
     (0 : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) w}) := by
   intro V
-  refine ⟨ConstructibleStratification.singleReduced B X V.1, fun i => ?_⟩
+  refine ⟨ConstructibleStratification.singleReduced B X V.val, fun i => ?_⟩
   have h0 := Stacks.ConstantSheaf.isFiniteLocallyConstant_zero.{u, u + 1, w}
-    (SmallEtale.topology B ((ConstructibleStratification.singleReduced B X V.1).piece i).obj
-      ((ConstructibleStratification.singleReduced B X V.1).piece i).property)
+    (SmallEtale.topology B ((ConstructibleStratification.singleReduced B X V.val).piece i).obj
+      ((ConstructibleStratification.singleReduced B X V.val).piece i).property)
   exact Stacks.ConstantSheaf.isFiniteLocallyConstant_congr _
     (((smallEtaleBaseChange B
-      ((ConstructibleStratification.singleReduced B X V.1).inclusion i)).sheafPullback
+      ((ConstructibleStratification.singleReduced B X V.val).inclusion i)).sheafPullback
       AddCommGrpCat.{max (u + 1) w} _ _).mapZeroObject).symm
 
 /-- **Stacks 03RZ (2).** The constructible sheaves of abelian groups on the small étale site of a
@@ -172,7 +183,7 @@ public theorem SmallEtale.isWeakSerreClass_isConstructibleAbelianSheaf :
   apply (ObjectProperty.isWeakSerreClass_iff_prop_obj₂_of_exact _).2
   refine ⟨⟨0, isConstructibleAbelianSheaf_zero' B X⟩, ?_⟩
   intro S hS h₀ h₁ h₃ h₄
-  show IsConstructibleAbelianSheaf B X (S.obj' 2)
+  change IsConstructibleAbelianSheaf B X (S.obj' 2)
   intro V
   obtain ⟨r, hr⟩ := exists_stratification_isFiniteLocallyConstant_forall B X
     (F := ![S.obj' 0, S.obj' 1, S.obj' 3, S.obj' 4])

@@ -149,7 +149,7 @@ public noncomputable def transportChosenPushforwardsAt
     let i : p.obj w₀ ⟶ r.obj (a.obj w₀) := eqToHom heq0.symm
     let τA : Under (p.obj w₀) := Under.mk (i ≫ A.hom)
     let X := PW.obj τA
-    ⟨a.obj X.1, (Functor.congr_obj ha X.1).trans X.2⟩
+    ⟨a.obj X.val, (Functor.congr_obj ha X.val).trans X.property⟩
   inclusion A :=
     let heq0 : r.obj (a.obj w₀) = p.obj w₀ := Functor.congr_obj ha w₀
     let i : p.obj w₀ ⟶ r.obj (a.obj w₀) := eqToHom heq0.symm
@@ -160,13 +160,13 @@ public noncomputable def transportChosenPushforwardsAt
     set i : p.obj w₀ ⟶ r.obj (a.obj w₀) := eqToHom heq0.symm with hi
     set τA : Under (p.obj w₀) := Under.mk (i ≫ A.hom) with hτA
     set X := PW.obj τA with hX
-    set φ : a.obj w₀ ⟶ a.obj X.1 := a.map (PW.inclusion τA) with hφdef
+    set φ : a.obj w₀ ⟶ a.obj X.val := a.map (PW.inclusion τA) with hφdef
     have hφf : r.IsStronglyCocartesian (i ≫ A.hom) φ :=
       transport_cocartesian a ha (i ≫ A.hom) (PW.inclusion τA) (PW.inclusion_cocartesian τA)
     have hi0 : r.IsHomLift i (𝟙 (a.obj w₀)) := by
       refine IsHomLift.of_fac' r i (𝟙 (a.obj w₀)) heq0 rfl ?_
       simp [hi]
-    have hcodA : r.obj (a.obj X.1) = A.right := (Functor.congr_obj ha X.1).trans X.2
+    have hcodA : r.obj (a.obj X.val) = A.right := (Functor.congr_obj ha X.val).trans X.property
     have hfacc : i ≫ A.hom = eqToHom heq0.symm ≫ r.map φ ≫ eqToHom hcodA := by
       have := hφf.toIsHomLift
       exact IsHomLift.fac r (i ≫ A.hom) φ
@@ -317,13 +317,12 @@ public theorem isHomLift_psiIso_post (w : TwoFibreProductOver p𝒳 p𝒵 p𝒴 
       (@IsHomLift.domain_eq _ _ _ _ p𝒴 _ _ _ _ (𝟙 w.base) w.iso.hom hv))
     (congrArg (Over.post B.inclusion).obj
       (@IsHomLift.codomain_eq _ _ _ _ p𝒴 _ _ _ _ (𝟙 w.base) w.iso.hom hv)) ?_
-  show (Over.post B.inclusion).map (p𝒴.map w.iso.hom) = _
+  change (Over.post B.inclusion).map (p𝒴.map w.iso.hom) = _
   rw [IsHomLift.fac' p𝒴 (𝟙 w.base) w.iso.hom]
   apply Over.OverMorphism.ext
   simp only [Over.post_map, Over.homMk_left, CategoryTheory.Functor.map_comp, Over.comp_left,
     Category.id_comp, Over.eqToHom_left]
   simp only [eqToHom_map, eqToHom_trans]
-  rfl
 
 /-- The mediating `1`-morphism comparing the 2-fibre product formed over the site with the
 2-fibre product formed over all schemes over `S`. On objects it only replaces the base object
@@ -391,7 +390,7 @@ public theorem exists_liftPost_iso_over_base
     TwoFibreProductOver.isIso_of_isIso_components _ _ _ _ _ e₀ ha₀ hb₀
   refine ⟨w, t.hx, asIso e₀, ?_⟩
   refine IsHomLift.of_fac' _ _ _ hbase rfl ?_
-  show e₀.hbase = _
+  change e₀.hbase = _
   rw [show e₀.hbase = TwoFibreProductOver.Hom.hbase
     (TwoFibreProductOver.Hom.mk' (eqToHom hxw) (eqToHom hyw) _ _) from rfl,
     TwoFibreProductOver.Hom.mk'_hbase]

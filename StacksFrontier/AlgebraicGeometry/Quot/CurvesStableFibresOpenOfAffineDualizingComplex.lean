@@ -34,14 +34,15 @@ the statements they are (no stand-in predicates).
 * [Stacks Project, Tag 0E74](https://stacks.math.columbia.edu/tag/0E74)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry
 
@@ -49,8 +50,6 @@ namespace AlgebraicGeometry
 -- imports here a global instance (`ChaoticComparison.sheafOfModules_hasDerivedCategory`) also
 -- applies to modules on small étale sites, so the standard model is selected by its scope.
 open scoped Stacks.StandardDerivedModel
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -66,11 +65,11 @@ theorem isOpenCurvesLocusWithin_hasStableFibres_of_affineDualizingComplex
       (G.affineDualizingComplex hA).obj.IsLE (-1))
     (hinv : ∀ (G : CurveFamily B hZ) (hA : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj
         G.base)), Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ G.toBase.hom →
-      Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.1)
+      Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B integerBase hZ G.total.1 G.total.2).O)).property
+          (Space.smallEtaleRingedSite B integerBase hZ G.total.obj G.total.property).O)).property
         ((DerivedCategory.homologyFunctor
-          (Space.Modules.{u, u} B integerBase hZ G.total.1 G.total.2) (-1)).obj
+          (Space.Modules.{u, u} B integerBase hZ G.total.obj G.total.property) (-1)).obj
             (G.affineDualizingComplex hA).obj)) :
     IsOpenCurvesLocusWithin B hZ (IsPrestableCurveFamily B hZ)
       (CurveFamily.HasStableFibres B hZ) :=

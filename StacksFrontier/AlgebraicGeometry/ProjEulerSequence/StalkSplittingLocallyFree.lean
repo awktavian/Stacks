@@ -95,7 +95,7 @@ namespace Stacks.AlgebraicGeometry.ProjEulerSequence
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose LocallyFreeRank.toRingSheaf
+attribute [local implicit_reducible] LocallyFreeRank.toRingSheaf
 
 section LocallyFree
 

@@ -92,13 +92,13 @@ carries the germs of a section to those of the lifted section and back. -/
 def sectionsULiftEquiv (W : Opens Z) :
     (sheaf.{u, u} g 𝒢).presheaf.obj (op W) ≃
       (sheaf.{u, u + 1} g (𝒢 ⋙ uliftFunctor.{u + 1, u})).presheaf.obj (op W) where
-  toFun σ := ⟨fun z => germsULiftEquiv 𝒢 (σ.1 z), fun z => by
-    obtain ⟨W₀, hz₀, i, V, hV, s, hs⟩ := σ.2 z
+  toFun σ := ⟨fun z => germsULiftEquiv 𝒢 (σ.val z), fun z => by
+    obtain ⟨W₀, hz₀, i, V, hV, s, hs⟩ := σ.property z
     exact ⟨W₀, hz₀, i, V, hV, ULift.up s, fun x => by
       simp only [hs x, germsULiftEquiv_mk]
       rfl⟩⟩
-  invFun τ := ⟨fun z => (germsULiftEquiv 𝒢).symm (τ.1 z), fun z => by
-    obtain ⟨W₀, hz₀, i, V, hV, t, ht⟩ := τ.2 z
+  invFun τ := ⟨fun z => (germsULiftEquiv 𝒢).symm (τ.val z), fun z => by
+    obtain ⟨W₀, hz₀, i, V, hV, t, ht⟩ := τ.property z
     exact ⟨W₀, hz₀, i, V, hV, t.down, fun x => by
       simp only [ht x, germsULiftEquiv_symm_mk]
       rfl⟩⟩
@@ -107,7 +107,7 @@ def sectionsULiftEquiv (W : Opens Z) :
 
 /-- The correspondence of sections commutes with pulling sections back along a further map. -/
 lemma sectionsULiftEquiv_comap {g' : Z' → Y} {h : Z' → Z} (hh : Continuous h)
-    (hcomp : ∀ z, g' z = g (h z)) {W : Opens Z} {W' : Opens Z'} (hW : ∀ z : W', h z.1 ∈ W)
+    (hcomp : ∀ z, g' z = g (h z)) {W : Opens Z} {W' : Opens Z'} (hW : ∀ z : W', h z.val ∈ W)
     (σ : (sheaf.{u, u} g 𝒢).presheaf.obj (op W)) :
     sectionsULiftEquiv 𝒢 W' (comap hh hcomp hW σ) =
       comap hh hcomp hW (sectionsULiftEquiv 𝒢 W σ) :=

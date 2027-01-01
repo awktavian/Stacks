@@ -35,7 +35,7 @@ theorem fiberRoot_map_coverTranslate {s : GeometricPoint (Spec (.of A))} (a : k)
     fiberRoot ((finiteEtaleFiberFunctor s).map (coverTranslate k A g a) p) =
       fiberRoot p + (fiberRingHom p).hom (algebraMap k (Ring k g) a) := by
   rw [fiberRoot, fiberRingHom_map_coverTranslate]
-  show (fiberRingHom p).hom (translate k g a (AdjoinRoot.root (poly k g))) = _
+  change (fiberRingHom p).hom (translate k g a (AdjoinRoot.root (poly k g))) = _
   rw [translate_root, map_add]
 
 /-- The root of a fibre point whose underlying morphism is `Spec.map ψ` is the image of the
@@ -43,7 +43,7 @@ root under `ψ`. -/
 theorem fiberRoot_eq_of_val_eq_spec_map {s : GeometricPoint (Spec (.of A))}
     {p : (finiteEtaleFiberFunctor s).obj (cover k A g)}
     {ψ : CommRingCat.of (Ring k g) ⟶ .of s.residueField}
-    (h : (p.1 : Spec (.of s.residueField) ⟶ Spec (.of (Ring k g))) = Spec.map ψ) :
+    (h : (p.val : Spec (.of s.residueField) ⟶ Spec (.of (Ring k g))) = Spec.map ψ) :
     fiberRoot p = ψ.hom (AdjoinRoot.root (poly k g)) := by
   rw [fiberRoot, fiberRingHom, h, Spec.preimage_map]
 
@@ -79,8 +79,8 @@ theorem exists_algebraMap_eq_fiberRoot_galoisToFundamentalGroup
   have hq₀ : finiteEtaleFiberProjection j x₀ Y q₀ = p₀ :=
     (finiteEtaleFiberProjectionEquiv j x₀ Y).apply_symm_apply p₀
   let y := (finiteEtaleFiberIso K L Ω).inv.app Y' q₀
-  let f := (separableFiberEquiv K L Ω Y' y).1
-  have hf : q₀.1 = Spec.map (CommRingCat.ofHom (algebraMap L Ω)) ≫ f := by
+  let f := (separableFiberEquiv K L Ω Y' y).val
+  have hf : q₀.val = Spec.map (CommRingCat.ofHom (algebraMap L Ω)) ≫ f := by
     rw [← finiteEtaleFiberIso_apply K L Ω Y' y]
     exact (congrArg (fun η => Subtype.val (η.app Y' q₀))
       (finiteEtaleFiberIso K L Ω).inv_hom_id).symm
@@ -88,7 +88,7 @@ theorem exists_algebraMap_eq_fiberRoot_galoisToFundamentalGroup
     Spec.preimage (f ≫ pullback.fst Y.hom j)
   let t := φf.hom (AdjoinRoot.root (poly k g))
   have key : ∀ (ψ : CommRingCat.of L ⟶ CommRingCat.of Ω) (p : (finiteEtaleFiberFunctor
-      (x₀.map j)).obj Y), (p.1 : Spec (.of Ω) ⟶ Spec (.of (Ring k g))) =
+      (x₀.map j)).obj Y), (p.val : Spec (.of Ω) ⟶ Spec (.of (Ring k g))) =
         Spec.map ψ ≫ (f ≫ pullback.fst Y.hom j) → fiberRoot p = ψ.hom t := by
     intro ψ p h
     refine fiberRoot_eq_of_val_eq_spec_map (ψ := φf ≫ ψ) (h.trans (Eq.symm ?_))

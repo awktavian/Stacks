@@ -49,9 +49,9 @@ def IsInvertibleOverField (X : Scheme.{u}) (ℓ : ℕ) : Prop :=
 open Classical in
 /-- **The Tate twist as a total operation**: `F(-1)` when `F` is lisse on a scheme over a field in
 which `ℓ` is invertible, and `F` otherwise. -/
-def LAdicSheaf.twistNegOneOp (X : B.Scheme) [IsNoetherian X.1] (F : LAdicSheaf.{u, u + 1} B X ℓ) :
+def LAdicSheaf.twistNegOneOp (X : B.Scheme) [IsNoetherian X.obj] (F : LAdicSheaf.{u, u + 1} B X ℓ) :
     LAdicSheaf.{u, u + 1} B X ℓ :=
-  if h : IsInvertibleOverField X.1 ℓ ∧ F.IsLisse then
+  if h : IsInvertibleOverField X.obj ℓ ∧ F.IsLisse then
     letI : Field h.1.choose := h.1.choose_spec.choose
     haveI : NeZero (ℓ : h.1.choose) := ⟨h.1.choose_spec.choose_spec.choose_spec⟩
     LAdicSheaf.twistNegOne h.1.choose_spec.choose_spec.choose h.2
@@ -63,30 +63,30 @@ point `x` multiplied by `#κ(x)^m`. -/
 theorem LAdicSheaf.lAdicTwistInput_twistNegOneOp :
     LAdicTwistInput B ℓ (LAdicSheaf.twistNegOneOp B ℓ) := by
   intro k _ _ p n _ _ hcard hℓp X _ fX _ F hF
-  have hk : IsInvertibleOverField X.1 ℓ := ⟨k, inferInstance, fX, fun h0 => hℓp
+  have hk : IsInvertibleOverField X.obj ℓ := ⟨k, inferInstance, fX, fun h0 => hℓp
     ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) (Fact.out : ℓ.Prime)).1
       ((CharP.cast_eq_zero_iff k p ℓ).1 h0)).symm⟩
-  have h : IsInvertibleOverField X.1 ℓ ∧ F.IsLisse := ⟨hk, hF⟩
+  have h : IsInvertibleOverField X.obj ℓ ∧ F.IsLisse := ⟨hk, hF⟩
   let : Field h.1.choose := h.1.choose_spec.choose
   have : NeZero (ℓ : h.1.choose) := ⟨h.1.choose_spec.choose_spec.choose_spec⟩
   have key : ∀ T : LAdicSheaf.{u, u + 1} B X ℓ,
       T = LAdicSheaf.twistNegOne h.1.choose_spec.choose_spec.choose hF →
-      T.IsLisse ∧ ∀ (x : closedPoints X.1) (m : ℕ),
-        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ T x.1
-            (finite_residueField fX x.1 x.2) ^ m) =
-          (Nat.card (X.1.residueField x.1) : ℚ_[ℓ]) ^ m *
-            LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1
-              (finite_residueField fX x.1 x.2) ^ m) := by
+      T.IsLisse ∧ ∀ (x : closedPoints X.obj) (m : ℕ),
+        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ T x.val
+            (finite_residueField fX x.val x.property) ^ m) =
+          (Nat.card (X.obj.residueField x.val) : ℚ_[ℓ]) ^ m *
+            LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val
+              (finite_residueField fX x.val x.property) ^ m) := by
     rintro T rfl
     refine ⟨LAdicSheaf.isLisse_twistNegOne _ hF, fun x m => ?_⟩
-    have : Finite (X.1.residueField x.1) := finite_residueField fX x.1 x.2
-    exact LAdicSheaf.trace_rationalStalkFrobenius_twistNegOne_pow _ hF x.1 _ m
+    have : Finite (X.obj.residueField x.val) := finite_residueField fX x.val x.property
+    exact LAdicSheaf.trace_rationalStalkFrobenius_twistNegOne_pow _ hF x.val _ m
   exact key _ (dite_eq_left h)
 
 variable {B ℓ} in
 /-- The twisted tower does not depend on the structure map to a field. -/
-theorem LAdicSheaf.twistNegOneTower_eq {X : B.Scheme} [IsNoetherian X.1] {k k' : Type u} [Field k]
-    [Field k'] (fX : X.1 ⟶ Spec (.of k)) (fX' : X.1 ⟶ Spec (.of k')) [NeZero (ℓ : k)]
+theorem LAdicSheaf.twistNegOneTower_eq {X : B.Scheme} [IsNoetherian X.obj] {k k' : Type u} [Field k]
+    [Field k'] (fX : X.obj ⟶ Spec (.of k)) (fX' : X.obj ⟶ Spec (.of k')) [NeZero (ℓ : k)]
     [NeZero (ℓ : k')] (F : LAdicSheaf.{u, u + 1} B X ℓ) :
     LAdicSheaf.twistNegOneTower fX F = LAdicSheaf.twistNegOneTower fX' F :=
   rfl
@@ -94,11 +94,12 @@ theorem LAdicSheaf.twistNegOneTower_eq {X : B.Scheme} [IsNoetherian X.1] {k k' :
 variable {B ℓ} in
 /-- **The tower of levels of the total twist of a lisse sheaf on a scheme over a field in which `ℓ`
 is invertible is `n ↦ 𝓗om(μ_{ℓⁿ⁺¹}, Fₙ)`.** -/
-def LAdicSheaf.padicTowerTwistNegOneOpIso {X : B.Scheme} [IsNoetherian X.1] {k : Type u} [Field k]
-    (fX : X.1 ⟶ Spec (.of k)) [NeZero (ℓ : k)] {F : LAdicSheaf.{u, u + 1} B X ℓ} (hF : F.IsLisse) :
+def LAdicSheaf.padicTowerTwistNegOneOpIso {X : B.Scheme} [IsNoetherian X.obj] {k : Type u} [Field k]
+    (fX : X.obj ⟶
+        Spec (.of k)) [NeZero (ℓ : k)] {F : LAdicSheaf.{u, u + 1} B X ℓ} (hF : F.IsLisse) :
     LAdicSheaf.padicTower B X ℓ (LAdicSheaf.twistNegOneOp B ℓ X F) ≅
       LAdicSheaf.twistNegOneTower fX F :=
-  have h : IsInvertibleOverField X.1 ℓ ∧ F.IsLisse := ⟨⟨k, inferInstance, fX, NeZero.ne _⟩, hF⟩
+  have h : IsInvertibleOverField X.obj ℓ ∧ F.IsLisse := ⟨⟨k, inferInstance, fX, NeZero.ne _⟩, hF⟩
   letI : Field h.1.choose := h.1.choose_spec.choose
   haveI : NeZero (ℓ : h.1.choose) := ⟨h.1.choose_spec.choose_spec.choose_spec⟩
   eqToIso (congrArg (LAdicSheaf.padicTower B X ℓ) (dite_eq_left h)) ≪≫

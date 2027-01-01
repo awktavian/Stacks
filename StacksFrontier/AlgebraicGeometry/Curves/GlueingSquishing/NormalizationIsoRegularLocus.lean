@@ -139,8 +139,8 @@ theorem isIso_app_normalization_of_subset_regularLocus [IsReduced X]
   let φ : X.sheaf ⟶
       (TopCat.Sheaf.pushforward CommRingCat (Scheme.normalization X hX).base).obj
         (Scheme.normalizationScheme X hX).sheaf := ⟨(Scheme.normalization X hX).c⟩
-  have _ : ∀ x : V, IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x.1).map φ.1) :=
-    fun x ↦ isIso_stalkFunctor_map_normalization hX (hV x.2)
+  have _ : ∀ x : V, IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x.val).map φ.hom) :=
+    fun x ↦ isIso_stalkFunctor_map_normalization hX (hV x.property)
   exact TopCat.Presheaf.app_isIso_of_stalkFunctor_map_iso φ V
 
 /-- **The normalization morphism is an isomorphism over any open contained in the regular

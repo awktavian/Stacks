@@ -50,11 +50,12 @@ The argument:
 * `AlgebraicGeometry.Space.restrictionUnitPushforwardEpi_of_injective`: the conclusion.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_quasicoherentSheavesι
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -86,32 +87,34 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Surjectivity on the sections over a terminal affine chart propagates to every affine chart,
 for a morphism of quasi-coherent modules. -/
 theorem surjective_val_app_of_surjective_val_app_isTerminal (Y : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (_hM : M.IsQuasicoherentOnSite)
-    (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) {V₀ : SmallEtale B S hS Y.1}
-    (hV₀ : IsTerminal V₀) (hV₀aff : IsAffineChart B S hS Y.1 V₀)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffineChart B S hS Y.1 V)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (_hM : M.IsQuasicoherentOnSite)
+    (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) {V₀ : SmallEtale B S hS Y.obj}
+    (hV₀ : IsTerminal V₀) (hV₀aff : IsAffineChart B S hS Y.obj V₀)
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffineChart B S hS Y.obj V)
     (h : Function.Surjective (φ.val.app (op V₀)).hom) :
     Function.Surjective (φ.val.app (op V)).hom := by
   let f : V ⟶ V₀ := hV₀.from V
-  let _ := chartAlgebra (hF := Y.2) f
+  let _ := chartAlgebra (hF := Y.property) f
   have hcomp : Function.Surjective
       (fun z => (φ.val.app (op V)).hom (sectionsBaseChange M f z)) := by
     rw [show (fun z => (φ.val.app (op V)).hom (sectionsBaseChange M f z)) =
         fun z => sectionsBaseChange N f
-          (LinearMap.lTensor (chartRing B S hS Y.1 Y.2 V) (φ.val.app (op V₀)).hom z) from
+          (LinearMap.lTensor (chartRing B S hS Y.obj Y.property V) (φ.val.app (op V₀)).hom z) from
       funext (app_sectionsBaseChange φ f)]
-    exact (bijective_sectionsBaseChange_of_isQuasicoherentOnSite B S hS Y.1 Y.2 N hN hV₀aff hV
+    exact (bijective_sectionsBaseChange_of_isQuasicoherentOnSite B S hS Y.obj Y.property N hN
+        hV₀aff hV
       f).2.comp (LinearMap.lTensor_surjective _ h)
   exact hcomp.of_comp
 
 /-- **The epimorphism criterion on an affine algebraic space.**  A morphism `φ : M ⟶ Q` of
 quasi-coherent modules on an affine algebraic space is an epimorphism as soon as every morphism
 `𝒪 ⟶ Q` factors through `φ`. -/
-theorem epi_of_forall_unit_lift (Y : AlgebraicSpaces B S hS) (hY : IsAffineSpace B S hS Y.1)
-    {M Q : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
+theorem epi_of_forall_unit_lift (Y : AlgebraicSpaces B S hS) (hY : IsAffineSpace B S hS Y.obj)
+    {M Q : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
     (hQ : Q.IsQuasicoherentOnSite) (φ : M ⟶ Q)
     (h : ∀ t : SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ Q,
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ Q,
       ∃ r, r ≫ φ = t) :
     Epi φ := by
   obtain ⟨V₀, ⟨hV₀⟩, hV₀aff⟩ := exists_isTerminal_isAffine_chart B S hS Y hY
@@ -140,29 +143,32 @@ an injective quasi-coherent module on a Noetherian algebraic space.  By Stacks 0
 `𝒪_U ⟶ 𝒩|_U`, `U = X ∖ V(ℐ)`, is the restriction of a morphism `ℐⁿ ⟶ 𝒩`, and injectivity of `𝒩`
 in `QCoh(𝒪_X)` extends that along `ℐⁿ ⊆ 𝒪_X`. -/
 theorem exists_restrictToIdealComplement_map_eq_of_injective (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
-    (I : IdealSheaves B S hS X.1 X.2) (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
-    (𝒩 : Modules.{u, u} B S hS X.1 X.2) (h𝒩 : 𝒩.IsQuasicoherentOnSite)
-    (hinj : Injective (⟨𝒩, h𝒩⟩ : QuasicoherentSheaves.{u, u} B S hS X.1 X.2))
+    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
+    (I : IdealSheaves B S hS X.obj X.property) (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
+    (𝒩 : Modules.{u, u} B S hS X.obj X.property) (h𝒩 : 𝒩.IsQuasicoherentOnSite)
+    (hinj : Injective (⟨𝒩, h𝒩⟩ : QuasicoherentSheaves.{u, u} B S hS X.obj X.property))
     (u : (restrictToIdealComplement B S hS X I).obj
         (SheafOfModules.unit
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) ⟶
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O)) ⟶
       (restrictToIdealComplement B S hS X I).obj 𝒩) :
     ∃ s : SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⟶ 𝒩,
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O) ⟶ 𝒩,
       (restrictToIdealComplement B S hS X I).map s = u := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1
+  have : Fact (HasEtaleLocalProperty B S hS X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
-  have hG := isCoherent_structureSheaf B S hS X.1 X.2
+  have hG := isCoherent_structureSheaf B S hS X.obj X.property
   obtain ⟨n, Ψ, hΨ⟩ := exists_homRestrict_eq B S hS X I
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 I.toSheafOfModules hIq)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property
+        I.toSheafOfModules hIq)
     _ 𝒩 u hZ hN hIq h𝒩 hG
   have hq := isQuasicoherentOnSite_idealPowModule (B := B) (S := S) (hS := hS) (X := X) (I := I)
     (G := SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     hZ hN hIq hG n
-  let A : QuasicoherentSheaves.{u, u} B S hS X.1 X.2 := ⟨_, hq⟩
-  let O : QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
+  let A : QuasicoherentSheaves.{u, u} B S hS X.obj X.property := ⟨_, hq⟩
+  let O : QuasicoherentSheaves.{u, u} B S hS X.obj X.property :=
     ⟨_, SheafOfModules.isQuasicoherentOnSite_unit _⟩
   let ι' : A ⟶ O := ObjectProperty.homMk (idealPowModuleι I n _)
   have : Mono ι' := (ObjectProperty.ι _).mono_of_mono_map
@@ -179,27 +185,30 @@ theorem exists_restrictToIdealComplement_map_eq_of_injective (hZ : B.Contains (�
 complement of the reduced sheaf of ideals of the closed complement of its image. -/
 theorem exists_iso_idealComplement_of_isOpenImmersion (X : AlgebraicSpaces B S hS)
     {P : AlgebraicSpaces B S hS} (k : P ⟶ X) (hko : IsOpenImmersion B S hS k.hom) :
-    ∃ (I : IdealSheaves B S hS X.1 X.2) (_ : I.toSheafOfModules.IsQuasicoherentOnSite)
+    ∃ (I : IdealSheaves B S hS X.obj X.property) (_ : I.toSheafOfModules.IsQuasicoherentOnSite)
       (φ : P ≅ idealComplement B S hS X I), φ.hom ≫ idealComplementι B S hS X I = k := by
   have hopen := isOpen_range_pointsMap_of_isOpenImmersion B S hS k.hom hko
-  let I : IdealSheaves B S hS X.1 X.2 := reducedIdealSheaf B S hS X _ hopen.isClosed_compl
-  have hunit : idealUnitLocus B S hS X I = Set.range (pointsMap B S hS P.1 k.hom) :=
+  let I : IdealSheaves B S hS X.obj X.property := reducedIdealSheaf B S hS X _ hopen.isClosed_compl
+  have hunit : idealUnitLocus B S hS X I = Set.range (pointsMap B S hS P.obj k.hom) :=
     compl_injective (idealZeroLocus_reducedIdealSheaf B S hS X _ hopen.isClosed_compl)
   have hrange : Set.range (pointsMap B S hS (idealComplementSubfunctor B S hS X I).toFunctor
-      (idealComplementSubfunctor B S hS X I).ι) = Set.range (pointsMap B S hS P.1 k.hom) := by
+      (idealComplementSubfunctor B S hS X I).ι) = Set.range (pointsMap B S hS P.obj k.hom) := by
     rw [← hunit]
     exact range_pointsMap_ι_openSubspaceOfPoints B S hS _
   have hU := isOpenSubspace_idealComplementSubfunctor B S hS X I
-  obtain ⟨a, ha⟩ := (factorsThrough_openSubspace_iff_points B S hS X.2 P.2 _ hU k.hom).2
+  obtain ⟨a, ha⟩ := (factorsThrough_openSubspace_iff_points B S hS X.property P.property _
+      hU k.hom).2
     hrange.symm.le
   have : Mono k.hom := mono_of_isOpenImmersion B S hS k.hom hko
-  obtain ⟨b, hb⟩ := (factorsThrough_openSubspace_iff_points B S hS X.2 hU.1 (Subfunctor.range k.hom)
-    (isOpenSubspace_subfunctorRange B S hS P.2 hko) (idealComplementSubfunctor B S hS X I).ι).2 (by
+  obtain ⟨b, hb⟩ := (factorsThrough_openSubspace_iff_points B S hS X.property hU.1
+      (Subfunctor.range k.hom)
+    (isOpenSubspace_subfunctorRange B S hS P.property hko)
+        (idealComplementSubfunctor B S hS X I).ι).2 (by
       rw [hrange]
       rintro _ ⟨y, rfl⟩
       refine ⟨pointsMap B S hS _ (Subfunctor.toRange k.hom) y, ?_⟩
       rw [← pointsMap_comp_apply, Subfunctor.toRange_ι])
-  let a' : (idealComplementSubfunctor B S hS X I).toFunctor ⟶ P.1 :=
+  let a' : (idealComplementSubfunctor B S hS X I).toFunctor ⟶ P.obj :=
     b ≫ inv (Subfunctor.toRange k.hom)
   have ha' : a' ≫ k.hom = (idealComplementSubfunctor B S hS X I).ι := by
     calc a' ≫ k.hom = b ≫ inv (Subfunctor.toRange k.hom) ≫ Subfunctor.toRange k.hom ≫
@@ -211,7 +220,7 @@ theorem exists_iso_idealComplement_of_isOpenImmersion (X : AlgebraicSpaces B S h
       hom_inv_id := ?_
       inv_hom_id := ?_ }, ?_⟩
   · ext1
-    change a ≫ a' = 𝟙 P.1
+    change a ≫ a' = 𝟙 P.obj
     rw [← cancel_mono k.hom, Category.assoc, ha', ha, Category.id_comp]
   · ext1
     change a' ≫ a = 𝟙 (idealComplementSubfunctor B S hS X I).toFunctor
@@ -225,24 +234,26 @@ of morphisms out of the structure sheaf: for a Noetherian algebraic space `X`, a
 `𝒩` of `QCoh(𝒪_X)` and an open immersion `k : P ⟶ X`, every morphism `𝒪_P ⟶ 𝒩|_P` is the
 restriction of a morphism `𝒪_X ⟶ 𝒩`. -/
 theorem exists_etaleModulePullback_map_eq_of_injective (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
-    (𝒩 : Modules.{u, u} B S hS X.1 X.2) (h𝒩 : 𝒩.IsQuasicoherentOnSite)
-    (hinj : Injective (⟨𝒩, h𝒩⟩ : QuasicoherentSheaves.{u, u} B S hS X.1 X.2))
+    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
+    (𝒩 : Modules.{u, u} B S hS X.obj X.property) (h𝒩 : 𝒩.IsQuasicoherentOnSite)
+    (hinj : Injective (⟨𝒩, h𝒩⟩ : QuasicoherentSheaves.{u, u} B S hS X.obj X.property))
     {P : AlgebraicSpaces B S hS} (k : P ⟶ X) (hk : IsEtale B S hS k.hom)
     (hko : IsOpenImmersion B S hS k.hom)
     (u : (etaleModulePullback.{u, u} B S hS k hk).obj
         (SheafOfModules.unit
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) ⟶
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O)) ⟶
       (etaleModulePullback.{u, u} B S hS k hk).obj 𝒩) :
     ∃ s : SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⟶ 𝒩,
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O) ⟶ 𝒩,
       (etaleModulePullback.{u, u} B S hS k hk).map s = u := by
   obtain ⟨I, hIq, φ, hφ⟩ := exists_iso_idealComplement_of_isOpenImmersion B S hS X k hko
   let α := etaleModulePullbackFactorIso B S hS φ.hom (idealComplementι B S hS X I)
     (isEtale_of_isIso B S hS φ.hom.hom) (isEtale_idealComplementι B S hS X I) hφ hk
   let E := etaleModulePullbackEquivalence B S hS φ
   let O := SheafOfModules.unit
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
   obtain ⟨s, hs⟩ := exists_restrictToIdealComplement_map_eq_of_injective B S hS hZ X hN I hIq 𝒩 h𝒩
     hinj (E.fullyFaithfulFunctor.preimage (α.hom.app O ≫ u ≫ α.inv.app 𝒩))
   refine ⟨s, ?_⟩
@@ -259,15 +270,16 @@ to an affine space.**  Let `V` be a Noetherian affine algebraic space, `𝒩` an
 `QCoh(𝒪_V)`, `k : P ⟶ V` a quasi-compact open subspace and `b : V ⟶ T` a morphism to an affine
 algebraic space.  Then `b_*` of the unit `𝒩 ⟶ k_*(𝒩|_P)` is an epimorphism. -/
 theorem epi_modulePushforward_map_unit_of_injective (hZ : B.Contains (⊤_ Scheme.{u}))
-    {V P T : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.1)
-    (hVN : IsNoetherian B S hS hZ V.1) (𝒩 : Modules.{u, u} B S hS V.1 V.2)
+    {V P T : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.obj)
+    (hVN : IsNoetherian B S hS hZ V.obj) (𝒩 : Modules.{u, u} B S hS V.obj V.property)
     (h𝒩 : 𝒩.IsQuasicoherentOnSite)
-    (hinj : Injective (⟨𝒩, h𝒩⟩ : QuasicoherentSheaves.{u, u} B S hS V.1 V.2))
+    (hinj : Injective (⟨𝒩, h𝒩⟩ : QuasicoherentSheaves.{u, u} B S hS V.obj V.property))
     (k : P ⟶ V) (hk : IsEtale B S hS k.hom) (hko : IsOpenImmersion B S hS k.hom)
-    (hPqc : IsQuasiCompactSpace B S hS P.1) (b : V ⟶ T) (hT : IsAffineSpace B S hS T.1) :
+    (hPqc : IsQuasiCompactSpace B S hS P.obj) (b : V ⟶ T) (hT : IsAffineSpace B S hS T.obj) :
     Epi ((modulePushforward B S hS b).map
       ((etaleModulePullbackAdjunction B S hS k hk).unit.app 𝒩)) := by
-  have hkqc : IsQuasiCompact B S hS k.hom := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ V.2
+  have hkqc : IsQuasiCompact B S hS k.hom := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ
+    V.property
     (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hV) hPqc k.hom
   have hkqs : IsQuasiSeparated B S hS k.hom :=
     isQuasiSeparated_of_isSeparated B S hS
@@ -291,13 +303,14 @@ Noetherian, and let `𝒥` be an injective object of `QCoh(𝒪_W)`.  Then `𝒥
 theorem restrictionUnitPushforwardEpi_of_injective (hZ : B.Contains (⊤_ Scheme.{u}))
     (W : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)]
-    (hWN : IsNoetherian B S hS hZ (schemeSpace W).1)
-    (J : QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).1 (schemeSpace W).2)
+    (hWN : IsNoetherian B S hS hZ (schemeSpace W).obj)
+    (J : QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).obj (schemeSpace W).property)
     (hJ : Injective J) : RestrictionUnitPushforwardEpi B S hS J.obj := by
   intro V P T e he k hk b hV hko hPqc hT
   convert epi_modulePushforward_map_unit_of_injective B S hS hZ hV
-    (isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ V.2 (schemeSpace W).2 e.hom he hV hWN.2.2)
-    _ (isQuasicoherentOnSite_etaleModulePullback B S hS e he J.obj J.2)
+    (isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ V.property (schemeSpace W).property e.hom he
+        hV hWN.2.2)
+    _ (isQuasicoherentOnSite_etaleModulePullback B S hS e he J.obj J.property)
     (injective_etaleModulePullback_of_isAffineSpace B S hS W J hJ hV e he) k hk hko hPqc b hT
     using 3
 

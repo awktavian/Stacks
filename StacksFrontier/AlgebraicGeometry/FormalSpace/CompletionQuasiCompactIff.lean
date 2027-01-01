@@ -25,8 +25,9 @@ under the completion functor of Stacks 0AR5 the morphism `g` corresponding to `f
 
 ## Main results
 
-* `AlgebraicGeometry.FormalSpace.isQuasiCompact_completionSheafMap_of_isQuasiCompact`: if `f` is
-  quasi-compact then `f_{/T}` is quasi-compact in the sense of Stacks 0AJC, for an arbitrary
+* `AlgebraicGeometry.FormalSpace.isQuasiCompact_completionSheafMap_of_isQuasiCompact`:
+  **Stacks 0GDE**, if `f` is quasi-compact then `f_{/T}` is quasi-compact in the sense of
+  Stacks 0AJC, for an arbitrary
   morphism of algebraic spaces and an arbitrary set of points.
 * `AlgebraicGeometry.FormalSpace.isQuasiCompact_of_isQuasiCompact_completionSheafMap`: the
   converse, for a morphism which is an isomorphism over `U` and a locally Noetherian `X`.
@@ -86,6 +87,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] Space.pointTopology
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search for them times out
+under Lean v4.35.0). -/
+local instance (priority := high) hasPullbacks_presheaf_CompletionQuasiCompactIff :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
+
+/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
+local instance (priority := high) hasPullback_presheaf_CompletionQuasiCompactIff
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Fibre products of a completion morphism with schemes -/
 
 /-- A fibre product of the completion `f_{/T} : X'_{/T'} ⟶ X_{/T}` with a scheme `T₀` of the
@@ -135,7 +148,7 @@ theorem exists_hom_completionSheaf_of_mem {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     ∃ g : yonedaSheaf B S hS T₀ ⟶ Space.completionSheaf B S hS X T,
       (g ≫ Space.completionSheafInclusion B S hS X T).hom ≫
           (Space.sheafifiedULiftIso B S hS X hX.isSheaf).inv =
-        Functor.whiskerRight (yonedaEquiv.symm z.1.down) uliftFunctor.{u + 1} := by
+        Functor.whiskerRight (yonedaEquiv.symm z.val.down) uliftFunctor.{u + 1} := by
   let J := BigFppfOver.topology B S hS
   let C := Space.completionSubfunctor B S hS X T
   refine ⟨ObjectProperty.homMk (uliftYonedaEquiv.symm z ≫ J.toSheafify C.toFunctor), ?_⟩
@@ -143,7 +156,7 @@ theorem exists_hom_completionSheaf_of_mem {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
         Space.completionSheafInclusion B S hS X T :
           yonedaSheaf B S hS T₀ ⟶ Space.sheafifiedULift B S hS X).hom =
       uliftYonedaEquiv.symm z ≫ C.ι ≫ J.toSheafify (X ⋙ uliftFunctor.{u + 1}) := by
-    show uliftYonedaEquiv.symm z ≫ J.toSheafify C.toFunctor ≫ J.sheafifyMap C.ι = _
+    change uliftYonedaEquiv.symm z ≫ J.toSheafify C.toFunctor ≫ J.sheafifyMap C.ι = _
     rw [J.toSheafify_naturality]
   have hiso : J.toSheafify (X ⋙ uliftFunctor.{u + 1}) ≫
       (Space.sheafifiedULiftIso B S hS X hX.isSheaf).inv = 𝟙 _ :=
@@ -159,7 +172,12 @@ algebraic spaces over `S` and let `T` be a set of points of `X`. Then the comple
 `f_{/T} : X'_{/T'} ⟶ X_{/T}` is quasi-compact in the sense of Stacks 0AJC: every fibre product
 of it with an affine scheme of the site is a quasi-compact formal algebraic space. Such a fibre
 product is the universe lift of the fibre product `T₀ ×_X X'`, which is a quasi-compact algebraic
-space because `f` is quasi-compact. -/
+space because `f` is quasi-compact. The source fixes a closed subset `T`, which is what makes
+the two completions formal algebraic spaces; the conclusion holds for every set of points. -/
+@[stacks 0GDE "quasi-compactness of `f_{/T}` in the sense of Stacks 0AJC, in the form of \
+condition (3) of Stacks 0AJB: every fibre product of `f_{/T}` with an affine scheme of the site \
+mapping to `X_{/T}` is a quasi-compact formal algebraic space; stated for an arbitrary set `T` \
+of points of `X`, closed in the source"]
 theorem isQuasiCompact_completionSheafMap_of_isQuasiCompact
     {X' X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX' : IsAlgebraicSpace B S hS X') (hX : IsAlgebraicSpace B S hS X)
@@ -247,13 +265,13 @@ private theorem isQuasiCompactSpace_pullback_supportStageToAffine
   let z : (Space.completionSubfunctor B S hS X T).toFunctor.obj (Opposite.op Z) :=
     (Space.completionMap B S hS ψ T).app (Opposite.op Z) ⟨ULift.up ι, hιZ⟩
   obtain ⟨gZ, hgZ⟩ := exists_hom_completionSheaf_of_mem B S hS hX T z
-  let ζ : yoneda.obj Z ⟶ X := yonedaEquiv.symm z.1.down
+  let ζ : yoneda.obj Z ⟶ X := yonedaEquiv.symm z.val.down
   have hζ : ζ = yoneda.map ι ≫ ψ := by
     apply yonedaEquiv.injective
     rw [Equiv.apply_symm_apply, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
     rfl
   have hZaff : IsAffine ((BigFppfOver.toScheme B S hS).obj Z) :=
-    (supportStage B S hS hA str I ⟨I, rfl⟩).2
+    (supportStage B S hS hA str I ⟨I, rfl⟩).property
   have hpb := IsPullback.of_hasPullback gZ (Space.completionSheafMap B S hS f T)
   obtain ⟨eWZ⟩ := nonempty_iso_pullback_of_isPullback_completionSheafMap B S hS hX' hX f T gZ ζ
     hgZ hpb
@@ -351,7 +369,7 @@ theorem isQuasiCompactSpace_pullback_of_isQuasiCompact_completionSheafMap
   have hAs : ∀ s : t, B.Contains (Spec (.of (Localization.Away (s : A)))) := fun s ↦
     Scheme.size_lt_of_isOpenImmersion
       (Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away (s : A))))) hA
-  have hsI : ∀ s : t, (s : A) ∈ I := fun s ↦ ht ▸ Ideal.subset_span s.2
+  have hsI : ∀ s : t, (s : A) ∈ I := fun s ↦ ht ▸ Ideal.subset_span s.property
   have hs : ∀ s : t, ∀ p ∈ T'', (s : A) ∈ (show PrimeSpectrum A from p).asIdeal :=
     fun s p hp ↦ by rw [← hZT] at hp; exact hp (hsI s)
   refine isQuasiCompactSpace_pullback_of_finite_cover B S hS hX' hX f ψ (J := Option t)
@@ -370,7 +388,7 @@ theorem isQuasiCompactSpace_pullback_of_isQuasiCompact_completionSheafMap
           s (hs s) (hAs s)) fun x ↦ ?_
   rcases mem_zeroLocus_or_exists_mem_basicOpen ht x with hx | ⟨s, hst, hsx⟩
   · refine ⟨none, ?_⟩
-    show _ ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I))
+    change _ ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I))
     rwa [_root_.range_comap_of_surjective (A ⧸ I) (Ideal.Quotient.mk I)
       Ideal.Quotient.mk_surjective, Ideal.mk_ker]
   · exact ⟨some ⟨s, hst⟩, (Set.ext_iff.mp (PrimeSpectrum.localization_away_comap_range
@@ -401,20 +419,20 @@ theorem isQuasiCompact_of_isQuasiCompact_completionSheafMap
     (Space.isEtale_of_presheaf_etale B S hS hφE) ?_
   let Y := (BigFppfOver.toScheme B S hS).obj V
   let K := Y.affineOpens
-  let A : K → Type u := fun W ↦ Γ(Y, W.1)
-  have hopen : ∀ W : K, IsOpenImmersion (W.2.fromSpec : Spec (.of (A W)) ⟶ Y) := fun W ↦
-    IsAffineOpen.isOpenImmersion_fromSpec W.2
+  let A : K → Type u := fun W ↦ Γ(Y, W.val)
+  have hopen : ∀ W : K, IsOpenImmersion (W.property.fromSpec : Spec (.of (A W)) ⟶ Y) := fun W ↦
+    IsAffineOpen.isOpenImmersion_fromSpec W.property
   have hA : ∀ W : K, B.Contains (Spec (.of (A W))) := fun W ↦
-    Scheme.size_lt_of_isOpenImmersion (W.2.fromSpec : Spec (.of (A W)) ⟶ Y) V.left.property
-  let str : ∀ W : K, Spec (.of (A W)) ⟶ S := fun W ↦ W.2.fromSpec ≫ B.inclusion.map V.hom
+    Scheme.size_lt_of_isOpenImmersion (W.property.fromSpec : Spec (.of (A W)) ⟶ Y) V.left.property
+  let str : ∀ W : K, Spec (.of (A W)) ⟶ S := fun W ↦ W.property.fromSpec ≫ B.inclusion.map V.hom
   let ι : ∀ W : K, affineOver B S hS (hA W) (str W) ⟶ V := fun W ↦
-    Over.homMk (ObjectProperty.homMk W.2.fromSpec) rfl
+    Over.homMk (ObjectProperty.homMk W.property.fromSpec) rfl
   have hιet : ∀ W : K, Space.IsEtale B S hS (yoneda.map (ι W) ≫ φ) := fun W ↦
     Space.isEtale_comp B S hS
       ((Space.isEtale_iff_presheaf_of_yoneda B S hS _).2
         ((Space.presheaf_yoneda_map_etale_iff B S hS (ι W)).2 (by
           have := hopen W
-          exact (inferInstance : Etale (W.2.fromSpec : Spec (.of (A W)) ⟶ Y)))))
+          exact (inferInstance : Etale (W.property.fromSpec : Spec (.of (A W)) ⟶ Y)))))
       ((Space.isEtale_iff_presheaf_of_yoneda B S hS φ).2 hφE)
   refine Space.isQuasiCompact_pullback_snd_of_openCover B S hS f hX' hX V φ
     (fun W ↦ affineOver B S hS (hA W) (str W)) ι (fun W ↦ hopen W) (fun v ↦ ?_) (fun W ↦ ?_)

@@ -149,7 +149,7 @@ public def ordCochainMap (ψ : Scheme.Modules.presheaf F ⟶ Scheme.Modules.pres
       CechCochains.OrdCochain (fun i => V ⊓ X.basicOpen (f i))
         (Scheme.Modules.presheaf G) p where
   toFun cc := fun s =>
-    sectionsHom ψ (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1) (cc s)
+    sectionsHom ψ (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val) (cc s)
   map_zero' := by funext s; exact map_zero _
   map_add' cc dd := by funext s; exact map_add _ _ _
 
@@ -162,17 +162,17 @@ public theorem ordD_ordCochainMap (ψ : Scheme.Modules.presheaf F ⟶ Scheme.Mod
     (t : CechCochains.OrdIndex (I := Fin c) (p + 1)) :
     CechCochains.ordD (fun i => V ⊓ X.basicOpen (f i)) (Scheme.Modules.presheaf G) p
         (ordCochainMap f ψ p V cc) t =
-      sectionsHom ψ (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.1)
+      sectionsHom ψ (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.val)
         (CechCochains.ordD (fun i => V ⊓ X.basicOpen (f i))
           (Scheme.Modules.presheaf F) p cc t) := by
   rw [ordD_apply, ordD_apply,
-    map_sum (sectionsHom ψ (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.1))]
+    map_sum (sectionsHom ψ (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.val))]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [AddMonoidHom.map_zsmul]
   congr 1
   rw [restr_eq, restr_eq]
   exact (sectionsHom_naturality ψ
-    (homOfLE (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.1 j)) _).symm
+    (homOfLE (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.val j)) _).symm
 
 /-! ### The induced map on the terms of the Čech complex -/
 
@@ -197,7 +197,7 @@ public theorem secIso_prodTermAbApp
     (ψ : Scheme.Modules.presheaf F ⟶ Scheme.Modules.presheaf G) (p : ℕ)
     (V : X.Opens) (x : Γ(prodTerm f F p, V)) (s : CechCochains.OrdIndex (I := Fin c) p) :
     secIso f G p V (prodTermAbApp f ψ p V x) s =
-      sectionsHom ψ (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1)
+      sectionsHom ψ (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val)
         (secIso f F p V x s) := by
   rw [secIso_prodTermAbApp_eq]
   rfl
@@ -374,7 +374,7 @@ public def cokernelLastDifAb (ψ : Scheme.Modules.presheaf F ⟶ Scheme.Modules.
       (abelianSheaf X).obj (cokernel (lastDif f G)) :=
   (PreservesCokernel.iso (abelianSheaf X) (lastDif f F)).hom ≫
     cokernel.map ((abelianSheaf X).map (lastDif f F)) ((abelianSheaf X).map (lastDif f G))
-      (termAb f ψ d) (prodTermAb f ψ d) (map_lastDif_comp_prodTermAb f ψ) ≫
+      (termAb f ψ d) (prodTermAb f ψ d) (map_lastDif_comp_prodTermAb f ψ).symm ≫
     (PreservesCokernel.iso (abelianSheaf X) (lastDif f G)).inv
 
 /-- **The defining property of `cokernelLastDifAb`**: it is compatible with the canonical

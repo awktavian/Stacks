@@ -58,13 +58,13 @@ variable {X : Scheme.{u}}
 /-- **The open subscheme on which an ideal sheaf is principal**: the union of the affine opens
 on which its ideal is a principal ideal. -/
 def principalOpen (I : X.IdealSheafData) : X.Opens :=
-  ⨆ (U : X.affineOpens) (_ : (I.ideal U).IsPrincipal), U.1
+  ⨆ (U : X.affineOpens) (_ : (I.ideal U).IsPrincipal), U.val
 
 /-- An affine open on which the ideal of an ideal sheaf is principal is contained in the
 principal locus. -/
 theorem le_principalOpen (I : X.IdealSheafData) (U : X.affineOpens)
-    (hU : (I.ideal U).IsPrincipal) : U.1 ≤ principalOpen I :=
-  le_iSup_of_le U (le_iSup (fun _ : (I.ideal U).IsPrincipal => U.1) hU)
+    (hU : (I.ideal U).IsPrincipal) : U.val ≤ principalOpen I :=
+  le_iSup_of_le U (le_iSup (fun _ : (I.ideal U).IsPrincipal => U.val) hU)
 
 /-- At a point of the principal locus the ideal an ideal sheaf induces in the local ring is
 principal: it is the image of a principal ideal under a germ map. -/
@@ -159,7 +159,7 @@ theorem isEffectiveCartierDivisor_comap_of_le_principalOpen [IsIntegral X]
   have : IsLocallyNoetherian U.toScheme := isLocallyNoetherian_of_isOpenImmersion U.ι
   refine isEffectiveCartierDivisor_of_stalk_regular_principal _ fun y _ => ?_
   obtain ⟨c, hc⟩ :=
-    stalk_isPrincipal_of_mem_principalOpen I (x := U.ι.base y) (hU y.2)
+    stalk_isPrincipal_of_mem_principalOpen I (x := U.ι.base y) (hU y.property)
   have hc0 : c ≠ 0 := fun h =>
     stalk_ne_bot_of_stalk_genericPoint_eq_top I hI _
       (hc.trans (Submodule.span_singleton_eq_bot.mpr h))

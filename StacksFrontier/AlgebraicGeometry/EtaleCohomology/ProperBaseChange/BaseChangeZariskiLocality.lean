@@ -48,6 +48,10 @@ restricted morphism satisfies the condition by hypothesis.
 * [Stacks Project, Tag 03Q8](https://stacks.math.columbia.edu/tag/03Q8)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -167,12 +171,13 @@ base change for the restriction `f⁻¹(V) ⟶ V` of `f : X ⟶ Y` over every af
 then it commutes with base change for `f`. The base change map of a square over `g : Y' ⟶ Y` is
 checked on the open cover of `Y'` by the preimages of the affine opens of `Y`. -/
 public theorem cohomologyCommutesWithBaseChange_of_affineOpens {X Y : Scheme.{u}} (f : X ⟶ Y)
-    (hf : ∀ V : Y.affineOpens, CohomologyCommutesWithBaseChange.{u, v} (f ∣_ V.1)) :
+    (hf : ∀ V : Y.affineOpens, CohomologyCommutesWithBaseChange.{u, v} (f ∣_ V.val)) :
     CohomologyCommutesWithBaseChange.{u, v} f := by
   intro X' Y' g g' f' sq F hF
   refine isIso_of_isIso_etaleAbelianDerivedInverseImage
-    (fun V : Y.affineOpens ↦ (g ⁻¹ᵁ V.1).ι) (fun y ↦ ?_) _ fun V ↦
-      isIso_etaleAbelianDerivedInverseImage_map_sheafDerivedBaseChange f V.1 (hf V) g g' f' sq F hF
+    (fun V : Y.affineOpens ↦ (g ⁻¹ᵁ V.val).ι) (fun y ↦ ?_) _ fun V ↦
+      isIso_etaleAbelianDerivedInverseImage_map_sheafDerivedBaseChange f V.val (hf
+          V) g g' f' sq F hF
   obtain ⟨_, ⟨V, hV, rfl⟩, hgy, -⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
     (Set.mem_univ (g y)) isOpen_univ
   exact ⟨⟨V, hV⟩, ⟨y, hgy⟩, rfl⟩

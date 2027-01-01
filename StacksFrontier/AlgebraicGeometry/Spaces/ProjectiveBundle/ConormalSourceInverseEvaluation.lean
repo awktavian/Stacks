@@ -49,8 +49,6 @@ modules before it unfolds the flip.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open AlgebraicGeometry.SheafOfModules (IsInvertible)
@@ -121,7 +119,7 @@ theorem zariskiReadingTensorIso_symm_naturality_left
     ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
           (forget₂ CommRingCat RingCat)
-          ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩).mapIso
+          ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩).mapIso
         ((zariskiReadingFunctor T).mapIso m)).app ((zariskiReadingFunctor T).obj Q) ≪≫
       (zariskiReadingTensorIso T P' Q hP' hQ).symm =
     (zariskiReadingTensorIso T P Q hP hQ).symm ≪≫
@@ -199,12 +197,12 @@ theorem zariskiReadingTensorPowerNegOneIso_evaluation
     ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
           (forget₂ CommRingCat RingCat)
-          ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩).mapIso
+          ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩).mapIso
         ((zariskiReadingFunctor T).mapIso m ≪≫ zariskiReadingTensorPowerNegOneIso T L)).app
         ((zariskiReadingFunctor T).obj L) ≪≫
       Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
         ((BigFppfOver.toScheme B S hS).obj T).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property
         ((zariskiReadingFunctor T).obj L) (-1) =
     (zariskiReadingTensorIso T M L hM
         (isQuasicoherentOnSite_of_isInvertible B S hS (yonedaSpace B S hS T) L hL)).symm ≪≫
@@ -224,7 +222,7 @@ theorem zariskiReadingTensorPowerNegOneIso_evaluation
     ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).mpr hL)
   have hp := Stacks.SheafOfModules.Invertible.isoTensorPowerNegOne_mapIso_app_trans
     ((BigFppfOver.toScheme B S hS).obj T).presheaf
-    ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2 ((zariskiReadingFunctor T).obj L) _
+    ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property ((zariskiReadingFunctor T).obj L) _
     (zariskiReadingTensorPowerNegOnePairing T L)
   refine (congrArg (· ≪≫ _) (congrArg (fun k => Iso.app k ((zariskiReadingFunctor T).obj L))
     (Functor.mapIso_trans _ _ _))).trans ?_
@@ -241,8 +239,8 @@ end Naturality
 
 section Point
 
-variable (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
-  (L : Modules.{u, u} B S hS X.1 X.2)
+variable (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj)
+  (L : Modules.{u, u} B S hS X.obj X.property)
   [hL : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property L]
 
 /-- **The inverse-line factor of the conormal source read at a scheme point `x`**:
@@ -256,7 +254,7 @@ def inversePointReadingIso :
         (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
           (structureRingSheaf B S hS X).property L (-1))) ≅
       Stacks.SheafOfModules.Invertible.tensorPower ((BigFppfOver.toScheme B S hS).obj T).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property
         ((zariskiReadingFunctor T).obj ((modulePullback B S hS (pointHom x)).obj L)) (-1) :=
   haveI := isInvertible_modulePullback_obj B S hS (pointHom x) L hL
   (zariskiReadingFunctor T).mapIso (modulePullbackTensorPowerIso (pointHom x) L (-1)) ≪≫
@@ -274,12 +272,12 @@ theorem inversePointReadingIso_evaluation :
     ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
           (forget₂ CommRingCat RingCat)
-          ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩).mapIso
+          ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩).mapIso
         (inversePointReadingIso X T x L)).app
         ((zariskiReadingFunctor T).obj ((modulePullback B S hS (pointHom x)).obj L)) ≪≫
       Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
         ((BigFppfOver.toScheme B S hS).obj T).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property
         ((zariskiReadingFunctor T).obj ((modulePullback B S hS (pointHom x)).obj L)) (-1) =
     (zariskiReadingTensorIso T _ _
         (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS (pointHom x) _

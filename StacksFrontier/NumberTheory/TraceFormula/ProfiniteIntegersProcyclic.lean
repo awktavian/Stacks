@@ -87,13 +87,13 @@ public theorem denseRange_natCast_restrictedProfiniteIntegers (q : ℕ) :
   intro W hW
   rw [nhds_pi, Filter.mem_pi'] at hW
   obtain ⟨I, t, ht, hsub⟩ := hW
-  choose e he using fun i : CoprimePrimes q => exists_fiber_subset i.1 (ht i)
+  choose e he using fun i : CoprimePrimes q => exists_fiber_subset i.val (ht i)
   let a : CoprimePrimes q → ℕ := fun i => (PadicInt.toZModPow (e i) (x i)).val
-  let s : CoprimePrimes q → ℕ := fun i => i.1 ^ e i
-  have hs : ∀ i ∈ I, s i ≠ 0 := fun i _ => pow_ne_zero _ i.2.1.ne_zero
+  let s : CoprimePrimes q → ℕ := fun i => i.val ^ e i
+  have hs : ∀ i ∈ I, s i ≠ 0 := fun i _ => pow_ne_zero _ i.property.1.ne_zero
   have pp : Set.Pairwise (I : Set (CoprimePrimes q)) (Function.onFun Nat.Coprime s) := by
     intro i _ j _ hij
-    exact Nat.coprime_pow_primes _ _ i.2.1 j.2.1 fun h => hij (Subtype.ext h)
+    exact Nat.coprime_pow_primes _ _ i.property.1 j.property.1 fun h => hij (Subtype.ext h)
   obtain ⟨n, hn⟩ := Nat.chineseRemainderOfFinset a s I hs pp
   refine ⟨(n : RestrictedProfiniteIntegers q), hsub fun i hi => he i ?_, n, rfl⟩
   simp only [Set.mem_ofPred_eq, Pi.natCast_apply, map_natCast]
@@ -136,7 +136,7 @@ public theorem generatesQuotients_of_continuousMulEquiv :
 
 /-- The reduction `G ≅ Ẑ^{(q)} → ℤ_ℓ → ℤ/ℓ^e` at a prime `ℓ ∤ q`. -/
 public def primePowerQuotient (ℓ : CoprimePrimes q) (k : ℕ) :
-    G →* Multiplicative (ZMod (ℓ.1 ^ k)) where
+    G →* Multiplicative (ZMod (ℓ.val ^ k)) where
   toFun g := Multiplicative.ofAdd (PadicInt.toZModPow k (Multiplicative.toAdd (e.symm g) ℓ))
   map_one' := by simp
   map_mul' g h := by simp [← ofAdd_add]
@@ -162,17 +162,17 @@ public theorem isOpen_ker_primePowerQuotient (ℓ : CoprimePrimes q) (k : ℕ) :
     IsOpen ((primePowerQuotient e ℓ k).ker : Set G) := by
   have : ((primePowerQuotient e ℓ k).ker : Set G) =
       (fun g => Multiplicative.toAdd (e.symm g) ℓ) ⁻¹'
-        {y : ℤ_[ℓ.1] | PadicInt.toZModPow k y = 0} := by
+        {y : ℤ_[ℓ.val] | PadicInt.toZModPow k y = 0} := by
     ext g
     simp [primePowerQuotient, MonoidHom.mem_ker]
   rw [this]
-  exact (isOpen_ker_toZModPow ℓ.1 k).preimage
+  exact (isOpen_ker_toZModPow ℓ.val k).preimage
     ((continuous_apply ℓ).comp (continuous_toAdd.comp e.symm.continuous))
 
 omit [IsTopologicalGroup G] in
 /-- **The prime power quotients of `G ≅ Ẑ^{(q)}` at a prime `ℓ ∤ q`.** -/
 public theorem hasPrimePowerQuotients_of_continuousMulEquiv (ℓ : CoprimePrimes q) :
-    HasPrimePowerQuotients (generatorOf e) ℓ.1 := by
+    HasPrimePowerQuotients (generatorOf e) ℓ.val := by
   intro k
   exact ⟨primePowerQuotient e ℓ k, isOpen_ker_primePowerQuotient e ℓ k,
     primePowerQuotient_generatorOf e ℓ k⟩

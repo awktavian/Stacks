@@ -195,7 +195,7 @@ variable {X : Scheme.{u}} (V : X.Opens)
   (T : Set X) (hT : IsClosed T) (hTV : T ⊆ (V : Set X))
   (K : DerivedCategory V.toScheme.Modules)
   (hK : @CohomologySupportedOn _ (resRing V X.ringCatSheaf) hV
-    ((fun x : Usp V ↦ x.1) ⁻¹' T) K)
+    ((fun x : Usp V ↦ x.val) ⁻¹' T) K)
 
 include hT hTV hK
 

@@ -52,10 +52,6 @@ section Transport
 variable (B : BigEtaleSite.{u}) (X : B.Scheme) (Λ : Type r) [Ring Λ]
   [HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)]
 
-/-- The transport to the small étale site of Stacks 021B is an additive functor. -/
-instance etaleModulesToSmallEtale_additive : (etaleModulesToSmallEtale B X Λ).Additive :=
-  Functor.additive_of_preserves_binary_products _
-
 /-- **Condition (2) of Tag 03TT on the two presentations of the small étale site.** An object of
 `D(X_étale, Λ)` on Mathlib's small étale site is represented by a bounded complex of constructible
 flat sheaves exactly when its transport to the small étale site of Stacks 021B is. -/
@@ -67,7 +63,6 @@ public theorem isRepresentedByConstructibleFlatEtaleComplex_iff
   let ε := SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ)
   let ρ := etaleModulesToSmallEtale B X Λ
   let σ := ε.functor
-  have : σ.Additive := Functor.additive_of_preserves_binary_products _
   constructor
   · rintro ⟨C, a, b, ha, hb, hC, ⟨e⟩⟩
     exact ⟨(ρ.mapHomologicalComplex (ComplexShape.up ℤ)).obj C, a, b,

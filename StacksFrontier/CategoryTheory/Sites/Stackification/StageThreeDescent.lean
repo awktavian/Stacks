@@ -120,7 +120,7 @@ pulling back along the transport turns that into an identification on the nose, 
 @[reducible]
 def pairAt (D : SieveDescentDatum (p.descentPairProj J) R) {V : 𝒮} (f : V ⟶ U)
     (hf : R.arrows f) : DescentPair p J :=
-  (D.obj f hf).1.pullback (eqToHom (show V = (D.obj f hf).1.pt from (D.obj f hf).2.symm))
+  (D.obj f hf).val.pullback (eqToHom (show V = (D.obj f hf).val.pt from (D.obj f hf).property.symm))
 
 /-- The object of the base of the normalised pair attached to `f : V ⟶ U` is `V`. -/
 @[simp]
@@ -132,7 +132,8 @@ isomorphism of the base; so nothing is lost by normalising. -/
 theorem pairAt_eq_pullback (D : SieveDescentDatum (p.descentPairProj J) R) {V : 𝒮} (f : V ⟶ U)
     (hf : R.arrows f) :
     D.pairAt f hf =
-      (D.obj f hf).1.pullback (eqToHom (show V = (D.obj f hf).1.pt from (D.obj f hf).2.symm)) :=
+      (D.obj f hf).val.pullback (eqToHom
+          (show V = (D.obj f hf).val.pt from (D.obj f hf).property.symm)) :=
   rfl
 
 /-- The sieve of the normalised pair is a covering sieve of the source of the arrow. -/

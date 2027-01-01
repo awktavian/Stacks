@@ -25,6 +25,13 @@ finite presentation, over a small filtered index category.
 * [Stacks Project, Tag 07UW](https://stacks.math.columbia.edu/tag/07UW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -38,22 +45,16 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` of the cohomology of modules
-leaves a stuck universe constraint against `Modules.{u, u}`; the abelian structure used here is the
-one at the pinned universes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-- **Stacks 07UW.**  Let `f : X ⟶ Y` be an affine morphism of algebraic spaces over a scheme `S`
 with `Y` Noetherian.  Then every quasi-coherent `𝒪_X`-module is a filtered colimit of
 `𝒪_X`-modules of finite presentation, over a small filtered index category. -/
 theorem exists_isColimit_isFinitePresentation_of_isAffineHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (hY : IsNoetherian B S hS hZ Y.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (hY : IsNoetherian B S hS hZ Y.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
     ∃ (K : Type u) (inst : SmallCategory K),
       let _ := inst
-      ∃ (_ : IsFiltered K) (D : K ⥤ Modules.{u, u} B S hS X.1 X.2)
+      ∃ (_ : IsFiltered K) (D : K ⥤ Modules.{u, u} B S hS X.obj X.property)
         (φ : D ⟶ (Functor.const K).obj F),
         (∀ k, (D.obj k).IsFinitePresentation) ∧ Nonempty (IsColimit (Cocone.mk F φ)) := by
   classical
@@ -67,8 +68,8 @@ theorem exists_isColimit_isFinitePresentation_of_isAffineHom
     exists_epi_isColimit_isFinitePresentation_of_isAffineHom B S hS hZ hNoeth hpush hpull hepi
       f hf hY F hF
   have hkerqc : (kernel e).IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_kernel_of_isCartesian B S hS X.1 X.2 e
-      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2)
+    isQuasicoherentOnSite_kernel_of_isCartesian B S hS X.obj X.property e
+      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.obj X.property)
   obtain ⟨J, instJ, hfilJ, G, cG, e', hGfp, ⟨hcolG⟩, hepie', -⟩ :=
     exists_epi_isColimit_isFinitePresentation_of_isAffineHom B S hS hZ hNoeth hpush hpull hepi
       f hf hY (kernel e) hkerqc
@@ -78,19 +79,19 @@ theorem exists_isColimit_isFinitePresentation_of_isAffineHom
   have hcompact : IsCompactDiagram I G := by
     intro j
     have := hGfp j
-    exact preservesColimitsOfShape_coyoneda_of_isFinitePresentation B S hS X.1 X.2 hZ
+    exact preservesColimitsOfShape_coyoneda_of_isFinitePresentation B S hS X.obj X.property hZ
       hqcX hqsX (G.obj j) I
-  have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.1 X.2).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS X.1)
+  have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.obj X.property).C := by
+    change EssentiallySmall.{u} (SmallEtale B S hS X.obj)
     infer_instance
-  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
+  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
   obtain ⟨K, instK, hfilK, D, c, hcpt, ⟨hc⟩, hk⟩ :=
     exists_small_isColimit_cokernel cH cG (e' ≫ kernel.ι e) hcolH hcolG hcompact
   have hcok := Abelian.epiIsCokernelOfKernel
     (KernelFork.ofι (kernel.ι e) (kernel.condition e)) (kernelIsKernel e)
   have hiso : c.pt ≅ F :=
-    eqToIso hcpt ≪≫ cokernelEpiComp e' (kernel.ι e) ≪≫
+    eqToIso hcpt ≪≫ cokernelEpiComp (kernel.ι e) e' ≪≫
       IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel (kernel.ι e)) hcok
   refine ⟨K, instK, hfilK, D, c.ι ≫ (Functor.const K).map hiso.hom, fun k => ?_,
     ⟨IsColimit.ofIsoColimit hc (Cocone.ext hiso fun k => rfl)⟩⟩

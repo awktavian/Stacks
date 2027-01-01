@@ -75,6 +75,9 @@ ingredients are the associativity coherences `pullHom_pullModComp_hom` and
 `CategoryTheory.Pseudofunctor.mapComp'₀₂₃_hom_comp_mapComp'_hom_whiskerRight` read through
 `CategoryTheory.Cat.Hom.toNatIso`; no sheaf-of-modules computation enters, because the identity
 is one between 2-morphisms of `CategoryTheory.Cat` and is already available in that generality.
+The compatibility of a conjugated family is `pullHom_pullModComp_conj_eq`, stated for variable
+members and with the proofs of the restricted squares as hypotheses: at the members of a
+concrete covering family the kernel does not finish checking the same rewriting.
 
 **Why the compatibility condition is the one stated.**  The condition
 `CategoryTheory.Pseudofunctor.DescentData.Hom.comm` conjugates both of its sides by the
@@ -295,6 +298,37 @@ theorem exists_map_eq_of_pullHom_compatible (𝒱 : PreZeroHypercover.{v} V)
       (modulePullbackPseudofunctor.toDescentData 𝒱.f).obj B ↦ ρ.hom i) hτ).trans
     (ofObjHom_hom A B σ hσ i)⟩
 
+/-- **Conjugating by the comparison isomorphisms preserves compatibility.**  If morphisms
+`L₁ : (g₁ ≫ p₁)^* M₁ ⟶ (g₁ ≫ p₂)^* M₂` and `L₂ : (g₂ ≫ p₁)^* M₁ ⟶ (g₂ ≫ p₂)^* M₂` agree after
+restriction to a common test object `y`, then so do their conjugates by `pullModComp`, the
+morphisms `g₁^* p₁^* M₁ ⟶ g₁^* p₂^* M₂` and `g₂^* p₁^* M₁ ⟶ g₂^* p₂^* M₂` between twofold
+pullbacks.
+
+The members `g₁`, `g₂` and the proofs `k₁`, …, `k₂'` that the restricted squares commute are
+variables: `exists_pullHom_eq_of_compatible` passes the proofs its own statement carries, so
+that the rewriting by `pullHom_pullModComp_conj` is checked once, here.  Carried out inline at
+the members of a concrete covering family, the same rewriting does not finish within the
+kernel's budget. -/
+theorem pullHom_pullModComp_conj_eq {Z₁ Z₂ : Scheme.{u}}
+    {M₁ : modulePullbackPseudofunctor.obj (.mk (op Z₁))}
+    {M₂ : modulePullbackPseudofunctor.obj (.mk (op Z₂))} (p₁ : V ⟶ Z₁) (p₂ : V ⟶ Z₂)
+    {X₁ X₂ : Scheme.{u}} (g₁ : X₁ ⟶ V) (g₂ : X₂ ⟶ V)
+    (L₁ : pullMod (g₁ ≫ p₁) M₁ ⟶ pullMod (g₁ ≫ p₂) M₂)
+    (L₂ : pullMod (g₂ ≫ p₁) M₁ ⟶ pullMod (g₂ ≫ p₂) M₂)
+    {Y : Scheme.{u}} (y : Y ⟶ V) (d₁ : Y ⟶ X₁) (d₂ : Y ⟶ X₂)
+    (hd₁ : d₁ ≫ g₁ = y) (hd₂ : d₂ ≫ g₂ = y)
+    (k₁ : d₁ ≫ g₁ ≫ p₁ = y ≫ p₁) (k₁' : d₁ ≫ g₁ ≫ p₂ = y ≫ p₂)
+    (k₂ : d₂ ≫ g₂ ≫ p₁ = y ≫ p₁) (k₂' : d₂ ≫ g₂ ≫ p₂ = y ≫ p₂)
+    (hL : pullHom L₁ d₁ (y ≫ p₁) (y ≫ p₂) k₁ k₁' = pullHom L₂ d₂ (y ≫ p₁) (y ≫ p₂) k₂ k₂') :
+    pullHom ((pullModComp g₁ p₁ (g₁ ≫ p₁) rfl M₁).inv ≫ L₁ ≫
+        (pullModComp g₁ p₂ (g₁ ≫ p₂) rfl M₂).hom) d₁ y y hd₁ hd₁ =
+      pullHom ((pullModComp g₂ p₁ (g₂ ≫ p₁) rfl M₁).inv ≫ L₂ ≫
+        (pullModComp g₂ p₂ (g₂ ≫ p₂) rfl M₂).hom) d₂ y y hd₂ hd₂ := by
+  rw [pullHom_pullModComp_conj p₁ p₂ g₁ (g₁ ≫ p₁) (g₁ ≫ p₂) rfl rfl L₁ d₁ y (y ≫ p₁) (y ≫ p₂)
+      hd₁ k₁ k₁' rfl rfl,
+    pullHom_pullModComp_conj p₁ p₂ g₂ (g₂ ≫ p₁) (g₂ ≫ p₂) rfl rfl L₂ d₂ y (y ≫ p₁) (y ≫ p₂)
+      hd₂ k₂ k₂' rfl rfl, hL]
+
 /-- **Morphisms between pullbacks of quasi-coherent sheaves of modules glue along an fpqc
 covering family**, in the `pullHom` spelling: a family of morphisms between the pullbacks along
 the composites `𝒱.f i ≫ p₁` and `𝒱.f i ≫ p₂`, compatible after restriction to a common test
@@ -302,8 +336,8 @@ object, is the restriction of a morphism between the pullbacks along `p₁` and 
 
 This is `exists_map_eq_of_pullHom_compatible` with the family conjugated by the comparison
 isomorphisms, so that the compatibility and the conclusion both read at the level of single
-pullbacks; `pullHom_pullModComp_conj` transports the compatibility across the conjugation, and
-the conjugating isomorphisms cancel from the conclusion. -/
+pullbacks; `pullHom_pullModComp_conj_eq` transports the compatibility across the conjugation,
+and the conjugating isomorphisms cancel from the conclusion. -/
 theorem exists_pullHom_eq_of_compatible (𝒱 : PreZeroHypercover.{v} V)
     (h𝒱 : 𝒱.presieve₀ ∈ Scheme.fpqcPrecoverage.{u} V) {Z₁ Z₂ : Scheme.{u}}
     {M₁ : modulePullbackPseudofunctor.obj (.mk (op Z₁))}
@@ -322,14 +356,8 @@ theorem exists_pullHom_eq_of_compatible (𝒱 : PreZeroHypercover.{v} V)
     hM₁ hM₂
     (fun i ↦ (pullModComp (𝒱.f i) p₁ (𝒱.f i ≫ p₁) rfl M₁).inv ≫ L i ≫
       (pullModComp (𝒱.f i) p₂ (𝒱.f i ≫ p₂) rfl M₂).hom)
-    (fun y i₁ i₂ d₁ d₂ hd₁ hd₂ ↦ by
-      rw [pullHom_pullModComp_conj p₁ p₂ (𝒱.f i₁) (𝒱.f i₁ ≫ p₁) (𝒱.f i₁ ≫ p₂) rfl rfl (L i₁)
-          d₁ y (y ≫ p₁) (y ≫ p₂) hd₁ (by rw [← Category.assoc, hd₁])
-          (by rw [← Category.assoc, hd₁]) rfl rfl,
-        pullHom_pullModComp_conj p₁ p₂ (𝒱.f i₂) (𝒱.f i₂ ≫ p₁) (𝒱.f i₂ ≫ p₂) rfl rfl (L i₂)
-          d₂ y (y ≫ p₁) (y ≫ p₂) hd₂ (by rw [← Category.assoc, hd₂])
-          (by rw [← Category.assoc, hd₂]) rfl rfl,
-        hL y i₁ i₂ d₁ d₂ hd₁ hd₂])
+    (fun y i₁ i₂ d₁ d₂ hd₁ hd₂ ↦ pullHom_pullModComp_conj_eq p₁ p₂ (𝒱.f i₁) (𝒱.f i₂) (L i₁)
+      (L i₂) y d₁ d₂ hd₁ hd₂ _ _ _ _ (hL y i₁ i₂ d₁ d₂ hd₁ hd₂))
   refine ⟨τ, fun i ↦ ?_⟩
   have h₁ : (modulePullbackPseudofunctor.map (𝒱.f i).op.toLoc).toFunctor.map τ =
       (pullModComp (𝒱.f i) p₁ (𝒱.f i ≫ p₁) rfl M₁).inv ≫ L i ≫

@@ -118,7 +118,7 @@ statement about them.  This map is not a computation of them either; it is the o
 them that the adjunction supplies, and the two statements below say it is enough: every composite
 out of the pullback that the Stacks 076T chain meets is determined on it. -/
 public noncomputable def smallEtaleFinalPullbackUnit
-    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.1
+    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.obj
       (contains_base B E h S hS p z)).obj) :
     M.presheaf.obj (op (smallEtaleFinal B E h S hS p z)) ⟶
       ((PresheafOfModules.pullback.{u}
@@ -151,7 +151,7 @@ public theorem restrictToSmallEtaleFinalIso_inv_comp_comparison_final {A : Type*
             (finalToBaseChangeFinal B E h S hS p ψ).op =
       G.map ψ.op ≫ (restrictToSmallEtaleFinalIso B E h S hS p hp z' G).inv := by
   have hid : (restrictToSmallEtale B E h S hS p hp z' G).map
-          ((SmallEtale.finalIsTerminal E (p.obj z').left.1
+          ((SmallEtale.finalIsTerminal E (p.obj z').left.obj
             (contains_base B E h S hS p z')).from
               ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p ψ)).obj
                 (smallEtaleFinal B E h S hS p z))).op ≫
@@ -160,12 +160,12 @@ public theorem restrictToSmallEtaleFinalIso_inv_comp_comparison_final {A : Type*
       𝟙 _ := by
     rw [← Functor.map_comp, ← op_comp,
       show finalToBaseChangeFinal B E h S hS p ψ ≫
-          (SmallEtale.finalIsTerminal E (p.obj z').left.1
+          (SmallEtale.finalIsTerminal E (p.obj z').left.obj
             (contains_base B E h S hS p z')).from
               ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p ψ)).obj
                 (smallEtaleFinal B E h S hS p z)) =
             𝟙 (smallEtaleFinal B E h S hS p z') from
-        (SmallEtale.finalIsTerminal E (p.obj z').left.1
+        (SmallEtale.finalIsTerminal E (p.obj z').left.obj
           (contains_base B E h S hS p z')).hom_ext _ _,
       op_id]
     exact (restrictToSmallEtale B E h S hS p hp z' G).map_id _
@@ -204,9 +204,9 @@ the pullback, the right-hand side does not.  Both naturality squares and the nat
 unit of `CategoryTheory.PresheafOfModules.pullbackPushforwardAdjunction` are used, and nothing
 else; in particular neither `u` nor `d` is assumed invertible. -/
 public theorem smallEtaleFinalPullbackUnit_comp
-    (M N : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.1
+    (M N : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.obj
       (contains_base B E h S hS p z)).obj)
-    (P : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z').left.1
+    (P : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z').left.obj
       (contains_base B E h S hS p z')).obj)
     (u : M ⟶ N)
     (d : (PresheafOfModules.pullback.{u}
@@ -266,7 +266,7 @@ of `c_ψ`, which is the comparison of **Stacks 06W2** by
 object. -/
 public theorem smallEtaleFinalPullbackUnit_comp_comparison
     (F : PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp τ hτ).obj)
-    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.1
+    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.obj
       (contains_base B E h S hS p z)).obj)
     (u : M ⟶ restrictModuleToSmallEtale B E h S hS p hp z τ hτ F) :
     smallEtaleFinalPullbackUnit B E h S hS p hp τ hτ ψ M ≫
@@ -293,12 +293,12 @@ public theorem smallEtaleFinalPullbackUnit_comp_comparison
 public theorem unit_comp_map_sheafifiedRestrictComparison
     (F : PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj)
-    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.1
+    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.obj
         (contains_base B E h S hS p z'))
       (restrictModuleToSmallEtale B E h S hS p hp z' (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf) :
     (PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
             (contains_base B E h S hS p z')).obj)).unit.app
           ((PresheafOfModules.pullback.{u}
             (smallEtaleStructureComparison B E h S hS p hp ψ (etaleTopology B)
@@ -310,7 +310,7 @@ public theorem unit_comp_map_sheafifiedRestrictComparison
       restrictModulePullbackComparison B E h S hS p hp ψ (etaleTopology B)
         (etaleTopology_le_topology B) F :=
   ((PresheafOfModules.sheafificationAdjunction
-    (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
+    (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
       (contains_base B E h S hS p z')).obj)).homEquiv_unit _ _ _).symm.trans
     (Equiv.apply_symm_apply _ _)
 
@@ -340,23 +340,23 @@ than as `AlgebraicGeometry.Stack.sheafifiedPullbackComparison`, exactly as
 but the functor spelling records the object of the composite in a form which does not elaborate
 against `AlgebraicGeometry.Stack.sheafifiedRestrictComparison`. -/
 public theorem unit_comp_map_sheafifiedFactor
-    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.1
+    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.obj
         (contains_base B E h S hS p z'))
       (restrictModuleToSmallEtale B E h S hS p hp z' (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.1
+    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.obj
       (contains_base B E h S hS p z)).obj)
     (u : M ⟶ restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
       (etaleTopology_le_topology B) F) :
     (PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
             (contains_base B E h S hS p z')).obj)).unit.app
           ((PresheafOfModules.pullback.{u}
             (smallEtaleStructureComparison B E h S hS p hp ψ (etaleTopology B)
               (etaleTopology_le_topology B))).obj M) ≫
         (SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars (𝟙 _)).map
           ((PresheafOfModules.sheafification
-                (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
+                (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
                   (contains_base B E h S hS p z')).obj)).map
               ((PresheafOfModules.pullback.{u}
                 (smallEtaleStructureComparison B E h S hS p hp ψ (etaleTopology B)
@@ -370,7 +370,7 @@ public theorem unit_comp_map_sheafifiedFactor
   rw [Functor.map_comp]
   exact sheafified_factor_algebra _ _ _ _ _ _
     ((PresheafOfModules.sheafificationAdjunction
-      (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
+      (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
         (contains_base B E h S hS p z')).obj)).unit.naturality
       ((PresheafOfModules.pullback.{u}
         (smallEtaleStructureComparison B E h S hS p hp ψ (etaleTopology B)
@@ -392,11 +392,11 @@ This is the passage from the composition law for factors 2, 3 and 4 of
 sections over the final object, which is the form
 `AlgebraicGeometry.Stack.LiftedSectionsFactorFourSquareStandIn` is stated in. -/
 public theorem smallEtaleFinalPullbackUnit_comp_sheafifiedFactor
-    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.1
+    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.obj
         (contains_base B E h S hS p z'))
       (restrictModuleToSmallEtale B E h S hS p hp z' (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.1
+    (M : PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.obj
       (contains_base B E h S hS p z)).obj)
     (u : M ⟶ restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
       (etaleTopology_le_topology B) F) :
@@ -404,14 +404,14 @@ public theorem smallEtaleFinalPullbackUnit_comp_sheafifiedFactor
           (etaleTopology_le_topology B) ψ M ≫
         ((PresheafOfModules.toPresheaf _).map
           ((PresheafOfModules.sheafificationAdjunction
-                (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
+                (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
                   (contains_base B E h S hS p z')).obj)).unit.app
               ((PresheafOfModules.pullback.{u}
                 (smallEtaleStructureComparison B E h S hS p hp ψ (etaleTopology B)
                   (etaleTopology_le_topology B))).obj M) ≫
             (SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars (𝟙 _)).map
               ((PresheafOfModules.sheafification
-                    (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
+                    (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
                       (contains_base B E h S hS p z')).obj)).map
                   ((PresheafOfModules.pullback.{u}
                     (smallEtaleStructureComparison B E h S hS p hp ψ (etaleTopology B)

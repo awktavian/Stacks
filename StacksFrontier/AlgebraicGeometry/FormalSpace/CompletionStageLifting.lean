@@ -323,12 +323,12 @@ local instance instTopologicalSpaceAdicCompletion' {A : Type u} [CommRing A] (I 
 for `I` finitely generated. -/
 theorem adicCompletion_quotient_surjective {A : Type u} [CommRing A] (I : Ideal A) (hI : I.FG)
     (J : { K : Ideal (AdicCompletion I A) // IsOpen (K : Set (AdicCompletion I A)) }) :
-    Function.Surjective ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A))) := by
+    Function.Surjective ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A))) := by
   let : TopologicalSpace A := I.adicTopology
   obtain ⟨-, ⟨n, rfl⟩, hn⟩ :=
     (I.ringFilterBasis.moduleFilterBasis (I.adic_module_basis
       (AdicCompletion I A))).toAddGroupFilterBasis.nhds_zero_hasBasis.mem_iff.mp
-      (J.2.mem_nhds J.1.zero_mem)
+      (J.property.mem_nhds J.val.zero_mem)
   intro y
   obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
   obtain ⟨a, ha⟩ := (I ^ n • (⊤ : Submodule A A)).mkQ_surjective
@@ -446,7 +446,7 @@ theorem smoothAt_stageMap_of_liftsAtCompletion [LocallyOfFiniteType s] [IsNoethe
         G)
     (J : { J : Ideal C₀ // TopologicalRing.IsWeakIdealOfDefinition J })
     (K : { K : Ideal (AdicCompletion I R) // TopologicalRing.IsWeakIdealOfDefinition K })
-    (hJK : J.1 ≤ Ideal.comap φ.toRingHom K.1)
+    (hJK : J.val ≤ Ideal.comap φ.toRingHom K.val)
     (hsq : IsPullback
       (colimit.ι (formalSpectrumDiagram
         (adicQuotientSystem B S hS hR s I I.fg_of_isNoetherianRing)) (OrderDual.toDual K))
@@ -456,22 +456,22 @@ theorem smoothAt_stageMap_of_liftsAtCompletion [LocallyOfFiniteType s] [IsNoethe
     (v : ((Over.post B.inclusion).obj (affineOver B S hS hR s) : Over S).left)
     (hlift : LiftsAtCompletion B S hS (affineOver B S hS hR s) (zeroLocusPoints B S hS hR s I)
       (formalSpectrum E) G v)
-    (x : Spec (.of (AdicCompletion I R ⧸ K.1)))
-    (hx : Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.1).comp
+    (x : Spec (.of (AdicCompletion I R ⧸ K.val)))
+    (hx : Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.val).comp
       (algebraMap R (AdicCompletion I R)))) x = v) :
     InfinitesimalLifting.SmoothAt
-      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ.toRingHom hJK))) x := by
+      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ.toRingHom hJK))) x := by
   let 𝒥 := BigFppfOver.topology B S hS
   let sY := Sheaf.sheafifiedYoneda 𝒥
   let incl := BigAffineFppf.inclusion B S hS
   let Dq := adicQuotientSystem B S hS hR s I I.fg_of_isNoetherianRing
   let hDq := quotientSystemCompatible_adicQuotientSystem B S hS hR s I I.fg_of_isNoetherianRing
   let cmp := completionComparison B S hS hR s I Dq hDq
-  let ρ : R →+* AdicCompletion I R ⧸ K.1 :=
-    (Ideal.Quotient.mk K.1).comp (algebraMap R (AdicCompletion I R))
+  let ρ : R →+* AdicCompletion I R ⧸ K.val :=
+    (Ideal.Quotient.mk K.val).comp (algebraMap R (AdicCompletion I R))
   let c := quotientStageToAffine B S hS hR s I Dq hDq K
   let qs := incl.map (φ.stageMap J K hJK)
-  let q := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ.toRingHom hJK))
+  let q := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ.toRingHom hJK))
   let ι : sY.obj (incl.obj (Dq.stage K)) ⟶ Space.completionSheaf B S hS
       (yoneda.obj (affineOver B S hS hR s)) (zeroLocusPoints B S hS hR s I) :=
     colimit.ι (formalSpectrumDiagram Dq) (OrderDual.toDual K) ≫ cmp
@@ -487,7 +487,7 @@ theorem smoothAt_stageMap_of_liftsAtCompletion [LocallyOfFiniteType s] [IsNoethe
   have hover : q ≫ E.overS J = Spec.map (CommRingCat.ofHom ρ) ≫ s := φ.overS J K hJK
   have : AlgebraicGeometry.IsClosedImmersion (Spec.map (CommRingCat.ofHom ρ)) :=
     AlgebraicGeometry.IsClosedImmersion.spec_of_surjective _
-      (adicCompletion_quotient_surjective I I.fg_of_isNoetherianRing ⟨K.1, K.2.1⟩)
+      (adicCompletion_quotient_surjective I I.fg_of_isNoetherianRing ⟨K.val, K.property.1⟩)
   have : LocallyOfFiniteType (q ≫ E.overS J) := by
     rw [hover]
     infer_instance

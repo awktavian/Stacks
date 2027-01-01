@@ -109,9 +109,13 @@ lemma isFiberedInGroupoids (p : 𝒮 ⥤ 𝒞) [p.IsFiberedInSets] : p.IsFibered
 
 end Functor.IsFiberedInSets
 
-/-- A functor is fibred in sets, i.e. every morphism of the base has a unique lift with a
-prescribed target, if and only if it is fibred in groupoids and all of its fibre categories are
-discrete. -/
+/-- **Stacks 0043.** A functor is fibred in sets, i.e. every morphism of the base has a unique
+lift with a prescribed target, if and only if it is fibred in groupoids and all of its fibre
+categories are discrete. The right-hand side is Stacks' definition of a category fibred in sets
+(a category fibred in discrete categories); a category is discrete (`CategoryTheory.IsDiscrete`)
+when its only morphisms are identities. -/
+@[stacks 0043 "The defining property: `p` is fibred in sets iff it is fibred in groupoids (003T) \
+and every fibre category `p.Fiber U` is discrete."]
 lemma Functor.isFiberedInSets_iff (p : 𝒮 ⥤ 𝒞) :
     p.IsFiberedInSets ↔ p.IsFiberedInGroupoids ∧ ∀ U : 𝒞, IsDiscrete (p.Fiber U) := by
   refine ⟨fun h ↦ ⟨IsFiberedInSets.isFiberedInGroupoids p, fun U ↦ inferInstance⟩, ?_⟩
@@ -129,13 +133,15 @@ lemma Functor.isFiberedInSets_iff (p : 𝒮 ⥤ 𝒞) :
     (IsHomLift.domain_eq p f φ) (by rw [hχmap]; simp)
   have := hd V
   have h : y' = y :=
-    congrArg (fun z : p.Fiber V ↦ z.1) (IsDiscrete.eq_of_hom (Fiber.homMk p V χ))
+    congrArg (fun z : p.Fiber V ↦ z.val) (IsDiscrete.eq_of_hom (Fiber.homMk p V χ))
   subst h
   have hχid : χ = 𝟙 y' :=
     congrArg Fiber.fiberInclusion.map
       (Subsingleton.elim (Fiber.homMk p V χ) (𝟙 (Fiber.mk (p := p) (S := V) hy')))
   rw [← hχcomp, hχid, Category.id_comp]
 
+-- `checkUnivs` reads only the type: the value uses `v₂` and `u₂` separately (its objects
+-- are categories `BasedCategory.{v₂, u₂} 𝒞`), as for Mathlib's `Cat`.
 set_option linter.checkUnivs false in
 /-- The 2-category of categories fibred in sets over `𝒞`: the full sub-2-category of the
 2-category `BasedCategory 𝒞` of categories over `𝒞` spanned by the categories fibred in sets.
@@ -164,7 +170,7 @@ abbrev mk (𝒳 : BasedCategory.{v₂, u₂} 𝒞) (h : 𝒳.p.IsFiberedInSets) 
 /-- The structure functor of an object of the 2-category of categories fibred in sets over `𝒞` is
 fibred in sets. -/
 instance isFiberedInSets (𝒳 : CatFiberedInSets.{v₁, v₂, u₁, u₂} 𝒞) : 𝒳.val.p.IsFiberedInSets :=
-  𝒳.2
+  𝒳.property
 
 
 /-- A category fibred in sets, as an object of the 2-category of categories fibred in groupoids

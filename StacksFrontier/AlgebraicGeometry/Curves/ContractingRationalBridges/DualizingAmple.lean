@@ -57,12 +57,12 @@ theorem isAmple_dualizingSheafOverField_of_hasAtWorstNodalSingularities
   have : IsGorenstein X :=
     Stacks.Curves.isGorenstein_of_hasAtWorstNodalSingularities k X hXeq hdim hnodal
   have : ConnectedSpace X := connectedSpace_of_isIso_globalSections k f
-  have hω : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have hω : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f) :=
     isInvertible_dualizingSheafOverField_of_connectedSpace k f hdim
   refine ⟨hω, (isAmple_iff_forall_invertibleCurveDegree_reducedComponent_pos k f hdim.le
     (Stacks.Duality.dualizingSheafOverField f)).mpr fun ζ => ?_⟩
-  let Z : TopologicalSpace.Closeds X := ⟨closure ({ζ.1} : Set X), isClosed_closure⟩
+  let Z : TopologicalSpace.Closeds X := ⟨closure ({ζ.val} : Set X), isClosed_closure⟩
   let C := Scheme.IdealSheafData.vanishingIdeal Z
   have : IsIntegral C.subscheme := isIntegral_reducedComponent X ζ
   have hCdim : topologicalKrullDim C.subscheme = 1 := topologicalKrullDim_reducedComponent X ζ
@@ -74,7 +74,7 @@ theorem isAmple_dualizingSheafOverField_of_hasAtWorstNodalSingularities
       have : IsProper (reducedComponent X ζ).toSpecΓ :=
         Stacks.AlgebraicGeometry.ProperGeomConnected.isProper_toSpecΓ (reducedComponentι X ζ ≫ f)
       SheafOfModules.IsInvertible (reducedComponent X ζ).presheaf
-        (reducedComponent X ζ).ringCatSheaf.2
+        (reducedComponent X ζ).ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (reducedComponent X ζ).toSpecΓ) := by
     intro _ _ _
     have : IsGorenstein (reducedComponent X ζ) :=

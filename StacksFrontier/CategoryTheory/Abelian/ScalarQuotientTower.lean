@@ -125,8 +125,8 @@ public theorem kernelTransition_scalar_quotient_zero
     dsimp only [v]
     rw [Preadditive.sub_comp, Preadditive.nsmul_comp, Preadditive.nsmul_comp,
       Category.assoc, ← Preadditive.comp_nsmul, hz', Preadditive.comp_nsmul, hw, sub_self]
-  let vK := (KernelFork.IsLimit.lift' hi v hv).1
-  have hvK : vK ≫ i = v := (KernelFork.IsLimit.lift' hi v hv).2
+  let vK := (KernelFork.IsLimit.lift' hi v hv).val
+  have hvK : vK ≫ i = v := (KernelFork.IsLimit.lift' hi v hv).property
   have hw0 : (r * s) • w = 0 := by
     simpa only [Preadditive.comp_nsmul, Category.comp_id, comp_zero] using
       congrArg (fun q => w ≫ q) hchar
@@ -160,15 +160,15 @@ public def nsmulCokernel_comp {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (a b : ℕ
   have haq : (a • (𝟙 X)) ≫ q = 0 := by
     obtain ⟨c, rfl⟩ := hba
     rw [Preadditive.nsmul_comp, Category.id_comp, Nat.mul_comm, ← smul_smul, hbq, smul_zero]
-  let d := (CokernelCofork.IsColimit.desc' hf q haq).1
-  have hd : f ≫ d = q := (CokernelCofork.IsColimit.desc' hf q haq).2
+  let d := (CokernelCofork.IsColimit.desc' hf q haq).val
+  have hd : f ≫ d = q := (CokernelCofork.IsColimit.desc' hf q haq).property
   have hd0 : (b • (𝟙 Y)) ≫ d = 0 := by
     apply (cancel_epi f).1
     rw [comp_zero, ← Category.assoc, Preadditive.comp_nsmul, Category.comp_id,
       Preadditive.nsmul_comp, hd, hbq]
-  refine ⟨(CokernelCofork.IsColimit.desc' hg d hd0).1, ?_⟩
-  have he : g ≫ (CokernelCofork.IsColimit.desc' hg d hd0).1 = d :=
-    (CokernelCofork.IsColimit.desc' hg d hd0).2
+  refine ⟨(CokernelCofork.IsColimit.desc' hg d hd0).val, ?_⟩
+  have he : g ≫ (CokernelCofork.IsColimit.desc' hg d hd0).val = d :=
+    (CokernelCofork.IsColimit.desc' hg d hd0).property
   rw [Category.assoc, he, hd]
 
 /-- An additive right exact functor carries a quotient by `r` to a quotient by `r`. -/
@@ -276,9 +276,9 @@ public def scalarQuotient_desc_isCokernel {X P Q : C} (r : ℕ) (p : X ⟶ P) [E
     simpa only [Preadditive.comp_nsmul, Preadditive.nsmul_comp, Category.id_comp,
       Category.assoc, comp_zero] using congrArg (fun z => p ≫ z) ha
   let d := CokernelCofork.IsColimit.desc' h (p ≫ a) hpa
-  refine ⟨d.1, (cancel_epi p).1 ?_⟩
+  refine ⟨d.val, (cancel_epi p).1 ?_⟩
   rw [← Category.assoc, ht]
-  exact d.2
+  exact d.property
 
 end ScalarQuotient
 
@@ -414,13 +414,13 @@ public def presentationTransition (P : QuotientPresentation (C := C) S ℓ) (n :
     (presentationAbove P n (P.index (n + 1)) (P.monotone_index (Nat.le_succ n))) (by
       have h := presentationAbove_condition P n (P.index (n + 1))
         (P.monotone_index (Nat.le_succ n))
-      rw [pow_succ, mul_comm, mul_smul, Preadditive.nsmul_comp, h, smul_zero])).1
+      rw [pow_succ, mul_comm, mul_smul, Preadditive.nsmul_comp, h, smul_zero])).val
 
 /-- The defining square of `CategoryTheory.presentationTransition`. -/
 public theorem presentationTransition_fac (P : QuotientPresentation (C := C) S ℓ) (n : ℕ) :
     P.π (n + 1) ≫ presentationTransition P n =
       towerMap S (P.monotone_index (Nat.le_succ n)) ≫ P.π n :=
-  (CokernelCofork.IsColimit.desc' (P.isColimit (n + 1)) _ _).2
+  (CokernelCofork.IsColimit.desc' (P.isColimit (n + 1)) _ _).property
 
 /-- The transition map of the presented tower exhibits level `n` as the quotient of level `n + 1`
 by `ℓⁿ⁺¹`. -/
@@ -461,12 +461,12 @@ public def presentationMap (P : QuotientPresentation (C := C) S ℓ) (F : ℕᵒ
   NatTrans.ofOpSequence (fun n =>
     (CokernelCofork.IsColimit.desc' (P.isColimit n)
       (i.app (Opposite.op (P.index n)) ≫ towerMap F (P.le_index n))
-      (nsmul_hom_eq_zero _ _ (hF n))).1) (fun n => by
+      (nsmul_hom_eq_zero _ _ (hF n))).val) (fun n => by
     have hfac : ∀ m : ℕ, P.π m ≫ (CokernelCofork.IsColimit.desc' (P.isColimit m)
         (i.app (Opposite.op (P.index m)) ≫ towerMap F (P.le_index m))
-        (nsmul_hom_eq_zero _ _ (hF m))).1 =
+        (nsmul_hom_eq_zero _ _ (hF m))).val =
           i.app (Opposite.op (P.index m)) ≫ towerMap F (P.le_index m) :=
-      fun m => (CokernelCofork.IsColimit.desc' (P.isColimit m) _ _).2
+      fun m => (CokernelCofork.IsColimit.desc' (P.isColimit m) _ _).property
     simp only [presentationTower, Functor.ofOpSequence_map_homOfLE_succ]
     apply (cancel_epi (P.π (n + 1))).1
     rw [← Category.assoc, presentationTransition_fac, Category.assoc, hfac n,
@@ -479,7 +479,7 @@ public theorem presentationMap_fac (P : QuotientPresentation (C := C) S ℓ) (F 
     (i : S ⟶ F) (hF : ∀ n, ℓ ^ (n + 1) • (𝟙 (towerObj F n)) = 0) (n : ℕ) :
     P.π n ≫ (presentationMap P F i hF).app (Opposite.op n) =
       i.app (Opposite.op (P.index n)) ≫ towerMap F (P.le_index n) :=
-  (CokernelCofork.IsColimit.desc' (P.isColimit n) _ _).2
+  (CokernelCofork.IsColimit.desc' (P.isColimit n) _ _).property
 
 /-- When `i` is levelwise monomorphic, the kernel of `presentationMap` at a level above the
 presenting one dies under the transition map down to that level. -/
@@ -529,13 +529,13 @@ public def presentationLift (P : QuotientPresentation (C := C) S ℓ) (A : ℕ�
   NatTrans.ofOpSequence (fun n =>
     (CokernelCofork.IsColimit.desc' (hAc n (P.index n) (P.le_index n))
       (l.app (Opposite.op (P.index n)) ≫ P.π n)
-      (nsmul_hom_eq_zero _ _ (presentation_annihilated P n))).1) (fun n => by
+      (nsmul_hom_eq_zero _ _ (presentation_annihilated P n))).val) (fun n => by
     have hfac : ∀ m : ℕ, towerMap A (P.le_index m) ≫
         (CokernelCofork.IsColimit.desc' (hAc m (P.index m) (P.le_index m))
           (l.app (Opposite.op (P.index m)) ≫ P.π m)
-          (nsmul_hom_eq_zero _ _ (presentation_annihilated P m))).1 =
+          (nsmul_hom_eq_zero _ _ (presentation_annihilated P m))).val =
             l.app (Opposite.op (P.index m)) ≫ P.π m :=
-      fun m => (CokernelCofork.IsColimit.desc' (hAc m (P.index m) (P.le_index m)) _ _).2
+      fun m => (CokernelCofork.IsColimit.desc' (hAc m (P.index m) (P.le_index m)) _ _).property
     have : Epi (towerMap A (P.le_index (n + 1))) :=
       Cofork.IsColimit.epi (hAc (n + 1) (P.index (n + 1)) (P.le_index (n + 1)))
     apply (cancel_epi (towerMap A (P.le_index (n + 1)))).1
@@ -553,7 +553,7 @@ public theorem presentationLift_fac (P : QuotientPresentation (C := C) S ℓ) (A
       (nsmul_hom_eq_zero _ _ (hA n)))) (n : ℕ) :
     towerMap A (P.le_index n) ≫ (presentationLift P A l hA hAc).app (Opposite.op n) =
       l.app (Opposite.op (P.index n)) ≫ P.π n :=
-  (CokernelCofork.IsColimit.desc' (hAc n (P.index n) (P.le_index n)) _ _).2
+  (CokernelCofork.IsColimit.desc' (hAc n (P.index n) (P.le_index n)) _ _).property
 
 /-- The lift into the presented tower followed by the map out of it is the composite of the two
 maps it was built from. -/

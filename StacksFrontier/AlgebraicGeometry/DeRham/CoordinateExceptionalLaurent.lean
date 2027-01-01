@@ -40,7 +40,7 @@ variable (R : Type u) [CommRing R] (m n : ℕ)
 /-- The Laurent polynomial of a function on an intersection of charts has only exponents of
 nonnegative degree in the `y`'s. -/
 theorem nonnegW_laurent_toFracOf_tupleOpen (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)) :
+    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)) :
     NonnegW (laurent R m n (toFracOf R m n hn (punctured_le_tupleOpen R m n hn x) z)) := by
   have hf := ((toFracOf_basicOpen_tupleRatio R m n hn x).2 _).1 ⟨z, rfl⟩
   have h := coeff_laurent_mem_supported R m n 0 x (h := toFracOf R m n hn
@@ -53,7 +53,7 @@ theorem nonnegW_laurent_toFracOf_tupleOpen (hn : 0 < n) {p : ℕ} (x : Fin (p + 
 charts**, as a ring homomorphism: it is multiplicative because all the exponents that occur have
 nonnegative degree in the `y`'s. -/
 def chartLaurentWt0 (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n) :
-    Γ(coordinateBlowup R m n, (tupleOpen R m n x).1) →+* Lau R m n where
+    Γ(coordinateBlowup R m n, (tupleOpen R m n x).val) →+* Lau R m n where
   toFun z := wt0 R m n (laurent R m n (toFracOf R m n hn (punctured_le_tupleOpen R m n hn x) z))
   map_one' := by rw [map_one, map_one, wt0_one]
   map_mul' z z' := by
@@ -65,7 +65,7 @@ def chartLaurentWt0 (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n) :
 
 /-- `chartLaurentWt0` sends a function to the degree-zero part of its Laurent polynomial. -/
 theorem chartLaurentWt0_apply (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)) :
+    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)) :
     chartLaurentWt0 R m n hn x z =
       wt0 R m n (laurent R m n (toFracOf R m n hn (punctured_le_tupleOpen R m n hn x) z)) :=
   rfl
@@ -80,7 +80,7 @@ theorem chartLaurentWt0_tupleGen (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin
 /-- The degree-zero part kills the ideal of the exceptional divisor. -/
 theorem ker_subschemeι_app_le_ker_chartLaurentWt0 (hn : 0 < n) {p : ℕ}
     (x : Fin (p + 1) → Fin n) :
-    RingHom.ker ((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom ≤
+    RingHom.ker ((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom ≤
       RingHom.ker (chartLaurentWt0 R m n hn x) := by
   intro z hz
   rw [Scheme.IdealSheafData.ker_subschemeι_app (coordinateExceptional R m n) (tupleOpen R m n x),
@@ -93,17 +93,17 @@ polynomials**: the descent of `chartLaurentWt0` along the surjection from the fu
 intersection of charts. -/
 def exceptionalChartLaurent (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n) :
     Γ(coordinateExceptionalScheme R m n,
-        (coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).1) →+* Lau R m n :=
-  RingHom.liftOfSurjective ((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom
+        (coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).val) →+* Lau R m n :=
+  RingHom.liftOfSurjective ((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom
     ((coordinateExceptional R m n).subschemeι_app_surjective (tupleOpen R m n x))
     ⟨chartLaurentWt0 R m n hn x, ker_subschemeι_app_le_ker_chartLaurentWt0 R m n hn x⟩
 
 /-- **The descent on the restriction of a function**: the degree-zero part of the Laurent
 polynomial of the function. -/
 theorem exceptionalChartLaurent_app (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)) :
+    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)) :
     exceptionalChartLaurent R m n hn x
-        (((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom z) =
+        (((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom z) =
       wt0 R m n (laurent R m n (toFracOf R m n hn (punctured_le_tupleOpen R m n hn x) z)) :=
   RingHom.liftOfSurjective_comp_apply _ _ _ z
 

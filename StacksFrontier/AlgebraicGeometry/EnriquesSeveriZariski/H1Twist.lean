@@ -513,7 +513,7 @@ theorem exists_annihilating_regular_section (k : Type u) [Field k] (f : X ⟶ Sp
           _ ≤ Module.finrank k (W x) := Submodule.finrank_mono inf_le_right
       have h2 := hW x hx
       omega
-  exact ⟨V.subtype w, w.2, fun x hx hmem => hw x hx hmem⟩
+  exact ⟨V.subtype w, w.property, fun x hx hmem => hw x hx hmem⟩
 
 end Stacks.EnriquesSeveriZariski
 

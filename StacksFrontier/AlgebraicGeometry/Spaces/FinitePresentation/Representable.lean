@@ -167,8 +167,8 @@ private noncomputable def repFiberEquiv (Y : (Over X)ᵒᵖ) :
       (sectionFiber B S hS a X y).obj Y where
   toFun φ := ⟨_, repFiber_app_eq B S hS ha y (Over.w φ)⟩
   invFun x :=
-    Over.homMk (ha.lift (yonedaEquiv.symm x.1) Y.unop.hom
-      (repFiber_lift_comm B S hS y x.2)) (ha.lift_snd _ _ _)
+    Over.homMk (ha.lift (yonedaEquiv.symm x.val) Y.unop.hom
+      (repFiber_lift_comm B S hS y x.property)) (ha.lift_snd _ _ _)
   left_inv φ :=
     Over.OverMorphism.ext (ha.hom_ext
       ((ha.lift_fst _ _ _).trans (Equiv.symm_apply_apply _ _))

@@ -179,7 +179,7 @@ theorem exists_isFinite_factorization_of_isIntegralHom
   obtain ⟨N', h, h1, h2, h3⟩ :=
     exists_isFinite_isOpenImmersion_comp_of_isIntegralHom B S hS Xa hXqc hXqs N hπ hW w hw hWqc
       hWlft
-  refine ⟨N'.obj.left.1, h.left.hom, N'.obj.hom.hom, N'.obj.left.2, ?_, h1, h2, h3⟩
+  refine ⟨N'.obj.left.obj, h.left.hom, N'.obj.hom.hom, N'.obj.left.property, ?_, h1, h2, h3⟩
   exact congrArg (fun k => k.hom) (Over.w h)
 
 /-- **The dense finite relative compactification.** Let `j : U ⟶ Y` be a quasi-compact open
@@ -334,13 +334,13 @@ theorem existsFiniteSurjectiveSchemeCover_of_openSubspace_cover
         exists_points_of_isPullback B S hS (IsPullback.of_hasPullback ν'' j) _ uu hu'
       refine Set.mem_iUnion.2 ⟨⟨true⟩,
         pointsMap B S hS (pullback ν'' j) eP.inv w, ?_⟩
-      show pointsMap B S hS (yoneda.obj (pullback ν'' j).reprX) (eP.hom ≫ pullback.fst ν'' j)
+      change pointsMap B S hS (yoneda.obj (pullback ν'' j).reprX) (eP.hom ≫ pullback.fst ν'' j)
         (pointsMap B S hS (pullback ν'' j) eP.inv w) = _
       rw [← pointsMap_comp_apply, eP.inv_hom_id_assoc]
       exact hw
     · obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B S hS hsq y' vv hv.symm
       refine Set.mem_iUnion.2 ⟨⟨false⟩, w, ?_⟩
-      show pointsMap B S hS (yoneda.obj Zc) (f' ≫ h) w = _
+      change pointsMap B S hS (yoneda.obj Zc) (f' ≫ h) w = _
       rw [pointsMap_comp_apply, hw]
   have hY''rep : Y''.IsRepresentable := by
     refine isRepresentable_of_isOpenImmersion_cover B S hS hY''.isSheaf

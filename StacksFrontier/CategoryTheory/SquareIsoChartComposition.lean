@@ -58,13 +58,6 @@ theorem isoWhiskerRight_isoWhiskerLeft (F : 𝒜 ⥤ ℬ) {G G' : ℬ ⥤ 𝒞} 
       Functor.isoWhiskerLeft F (Functor.isoWhiskerRight e H) :=
   rfl
 
-/-- **The interchange law for whiskering, for isomorphisms.** -/
-theorem isoWhiskerLeft_trans_isoWhiskerRight {F F' : 𝒜 ⥤ ℬ} {G G' : ℬ ⥤ 𝒞} (α : F ≅ F')
-    (β : G ≅ G') :
-    Functor.isoWhiskerLeft F β ≪≫ Functor.isoWhiskerRight α G' =
-      Functor.isoWhiskerRight α G ≪≫ Functor.isoWhiskerLeft F' β :=
-  Iso.ext (NatTrans.ext (funext fun X => (β.hom.naturality (α.hom.app X)).symm))
-
 /-- Four-fold congruence for a composite of isomorphisms, so that a consumer replacing each
 factor of a four-fold composite supplies four equations and writes no composite out. -/
 theorem transFourCongr {𝒟 : Type u₁} [Category.{v₁} 𝒟] {W X Y Z Z' : 𝒟}
@@ -107,7 +100,7 @@ theorem squareIsoCompOfChart (Ψ : p_c ≅ pₕ ⋙ p_g) {Φh : pₕ ⋙ eB ≅ 
     Iso.symm_self_id_assoc]
   refine congrArg (fun z => Functor.isoWhiskerLeft pₕ Φg ≪≫ z) ?_
   rw [← Iso.trans_assoc (Functor.isoWhiskerLeft (pₕ ⋙ eB) kg.symm),
-    isoWhiskerLeft_trans_isoWhiskerRight, Iso.trans_assoc, ← isoWhiskerLeft_isoWhiskerLeft,
+    Functor.isoWhiskerLeft_trans_isoWhiskerRight, Iso.trans_assoc, ← isoWhiskerLeft_isoWhiskerLeft,
     ← Functor.isoWhiskerLeft_trans, ← Functor.isoWhiskerLeft_trans, hchart,
     Functor.isoWhiskerLeft_trans]
 

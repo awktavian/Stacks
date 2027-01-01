@@ -151,7 +151,8 @@ theorem singletonChart_mem (j : Fin r) (m : ℕ) (σ : Γ(natTensorPow L m, nvOp
     singletonChart L hL fam j m σ ∈ Stacks.GradedLocalization.gradedPiece (grading L)
       (integerGrading (S := sectionRing L) (grading L))
       (∏ i ∈ ({j} : Finset (Fin r)), famRing L fam i) (m : ℤ) :=
-  mem_gradedPiece_localizedModuleAwayCongr _ _ _ _ (chartSectionsEquiv L hL one_pos (fam j) m σ).2
+  mem_gradedPiece_localizedModuleAwayCongr _ _ _ _ (chartSectionsEquiv L hL one_pos (fam j) m
+      σ).property
 
 /-- The singleton chart map is injective. -/
 theorem singletonChart_injective (j : Fin r) (m : ℕ) :
@@ -179,7 +180,7 @@ theorem exists_singletonChart_eq (j : Fin r) (m : ℕ)
     mem_gradedPiece_of_localizedModuleAwayCongr _ _ (prod_singleton_famRing L fam j) _
       (by rw [LinearEquiv.apply_symm_apply]; exact hz)
   refine ⟨(chartSectionsEquiv L hL one_pos (fam j) m).symm ⟨_, hz'⟩, ?_⟩
-  show e (chartMap L hL one_pos (fam j) m _) = z
+  change e (chartMap L hL one_pos (fam j) m _) = z
   rw [chartMap, AddEquiv.apply_symm_apply]
   exact e.apply_symm_apply z
 
@@ -207,7 +208,7 @@ theorem exists_chartMap_eq_mk {d : ℕ} (hd : 0 < d) (a : powSections L d) (m : 
   obtain ⟨n, y, -, h⟩ := (Stacks.GradedLocalization.mem_gradedPiece_iff (grading L)
     (integerGrading (S := sectionRing L) (grading L))
     (Stacks.ExternalGrading.of_mem_summand d a) (m : ℤ) _).1
-    (chartSectionsEquiv L hL hd a m σ).2
+    (chartSectionsEquiv L hL hd a m σ).property
   exact ⟨n, y, h⟩
 
 /-- Restriction from `X_{t_c}` to `X_{t_a t_b}` is the Čech transition map, for `{a, b} = {c, e}`

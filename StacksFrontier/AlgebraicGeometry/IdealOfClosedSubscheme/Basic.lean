@@ -65,8 +65,6 @@ namespace Stacks.AlgebraicGeometry.IdealOfClosedSubscheme
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -192,7 +190,7 @@ private theorem equationHom_mul_left {Z : Scheme.{u}}
     intro j y hy
     have h := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := M) hb hy
     have hidx : M ((m : ℕ) +ᵥ j) = N j := by
-      show integerGrading (S := S) 𝒮 ((m : ℤ) + j + (p : ℤ)) =
+      change integerGrading (S := S) 𝒮 ((m : ℤ) + j + (p : ℤ)) =
         integerGrading (S := S) 𝒮 (j + (k : ℤ))
       congr 1
       omega
@@ -239,11 +237,11 @@ private theorem componentsVanish_mul_homogeneous {Z : Scheme.{u}} (i : Z ⟶ Pro
   by_cases hle : m ≤ n
   · refine equationHom_mul_left 𝒮 i b m (n - m) n hb (Nat.sub_add_cancel hle)
       ((DirectSum.decompose 𝒮 a) (n - m)) _ ?_ (ha (n - m))
-    show GradedRing.proj 𝒮 n (b * a) = b * GradedRing.proj 𝒮 (n - m) a
+    change GradedRing.proj 𝒮 n (b * a) = b * GradedRing.proj 𝒮 (n - m) a
     rw [mul_comm b a, proj_mul_of_le 𝒮 a b m n hb hle, mul_comm]
   · have hcomp : (DirectSum.decompose 𝒮 (b * a)) n = 0 := by
       apply Subtype.ext
-      show GradedRing.proj 𝒮 n (b * a) = 0
+      change GradedRing.proj 𝒮 n (b * a) = 0
       rw [mul_comm b a]
       exact proj_mul_of_lt 𝒮 a b m n hb (by omega)
     rw [hcomp]
@@ -253,7 +251,7 @@ private theorem componentsVanish_mul_left {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮)
     (ha : ComponentsVanish 𝒮 i a) : ComponentsVanish 𝒮 i (c * a) := by
   induction c using DirectSum.Decomposition.inductionOn 𝒮 with
   | zero => simpa [zero_mul] using componentsVanish_zero 𝒮 i
-  | @homogeneous m b => exact componentsVanish_mul_homogeneous 𝒮 i ha m b.2
+  | @homogeneous m b => exact componentsVanish_mul_homogeneous 𝒮 i ha m b.property
   | add b c hb hc =>
     rw [add_mul]
     exact componentsVanish_add 𝒮 i hb hc
@@ -288,10 +286,10 @@ public theorem mem_idealOfClosedSubscheme_iff {Z : Scheme.{u}} (i : Z ⟶ Proj �
       by_cases hk : k = n
       · subst k
         rw [show (DirectSum.decompose 𝒮 (b : S)) n = b from
-          Subtype.ext (DirectSum.decompose_of_mem_same 𝒮 b.2)]
+          Subtype.ext (DirectSum.decompose_of_mem_same 𝒮 b.property)]
         exact hb
       · rw [show (DirectSum.decompose 𝒮 (b : S)) k = 0 from
-          Subtype.ext (DirectSum.decompose_of_mem_ne 𝒮 b.2 (Ne.symm hk))]
+          Subtype.ext (DirectSum.decompose_of_mem_ne 𝒮 b.property (Ne.symm hk))]
         exact map_zero _
     · exact componentsVanish_zero 𝒮 i
     · exact fun x y _ _ hx hy => componentsVanish_add 𝒮 i hx hy
@@ -308,7 +306,7 @@ public theorem idealOfClosedSubscheme_isHomogeneous {Z : Scheme.{u}} (i : Z ⟶ 
   rw [idealOfClosedSubscheme]
   refine Ideal.homogeneous_span 𝒮 _ ?_
   rintro a ⟨n, b, rfl, -⟩
-  exact ⟨n, b.2⟩
+  exact ⟨n, b.property⟩
 
 end Stacks.AlgebraicGeometry.IdealOfClosedSubscheme
 

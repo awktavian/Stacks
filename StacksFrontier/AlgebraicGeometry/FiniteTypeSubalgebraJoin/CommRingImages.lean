@@ -66,12 +66,12 @@ variable (f : R ⟶ S) (F' : MonoFactorisation f)
 /-- The underlying function of the comparison morphism out of the range: a point of the range is
 sent to the image under `F'.e` of a chosen preimage of it. -/
 noncomputable def liftFun (y : f.hom.range) : F'.I :=
-  F'.e.hom (RingHom.mem_range.mp y.2).choose
+  F'.e.hom (RingHom.mem_range.mp y.property).choose
 
 /-- The comparison function composed with the monomorphism of the factorisation is the inclusion
 of the range. -/
 theorem m_liftFun (y : f.hom.range) : F'.m.hom (liftFun f F' y) = y.val := by
-  exact (ConcreteCategory.congr_hom F'.fac _).trans (RingHom.mem_range.mp y.2).choose_spec
+  exact (ConcreteCategory.congr_hom F'.fac _).trans (RingHom.mem_range.mp y.property).choose_spec
 
 /-- The comparison ring homomorphism from the range of `f` to the middle object of a mono
 factorisation `F'` of `f`, with underlying function `liftFun f F'`. -/

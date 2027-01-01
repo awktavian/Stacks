@@ -77,12 +77,12 @@ theorem evaluation_faithful_of_source_injective {B : AlgebraicSpaces C S hS}
   refine (G.toGroupoidInFunctors.evaluationArrowEquiv T x y).injective (Subtype.ext ?_)
   have hm := congrArg
     (fun k : (φ.toGroupoidHom.evaluation T).obj x ⟶ (φ.toGroupoidHom.evaluation T).obj y =>
-      (H.toGroupoidInFunctors.evaluationArrowEquiv T _ _ k).1) hmn
+      (H.toGroupoidInFunctors.evaluationArrowEquiv T _ _ k).val) hmn
   rw [Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow,
     Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow] at hm
   exact hinj T _ _ hm
-    (((G.toGroupoidInFunctors.evaluationArrowEquiv T x y m).2.1).trans
-      ((G.toGroupoidInFunctors.evaluationArrowEquiv T x y n).2.1).symm)
+    (((G.toGroupoidInFunctors.evaluationArrowEquiv T x y m).property.1).trans
+      ((G.toGroupoidInFunctors.evaluationArrowEquiv T x y n).property.1).symm)
 
 end GroupoidInAlgebraicSpaces
 

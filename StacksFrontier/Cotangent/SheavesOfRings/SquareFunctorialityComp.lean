@@ -43,6 +43,10 @@ compatible with composition of squares. The map of cotangent complexes of a comm
 * [Stacks Project, Section 08UQ](https://stacks.math.columbia.edu/tag/08UQ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
@@ -471,6 +475,8 @@ noncomputable def towerCotangentUnit :
     cotangentComplex.{u, v, w} J g ⟶
       ((squareRestrict.{u, v, w} J h).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (baseChangedCotangentComplex.{u, v, w} J g h) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.extendMap (towerCotangentUnitMoore.{u, v, w} J g h)
       (ComplexShape.embeddingUpIntLE 0) ≫
     (HomologicalComplex.mapHomologicalComplexExtendIso (squareRestrict.{u, v, w} J h)
@@ -487,6 +493,8 @@ lemma towerCotangentUnit_f (n : ℕ) :
           ((cotangentSimplicialModule.{u, v, w} J g).object.obj (op ⦋n⦌)) ≫
           (squareRestrict.{u, v, w} J h).map
             (baseChangedCotangentComplex_degreeIso.{u, v, w} J g h n).inv := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have hn : (ComplexShape.embeddingUpIntLE (0 : ℤ)).f n = -(n : ℤ) := by simp
   simp only [towerCotangentUnit, cotangentComplex,
     HomologicalComplex.extendMap_mapHomologicalComplexExtendIso_f _ _ _ _ hn,

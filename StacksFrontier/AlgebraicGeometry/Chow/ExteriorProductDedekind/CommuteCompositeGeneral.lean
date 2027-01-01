@@ -144,23 +144,23 @@ theorem exists_pointPart (c : BivariantChowClass C sX (𝟙 C.S) sX (Category.co
     (c.cap (clopenPoints C).ι 0 (fundamentalChowClass C ((clopenPoints C).ι ≫ 𝟙 C.S) 0))
   -- the positive and negative parts of `b`
   have hmem : ∀ e' : AlgebraicCycle (pullback sX (clopenPoints C).ι : Scheme.{u}) ℤ,
-      (∀ x, e' x ≠ 0 → b.1 x ≠ 0) →
+      (∀ x, e' x ≠ 0 → b.val x ≠ 0) →
         e' ∈ cyclesOfDimension C (pullback.fst sX (clopenPoints C).ι ≫ sX) (0 - -(r : ℤ)) :=
     fun e' he' ↦ (mem_cyclesOfDimension_iff_forall_point C _ _ e').2 fun x hx ↦
-      (mem_cyclesOfDimension_iff_forall_point C _ _ b.1).1 b.2 x (he' x hx)
+      (mem_cyclesOfDimension_iff_forall_point C _ _ b.val).1 b.property x (he' x hx)
   let bp : CycleGroup C (pullback.fst sX (clopenPoints C).ι ≫ sX) (0 - -(r : ℤ)) :=
-    ⟨b.1⁺, hmem _ fun x hx h ↦ hx (by
+    ⟨b.val⁺, hmem _ fun x hx h ↦ hx (by
       rw [Function.locallyFinsuppWithin.posPart_apply, h, posPart_zero])⟩
   let bn : CycleGroup C (pullback.fst sX (clopenPoints C).ι ≫ sX) (0 - -(r : ℤ)) :=
-    ⟨b.1⁻, hmem _ fun x hx h ↦ hx (by
+    ⟨b.val⁻, hmem _ fun x hx h ↦ hx (by
       rw [Function.locallyFinsuppWithin.negPart_apply, h, negPart_zero])⟩
   have hbpn : b = bp - bn := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-    show b.1 x = (b.1 x)⁺ - (b.1 x)⁻
-    exact (posPart_sub_negPart (b.1 x)).symm
+    change b.val x = (b.val x)⁺ - (b.val x)⁻
+    exact (posPart_sub_negPart (b.val x)).symm
   -- each part is a pushforward of a fundamental cycle of a scheme flat over the base
   have hpart : ∀ b' : CycleGroup C (pullback.fst sX (clopenPoints C).ι ≫ sX) (0 - -(r : ℤ)),
-      (∀ x, 0 ≤ b'.1 x) →
+      (∀ x, 0 ≤ b'.val x) →
       ∃ d' : BivariantChowClass C sX (𝟙 C.S) sX (Category.comp_id sX) (-(r : ℤ)),
         CommutesWithBivariantClasses sX (-(r : ℤ)) d' ∧
         d'.cap (clopenPoints C).ι 0 (fundamentalChowClass C ((clopenPoints C).ι ≫ 𝟙 C.S) 0) =
@@ -197,8 +197,8 @@ theorem exists_pointPart (c : BivariantChowClass C sX (𝟙 C.S) sX (Category.co
       simp only [Scheme.Hom.comp_apply] at hz
       rw [← hz]
       simpa only [Scheme.Hom.comp_apply] using hP (h.base ((pullback.fst _ g).base z))
-  obtain ⟨dp, hdp, hdp0, hdp1⟩ := hpart bp fun x ↦ posPart_nonneg (b.1 x)
-  obtain ⟨dn, hdn, hdn0, hdn1⟩ := hpart bn fun x ↦ negPart_nonneg (b.1 x)
+  obtain ⟨dp, hdp, hdp0, hdp1⟩ := hpart bp fun x ↦ posPart_nonneg (b.val x)
+  obtain ⟨dn, hdn, hdn0, hdn1⟩ := hpart bn fun x ↦ negPart_nonneg (b.val x)
   have hcap : ∀ ⦃T : Scheme.{u}⦄ (g : T ⟶ C.S) [LocallyOfFiniteType g] (k : ℤ)
       (β : chowGroup C (g ≫ 𝟙 C.S) k), (dp - dn).cap g k β = dp.cap g k β - dn.cap g k β :=
     fun _ g _ k β ↦ by rw [BivariantChowClass.sub_cap]; rfl
@@ -231,19 +231,19 @@ theorem exists_eq_dedekindExteriorClass_add
         0 := by
     rw [BivariantClass.eq_zero_iff_capsIntegral_canonical]
     intro T g _ _ k
-    show (c - dedekindExteriorClass hC sX p (bivariantChowClassCapBaseFundamentalClass sX p c) -
+    change (c - dedekindExteriorClass hC sX p (bivariantChowClassCapBaseFundamentalClass sX p c) -
       d).cap g k (fundamentalChowClass C (g ≫ 𝟙 C.S) k) = 0
     by_cases hT : g.base (genericPoint T) ∈ clopenPoints C
     · refine BivariantChowClass.cap_integral_eq_zero_of_mem_clopenPoints hC sX p _ ?_ g hT k
       rw [BivariantChowClass.sub_cap, BivariantChowClass.sub_cap]
-      show c.cap _ _ _ - (dedekindExteriorClass hC sX p
+      change c.cap _ _ _ - (dedekindExteriorClass hC sX p
         (bivariantChowClassCapBaseFundamentalClass sX p c)).cap _ _ _ - d.cap _ _ _ = 0
       rw [hd0, ← ha, dedekindExteriorClass_cap_eq_zero_of_mem_clopenPoints hC sX p a hsupp _
         ι_mem_clopenPoints, sub_zero, sub_self]
     · have hT' : ∀ t : T, g.base t ∉ clopenPoints C := fun t ht ↦
         hT (mem_clopenPoints_of_specializes ((genericPoint_specializes t).map g.continuous) ht)
       rw [BivariantChowClass.sub_cap]
-      show (c - dedekindExteriorClass hC sX p
+      change (c - dedekindExteriorClass hC sX p
         (bivariantChowClassCapBaseFundamentalClass sX p c)).cap _ _ _ - d.cap _ _ _ = 0
       rw [hd1 g hT' k, sub_zero]
       exact BivariantChowClass.cap_integral_eq_zero_of_not_mem_clopenPoints hC sX p _ hα g hT k

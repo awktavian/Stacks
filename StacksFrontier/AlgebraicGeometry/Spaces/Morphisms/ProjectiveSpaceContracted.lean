@@ -93,7 +93,7 @@ include hS in
 of finite type and quasi-compact, over the base. -/
 theorem contains_projectiveSpaceOver : B.Contains (projectiveSpaceOver n S) := by
   let : _root_.AlgebraicGeometry.IsProper (projectiveSpaceOver n S ↘ S) := inferInstance
-  show (projectiveSpaceOver n S).size < B.cutoff
+  change (projectiveSpaceOver n S).size < B.cutoff
   exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (projectiveSpaceOver n S ↘ S) hS
 
 /-- **Projective space over the base, as an object of the big fppf site over the base.** -/
@@ -184,7 +184,7 @@ private theorem exists_iso_prod_yoneda_projectiveSpaceSiteObject
     BinaryFan.isLimitCompLeftIso _ eL.inv
       (mapIsLimitOfPreservesOfIsLimit yoneda _ _ (prodIsProd _ _))
   refine ⟨IsLimit.conePointUniqueUpToIso (prodIsProd L (yoneda.obj V)) hyfan, ?_⟩
-  simpa using IsLimit.conePointUniqueUpToIso_hom_comp
+  exact IsLimit.conePointUniqueUpToIso_hom_comp
     (prodIsProd L (yoneda.obj V)) hyfan ⟨WalkingPair.right⟩
 
 /-- **A projective space over an affine part of the base, mapping into something finite over

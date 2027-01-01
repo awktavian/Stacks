@@ -54,11 +54,11 @@ irrelevance. -/
 theorem app_relativeProjChart_of_le {W W' : s.base.affineOpens} (h : W ≤ W')
     {V : s.relativeProj.Opens} (x : Γ(relativeProj s, V)) :
     ((relativeProjChart s W).app V).hom x
-      = ((projInclusionMap s W.1 W'.1 h W.2 W'.2).appLE
+      = ((projInclusionMap s W.val W'.val h W.property W'.property).appLE
             (relativeProjChart s W' ⁻¹ᵁ V) (relativeProjChart s W ⁻¹ᵁ V)
             (preimage_relativeProjChart_eq s h V).le).hom
           (((relativeProjChart s W').app V).hom x) := by
-  have h1 := Scheme.Hom.appLE_comp_appLE (projInclusionMap s W.1 W'.1 h W.2 W'.2)
+  have h1 := Scheme.Hom.appLE_comp_appLE (projInclusionMap s W.val W'.val h W.property W'.property)
     (relativeProjChart s W') V (relativeProjChart s W' ⁻¹ᵁ V) (relativeProjChart s W ⁻¹ᵁ V)
     le_rfl (preimage_relativeProjChart_eq s h V).le
   have h2 := appLE_congr (relativeProjChart_transition s h) V (relativeProjChart s W ⁻¹ᵁ V)
@@ -82,8 +82,8 @@ private theorem appLE_apply {Y Z : Scheme.{u}} (f : Y ⟶ Z) (P : Z.Opens) (Q : 
 /-- Two chartwise comparisons agree as soon as the coefficient-times-generator expressions they
 are sent to in the structure sheaf do. -/
 private theorem chartEquiv_eq_of_mul_eq {U U' : X.affineOpens} {a : I.ideal U} {a' : I.ideal U'}
-    {V : (blowUp I).Opens} (hVa : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).1)
-    (hVa' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U' a').1)
+    {V : (blowUp I).Opens} (hVa : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).val)
+    (hVa' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U' a').val)
     (t : ToType ((blowUpTwist I 1).val.obj (op V)))
     (h : chartTwistCoeff I U a hVa t * chartGeneratorRes I U a hVa
       = chartTwistCoeff I U' a' hVa' t * chartGeneratorRes I U' a' hVa') :
@@ -98,13 +98,13 @@ variable (U : X.affineOpens) (a : I.ideal U)
 /-- **The chart over `U` reads the generator of the exceptional ideal as the pullback of `a` to
 the chart.** -/
 theorem app_relativeProjChart_chartGeneratorRes {V : (blowUp I).Opens}
-    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).1) :
+    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).val) :
     ((Situation.relativeProjChart (reesSituation I) U).app V).hom (chartGeneratorRes I U a hV)
-      = (reesSituation I).chartBaseSectionRes U.1 U.2 (a : Γ(X, U.1))
+      = (reesSituation I).chartBaseSectionRes U.val U.property (a : Γ(X, U.val))
           (Situation.relativeProjChart (reesSituation I) U ⁻¹ᵁ V) := by
   refine Eq.trans (congrArg ((Situation.relativeProjChart (reesSituation I) U).app V).hom
     (chartGeneratorRes_eq_appLE I U a hV)) ?_
-  exact (reesSituation I).app_relativeProjChart_appLE U (a : Γ(X, U.1))
+  exact (reesSituation I).app_relativeProjChart_appLE U (a : Γ(X, U.val))
     (hV.trans (Stacks.BlowUpChartCover.chartOpen_le I U a))
 
 /-- **Two charts over the same affine open of the base give the same comparison of `𝒪_{X'}(1)`
@@ -112,8 +112,8 @@ with the exceptional ideal sheaf.** Both charts lie in the relative-`Proj` chart
 identity is checked inside the single `Proj 𝒜(U)`: it is
 `AlgebraicGeometry.twistOneCoeff_mul_chartBaseSectionRes_comm`. -/
 theorem chartEquiv_agree_of_eq_base (a' : I.ideal U) {V : (blowUp I).Opens}
-    (hVa : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).1)
-    (hVa' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a').1)
+    (hVa : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).val)
+    (hVa' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a').val)
     (t : ToType ((blowUpTwist I 1).val.obj (op V))) :
     chartEquiv I U a hVa t = chartEquiv I U a' hVa' t := by
   refine chartEquiv_eq_of_mul_eq I hVa hVa' t ?_
@@ -144,7 +144,7 @@ variable {U U' : X.affineOpens} (h : U' ≤ U) (a : I.ideal U)
 
 /-- The restriction of a section of the centre to a smaller affine open. -/
 abbrev restrictIdeal : I.ideal U' :=
-  ⟨(Stacks.Blowup.sheafRestrict h).hom (a : Γ(X, U.1)),
+  ⟨(Stacks.Blowup.sheafRestrict h).hom (a : Γ(X, U.val)),
     Stacks.Blowup.sheafRestrict_mem_ideal I h a⟩
 
 /-- **The chart at the restricted section is the part of the chart at `a` lying over `U'`.**
@@ -152,13 +152,13 @@ This is the standard open `D₊(a⁽¹⁾)` pulled back along the Tag 01NO chart
 (`AlgebraicGeometry.projInclusionMap_preimage_basicOpen_reesDegreeOne`), pushed forward again
 along the chart over `U'`. -/
 theorem chartOpen_restrictIdeal_eq :
-    (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).1
+    (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).val
       = (Situation.relativeProjChart (reesSituation I) U').opensRange ⊓
-          (Stacks.BlowUpChartCover.chartOpen I U a).1 := by
+          (Stacks.BlowUpChartCover.chartOpen I U a).val := by
   have h1 : Situation.relativeProjChart (reesSituation I) U' ⁻¹ᵁ
-        (Stacks.BlowUpChartCover.chartOpen I U a).1
-      = Proj.basicOpen ((reesSituation I).sectionRingGrading U'.1)
-          (reesDegreeOne I U' (restrictIdeal I h a)).1 := by
+        (Stacks.BlowUpChartCover.chartOpen I U a).val
+      = Proj.basicOpen ((reesSituation I).sectionRingGrading U'.val)
+          (reesDegreeOne I U' (restrictIdeal I h a)).val := by
     rw [Situation.preimage_relativeProjChart_eq (reesSituation I) h,
       Stacks.BlowUpChartCover.preimage_relativeProjChart_chartOpen,
       projInclusionMap_preimage_basicOpen_reesDegreeOne]
@@ -167,16 +167,16 @@ theorem chartOpen_restrictIdeal_eq :
 
 /-- The chart at the restricted section lies inside the chart at `a`. -/
 theorem chartOpen_restrictIdeal_le :
-    (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).1
-      ≤ (Stacks.BlowUpChartCover.chartOpen I U a).1 :=
+    (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).val
+      ≤ (Stacks.BlowUpChartCover.chartOpen I U a).val :=
   (chartOpen_restrictIdeal_eq I h a).trans_le inf_le_right
 
 /-- **A point of the chart at `a` lying over `U'` lies in the chart at the restricted
 section.** -/
 theorem mem_chartOpen_restrictIdeal {x : blowUp I}
-    (hx : x ∈ (Stacks.BlowUpChartCover.chartOpen I U a).1)
+    (hx : x ∈ (Stacks.BlowUpChartCover.chartOpen I U a).val)
     (hx' : x ∈ (Situation.relativeProjChart (reesSituation I) U').opensRange) :
-    x ∈ (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).1 := by
+    x ∈ (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).val := by
   rw [chartOpen_restrictIdeal_eq I h a]
   exact ⟨hx', hx⟩
 
@@ -186,15 +186,15 @@ smaller open: on the smaller chart the generator is the pullback of the *restric
 restricting a section of the base before pulling it back is the same as pulling it back and
 restricting (`AlgebraicGeometry.Scheme.Hom.map_appLE`). -/
 theorem chartGeneratorRes_eq_of_le {V : (blowUp I).Opens}
-    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).1)
-    (hV' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).1) :
+    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).val)
+    (hV' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).val) :
     chartGeneratorRes I U a hV = chartGeneratorRes I U' (restrictIdeal I h a) hV' := by
   refine (chartGeneratorRes_eq_appLE I U a hV).trans ?_
   refine Eq.trans ?_ (chartGeneratorRes_eq_appLE I U' (restrictIdeal I h a) hV').symm
   have hm := Scheme.Hom.map_appLE (blowUpToBase I)
     (hV'.trans (Stacks.BlowUpChartCover.chartOpen_le I U' (restrictIdeal I h a)))
     (homOfLE h).op
-  have e1 := DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hm) (a : Γ(X, U.1))
+  have e1 := DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hm) (a : Γ(X, U.val))
   simp only [CommRingCat.hom_comp, RingHom.comp_apply] at e1
   exact e1.symm
 
@@ -207,23 +207,23 @@ transported by the Tag 01NO chart transition: on the trivializing side by
 `Stacks.RelativeProj.Situation.twistPushforwardMap_twistSectionsIso` identifies with reading the
 section on the smaller chart. -/
 theorem chartTwistCoeff_eq_of_le {V : (blowUp I).Opens}
-    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).1)
-    (hV' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).1)
+    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).val)
+    (hV' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).val)
     (t : ToType ((blowUpTwist I 1).val.obj (op V))) :
     chartTwistCoeff I U a hV t = chartTwistCoeff I U' (restrictIdeal I h a) hV' t := by
-  have hWW : Situation.projInclusionMap (reesSituation I) U'.1 U.1 h U'.2 U.2 ⁻¹ᵁ
+  have hWW : Situation.projInclusionMap (reesSituation I) U'.val U.val h U'.property U.property ⁻¹ᵁ
         (Situation.relativeProjChart (reesSituation I) U ⁻¹ᵁ V)
-      ≤ ProjectiveSpectrum.basicOpen ((reesSituation I).sectionRingGrading U'.1)
-          (reesDegreeOne I U' (restrictIdeal I h a)).1 :=
+      ≤ ProjectiveSpectrum.basicOpen ((reesSituation I).sectionRingGrading U'.val)
+          (reesDegreeOne I U' (restrictIdeal I h a)).val :=
     (Scheme.Hom.preimage_mono _ (preimage_relativeProjChart_le_basicOpen I U a hV)).trans
       (projInclusionMap_preimage_basicOpen_reesDegreeOne I h a).le
   have hstep : (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf
-        ((reesSituation I).sectionRingGrading U'.1) 1).val.restrictₛₗ
+        ((reesSituation I).sectionRingGrading U'.val) 1).val.restrictₛₗ
         (homOfLE (Situation.preimage_relativeProjChart_eq (reesSituation I) h V).le).op
         (Stacks.ProjTwistComparison.sectionsMap
-          (Situation.gradedSectionRestriction (reesSituation I) U'.1 U.1 h)
-          (Situation.irrelevant_le_map_gradedSectionRestriction (reesSituation I) U'.1 U.1 h
-            U'.2 U.2) 1 (Situation.relativeProjChart (reesSituation I) U ⁻¹ᵁ V)
+          (Situation.gradedSectionRestriction (reesSituation I) U'.val U.val h)
+          (Situation.irrelevant_le_map_gradedSectionRestriction (reesSituation I) U'.val U.val h
+            U'.property U.property) 1 (Situation.relativeProjChart (reesSituation I) U ⁻¹ᵁ V)
           (chartTwistSections I U a hV t))
       = chartTwistSections I U' (restrictIdeal I h a) hV' t := by
     refine Eq.trans ?_ (Situation.twistPushforwardMap_twistSectionsIso (reesSituation I) 1 h
@@ -232,46 +232,48 @@ theorem chartTwistCoeff_eq_of_le {V : (blowUp I).Opens}
       (chartTwistSections I U a hV t)).symm
     exact congrArg (fun i => ((Situation.twistChart (reesSituation I) 1 U').presheaf.map i).hom
       (Stacks.ProjTwistComparison.sectionsMap
-        (Situation.gradedSectionRestriction (reesSituation I) U'.1 U.1 h)
-        (Situation.irrelevant_le_map_gradedSectionRestriction (reesSituation I) U'.1 U.1 h
-          U'.2 U.2) 1 (Situation.relativeProjChart (reesSituation I) U ⁻¹ᵁ V)
+        (Situation.gradedSectionRestriction (reesSituation I) U'.val U.val h)
+        (Situation.irrelevant_le_map_gradedSectionRestriction (reesSituation I) U'.val U.val h
+          U'.property U.property) 1 (Situation.relativeProjChart (reesSituation I) U ⁻¹ᵁ V)
         (chartTwistSections I U a hV t))) (Subsingleton.elim _ _)
   refine Situation.injective_app_relativeProjChart (reesSituation I) U'
     (hV'.trans (chartOpen_le_opensRange_relativeProjChart I U' (restrictIdeal I h a))) ?_
   refine Eq.trans (Situation.app_relativeProjChart_of_le (reesSituation I) h _) ?_
   refine Eq.trans (congrArg
-    (((Situation.projInclusionMap (reesSituation I) U'.1 U.1 h U'.2 U.2).appLE
+    (((Situation.projInclusionMap (reesSituation I) U'.val U.val h U'.property U.property).appLE
         (Situation.relativeProjChart (reesSituation I) U ⁻¹ᵁ V)
         (Situation.relativeProjChart (reesSituation I) U' ⁻¹ᵁ V)
         (Situation.preimage_relativeProjChart_eq (reesSituation I) h V).le).hom)
     (app_relativeProjChart_chartTwistCoeff I U a hV t)) ?_
-  refine Eq.trans (appLE_apply (Situation.projInclusionMap (reesSituation I) U'.1 U.1 h U'.2 U.2)
+  refine Eq.trans
+      (appLE_apply
+      (Situation.projInclusionMap (reesSituation I) U'.val U.val h U'.property U.property)
     _ _ (Situation.preimage_relativeProjChart_eq (reesSituation I) h V).le _) ?_
   refine Eq.trans (congrArg
-    (((AlgebraicGeometry.Proj ((reesSituation I).sectionRingGrading U'.1)).presheaf.map
+    (((AlgebraicGeometry.Proj ((reesSituation I).sectionRingGrading U'.val)).presheaf.map
       (homOfLE (Situation.preimage_relativeProjChart_eq (reesSituation I) h V).le).op).hom)
     (Stacks.ProjTwistComparison.app_trivializingEquiv_symm
-      (Situation.gradedSectionRestriction (reesSituation I) U'.1 U.1 h)
-      (Situation.irrelevant_le_map_gradedSectionRestriction (reesSituation I) U'.1 U.1 h
-        U'.2 U.2)
-      (reesDegreeOne I U a).2 (reesDegreeOne I U' (restrictIdeal I h a)).2
+      (Situation.gradedSectionRestriction (reesSituation I) U'.val U.val h)
+      (Situation.irrelevant_le_map_gradedSectionRestriction (reesSituation I) U'.val U.val h
+        U'.property U.property)
+      (reesDegreeOne I U a).property (reesDegreeOne I U' (restrictIdeal I h a)).property
       (gradedSectionRestriction_reesDegreeOne I h a)
       (preimage_relativeProjChart_le_basicOpen I U a hV) hWW
       (chartTwistSections I U a hV t))) ?_
-  refine Eq.trans (twistOneCoeff_map ((reesSituation I).sectionRingGrading U'.1)
-    (reesDegreeOne I U' (restrictIdeal I h a)).2 hWW
+  refine Eq.trans (twistOneCoeff_map ((reesSituation I).sectionRingGrading U'.val)
+    (reesDegreeOne I U' (restrictIdeal I h a)).property hWW
     (preimage_relativeProjChart_le_basicOpen I U' (restrictIdeal I h a) hV')
     (Situation.preimage_relativeProjChart_eq (reesSituation I) h V).le _).symm ?_
-  refine Eq.trans (congrArg (twistOneCoeff ((reesSituation I).sectionRingGrading U'.1)
-    (reesDegreeOne I U' (restrictIdeal I h a)).2
+  refine Eq.trans (congrArg (twistOneCoeff ((reesSituation I).sectionRingGrading U'.val)
+    (reesDegreeOne I U' (restrictIdeal I h a)).property
     (preimage_relativeProjChart_le_basicOpen I U' (restrictIdeal I h a) hV')) hstep) ?_
   exact (app_relativeProjChart_chartTwistCoeff I U' (restrictIdeal I h a) hV' t).symm
 
 /-- **The chartwise comparison does not change under passing to the chart over a smaller affine
 open of the base.** -/
 theorem chartEquiv_agree_of_le {V : (blowUp I).Opens}
-    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).1)
-    (hV' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).1)
+    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).val)
+    (hV' : V ≤ (Stacks.BlowUpChartCover.chartOpen I U' (restrictIdeal I h a)).val)
     (t : ToType ((blowUpTwist I 1).val.obj (op V))) :
     chartEquiv I U a hV t = chartEquiv I U' (restrictIdeal I h a) hV' t := by
   refine chartEquiv_eq_of_mul_eq I hV hV' t ?_

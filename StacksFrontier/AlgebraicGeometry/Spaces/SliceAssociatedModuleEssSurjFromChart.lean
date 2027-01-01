@@ -201,16 +201,16 @@ end AlgebraicGeometry.SmallEtale
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.obj)
 
 /-- The two readings of the slice at a chart as a site of schemes over the chart's
 scheme agree. -/
 theorem chartLocalization_comp_sliceToOver :
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor ⋙
-      SmallEtale.sliceToOver B S hS X.1 W =
-    (representedSmallEtaleEquivalence B S hS ((SmallEtale.toOver B S hS X.1).obj W)).functor ⋙
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor ⋙
+      SmallEtale.sliceToOver B S hS X.obj W =
+    (representedSmallEtaleEquivalence B S hS ((SmallEtale.toOver B S hS X.obj).obj W)).functor ⋙
       _root_.AlgebraicGeometry.SmallEtale.toOver (associatedBigEtaleSite B) (chartScheme W)
-        ((SmallEtale.toOver B S hS X.1).obj W).left.property :=
+        ((SmallEtale.toOver B S hS X.obj).obj W).left.property :=
   Functor.hext (fun _ => rfl) (fun _ _ _ => HEq.rfl)
 
 /-- Reading a module on the slice at a chart across the comparison of Tag 04M0 restricts its
@@ -220,9 +220,9 @@ theorem chartModuleReindexEquivalence_functor_obj_val
     (Q : SheafOfModules.{u} ((structureRingSheaf B S hS X).over W)) :
     ((chartModuleReindexEquivalence B S hS X W).functor.obj Q).val =
       (PresheafOfModules.pushforward.{u}
-        (𝟙 ((SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor.op ⋙
+        (𝟙 ((SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor.op ⋙
           Stacks.Sites.structurePresheaf (chartScheme W)
-            (SmallEtale.sliceToOver B S hS X.1 W)))).obj Q.val :=
+            (SmallEtale.sliceToOver B S hS X.obj W)))).obj Q.val :=
   rfl
 
 /-- Reading a module on the small étale site of the scheme underlying an object of the big fppf
@@ -251,29 +251,29 @@ chart's scheme, and the two functors agree by
 theorem chartModuleReindex_sliceAssociatedModule (G : (chartScheme W).Modules)
     [G.IsQuasicoherent] :
     (chartModuleReindexEquivalence B S hS X W).functor.obj
-        (SmallEtale.sliceAssociatedModule B S hS X.1 X.2 W G
-          (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS X.1 W G)) =
+        (SmallEtale.sliceAssociatedModule B S hS X.obj X.property W G
+          (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS X.obj W G)) =
       (representedSmallEtaleModuleEquivalence B S hS
-          ((SmallEtale.toOver B S hS X.1).obj W)).functor.obj
+          ((SmallEtale.toOver B S hS X.obj).obj W)).functor.obj
         (_root_.AlgebraicGeometry.SmallEtale.sectionsSheafOfModules (associatedBigEtaleSite B)
-          (chartScheme W) ((SmallEtale.toOver B S hS X.1).obj W).left.property G) := by
+          (chartScheme W) ((SmallEtale.toOver B S hS X.obj).obj W).left.property G) := by
   refine Stacks.SheafOfModules.eq_of_val_eq
     ((chartModuleReindexEquivalence_functor_obj_val B S hS X W
-        (SmallEtale.sliceAssociatedModule B S hS X.1 X.2 W G
-          (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS X.1 W G))).trans
+        (SmallEtale.sliceAssociatedModule B S hS X.obj X.property W G
+          (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS X.obj W G))).trans
       ((Stacks.Sites.pushforward_associatedModulePresheaf (chartScheme W) G
-        (SmallEtale.sliceToOver B S hS X.1 W)
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor).trans
+        (SmallEtale.sliceToOver B S hS X.obj W)
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor).trans
       ((eq_of_heq (Stacks.Sites.associatedModulePresheaf_heq_of_eq (chartScheme W) G
         (chartLocalization_comp_sliceToOver B S hS X W))).trans
       ((Stacks.Sites.pushforward_associatedModulePresheaf (chartScheme W) G
         (_root_.AlgebraicGeometry.SmallEtale.toOver (associatedBigEtaleSite B) (chartScheme W)
-          ((SmallEtale.toOver B S hS X.1).obj W).left.property)
+          ((SmallEtale.toOver B S hS X.obj).obj W).left.property)
         (representedSmallEtaleEquivalence B S hS
-          ((SmallEtale.toOver B S hS X.1).obj W)).functor).symm.trans
+          ((SmallEtale.toOver B S hS X.obj).obj W)).functor).symm.trans
       (representedSmallEtaleModuleEquivalence_functor_obj_val B S hS _
         (_root_.AlgebraicGeometry.SmallEtale.sectionsSheafOfModules (associatedBigEtaleSite B)
-          (chartScheme W) ((SmallEtale.toOver B S hS X.1).obj W).left.property G)).symm))))
+          (chartScheme W) ((SmallEtale.toOver B S hS X.obj).obj W).left.property G)).symm))))
 
 /-- **The essential-surjectivity clause of Descent, Proposition 03DX (2) on the slice of the
 small étale site of an algebraic space at an affine chart, with no hypothesis.**
@@ -291,24 +291,24 @@ sections description, and
 slice construction.  Reindexing along the comparison of Tag 04M0 is an equivalence of module
 categories, so the isomorphism descends. -/
 theorem exists_sliceAssociatedModule_iso_of_isQuasicoherentOnSite
-    (K : Modules.{u, u} B S hS X.1 X.2) (hK : K.IsQuasicoherentOnSite)
+    (K : Modules.{u, u} B S hS X.obj X.property) (hK : K.IsQuasicoherentOnSite)
     (hW : IsAffine (chartScheme W)) :
     ∃ (M : (chartScheme W).Modules) (_ : M.IsQuasicoherent)
-      (hM : Presheaf.IsSheaf ((SmallEtale.topology B S hS X.1).over W)
+      (hM : Presheaf.IsSheaf ((SmallEtale.topology B S hS X.obj).over W)
         (Stacks.Sites.associatedPresheaf (chartScheme W) M
-          (SmallEtale.sliceToOver B S hS X.1 W))),
-      Nonempty (SmallEtale.sliceModule B S hS X.1 X.2 W K ≅
-        SmallEtale.sliceAssociatedModule B S hS X.1 X.2 W M hM) := by
+          (SmallEtale.sliceToOver B S hS X.obj W))),
+      Nonempty (SmallEtale.sliceModule B S hS X.obj X.property W K ≅
+        SmallEtale.sliceAssociatedModule B S hS X.obj X.property W M hM) := by
   obtain ⟨G, hG, ⟨e⟩⟩ := exists_isQuasicoherent_iso_over_of_isAffine B S hS X K hK W hW
   have := hG
-  refine ⟨G, hG, SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS X.1 W G,
+  refine ⟨G, hG, SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS X.obj W G,
     ⟨((chartModuleReindexEquivalence B S hS X W).fullyFaithfulFunctor.preimageIso ?_).symm⟩⟩
   exact eqToIso (chartModuleReindex_sliceAssociatedModule B S hS X W G) ≪≫
     (representedSmallEtaleModuleEquivalence B S hS
-        ((SmallEtale.toOver B S hS X.1).obj W)).functor.mapIso
+        ((SmallEtale.toOver B S hS X.obj).obj W)).functor.mapIso
       (_root_.AlgebraicGeometry.SmallEtale.associatedModuleIsoSectionsSheafOfModules
         (associatedBigEtaleSite B) (chartScheme W)
-        ((SmallEtale.toOver B S hS X.1).obj W).left.property G).symm ≪≫ e
+        ((SmallEtale.toOver B S hS X.obj).obj W).left.property G).symm ≪≫ e
 
 /-- **The uniform form of Descent, Proposition 03DW on the small étale site of an algebraic
 space, with no hypothesis.**
@@ -321,12 +321,12 @@ sections over every affine étale chart.  This is
 cartesian on affine charts is quasi-coherent on the site, by
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_of_isCartesianOnAffineCharts`. -/
 theorem surjective_val_app_of_epi_of_kernel_isCartesian_unconditional
-    {P Q : Modules.{u, u} B S hS X.1 X.2} (q : P ⟶ Q) (hq : Epi q)
+    {P Q : Modules.{u, u} B S hS X.obj X.property} (q : P ⟶ Q) (hq : Epi q)
     (hk : IsCartesianOnAffineCharts (CategoryTheory.Limits.kernel q))
-    (V : SmallEtale B S hS X.1)
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    (V : SmallEtale B S hS X.obj)
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     Function.Surjective (q.val.app (op V)) :=
-  surjective_val_app_of_epi_of_kernel_isCartesian_of_essSurj (hF := X.2)
+  surjective_val_app_of_epi_of_kernel_isCartesian_of_essSurj (hF := X.property)
     (fun Y hY K hK => exists_sliceAssociatedModule_iso_of_isQuasicoherentOnSite B S hS X Y K
       (isQuasicoherentOnSite_of_isCartesianOnAffineCharts K hK) hY) q hq hk V hV
 

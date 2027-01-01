@@ -80,7 +80,7 @@ public def factorToUnit : E.factorUnit n ⟶
     SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf) :=
   ⟨PresheafOfModules.homMk
     { app := fun U => AddCommGrpCat.ofHom
-        { toFun := fun c => (c : E.Corner n U.unop).1
+        { toFun := fun c => (c : E.Corner n U.unop).val
           map_zero' := rfl
           map_add' := fun _ _ => rfl }
       naturality := fun U V f => by
@@ -88,7 +88,7 @@ public def factorToUnit : E.factorUnit n ⟶
         rfl }
     fun U r c => by
       have h : ∀ r' : X.presheaf.obj U, (globalRes (E.e n) U.unop * r') *
-          (c : E.Corner n U.unop).1 = r' * (c : E.Corner n U.unop).1 := fun r' => by
+          (c : E.Corner n U.unop).val = r' * (c : E.Corner n U.unop).val := fun r' => by
         rw [mul_comm (globalRes (E.e n) U.unop) r', mul_assoc, E.mem_corner n c]
       exact h r⟩
 

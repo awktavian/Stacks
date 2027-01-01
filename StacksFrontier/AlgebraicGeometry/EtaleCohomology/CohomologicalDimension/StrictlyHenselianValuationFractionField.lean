@@ -104,7 +104,7 @@ theorem exists_pow_eq_of_valuation_eq_one {ℓ : ℕ} (hℓ : IsUnit (ℓ : V)) 
     Stacks.StrictlyHenselianKummer.exists_pow_eq_of_isUnit (integralClosure V E) hℓR hXu
   refine ⟨((b : E) : Ω), ?_, ?_⟩
   · rw [RingHom.coe_fieldRange]
-    exact (b : E).2
+    exact (b : E).property
   · exact congrArg (fun z : integralClosure V E ↦ ((z : E) : Ω)) hb
 
 end Hensel
@@ -270,7 +270,7 @@ theorem exists_valuation_pow_eq {Γ₀ : Type*} [LinearOrderedCommGroupWithZero 
   obtain ⟨j, hj, hjmax⟩ := Finset.exists_max_image (Finset.range (n + 1)) (fun i ↦ v (f i))
     ⟨n, Finset.self_mem_range_succ n⟩
   have hfj : v (f j) ≠ 0 := fun h0 ↦ hfn (le_antisymm
-    ((hjmax n (Finset.self_mem_range_succ n)).trans h0.le) zero_le')
+    ((hjmax n (Finset.self_mem_range_succ n)).trans h0.le) zero_le)
   obtain ⟨i, hi, hij, hvij⟩ : ∃ i ∈ Finset.range (n + 1), i ≠ j ∧ v (f i) = v (f j) := by
     by_contra hcon
     push Not at hcon
@@ -316,7 +316,7 @@ theorem exists_eq_mul_pow_of_le_fixedField {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓV
   have hndvd : ¬ ℓ ∣ Module.finrank K E := by
     rw [IntermediateField.finrank_eq_fixingSubgroup_index]
     exact hH.not_dvd_index ((InfiniteGalois.isOpen_iff_finite E).2 inferInstance)
-      ((IntermediateField.le_iff_le H E).1 hle)
+      ((IntermediateField.le_fixedField_iff_le_fixingSubgroup H E).1 hle)
   have haE : a ∈ E := mem_adjoin_simple_self K a
   have hva : v a ≠ 0 := by rwa [ne_eq, Valuation.zero_iff]
   have hex := exists_valuation_pow_eq K Ω v ha
@@ -398,7 +398,7 @@ theorem kummerGenerated_fixedField {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓV : IsUni
   obtain ⟨π, hπ⟩ := hK
   refine ⟨fun i ↦ algebraMap K (fixedField H) (π i), fun a ha ↦ ?_⟩
   have ha0 : (a : Ω) ≠ 0 := fun h ↦ ha (Subtype.ext h)
-  have hle : K⟮(a : Ω)⟯ ≤ fixedField H := adjoin_simple_le_iff.mpr a.2
+  have hle : K⟮(a : Ω)⟯ ≤ fixedField H := adjoin_simple_le_iff.mpr a.property
   obtain ⟨c, hc, b, hb, hab⟩ :=
     exists_eq_mul_pow_of_le_fixedField V K Ω hℓ hℓV hH ha0 hle
   obtain ⟨m, b', hcb⟩ := hπ c hc

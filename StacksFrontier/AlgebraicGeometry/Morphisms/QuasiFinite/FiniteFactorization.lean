@@ -106,7 +106,7 @@ public theorem isOpenImmersion_SpecMap_of_forall_exists_awayMap_bijective
   refine ⟨Spec (.of (Localization.Away (φ.hom a))),
     Spec.map (CommRingCat.ofHom (algebraMap B (Localization.Away (φ.hom a)))), inferInstance,
     ?_, ?_⟩
-  · show q ∈ (Spec.map (CommRingCat.ofHom
+  · change q ∈ (Spec.map (CommRingCat.ofHom
       (algebraMap B (Localization.Away (φ.hom a))))).opensRange
     rw [Scheme.Hom.opensRange_localizationAway]
     exact haq
@@ -153,7 +153,7 @@ public theorem isOpenImmersion_specMap_of_isOpen_range_comap
     (P := @IsOpenImmersion) (f := Spec.map (CommRingCat.ofHom φ))
     (ι := {g : A // (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum A)) ⊆
         Set.range (PrimeSpectrum.comap φ)})
-    (fun g => PrimeSpectrum.basicOpen g.1) ?_ ?_
+    (fun g => PrimeSpectrum.basicOpen g.val) ?_ ?_
   · rintro x ⟨p, rfl⟩
     obtain ⟨_, ⟨g, rfl⟩, hxV, hVsub⟩ :=
       TopologicalSpace.Opens.isBasis_iff_nbhd.mp (PrimeSpectrum.isBasis_basic_opens (R := A))
@@ -161,8 +161,8 @@ public theorem isOpenImmersion_specMap_of_isOpen_range_comap
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hVsub⟩, hxV⟩
   · intro g
     refine (MorphismProperty.arrow_mk_iso_iff @IsOpenImmersion
-      (SpecMapRestrictBasicOpenIso (CommRingCat.ofHom φ) g.1)).mpr ?_
-    have := isIso_ofHom_awayMap (hbij g.1 g.2)
+      (SpecMapRestrictBasicOpenIso (CommRingCat.ofHom φ) g.val)).mpr ?_
+    have := isIso_ofHom_awayMap (hbij g.val g.property)
     exact IsOpenImmersion.of_isIso _
 
 /-- **Stacks Project, Tag 03GU.** A quasi-finite morphism `f : Y ⟶ X` of affine schemes factors

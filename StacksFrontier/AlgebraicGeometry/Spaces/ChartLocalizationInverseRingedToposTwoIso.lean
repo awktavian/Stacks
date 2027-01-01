@@ -56,7 +56,7 @@ attribute [local instance] AlgebraicGeometry.hasSheafCompose_forget_ringCat
   Stacks.hasSheafCompose_forget₂_commRingCat
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-- **The inverse of the comparison of structure sheaves induces the inverse of the comparison of
 inverse images.**  `AlgebraicGeometry.Space.forget_map_chartLocalizationStructureSheafIso_hom`
@@ -229,19 +229,19 @@ noncomputable def chartLocalizationInverseRestrictionTwoIso :
         (smallEtaleRestrictionRingedToposHom B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U))
         (chartLocalizationRingedToposInverse B S hS X U))
-      (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+      (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
         (smallEtaleChartSheaf B S hS X U)) :=
   (RingedToposHom.TwoIso.whiskerLeft (chartLocalizationRingedToposInverse B S hS X U)
       (chartLocalizationRestrictionTwoIso B S hS X U)).trans
     ((RingedToposHom.TwoIso.associator (chartLocalizationRingedToposInverse B S hS X U)
         (chartLocalizationRingedToposHom B S hS X U)
-        (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+        (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
           (smallEtaleChartSheaf B S hS X U))).symm.trans
       ((RingedToposHom.TwoIso.whiskerRight (chartLocalizationRingedToposCompTwoIso B S hS X U)
-          (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+          (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
             (smallEtaleChartSheaf B S hS X U))).trans
         (RingedToposHom.TwoIso.compId
-          (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+          (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
             (smallEtaleChartSheaf B S hS X U)))))
 
 end AlgebraicGeometry.Space

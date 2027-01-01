@@ -88,11 +88,11 @@ theorem exists_notMem_isPrincipal_localizationAway {A : Type*} [CommRing A] (I p
     Submodule.IsPrincipal.generator_mem _
   obtain ⟨y, hc⟩ :=
     (IsLocalization.mem_map_algebraMap_iff p.primeCompl (Localization.AtPrime p)).mp hz
-  let x : A := y.1.1
-  have hx : x ∈ I := y.1.2
+  let x : A := y.1.val
+  have hx : x ∈ I := y.1.property
   let c := y.2
   have hd_exists : ∀ f : A, f ∈ s → ∃ d, d ∈ p.primeCompl ∧
-      d * (c.1 * f) ∈ Ideal.span ({x} : Set A) := by
+      d * (c.val * f) ∈ Ideal.span ({x} : Set A) := by
     intro f hf
     have hmf : algebraMap A (Localization.AtPrime p) f ∈
         I.map (algebraMap A (Localization.AtPrime p)) :=
@@ -100,33 +100,33 @@ theorem exists_notMem_isPrincipal_localizationAway {A : Type*} [CommRing A] (I p
     obtain ⟨q, hq⟩ :=
       (Submodule.IsPrincipal.mem_iff_eq_smul_generator
         (I.map (algebraMap A (Localization.AtPrime p)))).mp hmf
-    have hcf : algebraMap A (Localization.AtPrime p) (c.1 * f) ∈
+    have hcf : algebraMap A (Localization.AtPrime p) (c.val * f) ∈
         (Ideal.span ({x} : Set A)).map (algebraMap A (Localization.AtPrime p)) := by
       rw [map_mul, hq, Algebra.smul_def, Algebra.algebraMap_self, RingHom.id_apply]
-      have hcz : algebraMap A (Localization.AtPrime p) c.1 * (q * z) =
+      have hcz : algebraMap A (Localization.AtPrime p) c.val * (q * z) =
           algebraMap A (Localization.AtPrime p) x * q := by
         calc
-          algebraMap A (Localization.AtPrime p) c.1 * (q * z) =
-              (algebraMap A (Localization.AtPrime p) c.1 * z) * q := by ac_rfl
-          _ = (z * algebraMap A (Localization.AtPrime p) c.1) * q := by ac_rfl
+          algebraMap A (Localization.AtPrime p) c.val * (q * z) =
+              (algebraMap A (Localization.AtPrime p) c.val * z) * q := by ac_rfl
+          _ = (z * algebraMap A (Localization.AtPrime p) c.val) * q := by ac_rfl
           _ = algebraMap A (Localization.AtPrime p) x * q := by rw [hc]
       rw [hcz]
       simpa [mul_comm] using
         (Ideal.mul_mem_left _ q
           (Ideal.mem_map_of_mem _ (Ideal.subset_span (Set.mem_singleton x))))
     exact (IsLocalization.algebraMap_mem_map_algebraMap_iff p.primeCompl
-      (Localization.AtPrime p) (Ideal.span ({x} : Set A)) (c.1 * f)).mp hcf
+      (Localization.AtPrime p) (Ideal.span ({x} : Set A)) (c.val * f)).mp hcf
   let d : A → A := fun f => if hf : f ∈ s then Classical.choose (hd_exists f hf) else 1
   have hd (f : A) (hf : f ∈ s) : d f ∈ p.primeCompl := by
     simp only [d, dite_eq_left hf]
     exact (Classical.choose_spec (hd_exists f hf)).1
-  have hdf (f : A) (hf : f ∈ s) : d f * (c.1 * f) ∈ Ideal.span ({x} : Set A) := by
+  have hdf (f : A) (hf : f ∈ s) : d f * (c.val * f) ∈ Ideal.span ({x} : Set A) := by
     simp only [d, dite_eq_left hf]
     exact (Classical.choose_spec (hd_exists f hf)).2
   let t := hs.toFinset
-  let h := c.1 * t.prod d
+  let h := c.val * t.prod d
   have hh : h ∈ p.primeCompl :=
-    p.primeCompl.mul_mem c.2 (prod_mem fun a ha => hd a (hs.mem_toFinset.mp ha))
+    p.primeCompl.mul_mem c.property (prod_mem fun a ha => hd a (hs.mem_toFinset.mp ha))
   refine ⟨h, hh, ?_⟩
   let K := I.map (algebraMap A (Localization.Away h))
   have hgen : K ≤ Ideal.span ({algebraMap A (Localization.Away h) x} : Set _) := by
@@ -142,9 +142,9 @@ theorem exists_notMem_isPrincipal_localizationAway {A : Type*} [CommRing A] (I p
     rw [← hmap]
     refine (IsLocalization.algebraMap_mem_map_algebraMap_iff (Submonoid.powers h)
       (Localization.Away h) (Ideal.span ({x} : Set A)) f).2 ⟨h, Submonoid.mem_powers h, ?_⟩
-    have hrest : (t.erase f).prod d * (d f * (c.1 * f)) ∈ Ideal.span ({x} : Set A) :=
+    have hrest : (t.erase f).prod d * (d f * (c.val * f)) ∈ Ideal.span ({x} : Set A) :=
       Ideal.mul_mem_left _ _ (hdf f hf)
-    change c.1 * t.prod d * f ∈ Ideal.span ({x} : Set A)
+    change c.val * t.prod d * f ∈ Ideal.span ({x} : Set A)
     rw [← Finset.mul_prod_erase t d (hs.mem_toFinset.mpr hf)]
     simpa [mul_assoc, mul_left_comm, mul_comm] using hrest
   change K.IsPrincipal
@@ -167,8 +167,8 @@ theorem stalk_le_maximalIdeal_iff_mem_support {X : Scheme.{u}} (I : X.IdealSheaf
     intro U
     rw [Scheme.mem_zeroLocus_iff]
     intro s hs
-    by_cases hxU : x ∈ U.1
-    · have hs' : (X.presheaf.germ U.1 x hxU).hom s ∈
+    by_cases hxU : x ∈ U.val
+    · have hs' : (X.presheaf.germ U.val x hxU).hom s ∈
           IsLocalRing.maximalIdeal (X.presheaf.stalk x) := h U hxU (Ideal.mem_map_of_mem _ hs)
       rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at hs'
       exact fun hbasic ↦ hs' ((Scheme.mem_basicOpen X s x hxU).mp hbasic)
@@ -206,16 +206,17 @@ theorem exists_affineOpens_isPrincipal_of_stalk_isPrincipal {X : Scheme.{u}}
     ∃ U : X.affineOpens, x ∈ (U : Set X) ∧ (I.ideal U).IsPrincipal := by
   obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (Set.mem_univ x)
   let V : X.affineOpens := ⟨U, hU⟩
-  have hxV : x ∈ V.1 := hxU
+  have hxV : x ∈ V.val := hxU
   have : IsNoetherianRing Γ(X, V) := IsLocallyNoetherian.component_noetherian V
-  let p : PrimeSpectrum Γ(X, V) := V.2.primeIdealOf ⟨x, hxV⟩
+  let p : PrimeSpectrum Γ(X, V) := V.property.primeIdealOf ⟨x, hxV⟩
   let P : Ideal Γ(X, V) := p.asIdeal
   have : P.IsPrime := p.isPrime
   let _ : Algebra Γ(X, V) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxV⟩
-  have : IsLocalization P.primeCompl (X.presheaf.stalk x) := V.2.isLocalization_stalk ⟨x, hxV⟩
+  have : IsLocalization P.primeCompl (X.presheaf.stalk
+      x) := V.property.isLocalization_stalk ⟨x, hxV⟩
   have hprincipalStalk :
       ((I.ideal V).map (algebraMap Γ(X, V) (X.presheaf.stalk x))).IsPrincipal := by
-    change ((I.ideal V).map (X.presheaf.germ V.1 x hxV).hom).IsPrincipal
+    change ((I.ideal V).map (X.presheaf.germ V.val x hxV).hom).IsPrincipal
     rwa [← AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ I x V hxV]
   have hprincipalLocal :
       ((I.ideal V).map (algebraMap Γ(X, V) (Localization.AtPrime P))).IsPrincipal := by
@@ -226,13 +227,13 @@ theorem exists_affineOpens_isPrincipal_of_stalk_isPrincipal {X : Scheme.{u}}
   obtain ⟨a, ha, hprincipalAway⟩ := exists_notMem_isPrincipal_localizationAway (I.ideal V) P
     (Ideal.fg_of_isNoetherianRing (I.ideal V)) hprincipalLocal
   let W := X.affineBasicOpen a
-  have hxW : x ∈ W.1 := by
+  have hxW : x ∈ W.val := by
     refine (X.mem_basicOpen' a ⟨x, hxV⟩).2 ?_
     change IsUnit (algebraMap Γ(X, V) (X.presheaf.stalk x) a)
     exact IsLocalization.map_units (M := P.primeCompl) _ ⟨a, ha⟩
   let _ : Algebra Γ(X, V) Γ(X, W) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom.toAlgebra
-  have : IsLocalization.Away a Γ(X, W) := V.2.isLocalization_basicOpen a
+  have : IsLocalization.Away a Γ(X, W) := V.property.isLocalization_basicOpen a
   let e := IsLocalization.algEquiv (.powers a) (Localization.Away a) Γ(X, W)
   have hcomp : e.toRingHom.comp (algebraMap Γ(X, V) (Localization.Away a)) =
       (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom := by

@@ -101,9 +101,10 @@ public instance pseudoCoherent_isZariskiLocalAtTarget :
 
 /-- The affine opens of a scheme contained in a given open `U` cover `U`. -/
 public lemma iSup_affineOpens_subtype_eq {X : Scheme.{u}} (U : X.Opens) :
-    (⨆ i : {V : X.affineOpens // V.1 ≤ U}, (i.1.1 : X.Opens)) = U := by
-  refine le_antisymm (iSup_le fun i ↦ i.2) fun x hx ↦ ?_
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    (⨆ i : {V : X.affineOpens // V.val ≤ U}, (i.val.val : X.Opens)) = U := by
+  refine le_antisymm (iSup_le fun i ↦ i.property) fun x hx ↦ ?_
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   exact Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVU⟩, hxV⟩
 
 /-- For a morphism of schemes the following are equivalent: there is an affine open cover of the
@@ -142,10 +143,10 @@ public theorem pseudoCoherent_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     exact hf.pseudoCoherent_appLE hV hU h
   tfae_have 2 → 1 := by
     intro h
-    refine ⟨S.affineOpens, fun V ↦ V.1, iSup_affineOpens_eq_top S, fun V ↦ V.2, fun V ↦ ?_⟩
-    refine ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U ↦ U.1.1,
-      iSup_affineOpens_subtype_eq _, fun U ↦ U.1.2, fun U ↦ ?_⟩
-    exact h U.1.1 U.1.2 V.1 V.2 _
+    refine ⟨S.affineOpens, fun V ↦ V.val, iSup_affineOpens_eq_top S, fun V ↦ V.property, fun V ↦ ?_⟩
+    refine ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U ↦ U.val.val,
+      iSup_affineOpens_subtype_eq _, fun U ↦ U.val.property, fun U ↦ ?_⟩
+    exact h U.val.val U.val.property V.val V.property _
   tfae_finish
 
 -- See note [lower instance priority]

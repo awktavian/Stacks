@@ -57,8 +57,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The structure sheaf of rings of the small étale site of an algebraic space, with its
 Grothendieck topology written as `AlgebraicGeometry.Space.SmallEtale.topology`. -/
 abbrev etaleRingSheaf (Z : AlgebraicSpaces B S hS) :
-    Sheaf (SmallEtale.topology B S hS Z.1) RingCat.{u} :=
-  (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)
+    Sheaf (SmallEtale.topology B S hS Z.obj) RingCat.{u} :=
+  (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)
 
 /-- **Stacks 0798** for postcomposition along an étale morphism of algebraic spaces: the
 comparison from extension by zero of the underlying abelian sheaf to the underlying abelian
@@ -68,15 +68,15 @@ postcomposition is an equivalence and the structure morphism of rings is the ide
 instance isIso_etaleLowerShriekForgetComparison (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     IsIso (Stacks.SheafOfModules.lowerShriekForgetComparison.{u, u}
       (smallEtalePostcomp B S hS f hf)
-      (Stacks.SheafOfModules.structureMap (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS Y.1) (smallEtalePostcomp B S hS f hf)
+      (Stacks.SheafOfModules.structureMap (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS Y.obj) (smallEtalePostcomp B S hS f hf)
         (etaleRingSheaf B S hS Y))) := by
-  have hsheafify : HasWeakSheafify (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u} :=
+  have hsheafify : HasWeakSheafify (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u} :=
     inferInstance
-  have hbij : (SmallEtale.topology B S hS Y.1).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  have hbij : (SmallEtale.topology B S hS Y.obj).WEqualsLocallyBijective AddCommGrpCat.{u} :=
     inferInstance
   exact Stacks.SheafOfModules.isIso_lowerShriekForgetComparison_of_sliceEquivalence
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
     (smallEtalePostcomp B S hS f hf) (etaleRingSheaf B S hS Y)
 
 end AlgebraicGeometry.Space

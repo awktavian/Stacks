@@ -69,6 +69,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
   (D : MorphismDescentSystemOfChartsBounded B S hS hZ I)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_SeparatedMorphismDescentSupplement
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The indices of a morphism descent system at or beyond its distinguished stage. -/
 abbrev Stages : Type u := {i : I // D.initial ≤ i}
 
@@ -91,16 +99,16 @@ noncomputable def stagesBase (D : MorphismDescentSystemOfChartsBounded B S hS hZ
 morphism to the distinguished stage, is the transition morphism to the distinguished stage. -/
 theorem stagesBase_map_comp_baseAtToInitial (D : MorphismDescentSystemOfChartsBounded B S hS hZ I)
     {j k : (D.Stages)ᵒᵖ} (φ : j ⟶ k) :
-    (stagesBase D).map φ ≫ D.baseAtToInitial k.unop.1 k.unop.2 =
-      D.baseAtToInitial j.unop.1 j.unop.2 :=
-  (D.base.map_comp ((stagesInclusion D).op.map φ) (homOfLE k.unop.2).op).symm.trans
+    (stagesBase D).map φ ≫ D.baseAtToInitial k.unop.val k.unop.property =
+      D.baseAtToInitial j.unop.val j.unop.property :=
+  (D.base.map_comp ((stagesInclusion D).op.map φ) (homOfLE k.unop.property).op).symm.trans
     (congrArg D.base.map (Subsingleton.elim _ _))
 
 /-- The transition morphisms to the distinguished stage, as a natural transformation from the
 restricted system of bases to the constant system at `B₀`. -/
 noncomputable def stagesBaseToInitial (D : MorphismDescentSystemOfChartsBounded B S hS hZ I) :
     stagesBase D ⟶ (Functor.const (D.Stages)ᵒᵖ).obj (D.base.obj (op D.initial)) where
-  app j := D.baseAtToInitial j.unop.1 j.unop.2
+  app j := D.baseAtToInitial j.unop.val j.unop.property
   naturality {_ _} φ :=
     (stagesBase_map_comp_baseAtToInitial D φ).trans (Category.comp_id _).symm
 
@@ -120,7 +128,7 @@ theorem stagesBaseCone_π_comp (D : MorphismDescentSystemOfChartsBounded B S hS 
     (j : (D.Stages)ᵒᵖ) :
     (stagesBaseCone D).π.app j ≫ (stagesBaseToInitial D).app j =
       limit.π D.base (op D.initial) :=
-  limit.w D.base (homOfLE j.unop.2).op
+  limit.w D.base (homOfLE j.unop.property).op
 
 /-- The stages at or beyond the distinguished one are fewer than the site's size cutoff, being
 a subtype of the index set. -/
@@ -150,30 +158,30 @@ theorem chartsBounded_stagesBase : ChartsBounded B S hS (stagesBase D) :=
 to the distinguished stage being affine. -/
 theorem isQuasiCompactSpace_base (D : MorphismDescentSystemOfChartsBounded B S hS hZ I)
     (j : D.Stages) :
-    IsQuasiCompactSpace B S hS (D.base.obj (op j.1)) :=
+    IsQuasiCompactSpace B S hS (D.base.obj (op j.val)) :=
   isQuasiCompactSpace_source_of_isQuasiCompact B S hS
     (D.base_isAlgebraicSpace D.initial) D.base₀_quasiCompact
-    (isQuasiCompact_of_isAffineHom' B S hS (D.baseAtToInitial j.1 j.2)
-      (D.base_isAlgebraicSpace j.1) (D.base_isAlgebraicSpace D.initial)
-      (D.transition_affine (homOfLE j.2).op))
+    (isQuasiCompact_of_isAffineHom' B S hS (D.baseAtToInitial j.val j.property)
+      (D.base_isAlgebraicSpace j.val) (D.base_isAlgebraicSpace D.initial)
+      (D.transition_affine (homOfLE j.property).op))
 
 /-- Every base at or beyond the distinguished stage is quasi-separated, the transition morphism
 to the distinguished stage being affine. -/
 theorem isAbsolutelyQuasiSeparated_base (D : MorphismDescentSystemOfChartsBounded B S hS hZ I)
     (j : D.Stages) :
-    IsAbsolutelyQuasiSeparated B S hS hZ (D.base.obj (op j.1)) :=
+    IsAbsolutelyQuasiSeparated B S hS hZ (D.base.obj (op j.val)) :=
   isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ
-    (D.base_isAlgebraicSpace j.1) D.base₀_quasiSeparated
+    (D.base_isAlgebraicSpace j.val) D.base₀_quasiSeparated
     (isQuasiSeparated_of_isSeparated B S hS
-      (isSeparated_of_isAffineHom B S hS (D.baseAtToInitial j.1 j.2)
-        (D.base_isAlgebraicSpace j.1) (D.base_isAlgebraicSpace D.initial)
-        (D.transition_affine (homOfLE j.2).op)))
+      (isSeparated_of_isAffineHom B S hS (D.baseAtToInitial j.val j.property)
+        (D.base_isAlgebraicSpace j.val) (D.base_isAlgebraicSpace D.initial)
+        (D.transition_affine (homOfLE j.property).op)))
 
 /-- **The bases `B_i` at or beyond the distinguished stage, as a descent situation.** -/
 noncomputable def baseDescentSituation (D : MorphismDescentSystemOfChartsBounded B S hS hZ I) :
     DescentSituation B S hS hZ D.Stages where
   system := stagesBase D
-  algebraicSpace j := D.base_isAlgebraicSpace j.1
+  algebraicSpace j := D.base_isAlgebraicSpace j.val
   transition_affine _ := D.transition_affine _
   quasiCompact j := D.isQuasiCompactSpace_base j
   quasiSeparated j := D.isAbsolutelyQuasiSeparated_base j
@@ -213,17 +221,17 @@ noncomputable def stagesSourceDescentSituation
     DescentSituation B S hS hZ D.Stages where
   system := stagesSourceSystem D
   algebraicSpace j := isAlgebraicSpace_pullback B S hS _ _
-    (D.base_isAlgebraicSpace j.1) D.source₀_isAlgebraicSpace
+    (D.base_isAlgebraicSpace j.val) D.source₀_isAlgebraicSpace
     (D.base_isAlgebraicSpace D.initial)
   transition_affine {j k} φ := isAffineHom_of_isPullback
     (isPullback_baseChangeOverMap B S hS ((stagesBaseToInitial D).app j)
       ((stagesBaseToInitial D).app k) ((stagesBase D).map φ) (by simp) D.sourceToBase).flip
     (D.transition_affine _)
   quasiCompact j := isQuasiCompactSpace_pullback B S hS hZ _ D.sourceToBase
-    (D.base_isAlgebraicSpace j.1) (D.base_isAlgebraicSpace D.initial)
+    (D.base_isAlgebraicSpace j.val) (D.base_isAlgebraicSpace D.initial)
     (D.isQuasiCompactSpace_base j) D.source₀_quasiCompact D.base₀_quasiSeparated
   quasiSeparated j := isAbsolutelyQuasiSeparated_pullback B S hS hZ _ D.sourceToBase
-    (D.base_isAlgebraicSpace j.1) D.source₀_isAlgebraicSpace
+    (D.base_isAlgebraicSpace j.val) D.source₀_isAlgebraicSpace
     (D.base_isAlgebraicSpace D.initial)
     (D.isAbsolutelyQuasiSeparated_base j) D.source₀_quasiSeparated
   limitCone := sourceCone D
@@ -280,8 +288,8 @@ theorem exists_isSeparated_mapAt_of_isSeparated_mapLimit
     D.target₀_isAlgebraicSpace
     D.target₀_quasiSeparated (sourceToTargetInitial D) (sourceLimitToTargetInitial D)
     (sourceCone_π_comp D) hcomp
-  refine ⟨i.1, i.2, isSeparated_of_comp B S hS (D.mapAt i.1 i.2)
-    (pullback.snd (D.baseAtToInitial i.1 i.2) D.targetToBase) ?_⟩
+  refine ⟨i.val, i.property, isSeparated_of_comp B S hS (D.mapAt i.val i.property)
+    (pullback.snd (D.baseAtToInitial i.val i.property) D.targetToBase) ?_⟩
   rw [D.mapAt_snd]
   exact hi i le_rfl
 

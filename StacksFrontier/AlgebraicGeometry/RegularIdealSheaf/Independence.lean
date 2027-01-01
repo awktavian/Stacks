@@ -193,7 +193,7 @@ private theorem stalkMap_ι_surjective_iff :
       (J.ι.val.app (op U) t) (1 : O.obj.obj (op (⊤ : Opens Y))) ha'
     refine ⟨W, hxW, ?_⟩
     have h2 : ((SheafOfModules.unit O).val.presheaf.map iU.op).hom (J.ι.val.app (op U) t)
-        ∈ J.obj (op W) := J.toSubmodule.map_mem iU.op t.2
+        ∈ J.obj (op W) := J.toSubmodule.map_mem iU.op t.property
     have hone : ((SheafOfModules.unit O).val.presheaf.map iTop.op).hom
         (1 : O.obj.obj (op (⊤ : Opens Y))) = (1 : O.obj.obj (op W)) :=
       map_one (O.obj.map iTop.op).hom
@@ -387,7 +387,7 @@ def imOpen (W : Opens (X.restrict V.isOpenEmbedding)) : Opens X :=
 `imOpen V W`. -/
 @[simp]
 theorem mem_imOpen {W : Opens (X.restrict V.isOpenEmbedding)}
-    {z : X.restrict V.isOpenEmbedding} : z.1 ∈ imOpen V W ↔ z ∈ W := by
+    {z : X.restrict V.isOpenEmbedding} : z.val ∈ imOpen V W ↔ z ∈ W := by
   refine ⟨fun hz => ?_, fun hz => ⟨z, hz, rfl⟩⟩
   obtain ⟨y, hy, hyz⟩ := hz
   exact (Subtype.ext hyz : y = z) ▸ hy
@@ -395,7 +395,7 @@ theorem mem_imOpen {W : Opens (X.restrict V.isOpenEmbedding)}
 /-- The image in `X` of an open of `X|_V` is contained in `V`. -/
 theorem imOpen_le {W : Opens (X.restrict V.isOpenEmbedding)} : imOpen V W ≤ V := by
   rintro _ ⟨y, _, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- `imOpen V` is monotone. -/
 theorem imOpen_le_imOpen {W W' : Opens (X.restrict V.isOpenEmbedding)} (h : W ≤ W') :
@@ -409,7 +409,7 @@ theorem le_of_imOpen_le_imOpen {W W' : Opens (X.restrict V.isOpenEmbedding)}
 /-- Every open of `X` contained in `V` is the image of an open of `X|_V`. -/
 theorem exists_imOpen_eq (U : Opens X) (hU : U ≤ V) :
     ∃ W : Opens (X.restrict V.isOpenEmbedding), imOpen V W = U := by
-  refine ⟨⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtype_val⟩, ?_⟩
+  refine ⟨⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtypeVal⟩, ?_⟩
   ext z
   exact ⟨fun ⟨_, hy, hyz⟩ => hyz ▸ hy, fun hz => ⟨⟨z, hU hz⟩, hz, rfl⟩⟩
 
@@ -438,9 +438,9 @@ section on `X`. -/
 theorem restrictStalkEquiv_germ (W : Opens (X.restrict V.isOpenEmbedding))
     (z : X.restrict V.isOpenEmbedding) (hz : z ∈ W)
     (s : (X.restrict V.isOpenEmbedding).presheaf.obj (op W)) :
-    restrictStalkEquiv X V z.1 z.2
+    restrictStalkEquiv X V z.val z.property
         ((X.restrict V.isOpenEmbedding).presheaf.germ W z hz s)
-      = X.presheaf.germ (imOpen V W) z.1 ⟨z, hz, rfl⟩ s :=
+      = X.presheaf.germ (imOpen V W) z.val ⟨z, hz, rfl⟩ s :=
   AlgebraicGeometry.PresheafedSpace.restrictStalkIso_hom_eq_germ_apply
     X.toPresheafedSpace V.isOpenEmbedding W z hz s
 
@@ -449,9 +449,9 @@ germs on `X`. -/
 theorem restrictStalkEquiv_germFamily {r : ℕ} (W : Opens (X.restrict V.isOpenEmbedding))
     (f : Fin r → (X.restrict V.isOpenEmbedding).presheaf.obj (op W))
     (z : X.restrict V.isOpenEmbedding) (hz : z ∈ W) :
-    (fun i => restrictStalkEquiv X V z.1 z.2
+    (fun i => restrictStalkEquiv X V z.val z.property
         (germFamily (X.restrict V.isOpenEmbedding) W f z hz i))
-      = germFamily X (imOpen V W) f z.1 ⟨z, hz, rfl⟩ := by
+      = germFamily X (imOpen V W) f z.val ⟨z, hz, rfl⟩ := by
   funext i
   exact restrictStalkEquiv_germ V W z hz (f i)
 
@@ -469,14 +469,14 @@ original one. -/
 theorem mem_idealQuotientSupport_restrictSubmodule_iff
     (J : (structureSheafModule X).Submodule) (z : X.restrict V.isOpenEmbedding) :
     z ∈ idealQuotientSupport (X.restrict V.isOpenEmbedding) (restrictSubmodule V J) ↔
-      z.1 ∈ idealQuotientSupport X J := by
+      z.val ∈ idealQuotientSupport X J := by
   rw [← not_iff_not, notMem_idealQuotientSupport_iff, notMem_idealQuotientSupport_iff]
   constructor
   · rintro ⟨W, hzW, h1⟩
     exact ⟨imOpen V W, ⟨z, hzW, rfl⟩, h1⟩
   · rintro ⟨U, hzU, h1⟩
     obtain ⟨W, hW⟩ := exists_imOpen_eq V (U ⊓ V) inf_le_right
-    have hzW : z ∈ W := (mem_imOpen V).mp (hW ▸ ⟨hzU, z.2⟩)
+    have hzW : z ∈ W := (mem_imOpen V).mp (hW ▸ ⟨hzU, z.property⟩)
     refine ⟨W, hzW, ?_⟩
     have h := J.toSubmodule.map_mem
       (homOfLE (show imOpen V W ≤ U from hW ▸ inf_le_left)).op h1
@@ -507,16 +507,16 @@ theorem isGeneratedByOn_restrictSubmodule_iff (J : (structureSheafModule X).Subm
     constructor
     · intro h y hy
       obtain ⟨z, hz, rfl⟩ := hy
-      have h1 := (mem_Jid_ringEquiv_iff (restrictStalkEquiv X V z.1 z.2)
+      have h1 := (mem_Jid_ringEquiv_iff (restrictStalkEquiv X V z.val z.property)
         (germFamily (X.restrict V.isOpenEmbedding) W f z (hW' hz)) _).mp (h z hz)
       rw [restrictStalkEquiv_germFamily V W f z (hW' hz),
         restrictStalkEquiv_germ V W' z hz s] at h1
       exact h1
     · intro h z hz
-      have h1 := h z.1 ⟨z, hz, rfl⟩
+      have h1 := h z.val ⟨z, hz, rfl⟩
       rw [← restrictStalkEquiv_germFamily V W f z (hW' hz),
         ← restrictStalkEquiv_germ V W' z hz s] at h1
-      exact (mem_Jid_ringEquiv_iff (restrictStalkEquiv X V z.1 z.2)
+      exact (mem_Jid_ringEquiv_iff (restrictStalkEquiv X V z.val z.property)
         (germFamily (X.restrict V.isOpenEmbedding) W f z (hW' hz)) _).mpr h1
   constructor
   · intro h U hU
@@ -545,11 +545,11 @@ theorem isKoszulSequenceExactOn_restrict_iff {r : ℕ}
   constructor
   · intro h y hy j hj
     obtain ⟨z, hz, rfl⟩ := hy
-    exact (koszulHomology_isZero_ringEquiv_iff (restrictStalkEquiv X V z.1 z.2) _ _
+    exact (koszulHomology_isZero_ringEquiv_iff (restrictStalkEquiv X V z.val z.property) _ _
       (restrictStalkEquiv_germFamily V W f z hz) j).mp (h z hz j hj)
   · intro h z hz j hj
-    exact (koszulHomology_isZero_ringEquiv_iff (restrictStalkEquiv X V z.1 z.2) _ _
-      (restrictStalkEquiv_germFamily V W f z hz) j).mpr (h z.1 ⟨z, hz, rfl⟩ j hj)
+    exact (koszulHomology_isZero_ringEquiv_iff (restrictStalkEquiv X V z.val z.property) _ _
+      (restrictStalkEquiv_germFamily V W f z hz) j).mpr (h z.val ⟨z, hz, rfl⟩ j hj)
 
 /-- **The elementary relation condition on the germs of a sequence of sections is local.** -/
 theorem forall_isQuasiRegularRel_germFamily_restrict_iff {r : ℕ}
@@ -562,14 +562,14 @@ theorem forall_isQuasiRegularRel_germFamily_restrict_iff {r : ℕ}
   · intro h y hy
     obtain ⟨z, hz, rfl⟩ := hy
     exact isQuasiRegularRel_congr (restrictStalkEquiv_germFamily V W f z hz)
-      (isQuasiRegularRel_ringEquiv (restrictStalkEquiv X V z.1 z.2) _ (h z hz))
+      (isQuasiRegularRel_ringEquiv (restrictStalkEquiv X V z.val z.property) _ (h z hz))
   · intro h z hz
-    have h1 := h z.1 ⟨z, hz, rfl⟩
+    have h1 := h z.val ⟨z, hz, rfl⟩
     rw [← restrictStalkEquiv_germFamily V W f z hz] at h1
     refine isQuasiRegularRel_congr ?_
-      (isQuasiRegularRel_ringEquiv (restrictStalkEquiv X V z.1 z.2).symm _ h1)
+      (isQuasiRegularRel_ringEquiv (restrictStalkEquiv X V z.val z.property).symm _ h1)
     funext i
-    exact (restrictStalkEquiv X V z.1 z.2).symm_apply_apply _
+    exact (restrictStalkEquiv X V z.val z.property).symm_apply_apply _
 
 end Transport
 
@@ -645,7 +645,7 @@ private theorem forall_exists_restrict_iff
     exact ⟨imOpen V W, ⟨⟨y, hyV⟩, hzW, rfl⟩, imOpen_le V, r, f, (hQ W r f).mp hK,
       (isGeneratedByOn_restrictSubmodule_iff V J W f).mp hG⟩
   · intro h z hz
-    obtain ⟨U, hyU, hUV, r, f, hK, hG⟩ := h z.1 z.2
+    obtain ⟨U, hyU, hUV, r, f, hK, hG⟩ := h z.val z.property
       ((mem_idealQuotientSupport_restrictSubmodule_iff V J z).mp hz)
     obtain ⟨W, hW⟩ := exists_imOpen_eq V U hUV
     subst hW
@@ -723,7 +723,7 @@ private theorem hasWitnessIn_restrict_restrict_iff
     exact ⟨imOpen V U, ⟨z, hzU, rfl⟩, imOpen_le_imOpen V hUA, r, f, (hQ U r f).mp hK,
       (isGeneratedByOn_restrictSubmodule_iff V J U f).mp hG⟩
   · intro h z hzA hzSupp
-    obtain ⟨U, hyU, hUA, r, f, hK, hG⟩ := h z.1 ⟨z, hzA, rfl⟩
+    obtain ⟨U, hyU, hUA, r, f, hK, hG⟩ := h z.val ⟨z, hzA, rfl⟩
       ((mem_idealQuotientSupport_restrictSubmodule_iff V J z).mp hzSupp)
     obtain ⟨U', hU'⟩ := exists_imOpen_eq V U (hUA.trans (imOpen_le V))
     subst hU'
@@ -881,7 +881,7 @@ theorem notMem_idealQuotientSupport_definingIdealOfHom_of_notMem_closure (i : Z 
     exact absurd (subset_closure (Set.mem_range_self z)) hz
   have hsub : Subsingleton Γ(Z, i ⁻¹ᵁ W) := by rw [hpre]; infer_instance
   refine notMem_idealQuotientSupport_of_one_mem (definingIdealOfHom i) y W hy ?_
-  show (i.app W).hom (1 : Γ(X, W)) = 0
+  change (i.app W).hom (1 : Γ(X, W)) = 0
   exact Subsingleton.elim _ _
 
 /-- The image of a morphism that factors as a morphism into an open subscheme lies in that
@@ -890,7 +890,7 @@ theorem range_base_subset_of_comp_ι_eq (i : Z ⟶ X) (V : X.Opens) (j : Z ⟶ V
     (hij : j ≫ V.ι = i) : Set.range i.base ⊆ (V : Set X) := by
   rw [← hij]
   rintro x ⟨z, rfl⟩
-  exact (j.base z).2
+  exact (j.base z).property
 
 /-- **Two admissible opens for an immersion cut out the same part of the support.** If `i` is
 closed in both `V` and `V'`, then a point of the support of the quotient by the defining ideal
@@ -986,7 +986,7 @@ theorem restrictSubmodule_definingIdealOfHom (i : Z ⟶ X) (V : X.Opens) (j : Z 
     exact Category.id_comp _
   have hinj : Function.Injective (ConcreteCategory.hom (Z.presheaf.map (eqToHom e2).op)) :=
     ConcreteCategory.injective_of_mono_of_preservesPullback _
-  show ((j ≫ V.ι).app (V.ι ''ᵁ W)).hom s = 0 ↔ (j.app W).hom s = 0
+  change ((j ≫ V.ι).app (V.ι ''ᵁ W)).hom s = 0 ↔ (j.app W).hom s = 0
   have val : ((j ≫ V.ι).app (V.ι ''ᵁ W)).hom s
       = (Z.presheaf.map (eqToHom e2).op).hom ((j.app W).hom s) := by rw [key]; rfl
   exact (iff_of_eq (congrArg (· = 0) val)).trans (map_eq_zero_iff _ hinj)
@@ -1066,7 +1066,7 @@ theorem restrictSubmodule_definingIdealOfHom_resLE (i : Z ⟶ X) (V : X.Opens) :
     restrictSubmodule V (definingIdealOfHom i)
       = definingIdealOfHom (i.resLE V (i ⁻¹ᵁ V) le_rfl) := by
   refine eq_definingIdealOfHom_of_mem_iff (i.resLE V (i ⁻¹ᵁ V) le_rfl) _ fun W s => ?_
-  show ((i.app (V.ι ''ᵁ W)).hom s = 0) ↔
+  change ((i.app (V.ι ''ᵁ W)).hom s = 0) ↔
     (((i.resLE V (i ⁻¹ᵁ V) le_rfl).app W).hom s = 0)
   have happ : (i.resLE V (i ⁻¹ᵁ V) le_rfl).app W
       = i.app (V.ι ''ᵁ W) ≫ Z.presheaf.map (eqToHom (image_preimage_resLE i V W)).op := by
@@ -1089,23 +1089,23 @@ the image lying in `V`, and `V` is open, so taking closures commutes with cuttin
 `V`. -/
 theorem mem_coborderRange_resLE_iff (i : Z ⟶ X) [IsImmersion i] (V : X.Opens)
     (y : V.toScheme) :
-    y ∈ (i.resLE V (i ⁻¹ᵁ V) le_rfl).coborderRange ↔ y.1 ∈ i.coborderRange := by
+    y ∈ (i.resLE V (i ⁻¹ᵁ V) le_rfl).coborderRange ↔ y.val ∈ i.coborderRange := by
   have hr : Set.range (i.resLE V (i ⁻¹ᵁ V) le_rfl).base
       = Subtype.val ⁻¹' Set.range i.base := by
     ext w
     refine ⟨?_, ?_⟩
     · rintro ⟨z, rfl⟩
-      exact ⟨z.1, (Scheme.Hom.coe_resLE_apply i le_rfl z).symm⟩
+      exact ⟨z.val, (Scheme.Hom.coe_resLE_apply i le_rfl z).symm⟩
     · rintro ⟨z, hz⟩
-      refine ⟨⟨z, show i.base z ∈ V from hz ▸ w.2⟩, ?_⟩
+      refine ⟨⟨z, show i.base z ∈ V from hz ▸ w.property⟩, ?_⟩
       exact Subtype.ext ((Scheme.Hom.coe_resLE_apply i le_rfl _).trans hz)
   have hclos : closure (Set.range (i.resLE V (i ⁻¹ᵁ V) le_rfl).base)
       = Subtype.val ⁻¹' closure (Set.range i.base) := by
     rw [hr]
-    exact ((V.2.isOpenEmbedding_subtypeVal.isOpenMap).preimage_closure_eq_closure_preimage
-      continuous_subtype_val _).symm
-  show y ∈ coborder (Set.range (i.resLE V (i ⁻¹ᵁ V) le_rfl).base) ↔
-    y.1 ∈ coborder (Set.range i.base)
+    exact ((V.is_open'.isOpenEmbedding_subtypeVal.isOpenMap).preimage_closure_eq_closure_preimage
+      continuous_subtypeVal _).symm
+  change y ∈ coborder (Set.range (i.resLE V (i ⁻¹ᵁ V) le_rfl).base) ↔
+    y.val ∈ coborder (Set.range i.base)
   rw [mem_coborder_iff_imp, mem_coborder_iff_imp, hclos, hr]
   rfl
 
@@ -1116,7 +1116,7 @@ theorem imOpen_coborderRange_resLE (i : Z ⟶ X) [IsImmersion i] (V : X.Opens) :
   ext y
   refine ⟨?_, ?_⟩
   · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, (mem_coborderRange_resLE_iff i V z).mp hz⟩
+    exact ⟨z.property, (mem_coborderRange_resLE_iff i V z).mp hz⟩
   · rintro ⟨hyV, hyC⟩
     exact ⟨⟨y, hyV⟩, (mem_coborderRange_resLE_iff i V ⟨y, hyV⟩).mpr hyC, rfl⟩
 

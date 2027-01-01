@@ -51,22 +51,22 @@ theorem exists_mem_genericPoints_of_not_isNowhereDense [QuasiSober T]
     {A : Set T} (hA : IsClosed A) (hnd : ¬ IsNowhereDense A) :
     ∃ x : T, x ∈ A ∧ x ∈ genericPoints T := by
   have hne : interior A ≠ ∅ := fun he => hnd (by rw [IsNowhereDense, hA.closure_eq]; exact he)
-  obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨x, hx⟩ := Set.ne_empty_iff_nonempty.mp hne
   let C : irreducibleComponents T :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let g : genericPoints T := genericPoints.ofComponent C
-  have hcl : x ∈ closure ({g.1} : Set T) := by
+  have hcl : x ∈ closure ({g.val} : Set T) := by
     rw [genericPoints.isGenericPoint_ofComponent C]
     exact mem_irreducibleComponent
-  exact ⟨g.1, interior_subset
-    ((specializes_iff_mem_closure.mpr hcl).mem_open isOpen_interior hx), g.2⟩
+  exact ⟨g.val, interior_subset
+    ((specializes_iff_mem_closure.mpr hcl).mem_open isOpen_interior hx), g.property⟩
 
 /-- The generic point of a whole topological space lies in every dense open subset. -/
 theorem IsGenericPoint.mem_of_isOpen_of_dense {η : T} (hη : IsGenericPoint η Set.univ)
     {U : Set T} (hU : IsOpen U) (hd : Dense U) : η ∈ U := by
   refine (hη.mem_open_set_iff hU).2 ?_
   obtain ⟨y, hy⟩ : U.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hUempty
     have hηcl : η ∈ closure U := hd.closure_eq ▸ Set.mem_univ η
     rw [hUempty, closure_empty] at hηcl
@@ -87,7 +87,7 @@ private lemma isIrreducible_preimage_val {s t : Set T} (hs : IsIrreducible s) (h
   have he : Set.inclusion h '' (Set.univ : Set s) = (Subtype.val : t → T) ⁻¹' s := by
     ext x
     simp only [Set.mem_image, Set.mem_univ, true_and, Set.mem_preimage]
-    exact ⟨fun ⟨y, hy⟩ => hy ▸ y.2, fun hx => ⟨⟨x.1, hx⟩, Subtype.ext rfl⟩⟩
+    exact ⟨fun ⟨y, hy⟩ => hy ▸ y.property, fun hx => ⟨⟨x.val, hx⟩, Subtype.ext rfl⟩⟩
   rw [← he]
   exact (IrreducibleSpace.isIrreducible_univ s).image _ (by fun_prop)
 
@@ -97,18 +97,18 @@ theorem topologicalKrullDim_coe_eq_height (Z : IrreducibleCloseds T) :
     topologicalKrullDim (Z : Set T) = (Order.height Z : WithBot ℕ∞) := by
   let e₁ : Set.Iic Z ↪o IrreducibleCloseds (Z : Set T) :=
     OrderEmbedding.ofMapLEIff
-      (fun W ↦ ⟨Subtype.val ⁻¹' (W.1 : Set T),
-        isIrreducible_preimage_val W.1.isIrreducible W.2,
-        W.1.isClosed.preimage continuous_subtype_val⟩)
-      (fun A B ↦ ⟨fun h x hx ↦ h (show (⟨x, A.2 hx⟩ : (Z : Set T)) ∈ _ from hx),
+      (fun W ↦ ⟨Subtype.val ⁻¹' (W.val : Set T),
+        isIrreducible_preimage_val W.val.isIrreducible W.property,
+        W.val.isClosed.preimage continuous_subtypeVal⟩)
+      (fun A B ↦ ⟨fun h x hx ↦ h (show (⟨x, A.property hx⟩ : (Z : Set T)) ∈ _ from hx),
         fun h _ hx ↦ h hx⟩)
   let e₂ : IrreducibleCloseds (Z : Set T) ↪o Set.Iic Z :=
     OrderEmbedding.ofMapLEIff
       (fun W : IrreducibleCloseds (Z : Set T) ↦
         ⟨⟨Subtype.val '' (W : Set (Z : Set T)),
-          W.isIrreducible'.image _ continuous_subtype_val.continuousOn,
+          W.isIrreducible'.image _ continuous_subtypeVal.continuousOn,
           Z.isClosed'.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed'⟩,
-          Set.image_subset_iff.mpr fun x _ ↦ x.2⟩)
+          Set.image_subset_iff.mpr fun x _ ↦ x.property⟩)
       (by
         intro A B
         change (Subtype.val '' (A : Set (Z : Set T)) ⊆

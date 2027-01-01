@@ -81,7 +81,7 @@ theorem nonempty_baseChangeEquivalenceOver
     (R : Bicategory.TwoCommSq g f)
     (hR : Bicategory.IsTwoFibreProduct R)
     (U : BigFppfOver B S hS)
-    (z : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
+    (z : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
     (hz : z ⋙ 𝒵.val.p = Over.map U.hom) :
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) R.pt.val.p 𝒵.val.p z R.fst.hom.toFunctor)

@@ -85,12 +85,12 @@ section AtlasPair
 variable (X : AlgebraicSpaces B S hS)
 
 /-- **The chosen surjective étale atlas `U ⟶ X`**, as an étale chart of `X`. -/
-abbrev chosenAtlasPairTarget : SmallEtale B S hS X.1 :=
+abbrev chosenAtlasPairTarget : SmallEtale B S hS X.obj :=
   atlasChart B S hS X (chosenAtlasKernelPair B S hS X)
 
 /-- **The kernel pair `U ×_X U` of the chosen atlas**, as an étale chart of `X` through its first
 projection. -/
-abbrev chosenAtlasPairSource : SmallEtale B S hS X.1 :=
+abbrev chosenAtlasPairSource : SmallEtale B S hS X.obj :=
   chartFromEtaleHom B S hS X (chosenAtlasKernelPair B S hS X).R
     (yoneda.map (chosenAtlasKernelPair B S hS X).t ≫ (chosenAtlasKernelPair B S hS X).f)
     (chart_preimage_etale B S hS X _ (chosenAtlasKernelPair B S hS X).etale _
@@ -107,8 +107,8 @@ def chosenAtlasPairSnd : chosenAtlasPairSource B S hS X ⟶ chosenAtlasPairTarge
 
 /-- The two projections exhibit the source chart as the kernel pair of the atlas. -/
 theorem isPullback_chosenAtlasPair :
-    IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map (chosenAtlasPairFst B S hS X)))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map (chosenAtlasPairSnd B S hS X)))
+    IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map (chosenAtlasPairFst B S hS X)))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map (chosenAtlasPairSnd B S hS X)))
       (chosenAtlasPairTarget B S hS X).obj.hom (chosenAtlasPairTarget B S hS X).obj.hom :=
   (chosenAtlasKernelPair B S hS X).pullback
 
@@ -183,24 +183,24 @@ section Points
 variable {B S hS} {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
 /-- A `T`-point `y` of `Y`, composed with `f`, as an algebraic space over `X`. -/
-abbrev normalizationInQcqsPointOver {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.1) :
+abbrev normalizationInQcqsPointOver {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.obj) :
     Over X :=
   Over.mk (ObjectProperty.homMk (y ≫ f.hom) : schemeSpace T ⟶ X)
 
 /-- A `T`-point `y` of `Y`, as a morphism over `X`. -/
-def normalizationInQcqsPointOverHom {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.1) :
+def normalizationInQcqsPointOverHom {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.obj) :
     normalizationInQcqsPointOver f y ⟶ Over.mk f :=
   Over.homMk (ObjectProperty.homMk y) (ObjectProperty.hom_ext _ rfl)
 
 /-- Precomposition of a point with a morphism `u : T' ⟶ T` of the site, as a morphism over
 `X`. -/
 def normalizationInQcqsPointOverMap {T T' : BigFppfOver B S hS} (u : T' ⟶ T)
-    (y : yoneda.obj T ⟶ Y.1) :
+    (y : yoneda.obj T ⟶ Y.obj) :
     normalizationInQcqsPointOver f (yoneda.map u ≫ y) ⟶ normalizationInQcqsPointOver f y :=
   Over.homMk (schemeSpaceMap u) (ObjectProperty.hom_ext _ (Category.assoc _ _ _).symm)
 
 theorem normalizationInQcqsPointOverMap_comp_pointOverHom {T T' : BigFppfOver B S hS}
-    (u : T' ⟶ T) (y : yoneda.obj T ⟶ Y.1) :
+    (u : T' ⟶ T) (y : yoneda.obj T ⟶ Y.obj) :
     normalizationInQcqsPointOverMap f u y ≫ normalizationInQcqsPointOverHom f y =
       normalizationInQcqsPointOverHom f (yoneda.map u ≫ y) :=
   Over.OverMorphism.ext (ObjectProperty.hom_ext _ (by
@@ -210,7 +210,7 @@ theorem normalizationInQcqsPointOverMap_comp_pointOverHom {T T' : BigFppfOver B 
 /-- The structure morphism of `AlgebraicGeometry.Space.normalizationInQcqsPointOver` is
 representable, its source being representable and its target an algebraic space. -/
 theorem relativelyRepresentable_normalizationInQcqsPointOver {T : BigFppfOver B S hS}
-    (y : yoneda.obj T ⟶ Y.1) :
+    (y : yoneda.obj T ⟶ Y.obj) :
     yoneda.relativelyRepresentable (normalizationInQcqsPointOver f y).hom.hom :=
   relativelyRepresentable_of_isAlgebraicSpace B S hS X.property _
 
@@ -220,7 +220,7 @@ variable (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.
 morphism `T ⟶ X'` over `X` whose direct-image map is
 `ν_* 𝒪_{X'} ≅ 𝒪' ⊂ f_* 𝒪_Y ⟶ (f ∘ y)_* 𝒪_T`. -/
 theorem existsUnique_normalizationInQcqsPointLift {T : BigFppfOver B S hS}
-    (y : yoneda.obj T ⟶ Y.1) :
+    (y : yoneda.obj T ⟶ Y.obj) :
     ∃! d : normalizationInQcqsPointOver f y ⟶
         (normalizationInQcqsAffineOver B S hS f hfqc hfqs).obj,
       pushforwardAlgebraMap B S hS d =
@@ -235,19 +235,19 @@ theorem existsUnique_normalizationInQcqsPointLift {T : BigFppfOver B S hS}
     (relativelyRepresentable_normalizationInQcqsPointOver f y) _ (hd'.trans hd.symm)⟩
 
 /-- The morphism `T ⟶ X'` over `X` attached to a `T`-point of `Y`. -/
-def normalizationInQcqsPointLift {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.1) :
+def normalizationInQcqsPointLift {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.obj) :
     normalizationInQcqsPointOver f y ⟶
       (normalizationInQcqsAffineOver B S hS f hfqc hfqs).obj :=
   (existsUnique_normalizationInQcqsPointLift f hfqc hfqs y).exists.choose
 
 /-- The morphism of presheaves `T ⟶ X'` underlying
 `AlgebraicGeometry.Space.normalizationInQcqsPointLift`. -/
-def normalizationInQcqsPointLiftHom {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.1) :
-    yoneda.obj T ⟶ (normalizationInQcqs B S hS f hfqc hfqs).1 :=
+def normalizationInQcqsPointLiftHom {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.obj) :
+    yoneda.obj T ⟶ (normalizationInQcqs B S hS f hfqc hfqs).obj :=
   (normalizationInQcqsPointLift f hfqc hfqs y).left.hom
 
 theorem pushforwardAlgebraMap_normalizationInQcqsPointLift {T : BigFppfOver B S hS}
-    (y : yoneda.obj T ⟶ Y.1) :
+    (y : yoneda.obj T ⟶ Y.obj) :
     pushforwardAlgebraMap B S hS (normalizationInQcqsPointLift f hfqc hfqs y) =
       normalizationInQcqsAlgebraMap B S hS f hfqc hfqs ≫
         pushforwardAlgebraMap B S hS (normalizationInQcqsPointOverHom f y) :=
@@ -255,7 +255,7 @@ theorem pushforwardAlgebraMap_normalizationInQcqsPointLift {T : BigFppfOver B S 
 
 /-- **The lifts are natural in the point.** -/
 theorem normalizationInQcqsPointLift_precomp {T T' : BigFppfOver B S hS} (u : T' ⟶ T)
-    (y : yoneda.obj T ⟶ Y.1) :
+    (y : yoneda.obj T ⟶ Y.obj) :
     normalizationInQcqsPointLift f hfqc hfqs (yoneda.map u ≫ y) =
       normalizationInQcqsPointOverMap f u y ≫ normalizationInQcqsPointLift f hfqc hfqs y := by
   refine (existsUnique_normalizationInQcqsPointLift f hfqc hfqs (yoneda.map u ≫ y)).unique
@@ -264,7 +264,7 @@ theorem normalizationInQcqsPointLift_precomp {T T' : BigFppfOver B S hS} (u : T'
     Category.assoc, ← pushforwardAlgebraMap_comp, normalizationInQcqsPointOverMap_comp_pointOverHom]
 
 theorem normalizationInQcqsPointLiftHom_precomp {T T' : BigFppfOver B S hS} (u : T' ⟶ T)
-    (y : yoneda.obj T ⟶ Y.1) :
+    (y : yoneda.obj T ⟶ Y.obj) :
     normalizationInQcqsPointLiftHom f hfqc hfqs (yoneda.map u ≫ y) =
       yoneda.map u ≫ normalizationInQcqsPointLiftHom f hfqc hfqs y := by
   unfold normalizationInQcqsPointLiftHom
@@ -273,7 +273,7 @@ theorem normalizationInQcqsPointLiftHom_precomp {T T' : BigFppfOver B S hS} (u :
   rfl
 
 /-- Each lift lies over `X`: composed with `ν` it is `f ∘ y`. -/
-theorem normalizationInQcqsPointLiftHom_comp {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.1) :
+theorem normalizationInQcqsPointLiftHom_comp {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.obj) :
     normalizationInQcqsPointLiftHom f hfqc hfqs y ≫
         (normalizationInQcqsHom B S hS f hfqc hfqs).hom = y ≫ f.hom :=
   congrArg (fun m => m.hom) (Over.w (normalizationInQcqsPointLift f hfqc hfqs y))
@@ -288,14 +288,14 @@ variable {B S hS} {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
 
 /-- The morphism of presheaves `Y ⟶ X'` assembled from the lifts of the points of `Y`. -/
-def toNormalizationInQcqsNatTrans : Y.1 ⟶ (normalizationInQcqs B S hS f hfqc hfqs).1 where
+def toNormalizationInQcqsNatTrans : Y.obj ⟶ (normalizationInQcqs B S hS f hfqc hfqs).obj where
   app T := TypeCat.ofHom fun a =>
     yonedaEquiv (normalizationInQcqsPointLiftHom f hfqc hfqs ((yonedaEquiv (X := T.unop)).symm a))
   naturality T T' u := by
     refine TypeCat.homEquiv.injective (funext fun a => ?_)
     change yonedaEquiv (normalizationInQcqsPointLiftHom f hfqc hfqs
-        ((yonedaEquiv (X := T'.unop)).symm (Y.1.map u a))) =
-      (normalizationInQcqs B S hS f hfqc hfqs).1.map u
+        ((yonedaEquiv (X := T'.unop)).symm (Y.obj.map u a))) =
+      (normalizationInQcqs B S hS f hfqc hfqs).obj.map u
         (yonedaEquiv (normalizationInQcqsPointLiftHom f hfqc hfqs
           ((yonedaEquiv (X := T.unop)).symm a)))
     rw [yonedaEquiv_naturality', yonedaEquiv_symm_map, normalizationInQcqsPointLiftHom_precomp]
@@ -307,7 +307,7 @@ def toNormalizationInQcqs : Y ⟶ normalizationInQcqs B S hS f hfqc hfqs :=
   ObjectProperty.homMk (toNormalizationInQcqsNatTrans f hfqc hfqs)
 
 /-- `f'` precomposed with a point is the lift of that point. -/
-theorem point_comp_toNormalizationInQcqs {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.1) :
+theorem point_comp_toNormalizationInQcqs {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ Y.obj) :
     y ≫ (toNormalizationInQcqs f hfqc hfqs).hom =
       normalizationInQcqsPointLiftHom f hfqc hfqs y := by
   apply yonedaEquiv.injective
@@ -335,7 +335,7 @@ def toNormalizationInQcqsOver :
 
 /-- `f'` precomposed with a point, over `X`, is the lift of that point. -/
 theorem pointOverHom_comp_toNormalizationInQcqsOver {T : BigFppfOver B S hS}
-    (y : yoneda.obj T ⟶ Y.1) :
+    (y : yoneda.obj T ⟶ Y.obj) :
     normalizationInQcqsPointOverHom f y ≫ toNormalizationInQcqsOver f hfqc hfqs =
       normalizationInQcqsPointLift f hfqc hfqs y :=
   Over.OverMorphism.ext (ObjectProperty.hom_ext _ (point_comp_toNormalizationInQcqs f hfqc hfqs y))
@@ -343,7 +343,7 @@ theorem pointOverHom_comp_toNormalizationInQcqsOver {T : BigFppfOver B S hS}
 /-- **`f'` is the natural factorization.**  At every `T`-point `y` of `Y`, the direct-image map of
 `f' ∘ y` is `ν_* 𝒪_{X'} ≅ 𝒪' ⊂ f_* 𝒪_Y` followed by the direct-image map of `y`. -/
 theorem pushforwardAlgebraMap_point_toNormalizationInQcqs {T : BigFppfOver B S hS}
-    (y : yoneda.obj T ⟶ Y.1) :
+    (y : yoneda.obj T ⟶ Y.obj) :
     pushforwardAlgebraMap B S hS
         (normalizationInQcqsPointOverHom f y ≫ toNormalizationInQcqsOver f hfqc hfqs) =
       normalizationInQcqsAlgebraMap B S hS f hfqc hfqs ≫
@@ -355,7 +355,7 @@ theorem pushforwardAlgebraMap_point_toNormalizationInQcqs {T : BigFppfOver B S h
 `AlgebraicGeometry.Space.pushforwardAlgebraMap_point_toNormalizationInQcqs`.** -/
 theorem eq_toNormalizationInQcqsOver
     (g : Over.mk f ⟶ (normalizationInQcqsAffineOver B S hS f hfqc hfqs).obj)
-    (hg : ∀ (T : BigFppfOver B S hS) (y : yoneda.obj T ⟶ Y.1),
+    (hg : ∀ (T : BigFppfOver B S hS) (y : yoneda.obj T ⟶ Y.obj),
       pushforwardAlgebraMap B S hS (normalizationInQcqsPointOverHom f y ≫ g) =
         normalizationInQcqsAlgebraMap B S hS f hfqc hfqs ≫
           pushforwardAlgebraMap B S hS (normalizationInQcqsPointOverHom f y)) :

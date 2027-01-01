@@ -63,7 +63,7 @@ theorem exists_isAmple_of_isProper_of_topologicalKrullDim_le_one {R : Type u} [C
     [IsNoetherianRing R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) [IsProper f]
     (hdim : topologicalKrullDim (X : Type u) ≤ 1) :
     ∃ (L : X.Modules)
-      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
       AlgebraicGeometry.Scheme.Modules.IsAmple X L := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f

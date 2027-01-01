@@ -60,6 +60,12 @@ reduces it to its isomorphism step `AlgebraicGeometry.Space.DerivedPushoutGluein
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 
 @[expose] public noncomputable section
 
@@ -269,11 +275,13 @@ def DerivedPushoutEssentialImage : Prop :=
     (hX' : HasDerivedCategory.{w₄} (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (M : @DerivedCategory _ _ _ hY) (K' : @DerivedCategory _ _ _ hX'),
     (letI : HasDerivedCategory.{w₂} (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) := hY;
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent M) →
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)) := hY;
+      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent M) →
     (letI : HasDerivedCategory.{w₄} (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)) := hX';
-      (smallEtaleRingedSite B S hS X'.1 X'.2).IsPseudoCoherent K') →
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O)) := hX';
+      (smallEtaleRingedSite B S hS X'.obj X'.property).IsPseudoCoherent K') →
     ∀ α : (smallEtaleDerivedModulePullbackOfModels B S hS f hX hY).obj M ≅
         (smallEtaleDerivedModulePullbackOfModels B S hS i hX hX').obj K',
       ∃ (M' : @DerivedCategory _ _ _ hY')
@@ -302,11 +310,13 @@ def DerivedPushoutGlueingIsIso : Prop :=
     (hX' : HasDerivedCategory.{w₄} (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (M : @DerivedCategory _ _ _ hY) (K' : @DerivedCategory _ _ _ hX'),
     (letI : HasDerivedCategory.{w₂} (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) := hY;
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent M) →
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)) := hY;
+      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent M) →
     (letI : HasDerivedCategory.{w₄} (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)) := hX';
-      (smallEtaleRingedSite B S hS X'.1 X'.2).IsPseudoCoherent K') →
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O)) := hX';
+      (smallEtaleRingedSite B S hS X'.obj X'.property).IsPseudoCoherent K') →
     ∀ (α : (smallEtaleDerivedModulePullbackOfModels B S hS f hX hY).obj M ≅
         (smallEtaleDerivedModulePullbackOfModels B S hS i hX hX').obj K')
       {M' : @DerivedCategory _ _ _ hY'}

@@ -37,20 +37,20 @@ theorem isFinitePresentationOnSite_of_isFinitePresentation (M : SheafOfModules.{
   classical
   obtain ⟨σ, hσ⟩ := h.exists_quasicoherentData
   refine ⟨fun W => ?_⟩
-  refine ⟨{g : Over W // (Sieve.ofObjects σ.X W) g.hom}, fun a => a.1.left, fun a => a.1.hom,
+  refine ⟨{g : Over W // (Sieve.ofObjects σ.X W) g.hom}, fun a => a.val.left, fun a => a.val.hom,
     ?_, ?_⟩
-  · have hEq : Sieve.ofArrows (fun a : {g : Over W // (Sieve.ofObjects σ.X W) g.hom} => a.1.left)
-        (fun a => a.1.hom) = Sieve.ofObjects σ.X W := by
+  · have hEq : Sieve.ofArrows (fun a : {g : Over W // (Sieve.ofObjects σ.X W) g.hom} => a.val.left)
+        (fun a => a.val.hom) = Sieve.ofObjects σ.X W := by
       refine le_antisymm (fun X g hg => ?_) (fun X g hg => ?_)
       · rw [Sieve.mem_ofArrows_iff] at hg
         obtain ⟨a, b, rfl⟩ := hg
-        exact (Sieve.ofObjects σ.X W).downward_closed a.2 b
+        exact (Sieve.ofObjects σ.X W).downward_closed a.property b
       · rw [Sieve.mem_ofArrows_iff]
         exact ⟨⟨Over.mk g, hg⟩, 𝟙 X, by simp⟩
     rw [hEq]
     exact σ.coversTop W
   · intro a
-    obtain ⟨k, ⟨b⟩⟩ := (Sieve.mem_ofObjects_iff σ.X a.1.hom).mp a.2
+    obtain ⟨k, ⟨b⟩⟩ := (Sieve.mem_ofObjects_iff σ.X a.val.hom).mp a.property
     exact Stacks.SheafOfModules.FinitePresentationTransport.hasFiniteGlobalPresentation_overMap
       M b (HasFiniteGlobalPresentation.of_presentation' (σ.presentation k) inferInstance)
 

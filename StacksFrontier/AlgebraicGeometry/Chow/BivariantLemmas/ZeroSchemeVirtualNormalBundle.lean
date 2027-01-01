@@ -137,7 +137,7 @@ def zeroSchemeVirtualNormalBundle :
     have := Stacks.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_one_of_isInvertible L ‹_›
     have := AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback
       (Stacks.Divisors.zeroScheme X L s).subschemeι L 1
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ 1
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ 1
   surjection := zeroSchemeConormalSurjection L s
 
 /-- The module of the virtual normal bundle of the zero scheme is the pullback `i^*L`. -/

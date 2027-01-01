@@ -281,9 +281,9 @@ theorem actHom_comp_filtrationPieceIso_gradedActHom (k n : ℕ) (b : ↥(reesGra
         idealPowerSmul I X F (le_refl (k + n)) (reesElt I b) (reesElt_mem I b) := by
   refine cancel_sheafSubmodule_ι _ _ _ (hom_ext_of_sections X fun U x ↦ ?_)
   have hL : (((gradedActHom (reesSectionSystem I X) (reesFiltrationModule I X F) b (n : ℤ)
-        (degree_add_eq k n)).val.app U) x).1 =
-      baseRingToSections A X U (reesElt I b) • (x.1 : F.val.obj U) :=
-    (congrArg (fun z : ((reesFiltrationModule I X F).piece ((k + n : ℕ) : ℤ)).val.obj U => z.1)
+        (degree_add_eq k n)).val.app U) x).val =
+      baseRingToSections A X U (reesElt I b) • (x.val : F.val.obj U) :=
+    (congrArg (fun z : ((reesFiltrationModule I X F).piece ((k + n : ℕ) : ℤ)).val.obj U => z.val)
       (gradedActHom_app (reesSectionSystem I X) (reesFiltrationModule I X F) b (n : ℤ)
         (degree_add_eq k n) U x)).trans
       ((pieceCast_reesFiltrationModule_coe I X F (degree_add_eq k n) U _).trans

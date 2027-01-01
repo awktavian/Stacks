@@ -171,7 +171,7 @@ theorem isOpenMap_spacePointMap_representing (F : (BigFppfOver B S hS)ᵒᵖ ⥤
       (spacePointMap B S hS F 𝒳 (representingEquivalence B S hS F 𝒳 e).functor) := by
   intro V hV
   refine (isOpen_pointTopology_iff B S hS 𝒳 _).2 fun c => ?_
-  rw [spacePointMap_factor B S hS F c.1.1 𝒳 e c.2, Set.preimage_comp,
+  rw [spacePointMap_factor B S hS F c.1.val 𝒳 e c.2, Set.preimage_comp,
     Set.preimage_image_eq V (bijective_spacePointMap_representing B S hS F 𝒳 e).injective]
   have hc := Space.continuous_pointsMap B S hS
     (presheafMapOfBasedFunctor (c.2.comp (representingEquivalence B S hS F 𝒳 e).inverse))

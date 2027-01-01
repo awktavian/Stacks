@@ -355,7 +355,7 @@ theorem canonicalObstructionMap_baseChange
     (q : T ⟶ kernelComplex fR hfR) (hq : QuasiIso q)
     (hQq : IsIso (DerivedCategory.Q.map q)) :
     (derivedExtensionScalarsGeneral.{u, u, u} b).functor.map
-        (canonicalObstructionMap fR hfR hI K hK).1 ≫
+        (canonicalObstructionMap fR hfR hI K hK).val ≫
       ((derivedExtensionScalarsGeneral.{u, u, u} b).functor.commShiftIso (2 : ℤ)).hom.app
           (((canonicalDerivedTensorProductFunctor R).obj K).obj
             (squareZeroKernelObject fR hfR)) ≫
@@ -363,12 +363,12 @@ theorem canonicalObstructionMap_baseChange
           (obstructionTargetBaseChangeMap fR hfR fS hfS a b hcomm P hP e T hT q hQq) =
       (canonicalObstructionMap fS hfS (ker_sq_eq_bot_baseChange fR fS a hJ hI)
         ((derivedExtensionScalarsGeneral.{u, u, u} b).functor.obj K)
-        ((derivedExtensionScalarsGeneral.{u, u, u} b).maps_boundedAbove ⟨K, hK⟩)).1 :=
+        ((derivedExtensionScalarsGeneral.{u, u, u} b).maps_boundedAbove ⟨K, hK⟩)).val :=
   isCanonicalObstructionMap_baseChange fR hfR fS hfS a b hcomm
-    (canonicalObstructionMap fR hfR hI K hK).2
+    (canonicalObstructionMap fR hfR hI K hK).property
     (canonicalObstructionMap fS hfS (ker_sq_eq_bot_baseChange fR fS a hJ hI)
       ((derivedExtensionScalarsGeneral.{u, u, u} b).functor.obj K)
-      ((derivedExtensionScalarsGeneral.{u, u, u} b).maps_boundedAbove ⟨K, hK⟩)).2
+      ((derivedExtensionScalarsGeneral.{u, u, u} b).maps_boundedAbove ⟨K, hK⟩)).property
     P m hPLE hfree hP e T k hTLE hTproj hT q hq hQq
 
 include hcomm in

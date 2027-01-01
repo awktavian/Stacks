@@ -61,16 +61,16 @@ theorem dense_of_isSchemeTheoreticallyDense (U : X.Opens)
   by_contra hdis
   let V : X.Opens := ⟨O, hO⟩
   have hbot : V.ι ⁻¹ᵁ U = ⊥ :=
-    le_antisymm (fun x hx => (hdis ⟨x.1, x.2, hx⟩).elim) bot_le
+    le_antisymm (fun x hx => (hdis ⟨x.val, x.property, hx⟩).elim) bot_le
   have hdom : IsSchemeTheoreticallyDominant ((⊥ : V.toScheme.Opens).ι) := hbot ▸ hU V
   have hqc : QuasiCompact ((⊥ : V.toScheme.Opens).ι) := by
     refine ⟨fun P _ _ => ?_⟩
     convert isCompact_empty (X := (⊥ : V.toScheme.Opens).toScheme) using 1
-    exact Set.eq_empty_iff_forall_notMem.mpr fun z _ => z.2.elim
+    exact Set.eq_empty_iff_forall_notMem.mpr fun z _ => z.property.elim
   obtain ⟨x, hx⟩ := hOne
   have : Nonempty V.toScheme := ⟨⟨x, hx⟩⟩
   obtain ⟨z⟩ := (IsDominant.denseRange (f := (⊥ : V.toScheme.Opens).ι)).nonempty
-  exact z.2.elim
+  exact z.property.elim
 
 namespace Scheme
 
@@ -87,10 +87,6 @@ structure PseudoMap (X Y : Scheme.{u}) where
   /-- The underlying morphism of a pseudo-map. -/
   hom : ↑domain ⟶ Y
 
-variable (S) in
-/-- A pseudo-map is an `S`-map if the underlying morphism is. -/
-abbrev PseudoMap.IsOver [X.Over S] [Y.Over S] (f : X.PseudoMap Y) := f.hom.IsOver S
-
 namespace PseudoMap
 
 /-- The topologically dense partial map underlying a pseudo-map. -/
@@ -106,6 +102,11 @@ lemma toPartialMap_domain (f : X.PseudoMap Y) : f.toPartialMap.domain = f.domain
 /-- The morphism of the partial map underlying a pseudo-map is its morphism. -/
 @[simp]
 lemma toPartialMap_hom (f : X.PseudoMap Y) : f.toPartialMap.hom = f.hom := rfl
+
+/-- A pseudo-map is an `S`-map, for structure morphisms `sX : X ⟶ S` and `sY : Y ⟶ S`, if its
+underlying partial map is, that is, if its morphism commutes with the structure morphisms. -/
+abbrev IsOver (f : X.PseudoMap Y) (sX : X ⟶ S) (sY : Y ⟶ S) : Prop :=
+  f.toPartialMap.IsOver sX sY
 
 /-- Two pseudo-maps are equal if and only if they have the same domain and their morphisms agree
 under the identification of the domains. -/
@@ -198,13 +199,12 @@ lemma PseudoMorphism.exists_rep (f : X.PseudoMorphism Y) :
     ∃ g : X.PseudoMap Y, g.toPseudoMorphism = f :=
   Quotient.exists_rep f
 
-variable (S) in
-/-- A pseudo-morphism is an `S`-pseudo-morphism if some pseudo-map in the equivalence class is
-an `S`-morphism. -/
+/-- A pseudo-morphism is an `S`-pseudo-morphism, for structure morphisms `sX : X ⟶ S` and
+`sY : Y ⟶ S`, if some pseudo-map in the equivalence class is an `S`-morphism. -/
 @[stacks 01RX "the `S`-pseudo-morphisms: the analogue for pseudo-morphisms of part (3) of the
 definition of an `S`-rational map"]
-class PseudoMorphism.IsOver [X.Over S] [Y.Over S] (f : X.PseudoMorphism Y) : Prop where
-  exists_pseudoMap_over : ∃ g : X.PseudoMap Y, g.IsOver S ∧ g.toPseudoMorphism = f
+class PseudoMorphism.IsOver (f : X.PseudoMorphism Y) (sX : X ⟶ S) (sY : Y ⟶ S) : Prop where
+  exists_pseudoMap_over : ∃ g : X.PseudoMap Y, g.IsOver sX sY ∧ g.toPseudoMorphism = f
 
 /-- A pseudo-morphism as a rational map. -/
 noncomputable def PseudoMorphism.toRationalMap (f : X.PseudoMorphism Y) : X.RationalMap Y :=
@@ -279,9 +279,9 @@ lemma PseudoMorphism.equivRationalMap_symm_apply (f : X.RationalMap Y) :
 /-- The bijection between pseudo-morphisms and rational maps from a reduced scheme matches the
 two notions of being a morphism over a base scheme. -/
 @[ega "IV 20.2.7", ega "IV 20.4.3" "partial"]
-lemma PseudoMorphism.isOver_iff_isOver_equivRationalMap [X.Over S] [Y.Over S]
+lemma PseudoMorphism.isOver_iff_isOver_equivRationalMap {sX : X ⟶ S} {sY : Y ⟶ S}
     (f : X.PseudoMorphism Y) :
-    f.IsOver S ↔ (PseudoMorphism.equivRationalMap f).IsOver S := by
+    f.IsOver sX sY ↔ (PseudoMorphism.equivRationalMap f).IsOver sX sY := by
   refine ⟨fun ⟨g, hg, hgf⟩ => ⟨g.toPartialMap, hg, by rw [← hgf]; rfl⟩,
     fun ⟨g, hg, hgf⟩ => ⟨g.toPseudoMap, hg, ?_⟩⟩
   rw [← PartialMap.toPseudoMorphism_toRationalMap, hgf]

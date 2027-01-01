@@ -122,8 +122,8 @@ isomorphism of solutions — reached through the unconditional `classesEquivComp
 an auxiliary quotient. And the bijection is pinned, not merely asserted to exist:
 `classesEquivDerivedExtFibre_apply` says it is `[𝒪'] ↦ E [𝒪']`.
 
-**Universes.** The source ringed topos is `AlgebraicGeometry.RingedTopos.{u, u, u}`, inherited
-from the companion file. The base ringed topos is `RingedTopos.{v', u', max v' u' w'}`: the naive
+**Universes.** The source ringed topos is `AlgebraicGeometry.RingedSite.{u, u, u}`, inherited
+from the companion file. The base ringed topos is `RingedSite.{u', v', max v' u' w'}`: the naive
 cotangent complex of the base thickening is a complex of sheaves of modules with sections in the
 universe of the base structure sheaf, which asks for the sections of that sheaf to be at least as
 large as the base site.
@@ -144,7 +144,7 @@ large as the base site.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open AlgebraicGeometry.RingedSpaceThickening (NaiveCotangentTwoTerm liftingObstruction
   liftingObstruction_eq_zero_iff)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
@@ -156,7 +156,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', max v' u' w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', max v' u' w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{max v' u' w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -456,8 +456,8 @@ theorem classesEquivDerivedExtFibre_apply
       eqToHom hP ≫ (S.pullbackExtClass c xi - S.restrictDerivedExtClass q (E p)) =
         P.conormalExtClass S.G (δ p))
     (s : CompatibleFirstOrderThickening.IsomorphismClasses S) :
-    (S.classesEquivDerivedExtFibre c E q xi P hP δ e hcompat s).1 =
-      E (S.classesEquivCompatible s).1 :=
+    (S.classesEquivDerivedExtFibre c E q xi P hP δ e hcompat s).val =
+      E (S.classesEquivCompatible s).val :=
   rfl
 
 end Derived

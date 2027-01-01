@@ -63,7 +63,7 @@ structure IntegralComponentRule where
   /-- The cycle attached to `W` is supported over `W`. -/
   support_subset : ∀ (W : X.IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
-    Function.support (cycle W hW hDim).1 ⊆ g.base ⁻¹' (W.support : Set X)
+    Function.support (cycle W hW hDim).val ⊆ g.base ⁻¹' (W.support : Set X)
 
 namespace IntegralComponentRule
 
@@ -74,13 +74,13 @@ def totalize (W : X.IdealSheafData) : AlgebraicCycle Y ℤ :=
   open Classical in
   if h : IsIntegral W.subscheme ∧
       schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt) then
-    (R.cycle W h.1 h.2).1
+    (R.cycle W h.1 h.2).val
   else 0
 
 /-- On an integral closed subscheme of delta-dimension `k + 1` the totalized rule is the rule. -/
 theorem totalize_eq (W : X.IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)) :
-    R.totalize W = (R.cycle W hW hDim).1 := by
+    R.totalize W = (R.cycle W hW hDim).val := by
   classical
   rw [totalize, dite_eq_left (⟨hW, hDim⟩ : IsIntegral W.subscheme ∧ _)]
 
@@ -89,7 +89,7 @@ rule. -/
 private theorem totalize_induction (W : X.IdealSheafData) {P : AlgebraicCycle Y ℤ → Prop}
     (h0 : P 0) (h : ∀ (hW : IsIntegral W.subscheme)
       (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
-      P (R.cycle W hW hDim).1) : P (R.totalize W) := by
+      P (R.cycle W hW hDim).val) : P (R.totalize W) := by
   classical
   by_cases hc : IsIntegral W.subscheme ∧
       schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)
@@ -101,7 +101,8 @@ private theorem totalize_induction (W : X.IdealSheafData) {P : AlgebraicCycle Y 
 /-- Every value of the totalized rule is a `k`-cycle. -/
 theorem totalize_mem_cyclesOfDimension (W : X.IdealSheafData) :
     R.totalize W ∈ cyclesOfDimension C q k :=
-  R.totalize_induction W (cyclesOfDimension C q k).zero_mem fun hW hDim ↦ (R.cycle W hW hDim).2
+  R.totalize_induction W (cyclesOfDimension C q k).zero_mem fun hW hDim ↦
+      (R.cycle W hW hDim).property
 
 /-- The totalized rule is supported over the subscheme it is attached to. -/
 theorem support_totalize_subset (W : X.IdealSheafData) :
@@ -122,28 +123,28 @@ subscheme of delta-dimension `k + 1` is the cycle the original rule attaches to 
 theorem toComponentRule_cycle_genericPointOf (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)) :
-    R.toComponentRule.cycle (genericPointOf W hW) = (R.cycle W hW hDim).1 := by
-  show R.totalize (integralComponentAt (genericPointOf W hW)) = _
+    R.toComponentRule.cycle (genericPointOf W hW) = (R.cycle W hW hDim).val := by
+  change R.totalize (integralComponentAt (genericPointOf W hW)) = _
   rw [integralComponentAt_genericPointOf W hW, R.totalize_eq W hW hDim]
 
 /-- The homomorphism `Z_{k+1}(X) → Z_k(Y)` extending a rule on integral components
 coefficientwise. -/
 def extendCycleGroup : CycleGroup C p (k + 1) →+ CycleGroup C q k where
-  toFun α := ⟨R.toComponentRule.extend g.continuous α.1, by
+  toFun α := ⟨R.toComponentRule.extend g.continuous α.val, by
     rw [mem_cyclesOfDimension_iff_forall_point]
     intro y hy
     obtain ⟨x, hx⟩ := Set.mem_iUnion.1
-      (R.toComponentRule.support_extend_subset g.continuous α.1 (by exact hy))
+      (R.toComponentRule.support_extend_subset g.continuous α.val (by exact hy))
     exact (mem_cyclesOfDimension_iff_forall_point C q k _).1
       (R.totalize_mem_cyclesOfDimension (integralComponentAt x)) y (by exact hx)⟩
   map_zero' := Subtype.ext (map_zero (R.toComponentRule.extend g.continuous))
-  map_add' α β := Subtype.ext (map_add (R.toComponentRule.extend g.continuous) α.1 β.1)
+  map_add' α β := Subtype.ext (map_add (R.toComponentRule.extend g.continuous) α.val β.val)
 
 /-- The coefficient of `R.extendCycleGroup α` at a point `y` is that of the extension of the
 induced rule on points applied to `α`. -/
 @[simp]
 theorem extendCycleGroup_apply (α : CycleGroup C p (k + 1)) (y : Y) :
-    (R.extendCycleGroup α).1 y = R.toComponentRule.extend g.continuous α.1 y := rfl
+    (R.extendCycleGroup α).val y = R.toComponentRule.extend g.continuous α.val y := rfl
 
 /-- The homomorphism `Z_{k+1}(X) → A_k(Y)` to the Chow group extending a rule on integral
 components coefficientwise. -/
@@ -165,9 +166,9 @@ theorem extendCycleGroup_apply_of_presentation {J : Type u} (W : J → X.IdealSh
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) (y : Y) :
-    (R.extendCycleGroup α).1 y = ∑ᶠ j : J, n j * (R.cycle (W j) (hW j) (hDim j)).1 y := by
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) (y : Y) :
+    (R.extendCycleGroup α).val y = ∑ᶠ j : J, n j * (R.cycle (W j) (hW j) (hDim j)).val y := by
   have hclosure : (fun j ↦ closure {genericPointOf (W j) (hW j)}) =
       fun j ↦ ((W j).support : Set X) :=
     funext fun j ↦ (support_eq_closure_genericPointOf (W j) (hW j)).symm
@@ -176,13 +177,13 @@ theorem extendCycleGroup_apply_of_presentation {J : Type u} (W : J → X.IdealSh
   rw [extendCycleGroup_apply,
     R.toComponentRule.extend_apply_of_presentation g.continuous
       (fun j ↦ genericPointOf (W j) (hW j)) n
-      (fun j x ↦ (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x)
+      (fun j x ↦ (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x)
       (fun j x hx ↦ by
         by_contra hne
         exact hx (cycleAssociatedToClosedSubscheme_integral_apply_of_ne C p (W j) (hW j)
           (k + 1) hne))
       (fun j ↦ cycleAssociatedToClosedSubscheme_integral_apply C p (W j) (hW j) (hDim j))
-      hσ α.1 hα y]
+      hσ α.val hα y]
   exact finsum_congr fun j ↦ by
     rw [R.toComponentRule_cycle_genericPointOf (W j) (hW j) (hDim j)]
 
@@ -207,7 +208,7 @@ end IntegralComponentRule
 /-- The coefficient of a sum of two `k`-cycles at a point is the sum of the two coefficients. -/
 public theorem cycleGroup_add_apply (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (k : ℤ) (a b : CycleGroup C f k) (y : X) :
-    (a + b).1 y = a.1 y + b.1 y :=
+    (a + b).val y = a.val y + b.val y :=
   rfl
 
 end Stacks.Chow

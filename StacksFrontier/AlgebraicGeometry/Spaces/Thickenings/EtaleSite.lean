@@ -68,14 +68,22 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_etaleSite {B : BigFppfSite.{u}}
+    {S : Scheme.{u}}
+    {hS : B.Contains S} {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 /-- A base change of the inclusion of a closed subspace along a morphism to the ambient
 algebraic space is again a closed immersion, hence an immersion. -/
 private theorem isImmersion_pullback_fst_ι (hG : IsClosedImmersion B S hS G.ι)
-    (g : Z ⟶ X.1) : IsImmersion B S hS (pullback.fst g G.ι) :=
+    (g : Z ⟶ X.obj) : IsImmersion B S hS (pullback.fst g G.ι) :=
   isImmersion_of_isClosedImmersion B S hS
     ((MorphismProperty.relative_isStableUnderBaseChange
       (MorphismProperty.inverseImage
@@ -87,7 +95,7 @@ private theorem isImmersion_pullback_fst_ι (hG : IsClosedImmersion B S hS G.ι)
 space is surjective on points: a point of the base and the point of the thickening over its
 image assemble into a point of the fibre product. -/
 private theorem surjective_pointsMap_pullback_fst_ι (hG : IsThickening B S hS X G)
-    (g : Z ⟶ X.1) :
+    (g : Z ⟶ X.obj) :
     Function.Surjective (pointsMap B S hS (pullback g G.ι) (pullback.fst g G.ι)) := by
   intro y
   obtain ⟨x, hx⟩ := hG.2 (pointsMap B S hS Z g y)

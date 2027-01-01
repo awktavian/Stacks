@@ -82,9 +82,9 @@ lemma isoClassRepresentableBy_equiv_isoClassPresheaf_map {p : 𝒳 ⥤ 𝒞} [p.
   induction c using _root_.Quotient.ind with
   | _ x =>
     refine hX.naturality g x (pullbackFiber p x g)
-      ⟨IsPreFibered.pullbackMap x.2 g,
-        (IsPreFibered.pullbackMap.IsCartesian x.2 g).toIsHomLift, ?_⟩
-    exact IsFibered.isStronglyCartesian_of_isCartesian p g (IsPreFibered.pullbackMap x.2 g)
+      ⟨IsPreFibered.pullbackMap x.property g,
+        (IsPreFibered.pullbackMap.IsCartesian x.property g).toIsHomLift, ?_⟩
+    exact IsFibered.isStronglyCartesian_of_isCartesian p g (IsPreFibered.pullbackMap x.property g)
 
 /-- `CategoryTheory.Functor.isoClassRepresentableBy_equiv_isoClassPresheaf_map` with the morphism
 of the base taken in `𝒞ᵒᵖ`, which is the form in which the naturality of a map of presheaves

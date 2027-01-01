@@ -61,7 +61,7 @@ invertible `𝒪_Y`-module along a morphism `f : X ⟶ Y` of algebraic spaces is
 This is `Stacks.SheafOfModules.isInvertible_pullbackModules_obj` at the morphism of small étale
 ringed topoi of Stacks 03G8, whose pullback of modules is
 `AlgebraicGeometry.Space.modulePullback`. -/
-theorem isInvertible_modulePullback_obj (f : X ⟶ Y) (L : Modules.{u, u} B S hS Y.1 Y.2)
+theorem isInvertible_modulePullback_obj (f : X ⟶ Y) (L : Modules.{u, u} B S hS Y.obj Y.property)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS Y)
       (structureRingSheaf B S hS Y).property L) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
@@ -69,8 +69,9 @@ theorem isInvertible_modulePullback_obj (f : X ⟶ Y) (L : Modules.{u, u} B S hS
   have key (Z : AlgebraicSpaces B S hS) :
       HasWeakSheafify (smallEtaleRingedTopos B S hS Z).J AddCommGrpCat.{u} ∧
         (smallEtaleRingedTopos B S hS Z).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    ⟨inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u}),
-      inferInstanceAs ((SmallEtale.topology B S hS Z.1).WEqualsLocallyBijective AddCommGrpCat.{u})⟩
+    ⟨inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u}),
+      inferInstanceAs
+          ((SmallEtale.topology B S hS Z.obj).WEqualsLocallyBijective AddCommGrpCat.{u})⟩
   obtain ⟨hX₁, hX₂⟩ := key X
   obtain ⟨hY₁, hY₂⟩ := key Y
   have h : Stacks.SheafOfModules.IsInvertible

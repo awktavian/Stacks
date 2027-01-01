@@ -150,7 +150,7 @@ theorem BigFppfOver.exists_finite_affine_cover_appTop_injective (T : BigFppfOver
   let 𝒰 : Scheme.OpenCover.{u, u} ((BigFppfOver.toScheme B S hS).obj T) :=
     ((BigFppfOver.toScheme B S hS).obj T).affineCover.finiteSubcover
   have hc : ∀ i, B.Contains (𝒰.X i) := fun i =>
-    B.contains_of_isOpenImmersion (𝒰.f i) T.left.2
+    B.contains_of_isOpenImmersion (𝒰.f i) T.left.property
   exact ⟨𝒰.I₀, inferInstance,
     fun i => BigFppfOver.mk B S hS (hc i) (𝒰.f i ≫ B.inclusion.map T.hom),
     fun i => show IsAffine (𝒰.X i) from inferInstance,
@@ -218,7 +218,7 @@ the members into the vanishing over `T`, and
 `Stacks.Flattening.mem_ker_smul_top_of_tmul_eq_zero` reads it back as membership in the single
 ideal of `T`. -/
 theorem val_app_mem_ker_smul_top_of_isZeroAt_of_quasiCompact (T : BigFppfOver B S hS)
-    (hqc : QuasiCompact (B.inclusion.map T.hom)) (V : SmallEtale B S hS D.X.1)
+    (hqc : QuasiCompact (B.inclusion.map T.hom)) (V : SmallEtale B S hS D.X.obj)
     (hV : IsAffine (chartScheme V))
     (hzero : (D.toModuleMapSituation B S hS).IsZeroAt (modulePullbackSystem B S hS)
       (D.baseTest B S hS T)) :

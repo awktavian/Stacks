@@ -217,7 +217,8 @@ theorem isRegular_cutoff_iff_contains_of_openCover_affineOpens (B : BigFppfSite.
   constructor
   · intro hreg T hT X Y g hg hcov hX
     have : Nonempty T.affineOpens := ⟨⟨⊥, isAffineOpen_bot T⟩⟩
-    exact B.contains_of_openCover (T.mk_affineOpens_le_size.trans_lt (hT.trans_le hreg.2)) g
+    exact B.contains_of_openCover (T.mk_affineOpens_le_size.trans_lt
+        (hT.trans_le hreg.le_cof_ord)) g
       hcov hX
   · intro h
     refine ⟨B.aleph0_lt_cutoff.le, ?_⟩
@@ -288,7 +289,7 @@ theorem relative_isAffineHom_formalSpectrumMap_of_isTaut_of_boundedStages
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (f : ContinuousHom D E)
     (hf : RingHom.IsTaut f.toRingHom)
     (hstages : (⨆ K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K },
-      (Spec (.of (C ⧸ K.1))).size) < B.cutoff ∨ B.cutoff.IsRegular) :
+      (Spec (.of (C ⧸ K.val))).size) < B.cutoff ∨ B.cutoff.IsRegular) :
     (MorphismProperty.inverseImage (@IsAffineHom.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).relative
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)) (formalSpectrumMap hA f) := by
@@ -327,7 +328,7 @@ theorem relative_isAffineHom_formalSpectrumMap_of_isTaut_of_boundedStages
     exact ((IsPullback.of_hasPullback a g).map G).paste_horiz hsq
   · exact (Space.size_pullback_le B S hS a g).trans (max_le_max (le_ciSup
       (f := fun L : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K } =>
-        (Spec (.of (C ⧸ L.1))).size) Cardinal.bddAbove_of_small K) le_rfl)
+        (Spec (.of (C ⧸ L.val))).size) Cardinal.bddAbove_of_small K) le_rfl)
 
 /-- **Stacks 0AN5, the implication (3) ⟹ (2), under a uniform bound on the stages of the
 target.** The representability half of
@@ -353,14 +354,12 @@ index type.
 Dropping the hypothesis altogether is possible at the price of one on the site instead of on the
 rings; see
 `AlgebraicGeometry.FormalSpace.relativelyRepresentable_formalSpectrumMap_of_cutoff_isRegular`. -/
-@[stacks 0AN5 "(3) implies (2), assuming the stages of the target are uniformly bounded by the \
-site cutoff"]
 theorem relativelyRepresentable_formalSpectrumMap_of_isTaut
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (f : ContinuousHom D E)
     (hf : RingHom.IsTaut f.toRingHom)
     (hstages : ⨆ K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K },
-      (Spec (.of (C ⧸ K.1))).size < B.cutoff) :
+      (Spec (.of (C ⧸ K.val))).size < B.cutoff) :
     (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).relativelyRepresentable
       (formalSpectrumMap hA f) :=
   (relative_isAffineHom_formalSpectrumMap_of_isTaut_of_boundedStages B S hS hA hC D E f hf
@@ -391,7 +390,6 @@ inaccessible (`AlgebraicGeometry.BigFppfSite.isInaccessible_cutoff_of_contains_s
 therefore not available from the axioms of `AlgebraicGeometry.BigFppfSite`, which a singular
 cutoff satisfies (`AlgebraicGeometry.exists_cutoff_isSingular`,
 `AlgebraicGeometry.exists_bigFppfSite_family_not_contains_sigma`). -/
-@[stacks 0AN5 "(3) implies (2), over a site whose cutoff is a regular cardinal"]
 theorem relativelyRepresentable_formalSpectrumMap_of_cutoff_isRegular
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (f : ContinuousHom D E)
@@ -417,7 +415,7 @@ The other two arrows of the cycle are unconditional: (1) ⟹ (3) is
 (2) ⟹ (1) is
 `AlgebraicGeometry.FormalSpace.isRepresentableByAlgebraicSpacesULift_formalSpectrumMap`. So the
 set-theoretic input of Stacks 0AN5 in this library is confined to the hypothesis `h` here, and
-this statement is what the forms of the tag below differ only in. -/
+this statement is what the forms of Stacks 0AN5 below differ only in. -/
 theorem formalSpectrumMap_tfae_of_imp_relativelyRepresentable
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (f : ContinuousHom D E)
@@ -454,8 +452,6 @@ containment the glueing of the charts of condition (2) needs
 is not implied by the axioms of `AlgebraicGeometry.BigFppfSite`. Only the step (3) ⟹ (2),
 `AlgebraicGeometry.FormalSpace.relativelyRepresentable_formalSpectrumMap_of_cutoff_isRegular`,
 uses it. -/
-@[stacks 0AN5 "the equivalence of (1), (2) and (3), over a site whose cutoff is a regular \
-cardinal"]
 theorem formalSpectrumMap_tfae_of_cutoff_isRegular
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (f : ContinuousHom D E)
@@ -494,13 +490,13 @@ theorem iSup_stageSize_lt_cutoff_of_cofinal_lt_cof
     (E : QuotientSystem B S hS C) {ι : Type u} (hι : #ι < B.cutoff.ord.cof)
     (L : ι → { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K })
     (hL : ∀ K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K },
-      ∃ i, (L i).1 ≤ K.1) :
+      ∃ i, (L i).val ≤ K.val) :
     ⨆ K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K },
-      (Spec (.of (C ⧸ K.1))).size < B.cutoff := by
+      (Spec (.of (C ⧸ K.val))).size < B.cutoff := by
   refine lt_of_le_of_lt (ciSup_le' fun K => ?_)
     (Cardinal.iSup_lt_of_lt_cof_ord hι fun i => E.inSite (L i))
   obtain ⟨i, hi⟩ := hL K
-  refine le_trans ?_ (le_ciSup (f := fun j : ι => (Spec (.of (C ⧸ (L j).1))).size)
+  refine le_trans ?_ (le_ciSup (f := fun j : ι => (Spec (.of (C ⧸ (L j).val))).size)
     Cardinal.bddAbove_of_small i)
   exact size_Spec_le_of_surjective _ (Ideal.Quotient.factor_surjective hi)
 
@@ -520,7 +516,7 @@ theorem iSup_stageSize_lt_cutoff_of_isCountablyGenerated
     (hC : TopologicalRing.IsWeaklyAdmissible C) (E : QuotientSystem B S hS C)
     (hc : (nhds (0 : C)).IsCountablyGenerated) :
     ⨆ K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K },
-      (Spec (.of (C ⧸ K.1))).size < B.cutoff := by
+      (Spec (.of (C ⧸ K.val))).size < B.cutoff := by
   refine lt_of_le_of_lt (ciSup_le' fun K => size_Spec_le_of_surjective _
     Ideal.Quotient.mk_surjective) ?_
   simpa only [Scheme.size_Spec] using
@@ -534,7 +530,6 @@ The side condition of
 `AlgebraicGeometry.FormalSpace.relativelyRepresentable_formalSpectrumMap_of_isTaut` is
 discharged by `AlgebraicGeometry.FormalSpace.iSup_stageSize_lt_cutoff_of_isCountablyGenerated`.
 Nothing is assumed about `A`, and nothing about the site. -/
-@[stacks 0AN5 "(3) implies (2), for a countably indexed target"]
 theorem relativelyRepresentable_formalSpectrumMap_of_isCountablyGenerated
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (f : ContinuousHom D E)
@@ -557,7 +552,6 @@ Only the step (3) ⟹ (2),
 `AlgebraicGeometry.FormalSpace.relativelyRepresentable_formalSpectrumMap_of_isCountablyGenerated`,
 uses the countability hypothesis; the other two arrows are the unconditional ones of
 `AlgebraicGeometry.FormalSpace.formalSpectrumMap_tfae_of_imp_relativelyRepresentable`. -/
-@[stacks 0AN5 "the equivalence of (1), (2) and (3), for a countably indexed target"]
 theorem formalSpectrumMap_tfae_of_isCountablyGenerated
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (f : ContinuousHom D E)

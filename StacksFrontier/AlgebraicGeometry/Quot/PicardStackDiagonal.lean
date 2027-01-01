@@ -63,13 +63,13 @@ theorem relativeDiagonal_picardToBase_of_coherentToBaseCFG
     (hrep : Stack.IsRepresentableByAlgebraicSpaces B S hS
       (Stack.relativeDiagonal.{u, u + 1, u + 1} B S hS _ _ (coherentToBaseCFG D)).hom)
     (hΔ : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
         (Stack.twoFibreProduct B S hS (baseCFG D.Y) (coherentCFG D) (coherentCFG D)
           (coherentToBaseCFG D).hom (coherentToBaseCFG D).hom).val.obj)
       (_hy : y ⋙ (Stack.twoFibreProduct B S hS (baseCFG D.Y) (coherentCFG D) (coherentCFG D)
           (coherentToBaseCFG D).hom (coherentToBaseCFG D).hom).val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) (coherentCFG D).val.p
           (Stack.twoFibreProduct B S hS (baseCFG D.Y) (coherentCFG D) (coherentCFG D)
@@ -78,17 +78,17 @@ theorem relativeDiagonal_picardToBase_of_coherentToBaseCFG
             (Stack.relativeDiagonal.{u, u + 1, u + 1} B S hS _ _ (coherentToBaseCFG D))))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     letI π := picardToBase (modulePushforwardCoherence B S hS) D.toPicardSituation
     ∃ _hrep : Stack.IsRepresentableByAlgebraicSpaces B S hS
         (Stack.relativeDiagonal.{u, u + 1, u + 1} B S hS _ _ π).hom,
       ∀ (U : BigFppfOver B S hS)
-        (z : BigFppfOver B U.left.1 U.left.2 ⥤
+        (z : BigFppfOver B U.left.obj U.left.property ⥤
           (Stack.twoFibreProduct B S hS (baseCFG D.Y) _ _ π.hom π.hom).val.obj)
         (_hz : z ⋙ (Stack.twoFibreProduct B S hS (baseCFG D.Y) _ _ π.hom π.hom).val.p =
           Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (picardCFG (modulePushforwardCoherence B S hS) D.toPicardSituation).val.p
@@ -97,7 +97,8 @@ theorem relativeDiagonal_picardToBase_of_coherentToBaseCFG
               (Stack.relativeDiagonal.{u, u + 1, u + 1} B S hS _ _ π)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)) := by
   have hj : (CatFiberedInGroupoids.homFunctor (picardToCoherent D hflat hproper)).Full ∧
       (CatFiberedInGroupoids.homFunctor (picardToCoherent D hflat hproper)).Faithful :=
     ⟨(picardToCoherentBasedFullyFaithful D hflat hproper).full,
@@ -121,26 +122,26 @@ theorem picardRelativeDiagonal_affine_finitePresentation_of_isom
     (hIsom : letI : (coherentCFG D).val.p.IsFibered :=
         (coherentCFG D).isFiberedInGroupoids.isFibered
       ∀ (U : BigFppfOver B S hS) (x x' : (coherentCFG D).val.p.Fiber U),
-        (∃ φ : (coherentToBase D.categoryData).obj x.1 ⟶
-            (coherentToBase D.categoryData).obj x'.1,
+        (∃ φ : (coherentToBase D.categoryData).obj x.val ⟶
+            (coherentToBase D.categoryData).obj x'.val,
           (baseBasedCategory D.Y).p.IsHomLift (𝟙 U) φ) →
-        ∃ (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-          (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
+        ∃ (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+          (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
           Nonempty (G ⋙ uliftFunctor.{u + 1, u} ≅
             ((Over.iteratedSliceBackward U).op ⋙ (coherentCFG D).val.p.isomPresheaf x x') ⋙
               uliftFunctor.{u, u + 1}) ∧
           affineFinitePresentation B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩))) :
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩))) :
     letI π := picardToBase (modulePushforwardCoherence B S hS) D.toPicardSituation
     ∃ _hrep : Stack.IsRepresentableByAlgebraicSpaces B S hS
         (Stack.relativeDiagonal.{u, u + 1, u + 1} B S hS _ _ π).hom,
       ∀ (U : BigFppfOver B S hS)
-        (z : BigFppfOver B U.left.1 U.left.2 ⥤
+        (z : BigFppfOver B U.left.obj U.left.property ⥤
           (Stack.twoFibreProduct B S hS (baseCFG D.Y) _ _ π.hom π.hom).val.obj)
         (_hz : z ⋙ (Stack.twoFibreProduct B S hS (baseCFG D.Y) _ _ π.hom π.hom).val.p =
           Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (picardCFG (modulePushforwardCoherence B S hS) D.toPicardSituation).val.p
@@ -149,9 +150,11 @@ theorem picardRelativeDiagonal_affine_finitePresentation_of_isom
               (Stack.relativeDiagonal.{u, u + 1, u + 1} B S hS _ _ π)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         IsAffineHom B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom ∧
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom ∧
           IsFinitePresentation B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom :=
   let h := coherentRelativeDiagonal_affine_finitePresentation_of_isom D
     (baseCFG D.Y).isFiberedInGroupoids hIsom
   relativeDiagonal_picardToBase_of_coherentToBaseCFG (affineFinitePresentation B S hS) D hflat
@@ -171,12 +174,12 @@ theorem picardRelativeDiagonal_affine_finitePresentation
     ∃ _hrep : Stack.IsRepresentableByAlgebraicSpaces B S hS
         (Stack.relativeDiagonal.{u, u + 1, u + 1} B S hS _ _ π).hom,
       ∀ (U : BigFppfOver B S hS)
-        (z : BigFppfOver B U.left.1 U.left.2 ⥤
+        (z : BigFppfOver B U.left.obj U.left.property ⥤
           (Stack.twoFibreProduct B S hS (baseCFG D.Y) _ _ π.hom π.hom).val.obj)
         (_hz : z ⋙ (Stack.twoFibreProduct B S hS (baseCFG D.Y) _ _ π.hom π.hom).val.p =
           Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (picardCFG (modulePushforwardCoherence B S hS) D.toPicardSituation).val.p
@@ -185,9 +188,11 @@ theorem picardRelativeDiagonal_affine_finitePresentation
               (Stack.relativeDiagonal.{u, u + 1, u + 1} B S hS _ _ π)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         IsAffineHom B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom ∧
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom ∧
           IsFinitePresentation B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom :=
   picardRelativeDiagonal_affine_finitePresentation_of_isom D hflat hproper
     (CoherentSituation.coherentIsomPresheaf_affineFinitePresentation D)
 

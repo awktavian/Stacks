@@ -70,14 +70,14 @@ theorem familyImage_sieveOfSection_mem_completionSubfunctor_of_cover (p : ∀ i,
     (Z : BigFppfOver B S hS) (x : (completionSubfunctor B S hS P T).toFunctor.obj (op Z)) :
     (familyImage fun i => completionSubfunctorRestrict B S hS (p i) (Ti i) T
         (hTi i).subset).sieveOfSection x ∈ BigFppfOver.topology B S hS Z := by
-  refine (BigFppfOver.topology B S hS).superset_covering ?_ (hcover Z x.1.down)
+  refine (BigFppfOver.topology B S hS).superset_covering ?_ (hcover Z x.val.down)
   rintro Z' g ⟨i, b, hb⟩
   have hbmem : HasImageIn B S hS (Pi i) (Ti i) Z' b := by
     intro q
-    have hq := x.2 (⟨q.carrier, q.contained, q.toBase, q.value ≫ g⟩ :
+    have hq := x.property (⟨q.carrier, q.contained, q.toBase, q.value ≫ g⟩ :
       FieldValuedPoint B S hS (yoneda.obj Z))
     have heq : (p i).app _ ((Pi i).map q.value.op b) =
-        P.map (q.value ≫ g).op x.1.down := by
+        P.map (q.value ≫ g).op x.val.down := by
       rw [NatTrans.naturality_apply, hb, op_comp, Functor.map_comp_apply]
     rw [hTi i, Set.mem_preimage]
     exact Set.mem_of_eq_of_mem (congrArg (fun v ↦ (⟨q.carrier, q.contained, q.toBase, v⟩ :

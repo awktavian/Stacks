@@ -69,9 +69,11 @@ def modulePullbackUnitIso (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contain
     {X X' : AlgebraicSpaces B S hS} (h : X' ⟶ X) :
     (modulePullback B S hS h).obj
         (SheafOfModules.unit
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) ≅
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O))) ≅
       SheafOfModules.unit
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)) :=
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O)) :=
   (Stacks.Sheaves.RingedToposModules.pullbackModulesObjUnitIso
     (smallEtaleRingedToposModulesHom B S hS h)).symm
 

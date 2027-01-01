@@ -120,7 +120,7 @@ public noncomputable def localizedTwistTensorMap (E : WeightedPolynomialSituatio
 public theorem localizedTwistTensorMap_tmul (E : WeightedPolynomialSituation)
     (m : E.firstTwistLocalization) (n : E.secondTwistLocalization) :
     ((localizedTwistTensorMap E) (m ⊗ₜ[E.R] n) : Localization (Submonoid.powers E.z)) =
-      m.1 * n.1 := by
+      m.val * n.val := by
   simp [localizedTwistTensorMap, Submodule.val_mulMap'_tmul]
 
 /-- **Stacks Project, Tag 01ML.** The canonical multiplication map

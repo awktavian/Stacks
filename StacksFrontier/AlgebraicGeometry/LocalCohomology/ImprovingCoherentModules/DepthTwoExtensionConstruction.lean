@@ -1,13 +1,13 @@
 module
 
 public import
-  StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.DepthTwoExtensionExistence
+StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.DepthTwoExtensionExistence
 public import
   StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.LowDepthLocusClosure
 public import StacksFrontier.AlgebraicGeometry.CoherentFinite.Basic
 public import StacksFrontier.AlgebraicGeometry.CoherentTFAE.Basic
 public import
-  StacksFrontier.AlgebraicGeometry.LocalCohomology.PushforwardCoherence.DepthDimensionCriterionGlobal
+StacksFrontier.AlgebraicGeometry.LocalCohomology.PushforwardCoherence.DepthDimensionCriterionGlobal
 public import
   StacksFrontier.AlgebraicGeometry.LocalCohomology.PushforwardCoherence.FormalFibresAffineOpen
 public import StacksFrontier.AlgebraicGeometry.RecoveryCatenary.Local
@@ -27,7 +27,7 @@ public import StacksCore.Tactic.StacksAttribute
 
 import all StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.DepthTwoExtension
 import all
-  StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.DepthTwoExtensionExistence
+StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.DepthTwoExtensionExistence
 
 /-!
 # Construction of the depth-two extension
@@ -98,9 +98,9 @@ namespace AlgebraicGeometry
 /-- A locally Noetherian scheme **locally has a dualizing complex** when every point has an
 affine open neighbourhood whose ring of sections admits one. -/
 public def HasDualizingComplexOnAffineCover (X : Scheme.{u}) [IsLocallyNoetherian X] : Prop :=
-  ∀ x : X, ∃ U : X.affineOpens, x ∈ (U.1 : Set X) ∧
-    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    ∃ ω : DerivedCategory (ModuleCat.{u} Γ(X, U.1)), Dualizing.IsDualizingComplex ω
+  ∀ x : X, ∃ U : X.affineOpens, x ∈ (U.val : Set X) ∧
+    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    ∃ ω : DerivedCategory (ModuleCat.{u} Γ(X, U.val)), Dualizing.IsDualizingComplex ω
 
 /-- The affine-local form of the dualizing hypothesis implies the cover form. -/
 public theorem hasDualizingComplexOnAffineCover_of_locallyHasDualizingComplex
@@ -121,7 +121,7 @@ public theorem isUniversallyCatenary_of_hasDualizingComplexOnAffineCover
   · refine IsOpenCover.mk (le_antisymm le_top fun x _ ↦ ?_)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨x, (h x).choose_spec.1⟩
   · intro x
-    let : IsNoetherianRing Γ(X, ((h x).choose).1) :=
+    let : IsNoetherianRing Γ(X, ((h x).choose).val) :=
       IsLocallyNoetherian.component_noetherian ((h x).choose)
     obtain ⟨ω, hω⟩ := (h x).choose_spec.2
     exact Dualizing.isUniversallyCatenary_of_isDualizingComplex hω
@@ -134,13 +134,13 @@ public theorem formalFibersHavePropertySk_stalk_of_hasDualizingComplexOnAffineCo
     Stacks.LocalCohomology.FormalFibersHavePropertySk (X.presheaf.stalk z) n := by
   classical
   obtain ⟨U, hzU, hω⟩ := h z
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   obtain ⟨ω, hω⟩ := hω
-  rw [← formalFibersHavePropertySk_stalk_iff_primeIdealOf U.2 hzU n]
-  set p := U.2.primeIdealOf ⟨z, hzU⟩
+  rw [← formalFibersHavePropertySk_stalk_iff_primeIdealOf U.property hzU n]
+  set p := U.property.primeIdealOf ⟨z, hzU⟩
   have hloc : Dualizing.IsDualizingComplex
       ((StacksDraft.PseudoCoherence.derivedExtensionScalars
-        (algebraMap Γ(X, U.1) (Localization.AtPrime p.asIdeal))).obj ω) :=
+        (algebraMap Γ(X, U.val) (Localization.AtPrime p.asIdeal))).obj ω) :=
     Dualizing.isDualizingComplex_localizationAtPrime.{u, u} ω hω p
   intro q hq
   obtain ⟨hF, hG⟩ :=
@@ -266,7 +266,7 @@ public theorem exists_isDepthTwoExtension_of_isClosed
         topCodim (IrreducibleCloseds.closureSingleton z)
           (IrreducibleCloseds.closureSingleton (V.ι.base x)) := by
     intro x _ z hz hzx
-    have hxV : V.ι.base x ∉ Z := x.2
+    have hxV : V.ι.base x ∉ Z := x.property
     have hzZ : z ∈ Z := not_not.mp hz
     have hxz : V.ι.base x ⤳ z := specializes_iff_mem_closure.mpr hzx
     have hne : z ≠ V.ι.base x := fun e ↦ hxV (e ▸ hzZ)
@@ -391,51 +391,51 @@ public theorem closure_lowDepthLocus_subset_of_hasDualizingComplex
   let := hft
   intro w hw
   obtain ⟨U, hwU, hdualU⟩ := hdual w
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   obtain ⟨ω, hω⟩ := hdualU
-  have : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.2
+  have : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.property
   obtain ⟨f, hfemb, hfe, hfd⟩ :
-      ∃ f : PrimeSpectrum Γ(X, U.1) → X, Topology.IsOpenEmbedding f ∧
-        (∀ y : U.1, f (U.2.primeIdealOf y) = (y : X)) ∧
-        (∀ p : PrimeSpectrum Γ(X, U.1),
+      ∃ f : PrimeSpectrum Γ(X, U.val) → X, Topology.IsOpenEmbedding f ∧
+        (∀ y : U.val, f (U.property.primeIdealOf y) = (y : X)) ∧
+        (∀ p : PrimeSpectrum Γ(X, U.val),
           Module.depth (X.presheaf.stalk (f p))
               (IsLocalRing.maximalIdeal (X.presheaf.stalk (f p))) (F.presheaf.stalk (f p)) =
             Module.depth (Localization.AtPrime p.asIdeal)
               (IsLocalRing.maximalIdeal (Localization.AtPrime p.asIdeal))
-              (LocalizedModule p.asIdeal.primeCompl Γ(F, U.1))) := by
-    refine ⟨fun p ↦ Subtype.val (U.2.isoSpec.hom.homeomorph.symm p),
-      U.1.isOpen.isOpenEmbedding_subtypeVal.comp
-        U.2.isoSpec.hom.homeomorph.symm.isOpenEmbedding,
-      fun y ↦ congrArg Subtype.val (U.2.isoSpec.hom.homeomorph.symm_apply_apply y),
+              (LocalizedModule p.asIdeal.primeCompl Γ(F, U.val))) := by
+    refine ⟨fun p ↦ Subtype.val (U.property.isoSpec.hom.homeomorph.symm p),
+      U.val.isOpen.isOpenEmbedding_subtypeVal.comp
+        U.property.isoSpec.hom.homeomorph.symm.isOpenEmbedding,
+      fun y ↦ congrArg Subtype.val (U.property.isoSpec.hom.homeomorph.symm_apply_apply y),
       fun p ↦ ?_⟩
-    have hb : U.2.primeIdealOf (U.2.isoSpec.hom.homeomorph.symm p) = p :=
-      U.2.isoSpec.hom.homeomorph.apply_symm_apply p
-    rw [Stacks.ModuleStalkSpecialization.depth_stalk_eq_depth_localizedModule F U.2
-        (U.2.isoSpec.hom.homeomorph.symm p), hb]
+    have hb : U.property.primeIdealOf (U.property.isoSpec.hom.homeomorph.symm p) = p :=
+      U.property.isoSpec.hom.homeomorph.apply_symm_apply p
+    rw [Stacks.ModuleStalkSpecialization.depth_stalk_eq_depth_localizedModule F U.property
+        (U.property.isoSpec.hom.homeomorph.symm p), hb]
   have hTAstab : StableUnderSpecialization (f ⁻¹' T) := fun p q hpq hp ↦
     hT (hpq.map hfemb.continuous) hp
-  have himmA : ∀ p q : PrimeSpectrum Γ(X, U.1), IsImmediateSpecialization p q → q ∈ f ⁻¹' T →
+  have himmA : ∀ p q : PrimeSpectrum Γ(X, U.val), IsImmediateSpecialization p q → q ∈ f ⁻¹' T →
       p ∉ f ⁻¹' T → (1 : ℕ∞) ≤ Module.depth (Localization.AtPrime p.asIdeal)
         (IsLocalRing.maximalIdeal (Localization.AtPrime p.asIdeal))
-        (LocalizedModule p.asIdeal.primeCompl Γ(F, U.1)) := by
+        (LocalizedModule p.asIdeal.primeCompl Γ(F, U.val)) := by
     intro p q hpqimm hq hp
     rw [← hfd p]
     exact himm _ _ (hpqimm.map_of_isOpenEmbedding hfemb) hq hp
-  have hBeq : f ⁻¹' lowDepthLocus T F = {p : PrimeSpectrum Γ(X, U.1) | p ∈ f ⁻¹' T ∧
+  have hBeq : f ⁻¹' lowDepthLocus T F = {p : PrimeSpectrum Γ(X, U.val) | p ∈ f ⁻¹' T ∧
       ¬ (2 : ℕ∞) ≤ Module.depth (Localization.AtPrime p.asIdeal)
         (IsLocalRing.maximalIdeal (Localization.AtPrime p.asIdeal))
-        (LocalizedModule p.asIdeal.primeCompl Γ(F, U.1))} := by
+        (LocalizedModule p.asIdeal.primeCompl Γ(F, U.val))} := by
     ext p
     refine ⟨fun hp ↦ ⟨hp.1, fun hc ↦ hp.2 ?_⟩, fun hp ↦ ⟨hp.1, fun hc ↦ hp.2 ?_⟩⟩
     · rwa [hfd p]
     · rwa [← hfd p]
-  have hy : U.2.primeIdealOf ⟨w, hwU⟩ ∈ f ⁻¹' closure (lowDepthLocus T F) := by
+  have hy : U.property.primeIdealOf ⟨w, hwU⟩ ∈ f ⁻¹' closure (lowDepthLocus T F) := by
     rw [Set.mem_preimage, hfe ⟨w, hwU⟩]
     exact hw
   rw [hfemb.isOpenMap.preimage_closure_eq_closure_preimage hfemb.continuous, hBeq] at hy
   have hmem := Stacks.Algebraization.closure_lowDepth_subset_of_isDualizingComplex
-    (M := Γ(F, U.1)) ω hω (f ⁻¹' T) hTAstab himmA hy
+    (M := Γ(F, U.val)) ω hω (f ⁻¹' T) hTAstab himmA hy
   rwa [Set.mem_preimage, hfe ⟨w, hwU⟩] at hmem
 
 /-- Under the hypotheses of
@@ -472,11 +472,6 @@ dualizing complex, let `T ⊆ X` be stable under specialization and let `F` be c
 `depth(F_x) ≥ 1` at every immediate specialization `x ⤳ x'` with `x' ∈ T` and `x ∉ T`.  Then `F`
 admits a map to a coherent module which is an isomorphism on the stalks off `T` and whose stalks
 on `T` have depth at least two. -/
-@[stacks 0EI3 "existence, at the source's hypotheses: X Noetherian with a dualizing complex on \
-an affine open cover, T stable under specialization, F coherent, and depth at least one at the \
-immediate specializations into T from outside T; the witness is the single direct image \
-j_*(F|_{X ∖ Z}) across the closure Z of the low-depth locus, not the source's colimit of \
-pushforwards, and its coherence is proved here from Faltings through Tag 0BJY"]
 public theorem exists_isDepthTwoExtension_of_hasDualizingComplex
     (X : Scheme.{u}) [IsNoetherian X] (hdual : HasDualizingComplexOnAffineCover X)
     (T : Set X) (hT : StableUnderSpecialization T) (F : X.Modules) [F.IsCoherent]
@@ -494,8 +489,6 @@ public theorem exists_isDepthTwoExtension_of_hasDualizingComplex
 of coherent modules which is an isomorphism on the stalks off `T` and whose stalks on `T` have
 depth at least two, and it is unique: any other such map is carried to it by a unique
 isomorphism under `F`. -/
-@[stacks 0EI3 "the source's unique map, as existence together with uniqueness up to a unique \
-isomorphism under F, at the source's hypotheses"]
 public theorem existsUnique_isDepthTwoExtension_of_hasDualizingComplex
     (X : Scheme.{u}) [IsNoetherian X] (hdual : HasDualizingComplexOnAffineCover X)
     (T : Set X) (hT : StableUnderSpecialization T) (F : X.Modules) [F.IsCoherent]

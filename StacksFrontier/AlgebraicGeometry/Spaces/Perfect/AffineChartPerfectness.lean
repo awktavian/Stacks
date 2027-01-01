@@ -38,6 +38,22 @@ therefore perfect by Stacks 08CQ; and `ε^*` carries perfect objects to perfect 
 * [Stacks Project, Tag 08CQ](https://stacks.math.columbia.edu/tag/08CQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -48,28 +64,27 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] SmallEtale.preservesFiniteLimits_associatedModule
 
 /-- The cohomology of a Zariski model `ω` of a chart restriction `E|_V`, read through `ε^*`, is
 the chart restriction of the cohomology of `E`: `ε^*Hⁱ(ω) ≅ Hⁱ(E)|_V`. -/
-def representedAssociatedModuleHomologyIso (V : SmallEtale B S hS X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+def representedAssociatedModuleHomologyIso (V : SmallEtale B S hS X.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (ω : DerivedCategory
-      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)).Modules)
-    (eω : (representedDerivedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj V)).obj ω ≅
+      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)).Modules)
+    (eω : (representedDerivedAssociatedModule B S hS
+        ((SmallEtale.toOver B S hS X.obj).obj V)).obj ω ≅
       (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E) (i : ℤ) :
-    (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj V)
-        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj V))).obj
+    (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.obj).obj V)
+        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).obj V))).obj
         ((DerivedCategory.homologyFunctor _ i).obj ω) ≅
       (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E) := by
-  let T := (SmallEtale.toOver B S hS X.1).obj V
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E) := by
+  let T := (SmallEtale.toOver B S hS X.obj).obj V
   let F := etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
     (isEtale_chartToSpace B S hS X V)
   let G := representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T)
@@ -80,20 +95,22 @@ def representedAssociatedModuleHomologyIso (V : SmallEtale B S hS X.1)
 /-- **The cohomology of a Zariski model of a chart restriction is the chart restriction of the
 cohomology.**  If `ε^*ω ≅ E|_V` on the small étale site of the algebraic space represented by an
 étale chart `V`, then `Hⁱ(ω)` is the restriction of `Hⁱ(E)` to the scheme of the chart. -/
-def homologyIsoChartSchemeModule (V : SmallEtale B S hS X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+def homologyIsoChartSchemeModule (V : SmallEtale B S hS X.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hqc : ∀ i : ℤ,
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
         E).IsQuasicoherentOnSite)
     (ω : DerivedCategory
-      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)).Modules)
+      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)).Modules)
     (hωqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor _ i).obj ω).IsQuasicoherent)
-    (eω : (representedDerivedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj V)).obj ω ≅
+    (eω : (representedDerivedAssociatedModule B S hS
+        ((SmallEtale.toOver B S hS X.obj).obj V)).obj ω ≅
       (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E) (i : ℤ) :
     (DerivedCategory.homologyFunctor _ i).obj ω ≅
       chartSchemeModule B S hS X
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E) (hqc i) V :=
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
+            E) (hqc i) V :=
   chartSchemeIsoOfRepresentedAssociatedModuleIso B S hS X V _ _ (hωqc i)
       (representedAssociatedModuleHomologyIso B S hS X V E ω eω i) ≪≫
     restrictToChartSchemeIsoChartSchemeModule B S hS X _ (hqc i) V
@@ -103,31 +120,35 @@ Noetherian affine étale chart of `X` with scheme `V₀`, and let `E` be an obje
 coherent cohomology sheaves vanishing above `b`.  If `E|_V ≅ ε^*ω` for an object `ω` of
 `D_QCoh(𝒪_{V₀})` such that `Hⁱ(ω ⊗^L_{𝒪_{V₀}} 𝓕) = 0` for `i < a` and every quasi-coherent
 `𝒪_{V₀}`-module `𝓕`, then `E|_V` is perfect. -/
-theorem isPerfect_etaleModulePullback_chartToSpace_of_tensor (V : SmallEtale B S hS X.1)
-    (hV : IsNoetherianAffineChart B S hS X.1 V)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+theorem isPerfect_etaleModulePullback_chartToSpace_of_tensor (V : SmallEtale B S hS X.obj)
+    (hV : IsNoetherianAffineChart B S hS X.obj V)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hcoh : ∀ i : ℤ,
-      IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ i).obj E))
+      IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ i).obj E))
     (a b : ℤ) (hb : ∀ i : ℤ, b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj E))
     (ω : DerivedCategory
-      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)).Modules)
+      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)).Modules)
     (hωqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor _ i).obj ω).IsQuasicoherent)
-    (eω : (representedDerivedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj V)).obj ω ≅
+    (eω : (representedDerivedAssociatedModule B S hS
+        ((SmallEtale.toOver B S hS X.obj).obj V)).obj ω ≅
       (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E)
-    (hω : ∀ F : ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)).Modules,
+    (hω : ∀ F : ((BigFppfOver.toScheme B S hS).obj
+        ((SmallEtale.toOver B S hS X.obj).obj V)).Modules,
       F.IsQuasicoherent → ∀ i : ℤ, i < a →
         IsZero ((DerivedCategory.homologyFunctor _ i).obj
           (((Stacks.Cohomology.TorAmplitude.derTensor
             ((BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS X.1).obj V)).toRingedSpace).tensor.obj ω).obj
+              ((SmallEtale.toOver B S hS X.obj).obj V)).toRingedSpace).tensor.obj ω).obj
             ((DerivedCategory.singleFunctor _ 0).obj F)))) :
-    (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2).IsPerfect
+    (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj
+        (chartSpace B S hS X V).property).IsPerfect
       ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E) := by
-  let T := (SmallEtale.toOver B S hS X.1).obj V
+  let T := (SmallEtale.toOver B S hS X.obj).obj V
   let X₀ := (BigFppfOver.toScheme B S hS).obj T
-  have hqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+  have hqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
+      (Modules.{u, u} B S hS X.obj X.property) i).obj
       E).IsQuasicoherentOnSite := fun i => (hcoh i).toIsQuasicoherentOnSite
   have : _root_.AlgebraicGeometry.IsNoetherian X₀ :=
     isNoetherian_chartScheme_of_isNoetherianAffineChart B S hS X V hV
@@ -171,32 +192,32 @@ that every Zariski model `ω` of `E|_V` on the scheme `V₀` of the chart — ev
 `D_QCoh(𝒪_{V₀})` with `ε^*ω ≅ E|_V` — satisfies `Hⁱ(ω ⊗^L 𝓕) = 0` for `i < a` and every
 quasi-coherent `𝒪_{V₀}`-module `𝓕`.  Then `E` is perfect. -/
 theorem isPerfect_of_forall_affineChart_tensor
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hcoh : ∀ i : ℤ,
-      IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ i).obj E))
+      IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ i).obj E))
     (b : ℤ) (hb : ∀ i : ℤ, b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj E))
-    (h : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V → ∃ a : ℤ,
+    (h : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V → ∃ a : ℤ,
       ∀ ω : DerivedCategory
-        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)).Modules,
+        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)).Modules,
       (∀ i : ℤ, ((DerivedCategory.homologyFunctor _ i).obj ω).IsQuasicoherent) →
       Nonempty ((representedDerivedAssociatedModule B S hS
-        ((SmallEtale.toOver B S hS X.1).obj V)).obj ω ≅
+        ((SmallEtale.toOver B S hS X.obj).obj V)).obj ω ≅
           (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
             (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E) →
-      ∀ F : ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)).Modules,
+      ∀ F : ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)).Modules,
         F.IsQuasicoherent → ∀ i : ℤ, i < a →
           IsZero ((DerivedCategory.homologyFunctor _ i).obj
             (((Stacks.Cohomology.TorAmplitude.derTensor
               ((BigFppfOver.toScheme B S hS).obj
-                ((SmallEtale.toOver B S hS X.1).obj V)).toRingedSpace).tensor.obj ω).obj
+                ((SmallEtale.toOver B S hS X.obj).obj V)).toRingedSpace).tensor.obj ω).obj
               ((DerivedCategory.singleFunctor _ 0).obj F)))) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E := by
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E := by
   have := Fact.mk hN
   refine isPerfect_of_forall_affineChart B S hS X E fun V hV => ?_
-  have hV' := isNoetherianAffineChart_of_isAffine B S hS X.1 X.2 hV
+  have hV' := isNoetherianAffineChart_of_isAffine B S hS X.obj X.property hV
   obtain ⟨a, ha⟩ := h V hV
-  let T := (SmallEtale.toOver B S hS X.1).obj V
+  let T := (SmallEtale.toOver B S hS X.obj).obj V
   let F := etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
     (isEtale_chartToSpace B S hS X V)
   have hH : ∀ i : ℤ, (DerivedCategory.homologyFunctor _ i).obj (F.mapDerivedCategory.obj E) ≅

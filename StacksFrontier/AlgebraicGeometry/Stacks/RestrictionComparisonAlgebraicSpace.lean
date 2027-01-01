@@ -156,13 +156,13 @@ on the inherited étale site of `𝒳`: restriction along `f`, followed by restr
 functor `u_U : U_étale ⥤ 𝒰`. -/
 noncomputable abbrev etaleRestrictedInverseImage (hp : p.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f)
     (ℱ : Sheaf (BigFppfOver.associatedTopology B S hS r .etale) (Type u)) :
-    Sheaf (SmallEtale.topology B S hS U.1) (Type u) :=
+    Sheaf (SmallEtale.topology B S hS U.obj) (Type u) :=
   letI := hp.isFibered
   letI := hf.isContinuous_inheritedTopology (BigFppfOver.baseOverTopology B S hS .etale)
-  (restrictionSheafFunctor B S hS U.1 p hp eU).obj
+  (restrictionSheafFunctor B S hS U.obj p hp eU).obj
     ((f.sheafPushforwardContinuous (Type u)
       (BigFppfOver.associatedTopology B S hS p .etale)
       (BigFppfOver.associatedTopology B S hS r .etale)).obj ℱ)
@@ -171,12 +171,12 @@ noncomputable abbrev etaleRestrictedInverseImage (hp : p.IsFiberedInGroupoids)
 the object `f(u_U W)` of `𝒳`. -/
 theorem etaleRestrictedInverseImage_obj_obj (hp : p.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f)
     (ℱ : Sheaf (BigFppfOver.associatedTopology B S hS r .etale) (Type u))
-    (W : SmallEtale B S hS U.1) :
+    (W : SmallEtale B S hS U.obj) :
     (etaleRestrictedInverseImage B S hS p r hp eU f hf ℱ).obj.obj (op W) =
-      ℱ.obj.obj (op (f.obj ((restrictionFunctor B S hS U.1 p eU).obj W))) :=
+      ℱ.obj.obj (op (f.obj ((restrictionFunctor B S hS U.obj p eU).obj W))) :=
   rfl
 
 /-! ### The restriction of an inverse image of modules to the small étale site -/
@@ -192,33 +192,33 @@ noncomputable abbrev inheritedEtaleModules (hr : r.IsFiberedInGroupoids) :=
 functor `u_U : U_étale ⥤ 𝒰` followed by the 1-morphism `f : 𝒰 ⥤ 𝒳`. -/
 noncomputable abbrev etaleChartToFibred
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
-    (f : 𝒰 ⥤ 𝒳) : SmallEtale B S hS U.1 ⥤ 𝒳 :=
-  restrictionFunctor B S hS U.1 p eU ⋙ f
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
+    (f : 𝒰 ⥤ 𝒳) : SmallEtale B S hS U.obj ⥤ 𝒳 :=
+  restrictionFunctor B S hS U.obj p eU ⋙ f
 
 /-- The composite `U_étale ⥤ 𝒳 ⥤ (Sch/S)_{fppf}` is the underlying-object functor of the small
 étale site of `U`. -/
 theorem etaleChartToFibred_comp
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f) :
-    etaleChartToFibred B S hS p eU f ⋙ r = SmallEtale.toOver B S hS U.1 := by
-  show (restrictionFunctor B S hS U.1 p eU ⋙ f) ⋙ r = _
+    etaleChartToFibred B S hS p eU f ⋙ r = SmallEtale.toOver B S hS U.obj := by
+  change (restrictionFunctor B S hS U.obj p eU ⋙ f) ⋙ r = _
   rw [Functor.assoc, hf.comp_eq, restrictionFunctor_comp]
 
 /-- The functor `U_étale ⥤ 𝒳` of `AlgebraicGeometry.Space.etaleChartToFibred` is continuous for
 the étale topologies. -/
 theorem etaleChartToFibred_isContinuous (hp : p.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f) :
-    (etaleChartToFibred B S hS p eU f).IsContinuous (SmallEtale.topology B S hS U.1)
+    (etaleChartToFibred B S hS p eU f).IsContinuous (SmallEtale.topology B S hS U.obj)
       (BigFppfOver.associatedTopology B S hS r .etale) :=
-  let := restrictionFunctor_isContinuous B S hS U.1 p hp eU
+  let := restrictionFunctor_isContinuous B S hS U.obj p hp eU
   let := hp.isFibered
   let := hf.isContinuous_inheritedTopology (BigFppfOver.baseOverTopology B S hS .etale)
-  Functor.isContinuous_comp (restrictionFunctor B S hS U.1 p eU) f
-    (SmallEtale.topology B S hS U.1) (BigFppfOver.associatedTopology B S hS p .etale)
+  Functor.isContinuous_comp (restrictionFunctor B S hS U.obj p eU) f
+    (SmallEtale.topology B S hS U.obj) (BigFppfOver.associatedTopology B S hS p .etale)
     (BigFppfOver.associatedTopology B S hS r .etale)
 
 /-- The identification of the structure sheaf of the small étale site of `U` with the restriction
@@ -232,12 +232,12 @@ that equality of functors. -/
 noncomputable def etaleChartStructureHom (hp : p.IsFiberedInGroupoids)
     (hr : r.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f) :
     letI := etaleChartToFibred_isContinuous B S hS p r hp eU f hf
     structureRingSheaf B S hS U ⟶
       ((etaleChartToFibred B S hS p eU f).sheafPushforwardContinuous RingCat.{u}
-          (SmallEtale.topology B S hS U.1)
+          (SmallEtale.topology B S hS U.obj)
           (BigFppfOver.associatedTopology B S hS r .etale)).obj
         (FibredSite.ringStructureSheafCore B S hS r hr .etale) :=
   letI := etaleChartToFibred_isContinuous B S hS p r hp eU f hf
@@ -251,12 +251,12 @@ noncomputable def etaleChartStructureHom (hp : p.IsFiberedInGroupoids)
 theorem etaleChartStructureHom_app (hp : p.IsFiberedInGroupoids)
     (hr : r.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
-    (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f) (W : SmallEtale B S hS U.1) :
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
+    (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f) (W : SmallEtale B S hS U.obj) :
     (etaleChartStructureHom B S hS p r hp hr eU f hf).hom.app (op W) =
       (BigFppfOver.structureSheaf B S hS).obj.map
         (eqToHom (Functor.congr_obj (etaleChartToFibred_comp B S hS p r eU f hf) W)).op := by
-  show (BigFppfOver.structureSheaf B S hS).obj.map
+  change (BigFppfOver.structureSheaf B S hS).obj.map
       ((eqToHom (etaleChartToFibred_comp B S hS p r eU f hf)).app W).op = _
   rw [eqToHom_app]
 
@@ -267,9 +267,9 @@ with coefficient homomorphism `AlgebraicGeometry.Space.etaleChartStructureHom`. 
 noncomputable def etaleRestrictedModuleInverseImage (hp : p.IsFiberedInGroupoids)
     (hr : r.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f)
-    (ℱ : inheritedEtaleModules B S hS r hr) : Modules.{u, m} B S hS U.1 U.2 :=
+    (ℱ : inheritedEtaleModules B S hS r hr) : Modules.{u, m} B S hS U.obj U.property :=
   haveI := etaleChartToFibred_isContinuous B S hS p r hp eU f hf
   (SheafOfModules.pushforward
     (etaleChartStructureHom B S hS p r hp hr eU f hf)).obj ℱ
@@ -280,13 +280,13 @@ the object `f(u_U W)` of `𝒳`, with `𝒪_U(W)` acting through
 theorem etaleRestrictedModuleInverseImage_obj (hp : p.IsFiberedInGroupoids)
     (hr : r.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f)
-    (ℱ : inheritedEtaleModules B S hS r hr) (W : SmallEtale B S hS U.1) :
+    (ℱ : inheritedEtaleModules B S hS r hr) (W : SmallEtale B S hS U.obj) :
     (etaleRestrictedModuleInverseImage B S hS p r hp hr eU f hf ℱ).val.obj (op W) =
       (ModuleCat.restrictScalars
           ((etaleChartStructureHom B S hS p r hp hr eU f hf).hom.app (op W)).hom).obj
-        (ℱ.val.obj (op (f.obj ((restrictionFunctor B S hS U.1 p eU).obj W)))) :=
+        (ℱ.val.obj (op (f.obj ((restrictionFunctor B S hS U.obj p eU).obj W)))) :=
   rfl
 
 /-! ### The comparison map of a 2-commutative triangle -/
@@ -295,65 +295,65 @@ section Triangle
 
 variable (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
   (eV : StacksRepresentableCFG.EquivalenceOver q
-    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
   (a : 𝒰 ⥤ 𝒱) (f : 𝒰 ⥤ 𝒳) (g : 𝒱 ⥤ 𝒳)
   (hf : p.IsFibredOneMorphism r f) (hg : q.IsFibredOneMorphism r g)
   (φ : a ⋙ g ≅ f) (aSpace : U ⟶ V)
-  (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
+  (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
 
 /-- For every morphism `aSpace : U ⟶ V` of algebraic spaces there is a 1-morphism `𝒰 ⥤ 𝒱`
 which is, through the presentations `AlgebraicGeometry.Space.schemeChartFunctor`,
 postcomposition with `aSpace`. -/
 theorem exists_comparisonChartFunctorIso (aSpace : U ⟶ V)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (eV : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (V.1 ⋙ typeToCat)).p) :
-    ∃ a : 𝒰 ⥤ 𝒱, Nonempty (schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV) :=
-  ⟨(schemeChartFunctor B S hS U.1 p eU).inv ⋙
-      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV,
+      (presheafOfCategories (V.obj ⋙ typeToCat)).p) :
+    ∃ a : 𝒰 ⥤ 𝒱, Nonempty (schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV) :=
+  ⟨(schemeChartFunctor B S hS U.obj p eU).inv ⋙
+      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV,
     ⟨(Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (schemeChartFunctor B S hS U.1 p eU).asEquivalence.unitIso.symm _⟩⟩
+      Functor.isoWhiskerRight (schemeChartFunctor B S hS U.obj p eU).asEquivalence.unitIso.symm _⟩⟩
 
 /-- The morphism `a(u_U W) ⟶ u_V V'` of `𝒱` attached to a commutative diagram of étale scheme
 charts over `aSpace : U ⟶ V`: the identification `ha` of `a(u_U W)` with the chart
 `W ⟶ U ⟶ V` of `V`, followed by the vertical morphism `W ⟶ V'` as a morphism of charts of `V`. -/
 noncomputable def comparisonChartHom
-    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom) :
-    a.obj ((restrictionFunctor B S hS U.1 p eU).obj d.U) ⟶
-      (restrictionFunctor B S hS V.1 q eV).obj d.V :=
-  ha.hom.app d.U.1 ≫
-    (schemeChartFunctor B S hS V.1 q eV).map (CostructuredArrow.homMk d.g d.comm.symm)
+    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom) :
+    a.obj ((restrictionFunctor B S hS U.obj p eU).obj d.U) ⟶
+      (restrictionFunctor B S hS V.obj q eV).obj d.V :=
+  ha.hom.app d.U.obj ≫
+    (schemeChartFunctor B S hS V.obj q eV).map (CostructuredArrow.homMk d.g d.comm.symm)
 
 /-- The morphisms of `AlgebraicGeometry.Space.comparisonChartHom` are compatible with
 simultaneous étale restriction of the two charts of a diagram. -/
 theorem comparisonChartHom_naturality
-    (d d' : ChartDiagram B S hS U.1 V.1 aSpace.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
-    (hij : (SmallEtale.toOver B S hS U.1).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS V.1).map j) :
+    (d d' : ChartDiagram B S hS U.obj V.obj aSpace.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
+    (hij : (SmallEtale.toOver B S hS U.obj).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS V.obj).map j) :
     comparisonChartHom B S hS p q eU eV a aSpace ha d' ≫
-        (restrictionFunctor B S hS V.1 q eV).map j =
-      a.map ((restrictionFunctor B S hS U.1 p eU).map i) ≫
+        (restrictionFunctor B S hS V.obj q eV).map j =
+      a.map ((restrictionFunctor B S hS U.obj p eU).map i) ≫
         comparisonChartHom B S hS p q eU eV a aSpace ha d := by
   have hc : (CostructuredArrow.homMk d'.g d'.comm.symm :
-        (CostructuredArrow.map aSpace.hom).obj d'.U.1 ⟶ d'.V.1) ≫
-          (SmallEtale.inclusion B S hS V.1).map j =
-      (CostructuredArrow.map aSpace.hom).map ((SmallEtale.inclusion B S hS U.1).map i) ≫
+        (CostructuredArrow.map aSpace.hom).obj d'.U.obj ⟶ d'.V.obj) ≫
+          (SmallEtale.inclusion B S hS V.obj).map j =
+      (CostructuredArrow.map aSpace.hom).map ((SmallEtale.inclusion B S hS U.obj).map i) ≫
         CostructuredArrow.homMk d.g d.comm.symm :=
     CostructuredArrow.hom_ext _ _ hij.symm
-  have hnatha : a.map ((schemeChartFunctor B S hS U.1 p eU).map
-          ((SmallEtale.inclusion B S hS U.1).map i)) ≫ ha.hom.app d.U.1 =
-      ha.hom.app d'.U.1 ≫ (schemeChartFunctor B S hS V.1 q eV).map
-        ((CostructuredArrow.map aSpace.hom).map ((SmallEtale.inclusion B S hS U.1).map i)) :=
+  have hnatha : a.map ((schemeChartFunctor B S hS U.obj p eU).map
+          ((SmallEtale.inclusion B S hS U.obj).map i)) ≫ ha.hom.app d.U.obj =
+      ha.hom.app d'.U.obj ≫ (schemeChartFunctor B S hS V.obj q eV).map
+        ((CostructuredArrow.map aSpace.hom).map ((SmallEtale.inclusion B S hS U.obj).map i)) :=
     ha.hom.naturality _
-  show (ha.hom.app d'.U.1 ≫ _) ≫ (schemeChartFunctor B S hS V.1 q eV).map
-      ((SmallEtale.inclusion B S hS V.1).map j) =
-    a.map ((schemeChartFunctor B S hS U.1 p eU).map
-      ((SmallEtale.inclusion B S hS U.1).map i)) ≫ ha.hom.app d.U.1 ≫ _
+  change (ha.hom.app d'.U.obj ≫ _) ≫ (schemeChartFunctor B S hS V.obj q eV).map
+      ((SmallEtale.inclusion B S hS V.obj).map j) =
+    a.map ((schemeChartFunctor B S hS U.obj p eU).map
+      ((SmallEtale.inclusion B S hS U.obj).map i)) ≫ ha.hom.app d.U.obj ≫ _
   rw [Category.assoc, ← Functor.map_comp, hc, Functor.map_comp, ← Category.assoc,
     ← hnatha, Category.assoc]
 
@@ -363,23 +363,23 @@ map: on the diagram with charts `W` of `U` and `V'` of `V` and vertical morphism
 `a(u_U W) ⟶ u_V V'` of `AlgebraicGeometry.Space.comparisonChartHom` and the 2-morphism `φ`. -/
 noncomputable def comparisonFMap
     (ℱ : Sheaf (BigFppfOver.associatedTopology B S hS r .etale) (Type u)) :
-    FMap B S hS U.1 V.1 aSpace.hom
+    FMap B S hS U.obj V.obj aSpace.hom
       (etaleRestrictedInverseImage B S hS p r hp eU f hf ℱ).obj
       (etaleRestrictedInverseImage B S hS q r hq eV g hg ℱ).obj where
-  app d := ℱ.obj.map (φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d.U) ≫
+  app d := ℱ.obj.map (φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d.U) ≫
     g.map (comparisonChartHom B S hS p q eU eV a aSpace ha d)).op
   naturality d d' i j hij s := by
-    have hnat : f.map ((restrictionFunctor B S hS U.1 p eU).map i) ≫
-          φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d.U) =
-        φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d'.U) ≫
-          g.map (a.map ((restrictionFunctor B S hS U.1 p eU).map i)) :=
+    have hnat : f.map ((restrictionFunctor B S hS U.obj p eU).map i) ≫
+          φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d.U) =
+        φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d'.U) ≫
+          g.map (a.map ((restrictionFunctor B S hS U.obj p eU).map i)) :=
       φ.inv.naturality _
     have hch := comparisonChartHom_naturality B S hS p q eU eV a aSpace ha d d' i j hij
-    have key : (φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d'.U) ≫
+    have key : (φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d'.U) ≫
           g.map (comparisonChartHom B S hS p q eU eV a aSpace ha d')) ≫
-            g.map ((restrictionFunctor B S hS V.1 q eV).map j) =
-        f.map ((restrictionFunctor B S hS U.1 p eU).map i) ≫
-          φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d.U) ≫
+            g.map ((restrictionFunctor B S hS V.obj q eV).map j) =
+        f.map ((restrictionFunctor B S hS U.obj p eU).map i) ≫
+          φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d.U) ≫
             g.map (comparisonChartHom B S hS p q eU eV a aSpace ha d) := by
       rw [Category.assoc, ← Functor.map_comp, hch, Functor.map_comp, ← Category.assoc,
         ← hnat, Category.assoc]
@@ -388,10 +388,10 @@ noncomputable def comparisonFMap
 /-- The map of sections of `AlgebraicGeometry.Space.comparisonFMap` at a diagram of charts. -/
 theorem comparisonFMap_app
     (ℱ : Sheaf (BigFppfOver.associatedTopology B S hS r .etale) (Type u))
-    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom)
+    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom)
     (s : (etaleRestrictedInverseImage B S hS q r hq eV g hg ℱ).obj.obj (op d.V)) :
     (comparisonFMap B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha ℱ).app d s =
-      ℱ.obj.map (φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d.U) ≫
+      ℱ.obj.map (φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d.U) ≫
         g.map (comparisonChartHom B S hS p q eU eV a aSpace ha d)).op s :=
   rfl
 
@@ -445,17 +445,17 @@ theorem comparisonAlgebraicSpaces_adjoint
 /-- The morphism `f(u_U W) ⟶ g(u_V V')` of `𝒳` attached to a diagram of étale scheme charts:
 the 2-morphism `φ` followed by the image under `g` of the morphism of charts of `V` that the
 commutative square provides. -/
-noncomputable def comparisonMorphism (d : ChartDiagram B S hS U.1 V.1 aSpace.hom) :
-    f.obj ((restrictionFunctor B S hS U.1 p eU).obj d.U) ⟶
-      g.obj ((restrictionFunctor B S hS V.1 q eV).obj d.V) :=
-  φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d.U) ≫
+noncomputable def comparisonMorphism (d : ChartDiagram B S hS U.obj V.obj aSpace.hom) :
+    f.obj ((restrictionFunctor B S hS U.obj p eU).obj d.U) ⟶
+      g.obj ((restrictionFunctor B S hS V.obj q eV).obj d.V) :=
+  φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d.U) ≫
     g.map (comparisonChartHom B S hS p q eU eV a aSpace ha d)
 
 /-- On sections over a diagram of charts, `AlgebraicGeometry.Space.comparisonFMap` is
 restriction along `AlgebraicGeometry.Space.comparisonMorphism`. -/
 theorem comparisonFMap_app_comparisonMorphism
     (ℱ : Sheaf (BigFppfOver.associatedTopology B S hS r .etale) (Type u))
-    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom)
+    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom)
     (s : (etaleRestrictedInverseImage B S hS q r hq eV g hg ℱ).obj.obj (op d.V)) :
     (comparisonFMap B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha ℱ).app d s =
       ℱ.obj.map (comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d).op s :=
@@ -463,20 +463,20 @@ theorem comparisonFMap_app_comparisonMorphism
 
 /-- The morphism of scheme charts of `V`, from the chart `W ⟶ U ⟶ V` to the chart `V'`, which
 the commutative square of a diagram of étale scheme charts provides. -/
-def chartDiagramChartHom (d : ChartDiagram B S hS U.1 V.1 aSpace.hom) :
-    (CostructuredArrow.map aSpace.hom).obj d.U.1 ⟶ d.V.1 :=
+def chartDiagramChartHom (d : ChartDiagram B S hS U.obj V.obj aSpace.hom) :
+    (CostructuredArrow.map aSpace.hom).obj d.U.obj ⟶ d.V.obj :=
   CostructuredArrow.homMk d.g d.comm.symm
 
 /-- The morphism of scheme charts of `AlgebraicGeometry.Space.chartDiagramChartHom` lies over
 the vertical morphism of schemes of the diagram. -/
-theorem proj_map_chartDiagramChartHom (d : ChartDiagram B S hS U.1 V.1 aSpace.hom) :
-    (CostructuredArrow.proj yoneda V.1).map (chartDiagramChartHom B S hS aSpace d) = d.g :=
+theorem proj_map_chartDiagramChartHom (d : ChartDiagram B S hS U.obj V.obj aSpace.hom) :
+    (CostructuredArrow.proj yoneda V.obj).map (chartDiagramChartHom B S hS aSpace d) = d.g :=
   rfl
 
 variable (hr : r.IsFiberedInGroupoids)
   (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ.inv.app X))
-  (hab : ∀ Z : CostructuredArrow yoneda U.1,
-    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+  (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
       (ha.hom.app Z))
 
 include hg hr hφ hab
@@ -484,25 +484,25 @@ include hg hr hφ hab
 omit hr in
 /-- The morphism `AlgebraicGeometry.Space.comparisonMorphism` lies over the vertical morphism
 `d.g` of schemes of its chart diagram. -/
-theorem isHomLift_comparisonMorphism (d : ChartDiagram B S hS U.1 V.1 aSpace.hom) :
+theorem isHomLift_comparisonMorphism (d : ChartDiagram B S hS U.obj V.obj aSpace.hom) :
     r.IsHomLift d.g (comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d) := by
-  have : (CostructuredArrow.proj yoneda V.1).IsHomLift d.g
+  have : (CostructuredArrow.proj yoneda V.obj).IsHomLift d.g
       (chartDiagramChartHom B S hS aSpace d) :=
-    IsHomLift.map (CostructuredArrow.proj yoneda V.1) (chartDiagramChartHom B S hS aSpace d)
-  have : q.IsHomLift d.g ((schemeChartFunctor B S hS V.1 q eV).map
+    IsHomLift.map (CostructuredArrow.proj yoneda V.obj) (chartDiagramChartHom B S hS aSpace d)
+  have : q.IsHomLift d.g ((schemeChartFunctor B S hS V.obj q eV).map
       (chartDiagramChartHom B S hS aSpace d)) :=
-    Functor.isHomLift_map_of_comp_eq (schemeChartFunctor_comp B S hS V.1 q eV) d.g _
-  have := hab d.U.1
-  have := hφ ((restrictionFunctor B S hS U.1 p eU).obj d.U)
+    Functor.isHomLift_map_of_comp_eq (schemeChartFunctor_comp B S hS V.obj q eV) d.g _
+  have := hab d.U.obj
+  have := hφ ((restrictionFunctor B S hS U.obj p eU).obj d.U)
   have : q.IsHomLift d.g (comparisonChartHom B S hS p q eU eV a aSpace ha d) :=
     IsHomLift.comp_lift_id_left' q
-      (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj d.U.1)))
-      (ha.hom.app d.U.1) d.g
-      ((schemeChartFunctor B S hS V.1 q eV).map (chartDiagramChartHom B S hS aSpace d))
+      (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj d.U.obj)))
+      (ha.hom.app d.U.obj) d.g
+      ((schemeChartFunctor B S hS V.obj q eV).map (chartDiagramChartHom B S hS aSpace d))
   have := hg.map_isHomLift d.g (comparisonChartHom B S hS p q eU eV a aSpace ha d)
   exact IsHomLift.comp_lift_id_left' r
-    (r.obj (f.obj ((restrictionFunctor B S hS U.1 p eU).obj d.U)))
-    (φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d.U)) d.g
+    (r.obj (f.obj ((restrictionFunctor B S hS U.obj p eU).obj d.U)))
+    (φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d.U)) d.g
     (g.map (comparisonChartHom B S hS p q eU eV a aSpace ha d))
 
 /-- Pullback of regular functions along `AlgebraicGeometry.Space.comparisonMorphism` is
@@ -510,9 +510,9 @@ pullback along the vertical morphism `d.g` of the chart diagram: the two structu
 identifications `AlgebraicGeometry.Space.etaleChartStructureHom`, for `U` and for `V`, and
 pullback along the comparison morphism and along `d.g`, form a commutative square. -/
 theorem structureSheaf_map_comparisonMorphism
-    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom)
+    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom)
     (ρ : ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS V.1 V.2).O)).obj.obj (op d.V)) :
+      (smallEtaleRingedSite B S hS V.obj V.property).O)).obj.obj (op d.V)) :
     (FibredSite.ringStructureSheafCore B S hS r hr .etale).obj.map
         (comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d).op
         ((etaleChartStructureHom B S hS q r hq hr eV g hg).hom.app (op d.V) ρ) =
@@ -529,7 +529,7 @@ theorem structureSheaf_map_comparisonMorphism
     (eqToHom (Functor.congr_obj (etaleChartToFibred_comp B S hS p r eU f hf) d.U))
     d.g ρ).symm
   exact congrArg (fun m : (etaleChartToFibred B S hS p eU f ⋙ r).obj d.U ⟶
-      (SmallEtale.toOver B S hS V.1).obj d.V =>
+      (SmallEtale.toOver B S hS V.obj).obj d.V =>
     (BigFppfOver.structureSheaf B S hS).obj.map m.op ρ) key
 
 /-- The module analogue of `AlgebraicGeometry.Space.comparisonFMap`: on a diagram of étale
@@ -541,15 +541,15 @@ noncomputable def moduleComparisonFMap (ℱ : inheritedEtaleModules B S hS r hr)
       (etaleRestrictedModuleInverseImage B S hS q r hq hr eV g hg ℱ) where
   app d s := ℱ.val.map (comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d).op s
   naturality d d' i j hij s := by
-    have hnat : f.map ((restrictionFunctor B S hS U.1 p eU).map i) ≫
-          φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d.U) =
-        φ.inv.app ((restrictionFunctor B S hS U.1 p eU).obj d'.U) ≫
-          g.map (a.map ((restrictionFunctor B S hS U.1 p eU).map i)) :=
+    have hnat : f.map ((restrictionFunctor B S hS U.obj p eU).map i) ≫
+          φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d.U) =
+        φ.inv.app ((restrictionFunctor B S hS U.obj p eU).obj d'.U) ≫
+          g.map (a.map ((restrictionFunctor B S hS U.obj p eU).map i)) :=
       φ.inv.naturality _
     have hch := comparisonChartHom_naturality B S hS p q eU eV a aSpace ha d d' i j hij
     have key : comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d' ≫
-          g.map ((restrictionFunctor B S hS V.1 q eV).map j) =
-        f.map ((restrictionFunctor B S hS U.1 p eU).map i) ≫
+          g.map ((restrictionFunctor B S hS V.obj q eV).map j) =
+        f.map ((restrictionFunctor B S hS U.obj p eU).map i) ≫
           comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d := by
       change (φ.inv.app _ ≫ g.map (comparisonChartHom B S hS p q eU eV a aSpace ha d')) ≫ _ =
         _ ≫ φ.inv.app _ ≫ g.map (comparisonChartHom B S hS p q eU eV a aSpace ha d)
@@ -569,7 +569,7 @@ noncomputable def moduleComparisonFMap (ℱ : inheritedEtaleModules B S hS r hr)
 /-- The map of sections of `AlgebraicGeometry.Space.moduleComparisonFMap` at a diagram of
 charts: restriction of sections of `ℱ` along `AlgebraicGeometry.Space.comparisonMorphism`. -/
 theorem moduleComparisonFMap_app (ℱ : inheritedEtaleModules B S hS r hr)
-    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom)
+    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom)
     (s : (etaleRestrictedModuleInverseImage B S hS q r hq hr eV g hg ℱ).val.obj (op d.V)) :
     (moduleComparisonFMap B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha hr hφ hab ℱ).app d s =
       ℱ.val.map (comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d).op s :=

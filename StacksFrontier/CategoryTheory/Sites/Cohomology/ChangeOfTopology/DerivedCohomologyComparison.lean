@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.DerivedGlobalSections
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.DerivedUnitCommShift
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The change-of-topology map on hypercohomology

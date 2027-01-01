@@ -45,7 +45,7 @@ namespace AddCommGrpCat
 it carries the generator labelled by `y` to the summand of `1` labelled by `y`. -/
 theorem freeIsoFreeIntModule_hom_app_of (Y : Type u) (y : Y) :
     AddCommGrpCat.Hom.hom (AddCommGrpCat.freeIsoFreeIntModule.{u}.hom.app Y)
-        (FreeAbelianGroup.of y) = Finsupp.single y 1 :=
+        (FreeAddCommGroup.of y) = Finsupp.single y 1 :=
   congrArg (fun f => f y) (CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app
     AddCommGrpCat.adj AddCommGrpCat.freeIntModuleAdj Y)
 
@@ -53,13 +53,13 @@ theorem freeIsoFreeIntModule_hom_app_of (Y : Type u) (y : Y) :
 summand of `1` labelled by `y` to the generator labelled by `y`. -/
 theorem freeIsoFreeIntModule_inv_app_single (Y : Type u) (y : Y) :
     AddCommGrpCat.Hom.hom (AddCommGrpCat.freeIsoFreeIntModule.{u}.inv.app Y)
-        (Finsupp.single y 1) = FreeAbelianGroup.of y := by
+        (Finsupp.single y 1) = FreeAddCommGroup.of y := by
   have hc : AddCommGrpCat.Hom.hom (AddCommGrpCat.freeIsoFreeIntModule.{u}.hom.app Y ≫
-        AddCommGrpCat.freeIsoFreeIntModule.{u}.inv.app Y) (FreeAbelianGroup.of y) =
-      FreeAbelianGroup.of y :=
+        AddCommGrpCat.freeIsoFreeIntModule.{u}.inv.app Y) (FreeAddCommGroup.of y) =
+      FreeAddCommGroup.of y :=
     congrArg
       (fun k : AddCommGrpCat.free.{u}.obj Y ⟶ AddCommGrpCat.free.{u}.obj Y =>
-        AddCommGrpCat.Hom.hom k (FreeAbelianGroup.of y))
+        AddCommGrpCat.Hom.hom k (FreeAddCommGroup.of y))
       (Iso.hom_inv_id_app AddCommGrpCat.freeIsoFreeIntModule.{u} Y)
   refine Eq.trans ?_ hc
   exact congrArg
@@ -95,9 +95,9 @@ presheaf carries the generator labelled by a section `x` of `E` to the basis ele
 theorem freeObjToFreeAbIso_hom_app_freeMk (E : Cᵒᵖ ⥤ Type u) (X : Cᵒᵖ) (x : E.obj X) :
     AddCommGrpCat.Hom.hom ((freeObjToFreeAbIso (C := C) E).hom.app X)
         (ModuleCat.freeMk (R := ((intRingPresheaf C).obj X : Type u)) x) =
-      (FreeAbelianGroup.of x : (((E ⋙ AddCommGrpCat.free.{u}).obj X : AddCommGrpCat.{u}) :
+      (FreeAddCommGroup.of x : (((E ⋙ AddCommGrpCat.free.{u}).obj X : AddCommGrpCat.{u}) :
         Type u)) := by
-  show AddCommGrpCat.Hom.hom (AddCommGrpCat.freeIsoFreeIntModule.{u}.inv.app (E.obj X))
+  change AddCommGrpCat.Hom.hom (AddCommGrpCat.freeIsoFreeIntModule.{u}.inv.app (E.obj X))
       (Finsupp.single x (1 : ULift.{u} ℤ)) = _
   exact AddCommGrpCat.freeIsoFreeIntModule_inv_app_single (E.obj X) x
 
@@ -108,12 +108,12 @@ namespace CategoryTheory.SimplicialSiteSituation
 open Stacks.DerivedTensor.AbelianSheaves Stacks.SheafOfModules.Tensor PresheafOfModules
 
 /-- The unit exhibiting the tensor product of two sheaves of modules over the constant integers
-on the total site as the sheafification of the objectwise tensor product of their underlying
-presheaves. -/
+on the total site as the (sealed) sheafification of the objectwise tensor product of their
+underlying presheaves. -/
 noncomputable abbrev tensorSheafificationUnitInt (S : SimplicialSiteSituation.{u})
     (F G : SheafOfModules.{u} (intRings S.totalTopology)) :=
-  (PresheafOfModules.sheafificationAdjunction
-    (𝟙 (intRings S.totalTopology).obj)).unit.app (PresheafOfModules.tensorObj F.val G.val)
+  (sheafificationForgetAdjunction (intRingSheaf S.totalTopology)).unit.app
+    (PresheafOfModules.tensorObj F.val G.val)
 
 /-- The tensor product of two maps of sheaves of modules over the constant integers commutes with
 the sheafification units of `tensorSheafificationUnitInt`. -/
@@ -127,7 +127,7 @@ theorem tensorSheaf_map_unit_int (S : SimplicialSiteSituation.{u})
       (Hom.app (PresheafOfModules.tensorHom f.val g.val) U z) := by
   rw [Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map]
   exact (congrArg (fun k => Hom.app k U z)
-    ((PresheafOfModules.sheafificationAdjunction (𝟙 (intRings S.totalTopology).obj)).unit.naturality
+    ((sheafificationForgetAdjunction (intRingSheaf S.totalTopology)).unit.naturality
       (PresheafOfModules.tensorHom f.val g.val))).symm
 
 /-- `tensorSheaf_map_unit_int` for the action of the tensor product on a map of the first
@@ -142,7 +142,7 @@ theorem tensorSheaf_mapLeft_unit_int (S : SimplicialSiteSituation.{u})
     Hom.app (tensorSheafificationUnitInt S F' G) U
       (Hom.app (PresheafOfModules.tensorHom f.val (𝟙 G.val)) U z) :=
   (congrArg (fun k => Hom.app k U z)
-    ((PresheafOfModules.sheafificationAdjunction (𝟙 (intRings S.totalTopology).obj)).unit.naturality
+    ((sheafificationForgetAdjunction (intRingSheaf S.totalTopology)).unit.naturality
       (PresheafOfModules.tensorHom f.val (𝟙 G.val)))).symm
 
 variable (S : SimplicialSiteSituation.{u})
@@ -156,13 +156,13 @@ attribute [local instance] hasSheafifyTotal
 carries the basis element to `1`. -/
 theorem pointFreeAbIso_hom_app_of (X : S.totalCategoryᵒᵖ) :
     AddCommGrpCat.Hom.hom ((pointFreeAbIso S).hom.app X)
-        (FreeAbelianGroup.of (PUnit.unit : PUnit.{u+1})) = ULift.up 1 := by
-  show AddCommGrpCat.Hom.hom (freeUnitIntegerIso'.{u}).hom
+        (FreeAddCommGroup.of (PUnit.unit : PUnit.{u+1})) = ULift.up 1 := by
+  change AddCommGrpCat.Hom.hom (freeUnitIntegerIso'.{u}).hom
       (AddCommGrpCat.Hom.hom ((freeAbPresheafConstIso' S.totalCategory).hom.app X)
-        (FreeAbelianGroup.of (PUnit.unit : PUnit.{u+1}))) = _
-  show ((FreeAbelianGroup.uniqueEquiv PUnit.{u + 1}).trans AddEquiv.ulift.symm)
-    (FreeAbelianGroup.of PUnit.unit) = _
-  simp [FreeAbelianGroup.uniqueEquiv, FreeAbelianGroup.lift_apply_of]
+        (FreeAddCommGroup.of (PUnit.unit : PUnit.{u+1}))) = _
+  change ((FreeAddCommGroup.uniqueEquiv PUnit.{u + 1}).trans AddEquiv.ulift.symm)
+    (FreeAddCommGroup.of PUnit.unit) = _
+  simp [FreeAddCommGroup.uniqueEquiv, FreeAddCommGroup.lift_apply_of]
   rfl
 
 /-! ### The presheaf-level tail of the copower chain -/
@@ -199,7 +199,7 @@ theorem chainTail_app (F : Sheaf S.totalTopology Ab.{u}) (V : S.totalCategoryᵒ
           (AddCommGrpCat.Hom.hom ((barCounitIso S F).inv.app V) x :
             ((barRestrict S F).obj V : Type u)) :
         ((tensorObj (freeObj (pointPresheaf S)) (barRestrict S F)).obj V : Type u))) := by
-  show AddCommGrpCat.Hom.hom
+  change AddCommGrpCat.Hom.hom
       ((freeTensorCopowerIso (pointPresheaf S) (intPresheaf S) (barRestrict S F)).inv.app V)
       (AddCommGrpCat.Hom.hom
         ((copowerPresheafMap (pointPresheaf S) (barCounitIso S F).inv).app V)
@@ -284,7 +284,7 @@ theorem functor_map_pointUnitComparison :
 theorem intSheafScalars_app_one (V : S.totalCategoryᵒᵖ) :
     AddCommGrpCat.Hom.hom ((intSheafScalars S.totalTopology).app V) (1 : ULift.{u} ℤ) =
       (1 : ((intRings S.totalTopology).obj.obj V : Type u)) := by
-  show RingCat.Hom.hom ((intRingSheafScalars S.totalTopology).app V) (1 : ULift.{u} ℤ) = 1
+  change RingCat.Hom.hom ((intRingSheafScalars S.totalTopology).app V) (1 : ULift.{u} ℤ) = 1
   exact map_one _
 
 /-- The identification of the constant sheaf `ℤ` with the structure sheaf is the sheafification
@@ -314,7 +314,7 @@ theorem pointIntegerIso_hom_app_unit_freeMk (V : S.totalCategoryᵒᵖ) :
         ((toSheafify S.totalTopology
           ((Functor.const S.totalCategoryᵒᵖ).obj (AddCommGrpCat.of (ULift.{u} ℤ)))).app V)
         (1 : ULift.{u} ℤ) := by
-  show AddCommGrpCat.Hom.hom ((sheafifyMap S.totalTopology (pointFreeAbIso S).hom).app V)
+  change AddCommGrpCat.Hom.hom ((sheafifyMap S.totalTopology (pointFreeAbIso S).hom).app V)
       (AddCommGrpCat.Hom.hom
         ((sheafifyMap S.totalTopology
           (freeObjToFreeAbIso (C := S.totalCategory) (pointPresheaf S)).hom).app V)
@@ -481,7 +481,7 @@ theorem unitTensorIsoAux_inv_app (F : Sheaf S.totalTopology Ab.{u}) (V : S.total
             (PUnit.unit : PUnit.{u+1}))) ⊗ₜ
           (AddCommGrpCat.Hom.hom ((barCounitIso S F).inv.app V) x :
             ((barRestrict S F).obj V : Type u))) := by
-  show Hom.app (pointTensorIso S F).inv.val V
+  change Hom.app (pointTensorIso S F).inv.val V
       (AddCommGrpCat.Hom.hom ((sheafifyMap S.totalTopology
           (freeTensorCopowerIso (pointPresheaf S) (intPresheaf S) (barRestrict S F)).inv).app V)
         (AddCommGrpCat.Hom.hom ((sheafifyMap S.totalTopology
@@ -509,7 +509,7 @@ theorem monoidalUnitLeftIsoAux_inv_app (F : Sheaf S.totalTopology Ab.{u})
             (1 : ((intRings S.totalTopology).obj.obj V : Type u)) ⊗ₜ
           (AddCommGrpCat.Hom.hom ((barCounitIso S F).inv.app V) x :
             ((barRestrict S F).obj V : Type u))) := by
-  show Hom.app (((sheafTensor.{u, u, u, u, u} (intRingSheaf S.totalTopology)).map
+  change Hom.app (((sheafTensor.{u, u, u, u, u} (intRingSheaf S.totalTopology)).map
         (totalIntegerModuleIsoUnit S).inv).app (barModule S F)).val V
       (Hom.app (@MonoidalCategoryStruct.leftUnitor _ _
           (SheafOfModules.monoidalCategorySheafTensor

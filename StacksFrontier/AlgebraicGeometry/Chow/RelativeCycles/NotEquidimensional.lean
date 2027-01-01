@@ -659,7 +659,7 @@ fibre is the prime cycle of `ξ`: coefficient one at `ξ` and zero elsewhere. -/
 private theorem fiberSubschemeCycle_integralComponentAt_apply {Y S : Scheme.{u}} (f : Y ⟶ S)
     [LocallyOfFiniteType f] (s : S) (r : ℕ) (ξ x : f.fiber s)
     (hξ : fiberPointDimension f s ξ = (r : ℤ)) :
-    (fiberSubschemeCycle f s r (integralComponentAt ξ)).1 x =
+    (fiberSubschemeCycle f s r (integralComponentAt ξ)).val x =
       if x = ξ then (1 : ℤ) else 0 := by
   classical
   by_cases hx : x = ξ
@@ -802,7 +802,7 @@ private theorem specializationIntegralCycle_sectionFiberPoint (σ : Spec (.of R)
     [IsClosedImmersion σ] (hσ : σ ≫ f = 𝟙 _)
     (x : f.fiber (IsLocalRing.closedPoint R)) :
     (specializationIntegralCycle f 0
-          (sectionFiberPoint f σ hσ (genericPoint (Spec (.of R))))).1 x =
+          (sectionFiberPoint f σ hσ (genericPoint (Spec (.of R))))).val x =
       if x = sectionFiberPoint f σ hσ (IsLocalRing.closedPoint R) then (1 : ℤ) else 0 := by
   have hclosure : specializationClosure f
       (sectionFiberPoint f σ hσ (genericPoint (Spec (.of R)))) = σ.ker := by
@@ -822,7 +822,7 @@ private theorem specializationIntegralCycle_sectionFiberPoint (σ : Spec (.of R)
       ker_eq_integralComponentAt]
     rfl
   change (fiberSubschemeCycle f (IsLocalRing.closedPoint R) 0 (specializationSpecialFibre f
-    (sectionFiberPoint f σ hσ (genericPoint (Spec (.of R)))))).1 x = _
+    (sectionFiberPoint f σ hσ (genericPoint (Spec (.of R)))))).val x = _
   rw [hfibre]
   exact fiberSubschemeCycle_integralComponentAt_apply f _ 0 _ x
     (by simpa using sectionFiberPoint_relativeDimension f σ hσ (IsLocalRing.closedPoint R))
@@ -882,9 +882,9 @@ private theorem integralGenericCycle_sub_apply
   classical
   apply Function.locallyFinsuppWithin.ext
   intro x
-  change (integralGenericCycle f 0 p).1 x - (integralGenericCycle f 0 q).1 x = _
-  change (fiberSubschemeCycle f (genericPoint (Spec (.of R))) 0 (integralComponentAt p)).1 x -
-    (fiberSubschemeCycle f (genericPoint (Spec (.of R))) 0 (integralComponentAt q)).1 x = _
+  change (integralGenericCycle f 0 p).val x - (integralGenericCycle f 0 q).val x = _
+  change (fiberSubschemeCycle f (genericPoint (Spec (.of R))) 0 (integralComponentAt p)).val x -
+    (fiberSubschemeCycle f (genericPoint (Spec (.of R))) 0 (integralComponentAt q)).val x = _
   rw [fiberSubschemeCycle_integralComponentAt_apply f _ 0 p x (by simpa using hp),
     fiberSubschemeCycle_integralComponentAt_apply f _ 0 q x (by simpa using hq),
     twoPointCycle_apply]
@@ -935,7 +935,7 @@ private theorem baseChangeFamily_eq_twoPointCycle {Y S T : Scheme.{u}} (f : Y �
           ((pullback.snd f g).fiberToSpecResidueField t)
           ((integralComponentAt z).comap m).subschemeι 0 x =
         if x = z' then (1 : ℤ) else 0 := by
-    change (fiberSubschemeCycle (pullback.snd f g) t 0 ((integralComponentAt z).comap m)).1 x = _
+    change (fiberSubschemeCycle (pullback.snd f g) t 0 ((integralComponentAt z).comap m)).val x = _
     rw [hI]
     exact fiberSubschemeCycle_integralComponentAt_apply (pullback.snd f g) t 0 z' x
       (by simpa using hdim)
@@ -1445,9 +1445,9 @@ theorem isRelativeCycle_exampleFamily (k : Type u) [Field k] :
       rw [show p = sectionFiberPoint (pullback.snd (projection k) g) σ hσ η from (hpσ η hy).symm,
         show q = sectionFiberPoint (pullback.snd (projection k) g) τ hτ η from (hqτ η hy).symm]
       change (specializationIntegralCycle (pullback.snd (projection k) g) 0
-          (sectionFiberPoint (pullback.snd (projection k) g) σ hσ η)).1 x -
+          (sectionFiberPoint (pullback.snd (projection k) g) σ hσ η)).val x -
         (specializationIntegralCycle (pullback.snd (projection k) g) 0
-          (sectionFiberPoint (pullback.snd (projection k) g) τ hτ η)).1 x = _
+          (sectionFiberPoint (pullback.snd (projection k) g) τ hτ η)).val x = _
       rw [specializationIntegralCycle_sectionFiberPoint _ σ hσ x,
         specializationIntegralCycle_sectionFiberPoint _ τ hτ x, hpσ s hys, hqτ s hys,
         ← twoPointCycle_apply, ← baseChange_exampleFamily_apply k g s (hne s hys)]

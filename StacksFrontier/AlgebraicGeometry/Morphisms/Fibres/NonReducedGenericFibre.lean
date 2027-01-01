@@ -53,7 +53,7 @@ theorem exists_open_forall_not_geometricallyReduced_fiber
   let η' : Y' := genericPoint Y'
   have hη' : IsGenericPoint η' Set.univ := genericPoint_spec Y'
   let q : Y' ⟶ Y := g ≫ V.ι
-  have hηV : η ∈ (V : Set Y) := (hη.mem_open_set_iff V.2).2 (by simpa using hV)
+  have hηV : η ∈ (V : Set Y) := (hη.mem_open_set_iff V.is_open').2 (by simpa using hV)
   have hhomeo : IsHomeomorph g := hguh.universally_isHomeomorph _ _ _ IsPullback.of_id_snd
   have hηrange : η ∈ Set.range q := by
     obtain ⟨z, hz⟩ := hhomeo.surjective ⟨η, hηV⟩
@@ -109,7 +109,7 @@ theorem exists_open_forall_not_geometricallyReduced_fiber
     have hcomm : e.hom ≫ p.fiberToSpecResidueField η' =
         f'.fiberToSpecResidueField η' := by
       dsimp only [e, Scheme.Hom.fiberToSpecResidueField]
-      show e₀.inv ≫ pullback.snd r (pullback.fst p (Y'.fromSpecResidueField η')) ≫
+      change e₀.inv ≫ pullback.snd r (pullback.fst p (Y'.fromSpecResidueField η')) ≫
         pullback.snd p (Y'.fromSpecResidueField η') = _
       calc
         _ = e₀.inv ≫ (pullback.snd r (pullback.fst p (Y'.fromSpecResidueField η')) ≫

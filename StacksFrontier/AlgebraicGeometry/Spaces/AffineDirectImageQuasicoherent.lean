@@ -89,7 +89,7 @@ Stacks 02KG. -/
 def SchemeTargetAffinePushforwardQuasicoherent : Prop :=
   ∀ (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V),
     IsAffineHom B S hS f.hom →
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite →
+      ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite →
         ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite
 
 /-- **Stacks 07U8, the quasi-coherence of the direct image.** Let `f : X ⟶ Y` be an affine
@@ -105,15 +105,15 @@ represented by a scheme of the site, which is the hypothesis h"]
 theorem isQuasicoherentOnSite_modulePushforward_of_isAffineHom
     (h : SchemeTargetAffinePushforwardQuasicoherent B S hS)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
     ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite := by
   rw [isQuasicoherentOnSite_iff_forall_chartModuleRestriction]
   intro U
-  let c : schemeSpace ((SmallEtale.toOver B S hS Y.1).obj U) ⟶ Y :=
+  let c : schemeSpace ((SmallEtale.toOver B S hS Y.obj).obj U) ⟶ Y :=
     chartToSpace B S hS Y U
   have hc : IsEtale B S hS c.hom := isEtale_chartToSpace B S hS Y U
   let X' := AlgebraicSpaces.fiberProduct B S hS c f
-  let f' : X' ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.1).obj U) :=
+  let f' : X' ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.obj).obj U) :=
     ObjectProperty.homMk (pullback.fst c.hom f.hom)
   let i : X' ⟶ X := ObjectProperty.homMk (pullback.snd c.hom f.hom)
   have sq : IsPullback i f' f c := (AlgebraicSpaces.isPullback_fiberProduct B S hS c f).flip
@@ -122,7 +122,7 @@ theorem isQuasicoherentOnSite_modulePushforward_of_isAffineHom
     isAffineHom_of_isPullback ((IsPullback.of_hasPullback c.hom f.hom).flip) hf
   have h1 : ((modulePushforward B S hS f').obj
       ((etaleModulePullback B S hS i hiEt).obj F)).IsQuasicoherentOnSite :=
-    h ((SmallEtale.toOver B S hS Y.1).obj U) f' hf' _
+    h ((SmallEtale.toOver B S hS Y.obj).obj U) f' hf' _
       (isQuasicoherentOnSite_etaleModulePullback B S hS i hiEt F hF)
   have h2 : ((etaleModulePullback B S hS c hc).obj
       ((modulePushforward B S hS f).obj F)).IsQuasicoherentOnSite :=
@@ -138,7 +138,7 @@ the general one, so the hypothesis of
 strong as its conclusion. -/
 theorem schemeTargetAffinePushforwardQuasicoherent_of_isAffineHom
     (h : ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y), IsAffineHom B S hS f.hom →
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite →
+      ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite →
         ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite) :
     SchemeTargetAffinePushforwardQuasicoherent B S hS :=
   fun _ _ f hf F hF ↦ h f hf F hF

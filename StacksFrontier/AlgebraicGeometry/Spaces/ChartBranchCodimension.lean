@@ -367,9 +367,9 @@ theorem false_of_branches {T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
       ⟨P.U, P.toSpace, P.surjective, P.etale, by rw [hf]; exact hklft⟩
   -- So its point space is catenary, and sober.
   have hZcat := hcat Z hZ hZdec f hflft
-  have hsober := stacksSober_points_of_isDecentSpace B S hS hZ hZdec
-  have : T0Space (points B S hS Z) := (stacksSober_iff_t0_and_quasiSober.mp hsober).1
-  have : QuasiSober (points B S hS Z) := (stacksSober_iff_t0_and_quasiSober.mp hsober).2
+  have hsober := t0Space_and_quasiSober_points_of_isDecentSpace B S hS hZ hZdec
+  have : T0Space (points B S hS Z) := hsober.1
+  have : QuasiSober (points B S hS Z) := hsober.2
   /- The points of the twisted line, read on the affine line over `V`. -/
   set π := 𝔸(Idx; (BigFppfOver.toScheme B S hS).obj V) ↘ (BigFppfOver.toScheme B S hS).obj V
     with hπ

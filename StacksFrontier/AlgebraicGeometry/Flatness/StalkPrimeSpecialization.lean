@@ -223,7 +223,7 @@ theorem Scheme.eq_of_specializes_of_comap_maximalIdeal {S : Scheme.{u}} {s t : S
     s = t := by
   obtain ⟨_, ⟨V, hV, rfl⟩, htV, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ t) isOpen_univ
-  have hsV : s ∈ V := h.mem_open V.2 htV
+  have hsV : s ∈ V := h.mem_open V.is_open' htV
   let : Algebra Γ(S, V) (S.presheaf.stalk t) := S.presheaf.algebra_section_stalk ⟨t, htV⟩
   let : Algebra Γ(S, V) (S.presheaf.stalk s) := S.presheaf.algebra_section_stalk ⟨s, hsV⟩
   have : IsLocalization.AtPrime (S.presheaf.stalk t) (hV.primeIdealOf ⟨t, htV⟩).asIdeal :=

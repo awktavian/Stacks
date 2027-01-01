@@ -67,26 +67,28 @@ theorem comap_mk_eq_of_formalSpectrumInclusion_eq (_hR : TopologicalRing.IsWeakl
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map b ≫
         formalSpectrumInclusion D (OrderDual.toDual L))
     (v : (BigFppfOver.toScheme B S hS).obj V) :
-    PrimeSpectrum.comap (Ideal.Quotient.mk J.1)
-        (show PrimeSpectrum (R ⧸ J.1) from ((BigFppfOver.toScheme B S hS).map a).base v) =
-      PrimeSpectrum.comap (Ideal.Quotient.mk L.1)
-        (show PrimeSpectrum (R ⧸ L.1) from ((BigFppfOver.toScheme B S hS).map b).base v) := by
+    PrimeSpectrum.comap (Ideal.Quotient.mk J.val)
+        (show PrimeSpectrum (R ⧸ J.val) from ((BigFppfOver.toScheme B S hS).map a).base v) =
+      PrimeSpectrum.comap (Ideal.Quotient.mk L.val)
+        (show PrimeSpectrum (R ⧸ L.val) from ((BigFppfOver.toScheme B S hS).map b).base v) := by
   let M : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    ⟨J.1 ⊓ L.1, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 L.2.1⟩
-  have hMJ : M.1 ≤ J.1 := inf_le_left
-  have hML : M.1 ≤ L.1 := inf_le_right
+    ⟨J.val ⊓ L.val,
+        TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property L.property.1⟩
+  have hMJ : M.val ≤ J.val := inf_le_left
+  have hML : M.val ≤ L.val := inf_le_right
   let _ : Nonempty (OrderDual { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }) :=
     ⟨OrderDual.toDual J⟩
   let _ : IsDirected (OrderDual { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
       (· ≤ ·) :=
-    ⟨fun K₁ K₂ ↦ ⟨OrderDual.toDual ⟨K₁.1 ⊓ K₂.1,
-      TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right K₁.2 K₂.2.1⟩,
-      show K₁.1 ⊓ K₂.1 ≤ K₁.1 from inf_le_left, show K₁.1 ⊓ K₂.1 ≤ K₂.1 from inf_le_right⟩⟩
+    ⟨fun K₁ K₂ ↦ ⟨OrderDual.toDual ⟨K₁.val ⊓ K₂.val,
+      TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right K₁.property K₂.property.1⟩,
+      show K₁.val ⊓ K₂.val ≤ K₁.val from inf_le_left,
+          show K₁.val ⊓ K₂.val ≤ K₂.val from inf_le_right⟩⟩
   let _ : (BigFppfOver.topology B S hS).Subcanonical := bigFppfOver_subcanonical B S hS
   have hmono : Mono (formalSpectrumInclusion D (OrderDual.toDual M)) := by
     refine Sheaf.mono_colimit_ι_of_mono_transition (formalSpectrumDiagram D) (fun K₁ K₂ g ↦ ?_) _
     refine Sheaf.mono_sheafifiedYoneda_map_of_mono_underlying _ (BigFppfOver.toScheme B S hS) _ ?_
-    show Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom g))))
+    change Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom g))))
     have : AlgebraicGeometry.IsClosedImmersion
         (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom g)))) :=
       IsClosedImmersion.spec_of_surjective _ (Ideal.Quotient.factor_surjective (leOfHom g))
@@ -112,9 +114,9 @@ theorem comap_mk_eq_of_formalSpectrumInclusion_eq (_hR : TopologicalRing.IsWeakl
   have hpt := congrArg (fun q ↦ ((BigFppfOver.toScheme B S hS).map q).base v) he
   simp only [Functor.map_comp, Scheme.Hom.comp_apply] at hpt
   change PrimeSpectrum.comap (Ideal.Quotient.factor hMJ)
-      (show PrimeSpectrum (R ⧸ J.1) from ((BigFppfOver.toScheme B S hS).map a).base v) =
+      (show PrimeSpectrum (R ⧸ J.val) from ((BigFppfOver.toScheme B S hS).map a).base v) =
     PrimeSpectrum.comap (Ideal.Quotient.factor hML)
-      (show PrimeSpectrum (R ⧸ L.1) from ((BigFppfOver.toScheme B S hS).map b).base v) at hpt
+      (show PrimeSpectrum (R ⧸ L.val) from ((BigFppfOver.toScheme B S hS).map b).base v) at hpt
   rw [← Ideal.Quotient.factor_comp_mk hMJ, ← Ideal.Quotient.factor_comp_mk hML,
     PrimeSpectrum.comap_comp_apply, PrimeSpectrum.comap_comp_apply, hpt]
 
@@ -141,9 +143,9 @@ theorem exists_prime_comap_eq_of_isLocallySurjective (hR : TopologicalRing.IsWea
         Sheaf.instHasColimitsOfSize
       Sheaf.IsLocallySurjective (Sigma.desc fun k ↦ formalSpectrumMap hR (g k)))
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
-    (x : PrimeSpectrum (R ⧸ J.1)) :
+    (x : PrimeSpectrum (R ⧸ J.val)) :
     ∃ (k : K) (q : PrimeSpectrum (C k)),
-      q.comap (f k) = x.comap (Ideal.Quotient.mk J.1) := by
+      q.comap (f k) = x.comap (Ideal.Quotient.mk J.val) := by
   classical
   let : HasColimitsOfSize.{u + 1, u + 1} (FppfSheaf B S hS) := Sheaf.instHasColimitsOfSize
   let Jt := BigFppfOver.topology B S hS
@@ -163,9 +165,10 @@ theorem exists_prime_comap_eq_of_isLocallySurjective (hR : TopologicalRing.IsWea
   obtain ⟨K₁, p, hp⟩ := exists_factorsThroughStage_of_compactSpace
     (completionOver_isWeaklyAdmissible (f k) hR).1 (Q k) (Va i) inferInstance a
   let J₁ : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    ⟨J.1 ⊓ K₁.1.comap (g k).toRingHom, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right
-      J.2 (K₁.2.1.preimage (g k).continuous)⟩
-  have hJ₁ : J₁.1 ≤ Ideal.comap (g k).toRingHom K₁.1 := inf_le_right
+    ⟨J.val ⊓ K₁.val.comap (g k).toRingHom,
+        TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right
+      J.property (K₁.property.1.preimage (g k).continuous)⟩
+  have hJ₁ : J₁.val ≤ Ideal.comap (g k).toRingHom K₁.val := inf_le_right
   have hspec := formalSpectrumMap_spec hR (g k) J₁ K₁ hJ₁
   have hsec : a ≫ formalSpectrumMap hR (g k) =
       Yo.map (πa i ≫ h) ≫ formalSpectrumInclusion D (OrderDual.toDual J) := by
@@ -188,17 +191,17 @@ theorem exists_prime_comap_eq_of_isLocallySurjective (hR : TopologicalRing.IsWea
   set w := ((BigFppfOver.toScheme B S hS).map c).base v' with hw
   have hpt := comap_mk_eq_of_formalSpectrumInclusion_eq hR D _ _ hstage w
   let P : PrimeSpectrum (CompletionOver (f k)) :=
-    PrimeSpectrum.comap (Ideal.Quotient.mk K₁.1)
-      (show PrimeSpectrum (CompletionOver (f k) ⧸ K₁.1) from
+    PrimeSpectrum.comap (Ideal.Quotient.mk K₁.val)
+      (show PrimeSpectrum (CompletionOver (f k) ⧸ K₁.val) from
         ((BigFppfOver.toScheme B S hS).map p).base w)
   refine ⟨k, P.comap (CompletionOver.ofTarget (f k)), ?_⟩
   rw [← PrimeSpectrum.comap_comp_apply, CompletionOver.ofTarget_comp, ← hg k]
-  have hl : PrimeSpectrum.comap (Ideal.Quotient.mk J₁.1)
-      (show PrimeSpectrum (R ⧸ J₁.1) from ((BigFppfOver.toScheme B S hS).map
+  have hl : PrimeSpectrum.comap (Ideal.Quotient.mk J₁.val)
+      (show PrimeSpectrum (R ⧸ J₁.val) from ((BigFppfOver.toScheme B S hS).map
         (p ≫ (BigAffineFppf.inclusion B S hS).map ((g k).stageMap J₁ K₁ hJ₁))).base w) =
       P.comap (g k).toRingHom := by
     rw [Functor.map_comp, Scheme.Hom.comp_apply]
-    exact comap_mk_comap_quotientMap J₁.1 K₁.1 (g k).toRingHom hJ₁ _
+    exact comap_mk_comap_quotientMap J₁.val K₁.val (g k).toRingHom hJ₁ _
   rw [← hl, hpt, Functor.map_comp, Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply,
     ← Functor.map_comp]
   rfl
@@ -228,63 +231,63 @@ theorem exists_finite_faithfullyFlat_of_isLocallySurjective
   classical
   let J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
     ⟨hR.1.choose, hR.1.choose_spec⟩
-  let φ : ∀ k, R ⧸ J.1 →+* C k ⧸ J.1.map (f k) := fun k ↦
-    Ideal.quotientMap (J.1.map (f k)) (f k) Ideal.le_comap_map
-  let O : K → Set (PrimeSpectrum (R ⧸ J.1)) := fun k ↦ Set.range (PrimeSpectrum.comap (φ k))
+  let φ : ∀ k, R ⧸ J.val →+* C k ⧸ J.val.map (f k) := fun k ↦
+    Ideal.quotientMap (J.val.map (f k)) (f k) Ideal.le_comap_map
+  let O : K → Set (PrimeSpectrum (R ⧸ J.val)) := fun k ↦ Set.range (PrimeSpectrum.comap (φ k))
   have hO : ∀ k, IsOpen (O k) := by
     intro k
-    let : Algebra (R ⧸ J.1) (C k ⧸ J.1.map (f k)) := (φ k).toAlgebra
-    have : Algebra.Etale (R ⧸ J.1) (C k ⧸ J.1.map (f k)) :=
-      RingHom.Etale.quotientMap (f k) (hf k) J.1
+    let : Algebra (R ⧸ J.val) (C k ⧸ J.val.map (f k)) := (φ k).toAlgebra
+    have : Algebra.Etale (R ⧸ J.val) (C k ⧸ J.val.map (f k)) :=
+      RingHom.Etale.quotientMap (f k) (hf k) J.val
     exact (PrimeSpectrum.isOpenMap_comap_of_hasGoingDown_of_finitePresentation).isOpen_range
-  have hmem : ∀ (k : K) (q : PrimeSpectrum (C k)) (x : PrimeSpectrum (R ⧸ J.1)),
-      q.comap (f k) = x.comap (Ideal.Quotient.mk J.1) → x ∈ O k := by
+  have hmem : ∀ (k : K) (q : PrimeSpectrum (C k)) (x : PrimeSpectrum (R ⧸ J.val)),
+      q.comap (f k) = x.comap (Ideal.Quotient.mk J.val) → x ∈ O k := by
     intro k q x hq
-    have hle : J.1.map (f k) ≤ q.asIdeal := by
+    have hle : J.val.map (f k) ≤ q.asIdeal := by
       rw [Ideal.map_le_iff_le_comap]
       intro r hr
-      show r ∈ (q.comap (f k)).asIdeal
+      change r ∈ (q.comap (f k)).asIdeal
       rw [hq]
-      show Ideal.Quotient.mk J.1 r ∈ x.asIdeal
+      change Ideal.Quotient.mk J.val r ∈ x.asIdeal
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr hr]
       exact x.asIdeal.zero_mem
-    have hq' : q ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (J.1.map (f k)))) := by
+    have hq' : q ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (J.val.map (f k)))) := by
       rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective,
         Ideal.mk_ker]
       exact hle
     obtain ⟨q', rfl⟩ := hq'
     refine ⟨q', PrimeSpectrum.comap_injective_of_surjective _ Ideal.Quotient.mk_surjective ?_⟩
     rw [← hq]
-    exact comap_mk_comap_quotientMap J.1 (J.1.map (f k)) (f k) _ q'
-  have hcover : (Set.univ : Set (PrimeSpectrum (R ⧸ J.1))) ⊆ ⋃ k, O k := by
+    exact comap_mk_comap_quotientMap J.val (J.val.map (f k)) (f k) _ q'
+  have hcover : (Set.univ : Set (PrimeSpectrum (R ⧸ J.val))) ⊆ ⋃ k, O k := by
     intro x _
     obtain ⟨k, q, hq⟩ := exists_prime_comap_eq_of_isLocallySurjective hR D f Q g hg hcov J x
     exact Set.mem_iUnion.2 ⟨k, hmem k q x hq⟩
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover O hO hcover
   let e : F ≃ ULift.{u} (Fin F.card) := F.equivFin.trans Equiv.ulift.symm
-  let k : ULift.{u} (Fin F.card) → K := fun i ↦ (e.symm i).1
+  let k : ULift.{u} (Fin F.card) → K := fun i ↦ (e.symm i).val
   refine ⟨ULift.{u} (Fin F.card), inferInstance, k, ?_⟩
   let : ∀ i, Algebra R (C (k i)) := fun i ↦ (f (k i)).toAlgebra
   have : ∀ i, Algebra.Etale R (C (k i)) := fun i ↦ hf (k i)
   refine ⟨fun m hm hmtop ↦ ?_⟩
   obtain ⟨x, hx⟩ : (⟨m, hm.isPrime⟩ : PrimeSpectrum R) ∈
-      Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk J.1)) := by
+      Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk J.val)) := by
     rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
-    exact (le_ringJacobson_of_isWeakIdealOfDefinition hR J.2).trans
+    exact (le_ringJacobson_of_isWeakIdealOfDefinition hR J.property).trans
       (Ring.jacobson_le_of_isMaximal m)
   obtain ⟨k₀, hk₀F, q', hq'⟩ := Set.mem_iUnion₂.1 (hF (Set.mem_univ x))
   obtain ⟨i₀, rfl⟩ : ∃ i₀, k i₀ = k₀ := ⟨e ⟨k₀, hk₀F⟩, by simp [k]⟩
   let P : Ideal (C (k i₀)) :=
-    (PrimeSpectrum.comap (Ideal.Quotient.mk (J.1.map (f (k i₀)))) q').asIdeal
+    (PrimeSpectrum.comap (Ideal.Quotient.mk (J.val.map (f (k i₀)))) q').asIdeal
   have hP : P.comap (f (k i₀)) = m := by
-    have h := congrArg (fun y : PrimeSpectrum (R ⧸ J.1) ↦
-      (y.comap (Ideal.Quotient.mk J.1)).asIdeal) hq'
+    have h := congrArg (fun y : PrimeSpectrum (R ⧸ J.val) ↦
+      (y.comap (Ideal.Quotient.mk J.val)).asIdeal) hq'
     simp only [hx] at h
     rw [← h]
     exact congrArg PrimeSpectrum.asIdeal
-      (comap_mk_comap_quotientMap J.1 (J.1.map (f (k i₀))) (f (k i₀)) _ q').symm
+      (comap_mk_comap_quotientMap J.val (J.val.map (f (k i₀))) (f (k i₀)) _ q').symm
   have hPne : (1 : C (k i₀)) ∉ P := fun h ↦ (PrimeSpectrum.comap
-    (Ideal.Quotient.mk (J.1.map (f (k i₀)))) q').2.ne_top ((Ideal.eq_top_iff_one _).2 h)
+    (Ideal.Quotient.mk (J.val.map (f (k i₀)))) q').isPrime.ne_top ((Ideal.eq_top_iff_one _).2 h)
   have hone : (1 : ∀ i, C (k i)) ∈ m • (⊤ : Submodule R (∀ i, C (k i))) := by
     simp [hmtop]
   have hall : ∀ z ∈ m • (⊤ : Submodule R (∀ i, C (k i))), z i₀ ∈ P := by

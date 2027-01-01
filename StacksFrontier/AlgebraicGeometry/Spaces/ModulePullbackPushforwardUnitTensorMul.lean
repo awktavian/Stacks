@@ -51,6 +51,11 @@ same reason the main computation is a chain of `Eq.trans` and `congrArg` rather 
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
@@ -73,34 +78,38 @@ noncomputable local instance (priority := high) abelianModulesPullbackTensorMul
 /-- **The multiplication `ℰ ⊗ f_*𝒪_Y ⟶ f_*𝒪_Y` is natural in `ℰ`**: for `u : ℰ' ⟶ ℰ`, the
 multiplication of `u ≫ φ` is `u ⊗ 𝟙` followed by the multiplication of `φ`. Both sides send
 `e ⊗ b` to `b φ(u e)`. -/
-theorem pushforwardUnitTensorMulHom_comp_left {E E' : Modules.{u, u} B S hS X.1 X.2}
+theorem pushforwardUnitTensorMulHom_comp_left {E E' : Modules.{u, u} B S hS X.obj X.property}
     (u : E' ⟶ E) (φ : E ⟶ chartBaseChangeStructureModule B S hS f hf) :
     pushforwardUnitTensorMulHom (u ≫ φ) =
-      ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).map
+      ((Stacks.SheafOfModules.Tensor.sheafTensor
+          (smallEtaleRingedSite B S hS X.obj X.property).O).map
         u).app (chartBaseChangeStructureModule B S hS f hf) ≫ pushforwardUnitTensorMulHom φ := by
   apply Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom.injective
-  have h12 : ∀ {F : Modules.{u, u} B S hS X.1 X.2}
+  have h12 : ∀ {F : Modules.{u, u} B S hS X.obj X.property}
       (ψ : F ⟶ chartBaseChangeStructureModule B S hS f hf),
       Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom (pushforwardUnitTensorMulHom ψ) =
         pushforwardUnitTensorMulPresheafHom ψ := fun _ =>
     Equiv.apply_symm_apply Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom _
   have h3 : Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom
-      (((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).map
+      (((Stacks.SheafOfModules.Tensor.sheafTensor
+          (smallEtaleRingedSite B S hS X.obj X.property).O).map
         u).app (chartBaseChangeStructureModule B S hS f hf) ≫ pushforwardUnitTensorMulHom φ) =
-      PresheafOfModules.tensorHom (O := (smallEtaleRingedSite B S hS X.1 X.2).O.obj) u.val
+      PresheafOfModules.tensorHom (O := (smallEtaleRingedSite B S hS X.obj X.property).O.obj) u.val
           (𝟙 (chartBaseChangeStructureModule B S hS f hf).val) ≫
         Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom (pushforwardUnitTensorMulHom φ) :=
-    (PresheafOfModules.sheafificationAdjunction (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).obj)).homEquiv_naturality_left _ _
+    (Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      (smallEtaleRingedSite B S hS X.obj X.property).O).homEquiv_naturality_left _ _
   rw [h12, h3, h12]
   ext U : 1
   exact ModuleCat.MonoidalCategory.tensor_ext fun _ _ => rfl
 
 /-- The multiplication of `φ` is `φ ⊗ 𝟙` followed by the multiplication of `𝟙`. -/
 private theorem pushforwardUnitTensorMulHom_eq_tensor_map_comp
-    {E : Modules.{u, u} B S hS X.1 X.2} (φ : E ⟶ chartBaseChangeStructureModule B S hS f hf) :
+    {E : Modules.{u, u} B S hS X.obj X.property} (φ : E ⟶
+        chartBaseChangeStructureModule B S hS f hf) :
     pushforwardUnitTensorMulHom φ =
-      ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).map
+      ((Stacks.SheafOfModules.Tensor.sheafTensor
+          (smallEtaleRingedSite B S hS X.obj X.property).O).map
         φ).app (chartBaseChangeStructureModule B S hS f hf) ≫
         pushforwardUnitTensorMulHom (𝟙 (chartBaseChangeStructureModule B S hS f hf)) := by
   simpa using pushforwardUnitTensorMulHom_comp_left φ
@@ -108,23 +117,26 @@ private theorem pushforwardUnitTensorMulHom_eq_tensor_map_comp
 
 /-- The multiplication of `ψ ≫ β` read through `β ⊗ β`: for `ψ : M ⟶ P` and `β : P ⟶ f_*𝒪_Y`,
 `(ψ ⊗ 𝟙) ≫ (β ⊗ β) ≫ μ = (𝟙 ⊗ β) ≫ (e ⊗ b ↦ b (ψ ≫ β)(e))`. -/
-private theorem pushforwardUnitTensorMulHom_tensor_map_comp {M P : Modules.{u, u} B S hS X.1 X.2}
+private theorem pushforwardUnitTensorMulHom_tensor_map_comp
+    {M P : Modules.{u, u} B S hS X.obj X.property}
     (ψ : M ⟶ P) (β : P ⟶ chartBaseChangeStructureModule B S hS f hf) :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).map
+    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.obj X.property).O).map
         ψ).app P ≫
-      ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).map
+      ((Stacks.SheafOfModules.Tensor.sheafTensor
+          (smallEtaleRingedSite B S hS X.obj X.property).O).map
         β).app P ≫
-      ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).obj
+      ((Stacks.SheafOfModules.Tensor.sheafTensor
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj
         (chartBaseChangeStructureModule B S hS f hf)).map β ≫
       pushforwardUnitTensorMulHom (𝟙 (chartBaseChangeStructureModule B S hS f hf)) =
-    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).obj
+    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.obj X.property).O).obj
         M).map β ≫ pushforwardUnitTensorMulHom (ψ ≫ β) := by
   rw [pushforwardUnitTensorMulHom_eq_tensor_map_comp (ψ ≫ β), Functor.map_comp,
     NatTrans.comp_app, Category.assoc,
     reassoc_of% (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS X.1 X.2).O).map ψ).naturality β),
+      (smallEtaleRingedSite B S hS X.obj X.property).O).map ψ).naturality β),
     reassoc_of% (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS X.1 X.2).O).map β).naturality β)]
+      (smallEtaleRingedSite B S hS X.obj X.property).O).map β).naturality β)]
 
 variable {X' Y' : AlgebraicSpaces B S hS} {f' : Y' ⟶ X'}
     {hf' : yoneda.relativelyRepresentable f'.hom}
@@ -145,26 +157,32 @@ theorem modulePullback_map_pushforwardUnitTensorMulHom_comp (g : X' ⟶ X)
         (pushforwardUnitTensorMulHom (𝟙 (chartBaseChangeStructureModule B S hS f hf))) ≫ β.hom =
       (Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS g)).hom.app
           (chartBaseChangeStructureModule B S hS f hf, chartBaseChangeStructureModule B S hS f hf) ≫
-        ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X'.1 X'.2).O).map
+        ((Stacks.SheafOfModules.Tensor.sheafTensor
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O).map
           β.hom).app ((modulePullback B S hS g).obj (chartBaseChangeStructureModule B S hS f hf)) ≫
-        ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj
+        ((Stacks.SheafOfModules.Tensor.sheafTensor
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj
           (chartBaseChangeStructureModule B S hS f' hf')).map β.hom ≫
           pushforwardUnitTensorMulHom (𝟙 (chartBaseChangeStructureModule B S hS f' hf')))
-    {E : Modules.{u, u} B S hS X.1 X.2} (φ : E ⟶ chartBaseChangeStructureModule B S hS f hf) :
+    {E : Modules.{u, u} B S hS X.obj X.property} (φ : E ⟶
+        chartBaseChangeStructureModule B S hS f hf) :
     (modulePullback B S hS g).map (pushforwardUnitTensorMulHom φ) ≫ β.hom =
       (Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS g)).hom.app
           (E, chartBaseChangeStructureModule B S hS f hf) ≫
-        ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj
+        ((Stacks.SheafOfModules.Tensor.sheafTensor
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj
           ((modulePullback B S hS g).obj E)).map β.hom ≫
           pushforwardUnitTensorMulHom ((modulePullback B S hS g).map φ ≫ β.hom) := by
   have hnat : (modulePullback B S hS g).map
-        (((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).map
+        (((Stacks.SheafOfModules.Tensor.sheafTensor
+            (smallEtaleRingedSite B S hS X.obj X.property).O).map
           φ).app (chartBaseChangeStructureModule B S hS f hf)) ≫
       (Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS g)).hom.app
           (chartBaseChangeStructureModule B S hS f hf, chartBaseChangeStructureModule B S hS f hf) =
       (Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS g)).hom.app
           (E, chartBaseChangeStructureModule B S hS f hf) ≫
-        ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X'.1 X'.2).O).map
+        ((Stacks.SheafOfModules.Tensor.sheafTensor
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O).map
           ((modulePullback B S hS g).map φ)).app
             ((modulePullback B S hS g).obj (chartBaseChangeStructureModule B S hS f hf)) :=
     Stacks.SheafOfModules.pullbackTensorIso_hom_naturality_fst
@@ -188,7 +206,8 @@ private theorem iso_comp_comp_comp_iso_eq_zero_iff {C : Type*} [Category C] [Has
 /-- The inverse image of a cokernel along a morphism of algebraic spaces is the cokernel of the
 inverse image, read through an isomorphism `β` of the target: `g^*` is a left adjoint. -/
 private theorem exists_cokernel_iso_modulePullback (g : X' ⟶ X)
-    {E M : Modules.{u, u} B S hS X.1 X.2} (φ : E ⟶ M) {M' : Modules.{u, u} B S hS X'.1 X'.2}
+    {E M : Modules.{u, u} B S hS X.obj X.property} (φ : E ⟶
+        M) {M' : Modules.{u, u} B S hS X'.obj X'.property}
     (β : (modulePullback B S hS g).obj M ≅ M') :
     ∃ e : cokernel ((modulePullback B S hS g).map φ ≫ β.hom) ≅
         (modulePullback B S hS g).obj (cokernel φ),
@@ -199,7 +218,7 @@ private theorem exists_cokernel_iso_modulePullback (g : X' ⟶ X)
     hadj.leftAdjoint_preservesColimits
   have : (modulePullback B S hS g).IsLeftAdjoint := ⟨_, ⟨hadj⟩⟩
   have := Functor.preservesZeroMorphisms_of_isLeftAdjoint (modulePullback B S hS g)
-  refine ⟨cokernelCompIsIso _ β.hom ≪≫ (PreservesCokernel.iso _ φ).symm, ?_⟩
+  refine ⟨cokernelCompIsIso β.hom _ ≪≫ (PreservesCokernel.iso _ φ).symm, ?_⟩
   rw [Iso.trans_hom, Iso.symm_hom, PreservesCokernel.iso_inv, cokernelCompIsIso_hom,
     cokernel.π_desc_assoc, Category.assoc, π_comp_cokernelComparison, IsIso.Iso.inv_hom]
 
@@ -222,12 +241,15 @@ theorem modulePullback_map_pushforwardUnitTensorMulHom_comp_cokernelπ_eq_zero_i
         (pushforwardUnitTensorMulHom (𝟙 (chartBaseChangeStructureModule B S hS f hf))) ≫ β.hom =
       (Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS g)).hom.app
           (chartBaseChangeStructureModule B S hS f hf, chartBaseChangeStructureModule B S hS f hf) ≫
-        ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X'.1 X'.2).O).map
+        ((Stacks.SheafOfModules.Tensor.sheafTensor
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O).map
           β.hom).app ((modulePullback B S hS g).obj (chartBaseChangeStructureModule B S hS f hf)) ≫
-        ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj
+        ((Stacks.SheafOfModules.Tensor.sheafTensor
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj
           (chartBaseChangeStructureModule B S hS f' hf')).map β.hom ≫
           pushforwardUnitTensorMulHom (𝟙 (chartBaseChangeStructureModule B S hS f' hf')))
-    {E : Modules.{u, u} B S hS X.1 X.2} (φ : E ⟶ chartBaseChangeStructureModule B S hS f hf) :
+    {E : Modules.{u, u} B S hS X.obj X.property} (φ : E ⟶
+        chartBaseChangeStructureModule B S hS f hf) :
     (modulePullback B S hS g).map (pushforwardUnitTensorMulHom φ ≫ cokernel.π φ) = 0 ↔
       pushforwardUnitTensorMulHom ((modulePullback B S hS g).map φ ≫ β.hom) ≫
         cokernel.π ((modulePullback B S hS g).map φ ≫ β.hom) = 0 := by
@@ -235,7 +257,8 @@ theorem modulePullback_map_pushforwardUnitTensorMulHom_comp_cokernelπ_eq_zero_i
   have key : (modulePullback B S hS g).map (pushforwardUnitTensorMulHom φ ≫ cokernel.π φ) =
       (Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS g)).hom.app
           (E, chartBaseChangeStructureModule B S hS f hf) ≫
-        ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj
+        ((Stacks.SheafOfModules.Tensor.sheafTensor
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj
           ((modulePullback B S hS g).obj E)).map β.hom ≫
         (pushforwardUnitTensorMulHom ((modulePullback B S hS g).map φ ≫ β.hom) ≫
           cokernel.π ((modulePullback B S hS g).map φ ≫ β.hom)) ≫ e.hom := by
@@ -249,7 +272,8 @@ theorem modulePullback_map_pushforwardUnitTensorMulHom_comp_cokernelπ_eq_zero_i
   exact iso_comp_comp_comp_iso_eq_zero_iff
     ((Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS g)).app
       (E, chartBaseChangeStructureModule B S hS f hf))
-    (((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj
+    (((Stacks.SheafOfModules.Tensor.sheafTensor
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj
       ((modulePullback B S hS g).obj E)).mapIso β) _ e
 
 end AlgebraicGeometry.Space

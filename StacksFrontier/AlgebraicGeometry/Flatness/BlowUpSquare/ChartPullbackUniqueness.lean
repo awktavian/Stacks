@@ -72,7 +72,7 @@ theorem nonempty_derivedIso_pullback (C : AffineChart S) {Y : Scheme.{u}} (h : Y
     Nonempty (DerivedCategory.Q.obj
         (C.pullback h hD C'.U hV).complex.toCochainComplex ≅
       DerivedCategory.Q.obj C'.complex.toCochainComplex) :=
-  Stacks.Duality.nonempty_iso_of_nonempty_iso_tilde C'.U.2
+  Stacks.Duality.nonempty_iso_of_nonempty_iso_tilde C'.U.property
     (representsDerivedIso (C.pullback h hD C'.U hV)) (representsDerivedIso C')
 
 /-- **Principality of the determinantal ideals passes to any chart of the pulled-back triple.**
@@ -91,7 +91,7 @@ theorem isPrincipal_determinantalIdeal_of_eq_appLE (C : AffineChart S) {Y : Sche
     (hf : C'.f = (C.pullback h hD C'.U hV).f) (i : ℤ)
     (hp : (C.determinantalIdeal i).IsPrincipal) :
     (C'.determinantalIdeal i).IsPrincipal := by
-  show (idealI C'.complex C'.f i).IsPrincipal
+  change (idealI C'.complex C'.f i).IsPrincipal
   rw [hf]
   exact Stacks.Eta.DeterminantalIdeal.isPrincipal_idealI_of_derived_iso
     (C.pullback h hD C'.U hV).f

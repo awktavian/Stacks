@@ -32,6 +32,16 @@ nilpotent in `A` and `X` separated, affine opens `U_i` of `X` with smooth lifts 
 * [Stacks Project, Tag 07N5](https://stacks.math.columbia.edu/tag/07N5)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite AlgebraicTopology
@@ -74,7 +84,7 @@ def isLimitInterFanAffine {n : ℕ} (x : Fin (n + 1) → ι) :
     IsLimit (Fan.mk (FinalCover.inter (affineObject hp L) x).obj.obj
       (fun a ↦ (FinalCover.interπ (affineObject hp L) x a).hom.hom) :
         Fan fun a ↦ (L (x a)).object hp) :=
-  (isLimitMapConeFanMkEquiv (AffineCris.ι S) _ _).1
+  (isLimitMapConeFanMkEquiv (AffineCris.ι S) _ _).toFun
     (isLimitOfPreserves (AffineCris.ι S) (FinalCover.isLimitInterFan (affineObject hp L) x))
 
 /-! ### The columns -/

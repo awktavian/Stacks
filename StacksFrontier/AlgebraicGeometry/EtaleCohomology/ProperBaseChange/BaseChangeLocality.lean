@@ -41,6 +41,10 @@ opens are — which they are by
 * [Stacks Project, Tag 0A4F](https://stacks.math.columbia.edu/tag/0A4F)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -80,9 +84,13 @@ invertible is invertible: its cohomology sheaves are, the inverse images being e
 theorem isIso_of_isIso_etaleAbelianDerivedInverseImage_map {X : Scheme.{u}} {ι : Type*}
     {U : ι → Scheme.{u}} (j : ∀ i, U i ⟶ X) [∀ i, Etale (j i)]
     (hsurj : ∀ x : X, ∃ i, x ∈ Set.range (j i))
-    {K L : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
+    {K L : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
     (φ : K ⟶ L) (h : ∀ i, IsIso ((etaleAbelianDerivedInverseImage.{u, v} (j i)).map φ)) :
-    IsIso φ := by
+    IsIso φ :=
+  haveI (i : ι) : HasSheafify (U i).smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
+    Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} _
+  by
   rw [DerivedCategory.isIso_iff]
   intro n
   refine isIso_of_isIso_etaleAbelianInverseImage_of_coversTop _ j
@@ -108,12 +116,12 @@ theorem baseChangeZariskiLocalOnBase : BaseChangeZariskiLocalOnBase.{u, v} := by
   set K := (DerivedCategory.singleFunctor
     (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) 0).obj F
   refine isIso_of_isIso_etaleAbelianDerivedInverseImage_map.{u, v}
-    (fun V : Y.affineOpens ↦ (g ⁻¹ᵁ V.1).ι) ?_ _ fun V ↦ ?_
+    (fun V : Y.affineOpens ↦ (g ⁻¹ᵁ V.val).ι) ?_ _ fun V ↦ ?_
   · intro y
     obtain ⟨_, ⟨V, hV, rfl⟩, hy, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (g y)) isOpen_univ
     exact ⟨⟨V, hV⟩, by rwa [Opens.range_ι]⟩
-  set U := V.1
+  set U := V.val
   set V' := g ⁻¹ᵁ U
   set Z := f' ⁻¹ᵁ V'
   set j := f' ∣_ V'

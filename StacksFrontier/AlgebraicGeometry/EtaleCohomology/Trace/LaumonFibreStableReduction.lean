@@ -65,15 +65,15 @@ public def LaumonFibrePureDescentInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [Fact ℓ.Prime] [ConnectedSpace U.1]
-    (k : Type u) [Field k] [Fintype k] (e : U.1 ⟶ Spec (.of (Polynomial k))) [IsIso e]
-    (x : GeometricPoint U.1) (E : Type) [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ}
-    (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.1 x →* GL (Fin m) E)
+    [Fact ℓ.Prime] [ConnectedSpace U.obj]
+    (k : Type u) [Field k] [Fintype k] (e : U.obj ⟶ Spec (.of (Polynomial k))) [IsIso e]
+    (x : GeometricPoint U.obj) (E : Type) [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ}
+    (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.obj x →* GL (Fin m) E)
     (ι' : E →+* ℂ) (β : ℤ) (ψ : AddChar k E) (n : ℕ)
     (k₀ : Type u) [Field k₀] [Fintype k₀] [Algebra k k₀]
     (hX₀ : schemeSizeBelow B.cutoff (Spec (.of (Polynomial k₀))))
@@ -100,19 +100,19 @@ public def LaumonFibrePureConstituentInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [Fact ℓ.Prime] [ConnectedSpace U.1]
-    (k : Type u) [Field k] [Fintype k] (e : U.1 ⟶ Spec (.of (Polynomial k))) [IsIso e]
-    (x : GeometricPoint U.1) (E : Type) [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ}
-    (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.1 x →* GL (Fin m) E)
+    [Fact ℓ.Prime] [ConnectedSpace U.obj]
+    (k : Type u) [Field k] [Fintype k] (e : U.obj ⟶ Spec (.of (Polynomial k))) [IsIso e]
+    (x : GeometricPoint U.obj) (E : Type) [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ}
+    (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.obj x →* GL (Fin m) E)
     (ι' : E →+* ℂ) (β : ℤ) (ψ : AddChar k E) (n : ℕ)
     (E' : Type) [Field E'] [Algebra ℚ_[ℓ] E'] [Algebra E E'] [IsScalarTower ℚ_[ℓ] E E'] {d' : ℕ}
     (b' : Module.Basis (Fin d') ℚ_[ℓ] E') (ι'' : E' →+* ℂ), ι''.comp (algebraMap E E') = ι' →
-    ∀ {r : ℕ} (ms : Fin r → ℕ) (σs : ∀ i, EtaleFundamentalGroup U.1 x →* GL (Fin (ms i)) E')
+    ∀ {r : ℕ} (ms : Fin r → ℕ) (σs : ∀ i, EtaleFundamentalGroup U.obj x →* GL (Fin (ms i)) E')
       (eqv : Fin m ≃ Σ i, Fin (ms i)) (M : GL (Σ i, Fin (ms i)) E'),
       (∀ g, (M : Matrix (Σ i, Fin (ms i)) (Σ i, Fin (ms i)) E') *
           Matrix.reindex eqv eqv ((σ g).val.map (algebraMap E E')) *
@@ -136,22 +136,22 @@ is semisimple by Clifford; choose `k₀` with the largest number of constituents
 dimension; split them over a finite `E'`; the eigenvalues of `σᵢ(F_y)` are among those of
 `σ(F_{y₀})^{[κ(y) : κ(y₀)]}`.) -/
 public def LaumonStableDecompositionInput : Prop :=
-  ∀ (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime] [ConnectedSpace U.1]
-    (k : Type u) [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
-    (e : U.1 ⟶ Spec (.of (Polynomial k))) [IsIso e]
+  ∀ (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime] [ConnectedSpace U.obj]
+    (k : Type u) [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+    (e : U.obj ⟶ Spec (.of (Polynomial k))) [IsIso e]
     (_ : e ≫ Spec.map (CommRingCat.ofHom (algebraMap k (Polynomial k))) = f)
     (p n : ℕ) [Fact p.Prime] [CharP k p] (_ : Fintype.card k = p ^ n)
-    (x : GeometricPoint U.1)
+    (x : GeometricPoint U.obj)
     (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] {d : ℕ}
-    (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.1 x →* GL (Fin m) E),
+    (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.obj x →* GL (Fin m) E),
     Continuous (restrictScalarsRep b σ) →
     ∀ (K : Type) [Field K] [IsAlgClosed K] [Algebra E K],
     (∀ W : Submodule K (Fin m → K),
       (∀ g, ∀ v ∈ W, (σ g).val.map (algebraMap E K) *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) →
     ∀ (ι' : E →+* ℂ) (β : ℤ),
-    (∀ (y : closedPoints U.1) (z : ℂ),
+    (∀ (y : closedPoints U.obj) (z : ℂ),
         ((σ (geometricFrobeniusFamily f x y)).val.charpoly.map ι').IsRoot z →
-        ‖z‖ = ((p ^ n : ℕ) : ℝ) ^ (((residueDegree f y.1 : ℤ) * β : ℝ) / 2)) →
+        ‖z‖ = ((p ^ n : ℕ) : ℝ) ^ (((residueDegree f y.val : ℤ) * β : ℝ) / 2)) →
     ∃ (k₀ : Type u) (_ : Field k₀) (_ : Fintype k₀) (_ : Algebra k k₀)
       (_ : schemeSizeBelow B.cutoff (Spec (.of (Polynomial k₀))))
       (x₀ : GeometricPoint (Spec (.of (Polynomial k₀))))
@@ -177,7 +177,7 @@ public def LaumonStableDecompositionInput : Prop :=
           (Spec.map (CommRingCat.ofHom (algebraMap k₀ (Polynomial k₀)))) x₀ y)).val.charpoly.map
             ι'').IsRoot z →
         ‖z‖ = ((p ^ n₀ : ℕ) : ℝ) ^ (((residueDegree
-          (Spec.map (CommRingCat.ofHom (algebraMap k₀ (Polynomial k₀)))) y.1 : ℤ) * β : ℝ) / 2)) ∧
+          (Spec.map (CommRingCat.ofHom (algebraMap k₀ (Polynomial k₀)))) y.val : ℤ) * β : ℝ) / 2)) ∧
       ∀ g, (M : Matrix (Σ i, Fin (ms i)) (Σ i, Fin (ms i)) E') *
           Matrix.reindex eqv eqv (((σ.comp (hx₀ ▸ (etaleFundamentalGroupMap (Spec.map
             (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k k₀))) ≫ inv e)
@@ -217,7 +217,7 @@ public theorem laumonFibreStableReductionInput_of_inputs (hA : LaumonFibrePureDe
     apply Stacks.FourierDeligne.traceChar_ne_one ψ k₀ hψ
     ext c
     have hc := congrArg (fun φ : AddChar k₀ E' => φ c) h
-    simp only [MonoidHom.compAddChar_apply, AddChar.one_apply] at hc
+    simp only [MonoidHom.compAddChar_apply, one_apply] at hc
     exact (algebraMap E E').injective (hc.trans (map_one _).symm)
   have key : ∀ i, ∃ N : ℕ, ∀ n' : ℕ, N < n' → ¬ p ∣ n' →
       ∃ D : MvPolynomial (Fin 2) k₀, D ≠ 0 ∧

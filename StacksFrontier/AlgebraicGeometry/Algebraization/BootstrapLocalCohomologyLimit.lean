@@ -141,7 +141,7 @@ private theorem krullDimToEInt_quotient_le (I : Ideal A) (d : ℤ)
     (hV : PrimeSpectrum.zeroLocus (p.asIdeal : Set A) ∩
       PrimeSpectrum.zeroLocus (I : Set A) = {closedPoint A}) :
     krullDimToEInt (ringKrullDim (A ⧸ p.asIdeal)) ≤ (d : EInt) := by
-  have hnt : Nontrivial (A ⧸ p.asIdeal) := Ideal.Quotient.nontrivial_iff.mpr p.2.ne_top
+  have hnt : Nontrivial (A ⧸ p.asIdeal) := Ideal.Quotient.nontrivial_iff.mpr p.isPrime.ne_top
   have hlt : ringKrullDim (A ⧸ p.asIdeal) < ⊤ :=
     (ringKrullDim_quotient_le p.asIdeal).trans_lt (ringKrullDim_lt_top (R := A))
   have hbot : ringKrullDim (A ⧸ p.asIdeal) ≠ ⊥ := Order.bot_lt_krullDim.ne'
@@ -175,11 +175,11 @@ public theorem localStabilizationHypotheses_and_depthGtAtMaximalIdeal [IsLocalRi
   have hmemI : ∀ p : PrimeSpectrum S.A, closedPoint S.A ∈
       PrimeSpectrum.zeroLocus (p.asIdeal : Set S.A) ∩
         PrimeSpectrum.zeroLocus (S.I : Set S.A) := fun p ↦
-    ⟨closedPoint_mem_zeroLocus p.2.ne_top, closedPoint_mem_zeroLocus hItop⟩
+    ⟨closedPoint_mem_zeroLocus p.isPrime.ne_top, closedPoint_mem_zeroLocus hItop⟩
   have h6 : DepthGtAtMaximalIdeal (M := S.M) S.I S.s := by
     intro p hp hpV
     refine depth_localized_gt_of_no_intermediate_prime S p (closedPoint S.A)
-      (IsLocalRing.le_maximalIdeal p.2.ne_top) hp hclosed ?_
+      (IsLocalRing.le_maximalIdeal p.isPrime.ne_top) hp hclosed ?_
     rintro ⟨r, hpr, -, hrI, hrT⟩
     have hmem : r ∈ PrimeSpectrum.zeroLocus (p.asIdeal : Set S.A) ∩
         PrimeSpectrum.zeroLocus (S.I : Set S.A) := ⟨hpr, hrI⟩
@@ -197,7 +197,7 @@ public theorem localStabilizationHypotheses_and_depthGtAtMaximalIdeal [IsLocalRi
         (hmemI p)))
     have hrT : r ∉ S.T := by rw [hT]; simpa only [Set.mem_singleton_iff] using hrne
     have hbound := S.depth_or_depth_add_dimension p r (closedPoint S.A) hr.1
-      (IsLocalRing.le_maximalIdeal r.2.ne_top) hp hr.2 hrT hclosed
+      (IsLocalRing.le_maximalIdeal r.isPrime.ne_top) hp hr.2 hrT hclosed
     rwa [ringKrullDim_localization_quotient_map_of_eq_closedPoint
       (q := closedPoint S.A) rfl] at hbound
 
@@ -334,10 +334,7 @@ public theorem isIso_localCohomologyToAdicQuotientLimit_and_exists_pow_le_annihi
 /-- In the bootstrap situation of Stacks 0EFU with `A` local, `I`-adically complete and
 `T = {𝔪}`, the map `Hⁱ_𝔪(M) ⟶ lim Hⁱ_𝔪(M/IⁿM)` is an isomorphism for `i ≤ s` and a single
 power of `I` annihilates these modules. -/
-@[stacks 0EFR "both assertions, with no carried hypothesis, for I-adically complete A",
-  stacks 0EFY "part (4) at T = {𝔪} over an I-adically complete Noetherian local ring in
-Situation 0EFU: Hⁱ_𝔪(M) ⟶ lim Hⁱ_𝔪(M/IⁿM) is an isomorphism, in the range i ≤ s, which contains
-the range i < s of that part"]
+@[stacks 0EFR "both assertions, with no carried hypothesis, for I-adically complete A"]
 public theorem isIso_localCohomologyToAdicQuotientLimit_of_isAdicComplete
     [IsLocalRing S.A] [IsAdicComplete S.I S.A] (hT : S.T = {closedPoint S.A}) :
     (∀ i : ℤ, i ≤ S.s →

@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.SliceAdj
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.CompositeRightDerivedFunctors
 public import StacksFrontier.CategoryTheory.Sites.InheritedTopology.Functoriality
 public import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.SectionsOverAnOpen
+public import Mathlib.CategoryTheory.Abelian.Exact
 
 /-!
 # Higher direct images on the sites of a category fibred in groupoids

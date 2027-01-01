@@ -153,7 +153,7 @@ is an unused argument of that definition, so any two proofs of it give the same 
 @[stacks 0B5X "both directions, for a proper curve over a field"]
 public theorem isAmple_iff_invertibleCurveDegree_pos [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     Scheme.Modules.IsAmple X L ↔ 0 < invertibleCurveDegree k f hdim L :=
   ⟨invertibleCurveDegree_pos_of_isAmple_of_isCurve k f hdim L,
     fun hdeg => isAmple_of_exists_tensorPower_section_of_isCurve k f L

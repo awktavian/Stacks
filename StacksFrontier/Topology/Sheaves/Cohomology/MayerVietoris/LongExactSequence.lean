@@ -121,7 +121,6 @@ private lemma cohomology_map_app {G : Sheaf J AddCommGrpCat.{v}} (f : F ⟶ G) (
     ((Sheaf.cohomologyPresheafFunctor.{w, v, u} J n).map f).app (op X) =
       AddCommGrpCat.ofHom ((Ext.mk₀ f).postcomp (representingSheaf J X) (add_zero n)) := by
   dsimp [Sheaf.cohomologyPresheafFunctor, Abelian.extFunctor]
-  rw [Abelian.extFunctorObj_map]
 
 /-- The connecting morphisms in the Mayer--Vietoris long exact sequence are natural in the
 coefficient sheaf. -/

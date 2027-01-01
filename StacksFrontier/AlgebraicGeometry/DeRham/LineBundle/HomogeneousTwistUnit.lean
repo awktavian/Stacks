@@ -162,7 +162,7 @@ theorem Situation.laurentFunctionOfOpen_genInt_mul (n : ℤ) :
 /-- **The homogeneous functions of the generator family in degrees `-n` and `n` multiply to `1`
 over a trivializing affine open.** -/
 theorem Situation.laurentFunction_genInt_mul (U : D.X.affineOpens)
-    (eU : D.L.over U.1 ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.1)) (n : ℤ) :
+    (eU : D.L.over U.val ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.val)) (n : ℤ) :
     D.laurentFunction (-n) U (genInt D.L eU (-n)) *
         D.laurentFunction n U (genInt D.L eU n) = 1 := by
   rw [← D.laurentFunctionOfOpen_affine (-n) U (genInt D.L eU (-n)),
@@ -174,9 +174,9 @@ homogeneous of degree `n + m` is itself homogeneous of degree `m`**, over a triv
 open. This is `Stacks.LineBundle.Situation.isHomogeneousLaurentForm_of_smul` with the invertible
 pair supplied. -/
 theorem Situation.isHomogeneousLaurentForm_of_smul_genInt {p : ℕ} {m : ℤ} (U : D.X.affineOpens)
-    (eU : D.L.over U.1 ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.1)) (n : ℤ)
+    (eU : D.L.over U.val ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.val)) (n : ℤ)
     {ω : (D.laurentFormsAlgebra.piece (p : ℤ)).val.obj
-      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))}
+      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))}
     (hω : D.IsHomogeneousLaurentForm U p (n + m)
       (D.laurentFunction n U (genInt D.L eU n) • ω)) :
     D.IsHomogeneousLaurentForm U p m ω :=

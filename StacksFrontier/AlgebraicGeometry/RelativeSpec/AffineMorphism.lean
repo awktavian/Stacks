@@ -111,7 +111,7 @@ affine open `U` of `S` are the sections over `U`, localized away from the image 
 theorem coequifibered_pushforwardAlgebraSiteHom :
     (pushforwardAlgebraSiteHom f).Coequifibered :=
   Scheme.AffineZariskiSite.coequifibered_iff_forall_isLocalizationAway.mpr fun U s ↦
-    isLocalization_away_of_eq f U.2 s _ (Scheme.preimage_basicOpen f s)
+    isLocalization_away_of_eq f U.property s _ (Scheme.preimage_basicOpen f s)
 
 end Site
 

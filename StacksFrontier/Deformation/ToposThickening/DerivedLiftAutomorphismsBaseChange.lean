@@ -56,14 +56,16 @@ variable {T : DerivedExtensionOfScalars f}
   (R : DerivedReduction T idealTensor)
   {K₀ : DerivedCategory.Minus (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O₀))}
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The automorphism `1 + t` of a lift, written out: the identity plus the transpose of
 `α ≫ t ≫ α⁻¹` followed by the inclusion of the ideal part. -/
 theorem comparisonHom_hom_eq (L : DerivedLift T K₀)
     (t : Multiplicative (K₀.obj ⟶ idealTensor.obj K₀.obj)) :
-    (comparisonHom R L t).hom = 𝟙 L.K.obj +
+    (comparisonHom R L t).asIso.hom = 𝟙 L.K.obj +
       R.adjunction.homEquiv L.K.obj _ (L.identification.hom ≫ Multiplicative.toAdd t ≫
         idealTensor.map L.identification.inv) ≫ R.idealInclusion L.K.obj := rfl
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **The automorphism `1 + t` is transported along isomorphisms of lifts.** If the inclusion of
 the ideal part is natural along `e : L₁ ⟶ L₂`, an isomorphism of lifts of `K₀`, then
 `e⁻¹ ∘ (1 + t) ∘ e = 1 + t`. -/
@@ -73,7 +75,7 @@ theorem comparisonHom_hom_conj_of_isomorphic (L₁ L₂ : DerivedLift T K₀)
     (hnat : R.idealInclusion L₁.K.obj ≫ e.hom =
       R.restriction.map (idealTensor.map (T.baseChange.map e.hom)) ≫ R.idealInclusion L₂.K.obj)
     (t : Multiplicative (K₀.obj ⟶ idealTensor.obj K₀.obj)) :
-    e.inv ≫ (comparisonHom R L₁ t).hom ≫ e.hom = (comparisonHom R L₂ t).hom := by
+    e.inv ≫ (comparisonHom R L₁ t).asIso.hom ≫ e.hom = (comparisonHom R L₂ t).asIso.hom := by
   have hid₁ : L₁.identification.hom = T.baseChange.map e.hom ≫ L₂.identification.hom := he.symm
   have hid₁' : L₁.identification.inv ≫ T.baseChange.map e.hom = L₂.identification.inv := by
     rw [← cancel_epi L₁.identification.hom, Iso.hom_inv_id_assoc, hid₁, Category.assoc,
@@ -82,7 +84,7 @@ theorem comparisonHom_hom_conj_of_isomorphic (L₁ L₂ : DerivedLift T K₀)
         idealTensor.map L₁.identification.inv) ≫ idealTensor.map (T.baseChange.map e.hom) =
       L₂.identification.hom ≫ Multiplicative.toAdd t ≫ idealTensor.map L₂.identification.inv := by
     rw [hid₁, ← hid₁']
-    simp only [Category.assoc, Functor.map_comp, ← Functor.map_comp_assoc, Iso.map_inv_hom_id,
+    simp only [Category.assoc, Functor.map_comp, ← Functor.map_comp_assoc, Iso.inv_hom_id_map,
       Category.id_comp]
   have hs : e.inv ≫ R.adjunction.homEquiv L₁.K.obj _ (L₁.identification.hom ≫
         Multiplicative.toAdd t ≫ idealTensor.map L₁.identification.inv) ≫
@@ -118,6 +120,7 @@ variable {T : DerivedExtensionOfScalars f} {T' : DerivedExtensionOfScalars f'}
   (B : DerivedReductionBaseChange R R')
   {K₀ : DerivedCategory.Minus (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O₀))}
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **The base change of the automorphism `1 + t` of a lift is `1 + (t ≫ u)`.** Let `β ⊣ G` be
 an adjunction `D(O) ⇄ D(O')` with the functor of the base change `B` as left adjoint,
 `ρ : G ∘ (restriction along f') ≅ restriction along f`, such that the transpose along `f` of
@@ -140,9 +143,9 @@ theorem comparisonHom_baseChange_of_idealInclusion
           idealTensor'.map (B.baseChangeIso.inv.app L.K.obj)) ≫
         ρ.inv.app _ ≫ G.map (R'.idealInclusion (B.functor.obj L.K.obj)))
     (t : Multiplicative (K₀.obj ⟶ idealTensor.obj K₀.obj)) :
-    B.functor.map (comparisonHom R L t).hom =
+    B.functor.map (comparisonHom R L t).asIso.hom =
       (comparisonHom R' (L.baseChange B)
-        (Multiplicative.ofAdd (Multiplicative.toAdd t ≫ B.idealMap.app K₀.obj))).hom := by
+        (Multiplicative.ofAdd (Multiplicative.toAdd t ≫ B.idealMap.app K₀.obj))).asIso.hom := by
   -- the two automorphisms, written out on `L.K` and `β L.K`
   let y : T.baseChange.obj L.K.obj ⟶ idealTensor.obj (T.baseChange.obj L.K.obj) :=
     L.identification.hom ≫ Multiplicative.toAdd t ≫ idealTensor.map L.identification.inv
@@ -154,10 +157,10 @@ theorem comparisonHom_baseChange_of_idealInclusion
     (B.baseChangeIso.hom.app L.K.obj ≫ L.identification.hom) ≫
       (Multiplicative.toAdd t ≫ B.idealMap.app K₀.obj) ≫
       idealTensor'.map (L.identification.inv ≫ B.baseChangeIso.inv.app L.K.obj)
-  have hL : (comparisonHom R L t).hom = 𝟙 L.K.obj +
+  have hL : (comparisonHom R L t).asIso.hom = 𝟙 L.K.obj +
       R.adjunction.homEquiv L.K.obj _ y ≫ R.idealInclusion L.K.obj := rfl
   have hL' : (comparisonHom R' (L.baseChange B)
-        (Multiplicative.ofAdd (Multiplicative.toAdd t ≫ B.idealMap.app K₀.obj))).hom =
+        (Multiplicative.ofAdd (Multiplicative.toAdd t ≫ B.idealMap.app K₀.obj))).asIso.hom =
       𝟙 (B.functor.obj L.K.obj) + R'.adjunction.homEquiv (B.functor.obj L.K.obj) _ y' ≫
         R'.idealInclusion (B.functor.obj L.K.obj) := rfl
   have hy : B.baseChangeIso.inv.app L.K.obj ≫ y' = y ≫ m := by
@@ -391,11 +394,11 @@ theorem sqZeroExtReductionBaseChange_comparisonHom
     (L : DerivedLift (derivedExtensionOfScalarsData.{d, d₀} (sqZeroExtSheafAnySiteProj M)) K₀)
     (t : Multiplicative (K₀.obj ⟶ (derivedTensorRight.{d₀} M).obj K₀.obj)) :
     (sqZeroExtReductionBaseChange.{d, d', d₀} φ).functor.map
-        (comparisonHom (sqZeroExtReduction.{d, d₀} M) L t).hom =
+        (comparisonHom (sqZeroExtReduction.{d, d₀} M) L t).asIso.hom =
       (comparisonHom (sqZeroExtReduction.{d', d₀} N)
         (L.baseChange (sqZeroExtReductionBaseChange.{d, d', d₀} φ))
         (Multiplicative.ofAdd (Multiplicative.toAdd t ≫
-          (sqZeroExtReductionBaseChange.{d, d', d₀} φ).idealMap.app K₀.obj))).hom := by
+          (sqZeroExtReductionBaseChange.{d, d', d₀} φ).idealMap.app K₀.obj))).asIso.hom := by
   obtain ⟨n, hn⟩ := L.K.property
   have : L.K.obj.IsLE n := hn
   exact comparisonHom_baseChange_of_idealInclusion (sqZeroExtReductionBaseChange.{d, d', d₀} φ)
@@ -424,10 +427,10 @@ theorem sqZeroExtReductionBaseChange_comparisonHom_conj
       (L.baseChange (sqZeroExtReductionBaseChange.{d, d', d₀} φ)).identification.hom)
     (t : Multiplicative (K₀.obj ⟶ (derivedTensorRight.{d₀} M).obj K₀.obj)) :
     e.symm ≪≫ (sqZeroExtReductionBaseChange.{d, d', d₀} φ).functor.mapIso
-        (comparisonHom (sqZeroExtReduction.{d, d₀} M) L t) ≪≫ e =
-      comparisonHom (sqZeroExtReduction.{d', d₀} N) L'
+        (comparisonHom (sqZeroExtReduction.{d, d₀} M) L t).asIso ≪≫ e =
+      (comparisonHom (sqZeroExtReduction.{d', d₀} N) L'
         (Multiplicative.ofAdd (Multiplicative.toAdd t ≫
-          (sqZeroExtReductionBaseChange.{d, d', d₀} φ).idealMap.app K₀.obj)) := by
+          (sqZeroExtReductionBaseChange.{d, d', d₀} φ).idealMap.app K₀.obj))).asIso := by
   refine Iso.ext ?_
   refine (congrArg (e.inv ≫ · ≫ e.hom)
     (sqZeroExtReductionBaseChange_comparisonHom.{d, d', d₀} φ L t)).trans ?_

@@ -71,7 +71,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -147,22 +147,20 @@ theorem isIso_projectionFormulaMap_of_isEquivalence
 
 /-- **Tensoring on the right by a shift of the structure sheaf is an equivalence** of `D(𝒪)`,
 for a ringed topos: it is the shift. -/
-theorem isEquivalence_tensorRight_unitShift (Z : RingedTopos.{u, u, u})
+theorem isEquivalence_tensorRight_unitShift (Z : RingedSite.{u, u, u})
     [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     (m : ℤ) :
     (Stacks.ProjectionFormula.tensorRightOf
       (Functor.uncurry.obj (derivedTensorProductFunctor Z.O))
-      ((unitObject ⟨Z.C, Z.J, Z.O⟩)⟦m⟧)).IsEquivalence :=
+      ((unitObject Z)⟦m⟧)).IsEquivalence :=
   Functor.isEquivalence_tensorRightOf_shiftedUnit (derivedTensorProductFunctor Z.O)
-    (unitObject ⟨Z.C, Z.J, Z.O⟩)
-    ((canonicalDerivedTensorProduct Z.O).rightUnitorNatIso ⟨Z.C, Z.J, Z.O⟩) m
+    (unitObject Z) ((canonicalDerivedTensorProduct Z.O).rightUnitorNatIso Z) m
 
 /-- **The derived pullback of a shift of the structure sheaf**, `Lf^*(𝒪_𝒟[0]⟦m⟧) ≅ 𝒪_𝒞[0]⟦m⟧`,
 for a morphism of ringed topoi: `Lf^*` commutes with the shift and carries `𝒪_𝒟[0]` to
 `𝒪_𝒞[0]`. -/
 def derivedPullbackUnitShiftIso (m : ℤ) :
-    (derivedPullback f).obj ((unitObject ⟨Y.C, Y.J, Y.O⟩)⟦m⟧) ≅
-      (unitObject ⟨X.C, X.J, X.O⟩)⟦m⟧ :=
+    (derivedPullback f).obj ((unitObject Y)⟦m⟧) ≅ (unitObject X)⟦m⟧ :=
   ((derivedPullback f).commShiftIso m).app _ ≪≫
     (shiftFunctor _ m).mapIso (derivedPullbackUnitIso f)
 
@@ -171,7 +169,7 @@ invertible at `𝒪_𝒟[0]⟦m⟧`, for every morphism of ringed topoi and ever
 theorem isIso_projectionFormulaMap_unitShift
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (m : ℤ) :
-    IsIso (projectionFormulaMap f E ((unitObject ⟨Y.C, Y.J, Y.O⟩)⟦m⟧)) :=
+    IsIso (projectionFormulaMap f E ((unitObject Y)⟦m⟧)) :=
   isIso_projectionFormulaMap_of_isEquivalence f E _
     (isEquivalence_tensorRight_unitShift Y m)
     (Functor.isEquivalence_tensorRightOf_of_iso (derivedTensorProductFunctor X.O)
@@ -183,7 +181,7 @@ theorem isIso_projectionFormulaMap_singleUnit
     (i : ℤ) :
     IsIso (projectionFormulaMap f E
       (Stacks.Cohomology.ProjectionFormulaPerfectDevissage.singleUnit Y.O i)) := by
-  have e : (unitObject ⟨Y.C, Y.J, Y.O⟩)⟦-i⟧ ≅
+  have e : (unitObject Y)⟦-i⟧ ≅
       Stacks.Cohomology.ProjectionFormulaPerfectDevissage.singleUnit Y.O i :=
     ((DerivedCategory.singleFunctors
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).shiftIso

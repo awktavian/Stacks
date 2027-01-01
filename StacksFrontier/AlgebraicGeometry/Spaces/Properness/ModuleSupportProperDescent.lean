@@ -197,19 +197,19 @@ morphism `f : X ⟶ Y` locally of finite type, the scheme-theoretic support of `
 The scheme-theoretic support is a closed subspace whose set of points is the support of `F`
 (Stacks 07U0, part (4)), so this is Stacks 0CZC in the form above. -/
 theorem isProper_schemeTheoreticSupport_iff_isProperOver (X Y : AlgebraicSpaces B S hS)
-    (f : X.1 ⟶ Y.1) (hf : IsLocallyOfFiniteType B S hS f)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (f : X.obj ⟶ Y.obj) (hf : IsLocallyOfFiniteType B S hS f)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFft : SheafOfModules.IsFiniteTypeOnSite F)
-    (hcl : _root_.IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))) :
+    (hcl : _root_.IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))) :
     IsProper B S hS ((schemeTheoreticSupport B S hS X F).ι ≫ f) ↔
-      IsProperOver B S hS X.2 Y.2 f hf
-        (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) hcl := by
+      IsProperOver B S hS X.property Y.property f hf
+        (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) hcl := by
   obtain ⟨hZ, -⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X F hF
     (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite F hFft)
   have hrange :=
     (supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS X F hF hFft).symm
-  exact ⟨isProperOver_of_isProper_comp B S hS X.2 Y.2 f hf _ hcl _ hZ.1 hZ.2 hrange,
-    isProper_comp_of_isProperOver B S hS X.2 Y.2 f hf _ hcl _ hZ.1 hZ.2 hrange⟩
+  exact ⟨isProperOver_of_isProper_comp B S hS X.property Y.property f hf _ hcl _ hZ.1 hZ.2 hrange,
+    isProper_comp_of_isProperOver B S hS X.property Y.property f hf _ hcl _ hZ.1 hZ.2 hrange⟩
 
 end SchemeTheoreticSupport
 
@@ -229,7 +229,7 @@ namespace MorphismDescentSituation
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
   (D : MorphismDescentSituation B S hS hZ I)
-  (F₀ : Modules.{u, u} B S hS D.source₀Space.1 D.source₀Space.2)
+  (F₀ : Modules.{u, u} B S hS D.source₀Space.obj D.source₀Space.property)
 
 /-- **Stacks 07TZ, support_closed, for `F₀`.** The support of `F₀` is closed. -/
 theorem isClosed_supportOfSheaf₀ (hft : SheafOfModules.IsFiniteTypeOnSite F₀) :

@@ -50,8 +50,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.SmallEtale
 
 /-- A functor isomorphic to one that carries injective objects to injective objects does so

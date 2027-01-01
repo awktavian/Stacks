@@ -168,11 +168,11 @@ over which `U` is described by finitely many pairwise disjoint morphisms `Q ⟶ 
 cover `Q ×_X U`. The neighbourhood is the one supplied by the sheet data of the finite étale
 morphism `V ×_X U ⟶ V`, and the morphisms `Q ⟶ U` are its sheets read as `Q`-points of `U`. -/
 public theorem exists_smallEtaleArrows_cover
-    (V : SmallEtale B X hX) (x : V.obj.left.1) :
+    (V : SmallEtale B X hX) (x : V.obj.left.obj) :
     ∃ (Q : SmallEtale B X hX) (q : Q ⟶ V),
       x ∈ Set.range (B.inclusion.map q.hom.left) ∧
       ∃ (ι : Type u) (_ : Finite ι) (φ : ι → (Q ⟶ U)),
-        (∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.1,
+        (∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.obj,
             ∃ i, z ∈ Set.range (B.inclusion.map
               (smallEtaleLiftGraph B X hX U Q (φ i)).hom.left)) ∧
         Pairwise (fun i j => smallEtaleArrowsDisjoint B X hX U Q (φ i) (φ j)) := by
@@ -225,7 +225,7 @@ public theorem exists_smallEtaleArrows_cover
 /-- The canonical map from extension by zero to the direct image is locally surjective on
 abelian sheaves, for a finite étale morphism. -/
 public theorem abelianExtensionByZeroToPushforward_app_isLocallySurjective
-    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}) :
     Sheaf.IsLocallySurjective ((abelianExtensionByZeroToPushforward B X hX U).app F) := by
   have : IsSeparated (B.inclusion.map U.obj.hom) := IsSeparated.of_isAffineHom _
   let θ := (abelianExtensionByZeroToPushforward B X hX U).app F
@@ -237,7 +237,7 @@ public theorem abelianExtensionByZeroToPushforward_app_isLocallySurjective
   have hsurj := Presheaf.surjective_app_of_graphCover
     (smallEtalePostcompose B X hX U)
     (smallEtaleBaseChange B U.obj.hom)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property) F.obj F.isSeparated
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property) F.obj F.isSeparated
     ((abelianExtensionByZero B X hX U).obj F).obj θ.hom
     (fun W => ((abelianExtensionByZeroAdjunction B X hX U).unit.app F).hom.app
       (Opposite.op W))
@@ -246,7 +246,7 @@ public theorem abelianExtensionByZeroToPushforward_app_isLocallySurjective
     (fun i => smallEtaleLift B X hX U Q (φ i))
     (fun i => smallEtaleLiftPostIso B X hX U Q (φ i))
     (SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective
-      B U.obj.left.1 U.obj.left.property _ _ hcov)
+      B U.obj.left.obj U.obj.left.property _ _ hcov)
     (fun i j hij =>
       abelianExtensionByZeroToPushforward_graph_compl B X hX U F _ _ _
         (disjointFromSmallEtaleGraph_smallEtaleLiftGraph B X hX U Q (φ i) (φ j) (hd hij)))
@@ -271,7 +271,7 @@ the direct image is an isomorphism on abelian sheaves. -/
 @[stacks 03S7 "abelian sheaves"]
 public theorem abelianExtensionByZeroToPushforward_isIso :
     IsIso (abelianExtensionByZeroToPushforward B X hX U) := by
-  have h (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+  have h (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       AddCommGrpCat.{u + 1}) :
       IsIso ((abelianExtensionByZeroToPushforward B X hX U).app F) := by
     have : Mono ((abelianExtensionByZeroToPushforward B X hX U).app F) :=
@@ -284,14 +284,14 @@ public theorem abelianExtensionByZeroToPushforward_isIso :
 /-- The canonical map from extension by zero to the direct image is locally surjective on
 sheaves of `Λ`-modules, for a finite étale morphism. -/
 public theorem moduleExtensionByZeroToPushforward_app_isLocallySurjective (Λ : Type v) [Ring Λ]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (ModuleCat.{max (u + 1) v} Λ)) :
     Sheaf.IsLocallySurjective ((moduleExtensionByZeroToPushforward B X hX U Λ).app F) := by
   have : IsSeparated (B.inclusion.map U.obj.hom) := IsSeparated.of_isAffineHom _
   let θ := (moduleExtensionByZeroToPushforward B X hX U Λ).app F
   let A := forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}
   let F' := (sheafCompose
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property) A).obj F
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property) A).obj F
   constructor
   intro V s
   apply SmallEtale.mem_topology_of_jointlySurjective
@@ -300,7 +300,7 @@ public theorem moduleExtensionByZeroToPushforward_app_isLocallySurjective (Λ : 
   have hsurj := Presheaf.surjective_app_of_graphCover
     (smallEtalePostcompose B X hX U)
     (smallEtaleBaseChange B U.obj.hom)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property) F'.obj F'.isSeparated
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property) F'.obj F'.isSeparated
     (((moduleExtensionByZero B X hX U Λ).obj F).obj ⋙ A)
     (Functor.whiskerRight θ.hom A)
     (fun W => A.map (((moduleExtensionByZeroAdjunction B X hX U Λ).unit.app F).hom.app
@@ -310,7 +310,7 @@ public theorem moduleExtensionByZeroToPushforward_app_isLocallySurjective (Λ : 
     (fun i => smallEtaleLift B X hX U Q (φ i))
     (fun i => smallEtaleLiftPostIso B X hX U Q (φ i))
     (SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective
-      B U.obj.left.1 U.obj.left.property _ _ hcov)
+      B U.obj.left.obj U.obj.left.property _ _ hcov)
     (fun i j hij =>
       moduleExtensionByZeroToPushforward_graph_compl B X hX U Λ F _ _ _
         (disjointFromSmallEtaleGraph_smallEtaleLiftGraph B X hX U Q (φ i) (φ j) (hd hij)))
@@ -321,7 +321,7 @@ the direct image is an isomorphism on sheaves of `Λ`-modules. -/
 @[stacks 03S7 "sheaves of modules"]
 public theorem moduleExtensionByZeroToPushforward_isIso (Λ : Type v) [Ring Λ] :
     IsIso (moduleExtensionByZeroToPushforward B X hX U Λ) := by
-  have h (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+  have h (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (ModuleCat.{max (u + 1) v} Λ)) :
       IsIso ((moduleExtensionByZeroToPushforward B X hX U Λ).app F) := by
     have : Mono ((moduleExtensionByZeroToPushforward B X hX U Λ).app F) :=

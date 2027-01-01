@@ -57,8 +57,8 @@ sets on `X_étale`. Then morphisms out of `F` commute with filtered colimits of 
 `Mor(F, colim G_i) = colim Mor(F, G_i)`. -/
 @[stacks 09Z4 "sheaves of sets"]
 public theorem IsConstructibleSetSheaf.isFinitelyPresentable
-    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.1] [QuasiSeparatedSpace X.1]
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)))
+    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
     (hF : IsConstructibleSetSheaf B X F) :
     IsFinitelyPresentable.{u + 1} F :=
   isFinitelyPresentable_of_hasFiniteQCSRepresentableCoequalizerPresentation B X

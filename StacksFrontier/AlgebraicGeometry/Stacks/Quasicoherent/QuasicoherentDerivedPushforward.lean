@@ -108,12 +108,6 @@ namespace AlgebraicGeometry.Stack
 attribute [local instance] hasSheafify_fppfAssociatedTopology_succ
   wEqualsLocallyBijective_fppfAssociatedTopology_succ
 
-/- The universe-polymorphic `Abelian (SheafOfModules.{max u v r w} O)` instance leaves a universe
-metavariable that the elaborator cannot solve against the module universe `u + 1` of these sites;
-the abelian structure used here is the one the local sheafification instances above produce. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] FlatFppf.isWeakSerreClass_sheafFlatBaseChangeFppfModulesUnivLE
 
 /-- The derived category of the fppf modules at module universe `u + 1`, read on the spelling

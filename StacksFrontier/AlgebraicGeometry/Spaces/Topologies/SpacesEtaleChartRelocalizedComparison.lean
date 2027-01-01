@@ -70,8 +70,8 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.isContinuous_elementPostcomp
-  AlgebraicGeometry.RingedTopos.isCocontinuous_elementPostcomp
+attribute [local instance] AlgebraicGeometry.RingedSite.isContinuous_elementPostcomp
+  AlgebraicGeometry.RingedSite.isCocontinuous_elementPostcomp
 
 variable {X Y : RingedSite.{u, u, u}} (f : RingedSite.Hom X Y) {V : Y.C} {U : X.C}
   (c : U ⟶ f.u.obj V) [HasFiniteLimits Y.C] [HasFiniteLimits X.C] [PreservesFiniteLimits f.u]
@@ -83,31 +83,31 @@ structure Hom.RelocalizedComparisonData where
   /-- Stacks 04J5 as a 2-isomorphism of ringed topoi: the two relocalizations agree. -/
   relocComparison : AlgebraicGeometry.RingedToposHom.TwoIso
     (A := ringedTopos (X.over U))
-    (B := RingedTopos.localizedRingedTopos X.ringedTopos
+    (B := RingedSite.localizedRingedTopos X.ringedTopos
       (f.inverseImageRepresentableSheaf V))
     (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
       (Y := ringedTopos (X.over (f.u.obj V)))
-      (Z := RingedTopos.localizedRingedTopos X.ringedTopos
+      (Z := RingedSite.localizedRingedTopos X.ringedTopos
         (f.inverseImageRepresentableSheaf V))
       (f.compareMid V) (X.relocalizationRingedToposHom c))
     (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-      (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
-      (Z := RingedTopos.localizedRingedTopos X.ringedTopos
+      (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+      (Z := RingedSite.localizedRingedTopos X.ringedTopos
         (f.inverseImageRepresentableSheaf V))
-      (X.ringedTopos.relocalizationMorphism (f.relocalizationSheafMap c))
+      (X.ringedTopos.sheafRelocalizationMorphism (f.relocalizationSheafMap c))
       (representableLocalizationRingedMorphism X U))
   /-- Stacks 04J7 as a 2-isomorphism of ringed topoi: the two localized morphisms agree. -/
   locComparison : AlgebraicGeometry.RingedToposHom.TwoIso
     (A := ringedTopos (X.over (f.u.obj V)))
-    (B := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+    (B := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
     (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
       (Y := ringedTopos (Y.over V))
-      (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+      (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
       (representableLocalizationRingedMorphism Y V) (f.localizedRingedToposHom V))
     (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
-      (Y := RingedTopos.localizedRingedTopos X.ringedTopos
+      (Y := RingedSite.localizedRingedTopos X.ringedTopos
         (f.inverseImageRepresentableSheaf V))
-      (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+      (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
       (f.ringedToposHom.localized (representableSheaf Y V)) (f.compareMid V))
   /-- The comparison of Stacks 04J5 is compatible with the relocalization triangle of
   Stacks 04IY and that of Stacks 04J4. -/
@@ -122,7 +122,7 @@ variable {Cu Cv : RingedSite.{u, u, u}}
   (iv : AlgebraicGeometry.RingedToposHom (ringedTopos (Y.over V)) (ringedTopos Cv))
   (gc : AlgebraicGeometry.RingedToposHom (ringedTopos Cu) (ringedTopos Cv))
   (Phi : AlgebraicGeometry.RingedToposHom (ringedTopos Cv)
-    (RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V)))
+    (RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V)))
 
 /-- **The chart comparison on ringed sites**, for a morphism of ringed sites `f` together with
 identifications `iu`, `iv` of the localizations of its source at `U` and of its target at `V`
@@ -132,17 +132,17 @@ through the identification of Stacks 04J3 at `U`. -/
 def Hom.ChartRelocalizedTwoIsoStatement : Prop :=
   Nonempty (AlgebraicGeometry.RingedToposHom.TwoIso
     (A := ringedTopos (X.over U))
-    (B := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+    (B := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
     (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
       (Y := ringedTopos Cu)
-      (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+      (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos Cu) (Y := ringedTopos Cv)
-        (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         Phi gc)
       iu)
     (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-      (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
-      (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+      (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+      (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
       (f.ringedToposHom.relocalized (f.relocalizationSheafMap c))
       (representableLocalizationRingedMorphism X U)))
 
@@ -161,24 +161,24 @@ theorem Hom.chartRelocalizedTwoIsoStatement
         (Y := ringedTopos Cu) (Z := ringedTopos Cv) gc iu))
     (chartLocalization : AlgebraicGeometry.RingedToposHom.TwoIso
       (A := ringedTopos (Y.over V))
-      (B := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+      (B := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
       (representableLocalizationRingedMorphism Y V)
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (Y.over V))
         (Y := ringedTopos Cv)
-        (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         Phi iv)) :
     f.ChartRelocalizedTwoIsoStatement c iu gc Phi := by
   obtain ⟨beta, -⟩ := f.exists_relocalizedComparison c data.relocComparison
     data.locComparison data.hRelocTriangles data.hLocSquares
   exact ⟨(AlgebraicGeometry.RingedToposHom.TwoIso.associator
         (A := ringedTopos (X.over U)) (B := ringedTopos Cu) (C := ringedTopos Cv)
-        (D := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (D := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         iu gc Phi).symm.trans
     ((chartSquare.symm.whiskerRight Phi).trans
       ((AlgebraicGeometry.RingedToposHom.TwoIso.associator
             (A := ringedTopos (X.over U)) (B := ringedTopos (Y.over V))
             (C := ringedTopos Cv)
-            (D := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+            (D := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
             (f.relocalized c) iv Phi).trans
         ((AlgebraicGeometry.RingedToposHom.TwoIso.whiskerLeft (f.relocalized c)
           chartLocalization.symm).trans beta)))⟩
@@ -220,7 +220,7 @@ morphism `(f_s, f_s^♯)` that Stacks 04J8 builds from `(f_{spaces,étale}, f^�
 theorem nonempty_spacesEtaleChartRelocalizedTwoIso
     (Phi : RingedToposHom
       (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (spacesEtaleRingedSite B S hS V))
-      (RingedTopos.localizedRingedTopos
+      (RingedSite.localizedRingedTopos
         (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (spacesEtaleRingedSite B S hS Y))
         (RingedSite.representableSheaf (spacesEtaleRingedSite B S hS Y)
           (etaleObject B S hS q hq))))
@@ -228,7 +228,7 @@ theorem nonempty_spacesEtaleChartRelocalizedTwoIso
     (chartLocalization : RingedToposHom.TwoIso
       (A := RingedSite.ringedTopos.{u + 1, u + 1, u + 1}
         ((spacesEtaleRingedSite B S hS Y).over (etaleObject B S hS q hq)))
-      (B := RingedTopos.localizedRingedTopos
+      (B := RingedSite.localizedRingedTopos
         (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (spacesEtaleRingedSite B S hS Y))
         (RingedSite.representableSheaf (spacesEtaleRingedSite B S hS Y)
           (etaleObject B S hS q hq)))
@@ -238,7 +238,7 @@ theorem nonempty_spacesEtaleChartRelocalizedTwoIso
         (X := RingedSite.ringedTopos.{u + 1, u + 1, u + 1}
           ((spacesEtaleRingedSite B S hS Y).over (etaleObject B S hS q hq)))
         (Y := RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (spacesEtaleRingedSite B S hS V))
-        (Z := RingedTopos.localizedRingedTopos
+        (Z := RingedSite.localizedRingedTopos
           (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (spacesEtaleRingedSite B S hS Y))
           (RingedSite.representableSheaf (spacesEtaleRingedSite B S hS Y)
             (etaleObject B S hS q hq)))

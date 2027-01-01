@@ -96,10 +96,10 @@ noncomputable abbrev restrictToSmallEtale
     {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) (x : 𝒳)
     {A : Type t} [Category.{s} A] (F : 𝒳ᵒᵖ ⥤ A) :
-    (SmallEtale E (p.obj x).left.1
-      (show E.Contains (p.obj x).left.1 from by simpa [h] using (p.obj x).left.2))ᵒᵖ ⥤ A :=
-  (smallEtaleInclusion B E h (p.obj x).left.1
-    (show E.Contains (p.obj x).left.1 from by simpa [h] using (p.obj x).left.2)).op ⋙
+    (SmallEtale E (p.obj x).left.obj
+      (show E.Contains (p.obj x).left.obj from by simpa [h] using (p.obj x).left.property))ᵒᵖ ⥤ A :=
+  (smallEtaleInclusion B E h (p.obj x).left.obj
+    (show E.Contains (p.obj x).left.obj from by simpa [h] using (p.obj x).left.property)).op ⋙
       presheafPullback B S hS p hp x F
 
 end AlgebraicGeometry.Stack

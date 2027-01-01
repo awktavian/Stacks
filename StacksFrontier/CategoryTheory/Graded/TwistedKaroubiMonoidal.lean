@@ -140,9 +140,9 @@ theorem ofComm_congr {M N : TwistedKaroubi R C} {g g' : M.X ⟶ N.X}
 
 /-- Every morphism of triples is an `ofComm` of its underlying morphism. -/
 theorem eq_ofComm {M N : TwistedKaroubi R C} (f : M ⟶ N) :
-    f = ofComm f.val f.2.1 (by rw [f.2.2.1, f.2.2.2]) := by
+    f = ofComm f.val f.property.1 (by rw [f.property.2.1, f.property.2.2]) := by
   ext
-  exact f.2.2.1.symm
+  exact f.property.2.1.symm
 
 /-- The composite of morphisms of degrees `n - m` and `l - n` has degree `l - m`. -/
 theorem comp_mem' {M N P : TwistedKaroubi R C} {g : M.X ⟶ N.X} {g' : N.X ⟶ P.X}

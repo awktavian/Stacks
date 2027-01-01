@@ -143,35 +143,56 @@ abbrev restriction :
     RingedSite.Modules.{c, u, u} X ⥤ RingedSite.Modules.{max c u, u, u} (X.over U) :=
   SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
 
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [(X.J.over U).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify (X.J.over U) AddCommGrpCat.{u}] in
 /-- **Extension by zero is additive**, being a left adjoint of the additive restriction. -/
-instance additive_extension : (extension X U).Additive :=
+theorem additive_extension : (extension X U).Additive :=
   have := sheafRestrictionIsRightAdjoint X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
   (SheafOfModules.pullbackPushforwardAdjunction
     (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U))).left_adjoint_additive
 
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_extension
+
+omit [EssentiallySmall.{u} X.C] [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [(X.J.over U).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}]
+    [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify (X.J.over U) AddCommGrpCat.{u}] in
 /-- **Restriction to the localized site is additive**, being computed on sections. -/
-instance additive_restriction : (restriction X U).Additive :=
+theorem additive_restriction : (restriction X U).Additive :=
   inferInstanceAs
     (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).Additive
 
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_restriction
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [(X.J.over U).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify (X.J.over U) AddCommGrpCat.{u}] in
 /-- **Extension by zero preserves the coproducts a total complex is assembled from.** It is a
 left adjoint, so it preserves colimits of every size; the shapes a total complex needs are the
 bidegrees of a fixed total degree, which lie in `Type 0`. -/
-instance preservesColimits_extension : PreservesColimitsOfSize.{0, 0} (extension X U) :=
+theorem preservesColimits_extension : PreservesColimitsOfSize.{0, 0} (extension X U) :=
   have := sheafRestrictionIsRightAdjoint X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
   (SheafOfModules.pullbackPushforwardAdjunction
     (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U))).leftAdjoint_preservesColimits
 
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.preservesColimits_extension
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+    [(X.J.over U).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **Extension by zero is exact**, Stacks 03DJ: the left-exact half. -/
-instance preservesFiniteLimits_extension : PreservesFiniteLimits (extension X U) :=
+theorem preservesFiniteLimits_extension : PreservesFiniteLimits (extension X U) :=
   ((exactFunctor_iff _).mp
     (extensionByZero_exact X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)).1
 
-/-- **Extension by zero is exact**, Stacks 03DJ: the right-exact half, which is formal since it
-is a left adjoint. -/
-instance preservesFiniteColimits_extension : PreservesFiniteColimits (extension X U) :=
-  ((exactFunctor_iff _).mp
-    (extensionByZero_exact X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)).2
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.preservesFiniteLimits_extension
 
 /-- `j_{U!}` on cochain complexes of modules on the localized site. -/
 abbrev extensionComplex :

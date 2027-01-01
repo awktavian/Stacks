@@ -110,7 +110,7 @@ namespace CategoryTheory.SimplicialSiteSituation
 attribute [local implicit_reducible] SimplicialSite.totalPseudofunctor
   Functor.toPseudofunctor' pseudofunctorOfIsLocallyDiscrete totalCategory Quiver.Hom.toLoc
   CoGrothendieck.category CoGrothendieck.categoryStruct CoGrothendieck.ι Cat.str
-  Grothendieck.ι Grothendieck.instCategory uliftFunctor componentFunctor component
+  Grothendieck.ι Grothendieck.instCategory componentFunctor component
   simplexIndices totalSimplexDegree PresheafOfModules.presheaf
 
 variable {S : SimplicialSiteSituation.{u}} {O : Sheaf S.totalTopology RingCat.{u}}

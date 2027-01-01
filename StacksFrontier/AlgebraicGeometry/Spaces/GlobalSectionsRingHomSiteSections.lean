@@ -131,7 +131,7 @@ theorem ringSectionHom_globalSectionsRingHomSite_inverseImage (f : X ⟶ Y)
             (smallEtaleRingedToposModulesHom B S hS f).toToposHom).inv ≫
         (smallEtaleRingedToposModulesHom B S hS f).toToposHom.inverseImage.map
             (Sheaf.ringSectionHom (structureRingSheaf B S hS Y) a) ≫
-          (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+          (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
             (smallEtaleRingedToposModulesHom B S hS f).fSharpInverseImage :=
   Stacks.Cohomology.SiteModules.ringSectionHom_globalSectionsRingHom_inverseImage
     (smallEtaleRingedToposModulesHom B S hS f) a
@@ -141,14 +141,14 @@ inverse-image form `f♯ : f⁻¹𝒪_Y ⟶ 𝒪_X` of the structure map, applie
 `U` of the inverse image of the family `a`. -/
 theorem globalSectionsRingHomSite_val_apply (f : X ⟶ Y)
     (a : RingCat.sectionsSubring (structureRingSheaf B S hS Y).obj)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
-    (globalSectionsRingHomSite B S hS f a).1 U =
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+    (globalSectionsRingHomSite B S hS f a).val U =
       ((smallEtaleRingedToposModulesHom B S hS f).fSharpInverseImage.hom.app U).hom
         (((MorphismOfTopoi.inverseImageTerminalIso
               (smallEtaleRingedToposModulesHom B S hS f).toToposHom).inv ≫
             (smallEtaleRingedToposModulesHom B S hS f).toToposHom.inverseImage.map
               (Sheaf.ringSectionHom (structureRingSheaf B S hS Y) a)).hom.app U
-          (Sheaf.terminalSheafSection (SmallEtale.topology B S hS X.1) U)) :=
+          (Sheaf.terminalSheafSection (SmallEtale.topology B S hS X.obj) U)) :=
   Stacks.Cohomology.SiteModules.globalSectionsRingHom_val_apply_fSharpInverseImage
     (smallEtaleRingedToposModulesHom B S hS f) a U
 
@@ -163,9 +163,9 @@ the chart extensionality `AlgebraicGeometry.Space.moduleChartProjection_ext` app
 is what gives the chart-square formula below. -/
 theorem ringSectionHom_comp_structureSharpSet (f : X ⟶ Y)
     (a : RingCat.sectionsSubring (structureRingSheaf B S hS Y).obj)
-    (α : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶
+    (α : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) ⟶
       (smallEtaleDirectImage B S hS f).obj
-        (⊤_ (Sheaf (SmallEtale.topology B S hS X.1) (Type u)))) :
+        (⊤_ (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)))) :
     Sheaf.ringSectionHom (structureRingSheaf B S hS Y) a ≫ structureSharpSet B S hS f =
       α ≫ (smallEtaleDirectImage B S hS f).map
         (Sheaf.ringSectionHom (structureRingSheaf B S hS X)
@@ -192,21 +192,21 @@ naturality in the sheaf, and what it meets there is a *constant* family of secti
 chosen morphism `1 ⟶ f_*1` never has to be evaluated. -/
 theorem globalSectionsRingHomSite_val_chartPullback (f : X ⟶ Y)
     (a : RingCat.sectionsSubring (structureRingSheaf B S hS Y).obj)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
-    (globalSectionsRingHomSite B S hS f a).1 j.right =
-      chartPullback B S hS f V j (a.1 (op V)) := by
+    (globalSectionsRingHomSite B S hS f a).val j.right =
+      chartPullback B S hS f V j (a.val (op V)) := by
   have key := congrArg
-    (fun m : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶
+    (fun m : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) ⟶
         (smallEtaleDirectImage B S hS f).obj (structureSetSheaf B S hS X) ↦
       (moduleChartProjection B S hS f V j).app (structureSetSheaf B S hS X)
         (m.hom.app (op V)
-          (Sheaf.terminalSheafSection (SmallEtale.topology B S hS Y.1) (op V))))
+          (Sheaf.terminalSheafSection (SmallEtale.topology B S hS Y.obj) (op V))))
     (ringSectionHom_comp_structureSharpSet B S hS f a
       (((smallEtaleRingedToposModulesHom B S hS f).toToposHom.pushforwardTerminalHomEquiv
-        (⊤_ (Sheaf (SmallEtale.topology B S hS X.1) (Type u)))).symm (𝟙 _)))
+        (⊤_ (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)))).symm (𝟙 _)))
   refine Eq.trans ?_ (Eq.trans key.symm
-    (moduleChartProjection_app_structureSharp B S hS f V j (a.1 (op V))))
+    (moduleChartProjection_app_structureSharp B S hS f V j (a.val (op V))))
   exact (NatTrans.naturality_apply (moduleChartProjection B S hS f V j)
     (Sheaf.ringSectionHom (structureRingSheaf B S hS X)
       (globalSectionsRingHomSite B S hS f a)) _).symm
@@ -225,12 +225,12 @@ the limit cone replaced by the chart square it names, by
 (`AlgebraicGeometry.Space.smallEtaleRingedToposHom_chart`). -/
 theorem globalSectionsRingHomSite_val_chartDiagram (f : X ⟶ Y)
     (a : RingCat.sectionsSubring (structureRingSheaf B S hS Y).obj)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
-    (globalSectionsRingHomSite B S hS f a).1 (op d.U) =
-      chartDiagramPullback B S hS f d (a.1 (op d.V)) :=
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (globalSectionsRingHomSite B S hS f a).val (op d.U) =
+      chartDiagramPullback B S hS f d (a.val (op d.V)) :=
   (globalSectionsRingHomSite_val_chartPullback B S hS f a d.V
       (indexOfChartDiagram B S hS f d)).trans
-    (chartPullback_indexOfChartDiagram B S hS f d (a.1 (op d.V)))
+    (chartPullback_indexOfChartDiagram B S hS f d (a.val (op d.V)))
 
 end AlgebraicGeometry.Space
 

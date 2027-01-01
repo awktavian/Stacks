@@ -67,14 +67,15 @@ variable (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max 
 `X_{W ×_Z Y} = X_W`, to sections supported on any support finite over `W ×_Z Y` with the
 underlying set of `AlgebraicGeometry.SmallEtale.sepCompSupport`. -/
 public def sepCompGenMap (W : SmallEtale B Z.obj Z.property) (E : FiniteSupport B (f ≫ g) W)
-    (E' : FiniteSupport B f (baseChange B g W)) (hE' : E'.1 = (sepCompMap B f g W).base ⁻¹' E.1) :
-    supportedSections B X.obj X.property F (baseChange B (f ≫ g) W) E.1
+    (E' : FiniteSupport B f (baseChange B g W)) (hE' : E'.val =
+        (sepCompMap B f g W).base ⁻¹' E.val) :
+    supportedSections B X.obj X.property F (baseChange B (f ≫ g) W) E.val
         (finiteSupport_isLocallyClosed B _ W E) →+
-      supportedSections B X.obj X.property F (baseChange B f (baseChange B g W)) E'.1
+      supportedSections B X.obj X.property F (baseChange B f (baseChange B g W)) E'.val
         (finiteSupport_isLocallyClosed B f _ _) :=
   supportedSectionsPullback B X.obj X.property F
-    ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W) E.1
-    (finiteSupport_isLocallyClosed B _ W E) E'.1 (finiteSupport_isLocallyClosed B f _ _) hE'
+    ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W) E.val
+    (finiteSupport_isLocallyClosed B _ W E) E'.val (finiteSupport_isLocallyClosed B f _ _) hE'
 
 /-- The transport for the support `AlgebraicGeometry.SmallEtale.sepCompSupport` itself is the
 construction `AlgebraicGeometry.SmallEtale.sepCompSection`. -/
@@ -93,10 +94,10 @@ public theorem sepCompSection_transition (W : SmallEtale B Z.obj Z.property)
           (homOfLE (sepCompSupport_mono B f g W (leOfHom h))) := by
   refine ConcreteCategory.hom_ext _ _ fun a => ?_
   exact DFunLike.congr_fun (supportedSectionsPullback_transition B X.obj X.property F
-    ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W) E.1 E₂.1
+    ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W) E.val E₂.val
     (finiteSupport_isLocallyClosed B _ W E) (finiteSupport_isLocallyClosed B _ W E₂)
     (leOfHom h) (finiteSupport_closedWithin B _ W E E₂ (leOfHom h))
-    (sepCompSupport B f g W E).1 (sepCompSupport B f g W E₂).1
+    (sepCompSupport B f g W E).val (sepCompSupport B f g W E₂).val
     (finiteSupport_isLocallyClosed B f _ _) (finiteSupport_isLocallyClosed B f _ _)
     (sepCompSupport_mono B f g W (leOfHom h))
     (finiteSupport_closedWithin B f _ _ _ (sepCompSupport_mono B f g W (leOfHom h))) rfl rfl) a
@@ -116,6 +117,8 @@ public abbrev sepCompGenerator (W : SmallEtale B Z.obj Z.property)
     (E : FiniteSupport B (f ≫ g) W) :
     (finiteSupportDiagram B (f ≫ g) F W).obj E ⟶
       ((fShriekFunctor.{u, v} B f).obj F).obj.obj (op (baseChange B g W)) :=
+  haveI :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   AddCommGrpCat.ofHom (sepCompSection B f g F W E) ≫
     finiteSupportPushforwardGenerator B f F (baseChange B g W) (sepCompSupport B f g W E) ≫
     (toSheafify (SmallEtale.topology B Y.obj Y.property)
@@ -125,13 +128,17 @@ public abbrev sepCompGenerator (W : SmallEtale B Z.obj Z.property)
 /-- The generator map may be computed with any support realizing the attached support. -/
 public theorem sepCompGenerator_eq (W : SmallEtale B Z.obj Z.property)
     (E : FiniteSupport B (f ≫ g) W) (E' : FiniteSupport B f (baseChange B g W))
-    (hE' : E'.1 = (sepCompMap B f g W).base ⁻¹' E.1) :
+    (hE' : E'.val = (sepCompMap B f g W).base ⁻¹' E.val) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     sepCompGenerator B f g F W E =
       AddCommGrpCat.ofHom (sepCompGenMap B f g F W E E' hE') ≫
         finiteSupportPushforwardGenerator B f F (baseChange B g W) E' ≫
         (toSheafify (SmallEtale.topology B Y.obj Y.property)
           ((finiteSupportPushforward.{u, max (u + 1) v} B f
             (fun _ => inferInstance)).val.obj F)).app (op (baseChange B g W)) := by
+  have :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have he : E' = sepCompSupport B f g W E := Subtype.ext hE'
   subst he
   rfl
@@ -144,6 +151,8 @@ public def sepCompCocone (W : SmallEtale B Z.obj Z.property) :
   ι :=
     { app E := sepCompGenerator B f g F W E
       naturality E E₂ h := by
+        have :=
+          AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
         simp only [Functor.const_obj_obj, Functor.const_obj_map]
         have ht := sepCompSection_transition B f g F W h
         have hw : (finiteSupportDiagram B f F (baseChange B g W)).map
@@ -185,6 +194,8 @@ public theorem sepCompApp_naturality {W W' : SmallEtale B Z.obj Z.property} (φ 
         (fun _ => inferInstance)).val.obj F).map φ.op ≫ sepCompApp B f g F W' =
       sepCompApp B f g F W ≫
         ((fShriekFunctor.{u, v} B f).obj F).obj.map ((smallEtaleBaseChange B g).map φ).op := by
+  have :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   apply finiteSupportPushforwardGenerator_hom_ext B (f ≫ g) F W
   intro E
   let ψ := (smallEtaleBaseChange B g).map φ
@@ -199,29 +210,29 @@ public theorem sepCompApp_naturality {W W' : SmallEtale B Z.obj Z.property} (φ 
     rw [← Functor.map_comp, ← Functor.map_comp]
     exact congrArg (SmallEtale.toScheme B X.obj X.property).map
       ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.naturality φ)
-  have hE' : dE.support.1 = (sepCompMap B f g W').base ⁻¹' d.support.1 := by
+  have hE' : dE.support.val = (sepCompMap B f g W').base ⁻¹' d.support.val := by
     rw [dE.support_eq, d.support_eq]
     ext x
-    show (sepCompMap B f g W).base (((SmallEtale.toScheme B X.obj X.property).map
-        ((smallEtaleBaseChange B f).map ψ)).base x) ∈ E.1 ↔
+    change (sepCompMap B f g W).base (((SmallEtale.toScheme B X.obj X.property).map
+        ((smallEtaleBaseChange B f).map ψ)).base x) ∈ E.val ↔
       ((SmallEtale.toScheme B X.obj X.property).map
-        ((smallEtaleBaseChange B (f ≫ g)).map φ)).base ((sepCompMap B f g W').base x) ∈ E.1
+        ((smallEtaleBaseChange B (f ≫ g)).map φ)).base ((sepCompMap B f g W').base x) ∈ E.val
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hnat]
   have hs : AddCommGrpCat.ofHom d.sectionsMap ≫
       AddCommGrpCat.ofHom (sepCompGenMap B f g F W' d.support dE.support hE') =
       AddCommGrpCat.ofHom (sepCompSection B f g F W E) ≫ AddCommGrpCat.ofHom dE.sectionsMap := by
     refine ConcreteCategory.hom_ext _ _ fun a => Subtype.ext ?_
-    show (sepCompGenMap B f g F W' d.support dE.support hE' (d.sectionsMap a)).val =
+    change (sepCompGenMap B f g F W' d.support dE.support hE' (d.sectionsMap a)).val =
       (dE.sectionsMap (sepCompSection B f g F W E a)).val
     rw [dE.sectionsMap_apply]
-    show F.obj.map _ (d.sectionsMap a).val = F.obj.map dE.openMap.op (F.obj.map _ a.val)
+    change F.obj.map _ (d.sectionsMap a).val = F.obj.map dE.openMap.op (F.obj.map _ a.val)
     rw [d.sectionsMap_apply]
     exact supportedSectionsPullback_square B X.obj X.property F
       ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W)
       ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W')
       ((smallEtaleBaseChange B (f ≫ g)).map φ) ((smallEtaleBaseChange B f).map ψ)
       ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.naturality φ).symm
-      E.1 _ d.support.1 _ (sepCompSupport B f g W E).1 _ dE.support.1 _ rfl hE'
+      E.val _ d.support.val _ (sepCompSupport B f g W E).val _ dE.support.val _ rfl hE'
       d.openMap d.openMap_commutes dE.openMap dE.openMap_commutes a.val
   have hn := (toSheafify (SmallEtale.topology B Y.obj Y.property)
     ((finiteSupportPushforward.{u, max (u + 1) v} B f
@@ -257,7 +268,7 @@ variable (B : BigEtaleSite.{u}) {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
 public abbrev sepCompImage (W : SmallEtale B Z.obj Z.property) (E : FiniteSupport B (f ≫ g) W) :
     Set ((SmallEtale.toScheme B Y.obj Y.property).obj (baseChange B g W)) :=
   (B.inclusion.map (baseChangeObjProjection B f (baseChange B g W))).base ''
-    (sepCompSupport B f g W E).1
+    (sepCompSupport B f g W E).val
 
 /-- The image in `W ×_Z Y` of a support finite over `W` is closed and proper over `W`, the
 morphism `W ×_Z Y ⟶ W` being separated and locally of finite type. -/
@@ -282,25 +293,25 @@ public theorem exists_isProperOver_sepCompImage (W : SmallEtale B Z.obj Z.proper
     simp only [r, q, p]
     exact congrArg (i ≫ ·) ((Category.assoc _ _ _).symm.trans h.symm)
   have hZ : IsProperOver p ⊤ := by
-    show IsProper ((Scheme.IdealSheafData.vanishingIdeal ⊤).subschemeι ≫ p)
+    change IsProper ((Scheme.IdealSheafData.vanishingIdeal ⊤).subschemeι ≫ p)
     infer_instance
-  have hrange' : Set.range (i ≫ sepCompInv B f g W).base = (sepCompSupport B f g W E).1 := by
+  have hrange' : Set.range (i ≫ sepCompInv B f g W).base = (sepCompSupport B f g W E).val := by
     rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, hrange]
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      show (sepCompMap B f g W).base ((sepCompInv B f g W).base y) ∈ E.1
+      change (sepCompMap B f g W).base ((sepCompInv B f g W).base y) ∈ E.val
       rw [← Scheme.Hom.comp_apply, sepCompInv_sepCompMap]
       exact hy
     · intro hx
       refine ⟨_, hx, ?_⟩
-      show (sepCompInv B f g W).base ((sepCompMap B f g W).base x) = x
+      change (sepCompInv B f g W).base ((sepCompMap B f g W).base x) = x
       rw [← Scheme.Hom.comp_apply, sepCompMap_sepCompInv]
       rfl
   have hset : r.base '' ((⊤ : Closeds Zs) : Set Zs) = sepCompImage B f g W E := by
-    show r.base '' Set.univ = _
+    change r.base '' Set.univ = _
     rw [Set.image_univ]
-    show Set.range ((i ≫ sepCompInv B f g W) ≫
+    change Set.range ((i ≫ sepCompInv B f g W) ≫
       B.inclusion.map (baseChangeObjProjection B f (baseChange B g W))).base = _
     rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, hrange']
   have hC : IsClosed (sepCompImage B f g W E) :=
@@ -345,10 +356,10 @@ public theorem properSupportSections_sepCompApp (W : SmallEtale B Z.obj Z.proper
   obtain ⟨n, E, t, hx⟩ := exists_finiteSupport_sum B (f ≫ g) F W x
   let H := (properSupportSubgroup B g ((fShriekFunctor.{u, v} B f).obj F) W).comap
     (sepCompApp B f g F W).hom
-  show x ∈ H
+  change x ∈ H
   rw [hx]
   refine H.sum_mem fun i _ => ?_
-  show properSupportSections B g ((fShriekFunctor.{u, v} B f).obj F) W
+  change properSupportSections B g ((fShriekFunctor.{u, v} B f).obj F) W
     ((finiteSupportPushforwardGenerator B (f ≫ g) F W (E i) ≫ sepCompApp B f g F W) (t i))
   rw [ConcreteCategory.congr_hom (sepCompApp_generator B f g F W (E i)) (t i)]
   exact properSupportSections_sepCompGenerator B f g F W (E i) (t i)
@@ -386,20 +397,29 @@ with compact support along `f`. -/
 public def sepCompShriekMap :
     (fShriekFunctor.{u, v} B (f ≫ g)).obj F ⟶
       (properSupportFunctor.{u, max (u + 1) v} B g).obj ((fShriekFunctor.{u, v} B f).obj F) :=
-  ⟨sheafifyLift (SmallEtale.topology B Z.obj Z.property) (sepCompProperMap B f g F)
-    (properSupportSheaf B g ((fShriekFunctor.{u, v} B f).obj F)).cond⟩
+  haveI :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
+  ObjectProperty.homMk (sheafifyLift (SmallEtale.topology B Z.obj Z.property)
+    (sepCompProperMap B f g F)
+    (properSupportSheaf B g ((fShriekFunctor.{u, v} B f).obj F)).property)
 
 /-- The map `c'` restricts along the sheafification unit to the map `c`. -/
 public theorem toSheafify_sepCompShriekMap :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
     toSheafify (SmallEtale.topology B Z.obj Z.property)
         ((finiteSupportPushforward.{u, max (u + 1) v} B (f ≫ g)
           (fun _ => inferInstance)).val.obj F) ≫ (sepCompShriekMap B f g F).hom =
       sepCompProperMap B f g F :=
+  haveI :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
   toSheafify_sheafifyLift _ _ _
 
 /-- The map `c'` on the image of a generator: the transported generator. -/
 public theorem properSupportSection_sepCompShriekMap_generator (W : SmallEtale B Z.obj Z.property)
     (E : FiniteSupport B (f ≫ g) W) (a : (finiteSupportDiagram B (f ≫ g) F W).obj E) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
     properSupportSection B g ((fShriekFunctor.{u, v} B f).obj F) W
         ((sepCompShriekMap B f g F).hom.app (op W)
           ((finiteSupportPushforwardGenerator B (f ≫ g) F W E ≫
@@ -407,6 +427,8 @@ public theorem properSupportSection_sepCompShriekMap_generator (W : SmallEtale B
               ((finiteSupportPushforward.{u, max (u + 1) v} B (f ≫ g)
                 (fun _ => inferInstance)).val.obj F)).app (op W)) a)) =
       sepCompGenerator B f g F W E a := by
+  have :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
   have h := ConcreteCategory.congr_hom (NatTrans.congr_app
     (toSheafify_sepCompShriekMap B f g F) (op W)) (finiteSupportPushforwardGenerator B (f ≫ g)
       F W E a)

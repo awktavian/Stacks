@@ -149,8 +149,8 @@ theorem exists_stage_lift_of_isLimit_baseChange {Y : (BigFppfOver B S hS)ᵒᵖ 
   let x : (sectionFiber B S hS p N n₀).obj (op (Over.mk (pullback.snd (c.π.app i) n₀))) :=
     ⟨yonedaEquiv b, yonedaEquiv_mem_sectionFiber p n₀ (pullback.snd (c.π.app i) n₀) b hb⟩
   obtain ⟨k, y, hy⟩ := exists_eq_map_of_isColimit_mapCocone _ _ _ hcol x
-  let y₀ : Y.obj (op (pullback (E.map k.hom) n₀)) := y.1
-  have hy₀ : p.app _ y₀ = pullback.snd (E.map k.hom) n₀ ≫ n₀ := y.2
+  let y₀ : Y.obj (op (pullback (E.map k.hom) n₀)) := y.val
+  have hy₀ : p.app _ y₀ = pullback.snd (E.map k.hom) n₀ ≫ n₀ := y.property
   have hy1 : Y.map ((overBaseChangeCone E c i n₀).π.app k).op y₀ = yonedaEquiv b := by
     have := congrArg Subtype.val hy
     rw [sectionFiber_map_coe] at this

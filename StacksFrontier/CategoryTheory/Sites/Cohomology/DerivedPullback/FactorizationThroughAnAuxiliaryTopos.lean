@@ -52,7 +52,7 @@ pushforward of the composite structure map; `SheafOfModules.pushforwardCongr` th
 along `fSharpRing_comp`.  The pullback statement follows by uniqueness of left adjoints
 rather than by any computation with pullbacks.
 
-**Universes.**  Both ringed topoi are at `RingedTopos.{u, u, u}`, as required by
+**Universes.**  Both ringed topoi are at `RingedSite.{u, u, u}`, as required by
 `SheafOfModules.pullback`, which needs both sites small in the universe of the sections, and by
 `CategoryTheory.Functor.IsMorphismOfSites`, which is stated for small categories `{C D : Type u}`.
 
@@ -80,7 +80,7 @@ namespace StacksPullbackFactorization
 attribute [local instance]
   AlgebraicGeometry.SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
 
 /-- `f⁻¹ O_Y`, the inverse image of the structure sheaf of `Y`, as a sheaf of commutative
 rings on the site of `X`. -/
@@ -90,7 +90,7 @@ abbrev invRing (f : AlgebraicGeometry.RingedToposSiteHom X Y) : Sheaf X.J CommRi
 /-- The auxiliary ringed topos `X' = (X.C, X.J, f⁻¹ O_Y)`: the site of `X` with the inverse
 image of the structure sheaf of `Y` as its structure sheaf. -/
 abbrev auxTopos (f : AlgebraicGeometry.RingedToposSiteHom X Y) :
-    AlgebraicGeometry.RingedTopos.{u, u, u} :=
+    AlgebraicGeometry.RingedSite.{u, u, u} :=
   { C := X.C, J := X.J, O := invRing f }
 
 /-- `g : X' ⟶ Y`, the geometric half of the factorization: the same underlying continuous

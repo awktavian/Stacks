@@ -117,14 +117,14 @@ prime the point defines, by `AlgebraicGeometry.IsAffineOpen.isLocalization_stalk
 public theorem isGorensteinLocalRing_stalk_of_isGorensteinRing_sections {U : X.Opens}
     (hU : IsAffineOpen U) [IsNoetherianRing Γ(X, U)]
     (h : Dualizing.IsGorensteinRing Γ(X, U)) (x : U) :
-    Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.1) := by
-  let : Algebra Γ(X, U) (X.presheaf.stalk x.1) :=
-    X.presheaf.algebra_section_stalk ⟨x.1, x.2⟩
-  have : IsLocalization.AtPrime (X.presheaf.stalk x.1) (hU.primeIdealOf x).asIdeal :=
+    Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.val) := by
+  let : Algebra Γ(X, U) (X.presheaf.stalk x.val) :=
+    X.presheaf.algebra_section_stalk ⟨x.val, x.property⟩
+  have : IsLocalization.AtPrime (X.presheaf.stalk x.val) (hU.primeIdealOf x).asIdeal :=
     hU.isLocalization_stalk x
   exact (isGorensteinLocalRing_ringEquiv_iff
     (IsLocalization.algEquiv (hU.primeIdealOf x).asIdeal.primeCompl
-      (X.presheaf.stalk x.1)
+      (X.presheaf.stalk x.val)
       (Localization.AtPrime (hU.primeIdealOf x).asIdeal)).toRingEquiv).mpr
     (h (hU.primeIdealOf x).asIdeal)
 

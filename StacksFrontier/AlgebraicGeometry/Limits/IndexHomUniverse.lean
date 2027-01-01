@@ -134,30 +134,30 @@ of `C`. -/
 public instance : Category.{u} (FullImage D) where
   Hom j k := {g : D.obj j.as ⟶ D.obj k.as // ∃ f : j.as ⟶ k.as, D.map f = g}
   id j := ⟨𝟙 (D.obj j.as), 𝟙 j.as, D.map_id _⟩
-  comp {_ _ _} g h := ⟨g.1 ≫ h.1, by
-    obtain ⟨f, hf⟩ := g.2
-    obtain ⟨f', hf'⟩ := h.2
+  comp {_ _ _} g h := ⟨g.val ≫ h.val, by
+    obtain ⟨f, hf⟩ := g.property
+    obtain ⟨f', hf'⟩ := h.property
     exact ⟨f ≫ f', by rw [D.map_comp, hf, hf']⟩⟩
 
 /-- Two morphisms of the full image are equal as soon as their underlying morphisms of `C` are. -/
 @[ext]
-public lemma hom_ext {j k : FullImage D} {g h : j ⟶ k} (H : g.1 = h.1) : g = h := Subtype.ext H
+public lemma hom_ext {j k : FullImage D} {g h : j ⟶ k} (H : g.val = h.val) : g = h := Subtype.ext H
 
 /-- The underlying morphism of `C` of an identity of the full image is the identity. -/
 @[simp]
-public lemma id_val (j : FullImage D) : (𝟙 j : j ⟶ j).1 = 𝟙 (D.obj j.as) := rfl
+public lemma id_val (j : FullImage D) : (𝟙 j : j ⟶ j).val = 𝟙 (D.obj j.as) := rfl
 
 /-- The underlying morphism of `C` of a composite in the full image is the composite of the
 underlying morphisms. -/
 @[simp]
 public lemma comp_val {j k l : FullImage D} (g : j ⟶ k) (h : k ⟶ l) :
-    (g ≫ h).1 = g.1 ≫ h.1 := rfl
+    (g ≫ h).val = g.val ≫ h.val := rfl
 
 /-- The projection of the full image of `D` to the target category. -/
 @[simps]
 public def ι : FullImage D ⥤ C where
   obj j := D.obj j.as
-  map g := g.1
+  map g := g.val
 
 /-- The factorization of `D` through its full image. -/
 @[simps]
@@ -169,16 +169,16 @@ public def toFullImage : I ⥤ FullImage D where
 public lemma toFullImage_comp_ι : toFullImage D ⋙ ι D = D := rfl
 
 /-- A choice of index morphism realizing a morphism of the full image of `D`. -/
-public noncomputable def hom {j k : FullImage D} (g : j ⟶ k) : j.as ⟶ k.as := g.2.choose
+public noncomputable def hom {j k : FullImage D} (g : j ⟶ k) : j.as ⟶ k.as := g.property.choose
 
 /-- The index morphism `hom D g` is sent by `D` to the morphism of `C` underlying `g`. -/
 public lemma map_hom {j k : FullImage D} (g : j ⟶ k) : D.map (hom D g) = (ι D).map g :=
-  g.2.choose_spec
+  g.property.choose_spec
 
 /-- The factorization of `D` through its full image is full: a morphism of the full image is by
 definition the image of an index morphism. -/
 public instance : (toFullImage D).Full where
-  map_surjective g := ⟨g.2.choose, hom_ext D g.2.choose_spec⟩
+  map_surjective g := ⟨g.property.choose, hom_ext D g.property.choose_spec⟩
 
 /-- The projection of the full image of `D` to the target category is faithful. -/
 public instance : (ι D).Faithful where
@@ -192,8 +192,8 @@ public instance [IsCofilteredOrEmpty I] : IsCofilteredOrEmpty (FullImage D) wher
     obtain ⟨l, f, g, -⟩ := IsCofilteredOrEmpty.cone_objs j.as k.as
     exact ⟨⟨l⟩, ⟨D.map f, f, rfl⟩, ⟨D.map g, g, rfl⟩, trivial⟩
   cone_maps j k g h := by
-    obtain ⟨f, hf⟩ := g.2
-    obtain ⟨f', hf'⟩ := h.2
+    obtain ⟨f, hf⟩ := g.property
+    obtain ⟨f', hf'⟩ := h.property
     obtain ⟨l, e, he⟩ := IsCofilteredOrEmpty.cone_maps f f'
     refine ⟨⟨l⟩, ⟨D.map e, e, rfl⟩, hom_ext D ?_⟩
     simp only [comp_val]
@@ -225,7 +225,7 @@ public instance : (toFullImage D).Initial where
     have hhub : ∀ x : CostructuredArrow (toFullImage D) d,
         Nonempty (x ⟶ CostructuredArrow.mk (S := toFullImage D) (T := d) (Y := d.as) (𝟙 d)) := by
       intro x
-      obtain ⟨f, hf⟩ := x.hom.2
+      obtain ⟨f, hf⟩ := x.hom.property
       exact ⟨CostructuredArrow.homMk f (hom_ext D ((Category.comp_id (D.map f)).trans hf))⟩
     have : Nonempty (CostructuredArrow (toFullImage D) d) :=
       ⟨CostructuredArrow.mk (S := toFullImage D) (T := d) (Y := d.as) (𝟙 d)⟩
@@ -246,7 +246,7 @@ public def cone (c : Cone D) : Cone (ι D) where
   π :=
     { app := fun j => c.π.app j.as
       naturality := fun _ _ g => by
-        obtain ⟨f, hf⟩ := g.2
+        obtain ⟨f, hf⟩ := g.property
         simp [ι, ← hf] }
 
 /-- A cone over the projection of the full image of `D` is a cone over `D`. -/

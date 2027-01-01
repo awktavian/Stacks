@@ -121,7 +121,6 @@ theorem exists_glue_of_excision {aU : C ⥤ CU} {aV : C ⥤ CV} {bU : CU ⥤ CP}
             (aV.commShiftIso (1 : ℤ)).hom.app (RV.obj BT) := by
         dsimp [T₁, Functor.mapTriangle, d']
         rw [Functor.map_comp, Category.assoc]
-        rfl
       have h₃ : aV.map (adjV.homEquiv _ _ dflat) ≫ adjV.counit.app (BT⟦(1 : ℤ)⟧) = dflat :=
         (adjV.homEquiv_counit (g := adjV.homEquiv _ _ dflat)).symm.trans
           ((adjV.homEquiv _ _).symm_apply_apply dflat)

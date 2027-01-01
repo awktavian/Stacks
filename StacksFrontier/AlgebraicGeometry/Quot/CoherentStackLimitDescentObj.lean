@@ -84,12 +84,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The two conditions on a module on `X_T` beyond finite presentation which make it, with `T`, an
 object of `Coh_{X/Y}`: flatness over `T` and properness of its support over `T`. -/
 def IsFlatWithProperSupport (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) : Prop :=
-  IsFlatOver B S hS (D.space T).2 (D.projection T).hom F ∧
+    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) : Prop :=
+  IsFlatOver B S hS (D.space T).property (D.projection T).hom F ∧
     ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
       (hU : IsClosed (D.support T F)),
-      IsProperOver B S hS (D.space T).2
-        ((schemeSpaceFunctor B S hS).obj T.left).2 (D.projection T).hom hp (D.support T F) hU
+      IsProperOver B S hS (D.space T).property
+        ((schemeSpaceFunctor B S hS).obj T.left).property (D.projection T).hom hp (D.support T F) hU
 
 /-- The flatness and the proper support of an object of `Coh_{X/Y}`. -/
 theorem CoherentObject.isFlatWithProperSupport (A : CoherentObject D) :
@@ -110,8 +110,8 @@ def FlatProperSupportDescends : Prop :=
     (g : (schemeSpaceFunctor B S hS).obj ((BigAffineFppf.inclusion B S hS).obj (E.obj i)) ⟶ D.Y)
     (k : Over i) (β : A₀.T ⟶ (D.stageTestSystem E g).obj k)
     (_ : β.left = eqToHom hA₀ ≫ ((BigAffineFppf.inclusion B S hS).mapCone c).π.app k.left)
-    (Q : Modules.{u, u} B S hS (D.space ((D.stageTestSystem E g).obj k)).1
-      (D.space ((D.stageTestSystem E g).obj k)).2)
+    (Q : Modules.{u, u} B S hS (D.space ((D.stageTestSystem E g).obj k)).obj
+      (D.space ((D.stageTestSystem E g).obj k)).property)
     (_ : Q.IsFinitePresentationOnSite)
     (_ : (modulePullback B S hS (D.relativeMap β)).obj Q ≅ A₀.F),
     ∃ (j : Over i) (e : j ⟶ k), D.IsFlatWithProperSupport ((D.stageTestSystem E g).obj j)
@@ -121,9 +121,9 @@ def FlatProperSupportDescends : Prop :=
 site to a colimit. -/
 private theorem nonempty_isColimit_mapCocone [IsCofiltered I]
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c))
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1)) :
-    Nonempty (IsColimit (D.Y.1.mapCocone ((BigAffineFppf.inclusion B S hS).mapCone c).op)) := by
-  obtain ⟨hcol⟩ := limitPreserving_of_isLocallyOfFinitePresentation B S hS D.Y.2 hY I
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj)) :
+    Nonempty (IsColimit (D.Y.obj.mapCocone ((BigAffineFppf.inclusion B S hS).mapCone c).op)) := by
+  obtain ⟨hcol⟩ := limitPreserving_of_isLocallyOfFinitePresentation B S hS D.Y.property hY I
     (E ⋙ BigAffineFppf.inclusion B S hS) ((BigAffineFppf.inclusion B S hS).mapCone c) hc
     (fun j => (E.obj j).property) c.pt.property
   exact ⟨hcol⟩
@@ -132,7 +132,7 @@ private theorem nonempty_isColimit_mapCocone [IsCofiltered I]
 finite presentation over `S`, every morphism `T ⟶ Y` from the limit factors through a stage. -/
 theorem exists_stage_structureMap [IsCofiltered I]
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c))
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
     {U : BigFppfOver B S hS} (hU : U = ((BigAffineFppf.inclusion B S hS).mapCone c).pt)
     (gU : (schemeSpaceFunctor B S hS).obj U ⟶ D.Y) :
     ∃ (i : I) (g : (schemeSpaceFunctor B S hS).obj
@@ -146,7 +146,7 @@ theorem exists_stage_structureMap [IsCofiltered I]
   apply ObjectProperty.hom_ext
   apply yonedaEquiv.injective
   simp only [eqToHom_refl, Category.id_comp, ObjectProperty.FullSubcategory.comp_hom]
-  show _ = yonedaEquiv (yoneda.map ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) ≫
+  change _ = yonedaEquiv (yoneda.map ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) ≫
     yonedaEquiv.symm y)
   rw [yonedaEquiv_symm_naturality_left, Equiv.apply_symm_apply, ← hy]
   rfl
@@ -156,7 +156,7 @@ locally of finite presentation over `S`, two morphisms `T_i ⟶ Y` from a stage 
 limit `T` already agree on a later stage. -/
 theorem exists_stage_structureMap_eq [IsCofiltered I]
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c))
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1)) {i : I}
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj)) {i : I}
     (g g' : (schemeSpaceFunctor B S hS).obj
       ((BigAffineFppf.inclusion B S hS).obj (E.obj i)) ⟶ D.Y)
     (h : (schemeSpaceFunctor B S hS).map ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) ≫ g =
@@ -168,16 +168,16 @@ theorem exists_stage_structureMap_eq [IsCofiltered I]
   have hyo : ∀ {U V : BigFppfOver B S hS} (a : V ⟶ U)
       (g₀ : (schemeSpaceFunctor B S hS).obj U ⟶ D.Y),
       yonedaEquiv ((schemeSpaceFunctor B S hS).map a ≫ g₀).hom =
-        D.Y.1.map a.op (yonedaEquiv g₀.hom) :=
-    fun {U _} a g₀ => (yonedaEquiv_naturality (F := D.Y.1) (X := U) g₀.hom a).symm
-  let x : D.Y.1.obj (op ((BigAffineFppf.inclusion B S hS).obj (E.obj i))) :=
-    yonedaEquiv (F := D.Y.1) (X := (BigAffineFppf.inclusion B S hS).obj (E.obj i)) g.hom
-  let x' : D.Y.1.obj (op ((BigAffineFppf.inclusion B S hS).obj (E.obj i))) :=
-    yonedaEquiv (F := D.Y.1) (X := (BigAffineFppf.inclusion B S hS).obj (E.obj i)) g'.hom
-  have hx : (D.Y.1.mapCocone ((BigAffineFppf.inclusion B S hS).mapCone c).op).ι.app (op i) x =
-      (D.Y.1.mapCocone ((BigAffineFppf.inclusion B S hS).mapCone c).op).ι.app (op i) x' := by
-    show D.Y.1.map ((BigAffineFppf.inclusion B S hS).map (c.π.app i)).op x =
-      D.Y.1.map ((BigAffineFppf.inclusion B S hS).map (c.π.app i)).op x'
+        D.Y.obj.map a.op (yonedaEquiv g₀.hom) :=
+    fun {U _} a g₀ => (yonedaEquiv_naturality (F := D.Y.obj) (X := U) g₀.hom a).symm
+  let x : D.Y.obj.obj (op ((BigAffineFppf.inclusion B S hS).obj (E.obj i))) :=
+    yonedaEquiv (F := D.Y.obj) (X := (BigAffineFppf.inclusion B S hS).obj (E.obj i)) g.hom
+  let x' : D.Y.obj.obj (op ((BigAffineFppf.inclusion B S hS).obj (E.obj i))) :=
+    yonedaEquiv (F := D.Y.obj) (X := (BigAffineFppf.inclusion B S hS).obj (E.obj i)) g'.hom
+  have hx : (D.Y.obj.mapCocone ((BigAffineFppf.inclusion B S hS).mapCone c).op).ι.app (op i) x =
+      (D.Y.obj.mapCocone ((BigAffineFppf.inclusion B S hS).mapCone c).op).ι.app (op i) x' := by
+    change D.Y.obj.map ((BigAffineFppf.inclusion B S hS).map (c.π.app i)).op x =
+      D.Y.obj.map ((BigAffineFppf.inclusion B S hS).map (c.π.app i)).op x'
     rw [← hyo, ← hyo, h]
   obtain ⟨k, f, hf⟩ := (Types.FilteredColimit.isColimit_eq_iff' hcol _ _).1 hx
   refine ⟨k.unop, f.unop, ObjectProperty.hom_ext _ (yonedaEquiv.injective ?_)⟩
@@ -196,8 +196,8 @@ noncomputable def isLimit_stageSpaceCone_extend {i : I}
     IsLimit ((baseChangeOver D.f ⋙ Over.forget D.X ⋙ ObjectProperty.ι _).mapCone
       ((D.stageTestCone E c g).extend v.hom)) :=
   IsLimit.ofIsoLimit (D.isLimit_stageSpaceCone E c g hc)
-    ((Cones.functoriality _ (baseChangeOver D.f ⋙ Over.forget D.X ⋙ ObjectProperty.ι _)).mapIso
-      (Cones.extendIso _ v.symm))
+    ((Cone.functoriality _ (baseChangeOver D.f ⋙ Over.forget D.X ⋙ ObjectProperty.ι _)).mapIso
+      (Cone.extendIso _ v.symm))
 
 /-- **The limit `T` of the test schemes above a stage, at a test scheme isomorphic to it**: the
 cone of the test schemes `T_k` with vertex `T₀ ≅ T` and projections `T₀ ≅ T ⟶ T_k`. -/
@@ -221,8 +221,8 @@ noncomputable def isLimit_stageSpaceConeAt {i : I}
     IsLimit ((baseChangeOver D.f ⋙ Over.forget D.X ⋙ ObjectProperty.ι _).mapCone
       (D.stageTestConeAt E c g v)) :=
   IsLimit.ofIsoLimit (D.isLimit_stageSpaceCone E c g hc)
-    ((Cones.functoriality _ (baseChangeOver D.f ⋙ Over.forget D.X ⋙ ObjectProperty.ι _)).mapIso
-      (Cones.ext v.symm (fun k => by
+    ((Cone.functoriality _ (baseChangeOver D.f ⋙ Over.forget D.X ⋙ ObjectProperty.ι _)).mapIso
+      (Cone.ext v.symm (fun k => by
         change _ = v.inv ≫ v.hom ≫ _
         rw [Iso.inv_hom_id_assoc])))
 
@@ -235,7 +235,7 @@ cofiltered limit of affine schemes of the site, taken in schemes. Every object `
 the essential surjectivity clause of Stacks 07V7, and that module is flat with proper support at a
 yet later stage by `hdesc` (Stacks 08K0, 08K2). This is the essential surjectivity half of the
 proof of Stacks 08KD. -/
-theorem descentObj_coherent (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
+theorem descentObj_coherent (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
     (hdesc : D.FlatProperSupportDescends E c) :
     letI : Category.{u + 1} (CoherentObject D) := D.categoryData.category
     Deformation.Artin.DescentObj (coherentSiteProjection D.categoryData)
@@ -248,7 +248,7 @@ theorem descentObj_coherent (hY : IsLocallyOfFinitePresentation B S hS (terminal
   change A₀.T.left = (incl.mapCone c).pt at hA₀
   obtain ⟨i, g, hg⟩ := D.exists_stage_structureMap E c hc hY hA₀ A₀.T.hom
   let v : A₀.T ≅ (D.stageTestCone E c g).pt := CostructuredArrow.isoMk (eqToIso hA₀) (by
-    show (schemeSpaceFunctor B S hS).map (eqToHom hA₀) ≫
+    change (schemeSpaceFunctor B S hS).map (eqToHom hA₀) ≫
       ((schemeSpaceFunctor B S hS).map (incl.map (c.π.app i)) ≫ g) = A₀.T.hom
     rw [hg, Functor.map_comp, Category.assoc])
   let cT := (D.stageTestCone E c g).extend v.hom
@@ -280,7 +280,7 @@ theorem descentObj_coherent (hY : IsLocallyOfFinitePresentation B S hS (terminal
       isIso_fibre := inferInstance }
   refine ⟨j.left, ⟨xi, rfl⟩, δ, ?_⟩
   refine IsHomLift.of_fac' p _ _ hA₀ rfl ?_
-  show (cT.π.app j).left = _
+  change (cT.π.app j).left = _
   rfl
 
 end Descent

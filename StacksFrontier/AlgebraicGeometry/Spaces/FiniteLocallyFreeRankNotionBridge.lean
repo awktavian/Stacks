@@ -56,6 +56,9 @@ ones.  The slice instances for the small étale site are
 * [Stacks Project, Tag 0409](https://stacks.math.columbia.edu/tag/0409)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory
@@ -65,12 +68,12 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
 
 /-- **A module of rank `r` on the small étale site of an algebraic space (Stacks 0409) has rank
 `r` in the local-generators sense of Stacks 01C6 (3)**, over the structure ring sheaf. -/
 theorem isFiniteLocallyFreeOfRank_sheafOfModules
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r) :
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank
       (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E) r :=
   RingedSite.isFiniteLocallyFreeOfRank_sheafOfModules _ E hr
@@ -79,7 +82,7 @@ theorem isFiniteLocallyFreeOfRank_sheafOfModules
 locally free in the local-generators sense of Stacks 01C6 (2)**, over the structure ring
 sheaf. -/
 theorem isFiniteLocallyFree_sheafOfModules_of_isFiniteLocallyFreeOfRank
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r) :
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
       (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E) :=
   have := isFiniteLocallyFreeOfRank_sheafOfModules E hr
@@ -98,7 +101,7 @@ site of an algebraic space has rank `r` in the sense of Stacks 0409.** -/
 theorem isFiniteLocallyFreeOfRank_of_sheafOfModules
     [h : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank
       (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E) r] :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r :=
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r :=
   RingedSite.isFiniteLocallyFreeOfRank_of_sheafOfModules _ E r h
 
 /-- **A module finite locally free in the local-generators sense of Stacks 01C6 (2) on the small
@@ -113,7 +116,7 @@ theorem isFiniteLocallyFreeOnSite_of_sheafOfModules
 clause of Stacks 0409 and the rank condition of Stacks 01C6 (3) over the structure ring
 sheaf. -/
 theorem isFiniteLocallyFreeOfRank_iff_sheafOfModules :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r ↔
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r ↔
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank
         (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E) r :=
   ⟨isFiniteLocallyFreeOfRank_sheafOfModules E,

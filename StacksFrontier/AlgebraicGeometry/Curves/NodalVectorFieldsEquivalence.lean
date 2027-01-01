@@ -165,7 +165,7 @@ theorem SheafDerivationOf.fixes_of_isAffineOpen {g : Y ⟶ Spec (.of k)} (D : Sh
   have := hO.isLocalization_basicOpen f
   obtain ⟨⟨a, m⟩, ham⟩ := IsLocalization.surj (Submonoid.powers f)
     ((Y.presheaf.map (homOfLE hfV).op).hom s)
-  obtain ⟨n, hn⟩ := m.2
+  obtain ⟨n, hn⟩ := m.property
   change (Y.presheaf.map (homOfLE hfV).op).hom s * (Y.presheaf.map (homOfLE hWO).op).hom m =
     (Y.presheaf.map (homOfLE hWO).op).hom a at ham
   set M := IsLocalRing.maximalIdeal (Y.presheaf.stalk y)
@@ -226,7 +226,7 @@ theorem forall_fixes_stalkDerivation_of_forall_fixes (ν : Y ⟶ X) [IsAffineHom
   intro ε z hz
   obtain ⟨U, hxU, s, rfl⟩ := TopCat.Presheaf.exists_germ_eq (ν.base _* Y.presheaf) z
   obtain ⟨-, ⟨U₀, hU₀, rfl⟩, hxU₀, hU₀U⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU U.is_open'
   have hle : U₀ ≤ U := hU₀U
   have hres : (ν.base _* Y.presheaf).germ U x hxU s =
       (ν.base _* Y.presheaf).germ U₀ x hxU₀
@@ -240,7 +240,7 @@ theorem forall_fixes_stalkDerivation_of_forall_fixes (ν : Y ⟶ X) [IsAffineHom
   let ψ : X.presheaf.stalk x →+* k :=
     ε.toRingHom.comp (algebraMap (X.presheaf.stalk x) ((ν.base _* Y.presheaf).stalk x))
   have hφψ : ∀ a : Γ(X, U₀), φ (ν.app U₀ a) = ψ (X.presheaf.germ U₀ x hxU₀ a) := fun a => by
-    show ε _ = ε _
+    change ε _ = ε _
     congr 1
     exact (TopCat.Presheaf.stalkFunctor_map_germ_apply U₀ x hxU₀ ν.c a).symm
   have htop : U₀ ≤ hX ⁻¹ᵁ ⊤ := fun _ _ => trivial
@@ -251,7 +251,7 @@ theorem forall_fixes_stalkDerivation_of_forall_fixes (ν : Y ⟶ X) [IsAffineHom
           ((hX.app ⊤).hom ((Scheme.ΓSpecIso (.of k)).inv.hom c))) =
         algebraMap k ((ν.base _* Y.presheaf).stalk x) c :=
       TopCat.Presheaf.stalkFunctor_map_germ_apply (hX ⁻¹ᵁ ⊤) x trivial ν.c _
-    show ε _ = c
+    change ε _ = c
     rw [he]
     exact ε.commutes c
   have hφ : Function.Surjective φ := fun c => by
@@ -327,7 +327,7 @@ theorem fixes_of_forall_fixes_stalkDerivation [IsAlgClosed k] (ν : Y ⟶ X) [Is
     exists_algHom_apply_germ_eq_zero_iff_notMem_basicOpen k hX ν rfl y hy (ν.base y) rfl
   obtain ⟨-, ⟨U₀, hU₀, rfl⟩, hxU₀, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show ν.base y ∈ ((⊤ : X.Opens) : Set X) from trivial) (⊤ : X.Opens).2
+      (show ν.base y ∈ ((⊤ : X.Opens) : Set X) from trivial) (⊤ : X.Opens).is_open'
   refine D'.fixes_of_isAffineOpen y hy (hU₀.preimage ν) hxU₀ fun s hs => ?_
   have h1 := h ε _ ((hε U₀ hxU₀ s).mpr hs)
   rw [stalkDerivation_germ] at h1
@@ -532,7 +532,7 @@ theorem not_isIso_normalization_restrict_of_isNode (y : Scheme.normalizationSche
   have hA := (isNode_iff_isNodalAlgebra_stalk_of_isAlgClosed k X (ν.base y) hy.isClosed).mp hy
   have hc := isCoatom_range_algebraMap_integralClosure_of_isNodalAlgebra k _ hA
   refine hc.1 (eq_top_iff.mpr fun b _ => ?_)
-  obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp b.2
+  obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp b.property
   exact ⟨a, Subtype.ext ha⟩
 
 omit [IsAlgClosed k] in

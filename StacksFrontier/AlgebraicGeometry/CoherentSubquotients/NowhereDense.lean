@@ -237,7 +237,7 @@ private theorem moduleSheaf_stalk_preservesColimits {X : TopCat.{u}}
     (C := RingCat.{u}) (X := X) O.obj x)) AddCommGrpCat.{u}
   have h : PreservesColimits
       (AlgebraicGeometry.SheafOfModules.stalkFunctor O x ⋙ G) := by
-    show PreservesColimits ((SheafOfModules.toSheaf O ⋙
+    change PreservesColimits ((SheafOfModules.toSheaf O ⋙
       TopCat.Sheaf.forget AddCommGrpCat.{u} X) ⋙
       TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x)
     have hM : PreservesColimits (SheafOfModules.toSheaf.{u,u,u,u} O) :=
@@ -248,7 +248,7 @@ private theorem moduleSheaf_stalk_preservesColimits {X : TopCat.{u}}
     have hs' : PreservesColimitsOfSize.{u,u,u,u,u+1,u+1}
         (TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙
           TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x) := hS
-    show PreservesColimits (SheafOfModules.toSheaf O ⋙
+    change PreservesColimits (SheafOfModules.toSheaf O ⋙
       (TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙
         TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x))
     exact @comp_preservesColimits.{u,u,u,u,u,u+1,u+1,u+1}
@@ -277,9 +277,6 @@ private lemma stalk_cokernel_π_isIso_of_isZero
     rw [PreservesCokernel.π_iso_hom (G := T) (f := f)]
     exact cokernel.π_of_zero hf
   exact IsIso.of_isIso_comp_right _ (PreservesCokernel.iso T f).hom
-
-private alias subsingleton_of_isZero_module :=
-  Stacks.AlgebraicGeometry.EmbeddedPoints.subsingleton_of_isZero
 
 private lemma stalk_cokernel_π_isZero_of_isZero_target
     {C : Type (u + 1)} [CategoryTheory.Category.{u, u + 1} C] [Preadditive C]
@@ -380,21 +377,21 @@ private def affineSupportHomeomorph {X : Type*} [TopologicalSpace X]
     (U S : Set X) :
     {u : ↥U // (u : X) ∈ S} ≃ₜ {x : ↥S // (x : X) ∈ U} where
   toEquiv := {
-    toFun := fun u => ⟨⟨u.1.1, u.2⟩, u.1.2⟩
-    invFun := fun x => ⟨⟨x.1.1, x.2⟩, x.1.2⟩
+    toFun := fun u => ⟨⟨u.val.val, u.property⟩, u.val.property⟩
+    invFun := fun x => ⟨⟨x.val.val, x.property⟩, x.val.property⟩
     left_inv _ := rfl
     right_inv _ := rfl
   }
   continuous_toFun := by
     apply continuous_induced_rng.mpr
     apply continuous_induced_rng.mpr
-    change Continuous (fun z : {u : ↥U // (u : X) ∈ S} => (z.1.1 : X))
-    exact continuous_subtype_val.comp continuous_subtype_val
+    change Continuous (fun z : {u : ↥U // (u : X) ∈ S} => (z.val.val : X))
+    exact continuous_subtypeVal.comp continuous_subtypeVal
   continuous_invFun := by
     apply continuous_induced_rng.mpr
     apply continuous_induced_rng.mpr
-    change Continuous (fun z : {x : ↥S // (x : X) ∈ U} => (z.1.1 : X))
-    exact continuous_subtype_val.comp continuous_subtype_val
+    change Continuous (fun z : {x : ↥S // (x : X) ∈ U} => (z.val.val : X))
+    exact continuous_subtypeVal.comp continuous_subtypeVal
 
 /-- A generic point of an irreducible component of a Noetherian space is carried by an open
 embedding outside every closed nowhere dense subset of the target: the component contains a
@@ -421,7 +418,7 @@ theorem genericPoint_notMem_of_nowhereDense (X : Scheme.{u})
     preimage_mem_irreducibleComponents hZ U.isOpen.isOpenEmbedding_subtypeVal
       ⟨x, hx.mem, ⟨⟨x, hxU'⟩, rfl⟩⟩
   have hgen : IsGenericPoint (⟨x, hxU'⟩ : ↥(U : Set X)) (Subtype.val ⁻¹' Z) := by
-    show closure {(⟨x, hxU'⟩ : ↥(U : Set X))} = Subtype.val ⁻¹' Z
+    change closure {(⟨x, hxU'⟩ : ↥(U : Set X))} = Subtype.val ⁻¹' Z
     rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image,
       Set.image_singleton, hx.def]
   exact genericPoint_not_mem_nowhereDense Subtype.val
@@ -432,29 +429,29 @@ private lemma exists_largest_quasicoherent_subobject {X : Scheme.{u}}
     ∃ L : Subobject F, L ≤ G ∧ (L : X.Modules).IsQuasicoherent ∧
       ∀ P : Subobject F, P ≤ G → (P : X.Modules).IsQuasicoherent → P ≤ L := by
   obtain ⟨H, hH, _⟩ := AlgebraicGeometry.existsUnique_quasicoherentSubobject X F G
-  let L : Subobject F := (Subobject.map G.arrow).obj H.1
-  have hL : L = Subobject.mk (H.1.arrow ≫ G.arrow) := by
+  let L : Subobject F := (Subobject.map G.arrow).obj H.val
+  have hL : L = Subobject.mk (H.val.arrow ≫ G.arrow) := by
     dsimp [L]
     rw [← Subobject.map_mk, Subobject.mk_arrow]
   have hLqc : (L : X.Modules).IsQuasicoherent := by
     rw [hL]
     exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
-      (Subobject.underlyingIso (H.1.arrow ≫ G.arrow)).symm H.2
+      (Subobject.underlyingIso (H.val.arrow ≫ G.arrow)).symm H.property
   have hLG : L ≤ G := by
     rw [hL]
     apply Subobject.le_of_comm
-      ((Subobject.underlyingIso (H.1.arrow ≫ G.arrow)).hom ≫ H.1.arrow)
+      ((Subobject.underlyingIso (H.val.arrow ≫ G.arrow)).hom ≫ H.val.arrow)
     simp [Category.assoc]
   refine ⟨L, hLG, hLqc, ?_⟩
   intro P hPG hPqc
   let f₀ := Subobject.ofLE P G hPG
   obtain ⟨f, hf⟩ := (hH (P : X.Modules)).2 f₀
-  change f ≫ H.1.arrow = f₀ at hf
-  have hcomp : f ≫ H.1.arrow ≫ G.arrow = P.arrow := by
+  change f ≫ H.val.arrow = f₀ at hf
+  have hcomp : f ≫ H.val.arrow ≫ G.arrow = P.arrow := by
     rw [← Category.assoc, hf]
     exact Subobject.ofLE_arrow hPG
   rw [hL]
-  apply Subobject.le_of_comm (f ≫ (Subobject.underlyingIso (H.1.arrow ≫ G.arrow)).inv)
+  apply Subobject.le_of_comm (f ≫ (Subobject.underlyingIso (H.val.arrow ≫ G.arrow)).inv)
   rw [Category.assoc, Subobject.underlyingIso_arrow, hcomp]
 
 private lemma stalk_sSup_isZero_of_isGenericPoint {X : Scheme.{u}} [IsLocallyNoetherian X]
@@ -468,9 +465,9 @@ private lemma stalk_sSup_isZero_of_isGenericPoint {X : Scheme.{u}} [IsLocallyNoe
   have : (L : X.Modules).IsCoherent := hL.1
   refine ModuleCat.isZero_iff_subsingleton.mpr (not_nontrivial_iff_subsingleton.mp fun hnon => ?_)
   apply genericPoint_not_mem_nowhereDense e he
-    ((support_closed_of_coherent_module (L : X.Modules)).preimage continuous_subtype_val)
+    ((support_closed_of_coherent_module (L : X.Modules)).preimage continuous_subtypeVal)
     hL.2 hZ hy
-  show (e y : X) ∈ (⟨(L : X.Modules).val, (L : X.Modules).isSheaf⟩ :
+  change (e y : X) ∈ (⟨(L : X.Modules).val, (L : X.Modules).isSheaf⟩ :
     RingedSpace.ModuleSheaf X.toRingedSpace).supp
   rwa [support_eq_nontrivial_stalks]
 
@@ -485,17 +482,17 @@ private lemma isNowhereDense_supp_of_le_sSup {X : Scheme.{u}} [IsLocallyNoetheri
   let SK : Set X := (⟨(K : X.Modules).val, (K : X.Modules).isSheaf⟩ :
     RingedSpace.ModuleSheaf X.toRingedSpace).supp
   have hRelClosed : IsClosed {x : ↥SF | (x : X) ∈ SK} :=
-    (support_closed_of_coherent_module (K : X.Modules)).preimage continuous_subtype_val
+    (support_closed_of_coherent_module (K : X.Modules)).preimage continuous_subtypeVal
   apply hRelClosed.isNowhereDense_iff.mpr
   apply Set.eq_empty_iff_forall_notMem.mpr
   intro x hx
   obtain ⟨W, hWsub, hWopen, hxW⟩ := mem_interior.mp hx
   obtain ⟨U, hU, hxU, -⟩ :=
     exists_isAffineOpen_mem_and_subset (U := (⊤ : X.Opens)) (x := (x : X)) (by simp)
-  let V : Set U := {z | z.1 ∈ SF}
+  let V : Set U := {z | z.val ∈ SF}
   have hVclosed : IsClosed V := by
-    show IsClosed (Subtype.val ⁻¹' SF)
-    exact (support_closed_of_coherent_module F).preimage continuous_subtype_val
+    change IsClosed (Subtype.val ⁻¹' SF)
+    exact (support_closed_of_coherent_module F).preimage continuous_subtypeVal
   have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   have : NoetherianSpace U := noetherianSpace_of_isAffineOpen U hU
   have : QuasiSober V := hVclosed.isClosedEmbedding_subtypeVal.quasiSober
@@ -506,15 +503,15 @@ private lemma isNowhereDense_supp_of_le_sSup {X : Scheme.{u}} [IsLocallyNoetheri
   have hy : IsGenericPoint y Z := hZ.1.isGenericPoint_genericPoint
     (isClosed_of_mem_irreducibleComponents Z hZ)
   let e₀ : V ≃ₜ {q : ↥SF // (q : X) ∈ U} := affineSupportHomeomorph (U : Set X) SF
-  let e : V → ↥SF := fun q => (e₀ q).1
+  let e : V → ↥SF := fun q => (e₀ q).val
   have he : Topology.IsOpenEmbedding e := by
-    have hUrel : IsOpen {q : ↥SF | (q : X) ∈ U} := U.2.preimage continuous_subtype_val
-    show Topology.IsOpenEmbedding ((Subtype.val : {q : ↥SF // (q : X) ∈ U} → ↥SF) ∘ e₀)
+    have hUrel : IsOpen {q : ↥SF | (q : X) ∈ U} := U.is_open'.preimage continuous_subtypeVal
+    change Topology.IsOpenEmbedding ((Subtype.val : {q : ↥SF // (q : X) ∈ U} → ↥SF) ∘ e₀)
     exact hUrel.isOpenEmbedding_subtypeVal.comp e₀.isOpenEmbedding
   have hyW : y ∈ e ⁻¹' W := by
     apply hy.mem_open_set_iff (hWopen.preimage he.continuous) |>.2
     refine ⟨z, mem_irreducibleComponent, ?_⟩
-    show e z ∈ W
+    change e z ∈ W
     rw [show e z = x from Subtype.ext rfl]
     exact hxW
   have hGzero := stalk_sSup_isZero_of_isGenericPoint F he hZ hy
@@ -536,7 +533,7 @@ private lemma dense_support_diff_of_isNowhereDenseCoherentSubobject {X : Scheme.
         RingedSpace.ModuleSheaf.{u} X.toRingedSpace).supp} := by
   have : (K : X.Modules).IsCoherent := hK.1
   exact (isClosed_isNowhereDense_iff_compl.mp ⟨(support_closed_of_coherent_module
-    (K : X.Modules)).preimage continuous_subtype_val, hK.2⟩).2
+    (K : X.Modules)).preimage continuous_subtypeVal, hK.2⟩).2
 
 /-- **[Stacks, Tag 02OL].** Among the coherent subsheaves of a coherent sheaf `F` on a locally
 Noetherian scheme whose support is nowhere dense in the support of `F` there is a greatest
@@ -584,7 +581,7 @@ public theorem supp_cokernel_eq {X : Scheme.{u}} [IsLocallyNoetherian X]
     dense_support_diff_of_isNowhereDenseCoherentSubobject K hK
   have himage : Subtype.val '' {x : ↥SF | (x : X) ∉ SK} ⊆ SQ := by
     rintro x ⟨y, hy, rfl⟩
-    exact mem_support_cokernel_of_mem_support_of_not_mem_support F K y.2 hy
+    exact mem_support_cokernel_of_mem_support_of_not_mem_support F K y.property hy
   exact (support_cokernel_subset F K).antisymm fun x hx => closure_minimal himage hQclosed
     ((Subtype.dense_iff (s := SF) (t := {x : ↥SF | (x : X) ∉ SK})).mp hSdense hx)
 
@@ -609,9 +606,9 @@ private lemma supportedSections_stalk_isZero {X : Scheme.{u}} (Z : Set X)
     apply hinj
     refine (TopCat.Presheaf.stalkFunctor_map_germ_apply (C := AddCommGrpCat.{u}) U x hxU
       ((SheafOfModules.toSheaf X.ringCatSheaf).map H.ι).hom s).trans ?_
-    show TopCat.Presheaf.germ F.val.presheaf U x hxU s.1 = _
-    rw [(AlgebraicGeometry.Scheme.Modules.mem_supportedSectionsSubmodule_iff Z F U s.1).mp
-      s.2 x hxU hx]
+    change TopCat.Presheaf.germ F.val.presheaf U x hxU s.val = _
+    rw [(AlgebraicGeometry.Scheme.Modules.mem_supportedSectionsSubmodule_iff Z F U s.val).mp
+      s.property x hxU hx]
     exact ((T.map H.ι).hom.map_zero).symm
   exact ModuleCat.isZero_iff_subsingleton.mpr ⟨fun a b ↦ (hz a).trans (hz b).symm⟩
 
@@ -776,8 +773,8 @@ private theorem dense_compl_of_dense_compl_subtype {Y : Type*} [TopologicalSpace
   by_cases hWS : (W ∩ S).Nonempty
   · obtain ⟨x, hxW, hxS⟩ := hWS
     obtain ⟨y, hyW, hyA⟩ := hd.inter_open_nonempty (Subtype.val ⁻¹' W)
-      (hW.preimage continuous_subtype_val) ⟨⟨x, hxS⟩, hxW⟩
-    exact ⟨y.1, hyW, hyA⟩
+      (hW.preimage continuous_subtypeVal) ⟨⟨x, hxS⟩, hxW⟩
+    exact ⟨y.val, hyW, hyA⟩
   · obtain ⟨x, hxW⟩ := hWne
     exact ⟨x, hxW, fun hxA => hWS ⟨x, hxW, hAS hxA⟩⟩
 
@@ -813,16 +810,16 @@ public theorem exists_denseOpen_cokernel_iso
   · intro V hVU
     let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf
     let f := (SheafOfModules.toSheaf X.ringCatSheaf).map (cokernel.π K.arrow)
-    have hst : ∀ x : V, IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x.1).map f.hom) := by
+    have hst : ∀ x : V, IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x.val).map f.hom) := by
       intro x
-      have : PreservesColimits (T x.1) := moduleSheaf_stalk_preservesColimits
-        X.ringCatSheaf x.1
-      have : (T x.1).PreservesZeroMorphisms := inferInstance
-      have : IsIso ((T x.1).map (cokernel.π K.arrow)) :=
-        stalk_cokernel_π_isIso_of_isZero (T x.1) K.arrow
-          (stalk_isZero_of_not_mem_support (K : X.Modules) (hVU x.2))
+      have : PreservesColimits (T x.val) := moduleSheaf_stalk_preservesColimits
+        X.ringCatSheaf x.val
+      have : (T x.val).PreservesZeroMorphisms := inferInstance
+      have : IsIso ((T x.val).map (cokernel.π K.arrow)) :=
+        stalk_cokernel_π_isIso_of_isZero (T x.val) K.arrow
+          (stalk_isZero_of_not_mem_support (K : X.Modules) (hVU x.property))
       exact Functor.map_isIso (forget₂ (ModuleCat _) AddCommGrpCat)
-        ((T x.1).map (cokernel.π K.arrow))
+        ((T x.val).map (cokernel.π K.arrow))
     have hadd : IsIso (f.hom.app (op V)) :=
       TopCat.Presheaf.app_isIso_of_stalkFunctor_map_iso f V
     have : IsIso ((forget₂ (ModuleCat (X.ringCatSheaf.obj.obj (op V)))

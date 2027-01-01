@@ -25,15 +25,15 @@ to `X` is a finite coproduct of copies of `X`.
 ## The hypothesis, and why no `@[stacks]` attribute appears in this file
 
 Everything below needs `FÉt` at the three geometric points to be a Galois category, which is
-Stacks Tag 0BNB; that tag is not available in this library — the colimit half of exactness of the
-geometric fibre functor is open, see
-`StacksFrontier/AlgebraicGeometry/FundamentalGroup/EtaleFundamental/GaloisCategoryAxioms.lean`.
-The declarations therefore carry
-`Stacks.FundamentalGroup.IsGaloisCategory (finiteEtaleFiberFunctor x)` as an instance
-hypothesis, exactly as the conditional declarations of
+Stacks Tag 0BNB. The declarations carry
+`CategoryTheory.IsGaloisCategory (finiteEtaleFiberFunctor x)` as an instance
+hypothesis, as the conditional declarations of
 `StacksFrontier/AlgebraicGeometry/FundamentalGroup/FiniteEtaleEquivalence.lean` and
 `StacksFrontier/AlgebraicGeometry/FundamentalGroup/EtaleFundamental/ChangeBasePoint.lean` do,
-and carry no `@[stacks]` attribute.
+and carry no `@[stacks]` attribute. For a connected scheme that hypothesis always holds: Tag 0BNB
+is proved, as the instance `Stacks.FundamentalGroup.isGaloisCategory_finiteEtaleFiberFunctor` of
+`StacksFrontier/AlgebraicGeometry/FundamentalGroup/FiniteEtaleGaloisCategory.lean`, so the instance
+hypothesis is redundant there.
 
 ## Main definitions
 
@@ -117,7 +117,7 @@ theorem isExactSequence_of_equivalences
     exact ⟨e₁ w, (hb w).symm⟩
   · ext y
     obtain ⟨z, rfl⟩ := e₀.surjective y
-    show d (c (e₀ z)) = 1
+    change d (c (e₀ z)) = 1
     rw [← ha, ← hb]
     have hz : b (a z) = 1 := DFunLike.congr_fun hcomp z
     rw [hz, map_one]
@@ -131,13 +131,13 @@ theorem isExactSequence_of_equivalences
         e₁.toMonoidHom = (Subgroup.normalClosure (Set.range c)).topologicalClosure := by
       rw [← hn]
       apply SetLike.coe_injective
-      show e₁ '' closure (Subgroup.normalClosure (Set.range a) : Set G₁) =
+      change e₁ '' closure (Subgroup.normalClosure (Set.range a) : Set G₁) =
         closure (e₁ '' (Subgroup.normalClosure (Set.range a) : Set G₁))
       exact e₁.toHomeomorph.image_closure _
     rw [← hcl, ← hker]
     ext y
     obtain ⟨z, rfl⟩ := e₁.surjective y
-    show d (e₁ z) = 1 ↔ ∃ w, b w = 1 ∧ e₁ w = e₁ z
+    change d (e₁ z) = 1 ↔ ∃ w, b w = 1 ∧ e₁ w = e₁ z
     rw [← hb, map_eq_one_iff e₂ e₂.injective]
     exact ⟨fun hz ↦ ⟨z, hz, rfl⟩, fun ⟨w, hw, he⟩ ↦ e₁.injective he ▸ hw⟩
 
@@ -201,11 +201,11 @@ theorem autMulEquivEtaleFundamentalGroup_galoisFunctorData_hom
       etaleFundamentalGroupMap f x (autMulEquivEtaleFundamentalGroup X x σ) := by
   let L := (Functor.whiskeringRight (FiniteEtaleOver Y) FintypeCat.{u} (Type u)).obj
     FintypeCat.incl
-  show L.mapIso (d.hom.toMonoidHom σ) = _
+  change Aut.of (L.mapIso (d.hom.toMonoidHom σ).asIso) = _
   rw [d.hom_toMonoidHom]
-  show L.mapIso ((finiteEtaleFiberFintypeFunctorBaseChangeIso f x).conjAut
+  change Aut.of (L.mapIso ((finiteEtaleFiberFintypeFunctorBaseChangeIso f x).conjAut
     (((Functor.whiskeringLeft (FiniteEtaleOver Y) (FiniteEtaleOver X) FintypeCat.{u}).obj
-      (finiteEtaleBaseChange f)).mapAut (finiteEtaleFiberFintypeFunctor X x) σ)) = _
+      (finiteEtaleBaseChange f)).mapAut (finiteEtaleFiberFintypeFunctor X x) σ)).asIso) = _
   rw [Functor.map_conjAut]
   let tL : L.obj (finiteEtaleBaseChange f ⋙ finiteEtaleFiberFintypeFunctor X x) ≅
       L.obj (finiteEtaleFiberFintypeFunctor Y (x.map f)) := finiteEtaleFiberProjectionIso f x

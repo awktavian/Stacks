@@ -343,8 +343,8 @@ public def closedImmersionSupportedDerivedEquivalence :
   pushforwardExact := smallEtalePushforward_exact_ab B i
   pushforwardIsRightDerived :=
     Functor.isRightDerivedFunctor_of_inverts _ _ (Functor.mapDerivedCategoryFactorsh _)
-  pullbackExact := ⟨(leftExactFunctor_iff _).mpr inferInstance,
-    (rightExactFunctor_iff _).mpr inferInstance⟩
+  pullbackExact := ⟨(ObjectProperty.preservesFiniteLimits_iff _).mpr inferInstance,
+    (ObjectProperty.preservesFiniteColimits_iff _).mpr inferInstance⟩
   supported_iff K := forall_congr' fun n =>
     smallEtalePushforward_essImage_iff_abelian B i
       ((DerivedCategory.homologyFunctor (SmallEtaleAbelianSheaf B X) n).obj K)

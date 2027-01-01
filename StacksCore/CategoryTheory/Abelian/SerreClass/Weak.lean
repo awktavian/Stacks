@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Algebra.Homology.ExactSequence
 public import StacksCore.CategoryTheory.Abelian.SerreClass.Basic
+public import Mathlib.Algebra.Order.GroupWithZero.Canonical
+public import Mathlib.Algebra.Order.Ring.Nat
 
 /-! # Weak Serre subcategories
 

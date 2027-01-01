@@ -135,8 +135,8 @@ section VariablePoints
 `y' ≫ y` lying over `k' ≫ k`, the comparison is the comparison along `y`, pulled back along `y'`
 and contracted, followed by the comparison along `y'`. -/
 theorem twistPieceComparison_comp_hom {U V W : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1}
-    {w : yoneda.obj W ⟶ s.space.1} (k : V ⟶ U) (k' : W ⟶ V)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj}
+    {w : yoneda.obj W ⟶ s.space.obj} (k : V ⟶ U) (k' : W ⟶ V)
     (hv : yoneda.map k ≫ u = v) (hw : yoneda.map k' ≫ v = w)
     (hw'' : yoneda.map (k' ≫ k) ≫ u = w)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
@@ -160,7 +160,7 @@ theorem twistPieceComparison_comp_hom {U V W : BigFppfOver s.site s.base s.conta
 the identification of the pullbacks. -/
 theorem quasicoherentPullbackEqToHom_comp_twistPieceComparison_hom
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} {k₁ k₂ : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} {k₁ k₂ : V ⟶ U}
     {hv₁ : yoneda.map k₁ ≫ u = v} {hv₂ : yoneda.map k₂ ≫ u = v}
     {y₁ y₂ : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     {hy₁ : s.relativeProjPoints.LiesOver y₁ k₁} {hy₂ : s.relativeProjPoints.LiesOver y₂ k₂}
@@ -178,8 +178,8 @@ transition of the twists to the transition of the twists**, at variable points: 
 `kt'', ks''`, and morphisms `yU`, `yR` lying over `ℓ`, `ℓR` compatible with the projections. -/
 theorem schemePairTransition_twistPieceComparison
     {U R U'' R'' : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {r : yoneda.obj R ⟶ s.space.1}
-    {u'' : yoneda.obj U'' ⟶ s.space.1} {r'' : yoneda.obj R'' ⟶ s.space.1}
+    {u : yoneda.obj U ⟶ s.space.obj} {r : yoneda.obj R ⟶ s.space.obj}
+    {u'' : yoneda.obj U'' ⟶ s.space.obj} {r'' : yoneda.obj R'' ⟶ s.space.obj}
     (kt ks : R ⟶ U) (hrt : yoneda.map kt ≫ u = r) (hrs : yoneda.map ks ≫ u = r)
     (tR sR : s.relativeProjPoints.fibre R r ⟶ s.relativeProjPoints.fibre U u)
     (htR : s.relativeProjPoints.LiesOver tR kt) (hsR : s.relativeProjPoints.LiesOver sR ks)
@@ -240,7 +240,8 @@ pulled-back twist to the transition of the twists**, at variable points: for pro
 `q : V ×_X P ⟶ W ×_X P` lying over `kq`. -/
 theorem canonicalSchemeTransition_twistPieceComparison
     {W V R : BigFppfOver s.site s.base s.containsBase}
-    {w : yoneda.obj W ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} {r : yoneda.obj R ⟶ s.space.1}
+    {w : yoneda.obj W ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj}
+    {r : yoneda.obj R ⟶ s.space.obj}
     (kq : V ⟶ W) (hv : yoneda.map kq ≫ w = v)
     (q : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre W w)
     (hq : s.relativeProjPoints.LiesOver q kq)
@@ -279,7 +280,7 @@ end VariablePoints
 section Point
 
 variable (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
-  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- The target projection of `T_R ⇉ T_U` is compatible with the points of `X`. -/
 theorem alongPointTarget_point :

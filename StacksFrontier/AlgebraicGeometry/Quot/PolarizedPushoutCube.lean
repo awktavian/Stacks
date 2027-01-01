@@ -109,7 +109,7 @@ theorem isPullback_commonToTarget (hsq : f ≫ h = i ≫ g)
       (targetBase (B.inclusion.map i) (B.inclusion.map f) q) (B.inclusion.map f) := by
   have hbig := isPullback_commonRestriction i f x g e q hg hq
   rw [← commonToTarget_comp_restriction, ← hsq, Functor.map_comp] at hbig
-  exact IsPullback.of_right hbig (pullback.lift_fst _ _ _)
+  exact IsPullback.of_right hbig (commonToTarget_comp_base _ _ _)
     (isPullback_targetRestriction i f x h e q hh hq)
 
 /-- The restriction to `T` maps to the restriction to `T'` along a cartesian square over
@@ -122,7 +122,7 @@ theorem isPullback_commonToAmbient
       (ambientBase (B.inclusion.map i) (B.inclusion.map f) q) (B.inclusion.map i) := by
   have hbig := isPullback_commonRestriction i f x g e q hg hq
   rw [← commonToAmbient_comp_restriction, Functor.map_comp] at hbig
-  exact IsPullback.of_right hbig (pullback.lift_fst _ _ _)
+  exact IsPullback.of_right hbig (commonToAmbient_comp_base _ _ _)
     (isPullback_ambientRestriction i f x g e q hg hq)
 
 variable (hsq : f ≫ h = i ≫ g)
@@ -185,6 +185,23 @@ theorem cubeCommonToAmbient_totalMap :
       commonToAmbient (B.inclusion.map i) (B.inclusion.map f) q :=
   rfl
 
+/-- The comparison of polarizations of a composite of morphisms of polarized families, as an
+isomorphism. -/
+theorem comp_lineBundleIso {z y w : PolarizedFamily B} (φ : z ⟶ y) (ψ : y ⟶ w) :
+    (φ ≫ ψ).lineBundleIso =
+      (Scheme.Modules.pullbackComp φ.totalMap ψ.totalMap).symm.app w.lineBundle ≪≫
+        (Scheme.Modules.pullback φ.totalMap).mapIso ψ.lineBundleIso ≪≫ φ.lineBundleIso :=
+  rfl
+
+/-- Two morphisms of polarized families with the same base map and the same map of total spaces
+are equal as soon as their comparisons of polarizations agree, as isomorphisms, up to the
+transport between the two pullbacks of the polarization. -/
+theorem Hom.ext_of_lineBundleIso {z y : PolarizedFamily B} {φ ψ : z ⟶ y}
+    (hb : φ.baseMap = ψ.baseMap) (ht : φ.totalMap = ψ.totalMap)
+    (hl : φ.lineBundleIso = eqToIso (congrArg (fun k : z.total ⟶ y.total ↦
+      (Scheme.Modules.pullback k).obj y.lineBundle) ht) ≪≫ ψ.lineBundleIso) : φ = ψ :=
+  Hom.ext_of_lineBundleIso_hom hb ht (by rw [hl, Iso.trans_hom, eqToIso.hom])
+
 /-- **The cube commutes.** -/
 theorem cubeCommonToTarget_comp_cubeTargetHom :
     cubeCommonToTarget i f x g h e q hsq hg hh hq ≫ cubeTargetHom i f x h e q hh hq =
@@ -194,23 +211,22 @@ theorem cubeCommonToTarget_comp_cubeTargetHom :
       commonToAmbient (B.inclusion.map i) (B.inclusion.map f) q ≫
       ambientRestriction (B.inclusion.map i) (B.inclusion.map f) q :=
     commonToTarget_comp_targetRestriction _ _ q
-  refine Hom.ext hsq ht ?_
-  have hobj : (Scheme.Modules.pullback (commonToTarget (B.inclusion.map i) (B.inclusion.map f) q ≫
-      targetRestriction (B.inclusion.map i) (B.inclusion.map f) q)).obj x.lineBundle =
-      (Scheme.Modules.pullback (commonToAmbient (B.inclusion.map i) (B.inclusion.map f) q ≫
-        ambientRestriction (B.inclusion.map i) (B.inclusion.map f) q)).obj x.lineBundle := by
-    rw [ht]
-  have key : Hom.lineBundleIso (cubeCommonToTarget i f x g h e q hsq hg hh hq ≫
-      cubeTargetHom i f x h e q hh hq) = eqToIso hobj ≪≫ Hom.lineBundleIso
-        (cubeCommonToAmbient i f x g h e q hsq hg hh hq ≫ cubeAmbientHom i f x g e q hg hq) := by
-    refine Iso.ext ?_
-    show (Scheme.Modules.pullbackComp _ _).inv.app x.lineBundle ≫
-        (Scheme.Modules.pullback _).map (𝟙 _) ≫ 𝟙 _ =
-      eqToHom hobj ≫ (Scheme.Modules.pullbackComp _ _).inv.app x.lineBundle ≫
-        (Scheme.Modules.pullback _).map (𝟙 _) ≫
-        ((overlapComparison (B.inclusion.map i) (B.inclusion.map f) q).app x.lineBundle).inv
-    simp [overlapComparison, Scheme.Modules.pullbackCongr]
-  exact (heq_of_eq key).trans (eqToIso_trans_heq hobj _)
+  refine Hom.ext_of_lineBundleIso hsq ht ?_
+  rw [comp_lineBundleIso, comp_lineBundleIso]
+  exact pullbackComp_symm_app_trans_eq (B.inclusion.map i) (B.inclusion.map f) q x.lineBundle _
+
+/-- An isomorphism `l` of modules restricts along `a` to the comparison `m` as soon as the
+comparison of polarizations of a composite through `a` is `m` up to a transport. -/
+theorem map_hom_eq_of_iso_eq {A₀ B₀ C₀ : Scheme.{u}} (a : A₀ ⟶ B₀) (t : B₀ ⟶ C₀)
+    (M : C₀.Modules) {N : B₀.Modules} (l : (Scheme.Modules.pullback t).obj M ≅ N)
+    (m : (Scheme.Modules.pullback (a ≫ t)).obj M ≅ (Scheme.Modules.pullback a).obj N)
+    (e : (Scheme.Modules.pullback (a ≫ t)).obj M = (Scheme.Modules.pullback (a ≫ t)).obj M)
+    (h : (Scheme.Modules.pullbackComp a t).symm.app M ≪≫ (Scheme.Modules.pullback a).mapIso l ≪≫
+      Iso.refl _ = eqToIso e ≪≫ m) :
+    (Scheme.Modules.pullback a).map l.hom = ((Scheme.Modules.pullbackComp a t).app M ≪≫ m).hom := by
+  rw [eqToIso_refl, Iso.refl_trans] at h
+  rw [← h]
+  simp
 
 /-- Equal morphisms of polarized families have comparisons of polarizations that agree up to the
 transport between the two pullbacks of the polarization. -/
@@ -262,7 +278,7 @@ theorem existsUnique_glue_hom (hi : IsThickening (B.inclusion.map i))
       ambientBase (B.inclusion.map i) (B.inclusion.map f) q =
       pullback.fst ((B.inclusion.map i) ≫ pushout.inl (B.inclusion.map i) (B.inclusion.map f)) q ≫
         (B.inclusion.map i) :=
-    pullback.lift_fst _ _ _
+    commonToAmbient_comp_base _ _ _
   have hPx : IsPushout (commonToTarget (B.inclusion.map i) (B.inclusion.map f) q)
       (commonToAmbient (B.inclusion.map i) (B.inclusion.map f) q)
       (targetRestriction (B.inclusion.map i) (B.inclusion.map f) q)
@@ -299,22 +315,22 @@ theorem existsUnique_glue_hom (hi : IsThickening (B.inclusion.map i))
       (Scheme.Modules.pullback (commonToAmbient (B.inclusion.map i) (B.inclusion.map f) q ≫
         ambientRestriction (B.inclusion.map i) (B.inclusion.map f) q ≫ t)).obj yl := by
     rw [huvt]
-  have key := congrArg Iso.hom (Hom.lineBundleIso_eq_of_eq hαβ)
-  simp only [Iso.trans_hom, comp_lineBundleIso_hom, Iso.symm_hom, eqToIso.hom] at key
-  dsimp only [comp_totalMap] at key
-  have hστ := compatible_of_overlapComparison (B.inclusion.map i) (B.inclusion.map f) q t yl
-    x.lineBundle al.hom bl.hom hobj key
+  have keyIso := Hom.lineBundleIso_eq_of_eq hαβ
+  rw [comp_lineBundleIso, comp_lineBundleIso] at keyIso
+  have hστ := compatible_of_overlapComparison_iso (B.inclusion.map i) (B.inclusion.map f) q t yl
+    x.lineBundle al bl hobj keyIso
   have := x.invertible
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible yt.presheaf yt.ringCatSheaf.2 yl := yi
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible yt.presheaf yt.ringCatSheaf.property yl := yi
   have hM : FlatQuasicoherent q ((Scheme.Modules.pullback t).obj yl) := by
-    have : AlgebraicGeometry.SheafOfModules.IsInvertible x.total.presheaf x.total.ringCatSheaf.2
-        ((Scheme.Modules.pullback t).obj yl) :=
+    have : AlgebraicGeometry.SheafOfModules.IsInvertible x.total.presheaf
+        x.total.ringCatSheaf.property ((Scheme.Modules.pullback t).obj yl) :=
       Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback t.toLRSHom.toShHom yl
     exact flatQuasicoherent_of_isInvertible q _
   have hN : FlatQuasicoherent q x.lineBundle := flatQuasicoherent_of_isInvertible q x.lineBundle
   obtain ⟨ℓ, hℓ₁, hℓ₂⟩ := exists_iso_of_compatible (B.inclusion.map i) (B.inclusion.map f) hi q
     hM hN ((Scheme.Modules.pullbackComp _ t).app yl ≪≫ al)
-    ((Scheme.Modules.pullbackComp _ t).app yl ≪≫ bl) hστ
+    ((Scheme.Modules.pullbackComp _ t).app yl ≪≫ bl)
+    (by simpa only [Iso.trans_hom, Iso.app_hom] using hστ)
   refine ⟨⟨𝟙 x.base, t, hcart, ℓ⟩, ⟨rfl, ?_, ?_⟩, ?_⟩
   on_goal 3 =>
     rintro ⟨b', t', c', l'⟩ ⟨hb', h₁, h₂⟩
@@ -322,33 +338,34 @@ theorem existsUnique_glue_hom (hi : IsThickening (B.inclusion.map i))
     subst hb'
     have ht' : t' = t := hPx.hom_ext (congrArg Hom.totalMap h₁) (congrArg Hom.totalMap h₂)
     subst ht'
-    have e₁ := congrArg Iso.hom (Hom.lineBundleIso_eq_of_eq h₁)
-    have e₂ := congrArg Iso.hom (Hom.lineBundleIso_eq_of_eq h₂)
-    simp only [Iso.trans_hom, eqToIso.hom, comp_lineBundleIso_hom] at e₁ e₂
-    dsimp only [comp_totalMap] at e₁ e₂
-    simp only [Iso.refl_hom, Category.comp_id] at e₁ e₂
+    have e₁ := Hom.lineBundleIso_eq_of_eq h₁
+    have e₂ := Hom.lineBundleIso_eq_of_eq h₂
+    rw [comp_lineBundleIso] at e₁ e₂
     have hl₁ : (Scheme.Modules.pullback (targetRestriction (B.inclusion.map i)
         (B.inclusion.map f) q)).map l'.hom = (Scheme.Modules.pullback _).map ℓ.hom := by
-      rw [hℓ₁, Iso.trans_hom, Iso.app_hom, ← e₁.trans (Category.id_comp al.hom),
-        Iso.hom_inv_id_app_assoc]
+      rw [hℓ₁]
+      exact map_hom_eq_of_iso_eq _ _ _ l' al _ e₁
     have hl₂ : (Scheme.Modules.pullback (ambientRestriction (B.inclusion.map i)
         (B.inclusion.map f) q)).map l'.hom = (Scheme.Modules.pullback _).map ℓ.hom := by
-      rw [hℓ₂, Iso.trans_hom, Iso.app_hom, ← e₂.trans (Category.id_comp bl.hom),
-        Iso.hom_inv_id_app_assoc]
+      rw [hℓ₂]
+      exact map_hom_eq_of_iso_eq _ _ _ l' bl _ e₂
     obtain ⟨_, -, huniq⟩ := existsUnique_hom_of_compatible (B.inclusion.map i)
-      (B.inclusion.map f) hi q hM hN _ _
-      ((overlapComparison (B.inclusion.map i) (B.inclusion.map f) q).hom.naturality ℓ.hom)
+      (B.inclusion.map f) hi q hM hN
+      ((Scheme.Modules.pullback (targetRestriction (B.inclusion.map i) (B.inclusion.map f) q)).map
+        ℓ.hom)
+      ((Scheme.Modules.pullback (ambientRestriction (B.inclusion.map i) (B.inclusion.map f) q)).map
+        ℓ.hom)
+      (by simpa only [Iso.app_hom, Functor.comp_map] using
+        (overlapComparison (B.inclusion.map i) (B.inclusion.map f) q).hom.naturality ℓ.hom)
     have hl : l' = ℓ := Iso.ext ((huniq _ ⟨hl₁, hl₂⟩).trans (huniq _ ⟨rfl, rfl⟩).symm)
     subst hl
     rfl
   all_goals
-    refine Hom.ext (Category.comp_id _) rfl (heq_of_eq (Iso.ext ?_))
-    rw [comp_lineBundleIso_hom]
-    show _ ≫ _ ≫ 𝟙 _ = _
-    rw [Category.comp_id]
-    show _ ≫ (Scheme.Modules.pullback _).map ℓ.hom = _
+    refine Hom.ext_of_lineBundleIso_hom (Category.comp_id _) rfl ?_
+    refine Eq.trans ?_ (Category.id_comp _).symm
+    rw [comp_lineBundleIso_hom, ofIsPullbackHom_lineBundleIso, Iso.refl_hom, Category.comp_id]
     first | rw [hℓ₁] | rw [hℓ₂]
-    simp
+    rw [Iso.trans_hom, Iso.app_hom, Iso.inv_hom_id_app_assoc]
 
 end Cube
 

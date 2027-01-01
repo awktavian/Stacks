@@ -168,7 +168,7 @@ def coboundariesToCocycles (S : BoundedComplexSplitting X P a k) (n : ℤ) :
     S.coboundaries n ⟶ S.cocycles n :=
   have := S.mono_cocyclesι n
   (KernelFork.IsLimit.lift' (S.exact n).fIsKernel
-    (S.coboundariesι n) (S.coboundariesι_comp_toCoboundaries n)).1
+    (S.coboundariesι n) (S.coboundariesι_comp_toCoboundaries n)).val
 
 /-- The defining property of `Stacks.Chow.BoundedComplexSplitting.coboundariesToCocycles`:
 followed by the inclusion of `Ker(d^n)` into `ℰ^n` it is the splitting's own inclusion of
@@ -179,7 +179,7 @@ theorem coboundariesToCocycles_comp (S : BoundedComplexSplitting X P a k) (n : �
   have := S.mono_cocyclesι n
   simpa [coboundariesToCocycles] using
     (KernelFork.IsLimit.lift' (S.exact n).fIsKernel
-      (S.coboundariesι n) (S.coboundariesι_comp_toCoboundaries n)).2
+      (S.coboundariesι n) (S.coboundariesι_comp_toCoboundaries n)).property
 
 /-- **The inclusion `Im(d^{n-1}) ⟶ Ker(d^n)` is a monomorphism.** Composed with the inclusion of
 the kernel into `ℰ^n` it is the monomorphism `S.coboundariesι n`. -/
@@ -210,12 +210,12 @@ def isLimitKernelForkCocyclesι (S : BoundedComplexSplitting X P a k) (n : ℤ) 
     rw [← cancel_mono (S.coboundariesι (n + 1)), zero_comp, Category.assoc,
       S.toCoboundaries_comp_coboundariesι n, eq]
   KernelFork.IsLimit.ofι _ _
-    (fun g' eq' => (KernelFork.IsLimit.lift' (S.exact n).fIsKernel g' (key g' eq')).1)
+    (fun g' eq' => (KernelFork.IsLimit.lift' (S.exact n).fIsKernel g' (key g' eq')).val)
     (fun g' eq' => by
-      simpa using (KernelFork.IsLimit.lift' (S.exact n).fIsKernel g' (key g' eq')).2)
+      simpa using (KernelFork.IsLimit.lift' (S.exact n).fIsKernel g' (key g' eq')).property)
     (fun g' eq' m hm => by
       rw [← cancel_mono (S.cocyclesι n), hm]
-      simpa using (KernelFork.IsLimit.lift' (S.exact n).fIsKernel g' (key g' eq')).2.symm)
+      simpa using (KernelFork.IsLimit.lift' (S.exact n).fIsKernel g' (key g' eq')).property.symm)
 
 /-- **The splitting's `Ker(d^n)` is the cycles of the complex in degree `n`.** Both are kernels of
 `d^n`: the splitting's inclusion is one by
@@ -304,16 +304,16 @@ def isColimitCokernelCoforkToHomology (S : BoundedComplexSplitting X P a k) (n :
   have hH := P.homologyIsCokernel (n - 1) n (by simp)
   CokernelCofork.IsColimit.ofπ _ _
     (fun g' eq' => (CokernelCofork.IsColimit.desc' hH _
-      (S.toCycles_comp_cocyclesIso_inv_comp (n - 1) n (by omega) g' eq')).1)
+      (S.toCycles_comp_cocyclesIso_inv_comp (n - 1) n (by omega) g' eq')).val)
     (fun g' eq' => by
       have h2 := (CokernelCofork.IsColimit.desc' hH _
-        (S.toCycles_comp_cocyclesIso_inv_comp (n - 1) n (by omega) g' eq')).2
+        (S.toCycles_comp_cocyclesIso_inv_comp (n - 1) n (by omega) g' eq')).property
       simp only [CokernelCofork.π_ofπ] at h2
       rw [toHomology, Category.assoc, h2, Iso.hom_inv_id_assoc])
     (fun g' eq' m hm => by
       have := S.epi_toHomology n
       have h2 := (CokernelCofork.IsColimit.desc' hH _
-        (S.toCycles_comp_cocyclesIso_inv_comp (n - 1) n (by omega) g' eq')).2
+        (S.toCycles_comp_cocyclesIso_inv_comp (n - 1) n (by omega) g' eq')).property
       simp only [CokernelCofork.π_ofπ] at h2
       rw [← cancel_epi (S.toHomology n), hm, toHomology, Category.assoc, h2,
         Iso.hom_inv_id_assoc])

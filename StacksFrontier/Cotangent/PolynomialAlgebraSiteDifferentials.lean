@@ -449,14 +449,18 @@ def polynomialRingUnit :
   𝟙 _
 
 /-- The map `CommAlgCat.polynomialRingUnit` is locally injective. -/
-instance polynomialRingUnit_isLocallyInjective :
+theorem polynomialRingUnit_isLocallyInjective :
     Presheaf.IsLocallyInjective (polynomialTopology A B) (polynomialRingUnit A B) :=
   Presheaf.isLocallyInjective_of_injective _ _ (fun _ _ _ h => h)
 
+attribute [local instance] CommAlgCat.polynomialRingUnit_isLocallyInjective
+
 /-- The map `CommAlgCat.polynomialRingUnit` is locally surjective. -/
-instance polynomialRingUnit_isLocallySurjective :
+theorem polynomialRingUnit_isLocallySurjective :
     Presheaf.IsLocallySurjective (polynomialTopology A B) (polynomialRingUnit A B) :=
   Presheaf.isLocallySurjective_of_surjective _ _ (fun _ x => ⟨x, rfl⟩)
+
+attribute [local instance] CommAlgCat.polynomialRingUnit_isLocallySurjective
 
 /-- `CommAlgCat.polynomialRingUnit` again, with its target spelled by
 `Stacks.SheafOfModules.Tensor.ringSheaf`. The two are the same morphism,
@@ -471,14 +475,18 @@ def polynomialRingUnitOfSite :
   𝟙 _
 
 /-- The map `CommAlgCat.polynomialRingUnitOfSite` is locally injective. -/
-instance polynomialRingUnitOfSite_isLocallyInjective :
+theorem polynomialRingUnitOfSite_isLocallyInjective :
     Presheaf.IsLocallyInjective (polynomialTopology A B) (polynomialRingUnitOfSite A B) :=
   Presheaf.isLocallyInjective_of_injective _ _ (fun _ _ _ h => h)
 
+attribute [local instance] CommAlgCat.polynomialRingUnitOfSite_isLocallyInjective
+
 /-- The map `CommAlgCat.polynomialRingUnitOfSite` is locally surjective. -/
-instance polynomialRingUnitOfSite_isLocallySurjective :
+theorem polynomialRingUnitOfSite_isLocallySurjective :
     Presheaf.IsLocallySurjective (polynomialTopology A B) (polynomialRingUnitOfSite A B) :=
   Presheaf.isLocallySurjective_of_surjective _ _ (fun _ x => ⟨x, rfl⟩)
+
+attribute [local instance] CommAlgCat.polynomialRingUnitOfSite_isLocallySurjective
 
 /-- The sheafification of `Ω_{𝒪/A}`, taken along `CommAlgCat.polynomialRingUnit`. Since the
 topology of `C_{B/A}` is chaotic this is isomorphic to `Ω_{𝒪/A}`, but all that is used below

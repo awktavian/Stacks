@@ -193,9 +193,10 @@ theorem isEffectiveDescentAlongSurjectiveEtale_of_representable_of_affineBase
           (pointsToScheme B S hS A.reprX ⁻¹' (T : Set _)))).toFunctor.IsRepresentable := by
     intro T
     obtain ⟨b, i, kb, hi, hirange, hsqb⟩ :=
-      exists_isPullback_ι_openSubspaceOfPoints_image B S hS _ hg T.1.isOpen
+      exists_isPullback_ι_openSubspaceOfPoints_image B S hS _ hg T.val.isOpen
     exact H f hX hY h q ha hc hqs hqe hqqc m r sq hr A.reprX g (A.reprW.hom ≫ r) sq₃ T b i kb hi
-      hirange (isCompact_preimage_image_pointsMap B S hS _ sqD hπ₁ T.1.isOpen T.2.isCompact) hsqb
+      hirange (isCompact_preimage_image_pointsMap B S hS _ sqD hπ₁ T.val.isOpen
+          T.property.isCompact) hsqb
   obtain ⟨ι, hι, W, k, hk, hksurj⟩ := exists_zariskiCover_affineOpens_of_chart B S hS _ hg
     (surjective_pointsMap_of_isPullback_of_surjective B S hS sq₃ hqs) hrepT
   exact presheaf_pullback_snd_of_zariskiCover_of_mk_lt_cutoff f hX hY h q hqs hqe m r sq hr

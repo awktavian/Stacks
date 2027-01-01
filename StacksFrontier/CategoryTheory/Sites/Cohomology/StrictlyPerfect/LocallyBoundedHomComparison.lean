@@ -75,7 +75,6 @@ universe u d
 namespace AlgebraicGeometry.RingedSite
 
 attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   SheafOfModules.pushforward
   SheafOfModules.overFunctor

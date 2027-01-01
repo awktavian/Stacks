@@ -141,7 +141,7 @@ theorem preimage_specMap_sectionsRingOnSubsetMap_subsetΓSpecImage
     inferInstance
   have : IsIndQuasiAffine Z := IsIndQuasiAffine.of_isAffineHom p
   have hUZ : ∀ i, IsCompact ((p ⁻¹ᵁ U i : Z.Opens) : Set Z) := fun i ↦
-    (inferInstance : QuasiCompact p).isCompact_preimage _ (U i).2 (hU i)
+    (inferInstance : QuasiCompact p).isCompact_preimage _ (U i).is_open' (hU i)
   let i : I := Classical.arbitrary I
   have hWZ : p.base ⁻¹' W ⊆ ⋂ j, ((p ⁻¹ᵁ U j : Z.Opens) : Set Z) := fun z hz ↦
     Set.mem_iInter.mpr fun j ↦ Set.mem_iInter.mp (hWE hz) j

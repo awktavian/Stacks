@@ -357,7 +357,7 @@ theorem pushoutConormalMap_comp :
         (modulePushforward (inverseImageProj g)).map (pushoutPresentationConormal P c) =
       sourcePresentationConormal P ≫ inverseImageIdealPush c := by
   refine Stacks.Sites.Conormal.conormal_hom_ext.{u, u, u, u} _ _ (fun U x ↦ ?_)
-  show ((modulePushforward (inverseImageProj g)).map (pushoutPresentationConormal P c)).val.app U
+  change ((modulePushforward (inverseImageProj g)).map (pushoutPresentationConormal P c)).val.app U
     ((pushoutConormalMap P c).val.app U _) = (inverseImageIdealPush c).val.app U
       ((sourcePresentationConormal P).val.app U _)
   let ψ := Stacks.SheafOfModules.freeAlgebraPushMap (inverseImageProj g).hom.base
@@ -378,7 +378,7 @@ theorem pushoutConormalMap_comp :
   have hψ := Stacks.Sites.Conormal.kernelIdeal_le_comap_sectionsMapPush
     (inverseImageProj g).hom.base X.sheaf (inverseImageRingedSpace g).sheaf
     (structureComorphism (inverseImageProj g))
-    P.presentation (inverseImagePushout G P c).presentation ψ hψc U x.2
+    P.presentation (inverseImagePushout G P c).presentation ψ hψc U x.property
   have h2 := Stacks.Sites.Conormal.conormalDesc_toAssociatedModule
     (inverseImagePushout G P c).presentation (restrictedModule g G)
     (inverseImagePushout G P c).toAlgebraSquareZeroExtension.idealRestriction
@@ -386,7 +386,7 @@ theorem pushoutConormalMap_comp :
   have h3 := Stacks.Sites.Conormal.conormalDesc_toAssociatedModule P.presentation F
     P.toAlgebraSquareZeroExtension.idealRestriction U x
   refine h2.trans (Eq.trans ?_ (congrArg ((inverseImageIdealPush c).val.app U).hom h3).symm)
-  have h4 := congrArg (fun t ↦ (t.hom.app U).hom x.1) (pushoutFreeAlgebraPushMap_comp_lift P c)
+  have h4 := congrArg (fun t ↦ (t.hom.app U).hom x.val) (pushoutFreeAlgebraPushMap_comp_lift P c)
   let a : kernelIdeal P.reduction.hom U :=
     ⟨_, P.toAlgebraSquareZeroExtension.lift_mem_kernelIdeal U x⟩
   have ha := unitSec_mem_kernelIdeal (g := g) P U.unop a

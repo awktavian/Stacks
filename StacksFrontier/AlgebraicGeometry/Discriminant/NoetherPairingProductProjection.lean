@@ -60,7 +60,7 @@ def diagonalAnnihilatorCongr
     [CommRing A] [CommRing C] [CommRing D] [Algebra A C] [Algebra A D]
     (e : C ≃ₐ[A] D) (j : ↑(diagonalAnnihilator A C)) :
     ↑(diagonalAnnihilator A D) :=
-  ⟨Algebra.TensorProduct.map e.toAlgHom e.toAlgHom j.1, by
+  ⟨Algebra.TensorProduct.map e.toAlgHom e.toAlgHom j.val, by
     apply mem_diagonalAnnihilator_of_mul_tmul_sub_eq_zero
     intro d
     have hmem : (1 : C) ⊗ₜ[A] e.symm d - e.symm d ⊗ₜ[A] (1 : C) ∈
@@ -68,8 +68,8 @@ def diagonalAnnihilatorCongr
       rw [RingHom.mem_ker]
       change (Algebra.TensorProduct.lmul' A) _ = 0
       simp [Algebra.TensorProduct.lmul'_apply_tmul]
-    have h0 : j.1 * ((1 : C) ⊗ₜ[A] e.symm d - e.symm d ⊗ₜ[A] (1 : C)) = 0 := by
-      simpa only [smul_eq_mul] using (Submodule.mem_annihilator.mp j.2) _ hmem
+    have h0 : j.val * ((1 : C) ⊗ₜ[A] e.symm d - e.symm d ⊗ₜ[A] (1 : C)) = 0 := by
+      simpa only [smul_eq_mul] using (Submodule.mem_annihilator.mp j.property) _ hmem
     have hmap := congrArg (Algebra.TensorProduct.map e.toAlgHom e.toAlgHom) h0
     rw [map_mul, map_zero, map_sub] at hmap
     simpa only [Algebra.TensorProduct.map_tmul, map_one, AlgEquiv.coe_toAlgHom,
@@ -100,10 +100,10 @@ private theorem tensorContract_diagonalAnnihilatorCongr_symm
     {A : Type u} {C : Type v} {D : Type w}
     [CommRing A] [CommRing C] [CommRing D] [Algebra A C] [Algebra A D]
     (e : C ≃ₐ[A] D) (f : Module.Dual A D) (j : ↑(diagonalAnnihilator A D)) :
-    tensorContract A C (f.comp e.toLinearMap) (diagonalAnnihilatorCongr e.symm j).1 =
-      e.symm (tensorContract A D f j.1) := by
+    tensorContract A C (f.comp e.toLinearMap) (diagonalAnnihilatorCongr e.symm j).val =
+      e.symm (tensorContract A D f j.val) := by
   change tensorContract A C (f.comp e.toLinearMap)
-    (Algebra.TensorProduct.map e.symm.toAlgHom e.symm.toAlgHom j.1) = _
+    (Algebra.TensorProduct.map e.symm.toAlgHom e.symm.toAlgHom j.val) = _
   rw [tensorContract_map, show (f.comp e.toLinearMap).comp
     (e.symm.toAlgHom : D →ₐ[A] C).toLinearMap = f from by
       ext u
@@ -117,7 +117,7 @@ private theorem exists_surjective_diagonalAnnihilatorBaseChange
     (F : FiniteOpenFactorization.{u, v, x} A B) :
     ∃ ψJ : B ⊗[F.middle] (↑(diagonalAnnihilator A F.middle)) →ₗ[B]
         (↑(diagonalAnnihilator A B)),
-      (∀ t, (ψJ t).1 = diagonalAnnihilatorBaseChange A F.middle B t) ∧
+      (∀ t, (ψJ t).val = diagonalAnnihilatorBaseChange A F.middle B t) ∧
         Function.Surjective ψJ := by
   have hopen := specMap_ulift_isOpenImmersion (algebraMap F.middle B)
     F.isOpenEmbedding_comap F.awayMap_bijective
@@ -126,8 +126,8 @@ private theorem exists_surjective_diagonalAnnihilatorBaseChange
     ((diagonalAnnihilator A B).restrictScalars B) (fun t => ?_), fun t => rfl, fun j₀ => ?_⟩
   · rw [← hRange]
     exact ⟨t, rfl⟩
-  · obtain ⟨t, ht⟩ := (show j₀.1 ∈ LinearMap.range (diagonalAnnihilatorBaseChange A F.middle B)
-      by rw [hRange]; exact j₀.2)
+  · obtain ⟨t, ht⟩ := (show j₀.val ∈ LinearMap.range (diagonalAnnihilatorBaseChange A F.middle B)
+      by rw [hRange]; exact j₀.property)
     exact ⟨t, Subtype.ext ht⟩
 
 /-- The pairing commutes with the projection to the first factor, for a finite-open factorization
@@ -152,9 +152,6 @@ private theorem noetherPairing_product_fst
   classical
   obtain ⟨ψJ, hψJ, hsurj⟩ := exists_surjective_diagonalAnnihilatorBaseChange F
   induction ω using dualizingModule.induction_on with
-  | zero =>
-      rw [map_zero (dualizingModuleProdEquiv F FB FC), map_zero (noetherPairing F)]
-      simp
   | add ω₁ ω₂ h₁ h₂ =>
       rw [map_add (dualizingModuleProdEquiv F FB FC)]
       simp only [Prod.fst_add, map_add, LinearMap.add_apply, h₁, h₂]
@@ -163,14 +160,7 @@ private theorem noetherPairing_product_fst
       have hprod := dualizingModuleProdEquiv_tmul F FB FC e hcompat f b c
       rw [hprod]
       obtain ⟨t, rfl⟩ := hsurj j
-      induction t using TensorProduct.induction_on with
-      | zero =>
-          have h0 : diagonalAnnihilatorProdFst A B C (ψJ 0) = 0 := by
-            apply Subtype.ext
-            rw [map_zero ψJ]
-            simp [diagonalAnnihilatorProdFst]
-          rw [h0]
-          simp
+      induction t using TensorProduct.inductionOn with
       | add t₁ t₂ h₁ h₂ =>
           rw [map_add ψJ, diagonalAnnihilatorProdFst_add, map_add, map_add, Prod.fst_add,
             h₁, h₂]
@@ -180,9 +170,9 @@ private theorem noetherPairing_product_fst
             intro a
             have h := congrArg Prod.fst (hcompat (e.symm a))
             rwa [e.apply_symm_apply] at h
-          have hjP : (ψJ (y ⊗ₜ[F.middle] j')).1 =
+          have hjP : (ψJ (y ⊗ₜ[F.middle] j')).val =
               diagonalAnnihilatorBaseChange A F.middle (B × C) (y ⊗ₜ[F.middle] j') := hψJ _
-          have hjB : (diagonalAnnihilatorProdFst A B C (ψJ (y ⊗ₜ[F.middle] j'))).1 =
+          have hjB : (diagonalAnnihilatorProdFst A B C (ψJ (y ⊗ₜ[F.middle] j'))).val =
               diagonalAnnihilatorBaseChange A FB.middle B
                 (y.1 ⊗ₜ[FB.middle] diagonalAnnihilatorProdFst A FB.middle FC.middle
                   (diagonalAnnihilatorCongr e.symm j')) := by
@@ -196,23 +186,22 @@ private theorem noetherPairing_product_fst
                       (AlgHom.fst A FB.middle FC.middle)
                       (Algebra.TensorProduct.map e.symm.toAlgHom e.symm.toAlgHom t)) := by
               intro t
-              induction t using TensorProduct.induction_on with
-              | zero => simp
+              induction t using TensorProduct.inductionOn with
               | tmul a d =>
                   simp only [Algebra.TensorProduct.map_tmul]
-                  show (algebraMap F.middle (B × C) a).1 ⊗ₜ[A]
+                  change (algebraMap F.middle (B × C) a).1 ⊗ₜ[A]
                       (algebraMap F.middle (B × C) d).1 =
                     algebraMap FB.middle B (e.symm a).1 ⊗ₜ[A] algebraMap FB.middle B (e.symm d).1
                   rw [hkey a, hkey d]
               | add t₁ t₂ h₁ h₂ => simp only [map_add, h₁, h₂]
             change Algebra.TensorProduct.map (AlgHom.fst A B C) (AlgHom.fst A B C)
-              (ψJ (y ⊗ₜ[F.middle] j')).1 = _
+              (ψJ (y ⊗ₜ[F.middle] j')).val = _
             rw [hjP, diagonalAnnihilatorBaseChange_tmul_eq,
               diagonalAnnihilatorBaseChange_tmul_eq, map_mul,
               Algebra.TensorProduct.map_tmul, map_one]
-            show (y.1 ⊗ₜ[A] (1 : B)) * _ = (y.1 ⊗ₜ[A] (1 : B)) * _
+            change (y.1 ⊗ₜ[A] (1 : B)) * _ = (y.1 ⊗ₜ[A] (1 : B)) * _
             congr 1
-            exact hz j'.1
+            exact hz j'.val
           rw [noetherPairing_apply_of_eq_baseChange FB
               (f.comp (e.toLinearMap.comp (LinearMap.inl A FB.middle FC.middle))) b y.1
               (diagonalAnnihilatorProdFst A FB.middle FC.middle
@@ -221,9 +210,9 @@ private theorem noetherPairing_product_fst
           have hcontract : tensorContract A FB.middle
                 (f.comp (e.toLinearMap.comp (LinearMap.inl A FB.middle FC.middle)))
                 (diagonalAnnihilatorProdFst A FB.middle FC.middle
-                  (diagonalAnnihilatorCongr e.symm j')).1 =
+                  (diagonalAnnihilatorCongr e.symm j')).val =
               (tensorContract A (FB.middle × FC.middle) (f.comp e.toLinearMap)
-                (diagonalAnnihilatorCongr e.symm j').1).1 :=
+                (diagonalAnnihilatorCongr e.symm j').val).1 :=
             tensorContract_fst_prod (f.comp e.toLinearMap)
               (diagonalAnnihilatorCongr e.symm j')
           rw [hcontract, tensorContract_diagonalAnnihilatorCongr_symm e f j', Prod.fst_mul,
@@ -251,9 +240,6 @@ private theorem noetherPairing_product_snd
   classical
   obtain ⟨ψJ, hψJ, hsurj⟩ := exists_surjective_diagonalAnnihilatorBaseChange F
   induction ω using dualizingModule.induction_on with
-  | zero =>
-      rw [map_zero (dualizingModuleProdEquiv F FB FC), map_zero (noetherPairing F)]
-      simp
   | add ω₁ ω₂ h₁ h₂ =>
       rw [map_add (dualizingModuleProdEquiv F FB FC)]
       simp only [Prod.snd_add, map_add, LinearMap.add_apply, h₁, h₂]
@@ -262,14 +248,7 @@ private theorem noetherPairing_product_snd
       have hprod := dualizingModuleProdEquiv_tmul F FB FC e hcompat f b c
       rw [hprod]
       obtain ⟨t, rfl⟩ := hsurj j
-      induction t using TensorProduct.induction_on with
-      | zero =>
-          have h0 : diagonalAnnihilatorProdSnd A B C (ψJ 0) = 0 := by
-            apply Subtype.ext
-            rw [map_zero ψJ]
-            simp [diagonalAnnihilatorProdSnd]
-          rw [h0]
-          simp
+      induction t using TensorProduct.inductionOn with
       | add t₁ t₂ h₁ h₂ =>
           rw [map_add ψJ, diagonalAnnihilatorProdSnd_add, map_add, map_add, Prod.snd_add,
             h₁, h₂]
@@ -279,9 +258,9 @@ private theorem noetherPairing_product_snd
             intro a
             have h := congrArg Prod.snd (hcompat (e.symm a))
             rwa [e.apply_symm_apply] at h
-          have hjP : (ψJ (y ⊗ₜ[F.middle] j')).1 =
+          have hjP : (ψJ (y ⊗ₜ[F.middle] j')).val =
               diagonalAnnihilatorBaseChange A F.middle (B × C) (y ⊗ₜ[F.middle] j') := hψJ _
-          have hjC : (diagonalAnnihilatorProdSnd A B C (ψJ (y ⊗ₜ[F.middle] j'))).1 =
+          have hjC : (diagonalAnnihilatorProdSnd A B C (ψJ (y ⊗ₜ[F.middle] j'))).val =
               diagonalAnnihilatorBaseChange A FC.middle C
                 (y.2 ⊗ₜ[FC.middle] diagonalAnnihilatorProdSnd A FB.middle FC.middle
                   (diagonalAnnihilatorCongr e.symm j')) := by
@@ -295,23 +274,22 @@ private theorem noetherPairing_product_snd
                       (AlgHom.snd A FB.middle FC.middle)
                       (Algebra.TensorProduct.map e.symm.toAlgHom e.symm.toAlgHom t)) := by
               intro t
-              induction t using TensorProduct.induction_on with
-              | zero => simp
+              induction t using TensorProduct.inductionOn with
               | tmul a d =>
                   simp only [Algebra.TensorProduct.map_tmul]
-                  show (algebraMap F.middle (B × C) a).2 ⊗ₜ[A]
+                  change (algebraMap F.middle (B × C) a).2 ⊗ₜ[A]
                       (algebraMap F.middle (B × C) d).2 =
                     algebraMap FC.middle C (e.symm a).2 ⊗ₜ[A] algebraMap FC.middle C (e.symm d).2
                   rw [hkey a, hkey d]
               | add t₁ t₂ h₁ h₂ => simp only [map_add, h₁, h₂]
             change Algebra.TensorProduct.map (AlgHom.snd A B C) (AlgHom.snd A B C)
-              (ψJ (y ⊗ₜ[F.middle] j')).1 = _
+              (ψJ (y ⊗ₜ[F.middle] j')).val = _
             rw [hjP, diagonalAnnihilatorBaseChange_tmul_eq,
               diagonalAnnihilatorBaseChange_tmul_eq, map_mul,
               Algebra.TensorProduct.map_tmul, map_one]
-            show (y.2 ⊗ₜ[A] (1 : C)) * _ = (y.2 ⊗ₜ[A] (1 : C)) * _
+            change (y.2 ⊗ₜ[A] (1 : C)) * _ = (y.2 ⊗ₜ[A] (1 : C)) * _
             congr 1
-            exact hz j'.1
+            exact hz j'.val
           rw [noetherPairing_apply_of_eq_baseChange FC
               (f.comp (e.toLinearMap.comp (LinearMap.inr A FB.middle FC.middle))) c y.2
               (diagonalAnnihilatorProdSnd A FB.middle FC.middle
@@ -320,9 +298,9 @@ private theorem noetherPairing_product_snd
           have hcontract : tensorContract A FC.middle
                 (f.comp (e.toLinearMap.comp (LinearMap.inr A FB.middle FC.middle)))
                 (diagonalAnnihilatorProdSnd A FB.middle FC.middle
-                  (diagonalAnnihilatorCongr e.symm j')).1 =
+                  (diagonalAnnihilatorCongr e.symm j')).val =
               (tensorContract A (FB.middle × FC.middle) (f.comp e.toLinearMap)
-                (diagonalAnnihilatorCongr e.symm j').1).2 :=
+                (diagonalAnnihilatorCongr e.symm j').val).2 :=
             tensorContract_snd_prod (f.comp e.toLinearMap)
               (diagonalAnnihilatorCongr e.symm j')
           rw [hcontract, tensorContract_diagonalAnnihilatorCongr_symm e f j', Prod.snd_mul,

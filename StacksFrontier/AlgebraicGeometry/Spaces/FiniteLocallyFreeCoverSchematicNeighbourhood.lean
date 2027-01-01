@@ -310,9 +310,9 @@ theorem exists_isOpenSubspace_isRepresentable_of_isFiniteLocallyFree_cover
     exists_isAffineOpen_containing_of_stalk_krullDimLE_one_of_finite_components
       ((BigFppfOver.toScheme B S hS).obj Y')
       (finite_irreducibleComponents_of_isCompact ((BigFppfOver.toScheme B S hS).obj Y'))
-      (fun y : F => pointsToScheme B S hS Y' y.1) (fun _ => inferInstance)
+      (fun y : F => pointsToScheme B S hS Y' y.val) (fun _ => inferInstance)
       (fun y => krullDimLE_one_stalk_of_localRingDimension_le_one B S hS hX Y' (h ≫ g) hc x
-        hdim y.1 y.2)
+        hdim y.val y.property)
   -- the open `O`: the complement of the image of the points outside `A`
   set C := pointsToScheme B S hS Y' ⁻¹' (A : Set ((BigFppfOver.toScheme B S hS).obj Y'))ᶜ
   have hCcl : IsClosed C :=

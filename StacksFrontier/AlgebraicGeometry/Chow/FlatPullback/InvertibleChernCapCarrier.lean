@@ -145,7 +145,7 @@ theorem firstChernCapRule_extendCycleGroup_sub_flatPullback_isRationallyEquivale
     rw [← hval y', ← hB]
     exact congrArg (fun z : ℤ ↦ z -
       (flatPullback C (f ≫ p) p f rfl r hf k
-        (firstChernComponentCycleAt C p k (firstChernComponentCycleRule C p k L) ξ)).1 y')
+        (firstChernComponentCycleAt C p k (firstChernComponentCycleRule C p k L) ξ)).val y')
       (hA y')
   rw [heq, ← hcarrier]
   exact properPushforward_isRationallyEquivalentToZeroWithin_of_isClosedImmersion C

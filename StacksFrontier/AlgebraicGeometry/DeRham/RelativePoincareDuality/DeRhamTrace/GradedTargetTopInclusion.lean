@@ -32,6 +32,10 @@ de Rham complex, shifted by `2n`.
 * [Stacks, Tag 0G8K](https://stacks.math.columbia.edu/tag/0G8K)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -48,9 +52,8 @@ universe u
 
 namespace AlgebraicGeometry.RelativeDualitySituation
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-- The inclusion of `ι_*Ω^n[-n]` into the de Rham complex is the commutation of `ι_*` with the
 single complex followed by the inclusion of the top forms. -/

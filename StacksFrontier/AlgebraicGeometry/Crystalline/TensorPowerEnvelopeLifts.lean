@@ -31,6 +31,13 @@ out of these rings that the proof of [Stacks, Lemma 60.21.4, Tag 07LH] uses.
 * [Stacks Project, Proposition 60.20.1, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory DividedPowers Simplicial
@@ -73,7 +80,7 @@ abbrev completedReindex {m n : SimplexCategory} (φ : m ⟶ n) :
 theorem completedReindex_of {m n : SimplexCategory} (φ : m ⟶ n)
     (b : (tensorPowerEnvelope s f m.len).object) :
     completedReindex s f φ (AdicCompletion.of _ _ b) =
-      AdicCompletion.of _ _ ((envelopeReindex s f φ).1 b) :=
+      AdicCompletion.of _ _ ((envelopeReindex s f φ).val b) :=
   adicCompletionRingMap_of _ _ b
 
 /-- The completed reindexing map is the transition map of the completed cosimplicial
@@ -95,19 +102,19 @@ theorem isDPMorphism_completedReindex {m n : SimplexCategory} (φ : m ⟶ n) :
       (tensorPowerEnvelope_prime_nilpotent s f hf m.len)
       (tensorPowerEnvelope s f n.len).object.dividedPowers
       (tensorPowerEnvelope_prime_nilpotent s f hf n.len) (envelopeReindexAlgHomOfSimplex s f φ)
-      (envelopeReindex s f φ).1.isDPMorphism :=
+      (envelopeReindex s f φ).val.isDPMorphism :=
     completedAlgHom_ext s.p s.A fun b ↦ by
       rw [completedReindex_of]
       exact (completedDPAlgHom_of s.p s.A _ (tensorPowerEnvelope_prime_nilpotent s f hf m.len) _
         (tensorPowerEnvelope_prime_nilpotent s f hf n.len) (envelopeReindexAlgHomOfSimplex s f φ)
-        (envelopeReindex s f φ).1.isDPMorphism b).symm
+        (envelopeReindex s f φ).val.isDPMorphism b).symm
   rw [h]
   exact isDPMorphism_completedDPAlgHom s.p s.A _ _ _ _ _ _
 
 /-- The reindexing renames the coordinates. -/
 theorem envelopeReindex_envelopeCoord {m n : SimplexCategory} (φ : m ⟶ n)
     (q : Fin (m.len + 1) × ι) :
-    (envelopeReindex s f φ).1 (envelopeCoord (tensorPowerEnvelope s f m.len) q) =
+    (envelopeReindex s f φ).val (envelopeCoord (tensorPowerEnvelope s f m.len) q) =
       envelopeCoord (tensorPowerEnvelope s f n.len) (φ.toOrderHom q.1, q.2) := by
   rw [envelopeCoord, envelopeReindex_polynomial, MvPolynomial.rename_X]
   rfl
@@ -115,9 +122,9 @@ theorem envelopeReindex_envelopeCoord {m n : SimplexCategory} (φ : m ⟶ n)
 /-- The reindexing of the envelopes is compatible with the structure maps. -/
 private theorem envelopeReindex_structureMap {m n : SimplexCategory} (φ : m ⟶ n)
     (c : (s.A : Type u)) :
-    (envelopeReindex s f φ).1 ((tensorPowerEnvelope s f m.len).structureMap c) =
+    (envelopeReindex s f φ).val ((tensorPowerEnvelope s f m.len).structureMap c) =
       (tensorPowerEnvelope s f n.len).structureMap c :=
-  congrArg (fun q : DPMorphism _ _ ↦ q c) (envelopeReindex s f φ).2
+  congrArg (fun q : DPMorphism _ _ ↦ q c) (envelopeReindex s f φ).property
 
 /-- The completed reindexing maps compose. -/
 theorem completedReindex_comp {m n k : SimplexCategory} (φ : m ⟶ n) (ψ : n ⟶ k) :
@@ -148,7 +155,7 @@ attribute [local instance] tensorPowerEnvelopeAlgebraInstance
 abbrev dpMorphismOfAlgHom {B₁ B₂ : Type u} [CommRing B₁] [CommRing B₂] {J₁ : Ideal B₁}
     {J₂ : Ideal B₂} {h₁ : DividedPowers J₁} {h₂ : DividedPowers J₂} (φ : B₁ →+* B₂)
     (hφ : IsDPMorphism h₁ h₂ φ) : DPMorphism h₁ h₂ :=
-  ⟨φ, hφ.1, hφ.2⟩
+  ⟨φ, hφ.ideal_comp, hφ.dpow_comp⟩
 
 include hf in
 /-- The completion `w : D(1) → D_R` of a divided power `A`-algebra map `w₀` restricts to `t`
@@ -174,19 +181,19 @@ private theorem completedTensorPowerOne_comp_const_eq (i : Fin 2)
     w.comp (completedReindex s f (SimplexCategory.const ⦋0⦌ ⦋1⦌ i)) = t := by
   refine completedAlgHom_ext s.p s.A fun b ↦ ?_
   rw [AlgHom.comp_apply, completedReindex_of, hw]
-  show (w₀.comp (envelopeReindex s f (SimplexCategory.const ⦋0⦌ ⦋1⦌ i)).1) b =
+  change (w₀.comp (envelopeReindex s f (SimplexCategory.const ⦋0⦌ ⦋1⦌ i)).val) b =
     ((dpMorphismOfAlgHom (h₂ := (completionDPRing s.p hR hpR).dividedPowers) t.toRingHom ht).comp
       (completionDPMorphism _ _ s.p (tensorPowerEnvelope_prime_nilpotent s f hf 0))) b
   congr 1
   refine envelope_dpMorphism_ext _ _ _ ?_ fun ⟨k, j⟩ ↦ ?_
   · refine DPMorphism.ext (funext fun c ↦ ?_)
-    show w₀ ((envelopeReindex s f (SimplexCategory.const ⦋0⦌ ⦋1⦌ i)).1
+    change w₀ ((envelopeReindex s f (SimplexCategory.const ⦋0⦌ ⦋1⦌ i)).val
       ((tensorPowerEnvelope s f 0).structureMap c)) =
         t (AdicCompletion.of _ _ ((tensorPowerEnvelope s f 0).structureMap c))
     rw [envelopeReindex_structureMap s f (SimplexCategory.const ⦋0⦌ ⦋1⦌ i), hw₀]
     exact (t.commutes c).symm
   · obtain rfl : k = 0 := Subsingleton.elim (α := Fin 1) _ _
-    show w₀ ((envelopeReindex s f (SimplexCategory.const ⦋0⦌ ⦋1⦌ i)).1
+    change w₀ ((envelopeReindex s f (SimplexCategory.const ⦋0⦌ ⦋1⦌ i)).val
       (envelopeCoord (tensorPowerEnvelope s f 0) (0, j))) =
         t (AdicCompletion.of _ _ (envelopeCoord (tensorPowerEnvelope s f 0) (0, j)))
     rw [envelopeReindex_envelopeCoord]
@@ -225,13 +232,13 @@ theorem exists_completedTensorPowerOneLift
   let ofDP₀ := completionDPMorphism E₀.object.ideal E₀.object.dividedPowers s.p hp₀
   let vDP : DPMorphism (completionDividedPowers s.p E₀.object.dividedPowers hp₀) C.dividedPowers :=
     dpMorphismOfAlgHom v.toRingHom hv
-  let deg := (envelopeReindex s f (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0)).1
+  let deg := (envelopeReindex s f (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0)).val
   let m₀ : DPMorphism E₁.object.dividedPowers C.dividedPowers := (vDP.comp ofDP₀).comp deg
   let c₀ : ι → C := fun i ↦ v (AdicCompletion.of _ _ (envelopeCoord E₀ ((0 : Fin 1), i)))
   let c₁ : ι → C := fun i ↦ u (AdicCompletion.of _ _ (envelopeCoord E₀ ((0 : Fin 1), i)))
   let vals : Fin 2 × ι → C := fun q ↦ if q.1 = 0 then c₀ q.2 else c₁ q.2
   have hm₀ : ∀ q : Fin 2 × ι, m₀ (envelopeCoord E₁ q) = c₀ q.2 := fun q ↦ by
-    show v (AdicCompletion.of _ _ (deg (envelopeCoord E₁ q))) = _
+    change v (AdicCompletion.of _ _ (deg (envelopeCoord E₁ q))) = _
     rw [envelopeReindex_envelopeCoord]
     congr 3
   have hvals : ∀ q, vals q - m₀ (envelopeCoord E₁ q) ∈ C.ideal := fun q ↦ by
@@ -245,7 +252,7 @@ theorem exists_completedTensorPowerOneLift
     (envelope_eval₂Hom_map_le_of_sub_mem E₁ C m₀ vals hvals)
   have hstr : ∀ c : (s.A : Type u), m₀ (E₁.structureMap c) =
       algebraMap (s.A : Type u) (AdicCompletion (pAdicIdeal (A := R) s.p) R) c := fun c ↦ by
-    show v (AdicCompletion.of _ _ (deg (E₁.structureMap c))) = _
+    change v (AdicCompletion.of _ _ (deg (E₁.structureMap c))) = _
     rw [envelopeReindex_structureMap s f (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0)]
     exact v.commutes c
   have hw₀c : ∀ c, w₀ (E₁.structureMap c) =
@@ -443,7 +450,7 @@ theorem completedEnvelopeAugmentation_comp_of_algebraMap {P₁ P₂ : Type u} [C
       ∈ completionIdeal (presentationEnvelope s g₂).object.ideal s.p
         (presentationEnvelope_prime_nilpotent s g₂ hg₂) := by
     rw [← map_sub]
-    exact hφ.1 (Ideal.mem_map_of_mem _ hx)
+    exact hφ.ideal_comp (Ideal.mem_map_of_mem _ hx)
   rw [RingHom.comp_apply, completedEnvelopeAugmentation_eq_of_sub_mem s g₂ hg₂ hφx, hφr,
     completedEnvelopeAugmentation_eq_of_sub_mem s g₁ hg₁ hx]
   have h1 := completedEnvelopeAugmentation_algebraMap s g₂ hg₂ (r y)

@@ -38,6 +38,18 @@ on the site, on its slices, and on the slices of its slices — are instances fo
 * [Stacks Project, Tag 08G6](https://stacks.math.columbia.edu/tag/08G6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_over_hasWeakSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_over_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

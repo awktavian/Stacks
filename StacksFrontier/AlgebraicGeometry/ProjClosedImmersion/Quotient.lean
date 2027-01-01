@@ -92,7 +92,7 @@ instance instGradedMonoidQuotientGrading : SetLike.GradedMonoid (quotientGrading
 /-- The quotient map restricted to a single degree, from `𝒜 i` onto the degree-`i` piece of the
 quotient grading. -/
 def quotientGradingMk (i : ι) : 𝒜 i →+ quotientGrading I i where
-  toFun a := ⟨Ideal.Quotient.mk I.toIdeal a, mk_mem_quotientGrading I a.2⟩
+  toFun a := ⟨Ideal.Quotient.mk I.toIdeal a, mk_mem_quotientGrading I a.property⟩
   map_zero' := Subtype.ext (map_zero _)
   map_add' a b := Subtype.ext (map_add (Ideal.Quotient.mk I.toIdeal) (a : A) (b : A))
 
@@ -122,7 +122,8 @@ noncomputable instance instDecompositionQuotientGrading :
         change ((DirectSum.map (quotientGradingMk I) (DirectSum.decompose 𝒜 a)) n :
           A ⧸ I.toIdeal) = 0
         rw [DirectSum.map_apply]
-        exact Ideal.Quotient.eq_zero_iff_mem.mpr ((Ideal.IsHomogeneous.mem_iff 𝒜 I.2).mp ha n)
+        exact Ideal.Quotient.eq_zero_iff_mem.mpr ((Ideal.IsHomogeneous.mem_iff 𝒜
+            I.is_homogeneous').mp ha n)
   left_inv := by
     intro x
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x

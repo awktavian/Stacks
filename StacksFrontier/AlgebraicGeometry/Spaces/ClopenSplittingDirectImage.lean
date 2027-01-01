@@ -90,13 +90,14 @@ morphism of algebraic spaces.
 * [Stacks Project, Tag 0ADU](https://stacks.math.columbia.edu/tag/0ADU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -114,25 +115,25 @@ therefore covers its small étale site, every module on it is zero, and a direct
 module is zero. -/
 theorem isZero_modulePullback_modulePushforward_of_disjoint
     (ha' : IsEtale B S hS a'.hom)
-    (hdisj : Disjoint (Set.range (pointsMap B S hS W.1 a.hom))
-      (Set.range (pointsMap B S hS W'.1 a'.hom)))
-    (G : Modules.{u, u} B S hS W.1 W.2) :
+    (hdisj : Disjoint (Set.range (pointsMap B S hS W.obj a.hom))
+      (Set.range (pointsMap B S hS W'.obj a'.hom)))
+    (G : Modules.{u, u} B S hS W.obj W.property) :
     IsZero ((modulePullback B S hS a').obj ((modulePushforward B S hS a).obj G)) := by
   set P := AlgebraicSpaces.fiberProduct B S hS a a'
   set i : P ⟶ W := ObjectProperty.homMk (pullback.fst a.hom a'.hom)
   set j : P ⟶ W' := ObjectProperty.homMk (pullback.snd a.hom a'.hom)
   have sq : IsPullback i j a a' := AlgebraicSpaces.isPullback_fiberProduct B S hS a a'
   have hw : i.hom ≫ a.hom = j.hom ≫ a'.hom := congrArg (fun k => k.hom) sq.w
-  have hP : IsEmpty (points B S hS P.1) := by
+  have hP : IsEmpty (points B S hS P.obj) := by
     refine ⟨fun p => ?_⟩
-    have hpt : pointsMap B S hS W.1 a.hom (pointsMap B S hS P.1 i.hom p) =
-        pointsMap B S hS W'.1 a'.hom (pointsMap B S hS P.1 j.hom p) := by
+    have hpt : pointsMap B S hS W.obj a.hom (pointsMap B S hS P.obj i.hom p) =
+        pointsMap B S hS W'.obj a'.hom (pointsMap B S hS P.obj j.hom p) := by
       rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, hw]
     exact Set.disjoint_left.1 hdisj ⟨_, rfl⟩ ⟨_, hpt.symm⟩
-  have hzero : ∀ M : Modules.{u, u} B S hS P.1 P.2, IsZero M := fun M =>
+  have hzero : ∀ M : Modules.{u, u} B S hS P.obj P.property, IsZero M := fun M =>
     isZero_of_isZero_modulePullback_chartToSpace B S hS
       (SmallEtale.coversTop_of_iUnion_range_eq_univ B S hS P
-        (Empty.elim : Empty → SmallEtale B S hS P.1)
+        (Empty.elim : Empty → SmallEtale B S hS P.obj)
         (by rw [Set.iUnion_of_empty]; exact (Set.univ_eq_empty_iff.2 hP).symm)) M
       (fun e => e.elim)
   have := modulePushforward_additive B S hS j
@@ -153,19 +154,19 @@ because an atlas is surjective on points, and isomorphisms are étale local
 (`AlgebraicGeometry.Space.isIso_of_isIso_modulePullback_chartToSpace`). -/
 theorem isIso_of_isIso_modulePullback_of_union_range_eq_univ
     (ha : IsEtale B S hS a.hom) (ha' : IsEtale B S hS a'.hom)
-    (hcov : Set.range (pointsMap B S hS W.1 a.hom) ∪
-      Set.range (pointsMap B S hS W'.1 a'.hom) = Set.univ)
-    {M N : Modules.{u, u} B S hS V.1 V.2} (φ : M ⟶ N)
+    (hcov : Set.range (pointsMap B S hS W.obj a.hom) ∪
+      Set.range (pointsMap B S hS W'.obj a'.hom) = Set.univ)
+    {M N : Modules.{u, u} B S hS V.obj V.property} (φ : M ⟶ N)
     (h : IsIso ((modulePullback B S hS a).map φ))
     (h' : IsIso ((modulePullback B S hS a').map φ)) :
     IsIso φ := by
   have piece : ∀ {X : AlgebraicSpaces B S hS} (g : X ⟶ V), IsEtale B S hS g.hom →
-      IsIso ((modulePullback B S hS g).map φ) → ∃ c : SmallEtale B S hS V.1,
-        Set.range (pointsMap B S hS (chartSpace B S hS V c).1
-          (chartToSpace B S hS V c).hom) = Set.range (pointsMap B S hS X.1 g.hom) ∧
+      IsIso ((modulePullback B S hS g).map φ) → ∃ c : SmallEtale B S hS V.obj,
+        Set.range (pointsMap B S hS (chartSpace B S hS V c).obj
+          (chartToSpace B S hS V c).hom) = Set.range (pointsMap B S hS X.obj g.hom) ∧
         IsIso ((modulePullback B S hS (chartToSpace B S hS V c)).map φ) := by
     intro X g hg hgi
-    obtain ⟨T, t, hts, hte⟩ := X.2.exists_atlas
+    obtain ⟨T, t, hts, hte⟩ := X.property.exists_atlas
     have ht : IsEtale B S hS t := (isEtale_iff_presheaf_of_yoneda B S hS t).2 hte
     have hA := (isEtale_iff_presheaf_of_yoneda B S hS (t ≫ g.hom)).1 (isEtale_comp B S hS ht hg)
     have hsurj := surjective_pointsMap_of_presheaf_surjective B S hS t hts
@@ -176,8 +177,10 @@ theorem isIso_of_isIso_modulePullback_of_union_range_eq_univ
       · rintro x ⟨y, rfl⟩
         obtain ⟨w, rfl⟩ := hsurj y
         exact ⟨w, pointsMap_comp_apply B S hS t g.hom w⟩
-    · have hb : chartToSpace B S hS X (⟨CostructuredArrow.mk t, hte⟩ : SmallEtale B S hS X.1) ≫ g =
-          chartToSpace B S hS V (⟨CostructuredArrow.mk (t ≫ g.hom), hA⟩ : SmallEtale B S hS V.1) :=
+    · have hb : chartToSpace B S hS X (⟨CostructuredArrow.mk t, hte⟩ : SmallEtale B S hS
+        X.obj) ≫ g =
+          chartToSpace B S hS V (⟨CostructuredArrow.mk (t ≫ g.hom), hA⟩ : SmallEtale B S hS
+              V.obj) :=
         ObjectProperty.hom_ext _ rfl
       rw [← hb]
       exact (NatIso.isIso_map_iff (modulePullbackCompIso B S hS _ g) φ).1
@@ -210,15 +213,15 @@ part (2) — and the other lands in zero. -/
 theorem isIso_biprod_lift_unit_of_clopen
     (ha : IsEtale B S hS a.hom) (ha' : IsEtale B S hS a'.hom)
     (hca : IsClosedImmersion B S hS a.hom) (hca' : IsClosedImmersion B S hS a'.hom)
-    (hcov : Set.range (pointsMap B S hS W.1 a.hom) ∪
-      Set.range (pointsMap B S hS W'.1 a'.hom) = Set.univ)
-    (hdisj : Disjoint (Set.range (pointsMap B S hS W.1 a.hom))
-      (Set.range (pointsMap B S hS W'.1 a'.hom)))
-    (F : Modules.{u, u} B S hS V.1 V.2) :
+    (hcov : Set.range (pointsMap B S hS W.obj a.hom) ∪
+      Set.range (pointsMap B S hS W'.obj a'.hom) = Set.univ)
+    (hdisj : Disjoint (Set.range (pointsMap B S hS W.obj a.hom))
+      (Set.range (pointsMap B S hS W'.obj a'.hom)))
+    (F : Modules.{u, u} B S hS V.obj V.property) :
     IsIso (biprod.lift ((modulePullbackAdjunction B S hS a).unit.app F)
       ((modulePullbackAdjunction B S hS a').unit.app F)) := by
   have hunit : ∀ {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
-      (hg : IsClosedImmersion B S hS g.hom) (M : Modules.{u, u} B S hS Y.1 Y.2),
+      (hg : IsClosedImmersion B S hS g.hom) (M : Modules.{u, u} B S hS Y.obj Y.property),
       IsIso ((modulePullback B S hS g).map ((modulePullbackAdjunction B S hS g).unit.app M)) := by
     intro X Y g hg M
     have := isIso_modulePullbackAdjunction_counit B S hS g hg ((modulePullback B S hS g).obj M)
@@ -258,11 +261,11 @@ which is additive, followed by the comparison of direct images of a composite of
 def modulePushforwardBiprodIsoOfClopen {Z : AlgebraicSpaces B S hS} (q : V ⟶ Z)
     (ha : IsEtale B S hS a.hom) (ha' : IsEtale B S hS a'.hom)
     (hca : IsClosedImmersion B S hS a.hom) (hca' : IsClosedImmersion B S hS a'.hom)
-    (hcov : Set.range (pointsMap B S hS W.1 a.hom) ∪
-      Set.range (pointsMap B S hS W'.1 a'.hom) = Set.univ)
-    (hdisj : Disjoint (Set.range (pointsMap B S hS W.1 a.hom))
-      (Set.range (pointsMap B S hS W'.1 a'.hom)))
-    (F : Modules.{u, u} B S hS V.1 V.2) :
+    (hcov : Set.range (pointsMap B S hS W.obj a.hom) ∪
+      Set.range (pointsMap B S hS W'.obj a'.hom) = Set.univ)
+    (hdisj : Disjoint (Set.range (pointsMap B S hS W.obj a.hom))
+      (Set.range (pointsMap B S hS W'.obj a'.hom)))
+    (F : Modules.{u, u} B S hS V.obj V.property) :
     (modulePushforward B S hS q).obj F ≅
       (modulePushforward B S hS (a ≫ q)).obj ((modulePullback B S hS a).obj F) ⊞
         (modulePushforward B S hS (a' ≫ q)).obj ((modulePullback B S hS a').obj F) :=
@@ -301,11 +304,11 @@ def modulePushforwardBaseChangeBiprodIsoOfClopen {X Y U : AlgebraicSpaces B S hS
     (sqV : IsPullback iV pV π u)
     (ha : IsEtale B S hS a.hom) (ha' : IsEtale B S hS a'.hom)
     (hca : IsClosedImmersion B S hS a.hom) (hca' : IsClosedImmersion B S hS a'.hom)
-    (hcov : Set.range (pointsMap B S hS W.1 a.hom) ∪
-      Set.range (pointsMap B S hS W'.1 a'.hom) = Set.univ)
-    (hdisj : Disjoint (Set.range (pointsMap B S hS W.1 a.hom))
-      (Set.range (pointsMap B S hS W'.1 a'.hom)))
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (hcov : Set.range (pointsMap B S hS W.obj a.hom) ∪
+      Set.range (pointsMap B S hS W'.obj a'.hom) = Set.univ)
+    (hdisj : Disjoint (Set.range (pointsMap B S hS W.obj a.hom))
+      (Set.range (pointsMap B S hS W'.obj a'.hom)))
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS u).obj ((modulePushforward B S hS π).obj G) ≅
       (modulePushforward B S hS (a ≫ pV)).obj ((modulePullback B S hS (a ≫ iV)).obj G) ⊞
         (modulePushforward B S hS (a' ≫ pV)).obj

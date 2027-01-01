@@ -315,18 +315,18 @@ This is the smooth sibling of `AlgebraicGeometry.Stack.flatObject_smallEtaleToSt
 is what makes the restriction to `U_étale` of a module see only smooth objects. -/
 theorem smoothObject_smallEtaleToStack_obj {𝒳 : AlgebraicStacks.{u, w} B S hS}
     (x : 𝒳.val.val.obj) (hx : smoothObject.{u, w} B S hS 𝒳 x)
-    (V : SmallEtale E (𝒳.val.val.p.obj x).left.1
+    (V : SmallEtale E (𝒳.val.val.p.obj x).left.obj
       (contains_base B E h S hS 𝒳.val.val.p x)) :
     smoothObject.{u, w} B S hS 𝒳
       ((smallEtaleToStack B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids x).obj V) := by
   have := isEquivalence_overPost B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids x
   exact smoothObject_of_smooth.{u, w} B S hS 𝒳
     ((Over.post (X := x) (𝒳.val.val.p ⋙ Over.forget (B.obj hS))).inv.obj
-      ((smallEtaleInclusion B E h (𝒳.val.val.p.obj x).left.1
+      ((smallEtaleInclusion B E h (𝒳.val.val.p.obj x).left.obj
         (contains_base B E h S hS 𝒳.val.val.p x)).obj V)).hom
     (smooth_of_iso_of_etale B
       ((Over.post (X := x) (𝒳.val.val.p ⋙ Over.forget (B.obj hS))).asEquivalence.counitIso.app
-        ((smallEtaleInclusion B E h (𝒳.val.val.p.obj x).left.1
+        ((smallEtaleInclusion B E h (𝒳.val.val.p.obj x).left.obj
           (contains_base B E h S hS 𝒳.val.val.p x)).obj V))
       (smallEtaleInclusion_etale B E h _ _ V))
     hx

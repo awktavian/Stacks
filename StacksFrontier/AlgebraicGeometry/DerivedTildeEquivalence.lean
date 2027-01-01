@@ -127,7 +127,7 @@ theorem isIso_derivedTildeGlobalSectionsAdjunction_unit_app
     have h₂ : IsIso ((derivedTildeGlobalSectionsAdjunction R).val.unit.app
           (DerivedCategory.Q.obj M') ≫
         (derivedGlobalSectionsOver (𝟙 (Spec R))).map ((derivedTildeFactors R).hom.app M')) := by
-      rw [(derivedTildeGlobalSectionsAdjunction R).2 M']
+      rw [(derivedTildeGlobalSectionsAdjunction R).property M']
       infer_instance
     exact IsIso.of_isIso_comp_right _
       ((derivedGlobalSectionsOver (𝟙 (Spec R))).map ((derivedTildeFactors R).hom.app M'))

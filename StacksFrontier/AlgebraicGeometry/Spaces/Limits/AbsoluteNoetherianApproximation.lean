@@ -88,7 +88,7 @@ noncomputable def ofIso {X X' : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ T
     PresentedNoetherianApproximation B hZ X' :=
   { A.toNoetherianApproximation with
     π := (Functor.const _).map e.inv ≫ A.π
-    isLimit := A.isLimit.ofIsoLimit (Cones.ext e (fun j => by simp))
+    isLimit := A.isLimit.ofIsoLimit (Cone.ext e (fun j => by simp))
     presentation :=
       { A.presentation with
         limitAtlas := A.presentation.limitAtlas ≫ e.hom
@@ -220,7 +220,7 @@ theorem nonempty_presentedNoetherianApproximation
         Set.range (pointsMap B _ hZ (U (p + 1)).toFunctor (U (p + 1)).ι)
     · obtain ⟨z, hz⟩ := hy
       refine absurd ⟨pointsMap B _ hZ _ e.inv z, hinj ?_⟩ hx
-      show (pointsMap B _ hZ _ (U p).ι ∘ pointsMap B _ hZ _ Uo.ι ∘ pointsMap B _ hZ _ e.inv) z = _
+      change (pointsMap B _ hZ _ (U p).ι ∘ pointsMap B _ hZ _ Uo.ι ∘ pointsMap B _ hZ _ e.inv) z = _
       rw [← pointsMap_comp, ← pointsMap_comp, Category.assoc, ← he, ← Category.assoc,
         Iso.inv_hom_id, Category.id_comp, hz]
     · have hmem : pointsMap B _ hZ _ (U p).ι x ∈
@@ -229,7 +229,7 @@ theorem nonempty_presentedNoetherianApproximation
         exact ⟨⟨x, rfl⟩, hy⟩
       obtain ⟨t, ht⟩ := hmem
       refine ⟨t, hinj ?_⟩
-      show (pointsMap B _ hZ _ (U p).ι ∘ pointsMap B _ hZ _ (T k).ι) t = _
+      change (pointsMap B _ hZ _ (U p).ι ∘ pointsMap B _ hZ _ (T k).ι) t = _
       rw [← pointsMap_comp]
       exact ht
   have key : ∀ m, m ≤ n →

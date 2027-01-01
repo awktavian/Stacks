@@ -45,6 +45,9 @@ site, whose pair is `(ℱ, α)` by `CategoryTheory.SimplicialPseudoFamily.comm_o
 * [Stacks Project, Tag 09WF](https://stacks.math.columbia.edu/tag/09WF)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.cartesianModulePairFunctor_faithful
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -66,7 +69,7 @@ theorem isCompatible_of_pairHom {M N : S.CartesianModuleSheaf O}
   SimplicialPseudoFamily.CartesianSystem.isCompatible_of_comm f.comm
 
 /-- **Stacks 07TH**, fullness. The functor from cartesian modules to pairs is full. -/
-instance cartesianModulePairFunctor_full : (S.cartesianModulePairFunctor O).Full where
+theorem cartesianModulePairFunctor_full : (S.cartesianModulePairFunctor O).Full where
   map_surjective {M N} f := by
     let β := SimplicialPseudoFamily.CartesianSystem.homFamily (N := S.cartesianModuleSystem O M)
       (N' := S.cartesianModuleSystem O N) (h := f.map)
@@ -78,6 +81,8 @@ instance cartesianModulePairFunctor_full : (S.cartesianModulePairFunctor O).Full
       CartesianModulePair.hom_ext S O
         ((S.componentModuleMap_totalModuleHomOfFamily O β hβ ⦋0⦌).trans
           SimplicialPseudoFamily.CartesianSystem.homFamily_zero)⟩
+
+attribute [local instance] CategoryTheory.SimplicialSiteSituation.cartesianModulePairFunctor_full
 
 /-! ### Essential surjectivity -/
 
@@ -157,10 +162,12 @@ def pairCartesianModulePairIso :
     (pairCartesianModuleZeroIso A) rfl
 
 /-- **Stacks 07TH**, essential surjectivity. Every pair is the pair of a cartesian module. -/
-instance cartesianModulePairFunctor_essSurj : (S.cartesianModulePairFunctor O).EssSurj where
+theorem cartesianModulePairFunctor_essSurj : (S.cartesianModulePairFunctor O).EssSurj where
   mem_essImage A := ⟨_, ⟨pairCartesianModulePairIso A⟩⟩
 
 end EssSurj
+
+attribute [local instance] CategoryTheory.SimplicialSiteSituation.cartesianModulePairFunctor_essSurj
 
 /-- The functor from cartesian modules to pairs is an equivalence. -/
 instance cartesianModulePairFunctor_isEquivalence :

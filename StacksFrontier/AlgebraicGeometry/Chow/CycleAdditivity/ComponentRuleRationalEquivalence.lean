@@ -59,27 +59,27 @@ theorem IntegralComponentRule.extendCycleGroup_rationallyEquivalent
     (α : CycleGroup C p (k + 1)) :
     RationallyEquivalent C q k (R.extendCycleGroup α) (R'.extendCycleGroup α) := by
   have hE : LocallyFinite fun i : cycleSupportIndex α ↦
-      g.base ⁻¹' ((integralComponentAt i.1).support : Set X) :=
+      g.base ⁻¹' ((integralComponentAt i.val).support : Set X) :=
     GysinChernCap.locallyFinite_preimage (locallyFinite_support_integralComponentAt α)
       g.continuous
   have hfin : ∀ (S : IntegralComponentRule C p q g k) (y : Y),
       (Function.support fun i : cycleSupportIndex α ↦
-        (α.1 i.1 • S.cycle (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
-          (schemeDeltaDimension_cycleSupportIndex α i)).1 y).Finite := fun S y ↦
+        (α.val i.val • S.cycle (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
+          (schemeDeltaDimension_cycleSupportIndex α i)).val y).Finite := fun S y ↦
     finite_support_of_locallyFinite _ hE _
       (fun i ↦ GysinChernCap.support_zsmul_cycle_subset C p q g S _ _ _ _) y
-  show IsRationallyEquivalentToZero C q k (R.extendCycleGroup α - R'.extendCycleGroup α)
+  change IsRationallyEquivalentToZero C q k (R.extendCycleGroup α - R'.extendCycleGroup α)
   refine rationallyEquivalentToZero_finsum C q k
-    (fun i : cycleSupportIndex α ↦ α.1 i.1 •
-      (R.cycle (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
+    (fun i : cycleSupportIndex α ↦ α.val i.val •
+      (R.cycle (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
           (schemeDeltaDimension_cycleSupportIndex α i) -
-        R'.cycle (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
+        R'.cycle (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
           (schemeDeltaDimension_cycleSupportIndex α i)))
     _ hE (fun i ↦ isRationallyEquivalentToZeroWithin_zsmul C q k
-      (h (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
-        (schemeDeltaDimension_cycleSupportIndex α i)) (α.1 i.1) fun _ ↦ rfl) fun y ↦ ?_
-  have hsub : (R.extendCycleGroup α - R'.extendCycleGroup α).1 y =
-      (R.extendCycleGroup α).1 y - (R'.extendCycleGroup α).1 y := rfl
+      (h (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
+        (schemeDeltaDimension_cycleSupportIndex α i)) (α.val i.val) fun _ ↦ rfl) fun y ↦ ?_
+  have hsub : (R.extendCycleGroup α - R'.extendCycleGroup α).val y =
+      (R.extendCycleGroup α).val y - (R'.extendCycleGroup α).val y := rfl
   rw [hsub, GysinChernCap.extendCycleGroup_eq_finsum_cycle C p q g R α y,
     GysinChernCap.extendCycleGroup_eq_finsum_cycle C p q g R' α y,
     ← finsum_sub_distrib (hfin R y) (hfin R' y)]

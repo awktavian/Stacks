@@ -121,14 +121,14 @@ private lemma isCompactObject_extensionByZeroUnit (U : X.C)
   have he : (e (∐ E)).toAddMonoidHom.comp φ = ψ.comp a.toAddMonoidHom := by
     apply DirectSum.addHom_ext
     intro i f
-    show e (∐ E) (φ (DirectSum.of (fun i => H ⟶ E i) i f)) =
+    change e (∐ E) (φ (DirectSum.of (fun i => H ⟶ E i) i f)) =
       ψ (a (DirectSum.of (fun i => H ⟶ E i) i f))
     rw [show φ (DirectSum.of (fun i => H ⟶ E i) i f) = f ≫ Sigma.ι E i from
       DirectSum.toAddMonoid_of (fun i => Preadditive.rightComp H (Sigma.ι E i)) i f]
-    show extensionByZeroHomEquiv.{v, u, w, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
+    change extensionByZeroHomEquiv.{v, u, w, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
       (∐ E) (f ≫ Sigma.ι E i) = _
     rw [extensionByZeroHomEquiv_naturality]
-    show _ = ψ (DirectSum.map (fun i => (e (E i)).toAddMonoidHom)
+    change _ = ψ (DirectSum.map (fun i => (e (E i)).toAddMonoidHom)
       (DirectSum.of (fun i => H ⟶ E i) i f))
     rw [DirectSum.map_of]
     exact (DirectSum.toAddMonoid_of (fun i => (c.inj i).hom) i (e (E i) f)).symm
@@ -150,19 +150,19 @@ private lemma exists_epi_sigma_extensionByZeroUnit
     ∃ (I : Type (max u v w m))
       (E : I → SheafOfModules.{max u v w m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)),
       (∀ i, E i ∈ Set.range fun U : {U : X.C // X.J.IsQuasiCompactObject U} =>
-        extensionByZeroUnit.{v, u, w, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U.1) ∧
+        extensionByZeroUnit.{v, u, w, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U.val) ∧
       ∃ f : (∐ E) ⟶ M, Epi f := by
   classical
   let I : Type (max u v w m) :=
-    Σ U : {U : X.C // X.J.IsQuasiCompactObject U}, M.val.obj (op U.1)
-  let U : I → X.C := fun i => i.1.1
+    Σ U : {U : X.C // X.J.IsQuasiCompactObject U}, M.val.obj (op U.val)
+  let U : I → X.C := fun i => i.1.val
   let E : I → SheafOfModules.{max u v w m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
     fun i => extensionByZeroUnit.{v, u, w, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (U i)
   let fs : (i : I) → E i ⟶ M := fun i =>
     (extensionByZeroHomEquiv.{v, u, w, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
       (U i) M).symm i.2
   let f : (∐ E) ⟶ M := Sigma.desc fs
-  refine ⟨I, E, fun i => ⟨⟨U i, i.1.2⟩, rfl⟩, ⟨f, ⟨?_⟩⟩⟩
+  refine ⟨I, E, fun i => ⟨⟨U i, i.1.property⟩, rfl⟩, ⟨f, ⟨?_⟩⟩⟩
   intro N a b hab
   apply SheafOfModules.hom_ext
   apply PresheafOfModules.hom_ext
@@ -181,7 +181,7 @@ private lemma exists_epi_sigma_extensionByZeroUnit
   obtain ⟨i, c, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hk
   let j : I := ⟨⟨V i, hqcU i⟩, (M.val.map (g i).op) x⟩
   have hleg : fs j ≫ a = fs j ≫ b := by
-    have hf : Sigma.ι E j ≫ f = fs j := Sigma.ι_desc _ _
+    have hf : Sigma.ι E j ≫ f = fs j := Sigma.ι_comp_desc _ _
     simpa only [← Category.assoc, hf] using congrArg (fun q => Sigma.ι E j ≫ q) hab
   have hlocal : (a.val.app (op (V i))) ((M.val.map (g i).op) x) =
       (b.val.app (op (V i))) ((M.val.map (g i).op) x) := by
@@ -194,7 +194,7 @@ private lemma exists_epi_sigma_extensionByZeroUnit
   rw [PresheafOfModules.naturality_apply a.val (g i).op x,
     PresheafOfModules.naturality_apply b.val (g i).op x] at hlocal
   rw [op_comp, Functor.map_comp]
-  show (N.val.presheaf.map c.op).hom ((N.val.presheaf.map (g i).op).hom _) = _
+  change (N.val.presheaf.map c.op).hom ((N.val.presheaf.map (g i).op).hom _) = _
   exact congrArg (N.val.presheaf.map c.op).hom hlocal
 
 -- Keep the accepted statement's abelian instance despite the additional cohomology imports.
@@ -223,7 +223,7 @@ public theorem exists_retract_finiteComplex_extensionByZero_of_isCompactObject
   let generators :
       Set (SheafOfModules.{max u v w m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
     Set.range fun U : {U : X.C // X.J.IsQuasiCompactObject U} =>
-      extensionByZeroUnit.{v, u, w, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U.1
+      extensionByZeroUnit.{v, u, w, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U.val
   have hcompact : ∀ E ∈ generators, IsCompactObject.{max u v w m} E := by
     rintro E ⟨⟨U, hU⟩, rfl⟩
     exact isCompactObject_extensionByZeroUnit.{u, v, w, m} X U hU
@@ -237,7 +237,7 @@ public theorem exists_retract_finiteComplex_extensionByZero_of_isCompactObject
   refine ⟨L, a, b, hGE, hLE, fun i => ?_, hret⟩
   obtain ⟨n, E, hE, ⟨hL⟩⟩ := hterms i
   choose W hW using fun j => Set.mem_range.mp (hE j)
-  exact ⟨n, fun j => (W j).1, fun j => (W j).2,
+  exact ⟨n, fun j => (W j).val, fun j => (W j).property,
     ⟨hL.trans (eqToIso (congrArg (fun F : Fin n → _ => ∐ F) (funext fun j => (hW j).symm)))⟩⟩
 
 end Stacks.Cohomology

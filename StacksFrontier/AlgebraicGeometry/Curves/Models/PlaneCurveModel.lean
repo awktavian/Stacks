@@ -127,7 +127,7 @@ theorem idealOfClosedSubscheme_embedding (j : Fin 3) (hj : ¬ (X j : MvPolynomia
   have h := hN _ hXN
   rw [toIdeal_equationIdeal, Ideal.mem_span_singleton] at h ⊢
   let _ := UniqueFactorizationMonoid.toGCDMonoid (MvPolynomial (Fin 3) R)
-  exact ((MvPolynomial.X_prime (R := R) (i := j)).irreducible.isRelPrime_iff_not_dvd.mpr
+  exact ((MvPolynomial.prime_X (R := R) (i := j)).irreducible.isRelPrime_iff_not_dvd.mpr
     hj).pow_left.symm.dvd_of_dvd_mul_left h
 
 /-- The chart `V(F) ∩ D₊(Tₖ)` of the plane curve. -/

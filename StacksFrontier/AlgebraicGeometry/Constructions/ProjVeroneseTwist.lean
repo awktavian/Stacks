@@ -125,8 +125,8 @@ omit [GradedRing 𝒮] in
 public theorem coe_mem_veroneseSubring_of_twist (d : ℕ) (hd : 0 < d) (n : ℤ)
     (x : veroneseSubmodule 𝒮 (twistGradingAddSubgroup 𝒮 (n * d)) d) :
     (x : S) ∈ veroneseSubring 𝒮 d := by
-  show (x : S) ∈ Subring.closure (veroneseSet 𝒮 d)
-  refine Submodule.span_induction (p := fun y _ => y ∈ veroneseSubring 𝒮 d) ?_ ?_ ?_ ?_ x.2
+  change (x : S) ∈ Subring.closure (veroneseSet 𝒮 d)
+  refine Submodule.span_induction (p := fun y _ => y ∈ veroneseSubring 𝒮 d) ?_ ?_ ?_ ?_ x.property
   · intro y hy
     rcases Set.mem_iUnion.mp hy with ⟨i, hyi⟩
     have hm := (mem_twistGrading_mul_iff 𝒮 d hd n i y).mp hyi
@@ -136,8 +136,8 @@ public theorem coe_mem_veroneseSubring_of_twist (d : ℕ) (hd : 0 < d) (n : ℤ)
   · exact (veroneseSubring 𝒮 d).zero_mem
   · exact fun _ _ _ _ hy hz => (veroneseSubring 𝒮 d).add_mem hy hz
   · intro r y _ hy
-    show (r : S) * y ∈ veroneseSubring 𝒮 d
-    exact (veroneseSubring 𝒮 d).mul_mem r.2 hy
+    change (r : S) * y ∈ veroneseSubring 𝒮 d
+    exact (veroneseSubring 𝒮 d).mul_mem r.property hy
 
 /-- Every element of the Veronese subring lies in the Veronese part of `S(nd)`. -/
 public theorem coe_mem_veroneseSubmodule_twist (d : ℕ) (n : ℤ) (x : veroneseSubring 𝒮 d) :
@@ -145,7 +145,7 @@ public theorem coe_mem_veroneseSubmodule_twist (d : ℕ) (n : ℤ) (x : veronese
   let A := veroneseSubmodule 𝒮 (twistGradingAddSubgroup 𝒮 (n * d)) d
   let V := veroneseSubring 𝒮 d
   have hp : (x : S) ∈ A ∧ (x : S) ∈ V := by
-    refine Subring.closure_induction (p := fun y _ => y ∈ A ∧ y ∈ V) ?_ ?_ ?_ ?_ ?_ ?_ x.2
+    refine Subring.closure_induction (p := fun y _ => y ∈ A ∧ y ∈ V) ?_ ?_ ?_ ?_ ?_ ?_ x.property
     · intro y hys
       have hyV : y ∈ veroneseSet 𝒮 d := hys
       rcases Set.mem_iUnion.mp hyV with ⟨j, hy⟩
@@ -170,11 +170,11 @@ public noncomputable def veroneseShiftLinearEquiv (d : ℕ) (hd : 0 < d) (n : �
     veroneseSubmodule 𝒮 (twistGradingAddSubgroup 𝒮 (n * d)) d ≃ₗ[veroneseSubring 𝒮 d]
       veroneseSubring 𝒮 d :=
   LinearEquiv.ofBijective
-    { toFun := fun x => ⟨x.1, coe_mem_veroneseSubring_of_twist 𝒮 d hd n x⟩
+    { toFun := fun x => ⟨x.val, coe_mem_veroneseSubring_of_twist 𝒮 d hd n x⟩
       map_add' := by intro x y; apply Subtype.ext; rfl
       map_smul' := by intro r x; apply Subtype.ext; rfl }
     ⟨fun x y hxy => Subtype.ext (by simpa using congrArg Subtype.val hxy),
-      fun y => ⟨⟨y.1, coe_mem_veroneseSubmodule_twist 𝒮 d n y⟩, Subtype.ext rfl⟩⟩
+      fun y => ⟨⟨y.val, coe_mem_veroneseSubmodule_twist 𝒮 d n y⟩, Subtype.ext rfl⟩⟩
 
 /-- `veroneseShiftLinearEquiv` is the identity on underlying elements of `S`. -/
 @[simp]
@@ -206,7 +206,7 @@ public theorem veroneseShiftLinearEquiv_symm_mem (d : ℕ) (hd : 0 < d) (n : ℤ
     (veroneseShiftLinearEquiv 𝒮 d hd n).symm x ∈
       veroneseModuleGrading 𝒮 (twistGradingAddSubgroup 𝒮 (n * d)) d i := by
   have hm := (mem_veroneseTwistGrading_iff 𝒮 d n i x).mp hx
-  show ((veroneseShiftLinearEquiv 𝒮 d hd n).symm x : S) ∈
+  change ((veroneseShiftLinearEquiv 𝒮 d hd n).symm x : S) ∈
     twistGrading (S := S) 𝒮 (n * d) (i * d)
   have hval : ((veroneseShiftLinearEquiv 𝒮 d hd n).symm x : S) = (x : S) :=
     congrArg Subtype.val ((veroneseShiftLinearEquiv 𝒮 d hd n).apply_symm_apply x)

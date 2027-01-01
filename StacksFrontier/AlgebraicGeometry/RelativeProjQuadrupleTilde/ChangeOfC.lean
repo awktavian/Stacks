@@ -18,8 +18,6 @@ open Stacks.RelativeProj.Situation.QuadrupleChart Stacks.RelativeProj.Situation
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 attribute [local instance] Stacks.PullbackGradedAlgebra.monoidalCategory
@@ -51,23 +49,24 @@ section Fibre
 
 variable {s : Stacks.RelativeProj.Situation.{u}}
   (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)
-  [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent]
-  (U : s.base.affineOpens) {d : ℕ} (c c' : s.sectionPieces U.1 d)
+  (U : s.base.affineOpens) {d : ℕ} (c c' : s.sectionPieces U.val d)
 
 /-- The overlap `D₊(c) ∩ D₊(c')`. -/
-abbrev ovl : (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).Opens :=
-  Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c) ⊓
-    Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c')
+abbrev ovl : (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).Opens :=
+  Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c) ⊓
+    Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c')
 
 /-- The fraction `c' / c` of degree zero. -/
-abbrev ratio : HomogeneousLocalization.Away (s.sectionRingGrading U.1) (cHom U.1 c) :=
-  HomogeneousLocalization.Away.mk (s.sectionRingGrading U.1) (cHom_mem U.1 c) 1 (cHom U.1 c')
-    (by simpa using cHom_mem U.1 c')
+abbrev ratio : HomogeneousLocalization.Away (s.sectionRingGrading U.val) (cHom U.val c) :=
+  HomogeneousLocalization.Away.mk (s.sectionRingGrading U.val) (cHom_mem U.val c) 1 (cHom U.val c')
+    (by simpa using cHom_mem U.val c')
 
 /-- The fraction `c'^k / c^k` of degree zero. -/
-abbrev ratioPow (k : ℕ) : HomogeneousLocalization.Away (s.sectionRingGrading U.1) (cHom U.1 c) :=
-  HomogeneousLocalization.Away.mk (s.sectionRingGrading U.1) (cHom_mem U.1 c) k (cHom U.1 c' ^ k)
-    (SetLike.pow_mem_graded k (cHom_mem U.1 c'))
+abbrev ratioPow (k : ℕ) : HomogeneousLocalization.Away (s.sectionRingGrading U.val) (cHom
+    U.val c) :=
+  HomogeneousLocalization.Away.mk (s.sectionRingGrading U.val) (cHom_mem U.val c) k (cHom
+      U.val c' ^ k)
+    (SetLike.pow_mem_graded k (cHom_mem U.val c'))
 
 /-- The fraction `c'^k / c^k` is the `k`-th power of `c' / c`. -/
 theorem ratioPow_eq (k : ℕ) : ratioPow U c c' k = ratio U c c' ^ k := by
@@ -78,31 +77,34 @@ theorem ratioPow_eq (k : ℕ) : ratioPow U c c' k = ratio U c c' ^ k := by
   exact Subtype.ext (by simp)
 
 /-- **On the overlap, `x / c^k = (c' / c)^k · x / c'^k`**, in the fibre at a point. -/
-theorem fibre_pos (k : ℕ) (x : sectionModulePieces ℳ U.1 ((k : ℤ) * d))
-    (p : ProjectiveSpectrum (s.sectionRingGrading U.1))
-    (hp : p ∈ ProjectiveSpectrum.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))
-    (hp' : p ∈ ProjectiveSpectrum.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c')) :
-    moduleToFiber (M := sectionModule ℳ U.1) (s.sectionRingGrading U.1) (cHom U.1 c) ⟨p, hp⟩
-        (fracElt ℳ U.1 c k x).1 =
+theorem fibre_pos (k : ℕ) (x : sectionModulePieces ℳ U.val ((k : ℤ) * d))
+    (p : ProjectiveSpectrum (s.sectionRingGrading U.val))
+    (hp : p ∈ ProjectiveSpectrum.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))
+    (hp' : p ∈ ProjectiveSpectrum.basicOpen (s.sectionRingGrading U.val) (cHom U.val c')) :
+    moduleToFiber (M := sectionModule ℳ U.val) (s.sectionRingGrading U.val) (cHom U.val c) ⟨p, hp⟩
+        (fracElt ℳ U.val c k x).val =
       HomogeneousLocalization.val
           (HomogeneousLocalization.mapId _ (Q := p.asHomogeneousIdeal.toIdeal.primeCompl)
             (Submonoid.powers_le.mpr hp) (ratioPow U c c' k)) •
-        moduleToFiber (M := sectionModule ℳ U.1) (s.sectionRingGrading U.1) (cHom U.1 c') ⟨p, hp'⟩
-          (fracElt ℳ U.1 c' k x).1 := by
-  have e1 := fracElt_val_eq ℳ U.1 c k x k 0 (by simp)
-  have e2 := fracElt_val_eq ℳ U.1 c' k x k 0 (by simp)
-  refine (congrArg (moduleToFiber (M := sectionModule ℳ U.1) (s.sectionRingGrading U.1)
-    (cHom U.1 c) ⟨p, hp⟩) e1).trans ?_
+        moduleToFiber (M :=
+            sectionModule ℳ U.val) (s.sectionRingGrading U.val) (cHom U.val c') ⟨p, hp'⟩
+          (fracElt ℳ U.val c' k x).val := by
+  have e1 := fracElt_val_eq ℳ U.val c k x k 0 (by simp)
+  have e2 := fracElt_val_eq ℳ U.val c' k x k 0 (by simp)
+  refine (congrArg (moduleToFiber (M := sectionModule ℳ U.val) (s.sectionRingGrading U.val)
+    (cHom U.val c) ⟨p, hp⟩) e1).trans ?_
   refine Eq.trans ?_ (congrArg (fun z => HomogeneousLocalization.val
           (HomogeneousLocalization.mapId _ (Q := p.asHomogeneousIdeal.toIdeal.primeCompl)
             (Submonoid.powers_le.mpr hp) (ratioPow U c c' k)) •
-        moduleToFiber (M := sectionModule ℳ U.1) (s.sectionRingGrading U.1) (cHom U.1 c') ⟨p, hp'⟩
+        moduleToFiber (M := sectionModule ℳ U.val) (s.sectionRingGrading U.val)
+            (cHom U.val c') ⟨p, hp'⟩
           z) e2).symm
   rw [moduleToFiber_mk, moduleToFiber_mk]
   have hv : HomogeneousLocalization.val (HomogeneousLocalization.mapId _
       (Q := p.asHomogeneousIdeal.toIdeal.primeCompl) (Submonoid.powers_le.mpr hp)
         (ratioPow U c c' k)) =
-      Localization.mk (cHom U.1 c' ^ k) ⟨(cHom U.1 c) ^ k, (Submonoid.powers_le.mpr hp) ⟨k, rfl⟩⟩ :=
+      Localization.mk (cHom U.val c' ^ k) ⟨(cHom U.val c) ^ k,
+          (Submonoid.powers_le.mpr hp) ⟨k, rfl⟩⟩ :=
     rfl
   refine Eq.trans ?_ (congrArg (· • _) hv).symm
   refine Eq.trans ?_ (LocalizedModule.mk_smul_mk _ _ _ _).symm
@@ -110,32 +112,34 @@ theorem fibre_pos (k : ℕ) (x : sectionModulePieces ℳ U.1 ((k : ℤ) * d))
   simp only [one_smul, Submonoid.smul_def, Submonoid.coe_mul, pow_zero, smul_smul]
 
 /-- **On the overlap, `c^k x = (c^k / c'^k) · c'^k x`**, in the fibre at a point. -/
-theorem fibre_neg (k : ℕ) (x : sectionModulePieces ℳ U.1 (-(k : ℤ) * d))
-    (p : ProjectiveSpectrum (s.sectionRingGrading U.1))
-    (hp : p ∈ ProjectiveSpectrum.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))
-    (hp' : p ∈ ProjectiveSpectrum.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c')) :
-    moduleToFiber (M := sectionModule ℳ U.1) (s.sectionRingGrading U.1) (cHom U.1 c) ⟨p, hp⟩
-        (fracElt ℳ U.1 c (-(k : ℤ)) x).1 =
+theorem fibre_neg (k : ℕ) (x : sectionModulePieces ℳ U.val (-(k : ℤ) * d))
+    (p : ProjectiveSpectrum (s.sectionRingGrading U.val))
+    (hp : p ∈ ProjectiveSpectrum.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))
+    (hp' : p ∈ ProjectiveSpectrum.basicOpen (s.sectionRingGrading U.val) (cHom U.val c')) :
+    moduleToFiber (M := sectionModule ℳ U.val) (s.sectionRingGrading U.val) (cHom U.val c) ⟨p, hp⟩
+        (fracElt ℳ U.val c (-(k : ℤ)) x).val =
       HomogeneousLocalization.val
           (HomogeneousLocalization.mapId _ (Q := p.asHomogeneousIdeal.toIdeal.primeCompl)
             (Submonoid.powers_le.mpr hp') (ratioPow U c' c k)) •
-        moduleToFiber (M := sectionModule ℳ U.1) (s.sectionRingGrading U.1) (cHom U.1 c') ⟨p, hp'⟩
-          (fracElt ℳ U.1 c' (-(k : ℤ)) x).1 := by
-  have e1 := fracElt_val_eq ℳ U.1 c (-(k : ℤ)) x 0 k (by simp)
-  have e2 := fracElt_val_eq ℳ U.1 c' (-(k : ℤ)) x 0 k (by simp)
-  refine (congrArg (moduleToFiber (M := sectionModule ℳ U.1) (s.sectionRingGrading U.1)
-    (cHom U.1 c) ⟨p, hp⟩) e1).trans ?_
+        moduleToFiber (M :=
+            sectionModule ℳ U.val) (s.sectionRingGrading U.val) (cHom U.val c') ⟨p, hp'⟩
+          (fracElt ℳ U.val c' (-(k : ℤ)) x).val := by
+  have e1 := fracElt_val_eq ℳ U.val c (-(k : ℤ)) x 0 k (by simp)
+  have e2 := fracElt_val_eq ℳ U.val c' (-(k : ℤ)) x 0 k (by simp)
+  refine (congrArg (moduleToFiber (M := sectionModule ℳ U.val) (s.sectionRingGrading U.val)
+    (cHom U.val c) ⟨p, hp⟩) e1).trans ?_
   refine Eq.trans ?_ (congrArg (fun z => HomogeneousLocalization.val
           (HomogeneousLocalization.mapId _ (Q := p.asHomogeneousIdeal.toIdeal.primeCompl)
             (Submonoid.powers_le.mpr hp') (ratioPow U c' c k)) •
-        moduleToFiber (M := sectionModule ℳ U.1) (s.sectionRingGrading U.1) (cHom U.1 c') ⟨p, hp'⟩
+        moduleToFiber (M := sectionModule ℳ U.val) (s.sectionRingGrading U.val)
+            (cHom U.val c') ⟨p, hp'⟩
           z) e2).symm
   rw [moduleToFiber_mk, moduleToFiber_mk]
   have hv : HomogeneousLocalization.val (HomogeneousLocalization.mapId _
       (Q := p.asHomogeneousIdeal.toIdeal.primeCompl) (Submonoid.powers_le.mpr hp')
         (ratioPow U c' c k)) =
-      Localization.mk (cHom U.1 c ^ k)
-        ⟨(cHom U.1 c') ^ k, (Submonoid.powers_le.mpr hp') ⟨k, rfl⟩⟩ :=
+      Localization.mk (cHom U.val c ^ k)
+        ⟨(cHom U.val c') ^ k, (Submonoid.powers_le.mpr hp') ⟨k, rfl⟩⟩ :=
     rfl
   refine Eq.trans ?_ (congrArg (· • _) hv).symm
   refine Eq.trans ?_ (LocalizedModule.mk_smul_mk _ _ _ _).symm
@@ -145,32 +149,32 @@ theorem fibre_neg (k : ℕ) (x : sectionModulePieces ℳ U.1 (-(k : ℤ) * d))
   ring
 
 /-- **On the overlap, `x / c^k = (c'^k / c^k) · x / c'^k`**, as sections of `ℳ̃(U)`. -/
-theorem fracChart_ovl (k : ℕ) (x : sectionModulePieces ℳ U.1 ((k : ℤ) * d)) :
+theorem fracChart_ovl (k : ℕ) (x : sectionModulePieces ℳ U.val ((k : ℤ) * d)) :
     (moduleChart ℳ U).val.map (homOfLE (inf_le_left : ovl U c c' ≤ _)).op
-        (toChart ℳ U c (fracElt ℳ U.1 c k x)) =
-      (show (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).ringCatSheaf.obj.obj
+        (toChart ℳ U c (fracElt ℳ U.val c k x)) =
+      (show (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).ringCatSheaf.obj.obj
           (op (ovl U c c')) from
-        (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).presheaf.map
+        (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).presheaf.map
           (homOfLE (inf_le_left : ovl U c c' ≤ _)).op
           (Proj.awayToSection _ _ (ratioPow U c c' k))) •
         (show (moduleChart ℳ U).val.obj (op (ovl U c c')) from
           (moduleChart ℳ U).val.map (homOfLE (inf_le_right : ovl U c c' ≤ _)).op
-            (toChart ℳ U c' (fracElt ℳ U.1 c' k x))) :=
-  Subtype.ext <| funext fun p => fibre_pos ℳ U c c' k x p.1 p.2.1 p.2.2
+            (toChart ℳ U c' (fracElt ℳ U.val c' k x))) :=
+  Subtype.ext <| funext fun p => fibre_pos ℳ U c c' k x p.val p.property.1 p.property.2
 
 /-- **On the overlap, `c^k x = (c^k / c'^k) · c'^k x`**, as sections of `ℳ̃(U)`. -/
-theorem fracChart_ovl_neg (k : ℕ) (x : sectionModulePieces ℳ U.1 (-(k : ℤ) * d)) :
+theorem fracChart_ovl_neg (k : ℕ) (x : sectionModulePieces ℳ U.val (-(k : ℤ) * d)) :
     (moduleChart ℳ U).val.map (homOfLE (inf_le_left : ovl U c c' ≤ _)).op
-        (toChart ℳ U c (fracElt ℳ U.1 c (-(k : ℤ)) x)) =
-      (show (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).ringCatSheaf.obj.obj
+        (toChart ℳ U c (fracElt ℳ U.val c (-(k : ℤ)) x)) =
+      (show (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).ringCatSheaf.obj.obj
           (op (ovl U c c')) from
-        (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).presheaf.map
+        (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).presheaf.map
           (homOfLE (inf_le_right : ovl U c c' ≤ _)).op
           (Proj.awayToSection _ _ (ratioPow U c' c k))) •
         (show (moduleChart ℳ U).val.obj (op (ovl U c c')) from
           (moduleChart ℳ U).val.map (homOfLE (inf_le_right : ovl U c c' ≤ _)).op
-            (toChart ℳ U c' (fracElt ℳ U.1 c' (-(k : ℤ)) x))) :=
-  Subtype.ext <| funext fun p => fibre_neg ℳ U c c' k x p.1 p.2.1 p.2.2
+            (toChart ℳ U c' (fracElt ℳ U.val c' (-(k : ℤ)) x))) :=
+  Subtype.ext <| funext fun p => fibre_neg ℳ U c c' k x p.val p.property.1 p.property.2
 
 end Fibre
 
@@ -179,10 +183,10 @@ section Pull
 variable {s : Stacks.RelativeProj.Situation.{u}}
   (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)
   [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent]
-  (U : s.base.affineOpens) {d : ℕ} (c c' : s.sectionPieces U.1 d)
-  {T : Scheme.{u}} (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.1))
-  (hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))
-  (hg' : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c'))
+  (U : s.base.affineOpens) {d : ℕ} (c c' : s.sectionPieces U.val d)
+  {T : Scheme.{u}} (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.val))
+  (hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))
+  (hg' : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c'))
 
 include hg hg' in
 /-- If `g` maps `T` into `D₊(c)` and into `D₊(c')`, then it maps `T` into their overlap. -/
@@ -190,33 +194,33 @@ theorem le_ovl : (⊤ : T.Opens) ≤ g ⁻¹ᵁ ovl U c c' := fun _ ht => ⟨hg 
 
 /-- If `x / c^n` equals `r · x / c'^n` on the overlap, the same holds after pulling back by `g`,
 with `r` replaced by `g^♯ r`. -/
-private theorem fracPull_change_of_ovl (n : ℤ) (x : sectionModulePieces ℳ U.1 (n * d))
-    {V : (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).Opens} (j : ovl U c c' ≤ V)
+private theorem fracPull_change_of_ovl (n : ℤ) (x : sectionModulePieces ℳ U.val (n * d))
+    {V : (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).Opens} (j : ovl U c c' ≤ V)
     (hj : (⊤ : T.Opens) ≤ g ⁻¹ᵁ V)
-    (r : (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).presheaf.obj (op V))
+    (r : (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).presheaf.obj (op V))
     (h : (moduleChart ℳ U).val.map (homOfLE (inf_le_left : ovl U c c' ≤ _)).op
-        (toChart ℳ U c (fracElt ℳ U.1 c n x)) =
-      (show (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).ringCatSheaf.obj.obj
+        (toChart ℳ U c (fracElt ℳ U.val c n x)) =
+      (show (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).ringCatSheaf.obj.obj
           (op (ovl U c c')) from
-        (AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).presheaf.map (homOfLE j).op r) •
+        (AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).presheaf.map (homOfLE j).op r) •
         (show (moduleChart ℳ U).val.obj (op (ovl U c c')) from
           (moduleChart ℳ U).val.map (homOfLE (inf_le_right : ovl U c c' ≤ _)).op
-            (toChart ℳ U c' (fracElt ℳ U.1 c' n x)))) :
+            (toChart ℳ U c' (fracElt ℳ U.val c' n x)))) :
     fracPull ℳ U c g hg n x =
       (show T.ringCatSheaf.obj.obj (op ⊤) from g.appLE V ⊤ hj r) • fracPull ℳ U c' g hg' n x := by
   have _ := ‹∀ n : ℤ, (ℳ.piece n).IsQuasicoherent›
   have hV := le_ovl U c c' g hg hg'
   have e1 := Stacks.AlgebraicGeometry.ModuleLimits.pullbackSection_target_le g (moduleChart ℳ U)
-    (inf_le_left : ovl U c c' ≤ _) ⊤ hg hV (toChart ℳ U c (fracElt ℳ U.1 c n x))
+    (inf_le_left : ovl U c c' ≤ _) ⊤ hg hV (toChart ℳ U c (fracElt ℳ U.val c n x))
   have e2 := Stacks.AlgebraicGeometry.ModuleLimits.pullbackSection_target_le g (moduleChart ℳ U)
-    (inf_le_right : ovl U c c' ≤ _) ⊤ hg' hV (toChart ℳ U c' (fracElt ℳ U.1 c' n x))
+    (inf_le_right : ovl U c c' ≤ _) ⊤ hg' hV (toChart ℳ U c' (fracElt ℳ U.val c' n x))
   have e3 := congrArg (Scheme.Modules.pullbackSection g (moduleChart ℳ U) (ovl U c c') ⊤ hV) h
   have e4 := AffineOpenHomRecovery.pullbackSection_smul g (moduleChart ℳ U) (ovl U c c') ⊤ hV
-    ((AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).presheaf.map (homOfLE j).op r)
+    ((AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).presheaf.map (homOfLE j).op r)
     ((moduleChart ℳ U).val.map (homOfLE (inf_le_right : ovl U c c' ≤ _)).op
-      (toChart ℳ U c' (fracElt ℳ U.1 c' n x)))
+      (toChart ℳ U c' (fracElt ℳ U.val c' n x)))
   have e5 : g.appLE (ovl U c c') ⊤ hV
-      ((AlgebraicGeometry.Proj (s.sectionRingGrading U.1)).presheaf.map (homOfLE j).op r) =
+      ((AlgebraicGeometry.Proj (s.sectionRingGrading U.val)).presheaf.map (homOfLE j).op r) =
       g.appLE V ⊤ hj r :=
     congrArg (fun φ => φ r) (Scheme.Hom.map_appLE g hV (homOfLE j).op)
   refine (fracPull_apply ℳ U c g hg n x).trans ?_
@@ -230,7 +234,7 @@ private theorem fracPull_change_of_ovl (n : ℤ) (x : sectionModulePieces ℳ U.
   exact congrArg₂ (· • ·) e5 e2
 
 /-- **`g^*(x / c^k) = g^♯(c'^k / c^k) · g^*(x / c'^k)`.** -/
-theorem fracPull_change_pos (k : ℕ) (x : sectionModulePieces ℳ U.1 ((k : ℤ) * d)) :
+theorem fracPull_change_pos (k : ℕ) (x : sectionModulePieces ℳ U.val ((k : ℤ) * d)) :
     fracPull ℳ U c g hg k x =
       (show T.ringCatSheaf.obj.obj (op ⊤) from
         g.appLE _ ⊤ hg (Proj.awayToSection _ _ (ratioPow U c c' k))) •
@@ -238,7 +242,7 @@ theorem fracPull_change_pos (k : ℕ) (x : sectionModulePieces ℳ U.1 ((k : ℤ
   fracPull_change_of_ovl ℳ U c c' g hg hg' k x inf_le_left hg _ (fracChart_ovl ℳ U c c' k x)
 
 /-- **`g^*(c^k x) = g^♯(c^k / c'^k) · g^*(c'^k x)`.** -/
-theorem fracPull_change_neg (k : ℕ) (x : sectionModulePieces ℳ U.1 (-(k : ℤ) * d)) :
+theorem fracPull_change_neg (k : ℕ) (x : sectionModulePieces ℳ U.val (-(k : ℤ) * d)) :
     fracPull ℳ U c g hg (-(k : ℤ)) x =
       (show T.ringCatSheaf.obj.obj (op ⊤) from
         g.appLE _ ⊤ hg' (Proj.awayToSection _ _ (ratioPow U c' c k))) •
@@ -338,7 +342,7 @@ theorem smulMor_app_top (X : SheafOfModules.{u} (structureRingSheaf T.toRingedSp
     (r : T.ringCatSheaf.obj.obj (op ⊤)) (y : X.val.obj (op ⊤)) :
     (smulMor X r).val.app (op ⊤) y =
       (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from r) • y := by
-  show (ρ_ X).hom.val.app (op ⊤) ((X ◁ secHom (𝟙_ _) (show (𝟙_ (SheafOfModules.{u}
+  change (ρ_ X).hom.val.app (op ⊤) ((X ◁ secHom (𝟙_ _) (show (𝟙_ (SheafOfModules.{u}
     (structureRingSheaf T.toRingedSpace))).val.obj (op ⊤) from r)).val.app (op ⊤)
     ((ρ_ X).inv.val.app (op ⊤) y)) = _
   rw [rightUnitor_inv_app, whiskerLeft_tmul]
@@ -348,7 +352,7 @@ theorem smulMor_app_top (X : SheafOfModules.{u} (structureRingSheaf T.toRingedSp
       (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from r) := by
     refine (secHom_app _ _ _ _).trans ((one_smul _ _).trans ?_)
     have h1 : topRes T (op ⊤) = 𝟙 _ := Subsingleton.elim _ _
-    show (𝟙_ (SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))).val.map
+    change (𝟙_ (SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))).val.map
       (topRes T (op ⊤)) r = r
     rw [h1, PresheafOfModules.map_id]
     rfl
@@ -364,7 +368,7 @@ theorem triv_coord_scale (n : ℤ) (r : T.ringCatSheaf.obj.obj (op ⊤))
       (structureRingSheaf T.toRingedSpace))).val.obj (op ⊤) from r) := by
   apply (SheafOfModules.unitHomEquiv _).injective
   ext V
-  show (coord w' n).val.app V ((triv w n).val.app V (oneSec T.toRingedSpace V)) =
+  change (coord w' n).val.app V ((triv w n).val.app V (oneSec T.toRingedSpace V)) =
     (secHom (𝟙_ _) (show (𝟙_ (SheafOfModules.{u}
       (structureRingSheaf T.toRingedSpace))).val.obj (op ⊤) from r)).val.app V
         (oneSec T.toRingedSpace V)
@@ -401,28 +405,28 @@ open LaurentSections
 variable {s : Stacks.RelativeProj.Situation.{u}}
   (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)
   [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent]
-  (U : s.base.affineOpens) {d : ℕ} (c c' : s.sectionPieces U.1 d)
-  {T : Scheme.{u}} (f : T ⟶ s.base) (hf : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U.1)
-  (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.1))
-  (hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))
-  (hg' : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c'))
+  (U : s.base.affineOpens) {d : ℕ} (c c' : s.sectionPieces U.val d)
+  {T : Scheme.{u}} (f : T ⟶ s.base) (hf : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U.val)
+  (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.val))
+  (hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))
+  (hg' : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c'))
 
 /-- A section of `𝒜_d`, read in the degree `1 · d`. -/
-def oneMul (a : s.sectionPieces U.1 d) : s.sectionPieces U.1 (1 * d) :=
-  cast (congrArg (s.sectionPieces U.1) (one_mul d).symm) a
+def oneMul (a : s.sectionPieces U.val d) : s.sectionPieces U.val (1 * d) :=
+  cast (congrArg (s.sectionPieces U.val) (one_mul d).symm) a
 
 /-- The section `oneMul a`, placed in degree `1 * d`, is the element `cHom a` of the graded
 ring. -/
-theorem of_oneMul (a : s.sectionPieces U.1 d) :
-    DirectSum.of (s.sectionPieces U.1) (1 * d) (oneMul U a) = cHom U.1 a :=
+theorem of_oneMul (a : s.sectionPieces U.val d) :
+    DirectSum.of (s.sectionPieces U.val) (1 * d) (oneMul U a) = cHom U.val a :=
   DirectSum.of_eq_of_gradedMonoid_eq (Sigma.ext (one_mul d) (cast_heq _ _))
 
 /-- The fraction `c' / c` formed from `oneMul c'` in degree one is `ratio c c'`. -/
 theorem algFrac_oneMul : algFrac U c 1 (oneMul U c') = ratio U c c' := by
   apply HomogeneousLocalization.val_injective
   rw [HomogeneousLocalization.Away.val_mk]
-  show (Localization.mk (DirectSum.of (s.sectionPieces U.1) (1 * d) (oneMul U c'))
-    (⟨(cHom U.1 c) ^ 1, 1, rfl⟩ : Submonoid.powers (cHom U.1 c)) : Localization.Away _) = _
+  change (Localization.mk (DirectSum.of (s.sectionPieces U.val) (1 * d) (oneMul U c'))
+    (⟨(cHom U.val c) ^ 1, 1, rfl⟩ : Submonoid.powers (cHom U.val c)) : Localization.Away _) = _
   rw [of_oneMul]
 
 omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] in
@@ -431,19 +435,19 @@ theorem kappaSec_oneMul :
     kappaSec U c g hg 1 (oneMul U c') = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (ratio U c c')) :=
   congrArg (fun z => g.appLE _ ⊤ hg (Proj.awayToSection _ _ z)) (algFrac_oneMul U c c')
 
-variable (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.1),
-    f.appLE U.1 ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
-  (hgf' : ∀ r : s.base.ringCatSheaf.obj.obj (op U.1),
-    f.appLE U.1 ⊤ hf r = g.appLE _ ⊤ hg' (Proj.awayToSection _ _ (baseFrac U c' r)))
+variable (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.val),
+    f.appLE U.val ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
+  (hgf' : ∀ r : s.base.ringCatSheaf.obj.obj (op U.val),
+    f.appLE U.val ⊤ hf r = g.appLE _ ⊤ hg' (Proj.awayToSection _ _ (baseFrac U c' r)))
   {L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)}
   [Stacks.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
   (ψ : Twisting f s.algebra (d : ℤ) L) (w w' : (Ring L (op ⊤))ˣ)
-  (hCP : ∀ (i : ℕ) (a : s.sectionPieces U.1 (i * d)),
-    ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.1) a) =
+  (hCP : ∀ (i : ℕ) (a : s.sectionPieces U.val (i * d)),
+    ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.val) a) =
       (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from kappaSec U c g hg i a) •
         pw w i)
-  (hCP' : ∀ (i : ℕ) (a : s.sectionPieces U.1 (i * d)),
-    ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.1) a) =
+  (hCP' : ∀ (i : ℕ) (a : s.sectionPieces U.val (i * d)),
+    ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.val) a) =
       (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from kappaSec U c' g hg' i a) •
         pw w' i)
   (hw : ∃ σ, (w : Ring L (op ⊤)) = DirectSum.of _ 1 σ)
@@ -494,7 +498,7 @@ theorem ratioUnit_inv :
   kappaSec_oneMul U c' c g hg'
 
 /-- **`g^*(x / c^n) = u^n · g^*(x / c'^n)`** with `u = g^♯(c' / c)`, for every integer `n`. -/
-theorem fracPull_unit (n : ℤ) (x : sectionModulePieces ℳ U.1 (n * d)) :
+theorem fracPull_unit (n : ℤ) (x : sectionModulePieces ℳ U.val (n * d)) :
     fracPull ℳ U c g hg n x =
       (show T.ringCatSheaf.obj.obj (op ⊤) from
         (((ratioUnit U c c' f hf g hg hg' ψ w w' hCP hCP' hw hw' hv hv') ^ n :
@@ -504,7 +508,6 @@ theorem fracPull_unit (n : ℤ) (x : sectionModulePieces ℳ U.1 (n * d)) :
   rcases Int.eq_nat_or_neg n with ⟨k, rfl | rfl⟩
   · refine (fracPull_change_pos ℳ U c c' g hg hg' k x).trans (congrArg (· • _) ?_)
     rw [zpow_natCast, Units.val_pow_eq_pow_val, ratioUnit_val, ratioPow_eq, map_pow, map_pow]
-    rfl
   · refine (fracPull_change_neg ℳ U c c' g hg hg' k x).trans (congrArg (· • _) ?_)
     have e1 : g.appLE _ ⊤ hg' (Proj.awayToSection _ _ (ratioPow U c' c k)) =
         (g.appLE _ ⊤ hg' (Proj.awayToSection _ _ (ratio U c' c))) ^ k := by
@@ -520,7 +523,8 @@ theorem betaS_change (n : ℤ) :
         (((ratioUnit U c c' f hf g hg hg' ψ w w' hCP hCP' hw hw' hv hv') ^ n :
           ((structureRingSheaf T.toRingedSpace).obj.obj (op ⊤))ˣ) :
             (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤))) := by
-  refine AffineOpenHomRecovery.hom_ext f U.1 hf (ℳ.piece (n * d)) U.2 (tgt ℳ U g) fun x => ?_
+  refine AffineOpenHomRecovery.hom_ext f U.val hf (ℳ.piece (n * d)) U.property (tgt ℳ U
+      g) fun x => ?_
   have e1 := beta_pullbackSection ℳ U c f hf g hg hgf n x
   have e2 := beta_pullbackSection ℳ U c' f hf g hg' hgf' n x
   have e3 := fracPull_unit ℳ U c c' f hf g hg hg' ψ w w' hCP hCP' hw hw' hv hv' n x
@@ -533,7 +537,7 @@ theorem betaS_change (n : ℤ) :
           ((structureRingSheaf T.toRingedSpace).obj.obj (op ⊤))ˣ) :
             (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤)))).val.app (op ⊤)
       ((beta ℳ U c' f hf g hg' hgf' n).val.app (op ⊤)
-        (Scheme.Modules.pullbackSection f (ℳ.piece (n * d)) U.1 ⊤ hf x)) =
+        (Scheme.Modules.pullbackSection f (ℳ.piece (n * d)) U.val ⊤ hf x)) =
       (smulMor (tgt ℳ U g) (show T.ringCatSheaf.obj.obj (op ⊤) from
         (((ratioUnit U c c' f hf g hg hg' ψ w w' hCP hCP' hw hw' hv hv') ^ n :
           ((structureRingSheaf T.toRingedSpace).obj.obj (op ⊤))ˣ) :

@@ -70,20 +70,19 @@ attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricMo
   monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
   modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
 
--- `TopCat.Sheaf` and `TopCat.Presheaf.IsSheaf` are in the list because the canonical tensor
+-- `TopCat.Sheaf` and `TopCat.Presheaf.IsSheaf` have to unfold here because the canonical tensor
 -- product's ring sheaf is `Stacks.SheafOfModules.Tensor.ringSheaf Z.sheaf`, whose argument has
 -- type `TopCat.Sheaf CommRingCat Z.carrier` while `Tensor.ringSheaf` asks for a
--- `CategoryTheory.Sheaf (Opens.grothendieckTopology Z.carrier) CommRingCat`.  Without them the
+-- `CategoryTheory.Sheaf (Opens.grothendieckTopology Z.carrier) CommRingCat`.  Without that the
 -- goals below are ill-typed at `implicit` transparency, and `dsimp` and `rw` report no progress on
--- a pattern the goal visibly contains.
--- `Tensor.ringSheaf` joins them for the same reason: the mismatch is inside its application, so
+-- a pattern the goal visibly contains.  Mathlib makes both abbreviations, so neither is listed.
+-- `Tensor.ringSheaf` is listed for the same reason: the mismatch is inside its application, so
 -- the two sides are recognised as the same type only once it too unfolds.  `structureSheafRing` is
 -- *not* in the list: it is globally `@[instance_reducible]`, which already unfolds at `implicit`
 -- transparency, and `[implicit_reducible]` is the strictly higher status, so naming it here would
 -- move it off `instances` transparency and hide it from typeclass *search*.
-attribute [local implicit_reducible]
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
-  TopCat.Sheaf TopCat.Presheaf.IsSheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]

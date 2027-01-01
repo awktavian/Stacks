@@ -85,6 +85,8 @@ different (equivalent, via `moduleSheafEquivalence`) object from
 * [Stacks Project, Tag 08PE](https://stacks.math.columbia.edu/tag/08PE)
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -306,32 +308,38 @@ abbrev constantRing :
     (forget₂ CommRingCat.{max w u v} RingCat.{max w u v})).obj s.constantRingSheaf
 
 /-- The point functor is continuous for the topology of the ringed point situation. -/
-instance pointContinuous : (Functor.star s.C).IsContinuous s.fibredSituation.topology
+theorem pointContinuous : (Functor.star s.C).IsContinuous s.fibredSituation.topology
     (GrothendieckTopology.trivial (Discrete PUnit.{u + 1})) :=
   s.fibredSituation.isContinuous
 
+attribute [local instance] Stacks.ChaoticSite.pointContinuous
+
 /-- Pushforward of sheaves of types along the point functor preserves finite products. -/
-instance pointPreservesFiniteProducts : PreservesFiniteProducts
+theorem pointPreservesFiniteProducts : PreservesFiniteProducts
     ((Functor.star s.C).sheafPushforwardContinuous (Type (max w u v))
       s.fibredSituation.topology (GrothendieckTopology.trivial (Discrete PUnit.{u + 1}))) :=
   have h : PreservesFiniteProducts (s.fibredSituation.p.sheafPushforwardContinuous
       (Type (max w u v)) s.fibredSituation.topology s.fibredSituation.base.J) := inferInstance
   h
 
+attribute [local instance] Stacks.ChaoticSite.pointPreservesFiniteProducts
+
 /-- The inverse image of the projection preserves finite products. -/
-instance projPreservesFiniteProducts :
+theorem projPreservesFiniteProducts :
     PreservesFiniteProducts s.fibredSituation.projection.inverseImage :=
   have := s.fibredSituation.projection.preservesFiniteLimits
   inferInstance
 
 /-- The point functor of `s.fibredSituation.C` is continuous. -/
-instance pointContinuous' : (Functor.star s.fibredSituation.C).IsContinuous
+theorem pointContinuous' : (Functor.star s.fibredSituation.C).IsContinuous
     s.fibredSituation.topology (GrothendieckTopology.trivial (Discrete PUnit.{u + 1})) :=
   s.fibredSituation.isContinuous
 
+attribute [local instance] Stacks.ChaoticSite.pointContinuous'
+
 /-- Pushforward of sheaves of types along the point functor of `s.fibredSituation.C`
 preserves finite products. -/
-instance pointPreservesFiniteProducts' : PreservesFiniteProducts
+theorem pointPreservesFiniteProducts' : PreservesFiniteProducts
     ((Functor.star s.fibredSituation.C).sheafPushforwardContinuous (Type (max w u v))
       s.fibredSituation.topology (GrothendieckTopology.trivial (Discrete PUnit.{u + 1}))) :=
   have h : PreservesFiniteProducts (s.fibredSituation.p.sheafPushforwardContinuous

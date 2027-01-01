@@ -43,7 +43,7 @@ theorem comp_eq_of_forall_site {V U U' : BigFppfOver C S hS} (X Y : V ⟶ U) (X'
   let a : F.obj V ⟶ F.obj U ⨯ F.obj U := prod.lift (F.map X) (F.map Y)
   let d : F.obj U ⟶ F.obj U ⨯ F.obj U := prod.lift (𝟙 (F.obj U)) (𝟙 (F.obj U))
   have hE : C.Contains (pullback a d).left :=
-    BigFppfSite.contains_pullback_left C a d V.left.2 U.left.2
+    BigFppfSite.contains_pullback_left C a d V.left.property U.left.property
   let ι : pullback a d ⟶ F.obj V := pullback.fst a d
   have hι : ι ≫ F.map X = ι ≫ F.map Y := by
     have h₁ := congrArg (· ≫ prod.fst) (pullback.condition (f := a) (g := d))

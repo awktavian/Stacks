@@ -57,7 +57,7 @@ on sections, with the morphism of ringed topoi read through
 `AlgebraicGeometry.Space.smallEtaleRingedToposModulesHom`.  Keeping to that spelling is what
 makes the join affordable; see the implementation notes. -/
 theorem modulePullbackAdjunction_unit_kernelIdealSheaf_eq (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (x : (kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U) :
     ((modulePullbackAdjunction B S hS f).unit.app
         (kernelIdealSheaf B S hS f).toSheafOfModules).val.app U x =
@@ -71,7 +71,7 @@ unit of Stacks 03D3 followed by the direct image of the unit of Stacks 03CZ.  Th
 `Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules_unit_app_val_app_hom`
 instantiated, with the two ringed topoi handed over explicitly. -/
 theorem pullbackAdjPushforwardModules_unit_kernelIdealSheaf_val_app (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (x : (kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U) :
     ((pullbackAdjPushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).unit.app
         (kernelIdealSheaf B S hS f).toSheafOfModules).val.app U x =
@@ -107,7 +107,7 @@ the spelling the factorization of the unit produces.  This is
 morphism through the abbreviations of
 `StacksFrontier/AlgebraicGeometry/Spaces/MorphismKernelIdealDirectImageUnit.lean`. -/
 theorem kernelConormalDirectImageNu_eq_directImageModules_map (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     kernelConormalDirectImageNu B S hS f U y =
       (((directImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
@@ -137,7 +137,7 @@ extension/restriction-of-scalars adjunction of Stacks 03CZ, so its unit is the f
 followed by the direct image of the second; and the direct image of the second, read on
 sections, *is* the coefficient map. -/
 theorem modulePullbackAdjunction_unit_kernelIdealSheaf_val_app (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (x : (kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U) :
     ((modulePullbackAdjunction B S hS f).unit.app
         (kernelIdealSheaf B S hS f).toSheafOfModules).val.app U x =

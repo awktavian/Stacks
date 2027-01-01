@@ -58,13 +58,13 @@ theorem isSeparatedMap_hom {X Y : LocallyQuasiCompactHausdorff.{u}} (f : X ⟶ Y
   T2Space.isSeparatedMap _
 
 /-- **A morphism of `LC` is proper iff it is universally closed.** Proper means separated and
-universally closed, and every morphism of `LC` is separated. -/
+universally closed (Stacks 005O (5)), and every morphism of `LC` is separated. -/
 @[stacks 09WY "a morphism of LC is proper iff it is universally closed"]
 theorem isProperMap_iff_isUniversallyClosedMap {X Y : LocallyQuasiCompactHausdorff.{u}}
     (f : X ⟶ Y) :
-    StacksDraft.Topology.IsProperMap.{u, u, w} f.hom ↔
+    IsSeparatedMap f.hom ∧ StacksDraft.Topology.IsUniversallyClosedMap.{u, u, w} f.hom ↔
       StacksDraft.Topology.IsUniversallyClosedMap.{u, u, w} f.hom :=
-  ⟨And.right, fun h => ⟨isSeparatedMap_hom f, h⟩⟩
+  and_iff_right (isSeparatedMap_hom f)
 
 end LocallyQuasiCompactHausdorff
 

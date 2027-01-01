@@ -27,7 +27,7 @@ outright by `Stacks.Algebraization.fullyFaithful_completionFunctor_of_isProper` 
 inclusion is itself zero, `τ` is a monomorphism, and `i.ker = ⊥`.
 
 Only faithfulness is used, never essential surjectivity; in particular nothing here rests on
-[Stacks, Tag 088C], whose `hDev` hypothesis the library still carries.
+[Stacks, Tag 088C].
 
 ## Main results
 
@@ -63,7 +63,7 @@ public lemma modules_hom_ext_affine {X : Scheme.{u}} {F G : X.Modules} (α β : 
     α = β := by
   apply (Scheme.Modules.toPresheaf X).map_injective
   apply TopCat.Sheaf.hom_ext F.presheaf ⟨G.presheaf, G.isSheaf⟩
-    (B := fun U : X.affineOpens => U.1)
+    (B := fun U : X.affineOpens => U.val)
   · simpa using X.isBasis_affineOpens
   · exact h
 
@@ -71,21 +71,21 @@ public lemma modules_hom_ext_affine {X : Scheme.{u}} {F G : X.Modules} (α β : 
 public lemma comp_idealPowerQuotient_eq_zero {X : Scheme.{u}} (J : X.IdealSheafData) (n : ℕ)
     {F : SheafOfModules.{u} X.ringCatSheaf}
     (α : F ⟶ SheafOfModules.unit X.ringCatSheaf)
-    (h : ∀ (U : X.affineOpens) (x : F.val.obj (op U.1)),
-      α.val.app (op U.1) x ∈ J.ideal U ^ n) :
+    (h : ∀ (U : X.affineOpens) (x : F.val.obj (op U.val)),
+      α.val.app (op U.val) x ∈ J.ideal U ^ n) :
     α ≫ cokernel.π (C := SheafOfModules.{u} X.ringCatSheaf)
       (idealPowerMultiple J n (SheafOfModules.unit X.ringCatSheaf)).ι = 0 := by
   set N := idealPowerMultiple J n (SheafOfModules.unit X.ringCatSheaf)
   refine modules_hom_ext_affine _ _ fun U => ?_
   ext x
-  have hx : α.val.app (op U.1) x ∈ N.toSubmodule.obj (op U.1) := by
+  have hx : α.val.app (op U.val) x ∈ N.toSubmodule.obj (op U.val) := by
     refine (idealPowerMultiple_le_iff J n _ N).mp le_rfl U ?_
-    show α.val.app (op U.1) x ∈
-      (J.ideal U ^ n) • (⊤ : Submodule (X.presheaf.obj (op U.1)) (X.presheaf.obj (op U.1)))
+    change α.val.app (op U.val) x ∈
+      (J.ideal U ^ n) • (⊤ : Submodule (X.presheaf.obj (op U.val)) (X.presheaf.obj (op U.val)))
     rw [Ideal.smul_top_eq_map, Algebra.algebraMap_self, Ideal.map_id]
     exact h U x
-  let y : N.toSheafOfModules.val.obj (op U.1) := ⟨α.val.app (op U.1) x, hx⟩
-  show (N.ι ≫ cokernel.π N.ι).val.app (op U.1) y = 0
+  let y : N.toSheafOfModules.val.obj (op U.val) := ⟨α.val.app (op U.val) x, hx⟩
+  change (N.ι ≫ cokernel.π N.ι).val.app (op U.val) y = 0
   simp only [cokernel.condition]
   rfl
 
@@ -160,11 +160,11 @@ public theorem isIso_of_isClosedImmersion_of_ker_le_baseIdealSheaf_pow {W Z : Sc
     have hz : α.hom ≫ cokernel.π (C := SheafOfModules.{u} W.ringCatSheaf)
         (idealPowerMultiple (baseIdealSheaf A I fW) (n + 1) G.obj).ι = 0 := by
       refine comp_idealPowerQuotient_eq_zero _ _ _ fun U x => ?_
-      have hx : α.hom.val.app (op U.1) x ∈ i.ker.ideal U := by
+      have hx : α.hom.val.app (op U.val) x ∈ i.ker.ideal U := by
         rw [Scheme.Hom.ker_apply]
         exact congrArg
           (fun a : kernel (C := SheafOfModules.{u} W.ringCatSheaf) τ ⟶
-              (Scheme.Modules.pushforward i).obj OZ => a.val.app (op U.1) x)
+              (Scheme.Modules.pushforward i).obj OZ => a.val.app (op U.val) x)
           (kernel.condition τ)
       exact h n U hx
     have hβz : β.hom ≫ cokernel.π (C := SheafOfModules.{u} W.ringCatSheaf)
@@ -181,7 +181,7 @@ public theorem isIso_of_isClosedImmersion_of_ker_le_baseIdealSheaf_pow {W Z : Sc
   have : Mono ((SheafOfModules.forget W.ringCatSheaf).map τ) :=
     Functor.map_mono (SheafOfModules.forget W.ringCatSheaf) τ
   exact PresheafOfModules.injective_of_mono
-    ((SheafOfModules.forget W.ringCatSheaf).map τ) (op U.1)
+    ((SheafOfModules.forget W.ringCatSheaf).map τ) (op U.val)
 
 /-- **`AlgebraicGeometry.AdicRigidity`, discharged.** A closed immersion into a scheme proper over
 `Spec A` through which every adic base change factors is an isomorphism, for every Noetherian

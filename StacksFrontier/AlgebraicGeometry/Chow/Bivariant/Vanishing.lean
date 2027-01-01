@@ -149,16 +149,16 @@ there. -/
 theorem residueDegree_eq_one_of_bijective_residueFieldMap {X Y : Scheme.{u}} (h : X ⟶ Y) (x : X)
     (hx : Function.Bijective (h.residueFieldMap x).hom) : h.residueDegree x = 1 := by
   let _ := (h.residueFieldMap x).hom.toAlgebra
-  show Module.finrank (Y.residueField (h.base x)) (X.residueField x) = 1
+  change Module.finrank (Y.residueField (h.base x)) (X.residueField x) = 1
   exact Module.finrank_of_bijective_algebraMap hx
 
 /-- A closed subscheme has multiplicity one at a component whose local ring is a field: the local
 ring is then a simple module over itself, so it has length one. -/
 theorem componentMultiplicity_eq_one_of_isField {X Z : Scheme.{u}} (i : Z ⟶ X)
-    [IsClosedImmersion i] (ξ : genericPoints Z) (hfield : IsField (Z.presheaf.stalk ξ.1)) :
+    [IsClosedImmersion i] (ξ : genericPoints Z) (hfield : IsField (Z.presheaf.stalk ξ.val)) :
     componentMultiplicity i ξ = 1 := by
   rw [componentMultiplicity_eq_length_stalk i ξ]
-  let _ : Field (Z.presheaf.stalk ξ.1) := hfield.toField
+  let _ : Field (Z.presheaf.stalk ξ.val) := hfield.toField
   rw [Module.length_eq_one_iff.2 (inferInstance : IsSimpleModule _ _)]
   rfl
 
@@ -168,21 +168,21 @@ theorem fundamentalCycle_eq_single (C : ChowSituation.{u}) {T : Scheme.{u}} (sT 
     [LocallyOfFiniteType sT] {k : ℤ} {η : T} (hsingle : genericPoints T = {η})
     (hdim : relativeDimension C.dimensionFunction sT η = k)
     (hfield : IsField (T.presheaf.stalk η)) :
-    (fundamentalCycle C sT k).1 =
+    (fundamentalCycle C sT k).val =
       @Function.locallyFinsuppWithin.single T _ ℤ (Classical.decEq T) _ η (1 : ℤ) := by
   classical
   have hmem : η ∈ genericPoints T := by rw [hsingle]; rfl
   have hgen : ∀ ξ : genericPoints T, (ξ : T) = η := fun ξ ↦
-    (Set.eq_singleton_iff_unique_mem.mp hsingle).2 _ ξ.2
+    (Set.eq_singleton_iff_unique_mem.mp hsingle).2 _ ξ.property
   refine Function.locallyFinsuppWithin.ext fun y ↦ ?_
   rw [Function.locallyFinsuppWithin.single_apply, fundamentalCycle]
   by_cases hy : y = η
   · subst hy
-    have h1 : (cycleAssociatedToClosedSubscheme C sT (𝟙 T) k).1 y = 1 := by
+    have h1 : (cycleAssociatedToClosedSubscheme C sT (𝟙 T) k).val y = 1 := by
       have h2 := cycleAssociatedToClosedSubscheme_apply C sT (𝟙 T) k ⟨y, hmem⟩ hdim
       rwa [componentMultiplicity_eq_one_of_isField (𝟙 T) ⟨y, hmem⟩ hfield] at h2
     simp [h1]
-  · have h0 : (cycleAssociatedToClosedSubscheme C sT (𝟙 T) k).1 y = 0 := by
+  · have h0 : (cycleAssociatedToClosedSubscheme C sT (𝟙 T) k).val y = 0 := by
       refine cycleAssociatedToClosedSubscheme_apply_eq_zero C sT (𝟙 T) k y ?_
       rintro ⟨ξ, hξ, -⟩
       exact hy (hξ.symm.trans (hgen ξ))
@@ -194,9 +194,9 @@ theorem fundamentalCycle_eq_zero_of_ne (C : ChowSituation.{u}) {T : Scheme.{u}} 
     [LocallyOfFiniteType sT] {k : ℤ} {η : T} (hsingle : genericPoints T = {η})
     (hdim : relativeDimension C.dimensionFunction sT η ≠ k) : fundamentalCycle C sT k = 0 := by
   have hgen : ∀ ξ : genericPoints T, (ξ : T) = η := fun ξ ↦
-    (Set.eq_singleton_iff_unique_mem.mp hsingle).2 _ ξ.2
+    (Set.eq_singleton_iff_unique_mem.mp hsingle).2 _ ξ.property
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  show (cycleAssociatedToClosedSubscheme C sT (𝟙 T) k).1 y = 0
+  change (cycleAssociatedToClosedSubscheme C sT (𝟙 T) k).val y = 0
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero C sT (𝟙 T) k y ?_
   rintro ⟨ξ, hξ, hd⟩
   exact hdim ((hξ.symm.trans (hgen ξ) : y = η) ▸ hd)
@@ -262,32 +262,32 @@ theorem properPushforward_eq_of_support_section (C : ChowSituation.{u}) {T W : S
     (π : W ⟶ T) [IsProper π] (hπ : π ≫ sT = sW) (k : ℤ)
     (hres : ∀ x : W, Function.Bijective ((π.residueFieldMap x).hom))
     (α : CycleGroup C sT k) (γ : CycleGroup C sW k)
-    (e : ↥(Function.support (α.1 : T → ℤ)) → W) (he : ∀ i, π.base (e i) = (i : T))
-    (hγ : ∀ i, γ.1 (e i) = α.1 (i : T))
-    (hγsupport : ∀ x : W, γ.1 x ≠ 0 → ∃ i, x = e i) :
+    (e : ↥(Function.support (α.val : T → ℤ)) → W) (he : ∀ i, π.base (e i) = (i : T))
+    (hγ : ∀ i, γ.val (e i) = α.val (i : T))
+    (hγsupport : ∀ x : W, γ.val x ≠ 0 → ∃ i, x = e i) :
     properPushforward C sW sT π hπ k γ = α := by
   classical
   subst hπ
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  have hterm : ∀ x : W, γ.1 x *
+  have hterm : ∀ x : W, γ.val x *
       (if relativeDimension C.dimensionFunction (π ≫ sT) x =
           relativeDimension C.dimensionFunction sT (π.base x) then (π.residueDegree x : ℤ)
-        else 0) = γ.1 x := fun x ↦ by
+        else 0) = γ.val x := fun x ↦ by
     rw [relativeDimension_comp_of_bijective_residueFieldMap C.dimensionFunction π sT x (hres x),
       residueDegree_eq_one_of_bijective_residueFieldMap π x (hres x)]
     simp
   rw [properPushforward_apply, finsum_mem_congr rfl (fun x _ ↦ hterm x),
     ← finsum_set_coe_eq_finsum_mem]
-  by_cases hy : α.1 y = 0
+  by_cases hy : α.val y = 0
   · rw [hy]
     refine finsum_eq_zero_of_forall_eq_zero fun z ↦ ?_
     by_contra hz
-    obtain ⟨i, hi⟩ := hγsupport z.1 hz
-    exact i.2 (((he i).symm.trans (hi ▸ z.2) : (i : T) = y) ▸ hy)
+    obtain ⟨i, hi⟩ := hγsupport z.val hz
+    exact i.property (((he i).symm.trans (hi ▸ z.property) : (i : T) = y) ▸ hy)
   · refine Eq.trans (finsum_eq_single _ ⟨e ⟨y, hy⟩, he ⟨y, hy⟩⟩ fun z hz ↦ ?_) (hγ ⟨y, hy⟩)
     by_contra hzero
-    obtain ⟨i, hi⟩ := hγsupport z.1 hzero
-    have hiy : i = ⟨y, hy⟩ := Subtype.ext ((he i).symm.trans (hi ▸ z.2))
+    obtain ⟨i, hi⟩ := hγsupport z.val hzero
+    have hiy : i = ⟨y, hy⟩ := Subtype.ext ((he i).symm.trans (hi ▸ z.property))
     exact hz (Subtype.ext (hi.trans (congrArg e hiy)))
 
 /-! ### Finitely supported cycles are finite sums of fundamental cycles -/
@@ -297,7 +297,7 @@ dimension `k` has coefficient one at `x`. -/
 theorem cycleAssociatedToIntegralComponentAt_apply_self (C : ChowSituation.{u}) {T : Scheme.{u}}
     (sT : T ⟶ C.S) [LocallyOfFiniteType sT] {k : ℤ} {x : T}
     (hx : relativeDimension C.dimensionFunction sT x = k) :
-    (cycleAssociatedToClosedSubscheme C sT (integralComponentAt x).subschemeι k).1 x = 1 := by
+    (cycleAssociatedToClosedSubscheme C sT (integralComponentAt x).subschemeι k).val x = 1 := by
   have hW : IsIntegral (integralComponentAt x).subscheme := isIntegral_integralComponentAt x
   let _ := hW
   have hgp : genericPointOf (integralComponentAt x) hW = x :=
@@ -316,7 +316,7 @@ from `x`. -/
 theorem cycleAssociatedToIntegralComponentAt_apply_of_ne (C : ChowSituation.{u})
     {T : Scheme.{u}} (sT : T ⟶ C.S) [LocallyOfFiniteType sT] (k : ℤ) (x : T) {y : T}
     (hy : y ≠ x) :
-    (cycleAssociatedToClosedSubscheme C sT (integralComponentAt x).subschemeι k).1 y = 0 := by
+    (cycleAssociatedToClosedSubscheme C sT (integralComponentAt x).subschemeι k).val y = 0 := by
   refine cycleAssociatedToClosedSubscheme_integral_apply_of_ne C sT (integralComponentAt x)
     (isIntegral_integralComponentAt x) k ?_
   rwa [genericPointOf_integralComponentAt x]
@@ -326,23 +326,23 @@ coefficient there times the fundamental cycle of the integral closed subscheme w
 generic point. This is the presentation `α = ∑ nᵢ [Zᵢ]` of Stacks 02QR for a finite sum. -/
 theorem eq_finsetSum_cycleAssociatedToIntegralComponentAt (C : ChowSituation.{u})
     {T : Scheme.{u}} (sT : T ⟶ C.S) [LocallyOfFiniteType sT] (k : ℤ) (α : CycleGroup C sT k)
-    (hfin : (Function.support (α.1 : T → ℤ)).Finite) :
+    (hfin : (Function.support (α.val : T → ℤ)).Finite) :
     α = ∑ x ∈ hfin.toFinset,
-      α.1 x • cycleAssociatedToClosedSubscheme C sT (integralComponentAt x).subschemeι k := by
+      α.val x • cycleAssociatedToClosedSubscheme C sT (integralComponentAt x).subschemeι k := by
   classical
   have hdim : ∀ x ∈ hfin.toFinset, relativeDimension C.dimensionFunction sT x = k := fun x hx ↦
-    (mem_cyclesOfDimension_iff_forall_point C sT k α.1).mp α.2 x (hfin.mem_toFinset.mp hx)
+    (mem_cyclesOfDimension_iff_forall_point C sT k α.val).mp α.property x (hfin.mem_toFinset.mp hx)
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
   let ev : CycleGroup C sT k →+ ℤ :=
-    { toFun := fun a ↦ a.1 y
+    { toFun := fun a ↦ a.val y
       map_zero' := rfl
       map_add' := fun _ _ ↦ rfl }
-  have hev : ∀ a : CycleGroup C sT k, ev a = a.1 y := fun _ ↦ rfl
-  show ev α = ev _
+  have hev : ∀ a : CycleGroup C sT k, ev a = a.val y := fun _ ↦ rfl
+  change ev α = ev _
   rw [map_sum]
   have hterm : ∀ x ∈ hfin.toFinset,
-      ev (α.1 x • cycleAssociatedToClosedSubscheme C sT (integralComponentAt x).subschemeι k) =
-        if y = x then α.1 y else 0 := by
+      ev (α.val x • cycleAssociatedToClosedSubscheme C sT (integralComponentAt x).subschemeι k) =
+        if y = x then α.val y else 0 := by
     intro x hx
     rw [map_zsmul, hev]
     by_cases hyx : y = x
@@ -355,8 +355,8 @@ theorem eq_finsetSum_cycleAssociatedToIntegralComponentAt (C : ChowSituation.{u}
   by_cases hy : y ∈ hfin.toFinset
   · rw [Finset.sum_eq_single_of_mem y hy (fun x _ hxy ↦ by simp [Ne.symm hxy])]
     simp
-  · have hzero : α.1 y = 0 := of_not_not fun h ↦ hy (hfin.mem_toFinset.mpr h)
-    have hsum : ∑ x ∈ hfin.toFinset, (if y = x then α.1 y else 0) = 0 := by
+  · have hzero : α.val y = 0 := of_not_not fun h ↦ hy (hfin.mem_toFinset.mpr h)
+    have hsum : ∑ x ∈ hfin.toFinset, (if y = x then α.val y else 0) = 0 := by
       refine Finset.sum_eq_zero fun x hx ↦ ?_
       have hne : y ≠ x := fun he ↦ hy (by rw [he]; exact hx)
       simp [hne]
@@ -366,8 +366,8 @@ theorem eq_finsetSum_cycleAssociatedToIntegralComponentAt (C : ChowSituation.{u}
 the whole space is compact. -/
 theorem finite_support_of_compactSpace (C : ChowSituation.{u}) {T : Scheme.{u}}
     (sT : T ⟶ C.S) [LocallyOfFiniteType sT] [CompactSpace T] (k : ℤ) (α : CycleGroup C sT k) :
-    (Function.support (α.1 : T → ℤ)).Finite := by
-  simpa using α.1.locallyFiniteSupport.finite_inter_support_of_isCompact
+    (Function.support (α.val : T → ℤ)).Finite := by
+  simpa using α.val.locallyFiniteSupport.finite_inter_support_of_isCompact
     (CompactSpace.isCompact_univ (X := T))
 
 /-- The integral closed subschemes attached to the points of the support of a cycle form a
@@ -375,13 +375,13 @@ locally finite family: the supports are the closures of those points, and the su
 is locally finite. -/
 theorem locallyFinite_range_subschemeι_support (C : ChowSituation.{u}) {T : Scheme.{u}}
     (sT : T ⟶ C.S) [LocallyOfFiniteType sT] (k : ℤ) (α : CycleGroup C sT k) :
-    LocallyFinite fun i : ↥(Function.support (α.1 : T → ℤ)) ↦
+    LocallyFinite fun i : ↥(Function.support (α.val : T → ℤ)) ↦
       Set.range (integralComponentAt (i : T)).subschemeι := by
-  have hsingle : LocallyFinite fun i : ↥(Function.support (α.1 : T → ℤ)) ↦
+  have hsingle : LocallyFinite fun i : ↥(Function.support (α.val : T → ℤ)) ↦
       ({(i : T)} : Set T) :=
-    LocallyFiniteSupport.locallyFinite_support _ α.1.locallyFiniteSupport
+    LocallyFiniteSupport.locallyFinite_support _ α.val.locallyFiniteSupport
   refine (locallyFinite_closure_singleton
-    (fun i : ↥(Function.support (α.1 : T → ℤ)) ↦ (i : T)) hsingle).subset fun i ↦ ?_
+    (fun i : ↥(Function.support (α.val : T → ℤ)) ↦ (i : T)) hsingle).subset fun i ↦ ?_
   rw [(integralComponentAt (i : T)).range_subschemeι, coe_support_integralComponentAt]
 
 /-! ### The two vanishing criteria -/
@@ -487,10 +487,10 @@ theorem BivariantClass.cap_mk_eq_zero_of_finite_support
     {c : BivariantClass C G sX sY f hf p}
     (hc : c.CapsIntegralFundamentalClassesToZero C G sX sY f hf p)
     {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] (k : ℤ)
-    (α : CycleGroup C (g ≫ sY) k) (hfin : (Function.support (α.1 : T → ℤ)).Finite) :
+    (α : CycleGroup C (g ≫ sY) k) (hfin : (Function.support (α.val : T → ℤ)).Finite) :
     c.cap g k (QuotientAddGroup.mk' (rationalEquivalences C (g ≫ sY) k) α) = 0 := by
   set F := (c.cap g k).comp (QuotientAddGroup.mk' (rationalEquivalences C (g ≫ sY) k)) with hF
-  show F α = 0
+  change F α = 0
   rw [eq_finsetSum_cycleAssociatedToIntegralComponentAt C (g ≫ sY) k α hfin, map_sum]
   refine Finset.sum_eq_zero fun x _ ↦ ?_
   rw [map_zsmul, show F (cycleAssociatedToClosedSubscheme C (g ≫ sY)
@@ -633,7 +633,7 @@ theorem BivariantClass.cap_mk_eq_zero_of_integralPresentation
     (hc : c.CapsIntegralFundamentalClassesToZero C G sX sY f hf p)
     {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] (k : ℤ)
     (β : CycleGroup C (g ≫ sY) k)
-    (Z : ↥(Function.support (β.1 : T → ℤ)) → Scheme.{u}) [∀ i, IsIntegral (Z i)]
+    (Z : ↥(Function.support (β.val : T → ℤ)) → Scheme.{u}) [∀ i, IsIntegral (Z i)]
     (v : ∀ i, Z i ⟶ T) [∀ i, IsClosedImmersion (v i)]
     (hv : ∀ i, (v i).base (genericPoint (Z i)) = (i : T))
     (hlf : LocallyFinite fun i ↦ Set.range (v i)) :
@@ -642,26 +642,26 @@ theorem BivariantClass.cap_mk_eq_zero_of_integralPresentation
   have hproper : IsProper (Sigma.desc v) := isProper_sigmaDesc_of_locallyFinite Z v hlf
   -- the summand inclusions, and the base morphisms of the summands
   have hti : ∀ i, (Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY = v i ≫ (g ≫ sY) := fun i ↦ by
-    rw [← Category.assoc, Sigma.ι_desc, Category.assoc]
+    rw [← Category.assoc, Sigma.ι_comp_desc, Category.assoc]
   have hassoc : ∀ i, Sigma.ι Z i ≫ ((Sigma.desc v ≫ g) ≫ sY) =
       (Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY := fun i ↦ (Category.assoc _ _ _).symm
   -- the fundamental cycle of a summand sits in degree `k`
   have hdim : ∀ i, relativeDimension C.dimensionFunction
       ((Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY) (genericPoint (Z i)) = k := fun i ↦ by
     rw [hti i, relativeDimension_comp_closedImmersion, hv i]
-    exact (mem_cyclesOfDimension_iff_forall_point C (g ≫ sY) k β.1).1 β.2 _ i.2
+    exact (mem_cyclesOfDimension_iff_forall_point C (g ≫ sY) k β.val).1 β.property _ i.property
   have hcoeff : ∀ i, ∀ z : Z i,
-      (β.1 (i : T) • fundamentalCycle C ((Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY) k).1 z =
-        if z = genericPoint (Z i) then β.1 (i : T) else 0 := fun i z ↦ by
-    show β.1 (i : T) •
-      (fundamentalCycle C ((Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY) k).1 z = _
+      (β.val (i : T) • fundamentalCycle C ((Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY) k).val z =
+        if z = genericPoint (Z i) then β.val (i : T) else 0 := fun i z ↦ by
+    change β.val (i : T) •
+      (fundamentalCycle C ((Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY) k).val z = _
     rw [fundamentalCycle_eq_single C ((Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY)
       genericPoints_eq_singleton (hdim i) (Field.toIsField _)]
     simp [Function.locallyFinsuppWithin.single_apply]
   -- the cycle on the coproduct
   obtain ⟨γ, hγ⟩ := exists_cycleGroup_of_sigma C Z ((Sigma.desc v ≫ g) ≫ sY)
     (fun i ↦ (Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY) hassoc k
-    (fun i ↦ β.1 (i : T) • fundamentalCycle C ((Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY) k)
+    (fun i ↦ β.val (i : T) • fundamentalCycle C ((Sigma.ι Z i ≫ (Sigma.desc v ≫ g)) ≫ sY) k)
   -- it pushes forward to `β`
   have hres : ∀ x : (∐ Z : Scheme.{u}),
       Function.Bijective (((Sigma.desc v).residueFieldMap x).hom) := by
@@ -670,7 +670,7 @@ theorem BivariantClass.cap_mk_eq_zero_of_integralPresentation
       ((Sigma.desc v).stalkMap_surjective x)
   have hepoint : ∀ i, (Sigma.desc v).base (Sigma.ι Z i (genericPoint (Z i))) = (i : T) :=
     fun i ↦ by
-      rw [← Scheme.Hom.comp_apply, Sigma.ι_desc]
+      rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
       exact hv i
   have hpush : properPushforward C ((Sigma.desc v ≫ g) ≫ sY) (g ≫ sY) (Sigma.desc v)
       (Category.assoc _ _ _).symm k γ = β := by
@@ -691,7 +691,7 @@ theorem BivariantClass.cap_mk_eq_zero_of_integralPresentation
     refine c.cap_eq_zero_of_clopen_cover C G sX sY f hf p (Sigma.desc v ≫ g) (Sigma.ι Z)
       (exists_mem_range_sigmaι Z) (pairwise_disjoint_range_sigmaι Z) k _ fun i ↦ ?_
     refine c.cap_chowGroupRestrict_mk_eq_zero C G sX sY f hf p hc (Sigma.desc v ≫ g)
-      (Sigma.ι Z i) k γ (β.1 (i : T)) (Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_))
+      (Sigma.ι Z i) k γ (β.val (i : T)) (Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_))
     rw [cycleGroupRestrict_apply]
     exact hγ i z
   exact c.cap_mk_eq_zero_of_properPushforward C G sX sY f hf p g (Sigma.desc v) k β γ hpush hzero
@@ -711,7 +711,7 @@ theorem BivariantClass.eq_zero_of_capsIntegralFundamentalClassesToZero
   rw [BivariantClass.zero_cap]
   induction α using QuotientAddGroup.induction_on with
   | H β =>
-    have : ∀ i : ↥(Function.support (β.1 : T → ℤ)),
+    have : ∀ i : ↥(Function.support (β.val : T → ℤ)),
         IsIntegral (integralComponentAt (i : T)).subscheme := fun i ↦
       isIntegral_integralComponentAt (i : T)
     exact c.cap_mk_eq_zero_of_integralPresentation C G sX sY f hf p hc g k β

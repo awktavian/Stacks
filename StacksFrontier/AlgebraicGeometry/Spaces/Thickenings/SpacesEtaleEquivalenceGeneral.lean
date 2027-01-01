@@ -88,7 +88,7 @@ end Morphism
 
 section Subspace
 
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 end Subspace
 

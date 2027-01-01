@@ -58,7 +58,7 @@ variable {σ : Type u} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 
 /-- The coordinate ratio `a_k / aᵢ` as an element of `A_{(aᵢ)}`. -/
 def awayRatio (k : Fin (n + 1)) : HomogeneousLocalization.Away 𝒜 (a i : A) :=
-  HomogeneousLocalization.Away.mk 𝒜 (a i).2 1 (a k : A) (by simp)
+  HomogeneousLocalization.Away.mk 𝒜 (a i).property 1 (a k : A) (by simp)
 
 /-- `aᵢ / aᵢ = 1`. -/
 theorem awayRatio_self : awayRatio a i i = 1 := by
@@ -117,8 +117,8 @@ theorem toSpecAway_comp_ratioHom (t : Fin (n + 1) → Γ(N, ⊤))
       Stacks.SectionsToProjectiveSpace.toProjectiveSpaceAtUniverse (chartRatio t i)
         (span_range_chartRatio t i))
     (b : Spec (CommRingCat.of (HomogeneousLocalization.Away 𝒜 (a i : A))) ⟶ B)
-    (hb : (ψ.homogeneousRatios (a i).2 hW).toSpecAway one_pos ≫ b = W.ι ≫ g) :
-    (ψ.homogeneousRatios (a i).2 hW).toSpecAway one_pos ≫ ratioHom a i b =
+    (hb : (ψ.homogeneousRatios (a i).property hW).toSpecAway one_pos ≫ b = W.ι ≫ g) :
+    (ψ.homogeneousRatios (a i).property hW).toSpecAway one_pos ≫ ratioHom a i b =
       T.homOfLE hWt ≫ (nvCover t i).ι ≫ p := by
   apply pullback.hom_ext
   · rw [Category.assoc, ratioHom, pullback.lift_fst, hb, Category.assoc, Category.assoc, hpf,
@@ -126,7 +126,7 @@ theorem toSpecAway_comp_ratioHom (t : Fin (n + 1) → Γ(N, ⊤))
   · rw [Category.assoc, ratioHom, pullback.lift_snd]
     have hR := congrArg (fun q => T.homOfLE hWt ≫ q) hchart
     rw [Category.assoc, Category.assoc]
-    show _ = T.homOfLE hWt ≫ (nvCover t i).ι ≫ p ≫ projectiveSpaceOver.toIntegralAtUniverse n B
+    change _ = T.homOfLE hWt ≫ (nvCover t i).ι ≫ p ≫ projectiveSpaceOver.toIntegralAtUniverse n B
     rw [hR, Stacks.ProjGlobalSectionsAppTop.hasPullbackNaturality _ _ _
         (Stacks.SectionsToProjectiveSpace.span_range_comp _ _ (span_range_specRatio a i)),
       Stacks.ProjGlobalSectionsAppTop.hasPullbackNaturality _ _ _
@@ -135,14 +135,14 @@ theorem toSpecAway_comp_ratioHom (t : Fin (n + 1) → Γ(N, ⊤))
     funext k
     have h1 := ConcreteCategory.congr_hom
       (Stacks.MorphismToProj.HomogeneousRatios.toSpecAway_appTop
-        (ψ.homogeneousRatios (a i).2 hW) one_pos) (awayRatio a i k)
+        (ψ.homogeneousRatios (a i).property hW) one_pos) (awayRatio a i k)
     simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] at h1
     rw [specRatio, h1, chartRatio, homOfLE_appTop_topIso_inv]
     congr 1
-    rw [awayRatio, GradedSections.lift_mk ψ (a i).2 hW one_pos 1 (a k : A) _ ⟨(a k : A), by
+    rw [awayRatio, GradedSections.lift_mk ψ (a i).property hW one_pos 1 (a k : A) _ ⟨(a k : A), by
       simp⟩ rfl]
     rw [← ratioOf_eq_resO_ratio ψ Φ a i hW t hΦ hWt k]
-    exact ψ.ratioOf_congr _ _ (a i).2 (a k).2 _ hW (by simp) (pow_one _) rfl
+    exact ψ.ratioOf_congr _ _ (a i).property (a k).property _ hW (by simp) (pow_one _) rfl
 
 omit [IsInvertibleModule T N] in
 /-- The nonvanishing open of `ψ(aᵢ)` is that of its image `tᵢ` under `Φ`. -/
@@ -150,7 +150,7 @@ theorem nonvanishingOpen_eq_nvCover [IsInvertibleModule T N] (t : Fin (n + 1) �
     (hΦ : ∀ k, Φ.hom.app ⊤ (ψ.toFun 1 (a k)) = t k) :
     nonvanishingOpen T (natTensorPow M 1) (ψ.toFun 1 (a i)) = nvCover t i := by
   refine TopologicalSpace.Opens.ext ?_
-  show _ = Stacks.Ample.nonvanishingLocus N (t i)
+  change _ = Stacks.Ample.nonvanishingLocus N (t i)
   rw [← hΦ i]
   exact (Stacks.Ample.nonvanishingLocus_congr Φ _).symm
 
@@ -169,11 +169,12 @@ theorem isImmersion_toSpecAway (t : Fin (n + 1) → Γ(N, ⊤))
       Stacks.SectionsToProjectiveSpace.toProjectiveSpaceAtUniverse (chartRatio t i)
         (span_range_chartRatio t i))
     (b : Spec (CommRingCat.of (HomogeneousLocalization.Away 𝒜 (a i : A))) ⟶ B)
-    (hb : (ψ.homogeneousRatios (a i).2 hW).toSpecAway one_pos ≫ b = W.ι ≫ g) :
-    IsImmersion ((ψ.homogeneousRatios (a i).2 hW).toSpecAway one_pos) := by
+    (hb : (ψ.homogeneousRatios (a i).property hW).toSpecAway one_pos ≫ b = W.ι ≫ g) :
+    IsImmersion ((ψ.homogeneousRatios (a i).property hW).toSpecAway one_pos) := by
   have hWt : W ≤ nvCover t i := hW.trans (nonvanishingOpen_eq_nvCover ψ Φ a i t hΦ).le
   have := hp
-  have : IsImmersion ((ψ.homogeneousRatios (a i).2 hW).toSpecAway one_pos ≫ ratioHom a i b) := by
+  have : IsImmersion ((ψ.homogeneousRatios (a i).property hW).toSpecAway one_pos ≫
+      ratioHom a i b) := by
     rw [toSpecAway_comp_ratioHom ψ Φ a i hW t hΦ hWt g p hpf hchart b hb]
     infer_instance
   exact IsImmersion.of_comp _ (ratioHom a i b)

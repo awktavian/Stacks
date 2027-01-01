@@ -373,14 +373,14 @@ def globalSectionsEquiv :
           f (i + j) ((A.mul i j).app ⊤ a b) = (B.mul i j).app ⊤ (f i a) (f j b)) ∧
         f 0 (A.one ⊤) = B.one ⊤} where
   toFun γ := ⟨γ.globalSectionsMap, γ.globalSectionsMap_mul, γ.globalSectionsMap_one⟩
-  invFun f := ofGlobalSections f.1 f.2.1 f.2.2
+  invFun f := ofGlobalSections f.val f.property.1 f.property.2
   left_inv _ := ext_of_isAffine fun n a => ofGlobalSections_app_app_top _ _ _ n a
   right_inv _ := Subtype.ext (funext fun n => globalSectionsMap_ofGlobalSections _ _ _ n)
 
 /-- `globalSectionsEquiv` sends a homomorphism to its family of maps of global sections. -/
 @[simp]
 theorem globalSectionsEquiv_apply_coe (γ : SheafGradedAlgebraHom A B) :
-    (globalSectionsEquiv γ).1 = γ.globalSectionsMap := rfl
+    (globalSectionsEquiv γ).val = γ.globalSectionsMap := rfl
 
 /-- The inverse of `globalSectionsEquiv` is `ofGlobalSections`. -/
 theorem globalSectionsEquiv_symm_apply
@@ -388,17 +388,17 @@ theorem globalSectionsEquiv_symm_apply
         (∀ (i j : ℕ) (a : Γ(A.piece i, ⊤)) (b : Γ(A.piece j, ⊤)),
           f (i + j) ((A.mul i j).app ⊤ a b) = (B.mul i j).app ⊤ (f i a) (f j b)) ∧
         f 0 (A.one ⊤) = B.one ⊤}) :
-    globalSectionsEquiv.symm f = ofGlobalSections f.1 f.2.1 f.2.2 := rfl
+    globalSectionsEquiv.symm f = ofGlobalSections f.val f.property.1 f.property.2 := rfl
 
 /-- `globalSectionsEquiv` sends the identity to the family of identities. -/
 @[simp]
-theorem globalSectionsEquiv_id : (globalSectionsEquiv (id A)).1 = fun _ => LinearMap.id := rfl
+theorem globalSectionsEquiv_id : (globalSectionsEquiv (id A)).val = fun _ => LinearMap.id := rfl
 
 /-- `globalSectionsEquiv` sends a composite to the degreewise composite. -/
 @[simp]
 theorem globalSectionsEquiv_comp (ψ : SheafGradedAlgebraHom B C) (φ : SheafGradedAlgebraHom A B) :
-    (globalSectionsEquiv (ψ.comp φ)).1 =
-      fun n => (globalSectionsEquiv ψ).1 n ∘ₗ (globalSectionsEquiv φ).1 n := rfl
+    (globalSectionsEquiv (ψ.comp φ)).val =
+      fun n => (globalSectionsEquiv ψ).val n ∘ₗ (globalSectionsEquiv φ).val n := rfl
 
 /-- **Over an affine scheme a homomorphism of quasi-coherent graded algebras is an isomorphism in
 degree `n` if and only if it is bijective on global sections in degree `n`.** -/
@@ -415,7 +415,7 @@ theorem isIso_app_iff_bijective (γ : SheafGradedAlgebraHom A B) (n : ℕ) :
 algebras is an isomorphism in every degree if and only if the corresponding family of maps of
 global sections is bijective in every nonnegative degree. -/
 theorem forall_isIso_app_iff (γ : SheafGradedAlgebraHom A B) :
-    (∀ n : ℤ, IsIso (γ.app n)) ↔ ∀ n : ℕ, Function.Bijective ((globalSectionsEquiv γ).1 n) := by
+    (∀ n : ℤ, IsIso (γ.app n)) ↔ ∀ n : ℕ, Function.Bijective ((globalSectionsEquiv γ).val n) := by
   refine ⟨fun h n => (isIso_app_iff_bijective γ n).mp (h n), fun h => ?_⟩
   rintro (m | m)
   · exact (isIso_app_iff_bijective γ m).mpr (h m)
@@ -430,7 +430,7 @@ theorem forall_isIso_app_globalSectionsEquiv_symm_iff
           f (i + j) ((A.mul i j).app ⊤ a b) = (B.mul i j).app ⊤ (f i a) (f j b)) ∧
         f 0 (A.one ⊤) = B.one ⊤}) :
     (∀ n : ℤ, IsIso ((globalSectionsEquiv.symm f).app n)) ↔
-      ∀ n : ℕ, Function.Bijective (f.1 n) := by
+      ∀ n : ℕ, Function.Bijective (f.val n) := by
   rw [forall_isIso_app_iff, Equiv.apply_symm_apply]
 
 end Affine

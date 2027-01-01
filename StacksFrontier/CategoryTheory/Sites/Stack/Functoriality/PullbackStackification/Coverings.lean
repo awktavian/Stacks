@@ -99,9 +99,9 @@ lemma exists_covering_lift_hom_of_baseHomUniverse (hN : q.IsFibredOneMorphism r 
         Presheaf.IsLocallySurjective (J.over U) (hN.morPresheafMap x y))
     {A b : 𝒜} (θ : N.obj A ⟶ N.obj b) :
     ∃ R ∈ J (q.obj A), ∀ ⦃W : 𝒞⦄ (k : W ⟶ q.obj A), R.arrows k →
-      ∃ w : (Functor.pullbackFiber q (Functor.Fiber.mk (rfl : q.obj A = q.obj A)) k).1 ⟶ b,
+      ∃ w : (Functor.pullbackFiber q (Functor.Fiber.mk (rfl : q.obj A = q.obj A)) k).val ⟶ b,
         N.map (Functor.IsPreFibered.pullbackMap
-            (Functor.Fiber.mk (rfl : q.obj A = q.obj A)).2 k) ≫ θ = N.map w := by
+            (Functor.Fiber.mk (rfl : q.obj A = q.obj A)).property k) ≫ θ = N.map w := by
   classical
   have hNA : r.obj (N.obj A) = q.obj A := Functor.congr_obj hN.comp_eq A
   have hNb : r.obj (N.obj b) = q.obj b := Functor.congr_obj hN.comp_eq b
@@ -110,7 +110,7 @@ lemma exists_covering_lift_hom_of_baseHomUniverse (hN : q.IsFibredOneMorphism r 
   set AF : q.Fiber (q.obj A) := Functor.Fiber.mk rfl with hAF
   set bF : q.Fiber (q.obj b) := Functor.Fiber.mk rfl with hbF
   set tb : q.Fiber (q.obj A) := Functor.pullbackFiber q bF t with htb
-  set lam : tb.1 ⟶ b := Functor.IsPreFibered.pullbackMap bF.2 t with hlam
+  set lam : tb.val ⟶ b := Functor.IsPreFibered.pullbackMap bF.property t with hlam
   have hNlam : r.IsStronglyCartesian t (N.map lam) :=
     hN.map_isStronglyCartesian t lam inferInstance
   have hone : t = 𝟙 (q.obj A) ≫ t := by simp
@@ -125,21 +125,21 @@ lemma exists_covering_lift_hom_of_baseHomUniverse (hN : q.IsFibredOneMorphism r 
   intro W k hk
   obtain ⟨v, hv⟩ := hlift k hk
   refine ⟨Functor.Fiber.fiberInclusion.map v ≫
-    Functor.IsPreFibered.pullbackMap tb.2 k ≫ lam, ?_⟩
+    Functor.IsPreFibered.pullbackMap tb.property k ≫ lam, ?_⟩
   have hiso : IsIso (Functor.Fiber.fiberInclusion.map (hN.mapPullbackFiberIso AF k).hom) :=
     inferInstance
   have hcancel : Functor.Fiber.fiberInclusion.map (hN.mapPullbackFiberIso AF k).hom ≫
       N.map (Functor.Fiber.fiberInclusion.map v ≫
-        Functor.IsPreFibered.pullbackMap tb.2 k) =
+        Functor.IsPreFibered.pullbackMap tb.property k) =
       Functor.Fiber.fiberInclusion.map (hN.mapPullbackFiberIso AF k).hom ≫
-        N.map (Functor.IsPreFibered.pullbackMap AF.2 k) ≫ θ₁ := by
+        N.map (Functor.IsPreFibered.pullbackMap AF.property k) ≫ θ₁ := by
     rw [hN.mapPullbackFiberIso_hom_fac_assoc AF k θ₁, N.map_comp, ← Category.assoc]
     have h1 := hN.morMapAt_fac AF tb k v
     rw [hv, Functor.pullbackFiberHom_fac, ← Category.assoc] at h1
     exact h1.symm
   have hkey : N.map (Functor.Fiber.fiberInclusion.map v ≫
-      Functor.IsPreFibered.pullbackMap tb.2 k) =
-      N.map (Functor.IsPreFibered.pullbackMap AF.2 k) ≫ θ₁ := (cancel_epi _).1 hcancel
+      Functor.IsPreFibered.pullbackMap tb.property k) =
+      N.map (Functor.IsPreFibered.pullbackMap AF.property k) ≫ θ₁ := (cancel_epi _).1 hcancel
   rw [N.map_comp, N.map_comp, ← Category.assoc, ← N.map_comp, hkey, Category.assoc, hθ₁fac]
 
 end BaseHomUniverse
@@ -168,9 +168,9 @@ lemma exists_covering_lift_hom (hN : q.IsFibredOneMorphism r N) (J : Grothendiec
         Presheaf.IsLocallySurjective (J.over U) (hN.morPresheafMap x y))
     {A b : 𝒜} (θ : N.obj A ⟶ N.obj b) :
     ∃ R ∈ J (q.obj A), ∀ ⦃W : 𝒞⦄ (k : W ⟶ q.obj A), R.arrows k →
-      ∃ w : (Functor.pullbackFiber q (Functor.Fiber.mk (rfl : q.obj A = q.obj A)) k).1 ⟶ b,
+      ∃ w : (Functor.pullbackFiber q (Functor.Fiber.mk (rfl : q.obj A = q.obj A)) k).val ⟶ b,
         N.map (Functor.IsPreFibered.pullbackMap
-            (Functor.Fiber.mk (rfl : q.obj A = q.obj A)).2 k) ≫ θ = N.map w :=
+            (Functor.Fiber.mk (rfl : q.obj A = q.obj A)).property k) ≫ θ = N.map w :=
   exists_covering_lift_hom_of_baseHomUniverse hN J hmor θ
 
 end CoveringEq

@@ -51,7 +51,7 @@ theorem BigFppfOver.exists_restrict_hom {c U V O : BigFppfOver B S hS} (k : c �
     rw [hw uU, hw (uc ≫ k), ← Category.assoc, hg₀]
   · apply Functor.map_injective (F := BigFppfOver.toScheme B S hS)
     rw [Functor.map_comp]
-    show B.inclusion.map (B.inclusion.preimage _) ≫ (BigFppfOver.toScheme B S hS).map uU = _
+    change B.inclusion.map (B.inclusion.preimage _) ≫ (BigFppfOver.toScheme B S hS).map uU = _
     rw [B.inclusion.map_preimage]
     exact hg₀
 
@@ -70,7 +70,7 @@ private theorem BigFppfOver.map_of_sigmaDesc {P : MorphismProperty Scheme.{u}} [
   have key : e.hom ≫ (BigFppfOver.toScheme B S hS).map f =
       Sigma.desc fun j ↦ (BigFppfOver.toScheme B S hS).map (p j) := by
     refine Sigma.hom_ext _ _ fun j => ?_
-    rw [← Category.assoc, he j, Sigma.ι_desc, ← Functor.map_comp, hp j]
+    rw [← Category.assoc, he j, Sigma.ι_comp_desc, ← Functor.map_comp, hp j]
   rw [← key] at h
   exact (MorphismProperty.cancel_left_of_respectsIso P e.hom _).mp h
 
@@ -100,32 +100,32 @@ theorem BigFppfOver.exists_affine_surjective_etale_refinement_factor
   -- the good pairs: an affine open of `c` inside the preimage of an affine open of `U`
   let J := {p : ((BigFppfOver.toScheme B S hS).obj c).affineOpens ×
       ((BigFppfOver.toScheme B S hS).obj U).affineOpens //
-    (p.1.1 : Set ((BigFppfOver.toScheme B S hS).obj c)) ⊆ K.base ⁻¹' (p.2.1 : Set _)}
-  have hrest : ∀ j : J, ∃ g : Vc j.1.1 ⟶ VU j.1.2, g ≫ uU j.1.2 = uc j.1.1 ≫ k := by
+    (p.1.val : Set ((BigFppfOver.toScheme B S hS).obj c)) ⊆ K.base ⁻¹' (p.2.val : Set _)}
+  have hrest : ∀ j : J, ∃ g : Vc j.val.1 ⟶ VU j.val.2, g ≫ uU j.val.2 = uc j.val.1 ≫ k := by
     intro j
-    refine BigFppfOver.exists_restrict_hom k (uc j.1.1) (uU j.1.2) (huU j.1.2) ?_
+    refine BigFppfOver.exists_restrict_hom k (uc j.val.1) (uU j.val.2) (huU j.val.2) ?_
     rintro _ ⟨z, rfl⟩
-    rw [huUrange j.1.2, Functor.map_comp, Scheme.Hom.comp_apply]
-    exact j.2 (hucrange j.1.1 ▸ ⟨z, rfl⟩)
+    rw [huUrange j.val.2, Functor.map_comp, Scheme.Hom.comp_apply]
+    exact j.property (hucrange j.val.1 ▸ ⟨z, rfl⟩)
   choose g hg using hrest
   have hopen : ∀ j : J,
-      IsOpen (Q.base '' (j.1.1.1 : Set ((BigFppfOver.toScheme B S hS).obj c))) :=
-    fun j => Q.isOpenMap _ j.1.1.1.2
+      IsOpen (Q.base '' (j.val.1.val : Set ((BigFppfOver.toScheme B S hS).obj c))) :=
+    fun j => Q.isOpenMap _ j.val.1.val.is_open'
   have hsub : (Set.univ : Set ((BigFppfOver.toScheme B S hS).obj a)) ⊆
-      ⋃ j : J, Q.base '' (j.1.1.1 : Set ((BigFppfOver.toScheme B S hS).obj c)) := by
+      ⋃ j : J, Q.base '' (j.val.1.val : Set ((BigFppfOver.toScheme B S hS).obj c)) := by
     intro x _
     obtain ⟨y, hy⟩ := Surjective.surj (f := Q) x
     have hy' : K.base y ∈ (⊤ : ((BigFppfOver.toScheme B S hS).obj U).Opens) := trivial
     rw [← iSup_affineOpens_eq_top] at hy'
     obtain ⟨O, hO⟩ := TopologicalSpace.Opens.mem_iSup.1 hy'
-    obtain ⟨V, hV, hyV, hVsub⟩ := exists_isAffineOpen_mem_and_subset (U := K ⁻¹ᵁ O.1) hO
+    obtain ⟨V, hV, hyV, hVsub⟩ := exists_isAffineOpen_mem_and_subset (U := K ⁻¹ᵁ O.val) hO
     exact Set.mem_iUnion.2 ⟨⟨(⟨V, hV⟩, O), hVsub⟩, ⟨y, hyV, hy⟩⟩
   obtain ⟨t, ht⟩ := (CompactSpace.isCompact_univ
     (X := ((BigFppfOver.toScheme B S hS).obj a))).elim_finite_subcover _ hopen hsub
-  have _ : ∀ j : {j // j ∈ t}, IsAffine ((BigFppfOver.toScheme B S hS).obj (Vc j.1.1.1)) :=
-    fun j => hVcaff j.1.1.1
-  have _ : ∀ j : {j // j ∈ t}, IsAffine ((BigFppfOver.toScheme B S hS).obj (VU j.1.1.2)) :=
-    fun j => hVUaff j.1.1.2
+  have _ : ∀ j : {j // j ∈ t}, IsAffine ((BigFppfOver.toScheme B S hS).obj (Vc j.val.val.1)) :=
+    fun j => hVcaff j.val.val.1
+  have _ : ∀ j : {j // j ∈ t}, IsAffine ((BigFppfOver.toScheme B S hS).obj (VU j.val.val.2)) :=
+    fun j => hVUaff j.val.val.2
   have _ : MorphismProperty.RespectsIso (@Surjective.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have _ : MorphismProperty.RespectsIso (@Etale.{u}) :=
@@ -134,13 +134,13 @@ theorem BigFppfOver.exists_affine_surjective_etale_refinement_factor
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Etale)
   obtain ⟨c', inj, e, he, hdesc⟩ :=
     BigFppfOver.exists_coproduct_of_mk_le_aleph0 (σ := {j // j ∈ t})
-      (Cardinal.mk_le_aleph0) (fun j => Vc j.1.1.1)
+      (Cardinal.mk_le_aleph0) (fun j => Vc j.val.val.1)
   obtain ⟨W, injW, eW, heW, hdescW⟩ :=
     BigFppfOver.exists_coproduct_of_mk_le_aleph0 (σ := {j // j ∈ t})
-      (Cardinal.mk_le_aleph0) (fun j => VU j.1.1.2)
-  obtain ⟨r, hr⟩ := hdesc (fun j => uc j.1.1.1)
-  obtain ⟨s, hs⟩ := hdescW (fun j => uU j.1.1.2)
-  obtain ⟨m, hm⟩ := hdesc (fun j => g j.1 ≫ injW j)
+      (Cardinal.mk_le_aleph0) (fun j => VU j.val.val.2)
+  obtain ⟨r, hr⟩ := hdesc (fun j => uc j.val.val.1)
+  obtain ⟨s, hs⟩ := hdescW (fun j => uU j.val.val.2)
+  obtain ⟨m, hm⟩ := hdesc (fun j => g j.val ≫ injW j)
   -- maps out of `c'` and `W` are determined on the pieces
   have hext : ∀ {M : BigFppfOver B S hS} (d₁ d₂ : c' ⟶ M), (∀ j, inj j ≫ d₁ = inj j ≫ d₂) →
       d₁ = d₂ := by
@@ -152,28 +152,28 @@ theorem BigFppfOver.exists_affine_surjective_etale_refinement_factor
     rw [← Category.assoc, ← Category.assoc, he j, ← Functor.map_comp, ← Functor.map_comp, h j]
   refine ⟨c', W, r, s, m, IsAffine.of_isIso e.inv, IsAffine.of_isIso eW.inv, ?_, ?_, ?_, ?_⟩
   · refine BigFppfOver.map_of_sigmaDesc (P := @Surjective.{u}) inj e he (r ≫ q)
-      (fun j => uc j.1.1.1 ≫ q) (fun j => by rw [← Category.assoc, hr j]) ?_
+      (fun j => uc j.val.val.1 ≫ q) (fun j => by rw [← Category.assoc, hr j]) ?_
     simp only [Functor.map_comp]
     refine Surjective.sigmaDesc_of_union_range_eq_univ (Set.eq_univ_of_univ_subset ?_)
     refine ht.trans (Set.iUnion₂_subset fun j hj => ?_)
     refine Set.subset_iUnion_of_subset ⟨j, hj⟩ ?_
     rintro _ ⟨y, hyU, rfl⟩
-    obtain ⟨z, hz⟩ : y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (uc j.1.1)) := by
-      rwa [hucrange j.1.1]
+    obtain ⟨z, hz⟩ : y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (uc j.val.1)) := by
+      rwa [hucrange j.val.1]
     exact ⟨z, by rw [Scheme.Hom.comp_apply, hz]⟩
   · refine BigFppfOver.map_of_sigmaDesc (P := @Etale.{u}) inj e he (r ≫ q)
-      (fun j => uc j.1.1.1 ≫ q) (fun j => by rw [← Category.assoc, hr j]) ?_
+      (fun j => uc j.val.val.1 ≫ q) (fun j => by rw [← Category.assoc, hr j]) ?_
     refine IsZariskiLocalAtSource.sigmaDesc fun j => ?_
-    have _ := huc j.1.1.1
+    have _ := huc j.val.val.1
     rw [Functor.map_comp]
     infer_instance
   · refine BigFppfOver.map_of_sigmaDesc (P := @Etale.{u}) injW eW heW s
-      (fun j => uU j.1.1.2) hs ?_
+      (fun j => uU j.val.val.2) hs ?_
     refine IsZariskiLocalAtSource.sigmaDesc fun j => ?_
-    have _ := huU j.1.1.2
+    have _ := huU j.val.val.2
     infer_instance
   · refine hext _ _ fun j => ?_
-    rw [← Category.assoc, hm j, Category.assoc, hs j, ← Category.assoc, hr j, hg j.1]
+    rw [← Category.assoc, hm j, Category.assoc, hs j, ← Category.assoc, hr j, hg j.val]
 
 end AlgebraicGeometry
 

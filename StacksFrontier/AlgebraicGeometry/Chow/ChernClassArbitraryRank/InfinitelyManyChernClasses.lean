@@ -43,6 +43,10 @@ of the projective bundle formula, Stacks 02TX, is injective and `[Spec k] ≠ 0`
 * [Stacks Project, Tag 02UI](https://stacks.math.columbia.edu/tag/02UI)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -67,6 +71,7 @@ def twistSum : ℕ → P.Modules
 def twistSumShortComplex (n : ℕ) : ShortComplex P.Modules :=
   ShortComplex.mk (biprod.inl : twistSum L n ⟶ twistSum L n ⊞ L) (biprod.snd : _ ⟶ L) (by simp)
 
+omit hL in
 /-- The sequence `0 ⟶ ℒ^{⊕ (n+1)} ⟶ ℒ^{⊕ (n+2)} ⟶ ℒ ⟶ 0` is short exact. -/
 theorem twistSumShortComplex_shortExact (n : ℕ) : (twistSumShortComplex L n).ShortExact :=
   (ShortComplex.Splitting.ofHasBinaryBiproduct _ _).shortExact
@@ -105,7 +110,7 @@ theorem chernCap_twistSum_last (n : ℕ) :
   induction n with
   | zero =>
     intro k x
-    show GenuineChern.chernCap C 1 sP L k 1 x ≍ _
+    change GenuineChern.chernCap C 1 sP L k 1 x ≍ _
     rw [GenuineChern.chernCap_one_eq_invCap, capPow_succ_apply, capPow_zero_apply]
     exact (chowGroupCast_heq C sP _ _).symm
   | succ n ih =>
@@ -118,7 +123,7 @@ theorem chernCap_twistSum_last (n : ℕ) :
     have h1 : GenuineChern.chernCap C (n + 1 + 1) sP (twistSum L (n + 1)) k (Fin.last (n + 1 + 1))
         x = (A * B) k (n + 2) x := by
       rw [← hfam]
-      show _ = chernCapFamilyOnChow C (GenuineChern.chernCap C) sP (twistSum L (n + 1)) (n + 2)
+      change _ = chernCapFamilyOnChow C (GenuineChern.chernCap C) sP (twistSum L (n + 1)) (n + 2)
         k (n + 2) x
       rw [chernCapFamilyOnChow_of_le C _ sP _ _ k le_rfl]
       rfl
@@ -127,12 +132,12 @@ theorem chernCap_twistSum_last (n : ℕ) :
       refine (gradedDegreeCast_heq _ _).trans ?_
       have hB : B k 1 x = (invCap C sP L).capOnChow C sP (k - 1)
           (chowGroupCast C sP (by omega) x) := by
-        show chernCapFamilyOnChow C (GenuineChern.chernCap C) sP L 1 k 1 x = _
+        change chernCapFamilyOnChow C (GenuineChern.chernCap C) sP L 1 k 1 x = _
         rw [chernCapFamilyOnChow_of_le C _ sP _ _ k le_rfl]
         exact GenuineChern.chernCap_one_eq_invCap C sP L k x
       have hA : A (k - ((1 : ℕ) : ℤ)) (n + 2 - 1) = GenuineChern.chernCap C (n + 1) sP
           (twistSum L n) (k - ((1 : ℕ) : ℤ)) (Fin.last (n + 1)) := by
-        show chernCapFamilyOnChow C (GenuineChern.chernCap C) sP (twistSum L n) (n + 1) _
+        change chernCapFamilyOnChow C (GenuineChern.chernCap C) sP (twistSum L n) (n + 1) _
           (n + 2 - 1) = _
         rw [chernCapFamilyOnChow_of_le C _ sP _ _ _ (by omega)]
         rfl
@@ -141,19 +146,19 @@ theorem chernCap_twistSum_last (n : ℕ) :
       refine HEq.trans ?_ (heq_of_eq (capPow_succ_apply C sP (invCap C sP L) (n + 1) k _
         (by push_cast; ring) x)).symm
       exact GenuineChern.capPow_heq C sP _ _ _ rfl (by push_cast; ring) (by push_cast; ring)
-        (capOnChow_heq C sP _ (by push_cast; ring)
+        (capOnChow_heq C sP _ (by ring)
           ((chowGroupCast_heq C sP _ _).trans (chowGroupCast_heq C sP _ _).symm))
     · intro j hj hj1
       have hjm : j ≤ n + 2 := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
       rw [convolveTerm_of_le _ _ _ hjm, capTo_def]
       rcases Nat.eq_zero_or_pos j with rfl | hjpos
       · have hA0 : A (k - ((0 : ℕ) : ℤ)) (n + 2 - 0) = 0 := by
-          show chernCapFamilyOnChow C (GenuineChern.chernCap C) sP (twistSum L n) (n + 1) _
+          change chernCapFamilyOnChow C (GenuineChern.chernCap C) sP (twistSum L n) (n + 1) _
             (n + 2 - 0) = 0
           exact chernCapFamilyOnChow_of_gt C _ sP _ _ _ (by omega)
         rw [hA0, AddMonoidHom.zero_apply, map_zero]
       · have hBj : B k j = 0 := by
-          show chernCapFamilyOnChow C (GenuineChern.chernCap C) sP L 1 k j = 0
+          change chernCapFamilyOnChow C (GenuineChern.chernCap C) sP L 1 k j = 0
           exact chernCapFamilyOnChow_of_gt C _ sP _ _ _ (by omega)
         rw [hBj, AddMonoidHom.zero_apply, map_zero, map_zero]
     · intro h
@@ -202,8 +207,7 @@ theorem exists_capPow_bundleTwistCap_ne_zero (s : C.S) :
   obtain ⟨pt, hpt⟩ : ∃ pt : chowGroup C (𝟙 C.S) 0, pt ≠ 0 := by
     refine ⟨(chowGroupBaseEquivInt C hδ s).symm 1, fun h ↦ ?_⟩
     have h' := congrArg (chowGroupBaseEquivInt C hδ s) h
-    rw [AddEquiv.apply_symm_apply, map_zero] at h'
-    exact one_ne_zero h'
+    exact one_ne_zero ((AddEquiv.apply_symm_apply _ _).symm.trans (h'.trans (map_zero _)))
   have hdeg : (0 : ℤ) = -((n + 1 : ℕ) : ℤ) + (((Fin.last (n + 1) : Fin (n + 2)) : ℕ) : ℤ) := by
     rw [Fin.val_last]
     ring
@@ -228,7 +232,7 @@ theorem exists_capPow_bundleTwistCap_ne_zero (s : C.S) :
           (β (Fin.last (n + 1))) :=
     Finset.sum_eq_single _ (fun j _ hj ↦ (congrArg _ (hβj j hj)).trans (map_zero _))
       (fun h ↦ absurd (Finset.mem_univ _) h)
-  rw [projectiveBundleFormulaMap_apply, hsum] at hne
+  simp only [projectiveBundleFormulaMap_apply, hsum] at hne
   let := flat_bundleProj_ofRank F (n + 2)
   let := locallyOfFiniteType_bundleProj_ofRank F (n + 2)
   have hterm : projectiveBundleFormulaTerm F (n + 2) C (𝟙 C.S) (-((n + 1 : ℕ) : ℤ))
@@ -242,7 +246,7 @@ theorem exists_capPow_bundleTwistCap_ne_zero (s : C.S) :
           (-((n + 1 : ℕ) : ℤ) + (((Fin.last (n + 1) : Fin (n + 2)) : ℕ) : ℤ))
           (β (Fin.last (n + 1)))) :=
     rfl
-  rw [hterm] at hne
+  simp only [hterm] at hne
   refine ⟨-((n + 1 : ℕ) : ℤ) + (((Fin.last (n + 1) : Fin (n + 2)) : ℕ) : ℤ) +
     ((n + 2 - 1 : ℕ) : ℤ),
     bundlePullback C (𝟙 C.S) (bundleProj F ≫ 𝟙 C.S) (bundleProj F) rfl (n + 2 - 1)
@@ -282,7 +286,7 @@ instance isFiniteLocallyFreeOfRank_baseFree (n : ℕ) :
 /-- The free module `𝒪^{n+2}` is finite locally free. -/
 instance isFiniteLocallyFree_baseFree (n : ℕ) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (baseFree C n) :=
-  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ (n + 2)
+  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ (n + 2)
 
 /-- The twisting module `𝒪(1)` on `𝐏(𝒪^{n+2})` is finite locally free of rank `1`. -/
 instance isFiniteLocallyFreeOfRank_bundleTwist_baseFree (n : ℕ) :
@@ -319,7 +323,7 @@ instance locallyOfFiniteType_sigmaDesc_baseProjectiveSpaceStructure :
     LocallyOfFiniteType (Sigma.desc (baseProjectiveSpaceStructure C)) :=
   letI : IsZariskiLocalAtSource @LocallyOfFiniteType.{u} :=
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @LocallyOfFiniteType)
-  IsZariskiLocalAtSource.sigmaDesc (P := @LocallyOfFiniteType) fun n ↦ inferInstance
+  IsZariskiLocalAtSource.sigmaDesc (P := @LocallyOfFiniteType) inferInstance
 
 /-- **The Chern classes of a module of non-constant rank can be nonzero in infinitely many
 degrees.** Over a one-point base `S` with vanishing dimension function (for instance the spectrum
@@ -344,12 +348,12 @@ theorem exists_infinite_chernClassOfLocallyFree_ne_zero_of_subsingleton
           (baseTwistSum C n) (n.down + 1)))
   refine ⟨_, Sigma.desc (baseProjectiveSpaceStructure C), inferInstance, E, hE,
     Set.infinite_of_injective_forall_mem Nat.succ_injective fun n ↦ ?_⟩
-  show SectionZeroScheme.chernClassOfLocallyFree E C
+  change SectionZeroScheme.chernClassOfLocallyFree E C
     (Sigma.desc (baseProjectiveSpaceStructure C)) (n + 1) ≠ 0
   intro h0
   have hι : Sigma.ι (baseProjectiveSpace C) (ULift.up n) ≫
       Sigma.desc (baseProjectiveSpaceStructure C) = baseProjectiveSpaceStructure C (ULift.up n) :=
-    Sigma.ι_desc _ _
+    Sigma.ι_comp_desc _ _
   have : LocallyOfFiniteType (Sigma.ι (baseProjectiveSpace C) (ULift.up n)) := by
     have : LocallyOfFiniteType (Sigma.ι (baseProjectiveSpace C) (ULift.up n) ≫
         Sigma.desc (baseProjectiveSpaceStructure C)) := by
@@ -366,7 +370,7 @@ theorem exists_infinite_chernClassOfLocallyFree_ne_zero_of_subsingleton
   have h1 := SectionZeroScheme.idRule_chernClassOfLocallyFree_of_rank C
     (Sigma.desc (baseProjectiveSpaceStructure C)) E (n + 1) (n + 1)
     (Sigma.ι (baseProjectiveSpace C) (ULift.up n)) a (chowGroupCongr C hι.symm a α)
-  rw [h0, BivariantClass.idRule_zero, dif_pos le_rfl,
+  rw [h0, BivariantClass.idRule_zero, dite_eq_left le_rfl,
     GenuineChern.chernCap_congr C _ (n + 1) (he (ULift.up n)).some] at h1
   have h2 := SectionZeroScheme.chernCap_heq_of_base_eq C hι (baseTwistSum C (ULift.up n)) (n + 1)
     a (Fin.last (n + 1)) (chowGroupCongr_heq C hι.symm a α)

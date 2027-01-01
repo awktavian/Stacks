@@ -189,9 +189,9 @@ theorem compFamilyHom_apply {X Y S : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteT
 /-- An additive homomorphism out of a free abelian group lands in a subgroup as soon as it does on
 the generators. -/
 private theorem map_mem_of_forall_of_mem {A G : Type*} [AddCommGroup G] (H : AddSubgroup G)
-    (φ : FreeAbelianGroup A →+ G) (h : ∀ a, φ (FreeAbelianGroup.of a) ∈ H)
-    (a : FreeAbelianGroup A) : φ a ∈ H := by
-  induction a using FreeAbelianGroup.induction_on with
+    (φ : FreeAddCommGroup A →+ G) (h : ∀ a, φ (FreeAddCommGroup.of a) ∈ H)
+    (a : FreeAddCommGroup A) : φ a ∈ H := by
+  induction a using FreeAddCommGroup.induction_on with
   | zero => simpa only [map_zero] using H.zero_mem
   | of a => exact h a
   | neg a ha => simpa only [map_neg] using H.neg_mem ha
@@ -204,17 +204,17 @@ theorem isRelativeCycle_compFamily_lift {X Y S : Scheme.{u}} (f : X ⟶ Y) [Loca
     (g : Y ⟶ S) [LocallyOfFiniteType g] [IsLocallyNoetherian S] (r e : ℕ) {A B : Type*}
     (u : A → FamilyOfCycles f r) (v : B → FamilyOfCycles g e)
     (hgen : ∀ (a : A) (b : B), IsRelativeCycle (f ≫ g) (r + e) (compFamily f g r e (u a) (v b)))
-    (a : FreeAbelianGroup A) (b : FreeAbelianGroup B) :
+    (a : FreeAddCommGroup A) (b : FreeAddCommGroup B) :
     IsRelativeCycle (f ≫ g) (r + e)
-      (compFamily f g r e (FreeAbelianGroup.lift u a) (FreeAbelianGroup.lift v b)) := by
-  change compFamilyHom f g r e (FreeAbelianGroup.lift u a) (FreeAbelianGroup.lift v b) ∈
+      (compFamily f g r e (FreeAddCommGroup.lift u a) (FreeAddCommGroup.lift v b)) := by
+  change compFamilyHom f g r e (FreeAddCommGroup.lift u a) (FreeAddCommGroup.lift v b) ∈
     relativeCycles (f ≫ g) (r + e)
   refine map_mem_of_forall_of_mem (relativeCycles (f ≫ g) (r + e))
-    ((AddMonoidHom.eval (FreeAbelianGroup.lift v b)).comp
-      ((compFamilyHom f g r e).comp (FreeAbelianGroup.lift u))) (fun a' ↦ ?_) a
-  simp only [AddMonoidHom.coe_comp, Function.comp_apply, FreeAbelianGroup.lift_apply_of]
+    ((AddMonoidHom.eval (FreeAddCommGroup.lift v b)).comp
+      ((compFamilyHom f g r e).comp (FreeAddCommGroup.lift u))) (fun a' ↦ ?_) a
+  simp only [AddMonoidHom.coe_comp, Function.comp_apply, FreeAddCommGroup.lift_apply_of]
   exact map_mem_of_forall_of_mem (relativeCycles (f ≫ g) (r + e))
-    ((compFamilyHom f g r e (u a')).comp (FreeAbelianGroup.lift v)) 
+    ((compFamilyHom f g r e (u a')).comp (FreeAddCommGroup.lift v)) 
     (fun b' ↦ by simpa using hgen a' b') b
 
 /-! ### Compositions of cycle classes -/
@@ -222,12 +222,12 @@ theorem isRelativeCycle_compFamily_lift {X Y S : Scheme.{u}} (f : X ⟶ Y) [Loca
 /-- The cycle class homomorphism of Tag 0H6V is the lift of the families of the closed subschemes
 underlying the Hilbert data. -/
 theorem cycleClassMap_eq_lift {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f]
-    (r : ℕ) (c : FreeAbelianGroup (HilbertCycleDatum f r)) :
+    (r : ℕ) (c : FreeAddCommGroup (HilbertCycleDatum f r)) :
     cycleClassMap f r c =
-      FreeAbelianGroup.lift
+      FreeAddCommGroup.lift
         (fun Z : HilbertCycleDatum f r ↦ familyAssociatedToClosedSubscheme f Z.ideal.subschemeι r)
         c :=
-  FreeAbelianGroup.lift_unique _ (cycleClassMap f r) (x := c) fun Z ↦ by
+  FreeAddCommGroup.lift_unique _ (cycleClassMap f r) (x := c) fun Z ↦ by
     rw [cycleClassMap_of, HilbertCycleDatum.cycleFamily_eq_familyAssociatedToClosedSubscheme f Z]
 
 /-- **The bilinear step of the proof of Stacks Project, Lemma 0H6R.** The composition of a cycle
@@ -237,8 +237,8 @@ By bilinearity (Tag 0H6I) this reduces to a pair of generators, which is
 `Stacks.Chow.isRelativeCycle_compFamily_familyAssociatedToClosedSubscheme`. -/
 theorem isRelativeCycle_compFamily_cycleClassMap {X Y S : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFinitePresentation f] (g : Y ⟶ S) [LocallyOfFinitePresentation g]
-    [IsLocallyNoetherian S] (r e : ℕ) (a : FreeAbelianGroup (HilbertCycleDatum f r))
-    (b : FreeAbelianGroup (HilbertCycleDatum g e)) :
+    [IsLocallyNoetherian S] (r e : ℕ) (a : FreeAddCommGroup (HilbertCycleDatum f r))
+    (b : FreeAddCommGroup (HilbertCycleDatum g e)) :
     IsRelativeCycle (f ≫ g) (r + e)
       (compFamily f g r e (cycleClassMap f r a) (cycleClassMap g e b)) := by
   rw [cycleClassMap_eq_lift f r a, cycleClassMap_eq_lift g e b]
@@ -260,7 +260,7 @@ Lemma 0H5A. -/
 theorem isRelativeCycle_compFamily_cycleClassMap_dvr {R : Type u} [CommRing R] [IsDomain R]
     [IsDiscreteValuationRing R] {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFinitePresentation f]
     (g : Y ⟶ Spec (.of R)) [LocallyOfFiniteType g] [QuasiCompact g] (r e : ℕ)
-    (a : FreeAbelianGroup (HilbertCycleDatum f r)) {β : FamilyOfCycles g e}
+    (a : FreeAddCommGroup (HilbertCycleDatum f r)) {β : FamilyOfCycles g e}
     (hβ : IsRelativeCycle g e β) :
     IsRelativeCycle (f ≫ g) (r + e) (compFamily f g r e (cycleClassMap f r a) β) := by
   obtain ⟨b, hb⟩ := surjective_relativeCycleClassMap (r := e) g ⟨β, hβ⟩

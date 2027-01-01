@@ -87,22 +87,22 @@ of ideals; the reverse inequality `iSup_le_isSupOfFinitePresentation` is uncondi
 condition is the inequality `K ≤ ⨆ J`. -/
 abbrev Scheme.IdealSheafData.IsSupOfFinitePresentation {Y : Scheme.{u}}
     (K : Y.IdealSheafData) : Prop :=
-  (⨆ J : FinitePresentationSubscheme K, J.1) = K
+  (⨆ J : FinitePresentationSubscheme K, J.val) = K
 
 variable {Y Z : Scheme.{u}} {K : Y.IdealSheafData}
 
 /-- The supremum of the finite-presentation enlargements of a closed subscheme is always below
 its ideal sheaf; the content of `IsSupOfFinitePresentation` is the other inequality. -/
 theorem iSup_le_of_finitePresentationSubscheme (K : Y.IdealSheafData) :
-    (⨆ J : FinitePresentationSubscheme K, J.1) ≤ K :=
-  iSup_le fun J ↦ J.2.2
+    (⨆ J : FinitePresentationSubscheme K, J.val) ≤ K :=
+  iSup_le fun J ↦ J.property.2
 
 /-- `IsSupOfFinitePresentation` reduces to an assertion about single sections: it is enough
 that every section of `K` over an affine open already lies in some finitely generated ideal
 sheaf below `K`. This is the elementwise form of Properties, Tag 01PG at a sheaf of ideals, and
 it is the shape in which Tag 01PF would be applied. -/
 theorem isSupOfFinitePresentation_of_forall_mem (K : Y.IdealSheafData)
-    (h : ∀ (U : Y.affineOpens) (x : Γ(Y, U.1)), x ∈ K.ideal U →
+    (h : ∀ (U : Y.affineOpens) (x : Γ(Y, U.val)), x ∈ K.ideal U →
       ∃ J : Y.IdealSheafData, FinitePresentation J.subschemeι ∧ J ≤ K ∧ x ∈ J.ideal U) :
     K.IsSupOfFinitePresentation := by
   refine le_antisymm (iSup_le_of_finitePresentationSubscheme K)
@@ -123,13 +123,13 @@ theorem isCofiltered_finitePresentationSubscheme_op (K : Y.IdealSheafData) :
 theorem finitePresentation_subschemeDiagram_obj (K : Y.IdealSheafData)
     (J : (FinitePresentationSubscheme K)ᵒᵖ) :
     FinitePresentation ((subschemeDiagram K).obj J).hom :=
-  J.unop.2.1
+  J.unop.property.1
 
 /-- Each stage of the inverse system is a closed immersion into `Y`. -/
 instance isClosedImmersion_subschemeDiagram_obj (K : Y.IdealSheafData)
     (J : (FinitePresentationSubscheme K)ᵒᵖ) :
     IsClosedImmersion ((subschemeDiagram K).obj J).hom :=
-  inferInstanceAs (IsClosedImmersion (J.unop.1).subschemeι)
+  inferInstanceAs (IsClosedImmersion (J.unop.val).subschemeι)
 
 /-- The transition morphisms of the inverse system are closed immersions. -/
 theorem isClosedImmersion_subschemeDiagram_map (K : Y.IdealSheafData)
@@ -144,16 +144,16 @@ theorem isClosedImmersion_subschemeDiagram_map (K : Y.IdealSheafData)
 /-- The canonical map from a closed subscheme to one of its finite-presentation
 enlargements. -/
 def toFinitePresentationStage (g : Z ⟶ Y) [IsClosedImmersion g] (hg : K ≤ g.ker)
-    (J : FinitePresentationSubscheme K) : Z ⟶ J.1.subscheme :=
-  IsClosedImmersion.lift J.1.subschemeι g
-    ((Scheme.IdealSheafData.ker_subschemeι J.1).le.trans (J.2.2.trans hg))
+    (J : FinitePresentationSubscheme K) : Z ⟶ J.val.subscheme :=
+  IsClosedImmersion.lift J.val.subschemeι g
+    ((Scheme.IdealSheafData.ker_subschemeι J.val).le.trans (J.property.2.trans hg))
 
 /-- The map `toFinitePresentationStage g hg J` composed with the closed immersion of the stage
 `J` into `Y` is `g`. -/
 @[simp]
 theorem toFinitePresentationStage_fac (g : Z ⟶ Y) [IsClosedImmersion g] (hg : K ≤ g.ker)
     (J : FinitePresentationSubscheme K) :
-    toFinitePresentationStage g hg J ≫ J.1.subschemeι = g :=
+    toFinitePresentationStage g hg J ≫ J.val.subschemeι = g :=
   IsClosedImmersion.lift_fac _ _ _
 
 /-- The leg of `AlgebraicGeometry.finitePresentationCone` at one stage. -/
@@ -174,11 +174,11 @@ def finitePresentationCone (g : Z ⟶ Y) [IsClosedImmersion g] (hg : K ≤ g.ker
 
 /-- Every stage of the inverse system dominates the ideal sheaf of the vertex of any cone. -/
 theorem le_ker_cone_pt (c : Cone (subschemeDiagram K)) (J : FinitePresentationSubscheme K) :
-    J.1 ≤ c.pt.hom.ker := by
-  have hw : (c.π.app (Opposite.op J)).left ≫ J.1.subschemeι = c.pt.hom :=
+    J.val ≤ c.pt.hom.ker := by
+  have hw : (c.π.app (Opposite.op J)).left ≫ J.val.subschemeι = c.pt.hom :=
     Over.w (c.π.app (Opposite.op J))
-  have hker : J.1.subschemeι.ker = J.1 := Scheme.IdealSheafData.ker_subschemeι J.1
-  have h : J.1.subschemeι.ker ≤ ((c.π.app (Opposite.op J)).left ≫ J.1.subschemeι).ker :=
+  have hker : J.val.subschemeι.ker = J.val := Scheme.IdealSheafData.ker_subschemeι J.val
+  have h : J.val.subschemeι.ker ≤ ((c.π.app (Opposite.op J)).left ≫ J.val.subschemeι).ker :=
     Scheme.Hom.le_ker_comp _ _
   rw [hker, hw] at h
   exact h

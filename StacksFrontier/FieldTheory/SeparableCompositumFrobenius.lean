@@ -40,8 +40,8 @@ image of `k`, so `Subfield.toIntermediateField` turns it into one.
 
 /-- An element of `K` that is integral over `k` is separable over `k` when `K/k` is a separable
 extension in the sense of Tag 030O. -/
-private theorem isSeparable_of_isSeparableExtension_of_isIntegral {k K : Type*} [Field k] [Field K]
-    [Algebra k K] [Algebra.IsSeparableExtension k K] {x : K} (hx : IsIntegral k x) :
+private theorem isSeparable_of_isTranscendentalSeparable_of_isIntegral {k K : Type*} [Field k]
+    [Field K] [Algebra k K] [Algebra.IsTranscendentalSeparable k K] {x : K} (hx : IsIntegral k x) :
     IsSeparable k x := by
   let L : IntermediateField k K := IntermediateField.adjoin k {x}
   have : FiniteDimensional k L := IntermediateField.adjoin.finiteDimensional hx
@@ -65,15 +65,16 @@ private theorem mem_compositumFrobenius_of_isSeparable {k K : Type*} [Field k] [
     rw [isPurelyInseparable_iff_pow_mem (F := P) p]
     exact fun y => ⟨1, ⟨⟨y ^ p, Subfield.subset_closure (Or.inr ⟨y, rfl⟩)⟩, by rw [pow_one]; rfl⟩⟩
   obtain ⟨y, hy⟩ := IsPurelyInseparable.inseparable P x (hx.tower_top P)
-  exact hy ▸ y.2
+  exact hy ▸ y.property
 
 /-- An element of `K` that is algebraic over `k` lies in the compositum `kK^p` of the image of `k`
 with the `p`-th powers of `K`, provided `K/k` is a separable field extension in the sense of Tag
 030O. -/
 theorem mem_compositumFrobenius_of_isIntegral {k K : Type*} [Field k] [Field K] [Algebra k K]
-    (p : ℕ) [Fact p.Prime] [CharP K p] [Algebra.IsSeparableExtension k K]
+    (p : ℕ) [Fact p.Prime] [CharP K p] [Algebra.IsTranscendentalSeparable k K]
     (x : K) (hx : IsIntegral k x) : x ∈ compositumFrobenius k K p :=
-  mem_compositumFrobenius_of_isSeparable p (isSeparable_of_isSeparableExtension_of_isIntegral hx)
+  mem_compositumFrobenius_of_isSeparable p
+    (isSeparable_of_isTranscendentalSeparable_of_isIntegral hx)
 
 /-- If `[K : kK^p] = p`, the image of `k` in `K` lies in the image of `E`, and some element of `E`
 has image outside `kK^p`, then the `p`-th powers of `K` generate `K` over `E`. -/
@@ -88,13 +89,13 @@ private theorem adjoin_range_pow_eq_top {k K E : Type*} [Field k] [Field K] [Fie
   have key : ∀ P : IntermediateField E K, compositumFrobenius k K p ≤ P.toSubfield → P = ⊤ := by
     intro P hCP
     set D : IntermediateField (compositumFrobenius k K p) K :=
-      P.toSubfield.toIntermediateField fun a => hCP a.2
+      P.toSubfield.toIntermediateField fun a => hCP a.property
     have hmem : ∀ x : K, x ∈ D ↔ x ∈ P := fun _ => Iff.rfl
     rcases eq_bot_or_eq_top D with hD | hD
     · have hfD : algebraMap E K f ∈ D := (hmem _).2 (P.algebraMap_mem f)
       rw [hD, IntermediateField.mem_bot] at hfD
       obtain ⟨c, hc⟩ := hfD
-      exact absurd (hc ▸ c.2) hf
+      exact absurd (hc ▸ c.property) hf
     · exact eq_top_iff.mpr fun x _ => (hmem x).1 (hD ▸ IntermediateField.mem_top)
   refine key _ (Subfield.closure_le.mpr (Set.union_subset ?_ ?_))
   · rintro a ⟨c, rfl⟩
@@ -156,7 +157,7 @@ theorem isSeparable_of_notMem_compositumFrobenius {k K E : Type*} [Field k] [Fie
     (IsPurelyInseparable.hasExponent_iff' (↥(separableClosure E K)) K p).1 inferInstance
   have hm : ∀ x : K, x ^ p ^ m ∈ separableClosure E K := fun x => by
     obtain ⟨c, hc⟩ := hm0 x
-    exact hc ▸ c.2
+    exact hc ▸ c.property
   have descend : ∀ j : ℕ, (∀ x : K, x ^ p ^ j ∈ separableClosure E K) →
       ∀ x : K, x ∈ separableClosure E K := by
     intro j

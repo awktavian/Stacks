@@ -47,6 +47,8 @@ the rank on a nonempty space gives `n = r`.
 * [Stacks Project, Tag 0ERV](https://stacks.math.columbia.edu/tag/0ERV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasBinaryBiproducts_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -63,13 +65,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 is an open immersion and whose scheme has a point: the chart of a nonempty representable open
 subspace (Stacks 086U). -/
 theorem exists_isOpenImmersion_chart_nonempty_of_isDecentSpace {X : AlgebraicSpaces B S hS}
-    (hdec : IsDecentSpace B S hS X.1) (x : points B S hS X.1) :
-    ∃ C : SmallEtale B S hS X.1, IsOpenImmersion B S hS C.1.hom ∧ Nonempty (chartScheme C) := by
+    (hdec : IsDecentSpace B S hS X.obj) (x : points B S hS X.obj) :
+    ∃ C : SmallEtale B S hS X.obj, IsOpenImmersion B S hS C.obj.hom ∧ Nonempty (chartScheme C) := by
   obtain ⟨H, hHopen, hHrep, hHdense⟩ :=
-    exists_denseRange_isRepresentable_isOpenSubspace_of_isDecentSpace B S hS X.2 hdec
+    exists_denseRange_isRepresentable_isOpenSubspace_of_isDecentSpace B S hS X.property hdec
   obtain ⟨w⟩ : Nonempty (points B S hS H.toFunctor) := hHdense.nonempty_iff.mpr ⟨x⟩
   let e := H.toFunctor.reprW
-  let q : yoneda.obj H.toFunctor.reprX ⟶ X.1 := e.hom ≫ H.ι
+  let q : yoneda.obj H.toFunctor.reprX ⟶ X.obj := e.hom ≫ H.ι
   have hq : IsOpenImmersion B S hS q :=
     MorphismProperty.RespectsIso.precomp _ e.hom H.ι hHopen.2
   exact ⟨⟨CostructuredArrow.mk q, presheaf_etale_of_isOpenImmersion B S hS hq⟩, hq,
@@ -79,17 +81,18 @@ theorem exists_isOpenImmersion_chart_nonempty_of_isDecentSpace {X : AlgebraicSpa
 space `X` with a point, a finite locally free `𝒪_X`-module `ℰ` of rank `r` (Stacks 0409) admits
 an open immersion `j : U ⟶ X` with `U` nonempty and `j^*ℰ ≅ 𝒪_U^{⊕ r}`. -/
 theorem exists_isOpenImmersion_nonempty_iso_free_of_isFiniteLocallyFreeOfRank
-    {X : AlgebraicSpaces B S hS} (hdec : IsDecentSpace B S hS X.1) (x : points B S hS X.1)
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r) :
+    {X : AlgebraicSpaces B S hS} (hdec : IsDecentSpace B S hS X.obj) (x : points B S hS X.obj)
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r) :
     ∃ (U : AlgebraicSpaces B S hS) (j : U ⟶ X), IsOpenImmersion B S hS j.hom ∧
-      Nonempty (points B S hS U.1) ∧
+      Nonempty (points B S hS U.obj) ∧
       Nonempty ((modulePullback B S hS j).obj E ≅
         SheafOfModules.free (R := ringedToposStructureRingSheaf B S hS U) (ULift.{u} (Fin r))) := by
   obtain ⟨C₀, hC₀, ⟨y⟩⟩ := exists_isOpenImmersion_chart_nonempty_of_isDecentSpace hdec x
   obtain ⟨O, hyO, hff⟩ := exists_mem_isFiniteFree_over_openChart B S hS X E
-    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) C₀ hr.isFiniteLocallyFreeOnSite y
-  set T := openChart B S hS X.1 C₀ O
+    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property
+        hr) C₀ hr.isFiniteLocallyFreeOnSite y
+  set T := openChart B S hS X.obj C₀ O
   obtain ⟨n, ι, hc⟩ := (SheafOfModules.isFiniteFree_iff_exists_isColimit _ _).1 hff
   obtain ⟨ι', ⟨hc'⟩⟩ :=
     exists_isColimitCofan_modulePullback_chartToSpace_of_over B S hS X E T ⟨ι, hc⟩
@@ -98,7 +101,7 @@ theorem exists_isOpenImmersion_nonempty_iso_free_of_isFiniteLocallyFreeOfRank
         (ULift.{u} (Fin n)) :=
     ((Cofan.mk _ ι').isColimitEquivOfEquiv Equiv.ulift hc').coconePointUniqueUpToIso
       (SheafOfModules.isColimitFreeCofan (ULift.{u} (Fin n)))
-  have hpt : Nonempty (points B S hS (chartSpace B S hS X T).1) :=
+  have hpt : Nonempty (points B S hS (chartSpace B S hS X T).obj) :=
     ⟨(schemePointsHomeomorph B S hS _).symm ⟨y, hyO⟩⟩
   obtain rfl : r = n :=
     eq_of_isFiniteLocallyFreeOfRank_of_isFiniteLocallyFreeOfRank
@@ -117,22 +120,22 @@ variable (X : AlgebraicSpaces B S hS)
 /-- The free tower `F_n` is a coproduct of `n + 1` copies of the structure sheaf. -/
 theorem exists_isColimit_cofan_freeTower : ∀ n : ℕ,
     ∃ ι : ∀ _ : Fin (n + 1),
-        (SheafOfModules.unit _ : Modules.{u, u} B S hS X.1 X.2) ⟶ freeTower X n,
+        (SheafOfModules.unit _ : Modules.{u, u} B S hS X.obj X.property) ⟶ freeTower X n,
       Nonempty (IsColimit (Cofan.mk (freeTower X n) ι))
   | 0 => ⟨fun _ => 𝟙 _, ⟨Stacks.Cohomology.Torsors.Generators.cofanFinOneIsColimitOfIso
       (Iso.refl _)⟩⟩
   | n + 1 => by
     obtain ⟨ι, ⟨hc⟩⟩ := exists_isColimit_cofan_freeTower n
-    let c₂ : BinaryCofan (SheafOfModules.unit _ : Modules.{u, u} B S hS X.1 X.2)
+    let c₂ : BinaryCofan (SheafOfModules.unit _ : Modules.{u, u} B S hS X.obj X.property)
         (Cofan.mk (freeTower X n) ι).pt :=
-      BinaryCofan.mk (biprod.inr : _ ⟶ addUnit X.2 (freeTower X n)) biprod.inl
+      BinaryCofan.mk (biprod.inr : _ ⟶ addUnit X.property (freeTower X n)) biprod.inl
     have t₂ : IsColimit c₂ :=
       BinaryCofan.IsColimit.mk _ (fun f g => biprod.desc g f) (fun f g => biprod.inr_desc g f)
         (fun f g => biprod.inl_desc g f) (fun f g m h₁ h₂ =>
           biprod.hom_ext' _ _ (h₂.trans (biprod.inl_desc g f).symm)
             (h₁.trans (biprod.inr_desc g f).symm))
     exact ⟨_, ⟨extendCofanIsColimit
-      (fun _ => (SheafOfModules.unit _ : Modules.{u, u} B S hS X.1 X.2)) hc t₂⟩⟩
+      (fun _ => (SheafOfModules.unit _ : Modules.{u, u} B S hS X.obj X.property)) hc t₂⟩⟩
 
 /-- **The free tower `F_n` is the free module of rank `n + 1`.** -/
 def freeTowerIsoFree (n : ℕ) :
@@ -149,11 +152,12 @@ algebraic space `X` with a point, a finite locally free module `ℰ` of rank `n 
 immersion `j : U ⟶ X` with `U` nonempty and `j^*ℰ ≅ F_n = 𝒪_U^{⊕(n+1)}`, the free tower of
 `AlgebraicGeometry.Space.freeTower`. -/
 theorem exists_isOpenImmersion_nonempty_iso_freeTower_of_isFiniteLocallyFreeOfRank
-    {X : AlgebraicSpaces B S hS} (hdec : IsDecentSpace B S hS X.1) (x : points B S hS X.1)
-    (E : Modules.{u, u} B S hS X.1 X.2) {n : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E (n + 1)) :
+    {X : AlgebraicSpaces B S hS} (hdec : IsDecentSpace B S hS X.obj) (x : points B S hS X.obj)
+    (E : Modules.{u, u} B S hS X.obj X.property) {n : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E
+        (n + 1)) :
     ∃ (U : AlgebraicSpaces B S hS) (j : U ⟶ X), IsOpenImmersion B S hS j.hom ∧
-      Nonempty (points B S hS U.1) ∧
+      Nonempty (points B S hS U.obj) ∧
       Nonempty ((modulePullback B S hS j).obj E ≅ freeTower U n) := by
   obtain ⟨U, j, hj, hU, ⟨e⟩⟩ :=
     exists_isOpenImmersion_nonempty_iso_free_of_isFiniteLocallyFreeOfRank hdec x E hr
@@ -170,13 +174,14 @@ subspace.** Let `Y` be a good algebraic space over the base of the theory of cyc
 and `ℱ` finite locally free of rank `n + 1`. There is an open immersion `j : U ⟶ Y` with `U`
 nonempty and `j^*ℱ ≅ F_n = 𝒪_U^{⊕(n+1)}`: a good space is decent. -/
 theorem exists_isOpenImmersion_nonempty_iso_freeTower_of_isGood
-    {Y : AlgebraicSpaces D.site D.base D.base_mem} (sY : Y.1 ⟶ D.space) (hY : D.IsGood sY)
-    (y : points D.site D.base D.base_mem Y.1) (F : Modules.{u, u} D.site D.base D.base_mem Y.1 Y.2)
+    {Y : AlgebraicSpaces D.site D.base D.base_mem} (sY : Y.obj ⟶ D.space) (hY : D.IsGood sY)
+    (y : points D.site D.base D.base_mem Y.obj) (F : Modules.{u, u} D.site D.base D.base_mem Y.obj
+        Y.property)
     {n : ℕ} (hr : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem Y.1 Y.2) F (n + 1)) :
+      (smallEtaleRingedSite D.site D.base D.base_mem Y.obj Y.property) F (n + 1)) :
     ∃ (U : AlgebraicSpaces D.site D.base D.base_mem) (j : U ⟶ Y),
       IsOpenImmersion D.site D.base D.base_mem j.hom ∧
-      Nonempty (points D.site D.base D.base_mem U.1) ∧
+      Nonempty (points D.site D.base D.base_mem U.obj) ∧
       Nonempty ((modulePullback D.site D.base D.base_mem j).obj F ≅ freeTower U n) :=
   exists_isOpenImmersion_nonempty_iso_freeTower_of_isFiniteLocallyFreeOfRank
     (D.isDecentSpace_of_isGood sY hY) y F hr
@@ -201,7 +206,8 @@ theorem exists_isOpenImmersion_isGood_nonempty_iso_freeTower
   obtain ⟨U, j, hj, hU, ⟨e⟩⟩ :=
     exists_isOpenImmersion_nonempty_iso_freeTower_of_isFiniteLocallyFreeOfRank
       (X := ⟨X, hX.1⟩) (D.isDecentSpace_of_isGood sX hX) x E hr
-  exact ⟨U.1, U.2, j.hom, hj, isGood_comp_of_isOpenImmersion D sX hX U.2 hj, hU, ⟨e⟩⟩
+  exact ⟨U.obj, U.property, j.hom, hj,
+      isGood_comp_of_isOpenImmersion D sX hX U.property hj, hU, ⟨e⟩⟩
 
 /-- **On an integral good algebraic space the free tower trivializes on a dense good open
 subspace.** Same as

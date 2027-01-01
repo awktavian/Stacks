@@ -74,20 +74,20 @@ This is `AlgebraicGeometry.Space.isIso_of_isIso_geometricModuleStalk` at the can
 hypothesis on `i` is needed for it, those of the two tags being needed only to compute the
 stalks. -/
 theorem isIso_tensorPushforwardMap_of_isIso_geometricModuleStalk (i : Z ⟶ X)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}}
     (φ : 𝒜 ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS i)).obj ℬ)
     (𝓕 : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedToposOfRings B S hS X 𝒜).O))
     (𝓖 : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedToposOfRings B S hS Z ℬ).O))
-    (hstalk : ∀ x : GeometricPoint B S hS X.1,
-      IsIso ((geometricModuleStalkFunctor B S hS X.1 X.2
+    (hstalk : ∀ x : GeometricPoint B S hS X.obj,
+      IsIso ((geometricModuleStalkFunctor B S hS X.obj X.property
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedToposOfRings B S hS X 𝒜).O)
           x).map (tensorPushforwardMap B S hS i φ 𝓕 𝓖))) :
     IsIso (tensorPushforwardMap B S hS i φ 𝓕 𝓖) :=
-  isIso_of_isIso_geometricModuleStalk B S hS X.1 X.2
+  isIso_of_isIso_geometricModuleStalk B S hS X.obj X.property
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedToposOfRings B S hS X 𝒜).O)
     (tensorPushforwardMap B S hS i φ 𝓕 𝓖) hstalk
 

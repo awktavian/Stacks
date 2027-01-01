@@ -117,32 +117,32 @@ lemma bijective_presheaf_map_of_opensMap_le (M : SheafOfModules.{max u v} S.push
     · obtain ⟨z, rfl⟩ := hr
       exact Opens.mem_iSup.2 ⟨true, hZ hx⟩
     · exact Opens.mem_iSup.2 ⟨false, ⟨hx, hr⟩⟩
-  have hzero : ∀ {W₀ : Opens S.X}, W₀ ≤ B → ∀ x y : ToType (F.1.obj (op W₀)), x = y := by
+  have hzero : ∀ {W₀ : Opens S.X}, W₀ ≤ B → ∀ x y : ToType (F.obj.obj (op W₀)), x = y := by
     intro W₀ hW₀ x y
     have h : W₀ ≤ S.opensComplRange := le_trans hW₀ inf_le_right
     exact (S.eq_zero_of_le_opensComplRange M.val W₀ h x).trans
       (S.eq_zero_of_le_opensComplRange M.val W₀ h y).symm
-  let sf : ToType (F.1.obj (op W')) → ∀ b, ToType (F.1.obj (op (Wf b))) := fun m b =>
+  let sf : ToType (F.obj.obj (op W')) → ∀ b, ToType (F.obj.obj (op (Wf b))) := fun m b =>
     match b with | true => m | false => 0
-  have key : ∀ m : ToType (F.1.obj (op W')),
-      ∃! s : ToType (F.1.obj (op W)), ∀ b, F.1.map (homOfLE (hWfle b)).op s = sf m b := by
+  have key : ∀ m : ToType (F.obj.obj (op W')),
+      ∃! s : ToType (F.obj.obj (op W)), ∀ b, F.obj.map (homOfLE (hWfle b)).op s = sf m b := by
     intro m
     refine TopCat.Sheaf.existsUnique_gluing' F Wf W (fun b => homOfLE (hWfle b)) hcover _ ?_
     rintro (_ | _) (_ | _)
     · exact hzero inf_le_left _ _
     · exact hzero inf_le_left _ _
     · exact hzero inf_le_right _ _
-    · exact presheaf_map_eq_map F.1 _ _ m
-  have hres : ∀ y : ToType (F.1.obj (op W)),
-      F.1.map (homOfLE (hWfle true)).op y =
+    · exact presheaf_map_eq_map F.obj _ _ m
+  have hres : ∀ y : ToType (F.obj.obj (op W)),
+      F.obj.map (homOfLE (hWfle true)).op y =
         ConcreteCategory.hom (M.val.presheaf.map (homOfLE hle).op) y :=
-    fun y => presheaf_map_eq_map F.1 _ _ y
+    fun y => presheaf_map_eq_map F.obj _ _ y
   refine ⟨fun s s' hss' => ?_, fun m => ?_⟩
   · obtain ⟨t, -, huniq⟩ := key (ConcreteCategory.hom (M.val.presheaf.map (homOfLE hle).op) s)
-    have hspec : ∀ y : ToType (F.1.obj (op W)),
+    have hspec : ∀ y : ToType (F.obj.obj (op W)),
         ConcreteCategory.hom (M.val.presheaf.map (homOfLE hle).op) y =
             ConcreteCategory.hom (M.val.presheaf.map (homOfLE hle).op) s →
-          ∀ b, F.1.map (homOfLE (hWfle b)).op y =
+          ∀ b, F.obj.map (homOfLE (hWfle b)).op y =
             sf (ConcreteCategory.hom (M.val.presheaf.map (homOfLE hle).op) s) b := by
       rintro y hy (_ | _)
       · exact hzero le_rfl _ _
@@ -180,7 +180,7 @@ lemma opensFunctor_inf_eq (U : Opens S.X) (V : Opens (S.restrict U).Z) :
     (Stacks.Cohomology.HigherDirectImage.isOpenEmbeddingFunctor_obj_le U _)) ?_
   · rintro z ⟨x, hx, hxz⟩
     have hzU : z ∈ Stacks.Cohomology.HigherDirectImage.preimageOpen S.i U := by
-      have hx2 : (ConcreteCategory.hom U.inclusion') x ∈ U := x.2
+      have hx2 : (ConcreteCategory.hom U.inclusion') x ∈ U := x.property
       rwa [hxz] at hx2
     refine ⟨⟨z, hzU⟩, ?_, rfl⟩
     refine ((S.restrict U).baseMap_mem_opensFunctor_obj_iff V ⟨z, hzU⟩).1 ?_
@@ -194,7 +194,7 @@ lemma opensFunctor_inf_eq (U : Opens S.X) (V : Opens (S.restrict U).Z) :
             U).isOpenEmbedding.functor.obj V)) ≤ (S.restrict U).opensFunctor.obj V := by
       refine (S.restrict U).le_opensFunctor_obj_iff.2 ?_
       intro w hw
-      obtain ⟨w', hw'V, hww'⟩ := (S.baseMap_mem_opensFunctor_obj_iff _ w.1).1 hw
+      obtain ⟨w', hw'V, hww'⟩ := (S.baseMap_mem_opensFunctor_obj_iff _ w.val).1 hw
       exact (Subtype.ext hww' : w' = w) ▸ hw'V
     exact hsub hxF
 
@@ -216,7 +216,7 @@ lemma bijective_presheaf_map_opensFunctor_restrict
   refine S.bijective_presheaf_map_of_opensMap_le M _ ?_
   intro z hz
   obtain ⟨w, hwV, hwz⟩ := (S.opensMap_opensFunctor_obj _).le hz
-  exact ⟨⟨ConcreteCategory.hom S.baseMap w.1, w.2⟩,
+  exact ⟨⟨ConcreteCategory.hom S.baseMap w.val, w.property⟩,
     ((S.restrict U).baseMap_mem_opensFunctor_obj_iff V w).2 hwV,
     congrArg (ConcreteCategory.hom S.baseMap) hwz⟩
 

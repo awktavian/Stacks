@@ -70,10 +70,6 @@ namespace AlgebraicGeometry.Stack
 
 universe u w m
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (k : 𝒳 ⟶ 𝒴)
 
@@ -191,7 +187,7 @@ def freeAbelianHomSectionsIso {Q : ObjectProperty 𝒴.val.val.obj} (y : Q.FullS
       have h := Presheaf.freeAbelianAdj.homEquiv_naturality_right φ
         ((SheafOfModules.toSheaf _).map g).hom
       exact (congrArg (fun η => (componentPresheafHomEquiv
-        (CatFiberedInGroupoids.homFunctor (ambientSquare B S hS k y).snd.hom) _ η).1 ζ) h).trans
+        (CatFiberedInGroupoids.homFunctor (ambientSquare B S hS k y).snd.hom) _ η).val ζ) h).trans
         rfl)
 
 /-- **Morphisms out of `𝒪_{Ψ_y}` are the sections over `V ×_{y, 𝒴} 𝒳`**, naturally in the module:

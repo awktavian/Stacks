@@ -63,7 +63,7 @@ private theorem units_and_fractions_toTotalQuotientPresheaf (V : Opens X) :
   refine ⟨fun b hb => IsLocalization.map_units (M := S.obj (op V))
     ↑(O.presheaf.totalQuotientPresheaf.obj (op V)) ⟨b, hb⟩, fun t => ?_⟩
   obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (S.obj (op V)) t
-  exact ⟨a, b.1, b.2, hab⟩
+  exact ⟨a, b.val, b.property, hab⟩
 
 /-- A section of `O` over `V` whose germ at every point of `V` is a nonzerodivisor has a unit
 image in the sheaf of total quotient rings over `V`. -/
@@ -76,7 +76,7 @@ theorem isUnit_toTotalQuotientSheaf_app (V : Opens X) (b : O.presheaf.obj (op V)
       O.presheaf.totalQuotientPresheaf).app (op V)).hom
   simp only [TopCat.Presheaf.submonoidPresheafOfStalk_obj, Submonoid.mem_iInf,
     Submonoid.mem_comap]
-  exact fun y => hb y.1 y.2
+  exact fun y => hb y.val y.property
 
 /-- **Every section of the sheaf of total quotient rings is locally a fraction.** Given a
 section `c` over `U` and a point of `U`, there is a neighbourhood `V ≤ U` of that point and

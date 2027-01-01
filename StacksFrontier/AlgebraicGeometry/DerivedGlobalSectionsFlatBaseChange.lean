@@ -46,6 +46,10 @@ the Leray isomorphisms are stated at.
 * [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -59,7 +63,6 @@ open Stacks.Cohomology.DerivedSectionsLeray
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.LerayOver
 
@@ -313,10 +316,10 @@ theorem lerayIso_comp_structure
     (qis X')
   ext K
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app]
-  show _ ≫ (lerayIso φ (𝟙 _) f' (g ≫ f) wgf).hom.app _ ≫
+  change _ ≫ (lerayIso φ (𝟙 _) f' (g ≫ f) wgf).hom.app _ ≫
       (sections (𝟙 (Spec (CommRingCat.of A)))).map
         ((derivedPushforwardCompIso g.toLRSHom.toShHom f.toLRSHom.toShHom).inv.app _) = _
-  rw [← Category.assoc, lerayIso_hom_app_fac, ← Category.assoc, lerayIso_hom_app_fac]
+  rw [reassoc_of% lerayIso_hom_app_fac, reassoc_of% lerayIso_hom_app_fac]
   dsimp only [lerayUnit, NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
     Functor.rightUnitor_inv_app]
   simp only [Category.assoc, Category.id_comp]
@@ -450,11 +453,11 @@ theorem lerayIso_structure_comp
     (qis X')
   ext K
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app]
-  show _ ≫ (lerayIso φ (𝟙 _) f' (f' ≫ Spec.map (CommRingCat.ofHom φ)) w').hom.app _ ≫
+  change _ ≫ (lerayIso φ (𝟙 _) f' (f' ≫ Spec.map (CommRingCat.ofHom φ)) w').hom.app _ ≫
       (sections (𝟙 (Spec (CommRingCat.of A)))).map
         ((derivedPushforwardCompIso f'.toLRSHom.toShHom
           (Spec.map (CommRingCat.ofHom φ)).toLRSHom.toShHom).inv.app _) = _
-  rw [← Category.assoc, lerayIso_hom_app_fac]
+  rw [reassoc_of% lerayIso_hom_app_fac]
   dsimp only [lerayUnit, NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
     Functor.rightUnitor_inv_app]
   simp only [Category.assoc, Category.id_comp, Functor.map_comp]

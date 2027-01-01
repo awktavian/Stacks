@@ -82,13 +82,13 @@ theorem isZero_rightDerived_sheafSections_of_isCartesianOnFlatAffineArrows_succ
   have : HasPullbacks 𝒳 := hasPullbacks_fibred B S hS p hp
   let J := associatedTopology B S hS p B.topology
   let Bset : Set 𝒳 := {y | IsAffine ((toScheme B S hS p).obj y)}
-  let Cov : ∀ y : 𝒳, Set {𝒰 : PreZeroHypercover.{u} y // 𝒰.sieve₀ ∈ J y} := fun y 𝒰 ↦
-    ∃ hy : IsAffine ((toScheme B S hS p).obj y),
-      @IsStandardCovering .fppf _ hy _ (fun i ↦ (toScheme B S hS p).obj (𝒰.1.X i))
-        (fun i ↦ (toScheme B S hS p).map (𝒰.1.f i))
+  let Cov : ∀ y : 𝒳, Set {𝒰 : PreZeroHypercover.{u} y // 𝒰.sieve₀ ∈ J y} := fun y ↦
+    {𝒰 | ∃ hy : IsAffine ((toScheme B S hS p).obj y),
+      @IsStandardCovering .fppf _ hy _ (fun i ↦ (toScheme B S hS p).obj (𝒰.val.X i))
+        (fun i ↦ (toScheme B S hS p).map (𝒰.val.f i))}
   have hProducts : ∀ {y : 𝒳} (𝒰 : {𝒰 : PreZeroHypercover.{u} y // 𝒰.sieve₀ ∈ J y}),
-      𝒰 ∈ Cov y → ∀ (m : ℕ) (i : Fin (m + 1) → 𝒰.1.I₀),
-        HasProduct (fun a ↦ Over.mk (𝒰.1.f (i a))) := fun _ _ m _ ↦
+      𝒰 ∈ Cov y → ∀ (m : ℕ) (i : Fin (m + 1) → 𝒰.val.I₀),
+        HasProduct (fun a ↦ Over.mk (𝒰.val.f (i a))) := fun _ _ m _ ↦
     Stacks.Sites.hasProduct_over_fin m _ (fun _ _ _ ↦ inferInstance)
   refine Stacks.CechSite.isZero_rightDerived_sheafSections_of_cechCohomology_isZero.{0} J
     Bset Cov hProducts ?_ ?_ _ ?_ x hx n hn
@@ -101,10 +101,10 @@ theorem isZero_rightDerived_sheafSections_of_isCartesianOnFlatAffineArrows_succ
       ⟨fun _ _ hf hg ↦ by have := hf; have := hg; infer_instance⟩
     have : MorphismProperty.RespectsIso @IsAffineHom :=
       MorphismProperty.IsStableUnderBaseChange.respectsIso
-    have haff := prop_toScheme_map_cechProduct_hom B S hS p hp @IsAffineHom 𝒰.1
+    have haff := prop_toScheme_map_cechProduct_hom B S hS p hp @IsAffineHom 𝒰.val
       (fun j ↦ by have := hstd.affine_source j; infer_instance) m i
     exact isAffine_of_isAffineHom
-      ((toScheme B S hS p).map (∏ᶜ (fun a ↦ Over.mk (𝒰.1.f (i a)))).hom)
+      ((toScheme B S hS p).map (∏ᶜ (fun a ↦ Over.mk (𝒰.val.f (i a)))).hom)
   · intro y hy R hR
     have : IsAffine ((toScheme B S hS p).obj y) := hy
     obtain ⟨𝒰, h𝒰J, hstd, hle⟩ := exists_standardFppfFamily_le_of_mem_fppf B S hS p hp hR
@@ -113,7 +113,7 @@ theorem isZero_rightDerived_sheafSections_of_isCartesianOnFlatAffineArrows_succ
     have : IsAffine ((toScheme B S hS p).obj y) := h𝒰.1
     have := hProducts 𝒰 h𝒰
     exact isZero_cechCohomology_of_isCartesianOnFlatAffineArrows.{u, u + 1, u, u} B S hS p hp
-      B.topology le_rfl F.val hF 𝒰.1 h𝒰.2 m hm
+      B.topology le_rfl F.val hF 𝒰.val h𝒰.2 m hm
 
 include hp in
 /-- **The higher fppf cohomology of a module in `LQCoh^fbc(𝒪_𝒳)` vanishes over an object lying

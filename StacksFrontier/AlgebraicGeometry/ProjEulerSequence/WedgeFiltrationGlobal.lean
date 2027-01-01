@@ -100,11 +100,17 @@ therefore take `Mono u` as an ordinary argument, where a definitional check suff
 
 **The abelian structure needs two prerequisites.** Mathlib's `SheafOfModules.instAbelian` asks
 for `HasSheafify` and `WEqualsLocallyBijective` for abelian-group-valued presheaves; on the site
-of opens of a topological space both hold because that site is essentially small, and without
-them registered `HasCokernel` is not found and the cokernel cannot even be written down. The two
-local instances below are the ones
-`StacksFrontier/AlgebraicGeometry/Meromorphic/IdealTimesModule.lean` uses.
+of opens of a topological space both hold because that site is essentially small. With the
+coefficients in the universe of the space, instance search supplies both through Mathlib's plus
+construction and its generic `WEqualsLocallyBijective` instance; the two theorems below record
+them by name and are not instances. The stalk criterion
+`AlgebraicGeometry.SheafOfModules.shortExact_iff_stalkFunctor_map_shortExact` is applied with its
+universe written, so that the universe of the space is not committed by instance search.
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -115,19 +121,28 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.ProjEulerSequence
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- Sheafification of abelian-group-valued presheaves exists on the site of opens of a
 topological space, that site being essentially small. This is one of the two prerequisites of
-Mathlib's abelian structure on sheaves of modules. -/
-instance hasSheafify_opensGrothendieckTopology (Y : TopCat.{u}) :
+Mathlib's abelian structure on sheaves of modules.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_opensGrothendieckTopology (Y : TopCat.{u}) :
     HasSheafify (Opens.grothendieckTopology ↥Y) AddCommGrpCat.{u} :=
   hasSheafifyEssentiallySmallSite _ _
 
 /-- On the site of opens of a topological space the local weak equivalences of
 abelian-group-valued presheaves are the locally bijective morphisms, that site being essentially
-small. This is the other prerequisite of the abelian structure. -/
-instance wEqualsLocallyBijective_opensGrothendieckTopology (Y : TopCat.{u}) :
+small. This is the other prerequisite of the abelian structure.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_opensGrothendieckTopology (Y : TopCat.{u}) :
     (Opens.grothendieckTopology ↥Y).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
@@ -159,7 +174,7 @@ theorem stalkMapL_cokernelπ_stalkMapL
 private theorem shortExact_map_stalkFunctor_cokernelSequence (hu : Mono u) :
     ((ShortComplex.cokernelSequence u).map
       (AlgebraicGeometry.SheafOfModules.stalkFunctor (ringSheafOfComm Oc) y)).ShortExact :=
-  (AlgebraicGeometry.SheafOfModules.shortExact_iff_stalkFunctor_map_shortExact
+  (AlgebraicGeometry.SheafOfModules.shortExact_iff_stalkFunctor_map_shortExact.{u}
     (ShortComplex.cokernelSequence u)).1 (shortExact_cokernelSequence u hu) y
 
 /-- **The stalk of the cokernel projection of a monomorphism is surjective**, short exactness of
@@ -189,7 +204,6 @@ open Stacks.AlgebraicGeometry.ProjPolyChart
 open Stacks.AlgebraicGeometry.ProjTrivialization
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable (R : Type u) [CommRing R] (n p : ℕ)

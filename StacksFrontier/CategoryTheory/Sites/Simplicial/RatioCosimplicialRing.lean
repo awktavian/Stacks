@@ -329,8 +329,8 @@ abbrev face (i : Fin 2) : Ring.{u} 0 →+* Ring.{u} 1 := ringMap (SimplexCategor
 `wⱼₖ ↦ T^{k - j}`. -/
 def toLaurent (i : Fin 2) : Ring.{u} 1 →+* (Ring.{u} 0)[T;T⁻¹] :=
   lift (fun g => Sum.elim (fun j : Fin 2 => T ((1 - (i : ℤ)) - j) * LaurentPolynomial.C t)
-      (Sum.elim (fun p : {p : Fin 2 × Fin 2 // p.1 ≤ p.2} => T ((p.1.2 : ℤ) - p.1.1))
-        (fun p : {p : Fin 2 × Fin 2 // p.1 ≤ p.2} => T ((p.1.1 : ℤ) - p.1.2))) g.down)
+      (Sum.elim (fun p : {p : Fin 2 × Fin 2 // p.1 ≤ p.2} => T ((p.val.2 : ℤ) - p.val.1))
+        (fun p : {p : Fin 2 × Fin 2 // p.1 ≤ p.2} => T ((p.val.1 : ℤ) - p.val.2))) g.down)
     (fun j k h => by
       simp only [gx, gw, Sum.elim_inl, Sum.elim_inr, ← mul_assoc, ← T_add]
       congr 2; ring)
@@ -519,8 +519,8 @@ theorem x₁_pow_mul_eq_zero {k : ℕ} {a : Ring.{u} 1} (h : mk (gx 1) ^ k * a =
 /-- `ε : R₂ ⟶ ℤ[T, T⁻¹]`: `xᵢ ↦ 0`, `w₀₂ ↦ T`, and the other units to `1`. -/
 def evalUnits : Ring.{u} 2 →+* ℤ[T;T⁻¹] :=
   lift (fun g => Sum.elim (fun _ : Fin 3 => (0 : ℤ[T;T⁻¹]))
-      (Sum.elim (fun p : {p : Fin 3 × Fin 3 // p.1 ≤ p.2} => if p.1 = (0, 2) then T 1 else 1)
-        (fun p : {p : Fin 3 × Fin 3 // p.1 ≤ p.2} => if p.1 = (0, 2) then T (-1) else 1)) g.down)
+      (Sum.elim (fun p : {p : Fin 3 × Fin 3 // p.1 ≤ p.2} => if p.val = (0, 2) then T 1 else 1)
+        (fun p : {p : Fin 3 × Fin 3 // p.1 ≤ p.2} => if p.val = (0, 2) then T (-1) else 1)) g.down)
     (fun i j h => by simp [gx])
     (fun i j h => by
       simp only [gw, gv, Sum.elim_inr, Sum.elim_inl]

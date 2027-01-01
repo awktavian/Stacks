@@ -67,7 +67,7 @@ theorem universallyClosed_of_changeBaseHom
   have key := h ((Over.map g).obj U) y
     (comp_changeBase_p_eq_map B S S' hS hS' g 𝒴.val U y hy) F hF
     ⟨TwoFibreProductOver.unrelocalizeFstEquivalenceOver_trans g hy f.hom.w E⟩
-  exact Space.universallyClosed_spacesOverSmallerBaseFunctor_of B U.left.1 S U.left.2 hS
+  exact Space.universallyClosed_spacesOverSmallerBaseFunctor_of B U.left.obj S U.left.property hS
     U.hom S' hS' g (U.hom ≫ g) rfl F hF key
 
 /-- **Quasi-compactness of a 1-morphism of algebraic stacks (Stacks 050U) descends along

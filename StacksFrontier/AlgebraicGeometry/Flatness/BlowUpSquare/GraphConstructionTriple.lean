@@ -71,6 +71,10 @@ standard models.
 * [Stacks Project, Tag 0GU0](https://stacks.math.columbia.edu/tag/0GU0)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits StrictlyPerfect Stacks.Chow
@@ -177,7 +181,7 @@ theorem divisorComplement_graphTriple :
     @Eq (projectiveLineProduct f).Opens (graphTriple f E hE).divisorComplement
       (projectiveLineAffineChart f).opensRange := by
   ext x
-  show x ∉ ((infinitySection f).ker.support : Set (projectiveLineProduct f)) ↔
+  change x ∉ ((infinitySection f).ker.support : Set (projectiveLineProduct f)) ↔
     x ∈ Set.range (projectiveLineAffineChart f).base
   rw [Scheme.Hom.support_ker, (infinitySection f).isClosedEmbedding.isClosed_range.closure_eq,
     ← compl_range_projectiveLineAffineChart]

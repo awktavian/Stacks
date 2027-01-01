@@ -95,7 +95,7 @@ namespace AlgebraicGeometry.RingedToposSiteHom
 
 universe u
 
-variable {X Y Z : RingedTopos.{u, u, u}}
+variable {X Y Z : RingedSite.{u, u, u}}
 
 /-- **Stacks 03CC** for the underlying continuous functors of two composable morphisms of ringed
 topoi: the composite is again a morphism of sites, so a composite of morphisms of ringed topoi is
@@ -138,7 +138,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 noncomputable section
 
-variable {X Y Z : RingedTopos.{u, u, u}}
+variable {X Y Z : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

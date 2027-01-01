@@ -222,10 +222,10 @@ theorem nonempty_factorization_conormalOfExtClassDifference_iff
       (pulledNaiveCotangentTwoTerm g f).obstruction G (restrictExtClass g f G ζ)) :
     Nonempty { θ : (pulledNaiveCotangentTwoTerm g f).base ⟶ G //
         (pulledNaiveCotangentTwoTerm g f).d ≫ θ =
-          (conormalOfExtClassDifference g f G ξ ζ hobs).1 } ↔
+          (conormalOfExtClassDifference g f G ξ ζ hobs).val } ↔
       ξ = restrictExtClass g f G ζ :=
   nonempty_factorization_iff_eq_restrictExtClass g f G _ ξ ζ
-    (conormalOfExtClassDifference g f G ξ ζ hobs).2
+    (conormalOfExtClassDifference g f G ξ ζ hobs).property
 
 end Derived
 

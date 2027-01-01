@@ -42,12 +42,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The Tate twist commutes with inverse image, on towers**: for `g : Y ⟶ X` a morphism of
@@ -55,8 +55,8 @@ Noetherian schemes of the big étale site, `fX : X ⟶ Spec k` with `ℓ` invert
 lisse ℓ-adic sheaf `F` on `X`, the inverse image of the tower `n ↦ 𝓗om(μ_{ℓⁿ⁺¹}, Fₙ)` is the
 tower `n ↦ 𝓗om(μ_{ℓⁿ⁺¹}, (g⁻¹ F)ₙ)`, as towers of sheaves of `ℤ_ℓ`-modules. -/
 def TwistNegOneTowerInverseImageInput : Prop :=
-  ∀ (X Y : B.Scheme) [IsNoetherian X.1] [IsNoetherian Y.1] (g : Y ⟶ X) (k : Type u) [Field k]
-    (fX : X.1 ⟶ Spec (.of k)) [NeZero (ℓ : k)] (F : LAdicSheaf.{u, u + 1} B X ℓ), F.IsLisse →
+  ∀ (X Y : B.Scheme) [IsNoetherian X.obj] [IsNoetherian Y.obj] (g : Y ⟶ X) (k : Type u) [Field k]
+    (fX : X.obj ⟶ Spec (.of k)) [NeZero (ℓ : k)] (F : LAdicSheaf.{u, u + 1} B X ℓ), F.IsLisse →
     Nonempty (LAdicSheaf.twistNegOneTower fX F ⋙
         etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map g) ≅
       LAdicSheaf.twistNegOneTower (B.inclusion.map g ≫ fX) (LAdicSheaf.inverseImage g F))

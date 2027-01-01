@@ -82,11 +82,11 @@ private theorem mem_topology_of_forall_lift {V : SmallEtale B S hS} (R : Sieve V
   refine SmallEtale.mem_topology_of_jointlySurjective fun t => ?_
   obtain ⟨W, g, hg, q', hq'⟩ := hR (geometricPointOfEtalePoint B S hS V t)
     (geometricPointOfEtalePointLift B S hS V t)
-  refine ⟨W, g, hg, q'.1.base default, ?_⟩
-  have h1 : q'.1 ≫ (SmallEtale.toScheme B S hS).map g =
-      (geometricPointOfEtalePointLift B S hS V t).1 := congrArg Subtype.val hq'
-  have h2 : ((SmallEtale.toScheme B S hS).map g).base (q'.1.base default) =
-      (geometricPointOfEtalePointLift B S hS V t).1.base default :=
+  refine ⟨W, g, hg, q'.val.base default, ?_⟩
+  have h1 : q'.val ≫ (SmallEtale.toScheme B S hS).map g =
+      (geometricPointOfEtalePointLift B S hS V t).val := congrArg Subtype.val hq'
+  have h2 : ((SmallEtale.toScheme B S hS).map g).base (q'.val.base default) =
+      (geometricPointOfEtalePointLift B S hS V t).val.base default :=
     congrArg (fun m : (geometricPointOfEtalePoint B S hS V t).source ⟶ _ =>
       m.base (default : ↥(geometricPointOfEtalePoint B S hS V t).source)) h1
   exact h2.trans (geometricPointOfEtalePointLift_base B S hS V t)
@@ -117,28 +117,28 @@ public theorem isLocallySurjective_of_surjective_etaleStalkMapOfCoefficients
   replace hz : Φ.presheafFiber.map α.hom (Φ.toPresheafFiber W y F.obj c) =
       Φ.toPresheafFiber V q G.obj b := hz
   rw [Φ.toPresheafFiber_naturality_apply α.hom] at hz
-  let ZW : Φ.fiber.Elements := ⟨W, y⟩
-  let ZV : Φ.fiber.Elements := ⟨V, q⟩
+  let ZW : Φ.fiber.Elements := Φ.fiber.elementsMk W y
+  let ZV : Φ.fiber.Elements := Φ.fiber.elementsMk V q
   let Z : Φ.fiber.Elements := IsCofiltered.min ZW ZV
   let l : Z ⟶ ZW := IsCofiltered.minToLeft ZW ZV
   let r : Z ⟶ ZV := IsCofiltered.minToRight ZW ZV
-  have hl : Φ.toPresheafFiber Z.1 Z.2 G.obj (G.obj.map l.1.op (α.hom.app (op W) c)) =
+  have hl : Φ.toPresheafFiber Z.obj Z.val G.obj (G.obj.map l.hom.op (α.hom.app (op W) c)) =
       Φ.toPresheafFiber W y G.obj (α.hom.app (op W) c) := by
-    simpa only [ConcreteCategory.comp_apply, l.2] using
-      ConcreteCategory.congr_hom (Φ.toPresheafFiber_w l.1 Z.2 G.obj) (α.hom.app (op W) c)
-  have hr : Φ.toPresheafFiber Z.1 Z.2 G.obj (G.obj.map r.1.op b) =
+    simpa only [ConcreteCategory.comp_apply, l.map_val] using
+      ConcreteCategory.congr_hom (Φ.toPresheafFiber_w l.hom Z.val G.obj) (α.hom.app (op W) c)
+  have hr : Φ.toPresheafFiber Z.obj Z.val G.obj (G.obj.map r.hom.op b) =
       Φ.toPresheafFiber V q G.obj b := by
-    simpa only [ConcreteCategory.comp_apply, r.2] using
-      ConcreteCategory.congr_hom (Φ.toPresheafFiber_w r.1 Z.2 G.obj) b
+    simpa only [ConcreteCategory.comp_apply, r.map_val] using
+      ConcreteCategory.congr_hom (Φ.toPresheafFiber_w r.hom Z.val G.obj) b
   obtain ⟨Y, g, y', hy', heq⟩ :=
-    (Φ.toPresheafFiber_eq_iff' Z.1 Z.2 (G.obj.map l.1.op (α.hom.app (op W) c))
-      (G.obj.map r.1.op b)).1 (hl.trans (hz.trans hr.symm))
-  refine ⟨Y, g ≫ r.1, ⟨F.obj.map (g ≫ l.1).op c, ?_⟩, y', ?_⟩
+    (Φ.toPresheafFiber_eq_iff' Z.obj Z.val (G.obj.map l.hom.op (α.hom.app (op W) c))
+      (G.obj.map r.hom.op b)).1 (hl.trans (hz.trans hr.symm))
+  refine ⟨Y, g ≫ r.hom, ⟨F.obj.map (g ≫ l.hom).op c, ?_⟩, y', ?_⟩
   · rwa [NatTrans.naturality_apply, op_comp, op_comp, G.obj.map_comp, G.obj.map_comp,
       ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
-  · show Φ.fiber.map (g ≫ r.1) y' = q
+  · change Φ.fiber.map (g ≫ r.hom) y' = q
     rw [Functor.map_comp_apply, hy']
-    exact r.2
+    exact r.map_val
 
 end Coefficients
 
@@ -208,13 +208,13 @@ image along `f` is the stalk of the original sheaf at the image geometric point,
 sheaf. -/
 @[stacks 03Q1 "module coefficients"]
 public def smallEtalePullbackStalkIsoModule {S T : B.Scheme} (f : T ⟶ S)
-    (x : GeometricPoint T.1) :
+    (x : GeometricPoint T.obj) :
     (smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property) ⋙
-      etaleStalkFunctorModule B T.1 T.property Λ x ≅
-    etaleStalkFunctorModule B S.1 S.property Λ (x.map (B.inclusion.map f)) := by
-  letI : HasProducts.{u} (ModuleCat.{u + 1} Λ) := fun _ => ModuleCat.hasLimitsOfShape
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property) ⋙
+      etaleStalkFunctorModule B T.obj T.property Λ x ≅
+    etaleStalkFunctorModule B S.obj S.property Λ (x.map (B.inclusion.map f)) := by
+  letI : HasProducts.{u} (ModuleCat.{u + 1} Λ) := ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
   exact smallEtalePullbackSheafFiberIso B f x (ModuleCat.{u + 1} Λ)
 
 /-- **Stacks 03PU for sheaves of modules.** A locally surjective map of sheaves of `Λ`-modules on
@@ -275,21 +275,21 @@ variable {X Y : B.Scheme} (f : X ⟶ Y)
 /-- Inverse image of sheaves of `Λ`-modules along a morphism of the big étale site, as a functor
 between the categories of sheaves of modules on the small étale sites. -/
 public abbrev smallEtaleModulePullbackFunctor :
-    Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} Λ) ⥤
-      Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ) :=
+    Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ) ⥤
+      Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) :=
   (smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-    (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)
 
 /-- Surjectivity of `f⁻¹α` on the stalk at `x̄` gives surjectivity of `α` on the stalk at `f ∘ x̄`
 (Stacks 03Q1). -/
 private theorem surjective_etaleStalkMap_of_surjective_pullback_stalkMap
-    {F G : Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} Λ)} (α : F ⟶ G)
-    (x : GeometricPoint X.1)
+    {F G : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ)} (α : F ⟶ G)
+    (x : GeometricPoint X.obj)
     (hX : Function.Surjective
       ((smallEtaleModulePullbackFunctor B Λ f ⋙
-        etaleStalkFunctorModule B X.1 X.property Λ x).map α)) :
+        etaleStalkFunctorModule B X.obj X.property Λ x).map α)) :
     Function.Surjective
-      ((etaleStalkPresheafFunctor B Y.1 Y.property (x.map (B.inclusion.map f))
+      ((etaleStalkPresheafFunctor B Y.obj Y.property (x.map (B.inclusion.map f))
         (ModuleCat.{u + 1} Λ)).map α.hom) :=
   surjective_map_of_natIsoOfCoefficients (ModuleCat.{u + 1} Λ)
     (smallEtalePullbackStalkIsoModule B Λ f x).symm α hX
@@ -303,15 +303,15 @@ local surjectivity of `f⁻¹α` gives surjectivity of `α` on the stalks at all
 of the form `f ∘ x̄`; those suffice because `f` is surjective. -/
 public theorem isLocallySurjective_of_isLocallySurjective_smallEtalePullback_module
     (hf : Function.Surjective (B.inclusion.map f).base)
-    {F G : Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} Λ)} (α : F ⟶ G)
-    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B X.1 X.property)
+    {F G : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ)} (α : F ⟶ G)
+    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B X.obj X.property)
       ((smallEtaleModulePullbackFunctor B Λ f).map α).hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B Y.1 Y.property) α.hom := by
+    Presheaf.IsLocallySurjective (SmallEtale.topology B Y.obj Y.property) α.hom := by
   have := hα
   refine isLocallySurjective_of_surjective_pullback_etaleStalkMap_module B Λ Y.property
     (B.inclusion.map f) hf α fun x => ?_
   exact surjective_etaleStalkMap_of_surjective_pullback_stalkMap B Λ f α x
-    (surjective_etaleStalkMap_of_isLocallySurjective_module B Λ X.1 X.property
+    (surjective_etaleStalkMap_of_isLocallySurjective_module B Λ X.obj X.property
       ((smallEtaleModulePullbackFunctor B Λ f).map α) x)
 
 /-- **Inverse image along a surjective morphism reflects epimorphisms of sheaves of
@@ -325,15 +325,19 @@ points of `X` are the stalks of `α` at the image points, and those detect local
 which in turn gives an epimorphism. -/
 public theorem epi_of_epi_smallEtalePullback_module
     (hf : Function.Surjective (B.inclusion.map f).base)
-    {F G : Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} Λ)} (α : F ⟶ G)
+    {F G : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ)} (α : F ⟶ G)
     (hα : Epi ((smallEtaleModulePullbackFunctor B Λ f).map α)) : Epi α := by
-  have hstalk : ∀ x : GeometricPoint X.1, Function.Surjective
-      ((etaleStalkPresheafFunctor B Y.1 Y.property (x.map (B.inclusion.map f))
+  -- products of modules at the universe of the site, by name, as for
+  -- `smallEtalePullbackStalkIsoModule`: instance search for them gets stuck on the universe
+  -- constraint of Mathlib's `HasLimitsOfSize` instance for `ModuleCat`
+  let : HasProducts.{u} (ModuleCat.{u + 1} Λ) := ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
+  have hstalk : ∀ x : GeometricPoint X.obj, Function.Surjective
+      ((etaleStalkPresheafFunctor B Y.obj Y.property (x.map (B.inclusion.map f))
         (ModuleCat.{u + 1} Λ)).map α.hom) := fun x => by
-    have hepi : Epi ((etaleStalkFunctorModule B X.1 X.property Λ x).map
+    have hepi : Epi ((etaleStalkFunctorModule B X.obj X.property Λ x).map
         ((smallEtaleModulePullbackFunctor B Λ f).map α)) := by
       have := hα
-      show Epi ((geometricPointSitePoint B X.1 X.property x).sheafFiber.map
+      change Epi ((geometricPointSitePoint B X.obj X.property x).sheafFiber.map
         ((smallEtaleModulePullbackFunctor B Λ f).map α))
       infer_instance
     exact surjective_etaleStalkMap_of_surjective_pullback_stalkMap B Λ f α x

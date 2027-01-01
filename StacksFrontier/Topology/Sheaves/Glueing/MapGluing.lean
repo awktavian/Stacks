@@ -166,16 +166,16 @@ private lemma glued_morphism_unique {ι : Type*} {X : TopCat.{u}}
     {U : ι → Opens X} (hU : ⨆ i, U i = ⊤) {F G : TopCat.Sheaf (Type u) X}
     {φ : (i : ι) → LocalSheafHom F G (U i)}
     (ψ ψ' : F ⟶ G)
-    (hψ : ∀ i (V : Opens X) (hV : V ≤ U i), ψ.1.app (op V) = (φ i).app V hV)
-    (hψ' : ∀ i (V : Opens X) (hV : V ≤ U i), ψ'.1.app (op V) = (φ i).app V hV) :
+    (hψ : ∀ i (V : Opens X) (hV : V ≤ U i), ψ.hom.app (op V) = (φ i).app V hV)
+    (hψ' : ∀ i (V : Opens X) (hV : V ≤ U i), ψ'.hom.app (op V) = (φ i).app V hV) :
     ψ = ψ' := by
   apply InducedCategory.Hom.ext
   apply NatTrans.ext
   funext V
   refine ConcreteCategory.hom_ext _ _ fun s => ?_
   refine eq_of_eq_inf hU G fun i => ?_
-  rw [(NatTrans.naturality_apply ψ.1 (Opens.infLELeft V.unop (U i)).op s).symm,
-    (NatTrans.naturality_apply ψ'.1 (Opens.infLELeft V.unop (U i)).op s).symm,
+  rw [(NatTrans.naturality_apply ψ.hom (Opens.infLELeft V.unop (U i)).op s).symm,
+    (NatTrans.naturality_apply ψ'.hom (Opens.infLELeft V.unop (U i)).op s).symm,
     congrFun (hψ i (V.unop ⊓ U i) inf_le_right), congrFun (hψ' i (V.unop ⊓ U i) inf_le_right)]
 
 /-- **Stacks 04TN.** Gluing maps of sheaves. Given an open covering `U : ι → Opens X` of a
@@ -190,7 +190,7 @@ theorem existsUnique_hom_of_localHom {ι : Type*} {X : TopCat.{u}}
     (hφ : ∀ i j (V : Opens X) (hVi : V ≤ U i) (hVj : V ≤ U j),
       (φ i).app V hVi = (φ j).app V hVj) :
     ∃! ψ : F ⟶ G, ∀ i (V : Opens X) (hV : V ≤ U i),
-      ψ.1.app (op V) = (φ i).app V hV := by
+      ψ.hom.app (op V) = (φ i).app V hV := by
   have hglue := glue_local_sections hU hφ
   set ψApp : ∀ V : Opens X, F.obj.obj (op V) → G.obj.obj (op V) :=
     fun V s => (hglue V s).choose
@@ -205,7 +205,7 @@ theorem existsUnique_hom_of_localHom {ι : Type*} {X : TopCat.{u}}
     ext s
     exact (glued_morphism_natural hU ψApp hψGlue V₁.unop V₂.unop f.unop s).symm
   have hrestr : ∀ i (V : Opens X) (hV : V ≤ U i),
-      (⟨⟨fun W => TypeCat.ofHom (ψApp W.unop), hψNat⟩⟩ : F ⟶ G).1.app (op V) =
+      (⟨⟨fun W => TypeCat.ofHom (ψApp W.unop), hψNat⟩⟩ : F ⟶ G).hom.app (op V) =
         (φ i).app V hV := by
     intro i V hV
     funext s

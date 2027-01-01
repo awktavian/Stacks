@@ -95,7 +95,7 @@ uniquely; it is the analogue for sites of
 theorem smallBaseChangeComp_comparison {X Y Z : AlgebraicSpaces B S hS} (g : X ⟶ Y) (h : Y ⟶ Z)
     (hg : yoneda.relativelyRepresentable g.hom)
     (hh : yoneda.relativelyRepresentable h.hom)
-    (hgh : yoneda.relativelyRepresentable (g ≫ h).hom) (W : SmallEtale B S hS Z.1) :
+    (hgh : yoneda.relativelyRepresentable (g ≫ h).hom) (W : SmallEtale B S hS Z.obj) :
     (comparisonFunctor B S hS X).map
           ((smallBaseChangeComp B S hS g h hg hh hgh).hom.app W) ≫
         (smallBaseChangeComparisonIso B S hS (g ≫ h) hgh W).hom =

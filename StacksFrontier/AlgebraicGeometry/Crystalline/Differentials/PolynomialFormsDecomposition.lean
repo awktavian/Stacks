@@ -127,11 +127,11 @@ public theorem prodEquivDirectSum_ιMulti_append {R : Type*} [CommRing R] {M N :
           (Fin.append (fun k ↦ LinearMap.inl R M N (a k))
             fun k ↦ LinearMap.inr R M N (b k))) =
       DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = i + j}
-        (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) ⟨(i, j), rfl⟩
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) ⟨(i, j), rfl⟩
         (exteriorPower.ιMulti R i a ⊗ₜ[R] exteriorPower.ιMulti R j b) := by
   have hsymm : (exteriorPower.prodEquivDirectSum (R := R) (M := M) (N := N) (i + j)).symm
       (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = i + j}
-        (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) ⟨(i, j), rfl⟩
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) ⟨(i, j), rfl⟩
         (exteriorPower.ιMulti R i a ⊗ₜ[R] exteriorPower.ιMulti R j b)) =
       exteriorPower.ιMulti R (i + j)
         (Fin.append (fun k ↦ LinearMap.inl R M N (a k))
@@ -198,8 +198,8 @@ public def dividedPowerPolynomialFormsEquiv (n : ℕ) :
         (setIndexedDividedPowerPolynomialDividedPowers B W) n ≃ₗ[
       setIndexedDividedPowerPolynomialAlgebra B W]
       DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n}
-        (fun ij ↦ polynomialBidegreeForms A B W ij.1.1 ij.1.2) :=
-  exteriorPowerCongr n (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1 ≪≫ₗ
+        (fun ij ↦ polynomialBidegreeForms A B W ij.val.1 ij.val.2) :=
+  exteriorPowerCongr n (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val ≪≫ₗ
     exteriorPower.prodEquivDirectSum n
 
 /-- **The decomposition on a split wedge.**  The wedge of the differentials of `i` coefficients
@@ -223,7 +223,7 @@ public theorem dividedPowerPolynomialFormsEquiv_wedge (i j : ℕ) (b : Fin i →
               (dividedPowerPolynomialVariable (B : Type uB) (w k)))) =
       DirectSum.lof (setIndexedDividedPowerPolynomialAlgebra B W)
         {ij : ℕ × ℕ // ij.1 + ij.2 = i + j}
-        (fun ij ↦ polynomialBidegreeForms A B W ij.1.1 ij.1.2) ⟨(i, j), rfl⟩
+        (fun ij ↦ polynomialBidegreeForms A B W ij.val.1 ij.val.2) ⟨(i, j), rfl⟩
         (exteriorPower.ιMulti (setIndexedDividedPowerPolynomialAlgebra B W) i
             (fun k ↦ (1 : setIndexedDividedPowerPolynomialAlgebra B W) ⊗ₜ[B]
               dividedPowerDifferential (A := A) B.dividedPowers (b k)) ⊗ₜ[
@@ -231,7 +231,7 @@ public theorem dividedPowerPolynomialFormsEquiv_wedge (i j : ℕ) (b : Fin i →
           exteriorPower.ιMulti (setIndexedDividedPowerPolynomialAlgebra B W) j
             fun k ↦ Finsupp.single (w k)
               (1 : setIndexedDividedPowerPolynomialAlgebra B W)) := by
-  have hsplit : (fun m ↦ (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1
+  have hsplit : (fun m ↦ (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val
         (Fin.append
           (fun k ↦ dividedPowerDifferential (A := A)
             (setIndexedDividedPowerPolynomialDividedPowers B W)
@@ -248,9 +248,9 @@ public theorem dividedPowerPolynomialFormsEquiv_wedge (i j : ℕ) (b : Fin i →
     funext m
     refine Fin.addCases (fun k ↦ ?_) (fun k ↦ ?_) m
     · rw [Fin.append_left, Fin.append_left]
-      exact (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).2.1 (b k)
+      exact (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).property.1 (b k)
     · rw [Fin.append_right, Fin.append_right]
-      exact (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).2.2 (w k)
+      exact (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).property.2 (w k)
   refine Eq.trans (DFunLike.congr_arg (exteriorPower.prodEquivDirectSum (i + j))
     ((exteriorPowerCongr_ιMulti (i + j) _ _).trans
       (DFunLike.congr_arg
@@ -317,7 +317,7 @@ public theorem polynomialBidegreeFormsFreeEquiv_tmul_basis [LinearOrder W] (i j 
       (polynomialVariableFormsBasis B W j I) =
       Finsupp.single I (1 : setIndexedDividedPowerPolynomialAlgebra B W) :=
     (polynomialVariableFormsBasis B W j).repr_self I
-  show TensorProduct.finsuppScalarRight _ _ _ _
+  change TensorProduct.finsuppScalarRight _ _ _ _
     (TensorProduct.congr (polynomialCoefficientFormsBaseChangeEquiv A B W i).symm
       (polynomialVariableFormsBasis B W j).repr
       (c ⊗ₜ[setIndexedDividedPowerPolynomialAlgebra B W]
@@ -355,7 +355,7 @@ public theorem polynomialCoefficientMonomialEquiv_monomial_tmul (i : ℕ) (L : W
       Finsupp.single L (1 : (B : Type uB)) := by
     rw [← dividedPowerPolynomialMonomialBasis_apply (B : Type uB) L]
     exact (dividedPowerPolynomialMonomialBasis (B : Type uB) W).repr_self L
-  show TensorProduct.finsuppScalarLeft _ _ _
+  change TensorProduct.finsuppScalarLeft _ _ _
     (TensorProduct.congr (dividedPowerPolynomialMonomialBasis (B : Type uB) W).repr
       (LinearEquiv.refl _ _)
       (dividedPowerPolynomialMonomial (B : Type uB) L ⊗ₜ[(B : Type uB)] omega)) = _

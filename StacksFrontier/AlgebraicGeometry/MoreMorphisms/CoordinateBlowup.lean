@@ -172,7 +172,7 @@ private noncomputable def chartGen :
       Localization.Away (X (Sum.inr i) : MvPolynomial (Fin m ⊕ Fin n) R) :=
   Sum.elim (fun k ↦ algebraMap _ _ (X (Sum.inl k) : MvPolynomial (Fin m ⊕ Fin n) R))
     (Sum.elim (fun _ ↦ algebraMap _ _ (X (Sum.inr i) : MvPolynomial (Fin m ⊕ Fin n) R))
-      fun j ↦ IsLocalization.mk' _ (X (Sum.inr j.1) : MvPolynomial (Fin m ⊕ Fin n) R)
+      fun j ↦ IsLocalization.mk' _ (X (Sum.inr j.val) : MvPolynomial (Fin m ⊕ Fin n) R)
         ⟨X (Sum.inr i), Submonoid.mem_powers _⟩)
 
 /-- The comparison map of the `i`-th chart: the `R`-algebra map from the polynomial ring on the
@@ -200,7 +200,7 @@ private theorem chartHom_X_pivot :
 
 private theorem chartHom_X_ratio (j : {j : Fin n // j ≠ i}) :
     chartHom R m n i (X (Sum.inr (Sum.inr j))) =
-      IsLocalization.mk' _ (X (Sum.inr j.1) : MvPolynomial (Fin m ⊕ Fin n) R)
+      IsLocalization.mk' _ (X (Sum.inr j.val) : MvPolynomial (Fin m ⊕ Fin n) R)
         ⟨X (Sum.inr i), Submonoid.mem_powers _⟩ := by
   rw [chartHom, aeval_X]; rfl
 
@@ -261,7 +261,7 @@ private theorem chartRetractHom_apply (p : MvPolynomial (Fin m ⊕ Fin n) R) :
 private theorem isUnit_chartRetractHom
     (y : Submonoid.powers (X (Sum.inr i) : MvPolynomial (Fin m ⊕ Fin n) R)) :
     IsUnit (chartRetractHom R m n i (y : MvPolynomial (Fin m ⊕ Fin n) R)) := by
-  obtain ⟨k, hk⟩ := y.2
+  obtain ⟨k, hk⟩ := y.property
   have hu : IsUnit (chartRetractHom R m n i (X (Sum.inr i))) := by
     rw [chartRetractHom_apply, chartSubst_X_pivot]
     exact IsLocalization.Away.algebraMap_isUnit _
@@ -293,7 +293,7 @@ private theorem chartRetract_chartHom (p : MvPolynomial (coordinateChartVariable
       · obtain ⟨⟩ := j
         rw [chartHom_X_pivot, chartRetract_algebraMap, chartSubst_X_pivot]
       · rw [chartHom_X_ratio, chartRetract, IsLocalization.lift_mk'_spec,
-          chartRetractHom_apply, chartRetractHom_apply, chartSubst_X_ratio R m n i j.2,
+          chartRetractHom_apply, chartRetractHom_apply, chartSubst_X_ratio R m n i j.property,
           chartSubst_X_pivot, map_mul]
   exact RingHom.congr_fun h p
 
@@ -331,7 +331,7 @@ private theorem chartHom_X_mem (v : coordinateChartVariables m n i) :
     rw [chartHom_X_pivot]
     exact Subalgebra.algebraMap_mem _ _
   · rw [chartHom_X_ratio]
-    exact Algebra.subset_adjoin ⟨X (Sum.inr j.1), X_inr_mem_coordinateRingIdeal R m n j.1, rfl⟩
+    exact Algebra.subset_adjoin ⟨X (Sum.inr j.val), X_inr_mem_coordinateRingIdeal R m n j.val, rfl⟩
 
 private theorem chartHom_mem (p : MvPolynomial (coordinateChartVariables m n i) R) :
     chartHom R m n i p ∈ coordinateChartAlgebra R m n i := by
@@ -397,7 +397,7 @@ private noncomputable def chartRingHom :
 
 private theorem chartRingHom_bijective : Function.Bijective (chartRingHom R m n i) := by
   refine ⟨fun p q hpq ↦ chartHom_injective R m n i (congrArg Subtype.val hpq), fun z ↦ ?_⟩
-  obtain ⟨q, hq⟩ := mem_range_chartHom_of_mem R m n i z.2
+  obtain ⟨q, hq⟩ := mem_range_chartHom_of_mem R m n i z.property
   exact ⟨q, Subtype.ext hq⟩
 
 /-- The `i`-th standard blowup chart is polynomial affine space, with its original coordinates

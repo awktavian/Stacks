@@ -125,8 +125,8 @@ across `strictlyEquivalent_quadruple_quadruplePair`. -/
 public theorem pairClassifyingHom_pullbackPair {T T' : Scheme.{u}} {f : T ⟶ S} (g : T' ⟶ T)
     (P : F1Pair A TA f) :
     (pairClassifyingHom A TA (g ≫ f) X hgen
-        (Quot.mk _ (pullbackPair A TA g P))).1 =
-      g ≫ (pairClassifyingHom A TA f X hgen (Quot.mk _ P)).1 :=
+        (Quot.mk _ (pullbackPair A TA g P))).val =
+      g ≫ (pairClassifyingHom A TA f X hgen (Quot.mk _ P)).val :=
   Eq.trans
     (congrArg
       (fun q : Quotient (Quadruple.setoid (g ≫ f) (situationAlgebra A) (1 : ℤ)) =>

@@ -130,26 +130,26 @@ public theorem isClosedImmersion_of_isLimit_of_isAffineHom
     hY.fac ((Cone.postcompose η).obj cX) i
   obtain ⟨i₀⟩ := IsCofiltered.nonempty (C := I)
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
-    (fun V : (Y.obj i₀).affineOpens ↦ cY.π.app i₀ ⁻¹ᵁ V.1) ?_ fun V ↦ ?_
+    (fun V : (Y.obj i₀).affineOpens ↦ cY.π.app i₀ ⁻¹ᵁ V.val) ?_ fun V ↦ ?_
   · rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top, Scheme.Hom.preimage_top]
-  have hVa : IsAffineOpen V.1 := V.2
+  have hVa : IsAffineOpen V.val := V.property
   have := hη i₀
-  have : ∀ j : Over i₀, IsAffine ((opensDiagram X i₀ (η.app i₀ ⁻¹ᵁ V.1)).obj j) := fun j ↦
+  have : ∀ j : Over i₀, IsAffine ((opensDiagram X i₀ (η.app i₀ ⁻¹ᵁ V.val)).obj j) := fun j ↦
     (hVa.preimage (η.app i₀)).preimage (X.map j.hom)
-  have : ∀ j : Over i₀, IsAffine ((opensDiagram Y i₀ V.1).obj j) := fun j ↦
+  have : ∀ j : Over i₀, IsAffine ((opensDiagram Y i₀ V.val).obj j) := fun j ↦
     hVa.preimage (Y.map j.hom)
-  have hη' : ∀ j : Over i₀, IsClosedImmersion ((opensDiagramMap η i₀ V.1).app j) := fun j ↦ by
+  have hη' : ∀ j : Over i₀, IsClosedImmersion ((opensDiagramMap η i₀ V.val).app j) := fun j ↦ by
     rw [opensDiagramMap_app]
     refine (Scheme.Hom.resLE_congr (η.app j.left) le_rfl rfl
-      (opensDiagram_preimage η i₀ V.1 j).symm @IsClosedImmersion).mp ?_
+      (opensDiagram_preimage η i₀ V.val j).symm @IsClosedImmersion).mp ?_
     rw [Scheme.Hom.resLE_eq_morphismRestrict]
     exact IsZariskiLocalAtTarget.restrict (hη j.left) _
-  have hUeq := preimage_eq_of_comp_eq (h2 i₀) V.1
-  have hY' := isLimitOpensCone Y cY hY i₀ V.1
-  have key := isClosedImmersion_of_isLimit (opensDiagramMap η i₀ V.1)
-    (isLimitOpensCone X cX hX i₀ (η.app i₀ ⁻¹ᵁ V.1)) hY' hη'
-  have hlift : hY'.lift ((Cone.postcompose (opensDiagramMap η i₀ V.1)).obj
-      (opensCone X cX i₀ (η.app i₀ ⁻¹ᵁ V.1))) = f.resLE _ _ hUeq.ge :=
+  have hUeq := preimage_eq_of_comp_eq (h2 i₀) V.val
+  have hY' := isLimitOpensCone Y cY hY i₀ V.val
+  have key := isClosedImmersion_of_isLimit (opensDiagramMap η i₀ V.val)
+    (isLimitOpensCone X cX hX i₀ (η.app i₀ ⁻¹ᵁ V.val)) hY' hη'
+  have hlift : hY'.lift ((Cone.postcompose (opensDiagramMap η i₀ V.val)).obj
+      (opensCone X cX i₀ (η.app i₀ ⁻¹ᵁ V.val))) = f.resLE _ _ hUeq.ge :=
     hY'.hom_ext fun j ↦ (hY'.fac _ j).trans (resLE_comm (h2 j.left).symm _ _ _ _)
   rw [hlift] at key
   rw [← Scheme.Hom.resLE_eq_morphismRestrict]

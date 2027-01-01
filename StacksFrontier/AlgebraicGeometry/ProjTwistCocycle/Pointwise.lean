@@ -156,7 +156,7 @@ of its image under the section. -/
 public theorem mem_mapDomain_of_section (y : AlgebraicGeometry.Proj ℬ) :
     y ∈ mapDomain 𝒜 ℬ ψ := by
   have hy := base_apply_of_comp_eq_id hpi y
-  exact hy ▸ (p.base y).2
+  exact hy ▸ (p.base y).property
 
 include hg hpi in
 /-- **The image point, computed through the section.** For a point of `Proj ℬ` read into the
@@ -185,11 +185,11 @@ the open are free arguments. -/
 public theorem twistTranspose_app_val
     (T : (AlgebraicGeometry.Proj 𝒜).Opens)
     (a : (twistingSheaf 𝒜 n).val.obj (op T))
-    (y : ↥(g ⁻¹ᵁ T)) (hm : (y.1 : AlgebraicGeometry.Proj ℬ) ∈ mapDomain 𝒜 ℬ ψ)
-    (hbp : basePoint 𝒜 ℬ ψ ⟨y.1, hm⟩ ∈ T) :
+    (y : ↥(g ⁻¹ᵁ T)) (hm : (y.val : AlgebraicGeometry.Proj ℬ) ∈ mapDomain 𝒜 ℬ ψ)
+    (hbp : basePoint 𝒜 ℬ ψ ⟨y.val, hm⟩ ∈ T) :
     ((twistTranspose p (mapHom 𝒜 ℬ ψ) (mapDomain 𝒜 ℬ ψ).ι g hg hpi
-            (twistingSheaf 𝒜 n) (twistingSheaf ℬ n) (twistMap 𝒜 ℬ ψ n)).val.app (op T) a).1 y =
-      twistFibreMap 𝒜 ℬ ψ ⟨y.1, hm⟩ (a.1 ⟨basePoint 𝒜 ℬ ψ ⟨y.1, hm⟩, hbp⟩) := by
+            (twistingSheaf 𝒜 n) (twistingSheaf ℬ n) (twistMap 𝒜 ℬ ψ n)).val.app (op T) a).val y =
+      twistFibreMap 𝒜 ℬ ψ ⟨y.val, hm⟩ (a.val ⟨basePoint 𝒜 ℬ ψ ⟨y.val, hm⟩, hbp⟩) := by
   have hstep : (twistTranspose p (mapHom 𝒜 ℬ ψ) (mapDomain 𝒜 ℬ ψ).ι g hg hpi
         (twistingSheaf 𝒜 n) (twistingSheaf ℬ n) (twistMap 𝒜 ℬ ψ n)).val.app (op T) a =
       ((Scheme.Modules.pushforwardCongr hg).hom.app (twistingSheaf ℬ n)).val.app (op T)
@@ -237,8 +237,8 @@ public theorem fibreMap_comp_apply_of (φ : 𝒜 →+*ᵍ ℬ) (χ : ℬ →+*�
     (hxz : x.asHomogeneousIdeal = HomogeneousIdeal.comap ξ z.asHomogeneousIdeal)
     {T : (AlgebraicGeometry.Proj 𝒜).Opens} (a : (twistingSheaf 𝒜 n).val.obj (op T))
     (hx : x ∈ T) (hx' : x' ∈ T) :
-    fibreMap 𝒜 𝒞 ξ x z hxz (a.1 ⟨x, hx⟩) =
-      fibreMap ℬ 𝒞 χ y z hyz (fibreMap 𝒜 ℬ φ x' y hxy' (a.1 ⟨x', hx'⟩)) := by
+    fibreMap 𝒜 𝒞 ξ x z hxz (a.val ⟨x, hx⟩) =
+      fibreMap ℬ 𝒞 χ y z hyz (fibreMap 𝒜 ℬ φ x' y hxy' (a.val ⟨x', hx'⟩)) := by
   subst hξ
   exact ProjTwistCompTwistMap.fibreMap_comp_apply 𝒜 ℬ 𝒞 φ χ n x x' y z hxx' hxy hxy' hyz hxz
     a hx hx'
@@ -291,34 +291,34 @@ public theorem twistTranspose_comp :
   refine hom_ext_val_app fun T a => ?_
   refine Subtype.ext (funext fun y => ?_)
   -- The point of `Proj 𝒞`, read into each of the three domains of definition.
-  have hmχ := mem_mapDomain_of_section ℬ 𝒞 χ pχ hpiχ y.1
-  have hmξ := mem_mapDomain_of_section 𝒜 𝒞 ξ pξ hpiξ y.1
-  have hbχ : basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩ = gχ.base y.1 :=
-    basePoint_of_section ℬ 𝒞 χ pχ gχ hgχ hpiχ y.1 hmχ
-  have hbξ : basePoint 𝒜 𝒞 ξ ⟨y.1, hmξ⟩ = gξ.base y.1 :=
-    basePoint_of_section 𝒜 𝒞 ξ pξ gξ hgξ hpiξ y.1 hmξ
-  have hmφ := mem_mapDomain_of_section 𝒜 ℬ φ pφ hpiφ (basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩)
-  have hbφ : basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩ =
-      gφ.base (basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩) :=
+  have hmχ := mem_mapDomain_of_section ℬ 𝒞 χ pχ hpiχ y.val
+  have hmξ := mem_mapDomain_of_section 𝒜 𝒞 ξ pξ hpiξ y.val
+  have hbχ : basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩ = gχ.base y.val :=
+    basePoint_of_section ℬ 𝒞 χ pχ gχ hgχ hpiχ y.val hmχ
+  have hbξ : basePoint 𝒜 𝒞 ξ ⟨y.val, hmξ⟩ = gξ.base y.val :=
+    basePoint_of_section 𝒜 𝒞 ξ pξ gξ hgξ hpiξ y.val hmξ
+  have hmφ := mem_mapDomain_of_section 𝒜 ℬ φ pφ hpiφ (basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩)
+  have hbφ : basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩, hmφ⟩ =
+      gφ.base (basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩) :=
     basePoint_of_section 𝒜 ℬ φ pφ gφ hgφ hpiφ _ hmφ
   -- The two readings of the image point in `Proj 𝒜` agree: this is `hcomp` on base maps.
   have hbase : ∀ z : AlgebraicGeometry.Proj 𝒞, gξ.base z = gφ.base (gχ.base z) := fun z => by
     have h := congrArg (fun f : AlgebraicGeometry.Proj 𝒞 ⟶ AlgebraicGeometry.Proj 𝒜 =>
       f.base z) hcomp
     simpa using h.symm
-  have hpt : basePoint 𝒜 𝒞 ξ ⟨y.1, hmξ⟩ =
-      basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩ :=
-    (hbξ.trans ((hbase y.1).trans
+  have hpt : basePoint 𝒜 𝒞 ξ ⟨y.val, hmξ⟩ =
+      basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩, hmφ⟩ :=
+    (hbξ.trans ((hbase y.val).trans
       (congrArg (fun z : AlgebraicGeometry.Proj ℬ => gφ.base z) hbχ.symm))).trans hbφ.symm
   -- The memberships in the opens.
-  have hbpξ : basePoint 𝒜 𝒞 ξ ⟨y.1, hmξ⟩ ∈ T := hbξ ▸ y.2
-  have hbpφ : basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩ ∈ T := hpt ▸ hbpξ
-  have hbpχ : basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩ ∈ gφ ⁻¹ᵁ T := by
-    have h : gφ.base (basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩) ∈ T := hbφ ▸ hbpφ
+  have hbpξ : basePoint 𝒜 𝒞 ξ ⟨y.val, hmξ⟩ ∈ T := hbξ ▸ y.property
+  have hbpφ : basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩, hmφ⟩ ∈ T := hpt ▸ hbpξ
+  have hbpχ : basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩ ∈ gφ ⁻¹ᵁ T := by
+    have h : gφ.base (basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩) ∈ T := hbφ ▸ hbpφ
     exact h
   have hopen : (gξ ⁻¹ᵁ T : (AlgebraicGeometry.Proj 𝒞).Opens) = gχ ⁻¹ᵁ (gφ ⁻¹ᵁ T) := by
     rw [← hcomp]; rfl
-  have hyin : (y.1 : AlgebraicGeometry.Proj 𝒞) ∈ gχ ⁻¹ᵁ (gφ ⁻¹ᵁ T) := hopen ▸ y.2
+  have hyin : (y.val : AlgebraicGeometry.Proj 𝒞) ∈ gχ ⁻¹ᵁ (gφ ⁻¹ᵁ T) := hopen ▸ y.property
   -- The three transposes on the section, at the point.
   have hL := legComposite_val_app_apply gχ gφ gξ hcomp (twistingSheaf 𝒜 n)
     (twistingSheaf ℬ n) (twistingSheaf 𝒞 n)
@@ -329,24 +329,24 @@ public theorem twistTranspose_comp :
   have hχval := twistTranspose_app_val ℬ 𝒞 χ pχ gχ hgχ hpiχ n (gφ ⁻¹ᵁ T)
     ((twistTranspose pφ (mapHom 𝒜 ℬ φ) (mapDomain 𝒜 ℬ φ).ι gφ hgφ hpiφ
       (twistingSheaf 𝒜 n) (twistingSheaf ℬ n) (twistMap 𝒜 ℬ φ n)).val.app (op T) a)
-    ⟨y.1, hyin⟩ hmχ hbpχ
+    ⟨y.val, hyin⟩ hmχ hbpχ
   have hφval := twistTranspose_app_val 𝒜 ℬ φ pφ gφ hgφ hpiφ n T a
-    ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hbpχ⟩ hmφ hbpφ
+    ⟨basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩, hbpχ⟩ hmφ hbpφ
   have hξval := twistTranspose_app_val 𝒜 𝒞 ξ pξ gξ hgξ hpiξ n T a y hmξ hbpξ
   refine Eq.trans (congrArg (fun z :
       ((Scheme.Modules.pushforward gξ).obj (twistingSheaf 𝒞 n)).val.obj (op T) =>
     Subtype.val z y) hL) ?_
   refine Eq.trans hχval ?_
-  refine Eq.trans (congrArg (fun c => twistFibreMap ℬ 𝒞 χ ⟨y.1, hmχ⟩ c) hφval) ?_
+  refine Eq.trans (congrArg (fun c => twistFibreMap ℬ 𝒞 χ ⟨y.val, hmχ⟩ c) hφval) ?_
   refine Eq.trans ?_ hξval.symm
   refine (fibreMap_comp_apply_of 𝒜 ℬ 𝒞 φ χ ξ hξ n
-    (basePoint 𝒜 𝒞 ξ ⟨y.1, hmξ⟩)
-    (basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩)
-    (basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩) y.1 hpt ?_
-    (basePoint_asHomogeneousIdeal 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩)
-    (basePoint_asHomogeneousIdeal ℬ 𝒞 χ ⟨y.1, hmχ⟩)
-    (basePoint_asHomogeneousIdeal 𝒜 𝒞 ξ ⟨y.1, hmξ⟩) a hbpξ hbpφ).symm
-  exact hpt ▸ basePoint_asHomogeneousIdeal 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩
+    (basePoint 𝒜 𝒞 ξ ⟨y.val, hmξ⟩)
+    (basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩, hmφ⟩)
+    (basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩) y.val hpt ?_
+    (basePoint_asHomogeneousIdeal 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩, hmφ⟩)
+    (basePoint_asHomogeneousIdeal ℬ 𝒞 χ ⟨y.val, hmχ⟩)
+    (basePoint_asHomogeneousIdeal 𝒜 𝒞 ξ ⟨y.val, hmξ⟩) a hbpξ hbpφ).symm
+  exact hpt ▸ basePoint_asHomogeneousIdeal 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.val, hmχ⟩, hmφ⟩
 
 include hξ hgφ hgχ hgξ hpiφ hpiχ hpiξ hcomp in
 /-- **The comparison maps on all twists of a composite compose**, for a composable pair of

@@ -107,7 +107,7 @@ theorem baseChange_mem_families {T' T : Scheme.{u}} (g : T' ⟶ T)
   have : (quotient K).IsQuasicoherent :=
     Stacks.Modules.isQuasicoherent_of_isFinitePresentation (quotient K)
   exact ⟨Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
-    (quotientBaseChangeIso g K).symm inferInstance,
+    (R := (projectiveSpaceOver n T').ringCatSheaf) (quotientBaseChangeIso g K).symm inferInstance,
     isFlatOver_of_moduleIso _
       (((Stacks.ProjectiveBundleQuotients.pullbackIso (projectiveSpaceOverMap n g)).app
         (quotient K)).symm ≪≫ (quotientBaseChangeIso g K).symm)

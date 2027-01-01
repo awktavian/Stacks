@@ -154,7 +154,7 @@ three steps, all of them carried out in
 *The step-1 inverse, and why it was not a wall.*  Unfolding
 `tensorByBaseModulePresheafOfHomUnitIso`, `tensorByBaseModulePresheafOfHom`,
 `changeOfRingsUnitIso`, `constantModuleUnitIso` and `spanHom` turns step 1 into a
-monoidal-coherence computation in `PMod O.val`: the right unitor's inverse followed by three
+monoidal-coherence computation in `PMod O.obj`: the right unitor's inverse followed by three
 `whiskerLeft`s acting on the second tensor factor.  The first of those three is the inverse of
 
 ```
@@ -175,7 +175,7 @@ there as the image of `1` under the change-of-rings adjunction unit — which
 `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction_unit_app_apply` reads as
 `1 ⊗ₜ 1` — out of the forward statement
 `Stacks.TensorByBaseModule.changeOfRingsUnitIso_hom_app_unit_app_one` and
-`CategoryTheory.Iso.hom_inv_id`.  The rest of step 1 is the right unitor of `PMod O.val` on
+`CategoryTheory.Iso.hom_inv_id`.  The rest of step 1 is the right unitor of `PMod O.obj` on
 sections, which is `TensorProduct.rid` and holds by `rfl`, `constantModuleUnitIso` acting as the
 identity, which also holds by `rfl`, and
 `Stacks.PresheafOfModules.ChangeOfRings.cofHom_app_tmul` twice.
@@ -230,6 +230,11 @@ an isomorphism, which no declaration below states; part (2) stays registered on
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_cohomologyTensorFunctor
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -237,7 +242,6 @@ open Stacks.Cohomology.SiteModules
 open Stacks.FlatDevissage
 open Stacks.TensorByBaseModule
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 noncomputable section
@@ -290,7 +294,7 @@ variable {C : Type u₂} [CategoryTheory.Category.{v₂} C] (R : Type w₂) [Com
   (J : CategoryTheory.GrothendieckTopology C)
   [J.HasSheafCompose (CategoryTheory.forget₂ CommRingCat.{w₂} RingCat.{w₂})]
   (O : CategoryTheory.Sheaf J CommRingCat.{w₂})
-  (𝓕 : SheafOfModules.{w₂} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.val)
+  (𝓕 : SheafOfModules.{w₂} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.obj)
   [J.WEqualsLocallyBijective AddCommGrpCat.{w₂}]
   [CategoryTheory.HasWeakSheafify J AddCommGrpCat.{w₂}]
 
@@ -329,6 +333,7 @@ theorem comp_symm_map_of_sheaf (P : PresheafOfModules (ringSheaf J O).obj)
   rw [Adjunction.homEquiv_unit, Functor.map_comp, ← Category.assoc,
     Adjunction.right_triangle_components, Category.id_comp]
 
+omit [J.HasSheafCompose (CategoryTheory.forget₂ CommRingCat.{w₂} RingCat.{w₂})] in
 /-- **`s ↦ s ⊗ m` followed by a glued comparison is computed on presheaves.**
 
 `Stacks.TensorByBaseModule.tensorByBaseModuleIsoOfHom` glues a locally bijective comparison `Φ`
@@ -358,7 +363,7 @@ theorem tensorOneSheafify (M : ModuleCat.{w₂} R) (m : M)
     (tensorByBaseModuleOfHom R J O 𝓕 θ).map (spanHom m) ≫
         (tensorByBaseModuleIsoOfHom R J O 𝓕 θ M G Φ).hom =
       (tensorByBaseModuleOfHomUnitIso R J O 𝓕 θ).hom ≫ ψ := by
-  show (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
+  change (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
           ((tensorByBaseModulePresheafOfHom R J O 𝓕 θ).map (spanHom m)) ≫
         (PresheafOfModules.sheafificationHomEquiv (𝟙 (ringSheaf J O).obj)).symm Φ =
       (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
@@ -381,8 +386,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 namespace BaseChangeDiagram
 
 variable {B S hS} (D : BaseChangeDiagram B S hS)
-  (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom]
-  (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom]
+  (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom]
+  (V₀' : SmallEtale B S hS D.Y'.obj) [IsIso V₀'.obj.hom]
 
 /-- **The canonical map `𝓕 ⟶ 𝓕 ⊗_A B`, `s ↦ s ⊗ 1`**: the inverse of `𝓕 ⊗_A A ≅ 𝓕` followed by
 tensoring with the `A`-linear `a ↦ a • 1 : A ⟶ B`.
@@ -408,16 +413,13 @@ theorem affineCohomologyBaseChangeIso_hom (hZ : B.Contains (⊤_ Scheme.{u}))
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ) :
-    have h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
     letI hV₀ : IsTerminal V₀ := isTerminal_of_isIso_chart B S hS D.Y V₀
-    letI hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
-    letI hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
+    letI hY : IsAffineSpace B S hS D.Y.obj := isAffineSpace_of_isIso_chart B S hS D.Y V₀
+    letI hY' : IsAffineSpace B S hS D.Y'.obj := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
     letI hg' : yoneda.relativelyRepresentable D.g'.hom := D.relativelyRepresentable_g' hY hY'
-    letI hXqc : IsQuasiCompactSpace B S hS D.X.1 :=
+    letI hXqc : IsQuasiCompactSpace B S hS D.X.obj :=
       isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS D.f.hom hY hqc
-    letI hXqs : IsAbsolutelyQuasiSeparated B S hS hZ D.X.1 :=
+    letI hXqs : IsAbsolutelyQuasiSeparated B S hS hZ D.X.obj :=
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ D.f.hom
         D.X.property hY hqs
     (D.affineCohomologyBaseChangeIso hZ hg hqc hqs V₀ V₀' i).hom =
@@ -436,7 +438,7 @@ theorem affineCohomologyBaseChangeIso_hom (hZ : B.Contains (⊤_ Scheme.{u}))
           (D.restrictScalarsSquareIso.hom.app
             (((globalSectionsFunctor.{u + 1, u, u, u}
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+                (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
                 i).obj D.pulledBack)) :=
   rfl
 
@@ -448,9 +450,9 @@ theorem cohomologyFunctorOverBaseChart_tensorOneMap_assoc
     (hg' : yoneda.relativelyRepresentable D.g'.hom) (hV₀ : IsTerminal V₀)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ)
     {T : ModuleCat.{u + 1} (baseChartRing B S hS D.Y V₀)}
-    (r : have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+    (r : have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
       (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).obj (D.pushforwardPulledBack hg') ⟶ T) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
     (cohomologyTensorFunctorUnitIso B S hS D.f hV₀ D.F i).symm.hom ≫
         (cohomologyTensorFunctor B S hS D.f hV₀ D.F i).map
           (spanHom (M := D.baseModule V₀ V₀') (1 : baseChartRing B S hS D.Y' V₀')) ≫
@@ -458,7 +460,7 @@ theorem cohomologyFunctorOverBaseChart_tensorOneMap_assoc
           (D.pushforwardTensorChartIso hg' V₀ V₀' hV₀).hom ≫ r =
       (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).map
           (D.tensorOneMap V₀ V₀' hV₀ ≫ (D.pushforwardTensorChartIso hg' V₀ V₀' hV₀).hom) ≫ r := by
-  have h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+  have h1 := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
   rw [tensorOneMap, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc]
   rfl
 
@@ -487,12 +489,9 @@ theorem spanHom_comp_affineCohomologyBaseChangeIso_hom (hZ : B.Contains (⊤_ Sc
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ) :
-    have h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
     letI hV₀ : IsTerminal V₀ := isTerminal_of_isIso_chart B S hS D.Y V₀
-    letI hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
-    letI hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
+    letI hY : IsAffineSpace B S hS D.Y.obj := isAffineSpace_of_isIso_chart B S hS D.Y V₀
+    letI hY' : IsAffineSpace B S hS D.Y'.obj := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
     letI hg' : yoneda.relativelyRepresentable D.g'.hom := D.relativelyRepresentable_g' hY hY'
     (tensorLeftFunctor.{u, u + 1, u}
         ((cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).obj D.F)).map
@@ -511,11 +510,11 @@ theorem spanHom_comp_affineCohomologyBaseChangeIso_hom (hZ : B.Contains (⊤_ Sc
           (D.restrictScalarsSquareIso.hom.app
             (((globalSectionsFunctor.{u + 1, u, u, u}
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+                (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
                 i).obj D.pulledBack)) := by
-  have h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have h1 := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   have : Functor.Linear (baseChartRing B S hS D.Y V₀)
       (cohomologyTensorFunctor B S hS D.f
         (isTerminal_of_isIso_chart B S hS D.Y V₀) D.F i) :=
@@ -559,23 +558,23 @@ not an isomorphism — the two seatings being tensor products over different rin
 therefore proves bijectivity of the canonical map directly.  This declaration is kept because it
 is the cheapest route for any *future* consumer that does hold such an isomorphism. -/
 theorem isIso_affineCohomologyBaseChangeMap_of_homEquiv_eq (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ)
-    (e : have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-      have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ)
+    (e : have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+      have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
       (D.affineCohomologySource i ≅ D.affineCohomologyTarget i))
-    (he : have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-      have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-      have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    (he : have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+      have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+      have := enoughInjectives_modules B S hS D.X.obj D.X.property
       ((ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
           (globalSectionsRingHomSite B S hS D.g)).homEquiv _ _) e.hom =
         D.affineCohomologyPullbackOverBase hg hY hY' i) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     IsIso (D.affineCohomologyBaseChangeMap hg hY hY' i) := by
-  have h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have h1 := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   have key : D.affineCohomologyBaseChangeMap hg hY hY' i = e.hom :=
     ((ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
       (globalSectionsRingHomSite B S hS D.g)).homEquiv _ _).injective

@@ -73,7 +73,7 @@ theorem triangEnvelope_eq_isCompactObject_of_locallySmall (E : T)
   obtain ⟨D, _, _, _, _, _, _, e, _, _, _, _, _, _, hD⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} T
   have := hD inferInstance
-  have : HasCoproducts.{w} D := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse
+  have : HasCoproducts.{w} D := ⟨fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse⟩
   have hEs : IsCompactObject.{w} (e.functor.obj E) :=
     (isCompactObject_iff_isCompactObject_obj e.functor E).1 hEc
   have hgen : (ObjectProperty.singleton (e.functor.obj E)).IsWeakTriangulatedGenerator := by

@@ -69,13 +69,13 @@ abbrev sheafGradedAlgebra : SheafGradedAlgebra s.base :=
 open, from the `SheafGradedAlgebra` side to the situation side. -/
 abbrev sectionGradedHom (U : s.base.AffineZariskiSite) :
     (sheafGradedAlgebra s).toGradedAlgebra.grading U →+*ᵍ
-      s.sectionRingGrading (siteAffineOpen U).1 :=
+      s.sectionRingGrading (siteAffineOpen U).val :=
   situationSectionGradedHom s.algebra s.mul_comm (vanishesInNegativeDegrees s)
     s.isQuasicoherent U.toOpens
 
 /-- The identification of the graded rings of sections, from the situation side. -/
 abbrev sectionGradedInv (U : s.base.AffineZariskiSite) :
-    s.sectionRingGrading (siteAffineOpen U).1 →+*ᵍ
+    s.sectionRingGrading (siteAffineOpen U).val →+*ᵍ
       (sheafGradedAlgebra s).toGradedAlgebra.grading U :=
   situationSectionGradedInv s.algebra s.mul_comm (vanishesInNegativeDegrees s)
     s.isQuasicoherent U.toOpens
@@ -90,7 +90,7 @@ theorem sectionGradedInv_comp_hom (U : s.base.AffineZariskiSite) :
 /-- `sectionGradedInv` is a right inverse of `sectionGradedHom` over each affine open. -/
 theorem sectionGradedHom_comp_inv (U : s.base.AffineZariskiSite) :
     (sectionGradedHom s U).comp (sectionGradedInv s U) =
-      GradedRingHom.id (s.sectionRingGrading (siteAffineOpen U).1) :=
+      GradedRingHom.id (s.sectionRingGrading (siteAffineOpen U).val) :=
   situationSectionGradedHom_comp_inv s.algebra s.mul_comm (vanishesInNegativeDegrees s)
     s.isQuasicoherent U.toOpens
 
@@ -121,8 +121,8 @@ theorem sectionGradedHom_base (U : s.base.AffineZariskiSite) :
 the chart of the situation over it. -/
 abbrev situationChartIso (U : s.base.AffineZariskiSite) :
     (sheafGradedAlgebra s).toGradedAlgebra.projOver U ≅
-      AlgebraicGeometry.Proj (s.sectionRingGrading (siteAffineOpen U).1) :=
-  projIso (ℬ := fun W : s.base.affineOpens => s.sectionRingGrading W.1)
+      AlgebraicGeometry.Proj (s.sectionRingGrading (siteAffineOpen U).val) :=
+  projIso (ℬ := fun W : s.base.affineOpens => s.sectionRingGrading W.val)
     (sheafGradedAlgebra s).toGradedAlgebra (sectionGradedHom s) (sectionGradedInv s)
     (sectionGradedInv_comp_hom s) (sectionGradedHom_comp_inv s) U
 

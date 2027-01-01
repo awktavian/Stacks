@@ -33,14 +33,14 @@ nilpotence of the kernels of `i_X♯` and `i_Y♯`", and it is the hypothesis th
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.isUnit_add_iff_of_mul_self_eq_zero`: a section is invertible
+* `AlgebraicGeometry.RingedSite.isUnit_add_iff_of_mul_self_eq_zero`: a section is invertible
   exactly when its translate by a section of square zero is.
-* `AlgebraicGeometry.RingedTopos.reflectsUnitsObj_sections_iff`: reflecting units at the functor
+* `AlgebraicGeometry.RingedSite.reflectsUnitsObj_sections_iff`: reflecting units at the functor
   of sections over an object of the site is the sectionwise statement that a section is
   invertible as soon as its image is.
-* `AlgebraicGeometry.RingedTopos.isIso_of_isIso_sections`: the functors of sections over the
+* `AlgebraicGeometry.RingedSite.isIso_of_isIso_sections`: the functors of sections over the
   objects of the site are jointly conservative on sheaves of types, so they are an admissible
-  family for `AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_family`.
+  family for `AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_family`.
 * `AlgebraicGeometry.RingedToposHom.isLocallyRinged_add`: **the perturbation theorem.**  If `f`
   is locally ringed then so is the morphism of ringed topoi whose inverse-image structure map is
   `f♯ + δ`.
@@ -49,7 +49,7 @@ nilpotence of the kernels of `i_X♯` and `i_Y♯`", and it is the hypothesis th
 
 ## Implementation notes
 
-The family used for `AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_family` is the family
+The family used for `AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_family` is the family
 of *sections* functors, not the family of fibres at a conservative family of points.  Both are
 admissible, and the fibres are what
 `AlgebraicGeometry.Space.smallEtaleRingedToposHom_isLocallyRinged` uses; here the sections are
@@ -57,9 +57,9 @@ preferable because the perturbation is given as a sectionwise family to begin wi
 sections functors the hypothesis of the criterion is an elementary statement about ring elements
 and needs no transport of either the ring structure or the square-zero condition to a fibre.
 
-`AlgebraicGeometry.RingedTopos.reflectsUnitsObj_sections_iff` is `Iff.rfl`: `IsUnit a` *is*
-`∃ u : Aˣ, ↑u = a`, and `AlgebraicGeometry.RingedTopos.toUnitsSection` and
-`AlgebraicGeometry.RingedTopos.toRingSection` are the identity, so reflecting units at a sections
+`AlgebraicGeometry.RingedSite.reflectsUnitsObj_sections_iff` is `Iff.rfl`: `IsUnit a` *is*
+`∃ u : Aˣ, ↑u = a`, and `AlgebraicGeometry.RingedSite.toUnitsSection` and
+`AlgebraicGeometry.RingedSite.toRingSection` are the identity, so reflecting units at a sections
 functor already is the sectionwise implication.
 
 ## References
@@ -79,7 +79,7 @@ universe t w v u v' u'
 
 namespace AlgebraicGeometry
 
-namespace RingedTopos
+namespace RingedSite
 
 /-! ### A square-zero perturbation does not change invertibility -/
 
@@ -120,11 +120,11 @@ theorem isIso_of_isIso_sections {F G : Sheaf J (Type w)} (ψ : F ⟶ G)
   have : IsIso ((sheafToPresheaf J (Type w)).map ψ) := NatIso.isIso_of_isIso_app ψ.hom
   exact isIso_of_fully_faithful (F := sheafToPresheaf J (Type w)) ψ
 
-end RingedTopos
+end RingedSite
 
 namespace RingedToposHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -192,25 +192,25 @@ theorem ofInverseImageSharp_zero_add :
 /-- **A morphism of ringed topoi whose inverse-image structure map reflects units sectionwise is
 locally ringed.**  This is `AlgebraicGeometry.RingedToposHom.isLocallyRinged_of_reflectsUnitsObj`
 at the family of sections functors, whose joint conservativity is
-`AlgebraicGeometry.RingedTopos.isIso_of_isIso_sections`. -/
+`AlgebraicGeometry.RingedSite.isIso_of_isIso_sections`. -/
 theorem isLocallyRinged_of_isUnit
-    [HasPullback (RingedTopos.unitsιOf X.O)
-      (RingedTopos.forgetRingMap f.fSharpInverseImage)]
+    [HasPullback (RingedSite.unitsιOf X.O)
+      (RingedSite.forgetRingMap f.fSharpInverseImage)]
     (h : ∀ (U : X.Cᵒᵖ) (a : ((inverseImageCommRingFunctor f.toToposHom).obj Y.O).obj.obj U),
       IsUnit ((f.fSharpInverseImage.hom.app U).hom a) → IsUnit a) :
     f.IsLocallyRinged :=
   f.isLocallyRinged_of_reflectsUnitsObj (ι := X.Cᵒᵖ)
     (fun U => Sheaf.sectionsFunctor X.J U) (fun _ => inferInstance)
-    (fun {_ _} ψ hψ => RingedTopos.isIso_of_isIso_sections ψ hψ)
-    fun U => (RingedTopos.reflectsUnitsObj_sections_iff f.fSharpInverseImage U).2 (h U)
+    (fun {_ _} ψ hψ => RingedSite.isIso_of_isIso_sections ψ hψ)
+    fun U => (RingedSite.reflectsUnitsObj_sections_iff f.fSharpInverseImage U).2 (h U)
 
 /-- **A locally ringed morphism of ringed topoi reflects units sectionwise.**  This is
 `AlgebraicGeometry.RingedToposHom.reflectsUnitsObj_of_isLocallyRinged` at a sections functor,
-read through `AlgebraicGeometry.RingedTopos.reflectsUnitsObj_sections_iff`. -/
+read through `AlgebraicGeometry.RingedSite.reflectsUnitsObj_sections_iff`. -/
 theorem isUnit_of_isUnit_fSharpInverseImage (hf : f.IsLocallyRinged) (U : X.Cᵒᵖ)
     (a : ((inverseImageCommRingFunctor f.toToposHom).obj Y.O).obj.obj U)
     (ha : IsUnit ((f.fSharpInverseImage.hom.app U).hom a)) : IsUnit a :=
-  (RingedTopos.reflectsUnitsObj_sections_iff f.fSharpInverseImage U).1
+  (RingedSite.reflectsUnitsObj_sections_iff f.fSharpInverseImage U).1
     (f.reflectsUnitsObj_of_isLocallyRinged hf (Sheaf.sectionsFunctor X.J U)) a ha
 
 /-- If `g` differs from the inverse-image structure map of a locally ringed `f` by a square-zero
@@ -221,7 +221,7 @@ private theorem isUnit_of_isUnit_of_eq_add (hf : f.IsLocallyRinged)
     (hn : n * n = 0) (hg : (g.hom.app U).hom a = (f.fSharpInverseImage.hom.app U).hom a + n)
     (ha : IsUnit ((g.hom.app U).hom a)) : IsUnit a :=
   f.isUnit_of_isUnit_fSharpInverseImage hf U a
-    ((RingedTopos.isUnit_add_iff_of_mul_self_eq_zero hn).1 (hg ▸ ha))
+    ((RingedSite.isUnit_add_iff_of_mul_self_eq_zero hn).1 (hg ▸ ha))
 
 /-- **The perturbation theorem.**  If `f` is a locally ringed morphism of ringed topoi and `δ` is
 a derivation along its inverse-image structure map whose values multiply to zero, then the
@@ -229,12 +229,12 @@ morphism of ringed topoi with the same underlying morphism of topoi and inverse-
 map `f♯ + δ` is again locally ringed.
 
 A section of `𝒪_C` is invertible exactly when its translate by a square-zero section is
-(`AlgebraicGeometry.RingedTopos.isUnit_add_iff_of_mul_self_eq_zero`), so the sectionwise
+(`AlgebraicGeometry.RingedSite.isUnit_add_iff_of_mul_self_eq_zero`), so the sectionwise
 criterion for `f♯ + δ` is the one for `f♯`. -/
 theorem isLocallyRinged_add (hf : f.IsLocallyRinged)
     (δ : Stacks.Sites.RingSheafDerivation f.fSharpInverseImage)
-    [HasPullback (RingedTopos.unitsιOf X.O)
-      (RingedTopos.forgetRingMap (ofInverseImageSharp f.toToposHom δ.add).fSharpInverseImage)] :
+    [HasPullback (RingedSite.unitsιOf X.O)
+      (RingedSite.forgetRingMap (ofInverseImageSharp f.toToposHom δ.add).fSharpInverseImage)] :
     (ofInverseImageSharp f.toToposHom δ.add).IsLocallyRinged := by
   refine isLocallyRinged_of_isUnit _ fun U a ha => ?_
   rw [ofInverseImageSharp_fSharpInverseImage] at ha
@@ -242,17 +242,17 @@ theorem isLocallyRinged_add (hf : f.IsLocallyRinged)
 
 /-- **The converse of the perturbation theorem.**  If the morphism of ringed topoi with
 inverse-image structure map `f♯ + δ` is locally ringed then so is `f`, by
-`AlgebraicGeometry.RingedTopos.isUnit_add_iff_of_mul_self_eq_zero` in the other direction. -/
+`AlgebraicGeometry.RingedSite.isUnit_add_iff_of_mul_self_eq_zero` in the other direction. -/
 theorem isLocallyRinged_of_isLocallyRinged_add
     (δ : Stacks.Sites.RingSheafDerivation f.fSharpInverseImage)
     (hadd : (ofInverseImageSharp f.toToposHom δ.add).IsLocallyRinged)
-    [HasPullback (RingedTopos.unitsιOf X.O)
-      (RingedTopos.forgetRingMap f.fSharpInverseImage)] :
+    [HasPullback (RingedSite.unitsιOf X.O)
+      (RingedSite.forgetRingMap f.fSharpInverseImage)] :
     f.IsLocallyRinged := by
   refine isLocallyRinged_of_isUnit _ fun U a ha => ?_
   refine isUnit_of_isUnit_fSharpInverseImage _ hadd U a ?_
   rw [ofInverseImageSharp_fSharpInverseImage, δ.add_apply U a]
-  exact (RingedTopos.isUnit_add_iff_of_mul_self_eq_zero (δ.mul_eq_zero U a a)).2 ha
+  exact (RingedSite.isUnit_add_iff_of_mul_self_eq_zero (δ.mul_eq_zero U a a)).2 ha
 
 /-! ### Transferring the locally ringed condition along a map with square zero kernel -/
 
@@ -275,8 +275,8 @@ theorem isLocallyRinged_of_fSharp_comp_eq (hf : f.IsLocallyRinged)
     (hq : ∀ (U : X.Cᵒᵖ) (x : X.O.obj.obj U), (q.hom.app U).hom x = 0 → x * x = 0)
     (h : f.fSharp ≫ (pushforwardCommRingFunctor f.toToposHom).map q =
       t ≫ (pushforwardCommRingFunctor f.toToposHom).map q)
-    [HasPullback (RingedTopos.unitsιOf X.O)
-      (RingedTopos.forgetRingMap (⟨f.toToposHom, t⟩ : RingedToposHom X Y).fSharpInverseImage)] :
+    [HasPullback (RingedSite.unitsιOf X.O)
+      (RingedSite.forgetRingMap (⟨f.toToposHom, t⟩ : RingedToposHom X Y).fSharpInverseImage)] :
     (⟨f.toToposHom, t⟩ : RingedToposHom X Y).IsLocallyRinged := by
   have hinv : f.fSharpInverseImage ≫ q =
       (⟨f.toToposHom, t⟩ : RingedToposHom X Y).fSharpInverseImage ≫ q := by

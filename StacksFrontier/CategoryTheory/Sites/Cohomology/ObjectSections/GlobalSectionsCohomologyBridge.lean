@@ -42,11 +42,6 @@ open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Abelian
 
 universe u u'
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace Stacks.Cohomology.ObjectSections
 
 section Constant

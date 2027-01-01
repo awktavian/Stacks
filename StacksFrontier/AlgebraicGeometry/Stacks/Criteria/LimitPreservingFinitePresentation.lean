@@ -80,7 +80,6 @@ attribute [local implicit_reducible] Cat.category StrictBicategory.category
   Pseudofunctor.CoGrothendieck.forget BasedCategory.ofFunctor
   PresheafOfCategories.objEquiv Functor.Fiber Functor.Fiber.fiberInclusion
   Functor.ChoiceOfPullbacks.sliceFunctor TwoFibreProductOver.fst
-  Over.post
 
 namespace AlgebraicGeometry.Stack
 
@@ -92,10 +91,10 @@ private def pointOfObj {C : Type u} [Category.{w, u} C]
     (e : StacksRepresentableCFG.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p)
     {U : C} (x : p.Fiber U) : F.obj (Opposite.op U) := by
-  let z := (PresheafOfCategories.objEquiv (F ⋙ typeToCat)) (e.hom.functor.obj x.1)
+  let z := (PresheafOfCategories.objEquiv (F ⋙ typeToCat)) (e.hom.functor.obj x.val)
   have hz : z.1 = U := by
     dsimp [z]
-    exact (congrArg (fun (G : P ⥤ C) => G.obj x.1) e.hom.w).trans x.2
+    exact (congrArg (fun (G : P ⥤ C) => G.obj x.val) e.hom.w).trans x.property
   exact hz ▸ z.2.as
 
 private def objectOfPoint {C : Type u} [Category.{w, u} C]
@@ -160,7 +159,7 @@ private theorem pointOfObj_objectOfPoint {C : Type u} [Category.{w, u} C]
         ((e.inv.functor ⋙ e.hom.functor).obj qObj) qObj (𝟙 U) c hc)
   have hcodEq : q.obj qObj = U := rfl
   have hdom : z.1 = U := by
-    show (e.hom.functor.obj (e.inv.functor.obj qObj)).base = U
+    change (e.hom.functor.obj (e.inv.functor.obj qObj)).base = U
     exact hbaseEq
   have hfac : c.base = eqToHom hbaseEq ≫ eqToHom hcodEq.symm := by
     simpa only [q, presheafOfCategories, BasedCategory.ofFunctor,
@@ -180,7 +179,7 @@ private theorem pointOfObj_objectOfPoint {C : Type u} [Category.{w, u} C]
   have hcodMap : F.map (eqToHom hcodEq.symm).op aTarget = a := by
     have hcodEq' : hcodEq = rfl := Subsingleton.elim _ _
     rw [hcodEq']
-    show F.map (𝟙 (Opposite.op U)) a = a
+    change F.map (𝟙 (Opposite.op U)) a = a
     simp
   have hbaseEq_dom : hdom = hbaseEq := Subsingleton.elim _ _
   have hpts :
@@ -188,7 +187,7 @@ private theorem pointOfObj_objectOfPoint {C : Type u} [Category.{w, u} C]
         (e.hom.functor.obj (e.inv.functor.obj qObj))).2.as =
       F.map (eqToHom hbaseEq).op a := by
     rw [hpts₀, hfac, op_comp, Functor.map_comp]
-    show F.map (eqToHom hbaseEq).op
+    change F.map (eqToHom hbaseEq).op
         (F.map (eqToHom hcodEq.symm).op aTarget) = _
     rw [hcodMap]
   calc
@@ -225,7 +224,7 @@ private theorem objectOfPoint_pointOfObj_iso {C : Type u} [Category.{w, u} C]
     apply (PresheafOfCategories.objEquiv (F ⋙ typeToCat)).injective
     apply Sigma.ext
     · exact hz.symm
-    · show HEq (Discrete.mk (hz ▸ z.2.as)) z.2
+    · change HEq (Discrete.mk (hz ▸ z.2.as)) z.2
       let htype := congrArg (fun V : C => Discrete (F.obj (Opposite.op V))) hz
       have hcast : cast htype (Discrete.mk z.2.as) = Discrete.mk (hz ▸ z.2.as) := by
         apply Discrete.ext
@@ -242,14 +241,14 @@ private theorem objectOfPoint_pointOfObj_iso {C : Type u} [Category.{w, u} C]
     e.isHomLift_unitIso_inv_app x₀
   let x' := objectOfPoint (F := F) (p := p) e
     (pointOfObj (F := F) (p := p) (e := e) ⟨x₀, rfl⟩)
-  have hx' : x'.1 = e.inv.functor.obj (e.hom.functor.obj x₀) := by
+  have hx' : x'.val = e.inv.functor.obj (e.hom.functor.obj x₀) := by
     dsimp [x', objectOfPoint]
     congr 1
   exact ⟨by
-    let f : x'.1 ≅ x₀ := eqToIso hx' ≪≫ e.unitIso.symm.app x₀
+    let f : x'.val ≅ x₀ := eqToIso hx' ≪≫ e.unitIso.symm.app x₀
     have hfl : p.IsHomLift (𝟙 (p.obj x₀)) f.hom := by
       have hfac := IsHomLift.fac' p (𝟙 (p.obj x₀)) (e.unitIso.inv.app x₀)
-      apply IsHomLift.of_fac' p (𝟙 (p.obj x₀)) f.hom x'.2 rfl
+      apply IsHomLift.of_fac' p (𝟙 (p.obj x₀)) f.hom x'.property rfl
       dsimp [f]
       rw [Functor.map_comp, eqToHom_map, hfac]
       simp [eqToHom_trans]
@@ -273,19 +272,19 @@ private theorem pointOfObj_map_of_lift {C : Type u} [Category.{w, u} C]
     (e : StacksRepresentableCFG.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p)
     {V W : C} {x : p.Fiber V} {y : p.Fiber W}
-    (f : V ⟶ W) (g : x.1 ⟶ y.1) (hg : p.IsHomLift f g) :
+    (f : V ⟶ W) (g : x.val ⟶ y.val) (hg : p.IsHomLift f g) :
     pointOfObj (F := F) (p := p) (e := e) x =
       F.map f.op (pointOfObj (F := F) (p := p) (e := e) y) := by
   let zx := (PresheafOfCategories.objEquiv (F ⋙ typeToCat))
-    (e.hom.functor.obj x.1)
+    (e.hom.functor.obj x.val)
   let zy := (PresheafOfCategories.objEquiv (F ⋙ typeToCat))
-    (e.hom.functor.obj y.1)
+    (e.hom.functor.obj y.val)
   have hx : zx.1 = V := by
     dsimp [zx]
-    exact (congrArg (fun H : P ⥤ C => H.obj x.1) e.hom.w).trans x.2
+    exact (congrArg (fun H : P ⥤ C => H.obj x.val) e.hom.w).trans x.property
   have hy : zy.1 = W := by
     dsimp [zy]
-    exact (congrArg (fun H : P ⥤ C => H.obj y.1) e.hom.w).trans y.2
+    exact (congrArg (fun H : P ⥤ C => H.obj y.val) e.hom.w).trans y.property
   have hq : (presheafOfCategories (F ⋙ typeToCat)).p.IsHomLift f
       (e.hom.functor.map g) :=
     Functor.isHomLift_map_of_comp_eq e.hom.w f g
@@ -300,7 +299,7 @@ private theorem pointOfObj_map_of_lift {C : Type u} [Category.{w, u} C]
     change (e.hom.functor.map g).base = _ at h
     simpa [h₁, h₂, Category.assoc] using h
   have hval := (PresheafOfCategories.homEquiv (F ⋙ typeToCat)
-    (e.hom.functor.obj x.1) (e.hom.functor.obj y.1) (e.hom.functor.map g)).2
+    (e.hom.functor.obj x.val) (e.hom.functor.obj y.val) (e.hom.functor.map g)).2
   dsimp [PresheafOfCategories.homEquiv] at hval
   have hval'' : zx.2.as = F.map (eqToHom hx ≫ f ≫ eqToHom hy.symm).op zy.2.as := by
     rw [← hmap]
@@ -310,7 +309,7 @@ private theorem pointOfObj_map_of_lift {C : Type u} [Category.{w, u} C]
         (F.map f.op (F.map (eqToHom hy.symm).op zy.2.as)) := by
     simp only [op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
   have htransport := congrArg (fun z => hy ▸ z) (eqToHom_map_apply F hy.symm zy.2.as)
-  show hx ▸ zx.2.as = F.map f.op (hy ▸ zy.2.as)
+  change hx ▸ zx.2.as = F.map f.op (hy ▸ zy.2.as)
   calc
     hx ▸ zx.2.as = hx ▸ F.map (eqToHom hx).op
         (F.map f.op (F.map (eqToHom hy.symm).op zy.2.as)) := by
@@ -333,7 +332,7 @@ private theorem exists_homLift_of_point_eq {C : Type u} [Category.{w, u} C]
       (presheafOfCategories (F ⋙ typeToCat)).p)
     {V W : C} (x : p.Fiber V) (y : p.Fiber W) (f : V ⟶ W)
     (h : pointOfObj F p e x = F.map f.op (pointOfObj F p e y)) :
-    ∃ g : x.1 ⟶ y.1, p.IsHomLift f g := by
+    ∃ g : x.val ⟶ y.val, p.IsHomLift f g := by
   have hq : (presheafOfCategories (F ⋙ typeToCat)).p.IsFiberedInGroupoids := by
     apply Functor.IsFiberedInGroupoids.mk'
     intro U
@@ -345,14 +344,14 @@ private theorem exists_homLift_of_point_eq {C : Type u} [Category.{w, u} C]
           (F ⋙ typeToCat).toPseudofunctor' U)).asEquivalence.inverse
   have hp : p.IsFiberedInGroupoids :=
     StacksRepresentableCFG.isFiberedInGroupoids_of_equivalenceOver e hq
-  obtain ⟨x', g, hg⟩ := hp.exists_lift f y.1 y.2
+  obtain ⟨x', g, hg⟩ := hp.exists_lift f y.val y.property
   let xf : p.Fiber V := ⟨x', IsHomLift.domain_eq p f g⟩
   have hx : pointOfObj F p e xf = pointOfObj F p e x :=
     (pointOfObj_map_of_lift F p e f g hg).trans h.symm
   obtain ⟨α⟩ := fiberIso_of_point_eq F p e x xf hx.symm
-  have hα : p.IsHomLift (𝟙 V) α.hom.1 := α.hom.2
-  refine ⟨α.hom.1 ≫ g, ?_⟩
-  simpa using (inferInstance : p.IsHomLift (𝟙 V ≫ f) (α.hom.1 ≫ g))
+  have hα : p.IsHomLift (𝟙 V) α.hom.val := α.hom.property
+  refine ⟨α.hom.val ≫ g, ?_⟩
+  simpa using (inferInstance : p.IsHomLift (𝟙 V ≫ f) (α.hom.val ≫ g))
 
 /-- View an object over `U.left` as an object over `U` in the slice category.
 This is the canonical functor from the site over a base object to the slice of
@@ -511,12 +510,12 @@ private theorem exists_twoFibreProduct_morphism
     (hG : G ⋙ pY = q) (hH : H ⋙ pY = pX) (hY : pY.IsFiberedInGroupoids)
     (z : TwoFibreProductOver q pX pY G H)
     {W T : D} (f : z.x ⟶ W) (j : W ⟶ T)
-    (x' : pX.Fiber (q.obj W)) (b : z.y ⟶ x'.1)
+    (x' : pX.Fiber (q.obj W)) (b : z.y ⟶ x'.val)
     (hb : pX.IsHomLift (q.map f) b)
-    (γ : H.obj x'.1 ⟶ G.obj T) (hγ : pY.IsHomLift (q.map j) γ)
+    (γ : H.obj x'.val ⟶ G.obj T) (hγ : pY.IsHomLift (q.map j) γ)
     (hsq : H.map b ≫ γ = z.iso.inv ≫ G.map (f ≫ j)) :
     ∃ (z' : TwoFibreProductOver q pX pY G H) (a : z ⟶ z'),
-      ∃ hx : z'.x = W, z'.y = x'.1 ∧ a.a = f ≫ eqToHom hx.symm := by
+      ∃ hx : z'.x = W, z'.y = x'.val ∧ a.a = f ≫ eqToHom hx.symm := by
   have hg : pY.IsHomLift (q.map j) (G.map j) :=
     Functor.isHomLift_map_of_comp_eq hG (q.map j) j
   have : pY.IsStronglyCartesian (q.map j) γ :=
@@ -525,7 +524,7 @@ private theorem exists_twoFibreProduct_morphism
     hY.isStronglyCartesian_homLift (q.map j) (G.map j)
   obtain ⟨η, hη, hηfac⟩ := exists_iso_isHomLift_id_comp_eq pY (f := q.map j) γ (G.map j)
   let z' : TwoFibreProductOver q pX pY G H :=
-    ⟨q.obj W, W, x'.1, rfl, x'.2, η, hη⟩
+    ⟨q.obj W, W, x'.val, rfl, x'.property, η, hη⟩
   have hbase : z.base = q.obj z.x := z.hx.symm
   have hHb : pY.IsHomLift (q.map f) (H.map b) :=
     Functor.isHomLift_map_of_comp_eq hH (q.map f) b
@@ -560,13 +559,13 @@ private lemma over_map_apply_heq {C : Type*} [Category C] {U V W : C}
 
 variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (U : AlgebraicGeometry.BigFppfOver B S hS)
-  (F : (AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-  (X : AlgebraicGeometry.SpacesOverSmallerBase B U.left.1 S U.left.2 hS U.hom)
-  (ι : X.1.left ≅ (OverShriek.relocalizePresheafFunctor U.hom).obj F)
-  (hι : ∀ W t, X.1.hom.app W (ι.inv.app W t) = Over.homMk t.1.1 t.2)
+  (F : (AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+  (X : AlgebraicGeometry.SpacesOverSmallerBase B U.left.obj S U.left.property hS U.hom)
+  (ι : X.obj.left ≅ (OverShriek.relocalizePresheafFunctor U.hom).obj F)
+  (hι : ∀ W t, X.obj.hom.app W (ι.inv.app W t) = Over.homMk t.val.1 t.property)
 
 private def sectionPoint {V : AlgebraicGeometry.BigFppfOver B S hS} (a : V ⟶ U)
-    (t : F.obj (op (Over.mk a.left))) : X.1.left.obj (op V) :=
+    (t : F.obj (op (Over.mk a.left))) : X.obj.left.obj (op V) :=
   ι.inv.app (op V) ⟨⟨a.left, t⟩, a.w⟩
 
 private lemma sectionPoint_injective {V : AlgebraicGeometry.BigFppfOver B S hS} (a : V ⟶ U) :
@@ -578,12 +577,12 @@ private lemma sectionPoint_injective {V : AlgebraicGeometry.BigFppfOver B S hS} 
 
 include hι in
 private lemma sectionPoint_surjective {V : AlgebraicGeometry.BigFppfOver B S hS} (a : V ⟶ U)
-    (s : X.1.left.obj (op V)) (hs : X.1.hom.app (op V) s = a) :
+    (s : X.obj.left.obj (op V)) (hs : X.obj.hom.app (op V) s = a) :
     ∃ t, sectionPoint B S hS U F X ι a t = s := by
   let r := ι.hom.app (op V) s
-  have hr : X.1.hom.app (op V) s = Over.homMk r.1.1 r.2 := by
+  have hr : X.obj.hom.app (op V) s = Over.homMk r.val.1 r.property := by
     simpa [r] using hι (op V) r
-  have heq : r.1.1 = a.left := congrArg Over.Hom.left (hr.symm.trans hs)
+  have heq : r.val.1 = a.left := congrArg Over.Hom.left (hr.symm.trans hs)
   have herr : ∃ t : F.obj (op (Over.mk a.left)),
       r = (⟨⟨a.left, t⟩, a.w⟩ :
         ((OverShriek.relocalizePresheafFunctor U.hom).obj F).obj (op V)) := by
@@ -599,7 +598,7 @@ private lemma sectionPoint_surjective {V : AlgebraicGeometry.BigFppfOver B S hS}
 
 private noncomputable def sectionPointEquiv {V : AlgebraicGeometry.BigFppfOver B S hS} (a : V ⟶ U) :
     F.obj (op (Over.mk a.left)) ≃
-      {s : X.1.left.obj (op V) // X.1.hom.app (op V) s = a} := by
+      {s : X.obj.left.obj (op V) // X.obj.hom.app (op V) s = a} := by
   refine Equiv.ofBijective (fun t => ⟨sectionPoint B S hS U F X ι a t, ?_⟩) ⟨?_, ?_⟩
   · exact hι (op V) _
   · intro t s h
@@ -610,7 +609,7 @@ private noncomputable def sectionPointEquiv {V : AlgebraicGeometry.BigFppfOver B
 
 private noncomputable def sectionFiberIso (V : AlgebraicGeometry.BigFppfOver B S hS) (a : V ⟶ U) :
     (Over.post (AlgebraicGeometry.BigFppfOver.forget B S hS) ⋙ Over.map a.left).op ⋙ F ≅
-      AlgebraicGeometry.sectionFiber B S hS X.1.hom V a :=
+      AlgebraicGeometry.sectionFiber B S hS X.obj.hom V a :=
   NatIso.ofComponents (fun W => (sectionPointEquiv B S hS U F X ι hι
     (W.unop.hom ≫ a)).toIso) (by
       intro W Z f
@@ -621,7 +620,7 @@ private noncomputable def sectionFiberIso (V : AlgebraicGeometry.BigFppfOver B S
           ((Over.map a.left).map
             ((Over.post (AlgebraicGeometry.BigFppfOver.forget B S hS)).map f.unop)).op t⟩,
           (Z.unop.hom ≫ a).w⟩ =
-        X.1.left.map f.unop.left.op (ι.inv.app (op W.unop.left)
+        X.obj.left.map f.unop.left.op (ι.inv.app (op W.unop.left)
           ⟨⟨(W.unop.hom ≫ a).left, t⟩, (W.unop.hom ≫ a).w⟩)
       have h := NatTrans.naturality_apply ι.inv f.unop.left.op
         (⟨⟨(W.unop.hom ≫ a).left, t⟩, (W.unop.hom ≫ a).w⟩ :
@@ -643,7 +642,7 @@ diagram over the sections at the limit, once the structural morphism of the repr
 relatively limit preserving. Both halves of the descent -- surjectivity and injectivity -- are
 read off this one colimit. -/
 private theorem nonempty_isColimit_of_relativelyLimitPreserving
-    (hrel : AlgebraicGeometry.RelativelyLimitPreserving.{u, u, max u v w, max u w} B S hS X.1.hom)
+    (hrel : AlgebraicGeometry.RelativelyLimitPreserving.{u, u, max u v w, max u w} B S hS X.obj.hom)
     {I : Type (max u v w)} [Category.{max u w} I] [IsCofiltered I]
     (D : I ⥤ Over U.left) (c : Cone D)
     (hc : IsLimit ((Over.forget U.left ⋙ B.inclusion).mapCone c))
@@ -652,17 +651,17 @@ private theorem nonempty_isColimit_of_relativelyLimitPreserving
     Nonempty (IsColimit (F.mapCocone c.op)) := by
   let E := nestedOverToOver U
   let R := Over.post (AlgebraicGeometry.BigFppfOver.forget B S hS) ⋙ Over.map (𝟙 U.left)
-  let Q := AlgebraicGeometry.sectionFiber B S hS X.1.hom U (𝟙 U)
+  let Q := AlgebraicGeometry.sectionFiber B S hS X.obj.hom U (𝟙 U)
   have hER : E ⋙ R = 𝟭 (Over U.left) := by
     refine CategoryTheory.Functor.ext (fun W => ?_) ?_
-    · show Over.mk (W.hom ≫ 𝟙 U.left) = W
+    · change Over.mk (W.hom ≫ 𝟙 U.left) = W
       simp only [Category.comp_id]
       rfl
     · intro W W' f
       apply Over.OverMorphism.ext
       simp [E, R, nestedOverToOver, nestedOverObject]
   have hFR : E.op ⋙ R.op ⋙ F = F := by
-    show (E ⋙ R).op ⋙ F = F
+    change (E ⋙ R).op ⋙ F = F
     rw [hER]
     rfl
   let e : F ≅ E.op ⋙ Q := eqToIso hFR.symm ≪≫
@@ -683,7 +682,7 @@ private theorem nonempty_isColimit_of_relativelyLimitPreserving
 
 include hι in
 private theorem exists_stage_of_relativelyLimitPreserving
-    (hrel : AlgebraicGeometry.RelativelyLimitPreserving.{u, u, max u v w, max u w} B S hS X.1.hom)
+    (hrel : AlgebraicGeometry.RelativelyLimitPreserving.{u, u, max u v w, max u w} B S hS X.obj.hom)
     {I : Type (max u v w)} [Category.{max u w} I] [IsCofiltered I]
     (D : I ⥤ Over U.left) (c : Cone D)
     (hc : IsLimit ((Over.forget U.left ⋙ B.inclusion).mapCone c))
@@ -705,9 +704,9 @@ private theorem exists_stage_of_limitPreservingOnObjects
     (hlim : AlgebraicGeometry.BigFppfOver.IsLimitPreservingOnObjects.{u, max u v w, max u w}
       B S hS 𝒳 𝒴 p)
     (U : AlgebraicGeometry.BigFppfOver B S hS)
-    (y : AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (F : (AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor p))
@@ -729,36 +728,36 @@ private theorem exists_stage_of_limitPreservingOnObjects
       (CatFiberedInGroupoids.homFunctor p)) e t
   let i₀ : I := Classical.choice (IsCofiltered.nonempty : Nonempty I)
   let T := AlgebraicGeometry.BigAffineFppf.inclusion B S hS
-  have hzbase : z₀.1.base = (Over.map U.hom).obj z₀.1.x := z₀.1.hx.symm
-  have hxobj : z₀.1.x = c₀.pt := by
-    simpa [TwoFibreProductOver.fst] using z₀.2
-  have hbase : z₀.1.base = T.obj caff.pt := by
+  have hzbase : z₀.val.base = (Over.map U.hom).obj z₀.val.x := z₀.val.hx.symm
+  have hxobj : z₀.val.x = c₀.pt := by
+    simpa [TwoFibreProductOver.fst] using z₀.property
+  have hbase : z₀.val.base = T.obj caff.pt := by
     rw [hzbase, hxobj]
     rfl
-  have hx₀ : 𝒳.val.p.obj z₀.1.y = T.obj caff.pt := z₀.1.hy.trans hbase
+  have hx₀ : 𝒳.val.p.obj z₀.val.y = T.obj caff.pt := z₀.val.hy.trans hbase
   have hyᵢ : 𝒴.val.p.obj (y.obj (D₀.obj i₀)) = T.obj (Daff.obj i₀) := by
     have hh := congrArg (fun g : _ ⥤ _ => g.obj (D₀.obj i₀)) hy
     have hd : (Over.map U.hom).obj (D₀.obj i₀) = T.obj (Daff.obj i₀) := by
       rfl
     simpa [Functor.comp_obj] using hh.trans hd
-  let x₀ : 𝒳.val.p.Fiber (T.obj caff.pt) := ⟨z₀.1.y, hx₀⟩
+  let x₀ : 𝒳.val.p.Fiber (T.obj caff.pt) := ⟨z₀.val.y, hx₀⟩
   let yᵢ : 𝒴.val.p.Fiber (T.obj (Daff.obj i₀)) :=
     ⟨y.obj (D₀.obj i₀), hyᵢ⟩
   let leg := c₀.π.app i₀
   let leg' := eqToHom hxobj ≫ leg
-  let gamma : (CatFiberedInGroupoids.homFunctor p).obj x₀.1 ⟶ yᵢ.1 :=
-    z₀.1.iso.inv ≫ y.map leg'
+  let gamma : (CatFiberedInGroupoids.homFunctor p).obj x₀.val ⟶ yᵢ.val :=
+    z₀.val.iso.inv ≫ y.map leg'
   let gbase := T.map (caff.π.app i₀)
   have hyMap : 𝒴.val.p.IsHomLift ((Over.map U.hom).map leg') (y.map leg') :=
     Functor.isHomLift_map_of_comp_eq hy ((Over.map U.hom).map leg') leg'
-  have : 𝒴.val.p.IsHomLift (𝟙 z₀.1.base) z₀.1.iso.hom := z₀.1.vertical
-  have hIsoInv : 𝒴.val.p.IsHomLift (𝟙 z₀.1.base) z₀.1.iso.inv :=
-    IsHomLift.lift_id_inv 𝒴.val.p z₀.1.base z₀.1.iso
+  have : 𝒴.val.p.IsHomLift (𝟙 z₀.val.base) z₀.val.iso.hom := z₀.val.vertical
+  have hIsoInv : 𝒴.val.p.IsHomLift (𝟙 z₀.val.base) z₀.val.iso.inv :=
+    IsHomLift.lift_id_inv 𝒴.val.p z₀.val.base z₀.val.iso
   have hMap' : 𝒴.val.p.IsHomLift
-      (eqToHom z₀.1.hx.symm ≫ (Over.map U.hom).map leg') (y.map leg') := by
+      (eqToHom z₀.val.hx.symm ≫ (Over.map U.hom).map leg') (y.map leg') := by
     infer_instance
   have hbaseMap : eqToHom hbase ≫ gbase =
-      eqToHom z₀.1.hx.symm ≫ (Over.map U.hom).map leg' := by
+      eqToHom z₀.val.hx.symm ≫ (Over.map U.hom).map leg' := by
     apply Over.OverMorphism.ext
     simp only [Over.comp_left, Over.eqToHom_left]
     dsimp [gbase, leg', leg, T, caff, Daff,
@@ -771,14 +770,14 @@ private theorem exists_stage_of_limitPreservingOnObjects
       exact hMap'
     have h3 : 𝒴.val.p.IsHomLift gbase (y.map leg') :=
       (IsHomLift.lift_eqToHom_comp_iff 𝒴.val.p gbase (y.map leg') hbase).1 h2
-    show 𝒴.val.p.IsHomLift gbase (z₀.1.iso.inv ≫ y.map leg')
-    exact IsHomLift.comp_lift_id_left' 𝒴.val.p z₀.1.base z₀.1.iso.inv gbase (y.map leg')
+    change 𝒴.val.p.IsHomLift gbase (z₀.val.iso.inv ≫ y.map leg')
+    exact IsHomLift.comp_lift_id_left' 𝒴.val.p z₀.val.base z₀.val.iso.inv gbase (y.map leg')
   have hgammaSC : 𝒴.val.p.IsStronglyCartesian gbase gamma :=
     𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift gbase gamma
   rcases hlim I Daff caff hcaff i₀ yᵢ x₀ gamma hgammaSC with
     ⟨i', j, x', xU, δ, β, γ', hδ, hβ, hβiso, hγ', hsq⟩
-  let b : z₀.1.y ⟶ x'.1 := inv β ≫ δ
-  let f₀ : z₀.1.x ⟶ D₀.obj i' := eqToHom hxobj ≫ c₀.π.app i'
+  let b : z₀.val.y ⟶ x'.val := inv β ≫ δ
+  let f₀ : z₀.val.x ⟶ D₀.obj i' := eqToHom hxobj ≫ c₀.π.app i'
   have hb : 𝒳.val.p.IsHomLift ((Over.map U.hom).map f₀) b := by
     have : 𝒳.val.p.IsHomLift (𝟙 (T.obj caff.pt)) (asIso β).hom := hβ
     have hβinv : 𝒳.val.p.IsHomLift (𝟙 (T.obj caff.pt)) (inv β) :=
@@ -797,7 +796,7 @@ private theorem exists_stage_of_limitPreservingOnObjects
   have hg : 𝒴.val.p.IsHomLift ((Over.map U.hom).map (D₀.map j)) γ' :=
     hγ'.toIsHomLift
   have hsquare : (CatFiberedInGroupoids.homFunctor p).map b ≫ γ' =
-      z₀.1.iso.inv ≫ y.map (f₀ ≫ D₀.map j) := by
+      z₀.val.iso.inv ≫ y.map (f₀ ≫ D₀.map j) := by
     dsimp [b]
     rw [Functor.map_comp, Category.assoc, hsq]
     simp only [← Category.assoc, ← Functor.map_comp, IsIso.inv_hom_id]
@@ -806,7 +805,7 @@ private theorem exists_stage_of_limitPreservingOnObjects
     simp
   obtain ⟨z', a', hz', _, ha'⟩ := exists_twoFibreProduct_morphism
     (Over.map U.hom) 𝒳.val.p 𝒴.val.p y (CatFiberedInGroupoids.homFunctor p)
-    hy p.hom.w 𝒴.isFiberedInGroupoids z₀.1 f₀ (D₀.map j)
+    hy p.hom.w 𝒴.isFiberedInGroupoids z₀.val f₀ (D₀.map j)
     x' b hb γ' hg hsquare
   let zf : (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
       (CatFiberedInGroupoids.homFunctor p)).Fiber (D₀.obj i') := ⟨z', hz'⟩
@@ -864,7 +863,7 @@ private theorem holdsOnEveryEtaleChart_spacesOverSmallerBase_iff
     (F : (AlgebraicGeometry.BigFppfOver B W hW)ᵒᵖ ⥤ Type u)
     (hF : AlgebraicGeometry.IsAlgebraicSpace B W hW F) :
     AlgebraicGeometry.Space.HoldsOnEveryEtaleChart B S hS P
-        (((AlgebraicGeometry.spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom) ↔
+        (((AlgebraicGeometry.spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom) ↔
       AlgebraicGeometry.Space.HoldsOnEveryEtaleChart B W hW P
         (AlgebraicGeometry.Space.toYonedaId B W hW F) := by
   rw [← AlgebraicGeometry.Space.holdsOnEveryEtaleChart_iso_comp_iff B S hS P
@@ -888,10 +887,10 @@ theorem isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation
     (hp : AlgebraicGeometry.Stack.IsRepresentableByAlgebraicSpaces B S hS p.hom) :
     AlgebraicGeometry.BigFppfOver.IsLimitPreservingOnObjects.{u, u, u} B S hS 𝒳 𝒴 p ↔
       ∀ (U : AlgebraicGeometry.BigFppfOver B S hS)
-        (y : AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+        (y : AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : AlgebraicGeometry.IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : AlgebraicGeometry.IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor p))
@@ -899,14 +898,14 @@ theorem isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation
         AlgebraicGeometry.Space.IsLocallyOfFinitePresentation B S hS
           (AlgebraicGeometry.algebraicSpaceMap B S hS U
             ((AlgebraicGeometry.spacesOverSmallerBaseFunctor
-              B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+              B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom := by
   constructor
   · intro hlim U y hy F hF ⟨e⟩
-    have hfp : AlgebraicGeometry.Space.IsLocallyOfFinitePresentation B U.left.1 U.left.2
-        (AlgebraicGeometry.Space.toYonedaId B U.left.1 U.left.2 F) := by
+    have hfp : AlgebraicGeometry.Space.IsLocallyOfFinitePresentation B U.left.obj U.left.property
+        (AlgebraicGeometry.Space.toYonedaId B U.left.obj U.left.property F) := by
       apply AlgebraicGeometry.Space.isLocallyOfFinitePresentation_of_affineLimit_surjective
-        B U.left.1 U.left.2 hF
-        (AlgebraicGeometry.isAlgebraicSpace_yoneda B U.left.1 U.left.2 _)
+        B U.left.obj U.left.property hF
+        (AlgebraicGeometry.isAlgebraicSpace_yoneda B U.left.obj U.left.property _)
       intro I _ _ D c hc hD hpt t t' _
       obtain ⟨i, s, hs⟩ := exists_stage_of_limitPreservingOnObjects.{u, u, u}
         B S hS 𝒳 𝒴 p hlim U y hy F e D c hc hD hpt t
@@ -917,7 +916,7 @@ theorem isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation
         have hf : Over.Hom.left f = (D.obj j.unop).hom := by simpa using Over.w f
         have hg : Over.Hom.left g = (D.obj j.unop).hom := by simpa using Over.w g
         rw [hf, hg]
-    exact (holdsOnEveryEtaleChart_spacesOverSmallerBase_iff B U.left.1 S U.left.2 hS U.hom
+    exact (holdsOnEveryEtaleChart_spacesOverSmallerBase_iff B U.left.obj S U.left.property hS U.hom
       (@AlgebraicGeometry.LocallyOfFinitePresentation.{u}) F hF).2 hfp
   · intro hlp I _ _ D c hc i yi x γ hγ
     have : 𝒴.val.p.IsFibered := 𝒴.isFiberedInGroupoids.isFibered
@@ -930,13 +929,13 @@ theorem isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation
     let E := nestedOverToOver U
     let y := E ⋙ cy.sliceFunctor yi
     have hy : y ⋙ 𝒴.val.p = q := by
-      show E ⋙ cy.sliceFunctor yi ⋙ 𝒴.val.p = q
+      change E ⋙ cy.sliceFunctor yi ⋙ 𝒴.val.p = q
       rw [Functor.ChoiceOfPullbacks.sliceFunctor_comp]
       rfl
     obtain ⟨F, hF, ⟨e⟩⟩ := hp U y hy
     let X := (AlgebraicGeometry.spacesOverSmallerBaseFunctor
-      B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩
-    have hrel : AlgebraicGeometry.RelativelyLimitPreserving.{u, u, u, u} B S hS X.1.hom :=
+      B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩
+    have hrel : AlgebraicGeometry.RelativelyLimitPreserving.{u, u, u, u} B S hS X.obj.hom :=
       AlgebraicGeometry.relativelyLimitPreserving_of_isLocallyOfFinitePresentation B S hS
         X.property (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (Over.mk U.hom))
         (hlp U y hy F hF ⟨e⟩)
@@ -949,7 +948,7 @@ theorem isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation
       fun j => (D.obj j.left).property
     have hpt₀ : IsAffine ((Over.forget U.left ⋙ B.inclusion).obj c₀.pt) := c.pt.property
     have hbase₀ : q.obj c₀.pt = cs.pt := by
-      show Over.mk ((cs.π.app i).left ≫ U.hom) = cs.pt
+      change Over.mk ((cs.π.app i).left ≫ U.hom) = cs.pt
       rw [(cs.π.app i).w]
       rfl
     let k₀ := (E.obj c₀.pt).hom
@@ -966,32 +965,32 @@ theorem isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation
       𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift k₀ γ
     obtain ⟨η, hη, hηfac⟩ := exists_iso_isHomLift_id_comp_eq 𝒴.val.p (f := k₀) γ (cy.map k₀ yi)
     let z : TwoFibreProductOver q 𝒳.val.p 𝒴.val.p y (CatFiberedInGroupoids.homFunctor p) :=
-      ⟨q.obj c₀.pt, c₀.pt, x.1, rfl, x.2.trans hbase₀.symm, η, hη⟩
+      ⟨q.obj c₀.pt, c₀.pt, x.val, rfl, x.property.trans hbase₀.symm, η, hη⟩
     let P := TwoFibreProductOver.fst q 𝒳.val.p 𝒴.val.p y (CatFiberedInGroupoids.homFunctor p)
     let zf : P.Fiber c₀.pt := ⟨z, rfl⟩
     obtain ⟨j, t', ht'⟩ := exists_stage_of_relativelyLimitPreserving.{u, u, u}
       B S hS U F X ((AlgebraicGeometry.spacesOverSmallerBaseFunctorForgetIso
-          B U.left.1 S U.left.2 hS U.hom).app ⟨F, hF⟩)
+          B U.left.obj S U.left.property hS U.hom).app ⟨F, hF⟩)
       (AlgebraicGeometry.spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-        B U.left.1 S U.left.2 hS U.hom ⟨F, hF⟩) hrel
+        B U.left.obj S U.left.property hS U.hom ⟨F, hF⟩) hrel
       D₀ c₀ hc₀ hD₀ hpt₀ (pointOfObj F P e zf)
     let zf' := objectOfPoint F P e t'
     obtain ⟨a, ha⟩ := exists_homLift_of_point_eq F P e zf zf' (c₀.π.app j) (by
       rw [pointOfObj_objectOfPoint]
       exact ht'.symm)
-    have hz' : zf'.1.x = D₀.obj j := zf'.2
+    have hz' : zf'.val.x = D₀.obj j := zf'.property
     have hbase' : q.obj (D₀.obj j) = Ds.obj j.left := by
-      show Over.mk ((Ds.map j.hom).left ≫ U.hom) = Ds.obj j.left
+      change Over.mk ((Ds.map j.hom).left ≫ U.hom) = Ds.obj j.left
       rw [(Ds.map j.hom).w]
       rfl
-    have hzbase : zf'.1.base = Ds.obj j.left :=
-      zf'.1.hx.symm.trans ((congrArg q.obj hz').trans hbase')
+    have hzbase : zf'.val.base = Ds.obj j.left :=
+      zf'.val.hx.symm.trans ((congrArg q.obj hz').trans hbase')
     let x' : 𝒳.val.p.Fiber (T.obj (D.obj j.left)) :=
-      ⟨zf'.1.y, zf'.1.hy.trans hzbase⟩
+      ⟨zf'.val.y, zf'.val.hy.trans hzbase⟩
     have habase : a.hbase = eqToHom hbase₀ ≫ cs.π.app j.left ≫ eqToHom hzbase.symm := by
       rw [a.hbase_eq]
       have haa := IsHomLift.fac' P (c₀.π.app j) a
-      change a.a = eqToHom zf.2 ≫ c₀.π.app j ≫ eqToHom zf'.2.symm at haa
+      change a.a = eqToHom zf.property ≫ c₀.π.app j ≫ eqToHom zf'.property.symm at haa
       rw [haa]
       apply Over.OverMorphism.ext
       simp only [Over.comp_left, Over.eqToHom_left]
@@ -1002,33 +1001,32 @@ theorem isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation
           (eqToHom hbase₀.symm ≫ a.hbase ≫ eqToHom hzbase) a.b := inferInstance
       rw [habase] at hh
       simpa [cs, Ds] using hh
-    let k' := (E.obj zf'.1.x).hom
-    let γ' := zf'.1.iso.inv ≫ cy.map k' yi
+    let k' := (E.obj zf'.val.x).hom
+    let γ' := zf'.val.iso.inv ≫ cy.map k' yi
     have hγ' : 𝒴.val.p.IsHomLift (T.map (D.map j.hom)) γ' := by
-      have hiv : 𝒴.val.p.IsHomLift (𝟙 zf'.1.base) zf'.1.iso.inv := by
-        have := zf'.1.vertical
-        exact IsHomLift.lift_id_inv 𝒴.val.p zf'.1.base zf'.1.iso
+      have hiv : 𝒴.val.p.IsHomLift (𝟙 zf'.val.base) zf'.val.iso.inv := by
+        have := zf'.val.vertical
+        exact IsHomLift.lift_id_inv 𝒴.val.p zf'.val.base zf'.val.iso
       have hmap : 𝒴.val.p.IsHomLift
-          (eqToHom zf'.1.hx.symm ≫ k') (cy.map k' yi) := inferInstance
+          (eqToHom zf'.val.hx.symm ≫ k') (cy.map k' yi) := inferInstance
       have hh : 𝒴.val.p.IsHomLift
-          (eqToHom zf'.1.hx.symm ≫ k') γ' := by
+          (eqToHom zf'.val.hx.symm ≫ k') γ' := by
         simpa using (inferInstance : 𝒴.val.p.IsHomLift
-          (𝟙 zf'.1.base ≫ (eqToHom zf'.1.hx.symm ≫ k')) γ')
-      have hb : eqToHom hzbase ≫ Ds.map j.hom = eqToHom zf'.1.hx.symm ≫ k' := by
+          (𝟙 zf'.val.base ≫ (eqToHom zf'.val.hx.symm ≫ k')) γ')
+      have hb : eqToHom hzbase ≫ Ds.map j.hom = eqToHom zf'.val.hx.symm ≫ k' := by
         have hk' : k' = q.map (eqToHom hz') ≫ (E.obj (D₀.obj j)).hom :=
           (E.map (eqToHom hz')).w.symm
         have hstage : (E.obj (D₀.obj j)).hom = eqToHom hbase' ≫ Ds.map j.hom := by
           apply Over.OverMorphism.ext
           simp [E, nestedOverToOver, nestedOverObject, D₀]
-          rfl
         rw [hk', hstage]
         simp only [eqToHom_map, ← Category.assoc, eqToHom_trans]
       rw [← hb] at hh
       simpa [Ds, U] using hh
     have hsq : (CatFiberedInGroupoids.homFunctor p).map a.b ≫ γ' = γ := by
-      have hw : (CatFiberedInGroupoids.homFunctor p).map a.b ≫ zf'.1.iso.inv =
+      have hw : (CatFiberedInGroupoids.homFunctor p).map a.b ≫ zf'.val.iso.inv =
           z.iso.inv ≫ y.map a.a := by
-        rw [← cancel_mono zf'.1.iso.hom]
+        rw [← cancel_mono zf'.val.iso.hom]
         simpa [Category.assoc] using congrArg (z.iso.inv ≫ ·) a.w.symm
       dsimp [γ']
       rw [← Category.assoc, hw, Category.assoc]
@@ -1036,9 +1034,9 @@ theorem isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation
         Functor.ChoiceOfPullbacks.sliceFunctor_map_fac cy yi (E.map a.a)
       rw [hfac, ← hηfac]
       simp [z]
-    refine ⟨j.left, j.hom, x', x, a.b, 𝟙 x.1, γ', ?_, ?_, inferInstance, ?_, ?_⟩
+    refine ⟨j.left, j.hom, x', x, a.b, 𝟙 x.val, γ', ?_, ?_, inferInstance, ?_, ?_⟩
     · exact 𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift _ _
-    · exact IsHomLift.id x.2
+    · exact IsHomLift.id x.property
     · exact 𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift _ _
     · simpa using hsq
 

@@ -196,7 +196,7 @@ noncomputable def representedSmallEtaleModuleRestrictionAdjunction (U : BigFppfO
 
 /-- The unit of `AlgebraicGeometry.Space.representedSmallEtaleModuleRestrictionAdjunction` is an
 isomorphism: it is the unit of an adjoint equivalence. -/
-instance isIso_unit_representedSmallEtaleModuleRestrictionAdjunction (U : BigFppfOver B S hS) :
+theorem isIso_unit_representedSmallEtaleModuleRestrictionAdjunction (U : BigFppfOver B S hS) :
     IsIso (representedSmallEtaleModuleRestrictionAdjunction B S hS U).unit :=
   inferInstanceAs (IsIso (representedSmallEtaleModuleEquivalence B S hS U).symm.unit)
 

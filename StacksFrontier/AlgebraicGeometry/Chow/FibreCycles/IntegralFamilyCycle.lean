@@ -56,7 +56,7 @@ theorem schemeDeltaDimension_of_relativeDimension_genericPoints (C : ChowSituati
     {Z : Scheme.{u}} (q : Z ⟶ C.S) [LocallyOfFiniteType q] [IrreducibleSpace (Z : Type u)]
     (m : ℤ)
     (h : ∀ ξ : genericPoints (Z : Type u),
-      relativeDimension C.dimensionFunction q ξ.1 = m) :
+      relativeDimension C.dimensionFunction q ξ.val = m) :
     schemeDeltaDimension C q = ((m : ℤ) : EInt) := by
   have hmem : genericPoint (Z : Type u) ∈ genericPoints (Z : Type u) := by
     rw [genericPoints_eq_singleton]
@@ -74,28 +74,28 @@ members bound the supports of the summands, which gives local finiteness of the 
 theorem exists_integralFamilyCycle (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
     [LocallyOfFiniteType p] (k : ℤ) {J : Type u} (W : J → X.IdealSheafData)
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X)) (n : J → ℤ) :
-    ∃ β : CycleGroup C p k, ∀ x : X, β.1 x =
-      ∑ᶠ j : J, n j * (cycleAssociatedToClosedSubscheme C p (W j).subschemeι k).1 x := by
+    ∃ β : CycleGroup C p k, ∀ x : X, β.val x =
+      ∑ᶠ j : J, n j * (cycleAssociatedToClosedSubscheme C p (W j).subschemeι k).val x := by
   let c := fun j ↦ cycleAssociatedToClosedSubscheme C p (W j).subschemeι k
-  have hsub : ∀ j, Function.support (fun x ↦ n j * (c j).1 x) ⊆ ((W j).support : Set X) := by
+  have hsub : ∀ j, Function.support (fun x ↦ n j * (c j).val x) ⊆ ((W j).support : Set X) := by
     intro j x hx
     have h := support_cycleAssociatedToClosedSubscheme_subset C p (W j).subschemeι k
       (right_ne_zero_of_mul hx)
     rwa [Scheme.IdealSheafData.range_subschemeι] at h
-  have hlfs : ∀ j, LocallyFiniteSupport (fun x ↦ n j * (c j).1 x) := by
+  have hlfs : ∀ j, LocallyFiniteSupport (fun x ↦ n j * (c j).val x) := by
     intro j z
-    obtain ⟨t, ht, hfin⟩ := (c j).1.locallyFiniteSupport z
+    obtain ⟨t, ht, hfin⟩ := (c j).val.locallyFiniteSupport z
     exact ⟨t, ht, hfin.subset (Set.inter_subset_inter_right _ fun x hx ↦
       right_ne_zero_of_mul hx)⟩
   have hloc := locallyFiniteSupport_finsum_of_locallyFinite
-    (fun j ↦ ((W j).support : Set X)) hLocal (fun j x ↦ n j * (c j).1 x) hsub hlfs
-  refine ⟨⟨⟨fun x ↦ ∑ᶠ j : J, n j * (c j).1 x, by simp, fun z _ ↦ hloc z⟩, ?_⟩, fun _ ↦ rfl⟩
+    (fun j ↦ ((W j).support : Set X)) hLocal (fun j x ↦ n j * (c j).val x) hsub hlfs
+  refine ⟨⟨⟨fun x ↦ ∑ᶠ j : J, n j * (c j).val x, by simp, fun z _ ↦ hloc z⟩, ?_⟩, fun _ ↦ rfl⟩
   intro Z hZ
-  obtain ⟨j, hj⟩ : ∃ j, n j * (c j).1 Z.isIrreducible.genericPoint ≠ 0 := by
+  obtain ⟨j, hj⟩ : ∃ j, n j * (c j).val Z.isIrreducible.genericPoint ≠ 0 := by
     by_contra h
     simp only [not_exists, not_not] at h
     exact hZ (finsum_eq_zero_of_forall_eq_zero h)
-  exact (mem_cyclesOfDimension C p k _).1 (c j).2 Z (right_ne_zero_of_mul hj)
+  exact (mem_cyclesOfDimension C p k _).1 (c j).property Z (right_ne_zero_of_mul hj)
 
 end Stacks.Chow
 

@@ -125,7 +125,7 @@ its degree: the two definitions have the same body. -/
 theorem invertibleCurveDegree_eq_divisorInvertibleDegree (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
     (D : X.IdealSheafData)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (modulesInvertibleSheaf D)] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (modulesInvertibleSheaf D)] :
     invertibleCurveDegree k f hdim (modulesInvertibleSheaf D) =
       divisorInvertibleDegree k f D := rfl
 
@@ -178,7 +178,7 @@ theorem divisorInvertibleDegree_mul (k : Type u) [Field k] {X : Scheme.{u}}
   have := hD
   have := hD'
   have : IsEffectiveCartierDivisor (D * D') := isEffectiveCartierDivisor_mul _ _ hD hD'
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (sumSheaf D D') :=
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (sumSheaf D D') :=
     isInvertible_sumSheaf D D'
   have hsum : invertibleCurveDegree k f hdim (sumSheaf D D') =
       invertibleCurveDegree k f hdim (modulesInvertibleSheaf (D * D')) :=
@@ -279,7 +279,7 @@ theorem succ_le_finrank_cohomologyOverField_multiplePoint (k : Type u) [Field k]
   have hmem : y ∈ Set.range
       (Scheme.IdealSheafData.vanishingIdeal (⟨{y}, hy⟩ : Closeds Y)).subschemeι.base := by
     rw [Scheme.IdealSheafData.range_subschemeι]
-    show y ∈ (Scheme.IdealSheafData.vanishingIdeal (⟨{y}, hy⟩ : Closeds Y)).supportSet
+    change y ∈ (Scheme.IdealSheafData.vanishingIdeal (⟨{y}, hy⟩ : Closeds Y)).supportSet
     rw [supportSet_vanishingIdeal_singleton hy]
     rfl
   obtain ⟨z, -⟩ := hmem

@@ -383,7 +383,7 @@ theorem invertibleCurveDegree_conormalOnComponent_pow [IsNormal V.X] (I : V.X.Id
       AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso (componentι V i)
         (Stacks.Divisors.negativeTwist' I) n
   have : SheafOfModules.IsInvertible (componentScheme V i).presheaf
-      (componentScheme V i).ringCatSheaf.2
+      (componentScheme V i).ringCatSheaf.property
       (tensorPower (componentScheme V i).toRingedSpace.presheaf
         (structureSheafRing (componentScheme V i).toRingedSpace).property
         (conormalOnComponent V I i) (n : ℤ)) :=
@@ -536,7 +536,7 @@ private theorem mem_ker_subschemeι_app_of_germ_mem_stalkIdeal [IsNormal V.X]
     rintro x hx rfl
     exact hτ j hx
   exact (Scheme.Hom.germ_stalkMap_apply J.subschemeι ⊤ ζ (Opens.mem_top _) τ).symm.trans
-    (RingHom.mem_ker.mp (key _ ζ.2 hj))
+    (RingHom.mem_ker.mp (key _ ζ.property hj))
 
 /-- **Krull's principal ideal theorem at a point `y` of `C_i` on no other component**: an element
 of `ℐ_{J,y}` divisible by some `g ∈ 𝔪_y` not vanishing on `C_i` lies in `𝔪_y ℐ_{J,y}`. -/
@@ -659,7 +659,7 @@ private theorem exists_pow_mem_stalkIdeal_pow [IsNormal V.X] (I : V.X.IdealSheaf
   obtain ⟨j0, hj0⟩ := exists_eq_componentGenericPoint_of_isGenericPoint V I hZs ζ ⟨Zc, hζ⟩
   have hj0supp : componentGenericPoint V j0 ∈ I.support := by
     rw [← hj0]
-    exact ζ.2
+    exact ζ.property
   have hd0 : 1 ≤ d j0 := one_le_toNat_addVal (hb0 j0)
     (Stacks.AlgebraicGeometry.stalkIdeal_le_maximalIdeal I _ hj0supp
       (hbspan j0 hj0supp ▸ Ideal.mem_span_singleton_self _))
@@ -704,7 +704,9 @@ to `g_i`; so `deg(𝒞_{e_i Z/X}|_{C_i}) > 0` by part (2) of [Stacks, Tag 0B40],
 `e_i · deg(𝒞_{Z/X}|_{C_i})` ([Stacks, Tags 02OP, 0B3P, 0AYX]). -/
 @[stacks 0AXA "the precise clause: in Situation 0AX8 with X normal, for a nonempty effective \
 Cartier divisor Z of X contained set theoretically in the special fibre, there is a component \
-C_i of the special fibre with C_i contained in Z and deg(C_{Z/X}|_{C_i}) > 0"]
+C_i of the special fibre with C_i contained in Z and deg(C_{Z/X}|_{C_i}) > 0; the \
+dimension-one observation following Situation 0AX8, the section built from Lemma 0AX9 and part \
+(2) of Tag 0B40 are all proved in the library"]
 theorem exists_subset_invertibleCurveDegree_conormalOnComponent_pos [IsNormal V.X]
     (I : V.X.IdealSheafData) [hI : Stacks.Divisors.IsEffectiveCartierDivisor I]
     (hne : I.supportSet.Nonempty)
@@ -755,11 +757,12 @@ were, its restriction to the component `C_i ⊆ Z` provided by
 and so would have degree zero. -/
 @[stacks 0AXA "the first clause: in Situation 0AX8 with X normal, the conormal sheaf of a \
 nonempty effective Cartier divisor Z of X contained set theoretically in the special fibre is \
-not trivial"]
+not trivial, derived from the precise clause since a trivial conormal sheaf restricts to a \
+sheaf of degree zero on C_i"]
 theorem not_isTrivial_conormalSheaf_of_nonempty [IsNormal V.X] (I : V.X.IdealSheafData)
     [Stacks.Divisors.IsEffectiveCartierDivisor I] (hne : I.supportSet.Nonempty)
     (hZs : I.supportSet ⊆ Set.range (V.f.fiberι V.closedPoint)) :
-    ¬ SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.2
+    ¬ SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.property
       (Stacks.Conormal.conormalSheaf I.subschemeι) := by
   rintro ⟨e⟩
   obtain ⟨i, hCi, hdeg⟩ := exists_subset_invertibleCurveDegree_conormalOnComponent_pos V I hne hZs

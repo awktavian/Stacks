@@ -79,7 +79,7 @@ covers** (Tag 0BND (1)): the fibre functor, with the action of `π₁(S, x)`, is
 def finiteEtaleOverIsoOfFiberEquiv {V W : FiniteEtaleOver S}
     (e : (finiteEtaleFiberFunctor x).obj V ≃ (finiteEtaleFiberFunctor x).obj W)
     (he : ∀ (σ : EtaleFundamentalGroup S x) (p : (finiteEtaleFiberFunctor x).obj V),
-      e ((σ.app V).hom p) = (σ.app W).hom (e p)) : V ≅ W :=
+      e ((σ.asIso.app V).hom p) = (σ.asIso.app W).hom (e p)) : V ≅ W :=
   (finiteEtaleEquivalenceOfIsGaloisCategory S x).fullyFaithfulFunctor.preimageIso
     (ObjectProperty.isoMk _ (Action.mkIso (FintypeCat.equivEquivIso e) fun σ ↦ by
       ext p
@@ -90,7 +90,8 @@ def finiteEtaleOverIsoOfFiberEquiv {V W : FiniteEtaleOver S}
 theorem finiteEtaleOverIsoOfFiberEquiv_hom_apply {V W : FiniteEtaleOver S}
     (e : (finiteEtaleFiberFunctor x).obj V ≃ (finiteEtaleFiberFunctor x).obj W)
     (he : ∀ (σ : EtaleFundamentalGroup S x) (p : (finiteEtaleFiberFunctor x).obj V),
-      e ((σ.app V).hom p) = (σ.app W).hom (e p)) (p : (finiteEtaleFiberFunctor x).obj V) :
+      e ((σ.asIso.app V).hom p) = (σ.asIso.app W).hom (e p))
+    (p : (finiteEtaleFiberFunctor x).obj V) :
     (finiteEtaleFiberFunctor x).map (finiteEtaleOverIsoOfFiberEquiv x e he).hom p = e p := by
   have h := (finiteEtaleEquivalenceOfIsGaloisCategory S x).fullyFaithfulFunctor.map_preimage
     (ObjectProperty.isoMk _ (Action.mkIso (FintypeCat.equivEquivIso e) fun σ ↦ by
@@ -152,7 +153,7 @@ is the set of `n`-th roots of unity in the global functions of the source of `s`
 def rootsOfUnityFiniteEtaleFiberEquiv (s : GeometricPoint Y) :
     finiteEtaleFiber s (rootsOfUnityFiniteEtaleOver Y n hn) ≃
       {x : (Γ(s.source, ⊤))ˣ // x ^ n = 1} :=
-  ({ toFun := fun p ↦ CategoryTheory.Over.homMk p.1 p.2
+  ({ toFun := fun p ↦ CategoryTheory.Over.homMk p.val p.property
      invFun := fun g ↦ ⟨g.left, CategoryTheory.Over.w g⟩
      left_inv := fun _ ↦ rfl
      right_inv := fun _ ↦ rfl } :
@@ -185,13 +186,13 @@ carries the pullback along `p` of the root of unity on `U` corresponding to `k`.
 theorem rootsOfUnityBaseChangeFiberEquiv_eq {U : Z.Etale}
     (k : U ⟶ rootsOfUnityBaseChangeEtaleObj f hn) (p : x.source ⟶ U.left) (hp : p ≫ U.hom = x.hom)
     (q : (finiteEtaleFiberFunctor x).obj ((finiteEtaleBaseChange f).obj
-      (rootsOfUnityFiniteEtaleOver Y n hn))) (hq : q.1 = p ≫ k.left) :
-    (rootsOfUnityBaseChangeFiberEquiv f hn x q).1 =
-      Units.map p.appTop.hom.toMonoidHom (rootsOfUnityEtaleBaseChangeHomEquiv f n hn U k).1 := by
+      (rootsOfUnityFiniteEtaleOver Y n hn))) (hq : q.val = p ≫ k.left) :
+    (rootsOfUnityBaseChangeFiberEquiv f hn x q).val =
+      Units.map p.appTop.hom.toMonoidHom (rootsOfUnityEtaleBaseChangeHomEquiv f n hn U k).val := by
   let g : CategoryTheory.Over.mk (x.map f).hom ⟶
       (CategoryTheory.Over.map f).obj ((Scheme.Etale.forget Z).obj U) :=
     CategoryTheory.Over.homMk p (by
-      show p ≫ U.hom ≫ f = x.hom ≫ f
+      change p ≫ U.hom ≫ f = x.hom ≫ f
       rw [← Category.assoc, hp])
   refine rootsOfUnityEtaleOverHomEquiv_map_left Y n hn g _ _ ?_
   refine (congrArg (· ≫ pullback.fst _ f) hq).trans ?_
@@ -204,9 +205,9 @@ omit hn in
 product. -/
 theorem rootsOfUnitySection_add (n : ℕ) (U : Z.Etaleᵒᵖ)
     (a b : ToType ((rootsOfUnitySheaf.{u, 0} Z n).obj.obj U)) :
-    (rootsOfUnitySection.{u, 0} Z n U (a + b)).1 =
-      (rootsOfUnitySection.{u, 0} Z n U a).1 * (rootsOfUnitySection.{u, 0} Z n U b).1 := by
-  show Additive.toMul (((rootsOfUnityι.{u, 0} Z n).hom.app U (a + b)).down) = _
+    (rootsOfUnitySection.{u, 0} Z n U (a + b)).val =
+      (rootsOfUnitySection.{u, 0} Z n U a).val * (rootsOfUnitySection.{u, 0} Z n U b).val := by
+  change Additive.toMul (((rootsOfUnityι.{u, 0} Z n).hom.app U (a + b)).down) = _
   rw [map_add]
   rfl
 
@@ -223,7 +224,7 @@ theorem rootsOfUnitySection_map_rootsOfUnityBaseChangeUniversalSection {U : Z.Et
         rootsOfUnityEtaleBaseChangeHomEquiv f n hn _ (𝟙 _) :=
     (rootsOfUnitySectionsEquiv.{u, 0} Z n _).apply_symm_apply _
   rw [hu]
-  refine Eq.trans ?_ (congrArg (fun z ↦ (rootsOfUnityEtaleBaseChangeHomEquiv f n hn U z).1)
+  refine Eq.trans ?_ (congrArg (fun z ↦ (rootsOfUnityEtaleBaseChangeHomEquiv f n hn U z).val)
     (Category.comp_id k))
   exact (rootsOfUnityEtaleBaseChangeHomEquiv_naturality f n hn k (𝟙 _)).symm
 
@@ -237,13 +238,13 @@ open Stacks.Kummer Stacks.Frobenius Stacks.EtaleCohomology Stacks.GroupCohomolog
 
 section Cyclotomic
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (n : ℕ) [NeZero n]
 
 /-- The geometric point `x̄` of `X`: the image of the geometric point `η̄` of `X_k̄`. -/
-abbrev curveGeometricBasePoint : GeometricPoint X.1 :=
+abbrev curveGeometricBasePoint : GeometricPoint X.obj :=
   y.map (fieldBaseChangeObjProj B X f kbar (contains_fieldBaseChange_of_isCurve B X f kbar)).hom
 
 omit [NeZero n] in
@@ -274,13 +275,13 @@ comes from `k̄`. -/
 theorem bijective_geometricPointRootsOfUnity :
     Function.Bijective (fun ζ : _root_.rootsOfUnity n kbar ↦
       (⟨Units.map (geometricPointResidueRingHom B X f kbar y).toMonoidHom ζ, by
-        rw [← map_pow, (mem_rootsOfUnity n (ζ : kbarˣ)).mp ζ.2, map_one]⟩ :
+        rw [← map_pow, (mem_rootsOfUnity n (ζ : kbarˣ)).mp ζ.property, map_one]⟩ :
         {x : (Γ(y.source, ⊤))ˣ // x ^ n = 1})) := by
   set φ := geometricPointResidueRingHom B X f kbar y
   have hφ : Function.Injective φ := injective_geometricPointResidueRingHom B X f kbar y
   refine ⟨fun ζ ξ h ↦ ?_, fun ⟨x, hx⟩ ↦ ?_⟩
   · have h' := congrArg
-      (fun z : {x : (Γ(y.source, ⊤))ˣ // x ^ n = 1} ↦ ((z.1 : _) : Γ(y.source, ⊤))) h
+      (fun z : {x : (Γ(y.source, ⊤))ˣ // x ^ n = 1} ↦ ((z.val : _) : Γ(y.source, ⊤))) h
     exact Subtype.ext (Units.ext (hφ h'))
   · let e := (Scheme.ΓSpecIso (.of y.residueField)).commRingCatIsoToRingEquiv
     let ψ : kbar →+* y.residueField := (e : Γ(y.source, ⊤) →+* y.residueField).comp φ
@@ -298,7 +299,7 @@ theorem bijective_geometricPointRootsOfUnity :
       rw [map_pow, hz, map_one, ← map_pow, ← Units.val_pow_eq_pow_val, hx, Units.val_one,
         map_one])
     refine ⟨rootsOfUnity.mkOfPowEq z hzn, Subtype.ext (Units.ext (e.injective ?_))⟩
-    show ψ ((rootsOfUnity.mkOfPowEq z hzn : kbarˣ) : kbar) = _
+    change ψ ((rootsOfUnity.mkOfPowEq z hzn : kbarˣ) : kbar) = _
     rwa [rootsOfUnity.coe_mkOfPowEq]
 
 /-- `μ_n(k̄) ≃ μ_n(Γ(Spec Ω, 𝒪))`, by `AlgebraicGeometry.bijective_geometricPointRootsOfUnity`. -/
@@ -311,7 +312,8 @@ omit [IsCurve k f] [Smooth f] [GeometricallyConnected f] [Algebra.IsAlgebraic k 
 /-- `geometricPointRootsOfUnityEquiv` sends `ζ` to its image under
 `geometricPointResidueRingHom`. -/
 theorem geometricPointRootsOfUnityEquiv_apply_coe (ζ : _root_.rootsOfUnity n kbar) :
-    (((geometricPointRootsOfUnityEquiv B X f kbar y n ζ).1 : (Γ(y.source, ⊤))ˣ) : Γ(y.source, ⊤)) =
+    (((geometricPointRootsOfUnityEquiv B X f kbar y n
+        ζ).val : (Γ(y.source, ⊤))ˣ) : Γ(y.source, ⊤)) =
       geometricPointResidueRingHom B X f kbar y ((ζ : kbarˣ) : kbar) :=
   rfl
 
@@ -323,7 +325,7 @@ def rootsOfUnityKbarPoint (ζ : _root_.rootsOfUnity n kbar) :
     CategoryTheory.Over.mk (specAlgebraMap k kbar) ⟶ rootsOfUnityEtaleOver (Spec (.of k)) n hnk :=
   (rootsOfUnityEtaleOverHomEquiv _ n hnk _).symm
     ⟨Units.map (Scheme.ΓSpecIso (.of kbar)).inv.hom.toMonoidHom ζ, by
-      rw [← map_pow, (mem_rootsOfUnity n (ζ : kbarˣ)).mp ζ.2, map_one]⟩
+      rw [← map_pow, (mem_rootsOfUnity n (ζ : kbarˣ)).mp ζ.property, map_one]⟩
 
 omit [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar] [NeZero n] in
 /-- **Galois acts on `k̄`-points of `μ_{n,k}` through its action on roots of unity**: the point
@@ -355,7 +357,7 @@ theorem rootsOfUnityKbarPoint_galois (σ : kbar ≃ₐ[k] kbar) (ζ : _root_.roo
   refine Subtype.ext (h.trans ?_).symm
   simp only [rootsOfUnityKbarPoint, Equiv.apply_symm_apply]
   apply Units.ext
-  show (Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom)).appTop.hom
+  change (Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom)).appTop.hom
       ((Scheme.ΓSpecIso (.of kbar)).inv.hom ((ζ : kbarˣ) : kbar)) =
     (Scheme.ΓSpecIso (.of kbar)).inv.hom (σ ((ζ : kbarˣ) : kbar))
   exact (ConcreteCategory.congr_hom
@@ -377,7 +379,7 @@ def cyclotomicCoverPoint (ζ : _root_.rootsOfUnity n kbar) :
     rw [Category.assoc, CategoryTheory.Over.w (rootsOfUnityKbarPoint kbar hnk ζ)]
     exact geometricPointToSpec_comp_specAlgebraMap B X f kbar y⟩
 
-omit [Algebra.IsSeparable k kbar] in
+omit [Smooth f] [GeometricallyConnected f] [Algebra.IsSeparable k kbar] in
 /-- The root of unity in `Γ(Spec Ω, 𝒪)` underlying the point attached to `ζ` is the image of
 `ζ`. -/
 theorem rootsOfUnityFiniteEtaleFiberEquiv_cyclotomicCoverPoint (ζ : _root_.rootsOfUnity n kbar) :
@@ -390,8 +392,8 @@ theorem rootsOfUnityFiniteEtaleFiberEquiv_cyclotomicCoverPoint (ζ : _root_.root
     CategoryTheory.Over.homMk (geometricPointToSpec B X f kbar y)
       (geometricPointToSpec_comp_specAlgebraMap B X f kbar y)
   have h := rootsOfUnityEtaleOverHomEquiv_map_left _ n hnk g (rootsOfUnityKbarPoint kbar hnk ζ)
-    (CategoryTheory.Over.homMk (cyclotomicCoverPoint B X f kbar y hnk ζ).1
-      (cyclotomicCoverPoint B X f kbar y hnk ζ).2) rfl
+    (CategoryTheory.Over.homMk (cyclotomicCoverPoint B X f kbar y hnk ζ).val
+      (cyclotomicCoverPoint B X f kbar y hnk ζ).property) rfl
   refine Subtype.ext (h.trans ?_)
   rw [rootsOfUnityKbarPoint, Equiv.apply_symm_apply]
   exact Units.ext rfl
@@ -408,33 +410,34 @@ def cyclotomicFiberEquiv :
       (finiteEtaleFiberProjectionEquiv f (curveGeometricBasePoint B X f kbar y)
         (cyclotomicCover hnk)).symm)
 
-omit [Algebra.IsSeparable k kbar] in
+omit [Smooth f] [GeometricallyConnected f] [Algebra.IsSeparable k kbar] in
 /-- The image of the fibre point `cyclotomicFiberEquiv ζ` of `X ×_k μ_{n,k}` under the projection
 to the geometric fibre of `μ_{n,k}` is `cyclotomicCoverPoint ζ`. -/
 theorem finiteEtaleFiberProjection_cyclotomicFiberEquiv (ζ : _root_.rootsOfUnity n kbar) :
     finiteEtaleFiberProjection f (curveGeometricBasePoint B X f kbar y) (cyclotomicCover hnk)
         (cyclotomicFiberEquiv B X f kbar y hnk ζ) =
       cyclotomicCoverPoint B X f kbar y hnk ζ := by
-  show finiteEtaleFiberProjectionEquiv f (curveGeometricBasePoint B X f kbar y)
+  change finiteEtaleFiberProjectionEquiv f (curveGeometricBasePoint B X f kbar y)
     (cyclotomicCover hnk) ((finiteEtaleFiberProjectionEquiv f _ _).symm _) = _
   rw [Equiv.apply_symm_apply, Equiv.symm_apply_eq,
     rootsOfUnityFiniteEtaleFiberEquiv_cyclotomicCoverPoint]
 
+omit [Smooth f] in
 /-- **The monodromy on the geometric fibre of `W = X ×_k μ_{n,k}` is `ρ_μ`**: `γ ∈ π₁(X, x̄)`
 acts on `μ_n(k̄)` through its image in `Aut(k̄/k)`. -/
 theorem cyclotomicFiberEquiv_smul
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
+      EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))
     (ζ : _root_.rootsOfUnity n kbar) :
-    (γ.app ((finiteEtaleBaseChange f).obj (cyclotomicCover hnk))).hom
+    (γ.asIso.app ((finiteEtaleBaseChange f).obj (cyclotomicCover hnk))).hom
         (cyclotomicFiberEquiv B X f kbar y hnk ζ) =
       cyclotomicFiberEquiv B X f kbar y hnk
         (galoisRootsOfUnity k kbar n (geometricGaloisProjection B X f kbar y γ) ζ) := by
   let := connectedSpace_of_isCurve B X f
   let := connectedSpace_fieldBaseChange f kbar
   apply (finiteEtaleFiberProjectionEquiv f _ (cyclotomicCover hnk)).injective
-  show finiteEtaleFiberProjection f _ _ _ = finiteEtaleFiberProjection f _ _ _
+  change finiteEtaleFiberProjection f _ _ _ = finiteEtaleFiberProjection f _ _ _
   rw [etaleFundamentalGroupMap_finiteEtaleFiberProjection,
     finiteEtaleFiberProjection_cyclotomicFiberEquiv,
     finiteEtaleFiberProjection_cyclotomicFiberEquiv]
@@ -443,7 +446,7 @@ theorem cyclotomicFiberEquiv_smul
     (rootsOfUnityKbarPoint kbar hnk ζ).left
     (CategoryTheory.Over.w (rootsOfUnityKbarPoint kbar hnk ζ))
     (cyclotomicCoverPoint B X f kbar y hnk ζ) rfl).trans ?_
-  show _ = geometricPointToSpec B X f kbar y ≫ (rootsOfUnityKbarPoint kbar hnk _).left
+  change _ = geometricPointToSpec B X f kbar y ≫ (rootsOfUnityKbarPoint kbar hnk _).left
   rw [rootsOfUnityKbarPoint_galois]
   rfl
 
@@ -451,7 +454,7 @@ end Cyclotomic
 
 section Comparison
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) {n : ℕ} [NeZero n]
@@ -459,10 +462,10 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 �
 
 /-- **Every section of `ℱ_ρ` is the restriction of the tautological section along a unique
 morphism into the representing cover.** -/
-theorem bijective_map_representationTautologicalSection {X : B.Scheme} [ConnectedSpace X.1]
-    (x : GeometricPoint X.1) (Λ : Type) [Ring Λ] [Finite Λ]
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
-    (U : X.1.Etale) :
+theorem bijective_map_representationTautologicalSection {X : B.Scheme} [ConnectedSpace X.obj]
+    (x : GeometricPoint X.obj) (Λ : Type) [Ring Λ] [Finite Λ]
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
+    (U : X.obj.Etale) :
     Function.Bijective (fun t : U ⟶ representationCover B X x Λ ρ ↦
       ((representationSheaf B X x Λ).obj ρ).obj.map t.op
         (representationTautologicalSection B X x Λ ρ)) :=
@@ -474,18 +477,20 @@ def cyclotomicContinuousModuleEquiv :
     (cyclotomicContinuousModule B X f kbar y n).obj.obj.obj.V ≃ _root_.rootsOfUnity n kbar :=
   Equiv.ulift.trans Additive.toMul
 
+omit [Smooth f] in
 /-- Under `AlgebraicGeometry.cyclotomicContinuousModuleEquiv`, `γ` acts on `μ_n(k̄)` through its
 image in `Aut(k̄/k)`. -/
 theorem cyclotomicContinuousModuleEquiv_ρ
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.1 (curveGeometricBasePoint B X f kbar y))
+      EtaleFundamentalGroup X.obj (curveGeometricBasePoint B X f kbar y))
     (m : (cyclotomicContinuousModule B X f kbar y n).obj.obj.obj.V) :
     cyclotomicContinuousModuleEquiv B X f kbar y
-        (((cyclotomicContinuousModule B X f kbar y n).obj.obj.obj.ρ γ).hom m) =
+        (((cyclotomicContinuousModule B X f kbar y n).obj.obj.obj.ρ γ).asHom.hom m) =
       galoisRootsOfUnity k kbar n (geometricGaloisProjection B X f kbar y γ)
         (cyclotomicContinuousModuleEquiv B X f kbar y m) :=
   rfl
 
+omit [Smooth f] in
 /-- Addition on `ρ_μ` is multiplication of roots of unity. -/
 theorem cyclotomicContinuousModuleEquiv_add
     (a b : (cyclotomicContinuousModule B X f kbar y n).obj.obj.obj.V) :
@@ -505,28 +510,33 @@ def cyclotomicRepresentationFiberRoot :
   (representationFibreEquiv B X _ (ZMod n) (cyclotomicContinuousModule B X f kbar y n)).trans
     (cyclotomicContinuousModuleEquiv B X f kbar y)
 
+omit [Smooth f] in
 /-- `AlgebraicGeometry.cyclotomicRepresentationFiberRoot` intertwines the monodromy with the action
 of `π₁(X, x̄)` on `μ_n(k̄)` through `Aut(k̄/k)`. -/
 theorem cyclotomicRepresentationFiberRoot_smul
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.1 (curveGeometricBasePoint B X f kbar y))
+      EtaleFundamentalGroup X.obj (curveGeometricBasePoint B X f kbar y))
     (v : letI := connectedSpace_of_isCurve B X f
       (finiteEtaleFiberFunctor (curveGeometricBasePoint B X f kbar y)).obj
         (representationFiniteEtaleCover B X (curveGeometricBasePoint B X f kbar y) (ZMod n)
           (cyclotomicContinuousModule B X f kbar y n))) :
-    cyclotomicRepresentationFiberRoot B X f kbar y ((γ.app _).hom v) =
+    cyclotomicRepresentationFiberRoot B X f kbar y ((γ.asIso.app _).hom v) =
       galoisRootsOfUnity k kbar n (geometricGaloisProjection B X f kbar y γ)
         (cyclotomicRepresentationFiberRoot B X f kbar y v) := by
   let := connectedSpace_of_isCurve B X f
-  exact (congrArg (cyclotomicContinuousModuleEquiv B X f kbar y)
-    (representationFibreEquiv_smul B X _ (ZMod n) (cyclotomicContinuousModule B X f kbar y n) γ
-      v)).trans (cyclotomicContinuousModuleEquiv_ρ B X f kbar y γ _)
+  have h := representationFibreEquiv_smul B X _ (ZMod n) (cyclotomicContinuousModule B X f kbar y n)
+    γ v
+  rw [finiteTypeContinuousModuleRepresentation_apply] at h
+  unfold cyclotomicRepresentationFiberRoot
+  rw [Equiv.trans_apply, Equiv.trans_apply, h]
+  exact cyclotomicContinuousModuleEquiv_ρ B X f kbar y γ _
 
+omit [Smooth f] in
 /-- `AlgebraicGeometry.cyclotomicRepresentationFiberRoot` is natural along morphisms `ρ₂ ⟶ ρ_μ`. -/
 theorem cyclotomicRepresentationFiberRoot_naturality
     {ρ₂ : letI := connectedSpace_of_isCurve B X f
       FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n)
-        (EtaleFundamentalGroup X.1 (curveGeometricBasePoint B X f kbar y))}
+        (EtaleFundamentalGroup X.obj (curveGeometricBasePoint B X f kbar y))}
     (φ : ρ₂ ⟶ cyclotomicContinuousModule B X f kbar y n)
     (v : letI := connectedSpace_of_isCurve B X f
       (finiteEtaleFiberFunctor (curveGeometricBasePoint B X f kbar y)).obj
@@ -557,6 +567,7 @@ def cyclotomicRepresentationFiberEquiv :
         ((finiteEtaleBaseChange f).obj (cyclotomicCover hnk)) :=
   (cyclotomicRepresentationFiberRoot B X f kbar y).trans (cyclotomicFiberEquiv B X f kbar y hnk)
 
+omit [Smooth f] in
 /-- `cyclotomicRepresentationFiberEquiv` is `cyclotomicFiberEquiv` applied after
 `cyclotomicRepresentationFiberRoot`. -/
 theorem cyclotomicRepresentationFiberEquiv_apply
@@ -568,16 +579,17 @@ theorem cyclotomicRepresentationFiberEquiv_apply
       cyclotomicFiberEquiv B X f kbar y hnk (cyclotomicRepresentationFiberRoot B X f kbar y v) :=
   Equiv.trans_apply _ _ _
 
+omit [Smooth f] in
 /-- `AlgebraicGeometry.cyclotomicRepresentationFiberEquiv` intertwines the monodromy actions. -/
 theorem cyclotomicRepresentationFiberEquiv_smul
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.1 (curveGeometricBasePoint B X f kbar y))
+      EtaleFundamentalGroup X.obj (curveGeometricBasePoint B X f kbar y))
     (v : letI := connectedSpace_of_isCurve B X f
       (finiteEtaleFiberFunctor (curveGeometricBasePoint B X f kbar y)).obj
         (representationFiniteEtaleCover B X (curveGeometricBasePoint B X f kbar y) (ZMod n)
           (cyclotomicContinuousModule B X f kbar y n))) :
-    cyclotomicRepresentationFiberEquiv B X f kbar y hnk ((γ.app _).hom v) =
-      (γ.app _).hom (cyclotomicRepresentationFiberEquiv B X f kbar y hnk v) := by
+    cyclotomicRepresentationFiberEquiv B X f kbar y hnk ((γ.asIso.app _).hom v) =
+      (γ.asIso.app _).hom (cyclotomicRepresentationFiberEquiv B X f kbar y hnk v) := by
   let := connectedSpace_of_isCurve B X f
   simp only [cyclotomicRepresentationFiberEquiv, Equiv.trans_apply]
   rw [cyclotomicRepresentationFiberRoot_smul]
@@ -601,18 +613,18 @@ def cyclotomicRepresentationEtaleIso :
         (cyclotomicContinuousModule B X f kbar y n) ≅ rootsOfUnityBaseChangeEtaleObj f hnk :=
   let := connectedSpace_of_isCurve B X f
   MorphismProperty.Over.isoMk (P := @Etale) (Q := ⊤)
-    ((MorphismProperty.Over.forget finiteEtale ⊤ X.1 ⋙ CategoryTheory.Over.forget X.1).mapIso
+    ((MorphismProperty.Over.forget finiteEtale ⊤ X.obj ⋙ CategoryTheory.Over.forget X.obj).mapIso
       (cyclotomicRepresentationCoverIso B X f kbar y hnk))
     (MorphismProperty.Over.w (cyclotomicRepresentationCoverIso B X f kbar y hnk).hom)
 
-omit [Algebra.IsSeparable k kbar] in
+omit [Smooth f] [GeometricallyConnected f] [Algebra.IsSeparable k kbar] in
 /-- The root of unity underlying the point of the fibre of `X ×_k μ_{n,k}` attached to
 `ζ ∈ μ_n(k̄)` is the image of `ζ`. -/
 theorem rootsOfUnityBaseChangeFiberEquiv_cyclotomicFiberEquiv (ζ : _root_.rootsOfUnity n kbar) :
     rootsOfUnityBaseChangeFiberEquiv f hnk (curveGeometricBasePoint B X f kbar y)
         (cyclotomicFiberEquiv B X f kbar y hnk ζ) =
       geometricPointRootsOfUnityEquiv B X f kbar y n ζ := by
-  show rootsOfUnityFiniteEtaleFiberEquiv (Spec (.of k)) n hnk
+  change rootsOfUnityFiniteEtaleFiberEquiv (Spec (.of k)) n hnk
     ((curveGeometricBasePoint B X f kbar y).map f)
       (finiteEtaleFiberProjection f (curveGeometricBasePoint B X f kbar y) (cyclotomicCover hnk)
         (cyclotomicFiberEquiv B X f kbar y hnk ζ)) = _
@@ -623,19 +635,19 @@ omit [IsCurve k f] [Smooth f] [GeometricallyConnected f] [Algebra.IsAlgebraic k 
   [Algebra.IsSeparable k kbar] in
 /-- `AlgebraicGeometry.geometricPointRootsOfUnityEquiv` is multiplicative. -/
 theorem geometricPointRootsOfUnityEquiv_mul (ζ ξ : _root_.rootsOfUnity n kbar) :
-    (geometricPointRootsOfUnityEquiv B X f kbar y n (ζ * ξ)).1 =
-      (geometricPointRootsOfUnityEquiv B X f kbar y n ζ).1 *
-        (geometricPointRootsOfUnityEquiv B X f kbar y n ξ).1 :=
+    (geometricPointRootsOfUnityEquiv B X f kbar y n (ζ * ξ)).val =
+      (geometricPointRootsOfUnityEquiv B X f kbar y n ζ).val *
+        (geometricPointRootsOfUnityEquiv B X f kbar y n ξ).val :=
   map_mul (Units.map (geometricPointResidueRingHom B X f kbar y).toMonoidHom) (ζ : kbarˣ) ξ
 
 /-- **The bijection `ℱ_{ρ_μ}(U) ≃ μ_n(U)`.** A section of `ℱ_{ρ_μ}` over `U` is the restriction of
 the tautological section along a unique `t : U ⟶ V` into the representing cover; it is sent to the
 restriction of the universal root of unity along `t` followed by `V ≅ X ×_k μ_{n,k}`. -/
-def cyclotomicRepresentationSectionEquiv (U : X.1.Etale) :
+def cyclotomicRepresentationSectionEquiv (U : X.obj.Etale) :
     letI := connectedSpace_of_isCurve B X f
     ((representationSheaf B X (curveGeometricBasePoint B X f kbar y) (ZMod n)).obj
         (cyclotomicContinuousModule B X f kbar y n)).obj.obj (op U) ≃
-      ToType ((rootsOfUnitySheaf.{u, 0} X.1 n).obj.obj (op U)) :=
+      ToType ((rootsOfUnitySheaf.{u, 0} X.obj n).obj.obj (op U)) :=
   let := connectedSpace_of_isCurve B X f
   (Equiv.ofBijective _ (bijective_map_representationTautologicalSection B
     (curveGeometricBasePoint B X f kbar y) (ZMod n) (cyclotomicContinuousModule B X f kbar y n)
@@ -644,8 +656,9 @@ def cyclotomicRepresentationSectionEquiv (U : X.1.Etale) :
       (Equiv.ofBijective _
         (isRepresentedBy_rootsOfUnityBaseChangeUniversalSection.{u, 0} f n hnk).map_bijective))
 
+omit [Smooth f] in
 /-- The defining property of `AlgebraicGeometry.cyclotomicRepresentationSectionEquiv`. -/
-theorem cyclotomicRepresentationSectionEquiv_map {U : X.1.Etale}
+theorem cyclotomicRepresentationSectionEquiv_map {U : X.obj.Etale}
     (t : letI := connectedSpace_of_isCurve B X f
       U ⟶ representationCover B X (curveGeometricBasePoint B X f kbar y) (ZMod n)
         (cyclotomicContinuousModule B X f kbar y n)) :
@@ -655,14 +668,14 @@ theorem cyclotomicRepresentationSectionEquiv_map {U : X.1.Etale}
           (cyclotomicContinuousModule B X f kbar y n)).obj.map t.op
             (representationTautologicalSection B X _ (ZMod n)
               (cyclotomicContinuousModule B X f kbar y n))) =
-      (rootsOfUnitySheaf.{u, 0} X.1 n).obj.map
+      (rootsOfUnitySheaf.{u, 0} X.obj n).obj.map
         (t ≫ (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom).op
         (rootsOfUnityBaseChangeUniversalSection.{u, 0} f n hnk) := by
   let := connectedSpace_of_isCurve B X f
   have h := (Equiv.ofBijective _ (bijective_map_representationTautologicalSection B
     (curveGeometricBasePoint B X f kbar y) (ZMod n) (cyclotomicContinuousModule B X f kbar y n)
       U)).symm_apply_apply t
-  exact congrArg (fun t' ↦ (rootsOfUnitySheaf.{u, 0} X.1 n).obj.map
+  exact congrArg (fun t' ↦ (rootsOfUnitySheaf.{u, 0} X.obj n).obj.map
     (t' ≫ (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom).op
       (rootsOfUnityBaseChangeUniversalSection.{u, 0} f n hnk)) h
 
@@ -673,8 +686,9 @@ private theorem map_comp_op_apply {C A : Type*} [Category C] [Category A] {FA : 
     F.map (h ≫ t).op s = F.map h.op (F.map t.op s) := by
   rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
 
+omit [Smooth f] in
 /-- `AlgebraicGeometry.cyclotomicRepresentationSectionEquiv` is natural in `U`. -/
-theorem cyclotomicRepresentationSectionEquiv_naturality {U V : X.1.Etale} (h : V ⟶ U)
+theorem cyclotomicRepresentationSectionEquiv_naturality {U V : X.obj.Etale} (h : V ⟶ U)
     (s : letI := connectedSpace_of_isCurve B X f
       ((representationSheaf B X (curveGeometricBasePoint B X f kbar y) (ZMod n)).obj
         (cyclotomicContinuousModule B X f kbar y n)).obj.obj (op U)) :
@@ -682,7 +696,7 @@ theorem cyclotomicRepresentationSectionEquiv_naturality {U V : X.1.Etale} (h : V
     cyclotomicRepresentationSectionEquiv B X f kbar y hnk V
         (((representationSheaf B X (curveGeometricBasePoint B X f kbar y) (ZMod n)).obj
           (cyclotomicContinuousModule B X f kbar y n)).obj.map h.op s) =
-      (rootsOfUnitySheaf.{u, 0} X.1 n).obj.map h.op
+      (rootsOfUnitySheaf.{u, 0} X.obj n).obj.map h.op
         (cyclotomicRepresentationSectionEquiv B X f kbar y hnk U s) := by
   let := connectedSpace_of_isCurve B X f
   obtain ⟨t, rfl⟩ := (bijective_map_representationTautologicalSection B
@@ -694,19 +708,20 @@ theorem cyclotomicRepresentationSectionEquiv_naturality {U V : X.1.Etale} (h : V
 
 /-- The morphism of representing covers `V_ρ ⟶ V_{ρ'}` attached to a morphism `ρ ⟶ ρ'`, on
 Mathlib's small étale site. -/
-abbrev representationCoverMap {X : B.Scheme} [ConnectedSpace X.1] (x : GeometricPoint X.1)
+abbrev representationCoverMap {X : B.Scheme} [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
     (Λ : Type) [Ring Λ] [Finite Λ]
-    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
+    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
     (φ : ρ ⟶ ρ') : representationCover B X x Λ ρ ⟶ representationCover B X x Λ ρ' :=
-  (SmallEtale.toEtaleSite B X.1 X.2).map ((representationCoverSmall B X x Λ).map φ).hom
+  (SmallEtale.toEtaleSite B X.obj X.property).map ((representationCoverSmall B X x Λ).map φ).hom
 
+omit [Smooth f] in
 /-- The geometric fibre of a cover map `V_{ρ₂} ⟶ V_{ρ_μ}`, followed by `V_{ρ_μ} ≅ X ×_k μ_{n,k}`,
 read through `AlgebraicGeometry.rootsOfUnityBaseChangeFiberEquiv`: it is the image in
 `Γ(Spec Ω, 𝒪)` of the root of unity attached to the fibre point by `ρ₂ ⟶ ρ_μ`. -/
 theorem rootsOfUnityBaseChangeFiberEquiv_representationCoverMap
     {ρ₂ : letI := connectedSpace_of_isCurve B X f
       FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n)
-        (EtaleFundamentalGroup X.1 (curveGeometricBasePoint B X f kbar y))}
+        (EtaleFundamentalGroup X.obj (curveGeometricBasePoint B X f kbar y))}
     (φ : ρ₂ ⟶ cyclotomicContinuousModule B X f kbar y n)
     (p : letI := connectedSpace_of_isCurve B X f
       (finiteEtaleFiberFunctor (curveGeometricBasePoint B X f kbar y)).obj
@@ -714,7 +729,7 @@ theorem rootsOfUnityBaseChangeFiberEquiv_representationCoverMap
     (q : (finiteEtaleFiberFunctor (curveGeometricBasePoint B X f kbar y)).obj
       ((finiteEtaleBaseChange f).obj (cyclotomicCover hnk)))
     (hq : letI := connectedSpace_of_isCurve B X f
-      q.1 = p.1 ≫ (representationCoverMap B (curveGeometricBasePoint B X f kbar y) (ZMod n) φ ≫
+      q.val = p.val ≫ (representationCoverMap B (curveGeometricBasePoint B X f kbar y) (ZMod n) φ ≫
         (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom).left) :
     letI := connectedSpace_of_isCurve B X f
     rootsOfUnityBaseChangeFiberEquiv f hnk (curveGeometricBasePoint B X f kbar y) q =
@@ -745,6 +760,7 @@ theorem rootsOfUnityBaseChangeFiberEquiv_representationCoverMap
   rw [h2, cyclotomicRepresentationFiberEquiv_apply,
     rootsOfUnityBaseChangeFiberEquiv_cyclotomicFiberEquiv]
 
+omit [Smooth f] in
 /-- **Restriction of the universal root of unity along a sum of cover maps.** If
 `φ₃ = φ₁ + φ₂ : ρ₂ ⟶ ρ_μ` on underlying modules, then on the cover `V₂` representing `ℱ_{ρ₂}` the
 root of unity attached to the cover map of `φ₃`, followed by `V ≅ X ×_k μ_{n,k}`, is the product
@@ -753,19 +769,19 @@ the multiplicativity of `μ_n(k̄) → μ_n(Ω)`. -/
 theorem rootsOfUnityEtaleBaseChangeHomEquiv_representationCoverMap_of_add
     {ρ₂ : letI := connectedSpace_of_isCurve B X f
       FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n)
-        (EtaleFundamentalGroup X.1 (curveGeometricBasePoint B X f kbar y))}
+        (EtaleFundamentalGroup X.obj (curveGeometricBasePoint B X f kbar y))}
     (φ₁ φ₂ φ₃ : ρ₂ ⟶ cyclotomicContinuousModule B X f kbar y n)
     (hφ : ∀ m, φ₃.hom.hom.hom.hom.hom m = φ₁.hom.hom.hom.hom.hom m + φ₂.hom.hom.hom.hom.hom m) :
     letI := connectedSpace_of_isCurve B X f
     (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk _
         (representationCoverMap B (curveGeometricBasePoint B X f kbar y) (ZMod n) φ₃ ≫
-          (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom)).1 =
+          (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom)).val =
       (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk _
         (representationCoverMap B (curveGeometricBasePoint B X f kbar y) (ZMod n) φ₁ ≫
-          (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom)).1 *
+          (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom)).val *
       (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk _
         (representationCoverMap B (curveGeometricBasePoint B X f kbar y) (ZMod n) φ₂ ≫
-          (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom)).1 := by
+          (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom)).val := by
   let := connectedSpace_of_isCurve B X f
   let x := curveGeometricBasePoint B X f kbar y
   let g := (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom
@@ -775,12 +791,12 @@ theorem rootsOfUnityEtaleBaseChangeHomEquiv_representationCoverMap_of_add
   let k₃ := representationCoverMap B x (ZMod n) φ₃ ≫ g
   let km : V₂ ⟶ rootsOfUnityBaseChangeEtaleObj f hnk :=
     (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂).symm
-      ⟨(rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₁).1 *
-        (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₂).1, by
-        rw [mul_pow, (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₁).2,
-          (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₂).2, one_mul]⟩
+      ⟨(rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₁).val *
+        (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₂).val, by
+        rw [mul_pow, (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₁).property,
+          (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₂).property, one_mul]⟩
   suffices hkm : k₃ = km by
-    show (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₃).1 = _
+    change (rootsOfUnityEtaleBaseChangeHomEquiv f n hnk V₂ k₃).val = _
     rw [hkm, Equiv.apply_symm_apply]
   refine MorphismProperty.Over.Hom.ext ?_
   let W := (finiteEtaleBaseChange f).obj (cyclotomicCover hnk)
@@ -801,33 +817,34 @@ theorem rootsOfUnityEtaleBaseChangeHomEquiv_representationCoverMap_of_add
       q₁ rfl
     have e₂ := rootsOfUnityBaseChangeFiberEquiv_representationCoverMap B X f kbar y hnk φ₂ p
       q₂ rfl
-    have m₁ := rootsOfUnityBaseChangeFiberEquiv_eq f hnk x k₁ p.1 p.2 q₁ rfl
-    have m₂ := rootsOfUnityBaseChangeFiberEquiv_eq f hnk x k₂ p.1 p.2 q₂ rfl
-    have mm := rootsOfUnityBaseChangeFiberEquiv_eq f hnk x km p.1 p.2
+    have m₁ := rootsOfUnityBaseChangeFiberEquiv_eq f hnk x k₁ p.val p.property q₁ rfl
+    have m₂ := rootsOfUnityBaseChangeFiberEquiv_eq f hnk x k₂ p.val p.property q₂ rfl
+    have mm := rootsOfUnityBaseChangeFiberEquiv_eq f hnk x km p.val p.property
       ((finiteEtaleFiberFunctor x).map b p) rfl
     rw [Equiv.apply_symm_apply] at mm
     rw [mm, map_mul, ← m₁, ← m₂, e₁, e₂, e₃, hφ, cyclotomicContinuousModuleEquiv_add,
       geometricPointRootsOfUnityEquiv_mul]
   exact congrArg (fun m ↦ m.left) hab
 
+omit [Smooth f] in
 /-- On the cover `V₂` representing `ℱ_{ρ_μ ⊞ ρ_μ}`, the section of `μ_n` attached to the cover
 map of `p₁ + p₂` is the sum of those attached to `p₁` and `p₂`. -/
 theorem rootsOfUnitySheaf_map_representationCoverMap_biprod :
     letI := connectedSpace_of_isCurve B X f
-    (rootsOfUnitySheaf.{u, 0} X.1 n).obj.map
+    (rootsOfUnitySheaf.{u, 0} X.obj n).obj.map
         (representationCoverMap B (curveGeometricBasePoint B X f kbar y) (ZMod n)
           (biprod.fst + biprod.snd : cyclotomicContinuousModule B X f kbar y n ⊞
             cyclotomicContinuousModule B X f kbar y n ⟶ cyclotomicContinuousModule B X f kbar y n) ≫
           (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom).op
         (rootsOfUnityBaseChangeUniversalSection.{u, 0} f n hnk) =
-      (rootsOfUnitySheaf.{u, 0} X.1 n).obj.map
+      (rootsOfUnitySheaf.{u, 0} X.obj n).obj.map
           (representationCoverMap B (curveGeometricBasePoint B X f kbar y) (ZMod n)
             (biprod.fst : cyclotomicContinuousModule B X f kbar y n ⊞
               cyclotomicContinuousModule B X f kbar y n ⟶
                 cyclotomicContinuousModule B X f kbar y n) ≫
             (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom).op
           (rootsOfUnityBaseChangeUniversalSection.{u, 0} f n hnk) +
-        (rootsOfUnitySheaf.{u, 0} X.1 n).obj.map
+        (rootsOfUnitySheaf.{u, 0} X.obj n).obj.map
           (representationCoverMap B (curveGeometricBasePoint B X f kbar y) (ZMod n)
             (biprod.snd : cyclotomicContinuousModule B X f kbar y n ⊞
               cyclotomicContinuousModule B X f kbar y n ⟶
@@ -835,7 +852,7 @@ theorem rootsOfUnitySheaf_map_representationCoverMap_biprod :
             (cyclotomicRepresentationEtaleIso B X f kbar y hnk).hom).op
           (rootsOfUnityBaseChangeUniversalSection.{u, 0} f n hnk) := by
   let := connectedSpace_of_isCurve B X f
-  refine (rootsOfUnitySection_bijective.{u, 0} X.1 n _).1 (Subtype.ext ?_)
+  refine (rootsOfUnitySection_bijective.{u, 0} X.obj n _).1 (Subtype.ext ?_)
   refine (congrArg Subtype.val
     (rootsOfUnitySection_map_rootsOfUnityBaseChangeUniversalSection f hnk _)).trans ?_
   refine (rootsOfUnityEtaleBaseChangeHomEquiv_representationCoverMap_of_add B X f kbar y hnk
@@ -844,14 +861,15 @@ theorem rootsOfUnitySheaf_map_representationCoverMap_biprod :
     (congrArg Subtype.val (rootsOfUnitySection_map_rootsOfUnityBaseChangeUniversalSection f hnk _))
     (congrArg Subtype.val
       (rootsOfUnitySection_map_rootsOfUnityBaseChangeUniversalSection f hnk _))).symm.trans ?_
-  exact (rootsOfUnitySection_add X.1 n _ _ _).symm
+  exact (rootsOfUnitySection_add X.obj n _ _ _).symm
 
+omit [Smooth f] in
 /-- **Two sections of `ℱ_{ρ_μ}` and their sum are restrictions through one cover.** Given `s, t`
 over `U`, there is `h : U ⟶ V₂` into the cover representing `ℱ_{ρ_μ ⊞ ρ_μ}` such that `s`, `t` and
 `s + t` are the restrictions of the tautological section of `ℱ_{ρ_μ}` along `h` followed by the
 cover maps of `p₁`, `p₂` and `p₁ + p₂`: take `h` representing `ℱ(ι₁)(s) + ℱ(ι₂)(t)`, `ℱ` being
 additive. -/
-theorem exists_representationCoverMap_biprod (U : X.1.Etale)
+theorem exists_representationCoverMap_biprod (U : X.obj.Etale)
     (s t : letI := connectedSpace_of_isCurve B X f
       ((representationSheaf B X (curveGeometricBasePoint B X f kbar y) (ZMod n)).obj
         (cyclotomicContinuousModule B X f kbar y n)).obj.obj (op U)) :
@@ -883,7 +901,7 @@ theorem exists_representationCoverMap_biprod (U : X.1.Etale)
   have := preservesFiniteLimits_representationSheaf B X x (ZMod n)
   have : Fr.Additive := Functor.additive_of_preserves_binary_products _
   have hcomp : ∀ {A A' A'' : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n)
-      (EtaleFundamentalGroup X.1 x)} (a : A ⟶ A') (b : A' ⟶ A'') (w : (Fr.obj A).obj.obj (op U)),
+      (EtaleFundamentalGroup X.obj x)} (a : A ⟶ A') (b : A' ⟶ A'') (w : (Fr.obj A).obj.obj (op U)),
       (Fr.map b).hom.app (op U) ((Fr.map a).hom.app (op U) w) =
         (Fr.map (a ≫ b)).hom.app (op U) w := by
     intro A A' A'' a b w
@@ -899,7 +917,7 @@ theorem exists_representationCoverMap_biprod (U : X.1.Etale)
     rw [← hh]
     refine (ConcreteCategory.congr_hom ((Fr.map φ).hom.naturality h.op)
       (representationTautologicalSection B X x (ZMod n) (ρ ⊞ ρ))).trans ?_
-    show (Fr.obj ρ).obj.map h.op ((Fr.map φ).hom.app _
+    change (Fr.obj ρ).obj.map h.op ((Fr.map φ).hom.app _
       (representationTautologicalSection B X x (ZMod n) (ρ ⊞ ρ))) = _
     rw [representationTautologicalSection_naturality, map_comp_op_apply]
   have hz : (Fr.map (biprod.fst : ρ ⊞ ρ ⟶ ρ)).hom.app (op U) z = s ∧
@@ -910,10 +928,11 @@ theorem exists_representationCoverMap_biprod (U : X.1.Etale)
   rw [Fr.map_add]
   exact (congrArg₂ (· + ·) hz.1 hz.2).symm
 
+omit [Smooth f] in
 /-- **`AlgebraicGeometry.cyclotomicRepresentationSectionEquiv` is additive**, by
 `AlgebraicGeometry.exists_representationCoverMap_biprod` and
 `AlgebraicGeometry.rootsOfUnitySheaf_map_representationCoverMap_biprod`. -/
-theorem cyclotomicRepresentationSectionEquiv_add (U : X.1.Etale)
+theorem cyclotomicRepresentationSectionEquiv_add (U : X.obj.Etale)
     (s t : letI := connectedSpace_of_isCurve B X f
       ((representationSheaf B X (curveGeometricBasePoint B X f kbar y) (ZMod n)).obj
         (cyclotomicContinuousModule B X f kbar y n)).obj.obj (op U)) :
@@ -931,7 +950,7 @@ end Comparison
 
 section Main
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (n : ℕ) [NeZero n] (hn : IsUnit (n : k))
@@ -951,10 +970,10 @@ isomorphism `V ≅ X ×_k μ_{n,k}` is the one inducing, on geometric fibres at 
 `AlgebraicGeometry.cyclotomicFiberEquiv` (`AlgebraicGeometry.cyclotomicRepresentationCoverIso`). -/
 def cyclotomicRepresentationSheafIso :
     letI := connectedSpace_of_isCurve B X f
-    (Stacks.EtaleCohomology.etaleModuleUnderlyingAbelian X.1 (ZMod n)).obj
+    (Stacks.EtaleCohomology.etaleModuleUnderlyingAbelian X.obj (ZMod n)).obj
         ((representationSheaf B X (curveGeometricBasePoint B X f kbar y) (ZMod n)).obj
           (cyclotomicContinuousModule B X f kbar y n)) ≅
-      rootsOfUnitySheaf.{u, 0} X.1 n :=
+      rootsOfUnitySheaf.{u, 0} X.obj n :=
   let := connectedSpace_of_isCurve B X f
   ObjectProperty.isoMk _ (NatIso.ofComponents (fun U ↦ AddEquiv.toAddCommGrpIso
     { toEquiv := cyclotomicRepresentationSectionEquiv B X f kbar y
@@ -966,10 +985,11 @@ def cyclotomicRepresentationSheafIso :
       exact cyclotomicRepresentationSectionEquiv_naturality B X f kbar y
         (isUnit_natCast_ΓSpec_of_isUnit n hn) h.unop s))
 
+omit [Smooth f] in
 /-- **`AlgebraicGeometry.cyclotomicRepresentationSheafIso` on sections**: the restriction of the
 tautological section of `ℱ_{ρ_μ}` along `t : U ⟶ V` goes to the restriction of the universal
 root of unity along `U ⟶ V ≅ X ×_k μ_{n,k}`. -/
-theorem cyclotomicRepresentationSheafIso_hom_app_map {U : X.1.Etale}
+theorem cyclotomicRepresentationSheafIso_hom_app_map {U : X.obj.Etale}
     (t : letI := connectedSpace_of_isCurve B X f
       U ⟶ representationCover B X (curveGeometricBasePoint B X f kbar y) (ZMod n)
         (cyclotomicContinuousModule B X f kbar y n)) :
@@ -979,7 +999,7 @@ theorem cyclotomicRepresentationSheafIso_hom_app_map {U : X.1.Etale}
           (cyclotomicContinuousModule B X f kbar y n)).obj.map t.op
             (representationTautologicalSection B X _ (ZMod n)
               (cyclotomicContinuousModule B X f kbar y n))) =
-      (rootsOfUnitySheaf.{u, 0} X.1 n).obj.map
+      (rootsOfUnitySheaf.{u, 0} X.obj n).obj.map
         (t ≫ (cyclotomicRepresentationEtaleIso B X f kbar y
           (isUnit_natCast_ΓSpec_of_isUnit n hn)).hom).op
         (rootsOfUnityBaseChangeUniversalSection.{u, 0} f n (isUnit_natCast_ΓSpec_of_isUnit n hn)) :=

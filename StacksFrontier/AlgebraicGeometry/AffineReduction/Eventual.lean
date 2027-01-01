@@ -79,7 +79,7 @@ theorem exists_isFinite_of_cofinal {I : Type w} [Preorder I] [Nonempty I]
     simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.comp_id] at hnat
     exact hnat.symm
   obtain ⟨b, -, hb⟩ := exists_isFinite hp (c := c.whisker (subsetInclusion J).op) (f := f)
-    (fun a ↦ hJaff (a : I) a.2) hcJ (fun a ↦ hf (a : I)) hfint
+    (fun a ↦ hJaff (a : I) a.property) hcJ (fun a ↦ hf (a : I)) hfint
     (fun a b h ↦ hfinite (a : I) (b : I) h) (fun a ↦ hlft (a : I)) ⟨j₀, hj₀⟩
   exact ⟨(b : I), hb⟩
 

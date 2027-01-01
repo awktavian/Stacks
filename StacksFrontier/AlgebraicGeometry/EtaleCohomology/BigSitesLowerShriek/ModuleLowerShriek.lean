@@ -102,31 +102,31 @@ Zariski site over `S` is the structure sheaf of the big Zariski site over `T`. -
 @[stacks 04CC "module_lower_shriek_inverse_image_structure_sheaf"]
 public theorem bigZariskiInverseImageRing_eq :
     Stacks.SheafOfModules.inverseImageRing
-        (BigZariskiOver.topology B T.1 T.property)
-        (BigZariskiOver.topology B S.1 S.property) (Over.map f)
-        (BigZariskiOver.structureSheaf B S.1 S.property) =
-      BigZariskiOver.structureSheaf B T.1 T.property :=
+        (BigZariskiOver.topology B T.obj T.property)
+        (BigZariskiOver.topology B S.obj S.property) (Over.map f)
+        (BigZariskiOver.structureSheaf B S.obj S.property) =
+      BigZariskiOver.structureSheaf B T.obj T.property :=
   rfl
 
 /-- **Stacks 04CC(2), Zariski case.** `f_big!` on sheaves of modules of the big Zariski
 sites. -/
 public abbrev bigZariskiLowerShriekModules :
-    SheafOfModules.{u + 1} (BigZariskiOver.structureSheaf B T.1 T.property) ⥤
-      SheafOfModules.{u + 1} (BigZariskiOver.structureSheaf B S.1 S.property) :=
+    SheafOfModules.{u + 1} (BigZariskiOver.structureSheaf B T.obj T.property) ⥤
+      SheafOfModules.{u + 1} (BigZariskiOver.structureSheaf B S.obj S.property) :=
   Stacks.SheafOfModules.lowerShriek.{u + 1}
-    (BigZariskiOver.topology B T.1 T.property)
-    (BigZariskiOver.topology B S.1 S.property) (Over.map f)
-    (BigZariskiOver.structureSheaf B S.1 S.property)
+    (BigZariskiOver.topology B T.obj T.property)
+    (BigZariskiOver.topology B S.obj S.property) (Over.map f)
+    (BigZariskiOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), Zariski case.** `f_big^* = f_big^{-1}` on sheaves of modules of the big
 Zariski sites: restriction along postcomposition with `f`. -/
 public abbrev bigZariskiInverseImageModules :
-    SheafOfModules.{u + 1} (BigZariskiOver.structureSheaf B S.1 S.property) ⥤
-      SheafOfModules.{u + 1} (BigZariskiOver.structureSheaf B T.1 T.property) :=
+    SheafOfModules.{u + 1} (BigZariskiOver.structureSheaf B S.obj S.property) ⥤
+      SheafOfModules.{u + 1} (BigZariskiOver.structureSheaf B T.obj T.property) :=
   Stacks.SheafOfModules.inverseImage.{u + 1}
-    (BigZariskiOver.topology B T.1 T.property)
-    (BigZariskiOver.topology B S.1 S.property) (Over.map f)
-    (BigZariskiOver.structureSheaf B S.1 S.property)
+    (BigZariskiOver.topology B T.obj T.property)
+    (BigZariskiOver.topology B S.obj S.property) (Over.map f)
+    (BigZariskiOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), Zariski case.** `f_big^*` on sheaves of modules of the big Zariski sites
 has `f_big!` as a left adjoint. -/
@@ -134,25 +134,25 @@ has `f_big!` as a left adjoint. -/
 public def bigZariskiLowerShriekModulesAdjunction :
     bigZariskiLowerShriekModules B T S f ⊣ bigZariskiInverseImageModules B T S f :=
   Stacks.SheafOfModules.lowerShriekAdjunction.{u + 1}
-    (BigZariskiOver.topology B T.1 T.property)
-    (BigZariskiOver.topology B S.1 S.property) (Over.map f)
-    (BigZariskiOver.structureSheaf B S.1 S.property)
+    (BigZariskiOver.topology B T.obj T.property)
+    (BigZariskiOver.topology B S.obj S.property) (Over.map f)
+    (BigZariskiOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), Zariski case.** The two `f_big!` agree on underlying sheaves of abelian
 groups: the underlying abelian sheaf of `f_big! M` is `f_big!` of the underlying abelian sheaf
 of `M`. -/
 @[stacks 04CC "module_lower_shriek_agrees_on_abelian_sheaves"]
 public def bigZariskiLowerShriekModulesToSheafIso :
-    SheafOfModules.toSheaf.{u + 1} (BigZariskiOver.structureSheaf B T.1 T.property) ⋙
+    SheafOfModules.toSheaf.{u + 1} (BigZariskiOver.structureSheaf B T.obj T.property) ⋙
         (Over.map f).sheafPullback AddCommGrpCat.{u + 1}
-          (BigZariskiOver.topology B T.1 T.property)
-          (BigZariskiOver.topology B S.1 S.property) ≅
+          (BigZariskiOver.topology B T.obj T.property)
+          (BigZariskiOver.topology B S.obj S.property) ≅
       bigZariskiLowerShriekModules B T S f ⋙
-        SheafOfModules.toSheaf.{u + 1} (BigZariskiOver.structureSheaf B S.1 S.property) :=
+        SheafOfModules.toSheaf.{u + 1} (BigZariskiOver.structureSheaf B S.obj S.property) :=
   Stacks.SheafOfModules.overMapLowerShriekToSheafIso.{u, u + 1} f
-    (BigZariskiOver.topology B T.1 T.property)
-    (BigZariskiOver.topology B S.1 S.property)
-    (BigZariskiOver.structureSheaf B S.1 S.property)
+    (BigZariskiOver.topology B T.obj T.property)
+    (BigZariskiOver.topology B S.obj S.property)
+    (BigZariskiOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), Zariski case.** `f_big!` on sheaves of modules of the big Zariski sites
 preserves finite limits.  Lower shriek on abelian sheaves does, and forgetting the module
@@ -161,9 +161,9 @@ structure both preserves and reflects finite limits. -/
 public theorem bigZariskiLowerShriekModules_preservesFiniteLimits :
     PreservesFiniteLimits (bigZariskiLowerShriekModules B T S f) :=
   Stacks.SheafOfModules.preservesFiniteLimits_lowerShriek_overMap.{u, u + 1} f
-    (BigZariskiOver.topology B T.1 T.property)
-    (BigZariskiOver.topology B S.1 S.property)
-    (BigZariskiOver.structureSheaf B S.1 S.property)
+    (BigZariskiOver.topology B T.obj T.property)
+    (BigZariskiOver.topology B S.obj S.property)
+    (BigZariskiOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), Zariski case.** `f_big!` on sheaves of modules of the big Zariski sites
 preserves finite colimits: it is a left adjoint. -/
@@ -171,9 +171,9 @@ preserves finite colimits: it is a left adjoint. -/
 public theorem bigZariskiLowerShriekModules_preservesFiniteColimits :
     PreservesFiniteColimits (bigZariskiLowerShriekModules B T S f) :=
   Stacks.SheafOfModules.preservesFiniteColimits_lowerShriek_overMap.{u, u + 1} f
-    (BigZariskiOver.topology B T.1 T.property)
-    (BigZariskiOver.topology B S.1 S.property)
-    (BigZariskiOver.structureSheaf B S.1 S.property)
+    (BigZariskiOver.topology B T.obj T.property)
+    (BigZariskiOver.topology B S.obj S.property)
+    (BigZariskiOver.structureSheaf B S.obj S.property)
 
 end Zariski
 
@@ -274,28 +274,28 @@ public theorem bigFppfInverseImageRing_eq :
     Stacks.SheafOfModules.inverseImageRing
         (B.topology.over T)
         (B.topology.over S) (Over.map f)
-        (BigFppfOver.structureSheaf B S.1 S.property) =
-      BigFppfOver.structureSheaf B T.1 T.property :=
+        (BigFppfOver.structureSheaf B S.obj S.property) =
+      BigFppfOver.structureSheaf B T.obj T.property :=
   rfl
 
 /-- **Stacks 04CC(2), fppf case.** `f_big!` on sheaves of modules of the big fppf sites. -/
 public abbrev bigFppfLowerShriekModules :
-    SheafOfModules.{u + 1} (BigFppfOver.structureSheaf B T.1 T.property) ⥤
-      SheafOfModules.{u + 1} (BigFppfOver.structureSheaf B S.1 S.property) :=
+    SheafOfModules.{u + 1} (BigFppfOver.structureSheaf B T.obj T.property) ⥤
+      SheafOfModules.{u + 1} (BigFppfOver.structureSheaf B S.obj S.property) :=
   Stacks.SheafOfModules.lowerShriek.{u + 1}
     (B.topology.over T)
     (B.topology.over S) (Over.map f)
-    (BigFppfOver.structureSheaf B S.1 S.property)
+    (BigFppfOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), fppf case.** `f_big^* = f_big^{-1}` on sheaves of modules of the big fppf
 sites: restriction along postcomposition with `f`. -/
 public abbrev bigFppfInverseImageModules :
-    SheafOfModules.{u + 1} (BigFppfOver.structureSheaf B S.1 S.property) ⥤
-      SheafOfModules.{u + 1} (BigFppfOver.structureSheaf B T.1 T.property) :=
+    SheafOfModules.{u + 1} (BigFppfOver.structureSheaf B S.obj S.property) ⥤
+      SheafOfModules.{u + 1} (BigFppfOver.structureSheaf B T.obj T.property) :=
   Stacks.SheafOfModules.inverseImage.{u + 1}
     (B.topology.over T)
     (B.topology.over S) (Over.map f)
-    (BigFppfOver.structureSheaf B S.1 S.property)
+    (BigFppfOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), fppf case.** `f_big^*` on sheaves of modules of the big fppf sites has
 `f_big!` as a left adjoint. -/
@@ -305,22 +305,22 @@ public def bigFppfLowerShriekModulesAdjunction :
   Stacks.SheafOfModules.lowerShriekAdjunction.{u + 1}
     (B.topology.over T)
     (B.topology.over S) (Over.map f)
-    (BigFppfOver.structureSheaf B S.1 S.property)
+    (BigFppfOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), fppf case.** The two `f_big!` agree on underlying sheaves of abelian
 groups. -/
 @[stacks 04CC "module_lower_shriek_agrees_on_abelian_sheaves"]
 public def bigFppfLowerShriekModulesToSheafIso :
-    SheafOfModules.toSheaf.{u + 1} (BigFppfOver.structureSheaf B T.1 T.property) ⋙
+    SheafOfModules.toSheaf.{u + 1} (BigFppfOver.structureSheaf B T.obj T.property) ⋙
         (Over.map f).sheafPullback AddCommGrpCat.{u + 1}
           (B.topology.over T)
           (B.topology.over S) ≅
       bigFppfLowerShriekModules B T S f ⋙
-        SheafOfModules.toSheaf.{u + 1} (BigFppfOver.structureSheaf B S.1 S.property) :=
+        SheafOfModules.toSheaf.{u + 1} (BigFppfOver.structureSheaf B S.obj S.property) :=
   Stacks.SheafOfModules.overMapLowerShriekToSheafIso.{u, u + 1} f
     (B.topology.over T)
     (B.topology.over S)
-    (BigFppfOver.structureSheaf B S.1 S.property)
+    (BigFppfOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), fppf case.** `f_big!` on sheaves of modules of the big fppf sites
 preserves finite limits.  Lower shriek on abelian sheaves does, and forgetting the module
@@ -331,7 +331,7 @@ public theorem bigFppfLowerShriekModules_preservesFiniteLimits :
   Stacks.SheafOfModules.preservesFiniteLimits_lowerShriek_overMap.{u, u + 1} f
     (B.topology.over T)
     (B.topology.over S)
-    (BigFppfOver.structureSheaf B S.1 S.property)
+    (BigFppfOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), fppf case.** `f_big!` on sheaves of modules of the big fppf sites
 preserves finite colimits: it is a left adjoint. -/
@@ -341,7 +341,7 @@ public theorem bigFppfLowerShriekModules_preservesFiniteColimits :
   Stacks.SheafOfModules.preservesFiniteColimits_lowerShriek_overMap.{u, u + 1} f
     (B.topology.over T)
     (B.topology.over S)
-    (BigFppfOver.structureSheaf B S.1 S.property)
+    (BigFppfOver.structureSheaf B S.obj S.property)
 
 end Fppf
 
@@ -356,30 +356,30 @@ site over `S` is the structure sheaf of the big smooth site over `T`. -/
 @[stacks 04CC "module_lower_shriek_inverse_image_structure_sheaf"]
 public theorem bigSmoothInverseImageRing_eq :
     Stacks.SheafOfModules.inverseImageRing
-        (BigSmoothOver.topology B T.1 T.2)
-        (BigSmoothOver.topology B S.1 S.2) (Over.map f)
-        (BigSmoothOver.structureSheaf B S.1 S.2) =
-      BigSmoothOver.structureSheaf B T.1 T.2 :=
+        (BigSmoothOver.topology B T.obj T.property)
+        (BigSmoothOver.topology B S.obj S.property) (Over.map f)
+        (BigSmoothOver.structureSheaf B S.obj S.property) =
+      BigSmoothOver.structureSheaf B T.obj T.property :=
   rfl
 
 /-- **Stacks 04CC(2), smooth case.** `f_big!` on sheaves of modules of the big smooth sites. -/
 public abbrev bigSmoothLowerShriekModules :
-    SheafOfModules.{u + 1} (BigSmoothOver.structureSheaf B T.1 T.2) ⥤
-      SheafOfModules.{u + 1} (BigSmoothOver.structureSheaf B S.1 S.2) :=
+    SheafOfModules.{u + 1} (BigSmoothOver.structureSheaf B T.obj T.property) ⥤
+      SheafOfModules.{u + 1} (BigSmoothOver.structureSheaf B S.obj S.property) :=
   Stacks.SheafOfModules.lowerShriek.{u + 1}
-    (BigSmoothOver.topology B T.1 T.2)
-    (BigSmoothOver.topology B S.1 S.2) (Over.map f)
-    (BigSmoothOver.structureSheaf B S.1 S.2)
+    (BigSmoothOver.topology B T.obj T.property)
+    (BigSmoothOver.topology B S.obj S.property) (Over.map f)
+    (BigSmoothOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), smooth case.** `f_big^* = f_big^{-1}` on sheaves of modules of the big
 smooth sites: restriction along postcomposition with `f`. -/
 public abbrev bigSmoothInverseImageModules :
-    SheafOfModules.{u + 1} (BigSmoothOver.structureSheaf B S.1 S.2) ⥤
-      SheafOfModules.{u + 1} (BigSmoothOver.structureSheaf B T.1 T.2) :=
+    SheafOfModules.{u + 1} (BigSmoothOver.structureSheaf B S.obj S.property) ⥤
+      SheafOfModules.{u + 1} (BigSmoothOver.structureSheaf B T.obj T.property) :=
   Stacks.SheafOfModules.inverseImage.{u + 1}
-    (BigSmoothOver.topology B T.1 T.2)
-    (BigSmoothOver.topology B S.1 S.2) (Over.map f)
-    (BigSmoothOver.structureSheaf B S.1 S.2)
+    (BigSmoothOver.topology B T.obj T.property)
+    (BigSmoothOver.topology B S.obj S.property) (Over.map f)
+    (BigSmoothOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), smooth case.** `f_big^*` on sheaves of modules of the big smooth sites
 has `f_big!` as a left adjoint. -/
@@ -387,24 +387,24 @@ has `f_big!` as a left adjoint. -/
 public def bigSmoothLowerShriekModulesAdjunction :
     bigSmoothLowerShriekModules B T S f ⊣ bigSmoothInverseImageModules B T S f :=
   Stacks.SheafOfModules.lowerShriekAdjunction.{u + 1}
-    (BigSmoothOver.topology B T.1 T.2)
-    (BigSmoothOver.topology B S.1 S.2) (Over.map f)
-    (BigSmoothOver.structureSheaf B S.1 S.2)
+    (BigSmoothOver.topology B T.obj T.property)
+    (BigSmoothOver.topology B S.obj S.property) (Over.map f)
+    (BigSmoothOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), smooth case.** The two `f_big!` agree on underlying sheaves of abelian
 groups. -/
 @[stacks 04CC "module_lower_shriek_agrees_on_abelian_sheaves"]
 public def bigSmoothLowerShriekModulesToSheafIso :
-    SheafOfModules.toSheaf.{u + 1} (BigSmoothOver.structureSheaf B T.1 T.2) ⋙
+    SheafOfModules.toSheaf.{u + 1} (BigSmoothOver.structureSheaf B T.obj T.property) ⋙
         (Over.map f).sheafPullback AddCommGrpCat.{u + 1}
-          (BigSmoothOver.topology B T.1 T.2)
-          (BigSmoothOver.topology B S.1 S.2) ≅
+          (BigSmoothOver.topology B T.obj T.property)
+          (BigSmoothOver.topology B S.obj S.property) ≅
       bigSmoothLowerShriekModules B T S f ⋙
-        SheafOfModules.toSheaf.{u + 1} (BigSmoothOver.structureSheaf B S.1 S.2) :=
+        SheafOfModules.toSheaf.{u + 1} (BigSmoothOver.structureSheaf B S.obj S.property) :=
   Stacks.SheafOfModules.overMapLowerShriekToSheafIso.{u, u + 1} f
-    (BigSmoothOver.topology B T.1 T.2)
-    (BigSmoothOver.topology B S.1 S.2)
-    (BigSmoothOver.structureSheaf B S.1 S.2)
+    (BigSmoothOver.topology B T.obj T.property)
+    (BigSmoothOver.topology B S.obj S.property)
+    (BigSmoothOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), smooth case.** `f_big!` on sheaves of modules of the big smooth sites
 preserves finite limits.  Lower shriek on abelian sheaves does, and forgetting the module
@@ -413,9 +413,9 @@ structure both preserves and reflects finite limits. -/
 public theorem bigSmoothLowerShriekModules_preservesFiniteLimits :
     PreservesFiniteLimits (bigSmoothLowerShriekModules B T S f) :=
   Stacks.SheafOfModules.preservesFiniteLimits_lowerShriek_overMap.{u, u + 1} f
-    (BigSmoothOver.topology B T.1 T.2)
-    (BigSmoothOver.topology B S.1 S.2)
-    (BigSmoothOver.structureSheaf B S.1 S.2)
+    (BigSmoothOver.topology B T.obj T.property)
+    (BigSmoothOver.topology B S.obj S.property)
+    (BigSmoothOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), smooth case.** `f_big!` on sheaves of modules of the big smooth sites
 preserves finite colimits: it is a left adjoint. -/
@@ -423,9 +423,9 @@ preserves finite colimits: it is a left adjoint. -/
 public theorem bigSmoothLowerShriekModules_preservesFiniteColimits :
     PreservesFiniteColimits (bigSmoothLowerShriekModules B T S f) :=
   Stacks.SheafOfModules.preservesFiniteColimits_lowerShriek_overMap.{u, u + 1} f
-    (BigSmoothOver.topology B T.1 T.2)
-    (BigSmoothOver.topology B S.1 S.2)
-    (BigSmoothOver.structureSheaf B S.1 S.2)
+    (BigSmoothOver.topology B T.obj T.property)
+    (BigSmoothOver.topology B S.obj S.property)
+    (BigSmoothOver.structureSheaf B S.obj S.property)
 
 end Smooth
 
@@ -440,31 +440,31 @@ syntomic site over `S` is the structure sheaf of the big syntomic site over `T`.
 @[stacks 04CC "module_lower_shriek_inverse_image_structure_sheaf"]
 public theorem bigSyntomicInverseImageRing_eq :
     Stacks.SheafOfModules.inverseImageRing
-        (BigSyntomicOver.topology B T.1 T.2)
-        (BigSyntomicOver.topology B S.1 S.2) (Over.map f)
-        (BigSyntomicOver.structureSheaf B S.1 S.2) =
-      BigSyntomicOver.structureSheaf B T.1 T.2 :=
+        (BigSyntomicOver.topology B T.obj T.property)
+        (BigSyntomicOver.topology B S.obj S.property) (Over.map f)
+        (BigSyntomicOver.structureSheaf B S.obj S.property) =
+      BigSyntomicOver.structureSheaf B T.obj T.property :=
   rfl
 
 /-- **Stacks 04CC(2), syntomic case.** `f_big!` on sheaves of modules of the big syntomic
 sites. -/
 public abbrev bigSyntomicLowerShriekModules :
-    SheafOfModules.{u + 1} (BigSyntomicOver.structureSheaf B T.1 T.2) ⥤
-      SheafOfModules.{u + 1} (BigSyntomicOver.structureSheaf B S.1 S.2) :=
+    SheafOfModules.{u + 1} (BigSyntomicOver.structureSheaf B T.obj T.property) ⥤
+      SheafOfModules.{u + 1} (BigSyntomicOver.structureSheaf B S.obj S.property) :=
   Stacks.SheafOfModules.lowerShriek.{u + 1}
-    (BigSyntomicOver.topology B T.1 T.2)
-    (BigSyntomicOver.topology B S.1 S.2) (Over.map f)
-    (BigSyntomicOver.structureSheaf B S.1 S.2)
+    (BigSyntomicOver.topology B T.obj T.property)
+    (BigSyntomicOver.topology B S.obj S.property) (Over.map f)
+    (BigSyntomicOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), syntomic case.** `f_big^* = f_big^{-1}` on sheaves of modules of the big
 syntomic sites: restriction along postcomposition with `f`. -/
 public abbrev bigSyntomicInverseImageModules :
-    SheafOfModules.{u + 1} (BigSyntomicOver.structureSheaf B S.1 S.2) ⥤
-      SheafOfModules.{u + 1} (BigSyntomicOver.structureSheaf B T.1 T.2) :=
+    SheafOfModules.{u + 1} (BigSyntomicOver.structureSheaf B S.obj S.property) ⥤
+      SheafOfModules.{u + 1} (BigSyntomicOver.structureSheaf B T.obj T.property) :=
   Stacks.SheafOfModules.inverseImage.{u + 1}
-    (BigSyntomicOver.topology B T.1 T.2)
-    (BigSyntomicOver.topology B S.1 S.2) (Over.map f)
-    (BigSyntomicOver.structureSheaf B S.1 S.2)
+    (BigSyntomicOver.topology B T.obj T.property)
+    (BigSyntomicOver.topology B S.obj S.property) (Over.map f)
+    (BigSyntomicOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), syntomic case.** `f_big^*` on sheaves of modules of the big syntomic
 sites has `f_big!` as a left adjoint. -/
@@ -472,24 +472,24 @@ sites has `f_big!` as a left adjoint. -/
 public def bigSyntomicLowerShriekModulesAdjunction :
     bigSyntomicLowerShriekModules B T S f ⊣ bigSyntomicInverseImageModules B T S f :=
   Stacks.SheafOfModules.lowerShriekAdjunction.{u + 1}
-    (BigSyntomicOver.topology B T.1 T.2)
-    (BigSyntomicOver.topology B S.1 S.2) (Over.map f)
-    (BigSyntomicOver.structureSheaf B S.1 S.2)
+    (BigSyntomicOver.topology B T.obj T.property)
+    (BigSyntomicOver.topology B S.obj S.property) (Over.map f)
+    (BigSyntomicOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), syntomic case.** The two `f_big!` agree on underlying sheaves of abelian
 groups. -/
 @[stacks 04CC "module_lower_shriek_agrees_on_abelian_sheaves"]
 public def bigSyntomicLowerShriekModulesToSheafIso :
-    SheafOfModules.toSheaf.{u + 1} (BigSyntomicOver.structureSheaf B T.1 T.2) ⋙
+    SheafOfModules.toSheaf.{u + 1} (BigSyntomicOver.structureSheaf B T.obj T.property) ⋙
         (Over.map f).sheafPullback AddCommGrpCat.{u + 1}
-          (BigSyntomicOver.topology B T.1 T.2)
-          (BigSyntomicOver.topology B S.1 S.2) ≅
+          (BigSyntomicOver.topology B T.obj T.property)
+          (BigSyntomicOver.topology B S.obj S.property) ≅
       bigSyntomicLowerShriekModules B T S f ⋙
-        SheafOfModules.toSheaf.{u + 1} (BigSyntomicOver.structureSheaf B S.1 S.2) :=
+        SheafOfModules.toSheaf.{u + 1} (BigSyntomicOver.structureSheaf B S.obj S.property) :=
   Stacks.SheafOfModules.overMapLowerShriekToSheafIso.{u, u + 1} f
-    (BigSyntomicOver.topology B T.1 T.2)
-    (BigSyntomicOver.topology B S.1 S.2)
-    (BigSyntomicOver.structureSheaf B S.1 S.2)
+    (BigSyntomicOver.topology B T.obj T.property)
+    (BigSyntomicOver.topology B S.obj S.property)
+    (BigSyntomicOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), syntomic case.** `f_big!` on sheaves of modules of the big syntomic sites
 preserves finite limits.  Lower shriek on abelian sheaves does, and forgetting the module
@@ -498,9 +498,9 @@ structure both preserves and reflects finite limits. -/
 public theorem bigSyntomicLowerShriekModules_preservesFiniteLimits :
     PreservesFiniteLimits (bigSyntomicLowerShriekModules B T S f) :=
   Stacks.SheafOfModules.preservesFiniteLimits_lowerShriek_overMap.{u, u + 1} f
-    (BigSyntomicOver.topology B T.1 T.2)
-    (BigSyntomicOver.topology B S.1 S.2)
-    (BigSyntomicOver.structureSheaf B S.1 S.2)
+    (BigSyntomicOver.topology B T.obj T.property)
+    (BigSyntomicOver.topology B S.obj S.property)
+    (BigSyntomicOver.structureSheaf B S.obj S.property)
 
 /-- **Stacks 04CC(2), syntomic case.** `f_big!` on sheaves of modules of the big syntomic sites
 preserves finite colimits: it is a left adjoint. -/
@@ -508,9 +508,9 @@ preserves finite colimits: it is a left adjoint. -/
 public theorem bigSyntomicLowerShriekModules_preservesFiniteColimits :
     PreservesFiniteColimits (bigSyntomicLowerShriekModules B T S f) :=
   Stacks.SheafOfModules.preservesFiniteColimits_lowerShriek_overMap.{u, u + 1} f
-    (BigSyntomicOver.topology B T.1 T.2)
-    (BigSyntomicOver.topology B S.1 S.2)
-    (BigSyntomicOver.structureSheaf B S.1 S.2)
+    (BigSyntomicOver.topology B T.obj T.property)
+    (BigSyntomicOver.topology B S.obj S.property)
+    (BigSyntomicOver.structureSheaf B S.obj S.property)
 
 end Syntomic
 

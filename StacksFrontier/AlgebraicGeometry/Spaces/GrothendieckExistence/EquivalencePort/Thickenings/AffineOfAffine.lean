@@ -112,7 +112,7 @@ end Invariant
 section Exhaustion
 
 variable (X : AlgebraicSpaces B S hS) {U : BigFppfOver B S hS}
-  [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] {φ : yoneda.obj U ⟶ X.1}
+  [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] {φ : yoneda.obj U ⟶ X.obj}
   (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@Surjective.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS))) φ)
@@ -120,7 +120,7 @@ variable (X : AlgebraicSpaces B S hS) {U : BigFppfOver B S hS}
     (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
 
 /-- The relation `R = U ×_X U` of a surjective étale chart, as an étale chart of `X`. -/
-noncomputable abbrev C1573.atlasRelationChart : SmallEtale B S hS X.1 :=
+noncomputable abbrev C1573.atlasRelationChart : SmallEtale B S hS X.obj :=
   ⟨CostructuredArrow.mk (yoneda.map (atlasRelationSource B S hS hs) ≫ φ),
     etale_comp_of_scheme B S hS _ φ (he.2 φ (hs.rep.fst φ) (hs.rep.snd φ) (hs.rep.isPullback φ))
       he⟩
@@ -143,37 +143,40 @@ quasi-separated algebraic space `X`, every element of the defining ideal of a cl
 `Z` lies in a finitely generated ideal contained in that defining ideal, whose two extensions to
 the relation `R = U ×_X U` agree. -/
 theorem C1573.exists_fg_invariant_ideal (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (Z : ClosedSubspaces B S hS X.1)
+    (hqc : IsQuasiCompactSpace B S hS X.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (Z : ClosedSubspaces B S hS X.obj)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hs))]
     (σ : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
-    (hσ : σ ∈ RingHom.ker ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)).appTop.hom) :
+    (hσ : σ ∈ RingHom.ker ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ)).appTop.hom) :
     ∃ K : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤), K.FG ∧ σ ∈ K ∧
-      K ≤ RingHom.ker ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)).appTop.hom ∧
+      K ≤ RingHom.ker ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ)).appTop.hom ∧
       K.map ((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hs)).appTop.hom =
         K.map ((BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hs)).appTop.hom := by
   classical
-  let Fm : Modules.{u, u} B S hS X.1 X.2 := (definingIdealSheaf B S hS X Z).toSheafOfModules
+  let Fm : Modules.{u, u} B S hS X.obj X.property := (definingIdealSheaf B S hS X
+      Z).toSheafOfModules
   have hF : IsCartesianOnAffineCharts Fm := definingIdealSheaf_isCartesianOnAffineCharts B S hS X Z
-  have hP := chartExtensionProperty_id (hX := X.2) (F := Fm) hZ hqc hqs hF
+  have hP := chartExtensionProperty_id (hX := X.property) (F := Fm) hZ hqc hqs hF
   let T := chartOfSurjectiveEtale B S hS X he
   have hT : IsAffine (chartScheme T) := ‹_›
   have hmem : ∀ x : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤),
       x ∈ definingIdealAt B S hS X Z (op T) ↔
-        x ∈ RingHom.ker ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)).appTop.hom := by
+        x ∈ RingHom.ker ((BigFppfOver.toScheme B S hS).map
+            (Z.property.2.rep.snd φ)).appTop.hom := by
     intro x
     rw [definingIdealAt_eq_ker B S hS X Z T]
     rfl
-  obtain ⟨D, hD⟩ := hP T T.1.hom (Category.comp_id _) hT ⟨σ, (hmem σ).2 hσ⟩
-  let D₀ := D.obj T T.1.hom (Category.comp_id _)
-  have hspan : ∀ (T' : (smallEtaleRingedSite B S hS X.1 X.2).C) [IsAffine (chartScheme T')]
+  obtain ⟨D, hD⟩ := hP T T.obj.hom (Category.comp_id _) hT ⟨σ, (hmem σ).2 hσ⟩
+  let D₀ := D.obj T T.obj.hom (Category.comp_id _)
+  have hspan : ∀ (T' : (smallEtaleRingedSite B S hS X.obj X.property).C) [IsAffine (chartScheme T')]
       (t : Set (Fm.val.obj (op T'))),
-      (Ideal.span (Subtype.val '' {y | y ∈ Submodule.span (chartRing B S hS X.1 X.2 T') t}) :
+      (Ideal.span
+          (Subtype.val '' {y | y ∈ Submodule.span (chartRing B S hS X.obj X.property T') t}) :
           Ideal Γ(chartScheme T', ⊤)) =
         (Ideal.span (Subtype.val '' t) : Ideal Γ(chartScheme T', ⊤)) := by
     intro T' _ t
     refine le_antisymm (Ideal.span_le.2 ?_) (Ideal.span_mono (Set.image_mono
-      (Submodule.subset_span (R := chartRing B S hS X.1 X.2 T'))))
+      (Submodule.subset_span (R := chartRing B S hS X.obj X.property T'))))
     rintro _ ⟨y, hy, rfl⟩
     change y ∈ Submodule.span _ t at hy
     induction hy using Submodule.span_induction with
@@ -183,12 +186,13 @@ theorem C1573.exists_fg_invariant_ideal (hZ : B.Contains (⊤_ Scheme.{u}))
     | smul r y _ hy => exact Ideal.mul_mem_left _ r hy
   let K : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
     Ideal.span (Subtype.val '' {y | y ∈ D₀})
-  have hKle : K ≤ RingHom.ker ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)).appTop.hom := by
+  have hKle : K ≤ RingHom.ker ((BigFppfOver.toScheme B S hS).map
+      (Z.property.2.rep.snd φ)).appTop.hom := by
     refine Ideal.span_le.2 ?_
     rintro _ ⟨y, -, rfl⟩
-    exact (hmem y.1).1 y.2
+    exact (hmem y.val).1 y.property
   refine ⟨K, ?_, Ideal.subset_span ⟨⟨σ, (hmem σ).2 hσ⟩, hD, rfl⟩, hKle, ?_⟩
-  · obtain ⟨t, htf, ht⟩ := Submodule.fg_def.1 (D.fg_obj hF hT T.1.hom (Category.comp_id _))
+  · obtain ⟨t, htf, ht⟩ := Submodule.fg_def.1 (D.fg_obj hF hT T.obj.hom (Category.comp_id _))
     rw [show K = _ from (congrArg (fun N ↦ Ideal.span (Subtype.val '' {y | y ∈ N})) ht.symm).trans
       (hspan T t)]
     exact ⟨(htf.image (Subtype.val : Fm.val.obj (op T) →
@@ -201,22 +205,22 @@ theorem C1573.exists_fg_invariant_ideal (hZ : B.Contains (⊤_ Scheme.{u}))
         K.map ((BigFppfOver.toScheme B S hS).map
           (if b then atlasRelationTarget B S hS hs else atlasRelationSource B S hS hs)).appTop.hom =
         (Ideal.span (Subtype.val '' {y | y ∈ D.obj TR
-          (yoneda.map (atlasRelationChartHom B S hS X hs he b).hom.left ≫ T.1.hom)
+          (yoneda.map (atlasRelationChartHom B S hS X hs he b).hom.left ≫ T.obj.hom)
           (chartOver_comp _ (Category.comp_id _))}) :
           Ideal Γ((BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hs), ⊤)) := by
       intro b
-      rw [D.obj_eq_span hF hT hTR (atlasRelationChartHom B S hS X hs he b) T.1.hom
+      rw [D.obj_eq_span hF hT hTR (atlasRelationChartHom B S hS X hs he b) T.obj.hom
         (Category.comp_id _), hspan TR, Ideal.map_span]
       simp only [Set.image_image]
       erw [Set.image_image]
       rfl
     have h₁ := hside true
     have h₂ := hside false
-    simp only [if_true, Bool.false_eq_true, if_false] at h₁ h₂
+    simp only [ite_true, Bool.false_eq_true, ite_false] at h₁ h₂
     rw [h₁, h₂]
-    have heq : yoneda.map (atlasRelationChartHom B S hS X hs he true).hom.left ≫ T.1.hom =
-        yoneda.map (atlasRelationChartHom B S hS X hs he false).hom.left ≫ T.1.hom := by
-      show yoneda.map (atlasRelationTarget B S hS hs) ≫ φ =
+    have heq : yoneda.map (atlasRelationChartHom B S hS X hs he true).hom.left ≫ T.obj.hom =
+        yoneda.map (atlasRelationChartHom B S hS X hs he false).hom.left ≫ T.obj.hom := by
+      change yoneda.map (atlasRelationTarget B S hS hs) ≫ φ =
         yoneda.map (atlasRelationSource B S hS hs) ≫ φ
       rw [Functor.map_preimage]
       exact (hs.rep.isPullback φ).w
@@ -241,21 +245,21 @@ theorem C1573.ofIdealTop_le_iff {Y : Scheme.{u}} [IsAffine Y] (K : Ideal Γ(Y, �
 /-- **Stacks 05ZR, the affine case: a thickening of an affine algebraic space is affine.** Let
 `G ⊂ X` be a thickening of algebraic spaces over `S`, of arbitrary order. If `G` is affine, then
 `X` is affine. -/
-theorem C1573.isAffineSpace_of_isThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+theorem C1573.isAffineSpace_of_isThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
     (hG : IsThickening B S hS X G) (hGa : IsAffineSpace B S hS G.toFunctor) :
-    IsAffineSpace B S hS X.1 := by
+    IsAffineSpace B S hS X.obj := by
   classical
   have hZ := B.contains_terminal
   have hci : IsClosedImmersion B S hS G.ι := hG.1.2
-  have hqc : IsQuasiCompactSpace B S hS X.1 :=
+  have hqc : IsQuasiCompactSpace B S hS X.obj :=
     IsQuasiCompactSpace.of_isSurjective B S hS hG.1.1 X.property hG.2 hGa.isQuasiCompactSpace
-  have hsep : IsAbsolutelySeparated B S hS hZ X.1 :=
+  have hsep : IsAbsolutelySeparated B S hS hZ X.obj :=
     isAbsolutelySeparated_of_isSurjective_of_universallyClosed B S hS hZ hG.1.1 X.property
       G.ι hG.2 (universallyClosed_of_isClosedImmersion B S hS hG.1.1 X.property G.ι hci)
       (isAbsolutelySeparated_of_isAffineSpace B S hS hZ hGa)
   have hqs := isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZ _ hsep
   obtain ⟨W', w', hW'a, hw's, hw'e⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.property).1 hqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hqc
   have := hW'a
   have hw'e' := (isEtale_iff_presheaf_of_yoneda B S hS w').1 hw'e
   -- The relation of the chart is affine.
@@ -268,7 +272,7 @@ theorem C1573.isAffineSpace_of_isThickening {X : AlgebraicSpaces B S hS} {G : Su
     exact IsAffine.of_isIso ((BigFppfOver.toScheme B S hS).map
       (Yoneda.fullyFaithful.preimageIso e).hom)
   -- The chart ideal `J` of `G`, a nil ideal.
-  let ZG : ClosedSubspaces B S hS X.1 := ⟨G, hG.1⟩
+  let ZG : ClosedSubspaces B S hS X.obj := ⟨G, hG.1⟩
   let jG := (BigFppfOver.toScheme B S hS).map (hci.rep.snd w')
   have hjci : _root_.AlgebraicGeometry.IsClosedImmersion jG :=
     hci.property w' _ _ (hci.rep.isPullback w')
@@ -296,33 +300,35 @@ theorem C1573.isAffineSpace_of_isThickening {X : AlgebraicSpaces B S hS} {G : Su
   let src := (BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hw's)
   let I := {K : Ideal Γ((BigFppfOver.toScheme B S hS).obj W', ⊤) //
     K.FG ∧ K ≤ RingHom.ker jG.appTop.hom ∧ K.map tgt.appTop.hom = K.map src.appTop.hom}
-  have : IsDirected I (· ≤ ·) := ⟨fun a b ↦ ⟨⟨a.1 ⊔ b.1, Submodule.FG.sup a.2.1 b.2.1,
-    sup_le a.2.2.1 b.2.2.1, by rw [Ideal.map_sup, Ideal.map_sup, a.2.2.2, b.2.2.2]⟩,
-    le_sup_left (a := a.1), le_sup_right (b := b.1)⟩⟩
+  have : IsDirected I (· ≤ ·) := ⟨fun a b ↦
+      ⟨⟨a.val ⊔ b.val, Submodule.FG.sup a.property.1 b.property.1,
+    sup_le a.property.2.1 b.property.2.1,
+        by rw [Ideal.map_sup, Ideal.map_sup, a.property.2.2, b.property.2.2]⟩,
+    le_sup_left (a := a.val), le_sup_right (b := b.val)⟩⟩
   let i₀ : I := ⟨⊥, Submodule.fg_bot, bot_le, by rw [Ideal.map_bot, Ideal.map_bot]⟩
   let K : I → ((BigFppfOver.toScheme B S hS).obj W').IdealSheafData :=
-    fun i ↦ Scheme.IdealSheafData.ofIdealTop i.1
+    fun i ↦ Scheme.IdealSheafData.ofIdealTop i.val
   have hKinv : ∀ i, IsInvariantSubscheme B S hS hw's (Subobject.mk (K i).subschemeι) :=
-    fun i ↦ isInvariantSubscheme_ofIdealTop B S hS hw's i.1 i.2.2.2
+    fun i ↦ isInvariantSubscheme_ofIdealTop B S hS hw's i.val i.property.2.2
   have hKmono : Monotone K := fun _ _ hab ↦ (Scheme.IdealSheafData.equivOfIsAffine
     (X := (BigFppfOver.toScheme B S hS).obj W')).symm.toOrderIso.monotone hab
-  let Zs : I → ClosedSubspaces B S hS X.1 := invariantStage B S hS X hw's hw'e' K hKinv
+  let Zs : I → ClosedSubspaces B S hS X.obj := invariantStage B S hS X hw's hw'e' K hKinv
   let Uc := chartOfSurjectiveEtale B S hS X hw'e'
   have hZsK : ∀ i, etaleChartKer B S hS X (Zs i) Uc = K i :=
     etaleChartKer_invariantStage B S hS X hw's hw'e' K hKinv
-  have hanti : ∀ ⦃i j : I⦄, i ≤ j → (Zs j).1 ≤ (Zs i).1 := fun _ _ h ↦
+  have hanti : ∀ ⦃i j : I⦄, i ≤ j → (Zs j).val ≤ (Zs i).val := fun _ _ h ↦
     invariantStage_antitone B S hS X hw's hw'e' K hKinv hKmono h
-  have hle : ∀ i, G ≤ (Zs i).1 := fun i ↦
+  have hle : ∀ i, G ≤ (Zs i).val := fun i ↦
     le_of_etaleChartKer_le_of_chart B S hS X ZG (Zs i) Uc hw's (by
       rw [hZsK]
       refine (ofIdealTop_le_iff _ _).2 ?_
-      show i.1 ≤ jG.ker.ideal ⟨⊤, isAffineOpen_top _⟩
+      change i.val ≤ jG.ker.ideal ⟨⊤, isAffineOpen_top _⟩
       rw [hJker]
-      exact i.2.2.1)
-  have hge : (⨅ i, (Zs i).1) ≤ G := by
+      exact i.property.2.1)
+  have hge : (⨅ i, (Zs i).val) ≤ G := by
     refine iInf_le_of_etaleChartKer_le_iSup_of_chart B S hS X Zs ZG Uc hw's ?_
     simp_rw [hZsK]
-    show jG.ker ≤ _
+    change jG.ker ≤ _
     rw [← (Scheme.IdealSheafData.equivOfIsAffine
         (X := (BigFppfOver.toScheme B S hS).obj W')).symm_apply_apply jG.ker,
       Scheme.IdealSheafData.equivOfIsAffine_symm_apply, Scheme.IdealSheafData.equivOfIsAffine_apply,
@@ -336,30 +342,31 @@ theorem C1573.isAffineSpace_of_isThickening {X : AlgebraicSpaces B S hS} {G : Su
     exact h₂ ⟨⊤, isAffineOpen_top _⟩ (h₁.symm ▸ hxK₀ :
       x ∈ (K ⟨K₀, hK₀fg, hK₀le, hK₀inv⟩).ideal ⟨⊤, isAffineOpen_top _⟩)
   -- The stages are thickenings of `X` containing `G`.
-  have hcomp : ∀ (i : I) g, pointsMap B S hS _ (Zs i).1.ι
+  have hcomp : ∀ (i : I) g, pointsMap B S hS _ (Zs i).val.ι
       (pointsMap B S hS _ (Subfunctor.homOfLe (hle i)) g) = pointsMap B S hS _ G.ι g := by
     intro i g
-    rw [← Function.comp_apply (f := pointsMap B S hS _ (Zs i).1.ι), ← pointsMap_comp,
+    rw [← Function.comp_apply (f := pointsMap B S hS _ (Zs i).val.ι), ← pointsMap_comp,
       Subfunctor.homOfLe_ι]
   have hsurjStage : ∀ i, IsSurjective B S hS (Subfunctor.homOfLe (hle i)) := by
     intro i z
-    obtain ⟨g, hg⟩ := hG.2 (pointsMap B S hS _ (Zs i).1.ι z)
-    exact ⟨g, pointsMap_injective_of_mono B S hS (Zs i).1.ι ((hcomp i g).trans hg)⟩
+    obtain ⟨g, hg⟩ := hG.2 (pointsMap B S hS _ (Zs i).val.ι z)
+    exact ⟨g, pointsMap_injective_of_mono B S hS (Zs i).val.ι ((hcomp i g).trans hg)⟩
   have hciStage : ∀ i, IsClosedImmersion B S hS (Subfunctor.homOfLe (hle i)) := fun i ↦
     isClosedImmersion_homOfLe B S hS ZG (hle i)
   -- The descent situation of the stages, with limit `G`.
   let E : DescentSituation B S hS hZ I :=
-    { system := closedSubspaceDiagram B S hS (fun i ↦ (Zs i).1) hanti
-      algebraicSpace := fun i ↦ (Zs i).2.1
+    { system := closedSubspaceDiagram B S hS (fun i ↦ (Zs i).val) hanti
+      algebraicSpace := fun i ↦ (Zs i).property.1
       transition_affine := fun f ↦ isAffineHom_of_isClosedImmersion B S hS _
         (isClosedImmersion_closedSubspaceDiagram_map B S hS Zs hanti f)
-      quasiCompact := fun i ↦ IsQuasiCompactSpace.of_isSurjective B S hS hG.1.1 (Zs i).2.1
+      quasiCompact := fun i ↦ IsQuasiCompactSpace.of_isSurjective B S hS hG.1.1 (Zs i).property.1
         (hsurjStage i) hGa.isQuasiCompactSpace
       quasiSeparated := fun i ↦ isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZ _
-        (isAbsolutelySeparated_of_isSurjective_of_universallyClosed B S hS hZ hG.1.1 (Zs i).2.1
-          _ (hsurjStage i) (universallyClosed_of_isClosedImmersion B S hS hG.1.1 (Zs i).2.1 _
+        (isAbsolutelySeparated_of_isSurjective_of_universallyClosed B S hS hZ hG.1.1
+            (Zs i).property.1
+          _ (hsurjStage i) (universallyClosed_of_isClosedImmersion B S hS hG.1.1 (Zs i).property.1 _
             (hciStage i)) (isAbsolutelySeparated_of_isAffineSpace B S hS hZ hGa))
-      limitCone := closedSubspaceCone B S hS (fun i ↦ (Zs i).1) hanti G hle
+      limitCone := closedSubspaceCone B S hS (fun i ↦ (Zs i).val) hanti G hle
       isLimit := isLimitClosedSubspaceCone B S hS i₀ _ hanti G hle hge
       limitAlgebraicSpace := hG.1.1
       base := i₀ }
@@ -370,7 +377,7 @@ theorem C1573.isAffineSpace_of_isThickening {X : AlgebraicSpaces B S hS} {G : Su
         (B.cutoff_isStrongPrelimit W'.left.property)
     refine lt_of_le_of_lt ?_ (B.cutoff_isStrongPrelimit hΓ)
     rw [← Cardinal.mk_set]
-    exact Cardinal.mk_le_of_injective (f := fun i : I ↦ (i.1 : Set _))
+    exact Cardinal.mk_le_of_injective (f := fun i : I ↦ (i.val : Set _))
       (fun a b hab ↦ Subtype.ext (SetLike.coe_injective hab))
   have htr : ∀ {i j : Iᵒᵖ} (f : i ⟶ j),
       (MorphismProperty.inverseImage (@LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})
@@ -385,28 +392,30 @@ theorem C1573.isAffineSpace_of_isThickening {X : AlgebraicSpaces B S hS} {G : Su
   obtain ⟨i, -, hiaff⟩ :=
     (DescentSituation.exists_isAffineSpace_system_obj_of_locallyOfFiniteType (E := E)) hcard htr hGa
   -- The finite-order case for the affine stage.
-  have hTi : IsThickening B S hS X (Zs i).1 := ⟨(Zs i).2, fun x ↦ by
+  have hTi : IsThickening B S hS X (Zs i).val := ⟨(Zs i).property, fun x ↦ by
     obtain ⟨g, hg⟩ := hG.2 x
     exact ⟨pointsMap B S hS _ (Subfunctor.homOfLe (hle i)) g, (hcomp i g).trans hg⟩⟩
   have hnil : IsNilpotent (RingHom.ker ((BigFppfOver.toScheme B S hS).map
-      ((Zs i).2.2.rep.snd w')).appTop.hom) := by
+      ((Zs i).property.2.rep.snd w')).appTop.hom) := by
     have h₁ : RingHom.ker ((BigFppfOver.toScheme B S hS).map
-        ((Zs i).2.2.rep.snd w')).appTop.hom = i.1 := by
+        ((Zs i).property.2.rep.snd w')).appTop.hom = i.val := by
       have hci' : _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map
-          ((Zs i).2.2.rep.snd w')) := (Zs i).2.2.property w' _ _ ((Zs i).2.2.rep.isPullback w')
+          ((Zs i).property.2.rep.snd w')) := (Zs
+              i).property.2.property w' _ _ ((Zs i).property.2.rep.isPullback w')
       have h₂ := Scheme.Hom.ker_apply ((BigFppfOver.toScheme B S hS).map
-        ((Zs i).2.2.rep.snd w')) ⟨⊤, isAffineOpen_top _⟩
+        ((Zs i).property.2.rep.snd w')) ⟨⊤, isAffineOpen_top _⟩
       refine h₂.symm.trans ?_
-      show (etaleChartKer B S hS X (Zs i) Uc).ideal
+      change (etaleChartKer B S hS X (Zs i) Uc).ideal
         ⟨⊤, isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj W')⟩ = _
       rw [hZsK]
-      exact Stacks.Divisors.ideal_ofIdealTop_top _ i.1
+      exact Stacks.Divisors.ideal_ofIdealTop_top _ i.val
     rw [h₁]
-    exact (Ideal.FG.isNilpotent_iff_le_nilradical i.2.1).2 fun x hx ↦
-      mem_nilradical.2 (hJnil x (i.2.2.1 hx))
+    exact (Ideal.FG.isNilpotent_iff_le_nilradical i.property.1).2 fun x hx ↦
+      mem_nilradical.2 (hJnil x (i.property.2.1 hx))
   exact isAffineSpace_of_isThickeningHom_of_isNilpotent_chart B S hS
     (IsThickening.inclusion B S hS hTi) (isThickeningHom_inclusion B S hS hTi) hiaff w' hw'e'
-    hw's ((Zs i).2.2.rep.snd w') ((Zs i).2.2.rep.fst w') ((Zs i).2.2.rep.isPullback w') hnil
+    hw's ((Zs i).property.2.rep.snd w') ((Zs i).property.2.rep.fst
+        w') ((Zs i).property.2.rep.isPullback w') hnil
 
 end Main
 

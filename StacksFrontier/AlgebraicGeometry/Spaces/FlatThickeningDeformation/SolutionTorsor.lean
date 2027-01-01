@@ -50,6 +50,9 @@ and `Stacks.SheafOfModules.naiveCotangentExtAddEquivOfBaseIso`).
 * [Stacks Project, Tag 0D0V](https://stacks.math.columbia.edu/tag/0D0V)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -63,14 +66,15 @@ namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1) {X : AlgebraicSpaces B S hS}
-  (f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val) {X : AlgebraicSpaces B S hS}
+  (f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **`problem f` moved to the `Type u` model of the small étale site of `X`**, along the
 comparison equivalence `X_étale ≌ SmallModel X_étale`. -/
 abbrev modelProblem :=
-  (problem f hZ).siteTransport (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X)
+  (problem f hZ).siteTransport (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv
+      B S hS X)
 
 /-- The isomorphism classes of solutions of `problem f` and of `modelProblem f` correspond. -/
 def modelClassesEquiv :
@@ -99,21 +103,23 @@ theorem modelClasses_addTorsor [hD : HasDerivedCategory.{t'} (_root_.SheafOfModu
         (smallEtaleModelRingRestriction (smallEtaleRingedTopos B S hS X).O)))]
     (hne : Nonempty (modelProblem hZ f).CompatibleFirstOrderThickening) :
     ∃ T : AddTorsor (Stacks.SheafOfModules.naiveCotangentExt.{u, u, u, u, t'}
-        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.1)
+        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X)).J
         ((inverseImageCommRingFunctor (modelProblem hZ f).f.toToposHom).obj
-          (smallEtaleRingedTopos B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).O)
-        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.1)
+          (smallEtaleRingedTopos B S hS
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).O)
+        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X)).O
         (modelProblem hZ f).f.fSharpInverseImage (modelProblem hZ f).G 1)
         (CompatibleFirstOrderThickening.IsomorphismClasses.{u, u, u, u, u + 1, u}
           (modelProblem hZ f)),
       ∀ (ξ : Stacks.SheafOfModules.naiveCotangentExt.{u, u, u, u, t'}
-          ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.1)
+          ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X)).J
           ((inverseImageCommRingFunctor (modelProblem hZ f).f.toToposHom).obj
-            (smallEtaleRingedTopos B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).O)
-          ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.1)
+            (smallEtaleRingedTopos B S hS
+                (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).O)
+          ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X)).O
           (modelProblem hZ f).f.fSharpInverseImage (modelProblem hZ f).G 1)
         (P Q : (modelProblem hZ f).CompatibleFirstOrderThickening),
@@ -131,11 +137,12 @@ def modelObstruction [hD : HasDerivedCategory.{t'} (_root_.SheafOfModules.{u}
         (smallEtaleModelRingRestriction (smallEtaleRingedTopos B S hS X).O)))]
     (P Q : (problem f hZ).CompatibleFirstOrderThickening) :
     Stacks.SheafOfModules.naiveCotangentExt.{u, u, u, u, t'}
-        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.1)
+        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X)).J
         ((inverseImageCommRingFunctor (modelProblem hZ f).f.toToposHom).obj
-          (smallEtaleRingedTopos B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).O)
-        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.1)
+          (smallEtaleRingedTopos B S hS
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).O)
+        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X)).O
         (modelProblem hZ f).f.fSharpInverseImage (modelProblem hZ f).G 1 :=
   CompatibleFirstOrderThickening.pairObstruction.{t', u, u, u, u + 1, u}
@@ -161,19 +168,20 @@ def modelExtAddEquiv [hD : HasDerivedCategory.{t'} (_root_.SheafOfModules.{u}
     DerivedCategory.Ext (DerivedCategory.Q.obj (naiveCotangentComplex B S hS f))
         ((DerivedCategory.singleFunctor _ 0).obj (liftedPulledBackConormal hZ f)) n ≃+
       Stacks.SheafOfModules.naiveCotangentExt.{u, u, u, u, t'}
-        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.1)
+        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X)).J
         ((inverseImageCommRingFunctor (modelProblem hZ f).f.toToposHom).obj
-          (smallEtaleRingedTopos B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).O)
-        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.1)
+          (smallEtaleRingedTopos B S hS
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).O)
+        ((smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.obj)
           (smallEtaleModelEquiv B S hS X)).O
         (modelProblem hZ f).f.fSharpInverseImage (modelProblem hZ f).G n :=
   (smallEtaleModelNaiveCotangentExtAddEquiv (smallEtaleRingedToposHom B S hS f).fSharpInverseImage
       (pulledBackConormal f) n).trans
     (siteTransportNaiveCotangentExtAddEquiv.{u, u + 1, u, u, u, u, u + 1, u, t'}
       (X := smallEtaleRingedTopos B S hS X)
-      (B := smallEtaleRingedTopos B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-      (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X) (problem f hZ).f
+      (B := smallEtaleRingedTopos B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+      (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X) (problem f hZ).f
       (modelProblem hZ f).G n)
 
 /-- **The isomorphism classes of solutions of `problem f` are a principal homogeneous space under

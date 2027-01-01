@@ -336,7 +336,7 @@ theorem mul_sum_deg_le [Fintype k] (p e : ℕ) [Fact p.Prime] [CharP K p]
         ⟨ordZ_mem_Icc_of_mem_poleSpace hD hP₀ hf hf0, f, hf, hf0, rfl⟩).2
     exact (Nat.pow_le_pow_iff_right hq1).1 ((hRR n).trans hc)
   have hrep : ∀ z : J, ∃ y ∈ poleSpace v P₀ n, y ≠ 0 ∧ ordZ (v P₀) y = z := fun z =>
-    (Finset.mem_filter.1 z.2).2
+    (Finset.mem_filter.1 z.property).2
   choose gz hgzL hgz0 hgzord using hrep
   -- the counting
   have : Finite (poleSpace v P₀ m) := hLm.1.to_subtype
@@ -357,7 +357,7 @@ theorem mul_sum_deg_le [Fintype k] (p e : ℕ) [Fact p.Prime] [CharP K p]
       intro P
       refine AddValuation.map_le_sum _ fun z _ => ?_
       rw [AddValuation.map_mul, AddValuation.map_pow]
-      have hf := (f z).2
+      have hf := (f z).property
       have hσz := hσ _ (hgzL z)
       have h1 : (((-((Pi.single P₀ (r * m) : Pl → ℕ) P : ℤ)) : ℤ) : WithTop ℤ) ≤ r • v P (f z) := by
         by_cases hP : P = P₀
@@ -400,7 +400,8 @@ theorem mul_sum_deg_le [Fintype k] (p e : ℕ) [Fact p.Prime] [CharP K p]
     exact hnotinj fun a b hab => by_contra fun hne => h a b hne hab
   -- the difference
   set φ : J → K := fun z => (f z : K) - f' z with hφ
-  have hφL : ∀ z, φ z ∈ poleSpace v P₀ m := fun z => sub_mem_poleSpace' (f z).2 (f' z).2
+  have hφL : ∀ z, φ z ∈ poleSpace v P₀ m :=
+    fun z => sub_mem_poleSpace' (f z).property (f' z).property
   have hφne : ∃ z, φ z ≠ 0 := by
     by_contra h
     push Not at h

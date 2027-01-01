@@ -58,11 +58,11 @@ by its base map and its comparison of complexes, and `φ₂` is invertible.
 * [Stacks Project, Tag 003S](https://stacks.math.columbia.edu/tag/003S)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 

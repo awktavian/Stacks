@@ -175,7 +175,7 @@ variable {M N : RightModule.{w} C} {p : ℤ}
 itself, multiplied by the Koszul sign `(-1)^(n p)`. -/
 def shiftMapFun (φ : HomogeneousMap M N p) (n : ℤ) :
     GradedMap (shift M n) (shift N n) p := fun T =>
-  (-1 : R) ^ (n * p).natAbs • φ.1 ⟨T.x, T.i + n, T.j + n, by have := T.hij; omega⟩
+  (-1 : R) ^ (n * p).natAbs • φ.val ⟨T.x, T.i + n, T.j + n, by have := T.hij; omega⟩
 
 /-- The value of the underlying graded map of the shift of a homogeneous morphism. -/
 theorem shiftMapFun_apply (φ : HomogeneousMap M N p) (n : ℤ) (x : C.Obj) (i j : ℤ)

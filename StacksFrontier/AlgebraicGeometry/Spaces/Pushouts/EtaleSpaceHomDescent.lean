@@ -59,6 +59,13 @@ namespace SpacesEtaleHomDescent
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_EtaleSpaceHomDescent
+    {P Q R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : P ⟶ R) (g : Q ⟶ R) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Spaces étale over `X` as objects of the spaces-étale site -/
 
 /-- An algebraic space over `X` whose structure morphism is étale, as an object of the
@@ -161,8 +168,9 @@ theorem transfer_injective :
     Function.Injective (transfer (V := V) (W := W) hV hW f) := by
   intro ψ ψ' h
   have h1 := congrArg (fun k => k.hom.left.hom) h
-  simp only [transfer_hom_left_hom, cancel_epi, cancel_mono] at h1
-  exact Over.OverMorphism.ext h1
+  rw [transfer_hom_left_hom, transfer_hom_left_hom] at h1
+  exact Over.OverMorphism.ext
+    ((Iso.cancel_iso_inv_right _ _ _).1 ((Iso.cancel_iso_hom_left _ _ _).1 h1))
 
 /-- The projection of a base change is natural in the object. -/
 theorem baseChange_map_projection {T T' : AlgebraicSpaces B S hS} (k : T ⟶ T')
@@ -178,7 +186,7 @@ theorem transfer_fibreComponentMap (φ : V ⟶ W) :
     transfer hV hW f (Descent.fibreComponentMap (fun _ : PUnit.{1} => f.hom) φ.hom PUnit.unit) =
       (spacesBaseChange B S hS f).functor.map (siteMap hV hW φ) := by
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_))
-  show (baseChangeIso f V hV).hom ≫
+  change (baseChangeIso f V hV).hom ≫
       (Descent.fibreComponentMap (fun _ : PUnit.{1} => f.hom) φ.hom PUnit.unit).left ≫
         (baseChangeIso f W hW).inv =
     ((spacesBaseChange B S hS f).functor.map (siteMap hV hW φ)).hom.left.hom
@@ -245,7 +253,7 @@ theorem compIso_self (A : SpacesEtale B S hS X) :
       𝟙 _ := by
     refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext
       (((spacesBaseChange B S hS (g ≫ f)).isPullback A).hom_ext ?_ ?_))
-    · show (compIso f (g ≫ f) g rfl A).hom.hom.left ≫
+    · change (compIso f (g ≫ f) g rfl A).hom.hom.left ≫
           ((spacesBaseChange_comp B S hS g f).hom.app A).hom.left ≫
             (spacesBaseChange B S hS (g ≫ f)).projection.app A =
         𝟙 _ ≫ (spacesBaseChange B S hS (g ≫ f)).projection.app A
@@ -434,7 +442,7 @@ theorem compIso_conj_eq
           (transfer hV hW f ψ₀).hom.left ≫
             (spacesBaseChange B S hS f).projection.app (siteObj W hW) := by
     intro g hg
-    show (compIso f q g hg (siteObj V hV)).hom.hom.left ≫
+    change (compIso f q g hg (siteObj V hV)).hom.hom.left ≫
         ((spacesBaseChange B S hS g).functor.map (transfer hV hW f ψ₀)).hom.left ≫
           (compIso f q g hg (siteObj W hW)).inv.hom.left ≫
             (spacesBaseChange B S hS q).projection.app (siteObj W hW) = _
@@ -531,7 +539,7 @@ theorem bijective_fibreDescentMap_of_isEquivalence {X Y : AlgebraicSpaces B S hS
       Φ.map ((SpacesEtale.topology B S hS X).yoneda.map (siteMap hV hW φ)) := by
     intro φ
     refine Pseudofunctor.DescentData.hom_ext (fun _ => ?_)
-    show (baseChangeYonedaIso B S hS f (siteObj V hV)).hom ≫
+    change (baseChangeYonedaIso B S hS f (siteObj V hV)).hom ≫
         (SpacesEtale.topology B S hS Y).yoneda.map (transfer hV hW f
           (Descent.fibreComponentMap (fun _ : PUnit.{1} => f.hom) φ.hom PUnit.unit)) ≫
           (baseChangeYonedaIso B S hS f (siteObj W hW)).inv =
@@ -559,7 +567,7 @@ theorem bijective_fibreDescentMap_of_isEquivalence {X Y : AlgebraicSpaces B S hS
   · obtain ⟨α, hα⟩ := Φ.map_surjective (descentHom hV hW ψ)
     obtain ⟨g, hg⟩ := (SpacesEtale.topology B S hS X).yoneda.map_surjective α
     refine ⟨ofSiteMap hV hW g, hinj ?_⟩
-    show descentHom hV hW ((Descent.fibreDescentFunctor (fun _ : PUnit.{1} => f.hom)
+    change descentHom hV hW ((Descent.fibreDescentFunctor (fun _ : PUnit.{1} => f.hom)
       X.property (fun _ => Y.property)).map ((Descent.algebraicSpacesOverToSheaves
         (fun _ : PUnit.{1} => f.hom) X.property (fun _ => Y.property)).map
           (ofSiteMap hV hW g))) = descentHom hV hW ψ

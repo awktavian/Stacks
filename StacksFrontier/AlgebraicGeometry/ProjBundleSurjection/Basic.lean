@@ -128,7 +128,8 @@ public def map (hψ : SurjectiveOnAffineSections ψ) :
   colimit.desc (RelativeProjGlue.relativeGluingData B.toGradedAlgebra).functor
     { pt := (relativeProj A).scheme
       ι :=
-        { app := fun V => chartMap hψ V.toOpens V.2 ≫ (relativeProj A).chart V.toOpens V.2
+        { app := fun V => chartMap hψ V.toOpens V.property ≫ (relativeProj
+            A).chart V.toOpens V.property
           naturality := fun {V W} f => by
             refine Eq.trans ?_ (Category.comp_id _).symm
             exact projInclusionMap_comp_chartMap_comp_chart hψ _ _
@@ -176,10 +177,10 @@ public theorem isPullback_chart (hψ : SurjectiveOnAffineSections ψ) (U : S.Ope
 /-- The chart images of the affine opens of the base cover the relative projective spectrum,
 stated on the ranges rather than on the inverse images. -/
 public theorem iSup_opensRange_chart_eq_top (P : RelativeProjData A) :
-    (⨆ U : AffineOpen S, (P.chart U.1 U.2).opensRange) = ⊤ := by
+    (⨆ U : AffineOpen S, (P.chart U.val U.property).opensRange) = ⊤ := by
   refine Eq.trans (iSup_congr fun U : AffineOpen S => ?_)
     (iSup_toBase_preimage_eq_top' A P)
-  rw [← Scheme.Hom.image_top_eq_opensRange, chart_image_top P U.1 U.2]
+  rw [← Scheme.Hom.image_top_eq_opensRange, chart_image_top P U.val U.property]
 
 /-- **The induced morphism is a closed immersion.**
 
@@ -190,18 +191,18 @@ surjection of graded rings. -/
 public theorem isClosedImmersion_map (hψ : SurjectiveOnAffineSections ψ) :
     IsClosedImmersion (map hψ) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
-    (fun U : AffineOpen S => ((relativeProj A).chart U.1 U.2).opensRange)
+    (fun U : AffineOpen S => ((relativeProj A).chart U.val U.property).opensRange)
     (iSup_opensRange_chart_eq_top (relativeProj A)) fun U => ?_
-  have h₂ := isPullback_chart hψ U.1 U.2
-  have h₁ : IsPullback (pullback.fst (map hψ) ((relativeProj A).chart U.1 U.2))
-      (pullback.snd (map hψ) ((relativeProj A).chart U.1 U.2)) (map hψ)
-      ((relativeProj A).chart U.1 U.2) := IsPullback.of_hasPullback _ _
-  have e₁ : Arrow.mk (chartMap hψ U.1 U.2) ≅
-      Arrow.mk (pullback.snd (map hψ) ((relativeProj A).chart U.1 U.2)) :=
+  have h₂ := isPullback_chart hψ U.val U.property
+  have h₁ : IsPullback (pullback.fst (map hψ) ((relativeProj A).chart U.val U.property))
+      (pullback.snd (map hψ) ((relativeProj A).chart U.val U.property)) (map hψ)
+      ((relativeProj A).chart U.val U.property) := IsPullback.of_hasPullback _ _
+  have e₁ : Arrow.mk (chartMap hψ U.val U.property) ≅
+      Arrow.mk (pullback.snd (map hψ) ((relativeProj A).chart U.val U.property)) :=
     Arrow.isoMk (h₂.isoIsPullback _ _ h₁) (Iso.refl _)
-  have e₂ := morphismRestrictOpensRange (map hψ) ((relativeProj A).chart U.1 U.2)
+  have e₂ := morphismRestrictOpensRange (map hψ) ((relativeProj A).chart U.val U.property)
   exact (MorphismProperty.arrow_mk_iso_iff (P := @IsClosedImmersion)
-    (e₁.trans e₂.symm)).mp (isClosedImmersion_chartMap hψ U.1 U.2)
+    (e₁.trans e₂.symm)).mp (isClosedImmersion_chartMap hψ U.val U.property)
 
 end Stacks.AlgebraicGeometry.ProjBundleSurjection
 

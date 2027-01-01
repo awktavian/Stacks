@@ -133,8 +133,7 @@ private def tensorKerEquivCotangent :
     rfl
   have hsmulT : ∀ (r : R) (t : TensorProduct R S (RingHom.ker φ)), (φ r) • t = r • t := by
     intro r t
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul s a => rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul', hsmulS]
     | add x y hx hy => rw [smul_add, smul_add, hx, hy]
   have hsmulC : ∀ (r : R) (c : (RingHom.ker φ).Cotangent), (φ r) • c = r • c := by
@@ -223,16 +222,16 @@ private def idealStalkCocone (w : W) :
   ι :=
     { app := fun V => AddCommGrpCat.ofHom
         (AddMonoidHom.mk'
-          (fun s => (W.presheaf.germ V.unop.1 w V.unop.2) (idealSection g V.unop.1 s))
+          (fun s => (W.presheaf.germ V.unop.val w V.unop.property) (idealSection g V.unop.val s))
           (fun a b => by
-            refine Eq.trans (congrArg (W.presheaf.germ V.unop.1 w V.unop.2)
+            refine Eq.trans (congrArg (W.presheaf.germ V.unop.val w V.unop.property)
               (map_add ((kernel.ι (SheafOfModules.unitToPushforwardObjUnit
-                (structureSheafHom g.toLRSHom.toShHom))).val.app (op V.unop.1)).hom a b)) ?_
-            exact map_add (W.presheaf.germ V.unop.1 w V.unop.2).hom _ _))
+                (structureSheafHom g.toLRSHom.toShHom))).val.app (op V.unop.val)).hom a b)) ?_
+            exact map_add (W.presheaf.germ V.unop.val w V.unop.property).hom _ _))
       naturality := by
         intro V V' f
         ext s
-        exact germ_idealSection_map g w ((OpenNhds.inclusion w).map f.unop) V'.unop.2 s }
+        exact germ_idealSection_map g w ((OpenNhds.inclusion w).map f.unop) V'.unop.property s }
 
 /-- **The germ of the image in `𝒪_W` of a section of the ideal sheaf**, as a homomorphism out
 of the stalk of the ideal sheaf. -/
@@ -345,7 +344,7 @@ private def idealStalkLinearEquiv [IsImmersion g] (z : Z) :
       map_smul' := fun r a => Subtype.ext (idealStalkHom_smul g (g.base z) r a) }
     ⟨fun ξ η h => idealStalkHom_injective g (g.base z) (congrArg Subtype.val h),
       fun b => by
-        obtain ⟨ξ, hξ⟩ := exists_idealStalkHom_eq g z b.1 b.2
+        obtain ⟨ξ, hξ⟩ := exists_idealStalkHom_eq g z b.val b.property
         exact ⟨ξ, Subtype.ext hξ⟩⟩
 
 private theorem idealStalkLinearEquiv_germ [IsImmersion g] (z : Z) (V : W.Opens)

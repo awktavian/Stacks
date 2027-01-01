@@ -110,7 +110,7 @@ theorem exists_component_of_isCoveringOver (X : Type u) [TopologicalSpace X]
     (k : B.I) (x : X) (hx : x ∈ (B.obj k).left) :
     ∃ j : A.I, f.f j = k ∧ x ∈ (A.obj j).left := by
   obtain ⟨_, _, ⟨j⟩, hxV⟩ := hf k x hx
-  exact ⟨j.1, j.2, hxV⟩
+  exact ⟨j.val, j.property, hxV⟩
 
 /-- A morphism of semi-representable objects maps the open of an index into the open of its
 image. -/
@@ -147,7 +147,7 @@ private instance (a b : SimplexCategory.Truncated 0) : Subsingleton (a ⟶ b) :=
   apply SimplexCategory.Truncated.Hom.ext
   apply OrderHom.ext
   funext x
-  have hb : b.1.len = 0 := Nat.eq_zero_of_le_zero b.2
+  have hb : b.obj.len = 0 := Nat.eq_zero_of_le_zero b.property
   cases b with
   | mk Δ hΔ =>
     cases Δ with
@@ -285,7 +285,7 @@ private theorem inf_le_iSup_edges (K : SimplicialObject (FC X))
     ((K.obj (op ⦋0⦌)).obj i₀).left ⊓ ((K.obj (op ⦋0⦌)).obj i₁).left ≤
       ⨆ i : { i : (K.obj (op ⦋1⦌)).I //
           (K.δ (0 : Fin 2)).f i = i₀ ∧ (K.δ (1 : Fin 2)).f i = i₁ },
-        ((K.obj (op ⦋1⦌)).obj i.1).left := by
+        ((K.obj (op ⦋1⦌)).obj i.val).left := by
   intro x hx
   obtain ⟨j, hj, hfaces⟩ := matching_index K i₀ i₁
   obtain ⟨i, hij, hxU⟩ := exists_component_of_isCoveringOver X _ (hK.2 0) j x (hj hx)
@@ -332,13 +332,13 @@ private noncomputable def matchingObject : FormalCoproduct.{w} (Over (⊤ : Open
     ∀ (a b : Fin (n + 3)) (hab : a < b),
       (K.δ (b.pred (ne_of_gt (lt_of_le_of_lt (Fin.zero_le a) hab)))).f (i a) =
         (K.δ (a.castPred (ne_of_lt (lt_of_lt_of_le hab (Fin.le_last b))))).f (i b) }
-  obj i := Over.mk (show (⨅ a, ((K.obj (op (SimplexCategory.mk (n + 1)))).obj (i.1 a)).left) ⟶
+  obj i := Over.mk (show (⨅ a, ((K.obj (op (SimplexCategory.mk (n + 1)))).obj (i.val a)).left) ⟶
     (⊤ : Opens X) from homOfLE le_top)
 
 /-- The `a`-th projection of the matching object. -/
 private noncomputable def matchingFace (a : Fin (n + 3)) :
     matchingObject X K n ⟶ K.obj (op (SimplexCategory.mk (n + 1))) where
-  f i := i.1 a
+  f i := i.val a
   φ i := Over.homMk (homOfLE (iInf_le _ a))
 
 private lemma matchingFace_compat :
@@ -346,7 +346,7 @@ private lemma matchingFace_compat :
       matchingFace X K n a.castSucc ≫ K.map (SimplexCategory.δ b).op =
         matchingFace X K n b.succ ≫ K.map (SimplexCategory.δ a).op :=
   fun a b hab ↦ FormalCoproduct.hom_ext
-    (funext fun i ↦ i.2 a.castSucc b.succ (Fin.castSucc_lt_succ_iff.mpr hab)) fun _ ↦ rfl
+    (funext fun i ↦ i.property a.castSucc b.succ (Fin.castSucc_lt_succ_iff.mpr hab)) fun _ ↦ rfl
 
 private lemma matchingFace_universal
     (T : FormalCoproduct.{w} (Over (⊤ : Opens X)))
@@ -473,10 +473,10 @@ theorem inf_eq_iSup_edges {X : Type u} [TopologicalSpace X]
         ((K.obj (Opposite.op ⦋0⦌)).obj i₁).left =
       ⨆ i : { i : (K.obj (Opposite.op ⦋1⦌)).I //
           (K.δ (0 : Fin 2)).f i = i₀ ∧ (K.δ (1 : Fin 2)).f i = i₁ },
-        ((K.obj (Opposite.op ⦋1⦌)).obj i.1).left := by
+        ((K.obj (Opposite.op ⦋1⦌)).obj i.val).left := by
   refine le_antisymm (inf_le_iSup_edges K hK i₀ i₁) (iSup_le fun i ↦ le_inf ?_ ?_)
-  · exact left_le_of_f_eq (K.δ (0 : Fin 2)) i.1 i.2.1
-  · exact left_le_of_f_eq (K.δ (1 : Fin 2)) i.1 i.2.2
+  · exact left_le_of_f_eq (K.δ (0 : Fin 2)) i.val i.property.1
+  · exact left_le_of_f_eq (K.δ (1 : Fin 2)) i.val i.property.2
 
 /-- **Stacks Project, Tag 01H4.** In a hypercovering of a topological space, the intersection of
 a compatible family of `n + 3` degree-`n + 1` opens is the union of the degree-`n + 2` opens whose
@@ -494,7 +494,7 @@ theorem intersection_eq_union_of_isHypercovering
     (⨅ a, ((K.obj (Opposite.op (SimplexCategory.mk (n + 1)))).obj (i a)).left) =
       ⨆ j : { j : (K.obj (Opposite.op (SimplexCategory.mk (n + 2)))).I //
         ∀ a, (K.δ a).f j = i a },
-        ((K.obj (Opposite.op (SimplexCategory.mk (n + 2)))).obj j.1).left := by
+        ((K.obj (Opposite.op (SimplexCategory.mk (n + 2)))).obj j.val).left := by
   classical
   let M := matchingObject X K n
   let m : M.I := ⟨i, hi⟩
@@ -512,9 +512,9 @@ theorem intersection_eq_union_of_isHypercovering
     have hfaces : ∀ a, (K.δ a).f j = i a := fun a ↦
       (congrFun (congrArg FormalCoproduct.Hom.f
         (toMatchingObject_comp_face X K n a)) j).symm.trans
-          (congrArg (fun t : M.I ↦ t.1 a) hindex)
+          (congrArg (fun t : M.I ↦ t.val a) hindex)
     exact Opens.mem_iSup.mpr ⟨⟨j, hfaces⟩, hxj⟩
-  · exact iSup_le fun j ↦ le_iInf fun a ↦ left_le_of_f_eq (K.δ a) j.1 (j.2 a)
+  · exact iSup_le fun j ↦ le_iInf fun a ↦ left_le_of_f_eq (K.δ a) j.val (j.property a)
 
 end Stacks.CategoryTheory.Hypercovering
 

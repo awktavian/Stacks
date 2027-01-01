@@ -171,10 +171,10 @@ whose fibrewise invariants are the prescribed ones; the fibre product \
 `Hilb_{X/Y} = Quot_{𝒪_X/X/Y}` of Lemma 0D00 are not available in this development"]
 def numericalHilbertFunctor : (SchemesOverPresheaf B S hS Y)ᵒᵖ ⥤ Type (u + 1) where
   obj T := { z : HilbertFamily f T.unop // χd.IsPrescribed P z }
-  map g := ↾fun z => ⟨z.1.baseChange g.unop, χd.isPrescribed_baseChange P g.unop z.1 z.2⟩
-  map_id T := ConcreteCategory.hom_ext _ _ fun z => Subtype.ext (z.1.baseChange_id T.unop)
+  map g := ↾fun z => ⟨z.val.baseChange g.unop, χd.isPrescribed_baseChange P g.unop z.val z.property⟩
+  map_id T := ConcreteCategory.hom_ext _ _ fun z => Subtype.ext (z.val.baseChange_id T.unop)
   map_comp g h := ConcreteCategory.hom_ext _ _ fun z =>
-    Subtype.ext (z.1.baseChange_comp g.unop h.unop).symm
+    Subtype.ext (z.val.baseChange_comp g.unop h.unop).symm
 
 /-- The value of `Hilb^P_{X/Y}` at a test scheme is the set of families there whose invariants
 are the prescribed ones. -/
@@ -192,14 +192,14 @@ monomorphism, `AlgebraicGeometry.Space.HilbertEulerData.mono_numericalHilbertInc
 is a flat closed immersion, and an open and closed immersion for `I` finite, `Y` locally \
 Noetherian, or `I = ℤ` with `E i = L^{⊗ i}`, rests on Lemmas 0DND and 0DNE and is not proved"]
 def numericalHilbertInclusion : χd.numericalHilbertFunctor P ⟶ hilbertFunctor f where
-  app _ := ↾fun z => z.1
+  app _ := ↾fun z => z.val
   naturality _ _ _ := ConcreteCategory.hom_ext _ _ fun _ => rfl
 
 /-- The morphism `Hilb^P_{X/Y} ⟶ Hilb_{X/Y}` forgets the prescription of the invariants. -/
 @[simp]
 theorem numericalHilbertInclusion_app_apply (T : (SchemesOverPresheaf B S hS Y)ᵒᵖ)
     (z : (χd.numericalHilbertFunctor P).obj T) :
-    (χd.numericalHilbertInclusion P).app T z = z.1 :=
+    (χd.numericalHilbertInclusion P).app T z = z.val :=
   rfl
 
 /-- Each component of `Hilb^P_{X/Y} ⟶ Hilb_{X/Y}` is injective: a family determines the subtype

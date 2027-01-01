@@ -305,7 +305,7 @@ theorem exists_rep (n : ℕ) (y : gradedPiece 𝒜 (integerGrading (S := A) 𝒜
     ∃ (j : ℕ) (x : A) (_ : x ∈ 𝒜 (j * d + n)),
       (y : LocalizedModule.Away f A)
         = LocalizedModule.mk x (⟨f ^ j, ⟨j, rfl⟩⟩ : Submonoid.powers f) := by
-  obtain ⟨j₀, x₀, hx₀, hy₀⟩ := (mem_gradedPiece_iff 𝒜 _ hf' (n : ℤ) _).1 y.2
+  obtain ⟨j₀, x₀, hx₀, hy₀⟩ := (mem_gradedPiece_iff 𝒜 _ hf' (n : ℤ) _).1 y.property
   exact ⟨j₀, x₀, (mem_integerGrading_iff (𝒜 := 𝒜) (d := d) x₀).1 hx₀, hy₀⟩
 
 /-- There is a section of `L ^⊗ n` over `V` that every representative of a given element of the
@@ -381,7 +381,7 @@ dehomogenisation ring map `A_{(f)} ⟶ Γ(V, 𝒪_T)`. -/
 theorem chartSection_smul (hd : 0 < d) (n : ℕ) (a : HomogeneousLocalization.Away 𝒜 f)
     (y : gradedPiece 𝒜 (integerGrading (S := A) 𝒜) f (n : ℤ)) :
     chartSection ψ hf hV n ⟨HomogeneousLocalization.val a • (y : LocalizedModule.Away f A),
-        smul_mem_gradedPiece 𝒜 _ hf (n : ℤ) a y.2⟩
+        smul_mem_gradedPiece 𝒜 _ hf (n : ℤ) a y.property⟩
       = (ψ.homogeneousRatios hf hV).lift hd a • chartSection ψ hf hV n y := by
   obtain ⟨i, p, hp, rfl⟩ := HomogeneousLocalization.Away.mk_surjective 𝒜 hf a
   obtain ⟨j, x, hx, hy⟩ := exists_rep n y hf

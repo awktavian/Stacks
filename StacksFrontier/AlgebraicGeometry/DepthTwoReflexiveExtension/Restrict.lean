@@ -152,10 +152,10 @@ module**, semilinearly over the identification of the two local rings. -/
 noncomputable def restrictStalkSemilinearEquiv (U : X.Opens) (F : X.Modules) (x : U.toScheme) :
     TopCat.Presheaf.stalk (C := Ab.{u}) (F.restrict U.ι).val.presheaf x ≃ₛₗ[
       ((U.stalkIso x).commRingCatIsoToRingEquiv :
-        U.toScheme.presheaf.stalk x →+* X.presheaf.stalk x.1)]
-      TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x.1 := by
+        U.toScheme.presheaf.stalk x →+* X.presheaf.stalk x.val)]
+      TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x.val := by
   let e : TopCat.Presheaf.stalk (C := Ab.{u}) (F.restrict U.ι).val.presheaf x ≃+
-      TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x.1 :=
+      TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x.val :=
     ((Scheme.Modules.restrictStalkNatIso U.ι x).app F).addCommGroupIsoToAddEquiv
   refine { __ := e, map_smul' := ?_ }
   intro r m
@@ -176,14 +176,14 @@ noncomputable def restrictStalkSemilinearEquiv (U : X.Opens) (F : X.Modules) (x 
   rw [← hr₁, ← hm₁, ← germ_smul_scheme (F.restrict U.ι) (V ⊓ W) x hx r₁ m₁]
   have he (n : Γ(F.restrict U.ι, V ⊓ W)) :
       e (TopCat.Presheaf.germ (F.restrict U.ι).val.presheaf (V ⊓ W) x hx n) =
-        TopCat.Presheaf.germ F.val.presheaf (U.ι ''ᵁ (V ⊓ W)) x.1 ⟨x, hx, rfl⟩ n :=
+        TopCat.Presheaf.germ F.val.presheaf (U.ι ''ᵁ (V ⊓ W)) x.val ⟨x, hx, rfl⟩ n :=
     congrArg (fun f ↦ (ConcreteCategory.hom f) n)
       (Scheme.Modules.germ_restrictStalkNatIso_hom_app U.ι x F hx)
   change e _ = (U.stalkIso x).hom _ • e _
   rw [he, he]
   have hr₂ := congrArg (fun f ↦ (ConcreteCategory.hom f) r₁) (U.germ_stalkIso_hom x hx)
   change (U.stalkIso x).hom (U.toScheme.presheaf.germ (V ⊓ W) x hx r₁) =
-    X.presheaf.germ (U.ι ''ᵁ (V ⊓ W)) x.1 ⟨x, hx, rfl⟩ r₁ at hr₂
+    X.presheaf.germ (U.ι ''ᵁ (V ⊓ W)) x.val ⟨x, hx, rfl⟩ r₁ at hr₂
   rw [hr₂]
   have hsmul :
       @SMul.smul _ _ ((F.restrict U.ι).val.obj (Opposite.op (V ⊓ W))).isModule.toSMul
@@ -196,8 +196,8 @@ noncomputable def restrictStalkSemilinearEquiv (U : X.Opens) (F : X.Modules) (x 
     rw [Scheme.Opens.ι_appIso]
     rfl
   exact (congrArg (fun n ↦ TopCat.Presheaf.germ F.val.presheaf
-    (U.ι ''ᵁ (V ⊓ W)) x.1 ⟨x, hx, rfl⟩ n) hsmul).trans
-      (PresheafOfModules.germ_smul (R := X.presheaf) F.val x.1
+    (U.ι ''ᵁ (V ⊓ W)) x.val ⟨x, hx, rfl⟩ n) hsmul).trans
+      (PresheafOfModules.germ_smul (R := X.presheaf) F.val x.val
         (U.ι ''ᵁ (V ⊓ W)) ⟨x, hx, rfl⟩ r₁ m₁)
 
 
@@ -208,7 +208,7 @@ theorem isReflexive_stalk_of_isReflexive_stalk_restrict (U : X.Opens) (F : X.Mod
     (y : U.toScheme)
     (h : Module.IsReflexive (ToType (ringStalk U.toScheme.sheaf y))
       (ToType (modStalk (F.restrict U.ι) y))) :
-    Module.IsReflexive (ToType (ringStalk X.sheaf y.1)) (ToType (modStalk F y.1)) :=
+    Module.IsReflexive (ToType (ringStalk X.sheaf y.val)) (ToType (modStalk F y.val)) :=
   isReflexive_of_semilinearEquiv (U.stalkIso y).commRingCatIsoToRingEquiv
     (restrictStalkSemilinearEquiv U F y) h
 
@@ -241,7 +241,7 @@ theorem isReflexive_restrict (U : X.Opens) (F : X.Modules) (hc : F.IsCoherent)
     (AlgebraicGeometry.Modules.isCoherent_restrict F U)
   refine isReflexive_of_forall_isReflexive_stalk (F.restrict U.ι) fun y => ?_
   exact isReflexive_of_semilinearEquiv' (U.stalkIso y).commRingCatIsoToRingEquiv
-    (restrictStalkSemilinearEquiv U F y) (isReflexive_stalk_of_isReflexive F hr y.1)
+    (restrictStalkSemilinearEquiv U F y) (isReflexive_stalk_of_isReflexive F hr y.val)
 
 /-- **Reflexivity of a coherent module is local on an open cover.** -/
 theorem isReflexive_of_forall_isReflexive_restrict (F : X.Modules) (hc : F.IsCoherent)

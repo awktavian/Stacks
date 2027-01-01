@@ -47,33 +47,33 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Stacks 0732 at the module spelling of the direct image, on a global section: the
 ringed-topos comparison of global sections after the identification of the two direct images. -/
 theorem globalSectionsPushforwardIsoSite_hom_app_eq {Z W : AlgebraicSpaces B S hS}
-    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.1 Z.2)
+    (k : Z ⟶ W) (N : Modules.{u, u} B S hS Z.obj Z.property)
     (s : ((modulePushforward B S hS k).obj N).sections) :
     ((globalSectionsPushforwardIsoSite B S hS k).hom.app N).hom s =
       Stacks.Cohomology.SiteModules.globalSectionsPushforwardEquiv
         (smallEtaleRingedToposModulesHom B S hS k) N
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)).map
           ((modulePushforwardIso B S hS k).inv.app N)).hom s) := rfl
 
 /-- The map out of the structure sheaf named by the image of a global section under a morphism
 of modules is the composite. -/
 theorem unitHomEquiv_symm_globalSectionsFunctor_map {Z : AlgebraicSpaces B S hS}
-    {M₁ M₂ : Modules.{u, u} B S hS Z.1 Z.2} (φ : M₁ ⟶ M₂)
+    {M₁ M₂ : Modules.{u, u} B S hS Z.obj Z.property} (φ : M₁ ⟶ M₂)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).obj M₁) :
+      (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).obj M₁) :
     (SheafOfModules.unitHomEquiv M₂).symm
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map φ).hom s) =
+          (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map φ).hom s) =
       (SheafOfModules.unitHomEquiv M₁).symm s ≫ φ :=
   (SheafOfModules.unitHomEquiv_symm_comp s φ).symm
 
 /-- `Stacks.Cohomology.SiteModules.globalSectionsPushforwardEquiv` respects equality of
 sections, stated at the module spelling of the global sections. -/
 theorem globalSectionsPushforwardEquiv_congr {Z W : AlgebraicSpaces B S hS} (k : Z ⟶ W)
-    (N : Modules.{u, u} B S hS Z.1 Z.2)
+    (N : Modules.{u, u} B S hS Z.obj Z.property)
     {a b : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj
+      (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)).obj
         ((Stacks.Sheaves.RingedToposModules.pushforwardModules
           (smallEtaleRingedToposModulesHom B S hS k)).obj N)} (h : a = b) :
     Stacks.Cohomology.SiteModules.globalSectionsPushforwardEquiv
@@ -93,7 +93,7 @@ morphism of ringed topoi `f` and a global section `σ` of `𝓝`, Stacks 0732 ap
 `σ` under the unit `𝓝 ⟶ f_*f^*𝓝` names the map `𝒪 ≅ f^*𝒪 ⟶ f^*𝓝`, the pullback of the map named
 by `σ`. -/
 theorem unitHomEquiv_symm_globalSectionsPushforwardEquiv_unit
-    {X Y : RingedTopos.{u, u + 1, u}}
+    {X Y : RingedSite.{u + 1, u, u}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
@@ -123,12 +123,12 @@ theorem unitHomEquiv_symm_globalSectionsPushforwardEquiv_unit
 /-- `AlgebraicGeometry.Space.unitHomEquiv_symm_globalSectionsPushforwardEquiv_unit` for the
 small étale ringed topoi of a morphism of algebraic spaces, at the module spelling. -/
 theorem unitHomEquiv_symm_eq_of_eq_globalSectionsPushforwardEquiv_unit
-    {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2)
+    {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.obj Y.property)
     (σ : N.sections) (x : ((modulePullback B S hS g).obj N).sections)
     (h : x = Stacks.Cohomology.SiteModules.globalSectionsPushforwardEquiv
       (smallEtaleRingedToposModulesHom B S hS g) ((modulePullback B S hS g).obj N)
       (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map
         ((Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
           (X := smallEtaleRingedTopos B S hS Y') (Y := smallEtaleRingedTopos B S hS Y)
           (smallEtaleRingedToposModulesHom B S hS g)).unit.app N)).hom σ)) :
@@ -150,7 +150,7 @@ Stacks 0732, and Stacks 0732 reads a section of `g_*M` as a map `𝒪_Y ⟶ g_*M
 `g^*𝒪_Y ⟶ M` and precomposes `𝒪_{Y'} ≅ g^*𝒪_Y`; the adjunct of `σ` followed by the unit is
 `g^*σ` by a triangle identity. -/
 theorem unitHomEquiv_symm_globalSectionsPullbackMap {Y Y' : AlgebraicSpaces B S hS}
-    (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2) (σ : N.sections) :
+    (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.obj Y.property) (σ : N.sections) :
     (SheafOfModules.unitHomEquiv ((modulePullback B S hS g).obj N)).symm
         ((globalSectionsPullbackMap B S hS g N).hom σ) =
       (Stacks.Sheaves.RingedToposModules.pullbackModulesObjUnitIso
@@ -178,7 +178,7 @@ theorem unitHomEquiv_symm_globalSectionsPullbackMap {Y Y' : AlgebraicSpaces B S 
     exact comp_hom_comp_inv _ ((modulePushforwardIso B S hS g).app
         ((modulePullback B S hS g).obj N))
   have h₃ := congrArg (fun φ => ((globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map φ).hom σ) hunit
+    (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map φ).hom σ) hunit
   have t1 := e1.trans (h₀ _)
   have t2 := h₂.trans h₃
   have t3 := globalSectionsPushforwardEquiv_congr g ((modulePullback B S hS g).obj N) t2

@@ -124,7 +124,7 @@ theorem opensRange_iSup_basicOpen_comp_SpecMap_of_isPullback {n : ℕ} (q : Fin 
     (fun i ↦ (apply_comm_of_isPullback s p r t hcart (q i)).symm) hloc
   refine le_antisymm (fun y hy ↦ ?_) (iSup_le fun i y hy ↦ ?_)
   · obtain ⟨x, rfl⟩ := Scheme.Hom.mem_opensRange.mp hy
-    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp x.2
+    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp x.property
     exact Opens.mem_iSup.mpr ⟨i, (SpecMap_preimage_basicOpen (CommRingCat.ofHom r) (q i)).ge hi⟩
   · have hbij := bijective_awayMap_of_isPullback s p r t hcart (q i) (hloc i)
     have hoi' := isOpenImmersion_basicOpen_ι_comp_SpecMap r (q i) hbij

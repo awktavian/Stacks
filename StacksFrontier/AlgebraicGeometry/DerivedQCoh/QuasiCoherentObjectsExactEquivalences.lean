@@ -110,6 +110,12 @@ scalars, which determines it up to unique isomorphism.
 * [Stacks Project, Tag 0GYW](https://stacks.math.columbia.edu/tag/0GYW)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_pullbackTopos_coarseningHom
+attribute [local instance] AlgebraicGeometry.Scheme.additive_affineOpensModuleRestriction
+attribute [local instance]
+  AlgebraicGeometry.Scheme.isWeakSerreClass_isQuasicoherentOnSite_affineZariski
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -263,7 +269,7 @@ abbrev Scheme.affineCoarseningHom :=
 
 /-- The pullback along the coarsening `ε : (X_{affine, Zar}, 𝒪) ⟶ (X_affine, 𝒪)`, on the
 homotopy category of complexes, has a left derived functor with respect to quasi-isomorphisms. -/
-instance Scheme.hasLeftDerivedFunctor_affineCoarseningHom :
+theorem Scheme.hasLeftDerivedFunctor_affineCoarseningHom :
     (Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.pullbackOnHomotopy
       X.affineCoarseningHom).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u}
@@ -271,6 +277,8 @@ instance Scheme.hasLeftDerivedFunctor_affineCoarseningHom :
           (X.affineZariskiRingedSite.ofLe bot_le).ringedTopos.O))
         (ComplexShape.up ℤ)) :=
   X.affineZariskiRingedSite.hasLeftDerivedFunctor_pullbackOnHomotopy_coarseningHom bot_le
+
+attribute [local instance] AlgebraicGeometry.Scheme.hasLeftDerivedFunctor_affineCoarseningHom
 
 /-- `Lε^* : D(X_affine, 𝒪) ⥤ D(X_{affine, Zar}, 𝒪)`, the derived pullback along the coarsening. -/
 abbrev Scheme.affineCoarseningDerivedPullback :
@@ -284,17 +292,22 @@ abbrev Scheme.affineCoarseningDerivedPullback :
     (X := X.affineZariskiRingedSite.ringedTopos) X.affineCoarseningHom
 
 /-- `Lε^*` commutes with the shifts, by Stacks 06YY. -/
-instance Scheme.commShift_affineCoarseningDerivedPullback :
+@[instance_reducible]
+def Scheme.commShift_affineCoarseningDerivedPullback :
     X.affineCoarseningDerivedPullback.CommShift ℤ :=
   Stacks.Sheaves.RingedToposDerivedPullback.derivedPullback_commShift X.affineCoarseningHom
 
+attribute [local instance] AlgebraicGeometry.Scheme.commShift_affineCoarseningDerivedPullback
+
 /-- `Lε^*` is an exact functor of triangulated categories, by Stacks 06YY: `ε^*` is exact, so it
 inverts every quasi-isomorphism. -/
-instance Scheme.isTriangulated_affineCoarseningDerivedPullback :
+theorem Scheme.isTriangulated_affineCoarseningDerivedPullback :
     X.affineCoarseningDerivedPullback.IsTriangulated :=
   Stacks.Sheaves.RingedToposDerivedPullback.derivedPullback_isTriangulated X.affineCoarseningHom
     (Stacks.Sheaves.RingedToposDerivedPullback.pullbackInvertsQuasiIso_isKFlat_of_exact
       X.affineCoarseningHom)
+
+attribute [local instance] AlgebraicGeometry.Scheme.isTriangulated_affineCoarseningDerivedPullback
 
 /-- The quasi-coherent modules on the chaotic affine site of `X` form a weak Serre subcategory:
 the topology is chaotic and the restriction homomorphisms are flat, so Stacks 0GZP applies. -/
@@ -483,9 +496,12 @@ theorem SmallZariski.isWeakSerreClass_isQuasicoherentOnSite (B : BigZariskiSite.
 
 /-- Restriction of `𝒪_X`-modules to the affine opens of `X`, as the functor of an equivalence,
 is additive. -/
-instance Scheme.additive_affineOpensModuleRestrictionEquivalence_functor (X : Scheme.{u}) :
+theorem Scheme.additive_affineOpensModuleRestrictionEquivalence_functor (X : Scheme.{u}) :
     X.affineOpensModuleRestrictionEquivalence.functor.Additive :=
   inferInstanceAs X.affineOpensModuleRestriction.Additive
+
+attribute [local instance]
+  AlgebraicGeometry.Scheme.additive_affineOpensModuleRestrictionEquivalence_functor
 
 variable (B : BigZariskiSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
 

@@ -91,9 +91,7 @@ namespace Stacks.AlgebraicGeometry.ProjTwistDegreeZeroNormalization
 
 universe u w
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModules
 
@@ -117,9 +115,9 @@ def twistZeroCoord {c : ℤ} (hc : c = 0) (W : Opens (ProjectiveSpectrum.top �
 /-- A section of `𝒪_X(c)` all of whose values are `1` has coordinate `1`. -/
 theorem twistZeroCoord_eq_one {c : ℤ} (hc : c = 0)
     (W : Opens (ProjectiveSpectrum.top 𝒮)) (s : (twistingSheaf 𝒮 c).val.obj (op W))
-    (hs : ∀ x : W, (s.1 x) = 1) :
+    (hs : ∀ x : W, (s.val x) = 1) :
     twistZeroCoord 𝒮 hc W s = 1 := by
-  show (twistingSheafIsoUnitOfEq 𝒮 hc).hom.val.app (op W) s =
+  change (twistingSheafIsoUnitOfEq 𝒮 hc).hom.val.app (op W) s =
     (1 : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W))
   subst hc
   have h : (twistingSheafIsoUnitOfEq 𝒮 (rfl : (0 : ℤ) = 0)).hom.val.app (op W) s =
@@ -148,15 +146,15 @@ theorem twistZeroCancelIso_hom_val_app_toSheafify {c : ℤ} (hc : c = 0)
     (W : Opens (ProjectiveSpectrum.top 𝒮)) (t : F.val.obj (op W))
     (s : (twistingSheaf 𝒮 c).val.obj (op W)) :
     (twistZeroCancelIso 𝒮 F hc).hom.val.app (op W)
-        ((Stacks.SheafOfModules.TensorSheafification.toSheafify
-            (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj (isSheaf_proj 𝒮)
+        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+            (ProjectiveSpectrum.Proj.structureSheaf 𝒮)).unit.app
             (F.val ⊗ (twistingSheaf 𝒮 c).val)).app (op W)
           (t ⊗ₜ[(ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W)] s)) =
       twistZeroCoord 𝒮 hc W s • t := by
   refine Eq.trans (congrArg (fun z ↦ (Stacks.SheafOfModules.tensorLeftFunctorObjUnitIso
       (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj (isSheaf_proj 𝒮) F).hom.val.app (op W) z)
-      (Stacks.SheafOfModules.sheafify_map_toSheafify_app
-        (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj (isSheaf_proj 𝒮)
+      (Stacks.SheafOfModules.Tensor.unit_naturality_apply
+        (R := ProjectiveSpectrum.Proj.structureSheaf 𝒮)
         ((SheafOfModules.forget _).map (Iso.refl F).hom ⊗ₘ
           (SheafOfModules.forget _).map (twistingSheafIsoUnitOfEq 𝒮 hc).hom) (op W)
         (t ⊗ₜ[(ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W)] s))) ?_
@@ -168,8 +166,8 @@ variable {f : S} {d : ℕ}
 /-- **The trivializing section `f ^ 0` is the section `1`.** -/
 theorem trivializingSection_zero_apply (hf : f ∈ 𝒮 d)
     {W : Opens (ProjectiveSpectrum.top 𝒮)} (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (x : W) :
-    ((trivializingSection 𝒮 hf 0 hW).1 x) = 1 := by
-  show trivializingFun 𝒮 0 hW x = 1
+    ((trivializingSection 𝒮 hf 0 hW).val x) = 1 := by
+  change trivializingFun 𝒮 0 hW x = 1
   rw [trivializingFun, ← Localization.mk_one]
   exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp))
 
@@ -241,22 +239,22 @@ the trivializing section `f ^ 0`, is the restriction of that element.** This is
 fraction hypothesis is Tag 01M7's `degreeZeroToGlobalSections_basicOpen`. -/
 private theorem mulTrivSection_localComparison_degreeZero
     (m : twistedGlobalSectionsGrading 𝒮 F 0) (p : PositiveElem 𝒮)
-    (hle : positiveBasicOpen 𝒮 p ≤ ⊤) {e : ℕ} (he : 0 < e) (hp : (p.1 : S) ∈ 𝒮 e) :
+    (hle : positiveBasicOpen 𝒮 p ≤ ⊤) {e : ℕ} (he : 0 < e) (hp : (p.val : S) ∈ 𝒮 e) :
     letI := D.moduleInst
     letI := D.gradedSMul
-    mulTrivSection 𝒮 hp 0 F (le_refl (ProjectiveSpectrum.basicOpen 𝒮 (p.1 : S)))
+    mulTrivSection 𝒮 hp 0 F (le_refl (ProjectiveSpectrum.basicOpen 𝒮 (p.val : S)))
         (localComparison 𝒮 F D p
           ((twistedGlobalSectionsAssociatedSheaf 𝒮 F D).val.map (homOfLE hle).op
             (degreeZeroToGlobalSections 𝒮 (twistedGlobalSectionsGrading 𝒮 F) m))) =
       (twistSheafOfModules 𝒮 F ((0 : ℤ) * e)).val.map (homOfLE hle).op
-        (degreeComponent 𝒮 F ((0 : ℤ) * e) m.1) := by
+        (degreeComponent 𝒮 F ((0 : ℤ) * e) m.val) := by
   let := D.moduleInst
   let := D.gradedSMul
   have hsmul := isTwistedSectionsSMul_twistedGlobalSectionsModule 𝒮 F D
   refine Eq.trans (congrArg (mulTrivSection 𝒮 hp 0 F (le_refl _))
     (congrFun (congrArg (fun φ => (ModuleCat.Hom.hom φ).toFun)
       (positiveChartHom_eq_chartHom 𝒮 F hsmul p hp he)) _)) ?_
-  refine mulTrivSection_chartHom 𝒮 F hsmul hp he _ 0 m.1 (by simpa using m.2) ?_
+  refine mulTrivSection_chartHom 𝒮 F hsmul hp he _ 0 m.val (by simp) ?_
   exact congrArg Subtype.val
     (degreeZeroToGlobalSections_basicOpen 𝒮 (twistedGlobalSectionsGrading 𝒮 F) hp he m)
 
@@ -271,16 +269,16 @@ private theorem localComparison_degreeZeroToGlobalSections
           (degreeZeroToGlobalSections 𝒮 (twistedGlobalSectionsGrading 𝒮 F) m)) =
       F.val.map (homOfLE hle).op
         ((twistZeroCancelIso 𝒮 F (rfl : (0 : ℤ) = 0)).hom.val.app
-          (op (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) (degreeComponent 𝒮 F 0 m.1)) := by
+          (op (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) (degreeComponent 𝒮 F 0 m.val)) := by
   let := D.moduleInst
   let := D.gradedSMul
-  obtain ⟨e, he, hp⟩ := p.2
+  obtain ⟨e, he, hp⟩ := p.property
   refine (bijective_mulTrivSection 𝒮 hp (0 : ℤ) F
-    (le_refl (ProjectiveSpectrum.basicOpen 𝒮 (p.1 : S)))).injective ?_
+    (le_refl (ProjectiveSpectrum.basicOpen 𝒮 (p.val : S)))).injective ?_
   refine Eq.trans (mulTrivSection_localComparison_degreeZero 𝒮 F D m p hle he hp) ?_
   exact (mulTrivSection_restrict_aux 𝒮 F (zero_mul (e : ℤ))
     (positiveBasicOpen 𝒮 p) (mulTrivSection 𝒮 hp 0 F (le_refl _))
-    (mulTrivSection_twistZeroCancelIso_hom_val_app 𝒮 F hp (le_refl _)) m.1).symm
+    (mulTrivSection_twistZeroCancelIso_hom_val_app 𝒮 F hp (le_refl _)) m.val).symm
 
 /-- **Tag 0B5I's degree-zero normalization: the comparison morphism induces the identity on
 `Γ(X, ℱ)`.**
@@ -309,7 +307,7 @@ theorem integerComparison_degreeZeroToGlobalSections (m : twistedGlobalSectionsG
     (integerComparison 𝒮 F D).val.app (op (⊤ : Opens (ProjectiveSpectrum.top 𝒮)))
         (degreeZeroToGlobalSections 𝒮 (twistedGlobalSectionsGrading 𝒮 F) m) =
       (twistZeroCancelIso 𝒮 F (rfl : (0 : ℤ) = 0)).hom.val.app
-        (op (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) (degreeComponent 𝒮 F 0 m.1) := by
+        (op (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) (degreeComponent 𝒮 F 0 m.val) := by
   let := D.moduleInst
   let := D.gradedSMul
   exact comparison_degreeZeroToGlobalSections 𝒮 F D (localComparison 𝒮 F D)

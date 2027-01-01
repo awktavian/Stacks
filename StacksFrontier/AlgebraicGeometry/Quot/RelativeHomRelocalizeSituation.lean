@@ -38,6 +38,15 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). Public, not private: the public statement of
+`isPullback_relocalizeHom_fiberProduct` needs it, and a private instance is not usable there. -/
+instance (priority := high) hasPullback_presheaf_relativeHomRelocalizeSituation
+    {B : BigFppfSite.{u}} {W : Scheme.{u}} {hW : B.Contains W}
+    {X Y Z : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable (B : BigFppfSite.{u}) (W S : Scheme.{u}) (hW : B.Contains W) (hS : B.Contains S)
   (h : B.obj hW ⟶ B.obj hS)
 
@@ -193,7 +202,7 @@ theorem relativelyRepresentable_baseChangeProjection_of_isAlgebraicSpace
   (Functor.relativelyRepresentable.isStableUnderBaseChange yoneda).of_isPullback
     (AlgebraicSpaces.isPullback_hom B W hW
       (AlgebraicSpaces.isPullback_fiberProduct B W hW f T.hom)).flip
-    (Functor.relativelyRepresentable.of_diag Y.2.diagonal_representable T.hom.hom)
+    (Functor.relativelyRepresentable.of_diag Y.property.diagonal_representable T.hom.hom)
 
 namespace HomSituation
 
@@ -206,14 +215,14 @@ def relocalize (s : HomSituation B W hW) : HomSituation B S hS where
   X := relocalizeSpaceSE B W S hW hS h s.X
   base := relocalizeSpaceSE B W S hW hS h s.base
   f := relocalizeHomSE B W S hW hS h s.f
-  F := (relocalizeModulesEquivalenceSE B W S hW hS h s.X.2
-    (relocalizeSpaceSE B W S hW hS h s.X).2).functor.obj s.F
-  G := (relocalizeModulesEquivalenceSE B W S hW hS h s.X.2
-    (relocalizeSpaceSE B W S hW hS h s.X).2).functor.obj s.G
+  F := (relocalizeModulesEquivalenceSE B W S hW hS h s.X.property
+    (relocalizeSpaceSE B W S hW hS h s.X).property).functor.obj s.F
+  G := (relocalizeModulesEquivalenceSE B W S hW hS h s.X.property
+    (relocalizeSpaceSE B W S hW hS h s.X).property).functor.obj s.G
   quasicoherent_F := (isQuasicoherentOnSite_relocalizeModulesEquivalence_functor_iff B W S hW hS h
-    s.X.2 _ s.F).2 s.quasicoherent_F
+    s.X.property _ s.F).2 s.quasicoherent_F
   quasicoherent_G := (isQuasicoherentOnSite_relocalizeModulesEquivalence_functor_iff B W S hW hS h
-    s.X.2 _ s.G).2 s.quasicoherent_G
+    s.X.property _ s.G).2 s.quasicoherent_G
 
 /-- **The relative Hom functor across relocalization.**  The relative Hom functor of a situation
 over `W` is the relative Hom functor of its relocalization, restricted along the test schemes

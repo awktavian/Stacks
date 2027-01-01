@@ -38,7 +38,7 @@ public theorem isNodalAlgebra_of_isNodalAlgebra_adicCompletion
     [Algebra k A] (h : IsNodalAlgebra k (AdicCompletion (maximalIdeal A) A)) :
     IsNodalAlgebra k A := by
   obtain ⟨hsep, hred, hnodal⟩ := h
-  refine ⟨isSeparableExtension_of_algEquiv (residueFieldAlgEquiv_adicCompletion k A).symm hsep,
+  refine ⟨isTranscendentalSeparable_of_algEquiv (residueFieldAlgEquiv_adicCompletion k A).symm hsep,
     isReduced_of_isReduced_maximalIdeal_completion A hred,
     hasNodalQuadraticRelation_of_adicCompletion A hnodal⟩
 
@@ -47,9 +47,9 @@ public theorem isNodalAlgebra_adicCompletion_of_isNodalAlgebra
     (k : Type u) (A : Type v) [Field k] [CommRing A] [IsLocalRing A] [Algebra k A]
     (hA : IsNagataRing A) (h : IsNodalAlgebra k A) :
     IsNodalAlgebra k (AdicCompletion (maximalIdeal A) A) := by
-  let : IsNoetherianRing A := hA.1
+  let : IsNoetherianRing A := hA.isNoetherianRing
   obtain ⟨hsep, hred, hnodal⟩ := h
-  refine ⟨isSeparableExtension_of_algEquiv (residueFieldAlgEquiv_adicCompletion k A) hsep,
+  refine ⟨isTranscendentalSeparable_of_algEquiv (residueFieldAlgEquiv_adicCompletion k A) hsep,
     IsLocalRing.isReduced_adicCompletion_maximalIdeal_of_isNagataRing hA,
     hasNodalQuadraticRelation_adicCompletion A hnodal⟩
 
@@ -59,7 +59,7 @@ public theorem isNodalAlgebra_adicCompletion_iff
     (k : Type u) (A : Type v) [Field k] [CommRing A] [IsLocalRing A] [Algebra k A]
     (hA : IsNagataRing A) :
     IsNodalAlgebra k A ↔ IsNodalAlgebra k (AdicCompletion (maximalIdeal A) A) :=
-  have : IsNoetherianRing A := hA.1
+  have : IsNoetherianRing A := hA.isNoetherianRing
   ⟨isNodalAlgebra_adicCompletion_of_isNodalAlgebra k A hA,
     isNodalAlgebra_of_isNodalAlgebra_adicCompletion k A⟩
 

@@ -129,22 +129,23 @@ theorem tag01O9 :
               = F.classifyingMorphism A (F.mk (W.ι ≫ f) (by exact_mod_cast hk)
                   (restrictQuadruple ψ W k)))
       ∧ (∀ V : S.affineOpens,
-          (f ⁻¹ᵁ V.1).ι ''ᵁ ((toGradedPowerMap ψ).affineDatum V.1).coveringOpen
-              = (toGradedPowerMap ψ).coveringOpen ⊓ f ⁻¹ᵁ V.1
-            ∧ ∀ j : (((toGradedPowerMap ψ).affineDatum V.1).coveringOpen).toScheme ⟶
+          (f ⁻¹ᵁ V.val).ι ''ᵁ ((toGradedPowerMap ψ).affineDatum V.val).coveringOpen
+              = (toGradedPowerMap ψ).coveringOpen ⊓ f ⁻¹ᵁ V.val
+            ∧ ∀ j : (((toGradedPowerMap ψ).affineDatum V.val).coveringOpen).toScheme ⟶
                 (toGradedPowerMap ψ).coveringOpen.toScheme,
               j ≫ (toGradedPowerMap ψ).coveringOpen.ι
-                  = (((toGradedPowerMap ψ).affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι →
+                  = (((toGradedPowerMap ψ).affineDatum V.val).coveringOpen).ι ≫ (f ⁻¹ᵁ V.val).ι →
                 j ≫ (toGradedPowerMap ψ).globalMorphism (relativeProj A)
-                  = ((toGradedPowerMap ψ).affineDatum V.1).glued ≫ (relativeProj A).chart V.1 V.2)
+                  = ((toGradedPowerMap ψ).affineDatum V.val).glued ≫
+                      (relativeProj A).chart V.val V.property)
       ∧ (∀ R : (toGradedPowerMap ψ).coveringOpen.toScheme ⟶ (relativeProj A).scheme,
           (∀ V : S.affineOpens,
-            ∀ j : (((toGradedPowerMap ψ).affineDatum V.1).coveringOpen).toScheme ⟶
+            ∀ j : (((toGradedPowerMap ψ).affineDatum V.val).coveringOpen).toScheme ⟶
                 (toGradedPowerMap ψ).coveringOpen.toScheme,
               j ≫ (toGradedPowerMap ψ).coveringOpen.ι
-                  = (((toGradedPowerMap ψ).affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι →
-                j ≫ R = ((toGradedPowerMap ψ).affineDatum V.1).glued
-                  ≫ (relativeProj A).chart V.1 V.2) →
+                  = (((toGradedPowerMap ψ).affineDatum V.val).coveringOpen).ι ≫ (f ⁻¹ᵁ V.val).ι →
+                j ≫ R = ((toGradedPowerMap ψ).affineDatum V.val).glued
+                  ≫ (relativeProj A).chart V.val V.property) →
           R = (toGradedPowerMap ψ).globalMorphism (relativeProj A))
       ∧ Triple.canonical (toGradedPowerMap ψ)
           = ⟨(toGradedPowerMap ψ).coveringOpen,
@@ -158,7 +159,7 @@ theorem tag01O9 :
     fun V d a => (toGradedPowerMap ψ).theta_clauseOne V d a |>.trans
       (by rw [toGradedPowerMap_value]; rfl),
     fun hk W _ => clauseTwo ψ hk W,
-    fun V => ⟨(toGradedPowerMap ψ).image_coveringOpen_affineDatum_eq V.2,
+    fun V => ⟨(toGradedPowerMap ψ).image_coveringOpen_affineDatum_eq V.property,
       (toGradedPowerMap ψ).comp_globalMorphism_eq (relativeProj A) V⟩,
     fun _ hR => (toGradedPowerMap ψ).eq_globalMorphism_of_clauseThree (relativeProj A) fun V =>
       hR V _ ((toGradedPowerMap ψ).affineDatumInclusion_ι V),

@@ -71,6 +71,10 @@ its right dual to an exact pairing (`CategoryTheory.ExactPairing.map`).
 * [Stacks Project, Tag 0FNY](https://stacks.math.columbia.edu/tag/0FNY)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory AlgebraicGeometry
@@ -88,16 +92,18 @@ monoidal structure of Stacks 01CA to `AlgebraicGeometry.Space.modulesMonoidalCat
 structure is induced from the other one along it. -/
 @[instance_reducible]
 def idMonoidalStrictToModules (X : AlgebraicSpaces B S hS) :
-    @Functor.Monoidal (Modules.{u, u} B S hS X.1 X.2) _
+    @Functor.Monoidal (Modules.{u, u} B S hS X.obj X.property) _
       (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS X).O)
-      (Modules.{u, u} B S hS X.1 X.2) _ (modulesMonoidalCategory B S hS X.1 X.2) (𝟭 _) :=
-  letI := Stacks.SheafOfModules.Strict.monoidalCategory (smallEtaleRingedSite B S hS X.1 X.2).O.obj
+      (Modules.{u, u} B S hS X.obj X.property) _ (modulesMonoidalCategory B S hS X.obj
+          X.property) (𝟭 _) :=
+  letI := Stacks.SheafOfModules.Strict.monoidalCategory (smallEtaleRingedSite B S hS X.obj
+      X.property).O.obj
     (Stacks.SheafOfModules.TensorEncodings.isSheaf_structureRingPresheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (smallEtaleRingedSite B S hS X.obj X.property).O)
   letI := Stacks.SheafOfModules.Strict.monoidalCategoryStruct
-    (smallEtaleRingedSite B S hS X.1 X.2).O.obj
+    (smallEtaleRingedSite B S hS X.obj X.property).O.obj
     (Stacks.SheafOfModules.TensorEncodings.isSheaf_structureRingPresheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (smallEtaleRingedSite B S hS X.obj X.property).O)
   (Monoidal.fromInducedCoreMonoidal (Stacks.SheafOfModules.Strict.toLocalizedMonoidal _ _)
     (Stacks.SheafOfModules.Strict.inducingFunctorData _ _)).toMonoidal
 
@@ -107,13 +113,14 @@ Stacks 01CA: it is the inverse of the identity equivalence, whose forward functo
 `AlgebraicGeometry.Space.idMonoidalStrictToModules`. -/
 @[instance_reducible]
 def idMonoidalModulesToStrict (X : AlgebraicSpaces B S hS) :
-    @Functor.Monoidal (Modules.{u, u} B S hS X.1 X.2) _ (modulesMonoidalCategory B S hS X.1 X.2)
-      (Modules.{u, u} B S hS X.1 X.2) _
+    @Functor.Monoidal (Modules.{u, u} B S hS X.obj X.property) _ (modulesMonoidalCategory B S hS
+        X.obj X.property)
+      (Modules.{u, u} B S hS X.obj X.property) _
       (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS X).O)
       (𝟭 _) :=
   @CategoryTheory.Equivalence.inverseMonoidal _ _
     (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS X).O)
-    _ _ (modulesMonoidalCategory B S hS X.1 X.2) CategoryTheory.Equivalence.refl
+    _ _ (modulesMonoidalCategory B S hS X.obj X.property) CategoryTheory.Equivalence.refl
     (idMonoidalStrictToModules X)
 
 /-! ### The inverse image is monoidal -/
@@ -126,12 +133,12 @@ with its coherences, `Stacks.SheafOfModules.RingedToposPullback.pullbackMonoidal
 identity functors between the strict and the localized tensor products. -/
 @[instance_reducible]
 def modulePullbackMonoidal (f : X ⟶ Y) :
-    @Functor.Monoidal _ _ (modulesMonoidalCategory B S hS Y.1 Y.2) _ _
-      (modulesMonoidalCategory B S hS X.1 X.2) (modulePullback B S hS f) :=
-  @Functor.Monoidal.instComp _ _ (modulesMonoidalCategory B S hS Y.1 Y.2) _ _
+    @Functor.Monoidal _ _ (modulesMonoidalCategory B S hS Y.obj Y.property) _ _
+      (modulesMonoidalCategory B S hS X.obj X.property) (modulePullback B S hS f) :=
+  @Functor.Monoidal.instComp _ _ (modulesMonoidalCategory B S hS Y.obj Y.property) _ _
     (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS X).O)
-    _ _ (modulesMonoidalCategory B S hS X.1 X.2) (𝟭 _ ⋙ modulePullback B S hS f) (𝟭 _)
-    (@Functor.Monoidal.instComp _ _ (modulesMonoidalCategory B S hS Y.1 Y.2) _ _
+    _ _ (modulesMonoidalCategory B S hS X.obj X.property) (𝟭 _ ⋙ modulePullback B S hS f) (𝟭 _)
+    (@Functor.Monoidal.instComp _ _ (modulesMonoidalCategory B S hS Y.obj Y.property) _ _
       (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS Y).O)
       _ _
       (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS X).O)
@@ -147,15 +154,15 @@ attribute [local instance] modulesMonoidalCategory modulesMonoidalClosed
 /-- **The inverse image of the dual of a finite locally free module is the dual of its inverse
 image**: `f^*(ℰ^∨) ≅ (f^*ℰ)^∨` for a morphism `f : X ⟶ Y` of algebraic spaces and a finite locally
 free `𝒪_Y`-module `ℰ`, the dual being the internal Hom `𝓗om(ℰ, 𝒪)` into the structure sheaf. -/
-def modulePullbackDualIso (f : X ⟶ Y) (E : Modules.{u, u} B S hS Y.1 Y.2)
+def modulePullbackDualIso (f : X ⟶ Y) (E : Modules.{u, u} B S hS Y.obj Y.property)
     (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E) :
     (modulePullback B S hS f).obj ((ihom E).obj (𝟙_ _)) ≅
       (ihom ((modulePullback B S hS f).obj E)).obj (𝟙_ _) :=
-  letI : BraidedCategory (Modules.{u, u} B S hS X.1 X.2) :=
-    RingedSite.modulesBraided (smallEtaleRingedSite B S hS X.1 X.2)
-  letI : BraidedCategory (Modules.{u, u} B S hS Y.1 Y.2) :=
-    RingedSite.modulesBraided (smallEtaleRingedSite B S hS Y.1 Y.2)
-  letI := hasRightDual_of_isFiniteLocallyFreeOnSite B S hS Y.1 Y.2 E hE
+  letI : BraidedCategory (Modules.{u, u} B S hS X.obj X.property) :=
+    RingedSite.modulesBraided (smallEtaleRingedSite B S hS X.obj X.property)
+  letI : BraidedCategory (Modules.{u, u} B S hS Y.obj Y.property) :=
+    RingedSite.modulesBraided (smallEtaleRingedSite B S hS Y.obj Y.property)
+  letI := hasRightDual_of_isFiniteLocallyFreeOnSite B S hS Y.obj Y.property E hE
   letI := modulePullbackMonoidal f
   letI := ExactPairing.map (modulePullback B S hS f) E Eᘁ
   (modulePullback B S hS f).mapIso (rightDualIsoIhomUnit E Eᘁ).symm ≪≫
@@ -164,13 +171,14 @@ def modulePullbackDualIso (f : X ⟶ Y) (E : Modules.{u, u} B S hS Y.1 Y.2)
 /-- **The inverse image of the dual of a finite locally free module has the rank of the inverse
 image of the module**: if `f^*ℰ` has rank `r`, so has `f^*(ℰ^∨) ≅ (f^*ℰ)^∨`. -/
 theorem isFiniteLocallyFreeOfRank_modulePullback_dual (f : X ⟶ Y)
-    (E : Modules.{u, u} B S hS Y.1 Y.2) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
+    (E : Modules.{u, u} B S hS Y.obj Y.property) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite
+        E) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
       ((modulePullback B S hS f).obj E) r) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
       ((modulePullback B S hS f).obj ((ihom E).obj (𝟙_ _))) r :=
   RingedSite.IsFiniteLocallyFreeOfRank.of_iso _ _ (modulePullbackDualIso f E hE).symm
-    (isFiniteLocallyFreeOfRank_dual B S hS X.1 X.2 _ hr)
+    (isFiniteLocallyFreeOfRank_dual B S hS X.obj X.property _ hr)
 
 end AlgebraicGeometry.Space
 

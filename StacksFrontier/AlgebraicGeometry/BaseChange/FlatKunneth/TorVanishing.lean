@@ -104,8 +104,6 @@ theorem isIso_tensorMap_toTensor_single_of_rowQuasiIso
   rw [hn]
   exact IsIso.comp_isIso' hK ((DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 htot)
 
-omit [HasSheafify (Opens.grothendieckTopology W.carrier) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology W.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The comparison `Lp^*(QK) ⟶ Q(p^*K)` of
 `Stacks.Cohomology.DerivedPullbackTensor.derivedPullbackNatTrans` at a complex, with the trivial
 identification of the two homotopy-category functors removed. -/
@@ -132,8 +130,6 @@ theorem derivedPullbackNatTrans_app_eq
   rw [h1, hm]
   exact congrArg (fun t => _ ≫ _ ≫ t) (Category.id_comp _)
 
-omit [HasSheafify (Opens.grothendieckTopology W.carrier) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology W.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The derived-to-ordinary pullback comparison on a module in degree zero is the component of
 `Stacks.Cohomology.DerivedPullbackTensor.derivedPullbackNatTrans` at `ℱ[0]`, followed by the
 identification of the degreewise pullback of `ℱ[0]` with `(p^*ℱ)[0]`. -/
@@ -209,8 +205,6 @@ theorem quasiIso_rowComplexMap_pullbackComplex_map_comp
   rw [hc]
   exact quasiIso_comp (hφ := hrow₁) (hφ' := hrow₂) _ _
 
-omit [HasSheafify (Opens.grothendieckTopology W.carrier) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology W.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Naturality of the derived-to-ordinary pullback comparison on `ℱ[0]` against a morphism
 `π : P ⟶ ℱ[0]`: it is the comparison at `P` followed by the class of `p^*π`. -/
 theorem derivedPullback_map_comp_pullbackSingleComparison

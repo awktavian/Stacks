@@ -217,16 +217,16 @@ This is the compatibility of Stacks 0845 with étale chart base change, read on 
 ideal appearing here is the one the scheme-level zero scheme of a section of an invertible module
 is cut out by on an affine open. -/
 theorem ker_closedSubspaceBaseChangeChartProj_zeroScheme (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : L.sections) (V : SmallEtale B S hS X.1) [IsAffine (chartScheme V)] :
-    (closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-        (zeroScheme B S hS X L s).2 V).ker =
+    (s : L.sections) (V : SmallEtale B S hS X.obj) [IsAffine (chartScheme V)] :
+    (closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+        (zeroScheme B S hS X L s).property V).ker =
       Scheme.IdealSheafData.ofIdealTop (sectionEvaluationIdealAt B S hS X L s V) := by
-  have hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) :=
+  have hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) :=
     inferInstanceAs (IsAffine (chartScheme V))
-  have hV' : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj V).1 :=
+  have hV' : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj V).obj :=
     inferInstanceAs (IsAffine (chartScheme V))
   obtain ⟨Z, hZ⟩ :=
     exists_definingIdealAt_eq_sectionEvaluationIdealAt_of_isInvertible B S hS X L s hinv
@@ -238,14 +238,14 @@ theorem ker_closedSubspaceBaseChangeChartProj_zeroScheme (X : AlgebraicSpaces B 
 /-- The kernel of the inclusion of the closed subscheme of the chart cut out by the evaluation
 ideal of `s` is the kernel of the projection `V ×_X Z(s) ⟶ V`. -/
 theorem ker_subschemeι_sectionEvaluationIdealAt_eq (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : L.sections) (V : SmallEtale B S hS X.1) [IsAffine (chartScheme V)] :
+    (s : L.sections) (V : SmallEtale B S hS X.obj) [IsAffine (chartScheme V)] :
     (Scheme.IdealSheafData.ofIdealTop
           (sectionEvaluationIdealAt B S hS X L s V)).subschemeι.ker =
-      (closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-        (zeroScheme B S hS X L s).2 V).ker :=
+      (closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+        (zeroScheme B S hS X L s).property V).ker :=
   (Scheme.IdealSheafData.ker_subschemeι _).trans
     (ker_closedSubspaceBaseChangeChartProj_zeroScheme B S hS X L hinv s V).symm
 
@@ -254,40 +254,40 @@ the evaluation ideal of `s` at the chart**, as a closed subscheme of the chart s
 closed immersions into the chart scheme have the same kernel, and a closed immersion with a
 prescribed kernel identifies their sources. -/
 def closedSubspaceBaseChangeChartIsoZeroSchemeSubscheme (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : L.sections) (V : SmallEtale B S hS X.1) [IsAffine (chartScheme V)] :
-    chartScheme (closedSubspaceBaseChangeChart B S hS X.2 (zeroScheme B S hS X L s).1
-        (zeroScheme B S hS X L s).2 V) ≅
+    (s : L.sections) (V : SmallEtale B S hS X.obj) [IsAffine (chartScheme V)] :
+    chartScheme (closedSubspaceBaseChangeChart B S hS X.property (zeroScheme B S hS X L s).val
+        (zeroScheme B S hS X L s).property V) ≅
       (Scheme.IdealSheafData.ofIdealTop (sectionEvaluationIdealAt B S hS X L s V)).subscheme :=
-  haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2
-    (zeroScheme B S hS X L s).1 (zeroScheme B S hS X L s).2 V
+  haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property
+    (zeroScheme B S hS X L s).val (zeroScheme B S hS X L s).property V
   haveI := IsClosedImmersion.isIso_lift
     (Scheme.IdealSheafData.ofIdealTop (sectionEvaluationIdealAt B S hS X L s V)).subschemeι
-    (closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-      (zeroScheme B S hS X L s).2 V)
+    (closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+      (zeroScheme B S hS X L s).property V)
     (ker_subschemeι_sectionEvaluationIdealAt_eq B S hS X L hinv s V)
   asIso (IsClosedImmersion.lift
     (Scheme.IdealSheafData.ofIdealTop (sectionEvaluationIdealAt B S hS X L s V)).subschemeι
-    (closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-      (zeroScheme B S hS X L s).2 V)
+    (closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+      (zeroScheme B S hS X L s).property V)
     (ker_subschemeι_sectionEvaluationIdealAt_eq B S hS X L hinv s V).le)
 
 /-- The identification of the chart base change of the zero scheme with the closed subscheme of
 the evaluation ideal is an identification *over the chart*. -/
 theorem closedSubspaceBaseChangeChartIsoZeroSchemeSubscheme_hom_subschemeι
-    (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : L.sections) (V : SmallEtale B S hS X.1) [IsAffine (chartScheme V)] :
+    (s : L.sections) (V : SmallEtale B S hS X.obj) [IsAffine (chartScheme V)] :
     (closedSubspaceBaseChangeChartIsoZeroSchemeSubscheme B S hS X L hinv s V).hom ≫
         (Scheme.IdealSheafData.ofIdealTop
           (sectionEvaluationIdealAt B S hS X L s V)).subschemeι =
-      closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-        (zeroScheme B S hS X L s).2 V :=
-  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2
-    (zeroScheme B S hS X L s).1 (zeroScheme B S hS X L s).2 V
+      closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+        (zeroScheme B S hS X L s).property V :=
+  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property
+    (zeroScheme B S hS X L s).val (zeroScheme B S hS X L s).property V
   IsClosedImmersion.lift_fac _ _ _
 
 /-- **The cycle of Stacks 02QU is the same on the two presentations of the chart base change of
@@ -296,21 +296,21 @@ projection to the chart, is the `k`-cycle of the closed subscheme of the chart c
 evaluation ideal of `s`. -/
 theorem cycleAssociatedToClosedSubscheme_closedSubspaceBaseChangeChartProj_zeroScheme
     (C : Stacks.Chow.ChowSituation.{u}) (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : L.sections) (V : SmallEtale B S hS X.1) [IsAffine (chartScheme V)]
+    (s : L.sections) (V : SmallEtale B S hS X.obj) [IsAffine (chartScheme V)]
     (g : chartScheme V ⟶ C.S) [LocallyOfFiniteType g] (k : ℤ) :
-    haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2
-      (zeroScheme B S hS X L s).1 (zeroScheme B S hS X L s).2 V
+    haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property
+      (zeroScheme B S hS X L s).val (zeroScheme B S hS X L s).property V
     Stacks.Chow.cycleAssociatedToClosedSubscheme C g
-        (closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-          (zeroScheme B S hS X L s).2 V) k =
+        (closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+          (zeroScheme B S hS X L s).property V) k =
       Stacks.Chow.cycleAssociatedToClosedSubscheme C g
         (Scheme.IdealSheafData.ofIdealTop
           (sectionEvaluationIdealAt B S hS X L s V)).subschemeι k := by
-  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2
-    (zeroScheme B S hS X L s).1 (zeroScheme B S hS X L s).2 V
+  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property
+    (zeroScheme B S hS X L s).val (zeroScheme B S hS X L s).property V
   exact Stacks.Chow.cycleAssociatedToClosedSubscheme_eq_of_iso C g _ _
     (closedSubspaceBaseChangeChartIsoZeroSchemeSubscheme B S hS X L hinv s V)
     (closedSubspaceBaseChangeChartIsoZeroSchemeSubscheme_hom_subschemeι B S hS X L hinv s V) k
@@ -332,32 +332,32 @@ theorem cycleCoeffOfClosedSubspace_zeroScheme_eq_cycleAssociatedToClosedSubschem
       (structureRingSheaf D.site D.base D.base_mem ⟨X, hX.1⟩).property L)
     (s : L.sections)
     (hEgood : D.IsGood
-      ((zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).1.ι ≫ sX))
+      ((zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).val.ι ≫ sX))
     (V : SmallEtale D.site D.base D.base_mem X) [IsAffine (chartScheme V)]
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme D.site D.base D.base_mem))) V.obj.hom)
     (k : ℤ)
     (γ : points D.site D.base D.base_mem
-        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).1.toFunctor →
+        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).val.toFunctor →
       GeometricPoint D.site D.base D.base_mem
-        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).1.toFunctor)
+        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).val.toFunctor)
     (hγ : ∀ y, (γ y).image = y)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) (v : chartScheme V)
     (hv : chartSchemeToPoints D.site D.base D.base_mem X V v =
       Z.ambientGenericPoint D.site D.base D.base_mem) :
     haveI := locallyOfFiniteType_id_chartChowSituation D sX hX V hsurj
     cycleCoeffOfClosedSubspace D sX hX
-        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).1
-        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).2 k γ Z =
+        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).val
+        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).property k γ Z =
       (Stacks.Chow.cycleAssociatedToClosedSubscheme (chartChowSituation D sX hX V hsurj)
         (𝟙 (chartScheme V))
         (Scheme.IdealSheafData.ofIdealTop (sectionEvaluationIdealAt D.site D.base D.base_mem
-          ⟨X, hX.1⟩ L s V)).subschemeι k).1 v := by
+          ⟨X, hX.1⟩ L s V)).subschemeι k).val v := by
   have hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hsurj
   rw [cycleCoeffOfClosedSubspace_eq_cycleAssociatedToClosedSubscheme_chart D sX hX
-    (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).1
-    (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).2 hEgood V hsurj k γ hγ Z v hv,
+    (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).val
+    (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).property hEgood V hsurj k γ hγ Z v hv,
     cycleAssociatedToClosedSubscheme_closedSubspaceBaseChangeChartProj_zeroScheme
       D.site D.base D.base_mem (chartChowSituation D sX hX V hsurj) ⟨X, hX.1⟩ L hinv s V
       (𝟙 (chartScheme V)) k]
@@ -370,8 +370,8 @@ variable {X Y : AlgebraicSpaces B S hS}
 value of `f^*s` over the chart `U` is the image under the unit of the Stacks 03D7 adjunction of
 the value of `s` over the chart `V`. -/
 theorem modulePullbackSections_eval_eq_modulePullbackUnitSection (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (s : G.sections)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (s : G.sections)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (modulePullbackSections B S hS f G s).eval (op d.U) =
       modulePullbackUnitSection B S hS f G d (s.eval (op d.V)) :=
   (modulePullbackSections_val B S hS f G s d).trans
@@ -391,10 +391,10 @@ This is the comparison across a morphism of algebraic spaces of which
 one algebraic space.  Neither chart is assumed affine, and there is no quasi-coherence or flatness
 hypothesis. -/
 theorem sectionEvaluationIdealAt_modulePullback_le_map (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (s : G.sections)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (s : G.sections)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (t : G.val.obj (op d.V))
-    (l₀ : Module.Dual (chartRing B S hS Y.1 Y.2 d.V) (G.val.obj (op d.V)))
+    (l₀ : Module.Dual (chartRing B S hS Y.obj Y.property d.V) (G.val.obj (op d.V)))
     (hb : ∀ y, l₀ y • t = y) :
     sectionEvaluationChartIdeal B S hS X ((modulePullback B S hS f).obj G)
         (modulePullbackSections B S hS f G s) d.U ≤
@@ -404,8 +404,8 @@ theorem sectionEvaluationIdealAt_modulePullback_le_map (f : X ⟶ Y)
   refine Ideal.span_le.2 (Set.range_subset_iff.2 fun l => ?_)
   have hval : (modulePullbackSections B S hS f G s).eval (op d.U) =
       modulePullbackSectionsBaseChange B S hS f G d
-        (TensorProduct.tmul (chartRing B S hS Y.1 Y.2 d.V)
-          (1 : chartRing B S hS X.1 X.2 d.U) (s.eval (op d.V))) :=
+        (TensorProduct.tmul (chartRing B S hS Y.obj Y.property d.V)
+          (1 : chartRing B S hS X.obj X.property d.U) (s.eval (op d.V))) :=
     (modulePullbackSections_eval_eq_modulePullbackUnitSection B S hS f G s d).trans
       (modulePullbackSectionsBaseChange_one_tmul B S hS f G d (s.eval (op d.V))).symm
   rw [hval]

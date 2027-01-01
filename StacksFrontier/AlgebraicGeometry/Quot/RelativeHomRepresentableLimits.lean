@@ -104,8 +104,8 @@ def overPointsEquivalenceObjIso (W : Over Y.obj) (hW : IsAlgebraicSpace B S hS W
       spacePointsOver (H := ⟨W.left, hW⟩) (ObjectProperty.homMk W.hom) :=
   NatIso.ofComponents
     (fun _ => Equiv.toIso
-      { toFun := fun x => ⟨x.1, x.2.app⟩
-        invFun := fun x => ⟨x.1, ⟨x.2⟩⟩
+      { toFun := fun x => ⟨x.val, x.property.app⟩
+        invFun := fun x => ⟨x.val, ⟨x.property⟩⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl })
     (fun _ => rfl)
@@ -164,8 +164,10 @@ theorem IsAffineFinitePresentationAlgebraicSpaceOver.of_isPullback
   let σ' : Over.mk pZ.hom ⟶ Over.mk pQ.hom := hΨ.preimage (iZ.hom ≫ σ ≫ iQ.inv)
   have hcmap : (overPointsULift Y).map c' = iP.hom ≫ c ≫ iQ.inv := hΨ.map_preimage _
   have hσmap : (overPointsULift Y).map σ' = iZ.hom ≫ σ ≫ iQ.inv := hΨ.map_preimage _
+  have : HasPullback c' σ' := hasLimit_of_created (cospan c' σ') (Over.forget Y.obj)
   have sqO := IsPullback.of_hasPullback c' σ'
   have sqL := (Over.forget Y.obj).map_isPullback sqO
+  have := sqL.hasPullback
   have hW : IsAlgebraicSpace B S hS (pullback c' σ').left :=
     (isAlgebraicSpace_pullback B S hS c'.left σ'.left HP.property HZ.property
       HQ.property).of_iso sqL.isoPullback.symm

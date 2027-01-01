@@ -30,7 +30,7 @@ private lemma sheafIntertwiner_basis_of_isIso
     (α : HFF.obj ⟶ HGG.obj) (U : Opens X) {I : Type u} [Finite I] [Nonempty I]
     (eF : SheafOfModules.free I ≅ F.over U)
     (t : (sheafIntertwiner HFF HGG HFG α).toSheafOfModules.val.obj (op U))
-    [IsIso (HFG.sectionsEquiv U t.1)] :
+    [IsIso (HFG.sectionsEquiv U t.val)] :
     let N := sheafIntertwiner HFF HGG HFG α
     let L := N.toSheafOfModules
     (∀ (V : Opens X) (hVU : V ≤ U), Function.Bijective
@@ -39,22 +39,22 @@ private lemma sheafIntertwiner_basis_of_isIso
       (sheafHomApp HFG U V hVU (N.ι.val.app (op U) t))) := by
   dsimp only
   have hb (V : Opens X) (hVU : V ≤ U) :
-      Function.Bijective (sheafHomApp HFG U V hVU t.1) := by
+      Function.Bijective (sheafHomApp HFG U V hVU t.val) := by
     change Function.Bijective
-      (((HFG.sectionsEquiv U t.1).val.app (op (Over.mk (homOfLE hVU)))).hom)
+      (((HFG.sectionsEquiv U t.val).val.app (op (Over.mk (homOfLE hVU)))).hom)
     apply (ConcreteCategory.isIso_iff_bijective _).mp
     exact inferInstanceAs (IsIso
       ((PresheafOfModules.evaluation _ (op (Over.mk (homOfLE hVU)))).map
-        ((SheafOfModules.forget _).map (HFG.sectionsEquiv U t.1))))
+        ((SheafOfModules.forget _).map (HFG.sectionsEquiv U t.val))))
   refine ⟨?_, hb⟩
   intro V hVU
   apply sheafIntertwiner_basis_of_bijective HFF HGG HFG α V (restrictFreeIso eF hVU)
-  have he : sheafHomApp HFG V V le_rfl (HFG.obj.val.map (homOfLE hVU).op t.1) =
-      sheafHomApp HFG U V hVU t.1 := by
+  have he : sheafHomApp HFG V V le_rfl (HFG.obj.val.map (homOfLE hVU).op t.val) =
+      sheafHomApp HFG U V hVU t.val := by
     ext f
     exact sheafHomApp_restrict HFG hVU le_rfl _ _
   change Function.Bijective
-    (sheafHomApp HFG V V le_rfl (HFG.obj.val.map (homOfLE hVU).op t.1))
+    (sheafHomApp HFG V V le_rfl (HFG.obj.val.map (homOfLE hVU).op t.val))
   rw [he]
   exact hb V hVU
 end
@@ -108,7 +108,7 @@ private lemma exists_isIso_intertwinerSection_of_conjAlgEquiv
     (hT : sheafEndSectionAlgEquiv HFF HGG α hα_one hα_comp U eF eG =
       T.conjAlgEquiv (Rc.obj.obj (op U))) :
     ∃ t : (sheafIntertwiner HFF HGG HFG α.hom).toSheafOfModules.val.obj (op U),
-      IsIso (HFG.sectionsEquiv U t.1) := by
+      IsIso (HFG.sectionsEquiv U t.val) := by
   obtain ⟨t, ht⟩ := (sheafHomApp_bijective_of_free HFG eF).surjective T.toLinearMap
   have ht' : sheafHomSectionLinearMap HFG U t = T.toLinearMap := ht
   refine ⟨⟨t, sheafHom_intertwines_of_conjugator HFF HGG HFG α hα_one hα_comp U eF eG t T
@@ -233,7 +233,7 @@ private lemma exists_isIso_intertwinerSection_neighborhood
       (_ : SheafOfModules.free I ≅ F.over U)
       (t : (sheafIntertwiner HFF HGG (internalSheafHom S F G) α.hom).toSheafOfModules.val.obj
         (op U)),
-      x ∈ U ∧ IsIso ((internalSheafHom S F G).sectionsEquiv U t.1) := by
+      x ∈ U ∧ IsIso ((internalSheafHom S F G).sectionsEquiv U t.val) := by
   obtain ⟨U₀, I, hI, hIpos, eF₀, hxU₀⟩ :=
     exists_positive_freeIso_neighborhood S F hF x
   obtain ⟨V₀, K, hK, hKpos, eG₀, hxV₀⟩ :=

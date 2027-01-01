@@ -60,7 +60,7 @@ theorem exists_primitive_hypersurface_model (k K : Type u) [Field k] [PerfectFie
   classical
   obtain ⟨s, hs, hsep⟩ := exists_isTranscendenceBasis_and_isSeparable_of_perfectField k K
   have hne : s.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     have : IsEmpty ((∅ : Finset K) : Set K) := by simp
     exact hz ((hs.isEmpty_iff_isAlgebraic.mp inferInstance).isAlgebraic z)
@@ -87,7 +87,7 @@ theorem exists_primitive_hypersurface_model (k K : Type u) [Field k] [PerfectFie
   have : FaithfulSMul R0 M := (faithfulSMul_iff_algebraMap_injective R0 M).mpr hinj
   have : IsFractionRing R0 M := by
     refine IsFractionRing.of_field R0 M fun w => ?_
-    obtain ⟨r, hr, q, hq, hw⟩ := IntermediateField.mem_adjoin_iff_div.mp w.2
+    obtain ⟨r, hr, q, hq, hw⟩ := IntermediateField.mem_adjoin_iff_div.mp w.property
     rw [Algebra.adjoin_range_eq_range_aeval] at hr hq
     obtain ⟨a, rfl⟩ := hr
     obtain ⟨b, rfl⟩ := hq
@@ -162,7 +162,7 @@ theorem exists_nonempty_algHom_of_hypersurface_model {k K : Type u} [Field k] [F
     obtain ⟨r, hr, hr0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hcomap
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp (Ideal.mem_comap.mp hr)
     have hcK : (c : K) * b = algebraMap R0 K r := congrArg Subtype.val hc
-    obtain ⟨f, hf⟩ := hSmem _ (S.mul_mem c.2 (hle ha))
+    obtain ⟨f, hf⟩ := hSmem _ (S.mul_mem c.property (hle ha))
     refine ⟨r, fun h => hr0 (ht (by rw [h, map_zero])), f, ?_⟩
     rw [← hR0, ← hcK, ← hf]
     field_simp

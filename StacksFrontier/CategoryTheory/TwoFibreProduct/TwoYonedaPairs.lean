@@ -94,7 +94,7 @@ namespace TwoYonedaPair
 /-- The chosen cartesian arrow `a^*x ⟶ x` attached by
 `CategoryTheory.Functor.TwoYoneda.liftFunctor` to an object `a` of the slice `𝒞/U`, with its
 source spelled as the value of that functor at `a`. -/
-def chosenHom (a : Over U) : (Functor.TwoYoneda.liftFunctor p hp U x).obj a ⟶ x.1 :=
+def chosenHom (a : Over U) : (Functor.TwoYoneda.liftFunctor p hp U x).obj a ⟶ x.val :=
   (Functor.TwoYoneda.chosenLift p hp U x a).φ
 
 /-- The chosen cartesian arrow is strongly cartesian over the structure morphism of `a`. -/
@@ -120,14 +120,14 @@ abbrev objOf (P : twoYonedaPair hp x x') : 𝒳 :=
 
 /-- The first of the two morphisms a quadruple of `U ×_{x, 𝒳, x'} U'` classifies: the chosen
 cartesian arrow `a^*x ⟶ x`, which lies over the first component `a` of the quadruple. -/
-def fstHom (P : twoYonedaPair hp x x') : objOf hp x x' P ⟶ x.1 :=
+def fstHom (P : twoYonedaPair hp x x') : objOf hp x x' P ⟶ x.val :=
   chosenHom hp x P.x
 
 /-- The second of the two morphisms a quadruple of `U ×_{x, 𝒳, x'} U'` classifies: the
 comparison isomorphism `a^*x ≅ b^*x'` of the quadruple followed by the chosen cartesian arrow
 `b^*x' ⟶ x'`. It lies over the second component `b` of the quadruple, the comparison
 isomorphism being vertical. -/
-def sndHom (P : twoYonedaPair hp x x') : objOf hp x x' P ⟶ x'.1 :=
+def sndHom (P : twoYonedaPair hp x x') : objOf hp x x' P ⟶ x'.val :=
   P.iso.hom ≫ chosenHom hp x' P.y
 
 /-- A morphism of quadruples carries the first classified morphism of its source to the first
@@ -146,7 +146,7 @@ theorem map_comp_sndHom {P Q : twoYonedaPair hp x x'} (ψ : P ⟶ Q) :
 
 section Quadruple
 
-variable {y : 𝒳} (a : Over U) (b : Over U') (hb : b.left = a.left) (α : y ⟶ x.1) (β : y ⟶ x'.1)
+variable {y : 𝒳} (a : Over U) (b : Over U') (hb : b.left = a.left) (α : y ⟶ x.val) (β : y ⟶ x'.val)
 
 section
 
@@ -234,16 +234,16 @@ end Quadruple
 that object: given `α : y ⟶ x` and `β : y ⟶ x'`, there is an object `P` of `U ×_{x, 𝒳, x'} U'`
 whose base is `p y`, together with an isomorphism `e` of `y` with the object `P` classifies
 carrying the two morphisms `P` classifies back to `α` and `β`. -/
-theorem exists_quadruple_of_hom_pair {y : 𝒳} (α : y ⟶ x.1) (β : y ⟶ x'.1) :
+theorem exists_quadruple_of_hom_pair {y : 𝒳} (α : y ⟶ x.val) (β : y ⟶ x'.val) :
     ∃ (P : twoYonedaPair hp x x') (e : y ≅ objOf hp x x' P), P.base = p.obj y ∧
       e.hom ≫ fstHom hp x x' P = α ∧ e.hom ≫ sndHom hp x x' P = β := by
-  have hliftα : p.IsHomLift (Over.mk (p.map α ≫ eqToHom x.2)).hom α :=
-    IsHomLift.of_fac' p _ α rfl x.2 (by simp)
-  have hliftβ : p.IsHomLift (Over.mk (p.map β ≫ eqToHom x'.2)).hom β :=
-    IsHomLift.of_fac' p _ β rfl x'.2 (by simp)
-  exact ⟨quadruple hp x x' (Over.mk (p.map α ≫ eqToHom x.2))
-      (Over.mk (p.map β ≫ eqToHom x'.2)) rfl α β,
-    fstIso hp x (Over.mk (p.map α ≫ eqToHom x.2)) α, rfl,
+  have hliftα : p.IsHomLift (Over.mk (p.map α ≫ eqToHom x.property)).hom α :=
+    IsHomLift.of_fac' p _ α rfl x.property (by simp)
+  have hliftβ : p.IsHomLift (Over.mk (p.map β ≫ eqToHom x'.property)).hom β :=
+    IsHomLift.of_fac' p _ β rfl x'.property (by simp)
+  exact ⟨quadruple hp x x' (Over.mk (p.map α ≫ eqToHom x.property))
+      (Over.mk (p.map β ≫ eqToHom x'.property)) rfl α β,
+    fstIso hp x (Over.mk (p.map α ≫ eqToHom x.property)) α, rfl,
     fstIso_hom_comp_fstHom hp x x' _ _ rfl α β,
     fstIso_hom_comp_sndHom hp x x' _ _ rfl α β⟩
 

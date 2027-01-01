@@ -150,7 +150,7 @@ bracketed spellings of one morphism inside an `eqToHom` costs, at functor level,
 `AlgebraicGeometry.Space.smallToposMorphismTypeU`, and at object level nothing.  See the
 implementation notes. -/
 theorem eqToIso_pushforward_hom_app {k₁ k₂ : U ⟶ V} (e : k₁ = k₂)
-    (F : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     (eqToIso (congrArg
           (fun k => (smallToposMorphismTypeU B S hS k).pushforward) e)).hom.app F =
       eqToHom (congrArg
@@ -163,7 +163,7 @@ with object-level transports.  This is
 `AlgebraicGeometry.Space.map_eqToIso_comp_smallToposMorphismTypeU_comp` respelled so that no
 transport between direct image functors occurs. -/
 theorem map_eqToHom_comp_smallToposMorphismTypeU_comp {k₁ k₂ : U ⟶ V} (e : k₁ = k₂) (q : V ⟶ W)
-    (e' : k₁ ≫ q = k₂ ≫ q) (F : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (e' : k₁ ≫ q = k₂ ≫ q) (F : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     (smallToposMorphismTypeU B S hS q).pushforward.map
           (eqToHom (congrArg
             (fun k => (smallToposMorphismTypeU B S hS k).pushforward.obj F) e)) ≫
@@ -186,7 +186,7 @@ Because the transport is object-level, this fires at `g₁ := a' ≫ q` and `g�
 first slot's lemma produces.  That coercion is the one the kernel could not afford at functor
 level. -/
 theorem eqToHom_comp_smallToposMorphismTypeU_comp (i : U ⟶ V) {g₁ g₂ : V ⟶ W} (e : g₁ = g₂)
-    (e' : i ≫ g₁ = i ≫ g₂) (F : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (e' : i ≫ g₁ = i ≫ g₂) (F : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     eqToHom (congrArg
           (fun k => (smallToposMorphismTypeU B S hS k).pushforward.obj
             ((smallToposMorphismTypeU B S hS i).pushforward.obj F)) e) ≫
@@ -220,7 +220,7 @@ associativity cocycle `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp_asso
 bookkeeping lemmas. -/
 theorem smallToposMorphismTypeU_comp_postcomp_cocycle (i : U ⟶ V) (a' b' : V ⟶ W) (q : W ⟶ Z)
     (h : i ≫ a' = i ≫ b') (hq : a' ≫ q = b' ≫ q) (h' : (i ≫ a') ≫ q = (i ≫ b') ≫ q)
-    (F : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     (smallToposMorphismTypeU B S hS q).pushforward.map
           ((smallToposMorphismTypeU_comp B S hS i a').hom.app F) ≫
         (smallToposMorphismTypeU B S hS q).pushforward.map
@@ -253,7 +253,7 @@ end Cocycle
 
 section Restrict
 
-variable {X' Y' Bb : AlgebraicSpaces B S hS} {G : Subfunctor X'.1}
+variable {X' Y' Bb : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj}
   (hG : IsThickening B S hS X' G) (a' b' : X' ⟶ Y')
   (h : IsThickening.inclusion B S hS hG ≫ a' = IsThickening.inclusion B S hS hG ≫ b')
 
@@ -330,7 +330,7 @@ Nothing is known about the comparison of Tag 05ZM at a sheaf which is not a dire
 the inclusion; what is known is this equation, and it holds at every sheaf because both sides
 are natural. -/
 theorem map_smallEtalePushforwardIsoOfRestrictEq_hom_app (q : Y' ⟶ Bb)
-    (hq : a' ≫ q = b' ≫ q) (X : Sheaf (SmallEtale.topology B S hS X'.1) (Type u)) :
+    (hq : a' ≫ q = b' ≫ q) (X : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u)) :
     (smallToposMorphismTypeU B S hS q).pushforward.map
           ((smallEtalePushforwardIsoOfRestrictEq B S hS hG a' b' h).hom.app X) ≫
         (smallToposMorphismTypeU_comp B S hS b' q).hom.app X =

@@ -64,14 +64,24 @@ namespace AffineIndEtaleProetale
 
 variable (B : BigProetaleSite.{u}) (S : B.Scheme)
 
-/-- Abelian presheaves on the affine ind-étale site admit sheafification. -/
-instance hasSheafify_addCommGrp :
+/-- Abelian presheaves on the affine ind-étale site admit sheafification.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_addCommGrp :
     HasSheafify (topology B S) AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, 0}
 
 /-- Sheafification of abelian presheaves on the affine ind-étale site inverts exactly the
-locally bijective morphisms. -/
-instance wEqualsLocallyBijective_addCommGrp :
+locally bijective morphisms.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_addCommGrp :
     (topology B S).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, 0}
 

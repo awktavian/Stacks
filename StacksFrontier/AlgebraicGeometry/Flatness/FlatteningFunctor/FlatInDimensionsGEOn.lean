@@ -197,7 +197,7 @@ theorem iff_forall_of_finite {Z Y S : Scheme.{u}} (π : Z ⟶ Y) [IsFinite π] (
       intro w
       rw [← Category.assoc, morphismRestrict_ι, Category.assoc]
       exact (isFlatOverAt_restrict_iff W.ι (π ≫ q) G w).2
-        (interior_subset (s := flatLocus (π ≫ q) G) (hpre (W.ι w) w.2))
+        (interior_subset (s := flatLocus (π ≫ q) G) (hpre (W.ι w) w.property))
     have : (G.restrict W.ι).IsQuasicoherent :=
       Scheme.Modules.isQuasicoherent_restrictFunctor W.ι G
     have hpush := (isFlatOver_pushforward_iff (π ∣_ V) (V.ι ≫ q) (G.restrict W.ι)).mp hrestr

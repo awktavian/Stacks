@@ -35,7 +35,7 @@ chain map followed by the shift isomorphism of the single functors, is computed.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Cohomology.DerivedPullbackOfToposHom
 
 universe u v' u' w'
@@ -162,7 +162,7 @@ theorem map_singleFunctors_shiftIso_inv_app_comp_singleObjComparison [L.CommShif
 
 end SingleComparison
 
-variable {X Y : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X Y : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]

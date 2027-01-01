@@ -212,7 +212,7 @@ theorem representingMap_associatedMap
     representingMap B S hS (fibredCategory B S hS F) (fibredCategory B S hS G) F G
         (StacksRepresentableCFG.EquivalenceOver.refl _)
         (StacksRepresentableCFG.EquivalenceOver.refl _)
-        (associatedMap B S hS h).1 = h :=
+        (associatedMap B S hS h).val = h :=
   morphismSpaceEquiv_eq_of_comp_eq B S hS _ _ F G _ _ _ h rfl
 
 /-- **A 2-commutative square of 1-morphisms between represented categories is a commuting square
@@ -234,7 +234,7 @@ theorem representingMap_square_comm
     (a : fibredCategory B S hS U ⟶ 𝒳)
     (b : fibredCategory B S hS V ⟶ 𝒴)
     (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b ≅ a ≫ f) :
+    (η : (associatedMap B S hS h).val ≫ b ≅ a ≫ f) :
     h ≫ representingMap B S hS (fibredCategory B S hS V) 𝒴 V G
           (StacksRepresentableCFG.EquivalenceOver.refl _) eY b =
       representingMap B S hS (fibredCategory B S hS U) 𝒳 U F
@@ -242,7 +242,7 @@ theorem representingMap_square_comm
         representingMap B S hS 𝒳 𝒴 F G eX eY f := by
   have e1 : representingMap B S hS (fibredCategory B S hS U) 𝒴 U G
         (StacksRepresentableCFG.EquivalenceOver.refl _) eY
-        ((associatedMap B S hS h).1 ≫ b) =
+        ((associatedMap B S hS h).val ≫ b) =
       h ≫ representingMap B S hS (fibredCategory B S hS V) 𝒴 V G
         (StacksRepresentableCFG.EquivalenceOver.refl _) eY b := by
     rw [representingMap_comp (𝒜 := fibredCategory B S hS U) (ℬ := fibredCategory B S hS V)

@@ -97,9 +97,9 @@ the scheme below an object.**  The restriction is a presheaf of modules for any 
 quasi-coherence makes it a sheaf, and that sheaf condition is the one argument here. -/
 noncomputable def restrictModuleToSmallEtaleSheaf (w : 𝒳)
     (hw : Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj w).left.1 (contains_base B E h S hS p w))
+      (SmallEtale.topology E (p.obj w).left.obj (contains_base B E h S hS p w))
       (restrictModuleToSmallEtale B E h S hS p hp w τ hτ F).presheaf) :
-    SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj w).left.1
+    SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj w).left.obj
       (contains_base B E h S hS p w)) :=
   ⟨restrictModuleToSmallEtale B E h S hS p hp w τ hτ F, hw⟩
 
@@ -113,7 +113,7 @@ Stacks 06WC pullback unfolds the restriction into the structure sheaf of Stacks 
 it, and that does not terminate inside any heartbeat budget. -/
 theorem restrictModuleToSmallEtaleSheaf_val (w : 𝒳)
     (hw : Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj w).left.1 (contains_base B E h S hS p w))
+      (SmallEtale.topology E (p.obj w).left.obj (contains_base B E h S hS p w))
       (restrictModuleToSmallEtale B E h S hS p hp w τ hτ F).presheaf) :
     (restrictModuleToSmallEtaleSheaf B E h S hS p hp τ hτ F w hw).val =
       restrictModuleToSmallEtale B E h S hS p hp w τ hτ F :=
@@ -143,29 +143,29 @@ No hypothesis on the arrows is used; in particular neither comparison map is ass
 invertible. -/
 theorem sheafifiedRestrictModulePullbackComparison_comp
     (hx : Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x τ hτ F).presheaf)
     (hy : Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj y).left.1 (contains_base B E h S hS p y))
+      (SmallEtale.topology E (p.obj y).left.obj (contains_base B E h S hS p y))
       (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F).presheaf)
     (hz : Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj z).left.1 (contains_base B E h S hS p z))
+      (SmallEtale.topology E (p.obj z).left.obj (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z τ hτ F).presheaf) :
     (sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
           (((PresheafOfModules.sheafificationAdjunction
-            (𝟙 (SmallEtale.structureSheaf E (p.obj y).left.1
+            (𝟙 (SmallEtale.structureSheaf E (p.obj y).left.obj
               (contains_base B E h S hS p y)).obj)).homEquiv _
                 (restrictModuleToSmallEtaleSheaf B E h S hS p hp τ hτ F y hy)).symm
             (restrictModulePullbackComparison B E h S hS p hp ψ τ hτ F)) ≫
         ((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj)).homEquiv _
               (restrictModuleToSmallEtaleSheaf B E h S hS p hp τ hτ F x hx)).symm
           (restrictModulePullbackComparison B E h S hS p hp φ τ hτ F) =
       (sheafifiedPullbackComparisonCompIso B E h S hS p hp τ hτ φ ψ).hom.app
           (restrictModuleToSmallEtaleSheaf B E h S hS p hp τ hτ F z hz) ≫
         ((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj)).homEquiv _
               (restrictModuleToSmallEtaleSheaf B E h S hS p hp τ hτ F x hx)).symm
           (restrictModulePullbackComparison B E h S hS p hp (φ ≫ ψ) τ hτ F) := by

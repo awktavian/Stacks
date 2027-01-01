@@ -16,14 +16,14 @@ ringed, which is the first assertion of part (5) of Stacks 04IH.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.localizedRingedTopos_isLocallyRinged`: **Stacks 04IH (5), first
+* `AlgebraicGeometry.RingedSite.localizedRingedTopos_isLocallyRinged`: **Stacks 04IH (5), first
   assertion**, the localization of a locally ringed topos at a sheaf is locally ringed.
 
 ## Implementation notes
 
 No new argument about sections is needed, and in particular neither condition is reproved on the
 site of elements. The structure sheaf of the localization is, up to the canonical identification
-`AlgebraicGeometry.RingedTopos.localizationInverseImageCommRingIso`, the inverse image of `O`
+`AlgebraicGeometry.RingedSite.localizationInverseImageCommRingIso`, the inverse image of `O`
 along the localization morphism of topoi; so the statement is an instance of Stacks 04H7 part
 (1), `AlgebraicGeometry.RingedSite.isLocallyRinged_inverseImage`, transported along that
 identification by `AlgebraicGeometry.RingedSite.isLocallyRinged_of_iso`. Both conditions of
@@ -43,7 +43,7 @@ is available.
 assertion of part (5), that the localization of a locally ringed topos at a sheaf is again a
 locally ringed topos. The second assertion of part (5), that the localization morphism is a
 morphism of locally ringed topoi, is
-`AlgebraicGeometry.RingedTopos.localizationMorphism_isLocallyRinged` in
+`AlgebraicGeometry.RingedSite.sheafLocalizationMorphism_isLocallyRinged` in
 `StacksFrontier/AlgebraicGeometry/Recovery04IH/LocalizationMorphismsLocallyRinged.lean`; the
 localization of a *morphism* of ringed topoi, Stacks 04IF, is part (7) and is
 `AlgebraicGeometry.RingedToposHom.localized_isLocallyRinged` in
@@ -70,7 +70,7 @@ open CategoryTheory
 
 universe u
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 /-- **Stacks 04IH (5), first assertion.** The localization `(Sh(C)/F, O_F)` of a locally ringed
 topos at a sheaf of sets is again a locally ringed topos: its structure sheaf is the inverse
@@ -78,13 +78,13 @@ image of `O` along the localization morphism of topoi, and local ringedness pass
 image. -/
 @[stacks 04IH "(5), first assertion: the localization `(Sh(C)/F, O_F)` of a locally ringed topos
 at a sheaf is again a locally ringed topos, in the categorical spelling of local ringedness"]
-theorem localizedRingedTopos_isLocallyRinged (X : RingedTopos.{u, u, u}) (F : X.Topos)
-    (hX : RingedSite.IsLocallyRinged (toRingedSite X)) :
-    RingedSite.IsLocallyRinged (toRingedSite (localizedRingedTopos X F)) :=
+theorem localizedRingedTopos_isLocallyRinged (X : RingedSite.{u, u, u}) (F : X.Topos)
+    (hX : RingedSite.IsLocallyRinged X) :
+    RingedSite.IsLocallyRinged ((localizedRingedTopos X F)) :=
   RingedSite.isLocallyRinged_of_iso (localizationInverseImageCommRingIso X F)
     (RingedSite.isLocallyRinged_inverseImage (elementSite X F) (elementTopology X F)
-      (toRingedSite X) (localizationToposMorphism X F) hX)
+      X (localizationToposMorphism X F) hX)
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

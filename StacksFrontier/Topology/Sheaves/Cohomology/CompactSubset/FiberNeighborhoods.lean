@@ -96,14 +96,14 @@ def stalkToSectionsOfConstant {C : Type v} [Category.{u} C]
   colimit.desc ((OpenNhds.inclusion y).op ⋙ F)
     { pt := G.obj (op ⊤)
       ι :=
-        { app := fun U => ψ.app (op U.unop.1) ≫
-            G.map (topToPreimageOfConstant h y hy U.unop.1 U.unop.2).op
+        { app := fun U => ψ.app (op U.unop.val) ≫
+            G.map (topToPreimageOfConstant h y hy U.unop.val U.unop.property).op
           naturality := by
             intro U V a
             have h₂ : ((TopCat.Presheaf.pushforward C h).obj G).map
                   ((OpenNhds.inclusion y).map a.unop).op ≫
-                G.map (topToPreimageOfConstant h y hy V.unop.1 V.unop.2).op =
-                G.map (topToPreimageOfConstant h y hy U.unop.1 U.unop.2).op :=
+                G.map (topToPreimageOfConstant h y hy V.unop.val V.unop.property).op =
+                G.map (topToPreimageOfConstant h y hy U.unop.val U.unop.property).op :=
               (G.map_comp _ _).symm.trans (congrArg G.map (Subsingleton.elim _ _))
             refine (paste₂ _ _ _ _ _ _ (ψ.naturality _) h₂).trans ?_
             exact (Category.comp_id _).symm } }
@@ -141,7 +141,7 @@ theorem preimageNeighborhoods_cofinal {X Y : Type u}
     ∀ U : Opens X, (f ⁻¹' ({y} : Set Y)) ⊆ U →
       ∃ V : Opens Y, y ∈ V ∧ (Opens.map (TopCat.ofHom ⟨f, hfc⟩)).obj V ≤ U := by
   intro U hUZ
-  have hclosed : IsClosed (f '' ((U : Set X)ᶜ)) := hf _ U.2.isClosed_compl
+  have hclosed : IsClosed (f '' ((U : Set X)ᶜ)) := hf _ U.is_open'.isClosed_compl
   refine ⟨⟨(f '' ((U : Set X)ᶜ))ᶜ, hclosed.isOpen_compl⟩, ?_, ?_⟩
   · rintro ⟨x, hx, hxy⟩
     exact hx (hUZ (by simp [hxy]))
@@ -177,7 +177,7 @@ theorem preimageNeighborhoodFunctor_final {X Y : TopCat.{u}} (f : X ⟶ Y)
   apply Functor.final_of_exists_of_isFiltered (preimageNeighborhoodFunctor f y)
   · intro d
     obtain ⟨V, hyV, hVU⟩ := preimageNeighborhoods_cofinal f.hom y hf f.hom.continuous
-      d.unop.1 d.unop.2
+      d.unop.obj d.unop.property
     exact ⟨op ⟨V, hyV⟩, ⟨Quiver.Hom.op (ObjectProperty.homMk (homOfLE hVU))⟩⟩
   · intro d c s s'
     refine ⟨c, 𝟙 c, ?_⟩

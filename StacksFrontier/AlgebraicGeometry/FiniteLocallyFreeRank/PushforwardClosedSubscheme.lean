@@ -151,7 +151,7 @@ theorem isFiniteLocallyFreeOfRank_iff_locally_pushforward_iso :
     · rw [← I.range_subschemeι] at hx
       obtain ⟨y, rfl⟩ := hx
       obtain ⟨V, hyV, ⟨ε⟩⟩ := (Scheme.Modules.isFiniteLocallyFreeOfRank_iff G n).mpr h y
-      obtain ⟨t, ht, htV⟩ := I.subschemeι.isEmbedding.isInducing.isOpen_iff.mp V.2
+      obtain ⟨t, ht, htV⟩ := I.subschemeι.isEmbedding.isInducing.isOpen_iff.mp V.is_open'
       obtain rfl : V = I.subschemeι ⁻¹ᵁ (⟨t, ht⟩ : X.Opens) := TopologicalSpace.Opens.ext htV.symm
       exact ⟨⟨t, ht⟩, hyV, restrict_pushforward_iso_of_restrict_iso I G _ _
         ⟨ε ≪≫ (Stacks.Modules.restrictFreeIso
@@ -161,9 +161,9 @@ theorem isFiniteLocallyFreeOfRank_iff_locally_pushforward_iso :
           ((I.subschemeι ⁻¹ᵁ (⟨(I.support : Set X)ᶜ,
             I.support.isClosed.isOpen_compl⟩ : X.Opens)).toScheme) := by
         refine ⟨fun z ↦ ?_⟩
-        have hmem : I.subschemeι z.1 ∈ Set.range I.subschemeι := Set.mem_range_self _
+        have hmem : I.subschemeι z.val ∈ Set.range I.subschemeι := Set.mem_range_self _
         rw [I.range_subschemeι] at hmem
-        exact absurd hmem z.2
+        exact absurd hmem z.property
       exact restrict_pushforward_iso_of_restrict_iso I G _ _
         ⟨{ hom := 0, inv := 0, hom_inv_id := Subsingleton.elim _ _,
            inv_hom_id := Subsingleton.elim _ _ }⟩

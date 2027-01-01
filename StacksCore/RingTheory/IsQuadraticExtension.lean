@@ -1,8 +1,9 @@
 module
 
 public import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
+public import Mathlib.Algebra.QuadraticAlgebra.IsQuadraticExtension
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
-public import StacksCore.Algebra.QuadraticAlgebra.Standard
+public import StacksCore.Algebra.QuadraticAlgebra.TraceNorm
 public import StacksCore.FieldTheory.Separable
 public import StacksCore.FieldTheory.SeparableDegree
 import StacksCore.RingTheory.Polynomial.Resultant.Basic
@@ -128,14 +129,10 @@ instance baseChange (R S A : Type*)
     [IsQuadraticExtension R A] : IsQuadraticExtension S (S ⊗[R] A) where
   finrank_eq_two' := by simp
 
-/-- Each `QuadraticAlgebra R a b` over a nontrivial commutative ring is a quadratic extension
-of `R`. -/
-instance quadraticAlgebra (R : Type*) [CommRing R] [Nontrivial R] (a b : R) :
-    IsQuadraticExtension R (QuadraticAlgebra R a b) where
-  finrank_eq_two' := QuadraticAlgebra.finrank_eq_two a b
-
 /-- Every quadratic extension `S` of a nontrivial commutative ring `R` is `R`-algebra
-isomorphic to some `QuadraticAlgebra R a b`. -/
+isomorphic to some `QuadraticAlgebra R a b`. Mathlib's
+`Algebra.IsQuadraticExtension.exists_algEquiv_quadraticAlgebra` is the case where `S` is a
+`CommRing`; here `S` need only be a `Ring`. -/
 theorem exists_algEquiv
     (R S : Type*) [CommRing R] [Nontrivial R] [Ring S] [Algebra R S] [IsQuadraticExtension R S] :
     ∃ a b : R, Nonempty (S ≃ₐ[R] QuadraticAlgebra R a b) := by
@@ -199,7 +196,8 @@ theorem of_field_char_two (K L : Type*) [Field K] [Field L] [Algebra K L]
     · simp [e.isPurelyInseparable_iff, isPurelyInseparable_iff_not_isSeparable_omega,
         isSeparable_omega_iff_of_char_two]
     · simpa [IsSquare, sq, eq_comm]
-  · have e' := (scaleUnit a b (.mk0 (b⁻¹) (by simpa))).trans (congr rfl (show _ = 1 by simp [hb]))
+  · have e' := (changeGeneratorEquiv a b (.mk0 b⁻¹ (by simpa)) 0 (a' := b⁻¹ ^ 2 * a) (b' := 1)
+      (by rw [Units.val_mk0]; ring) (by rw [Units.val_mk0, inv_mul_cancel₀ hb]; ring)).symm
     generalize _ * a = a at e'
     have := (e.trans e').symm.toMulEquiv.isDomain
     have := not_root_of_domain a 1
@@ -223,8 +221,10 @@ theorem of_field_two_ne_zero (K L : Type*) [Field K] [Field L] [Algebra K L]
     discr' K L ≠ 0 ∧ discr' K L ≠ 1 ∧ Algebra.IsSeparable K L ∧
       ∃ a : K, ¬IsSquare a ∧ Nonempty (L ≃ₐ[K] QuadraticAlgebra K a 0) := by
   obtain ⟨a, b, ⟨e⟩⟩ := exists_algEquiv K L
-  have e' := (translate a b (b / 2)).trans (congr rfl (show _ = 0 by field_simp; simp))
-  generalize (_ - _ : K) = a at e'
+  have e' : QuadraticAlgebra K a b ≃ₐ[K] QuadraticAlgebra K (a + (b / 2) ^ 2) 0 :=
+    changeGeneratorEquiv _ _ 1 (b / 2) (by rw [Units.val_one]; ring)
+      (by rw [Units.val_one, mul_div_cancel₀ b two_ne_zero]; ring)
+  generalize (_ + _ : K) = a at e'
   replace e := e.trans e'
   rw [e.discr'_eq, discr'_eq, show 0 ^ 2 + 4 * a = (.mk0 2 (NeZero.ne 2) : Kˣ) ^ 2 * a by
     simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_add, Units.val_mk0,

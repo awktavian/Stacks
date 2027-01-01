@@ -34,6 +34,8 @@ quasi-coherent modules on `𝒮_Y`, by Stacks 0GQD for `Y`.
 * [Stacks Project, Tag 075D](https://stacks.math.columbia.edu/tag/075D)
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.isEquivalence_spaceQuasicoherentRestriction
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -50,7 +52,7 @@ variable {X Y Z : AlgebraicSpaces C S hS}
 
 /-- `h^*(k^*M)|_{X_étale} ≅ (h ⋙ k)^*M|_{X_étale}`, with identity components. -/
 abbrev spacePullbackRestrictionIso (h : X ⟶ Y) (k : Y ⟶ Z) (M : SheafOfModules.{u} (spaceRing Z)) :
-    @Iso (Space.Modules.{u, u} C S hS X.1 X.2) _
+    @Iso (Space.Modules.{u, u} C S hS X.obj X.property) _
       (Space.etaleRestrictedModuleInverseImage C S hS (spaceProj X) (spaceProj Y)
         (isFiberedInGroupoids_spaceProj X) (isFiberedInGroupoids_spaceProj Y)
         (spacePresentation X) (spaceFunctor h) (isFibredOneMorphism_spaceFunctor h)
@@ -66,7 +68,8 @@ abbrev spacePullbackRestrictionIso (h : X ⟶ Y) (k : Y ⟶ Z) (M : SheafOfModul
 
 /-- `(k^*M)|_{Y_étale} ≅ k^*M|_{Y_étale}`, with identity components. -/
 abbrev spacePullbackSelfIso (k : Y ⟶ Z) (M : SheafOfModules.{u} (spaceRing Z)) :
-    @Iso (Space.Modules.{u, u} C S hS Y.1 Y.2) _ (selfChartRestriction ((spacePullback k).obj M))
+    @Iso (Space.Modules.{u, u} C S hS Y.obj Y.property) _ (selfChartRestriction
+        ((spacePullback k).obj M))
       (spaceEtaleInverseImage k M) :=
   pullbackRestrictionIso (spaceProj Y) (isFiberedInGroupoids_spaceProj Y) (spaceFunctor k)
     (spaceFunctor_comp_spaceProj k) (isFiberedInGroupoids_spaceProj Z) (spaceProj Y)
@@ -283,9 +286,12 @@ abbrev spaceQuasicoherentPullback (k : Y ⟶ Z) :
     (spaceFunctor_comp_spaceProj k) M.obj M.property⟩
 
 /-- The comparison map along `k` of a quasi-coherent module is an isomorphism. -/
-instance (k : Y ⟶ Z) : IsIso (spaceEtaleInverseImageComparison k M.obj) :=
+theorem isIso_spaceEtaleInverseImageComparison
+    (k : Y ⟶ Z) : IsIso (spaceEtaleInverseImageComparison k M.obj) :=
   Space.isIso_comparisonAlgebraicSpacesModules_of_quasicoherentModules C S hS _ _ _ _ _ _ _ _ _ _ _
     _ _ _ _ _ _ _ M
+
+attribute [local instance] AlgebraicGeometry.Stack.isIso_spaceEtaleInverseImageComparison
 
 /-- **The descent morphism `β : t^*M ⟶ s^*M` on `𝒮_Y` attached to a morphism
 `α : t_small^*(M|_{Z_étale}) ⟶ s_small^*(M|_{Z_étale})`**: the preimage under the equivalence of
@@ -317,7 +323,7 @@ theorem descentMorphismOfTransition_spec
   rw [spaceQuasicoherentRestriction_map_hom] at h
   change selfChartRestrictionMap (descentMorphismOfTransition t s M α) = _ at h
   rw [h]
-  show spaceEtaleInverseImageComparison t M.obj ≫ (spacePullbackSelfIso t M.obj).inv ≫
+  change spaceEtaleInverseImageComparison t M.obj ≫ (spacePullbackSelfIso t M.obj).inv ≫
       ((spacePullbackSelfIso t M.obj).hom ≫ inv (spaceEtaleInverseImageComparison t M.obj) ≫ α ≫
         spaceEtaleInverseImageComparison s M.obj ≫ (spacePullbackSelfIso s M.obj).inv) ≫
           (spacePullbackSelfIso s M.obj).hom = α ≫ spaceEtaleInverseImageComparison s M.obj

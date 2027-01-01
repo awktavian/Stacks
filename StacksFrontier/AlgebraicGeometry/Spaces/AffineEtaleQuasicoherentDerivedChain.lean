@@ -93,13 +93,6 @@ universe `u`, the comparison of (1) and (2) is
 
 @[expose] public section
 
--- The ambient-universe instances on sheaves of modules state their module universe as a `max`
--- pattern which the module universe `max (u + 1) w` does not match syntactically; instance search
--- against them leaves stuck universe constraints. The instances that apply are Mathlib's.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.ModulesOnACategory.QuasiCoherentEquivalence
 open Stacks.ModulesOnACategory.QuasiCoherentCohomology
@@ -175,29 +168,55 @@ theorem mul_comm_affineEtaleRingRestriction (V : (AffineEtale B S hS F)ᵒᵖ)
 
 /-- Sheaves of abelian groups with sections in `max (u + 1) w` on a slice of the affine étale
 site admit sheafification: the objects of the slice lie in `Type (u + 1)` and its morphisms in
-`Type u`. -/
-instance AffineEtale.hasSheafify_over_max (X : AffineEtale B S hS F) :
+`Type u`.
+
+Not an instance. Mathlib's plus construction does not reach `max (u + 1) w`: above `u + 1`, the
+universe of the objects of the site, it needs the forgetful functor of `AddCommGrpCat` to preserve
+filtered colimits of a smaller size, which Mathlib does not provide; at `u + 1` itself it applies,
+and an instance here would compete with it there. The declarations below name it. -/
+theorem AffineEtale.hasSheafify_over_max (X : AffineEtale B S hS F) :
     HasSheafify ((AffineEtale.topology B S hS F).over X) AddCommGrpCat.{max (u + 1) w} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{max (u + 1) w, u, u + 1} _
 
 /-- On a slice of the affine étale site, the morphisms of abelian presheaves with sections in
-`max (u + 1) w` inverted by sheafification are the locally bijective ones. -/
-instance AffineEtale.wEqualsLocallyBijective_over_max (X : AffineEtale B S hS F) :
+`max (u + 1) w` inverted by sheafification are the locally bijective ones.
+
+Not an instance: its coefficient universe is not determined by the goal and includes the universe of
+the site, where instance search uses Mathlib's plus construction; use it explicitly, with its
+universes written, at a coefficient universe the plus construction does not reach. -/
+theorem AffineEtale.wEqualsLocallyBijective_over_max (X : AffineEtale B S hS F) :
     ((AffineEtale.topology B S hS F).over X).WEqualsLocallyBijective
       AddCommGrpCat.{max (u + 1) w} :=
-  inferInstance
+  Stacks.SheafOfModules.coefficientLocallyBijective.{u + 1, u, max (u + 1) w} _
 
 /-- Sheaves of abelian groups with sections in `max (u + 1) w` on the affine étale site admit
-sheafification. -/
-instance AffineEtale.hasSheafify_max :
+sheafification.
+
+Not an instance, for the reason given at `AlgebraicGeometry.Space.AffineEtale.hasSheafify_over_max`.
+The declarations below name it. -/
+theorem AffineEtale.hasSheafify_max :
     HasSheafify (AffineEtale.topology B S hS F) AddCommGrpCat.{max (u + 1) w} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{max (u + 1) w, u, u + 1} _
 
 /-- On the affine étale site, the morphisms of abelian presheaves with sections in
-`max (u + 1) w` inverted by sheafification are the locally bijective ones. -/
-instance AffineEtale.wEqualsLocallyBijective_max :
+`max (u + 1) w` inverted by sheafification are the locally bijective ones.
+
+Not an instance: its coefficient universe is not determined by the goal and includes the universe of
+the site, where instance search uses Mathlib's plus construction; use it explicitly, with its
+universes written, at a coefficient universe the plus construction does not reach. -/
+theorem AffineEtale.wEqualsLocallyBijective_max :
     (AffineEtale.topology B S hS F).WEqualsLocallyBijective AddCommGrpCat.{max (u + 1) w} :=
-  inferInstance
+  Stacks.SheafOfModules.coefficientLocallyBijective.{u + 1, u, max (u + 1) w} _
+
+attribute [local instance high]
+  AlgebraicGeometry.Space.AffineEtale.hasSheafify_max
+  AlgebraicGeometry.Space.AffineEtale.wEqualsLocallyBijective_max
+  AlgebraicGeometry.Space.AffineEtale.hasSheafify_over_max
+  AlgebraicGeometry.Space.AffineEtale.wEqualsLocallyBijective_over_max
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_of_univLE
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_of_univLE
 
 /-- **The base changes on the slices of the affine étale site are sheaves**: for an affine chart
 `U` and an `𝒪(U)`-module `N`, the presheaf `N ⊗_{𝒪(U)} 𝒪_U` on the slice at `U` is a sheaf. The
@@ -221,9 +240,13 @@ theorem baseChangeAcyclic_affineEtale :
     letI (y : AffineEtale B S hS F) :=
       Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives.{u + 1, u, u, w}
         (overRingSheaf (affineEtaleRingRestriction B S hS F hF) y)
+    haveI := AffineEtale.hasSheafify_over_max.{u, w} B S hS F
+    haveI := AffineEtale.wEqualsLocallyBijective_over_max.{u, w} B S hS F
     Stacks.UniverseLift.BaseChangeAcyclic.{max (u + 1) w} (affineEtaleRingRestriction B S hS F hF)
       (mul_comm_affineEtaleRingRestriction B S hS F hF)
       (baseChangeIsSheaf_affineEtale.{u, w} B S hS F hF) :=
+  haveI := AffineEtale.hasSheafify_over_max.{u, w} B S hS F
+  haveI := AffineEtale.wEqualsLocallyBijective_over_max.{u, w} B S hS F
   fun x N V p hp =>
     Stacks.AffineSiteBaseChange.isZero_rightDerived_evaluation_baseChange.{max (u + 1) w}
       (AffineEtale.isFlatCofinal B S hS F) x N
@@ -235,8 +258,12 @@ open Stacks.Sites.OverModules in
 (M^• ⊗_{𝒪(U)} 𝒪_U)^#)` is a quasi-isomorphism. It follows from the two halves of the base-change
 hypothesis, `baseChangeIsSheaf_affineEtale` and `baseChangeAcyclic_affineEtale`. -/
 theorem isLocallyKFlatAcyclic_affineEtale :
+    haveI := AffineEtale.hasSheafify_over_max.{u, w} B S hS F
+    haveI := AffineEtale.wEqualsLocallyBijective_over_max.{u, w} B S hS F
     IsLocallyKFlatAcyclic.{w} (affineEtaleRingRestriction B S hS F hF)
       (mul_comm_affineEtaleRingRestriction B S hS F hF) :=
+  haveI := AffineEtale.hasSheafify_over_max.{u, w} B S hS F
+  haveI := AffineEtale.wEqualsLocallyBijective_over_max.{u, w} B S hS F
   Stacks.UniverseLift.isLocallyKFlatAcyclic_of_baseChangeAcyclic _ _
     (baseChangeIsSheaf_affineEtale.{u, w} B S hS F hF)
     (baseChangeAcyclic_affineEtale.{u, w} B S hS F hF)
@@ -252,9 +279,15 @@ equivalences between the full subcategory of `D(F_{affine,étale}, 𝒪_F)` of t
 `Rε_*K` cartesian and `QC(F_{affine}, 𝒪_F)`, where `ε` is the change from the étale to the
 chaotic topology on the affine étale charts. -/
 noncomputable def affineEtaleCartesianPushforwardEquivalence :
+    haveI := AffineEtale.hasSheafify_max.{u, w} B S hS F
+    haveI := AffineEtale.wEqualsLocallyBijective_max.{u, w} B S hS F
     (IsCartesianPushforward.{w} (affineEtaleRingRestriction B S hS F hF)
       (affineEtaleBaseChangeData.{u, w} B S hS F hF)).FullSubcategory ≌
       QC.{w} (affineEtaleBaseChangeData.{u, w} B S hS F hF) :=
+  haveI := AffineEtale.hasSheafify_max.{u, w} B S hS F
+  haveI := AffineEtale.wEqualsLocallyBijective_max.{u, w} B S hS F
+  haveI := AffineEtale.hasSheafify_over_max.{u, w} B S hS F
+  haveI := AffineEtale.wEqualsLocallyBijective_over_max.{u, w} B S hS F
   cartesianEquivalenceOfLocallyKFlatAcyclic.{w} (affineEtaleRingRestriction B S hS F hF)
     (mul_comm_affineEtaleRingRestriction B S hS F hF)
     (isLocallyKFlatAcyclic_affineEtale.{u, w} B S hS F hF)
@@ -287,10 +320,16 @@ theorem isZero_rightDerived_evaluation_of_isCartesianPresheaf_affineEtale
     (hG : IsCartesianPresheaf G.val) (U : AffineEtale B S hS F) (p : ℕ) (hp : 0 < p) :
     letI := Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives.{u + 1, u, u, w}
       (affineEtaleRingRestriction B S hS F hF)
+    haveI := AffineEtale.hasSheafify_max.{u, w} B S hS F
+    haveI := AffineEtale.wEqualsLocallyBijective_max.{u, w} B S hS F
     IsZero (((SheafOfModules.evaluation (affineEtaleRingRestriction B S hS F hF)
       (op U)).rightDerived p).obj G) := by
   let := Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives.{u + 1, u, u, w}
     (affineEtaleRingRestriction B S hS F hF)
+  have := AffineEtale.hasSheafify_max.{u, w} B S hS F
+  have := AffineEtale.wEqualsLocallyBijective_max.{u, w} B S hS F
+  have := AffineEtale.hasSheafify_over_max.{u, w} B S hS F
+  have := AffineEtale.wEqualsLocallyBijective_over_max.{u, w} B S hS F
   exact isZero_rightDerived_evaluation_of_isCartesianPresheaf.{w}
     (affineEtaleRingRestriction B S hS F hF) (mul_comm_affineEtaleRingRestriction B S hS F hF)
     (baseChangeIsSheaf_affineEtale.{u, w} B S hS F hF)
@@ -304,14 +343,22 @@ maps, the sheaf property of cartesian presheaves and the acyclicity of cartesian
 sheaf on the affine étale site is cartesian exactly when it is quasi-coherent
 (`isCartesianPresheaf_iff_isQuasicoherentOnSite_affineEtale`). -/
 theorem isCartesianPushforward_affineEtale_iff
-    (K : DerivedCategory
-      (SheafOfModules.{max (u + 1) w} (affineEtaleRingRestriction B S hS F hF))) :
+    (K : haveI := AffineEtale.hasSheafify_max.{u, w} B S hS F
+      haveI := AffineEtale.wEqualsLocallyBijective_max.{u, w} B S hS F
+      DerivedCategory
+        (SheafOfModules.{max (u + 1) w} (affineEtaleRingRestriction B S hS F hF))) :
+    haveI := AffineEtale.hasSheafify_max.{u, w} B S hS F
+    haveI := AffineEtale.wEqualsLocallyBijective_max.{u, w} B S hS F
     IsCartesianPushforward.{w} (affineEtaleRingRestriction B S hS F hF)
         (affineEtaleBaseChangeData.{u, w} B S hS F hF) K ↔
       DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u,
         max (u + 1) w} (affineEtaleRingRestriction B S hS F hF)) K := by
   let := Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives.{u + 1, u, u, w}
     (affineEtaleRingRestriction B S hS F hF)
+  have := AffineEtale.hasSheafify_max.{u, w} B S hS F
+  have := AffineEtale.wEqualsLocallyBijective_max.{u, w} B S hS F
+  have := AffineEtale.hasSheafify_over_max.{u, w} B S hS F
+  have := AffineEtale.wEqualsLocallyBijective_over_max.{u, w} B S hS F
   refine (isCartesianPushforward_iff_isCartesianPresheaf_homology.{w}
     (affineEtaleRingRestriction B S hS F hF) (flat_affineEtaleRingRestriction_map B S hS F hF) _
     (isSheaf_of_isCartesianPresheaf_affineEtale.{u, w} B S hS F hF)
@@ -382,13 +429,16 @@ noncomputable abbrev affineEtaleChartChaoticQuasicoherentDerivedCategory :=
   (hasQuasicoherentCohomologyAffineEtaleChart.{u, w} B S hS F hF).FullSubcategory
 
 /-- `D_QCoh(F_{affine,étale}, 𝒪_F)` is closed under isomorphisms in the derived category. -/
-instance isClosedUnderIsomorphisms_affineEtaleChartQuasicoherentDerived :
+theorem isClosedUnderIsomorphisms_affineEtaleChartQuasicoherentDerived :
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u,
       max (u + 1) w} (affineEtaleRingRestriction B S hS F hF))).IsClosedUnderIsomorphisms :=
   ⟨fun {_ _} e hX n ↦
     (inferInstance : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, max (u + 1) w}
         (affineEtaleRingRestriction B S hS F hF)).IsClosedUnderIsomorphisms).of_iso
       ((DerivedCategory.homologyFunctor _ n).mapIso e) (hX n)⟩
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderIsomorphisms_affineEtaleChartQuasicoherentDerived
 
 /-! ### (3) ≃ (4) -/
 
@@ -399,9 +449,6 @@ all of its cohomology sheaves are quasi-coherent, for every base-change datum.
 This is Stacks 0GZR, `isQC_iff_hasQuasicoherentCohomology`: a morphism of affine étale charts is
 flat on the underlying affine schemes, so the restriction maps of `𝒪_F` are flat
 (`AlgebraicGeometry.Space.flat_affineEtaleChartRings_map`). -/
-@[stacks 0H06 "the equivalence of (3) D_QCoh(X_affine, O_X) and (4) QC(X_affine, O_X), as an \
-equality of the two conditions on an object of D(X_affine, O_X), with O_X the structure sheaf of \
-D_QCoh(O_X) restricted to the affine charts"]
 theorem isQC_iff_hasQuasicoherentCohomology_affineEtaleChartChaotic
     (bc : BaseChangeData.{w} (affineEtaleRingRestriction B S hS F hF).obj)
     (K : DMod.{w} (affineEtaleRingRestriction B S hS F hF).obj) :
@@ -416,7 +463,6 @@ theorem isQC_iff_hasQuasicoherentCohomology_affineEtaleChartChaotic
 `D(F_{affine}, 𝒪_F)`, by
 `AlgebraicGeometry.Space.isQC_iff_hasQuasicoherentCohomology_affineEtaleChartChaotic`, and the
 equivalence is the identity on objects. -/
-@[stacks 0H06 "the equivalence of (3) D_QCoh(X_affine, O_X) and (4) QC(X_affine, O_X)"]
 noncomputable def affineEtaleChartChaoticQuasicoherentQCEquivalence :
     affineEtaleChartChaoticQuasicoherentDerivedCategory.{u, w} B S hS F hF ≌
       QC.{w} (affineEtaleBaseChangeData.{u, w} B S hS F hF) :=
@@ -469,8 +515,6 @@ identified with `D_QCoh(F_{affine,étale}, 𝒪_F)`
 target with `D_QCoh(F_{affine}, 𝒪_F)`
 (`AlgebraicGeometry.Space.affineEtaleChartChaoticQuasicoherentQCEquivalence`). That its functor
 is `Rε_*` is `affineEtaleChartQuasicoherentDerivedChaoticEquivalence_functor_comp_ι`. -/
-@[stacks 0H06 "the equivalence of (2) D_QCoh(X_affine_etale, O_X) and (3) D_QCoh(X_affine, O_X), \
-given by Rε_* for the change of topology ε from the etale to the chaotic topology"]
 noncomputable def affineEtaleChartQuasicoherentDerivedChaoticEquivalence :
     affineEtaleChartQuasicoherentDerivedCategory.{u, w} B S hS F hF ≌
       affineEtaleChartChaoticQuasicoherentDerivedCategory.{u, w} B S hS F hF :=
@@ -502,8 +546,6 @@ categories, and it preserves and reflects quasi-coherence
 (`AlgebraicGeometry.Space.isQuasicoherentOnSite_affineEtaleModulePushforward_iff`), so that
 equivalence matches the two subcategories. Its functor is the derived functor of restriction,
 `quasicoherentDerivedAffineEtaleChartEquivalence_functor_obj_obj`. -/
-@[stacks 0H06 "the equivalence of (1) D_QCoh(O_X) and (2) D_QCoh(X_affine_etale, O_X), induced \
-by restriction to the affine charts"]
 noncomputable def quasicoherentDerivedAffineEtaleChartEquivalence :
     QuasicoherentDerivedCategory.{u, max (u + 1) w} B S hS F hF ≌
       affineEtaleChartQuasicoherentDerivedCategory.{u, w} B S hS F hF :=
@@ -569,7 +611,11 @@ charts (`AlgebraicGeometry.Space.quasicoherentDerivedAffineEtaleChartEquivalence
 `(2) ≌ (3)` given by `Rε_*` for the change of topology from the étale to the chaotic topology
 (`AlgebraicGeometry.Space.affineEtaleChartQuasicoherentDerivedChaoticEquivalence`), and
 `(3) ≌ (4)` the identity of the common full subcategory of `D(F_{affine}, 𝒪_F)`
-(`AlgebraicGeometry.Space.affineEtaleChartChaoticQuasicoherentQCEquivalence`). -/
+(`AlgebraicGeometry.Space.affineEtaleChartChaoticQuasicoherentQCEquivalence`).  The tag is
+registered here, for the equivalences, and in
+`StacksFrontier/AlgebraicGeometry/Spaces/AffineEtaleQuasicoherentDerivedChainTriangulated.lean`, for
+the triangulated structure of the four categories and the exactness of the three equivalences;
+the three component equivalences above are not registered separately. -/
 @[stacks 0H06 "the chain of equivalences (1) ≃ (2) ≃ (3) ≃ (4)"]
 noncomputable def quasicoherentDerivedAffineEtaleChain :
     (QuasicoherentDerivedCategory.{u, max (u + 1) w} B S hS F hF ≌

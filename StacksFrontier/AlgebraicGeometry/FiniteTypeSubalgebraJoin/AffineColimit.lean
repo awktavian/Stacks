@@ -82,7 +82,7 @@ theorem exists_mem (a : A) : ∃ S : Index R A, a ∈ (S : Subalgebra R A) :=
 /-- **The directedness half of Stacks Tag 05JT, affine case.**  Two finite type subalgebras are
 both contained in a third, namely their join, which is of finite type. -/
 theorem directed : Directed (· ≤ ·) (fun S : Index R A => (S : Subalgebra R A)) := fun S T =>
-  ⟨⟨(S : Subalgebra R A) ⊔ (T : Subalgebra R A), finiteType_sup _ _ S.2 T.2⟩,
+  ⟨⟨(S : Subalgebra R A) ⊔ (T : Subalgebra R A), finiteType_sup _ _ S.property T.property⟩,
     le_sup_left, le_sup_right⟩
 
 /-- The finite type subalgebras of `A` have supremum `A`. -/

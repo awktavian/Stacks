@@ -58,12 +58,12 @@ theorem relativeDimension_sub_le_of_specializes {n : ℕ} (hn : topologicalKrull
       relativeDimension C.dimensionFunction sX x ≤ n := by
   obtain ⟨d, hd⟩ :=
     relativeDimension_isDimensionFunction C.isUniversallyCatenary C.dimensionFunction sX
-  have hcodim := (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction X (scheme_stacksSober X)
+  have hcodim := (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction X
     d d.isDimensionFunctionForCatenary).2 ξ x h
   have hle : IrreducibleClosedsCodim.topCodim (IrreducibleCloseds.closureSingleton x)
       (IrreducibleCloseds.closureSingleton ξ) ≤ n := by
     refine iSup_le fun p ↦ ?_
-    have h1 := (p.1.length_le_krullDim).trans hn
+    have h1 := (p.val.length_le_krullDim).trans hn
     exact_mod_cast h1
   rw [hcodim] at hle
   have h2 : (d ξ - d x).toNat ≤ n := by exact_mod_cast hle
@@ -112,7 +112,7 @@ theorem topologicalKrullDim_le_of_relativeDimension_bounds (lo hi : ℤ)
   refine iSup_le fun p ↦ ?_
   obtain ⟨y, hy⟩ := QuasiSober.sober p.head.isIrreducible p.head.isClosed
   obtain ⟨x, hx⟩ := QuasiSober.sober p.last.isIrreducible p.last.isClosed
-  have hchain := chain_length_le_delta_diff (scheme_stacksSober X) d
+  have hchain := chain_length_le_delta_diff d
     d.isDimensionFunctionForCatenary x y p.length (fun i ↦ (p i : Set X))
     (isClosedIrreducibleChain_coe p hy.symm hx.symm)
   rw [hd, hd] at hchain

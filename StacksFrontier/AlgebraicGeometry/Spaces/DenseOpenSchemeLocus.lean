@@ -85,19 +85,19 @@ theorem Scheme.exists_antitone_affineOpens_le {Y : Scheme.{u}} (W : ℕ → Y.Op
   set Q : ℕ → Y.Opens → Prop :=
     fun n V => IsAffineOpen V ∧ (V : Set Y).Nonempty ∧ V ≤ W n
   have key : ∀ (n : ℕ) (v : {V : Y.Opens // Q n V}),
-      ∃ v' : {V : Y.Opens // Q (n + 1) V}, v'.1 ≤ v.1 := by
+      ∃ v' : {V : Y.Opens // Q (n + 1) V}, v'.val ≤ v.val := by
     intro n v
-    obtain ⟨hVaff, hVne, hVle⟩ := v.2
-    obtain ⟨y, hyV, hyW⟩ := hstep n v.1 hVaff hVne hVle
+    obtain ⟨hVaff, hVne, hVle⟩ := v.property
+    obtain ⟨y, hyV, hyW⟩ := hstep n v.val hVaff hVne hVle
     obtain ⟨T, hTaff, hyT, hTle⟩ :=
-      exists_isAffineOpen_mem_and_subset (U := v.1 ⊓ W (n + 1)) (x := y) ⟨hyV, hyW⟩
+      exists_isAffineOpen_mem_and_subset (U := v.val ⊓ W (n + 1)) (x := y) ⟨hyV, hyW⟩
     exact ⟨⟨T, hTaff, ⟨y, hyT⟩, le_trans hTle inf_le_right⟩, le_trans hTle inf_le_left⟩
   obtain ⟨V0, hV0⟩ := hbase
   let g : (n : ℕ) → {V : Y.Opens // Q n V} := fun n =>
     Nat.rec (motive := fun n => {V : Y.Opens // Q n V}) ⟨V0, hV0⟩
       (fun n v => (key n v).choose) n
-  have hgstep : ∀ n, (g (n + 1)).1 ≤ (g n).1 := fun n => (key n (g n)).choose_spec
-  exact ⟨fun n => (g n).1, antitone_nat_of_succ_le hgstep, fun n => (g n).2⟩
+  have hgstep : ∀ n, (g (n + 1)).val ≤ (g n).val := fun n => (key n (g n)).choose_spec
+  exact ⟨fun n => (g n).val, antitone_nat_of_succ_le hgstep, fun n => (g n).property⟩
 
 /-- Under the hypotheses of `AlgebraicGeometry.Scheme.exists_antitone_affineOpens_le`, and
 assuming `h01Z2`, that a descending chain of nonempty affine opens of a scheme has nonempty
@@ -185,7 +185,7 @@ theorem isDecentSpace_of_isOpenSubspace
   have hfield : fieldMorphism B S hS G.toFunctor
       (FieldValuedPoint.map B S hS (yoneda.obj (FieldValuedPoint.siteObject B S hS X p)) g
         (FieldValuedPoint.tautological B S hS p)) = g := by
-    show yonedaEquiv.symm (yonedaEquiv g) = g
+    change yonedaEquiv.symm (yonedaEquiv g) = g
     exact yonedaEquiv.symm_apply_apply g
   refine ⟨FieldValuedPoint.map B S hS (yoneda.obj (FieldValuedPoint.siteObject B S hS X p)) g
     (FieldValuedPoint.tautological B S hS p), ?_, ?_, ?_⟩

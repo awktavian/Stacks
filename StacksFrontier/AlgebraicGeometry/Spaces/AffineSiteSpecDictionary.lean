@@ -149,14 +149,14 @@ theorem exists_specOver (B : BigFppfSite.{u}) {R : CommRingCat.{u}}
       Nonempty (T ≅ specOver B hX hA φ) := by
   have : IsAffine T.left.obj := hT
   have hA : B.Contains (Spec Γ(T.left.obj, ⊤)) := by
-    show (Spec Γ(T.left.obj, ⊤)).size < B.cutoff
+    change (Spec Γ(T.left.obj, ⊤)).size < B.cutoff
     rw [← Scheme.size_congr T.left.obj.isoSpec]
     exact T.left.property
   refine ⟨Γ(T.left.obj, ⊤), hA,
     Spec.preimage (T.left.obj.isoSpec.inv ≫ B.inclusion.map T.hom), ⟨?_⟩⟩
   refine Over.isoMk (ObjectProperty.isoMk _ T.left.obj.isoSpec) ?_
   apply ObjectProperty.hom_ext
-  show T.left.obj.isoSpec.hom ≫
+  change T.left.obj.isoSpec.hom ≫
       Spec.map (Spec.preimage (T.left.obj.isoSpec.inv ≫ B.inclusion.map T.hom)) =
     B.inclusion.map T.hom
   rw [Spec.map_preimage, Iso.hom_inv_id_assoc]
@@ -202,21 +202,21 @@ noncomputable def specOverHomEquiv (B : BigFppfSite.{u}) {R A C : CommRingCat.{u
     apply Spec.map_injective
     rw [Spec.map_comp, Spec.map_preimage]
     exact specOverHomMap_comp B hX hA hC φ ψ f⟩
-  invFun χ := BigFppfOver.homMk B (Spec R) hX hC (Spec.map ψ) (Spec.map χ.1) (by
-    change Spec.map χ.1 ≫ Spec.map ψ = Spec.map φ
-    rw [← Spec.map_comp, χ.2])
+  invFun χ := BigFppfOver.homMk B (Spec R) hX hC (Spec.map ψ) (Spec.map χ.val) (by
+    change Spec.map χ.val ≫ Spec.map ψ = Spec.map φ
+    rw [← Spec.map_comp, χ.property])
   left_inv f := BigFppfOver.map_toScheme_injective B (Spec R) hX (by
     change Spec.map (Spec.preimage (specOverHomMap B hX hA hC φ ψ f)) =
       specOverHomMap B hX hA hC φ ψ f
     rw [Spec.map_preimage])
-  right_inv χ := Subtype.ext (Spec.preimage_map χ.1)
+  right_inv χ := Subtype.ext (Spec.preimage_map χ.val)
 
 /-- The underlying ring map of a morphism of `AlgebraicGeometry.BigFppfOver.specOver` objects
 is the preimage under `Spec` of the underlying morphism of schemes. -/
 theorem specOverHomEquiv_coe (B : BigFppfSite.{u}) {R A C : CommRingCat.{u}}
     (hX : B.Contains (Spec R)) (hA : B.Contains (Spec A)) (hC : B.Contains (Spec C))
     (φ : R ⟶ A) (ψ : R ⟶ C) (f : specOver B hX hA φ ⟶ specOver B hX hC ψ) :
-    (specOverHomEquiv B hX hA hC φ ψ f).1 = Spec.preimage (specOverHomMap B hX hA hC φ ψ f) :=
+    (specOverHomEquiv B hX hA hC φ ψ f).val = Spec.preimage (specOverHomMap B hX hA hC φ ψ f) :=
   rfl
 
 /-- The morphism of the site attached to a ring map by
@@ -225,7 +225,7 @@ theorem toScheme_map_specOverHomEquiv_symm (B : BigFppfSite.{u}) {R A C : CommRi
     (hX : B.Contains (Spec R)) (hA : B.Contains (Spec A)) (hC : B.Contains (Spec C))
     (φ : R ⟶ A) (ψ : R ⟶ C) (χ : { χ : C ⟶ A // ψ ≫ χ = φ }) :
     (BigFppfOver.toScheme B (Spec R) hX).map ((specOverHomEquiv B hX hA hC φ ψ).symm χ) =
-      Spec.map χ.1 :=
+      Spec.map χ.val :=
   rfl
 
 /-- `AlgebraicGeometry.BigFppfOver.toScheme_map_specOverHomEquiv_symm` one layer up: the
@@ -234,7 +234,7 @@ theorem specOverHomEquiv_symm_left (B : BigFppfSite.{u}) {R A C : CommRingCat.{u
     (hX : B.Contains (Spec R)) (hA : B.Contains (Spec A)) (hC : B.Contains (Spec C))
     (φ : R ⟶ A) (ψ : R ⟶ C) (χ : { χ : C ⟶ A // ψ ≫ χ = φ }) :
     ((specOverHomEquiv B hX hA hC φ ψ).symm χ).left =
-      (ObjectProperty.homMk (Spec.map χ.1) : B.obj hA ⟶ B.obj hC) :=
+      (ObjectProperty.homMk (Spec.map χ.val) : B.obj hA ⟶ B.obj hC) :=
   rfl
 
 /-! ### Base change -/

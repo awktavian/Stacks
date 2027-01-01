@@ -111,7 +111,7 @@ theorem isStableUnderBaseChange_openImmersions :
     (openImmersionOver B S hS).IsStableUnderBaseChange where
   of_isPullback {_ _ _ _ _ _ _ g'} sq hg := by
     have _ := preservesLimitsOfShape_walkingCospan_toScheme B S hS
-    show _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map g')
+    change _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map g')
     exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (sq.map (BigFppfOver.toScheme B S hS)) hg
 
@@ -133,8 +133,8 @@ theorem presheaf_openImmersions_yoneda_map {A U : BigFppfOver B S hS} (m : A ⟶
 private theorem isOpenImmersion_map_openObjHom (U : BigFppfOver B S hS)
     (V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
     _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (openObjHom B S hS U V.1)) := by
-  have hoi : _root_.AlgebraicGeometry.IsOpenImmersion (V.1).ι := inferInstance
+      ((BigFppfOver.toScheme B S hS).map (openObjHom B S hS U V.val)) := by
+  have hoi : _root_.AlgebraicGeometry.IsOpenImmersion (V.val).ι := inferInstance
   rw [toScheme_map_openObjHom]
   exact hoi
 
@@ -143,16 +143,16 @@ private theorem isOpenImmersion_map_openObjHom (U : BigFppfOver B S hS)
 jointly surjective, so they cover `U` for the fppf topology of the site. -/
 theorem sieve_ofArrows_openObjHom_mem_topology (U : BigFppfOver B S hS) :
     Sieve.ofArrows (fun V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens =>
-        openObj B S hS U V.1) (fun V => openObjHom B S hS U V.1) ∈
+        openObj B S hS U V.val) (fun V => openObjHom B S hS U V.val) ∈
       BigFppfOver.topology B S hS U := by
   refine BigFppfOver.sieve_ofArrows_mem_topology_of_jointlySurjective B S hS _ U _
     (fun V => ?_) (fun y => ?_)
   · exact isOpenImmersion_map_openObjHom B S hS U V
-  · obtain ⟨V, hV⟩ : ∃ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens, y ∈ V.1 :=
+  · obtain ⟨V, hV⟩ : ∃ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens, y ∈ V.val :=
       TopologicalSpace.Opens.mem_iSup.mp
         (by rw [iSup_affineOpens_eq_top ((BigFppfOver.toScheme B S hS).obj U)]; trivial)
-    have hr : y ∈ Set.range (V.1).ι.base := by
-      rw [show Set.range (V.1).ι.base = (V.1 : Set _) from (V.1).range_ι]
+    have hr : y ∈ Set.range (V.val).ι.base := by
+      rw [show Set.range (V.val).ι.base = (V.val : Set _) from (V.val).range_ι]
       exact hV
     refine ⟨V, ?_⟩
     rw [toScheme_map_openObjHom]
@@ -164,18 +164,18 @@ a morphism to `U` factors through one of the affine opens after restriction alon
 sieve they generate. This is the covering hypothesis of the glueing step of Stacks 02WR. -/
 theorem sheafify_iSup_range_yoneda_map_openObjHom (U : BigFppfOver B S hS) :
     (⨆ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
-        Subfunctor.range (yoneda.map (openObjHom B S hS U V.1))).sheafify
+        Subfunctor.range (yoneda.map (openObjHom B S hS U V.val))).sheafify
       (BigFppfOver.topology B S hS) = ⊤ := by
   rw [eq_top_iff]
   intro W t _
-  show (⨆ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
-      Subfunctor.range (yoneda.map (openObjHom B S hS U V.1))).sieveOfSection t ∈
+  change (⨆ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
+      Subfunctor.range (yoneda.map (openObjHom B S hS U V.val))).sieveOfSection t ∈
     BigFppfOver.topology B S hS (unop W)
   refine (BigFppfOver.topology B S hS).superset_covering ?_
     ((BigFppfOver.topology B S hS).pullback_stable t
       (sieve_ofArrows_openObjHom_mem_topology B S hS U))
   rintro Z g ⟨_, a, _, ⟨V⟩, hfac⟩
-  show (yoneda.obj U).map g.op t ∈ _
+  change (yoneda.obj U).map g.op t ∈ _
   rw [Subfunctor.iSup_obj]
   exact Set.mem_iUnion.2 ⟨V, a, hfac⟩
 
@@ -219,32 +219,32 @@ theorem relativelyRepresentable_of_isFinite
   -- over an affine open of `U` the fibre product is represented, by a scheme no larger than `U`
   have hdata : ∀ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
       ∃ (Z : BigFppfOver B S hS) (p₀ : yoneda.obj Z ⟶ H.obj)
-        (q₀ : yoneda.obj Z ⟶ yoneda.obj (openObj B S hS U V.1)),
-        IsPullback p₀ q₀ fstH (yoneda.map (openObjHom B S hS U V.1)) ∧
+        (q₀ : yoneda.obj Z ⟶ yoneda.obj (openObj B S hS U V.val)),
+        IsPullback p₀ q₀ fstH (yoneda.map (openObjHom B S hS U V.val)) ∧
           ((BigFppfOver.toScheme B S hS).obj Z).size ≤
             ((BigFppfOver.toScheme B S hS).obj U).size ^ ℵ₀ := by
     intro V
-    obtain ⟨Z, p, _, _, hfZ, hpb⟩ := hfin (openObj B S hS U V.1) V.2
-      (yoneda.map (openObjHom B S hS U V.1) ≫ ξ)
+    obtain ⟨Z, p, _, _, hfZ, hpb⟩ := hfin (openObj B S hS U V.val) V.property
+      (yoneda.map (openObjHom B S hS U V.val) ≫ ξ)
     refine ⟨Z, _, _, hpb.of_right' hH.flip, ?_⟩
     have _ := hfZ
     have _ : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map p) := inferInstance
     have _ : QuasiCompact ((BigFppfOver.toScheme B S hS).map p) := inferInstance
     exact ((Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact
           ((BigFppfOver.toScheme B S hS).map p)).trans
-        (Scheme.size_coe_opens_le ((BigFppfOver.toScheme B S hS).obj U) V.1)).trans
+        (Scheme.size_coe_opens_le ((BigFppfOver.toScheme B S hS).obj U) V.val)).trans
       (Cardinal.self_le_power _ one_le_aleph0)
   choose W p q hp hsize using hdata
   have hopen : ∀ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
-      (openImmersionOver B S hS).presheaf (yoneda.map (openObjHom B S hS U V.1)) := by
+      (openImmersionOver B S hS).presheaf (yoneda.map (openObjHom B S hS U V.val)) := by
     intro V
     exact presheaf_openImmersions_yoneda_map B S hS _ (isOpenImmersion_map_openObjHom B S hS U V)
   have hrep : H.obj.IsRepresentable :=
     isRepresentable_of_locally_covering_of_le_power B S hS
       (K := yoneda.obj U)
       (I := ((BigFppfOver.toScheme B S hS).obj U).affineOpens)
-      (Ci := fun V => yoneda.obj (openObj B S hS U V.1))
-      (fun V => yoneda.map (openObjHom B S hS U V.1))
+      (Ci := fun V => yoneda.obj (openObj B S hS U V.val))
+      (fun V => yoneda.map (openObjHom B S hS U V.val))
       (sheafify_iSup_range_yoneda_map_openObjHom B S hS U) hopen H fstH
       (X := W) p q hp (T := (BigFppfOver.toScheme B S hS).obj U) U.left.property
       ((Scheme.mk_affineOpens_le_size _).trans (Cardinal.self_le_power _ one_le_aleph0))

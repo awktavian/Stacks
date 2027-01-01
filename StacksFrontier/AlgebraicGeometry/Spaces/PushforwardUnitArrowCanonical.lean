@@ -335,7 +335,7 @@ end Counit
 section Transport
 
 variable {X U Y : AlgebraicSpaces B S hS} (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-- **The restriction to `U` of the counit at `X`.**  The small étale restriction along `τ` of
 the counit of the comparison equivalence of Stacks 03G1 for `X` at a sheaf of sets `G` is the

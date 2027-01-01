@@ -36,6 +36,10 @@ Grothendieck abelian category.
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -45,11 +49,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
--- The universe-polymorphic `Abelian` instance of `Stacks.Cohomology.SiteModules`, imported with
--- `Stacks.DerivedQCoh.derivedFunctorOfExactIsoMapDerivedCategory`, leaves the module universe of
--- `AlgebraicGeometry.Space.Modules` undetermined; the instance of Mathlib is the one used here.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -63,22 +62,23 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom
 resolution (Stacks 079P) and the degreewise direct image followed by `DerivedCategory.Q` has a
 total right derived functor. -/
 theorem exists_derivedModulePushforward :
-    ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-        DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+        DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
       (α : (modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
           DerivedCategory.Q ⟶ DerivedCategory.Q ⋙ R),
       R.IsRightDerivedFunctor α
-        (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
-  let := isGrothendieckAbelian_modules B S hS X.1 X.2
+        (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property)
+            (ComplexShape.up ℤ)) :=
+  let := isGrothendieckAbelian_modules B S hS X.obj X.property
   have :=
     Stacks.Injectives.KInjectiveResolution.hasRightDerivedFunctor_mapHomologicalComplex_comp_Q
-    (A := Modules.{u, u} B S hS Y.1 Y.2) (modulePushforward B S hS f)
+    (A := Modules.{u, u} B S hS Y.obj Y.property) (modulePushforward B S hS f)
   ⟨((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
       DerivedCategory.Q).totalRightDerived DerivedCategory.Q
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)),
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)),
     ((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
       DerivedCategory.Q).totalRightDerivedUnit DerivedCategory.Q
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)),
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)),
     inferInstance⟩
 
 /-- **Derived restriction along an étale morphism is left adjoint to the derived direct
@@ -88,14 +88,14 @@ the direct image, `(-)|_X ⊣ Rf_*` on unbounded derived categories.
 It is `Stacks.DerivedModel.adjunctionOfExact` at the exact left adjoint `f^*`, read through
 `Stacks.DerivedQCoh.derivedFunctorOfExactIsoMapDerivedCategory`. -/
 def etaleModulePullbackDerivedPushforwardAdjunction
-    (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (α : (modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         DerivedCategory.Q ⟶ DerivedCategory.Q ⋙ R)
     [R.IsRightDerivedFunctor α
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))] :
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))] :
     (etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategory ⊣ R :=
-  letI := isGrothendieckAbelian_modules B S hS X.1 X.2
+  letI := isGrothendieckAbelian_modules B S hS X.obj X.property
   (Stacks.DerivedModel.adjunctionOfExact (etaleModulePullback.{u, u} B S hS f hf)
     DerivedCategory.Q DerivedCategory.Q (etaleModulePullbackAdjunction B S hS f hf) R
     α).ofNatIsoLeft
@@ -105,8 +105,8 @@ def etaleModulePullbackDerivedPushforwardAdjunction
 /-- **Derived restriction along an étale morphism has a right adjoint**, the derived direct
 image. -/
 theorem nonempty_etaleModulePullback_mapDerivedCategory_adjunction :
-    ∃ R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-        DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2),
+    ∃ R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+        DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property),
       Nonempty ((etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategory ⊣ R) := by
   obtain ⟨R, α, hR⟩ := exists_derivedModulePushforward B S hS f
   exact ⟨R, ⟨etaleModulePullbackDerivedPushforwardAdjunction B S hS f hf R α⟩⟩

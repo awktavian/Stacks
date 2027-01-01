@@ -71,8 +71,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The defining ideal of a thickening at an affine étale chart consists of nilpotent
 functions. -/
 theorem isNilpotent_of_mem_definingIdealAt_of_isThickening {X : AlgebraicSpaces B S hS}
-    {R : Subfunctor X.1} (hR : IsThickening B S hS X R) (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left))
+    {R : Subfunctor X.obj} (hR : IsThickening B S hS X R) (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left))
     (a : ToType ((structureRingSheaf B S hS X).obj.obj (op U)))
     (ha : a ∈ definingIdealAt B S hS X ⟨R, hR.1⟩ (op U)) : IsNilpotent a := by
   have : Mono (IsThickening.inclusion B S hS hR).hom := inferInstanceAs (Mono R.ι)
@@ -90,8 +90,8 @@ vanishing `(n+1)`st power is an `n`th order thickening.** Every étale chart of 
 affine étale charts mapping to affine opens of the chart `V`; on such a chart the defining ideal
 is extended from the defining ideal on the affine open of `V`, which consists of nilpotent
 functions, whose `(n+1)`st power vanishes. -/
-theorem isNthOrderThickening_of_atlas {X : AlgebraicSpaces B S hS} {R : Subfunctor X.1}
-    (hR : IsThickening B S hS X R) (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.1)
+theorem isNthOrderThickening_of_atlas {X : AlgebraicSpaces B S hS} {R : Subfunctor X.obj}
+    (hR : IsThickening B S hS X R) (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.obj)
     (hbS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) b)
     (hbE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -102,8 +102,8 @@ theorem isNthOrderThickening_of_atlas {X : AlgebraicSpaces B S hS} {R : Subfunct
   refine ⟨hR, fun U => ?_⟩
   obtain ⟨W₀, p, α, hcomm, hpS, hpE⟩ :=
     exists_surjective_etale_presentation_lift B S hS
-      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj U)) X.2
-      (U.1.hom ≫ (𝟙 X : X ⟶ X).hom) V b hbS hbE
+      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).obj U)) X.property
+      (U.obj.hom ≫ (𝟙 X : X ⟶ X).hom) V b hbS hbE
   have hp₀ : yoneda.map (Yoneda.fullyFaithful.preimage p) = p :=
     Yoneda.fullyFaithful.map_preimage p
   have hpP : ∀ P : MorphismProperty Scheme.{u},
@@ -116,14 +116,14 @@ theorem isNthOrderThickening_of_atlas {X : AlgebraicSpaces B S hS} {R : Subfunct
     hpP _ hpE
   have hpSu : Surjective ((BigFppfOver.toScheme B S hS).map
       (Yoneda.fullyFaithful.preimage p)) := hpP _ hpS
-  set dglob : ChartDiagram B S hS X.1 X.1 (𝟙 X : X ⟶ X).hom :=
+  set dglob : ChartDiagram B S hS X.obj X.obj (𝟙 X : X ⟶ X).hom :=
     { U := ⟨CostructuredArrow.mk
-          (yoneda.map (Yoneda.fullyFaithful.preimage p) ≫ U.1.hom),
-        etale_comp_of_scheme B S hS _ U.1.hom hpEt U.property⟩
+          (yoneda.map (Yoneda.fullyFaithful.preimage p) ≫ U.obj.hom),
+        etale_comp_of_scheme B S hS _ U.obj.hom hpEt U.property⟩
       V := ⟨CostructuredArrow.mk b, hbE⟩
       g := α
       comm := by
-        have hsq : (yoneda.map (Yoneda.fullyFaithful.preimage p) ≫ U.1.hom) ≫
+        have hsq : (yoneda.map (Yoneda.fullyFaithful.preimage p) ≫ U.obj.hom) ≫
             (𝟙 X : X ⟶ X).hom = yoneda.map α ≫ b := by
           rw [Category.assoc, hp₀]; exact hcomm
         exact hsq }
@@ -131,70 +131,71 @@ theorem isNthOrderThickening_of_atlas {X : AlgebraicSpaces B S hS} {R : Subfunct
     ObjectProperty.homMk
       (CostructuredArrow.homMk (Yoneda.fullyFaithful.preimage p) rfl)
   let J := Σ P : ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS X.1).obj dglob.V)).affineOpens,
+        ((SmallEtale.toOver B S hS X.obj).obj dglob.V)).affineOpens,
       { O : ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.1).obj dglob.U)).affineOpens //
+          ((SmallEtale.toOver B S hS X.obj).obj dglob.U)).affineOpens //
         (O : _) ≤ (BigFppfOver.toScheme B S hS).map dglob.g ⁻¹ᵁ (P : _) }
-  let W : J → SmallEtale B S hS X.1 := fun i => openChart B S hS X.1 dglob.U (i.2.1 : _)
-  let a : ∀ i, W i ⟶ U := fun i => openChartInclusion B S hS X.1 dglob.U (i.2.1 : _) ≫ WtoU
-  have hcov : Sieve.ofArrows W a ∈ SmallEtale.topology B S hS X.1 U := by
-    refine SmallEtale.ofArrows_mem_topology B S hS X.1 _ _ ?_
+  let W : J → SmallEtale B S hS X.obj := fun i => openChart B S hS X.obj dglob.U (i.2.val : _)
+  let a : ∀ i, W i ⟶ U := fun i => openChartInclusion B S hS X.obj dglob.U (i.2.val : _) ≫ WtoU
+  have hcov : Sieve.ofArrows W a ∈ SmallEtale.topology B S hS X.obj U := by
+    refine SmallEtale.ofArrows_mem_topology B S hS X.obj _ _ ?_
     rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
-    refine ⟨fun x => ?_, fun i => etale_toScheme_toOver_map B S hS X.1 _⟩
+    refine ⟨fun x => ?_, fun i => etale_toScheme_toOver_map B S hS X.obj _⟩
     obtain ⟨w, hw⟩ := hpSu.surj x
     obtain ⟨P, hP, hvP, -⟩ :=
       TopologicalSpace.Opens.isBasis_iff_nbhd.mp
         (Scheme.isBasis_affineOpens ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.1).obj dglob.V)))
+          ((SmallEtale.toOver B S hS X.obj).obj dglob.V)))
         (show (BigFppfOver.toScheme B S hS).map dglob.g w ∈ (⊤ : _) from trivial)
     obtain ⟨O, hO, hwO, hsub⟩ :=
       TopologicalSpace.Opens.isBasis_iff_nbhd.mp
         (Scheme.isBasis_affineOpens ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.1).obj dglob.U)))
+          ((SmallEtale.toOver B S hS X.obj).obj dglob.U)))
         (show w ∈ (BigFppfOver.toScheme B S hS).map dglob.g ⁻¹ᵁ P from hvP)
     refine ⟨⟨⟨P, hP⟩, ⟨⟨O, hO⟩, hsub⟩⟩, ?_⟩
     obtain ⟨y, hy⟩ := (Scheme.Opens.range_ι (X := (BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj dglob.U)) O).ge hwO
+      ((SmallEtale.toOver B S hS X.obj).obj dglob.U)) O).ge hwO
     refine ⟨y, ?_⟩
-    have hmap : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
-          (openChartInclusion B S hS X.1 dglob.U O ≫ WtoU)) =
+    have hmap : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
+          (openChartInclusion B S hS X.obj dglob.U O ≫ WtoU)) =
         Scheme.Opens.ι O ≫
           (BigFppfOver.toScheme B S hS).map (Yoneda.fullyFaithful.preimage p) := by
       rw [Functor.map_comp, Functor.map_comp,
-        toScheme_map_toOver_map_openChartInclusion B S hS X.1 dglob.U O]
+        toScheme_map_toOver_map_openChartInclusion B S hS X.obj dglob.U O]
       rfl
     rw [hmap]
-    show ((BigFppfOver.toScheme B S hS).map (Yoneda.fullyFaithful.preimage p))
+    change ((BigFppfOver.toScheme B S hS).map (Yoneda.fullyFaithful.preimage p))
       ((Scheme.Opens.ι O) y) = x
     rw [hy]
     exact hw
   refine definingIdealAt_pow_eq_bot_of_ofArrows B S hS X _ n U W a hcov fun i => ?_
-  set d := dglob.restrictOpens (i.2.1 : _) (i.1 : _) i.2.2
-  have hVa : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.1.left) :=
+  set d := dglob.restrictOpens (i.2.val : _) (i.1 : _) i.2.property
+  have hVa : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.obj.left) :=
     inferInstanceAs (IsAffine ((i.1 : _) : Scheme))
-  have hUa : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.1.left) :=
-    inferInstanceAs (IsAffine ((i.2.1 : _) : Scheme))
+  have hUa : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.obj.left) :=
+    inferInstanceAs (IsAffine ((i.2.val : _) : Scheme))
   have hkey := definingIdealAt_preimage_eq_map B S hS (𝟙 X) ⟨R, hR.1⟩ d.V d.U d.g d.comm.symm
   have hV : definingIdealAt B S hS X ⟨R, hR.1⟩ (op d.V) ^ (n + 1) = ⊥ := by
     refine Ideal.pow_eq_bot_of_forall_isNilpotent
-      (A := ((BigFppfOver.toScheme B S hS).obj d.V.1.left).presheaf.obj (op ⊤))
+      (A := ((BigFppfOver.toScheme B S hS).obj d.V.obj.left).presheaf.obj (op ⊤))
       (fun a ha => isNilpotent_of_mem_definingIdealAt_of_isThickening B S hS hR d.V hVa a ha) ?_
     refine nilradical_pow_eq_bot_of_ringEquiv
-      ((i.1 : _).1.topIso.symm.commRingCatIsoToRingEquiv) ?_
+      ((i.1 : _).val.topIso.symm.commRingCatIsoToRingEquiv) ?_
     have h := congrArg (fun I => Scheme.IdealSheafData.ideal I i.1) hn
     simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,
       Scheme.IdealSheafData.ideal_bot, Pi.bot_apply] at h
     exact h
-  show definingIdealAt B S hS X ⟨R, hR.1⟩ (op d.U) ^ (n + 1) = ⊥
-  rw [show (⟨R, hR.1⟩ : ClosedSubspaces B S hS X.1) =
+  change definingIdealAt B S hS X ⟨R, hR.1⟩ (op d.U) ^ (n + 1) = ⊥
+  rw [show (⟨R, hR.1⟩ : ClosedSubspaces B S hS X.obj) =
     ⟨R.preimage (𝟙 X : X ⟶ X).hom,
-      isClosedSubspace_preimage B S hS (𝟙 X : X ⟶ X).hom R X.2 X.2 hR.1⟩ from rfl, hkey]
+      isClosedSubspace_preimage B S hS (𝟙 X : X ⟶ X).hom R X.property X.property
+        hR.1⟩ from rfl, hkey]
   exact map_pow_eq_bot ((BigFppfOver.toScheme B S hS).map d.g).appTop.hom hV
 
 /-- **A thickening of an algebraic space with a surjective étale chart by a Noetherian scheme is
 a finite order thickening.** -/
-theorem isFiniteOrderThickening_of_atlas {X : AlgebraicSpaces B S hS} {R : Subfunctor X.1}
-    (hR : IsThickening B S hS X R) (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.1)
+theorem isFiniteOrderThickening_of_atlas {X : AlgebraicSpaces B S hS} {R : Subfunctor X.obj}
+    (hR : IsThickening B S hS X R) (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.obj)
     (hbS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) b)
     (hbE : (MorphismProperty.presheaf (MorphismProperty.inverseImage

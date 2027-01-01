@@ -86,15 +86,15 @@ theorem exists_closedSubgroupScheme_isAffine_locallyOfFinitePresentation (k : Ty
   have hKex : ∀ F : Finset Γ(G.X.left, U), ∃ K : G.X.left.IdealSheafData,
       (∀ W : G.X.left.affineOpens, (K.ideal W).FG) ∧
       ∀ (T : Over (Spec (.of k))) (h : T ⟶ G.X),
-        (∀ i : F, RightStabilises h U i.1) ↔ K ≤ h.left.ker :=
-    fun F ↦ exists_idealSheafData_forall_rightStabilises hU (hC U hU) hne (fun i : F ↦ i.1)
+        (∀ i : F, RightStabilises h U i.val) ↔ K ≤ h.left.ker :=
+    fun F ↦ exists_idealSheafData_forall_rightStabilises hU (hC U hU) hne (fun i : F ↦ i.val)
   choose K hKfg hK using hKex
   -- the stabilisers form a directed family
   have hmono : ∀ {F F' : Finset Γ(G.X.left, U)}, F ⊆ F' → K F ≤ K F' := by
     intro F F' hFF'
     let j : Over.mk ((K F').subschemeι ≫ G.X.hom) ⟶ G.X := Over.homMk (K F').subschemeι rfl
     have hj := (hK F' _ j).mpr (Scheme.IdealSheafData.ker_subschemeι (K F')).ge
-    exact ((hK F _ j).mp fun i ↦ hj ⟨i.1, hFF' i.2⟩).trans
+    exact ((hK F _ j).mp fun i ↦ hj ⟨i.val, hFF' i.property⟩).trans
       (Scheme.IdealSheafData.ker_subschemeι (K F')).le
   have hsub : ∀ {F F' : Finset Γ(G.X.left, U)}, F ⊆ F' →
       Set.range (K F').subschemeι.base ⊆ Set.range (K F).subschemeι.base := by
@@ -124,7 +124,7 @@ theorem exists_closedSubgroupScheme_isAffine_locallyOfFinitePresentation (k : Ty
         (K {f}) p.left).2 (by
           rintro _ ⟨q, rfl⟩
           rw [← Scheme.IdealSheafData.range_subschemeι]
-          show G.X.left.fromSpecResidueField x q ∈ _
+          change G.X.left.fromSpecResidueField x q ∈ _
           rw [Scheme.fromSpecResidueField_apply]
           exact Set.mem_iInter.mp hx {f})
       have hle : K {f} ≤ p.left.ker := by
@@ -144,7 +144,7 @@ theorem exists_closedSubgroupScheme_isAffine_locallyOfFinitePresentation (k : Ty
     hdir hU' hint
   -- the stabiliser of `F` is the required subgroup
   obtain ⟨H, e, heq⟩ := exists_closedSubgroupScheme_of_rightStabilises G hU (hC U hU) hne
-    (fun i : F ↦ i.1) (K F) (hK F)
+    (fun i : F ↦ i.val) (K F) (hK F)
   have : IsIso e.inv.left := inferInstanceAs (IsIso ((Over.forget _).map e.inv))
   have : IsAffine (Over.mk ((K F).subschemeι ≫ G.X.hom)).left := hF
   have : IsAffine H.carrier.X.left := IsAffine.of_isIso e.inv.left

@@ -36,7 +36,6 @@ attribute [local implicit_reducible] CategoryTheory.Functor.TwoYoneda.liftBased
   CategoryTheory.Functor.TwoYoneda.liftFunctor
   CategoryTheory.TwoFibreProductOver.fst
   CategoryTheory.BasedCategory.ofFunctor
-  CategoryTheory.Over.post
 
 variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (AlgebraicGeometry.BigFppfOver B S hS))
@@ -44,7 +43,7 @@ variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contai
 /-- The 2-Yoneda functor of an object `x'` over `U'`, on the big fppf site over `U'`. -/
 abbrev twoYoneda (U' : AlgebraicGeometry.BigFppfOver B S hS) (x' : 𝒳.val.obj)
     (hx' : 𝒳.val.p.obj x' = U') :
-    AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2 ⥤ 𝒳.val.obj :=
+    AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property ⥤ 𝒳.val.obj :=
   Over.iteratedSliceBackward U' ⋙
     (Functor.TwoYoneda.liftBased 𝒳.val.p 𝒳.isFiberedInGroupoids U' ⟨x', hx'⟩).toFunctor
 
@@ -58,7 +57,7 @@ theorem twoYoneda_comp (U' : AlgebraicGeometry.BigFppfOver B S hS) (x' : 𝒳.va
 
 /-- `U` read as an object of the big fppf site over `U'` through `g : U ⟶ U'`. -/
 abbrev overObj {U U' : AlgebraicGeometry.BigFppfOver B S hS} (g : U ⟶ U') :
-    AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2 :=
+    AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property :=
   Over.mk g.left
 
 /-- `U` read through `g : U ⟶ U'` and pushed back along `U' ⟶ S` is `U`. -/
@@ -164,23 +163,25 @@ theorem exists_smooth_openSubspace_isOpen_of_isVersalAt [IsLocallyNoetherian S]
     (hgmono : Mono (B.inclusion.map g.left))
     {x x' : 𝒳.val.obj} (hx : 𝒳.val.p.obj x = U) (hx' : 𝒳.val.p.obj x' = U')
     (κ : x ⟶ x') (hκ : 𝒳.val.p.IsHomLift g κ)
-    (u₀ : U.left.1) (hu₀ : AlgebraicGeometry.IsFiniteTypePoint u₀)
+    (u₀ : U.left.obj) (hu₀ : AlgebraicGeometry.IsFiniteTypePoint u₀)
     (hversal : Deformation.Artin.IsVersalAt (Over.mk (B.inclusion.map U.hom))
       (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x
       (by simpa using congrArg (Over.post B.inclusion).obj hx)) :
-    ∃ (F : (AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u)
-      (_ : AlgebraicGeometry.IsAlgebraicSpace B U'.left.1 U'.left.2 F)
+    ∃ (F : (AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u)
+      (_ : AlgebraicGeometry.IsAlgebraicSpace B U'.left.obj U'.left.property F)
       (e : BaseChangeEquivalence B S hS 𝒳 U U' x hx (twoYoneda B S hS 𝒳 U' x' hx') F)
       (s₀ : F.obj (op (overObj B S hS g))) (Z₀ : Subfunctor F),
-      AlgebraicGeometry.Space.IsOpenSubspace B U'.left.1 U'.left.2 Z₀ ∧
-      AlgebraicGeometry.Space.IsSmooth B U'.left.1 U'.left.2 (Z₀.ι ≫ terminal.from F) ∧
+      AlgebraicGeometry.Space.IsOpenSubspace B U'.left.obj U'.left.property Z₀ ∧
+      AlgebraicGeometry.Space.IsSmooth B U'.left.obj U'.left.property (Z₀.ι ≫ terminal.from F) ∧
       sectionArrow B S hS 𝒳 U U' x hx (twoYoneda B S hS 𝒳 U' x' hx') F e
           ⟨overObj B S hS g, Discrete.mk s₀⟩ ≫ κ =
         cartArrow B S hS 𝒳 U' x' hx' ((Over.iteratedSliceBackward U').obj (overObj B S hS g)) ∧
-      ∃ V : Set ((AlgebraicGeometry.BigFppfOver.toScheme B U'.left.1 U'.left.2).obj
+      ∃ V : Set ((AlgebraicGeometry.BigFppfOver.toScheme B U'.left.obj U'.left.property).obj
           (overObj B S hS g)), IsOpen V ∧ u₀ ∈ V ∧
-        ∀ (Y : AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2) (h : Y ⟶ overObj B S hS g),
-          (∀ y, (AlgebraicGeometry.BigFppfOver.toScheme B U'.left.1 U'.left.2).map h y ∈ V) →
+        ∀ (Y : AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property) (h : Y ⟶
+            overObj B S hS g),
+          (∀ y, (AlgebraicGeometry.BigFppfOver.toScheme B U'.left.obj U'.left.property).map
+              h y ∈ V) →
           ∃ α : yoneda.obj Y ⟶ Z₀.toFunctor, α ≫ Z₀.ι = yoneda.map h ≫ yonedaEquiv.symm s₀ := by
   classical
   let p := 𝒳.val.p
@@ -213,43 +214,44 @@ theorem exists_smooth_openSubspace_isOpen_of_isVersalAt [IsLocallyNoetherian S]
     change yV.map (eqToHom (hc₀.trans hQx).symm ≫ eqToHom hc₀) ≫ _ = yV.map (eqToHom _) ≫ _
     rw [eqToHom_trans]
   -- the field-valued point over `u₀`
-  have hκc : B.Contains (Spec (.of (U.left.1.residueField u₀))) :=
-    B.residueField_spec_contains U.left.2 u₀
-  let toB : Spec (.of (U.left.1.residueField u₀)) ⟶ U'.left.1 :=
-    U.left.1.fromSpecResidueField u₀ ≫ B.inclusion.map g.left
-  let site₀ : AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2 :=
-    Over.mk (⟨toB⟩ : B.obj hκc ⟶ B.obj U'.left.2)
+  have hκc : B.Contains (Spec (.of (U.left.obj.residueField u₀))) :=
+    B.residueField_spec_contains U.left.property u₀
+  let toB : Spec (.of (U.left.obj.residueField u₀)) ⟶ U'.left.obj :=
+    U.left.obj.fromSpecResidueField u₀ ≫ B.inclusion.map g.left
+  let site₀ : AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property :=
+    Over.mk (⟨toB⟩ : B.obj hκc ⟶ B.obj U'.left.property)
   let ρ : site₀ ⟶ overObj B S hS g :=
-    Over.homMk ⟨U.left.1.fromSpecResidueField u₀⟩ (by apply ObjectProperty.hom_ext; rfl)
-  let z₀ : AlgebraicGeometry.Space.FieldValuedPoint B U'.left.1 U'.left.2 F :=
-    ⟨U.left.1.residueField u₀, hκc, toB, F.map ρ.op s₀⟩
-  have hTop : AlgebraicGeometry.IsAlgebraicSpace B U'.left.1 U'.left.2
-      (⊤_ ((AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u)) :=
-    AlgebraicGeometry.Space.isAlgebraicSpace_of_iso B U'.left.1 U'.left.2
+    Over.homMk ⟨U.left.obj.fromSpecResidueField u₀⟩ (by apply ObjectProperty.hom_ext; rfl)
+  let z₀ : AlgebraicGeometry.Space.FieldValuedPoint B U'.left.obj U'.left.property F :=
+    ⟨U.left.obj.residueField u₀, hκc, toB, F.map ρ.op s₀⟩
+  have hTop : AlgebraicGeometry.IsAlgebraicSpace B U'.left.obj U'.left.property
+      (⊤_ ((AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u)) :=
+    AlgebraicGeometry.Space.isAlgebraicSpace_of_iso B U'.left.obj U'.left.property
       ((Over.mkIdTerminal.isTerminalObj yoneda
-        (Over.mk (𝟙 (B.obj U'.left.2)))).uniqueUpToIso terminalIsTerminal)
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B U'.left.1 U'.left.2
-        (Over.mk (𝟙 (B.obj U'.left.2))))
+        (Over.mk (𝟙 (B.obj U'.left.property)))).uniqueUpToIso terminalIsTerminal)
+      (AlgebraicGeometry.isAlgebraicSpace_yoneda B U'.left.obj U'.left.property
+        (Over.mk (𝟙 (B.obj U'.left.property))))
   have hgl : LocallyOfFiniteType (B.inclusion.map g.left) := by
     have h : B.inclusion.map g.left ≫ B.inclusion.map U'.hom = B.inclusion.map U.hom := by
       rw [← Functor.map_comp, Over.w g]
     have : LocallyOfFiniteType (B.inclusion.map g.left ≫ B.inclusion.map U'.hom) := by
       rw [h]; infer_instance
     exact locallyOfFiniteType_of_comp (B.inclusion.map g.left) (B.inclusion.map U'.hom)
-  have hz₀ : AlgebraicGeometry.Space.IsFiniteTypePoint B U'.left.1 U'.left.2 F
-      (z₀.class B U'.left.1 U'.left.2 F) := by
+  have hz₀ : AlgebraicGeometry.Space.IsFiniteTypePoint B U'.left.obj U'.left.property F
+      (z₀.class B U'.left.obj U'.left.property F) := by
     refine ⟨z₀, rfl, ?_⟩
-    refine AlgebraicGeometry.Space.isLocallyOfFiniteType_of_comp B U'.left.1 U'.left.2
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B U'.left.1 U'.left.2 _) hF hTop _
+    refine AlgebraicGeometry.Space.isLocallyOfFiniteType_of_comp B U'.left.obj U'.left.property
+      (AlgebraicGeometry.isAlgebraicSpace_yoneda B U'.left.obj U'.left.property _) hF hTop _
       (terminal.from F) ?_
-    have hk : AlgebraicGeometry.Space.IsLocallyOfFiniteType B U'.left.1 U'.left.2
-        (yoneda.map (Over.homMk (⟨toB⟩ : B.obj hκc ⟶ B.obj U'.left.2) (by simp; rfl) :
-          site₀ ⟶ Over.mk (𝟙 (B.obj U'.left.2)))) := by
+    have hk : AlgebraicGeometry.Space.IsLocallyOfFiniteType B U'.left.obj U'.left.property
+        (yoneda.map (Over.homMk (⟨toB⟩ : B.obj hκc ⟶ B.obj U'.left.property) (by simp; rfl) :
+          site₀ ⟶ Over.mk (𝟙 (B.obj U'.left.property)))) := by
       rw [AlgebraicGeometry.Space.isLocallyOfFiniteType_yoneda_map_iff]
       have := hu₀.1
       change LocallyOfFiniteType toB
       infer_instance
-    exact AlgebraicGeometry.Space.holdsOnEveryEtaleChart_of_isTerminal B U'.left.1 U'.left.2
+    exact AlgebraicGeometry.Space.holdsOnEveryEtaleChart_of_isTerminal B U'.left.obj
+      U'.left.property
       (Over.mkIdTerminal.isTerminalObj yoneda _) terminalIsTerminal _ _ hk
   -- the point of `U` under the field-valued point is `u₀`
   let c₁ : (presheafOfCategories (F ⋙ typeToCat)).obj := ⟨site₀, Discrete.mk z₀.value⟩
@@ -270,7 +272,7 @@ theorem exists_smooth_openSubspace_isOpen_of_isVersalAt [IsLocallyNoetherian S]
   have hpt : B.inclusion.map (η.app c₁).left (IsLocalRing.closedPoint _) = u₀ := by
     have h := congrArg (fun m => B.inclusion.map m.left) hηg
     simp only [Over.comp_left, Functor.map_comp] at h
-    have h' : B.inclusion.map (η.app c₁).left = U.left.1.fromSpecResidueField u₀ :=
+    have h' : B.inclusion.map (η.app c₁).left = U.left.obj.fromSpecResidueField u₀ :=
       (cancel_mono (B.inclusion.map g.left)).mp h
     rw [h']
     exact Scheme.fromSpecResidueField_apply _ _
@@ -289,13 +291,14 @@ theorem exists_smooth_openSubspace_isOpen_of_isVersalAt [IsLocallyNoetherian S]
     (Deformation.Artin.satisfiesRS_of_satisfiesRSStar B S hS p hp hRS) U U' x hx u₀ hu₀ yV hyV
     F hF e z₀ hz₀ hzu hversal
   obtain ⟨Z₀, hZ₀, z₀', hz₀', hsmZ⟩ := hsm
-  let p₀ : AlgebraicGeometry.Space.FieldValuedPoint B U'.left.1 U'.left.2
-      (yoneda.obj (overObj B S hS g)) := ⟨U.left.1.residueField u₀, hκc, toB, ρ⟩
+  let p₀ : AlgebraicGeometry.Space.FieldValuedPoint B U'.left.obj U'.left.property
+      (yoneda.obj (overObj B S hS g)) := ⟨U.left.obj.residueField u₀, hκc, toB, ρ⟩
   obtain ⟨V, hV, hpV, hfac⟩ := AlgebraicGeometry.Space.exists_isOpen_factor_openSubspace B
-    U'.left.1 U'.left.2 hF Z₀ hZ₀ (overObj B S hS g) (yonedaEquiv.symm s₀) p₀ ⟨z₀', hz₀'⟩
-  have key : (U.left.1.fromSpecResidueField u₀) (IsLocalRing.closedPoint _) = u₀ :=
+    U'.left.obj U'.left.property hF Z₀ hZ₀ (overObj B S hS g) (yonedaEquiv.symm s₀) p₀ ⟨z₀', hz₀'⟩
+  have key : (U.left.obj.fromSpecResidueField u₀) (IsLocalRing.closedPoint _) = u₀ :=
     Scheme.fromSpecResidueField_apply _ _
-  have key' : AlgebraicGeometry.Space.schemePoint B U'.left.1 U'.left.2 (overObj B S hS g) p₀ =
+  have key' : AlgebraicGeometry.Space.schemePoint B U'.left.obj U'.left.property
+      (overObj B S hS g) p₀ =
       u₀ := key
   exact ⟨F, hF, e, s₀, Z₀, hZ₀, hsmZ, hsec, V, hV, key' ▸ hpV, hfac⟩
 
@@ -310,21 +313,22 @@ theorem exists_smooth_openSubspace_of_isVersalAt [IsLocallyNoetherian S]
     (hgmono : Mono (B.inclusion.map g.left))
     {x x' : 𝒳.val.obj} (hx : 𝒳.val.p.obj x = U) (hx' : 𝒳.val.p.obj x' = U')
     (κ : x ⟶ x') (hκ : 𝒳.val.p.IsHomLift g κ)
-    (u₀ u : U.left.1) (hu₀ : AlgebraicGeometry.IsFiniteTypePoint u₀) (hspec : u ⤳ u₀)
+    (u₀ u : U.left.obj) (hu₀ : AlgebraicGeometry.IsFiniteTypePoint u₀) (hspec : u ⤳ u₀)
     (hversal : Deformation.Artin.IsVersalAt (Over.mk (B.inclusion.map U.hom))
       (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x
       (by simpa using congrArg (Over.post B.inclusion).obj hx)) :
-    ∃ (F : (AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u)
-      (_ : AlgebraicGeometry.IsAlgebraicSpace B U'.left.1 U'.left.2 F)
+    ∃ (F : (AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u)
+      (_ : AlgebraicGeometry.IsAlgebraicSpace B U'.left.obj U'.left.property F)
       (e : BaseChangeEquivalence B S hS 𝒳 U U' x hx (twoYoneda B S hS 𝒳 U' x' hx') F)
       (s₀ : F.obj (op (overObj B S hS g))) (Z₀ : Subfunctor F),
-      AlgebraicGeometry.Space.IsOpenSubspace B U'.left.1 U'.left.2 Z₀ ∧
-      AlgebraicGeometry.Space.IsSmooth B U'.left.1 U'.left.2 (Z₀.ι ≫ terminal.from F) ∧
+      AlgebraicGeometry.Space.IsOpenSubspace B U'.left.obj U'.left.property Z₀ ∧
+      AlgebraicGeometry.Space.IsSmooth B U'.left.obj U'.left.property (Z₀.ι ≫ terminal.from F) ∧
       sectionArrow B S hS 𝒳 U U' x hx (twoYoneda B S hS 𝒳 U' x' hx') F e
           ⟨overObj B S hS g, Discrete.mk s₀⟩ ≫ κ =
         cartArrow B S hS 𝒳 U' x' hx' ((Over.iteratedSliceBackward U').obj (overObj B S hS g)) ∧
-      ∀ (Y : AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2) (h : Y ⟶ overObj B S hS g),
-        (∀ y, (AlgebraicGeometry.BigFppfOver.toScheme B U'.left.1 U'.left.2).map h y = u) →
+      ∀ (Y : AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property) (h : Y ⟶
+          overObj B S hS g),
+        (∀ y, (AlgebraicGeometry.BigFppfOver.toScheme B U'.left.obj U'.left.property).map h y = u) →
         ∃ α : yoneda.obj Y ⟶ Z₀.toFunctor, α ≫ Z₀.ι = yoneda.map h ≫ yonedaEquiv.symm s₀ := by
   obtain ⟨F, hF, e, s₀, Z₀, hZ₀, hsmZ, hsec, V, hV, hu₀V, hfac⟩ :=
     exists_smooth_openSubspace_isOpen_of_isVersalAt B S hS 𝒳 hΔ hRS hlim g hgmono hx hx' κ hκ u₀
@@ -341,13 +345,13 @@ theorem exists_lift_of_section {U U' : AlgebraicGeometry.BigFppfOver B S hS} (g 
     (hgmono : Mono g)
     {x x' : 𝒳.val.obj} (hx : 𝒳.val.p.obj x = U) (hx' : 𝒳.val.p.obj x' = U')
     (κ : x ⟶ x') (hκ : 𝒳.val.p.IsHomLift g κ)
-    (F : (AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u)
+    (F : (AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u)
     (e : BaseChangeEquivalence B S hS 𝒳 U U' x hx (twoYoneda B S hS 𝒳 U' x' hx') F)
     (s₀ : F.obj (op (overObj B S hS g)))
     (hsec : sectionArrow B S hS 𝒳 U U' x hx (twoYoneda B S hS 𝒳 U' x' hx') F e
           ⟨overObj B S hS g, Discrete.mk s₀⟩ ≫ κ =
         cartArrow B S hS 𝒳 U' x' hx' ((Over.iteratedSliceBackward U').obj (overObj B S hS g)))
-    {AV A''V B''V : AlgebraicGeometry.BigFppfOver B U'.left.1 U'.left.2}
+    {AV A''V B''V : AlgebraicGeometry.BigFppfOver B U'.left.obj U'.left.property}
     (hAV : AV ⟶ overObj B S hS g) (pA : A''V ⟶ AV) (i'' : A''V ⟶ B''V)
     (c'' : F.obj (op B''V)) (hc'' : F.map i''.op c'' = F.map (pA ≫ hAV).op s₀)
     {y z y'' z'' : 𝒳.val.obj} (hy'' : 𝒳.val.p.obj y'' = (Over.map U'.hom).obj A''V)

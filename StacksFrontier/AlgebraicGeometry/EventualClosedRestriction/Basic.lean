@@ -75,18 +75,19 @@ public theorem isCoherent_idealSheaf_of_isClosedImmersion {X Z : Scheme.{u}}
 public theorem exists_forall_surjective_pullbackGlobalSection_tensorPower {R : Type u} [CommRing R]
     [IsNoetherianRing R] {X Z : Scheme.{u}} (f : X ⟶ Spec (.of R)) [IsProper f] (i : Z ⟶ X)
     [IsClosedImmersion i] (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) :
     ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → Function.Surjective
       (Stacks.NonvanishingPullback.pullbackGlobalSection i
-        (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))) := by
+        (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   obtain ⟨n₀, hn₀⟩ := Scheme.Modules.hasEventualTwistCohomologyVanishing_of_isAmple L f hL
     (Stacks.ClosedImmersion.idealSheaf i.toLRSHom.toShHom)
     (isCoherent_idealSheaf_of_isClosedImmersion i)
   refine ⟨n₀, fun n hn => ?_⟩
-  let : Stacks.Ample.IsInvertibleModule X (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ)) :=
-    tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 L (n : ℤ)
+  let : Stacks.Ample.IsInvertibleModule X (tensorPower X.presheaf X.ringCatSheaf.property L
+      (n : ℤ)) :=
+    tensorPower_isInvertible X.presheaf X.ringCatSheaf.property L (n : ℤ)
   exact Stacks.AmpleSurjectiveThickening.surjective_pullbackGlobalSection_of_isZero_h1 i _
     (hn₀ n 1 hn Nat.one_pos)
 

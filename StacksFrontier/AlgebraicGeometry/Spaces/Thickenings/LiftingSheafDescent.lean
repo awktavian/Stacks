@@ -107,9 +107,9 @@ theorem isLocallySurjective_fromPreimage {F F' : Dᵒᵖ ⥤ Type u} (Z : Subfun
   refine J.superset_covering ?_ (hπ.imageSieve_mem (x : F.obj (op U)))
   rintro V b ⟨y, hy⟩
   refine ⟨⟨y, ?_⟩, Subtype.ext hy⟩
-  show π.app (op V) y ∈ Z.obj (op V)
+  change π.app (op V) y ∈ Z.obj (op V)
   rw [hy]
-  exact Z.map b.op x.2
+  exact Z.map b.op x.property
 
 end LocallySurjective
 
@@ -141,15 +141,15 @@ private theorem presheaf_etale_comp' {U V : BigFppfOver C S hS}
       (P := (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})) inferInstance δ hδ) hg
 
 /-- The chart `R' ⟶ W ⟶ X'` obtained by precomposing a chart `W` with an étale morphism. -/
-private def chartComp (W : SmallEtale C S hS X'.1) {R' : BigFppfOver C S hS}
-    (δ : R' ⟶ W.1.left) (hδ : Etale ((BigFppfOver.toScheme C S hS).map δ)) :
-    SmallEtale C S hS X'.1 :=
-  ⟨CostructuredArrow.mk (yoneda.map δ ≫ W.1.hom),
-    presheaf_etale_comp' C S hS δ W.1.hom hδ W.property⟩
+private def chartComp (W : SmallEtale C S hS X'.obj) {R' : BigFppfOver C S hS}
+    (δ : R' ⟶ W.obj.left) (hδ : Etale ((BigFppfOver.toScheme C S hS).map δ)) :
+    SmallEtale C S hS X'.obj :=
+  ⟨CostructuredArrow.mk (yoneda.map δ ≫ W.obj.hom),
+    presheaf_etale_comp' C S hS δ W.obj.hom hδ W.property⟩
 
 /-- The morphism of charts from `chartComp W δ hδ` to `W` given by `δ`. -/
-private def chartCompHom (W : SmallEtale C S hS X'.1) {R' : BigFppfOver C S hS}
-    (δ : R' ⟶ W.1.left) (hδ : Etale ((BigFppfOver.toScheme C S hS).map δ)) :
+private def chartCompHom (W : SmallEtale C S hS X'.obj) {R' : BigFppfOver C S hS}
+    (δ : R' ⟶ W.obj.left) (hδ : Etale ((BigFppfOver.toScheme C S hS).map δ)) :
     chartComp C S hS W δ hδ ⟶ W :=
   ObjectProperty.homMk (CostructuredArrow.homMk δ rfl)
 
@@ -163,31 +163,32 @@ kernel pair of the chart agree is `U₁ ⟶ X' ⟶ Y` for exactly one morphism `
 This is the descent that produces a global lift out of a chartwise construction.  The
 construction of a lift over an affine chart is not performed here. -/
 theorem existsUnique_hom_of_isChartLift_atlas (p : X' ⟶ B) (q : Y ⟶ B)
-    {X : Subfunctor X'.1} (a : X.toFunctor ⟶ Y.1) (U₁ : SmallEtale C S hS X'.1)
+    {X : Subfunctor X'.obj} (a : X.toFunctor ⟶ Y.obj) (U₁ : SmallEtale C S hS X'.obj)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme C S hS))) U₁.1.hom)
-    (α : yoneda.obj ((SmallEtale.toOver C S hS X'.1).obj U₁) ⟶ Y.1)
+      (BigFppfOver.toScheme C S hS))) U₁.obj.hom)
+    (α : yoneda.obj ((SmallEtale.toOver C S hS X'.obj).obj U₁) ⟶ Y.obj)
     (hα : IsChartLift C S hS p q a U₁ α)
     (hinv : ∀ (R' : BigFppfOver C S hS)
-      (s t : R' ⟶ (SmallEtale.toOver C S hS X'.1).obj U₁),
-      IsPullback (yoneda.map s) (yoneda.map t) U₁.1.hom U₁.1.hom →
+      (s t : R' ⟶ (SmallEtale.toOver C S hS X'.obj).obj U₁),
+      IsPullback (yoneda.map s) (yoneda.map t) U₁.obj.hom U₁.obj.hom →
         yoneda.map s ≫ α = yoneda.map t ≫ α) :
-    ∃! a' : X'.1 ⟶ Y.1,
-      U₁.1.hom ≫ a' = α ∧ a' ≫ q.hom = p.hom ∧ X.ι ≫ a' = a := by
-  have hX' : Presheaf.IsSheaf (BigFppfOver.topology C S hS) X'.1 := X'.2.isSheaf
-  have hY : Presheaf.IsSheaf (BigFppfOver.topology C S hS) Y.1 := Y.2.isSheaf
-  have hB : Presheaf.IsSheaf (BigFppfOver.topology C S hS) B.1 := B.2.isSheaf
-  obtain ⟨d, hd, hdu⟩ := existsUnique_hom_of_atlas_invariant C S hS hX' hY U₁.1.hom hsurj U₁.2 α
-    hinv
+    ∃! a' : X'.obj ⟶ Y.obj,
+      U₁.obj.hom ≫ a' = α ∧ a' ≫ q.hom = p.hom ∧ X.ι ≫ a' = a := by
+  have hX' : Presheaf.IsSheaf (BigFppfOver.topology C S hS) X'.obj := X'.property.isSheaf
+  have hY : Presheaf.IsSheaf (BigFppfOver.topology C S hS) Y.obj := Y.property.isSheaf
+  have hB : Presheaf.IsSheaf (BigFppfOver.topology C S hS) B.obj := B.property.isSheaf
+  obtain ⟨d, hd, hdu⟩ :=
+    existsUnique_hom_of_atlas_invariant C S hS hX' hY U₁.obj.hom hsurj U₁.property α
+      hinv
   refine ⟨d, ⟨hd, ?_, ?_⟩, fun y hy => hdu y hy.1⟩
-  · refine hom_ext_of_etale_atlas C S hS hX' hB U₁.1.hom hsurj U₁.2 ?_
+  · refine hom_ext_of_etale_atlas C S hS hX' hB U₁.obj.hom hsurj U₁.property ?_
     rw [← Category.assoc, hd, hα.1]
   · have hloc : Presheaf.IsLocallySurjective (BigFppfOver.topology C S hS)
-        (X.fromPreimage U₁.1.hom) :=
-      isLocallySurjective_fromPreimage X U₁.1.hom
-        (isLocallySurjective_of_surjective_etale C S hS U₁.1.hom hsurj U₁.2)
-    refine hom_ext_of_isLocallySurjective (X.fromPreimage U₁.1.hom) hloc
+        (X.fromPreimage U₁.obj.hom) :=
+      isLocallySurjective_fromPreimage X U₁.obj.hom
+        (isLocallySurjective_of_surjective_etale C S hS U₁.obj.hom hsurj U₁.property)
+    refine hom_ext_of_isLocallySurjective (X.fromPreimage U₁.obj.hom) hloc
       ((isSheaf_iff_isSheaf_of_type _ _).1 hY) ?_
     rw [← Category.assoc, Subfunctor.fromPreimage_ι, Category.assoc, hd]
     exact ((isChartLift_iff_restrict C S hS p q a U₁ α).1 hα).2
@@ -208,20 +209,20 @@ is what turns the compatibility of the family into the invariance that theorem a
 arbitrary chart `W` is compared with the atlas over the fibre product of the two, which covers
 `W` because the atlas is surjective. -/
 theorem existsUnique_hom_of_isChartLift_family (p : X' ⟶ B) (q : Y ⟶ B)
-    {X : Subfunctor X'.1} (a : X.toFunctor ⟶ Y.1)
-    (α : ∀ W : SmallEtale C S hS X'.1,
-      yoneda.obj ((SmallEtale.toOver C S hS X'.1).obj W) ⟶ Y.1)
+    {X : Subfunctor X'.obj} (a : X.toFunctor ⟶ Y.obj)
+    (α : ∀ W : SmallEtale C S hS X'.obj,
+      yoneda.obj ((SmallEtale.toOver C S hS X'.obj).obj W) ⟶ Y.obj)
     (hα : ∀ W, IsChartLift C S hS p q a W (α W))
-    (hcompat : ∀ {W V : SmallEtale C S hS X'.1} (m : V ⟶ W),
-      yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫ α W = α V) :
-    ∃! a' : X'.1 ⟶ Y.1,
-      (∀ W, W.1.hom ≫ a' = α W) ∧ a' ≫ q.hom = p.hom ∧ X.ι ≫ a' = a := by
-  obtain ⟨U₀, b, hsurj, hetale⟩ := X'.2.exists_atlas
-  set U₁ : SmallEtale C S hS X'.1 := ⟨CostructuredArrow.mk b, hetale⟩
+    (hcompat : ∀ {W V : SmallEtale C S hS X'.obj} (m : V ⟶ W),
+      yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫ α W = α V) :
+    ∃! a' : X'.obj ⟶ Y.obj,
+      (∀ W, W.obj.hom ≫ a' = α W) ∧ a' ≫ q.hom = p.hom ∧ X.ι ≫ a' = a := by
+  obtain ⟨U₀, b, hsurj, hetale⟩ := X'.property.exists_atlas
+  set U₁ : SmallEtale C S hS X'.obj := ⟨CostructuredArrow.mk b, hetale⟩
   -- The kernel pair of the atlas is itself a chart, so the family is invariant under it.
   have hinv : ∀ (R' : BigFppfOver C S hS)
-      (s t : R' ⟶ (SmallEtale.toOver C S hS X'.1).obj U₁),
-      IsPullback (yoneda.map s) (yoneda.map t) U₁.1.hom U₁.1.hom →
+      (s t : R' ⟶ (SmallEtale.toOver C S hS X'.obj).obj U₁),
+      IsPullback (yoneda.map s) (yoneda.map t) U₁.obj.hom U₁.obj.hom →
         yoneda.map s ≫ α U₁ = yoneda.map t ≫ α U₁ := by
     intro R' s t hR
     have hsEtale : Etale ((BigFppfOver.toScheme C S hS).map s) :=
@@ -232,16 +233,16 @@ theorem existsUnique_hom_of_isChartLift_family (p : X' ⟶ B) (q : Y ⟶ B)
   obtain ⟨a', ⟨hatlas, hq, hres⟩, huniq⟩ :=
     existsUnique_hom_of_isChartLift_atlas C S hS p q a U₁ hsurj (α U₁) (hα U₁) hinv
   -- The descended morphism restricts to the given lift on every chart, not only on the atlas.
-  have hsheaf : Presheaf.IsSheaf (SmallEtale.topology C S hS X'.1)
-      ((SmallEtale.toOver C S hS X'.1).op ⋙ Y.1) :=
-    SmallEtale.isSheaf_comp_toOver C S hS X'.1 Y.2.isSheaf
-  have hall : ∀ W : SmallEtale C S hS X'.1, W.1.hom ≫ a' = α W := by
+  have hsheaf : Presheaf.IsSheaf (SmallEtale.topology C S hS X'.obj)
+      ((SmallEtale.toOver C S hS X'.obj).op ⋙ Y.obj) :=
+    SmallEtale.isSheaf_comp_toOver C S hS X'.obj Y.property.isSheaf
+  have hall : ∀ W : SmallEtale C S hS X'.obj, W.obj.hom ≫ a' = α W := by
     intro W
-    have hrep : yoneda.relativelyRepresentable U₁.1.hom := U₁.property.rep
-    set g := W.1.hom
-    set pr : hrep.pullback g ⟶ U₁.1.left := hrep.fst' g with hpr
-    set pq : hrep.pullback g ⟶ W.1.left := hrep.snd g
-    have hw : yoneda.map pr ≫ U₁.1.hom = yoneda.map pq ≫ g := by
+    have hrep : yoneda.relativelyRepresentable U₁.obj.hom := U₁.property.rep
+    set g := W.obj.hom
+    set pr : hrep.pullback g ⟶ U₁.obj.left := hrep.fst' g with hpr
+    set pq : hrep.pullback g ⟶ W.obj.left := hrep.snd g
+    have hw : yoneda.map pr ≫ U₁.obj.hom = yoneda.map pq ≫ g := by
       rw [hpr, Functor.relativelyRepresentable.map_fst']
       exact hrep.w g
     have hqEtale : Etale ((BigFppfOver.toScheme C S hS).map pq) :=
@@ -252,25 +253,25 @@ theorem existsUnique_hom_of_isChartLift_family (p : X' ⟶ B) (q : Y ⟶ B)
     set mW : Vc ⟶ W := chartCompHom C S hS W pq hqEtale
     set mU : Vc ⟶ U₁ := ObjectProperty.homMk (CostructuredArrow.homMk pr hw)
     have hcov : Sieve.generate (Presieve.singleton mW) ∈
-        SmallEtale.topology C S hS X'.1 W := by
+        SmallEtale.topology C S hS X'.obj W := by
       refine Precoverage.generate_mem_toGrothendieck ?_
       rw [SmallEtale.precoverage_eq_comap, Precoverage.mem_comap_iff, Presieve.map_singleton]
       exact C.singleton_mem_etalePrecoverage _ hqSurj hqEtale
-    have hwW : yoneda.map ((SmallEtale.toOver C S hS X'.1).map mW) ≫ W.1.hom = Vc.1.hom :=
+    have hwW : yoneda.map ((SmallEtale.toOver C S hS X'.obj).map mW) ≫ W.obj.hom = Vc.obj.hom :=
       CostructuredArrow.w _
-    have hwU : yoneda.map ((SmallEtale.toOver C S hS X'.1).map mU) ≫ U₁.1.hom = Vc.1.hom :=
+    have hwU : yoneda.map ((SmallEtale.toOver C S hS X'.obj).map mU) ≫ U₁.obj.hom = Vc.obj.hom :=
       CostructuredArrow.w _
     -- the two sections of the restricted sheaf agree after restriction along the covering
-    have hagree : yoneda.map ((SmallEtale.toOver C S hS X'.1).map mW) ≫ (W.1.hom ≫ a') =
-        yoneda.map ((SmallEtale.toOver C S hS X'.1).map mW) ≫ α W := by
+    have hagree : yoneda.map ((SmallEtale.toOver C S hS X'.obj).map mW) ≫ (W.obj.hom ≫ a') =
+        yoneda.map ((SmallEtale.toOver C S hS X'.obj).map mW) ≫ α W := by
       rw [hcompat mW, ← Category.assoc, hwW, ← hwU, Category.assoc, hatlas, hcompat mU]
-    have key : yonedaEquiv (W.1.hom ≫ a') = yonedaEquiv (α W) := by
+    have key : yonedaEquiv (W.obj.hom ≫ a') = yonedaEquiv (α W) := by
       refine ((isSheaf_iff_isSheaf_of_type _ _).1 hsheaf _ hcov).isSeparatedFor.ext ?_
       rintro Z f ⟨T, h, k, hk, rfl⟩
       cases hk
       have hcomp :
-          yoneda.map ((SmallEtale.toOver C S hS X'.1).map (h ≫ mW)) ≫ (W.1.hom ≫ a') =
-            yoneda.map ((SmallEtale.toOver C S hS X'.1).map (h ≫ mW)) ≫ α W := by
+          yoneda.map ((SmallEtale.toOver C S hS X'.obj).map (h ≫ mW)) ≫ (W.obj.hom ≫ a') =
+            yoneda.map ((SmallEtale.toOver C S hS X'.obj).map (h ≫ mW)) ≫ α W := by
         rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hagree]
       exact (yonedaEquiv_naturality _ _).trans
         ((congrArg yonedaEquiv hcomp).trans (yonedaEquiv_naturality _ _).symm)

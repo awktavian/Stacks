@@ -190,21 +190,21 @@ noncomputable def projectiveLineStructureMorphism :
 
 /-- The projective line is a scheme over `Spec k` via `projectiveLineStructureMorphism`. -/
 instance : (projectiveLine k).Over (Spec (.of k)) where
-  hom := (projectiveLineStructureMorphism k).1
+  hom := (projectiveLineStructureMorphism k).val
 
 /-- The restriction of the structure morphism of the projective line to the `x`-chart is the
 standard structure morphism of the affine line. -/
 @[simp] theorem projectiveLineXChart_comp_structureMorphism :
     projectiveLineXChart k ≫ (projectiveLine k ↘ Spec (.of k)) =
       projectiveLineAffineStructureMorphism k :=
-  (projectiveLineStructureMorphism k).2 (projectiveLineXIndex k)
+  (projectiveLineStructureMorphism k).property (projectiveLineXIndex k)
 
 /-- The restriction of the structure morphism of the projective line to the `y`-chart is the
 standard structure morphism of the affine line. -/
 @[simp] theorem projectiveLineYChart_comp_structureMorphism :
     projectiveLineYChart k ≫ (projectiveLine k ↘ Spec (.of k)) =
       projectiveLineAffineStructureMorphism k :=
-  (projectiveLineStructureMorphism k).2 (projectiveLineYIndex k)
+  (projectiveLineStructureMorphism k).property (projectiveLineYIndex k)
 
 /-- The origin of an affine-line chart, represented by the prime ideal `(X)`. -/
 def affineLineOrigin [IsDomain k] : Spec (.of (Polynomial k)) :=

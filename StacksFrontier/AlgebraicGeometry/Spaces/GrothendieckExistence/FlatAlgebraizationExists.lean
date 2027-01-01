@@ -38,6 +38,12 @@ rest of the proof is `exists_flat_algebraization_of_isExistenceNeighbourhood` in
 * [Stacks Project, Tag 0CX5](https://stacks.math.columbia.edu/tag/0CX5)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -56,16 +62,17 @@ nothing assumed). In Situation 0CX4 there is a finitely presented module `F` on 
 whose support is closed and proper over `A`, with isomorphisms `αₙ : F|_{Xₙ} ≅ Fₙ` compatible with
 the `φₙ`. -/
 theorem exists_flat_algebraization (s : InverseSystemExistenceSituation.{u}) :
-    ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.1 s.X.left.2,
+    ∃ F : Modules.{u, u} s.B (limitBase
+        s.system) s.containsLimitBase s.X.left.obj s.X.left.property,
       F.IsFinitePresentationOnSite ∧
-        IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2 s.X.hom.hom F ∧
-        ∃ hcl : IsClosed (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
+        IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property s.X.hom.hom F ∧
+        ∃ hcl : IsClosed (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
             ((SheafOfModules.toSheaf _).obj F)),
-          IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2
-            (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).2 s.X.hom.hom
+          IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
+            (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).property s.X.hom.hom
             (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation s.B (limitBase s.system)
               s.containsLimitBase s.finitePresentation.1)
-            (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
+            (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
               ((SheafOfModules.toSheaf _).obj F)) hcl ∧
           ∃ α : ∀ n : ℕ, (modulePullback s.B (limitBase s.system) s.containsLimitBase
               (spaceProjection s.system s.B s.containsLimitBase s.containsBaseAt s.X n)).obj F ≅

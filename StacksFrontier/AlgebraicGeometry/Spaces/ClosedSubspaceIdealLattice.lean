@@ -91,6 +91,10 @@ comparable with `u`.  The two closure results fed to the join are the unconditio
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -115,7 +119,7 @@ theorem le_ker_iff_ι_comp_eq_zero (P : M.Submodule) (f : M ⟶ N) :
     P ≤ SheafOfModules.Submodule.ker f ↔ P.ι ≫ f = 0 := by
   refine ⟨fun h ↦ ?_, fun h A x hx ↦ ?_⟩
   · ext A x
-    exact h A x.2
+    exact h A x.property
   · refine (SheafOfModules.Submodule.mem_ker f A x).2 ?_
     rw [show PresheafOfModules.Hom.app f.val A x =
         PresheafOfModules.Hom.app (P.ι ≫ f).val A
@@ -149,7 +153,7 @@ theorem ker_cokernel_π_ι (P : M.Submodule) :
     rfl
   exact hval ▸ (PresheafOfModules.Hom.app
     (Abelian.monoLift P.ι ((SheafOfModules.Submodule.ker (cokernel.π P.ι)).ι) hzero).val
-    A ⟨x, hx⟩).2
+    A ⟨x, hx⟩).property
 
 /-- **A submodule equal to the kernel submodule of a morphism is annihilated by it.** -/
 theorem ι_comp_eq_zero_of_ker_eq {P : M.Submodule} {f : M ⟶ N}
@@ -255,7 +259,7 @@ theorem isQuasicoherentOnSite_idealSup
     (h₁ : I₁.toSheafOfModules.IsQuasicoherentOnSite)
     (h₂ : I₂.toSheafOfModules.IsQuasicoherentOnSite) :
     (I₁ ⊔ I₂).toSheafOfModules.IsQuasicoherentOnSite :=
-  isQuasicoherentOnSite_sup B S hS X.1 X.2
+  isQuasicoherentOnSite_sup B S hS X.obj X.property
     (SheafOfModules.isQuasicoherentOnSite_unit (structureRingSheaf B S hS X)) I₁ I₂ h₁ h₂
 
 end Quasicoherent
@@ -264,7 +268,7 @@ end Quasicoherent
 
 section UnionIntersection
 
-variable (X : AlgebraicSpaces B S hS) (Y Z : ClosedSubspaces B S hS X.1)
+variable (X : AlgebraicSpaces B S hS) (Y Z : ClosedSubspaces B S hS X.obj)
 
 /-- **Stacks 0CYZ.** The defining ideal sheaf of the scheme-theoretic union of two closed
 subspaces is the meet of their defining ideal sheaves.
@@ -277,22 +281,23 @@ the containment of ideals back. -/
 @[stacks 0CYZ "the defining ideal of the scheme-theoretic union is the meet of the two defining \
 ideals"]
 theorem definingIdealSheaf_schemeTheoreticUnion :
-    definingIdealSheaf B S hS X (schemeTheoreticUnion B S hS X.1 X.2 Y Z) =
+    definingIdealSheaf B S hS X (schemeTheoreticUnion B S hS X.obj X.property Y Z) =
       definingIdealSheaf B S hS X Y ⊓ definingIdealSheaf B S hS X Z := by
   refine le_antisymm (le_inf
-    (definingIdealSheaf_antitone B S hS X Y _ (le_schemeTheoreticUnion_left B S hS X.2 Y Z))
-    (definingIdealSheaf_antitone B S hS X Z _ (le_schemeTheoreticUnion_right B S hS X.2 Y Z))) ?_
+    (definingIdealSheaf_antitone B S hS X Y _ (le_schemeTheoreticUnion_left B S hS X.property Y Z))
+    (definingIdealSheaf_antitone B S hS X Z _
+        (le_schemeTheoreticUnion_right B S hS X.property Y Z))) ?_
   obtain ⟨W, hW⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS X
     (definingIdealSheaf B S hS X Y ⊓ definingIdealSheaf B S hS X Z)
     (isQuasicoherentOnSite_idealInf B S hS X _ _
       (isQuasicoherentOnSite_definingIdealSheaf B S hS X Y)
       (isQuasicoherentOnSite_definingIdealSheaf B S hS X Z))
-  have hYW : Y.1 ≤ W.1 :=
+  have hYW : Y.val ≤ W.val :=
     le_of_definingIdealSheaf_le B S hS X Y W (hW.le.trans inf_le_left)
-  have hZW : Z.1 ≤ W.1 :=
+  have hZW : Z.val ≤ W.val :=
     le_of_definingIdealSheaf_le B S hS X Z W (hW.le.trans inf_le_right)
-  have hle : (schemeTheoreticUnion B S hS X.1 X.2 Y Z).1 ≤ W.1 :=
-    sInf_le ⟨W.2, hYW, hZW⟩
+  have hle : (schemeTheoreticUnion B S hS X.obj X.property Y Z).val ≤ W.val :=
+    sInf_le ⟨W.property, hYW, hZW⟩
   exact hW ▸ definingIdealSheaf_antitone B S hS X _ W hle
 
 /-- **Stacks 0CYZ.** The defining ideal sheaf of the scheme-theoretic intersection of two closed
@@ -305,22 +310,22 @@ inclusion-reversal gives the containment of ideals back. -/
 @[stacks 0CYZ "the defining ideal of the scheme-theoretic intersection is the sum of the two \
 defining ideals"]
 theorem definingIdealSheaf_schemeTheoreticIntersection :
-    definingIdealSheaf B S hS X (schemeTheoreticIntersection B S hS X.1 X.2 Y Z) =
+    definingIdealSheaf B S hS X (schemeTheoreticIntersection B S hS X.obj X.property Y Z) =
       definingIdealSheaf B S hS X Y ⊔ definingIdealSheaf B S hS X Z := by
   refine le_antisymm ?_ (sup_le
-    (definingIdealSheaf_antitone B S hS X _ Y (inf_le_left : Y.1 ⊓ Z.1 ≤ Y.1))
-    (definingIdealSheaf_antitone B S hS X _ Z (inf_le_right : Y.1 ⊓ Z.1 ≤ Z.1)))
+    (definingIdealSheaf_antitone B S hS X _ Y (inf_le_left : Y.val ⊓ Z.val ≤ Y.val))
+    (definingIdealSheaf_antitone B S hS X _ Z (inf_le_right : Y.val ⊓ Z.val ≤ Z.val)))
   obtain ⟨W, hW⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS X
     (definingIdealSheaf B S hS X Y ⊔ definingIdealSheaf B S hS X Z)
     (isQuasicoherentOnSite_idealSup B S hS X _ _
       (isQuasicoherentOnSite_definingIdealSheaf B S hS X Y)
       (isQuasicoherentOnSite_definingIdealSheaf B S hS X Z))
-  have hWY : W.1 ≤ Y.1 :=
+  have hWY : W.val ≤ Y.val :=
     le_of_definingIdealSheaf_le B S hS X W Y (le_sup_left.trans hW.ge)
-  have hWZ : W.1 ≤ Z.1 :=
+  have hWZ : W.val ≤ Z.val :=
     le_of_definingIdealSheaf_le B S hS X W Z (le_sup_right.trans hW.ge)
   exact hW ▸ definingIdealSheaf_antitone B S hS X W
-    (schemeTheoreticIntersection B S hS X.1 X.2 Y Z) (le_inf hWY hWZ)
+    (schemeTheoreticIntersection B S hS X.obj X.property Y Z) (le_inf hWY hWZ)
 
 end UnionIntersection
 

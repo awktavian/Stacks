@@ -142,32 +142,32 @@ theorem fittingIdeal_obj_eq_top_of_span_eq_top
 variable (B S hS) in
 /-- The unit loci of the Fitting ideal sheaves increase with the index. -/
 theorem idealUnitLocus_fittingIdeal_mono (X : AlgebraicSpaces B S hS)
-    (G : Modules.{u, m} B S hS X.1 X.2) {r s : ℕ} (hrs : r ≤ s) :
-    idealUnitLocus B S hS X (fittingIdeal B S hS X.1 X.2 G r) ⊆
-      idealUnitLocus B S hS X (fittingIdeal B S hS X.1 X.2 G s) :=
+    (G : Modules.{u, m} B S hS X.obj X.property) {r s : ℕ} (hrs : r ≤ s) :
+    idealUnitLocus B S hS X (fittingIdeal B S hS X.obj X.property G r) ⊆
+      idealUnitLocus B S hS X (fittingIdeal B S hS X.obj X.property G s) :=
   idealUnitLocus_mono B S hS X (fittingIdeal_mono G hrs)
 
 variable (B S hS) in
 /-- **The Fitting zero loci decrease with the index**: the point sets of the closed subspaces
 `Z_r` of Stacks 0CZ9 form a decreasing chain. -/
 theorem idealZeroLocus_fittingIdeal_antitone (X : AlgebraicSpaces B S hS)
-    (G : Modules.{u, m} B S hS X.1 X.2) {r s : ℕ} (hrs : r ≤ s) :
-    idealZeroLocus B S hS X (fittingIdeal B S hS X.1 X.2 G s) ⊆
-      idealZeroLocus B S hS X (fittingIdeal B S hS X.1 X.2 G r) :=
+    (G : Modules.{u, m} B S hS X.obj X.property) {r s : ℕ} (hrs : r ≤ s) :
+    idealZeroLocus B S hS X (fittingIdeal B S hS X.obj X.property G s) ⊆
+      idealZeroLocus B S hS X (fittingIdeal B S hS X.obj X.property G r) :=
   idealZeroLocus_antitone B S hS X (fittingIdeal_mono G hrs)
 
 variable (B S hS) in
 /-- A point lying on an affine étale chart over which the sections of `G` are spanned by `r`
 elements lies in the `r`-th Fitting unit locus, hence outside the `r`-th Fitting zero locus. -/
 theorem mem_idealUnitLocus_fittingIdeal_of_span_eq_top (X : AlgebraicSpaces B S hS)
-    (G : Modules.{u, m} B S hS X.1 X.2) {r : ℕ} (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (G : Modules.{u, m} B S hS X.obj X.property) {r : ℕ} (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
     (s : Fin r → G.val.obj (op U))
-    (hs : Submodule.span (chartRing B S hS X.1 X.2 U) (Set.range s) = ⊤)
-    {x : points B S hS X.1}
+    (hs : Submodule.span (chartRing B S hS X.obj X.property U) (Set.range s) = ⊤)
+    {x : points B S hS X.obj}
     (hx : x ∈ Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom)) :
-    x ∈ idealUnitLocus B S hS X (fittingIdeal B S hS X.1 X.2 G r) :=
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom)) :
+    x ∈ idealUnitLocus B S hS X (fittingIdeal B S hS X.obj X.property G r) :=
   ⟨U, fittingIdeal_obj_eq_top_of_span_eq_top G U hU s hs, hx⟩
 
 variable (B S hS) in
@@ -182,14 +182,14 @@ a quasi-coherent module of finite type it is supplied by
 `AlgebraicGeometry.Space.module_finite_sections_of_isFiniteTypeOnSite` and
 `AlgebraicGeometry.Space.exists_affine_chart_span_eq_top_of_module_finite`. -/
 theorem iInter_idealZeroLocus_fittingIdeal_eq_empty (X : AlgebraicSpaces B S hS)
-    (G : Modules.{u, m} B S hS X.1 X.2)
-    (hgen : ∀ x : points B S hS X.1, ∃ (r : ℕ) (U : SmallEtale B S hS X.1)
+    (G : Modules.{u, m} B S hS X.obj X.property)
+    (hgen : ∀ x : points B S hS X.obj, ∃ (r : ℕ) (U : SmallEtale B S hS X.obj)
       (s : Fin r → G.val.obj (op U)),
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U) ∧
-        Submodule.span (chartRing B S hS X.1 X.2 U) (Set.range s) = ⊤ ∧
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U) ∧
+        Submodule.span (chartRing B S hS X.obj X.property U) (Set.range s) = ⊤ ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom)) :
-    (⋂ r : ℕ, idealZeroLocus B S hS X (fittingIdeal B S hS X.1 X.2 G r)) = ∅ := by
+          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom)) :
+    (⋂ r : ℕ, idealZeroLocus B S hS X (fittingIdeal B S hS X.obj X.property G r)) = ∅ := by
   refine Set.eq_empty_iff_forall_notMem.2 fun x hx ↦ ?_
   obtain ⟨r, U, s, hU, hs, hxU⟩ := hgen x
   exact (Set.mem_iInter.1 hx r)

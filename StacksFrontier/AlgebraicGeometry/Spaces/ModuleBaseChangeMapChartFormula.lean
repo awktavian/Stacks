@@ -48,12 +48,12 @@ variable {X Y : AlgebraicSpaces B S hS}
 of the two morphisms, at a chart diagram over the second morphism, is the linear map of sections
 of the original morphism at the same charts read over the first. -/
 theorem modulePushforwardCounitApp_comp_eqToHom {k₁ k₂ : X ⟶ Y} (h : k₁ = k₂)
-    (F : Modules.{u, u} B S hS X.1 X.2) {N : Modules.{u, u} B S hS Y.1 Y.2}
-    (ψ : N ⟶ (modulePushforward B S hS k₁).obj F) {U : SmallEtale B S hS X.1}
-    {V : SmallEtale B S hS Y.1}
-    (g₁ g₂ : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (hg : g₂ = g₁) (c₁ : U.1.hom ≫ k₁.hom = yoneda.map g₁ ≫ V.1.hom)
-    (c₂ : U.1.hom ≫ k₂.hom = yoneda.map g₂ ≫ V.1.hom) (s : N.val.obj (op V)) :
+    (F : Modules.{u, u} B S hS X.obj X.property) {N : Modules.{u, u} B S hS Y.obj Y.property}
+    (ψ : N ⟶ (modulePushforward B S hS k₁).obj F) {U : SmallEtale B S hS X.obj}
+    {V : SmallEtale B S hS Y.obj}
+    (g₁ g₂ : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (hg : g₂ = g₁) (c₁ : U.obj.hom ≫ k₁.hom = yoneda.map g₁ ≫ V.obj.hom)
+    (c₂ : U.obj.hom ≫ k₂.hom = yoneda.map g₂ ≫ V.obj.hom) (s : N.val.obj (op V)) :
     modulePushforwardCounitApp B S hS k₂ F ⟨U, V, g₂, c₂⟩
         ((ψ ≫ eqToHom (congrArg (fun k : X ⟶ Y => (modulePushforward B S hS k).obj F) h)).val.app
           (op V) s) =
@@ -62,20 +62,21 @@ theorem modulePushforwardCounitApp_comp_eqToHom {k₁ k₂ : X ⟶ Y} (h : k₁ 
   simp
 
 /-- The linear map of sections of a morphism into a direct image, at a chart diagram. -/
-theorem modulePushforwardHomFMap_app (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (φ : G ⟶ (modulePushforward B S hS f).obj F)
-    (D : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op D.V)) :
+theorem modulePushforwardHomFMap_app (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (φ : G ⟶ (modulePushforward B S hS f).obj F)
+    (D : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op D.V)) :
     (modulePushforwardHomFMap B S hS f F G φ).app D s =
       modulePushforwardCounitApp B S hS f F D (φ.val.app (op D.V) s) := rfl
 
 /-- The linear map of sections of the unit of `f^* ⊣ f_*` is the unit section. -/
-theorem modulePushforwardHomFMap_unit_app (f : X ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2)
-    (D : ChartDiagram B S hS X.1 Y.1 f.hom) (s : N.val.obj (op D.V)) :
+theorem modulePushforwardHomFMap_unit_app (f : X ⟶ Y) (N : Modules.{u, u} B S hS Y.obj Y.property)
+    (D : ChartDiagram B S hS X.obj Y.obj f.hom) (s : N.val.obj (op D.V)) :
     (modulePushforwardHomFMap B S hS f _ N ((modulePullbackAdjunction B S hS f).unit.app N)).app
         D s = modulePullbackUnitSection B S hS f N D s := rfl
 
 /-- The identity morphism of modules on sections. -/
-theorem id_val_app_apply' (N : Modules.{u, u} B S hS Y.1 Y.2) (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem id_val_app_apply' (N : Modules.{u, u} B S hS Y.obj
+    Y.property) (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (s : N.val.obj V) : (𝟙 N : N ⟶ N).val.app V s = s := rfl
 
 end Transport
@@ -87,13 +88,13 @@ variable {X Y Z : AlgebraicSpaces B S hS}
 /-- The composite of two linear maps of sections, at a composed chart diagram, is the linear map
 of sections of the composite morphism into the direct image, at the same charts. -/
 theorem ModuleFMap.compOfIso_app_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (H : Modules.{u, u} B S hS Z.1 Z.2)
+    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (H : Modules.{u, u} B S hS Z.obj Z.property)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G)
     (ι : modulePushforward B S hS f ⋙ modulePushforward B S hS g ≅
       modulePushforward B S hS (f ≫ g)) (s : H.val.obj (op W)) :
@@ -152,7 +153,7 @@ end Abstract
 section Square
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
-    (g' : X' ⟶ X) (comm : g' ≫ f = f' ≫ g) (F : Modules.{u, u} B S hS X.1 X.2)
+    (g' : X' ⟶ X) (comm : g' ≫ f = f' ≫ g) (F : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The transpose of the base change map along `g^* ⊣ g_*`** is the direct image along `f` of
 the unit of `(g')^* ⊣ g'_*`, followed by the comparison of the two composite direct images. -/
@@ -168,7 +169,7 @@ theorem unit_comp_map_moduleBaseChangeMap_app :
 
 /-- The linear map of sections of a morphism into a direct image carries back to that morphism. -/
 theorem moduleFMapHom_modulePushforwardHomFMap {P Q : AlgebraicSpaces B S hS} (p : P ⟶ Q)
-    (M : Modules.{u, u} B S hS P.1 P.2) (G : Modules.{u, u} B S hS Q.1 Q.2)
+    (M : Modules.{u, u} B S hS P.obj P.property) (G : Modules.{u, u} B S hS Q.obj Q.property)
     (a : G ⟶ (modulePushforward B S hS p).obj M) :
     moduleFMapHom B S hS p M G (modulePushforwardHomFMap B S hS p M G a) = a :=
   (modulePushforwardHomEquiv B S hS p M G).symm_apply_apply a
@@ -176,8 +177,8 @@ theorem moduleFMapHom_modulePushforwardHomFMap {P Q : AlgebraicSpaces B S hS} (p
 /-- The composite of the linear maps of sections of two morphisms into direct images is the
 composite of the morphisms followed by the comparison. -/
 theorem moduleFMapCompHom_modulePushforwardHomFMap {P Q R : AlgebraicSpaces B S hS}
-    (p : P ⟶ Q) (q : Q ⟶ R) (M : Modules.{u, u} B S hS P.1 P.2)
-    (G : Modules.{u, u} B S hS Q.1 Q.2) (H : Modules.{u, u} B S hS R.1 R.2)
+    (p : P ⟶ Q) (q : Q ⟶ R) (M : Modules.{u, u} B S hS P.obj P.property)
+    (G : Modules.{u, u} B S hS Q.obj Q.property) (H : Modules.{u, u} B S hS R.obj R.property)
     (a : H ⟶ (modulePushforward B S hS q).obj G) (b : G ⟶ (modulePushforward B S hS p).obj M)
     (ι : modulePushforward B S hS p ⋙ modulePushforward B S hS q ≅
       modulePushforward B S hS (p ≫ q)) :
@@ -200,7 +201,8 @@ theorem modulePushforwardSquareComparison_def :
 /-- The comparison of the two composite direct images around the square, at a module, followed by
 the composition comparison along `f' ≫ g`, is the composition comparison along `g' ≫ f` followed
 by the transport along the commutativity of the square. -/
-theorem modulePushforwardSquareComparison_app_comp_compIso (K : Modules.{u, u} B S hS X'.1 X'.2) :
+theorem modulePushforwardSquareComparison_app_comp_compIso (K : Modules.{u, u} B S hS X'.obj
+    X'.property) :
     (modulePushforwardSquareComparison B S hS g' f' f g comm).app K ≫
         (modulePushforwardCompIso B S hS f' g).hom.app K =
       (modulePushforwardCompIso B S hS g' f).hom.app K ≫
@@ -241,16 +243,16 @@ change map carries the unit section over `U'` of a section `s` of `f_*F` over `V
 of `f'_*(g')^*F` over `U'` whose projection to `T` is the unit section along `a` of the
 projection of `s` to `W`. -/
 theorem modulePushforwardCounitApp_moduleBaseChangeMap_unitSection
-    {T : SmallEtale B S hS X'.1} {W : SmallEtale B S hS X.1} {U' : SmallEtale B S hS Y'.1}
-    {V : SmallEtale B S hS Y.1}
-    (a : (SmallEtale.toOver B S hS X'.1).obj T ⟶ (SmallEtale.toOver B S hS X.1).obj W)
-    (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (c : (SmallEtale.toOver B S hS X'.1).obj T ⟶ (SmallEtale.toOver B S hS Y'.1).obj U')
-    (d : (SmallEtale.toOver B S hS Y'.1).obj U' ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (ha : T.1.hom ≫ g'.hom = yoneda.map a ≫ W.1.hom)
-    (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom)
-    (hc : T.1.hom ≫ f'.hom = yoneda.map c ≫ U'.1.hom)
-    (hd : U'.1.hom ≫ g.hom = yoneda.map d ≫ V.1.hom) (habcd : a ≫ b = c ≫ d)
+    {T : SmallEtale B S hS X'.obj} {W : SmallEtale B S hS X.obj} {U' : SmallEtale B S hS Y'.obj}
+    {V : SmallEtale B S hS Y.obj}
+    (a : (SmallEtale.toOver B S hS X'.obj).obj T ⟶ (SmallEtale.toOver B S hS X.obj).obj W)
+    (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (c : (SmallEtale.toOver B S hS X'.obj).obj T ⟶ (SmallEtale.toOver B S hS Y'.obj).obj U')
+    (d : (SmallEtale.toOver B S hS Y'.obj).obj U' ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (ha : T.obj.hom ≫ g'.hom = yoneda.map a ≫ W.obj.hom)
+    (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom)
+    (hc : T.obj.hom ≫ f'.hom = yoneda.map c ≫ U'.obj.hom)
+    (hd : U'.obj.hom ≫ g.hom = yoneda.map d ≫ V.obj.hom) (habcd : a ≫ b = c ≫ d)
     (s : ((modulePushforward B S hS f).obj F).val.obj (op V)) :
     modulePushforwardCounitApp B S hS f' ((modulePullback B S hS g').obj F) ⟨T, U', c, hc⟩
         (((moduleBaseChangeMap f g f' g' comm).app F).val.app (op U')

@@ -177,9 +177,9 @@ private theorem closedRange_of_quasiCompact_stable {X S : Scheme} (f : X ⟶ S)
     IsClosed (Set.range (f : X → S)) := by
   rw [TopologicalSpace.IsOpenCover.isClosed_iff_coe_preimage (iSup_affineOpens_eq_top S)]
   intro U
-  let U' : S.Opens := U.1
+  let U' : S.Opens := U.val
   let V : X.Opens := f ⁻¹ᵁ U'
-  have hU : IsAffineOpen U' := U.2
+  have hU : IsAffineOpen U' := U.property
   let : CompactSpace V.toScheme :=
     isCompact_iff_compactSpace.mp (f.isCompact_preimage hU.isCompact)
   let : IsAffine U' := hU
@@ -189,9 +189,9 @@ private theorem closedRange_of_quasiCompact_stable {X S : Scheme} (f : X ⟶ S)
     change (∃ x : V.toScheme, (f ∣_ U') x = y) ↔ ∃ x : X, f x = U'.ι y
     constructor
     · rintro ⟨x, hx⟩
-      exact ⟨x.1, (morphismRestrict_base_coe f U' x).symm.trans (congrArg U'.ι hx)⟩
+      exact ⟨x.val, (morphismRestrict_base_coe f U' x).symm.trans (congrArg U'.ι hx)⟩
     · rintro ⟨x, hx⟩
-      have hxU : f x ∈ U' := by rw [hx]; exact y.2
+      have hxU : f x ∈ U' := by rw [hx]; exact y.property
       exact ⟨⟨x, hxU⟩, U'.ι.isOpenEmbedding.injective
         ((morphismRestrict_base_coe f U' ⟨x, hxU⟩).trans hx)⟩
   have hstableU : StableUnderSpecialization

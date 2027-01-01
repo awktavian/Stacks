@@ -360,9 +360,9 @@ the five morphisms variables.  That is the whole content of the statement: asked
 of the cocycle below instead, in any arrangement, each of those passages costs the whole heartbeat
 budget. -/
 theorem comp_eq_of_moduleSheafFunctor_sections (W : AlgebraicSpaces B S hS)
-    {M N P Q R : Modules.{u, u} B S hS W.1 W.2} (a : M ⟶ N) (b : N ⟶ P) (c : M ⟶ Q)
+    {M N P Q R : Modules.{u, u} B S hS W.obj W.property} (a : M ⟶ N) (b : N ⟶ P) (c : M ⟶ Q)
     (d : Q ⟶ R) (e : R ⟶ P)
-    (h : ∀ (V : (SmallEtale B S hS W.1)ᵒᵖ)
+    (h : ∀ (V : (SmallEtale B S hS W.obj)ᵒᵖ)
       (x : ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).obj M).obj.obj V),
       ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).map a ≫
           (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).map b).hom.app V x =
@@ -380,7 +380,7 @@ reconciled here. -/
 theorem moduleSheafFunctor_map_chartModulesPushforwardIso_cocycle_sections (f : X ⟶ Y) (g : Y ⟶ Z)
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (spacesEtaleModelStructureSheaf B S hS X)))
-    (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (x : ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
       ((spacesEtaleModelChartModules B S hS Z).obj
         (((spacesEtaleModelHom B S hS f).pushforwardTopos ⋙

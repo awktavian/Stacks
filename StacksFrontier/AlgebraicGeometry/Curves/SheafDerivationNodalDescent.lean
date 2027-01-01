@@ -106,19 +106,19 @@ theorem mem_vanishingIdeal_ideal_iff {X : Scheme.{u}} {y : X} (hy : IsClosed ({y
     s ∈ (Scheme.IdealSheafData.vanishingIdeal ⟨{y}, hy⟩).ideal U ↔ y ∉ X.basicOpen s := by
   rw [Scheme.IdealSheafData.vanishingIdeal_ideal, PrimeSpectrum.mem_vanishingIdeal]
   have hpre : ∀ p : PrimeSpectrum Γ(X, U),
-      p ∈ PrimeSpectrum.basicOpen s ↔ U.2.fromSpec.base p ∈ X.basicOpen s := by
+      p ∈ PrimeSpectrum.basicOpen s ↔ U.property.fromSpec.base p ∈ X.basicOpen s := by
     intro p
-    have h := congrArg (fun W : (Spec Γ(X, U.1)).Opens => p ∈ W)
-      (U.2.fromSpec_preimage_basicOpen s)
+    have h := congrArg (fun W : (Spec Γ(X, U.val)).Opens => p ∈ W)
+      (U.property.fromSpec_preimage_basicOpen s)
     exact (eq_iff_iff.mp h).symm
   refine ⟨fun hs hmem => ?_, fun hs p hp => ?_⟩
-  · obtain ⟨p, hp⟩ : y ∈ Set.range U.2.fromSpec.base := by
-      rw [U.2.range_fromSpec]; exact X.basicOpen_le s hmem
+  · obtain ⟨p, hp⟩ : y ∈ Set.range U.property.fromSpec.base := by
+      rw [U.property.range_fromSpec]; exact X.basicOpen_le s hmem
     exact (PrimeSpectrum.mem_basicOpen s p).mp ((hpre p).mpr (hp ▸ hmem))
       (hs p (by exact hp))
   · refine not_not.mp fun hcon => hs ?_
     have := (hpre p).mp ((PrimeSpectrum.mem_basicOpen s p).mpr hcon)
-    rwa [show U.2.fromSpec.base p = y from hp] at this
+    rwa [show U.property.fromSpec.base p = y from hp] at this
 
 namespace SheafDerivationOf
 
@@ -178,10 +178,10 @@ theorem fixes_stalkDerivation_of_fixes (ν : Y ⟶ X) (D' : SheafDerivationOf (�
   subst hsz
   have hvan : y ∉ Y.basicOpen s := (hε U hxU s).mp hz
   have hyU : y ∈ ν ⁻¹ᵁ U := by
-    show ν.base y ∈ U
+    change ν.base y ∈ U
     rw [hxy]; exact hxU
   obtain ⟨-, ⟨V, hV, rfl⟩, hyV, hVU⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hyU (ν ⁻¹ᵁ U).2
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hyU (ν ⁻¹ᵁ U).is_open'
   have hVle : V ≤ ν ⁻¹ᵁ U := hVU
   have hrest : y ∉ Y.basicOpen ((Y.presheaf.map (homOfLE hVle).op).hom s) := by
     rw [Scheme.basicOpen_res]

@@ -50,15 +50,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1] [Fact ℓ.Prime]
-  {k : Type u} [Field k] [Finite k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
 
 /-- **Pointwise `ι`-mixedness of weights `≤ w`** of an ℓ-adic sheaf `F` on a scheme of finite type
 over a finite field with `q` elements (Weil II 1.2.2): at every closed point `y`, every complex
@@ -66,10 +66,10 @@ root of the characteristic polynomial of the geometric Frobenius on the rational
 `F_ȳ ⊗ ℚ_ℓ`, read along `ι`, has absolute value `q ^ (deg y · w' / 2)` for an integer `w' ≤ w`. -/
 public def LAdicSheaf.IsPointwiseMixedOfWeightLE (F : LAdicSheaf B X ℓ) (q : ℕ)
     (ι : ℚ_[ℓ] →+* ℂ) (w : ℤ) : Prop :=
-  ∀ (y : closedPoints X.1) (z : ℂ),
-    ((LAdicSheaf.rationalStalkFrobenius B X ℓ F y.1
-      (finite_residueField f y.1 y.2)).charpoly.map ι).IsRoot z →
-    ∃ w' : ℤ, w' ≤ w ∧ ‖z‖ = (q : ℝ) ^ (((residueDegree f y.1 : ℤ) * w' : ℝ) / 2)
+  ∀ (y : closedPoints X.obj) (z : ℂ),
+    ((LAdicSheaf.rationalStalkFrobenius B X ℓ F y.val
+      (finite_residueField f y.val y.property)).charpoly.map ι).IsRoot z →
+    ∃ w' : ℤ, w' ≤ w ∧ ‖z‖ = (q : ℝ) ^ (((residueDegree f y.val : ℤ) * w' : ℝ) / 2)
 
 variable {B X ℓ f} in
 /-- Pointwise mixedness is monotone in the weight. -/
@@ -81,8 +81,14 @@ public theorem LAdicSheaf.isPointwiseMixedOfWeightLE_mono {F : LAdicSheaf B X �
 
 section Representation
 
-variable [ConnectedSpace X.1] (x : GeometricPoint X.1) {r : ℕ}
-  (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+omit [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
+
+variable [ConnectedSpace X.obj] (x : GeometricPoint X.obj) {r : ℕ}
+  (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
 
 /-- `ℱ_ρ` is pointwise mixed of weights `≤ w` exactly when the geometric Frobenius elements
 `ρ(F_y)` are: every complex root of the characteristic polynomial of `ρ(F_y)`, read along `ι`, has
@@ -91,10 +97,10 @@ public theorem LAdicSheaf.isPointwiseMixedOfWeightLE_representationSheaf_iff (q 
     (ι : ℚ_[ℓ] →+* ℂ) (w : ℤ) :
     LAdicSheaf.IsPointwiseMixedOfWeightLE B X ℓ f
         (LAdicSheaf.representationSheaf B X x ρ hρ) q ι w ↔
-      ∀ (y : closedPoints X.1) (z : ℂ),
+      ∀ (y : closedPoints X.obj) (z : ℂ),
         (((ρ (geometricFrobeniusFamily f x y) : GL (Fin r) ℚ_[ℓ]) :
           Matrix (Fin r) (Fin r) ℚ_[ℓ]).charpoly.map ι).IsRoot z →
-        ∃ w' : ℤ, w' ≤ w ∧ ‖z‖ = (q : ℝ) ^ (((residueDegree f y.1 : ℤ) * w' : ℝ) / 2) := by
+        ∃ w' : ℤ, w' ≤ w ∧ ‖z‖ = (q : ℝ) ^ (((residueDegree f y.val : ℤ) * w' : ℝ) / 2) := by
   refine forall_congr' fun y => forall_congr' fun z => ?_
   rw [charpoly_rationalStalkFrobenius_representationSheaf_eq B X x f ρ hρ y]
 

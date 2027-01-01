@@ -22,12 +22,15 @@ by `AlgebraicGeometry.Space.relocalizeModulePushforwardIso` on modules.
 * `AlgebraicGeometry.Space.relocalizeDerivedPushforwardObjIso`: the same on one object.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -39,32 +42,38 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
   (g : B.obj hT ⟶ B.obj hS) {X Y : AlgebraicSpaces B T hT} (f : X ⟶ Y)
 
 /-- The direct image of modules along the lower-shriek extension `Λ f` is additive. -/
-instance modulePushforward_relocalizeHom_additive :
+theorem modulePushforward_relocalizeHom_additive :
     (modulePushforward B S hS (relocalizeHom B hT hS g f)).Additive :=
   modulePushforward_additive B S hS _
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_relocalizeHom_additive
+
 /-- The derived direct image `R(Λ f)_*` along the lower-shriek extension `Λ f` is a right derived
 functor of `(Λ f)_*` with respect to the quasi-isomorphisms. -/
-instance isRightDerivedFunctor_derivedModulePushforward_relocalizeHom :
+theorem isRightDerivedFunctor_derivedModulePushforward_relocalizeHom :
     (derivedModulePushforward B S hS (relocalizeHom B hT hS g f)).IsRightDerivedFunctor
       (derivedModulePushforwardUnit B S hS (relocalizeHom B hT hS g f))
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS (relocalizeSpace B hT hS g X).1
-        (relocalizeSpace B hT hS g X).2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS (relocalizeSpace B hT hS g X).obj
+        (relocalizeSpace B hT hS g X).property) (ComplexShape.up ℤ)) :=
   isRightDerivedFunctor_derivedModulePushforward B S hS _
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward_relocalizeHom
 
 /-- **The direct image of modules commutes with relocalization**, in the direction of the
 functors of the equivalences: `E_Y ∘ f_* ≅ (Λ f)_* ∘ E_X`. -/
 def relocalizeModulePushforwardFunctorIso :
-    modulePushforward B T hT f ⋙ (relocalizeModulesEquivalence B hT hS g Y.1 Y.2).functor ≅
-      (relocalizeModulesEquivalence B hT hS g X.1 X.2).functor ⋙
+    modulePushforward B T hT f ⋙ (relocalizeModulesEquivalence B hT hS g Y.obj Y.property).functor ≅
+      (relocalizeModulesEquivalence B hT hS g X.obj X.property).functor ⋙
         modulePushforward B S hS (relocalizeHom B hT hS g f) :=
   (Functor.leftUnitor _).symm ≪≫
-    Functor.isoWhiskerRight (relocalizeModulesEquivalence B hT hS g X.1 X.2).unitIso _ ≪≫
+    Functor.isoWhiskerRight (relocalizeModulesEquivalence B hT hS g X.obj X.property).unitIso _ ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ ((Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight (relocalizeModulePushforwardIso B hT hS g f).symm _ ≪≫
       Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _ (relocalizeModulesEquivalence B hT hS g Y.1 Y.2).counitIso ≪≫
+      Functor.isoWhiskerLeft _
+          (relocalizeModulesEquivalence B hT hS g Y.obj Y.property).counitIso ≪≫
       Functor.rightUnitor _)
 
 /-- **The derived direct image commutes with relocalization**: for an arbitrary morphism
@@ -72,13 +81,13 @@ def relocalizeModulePushforwardFunctorIso :
 `D(𝒪_X) ⥤ D(𝒪_{Λ Y})`, where `ρ` is the equivalence of derived categories of
 `AlgebraicGeometry.Space.relocalizeDerivedFunctor`. -/
 def relocalizeDerivedPushforwardIso :
-    derivedModulePushforward B T hT f ⋙ relocalizeDerivedFunctor B hT hS g Y.1 Y.2 ≅
-      relocalizeDerivedFunctor B hT hS g X.1 X.2 ⋙
+    derivedModulePushforward B T hT f ⋙ relocalizeDerivedFunctor B hT hS g Y.obj Y.property ≅
+      relocalizeDerivedFunctor B hT hS g X.obj X.property ⋙
         derivedModulePushforward B S hS (relocalizeHom B hT hS g f) :=
   Stacks.DerivedFunctor.rightDerivedCompMapDerivedCategoryIso (modulePushforward B T hT f)
     (modulePushforward B S hS (relocalizeHom B hT hS g f))
-    (relocalizeModulesEquivalence B hT hS g X.1 X.2).functor
-    (relocalizeModulesEquivalence B hT hS g Y.1 Y.2).functor
+    (relocalizeModulesEquivalence B hT hS g X.obj X.property).functor
+    (relocalizeModulesEquivalence B hT hS g Y.obj Y.property).functor
     (relocalizeModulePushforwardFunctorIso B hT hS g f)
     (derivedModulePushforward B T hT f) (derivedModulePushforwardUnit B T hT f)
     (derivedModulePushforward B S hS (relocalizeHom B hT hS g f))
@@ -86,10 +95,12 @@ def relocalizeDerivedPushforwardIso :
 
 /-- **The derived direct image commutes with relocalization**, on one object:
 `ρ_Y (Rf_* K) ≅ R(Λ f)_* (ρ_X K)`. -/
-def relocalizeDerivedPushforwardObjIso (K : DerivedCategory (Modules.{u, u} B T hT X.1 X.2)) :
-    (relocalizeDerivedFunctor B hT hS g Y.1 Y.2).obj ((derivedModulePushforward B T hT f).obj K) ≅
+def relocalizeDerivedPushforwardObjIso (K : DerivedCategory
+    (Modules.{u, u} B T hT X.obj X.property)) :
+    (relocalizeDerivedFunctor B hT hS g Y.obj
+        Y.property).obj ((derivedModulePushforward B T hT f).obj K) ≅
       (derivedModulePushforward B S hS (relocalizeHom B hT hS g f)).obj
-        ((relocalizeDerivedFunctor B hT hS g X.1 X.2).obj K) :=
+        ((relocalizeDerivedFunctor B hT hS g X.obj X.property).obj K) :=
   (relocalizeDerivedPushforwardIso B hT hS g f).app K
 
 end AlgebraicGeometry.Space

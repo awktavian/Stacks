@@ -186,8 +186,6 @@ transparency settings, under which `StacksFrontier.AlgebraicGeometry.DeRham.Wedg
 elaborates the wedge maps; the statements below are read against those elaborations. -/
 attribute [local instance] AlgebraicGeometry.SheafOfModules.hasSheafifyOpens
   AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijectiveOpens
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-! ### The summand of the wedge map, read through the exterior powers of `F` -/
 

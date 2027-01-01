@@ -65,7 +65,7 @@ theorem isAssociatedPrimeStacks_maximalIdeal_of_isLocalization {R : Type*} [Comm
     IsLocalization.AtPrime.mk'_mem_maximal_iff (S := S) (I := p) a s ‹IsLocalRing S›]
   refine ⟨fun ⟨t, ht⟩ ↦ ?_, fun ha ↦ ⟨1, by simpa using (hann a).mpr ha⟩⟩
   have ht' : (↑t * a) * m = 0 := by rw [← ht]; ring
-  exact (hp.mem_or_mem ((hann _).mp ht')).resolve_left t.2
+  exact (hp.mem_or_mem ((hann _).mp ht')).resolve_left t.property
 
 /-! ### The punctured spectrum -/
 
@@ -75,7 +75,7 @@ theorem comap_eq_closedPoint_iff_of_maximalIdeal_eq_map {R S : Type*} [CommRing 
     [IsLocalRing R] [IsLocalRing S] (f : R →+* S)
     (hf : maximalIdeal S = (maximalIdeal R).map f) (q : PrimeSpectrum S) :
     PrimeSpectrum.comap f q = closedPoint R ↔ q = closedPoint S := by
-  have : IsLocalHom f := ((local_hom_TFAE f).out 4 1).mp (hf ▸ Ideal.le_comap_map)
+  have : IsLocalHom f := ((local_hom_tfae f).out 4 1).mp (hf ▸ Ideal.le_comap_map)
   refine ⟨fun h ↦ PrimeSpectrum.ext ((maximalIdeal.isMaximal S).eq_of_le q.isPrime.ne_top ?_).symm,
     fun h ↦ by rw [h]; exact comap_closedPoint f⟩
   rw [hf, Ideal.map_le_iff_le_comap]

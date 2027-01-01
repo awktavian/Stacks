@@ -141,7 +141,7 @@ condition (4) of the last paragraph of the proof of Stacks 053R, read as a state
 support. -/
 public theorem nonempty_zeroLocus_singleton_iff (g : C) :
     (zeroLocus {g} : Set (PrimeSpectrum C)).Nonempty ↔ ¬ IsUnit g := by
-  rw [Set.nonempty_iff_ne_empty, ← Ideal.span_singleton_eq_top (α := C) (x := g),
+  rw [← Set.ne_empty_iff_nonempty, ← Ideal.span_singleton_eq_top (α := C) (x := g),
     ← zeroLocus_span]
   exact not_congr zeroLocus_empty_iff_eq_top
 

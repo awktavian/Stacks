@@ -96,7 +96,7 @@ private theorem length_quotient_span_powers_eq_prod_aux {A : Type*} [CommRing A]
         ((∏ i, e i : ℕ) : ℕ∞) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro x e hsum hx he hind
       by_cases hone : ∀ i, e i = 1
       · have hlen : Module.length A (A ⧸ IsLocalRing.maximalIdeal A) = 1 :=

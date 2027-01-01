@@ -54,6 +54,21 @@ generates `D_{QCoh,Z}` (Stacks 09IR, `Stacks.Duality.Supported`).
   the objects of `D_QCoh(𝒪_{h_T})` that vanish on `h_{T'}`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedSmallEtaleModuleEquivalence_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -118,8 +133,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
 
@@ -155,9 +168,11 @@ variable {T' T : BigFppfOver B S hS} (j : T' ⟶ T)
   (hj : IsEtale B S hS (representedSpaceMap B S hS j).hom)
 
 /-- `ε^*` on a represented algebraic space is additive. -/
-private instance additive_representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
+private theorem additive_representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
     (representedDerivedAssociatedModule B S hS T).Additive := by
   unfold representedDerivedAssociatedModule; infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.additive_representedDerivedAssociatedModule
 
 /-- **Vanishing of `(ε^*E)|_{h_{T'}}` is support of `E` off the image of `T'`.** For a morphism
 `j : T' ⟶ T` of the site which is an open immersion of schemes, `(ε^*E)|_{h_{T'}} = ε^*(j^*E)`,

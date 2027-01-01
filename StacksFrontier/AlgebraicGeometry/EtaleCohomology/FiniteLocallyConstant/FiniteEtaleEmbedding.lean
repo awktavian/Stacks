@@ -49,18 +49,18 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme)
 /-- The finite locally constant sheaves of sets on the small étale site of `X`. -/
 abbrev FiniteLocallyConstantSheaf :=
   ObjectProperty.FullSubcategory
-    (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ↦
-      IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F)
+    (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ↦
+      IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F)
 
 /-- The functor taking a finite object of the small étale site of `X` to the finite locally
 constant sheaf of sets it represents. -/
 def finiteSmallEtaleToFiniteLocallyConstant :
     (finiteSmallEtaleObjects B X).FullSubcategory ⥤ FiniteLocallyConstantSheaf B X where
-  obj U := ⟨(Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.2)).obj U.1,
+  obj U := ⟨(Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).obj U.obj,
     Stacks.EtaleCohomology.isFiniteLocallyConstant_of_finiteEtaleRepresentable B X _
-      ⟨U.1, U.2, ⟨Iso.refl _⟩⟩⟩
+      ⟨U.obj, U.property, ⟨Iso.refl _⟩⟩⟩
   map f := ObjectProperty.homMk
-    ((Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.2)).map f.1)
+    ((Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).map f.hom)
   map_id _ := by ext; simp
   map_comp _ _ := by ext; simp
 
@@ -69,7 +69,7 @@ faithful. -/
 @[sga "4 VII 2.1" "special case"]
 def finiteSmallEtaleToFiniteLocallyConstantFullyFaithful :
     (finiteSmallEtaleToFiniteLocallyConstant B X).FullyFaithful := by
-  set J := SmallEtale.topology B X.1 X.2
+  set J := SmallEtale.topology B X.obj X.property
   let F := finiteSmallEtaleToFiniteLocallyConstant B X
   let G := (ObjectProperty.ι (fun F : Sheaf J (Type (u + 1)) ↦ IsFiniteLocallyConstant J F))
   have hComp : F ⋙ G ≅ (finiteSmallEtaleObjects B X).ι ⋙ Sheaf.sheafifiedYoneda J :=
@@ -82,7 +82,7 @@ def finiteSmallEtaleToFiniteLocallyConstantFullyFaithful :
 /-- The functor taking a finite étale cover of `X` to the finite locally constant sheaf of sets
 it represents on the small étale site of `X`. -/
 def finiteEtaleToFiniteLocallyConstant :
-    FiniteEtaleOver X.1 ⥤ FiniteLocallyConstantSheaf B X :=
+    FiniteEtaleOver X.obj ⥤ FiniteLocallyConstantSheaf B X :=
   (finiteEtaleSiteEquivalence B X).inverse ⋙ finiteSmallEtaleToFiniteLocallyConstant B X
 
 /-- The functor `AlgebraicGeometry.finiteEtaleToFiniteLocallyConstant` from finite étale covers

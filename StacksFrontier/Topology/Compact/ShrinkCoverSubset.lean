@@ -127,12 +127,13 @@ lemma exists_finite_subcover_with_compact_closure
     exact ⟨i, exists_open_compact_closure_subset (hU i) hi⟩
   choose ix Vx hVx_open hx_mem hVx_compact hVx_sub using h_local
   -- Compactness of `Z` gives a finite subcover, re-indexed by `Fin n` through `t.toList`.
-  set S : Z → Set X := fun z => Vx z.1 z.2
-  obtain ⟨t, ht⟩ := hZ.elim_finite_subcover S (fun z => hVx_open z.1 z.2)
+  set S : Z → Set X := fun z => Vx z.val z.property
+  obtain ⟨t, ht⟩ := hZ.elim_finite_subcover S (fun z => hVx_open z.val z.property)
     fun x hx => mem_iUnion.mpr ⟨⟨x, hx⟩, hx_mem x hx⟩
   set L := t.toList
   set n := L.length
-  refine ⟨n, fun j => ix (L.get j).1 (L.get j).2, fun j => Vx (L.get j).1 (L.get j).2,
+  refine ⟨n,
+      fun j => ix (L.get j).val (L.get j).property, fun j => Vx (L.get j).val (L.get j).property,
     fun j => hVx_open _ _, fun j => hVx_compact _ _, fun j => hVx_sub _ _, fun x hx => ?_⟩
   obtain ⟨z, hz_mem, hx_Sz⟩ := mem_iUnion₂.mp (ht hx)
   obtain ⟨j, hj⟩ := List.mem_iff_get.mp (Finset.mem_toList.mpr hz_mem)

@@ -46,6 +46,8 @@ so the condition is flatness over `X'`, as in the scheme case Stacks 08KU.
 * `AlgebraicGeometry.Space.PushoutModules.isEquivalence_flatRestrictionFunctor`: **Stacks 08KV.**
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -65,12 +67,12 @@ of `Z`. -/
 theorem coversTop_smallBaseChange_affineChartDiagram {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {X Y Z : AlgebraicSpaces B S hS} (g : X ⟶ Y) (v : Z ⟶ X)
     (hv : yoneda.relativelyRepresentable v.hom) :
-    (SmallEtale.topology B S hS Z.1).CoversTop
-      (fun W : {W : SmallEtale B S hS X.1 // IsAffine (chartScheme W) ∧
-          ∃ d : ChartDiagram B S hS X.1 Y.1 g.hom, d.U = W ∧ IsAffine (chartScheme d.V)} =>
-        (smallBaseChange B S hS v hv).obj W.1) :=
+    (SmallEtale.topology B S hS Z.obj).CoversTop
+      (fun W : {W : SmallEtale B S hS X.obj // IsAffine (chartScheme W) ∧
+          ∃ d : ChartDiagram B S hS X.obj Y.obj g.hom, d.U = W ∧ IsAffine (chartScheme d.V)} =>
+        (smallBaseChange B S hS v hv).obj W.val) :=
   GrothendieckTopology.coversTop_obj_subtype (smallBaseChange B S hS v hv)
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)
     (coversTop_smallBaseChange_obj B S hS v hv) _ fun U =>
       ⟨_, generate_affineChartDiagram_mem_topology B S hS g (fun _ => True) (fun _ _ => trivial) U,
         fun W k hk => ⟨hk.1, by
@@ -82,8 +84,8 @@ namespace PushoutModules
 /-- The quasi-coherent `𝒪_{V'}`-modules flat over `Y'`, for a morphism `g : V' ⟶ Y'`. -/
 def FlatQuasicoherentOver {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {V' Y' : AlgebraicSpaces B S hS} (g : V' ⟶ Y') :
-    ObjectProperty (Modules.{u, u} B S hS V'.1 V'.2) :=
-  fun M => M.IsQuasicoherentOnSite ∧ IsFlatOver B S hS V'.2 g.hom M
+    ObjectProperty (Modules.{u, u} B S hS V'.obj V'.property) :=
+  fun M => M.IsQuasicoherentOnSite ∧ IsFlatOver B S hS V'.property g.hom M
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X X' Y : AlgebraicSpaces B S hS} (i : X ⟶ X') (f : X ⟶ Y) [HasPushout i f]
@@ -99,12 +101,12 @@ def FlatQuasicoherentTriple : ObjectProperty (TripleGluing.Triple
     (modulePullback B S hS (commonToTarget i f g))
     (modulePullback B S hS (commonToAmbient i f g))) :=
   fun T => T.target.IsQuasicoherentOnSite ∧
-    IsFlatOver B S hS (targetSpace i f g).2 (pullback.fst (pushout.inr i f) g).hom T.target ∧
+    IsFlatOver B S hS (targetSpace i f g).property (pullback.fst (pushout.inr i f) g).hom T.target ∧
     T.ambient.IsQuasicoherentOnSite ∧
-    IsFlatOver B S hS (ambientSpace i f g).2 (pullback.fst (pushout.inl i f) g).hom T.ambient
+    IsFlatOver B S hS (ambientSpace i f g).property (pullback.fst (pushout.inl i f) g).hom T.ambient
 
 /-- The restriction of a quasi-coherent module flat over `Y'` is a triple of the tag. -/
-theorem flatQuasicoherentTriple_restrict (M : Modules.{u, u} B S hS V'.1 V'.2)
+theorem flatQuasicoherentTriple_restrict (M : Modules.{u, u} B S hS V'.obj V'.property)
     (hM : FlatQuasicoherentOver g M) :
     FlatQuasicoherentTriple i f g ((TripleGluing.restrictFunctor
       (squareOverlap (commonToTarget i f g) (targetRestriction i f g) (commonToAmbient i f g)
@@ -128,7 +130,8 @@ theorem isAffineHom_commonTargetComp :
   exact isAffineHom_commonRestriction i f g hi hf
 
 /-- The base changes of an affine chart `d.U` along the three affine maps to `V'` are affine. -/
-private theorem isAffine_smallBaseChange_obj_triple (d : ChartDiagram B S hS V'.1 (pushout i f).1
+private theorem isAffine_smallBaseChange_obj_triple (d : ChartDiagram B S hS V'.obj
+    (pushout i f).obj
     g.hom) (hU : IsAffine (chartScheme d.U)) :
     IsAffine (chartScheme ((smallBaseChange B S hS _ (rep_targetRestriction i f g hi hf)).obj
       d.U)) ∧
@@ -174,8 +177,8 @@ theorem flatQuasicoherentOver_glue (T : TripleGluing.Triple
   exact (isFlatOverOnChartDiagram_iff_flat_sections B S hS g _ hq d hU hV).2
     (flat_glue_of_isMilnorCube (commonToTarget i f g) (targetRestriction i f g)
     (commonToAmbient i f g) (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
-    (rep_commonToTarget i f g hi hf) (rep_targetRestriction i f g hi hf)
-    (rep_commonToAmbient i f g hi hf) (rep_ambientRestriction i f g hi hf)
+    (rep_commonToTarget i f g hf) (rep_targetRestriction i f g hi hf)
+    (rep_commonToAmbient i f g hi) (rep_ambientRestriction i f g hi hf)
     (rep_commonTargetComp i f g hi hf) (rep_commonAmbientComp i f g hi hf) d.U T hT.1
     hT.2.2.1 hWV hWU' hWU
       (isMilnorCube_chart i f g hi hf d hU hV) hGflat hFflat)
@@ -203,8 +206,8 @@ theorem isIso_unit_app (M : (FlatQuasicoherentOver g).FullSubcategory) :
     ((FlatQuasicoherentOver g).ι.obj M) hM.1 d hU hV).1 (hM.2 d)
   exact bijective_squareUnit_app_of_isMilnorCube (commonToTarget i f g) (targetRestriction i f g)
     (commonToAmbient i f g) (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
-    (rep_commonToTarget i f g hi hf) (rep_targetRestriction i f g hi hf)
-    (rep_commonToAmbient i f g hi hf) (rep_ambientRestriction i f g hi hf)
+    (rep_commonToTarget i f g hf) (rep_targetRestriction i f g hi hf)
+    (rep_commonToAmbient i f g hi) (rep_ambientRestriction i f g hi hf)
     (rep_commonTargetComp i f g hi hf) (rep_commonAmbientComp i f g hi hf) d.U hWV hWU' hWU
     ((FlatQuasicoherentOver g).ι.obj M) hM.1 hU
     (isMilnorCube_chart i f g hi hf d hU hV) hflat
@@ -237,11 +240,12 @@ theorem isIso_counit_app (T : (FlatQuasicoherentTriple i f g).FullSubcategory) :
       (commonToAmbient i f g) (ambientRestriction i f g)
       (commonToAmbient_comp_eq i f g))).counit.app
       ((FlatQuasicoherentTriple i f g).ι.obj T)).target := by
-    refine isIso_of_bijective_app_of_coversTop_of_isQuasicoherentOnSite B S hS (targetSpace i f g).2
+    refine isIso_of_bijective_app_of_coversTop_of_isQuasicoherentOnSite B S hS (targetSpace i f
+        g).property
       (coversTop_smallBaseChange_affineChartDiagram g (targetRestriction i f g)
       (rep_targetRestriction i f g hi hf))
       (fun W => isAffine_smallBaseChange_obj B S hS _ _
-        (isAffineHom_targetRestriction i f g hi hf) W.1 W.2.1)
+        (isAffineHom_targetRestriction i f g hi hf) W.val W.property.1)
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
       (targetRestriction i f g) _ hglue) hT.1 _
       fun W => ?_
@@ -249,8 +253,8 @@ theorem isIso_counit_app (T : (FlatQuasicoherentTriple i f g).FullSubcategory) :
     obtain ⟨hWV, hWU', hWU⟩ := isAffine_smallBaseChange_obj_triple i f g hi hf d hW
     exact bijective_squareCounit_target_app_of_isMilnorCube (commonToTarget i f g)
       (targetRestriction i f g) (commonToAmbient i f g) (ambientRestriction i f g)
-      (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hi hf)
-      (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi hf)
+      (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hf)
+      (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi)
       (rep_ambientRestriction i f g hi hf) (rep_commonTargetComp i f g hi hf)
       (rep_commonAmbientComp i f g hi hf) d.U ((FlatQuasicoherentTriple i f g).ι.obj T) hT.1
       hT.2.2.1 hWV hWU'
@@ -268,11 +272,11 @@ theorem isIso_counit_app (T : (FlatQuasicoherentTriple i f g).FullSubcategory) :
       (commonToAmbient_comp_eq i f g))).counit.app
       ((FlatQuasicoherentTriple i f g).ι.obj T)).ambient := by
     refine isIso_of_bijective_app_of_coversTop_of_isQuasicoherentOnSite B S hS
-      (ambientSpace i f g).2
+      (ambientSpace i f g).property
       (coversTop_smallBaseChange_affineChartDiagram g (ambientRestriction i f g)
       (rep_ambientRestriction i f g hi hf))
       (fun W => isAffine_smallBaseChange_obj B S hS _ _
-        (isAffineHom_ambientRestriction i f g hi hf) W.1 W.2.1)
+        (isAffineHom_ambientRestriction i f g hi hf) W.val W.property.1)
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
       (ambientRestriction i f g) _ hglue)
       hT.2.2.1 _ fun W => ?_
@@ -280,8 +284,8 @@ theorem isIso_counit_app (T : (FlatQuasicoherentTriple i f g).FullSubcategory) :
     obtain ⟨hWV, hWU', hWU⟩ := isAffine_smallBaseChange_obj_triple i f g hi hf d hW
     exact bijective_squareCounit_ambient_app_of_isMilnorCube (commonToTarget i f g)
       (targetRestriction i f g) (commonToAmbient i f g) (ambientRestriction i f g)
-      (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hi hf)
-      (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi hf)
+      (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hf)
+      (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi)
       (rep_ambientRestriction i f g hi hf) (rep_commonTargetComp i f g hi hf)
       (rep_commonAmbientComp i f g hi hf) d.U ((FlatQuasicoherentTriple i f g).ι.obj T) hT.1
       hT.2.2.1 hWV hWU'

@@ -90,7 +90,7 @@ theorem isIso_smallEtaleRingAdjunction_unit_app (i : Z ⟶ T)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf i.hom)
-    (O : Sheaf (SmallEtale.topology B S hS T.1) CommRingCat.{u}) :
+    (O : Sheaf (SmallEtale.topology B S hS T.obj) CommRingCat.{u}) :
     IsIso ((smallEtaleRingedToposHom B S hS i).toToposHom.ringAdjunction.unit.app O) :=
   let := isEquivalence_pushforward_smallEtaleRingedToposHom B S hS i hci hsurj
   MorphismOfTopoi.isIso_ringAdjunction_unit_app _ O
@@ -104,9 +104,9 @@ def inverseImageRingChartIso (i : Z ⟶ T) (hci : IsClosedImmersion B S hS i.hom
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf i.hom)
-    (O : Sheaf (SmallEtale.topology B S hS T.1) CommRingCat.{u}) :
-    O.val ≅ (smallBaseChange B S hS i hci.rep).op ⋙
-      ((smallEtaleInverseImageRing B S hS i).obj O).val :=
+    (O : Sheaf (SmallEtale.topology B S hS T.obj) CommRingCat.{u}) :
+    O.obj ≅ (smallBaseChange B S hS i hci.rep).op ⋙
+      ((smallEtaleInverseImageRing B S hS i).obj O).obj :=
   letI := (smallBaseChange_isMorphismOfSites B S hS i hci.rep).toIsContinuous
   letI := isIso_smallEtaleRingAdjunction_unit_app B S hS i hci hsurj O
   (sheafToPresheaf _ _).mapIso
@@ -141,7 +141,7 @@ theorem inverseImageRingChartIso_hom_comp_fSharpInverseImage (i : Z ⟶ T)
   have key : (smallEtaleRingedToposHom B S hS i).toToposHom.ringAdjunction.unit.app _ ≫
       (smallEtaleRingedToposHom_representableRing B S hS i hci.rep).hom.app _ ≫
         ((smallBaseChange B S hS i hci.rep).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS T.1) (SmallEtale.topology B S hS Z.1)).map
+          (SmallEtale.topology B S hS T.obj) (SmallEtale.topology B S hS Z.obj)).map
           (smallEtaleRingedToposHom B S hS i).fSharpInverseImage =
       (smallEtaleRingedToposHom B S hS i).fSharp ≫
         (smallEtaleRingedToposHom_representableRing B S hS i hci.rep).hom.app

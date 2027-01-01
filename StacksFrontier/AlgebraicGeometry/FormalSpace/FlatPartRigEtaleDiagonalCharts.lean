@@ -169,16 +169,16 @@ theorem formalSpectrumInclusion_comp_formalSpectrumMap_eq
     (hA : TopologicalRing.IsWeaklyAdmissible A)
     {D : QuotientSystem B S hS A} {E : QuotientSystem B S hS C} (ψ₁ ψ₂ : ContinuousHom D E)
     (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I })
-    (hψ : ∀ x : A, ψ₁.toRingHom x - ψ₂.toRingHom x ∈ K.1) :
+    (hψ : ∀ x : A, ψ₁.toRingHom x - ψ₂.toRingHom x ∈ K.val) :
     formalSpectrumInclusion E (OrderDual.toDual K) ≫ formalSpectrumMap hA ψ₁ =
       formalSpectrumInclusion E (OrderDual.toDual K) ≫ formalSpectrumMap hA ψ₂ := by
   obtain ⟨J, hJ⟩ := exists_isWeakIdealOfDefinition_le_comap hA.1 ψ₁.toRingHom ψ₁.continuous K
-  have hJ₂ : J.1 ≤ Ideal.comap ψ₂.toRingHom K.1 := fun x hx => by
+  have hJ₂ : J.val ≤ Ideal.comap ψ₂.toRingHom K.val := fun x hx => by
     rw [Ideal.mem_comap, show ψ₂.toRingHom x = ψ₁.toRingHom x - (ψ₁.toRingHom x -
       ψ₂.toRingHom x) by ring]
-    exact K.1.sub_mem (Ideal.mem_comap.mp (hJ hx)) (hψ x)
+    exact K.val.sub_mem (Ideal.mem_comap.mp (hJ hx)) (hψ x)
   rw [formalSpectrumMap_spec hA ψ₁ J K hJ, formalSpectrumMap_spec hA ψ₂ J K hJ₂]
-  have hq : Ideal.quotientMap K.1 ψ₁.toRingHom hJ = Ideal.quotientMap K.1 ψ₂.toRingHom hJ₂ := by
+  have hq : Ideal.quotientMap K.val ψ₁.toRingHom hJ = Ideal.quotientMap K.val ψ₂.toRingHom hJ₂ := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun x => ?_)
     simp only [RingHom.comp_apply, Ideal.quotientMap_mk]
     exact Ideal.Quotient.eq.mpr (hψ x)
@@ -428,7 +428,7 @@ theorem map_eq_zero_of_mem_ker_of_isRigSurjective_diagonal {X' U : FppfSheaf B S
     (pullback.diagonal_fst _) hρ₁
   have hμρ₂ := comp_eq_id_of_formalSpectrumMap_diagonal B S hS (a ≫ q) hBu hR eU eP μ hμ ρ₂ _
     (pullback.diagonal_snd _) hρ₂
-  have hdiff : ∀ b : Bu, ψ₁.toRingHom b - ψ₂.toRingHom b ∈ (adicStage hW'adic 0).1 := by
+  have hdiff : ∀ b : Bu, ψ₁.toRingHom b - ψ₂.toRingHom b ∈ (adicStage hW'adic 0).val := by
     intro b
     have hmem : ρ₁.toRingHom b - ρ₂.toRingHom b ∈ RingHom.ker μ.toRingHom := by
       rw [RingHom.mem_ker, map_sub]
@@ -553,7 +553,7 @@ theorem hasPropertyOnEveryAffineEtaleDiagram_isFlatAdicOfFiniteTypeHom_of_isFlat
   let _ : UniformSpace R := IsTopologicalAddGroup.rightUniformSpace R
   have : CompleteSpace R := hRc.1.2.2
   have : T2Space R := hRc.1.2.1
-  exact ⟨RingHom.isAdic_of_isTaut φ.toRingHom φ.continuous htaut
+  exact ⟨RingHom.isAdic_of_isTaut φ.toRingHom htaut
     ⟨I, IsNoetherian.noetherian I, hI⟩, htft⟩
 
 /-- **Stacks 0GCE, part (2), flatness, through the chart conditions above.** A base change of a
@@ -686,7 +686,7 @@ theorem isIdempotentElem_ker_of_isRigEtale_of_isRigSurjective_diagonal
     have hreg : IsSMulRegular R ϖ :=
       Module.Flat.isSMulRegular_of_nonZeroDivisors (mem_nonZeroDivisors_of_ne_zero hϖ.ne_zero)
     refine mem_nonZeroDivisors_iff_right.mpr fun x hx => hreg ?_
-    show ϖ • x = ϖ • 0
+    change ϖ • x = ϖ • 0
     rw [smul_zero, Algebra.smul_def]
     exact (mul_comm _ _).trans hx
   -- powers of `π` enter every open ideal of `R`
@@ -725,8 +725,7 @@ theorem isIdempotentElem_ker_of_isRigEtale_of_isRigSurjective_diagonal
   intro q' m hq' hm hq'm hJm hπq'
   obtain ⟨I₀, hI₀def, -, hI₀c⟩ := exists_idealOfDefinition_isAdicComplete hR.1
   have _ : IsAdicComplete I₀ R := hI₀c
-  have hI₀m : I₀ ≤ m := (IsAdicComplete.le_jacobson_bot I₀).trans
-    (sInf_le ⟨bot_le, hm⟩)
+  have hI₀m : I₀ ≤ m := (IsAdicComplete.le_jacobson I₀).trans (Ring.jacobson_le_of_isMaximal m)
   have hq'I₀ : ¬ I₀ ≤ q' := fun hle => by
     obtain ⟨N₀, hN₀⟩ := hπpow I₀ hI₀def.1
     exact hπq' (hq'.mem_of_pow_mem N₀ (hle hN₀))

@@ -66,7 +66,7 @@ variable {X Y : Scheme.{u}}
 theorem isOpen_setOf_unramifiedAt (f : X ⟶ Y) : IsOpen {x : X | UnramifiedAt f x} := by
   rw [isOpen_iff_forall_mem_open]
   rintro x ⟨U, hU, hxU, V, hV, e, halg⟩
-  exact ⟨U, fun y hy ↦ ⟨U, hU, hy, V, hV, e, halg⟩, U.2, hxU⟩
+  exact ⟨U, fun y hy ↦ ⟨U, hU, hy, V, hV, e, halg⟩, U.is_open', hxU⟩
 
 /-- **Stacks Project, Tag 0475.** The locus where a morphism of schemes is G-unramified is
 open. -/
@@ -74,7 +74,7 @@ open. -/
 theorem isOpen_setOf_gUnramifiedAt (f : X ⟶ Y) : IsOpen {x : X | GUnramifiedAt f x} := by
   rw [isOpen_iff_forall_mem_open]
   rintro x ⟨U, hU, hxU, V, hV, e, halg⟩
-  exact ⟨U, fun y hy ↦ ⟨U, hU, hy, V, hV, e, halg⟩, U.2, hxU⟩
+  exact ⟨U, fun y hy ↦ ⟨U, hU, hy, V, hV, e, halg⟩, U.is_open', hxU⟩
 
 /-- If every point of the source lying over an affine open `V` of the target is a point of
 unramifiedness, and the inverse image of `V` is affine, then the map of sections over `V` is
@@ -89,8 +89,8 @@ theorem formallyUnramified_sections_of_unramifiedAt (f : X ⟶ Y)
   intro q
   obtain ⟨x, hxq⟩ : ∃ x : (f ⁻¹ᵁ V), hU.primeIdealOf x = q :=
     ⟨(Scheme.homeoOfIso hU.isoSpec).symm q, (Scheme.homeoOfIso hU.isoSpec).apply_symm_apply q⟩
-  rw [← hxq, ← formallyUnramified_stalkMap_iff V hV (f ⁻¹ᵁ V) hU le_rfl x.2]
-  obtain ⟨U₀, hU₀, hxU₀, V₀, hV₀, e, halg⟩ := h x.1 x.2
+  rw [← hxq, ← formallyUnramified_stalkMap_iff V hV (f ⁻¹ᵁ V) hU le_rfl x.property]
+  obtain ⟨U₀, hU₀, hxU₀, V₀, hV₀, e, halg⟩ := h x.val x.property
   rw [formallyUnramified_stalkMap_iff V₀ hV₀ U₀ hU₀ e hxU₀]
   let : Algebra Γ(Y, V₀) Γ(X, U₀) := (f.appLE V₀ U₀ e).hom.toAlgebra
   let : Algebra.Unramified Γ(Y, V₀) Γ(X, U₀) := halg

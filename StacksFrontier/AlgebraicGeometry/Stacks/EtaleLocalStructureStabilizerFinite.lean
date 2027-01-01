@@ -67,7 +67,7 @@ noncomputable def arrowFiberOverArrow {W : Over T}
   (pullback.snd (prod.lift (yonedaEquiv.symm a) (yonedaEquiv.symm a))
     (prod.lift (G.realization B hS hU hR hP).target.hom
       (G.realization B hS hU hR hP).source.hom)).app
-    (op W.left) s.1
+    (op W.left) s.val
 
 /-- The arrow of a restricted section is the restricted arrow. -/
 theorem arrowFiberOverArrow_map {W₁ W₂ : Over T} (m : W₁ ⟶ W₂)
@@ -78,7 +78,7 @@ theorem arrowFiberOverArrow_map {W₁ W₂ : Over T} (m : W₁ ⟶ W₂)
         (arrowFiberOverArrow hS G hU hR hP a s) :=
   NatTrans.naturality_apply (pullback.snd (prod.lift (yonedaEquiv.symm a) (yonedaEquiv.symm a))
       (prod.lift (G.realization B hS hU hR hP).target.hom (G.realization B hS hU hR hP).source.hom))
-    m.left.op s.1
+    m.left.op s.val
 
 /-- A section of `arrowFiberOver` from an arrow with source and target the restriction of `a`. -/
 noncomputable def arrowFiberOverMk {W : Over T}
@@ -109,7 +109,7 @@ theorem arrowFiberOverArrow_mk {W : Over T}
     (hs : (G.realization B hS hU hR hP).source.hom.app (op W.left) r =
       (G.realization B hS hU hR hP).objects.obj.map W.hom.op a) :
     arrowFiberOverArrow hS G hU hR hP a (arrowFiberOverMk hS G hU hR hP a r ht hs) = r := by
-  show (pullback.snd (prod.lift (yonedaEquiv.symm a) (yonedaEquiv.symm a))
+  change (pullback.snd (prod.lift (yonedaEquiv.symm a) (yonedaEquiv.symm a))
       (prod.lift (G.realization B hS hU hR hP).target.hom
         (G.realization B hS hU hR hP).source.hom)).app (op W.left)
     (yonedaEquiv (pullback.lift _ _ _)) = r
@@ -139,7 +139,7 @@ stabilizer of `G` lie over `u`. -/
 theorem finite_stabilizer_of_iso_arrowFiberOver (u : G.objects.left)
     (τ : ((siteToOver B hS).obj T).left)
     (ha : ∀ τ, (yonedaSchemePointEquiv B hS hU (op T) a).left τ = u)
-    (V' : BigFppfOver B T.left.1 T.left.2) [Finite V'.left.1]
+    (V' : BigFppfOver B T.left.obj T.left.property) [Finite V'.left.obj]
     (e : yoneda.obj V' ≅
       (Over.iteratedSliceBackward T).op ⋙ arrowFiberOver (G.realization B hS hU hR hP) T a a) :
     Set.Finite {y : (AlgebraicGeometry.stabilizer G).left |
@@ -151,10 +151,10 @@ theorem finite_stabilizer_of_iso_arrowFiberOver (u : G.objects.left)
   have hSt : B.Contains (AlgebraicGeometry.stabilizerOverBase G).left :=
     BigFppfSite.contains_pullback_left B _ _ hR hU
   have hPb : B.Contains (pullback π â).left :=
-    BigFppfSite.contains_pullback_left B π â hSt T.left.2
+    BigFppfSite.contains_pullback_left B π â hSt T.left.property
   -- the test object `X = G ×_U T` over `T`
-  let X : BigFppfOver B T.left.1 T.left.2 :=
-    Over.mk (⟨(pullback.snd π â).left⟩ : B.obj hPb ⟶ B.obj T.left.2)
+  let X : BigFppfOver B T.left.obj T.left.property :=
+    Over.mk (⟨(pullback.snd π â).left⟩ : B.obj hPb ⟶ B.obj T.left.property)
   let Xs := (Over.iteratedSliceBackward T).obj X
   let ι : (siteToOver B hS).obj Xs.left ⟶ pullback π â :=
     Over.homMk (𝟙 (pullback π â).left)
@@ -191,7 +191,7 @@ theorem finite_stabilizer_of_iso_arrowFiberOver (u : G.objects.left)
     exact h2
   have hr₀ : r = GR.arrows.obj.map ((Over.iteratedSliceBackward T).map m).left.op r₀ := by
     rw [← arrowFiberOverArrow_mk hS G hU hR hP a r hrt hrs]
-    show arrowFiberOverArrow hS G hU hR hP a sX = _
+    change arrowFiberOverArrow hS G hU hR hP a sX = _
     rw [hm, arrowFiberOverArrow_map]
   have hr' : ι ≫ pullback.fst π â ≫ ρ =
       (siteToOver B hS).map ((Over.iteratedSliceBackward T).map m).left ≫
@@ -212,9 +212,9 @@ theorem finite_stabilizer_of_iso_arrowFiberOver (u : G.objects.left)
     have hpt := congrArg (fun k => k.left (hsq.isoPullback.inv ξ)) hr'
     simp only [Over.comp_left] at hpt
     refine hpt.symm.trans ?_
-    show ρ.left ((pullback.fst π â).left (hsq.isoPullback.inv ξ)) = ρ.left y
+    change ρ.left ((pullback.fst π â).left (hsq.isoPullback.inv ξ)) = ρ.left y
     rw [← Scheme.Hom.comp_apply hsq.isoPullback.inv, IsPullback.isoPullback_inv_fst, hξ]
-  have : Finite ((siteToOver B hS).obj V's.left).left := inferInstanceAs (Finite V'.left.1)
+  have : Finite ((siteToOver B hS).obj V's.left).left := inferInstanceAs (Finite V'.left.obj)
   have hfin : (Set.range (yonedaSchemePointEquiv B hS hR (op V's.left) r₀).left).Finite :=
     Set.finite_range _
   exact Set.Finite.of_finite_image (hfin.subset hsub)
@@ -236,7 +236,7 @@ the base of the object. The small model has the same objects as `[U/R]`, and the
 lift, which is then cancelled. -/
 theorem nonempty_isomSpace_smallQuotientStackCFG_iso (T : BigFppfOver B S hS)
     (a : G.objects.obj.obj (op T)) (x : (smallQuotientStackCFG G).val.p.Fiber T)
-    (hx : x.1 = (pointwiseToQuotientStack G).obj ⟨T, a⟩) :
+    (hx : x.val = (pointwiseToQuotientStack G).obj ⟨T, a⟩) :
     Nonempty (isomSpace B S hS (smallQuotientStackCFG G) T x x ≅
       (Over.iteratedSliceBackward T).op ⋙ arrowFiberOver G T a a) := by
   let : (smallQuotientStackCFG G).val.p.IsFibered :=
@@ -273,13 +273,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 many points.** Read at the identity of the base, the finiteness of
 `AlgebraicGeometry.Stack.EtaleLocalStructure.IsFiniteOverBase` represents the algebraic space by
 an object of the site finite over the base. -/
-theorem exists_iso_yoneda_of_isFiniteOverBase (U : BigFppfOver B S hS) [IsAffine U.left.1]
-    [Finite U.left.1] (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+theorem exists_iso_yoneda_of_isFiniteOverBase (U : BigFppfOver B S hS) [IsAffine U.left.obj]
+    [Finite U.left.obj] (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (hG : IsFiniteOverBase B S hS U G) :
-    ∃ V : BigFppfOver B U.left.1 U.left.2, Finite V.left.1 ∧ Nonempty (yoneda.obj V ≅ G) := by
-  let U' : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 _)
-  have hU' : IsAffine ((BigFppfOver.toScheme B U.left.1 U.left.2).obj U') :=
-    inferInstanceAs (IsAffine U.left.1)
+    ∃ V : BigFppfOver B U.left.obj U.left.property, Finite V.left.obj ∧ Nonempty (yoneda.obj V
+        ≅ G) := by
+  let U' : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 _)
+  have hU' : IsAffine ((BigFppfOver.toScheme B U.left.obj U.left.property).obj U') :=
+    inferInstanceAs (IsAffine U.left.obj)
   let ξ : yoneda.obj U' ⟶ siteTerminalSpace B S hS U := yoneda.map (terminal.from U')
   have : IsIso ξ := by
     have : IsIso (terminal.from U') :=
@@ -309,8 +310,8 @@ theorem ChartGroupoid.finite_stabilizer (K : ChartGroupoid B S hS 𝒳)
   have hfin : IsFiniteOverBase B S hS p.base (pointAutomorphismSpace B S hS 𝒳.val p) :=
     hAut p rfl
   let T := q.siteObject
-  have : IsAffine T.left.1 := inferInstanceAs (IsAffine (Spec (.of q.carrier)))
-  have : Finite T.left.1 := inferInstanceAs (Finite (PrimeSpectrum q.carrier))
+  have : IsAffine T.left.obj := inferInstanceAs (IsAffine (Spec (.of q.carrier)))
+  have : Finite T.left.obj := inferInstanceAs (Finite (PrimeSpectrum q.carrier))
   obtain ⟨V', hV', ⟨i⟩⟩ := exists_iso_yoneda_of_isFiniteOverBase T _ hfin
   let : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   let : K.quotient.val.val.p.IsFibered := K.quotient.val.isFiberedInGroupoids.isFibered

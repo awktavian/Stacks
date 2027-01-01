@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.RepresentableByAlgebraicSpaces
 public import StacksFrontier.AlgebraicGeometry.Spaces.Presentation
 public import StacksFrontier.AlgebraicGeometry.Stacks.QuotientStackIsomPresheaf
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The arrow fibre of a groupoid in algebraic spaces is an algebraic space

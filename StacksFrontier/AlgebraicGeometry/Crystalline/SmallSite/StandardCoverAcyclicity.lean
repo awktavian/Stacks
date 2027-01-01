@@ -72,6 +72,13 @@ Names not written in full are in the namespace `Crystalline.GlobalCrystallineSit
 * [Stacks Project, Tag 06AD](https://stacks.math.columbia.edu/tag/06AD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -119,7 +126,7 @@ def standardRestrictCoverings (A : CrystallineThickening S) :
   {E | A ∈ affineAmbientObjects S ∧
     ∃ (n : ℕ) (g : Fin n → Γ(A.obj.thickening.target.scheme, ⊤)),
       PrimeSpectrum.IsStandardOpenCoverOfSpectrum g ∧
-        E.1 = CrystallineThickening.restrictOpenHypercover A
+        E.val = CrystallineThickening.restrictOpenHypercover A
           (fun i : ULift.{u + 1} (Fin n) ↦
             A.obj.thickening.target.scheme.basicOpen (g i.down))}
 
@@ -136,8 +143,8 @@ theorem standardRestrictCoverings_subset_affineAmbientRestrictCoverings
 /-- The iterated fibre products of a standard restriction cover exist. -/
 theorem hasProduct_of_mem_standardRestrictCoverings {A : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A })
-    (hE : E ∈ standardRestrictCoverings A) (p : ℕ) (i : Fin (p + 1) → E.1.I₀) :
-    HasProduct fun a ↦ Over.mk (E.1.f (i a)) :=
+    (hE : E ∈ standardRestrictCoverings A) (p : ℕ) (i : Fin (p + 1) → E.val.I₀) :
+    HasProduct fun a ↦ Over.mk (E.val.f (i a)) :=
   hasProduct_of_mem_affineAmbientRestrictCoverings E
     (standardRestrictCoverings_subset_affineAmbientRestrictCoverings hE) p i
 
@@ -146,12 +153,12 @@ domains of the finite fibre products of its members have affine ambient scheme. 
 theorem standardRestrictCoverings_covObjects {A : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A })
     (hE : E ∈ standardRestrictCoverings A) :
-    A ∈ affineAmbientObjects S ∧ (∀ i, E.1.X i ∈ affineAmbientObjects S) ∧
-      ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
+    A ∈ affineAmbientObjects S ∧ (∀ i, E.val.X i ∈ affineAmbientObjects S) ∧
+      ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
           hasProduct_of_mem_standardRestrictCoverings E hE
-        (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ affineAmbientObjects S :=
+        (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ affineAmbientObjects S :=
   affineAmbientRestrictCoverings_covObjects E
     (standardRestrictCoverings_subset_affineAmbientRestrictCoverings hE)
 
@@ -170,7 +177,7 @@ every covering sieve of such an object is refined by one of them. -/
 theorem standardRestrictCoverings_cofinal (S : GlobalCrystallineSituation.{u}) :
     ∀ A ∈ affineAmbientObjects S, ∀ R ∈ smallTopology S A,
       ∃ E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A },
-        E ∈ standardRestrictCoverings A ∧ E.1.sieve₀ ≤ R := by
+        E ∈ standardRestrictCoverings A ∧ E.val.sieve₀ ≤ R := by
   classical
   intro A hA R hR
   set T := A.obj.thickening.target.scheme
@@ -212,10 +219,10 @@ theorem isZero_cechCohomology_of_mem_standardRestrictCoverings
     {A : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A })
     (hE : E ∈ standardRestrictCoverings A) (p : ℕ) (hp : 0 < p) :
-    letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-      HasProduct (fun a ↦ Over.mk (E.1.f (i a))) :=
+    letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+      HasProduct (fun a ↦ Over.mk (E.val.f (i a))) :=
       hasProduct_of_mem_standardRestrictCoverings E hE
-    IsZero (Stacks.CechSite.cechCohomology E.1 (abelianSheaf F).obj p) := by
+    IsZero (Stacks.CechSite.cechCohomology E.val (abelianSheaf F).obj p) := by
   obtain ⟨E, hEcov⟩ := E
   obtain ⟨hA, n, g, hg, hEeq⟩ := hE
   have : IsAffine A.obj.thickening.target.scheme := hA
@@ -232,10 +239,10 @@ def HasStandardCechVanishing (G : Sheaf (smallTopology S) AddCommGrpCat.{u + 1})
   ∀ {A : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A })
     (hE : E ∈ standardRestrictCoverings A) (p : ℕ), 0 < p →
-      letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-        HasProduct (fun a ↦ Over.mk (E.1.f (i a))) :=
+      letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+        HasProduct (fun a ↦ Over.mk (E.val.f (i a))) :=
         hasProduct_of_mem_standardRestrictCoverings E hE
-      IsZero (Stacks.CechSite.cechCohomology E.1 G.obj p)
+      IsZero (Stacks.CechSite.cechCohomology E.val G.obj p)
 
 /-- The abelian sheaf of a locally quasi-coherent module satisfies `HasStandardCechVanishing`. -/
 theorem hasStandardCechVanishing_abelianSheaf (F : SheafOfModules.{u} (structureSheaf S))

@@ -94,7 +94,7 @@ noncomputable def smallEtaleRingedToposHom_compTwoIso {X Y Z : AlgebraicSpaces B
           (smallEtaleRingedTopos B S hS X).O) =
         (smallToposMorphismTypeU_comp B S hS f g).hom.app (structureSetSheaf B S hS X) :=
       underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-        (SmallEtale.topology B S hS Z.1) _ (smallToposMorphismTypeU_comp B S hS f g)
+        (SmallEtale.topology B S hS Z.obj) _ (smallToposMorphismTypeU_comp B S hS f g)
     simp only [CategoryTheory.Functor.map_comp, h2] at h
     exact h
 

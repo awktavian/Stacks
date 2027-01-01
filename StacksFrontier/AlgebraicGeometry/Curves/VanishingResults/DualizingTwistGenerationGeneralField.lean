@@ -85,7 +85,7 @@ of `X_{k̄}` (`e`).
 This is the source's reduction to the algebraically closed case,
 `nonempty_generatingSections_dualizing_tensorSheaf_of_isAlgClosed_of_isCoherent`. -/
 theorem nonempty_generatingSections_dualizing_tensorSheaf_of_isoAlgebraicClosure
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L)
     (hω : (Stacks.Duality.dualizingSheafOverField S.f).IsCoherent)
@@ -97,7 +97,7 @@ theorem nonempty_generatingSections_dualizing_tensorSheaf_of_isoAlgebraicClosure
           (S.X.ringCatSheaf.property)⟩).obj
         ((Stacks.Duality.dualizingSheafOverField S.f))).obj (L))).GeneratingSections := by
   let : SheafOfModules.IsInvertible S.algebraicClosure.X.presheaf
-      S.algebraicClosure.X.ringCatSheaf.2
+      S.algebraicClosure.X.ringCatSheaf.property
       ((Scheme.Modules.pullback S.algebraicClosureProj).obj L) :=
     S.isInvertible_pullback_baseChangeProj (AlgebraicClosure S.k) L
   have hFq := S.isQuasicoherent_tensorSheaf_dualizingSheafOverField L

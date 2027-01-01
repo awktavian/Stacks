@@ -138,7 +138,7 @@ theorem isFiniteTildeOn_of_isCoherent_restrict {X : Scheme.{u}} (F : X.Modules) 
 theorem isOpenCover_affineOpens_subordinate {X : Scheme.{u}} {I : Type u} (U : I → X.Opens)
     (hU : IsOpenCover U) :
     IsOpenCover
-      (fun j : (i : I) × {V : X.Opens // IsAffineOpen V ∧ V ≤ U i} => (j.2.1 : X.Opens)) := by
+      (fun j : (i : I) × {V : X.Opens // IsAffineOpen V ∧ V ≤ U i} => (j.2.val : X.Opens)) := by
   refine IsOpenCover.mk ?_
   ext x
   refine ⟨fun _ => trivial, fun _ => ?_⟩
@@ -154,8 +154,8 @@ theorem isCoherent_of_cover_restrict {X : Scheme.{u}} [IsLocallyNoetherian X] (F
     {I : Type u} (U : I → X.Opens) (hU : IsOpenCover U)
     (h : ∀ i, (F.restrict (U i).ι).IsCoherent) : F.IsCoherent := by
   refine CoherenceCriteria.isCoherent_of_exists_affineOpenCover_isFiniteTildeOn F
-    ⟨(i : I) × {V : X.Opens // IsAffineOpen V ∧ V ≤ U i}, fun j => (j.2.1 : X.Opens),
-      isOpenCover_affineOpens_subordinate U hU, fun j => ⟨j.2.2.1, ?_⟩⟩
+    ⟨(i : I) × {V : X.Opens // IsAffineOpen V ∧ V ≤ U i}, fun j => (j.2.val : X.Opens),
+      isOpenCover_affineOpens_subordinate U hU, fun j => ⟨j.2.property.1, ?_⟩⟩
   obtain ⟨i, ⟨V, hV, hVU⟩⟩ := j
   have hrestr : ((F.restrict (U i).ι).restrict (X.homOfLE hVU)).IsCoherent :=
     isCoherent_restrict (X.homOfLE hVU) (F.restrict (U i).ι) (h i)

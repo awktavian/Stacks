@@ -135,11 +135,11 @@ section Main
 /-- **`D_QCoh(𝒪_X)` has the direct sums indexed by the Grothendieck universe**, at the
 `SheafOfModules X.ringCatSheaf` spelling that the supported derived category is built over. -/
 theorem hasCoproducts_derivedQuasiCoherentFullSubcategory :
-    HasCoproducts.{u} (derivedQuasiCoherent X).FullSubcategory := fun J ↦
+    HasCoproducts.{u} (derivedQuasiCoherent X).FullSubcategory := ⟨fun J ↦
   have := Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
     (SheafOfModules.{u} X.ringCatSheaf) J
   have := derivedQuasiCoherent_isClosedUnderCoproducts X J
-  inferInstance
+  inferInstance⟩
 
 /-- `U = X ∖ T`, the open complement of a closed subset, as an open subscheme of `X`. -/
 def complementOpenOfIsClosed {X : Scheme.{u}} {T : Set X} (hT : IsClosed T) : X.Opens :=

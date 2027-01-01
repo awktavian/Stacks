@@ -91,25 +91,26 @@ theorem isLocalCompleteIntersectionMorphism_of_syntomic {X S : Scheme.{u}} {f : 
     (show x ∈ (f ⁻¹ᵁ V : X.Opens) from hfxV)
   lift V to S.affineOpens using hV
   lift U to X.affineOpens using hU
-  have : IsAffine U.1.toScheme := U.2
-  have : IsAffine V.1.toScheme := V.2
-  obtain ⟨n, j, _, hjfac⟩ := exists_immersion_affineSpace (f.resLE V.1 U.1 hUV)
-  have : Smooth (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) :=
+  have : IsAffine U.val.toScheme := U.property
+  have : IsAffine V.val.toScheme := V.property
+  obtain ⟨n, j, _, hjfac⟩ := exists_immersion_affineSpace (f.resLE V.val U.val hUV)
+  have : Smooth (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) :=
     smooth_affineSpace_over _ _
-  have hfac : U.1.ι ≫ f =
-      j ≫ (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) ≫ V.1.ι := by
+  have hfac : U.val.ι ≫ f =
+      j ≫ (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) ≫ V.val.ι := by
     rw [← Category.assoc, hjfac, Scheme.Hom.resLE_comp_ι]
   have hsyn : Syntomic
-      (j ≫ (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) ≫ V.1.ι) := by
+      (j ≫ (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) ≫ V.val.ι) := by
     rw [← hfac]
-    exact MorphismProperty.comp_mem _ _ _ (syntomic_of_isOpenImmersion U.1.ι) hf
+    exact MorphismProperty.comp_mem _ _ _ (syntomic_of_isOpenImmersion U.val.ι) hf
   have hjreg : IsKoszulRegularImmersion j :=
     isKoszulRegularImmersion_of_isRegularImmersion j
       (Stacks.AlgebraicGeometry.isRegularImmersion_of_syntomic_of_smooth j
-        ((AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) ≫ V.1.ι) hsyn)
-  exact ⟨finiteTypeAt_of_locallyOfFiniteType f x, U.1, hxU,
-    AffineSpace (ULift.{u} (Fin n)) V.1.toScheme, j,
-    (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) ≫ V.1.ι, inferInstance, hjreg,
+        ((AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) ≫ V.val.ι) hsyn)
+  exact ⟨finiteTypeAt_of_locallyOfFiniteType f x, U.val, hxU,
+    AffineSpace (ULift.{u} (Fin n)) V.val.toScheme, j,
+    (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) ≫ V.val.ι,
+        inferInstance, hjreg,
     inferInstance, hfac⟩
 
 /-- **Stacks 069K, the implication (2) ⇒ (1).** A syntomic morphism of schemes is flat and a
@@ -128,16 +129,16 @@ theorem syntomic_of_flat_of_isLocalCompleteIntersectionMorphism {X S : Scheme.{u
     (hflat : Flat f) (hlci : IsLocalCompleteIntersectionMorphism f) : Syntomic f := by
   intro x
   obtain ⟨V, U, hxU, hUV, -⟩ := (hlci x).1
-  have : IsAffine U.1.toScheme := U.2
-  have : IsAffine V.1.toScheme := V.2
-  have hflatTop : (f.resLE V.1 U.1 hUV).appTop.hom.Flat := by
+  have : IsAffine U.val.toScheme := U.property
+  have : IsAffine V.val.toScheme := V.property
+  have hflatTop : (f.resLE V.val U.val hUV).appTop.hom.Flat := by
     rw [← HasRingHomProperty.iff_of_isAffine (P := @Flat)]
     infer_instance
-  have hlciTop : (f.resLE V.1 U.1 hUV).appTop.hom.IsLocalCompleteIntersection :=
+  have hlciTop : (f.resLE V.val U.val hUV).appTop.hom.IsLocalCompleteIntersection :=
     (isLocalCompleteIntersectionMorphism_iff_appTop _).mp
-      (isLocalCompleteIntersectionMorphism_resLE f hlci V.1 U.1 hUV)
+      (isLocalCompleteIntersectionMorphism_resLE f hlci V.val U.val hUV)
   exact ⟨U, hxU, V, hUV, (RingHom.syntomic_respectsIso.arrow_mk_iso_iff
-      (arrowResLEAppIso f V.1 U.1 hUV)).mp
+      (arrowResLEAppIso f V.val U.val hUV)).mp
     ((RingHom.syntomic_iff _).mpr
       ((RingHom.syntomic_iff_flat_and_isLocalCompleteIntersection _).mpr ⟨hflatTop, hlciTop⟩))⟩
 

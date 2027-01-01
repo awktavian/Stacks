@@ -262,13 +262,13 @@ the total space of a family of curves, underlying a morphism of families of alge
 abbrev totalMapToRepresentableTotal :
     p.total ⟶ (BigFppfOver.toScheme B integerBase hZ).obj (CurveFamily.totalSite hrepC) :=
   (BigFppfOver.toScheme B integerBase hZ).map
-    (Yoneda.fullyFaithful.preimage (ψ.1.hom.left.hom ≫ (CurveFamily.totalSiteIso hrepC).inv))
+    (Yoneda.fullyFaithful.preimage (ψ.hom.hom.left.hom ≫ (CurveFamily.totalSiteIso hrepC).inv))
 
 /-- The square of `AlgebraicGeometry.C1783.totalMapToRepresentableTotal`
 is cartesian. -/
 theorem isPullback_totalMapToRepresentableTotal :
     IsPullback (totalMapToRepresentableTotal hrepC ψ) p.toBase (representableTotalToBase hrepC)
-      ((BigFppfOver.toScheme B integerBase hZ).map ψ.1.hom.right) := by
+      ((BigFppfOver.toScheme B integerBase hZ).map ψ.hom.hom.right) := by
   have hpb :=
     PolarizedFamily.isPullback_of_forgetPolarization_hom B ψ (CurveFamily.totalSiteIso hrepC)
   have ht : Yoneda.fullyFaithful.preimage ((CurveFamily.totalSiteIso hrepC).hom ≫ C'.toBase.hom) =
@@ -288,7 +288,7 @@ scheme total space, over a morphism of families of algebraic spaces. -/
 def homToPolarizedFamilyOfRepresentableTotal
     (eL : (Scheme.Modules.pullback (totalMapToRepresentableTotal hrepC ψ)).obj L' ≅ p.lineBundle) :
     p ⟶ polarizedFamilyOfRepresentableTotal hrepC L' hL'amp where
-  baseMap := ψ.1.hom.right.left
+  baseMap := ψ.hom.hom.right.left
   totalMap := totalMapToRepresentableTotal hrepC ψ
   cartesian := isPullback_totalMapToRepresentableTotal hrepC ψ
   lineBundleIso := eL
@@ -305,7 +305,7 @@ private theorem forget_map_homToPolarizedFamilyOfRepresentableTotal_comp
   apply Comma.hom_ext
   · apply ObjectProperty.hom_ext
     let jV :=
-      Yoneda.fullyFaithful.preimage (ψ.1.hom.left.hom ≫ (CurveFamily.totalSiteIso hrepC).inv)
+      Yoneda.fullyFaithful.preimage (ψ.hom.hom.left.hom ≫ (CurveFamily.totalSiteIso hrepC).inv)
     have hV := schemeOverIntegers_obj_left (CurveFamily.totalSite hrepC)
     have hJ' : PolarizedFamily.totalMapOverIntegers
         (homToPolarizedFamilyOfRepresentableTotal hrepC ψ (hL'amp := hL'amp) eL) =
@@ -313,21 +313,21 @@ private theorem forget_map_homToPolarizedFamilyOfRepresentableTotal_comp
       schemeOverIntegers_map_left' jV
     have k1 : yoneda.map (jV ≫ eqToHom hV.symm) ≫ yoneda.map (eqToHom hV) = yoneda.map jV := by
       rw [← yoneda.map_comp, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-    have k2 : yoneda.map jV ≫ (CurveFamily.totalSiteIso hrepC).hom = ψ.1.hom.left.hom :=
+    have k2 : yoneda.map jV ≫ (CurveFamily.totalSiteIso hrepC).hom = ψ.hom.hom.left.hom :=
       (congrArg (· ≫ (CurveFamily.totalSiteIso hrepC).hom)
         (Yoneda.fullyFaithful.map_preimage _)).trans
         ((Category.assoc _ _ _).trans
-          ((congrArg (ψ.1.hom.left.hom ≫ ·) (CurveFamily.totalSiteIso hrepC).inv_hom_id).trans
+          ((congrArg (ψ.hom.hom.left.hom ≫ ·) (CurveFamily.totalSiteIso hrepC).inv_hom_id).trans
             (Category.comp_id _)))
     exact (congrArg (fun k => yoneda.map k ≫
         (yoneda.map (eqToHom hV) ≫ (CurveFamily.totalSiteIso hrepC).hom)) hJ').trans
       ((Category.assoc _ _ _).symm.trans
         ((congrArg (· ≫ (CurveFamily.totalSiteIso hrepC).hom) k1).trans k2))
   · have hC := schemeOverIntegers_obj_left C'.base
-    have h1 : (schemeOverIntegers B).map ψ.1.hom.right.left = ψ.1.hom.right ≫ eqToHom hC.symm :=
-      schemeOverIntegers_map_left' ψ.1.hom.right
+    have h1 : (schemeOverIntegers B).map ψ.hom.hom.right.left = ψ.hom.hom.right ≫ eqToHom hC.symm :=
+      schemeOverIntegers_map_left' ψ.hom.hom.right
     exact (congrArg (· ≫ eqToHom hC) h1).trans ((Category.assoc _ _ _).trans
-      ((congrArg (ψ.1.hom.right ≫ ·) ((eqToHom_trans _ _).trans (eqToHom_refl _ _))).trans
+      ((congrArg (ψ.hom.hom.right ≫ ·) ((eqToHom_trans _ _).trans (eqToHom_refl _ _))).trans
         (Category.comp_id _)))
 
 end RepresentableTotal
@@ -413,7 +413,7 @@ private theorem exists_firstOrderLift_polarizedCurve (W : PolarizedCurveObj B hZ
     @IsHomLift.comp_lift_id_left' _ _ _ _ (cartesianProperFlatProjection B integerBase hZ) _ _ _
       W.base W.iso.hom W.vertical _ _ i _ ha'
   have hσ : Stacks.Thickenings.IsFirstOrderThickening
-      ((BigFppfOver.toScheme B integerBase hZ).map ψ.1.hom.right) :=
+      ((BigFppfOver.toScheme B integerBase hZ).map ψ.hom.hom.right) :=
     prop_toScheme_map_of_isHomLift (cartesianProperFlatProjection B integerBase hZ)
       (P := fun g => Stacks.Thickenings.IsFirstOrderThickening g) i ψ hi
   have hia : Stacks.Thickenings.IsFirstOrderThickening

@@ -98,9 +98,9 @@ public theorem isSchemeTheoreticallyDominant_of_dense (U : X.Opens)
       (by simpa only [Scheme.Opens.opensRange_ι] using hU)
   refine ⟨le_bot_iff.mp fun V ↦ ?_⟩
   refine (U.ι.ideal_ker_le V).trans ?_
-  have hi : Function.Injective (U.ι.app V.1).hom :=
+  have hi : Function.Injective (U.ι.app V.val).hom :=
     (ConcreteCategory.mono_iff_injective_of_preservesPullback _).mp
-      ((NatTrans.mono_iff_mono_app _).mp hm (op V.1))
+      ((NatTrans.mono_iff_mono_app _).mp hm (op V.val))
   exact le_of_eq ((RingHom.injective_iff_ker_eq_bot _).mp hi)
 
 /-- The scheme-theoretic closure of an open subscheme meets it in the inverse image of that
@@ -108,9 +108,9 @@ open. -/
 public lemma range_toImage_le (V : X.Opens) :
     Set.range (V.ι.toImage).base ⊆ (V.ι.imageι ⁻¹ᵁ V : (V.ι.image).Opens) := by
   rintro _ ⟨x, rfl⟩
-  show (V.ι.toImage ≫ V.ι.imageι) x ∈ (V : Set X)
+  change (V.ι.toImage ≫ V.ι.imageι) x ∈ (V : Set X)
   rw [V.ι.toImage_imageι]
-  exact x.2
+  exact x.property
 
 /-- The factorization of `AlgebraicGeometry.Scheme.Hom.toImage` for an open immersion through the
 inverse image of that open in the scheme-theoretic closure. -/

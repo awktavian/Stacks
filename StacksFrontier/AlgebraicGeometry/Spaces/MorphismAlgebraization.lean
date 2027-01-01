@@ -95,8 +95,8 @@ private theorem adicFibreSubspace_le_range_of_comp_eq {X P : (BigFppfOver B (Spe
     Type u} (hX : IsAlgebraicSpace B _ hS X) {fX : X ⟶ yoneda.obj (baseObject A B hS)}
     {f : P ⟶ X} (n : ℕ) (k : adicFibre A I B hS hSn fX n ⟶ P)
     (hk : k ≫ f = pullback.fst fX (yoneda.map (adicThickeningMap A I B hS hSn n))) :
-    (adicFibreSubspace A I B hS hSn ⟨X, hX⟩ fX n).1 ≤ Subfunctor.range f := by
-  show (Subfunctor.range (yoneda.map (adicThickeningMap A I B hS hSn n))).preimage fX ≤ _
+    (adicFibreSubspace A I B hS hSn ⟨X, hX⟩ fX n).val ≤ Subfunctor.range f := by
+  change (Subfunctor.range (yoneda.map (adicThickeningMap A I B hS hSn n))).preimage fX ≤ _
   rw [← range_adicFibre_fst]
   rintro U _ ⟨x, rfl⟩
   exact ⟨k.app U x, by rw [← hk]; rfl⟩
@@ -125,7 +125,7 @@ theorem eq_of_forall_adicFibreMap_eq [IsNoetherianRing A] [IsAdicComplete I A]
     presheaf_of_isPullback B _ hS (IsPullback.of_hasPullback _ _) hsY
   let C : ClosedSubspaces B _ hS X :=
     ⟨Subfunctor.range e, isClosedSubspace_range_of_isClosedImmersion B _ hS e hP he⟩
-  have hC : ∀ n, (adicFibreSubspace A I B hS hSn ⟨X, hX⟩ fX n).1 ≤ C.1 := by
+  have hC : ∀ n, (adicFibreSubspace A I B hS hSn ⟨X, hX⟩ fX n).val ≤ C.val := by
     intro n
     set p := pullback.fst fX (yoneda.map (adicThickeningMap A I B hS hSn n))
     have hpφ : p ≫ φ = p ≫ φ' := by
@@ -218,7 +218,7 @@ theorem range_adicGraph
     have ht' : (pullback.snd fX (yoneda.map (adicThickeningMap A I B hS hSn (n + 1)))).app U x' =
         (yoneda.map (adicThickeningSuccMap A I B hS hSn n)).app U t := by
       have := mono_adicThickeningMap A I B hS hSn (n + 1)
-      show _ = t ≫ adicThickeningSuccMap A I B hS hSn n
+      change _ = t ≫ adicThickeningSuccMap A I B hS hSn n
       refine (cancel_mono (adicThickeningMap A I B hS hSn (n + 1))).1 ?_
       rw [Category.assoc, adicThickeningSuccMap_adicThickeningMap]
       exact (congrArg (fun k => k.app U x') (hcond (n + 1))).symm.trans ht.symm
@@ -226,7 +226,7 @@ theorem range_adicGraph
       ((isPullback_adicFibreSucc A I B hS hSn fX n).map ((evaluation _ _).obj U)) x' t ht'
     refine ⟨x, ?_⟩
     rw [← adicFibreSucc_adicGraph g hg hgc n]
-    show (adicGraph g hg (n + 1)).app U ((adicFibreSucc A I B hS hSn fX n).app U x) = _
+    change (adicGraph g hg (n + 1)).app U ((adicFibreSucc A I B hS hSn fX n).app U x) = _
     rw [show (adicFibreSucc A I B hS hSn fX n).app U x = x' from hx]
 
 /-- **A point of `Z` over `Spec (A / I^{n+1})` lies on the `n`-th graph**, when `Z` cuts out the
@@ -252,7 +252,7 @@ theorem adicFibre_ext (n : ℕ) {U : (BigFppfOver B (Spec (.of A)) hS)ᵒᵖ}
   have sq := (IsPullback.of_hasPullback fX (yoneda.map (adicThickeningMap A I B hS hSn n))).map
     ((evaluation _ _).obj U)
   refine Types.ext_of_isPullback sq h ?_
-  show (pullback.snd fX _).app U x₁ = (pullback.snd fX _).app U x₂
+  change (pullback.snd fX _).app U x₁ = (pullback.snd fX _).app U x₂
   have hc : ∀ x, (pullback.snd fX (yoneda.map (adicThickeningMap A I B hS hSn n))).app U x ≫
       adicThickeningMap A I B hS hSn n =
       fX.app U ((pullback.fst fX (yoneda.map (adicThickeningMap A I B hS hSn n))).app U x) :=
@@ -277,21 +277,21 @@ theorem preimage_le_range_diagonal (Z : Subfunctor (pullback fX fY))
   set z₂ := (pullback.snd p p).app U y
   have hpz : p.app U z₁ = p.app U z₂ :=
     congrArg (fun k => k.app U y) (pullback.condition (f := p) (g := p))
-  have h₁ : (pullback.fst fX fY ≫ fX).app U z₁.1 ∈
+  have h₁ : (pullback.fst fX fY ≫ fX).app U z₁.val ∈
       Set.range ((yoneda.map (adicThickeningMap A I B hS hSn n)).app U) := hy
-  have h₂ : (pullback.fst fX fY ≫ fX).app U z₂.1 ∈
+  have h₂ : (pullback.fst fX fY ≫ fX).app U z₂.val ∈
       Set.range ((yoneda.map (adicThickeningMap A I B hS hSn n)).app U) := by
-    show fX.app U (p.app U z₂) ∈ _
+    change fX.app U (p.app U z₂) ∈ _
     rw [← hpz]
     exact hy
-  obtain ⟨x₁, hx₁⟩ := exists_adicGraph_of_mem g hg hZ n z₁.2 h₁
-  obtain ⟨x₂, hx₂⟩ := exists_adicGraph_of_mem g hg hZ n z₂.2 h₂
+  obtain ⟨x₁, hx₁⟩ := exists_adicGraph_of_mem g hg hZ n z₁.property h₁
+  obtain ⟨x₂, hx₂⟩ := exists_adicGraph_of_mem g hg hZ n z₂.property h₂
   have e : ∀ {x : (adicFibre A I B hS hSn fX n).obj U} {z : Z.toFunctor.obj U},
-      (adicGraph g hg n).app U x = z.1 →
+      (adicGraph g hg n).app U x = z.val →
       (pullback.fst fX (yoneda.map (adicThickeningMap A I B hS hSn n))).app U x = p.app U z := by
     intro x z hxz
     rw [← adicGraph_fst g hg n]
-    show (pullback.fst fX fY).app U ((adicGraph g hg n).app U x) = _
+    change (pullback.fst fX fY).app U ((adicGraph g hg n).app U x) = _
     rw [hxz]
     rfl
   have hx : x₁ = x₂ := adicFibre_ext n ((e hx₁).trans (hpz.trans (e hx₂).symm))
@@ -299,10 +299,10 @@ theorem preimage_le_range_diagonal (Z : Subfunctor (pullback fX fY))
   refine ⟨z₁, ?_⟩
   refine Types.ext_of_isPullback ((IsPullback.of_hasPullback p p).map ((evaluation _ _).obj U))
     ?_ ?_
-  · show (pullback.diagonal p ≫ pullback.fst p p).app U z₁ = z₁
+  · change (pullback.diagonal p ≫ pullback.fst p p).app U z₁ = z₁
     rw [pullback.diagonal_fst]
     rfl
-  · show (pullback.diagonal p ≫ pullback.snd p p).app U z₁ = z₂
+  · change (pullback.diagonal p ≫ pullback.snd p p).app U z₁ = z₂
     rw [pullback.diagonal_snd]
     exact hz
 
@@ -311,30 +311,30 @@ and cuts out the graphs of the `g_n` on the adic fibres: the diagonal of `Z ⟶ 
 subspace of the proper space `Z ×_X Z` containing every adic fibre
 (`AlgebraicGeometry.Space.preimage_le_range_diagonal`), hence everything. -/
 theorem mono_ι_comp_fst_of_inf_eq_range_adicGraph [IsNoetherianRing A] [IsAdicComplete I A]
-    (hX : IsAlgebraicSpace B _ hS X) (hY : IsAlgebraicSpace B _ hS Y)
+    (hX : IsAlgebraicSpace B _ hS X)
     (hpX : IsProper B _ hS fX) (Z : ClosedSubspaces B _ hS (pullback fX fY))
-    (hZ : ∀ n, Z.1 ⊓ (Subfunctor.range (yoneda.map (adicThickeningMap A I B hS hSn n))).preimage
+    (hZ : ∀ n, Z.val ⊓ (Subfunctor.range (yoneda.map (adicThickeningMap A I B hS hSn n))).preimage
       (pullback.fst fX fY ≫ fX) = Subfunctor.range (adicGraph g hg n))
-    (hZp : IsProper B _ hS (Z.1.ι ≫ pullback.fst fX fY ≫ fX)) :
-    Mono (Z.1.ι ≫ pullback.fst fX fY) := by
+    (hZp : IsProper B _ hS (Z.val.ι ≫ pullback.fst fX fY ≫ fX)) :
+    Mono (Z.val.ι ≫ pullback.fst fX fY) := by
   have hbase := isAlgebraicSpace_yoneda B _ hS (baseObject A B hS)
-  have hZa : IsAlgebraicSpace B _ hS Z.1.toFunctor := Z.2.1
-  have hpp : IsProper B _ hS (Z.1.ι ≫ pullback.fst fX fY) :=
+  have hZa : IsAlgebraicSpace B _ hS Z.val.toFunctor := Z.property.1
+  have hpp : IsProper B _ hS (Z.val.ι ≫ pullback.fst fX fY) :=
     isProper_of_comp_of_isSeparated B _ hS hZa hX hbase _ fX
       (by rw [Category.assoc]; exact hZp) hpX.1
-  have hP := isAlgebraicSpace_pullback B _ hS (Z.1.ι ≫ pullback.fst fX fY)
-    (Z.1.ι ≫ pullback.fst fX fY) hZa hZa hX
+  have hP := isAlgebraicSpace_pullback B _ hS (Z.val.ι ≫ pullback.fst fX fY)
+    (Z.val.ι ≫ pullback.fst fX fY) hZa hZa hX
   have hfP := isProper_comp' B _ hS _ _ hZa hbase
-    (isProper_pullback_fst B _ hS hZa hX hZa (Z.1.ι ≫ pullback.fst fX fY)
-      (Z.1.ι ≫ pullback.fst fX fY) hpp) hZp
+    (isProper_pullback_fst B _ hS hZa hX hZa (Z.val.ι ≫ pullback.fst fX fY)
+      (Z.val.ι ≫ pullback.fst fX fY) hpp) hZp
   let E : ClosedSubspaces B _ hS _ := ⟨_,
     isClosedSubspace_range_of_isClosedImmersion B _ hS _ hZa hpp.1⟩
   have htop := eq_top_of_forall_adicFibreSubspace_le A I B hS hSn ⟨_, hP⟩
-    (ObjectProperty.homMk _) hfP E (preimage_le_range_diagonal g hg Z.1 hZ)
-  have hepi : Epi (pullback.diagonal (Z.1.ι ≫ pullback.fst fX fY)) :=
+    (ObjectProperty.homMk _) hfP E (preimage_le_range_diagonal g hg Z.val hZ)
+  have hepi : Epi (pullback.diagonal (Z.val.ι ≫ pullback.fst fX fY)) :=
     (Subfunctor.epi_iff_range_eq_top _).2 htop
-  have : IsIso (pullback.diagonal (Z.1.ι ≫ pullback.fst fX fY)) := isIso_of_mono_of_epi _
-  exact (pullback.isIso_diagonal_iff (Z.1.ι ≫ pullback.fst fX fY)).1 inferInstance
+  have : IsIso (pullback.diagonal (Z.val.ι ≫ pullback.fst fX fY)) := isIso_of_mono_of_epi _
+  exact (pullback.isIso_diagonal_iff (Z.val.ι ≫ pullback.fst fX fY)).1 inferInstance
 
 include hg in
 /-- **Stacks 0A4Z, existence.** Let `A` be Noetherian and `I`-adically complete, `X` proper and
@@ -373,11 +373,11 @@ theorem exists_adicFibreMap_eq [IsNoetherianRing A] [IsAdicComplete I A]
   let Γ : ℕ → ClosedSubspaces B _ hS (pullback fX fY) := fun n =>
     ⟨Subfunctor.range (adicGraph g hg n), isClosedSubspace_range_of_isClosedImmersion B _ hS _
       (isAlgebraicSpace_adicFibre A I B hS hSn hX fX n) (hγ n)⟩
-  have hΓ : ∀ n, (Γ n).1 = (Γ (n + 1)).1 ⊓ (adicFibreSubspace A I B hS hSn Wsp fW.hom n).1 :=
+  have hΓ : ∀ n, (Γ n).val = (Γ (n + 1)).val ⊓ (adicFibreSubspace A I B hS hSn Wsp fW.hom n).val :=
     fun n => range_adicGraph g hg hgc n
   have hT0 := isAlgebraicSpace_yoneda B _ hS (adicThickeningObject A I B hS hSn 0)
   have hX0 := isAlgebraicSpace_adicFibre A I B hS hSn hX fX 0
-  have hp0 : IsProper B _ hS ((Γ 0).1.ι ≫ fW.hom) := by
+  have hp0 : IsProper B _ hS ((Γ 0).val.ι ≫ fW.hom) := by
     have : Mono (adicGraph g hg 0) := mono_of_isClosedImmersion B _ hS _ (hγ 0)
     have hP0 := isAlgebraicSpace_pullback B _ hS (yoneda.map (adicThickeningMap A I B hS hSn 0))
       fX hT0 hX hbase
@@ -400,33 +400,33 @@ theorem exists_adicFibreMap_eq [IsNoetherianRing A] [IsAdicComplete I A]
     exact h3
   obtain ⟨Z, hZ, hZp⟩ :=
     exists_closedSubspace_inf_adicFibreSubspace_eq A I B hS hSn Wsp fW hft hsep Γ hΓ hp0
-  have hZa : IsAlgebraicSpace B _ hS Z.1.toFunctor := Z.2.1
-  set p := Z.1.ι ≫ pullback.fst fX fY
+  have hZa : IsAlgebraicSpace B _ hS Z.val.toFunctor := Z.property.1
+  set p := Z.val.ι ≫ pullback.fst fX fY
   have hpp : IsProper B _ hS p := isProper_of_comp_of_isSeparated B _ hS hZa hX hbase p fX
     (by rw [Category.assoc]; exact hZp) hpX.1
-  have hmono : Mono p := mono_ι_comp_fst_of_inf_eq_range_adicGraph g hg hX hY hpX Z hZ hZp
+  have hmono : Mono p := mono_ι_comp_fst_of_inf_eq_range_adicGraph g hg hX hpX Z hZ hZp
   have htfae := (closedImmersion_conditions_tfae B _ hS hZa hX p).out 4 1
   have hpci : IsClosedImmersion B _ hS p := htfae.mp ⟨hpp.2.2, hpp.2.1.1, hmono⟩
-  have hγZ : ∀ n, Subfunctor.range (adicGraph g hg n) ≤ Z.1 := fun n => by
+  have hγZ : ∀ n, Subfunctor.range (adicGraph g hg n) ≤ Z.val := fun n => by
     have h := hZ n
-    change Z.1 ⊓ _ = Subfunctor.range (adicGraph g hg n) at h
+    change Z.val ⊓ _ = Subfunctor.range (adicGraph g hg n) at h
     rw [← h]
     exact inf_le_left
-  let δ : ∀ n, adicFibre A I B hS hSn fX n ⟶ Z.1.toFunctor := fun n =>
+  let δ : ∀ n, adicFibre A I B hS hSn fX n ⟶ Z.val.toFunctor := fun n =>
     Subfunctor.lift (adicGraph g hg n) (hγZ n)
-  have hδ : ∀ n, δ n ≫ Z.1.ι = adicGraph g hg n := fun n => Subfunctor.lift_ι _ _
+  have hδ : ∀ n, δ n ≫ Z.val.ι = adicGraph g hg n := fun n => Subfunctor.lift_ι _ _
   have hδp : ∀ n, δ n ≫ p = pullback.fst fX (yoneda.map (adicThickeningMap A I B hS hSn n)) :=
     fun n => by rw [← Category.assoc, hδ, adicGraph_fst]
   let C : ClosedSubspaces B _ hS X :=
     ⟨Subfunctor.range p, isClosedSubspace_range_of_isClosedImmersion B _ hS p hZa hpci⟩
-  have hC : ∀ n, (adicFibreSubspace A I B hS hSn ⟨X, hX⟩ fX n).1 ≤ C.1 :=
+  have hC : ∀ n, (adicFibreSubspace A I B hS hSn ⟨X, hX⟩ fX n).val ≤ C.val :=
     fun n => adicFibreSubspace_le_range_of_comp_eq A I B hS hSn hX n (δ n) (hδp n)
   have htop := eq_top_of_forall_adicFibreSubspace_le A I B hS hSn ⟨X, hX⟩
     (ObjectProperty.homMk fX) hpX C hC
   have : Epi p := (Subfunctor.epi_iff_range_eq_top _).2 htop
   have : IsIso p := isIso_of_mono_of_epi p
-  refine ⟨inv p ≫ Z.1.ι ≫ pullback.snd fX fY, ?_, fun n => ?_⟩
-  · rw [Category.assoc, Category.assoc, ← pullback.condition, ← Category.assoc Z.1.ι,
+  refine ⟨inv p ≫ Z.val.ι ≫ pullback.snd fX fY, ?_, fun n => ?_⟩
+  · rw [Category.assoc, Category.assoc, ← pullback.condition, ← Category.assoc Z.val.ι,
       IsIso.inv_hom_id_assoc]
   · have hfst : pullback.fst fX (yoneda.map (adicThickeningMap A I B hS hSn n)) ≫ inv p = δ n := by
       rw [← hδp n, Category.assoc, IsIso.hom_inv_id, Category.comp_id]

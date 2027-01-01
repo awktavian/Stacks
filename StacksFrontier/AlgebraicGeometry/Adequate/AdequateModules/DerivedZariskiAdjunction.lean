@@ -57,6 +57,8 @@ is where the derived functors of [Stacks, Tag 07A6] are formed.
 * [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -125,20 +127,7 @@ abbrev BigSite.zariskiRingedToposHom :
 
 /-! ### The ambient instances -/
 
-/-- The underlying category of the ringed site of a chosen big site is essentially small at the
-universe of the sections. -/
-instance BigSite.essentiallySmall_ringedSite_C : EssentiallySmall.{u} B.ringedSite.C :=
-  B.essentiallySmall_category
-
-/-- The underlying category of a chosen big site is essentially small at the universe of the
-sections. -/
-instance BigSite.essentiallySmall_category_inst : EssentiallySmall.{u} B.category :=
-  B.essentiallySmall_category
-
-/-- Presheaves of abelian groups on a chosen big site admit sheafification. -/
-instance BigSite.hasSheafify_addCommGrpCat_self :
-    HasSheafify B.topology AddCommGrpCat.{u} :=
-  BigSite.hasSheafify_addCommGrpCat.{u, u} B
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
 
 /-- On a chosen big site, a morphism of presheaves of sets becomes an isomorphism after
 sheafification exactly when it is locally bijective. -/
@@ -147,46 +136,19 @@ instance BigSite.wEqualsLocallyBijective_type :
   have := B.essentiallySmall_category
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
-/-- Presheaves of abelian groups on the ringed site of a chosen big site admit sheafification. -/
-instance BigSite.hasSheafify_ringedSite :
-    HasSheafify B.ringedSite.toRingedTopos.J AddCommGrpCat.{u} :=
-  BigSite.hasSheafify_addCommGrpCat.{u, u} B
-
-/-- On the ringed site of a chosen big site, a morphism of presheaves of abelian groups becomes an
-isomorphism after sheafification exactly when it is locally bijective. -/
-instance BigSite.wEqualsLocallyBijective_ringedSite :
-    B.ringedSite.toRingedTopos.J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  have := B.essentiallySmall_category
-  GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
-
-/-- Presheaves of sets on the ringed site of a chosen big site admit sheafification. -/
-instance BigSite.hasSheafify_type_ringedSite :
-    HasSheafify B.ringedSite.toRingedTopos.J (Type u) :=
-  B.hasSheafify_type
-
-/-- Presheaves of abelian groups on the small Zariski ringed site of a scheme admit
-sheafification. -/
-instance zariskiRingedSite_hasSheafify (X : Scheme.{u}) :
-    HasSheafify X.zariskiRingedSite.toRingedTopos.J AddCommGrpCat.{u} :=
-  Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax.{u, u} X
-
-/-- On the small Zariski ringed site of a scheme, a morphism of presheaves of abelian groups
-becomes an isomorphism after sheafification exactly when it is locally bijective. -/
-instance zariskiRingedSite_wEqualsLocallyBijective (X : Scheme.{u}) :
-    X.zariskiRingedSite.toRingedTopos.J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  inferInstanceAs ((Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u})
-
-/-- Presheaves of sets on the small Zariski ringed site of a scheme admit sheafification. -/
-instance zariskiRingedSite_hasSheafify_type (X : Scheme.{u}) :
-    HasSheafify X.zariskiRingedSite.toRingedTopos.J (Type u) :=
-  inferInstanceAs (HasSheafify (Opens.grothendieckTopology X) (Type u))
-
-/-- The category of sheaves of modules over the structure sheaf of a chosen big site is
-Grothendieck abelian. -/
-instance BigSite.isGrothendieckAbelian_ringedSite :
+/-- The category of sheaves of modules over the structure sheaf of the ringed site of a chosen big
+site is Grothendieck abelian. This is
+`Stacks.Adequate.BigSite.isGrothendieckAbelian_sheafOfModules`, which is stated over
+`Stacks.Adequate.BigSite.structureSheaf`. The sheaf of rings here,
+`Stacks.SheafOfModules.Tensor.ringSheaf` of the commutative structure sheaf, is that sheaf by `rfl`
+(`Stacks.Adequate.BigSite.ringSheaf_commStructureSheaf`) but not reducibly, since `ringSheaf` is a
+definition, so instance search does not find the one at the other's spelling. -/
+theorem BigSite.isGrothendieckAbelian_ringedSite :
     IsGrothendieckAbelian.{u} (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf B.ringedSite.toRingedTopos.O)) :=
   B.isGrothendieckAbelian_sheafOfModules
+
+attribute [local instance] Stacks.Adequate.BigSite.isGrothendieckAbelian_ringedSite
 
 /-! ### `Lf^*`, `Rf_*` and their adjunction -/
 

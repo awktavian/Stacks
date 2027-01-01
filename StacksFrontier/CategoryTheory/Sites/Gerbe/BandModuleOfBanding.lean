@@ -47,13 +47,13 @@ theorem morRestrict_homMk_eq {U V : 𝒞} (x : p.Fiber U) (g : V ⟶ U)
     (Over.homMk g (by simp)) m _ ?_).symm
   have : IsIso (Fiber.fiberInclusion.map (pullbackFiberIdIso x).hom) :=
     (Fiber.fiberInclusion.mapIso (pullbackFiberIdIso x)).isIso_hom
-  have hmono : Mono (IsPreFibered.pullbackMap x.2 (𝟙 U)) := by
+  have hmono : Mono (IsPreFibered.pullbackMap x.property (𝟙 U)) := by
     rw [← pullbackFiberIdIso_hom_fac]
     exact @IsIso.mono_of_iso _ _ _ _ _ this
   have hmap : pullbackFiberMap p x (g₁ := Over.mk g) (g₂ := Over.mk (𝟙 U))
       (Over.homMk g (by simp)) =
-      IsPreFibered.pullbackMap x.2 g ≫ Fiber.fiberInclusion.map (pullbackFiberIdIso x).inv :=
-    (cancel_mono (IsPreFibered.pullbackMap x.2 (𝟙 U))).1 ((pullbackFiberMap_fac p x _).trans
+      IsPreFibered.pullbackMap x.property g ≫ Fiber.fiberInclusion.map (pullbackFiberIdIso x).inv :=
+    (cancel_mono (IsPreFibered.pullbackMap x.property (𝟙 U))).1 ((pullbackFiberMap_fac p x _).trans
       ((Category.comp_id _).symm.trans ((congrArg (_ ≫ ·)
         (pullbackFiberIdIso_inv_fac x).symm).trans (Category.assoc _ _ _).symm)))
   refine (pullbackFiberHom_fac _ g).trans ?_
@@ -130,7 +130,7 @@ theorem nonempty_iso_pullbackFiber_of_locallyConnected {J : GrothendieckTopology
     (hp : p.IsFiberedInGroupoids) (hlc : p.LocallyConnected J) (U : 𝒞) (x y : p.Fiber U) :
     ∃ S ∈ J U, ∀ ⦃V : 𝒞⦄ (f : V ⟶ U), S f →
       Nonempty (pullbackFiber p x f ≅ pullbackFiber p y f) := by
-  obtain ⟨S, hS, hiso⟩ := hlc x.1 y.1 x.2 y.2
+  obtain ⟨S, hS, hiso⟩ := hlc x.val y.val x.property y.property
   refine ⟨S, hS, fun V f hf => ?_⟩
   obtain ⟨x₁, y₁, ξ, υ, e, hξ, hυ, he⟩ := hiso f hf
   have := hξ
@@ -140,10 +140,10 @@ theorem nonempty_iso_pullbackFiber_of_locallyConnected {J : GrothendieckTopology
   have hξcart : p.IsCartesian f ξ := inferInstance
   have hυcart : p.IsCartesian f υ := inferInstance
   have i₁ : pullbackFiber p x f ≅ (Fiber.mk (IsHomLift.domain_eq p f ξ) : p.Fiber V) :=
-    fiberIsoOfCartesian f (IsPreFibered.pullbackMap x.2 f) ξ
+    fiberIsoOfCartesian f (IsPreFibered.pullbackMap x.property f) ξ
       (IsPreFibered.pullbackMap.IsCartesian _ _) hξcart
   have i₂ : (Fiber.mk (IsHomLift.domain_eq p f υ) : p.Fiber V) ≅ pullbackFiber p y f :=
-    fiberIsoOfCartesian f υ (IsPreFibered.pullbackMap y.2 f) hυcart
+    fiberIsoOfCartesian f υ (IsPreFibered.pullbackMap y.property f) hυcart
       (IsPreFibered.pullbackMap.IsCartesian _ _)
   have e' : (Fiber.mk (IsHomLift.domain_eq p f ξ) : p.Fiber V) ≅
       (Fiber.mk (IsHomLift.domain_eq p f υ) : p.Fiber V) := Fiber.isoMk e he

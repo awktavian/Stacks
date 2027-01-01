@@ -146,7 +146,8 @@ theorem isIso_of_isIso_val_app_flatObject {M N : SheafOfModules.{u + 1} R}
     (hφ : ∀ x, flatObject B S hS 𝒳.val x → IsIso (φ.val.app (op x))) : IsIso φ :=
   Stacks.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_isIso_over
     (coversTop_flatObject_hasGlobalPresentation B S hS 𝒳 M N hM hN) φ fun i =>
-      isIso_over_of_isIso_val_app_flatObject B S hS 𝒳 φ hφ i.2.1 i.2.2.1 i.2.2.2
+      isIso_over_of_isIso_val_app_flatObject B S hS 𝒳 φ hφ i.property.1 i.property.2.1
+        i.property.2.2
 
 namespace FlatFppf
 

@@ -189,18 +189,18 @@ private theorem stalk_dimension_formula_of_specializes {S : Scheme.{u}} (hS : Is
         (⟨p, hp⟩ : PrimeSpectrum (S.presheaf.stalk y)) ⋖ ⊤) := by
   classical
   obtain ⟨U, hyU, _, _⟩ := hS.exists_affineOpen y
-  have hxU : x ∈ U.val := hxy.mem_open U.val.2 hyU
+  have hxU : x ∈ U.val := hxy.mem_open U.val.is_open' hyU
   let xU : U.val := ⟨x, hxU⟩
   let yU : U.val := ⟨y, hyU⟩
-  let Q : PrimeSpectrum Γ(S, U.val) := U.2.primeIdealOf xU
-  let P : PrimeSpectrum Γ(S, U.val) := U.2.primeIdealOf yU
-  have hQP : Q.asIdeal ≤ P.asIdeal := U.2.primeIdealOf_le_of_specializes hxU hyU hxy
+  let Q : PrimeSpectrum Γ(S, U.val) := U.property.primeIdealOf xU
+  let P : PrimeSpectrum Γ(S, U.val) := U.property.primeIdealOf yU
+  have hQP : Q.asIdeal ≤ P.asIdeal := U.property.primeIdealOf_le_of_specializes hxU hyU hxy
   obtain ⟨_, hCM⟩ := ((isCohenMacaulay_tfae_stalk S).out 1 2 rfl rfl).mp hS
   obtain ⟨hN, hCMloc⟩ := hCM y
   let R := S.presheaf.stalk y
   let : IsNoetherianRing R := hN
   let : Algebra Γ(S, U.val) R := S.presheaf.algebra_section_stalk yU
-  let : IsLocalization.AtPrime R P.asIdeal := U.2.isLocalization_stalk yU
+  let : IsLocalization.AtPrime R P.asIdeal := U.property.isLocalization_stalk yU
   let Q' : Ideal R := Q.asIdeal.map (algebraMap Γ(S, U.val) R)
   have hQ' : Q'.IsPrime :=
     Ideal.isPrime_map_of_isLocalizationAtPrime P.asIdeal (p := Q.asIdeal) hQP
@@ -209,7 +209,7 @@ private theorem stalk_dimension_formula_of_specializes {S : Scheme.{u}} (hS : Is
   have hheight := IsLocalization.height_map_of_disjoint
     (R := Γ(S, U.val)) (S := R) P.asIdeal.primeCompl Q.asIdeal hdisj
   let : Algebra Γ(S, U.val) (S.presheaf.stalk x) := S.presheaf.algebra_section_stalk xU
-  let : IsLocalization.AtPrime (S.presheaf.stalk x) Q.asIdeal := U.2.isLocalization_stalk xU
+  let : IsLocalization.AtPrime (S.presheaf.stalk x) Q.asIdeal := U.property.isLocalization_stalk xU
   let : IsLocalRing R := IsLocalization.AtPrime.isLocalRing R P.asIdeal
   have hformula := ((isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay R).mp
     hCMloc).ringKrullDim_eq_height_add_ringKrullDim_quotient Q'
@@ -219,9 +219,12 @@ private theorem stalk_dimension_formula_of_specializes {S : Scheme.{u}} (hS : Is
     IsLocalization.AtPrime.under_maximalIdeal R P.asIdeal
   have hQ'ne : x ≠ y → Q' ≠ IsLocalRing.maximalIdeal R := by
     intro hne heq
-    have hh : U.2.fromSpec Q = U.2.fromSpec P := congrArg U.2.fromSpec (PrimeSpectrum.ext
+    have hh : U.property.fromSpec Q = U.property.fromSpec P :=
+        congrArg U.property.fromSpec (PrimeSpectrum.ext
       (hunderQ.symm.trans ((congrArg (fun I : Ideal R => I.under Γ(S, U.val)) heq).trans hunderP)))
-    exact hne ((U.2.fromSpec_primeIdealOf xU).symm.trans (hh.trans (U.2.fromSpec_primeIdealOf yU)))
+    exact hne
+        ((U.property.fromSpec_primeIdealOf xU).symm.trans
+        (hh.trans (U.property.fromSpec_primeIdealOf yU)))
   refine ⟨Q', hQ', hQ'ne, by simpa [R] using hformula,
     by rw [IsLocalization.AtPrime.ringKrullDim_eq_height Q.asIdeal (S.presheaf.stalk x),
       ← hheight], fun hp h => ?_⟩
@@ -232,7 +235,7 @@ private theorem stalk_dimension_formula_of_specializes {S : Scheme.{u}} (hS : Is
         ⟨P, Set.mem_Iic.mpr le_rfl⟩ from
       Subtype.ext (PrimeSpectrum.ext hunderP)]
   exact covBy_top_iff.2 (Set.Iic.isCoatom_iff.2
-    (U.2.primeIdealOf_covBy_of_isImmediateSpecialization hxU hyU h))
+    (U.property.primeIdealOf_covBy_of_isImmediateSpecialization hxU hyU h))
 
 /-- Along a specialization `x ⤳ y` on a Cohen--Macaulay scheme, given the local dimension
 formula at a prime `𝔭` of the local ring at `y`, the negative local-ring dimension at `x` exceeds

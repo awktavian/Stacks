@@ -104,15 +104,16 @@ trivialized by `s`, with `f = φ(s^{⊗ n})` a unit of `A`,
 @[stacks 0CEH "p⁻¹(U_R) = Spec((A ⊗_k R)[x]/(xⁿ - π f)) for U = Spec A trivializing L by s, \
 with f = φ(s^{⊗ n}) a unit"]
 theorem nonempty_coverMapArrowIso (U : Z.affineOpens)
-    (b : Module.Basis PUnit.{u + 1} Γ(Z, U.1) Γ(L, U.1)) :
-    letI := (sectionsStructure f U.1).hom.toAlgebra
-    let fU : Γ(Z, U.1) := φ.hom.app U.1 ((symPowIsoTensorPower f L n).hom.app U.1 (basisPow f U b))
+    (b : Module.Basis PUnit.{u + 1} Γ(Z, U.val) Γ(L, U.val)) :
+    letI := (sectionsStructure f U.val).hom.toAlgebra
+    let fU : Γ(Z, U.val) :=
+      φ.hom.app U.val ((symPowIsoTensorPower f L n).hom.app U.val (basisPow f U b))
     IsUnit fU ∧
       Nonempty (Arrow.mk (coverMap f (symPowTrivialization f φ) (PowerSeries k)
-          PowerSeries.X ∣_ baseChangeOpen f (PowerSeries k) U.1) ≅
-        Arrow.mk (Spec.map (CommRingCat.ofHom (algebraMap (Γ(Z, U.1) ⊗[k] PowerSeries k)
+          PowerSeries.X ∣_ baseChangeOpen f (PowerSeries k) U.val) ≅
+        Arrow.mk (Spec.map (CommRingCat.ofHom (algebraMap (Γ(Z, U.val) ⊗[k] PowerSeries k)
           (chartRing k n fU (PowerSeries.X : PowerSeries k)))))) := by
-  let := (sectionsStructure f U.1).hom.toAlgebra
+  let := (sectionsStructure f U.val).hom.toAlgebra
   refine ⟨?_, ⟨coverMapArrowIso f (symPowTrivialization f φ) U b (PowerSeries k) PowerSeries.X⟩⟩
   change IsUnit (chartCoeff f (symPowTrivialization f φ) U b)
   exact isUnit_iff_exists_inv.mpr ⟨rootCoeff f (symPowTrivialization f φ) U b,
@@ -269,7 +270,7 @@ theorem le_finrank_of_semistable [IsAlgClosed k] [IsProper f] [Nonempty Z] (hn :
   obtain ⟨m, hm, hv⟩ := ramification_of_semistable f φ hn K' hss
   set R' := integralClosure (PowerSeries k) K'
   have he := addVal_algebraMap_eq_ramificationIdx (PowerSeries k) R' PowerSeries.X
-    PowerSeries.X_irreducible
+    PowerSeries.irreducible_X
   rw [hv] at he
   have he' : n * m = ramificationIdx (PowerSeries k) R' := by exact_mod_cast he
   have : IsLocalHom (algebraMap (PowerSeries k) R') := inferInstance
@@ -280,7 +281,8 @@ theorem le_finrank_of_semistable [IsAlgClosed k] [IsProper f] [Nonempty Z] (hn :
       ramificationIdx (PowerSeries k) R' := by
     have : (IsLocalRing.maximalIdeal R').LiesOver (IsLocalRing.maximalIdeal (PowerSeries k)) :=
       ⟨((IsLocalRing.isMaximal_iff _).mp
-        (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (IsLocalRing.maximalIdeal R'))).symm⟩
+        (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := PowerSeries k)
+          (IsLocalRing.maximalIdeal R'))).symm⟩
     exact (Ideal.ramificationIdx'_eq_ramificationIdx _ _
       (IsDiscreteValuationRing.not_a_field (PowerSeries k))).symm
   rw [hidx, ← he'] at hle
@@ -359,7 +361,7 @@ theorem no_universal_bound (k : Type u) [Field k] [IsAlgClosed k] (B : ℕ) :
     rw [Pi.single_eq_same] at h2
     exact one_ne_zero h2
   have hxℓ : ℓ • x = 0 := by
-    have h := (Submodule.mem_torsionBy_iff _ _).1 (e.symm (Pi.single i 1)).2
+    have h := (Submodule.mem_torsionBy_iff _ _).1 (e.symm (Pi.single i 1)).property
     rwa [natCast_zsmul] at h
   let L : Z.Modules := (Stacks.Picard.picardRepresentative Z.toRingedSpace x).obj
   have hL : SheafOfModules.IsInvertible Z.sheaf.obj Z.ringCatSheaf.property L :=

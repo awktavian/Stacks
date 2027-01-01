@@ -219,7 +219,7 @@ theorem nonempty_adicCompletion_algEquiv_multicross_iff
         Nonempty (AdicCompletion (maximalIdeal A) A ≃ₐ[k] ↥(multicross k n))) ↔
       (Ring.deltaInvariant A = numberOfBranchesOfLocalRing A - 1 ∧
         2 ≤ numberOfBranchesOfLocalRing A) := by
-  let : IsNoetherianRing A := hNagata.1
+  let : IsNoetherianRing A := hNagata.isNoetherianRing
   let : IsSepClosed (ResidueField A) :=
     IsSepClosed.of_ringEquiv (Classical.choice hres).toRingEquiv
   constructor
@@ -252,7 +252,7 @@ theorem two_le_numberOfBranches_of_deltaInvariant_eq_of_not_isRegularLocalRing
     (hsing : ¬ IsRegularLocalRing A)
     (heq : Ring.deltaInvariant A = numberOfBranchesOfLocalRing A - 1) :
     2 ≤ numberOfBranchesOfLocalRing A := by
-  let : IsNoetherianRing A := hNagata.1
+  let : IsNoetherianRing A := hNagata.isNoetherianRing
   obtain ⟨n, hcount, e, -⟩ :=
     adicCompletion_algEquiv_multicross_of_deltaInvariant_eq k A hNagata hdim hres heq
   rw [hcount]
@@ -276,7 +276,7 @@ theorem deltaInvariant_eq_zero_of_isIntegrallyClosed (A : Type v) [CommRing A] [
   have hrange :
       LinearMap.range (Algebra.linearMap A ↥(integralClosure A (FractionRing A))) = ⊤ := by
     refine LinearMap.range_eq_top.mpr fun y => ?_
-    obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff (K := FractionRing A)).mp inferInstance y.2
+    obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff (K := FractionRing A)).mp inferInstance y.property
     exact ⟨a, Subtype.ext ha⟩
   exact Module.length_eq_zero_iff.mpr (Submodule.Quotient.subsingleton_iff.mpr hrange)
 
@@ -408,7 +408,7 @@ theorem isMulticrossSingularity_iff_deltaInvariant_eq_of_not_isRegularLocalRing
   let : IsReduced (X.presheaf.stalk x) :=
     AlgebraicGeometry.isReduced_stalk_of_isReduced X x
   obtain ⟨hNagata, hres⟩ := nagata_and_residueField_of_isClosed k X x hx
-  let : IsNoetherianRing (X.presheaf.stalk x) := hNagata.1
+  let : IsNoetherianRing (X.presheaf.stalk x) := hNagata.isNoetherianRing
   have hdim : ringKrullDim (X.presheaf.stalk x) = 1 :=
     ringKrullDim_eq_one_of_not_isRegularLocalRing (X.presheaf.stalk x)
       (hX ▸ ringKrullDim_stalk_le_topologicalKrullDim x) hsing

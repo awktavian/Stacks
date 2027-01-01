@@ -483,7 +483,7 @@ section Kernel
 /-- The splitting `k = p + 2 + (k - 2 - p)` for `p : Fin (k - 1)`. -/
 private theorem fin_add_two_add_sub_eq {k : ℕ} (p : Fin (k - 1)) :
     (p : ℕ) + 2 + (k - 2 - (p : ℕ)) = k := by
-  have := p.2; omega
+  have := p.isLt; omega
 
 /-- The relator submodule of degree `k`, as the sum over the `k - 1` splittings
 `k = i + 2 + j`. -/
@@ -544,7 +544,7 @@ theorem mem_relDeg_of_mem_symSub {k : ℕ} {x : TensorAlgebra R M} (hx : x ∈ s
 pairs. -/
 def slotRelMap (k : ℕ) (p : Fin (k - 1)) :
     gradedPiece R k M →ₗ[R] gradedPiece R k M :=
-  relMap (show (p : ℕ) + 2 + (k - 2 - p) = k by have := p.2; omega)
+  relMap (show (p : ℕ) + 2 + (k - 2 - p) = k by have := p.isLt; omega)
 
 /-- The image of `altTwo` dies in the symmetric algebra. -/
 theorem algHom_altTwo (w : gradedPiece R 2 M) :
@@ -600,7 +600,7 @@ theorem ker_symQuot (k : ℕ) :
       ⨆ p : Fin (k - 1), LinearMap.range (slotRelMap (R := R) (M := M) k p) := by
   refine le_antisymm (fun t ht ↦ ?_) (iSup_le fun p ↦ ?_)
   · have ht' : (t : TensorAlgebra R M) ∈ relDeg (R := R) (M := M) k :=
-      mem_relDeg_of_mem_symSub ((symQuot_eq_zero_iff k t).1 ht) t.2
+      mem_relDeg_of_mem_symSub ((symQuot_eq_zero_iff k t).1 ht) t.property
     have hle : relDeg (R := R) (M := M) k ≤
         Submodule.map (gradedPiece R k M).subtype
           (⨆ p : Fin (k - 1), LinearMap.range (slotRelMap (R := R) (M := M) k p)) :=

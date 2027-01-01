@@ -99,28 +99,28 @@ variable {r : ℕ} {𝒜 : Type*} [Category 𝒜] [Preadditive 𝒜] [HasFiniteB
 /-- The inclusion of the factor indexed by `S` into the degree-`p` term, the product over the
 finite type `CategoryTheory.AlternatingCech.Idx r p` of subsets of cardinality `p` being a finite
 biproduct. -/
-def termι (S : Idx r p) : F.obj S.1 ⟶ term F p :=
-  biproduct.ι (fun T : Idx r p ↦ F.obj T.1) S ≫ (biproduct.isoProduct _).hom
+def termι (S : Idx r p) : F.obj S.val ⟶ term F p :=
+  biproduct.ι (fun T : Idx r p ↦ F.obj T.val) S ≫ (biproduct.isoProduct _).hom
 
 /-- The inclusion of the factor indexed by `S` followed by the projection onto it is the
 identity. -/
 @[simp, reassoc]
 theorem termι_comp_π_self (S : Idx r p) :
-    termι F S ≫ Pi.π (fun T : Idx r p ↦ F.obj T.1) S = 𝟙 _ := by
-  rw [termι, Category.assoc, biproduct.isoProduct_hom, Pi.lift_π, biproduct.ι_π_self]
+    termι F S ≫ Pi.π (fun T : Idx r p ↦ F.obj T.val) S = 𝟙 _ := by
+  rw [termι, Category.assoc, biproduct.isoProduct_hom, Pi.lift_comp_π, biproduct.ι_π_self]
 
 /-- The inclusion of the factor indexed by `S` followed by the projection onto a different
 factor `T` is zero. -/
 @[reassoc]
 theorem termι_comp_π_of_ne {S T : Idx r p} (h : S ≠ T) :
-    termι F S ≫ Pi.π (fun W : Idx r p ↦ F.obj W.1) T = 0 := by
-  rw [termι, Category.assoc, biproduct.isoProduct_hom, Pi.lift_π,
+    termι F S ≫ Pi.π (fun W : Idx r p ↦ F.obj W.val) T = 0 := by
+  rw [termι, Category.assoc, biproduct.isoProduct_hom, Pi.lift_comp_π,
     biproduct.ι_π_ne _ h]
 
 /-- The sum over all factors of projection followed by inclusion is the identity of the
 degree-`p` term. -/
 theorem π_comp_termι_sum :
-    ∑ S : Idx r p, Pi.π (fun T : Idx r p ↦ F.obj T.1) S ≫ termι F S = 𝟙 (term F p) := by
+    ∑ S : Idx r p, Pi.π (fun T : Idx r p ↦ F.obj T.val) S ≫ termι F S = 𝟙 (term F p) := by
   refine Pi.hom_ext _ _ fun T ↦ ?_
   rw [Preadditive.sum_comp, Finset.sum_eq_single T]
   · rw [Category.assoc, termι_comp_π_self, Category.comp_id, Category.id_comp]
@@ -130,12 +130,12 @@ theorem π_comp_termι_sum :
 
 /-- The morphism out of the degree-`p` term whose restriction to the factor indexed by `S` is
 `g S`. -/
-def termDesc {Z : 𝒜} (g : ∀ S : Idx r p, F.obj S.1 ⟶ Z) : term F p ⟶ Z :=
-  ∑ S : Idx r p, Pi.π (fun T : Idx r p ↦ F.obj T.1) S ≫ g S
+def termDesc {Z : 𝒜} (g : ∀ S : Idx r p, F.obj S.val ⟶ Z) : term F p ⟶ Z :=
+  ∑ S : Idx r p, Pi.π (fun T : Idx r p ↦ F.obj T.val) S ≫ g S
 
 /-- The restriction of `termDesc F g` to the factor indexed by `S` is `g S`. -/
 @[simp, reassoc]
-theorem termι_comp_termDesc {Z : 𝒜} (g : ∀ S : Idx r p, F.obj S.1 ⟶ Z) (S : Idx r p) :
+theorem termι_comp_termDesc {Z : 𝒜} (g : ∀ S : Idx r p, F.obj S.val ⟶ Z) (S : Idx r p) :
     termι F S ≫ termDesc F g = g S := by
   rw [termDesc, Preadditive.comp_sum, Finset.sum_eq_single S]
   · rw [termι_comp_π_self_assoc]
@@ -158,21 +158,21 @@ theorem term_hom_ext {Z : 𝒜} {h h' : term F p ⟶ Z}
   exact congrArg (termDesc F) (funext hyp)
 
 /-- The index `S ∪ {i}` of cardinality `p + 1`, for `i` outside `S`. -/
-abbrev insertIdx (S : Idx r p) (i : {x : Fin r // x ∉ S.1}) : Idx r (p + 1) :=
-  ⟨insert i.1 S.1, by
-    rw [Finset.card_insert_of_notMem i.2, Nat.cast_add, Nat.cast_one, S.2]⟩
+abbrev insertIdx (S : Idx r p) (i : {x : Fin r // x ∉ S.val}) : Idx r (p + 1) :=
+  ⟨insert i.val S.val, by
+    rw [Finset.card_insert_of_notMem i.property, Nat.cast_add, Nat.cast_one, S.property]⟩
 
 /-- `S` is contained in `S ∪ {i}`. -/
-theorem subset_insertIdx (S : Idx r p) (i : {x : Fin r // x ∉ S.1}) :
-    S.1 ⊆ (insertIdx S i).1 :=
-  Finset.subset_insert i.1 S.1
+theorem subset_insertIdx (S : Idx r p) (i : {x : Fin r // x ∉ S.val}) :
+    S.val ⊆ (insertIdx S i).val :=
+  Finset.subset_insert i.val S.val
 
 /-- Inserting two distinct indices outside `S` gives two distinct subsets. -/
-theorem insertIdx_injective (S : Idx r p) {i j : {x : Fin r // x ∉ S.1}}
+theorem insertIdx_injective (S : Idx r p) {i j : {x : Fin r // x ∉ S.val}}
     (h : insertIdx S i = insertIdx S j) : i = j := by
-  have hv : insert i.1 S.1 = insert j.1 S.1 := congrArg Subtype.val h
-  have hi : i.1 ∈ insert j.1 S.1 := hv ▸ Finset.mem_insert_self i.1 S.1
-  exact Subtype.ext ((Finset.mem_insert.1 hi).resolve_right i.2)
+  have hv : insert i.val S.val = insert j.val S.val := congrArg Subtype.val h
+  have hi : i.val ∈ insert j.val S.val := hv ▸ Finset.mem_insert_self i.val S.val
+  exact Subtype.ext ((Finset.mem_insert.1 hi).resolve_right i.property)
 
 variable {F}
 
@@ -181,49 +181,51 @@ the indices `i` outside `S`, of the transition map `F.obj S ⟶ F.obj (S ∪ {i}
 inclusion of the factor indexed by `S ∪ {i}`. -/
 theorem termι_comp_d (S : Idx r p) :
     termι F S ≫ d F p =
-      ∑ i : {i : Fin r // i ∉ S.1}, Cech.cechSign (insertIdx S i).1 i.1 •
+      ∑ i : {i : Fin r // i ∉ S.val}, Cech.cechSign (insertIdx S i).val i.val •
         (F.map (homOfLE (subset_insertIdx S i)) ≫ termι F (insertIdx S i)) := by
   refine Pi.hom_ext _ _ fun T ↦ ?_
   rw [Category.assoc, d_comp_pi, Preadditive.comp_sum, Preadditive.sum_comp]
-  have hleft : ∀ k : {x // x ∈ T.1}, T.erase k ≠ S →
-      termι F S ≫ (Cech.cechSign T.1 k.1 • proj F (T.erase k) (T.erase_subset k)) = 0 := by
+  have hleft : ∀ k : {x // x ∈ T.val}, T.erase k ≠ S →
+      termι F S ≫ (Cech.cechSign T.val k.val • proj F (T.erase k) (T.erase_subset k)) = 0 := by
     intro k hk
     rw [Preadditive.comp_zsmul, proj, ← Category.assoc,
       termι_comp_π_of_ne F (Ne.symm hk), zero_comp, smul_zero]
-  have hright : ∀ i : {i : Fin r // i ∉ S.1}, insertIdx S i ≠ T →
-      (Cech.cechSign (insertIdx S i).1 i.1 •
+  have hright : ∀ i : {i : Fin r // i ∉ S.val}, insertIdx S i ≠ T →
+      (Cech.cechSign (insertIdx S i).val i.val •
         (F.map (homOfLE (subset_insertIdx S i)) ≫ termι F (insertIdx S i))) ≫
-          Pi.π (fun W : Idx r (p + 1) ↦ F.obj W.1) T = 0 := by
+          Pi.π (fun W : Idx r (p + 1) ↦ F.obj W.val) T = 0 := by
     intro i hi
     rw [Preadditive.zsmul_comp, Category.assoc, termι_comp_π_of_ne F hi, comp_zero, smul_zero]
-  have herase_val : ∀ k : {x // x ∈ T.1}, T.erase k = S → T.1.erase k.1 = S.1 := fun k hS ↦ by
+  have herase_val : ∀ k : {x // x ∈ T.val},
+      T.erase k = S → T.val.erase k.val = S.val := fun k hS ↦ by
     simpa using congrArg Subtype.val hS
-  by_cases hT : ∃ i : {i : Fin r // i ∉ S.1}, insertIdx S i = T
+  by_cases hT : ∃ i : {i : Fin r // i ∉ S.val}, insertIdx S i = T
   · obtain ⟨i, rfl⟩ := hT
-    have hmem : i.1 ∈ (insertIdx S i).1 := Finset.mem_insert_self i.1 S.1
-    have herase : (insertIdx S i).erase ⟨i.1, hmem⟩ = S :=
-      Subtype.ext (by simpa using Finset.erase_insert i.2)
-    rw [Finset.sum_eq_single (⟨i.1, hmem⟩ : {x // x ∈ (insertIdx S i).1}), Finset.sum_eq_single i]
+    have hmem : i.val ∈ (insertIdx S i).val := Finset.mem_insert_self i.val S.val
+    have herase : (insertIdx S i).erase ⟨i.val, hmem⟩ = S :=
+      Subtype.ext (by simpa using Finset.erase_insert i.property)
+    rw [Finset.sum_eq_single (⟨i.val, hmem⟩ : {x // x ∈ (insertIdx S i).val}),
+        Finset.sum_eq_single i]
     · rw [Preadditive.zsmul_comp, Category.assoc, termι_comp_π_self, Category.comp_id,
         Preadditive.comp_zsmul]
-      refine congrArg (fun x ↦ Cech.cechSign (insertIdx S i).1 i.1 • x) ?_
+      refine congrArg (fun x ↦ Cech.cechSign (insertIdx S i).val i.val • x) ?_
       rw [proj_congr F herase (h' := subset_insertIdx S i), proj, ← Category.assoc,
         termι_comp_π_self, Category.id_comp]
     · exact fun j _ hj ↦ hright j fun h ↦ hj (insertIdx_injective S h)
     · exact fun h ↦ absurd (Finset.mem_univ i) h
     · refine fun k _ hk ↦ hleft k fun hS ↦ hk (Subtype.ext ?_)
       by_contra hki
-      have hmem' : i.1 ∈ (insertIdx S i).1.erase k.1 :=
-        Finset.mem_erase.2 ⟨fun h ↦ hki h.symm, Finset.mem_insert_self i.1 S.1⟩
+      have hmem' : i.val ∈ (insertIdx S i).val.erase k.val :=
+        Finset.mem_erase.2 ⟨fun h ↦ hki h.symm, Finset.mem_insert_self i.val S.val⟩
       rw [herase_val k hS] at hmem'
-      exact i.2 hmem'
+      exact i.property hmem'
     · exact fun h ↦ absurd (Finset.mem_attach _ _) h
   · refine Eq.trans (Finset.sum_eq_zero fun k _ ↦ hleft k ?_)
       (Finset.sum_eq_zero fun i _ ↦ hright i ?_).symm
     · intro hS
       have hv := herase_val k hS
-      exact hT ⟨⟨k.1, hv ▸ Finset.notMem_erase k.1 T.1⟩,
-        Subtype.ext (by simpa [hv] using Finset.insert_erase k.2)⟩
+      exact hT ⟨⟨k.val, hv ▸ Finset.notMem_erase k.val T.val⟩,
+        Subtype.ext (by simpa [hv] using Finset.insert_erase k.property)⟩
     · exact fun h ↦ hT ⟨i, h⟩
 
 end CategoryTheory.AlternatingCech
@@ -248,7 +250,7 @@ def moduleGlobalSectionsOverSectionsEquiv
   right_inv s := M.unitHomEquiv.apply_symm_apply s
   map_add' _ _ := rfl
   map_smul' a f := Subtype.ext <| funext fun U ↦
-    (f.val.app U).hom.map_smul ((ρ a).1 U)
+    (f.val.app U).hom.map_smul ((ρ a).val U)
       (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U)
 
 /-- The natural isomorphism between `AlgebraicGeometry.RingedSite.moduleGlobalSectionsOver`,

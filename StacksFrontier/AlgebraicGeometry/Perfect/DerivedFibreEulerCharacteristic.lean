@@ -385,7 +385,7 @@ public theorem isLocallyConstant_chiDerivedFibre (X : Scheme.{u})
     exact ⟨K, hK, ⟨w ≪≫ eModel⟩⟩
   obtain ⟨c, hc⟩ :=
     exists_chiDerivedFibre_eq_of_bounded_finiteFree V.toScheme P hbounded hfree hpcV
-  refine ⟨V, V.2, hxi, fun y hy => ?_⟩
+  refine ⟨V, V.is_open', hxi, fun y hy => ?_⟩
   have key (z : X) (hz : z ∈ V) :
       chiDerivedFibre X (DerivedCategory.Q.obj E₀) hpc0 z = c := by
     have hbase := congrFun

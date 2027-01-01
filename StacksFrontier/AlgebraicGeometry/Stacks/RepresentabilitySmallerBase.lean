@@ -49,28 +49,28 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (V : BigFppf
 /-- The restriction to `V` of the presheaf of points of `V` as a scheme over `S` is an algebraic
 space over `V`. -/
 theorem isAlgebraicSpace_relocalizeRestrict_yoneda :
-    IsAlgebraicSpace B V.left.1 V.left.2
+    IsAlgebraicSpace B V.left.obj V.left.property
       ((OverShriek.relocalizeRestrict V.hom).obj (yoneda.obj V)) := by
   have _ : HasPullbacks B.Schemes := inferInstance
-  exact isAlgebraicSpace_of_iso B V.left.1 V.left.2
+  exact isAlgebraicSpace_of_iso B V.left.obj V.left.property
     (OverShriek.restrictYonedaIso V.hom V).symm
-    (isAlgebraicSpace_yoneda B V.left.1 V.left.2 ((Over.pullback V.hom).obj V))
+    (isAlgebraicSpace_yoneda B V.left.obj V.left.property ((Over.pullback V.hom).obj V))
 
-variable {𝒟 : Type u₂} [Category.{v₂} 𝒟] (q : 𝒟 ⥤ BigFppfOver B V.left.1 V.left.2)
+variable {𝒟 : Type u₂} [Category.{v₂} 𝒟] (q : 𝒟 ⥤ BigFppfOver B V.left.obj V.left.property)
 
 /-- **Representability over `V` gives representability over `S`.** A category over the big fppf
 site of `V` which is equivalent there to the category of elements of an algebraic space over `V`
 is, viewed over the big fppf site of `S`, equivalent there to the category of elements of an
 algebraic space over `S`. -/
 theorem exists_isAlgebraicSpace_equivalenceOver_comp_overMap
-    {F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B V.left.1 V.left.2 F)
+    {F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B V.left.obj V.left.property F)
     (e : StacksRepresentableCFG.EquivalenceOver q (discreteProjection F)) :
     ∃ G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u, IsAlgebraicSpace B S hS G ∧
       Nonempty (StacksRepresentableCFG.EquivalenceOver (q ⋙ Over.map V.hom)
         (discreteProjection G)) :=
   ⟨(OverShriek.relocalizePresheafFunctor V.hom).obj F,
-    isAlgebraicSpace_viewOver B V.left.1 S V.left.2 hS V.hom F hF,
+    isAlgebraicSpace_viewOver B V.left.obj S V.left.property hS V.hom F hF,
     ⟨(e.compRight (Over.map V.hom)).trans (relocalizeElementsEquivalenceOver V.hom F)⟩⟩
 
 /-- **Representability over `S` gives representability over `V`.** If a category fibred in
@@ -81,15 +81,15 @@ theorem exists_isAlgebraicSpace_equivalenceOver_of_comp_overMap
     (hqf : q.IsFiberedInGroupoids)
     {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hG : IsAlgebraicSpace B S hS G)
     (e : StacksRepresentableCFG.EquivalenceOver (q ⋙ Over.map V.hom) (discreteProjection G)) :
-    ∃ F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B V.left.1 V.left.2 F ∧
+    ∃ F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B V.left.obj V.left.property F ∧
         Nonempty (StacksRepresentableCFG.EquivalenceOver q (discreteProjection F)) := by
   obtain ⟨F, τ, ι, π, ρ, hpb, hE⟩ :=
     exists_isPullback_nonempty_equivalenceOver_of_comp_overMap V.hom q hqf e
   have hH := isAlgebraicSpace_relocalizeRestrict_yoneda B S hS V
   exact ⟨F, isAlgebraicSpace_of_isPullback
-    (isAlgebraicSpace_relocalizeRestrict B V.left.1 S V.left.2 hS V.hom G hG)
-    (isAlgebraicSpace_yoneda B V.left.1 V.left.2 (Over.mk (𝟙 V.left)))
+    (isAlgebraicSpace_relocalizeRestrict B V.left.obj S V.left.property hS V.hom G hG)
+    (isAlgebraicSpace_yoneda B V.left.obj V.left.property (Over.mk (𝟙 V.left)))
     hH.isSheaf hH.diagonal_representable hpb, hE⟩
 
 /-- **Representability by an algebraic space does not depend on the base.** A category fibred in
@@ -97,8 +97,8 @@ groupoids over the big fppf site of `V` is equivalent there to the category of e
 algebraic space over `V` exactly when, viewed over the big fppf site of `S`, it is equivalent
 there to the category of elements of an algebraic space over `S`. -/
 theorem exists_isAlgebraicSpace_equivalenceOver_comp_overMap_iff (hqf : q.IsFiberedInGroupoids) :
-    (∃ F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u,
-        IsAlgebraicSpace B V.left.1 V.left.2 F ∧
+    (∃ F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u,
+        IsAlgebraicSpace B V.left.obj V.left.property F ∧
           Nonempty (StacksRepresentableCFG.EquivalenceOver q (discreteProjection F))) ↔
       ∃ G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u, IsAlgebraicSpace B S hS G ∧
         Nonempty (StacksRepresentableCFG.EquivalenceOver (q ⋙ Over.map V.hom)

@@ -211,8 +211,8 @@ variable {X : AlgebraicSpaces B S hS}
 identity chart morphism is the identity.**  The two sides have the same type because the direct
 image along `chartSchemeMap (𝟙 V) = 𝟙 (chartScheme V)` is the identity functor, by
 `Stacks.AffineAlgebraEquivalence.algebraPushforward_id`'s ring-level counterpart. -/
-theorem chartOpensPushforwardTransition_id (V : SmallEtale B S hS X.1)
-    (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) :
+theorem chartOpensPushforwardTransition_id (V : SmallEtale B S hS X.obj)
+    (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) :
     (chartOpensPushforwardTransition B S hS (𝟙 V)).app A = 𝟙 _ := by
   apply Sheaf.hom_ext
   apply NatTrans.ext
@@ -228,9 +228,9 @@ direct image along `chartSchemeMap g` of the inner one.
 On sections over a Zariski open `O` of the largest chart both sides are the restriction map of
 `A` along `AlgebraicGeometry.Space.chartOpensRestrict`, and the law is
 `AlgebraicGeometry.Space.chartOpensRestrict_comp` carried through the presheaf. -/
-theorem chartOpensPushforwardTransition_comp {V W Z : SmallEtale B S hS X.1}
+theorem chartOpensPushforwardTransition_comp {V W Z : SmallEtale B S hS X.obj}
     (h : Z ⟶ W) (g : W ⟶ V)
-    (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) :
+    (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) :
     (chartOpensPushforwardTransition B S hS (h ≫ g)).app A =
       (chartOpensPushforwardTransition B S hS g).app A ≫
         (TopCat.Sheaf.pushforward CommRingCat.{u} (chartSchemeMap g).base).map
@@ -252,7 +252,7 @@ The statement typechecks with no transport because the direct image of algebra s
 `AlgebraicGeometry.Space.chartSchemeMap_id` and
 `Stacks.AffineAlgebraEquivalence.algebraPushforward_id`. -/
 theorem AlgebraSheaf.restrictToChartSchemeTransition_id
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj) :
     A.restrictToChartSchemeTransition B S hS (𝟙 V) = 𝟙 _ := by
   apply Under.UnderMorphism.ext
   exact chartOpensPushforwardTransition_id B S hS V A.right
@@ -271,7 +271,7 @@ of anything: `AlgebraicGeometry.Space.chartSchemeMap_comp` and
 notes of this file, which correct the note of
 `StacksFrontier.AlgebraicGeometry.Spaces.AlgebraSheafChartTransition` on this point. -/
 theorem AlgebraSheaf.restrictToChartSchemeTransition_comp
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) {V W Z : SmallEtale B S hS X.1}
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) {V W Z : SmallEtale B S hS X.obj}
     (h : Z ⟶ W) (g : W ⟶ V) :
     A.restrictToChartSchemeTransition B S hS (h ≫ g) =
       A.restrictToChartSchemeTransition B S hS g ≫
@@ -282,7 +282,7 @@ theorem AlgebraSheaf.restrictToChartSchemeTransition_comp
 
 /-- The first cocycle law for the natural-transformation form of the transition, which is the
 shape glueing data consumes. -/
-theorem AlgebraSheaf.restrictToChartSchemeTransitionNatTrans_id (V : SmallEtale B S hS X.1) :
+theorem AlgebraSheaf.restrictToChartSchemeTransitionNatTrans_id (V : SmallEtale B S hS X.obj) :
     AlgebraSheaf.restrictToChartSchemeTransitionNatTrans B S hS (𝟙 V) = 𝟙 _ :=
   NatTrans.ext (funext fun A => AlgebraSheaf.restrictToChartSchemeTransition_id B S hS A V)
 

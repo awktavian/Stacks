@@ -74,8 +74,8 @@ private theorem formallySmooth_residueField_genericPoint {k : Type u} [Field k] 
   let _ : Algebra k X.functionField :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ pX.appTop ≫ X.germToFunctionField ⊤).hom.toAlgebra
   have _ : Algebra.FormallySmooth k X.functionField :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension k X.functionField).mpr
-      ((geometricallyReduced_iff_isSeparableExtension_functionField pX).mp hgeom)
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable k X.functionField).mpr
+      ((geometricallyReduced_iff_isTranscendentalSeparable_functionField pX).mp hgeom)
   exact Algebra.FormallySmooth.of_equiv
     (AlgEquiv.ofRingEquiv (f := genericResidueEquiv X) (fun _ => rfl))
 

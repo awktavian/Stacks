@@ -30,6 +30,14 @@ modules flat over the base ring, for which the comparison of Stacks 065Z is comp
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance]
+  AlgebraicGeometry.Space.pullbackModules_representedSpaceMap_preservesZeroMorphisms
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -65,11 +73,6 @@ theorem comp_eq_of_comparisons {D : Type*} [Category* D] {A B C E A₁ A₂ E' A
 end Stacks.CategoryTheory.BaseChange
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -285,7 +288,7 @@ cartesian square. -/
 theorem affineChartwiseBaseChange_pullbackQComparison (sq : IsPullback g' f' f g)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) (b : ℤ)
     [G.IsStrictlyLE b] (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) :
     AffineChartwiseBaseChange B S hS f g f' g' sq.w (DerivedCategory.Q.obj G) _
       (smallEtaleDerivedPullbackQComparison g' G) := by
   constructor
@@ -388,7 +391,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_isFlatOver
     (hfqs : IsQuasiSeparated B S hS f.hom)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) :
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' sq.w (DerivedCategory.Q.obj G) _
       (smallEtaleDerivedPullbackQComparison g' G)) := by
   obtain ⟨b, hb⟩ := hGb
@@ -408,7 +411,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_modulePullbackQComparison_of_isFla
     (hfqs : IsQuasiSeparated B S hS f.hom)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) :
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' sq.w (DerivedCategory.Q.obj G) _
       (smallEtaleDerivedModulePullbackQComparison g' G)) := by
   have h := isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_isFlatOver B S hS sq hfqc

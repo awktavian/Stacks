@@ -267,10 +267,11 @@ instance axesToPuncturedPlane_isClosedImmersion :
   · rintro _ ⟨_, ⟨z, rfl⟩, rfl⟩
     exact hmemC _ (axesToPuncturedPlane_mem_zeroLocus k z)
   · intro p hp
-    have hd : p.1 ∈ pinchingAffineOpen k := pinchingDenominator_notMem k p.1 p.2 (hCmem p hp)
-    refine ⟨(pinchingChartIso k).hom ⟨p.1, hd⟩, ?_⟩
+    have hd : p.val ∈ pinchingAffineOpen k :=
+      pinchingDenominator_notMem k p.val p.property (hCmem p hp)
+    refine ⟨(pinchingChartIso k).hom ⟨p.val, hd⟩, ?_⟩
     have heq := Scheme.Hom.comp_apply (pinchingChartIso k).hom (pinchingChartIso k).inv
-      ⟨p.1, hd⟩
+      ⟨p.val, hd⟩
     rw [Iso.hom_inv_id] at heq
     change pinchingChart k _ = p
     rw [pinchingChart, Scheme.Hom.comp_apply]

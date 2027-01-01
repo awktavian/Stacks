@@ -117,8 +117,8 @@ variable (r) in
 `h_{ℙⁿ_T} ≅ X_T`, read on the small étale site of the scheme `ℙⁿ_T`, restrict to its Zariski
 site. -/
 abbrev siteReading (T : Space.SchemesOver (quotSituation B n r).Y) :
-    Space.Modules.{u, u} B integerBase B.contains_integerBase ((quotSituation B n r).space T).1
-        ((quotSituation B n r).space T).2 ⥤
+    Space.Modules.{u, u} B integerBase B.contains_integerBase ((quotSituation B n r).space T).obj
+        ((quotSituation B n r).space T).property ⥤
       ((𝒯).obj (projectiveSite B n T.left)).Modules :=
   (siteSpaceEquivalence r T).symm.inverse ⋙
     ((Space.representedSpaceModulesEquivalence B integerBase B.contains_integerBase
@@ -128,8 +128,9 @@ abbrev siteReading (T : Space.SchemesOver (quotSituation B n r).Y) :
 
 /-- The counit of the reading adjunction is invertible at a quasi-coherent module. -/
 theorem isIso_siteReadingAdjunction_counit_app (T : Space.SchemesOver (quotSituation B n r).Y)
-    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase ((quotSituation B n r).space T).1
-        ((quotSituation B n r).space T).2) (hA : A.IsQuasicoherentOnSite) :
+    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase
+        ((quotSituation B n r).space T).obj
+        ((quotSituation B n r).space T).property) (hA : A.IsQuasicoherentOnSite) :
     IsIso (((zariskiAdjunction B (projectiveSite B n T.left)).comp
       (siteSpaceEquivalence r T).symm.toAdjunction).counit.app A) := by
   have hA' := Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B integerBase
@@ -149,8 +150,9 @@ theorem isIso_siteReadingAdjunction_unit_app (T : Space.SchemesOver (quotSituati
 
 /-- The reading of a quasi-coherent module is quasi-coherent. -/
 theorem isQuasicoherent_siteReading_obj (T : Space.SchemesOver (quotSituation B n r).Y)
-    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase ((quotSituation B n r).space T).1
-        ((quotSituation B n r).space T).2) (hA : A.IsQuasicoherentOnSite) :
+    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase
+        ((quotSituation B n r).space T).obj
+        ((quotSituation B n r).space T).property) (hA : A.IsQuasicoherentOnSite) :
     SheafOfModules.IsQuasicoherent ((siteReading r T).obj A) :=
   _root_.AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule
     (associatedBigEtaleSite B) _ _ _

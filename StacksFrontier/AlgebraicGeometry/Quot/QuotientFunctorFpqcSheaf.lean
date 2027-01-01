@@ -61,6 +61,8 @@ Stacks 060V (`AlgebraicGeometry.Space.finitePresentationOnSiteDescendsAlongFpqcC
 * [Stacks Project, Tag 060V](https://stacks.math.columbia.edu/tag/060V)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -132,7 +134,7 @@ theorem exists_mem_quotients_quotientPullback_eq
   refine (isFlatOver_iff_forall_isFlatOverAtPoint B S hS (D.projection T) _ hK₀).2 fun y ↦ ?_
   obtain ⟨i, x, rfl⟩ := (isJointlySurjective_iff B S hS _ _).1
     (isJointlySurjective_of_isFpqcCovering B S hS _ hcov) y
-  have hflat : IsFlatOver B S hS (D.space (U i)).2 (D.projection (U i)).hom
+  have hflat : IsFlatOver B S hS (D.space (U i)).property (D.projection (U i)).hom
       ((modulePullback B S hS (c i)).obj (cokernel K₀.arrow)) := by
     have h := (hK i).2
     rw [← hres i] at h
@@ -177,17 +179,17 @@ theorem isSheafFor_quotientsFunctor_of_isFpqcCovering
     Presieve.IsSheafFor D.quotientsFunctor (Presieve.ofArrows U g) := by
   intro x hx
   set s := D.toHomSituation
-  set K : ∀ i, Subobject (D.baseChangeModule (U i)) := fun i ↦ (x (g i) ⟨i⟩).1
+  set K : ∀ i, Subobject (D.baseChangeModule (U i)) := fun i ↦ (x (g i) ⟨i⟩).val
   have key : ∀ i j, D.quotientPullback (s.overlapTestFst (g i) (g j)) (K i) =
       D.quotientPullback (s.overlapTestSnd (g i) (g j)) (K j) := fun i j ↦
     congrArg Subtype.val (hx (s.overlapTestFst (g i) (g j)) (s.overlapTestSnd (g i) (g j))
       ⟨i⟩ ⟨j⟩ (s.overlapTest_condition (g i) (g j)))
   obtain ⟨K₀, hK₀, hres⟩ :=
-    D.exists_mem_quotients_quotientPullback_eq g hg K (fun i ↦ (x (g i) ⟨i⟩).2) key
+    D.exists_mem_quotients_quotientPullback_eq g hg K (fun i ↦ (x (g i) ⟨i⟩).property) key
   refine ⟨⟨K₀, hK₀⟩, ?_, fun t ht ↦ Subtype.ext ?_⟩
   · rintro _ _ ⟨i⟩
     exact Subtype.ext (hres i)
-  · exact D.eq_of_quotientPullback_eq g hg t.2 hK₀ fun i ↦
+  · exact D.eq_of_quotientPullback_eq g hg t.property hK₀ fun i ↦
       (congrArg Subtype.val (ht (g i) ⟨i⟩)).trans (hres i).symm
 
 /-- In Situation 082M the finite-presentation subfunctor of the functor of quotients satisfies
@@ -200,19 +202,20 @@ theorem isSheafFor_finitePresentationQuotientsFunctor_of_isFpqcCovering
     Presieve.IsSheafFor D.finitePresentationQuotientsFunctor (Presieve.ofArrows U g) := by
   intro x hx
   set s := D.toHomSituation
-  set K : ∀ i, Subobject (D.baseChangeModule (U i)) := fun i ↦ (x (g i) ⟨i⟩).1
+  set K : ∀ i, Subobject (D.baseChangeModule (U i)) := fun i ↦ (x (g i) ⟨i⟩).val
   have key : ∀ i j, D.quotientPullback (s.overlapTestFst (g i) (g j)) (K i) =
       D.quotientPullback (s.overlapTestSnd (g i) (g j)) (K j) := fun i j ↦
     congrArg Subtype.val (hx (s.overlapTestFst (g i) (g j)) (s.overlapTestSnd (g i) (g j))
       ⟨i⟩ ⟨j⟩ (s.overlapTest_condition (g i) (g j)))
   obtain ⟨K₀, hK₀, hres⟩ :=
-    D.exists_mem_quotients_quotientPullback_eq g hg K (fun i ↦ (x (g i) ⟨i⟩).2.1) key
+    D.exists_mem_quotients_quotientPullback_eq g hg K (fun i ↦ (x (g i) ⟨i⟩).property.1) key
   have hfp : (D.quotientModule T K₀).IsFinitePresentationOnSite :=
-    D.isFinitePresentationOnSite_of_quotientPullback g hg hK₀ fun i ↦ hres i ▸ (x (g i) ⟨i⟩).2.2
+    D.isFinitePresentationOnSite_of_quotientPullback g hg hK₀ fun i ↦ hres i ▸ (x (g i)
+        ⟨i⟩).property.2
   refine ⟨⟨K₀, hK₀, hfp⟩, ?_, fun t ht ↦ Subtype.ext ?_⟩
   · rintro _ _ ⟨i⟩
     exact Subtype.ext (hres i)
-  · exact D.eq_of_quotientPullback_eq g hg t.2.1 hK₀ fun i ↦
+  · exact D.eq_of_quotientPullback_eq g hg t.property.1 hK₀ fun i ↦
       (congrArg Subtype.val (ht (g i) ⟨i⟩)).trans (hres i).symm
 
 end QuotientSituation

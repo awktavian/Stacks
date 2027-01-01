@@ -106,9 +106,9 @@ theorem MonoidExtensionByNat.diagonalTensorCentralizerTrace_eq
   let v : Module.End Λ[H] (asModuleNC σH) :=
     (MonoidExtensionByNat.centralizerEndomorphism E σ γ).val
   have hu : ∀ p : P, u p = ρ γ p :=
-    (MonoidExtensionByNat.centralizerEndomorphism E ρ γ).2
+    (MonoidExtensionByNat.centralizerEndomorphism E ρ γ).property
   have hv : ∀ m : M, v m = σ γ m :=
-    (MonoidExtensionByNat.centralizerEndomorphism E σ γ).2
+    (MonoidExtensionByNat.centralizerEndomorphism E σ γ).property
   let := diagonalAction_module_finite ρH σH
   let := diagonalAction_module_projective ρH σH
   have h := groupTrace_diagonalTensorEndomorphism ρH σH u v
@@ -117,24 +117,24 @@ theorem MonoidExtensionByNat.diagonalTensorCentralizerTrace_eq
   have hcent : groupTrace A H (asModuleNC ρH) u = E.centralizerTrace ρ γ := rfl
   have hpointwise : ∀ z : diagonalTensorProduct A Λ P M,
       Representation.tprodAlgebra ρ σ γ z =
-        (diagonalTensorEndomorphism ρH σH u v).1 z := by
+        (diagonalTensorEndomorphism ρH σH u v).val z := by
     intro z
     induction z using TensorProduct.inductionOn with
     | tmul p m =>
-        rw [(diagonalTensorEndomorphism ρH σH u v).2 p m,
+        rw [(diagonalTensorEndomorphism ρH σH u v).property p m,
           Representation.tprodAlgebra_apply_tmul, hu, hv]
     | add x y hx hy =>
         exact (map_add (Representation.tprodAlgebra ρ σ γ) x y).trans
           ((congrArg₂ (· + ·) hx hy).trans
-            (map_add (diagonalTensorEndomorphism ρH σH u v).1 x y).symm)
+            (map_add (diagonalTensorEndomorphism ρH σH u v).val x y).symm)
   have htensor :
       ((MonoidExtensionByNat.centralizerEndomorphism E
           (Representation.tprodAlgebra ρ σ) γ).val :
         Module.End Λ[H] (asModuleNC (Representation.tprodAlgebra ρH σH))) =
-        (diagonalTensorEndomorphism ρH σH u v).1 :=
+        (diagonalTensorEndomorphism ρH σH u v).val :=
     LinearMap.ext fun z =>
       ((MonoidExtensionByNat.centralizerEndomorphism E
-        (Representation.tprodAlgebra ρ σ) γ).2 z).trans (hpointwise z)
+        (Representation.tprodAlgebra ρ σ) γ).property z).trans (hpointwise z)
   calc E.diagonalTensorCentralizerTrace ρ σ γ
       = diagonalTensorGroupTrace ρH σH u v :=
         congrArg

@@ -148,8 +148,9 @@ private theorem isConservativeFamilyOfPoints_id {C : Type u} [Category.{v} C]
     (J : GrothendieckTopology C) (hJ : J.HasConservativeFamily.{w}) :
     (ObjectProperty.ofObj (id : J.Point.{w} → J.Point.{w})).IsConservativeFamilyOfPoints := by
   obtain ⟨S, hS⟩ := hJ
-  refine (GrothendieckTopology.isConservativeFamily_iff_ofObj _).1 (fun φ hφ => hS φ ?_)
-  exact fun q => hφ q.1
+  refine (GrothendieckTopology.isConservativeFamilyOfPoints_ofObj_iff _).2 fun φ hφ => ?_
+  rw [hS.jointlyReflectIsomorphisms_type.isIso_iff]
+  exact fun q => hφ q.obj
 
 /-! ### Stacks 0DJJ -/
 

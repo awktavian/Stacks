@@ -160,7 +160,7 @@ private lemma subsingleton_zExt_kernel
 /-- The module-valued functor of a finite free module is a projective object, so the extension
 groups out of it vanish in positive degrees. -/
 private lemma subsingleton_zExt_moduleExtension_finiteFreeModule {A : Type u} [CommRing A]
-    (k : ℕ) (Z : ModuleValuedFunctor.{max u v w, v} A) (i : ℤ) (hi : 0 < i) :
+    (k : ℕ) (Z : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (i : ℤ) (hi : 0 < i) :
     Subsingleton (Abelian.zExt
       (moduleExtension.{max u v w, v} A (finiteFreeModule.{max u v w} A k)) Z i) := by
   have : Module.Projective A (finiteFreeModule.{max u v w} A k) := by
@@ -181,7 +181,7 @@ this tag itself. The source derives Tag 06ZG from Tag 06ZA, which is false as \
 stated and is refuted by \
 `AdequateFunctor.not_forall_hasRightExactTangentFunctor_of_injective`."]
 public theorem subsingleton_zExt_of_isLinearlyAdequate {A : Type u} [CommRing A]
-    (L : ModuleValuedFunctor.{max u v w, v} A) (hL : IsLinearlyAdequate (𝟭 _) L)
+    (L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (hL : IsLinearlyAdequate (𝟭 _) L)
     (M : ModuleCat.{max u v w} A)
     (hM : ∀ P : ModuleCat.{max u v w} A, Module.FinitePresentation A P → ∀ j : ℤ, 0 < j →
       Subsingleton (Abelian.zExt (moduleExtension.{max u v w, v} A P)

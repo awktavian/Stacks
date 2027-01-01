@@ -92,7 +92,7 @@ member of the family over `s`. -/
 theorem familyCoeff_fiberι (f : X ⟶ S) [LocallyOfFiniteType f] (r : ℕ)
     (α : FamilyOfCycles f r) (s : S) (x : f.fiber s) :
     familyCoeff f r α (f.fiberι s x) = (α s : AlgebraicCycle (f.fiber s) ℤ) x := by
-  have hs : f (f.fiberι s x) = s := (f.fiberHomeo s x).2
+  have hs : f (f.fiberι s x) = s := (f.fiberHomeo s x).property
   generalize hy : f.fiberι s x = y at hs ⊢
   subst s
   have hx : f.asFiber y = x := by

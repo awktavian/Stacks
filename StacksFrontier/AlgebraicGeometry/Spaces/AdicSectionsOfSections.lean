@@ -109,7 +109,7 @@ def adicSectionsOfSections (K : Modules.{u, m} B S hS F hF) (σ : K.sections) :
 /-- The components of `adicSectionsOfSections`. -/
 @[simp]
 theorem adicSectionsOfSections_coe (K : Modules.{u, m} B S hS F hF) (σ : K.sections) (n : ℕ) :
-    (adicSectionsOfSections B S hS F hF 𝓘 K σ).1 n =
+    (adicSectionsOfSections B S hS F hF 𝓘 K σ).val n =
       SheafOfModules.sectionsMap (smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1) K) σ :=
   rfl
 
@@ -122,7 +122,7 @@ theorem adicSectionsMap_adicSectionsOfSections {K K' : Modules.{u, m} B S hS F h
         (adicSectionsOfSections B S hS F hF 𝓘 K σ) =
       adicSectionsOfSections B S hS F hF 𝓘 K' (SheafOfModules.sectionsMap g σ) := by
   refine Subtype.ext (funext fun n => ?_)
-  show SheafOfModules.sectionsMap _ (SheafOfModules.sectionsMap _ σ) =
+  change SheafOfModules.sectionsMap _ (SheafOfModules.sectionsMap _ σ) =
     SheafOfModules.sectionsMap _ (SheafOfModules.sectionsMap _ σ)
   rw [← SheafOfModules.sectionsMap_comp, ← SheafOfModules.sectionsMap_comp,
     smallEtaleAdicQuotientProjection_comp_mapOfHom]
@@ -143,10 +143,10 @@ theorem adicSectionsMap_mapOfHom_comp {K K' K'' : Modules.{u, m} B S hS F hF} (g
         (fun n => smallEtaleAdicQuotientTransition_comp_mapOfHom B S hS F hF 𝓘 (n + 1)
           (g ≫ g')) s := by
   refine Subtype.ext (funext fun n => ?_)
-  show SheafOfModules.sectionsMap _ (SheafOfModules.sectionsMap _ _) =
+  change SheafOfModules.sectionsMap _ (SheafOfModules.sectionsMap _ _) =
     SheafOfModules.sectionsMap _ _
   rw [← SheafOfModules.sectionsMap_comp]
-  exact congrArg (fun k => SheafOfModules.sectionsMap k (s.1 n))
+  exact congrArg (fun k => SheafOfModules.sectionsMap k (s.val n))
     (smallEtaleAdicQuotientMapOfModuleHom_comp B S hS F hF 𝓘 (n + 1) g g').symm
 
 /-- The action on the limits of the sections of the maps induced by the identity of `K` is the
@@ -159,8 +159,8 @@ theorem adicSectionsMap_mapOfHom_id (K : Modules.{u, m} B S hS F hF)
         (fun n => smallEtaleAdicQuotientTransition_comp_mapOfHom B S hS F hF 𝓘 (n + 1) (𝟙 K))
         s = s := by
   refine Subtype.ext (funext fun n => ?_)
-  show SheafOfModules.sectionsMap _ _ = _
-  exact (congrArg (fun k => SheafOfModules.sectionsMap k (s.1 n))
+  change SheafOfModules.sectionsMap _ _ = _
+  exact (congrArg (fun k => SheafOfModules.sectionsMap k (s.val n))
     (smallEtaleAdicQuotientMapOfModuleHom_id B S hS F hF 𝓘 (n + 1) K)).trans
       (SheafOfModules.sectionsMap_id _)
 

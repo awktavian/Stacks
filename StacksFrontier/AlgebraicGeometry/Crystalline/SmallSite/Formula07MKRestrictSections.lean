@@ -51,10 +51,12 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 
 ## What is and is not proved
 
-(07MK) is **not** proved and no `@[stacks]` attribute is placed.  What is proved is an
+No `@[stacks]` attribute is placed here; (07MK) is proved in
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Formula07MKProof.lean`
+by another route, which does not use this file.  What is proved here is an
 identification of two global sections functors; nothing here is an assertion of the source.
 
-In particular the base case of (07MK) is still **not** natural in the open `W`.  This file
+This file does not make the base case of (07MK) natural in the open `W`; it
 supplies the last *ingredient* the module documentation of `Formula07MKBaseCase.lean` names —
 the two sides of that base case at `W` are now known to be the same group — but it does not
 assemble the resulting family into a morphism of sheaves on the small Zariski site of `T'`: that
@@ -71,6 +73,16 @@ input for that is `...smallExtendEquivalence` of
 * [Stacks Project, Tag 07KL](https://stacks.math.columbia.edu/tag/07KL)
 * [Stacks Project, Tag 07MJ](https://stacks.math.columbia.edu/tag/07MJ)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
 
 @[expose] public section
 
@@ -211,7 +223,8 @@ naturally in the abelian sheaf on `Cris(U_W/T_W)`, for `g⁻¹` restriction alon
 `Crystalline.GlobalCrystallineSituation.pullbackSituationRestrictEquivalence`.
 
 This is the identification the module documentation of
-`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Formula07MKBaseCase.lean` records as missing:
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Formula07MKBaseCase.lean` records as
+missing:
 the left-hand side of the base case of the displayed equation (07MK) of [Stacks, Tag 07MJ] read
 at `W` is `Γ(Cris(U_W/T_W), F_{U_W})` by
 `...crisDirectImageSectionsNatIsoRightSideTop` applied to `(U', T', δ')|_W`, and this says that

@@ -57,6 +57,10 @@ All in the namespace `Stacks.Cohomology.HigherDirectImage`.
 * [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace AlgebraicGeometry
@@ -377,7 +381,7 @@ theorem derivedPushforwardHomologyRestrictIso_shift
             ((derivedPushforwardRestrictIso f V).hom.app L) := by
     intro k L
     simp [derivedPushforwardHomologyRestrictIso]
-  rw [e₁, e₁]
+  simp only [e₁]
   exact Functor.shiftSequence_comparison_shift (totalDerivedPushforward f)
     (derivedModuleRestriction Y V) (derivedModuleRestriction X (preimageOpen f V))
     (totalDerivedPushforward (restrictedMorphism f V)) (derivedPushforwardRestrictIso f V)

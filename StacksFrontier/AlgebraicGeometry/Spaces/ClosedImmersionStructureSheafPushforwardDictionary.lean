@@ -51,6 +51,11 @@ inclusion of subfunctors on the nose.
 * [Stacks Project, Tag 05VV](https://stacks.math.columbia.edu/tag/05VV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,7 +69,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The sequence `𝓘 ⟶ 𝒪_X ⟶ i_*𝒪_Z` of a morphism `i : Z ⟶ X` of algebraic spaces, with the
 kernel of the canonical map in the left-hand spot. -/
-def pushforwardStructureShortComplex (i : Z ⟶ X) : ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
+def pushforwardStructureShortComplex (i : Z ⟶
+    X) : ShortComplex (Modules.{u, u} B S hS X.obj X.property) :=
   ShortComplex.mk (SheafOfModules.Submodule.ker (pushforwardStructureProjection B S hS i)).ι
     (pushforwardStructureProjection B S hS i)
     (SheafOfModules.Submodule.ker_ι_comp (pushforwardStructureProjection B S hS i))
@@ -90,9 +96,9 @@ theorem isFinitePresentation_of_isFinitePresentationOnSite_structureSheafPushfor
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
     (h : (structureSheafPushforward B S hS i).IsFinitePresentationOnSite) :
     IsFinitePresentation B S hS i.hom := by
-  have : ∀ (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
+  have : ∀ (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
       (N : _root_.SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).over U)),
+        (smallEtaleRingedSite B S hS X.obj X.property).O).over U)),
       Small.{u, u + 1} N.sections :=
     fun _ N => _root_.SheafOfModules.small_sections_of_isTerminal Over.mkIdTerminal N
   have hker : SheafOfModules.IsFiniteTypeOnSite
@@ -111,7 +117,7 @@ identification `AlgebraicGeometry.Space.modulePushforwardIsoChartDirectImage` of
 spellings of the direct image. -/
 theorem isFlat_comp_of_isFlatOver_structureSheafPushforward (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (p : X ⟶ T)
-    (h : IsFlatOver B S hS X.2 p.hom (structureSheafPushforward B S hS i)) :
+    (h : IsFlatOver B S hS X.property p.hom (structureSheafPushforward B S hS i)) :
     IsFlat B S hS (i ≫ p).hom := by
   have : (chartDirectImage.{u, u} B S hS i hi
       (structureSheafModule B S hS Z)).IsQuasicoherentOnSite :=
@@ -119,7 +125,7 @@ theorem isFlat_comp_of_isFlatOver_structureSheafPushforward (i : Z ⟶ X)
       (modulePushforwardIsoChartDirectImage B S hS i hi _)
       (isQuasicoherentOnSite_structureSheafPushforward B S hS i hi)
   exact isFlat_comp_of_isFlatOver_chartDirectImage B S hS i hi p
-    (IsFlatOver.of_iso B S hS X.2 (modulePushforwardIsoChartDirectImage B S hS i hi _) h)
+    (IsFlatOver.of_iso B S hS X.property (modulePushforwardIsoChartDirectImage B S hS i hi _) h)
 
 end AlgebraicGeometry.Space
 

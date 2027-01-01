@@ -30,6 +30,9 @@ its sheaves of modules with `EtaleModules Λ X`, both on abelian and on derived 
   categories `D(X_étale, Λ) ≌ D(Mod(X_étale, Λ̲))`.
 -/
 
+attribute [local instance] Stacks.ConstantRingModules.isLocallyInjective_constantRingedSiteRingMap
+attribute [local instance] Stacks.ConstantRingModules.isLocallySurjective_constantRingedSiteRingMap
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -123,12 +126,13 @@ def etaleModulesEquivalence : EtaleModules.{u, r} Λ X ≌ EtaleRingedModules.{u
       (etaleRingedModulesEquivalence.{u, r} Λ X))
 
 /-- The functor of `etaleModulesEquivalence` is additive. -/
-instance : (etaleModulesEquivalence.{u, r} Λ X).functor.Additive :=
+theorem additive_etaleModulesEquivalence : (etaleModulesEquivalence.{u, r} Λ X).functor.Additive :=
+  -- Instance search for `PreservesZeroMorphisms` is slow here (it tries the initial-object
+  -- instance first), so the instance for a full functor is given directly.
+  have := Functor.preservesZeroMorphisms_of_full (etaleModulesEquivalence.{u, r} Λ X).functor
   Functor.additive_of_preserves_binary_products _
 
-/-- The inverse functor of `etaleModulesEquivalence` is additive. -/
-instance : (etaleModulesEquivalence.{u, r} Λ X).inverse.Additive :=
-  Functor.additive_of_preserves_binary_products _
+attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
 
 section Derived
 

@@ -85,7 +85,7 @@ noncomputable def representedUniversalDerivationHom (α : U ⟶ V) :
 
 /-- `representedUniversalDerivationHom` on a section. -/
 theorem representedUniversalDerivationHom_hom_app (α : U ⟶ V)
-    (Z : (SmallEtale B S hS (schemeSpace U).1)ᵒᵖ)
+    (Z : (SmallEtale B S hS (schemeSpace U).obj)ᵒᵖ)
     (x : (structureSetSheaf B S hS (schemeSpace U)).obj.obj Z) :
     (representedUniversalDerivationHom B S hS α).hom.app Z x =
       (representedUniversalDerivation B S hS α).d x :=
@@ -99,13 +99,13 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS}
 universal differential `d_{X/Y}(t)`, then `J` followed by the adjoint transpose of `c ≫ k`
 carries `m` to the direct image of `d_{X'/Y'} ≫ k` evaluated on `f♯ t`. -/
 theorem homEquiv_comp_apply_of_eq_universalDerivation (f : X' ⟶ X) (p : X ⟶ Y) (p' : X' ⟶ Y')
-    {M : Modules.{u, u} B S hS X.1 X.2} {N : Modules.{u, u} B S hS X'.1 X'.2}
+    {M : Modules.{u, u} B S hS X.obj X.property} {N : Modules.{u, u} B S hS X'.obj X'.property}
     (J : M ⟶ sheafOfDifferentials B S hS p)
     {c : (modulePullback B S hS f).obj (sheafOfDifferentials B S hS p) ⟶
       sheafOfDifferentials B S hS p'}
     (hc : IsSheafOfDifferentialsMap B S hS f p p' c)
     (k : sheafOfDifferentials B S hS p' ⟶ N)
-    (Z : (SmallEtale B S hS X.1)ᵒᵖ) (m : M.val.obj Z)
+    (Z : (SmallEtale B S hS X.obj)ᵒᵖ) (m : M.val.obj Z)
     (t : (structureRingSheaf B S hS X).obj.obj Z)
     (hJ : J.val.app Z m = (universalDerivation B S hS p).d t) :
     (J ≫ (modulePullbackAdjunction B S hS f).homEquiv
@@ -158,7 +158,7 @@ canonical derivation `d^a` of `χ` to the direct image along `ψ̃` of the canon
 `d^a` of `ψ ≫ χ`, evaluated on the pullback `ψ♯ x` of the regular function `x`. -/
 theorem representedDifferentialsComparison_comp_homEquiv_representedUniversalDerivation
     (ψ : U ⟶ V) (χ : V ⟶ W)
-    (Z : (SmallEtale B S hS (schemeSpace V).1)ᵒᵖ)
+    (Z : (SmallEtale B S hS (schemeSpace V).obj)ᵒᵖ)
     (x : (structureSetSheaf B S hS (schemeSpace V)).obj.obj Z) :
     (representedDifferentialsComparison B S hS χ ≫
         (modulePullbackAdjunction B S hS (schemeSpaceMap ψ)).homEquiv

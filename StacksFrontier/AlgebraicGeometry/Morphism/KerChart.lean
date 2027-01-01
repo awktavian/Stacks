@@ -84,12 +84,12 @@ public theorem ideal_ker_eq_of_isPullback {X Y₁ Y₂ V W₁ W₂ : Scheme.{u}}
     (f₁ : W₁ ⟶ V) (iW₁ : W₁ ⟶ Y₁) (H₁ : IsPullback f₁ iW₁ iV g₁)
     (f₂ : W₂ ⟶ V) (iW₂ : W₂ ⟶ Y₂) (H₂ : IsPullback f₂ iW₂ iV g₂)
     (hker : f₁.ker = f₂.ker) (T : V.affineOpens) :
-    g₁.ker.ideal ⟨iV ''ᵁ T.1, T.2.image_of_isOpenImmersion iV⟩ =
-      g₂.ker.ideal ⟨iV ''ᵁ T.1, T.2.image_of_isOpenImmersion iV⟩ := by
+    g₁.ker.ideal ⟨iV ''ᵁ T.val, T.property.image_of_isOpenImmersion iV⟩ =
+      g₂.ker.ideal ⟨iV ''ᵁ T.val, T.property.image_of_isOpenImmersion iV⟩ := by
   have e₁ := Scheme.ker_ideal_of_isPullback_of_isOpenImmersion g₁ f₁ iW₁ iV H₁ T
   have e₂ := Scheme.ker_ideal_of_isPullback_of_isOpenImmersion g₂ f₂ iW₂ iV H₂ T
   exact Ideal.comap_injective_of_surjective _
-    (ConcreteCategory.bijective_of_isIso (iV.appIso T.1).inv).2 (by rw [← e₁, ← e₂, hker])
+    (ConcreteCategory.bijective_of_isIso (iV.appIso T.val).inv).2 (by rw [← e₁, ← e₂, hker])
 
 /-! ### The reduction to an open cover -/
 
@@ -108,7 +108,7 @@ public theorem ker_eq_of_forall_chart {X Y₁ Y₂ : Scheme.{u}} (g₁ : Y₁ �
     g₁.ker = g₂.ker := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
     (fun p : (k : ι) × (V k).affineOpens =>
-      ⟨iV p.1 ''ᵁ p.2.1, p.2.2.image_of_isOpenImmersion (iV p.1)⟩) ?_ ?_
+      ⟨iV p.1 ''ᵁ p.2.val, p.2.property.image_of_isOpenImmersion (iV p.1)⟩) ?_ ?_
   · refine top_le_iff.1 ?_
     rw [← hcov]
     refine iSup_le fun k => ?_

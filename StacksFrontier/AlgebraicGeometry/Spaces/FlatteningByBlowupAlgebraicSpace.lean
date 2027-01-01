@@ -61,9 +61,9 @@ Then there is a blowup `b : A' ⟶ A` in a finitely presented closed subspace `Z
 `U` — a `U`-admissible blowup — such that the strict transform of `F` is of finite presentation
 and flat over `A'`. -/
 theorem exists_isFlatteningBlowup (hZ : B.Contains (⊤_ Scheme.{u}))
-    {A : AlgebraicSpaces B S hS} (hAqc : IsQuasiCompactSpace B S hS A.1)
-    (hAqs : IsAbsolutelyQuasiSeparated B S hS hZ A.1) (U : OpenSubspaces B S hS A.1)
-    (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
+    {A : AlgebraicSpaces B S hS} (hAqc : IsQuasiCompactSpace B S hS A.obj)
+    (hAqs : IsAbsolutelyQuasiSeparated B S hS hZ A.obj) (U : OpenSubspaces B S hS A.obj)
+    (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
     (h07VR : ∀ {X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : X' ⟶ Y'),
       IsAlgebraicSpace B S hS X' → IsAlgebraicSpace B S hS Y' → IsFinite B S hS g →
       IsQuasiCompactSpace B S hS Y' →
@@ -73,13 +73,13 @@ theorem exists_isFlatteningBlowup (hZ : B.Contains (⊤_ Scheme.{u}))
         ∀ (i j : s.indexType) (h : i ≤ j),
           IsClosedImmersion B S hS (s.diagram.map (homOfLE h).op))
     {X : AlgebraicSpaces B S hS} (f : X ⟶ A)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hFqc : F.IsQuasicoherentOnSite)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hf : IsLocallyOfFinitePresentation B S hS f.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hFqc : F.IsQuasicoherentOnSite)
     (hFft : F.IsFiniteTypeOnSite)
     (hFUfp : ((modulePullback B S hS (restrictOverι f U)).obj F).IsFinitePresentationOnSite)
-    (hFUflat : IsFlatOver B S hS (restrictOver f U).2 (restrictOverHom f U).hom
+    (hFUflat : IsFlatOver B S hS (restrictOver f U).property (restrictOverHom f U).hom
       ((modulePullback B S hS (restrictOverι f U)).obj F)) :
-    ∃ (Z : ClosedSubspaces B S hS A.1) (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A),
+    ∃ (Z : ClosedSubspaces B S hS A.obj) (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A),
       IsFlatteningBlowup f F U Z b :=
   exists_isFlatteningBlowup_of_schemeCase hZ hAqc hAqs U hUqc
     (fun _ _ hA _ f' hqc hlfp G hGqc hGft U' hU'qc hGfp hGflat =>

@@ -62,7 +62,7 @@ private theorem isDomain_nnratGroupAlgebra : IsDomain nnratGroupAlgebra := by
 
 private theorem eq_zero_of_add_eq_zero {a b : nnratMonoid} (h : a + b = 0) : a = 0 ∧ b = 0 := by
   have h' : (a : ℚ) + (b : ℚ) = 0 := congrArg NNRat.cast h
-  have hz := (add_eq_zero_iff_of_nonneg a.2 b.2).mp h'
+  have hz := (add_eq_zero_iff_of_nonneg a.property b.property).mp h'
   exact ⟨Subtype.ext hz.1, Subtype.ext hz.2⟩
 
 private def augmentation : nnratGroupAlgebra →+* ℚ where

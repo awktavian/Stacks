@@ -81,7 +81,7 @@ theorem ringStructureSheafCore_overPost
     (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology) (x : 𝒳) :
     (Over.forget x).op ⋙ (ringStructureSheafCore B S hS p hp τ hτ).obj =
       (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).op ⋙
-        (baseRingStructureSheaf B (p.obj x).left.1 (p.obj x).left.2 τ hτ).obj :=
+        (baseRingStructureSheaf B (p.obj x).left.obj (p.obj x).left.property τ hτ).obj :=
   rfl
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -92,7 +92,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 functor `CategoryTheory.Over.post` of `AlgebraicGeometry.Stack.isEquivalence_overPost`, with the
 chosen inverse its `CategoryTheory.Functor.asEquivalence` supplies. -/
 noncomputable def localizationEquivalence (x : 𝒳) :
-    Over x ≌ BigFppfOver B (p.obj x).left.1 (p.obj x).left.2 :=
+    Over x ≌ BigFppfOver B (p.obj x).left.obj (p.obj x).left.property :=
   letI := isEquivalence_overPost B S hS p hp x
   (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).asEquivalence
 
@@ -112,7 +112,7 @@ base topology is the localized associated topology, which is
 instance isDenseSubsite_localizationEquivalence
     (τ : GrothendieckTopology B.Schemes) (x : 𝒳) :
     (localizationEquivalence B S hS p hp x).functor.IsDenseSubsite
-      ((associatedTopology B S hS p τ).over x) (τ.over (B.obj (p.obj x).left.2)) := by
+      ((associatedTopology B S hS p τ).over x) (τ.over (B.obj (p.obj x).left.property)) := by
   let := isEquivalence_overPost B S hS p hp x
   have h : (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).IsDenseSubsite
       ((associatedTopology B S hS p τ).over x) (τ.over (p.obj x).left) := by
@@ -125,9 +125,9 @@ the correspondence of coverings holds in both directions. -/
 instance isDenseSubsite_localizationEquivalence_inverse
     (τ : GrothendieckTopology B.Schemes) (x : 𝒳) :
     (localizationEquivalence B S hS p hp x).inverse.IsDenseSubsite
-      (τ.over (B.obj (p.obj x).left.2)) ((associatedTopology B S hS p τ).over x) :=
+      (τ.over (B.obj (p.obj x).left.property)) ((associatedTopology B S hS p τ).over x) :=
   letI : (localizationEquivalence B S hS p hp x).symm.inverse.IsDenseSubsite
-      ((associatedTopology B S hS p τ).over x) (τ.over (B.obj (p.obj x).left.2)) :=
+      ((associatedTopology B S hS p τ).over x) (τ.over (B.obj (p.obj x).left.property)) :=
     isDenseSubsite_localizationEquivalence B S hS p hp τ x
   inferInstanceAs ((localizationEquivalence B S hS p hp x).symm.functor.IsDenseSubsite _ _)
 
@@ -143,8 +143,8 @@ theorem sheafPushforwardContinuous_baseStructureSheaf
     (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology) (x : 𝒳) :
     ((localizationEquivalence B S hS p hp x).functor.sheafPushforwardContinuous
         CommRingCat.{u} ((associatedTopology B S hS p τ).over x)
-        (τ.over (B.obj (p.obj x).left.2))).obj
-        (baseStructureSheaf B (p.obj x).left.1 (p.obj x).left.2 τ hτ) =
+        (τ.over (B.obj (p.obj x).left.property))).obj
+        (baseStructureSheaf B (p.obj x).left.obj (p.obj x).left.property τ hτ) =
       (structureSheaf B S hS p hp τ hτ).over x :=
   rfl
 
@@ -157,8 +157,8 @@ theorem sheafPushforwardContinuous_baseRingStructureSheaf
     (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology) (x : 𝒳) :
     ((localizationEquivalence B S hS p hp x).functor.sheafPushforwardContinuous
         RingCat.{u} ((associatedTopology B S hS p τ).over x)
-        (τ.over (B.obj (p.obj x).left.2))).obj
-        (baseRingStructureSheaf B (p.obj x).left.1 (p.obj x).left.2 τ hτ) =
+        (τ.over (B.obj (p.obj x).left.property))).obj
+        (baseRingStructureSheaf B (p.obj x).left.obj (p.obj x).left.property τ hτ) =
       (ringStructureSheafCore B S hS p hp τ hτ).over x :=
   rfl
 

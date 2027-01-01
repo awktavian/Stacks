@@ -63,6 +63,13 @@ existence statement.
 * [Stacks Project, Tag 09D1](https://stacks.math.columbia.edu/tag/09D1), simplicial modules.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -174,7 +181,7 @@ theorem exists_flatRepresentative_derivedBaseChange_of_isLE
   obtain ⟨L, hflat, hLLE, ⟨e⟩⟩ :=
     Stacks.Cohomology.DerivedPullbackOnRingedTopoi.exists_flatRepresentative_of_isLE
       (Stacks.Cohomology.ringedTopos (projectionTopology C J)
-        (simplicialCommRingSheaf J A)).toRingedSite K n hK
+        (simplicialCommRingSheaf J A)) K n hK
   exact ⟨L, hflat, hLLE, ⟨(derivedBaseChangeToProjectionRing J ε).mapIso e.symm ≪≫
     augmentationBaseChangeFlatIso J ε L n hLLE hflat⟩⟩
 

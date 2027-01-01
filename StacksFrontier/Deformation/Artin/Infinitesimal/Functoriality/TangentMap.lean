@@ -138,7 +138,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
-  CategoryTheory.Under.post
 
 namespace Deformation.Artin
 
@@ -161,10 +160,10 @@ public theorem isHomLift_map_of_comp (G : 𝒳 ⥤ 𝒴) (r : 𝒴 ⥤ 𝒮) {R 
 /-- The functor on fibres induced by a functor over the base. -/
 public def fiberOfComp (G : 𝒳 ⥤ 𝒴) (r : 𝒴 ⥤ 𝒮) (T : 𝒮) :
     (G ⋙ r).Fiber T ⥤ r.Fiber T where
-  obj t := ⟨G.obj t.1, t.2⟩
-  map m := ⟨G.map m.1, isHomLift_map_of_comp G r _ _ m.2⟩
-  map_id t := Functor.Fiber.hom_ext (G.map_id t.1)
-  map_comp m n := Functor.Fiber.hom_ext (G.map_comp m.1 n.1)
+  obj t := ⟨G.obj t.val, t.property⟩
+  map m := ⟨G.map m.val, isHomLift_map_of_comp G r _ _ m.property⟩
+  map_id t := Functor.Fiber.hom_ext (G.map_id t.val)
+  map_comp m n := Functor.Fiber.hom_ext (G.map_comp m.val n.val)
 
 end FiberComp
 
@@ -180,8 +179,8 @@ variable {C : Type u₁} [Category.{v₁} C] {X : Type u₂} [Category.{v₂} X]
 /-- The codomain of a lift of `x` under `a : U ⟶ V` lies over `V`. -/
 public theorem underFiber_right_obj (p : X ⥤ C) {U V : C} {x : X} (hx : p.obj x = U)
     (a : U ⟶ V) (t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a))) :
-    p.obj t.1.right = V :=
-  congrArg Under.right t.2
+    p.obj t.val.right = V :=
+  congrArg Under.right t.property
 
 /-- The structure arrow of a lift of `x` under `a` lies over `a`.
 
@@ -189,11 +188,11 @@ This duplicates the private `liftFiber_isHomLift` of
 `StacksFrontier.Deformation.Artin.Infinitesimal.AutomorphismFunctor`. -/
 public theorem underFiber_isHomLift (p : X ⥤ C) {U V : C} {x : X} (hx : p.obj x = U)
     (a : U ⟶ V) (t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a))) :
-    p.IsHomLift a t.1.hom := by
-  apply IsHomLift.of_fac p a t.1.hom hx (underFiber_right_obj p hx a t)
-  have hw := Under.w (eqToHom t.2)
+    p.IsHomLift a t.val.hom := by
+  apply IsHomLift.of_fac p a t.val.hom hx (underFiber_right_obj p hx a t)
+  have hw := Under.w (eqToHom t.property)
   simp only [Under.eqToHom_right] at hw
-  change p.map t.1.hom ≫ eqToHom (underFiber_right_obj p hx a t) = eqToHom hx ≫ a at hw
+  change p.map t.val.hom ≫ eqToHom (underFiber_right_obj p hx a t) = eqToHom hx ≫ a at hw
   rw [hw]
   simp
 
@@ -201,10 +200,10 @@ public theorem underFiber_isHomLift (p : X ⥤ C) {U V : C} {x : X} (hx : p.obj 
 arrows is a morphism of lifts. -/
 public def underFiberHomMk (p : X ⥤ C) {U V : C} {x : X} (hx : p.obj x = U) (a : U ⟶ V)
     {s t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a))}
-    (χ : s.1.right ⟶ t.1.right) (hχ : p.IsHomLift (𝟙 V) χ)
-    (hw : s.1.hom ≫ χ = t.1.hom) : s ⟶ t := by
+    (χ : s.val.right ⟶ t.val.right) (hχ : p.IsHomLift (𝟙 V) χ)
+    (hw : s.val.hom ≫ χ = t.val.hom) : s ⟶ t := by
   refine ⟨Under.homMk χ hw, ?_⟩
-  refine IsHomLift.of_fac' (Under.post p) (𝟙 _) _ s.2 t.2 ?_
+  refine IsHomLift.of_fac' (Under.post p) (𝟙 _) _ s.property t.property ?_
   apply Under.UnderMorphism.ext
   have := hχ
   simp only [Under.comp_right, Under.eqToHom_right, Under.id_right, Under.post_map,
@@ -215,23 +214,23 @@ public def underFiberHomMk (p : X ⥤ C) {U V : C} {x : X} (hx : p.obj x = U) (a
 @[simp]
 public theorem underFiberHomMk_right (p : X ⥤ C) {U V : C} {x : X} (hx : p.obj x = U)
     (a : U ⟶ V) {s t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a))}
-    (χ : s.1.right ⟶ t.1.right) (hχ : p.IsHomLift (𝟙 V) χ)
-    (hw : s.1.hom ≫ χ = t.1.hom) :
-    (underFiberHomMk p hx a χ hχ hw).1.right = χ := rfl
+    (χ : s.val.right ⟶ t.val.right) (hχ : p.IsHomLift (𝟙 V) χ)
+    (hw : s.val.hom ≫ χ = t.val.hom) :
+    (underFiberHomMk p hx a χ hχ hw).val.right = χ := rfl
 
 /-- The image under a `1`-morphism of a lift of `x` under `a` is a lift of `F x` under `a`. -/
 public theorem underPost_map_mem_fiber (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y) (hF : F ⋙ q = p)
     {U V : C} {x : X} (hx : p.obj x = U) (hFx : q.obj (F.obj x) = U) (a : U ⟶ V)
     (t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a))) :
-    (Under.post q).obj ((Under.post F).obj t.1) =
+    (Under.post q).obj ((Under.post F).obj t.val) =
       Under.mk (eqToHom hFx ≫ a) := by
-  have hlift : q.IsHomLift a (F.map t.1.hom) :=
-    lift_map_isHomLift p q F hF a hx (underFiber_right_obj p hx a t) t.1.hom
+  have hlift : q.IsHomLift a (F.map t.val.hom) :=
+    lift_map_isHomLift p q F hF a hx (underFiber_right_obj p hx a t) t.val.hom
       (underFiber_isHomLift p hx a t)
-  refine StructuredArrow.obj_ext _ _ (IsHomLift.codomain_eq q a (F.map t.1.hom)) ?_
-  show q.map (F.map t.1.hom) ≫ eqToHom (IsHomLift.codomain_eq q a (F.map t.1.hom)) =
+  refine StructuredArrow.obj_ext _ _ (IsHomLift.codomain_eq q a (F.map t.val.hom)) ?_
+  change q.map (F.map t.val.hom) ≫ eqToHom (IsHomLift.codomain_eq q a (F.map t.val.hom)) =
     eqToHom hFx ≫ a
-  rw [IsHomLift.fac' q a (F.map t.1.hom)]
+  rw [IsHomLift.fac' q a (F.map t.val.hom)]
   simp
 
 /-- A `1`-morphism of categories over the base carries lifts of `x` under `a` to lifts of
@@ -241,36 +240,36 @@ public def underFiberPost (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y) (hF : F ⋙ 
     {U V : C} {x : X} (hx : p.obj x = U) (hFx : q.obj (F.obj x) = U) (a : U ⟶ V) :
     (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a)) ⥤
       (Under.post q).Fiber (Under.mk (eqToHom hFx ≫ a)) where
-  obj t := ⟨(Under.post F).obj t.1, underPost_map_mem_fiber p q F hF hx hFx a t⟩
-  map {s t} m := ⟨(Under.post F).map m.1, by
-    have hs : p.obj s.1.right = V := underFiber_right_obj p hx a s
-    have ht : p.obj t.1.right = V := underFiber_right_obj p hx a t
-    have h₀ : p.IsHomLift (𝟙 V) m.1.right :=
-      underPost_isHomLift_right p (𝟙 (Under.mk (eqToHom hx ≫ a))) m.1 m.2
-    have h₁ : q.IsHomLift (𝟙 V) (F.map m.1.right) :=
-      lift_map_isHomLift p q F hF (𝟙 V) hs ht m.1.right h₀
+  obj t := ⟨(Under.post F).obj t.val, underPost_map_mem_fiber p q F hF hx hFx a t⟩
+  map {s t} m := ⟨(Under.post F).map m.val, by
+    have hs : p.obj s.val.right = V := underFiber_right_obj p hx a s
+    have ht : p.obj t.val.right = V := underFiber_right_obj p hx a t
+    have h₀ : p.IsHomLift (𝟙 V) m.val.right :=
+      underPost_isHomLift_right p (𝟙 (Under.mk (eqToHom hx ≫ a))) m.val m.property
+    have h₁ : q.IsHomLift (𝟙 V) (F.map m.val.right) :=
+      lift_map_isHomLift p q F hF (𝟙 V) hs ht m.val.right h₀
     refine IsHomLift.of_fac' (Under.post q) (𝟙 _) _
       (underPost_map_mem_fiber p q F hF hx hFx a s)
       (underPost_map_mem_fiber p q F hF hx hFx a t) ?_
     apply Under.UnderMorphism.ext
     simp only [Under.comp_right, Under.eqToHom_right, Under.id_right, Under.post_map,
       Under.homMk_right]
-    rw [IsHomLift.fac' q (𝟙 V) (F.map m.1.right)]
+    rw [IsHomLift.fac' q (𝟙 V) (F.map m.val.right)]
     simp⟩
-  map_id t := Functor.Fiber.hom_ext ((Under.post F).map_id t.1)
-  map_comp m n := Functor.Fiber.hom_ext ((Under.post F).map_comp m.1 n.1)
+  map_id t := Functor.Fiber.hom_ext ((Under.post F).map_id t.val)
+  map_comp m n := Functor.Fiber.hom_ext ((Under.post F).map_comp m.val n.val)
 
 @[simp]
 public theorem underFiberPost_obj (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y) (hF : F ⋙ q = p)
     {U V : C} {x : X} (hx : p.obj x = U) (hFx : q.obj (F.obj x) = U) (a : U ⟶ V)
     (t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a))) :
-    ((underFiberPost p q F hF hx hFx a).obj t).1 = (Under.post F).obj t.1 := rfl
+    ((underFiberPost p q F hF hx hFx a).obj t).val = (Under.post F).obj t.val := rfl
 
 @[simp]
 public theorem underFiberPost_map (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y) (hF : F ⋙ q = p)
     {U V : C} {x : X} (hx : p.obj x = U) (hFx : q.obj (F.obj x) = U) (a : U ⟶ V)
     {s t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a))} (m : s ⟶ t) :
-    ((underFiberPost p q F hF hx hFx a).map m).1 = (Under.post F).map m.1 := rfl
+    ((underFiberPost p q F hF hx hFx a).map m).val = (Under.post F).map m.val := rfl
 
 /-- The image under a `1`-morphism of an arrow of lifts lying over an arrow of base
 thickenings lies over the corresponding arrow of base thickenings. -/
@@ -280,7 +279,7 @@ public theorem underPost_map_isHomLift (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y)
     (hcomm : (eqToHom hFx ≫ a) ≫ g = eqToHom hFx ≫ a')
     (s : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a)))
     (t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a')))
-    (m : s.1 ⟶ t.1) (hm : p.IsHomLift g m.right) :
+    (m : s.val ⟶ t.val) (hm : p.IsHomLift g m.right) :
     (Under.post q).IsHomLift
       (Under.homMk g hcomm :
         (Under.mk (eqToHom hFx ≫ a) : Under (q.obj (F.obj x))) ⟶ Under.mk (eqToHom hFx ≫ a'))
@@ -324,16 +323,16 @@ public theorem isLinearMap_of_natural_split (R : Type uR) [CommRing R]
     have e (i : E ⟶ E') (q : E' ⟶ E) (w : Fu.obj E) :
         (Fu.map q) ((Fu.map i) w) = (Fu.map (i ≫ q)) w := by simp
     have hF₁ : (Fu.map p₁) z = u := by
-      show (Fu.map p₁) ((Fu.map i₁) u + (Fu.map i₂) v) = u
+      change (Fu.map p₁) ((Fu.map i₁) u + (Fu.map i₂) v) = u
       rw [map_add, e, e, h₁₁, h₁₂]
       simp
     have hF₂ : (Fu.map p₂) z = v := by
-      show (Fu.map p₂) ((Fu.map i₁) u + (Fu.map i₂) v) = v
+      change (Fu.map p₂) ((Fu.map i₁) u + (Fu.map i₂) v) = v
       rw [map_add, e, e, h₂₁, h₂₂]
       simp
     have hFadd : (Fu.map (p₁ + p₂)) z = u + v := by
       rw [Fu.map_add]
-      show (Fu.map p₁) z + (Fu.map p₂) z = u + v
+      change (Fu.map p₁) z + (Fu.map p₂) z = u + v
       rw [hF₁, hF₂]
     have hGadd (b : Gu.obj E') : (Gu.map (p₁ + p₂)) b = (Gu.map p₁) b + (Gu.map p₂) b := by
       rw [Gu.map_add]
@@ -436,41 +435,41 @@ public theorem isPullbackOfSquareZeroLift_unique (hp : p.IsFiberedInGroupoids)
   obtain ⟨a₁, b₁, ha₁, hb₁, φ₁, hc₁, hw₁⟩ := h
   obtain ⟨a₂, b₂, ha₂, hb₂, φ₂, hc₂, hw₂⟩ := h'
   obtain ⟨ψ⟩ := Quotient.exact (ha₁.trans ha₂.symm)
-  have hpsi : p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) ψ.hom.1.right :=
+  have hpsi : p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) ψ.hom.val.right :=
     underPost_isHomLift_right p
       (𝟙 (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M) : Under (p.obj x)))
-      ψ.hom.1 ψ.hom.2
+      ψ.hom.val ψ.hom.property
   have hφ₁ : p.IsHomLift (squareZeroOverMap A B S hS toS f) φ₁ := hc₁.toIsHomLift
-  have hcomp : p.IsHomLift (squareZeroOverMap A B S hS toS f) (φ₁ ≫ ψ.hom.1.right) :=
+  have hcomp : p.IsHomLift (squareZeroOverMap A B S hS toS f) (φ₁ ≫ ψ.hom.val.right) :=
     IsHomLift.comp_lift_id_right' p (squareZeroOverMap A B S hS toS f) φ₁
-      (squareZeroOver A B S hS toS M) ψ.hom.1.right
+      (squareZeroOver A B S hS toS M) ψ.hom.val.right
   have hc₂' : p.IsStronglyCartesian (squareZeroOverMap A B S hS toS f) φ₂ := hc₂
   have hsq : squareZeroOverMap A B S hS toS f =
       𝟙 (squareZeroOver A B S hS toS N) ≫ squareZeroOverMap A B S hS toS f := by
     rw [Category.id_comp]
   have hfac : IsStronglyCartesian.map p (squareZeroOverMap A B S hS toS f) φ₂ hsq
-      (φ₁ ≫ ψ.hom.1.right) ≫ φ₂ = φ₁ ≫ ψ.hom.1.right :=
-    IsStronglyCartesian.fac p (squareZeroOverMap A B S hS toS f) φ₂ hsq (φ₁ ≫ ψ.hom.1.right)
+      (φ₁ ≫ ψ.hom.val.right) ≫ φ₂ = φ₁ ≫ ψ.hom.val.right :=
+    IsStronglyCartesian.fac p (squareZeroOverMap A B S hS toS f) φ₂ hsq (φ₁ ≫ ψ.hom.val.right)
   have hχ : p.IsHomLift (𝟙 (squareZeroOver A B S hS toS N))
       (IsStronglyCartesian.map p (squareZeroOverMap A B S hS toS f) φ₂ hsq
-        (φ₁ ≫ ψ.hom.1.right)) :=
+        (φ₁ ≫ ψ.hom.val.right)) :=
     IsStronglyCartesian.map_isHomLift p (squareZeroOverMap A B S hS toS f) φ₂ hsq
-      (φ₁ ≫ ψ.hom.1.right)
-  have hb₁h : p.IsHomLift (squareZeroArrow A B S hS toS hA N) b₁.1.hom :=
+      (φ₁ ≫ ψ.hom.val.right)
+  have hb₁h : p.IsHomLift (squareZeroArrow A B S hS toS hA N) b₁.val.hom :=
     underFiber_isHomLift p hx (squareZeroArrow A B S hS toS hA N) b₁
-  have hb₂h : p.IsHomLift (squareZeroArrow A B S hS toS hA N) b₂.1.hom :=
+  have hb₂h : p.IsHomLift (squareZeroArrow A B S hS toS hA N) b₂.val.hom :=
     underFiber_isHomLift p hx (squareZeroArrow A B S hS toS hA N) b₂
   have hlhs : p.IsHomLift (squareZeroArrow A B S hS toS hA N)
-      (b₁.1.hom ≫ IsStronglyCartesian.map p (squareZeroOverMap A B S hS toS f) φ₂ hsq
-        (φ₁ ≫ ψ.hom.1.right)) :=
-    IsHomLift.comp_lift_id_right' p (squareZeroArrow A B S hS toS hA N) b₁.1.hom
+      (b₁.val.hom ≫ IsStronglyCartesian.map p (squareZeroOverMap A B S hS toS f) φ₂ hsq
+        (φ₁ ≫ ψ.hom.val.right)) :=
+    IsHomLift.comp_lift_id_right' p (squareZeroArrow A B S hS toS hA N) b₁.val.hom
       (squareZeroOver A B S hS toS N) _
-  have hw : b₁.1.hom ≫ IsStronglyCartesian.map p (squareZeroOverMap A B S hS toS f) φ₂ hsq
-      (φ₁ ≫ ψ.hom.1.right) = b₂.1.hom := by
+  have hw : b₁.val.hom ≫ IsStronglyCartesian.map p (squareZeroOverMap A B S hS toS f) φ₂ hsq
+      (φ₁ ≫ ψ.hom.val.right) = b₂.val.hom := by
     refine IsStronglyCartesian.ext p (squareZeroOverMap A B S hS toS f) φ₂
       (squareZeroArrow A B S hS toS hA N) ?_
     rw [Category.assoc, hfac, ← Category.assoc, hw₁, hw₂]
-    exact Under.w ψ.hom.1
+    exact Under.w ψ.hom.val
   rw [← hb₁, ← hb₂]
   have hgpd : IsGroupoid ((Under.post p).Fiber
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj x))) :=
@@ -550,7 +549,7 @@ public theorem isPullbackOfSquareZeroLift_map (hq : q.IsFiberedInGroupoids)
     have h2 : q.IsStronglyCartesian (squareZeroOverMap A B S hS toS f) (F.map φ) :=
       hq.isStronglyCartesian_homLift _ _
     exact h2
-  · show F.map b'.1.hom ≫ F.map φ = F.map a'.1.hom
+  · change F.map b'.val.hom ≫ F.map φ = F.map a'.val.hom
     rw [← F.map_comp, hw]
 
 variable (T : TangentFunctorData A B S hS toS hA p x hx)
@@ -620,14 +619,14 @@ variable {X : Type v} [Category.{w} X] (p : X ⥤ BigFppfOver B S hS) (x : X)
 /-- The chosen cartesian arrow exhibiting the trivial deformation of `x` as the pullback of
 `x` along the retraction `Spec A[M] ⟶ Spec A`, read in `𝒳` rather than in the lifts. -/
 public def trivialRetract (M : SiteModule A B) :
-    (trivialDeformation A B S hS toS hA p x hx hp M).1.right ⟶ x :=
+    (trivialDeformation A B S hS toS hA p x hx hp M).val.right ⟶ x :=
   (trivialDeformationMap A B S hS toS hA p x hx hp M).right
 
 public theorem trivialDeformationMap_isCartesian (M : SiteModule A B) :
     (Under.post p).IsCartesian (liftBaseSection A B S hS toS hA p x hx M)
       (trivialDeformationMap A B S hS toS hA p x hx hp M) :=
   have := underPost_isFibered p hp x
-  Functor.IsPreFibered.pullbackMap.IsCartesian (liftId A B S hS toS hA p x hx).2
+  Functor.IsPreFibered.pullbackMap.IsCartesian (liftId A B S hS toS hA p x hx).property
     (liftBaseSection A B S hS toS hA p x hx M)
 
 public theorem trivialRetract_isHomLift (M : SiteModule A B) :
@@ -639,15 +638,15 @@ public theorem trivialRetract_isHomLift (M : SiteModule A B) :
 
 /-- The structure arrow of the trivial deformation is a section of the retraction. -/
 public theorem trivialRetract_fac (M : SiteModule A B) :
-    (trivialDeformation A B S hS toS hA p x hx hp M).1.hom ≫
+    (trivialDeformation A B S hS toS hA p x hx hp M).val.hom ≫
       trivialRetract A B S hS toS hA p x hx hp M = 𝟙 x :=
   Under.w (trivialDeformationMap A B S hS toS hA p x hx hp M)
 
 /-- The transition arrow of the trivial deformations along a module map, as a morphism of
 lifts. -/
 public def trivialTransitionUnder {M N : SiteModule A B} (f : M ⟶ N) :
-    (trivialDeformation A B S hS toS hA p x hx hp N).1 ⟶
-      (trivialDeformation A B S hS toS hA p x hx hp M).1 :=
+    (trivialDeformation A B S hS toS hA p x hx hp N).val ⟶
+      (trivialDeformation A B S hS toS hA p x hx hp M).val :=
   letI : (Under.post p : Under x ⥤ Under (p.obj x)).IsFibered := underPost_isFibered p hp x
   Functor.pullbackFiberMap (Under.post p) (liftId A B S hS toS hA p x hx)
     (liftBaseOverMap A B S hS toS hA p x hx f)
@@ -661,8 +660,8 @@ public theorem trivialTransitionUnder_isHomLift {M N : SiteModule A B} (f : M �
 
 /-- The transition arrow of the trivial deformations along a module map, read in `𝒳`. -/
 public def trivialTransition {M N : SiteModule A B} (f : M ⟶ N) :
-    (trivialDeformation A B S hS toS hA p x hx hp N).1.right ⟶
-      (trivialDeformation A B S hS toS hA p x hx hp M).1.right :=
+    (trivialDeformation A B S hS toS hA p x hx hp N).val.right ⟶
+      (trivialDeformation A B S hS toS hA p x hx hp M).val.right :=
   (trivialTransitionUnder A B S hS toS hA p x hx hp f).right
 
 public theorem trivialTransition_isHomLift {M N : SiteModule A B} (f : M ⟶ N) :

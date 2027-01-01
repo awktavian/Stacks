@@ -117,7 +117,7 @@ theorem toPreimage_ι (g : T ⟶ Y) (hg : ∀ x, f (g x) ∈ U) : toPreimage f U
 theorem mem_of_comp_eq {Y' : Scheme.{u}} {f' : Y' ⟶ S} (g : (f' ⁻¹ᵁ U).toScheme ⟶ Y)
     (hg : g ≫ f = (f' ⁻¹ᵁ U).ι ≫ f') (x : (f' ⁻¹ᵁ U).toScheme) : f (g x) ∈ U := by
   rw [← Scheme.Hom.comp_apply, hg, Scheme.Hom.comp_apply]
-  exact x.2
+  exact x.property
 
 end ToPreimage
 

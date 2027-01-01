@@ -91,19 +91,19 @@ private theorem trans_mapIso_hom_eq {C D : Type*} [Category C] [Category D] (F :
 
 /-! ### The sheaf of ideals of the chart is the kernel of the closed immersion -/
 
-variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (U : SmallEtale B S hS X.1)
+variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (U : SmallEtale B S hS X.obj)
 
 /-- **The kernel of the closed immersion of schemes `Z ×_X U ⟶ U` is the sheaf of ideals that the
 inverse image of `Z` cuts out on the chart scheme.** -/
 theorem ker_chartBaseChangeHom_eq_schemeSpaceIdeal :
     (chartBaseChangeHom B S hS X Z U).ker =
-      schemeSpaceIdeal B S hS U.1.left
-        ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-          isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-            (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :=
-  (schemeSpaceIdeal_eq_ker_of_range_eq B S hS U.1.left _ (Z.2.2.rep.snd U.1.hom)
-    (preimage_eq_range_rep_snd B S hS X Z U.1.left U.1.hom).symm).symm
+      schemeSpaceIdeal B S hS U.obj.left
+        ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+          isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+            (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :=
+  (schemeSpaceIdeal_eq_ker_of_range_eq B S hS U.obj.left _ (Z.property.2.rep.snd U.obj.hom)
+    (preimage_eq_range_rep_snd B S hS X Z U.obj.left U.obj.hom).symm).symm
 
 /-! ### The defining ideal sheaf on the ambient chart -/
 
@@ -119,15 +119,15 @@ submodule of the structure sheaf, followed by `ε^*` of
 def chartModulePullbackDefiningIdealSheafIsoIdealSheaf :
     (modulePullback B S hS (chartToSchemeSpace B S hS X U)).obj
         (definingIdealSheaf B S hS X Z).toSheafOfModules ≅
-      (representedAssociatedModule B S hS U.1.left
-          (isAlgebraicSpace_yoneda B S hS U.1.left)).obj
+      (representedAssociatedModule B S hS U.obj.left
+          (isAlgebraicSpace_yoneda B S hS U.obj.left)).obj
         (Stacks.ClosedImmersion.idealSheaf
           (chartBaseChangeHom B S hS X Z U).toLRSHom.toShHom) :=
-  chartModulePullbackDefiningIdealSheafIso B S hS Z U.1.left
-      (isAlgebraicSpace_yoneda B S hS U.1.left) (chartToSchemeSpace B S hS X U)
+  chartModulePullbackDefiningIdealSheafIso B S hS Z U.obj.left
+      (isAlgebraicSpace_yoneda B S hS U.obj.left) (chartToSchemeSpace B S hS X U)
       (isEtale_chartToSchemeSpace B S hS X U) ≪≫
-    (representedAssociatedModule B S hS U.1.left
-        (isAlgebraicSpace_yoneda B S hS U.1.left)).mapIso
+    (representedAssociatedModule B S hS U.obj.left
+        (isAlgebraicSpace_yoneda B S hS U.obj.left)).mapIso
       (Scheme.IdealSheafData.unitSubmoduleIsoIdealSheafOfKerEq _
         (chartBaseChangeHom B S hS X Z U)
         (ker_chartBaseChangeHom_eq_schemeSpaceIdeal B S hS Z U))
@@ -142,92 +142,94 @@ Composed with `ε^*` of the inclusion of the ideal sheaf of the closed immersion
 inclusion of the submodule `AlgebraicGeometry.Scheme.IdealSheafData.unitSubmodule`. -/
 theorem chartModulePullbackDefiningIdealSheafIsoIdealSheaf_hom_comp_idealSheafι :
     (chartModulePullbackDefiningIdealSheafIsoIdealSheaf B S hS Z U).hom ≫
-        (representedAssociatedModule B S hS U.1.left
-            (isAlgebraicSpace_yoneda B S hS U.1.left)).map
+        (representedAssociatedModule B S hS U.obj.left
+            (isAlgebraicSpace_yoneda B S hS U.obj.left)).map
           (Stacks.ClosedImmersion.idealSheafι
             (chartBaseChangeHom B S hS X Z U).toLRSHom.toShHom) =
-      (chartModulePullbackDefiningIdealSheafIso B S hS Z U.1.left
-            (isAlgebraicSpace_yoneda B S hS U.1.left) (chartToSchemeSpace B S hS X U)
+      (chartModulePullbackDefiningIdealSheafIso B S hS Z U.obj.left
+            (isAlgebraicSpace_yoneda B S hS U.obj.left) (chartToSchemeSpace B S hS X U)
             (isEtale_chartToSchemeSpace B S hS X U)).hom ≫
-        (representedAssociatedModule B S hS U.1.left
-            (isAlgebraicSpace_yoneda B S hS U.1.left)).map
+        (representedAssociatedModule B S hS U.obj.left
+            (isAlgebraicSpace_yoneda B S hS U.obj.left)).map
           (_root_.AlgebraicGeometry.SheafOfModules.Submodule.ιModules
-            (schemeSpaceIdeal B S hS U.1.left
-              ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-                isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-                  (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩).unitSubmodule) := by
+            (schemeSpaceIdeal B S hS U.obj.left
+              ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+                isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val
+                    X.property
+                  (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩).unitSubmodule) := by
   have hiso : chartModulePullbackDefiningIdealSheafIsoIdealSheaf B S hS Z U =
-      chartModulePullbackDefiningIdealSheafIso B S hS Z U.1.left
-          (isAlgebraicSpace_yoneda B S hS U.1.left) (chartToSchemeSpace B S hS X U)
+      chartModulePullbackDefiningIdealSheafIso B S hS Z U.obj.left
+          (isAlgebraicSpace_yoneda B S hS U.obj.left) (chartToSchemeSpace B S hS X U)
           (isEtale_chartToSchemeSpace B S hS X U) ≪≫
-        (representedAssociatedModule B S hS U.1.left
-            (isAlgebraicSpace_yoneda B S hS U.1.left)).mapIso
+        (representedAssociatedModule B S hS U.obj.left
+            (isAlgebraicSpace_yoneda B S hS U.obj.left)).mapIso
           (Scheme.IdealSheafData.unitSubmoduleIsoIdealSheafOfKerEq
-            (schemeSpaceIdeal B S hS U.1.left
-              ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-                isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-                  (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩)
+            (schemeSpaceIdeal B S hS U.obj.left
+              ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+                isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val
+                    X.property
+                  (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩)
             (chartBaseChangeHom B S hS X Z U)
             (ker_chartBaseChangeHom_eq_schemeSpaceIdeal B S hS Z U)) :=
     rfl
   have hhom := (congrArg (fun i => Iso.hom i) hiso).trans
     (Iso.trans_hom
-      (chartModulePullbackDefiningIdealSheafIso B S hS Z U.1.left
-        (isAlgebraicSpace_yoneda B S hS U.1.left) (chartToSchemeSpace B S hS X U)
+      (chartModulePullbackDefiningIdealSheafIso B S hS Z U.obj.left
+        (isAlgebraicSpace_yoneda B S hS U.obj.left) (chartToSchemeSpace B S hS X U)
         (isEtale_chartToSchemeSpace B S hS X U))
-      ((representedAssociatedModule B S hS U.1.left
-          (isAlgebraicSpace_yoneda B S hS U.1.left)).mapIso
+      ((representedAssociatedModule B S hS U.obj.left
+          (isAlgebraicSpace_yoneda B S hS U.obj.left)).mapIso
         (Scheme.IdealSheafData.unitSubmoduleIsoIdealSheafOfKerEq
-          (schemeSpaceIdeal B S hS U.1.left
-            ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-              isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-                (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩)
+          (schemeSpaceIdeal B S hS U.obj.left
+            ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+              isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+                (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩)
           (chartBaseChangeHom B S hS X Z U)
           (ker_chartBaseChangeHom_eq_schemeSpaceIdeal B S hS Z U))))
   have hassoc := Category.assoc
-    (chartModulePullbackDefiningIdealSheafIso B S hS Z U.1.left
-      (isAlgebraicSpace_yoneda B S hS U.1.left) (chartToSchemeSpace B S hS X U)
+    (chartModulePullbackDefiningIdealSheafIso B S hS Z U.obj.left
+      (isAlgebraicSpace_yoneda B S hS U.obj.left) (chartToSchemeSpace B S hS X U)
       (isEtale_chartToSchemeSpace B S hS X U)).hom
-    ((representedAssociatedModule B S hS U.1.left
-        (isAlgebraicSpace_yoneda B S hS U.1.left)).mapIso
+    ((representedAssociatedModule B S hS U.obj.left
+        (isAlgebraicSpace_yoneda B S hS U.obj.left)).mapIso
       (Scheme.IdealSheafData.unitSubmoduleIsoIdealSheafOfKerEq
-        (schemeSpaceIdeal B S hS U.1.left
-          ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-              (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩)
+        (schemeSpaceIdeal B S hS U.obj.left
+          ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+              (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩)
         (chartBaseChangeHom B S hS X Z U)
         (ker_chartBaseChangeHom_eq_schemeSpaceIdeal B S hS Z U))).hom
-    ((representedAssociatedModule B S hS U.1.left
-        (isAlgebraicSpace_yoneda B S hS U.1.left)).map
+    ((representedAssociatedModule B S hS U.obj.left
+        (isAlgebraicSpace_yoneda B S hS U.obj.left)).map
       (Stacks.ClosedImmersion.idealSheafι
         (chartBaseChangeHom B S hS X Z U).toLRSHom.toShHom))
-  have hmc := ((representedAssociatedModule B S hS U.1.left
-      (isAlgebraicSpace_yoneda B S hS U.1.left)).map_comp
+  have hmc := ((representedAssociatedModule B S hS U.obj.left
+      (isAlgebraicSpace_yoneda B S hS U.obj.left)).map_comp
     (Scheme.IdealSheafData.unitSubmoduleIsoIdealSheafOfKerEq
-      (schemeSpaceIdeal B S hS U.1.left
-        ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-          isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-            (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩)
+      (schemeSpaceIdeal B S hS U.obj.left
+        ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+          isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+            (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩)
       (chartBaseChangeHom B S hS X Z U)
       (ker_chartBaseChangeHom_eq_schemeSpaceIdeal B S hS Z U)).hom
     (Stacks.ClosedImmersion.idealSheafι
       (chartBaseChangeHom B S hS X Z U).toLRSHom.toShHom)).symm
-  have hs := congrArg (representedAssociatedModule B S hS U.1.left
-      (isAlgebraicSpace_yoneda B S hS U.1.left)).map
+  have hs := congrArg (representedAssociatedModule B S hS U.obj.left
+      (isAlgebraicSpace_yoneda B S hS U.obj.left)).map
     (Scheme.IdealSheafData.unitSubmoduleIsoIdealSheafOfKerEq_hom_comp_idealSheafι
-      (schemeSpaceIdeal B S hS U.1.left
-        ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-          isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-            (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩)
+      (schemeSpaceIdeal B S hS U.obj.left
+        ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+          isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+            (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩)
       (chartBaseChangeHom B S hS X Z U)
       (ker_chartBaseChangeHom_eq_schemeSpaceIdeal B S hS Z U))
-  exact (congrArg (fun t => t ≫ (representedAssociatedModule B S hS U.1.left
-        (isAlgebraicSpace_yoneda B S hS U.1.left)).map
+  exact (congrArg (fun t => t ≫ (representedAssociatedModule B S hS U.obj.left
+        (isAlgebraicSpace_yoneda B S hS U.obj.left)).map
       (Stacks.ClosedImmersion.idealSheafι
         (chartBaseChangeHom B S hS X Z U).toLRSHom.toShHom)) hhom).trans
     (hassoc.trans (congrArg (fun t =>
-      (chartModulePullbackDefiningIdealSheafIso B S hS Z U.1.left
-        (isAlgebraicSpace_yoneda B S hS U.1.left) (chartToSchemeSpace B S hS X U)
+      (chartModulePullbackDefiningIdealSheafIso B S hS Z U.obj.left
+        (isAlgebraicSpace_yoneda B S hS U.obj.left) (chartToSchemeSpace B S hS X U)
         (isEtale_chartToSchemeSpace B S hS X U)).hom ≫ t) (hmc.trans hs)))
 
 /-- **The chart identification of the defining ideal sheaf with the scheme-level ideal sheaf is
@@ -237,61 +239,62 @@ scheme chart `φ : h_U ⟶ X` of the ambient space,
 by `AlgebraicGeometry.Space.representedDefiningIdealSheafIso` and `ε^*` of the scheme-level
 comparison of [Stacks Project, Tag 03MB] with [Stacks Project, Tag 01C2]. -/
 theorem chartModulePullbackDefiningIdealSheafIsoIdealSheaf_hom_eq_idealSheafMap
-    (f : (⟨(⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-        isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-          (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+    (f : (⟨(⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+        isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+          (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
         ClosedSubspaces B S hS
-          (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-            AlgebraicSpaces B S hS).1).1.toFunctor,
-      (⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-        isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-          (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+          (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+            AlgebraicSpaces B S hS).obj).val.toFunctor,
+      (⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+        isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+          (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
         ClosedSubspaces B S hS
-          (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-            AlgebraicSpaces B S hS).1).2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+          (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+            AlgebraicSpaces B S hS).obj).property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS
-          ⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩
-          (⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-              (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+          ⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩
+          (⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+              (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
             ClosedSubspaces B S hS
-              (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-                AlgebraicSpaces B S hS).1) ≫ chartToSchemeSpace B S hS X U =
+              (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+                AlgebraicSpaces B S hS).obj) ≫ chartToSchemeSpace B S hS X U =
         f ≫ subspaceInclusion B S hS X Z) :
     (chartModulePullbackDefiningIdealSheafIsoIdealSheaf B S hS Z U).hom =
       idealSheafMap B S hS
-          (⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-              (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+          (⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+              (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
             ClosedSubspaces B S hS
-              (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-                AlgebraicSpaces B S hS).1)
+              (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+                AlgebraicSpaces B S hS).obj)
           Z (chartToSchemeSpace B S hS X U) f hsq ≫
-        (representedDefiningIdealSheafIso B S hS U.1.left
-            (isAlgebraicSpace_yoneda B S hS U.1.left)
-            (⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-              isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-                (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+        (representedDefiningIdealSheafIso B S hS U.obj.left
+            (isAlgebraicSpace_yoneda B S hS U.obj.left)
+            (⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+              isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+                (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
               ClosedSubspaces B S hS
-                (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-                  AlgebraicSpaces B S hS).1)).inv ≫
-          (representedAssociatedModule B S hS U.1.left
-              (isAlgebraicSpace_yoneda B S hS U.1.left)).map
+                (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+                  AlgebraicSpaces B S hS).obj)).inv ≫
+          (representedAssociatedModule B S hS U.obj.left
+              (isAlgebraicSpace_yoneda B S hS U.obj.left)).map
             (Scheme.IdealSheafData.unitSubmoduleIsoIdealSheafOfKerEq
-              (schemeSpaceIdeal B S hS U.1.left
-                ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-                  isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-                    (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩)
+              (schemeSpaceIdeal B S hS U.obj.left
+                ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+                  isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val
+                      X.property
+                    (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩)
               (chartBaseChangeHom B S hS X Z U)
               (ker_chartBaseChangeHom_eq_schemeSpaceIdeal B S hS Z U)).hom := by
-  refine (trans_mapIso_hom_eq (representedAssociatedModule B S hS U.1.left
-      (isAlgebraicSpace_yoneda B S hS U.1.left))
-    (chartModulePullbackDefiningIdealSheafIso B S hS Z U.1.left
-      (isAlgebraicSpace_yoneda B S hS U.1.left) (chartToSchemeSpace B S hS X U)
+  refine (trans_mapIso_hom_eq (representedAssociatedModule B S hS U.obj.left
+      (isAlgebraicSpace_yoneda B S hS U.obj.left))
+    (chartModulePullbackDefiningIdealSheafIso B S hS Z U.obj.left
+      (isAlgebraicSpace_yoneda B S hS U.obj.left) (chartToSchemeSpace B S hS X U)
       (isEtale_chartToSchemeSpace B S hS X U)) _ _ rfl).trans ?_
-  rw [chartModulePullbackDefiningIdealSheafIso_hom_eq_idealSheafMap B S hS Z U.1.left
-      (isAlgebraicSpace_yoneda B S hS U.1.left) (chartToSchemeSpace B S hS X U)
+  rw [chartModulePullbackDefiningIdealSheafIso_hom_eq_idealSheafMap B S hS Z U.obj.left
+      (isAlgebraicSpace_yoneda B S hS U.obj.left) (chartToSchemeSpace B S hS X U)
       (isEtale_chartToSchemeSpace B S hS X U) f hsq]
   exact Category.assoc _ _ _
 
@@ -309,13 +312,13 @@ the kernel equation `AlgebraicGeometry.Space.ker_chartBaseChangeHom_eq_schemeSpa
 def modulePullbackConormalModuleChartConormalSheafIso :
     (modulePullback B S hS (chartBaseChangeToSubspaceHom B S hS Z U)).obj
         (conormalModule B S hS X Z) ≅
-      (representedAssociatedModule B S hS (Z.2.2.rep.pullback U.1.hom)
-          (isAlgebraicSpace_yoneda B S hS (Z.2.2.rep.pullback U.1.hom))).obj
+      (representedAssociatedModule B S hS (Z.property.2.rep.pullback U.obj.hom)
+          (isAlgebraicSpace_yoneda B S hS (Z.property.2.rep.pullback U.obj.hom))).obj
         (Stacks.ClosedImmersion.conormalSheaf
           (chartBaseChangeHom B S hS X Z U).liftCoborder.toLRSHom.toShHom) :=
   modulePullbackConormalModuleChartZariskiIso B S hS Z U ≪≫
-    (representedAssociatedModule B S hS (Z.2.2.rep.pullback U.1.hom)
-        (isAlgebraicSpace_yoneda B S hS (Z.2.2.rep.pullback U.1.hom))).mapIso
+    (representedAssociatedModule B S hS (Z.property.2.rep.pullback U.obj.hom)
+        (isAlgebraicSpace_yoneda B S hS (Z.property.2.rep.pullback U.obj.hom))).mapIso
       (Scheme.IdealSheafData.modulePullbackUnitSubmoduleIsoConormalSheafOfKerEq _
         (chartBaseChangeHom B S hS X Z U)
         (ker_chartBaseChangeHom_eq_schemeSpaceIdeal B S hS Z U))
@@ -331,18 +334,18 @@ factorisation `AlgebraicGeometry.Space.chartBaseChangeToSubspace_comp_subspaceIn
 composite `Y ×_X U ⟶ Y ⟶ X` through the chart `U` of `X`, evaluated at `𝓘_Z`, followed by the
 inverse image of `AlgebraicGeometry.Space.chartModulePullbackDefiningIdealSheafIsoIdealSheaf`. -/
 def modulePullbackSubspaceChartDefiningIdealSheafIsoIdealSheaf
-    (Y : ClosedSubspaces B S hS X.1) :
+    (Y : ClosedSubspaces B S hS X.obj) :
     (modulePullback B S hS (chartBaseChangeToSubspaceHom B S hS Y U)).obj
         ((modulePullback B S hS (subspaceInclusion B S hS X Y)).obj
           (definingIdealSheaf B S hS X Z).toSheafOfModules) ≅
-      (modulePullback B S hS (schemeSpaceMap (Y.2.2.rep.snd U.1.hom))).obj
-        ((representedAssociatedModule B S hS U.1.left
-            (isAlgebraicSpace_yoneda B S hS U.1.left)).obj
+      (modulePullback B S hS (schemeSpaceMap (Y.property.2.rep.snd U.obj.hom))).obj
+        ((representedAssociatedModule B S hS U.obj.left
+            (isAlgebraicSpace_yoneda B S hS U.obj.left)).obj
           (Stacks.ClosedImmersion.idealSheaf
             (chartBaseChangeHom B S hS X Z U).toLRSHom.toShHom)) :=
   (conormalModuleChartCompIso B S hS Y U).app
       (definingIdealSheaf B S hS X Z).toSheafOfModules ≪≫
-    (modulePullback B S hS (schemeSpaceMap (Y.2.2.rep.snd U.1.hom))).mapIso
+    (modulePullback B S hS (schemeSpaceMap (Y.property.2.rep.snd U.obj.hom))).mapIso
       (chartModulePullbackDefiningIdealSheafIsoIdealSheaf B S hS Z U)
 
 /-- **The identification
@@ -351,59 +354,61 @@ comparison of functors of [Stacks Project, Tag 03LU] at `𝓘_Z`, followed by th
 along `Y ×_X U ⟶ U` of the map `φ^*𝓘_Z ⟶ 𝓘_{φ^{-1}Z}` of [Stacks Project, Tag 04CP] on the
 ambient chart, transported.** -/
 theorem modulePullbackSubspaceChartDefiningIdealSheafIsoIdealSheaf_hom_eq_idealSheafMap
-    (Y : ClosedSubspaces B S hS X.1)
-    (f : (⟨(⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-              (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+    (Y : ClosedSubspaces B S hS X.obj)
+    (f : (⟨(⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+              (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
         ClosedSubspaces B S hS
-          (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-            AlgebraicSpaces B S hS).1).1.toFunctor,
-      (⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-              (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+          (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+            AlgebraicSpaces B S hS).obj).val.toFunctor,
+      (⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+              (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
         ClosedSubspaces B S hS
-          (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-            AlgebraicSpaces B S hS).1).2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+          (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+            AlgebraicSpaces B S hS).obj).property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS
-          ⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩
-          (⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-              (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+          ⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩
+          (⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+              (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
             ClosedSubspaces B S hS
-              (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-                AlgebraicSpaces B S hS).1) ≫ chartToSchemeSpace B S hS X U =
+              (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+                AlgebraicSpaces B S hS).obj) ≫ chartToSchemeSpace B S hS X U =
         f ≫ subspaceInclusion B S hS X Z) :
     (modulePullbackSubspaceChartDefiningIdealSheafIsoIdealSheaf B S hS Z U Y).hom =
       ((conormalModuleChartCompIso B S hS Y U).app
             (definingIdealSheaf B S hS X Z).toSheafOfModules).hom ≫
-        (modulePullback B S hS (schemeSpaceMap (Y.2.2.rep.snd U.1.hom))).map
+        (modulePullback B S hS (schemeSpaceMap (Y.property.2.rep.snd U.obj.hom))).map
           (idealSheafMap B S hS
-              (⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-              (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+              (⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+              (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
                 ClosedSubspaces B S hS
-                  (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-                    AlgebraicSpaces B S hS).1)
+                  (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+                    AlgebraicSpaces B S hS).obj)
               Z (chartToSchemeSpace B S hS X U) f hsq ≫
-            (representedDefiningIdealSheafIso B S hS U.1.left
-                (isAlgebraicSpace_yoneda B S hS U.1.left)
-                (⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-              (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩ :
+            (representedDefiningIdealSheafIso B S hS U.obj.left
+                (isAlgebraicSpace_yoneda B S hS U.obj.left)
+                (⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+            isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+              (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩ :
                   ClosedSubspaces B S hS
-                    (⟨yoneda.obj U.1.left, isAlgebraicSpace_yoneda B S hS U.1.left⟩ :
-                      AlgebraicSpaces B S hS).1)).inv ≫
-              (representedAssociatedModule B S hS U.1.left
-                  (isAlgebraicSpace_yoneda B S hS U.1.left)).map
+                    (⟨yoneda.obj U.obj.left, isAlgebraicSpace_yoneda B S hS U.obj.left⟩ :
+                      AlgebraicSpaces B S hS).obj)).inv ≫
+              (representedAssociatedModule B S hS U.obj.left
+                  (isAlgebraicSpace_yoneda B S hS U.obj.left)).map
                 (Scheme.IdealSheafData.unitSubmoduleIsoIdealSheafOfKerEq
-                  (schemeSpaceIdeal B S hS U.1.left
-                    ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-                      isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-                        (isAlgebraicSpace_yoneda B S hS U.1.left) Z.2⟩)
+                  (schemeSpaceIdeal B S hS U.obj.left
+                    ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+                      isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val
+                          X.property
+                        (isAlgebraicSpace_yoneda B S hS U.obj.left) Z.property⟩)
                   (chartBaseChangeHom B S hS X Z U)
                   (ker_chartBaseChangeHom_eq_schemeSpaceIdeal B S hS Z U)).hom) := by
-  exact trans_mapIso_hom_eq (modulePullback B S hS (schemeSpaceMap (Y.2.2.rep.snd U.1.hom)))
+  exact trans_mapIso_hom_eq (modulePullback B S hS
+      (schemeSpaceMap (Y.property.2.rep.snd U.obj.hom)))
     ((conormalModuleChartCompIso B S hS Y U).app
       (definingIdealSheaf B S hS X Z).toSheafOfModules) _ _
     (chartModulePullbackDefiningIdealSheafIsoIdealSheaf_hom_eq_idealSheafMap B S hS Z U f hsq)

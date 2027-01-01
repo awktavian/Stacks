@@ -57,13 +57,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 object `Y₀` of the site form a scalar tower**, the `Γ(Y₀, ⊤)`-action being restriction of
 scalars along the pullback of functions by the morphism `α` from the chart to `Y₀`. -/
 theorem isScalarTower_chartRing_sections_site (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, m} B S hS X.1 X.2) (A : SmallEtale B S hS X.1)
+    (M : Modules.{u, m} B S hS X.obj X.property) (A : SmallEtale B S hS X.obj)
     {Y₀ : BigFppfOver B S hS} (α : chartFppfObject B S hS X A ⟶ Y₀) :
     letI := chartSiteAlgebra B S hS X A α
     letI : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u) (M.val.obj (op A)) :=
       Module.compHom _ (chartToSiteRingHom B S hS X A α)
     IsScalarTower (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS X.1 X.2 A) (M.val.obj (op A)) := by
+      (chartRing B S hS X.obj X.property A) (M.val.obj (op A)) := by
   let := chartSiteAlgebra B S hS X A α
   let : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u) (M.val.obj (op A)) :=
     Module.compHom _ (chartToSiteRingHom B S hS X A α)
@@ -83,13 +83,13 @@ private theorem appTop_map_comp_site {P Q R : BigFppfOver B S hS} (g : P ⟶ Q) 
 /-- **The two actions on the ring of functions of the chart of the source of a diagram of étale
 charts form a scalar tower over the functions on an object `Y₀` of the site**, the chart of the
 source being given the morphism `d.g ≫ α` to `Y₀`. -/
-theorem isScalarTower_chartDiagram_site (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem isScalarTower_chartDiagram_site (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     {Y₀ : BigFppfOver B S hS} (α : chartFppfObject B S hS Y d.V ⟶ Y₀) :
     letI := chartSiteAlgebra B S hS Y d.V α
     letI := chartSiteAlgebra B S hS X d.U (d.g ≫ α)
     letI := chartDiagramAlgebra B S hS f d
     IsScalarTower (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X.1 X.2 d.U) := by
+      (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS X.obj X.property d.U) := by
   let := chartSiteAlgebra B S hS Y d.V α
   let := chartSiteAlgebra B S hS X d.U (d.g ≫ α)
   let := chartDiagramAlgebra B S hS f d
@@ -111,11 +111,11 @@ along the given morphism `α : d.V ⟶ Y₀`, and on the functions of the chart 
 the pullback along `d.g ≫ α`. Both hypotheses are in the chart-space spelling of
 `AlgebraicGeometry.Space.val_app_eq_zero_iff_lTensor_chartSpace`. -/
 theorem modulePullback_map_val_app_eq_zero_of_forall_mem_smul_top_site (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (u : M ⟶ N)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     {Y₀ : BigFppfOver B S hS}
     (α : chartFppfObject B S hS (chartSpace B S hS Y d.V)
       (chartSpaceIdChartDiagram B S hS f d).V ⟶ Y₀)
@@ -170,11 +170,11 @@ theorem modulePullback_map_val_app_eq_zero_of_forall_mem_smul_top_site (f : X �
 the chart `d.V` of `Y`, and the ideal acting on the global functions of the scheme of the chart
 `d.U` of `X` through the pullback along `d.g ≫ α`. -/
 theorem modulePullback_map_val_app_eq_zero_of_forall_mem_smul_top_site_chart (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (u : M ⟶ N)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     {Y₀ : BigFppfOver B S hS} (α : chartFppfObject B S hS Y d.V ⟶ Y₀)
     (J : Ideal (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)) :
     letI : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
@@ -197,11 +197,11 @@ through the test scheme.** -/
 theorem chartDiagram_g_comp_eq_chartToTest (D : ModuleMapSituation.{u, u} B S hS)
     {Y₀ : BigFppfOver B S hS} (hDY : D.Y = schemeSpace Y₀) (T : D.SchemesOver)
     (k : T.left ⟶ Y₀) (hk : T.hom.hom ≫ (eqToHom hDY).hom = yoneda.map k)
-    (d : ChartDiagram B S hS (D.baseChangeSpace T).1 D.X.1 (D.baseChangeProjection T).hom)
+    (d : ChartDiagram B S hS (D.baseChangeSpace T).obj D.X.obj (D.baseChangeProjection T).hom)
     (α : chartFppfObject B S hS D.X d.V ⟶ Y₀)
-    (hα : (d.V.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α) :
+    (hα : (d.V.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α) :
     d.g ≫ α = chartToTest B S hS D T d.U ≫ k := by
-  have hpre : d.U.1.hom ≫ (D.baseChangeInclusion T).hom =
+  have hpre : d.U.obj.hom ≫ (D.baseChangeInclusion T).hom =
       yoneda.map (chartToTest B S hS D T d.U) := (Functor.map_preimage _ _).symm
   have hsq := (isPullback_hom_baseChangeSpace B S hS D T).w
   apply yoneda.map_injective
@@ -216,9 +216,9 @@ through the pullback of functions along the structure morphism `d.g ≫ α` of t
 theorem smul_chartRing_baseChangeSpace_site_eq_zero (D : ModuleMapSituation.{u, u} B S hS)
     {Y₀ : BigFppfOver B S hS} (hDY : D.Y = schemeSpace Y₀) (T : D.SchemesOver)
     (k : T.left ⟶ Y₀) (hk : T.hom.hom ≫ (eqToHom hDY).hom = yoneda.map k)
-    (d : ChartDiagram B S hS (D.baseChangeSpace T).1 D.X.1 (D.baseChangeProjection T).hom)
+    (d : ChartDiagram B S hS (D.baseChangeSpace T).obj D.X.obj (D.baseChangeProjection T).hom)
     (α : chartFppfObject B S hS D.X d.V ⟶ Y₀)
-    (hα : (d.V.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (hα : (d.V.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
     (J : Ideal (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u))
     (hJ : J ≤ RingHom.ker ((BigFppfOver.toScheme B S hS).map k).appTop.hom) :
     letI : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)

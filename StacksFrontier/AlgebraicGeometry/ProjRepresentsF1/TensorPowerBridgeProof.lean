@@ -232,7 +232,7 @@ private theorem one_add_succ_cast (m : ℕ) :
 section Bridge
 
 variable {T T' : Scheme.{u}} (g : T' ⟶ T) (TA : TensorAlgebras.{u}) (L : T.Modules)
-  [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L]
+  [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L]
 
 /-- **In degree zero the comparison of the tensor powers with the Laurent algebra is the
 identity.** The degree-zero identification of the tensor algebra is inverse to its graded unit

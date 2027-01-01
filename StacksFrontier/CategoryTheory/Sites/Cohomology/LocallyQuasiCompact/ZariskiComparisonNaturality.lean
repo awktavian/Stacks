@@ -198,18 +198,18 @@ object of the slice over `X` as viewing `V` over `Y` and then pulling back along
 the open subspace `f^{-1}V` of `X`. -/
 def zariskiOpenPullbackComponent
     (V : Opens ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).obj Y)) :
-    (S.opensToSlice X).1.obj
+    (S.opensToSlice X).val.obj
         ((Opens.map ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj V) ≅
-      ((S.opensToSlice Y).1 ⋙ Over.pullback f).obj V := by
+      ((S.opensToSlice Y).val ⋙ Over.pullback f).obj V := by
   let I : S.category ⥤ TopCat := S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop
   let g := I.map f
   have hg (x : X.obj) : (g : I.obj X → I.obj Y) x = (f : X.obj → Y.obj) x := rfl
-  let a := (S.opensToSlice X).1.obj ((Opens.map g).obj V)
-  let b := ((S.opensToSlice Y).1 ⋙ Over.pullback f).obj V
-  have ha := (S.opensToSlice X).2 ((Opens.map g).obj V)
-  have hy := (S.opensToSlice Y).2 V
+  let a := (S.opensToSlice X).val.obj ((Opens.map g).obj V)
+  let b := ((S.opensToSlice Y).val ⋙ Over.pullback f).obj V
+  have ha := (S.opensToSlice X).property ((Opens.map g).obj V)
+  have hy := (S.opensToSlice Y).property V
   have hp := pullback_openEmbedding_range (S := S) (X := X) (Y := Y) (f := f)
-    (j := ((S.opensToSlice Y).1.obj V).hom) (hj := hy.1)
+    (j := ((S.opensToSlice Y).val.obj V).hom) (hj := hy.1)
   have hb : Topology.IsOpenEmbedding (b.hom : b.left.obj → X.obj) := by
     simpa [b, Over.pullback] using hp.1
   have hLeft : Set.range (a.hom : a.left.obj → X.obj) =
@@ -222,7 +222,7 @@ def zariskiOpenPullbackComponent
     calc
       Set.range (b.hom : b.left.obj → X.obj) =
           {x : X.obj | (f : X.obj → Y.obj) x ∈
-            Set.range ((S.opensToSlice Y).1.obj V).hom} := by
+            Set.range ((S.opensToSlice Y).val.obj V).hom} := by
         simpa [b, I, Over.pullback] using hp.2
       _ = {x : X.obj | (g : I.obj X → I.obj Y) x ∈ (V : Set (I.obj Y))} := by
         ext x
@@ -235,17 +235,17 @@ which determines them because that structure morphism is a monomorphism. -/
 theorem zariskiOpenPullbackComponent_naturality
     {V W : Opens ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).obj Y)} (h : V ⟶ W) :
     (Opens.map ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) ⋙
-          (S.opensToSlice X).1).map h ≫ (zariskiOpenPullbackComponent S f W).hom =
+          (S.opensToSlice X).val).map h ≫ (zariskiOpenPullbackComponent S f W).hom =
       (zariskiOpenPullbackComponent S f V).hom ≫
-        ((S.opensToSlice Y).1 ⋙ Over.pullback f).map h := by
+        ((S.opensToSlice Y).val ⋙ Over.pullback f).map h := by
   let g := (S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f
-  let bW := ((S.opensToSlice Y).1 ⋙ Over.pullback f).obj W
-  let aMap := (S.opensToSlice X).1.map ((Opens.map g).map h)
-  let bMap := ((S.opensToSlice Y).1 ⋙ Over.pullback f).map h
+  let bW := ((S.opensToSlice Y).val ⋙ Over.pullback f).obj W
+  let aMap := (S.opensToSlice X).val.map ((Opens.map g).map h)
+  let bMap := ((S.opensToSlice Y).val ⋙ Over.pullback f).map h
   let eV := zariskiOpenPullbackComponent S f V
   let eW := zariskiOpenPullbackComponent S f W
   have hpW := pullback_openEmbedding_range (S := S) (X := X) (Y := Y) (f := f)
-    (j := ((S.opensToSlice Y).1.obj W).hom) (hj := ((S.opensToSlice Y).2 W).1)
+    (j := ((S.opensToSlice Y).val.obj W).hom) (hj := ((S.opensToSlice Y).property W).1)
   let _ : Mono bW.hom :=
     ConcreteCategory.mono_of_injective bW.hom hpW.1.isEmbedding.injective
   apply Over.OverMorphism.ext
@@ -258,8 +258,8 @@ viewing `V` over `Y` and then pulling back along `f`: both are the open subspace
 of `X`. -/
 def zariskiOpenPullbackIso :
     Opens.map ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) ⋙
-        (S.opensToSlice X).1 ≅
-      (S.opensToSlice Y).1 ⋙ Over.pullback f :=
+        (S.opensToSlice X).val ≅
+      (S.opensToSlice Y).val ⋙ Over.pullback f :=
   NatIso.ofComponents (zariskiOpenPullbackComponent S f)
     (zariskiOpenPullbackComponent_naturality S f)
 
@@ -283,8 +283,8 @@ def zariskiComparisonDirectImageSquareIso
   let JY := Opens.grothendieckTopology (I.obj Y)
   let KX := S.zariskiTopology.over X
   let KY := S.zariskiTopology.over Y
-  let uX := (S.opensToSlice X).1
-  let uY := (S.opensToSlice Y).1
+  let uX := (S.opensToSlice X).val
+  let uY := (S.opensToSlice Y).val
   let vOpen := Opens.map g
   let pOver := Over.pullback f
   let _ : uX.IsContinuous JX KX := S.opensToSlice_isContinuous X
@@ -411,8 +411,8 @@ def zariskiComparisonSquareIso :
   let JY := Opens.grothendieckTopology (I.obj Y)
   let KX := S.zariskiTopology.over X
   let KY := S.zariskiTopology.over Y
-  let uX := (S.opensToSlice X).1
-  let uY := (S.opensToSlice Y).1
+  let uX := (S.opensToSlice X).val
+  let uY := (S.opensToSlice Y).val
   let vOpen := Opens.map g
   let pOver := Over.pullback f
   let _ : HasSheafify KX A := hasSheafify_zariskiTopology_over.{u, w, t} S X

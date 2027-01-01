@@ -156,7 +156,7 @@ both inside one term is what exhausts the kernel budget.  Note that the two spel
 identified *at the level of the equation* here, not across a `≫`; the second is the
 expensive one. -/
 theorem modulePullbackObj_eqToHom_assoc (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) :
     eqToHom (congrArg (fun g : P ⟶ Y => (modulePullback B S hS g).obj N)
         (Category.assoc μ t w)) =
       𝟙 ((modulePullback B S hS ((μ ≫ t) ≫ w)).obj N) :=
@@ -167,7 +167,7 @@ inverse image is an identity.  As with
 `AlgebraicGeometry.Space.modulePullbackObj_eqToHom_assoc`, the statement contains no comparison
 projection. -/
 theorem eqToHom_comp_obj_modulePullback (aa : P ⟶ X) (k : X ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) :
     eqToHom (Functor.comp_obj (modulePullback B S hS k) (modulePullback B S hS aa) N) =
       𝟙 ((modulePullback B S hS k ⋙ modulePullback B S hS aa).obj N) :=
   rfl
@@ -178,7 +178,7 @@ theorem eqToHom_comp_obj_modulePullback (aa : P ⟶ X) (k : X ⟶ Y)
 transport came out of some other chain of congruences does not have to produce
 `CategoryTheory.Category.assoc` itself. -/
 theorem modulePullbackObj_eqToHom_assoc' (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (N : Modules.{u, u} B S hS Y.obj Y.property)
     (p : (modulePullback B S hS ((μ ≫ t) ≫ w)).obj N =
       (modulePullback B S hS (μ ≫ t ≫ w)).obj N) :
     eqToHom p = 𝟙 ((modulePullback B S hS ((μ ≫ t) ≫ w)).obj N) :=
@@ -190,7 +190,7 @@ identified at the level of the equation, with no comparison projection in the te
 instantiation at a concrete morphism whose target is the left-bracketed composite identifies
 nothing further. -/
 theorem comp_eqToHom_assoc (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) {A : Modules.{u, u} B S hS P.1 P.2}
+    (N : Modules.{u, u} B S hS Y.obj Y.property) {A : Modules.{u, u} B S hS P.obj P.property}
     (f : A ⟶ (modulePullback B S hS ((μ ≫ t) ≫ w)).obj N)
     (p : (modulePullback B S hS ((μ ≫ t) ≫ w)).obj N =
       (modulePullback B S hS (μ ≫ t ≫ w)).obj N) :
@@ -201,7 +201,7 @@ theorem comp_eqToHom_assoc (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y)
 /-- **The J1 bridge, the other way round.**  The transport of an inverse-image object from the
 right-bracketed to the left-bracketed triple composite is an identity. -/
 theorem modulePullbackObj_eqToHom_assoc_symm (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) :
     eqToHom (congrArg (fun g : P ⟶ Y => (modulePullback B S hS g).obj N)
         (Category.assoc μ t w).symm) =
       𝟙 ((modulePullback B S hS (μ ≫ t ≫ w)).obj N) :=
@@ -209,7 +209,7 @@ theorem modulePullbackObj_eqToHom_assoc_symm (μ : P ⟶ X) (t : X ⟶ T) (w : T
 
 /-- `AlgebraicGeometry.Space.modulePullbackObj_eqToHom_assoc_symm` at an arbitrary proof. -/
 theorem modulePullbackObj_eqToHom_assoc_symm' (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (N : Modules.{u, u} B S hS Y.obj Y.property)
     (p : (modulePullback B S hS (μ ≫ t ≫ w)).obj N =
       (modulePullback B S hS ((μ ≫ t) ≫ w)).obj N) :
     eqToHom p = 𝟙 ((modulePullback B S hS (μ ≫ t ≫ w)).obj N) :=
@@ -219,7 +219,7 @@ theorem modulePullbackObj_eqToHom_assoc_symm' (μ : P ⟶ X) (t : X ⟶ T) (w : 
 The companion of `AlgebraicGeometry.Space.comp_eqToHom_assoc` on the other side; again the
 morphism is a variable, so the junction is identified with no comparison projection present. -/
 theorem eqToHom_assoc_comp (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) {A : Modules.{u, u} B S hS P.1 P.2}
+    (N : Modules.{u, u} B S hS Y.obj Y.property) {A : Modules.{u, u} B S hS P.obj P.property}
     (f : (modulePullback B S hS ((μ ≫ t) ≫ w)).obj N ⟶ A)
     (p : (modulePullback B S hS (μ ≫ t ≫ w)).obj N =
       (modulePullback B S hS ((μ ≫ t) ≫ w)).obj N) :
@@ -231,7 +231,7 @@ theorem eqToHom_assoc_comp (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y)
 the J2 bridge in the form a composite meets it: `CategoryTheory.eqToHom_map` lands at the nested
 spelling, and the comparison beside it starts at the composite one. -/
 theorem modulePullback_map_eqToHom (aa : P ⟶ X) {k₁ k₂ : X ⟶ Y} (e : k₁ = k₂)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS aa).map
         (eqToHom (congrArg (fun k : X ⟶ Y => (modulePullback B S hS k).obj N) e)) =
       eqToHom (congrArg (fun k : X ⟶ Y =>
@@ -250,7 +250,7 @@ the transport is a component of `AlgebraicGeometry.Space.transportNatTrans`, whi
 nested spelling of the composite inverse image while the comparison beside it starts at the
 composite spelling, so that statement carries a J2 crossing and so does every use of it. -/
 theorem modulePullbackCompIso_eqToHom_congr_left {k₁ k₂ : P ⟶ X} (e : k₁ = k₂) (aa : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     eqToHom (congrArg (fun k : P ⟶ X =>
           (modulePullback B S hS aa ⋙ modulePullback B S hS k).obj M) e) ≫
         (modulePullbackCompIso B S hS k₂ aa).hom.app M =
@@ -266,7 +266,7 @@ junction-free.  This is `AlgebraicGeometry.Space.modulePullbackCompIso_congr_rig
 removes.  The transport in front is the inverse image of the one on the inner morphism, read at
 the composite spelling by `AlgebraicGeometry.Space.modulePullback_map_eqToHom`. -/
 theorem modulePullbackCompIso_eqToHom_congr_right (aa : P ⟶ X) {k₁ k₂ : X ⟶ Y} (e : k₁ = k₂)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     eqToHom (congrArg (fun k : X ⟶ Y =>
           (modulePullback B S hS k ⋙ modulePullback B S hS aa).obj M) e) ≫
         (modulePullbackCompIso B S hS aa k₂).hom.app M =
@@ -282,7 +282,7 @@ morphism**, junction-free.  This is the component form of
 transformations; a consumer at a fixed module needs it here, and at the comparison's own spelling
 on both sides. -/
 theorem modulePullbackCompIso_inv_eqToHom_congr_left {k₁ k₂ : P ⟶ T} (e : k₁ = k₂) (w : T ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackCompIso B S hS k₁ w).inv.app M ≫
         eqToHom (congrArg (fun k : P ⟶ T =>
           (modulePullback B S hS w ⋙ modulePullback B S hS k).obj M) e) =
@@ -299,7 +299,7 @@ original statement identifies `μ ≫ χ ≫ aa` with `(μ ≫ χ) ≫ aa` insid
 re-crosses J1, while here each transport's endpoints are exactly its neighbours'. -/
 theorem modulePullbackCompIso_eqToHom_assoc_app (μ : P ⟶ X) (χ : X ⟶ Z) (χ' : P ⟶ Z)
     (hμ : μ ≫ χ = χ') (aa : Z ⟶ Y) (d : P ⟶ Y) (hd : μ ≫ χ ≫ aa = d) (hd' : χ' ≫ aa = d)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS μ).map ((modulePullbackCompIso B S hS χ aa).hom.app M) ≫
         (modulePullbackCompIso B S hS μ (χ ≫ aa)).hom.app M ≫
           eqToHom (congrArg (fun g : P ⟶ Y => (modulePullback B S hS g).obj M) hd) =
@@ -327,7 +327,7 @@ side, and which of the two spellings of the composite inverse image it carries d
 `congrArg` motive built on it identifies the two spellings or not.  A motive that does
 is what exhausts the kernel budget, so both orientations are wanted. -/
 theorem eqToHom_eq_modulePullback_map (aa : P ⟶ X) {k₁ k₂ : X ⟶ Y} (e : k₁ = k₂)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) :
     eqToHom (congrArg (fun k : X ⟶ Y =>
         (modulePullback B S hS k ⋙ modulePullback B S hS aa).obj N) e) =
       (modulePullback B S hS aa).map
@@ -338,7 +338,7 @@ theorem eqToHom_eq_modulePullback_map (aa : P ⟶ X) {k₁ k₂ : X ⟶ Y} (e : 
 
 /-- The inverse image of the three-factor head, expanded into the three inverse images. -/
 private theorem headMapComp (μ : P ⟶ X) (κ : X ⟶ Z) (a : Z ⟶ Y) (t : X ⟶ T) (w : T ⟶ Y)
-    (hc : κ ≫ a = t ≫ w) (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (hc : κ ≫ a = t ≫ w) (N : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS μ).map
         ((modulePullbackCompIso B S hS κ a).hom.app N ≫
           eqToHom (congrArg (fun g : X ⟶ Y => (modulePullback B S hS g).obj N) hc) ≫
@@ -358,7 +358,7 @@ transport made explicit.**  This is
 where that lemma identifies the two bracketings across a composition, and with the two sides
 exchanged so that the equation's own type carries the composite spelling. -/
 private theorem invCompHom (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (N : Modules.{u, u} B S hS Y.obj Y.property)
     (j : (modulePullback B S hS (μ ≫ t ≫ w)).obj N =
       (modulePullback B S hS ((μ ≫ t) ≫ w)).obj N) :
     (modulePullbackCompIso B S hS μ (t ≫ w)).hom.app N ≫ eqToHom j ≫
@@ -383,7 +383,7 @@ with the two factors behind it, and a consumer whose next group boundary falls i
 it needs it alone. -/
 theorem modulePullbackCompIso_hom_app_square (μ : P ⟶ X) (χ : X ⟶ Z) (χ' : P ⟶ Z)
     (hκ : μ ≫ χ = χ') (aa : Z ⟶ Y) (hd : μ ≫ χ ≫ aa = χ' ≫ aa)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS μ).map ((modulePullbackCompIso B S hS χ aa).hom.app M) ≫
         ((modulePullbackCompIso B S hS μ (χ ≫ aa)).hom.app M ≫
           eqToHom (congrArg (fun g : P ⟶ Y => (modulePullback B S hS g).obj M) hd)) =
@@ -408,7 +408,7 @@ which is the form the head square needs and not the form an assembler at the ind
 needs. -/
 theorem modulePullbackCompIso_map_eqToHom_square (μ : P ⟶ X) {c e : X ⟶ Y} (hc : c = e)
     (c' e' : P ⟶ Y) (hd : μ ≫ c = c') (he : μ ≫ e = e')
-    (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (N : Modules.{u, u} B S hS Y.obj Y.property)
     (p : (modulePullback B S hS c').obj N = (modulePullback B S hS e').obj N) :
     (modulePullback B S hS μ).map
           (eqToHom (congrArg (fun g : X ⟶ Y => (modulePullback B S hS g).obj N) hc)) ≫
@@ -434,7 +434,7 @@ Public because it is one of the two squares that an assembler at the *individual
 `AlgebraicGeometry.Space.chartCompositeDifferentialsAssociatedIso` needs; the other is
 `AlgebraicGeometry.Space.modulePullbackCompIso_map_eqToHom_square`. -/
 theorem headSquareInv (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y) (t' : P ⟶ T)
-    (ht : μ ≫ t = t') (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (ht : μ ≫ t = t') (N : Modules.{u, u} B S hS Y.obj Y.property)
     (q : (modulePullback B S hS (μ ≫ t ≫ w)).obj N =
       (modulePullback B S hS (t' ≫ w)).obj N) :
     (modulePullback B S hS μ).map ((modulePullbackCompIso B S hS t w).inv.app N) ≫
@@ -457,7 +457,7 @@ This is `AlgebraicGeometry.Space.modulePullbackCompIso_map_eqToHom_square` and
 a consumer assembling at the individual factors wants those two instead. -/
 theorem headSquareTail (μ : P ⟶ X) (κ : X ⟶ Z) (a : Z ⟶ Y) (t : X ⟶ T) (w : T ⟶ Y)
     (t' : P ⟶ T) (ht : μ ≫ t = t') (hc : κ ≫ a = t ≫ w)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) (hd : μ ≫ κ ≫ a = t' ≫ w)
+    (N : Modules.{u, u} B S hS Y.obj Y.property) (hd : μ ≫ κ ≫ a = t' ≫ w)
     (q : (modulePullback B S hS (μ ≫ t ≫ w)).obj N =
       (modulePullback B S hS (t' ≫ w)).obj N) :
     (modulePullback B S hS μ).map
@@ -490,7 +490,7 @@ theorem headSquareTail (μ : P ⟶ X) (κ : X ⟶ Z) (a : Z ⟶ Y) (t : X ⟶ T)
 single transport, and the inverted comparison at the tail. -/
 private theorem headSquareLeft (μ : P ⟶ X) (κ : X ⟶ Z) (a : Z ⟶ Y) (t : X ⟶ T) (w : T ⟶ Y)
     (t' : P ⟶ T) (ht : μ ≫ t = t') (hc : κ ≫ a = t ≫ w)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) (hd : μ ≫ κ ≫ a = t' ≫ w)
+    (N : Modules.{u, u} B S hS Y.obj Y.property) (hd : μ ≫ κ ≫ a = t' ≫ w)
     (q : (modulePullback B S hS (μ ≫ t ≫ w)).obj N =
       (modulePullback B S hS (t' ≫ w)).obj N) :
     (modulePullback B S hS μ).map
@@ -522,7 +522,7 @@ junction-free associativity coherence
 `AlgebraicGeometry.Space.modulePullbackCompIso_eqToHom_assoc_app`. -/
 private theorem headSquareRight (μ : P ⟶ X) (κ : X ⟶ Z) (a : Z ⟶ Y) (t' : P ⟶ T) (w : T ⟶ Y)
     (κ' : P ⟶ Z) (hκ : μ ≫ κ = κ') (hc' : κ' ≫ a = t' ≫ w)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) (hd : μ ≫ κ ≫ a = t' ≫ w) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) (hd : μ ≫ κ ≫ a = t' ≫ w) :
     (modulePullback B S hS μ).map ((modulePullbackCompIso B S hS κ a).hom.app N) ≫
         (modulePullbackCompIso B S hS μ (κ ≫ a)).hom.app N ≫
           eqToHom (congrArg (fun g : P ⟶ Y => (modulePullback B S hS g).obj N) hd) ≫
@@ -559,7 +559,7 @@ the kernel budget.  Here that identification happens only in
 two spellings meet at the level of the equation. -/
 theorem modulePullbackCompIso_headSquare (μ : P ⟶ X) (κ : X ⟶ Z) (a : Z ⟶ Y) (t : X ⟶ T)
     (w : T ⟶ Y) (κ' : P ⟶ Z) (t' : P ⟶ T) (hκ : μ ≫ κ = κ') (ht : μ ≫ t = t')
-    (hc : κ ≫ a = t ≫ w) (hc' : κ' ≫ a = t' ≫ w) (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (hc : κ ≫ a = t ≫ w) (hc' : κ' ≫ a = t' ≫ w) (N : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS μ).map
           ((modulePullbackCompIso B S hS κ a).hom.app N ≫
             eqToHom (congrArg (fun g : X ⟶ Y => (modulePullback B S hS g).obj N) hc) ≫
@@ -601,7 +601,7 @@ costs nothing, because then no definitional equality is ever demanded — the tw
 the level of an equation of bare morphisms with nothing else in the term. -/
 theorem modulePullbackCompIso_map_eqToHom_square' (μ : P ⟶ X) {c e : X ⟶ Y} (hc : c = e)
     (c' e' : P ⟶ Y) (hd : μ ≫ c = c') (he : μ ≫ e = e')
-    (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (N : Modules.{u, u} B S hS Y.obj Y.property)
     (p : (modulePullback B S hS c').obj N = (modulePullback B S hS e').obj N)
     (τ : (modulePullback B S hS c).obj N ⟶ (modulePullback B S hS e).obj N)
     (hτ : τ = eqToHom (congrArg (fun g : X ⟶ Y => (modulePullback B S hS g).obj N) hc))
@@ -623,7 +623,7 @@ spells its first factor.  The two verticals are left at `.hom.app`, because that
 the square of the next factor along uses. -/
 theorem modulePullbackCompIso_app_hom_square (μ : P ⟶ X) (χ : X ⟶ Z) (χ' : P ⟶ Z)
     (hκ : μ ≫ χ = χ') (aa : Z ⟶ Y) (hd : μ ≫ χ ≫ aa = χ' ≫ aa)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS μ).map ((modulePullbackCompIso B S hS χ aa).app M).hom ≫
         ((modulePullbackCompIso B S hS μ (χ ≫ aa)).hom.app M ≫
           eqToHom (congrArg (fun g : P ⟶ Y => (modulePullback B S hS g).obj M) hd)) =
@@ -638,7 +638,7 @@ theorem modulePullbackCompIso_app_hom_square (μ : P ⟶ X) (χ : X ⟶ Z) (χ' 
 `CategoryTheory.Iso.symm` of a component, and re-bracketed so that each vertical is a single
 morphism. -/
 theorem headSquareInv_app (μ : P ⟶ X) (t : X ⟶ T) (w : T ⟶ Y) (t' : P ⟶ T)
-    (ht : μ ≫ t = t') (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (ht : μ ≫ t = t') (N : Modules.{u, u} B S hS Y.obj Y.property)
     (q : (modulePullback B S hS (μ ≫ t ≫ w)).obj N =
       (modulePullback B S hS (t' ≫ w)).obj N) :
     (modulePullback B S hS μ).map ((modulePullbackCompIso B S hS t w).app N).symm.hom ≫

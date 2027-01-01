@@ -50,18 +50,18 @@ finite type over each basic open `D(f)`, `f` in a set spanning `Γ(X, U)`, then 
 over `U`. -/
 theorem finiteType_app_of_span (A : AlgebraSheaf X) [A.IsQuasicoherent] {U : X.Opens}
     (hU : IsAffineOpen U) (s : Set Γ(X, U)) (hs : Ideal.span s = ⊤)
-    (hft : ∀ f : s, RingHom.FiniteType (A.hom.hom.app (op (X.basicOpen f.1))).hom) :
+    (hft : ∀ f : s, RingHom.FiniteType (A.hom.hom.app (op (X.basicOpen f.val))).hom) :
     RingHom.FiniteType (A.hom.hom.app (op U)).hom := by
   refine RingHom.OfLocalizationSpan.ofIsLocalization
     RingHom.finiteType_isLocal.ofLocalizationSpan
     RingHom.finiteType_respectsIso _ s hs fun f ↦ ?_
-  refine ⟨Γ(X, X.basicOpen f.1), sections A (X.basicOpen f.1), inferInstance,
-    inferInstance, algebraOfLE X (X.basicOpen_le f.1),
-    algebraRestrict A (X.basicOpen_le f.1), hU.isLocalization_basicOpen f.1,
-    Stacks.FPAlgebraSheaf.isLocalization_away_sections A hU f.1,
-    (A.hom.hom.app (op (X.basicOpen f.1))).hom, ?_, hft f⟩
+  refine ⟨Γ(X, X.basicOpen f.val), sections A (X.basicOpen f.val), inferInstance,
+    inferInstance, algebraOfLE X (X.basicOpen_le f.val),
+    algebraRestrict A (X.basicOpen_le f.val), hU.isLocalization_basicOpen f.val,
+    Stacks.FPAlgebraSheaf.isLocalization_away_sections A hU f.val,
+    (A.hom.hom.app (op (X.basicOpen f.val))).hom, ?_, hft f⟩
   ext x
-  exact congr($(presheaf_map_comp_app A (X.basicOpen_le f.1)).hom x)
+  exact congr($(presheaf_map_comp_app A (X.basicOpen_le f.val)).hom x)
 
 /-- A quasi-coherent algebra sheaf whose structural ring map is of finite type over the members
 of a family of affine opens covering `X` is of finite type. -/
@@ -72,14 +72,14 @@ theorem isFiniteType_of_iSup_eq_top (A : AlgebraSheaf X) [A.IsQuasicoherent] {ι
   intro V hV
   have hspan : Ideal.span {f : Γ(X, V) | ∃ i, X.basicOpen f ≤ W i} = ⊤ := by
     rw [← hV.iSup_basicOpen_eq_self_iff]
-    refine le_antisymm (iSup_le fun f ↦ X.basicOpen_le f.1) fun x hx ↦ ?_
+    refine le_antisymm (iSup_le fun f ↦ X.basicOpen_le f.val) fun x hx ↦ ?_
     obtain ⟨i, hxi⟩ : ∃ i, x ∈ W i := Opens.mem_iSup.mp (hcov ▸ trivial)
     obtain ⟨f, hfW, hxf⟩ := hV.exists_basicOpen_le (V := W i) ⟨x, hxi⟩ hx
     exact Opens.mem_iSup.mpr ⟨⟨f, i, hfW⟩, hxf⟩
   refine finiteType_app_of_span A hV _ hspan fun f ↦ ?_
-  obtain ⟨i, hfW⟩ := f.2
+  obtain ⟨i, hfW⟩ := f.property
   exact Stacks.QcohAlgebraFPColimit.finiteType_app_of_le A
-    (hV.basicOpen f.1) (hW i) hfW (hft i)
+    (hV.basicOpen f.val) (hW i) hfW (hft i)
 
 /-! ### The glue of pieces of finite type is of finite type -/
 

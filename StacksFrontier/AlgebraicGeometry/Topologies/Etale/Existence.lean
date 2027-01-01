@@ -130,12 +130,12 @@ public noncomputable def ofCutoff (κ : Cardinal.{u}) (hκ : ℵ₀ < κ)
   small_initialCoverings := inferInstance
   initial_objects_mem := hobj
   initialCoverings_etale := hCov₀
-  coveringBound := (boundedCoverings κ Cov₀ hCov₀).1.1
-  coveringOrdinal := (boundedCoverings κ Cov₀ hCov₀).1.2
-  coveringOrdinal_isSuccLimit := (boundedCoverings κ Cov₀ hCov₀).2.1
-  initialCoverings_bounded := (boundedCoverings κ Cov₀ hCov₀).2.2.1
-  coverings_isSite := (boundedCoverings κ Cov₀ hCov₀).2.2.2.1
-  exists_covering_rep := (boundedCoverings κ Cov₀ hCov₀).2.2.2.2
+  coveringBound := (boundedCoverings κ Cov₀ hCov₀).val.1
+  coveringOrdinal := (boundedCoverings κ Cov₀ hCov₀).val.2
+  coveringOrdinal_isSuccLimit := (boundedCoverings κ Cov₀ hCov₀).property.1
+  initialCoverings_bounded := (boundedCoverings κ Cov₀ hCov₀).property.2.1
+  coverings_isSite := (boundedCoverings κ Cov₀ hCov₀).property.2.2.1
+  exists_covering_rep := (boundedCoverings κ Cov₀ hCov₀).property.2.2.2
 
 section OfCutoff
 

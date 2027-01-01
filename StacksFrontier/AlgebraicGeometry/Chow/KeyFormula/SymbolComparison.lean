@@ -88,7 +88,7 @@ attribute [local instance] isIntegral_integralComponentAt
 `Stacks.Chow.heightOnePrimeEquivIntermediatePoint` and of the identifications attached to it. -/
 def heightOnePrimeIdeal {A : Type u} [CommRing A] (𝔮 : HeightOnePrime A) :
     {q : Ideal A // q.IsPrime ∧ q.height = 1} :=
-  ⟨𝔮.1.asIdeal, 𝔮.1.isPrime, 𝔮.2⟩
+  ⟨𝔮.val.asIdeal, 𝔮.val.isPrime, 𝔮.property⟩
 
 variable {X : Scheme.{u}}
 
@@ -105,7 +105,7 @@ theorem intermediatePointOfHeightOnePrime_heightOnePrimeIdeal {x : X}
 `Stacks.Chow.stalkLocalizationAtPrimeEquiv` at the point `Stacks.Chow.pointOfHeightOnePrime`. -/
 def localizationEquivStalkOfHeightOnePrime {x : X}
     (𝔮 : HeightOnePrime (X.presheaf.stalk x)) :
-    Localization.AtPrime 𝔮.1.asIdeal ≃+* X.presheaf.stalk (pointOfHeightOnePrime 𝔮) :=
+    Localization.AtPrime 𝔮.val.asIdeal ≃+* X.presheaf.stalk (pointOfHeightOnePrime 𝔮) :=
   stalkLocalizationAtPrimeEquiv x (heightOnePrimeIdeal 𝔮)
 
 /-- The identification carries the image of a germ at `x` to its specialization to a germ at the
@@ -113,7 +113,7 @@ point cut out by `𝔮`. -/
 theorem localizationEquivStalkOfHeightOnePrime_algebraMap {x : X}
     (𝔮 : HeightOnePrime (X.presheaf.stalk x)) (r : X.presheaf.stalk x) :
     localizationEquivStalkOfHeightOnePrime 𝔮
-        (algebraMap (X.presheaf.stalk x) (Localization.AtPrime 𝔮.1.asIdeal) r) =
+        (algebraMap (X.presheaf.stalk x) (Localization.AtPrime 𝔮.val.asIdeal) r) =
       (X.presheaf.stalkSpecializes (pointOfHeightOnePrime_specializes 𝔮)).hom r :=
   stalkLocalizationAtPrimeEquiv_algebraMap x (heightOnePrimeIdeal 𝔮) r
 
@@ -125,11 +125,11 @@ variable [IsIntegral X]
 `Frac(A) = R(X)`.** Both are maps out of a localization of `A` extending `A → Frac(A)`, so they
 agree; this is the compatibility that the transport of the tame symbol of Stacks 02Q1 consumes. -/
 theorem functionFieldEquivFractionRing_algebraMap_localizationEquivStalk {x : X}
-    (𝔮 : HeightOnePrime (X.presheaf.stalk x)) (w : Localization.AtPrime 𝔮.1.asIdeal) :
+    (𝔮 : HeightOnePrime (X.presheaf.stalk x)) (w : Localization.AtPrime 𝔮.val.asIdeal) :
     functionFieldEquivFractionRing x
         (algebraMap (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) X.functionField
           (localizationEquivStalkOfHeightOnePrime 𝔮 w)) =
-      algebraMap (Localization.AtPrime 𝔮.1.asIdeal) (FractionRing (X.presheaf.stalk x)) w := by
+      algebraMap (Localization.AtPrime 𝔮.val.asIdeal) (FractionRing (X.presheaf.stalk x)) w := by
   have hspec : pointOfHeightOnePrime 𝔮 ⤳ x := pointOfHeightOnePrime_specializes 𝔮
   let : Algebra (X.presheaf.stalk x) (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) :=
     (X.presheaf.stalkSpecializes hspec).hom.toAlgebra
@@ -137,12 +137,12 @@ theorem functionFieldEquivFractionRing_algebraMap_localizationEquivStalk {x : X}
       functionFieldEquivFractionRing x
           (algebraMap (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) X.functionField
             (localizationEquivStalkOfHeightOnePrime 𝔮
-              (algebraMap (X.presheaf.stalk x) (Localization.AtPrime 𝔮.1.asIdeal) r))) =
-        algebraMap (Localization.AtPrime 𝔮.1.asIdeal) (FractionRing (X.presheaf.stalk x))
-          (algebraMap (X.presheaf.stalk x) (Localization.AtPrime 𝔮.1.asIdeal) r) := by
+              (algebraMap (X.presheaf.stalk x) (Localization.AtPrime 𝔮.val.asIdeal) r))) =
+        algebraMap (Localization.AtPrime 𝔮.val.asIdeal) (FractionRing (X.presheaf.stalk x))
+          (algebraMap (X.presheaf.stalk x) (Localization.AtPrime 𝔮.val.asIdeal) r) := by
     intro r
     have h1 : localizationEquivStalkOfHeightOnePrime 𝔮
-          (algebraMap (X.presheaf.stalk x) (Localization.AtPrime 𝔮.1.asIdeal) r) =
+          (algebraMap (X.presheaf.stalk x) (Localization.AtPrime 𝔮.val.asIdeal) r) =
         algebraMap (X.presheaf.stalk x) (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) r :=
       localizationEquivStalkOfHeightOnePrime_algebraMap 𝔮 r
     rw [h1, algebraMap_stalk_functionField_algebraMap hspec r, AlgEquiv.commutes,
@@ -150,8 +150,8 @@ theorem functionFieldEquivFractionRing_algebraMap_localizationEquivStalk {x : X}
   have key : ((functionFieldEquivFractionRing x).toRingEquiv.toRingHom.comp
         ((algebraMap (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) X.functionField).comp
           (localizationEquivStalkOfHeightOnePrime 𝔮).toRingHom)) =
-      algebraMap (Localization.AtPrime 𝔮.1.asIdeal) (FractionRing (X.presheaf.stalk x)) :=
-    IsLocalization.ringHom_ext 𝔮.1.asIdeal.primeCompl (RingHom.ext hcomp)
+      algebraMap (Localization.AtPrime 𝔮.val.asIdeal) (FractionRing (X.presheaf.stalk x)) :=
+    IsLocalization.ringHom_ext 𝔮.val.asIdeal.primeCompl (RingHom.ext hcomp)
   exact RingHom.congr_fun key w
 
 end Compatibility
@@ -181,7 +181,7 @@ theorem map_tameSymbolAtCoheightOne_eq_tameSymbolOfKrullDimOne {x : X}
           X.functionField →+* FractionRing (X.presheaf.stalk x)).toMonoidHom g) := by
   have hA : ringKrullDim (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) = 1 :=
     ringKrullDim_stalk_eq_one_of_coheight_eq_one (coheight_pointOfHeightOnePrime 𝔮)
-  have hB : ringKrullDim (Localization.AtPrime 𝔮.1.asIdeal) = 1 :=
+  have hB : ringKrullDim (Localization.AtPrime 𝔮.val.asIdeal) = 1 :=
     ringKrullDim_localization_heightOnePrime 𝔮
   have key := map_tameSymbol_ringEquiv (localizationEquivStalkOfHeightOnePrime 𝔮).symm
     (functionFieldEquivFractionRing x).toRingEquiv
@@ -231,7 +231,7 @@ def closurePointOfHeightOnePrime {x : X} (𝔮 : HeightOnePrime (X.presheaf.stal
 `Stacks.Chow.pointOfHeightOnePrime`. -/
 def quotEquivStalkClosurePointOfHeightOnePrime {x : X}
     (𝔮 : HeightOnePrime (X.presheaf.stalk x)) :
-    (X.presheaf.stalk x ⧸ 𝔮.1.asIdeal) ≃+*
+    (X.presheaf.stalk x ⧸ 𝔮.val.asIdeal) ≃+*
       (integralComponentAt (pointOfHeightOnePrime 𝔮)).subscheme.presheaf.stalk
         (closurePointOfHeightOnePrime 𝔮) :=
   quotStalkEquivIntermediatePointStalk x (heightOnePrimeIdeal 𝔮)
@@ -240,7 +240,7 @@ def quotEquivStalkClosurePointOfHeightOnePrime {x : X}
 prime divisor. -/
 theorem quotEquivStalkClosurePointOfHeightOnePrime_mk {x : X}
     (𝔮 : HeightOnePrime (X.presheaf.stalk x)) (r : X.presheaf.stalk x) :
-    quotEquivStalkClosurePointOfHeightOnePrime 𝔮 (Ideal.Quotient.mk 𝔮.1.asIdeal r) =
+    quotEquivStalkClosurePointOfHeightOnePrime 𝔮 (Ideal.Quotient.mk 𝔮.val.asIdeal r) =
       ((integralComponentAt (pointOfHeightOnePrime 𝔮)).subschemeι.stalkMap
         (closurePointOfHeightOnePrime 𝔮)).hom r :=
   rfl
@@ -308,20 +308,20 @@ by `𝔮` are compatible with the identifications of their fraction fields.** Th
 that `Stacks.Chow.ordFrac_ringEquiv` consumes; checked on the class of a germ at `x`, where both
 sides are the residue at `z` of that germ specialized to `z`. -/
 theorem functionFieldIntegralComponentEquiv_symm_residueField_mapEquiv_algebraMap {x : X}
-    (𝔮 : HeightOnePrime (X.presheaf.stalk x)) (r : X.presheaf.stalk x ⧸ 𝔮.1.asIdeal) :
+    (𝔮 : HeightOnePrime (X.presheaf.stalk x)) (r : X.presheaf.stalk x ⧸ 𝔮.val.asIdeal) :
     (functionFieldIntegralComponentEquiv (pointOfHeightOnePrime 𝔮)).symm
         (IsLocalRing.ResidueField.mapEquiv (localizationEquivStalkOfHeightOnePrime 𝔮)
-          (algebraMap (X.presheaf.stalk x ⧸ 𝔮.1.asIdeal)
-            (IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal)) r)) =
+          (algebraMap (X.presheaf.stalk x ⧸ 𝔮.val.asIdeal)
+            (IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal)) r)) =
       algebraMap ((integralComponentAt (pointOfHeightOnePrime 𝔮)).subscheme.presheaf.stalk
           (closurePointOfHeightOnePrime 𝔮))
         ((integralComponentAt (pointOfHeightOnePrime 𝔮)).subscheme.functionField)
         (quotEquivStalkClosurePointOfHeightOnePrime 𝔮 r) := by
   obtain ⟨r', rfl⟩ := Ideal.Quotient.mk_surjective r
   have h1 : IsLocalRing.ResidueField.mapEquiv (localizationEquivStalkOfHeightOnePrime 𝔮)
-        (algebraMap (X.presheaf.stalk x ⧸ 𝔮.1.asIdeal)
-          (IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal))
-          (Ideal.Quotient.mk 𝔮.1.asIdeal r')) =
+        (algebraMap (X.presheaf.stalk x ⧸ 𝔮.val.asIdeal)
+          (IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal))
+          (Ideal.Quotient.mk 𝔮.val.asIdeal r')) =
       IsLocalRing.residue (X.presheaf.stalk (pointOfHeightOnePrime 𝔮))
         ((X.presheaf.stalkSpecializes (pointOfHeightOnePrime_specializes 𝔮)).hom r') :=
     residueField_mapEquiv_stalkLocalizationAtPrimeEquiv x (heightOnePrimeIdeal 𝔮) r'
@@ -343,17 +343,17 @@ The rings `A ⧸ 𝔮` and `𝒪_{Z, x}` are identified compatibly with their fr
 theorem heightOneOrd_eq_ord_integralComponentAt {x : X}
     (hdim : ringKrullDim (X.presheaf.stalk x) = 2)
     (𝔮 : HeightOnePrime (X.presheaf.stalk x))
-    (d : (IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal))ˣ) :
+    (d : (IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal))ˣ) :
     heightOneOrd hdim 𝔮 d =
       (integralComponentAt (pointOfHeightOnePrime 𝔮)).subscheme.ord
         ((functionFieldIntegralComponentEquiv (pointOfHeightOnePrime 𝔮)).symm
           (IsLocalRing.ResidueField.mapEquiv (localizationEquivStalkOfHeightOnePrime 𝔮)
-            (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal))))
+            (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal))))
         (closurePointOfHeightOnePrime 𝔮) := by
   have ht : coheight (closurePointOfHeightOnePrime 𝔮) = 1 :=
     coheight_closurePointOfHeightOnePrime hdim 𝔮
-  let _ : Ring.KrullDimLE 1 (X.presheaf.stalk x ⧸ 𝔮.1.asIdeal) :=
-    krullDimLE_quotient_of_height_eq_one hdim 𝔮.1.asIdeal 𝔮.2
+  let _ : Ring.KrullDimLE 1 (X.presheaf.stalk x ⧸ 𝔮.val.asIdeal) :=
+    krullDimLE_quotient_of_height_eq_one hdim 𝔮.val.asIdeal 𝔮.property
   let _ : Ring.KrullDimLE 1
       ((integralComponentAt (pointOfHeightOnePrime 𝔮)).subscheme.presheaf.stalk
         (closurePointOfHeightOnePrime 𝔮)) := krullDimLE_of_coheight_le ht.le
@@ -362,9 +362,9 @@ theorem heightOneOrd_eq_ord_integralComponentAt {x : X}
           (closurePointOfHeightOnePrime 𝔮))
         ((functionFieldIntegralComponentEquiv (pointOfHeightOnePrime 𝔮)).symm
           (IsLocalRing.ResidueField.mapEquiv (localizationEquivStalkOfHeightOnePrime 𝔮)
-            (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal)))) =
-      Ring.ordFrac (X.presheaf.stalk x ⧸ 𝔮.1.asIdeal)
-        (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal)) := by
+            (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal)))) =
+      Ring.ordFrac (X.presheaf.stalk x ⧸ 𝔮.val.asIdeal)
+        (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal)) := by
     rw [← RingEquiv.trans_apply]
     exact ordFrac_ringEquiv (quotEquivStalkClosurePointOfHeightOnePrime 𝔮)
       ((IsLocalRing.ResidueField.mapEquiv (localizationEquivStalkOfHeightOnePrime 𝔮)).trans
@@ -372,16 +372,16 @@ theorem heightOneOrd_eq_ord_integralComponentAt {x : X}
       (fun r => by
         rw [RingEquiv.trans_apply]
         exact functionFieldIntegralComponentEquiv_symm_residueField_mapEquiv_algebraMap 𝔮 r)
-      (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal))
-  have hne : Ring.ordFrac (X.presheaf.stalk x ⧸ 𝔮.1.asIdeal)
-      (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal)) ≠ 0 :=
-    ((Units.isUnit d).map (Ring.ordFrac (X.presheaf.stalk x ⧸ 𝔮.1.asIdeal))).ne_zero
+      (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal))
+  have hne : Ring.ordFrac (X.presheaf.stalk x ⧸ 𝔮.val.asIdeal)
+      (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal)) ≠ 0 :=
+    ((Units.isUnit d).map (Ring.ordFrac (X.presheaf.stalk x ⧸ 𝔮.val.asIdeal))).ne_zero
   have hne' : Ring.ordFrac
       ((integralComponentAt (pointOfHeightOnePrime 𝔮)).subscheme.presheaf.stalk
         (closurePointOfHeightOnePrime 𝔮))
       ((functionFieldIntegralComponentEquiv (pointOfHeightOnePrime 𝔮)).symm
         (IsLocalRing.ResidueField.mapEquiv (localizationEquivStalkOfHeightOnePrime 𝔮)
-          (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal)))) ≠ 0 :=
+          (d : IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal)))) ≠ 0 :=
     hord ▸ hne
   have htoAdd : Multiplicative.toAdd (WithZero.unzero hne') =
       Multiplicative.toAdd (WithZero.unzero hne) :=
@@ -419,7 +419,7 @@ theorem fracTameSymbolOrderAt_canonical_eq_ord_tameSymbolAtCoheightOne {x : X}
         ((Units.map (IsLocalRing.ResidueField.mapEquiv
             (localizationEquivStalkOfHeightOnePrime 𝔮).symm).toMonoidHom
             (tameSymbolAtCoheightOne (coheight_pointOfHeightOnePrime 𝔮) f g) :
-          IsLocalRing.ResidueField (Localization.AtPrime 𝔮.1.asIdeal))) =
+          IsLocalRing.ResidueField (Localization.AtPrime 𝔮.val.asIdeal))) =
       (tameSymbolAtCoheightOne (coheight_pointOfHeightOnePrime 𝔮) f g :
         IsLocalRing.ResidueField (X.presheaf.stalk (pointOfHeightOnePrime 𝔮))) := by
     rw [Units.coe_map, ← IsLocalRing.ResidueField.mapEquiv.symm]
@@ -435,7 +435,7 @@ spelling that `Stacks.Chow.KeyFormulaData` uses, is the one read through
 `Stacks.Chow.functionFieldIntegralComponentEquiv`. -/
 theorem rationalFunctionsEquivFunctionField_rationalFunctionsUnitsIntegralComponentEquiv_symm
     (z : X) (S : (IsLocalRing.ResidueField (X.presheaf.stalk z))ˣ) :
-    (rationalFunctionsEquivFunctionField (integralComponentAt z).subscheme).1
+    (rationalFunctionsEquivFunctionField (integralComponentAt z).subscheme).val
         ((rationalFunctionsUnitsIntegralComponentEquiv z).symm S :
           rationalFunctions (integralComponentAt z).subscheme) =
       (functionFieldIntegralComponentEquiv z).symm
@@ -466,23 +466,23 @@ theorem fracTameSymbolOrderAt_component_eq_principalDivisorPushforward
         (canonicalHeightOneSymbol (ℱ.componentHeightOnePrime i))
         (Units.map ((functionFieldEquivFractionRing x).toRingEquiv :
             X.functionField →+* FractionRing (X.presheaf.stalk x)).toMonoidHom
-          (Units.mk0 (ℱ.ratioL i.1) (ℱ.ratioL_ne_zero i.1)))
+          (Units.mk0 (ℱ.ratioL i.val) (ℱ.ratioL_ne_zero i.val)))
         (Units.map ((functionFieldEquivFractionRing x).toRingEquiv :
             X.functionField →+* FractionRing (X.presheaf.stalk x)).toMonoidHom
-          (Units.mk0 (ℱ.ratioN i.1) (ℱ.ratioN_ne_zero i.1))) =
-      principalDivisorPushforward C p ((ℱ.toKeyFormulaData C p).component i.1)
-        ((ℱ.toKeyFormulaData C p).isIntegral_component i.1)
-        ((ℱ.toKeyFormulaData C p).tameSymbol i.1) x := by
-  have hmem : x ∈ closure ({ℱ.componentPoint i.1} : Set X) :=
-    specializes_iff_mem_closure.mp i.2
+          (Units.mk0 (ℱ.ratioN i.val) (ℱ.ratioN_ne_zero i.val))) =
+      principalDivisorPushforward C p ((ℱ.toKeyFormulaData C p).component i.val)
+        ((ℱ.toKeyFormulaData C p).isIntegral_component i.val)
+        ((ℱ.toKeyFormulaData C p).tameSymbol i.val) x := by
+  have hmem : x ∈ closure ({ℱ.componentPoint i.val} : Set X) :=
+    specializes_iff_mem_closure.mp i.property
   have hpd := principalDivisorPushforward_apply_image C p
-    (integralComponentAt (ℱ.componentPoint i.1)) ((ℱ.toKeyFormulaData C p).tameSymbol i.1)
-    (pointClosurePoint (ℱ.componentPoint i.1) hmem)
+    (integralComponentAt (ℱ.componentPoint i.val)) ((ℱ.toKeyFormulaData C p).tameSymbol i.val)
+    (pointClosurePoint (ℱ.componentPoint i.val) hmem)
   rw [subschemeι_pointClosurePoint] at hpd
   refine Eq.trans ?_ hpd.symm
   rw [fracTameSymbolOrderAt_canonical_eq_ord_tameSymbolAtCoheightOne hdim
       (ℱ.componentHeightOnePrime i) (ℱ.pointOfHeightOnePrime_componentHeightOnePrime i)
-      (ℱ.coheight_componentPoint i.1) hmem,
+      (ℱ.coheight_componentPoint i.val) hmem,
     principalCycle_apply, toKeyFormulaData_tameSymbol,
     rationalFunctionsEquivFunctionField_rationalFunctionsUnitsIntegralComponentEquiv_symm]
   rfl

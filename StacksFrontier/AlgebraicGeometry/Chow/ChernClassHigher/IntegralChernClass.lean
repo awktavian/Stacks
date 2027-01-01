@@ -131,7 +131,7 @@ family of clause (1). -/
 def chernClassCapFundamental (n : ℤ)
     (D : ChernClassFundamentalFamily C sX sP π hsP r hπ hfac twist n) (i : Fin (r + 1)) :
     chowGroup C sX (n - (i : ℤ)) :=
-  D.1 i
+  D.val i
 
 /-- **Stacks 02U0, the normalisation `c_0(ℰ) ∩ [X] = [X]`.** The zeroth Chern class capped with
 the fundamental cycle is the fundamental class itself. -/
@@ -142,7 +142,7 @@ theorem chernClassCapFundamental_zero (n : ℤ)
         (chernClassCapFundamental C sX sP π hsP r hπ hfac twist n D ⟨0, Nat.zero_lt_succ r⟩) =
       QuotientAddGroup.mk' (rationalEquivalences C sX n)
         (cycleAssociatedToClosedSubscheme C sX (𝟙 X) n) :=
-  D.2.1
+  D.property.1
 
 /-- **Stacks 02U0, part (3).** The total Chern class of a finite locally free module of rank `r`,
 capped with the fundamental cycle:
@@ -162,7 +162,8 @@ theorem chernClassFundamentalFamily_unique
     (hinj : ProjectiveBundleRelationInjective C sX sP π hsP r hπ hfac twist) (n : ℤ)
     (D D' : ChernClassFundamentalFamily C sX sP π hsP r hπ hfac twist n) : D = D' :=
   Subtype.ext
-    (eq_of_isChernClassFundamentalFamily C sX sP π hsP r hπ hfac twist hinj n D.2 D'.2)
+    (eq_of_isChernClassFundamentalFamily C sX sP π hsP r hπ hfac twist hinj n D.property
+        D'.property)
 
 /-- The total Chern class capped with the fundamental cycle is determined by the two clauses of
 Stacks 02U0, granted the injectivity of the map of Stacks 02TX. -/

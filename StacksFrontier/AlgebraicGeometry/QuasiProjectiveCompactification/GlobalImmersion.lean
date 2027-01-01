@@ -133,7 +133,7 @@ theorem range_chartIncl :
   ext y
   constructor
   · rintro ⟨z, rfl⟩
-    show (P.globalMorphism rp) ((chartIncl P hV hg) z) ∈ rp.chart V hV '' _
+    change (P.globalMorphism rp) ((chartIncl P hV hg) z) ∈ rp.chart V hV '' _
     rw [← Scheme.Hom.comp_apply, chartIncl_globalMorphism, Scheme.Hom.comp_apply]
     exact ⟨_, GradedSections.chartToProj_base_mem _ hg le_rfl one_pos z, rfl⟩
   · rintro ⟨w, hw, hwy⟩
@@ -143,7 +143,7 @@ theorem range_chartIncl :
       have h2 := congrArg (fun φ => φ w) (rp.chart_isPullback V hV).w
       simp only [Scheme.Hom.comp_apply] at h1 h2
       rw [← h1, ← hwy, h2]
-      exact (projInclusionToOpen A V hV w).2
+      exact (projInclusionToOpen A V hV w).property
     let y₀ : (P.toBase ⁻¹ᵁ V).toScheme := ⟨y, hyV⟩
     let y' := (P.pieceIso V hV).hom y₀
     have hy' : P.affineDatumInclusion ⟨V, hV⟩ y' = y :=
@@ -154,7 +154,7 @@ theorem range_chartIncl :
       exact e.symm
     have hmem : y' ∈ relativeChart rp V hV (P.affineDatum V) ⁻¹ᵁ
         (rp.chart V hV ''ᵁ AlgebraicGeometry.Proj.basicOpen (A.grading V) g) := by
-      show relativeChart rp V hV (P.affineDatum V) y' ∈ rp.chart V hV '' _
+      change relativeChart rp V hV (P.affineDatum V) y' ∈ rp.chart V hV '' _
       rw [hry']
       exact ⟨w, hw, hwy⟩
     rw [preimage_image_basicOpen_relativeChart rp V hV (P.affineDatum V) hg one_pos] at hmem
@@ -186,7 +186,7 @@ theorem coveringOpen_eq_top_of_chartsAreImmersions (h : ChartsAreImmersions P) :
   refine eq_top_iff.mpr fun x _ => ?_
   obtain ⟨V, hV, g, hg, x', hx', -⟩ := h x
   have h1 : (chartOpen P hg).ι x' ∈ (P.affineDatum V).coveringOpen :=
-    (P.affineDatum V).nonvanishingOpenAt_le_coveringOpen_of_pos hg one_pos x'.2
+    (P.affineDatum V).nonvanishingOpenAt_le_coveringOpen_of_pos hg one_pos x'.property
   have h2 : x ∈ (f ⁻¹ᵁ V).ι ''ᵁ (P.affineDatum V).coveringOpen := ⟨_, h1, hx'⟩
   rw [P.image_coveringOpen_affineDatum V, ← P.coveringOpen_inf_preimage_eq hV] at h2
   exact h2.1
@@ -206,7 +206,7 @@ theorem isImmersion_globalMorphism_of_chartsAreImmersions (h : ChartsAreImmersio
     exact hy
   · rw [chartIncl_globalMorphism]
     have := himm
-    show IsImmersion ((((P.affineDatum V).homogeneousRatios hg le_rfl).toSpecAway one_pos ≫
+    change IsImmersion ((((P.affineDatum V).homogeneousRatios hg le_rfl).toSpecAway one_pos ≫
       AlgebraicGeometry.Proj.awayι (A.grading V) g hg one_pos) ≫ rp.chart V hV)
     infer_instance
 

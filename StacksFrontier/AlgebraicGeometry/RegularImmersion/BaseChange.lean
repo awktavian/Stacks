@@ -271,8 +271,8 @@ theorem isQuasiRegularIdealSheaf_definingIdealOfHom_of_isPullback
   obtain ⟨V, hV, hxV, -⟩ := Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens
     (show h (a (j' z')) ∈ (⊤ : S.Opens) from trivial)
   obtain ⟨U, hU, hyU, hUle⟩ := Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens
-    (show a (j' z') ∈ U₀.1 ⊓ h ⁻¹ᵁ V from ⟨hyU₀, hxV⟩)
-  have hUU₀ : U ≤ U₀.1 := hUle.trans inf_le_left
+    (show a (j' z') ∈ U₀.val ⊓ h ⁻¹ᵁ V from ⟨hyU₀, hxV⟩)
+  have hUU₀ : U ≤ U₀.val := hUle.trans inf_le_left
   have hUV : U ≤ h ⁻¹ᵁ V := hUle.trans inf_le_right
   have hσ : σ (h' (j' z')) = h (a (j' z')) :=
     congrArg (fun F : Y' ⟶ S => F.base (j' z')) HY.w
@@ -281,11 +281,11 @@ theorem isQuasiRegularIdealSheaf_definingIdealOfHom_of_isPullback
   -- the restriction of the generating family to `U`, still generating and quasi-regular
   set s : Fin r → Γ(Y, U) := fun b => Y.presheaf.map (homOfLE hUU₀).op (s₀ b) with hs
   have hgen : IsGeneratedByOn Y.toRingedSpace (definingIdealOfHom j) U s :=
-    isGeneratedByOn_of_le U₀.1 s₀ hgen₀ U hUU₀
+    isGeneratedByOn_of_le U₀.val s₀ hgen₀ U hUU₀
   have hqrs : IsQuasiRegular Γ(Y, U) (List.ofFn s) := by
     refine (forall_isQuasiRegularRel_germ_iff Y U hU s).mp fun y hy => ?_
-    rw [hs, germFamily_res U₀.1 U hUU₀ s₀ y hy]
-    exact (forall_isQuasiRegularRel_germ_iff Y U₀.1 U₀.2 s₀).mpr hqr₀ y (hUU₀ hy)
+    rw [hs, germFamily_res U₀.val U hUU₀ s₀ y hy]
+    exact (forall_isQuasiRegularRel_germ_iff Y U₀.val U₀.property s₀).mpr hqr₀ y (hUU₀ hy)
   -- the affine open `U'` of `Y'`
   set U' : Y'.Opens := a ⁻¹ᵁ U ⊓ h' ⁻¹ᵁ W with hU'def
   have hU' : IsAffineOpen U' :=

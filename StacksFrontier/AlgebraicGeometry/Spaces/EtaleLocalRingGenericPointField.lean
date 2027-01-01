@@ -146,12 +146,12 @@ field.**  By `AlgebraicGeometry.Space.structureSheafGeometricStalkEquiv` the sta
 `z̄` is `𝒪_{Z, z̄}` as a module over itself; a field is a simple module over itself, so that
 length is one. -/
 theorem geometricLength_structureSheafModule_eq_one_of_isField
-    (z : GeometricPoint B S hS Z.1) (hfield : IsField (etaleLocalRing B S hS Z.1 z)) :
+    (z : GeometricPoint B S hS Z.obj) (hfield : IsField (etaleLocalRing B S hS Z.obj z)) :
     geometricLength B S hS Z z (structureSheafModule B S hS Z) = 1 := by
-  have hself : IsSimpleModule (etaleLocalRing B S hS Z.1 z) (etaleLocalRing B S hS Z.1 z) :=
+  have hself : IsSimpleModule (etaleLocalRing B S hS Z.obj z) (etaleLocalRing B S hS Z.obj z) :=
     isSimpleModule_self_iff_isUnit.mpr ⟨⟨hfield.exists_pair_ne⟩, fun a ha =>
       (hfield.mul_inv_cancel ha).elim fun b hb => IsUnit.of_mul_eq_one b hb⟩
-  have hstalk : IsSimpleModule (etaleLocalRing B S hS Z.1 z)
+  have hstalk : IsSimpleModule (etaleLocalRing B S hS Z.obj z)
       (geometricModuleStalk B S hS Z z (structureSheafModule B S hS Z)) :=
     IsSimpleModule.congr (structureSheafGeometricStalkEquiv B S hS Z z)
   exact Module.length_eq_one _ _
@@ -164,11 +164,11 @@ This is the normalisation that makes the coefficient of an integral closed subsp
 cycle equal to one, in the sense of Stacks 0EE9, and it is used at the generic point of the
 integral closed subspaces appearing in Stacks 0EPB. -/
 theorem geometricLength_structureSheafModule_eq_one_of_isIntegralSpace
-    (hint : IsIntegralSpace B S hS Z.1) (z : GeometricPoint B S hS Z.1)
-    (hgen : z.image ∈ genericPoints (points B S hS Z.1)) :
+    (hint : IsIntegralSpace B S hS Z.obj) (z : GeometricPoint B S hS Z.obj)
+    (hgen : z.image ∈ genericPoints (points B S hS Z.obj)) :
     geometricLength B S hS Z z (structureSheafModule B S hS Z) = 1 :=
   geometricLength_structureSheafModule_eq_one_of_isField B S hS Z z
-    (isField_etaleLocalRing_of_mem_genericPoints_of_isIntegralSpace B S hS Z.2 hint z hgen)
+    (isField_etaleLocalRing_of_mem_genericPoints_of_isIntegralSpace B S hS Z.property hint z hgen)
 
 end Length
 

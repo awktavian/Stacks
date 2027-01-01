@@ -148,15 +148,15 @@ public structure GradedSplitShortExact (x y z : A.Obj) where
   /-- The degree-zero section `z ⟶ y` of `b`. -/
   s : A.Hom z y 0
   /-- `π a = 1`. -/
-  π_a : A.comp (by omega : (0 : ℤ) + 0 = 0) π a.1 = A.id x
+  π_a : A.comp (by omega : (0 : ℤ) + 0 = 0) π a.val = A.id x
   /-- `b s = 1`. -/
-  b_s : A.comp (by omega : (0 : ℤ) + 0 = 0) b.1 s = A.id z
+  b_s : A.comp (by omega : (0 : ℤ) + 0 = 0) b.val s = A.id z
   /-- `π s = 0`. -/
   π_s : A.comp (by omega : (0 : ℤ) + 0 = 0) π s = 0
   /-- `a π + s b = 1`. -/
   a_π_add_s_b :
-    A.comp (by omega : (0 : ℤ) + 0 = 0) a.1 π +
-      A.comp (by omega : (0 : ℤ) + 0 = 0) s b.1 = A.id y
+    A.comp (by omega : (0 : ℤ) + 0 = 0) a.val π +
+      A.comp (by omega : (0 : ℤ) + 0 = 0) s b.val = A.id y
 
 namespace GradedSplitShortExact
 
@@ -168,16 +168,16 @@ public def connectingHom {x y z : A.Obj} (E : GradedSplitShortExact (A := A) x y
 
 private lemma d_pi_comp_a {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
-    A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.a.1 = 0 := by
-  have h := A.leibniz (by omega : (0 : ℤ) + 0 = 0) E.π E.a.1
-  rw [E.π_a, A.d_id, E.a.2, A.comp_zero_right, smul_zero, add_zero] at h
+    A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.a.val = 0 := by
+  have h := A.leibniz (by omega : (0 : ℤ) + 0 = 0) E.π E.a.val
+  rw [E.π_a, A.d_id, E.a.property, A.comp_zero_right, smul_zero, add_zero] at h
   exact h.symm
 
 private lemma b_comp_d_s {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
-    A.comp (by omega : (0 : ℤ) + 1 = 1) E.b.1 (A.d E.s) = 0 := by
-  have h := A.leibniz (by omega : (0 : ℤ) + 0 = 0) E.b.1 E.s
-  rw [E.b_s, A.d_id, E.b.2, A.comp_zero_left] at h
+    A.comp (by omega : (0 : ℤ) + 1 = 1) E.b.val (A.d E.s) = 0 := by
+  have h := A.leibniz (by omega : (0 : ℤ) + 0 = 0) E.b.val E.s
+  rw [E.b_s, A.d_id, E.b.property, A.comp_zero_left] at h
   norm_num at h
   exact h.symm
 
@@ -207,34 +207,34 @@ private lemma d_neg {x y : A.Obj} {n : ℤ} (f : A.Hom x y n) : A.d (-f) = -A.d 
 private lemma d_s_eq_a_pi_d_s {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
     A.d E.s = A.comp (by omega : (0 : ℤ) + 1 = 1)
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.1 E.π) (A.d E.s) := by
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.val E.π) (A.d E.s) := by
   have h := congrArg (fun q : A.Hom y y 0 =>
     A.comp (by omega : (0 : ℤ) + 1 = 1) q (A.d E.s)) E.a_π_add_s_b
   rw [A.comp_add_left, A.id_comp] at h
   rw [← A.assoc (show (0 : ℤ) + 1 = 1 by omega)
       (show (0 : ℤ) + 1 = 1 by omega) (show (0 : ℤ) + 0 = 0 by omega)
-      (show (0 : ℤ) + 1 = 1 by omega) E.a.1 E.π (A.d E.s),
+      (show (0 : ℤ) + 1 = 1 by omega) E.a.val E.π (A.d E.s),
     ← A.assoc (show (0 : ℤ) + 1 = 1 by omega)
       (show (0 : ℤ) + 1 = 1 by omega) (show (0 : ℤ) + 0 = 0 by omega)
-      (show (0 : ℤ) + 1 = 1 by omega) E.s E.b.1 (A.d E.s),
+      (show (0 : ℤ) + 1 = 1 by omega) E.s E.b.val (A.d E.s),
     b_comp_d_s E, A.comp_zero_right, add_zero] at h
   exact h.symm.trans (A.assoc (show (0 : ℤ) + 1 = 1 by omega)
     (show (0 : ℤ) + 1 = 1 by omega) (show (0 : ℤ) + 0 = 0 by omega)
-    (show (0 : ℤ) + 1 = 1 by omega) E.a.1 E.π (A.d E.s))
+    (show (0 : ℤ) + 1 = 1 by omega) E.a.val E.π (A.d E.s))
 
 private lemma d_pi_eq_d_pi_s_b {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
     A.d E.π = A.comp (by omega : (1 : ℤ) + 0 = 1)
-      (A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.1 := by
+      (A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.val := by
   have h := congrArg (fun q : A.Hom y y 0 =>
     A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) q) E.a_π_add_s_b
   rw [A.comp_add_right, A.comp_id] at h
   rw [A.assoc (show (0 : ℤ) + 0 = 0 by omega)
       (show (1 : ℤ) + 0 = 1 by omega) (show (1 : ℤ) + 0 = 1 by omega)
-      (show (1 : ℤ) + 0 = 1 by omega) (A.d E.π) E.a.1 E.π,
+      (show (1 : ℤ) + 0 = 1 by omega) (A.d E.π) E.a.val E.π,
     A.assoc (show (0 : ℤ) + 0 = 0 by omega)
       (show (1 : ℤ) + 0 = 1 by omega) (show (1 : ℤ) + 0 = 1 by omega)
-      (show (1 : ℤ) + 0 = 1 by omega) (A.d E.π) E.s E.b.1,
+      (show (1 : ℤ) + 0 = 1 by omega) (A.d E.π) E.s E.b.val,
     d_pi_comp_a E, A.comp_zero_left, zero_add] at h
   exact h.symm
 
@@ -244,36 +244,36 @@ private lemma d_pi_comp_d_s {x y z : A.Obj}
   rw [d_pi_eq_d_pi_s_b E,
     ← A.assoc (show (0 : ℤ) + 1 = 1 by omega) (show (1 : ℤ) + 1 = 2 by omega)
       (show (1 : ℤ) + 0 = 1 by omega) (show (1 : ℤ) + 1 = 2 by omega)
-      (A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.1 (A.d E.s),
+      (A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.val (A.d E.s),
     b_comp_d_s E, A.comp_zero_right]
 
 private lemma b_comp_a {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
-    A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.1 E.a.1 = 0 := by
+    A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.val E.a.val = 0 := by
   have h := congrArg (fun q : A.Hom y y 0 =>
-    A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.1 q) E.a_π_add_s_b
+    A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.val q) E.a_π_add_s_b
   rw [A.comp_add_right, A.comp_id] at h
   have hbaπ : A.comp (by omega : (0 : ℤ) + 0 = 0)
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.1 E.a.1) E.π = 0 := by
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.val E.a.val) E.π = 0 := by
     rw [A.assoc (show (0 : ℤ) + 0 = 0 by omega)
         (show (0 : ℤ) + 0 = 0 by omega) (show (0 : ℤ) + 0 = 0 by omega)
         (show (0 : ℤ) + 0 = 0 by omega)
-        E.b.1 E.a.1 E.π,
+        E.b.val E.a.val E.π,
       A.assoc (show (0 : ℤ) + 0 = 0 by omega)
         (show (0 : ℤ) + 0 = 0 by omega) (show (0 : ℤ) + 0 = 0 by omega)
         (show (0 : ℤ) + 0 = 0 by omega)
-        E.b.1 E.s E.b.1,
+        E.b.val E.s E.b.val,
       E.b_s, A.id_comp] at h
     have hc : A.comp (by omega : (0 : ℤ) + 0 = 0)
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.1 E.a.1) E.π + E.b.1 =
-        0 + E.b.1 := by simpa using h
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.val E.a.val) E.π + E.b.val =
+        0 + E.b.val := by simpa using h
     exact add_right_cancel hc
   have hm := congrArg (fun q : A.Hom y z 0 =>
-    A.comp (by omega : (0 : ℤ) + 0 = 0) q E.a.1) hbaπ
+    A.comp (by omega : (0 : ℤ) + 0 = 0) q E.a.val) hbaπ
   rw [← A.assoc (show (0 : ℤ) + 0 = 0 by omega)
       (show (0 : ℤ) + 0 = 0 by omega) (show (0 : ℤ) + 0 = 0 by omega)
       (show (0 : ℤ) + 0 = 0 by omega)
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.1 E.a.1) E.π E.a.1,
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.val E.a.val) E.π E.a.val,
     E.π_a, A.comp_id] at hm
   simpa using hm
 
@@ -299,37 +299,37 @@ public theorem connectingHom_closed {x y z : A.Obj}
 @[stacks 09P6 "the first consecutive composite"]
 public theorem comp_zero {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
-    A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.1 E.a.1 = 0 := b_comp_a (A := A) E
+    A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.val E.a.val = 0 := b_comp_a (A := A) E
 
 private lemma a_comp_connectingHom_eq_d_s {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
-    A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.1 (connectingHom E) = A.d E.s := by
+    A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.val (connectingHom E) = A.d E.s := by
   rw [connectingHom]
   calc
-    A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.1
+    A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.val
         (A.comp (by omega : (0 : ℤ) + 1 = 1) E.π (A.d E.s)) =
       A.comp (by omega : (0 : ℤ) + 1 = 1)
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.1 E.π)
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.val E.π)
         (A.d E.s) := A.assoc (show (0 : ℤ) + 1 = 1 by omega)
           (show (0 : ℤ) + 1 = 1 by omega) (show (0 : ℤ) + 0 = 0 by omega)
           (show (0 : ℤ) + 1 = 1 by omega)
-          E.a.1 E.π (A.d E.s)
+          E.a.val E.π (A.d E.s)
     _ = A.d E.s := (d_s_eq_a_pi_d_s (A := A) E).symm
 
 private lemma connectingHom_comp_b_eq_d_neg_pi {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
-    A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) E.b.1 = A.d (-E.π) := by
+    A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) E.b.val = A.d (-E.π) := by
   rw [connectingHom]
   calc
     A.comp (by omega : (1 : ℤ) + 0 = 1)
-        (A.comp (by omega : (0 : ℤ) + 1 = 1) E.π (A.d E.s)) E.b.1 =
+        (A.comp (by omega : (0 : ℤ) + 1 = 1) E.π (A.d E.s)) E.b.val =
       A.comp (by omega : (1 : ℤ) + 0 = 1)
-        (-A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.1 := by
+        (-A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.val := by
           rw [pi_comp_d_s_eq_neg_d_pi_comp_s (A := A) E]
     _ = -A.comp (by omega : (1 : ℤ) + 0 = 1)
-        (A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.1 := by
+        (A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.val := by
           exact comp_neg_first (A := A) (by omega : (1 : ℤ) + 0 = 1)
-            (A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.1
+            (A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.π) E.s) E.b.val
     _ = -A.d E.π := congrArg Neg.neg (d_pi_eq_d_pi_s_b (A := A) E).symm
     _ = A.d (-E.π) := (d_neg E.π).symm
 
@@ -337,14 +337,14 @@ private lemma connectingHom_comp_b_eq_d_neg_pi {x y z : A.Obj}
 @[stacks 09P6 "the third consecutive composite"]
 public theorem comp_connectingHom {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
-    A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.1 (connectingHom E) = A.d E.s :=
+    A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.val (connectingHom E) = A.d E.s :=
   by exact a_comp_connectingHom_eq_d_s E
 
 /-- The composite `y ⟶ z ⟶ x[1]` is the boundary `d(-π)` before shifting. -/
 @[stacks 09P6 "the second consecutive composite"]
 public theorem connectingHom_comp {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
-    A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) E.b.1 = A.d (-E.π) :=
+    A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) E.b.val = A.d (-E.π) :=
   by exact connectingHom_comp_b_eq_d_neg_pi E
 
 /-- The degree-one connecting cocycle remains closed after conversion to a map into
@@ -446,17 +446,17 @@ public theorem connecting_comp_zero_in_K {x y z : A.Obj}
   apply Quotient.sound
   refine ⟨-S.toShift 1 y x (-1) (-E.π), ?_⟩
   change A.comp (by omega : (0 : ℤ) + 0 = 0)
-      (S.toShift 1 z x 0 (connectingHom E)) E.b.1 - 0 =
+      (S.toShift 1 z x 0 (connectingHom E)) E.b.val - 0 =
     A.d' (by omega : (-1 : ℤ) + 1 = 0)
       (-S.toShift 1 y x (-1) (-E.π))
   simp only [sub_zero]
   have hshift : A.comp (by omega : (0 : ℤ) + 0 = 0)
-      (S.toShift 1 z x 0 (connectingHom E)) E.b.1 =
+      (S.toShift 1 z x 0 (connectingHom E)) E.b.val =
       S.toShift 1 y x 0
-        (A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) E.b.1) := by
+        (A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) E.b.val) := by
     simpa using
       (S.toShift_comp_right (n := 1) (x := y) (y := z) (z := x)
-        (m := 0) (l := 0) (g := connectingHom E) (f := E.b.1)).symm
+        (m := 0) (l := 0) (g := connectingHom E) (f := E.b.val)).symm
   rw [hshift, connectingHom_comp]
   exact toShift_d_eq_d'_neg S (-E.π)
 
@@ -476,17 +476,17 @@ public theorem comp_connecting_zero_in_K {x y z : A.Obj}
   apply Quotient.sound
   refine ⟨-S.toShift 1 z y (-1) E.s, ?_⟩
   change A.comp (by omega : (0 : ℤ) + 0 = 0)
-      ((S.shiftFunctor 1).map E.a.1)
+      ((S.shiftFunctor 1).map E.a.val)
       ((S.toShift 1 z x 0) (connectingHom E)) - 0 =
     A.d' (by omega : (-1 : ℤ) + 1 = 0)
       (-S.toShift 1 z y (-1) E.s)
   simp only [sub_zero]
   have hshift := S.toShift_comp_left 1 (m := 0) (l := 0)
-    E.a.1 (connectingHom E)
+    E.a.val (connectingHom E)
   have hshift' : S.toShift 1 z y 0
-      (A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.1 (connectingHom E)) =
+      (A.comp (by omega : (0 : ℤ) + 1 = 1) E.a.val (connectingHom E)) =
       A.comp (by omega : (0 : ℤ) + 0 = 0)
-        ((S.shiftFunctor 1).map E.a.1) ((S.toShift 1 z x 0) (connectingHom E)) := by
+        ((S.shiftFunctor 1).map E.a.val) ((S.toShift 1 z x 0) (connectingHom E)) := by
     simpa using hshift
   rw [← hshift', comp_connectingHom]
   exact toShift_d_eq_d'_neg S E.s
@@ -518,7 +518,7 @@ private lemma transport_heq {x' x y' y : A.Obj} {n : ℤ}
   rfl
 
 private lemma transport_cocycle_val {x y' y : A.Obj} (hy : y' = y)
-    (f : A.Cocycle x y') : (hy ▸ f).1 = hy ▸ f.1 := by
+    (f : A.Cocycle x y') : (hy ▸ f).val = hy ▸ f.val := by
   cases hy
   rfl
 
@@ -541,30 +541,30 @@ public theorem shifted_connecting_comp_zero_in_K {x y z : A.Obj}
   apply Quotient.sound
   obtain ⟨t, ht⟩ := Quotient.exact (comp_connecting_zero_in_K S E)
   refine ⟨hy ▸ F.map t, ?_⟩
-  change A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.1
-      (shiftedConnecting S E).1 - 0 =
+  change A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.val
+      (shiftedConnecting S E).val - 0 =
     A.d' (by omega : (-1 : ℤ) + 1 = 0) (hy ▸ F.map t)
   simp only [sub_zero]
   have hmap : F.map ((A.compCocycle ((S.shiftFunctor 1).mapCocycle E.a)
-      (connectingCocycle S E)).1) = A.d' (by omega : (-1 : ℤ) + 1 = 0) (F.map t) := by
+      (connectingCocycle S E)).val) = A.d' (by omega : (-1 : ℤ) + 1 = 0) (F.map t) := by
     have h := congrArg F.map ht
     simpa [DGCategory.compCocycle, DGCategory.d', sub_eq_add_neg,
       F.map_add, F.map_smul, neg_one_smul, F.map_d] using h
   have hcomp := F.map_comp (by omega : (0 : ℤ) + 0 = 0)
-    ((S.shiftFunctor 1).map E.a.1) ((connectingCocycle S E).1)
-  have hfirst : hy ▸ (hx ▸ F.map ((S.shiftFunctor 1).map E.a.1)) = E.a.1 := by
+    ((S.shiftFunctor 1).map E.a.val) ((connectingCocycle S E).val)
+  have hfirst : hy ▸ (hx ▸ F.map ((S.shiftFunctor 1).map E.a.val)) = E.a.val := by
     apply eq_of_heq
     have hindex : (-1 : ℤ) + 1 = 0 := by omega
-    have hindexMap : HEq ((S.shiftFunctor (-1 + 1)).map E.a.1)
-        ((S.shiftFunctor 0).map E.a.1) := by
+    have hindexMap : HEq ((S.shiftFunctor (-1 + 1)).map E.a.val)
+        ((S.shiftFunctor 0).map E.a.val) := by
       cases hindex
       rfl
-    have hzero : HEq ((S.shiftFunctor (-1 + 1)).map E.a.1) E.a.1 :=
-      hindexMap.trans (S.zero_map E.a.1)
-    have hraw : HEq (F.map ((S.shiftFunctor 1).map E.a.1)) E.a.1 :=
-      (S.add_map (-1) 1 E.a.1).symm.trans hzero
-    exact (transport_heq hx hy (F.map ((S.shiftFunctor 1).map E.a.1))).trans hraw
-  have hsecond : (shiftedConnecting S E).1 = hx ▸ F.map (connectingCocycle S E).1 := by
+    have hzero : HEq ((S.shiftFunctor (-1 + 1)).map E.a.val) E.a.val :=
+      hindexMap.trans (S.zero_map E.a.val)
+    have hraw : HEq (F.map ((S.shiftFunctor 1).map E.a.val)) E.a.val :=
+      (S.add_map (-1) 1 E.a.val).symm.trans hzero
+    exact (transport_heq hx hy (F.map ((S.shiftFunctor 1).map E.a.val))).trans hraw
+  have hsecond : (shiftedConnecting S E).val = hx ▸ F.map (connectingCocycle S E).val := by
     have heq : shiftedConnecting S E = hx ▸ F.mapCocycle (connectingCocycle S E) := by
       unfold shiftedConnecting
       rfl
@@ -572,39 +572,39 @@ public theorem shifted_connecting_comp_zero_in_K {x y z : A.Obj}
       (transport_cocycle_val (A := A) hx (F.mapCocycle (connectingCocycle S E)))
   have hmapCast : hy ▸ F.map
       ((A.compCocycle ((S.shiftFunctor 1).mapCocycle E.a)
-        (connectingCocycle S E)).1) =
+        (connectingCocycle S E)).val) =
       A.d' (by omega : (-1 : ℤ) + 1 = 0) (hy ▸ F.map t) := by
     have h := congrArg (fun f => hy ▸ f) hmap
     change hy ▸ F.map ((A.compCocycle ((S.shiftFunctor 1).mapCocycle E.a)
-      (connectingCocycle S E)).1) = hy ▸ A.d (F.map t) at h
+      (connectingCocycle S E)).val) = hy ▸ A.d (F.map t) at h
     rw [transport_d (A := A) hy (F.map t)] at h
     change hy ▸ F.map ((A.compCocycle ((S.shiftFunctor 1).mapCocycle E.a)
-      (connectingCocycle S E)).1) = A.d' (by omega : (-1 : ℤ) + 1 = 0)
+      (connectingCocycle S E)).val) = A.d' (by omega : (-1 : ℤ) + 1 = 0)
       (hy ▸ F.map t)
     exact h
   have hcomp' : F.map ((A.compCocycle ((S.shiftFunctor 1).mapCocycle E.a)
-      (connectingCocycle S E)).1) =
+      (connectingCocycle S E)).val) =
       A.comp (by omega : (0 : ℤ) + 0 = 0)
-        (F.map ((S.shiftFunctor 1).map E.a.1))
-        (F.map (connectingCocycle S E).1) := by
+        (F.map ((S.shiftFunctor 1).map E.a.val))
+        (F.map (connectingCocycle S E).val) := by
     change F.map (A.comp (by omega : (0 : ℤ) + 0 = 0)
-      ((S.shiftFunctor 1).map E.a.1) (connectingCocycle S E).1) = _
+      ((S.shiftFunctor 1).map E.a.val) (connectingCocycle S E).val) = _
     exact hcomp
   have hcompCast := congrArg (fun f => hy ▸ f) hcomp'
   calc
-    A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.1 (shiftedConnecting S E).1 =
+    A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.val (shiftedConnecting S E).val =
       A.comp (by omega : (0 : ℤ) + 0 = 0)
-        (hy ▸ (hx ▸ F.map ((S.shiftFunctor 1).map E.a.1)))
-        (hx ▸ F.map (connectingCocycle S E).1) := by
+        (hy ▸ (hx ▸ F.map ((S.shiftFunctor 1).map E.a.val)))
+        (hx ▸ F.map (connectingCocycle S E).val) := by
           rw [hfirst, hsecond]
     _ = hy ▸ A.comp (by omega : (0 : ℤ) + 0 = 0)
-        (F.map ((S.shiftFunctor 1).map E.a.1))
-        (F.map (connectingCocycle S E).1) :=
+        (F.map ((S.shiftFunctor 1).map E.a.val))
+        (F.map (connectingCocycle S E).val) :=
           (transport_comp (A := A) hx hy (by omega : (0 : ℤ) + 0 = 0)
-            (F.map ((S.shiftFunctor 1).map E.a.1))
-            (F.map (connectingCocycle S E).1)).symm
+            (F.map ((S.shiftFunctor 1).map E.a.val))
+            (F.map (connectingCocycle S E).val)).symm
     _ = hy ▸ F.map ((A.compCocycle ((S.shiftFunctor 1).mapCocycle E.a)
-        (connectingCocycle S E)).1) := by
+        (connectingCocycle S E)).val) := by
           exact hcompCast.symm
     _ = A.d' (by omega : (-1 : ℤ) + 1 = 0) (hy ▸ F.map t) := hmapCast
 

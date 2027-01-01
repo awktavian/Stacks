@@ -46,7 +46,7 @@ lemma eq_zero_of_res_eq_zero {V W : X.Opens} (h : V ≤ W)
   rw [← basicOpen_eq_bot_iff s]
   by_contra hne
   have hnonempty : ((X.basicOpen s : X.Opens) : Set X).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     exact fun hempty => hne (Opens.coe_eq_empty.mp hempty)
   obtain ⟨y, hy⟩ := hnonempty
   have hyW : y ∈ (W : Set X) := X.basicOpen_le s hy

@@ -45,8 +45,8 @@ theorem Scheme.IdealSheafData.isLocallyNoetherian_subscheme {X : Scheme.{u}}
     inferInstanceAs (IsAffine (Spec (I.subschemeCover.X i)))
   rw [isLocallyNoetherian_iff_of_affine_openCover C]
   intro i
-  have : IsNoetherianRing Γ(X, (i : X.affineOpens).1) :=
-    IsLocallyNoetherian.component_noetherian ⟨_, (i : X.affineOpens).2⟩
+  have : IsNoetherianRing Γ(X, (i : X.affineOpens).val) :=
+    IsLocallyNoetherian.component_noetherian ⟨_, (i : X.affineOpens).property⟩
   have : IsNoetherianRing (I.subschemeCover.X i) :=
     Ideal.Quotient.isNoetherianRing (I.ideal (i : X.affineOpens))
   exact isNoetherianRing_of_ringEquiv (I.subschemeCover.X i)

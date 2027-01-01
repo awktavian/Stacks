@@ -61,7 +61,8 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- Restricting a point of a relative spectrum along an algebra morphism commutes with base
 change of the point along `g : T' ⟶ T`. -/
-theorem RelativeSpecPoint.comap_map {A A' : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : A' ⟶ A)
+theorem RelativeSpecPoint.comap_map {A A' : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    (φ : A' ⟶ A)
     {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (p : RelativeSpecPoint B S hS A T) :
     (p.map B S hS g).comap φ = (p.comap φ).map B S hS g := by
   obtain ⟨x, α⟩ := p
@@ -71,7 +72,8 @@ theorem RelativeSpecPoint.comap_map {A A' : AlgebraSheaf.{u, u} B S hS X.1 X.2} 
 
 /-- Under `relativeSpecPointsEquiv`, `relativeSpecPointsMap φ` is restriction of points along
 `φ`. -/
-theorem relativeSpecPointsEquiv_relativeSpecPointsMap {A A' : AlgebraSheaf.{u, u} B S hS X.1 X.2}
+theorem relativeSpecPointsEquiv_relativeSpecPointsMap
+    {A A' : AlgebraSheaf.{u, u} B S hS X.obj X.property}
     (φ : A' ⟶ A) (T : BigFppfOver B S hS) (p : (relativeSpecPoints B S hS A).obj (op T)) :
     relativeSpecPointsEquiv B S hS A' T ((relativeSpecPointsMap B S hS φ).app (op T) p) =
       (relativeSpecPointsEquiv B S hS A T p).comap φ :=
@@ -79,7 +81,7 @@ theorem relativeSpecPointsEquiv_relativeSpecPointsMap {A A' : AlgebraSheaf.{u, u
 
 /-- `relativeSpecPointsMap φ` commutes with the structure morphisms to `X`. -/
 @[reassoc (attr := simp)]
-theorem relativeSpecPointsMap_π {A A' : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : A' ⟶ A) :
+theorem relativeSpecPointsMap_π {A A' : AlgebraSheaf.{u, u} B S hS X.obj X.property} (φ : A' ⟶ A) :
     relativeSpecPointsMap B S hS φ ≫ relativeSpecPointsπ B S hS A' =
       relativeSpecPointsπ B S hS A := by
   ext T p
@@ -96,8 +98,9 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- A point of a relative spectrum is determined by its morphism transported to any point `x`
 equal to its underlying point. -/
-theorem RelativeSpecPoint.eq_mk_compPushforwardAlgebraMap {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
-    {T : BigFppfOver B S hS} (p : RelativeSpecPoint B S hS A T) {x : X.1.obj (op T)}
+theorem RelativeSpecPoint.eq_mk_compPushforwardAlgebraMap
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {T : BigFppfOver B S hS} (p : RelativeSpecPoint B S hS A T) {x : X.obj.obj (op T)}
     (h : x = p.pt) :
     p = ⟨x, compPushforwardAlgebraMap B S hS p.hom (specPointOverEq B S hS h)⟩ := by
   obtain ⟨y, α⟩ := p
@@ -106,8 +109,9 @@ theorem RelativeSpecPoint.eq_mk_compPushforwardAlgebraMap {A : AlgebraSheaf.{u, 
 
 /-- Equal points of a relative spectrum have equal morphisms once transported to a common
 underlying point `x`. -/
-theorem RelativeSpecPoint.compPushforwardAlgebraMap_congr {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
-    {T : BigFppfOver B S hS} {x : X.1.obj (op T)} {q p : RelativeSpecPoint B S hS A T}
+theorem RelativeSpecPoint.compPushforwardAlgebraMap_congr
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {T : BigFppfOver B S hS} {x : X.obj.obj (op T)} {q p : RelativeSpecPoint B S hS A T}
     (heq : q = p) (hq : x = q.pt) (hp : x = p.pt) :
     compPushforwardAlgebraMap B S hS q.hom (specPointOverEq B S hS hq) =
       compPushforwardAlgebraMap B S hS p.hom (specPointOverEq B S hS hp) := by
@@ -117,8 +121,8 @@ theorem RelativeSpecPoint.compPushforwardAlgebraMap_congr {A : AlgebraSheaf.{u, 
 /-- If `p'` is the restriction of `p` along `φ`, then `φ` followed by the morphism of `p`
 transported to `x` is the morphism of `p'` transported to `x`. -/
 theorem RelativeSpecPoint.comp_compPushforwardAlgebraMap_of_comap_eq
-    {A A' : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : A' ⟶ A) {T : BigFppfOver B S hS}
-    {x : X.1.obj (op T)} (p : RelativeSpecPoint B S hS A T) (p' : RelativeSpecPoint B S hS A' T)
+    {A A' : AlgebraSheaf.{u, u} B S hS X.obj X.property} (φ : A' ⟶ A) {T : BigFppfOver B S hS}
+    {x : X.obj.obj (op T)} (p : RelativeSpecPoint B S hS A T) (p' : RelativeSpecPoint B S hS A' T)
     (hp : p.comap φ = p') (hx : x = p.pt) (hx' : x = p'.pt) :
     φ ≫ compPushforwardAlgebraMap B S hS p.hom (specPointOverEq B S hS hx) =
       compPushforwardAlgebraMap B S hS p'.hom (specPointOverEq B S hS hx') := by
@@ -127,11 +131,11 @@ theorem RelativeSpecPoint.comp_compPushforwardAlgebraMap_of_comap_eq
   rfl
 
 variable {J : Type u} [Preorder J] [IsDirected J (· ≤ ·)] [Nonempty J]
-  {Φ : J ⥤ AlgebraSheaf.{u, u} B S hS X.1 X.2}
+  {Φ : J ⥤ AlgebraSheaf.{u, u} B S hS X.obj X.property}
 
 /-- Transporting a morphism along `rfl : x = x` does nothing. -/
-theorem compPushforwardAlgebraMap_pointOverEq_rfl {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
-    {T : BigFppfOver B S hS} {x : X.1.obj (op T)}
+theorem compPushforwardAlgebraMap_pointOverEq_rfl {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {T : BigFppfOver B S hS} {x : X.obj.obj (op T)}
     (f : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) :
     compPushforwardAlgebraMap B S hS f (specPointOverEq B S hS (rfl : x = x)) = f := by
   rw [show specPointOverEq B S hS (rfl : x = x) = 𝟙 _ from rfl, compPushforwardAlgebraMap_id]
@@ -139,7 +143,7 @@ theorem compPushforwardAlgebraMap_pointOverEq_rfl {A : AlgebraSheaf.{u, u} B S h
 omit [IsDirected J (· ≤ ·)] [Nonempty J] in
 /-- A compatible family of morphisms out of the stages of a colimit has exactly one extension. -/
 theorem existsUnique_comp_eq_of_isColimit {c : Cocone Φ} (hc : IsColimit c)
-    {W : AlgebraSheaf.{u, u} B S hS X.1 X.2} (α : ∀ j, Φ.obj j ⟶ W)
+    {W : AlgebraSheaf.{u, u} B S hS X.obj X.property} (α : ∀ j, Φ.obj j ⟶ W)
     (hα : ∀ {i j : J} (f : i ⟶ j), Φ.map f ≫ α j = α i) :
     ∃! β : c.pt ⟶ W, ∀ j, c.ι.app j ≫ β = α j :=
   let cc : Cocone Φ := ⟨W, { app := α, naturality := fun i j f => by simpa using hα f }⟩
@@ -208,6 +212,7 @@ variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 /-- **Stacks 07VT.** Let `S` be a scheme and let `f : X ⟶ Y` be a morphism of algebraic spaces
 over `S`. Assume that `X` is affine and that `f` is surjective and universally closed. Then `Y` is
 affine. -/
+@[stacks 07VT "target of a universally closed surjection from an affine algebraic space is affine"]
 theorem isAffineSpace_of_isSurjective_of_universallyClosed_of_isAffineSpace (f : X ⟶ Y)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hsurj : IsSurjective B S hS f) (hclosed : UniversallyClosed B S hS f)
@@ -235,7 +240,7 @@ theorem isAffineSpace_of_isSurjective_of_universallyClosed_of_isAffineSpace (f :
     (Y := Ys) f)
   have hZo : IsAffineHom B S hS Zo.hom.hom := haffHom
   let Za : AffineOver B S hS Ys := ⟨Zo, hZo⟩
-  let A : AlgebraSheaf.{u, u} B S hS Ys.1 Ys.2 := pushforwardAlgebra B S hS Zo
+  let A : AlgebraSheaf.{u, u} B S hS Ys.obj Ys.property := pushforwardAlgebra B S hS Zo
   have hAqc : A.IsQuasicoherent :=
     ((quasicoherentPushforwardAlgebraFunctor B S hS Ys).obj (op Za)).property
   have hAint : A.IsIntegral := isIntegral_pushforwardAlgebra_over_of_isIntegralHom B S hS Zo
@@ -244,9 +249,10 @@ theorem isAffineSpace_of_isSurjective_of_universallyClosed_of_isAffineSpace (f :
     sectionsBelowCutoff_pushforwardAlgebra B S hS Zo
   obtain ⟨U, q, hU, hqs', hqe⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y hY).mp hYqc
-  let U₀ : SmallEtale B S hS Ys.1 := ⟨CostructuredArrow.mk q, presheaf_etale_of_isEtale B S hS hqe⟩
+  let U₀ : SmallEtale B S hS Ys.obj := ⟨CostructuredArrow.mk q,
+      presheaf_etale_of_isEtale B S hS hqe⟩
   have hU₀ : IsAffine (chartScheme U₀) := hU
-  have hsurj₀ : IsSurjective B S hS U₀.1.hom :=
+  have hsurj₀ : IsSurjective B S hS U₀.obj.hom :=
     (presheafSurjective_iff_isSurjective_yoneda B S hS Y hY U q).1 hqs'
   have := FiniteTypeSubalgebraIndex.isDirected (U₀ := U₀) hAqc
   have := FiniteTypeSubalgebraIndex.nonempty (U₀ := U₀) hAqc
@@ -255,7 +261,7 @@ theorem isAffineSpace_of_isSurjective_of_universallyClosed_of_isAffineSpace (f :
   obtain ⟨hc⟩ := FiniteTypeSubalgebraIndex.nonempty_isColimit_cocone hU₀ hsurj₀ hYqc hYqs hAqc
   have hstageQc : ∀ j, (Φ.obj j).IsQuasicoherent := fun j => j.stage.property.1
   have hstageFinite : ∀ j, (Φ.obj j).IsFinite := fun j =>
-    (isFinite_subobject_iff_isFiniteType' B S hS Ys.1 Ys.2 A hAint j.stage.obj).2
+    (isFinite_subobject_iff_isFiniteType' B S hS Ys.obj Ys.property A hAint j.stage.obj).2
       j.stage.property.2
   have hstageAS : ∀ j, IsAlgebraicSpace B S hS (relativeSpecPoints B S hS (Φ.obj j)) := fun j =>
     (finiteTypeRelativeSpec B S hS ⟨Φ.obj j, hstageQc j⟩

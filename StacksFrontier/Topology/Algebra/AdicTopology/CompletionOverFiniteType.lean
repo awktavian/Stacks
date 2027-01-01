@@ -75,19 +75,19 @@ private theorem exists_approximation (g : A →+* A')
     (x : TopologicalRing.CompletionOver g)
     (s : Finset (TopologicalRing.WeakIdealOfDefinitionIndex A)) :
     ∃ a : A', ∀ K ∈ s,
-      Ideal.Quotient.mk (TopologicalRing.extendedIdeal g K) a = x.1 K := by
+      Ideal.Quotient.mk (TopologicalRing.extendedIdeal g K) a = x.val K := by
   rcases s.eq_empty_or_nonempty with rfl | ⟨J, _⟩
   · exact ⟨0, by simp⟩
   · obtain ⟨L, -, hLs⟩ := exists_weakIdeal_le_finset J s
-    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (x.1 L)
+    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (x.val L)
     refine ⟨a, fun K hK ↦ ?_⟩
     calc Ideal.Quotient.mk (TopologicalRing.extendedIdeal g K) a
         = TopologicalRing.transitionMap g (hLs K hK)
             (Ideal.Quotient.mk (TopologicalRing.extendedIdeal g L) a) :=
           (Ideal.Quotient.factor_mk (Ideal.map_mono (hLs K hK)) a).symm
-      _ = x.1 K := by
+      _ = x.val K := by
         rw [ha]
-        exact x.2 L K (hLs K hK)
+        exact x.property L K (hLs K hK)
 
 /-- The map `ofTarget g` has dense image: the relative completion carries the inverse-limit
 topology, so a point is approximated by any element of `A'` matching it in finitely many of
@@ -99,13 +99,13 @@ private theorem denseRange_ofTarget_discreteQuotients (g : A →+* A') :
       TopologicalSpace (A' ⧸ TopologicalRing.extendedIdeal g J) := ⊥
   refine fun x ↦ mem_closure_iff.mpr fun U hU hxU ↦ ?_
   obtain ⟨V, hV, hVU⟩ := isOpen_induced_iff.mp hU
-  have hxV : x.1 ∈ V := by simpa [← hVU] using hxU
-  obtain ⟨s, W, hW, hsub⟩ := isOpen_pi_iff.mp hV x.1 hxV
+  have hxV : x.val ∈ V := by simpa [← hVU] using hxU
+  obtain ⟨s, W, hW, hsub⟩ := isOpen_pi_iff.mp hV x.val hxV
   obtain ⟨a, ha⟩ := exists_approximation g x s
   refine ⟨ofTarget g a, ?_, ⟨a, rfl⟩⟩
   rw [← hVU]
   refine hsub fun K hK ↦ ?_
-  show Ideal.Quotient.mk (extendedIdeal g K) a ∈ W K
+  change Ideal.Quotient.mk (extendedIdeal g K) a ∈ W K
   rw [ha K hK]
   exact (hW K hK).2
 
@@ -131,7 +131,7 @@ public theorem isTopologicallyOfFiniteType_canonicalMap_of_etale
   have hsC (a : A) : s (MvPolynomial.C a) = g a := s.commutes a
   refine ⟨n, (CompletionOver.ofTarget g).comp s.toRingHom, ?_, ?_⟩
   · refine RingHom.ext fun a ↦ ?_
-    show CompletionOver.ofTarget g (s (MvPolynomial.C a)) = _
+    change CompletionOver.ofTarget g (s (MvPolynomial.C a)) = _
     rw [hsC a]
     exact DFunLike.congr_fun (CompletionOver.ofTarget_comp g) a
   · refine Dense.mono ?_ (CompletionOver.denseRange_ofTarget_discreteQuotients g)

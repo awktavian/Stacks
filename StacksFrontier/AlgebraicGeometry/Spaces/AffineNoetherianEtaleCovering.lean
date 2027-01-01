@@ -70,9 +70,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the big fppf site over `S` again belongs to the site: it is the source of an open immersion into
 that scheme. -/
 theorem contains_spec_affineOpen :
-    B.Contains (Spec Γ((BigFppfOver.toScheme B S hS).obj V, W.1)) :=
-  have := W.2.isOpenImmersion_fromSpec
-  Scheme.size_lt_of_isOpenImmersion W.2.fromSpec V.left.2
+    B.Contains (Spec Γ((BigFppfOver.toScheme B S hS).obj V, W.val)) :=
+  have := W.property.isOpenImmersion_fromSpec
+  Scheme.size_lt_of_isOpenImmersion W.property.fromSpec V.left.property
 
 /-- The morphism of the big fppf site over `S` attached to an affine open `W` of the scheme
 underlying an object `V`: its source is the spectrum of `Γ(X, W)`, viewed as an object of the
@@ -80,14 +80,14 @@ site over `S` through the canonical open immersion into the scheme underlying `V
 underlying morphism of schemes is that open immersion. -/
 def affineOpenSpecSiteHom :
     siteObject B S hS (contains_spec_affineOpen B S hS V W)
-      (W.2.fromSpec ≫ B.inclusion.map V.hom) ⟶ V :=
-  Over.homMk (ObjectProperty.homMk W.2.fromSpec :
+      (W.property.fromSpec ≫ B.inclusion.map V.hom) ⟶ V :=
+  Over.homMk (ObjectProperty.homMk W.property.fromSpec :
     B.obj (contains_spec_affineOpen B S hS V W) ⟶ V.left) (by rfl)
 
 /-- The morphism of schemes underlying `AlgebraicGeometry.Space.affineOpenSpecSiteHom` is the
 canonical open immersion `AlgebraicGeometry.IsAffineOpen.fromSpec`. -/
 theorem map_affineOpenSpecSiteHom :
-    (BigFppfOver.toScheme B S hS).map (affineOpenSpecSiteHom B S hS V W) = W.2.fromSpec :=
+    (BigFppfOver.toScheme B S hS).map (affineOpenSpecSiteHom B S hS V W) = W.property.fromSpec :=
   rfl
 
 /-- A locally Noetherian algebraic space over `S` is covered by étale charts whose underlying
@@ -118,16 +118,16 @@ theorem exists_spec_isLocallyNoetherian_etale_covering_family
     (exists_atlas_iff_forall_etale B S hS Y
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) hY).mp hNoeth V φV hetale
   refine ⟨((BigFppfOver.toScheme B S hS).obj V).affineOpens,
-    fun W ↦ Γ((BigFppfOver.toScheme B S hS).obj V, W.1),
+    fun W ↦ Γ((BigFppfOver.toScheme B S hS).obj V, W.val),
     contains_spec_affineOpen B S hS V,
-    fun W ↦ W.2.fromSpec ≫ B.inclusion.map V.hom,
+    fun W ↦ W.property.fromSpec ≫ B.inclusion.map V.hom,
     fun W ↦ yoneda.map (affineOpenSpecSiteHom B S hS V W) ≫ φV,
     hVNoeth.component_noetherian, fun W ↦ ?_, fun W ↦ ?_, fun y ↦ ?_⟩
   · have := hVNoeth.component_noetherian W
     infer_instance
   · -- `fromSpec` is an open immersion, hence étale, and an étale morphism of the site followed
     -- by an étale chart is an étale chart.
-    have := W.2.isOpenImmersion_fromSpec
+    have := W.property.isOpenImmersion_fromSpec
     refine isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS ?_)
       (isEtale_of_presheaf_etale B S hS hetale)
     refine (presheaf_yoneda_map_etale_iff B S hS (affineOpenSpecSiteHom B S hS V W)).2 ?_

@@ -111,47 +111,47 @@ instance isQuasicoherent_grPiece : (grPiece I n).IsQuasicoherent :=
 
 /-- **Over an affine open the quotient map `ℐⁿ ⟶ ℐⁿ/ℐⁿ⁺¹` is surjective on sections.** -/
 theorem surjective_grPieceπ_app (V : X.affineOpens) :
-    Function.Surjective ((grPieceπ I n).app V.1) :=
-  Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X (grPieceπ I n) V.1 V.2
+    Function.Surjective ((grPieceπ I n).app V.val) :=
+  Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X (grPieceπ I n) V.val V.property
 
 /-- **Over an affine open the sections of `ℐⁿ` killed in `ℐⁿ/ℐⁿ⁺¹` are exactly those coming
 from `ℐⁿ⁺¹`.** -/
 theorem exact_grPieceπ_app (V : X.affineOpens) :
-    Function.Exact ((idealPowerStep I n).app V.1) ((grPieceπ I n).app V.1) :=
+    Function.Exact ((idealPowerStep I n).app V.val) ((grPieceπ I n).app V.val) :=
   Stacks.Algebraization.affine_sections_cokernel_exact
     (idealPowerStep I n) V
 
 /-- The sections of `ℐⁿ · 𝒪_X` over an affine open `V` are the degree-`n` term `ℐ(V)ⁿ` of the
 `ℐ(V)`-adic filtration of `Γ(X, V)`. -/
 def idealPowerSectionsEquiv (V : X.affineOpens) :
-    ↥(AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n) ≃ₗ[Γ(X, V.1)]
-      Γ(idealPower I n, V.1) :=
+    ↥(AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n) ≃ₗ[Γ(X, V.val)]
+      Γ(idealPower I n, V.val) :=
   LinearEquiv.ofEq
-    (AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n)
+    (AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n)
     ((Stacks.AlgebraicGeometry.IdealPowerSmul.idealPowSmul I n
-      (structureModule X)).toSubmodule.obj (op V.1))
+      (structureModule X)).toSubmodule.obj (op V.val))
     (Stacks.AlgebraicGeometry.IdealPowerSmul.obj_idealPowSmul I n (structureModule X) V).symm
 
 /-- The submodule `ℐ(V)ⁿ⁺¹` of `ℐ(V)ⁿ`, as a `Γ(X, V)`-submodule; the quotient by it is the
 degree-`n` piece of the algebraic associated graded. -/
 abbrev pieceRel (V : X.affineOpens) :
-    Submodule Γ(X, V.1) ↥(AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n) :=
-  (AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) (n + 1)).comap
-    (Submodule.subtype (AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n))
+    Submodule Γ(X, V.val) ↥(AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n) :=
+  (AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) (n + 1)).comap
+    (Submodule.subtype (AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n))
 
 /-- The composite `ℐ(V)ⁿ ≃ Γ(V, ℐⁿ) ⟶ Γ(V, ℐⁿ/ℐⁿ⁺¹)`: an element of the degree-`n` term of the
 algebraic filtration, read as a section of `ℐⁿ` and then reduced mod `ℐⁿ⁺¹`. -/
 def grPieceSectionsMk (V : X.affineOpens) :
-    ↥(AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n) →+ Γ(grPiece I n, V.1) where
-  toFun x := (grPieceπ I n).app V.1 (idealPowerSectionsEquiv I n V x)
+    ↥(AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n) →+ Γ(grPiece I n, V.val) where
+  toFun x := (grPieceπ I n).app V.val (idealPowerSectionsEquiv I n V x)
   map_zero' := by simp
   map_add' x y := by simp
 
 /-- `grPieceSectionsMk` sends `x ∈ ℐ(V)ⁿ` to the image in `Γ(V, ℐⁿ/ℐⁿ⁺¹)` of the corresponding
 section of `ℐⁿ`. -/
 @[simp] lemma grPieceSectionsMk_apply (V : X.affineOpens)
-    (x : ↥(AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n)) :
-    grPieceSectionsMk I n V x = (grPieceπ I n).app V.1 (idealPowerSectionsEquiv I n V x) := rfl
+    (x : ↥(AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n)) :
+    grPieceSectionsMk I n V x = (grPieceπ I n).app V.val (idealPowerSectionsEquiv I n V x) := rfl
 
 /-- Over an affine open `V`, every section of `ℐⁿ/ℐⁿ⁺¹` is the image of an element of `ℐ(V)ⁿ`. -/
 theorem surjective_grPieceSectionsMk (V : X.affineOpens) :
@@ -160,13 +160,13 @@ theorem surjective_grPieceSectionsMk (V : X.affineOpens) :
 
 /-- **An element of `ℐ(V)ⁿ` dies in `Γ(V, ℐⁿ/ℐⁿ⁺¹)` exactly when it lies in `ℐ(V)ⁿ⁺¹`.** -/
 theorem grPieceSectionsMk_eq_zero_iff (V : X.affineOpens)
-    (x : ↥(AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n)) :
+    (x : ↥(AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n)) :
     grPieceSectionsMk I n V x = 0 ↔ Submodule.mkQ (pieceRel I n V) x = 0 := by
   rw [grPieceSectionsMk_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero,
     exact_grPieceπ_app I n V]
   constructor
   · rintro ⟨b, hb⟩
-    have hval : (x : Γ(X, V.1)) =
+    have hval : (x : Γ(X, V.val)) =
         valSection (structureModule X) (idealPowFamily I (n + 1) (structureModule X))
           (isCompatible_idealPowFamily I (n + 1) (structureModule X)) b :=
       congrArg Subtype.val hb.symm
@@ -179,7 +179,7 @@ theorem grPieceSectionsMk_eq_zero_iff (V : X.affineOpens)
     rwa [← hval] at hmem
   · intro hx
     have hloc : IsLocallyIn (structureModule X) (idealPowFamily I (n + 1) (structureModule X))
-        x.1 :=
+        x.val :=
       (isLocallyIn_iff_mem (structureModule X) (idealPowFamily I (n + 1) (structureModule X))
         (isCompatible_idealPowFamily I (n + 1) (structureModule X)) V _).mpr hx
     exact ⟨mkSection (structureModule X) (idealPowFamily I (n + 1) (structureModule X))
@@ -190,7 +190,7 @@ theorem grPieceSectionsMk_eq_zero_iff (V : X.affineOpens)
 /-- **Over an affine open the sections of `ℐⁿ/ℐⁿ⁺¹` are the algebraic associated graded piece
 `ℐ(V)ⁿ/ℐ(V)ⁿ⁺¹`.** -/
 def grPieceSectionsEquiv (V : X.affineOpens) :
-    AssociatedGraded.piece (M := Γ(X, V.1)) (I.ideal V) n ≃+ Γ(grPiece I n, V.1) :=
+    AssociatedGraded.piece (M := Γ(X, V.val)) (I.ideal V) n ≃+ Γ(grPiece I n, V.val) :=
   addEquivOfSurjectiveKerEq (Submodule.mkQ (pieceRel I n V)).toAddMonoidHom
     (grPieceSectionsMk I n V) (Submodule.mkQ_surjective _)
     (surjective_grPieceSectionsMk I n V)
@@ -199,7 +199,7 @@ def grPieceSectionsEquiv (V : X.affineOpens) :
 /-- `grPieceSectionsEquiv` sends the class of `x ∈ ℐ(V)ⁿ` in `ℐ(V)ⁿ/ℐ(V)ⁿ⁺¹` to the image of `x`
 in `Γ(V, ℐⁿ/ℐⁿ⁺¹)`. -/
 @[simp] lemma grPieceSectionsEquiv_mk (V : X.affineOpens)
-    (x : ↥(AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n)) :
+    (x : ↥(AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n)) :
     grPieceSectionsEquiv I n V (AssociatedGraded.mk (I.ideal V) n x) =
       grPieceSectionsMk I n V x :=
   addEquivOfSurjectiveKerEq_apply _ _ _ _ _ x

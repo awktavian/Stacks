@@ -102,33 +102,33 @@ corresponding chart of `X`; the comparison is the transport of a finite global p
 across the slice equivalence
 `AlgebraicGeometry.Space.SmallEtale.postcompOverEquivalence`. -/
 theorem hasFiniteGlobalPresentation_over_postcomp_iff (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) :
+    (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) :
     (((etaleModulePullback B S hS f hf).obj M).over V).HasFiniteGlobalPresentation ↔
       (M.over ((ringedSitePostcomp B S hS f hf).obj V)).HasFiniteGlobalPresentation := by
   let E : Over V ≌ Over ((ringedSitePostcomp B S hS f hf).obj V) :=
     SmallEtale.postcompOverEquivalence B S hS f hf V
-  have hc1 : E.functor.IsContinuous ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+  have hc1 : E.functor.IsContinuous ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V)) :=
     SmallEtale.isContinuous_overPostcomp B S hS f hf V
   have hc2 : E.inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V))
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V) :=
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V) :=
     SmallEtale.isContinuous_postcompOverInverse B S hS f hf V
-  let RY := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O
-  let RX := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O
+  let RY := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O
+  let RX := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O
   let φ : RY.over V ⟶ (E.functor.sheafPushforwardContinuous RingCat.{u}
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V))).obj
       (RX.over ((ringedSitePostcomp B S hS f hf).obj V)) := 𝟙 _
   let ψ : RX.over ((ringedSitePostcomp B S hS f hf).obj V) ⟶
       (E.inverse.sheafPushforwardContinuous RingCat.{u}
-        ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+        ((smallEtaleRingedSite B S hS X.obj X.property).J.over
           ((ringedSitePostcomp B S hS f hf).obj V))
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)).obj (RY.over V) := 𝟙 _
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)).obj (RY.over V) := 𝟙 _
   have H₁ : Functor.whiskerRight (NatTrans.op E.counit)
       (RX.over ((ringedSitePostcomp B S hS f hf).obj V)).obj =
       ψ.hom ≫ E.inverse.op.whiskerLeft φ.hom := by
@@ -178,7 +178,7 @@ so every chart of `X` is covered by charts that map to it; those are, up to isom
 composites of the charts of `Y`, which carry finite global presentations by hypothesis. -/
 theorem isFinitePresentationOnSite_etaleModulePullback_iff (f : Y ⟶ X)
     (hf : IsEtale B S hS f.hom) (hsurj : IsSurjective B S hS f.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     M.IsFinitePresentationOnSite ↔
       ((etaleModulePullback B S hS f hf).obj M).IsFinitePresentationOnSite := by
   constructor
@@ -188,32 +188,33 @@ theorem isFinitePresentationOnSite_etaleModulePullback_iff (f : Y ⟶ X)
       hM.locally_hasFiniteGlobalPresentation ((ringedSitePostcomp B S hS f hf).obj V)
     let Ar := {A : Over V //
       ((Sieve.ofArrows Z h).functorPullback (ringedSitePostcomp B S hS f hf)).arrows A.hom}
-    have hEq : Sieve.ofArrows (fun A : Ar => A.1.left) (fun A : Ar => A.1.hom) =
+    have hEq : Sieve.ofArrows (fun A : Ar => A.val.left) (fun A : Ar => A.val.hom) =
         (Sieve.ofArrows Z h).functorPullback (ringedSitePostcomp B S hS f hf) := by
       refine le_antisymm ?_ ?_
       · intro T g hg
         obtain ⟨A, b, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hg
         exact ((Sieve.ofArrows Z h).functorPullback
-          (ringedSitePostcomp B S hS f hf)).downward_closed A.2 b
+          (ringedSitePostcomp B S hS f hf)).downward_closed A.property b
       · intro T g hg
         exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨Over.mk g, hg⟩, 𝟙 T, by simp⟩
-    refine ⟨Ar, fun A => A.1.left, fun A => A.1.hom, ?_, fun A => ?_⟩
+    refine ⟨Ar, fun A => A.val.left, fun A => A.val.hom, ?_, fun A => ?_⟩
     · rw [hEq]
       exact SmallEtale.smallEtalePostcomp_cover_lift B S hS f hf V _ hcov
-    · obtain ⟨j, b, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp A.2
-      rw [hasFiniteGlobalPresentation_over_postcomp_iff B S hS f hf M A.1.left]
+    · obtain ⟨j, b, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp A.property
+      rw [hasFiniteGlobalPresentation_over_postcomp_iff B S hS f hf M A.val.left]
       exact hasFiniteGlobalPresentation_overMap M b (hpres j)
   · intro hN
-    obtain ⟨V₀, hV₀⟩ := exists_surjective_smallEtale_chart B S hS Y.1 Y.2
-    have hcovU₀ : (smallEtaleRingedSite B S hS X.1 X.2).J.CoversTop
+    obtain ⟨V₀, hV₀⟩ := exists_surjective_smallEtale_chart B S hS Y.obj Y.property
+    have hcovU₀ : (smallEtaleRingedSite B S hS X.obj X.property).J.CoversTop
         (fun _ : PUnit.{u + 2} => (ringedSitePostcomp B S hS f hf).obj V₀) :=
-      SmallEtale.coversTop_of_isSurjective B S hS X.1 X.2
+      SmallEtale.coversTop_of_isSurjective B S hS X.obj X.property
         ((smallEtalePostcomp B S hS f hf).obj V₀)
         (isSurjective_smallEtalePostcomp_obj_hom B S hS f hf hsurj V₀ hV₀)
     refine SheafOfModules.isFinitePresentationOnSite_of_coversTop_hasFiniteGlobalPresentation
-      M (K := {Z : (smallEtaleRingedSite B S hS X.1 X.2).C //
-        (M.over Z).HasFiniteGlobalPresentation}) (fun z => z.1) (fun W => ?_) (fun z => z.2)
-    refine (smallEtaleRingedSite B S hS X.1 X.2).J.transitive (hcovU₀ W) _ ?_
+      M (K := {Z : (smallEtaleRingedSite B S hS X.obj X.property).C //
+        (M.over Z).HasFiniteGlobalPresentation}) (fun z => z.val) (fun W => ?_) (fun z =>
+            z.property)
+    refine (smallEtaleRingedSite B S hS X.obj X.property).J.transitive (hcovU₀ W) _ ?_
     intro W' g hg
     obtain ⟨-, ⟨a⟩⟩ := (Sieve.mem_ofObjects_iff _ g).mp hg
     obtain ⟨I₁, W₁, g₁, hcov₁, hpres₁⟩ :=
@@ -221,20 +222,20 @@ theorem isFinitePresentationOnSite_etaleModulePullback_iff (f : Y ⟶ X)
         ((SmallEtale.postcompOverInverse B S hS f hf V₀).obj (Over.mk a)).left
     have hle : Sieve.functorPushforward (ringedSitePostcomp B S hS f hf)
         (Sieve.ofArrows W₁ g₁) ≤
-        Sieve.ofObjects (fun z : {Z : (smallEtaleRingedSite B S hS X.1 X.2).C //
-          (M.over Z).HasFiniteGlobalPresentation} => z.1)
+        Sieve.ofObjects (fun z : {Z : (smallEtaleRingedSite B S hS X.obj X.property).C //
+          (M.over Z).HasFiniteGlobalPresentation} => z.val)
           ((ringedSitePostcomp B S hS f hf).obj
             ((SmallEtale.postcompOverInverse B S hS f hf V₀).obj (Over.mk a)).left) := by
       rintro T p ⟨Z₀, p₀, q, hp₀, rfl⟩
       obtain ⟨i, b, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hp₀
       exact ⟨⟨_, (hasFiniteGlobalPresentation_over_postcomp_iff B S hS f hf M (W₁ i)).1
         (hpres₁ i)⟩, ⟨q ≫ (ringedSitePostcomp B S hS f hf).map b⟩⟩
-    have hα := (smallEtaleRingedSite B S hS X.1 X.2).J.pullback_stable
+    have hα := (smallEtaleRingedSite B S hS X.obj X.property).J.pullback_stable
       ((Over.forget ((smallEtalePostcomp B S hS f hf).obj V₀)).mapIso
         ((SmallEtale.postcompOverCounitIso B S hS f hf V₀).app (Over.mk a))).inv
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering hle
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering hle
         ((SmallEtale.coverPreserving_smallEtalePostcomp B S hS f hf).cover_preserve hcov₁))
-    refine (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering ?_ hα
+    refine (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering ?_ hα
     exact fun _ _ hb => hb
 
 /-- **Stacks 03M0, conditions (1) and (2), for finite presentation, in the existential form of
@@ -246,13 +247,13 @@ The witness for the forward implication is the identity of `X`, which is étale 
 precomposing an étale chart with it returns the chart, and surjective on points because
 `AlgebraicGeometry.Space.pointsMap_id` is the identity. -/
 theorem isFinitePresentationOnSite_iff_exists_etale_surjective
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     M.IsFinitePresentationOnSite ↔
       ∃ (Z : AlgebraicSpaces B S hS) (f : Z ⟶ X) (hf : IsEtale B S hS f.hom),
         IsSurjective B S hS f.hom ∧
           ((etaleModulePullback B S hS f hf).obj M).IsFinitePresentationOnSite := by
-  have hidE : IsEtale B S hS (𝟙 X.1) := fun _ _ hφ => by simpa using hφ
-  have hidS : IsSurjective B S hS (𝟙 X.1) := by
+  have hidE : IsEtale B S hS (𝟙 X.obj) := fun _ _ hφ => by simpa using hφ
+  have hidS : IsSurjective B S hS (𝟙 X.obj) := by
     rw [IsSurjective, pointsMap_id]
     exact Function.surjective_id
   exact ⟨fun hM => ⟨X, 𝟙 X, hidE, hidS,

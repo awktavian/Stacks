@@ -63,7 +63,7 @@ theorem deltaDimension_irreducibleComponent_of_relativeDimension_eq {T : Scheme.
     (q : T ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType q] {n : ℕ}
     (hq : RelativeDimension q n) {m : ℤ} (hm : (n : ℤ) = m) (V : irreducibleComponents T) :
     deltaDimension (fieldChowSituation k) q
-      ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = m :=
+      ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = m :=
   hm ▸ deltaDimension_irreducibleComponent_of_relativeDimension k q n hq V
 
 /-- **The composition of the classes of two smooth closed subschemes meeting transversally.**

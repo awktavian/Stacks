@@ -252,16 +252,16 @@ theorem top_mem_of_directedOn_of_sSup_eq_top [CompactSpace X] {F : X.Modules}
     (hsup : sSup s = ⊤) : ⊤ ∈ s := by
   have : Nonempty s := hne.to_subtype
   have : IsDirectedOrder s := ⟨fun a b => by
-    obtain ⟨c, hc, hac, hbc⟩ := hs a a.2 b b.2
+    obtain ⟨c, hc, hac, hbc⟩ := hs a a.property b b.property
     exact ⟨⟨c, hc⟩, hac, hbc⟩⟩
   let e := equivSmallModel.{u} s
   let K := CategoryTheory.SmallModel.{u} s
   let toSmallObj : s → K := e.functor.obj
   let fromSmallObj : K → s := e.symm.functor.obj
-  have hunit : ∀ i : s, i.1 ≤ (fromSmallObj (toSmallObj i)).1 := fun i =>
+  have hunit : ∀ i : s, i.val ≤ (fromSmallObj (toSmallObj i)).val := fun i =>
     leOfHom (e.unitIso.app i).hom
   let : Preorder K :=
-    { le A B := (fromSmallObj A).1 ≤ (fromSmallObj B).1
+    { le A B := (fromSmallObj A).val ≤ (fromSmallObj B).val
       le_refl _ := le_rfl
       le_trans _ _ _ h₁ h₂ := le_trans h₁ h₂ }
   have : Nonempty K := ⟨toSmallObj (Classical.arbitrary s)⟩
@@ -269,11 +269,11 @@ theorem top_mem_of_directedOn_of_sSup_eq_top [CompactSpace X] {F : X.Modules}
     obtain ⟨C, hAC, hBC⟩ := exists_ge_ge (fromSmallObj A) (fromSmallObj B)
     exact ⟨toSmallObj C, (Subtype.coe_le_coe.mpr hAC).trans (hunit C),
       (Subtype.coe_le_coe.mpr hBC).trans (hunit C)⟩⟩
-  have hle : sSup s ≤ ⨆ A : K, (fromSmallObj A).1 := sSup_le fun a ha =>
-    (hunit ⟨a, ha⟩).trans (le_iSup (fun A : K => (fromSmallObj A).1) (toSmallObj ⟨a, ha⟩))
-  obtain ⟨A, hA : (fromSmallObj A).1 = ⊤⟩ := exists_eq_top_of_iSup_eq_top_of_monotone X
-    (fun A : K => (fromSmallObj A).1) (fun _ _ h => h) (top_unique (hsup ▸ hle))
-  exact hA ▸ (fromSmallObj A).2
+  have hle : sSup s ≤ ⨆ A : K, (fromSmallObj A).val := sSup_le fun a ha =>
+    (hunit ⟨a, ha⟩).trans (le_iSup (fun A : K => (fromSmallObj A).val) (toSmallObj ⟨a, ha⟩))
+  obtain ⟨A, hA : (fromSmallObj A).val = ⊤⟩ := exists_eq_top_of_iSup_eq_top_of_monotone X
+    (fun A : K => (fromSmallObj A).val) (fun _ _ h => h) (top_unique (hsup ▸ hle))
+  exact hA ▸ (fromSmallObj A).property
 
 /-- On a quasi-compact quasi-separated scheme, the images of the quasi-coherent submodules of
 finite type of a quasi-coherent module under an epimorphism are contained in no proper

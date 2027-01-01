@@ -387,9 +387,9 @@ theorem isFiniteLocallyFree_homology_one [IsProper f] [Flat f] [LocallyOfFiniteP
       ((baseAlternatingCechComplex f U hU (SheafOfModules.unit X.ringCatSheaf)).homology 1) := by
   classical
   choose a ha hfree hfin using fun m : {m : Ideal A // m.IsMaximal} =>
-    haveI := m.2.isPrime
-    exists_away_free_homology_one f U hU hUaff haff m.1
-      (IsPullback.of_hasPullback f _) (hfib m.1) (hvan m.1)
+    haveI := m.property.isPrime
+    exists_away_free_homology_one f U hU hUaff haff m.val
+      (IsPullback.of_hasPullback f _) (hfib m.val) (hvan m.val)
   refine ⟨{m : Ideal A // m.IsMaximal}, a, ?_, fun m => ⟨hfree m, hfin m⟩⟩
   by_contra hne
   obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne

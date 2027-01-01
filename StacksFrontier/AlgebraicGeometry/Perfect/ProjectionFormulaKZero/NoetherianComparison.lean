@@ -28,6 +28,10 @@ tensor product `D_perf(𝒪_X) × D^b_Coh(𝒪_X) ⟶ D^b_Coh(𝒪_X)`
 * [Stacks Project, Tag 0FDK](https://stacks.math.columbia.edu/tag/0FDK)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -92,8 +96,8 @@ theorem addEquiv_parityEulerClass_eq_cls [IsLocallyNoetherian X]
     (K : (boundedCoherentAtScheme X).FullSubcategory) :
     e (parityEulerClass K.obj) = K0.cls K := by
   let ψ : K0 (boundedCoherentAtScheme X).FullSubcategory →+ CoherentKZero X :=
-    QuotientAddGroup.lift _ (FreeAbelianGroup.lift fun D => parityEulerClass D.obj) fun a ha => by
-      refine (AddSubgroup.closure_le (K := (FreeAbelianGroup.lift fun D :
+    QuotientAddGroup.lift _ (FreeAddCommGroup.lift fun D => parityEulerClass D.obj) fun a ha => by
+      refine (AddSubgroup.closure_le (K := (FreeAddCommGroup.lift fun D :
         (boundedCoherentAtScheme X).FullSubcategory => parityEulerClass D.obj).ker)).2 ?_ ha
       rintro _ ⟨T, hT, rfl⟩
       have h₂ : parityEulerClass T.obj₂.obj =
@@ -102,16 +106,16 @@ theorem addEquiv_parityEulerClass_eq_cls [IsLocallyNoetherian X]
           (isLocallyBoundedCoherent_of_boundedCoherent _ T.obj₁.property)
           (isLocallyBoundedCoherent_of_boundedCoherent _ T.obj₂.property)
           (isLocallyBoundedCoherent_of_boundedCoherent _ T.obj₃.property)
-      simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, FreeAbelianGroup.lift_apply_of, h₂]
+      simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, FreeAddCommGroup.lift_apply_of, h₂]
       abel
   have hψ : ∀ D : (boundedCoherentAtScheme X).FullSubcategory,
       ψ (K0.cls D) = parityEulerClass D.obj := fun D => by
     simp only [ψ, K0.cls]
-    rw [QuotientAddGroup.lift_mk, FreeAbelianGroup.lift_apply_of]
+    rw [QuotientAddGroup.lift_mk, FreeAddCommGroup.lift_apply_of]
   have hcomp : ψ.comp e.toAddMonoidHom = AddMonoidHom.id _ := by
     refine KZero.hom_ext fun G => ?_
     obtain ⟨D, ⟨i⟩⟩ := hexists G
-    show ψ (e (KZero.mk _ G)) = KZero.mk _ G
+    change ψ (e (KZero.mk _ G)) = KZero.mk _ G
     rw [hchar G D i, hψ D, parityEulerClass_congr i]
     exact parityEulerClass_single G
   obtain ⟨y, hy⟩ := e.surjective (K0.cls K)

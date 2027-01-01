@@ -108,7 +108,6 @@ attribute [local instance] HasDerivedCategory.standard
 -- the same declaration, for the same reason as in
 -- `StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedInternalHom`, which states the
 -- bijection.
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 /-! ### Derived tensor product and derived internal hom on one ringed space -/
 

@@ -125,8 +125,8 @@ carries `[IsAlgClosed k]`: algebraic closedness is consumed there through the `k
 closed point, in the twisting-down step `AlgebraicGeometry.HasPointTwistDown` names. Weakening it
 to `IsSepClosed k` means generalising
 `StacksFrontier/AlgebraicGeometry/Curves/PrescribedLowCohomology.lean` and
-`StacksFrontier/AlgebraicGeometry/Curves/LargeDegreeVanishing.lean` in place, which is not done here.
-The restriction bears on step 2 alone; step 4, which is what carries the tag attribute, has no
+`StacksFrontier/AlgebraicGeometry/Curves/LargeDegreeVanishing.lean` in place, which is not done
+here. The restriction bears on step 2 alone; step 4, which is what carries the tag attribute, has no
 hypothesis on `k` and none on `X`.
 
 In the other direction the hypotheses on `X` are weaker than the tag's: `X` need not be smooth or
@@ -193,7 +193,7 @@ The degree is `χ(ℒ) - χ(𝒪_X)`, which with `H^i = 0` for `i ≥ 2` reads
 theorem finrank_cohomologyOverField_zero_eq_add_one_sub_genus [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1)
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hone : IsZero (cohomologyOverField k f L 1)) :
     (Module.finrank k (cohomologyOverField k f L 0) : ℤ) =
       @invertibleCurveDegree k _ X f _ hdim L hL + 1 - genus f := by
@@ -220,7 +220,7 @@ theorem finrank_cohomologyOverField_zero_eq_add_one_sub_genus_of_le_invertibleCu
     [IsAlgClosed k] [IsProper f] [IsCurve k f]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (hdim : topologicalKrullDim X ≤ 1)
     (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : 2 * (genus f : ℤ) - 1 ≤ @invertibleCurveDegree k _ X f _ hdim L hL) :
     (Module.finrank k (cohomologyOverField k f L 0) : ℤ) =
       @invertibleCurveDegree k _ X f _ hdim L hL + 1 - genus f :=

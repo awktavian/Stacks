@@ -102,21 +102,21 @@ theorem etaleStalkFunctor_obj (F : smallEtaleTopos.{u, max u v} B S hS) :
 as an element of the étale stalk. -/
 def etaleStalkGerm (F : smallEtaleTopos.{u, max u v} B S hS)
     (U : (geometricPointFiber B S hS s).Elements)
-    (t : ((sheafToPresheaf _ _).obj F).obj (op U.1)) :
+    (t : ((sheafToPresheaf _ _).obj F).obj (op U.obj)) :
     (etaleStalkFunctor.{u, v} B S hS s).obj F :=
-  colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
+  colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
     (sheafToPresheaf _ _).obj F) (op U) t
 
 /-- A morphism of sheaves on the small étale site carries the germ at `s` of a section to the
 germ of the image section. -/
 theorem etaleStalkFunctor_map_etaleStalkGerm
     {F G : smallEtaleTopos.{u, u + 1} B S hS} (α : F ⟶ G)
-    (U : (geometricPointFiber B S hS s).Elements) (t : F.obj.obj (op U.1)) :
+    (U : (geometricPointFiber B S hS s).Elements) (t : F.obj.obj (op U.obj)) :
     (etaleStalkFunctor.{u, u + 1} B S hS s).map α
         (etaleStalkGerm.{u, u + 1} B S hS s F U t) =
-      etaleStalkGerm.{u, u + 1} B S hS s G U (α.hom.app (op U.1) t) := by
-  change (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ F.obj) (op U) ≫
-    colim.map (Functor.whiskerLeft (CategoryOfElements.π
+      etaleStalkGerm.{u, u + 1} B S hS s G U (α.hom.app (op U.obj) t) := by
+  change (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F.obj) (op U) ≫
+    colim.map (Functor.whiskerLeft (Functor.Elements.π
       (geometricPointFiber B S hS s)).op α.hom)) t = _
   rw [colimit.ι_map]
   rfl
@@ -125,10 +125,10 @@ theorem etaleStalkFunctor_map_etaleStalkGerm
 neighbourhood of `s`. -/
 theorem exists_etaleStalkGerm_eq (F : smallEtaleTopos.{u, u + 1} B S hS)
     (z : (etaleStalkFunctor.{u, u + 1} B S hS s).obj F) :
-    ∃ (U : (geometricPointFiber B S hS s).Elements) (t : F.obj.obj (op U.1)),
+    ∃ (U : (geometricPointFiber B S hS s).Elements) (t : F.obj.obj (op U.obj)),
       etaleStalkGerm.{u, u + 1} B S hS s F U t = z := by
   obtain ⟨V, t, ht⟩ := Types.jointly_surjective'
-    (F := (CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ F.obj) z
+    (F := (Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F.obj) z
   exact ⟨V.unop, t, ht⟩
 
 end AlgebraicGeometry

@@ -74,6 +74,12 @@ but the universe and commutes with the formation of the cotangent complex
 * [Stacks Project, Tag 08GH](https://stacks.math.columbia.edu/tag/08GH)
 -/
 
+attribute [local instance] AlgebraicGeometry.Scheme.liftTargetModules_zariski_additive
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -93,7 +99,11 @@ open Pretriangulated in
 of the tower `A ⟶ B ⟶ D` (Stacks 08SZ) is a quasi-isomorphism. -/
 theorem quasiIso_towerCotangentBaseChange_of_acyclic
     (hD : (cotangentComplex.{u₁, v₁, w₁} J h).Acyclic) :
+    haveI := hasSheafifyAddCommGrpCat.{u₁, v₁, w₁} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u₁, v₁, w₁} J
     QuasiIso (towerCotangentBaseChange.{u₁, v₁, w₁} J g h) := by
+  have := hasSheafifyAddCommGrpCat.{u₁, v₁, w₁} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u₁, v₁, w₁} J
   let := HasDerivedCategory.standard (targetModules.{u₁, v₁, w₁} J D)
   obtain ⟨δ, hT⟩ := exists_distTriang_towerCotangent.{u₁, v₁, w₁} J g h
   rw [← DerivedCategory.isIso_Q_map_iff_quasiIso]
@@ -104,7 +114,11 @@ open Pretriangulated in
 triangle of the tower `A ⟶ B ⟶ D` (Stacks 08SZ) is a quasi-isomorphism. -/
 theorem quasiIso_towerCotangentChangeOfBase_of_acyclic
     (hB : (baseChangedCotangentComplex.{u₁, v₁, w₁} J g h).Acyclic) :
+    haveI := hasSheafifyAddCommGrpCat.{u₁, v₁, w₁} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u₁, v₁, w₁} J
     QuasiIso (towerCotangentChangeOfBase.{u₁, v₁, w₁} J g h) := by
+  have := hasSheafifyAddCommGrpCat.{u₁, v₁, w₁} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u₁, v₁, w₁} J
   let := HasDerivedCategory.standard (targetModules.{u₁, v₁, w₁} J D)
   obtain ⟨δ, hT⟩ := exists_distTriang_towerCotangent.{u₁, v₁, w₁} J g h
   rw [← DerivedCategory.isIso_Q_map_iff_quasiIso]
@@ -243,10 +257,6 @@ theorem acyclic_cotangentComplex_representedEpsilon (T : BigFppfOver B S hS) :
     (isConservativeFamilyOfPoints_uliftEtaleSitePoint B S hS (yoneda.obj T)
       (isAlgebraicSpace_yoneda B S hS T))
     (fun Φ hΦ => representedToZariskiRingedToposHom_stalk_isHenselization_of_mem B S hS T Φ hΦ)
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 /-- The first arrow of the comparison, `L_{ε⁻¹𝒪_{X₀}/ε⁻¹f₀⁻¹𝒪_{Y₀}} ⊗_{ε⁻¹𝒪_{X₀}} 𝒪_X ⟶
 L_{𝒪_X/ε⁻¹f₀⁻¹𝒪_{Y₀}}`, is a quasi-isomorphism: the third vertex `L_{𝒪_X/ε⁻¹𝒪_{X₀}}` of its

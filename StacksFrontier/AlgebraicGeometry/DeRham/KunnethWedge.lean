@@ -59,7 +59,8 @@ those is `SheafOfModules.GradedAlgebra.mulSheaf_comp_eq_iff` in the form
 `AlgebraicGeometry.Scheme.Modules` is a semireducible definition whose sheaf of rings is written
 at the `CategoryTheory.Sheaf.toRingCat` spelling in the Künneth decomposition, so `rewrite` and
 `simp` fail to build a motive for the associativity steps and the reassociations are performed in
-term mode, as in `StacksFrontier.AlgebraicGeometry.DeRham.KunnethDegreewise`. For the same reason the
+term mode, as in `StacksFrontier.AlgebraicGeometry.DeRham.KunnethDegreewise`. For the same reason
+the
 two biproduct injections of the splitting are left to unification rather than written out: at the
 `toRingCat` spelling `CategoryTheory.Limits.HasZeroMorphisms` is not synthesizable, so
 `CategoryTheory.Limits.biprod.inl` cannot be elaborated there.
@@ -114,8 +115,8 @@ theorem ι_comp_exteriorPowerProdHom (iF : F ⟶ H) (iG : G ⟶ H) (n : ℕ)
     (i : ULift.{u} {pq : ℕ × ℕ // pq.1 + pq.2 = n})
     [HasCoproduct (exteriorPowerProdSummand AF AG n)] :
     Sigma.ι (exteriorPowerProdSummand AF AG n) i ≫ exteriorPowerProdHom AF AG A iF iG n =
-      prodWedgeHomOfEq AF AG A iF iG i.down.1.1 i.down.1.2 n i.down.2 :=
-  Sigma.ι_desc _ i
+      prodWedgeHomOfEq AF AG A iF iG i.down.val.1 i.down.val.2 n i.down.property :=
+  Sigma.ι_comp_desc _ i
 
 /-- **Postcomposing the wedge-product component with the functorial map of a morphism `e` of the
 target composes `e` onto each of the two legs**: the functorial map on exterior powers is
@@ -221,7 +222,7 @@ theorem biproduct_ι_comp_deRhamBoxModuleIso_hom (n : ℕ) (j : deRhamBoxIndex n
       (deRhamBoxSummandIso a b n j).inv ≫
         SheafOfModules.prodWedgeHomOfEq (deRhamBoxAlgebrasLeft a b) (deRhamBoxAlgebrasRight a b)
           (deRhamAlgebras (pullback.fst a b ≫ a)) (deRhamBoxLeftMap a b) (deRhamBoxRightMap a b)
-          j.1.1 j.1.2 n j.2 := by
+          j.val.1 j.val.2 n j.property := by
   have h1 : biproduct.ι (fun k => (deRhamBoxSummand a b n k).module) j ≫
         (biproduct.isoCoproduct (fun k => (deRhamBoxSummand a b n k).module)).hom =
       Sigma.ι (fun k => (deRhamBoxSummand a b n k).module) j := by
@@ -249,10 +250,10 @@ theorem biproduct_ι_comp_deRhamBoxModuleIso_hom (n : ℕ) (j : deRhamBoxIndex n
         ((SheafOfModules.prodWedgeHomOfEq_comp_exteriorPowerMap (deRhamBoxAlgebrasLeft a b)
             (deRhamBoxAlgebrasRight a b) (deRhamBoxAlgebrasSum a b)
             (deRhamAlgebras (pullback.fst a b ≫ a)) _ _
-            (deRhamBoxSplitIso a b).hom j.1.1 j.1.2 n j.2).trans
+            (deRhamBoxSplitIso a b).hom j.val.1 j.val.2 n j.property).trans
           (congrArg₂ (fun u v => SheafOfModules.prodWedgeHomOfEq (deRhamBoxAlgebrasLeft a b)
               (deRhamBoxAlgebrasRight a b) (deRhamAlgebras (pullback.fst a b ≫ a)) u v
-              j.1.1 j.1.2 n j.2)
+              j.val.1 j.val.2 n j.property)
             (biprod_inl_comp_deRhamBoxSplitIso_hom a b)
             (biprod_inr_comp_deRhamBoxSplitIso_hom a b))))
 
@@ -261,13 +262,13 @@ theorem biproduct_ι_comp_deRhamBoxModuleIso_hom (n : ℕ) (j : deRhamBoxIndex n
 read as a differential operator of order zero. This is the identification against which the
 graded Leibniz rule is to be applied. -/
 theorem ιTotal_comp_deRhamBoxTotalDegreeIso_wedge (n : ℕ) (j : deRhamBoxIndex n) :
-    (deRhamBoxDoubleComplex a b).ιTotal (ComplexShape.up ℕ) j.1.1 j.1.2 n j.2 ≫
+    (deRhamBoxDoubleComplex a b).ιTotal (ComplexShape.up ℕ) j.val.1 j.val.2 n j.property ≫
         (deRhamBoxTotalDegreeIso a b n).hom =
       homOrderZeroAddMonoidHom _ _
         ((deRhamBoxSummandIso a b n j).inv ≫
           SheafOfModules.prodWedgeHomOfEq (deRhamBoxAlgebrasLeft a b)
             (deRhamBoxAlgebrasRight a b) (deRhamAlgebras (pullback.fst a b ≫ a))
-            (deRhamBoxLeftMap a b) (deRhamBoxRightMap a b) j.1.1 j.1.2 n j.2) :=
+            (deRhamBoxLeftMap a b) (deRhamBoxRightMap a b) j.val.1 j.val.2 n j.property) :=
   (ιTotal_comp_deRhamBoxTotalDegreeIso_hom a b n j).trans
     (congrArg (fun z => homOrderZeroAddMonoidHom (deRhamBoxSummand a b n j)
         (deRhamDiffOpTerm (pullback.fst a b ≫ a) n) z)

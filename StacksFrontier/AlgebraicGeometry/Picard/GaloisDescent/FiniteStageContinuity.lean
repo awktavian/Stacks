@@ -56,9 +56,11 @@ uses.
 **What this does not do.** The *surjectivity* clause of Tag 0CDT — that a Galois-fixed class
 descends to `Pic(X)` — needs more than the reduction proved here: the fixed class must descend
 to a finite *Galois* subextension and still be fixed there
-(`Stacks.Picard.exists_finiteGaloisSubextension_galoisFixed` of `StacksFrontier/AlgebraicGeometry/Picard/GaloisDescent/FiniteStageFixed.lean`),
+(`Stacks.Picard.exists_finiteGaloisSubextension_galoisFixed` of
+`StacksFrontier/AlgebraicGeometry/Picard/GaloisDescent/FiniteStageFixed.lean`),
 and Galois descent must then be applied at that stage
-(`Stacks.Picard.exists_schemePullbackClass_eq_of_galoisFixed` of `StacksFrontier/AlgebraicGeometry/Picard/GaloisDescent/FiniteStageDescent.lean`,
+(`Stacks.Picard.exists_schemePullbackClass_eq_of_galoisFixed` of
+`StacksFrontier/AlgebraicGeometry/Picard/GaloisDescent/FiniteStageDescent.lean`,
 which is Tag 0CDR with the descent cocycle normalised at the rational point). Both are proved,
 and `Stacks.Picard.bijOn_schemePullbackClass_galoisFixedClasses` assembles them; it has no
 remaining hypothesis beyond the tag's own.
@@ -122,19 +124,19 @@ theorem exists_finiteSubextension_schemePullbackClass_eq (X : Over (Spec (.of k)
   let eK : SchemeOver.baseChange k K X ≅ c.pt := pullbackSymmetry X.hom (spectrumMap k K)
   let _ : ∀ {i j : (FExt k K)ᵒᵖ} (g : i ⟶ j), IsAffineHom (D.map g) :=
     fun {i j} g => fextPullbackTransition_isAffineHom X.left X.hom g
-  let _ : ∀ i : (FExt k K)ᵒᵖ, IsAffineHom (pullback.snd (spectrumMap k i.unop.1) X.hom) :=
+  let _ : ∀ i : (FExt k K)ᵒᵖ, IsAffineHom (pullback.snd (spectrumMap k i.unop.val) X.hom) :=
     fun i =>
       let : MorphismProperty.IsStableUnderBaseChangeAlong (@IsAffineHom) X.hom :=
         ⟨fun sq H => isAffineHom_isStableUnderBaseChange.of_isPullback sq H⟩
       MorphismProperty.pullback_snd _ _ inferInstance
   let _ : ∀ i : (FExt k K)ᵒᵖ, CompactSpace (D.obj i) := fun i =>
-    inferInstanceAs (CompactSpace (pullback (spectrumMap k i.unop.1) X.hom : Scheme.{u}))
+    inferInstanceAs (CompactSpace (pullback (spectrumMap k i.unop.val) X.hom : Scheme.{u}))
   let _ : ∀ i : (FExt k K)ᵒᵖ, QuasiSeparatedSpace (D.obj i) := fun i =>
-    let : QuasiSeparated (pullback.snd (spectrumMap k i.unop.1) X.hom) := inferInstance
-    let : QuasiSeparatedSpace (pullback (spectrumMap k i.unop.1) X.hom : Scheme.{u}) :=
-      quasiSeparatedSpace_of_quasiSeparated (pullback.snd (spectrumMap k i.unop.1) X.hom)
+    let : QuasiSeparated (pullback.snd (spectrumMap k i.unop.val) X.hom) := inferInstance
+    let : QuasiSeparatedSpace (pullback (spectrumMap k i.unop.val) X.hom : Scheme.{u}) :=
+      quasiSeparatedSpace_of_quasiSeparated (pullback.snd (spectrumMap k i.unop.val) X.hom)
     inferInstanceAs
-      (QuasiSeparatedSpace (pullback (spectrumMap k i.unop.1) X.hom : Scheme.{u}))
+      (QuasiSeparatedSpace (pullback (spectrumMap k i.unop.val) X.hom : Scheme.{u}))
   -- the class, transported to the apex of the limit cone, and its chosen representative
   let x' : ofScheme c.pt := schemePullbackClass eK.inv x
   obtain ⟨i, Lᵢ, hLᵢ, ⟨e⟩⟩ :=
@@ -142,8 +144,8 @@ theorem exists_finiteSubextension_schemePullbackClass_eq (X : Over (Spec (.of k)
       (fextPullbackConeIsLimit (k := k) (K := K) X.left X.hom)
       (picardRepresentative c.pt.toRingedSpace x').obj
       (picardRepresentative c.pt.toRingedSpace x').property
-  let E : IntermediateField k K := i.unop.1
-  let _ : FiniteDimensional k E := i.unop.2
+  let E : IntermediateField k K := i.unop.val
+  let _ : FiniteDimensional k E := i.unop.property
   let eE : pullback X.hom (spectrumMap k E) ≅ D.obj i :=
     pullbackSymmetry X.hom (spectrumMap k E)
   let p : SchemeOver.baseChange k K X ⟶ pullback X.hom (spectrumMap k E) :=
@@ -224,7 +226,7 @@ lemma galoisTwist_comp_eq_of_mem_fixingSubgroup (X : Over (Spec (.of k)))
       Spec.map (CommRingCat.ofHom σ.toRingEquiv.toRingHom) from rfl, ← Spec.map_comp,
       Spec.map_inj]
     ext y
-    exact hfix y.1 y.2
+    exact hfix y.val y.property
   apply pullback.hom_ext
   · rw [Category.assoc, hp₁, galoisTwist_comp_fst]
   · rw [Category.assoc, hp₂, ← Category.assoc, galoisTwist_comp_snd, Category.assoc, hincl]

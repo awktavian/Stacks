@@ -122,11 +122,12 @@ state.
 * [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -251,7 +252,7 @@ theorem isAffine_chartScheme_piObj {W : SmallEtale B S hS F}
 families of a chart by affine charts, selected only at the affine charts. -/
 abbrev affineChartCoverings (V : SmallEtale B S hS F) :
     Set { E : PreZeroHypercover.{u} V // E.sieve₀ ∈ SmallEtale.topology B S hS F V } :=
-  {E | IsAffineChart B S hS F V ∧ Finite E.1.I₀ ∧ ∀ i, IsAffineChart B S hS F (E.1.X i)}
+  {E | IsAffineChart B S hS F V ∧ Finite E.val.I₀ ∧ ∀ i, IsAffineChart B S hS F (E.val.X i)}
 
 /-- **`H^p(U, 𝓜) = 0` for `p > 0`, a quasi-coherent `𝒪_X`-module `𝓜` and an affine étale chart
 `U` of an algebraic space `X`** — for the cohomology `CategoryTheory.Sheaf.H'` of the underlying
@@ -281,15 +282,15 @@ theorem isZero_sheafCohomology_succ_of_isAffineChart
     (SmallEtale.topology B S hS F) {V | IsAffineChart B S hS F V}
     (affineChartCoverings B S hS F)
     (fun {V} E _ q j ↦
-      Stacks.Sites.hasProduct_fibreProducts E.1 (fun _ _ _ ↦ inferInstance) q j)
+      Stacks.Sites.hasProduct_fibreProducts E.val (fun _ _ _ ↦ inferInstance) q j)
     (fun {V} E hE ↦ ⟨hE.1, hE.2.2, fun q j ↦
-      isAffine_chartScheme_piObj B S hS F hE.1 E.1 hE.2.2 q j⟩)
+      isAffine_chartScheme_piObj B S hS F hE.1 E.val hE.2.2 q j⟩)
     (fun V hV R hR ↦ ?_) _ (fun {V} E hE q hq ↦ ?_) U hU p hp
   · obtain ⟨E, ⟨hfin, haff, hmem⟩, hle⟩ :=
       SmallEtale.exists_finite_affine_preZeroHypercover_univ V hV R hR
     exact ⟨⟨E, hmem⟩, ⟨hV, hfin, haff⟩, hle⟩
-  · exact isZero_cechCohomology_succ_of_isQuasicoherentOnSite B S hS F hF M hM V hE.1 E.1
-      hE.2.1 hE.2.2 E.2 q hq
+  · exact isZero_cechCohomology_succ_of_isQuasicoherentOnSite B S hS F hF M hM V hE.1 E.val
+      hE.2.1 hE.2.2 E.property q hq
 
 /-- **The hypothesis `h03DW` of this tree, discharged.**  Let `X` be an algebraic space over a
 scheme `S` of a big fppf site, let `U` be an étale chart of `X` whose underlying scheme is affine

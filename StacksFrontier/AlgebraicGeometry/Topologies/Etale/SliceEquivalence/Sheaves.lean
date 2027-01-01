@@ -142,9 +142,9 @@ equivalence of sheaf categories available to typeclass inference. -/
 public instance smallEtaleEquivalenceOver_inverse_isDenseSubsite :
     (smallEtaleEquivalenceOver B X hX V).inverse.IsDenseSubsite
       ((SmallEtale.topology B X hX).over V)
-      (SmallEtale.topology B V.obj.left.1 V.obj.left.property) := by
+      (SmallEtale.topology B V.obj.left.obj V.obj.left.property) := by
   set e := smallEtaleEquivalenceOver B X hX V with he
-  set J := SmallEtale.topology B V.obj.left.1 V.obj.left.property with hJ
+  set J := SmallEtale.topology B V.obj.left.obj V.obj.left.property with hJ
   set K := (SmallEtale.topology B X hX).over V with hK
   have h1 : e.functor.IsCocontinuous J K :=
     (e.toAdjunction.isCocontinuous_iff_coverPreserving J K).2
@@ -158,9 +158,9 @@ public instance smallEtaleEquivalenceOver_inverse_isDenseSubsite :
 to the final object `V / V` of the small étale site of the scheme `V`. -/
 public def smallEtaleEquivalenceOverFinalIso :
     (smallEtaleEquivalenceOver B X hX V).inverse.obj (Over.mk (𝟙 V)) ≅
-      SmallEtale.final B V.obj.left.1 V.obj.left.property :=
+      SmallEtale.final B V.obj.left.obj V.obj.left.property :=
   (Over.mkIdTerminal.isTerminalObj (smallEtaleEquivalenceOver B X hX V).inverse).uniqueUpToIso
-    (SmallEtale.finalIsTerminal B V.obj.left.1 V.obj.left.property)
+    (SmallEtale.finalIsTerminal B V.obj.left.obj V.obj.left.property)
 
 /-- **Composition with the structure morphism of `V` is left adjoint to base change along it.**
 This is the restriction of `CategoryTheory.Over.mapPullbackAdj` to the étale objects, along the
@@ -173,7 +173,7 @@ an étale morphism of the site instead. -/
 public def smallEtalePostcomposeBaseChangeAdjunction_structureMorphism :
     smallEtalePostcompose B X hX V ⊣ smallEtaleBaseChange B V.obj.hom :=
   (Over.mapPullbackAdj V.obj.hom).restrictFullyFaithful
-    (BigEtaleOver.IsEtaleOver B V.obj.left.1 V.obj.left.property).fullyFaithfulι
+    (BigEtaleOver.IsEtaleOver B V.obj.left.obj V.obj.left.property).fullyFaithfulι
     (BigEtaleOver.IsEtaleOver B X hX).fullyFaithfulι
     (eqToIso (smallEtalePostcompose_comp_inclusion B X hX V).symm)
     (eqToIso (smallEtaleBaseChange_comp_inclusion B V.obj.hom).symm)
@@ -184,7 +184,7 @@ not the same term, so typeclass inference does not produce this spelling on its 
 public instance smallEtaleBaseChange_structureMorphism_isContinuous :
     Functor.IsContinuous (smallEtaleBaseChange B V.obj.hom)
       (SmallEtale.topology B X hX)
-      (SmallEtale.topology B V.obj.left.1 V.obj.left.property) :=
+      (SmallEtale.topology B V.obj.left.obj V.obj.left.property) :=
   smallEtaleBaseChange_isContinuous B V.obj.hom
 
 variable (A : Type w) [Category.{t} A]
@@ -197,8 +197,8 @@ It is a theorem rather than an instance because the localized site of the hypoth
 determined by the small étale site of the conclusion. -/
 public theorem hasWeakSheafify_smallEtale_of_over
     [HasWeakSheafify ((SmallEtale.topology B X hX).over V) A] :
-    HasWeakSheafify (SmallEtale.topology B V.obj.left.1 V.obj.left.property) A :=
-  hasWeakSheafify_of_equivalence (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
+    HasWeakSheafify (SmallEtale.topology B V.obj.left.obj V.obj.left.property) A :=
+  hasWeakSheafify_of_equivalence (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
     ((SmallEtale.topology B X hX).over V) (smallEtaleEquivalenceOver B X hX V) A
 
 /-- Restriction to the localized site at `V`, read through the slice equivalence, is restriction
@@ -207,16 +207,16 @@ along composition with the structure morphism of `V`. The underlying functors ag
 public theorem overPullback_comp_sheafCongr_inverse :
     (SmallEtale.topology B X hX).overPullback A V ⋙
         ((smallEtaleEquivalenceOver B X hX V).sheafCongr
-          (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
+          (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
           ((SmallEtale.topology B X hX).over V) A).inverse =
       (smallEtalePostcompose B X hX V).sheafPushforwardContinuous A
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
         (SmallEtale.topology B X hX) :=
   rfl
 
 variable [((smallEtaleBaseChange B V.obj.hom).sheafPushforwardContinuous A
     (SmallEtale.topology B X hX)
-    (SmallEtale.topology B V.obj.left.1 V.obj.left.property)).IsRightAdjoint]
+    (SmallEtale.topology B V.obj.left.obj V.obj.left.property)).IsRightAdjoint]
 
 /-- **Inverse image along the structure morphism of `V` is restriction along composition with
 it.** Both are left adjoint to restriction along base change: the first by definition, the second
@@ -228,9 +228,9 @@ In particular the inverse image along an étale morphism needs no sheafification
 @[sga "4 VII 1.6" "more general"]
 public def smallEtaleSheafPullbackIsoPostcompose :
     (smallEtaleBaseChange B V.obj.hom).sheafPullback A (SmallEtale.topology B X hX)
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property) ≅
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property) ≅
       (smallEtalePostcompose B X hX V).sheafPushforwardContinuous A
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
         (SmallEtale.topology B X hX) :=
   ((smallEtaleBaseChange B V.obj.hom).sheafAdjunctionContinuous A _ _).leftAdjointUniq
     ((smallEtalePostcomposeBaseChangeAdjunction_structureMorphism
@@ -248,20 +248,20 @@ The three ingredients are the transport of the constant sheaf functor
 equivalence of sheaf categories, which is what allows the isomorphism to be transported back. -/
 public theorem nonempty_constantSheafIso_over_iff
     [HasWeakSheafify ((SmallEtale.topology B X hX).over V) A]
-    [HasWeakSheafify (SmallEtale.topology B V.obj.left.1 V.obj.left.property) A]
+    [HasWeakSheafify (SmallEtale.topology B V.obj.left.obj V.obj.left.property) A]
     (F : Sheaf (SmallEtale.topology B X hX) A) (E : A) :
     Nonempty ((constantSheaf ((SmallEtale.topology B X hX).over V) A).obj E ≅
         ((SmallEtale.topology B X hX).overPullback A V).obj F) ↔
-      Nonempty ((constantSheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) A).obj E ≅
+      Nonempty ((constantSheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) A).obj E ≅
         (((smallEtaleBaseChange B V.obj.hom).sheafPullback A (SmallEtale.topology B X hX)
-          (SmallEtale.topology B V.obj.left.1 V.obj.left.property)).obj F)) := by
+          (SmallEtale.topology B V.obj.left.obj V.obj.left.property)).obj F)) := by
   set e := smallEtaleEquivalenceOver B X hX V with he
-  set J := SmallEtale.topology B V.obj.left.1 V.obj.left.property with hJ
+  set J := SmallEtale.topology B V.obj.left.obj V.obj.left.property with hJ
   set K := (SmallEtale.topology B X hX).over V with hK
   set cg := e.sheafCongr J K A with hcg
   -- the constant sheaf on `E` corresponds to the constant sheaf on `E`
   have hconst : cg.inverse.obj ((constantSheaf K A).obj E) ≅ (constantSheaf J A).obj E :=
-    (constantSheafSheafCongrInverseIso J K e A (SmallEtale.finalIsTerminal B V.obj.left.1
+    (constantSheafSheafCongrInverseIso J K e A (SmallEtale.finalIsTerminal B V.obj.left.obj
       V.obj.left.property) Over.mkIdTerminal (smallEtaleEquivalenceOverFinalIso B X hX V)).app E
   -- the restriction to the localized site corresponds to the inverse image
   have hrestr : cg.inverse.obj ((SmallEtale.topology B X hX).overPullback A V |>.obj F) ≅

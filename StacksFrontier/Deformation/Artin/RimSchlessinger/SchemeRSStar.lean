@@ -57,17 +57,18 @@ variable {𝒮 : Type u} [Category.{v} 𝒮] (X₀ : 𝒮)
 
 /-- The morphism to `X₀` underlying an object of the fibre over `T` of the slice over `X₀`. -/
 public def sliceFiberStructureHom {T : 𝒮} (a : (Over.forget X₀).Fiber T) : T ⟶ X₀ :=
-  eqToHom a.2.symm ≫ a.1.hom
+  eqToHom a.property.symm ≫ a.val.hom
 
 variable {X₀}
 
 /-- An arrow of the slice lying over `k` relates the underlying morphisms of its ends by `k`. -/
 public theorem sliceFiberStructureHom_of_isHomLift {T T' : 𝒮} {k : T ⟶ T'}
-    {a : (Over.forget X₀).Fiber T} {b : (Over.forget X₀).Fiber T'} (φ : a.1 ⟶ b.1)
+    {a : (Over.forget X₀).Fiber T} {b : (Over.forget X₀).Fiber T'} (φ : a.val ⟶ b.val)
     (hφ : (Over.forget X₀).IsHomLift k φ) :
     sliceFiberStructureHom X₀ a = k ≫ sliceFiberStructureHom X₀ b := by
-  have hfac : φ.left = eqToHom a.2 ≫ k ≫ eqToHom b.2.symm := IsHomLift.fac' (Over.forget X₀) k φ
-  have hw : φ.left ≫ b.1.hom = a.1.hom := Over.w φ
+  have hfac : φ.left = eqToHom a.property ≫ k ≫ eqToHom b.property.symm :=
+    IsHomLift.fac' (Over.forget X₀) k φ
+  have hw : φ.left ≫ b.val.hom = a.val.hom := Over.w φ
   rw [hfac] at hw
   unfold sliceFiberStructureHom
   rw [← hw]
@@ -78,10 +79,10 @@ public theorem sliceFiber_hom_ext {T : 𝒮} {a b : (Over.forget X₀).Fiber T} 
     φ = ψ := by
   apply Functor.Fiber.hom_ext
   apply Over.OverMorphism.ext
-  have := φ.2
-  have := ψ.2
-  exact (IsHomLift.fac' (Over.forget X₀) (𝟙 T) φ.1).trans
-    (IsHomLift.fac' (Over.forget X₀) (𝟙 T) ψ.1).symm
+  have := φ.property
+  have := ψ.property
+  exact (IsHomLift.fac' (Over.forget X₀) (𝟙 T) φ.val).trans
+    (IsHomLift.fac' (Over.forget X₀) (𝟙 T) ψ.val).symm
 
 /-- Morphisms between two objects of a fibre of a slice form a subsingleton. -/
 public instance sliceFiber_hom_subsingleton {T : 𝒮} (a b : (Over.forget X₀).Fiber T) :
@@ -91,9 +92,9 @@ public instance sliceFiber_hom_subsingleton {T : 𝒮} (a b : (Over.forget X₀)
 /-- A morphism of a fibre of a slice from an equality of the underlying morphisms. -/
 public def sliceFiberHomOfEq {T : 𝒮} {a b : (Over.forget X₀).Fiber T}
     (h : sliceFiberStructureHom X₀ a = sliceFiberStructureHom X₀ b) : a ⟶ b :=
-  ⟨Over.homMk (eqToHom (a.2.trans b.2.symm)) (by
-      simpa [sliceFiberStructureHom] using (congrArg (eqToHom a.2 ≫ ·) h).symm),
-    IsHomLift.of_fac' (p := Over.forget X₀) _ _ a.2 b.2 (by simp)⟩
+  ⟨Over.homMk (eqToHom (a.property.trans b.property.symm)) (by
+      simpa [sliceFiberStructureHom] using (congrArg (eqToHom a.property ≫ ·) h).symm),
+    IsHomLift.of_fac' (p := Over.forget X₀) _ _ a.property b.property (by simp)⟩
 
 /-- An isomorphism of a fibre of a slice from an equality of the underlying morphisms. -/
 public def sliceFiberIsoOfEq {T : 𝒮} {a b : (Over.forget X₀).Fiber T}
@@ -107,7 +108,7 @@ public def sliceFiberIsoOfEq {T : 𝒮} {a b : (Over.forget X₀).Fiber T}
 public theorem sliceFiberStructureHom_eq_of_hom {T : 𝒮} {a b : (Over.forget X₀).Fiber T}
     (φ : a ⟶ b) :
     sliceFiberStructureHom X₀ a = sliceFiberStructureHom X₀ b :=
-  (sliceFiberStructureHom_of_isHomLift φ.1 φ.2).trans (Category.id_comp _)
+  (sliceFiberStructureHom_of_isHomLift φ.val φ.property).trans (Category.id_comp _)
 
 /-- The chosen pullback along `k` of an object of a fibre of a slice has underlying morphism
 the composite with `k`. -/

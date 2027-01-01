@@ -96,9 +96,9 @@ images of a subfunctor `V ⊆ D_{i₀}` along it form the system
 `k ≥ i₀`. -/
 def limitTailToStage :
     limitTailForget i₀ ⋙ D ⟶ (Functor.const (LimitTail I i₀)ᵒᵖ).obj (D.obj (op i₀)) where
-  app j := D.map (homOfLE j.unop.2).op
+  app j := D.map (homOfLE j.unop.property).op
   naturality j k φ :=
-    ((D.map_comp ((limitTailForget i₀).map φ) ((homOfLE k.unop.2).op)).symm.trans
+    ((D.map_comp ((limitTailForget i₀).map φ) ((homOfLE k.unop.property).op)).symm.trans
       (congrArg (fun x : (limitTailForget i₀).obj j ⟶ op i₀ => D.map x)
         (Subsingleton.elim _ _))).trans (Category.comp_id _).symm
 
@@ -106,7 +106,7 @@ def limitTailToStage :
 morphism `D_k ⟶ D_{i₀}`. -/
 @[simp]
 theorem limitTailToStage_app (j : (LimitTail I i₀)ᵒᵖ) :
-    (limitTailToStage D i₀).app j = D.map (homOfLE j.unop.2).op :=
+    (limitTailToStage D i₀).app j = D.map (homOfLE j.unop.property).op :=
   rfl
 
 variable {D} in
@@ -115,7 +115,7 @@ transitions to `D_{i₀}`, are the projection to `D_{i₀}`. -/
 theorem whisker_limitTailForget_π_comp_limitTailToStage (c : Cone D)
     (j : (LimitTail I i₀)ᵒᵖ) :
     (c.whisker (limitTailForget i₀)).π.app j ≫ (limitTailToStage D i₀).app j = c.π.app (op i₀) :=
-  c.w (homOfLE j.unop.2).op
+  c.w (homOfLE j.unop.property).op
 
 variable {D} in
 /-- The restriction of a limit cone of a directed system to the stages at or beyond `i₀` is a
@@ -141,7 +141,7 @@ For a subfunctor `T ⊆ D_{i₀}` the inverse image of `D_{i₀} ∖ T` in the s
 theorem preimageDiagram_limitTailToStage_openComplement_obj (T : Subfunctor (D.obj (op i₀)))
     (j : (LimitTail I i₀)ᵒᵖ) :
     (Subfunctor.preimageDiagram (limitTailToStage D i₀) (openComplement B S hS T)).obj j =
-      (openComplement B S hS (T.preimage (D.map (homOfLE j.unop.2).op))).toFunctor :=
+      (openComplement B S hS (T.preimage (D.map (homOfLE j.unop.property).op))).toFunctor :=
   congrArg Subfunctor.toFunctor (openComplement_preimage B S hS T _)
 
 variable {D} in
@@ -226,8 +226,8 @@ theorem exists_iso_preimage_of_isLocallyOfFinitePresentation_of_mono
   have : Nonempty I := ⟨i₀⟩
   have : Nonempty (LimitTail I i₀) := ⟨⟨i₀, le_rfl⟩⟩
   have : IsDirected (LimitTail I i₀) (· ≤ ·) := ⟨fun x y => by
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
-    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩⟩
+    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
+    exact ⟨⟨k, x.property.trans hxk⟩, hxk, hyk⟩⟩
   let G := limitTailForget i₀
   let τ := limitTailToStage D i₀
   let hσ := whisker_limitTailForget_π_comp_limitTailToStage i₀ c
@@ -238,7 +238,7 @@ theorem exists_iso_preimage_of_isLocallyOfFinitePresentation_of_mono
     isOpenSubspace_preimage B S hS (τ.app j) V (hD (op i₀)) (hD (G.obj j)) hV
   have hfrom : ∀ j, IsAffineHom B S hS (V.fromPreimage (τ.app j)) := fun j =>
     isAffineHom_of_isPullback' B S hS (Subfunctor.isPullback_fromPreimage V (τ.app j)).flip
-      (hAffine (homOfLE j.unop.2).op)
+      (hAffine (homOfLE j.unop.property).op)
   have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.toFunctor :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hV.1 (hQs (op i₀))
       (isQuasiSeparated_of_isSeparated B S hS
@@ -315,7 +315,7 @@ theorem exists_iso_preimage_of_isLocallyOfFinitePresentation_of_mono
     have := hEmono a2
     rw [← cancel_mono (E.map a2), Category.assoc, cE.w a2, Category.id_comp]
     simpa only [Category.assoc] using h1
-  exact ⟨n.unop.1, n.unop.2,
+  exact ⟨n.unop.val, n.unop.property,
     { hom := cE.π.app n
       inv := E.map a2 ≫ E.map a ≫ t
       hom_inv_id := hn1

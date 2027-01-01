@@ -66,25 +66,25 @@ geometric point `ȳ`, the stalk of `F` at the image geometric point is nonzero b
 quasi-coherent, and the stalk of `g^* F` at `ȳ` is its base change along the faithfully flat
 homomorphism of étale local rings of Stacks 03MK. -/
 theorem supportOfSheaf_modulePullback_eq_of_isFlat (g : X' ⟶ X) (hg : IsFlat B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite) :
-    supportOfSheaf B S hS X'.1
+    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite) :
+    supportOfSheaf B S hS X'.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj F)) =
-      pointsMap B S hS X'.1 g.hom ⁻¹'
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+      pointsMap B S hS X'.obj g.hom ⁻¹'
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
   have := hqc
   refine Set.Subset.antisymm
     (supportOfSheaf_modulePullback_subset_preimage B S hS g F) fun pt hpt => ?_
   rw [mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X' _ pt]
-  obtain ⟨ybar, hyb⟩ := exists_geometricRepresentative B S hS X'.1 pt
+  obtain ⟨ybar, hyb⟩ := exists_geometricRepresentative B S hS X'.obj pt
   have : Nontrivial (geometricModuleStalk B S hS X (geometricPointMap g.hom ybar) F) :=
     (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver B S hS X F
-      (geometricPointMap g.hom ybar) (pointsMap B S hS X'.1 g.hom pt)
+      (geometricPointMap g.hom ybar) (pointsMap B S hS X'.obj g.hom pt)
       ((geometricPointMap_image g.hom ybar).trans (congrArg _ hyb))).1 hpt
   refine ⟨ybar, hyb, ?_⟩
   exact (Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
       (geometricModuleStalkPullbackIso B S hS g ybar F).hom)).nontrivial_congr.2
     (nontrivial_extendScalars_of_faithfullyFlat
-      (faithfullyFlat_etaleLocalRingMap B S hS X'.2 X.2 g.hom hg ybar) _)
+      (faithfullyFlat_etaleLocalRingMap B S hS X'.property X.property g.hom hg ybar) _)
 
 end AlgebraicGeometry.Space
 

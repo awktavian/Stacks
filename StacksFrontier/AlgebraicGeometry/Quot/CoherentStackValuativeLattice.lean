@@ -24,6 +24,9 @@ type with `j^*G = F_K`.
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -49,12 +52,13 @@ theorem exists_lattice_modulePushforward_baseChangeMap {X Y : AlgebraicSpaces B 
       (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R K)))) :
         siteObject B S hS hK (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b) ⟶
           siteObject B S hS hR b) h)
-    (F : Modules.{u, u} B S hS (baseChangeSpace f U).1 (baseChangeSpace f U).2)
+    (F : Modules.{u, u} B S hS (baseChangeSpace f U).obj (baseChangeSpace f U).property)
     (hFq : F.IsQuasicoherentOnSite) (hFf : F.IsFiniteType) :
     ∃ G : Subobject ((modulePushforward B S hS (baseChangeMap f h)).obj F),
-      (G : Modules.{u, u} B S hS (baseChangeSpace f T).1
-        (baseChangeSpace f T).2).IsQuasicoherentOnSite ∧
-      (G : Modules.{u, u} B S hS (baseChangeSpace f T).1 (baseChangeSpace f T).2).IsFiniteType ∧
+      (G : Modules.{u, u} B S hS (baseChangeSpace f T).obj
+        (baseChangeSpace f T).property).IsQuasicoherentOnSite ∧
+      (G : Modules.{u, u} B S hS (baseChangeSpace f T).obj
+          (baseChangeSpace f T).property).IsFiniteType ∧
       IsIso ((modulePullback B S hS (baseChangeMap f h)).map G.arrow ≫
         (modulePullbackAdjunction B S hS (baseChangeMap f h)).counit.app F) := by
   let D : CoherentSituation B S hS := ⟨X, Y, f, hf⟩
@@ -72,7 +76,7 @@ theorem exists_lattice_modulePushforward_baseChangeMap {X Y : AlgebraicSpaces B 
   have : ((modulePushforward B S hS (baseChangeMap f h)).obj F).IsQuasicoherentOnSite := hH
   have hcounit := isIso_modulePullbackAdjunction_counit_app_baseChangeMap_of_epi f R K h hh F hFq
   have hcol := nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs B S hS hZ
-    (baseChangeSpace f T).1 (baseChangeSpace f T).2 hT.1 hT.2
+    (baseChangeSpace f T).obj (baseChangeSpace f T).property hT.1 hT.2
     ((modulePushforward B S hS (baseChangeMap f h)).obj F)
   exact exists_subobject_isIso_modulePullback_comp_counit (baseChangeMap f h) hU.1 hmono F hFf
     hcounit hH hcol

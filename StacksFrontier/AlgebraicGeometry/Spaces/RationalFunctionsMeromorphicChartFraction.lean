@@ -73,8 +73,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 /-- **The coordinate of a representative, pulled back along an arbitrary morphism of the site
 into the chart**, is the coordinate at the composite factorization; the source of the morphism
 need not be an étale chart of `X`. -/
-theorem appTop_chartCoord {W : Subfunctor X.1}
-    (ν : W.toFunctor ⟶ affineLineFunctor B S hS) {U : SmallEtale B S hS X.1}
+theorem appTop_chartCoord {W : Subfunctor X.obj}
+    (ν : W.toFunctor ⟶ affineLineFunctor B S hS) {U : SmallEtale B S hS X.obj}
     (τ : yoneda.obj U.obj.left ⟶ W.toFunctor) {T : BigFppfOver B S hS} (k : T ⟶ U.obj.left) :
     ((BigFppfOver.toScheme B S hS).map k).appTop (chartCoord ν U τ) =
       affineLineCoordinate B S hS (op T) (ν.app (op T) (yonedaEquiv (yoneda.map k ≫ τ))) := by
@@ -95,126 +95,127 @@ rational function factors, and let `p` and `q` be regular functions on `U` whose
 the coordinate of `g` over `U ×_X C` is the asserted one. Then the pullback of the rational
 function along `Spec Q(A) → U → X` satisfies the same relation with the images of `p` and `q`. -/
 private theorem mul_algebraMap_eq_of_chartCoord_mul_eq
-    (U : SmallEtale B S hS X.1) [IsAffine U.obj.left.left.1] [IsReduced U.obj.left.left.1]
-    [IsLocallyNoetherian U.obj.left.left.1]
-    (g : PartialMap B S hS X.2 (affineLineFunctor B S hS))
-    (C : SmallEtale B S hS X.1) (hCopen : IsOpenImmersion B S hS C.1.hom)
-    (hCdense : DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom))
-    (hCmono : Mono C.1.hom)
-    (τ₀ : yoneda.obj C.obj.left ⟶ g.domain.toFunctor) (hτ₀ : τ₀ ≫ g.domain.ι = C.1.hom)
-    (p q : Γ(U.obj.left.left.1, ⊤))
-    (hrest : chartCoord g.hom (SmallEtale.prodObj B S hS X.1 U C)
-            (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀) *
-          ((structurePresheaf B S hS X.1).map
-            (SmallEtale.prodFst B S hS X.1 U C).op).hom q =
-        ((structurePresheaf B S hS X.1).map (SmallEtale.prodFst B S hS X.1 U C).op).hom p) :
-    rationalFunctionsToTotalFractionRing B S hS X.2 U.obj.left U.1.hom
-            ((isEtale_iff_presheaf_of_yoneda B S hS U.1.hom).2 U.property)
+    (U : SmallEtale B S hS X.obj) [IsAffine U.obj.left.left.obj] [IsReduced U.obj.left.left.obj]
+    [IsLocallyNoetherian U.obj.left.left.obj]
+    (g : PartialMap B S hS X.property (affineLineFunctor B S hS))
+    (C : SmallEtale B S hS X.obj) (hCopen : IsOpenImmersion B S hS C.obj.hom)
+    (hCdense : DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom))
+    (hCmono : Mono C.obj.hom)
+    (τ₀ : yoneda.obj C.obj.left ⟶ g.domain.toFunctor) (hτ₀ : τ₀ ≫ g.domain.ι = C.obj.hom)
+    (p q : Γ(U.obj.left.left.obj, ⊤))
+    (hrest : chartCoord g.hom (SmallEtale.prodObj B S hS X.obj U C)
+            (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀) *
+          ((structurePresheaf B S hS X.obj).map
+            (SmallEtale.prodFst B S hS X.obj U C).op).hom q =
+        ((structurePresheaf B S hS X.obj).map (SmallEtale.prodFst B S hS X.obj U C).op).hom p) :
+    rationalFunctionsToTotalFractionRing B S hS X.property U.obj.left U.obj.hom
+            ((isEtale_iff_presheaf_of_yoneda B S hS U.obj.hom).2 U.property)
             (PartialMap.toRationalMap B S hS g) *
-          algebraMap Γ(U.obj.left.left.1, ⊤) (FractionRing Γ(U.obj.left.left.1, ⊤)) q =
-      algebraMap Γ(U.obj.left.left.1, ⊤) (FractionRing Γ(U.obj.left.left.1, ⊤)) p := by
+          algebraMap Γ(U.obj.left.left.obj, ⊤) (FractionRing Γ(U.obj.left.left.obj, ⊤)) q =
+      algebraMap Γ(U.obj.left.left.obj, ⊤) (FractionRing Γ(U.obj.left.left.obj, ⊤)) p := by
   have := hCmono
-  have hτ : (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀) ≫ g.domain.ι =
-      (SmallEtale.prodObj B S hS X.1 U C).1.hom := by
+  have hτ : (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀) ≫ g.domain.ι =
+      (SmallEtale.prodObj B S hS X.obj U C).obj.hom := by
     rw [Category.assoc, hτ₀]
     exact (CodimensionZeroPresentation.prodObj_hom U C).symm
-  have hZdense : Dense (Set.range (pointsMap B S hS (Subfunctor.range C.1.hom).toFunctor
-      (Subfunctor.range C.1.hom).ι)) := by
+  have hZdense : Dense (Set.range (pointsMap B S hS (Subfunctor.range C.obj.hom).toFunctor
+      (Subfunctor.range C.obj.hom).ι)) := by
     have h := range_pointsMap_ι_chartRange C hCopen
     rw [chartRange_eq_range] at h
     rw [h]
     exact hCdense
-  have hZ : IsDenseOpenSubspace B S hS X.2 (Subfunctor.range C.1.hom) :=
+  have hZ : IsDenseOpenSubspace B S hS X.property (Subfunctor.range C.obj.hom) :=
     ⟨isOpenSubspace_chartRange C hCopen, hZdense⟩
-  have hι : inv (Subfunctor.toRange C.1.hom) ≫ C.1.hom = (Subfunctor.range C.1.hom).ι :=
-    (IsIso.inv_comp_eq _).2 (Subfunctor.toRange_ι C.1.hom).symm
-  obtain ⟨j, hj⟩ := factorsThroughDenseOpens_totalFractionObject B S hS X.2 U.obj.left U.1.hom
-    ((isEtale_iff_presheaf_of_yoneda B S hS U.1.hom).2 U.property) _ hZ
-  have hkCmap : yoneda.map (yonedaEquiv (j ≫ inv (Subfunctor.toRange C.1.hom))) =
-      j ≫ inv (Subfunctor.toRange C.1.hom) := map_yonedaEquiv_eq _
-  have hcond : yoneda.map (totalFractionObjectMap B S hS U.obj.left) ≫ U.1.hom =
-      yoneda.map (yonedaEquiv (j ≫ inv (Subfunctor.toRange C.1.hom))) ≫ C.1.hom := by
+  have hι : inv (Subfunctor.toRange C.obj.hom) ≫ C.obj.hom = (Subfunctor.range C.obj.hom).ι :=
+    (IsIso.inv_comp_eq _).2 (Subfunctor.toRange_ι C.obj.hom).symm
+  obtain ⟨j, hj⟩ :=
+    factorsThroughDenseOpens_totalFractionObject B S hS X.property U.obj.left U.obj.hom
+      ((isEtale_iff_presheaf_of_yoneda B S hS U.obj.hom).2 U.property) _ hZ
+  have hkCmap : yoneda.map (yonedaEquiv (j ≫ inv (Subfunctor.toRange C.obj.hom))) =
+      j ≫ inv (Subfunctor.toRange C.obj.hom) := map_yonedaEquiv_eq _
+  have hcond : yoneda.map (totalFractionObjectMap B S hS U.obj.left) ≫ U.obj.hom =
+      yoneda.map (yonedaEquiv (j ≫ inv (Subfunctor.toRange C.obj.hom))) ≫ C.obj.hom := by
     rw [hkCmap, Category.assoc, hι]
     exact hj.symm
   obtain ⟨k, hkfst, hksnd⟩ : ∃ k : totalFractionObject B S hS U.obj.left ⟶
-      (SmallEtale.prodObj B S hS X.1 U C).obj.left,
-      k ≫ (SmallEtale.prodFst B S hS X.1 U C).hom.left =
+      (SmallEtale.prodObj B S hS X.obj U C).obj.left,
+      k ≫ (SmallEtale.prodFst B S hS X.obj U C).hom.left =
           totalFractionObjectMap B S hS U.obj.left ∧
-        k ≫ (SmallEtale.prodSnd B S hS X.1 U C).hom.left =
-          yonedaEquiv (j ≫ inv (Subfunctor.toRange C.1.hom)) :=
+        k ≫ (SmallEtale.prodSnd B S hS X.obj U C).hom.left =
+          yonedaEquiv (j ≫ inv (Subfunctor.toRange C.obj.hom)) :=
     ⟨U.property.rep.lift' _ _ hcond, U.property.rep.lift'_fst _ _ _,
       U.property.rep.lift'_snd _ _ _⟩
-  have hpull : ∀ x : Γ(U.obj.left.left.1, ⊤),
+  have hpull : ∀ x : Γ(U.obj.left.left.obj, ⊤),
       ((BigFppfOver.toScheme B S hS).map k).appTop
-          (((structurePresheaf B S hS X.1).map
-            (SmallEtale.prodFst B S hS X.1 U C).op).hom x) =
+          (((structurePresheaf B S hS X.obj).map
+            (SmallEtale.prodFst B S hS X.obj U C).op).hom x) =
         ((BigFppfOver.toScheme B S hS).map
           (totalFractionObjectMap B S hS U.obj.left)).appTop x := fun x => by
     have hcomp : ((BigFppfOver.toScheme B S hS).map
-            (SmallEtale.prodFst B S hS X.1 U C).hom.left).appTop ≫
+            (SmallEtale.prodFst B S hS X.obj U C).hom.left).appTop ≫
           ((BigFppfOver.toScheme B S hS).map k).appTop =
         ((BigFppfOver.toScheme B S hS).map
           (totalFractionObjectMap B S hS U.obj.left)).appTop := by
       rw [← Scheme.Hom.comp_appTop, ← Functor.map_comp, hkfst]
     exact ConcreteCategory.congr_hom hcomp x
   have hfacj : (yoneda.map k ≫
-        (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀)) ≫ g.domain.ι =
-      yoneda.map (totalFractionObjectMap B S hS U.obj.left) ≫ U.1.hom := by
+        (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀)) ≫ g.domain.ι =
+      yoneda.map (totalFractionObjectMap B S hS U.obj.left) ≫ U.obj.hom := by
     rw [Category.assoc, hτ, CodimensionZeroPresentation.prodObj_hom U C,
       ← Functor.map_comp_assoc, hksnd, ← hcond]
   have hcoord1 : ((BigFppfOver.toScheme B S hS).map k).appTop
-        (chartCoord g.hom (SmallEtale.prodObj B S hS X.1 U C)
-          (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀)) =
+        (chartCoord g.hom (SmallEtale.prodObj B S hS X.obj U C)
+          (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀)) =
       affineLineCoordinate B S hS (op (totalFractionObject B S hS U.obj.left))
         (yonedaEquiv ((yoneda.map k ≫
-          (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀)) ≫ g.hom)) := by
+          (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀)) ≫ g.hom)) := by
     rw [appTop_chartCoord g.hom _ _, yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_comp]
   have hcoord : ((BigFppfOver.toScheme B S hS).map k).appTop
-        (chartCoord g.hom (SmallEtale.prodObj B S hS X.1 U C)
-          (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀)) =
-      evalSiteRingHom B S hS X.2
-        (factorsThroughDenseOpens_totalFractionObject B S hS X.2 U.obj.left U.1.hom
-          ((isEtale_iff_presheaf_of_yoneda B S hS U.1.hom).2 U.property))
+        (chartCoord g.hom (SmallEtale.prodObj B S hS X.obj U C)
+          (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀)) =
+      evalSiteRingHom B S hS X.property
+        (factorsThroughDenseOpens_totalFractionObject B S hS X.property U.obj.left U.obj.hom
+          ((isEtale_iff_presheaf_of_yoneda B S hS U.obj.hom).2 U.property))
         (PartialMap.toRationalMap B S hS g) :=
-    hcoord1.trans (evalSiteRingHom_eq B S hS X.2 _ g _ hfacj).symm
-  have hA : ∀ x : Γ(U.obj.left.left.1, ⊤),
-      (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.obj.left.left.1, ⊤)))).hom
+    hcoord1.trans (evalSiteRingHom_eq B S hS X.property _ g _ hfacj).symm
+  have hA : ∀ x : Γ(U.obj.left.left.obj, ⊤),
+      (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.obj.left.left.obj, ⊤)))).hom
           (((BigFppfOver.toScheme B S hS).map k).appTop
-            (((structurePresheaf B S hS X.1).map
-              (SmallEtale.prodFst B S hS X.1 U C).op).hom x)) =
-        algebraMap Γ(U.obj.left.left.1, ⊤) (FractionRing Γ(U.obj.left.left.1, ⊤)) x :=
+            (((structurePresheaf B S hS X.obj).map
+              (SmallEtale.prodFst B S hS X.obj U C).op).hom x)) =
+        algebraMap Γ(U.obj.left.left.obj, ⊤) (FractionRing Γ(U.obj.left.left.obj, ⊤)) x :=
     fun x => (congrArg (Scheme.ΓSpecIso
-        (CommRingCat.of (FractionRing Γ(U.obj.left.left.1, ⊤)))).hom (hpull x)).trans
-      (ΓSpecIso_hom_fromSpecTotalFractionRing_appTop U.obj.left.left.1 x)
-  have hlhs : rationalFunctionsToTotalFractionRing B S hS X.2 U.obj.left U.1.hom
-        ((isEtale_iff_presheaf_of_yoneda B S hS U.1.hom).2 U.property)
+        (CommRingCat.of (FractionRing Γ(U.obj.left.left.obj, ⊤)))).hom (hpull x)).trans
+      (ΓSpecIso_hom_fromSpecTotalFractionRing_appTop U.obj.left.left.obj x)
+  have hlhs : rationalFunctionsToTotalFractionRing B S hS X.property U.obj.left U.obj.hom
+        ((isEtale_iff_presheaf_of_yoneda B S hS U.obj.hom).2 U.property)
         (PartialMap.toRationalMap B S hS g) =
-      (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.obj.left.left.1, ⊤)))).hom
+      (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.obj.left.left.obj, ⊤)))).hom
         (((BigFppfOver.toScheme B S hS).map k).appTop
-          (chartCoord g.hom (SmallEtale.prodObj B S hS X.1 U C)
-            (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀))) :=
+          (chartCoord g.hom (SmallEtale.prodObj B S hS X.obj U C)
+            (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀))) :=
     congrArg (Scheme.ΓSpecIso
-      (CommRingCat.of (FractionRing Γ(U.obj.left.left.1, ⊤)))).hom hcoord.symm
+      (CommRingCat.of (FractionRing Γ(U.obj.left.left.obj, ⊤)))).hom hcoord.symm
   refine (congrArg (fun z ↦ z *
-    algebraMap Γ(U.obj.left.left.1, ⊤) (FractionRing Γ(U.obj.left.left.1, ⊤)) q) hlhs).trans ?_
+    algebraMap Γ(U.obj.left.left.obj, ⊤) (FractionRing Γ(U.obj.left.left.obj, ⊤)) q) hlhs).trans ?_
   exact (((congrArg (fun z ↦ (Scheme.ΓSpecIso
-              (CommRingCat.of (FractionRing Γ(U.obj.left.left.1, ⊤)))).hom
+              (CommRingCat.of (FractionRing Γ(U.obj.left.left.obj, ⊤)))).hom
               (((BigFppfOver.toScheme B S hS).map k).appTop
-                (chartCoord g.hom (SmallEtale.prodObj B S hS X.1 U C)
-                  (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀))) * z)
+                (chartCoord g.hom (SmallEtale.prodObj B S hS X.obj U C)
+                  (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀))) * z)
             (hA q).symm).trans
           (map_mul (Scheme.ΓSpecIso
-            (CommRingCat.of (FractionRing Γ(U.obj.left.left.1, ⊤)))).hom.hom _ _).symm).trans
+            (CommRingCat.of (FractionRing Γ(U.obj.left.left.obj, ⊤)))).hom.hom _ _).symm).trans
         ((congrArg (fun y ↦ (Scheme.ΓSpecIso
-            (CommRingCat.of (FractionRing Γ(U.obj.left.left.1, ⊤)))).hom y)
+            (CommRingCat.of (FractionRing Γ(U.obj.left.left.obj, ⊤)))).hom y)
           (map_mul ((BigFppfOver.toScheme B S hS).map k).appTop.hom _ _).symm).trans
           ((congrArg (fun y ↦ (Scheme.ΓSpecIso
-              (CommRingCat.of (FractionRing Γ(U.obj.left.left.1, ⊤)))).hom
+              (CommRingCat.of (FractionRing Γ(U.obj.left.left.obj, ⊤)))).hom
               (((BigFppfOver.toScheme B S hS).map k).appTop y)) hrest).trans (hA p))))
 
-variable (P : CodimensionZeroPresentation B S hS X.1)
+variable (P : CodimensionZeroPresentation B S hS X.obj)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
 
 include P hwa hfin in
 /-- **The meromorphic function of a rational function and its pullback to `Spec Q(A)` are the
@@ -225,64 +226,64 @@ regular function `p` on `U` and a nonzerodivisor `q` of `A` with
 * `m · q = p` in `𝒦_X(U)`, for `m` the value at `U` of the meromorphic function of `f`, and
 * `f = p / q` in `Q(A)`, for the pullback of `f` along `Spec Q(A) → U → X`. -/
 theorem exists_eq_mk'_rationalFunctionsToTotalFractionRing
-    (U : SmallEtale B S hS X.1) [IsAffine U.obj.left.left.1] [IsReduced U.obj.left.left.1]
-    [IsLocallyNoetherian U.obj.left.left.1]
-    (f : rationalFunctions B S hS X.2) :
-    ∃ (p : Γ(U.obj.left.left.1, ⊤)) (q : (Γ(U.obj.left.left.1, ⊤))⁰),
+    (U : SmallEtale B S hS X.obj) [IsAffine U.obj.left.left.obj] [IsReduced U.obj.left.left.obj]
+    [IsLocallyNoetherian U.obj.left.left.obj]
+    (f : rationalFunctions B S hS X.property) :
+    ∃ (p : Γ(U.obj.left.left.obj, ⊤)) (q : (Γ(U.obj.left.left.obj, ⊤))⁰),
       (rationalToMeromorphic P hwa hfin f).val (op U) *
-            chartToMeromorphic U (q : Γ(U.obj.left.left.1, ⊤)) =
+            chartToMeromorphic U (q : Γ(U.obj.left.left.obj, ⊤)) =
           chartToMeromorphic U p ∧
-        rationalFunctionsToTotalFractionRing B S hS X.2 U.obj.left U.1.hom
-            ((isEtale_iff_presheaf_of_yoneda B S hS U.1.hom).2 U.property) f =
-          IsLocalization.mk' (FractionRing Γ(U.obj.left.left.1, ⊤)) p q := by
-  let : Algebra ((structurePresheaf B S hS X.1).obj (op U))
-      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) :=
-    ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op U)).hom.toAlgebra
+        rationalFunctionsToTotalFractionRing B S hS X.property U.obj.left U.obj.hom
+            ((isEtale_iff_presheaf_of_yoneda B S hS U.obj.hom).2 U.property) f =
+          IsLocalization.mk' (FractionRing Γ(U.obj.left.left.obj, ⊤)) p q := by
+  let : Algebra ((structurePresheaf B S hS X.obj).obj (op U))
+      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) :=
+    ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op U)).hom.toAlgebra
   have := isFractionRing_meromorphicFunctionSheaf_obj B S hS X hwa hfin U
-    (inferInstanceAs (IsAffine U.obj.left.left.1))
+    (inferInstanceAs (IsAffine U.obj.left.left.obj))
   obtain ⟨g, hg⟩ := RationalMap.exists_rep B S hS f
   obtain ⟨C, hCgen, hCopen, hCdense, τ₀, hτ₀⟩ :=
     exists_isGenericChart_factoring P hfin g.dense_open_domain
   obtain ⟨⟨p, q⟩, hpq⟩ := IsLocalization.surj
-    (((structurePresheaf B S hS X.1).obj (op U)))⁰
+    (((structurePresheaf B S hS X.obj).obj (op U)))⁰
     ((rationalToMeromorphic P hwa hfin f).val (op U))
   refine ⟨p, q, hpq, ?_⟩
   have hvalU' : (rationalToMeromorphic P hwa hfin f).val
-        (op (SmallEtale.prodObj B S hS X.1 U C)) =
-      chartToMeromorphic (SmallEtale.prodObj B S hS X.1 U C)
-        (chartCoord g.hom (SmallEtale.prodObj B S hS X.1 U C)
-          (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀)) := by
+        (op (SmallEtale.prodObj B S hS X.obj U C)) =
+      chartToMeromorphic (SmallEtale.prodObj B S hS X.obj U C)
+        (chartCoord g.hom (SmallEtale.prodObj B S hS X.obj U C)
+          (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀)) := by
     rw [← hg]
-    refine rationalToMeromorphic_val P hwa hfin g (SmallEtale.prodObj B S hS X.1 U C) _ ?_
+    refine rationalToMeromorphic_val P hwa hfin g (SmallEtale.prodObj B S hS X.obj U C) _ ?_
     rw [Category.assoc, hτ₀]
     exact (CodimensionZeroPresentation.prodObj_hom U C).symm
-  have hrest : chartCoord g.hom (SmallEtale.prodObj B S hS X.1 U C)
-          (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀) *
-        ((structurePresheaf B S hS X.1).map (SmallEtale.prodFst B S hS X.1 U C).op).hom
-          (q : (structurePresheaf B S hS X.1).obj (op U)) =
-      ((structurePresheaf B S hS X.1).map (SmallEtale.prodFst B S hS X.1 U C).op).hom p := by
-    have key : chartToMeromorphic (SmallEtale.prodObj B S hS X.1 U C)
-          (chartCoord g.hom (SmallEtale.prodObj B S hS X.1 U C)
-              (yoneda.map (SmallEtale.prodSnd B S hS X.1 U C).hom.left ≫ τ₀) *
-            ((structurePresheaf B S hS X.1).map (SmallEtale.prodFst B S hS X.1 U C).op).hom
-              (q : (structurePresheaf B S hS X.1).obj (op U))) =
-        chartToMeromorphic (SmallEtale.prodObj B S hS X.1 U C)
-          (((structurePresheaf B S hS X.1).map
-            (SmallEtale.prodFst B S hS X.1 U C).op).hom p) := by
-      rw [map_mul (chartToMeromorphic (SmallEtale.prodObj B S hS X.1 U C)),
+  have hrest : chartCoord g.hom (SmallEtale.prodObj B S hS X.obj U C)
+          (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀) *
+        ((structurePresheaf B S hS X.obj).map (SmallEtale.prodFst B S hS X.obj U C).op).hom
+          (q : (structurePresheaf B S hS X.obj).obj (op U)) =
+      ((structurePresheaf B S hS X.obj).map (SmallEtale.prodFst B S hS X.obj U C).op).hom p := by
+    have key : chartToMeromorphic (SmallEtale.prodObj B S hS X.obj U C)
+          (chartCoord g.hom (SmallEtale.prodObj B S hS X.obj U C)
+              (yoneda.map (SmallEtale.prodSnd B S hS X.obj U C).hom.left ≫ τ₀) *
+            ((structurePresheaf B S hS X.obj).map (SmallEtale.prodFst B S hS X.obj U C).op).hom
+              (q : (structurePresheaf B S hS X.obj).obj (op U))) =
+        chartToMeromorphic (SmallEtale.prodObj B S hS X.obj U C)
+          (((structurePresheaf B S hS X.obj).map
+            (SmallEtale.prodFst B S hS X.obj U C).op).hom p) := by
+      rw [map_mul (chartToMeromorphic (SmallEtale.prodObj B S hS X.obj U C)),
         chartToMeromorphic_naturality, chartToMeromorphic_naturality, ← hvalU',
         ← meromorphicFunction_val_naturality (rationalToMeromorphic P hwa hfin f)
-          (SmallEtale.prodFst B S hS X.1 U C),
-        ← map_mul ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.map
-          (SmallEtale.prodFst B S hS X.1 U C).op).hom]
-      exact congrArg ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.map
-        (SmallEtale.prodFst B S hS X.1 U C).op).hom hpq
+          (SmallEtale.prodFst B S hS X.obj U C),
+        ← map_mul ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.map
+          (SmallEtale.prodFst B S hS X.obj U C).op).hom]
+      exact congrArg ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.map
+        (SmallEtale.prodFst B S hS X.obj U C).op).hom hpq
     exact injective_toMeromorphicFunctionSheaf_app B S hS X hwa hfin
-      (SmallEtale.prodObj B S hS X.1 U C) key
-  refine (IsLocalization.eq_mk'_iff_mul_eq (M := (Γ(U.obj.left.left.1, ⊤))⁰)).mpr ?_
+      (SmallEtale.prodObj B S hS X.obj U C) key
+  refine (IsLocalization.eq_mk'_iff_mul_eq (M := (Γ(U.obj.left.left.obj, ⊤))⁰)).mpr ?_
   rw [← hg]
   exact mul_algebraMap_eq_of_chartCoord_mul_eq U g C hCopen hCdense hCgen.mono τ₀ hτ₀ p
-    (q : (structurePresheaf B S hS X.1).obj (op U)) hrest
+    (q : (structurePresheaf B S hS X.obj).obj (op U)) hrest
 
 end Space
 

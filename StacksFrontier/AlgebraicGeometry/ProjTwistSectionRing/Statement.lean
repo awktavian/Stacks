@@ -100,8 +100,6 @@ namespace Stacks.AlgebraicGeometry.ProjTwistSectionRing
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -113,7 +111,7 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 public theorem degreeSection_eq_degreeZeroToGlobalSections (n : ℕ) (a : 𝒮 n) :
     degreeSection 𝒮 n a =
       degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
-        ⟨a.1, by
+        ⟨a.val, by
           simp [twistGrading, integerGrading, homogeneousSubmodule]⟩ :=
   rfl
 
@@ -129,7 +127,7 @@ public structure GlobalSectionsRingMap where
     S →+* (⨁ n : ℕ, twistGlobalSections 𝒮 n)
   /-- In every degree the map is the degree-`n` section map of Tag 0AG2. -/
   map_homogeneous : letI := gradedRing
-    ∀ (n : ℕ) (a : 𝒮 n), hom a.1 =
+    ∀ (n : ℕ) (a : 𝒮 n), hom a.val =
       DirectSum.of (twistGlobalSections 𝒮) n (degreeSection 𝒮 n a)
   /-- The homogeneous product is the pointwise product of local fractions. -/
   mul_sections : letI := gradedRing
@@ -138,11 +136,11 @@ public structure GlobalSectionsRingMap where
       (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))),
       ((associatedModuleSheafSectionsEquiv 𝒮
         (twistGrading (S := S) 𝒮 ((n + m : ℕ) : ℤ)) ⊤).toFun
-          (GradedMonoid.GMul.mul s t)).1 x =
+          (GradedMonoid.GMul.mul s t)).val x =
         ((associatedModuleSheafSectionsEquiv 𝒮
-          (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).1 x *
+          (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).val x *
         ((associatedModuleSheafSectionsEquiv 𝒮
-          (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤).toFun t).1 x
+          (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤).toFun t).val x
 
 /-- The degreewise family out of which the ring map is assembled: the degree-`n` section map
 followed by the inclusion of the degree-`n` summand. -/
@@ -195,13 +193,13 @@ public def sectionsRingHom : letI := gradedRing 𝒮
 /-- On a homogeneous element of degree `n` the canonical ring map is the degree-`n` section
 map, landed in the degree-`n` summand. -/
 public theorem sectionsRingHom_apply_homogeneous : letI := gradedRing 𝒮
-    ∀ (n : ℕ) (a : 𝒮 n), sectionsRingHom 𝒮 a.1 =
+    ∀ (n : ℕ) (a : 𝒮 n), sectionsRingHom 𝒮 a.val =
       DirectSum.of (twistGlobalSections 𝒮) n (degreeSection 𝒮 n a) := by
   intro n a
-  have hcomp : sectionsRingHom 𝒮 a.1 =
-      sumSectionsRingHom 𝒮 (DirectSum.decompose 𝒮 a.1) := rfl
-  have hdec : DirectSum.decompose 𝒮 a.1 = DirectSum.of (fun i => 𝒮 i) n a :=
-    DirectSum.decompose_of_mem 𝒮 a.2
+  have hcomp : sectionsRingHom 𝒮 a.val =
+      sumSectionsRingHom 𝒮 (DirectSum.decompose 𝒮 a.val) := rfl
+  have hdec : DirectSum.decompose 𝒮 a.val = DirectSum.of (fun i => 𝒮 i) n a :=
+    DirectSum.decompose_of_mem 𝒮 a.property
   rw [hcomp, hdec, sumSectionsRingHom_of]
 
 /-- The canonical graded ring map

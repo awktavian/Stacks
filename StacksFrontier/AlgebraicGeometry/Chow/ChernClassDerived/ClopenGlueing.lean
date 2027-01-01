@@ -132,17 +132,17 @@ theorem isZero_restriction_pushforward_of_disjoint {U V : Y.Opens} (h : Disjoint
       ((ψ[V]).obj M)) := by
   refine (IsZero.iff_id_eq_zero _).2 ?_
   ext W s
-  show s = 0
+  change s = 0
   refine (show TopCat.Presheaf.IsSheaf M.val.presheaf from M.isSheaf).section_ext
     (s := s) (t := 0) ?_
   intro x hx
   exfalso
   obtain ⟨w, -, hwx⟩ := hx
-  have hxU : x.1 ∈ U := by
-    have hw : w.1 = x.1 := hwx
+  have hxU : x.val ∈ U := by
+    have hw : w.val = x.val := hwx
     rw [← hw]
-    exact w.2
-  exact (Set.disjoint_left.mp (Opens.coe_disjoint.mpr h)) hxU x.2
+    exact w.property
+  exact (Set.disjoint_left.mp (Opens.coe_disjoint.mpr h)) hxU x.property
 
 /-- The counit of the adjunction between restriction to an open and pushforward from it is an
 isomorphism: restricting the pushforward recovers the module. -/
@@ -281,7 +281,7 @@ theorem quasiIso_piLift_unit (hU : IsClopenDecomposition U)
   refine quasiIso_map_of_quasiIso_map_comp_π_counit U hU _ m ?_
   have hl : (Pi.lift fun k => (adj[U k]).unit.app A) ≫
       Pi.π (fun k => (ψC[U k]).obj ((ρC[U k]).obj A)) m = (adj[U m]).unit.app A :=
-    Pi.lift_π _ _
+    Pi.lift_comp_π _ _
   rw [hl, (adj[U m]).left_triangle_components A]
   exact (inferInstance : QuasiIso (𝟙 ((ρC[U m]).obj A)))
 

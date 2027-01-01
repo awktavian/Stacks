@@ -104,7 +104,7 @@ abbrev projection (Y : EtaleCompletion A) (J : WeakIdealOfDefinitionIndex A) :
 
 /-- The structure map `A ⧸ J → B ⧸ JB` of a quotient stage. -/
 abbrev stageStr (Y : EtaleCompletion A) (J : WeakIdealOfDefinitionIndex A) :
-    A ⧸ J.1 →+* Y.stage J :=
+    A ⧸ J.val →+* Y.stage J :=
   Ideal.quotientMap (extendedIdeal Y.str J) Y.str Ideal.le_comap_map
 
 /-- The structure map of a quotient stage is étale. This is Stacks 0AN8 for the étale ring map
@@ -134,7 +134,7 @@ theorem ker_projection_le_comap {Y Z : EtaleCompletion A} (g : Y ⟶ Z)
     ((RingHom.ker (Z.projection J)).toAddSubgroup.isClosed_of_isOpen
       (TopologicalRing.CompletionOver.isOpen_ker_projection Z.str J)).preimage
         g.continuous_toRingHom
-  have hle : (J.1 : Ideal A) ≤
+  have hle : (J.val : Ideal A) ≤
       Ideal.comap Y.structureMap (Ideal.comap g.toRingHom (RingHom.ker (Z.projection J))) := by
     rw [Ideal.comap_comap, g.comp_structureMap]
     exact TopologicalRing.CompletionOver.le_comap_ker_projection Z.str J
@@ -224,10 +224,10 @@ object of the site, and Stacks 000R (9)(b) bounds the size of such a spectrum. -
 theorem contains_spec_stage (D : QuotientSystem B S hS A)
     (J : WeakIdealOfDefinitionIndex A) (Y : EtaleCompletion A) :
     B.Contains (Spec (.of (Y.stage J))) := by
-  let _ : Algebra (A ⧸ J.1) (Y.stage J) := (Y.stageStr J).toAlgebra
-  have _ : Algebra.Etale (A ⧸ J.1) (Y.stage J) := Y.etale_stageStr J
+  let _ : Algebra (A ⧸ J.val) (Y.stage J) := (Y.stageStr J).toAlgebra
+  have _ : Algebra.Etale (A ⧸ J.val) (Y.stage J) := Y.etale_stageStr J
   exact Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
-    (A ⧸ J.1) (Y.stage J) (D.inSite J)
+    (A ⧸ J.val) (Y.stage J) (D.inSite J)
 
 /-- The object `Spec (B ⧸ JB)` of the big fppf site of `S`, with the structure morphism to `S`
 it inherits from the stage `Spec (A ⧸ J)` of the quotient system. -/

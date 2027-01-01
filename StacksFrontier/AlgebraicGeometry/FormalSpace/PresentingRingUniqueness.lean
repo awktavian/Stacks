@@ -118,8 +118,8 @@ def ContinuousHom.id (D : QuotientSystem B S hS A) : ContinuousHom D D where
   toRingHom := RingHom.id A
   continuous := continuous_id
   overS J K h := by
-    have h' : J.1 ≤ K.1 := fun x hx ↦ h hx
-    have he : Ideal.quotientMap K.1 (RingHom.id A) h = Ideal.Quotient.factor h' := by
+    have h' : J.val ≤ K.val := fun x hx ↦ h hx
+    have he : Ideal.quotientMap K.val (RingHom.id A) h = Ideal.Quotient.factor h' := by
       refine Ideal.Quotient.ringHom_ext ?_
       ext a
       rfl
@@ -159,7 +159,7 @@ def WeakIdealColimitPresentation.quotientSystem
     have hs := Scheme.size_congr (P.quotientIso (OrderDual.toDual J))
     have hlt : ((BigAffineFppf.toScheme B S hS).obj
         (P.diagram.obj (OrderDual.toDual J))).size < B.cutoff :=
-      ((P.diagram.obj (OrderDual.toDual J)).1.1).property
+      ((P.diagram.obj (OrderDual.toDual J)).obj.left).property
     rwa [hs] at hlt
   overS J := (P.quotientIso (OrderDual.toDual J)).inv ≫
     B.inclusion.map (Over.hom ((BigAffineFppf.inclusion B S hS).obj
@@ -176,19 +176,19 @@ def WeakIdealColimitPresentation.quotientSystem
           B.inclusion.map (Over.hom ((BigAffineFppf.inclusion B S hS).obj
             (P.diagram.obj iL))) := by
       change B.inclusion.map
-          (Over.Hom.left ((P.diagram.map f).1) ≫ Over.hom ((P.diagram.obj iJ).1)) =
-        B.inclusion.map (Over.hom ((P.diagram.obj iL).1))
+          (Over.Hom.left ((P.diagram.map f).hom) ≫ Over.hom ((P.diagram.obj iJ).obj)) =
+        B.inclusion.map (Over.hom ((P.diagram.obj iL).obj))
       rw [Functor.map_comp]
-      exact congrArg B.inclusion.map (Over.w (P.diagram.map f).1)
+      exact congrArg B.inclusion.map (Over.w (P.diagram.map f).hom)
     have hfactor :
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor
-            (show iJ.1 ≤ iL.1 from leOfHom f))) ≫ (P.quotientIso iJ).inv =
+            (show iJ.val ≤ iL.val from leOfHom f))) ≫ (P.quotientIso iJ).inv =
           (P.quotientIso iL).inv ≫
             (BigAffineFppf.toScheme B S hS).map (P.diagram.map f) := by
       simpa [iL, iJ, f, Category.assoc] using
         (congrArg (fun g ↦ (P.quotientIso iL).inv ≫ g ≫ (P.quotientIso iJ).inv) hn).symm
     change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor
-          (show iJ.1 ≤ iL.1 from leOfHom f))) ≫
+          (show iJ.val ≤ iL.val from leOfHom f))) ≫
         ((P.quotientIso iJ).inv ≫
           B.inclusion.map (Over.hom ((BigAffineFppf.inclusion B S hS).obj
             (P.diagram.obj iJ)))) =
@@ -215,16 +215,16 @@ def WeakIdealColimitPresentation.stageIso (P : WeakIdealColimitPresentation B S 
     (j : WeakIdeals A) :
     P.diagram.obj j ≅ P.quotientSystem.diagram.obj j := by
   let Q := P.quotientSystem
-  let hIso : B.inclusion.obj (Over.left (P.diagram.obj j).1) ≅
-      B.inclusion.obj (Over.left (Q.stage (OrderDual.ofDual j)).1) := P.quotientIso j
-  let eBase : (P.diagram.obj j).1.left ≅ (Q.stage (OrderDual.ofDual j)).1.left :=
+  let hIso : B.inclusion.obj (Over.left (P.diagram.obj j).obj) ≅
+      B.inclusion.obj (Over.left (Q.stage (OrderDual.ofDual j)).obj) := P.quotientIso j
+  let eBase : (P.diagram.obj j).obj.left ≅ (Q.stage (OrderDual.ofDual j)).obj.left :=
     B.inclusion.preimageIso hIso
   have heBase : B.inclusion.map eBase.hom = hIso.hom :=
     B.inclusion.map_preimage hIso.hom
-  have hQ : B.inclusion.map (Over.hom (Q.stage (OrderDual.ofDual j)).1) =
-      hIso.inv ≫ B.inclusion.map (Over.hom (P.diagram.obj j).1) :=
+  have hQ : B.inclusion.map (Over.hom (Q.stage (OrderDual.ofDual j)).obj) =
+      hIso.inv ≫ B.inclusion.map (Over.hom (P.diagram.obj j).obj) :=
     P.quotientSystem_overS (OrderDual.ofDual j)
-  let eOver : (P.diagram.obj j).1 ≅ (Q.stage (OrderDual.ofDual j)).1 := Over.isoMk eBase (by
+  let eOver : (P.diagram.obj j).obj ≅ (Q.stage (OrderDual.ofDual j)).obj := Over.isoMk eBase (by
     apply B.inclusion.map_injective
     rw [Functor.map_comp, heBase, hQ]
     simp)
@@ -248,7 +248,7 @@ def WeakIdealColimitPresentation.diagramIso (P : WeakIdealColimitPresentation B 
     P.toScheme_map_stageIso_hom]
   change (BigAffineFppf.toScheme B S hS).map (P.diagram.map f) ≫ (P.quotientIso k).hom =
     (P.quotientIso j).hom ≫ Spec.map (CommRingCat.ofHom
-      (Ideal.Quotient.factor (show k.1 ≤ j.1 from leOfHom f)))
+      (Ideal.Quotient.factor (show k.val ≤ j.val from leOfHom f)))
   exact P.quotientIso_natural f
 
 attribute [local instance] sheaf_hasColimits

@@ -92,10 +92,10 @@ theorem resTop_toFun_zero (ψ : VeroneseSections 𝒜 d L) (a : 𝒜 (0 * d)) (h
   have hmul := ψ.map_mul 1 0 ⟨(f : A), hf1⟩ a ⟨(f : A), hf1⟩ (by rw [ha, mul_one])
   have h3 := resTop_mulSections_smul_right L (ψ.toFun 1 ⟨(f : A), hf1⟩) h2
   rw [← hmul, mulSections_unitGlobal_right] at h3
-  have hpow : ψ.toFun 1 ⟨(f : A), hf1⟩ = ψ.pow f.2 1 :=
-    ψ.toFun_eq_pow f.2 1 _ (pow_one _).symm
+  have hpow : ψ.toFun 1 ⟨(f : A), hf1⟩ = ψ.pow f.property 1 :=
+    ψ.toFun_eq_pow f.property 1 _ (pow_one _).symm
   rw [hpow] at h3
-  have hone := eq_of_smul_restrict_eq (natTensorPow L 1) (ψ.pow f.2 1)
+  have hone := eq_of_smul_restrict_eq (natTensorPow L 1) (ψ.pow f.property 1)
     (nonvanishingOpen_psiSection 𝒜 ψ f).le (by rw [one_smul]) h3
   rw [h2, ← hone, one_smul]
 

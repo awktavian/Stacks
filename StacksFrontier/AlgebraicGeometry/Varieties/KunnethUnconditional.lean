@@ -290,10 +290,10 @@ theorem nonempty_derivedTensorHomologyNatIso_base (k : Type u) [Field k]
           (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
             TensorProduct (baseRing (Spec (.of k)).toRingedSpace : Type u)
               ((DerivedCategory.homologyFunctor
-                (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) (pq.1.1 : ℤ)).obj K)
+                (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace)) (pq.val.1 : ℤ)).obj K)
               ((DerivedCategory.homologyFunctor
                 (ModuleCat.{u} (baseRing (Spec (.of k)).toRingedSpace))
-                  (pq.1.2 : ℤ)).obj L))) := by
+                  (pq.val.2 : ℤ)).obj L))) := by
   let := gammaSectionsField k
   exact CochainComplex.Kunneth.nonempty_derivedTensorHomologyNatIso K L hK hL n
 
@@ -346,8 +346,8 @@ theorem nonempty_kunnethIso_of_quasiSeparated (k : Type u) [Field k] {X Y : Sche
       (cohomologyOverField k (pullback.fst f g ≫ f) (externalTensorSheaf f g F G) n ≅
         ModuleCat.of k
           (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
-            TensorProduct k (cohomologyOverField k f F pq.1.1)
-              (cohomologyOverField k g G pq.1.2))) := by
+            TensorProduct k (cohomologyOverField k f F pq.val.1)
+              (cohomologyOverField k g G pq.val.2))) := by
   obtain ⟨eK⟩ := nonempty_derivedTensorHomologyNatIso_base k
     (baseSectionsSingle k f F) (baseSectionsSingle k g G)
     (fun i hi => isZero_homology_sectionsOverBase f i hi F)
@@ -355,20 +355,20 @@ theorem nonempty_kunnethIso_of_quasiSeparated (k : Type u) [Field k] {X Y : Sche
   obtain ⟨eG⟩ := nonempty_kunnethBaseIso k f g F G
   obtain ⟨eS⟩ := nonempty_directSumTensorIso_base k
     (ι := {pq : ℕ × ℕ // pq.1 + pq.2 = n})
-    (fun pq => baseHomology k f F pq.1.1) (fun pq => baseCohomology k f F pq.1.1)
-    (fun pq => baseHomology k g G pq.1.2) (fun pq => baseCohomology k g G pq.1.2)
-    (fun pq => ⟨(homologyIso_sectionsOverBase f pq.1.1).app F⟩)
-    (fun pq => ⟨(homologyIso_sectionsOverBase g pq.1.2).app G⟩)
+    (fun pq => baseHomology k f F pq.val.1) (fun pq => baseCohomology k f F pq.val.1)
+    (fun pq => baseHomology k g G pq.val.2) (fun pq => baseCohomology k g G pq.val.2)
+    (fun pq => ⟨(homologyIso_sectionsOverBase f pq.val.1).app F⟩)
+    (fun pq => ⟨(homologyIso_sectionsOverBase g pq.val.2).app G⟩)
   obtain ⟨eF⟩ := CochainComplex.Kunneth.nonempty_directSumTensorIso_of_familyIso
     (ι := {pq : ℕ × ℕ // pq.1 + pq.2 = n})
     (fun pq => (ModuleCat.restrictScalars.{u} (gammaSectionsInv k)).obj
-      (baseCohomology k f F pq.1.1))
-    (fun pq => cohomologyOverField k f F pq.1.1)
+      (baseCohomology k f F pq.val.1))
+    (fun pq => cohomologyOverField k f F pq.val.1)
     (fun pq => (ModuleCat.restrictScalars.{u} (gammaSectionsInv k)).obj
-      (baseCohomology k g G pq.1.2))
-    (fun pq => cohomologyOverField k g G pq.1.2)
-    (fun pq => ⟨eqToIso (cohomologyOverField_eq_restrictScalars k f F pq.1.1).symm⟩)
-    (fun pq => ⟨eqToIso (cohomologyOverField_eq_restrictScalars k g G pq.1.2).symm⟩)
+      (baseCohomology k g G pq.val.2))
+    (fun pq => cohomologyOverField k g G pq.val.2)
+    (fun pq => ⟨eqToIso (cohomologyOverField_eq_restrictScalars k f F pq.val.1).symm⟩)
+    (fun pq => ⟨eqToIso (cohomologyOverField_eq_restrictScalars k g G pq.val.2).symm⟩)
   exact ⟨eqToIso (cohomologyOverField_eq_restrictScalars k (pullback.fst f g ≫ f)
       (externalTensorSheaf f g F G) n) ≪≫
     (ModuleCat.restrictScalars.{u} (gammaSectionsInv k)).mapIso

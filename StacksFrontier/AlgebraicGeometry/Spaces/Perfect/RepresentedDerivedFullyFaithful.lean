@@ -35,6 +35,10 @@ Stacks 09IV, 09IY and 0AEC: "we will use Lemma 75.4.2 for the representable alge
 * [Stacks Project, Tag 09IY](https://stacks.math.columbia.edu/tag/09IY)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedSmallEtaleModuleEquivalence_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -44,8 +48,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule

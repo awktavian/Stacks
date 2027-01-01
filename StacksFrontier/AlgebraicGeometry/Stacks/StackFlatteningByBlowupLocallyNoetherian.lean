@@ -69,20 +69,20 @@ theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_of_noetherian
     ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ ⟨Y, hY⟩),
       Space.IsAdmissibleBlowup B S hS ⟨V, hV⟩ b ∧
         ∃ P : ObjectProperty (twoFibreProductSquare B S hS
-            (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).pt.val.val.obj,
+            (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).pt.val.val.obj,
           IsClosedSubstack _ P ∧
           (∀ x, ((twoFibreProductSquare B S hS
-              (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj
+              (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj
                 x).fiber.as ∈ (V.preimage b.hom).obj (Opposite.op ((twoFibreProductSquare B S hS
-                  (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj
+                  (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj
                     x).base) →
             P x) ∧
           ∀ hP : IsAlgebraicStack.{u, w} B S hS (fullSubcategoryBased _ P),
             IsFlat B S hS (fullSubcategoryInclusion _ P hP ≫ (twoFibreProductSquare B S hS
-              (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst) ∧
+              (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst) ∧
             IsFinitePresentation B S hS (fullSubcategoryInclusion _ P hP ≫
               (twoFibreProductSquare B S hS
-                (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst) := by
+                (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst) := by
   classical
   obtain ⟨U, -, c, φ, hcsm, hcsu, ⟨ec⟩, hφft, -, hφqs⟩ :=
     Stack.exists_isAffine_smooth_surjective_chart B S hS hY hYqc hYqs f hft
@@ -101,17 +101,18 @@ theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_of_noetherian
       B.contains_terminal (hN := hYN) g ⟨V, hV⟩ hYqc hYqs hVqc hφft hφqs hφVfl hφVlfp
   refine ⟨Y', b, ⟨Z, hZfp, hdisj, hb⟩, ?_⟩
   -- the chart `U_{Y'} ⟶ 𝒳_{Y'}`
-  let Q := twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f
+  let Q :=
+    twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f
   have hQ : Bicategory.IsTwoFibreProduct Q := isTwoFibreProduct_twoFibreProductSquare B S hS _ f
   let P := Space.strictTransformPullback B S hS g b
   obtain ⟨c', hc'sm, hc'su, ⟨ec'⟩, -⟩ := Stack.exists_smooth_surjective_baseChangedChart B S hS
-    hY Y'.2 hUsp P.2 f b.hom c φ ec (IsPullback.of_hasPullback φ b.hom).flip Q hQ
+    hY Y'.property hUsp P.property f b.hom c φ ec (IsPullback.of_hasPullback φ b.hom).flip Q hQ
   -- the closed substack cut out by the strict transform `U'`
   obtain ⟨Qp, hQc, hQV, hQfl⟩ :=
     Stack.exists_isClosedSubstack_isFlat_isLocallyOfFinitePresentation_of_openComplement_le
       Q.fst c' (hc'sm hcsm) (hc'su hcsu) (Space.strictTransformPullbackToBlowUp B S hS g b)
       ⟨ec'⟩ (Space.preimageClosedSubspace b Z) hb.isPullbackDefined
-      (Space.strictTransform B S hS g b (Z.1.preimage b.hom))
+      (Space.strictTransform B S hS g b (Z.val.preimage b.hom))
       (Space.exceptionalPreimageComplement_le_strictTransformSubfunctor B S hS g b Z hb)
       hU'fl hU'fp.1
   refine ⟨Qp, hQc, fun x hx => hQV x

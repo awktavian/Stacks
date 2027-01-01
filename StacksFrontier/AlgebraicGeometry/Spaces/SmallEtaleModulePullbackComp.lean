@@ -93,7 +93,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe v₁ u₁ w₁ v₂ u₂ w₂
 
-variable {X : RingedTopos.{v₁, u₁, w₁}} {Y : RingedTopos.{v₂, u₂, w₂}}
+variable {X : RingedSite.{u₁, v₁, w₁}} {Y : RingedSite.{u₂, v₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w₁})]
   [Y.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -314,7 +314,7 @@ theorem smallEtaleRingedToposHom_comp_fSharpRing (f : X ⟶ Y) (g : Y ⟶ Z) :
         (smallEtaleRingedTopos B S hS X).O) =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app (structureSetSheaf B S hS X) :=
     underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS Z.1) _ (smallToposMorphismTypeU_comp B S hS f g)
+      (SmallEtale.topology B S hS Z.obj) _ (smallToposMorphismTypeU_comp B S hS f g)
   have h := congrArg (fun m ↦ (smallEtaleRingedTopos B S hS Z).forgetRing.map m)
     (smallEtaleRingedToposHom_comp_fSharp B S hS f g)
   rw [CategoryTheory.Functor.map_comp, h2] at h
@@ -333,8 +333,10 @@ theorem modulePushforward_comp_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
     modulePushforward B S hS f ⋙ modulePushforward B S hS g =
       (smallEtaleRingedToposHom B S hS f).pushforwardModules ⋙
         (smallEtaleRingedToposHom B S hS g).pushforwardModules :=
-  congrArg₂ (fun (A : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
-      (A' : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2) ↦ A ⋙ A')
+  congrArg₂ (fun
+      (A : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property)
+      (A' : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj
+          Z.property) ↦ A ⋙ A')
     (pushforwardModules_eq_modulePushforward B S hS f).symm
     (pushforwardModules_eq_modulePushforward B S hS g).symm
 
@@ -375,8 +377,8 @@ noncomputable def modulePushforwardCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
 /-- An equality of functors into `𝒪_Z`-modules is, on underlying sheaves of sets, the comparison
 of the two underlying sheaves, read through any sheaf `T` that both of them are. -/
 theorem moduleSheafFunctor_map_eqToHom_app_eq_eqToHom_comp {D : Type*} [Category D]
-    {G₁ G₂ : D ⥤ Modules.{u, u} B S hS Z.1 Z.2} (h : G₁ = G₂) (M : D)
-    (T : Sheaf (SmallEtale.topology B S hS Z.1) (Type u))
+    {G₁ G₂ : D ⥤ Modules.{u, u} B S hS Z.obj Z.property} (h : G₁ = G₂) (M : D)
+    (T : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))
     (h₁ : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj (G₁.obj M) = T)
     (h₂ : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj (G₂.obj M) = T) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map ((eqToHom h).app M) =
@@ -388,7 +390,7 @@ theorem moduleSheafFunctor_map_eqToHom_app_eq_eqToHom_comp {D : Type*} [Category
 /-- Both sides of `AlgebraicGeometry.Space.modulePushforward_comp_eq` have the iterated direct
 image of sheaves of sets as their underlying sheaf, so it is the identity there. -/
 theorem moduleSheafFunctor_map_eqToHom_modulePushforward_comp_eq_app (f : X ⟶ Y)
-    (g : Y ⟶ Z) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (g : Y ⟶ Z) (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((eqToHom (modulePushforward_comp_eq B S hS f g)).app F) =
       𝟙 ((smallToposMorphismTypeU B S hS g).pushforward.obj
@@ -404,7 +406,7 @@ theorem moduleSheafFunctor_map_eqToHom_modulePushforward_comp_eq_app (f : X ⟶ 
 identity on underlying sheaves of sets: the two direct images differ only in which of the two
 adjunct forms of the structure map restricts the scalars. -/
 theorem moduleSheafFunctor_map_eqToHom_pushforwardModules_eq_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((eqToHom (pushforwardModules_eq_modulePushforward B S hS (f ≫ g))).app F) =
       𝟙 ((smallToposMorphismTypeU B S hS (f ≫ g)).pushforward.obj
@@ -419,7 +421,7 @@ theorem moduleSheafFunctor_map_eqToHom_pushforwardModules_eq_app (f : X ⟶ Y) (
 /-- The comparison `(g ∘ f)_* ≅ f_* ⋙ g_*` of direct images of modules for the honest composite of
 the morphisms of ringed topoi is the identity on underlying sheaves of sets. -/
 theorem moduleSheafFunctor_map_pushforwardModulesCompIso_inv_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((RingedToposHom.pushforwardModulesCompIso (smallEtaleRingedToposHom B S hS f)
           (smallEtaleRingedToposHom B S hS g)).inv.app F) =
@@ -431,7 +433,7 @@ theorem moduleSheafFunctor_map_pushforwardModulesCompIso_inv_app (f : X ⟶ Y) (
 comparison `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp` of Stacks 03G2, part (3), on
 underlying sheaves of sets.  This is the only factor of the comparison with content. -/
 theorem moduleSheafFunctor_map_pushforwardModulesCompTransport_hom_app (f : X ⟶ Y)
-    (g : Y ⟶ Z) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (g : Y ⟶ Z) (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((pushforwardModulesCompTransport B S hS f g).hom.app F) =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app

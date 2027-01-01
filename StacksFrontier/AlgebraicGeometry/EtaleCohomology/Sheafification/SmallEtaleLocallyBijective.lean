@@ -46,8 +46,12 @@ namespace AlgebraicGeometry.Scheme
 scheme `X : Scheme.{u}` with coefficients in `AddCommGrpCat.{max (u + 1) v}`, for every `v`.**
 
 The site is essentially small in the coefficient universe, and the criterion transports from a
-small model there. Mathlib's instance for this site covers only `AddCommGrpCat.{u}`. -/
-instance (priority := low) wEqualsLocallyBijective_smallEtaleTopology (X : Scheme.{u}) :
+small model there. Mathlib's instance for this site covers only `AddCommGrpCat.{u}`.
+
+Not an instance: its coefficient universe is not determined by the goal and includes the universe of
+the site, where instance search uses Mathlib's plus construction; use it explicitly, with its
+universes written, at a coefficient universe the plus construction does not reach. -/
+theorem wEqualsLocallyBijective_smallEtaleTopology (X : Scheme.{u}) :
     X.smallEtaleTopology.WEqualsLocallyBijective AddCommGrpCat.{max (u + 1) v} :=
   have : ∀ T : (X.Etale)ᵒᵖ, HasLimitsOfShape
       (StructuredArrow T (equivSmallModel.{max (u + 1) v} X.Etale).inverse.op)

@@ -66,43 +66,43 @@ theorem neg_periodicLength_eq_finsum_ordFrac_periodicDeterminant
     (hcoh : ∀ i : ZMod 2, IsFiniteLength R ((twoPeriodicComplex φ ψ hφψ hψφ).homology i))
     (hdim : Module.supportDim R M = 1) :
     ∃ hdim1 : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-        Ring.KrullDimLE 1 (R ⧸ q.1.asIdeal),
+        Ring.KrullDimLE 1 (R ⧸ q.val.asIdeal),
     ∃ hfin : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-        IsFiniteLength (Localization.AtPrime q.1.asIdeal)
-          (LocalizedModule q.1.asIdeal.primeCompl M),
+        IsFiniteLength (Localization.AtPrime q.val.asIdeal)
+          (LocalizedModule q.val.asIdeal.primeCompl M),
     ∃ hex₁ : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-        Function.Exact (LocalizedModule.map q.1.asIdeal.primeCompl φ)
-          (LocalizedModule.map q.1.asIdeal.primeCompl ψ),
+        Function.Exact (LocalizedModule.map q.val.asIdeal.primeCompl φ)
+          (LocalizedModule.map q.val.asIdeal.primeCompl ψ),
     ∃ hex₂ : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-        Function.Exact (LocalizedModule.map q.1.asIdeal.primeCompl ψ)
-          (LocalizedModule.map q.1.asIdeal.primeCompl φ),
+        Function.Exact (LocalizedModule.map q.val.asIdeal.primeCompl ψ)
+          (LocalizedModule.map q.val.asIdeal.primeCompl φ),
       -periodicLength (twoPeriodicComplex φ ψ hφψ hψφ) =
         ∑ᶠ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
           letI := hdim1 q
           Multiplicative.toAdd (WithZero.unzero
-            (x := Ring.ordFrac (R ⧸ q.1.asIdeal)
-              ((periodicDeterminant (LocalizedModule.map q.1.asIdeal.primeCompl φ)
-                (LocalizedModule.map q.1.asIdeal.primeCompl ψ)
-                (hex₁ q) (hex₂ q) (hfin q) : q.1.asIdeal.ResidueField)))
-            (((periodicDeterminant (LocalizedModule.map q.1.asIdeal.primeCompl φ)
-                (LocalizedModule.map q.1.asIdeal.primeCompl ψ)
+            (x := Ring.ordFrac (R ⧸ q.val.asIdeal)
+              ((periodicDeterminant (LocalizedModule.map q.val.asIdeal.primeCompl φ)
+                (LocalizedModule.map q.val.asIdeal.primeCompl ψ)
+                (hex₁ q) (hex₂ q) (hfin q) : q.val.asIdeal.ResidueField)))
+            (((periodicDeterminant (LocalizedModule.map q.val.asIdeal.primeCompl φ)
+                (LocalizedModule.map q.val.asIdeal.primeCompl ψ)
                 (hex₁ q) (hex₂ q) (hfin q)).isUnit.map
-              (Ring.ordFrac (R ⧸ q.1.asIdeal))).ne_zero)) := by
+              (Ring.ordFrac (R ⧸ q.val.asIdeal))).ne_zero)) := by
   classical
   have hne : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-      q.1 ≠ IsLocalRing.closedPoint R := by
+      q.val ≠ IsLocalRing.closedPoint R := by
     intro q
     have hset := minimal_support_eq_nonclosed (R := R) (M := M) hdim
     rw [Set.ext_iff] at hset
-    exact ((hset q.1).mp q.2).2
+    exact ((hset q.val).mp q.property).2
   have hdim1 : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-      Ring.KrullDimLE 1 (R ⧸ q.1.asIdeal) := fun q ↦
+      Ring.KrullDimLE 1 (R ⧸ q.val.asIdeal) := fun q ↦
     Ring.krullDimLE_iff.mpr
-      (ringKrullDim_quotient_eq_one_of_supportDim_eq_one hdim q.2.1 (hne q)).le
+      (ringKrullDim_quotient_eq_one_of_supportDim_eq_one hdim q.property.1 (hne q)).le
   have hfinq : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-      IsFiniteLength (Localization.AtPrime q.1.asIdeal)
-        (LocalizedModule q.1.asIdeal.primeCompl M) := fun q ↦
-    Module.length_ne_top_iff.mp (localized_length_ne_top q.1 q.2)
+      IsFiniteLength (Localization.AtPrime q.val.asIdeal)
+        (LocalizedModule q.val.asIdeal.primeCompl M) := fun q ↦
+    Module.length_ne_top_iff.mp (localized_length_ne_top q.val q.property)
   have hH0 : IsFiniteLength R (↥(LinearMap.ker φ) ⧸
       (LinearMap.range ψ).comap (LinearMap.ker φ).subtype) := by
     have hh := homology_length_eq_ker_quotient φ ψ hφψ hψφ (0 : ZMod 2) (Or.inl rfl)
@@ -116,15 +116,15 @@ theorem neg_periodicLength_eq_finsum_ordFrac_periodicDeterminant
     rw [← Module.length_ne_top_iff, ← hh, Module.length_ne_top_iff]
     exact hcoh 1
   have hpid : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-      q.1.asIdeal ≠ IsLocalRing.maximalIdeal R := fun q h ↦ hne q (PrimeSpectrum.ext h)
+      q.val.asIdeal ≠ IsLocalRing.maximalIdeal R := fun q h ↦ hne q (PrimeSpectrum.ext h)
   have hex₂ : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-      Function.Exact (LocalizedModule.map q.1.asIdeal.primeCompl ψ)
-        (LocalizedModule.map q.1.asIdeal.primeCompl φ) := fun q ↦
-    exact_localizedModule_map_of_isFiniteLength_homology φ ψ hφψ q.1.asIdeal (hpid q) hH0
+      Function.Exact (LocalizedModule.map q.val.asIdeal.primeCompl ψ)
+        (LocalizedModule.map q.val.asIdeal.primeCompl φ) := fun q ↦
+    exact_localizedModule_map_of_isFiniteLength_homology φ ψ hφψ q.val.asIdeal (hpid q) hH0
   have hex₁ : ∀ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-      Function.Exact (LocalizedModule.map q.1.asIdeal.primeCompl φ)
-        (LocalizedModule.map q.1.asIdeal.primeCompl ψ) := fun q ↦
-    exact_localizedModule_map_of_isFiniteLength_homology ψ φ hψφ q.1.asIdeal (hpid q) hH1
+      Function.Exact (LocalizedModule.map q.val.asIdeal.primeCompl φ)
+        (LocalizedModule.map q.val.asIdeal.primeCompl ψ) := fun q ↦
+    exact_localizedModule_map_of_isFiniteLength_homology ψ φ hψφ q.val.asIdeal (hpid q) hH1
   have hbase : ∀ (N : Type v) [AddCommGroup N] [Module R N] [Module.Finite R N]
       (φ' ψ' : Module.End R N) (hφψ' : φ' * ψ' = 0) (hψφ' : ψ' * φ' = 0) (p : PrimeSpectrum R),
       HasFiniteLengthHomology (twoPeriodicComplex φ' ψ' hφψ' hψφ') →
@@ -167,7 +167,7 @@ theorem neg_periodicLength_eq_finsum_ordFrac_periodicDeterminant
   rw [← finsum_minimal_support_eq_finsum_nonclosed hdim] at key
   rw [key]
   exact finsum_congr fun q ↦
-    periodicDeterminantOrder_eq φ ψ q.1 (hdim1 q) (hfinq q) (hex₁ q) (hex₂ q)
+    periodicDeterminantOrder_eq φ ψ q.val (hdim1 q) (hfinq q) (hex₁ q) (hex₂ q)
 
 /-- Two elements of `ℤᵐ⁰` inverse to each other have opposite orders. -/
 private lemma toAdd_unzero_eq_neg_of_eq_inv {x y : WithZero (Multiplicative ℤ)}
@@ -242,22 +242,22 @@ theorem length_quotient_sub_length_ker_eq_finsum_ordOfResidueUnit
     (hdim : Module.supportDim R M ≤ 1) :
     ∃ hdim1 : ∀ q : {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-        Ring.KrullDimLE 1 (R ⧸ q.1.asIdeal),
+        Ring.KrullDimLE 1 (R ⧸ q.val.asIdeal),
     ∃ hfin : ∀ q : {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-        IsFiniteLength (Localization.AtPrime q.1.asIdeal)
-          (LocalizedModule q.1.asIdeal.primeCompl M),
+        IsFiniteLength (Localization.AtPrime q.val.asIdeal)
+          (LocalizedModule q.val.asIdeal.primeCompl M),
     ∃ hbij : ∀ q : {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-        Function.Bijective (LocalizedModule.map q.1.asIdeal.primeCompl ψ),
+        Function.Bijective (LocalizedModule.map q.val.asIdeal.primeCompl ψ),
       ((Module.length R (M ⧸ LinearMap.range ψ)).toNat : ℤ) -
           ((Module.length R (LinearMap.ker ψ)).toNat : ℤ) =
         ∑ᶠ q : {q : PrimeSpectrum R //
             q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-          @ordOfResidueUnit R _ _ q.1 q.1.isPrime (hdim1 q)
+          @ordOfResidueUnit R _ _ q.val q.val.isPrime (hdim1 q)
             (determinantAutomorphism
               (LinearEquiv.ofBijective
-                (LocalizedModule.map q.1.asIdeal.primeCompl ψ) (hbij q)) (hfin q)) := by
+                (LocalizedModule.map q.val.asIdeal.primeCompl ψ) (hbij q)) (hfin q)) := by
   classical
   have hmap0 : ∀ q : PrimeSpectrum R,
       LocalizedModule.map q.asIdeal.primeCompl (0 : Module.End R M) = 0 := fun q => map_zero _
@@ -281,62 +281,62 @@ theorem length_quotient_sub_length_ker_eq_finsum_ordOfResidueUnit
       fun q => Set.ext_iff.mp (minimal_support_eq_nonclosed hone) q
     have hdimS : ∀ q : {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-        Ring.KrullDimLE 1 (R ⧸ q.1.asIdeal) := fun q => hdimT ⟨q.1, (hset q.1).mpr q.2⟩
+        Ring.KrullDimLE 1 (R ⧸ q.val.asIdeal) := fun q => hdimT ⟨q.val, (hset q.val).mpr q.property⟩
     have hfinS : ∀ q : {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-        IsFiniteLength (Localization.AtPrime q.1.asIdeal)
-          (LocalizedModule q.1.asIdeal.primeCompl M) :=
-      fun q => hfinT ⟨q.1, (hset q.1).mpr q.2⟩
+        IsFiniteLength (Localization.AtPrime q.val.asIdeal)
+          (LocalizedModule q.val.asIdeal.primeCompl M) :=
+      fun q => hfinT ⟨q.val, (hset q.val).mpr q.property⟩
     have hexS₁ : ∀ q : {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-        Function.Exact (LocalizedModule.map q.1.asIdeal.primeCompl (0 : Module.End R M))
-          (LocalizedModule.map q.1.asIdeal.primeCompl ψ) :=
-      fun q => hexT₁ ⟨q.1, (hset q.1).mpr q.2⟩
+        Function.Exact (LocalizedModule.map q.val.asIdeal.primeCompl (0 : Module.End R M))
+          (LocalizedModule.map q.val.asIdeal.primeCompl ψ) :=
+      fun q => hexT₁ ⟨q.val, (hset q.val).mpr q.property⟩
     have hexS₂ : ∀ q : {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-        Function.Exact (LocalizedModule.map q.1.asIdeal.primeCompl ψ)
-          (LocalizedModule.map q.1.asIdeal.primeCompl (0 : Module.End R M)) :=
-      fun q => hexT₂ ⟨q.1, (hset q.1).mpr q.2⟩
+        Function.Exact (LocalizedModule.map q.val.asIdeal.primeCompl ψ)
+          (LocalizedModule.map q.val.asIdeal.primeCompl (0 : Module.End R M)) :=
+      fun q => hexT₂ ⟨q.val, (hset q.val).mpr q.property⟩
     have hbij : ∀ q : {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-        Function.Bijective (LocalizedModule.map q.1.asIdeal.primeCompl ψ) := by
+        Function.Bijective (LocalizedModule.map q.val.asIdeal.primeCompl ψ) := by
       intro q
       refine ⟨LinearMap.ker_eq_bot.mp ?_, LinearMap.range_eq_top.mp ?_⟩
-      · rw [LinearMap.exact_iff.mp (hexS₁ q), hmap0 q.1, LinearMap.range_zero]
-      · rw [← LinearMap.exact_iff.mp (hexS₂ q), hmap0 q.1, LinearMap.ker_zero]
+      · rw [LinearMap.exact_iff.mp (hexS₁ q), hmap0 q.val, LinearMap.range_zero]
+      · rw [← LinearMap.exact_iff.mp (hexS₂ q), hmap0 q.val, LinearMap.ker_zero]
     refine ⟨hdimS, hfinS, hbij, ?_⟩
     have h1 : -periodicLength (twoPeriodicComplex (0 : Module.End R M) ψ
           (zero_mul ψ) (mul_zero ψ)) =
         ∑ᶠ q : {q : PrimeSpectrum R // Minimal (· ∈ Module.support R M) q},
-          periodicDeterminantOrder (0 : Module.End R M) ψ q.1 :=
+          periodicDeterminantOrder (0 : Module.End R M) ψ q.val :=
       hformula.trans (finsum_congr fun q =>
-        (periodicDeterminantOrder_eq (0 : Module.End R M) ψ q.1
+        (periodicDeterminantOrder_eq (0 : Module.End R M) ψ q.val
           (hdimT q) (hfinT q) (hexT₁ q) (hexT₂ q)).symm)
     have h2 : -periodicLength (twoPeriodicComplex (0 : Module.End R M) ψ
           (zero_mul ψ) (mul_zero ψ)) =
         ∑ᶠ q : {q : PrimeSpectrum R //
             q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-          periodicDeterminantOrder (0 : Module.End R M) ψ q.1 :=
+          periodicDeterminantOrder (0 : Module.End R M) ψ q.val :=
       h1.trans (finsum_minimal_support_eq_finsum_nonclosed hone
         (fun p => periodicDeterminantOrder (0 : Module.End R M) ψ p))
     have hterm : ∀ q : {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R},
-        periodicDeterminantOrder (0 : Module.End R M) ψ q.1 =
-          -(@ordOfResidueUnit R _ _ q.1 q.1.isPrime (hdimS q)
+        periodicDeterminantOrder (0 : Module.End R M) ψ q.val =
+          -(@ordOfResidueUnit R _ _ q.val q.val.isPrime (hdimS q)
             (determinantAutomorphism
               (LinearEquiv.ofBijective
-                (LocalizedModule.map q.1.asIdeal.primeCompl ψ) (hbij q)) (hfinS q))) := by
+                (LocalizedModule.map q.val.asIdeal.primeCompl ψ) (hbij q)) (hfinS q))) := by
       intro q
-      rw [periodicDeterminantOrder_eq (0 : Module.End R M) ψ q.1
+      rw [periodicDeterminantOrder_eq (0 : Module.End R M) ψ q.val
         (hdimS q) (hfinS q) (hexS₁ q) (hexS₂ q),
-        periodicDeterminant_eq_inv_determinantAutomorphism _ _ (hmap0 q.1) (hbij q)]
+        periodicDeterminant_eq_inv_determinantAutomorphism _ _ (hmap0 q.val) (hbij q)]
       exact ordOfResidueUnit_inv _ _
     rw [finsum_congr hterm, finsum_neg_distrib] at h2
     rw [← periodicLength_zero_eq_length_quotient_sub_length_ker ψ]
     exact neg_inj.mp h2
   · have hempty : IsEmpty {q : PrimeSpectrum R //
         q ∈ Module.support R M ∧ q ≠ IsLocalRing.closedPoint R} :=
-      ⟨fun q => q.2.2 (eq_closedPoint_of_supportDim_le_zero hzero q.1 q.2.1)⟩
+      ⟨fun q => q.property.2 (eq_closedPoint_of_supportDim_le_zero hzero q.val q.property.1)⟩
     refine ⟨fun q => isEmptyElim q, fun q => isEmptyElim q, fun q => isEmptyElim q, ?_⟩
     rw [finsum_of_isEmpty, ← periodicLength_zero_eq_length_quotient_sub_length_ker ψ]
     have hMfin : IsFiniteLength R M := isFiniteLength_of_supportDim_le_zero hzero

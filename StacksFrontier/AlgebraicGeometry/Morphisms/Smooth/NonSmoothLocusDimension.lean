@@ -99,7 +99,7 @@ theorem smooth_restrict_of_topologicalKrullDim_nonSmoothSubscheme_lt
   rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq, eq_top_iff]
   intro z _
   rw [Scheme.Hom.mem_preimage]
-  exact hsub z.2
+  exact hsub z.property
 
 end AlgebraicGeometry
 

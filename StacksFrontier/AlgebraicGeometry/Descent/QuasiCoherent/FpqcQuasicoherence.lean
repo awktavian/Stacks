@@ -188,13 +188,13 @@ theorem isQuasicoherent_of_pullback_fpqc {S : Scheme.{u}} {I : Type v} {X : I �
     (ofArrows_affineOpens_mem_zariskiPrecoverage S) M fun V => ?_
   obtain ⟨n, A, g, a, t, hflat, hcov, hopen, hcomm, hff⟩ :=
     exists_standardFpqcCovering_over_affineOpen (⟨I, X, f⟩ : PreZeroHypercover S) hf V
-  have hV : IsAffine V.1.toScheme := V.2
+  have hV : IsAffine V.val.toScheme := V.property
   refine isQuasicoherent_of_pullback_specMap (piAppTopHom g) hff _ ?_
   refine isQuasicoherent_of_pullback_ofArrows_zariski
     (ofArrows_specPiEval_mem_zariskiPrecoverage (fun j ↦ Γ(Spec (A j), ⊤))) _ fun k => ?_
   have hk : ((Spec (A k)).isoSpec.inv ≫ t k) ≫ f (a k) =
       (specPiEval (fun j ↦ Γ(Spec (A j), ⊤)) k ≫ Spec.map (piAppTopHom g)) ≫
-        V.1.toScheme.isoSpec.inv ≫ V.1.ι := by
+        V.val.toScheme.isoSpec.inv ≫ V.val.ι := by
     simp [hcomm, specPiEval_comp_specMap_piAppTopHom_assoc]
   exact isQuasicoherent_of_iso
     ((Scheme.Modules.pullbackComp _ _).app _ ≪≫ (Scheme.Modules.pullbackComp _ _).app M).symm

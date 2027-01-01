@@ -79,17 +79,17 @@ theorem hasCoverProperties_of_flat
     (hlfp : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS f)
     (hflat : AlgebraicStacks.IsFlat B S hS f) (hsurj : IsSurjective B S hS f) :
     ∀ (T : BigFppfOver B S hS)
-        (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.val.obj)
+        (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.val.obj)
         (_hy : y ⋙ 𝒳.val.val.p = Over.map T.hom)
-        (G : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-        (hG : IsAlgebraicSpace B T.left.1 T.left.2 G),
+        (G : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+        (hG : IsAlgebraicSpace B T.left.obj T.left.property G),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map T.hom)
             (algebraicSpaceStack.{u, t} B S hS F hF).val.val.p 𝒳.val.val.p y
             (CatFiberedInGroupoids.homFunctor f.hom))
           (presheafOfCategories (G ⋙ typeToCat)).p) →
         let a := algebraicSpaceMap B S hS T
-          ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨G, hG⟩)
+          ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨G, hG⟩)
         (Space.IsSurjective B S hS a.hom ∧ Space.IsFlat B S hS a.hom ∧
           Space.IsLocallyOfFinitePresentation B S hS a.hom) := by
   have hrep : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom :=
@@ -216,7 +216,7 @@ theorem nonempty_quasicoherentFlatPresentationEquivalence_functor_obj_iso
         hsurj).functor.obj ℱ).F.obj) ≅ spaceChartRestriction B S hS 𝒳 F hF f ℱ.obj) := by
   let P := flatPresentation B S hS 𝒳 F hF f
   let α : quotientStackProj (flatPresentationGroupoid B S hS 𝒳 F hF f) ⋙
-      P.canonicalMap.toFunctor ≅ CatFiberedInGroupoids.homFunctor f.hom := P.extends_f.1
+      P.canonicalMap.toFunctor ≅ CatFiberedInGroupoids.homFunctor f.hom := P.extends_f.val
   exact FibredEquivalence.nonempty_iso_etaleRestrictedModuleInverseImage (U := ⟨F, hF⟩)
     (quotientStack (flatPresentationGroupoid B S hS 𝒳 F hF f)).p 𝒳.val.val.p
     (isFiberedInGroupoids_quotientStack (flatPresentationGroupoid B S hS 𝒳 F hF f))
@@ -226,7 +226,7 @@ theorem nonempty_quasicoherentFlatPresentationEquivalence_functor_obj_iso
     P.canonicalMap.w (quotientStackProj (flatPresentationGroupoid B S hS 𝒳 F hF f))
     (isFibredOneMorphism_quotientStackProj (flatPresentationGroupoid B S hS 𝒳 F hF f))
     (CatFiberedInGroupoids.homFunctor f.hom)
-    (BigFppfOver.isFibredOneMorphism_homFunctor B S hS f.hom) α P.extends_f.2 ℱ.obj
+    (BigFppfOver.isFibredOneMorphism_homFunctor B S hS f.hom) α P.extends_f.property ℱ.obj
 
 /-- **Stacks 0GRC.** Let `𝒳` be a locally Noetherian algebraic stack, let `U` be an algebraic
 space and let `f : U → 𝒳` be surjective, locally of finite presentation and flat.  Let

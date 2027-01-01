@@ -69,12 +69,12 @@ theorem finite_irreducibleComponents_points_of_isOpenSubspace
     {V : Subfunctor Y} (hV : IsOpenSubspace B S hS V) :
     (irreducibleComponents (points B S hS V.toFunctor)).Finite := by
   have hiV := isOpenEmbedding_pointsMap_ι B S hS hV
-  have hsoberV := stacksSober_points_of_isDecentSpace B S hS hV.1
+  have hsoberV := t0Space_and_quasiSober_points_of_isDecentSpace B S hS hV.1
     (isDecentSpace_of_isOpenSubspace B S hS hY hdecY hV)
-  have : QuasiSober (points B S hS V.toFunctor) := (stacksSober_iff_t0_and_quasiSober.mp hsoberV).2
-  have : T0Space (points B S hS V.toFunctor) := (stacksSober_iff_t0_and_quasiSober.mp hsoberV).1
+  have : QuasiSober (points B S hS V.toFunctor) := hsoberV.2
+  have : T0Space (points B S hS V.toFunctor) := hsoberV.1
   have : T0Space (points B S hS Y) :=
-    (stacksSober_iff_t0_and_quasiSober.mp (stacksSober_points_of_isDecentSpace B S hS hY hdecY)).1
+    t0Space_points_of_isDecentSpace B S hS hY hdecY
   have : Finite (genericPoints (points B S hS V.toFunctor)) :=
     (((genericPoints.finite hfiniteY).preimage hiV.injective.injOn).subset
       fun w hw => hiV.mem_genericPoints hw).to_subtype

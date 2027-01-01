@@ -108,7 +108,7 @@ theorem isBirational_of_comp_blowUpToBase {A : Scheme.{u}} [IsIntegral A] [IsInt
   have hx := mem_preimage_centreCompl I hI hgηb
   have hy := mem_preimage_centreCompl I hI hbη
   have hres : ∀ z : (blowUpToBase I ⁻¹ᵁ centreCompl I),
-      ((blowUpToBase I ∣_ centreCompl I) z).1 = blowUpToBase I z.1 := fun z =>
+      ((blowUpToBase I ∣_ centreCompl I) z).val = blowUpToBase I z.val := fun z =>
     morphismRestrict_base_coe (blowUpToBase I) (centreCompl I) z
   have hgen : g (genericPoint A) = genericPoint (blowUp I) := by
     have hcoe : (blowUpToBase I ∣_ centreCompl I) ⟨g (genericPoint A), hx⟩ =

@@ -43,6 +43,26 @@ algebraic space (Stacks 07UA).
 * [Stacks Project, Tag 07UA](https://stacks.math.columbia.edu/tag/07UA)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_O_over_hasMapBifunctor_sheafTensor
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_O_over_sheafTensor_additive
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_O_over_sheafTensor_obj_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasMapBifunctor_sheafTensor
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance 10000] AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian
+attribute [local instance 10000] AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian''
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_obj_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_restriction
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -52,7 +72,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
@@ -67,14 +86,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 coherent `𝒪_X`-modules. -/
 theorem isCoherent_homology_derivedTensor_of_isPerfect
     (T : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, u + 1}
-      (smallEtaleRingedSite B S hS X.1 X.2))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
-    (hG : ∀ q : ℤ, IsCoherent B S hS X.1 X.2 (G.X q)) (i : ℤ) :
-    IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ i).obj
+      (smallEtaleRingedSite B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
+    (hG : ∀ q : ℤ, IsCoherent B S hS X.obj X.property (G.X q)) (i : ℤ) :
+    IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ i).obj
       ((T.tensor.obj E).obj (DerivedCategory.Q.obj G))) := by
-  let Xs := smallEtaleRingedSite B S hS X.1 X.2
+  let Xs := smallEtaleRingedSite B S hS X.obj X.property
   have hcoh : SheafOfModules.IsCoherentOnSite ((DerivedCategory.homologyFunctor _ i).obj
       ((T.tensor.obj E).obj (DerivedCategory.Q.obj G))) := by
     obtain ⟨K, V, hV, hmod⟩ := exists_coversTop_restrict_tensor_models Xs T E hE G

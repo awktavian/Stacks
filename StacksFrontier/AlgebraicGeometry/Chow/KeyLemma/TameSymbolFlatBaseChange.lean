@@ -92,7 +92,7 @@ variable {A : Type u} [CommRing A] (A' : Type v) [CommRing A'] [Algebra A A'] [M
 
 /-- A nonzerodivisor of `A`, as a nonzerodivisor of a flat `A`-algebra. -/
 def flatNonZeroDivisor (a : nonZeroDivisors A) : nonZeroDivisors A' :=
-  ⟨algebraMap A A' (a : A), algebraMap_mem_nonZeroDivisors_of_flat a.2⟩
+  ⟨algebraMap A A' (a : A), algebraMap_mem_nonZeroDivisors_of_flat a.property⟩
 
 /-- The underlying element of `flatNonZeroDivisor A' a` is the image of `a` under
 `algebraMap A A'`. -/
@@ -187,7 +187,7 @@ theorem units_map_residueField_tameSymbol_pow_eq_of_factorization
     symb'.apply_eq_of_factorization (flatNonZeroDivisor A' p) _ _
       (Units.map (algebraMap A A').toMonoidHom u) (Units.map (algebraMap A A').toMonoidHom v)
       e f (hfac a u e ha) (hfac b v f hb),
-    flatNonZeroDivisor_val, ord_toNat_algebraMap_eq_ord_toNat_mul hm p.2, ← pow_mul, map_pow]
+    flatNonZeroDivisor_val, ord_toNat_algebraMap_eq_ord_toNat_mul hm p.property, ← pow_mul, map_pow]
   simp only [map_mul, map_pow, map_inv, hneg, hres]
 
 end Stacks.Chow

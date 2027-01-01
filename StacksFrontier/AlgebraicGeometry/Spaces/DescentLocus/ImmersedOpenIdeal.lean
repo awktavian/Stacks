@@ -49,13 +49,14 @@ theorem exists_fg_ideal_range_subset_compl_iff_of_isImmersion {W Z : Scheme.{u}}
       exact ⟨⟨A, hA⟩, hxA, hAO⟩
   choose A hxA hAO using hcov
   obtain ⟨σ, hσ⟩ := hU.elim_finite_subcover
-    (fun x : ι.base '' Cᶜ => ((A x.1 x.2 : W.Opens) : Set W))
-    (fun x => (A x.1 x.2 : W.Opens).isOpen) (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxA x hx⟩)
-  let O' : Set W := ⋃ x ∈ σ, ((A x.1 x.2 : W.Opens) : Set W)
-  have hO'open : IsOpen O' := isOpen_biUnion fun x _ => (A x.1 x.2 : W.Opens).isOpen
+    (fun x : ι.base '' Cᶜ => ((A x.val x.property : W.Opens) : Set W))
+    (fun x => (A x.val x.property : W.Opens).isOpen) (fun x hx =>
+        Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxA x hx⟩)
+  let O' : Set W := ⋃ x ∈ σ, ((A x.val x.property : W.Opens) : Set W)
+  have hO'open : IsOpen O' := isOpen_biUnion fun x _ => (A x.val x.property : W.Opens).isOpen
   have hO'comp : IsCompact O' :=
-    σ.finite_toSet.isCompact_biUnion fun x _ => (A x.1 x.2).2.isCompact
-  have hO'O : O' ⊆ O := Set.iUnion₂_subset fun x _ => hAO x.1 x.2
+    σ.finite_toSet.isCompact_biUnion fun x _ => (A x.val x.property).property.isCompact
+  have hO'O : O' ⊆ O := Set.iUnion₂_subset fun x _ => hAO x.val x.property
   have hD : IsConstructible O'ᶜ := isConstructible_compl.2 (hO'comp.isConstructible hO'open)
   obtain ⟨J, hJ, hJiff⟩ :=
     exists_fg_ideal_range_subset_compl_iff (U := W) hO'open.isClosed_compl hD

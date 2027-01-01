@@ -47,14 +47,20 @@ the internal Hom.
 * [Stacks Project, Tag 09IY](https://stacks.math.columbia.edu/tag/09IY)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -100,23 +106,23 @@ is isomorphic to a represented affine one; the derived pullback of a perfect obj
 inverse isomorphism is perfect, hence compact, and its derived pullback back along the
 isomorphism is compact again (Stacks 08FB) and isomorphic to the object. -/
 theorem perfectIsQcohCompact_of_isAffineSpace (W : AlgebraicSpaces B S hS)
-    (hW : IsAffineSpace B S hS W.1) : PerfectIsQcohCompact W := by
+    (hW : IsAffineSpace B S hS W.obj) : PerfectIsQcohCompact W := by
   intro E hE
   have hZ := B.contains_terminal
   obtain ⟨T₀, hT₀, ⟨i⟩⟩ := id hW
   let Y : AlgebraicSpaces B S hS := ⟨yoneda.obj T₀, isAlgebraicSpace_yoneda B S hS T₀⟩
   let e : W ≅ Y := ObjectProperty.isoMk _ i
-  let E' : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2 :=
+  let E' : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property :=
     ⟨E, qcohDerived_of_isPerfect_derivedCategoryB W E hE⟩
   have hgE : IsCompactObject.{u} ((quasicoherentDerivedModulePullback e.inv).obj E') :=
     isCompactObject_of_isPerfect_yoneda T₀ _
       (isPerfect_smallEtaleDerivedModulePullback e.inv E hE)
   have hfqc : IsQuasiCompact B S hS e.hom.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ (isAffineSpace_yoneda B S hS T₀ hT₀))
       (IsAffineSpace.isQuasiCompactSpace hW) e.hom.hom
   have hfqs : IsQuasiSeparated B S hS e.hom.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ W.2
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ W.property
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hW) e.hom.hom
   exact (isQcohCompact_of_isCompactObject B S hS W _
     (isCompactObject_quasicoherentDerivedModulePullback e.hom hfqc hfqs _ hgE)).of_iso
@@ -130,23 +136,23 @@ algebraic space: the induction principle of Stacks 08GP, from the affine case
 `AlgebraicGeometry.Space.perfectIsQcohCompact_of_isAffineSpace` and the Mayer–Vietoris step
 `AlgebraicGeometry.Space.perfectIsQcohCompact_of_isElementaryDistinguishedSquare`. -/
 theorem isQcohCompact_of_isPerfect (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
     PerfectIsQcohCompact X :=
   qcqs_induction_on_self B S hS B.contains_terminal X hqc hqs
     (fun Z _ => ∀ hZ' : IsAlgebraicSpace B S hS Z, PerfectIsQcohCompact ⟨Z, hZ'⟩)
     (fun _ hV _ => perfectIsQcohCompact_of_isAffineSpace _ hV)
     (fun _ _ _ _ _ hsq _ _ _ _ hPU hPV hPP _ =>
       perfectIsQcohCompact_of_isElementaryDistinguishedSquare hsq (hPU _) (hPV _) (hPP _))
-    X.2
+    X.property
 
 /-- **Perfect objects are compact in `D_QCoh`** of a quasi-compact quasi-separated algebraic
 space. -/
 theorem isCompactObject_of_isPerfect (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E.obj) :
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E.obj) :
     IsCompactObject.{u} E :=
   isCompactObject_of_isQcohCompact B S hS X E (isQcohCompact_of_isPerfect X hqc hqs E.obj hE)
 
@@ -154,10 +160,10 @@ theorem isCompactObject_of_isPerfect (X : AlgebraicSpaces B S hS)
 object of `D_QCoh(𝒪_X)` is compact if and only if it is perfect. -/
 @[stacks 09M8]
 theorem isCompactObject_iff_isPerfect (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    IsCompactObject.{u} E ↔ (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E.obj :=
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
+    IsCompactObject.{u} E ↔ (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E.obj :=
   ⟨isPerfect_of_isCompactObject X hqs E, isCompactObject_of_isPerfect X hqc hqs E⟩
 
 /-- **Stacks 09IY.** Let `X` be a quasi-compact and quasi-separated algebraic space over `S`.
@@ -169,11 +175,11 @@ The compact weak generator of `D_QCoh(𝒪_X)` of
 Stacks 09M8. -/
 @[stacks 09IY]
 theorem exists_isPerfect_generator (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
-    ∃ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∧
-        ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
+    ∃ P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P ∧
+        ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
           IsZero E.obj ↔ ∀ n : ℤ, Subsingleton (P⟦n⟧ ⟶ E.obj) := by
   obtain ⟨G, hGc, hG⟩ := exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS
     B.contains_terminal X hqc hqs
@@ -187,11 +193,13 @@ theorem exists_isPerfect_generator (X : AlgebraicSpaces B S hS)
   let ι := ObjectProperty.ι (QcohDerived B S hS X)
   let g : G.obj ⟶ E.obj⟦n⟧ := ι.map f ≫ (ι.commShiftIso n).hom.app E
   have hg : (shiftFunctor _ (-n)).map g ≫
-      (shiftFunctorCompIsoId (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) n (-n)
+      (shiftFunctorCompIsoId (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) n (-n)
         (add_neg_cancel n)).hom.app E.obj = 0 := (hE (-n)).elim _ _
   have hg0 : g = 0 := by
-    apply (shiftFunctor (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (-n)).map_injective
-    rw [← cancel_mono ((shiftFunctorCompIsoId (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    apply (shiftFunctor (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+        (-n)).map_injective
+    rw [← cancel_mono
+        ((shiftFunctorCompIsoId (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
       n (-n) (add_neg_cancel n)).hom.app E.obj), hg, Functor.map_zero, zero_comp]
   apply hf
   apply ι.map_injective

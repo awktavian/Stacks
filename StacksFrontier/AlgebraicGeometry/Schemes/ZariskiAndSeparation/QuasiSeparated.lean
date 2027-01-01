@@ -103,14 +103,14 @@ public theorem quasiSeparatedSpace_opens_iff {X : Scheme.{u}} (W : X.Opens) :
       (H ⟨_, (isAffineOpen_preimage_ι_iff hU).mpr hUa⟩
          ⟨_, (isAffineOpen_preimage_ι_iff hV).mpr hVa⟩)
   · intro H A B
-    exact (isCompact_inf_image_iff W A.1 B.1).mpr
-      (H _ (W.ι_image_le A.1) _ (W.ι_image_le B.1) (A.2.image_of_isOpenImmersion _)
-        (B.2.image_of_isOpenImmersion _))
+    exact (isCompact_inf_image_iff W A.val B.val).mpr
+      (H _ (W.ι_image_le A.val) _ (W.ι_image_le B.val) (A.property.image_of_isOpenImmersion _)
+        (B.property.image_of_isOpenImmersion _))
 
 /-- A morphism is quasi-separated exactly when the preimage of every affine open of the base is
 a quasi-separated space. -/
 public theorem quasiSeparated_iff_forall_affineOpens {X S : Scheme.{u}} (f : X ⟶ S) :
-    QuasiSeparated f ↔ ∀ W : S.affineOpens, QuasiSeparatedSpace (f ⁻¹ᵁ W.1).toScheme :=
+    QuasiSeparated f ↔ ∀ W : S.affineOpens, QuasiSeparatedSpace (f ⁻¹ᵁ W.val).toScheme :=
   @HasAffineProperty.iff_of_iSup_eq_top @QuasiSeparated (fun X _ _ _ ↦ QuasiSeparatedSpace X)
     instHasAffinePropertyQuasiSeparatedQuasiSeparatedSpaceCarrierCarrierCommRingCat
     _ _ _ _ id (iSup_affineOpens_eq_top S)
@@ -188,14 +188,14 @@ public theorem exists_isOpenCover_of_quasiSeparated {X S : Scheme.{u}} (f : X �
       ∃ (κ : ι → Type u) (V : ∀ i, κ i → X.Opens),
         (∀ i, ⨆ j, V i j = f ⁻¹ᵁ W i) ∧ (∀ i j, IsAffineOpen (V i j)) ∧
         (∀ i j k, IsCompact ((V i j ⊓ V i k : X.Opens) : Set X)) := by
-  refine ⟨S.affineOpens, fun i ↦ i.1, iSup_affineOpens_eq_top S, fun i ↦ i.2,
+  refine ⟨S.affineOpens, fun i ↦ i.val, iSup_affineOpens_eq_top S, fun i ↦ i.property,
     fun i ↦ (f ⁻¹ᵁ (i : S.Opens)).toScheme.affineOpens,
-    fun i j ↦ (f ⁻¹ᵁ (i : S.Opens)).ι ''ᵁ j.1, fun i ↦ ?_, fun i j ↦ ?_, fun i j k ↦ ?_⟩
+    fun i j ↦ (f ⁻¹ᵁ (i : S.Opens)).ι ''ᵁ j.val, fun i ↦ ?_, fun i j ↦ ?_, fun i j k ↦ ?_⟩
   · rw [← Scheme.Hom.image_iSup, iSup_affineOpens_eq_top, Scheme.Opens.ι_image_top]
-  · exact j.2.image_of_isOpenImmersion _
-  · exact (quasiSeparated_iff_isCompact_inf f).mp ‹_› i.1 i.2 _
+  · exact j.property.image_of_isOpenImmersion _
+  · exact (quasiSeparated_iff_isCompact_inf f).mp ‹_› i.val i.property _
       (Scheme.Opens.ι_image_le _ _) _ (Scheme.Opens.ι_image_le _ _)
-      (j.2.image_of_isOpenImmersion _) (k.2.image_of_isOpenImmersion _)
+      (j.property.image_of_isOpenImmersion _) (k.property.image_of_isOpenImmersion _)
 
 end AlgebraicGeometry
 

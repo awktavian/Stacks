@@ -85,7 +85,7 @@ public theorem isOpenMap_functor_obj_le (V : Opens X.carrier)
     (W : Opens (X.restrict V.isOpenEmbedding).carrier) :
     V.isOpenEmbedding.isOpenMap.functor.obj W ≤ V := by
   rintro x ⟨y, -, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- **Where only the `n₀`-th factor survives, that factor module is the structure sheaf.** The
 morphism of sheaves of `𝒪_X`-modules `RingSheafProductFactor.factorProjection`, whose sections

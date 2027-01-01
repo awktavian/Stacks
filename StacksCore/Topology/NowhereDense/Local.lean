@@ -37,9 +37,9 @@ theorem nowhere_dense_local
   rw [IsNowhereDense, Set.eq_empty_iff_forall_notMem]
   intro x hx
   obtain ⟨i, hxU⟩ := Set.iUnion_eq_univ_iff.mp hU_cover x
-  have hmap := (hU_open i).isOpenMap_subtype_val
+  have hmap := (hU_open i).isOpenMap_subtypeVal
   have hlift : (⟨x, hxU⟩ : U i) ∈ interior (closure ((Subtype.val : U i → X) ⁻¹' T)) := by
-    rw [← hmap.preimage_closure_eq_closure_preimage continuous_subtype_val,
-      ← hmap.preimage_interior_eq_interior_preimage continuous_subtype_val]
+    rw [← hmap.preimage_closure_eq_closure_preimage continuous_subtypeVal,
+      ← hmap.preimage_interior_eq_interior_preimage continuous_subtypeVal]
     exact hx
   exact absurd hlift (hT_local i ▸ Set.notMem_empty _)

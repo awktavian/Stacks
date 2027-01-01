@@ -89,8 +89,8 @@ theorem injective_zmodTorsionRestrictPi (f : ∀ i, A →+ B i) (n : ℕ)
     (hf : Set.InjOn (fun a ↦ fun i ↦ f i a) (zsmulTorsion A (n : ℤ))) :
     Function.Injective (zmodTorsionRestrictPi f n) := by
   intro x y hxy
-  refine Subtype.ext (hf (mem_zsmulTorsion_of_mem_torsionBy x.2)
-    (mem_zsmulTorsion_of_mem_torsionBy y.2) (funext fun i ↦ ?_))
+  refine Subtype.ext (hf (mem_zsmulTorsion_of_mem_torsionBy x.property)
+    (mem_zsmulTorsion_of_mem_torsionBy y.property) (funext fun i ↦ ?_))
   exact congrArg Subtype.val (congrFun hxy i)
 
 variable (p : ℕ) [Fact p.Prime]

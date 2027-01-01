@@ -332,7 +332,7 @@ variable points: for projections `t', s' : R ×_{X'} P' ⇉ V ×_{X'} P'` lying 
 `h`. -/
 theorem canonicalSchemeTransition_baseChangeTwistPieceComparison
     {W V R : BigFppfOver s.site s.base s.containsBase}
-    {w : yoneda.obj W ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} {r : yoneda.obj R ⟶ X'.1}
+    {w : yoneda.obj W ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} {r : yoneda.obj R ⟶ X'.obj}
     (kq : V ⟶ W) (hv : yoneda.map kq ≫ w = v ≫ g.hom)
     (q : RelativeProjPoints.fibre (B := s.site) (S := s.base) (hS := s.containsBase) (X := X'.obj)
         (s.pullback g).relativeProjPoints V v ⟶ s.relativeProjPoints.fibre W w)
@@ -407,7 +407,7 @@ end CanonicalBaseChange
 section Point
 
 variable (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
-  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- **A scheme point `f : T ⟶ X` as a morphism of algebraic spaces.** -/
 abbrev schemePointHom : representedAlgebraicSpace s.site s.base s.containsBase T ⟶ s.space :=

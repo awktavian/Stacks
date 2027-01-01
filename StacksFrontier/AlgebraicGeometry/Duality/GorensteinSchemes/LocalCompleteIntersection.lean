@@ -69,14 +69,14 @@ namespace AlgebraicGeometry
 of the localization of the sections at the corresponding prime. -/
 private theorem isGorensteinLocalRing_stalk_iff_atPrime {X : Scheme.{u}} {U : X.Opens}
     (hU : IsAffineOpen U) [IsLocallyNoetherian X] [IsNoetherianRing Γ(X, U)] (x : U) :
-    Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.1) ↔
+    Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.val) ↔
       Dualizing.IsGorensteinLocalRing
         (Localization.AtPrime (hU.primeIdealOf x).asIdeal) := by
   let p := (hU.primeIdealOf x).asIdeal
-  let : Algebra Γ(X, U) (X.presheaf.stalk x.1) := X.presheaf.algebra_section_stalk x
-  let : IsLocalization.AtPrime (X.presheaf.stalk x.1) p := hU.isLocalization_stalk x
+  let : Algebra Γ(X, U) (X.presheaf.stalk x.val) := X.presheaf.algebra_section_stalk x
+  let : IsLocalization.AtPrime (X.presheaf.stalk x.val) p := hU.isLocalization_stalk x
   exact Stacks.Duality.isGorensteinLocalRing_ringEquiv_iff
-    (IsLocalization.algEquiv p.primeCompl (X.presheaf.stalk x.1)
+    (IsLocalization.algEquiv p.primeCompl (X.presheaf.stalk x.val)
       (Localization.AtPrime p)).toRingEquiv
 
 /-- The sections of a Gorenstein scheme over an affine open form a Gorenstein ring. -/
@@ -91,7 +91,7 @@ private theorem isGorensteinRing_sections_of_isGorenstein {X : Scheme.{u}} [IsGo
     exact congrArg PrimeSpectrum.asIdeal this
   subst hx
   exact (isGorensteinLocalRing_stalk_iff_atPrime hU x).mp
-    (IsGorenstein.isGorensteinLocalRing x.1)
+    (IsGorenstein.isGorensteinLocalRing x.val)
 
 /-- The local ring of the source of an open immersion at `x` is Gorenstein iff the local ring of
 the target at `j x` is. -/
@@ -128,27 +128,27 @@ public theorem isGorenstein_of_isLocalCompleteIntersectionMorphism {X Y : Scheme
   intro y
   -- an affine open `V` of the target around the image of `y`, and an affine open `U ≤ f ⁻¹ᵁ V`
   obtain ⟨V, U, hyU, hUV, -⟩ := (hf y).1
-  let : IsAffine U.1.toScheme := U.2
-  let : IsAffine V.1.toScheme := V.2
+  let : IsAffine U.val.toScheme := U.property
+  let : IsAffine V.val.toScheme := V.property
   -- the restriction of `f` is a local complete intersection morphism of affine schemes
-  let g : U.1.toScheme ⟶ V.1.toScheme := f.resLE V.1 U.1 hUV
+  let g : U.val.toScheme ⟶ V.val.toScheme := f.resLE V.val U.val hUV
   have hgRing : g.appTop.hom.IsLocalCompleteIntersection :=
     (isLocalCompleteIntersectionMorphism_iff_appTop g).mp
-      (isLocalCompleteIntersectionMorphism_resLE f hf V.1 U.1 hUV)
+      (isLocalCompleteIntersectionMorphism_resLE f hf V.val U.val hUV)
   -- the sections over `V` are a Gorenstein ring, hence so are the sections over `U`
-  let : IsGorenstein V.1.toScheme := isGorenstein_of_isOpenImmersion V.1.ι
-  let : IsNoetherianRing Γ(V.1.toScheme, ⊤) :=
-    IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top V.1.toScheme⟩
-  have hVring : Dualizing.IsGorensteinRing Γ(V.1.toScheme, ⊤) :=
-    isGorensteinRing_sections_of_isGorenstein (isAffineOpen_top V.1.toScheme)
+  let : IsGorenstein V.val.toScheme := isGorenstein_of_isOpenImmersion V.val.ι
+  let : IsNoetherianRing Γ(V.val.toScheme, ⊤) :=
+    IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top V.val.toScheme⟩
+  have hVring : Dualizing.IsGorensteinRing Γ(V.val.toScheme, ⊤) :=
+    isGorensteinRing_sections_of_isGorenstein (isAffineOpen_top V.val.toScheme)
   have hUring := Dualizing.isGorensteinRing_of_isLocalCompleteIntersection g.appTop.hom hgRing
     hVring
   -- which is Gorensteinness of the local ring of `Y` at `y`
-  let : IsNoetherianRing Γ(U.1.toScheme, ⊤) :=
-    IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top U.1.toScheme⟩
-  exact (isGorensteinLocalRing_stalk_iff_of_isOpenImmersion U.1.ι ⟨y, hyU⟩).mp
-    ((isGorensteinLocalRing_stalk_iff_atPrime (X := U.1.toScheme)
-      (isAffineOpen_top U.1.toScheme) ⟨⟨y, hyU⟩, trivial⟩).mpr (hUring _))
+  let : IsNoetherianRing Γ(U.val.toScheme, ⊤) :=
+    IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top U.val.toScheme⟩
+  exact (isGorensteinLocalRing_stalk_iff_of_isOpenImmersion U.val.ι ⟨y, hyU⟩).mp
+    ((isGorensteinLocalRing_stalk_iff_atPrime (X := U.val.toScheme)
+      (isAffineOpen_top U.val.toScheme) ⟨⟨y, hyU⟩, trivial⟩).mpr (hUring _))
 
 end AlgebraicGeometry
 

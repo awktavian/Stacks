@@ -229,10 +229,10 @@ the vanishing ideal of its closed complement. -/
 private lemma exists_eq_complementZeroLocus (R : Type u) [CommRing R]
     (U : (Spec (CommRingCat.of R)).Opens) :
     ∃ I : Ideal R, U = Stacks.LocalCohomology.complementZeroLocus R I := by
-  refine ⟨PrimeSpectrum.vanishingIdeal (U.1ᶜ), TopologicalSpace.Opens.ext ?_⟩
-  change (U.1 : Set (PrimeSpectrum R)) =
+  refine ⟨PrimeSpectrum.vanishingIdeal (U.carrierᶜ), TopologicalSpace.Opens.ext ?_⟩
+  change (U.carrier : Set (PrimeSpectrum R)) =
     (PrimeSpectrum.zeroLocus
-      ((PrimeSpectrum.vanishingIdeal (U.1ᶜ) : Ideal R) : Set R))ᶜ
+      ((PrimeSpectrum.vanishingIdeal (U.carrierᶜ) : Ideal R) : Set R))ᶜ
   rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure]
   exact ((congrArg compl (U.isOpen.isClosed_compl).closure_eq).trans (compl_compl _)).symm
 
@@ -379,38 +379,38 @@ public theorem isFinite_of_isCoherent_pushforward_of_isZero_higherDirectImages
     Stacks.Morphisms.isFinite_isZariskiLocalAtTarget
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsFinite)
     (fun U : X.affineOpens => (U : X.Opens)) (iSup_affineOpens_eq_top X) fun U => ?_
-  have : IsAffine (U.1 : Scheme) := U.2
-  have : IsNoetherian (U.1 : Scheme) := ⟨⟩
-  have : TopologicalSpace.NoetherianSpace (f ⁻¹ᵁ U.1 : Scheme) :=
-    (f ⁻¹ᵁ U.1).ι.isOpenEmbedding.isInducing.noetherianSpace
-  have : CompactSpace (f ⁻¹ᵁ U.1 : Scheme) := TopologicalSpace.NoetherianSpace.compactSpace _
-  have : IsNoetherian (f ⁻¹ᵁ U.1 : Scheme) := ⟨⟩
-  have hK'c : ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj K).IsCoherent :=
-    AlgebraicGeometry.Modules.isCoherent_restrict K (f ⁻¹ᵁ U.1)
+  have : IsAffine (U.val : Scheme) := U.property
+  have : IsNoetherian (U.val : Scheme) := ⟨⟩
+  have : TopologicalSpace.NoetherianSpace (f ⁻¹ᵁ U.val : Scheme) :=
+    (f ⁻¹ᵁ U.val).ι.isOpenEmbedding.isInducing.noetherianSpace
+  have : CompactSpace (f ⁻¹ᵁ U.val : Scheme) := TopologicalSpace.NoetherianSpace.compactSpace _
+  have : IsNoetherian (f ⁻¹ᵁ U.val : Scheme) := ⟨⟩
+  have hK'c : ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj K).IsCoherent :=
+    AlgebraicGeometry.Modules.isCoherent_restrict K (f ⁻¹ᵁ U.val)
   have hK's : SheafOfModules.supp
-      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj K) = Set.univ := by
+      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj K) = Set.univ := by
     refine (supp_eq_of_iso
-      ((Scheme.Modules.restrictFunctorIsoPullback (f ⁻¹ᵁ U.1).ι).app K)).trans ?_
-    refine (Stacks.Modules.supp_pullback (f ⁻¹ᵁ U.1).ι K).trans ?_
+      ((Scheme.Modules.restrictFunctorIsoPullback (f ⁻¹ᵁ U.val).ι).app K)).trans ?_
+    refine (Stacks.Modules.supp_pullback (f ⁻¹ᵁ U.val).ι K).trans ?_
     rw [hsupp]
     exact Set.preimage_univ
-  have hK'p : ((Scheme.Modules.pushforward (f ∣_ U.1)).obj
-      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj K)).IsCoherent := by
+  have hK'p : ((Scheme.Modules.pushforward (f ∣_ U.val)).obj
+      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj K)).IsCoherent := by
     refine ObjectProperty.prop_of_iso
-      (P := fun M : SheafOfModules.{u} (U.1 : Scheme).ringCatSheaf => M.IsCoherent)
-      (((Scheme.Modules.restrictFunctor U.1.ι).mapIso (higherDirectImageZeroIso f K)).symm ≪≫
-        (rightDerivedPlusRestrictObjIso f U.1 0 K).symm ≪≫
-        higherDirectImageZeroIso (f ∣_ U.1) _)
+      (P := fun M : SheafOfModules.{u} (U.val : Scheme).ringCatSheaf => M.IsCoherent)
+      (((Scheme.Modules.restrictFunctor U.val.ι).mapIso (higherDirectImageZeroIso f K)).symm ≪≫
+        (rightDerivedPlusRestrictObjIso f U.val 0 K).symm ≪≫
+        higherDirectImageZeroIso (f ∣_ U.val) _)
       (AlgebraicGeometry.Modules.isCoherent_restrict
-        ((Scheme.Modules.pushforward f).obj K) U.1)
-  have hK'v : ∀ q : ℤ, 0 < q → IsZero (((Scheme.Modules.pushforward (f ∣_ U.1)).rightDerivedPlus
-      q).obj ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj K)) := by
+        ((Scheme.Modules.pushforward f).obj K) U.val)
+  have hK'v : ∀ q : ℤ, 0 < q → IsZero (((Scheme.Modules.pushforward (f ∣_ U.val)).rightDerivedPlus
+      q).obj ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj K)) := by
     intro q hq
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, q = (n : ℤ) := ⟨q.toNat, (Int.toNat_of_nonneg hq.le).symm⟩
     exact IsZero.of_iso
-      ((Scheme.Modules.restrictFunctor U.1.ι).map_isZero (hvanish (n : ℤ) hq))
-      (rightDerivedPlusRestrictObjIso f U.1 n K)
-  exact isFinite_of_isAffine_target (f ∣_ U.1) _ hK's hK'p hK'v
+      ((Scheme.Modules.restrictFunctor U.val.ι).map_isZero (hvanish (n : ℤ) hq))
+      (rightDerivedPlusRestrictObjIso f U.val n K)
+  exact isFinite_of_isAffine_target (f ∣_ U.val) _ hK's hK'p hK'v
 
 end Stacks.AlgebraicGeometry.CoherentModuleFunctors
 

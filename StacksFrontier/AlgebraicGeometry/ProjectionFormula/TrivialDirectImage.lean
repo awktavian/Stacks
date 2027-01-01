@@ -45,7 +45,7 @@ namespace Stacks.ProjectionFormula
 attribute [local instance] HasDerivedCategory.standard
 
 variable {X Y : Scheme.{u}} (c : X ⟶ Y) (N : Y.Modules)
-  [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N]
+  [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N]
 
 /-- **`R^n c_*(c^* 𝒩) = 0` when `R^n c_* 𝒪_X = 0`**, for an invertible `𝒩`. -/
 theorem isZero_rightDerived_pullback_of_isZero_rightDerived_unit (n : ℕ)

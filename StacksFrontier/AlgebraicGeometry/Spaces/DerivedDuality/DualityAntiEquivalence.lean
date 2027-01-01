@@ -34,7 +34,7 @@ variable {C : Type*} [Category C] (D : Cᵒᵖ ⥤ C) (β : 𝟭 C ⟶ D.rightOp
 /-- The restriction of `D` to a functor `Q₁ᵒᵖ ⥤ Q₂`. -/
 def dualityRestrict (h : ∀ L, Q₁ L → Q₂ (D.obj (op L))) :
     Q₁.FullSubcategoryᵒᵖ ⥤ Q₂.FullSubcategory :=
-  Q₂.lift (Q₁.ι.op ⋙ D) fun L => h _ L.unop.2
+  Q₂.lift (Q₁.ι.op ⋙ D) fun L => h _ L.unop.property
 
 /-- The restriction of `D` composed with the inclusion is `D` on the inclusion. -/
 def dualityRestrictCompι (h : ∀ L, Q₁ L → Q₂ (D.obj (op L))) :
@@ -52,7 +52,7 @@ include β
 def dualityCounitIso :
     (dualityRestrict D Q₂ Q₁ h₂).rightOp ⋙ dualityRestrict D Q₁ Q₂ h₁ ≅ 𝟭 Q₂.FullSubcategory :=
   ((Q₂.fullyFaithfulι.whiskeringRight _).preimageIso
-    (NatIso.ofComponents (fun L => @asIso _ _ _ _ (β.app L.1) (hβ₂ L.1 L.2))
+    (NatIso.ofComponents (fun L => @asIso _ _ _ _ (β.app L.obj) (hβ₂ L.obj L.property))
       (fun f => β.naturality f.hom) : 𝟭 Q₂.FullSubcategory ⋙ Q₂.ι ≅
       ((dualityRestrict D Q₂ Q₁ h₂).rightOp ⋙ dualityRestrict D Q₁ Q₂ h₁) ⋙ Q₂.ι)).symm
 
@@ -60,7 +60,7 @@ def dualityCounitIso :
 def dualityUnitIso :
     𝟭 Q₁.FullSubcategoryᵒᵖ ≅ dualityRestrict D Q₁ Q₂ h₁ ⋙ (dualityRestrict D Q₂ Q₁ h₂).rightOp :=
   (NatIso.op ((Q₁.fullyFaithfulι.whiskeringRight _).preimageIso
-    (NatIso.ofComponents (fun L => @asIso _ _ _ _ (β.app L.1) (hβ₁ L.1 L.2))
+    (NatIso.ofComponents (fun L => @asIso _ _ _ _ (β.app L.obj) (hβ₁ L.obj L.property))
       (fun f => β.naturality f.hom) : 𝟭 Q₁.FullSubcategory ⋙ Q₁.ι ≅
       ((dualityRestrict D Q₁ Q₂ h₁).rightOp ⋙ dualityRestrict D Q₂ Q₁ h₂) ⋙ Q₁.ι))).symm
 
@@ -87,9 +87,9 @@ def dualityBidualityIso (Q : ObjectProperty C) (h : ∀ L, Q L → Q (D.obj (op 
 /-- The component of `dualityBidualityIso` at `L`, viewed in `C`, is `β.app L.1`. -/
 theorem dualityBidualityIso_hom_app (Q : ObjectProperty C) (h : ∀ L, Q L → Q (D.obj (op L)))
     (hβ : ∀ L, Q L → IsIso (β.app L)) (L : Q.FullSubcategory) :
-    Q.ι.map ((dualityBidualityIso D β Q h hβ).hom.app L) = β.app L.1 := by
+    Q.ι.map ((dualityBidualityIso D β Q h hβ).hom.app L) = β.app L.obj := by
   simp [dualityBidualityIso, dualityCounitIso]
-  try rfl
+  rfl
 
 namespace Equivalence
 

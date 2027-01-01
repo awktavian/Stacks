@@ -42,6 +42,20 @@ resolution in that file's generic sections.
 * [Stacks Project, Tag 09PB](https://stacks.math.columbia.edu/tag/09PB)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -51,7 +65,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -81,9 +94,9 @@ private theorem qcohDerived_smallEtaleDerivedTensor_representedAffineDerivedAsso
     (R := Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))).2
     (fun M => QcohDerived B S hS X (G.obj M)) ?_ ?_ ?_ M
   · intro I Kf _ hKf
-    have := isClosedUnderCoproducts_quasicoherentDerivedCategory B S hS X.1 X.2 I
-      (fun Mf hMf => isQuasicoherentOnSite_sigma_of_h03DX B S hS X.1 X.2
-        (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2) Mf hMf)
+    have := isClosedUnderCoproducts_quasicoherentDerivedCategory B S hS X.obj X.property I
+      (fun Mf hMf => isQuasicoherentOnSite_sigma_of_h03DX B S hS X.obj X.property
+        (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.obj X.property) Mf hMf)
     exact (QcohDerived B S hS X).prop_of_isColimit
       (isColimitOfPreserves G (colimit.isColimit (Discrete.functor Kf))) (fun j => hKf j.as)
   · intro Δ hΔ
@@ -134,11 +147,11 @@ private theorem qcohDerived_smallEtaleDerivedTensor_represented
 `D_QCoh(𝒪_X)` the derived tensor product `K ⊗^L_{𝒪_X} L` is in `D_QCoh(𝒪_X)`. -/
 @[stacks 08F5]
 theorem qcohDerived_smallEtaleDerivedTensor (X : AlgebraicSpaces B S hS)
-    (K L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (K L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hK : QcohDerived B S hS X K) (hL : QcohDerived B S hS X L) :
     QcohDerived B S hS X (((smallEtaleDerivedTensor B S hS X).obj K).obj L) := by
-  suffices h : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
+  suffices h : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
       DerivedQuasicoherentPullback B S hS (chartToSpace B S hS X A)
         (isEtale_chartToSpace B S hS X A) (((smallEtaleDerivedTensor B S hS X).obj K).obj L) from
     fun n => isQuasicoherentOnSite_of_forall_affine_chart B S hS _ fun A hA =>
@@ -150,7 +163,7 @@ theorem qcohDerived_smallEtaleDerivedTensor (X : AlgebraicSpaces B S hS)
       (((smallEtaleDerivedTensor B S hS X).obj K).obj L) ≪≫
     (smallEtaleDerivedPullbackTensorIso φ).app (K, L)
   exact (QcohDerived B S hS (chartSpace B S hS X A)).prop_of_iso e.symm
-    (qcohDerived_smallEtaleDerivedTensor_represented ((SmallEtale.toOver B S hS X.1).obj A) _ _
+    (qcohDerived_smallEtaleDerivedTensor_represented ((SmallEtale.toOver B S hS X.obj).obj A) _ _
       (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ φ K hK)
       (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ φ L hL))
 

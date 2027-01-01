@@ -11,7 +11,8 @@ For a thickening `G ⊂ X` of algebraic spaces over a scheme `S`, Equation
 
 `X_{spaces, étale} = X'_{spaces, étale}`
 
-of the two spaces-étale sites.  `StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/EtaleTopos.lean`
+of the two spaces-étale sites.
+`StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/EtaleTopos.lean`
 proves it for sheaves of **sets**, as
 `AlgebraicGeometry.Space.smallEtaleSheafEquiv_of_isThickening` and
 `AlgebraicGeometry.Space.spacesEtaleSheafEquiv_of_isThickening`.  This file reads the same
@@ -70,7 +71,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-- **Equation [Stacks Project, Tag 05ZL] for sheaves of abelian groups, chart form.**  The
 sheaves of abelian groups on the small étale site of an algebraic space `X` and on the small
@@ -81,12 +82,12 @@ This is the comparison lemma for the dense subsite inclusion
 `AlgebraicGeometry.Space.thickeningChartBaseChange_isDenseSubsite`, read at `AddCommGrpCat`
 rather than at `Type`: the dense-subsite statement mentions no coefficients. -/
 noncomputable def smallEtaleAbelianSheafEquiv_of_isThickening (hG : IsThickening B S hS X G) :
-    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} ≌
-      Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} ≌
+      Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
         AddCommGrpCat.{u + 1} :=
   letI := thickeningChartBaseChange_isDenseSubsite B S hS hG
-  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
     (thickeningChartBaseChange B S hS hG) AddCommGrpCat.{u + 1}
 
 /-- **Equation [Stacks Project, Tag 05ZL] for sheaves of abelian groups.**  For a thickening
@@ -103,12 +104,12 @@ noncomputable def spacesEtaleAbelianSheafEquiv_of_isThickening (hG : IsThickenin
       Sheaf (SpacesEtale.topology B S hS (IsThickening.space B S hS hG))
         AddCommGrpCat.{u + 1} :=
   ((comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S hS X.1)
+        (SmallEtale.topology B S hS X.obj)
         (SpacesEtale.topology B S hS X)).asEquivalence.trans
     ((smallEtaleAbelianSheafEquiv_of_isThickening B S hS hG).trans
       ((comparisonFunctor B S hS (IsThickening.space B S hS hG)).sheafPushforwardContinuous
           AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+          (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
           (SpacesEtale.topology B S hS
             (IsThickening.space B S hS hG))).asEquivalence.symm)
 

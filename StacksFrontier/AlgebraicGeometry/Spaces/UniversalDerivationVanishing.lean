@@ -42,12 +42,12 @@ variable {X Y : AlgebraicSpaces B S hS}
 vanishes** on every local section. -/
 theorem isZero_sheafOfDifferentials_iff (f : X ⟶ Y) :
     IsZero (sheafOfDifferentials B S hS f) ↔
-      ∀ (W : (SmallEtale B S hS X.1)ᵒᵖ)
+      ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ)
         (a : (structureRingSheaf B S hS X).obj.obj W),
         (universalDerivation B S hS f).d a = 0 := by
   constructor
   · intro h W a
-    exact PresheafOfModules.Derivation.congr_d (congrArg
+    exact PresheafOfModulesOfCommRing.Derivation.congr_d (congrArg
       (fun g : sheafOfDifferentials B S hS f ⟶ sheafOfDifferentials B S hS f =>
         (universalDerivation B S hS f).postcomp g.val) ((IsZero.iff_id_eq_zero _).mp h)) a
   · intro h
@@ -63,7 +63,7 @@ theorem isZero_sheafOfDifferentials_iff (f : X ⟶ Y) :
 /-- **The universal derivation kills the functions pulled back from the base.** Let `V` be an
 étale chart of `Y` and let `W` be an étale chart of `X` above `X ×_Y V`. Then `d_{X/Y}`
 annihilates the pullback to `W` of every regular function on `V`. -/
-theorem universalDerivation_d_chartPullback (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem universalDerivation_d_chartPullback (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (b : (structureSetSheaf B S hS Y).obj.obj (op V)) :
     (universalDerivation B S hS f).d (chartPullback B S hS f V j b) = 0 := by
@@ -86,13 +86,14 @@ theorem universalDerivation_d_chartPullback (f : X ⟶ Y) (V : SmallEtale B S hS
       (directImageSections B S hS f V).map Z (structureMapApp B S hS f V b) := hsec
   have hn := fun E : type_of% D => natTrans_app_map_apply (chartProjection B S hS f V j) E
     (structureMapApp B S hS f V b)
-  have hfinal : (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) j.right).map D
+  have hfinal : (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) j.right).map D
         (chartPullback B S hS f V j b) =
-      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) j.right).map Z
+      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) j.right).map Z
         (chartPullback B S hS f V j b) := by
     rw [← chartProjection_structureMapApp B S hS f V j b, ← hn D, ← hn Z, hsecc]
   exact hfinal.trans (map_zeroDerivationHom (structureRingSheaf B S hS X)
-    (sheafOfDifferentials B S hS f) (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) j.right)
+    (sheafOfDifferentials B S hS f)
+        (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) j.right)
     (chartPullback B S hS f V j b))
 
 end AlgebraicGeometry.Space

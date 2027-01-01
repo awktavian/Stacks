@@ -68,10 +68,10 @@ theorem cohHomOfData_id (hc : ModulePushforwardCoherence B S hS) {T : SchemesOve
     D.cohHomOfData h hK hmem hmem = CoherentHom.id hc (D.cohObject T K hmem) := by
   subst hh
   have key : ∀ (T₁ T₂ : SchemesOver D.toCoherentSituation.Y) (e : T₁ = T₂)
-      (F₁ : Modules.{u, u} B S hS (D.toCoherentSituation.space T₁).1
-        (D.toCoherentSituation.space T₁).2)
-      (F₂ : Modules.{u, u} B S hS (D.toCoherentSituation.space T₂).1
-        (D.toCoherentSituation.space T₂).2), HEq F₁ F₂ →
+      (F₁ : Modules.{u, u} B S hS (D.toCoherentSituation.space T₁).obj
+        (D.toCoherentSituation.space T₁).property)
+      (F₂ : Modules.{u, u} B S hS (D.toCoherentSituation.space T₂).obj
+        (D.toCoherentSituation.space T₂).property), HEq F₁ F₂ →
       HEq ((D.toCoherentSituation.idComparison hc T₁).hom.app F₁)
         ((D.toCoherentSituation.idComparison hc T₂).hom.app F₂) := by
     rintro T₁ T₂ rfl F₁ F₂ hF

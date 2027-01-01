@@ -103,10 +103,10 @@ theorem continuous_pseudoDiscreteTopology_spfComponentOn (I : SpfIndex A P)
         ((Opens.map (spfOfQuotientOn A I)).obj V),
       pseudoDiscreteTopology (spfComponentOn A I) V] (fun s => s) := by
   refine continuous_iInf_rng.2 fun W => continuous_induced_rng.2 ?_
-  have hcompact : IsCompact (((Opens.map (spfOfQuotientOn A I)).obj W.1).carrier) :=
-    isCompact_preimage_spfOfQuotientOn A I W.1 W.2.1
-  have hle : (Opens.map (spfOfQuotientOn A I)).obj W.1
-      ≤ (Opens.map (spfOfQuotientOn A I)).obj V := fun _ hx => W.2.2 hx
+  have hcompact : IsCompact (((Opens.map (spfOfQuotientOn A I)).obj W.val).carrier) :=
+    isCompact_preimage_spfOfQuotientOn A I W.val W.property.1
+  have hle : (Opens.map (spfOfQuotientOn A I)).obj W.val
+      ≤ (Opens.map (spfOfQuotientOn A I)).obj V := fun _ hx => W.property.2 hx
   exact continuous_pseudoDiscreteTopology_restrict (Spec (spfQuotientOn A I)).presheaf
     hcompact hle
 

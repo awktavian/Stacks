@@ -82,7 +82,7 @@ theorem fullyFaithful_fiberFunctorOfCompEq (hN : N ⋙ r = q) (hfull : N.Full)
   · obtain ⟨g, hg⟩ := hfull.map_surjective (Fiber.fiberInclusion.map n)
     have hlift : r.IsHomLift (𝟙 U) (N.map g) := by
       rw [hg]
-      exact n.2
+      exact n.property
     have hqlift : q.IsHomLift (𝟙 U) g :=
       isHomLift_of_isHomLift_map_of_comp_eq hN (𝟙 U) g hlift
     refine ⟨Fiber.homMk q U g, Fiber.hom_ext ?_⟩
@@ -112,7 +112,7 @@ lift via vertical morphisms with equal image** in the fibre functor. -/
 private lemma exists_vertical_factors {q : 𝒜 ⥤ 𝒞} {r : ℬ ⥤ 𝒞} {N : 𝒜 ⥤ ℬ} [q.IsFibered]
     (hN : q.IsFibredOneMorphism r N) {a b : 𝒜}
     (m₁ m₂ : a ⟶ b) (h : N.map m₁ = N.map m₂) :
-    q.map m₁ = q.map m₂ ∧ ∃ (fb : q.Fiber (q.obj a)) (lam : fb.1 ⟶ b)
+    q.map m₁ = q.map m₂ ∧ ∃ (fb : q.Fiber (q.obj a)) (lam : fb.val ⟶ b)
       (n₁ n₂ : (Functor.Fiber.mk (rfl : q.obj a = q.obj a) : q.Fiber (q.obj a)) ⟶ fb),
       Fiber.fiberInclusion.map n₁ ≫ lam = m₁ ∧ Fiber.fiberInclusion.map n₂ ≫ lam = m₂ ∧
       (fiberFunctorOfCompEq hN.comp_eq (q.obj a)).map n₁ =
@@ -123,9 +123,10 @@ private lemma exists_vertical_factors {q : 𝒜 ⥤ 𝒞} {r : ℬ ⥤ 𝒞} {N 
   -- the chosen cartesian lift of `q.map m₁` with target `b`
   set bF : q.Fiber (q.obj b) := Functor.Fiber.mk rfl
   set fb : q.Fiber (q.obj a) := Functor.pullbackFiber q bF (q.map m₁)
-  set lam : fb.1 ⟶ b := Functor.IsPreFibered.pullbackMap bF.2 (q.map m₁)
+  set lam : fb.val ⟶ b := Functor.IsPreFibered.pullbackMap bF.property (q.map m₁)
   have hlamS : q.IsStronglyCartesian (q.map m₁) lam := by
-    have : q.IsCartesian (q.map m₁) lam := Functor.IsPreFibered.pullbackMap.IsCartesian bF.2 _
+    have : q.IsCartesian (q.map
+        m₁) lam := Functor.IsPreFibered.pullbackMap.IsCartesian bF.property _
     infer_instance
   have hone : q.map m₁ = 𝟙 (q.obj a) ≫ q.map m₁ := by simp
   have e₁ : q.IsHomLift (q.map m₁) m₁ := IsHomLift.map m₁
@@ -172,7 +173,7 @@ theorem locallyEqual_of_map_eq (hN : q.IsFibredOneMorphism r N) (J : Grothendiec
       Functor.IsPreFibered.pullbackMap (rfl : q.obj a = q.obj a) f ≫
         Functor.Fiber.fiberInclusion.map n₂ := by
     have d := congrArg (fun z => Functor.Fiber.fiberInclusion.map z ≫
-      Functor.IsPreFibered.pullbackMap fb.2 f) (hspec f hf)
+      Functor.IsPreFibered.pullbackMap fb.property f) (hspec f hf)
     exact ((Functor.pullbackFiberHom_fac n₁ f).symm.trans d).trans
       (Functor.pullbackFiberHom_fac n₂ f)
   have hcart : q.IsStronglyCartesian f

@@ -4,6 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Topologies.SmallEtaleDesce
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleToposMorphism
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.FibreProduct
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The descent fork of the adjunction unit on small étale topoi (towards Stacks 0DFX)
@@ -92,7 +93,7 @@ in which the two projections of a fibre product can be compared, their composite
 being equal only propositionally. -/
 noncomputable def descentMapOver {P Y X : AlgebraicSpaces B S hS}
     (p : P ⟶ Y) (f : Y ⟶ X) (g : P ⟶ X) (h : p ≫ f = g)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     (smallToposMorphism B S hS f).pushforward.obj
         ((smallToposMorphism B S hS f).inverseImage.obj F) ⟶
       (smallToposMorphism B S hS g).pushforward.obj
@@ -106,7 +107,7 @@ noncomputable def descentMapOver {P Y X : AlgebraicSpaces B S hS}
 adjunction unit of `g`. -/
 theorem unit_comp_descentMapOver {P Y X : AlgebraicSpaces B S hS}
     (p : P ⟶ Y) (f : Y ⟶ X) (g : P ⟶ X) (h : p ≫ f = g)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     (smallToposMorphism B S hS f).adj.unit.app F ≫
         descentMapOver B S hS p f g h F =
       (smallToposMorphism B S hS g).adj.unit.app F := by
@@ -120,7 +121,7 @@ maps whose composites with the adjunction unit of `f` agree: both are the adjunc
 theorem unit_equalizes_over {P Y X : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (p₁ p₂ : P ⟶ Y) (g : P ⟶ X)
     (h₁ : p₁ ≫ f = g) (h₂ : p₂ ≫ f = g)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     (smallToposMorphism B S hS f).adj.unit.app F ≫
         descentMapOver B S hS p₁ f g h₁ F =
       (smallToposMorphism B S hS f).adj.unit.app F ≫
@@ -133,7 +134,7 @@ coming from the two projections of `Y ×_X Y`, where `g` is its structure morphi
 Neither surjectivity nor properness of `f` is needed for this. -/
 @[stacks 0DFX "the unit equalizes the two restrictions"]
 theorem unit_equalizes {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     let P := AlgebraicSpaces.fiberProduct B S hS f f
     let p₁ : P ⟶ Y := ObjectProperty.homMk (pullback.fst f.hom f.hom)
     let p₂ : P ⟶ Y := ObjectProperty.homMk (pullback.snd f.hom f.hom)

@@ -51,6 +51,19 @@ concludes.
 * [Stacks Project, Tag 066E](https://stacks.math.columbia.edu/tag/066E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_baseRingPointModulesEquiv_functor
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -61,10 +74,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [local instance] hasCoproducts_derivedCategory_modules
 -- `D(R)` is the standard model, the one `AlgebraicGeometry.Space.pointDerivedEquiv` lands in.
 
@@ -149,7 +160,8 @@ variable [Rf.IsRightDerivedFunctor αf (HomotopyCategory.quasiIso
 include αf in
 /-- The transported unit is invertible at every K-injective complex of `𝒪_X`-modules: there it is
 the unit of `Rf_*` at the K-injective complex `E⁻¹(I)` up to isomorphisms. -/
-theorem isIso_pointModulesTransportUnit_app (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+theorem isIso_pointModulesTransportUnit_app (I : CochainComplex
+    (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hI : I.IsKInjective) :
     IsIso ((pointModulesTransportUnit B S hS φ Rf αf).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) := by
@@ -184,9 +196,9 @@ theorem isRightDerivedFunctor_pointModulesTransport :
     ((spacesEtaleModelModulesEquiv B S hS X).inverse.mapDerivedCategory ⋙
         Rf ⋙ (baseRingPointModulesEquiv (R := R)).functor.mapDerivedCategory).IsRightDerivedFunctor
       (pointModulesTransportUnit B S hS φ Rf αf)
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) := by
-  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
-    isGrothendieckAbelian_modules B S hS X.1 X.2
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) := by
+  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
+    isGrothendieckAbelian_modules B S hS X.obj X.property
   exact Stacks.Cohomology.UnboundedComplexes.isRightDerivedFunctor_of_isIso_app_isKInjective
     _ DerivedCategory.Qh _ _ fun I hI ↦ isIso_pointModulesTransportUnit_app B S hS φ Rf αf I hI
 
@@ -221,7 +233,7 @@ theorem moduleFinite_homology_rightDerived_spacesEtaleModelToBaseRing_of_isPrope
     [Rf.IsRightDerivedFunctor αf (HomotopyCategory.quasiIso
       (spacesEtaleModelRingedTopos B S hS X).Modules (ComplexShape.up ℤ))]
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) (i : ℤ) :
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) (i : ℤ) :
     Module.Finite (baseRing B S hS T)
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} (baseRing B S hS T)) i).obj
         ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj (Rf.obj E))) := by
@@ -230,11 +242,11 @@ theorem moduleFinite_homology_rightDerived_spacesEtaleModelToBaseRing_of_isPrope
   let P := (baseRingPointModulesEquiv (R := baseRing B S hS T)).functor
   let Φ := Ee.inverse.mapDerivedCategory ⋙ Rf ⋙ P.mapDerivedCategory
   let β := pointModulesTransportUnit B S hS φ Rf αf
-  have := isGrothendieckAbelian_modules B S hS X.1 X.2
-  have := enoughInjectives_modules B S hS X.1 X.2
+  have := isGrothendieckAbelian_modules B S hS X.obj X.property
+  have := enoughInjectives_modules B S hS X.obj X.property
   have := isRightDerivedFunctor_pointModulesTransport B S hS φ Rf αf
   let _ := Functor.IsRightDerivedFunctor.commShift Φ β
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) ℤ
   have : Φ.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor _ Φ β
   have hcomp := isIso_pointModulesTransportUnit_app B S hS φ Rf αf
@@ -266,24 +278,27 @@ theorem moduleFinite_homology_rightDerived_spacesEtaleModelToBaseRing_of_isPrope
   have hKGE : K.IsGE a := isGE_mapDerivedCategory_spacesEtaleModelModulesEquiv B S hS X E a
     (Stacks.SheafOfModules.DerivedTensorProduct.isGE_of_hasTorAmplitude
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1}
-        (spacesEtaleModelRingedTopos B S hS X).toRingedSite) E hamp)
+        (spacesEtaleModelRingedTopos B S hS X)) E hamp)
   have hKLE : K.IsLE b := isLE_mapDerivedCategory_spacesEtaleModelModulesEquiv B S hS X E b
     (Stacks.SheafOfModules.DerivedTensorProduct.isLE_of_hasTorAmplitude
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1}
-        (spacesEtaleModelRingedTopos B S hS X).toRingedSite) E hamp)
-  have hXN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (schemeSpace T).2 f.hom hf.2.1.1
+        (spacesEtaleModelRingedTopos B S hS X)) E hamp)
+  have hXN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property (schemeSpace
+        T).property f.hom hf.2.1.1
       (hasEtaleLocalProperty_isLocallyNoetherian_schemeSpace B S hS hT)
   obtain ⟨L, hL, ⟨eL⟩⟩ := RingedSite.isPseudoCoherent_of_isPerfect_univ _
     (isPerfect_spacesEtaleModelModulesEquiv_functor B S hS X E hE)
-  have hcoh : ∀ q : ℤ, IsCoherent B S hS X.1 X.2
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) q).obj K) := fun q ↦
-    (isCoherent_iff_isCoherentOnSite B S hS X.1 X.2 _).2
-      (isCoherentOnSite_homology_of_isPseudoCoherentFrom_of_lt B S hS X.1 X.2 hXN K (q - 1) q
+  have hcoh : ∀ q : ℤ, IsCoherent B S hS X.obj X.property
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) q).obj
+          K) := fun q ↦
+    (isCoherent_iff_isCoherentOnSite B S hS X.obj X.property _).2
+      (isCoherentOnSite_homology_of_isPseudoCoherentFrom_of_lt B S hS X.obj X.property hXN K
+          (q - 1) q
         ⟨L, hL (q - 1), ⟨eL⟩⟩ (by omega))
   -- a coherent module placed in degree zero is carried to an object with finite cohomology
   have hsingle : ∀ q : ℤ, Pd ((DerivedCategory.singleFunctor _ 0).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) q).obj K)) := by
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) q).obj K)) := by
     intro q n
     refine Stacks.SmallDerivedCategory.prop_homologyFunctor_obj_singleFunctor_obj
       (baseRingGlobalSectionsModule B S hS X φ) Φ β hcomp Q _ (fun p ↦ ?_) 0 n
@@ -317,7 +332,7 @@ theorem moduleFinite_homology_derivedPushforward_spacesEtaleModelToBaseRing_of_i
     [IsNoetherianRing (baseRing B S hS T)] (f : X ⟶ schemeSpace T) (hf : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) (i : ℤ) :
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) (i : ℤ) :
     Module.Finite (baseRing B S hS T)
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} (baseRing B S hS T)) i).obj
         ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj
@@ -337,8 +352,8 @@ theorem isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_isProper_of_i
     [IsNoetherianRing (baseRing B S hS T)] (f : X ⟶ schemeSpace T) (hf : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
-    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
+    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E) := by
   have hXqcqs := qcqs_of_isFinitePresentation_schemeSpace hZ f hT hfp
   exact isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_moduleFinite_homology B S hS hZ
@@ -355,7 +370,7 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_isProper_of_isN
     [IsNoetherianRing (baseRing B S hS T)] (f : X ⟶ schemeSpace T) (hf : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj
         ((derivedPushforward

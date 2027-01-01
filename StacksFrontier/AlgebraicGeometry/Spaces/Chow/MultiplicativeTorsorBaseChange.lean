@@ -40,9 +40,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- `AlgebraicGeometry.Space.modulePullbackTriangle_comp_app`, applied to a trivialization along
 `q_Y` followed by a morphism. -/
 theorem modulePullbackTriangle_comp_app_map {Z TY Y X₀ : AlgebraicSpaces B S hS} (c : Z ⟶ TY)
-    (qY : TY ⟶ Y) (gX : Y ⟶ X₀) (M : Modules.{u, u} B S hS X₀.1 X₀.2) {y : Z ⟶ Y}
-    (hc : c ≫ qY = y) (h₁ : c ≫ (qY ≫ gX) = y ≫ gX) {N : Modules.{u, u} B S hS TY.1 TY.2}
-    {W : Modules.{u, u} B S hS Z.1 Z.2}
+    (qY : TY ⟶ Y) (gX : Y ⟶ X₀) (M : Modules.{u, u} B S hS X₀.obj X₀.property) {y : Z ⟶ Y}
+    (hc : c ≫ qY = y) (h₁ : c ≫ (qY ≫ gX) = y ≫ gX) {N : Modules.{u, u} B S hS TY.obj TY.property}
+    {W : Modules.{u, u} B S hS Z.obj Z.property}
     (αY : (modulePullback B S hS qY).obj ((modulePullback B S hS gX).obj M) ⟶ N)
     (U : (modulePullback B S hS c).obj N ⟶ W) :
     (modulePullbackTriangle B S hS h₁).hom.app M ≫

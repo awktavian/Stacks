@@ -111,7 +111,7 @@ variable (s : RelativeProjSituation.{u, m})
       (smallEtaleRingedTopos s.shrink.site s.shrink.base s.shrink.containsBase X).O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedTopos s.shrink.site s.shrink.base s.shrink.containsBase X).O).property L))
-  {W : BigFppfOver s.site s.base s.containsBase} (x : yoneda.obj W ⟶ X.1)
+  {W : BigFppfOver s.site s.base s.containsBase} (x : yoneda.obj W ⟶ X.obj)
   (hx : (ofUnitalHom s f L ψ).locusOpen W x = ⊤) (d : ℕ)
 
 /-- **`θ_w` at a scheme point on underlying morphisms, as the canonical identification
@@ -146,9 +146,6 @@ theorem chartSchemeTheta_hom_heq_canHom_comp (d : ℤ) :
         (pullbackComp_hom_app_comp_pullbackCongr_hom_app_comp_eq_canHom_comp _ _ _ _ _)))
   exact h
 
-set_option maxHeartbeats 400000 in
--- elaborating the instance compares the two spellings of the module objects (see the
--- implementation notes)
 /-- **The middle square of clause (1) of [Stacks, Tag 0D2Z] at a scheme point `w` of `U(ψ)`, on
 underlying morphisms**: the inverse image along the section `c_w : W ⟶ W ×_Y Proj_Y(𝒜)` of `ψ` of
 Tag 01NR in adjoint form (`…RelativeProjSituation.fibrePsiQcohHom`), followed by `θ_w` of

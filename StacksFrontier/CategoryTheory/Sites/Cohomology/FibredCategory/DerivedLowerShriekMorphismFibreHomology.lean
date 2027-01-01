@@ -56,6 +56,21 @@ adjoint `w` (the retraction). On abelian sheaves `g'_!` is restriction along `w`
 * [Stacks Project, Tag 06NW](https://stacks.math.columbia.edu/tag/06NW)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImage_additive
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopology
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifyTotalTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pContinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -232,7 +247,7 @@ theorem amelioratedStructure_eq : amelioratedStructure S = amelioratedProjection
   rw [Functor.assoc, CategoryTheory.Amelioration.structureFunctor_eq]
 
 /-- The projection of the amelioration makes it a fibred category over the total category. -/
-instance amelioratedProjection_isFibered : (amelioratedProjection S).IsFibered :=
+theorem amelioratedProjection_isFibered : (amelioratedProjection S).IsFibered :=
   letI : (CategoryTheory.Amelioration.proj S.p' S.p S.u
       S.isFibredOneMorphism.comp_eq).IsFibered :=
     CategoryTheory.Amelioration.proj_isFibered (hFq := S.isFibredOneMorphism.comp_eq)
@@ -242,8 +257,11 @@ instance amelioratedProjection_isFibered : (amelioratedProjection S).IsFibered :
     (CategoryTheory.Amelioration.proj S.p' S.p S.u S.isFibredOneMorphism.comp_eq)
     rfl fun _ => rfl
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedProjection_isFibered
+
 /-- The structure functor of the amelioration over the base is a fibred category. -/
-instance amelioratedStructure_isFibered : (amelioratedStructure S).IsFibered :=
+theorem amelioratedStructure_isFibered : (amelioratedStructure S).IsFibered :=
   letI : (CategoryTheory.Amelioration.structureFunctor S.p' S.p S.u
       S.isFibredOneMorphism.comp_eq).IsFibered :=
     CategoryTheory.Amelioration.structureFunctor_isFibered S.isFibredOneMorphism
@@ -252,11 +270,17 @@ instance amelioratedStructure_isFibered : (amelioratedStructure S).IsFibered :=
     (CategoryTheory.Amelioration.structureFunctor S.p' S.p S.u S.isFibredOneMorphism.comp_eq)
     rfl fun _ => rfl
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedStructure_isFibered
+
 /-- The composite of the projection of the amelioration with the structure functor of the
 total category is a fibred category. -/
-instance amelioratedProjectionComp_isFibered : (amelioratedProjection S ⋙ S.p).IsFibered := by
+theorem amelioratedProjectionComp_isFibered : (amelioratedProjection S ⋙ S.p).IsFibered := by
   rw [← amelioratedStructure_eq]
   infer_instance
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedProjectionComp_isFibered
 
 /-- The topology the amelioration inherits from the total category is the one it inherits from
 the base. -/
@@ -381,14 +405,20 @@ def amelioratedLowerShriekAdjunction :
     AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}
 
 /-- The projection of the amelioration is continuous for the inherited topologies. -/
-instance amelioratedProjection_isContinuous :
+theorem amelioratedProjection_isContinuous :
     (amelioratedProjection S).IsContinuous (amelioratedSituation S).topology S.totalTopology :=
   (amelioratedSituation S).isContinuous
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedProjection_isContinuous
+
 /-- The projection of the amelioration is cocontinuous for the inherited topologies. -/
-instance amelioratedProjection_isCocontinuous :
+theorem amelioratedProjection_isCocontinuous :
     (amelioratedProjection S).IsCocontinuous (amelioratedSituation S).topology S.totalTopology :=
   (amelioratedSituation S).isCocontinuous
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedProjection_isCocontinuous
 
 /-- The underlying presheaf of `g'_!F'` assigns to an object `(U', φ)` of the amelioration the
 value `F'(U')` of the coefficient sheaf at its source component. -/
@@ -422,63 +452,105 @@ variable [HasSheafify (amelioratedSituation S).topology
   [∀ F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂},
     (amelioratedProjection S).op.HasPointwiseRightKanExtension F]
 
+omit [(amelioratedLowerShriek S).IsRightAdjoint] [(amelioratedInverseImage S).IsRightAdjoint]
+    [∀ F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedRetraction
+    S).op.HasPointwiseRightKanExtension F]
+    [∀ F : S.sourceᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedInclusion
+    S).op.HasPointwiseRightKanExtension F]
+    [(amelioratedSituation S).abelianInverseImage.IsRightAdjoint] in
 /-- Restriction of abelian sheaves along the projection of the amelioration is additive. -/
-instance amelioratedBaseInverseImage_additive :
+theorem amelioratedBaseInverseImage_additive :
     (amelioratedSituation S).abelianInverseImage.Additive :=
   Stacks.Cohomology.DerivedLowerShriek.additive_abelianRestriction.{max w u₀ u₁ u₂ v₀ v₁ v₂,
     max u₁ u₂ v₁ v₂, max u₁ u₂ v₁ v₂, v₁, u₁} (amelioratedSituation S).topology S.totalTopology
     (amelioratedProjection S)
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedBaseInverseImage_additive
+
+omit [HasSheafify (amelioratedSituation S).topology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [(amelioratedLowerShriek S).IsRightAdjoint] [(amelioratedInverseImage S).IsRightAdjoint]
+    [∀ F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedRetraction
+    S).op.HasPointwiseRightKanExtension F]
+    [∀ F : S.sourceᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedInclusion
+    S).op.HasPointwiseRightKanExtension F]
+    [(amelioratedSituation S).abelianInverseImage.IsRightAdjoint] in
 /-- Restriction of abelian sheaves along the projection of the amelioration preserves finite
 colimits. -/
-instance amelioratedBaseInverseImage_preservesFiniteColimits :
+theorem amelioratedBaseInverseImage_preservesFiniteColimits :
     PreservesFiniteColimits (amelioratedSituation S).abelianInverseImage :=
   Stacks.Cohomology.DerivedLowerShriek.preservesFiniteColimits_abelianRestriction.{max w u₀ u₁ u₂
     v₀ v₁ v₂, max u₁ u₂ v₁ v₂, max u₁ u₂ v₁ v₂, v₁, u₁} (amelioratedSituation S).topology
     S.totalTopology (amelioratedProjection S)
 
-/-- Restriction of abelian sheaves along the projection of the amelioration preserves finite
-limits. -/
-instance amelioratedBaseInverseImage_preservesFiniteLimits :
-    PreservesFiniteLimits (amelioratedSituation S).abelianInverseImage := inferInstance
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedBaseInverseImage_preservesFiniteColimits
 
+omit [(amelioratedLowerShriek S).IsRightAdjoint] [(amelioratedInverseImage S).IsRightAdjoint]
+    [∀ F : S.sourceᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedInclusion
+    S).op.HasPointwiseRightKanExtension F]
+    [(amelioratedSituation S).abelianInverseImage.IsRightAdjoint]
+    [∀ F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedProjection
+    S).op.HasPointwiseRightKanExtension F] in
 /-- Restriction of abelian sheaves along the retraction of the amelioration is additive. -/
-instance amelioratedLowerShriek_additive : (amelioratedLowerShriek S).Additive :=
+theorem amelioratedLowerShriek_additive : (amelioratedLowerShriek S).Additive :=
   Stacks.Cohomology.DerivedLowerShriek.additive_abelianRestriction.{max w u₀ u₁ u₂ v₀ v₁ v₂,
     max u₁ u₂ v₁ v₂, max u₁ u₂ v₁ v₂, v₂, u₂} (amelioratedSituation S).topology S.sourceTopology
     (amelioratedRetraction S)
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedLowerShriek_additive
+
+omit [HasSheafify (amelioratedSituation S).topology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [(amelioratedLowerShriek S).IsRightAdjoint] [(amelioratedInverseImage S).IsRightAdjoint]
+    [∀ F : S.sourceᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedInclusion
+    S).op.HasPointwiseRightKanExtension F]
+    [(amelioratedSituation S).abelianInverseImage.IsRightAdjoint]
+    [∀ F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedProjection
+    S).op.HasPointwiseRightKanExtension F] in
 /-- Restriction of abelian sheaves along the retraction of the amelioration preserves finite
 colimits. -/
-instance amelioratedLowerShriek_preservesFiniteColimits :
+theorem amelioratedLowerShriek_preservesFiniteColimits :
     PreservesFiniteColimits (amelioratedLowerShriek S) :=
   Stacks.Cohomology.DerivedLowerShriek.preservesFiniteColimits_abelianRestriction.{max w u₀ u₁ u₂
     v₀ v₁ v₂, max u₁ u₂ v₁ v₂, max u₁ u₂ v₁ v₂, v₂, u₂} (amelioratedSituation S).topology
     S.sourceTopology (amelioratedRetraction S)
 
-/-- Restriction of abelian sheaves along the retraction of the amelioration preserves finite
-limits. -/
-instance amelioratedLowerShriek_preservesFiniteLimits :
-    PreservesFiniteLimits (amelioratedLowerShriek S) := inferInstance
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedLowerShriek_preservesFiniteColimits
 
+omit [(amelioratedLowerShriek S).IsRightAdjoint] [(amelioratedInverseImage S).IsRightAdjoint]
+    [∀ F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedRetraction
+    S).op.HasPointwiseRightKanExtension F]
+    [(amelioratedSituation S).abelianInverseImage.IsRightAdjoint]
+    [∀ F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedProjection
+    S).op.HasPointwiseRightKanExtension F] in
 /-- Restriction of abelian sheaves along the inclusion of the amelioration is additive. -/
-instance amelioratedInverseImage_additive : (amelioratedInverseImage S).Additive :=
+theorem amelioratedInverseImage_additive : (amelioratedInverseImage S).Additive :=
   Stacks.Cohomology.DerivedLowerShriek.additive_abelianRestriction.{max w u₀ u₁ u₂ v₀ v₁ v₂,
     v₂, u₂, max u₁ u₂ v₁ v₂, max u₁ u₂ v₁ v₂} S.sourceTopology (amelioratedSituation S).topology
     (amelioratedInclusion S)
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedInverseImage_additive
+
+omit [HasSheafify (amelioratedSituation S).topology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [(amelioratedLowerShriek S).IsRightAdjoint] [(amelioratedInverseImage S).IsRightAdjoint]
+    [∀ F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedRetraction
+    S).op.HasPointwiseRightKanExtension F]
+    [(amelioratedSituation S).abelianInverseImage.IsRightAdjoint]
+    [∀ F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}, (amelioratedProjection
+    S).op.HasPointwiseRightKanExtension F] in
 /-- Restriction of abelian sheaves along the inclusion of the amelioration preserves finite
 colimits. -/
-instance amelioratedInverseImage_preservesFiniteColimits :
+theorem amelioratedInverseImage_preservesFiniteColimits :
     PreservesFiniteColimits (amelioratedInverseImage S) :=
   Stacks.Cohomology.DerivedLowerShriek.preservesFiniteColimits_abelianRestriction.{max w u₀ u₁ u₂
     v₀ v₁ v₂, v₂, u₂, max u₁ u₂ v₁ v₂, max u₁ u₂ v₁ v₂} S.sourceTopology
     (amelioratedSituation S).topology (amelioratedInclusion S)
 
-/-- Restriction of abelian sheaves along the inclusion of the amelioration preserves finite
-limits. -/
-instance amelioratedInverseImage_preservesFiniteLimits :
-    PreservesFiniteLimits (amelioratedInverseImage S) := inferInstance
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedInverseImage_preservesFiniteColimits
 
 /-- `g'_!` on the unbounded derived categories, induced degreewise. -/
 abbrev derivedAmelioratedLowerShriek :
@@ -521,10 +593,13 @@ def derivedAmelioratedInverseImageCompIso :
 variable [(S.abelianLowerShriekOnHomotopy ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
     (HomotopyCategory.quasiIso (Sheaf S.sourceTopology
       AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) (ComplexShape.up ℤ))]
+  -- The category is left to unification, so that it is the source of the functor as
+  -- `FibredCategorySituation.abelianLowerShriekOnHomotopy` spells it. Written out, it has to be
+  -- matched against that spelling of the amelioration's category, at about 30k heartbeats each
+  -- time this binder is elaborated, that is, for every declaration below.
   [(((amelioratedSituation S).abelianLowerShriekOnHomotopy ⋙
       DerivedCategory.Qh)).HasPointwiseLeftDerivedFunctor
-    (HomotopyCategory.quasiIso (Sheaf (amelioratedSituation S).topology
-      AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
 
 /-- **The derived lower shriek of `u` factors through the amelioration.** Given the acyclicity
 hypotheses `h` for `g_!` and `h''` for `g''_!`, `Lg_! = Lg''_! ∘ g'_!`, with `g'_!` restriction
@@ -558,13 +633,16 @@ def derivedAbelianLowerShriekHomologyAmelioratedObjIso (h : S.AbelianLowerShriek
     (S.derivedAbelianLowerShriekHomology n).obj F' ≅
       ((amelioratedSituation S).derivedAbelianLowerShriekHomology n).obj
         ((amelioratedLowerShriek S).obj F') :=
-  (DerivedCategory.homologyFunctor _ (-(n : ℤ))).mapIso
-      ((S.derivedAbelianLowerShriekAmelioratedCompIso h h'').symm.app
-        ((DerivedCategory.singleFunctor (Sheaf S.sourceTopology
-          AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) 0).obj F')) ≪≫
-    (DerivedCategory.homologyFunctor _ (-(n : ℤ))).mapIso
-      ((amelioratedSituation S).derivedAbelianLowerShriek.mapIso
-        (((amelioratedLowerShriek S).mapDerivedCategorySingleFunctor 0).app F'))
+  -- Composed as natural isomorphisms and evaluated at `F'` once: composing the two components
+  -- makes the elaborator match their middle objects, which costs more than the whole composite.
+  (Functor.isoWhiskerLeft (DerivedCategory.singleFunctor (Sheaf S.sourceTopology
+      AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) 0)
+      (Functor.isoWhiskerRight (S.derivedAbelianLowerShriekAmelioratedCompIso h h'').symm
+        (DerivedCategory.homologyFunctor _ (-(n : ℤ)))) ≪≫
+    Functor.isoWhiskerLeft _ (Functor.associator _ _ _) ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight ((amelioratedLowerShriek S).mapDerivedCategorySingleFunctor 0)
+      _).app F'
 
 /-- For an abelian sheaf `F'` on the source, `L_n g_!(F')` is the sheaf on the total category
 associated to the presheaf `U ↦ H_n(I_U, F'_U)`. This takes as hypotheses the acyclicity
@@ -579,8 +657,11 @@ def derivedAbelianLowerShriekHomologyObjIsoFiberHomologySheaf
     (S.derivedAbelianLowerShriekHomology n).obj F' ≅
       fiberHomologySheaf (amelioratedSituation S)
         ((amelioratedLowerShriek S).obj F').obj n :=
+  -- The derived-functor instance of the amelioration is the section variable: taken by
+  -- assumption, it is not searched for again at the spelling `amelioratedSituation S`.
   derivedAbelianLowerShriekHomologyAmelioratedObjIso S h h'' n F' ≪≫
-    (amelioratedSituation S).derivedLowerShriekHomologyObjIso h'' hcov n _
+    @FibredCategorySituation.derivedLowerShriekHomologyObjIso (amelioratedSituation S) ‹_› h''
+      hcov n _
 
 end Derived
 

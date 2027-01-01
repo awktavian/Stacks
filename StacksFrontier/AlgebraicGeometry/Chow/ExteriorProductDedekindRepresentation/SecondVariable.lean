@@ -103,7 +103,7 @@ theorem exteriorProductWeight_testBaseChangeMapOfEq_of_isClosedImmersion [IsClos
     rw [← hfst, Scheme.Hom.ker_comp_of_isIso, Scheme.IdealSheafData.ker_fst_of_isClosedImmersion]
     refine le_trans (Scheme.IdealSheafData.comap_mono _ ?_) le_sup_right
     rw [← Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal]
-    show closure ({v.base y} : Set T) ⊆ (v.ker.support : Set T)
+    change closure ({v.base y} : Set T) ⊆ (v.ker.support : Set T)
     rw [Scheme.Hom.support_ker]
     exact closure_mono (Set.singleton_subset_iff.mpr ⟨y, rfl⟩)
   unfold exteriorProductWeight
@@ -156,8 +156,8 @@ theorem cycleGroupRestrict_exteriorProductDedekindCycles [IsOpenImmersion v] (n 
   classical
   set B := testBaseChangeMapOfEq f g v m hm with hB
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun w ↦ ?_)
-  show (exteriorProductDedekindCycles C f g n k a b).1 (B.base w) =
-    (exteriorProductDedekindCycles C f m n k a (cycleGroupRestrict C g m v hm k b)).1 w
+  change (exteriorProductDedekindCycles C f g n k a b).val (B.base w) =
+    (exteriorProductDedekindCycles C f m n k a (cycleGroupRestrict C g m v hm k b)).val w
   rw [exteriorProductDedekindCycles_apply, exteriorProductDedekindCycles_apply]
   have hinj : Function.Injective (Prod.map (id : X → X) v.base) :=
     Function.injective_id.prodMap v.isOpenEmbedding.injective
@@ -297,16 +297,16 @@ theorem properPushforward_apply_eq_finsum_of_pieces (C : ChowSituation.{u}) {W T
     [∀ i, IsClosedImmersion (e i ≫ π)] (hcover : ∀ x : W, ∃ i, x ∈ Set.range (e i))
     (hdisjoint : Pairwise fun i l ↦ Disjoint (Set.range (e i)) (Set.range (e l))) (k : ℤ)
     (γ : CycleGroup C sW k) (y : T) :
-    (properPushforward C sW sT π hπ k γ).1 y = ∑ᶠ i, (properPushforward C (e i ≫ sW) sT (e i ≫ π)
-      (by rw [Category.assoc, hπ]) k (cycleGroupRestrict C sW (e i ≫ sW) (e i) rfl k γ)).1 y := by
+    (properPushforward C sW sT π hπ k γ).val y = ∑ᶠ i, (properPushforward C (e i ≫ sW) sT (e i ≫ π)
+      (by rw [Category.assoc, hπ]) k (cycleGroupRestrict C sW (e i ≫ sW) (e i) rfl k γ)).val y := by
   classical
   subst hπ
   have hres : ∀ x : W, Function.Bijective ((π.residueFieldMap x).hom) := fun x ↦
     bijective_residueFieldMap_of_surjective_stalkMap π x (π.stalkMap_surjective x)
-  have hterm : ∀ x : W, γ.1 x *
+  have hterm : ∀ x : W, γ.val x *
       (if relativeDimension C.dimensionFunction (π ≫ sT) x =
           relativeDimension C.dimensionFunction sT (π.base x) then (π.residueDegree x : ℤ)
-        else 0) = γ.1 x := by
+        else 0) = γ.val x := by
     intro x
     rw [relativeDimension_comp_of_bijective_residueFieldMap C.dimensionFunction π sT x
       (hres x), residueDegree_eq_one_of_bijective_residueFieldMap π x (hres x)]
@@ -314,9 +314,9 @@ theorem properPushforward_apply_eq_finsum_of_pieces (C : ChowSituation.{u}) {W T
   rw [properPushforward_apply, finsum_mem_congr rfl fun x _ ↦ hterm x]
   choose idx hidx using hcover
   set F : I → ℤ := fun i ↦ (properPushforward C (e i ≫ π ≫ sT) sT (e i ≫ π)
-    (by rw [Category.assoc]) k (cycleGroupRestrict C (π ≫ sT) (e i ≫ π ≫ sT) (e i) rfl k γ)).1 y
+    (by rw [Category.assoc]) k (cycleGroupRestrict C (π ≫ sT) (e i ≫ π ≫ sT) (e i) rfl k γ)).val y
     with hF
-  have hFval : ∀ i (a : P i), (e i ≫ π).base a = y → F i = γ.1 ((e i).base a) := by
+  have hFval : ∀ i (a : P i), (e i ≫ π).base a = y → F i = γ.val ((e i).base a) := by
     intro i a ha
     have hpre : (e i ≫ π).base ⁻¹' {y} = {a} := by
       ext a'
@@ -359,7 +359,7 @@ theorem properPushforward_apply_eq_finsum_of_pieces (C : ChowSituation.{u}) {W T
   rw [finsum_mem_congr rfl fun x hx ↦ ?_, ← finsum_mem_image hinj,
     ← finsum_mem_univ F, finsum_mem_inter_support_eq F _ Set.univ
       (by rw [Set.univ_inter, Set.inter_eq_right.mpr hsupp])]
-  have key : ∀ i (a : P i), (e i).base a = x → γ.1 x = F i := by
+  have key : ∀ i (a : P i), (e i).base a = x → γ.val x = F i := by
     intro i a ha
     rw [hFval i a (by rw [Scheme.Hom.comp_apply, ha]; exact hx), ha]
   obtain ⟨a, ha⟩ := hidx x
@@ -377,15 +377,15 @@ cycle which is `b` at `pt i` and zero elsewhere. Then `a × b` is, coefficientwi
 the `a × βᵢ`. -/
 theorem exteriorProductDedekindCycles_apply_eq_finsum_of_points (a : CycleGroup C sX n)
     (b : CycleGroup C u k) {I : Type*} (pt : I → U) (hpt : Function.Injective pt)
-    (hb : Function.support (b.1 : U → ℤ) ⊆ Set.range pt) (β : I → CycleGroup C u k)
-    (hβ : ∀ i y, (β i).1 y = open Classical in if y = pt i then b.1 (pt i) else 0)
+    (hb : Function.support (b.val : U → ℤ) ⊆ Set.range pt) (β : I → CycleGroup C u k)
+    (hβ : ∀ i y, (β i).val y = open Classical in if y = pt i then b.val (pt i) else 0)
     (z : (pullback sX u : Scheme.{u})) :
-    (exteriorProductDedekindCycles C sX u n k a b).1 z =
-      ∑ᶠ i, (exteriorProductDedekindCycles C sX u n k a (β i)).1 z := by
+    (exteriorProductDedekindCycles C sX u n k a b).val z =
+      ∑ᶠ i, (exteriorProductDedekindCycles C sX u n k a (β i)).val z := by
   classical
   set F := exteriorProductDedekindTerm C sX u n k a b z with hF
   -- each part is the sum over the first factor at the point `pt i`
-  have hpart : ∀ i, (exteriorProductDedekindCycles C sX u n k a (β i)).1 z =
+  have hpart : ∀ i, (exteriorProductDedekindCycles C sX u n k a (β i)).val z =
       ∑ᶠ x, F (x, pt i) := by
     intro i
     rw [exteriorProductDedekindCycles_apply]
@@ -397,13 +397,13 @@ theorem exteriorProductDedekindCycles_apply_eq_finsum_of_points (a : CycleGroup 
       by_contra hne
       refine hq ?_
       unfold exteriorProductDedekindTerm
-      rw [hβ, if_neg (Ne.symm hne)]
+      rw [hβ, ite_eq_right (Ne.symm hne)]
       simp
     rw [finsum_eq_finsum_comp_of_support_subset_range _ hinj hsupp]
     refine finsum_congr fun x ↦ ?_
     rw [hF]
     unfold exteriorProductDedekindTerm
-    rw [hβ, if_pos rfl]
+    rw [hβ, ite_eq_left rfl]
   simp_rw [hpart]
   rw [exteriorProductDedekindCycles_apply, ← hF]
   have hinj : Function.Injective fun q : I × X ↦ (q.2, pt q.1) := by
@@ -413,7 +413,7 @@ theorem exteriorProductDedekindCycles_apply_eq_finsum_of_points (a : CycleGroup 
     exact Prod.ext h2 h1
   have hsupp : Function.support F ⊆ Set.range fun q : I × X ↦ (q.2, pt q.1) := by
     intro q hq
-    have hbq : b.1 q.2 ≠ 0 := by
+    have hbq : b.val q.2 ≠ 0 := by
       intro h0
       refine hq ?_
       rw [hF]
@@ -438,16 +438,16 @@ theorem properPushforward_exteriorProductDedekindCycles_sigmaDesc_apply {I : Typ
     (properPushforward C (pullback.fst sX (Sigma.desc v ≫ u) ≫ sX) (pullback.fst sX u ≫ sX)
         (testBaseChangeMapOfEq sX u (Sigma.desc v) (Sigma.desc v ≫ u) rfl)
         (by rw [testBaseChangeMapOfEq_fst_assoc]) (n + k - 1)
-        (exteriorProductDedekindCycles C sX (Sigma.desc v ≫ u) n k a γ)).1 z =
+        (exteriorProductDedekindCycles C sX (Sigma.desc v ≫ u) n k a γ)).val z =
       ∑ᶠ i, (exteriorProductDedekindCycles C sX u n k a
         (properPushforward C (Sigma.ι Z i ≫ Sigma.desc v ≫ u) u (v i)
-          (by rw [← Category.assoc, Sigma.ι_desc]) k
+          (by rw [← Category.assoc, Sigma.ι_comp_desc]) k
           (cycleGroupRestrict C (Sigma.desc v ≫ u) (Sigma.ι Z i ≫ Sigma.desc v ≫ u) (Sigma.ι Z i)
-            rfl k γ))).1 z := by
+            rfl k γ))).val z := by
   set π := Sigma.desc v with hπdef
   set π' := testBaseChangeMapOfEq sX u π (π ≫ u) rfl with hπ'
   have hvi : ∀ i, v i ≫ u = Sigma.ι Z i ≫ π ≫ u := fun i ↦ by
-    rw [← Category.assoc, hπdef, Sigma.ι_desc]
+    rw [← Category.assoc, hπdef, Sigma.ι_comp_desc]
   set B := fun i ↦ testBaseChangeMapOfEq sX (π ≫ u) (Sigma.ι Z i) (Sigma.ι Z i ≫ π ≫ u) rfl
     with hB
   have hBC : ∀ i, B i ≫ π' = testBaseChangeMapOfEq sX u (v i) (Sigma.ι Z i ≫ π ≫ u) (hvi i) := by
@@ -472,11 +472,11 @@ theorem properPushforward_exteriorProductDedekindCycles_sigmaDesc_apply {I : Typ
     (Sigma.ι Z i) (Sigma.ι Z i ≫ π ≫ u) rfl n k a γ
   have hc : (cycleGroupRestrict C (pullback.fst sX (π ≫ u) ≫ sX)
       (B i ≫ pullback.fst sX (π ≫ u) ≫ sX) (B i) rfl (n + k - 1)
-      (exteriorProductDedekindCycles C sX (π ≫ u) n k a γ)).1 =
+      (exteriorProductDedekindCycles C sX (π ≫ u) n k a γ)).val =
       (exteriorProductDedekindCycles C sX (Sigma.ι Z i ≫ π ≫ u) n k a
-        (cycleGroupRestrict C (π ≫ u) (Sigma.ι Z i ≫ π ≫ u) (Sigma.ι Z i) rfl k γ)).1 := by
+        (cycleGroupRestrict C (π ≫ u) (Sigma.ι Z i ≫ π ≫ u) (Sigma.ι Z i) rfl k γ)).val := by
     refine Function.locallyFinsuppWithin.ext fun w ↦ ?_
-    have h := congrArg (fun c ↦ c.1 w) hR2
+    have h := congrArg (fun c ↦ c.val w) hR2
     simp only [cycleGroupRestrict_apply] at h
     rw [cycleGroupRestrict_apply]
     exact h

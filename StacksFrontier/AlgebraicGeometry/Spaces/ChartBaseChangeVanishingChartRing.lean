@@ -86,10 +86,10 @@ restriction along an étale morphism is restriction of sections
 (`AlgebraicGeometry.Space.QuasiCoherentDescent.etaleModulePullback_map_val_app`), and
 postcomposing the identity chart with the structure morphism of `V` gives `V` back. -/
 theorem etaleModulePullback_chartToSpace_map_val_app_idEtaleChart
-    {F G : Modules.{u, u} B S hS Y.1 Y.2} (u : F ⟶ G) (V : SmallEtale B S hS Y.1) :
+    {F G : Modules.{u, u} B S hS Y.obj Y.property} (u : F ⟶ G) (V : SmallEtale B S hS Y.obj) :
     ((etaleModulePullback B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V)).map u).val.app
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V))) =
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))) =
       u.val.app (op V) :=
   QuasiCoherentDescent.etaleModulePullback_map_val_app B S hS
     (chartToSpace B S hS Y V) (isEtale_chartToSpace B S hS Y V) u _
@@ -99,19 +99,19 @@ diagram.  The two `AlgebraicGeometry.Space.chartDiagramAlgebra` instances are th
 because `AlgebraicGeometry.Space.chartSpaceIdChartDiagram` carries the same vertical morphism
 and `AlgebraicGeometry.Space.chartDiagramPullback` sees nothing else. -/
 private theorem val_app_eq_zero_iff_lTensor_chartDiagramAlgebra (f : X ⟶ Y)
-    {F G : Modules.{u, u} B S hS Y.1 Y.2} (hF : F.IsQuasicoherentOnSite)
+    {F G : Modules.{u, u} B S hS Y.obj Y.property} (hF : F.IsQuasicoherentOnSite)
     (hG : G.IsQuasicoherentOnSite) (u : F ⟶ G)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI : Algebra
-        (chartRing B S hS (chartSpace B S hS Y d.V).1 (chartSpace B S hS Y d.V).2
+        (chartRing B S hS (chartSpace B S hS Y d.V).obj (chartSpace B S hS Y d.V).property
           (chartSpaceIdChartDiagram B S hS f d).V)
-        (chartRing B S hS (chartSpace B S hS X d.U).1 (chartSpace B S hS X d.U).2
+        (chartRing B S hS (chartSpace B S hS X d.U).obj (chartSpace B S hS X d.U).property
           (chartSpaceIdChartDiagram B S hS f d).U) := chartDiagramAlgebra B S hS f d
     ((modulePullback B S hS f).map u).val.app (op d.U) = 0 ↔
       LinearMap.lTensor
-          (chartRing B S hS (chartSpace B S hS X d.U).1 (chartSpace B S hS X d.U).2
+          (chartRing B S hS (chartSpace B S hS X d.U).obj (chartSpace B S hS X d.U).property
             (chartSpaceIdChartDiagram B S hS f d).U)
           (((etaleModulePullback B S hS (chartToSpace B S hS Y d.V)
               (isEtale_chartToSpace B S hS Y d.V)).map u).val.app
@@ -130,17 +130,17 @@ affine chart of the source.  The base ring of the tensor product, and with it th
 map on sections of `u`, stay in the chart-space reading; see the implementation notes of this
 file for why, and for why nothing is lost. -/
 theorem val_app_eq_zero_iff_lTensor_chartRing (f : X ⟶ Y)
-    {F G : Modules.{u, u} B S hS Y.1 Y.2} (hF : F.IsQuasicoherentOnSite)
+    {F G : Modules.{u, u} B S hS Y.obj Y.property} (hF : F.IsQuasicoherentOnSite)
     (hG : G.IsQuasicoherentOnSite) (u : F ⟶ G)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI : Algebra
-        (chartRing B S hS (chartSpace B S hS Y d.V).1 (chartSpace B S hS Y d.V).2
+        (chartRing B S hS (chartSpace B S hS Y d.V).obj (chartSpace B S hS Y d.V).property
           (chartSpaceIdChartDiagram B S hS f d).V)
-        (chartRing B S hS X.1 X.2 d.U) := chartDiagramAlgebra B S hS f d
+        (chartRing B S hS X.obj X.property d.U) := chartDiagramAlgebra B S hS f d
     ((modulePullback B S hS f).map u).val.app (op d.U) = 0 ↔
-      LinearMap.lTensor (chartRing B S hS X.1 X.2 d.U)
+      LinearMap.lTensor (chartRing B S hS X.obj X.property d.U)
           (((etaleModulePullback B S hS (chartToSpace B S hS Y d.V)
               (isEtale_chartToSpace B S hS Y d.V)).map u).val.app
             (op (chartSpaceIdChartDiagram B S hS f d).V)).hom = 0 :=

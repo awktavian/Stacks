@@ -98,17 +98,17 @@ theorem bijective_restrictFunctor_map_of_isZero_restrict {X : Scheme.{u}} (O O' 
       · exact hs.trans (map_zero _).symm
       · exact hB le_rfl _ _
     · intro t₀
-      let t : ToType (F.1.obj (op A)) := t₀
+      let t : ToType (F.obj.obj (op A)) := t₀
       let C : Bool → X.Opens := fun i => Bool.rec B A i
-      let d : ∀ i, ToType (F.1.obj (op (C i))) := fun i =>
-        Bool.rec (motive := fun i => ToType (F.1.obj (op (C i)))) 0 t i
-      have hd : TopCat.Presheaf.IsCompatible F.1 C d := by
+      let d : ∀ i, ToType (F.obj.obj (op (C i))) := fun i =>
+        Bool.rec (motive := fun i => ToType (F.obj.obj (op (C i)))) 0 t i
+      have hd : TopCat.Presheaf.IsCompatible F.obj C d := by
         intro i j
         cases i <;> cases j
         · exact hB inf_le_left _ _
         · exact hB inf_le_left _ _
         · exact hB inf_le_right _ _
-        · exact congrArg (fun φ : op A ⟶ op (A ⊓ A) => F.1.map φ t) (Subsingleton.elim _ _)
+        · exact congrArg (fun φ : op A ⟶ op (A ⊓ A) => F.obj.map φ t) (Subsingleton.elim _ _)
       obtain ⟨g, hg, -⟩ := F.existsUnique_gluing' C T
         (fun i => Bool.rec (motive := fun i => C i ⟶ T) (homOfLE hBT) (homOfLE hAT) i)
         (fun x hx => by
@@ -134,7 +134,7 @@ theorem isZero_restrict_of_eq_zero {X : Scheme.{u}} (O' : X.Opens) (Q : X.Module
   rw [IsZero.iff_id_eq_zero]
   refine Scheme.Modules.hom_ext _ _ fun W => ?_
   ext x
-  have hW : O'.ι ''ᵁ W ≤ O' := fun y ⟨w, _, hw⟩ => hw ▸ w.2
+  have hW : O'.ι ''ᵁ W ≤ O' := fun y ⟨w, _, hw⟩ => hw ▸ w.property
   exact (h _ hW _).trans (h _ hW _).symm
 
 end AlgebraicGeometry.Scheme.Modules
@@ -150,13 +150,13 @@ theorem bot_obj_schemeModules {X : Scheme.{u}} (M : X.Modules) (U : X.Opensᵒ�
 
 /-- An ideal sheaf is the unit ideal over an affine open disjoint from its support. -/
 theorem ideal_eq_top_of_disjoint_support {X : Scheme.{u}} (J : X.IdealSheafData)
-    (U : X.affineOpens) (hU : Disjoint (U.1 : Set X) J.support) : J.ideal U = ⊤ := by
+    (U : X.affineOpens) (hU : Disjoint (U.val : Set X) J.support) : J.ideal U = ⊤ := by
   by_contra hne
   rw [← PrimeSpectrum.zeroLocus_empty_iff_eq_top] at hne
-  obtain ⟨p, hp⟩ := Set.nonempty_iff_ne_empty.mpr hne
-  have hx : U.2.fromSpec p ∈ X.zeroLocus (U := U.1) (J.ideal U) ∩ U.1 := by
-    rw [← U.2.fromSpec_image_zeroLocus]; exact ⟨p, hp, rfl⟩
-  have hsupp : U.2.fromSpec p ∈ (J.support : Set X) ∩ U.1 := by
+  obtain ⟨p, hp⟩ := Set.ne_empty_iff_nonempty.mp hne
+  have hx : U.property.fromSpec p ∈ X.zeroLocus (U := U.val) (J.ideal U) ∩ U.val := by
+    rw [← U.property.fromSpec_image_zeroLocus]; exact ⟨p, hp, rfl⟩
+  have hsupp : U.property.fromSpec p ∈ (J.support : Set X) ∩ U.val := by
     rw [Scheme.IdealSheafData.coe_support_inter]; exact hx
   exact Set.disjoint_left.mp hU hsupp.2 hsupp.1
 
@@ -165,7 +165,7 @@ theorem ideal_eq_top_of_disjoint_support {X : Scheme.{u}} (J : X.IdealSheafData)
 theorem isZero_restrict_of_idealPowerMultiple_eq_bot {X : Scheme.{u}} (J : X.IdealSheafData)
     (n : ℕ) (Q : X.Modules) (h : idealPowerMultiple J n Q = ⊥) (O' : X.Opens)
     (hO' : Disjoint (O' : Set X) J.support) : IsZero (Q.restrict O'.ι) := by
-  have haff : ∀ U : X.affineOpens, U.1 ≤ O' → ∀ s : Γ(Q, U.1), s = 0 := by
+  have haff : ∀ U : X.affineOpens, U.val ≤ O' → ∀ s : Γ(Q, U.val), s = 0 := by
     intro U hUO s
     have hle := (idealPowerMultiple_le_iff J n Q ⊥).mp h.le U
     rw [bot_obj_schemeModules] at hle
@@ -177,11 +177,12 @@ theorem isZero_restrict_of_idealPowerMultiple_eq_bot {X : Scheme.{u}} (J : X.Ide
     exact hle hs
   refine Scheme.Modules.isZero_restrict_of_eq_zero O' Q fun V hV s => ?_
   let F : TopCat.Sheaf Ab.{u} X := ⟨Q.presheaf, Q.isSheaf⟩
-  refine F.eq_of_locally_eq' (fun U : {U : X.affineOpens // U.1 ≤ V} => U.1.1) V
-    (fun U => homOfLE U.2) (fun x hx => ?_) s 0 fun U => ?_
-  · obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+  refine F.eq_of_locally_eq' (fun U : {U : X.affineOpens // U.val ≤ V} => U.val.val) V
+    (fun U => homOfLE U.property) (fun x hx => ?_) s 0 fun U => ?_
+  · obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
     exact Opens.mem_iSup.mpr ⟨⟨⟨U, hU⟩, hUV⟩, hxU⟩
-  · exact (haff U.1 (U.2.trans hV) _).trans (haff U.1 (U.2.trans hV) _).symm
+  · exact (haff U.val (U.property.trans hV) _).trans (haff U.val (U.property.trans hV) _).symm
 
 /-- **Restriction of coherent adic systems to an open containing the support is fully
 faithful.** For coherent adic systems `P` and `Q` along `J` and an open `O` containing the

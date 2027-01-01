@@ -31,6 +31,8 @@ precomposition: `chartDiagramPullback_pullbackToGlobalFunctions`.
   function from `T` along `f`, pulled back along `h`, is its pullback along `h ≫ f`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.structureRingSheaf_isMulCommutative
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite Stacks.Cohomology.SiteModules
@@ -49,21 +51,21 @@ theorem modulePullback_map_globalSmul_of_chartDiagramPullback {X Y : AlgebraicSp
     (h : Y ⟶ X)
     (a : GlobalSectionRing (structureRingSheaf B S hS X))
     (b : GlobalSectionRing (structureRingSheaf B S hS Y))
-    (hab : ∀ d : ChartDiagram B S hS Y.1 X.1 h.hom,
-      chartDiagramPullback B S hS h d (a.1 (op d.V)) = b.1 (op d.U))
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (hab : ∀ d : ChartDiagram B S hS Y.obj X.obj h.hom,
+      chartDiagramPullback B S hS h d (a.val (op d.V)) = b.val (op d.U))
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS h).map (globalSmul _ a M) =
       globalSmul _ b ((modulePullback B S hS h).obj M) := by
   refine ((modulePullbackAdjunction B S hS h).homEquiv _ _).injective ?_
   refine (modulePushforwardHomEquiv B S hS h _ _).injective ?_
   refine ModuleFMap.ext B S hS (funext fun d => funext fun s => ?_)
-  show (modulePullbackHomFMap B S hS h M _ ((modulePullback B S hS h).map (globalSmul _ a M))).app
+  change (modulePullbackHomFMap B S hS h M _ ((modulePullback B S hS h).map (globalSmul _ a M))).app
       d s = (modulePullbackHomFMap B S hS h M _ (globalSmul _ b _)).app d s
   refine (modulePullbackHomFMap_app B S hS h M _ _ d s).trans
     (Eq.trans ?_ (modulePullbackHomFMap_app B S hS h M _ _ d s).symm)
   rw [modulePullbackUnitSection_eq_modulePullbackChartSection]
   refine (modulePullbackChartSection_map B S hS h M (globalSmul _ a M) d s).trans ?_
-  exact (modulePullbackChartSection_smul B S hS h M d (a.1 (op d.V)) s).trans
+  exact (modulePullbackChartSection_smul B S hS h M d (a.val (op d.V)) s).trans
     (congrArg (· • modulePullbackChartSection B S hS h M d s) (hab d))
 
 /-- **The pullback of a function from an affine object of the site, pulled back along a chart
@@ -72,20 +74,20 @@ diagram `d` over `h` the vertical pullback of the value of `f^♯r` on `d.V` is 
 `(h ≫ f)^♯r` on `d.U`: both are the pullback of `r` along `d.U ⟶ d.V ⟶ T`. -/
 theorem chartDiagramPullback_pullbackToGlobalFunctions {X Y : AlgebraicSpaces B S hS} (h : Y ⟶ X)
     (T : BigFppfOver B S hS) (f : X ⟶ schemeSpace T)
-    (r : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) (d : ChartDiagram B S hS Y.1 X.1 h.hom) :
-    chartDiagramPullback B S hS h d ((pullbackToGlobalFunctions B S hS X T f r).1 (op d.V)) =
-      (pullbackToGlobalFunctions B S hS Y T (h ≫ f) r).1 (op d.U) := by
-  have key : d.g ≫ yoneda.preimage (d.V.1.hom ≫ f.hom) =
-      yoneda.preimage (d.U.1.hom ≫ (h ≫ f).hom) := by
+    (r : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) (d : ChartDiagram B S hS Y.obj X.obj h.hom) :
+    chartDiagramPullback B S hS h d ((pullbackToGlobalFunctions B S hS X T f r).val (op d.V)) =
+      (pullbackToGlobalFunctions B S hS Y T (h ≫ f) r).val (op d.U) := by
+  have key : d.g ≫ yoneda.preimage (d.V.obj.hom ≫ f.hom) =
+      yoneda.preimage (d.U.obj.hom ≫ (h ≫ f).hom) := by
     apply yoneda.map_injective
     rw [Functor.map_comp, Functor.map_preimage, Functor.map_preimage]
-    show yoneda.map d.g ≫ d.V.1.hom ≫ f.hom = d.U.1.hom ≫ h.hom ≫ f.hom
+    change yoneda.map d.g ≫ d.V.obj.hom ≫ f.hom = d.U.obj.hom ≫ h.hom ≫ f.hom
     rw [← Category.assoc, ← d.comm, Category.assoc]
-  show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op).hom
+  change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op).hom
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (yoneda.preimage (d.V.1.hom ≫ f.hom))).op).hom r) =
+        (yoneda.preimage (d.V.obj.hom ≫ f.hom))).op).hom r) =
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (yoneda.preimage (d.U.1.hom ≫ (h ≫ f).hom))).op).hom r
+      (yoneda.preimage (d.U.obj.hom ≫ (h ≫ f).hom))).op).hom r
   rw [← key, Functor.map_comp, op_comp, Functor.map_comp]
   rfl
 

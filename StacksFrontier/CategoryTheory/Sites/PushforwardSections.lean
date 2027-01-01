@@ -636,7 +636,7 @@ lemma pushforwardSectionsEquivAux_apply
     (P : TwoFibreProductOver (Over.forget (p𝒴.obj Y)) p𝒳 p𝒴 D.sliceMor f) :
     ((Presheaf.globalSectionsEquivSections
         ((TwoFibreProductOver.snd (Over.forget (p𝒴.obj Y)) p𝒳 p𝒴 D.sliceMor f).op ⋙ ℱ))
-      (pushforwardSectionsEquivAux p𝒳 p𝒴 f h𝒴 hf D ℱ s)).1 (op P) =
+      (pushforwardSectionsEquivAux p𝒳 p𝒴 f h𝒴 hf D ℱ s)).val (op P) =
       (f.op.ranCounit.app ℱ).app (op P.y)
         ((f.op.ran.obj ℱ).map (P.iso.inv ≫ D.cone P.x).op s) := by
   have hπ := Functor.ranObjObjIsoLimit_hom_π f.op ℱ (op Y)
@@ -679,7 +679,7 @@ lemma pushforwardSectionsEquivAux_naturality
       D.sliceMor f).op.whiskerLeft η).app P
       ((Presheaf.globalSectionsEquivSections
         ((TwoFibreProductOver.snd (Over.forget (p𝒴.obj Y)) p𝒳 p𝒴 D.sliceMor f).op ⋙ ℱ)
-        (pushforwardSectionsEquivAux p𝒳 p𝒴 f h𝒴 hf D ℱ s)).1 P)
+        (pushforwardSectionsEquivAux p𝒳 p𝒴 f h𝒴 hf D ℱ s)).val P)
   rw [pushforwardSectionsEquivAux_apply]
   have hRanVal :
       (f.op.ran.obj 𝒢).map (P.unop.iso.inv ≫ D.cone P.unop.x).op
@@ -708,7 +708,7 @@ public noncomputable def pushforwardSectionsEquiv
     (hf : f ⋙ p𝒴 = p𝒳) (c : p𝒴.ChoiceOfPullbacks)
     {V : 𝒞} (y : p𝒴.Fiber V) (ℱ : 𝒳ᵒᵖ ⥤ Type w)
     [∀ (G : 𝒳ᵒᵖ ⥤ Type w), f.op.HasPointwiseRightKanExtension G] :
-    (f.op.ran.obj ℱ).obj (op y.1) ≃
+    (f.op.ran.obj ℱ).obj (op y.val) ≃
       Presheaf.globalSections
         ((TwoFibreProductOver.snd (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f).op ⋙ ℱ) := by
   obtain ⟨y₀, rfl⟩ := y
@@ -724,11 +724,11 @@ public theorem pushforwardSectionsEquiv_apply
     (hf : f ⋙ p𝒴 = p𝒳) (c : p𝒴.ChoiceOfPullbacks)
     {V : 𝒞} (y : p𝒴.Fiber V) (ℱ : 𝒳ᵒᵖ ⥤ Type w)
     [∀ (G : 𝒳ᵒᵖ ⥤ Type w), f.op.HasPointwiseRightKanExtension G]
-    (s : (f.op.ran.obj ℱ).obj (op y.1))
+    (s : (f.op.ran.obj ℱ).obj (op y.val))
     (P : TwoFibreProductOver (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f) :
     ((Presheaf.globalSectionsEquivSections
         ((TwoFibreProductOver.snd (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f).op ⋙ ℱ))
-      (pushforwardSectionsEquiv p𝒳 p𝒴 f h𝒴 hf c y ℱ s)).1 (op P) =
+      (pushforwardSectionsEquiv p𝒳 p𝒴 f h𝒴 hf c y ℱ s)).val (op P) =
       (f.op.ranCounit.app ℱ).app (op P.y)
         ((f.op.ran.obj ℱ).map (P.iso.inv ≫ c.map P.x.hom y).op s) := by
   obtain ⟨y₀, rfl⟩ := y
@@ -742,9 +742,9 @@ public theorem pushforwardSectionsEquiv_naturality
     (hf : f ⋙ p𝒴 = p𝒳) (c : p𝒴.ChoiceOfPullbacks)
     {V : 𝒞} (y : p𝒴.Fiber V) (ℱ 𝒢 : 𝒳ᵒᵖ ⥤ Type w)
     [∀ (G : 𝒳ᵒᵖ ⥤ Type w), f.op.HasPointwiseRightKanExtension G]
-    (η : ℱ ⟶ 𝒢) (s : (f.op.ran.obj ℱ).obj (op y.1)) :
+    (η : ℱ ⟶ 𝒢) (s : (f.op.ran.obj ℱ).obj (op y.val)) :
     pushforwardSectionsEquiv p𝒳 p𝒴 f h𝒴 hf c y 𝒢
-        (((f.op.ran.map η).app (op y.1)) s) =
+        (((f.op.ran.map η).app (op y.val)) s) =
       (pushforwardSectionsEquiv p𝒳 p𝒴 f h𝒴 hf c y ℱ s) ≫
         Functor.whiskerLeft
           (TwoFibreProductOver.snd (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f).op η := by

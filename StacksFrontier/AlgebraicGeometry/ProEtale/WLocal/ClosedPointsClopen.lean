@@ -75,16 +75,16 @@ lemma isClopen_preimage_closedPoints_of_isConstructible
       WLocalSpace.isClosed_closedPoints.isClosed_constructibleTopology
   have : T1Space (closedPoints X) := ⟨fun x => by
     refine (isClosed_induced_iff).2 ⟨{(x : X)},
-      mem_closedPoints_iff.mp x.2, ?_⟩
+      mem_closedPoints_iff.mp x.property, ?_⟩
     ext y
     simp [Subtype.ext_iff]⟩
   have hval : IsSpectralMap (Subtype.val : closedPoints X → X) :=
     (IsRetrocompact_iff_isSpectralMap_subtypeVal).mp fun U hUcompact hUopen => by
       simpa [Set.inter_comm] using hUcompact.inter_right WLocalSpace.isClosed_closedPoints
   have hcons : Topology.IsConstructible ((Subtype.val : closedPoints X → X) ⁻¹' s) :=
-    hs.preimage continuous_subtype_val fun U hUopen hUcompact =>
+    hs.preimage continuous_subtypeVal fun U hUopen hUcompact =>
       (hval.isCompact_preimage_of_isOpen hUopen hUcompact.isCompact).isRetrocompact
-        (hUopen.preimage continuous_subtype_val)
+        (hUopen.preimage continuous_subtypeVal)
   have hgen (t : Set (closedPoints X)) : StableUnderGeneralization t :=
     fun _ _ hxy hx => by rwa [hxy.eq]
   exact ⟨isOpen_compl_iff.mp (hcons.compl.isOpen_of_stableUnderGeneralization (hgen _)),
@@ -98,17 +98,17 @@ noncomputable def closedPointsHomeoConnectedComponents
   letI : SpectralSpace (closedPoints X) :=
     spectralSpace_of_isClosed_constructibleTopology _
       WLocalSpace.isClosed_closedPoints.isClosed_constructibleTopology
-  have huniq : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.1 := by
+  have huniq : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.val := by
     intro x
     obtain ⟨c, ⟨hc, hxc⟩, hunique⟩ :=
       WLocalSpace.existsUnique_closedPoint_specializes x
-    exact ⟨⟨c, hc⟩, hxc, fun c' hc' => Subtype.ext (hunique c'.1 ⟨c'.2, hc'⟩)⟩
+    exact ⟨⟨c, hc⟩, hxc, fun c' hc' => Subtype.ext (hunique c'.val ⟨c'.property, hc'⟩)⟩
   have hbij :=
     closedPoints_to_connectedComponents_bijective_of_unique_specialization
       WLocalSpace.isClosed_closedPoints huniq
   letI : T2Space (ConnectedComponents X) := (connectedComponents_isProfinite X).1
   exact (isHomeomorph_iff_continuous_bijective.mpr
-    ⟨ConnectedComponents.continuous_coe.comp continuous_subtype_val, hbij⟩).homeomorph
+    ⟨ConnectedComponents.continuous_coe.comp continuous_subtypeVal, hbij⟩).homeomorph
 
 /-- A point of a w-local space lies in the lift of a clopen subset `S` of the closed points
 exactly when its closed specialization lies in `S`. -/
@@ -116,7 +116,7 @@ theorem mem_closedPointsClopenLift_iff
     {X : Type*} [TopologicalSpace X] [WLocalSpace X]
     (S : Clopens (closedPoints X)) (x : X) :
     x ∈ closedPointsClopenLift S ↔
-      ∃ c : closedPoints X, Specializes x c.1 ∧ c ∈ S :=
+      ∃ c : closedPoints X, Specializes x c.val ∧ c ∈ S :=
   mem_closedPointsClopenLift_iff_specialization S x
 
 end AlgebraicGeometry.ProEtale

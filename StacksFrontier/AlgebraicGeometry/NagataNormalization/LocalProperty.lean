@@ -125,7 +125,7 @@ variable {P : (R : Type u) → [CommRing R] → Prop} {X : Scheme.{u}}
 private theorem exists_affineOpenCover_of_isLocally (P : (R : Type u) → [CommRing R] → Prop)
     (X : Scheme.{u}) (hX : IsLocally P X) :
     ∃ (ι : Type u) (U : ι → X.affineOpens),
-      IsOpenCover (fun i ↦ (U i : X.Opens)) ∧ ∀ i, P Γ(X, (U i).1) := by
+      IsOpenCover (fun i ↦ (U i : X.Opens)) ∧ ∀ i, P Γ(X, (U i).val) := by
   classical
   choose U hUmem hUP using hX
   exact ⟨X, U, top_le_iff.mp fun x _ => Opens.mem_iSup.mpr ⟨x, hUmem x⟩, hUP⟩
@@ -133,25 +133,25 @@ private theorem exists_affineOpenCover_of_isLocally (P : (R : Type u) → [CommR
 /-- On a scheme locally satisfying a local property `P` of commutative rings, the ring of
 sections over *every* affine open satisfies `P`. -/
 theorem IsLocally.forall_affineOpens (hP : CommRing.PropertyIsLocal P) (hX : IsLocally P X)
-    (V : X.affineOpens) : P Γ(X, V.1) := by
+    (V : X.affineOpens) : P Γ(X, V.val) := by
   obtain ⟨ι, U, hcover, hUP⟩ := exists_affineOpenCover_of_isLocally P X hX
   induction V using of_affine_open_cover U hcover.iSup_eq_top with
   | basicOpen W f hW =>
-    have := W.2.isLocalization_basicOpen f
+    have := W.property.isLocalization_basicOpen f
     exact hP.localizationAwayPreserves f Γ(X, X.basicOpen f) hW
   | openCover W s hs h =>
-    refine hP.ofLocalizationSpan (ι := {x // x ∈ s}) (fun g => g.1) (by simpa using hs) ?_
+    refine hP.ofLocalizationSpan (ι := {x // x ∈ s}) (fun g => g.val) (by simpa using hs) ?_
     intro g
-    have := W.2.isLocalization_basicOpen g.1
-    exact hP.of_ringEquiv (IsLocalization.algEquiv (Submonoid.powers g.1)
-      Γ(X, X.basicOpen g.1) (Localization.Away g.1)).toRingEquiv (h g)
+    have := W.property.isLocalization_basicOpen g.val
+    exact hP.of_ringEquiv (IsLocalization.algEquiv (Submonoid.powers g.val)
+      Γ(X, X.basicOpen g.val) (Localization.Away g.val)).toRingEquiv (h g)
   | hU i => exact hUP i
 
 /-- **Stacks Project, Tag 01OR (part (1) iff part (2)).** A scheme locally satisfies a local ring
 property precisely when the ring of sections over every affine open satisfies it. -/
 @[stacks 01OR "part (1) iff part (2)"]
 theorem isLocally_iff_forall_affineOpens (hP : CommRing.PropertyIsLocal P) (X : Scheme.{u}) :
-    IsLocally P X ↔ ∀ U : X.affineOpens, P Γ(X, U.1) := by
+    IsLocally P X ↔ ∀ U : X.affineOpens, P Γ(X, U.val) := by
   refine ⟨fun hX => hX.forall_affineOpens hP, fun h x => ?_⟩
   obtain ⟨W, hW, hxW, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top x)
   exact ⟨⟨W, hW⟩, hxW, h ⟨W, hW⟩⟩
@@ -164,7 +164,7 @@ theorem isLocally_iff_exists_affineOpenCover (P : (R : Type u) → [CommRing R] 
     (X : Scheme.{u}) :
     IsLocally P X ↔
       ∃ (ι : Type u) (U : ι → X.affineOpens),
-        IsOpenCover (fun i ↦ (U i : X.Opens)) ∧ ∀ i, P Γ(X, (U i).1) := by
+        IsOpenCover (fun i ↦ (U i : X.Opens)) ∧ ∀ i, P Γ(X, (U i).val) := by
   refine ⟨exists_affineOpenCover_of_isLocally P X, ?_⟩
   rintro ⟨ι, U, hcover, hU⟩ x
   obtain ⟨i, hxi⟩ := hcover.exists_mem x
@@ -177,8 +177,8 @@ theorem isLocally_open (hP : CommRing.PropertyIsLocal P) (X : Scheme.{u}) (hX : 
     (U : X.Opens) : IsLocally P U.toScheme := by
   rw [isLocally_iff_forall_affineOpens hP]
   intro V
-  exact hP.of_ringEquiv (U.ι.appIso V.1).commRingCatIsoToRingEquiv
-    (hX.forall_affineOpens hP ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion U.ι⟩)
+  exact hP.of_ringEquiv (U.ι.appIso V.val).commRingCatIsoToRingEquiv
+    (hX.forall_affineOpens hP ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion U.ι⟩)
 
 /-- **Stacks Project, Tag 01OR (part (1) iff part (4)).** A scheme locally satisfies a local ring
 property precisely when it has an open cover by open subschemes locally satisfying the
@@ -193,7 +193,8 @@ theorem isLocally_iff_exists_openCover (hP : CommRing.PropertyIsLocal P) (X : Sc
   rintro ⟨ι, U, hcover, hU⟩ x
   obtain ⟨i, hxi⟩ := hcover.exists_mem x
   obtain ⟨V, hxV, hPV⟩ := hU i ⟨x, hxi⟩
-  exact ⟨⟨(U i).ι ''ᵁ V.1, V.2.image_of_isOpenImmersion (U i).ι⟩, ⟨⟨x, hxi⟩, hxV, rfl⟩, hPV⟩
+  exact ⟨⟨(U i).ι ''ᵁ V.val, V.property.image_of_isOpenImmersion (U i).ι⟩,
+      ⟨⟨x, hxi⟩, hxV, rfl⟩, hPV⟩
 
 end AlgebraicGeometry
 

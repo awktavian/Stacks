@@ -73,8 +73,8 @@ end SmallEtale
 
 section EtaleSite
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type r) [Ring Λ] [Finite Λ]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type r) [Ring Λ] [Finite Λ]
 
 /-- **`ℱ_ρ` through Tag 0DV5 (3) on Mathlib's small étale site.** The sheaf
 `AlgebraicGeometry.representationSheaf` is built on the site of Stacks 021B and then moved to
@@ -85,32 +85,33 @@ def representationSheafIsoEtaleSite :
     representationSheaf B X x Λ ≅
       (finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x Λ).inverse ⋙
         ObjectProperty.ι _ ⋙
-        sheafCompose X.1.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ) :=
+        sheafCompose X.obj.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ) :=
   letI := Stacks.EtaleCohomology.moduleCat_hasLimitsOfSize.{u, u, r, u + 1} Λ
   letI := Stacks.EtaleCohomology.moduleCat_hasLimitsOfSize.{u, u, r, max (u + 1) r} Λ
   Functor.isoWhiskerLeft ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙
       ObjectProperty.ι _)
-    (SmallEtale.sheafEquivSheafComposeIso B X.1 X.2 (ModuleCat.uliftFunctor.{r, u + 1} Λ)).symm
+    (SmallEtale.sheafEquivSheafComposeIso B X.obj X.property
+        (ModuleCat.uliftFunctor.{r, u + 1} Λ)).symm
 
 /-- **Global sections of `ℱ_ρ` are the invariants of `ρ`.** For a connected scheme `X` with a
 geometric point `x` and a finite ring `Λ`, `Γ(X, ℱ_ρ) ≅ M^{π₁(X, x)}` as `Λ`-modules, naturally in
 the finite `Λ`-module `M` with its continuous action `ρ` (the invariants lifted to the coefficient
 universe of `ℱ_ρ`). -/
 def representationSheafGlobalSectionsIso :
-    representationSheaf B X x Λ ⋙ Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, r} Λ X.1 ≅
-      finiteTypeContinuousModuleInvariants Λ (EtaleFundamentalGroup X.1 x) ⋙
+    representationSheaf B X x Λ ⋙ Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, r} Λ X.obj ≅
+      finiteTypeContinuousModuleInvariants Λ (EtaleFundamentalGroup X.obj x) ⋙
         ModuleCat.uliftFunctor.{r, u + 1} Λ :=
   letI := Stacks.EtaleCohomology.moduleCat_hasLimitsOfSize.{u, u, r, max (u + 1) r} Λ
   Functor.isoWhiskerLeft (representationSheaf B X x Λ)
-      (Sheaf.ΓNatIsoSheafSections X.1.smallEtaleTopology (ModuleCat.{max (u + 1) r} Λ)
-        (SmallEtale.isTerminal_toEtaleSite_final B X.1 X.2)) ≪≫
+      (Sheaf.ΓNatIsoSheafSections X.obj.smallEtaleTopology (ModuleCat.{max (u + 1) r} Λ)
+        (SmallEtale.isTerminal_toEtaleSite_final B X.obj X.property)) ≪≫
     Functor.isoWhiskerLeft ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙
         ObjectProperty.ι _ ⋙
-        sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.uliftFunctor.{r, u + 1} Λ))
+        sheafCompose (SmallEtale.topology B X.obj X.property) (ModuleCat.uliftFunctor.{r, u + 1} Λ))
       (Functor.isoWhiskerRight
-        (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{max (u + 1) r} Λ)).unitIso
-        ((sheafSections (SmallEtale.topology B X.1 X.2) (ModuleCat.{max (u + 1) r} Λ)).obj
-          (op (SmallEtale.final B X.1 X.2)))).symm ≪≫
+        (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ)).unitIso
+        ((sheafSections (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)).obj
+          (op (SmallEtale.final B X.obj X.property)))).symm ≪≫
     (Functor.isoWhiskerRight
       (Functor.isoWhiskerLeft (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse
         (finiteTypeLocallyConstantModuleSheafSectionsIsoInvariants B X x Λ).symm ≪≫
@@ -123,23 +124,23 @@ end EtaleSite
 
 section Pullback
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (g : Y ⟶ X) [ConnectedSpace X.1]
-  [ConnectedSpace Y.1] (Λ : Type r) [Ring Λ] [Finite Λ] (y : GeometricPoint Y.1)
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (g : Y ⟶ X) [ConnectedSpace X.obj]
+  [ConnectedSpace Y.obj] (Λ : Type r) [Ring Λ] [Finite Λ] (y : GeometricPoint Y.obj)
 
 /-- Inverse image along a morphism of schemes commutes with raising the module universe, as an
 isomorphism of functors on the sheaves of `Λ`-modules of Mathlib's small étale site. -/
 def etaleModuleInverseImageUliftIso :
-    sheafCompose X.1.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
+    sheafCompose X.obj.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
         Stacks.EtaleCohomology.etaleModuleInverseImage.{u, r} Λ g.hom ≅
       (Stacks.EtaleCohomology.smallEtaleBaseChange g.hom).sheafPullback (ModuleCat.{u + 1} Λ)
-          X.1.smallEtaleTopology Y.1.smallEtaleTopology ⋙
-        sheafCompose Y.1.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ) :=
-  letI : ∀ Z : (Y.1.Etale)ᵒᵖ, PreservesColimitsOfShape
+          X.obj.smallEtaleTopology Y.obj.smallEtaleTopology ⋙
+        sheafCompose Y.obj.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ) :=
+  letI : ∀ Z : (Y.obj.Etale)ᵒᵖ, PreservesColimitsOfShape
       (CostructuredArrow (Stacks.EtaleCohomology.smallEtaleBaseChange g.hom).op Z)
       (ModuleCat.uliftFunctor.{r, u + 1} Λ) :=
     preservesColimitsOfShape_costructuredArrow_moduleUliftFunctor.{r} g.hom Λ
   (Stacks.EtaleCohomology.smallEtaleBaseChange g.hom).sheafPullbackSheafComposeNatIso
-    (ModuleCat.{u + 1} Λ) X.1.smallEtaleTopology Y.1.smallEtaleTopology
+    (ModuleCat.{u + 1} Λ) X.obj.smallEtaleTopology Y.obj.smallEtaleTopology
     (ModuleCat.uliftFunctor.{r, u + 1} Λ)
 
 /-- **Inverse image of `ℱ_ρ` is `ℱ` of the restricted representation** (Tag 0DV6). For a
@@ -163,7 +164,7 @@ def representationSheafPullbackIso :
           (nonempty_finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite_pullbackIso
             B g Λ y)))
       (ObjectProperty.ι _ ⋙
-        sheafCompose Y.1.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ)) ≪≫
+        sheafCompose Y.obj.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ)) ≪≫
     Functor.isoWhiskerLeft (finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap g.hom y))
       (representationSheafIsoEtaleSite B Y y Λ).symm
 
@@ -174,9 +175,9 @@ geometric point `y` of `Y`, the global sections of the inverse image of `ℱ_ρ`
 def representationSheafPullbackGlobalSectionsIso :
     representationSheaf B X (y.map g.hom) Λ ⋙
         Stacks.EtaleCohomology.etaleModuleInverseImage.{u, r} Λ g.hom ⋙
-        Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, r} Λ Y.1 ≅
+        Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, r} Λ Y.obj ≅
       finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap g.hom y) ⋙
-        finiteTypeContinuousModuleInvariants Λ (EtaleFundamentalGroup Y.1 y) ⋙
+        finiteTypeContinuousModuleInvariants Λ (EtaleFundamentalGroup Y.obj y) ⋙
         ModuleCat.uliftFunctor.{r, u + 1} Λ :=
   Functor.isoWhiskerRight (representationSheafPullbackIso B g Λ y) _ ≪≫
     Functor.isoWhiskerLeft (finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap g.hom y))
@@ -186,8 +187,8 @@ end Pullback
 
 section Geometric
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (Λ : Type r) [Ring Λ]
-  [Finite Λ] {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (Λ : Type r) [Ring Λ]
+  [Finite Λ] {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K]
   [Algebra k K] (hK : B.Contains (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
   [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
   (y : GeometricPoint (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))

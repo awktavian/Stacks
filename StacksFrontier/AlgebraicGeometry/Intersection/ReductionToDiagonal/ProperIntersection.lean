@@ -177,18 +177,18 @@ theorem intersectProperly_exteriorProduct_diagonalCycle (k : Type u) [Field k] {
     (f : X ⟶ Spec (.of k)) [IsVariety k f] (r s : ℕ)
     (α : CycleGroup (fieldChowSituation k) f (r : ℤ))
     (β : CycleGroup (fieldChowSituation k) f (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) :
+    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val) :
     AlgebraicCycle.IntersectProperly
-      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1
+      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val
       (diagonalCycle f) := by
   classical
   have hemb : Topology.IsEmbedding ⇑(pullback.diagonal f) :=
     (pullback.diagonal f).isClosedEmbedding.isEmbedding
   have hfst : ∀ x : X, (pullback.fst f f) ((pullback.diagonal f) x) = x := fun x => by
-    show (pullback.diagonal f ≫ pullback.fst f f) x = x
+    change (pullback.diagonal f ≫ pullback.fst f f) x = x
     rw [pullback.diagonal_fst]; rfl
   have hsnd : ∀ x : X, (pullback.snd f f) ((pullback.diagonal f) x) = x := fun x => by
-    show (pullback.diagonal f ≫ pullback.snd f f) x = x
+    change (pullback.diagonal f ≫ pullback.snd f f) x = x
     rw [pullback.diagonal_snd]; rfl
   intro W V hW hV
   set z := W.isIrreducible.genericPoint
@@ -204,10 +204,10 @@ theorem intersectProperly_exteriorProduct_diagonalCycle (k : Type u) [Field k] {
       topologicalKrullDim X := by
     rw [hVset]
     exact ((homeoRange hemb).isHomeomorph.topologicalKrullDim_eq).symm
-  have hcoeff : α.1 v * β.1 w *
+  have hcoeff : α.val v * β.val w *
       exteriorProductWeight (fieldChowSituation k) f f ((r : ℤ) + (s : ℤ)) v w z ≠ 0 := hW
-  have hα : α.1 v ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hcoeff)
-  have hβ : β.1 w ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hcoeff)
+  have hα : α.val v ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hcoeff)
+  have hβ : β.val w ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hcoeff)
   have hgenv : Cv.isIrreducible.genericPoint = v :=
     (Cv.isIrreducible.isGenericPoint_genericPoint Cv.isClosed).eq
       (show IsGenericPoint v (Cv : Set X) from rfl)
@@ -218,16 +218,18 @@ theorem intersectProperly_exteriorProduct_diagonalCycle (k : Type u) [Field k] {
   rw [AlgebraicGeometry.intersectProperly_iff] at hproper
   have hdimv : topologicalKrullDim (Cv : Set X) = (r : WithBot ℕ∞) :=
     topologicalKrullDim_closure_singleton_of_relativeDimension_eq k f v r
-      ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) f (r : ℤ) α.1).1 α.2 v hα)
+      ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) f (r : ℤ) α.val).1
+          α.property v hα)
   have hdimw : topologicalKrullDim (Cw : Set X) = (s : WithBot ℕ∞) :=
     topologicalKrullDim_closure_singleton_of_relativeDimension_eq k f w s
-      ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) f (s : ℤ) β.1).1 β.2 w hβ)
+      ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) f (s : ℤ) β.val).1
+          β.property w hβ)
   have hdimW : topologicalKrullDim (W : Set (pullback f f : Scheme.{u})) =
       (r : WithBot ℕ∞) + (s : WithBot ℕ∞) := by
     have hrs := (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k)
       (pullback.fst f f ≫ f) ((r : ℤ) + (s : ℤ))
-      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).1).1
-      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).2 z hW
+      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).val).1
+      (exteriorProduct (fieldChowSituation k) f f (r : ℤ) (s : ℤ) α β).property z hW
     rw [coe_eq_closure_genericPoint W]
     exact_mod_cast topologicalKrullDim_closure_singleton_of_relativeDimension_eq k
       (pullback.fst f f ≫ f) z (r + s) (by rw [hrs]; push_cast; rfl)

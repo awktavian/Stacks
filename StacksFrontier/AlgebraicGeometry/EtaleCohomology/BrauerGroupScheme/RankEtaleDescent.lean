@@ -138,19 +138,19 @@ def localGeneratorsDataNonempty {M : ModuleSheaf S}
     (q : _root_.SheafOfModules.LocalGeneratorsData.{u} M) :
     _root_.SheafOfModules.LocalGeneratorsData.{u} M where
   I := {i : q.I // Nonempty ↥(q.X i)}
-  X i := q.X i.1
+  X i := q.X i.val
   coversTop := by
     refine (Opens.coversTop_iff _ _).2 (top_le_iff.mp fun x _ ↦ ?_)
     obtain ⟨i, hi⟩ := ((Opens.coversTop_iff _ q.X).mp q.coversTop).exists_mem x
     exact Opens.mem_iSup.mpr ⟨⟨i, ⟨⟨x, hi⟩⟩⟩, hi⟩
-  generators i := q.generators i.1
+  generators i := q.generators i.val
 
 /-- Restricting a locally free local-generator presentation to its members with a point leaves
 it locally free: the generating sections of a surviving member are those of that member. -/
 theorem isLocallyFreeData_localGeneratorsDataNonempty {M : ModuleSheaf S}
     (q : _root_.SheafOfModules.LocalGeneratorsData.{u} M) (hq : q.IsLocallyFreeData) :
     (localGeneratorsDataNonempty q).IsLocallyFreeData :=
-  ⟨fun i ↦ hq.isIso i.1⟩
+  by constructor; exact fun i ↦ hq.isIso i.val
 
 /-- **A sheaf of modules with a locally free presentation whose inhabited members all have index
 type of cardinality `r` is finite locally free of rank `r`.** The members with no point are
@@ -162,8 +162,9 @@ theorem isFiniteLocallyFreeOfRank_of_mk_generators_eq {M : ModuleSheaf S}
       Cardinal.mk (q.generators i).I = (r : Cardinal.{u})) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank (C := Opens S)
       (J := Opens.grothendieckTopology S) M r :=
-  ⟨localGeneratorsDataNonempty q, isLocallyFreeData_localGeneratorsDataNonempty q hq,
-    fun i ↦ Cardinal.mk_eq_nat_iff.mp (hrk i.1 i.2.some.1 i.2.some.2)⟩
+  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.mk.{u, u, u}
+    ⟨localGeneratorsDataNonempty q, isLocallyFreeData_localGeneratorsDataNonempty q hq,
+      fun i ↦ Cardinal.mk_eq_nat_iff.mp (hrk i.val i.property.some.val i.property.some.property)⟩
 
 /-- **Finite local freeness descends along an étale covering from finite local freeness of a
 given rank**: the rank is forgotten member by member, and Tag 05B2 applies in the form

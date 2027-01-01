@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.GroupoidPresentation
 public import StacksFrontier.AlgebraicGeometry.Stacks.SelfIntersectionAlgebraicSpace
 public import StacksFrontier.AlgebraicGeometry.Stacks.SelfIntersectionSmoothPresentation
 public import StacksFrontier.AlgebraicGeometry.Stacks.SelfIntersectionSmoothProjections
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Every algebraic stack has a presentation (Stacks 04T3)
@@ -137,7 +138,7 @@ noncomputable def isTerminal_baseSpace (B : BigFppfSite.{u}) (S : Scheme.{u})
   have hT : IsTerminal (yoneda.obj (⊤_ (BigFppfOver B S hS))) :=
     terminalIsTerminal.isTerminalObj yoneda
   haveI : ∀ A : AlgebraicSpaces B S hS, Unique (A ⟶ baseSpace B S hS) := fun A =>
-    { default := ObjectProperty.homMk (hT.from A.1)
+    { default := ObjectProperty.homMk (hT.from A.obj)
       uniq := fun _ => ObjectProperty.hom_ext _ (hT.hom_ext _ _) }
   IsTerminal.ofUnique _
 

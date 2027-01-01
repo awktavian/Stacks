@@ -19,6 +19,9 @@ flat over `T`, we obtain a short exact sequence
 with an extension of scalars is, on underlying sheaves of abelian groups, tensoring its
 restriction to `f⁻¹O_ℬ` with `f⁻¹𝒥` (`Stacks.FlatChangeOfRings.cancelExtendScalarsTensorSheafIso`).
 Restriction of scalars is exact, and over `f⁻¹O_ℬ` Stacks 03EX applies to the flat third term.
+The pullback sheafifies with the sealed `Stacks.SheafOfModules.Tensor.sheafification` and
+`Stacks.FlatChangeOfRings.extendScalars` with Mathlib's sheafification; the two are compared by
+`Stacks.Sheaves.RingedToposModules.extendScalarsFSharpIsoChangeOfRings`.
 
 ## Main results
 
@@ -39,7 +42,7 @@ Restriction of scalars is exact, and over `f⁻¹O_ℬ` Stacks 03EX applies to t
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.SheafOfModules.Tensor (ringSheaf sheafTensor)
 
 universe v u w vS uS wS vS' uS' wS'
@@ -74,7 +77,9 @@ noncomputable def tensorExtendScalarsToSheafIso (φ : O₁ ⟶ O₂)
   Stacks.FlatChangeOfRings.tensorBaseChangeSheafIso φ G ≪≫
     Functor.isoWhiskerRight
       (Functor.isoWhiskerLeft (SheafOfModules.forget (ringSheaf O₂))
-        (Stacks.FlatChangeOfRings.tensorRightExtendScalarsIso φ G))
+          (Stacks.FlatChangeOfRings.tensorRightExtendScalarsIso φ G) ≪≫
+        (Stacks.FlatChangeOfRings.sheafTensorFlipObjIso O₂
+          ((Stacks.FlatChangeOfRings.extendScalars φ).obj G)).symm)
       (SheafOfModules.toSheaf (ringSheaf O₂))
 
 /-- **Stacks 03EX along a change of rings.** For `φ : O₁ ⟶ O₂`, tensoring a short exact sequence
@@ -131,8 +136,8 @@ end ExtendScalars
 
 section BaseIdeal
 
-variable {X : RingedTopos.{v, u, w}} {S : RingedTopos.{vS, uS, wS}}
-  {S' : RingedTopos.{vS', uS', wS'}}
+variable {X : RingedSite.{u, v, w}} {S : RingedSite.{uS, vS, wS}}
+  {S' : RingedSite.{uS', vS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -151,7 +156,10 @@ over the base. For a short exact sequence `0 ⟶ 𝒦 ⟶ ℱ ⟶ 𝒬 ⟶ 0` of
 `f⁻¹O_ℬ`, tensoring with the pullback `f^*𝒥` of the ideal of the thickening `t` of the base gives a
 short exact sequence: `f^*𝒥` is the extension of scalars of `f⁻¹𝒥` along `f^♯`, so this is
 Stacks 03EX over `f⁻¹O_ℬ`
-(`Deformation.ToposThickening.shortExact_map_sheafTensorFlipObj_extendScalars`). -/
+(`Deformation.ToposThickening.shortExact_map_sheafTensorFlipObj_extendScalars`), read through
+the comparison `Stacks.Sheaves.RingedToposModules.extendScalarsFSharpIsoChangeOfRings` of the
+sealed sheafification the pullback ends with and Mathlib's, which
+`Stacks.FlatChangeOfRings.extendScalars` ends with. -/
 theorem shortExact_map_baseIdealTensor_of_isFlat
     (Sc : ShortComplex (SheafOfModules.{w} (ringSheaf X.O))) (hSc : Sc.ShortExact)
     (hflat : AlgebraicGeometry.SheafOfModules.IsFlat
@@ -159,10 +167,17 @@ theorem shortExact_map_baseIdealTensor_of_isFlat
         ((sheafCompose X.J (forget₂ CommRingCat.{w} RingCat.{w})).map
           f.fSharpInverseImage)).obj Sc.X₃)) :
     (Sc.map (baseIdealTensor t f ht)).ShortExact :=
-  shortExact_map_sheafTensorFlipObj_extendScalars
-    (Stacks.Sheaves.RingedToposModules.fSharpCommRingSheaf f.toRingedToposModulesHom)
-    ((Stacks.Sheaves.RingedToposModules.inverseImageModules f.toToposHom (ringSheaf S.O)).obj
-      ((t.toRingedToposModulesHom.pullbackModules).obj ht.idealOfThickening.I)) Sc hSc hflat
+  (ShortComplex.shortExact_iff_of_iso (Sc.mapNatIso
+    ((sheafTensor.{u, v, w, w, w} X.O).flip.mapIso
+      ((Stacks.Sheaves.RingedToposModules.extendScalarsFSharpIsoChangeOfRings
+        f.toRingedToposModulesHom).app
+          ((Stacks.Sheaves.RingedToposModules.inverseImageModules f.toToposHom
+            (ringSheaf S.O)).obj
+            ((t.toRingedToposModulesHom.pullbackModules).obj ht.idealOfThickening.I)))))).2
+    (shortExact_map_sheafTensorFlipObj_extendScalars
+      (Stacks.Sheaves.RingedToposModules.fSharpCommRingSheaf f.toRingedToposModulesHom)
+      ((Stacks.Sheaves.RingedToposModules.inverseImageModules f.toToposHom (ringSheaf S.O)).obj
+        ((t.toRingedToposModulesHom.pullbackModules).obj ht.idealOfThickening.I)) Sc hSc hflat)
 
 omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- **Remark 0CZU, for a quotient `ℱ ⟶ ℱ/𝒦`**: if `ℱ/𝒦` is flat over the base, then

@@ -110,8 +110,6 @@ namespace Stacks.LocalCohomology.UniformityIII
 attribute [local instance] modulesMonoidal modulesMonoidal' modulesEnoughInjectives
 attribute [local instance] sheafSectionsPreservesFiniteLimits secFPreservesFiniteLimits
 attribute [local instance] HasDerivedCategory.standard
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The underlying morphism of presheaves of modules of the zero morphism of sheaves of modules
 is the zero morphism. The `AddCommGroup` structure on the morphisms is transported along
@@ -200,11 +198,11 @@ theorem kernelι_comp_twistDown_eq_zero (q q' : ℤ) (hq : (c : ℤ) + q' = q) (
         (twistedPullbackTwistDown I q q' hle).app S.X₁ = 0 := by
   refine _root_.SheafOfModules.hom_ext (TopCat.Sheaf.eq_hom_of_restrict
     (U := fun r : I => Proj.basicOpen (Stacks.Blowup.reesGrading I)
-      (Stacks.Blowup.reesDegOne I r.2))
+      (Stacks.Blowup.reesDegOne I r.property))
     (Stacks.Blowup.iSup_basicOpen_reesDegOne_eq_top I)
     ((twistedPullbackFunctor I q').obj S.X₁).isSheaf (fun _ _ _ => 0) (fun r V hV => ?_)
     (fun _ _ _ => rfl))
-  exact kernelι_comp_twistDown_val_app_eq_zero I q q' hq hle r.2 (hzero r r.2) hV
+  exact kernelι_comp_twistDown_val_app_eq_zero I q q' hq hle r.property (hzero r r.property) hV
 
 /-- **The same at a chosen presentation of an `(A, n, c)`-module**, where the annihilation
 hypothesis is [Stacks, Tag 0GA8] on this blowup,

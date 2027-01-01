@@ -61,7 +61,7 @@ lemma mem_smul_top_of_one_tmul_eq_zero {S : Type u} [CommRing S] [Algebra R S]
     TensorProduct.congr e.symm.toLinearEquiv (LinearEquiv.refl R M) ≪≫ₗ
       TensorProduct.quotTensorEquivQuotSMul M K
   have h1 : φ ((1 : S) ⊗ₜ[R] y) = Submodule.Quotient.mk y := by
-    show TensorProduct.quotTensorEquivQuotSMul M K (e.symm 1 ⊗ₜ[R] y) = _
+    change TensorProduct.quotTensorEquivQuotSMul M K (e.symm 1 ⊗ₜ[R] y) = _
     rw [map_one, ← map_one (Ideal.Quotient.mk K),
       TensorProduct.quotTensorEquivQuotSMul_mk_tmul, one_smul]
   rw [hy, map_zero] at h1
@@ -72,7 +72,6 @@ lemma exists_one_tmul_eq {S : Type u} [CommRing S] [Algebra R S]
     (hS : Function.Surjective (algebraMap R S)) (t : S ⊗[R] M) :
     ∃ y : M, (1 : S) ⊗ₜ[R] y = t := by
   induction t with
-  | zero => exact ⟨0, TensorProduct.tmul_zero _ _⟩
   | tmul s m =>
     obtain ⟨r, rfl⟩ := hS s
     exact ⟨r • m, by rw [TensorProduct.tmul_smul, TensorProduct.smul_tmul', Algebra.smul_def,
@@ -92,7 +91,7 @@ of rank one.** Let `J ⊆ R` lie in the Jacobson radical with `⋂ₙ Jⁿ⁺¹ 
 let `R ⟶ Sₙ` be surjective with kernel inside `Jⁿ⁺¹` and `Sₙ ⊗_R M ≅ Sₙ`. Then `M ≅ R`:
 Nakayama's lemma makes `M` cyclic, and a scalar killing the generator dies in every `Sₙ`. -/
 theorem nonempty_linearEquiv_of_tensor [Module.Finite R M] (J : Ideal R)
-    (hJ : J ≤ Ideal.jacobson ⊥) (hKrull : ⨅ n : ℕ, J ^ (n + 1) = ⊥)
+    (hJ : J ≤ Ring.jacobson R) (hKrull : ⨅ n : ℕ, J ^ (n + 1) = ⊥)
     (h : ∀ n : ℕ, ∃ (S : Type u) (_ : CommRing S) (_ : Algebra R S),
       Function.Surjective (algebraMap R S) ∧ RingHom.ker (algebraMap R S) ≤ J ^ (n + 1) ∧
         Nonempty (S ⊗[R] M ≃ₗ[S] S)) :
@@ -102,7 +101,7 @@ theorem nonempty_linearEquiv_of_tensor [Module.Finite R M] (J : Ideal R)
   obtain ⟨m, hm⟩ := exists_one_tmul_eq hS₀ (e₀.symm 1)
   -- `m` generates `M`.
   have hgen : (⊤ : Submodule R M) ≤ R ∙ m := by
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := RingHom.ker (algebraMap R S₀))
+    refine Submodule.le_of_le_smul_of_le_jacobson (I := RingHom.ker (algebraMap R S₀))
       (Module.Finite.fg_top) ((hK₀.trans (by rw [zero_add, pow_one])).trans hJ) ?_
     intro x _
     obtain ⟨r, hr⟩ := hS₀ (e₀ ((1 : S₀) ⊗ₜ[R] x))
@@ -169,36 +168,36 @@ a function invertible at the point, by the affine-local description of the ideal
 theorem ker_stalkMap_le_map (hker : k.ker = Stacks.Cohomology.FormalFunctions.baseIdealSheaf A J fX)
     (y : W) : RingHom.ker (k.stalkMap y).hom ≤ stalkIdeal A J fX (k y) := by
   intro s hs
-  obtain ⟨V, hxV, t, rfl⟩ := X.presheaf.germ_exist s
+  obtain ⟨V, hxV, t, rfl⟩ := X.presheaf.exists_germ_eq s
   obtain ⟨U₀, hU₀, hxU, hUV⟩ :=
     (Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens) hxV
   let U : X.affineOpens := ⟨U₀, hU₀⟩
   have hgerm : X.presheaf.germ V (k y) hxV t =
-      X.presheaf.germ U.1 (k y) hxU (X.presheaf.map (homOfLE hUV).op t) :=
+      X.presheaf.germ U.val (k y) hxU (X.presheaf.map (homOfLE hUV).op t) :=
     (TopCat.Presheaf.germ_res_apply X.presheaf (homOfLE hUV) (k y) hxU t).symm
   rw [hgerm] at hs ⊢
   set t' := X.presheaf.map (homOfLE hUV).op t
   rw [RingHom.mem_ker, Scheme.Hom.germ_stalkMap_apply] at hs
-  have hyU : y ∈ k ⁻¹ᵁ U.1 := hxU
-  obtain ⟨O, hyO, iO, iO', hO⟩ := W.presheaf.germ_eq y hyU hyU (k.app U.1 t') 0
+  have hyU : y ∈ k ⁻¹ᵁ U.val := hxU
+  obtain ⟨O, hyO, iO, iO', hO⟩ := W.presheaf.germ_eq y hyU hyU (k.app U.val t') 0
     (by rw [hs, map_zero])
   rw [map_zero] at hO
-  have hU' : IsAffineOpen (k ⁻¹ᵁ U.1) := U.2.preimage k
+  have hU' : IsAffineOpen (k ⁻¹ᵁ U.val) := U.property.preimage k
   obtain ⟨c, hcO, hyc⟩ := hU'.exists_basicOpen_le ⟨y, hyO⟩ hyU
-  have hres : (k.app U.1 t') |_ (W.basicOpen c) = 0 := by
-    show W.presheaf.map (homOfLE (W.basicOpen_le c)).op (k.app U.1 t') = 0
+  have hres : (k.app U.val t') |_ (W.basicOpen c) = 0 := by
+    change W.presheaf.map (homOfLE (W.basicOpen_le c)).op (k.app U.val t') = 0
     rw [show (homOfLE (W.basicOpen_le c)).op = iO.op ≫ (homOfLE hcO).op from rfl,
       Functor.map_comp, CommRingCat.comp_apply, hO, map_zero]
   obtain ⟨m, hm⟩ := exists_pow_mul_eq_zero_of_res_basicOpen_eq_zero_of_isAffineOpen W hU' _ c hres
-  obtain ⟨h, rfl⟩ := Scheme.Hom.app_surjective k U.1 U.2 c
-  have hmem : h ^ m * t' ∈ Ideal.map (Stacks.Coherent.baseSectionHom A fX U.1) J := by
+  obtain ⟨h, rfl⟩ := Scheme.Hom.app_surjective k U.val U.property c
+  have hmem : h ^ m * t' ∈ Ideal.map (Stacks.Coherent.baseSectionHom A fX U.val) J := by
     rwa [← Stacks.Coherent.baseIdealSheaf_ideal_eq_map A J fX U, ← hker, Scheme.Hom.ker_apply,
       RingHom.mem_ker, map_mul, map_pow]
-  have hunit : IsUnit (X.presheaf.germ U.1 (k y) hxU h) := by
+  have hunit : IsUnit (X.presheaf.germ U.val (k y) hxU h) := by
     rw [← Scheme.mem_basicOpen]
     rwa [← Scheme.preimage_basicOpen] at hyc
-  rw [stalkIdeal_eq_map A J fX (k y) U.1 hxU]
-  have h2 := Ideal.mem_map_of_mem (X.presheaf.germ U.1 (k y) hxU).hom hmem
+  rw [stalkIdeal_eq_map A J fX (k y) U.val hxU]
+  have h2 := Ideal.mem_map_of_mem (X.presheaf.germ U.val (k y) hxU).hom hmem
   rw [map_mul, map_pow] at h2
   exact (Ideal.unit_mul_mem_iff_mem _ (hunit.pow m)).mp h2
 
@@ -209,7 +208,7 @@ theorem map_le_ker_stalkMap
   obtain ⟨U₀, hU₀, hxU, -⟩ :=
     (Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens) (show k y ∈ (⊤ : X.Opens) from trivial)
   let U : X.affineOpens := ⟨U₀, hU₀⟩
-  rw [stalkIdeal_eq_map A J fX (k y) U.1 hxU, Ideal.map_le_iff_le_comap]
+  rw [stalkIdeal_eq_map A J fX (k y) U.val hxU, Ideal.map_le_iff_le_comap]
   intro a ha
   rw [← Stacks.Coherent.baseIdealSheaf_ideal_eq_map A J fX U, ← hker, Scheme.Hom.ker_apply,
     RingHom.mem_ker] at ha
@@ -239,7 +238,7 @@ omit fX in
 /-- The image of `Sₙ ⟶ Spec A` is `V(I)`. -/
 lemma range_adicThickeningι (n : ℕ) :
     Set.range (adicThickeningι A I n) = PrimeSpectrum.zeroLocus (I : Set A) := by
-  show Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I ^ (n + 1)))) = _
+  change Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I ^ (n + 1)))) = _
   rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker,
     PrimeSpectrum.zeroLocus_pow I (Nat.succ_ne_zero n)]
 
@@ -322,7 +321,7 @@ theorem nonempty_stalk_linearEquiv [IsNoetherianRing A] [IsAdicComplete I A]
     rwa [← Stacks.SheafOfModules.stalkModule_eq X.toRingedSpace M.val (k 0 y)] at h
   set J := stalkIdeal A I fX (k 0 y)
   have hJm : J ≤ IsLocalRing.maximalIdeal _ := stalkIdeal_le_maximalIdeal A I fX q k hkcart y
-  have hJ : J ≤ Ideal.jacobson ⊥ := hJm.trans (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+  have hJ : J ≤ Ring.jacobson _ := hJm.trans (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
   have hne : J ≠ ⊤ := ne_top_of_le_ne_top (IsLocalRing.maximalIdeal.isMaximal _).ne_top hJm
   have hKrull : ⨅ n : ℕ, J ^ (n + 1) = ⊥ := by
     refine le_antisymm ?_ bot_le
@@ -383,9 +382,7 @@ theorem adicTowerInvertibility (A : Type u) [CommRing A] [IsNoetherianRing A] (I
     (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).mp hpcl
   have hI : fX z ∈ PrimeSpectrum.zeroLocus (I : Set A) := by
     intro a ha
-    exact (sInf_le (show (fX z).asIdeal ∈ {J : Ideal A | ⊥ ≤ J ∧ J.IsMaximal} from
-      ⟨bot_le, hmax⟩) : Ideal.jacobson ⊥ ≤ (fX z).asIdeal)
-      (IsAdicComplete.le_jacobson_bot (I := I) ha)
+    exact Ring.jacobson_le_of_isMaximal (fX z).asIdeal (IsAdicComplete.le_jacobson I ha)
   obtain ⟨y, hy⟩ := mem_range_k A I fX q k hkcart 0 z hI
   obtain ⟨U, hU, he⟩ := hnear y
   exact hz ⟨U, hy ▸ hU, he⟩

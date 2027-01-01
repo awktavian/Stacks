@@ -271,7 +271,7 @@ theorem codimensionGysin_comp (i : ℤ) (γ : codimensionChowGroup k sZ i) :
   have : IsOpenImmersion ℓ := by dsimp only [ℓ]; infer_instance
   clear_value ℓ
   have hℓbase : ℓ ≫ dimPartPieceBase sX sZ (f ≫ g) d c = V.ι ≫ dimPartPieceBase sX sY f d e := by
-    show ℓ ≫ W'.ι ≫ partBase sX d = V.ι ≫ W.ι ≫ partBase sX d
+    change ℓ ≫ W'.ι ≫ partBase sX d = V.ι ≫ W.ι ≫ partBase sX d
     rw [← Category.assoc, hℓ, Category.assoc]
   -- the left-hand side is `res(c_Z) ∩ [V]`
   obtain ⟨cZ, hcZ⟩ := exists_chowCohomologyCapFundamentalClass_eq sZ c i (γ c)
@@ -299,7 +299,7 @@ theorem codimensionGysin_comp (i : ℤ) (γ : codimensionChowGroup k sZ i) :
     rfl
   have hle : V ≤ dimPartPieceHom sX sY f d e ⁻¹ᵁ Y' := by
     intro v hv
-    show g ((dimPart sY e).ι (dimPartPieceHom sX sY f d e v)) ∈ dimPart sZ c
+    change g ((dimPart sY e).ι (dimPartPieceHom sX sY f d e v)) ∈ dimPart sZ c
     rw [hpt]
     exact hv
   let ℓ' : V.toScheme ⟶ Y'.toScheme :=
@@ -315,7 +315,7 @@ theorem codimensionGysin_comp (i : ℤ) (γ : codimensionChowGroup k sZ i) :
       Category.assoc ℓ (dimPartPieceHom sX sZ (f ≫ g) d c) (dimPart sZ c).ι, dimPartPieceHom_ι,
       ← Category.assoc ℓ', hℓ', ← Category.assoc ℓ, hℓ, Category.assoc, Category.assoc,
       dimPartPieceHom_ι_assoc]
-    try simp only [Category.assoc]
+    simp only [Category.assoc]
     rfl
   -- on `Y'`, `res(c_Y) = res(c_Z)` by Stacks 0FC2
   have hYc : chowCohomologyRestrictionOfEq (fieldChowSituation k) (dimPartPieceBase sY sZ g e c)

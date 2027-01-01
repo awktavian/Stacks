@@ -83,7 +83,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The étale scheme charts of `X` carrying an affine chart diagram over `f`, as a family
 indexed by the subtype of charts having that property. -/
 def affineChartDiagramCharts (f : X ⟶ Y) :
-    {W : SmallEtale B S hS X.1 // HasAffineChartDiagram B S hS f W} → SmallEtale B S hS X.1 :=
+    {W : SmallEtale B S hS X.obj // HasAffineChartDiagram B S hS f W} → SmallEtale B S hS X.obj :=
   Subtype.val
 
 /-- **The charts of `X` carrying an affine chart diagram over `f` cover the final object of the
@@ -93,7 +93,7 @@ The sieve of the morphisms into a chart `U` whose source admits a morphism to a 
 family contains every morphism out of a member, and such a sieve is covering by
 `AlgebraicGeometry.Space.mem_topology_of_hasAffineChartDiagram`. -/
 theorem coversTop_affineChartDiagramCharts (f : X ⟶ Y) :
-    (SmallEtale.topology B S hS X.1).CoversTop (affineChartDiagramCharts B S hS f) := fun U =>
+    (SmallEtale.topology B S hS X.obj).CoversTop (affineChartDiagramCharts B S hS f) := fun U =>
   mem_topology_of_hasAffineChartDiagram B S hS f U _
     fun {W} _ hW => ⟨⟨W, hW⟩, ⟨𝟙 W⟩⟩
 
@@ -107,30 +107,30 @@ turns that into quasi-coherence of the pullback of `f^*F` to the chart space, an
 cover the final object of the small étale site of `X`. -/
 @[stacks 03GA "the pullback functor preserves quasi-coherence"]
 theorem isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : F.IsQuasicoherentOnSite) :
     ((modulePullback B S hS f).obj F).IsQuasicoherentOnSite := by
   refine isQuasicoherentOnSite_of_coversTop_etaleModulePullback B S hS X
     (affineChartDiagramCharts B S hS f) (coversTop_affineChartDiagramCharts B S hS f) _
     fun i => ?_
-  obtain ⟨-, V, q, hq, hVaff⟩ := i.2
-  have hfac : chartToSpace B S hS X i.1 ≫ f =
+  obtain ⟨-, V, q, hq, hVaff⟩ := i.property
+  have hfac : chartToSpace B S hS X i.val ≫ f =
       chartSpaceMapOver B S hS q ≫ chartToSpace B S hS Y V :=
     (chartSpaceMapOver_comp_chartToSpace B S hS f q hq).symm
   refine SheafOfModules.IsQuasicoherentOnSite.of_iso
-    ((modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS X i.1)
-      (isEtale_chartToSpace B S hS X i.1)).app _) ?_
+    ((modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS X i.val)
+      (isEtale_chartToSpace B S hS X i.val)).app _) ?_
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
-    ((modulePullbackCompIso B S hS (chartToSpace B S hS X i.1) f).app F).symm
+    ((modulePullbackCompIso B S hS (chartToSpace B S hS X i.val) f).app F).symm
     (isQuasicoherentOnSite_modulePullback_of_affineChartFactorization B S hS
-      (chartToSpace B S hS X i.1 ≫ f) V hVaff (chartSpaceMapOver B S hS q) hfac F hF)
+      (chartToSpace B S hS X i.val ≫ f) V hVaff (chartSpaceMapOver B S hS q) hfac F hF)
 
 /-- **[Stacks, Tag 03GA], in the form the source states it.**  The pullback of Stacks 03LU
 along an arbitrary morphism of algebraic spaces restricts to a functor
 `QCoh(𝒪_Y) ⥤ QCoh(𝒪_X)` between the categories of quasi-coherent modules of Stacks 03G9. -/
 @[stacks 03GA "the induced functor on quasi-coherent modules"]
 noncomputable def quasicoherentPullbackFunctor (f : X ⟶ Y) :
-    QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ⥤
-      QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
+    QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property ⥤
+      QuasicoherentSheaves.{u, u} B S hS X.obj X.property :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ modulePullback B S hS f)
     fun F => isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f
       F.obj F.property

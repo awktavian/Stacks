@@ -81,7 +81,7 @@ public theorem exists_isCoherent_extension_epi_restrict [IsNoetherian X] (U : X.
         Epi ((Scheme.Modules.restrictFunctor U.ι).map ψ) := by
   have := hφ
   have : QuasiSeparatedSpace X := NoetherianSpace.to_quasiSeparatedSpace
-  have hU : IsCompact U.1 := NoetherianSpace.isCompact _
+  have hU : IsCompact U.carrier := NoetherianSpace.isCompact _
   have : F.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent F
   have : H.IsFinitePresentation :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isFinitePresentation_of_isCoherent' H

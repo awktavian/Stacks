@@ -157,7 +157,7 @@ private lemma relativeDimension_le_schemeDeltaDimension
   let W : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let Z : IrreducibleCloseds X :=
-    ⟨W.1, W.2.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩
+    ⟨W.val, W.property.1, isClosed_of_mem_irreducibleComponents W.val W.property⟩
   have hspec : Z.isIrreducible.genericPoint ⤳ x :=
     (Z.isIrreducible.isGenericPoint_genericPoint Z.isClosed).specializes mem_irreducibleComponent
   have hle : d x ≤ d Z.isIrreducible.genericPoint := by
@@ -320,8 +320,8 @@ private lemma mem_genericPoints_of_no_proper_generalization {Y : Scheme.{u}} (x 
   let Z : irreducibleComponents Y :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let y := genericPoints.ofComponent Z
-  exact hx y.1 ((genericPoints.isGenericPoint_ofComponent Z).specializes
-    mem_irreducibleComponent) ▸ y.2
+  exact hx y.val ((genericPoints.isGenericPoint_ofComponent Z).specializes
+    mem_irreducibleComponent) ▸ y.property
 
 private lemma closedSubschemeCycleCoeff_eq_ringLength
     (C : ChowSituation.{u}) {Y Z : Scheme.{u}} (g : Y ⟶ C.S)

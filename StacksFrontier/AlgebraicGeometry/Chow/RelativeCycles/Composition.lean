@@ -139,10 +139,10 @@ theorem restrictedFamily_apply_asFiber {X Y U V : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] (fU : U ⟶ V) [LocallyOfFiniteType fU] (j : U ⟶ X)
     [IsOpenImmersion j] (i : V ⟶ Y) [IsOpenImmersion i] (h : j ≫ f = fU ≫ i) (r : ℕ)
     (α : FamilyOfCycles f r) (x : U) :
-    ((restrictedFamily f fU j i h r α).1 (fU x) : AlgebraicCycle (fU.fiber (fU x)) ℤ)
+    ((restrictedFamily f fU j i h r α).val (fU x) : AlgebraicCycle (fU.fiber (fU x)) ℤ)
         (fU.asFiber x) =
       (α (f (j x)) : AlgebraicCycle (f.fiber (f (j x))) ℤ) (f.asFiber (j x)) := by
-  rw [(restrictedFamily f fU j i h r α).2 (fU x) (fU.asFiber x)]
+  rw [(restrictedFamily f fU j i h r α).property (fU x) (fU.asFiber x)]
   exact familyOfCycles_restrictedFiberMap_asFiber f fU j i h α x
 
 /-- Two restriction squares compose: if `f(U) ⊆ V` and `g(V) ⊆ W` then `(g ∘ f)(U) ⊆ W`, the
@@ -304,9 +304,9 @@ theorem restrictedFamily_compFamily {U V W : Scheme.{u}} (f : X ⟶ Y) [LocallyO
       let : LocallyOfFiniteType (gV ≫ k) := hV ▸ inferInstance
       exact locallyOfFiniteType_of_comp gV k
     (restrictedFamily (f ≫ g) (fU ≫ gV) j k (comp_restrictionSquare hU hV) (r + e)
-        (compFamily f g r e α β)).1 =
-      compFamily fU gV r e (restrictedFamily f fU j i hU r α).1
-        (restrictedFamily g gV i k hV e β).1 := by
+        (compFamily f g r e α β)).val =
+      compFamily fU gV r e (restrictedFamily f fU j i hU r α).val
+        (restrictedFamily g gV i k hV e β).val := by
   have := locallyOfFiniteType_of_restrictionSquare fU i hU
   have := locallyOfFiniteType_of_restrictionSquare gV k hV
   funext s
@@ -333,9 +333,9 @@ theorem restrictedFamily_compFamily {U V W : Scheme.{u}} (f : X ⟶ Y) [LocallyO
     rw [hleft, hright, hlow, hpoint]
     exact hsquare
   rw [(restrictedFamily (f ≫ g) (fU ≫ gV) j k (comp_restrictionSquare hU hV) (r + e)
-      (compFamily f g r e α β)).2 s x,
+      (compFamily f g r e α β)).property s x,
     compFamily_apply, compFamily_apply, hfibreMap, hpoint,
-    (restrictedFamily g gV i k hV e β).2 s (fiberMapOfComp fU gV s x),
+    (restrictedFamily g gV i k hV e β).property s (fiberMapOfComp fU gV s x),
     restrictedFamily_apply_asFiber f fU j i hU r α ((fU ≫ gV).fiberι s x)]
 
 /-! ### Associativity of the action along a composition -/

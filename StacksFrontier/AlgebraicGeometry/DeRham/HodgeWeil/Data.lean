@@ -118,7 +118,7 @@ def hodgeFirstChernClassPiece :
     ((toScheme k).obj X).picardGroup →+ hodgePiece (formsAlgebras X.obj.hom) 2 :=
   (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
       (AlgebraicGeometry.SheafOfModules.hodgeCohomologyComponent (formsAlgebras X.obj.hom)
-        i.1.1 (i.1.2 : ℤ) : Type u)) bidegreeOneOne).comp
+        i.val.1 (i.val.2 : ℤ) : Type u)) bidegreeOneOne).comp
     (hodgeFirstChernClassModule X.obj.hom)
 
 /-- **The Hodge first Chern class** `c₁^{Hodge} : Pic(X) ⟶ H^2_{Hodge}(X/k)(1)`, the twist by

@@ -130,19 +130,19 @@ theorem exists_irreducible_mem_of_mem {T : X.Etale} [Nonempty T.left] {S : Sieve
     ∃ (T' : X.Etale) (_ : IrreducibleSpace T'.left) (r : T' ⟶ T), S r := by
   have hcov : S ∈ X.smallEtaleTopology T := hS
   have h : Sieve.ofArrows (fun a : Σ W : X.Etale, {f : W ⟶ T // S f} ↦ a.1)
-      (fun a ↦ a.2.1) = S := by
+      (fun a ↦ a.2.val) = S := by
     refine le_antisymm ?_ fun W f hf ↦ ?_
     · rw [Sieve.generate_le_iff]
       rintro W f ⟨a⟩
-      exact a.2.2
+      exact a.2.property
     · exact Sieve.ofArrows_mk _ _ (⟨W, f, hf⟩ : Σ W : X.Etale, {f : W ⟶ T // S f})
   rw [← h] at hcov
   obtain ⟨a, ha⟩ := Set.mem_iUnion.1 ((Scheme.ofArrows_mem_smallEtaleTopology_iff
-    (fun a : Σ W : X.Etale, {f : W ⟶ T // S f} ↦ a.2.1)).1 hcov ▸
+    (fun a : Σ W : X.Etale, {f : W ⟶ T // S f} ↦ a.2.val)).1 hcov ▸
       Set.mem_univ (Classical.arbitrary T.left))
   obtain ⟨w, -⟩ := ha
   obtain ⟨O, -, hO⟩ := exists_irreducible_opens hX a.1 w
-  exact ⟨etaleOfOpens a.1 O, hO, etaleOfOpensι a.1 O ≫ a.2.1, S.downward_closed a.2.2 _⟩
+  exact ⟨etaleOfOpens a.1 O, hO, etaleOfOpensι a.1 O ≫ a.2.val, S.downward_closed a.2.property _⟩
 
 end Refinement
 
@@ -231,7 +231,7 @@ theorem monodromyElt_comp {T T' : X.Etale} [IrreducibleSpace T.left] [Irreducibl
     (b₁ b₂ : T ⟶ U) (r : T' ⟶ T) :
     monodromyElt e (r ≫ b₁) (r ≫ b₂) = monodromyElt e b₁ b₂ := by
   ext m
-  show (trivSectionEquiv e (r ≫ b₂)).symm (trivSection e (r ≫ b₁) m) =
+  change (trivSectionEquiv e (r ≫ b₂)).symm (trivSection e (r ≫ b₁) m) =
     (trivSectionEquiv e b₂).symm (trivSection e b₁ m)
   rw [trivSection_comp, ModuleCat.comp_apply, ← trivSectionEquiv_symm_map e b₂ r]
 
@@ -253,7 +253,7 @@ theorem monodromyComparison_comp {W T T' : X.Etale} [IrreducibleSpace T.left]
     (r : T' ⟶ T) :
     monodromyComparison e n (r ≫ a) (r ≫ b) = monodromyComparison e n a b := by
   ext m
-  show (trivSectionEquiv e (r ≫ b)).symm (F.obj.map (r ≫ a).op (n m)) =
+  change (trivSectionEquiv e (r ≫ b)).symm (F.obj.map (r ≫ a).op (n m)) =
     (trivSectionEquiv e b).symm (F.obj.map a.op (n m))
   rw [op_comp, Functor.map_comp, ModuleCat.comp_apply, trivSectionEquiv_symm_map]
 
@@ -262,7 +262,7 @@ theorem monodromyComparison_map {W W' T : X.Etale} [IrreducibleSpace T.left]
     (n : M ⟶ F.obj.obj (op W)) (g : W' ⟶ W) (a : T ⟶ W') (b : T ⟶ U) :
     monodromyComparison e (n ≫ F.obj.map g.op) a b = monodromyComparison e n (a ≫ g) b := by
   ext m
-  show (trivSectionEquiv e b).symm (F.obj.map a.op (F.obj.map g.op (n m))) =
+  change (trivSectionEquiv e b).symm (F.obj.map a.op (F.obj.map g.op (n m))) =
     (trivSectionEquiv e b).symm (F.obj.map (a ≫ g).op (n m))
   rw [op_comp, Functor.map_comp, ModuleCat.comp_apply]
 
@@ -297,21 +297,21 @@ include hX in
 /-- **The monodromy set is finite** when `U` is affine and lies over an affine open `X₀` of `X`:
 `U ×_{X₀} U` is affine, hence covered by finitely many irreducible opens, and every comparison
 over an irreducible object is refined by one over one of these. -/
-theorem finite_monodromySet [IsAffine U.left] (X₀ : X.affineOpens) (j : U.left ⟶ X₀.1)
-    (hj : j ≫ X₀.1.ι = U.hom) : (monodromySet e).Finite := by
-  have : IsAffine X₀.1 := X₀.2
-  have : Etale j := MorphismProperty.of_postcomp @Etale (W' := @Etale) j X₀.1.ι
-    (inferInstanceAs (Etale X₀.1.ι)) (hj.symm ▸ inferInstanceAs (Etale U.hom))
+theorem finite_monodromySet [IsAffine U.left] (X₀ : X.affineOpens) (j : U.left ⟶ X₀.val)
+    (hj : j ≫ X₀.val.ι = U.hom) : (monodromySet e).Finite := by
+  have : IsAffine X₀.val := X₀.property
+  have : Etale j := MorphismProperty.of_postcomp @Etale (W' := @Etale) j X₀.val.ι
+    (inferInstanceAs (Etale X₀.val.ι)) (hj.symm ▸ inferInstanceAs (Etale U.hom))
   let P := pullback j j
   let Pz : X.Etale := Scheme.Etale.mk (pullback.fst j j ≫ U.hom)
   let q₁ : Pz ⟶ U := MorphismProperty.Over.homMk (pullback.fst j j) rfl
   let q₂ : Pz ⟶ U := MorphismProperty.Over.homMk (pullback.snd j j) (by
-    show pullback.snd j j ≫ U.hom = pullback.fst j j ≫ U.hom
+    change pullback.snd j j ≫ U.hom = pullback.fst j j ≫ U.hom
     rw [← hj, pullback.condition_assoc])
   choose O hzO hO using fun z : Pz.left ↦ exists_irreducible_opens hX Pz z
   have : CompactSpace Pz.left := inferInstanceAs (CompactSpace P)
   obtain ⟨t, ht⟩ := (isCompact_univ : IsCompact (Set.univ : Set Pz.left)).elim_finite_subcover
-    (fun z : Pz.left ↦ ((O z : Set Pz.left))) (fun z ↦ (O z).2)
+    (fun z : Pz.left ↦ ((O z : Set Pz.left))) (fun z ↦ (O z).is_open')
     (fun z _ ↦ Set.mem_iUnion.2 ⟨z, hzO z⟩)
   let v : Pz.left → M →ₗ[Λ] M := fun z ↦ by
     have : IrreducibleSpace (etaleOfOpens Pz (O z)).left := hO z
@@ -319,7 +319,7 @@ theorem finite_monodromySet [IsAffine U.left] (X₀ : X.affineOpens) (j : U.left
   refine (t.finite_toSet.image v).subset ?_
   rintro k ⟨T, hT, b₁, b₂, rfl⟩
   have hb : b₁.left ≫ j = b₂.left ≫ j := by
-    rw [← cancel_mono X₀.1.ι, Category.assoc, Category.assoc, hj, MorphismProperty.Over.w b₁,
+    rw [← cancel_mono X₀.val.ι, Category.assoc, Category.assoc, hj, MorphismProperty.Over.w b₁,
       MorphismProperty.Over.w b₂]
   let tm : T.left ⟶ P := pullback.lift b₁.left b₂.left hb
   have : Nonempty T.left := inferInstance
@@ -342,7 +342,7 @@ theorem finite_monodromySet [IsAffine U.left] (X₀ : X.affineOpens) (j : U.left
     have h := congrArg (· ≫ pullback.snd j j) hs
     simp only [Category.assoc, tm, pullback.lift_snd] at h
     exact MorphismProperty.Over.Hom.ext h
-  show monodromyElt e (etaleOfOpensι Pz (O z) ≫ q₁) (etaleOfOpensι Pz (O z) ≫ q₂) =
+  change monodromyElt e (etaleOfOpensι Pz (O z) ≫ q₁) (etaleOfOpensι Pz (O z) ≫ q₂) =
     monodromyElt e b₁ b₂
   rw [← monodromyElt_comp e b₁ b₂ s₁, e₁, e₂, monodromyElt_comp e
     (etaleOfOpensι Pz (O z) ≫ q₁) (etaleOfOpensι Pz (O z) ≫ q₂) s₂]
@@ -369,7 +369,7 @@ theorem trivSection_mem_torsorSections {Z : X.Etale} [IrreducibleSpace Z.left] (
   intro T _ a b
   refine ⟨T, inferInstance, a ≫ c, b, ?_⟩
   ext m
-  show (trivSectionEquiv e b).symm (F.obj.map a.op (trivSection e c m)) =
+  change (trivSectionEquiv e b).symm (F.obj.map a.op (trivSection e c m)) =
     (trivSectionEquiv e b).symm (trivSection e (a ≫ c) m)
   rw [trivSection_comp, ModuleCat.comp_apply]
 
@@ -377,11 +377,12 @@ theorem trivSection_mem_torsorSections {Z : X.Etale} [IrreducibleSpace Z.left] (
 comparison with the trivialization, which lies in the monodromy set. -/
 theorem injective_torsorSections {Z : X.Etale} [IrreducibleSpace Z.left] (c : Z ⟶ U) :
     Function.Injective (fun n : torsorSections e Z ↦
-      (⟨monodromyComparison e n.1 (𝟙 Z) c, n.2 Z inferInstance (𝟙 Z) c⟩ : monodromySet e)) := by
+      (⟨monodromyComparison e n.val (𝟙 Z) c, n.property Z inferInstance (𝟙 Z) c⟩ : monodromySet
+          e)) := by
   intro n₁ n₂ h
   apply Subtype.ext
   ext m
-  have h' := congrArg (fun k : monodromySet e ↦ trivSectionEquiv e c (k.1 m)) h
+  have h' := congrArg (fun k : monodromySet e ↦ trivSectionEquiv e c (k.val m)) h
   simp only [monodromyComparison, LinearMap.coe_comp, Function.comp_apply,
     LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at h'
   simpa using h'
@@ -397,17 +398,18 @@ theorem bijective_torsorSections_restrict {E : ModuleCat.{max (u + 1) r} Λ} {V 
       (X.smallEtaleTopology.overPullback _ V).obj F)
     {Z : X.Etale} [IrreducibleSpace Z.left] (r : Z ⟶ V) :
     Function.Bijective (fun n : torsorSections e V ↦
-      (⟨n.1 ≫ F.obj.map r.op, (monodromyTorsor e).map r.op n.2⟩ : torsorSections e Z)) := by
+      (⟨n.val ≫ F.obj.map r.op, (monodromyTorsor e).map r.op n.property⟩ : torsorSections e
+          Z)) := by
   have hb := bijective_map_of_iso_constantSheaf eV r
   let ρ := LinearEquiv.ofBijective (F.obj.map r.op).hom hb
   refine ⟨fun n₁ n₂ h ↦ Subtype.ext (ModuleCat.hom_ext (LinearMap.ext fun m ↦ ?_)),
     fun q ↦ ?_⟩
-  · have h' := congrArg (fun k : torsorSections e Z ↦ k.1 m) h
+  · have h' := congrArg (fun k : torsorSections e Z ↦ k.val m) h
     exact hb.1 h'
-  · let n : M ⟶ F.obj.obj (op V) := ModuleCat.ofHom (ρ.symm.toLinearMap ∘ₗ q.1.hom)
-    have hn : n ≫ F.obj.map r.op = q.1 := by
+  · let n : M ⟶ F.obj.obj (op V) := ModuleCat.ofHom (ρ.symm.toLinearMap ∘ₗ q.val.hom)
+    have hn : n ≫ F.obj.map r.op = q.val := by
       ext m
-      exact ρ.apply_symm_apply (q.1 m)
+      exact ρ.apply_symm_apply (q.val m)
     refine ⟨⟨n, fun T _ a b ↦ ?_⟩, Subtype.ext hn⟩
     have : Nonempty T.left := inferInstance
     have : Nonempty Z.left := inferInstance
@@ -416,7 +418,7 @@ theorem bijective_torsorSections_restrict {E : ModuleCat.{max (u + 1) r} Λ} {V 
       (MorphismProperty.Over.w a) (MorphismProperty.Over.w r) htz
     have hs' : s₁ ≫ a = s₂ ≫ r := MorphismProperty.Over.Hom.ext hs
     rw [← monodromyComparison_comp e n a b s₁, hs', ← monodromyComparison_map, hn]
-    exact q.2 S inferInstance s₂ (s₁ ≫ b)
+    exact q.property S inferInstance s₂ (s₁ ≫ b)
 
 omit [IrreducibleSpace X] hX in
 /-- Over an irreducible object over `U`, the monodromy torsor has finitely many sections. -/
@@ -531,15 +533,15 @@ theorem small_torsorSections (W : X.Etale) : Small.{u + 1} (torsorSections e W) 
     have := hT w
     exact (finite_nonempty_torsorSections e hX hK (heV w).some).1
   let Φ : torsorSections e W → ∀ w, torsorSections e (T w) := fun n w ↦
-    ⟨n.1 ≫ F.obj.map (τ w).op, (monodromyTorsor e).map (τ w).op n.2⟩
+    ⟨n.val ≫ F.obj.map (τ w).op, (monodromyTorsor e).map (τ w).op n.property⟩
   have hcov := ofArrows_mem_smallEtaleTopology_of_forall T τ fun w ↦ ⟨w, hw w⟩
   have hinj : Function.Injective Φ := by
     intro n₁ n₂ h
     apply Subtype.ext
     refine (F.property M _ hcov).isSeparatedFor.ext fun Y g hg ↦ ?_
     obtain ⟨w, k, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
-    have h' := congrArg (fun φ ↦ (φ w).1) h
-    show n₁.1 ≫ F.obj.map (k ≫ τ w).op = n₂.1 ≫ F.obj.map (k ≫ τ w).op
+    have h' := congrArg (fun φ ↦ (φ w).val) h
+    change n₁.val ≫ F.obj.map (k ≫ τ w).op = n₂.val ≫ F.obj.map (k ≫ τ w).op
     rw [op_comp, Functor.map_comp, ← Category.assoc, ← Category.assoc]
     exact congrArg (· ≫ F.obj.map k.op) h'
   exact small_of_injective hinj
@@ -561,8 +563,8 @@ def shrunkTorsorEquiv (W : X.Etale) :
 postcomposition with `F.obj.map g.op`. -/
 theorem shrunkTorsor_map_equiv {W W' : X.Etale} (g : W' ⟶ W)
     (x : (shrunkTorsor e hX hF hK).obj (op W)) :
-    (shrunkTorsorEquiv e hX hF hK W' ((shrunkTorsor e hX hF hK).map g.op x)).1 =
-      (shrunkTorsorEquiv e hX hF hK W x).1 ≫ F.obj.map g.op := by
+    (shrunkTorsorEquiv e hX hF hK W' ((shrunkTorsor e hX hF hK).map g.op x)).val =
+      (shrunkTorsorEquiv e hX hF hK W x).val ≫ F.obj.map g.op := by
   have : FunctorToTypes.Small.{u + 1} (monodromyTorsor e).toFunctor :=
     fun W ↦ small_torsorSections e hX hF hK W.unop
   have h : (shrunkTorsor e hX hF hK).map g.op x = equivShrink.{u + 1} _
@@ -578,10 +580,10 @@ after restriction along `r`, provided restriction of sections of the monodromy t
 is injective. -/
 theorem shrunkTorsorEquiv_injective_restrict {V Z : X.Etale} (r : Z ⟶ V)
     {x y : (shrunkTorsor e hX hF hK).obj (op V)}
-    (h : (shrunkTorsorEquiv e hX hF hK V x).1 ≫ F.obj.map r.op =
-      (shrunkTorsorEquiv e hX hF hK V y).1 ≫ F.obj.map r.op)
+    (h : (shrunkTorsorEquiv e hX hF hK V x).val ≫ F.obj.map r.op =
+      (shrunkTorsorEquiv e hX hF hK V y).val ≫ F.obj.map r.op)
     (hr : Function.Injective (fun n : torsorSections e V ↦
-      (⟨n.1 ≫ F.obj.map r.op, (monodromyTorsor e).map r.op n.2⟩ : torsorSections e Z))) :
+      (⟨n.val ≫ F.obj.map r.op, (monodromyTorsor e).map r.op n.property⟩ : torsorSections e Z))) :
     x = y :=
   (shrunkTorsorEquiv e hX hF hK V).injective (hr (Subtype.ext h))
 
@@ -608,13 +610,13 @@ theorem isSheaf_shrunkTorsor :
       apply ULift.ext
       apply (shrunkTorsorEquiv e hX hF hK W'.unop).injective
       apply Subtype.ext
-      show (shrunkTorsorEquiv e hX hF hK W'.unop ((shrunkTorsorEquiv e hX hF hK W'.unop).symm
-          ((monodromyTorsor e).toFunctor.map g q))).1 =
+      change (shrunkTorsorEquiv e hX hF hK W'.unop ((shrunkTorsorEquiv e hX hF hK W'.unop).symm
+          ((monodromyTorsor e).toFunctor.map g q))).val =
         (shrunkTorsorEquiv e hX hF hK W'.unop ((shrunkTorsor e hX hF hK).map g.unop.op
-          ((shrunkTorsorEquiv e hX hF hK W.unop).symm q))).1
+          ((shrunkTorsorEquiv e hX hF hK W.unop).symm q))).val
       rw [shrunkTorsor_map_equiv]
       refine (congrArg Subtype.val (Equiv.apply_symm_apply _ _)).trans ?_
-      refine Eq.trans ?_ (congrArg (fun k : torsorSections e W.unop ↦ k.1 ≫ F.obj.map g.unop.op)
+      refine Eq.trans ?_ (congrArg (fun k : torsorSections e W.unop ↦ k.val ≫ F.obj.map g.unop.op)
         (Equiv.apply_symm_apply (shrunkTorsorEquiv e hX hF hK W.unop) q).symm)
       rfl)
   exact (Presieve.isSheaf_comp_uliftFunctor_iff _).1 (Presieve.isSheaf_iso _ i
@@ -642,8 +644,8 @@ monodromy torsor. -/
 theorem shrunkTorsorEquiv_map_map {V W Z : X.Etale} (a : W ⟶ V) (g : Z ⟶ W)
     (x : (shrunkTorsor e hX hF hK).obj (op V)) :
     (shrunkTorsorEquiv e hX hF hK Z ((shrunkTorsor e hX hF hK).map g.op
-      ((shrunkTorsor e hX hF hK).map a.op x))).1 =
-      (shrunkTorsorEquiv e hX hF hK V x).1 ≫ F.obj.map (g ≫ a).op := by
+      ((shrunkTorsor e hX hF hK).map a.op x))).val =
+      (shrunkTorsorEquiv e hX hF hK V x).val ≫ F.obj.map (g ≫ a).op := by
   rw [shrunkTorsor_map_equiv, shrunkTorsor_map_equiv, Category.assoc, ← Functor.map_comp,
     ← op_comp]
 
@@ -665,11 +667,11 @@ theorem isLocallyInjective_shrunkTorsorConstMap :
   refine shrunkTorsorEquiv_injective_restrict e hX hF hK r ?_
     (bijective_torsorSections_restrict e hX eV r).1
   have h' := congrArg (fun z ↦ (shrunkTorsorEquiv e hX hF hK _
-    ((shrunkTorsor e hX hF hK).map (etaleOfOpensι T.unop.left O).op z)).1) h
+    ((shrunkTorsor e hX hF hK).map (etaleOfOpensι T.unop.left O).op z)).val) h
   change (shrunkTorsorEquiv e hX hF hK _ ((shrunkTorsor e hX hF hK).map
-      (etaleOfOpensι T.unop.left O).op ((shrunkTorsor e hX hF hK).map T.unop.hom.op x))).1 =
+      (etaleOfOpensι T.unop.left O).op ((shrunkTorsor e hX hF hK).map T.unop.hom.op x))).val =
     (shrunkTorsorEquiv e hX hF hK _ ((shrunkTorsor e hX hF hK).map
-      (etaleOfOpensι T.unop.left O).op ((shrunkTorsor e hX hF hK).map T.unop.hom.op y))).1 at h'
+      (etaleOfOpensι T.unop.left O).op ((shrunkTorsor e hX hF hK).map T.unop.hom.op y))).val at h'
   rw [shrunkTorsorEquiv_map_map, shrunkTorsorEquiv_map_map] at h'
   exact h'
 
@@ -687,9 +689,9 @@ theorem isLocallySurjective_shrunkTorsorConstMap :
   refine ⟨(shrunkTorsorEquiv e hX hF hK V).symm n, ?_⟩
   apply (shrunkTorsorEquiv e hX hF hK Z).injective
   apply Subtype.ext
-  show (shrunkTorsorEquiv e hX hF hK Z ((shrunkTorsor e hX hF hK).map (g ≫ T.hom).op
-    ((shrunkTorsorEquiv e hX hF hK V).symm n))).1 =
-      (shrunkTorsorEquiv e hX hF hK Z ((shrunkTorsor e hX hF hK).map g.op q)).1
+  change (shrunkTorsorEquiv e hX hF hK Z ((shrunkTorsor e hX hF hK).map (g ≫ T.hom).op
+    ((shrunkTorsorEquiv e hX hF hK V).symm n))).val =
+      (shrunkTorsorEquiv e hX hF hK Z ((shrunkTorsor e hX hF hK).map g.op q)).val
   rw [shrunkTorsor_map_equiv, Equiv.apply_symm_apply]
   exact congrArg Subtype.val hn
 
@@ -756,7 +758,7 @@ theorem bijective_of_mem_torsorSections {W : X.Etale} {n : M ⟶ F.obj.obj (op W
   have h : ⇑(F.obj.map s.op) ∘ ⇑(n ≫ F.obj.map r.op) =
       ⇑(trivSectionEquiv e c) ∘ ⇑(monodromyComparison e n (s ≫ r) c) := by
     funext m
-    show F.obj.map s.op (F.obj.map r.op (n m)) =
+    change F.obj.map s.op (F.obj.map r.op (n m)) =
       trivSectionEquiv e c ((trivSectionEquiv e c).symm (F.obj.map (s ≫ r).op (n m)))
     rw [LinearEquiv.apply_symm_apply, op_comp, Functor.map_comp, ModuleCat.comp_apply]
   have h2 : Function.Bijective (⇑(F.obj.map s.op) ∘ ⇑(n ≫ F.obj.map r.op)) := by
@@ -806,7 +808,7 @@ theorem isLocallyInjective_constMapOfSection {W : X.Etale} {n : M ⟶ F.obj.obj 
   have h' := congrArg (F.obj.map τ.op) h
   change F.obj.map τ.op (F.obj.map T.unop.hom.op (n x)) =
     F.obj.map τ.op (F.obj.map T.unop.hom.op (n y)) at h'
-  show F.obj.map (τ ≫ T.unop.hom).op (n x) = F.obj.map (τ ≫ T.unop.hom).op (n y)
+  change F.obj.map (τ ≫ T.unop.hom).op (n x) = F.obj.map (τ ≫ T.unop.hom).op (n y)
   rw [op_comp, Functor.map_comp, ModuleCat.comp_apply, ModuleCat.comp_apply]
   exact h'
 
@@ -865,7 +867,7 @@ include hX hF in
 lying over an affine open of `X`. -/
 theorem exists_affine_trivialization :
     ∃ (U : X.Etale) (_ : IsAffine U.left) (_ : Nonempty U.left) (X₀ : X.affineOpens)
-      (j : U.left ⟶ X₀.1) (_ : j ≫ X₀.1.ι = U.hom) (M : ModuleCat.{max (u + 1) r} Λ),
+      (j : U.left ⟶ X₀.val) (_ : j ≫ X₀.val.ι = U.hom) (M : ModuleCat.{max (u + 1) r} Λ),
       Module.Finite Λ M ∧ Nonempty ((constantSheaf (X.smallEtaleTopology.over U)
         (ModuleCat.{max (u + 1) r} Λ)).obj M ≅ (X.smallEtaleTopology.overPullback _ U).obj F) := by
   have : Nonempty X := inferInstance
@@ -884,7 +886,7 @@ theorem exists_affine_trivialization :
   have hrange : Set.range U.hom.base ⊆ Set.range X₀.ι.base := by
     rintro _ ⟨y, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact hU'le y.2
+    exact hU'le y.property
   refine ⟨U, hU', ⟨⟨t, htU'⟩⟩, ⟨X₀, hX₀⟩, IsOpenImmersion.lift X₀.ι U.hom hrange,
     IsOpenImmersion.lift_fac _ _ _, E, hE,
     ⟨Stacks.ConstantSheaf.Localization.overPullbackIsoOfMap X.smallEtaleTopology
@@ -917,7 +919,7 @@ theorem exists_finiteEtale_trivialization :
   let ψ := φ ≪≫ ((Sheaf.uliftYonedaIsoSheafifiedYoneda (SmallEtale.topology B X hXB)).app V).symm
   let ξ : QB.obj.obj (op V) := ψ.inv.hom.app (op V) (ULift.up (𝟙 V))
   let n := shrunkTorsorEquiv e hX hF hK (G.obj V) ξ
-  obtain ⟨eY⟩ := nonempty_iso_of_mem_torsorSections e hX hF n.2
+  obtain ⟨eY⟩ := nonempty_iso_of_mem_torsorSections e hX hF n.property
   obtain ⟨O, hu₀, hO⟩ := exists_irreducible_opens hX U (Classical.arbitrary U.left)
   have : IrreducibleSpace (etaleOfOpens U O).left := hO
   let c := etaleOfOpensι U O

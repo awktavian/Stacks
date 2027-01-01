@@ -139,15 +139,16 @@ theorem exists_compactCover_refines (h1 : PrespectralSpace X)
       (K := V.ι) (fun i => (V.obj i : Set X)) (fun i => (V.obj i).isOpen) hcov
   refine ⟨{ ι := ULift.{u} {j // j ∈ J}
             carrier := U
-            obj := fun j => ⟨W' j.down.1, hWopen _ j.down.2⟩
-            iSup_eq := ?_ }, ⟨inferInstance, fun i => hWcomp _ i.down.2⟩, rfl,
+            obj := fun j => ⟨W' j.down.val, hWopen _ j.down.property⟩
+            iSup_eq := ?_ }, ⟨inferInstance, fun i => hWcomp _ i.down.property⟩, rfl,
           hV.symm, fun j => ?_⟩
   · apply Opens.ext
     rw [Opens.coe_iSup, hWunion]
     ext x
     simp only [Set.mem_iUnion, exists_prop]
-    exact ⟨fun ⟨j, hj⟩ => ⟨j.down.1, j.down.2, hj⟩, fun ⟨j, hj, hx⟩ => ⟨ULift.up ⟨j, hj⟩, hx⟩⟩
-  · exact hWsub _ j.down.2
+    exact ⟨fun ⟨j, hj⟩ => ⟨j.down.val, j.down.property, hj⟩,
+        fun ⟨j, hj, hx⟩ => ⟨ULift.up ⟨j, hj⟩, hx⟩⟩
+  · exact hWsub _ j.down.property
 
 /-- **The Čech cohomology of an injective sheaf of modules vanishes in positive degrees**, for
 every open cover. The abelian sheaf underlying an injective sheaf of modules is flasque (Stacks

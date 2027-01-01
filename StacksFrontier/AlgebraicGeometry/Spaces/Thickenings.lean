@@ -93,7 +93,7 @@ universe u
 map on points induced by the closed immersion `G.ι` is surjective. -/
 @[stacks 05ZK "part (1): thickening"]
 abbrev IsThickening (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (G : Subfunctor X.1) : Prop :=
+    (X : AlgebraicSpaces B S hS) (G : Subfunctor X.obj) : Prop :=
   IsClosedSubspace B S hS G ∧
     Function.Surjective (pointsMap B S hS G.toFunctor G.ι)
 
@@ -109,7 +109,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 A thickening is in particular a closed subspace, hence an algebraic space over `S`, so the
 subfunctor `G` is an object of `AlgebraicGeometry.AlgebraicSpaces` in its own right. For a
 thickening `X ⊂ X'` this is the space the source calls `X`. -/
-abbrev IsThickening.subspace {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+abbrev IsThickening.subspace {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
     (hG : IsThickening B S hS X G) : AlgebraicSpaces B S hS :=
   ⟨G.toFunctor, hG.1.1⟩
 
@@ -123,8 +123,8 @@ The restriction `f = f'|_G : G ⟶ H` is
 `AlgebraicGeometry.Space.IsMorphismOfThickenings.restrict`, and the pair `(f, f')` is what the
 source calls the morphism of thickenings `(G ⊂ X') → (H ⊂ Y')`. -/
 @[stacks 05ZK "part (5): morphism of thickenings"]
-abbrev IsMorphismOfThickenings {X' Y' : AlgebraicSpaces B S hS} (G : Subfunctor X'.1)
-    (H : Subfunctor Y'.1) (f' : X' ⟶ Y') : Prop :=
+abbrev IsMorphismOfThickenings {X' Y' : AlgebraicSpaces B S hS} (G : Subfunctor X'.obj)
+    (H : Subfunctor Y'.obj) (f' : X' ⟶ Y') : Prop :=
   IsThickening B S hS X' G ∧ IsThickening B S hS Y' H ∧ G.image f'.hom ≤ H
 
 variable {B S hS}
@@ -137,7 +137,7 @@ private theorem image_eq_range_ι_comp {C : Type*} [Category C] {F F' : C ⥤ Ty
 
 /-- The restriction of `f'` to the closed subspace `G` has range inside `H`. -/
 theorem IsMorphismOfThickenings.range_le {X' Y' : AlgebraicSpaces B S hS}
-    {G : Subfunctor X'.1} {H : Subfunctor Y'.1} {f' : X' ⟶ Y'}
+    {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj} {f' : X' ⟶ Y'}
     (h : IsMorphismOfThickenings B S hS G H f') :
     Subfunctor.range (G.ι ≫ f'.hom) ≤ H := by
   exact (image_eq_range_ι_comp _ _).ge.trans h.2.2
@@ -145,21 +145,21 @@ theorem IsMorphismOfThickenings.range_le {X' Y' : AlgebraicSpaces B S hS}
 /-- **Stacks 05ZK, part (5).** The morphism `f = f'|_X : X ⟶ Y` attached to a morphism of
 thickenings: the factorisation of `f'|_G` through the closed subspace `H`. -/
 def IsMorphismOfThickenings.restrict {X' Y' : AlgebraicSpaces B S hS}
-    {G : Subfunctor X'.1} {H : Subfunctor Y'.1} {f' : X' ⟶ Y'}
+    {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj} {f' : X' ⟶ Y'}
     (h : IsMorphismOfThickenings B S hS G H f') : G.toFunctor ⟶ H.toFunctor :=
   Subfunctor.lift (G.ι ≫ f'.hom) h.range_le
 
 /-- The restriction `f = f'|_X` of a morphism of thickenings makes the square with the two
 closed immersions commute: `f` followed by `Y ⟶ Y'` is `X ⟶ X'` followed by `f'`. -/
 theorem IsMorphismOfThickenings.restrict_ι {X' Y' : AlgebraicSpaces B S hS}
-    {G : Subfunctor X'.1} {H : Subfunctor Y'.1} {f' : X' ⟶ Y'}
+    {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj} {f' : X' ⟶ Y'}
     (h : IsMorphismOfThickenings B S hS G H f') : h.restrict ≫ H.ι = G.ι ≫ f'.hom :=
   Subfunctor.lift_ι _ _
 
 /-- **Stacks 05ZK, part (5).** The morphism `f = f'|_X : X ⟶ Y` attached to a morphism of
 thickenings, read as a morphism of algebraic spaces over `S`. -/
 def IsMorphismOfThickenings.restrictSpace {X' Y' : AlgebraicSpaces B S hS}
-    {G : Subfunctor X'.1} {H : Subfunctor Y'.1} {f' : X' ⟶ Y'}
+    {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj} {f' : X' ⟶ Y'}
     (h : IsMorphismOfThickenings B S hS G H f') : h.1.subspace ⟶ h.2.1.subspace :=
   ObjectProperty.homMk h.restrict
 
@@ -167,7 +167,7 @@ def IsMorphismOfThickenings.restrictSpace {X' Y' : AlgebraicSpaces B S hS}
 restriction of `f'` to `G` factor through the closed subspace `H`. This is the "i.e." of the
 source definition. -/
 theorem isMorphismOfThickenings_iff_exists_restriction {X' Y' : AlgebraicSpaces B S hS}
-    (G : Subfunctor X'.1) (H : Subfunctor Y'.1) (f' : X' ⟶ Y') :
+    (G : Subfunctor X'.obj) (H : Subfunctor Y'.obj) (f' : X' ⟶ Y') :
     IsMorphismOfThickenings B S hS G H f' ↔
       IsThickening B S hS X' G ∧ IsThickening B S hS Y' H ∧
         ∃ f : G.toFunctor ⟶ H.toFunctor, f ≫ H.ι = G.ι ≫ f'.hom := by
@@ -188,7 +188,7 @@ ambient space and `a : G ⟶ Z` of the subspace, such that the closed immersion 
 morphism over `Z`. -/
 @[stacks 05ZK "part (6): thickening over a base"]
 abbrev IsThickeningOver (Z : AlgebraicSpaces B S hS) {X' : AlgebraicSpaces B S hS}
-    (G : Subfunctor X'.1) (a : G.toFunctor ⟶ Z.1) (a' : X' ⟶ Z) : Prop :=
+    (G : Subfunctor X'.obj) (a : G.toFunctor ⟶ Z.obj) (a' : X' ⟶ Z) : Prop :=
   IsThickening B S hS X' G ∧ G.ι ≫ a'.hom = a
 
 /-- **Stacks 05ZK, part (6).** A *morphism of thickenings over* an algebraic space `Z`: two
@@ -196,8 +196,8 @@ thickenings over `Z` and a morphism of thickenings between them which is a morph
 `Z`. -/
 @[stacks 05ZK "part (6): morphism of thickenings over a base"]
 abbrev IsMorphismOfThickeningsOver (Z : AlgebraicSpaces B S hS)
-    {X' Y' : AlgebraicSpaces B S hS} (G : Subfunctor X'.1) (H : Subfunctor Y'.1)
-    (a : G.toFunctor ⟶ Z.1) (a' : X' ⟶ Z) (b : H.toFunctor ⟶ Z.1) (b' : Y' ⟶ Z)
+    {X' Y' : AlgebraicSpaces B S hS} (G : Subfunctor X'.obj) (H : Subfunctor Y'.obj)
+    (a : G.toFunctor ⟶ Z.obj) (a' : X' ⟶ Z) (b : H.toFunctor ⟶ Z.obj) (b' : Y' ⟶ Z)
     (f' : X' ⟶ Y') : Prop :=
   IsThickeningOver B S hS Z G a a' ∧ IsThickeningOver B S hS Z H b b' ∧
     G.image f'.hom ≤ H ∧ f' ≫ b' = a'
@@ -206,8 +206,8 @@ variable {B S hS}
 
 /-- A morphism of thickenings over a base is in particular a morphism of thickenings. -/
 theorem IsMorphismOfThickeningsOver.isMorphismOfThickenings {Z : AlgebraicSpaces B S hS}
-    {X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.1} {H : Subfunctor Y'.1}
-    {a : G.toFunctor ⟶ Z.1} {a' : X' ⟶ Z} {b : H.toFunctor ⟶ Z.1} {b' : Y' ⟶ Z}
+    {X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj}
+    {a : G.toFunctor ⟶ Z.obj} {a' : X' ⟶ Z} {b : H.toFunctor ⟶ Z.obj} {b' : Y' ⟶ Z}
     {f' : X' ⟶ Y'} (h : IsMorphismOfThickeningsOver B S hS Z G H a a' b b' f') :
     IsMorphismOfThickenings B S hS G H f' :=
   ⟨h.1.1, h.2.1.1, h.2.2.1⟩
@@ -215,8 +215,8 @@ theorem IsMorphismOfThickeningsOver.isMorphismOfThickenings {Z : AlgebraicSpaces
 /-- The restriction `f = f'|_X` of a morphism of thickenings over a base is itself a morphism
 over that base. -/
 theorem IsMorphismOfThickeningsOver.restrict_comp {Z : AlgebraicSpaces B S hS}
-    {X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.1} {H : Subfunctor Y'.1}
-    {a : G.toFunctor ⟶ Z.1} {a' : X' ⟶ Z} {b : H.toFunctor ⟶ Z.1} {b' : Y' ⟶ Z}
+    {X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj}
+    {a : G.toFunctor ⟶ Z.obj} {a' : X' ⟶ Z} {b : H.toFunctor ⟶ Z.obj} {b' : Y' ⟶ Z}
     {f' : X' ⟶ Y'} (h : IsMorphismOfThickeningsOver B S hS Z G H a a' b b' f') :
     h.isMorphismOfThickenings.restrict ≫ b = a :=
   calc h.isMorphismOfThickenings.restrict ≫ b

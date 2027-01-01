@@ -93,7 +93,7 @@ theorem etale_field_map_factors_of_isSepClosed
           (fun j => Spec.map (CommRingCat.ofHom (algebraMap k (K j)))) := by
             rw [← Category.assoc, ← ht, Category.assoc]
       _ = t ≫ b := by
-        rw [Sigma.ι_desc]
+        rw [Sigma.ι_comp_desc]
   let l : Spec (.of k) ⟶ V := eSpec.inv ≫ Sigma.ι Y i ≫ e.inv
   have hinv : e.inv ≫ f = Sigma.desc (fun j =>
       Spec.map (CommRingCat.ofHom (algebraMap k (K j)))) := by
@@ -109,7 +109,7 @@ theorem etale_field_map_factors_of_isSepClosed
               dsimp [l]
               rw [Category.assoc, Category.assoc, hinv]
       _ = eSpec.inv ≫ b := by
-        rw [Sigma.ι_desc]
+        rw [Sigma.ι_comp_desc]
       _ = 𝟙 _ := by rw [← hbIso, eSpec.inv_hom_id]
   have hle : l ≫ e.hom = eSpec.inv ≫ Sigma.ι Y i := by
     simp only [l, Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -132,7 +132,7 @@ theorem geometric_lift_bijective_of_isSepClosed {k L : Type u} [Field k] [IsSepC
     [Field L] {X V : Scheme.{u}} (v : V ⟶ X) [Etale v] (s : Spec (.of k) ⟶ X)
     (f : Spec (.of L) ⟶ Spec (.of k)) :
     Function.Bijective (fun p : {p : Spec (.of k) ⟶ V // p ≫ v = s} =>
-      (⟨f ≫ p.1, by rw [Category.assoc, p.2]⟩ :
+      (⟨f ≫ p.val, by rw [Category.assoc, p.property]⟩ :
         {q : Spec (.of L) ⟶ V // q ≫ v = f ≫ s})) := by
   let : Flat f := inferInstance
   let : Surjective f := ⟨fun x => ⟨default, Subsingleton.elim _ _⟩⟩
@@ -141,18 +141,18 @@ theorem geometric_lift_bijective_of_isSepClosed {k L : Type u} [Field k] [IsSepC
   · exact fun p q h => Subtype.ext ((cancel_epi f).mp (congrArg Subtype.val h))
   · intro q
     let g : pullback v s ⟶ Spec (.of k) := pullback.snd v s
-    let q' : Spec (.of L) ⟶ pullback v s := pullback.lift q.1 f q.2
+    let q' : Spec (.of L) ⟶ pullback v s := pullback.lift q.val f q.property
     obtain ⟨l, hl, hq⟩ := etale_field_map_factors_of_isSepClosed k g inferInstance L q'
     refine ⟨⟨l ≫ pullback.fst v s, ?_⟩, ?_⟩
     · rw [Category.assoc, pullback.condition, ← Category.assoc, hl, Category.id_comp]
     · apply Subtype.ext
-      change f ≫ (l ≫ pullback.fst v s) = q.1
+      change f ≫ (l ≫ pullback.fst v s) = q.val
       calc
         _ = ((q' ≫ g) ≫ l) ≫ pullback.fst v s := by
           rw [show q' ≫ g = f from pullback.lift_snd _ _ _]
           exact (Category.assoc _ _ _).symm
         _ = q' ≫ pullback.fst v s := congrArg (· ≫ pullback.fst v s) hq.symm
-        _ = q.1 := pullback.lift_fst _ _ _
+        _ = q.val := pullback.lift_fst _ _ _
 
 section Extension
 
@@ -184,7 +184,7 @@ theorem pointSmallEtaleExtension_hom_app_bijective (U : S.Etale) :
     exact Over.OverMorphism.ext (congrArg Subtype.val h2)
   · intro c
     obtain ⟨p, hp⟩ := hb.2 ⟨c.left, Over.w c⟩
-    exact ⟨Over.homMk p.1 p.2, Over.OverMorphism.ext (congrArg Subtype.val hp)⟩
+    exact ⟨Over.homMk p.val p.property, Over.OverMorphism.ext (congrArg Subtype.val hp)⟩
 
 /-- The natural transformation of fiber functors underlying `pointSmallEtaleExtension s t` is an
 isomorphism. -/

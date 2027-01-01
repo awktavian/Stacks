@@ -49,17 +49,17 @@ neighbourhoods `U` of `x` and `V` of `f(x)`, with `f(U) ⊆ V`, for which the in
 `Γ(S, V) → Γ(X, U)` is syntomic. -/
 @[stacks 01UC "syntomic_at_point"]
 def SyntomicAt {X S : Scheme.{u}} (f : X ⟶ S) (x : X) : Prop :=
-  ∃ U : X.affineOpens, x ∈ U.1 ∧ ∃ V : S.affineOpens, ∃ hUV : U.1 ≤ f ⁻¹ᵁ V.1,
-    letI := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-    Algebra.Syntomic Γ(S, V.1) Γ(X, U.1)
+  ∃ U : X.affineOpens, x ∈ U.val ∧ ∃ V : S.affineOpens, ∃ hUV : U.val ≤ f ⁻¹ᵁ V.val,
+    letI := (f.appLE V.val U.val hUV).hom.toAlgebra
+    Algebra.Syntomic Γ(S, V.val) Γ(X, U.val)
 
 /-- A morphism is syntomic at a point exactly when it is represented by a syntomic ring map on some
 affine neighbourhood of that point and an affine neighbourhood of its image. -/
 theorem syntomicAt_iff {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
-    SyntomicAt f x ↔ ∃ U : X.affineOpens, x ∈ U.1 ∧ ∃ V : S.affineOpens,
-      ∃ hUV : U.1 ≤ f ⁻¹ᵁ V.1,
-        letI := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-        Algebra.Syntomic Γ(S, V.1) Γ(X, U.1) := Iff.rfl
+    SyntomicAt f x ↔ ∃ U : X.affineOpens, x ∈ U.val ∧ ∃ V : S.affineOpens,
+      ∃ hUV : U.val ≤ f ⁻¹ᵁ V.val,
+        letI := (f.appLE V.val U.val hUV).hom.toAlgebra
+        Algebra.Syntomic Γ(S, V.val) Γ(X, U.val) := Iff.rfl
 
 /-- A morphism of schemes is syntomic if it is syntomic at every point of its source. -/
 @[stacks 01UC "syntomic_morphism"] abbrev Syntomic {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=

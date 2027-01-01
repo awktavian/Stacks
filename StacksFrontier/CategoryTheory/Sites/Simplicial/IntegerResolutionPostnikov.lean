@@ -80,11 +80,9 @@ def truncTower : ℕ ⥤ CochainComplex A ℤ where
   obj n := L.stupidTrunc (embeddingUpIntGE (-(n : ℤ)))
   map {m n} f := stupidTruncGEMapLE L (neg_le_neg (Int.ofNat_le.2 (leOfHom f)))
   map_id := fun n => by
-    have := mono_ιStupidTrunc L (embeddingUpIntGE (-(n : ℤ)))
     apply (cancel_mono (ιStupidTrunc L (embeddingUpIntGE (-(n : ℤ))))).1
     rw [stupidTruncGEMapLE_ι, Category.id_comp]
   map_comp := fun {_ _ k} f g => by
-    have := mono_ιStupidTrunc L (embeddingUpIntGE (-(k : ℤ)))
     apply (cancel_mono (ιStupidTrunc L (embeddingUpIntGE (-(k : ℤ))))).1
     rw [Category.assoc, stupidTruncGEMapLE_ι, stupidTruncGEMapLE_ι, stupidTruncGEMapLE_ι]
 
@@ -184,15 +182,6 @@ private lemma stupidTruncGEπ_f_of_eq (p n : ℤ) (h : n = p) :
       (((HomologicalComplex.single A (ComplexShape.up ℤ) p).obj (L.X p)).XIsoOfEq h).inv := by
   subst h
   simpa using stupidTruncGEπ_f L _
-
-/-- Between two retained degrees the differential of a brutal truncation is the differential of
-`L`, read through the identifications of the terms. -/
-private lemma stupidTruncGE_d_eq (b m n : ℤ) (hm : b ≤ m) (hn : b ≤ n) :
-    (L.stupidTrunc (embeddingUpIntGE b)).d m n =
-      (stupidTruncGEXIso L b m hm).hom ≫ L.d m n ≫ (stupidTruncGEXIso L b n hn).inv := by
-  have h := (ιStupidTrunc L (embeddingUpIntGE b)).comm m n
-  rw [ιStupidTruncGE_f L b m hm, ιStupidTruncGE_f L b n hn] at h
-  exact ((Iso.eq_comp_inv _).2 h.symm).trans (Category.assoc _ _ _)
 
 /-- A differential of `L` read at degrees presented as expressions equal to the intended ones. -/
 private lemma d_of_eq (m n m' n' : ℤ) (hm : m = m') (hn : n = n') :
@@ -440,9 +429,14 @@ theorem termToTotHom_comp_totProjHom (a : ℤ) :
       CochainComplex.shiftFunctorAdd'_inv_app_f']
     simp only [Category.assoc]
     rw [bridge (a + 1) (0 + 1 + a) (0 + (a + 1)) hja1 hka1 hjk]
-    simp [HomologicalComplex.single_map_f_self, singleShiftIso, CochainComplex.singleFunctors,
-      HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
-      HomologicalComplex.XIsoOfEq]
+    simp only [CochainComplex.shiftFunctor_obj_X', singleShiftIso, CochainComplex.singleFunctors,
+      Functor.comp_obj, NatIso.ofComponents.app, Hom.isoOfComponents_inv_f, eqToIso.inv, XIsoOfEq,
+      eqToIso.hom, singleObjXSelf, singleObjXIsoOfEq, Int.reduceAdd, Hom.isoOfComponents_hom_f,
+      eqToHom_trans, eqToHom_refl, Category.comp_id, Linear.units_smul_comp, Category.assoc,
+      Iso.inv_hom_id_assoc, zero_add, up_Rel, eqToHom_comp_d, Linear.comp_units_smul,
+      eqToHom_trans_assoc, Category.id_comp, units_smul_f_apply, single_map_f_self, eqToIso_refl,
+      Iso.refl_hom, Iso.refl_inv, smul_left_cancel_iff]
+    exact (Category.comp_id _).symm
   ext
   change (((singleShiftIso a (L.X a)).inv.f 0 ≫
         (CochainComplex.homOfDegreewiseSplit (shiftedTruncShortComplex L a)
@@ -863,7 +857,7 @@ instance hasCoproduct_nat_derivedCategoryTotal
     (F : ℕ → DerivedCategory (Sheaf S.totalTopology Ab.{u})) : HasCoproduct F := by
   have h₁ : HasColimitsOfShape (Discrete (ULift.{u} ℕ))
       (DerivedCategory (Sheaf S.totalTopology Ab.{u})) :=
-    Stacks.Injectives.hasCoproducts_derivedCategory _ (ULift.{u} ℕ)
+    (Stacks.Injectives.hasCoproducts_derivedCategory _).hasColimitsOfShape_discrete (ULift.{u} ℕ)
   have : HasColimitsOfShape (Discrete ℕ)
       (DerivedCategory (Sheaf S.totalTopology Ab.{u})) :=
     hasColimitsOfShape_of_equivalence (Discrete.equivalence Equiv.ulift)

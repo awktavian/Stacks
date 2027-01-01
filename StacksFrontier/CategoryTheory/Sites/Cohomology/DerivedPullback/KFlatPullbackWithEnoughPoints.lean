@@ -89,7 +89,7 @@ the same chapter and section. Unlike 0G7E, nothing here needs `f.u` to be a morp
 the two inputs that required that hypothesis in 0G7E are Stacks 05VD and 0G6R, and neither is
 used on this route.
 
-**Universes.** Both ringed topoi are taken at `RingedTopos.{u, u, u}`: the objects, morphisms
+**Universes.** Both ringed topoi are taken at `RingedSite.{u, u, u}`: the objects, morphisms
 and sections universes agree. This is the narrowing the tagged statement itself carries, and it is
 forced independently by `SheafOfModules.pullback` and by
   `Stacks.SheafOfModules.SitePointStalkSheafify.kFlat_of_stalks`, whose site
@@ -123,7 +123,7 @@ because that is where it is used: on the *target* of the morphism, about which t
 Stacks 0DEP assumes nothing concerning points. Part (2), which *is* available as
 `Stacks.SheafOfModules.SitePointStalkSheafify.kFlat_of_stalks`, is used on the source instead, and
   cannot replace this. -/
-def StalkKFlat (Z : AlgebraicGeometry.RingedTopos.{u, u, u})
+def StalkKFlat (Z : AlgebraicGeometry.RingedSite.{u, u, u})
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [HasWeakSheafify Z.J AddCommGrpCat.{u}]
     [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -141,7 +141,7 @@ def StalkKFlat (Z : AlgebraicGeometry.RingedTopos.{u, u, u})
 
 section Pullback
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}]

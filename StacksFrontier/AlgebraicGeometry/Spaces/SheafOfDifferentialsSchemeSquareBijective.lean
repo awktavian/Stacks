@@ -100,9 +100,10 @@ of the square gives is not a syntactic subterm of it.
 `Stacks.IsIsoComponents.bijective_congr` — a bijection stays one under pointwise equality —
 transports it with no pattern match at all.
 
-**What this file does not give: Stacks 06BI.**  The residue of that tag is
+**What this file does not give: Stacks 06BI.**  That tag needs
 `AlgebraicGeometry.Space.IsSchemeTriangleDifferentialsMono`
-(`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsTriangleChartReduction.lean`), and it
+(`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsTriangleChartReduction.lean`), proved
+elsewhere as `AlgebraicGeometry.Space.pullbackDifferentialsMapSchemeSpaceComparison`, and it
 is not a consequence of anything here, for a structural reason worth recording.  The square above
 controls *postcomposition* with the comparison map of Stacks 04CX — by
 `Space.derivationDirectImageEquiv_sheafOfDifferentialsMap_comp_eq_restrictDerivation`,
@@ -132,6 +133,8 @@ was built to avoid.
 * [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2), part (4), base change
   of étale scheme charts.
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleModules_hasBinaryBiproducts
 
 @[expose] public noncomputable section
 
@@ -165,14 +168,17 @@ The invertibility hypothesis is an explicit argument rather than an instance: at
 instantiation instance resolution does not find a term of this type even when one is in
 context. -/
 theorem bijective_postcomp (f : M ⟶ N) (hf : IsIso f) (φ : S ⟶ F.op ⋙ R) :
-    Function.Bijective (fun d : M.Derivation φ ↦ d.postcomp f) := by
+    Function.Bijective (fun d : PresheafOfModulesOfCommRing.Derivation M φ ↦ d.postcomp f) := by
   let := hf
-  have hleft : ∀ d : M.Derivation φ, (d.postcomp f).postcomp (inv f) = d := fun d ↦
+  have hleft : ∀ d : PresheafOfModulesOfCommRing.Derivation M φ,
+      (d.postcomp f).postcomp (inv f) = d := fun d ↦
     congrArg d.postcomp (IsIso.hom_inv_id f)
-  have hright : ∀ e : N.Derivation φ, (e.postcomp (inv f)).postcomp f = e := fun e ↦
+  have hright : ∀ e : PresheafOfModulesOfCommRing.Derivation N φ,
+      (e.postcomp (inv f)).postcomp f = e := fun e ↦
     congrArg e.postcomp (IsIso.inv_hom_id f)
   exact ⟨fun d₁ d₂ h ↦ (hleft d₁).symm.trans
-      ((congrArg (fun d : N.Derivation φ ↦ d.postcomp (inv f)) h).trans (hleft d₂)),
+      ((congrArg (fun d : PresheafOfModulesOfCommRing.Derivation N φ ↦ d.postcomp (inv f)) h).trans
+        (hleft d₂)),
     fun e ↦ ⟨e.postcomp (inv f), hright e⟩⟩
 
 end PresheafOfModules.Derivation
@@ -296,7 +302,7 @@ Stacks 03G2 (4) at `C`, carried by the direct image along the structure map of t
 identification of the two small étale sites and then by restriction to the small Zariski site
 of `U`. -/
 theorem isIso_representedSquareComparison_chart
-    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2) :
+    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property) :
     IsIso ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property).map
       ((SheafOfModules.pushforward.{u} (representedStructureMapInverse B S hS U)).map
@@ -312,7 +318,7 @@ theorem isIso_representedSquareComparison_chart
 iterated direct images round the square at `C`, carried by restriction to the small Zariski site
 of `U`. -/
 theorem isIso_representedSquareComparison_middle
-    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2) :
+    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property) :
     IsIso ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property).map
       ((representedSquareMiddleNat B S hS k hk).app C)) :=
@@ -326,7 +332,7 @@ theorem isIso_representedSquareComparison_middle
 `AlgebraicGeometry.SmallEtale.restrictModuleBaseChangeIso`, the comparison of the two composite
 restrictions, which is an isomorphism of functors. -/
 theorem isIso_representedSquareComparison_baseChange
-    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2) :
+    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property) :
     IsIso ((_root_.AlgebraicGeometry.SmallEtale.restrictModuleBaseChangeIso
         (associatedBigEtaleSite B) k.left).hom.app
       ((SheafOfModules.pushforward.{u} (representedStructureMapInverse B S hS U')).obj C)) :=
@@ -342,7 +348,7 @@ attribute [local irreducible] representedSmallEtaleEquivalence smallBaseChange
 /-- **The comparison `Φ` of Stacks 05ZC and Stacks 05ZD is an isomorphism.**  All three of its
 factors are, and this is what the derivation square of the two tags needs of it. -/
 theorem isIso_representedSquareComparison
-    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2) :
+    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property) :
     IsIso (representedSquareComparison B S hS k hk C) :=
   IsIso.comp_isIso' (isIso_representedSquareComparison_chart B S hS k hk C)
     (IsIso.comp_isIso' (isIso_representedSquareComparison_middle B S hS k hk C)
@@ -355,11 +361,12 @@ end Composition
 `AlgebraicGeometry.Space.isIso_representedSquareComparison`, through
 `SheafOfModules.isIso_val`. -/
 theorem bijective_postcomp_representedSquareComparison {V : BigFppfOver B S hS} (r : U ⟶ V)
-    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2) :
-    Function.Bijective (fun D : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule
+    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property) :
+    Function.Bijective (fun D : PresheafOfModulesOfCommRing.Derivation'
+        ((_root_.AlgebraicGeometry.SmallEtale.restrictModule
             (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj U)
             U.left.property).obj ((representedModuleRestriction B S hS U).obj
-          ((modulePushforward B S hS (schemeSpaceMap k)).obj C))).val.Derivation'
+          ((modulePushforward B S hS (schemeSpaceMap k)).obj C))).val
         (inverseImageStructureMap (_root_.AlgebraicGeometry.SmallEtale.schemeHom
           (associatedBigEtaleSite B) r.left)).hom ↦
       D.postcomp (representedSquareComparison B S hS k
@@ -378,7 +385,7 @@ the universal property of `Ω_{yU'/yV'}` — Stacks 04CT,
 `yoneda.obj U'` with the morphisms out of `Ω_{U'/V'}`. -/
 theorem bijective_schemeZariskiHomEquiv_universalDerivation_postcomp
     {V' : BigFppfOver B S hS} (r' : U' ⟶ V')
-    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2) :
+    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property) :
     Function.Bijective (⇑(schemeZariskiHomEquiv B S hS r' C) ∘
       fun g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C ↦
         (universalDerivation B S hS (schemeSpaceMap r')).postcomp g.val) :=
@@ -405,7 +412,7 @@ theorem bijective_restrictDerivation_schemeSquare {V V' : BigFppfOver B S hS} (r
     (hcart : IsPullback ((BigFppfOver.toScheme B S hS).map k)
       ((BigFppfOver.toScheme B S hS).map r') ((BigFppfOver.toScheme B S hS).map r)
       ((BigFppfOver.toScheme B S hS).map l))
-    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2) :
+    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property) :
     Function.Bijective (restrictDerivation B S hS (schemeSpaceMap k) (schemeSpaceMap r)
       (schemeSpaceMap r') (schemeSpaceMap l) hkr C) := by
   have hcart' : IsPullback
@@ -451,7 +458,9 @@ nothing beyond the square.
 The proof is the source's own: the case of a square of schemes, Morphisms, Lemma 01V0, together
 with the étale localization of Stacks 04CU.  The scheme case enters as
 `AlgebraicGeometry.Scheme.Hom.bijective_restrictRelativeDerivation_of_isPullback` through
-`AlgebraicGeometry.Space.schemeSquareDerivationRestriction`. -/
+`AlgebraicGeometry.Space.schemeSquareDerivationRestriction`.  The earlier form
+`AlgebraicGeometry.Space.isIso_of_isSheafOfDifferentialsMap_of_isPullback`, which takes that
+étale localization as an argument, stays as an untagged lemma. -/
 @[stacks 05ZC "the map of 04CX for the base change of X along g is an isomorphism, with the base
   change presented as a cartesian square and the map by the property characterizing it.  The
   étale localization of 04CU and the scheme case 01V0 are both applied as proved"]
@@ -475,7 +484,9 @@ about some decomposition of `Ω_{W/T}`.
 
 The proof is the source's own: the case of schemes, Morphisms, Lemma 01V1, together with the
 étale localization of Stacks 04CU, the scheme case entering through
-`AlgebraicGeometry.Space.schemeSquareDerivationRestriction`. -/
+`AlgebraicGeometry.Space.schemeSquareDerivationRestriction`.  The earlier form
+`AlgebraicGeometry.Space.isIso_biprodDesc_of_isSheafOfDifferentialsMap`, which takes that
+étale localization as an argument, stays as an untagged lemma. -/
 @[stacks 05ZD "the two maps of 04CX out of p^*Omega_{X/T} and q^*Omega_{Y/T} give an
   isomorphism onto Omega_{X x_T Y/T}, with the fibre product presented as a cartesian square and
   each summand by the property characterizing it.  The étale localization of 04CU and the scheme

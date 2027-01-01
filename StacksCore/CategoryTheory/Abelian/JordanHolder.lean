@@ -29,8 +29,9 @@ file needs to change at that point beyond the name of that one lemma.
 Stacks 0FCK, the Jordan–Hölder uniqueness statement, is not proved here. It additionally
 needs `IsModularLattice (Subobject A)` from mathlib#41424 — now available, ported
 (delete-on-bump) in `StacksCore.CategoryTheory.Abelian.Subobject` — together with the instance
-`[IsModularLattice X] : JordanHolderLattice X` from mathlib#41445, which is already merged
-upstream but is *not* in our pinned mathlib revision, so it requires a bump.
+`[IsWeakLowerModularLattice X] : JordanHolderLattice X` of mathlib#41445, which our pinned
+Mathlib has in `Mathlib.Order.JordanHolder`; a modular lattice is weakly lower modular
+(`IsModularLattice.to_isLowerModularLattice`). So 0FCK no longer waits for a bump.
 -/
 
 @[expose] public section

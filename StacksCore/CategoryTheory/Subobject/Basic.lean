@@ -2,7 +2,6 @@ module
 
 public import Mathlib.CategoryTheory.Category.GaloisConnection
 public import Mathlib.CategoryTheory.Subobject.Basic
-public import StacksCore.CategoryTheory.Subobject.MonoOver
 import StacksCore.Tactic.StacksAttribute
 
 /-! ## Subobjects.

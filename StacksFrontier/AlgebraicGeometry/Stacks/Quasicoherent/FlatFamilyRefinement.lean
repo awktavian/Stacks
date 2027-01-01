@@ -95,9 +95,9 @@ theorem exists_flat_refinement_smallEtaleOpen_at_point {w : 𝒳.val.val.obj}
     (hw : flatObject B S hS 𝒳.val w)
     (t : (BigFppfOver.toScheme B S hS).obj (𝒳.val.val.p.obj w)) :
     ∃ (v : 𝒳.val.val.obj) (a : v ⟶ w) (i : I)
-      (W : ((𝒳.val.val.p.obj (x i)).left.1).affineOpens)
+      (W : ((𝒳.val.val.p.obj (x i)).left.obj).affineOpens)
       (b : v ⟶ (smallEtaleToStack B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (x i)).obj
-        (smallEtaleOpen B E h S hS 𝒳.val.val.p (x i) W.1)),
+        (smallEtaleOpen B E h S hS 𝒳.val.val.p (x i) W.val)),
       IsAffineOver B S hS (𝒳.val.val.p.obj v) ∧
       Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map a)) ∧
       Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map b)) ∧
@@ -141,18 +141,18 @@ theorem exists_flat_refinement_smallEtaleOpen_at_point {w : 𝒳.val.val.obj}
   have h₁ : Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (φ₁ k₁))) := (hfppf₁.2 k₁).1
   have h₂ : Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (φ₂ k₂))) := (hfppf₂.2 k₂).1
   refine ⟨y₂ k₂, φ₂ k₂ ≫ φ₁ k₁ ≫ α, i, W, g, haff₂ k₂, ?_, ?_, t₂, ?_⟩
-  · show Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (φ₂ k₂ ≫ φ₁ k₁ ≫ α)))
+  · change Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (φ₂ k₂ ≫ φ₁ k₁ ≫ α)))
     simp only [Functor.map_comp]
     infer_instance
   · have := isOpenImmersion_toScheme_map_smallEtaleToStackArrow_open B E h S hS
-      𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (x i) W.1
+      𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (x i) W.val
     refine flat_of_comp_isOpenImmersion _ ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map
       (smallEtaleToStackArrow B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (x i)
-        (smallEtaleOpen B E h S hS 𝒳.val.val.p (x i) W.1)))) ?_
+        (smallEtaleOpen B E h S hS 𝒳.val.val.p (x i) W.val)))) ?_
     rw [← Functor.map_comp, ← Functor.map_comp, ← hg]
     simp only [Functor.map_comp]
     infer_instance
-  · show (BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (φ₂ k₂ ≫ φ₁ k₁ ≫ α)) t₂ = t
+  · change (BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (φ₂ k₂ ≫ φ₁ k₁ ≫ α)) t₂ = t
     simpa only [Functor.map_comp, Scheme.Hom.comp_apply, ht₂, ht₁] using ht'
 
 include hflat hsurj in
@@ -163,9 +163,9 @@ each `v_k` having a morphism, flat on underlying schemes, to the image of an aff
 theorem exists_flat_refinement_smallEtaleOpen {w : 𝒳.val.val.obj}
     (hw : flatObject B S hS 𝒳.val w) :
     ∃ (K : Type u) (v : K → 𝒳.val.val.obj) (a : ∀ k, v k ⟶ w) (i : K → I)
-      (W : ∀ k, ((𝒳.val.val.p.obj (x (i k))).left.1).affineOpens)
+      (W : ∀ k, ((𝒳.val.val.p.obj (x (i k))).left.obj).affineOpens)
       (b : ∀ k, v k ⟶ (smallEtaleToStack B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
-        (x (i k))).obj (smallEtaleOpen B E h S hS 𝒳.val.val.p (x (i k)) (W k).1)),
+        (x (i k))).obj (smallEtaleOpen B E h S hS 𝒳.val.val.p (x (i k)) (W k).val)),
       (∀ k, IsAffineOver B S hS (𝒳.val.val.p.obj (v k))) ∧
       (∀ k, Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (a k)))) ∧
       (∀ k, Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (b k)))) ∧

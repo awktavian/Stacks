@@ -57,6 +57,18 @@ stated at both.  Two things make the passage affordable, and neither is optional
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_pullbackModules_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedToposHom_pullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -93,8 +105,6 @@ end Stacks.CategoryTheory.ModelComparison
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
 
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -106,7 +116,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 composition isomorphism of degreewise pullbacks written as the one of the datum
 `AlgebraicGeometry.Space.modulePullbackDataTopos` on homotopy categories. -/
 theorem smallEtaleDerivedPullbackData_compIso_inv_app_comp_α_mapHomotopyCategory (f : X ⟶ Y)
-    (g : Y ⟶ Z) (N : HomotopyCategory (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :
+    (g : Y ⟶
+        Z) (N : HomotopyCategory (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ)) :
     ((smallEtaleDerivedPullbackData B S hS).compIso f g).inv.app (DerivedCategory.Qh.obj N) ≫
         ((derivedModulePullbackLeftDerived B S hS).α (f ≫ g)).app N =
       ((smallEtaleDerivedPullbackData B S hS).pull f).map

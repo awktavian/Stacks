@@ -97,11 +97,11 @@ theorem isFiniteType_homology (X : RingedSite.{u, u, 0})
   let S : ∀ U : X.C, Presieve U := fun U => Classical.choose (hlocal U)
   have hScov (U : X.C) : Sieve.generate (S U) ∈ X.J U := (Classical.choose_spec (hlocal U)).1
   let I := approximationIndex X S
-  let V (i : I) := i.1
+  let V (i : I) := i.val
   have hgen : ∀ i : I, ∃ σ : (H.over (V i)).GeneratingSections, σ.IsFiniteType := by
     intro i
-    let W := i.1
-    obtain ⟨U, f, hf⟩ := i.2
+    let W := i.val
+    obtain ⟨U, f, hf⟩ := i.property
     obtain ⟨P, hP, hbound, α, _, hepi⟩ := (Classical.choose_spec (hlocal U)).2 f hf
     let F := SheafOfModules.overFunctor R₀ W
     have : PreservesFiniteLimits F :=
@@ -275,7 +275,7 @@ theorem isFinitePresentation_homology (X : RingedSite.{u, u, 0})
         ((Sieve.generate_le_iff _ _).2 fun V f hf => ⟨⟨W, V, ⟨f, hf⟩⟩, ⟨𝟙 V⟩⟩) (hScov W)
       presentation := fun i => Classical.choose (hlocalPresentation i) }
   exact ⟨q.shrink, { isFinite_presentation := fun i =>
-    Classical.choose_spec (hlocalPresentation i.2.choose) }⟩
+    Classical.choose_spec (hlocalPresentation i.property.choose) }⟩
 
 end AlgebraicGeometry.RingedSite
 

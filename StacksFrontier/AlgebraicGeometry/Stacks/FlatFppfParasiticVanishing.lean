@@ -142,7 +142,7 @@ theorem isZero_abelianRestriction_iff
         (objectProperty B S hS 𝒳).ι).obj F) ↔
       ∀ x : 𝒳.val.val.obj, flatObject B S hS 𝒳.val x → Subsingleton (F.obj.obj (op x)) := by
   rw [isZero_sheafAb_iff]
-  exact ⟨fun h x hx => h (op ⟨x, hx⟩), fun h U => h _ U.unop.2⟩
+  exact ⟨fun h x hx => h (op ⟨x, hx⟩), fun h U => h _ U.unop.property⟩
 
 /-- **The kernel of `g⁻¹` on the unbounded derived category, with no hypothesis on `K`.** For a
 complex `K` of abelian sheaves on `𝒳_{fppf}`, the restriction `g⁻¹K` to the flat-fppf site

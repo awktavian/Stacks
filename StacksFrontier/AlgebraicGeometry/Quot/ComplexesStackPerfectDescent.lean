@@ -47,11 +47,18 @@ Nothing here carries a `@[stacks]` attribute: Stacks 0DLH is registered once the
 pending results (0DLG, 0DLA, 0DLD(b) and 0DLC(1)) land.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u v
 
@@ -127,7 +134,7 @@ theorem relativelyPerfectDescends : D.RelativelyPerfectDescends := by
   let b : ∀ x, U x ⟶ T := fun x => CostructuredArrow.homMk (q x) rfl
   let k : ∀ x, U x ⟶ Ti (i x) := fun x => CostructuredArrow.homMk (g x) (by
     have w := CostructuredArrow.w (a (i x))
-    show (schemeSpaceFunctor B S hS).map (g x) ≫ (Ti (i x)).hom =
+    change (schemeSpaceFunctor B S hS).map (g x) ≫ (Ti (i x)).hom =
       (schemeSpaceFunctor B S hS).map (q x) ≫ T.hom
     rw [hg x, Functor.map_comp, Category.assoc, w])
   have hk : ∀ x, k x ≫ a (i x) = b x := fun x =>

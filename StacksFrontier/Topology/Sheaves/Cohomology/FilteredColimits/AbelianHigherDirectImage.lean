@@ -118,7 +118,7 @@ theorem preservesColimit_higherDirectImage_of_isBasis
   -- The two spellings `X.Sheaf AddCommGrpCat` and `Sheaf (Opens.grothendieckTopology X) Ab`
   -- are the same category, but instance search does not connect them.
   have : EnoughInjectives (Sheaf (Opens.grothendieckTopology X) (Ab.{v})) := by
-    show EnoughInjectives (X.Sheaf AddCommGrpCat.{v}); infer_instance
+    change EnoughInjectives (X.Sheaf AddCommGrpCat.{v}); infer_instance
   apply Stacks.Cohomology.HigherDirectImage.preservesColimit_rightDerived_sheafPushforwardContinuous
     (J := Opens.grothendieckTopology X) (K := Opens.grothendieckTopology Y)
     (u := Opens.map f) (p := p) (F := F)
@@ -126,9 +126,9 @@ theorem preservesColimit_higherDirectImage_of_isBasis
   obtain ⟨Us, hUs, hV⟩ := Opens.isBasis_iff_cover.mp h V
   let E : PreZeroHypercover V :=
     { I₀ := Us
-      X i := i.1
-      f i := homOfLE (by rw [hV]; exact le_sSup i.2) }
-  refine ⟨E, ?_, fun i => hUs i.2⟩
+      X i := i.val
+      f i := homOfLE (by rw [hV]; exact le_sSup i.property) }
+  refine ⟨E, ?_, fun i => hUs i.property⟩
   intro x hx
   rw [hV, sSup_eq_iSup' Us, Opens.mem_iSup] at hx
   obtain ⟨i, hxi⟩ := hx

@@ -184,13 +184,13 @@ locally of finite presentation is locally of finite presentation; and `F|_W` is 
 and of finite presentation and flat over `V ∩ U`, wherever `F` is over `U`. -/
 def AffineChartFlatteningCentre {S X : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
     (U : S.Opens) : Prop :=
-  ∀ (V : S.affineOpens) (W : X.affineOpens) (hVW : (W.1 : X.Opens) ≤ f ⁻¹ᵁ V.1),
-    ∃ I : (V.1.toScheme).IdealSheafData,
+  ∀ (V : S.affineOpens) (W : X.affineOpens) (hVW : (W.val : X.Opens) ≤ f ⁻¹ᵁ V.val),
+    ∃ I : (V.val.toScheme).IdealSheafData,
       FinitePresentation I.subschemeι ∧
-      Disjoint (V.1.ι ⁻¹ᵁ U : Set V.1.toScheme) (I.support : Set V.1.toScheme) ∧
-      IsFlatOver (pullback.snd (f.resLE V.1 W.1 hVW) (blowUpToBase I)).toLRSHom.toShHom
-        (Stacks.StrictTransform.sheaf (f.resLE V.1 W.1 hVW) (blowUpToBase I)
-          (exceptionalIdeal I) ((Scheme.Modules.pullback W.1.ι).obj F))
+      Disjoint (V.val.ι ⁻¹ᵁ U : Set V.val.toScheme) (I.support : Set V.val.toScheme) ∧
+      IsFlatOver (pullback.snd (f.resLE V.val W.val hVW) (blowUpToBase I)).toLRSHom.toShHom
+        (Stacks.StrictTransform.sheaf (f.resLE V.val W.val hVW) (blowUpToBase I)
+          (exceptionalIdeal I) ((Scheme.Modules.pullback W.val.ι).obj F))
 
 /-- A module that is already flat over the base satisfies
 `AlgebraicGeometry.AffineChartFlatteningCentre`, with the unit ideal sheaf as the centre on every
@@ -204,15 +204,15 @@ theorem AffineChartFlatteningCentre.of_isFlatOver {S X : Scheme.{u}} (f : X ⟶ 
     [F.IsQuasicoherent] (U : S.Opens) (hF : IsFlatOver f.toLRSHom.toShHom F) :
     AffineChartFlatteningCentre f F U := by
   intro V W hVW
-  have _ : ((Scheme.Modules.pullback W.1.ι).obj F).IsQuasicoherent :=
-    Stacks.Modules.isQuasicoherent_pullback W.1.ι F ‹_›
-  have hres : IsFlatOver (f.resLE V.1 W.1 hVW).toLRSHom.toShHom
-      ((Scheme.Modules.pullback W.1.ι).obj F) := fun x ↦
-    (isFlatOverAt_iff_of_moduleIso (f.resLE V.1 W.1 hVW).toLRSHom.toShHom
-      ((Scheme.Modules.restrictFunctorIsoPullback W.1.ι).app F) x).mp
-        (isFlatOver_resLE F hF W.1 V.1 hVW x)
+  have _ : ((Scheme.Modules.pullback W.val.ι).obj F).IsQuasicoherent :=
+    Stacks.Modules.isQuasicoherent_pullback W.val.ι F ‹_›
+  have hres : IsFlatOver (f.resLE V.val W.val hVW).toLRSHom.toShHom
+      ((Scheme.Modules.pullback W.val.ι).obj F) := fun x ↦
+    (isFlatOverAt_iff_of_moduleIso (f.resLE V.val W.val hVW).toLRSHom.toShHom
+      ((Scheme.Modules.restrictFunctorIsoPullback W.val.ι).app F) x).mp
+        (isFlatOver_resLE F hF W.val V.val hVW x)
   exact ⟨⊤, Stacks.Blowup.finitePresentation_subschemeι_top, by simp,
-    isFlatOver_strictTransformSheaf_of_isFlatOver (f.resLE V.1 W.1 hVW) ⊤ _ hres⟩
+    isFlatOver_strictTransformSheaf_of_isFlatOver (f.resLE V.val W.val hVW) ⊤ _ hres⟩
 
 /-- **A global flattening centre restricts to the affine charts.** If `I` is a centre on `S`
 which is finitely presented, supported away from `U` and such that the strict transform of `F`
@@ -244,13 +244,13 @@ theorem AffineChartFlatteningCentre.of_centre {S X : Scheme.{u}} (f : X ⟶ S) (
       (Stacks.StrictTransform.sheaf f (blowUpToBase I) (exceptionalIdeal I) F)) :
     AffineChartFlatteningCentre f F U := by
   intro V W hVW
-  refine ⟨I.comap V.1.ι, finitePresentation_comap_subschemeι I V.1.ι hIfp, ?_, ?_⟩
+  refine ⟨I.comap V.val.ι, finitePresentation_comap_subschemeι I V.val.ι hIfp, ?_, ?_⟩
   · simp only [Scheme.IdealSheafData.support_comap]
     rw [Set.disjoint_left]
     intro y hy hy'
     exact Set.disjoint_left.mp hIdisj hy hy'
   · obtain ⟨k, -, -, hk⟩ := exists_isFlatOverAt_strictTransformSheaf_iff_and_iso_of_etale f
-      (f.resLE V.1 W.1 hVW) V.1.ι W.1.ι (Scheme.Hom.resLE_comp_ι f hVW).symm I F
+      (f.resLE V.val W.val hVW) V.val.ι W.val.ι (Scheme.Hom.resLE_comp_ι f hVW).symm I F
     exact fun y ↦ (hk y).mp (hIflat (k y))
 
 /-- **The affine case of the flatness assertion of [Stacks, Tag 0815]**, for the data `F/X/S` and
@@ -328,24 +328,25 @@ theorem AffineChartFlatteningCentre.exists_isAdmissibleBlowup_isFlatOver
         (Stacks.StrictTransform.sheaf f (blowUpToBase I) (exceptionalIdeal I) F) := by
   classical
   have hcharts (x : X) : ∃ (V : S.affineOpens) (W : X.affineOpens),
-      x ∈ W.1 ∧ (W.1 : X.Opens) ≤ f ⁻¹ᵁ V.1 := by
+      x ∈ W.val ∧ (W.val : X.Opens) ≤ f ⁻¹ᵁ V.val := by
     obtain ⟨V, hV, hxV, -⟩ :=
       exists_isAffineOpen_mem_and_subset (show f x ∈ (⊤ : S.Opens) from trivial)
     obtain ⟨W, hW, hxW, hWV⟩ := exists_isAffineOpen_mem_and_subset (show x ∈ f ⁻¹ᵁ V from hxV)
     exact ⟨⟨V, hV⟩, ⟨W, hW⟩, hxW, hWV⟩
   choose V W hxW hWV using hcharts
   choose I hIfp hIdisj hIflat using fun x : X ↦ H (V x) (W x) (hWV x)
-  obtain ⟨c, hc⟩ := isCompact_univ.elim_finite_subcover (fun x : X ↦ ((W x).1 : Set X))
-    (fun x ↦ (W x).1.isOpen) fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxW x⟩
+  obtain ⟨c, hc⟩ := isCompact_univ.elim_finite_subcover (fun x : X ↦ ((W x).val : Set X))
+    (fun x ↦ (W x).val.isOpen) fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxW x⟩
   refine exists_isAdmissibleBlowup_isFlatOver_strictTransformSheaf f F U hU
-    (ι := {x : X // x ∈ c}) (fun i ↦ (V i.1).1.toScheme) (fun i ↦ (W i.1).1.toScheme)
-    (fun i ↦ (V i.1).1.ι) (fun i ↦ (W i.1).1.ι)
-    (fun i ↦ f.resLE (V i.1).1 (W i.1).1 (hWV i.1)) (fun i ↦ I i.1)
-    (fun i ↦ ⟨inferInstance, quasiCompact_ι_of_isCompact (V i.1).1 (V i.1).2.isCompact⟩)
-    (fun _ ↦ inferInstance) ?_ (fun i ↦ (Scheme.Hom.resLE_comp_ι f (hWV i.1)).symm)
-    (fun i ↦ ⟨hIfp i.1, hIdisj i.1⟩) fun i ↦ hIflat i.1
+    (ι := {x : X // x ∈ c}) (fun i ↦ (V i.val).val.toScheme) (fun i ↦ (W i.val).val.toScheme)
+    (fun i ↦ (V i.val).val.ι) (fun i ↦ (W i.val).val.ι)
+    (fun i ↦ f.resLE (V i.val).val (W i.val).val (hWV i.val)) (fun i ↦ I i.val)
+    (fun i ↦
+        ⟨inferInstance, quasiCompact_ι_of_isCompact (V i.val).val (V i.val).property.isCompact⟩)
+    (fun _ ↦ inferInstance) ?_ (fun i ↦ (Scheme.Hom.resLE_comp_ι f (hWV i.val)).symm)
+    (fun i ↦ ⟨hIfp i.val, hIdisj i.val⟩) fun i ↦ hIflat i.val
   intro x
-  have hx : x ∈ ⋃ y ∈ c, ((W y).1 : Set X) := hc (Set.mem_univ x)
+  have hx : x ∈ ⋃ y ∈ c, ((W y).val : Set X) := hc (Set.mem_univ x)
   simp only [Set.mem_iUnion, SetLike.mem_coe, exists_prop] at hx
   obtain ⟨y, hy, hxy⟩ := hx
   exact ⟨⟨y, hy⟩, ⟨x, hxy⟩, rfl⟩

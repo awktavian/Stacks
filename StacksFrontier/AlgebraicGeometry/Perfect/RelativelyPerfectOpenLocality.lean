@@ -86,7 +86,7 @@ theorem hasFiniteTorDimension_of_iso {X : AlgebraicGeometry.RingedSpace.{u, u}}
     {E E' : DerivedCategory (OXMod.{u, u} X)} (e : E ≅ E') (h : HasFiniteTorDimension X E) :
     HasFiniteTorDimension X E' := by
   obtain ⟨a, b, hab⟩ := h
-  exact ⟨a, b, FlatOpcycles.hasTorAmplitude_of_iso hab e.symm⟩
+  exact ⟨a, b, FlatOpcycles.hasTorAmplitude_of_iso (X := X) hab e.symm⟩
 
 /-- **Locally finite Tor dimension is a pointwise condition.** An object of `D(𝒪_X)` locally has
 finite Tor dimension exactly when every point has an open neighbourhood on which its restriction
@@ -118,7 +118,7 @@ private theorem hasFiniteTorDimension_of_derivedPullback_iso
     (e : F ≅ (derivedPullback σ).obj ((derivedPullback s).obj E))
     (h : HasFiniteTorDimension B ((derivedPullback s).obj E)) : HasFiniteTorDimension A F := by
   obtain ⟨a, b, hab⟩ := h
-  exact ⟨a, b, FlatOpcycles.hasTorAmplitude_of_iso
+  exact ⟨a, b, FlatOpcycles.hasTorAmplitude_of_iso (X := A)
     (Pullback.hasTorAmplitude_derivedPullback σ _ a b hab) e⟩
 
 /-- Finite Tor dimension of the restriction to an open subspace is finite Tor dimension of the
@@ -488,11 +488,13 @@ canonical certificate families. -/
 theorem locallyHasFiniteTorDimension_torClause_comp_openImmersion
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (h : RingedSpace.LocallyHasFiniteTorDimension (RingedSpace.inverseImage S.toRingedSpace f.base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base))
       ((derivedScalarRestriction f).obj E)) :
     RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage S.toRingedSpace (ι ≫ f).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (ι ≫ f).base))
       ((derivedScalarRestriction (ι ≫ f)).obj ((derivedPullback ι.toLRSHom.toShHom).obj E)) :=
   Stacks.Cohomology.TorAmplitude.locallyHasFiniteTorDimension_of_iso
     (derivedScalarRestrictionOpenImmersionIso f ι E).symm
@@ -510,10 +512,12 @@ theorem locallyHasFiniteTorDimension_torClause_of_openImmersion_cover {X S : Sch
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (h : ∀ k, RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage S.toRingedSpace (ι k ≫ f).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (ι k ≫ f).base))
       ((derivedScalarRestriction (ι k ≫ f)).obj ((derivedPullback (ι k).toLRSHom.toShHom).obj E))) :
     RingedSpace.LocallyHasFiniteTorDimension (RingedSpace.inverseImage S.toRingedSpace f.base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base))
       ((derivedScalarRestriction f).obj E) :=
   Stacks.Cohomology.TorAmplitude.locallyHasFiniteTorDimension_of_openImmersion_cover
     (fun k => RingedSpace.inverseImage S.toRingedSpace (ι k ≫ f).base)
@@ -530,8 +534,10 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) [Flat f] [LocallyOfFinitePresentation 
 relative perfectness being read at the canonical certificate families. -/
 theorem isPerfectRelativeTo_comp_openImmersion {U : Scheme.{u}} (ι : U ⟶ X) [IsOpenImmersion ι]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
-    (h : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E) :
-    (ι ≫ f).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    (h : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) E) :
+    (ι ≫ f).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (ι ≫ f).base))
       ((derivedPullback ι.toLRSHom.toShHom).obj E) :=
   ⟨isPseudoCoherent_derivedPullback ι E h.1,
     locallyHasFiniteTorDimension_torClause_comp_openImmersion f ι E h.2⟩
@@ -539,8 +545,10 @@ theorem isPerfectRelativeTo_comp_openImmersion {U : Scheme.{u}} (ι : U ⟶ X) [
 /-- **Relative perfectness restricts to an open subscheme.** -/
 theorem isPerfectRelativeTo_opens_ι (V : X.Opens)
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
-    (h : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E) :
-    (V.ι ≫ f).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    (h : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) E) :
+    (V.ι ≫ f).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (V.ι ≫ f).base))
       ((derivedPullback V.ι.toLRSHom.toShHom).obj E) :=
   isPerfectRelativeTo_comp_openImmersion f V.ι E h
 
@@ -552,9 +560,11 @@ theorem isPerfectRelativeTo_of_openImmersion_cover {κ : Type*} (U : κ → Sche
     (hcov : ∀ x : X, ∃ k, x ∈ Set.range (ι k).base)
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (h : ∀ k, (ι k ≫ f).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (ι k ≫ f).base))
       ((derivedPullback (ι k).toLRSHom.toShHom).obj E)) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E :=
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) E :=
   have : ∀ k, SheafedSpace.IsOpenImmersion (ι k).toLRSHom.toShHom := fun k =>
     (inferInstance : IsOpenImmersion (ι k))
   ⟨RingedSpace.isPseudoCoherent_of_openImmersion_cover (fun k => (U k).toRingedSpace)
@@ -566,9 +576,11 @@ theorem isPerfectRelativeTo_of_openImmersion_cover {κ : Type*} (U : κ → Sche
 theorem isPerfectRelativeTo_of_iSup_eq_top {κ : Type*} (V : κ → X.Opens) (hV : iSup V = ⊤)
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (h : ∀ k, ((V k).ι ≫ f).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace ((V k).ι ≫ f).base))
       ((derivedPullback (V k).ι.toLRSHom.toShHom).obj E)) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E :=
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) E :=
   isPerfectRelativeTo_of_openImmersion_cover f (fun k => (V k).toScheme) (fun k => (V k).ι)
     (fun x => by
       obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp
@@ -580,11 +592,14 @@ theorem isPerfectRelativeTo_of_two_openImmersions {U V : Scheme.{u}} (ιU : U �
     (ιV : V ⟶ X) [IsOpenImmersion ιU] [IsOpenImmersion ιV]
     (hcov : Set.range ιU.base ∪ Set.range ιV.base = Set.univ)
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
-    (hU : (ιU ≫ f).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    (hU : (ιU ≫ f).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (ιU ≫ f).base))
       ((derivedPullback ιU.toLRSHom.toShHom).obj E))
-    (hV : (ιV ≫ f).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    (hV : (ιV ≫ f).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (ιV ≫ f).base))
       ((derivedPullback ιV.toLRSHom.toShHom).obj E)) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E := by
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) E := by
   have : ∀ b : Bool, IsOpenImmersion
       (Bool.rec (motive := fun b => Bool.rec V U b ⟶ X) ιV ιU b) := fun b => by
     cases b <;> assumption
@@ -603,14 +618,17 @@ theorem locallyHasFiniteTorDimension_torClause_of_two_openImmersions {U V : Sche
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (hU : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage S.toRingedSpace (ιU ≫ f).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (ιU ≫ f).base))
       ((derivedScalarRestriction (ιU ≫ f)).obj ((derivedPullback ιU.toLRSHom.toShHom).obj E)))
     (hV : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage S.toRingedSpace (ιV ≫ f).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (ιV ≫ f).base))
       ((derivedScalarRestriction (ιV ≫ f)).obj ((derivedPullback ιV.toLRSHom.toShHom).obj E))) :
     RingedSpace.LocallyHasFiniteTorDimension (RingedSpace.inverseImage S.toRingedSpace f.base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base))
       ((derivedScalarRestriction f).obj E) := by
   have : ∀ b : Bool, IsOpenImmersion
       (Bool.rec (motive := fun b => Bool.rec V U b ⟶ X) ιV ιU b) := fun b => by
@@ -625,9 +643,11 @@ theorem locallyHasFiniteTorDimension_torClause_of_two_openImmersions {U V : Sche
 an open neighbourhood `V` with `E|_V` perfect relative to `V.ι ≫ f`, then `E` is `S`-perfect. -/
 theorem isPerfectRelativeTo_of_forall_mem (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (h : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧ (V.ι ≫ f).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (V.ι ≫ f).base))
       ((derivedPullback V.ι.toLRSHom.toShHom).obj E)) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E := by
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) E := by
   choose V hxV hV using h
   exact isPerfectRelativeTo_of_openImmersion_cover f (fun x => (V x).toScheme) (fun x => (V x).ι)
     (fun x => ⟨x, by rw [Scheme.Opens.range_ι]; exact hxV x⟩) E hV
@@ -638,10 +658,12 @@ theorem locallyHasFiniteTorDimension_torClause_of_forall_mem
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (h : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧ RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage S.toRingedSpace (V.ι ≫ f).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (V.ι ≫ f).base))
       ((derivedScalarRestriction (V.ι ≫ f)).obj ((derivedPullback V.ι.toLRSHom.toShHom).obj E))) :
     RingedSpace.LocallyHasFiniteTorDimension (RingedSpace.inverseImage S.toRingedSpace f.base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base))
       ((derivedScalarRestriction f).obj E) := by
   choose V hxV hV using h
   exact locallyHasFiniteTorDimension_torClause_of_openImmersion_cover f (fun x => (V x).toScheme)

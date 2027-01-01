@@ -35,6 +35,10 @@ splitting morphism `π : P ⟶ T` of `g^*ℰ` carries the Chern classes of `⋀�
 * [Stacks Project, Tag 02UL](https://stacks.math.columbia.edu/tag/02UL)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Finset
@@ -64,7 +68,8 @@ the commutative subring of graded cap families. -/
 def opSub {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] :
     chernTotalSubring C sY →+* chernSubring C (g ≫ sY) :=
   ((TotalChowClass.opRingHom (C := C) (sY := sY) g).comp
-    (chernTotalSubring C sY).subtype).codRestrict _ fun x => chernTotalSubring_le_comap C sY g x.2
+    (chernTotalSubring C
+        sY).subtype).codRestrict _ fun x => chernTotalSubring_le_comap C sY g x.property
 
 /-- The graded cap family underlying `opSub C sY g x` is the operation of `x` on `g`. -/
 theorem coe_opSub {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g]

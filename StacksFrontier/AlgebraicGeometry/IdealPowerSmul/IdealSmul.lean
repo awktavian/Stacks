@@ -80,13 +80,13 @@ variable {X : Scheme.{u}}
 
 /-- The affine-local family `U ↦ I(U) ^ n • Γ(F, U)` of submodules of the sections of `F`. -/
 def idealPowFamily (I : X.IdealSheafData) (n : ℕ) (F : X.Modules) :
-    ∀ U : X.affineOpens, Submodule Γ(X, U.1) Γ(F, U.1) :=
-  fun U ↦ I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))
+    ∀ U : X.affineOpens, Submodule Γ(X, U.val) Γ(F, U.val) :=
+  fun U ↦ I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))
 
 /-- Unfolds the family at an affine open `U`. -/
 private theorem idealPowFamily_apply (I : X.IdealSheafData) (n : ℕ) (F : X.Modules)
     (U : X.affineOpens) :
-    idealPowFamily I n F U = I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) := rfl
+    idealPowFamily I n F U = I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) := rfl
 
 /-- **The family `U ↦ I(U) ^ n • Γ(F, U)` is compatible.** For nested affine opens `W ≤ U` the
 submodule attached to `W` is generated over `Γ(X, W)` by the restrictions of the sections of the
@@ -97,20 +97,20 @@ theorem isCompatible_idealPowFamily (I : X.IdealSheafData) (n : ℕ) (F : X.Modu
   have hmap : Ideal.map (X.presheaf.map (homOfLE h).op).hom (I.ideal U ^ n) = I.ideal W ^ n := by
     rw [Ideal.map_pow]
     exact congrArg (· ^ n) (I.map_ideal h)
-  set T : Submodule Γ(X, W.1) Γ(F, W.1) := Submodule.span Γ(X, W.1)
-    (F.presheaf.map (homOfLE h).op '' (idealPowFamily I n F U : Set Γ(F, U.1))) with hT
+  set T : Submodule Γ(X, W.val) Γ(F, W.val) := Submodule.span Γ(X, W.val)
+    (F.presheaf.map (homOfLE h).op '' (idealPowFamily I n F U : Set Γ(F, U.val))) with hT
   refine le_antisymm ?_ ?_
   · -- `I(W) ^ n • Γ(F, W) ≤ T`, via the colon ideal of `T`.
     have key : Ideal.map (X.presheaf.map (homOfLE h).op).hom (I.ideal U ^ n) ≤
-        T.colon (Set.univ : Set Γ(F, W.1)) := by
+        T.colon (Set.univ : Set Γ(F, W.val)) := by
       rw [Ideal.map_le_iff_le_comap]
       intro a ha
       rw [Ideal.mem_comap, Submodule.mem_colon]
       intro y _
-      have hspan : (⊤ : Submodule Γ(X, W.1) Γ(F, W.1)) ≤
-          T.comap (LinearMap.lsmul Γ(X, W.1) Γ(F, W.1)
+      have hspan : (⊤ : Submodule Γ(X, W.val) Γ(F, W.val)) ≤
+          T.comap (LinearMap.lsmul Γ(X, W.val) Γ(F, W.val)
             ((X.presheaf.map (homOfLE h).op).hom a)) := by
-        rw [← span_range_restrict_eq_top F U.2 W.2 h, Submodule.span_le]
+        rw [← span_range_restrict_eq_top F U.property W.property h, Submodule.span_le]
         rintro - ⟨m, rfl⟩
         refine Submodule.mem_comap.mpr ?_
         rw [LinearMap.lsmul_apply,
@@ -147,8 +147,8 @@ def idealPowSmul (I : X.IdealSheafData) (n : ℕ) (F : X.Modules) [F.IsQuasicohe
 /-- The sections of `I ^ n • F` over an affine open `U` are `I(U) ^ n • Γ(F, U)`. -/
 theorem obj_idealPowSmul (I : X.IdealSheafData) (n : ℕ) (F : X.Modules) [F.IsQuasicoherent]
     (U : X.affineOpens) :
-    (idealPowSmul I n F).toSubmodule.obj (op U.1) =
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) :=
+    (idealPowSmul I n F).toSubmodule.obj (op U.val) =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) :=
   obj_sheafSubmodule F (idealPowFamily I n F) (isCompatible_idealPowFamily I n F) U
 
 /-- `I ^ n • F` is quasi-coherent. -/
@@ -177,7 +177,7 @@ theorem idealPowFamily_eq_top (I : X.IdealSheafData) (n : ℕ) (F : X.Modules)
 ideal on every affine open contained in `V`, then every section of `F` over `V` lies locally in
 the family, i.e. is a section of `I ^ n • F`. -/
 theorem localSections_idealPowFamily_eq_top (I : X.IdealSheafData) (n : ℕ) (F : X.Modules)
-    {V : X.Opens} (hV : ∀ W : X.affineOpens, W.1 ≤ V → I.ideal W = ⊤) :
+    {V : X.Opens} (hV : ∀ W : X.affineOpens, W.val ≤ V → I.ideal W = ⊤) :
     localSections F (idealPowFamily I n F) V = ⊤ :=
   top_unique fun s _ W hW ↦ by
     rw [idealPowFamily_eq_top I n F (hV W hW)]

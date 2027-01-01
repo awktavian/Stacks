@@ -291,7 +291,7 @@ theorem forgetRing_inverseImage_structureSheaf_over (X : RingedSite.{u, v, max u
       cases W
       cases hZ
       cases hW
-      dsimp [localizationRingedTopos, RingedTopos.forgetRing, localizationStructureSheaf,
+      dsimp [localizationRingedTopos, RingedSite.forgetRing, localizationStructureSheaf,
         ringedTopos, over, inverseImageCommRingFunctor, pullbackCommRingSheafFunctor,
         pullbackCommRingSheaf]
       change (forget CommRingCat.{max u v w}).map

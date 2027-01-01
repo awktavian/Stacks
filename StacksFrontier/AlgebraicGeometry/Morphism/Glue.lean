@@ -186,8 +186,8 @@ the chart. By the definition of
 `U(ψ)` is the supremum
 of these. -/
 public abbrev chartImage (U : AffineOpen S) : (relativeProj B).scheme.Opens :=
-  (relativeProj B).chart U.1 U.2 ''ᵁ
-    mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)
+  (relativeProj B).chart U.val U.property ''ᵁ
+    mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)
 
 /-- `U(ψ)` is the supremum of its pieces. -/
 public theorem relativeMapDomain_eq_iSup :
@@ -197,14 +197,14 @@ public theorem relativeMapDomain_eq_iSup :
 /-- **The piece over `U` has a description with no chart in it**: it is `U(ψ) ⊓ p⁻¹(U)`. This is
 what makes the refinement argument for an arbitrary pair of affine opens possible. -/
 public theorem chartImage_eq_inf (U : AffineOpen S) :
-    chartImage ψ U = ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.1) := by
-  show (relativeProj B).chart U.1 U.2 ''ᵁ
-      mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) = _
-  rw [show mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) =
-      (relativeProj B).chart U.1 U.2 ⁻¹ᵁ ψ.relativeMapDomain from
-    (ψ.chart_preimage_relativeMapDomain U.1 U.2).symm,
+    chartImage ψ U = ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.val) := by
+  change (relativeProj B).chart U.val U.property ''ᵁ
+      mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) = _
+  rw [show mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) =
+      (relativeProj B).chart U.val U.property ⁻¹ᵁ ψ.relativeMapDomain from
+    (ψ.chart_preimage_relativeMapDomain U.val U.property).symm,
     Scheme.Hom.image_preimage_eq_opensRange_inf, ← Scheme.Hom.image_top_eq_opensRange,
-    chart_image_top (relativeProj B) U.1 U.2, inf_comm]
+    chart_image_top (relativeProj B) U.val U.property, inf_comm]
 
 /-- Each piece is contained in `U(ψ)`. Stated at the `relativeMapDomain` spelling, which is the
 one every exported statement below uses: `le_iSup` produces the `⨆` spelling instead, and the two
@@ -213,9 +213,9 @@ public theorem chartImage_le (U : AffineOpen S) : chartImage ψ U ≤ ψ.relativ
   le_iSup (chartImage ψ) U
 
 /-- The pieces grow along inclusions of affine opens of the base. -/
-public theorem chartImage_mono {T U : AffineOpen S} (h : T.1 ≤ U.1) :
+public theorem chartImage_mono {T U : AffineOpen S} (h : T.val ≤ U.val) :
     chartImage ψ T ≤ chartImage ψ U :=
-  ψ.chart_image_chartDomain_mono T.1 U.1 h T.2 U.2
+  ψ.chart_image_chartDomain_mono T.val U.val h T.property U.property
 
 /-- **The overlap of two pieces is covered by the pieces over the affine opens refining the
 intersection.** The overlap is `U(ψ) ⊓ p⁻¹(T ⊓ U)` by
@@ -223,16 +223,16 @@ intersection.** The overlap is `U(ψ) ⊓ p⁻¹(T ⊓ U)` by
 `T ⊓ U` cover it. -/
 public theorem chartImage_inf_eq_iSup (T U : AffineOpen S) :
     chartImage ψ T ⊓ chartImage ψ U =
-      ⨆ W : {W : AffineOpen S // W.1 ≤ T.1 ⊓ U.1}, chartImage ψ W.1 := by
+      ⨆ W : {W : AffineOpen S // W.val ≤ T.val ⊓ U.val}, chartImage ψ W.val := by
   refine le_antisymm (fun x hx => ?_) (iSup_le fun W => le_inf
-    (chartImage_mono ψ (le_trans W.2 inf_le_left))
-    (chartImage_mono ψ (le_trans W.2 inf_le_right)))
+    (chartImage_mono ψ (le_trans W.property inf_le_left))
+    (chartImage_mono ψ (le_trans W.property inf_le_right)))
   rw [chartImage_eq_inf ψ T, chartImage_eq_inf ψ U] at hx
   obtain ⟨⟨hxD, hxT⟩, -, hxU⟩ := hx
   obtain ⟨-, ⟨W, hWmem, rfl⟩, hbW, hWTU⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open
-      (show (relativeProj B).toBase x ∈ ((T.1 ⊓ U.1 : S.Opens) : Set S) from ⟨hxT, hxU⟩)
-      (T.1 ⊓ U.1).2
+      (show (relativeProj B).toBase x ∈ ((T.val ⊓ U.val : S.Opens) : Set S) from ⟨hxT, hxU⟩)
+      (T.val ⊓ U.val).is_open'
   have hW : IsAffineOpen W := hWmem
   refine TopologicalSpace.Opens.mem_iSup.mpr
     ⟨⟨(⟨W, hW⟩ : AffineOpen S), fun y hy => hWTU hy⟩, ?_⟩
@@ -245,37 +245,37 @@ public theorem chartImage_inf_eq_iSup (T U : AffineOpen S) :
 it is the absolute morphism of Tag 01MY followed by the chart of `Proj_S(A)`. -/
 public def localHom (U : AffineOpen S) :
     (chartImage ψ U).toScheme ⟶ (relativeProj A).scheme :=
-  (((relativeProj B).chart U.1 U.2).isoImage
-      (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).inv ≫
-    mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) ≫
-      (relativeProj A).chart U.1 U.2
+  (((relativeProj B).chart U.val U.property).isoImage
+      (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).inv ≫
+    mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) ≫
+      (relativeProj A).chart U.val U.property
 
 /-- The identifications of the pieces with the chart domains carry the inclusion of pieces to the
 transition on the chart domains. This is a statement about open immersions and the chart
 transitions of Tag 01NQ only. -/
 @[reassoc]
-public theorem isoImage_hom_comp_homOfLE {T U : AffineOpen S} (h : T.1 ≤ U.1) :
-    (((relativeProj B).chart T.1 T.2).isoImage
-          (mapDomain (A.grading T.1) (B.grading T.1) (ψ.sectionHom T.1))).hom ≫
+public theorem isoImage_hom_comp_homOfLE {T U : AffineOpen S} (h : T.val ≤ U.val) :
+    (((relativeProj B).chart T.val T.property).isoImage
+          (mapDomain (A.grading T.val) (B.grading T.val) (ψ.sectionHom T.val))).hom ≫
         (relativeProj B).scheme.homOfLE (chartImage_mono ψ h) =
-      chartDomainTrans ψ T.1 U.1 h T.2 U.2 ≫
-        (((relativeProj B).chart U.1 U.2).isoImage
-          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).hom := by
+      chartDomainTrans ψ T.val U.val h T.property U.property ≫
+        (((relativeProj B).chart U.val U.property).isoImage
+          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).hom := by
   rw [← cancel_mono (chartImage ψ U).ι, Category.assoc, Scheme.homOfLE_ι,
     Scheme.Hom.isoImage_hom_ι, Category.assoc, Scheme.Hom.isoImage_hom_ι, ← Category.assoc,
     chartDomainTrans_ι, Category.assoc,
-    (relativeProj B).chart_transition T.1 U.1 h T.2 U.2]
+    (relativeProj B).chart_transition T.val U.val h T.property U.property]
 
 /-- **The compatibility for a nested pair.** The morphism on the larger piece restricts to the
 morphism on the smaller one. This is the nested square of the sibling file, transported to the
 chart images. -/
-public theorem homOfLE_comp_localHom {T U : AffineOpen S} (h : T.1 ≤ U.1) :
+public theorem homOfLE_comp_localHom {T U : AffineOpen S} (h : T.val ≤ U.val) :
     (relativeProj B).scheme.homOfLE (chartImage_mono ψ h) ≫ localHom ψ U = localHom ψ T := by
-  rw [← cancel_epi (((relativeProj B).chart T.1 T.2).isoImage
-      (mapDomain (A.grading T.1) (B.grading T.1) (ψ.sectionHom T.1))).hom, localHom, localHom,
+  rw [← cancel_epi (((relativeProj B).chart T.val T.property).isoImage
+      (mapDomain (A.grading T.val) (B.grading T.val) (ψ.sectionHom T.val))).hom, localHom, localHom,
     Iso.hom_inv_id_assoc, ← Category.assoc, isoImage_hom_comp_homOfLE ψ h, Category.assoc,
-    Iso.hom_inv_id_assoc, chartDomainTrans_comp_mapHom_assoc ψ T.1 U.1 h T.2 U.2,
-    (relativeProj A).chart_transition T.1 U.1 h T.2 U.2]
+    Iso.hom_inv_id_assoc, chartDomainTrans_comp_mapHom_assoc ψ T.val U.val h T.property U.property,
+    (relativeProj A).chart_transition T.val U.val h T.property U.property]
 
 /-- The inclusion of a refining piece into the overlap of two pieces, read through the cover of
 the overlap: it is the inclusion of that piece.
@@ -286,12 +286,12 @@ extensionality obligation of
 `(… ).I₀`, which is a projection out of a `def` and makes the goal ill-typed at implicit
 transparency; every `rw` then fails on a pattern that is present. -/
 public theorem homOfLE_le_iSup_comp_isoOfEq_inv_homOfLE (T U : AffineOpen S)
-    (W : {W : AffineOpen S // W.1 ≤ T.1 ⊓ U.1}) (Z : AffineOpen S)
-    (hZ : chartImage ψ W.1 ≤ chartImage ψ Z)
+    (W : {W : AffineOpen S // W.val ≤ T.val ⊓ U.val}) (Z : AffineOpen S)
+    (hZ : chartImage ψ W.val ≤ chartImage ψ Z)
     (hle : chartImage ψ T ⊓ chartImage ψ U ≤ chartImage ψ Z) :
     (relativeProj B).scheme.homOfLE
-          (le_iSup (fun W' : {W' : AffineOpen S // W'.1 ≤ T.1 ⊓ U.1} =>
-            chartImage ψ W'.1) W) ≫
+          (le_iSup (fun W' : {W' : AffineOpen S // W'.val ≤ T.val ⊓ U.val} =>
+            chartImage ψ W'.val) W) ≫
         ((relativeProj B).scheme.isoOfEq (chartImage_inf_eq_iSup ψ T U)).inv ≫
           (relativeProj B).scheme.homOfLE hle =
       (relativeProj B).scheme.homOfLE hZ := by
@@ -300,25 +300,25 @@ public theorem homOfLE_le_iSup_comp_isoOfEq_inv_homOfLE (T U : AffineOpen S)
 
 /-- On each piece of the refinement, both morphisms are the local morphism of that piece. -/
 public theorem homOfLE_le_iSup_comp_localHom_eq (T U : AffineOpen S)
-    (W : {W : AffineOpen S // W.1 ≤ T.1 ⊓ U.1}) :
+    (W : {W : AffineOpen S // W.val ≤ T.val ⊓ U.val}) :
     (relativeProj B).scheme.homOfLE
-          (le_iSup (fun W' : {W' : AffineOpen S // W'.1 ≤ T.1 ⊓ U.1} =>
-            chartImage ψ W'.1) W) ≫
+          (le_iSup (fun W' : {W' : AffineOpen S // W'.val ≤ T.val ⊓ U.val} =>
+            chartImage ψ W'.val) W) ≫
         ((relativeProj B).scheme.isoOfEq (chartImage_inf_eq_iSup ψ T U)).inv ≫
           (relativeProj B).scheme.homOfLE
               (inf_le_left : chartImage ψ T ⊓ chartImage ψ U ≤ _) ≫ localHom ψ T =
       (relativeProj B).scheme.homOfLE
-          (le_iSup (fun W' : {W' : AffineOpen S // W'.1 ≤ T.1 ⊓ U.1} =>
-            chartImage ψ W'.1) W) ≫
+          (le_iSup (fun W' : {W' : AffineOpen S // W'.val ≤ T.val ⊓ U.val} =>
+            chartImage ψ W'.val) W) ≫
         ((relativeProj B).scheme.isoOfEq (chartImage_inf_eq_iSup ψ T U)).inv ≫
           (relativeProj B).scheme.homOfLE
               (inf_le_right : chartImage ψ T ⊓ chartImage ψ U ≤ _) ≫ localHom ψ U := by
   rw [reassoc_of% (homOfLE_le_iSup_comp_isoOfEq_inv_homOfLE ψ T U W T
-      (chartImage_mono ψ (le_trans W.2 inf_le_left)) inf_le_left),
+      (chartImage_mono ψ (le_trans W.property inf_le_left)) inf_le_left),
     reassoc_of% (homOfLE_le_iSup_comp_isoOfEq_inv_homOfLE ψ T U W U
-      (chartImage_mono ψ (le_trans W.2 inf_le_right)) inf_le_right),
-    homOfLE_comp_localHom ψ (le_trans W.2 inf_le_left),
-    homOfLE_comp_localHom ψ (le_trans W.2 inf_le_right)]
+      (chartImage_mono ψ (le_trans W.property inf_le_right)) inf_le_right),
+    homOfLE_comp_localHom ψ (le_trans W.property inf_le_left),
+    homOfLE_comp_localHom ψ (le_trans W.property inf_le_right)]
 
 /-- **The compatibility for an arbitrary pair**, in the form
 `AlgebraicGeometry.Scheme.Cover.glueMorphisms` asks for it: the two morphisms agree on the
@@ -330,7 +330,7 @@ public theorem homOfLE_inf_comp_localHom (T U : AffineOpen S) :
           chartImage ψ T ⊓ chartImage ψ U ≤ _) ≫ localHom ψ U := by
   rw [← cancel_epi ((relativeProj B).scheme.isoOfEq (chartImage_inf_eq_iSup ψ T U)).inv]
   exact (Scheme.Opens.iSupOpenCover
-    (fun W' : {W' : AffineOpen S // W'.1 ≤ T.1 ⊓ U.1} => chartImage ψ W'.1)).hom_ext _ _
+    (fun W' : {W' : AffineOpen S // W'.val ≤ T.val ⊓ U.val} => chartImage ψ W'.val)).hom_ext _ _
       fun W => homOfLE_le_iSup_comp_localHom_eq ψ T U W
 
 /-! ### The morphism -/
@@ -361,11 +361,11 @@ public theorem homOfLE_comp_relativeMapHom (U : AffineOpen S) :
 affine open `U` of the base, `r_ψ` is the absolute morphism `U(ψ_U) ⟶ Proj Γ(U, A)` of Tag 01MY
 followed by the chart of `Proj_S(A)` over `U`. -/
 public theorem chart_comp_relativeMapHom (U : AffineOpen S) :
-    (((relativeProj B).chart U.1 U.2).isoImage
-          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).hom ≫
+    (((relativeProj B).chart U.val U.property).isoImage
+          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).hom ≫
         (relativeProj B).scheme.homOfLE (chartImage_le ψ U) ≫ relativeMapHom ψ =
-      mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) ≫
-        (relativeProj A).chart U.1 U.2 := by
+      mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) ≫
+        (relativeProj A).chart U.val U.property := by
   rw [homOfLE_comp_relativeMapHom ψ U, localHom, Iso.hom_inv_id_assoc]
 
 /-- Two morphisms out of `U(ψ)` agree as soon as they agree on each piece. -/
@@ -386,8 +386,9 @@ public theorem relativeMapHom_comp_toBase :
   rw [← Category.assoc, homOfLE_comp_relativeMapHom ψ U, ← Category.assoc, Scheme.homOfLE_ι,
     localHom]
   simp only [Category.assoc]
-  rw [chart_comp_toBase A U.1 U.2, mapHom_comp_projInclusionToOpen_assoc ψ U.1 U.2,
-    ← chart_comp_toBase B U.1 U.2, Scheme.Hom.isoImage_inv_ι_assoc]
+  rw [chart_comp_toBase A U.val U.property,
+      mapHom_comp_projInclusionToOpen_assoc ψ U.val U.property,
+    ← chart_comp_toBase B U.val U.property, Scheme.Hom.isoImage_inv_ι_assoc]
 
 /-! ### The characterization in the shape the source states it -/
 
@@ -395,10 +396,10 @@ public theorem relativeMapHom_comp_toBase :
 the chart domain over `W`.** The piece is `U(ψ) ⊓ q⁻¹(W)`, the chart identifies `q⁻¹(W)` with
 `Proj Γ(W, B)`, and under that identification the piece is `U(ψ_W)`. -/
 public def chartPieceIso (U : AffineOpen S) :
-    (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).toScheme ≅
-      (ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.1)).toScheme :=
-  ((relativeProj B).chart U.1 U.2).isoImage
-      (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)) ≪≫
+    (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).toScheme ≅
+      (ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.val)).toScheme :=
+  ((relativeProj B).chart U.val U.property).isoImage
+      (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)) ≪≫
     (relativeProj B).scheme.isoOfEq (chartImage_eq_inf ψ U)
 
 /-- Passing from the chart-image description of the piece to the description as `U(ψ) ⊓ q⁻¹(W)`
@@ -407,7 +408,7 @@ does not change its inclusion into `U(ψ)`. -/
 public theorem isoOfEq_hom_comp_homOfLE_inf (U : AffineOpen S) :
     ((relativeProj B).scheme.isoOfEq (chartImage_eq_inf ψ U)).hom ≫
         (relativeProj B).scheme.homOfLE
-          (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.1) ≤ _) =
+          (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.val) ≤ _) =
       (relativeProj B).scheme.homOfLE (chartImage_le ψ U) := by
   rw [← cancel_mono ψ.relativeMapDomain.ι, Category.assoc, Scheme.homOfLE_ι,
     Scheme.isoOfEq_hom_ι, Scheme.homOfLE_ι]
@@ -419,10 +420,10 @@ the canonical identification of that open with `U(ψ_W)`, the absolute morphism
 public theorem chartPieceIso_hom_comp_homOfLE_comp_relativeMapHom (U : AffineOpen S) :
     (chartPieceIso ψ U).hom ≫
         (relativeProj B).scheme.homOfLE
-            (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.1) ≤ _) ≫
+            (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.val) ≤ _) ≫
           relativeMapHom ψ =
-      mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) ≫
-        (relativeProj A).chart U.1 U.2 := by
+      mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) ≫
+        (relativeProj A).chart U.val U.property := by
   rw [chartPieceIso, Iso.trans_hom, Category.assoc,
     isoOfEq_hom_comp_homOfLE_inf_assoc ψ U (relativeMapHom ψ)]
   exact chart_comp_relativeMapHom ψ U
@@ -432,15 +433,15 @@ restriction to every piece is the absolute morphism of Tag 01MY, read through th
 `r_ψ`. -/
 public theorem relativeMapHom_unique (r : ψ.relativeMapDomain.toScheme ⟶ (relativeProj A).scheme)
     (hr : ∀ U : AffineOpen S,
-      (((relativeProj B).chart U.1 U.2).isoImage
-            (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).hom ≫
+      (((relativeProj B).chart U.val U.property).isoImage
+            (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).hom ≫
           (relativeProj B).scheme.homOfLE (chartImage_le ψ U) ≫ r =
-        mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) ≫
-          (relativeProj A).chart U.1 U.2) :
+        mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) ≫
+          (relativeProj A).chart U.val U.property) :
     r = relativeMapHom ψ := by
   refine relativeMapDomain_hom_ext ψ _ _ fun U => ?_
-  rw [← cancel_epi (((relativeProj B).chart U.1 U.2).isoImage
-    (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).hom, hr U,
+  rw [← cancel_epi (((relativeProj B).chart U.val U.property).isoImage
+    (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).hom, hr U,
     chart_comp_relativeMapHom ψ U]
 
 end Stacks.AlgebraicGeometry.Tag07ZGMorphism

@@ -141,6 +141,7 @@ public theorem injective_of_mono_finite {X Y : FiniteGradedModules.{u, v, w} �
   simp only [finiteKerι, kerι] at h₂
   exact h₂
 
+omit [IsNoetherianRing S] in
 /-- An epimorphism of finitely generated graded modules is surjective on carriers. -/
 public theorem surjective_of_epi_finite {X Y : FiniteGradedModules.{u, v, w} 𝒮} (f : X ⟶ Y)
     [Epi f] : Function.Surjective f.hom.toLinearMap := by
@@ -191,7 +192,7 @@ public theorem isIrrelevant_of_surjective {M N : GradedModuleCat.{u, v, w} 𝒮}
     f.toLinearMap.toAddMonoidHom (fun j z hz => f.map_grade j z hz) x i
   have hfx : f.toLinearMap ((DirectSum.decompose M.grade x i : M.carrier)) =
       f.toLinearMap x := hd.symm.trans (DirectSum.decompose_of_mem_same N.grade hy)
-  obtain ⟨N₀, hN₀⟩ := hM i _ (DirectSum.decompose M.grade x i).2
+  obtain ⟨N₀, hN₀⟩ := hM i _ (DirectSum.decompose M.grade x i).property
   refine ⟨N₀, fun n hn k hk hki a ha => ?_⟩
   rw [← hfx, ← map_smul, hN₀ n hn k hk hki a ha, map_zero]
 

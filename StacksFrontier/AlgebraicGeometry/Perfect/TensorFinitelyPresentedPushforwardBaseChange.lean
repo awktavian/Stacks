@@ -69,8 +69,6 @@ attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
 -- projection.  Instance search has to cross between the two — a quasi-coherence hypothesis is
 -- read at one index and consumed at the other — so these two Mathlib definitions must unfold
 -- during it.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-! ### The hypothesis of Stacks 0A1H on the complex -/
 

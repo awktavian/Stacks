@@ -43,11 +43,11 @@ namespace AlgebraicGeometry
 `U ≤ f ⁻¹ᵁ V`. -/
 public theorem Scheme.Hom.exists_affineOpens_le_preimage {X Y : Scheme.{u}} (f : X ⟶ Y)
     (x : X) :
-    ∃ (U : X.affineOpens) (V : Y.affineOpens), x ∈ U.1 ∧ f x ∈ V.1 ∧ U.1 ≤ f ⁻¹ᵁ V.1 := by
+    ∃ (U : X.affineOpens) (V : Y.affineOpens), x ∈ U.val ∧ f x ∈ V.val ∧ U.val ≤ f ⁻¹ᵁ V.val := by
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxV (V.2.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxV (V.is_open'.preimage f.continuous)
   exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hxU, hxV, hUV⟩
 
 /-- If `Y` is integral and the stalk map of `f` at some `x ∈ U` is injective, then so is
@@ -67,28 +67,28 @@ public theorem Scheme.Hom.injective_appLE_of_injective_stalkMap {X Y : Scheme.{u
 /-- The generic point of an integral scheme lies in every nonempty open. -/
 private theorem genericPoint_mem_of_nonempty {X : Scheme.{u}} [IsIntegral X] {U : X.Opens}
     (hU : Nonempty U) : genericPoint X ∈ U :=
-  (genericPoint_spec X).mem_open_set_iff U.2 |>.mpr (by simpa using hU)
+  (genericPoint_spec X).mem_open_set_iff U.is_open' |>.mpr (by simpa using hU)
 
 /-- A morphism of integral schemes that is injective on sections over some pair of nonempty
 affine opens maps the generic point to the generic point. -/
 public theorem Scheme.Hom.map_genericPoint_of_injective_appLE {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsIntegral X] [IsIntegral Y] (U : X.affineOpens) (V : Y.affineOpens)
-    (hU : Nonempty U.1) (hV : Nonempty V.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-    (hinj : Function.Injective (f.appLE V.1 U.1 hUV)) :
+    (hU : Nonempty U.val) (hV : Nonempty V.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
+    (hinj : Function.Injective (f.appLE V.val U.val hUV)) :
     f (genericPoint X) = genericPoint Y := by
   have hx := genericPoint_mem_of_nonempty hU
   have hy' := genericPoint_mem_of_nonempty hV
-  have hp : V.2.primeIdealOf ⟨f (genericPoint X), hUV hx⟩ =
-      V.2.primeIdealOf ⟨genericPoint Y, hy'⟩ := by
-    rw [V.2.primeIdealOf_genericPoint,
-      ← IsAffineOpen.comap_primeIdealOf_appLE V.1 V.2 U.1 U.2 hUV hx,
-      U.2.primeIdealOf_genericPoint, genericPoint_eq_bot_of_affine,
+  have hp : V.property.primeIdealOf ⟨f (genericPoint X), hUV hx⟩ =
+      V.property.primeIdealOf ⟨genericPoint Y, hy'⟩ := by
+    rw [V.property.primeIdealOf_genericPoint,
+      ← IsAffineOpen.comap_primeIdealOf_appLE V.val V.property U.val U.property hUV hx,
+      U.property.primeIdealOf_genericPoint, genericPoint_eq_bot_of_affine,
       genericPoint_eq_bot_of_affine]
     ext a
-    change f.appLE V.1 U.1 hUV a ∈ (⊥ : Ideal Γ(X, U.1)) ↔
-      a ∈ (⊥ : Ideal Γ(Y, V.1))
+    change f.appLE V.val U.val hUV a ∈ (⊥ : Ideal Γ(X, U.val)) ↔
+      a ∈ (⊥ : Ideal Γ(Y, V.val))
     simpa only [Ideal.mem_bot, map_zero] using (hinj.eq_iff (b := 0) (a := a))
-  simpa [V.2.fromSpec_primeIdealOf] using congrArg V.2.fromSpec hp
+  simpa [V.property.fromSpec_primeIdealOf] using congrArg V.property.fromSpec hp
 
 /-- **Stacks Project, Tag 0CC1.** For a morphism `f : X ⟶ Y` of integral schemes, the
 following are equivalent: `f` is dominant; it maps the generic point of `X` to that of `Y`;
@@ -102,13 +102,13 @@ public theorem tfae_isDominant_of_isIntegral
       IsDominant f,
       f (genericPoint X) = genericPoint Y,
       ∃ (U : X.affineOpens) (V : Y.affineOpens)
-        (_ : Nonempty U.1) (_ : Nonempty V.1)
-        (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
-        Function.Injective (f.appLE V.1 U.1 hUV),
+        (_ : Nonempty U.val) (_ : Nonempty V.val)
+        (hUV : U.val ≤ f ⁻¹ᵁ V.val),
+        Function.Injective (f.appLE V.val U.val hUV),
       ∀ (U : X.affineOpens) (V : Y.affineOpens)
-        (_ : Nonempty U.1) (_ : Nonempty V.1)
-        (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
-        Function.Injective (f.appLE V.1 U.1 hUV),
+        (_ : Nonempty U.val) (_ : Nonempty V.val)
+        (hUV : U.val ≤ f ⁻¹ᵁ V.val),
+        Function.Injective (f.appLE V.val U.val hUV),
       ∃ x : X, Function.Injective (f.stalkMap x),
       ∀ x : X, Function.Injective (f.stalkMap x)] := by
   classical
@@ -136,13 +136,13 @@ public theorem tfae_isDominant_of_isIntegral
   tfae_have 2 → 6 := by
     intro h x
     obtain ⟨U, V, hxU, hxV, hUV⟩ := f.exists_affineOpens_le_preimage x
-    apply V.2.stalkMap_injective f x hxV
+    apply V.property.stalkMap_injective f x hxV
     intro s hs
-    have happ' : f.app V.1 s = 0 :=
+    have happ' : f.app V.val s = 0 :=
       (germ_injective_of_isIntegral X x hxV)
         (by simpa [Scheme.Hom.germ_stalkMap_apply] using hs)
-    have happ : f.appLE V.1 U.1 hUV s = 0 := by
-      change X.presheaf.map (homOfLE hUV).op (f.app V.1 s) = 0
+    have happ : f.appLE V.val U.val hUV s = 0 := by
+      change X.presheaf.map (homOfLE hUV).op (f.app V.val s) = 0
       rw [happ', map_zero]
     have hs0 : s = 0 := tfae_2_to_4 h U V ⟨⟨x, hxU⟩⟩ ⟨⟨f x, hxV⟩⟩ hUV (by simpa using happ)
     simp [hs0]

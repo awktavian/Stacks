@@ -116,7 +116,7 @@ point. -/
 theorem genericPoint_mem_of_setNonempty {X : Scheme.{u}} [IsIntegral X] {U : X.Opens}
     (hU : (U : Set X).Nonempty) : genericPoint X ∈ U := by
   obtain ⟨x, hx⟩ := hU
-  exact (genericPoint_specializes x).mem_open U.2 hx
+  exact (genericPoint_specializes x).mem_open U.is_open' hx
 
 /-- A nonempty open of an integral scheme is topologically dense: its closure contains the
 closure of the generic point, which is everything. -/

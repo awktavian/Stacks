@@ -119,21 +119,21 @@ theorem not_isProper_componentIdealSheafData_compl {k : Type u} [Field k] {X U :
     (he : DenseRange e.base) {Zs : Set X} (hfib : ∀ C ∈ irreducibleComponents U,
       (∃ x ∈ C, ∃ y ∈ C, x ≠ y) → (C ∩ e.base ⁻¹' Zs).Nonempty)
     (V : X.Opens) (hV : (V : Set X) = Zsᶜ) (T : irreducibleComponents V)
-    (hT : ∃ a ∈ T.1, ∃ b ∈ T.1, a ≠ b) :
+    (hT : ∃ a ∈ T.val, ∃ b ∈ T.val, a ≠ b) :
     ¬ IsProper ((Stacks.AffineNoProperComponent.componentIdealSheafData T).subschemeι ≫
       V.ι ≫ p) := by
   intro hP
   set ιT := (Stacks.AffineNoProperComponent.componentIdealSheafData T).subschemeι
   have : IsNoetherian X := isNoetherian_of_locallyOfFiniteType p
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace p
-  set S : Set X := Subtype.val '' T.1
+  set S : Set X := Subtype.val '' T.val
   have hrange : Set.range (ιT ≫ V.ι).base = S := by
     rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
       Stacks.AffineNoProperComponent.range_subschemeι_componentIdealSheafData]
     rfl
   have hSc : IsClosed S := hrange ▸ isClosed_range_comp_of_isProper_comp_comp ιT V.ι p
   have hScomp : S ∈ irreducibleComponents X := by
-    have := closure_image_mem_irreducibleComponents_of_isOpen V.isOpen T.2
+    have := closure_image_mem_irreducibleComponents_of_isOpen V.isOpen T.property
     convert this using 1
     exact hSc.closure_eq.symm
   -- the generic point of `S` lies in the dense open `e(U)`
@@ -141,7 +141,7 @@ theorem not_isProper_componentIdealSheafData_compl {k : Type u} [Field k] {X U :
   have hη : IsGenericPoint η S := by
     simpa [hSc.closure_eq] using hScomp.1.isGenericPoint_genericPoint_closure
   have hηgen : η ∈ genericPoints X := by
-    show closure {η} ∈ irreducibleComponents X
+    change closure {η} ∈ irreducibleComponents X
     rw [hη.def]
     exact hScomp
   have hηe : η ∈ Set.range e.base := by
@@ -168,7 +168,7 @@ theorem not_isProper_componentIdealSheafData_compl {k : Type u} [Field k] {X U :
   obtain ⟨z, hzC, hzZ⟩ := hfib _ hC ⟨η', by simpa [hη'] using hηS, x', by simpa [hx'] using hxS,
     fun h => hxη (by rw [← hx', ← hη', h])⟩
   obtain ⟨t, -, ht⟩ := hzC
-  have ht2 : Subtype.val t ∈ Zsᶜ := hV ▸ t.2
+  have ht2 : Subtype.val t ∈ Zsᶜ := hV ▸ t.property
   exact ht2 (ht ▸ hzZ)
 
 end AlgebraicGeometry
@@ -233,7 +233,7 @@ theorem isZero_homology_two_derivedLowerShriek_purityComplex_of_isAlgClosed (Ω 
   have hφ : Set.range j.base = Set.range (e ⁻¹ᵁ V).ι.base := by
     rw [Scheme.Opens.range_ι, hj]
     ext x
-    show x ∉ Set.range i.base ↔ e.base x ∉ Zs
+    change x ∉ Set.range i.base ↔ e.base x ∉ Zs
     constructor
     · rintro hx ⟨z, hz⟩
       exact hx ⟨z, e.isOpenEmbedding.injective (by rw [← hie z, hz])⟩

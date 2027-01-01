@@ -56,8 +56,8 @@ namespace AlgebraicGeometry.ProEtale
 of its closure. -/
 private lemma exists_closed_point_same_component
     (X : Type*) [TopologicalSpace X] [SpectralSpace X] (z : X) :
-    ∃ y : closedPoints X, (y.1 : ConnectedComponents X) = (z : ConnectedComponents X) ∧
-      y.1 ∈ closure ({z} : Set X) := by
+    ∃ y : closedPoints X, (y.val : ConnectedComponents X) = (z : ConnectedComponents X) ∧
+      y.val ∈ closure ({z} : Set X) := by
   obtain ⟨y, hycl, hyclosed⟩ :=
     isClosed_closure.exists_closed_singleton ⟨z, subset_closure (Set.mem_singleton z)⟩
   refine ⟨⟨y, mem_closedPoints_iff.mpr hyclosed⟩, ConnectedComponents.coe_eq_coe'.2 ?_, hycl⟩
@@ -75,13 +75,13 @@ theorem clopen_refinement_iff_closedPoints_bijective
         (∀ j, ∃ i, (W j : Set X) ⊆ U i) ∧
         (Set.univ : Set X) ⊆ ⋃ j, (W j : Set X) ∧
         Pairwise (Disjoint on W)) ↔
-    Function.Bijective (fun x : closedPoints X => (x.1 : ConnectedComponents X)) := by
+    Function.Bijective (fun x : closedPoints X => (x.val : ConnectedComponents X)) := by
   classical
-  let f : closedPoints X → ConnectedComponents X := fun x => (x.1 : ConnectedComponents X)
+  let f : closedPoints X → ConnectedComponents X := fun x => (x.val : ConnectedComponents X)
   have hcompactClosedPoints : CompactSpace (closedPoints X) :=
     isCompact_iff_compactSpace.mp (isCompact_closedPoints X)
   have hfcont : Continuous f :=
-    ConnectedComponents.continuous_coe.comp continuous_subtype_val
+    ConnectedComponents.continuous_coe.comp continuous_subtypeVal
   have hprof := connectedComponents_isProfinite X
   have hpiT2 : T2Space (ConnectedComponents X) := hprof.1
   have hpiCompact : CompactSpace (ConnectedComponents X) := hprof.2.1
@@ -93,8 +93,8 @@ theorem clopen_refinement_iff_closedPoints_bijective
       by_contra hn
       have hxyval : (x : X) ≠ (y : X) := fun heq => hn (Subtype.ext heq)
       let U : ULift.{_} Bool → Opens X := fun i =>
-        if i.down then ⟨({(y : X)} : Set X)ᶜ, y.2.isOpen_compl⟩
-        else ⟨({(x : X)} : Set X)ᶜ, x.2.isOpen_compl⟩
+        if i.down then ⟨({(y : X)} : Set X)ᶜ, y.property.isOpen_compl⟩
+        else ⟨({(x : X)} : Set X)ᶜ, x.property.isOpen_compl⟩
       have hU : IsOpenCover U := by
         apply IsOpenCover.of_sets (fun i => (U i).isOpen)
         ext z
@@ -122,23 +122,23 @@ theorem clopen_refinement_iff_closedPoints_bijective
     have hm : IsHomeomorph f := isHomeomorph_iff_continuous_bijective.mpr ⟨hfcont, hf⟩
     let e : closedPoints X ≃ₜ ConnectedComponents X := hm.homeomorph
     intro ι U hU
-    have he : ∀ (z : X) (y : closedPoints X), (y.1 : ConnectedComponents X) = z →
+    have he : ∀ (z : X) (y : closedPoints X), (y.val : ConnectedComponents X) = z →
         e.symm (ConnectedComponents.mk z) = y := fun z y hyc => by
       rw [← hyc]
       exact e.symm_apply_apply _
     let q : ConnectedComponents X → X := fun c => (e.symm c : X)
     let A : ι → Set (ConnectedComponents X) := fun i => q ⁻¹' (U i : Set X)
     let AU : ι → Opens (ConnectedComponents X) := fun i =>
-      ⟨A i, (U i).isOpen.preimage (continuous_subtype_val.comp e.symm.continuous)⟩
+      ⟨A i, (U i).isOpen.preimage (continuous_subtypeVal.comp e.symm.continuous)⟩
     have hAU : IsOpenCover AU := by
       apply IsOpenCover.of_sets (fun i => (AU i).isOpen)
       ext c
       simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
       obtain ⟨z, rfl⟩ := c.exists_rep
       obtain ⟨y, hyc, _⟩ := exists_closed_point_same_component X z
-      obtain ⟨i, hi⟩ := hU.exists_mem y.1
+      obtain ⟨i, hi⟩ := hU.exists_mem y.val
       refine ⟨i, ?_⟩
-      show ((e.symm (ConnectedComponents.mk z) : closedPoints X) : X) ∈ (U i : Set X)
+      change ((e.symm (ConnectedComponents.mk z) : closedPoints X) : X) ∈ (U i : Set X)
       rwa [he z y hyc]
     obtain ⟨n, V, hVref, hVcov, hVdisj⟩ :=
       hAU.exists_finite_nonempty_disjoint_clopen_cover
@@ -167,7 +167,7 @@ specializes to a unique closed point. -/
 private lemma isClosed_generalizationsOf_clopen_closedPoints
     {X : Type*} [TopologicalSpace X] [SpectralSpace X]
     [CompactSpace (closedPoints X)]
-    (hunique : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.1)
+    (hunique : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.val)
     (U : Clopens (closedPoints X)) :
     IsClosed (SpectralSubset.generalizationsOf
       ((Subtype.val : closedPoints X → X) '' (U : Set (closedPoints X)))) := by
@@ -175,13 +175,13 @@ private lemma isClosed_generalizationsOf_clopen_closedPoints
   let W : Set X := SpectralSubset.generalizationsOf E
   have hWinter : SpectralSubset.IsInterCompactOpen W :=
     (SpectralSubset.characterizations_equiv W).2.2.1.mp
-      ⟨E, U.isClosed.isCompact.image continuous_subtype_val, rfl⟩
+      ⟨E, U.isClosed.isCompact.image continuous_subtypeVal, rfl⟩
   have hWct : @IsClosed X (constructibleTopology X) W := by
     rcases hWinter with ⟨S, hWS, hS⟩
     rw [hWS]
     exact @isClosed_sInter X (constructibleTopology X) S (fun s hs =>
       (show @IsClopen X (constructibleTopology X) s from
-        (hS s hs).2.isClopen_constructibleTopology (hS s hs).1).1)
+        (hS s hs).2.isClopen_constructibleTopology_of_isOpen (hS s hs).1).1)
   have hWspec : StableUnderSpecialization W := by
     rintro a b hab ⟨c, hc, hbc⟩
     obtain ⟨d, hdU, rfl⟩ := hc
@@ -193,12 +193,12 @@ private lemma isClosed_generalizationsOf_clopen_closedPoints
 point, the canonical map from closed points to connected components is bijective. -/
 private lemma closedPoints_bijective {X : Type*} [TopologicalSpace X] [SpectralSpace X]
     (hclosed : IsClosed (closedPoints X))
-    (hunique : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.1) :
-    Function.Bijective (fun x₀ : closedPoints X ↦ ConnectedComponents.mk x₀.1) := by
+    (hunique : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.val) :
+    Function.Bijective (fun x₀ : closedPoints X ↦ ConnectedComponents.mk x₀.val) := by
   have hspectral : SpectralSpace (closedPoints X) :=
     spectralSpace_of_isClosed_constructibleTopology _ hclosed.isClosed_constructibleTopology
   have ht1 : T1Space (closedPoints X) := ⟨fun x => by
-    refine (isClosed_induced_iff).2 ⟨{(x : X)}, mem_closedPoints_iff.mp x.2, ?_⟩
+    refine (isClosed_induced_iff).2 ⟨{(x : X)}, mem_closedPoints_iff.mp x.property, ?_⟩
     ext z
     simp [Subtype.ext_iff]⟩
   have hcompact : CompactSpace (closedPoints X) := inferInstance
@@ -208,7 +208,7 @@ private lemma closedPoints_bijective {X : Type*} [TopologicalSpace X] [SpectralS
     have htd : TotallySeparatedSpace (closedPoints X) :=
       totallySeparatedSpace_of_qcOpen_isClosed (fun U hUo hUc => by
         apply isClosed_of_isClosed_constructibleTopology_of_stableUnderSpecialization
-        · exact (hUc.isClopen_constructibleTopology hUo).1
+        · exact (hUc.isClopen_constructibleTopology_of_isOpen hUo).1
         · exact fun a b hab hb => hab.eq ▸ hb)
     obtain ⟨U, hU, hxU, hyU⟩ :=
       (exists_isClopen_of_totally_separated (α := closedPoints X)) hxy
@@ -255,7 +255,7 @@ finite refinement by pairwise-disjoint clopen subsets. -/
 theorem exists_finite_disjoint_clopen_refinement_of_unique_closed_specialization
     {ι X : Type*} [TopologicalSpace X] [SpectralSpace X]
     (hclosed : IsClosed (closedPoints X))
-    (hunique : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.1)
+    (hunique : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.val)
     {U : ι → Opens X} (hU : IsOpenCover U) :
     ∃ (n : ℕ) (W : Fin n → Clopens X),
       (∀ j, ∃ i, (W j : Set X) ⊆ U i) ∧
@@ -271,9 +271,9 @@ closed point to its connected component is a bijection from the closed points of
 theorem closedPoints_to_connectedComponents_bijective_of_unique_specialization
     {X : Type*} [TopologicalSpace X] [SpectralSpace X]
     (hclosed : IsClosed (closedPoints X))
-    (hunique : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.1) :
+    (hunique : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.val) :
     Function.Bijective
-      (fun x₀ : closedPoints X ↦ ConnectedComponents.mk x₀.1) :=
+      (fun x₀ : closedPoints X ↦ ConnectedComponents.mk x₀.val) :=
   closedPoints_bijective hclosed hunique
 
 end AlgebraicGeometry.ProEtale

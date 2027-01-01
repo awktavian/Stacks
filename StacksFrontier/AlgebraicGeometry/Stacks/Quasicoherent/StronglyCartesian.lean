@@ -46,92 +46,46 @@ universe u
 variable {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {A C : Object B S hS} (m : A ⟶ C)
 
+/-- The base morphism of the `f`-map of an arrow is its image under the projection, up to the
+identification of the projection with the base. -/
+private theorem homEquivFMap_fst_eq (A C : Object B S hS) (m : A ⟶ C) :
+    (homEquivFMap m).1 =
+      eqToHom (projection_obj A).symm ≫ (projection (B := B) (S := S) (hS := hS)).map m ≫
+        eqToHom (projection_obj C) := by
+  simp [projection_map]
+
 /-- The base morphism recorded by `homEquivPullbackHom` is the image of the arrow under the
 projection, up to the identification of the projection with the base. -/
 private theorem base_eq (A C : Object B S hS) (m : A ⟶ C) :
     (homEquivPullbackHom A C m).1 =
-      eqToHom ((Classical.choice
-        (exists_categoryData (B := B) (S := S) (hS := hS))).projection_obj A).symm ≫
-        (projection (B := B) (S := S) (hS := hS)).map m ≫
-        eqToHom ((Classical.choice
-          (exists_categoryData (B := B) (S := S) (hS := hS))).projection_obj C) := by
-  classical
-  let d := Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))
-  let : Category (Object B S hS) := d.category
-  simp [homEquivPullbackHom, projection, d, d.projection_map]
-
-/-- The base morphism recorded by `homEquivPullbackHom` is the base morphism of the
-corresponding `f`-map. -/
-private theorem base_raw_eq (A C : Object B S hS) (m : A ⟶ C) :
-    (homEquivPullbackHom A C m).1 =
-      ((Equiv.cast ((Classical.choice
-        (exists_categoryData (B := B) (S := S) (hS := hS))).hom_type A C)) m).1 := by
-  classical
-  simp only [homEquivPullbackHom, Equiv.trans_apply, Equiv.sigmaCongrRight_apply]
-
-/-- The base morphism of the `f`-map of an arrow is its image under the projection, up to the
-identification of the projection with the base. -/
-private theorem raw_base_eq_projection_map (A C : Object B S hS) (m : A ⟶ C) :
-    ((Equiv.cast ((Classical.choice
-        (exists_categoryData (B := B) (S := S) (hS := hS))).hom_type A C)) m).1 =
-      eqToHom ((Classical.choice
-        (exists_categoryData (B := B) (S := S) (hS := hS))).projection_obj A).symm ≫
-        (projection (B := B) (S := S) (hS := hS)).map m ≫
-        eqToHom ((Classical.choice
-          (exists_categoryData (B := B) (S := S) (hS := hS))).projection_obj C) :=
-  (base_raw_eq A C m).symm.trans (base_eq A C m)
+      eqToHom (projection_obj A).symm ≫ (projection (B := B) (S := S) (hS := hS)).map m ≫
+        eqToHom (projection_obj C) :=
+  (homEquivPullbackHom_apply_fst m).trans (homEquivFMap_fst_eq A C m)
 
 /-- An arrow lies over a morphism of the base exactly when its `f`-map has that morphism as base,
 up to the identification of the projection with the base. -/
-private theorem isHomLift_iff_raw_base_eq {X Y : Object B S hS}
+private theorem isHomLift_iff_homEquivFMap_fst {X Y : Object B S hS}
     (h : (projection (B := B) (S := S) (hS := hS)).obj X ⟶
       (projection (B := B) (S := S) (hS := hS)).obj Y) (φ : X ⟶ Y) :
     (projection (B := B) (S := S) (hS := hS)).IsHomLift h φ ↔
-      ((Equiv.cast ((Classical.choice
-        (exists_categoryData (B := B) (S := S) (hS := hS))).hom_type X Y)) φ).1 =
-        eqToHom ((Classical.choice
-          (exists_categoryData (B := B) (S := S) (hS := hS))).projection_obj X).symm ≫ h ≫
-          eqToHom ((Classical.choice
-            (exists_categoryData (B := B) (S := S) (hS := hS))).projection_obj Y) := by
-  refine ⟨fun _ => (raw_base_eq_projection_map X Y φ).trans ?_, fun h' => ?_⟩
+      (homEquivFMap φ).1 =
+        eqToHom (projection_obj X).symm ≫ h ≫ eqToHom (projection_obj Y) := by
+  refine ⟨fun _ => (homEquivFMap_fst_eq X Y φ).trans ?_, fun h' => ?_⟩
   · rw [← IsHomLift.eq_of_isHomLift (f := h) (φ := φ)]
-  · let P := projection (B := B) (S := S) (hS := hS)
-    have rX : P.obj X = X.base := (Classical.choice (exists_categoryData (B := B) (S := S)
-      (hS := hS))).projection_obj X
-    have rY : P.obj Y = Y.base := (Classical.choice (exists_categoryData (B := B) (S := S)
-      (hS := hS))).projection_obj Y
-    have key : eqToHom rX.symm ≫ P.map φ ≫ eqToHom rY = eqToHom rX.symm ≫ h ≫ eqToHom rY :=
-      (raw_base_eq_projection_map X Y φ).symm.trans h'
-    have hmap : P.map φ = h := (cancel_mono _).mp ((cancel_epi _).mp key)
-    exact hmap ▸ Functor.IsHomLift.map φ
-
-/-- The comparison map recorded by `homEquivPullbackHom` is adjoint to the `f`-map of the
-corresponding morphism. -/
-private theorem adjoint_eq (A C : Object B S hS) (m : A ⟶ C) :
-    (Scheme.Modules.pullbackPushforwardAdjunction
-      (Object.schemeMap (homEquivPullbackHom A C m).1)).homEquiv
-        C.module A.module ((homEquivPullbackHom A C m).2) =
-      ((Equiv.cast ((Classical.choice
-        (exists_categoryData (B := B) (S := S) (hS := hS))).hom_type A C)) m).2 := by
-  classical
-  let d := Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))
-  let : Category (Object B S hS) := d.category
-  let r := (Equiv.cast (d.hom_type A C)) m
-  show (Scheme.Modules.pullbackPushforwardAdjunction
-      (Object.schemeMap r.1)).homEquiv C.module A.module
-      (((Scheme.Modules.pullbackPushforwardAdjunction
-        (Object.schemeMap r.1)).homEquiv C.module A.module).symm r.2) = r.2
-  exact Equiv.apply_symm_apply _ _
+  · have hmap : (projection (B := B) (S := S) (hS := hS)).map φ = h :=
+      (cancel_mono _).mp ((cancel_epi _).mp ((homEquivFMap_fst_eq X Y φ).symm.trans h'))
+    subst hmap
+    exact Functor.IsHomLift.map φ
 
 /-- The `f`-map of an arrow is given by its base morphism and the adjoint of its comparison map. -/
-private theorem cast_hom_eq_sigma (A C : Object B S hS) (m : A ⟶ C) :
-    (Equiv.cast ((Classical.choice
-      (exists_categoryData (B := B) (S := S) (hS := hS))).hom_type A C)) m =
+private theorem homEquivFMap_eq_sigma (A C : Object B S hS) (m : A ⟶ C) :
+    homEquivFMap m =
       ⟨(homEquivPullbackHom A C m).1,
         (Scheme.Modules.pullbackPushforwardAdjunction
           (Object.schemeMap (homEquivPullbackHom A C m).1)).homEquiv
             C.module A.module (homEquivPullbackHom A C m).2⟩ :=
-  Sigma.ext (base_raw_eq A C m).symm (heq_of_eq (adjoint_eq A C m).symm)
+  FMap.ext (homEquivPullbackHom_apply_fst m).symm
+    (congrArg Arrow.mk (Equiv.apply_symm_apply _ _).symm)
 
 /-- If the adjoint of an `f`-map out of a pullback is an isomorphism, then every `f`-map over a
 composite factors uniquely through it. This is the module-theoretic content of strong
@@ -176,9 +130,8 @@ theorem FMap.existsUnique_comp_of_isIso {X A C : Object B S hS} (f : A.base ⟶ 
   obtain ⟨γ, hγ, hγuniq⟩ := pullbackAdjoint_factor
     (Object.schemeMap f) (Object.schemeMap g₀) A.module C.module X.module α beta
   refine ⟨γ, ?_, fun γ' hγ' => hγuniq γ' ?_⟩
-  · refine Sigma.ext rfl ?_
+  · refine congrArg (Sigma.mk _) ?_
     cases he
-    apply heq_of_eq
     dsimp [FMap.comp]
     dsimp [beta] at hγ
     rw [← Category.assoc, hγ]
@@ -189,7 +142,7 @@ theorem FMap.existsUnique_comp_of_isIso {X A C : Object B S hS} (f : A.base ⟶ 
           (Scheme.Modules.pushforwardComp
             (Object.schemeMap g₀) (Object.schemeMap f)).hom.app X.module ≫
           (Scheme.Modules.pushforwardCongr he.symm).inv.app X.module = ρ := by
-      simpa [FMap.comp] using eq_of_heq (Sigma.ext_iff.mp hγ').2
+      simpa [FMap.comp] using (sigma_mk_injective hγ' :)
     have hpost := congrArg (fun z => z ≫
         (Scheme.Modules.pushforwardCongr he).hom.app X.module ≫
         (Scheme.Modules.pushforwardComp
@@ -202,55 +155,57 @@ private theorem isStronglyCartesian_of_isIso
     (projection (B := B) (S := S) (hS := hS)).IsStronglyCartesian
       ((projection (B := B) (S := S) (hS := hS)).map m) m := by
   classical
-  let d := Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))
-  let : Category (Object B S hS) := d.category
   let p := projection (B := B) (S := S) (hS := hS)
-  have hp : p = d.projection := by
-    dsimp [p, projection, d]
   let e := homEquivPullbackHom A C m
   have : IsIso e.2 := hα
   have : p.IsHomLift (p.map m) m := Functor.IsHomLift.map m
   refine { universal_property' := ?_ }
   intro X g τ hτ
-  have hrawM := cast_hom_eq_sigma A C m
-  rcases hraw : Equiv.cast (d.hom_type X C) τ with ⟨rawBase, rawMod⟩
-  let rA : p.obj A = A.base := by simpa [hp] using d.projection_obj A
-  let rC : p.obj C = C.base := by simpa [hp] using d.projection_obj C
-  let rX : p.obj X = X.base := by simpa [hp] using d.projection_obj X
+  have hrawM := homEquivFMap_eq_sigma A C m
+  rcases hraw : homEquivFMap τ with ⟨rawBase, rawMod⟩
+  let rA : p.obj A = A.base := projection_obj A
+  let rC : p.obj C = C.base := projection_obj C
+  let rX : p.obj X = X.base := projection_obj X
   let g₀ : X.base ⟶ A.base := eqToHom rX.symm ≫ g ≫ eqToHom rA
   have hbaseM : e.1 = eqToHom rA.symm ≫ p.map m ≫ eqToHom rC := base_eq A C m
   obtain rfl : rawBase = g₀ ≫ e.1 :=
-    ((congrArg Sigma.fst hraw).symm.trans ((isHomLift_iff_raw_base_eq _ τ).mp hτ)).trans (by
+    ((congrArg Sigma.fst hraw).symm.trans
+      ((isHomLift_iff_homEquivFMap_fst _ τ).mp hτ)).trans (by
       rw [hbaseM]
-      show eqToHom rX.symm ≫ (g ≫ p.map m) ≫ eqToHom rC =
-        (eqToHom rX.symm ≫ g ≫ eqToHom rA) ≫ (eqToHom rA.symm ≫ p.map m ≫ eqToHom rC)
-      simp [Category.assoc])
+      simp [g₀, p, Category.assoc])
   obtain ⟨γ, hγ, hγuniq⟩ := FMap.existsUnique_comp_of_isIso e.1 e.2 g₀ rawMod
-  let χ : X ⟶ A := (Equiv.cast (d.hom_type X A)).symm ⟨g₀, γ⟩
-  have hχraw : Equiv.cast (d.hom_type X A) χ = ⟨g₀, γ⟩ := Equiv.apply_symm_apply _ _
+  let χ : X ⟶ A := homEquivFMap.symm ⟨g₀, γ⟩
+  have hχraw : homEquivFMap χ = ⟨g₀, γ⟩ := Equiv.apply_symm_apply _ _
   have hχlift : p.IsHomLift g χ :=
-    (isHomLift_iff_raw_base_eq g χ).mpr ((congrArg Sigma.fst hχraw).trans rfl)
+    (isHomLift_iff_homEquivFMap_fst g χ).mpr ((congrArg Sigma.fst hχraw).trans rfl)
   have hcomp : χ ≫ m = τ := by
-    apply (Equiv.cast (d.hom_type X C)).injective
+    apply homEquivFMap.injective
     calc
-      _ = FMap.comp (Equiv.cast (d.hom_type X A) χ) (Equiv.cast (d.hom_type A C) m) :=
-        d.composition χ m
+      _ = FMap.comp (homEquivFMap χ) (homEquivFMap m) := homEquivFMap_comp χ m
       _ = _ := by rwa [hχraw, hrawM, hraw]
   refine ⟨χ, ⟨hχlift, hcomp⟩, fun χ' hχ' => ?_⟩
-  rcases hχ'raw : Equiv.cast (d.hom_type X A) χ' with ⟨rawχ'Base, rawχ'Mod⟩
+  rcases hχ'raw : homEquivFMap χ' with ⟨rawχ'Base, rawχ'Mod⟩
   obtain rfl : rawχ'Base = g₀ :=
-    (congrArg Sigma.fst hχ'raw).symm.trans ((isHomLift_iff_raw_base_eq g χ').mp hχ'.1)
-  have hc := d.composition χ' m
+    (congrArg Sigma.fst hχ'raw).symm.trans ((isHomLift_iff_homEquivFMap_fst g χ').mp hχ'.1)
+  have hc := homEquivFMap_comp χ' m
   rw [hχ'.2, hraw, hχ'raw, hrawM] at hc
-  apply (Equiv.cast (d.hom_type X A)).injective
+  apply homEquivFMap.injective
   rw [hχ'raw, hχraw, hγuniq rawχ'Mod hc.symm]
 
+/-- A quasi-coherent module is identified with its pushforward along the identity of the base; the
+morphism of this isomorphism is the module map of the identity `f`-map. -/
+private noncomputable def pushforwardIdIso (E : Object B S hS) :
+    E.module ≅ (Scheme.Modules.pushforward (Object.schemeMap (𝟙 E.base))).obj E.module :=
+  (Scheme.Modules.pushforwardId _).symm.app E.module ≪≫
+    (Scheme.Modules.pushforwardCongr rfl).symm.app E.module
+
 /-- An `f`-map from a second quasi-coherent module on the same scheme, over the identity of the
-base. -/
+base: the module map followed by the identification of the module with its pushforward along the
+identity. -/
 private noncomputable def fiberHom
     (K : ((BigFppfOver.toScheme B S hS).obj A.base).Modules)
     (hK : K.IsQuasicoherent) (γ : A.module ⟶ K) : FMap ⟨A.base, K, hK⟩ A :=
-  ⟨𝟙 A.base, γ⟩
+  ⟨𝟙 A.base, γ ≫ (pushforwardIdIso (⟨A.base, K, hK⟩ : Object B S hS)).hom⟩
 
 /-- Composing with an `f`-map over the identity of the base pushes the module map forward. -/
 private lemma fiberHom_comp
@@ -258,17 +213,17 @@ private lemma fiberHom_comp
     (hK : K.IsQuasicoherent) (γ : A.module ⟶ K) (n : FMap A C) :
     FMap.comp (fiberHom K hK γ) n =
       ⟨n.1, n.2 ≫ (Scheme.Modules.pushforward (Object.schemeMap n.1)).map γ⟩ := by
-  refine Sigma.ext rfl (heq_of_eq ?_)
-  dsimp [FMap.comp, fiberHom]
-  simp only [Stacks.Modules.pushforwardComp_hom_app,
-    Stacks.Modules.pushforwardCongr_rfl_inv_app, Stacks.Modules.pushforward_comp_obj,
-    Stacks.Modules.pushforward_id_obj, CategoryTheory.Functor.comp_obj, Category.comp_id]
+  refine FMap.ext (Category.id_comp n.1) (congrArg Arrow.mk ?_)
+  dsimp [FMap.comp, fiberHom, pushforwardIdIso]
+  simp [Stacks.Modules.pushforwardId_inv_app, Stacks.Modules.pushforwardComp_hom_app,
+    Stacks.Modules.pushforwardCongr_rfl_inv_app, Stacks.Modules.pushforward_id_obj,
+    Stacks.Modules.pushforward_comp_obj]
 
 /-- Different module maps give different `f`-maps over the identity of the base. -/
 private lemma fiberHom_injective
     (K : ((BigFppfOver.toScheme B S hS).obj A.base).Modules)
     (hK : K.IsQuasicoherent) : Function.Injective (fiberHom (A := A) K hK) :=
-  fun _ _ h => eq_of_heq (Sigma.ext_iff.mp h).2
+  fun _ _ h => (Iso.cancel_iso_hom_right _ _ _).mp (sigma_mk_injective h :)
 
 /-- Every `f`-map over the identity of the base comes from a module map. -/
 private lemma exists_fiberHom
@@ -277,7 +232,8 @@ private lemma exists_fiberHom
     (hχ : χ.1 = 𝟙 A.base) : ∃ γ, fiberHom K hK γ = χ := by
   rcases χ with ⟨g, φ⟩
   obtain rfl : g = 𝟙 A.base := hχ
-  exact ⟨φ, rfl⟩
+  exact ⟨φ ≫ (pushforwardIdIso (⟨A.base, K, hK⟩ : Object B S hS)).inv,
+    congrArg (Sigma.mk _) (by simp)⟩
 
 /-- For a strongly cartesian arrow, composing with the comparison map is a bijection from the
 module maps out of the source module to the module maps out of the pullback of the target
@@ -291,50 +247,46 @@ private lemma existsUnique_moduleFactor
       (homEquivPullbackHom A C m).1)).obj C.module ⟶ K) :
     ∃! γ : A.module ⟶ K, (homEquivPullbackHom A C m).2 ≫ γ = δ := by
   classical
-  let d := Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))
-  let p := d.projection
+  let p := projection (B := B) (S := S) (hS := hS)
   let e := homEquivPullbackHom A C m
   let adj := Scheme.Modules.pullbackPushforwardAdjunction (Object.schemeMap e.1)
   let E : Object B S hS := ⟨A.base, K, hK⟩
-  let rE := d.projection_obj E
-  let rA := d.projection_obj A
+  let rE := projection_obj E
+  let rA := projection_obj A
   let g : p.obj E ⟶ p.obj A := eqToHom rE ≫ eqToHom rA.symm
-  let τ : E ⟶ C := (Equiv.cast (d.hom_type E C)).symm
-    ⟨e.1, adj.homEquiv C.module K δ⟩
-  let v (γ : A.module ⟶ K) : E ⟶ A :=
-    (Equiv.cast (d.hom_type E A)).symm (fiberHom K hK γ)
+  let τ : E ⟶ C := homEquivFMap.symm ⟨e.1, adj.homEquiv C.module K δ⟩
+  let v (γ : A.module ⟶ K) : E ⟶ A := homEquivFMap.symm (fiberHom K hK γ)
   have hg : eqToHom rE.symm ≫ g ≫ eqToHom rA = 𝟙 A.base := by simp [g, E]
   have hv (γ : A.module ⟶ K) : p.IsHomLift g (v γ) :=
-    (isHomLift_iff_raw_base_eq g (v γ)).mpr ((congrArg Sigma.fst
-      (Equiv.apply_symm_apply (Equiv.cast (d.hom_type E A)) (fiberHom K hK γ))).trans hg.symm)
+    (isHomLift_iff_homEquivFMap_fst g (v γ)).mpr ((congrArg Sigma.fst
+      (Equiv.apply_symm_apply homEquivFMap (fiberHom K hK γ))).trans hg.symm)
   have ht : p.IsHomLift (g ≫ p.map m) τ := by
     have hh : p.map τ = g ≫ p.map m := by
-      simp [p, d.projection_map, τ, g, e, homEquivPullbackHom]
-    exact hh ▸ Functor.IsHomLift.map τ
-  have hrawm := cast_hom_eq_sigma A C m
+      simp [p, projection_map, τ, g, e, homEquivPullbackHom]
+    rw [← hh]
+    exact Functor.IsHomLift.map τ
+  have hrawm := homEquivFMap_eq_sigma A C m
   have hfac (γ : A.module ⟶ K) : v γ ≫ m = τ ↔ e.2 ≫ γ = δ := by
-    have hc : (Equiv.cast (d.hom_type E C)) (v γ ≫ m) =
-        ⟨e.1, adj.homEquiv C.module K (e.2 ≫ γ)⟩ := by
-      rw [d.composition]
+    have hc : homEquivFMap (v γ ≫ m) = ⟨e.1, adj.homEquiv C.module K (e.2 ≫ γ)⟩ := by
+      rw [homEquivFMap_comp]
       simp only [v, Equiv.apply_symm_apply]
       rw [hrawm, fiberHom_comp]
       congr 1
-    rw [← (Equiv.cast (d.hom_type E C)).injective.eq_iff, hc]
+    rw [← (homEquivFMap (A := E) (C := C)).injective.eq_iff, hc]
     simp only [τ, Equiv.apply_symm_apply]
-    exact ⟨fun h => (adj.homEquiv C.module K).injective (eq_of_heq (Sigma.ext_iff.mp h).2),
+    exact ⟨fun h => (adj.homEquiv C.module K).injective (sigma_mk_injective h :),
       fun h => by rw [h]⟩
-  change p.IsStronglyCartesian (p.map m) m at hsc
   obtain ⟨χ, ⟨hχ, hχcomp⟩, huniq⟩ := hsc.universal_property' g τ
-  have hχbase : ((Equiv.cast (d.hom_type E A)) χ).1 = 𝟙 A.base :=
-    ((isHomLift_iff_raw_base_eq g χ).mp hχ).trans hg
-  obtain ⟨γ, hγ⟩ := exists_fiberHom K hK ((Equiv.cast (d.hom_type E A)) χ) hχbase
+  have hχbase : (homEquivFMap χ).1 = 𝟙 A.base :=
+    ((isHomLift_iff_homEquivFMap_fst g χ).mp hχ).trans hg
+  obtain ⟨γ, hγ⟩ := exists_fiberHom K hK (homEquivFMap χ) hχbase
   have hvγ : v γ = χ := by
-    apply (Equiv.cast (d.hom_type E A)).injective
+    apply homEquivFMap.injective
     simpa [v] using hγ
   refine ⟨γ, (hfac γ).mp (by simpa [hvγ] using hχcomp), fun γ' hγ' => ?_⟩
   apply fiberHom_injective K hK
   have hh : v γ' = v γ := (huniq (v γ') ⟨hv γ', (hfac γ').mpr hγ'⟩).trans hvγ.symm
-  simpa [v] using congrArg (Equiv.cast (d.hom_type E A)) hh
+  simpa [v] using congrArg homEquivFMap hh
 
 /-- **Stacks 04U3.** An arrow of quasi-coherent modules is strongly cartesian if and only if
 its canonical pullback comparison map is an isomorphism. -/
@@ -351,7 +303,6 @@ public theorem isStronglyCartesian_iff :
   obtain ⟨η, _, hη⟩ := existsUnique_moduleFactor m hsc A.module A.quasicoherent e.2
   have hγ' : γ ≫ e.2 = 𝟙 A.module := by
     apply (hη _ ?_).trans (hη (𝟙 A.module) (Category.comp_id e.2)).symm
-    show e.2 ≫ (γ ≫ e.2) = e.2
     rw [← Category.assoc, hγ, Category.id_comp]
   exact ⟨⟨γ, hγ, hγ'⟩⟩
 

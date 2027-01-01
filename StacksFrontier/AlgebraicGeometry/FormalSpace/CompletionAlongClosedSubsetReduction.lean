@@ -230,7 +230,7 @@ private theorem exists_hasImageIn_restriction
     rw [congrArg ULift.down e1]
     exact (NatTrans.naturality_apply gs h.op k).symm
   rw [← hval]
-  exact t.2
+  exact t.property
 
 /-- **A scheme-valued point of the completion `X_{/T}` has point-set image in `T`.** A
 field-valued point of the base restricts the section to the spectrum of a field, on an fppf
@@ -259,7 +259,7 @@ theorem range_pointsMap_subset_of_whiskerRight_eq
     ⟨(schemePointRepresentative B S hS V w).value ≫ h, by simp⟩
   have hvalue := hfV (schemePointRepresentative B S hS V w)
   simp only [← NatTrans.naturality_apply] at hvalue
-  show pointsMap B S hS (yoneda.obj a) gs
+  change pointsMap B S hS (yoneda.obj a) gs
     (FieldValuedPoint.class B S hS (yoneda.obj a) p) ∈ T
   rw [← FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS (yoneda.obj a)
     ⟨_, FieldValuedPoint.dominates_refl B S hS (yoneda.obj a) _, hdom⟩,

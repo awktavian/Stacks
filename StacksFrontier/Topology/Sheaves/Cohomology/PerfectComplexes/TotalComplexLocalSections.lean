@@ -42,8 +42,8 @@ instance hasMapBifunctor_curriedTensor (K L : CochainComplex (Mod R) ℤ) :
 /-- A sheaf of rings on a space, as a ringed space. -/
 def ringedSpaceOf : RingedSpace.{u, u} where
   carrier := T
-  presheaf := R.val
-  IsSheaf := R.cond
+  presheaf := R.obj
+  IsSheaf := R.property
 
 /-- The pure tensor `a ⊗ b` of two sections over the same open, as a section of the tensor
 product of sheaves of modules. -/
@@ -59,9 +59,9 @@ theorem res_pureTensor {F G : Mod R} {V' V : Opens T} (h : V' ≤ V) (a : F.val.
     (b : G.val.obj (op V)) :
     res (((curriedTensor (Mod R)).obj F).obj G) h (pureTensor R a b) =
       pureTensor R (res F h a) (res G h b) :=
-  (PresheafOfModules.naturality_apply (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit
-    (ringedSpaceOf R) ((PresheafOfModules.tensorObj (O := ((ringedSpaceOf R)).presheaf) (F.val)
-      (G.val)))) (homOfLE h).op
+  (PresheafOfModules.naturality_apply
+    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction R).unit.app
+      (PresheafOfModules.tensorObj F.val G.val)) (homOfLE h).op
     (a ⊗ₜ[(Stacks.SheafOfModules.Tensor.ringSheaf R).obj.obj (op V)] b)).symm
 
 /-- The map `φ ⊗ 𝟙` sends the pure tensor `a ⊗ b` to `φ a ⊗ b`. -/
@@ -105,10 +105,10 @@ theorem exists_nhd_sum_ιMapBifunctor (A B : CochainComplex (Mod R) ℤ) {V : Op
     ∃ (V' : Opens T) (hV : V' ≤ V), x ∈ V' ∧
       ∃ (S : Finset {ij : ℤ × ℤ // ij.1 + ij.2 = 0})
         (y : ∀ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = 0},
-          (((curriedTensor (Mod R)).obj (A.X ij.1.1)).obj (B.X ij.1.2)).val.obj (op V')),
+          (((curriedTensor (Mod R)).obj (A.X ij.val.1)).obj (B.X ij.val.2)).val.obj (op V')),
         res _ hV t = ∑ ij ∈ S,
           (HomologicalComplex.ιMapBifunctor A B (curriedTensor (Mod R)) (ComplexShape.up ℤ)
-            ij.1.1 ij.1.2 0 (by simpa using ij.2)).val.app (op V') (y ij) := by
+            ij.val.1 ij.val.2 0 (by simpa using ij.property)).val.app (op V') (y ij) := by
   obtain ⟨Sv, hSv, hsum⟩ :=
     Stacks.SheafOfModules.CoproductSheafification.exists_sieve_sum_inj_of_isColimit
       (Stacks.SheafOfModules.Tensor.ringSheaf R) _
@@ -152,11 +152,11 @@ theorem exists_nhd_sum_ιMapBifunctor_pureTensor (A B : CochainComplex (Mod R) �
       (ComplexShape.up ℤ)).X 0).val.obj (op V)) (x : T) (hx : x ∈ V) :
     ∃ (V' : Opens T) (hV : V' ≤ V), x ∈ V' ∧
       ∃ (S : Finset {ij : ℤ × ℤ // ij.1 + ij.2 = 0}) (n : S → ℕ)
-        (a : ∀ (ij : S) (_ : Fin (n ij)), (A.X ij.1.1.1).val.obj (op V'))
-        (b : ∀ (ij : S) (_ : Fin (n ij)), (B.X ij.1.1.2).val.obj (op V')),
+        (a : ∀ (ij : S) (_ : Fin (n ij)), (A.X ij.val.val.1).val.obj (op V'))
+        (b : ∀ (ij : S) (_ : Fin (n ij)), (B.X ij.val.val.2).val.obj (op V')),
         res _ hV t = ∑ ij : S, ∑ k : Fin (n ij),
           (HomologicalComplex.ιMapBifunctor A B (curriedTensor (Mod R)) (ComplexShape.up ℤ)
-            ij.1.1.1 ij.1.1.2 0 (by simpa using ij.1.2)).val.app (op V')
+            ij.val.val.1 ij.val.val.2 0 (by simpa using ij.val.property)).val.app (op V')
               (pureTensor R (a ij k) (b ij k)) := by
   classical
   obtain ⟨V₁, hV₁, hx₁, S, y, hy⟩ := exists_nhd_sum_ιMapBifunctor A B t x hx
@@ -193,16 +193,16 @@ theorem mapBifunctorMap_ι_pureTensor {A B K : CochainComplex (Mod R) ℤ} (j : 
 /-- The finite-sum form of `mapBifunctorMap_ι_pureTensor`. -/
 theorem mapBifunctorMap_sum_ι_pureTensor {A B K : CochainComplex (Mod R) ℤ} (j : K ⟶ A)
     {W : Opens T} {S : Finset {ij : ℤ × ℤ // ij.1 + ij.2 = 0}} {n : S → ℕ}
-    (y : ∀ (ij : S) (_ : Fin (n ij)), (K.X ij.1.1.1).val.obj (op W))
-    (b : ∀ (ij : S) (_ : Fin (n ij)), (B.X ij.1.1.2).val.obj (op W)) :
+    (y : ∀ (ij : S) (_ : Fin (n ij)), (K.X ij.val.val.1).val.obj (op W))
+    (b : ∀ (ij : S) (_ : Fin (n ij)), (B.X ij.val.val.2).val.obj (op W)) :
     ((HomologicalComplex.mapBifunctorMap j (𝟙 B) (curriedTensor (Mod R)) (ComplexShape.up ℤ)).f
         0).val.app (op W) (∑ ij : S, ∑ k : Fin (n ij),
       (HomologicalComplex.ιMapBifunctor K B (curriedTensor (Mod R)) (ComplexShape.up ℤ)
-        ij.1.1.1 ij.1.1.2 0 (by simpa using ij.1.2)).val.app (op W)
+        ij.val.val.1 ij.val.val.2 0 (by simpa using ij.val.property)).val.app (op W)
           (pureTensor R (y ij k) (b ij k))) =
     ∑ ij : S, ∑ k : Fin (n ij),
       (HomologicalComplex.ιMapBifunctor A B (curriedTensor (Mod R)) (ComplexShape.up ℤ)
-        ij.1.1.1 ij.1.1.2 0 (by simpa using ij.1.2)).val.app (op W)
+        ij.val.val.1 ij.val.val.2 0 (by simpa using ij.val.property)).val.app (op W)
           (pureTensor R ((j.f _).val.app (op W) (y ij k)) (b ij k)) := by
   rw [app_sum]
   refine Finset.sum_congr rfl fun ij _ => ?_
@@ -213,15 +213,15 @@ theorem mapBifunctorMap_sum_ι_pureTensor {A B K : CochainComplex (Mod R) ℤ} (
 for the restricted sections. -/
 theorem res_sum_ι_pureTensor {A B : CochainComplex (Mod R) ℤ} {W V : Opens T} (h : W ≤ V)
     {S : Finset {ij : ℤ × ℤ // ij.1 + ij.2 = 0}} {n : S → ℕ}
-    (a : ∀ (ij : S) (_ : Fin (n ij)), (A.X ij.1.1.1).val.obj (op V))
-    (b : ∀ (ij : S) (_ : Fin (n ij)), (B.X ij.1.1.2).val.obj (op V)) :
+    (a : ∀ (ij : S) (_ : Fin (n ij)), (A.X ij.val.val.1).val.obj (op V))
+    (b : ∀ (ij : S) (_ : Fin (n ij)), (B.X ij.val.val.2).val.obj (op V)) :
     res _ h (∑ ij : S, ∑ k : Fin (n ij),
       (HomologicalComplex.ιMapBifunctor A B (curriedTensor (Mod R)) (ComplexShape.up ℤ)
-        ij.1.1.1 ij.1.1.2 0 (by simpa using ij.1.2)).val.app (op V)
+        ij.val.val.1 ij.val.val.2 0 (by simpa using ij.val.property)).val.app (op V)
           (pureTensor R (a ij k) (b ij k))) =
     ∑ ij : S, ∑ k : Fin (n ij),
       (HomologicalComplex.ιMapBifunctor A B (curriedTensor (Mod R)) (ComplexShape.up ℤ)
-        ij.1.1.1 ij.1.1.2 0 (by simpa using ij.1.2)).val.app (op W)
+        ij.val.val.1 ij.val.val.2 0 (by simpa using ij.val.property)).val.app (op W)
           (pureTensor R (res _ h (a ij k)) (res _ h (b ij k))) := by
   rw [res_sum]
   refine Finset.sum_congr rfl fun ij _ => ?_
@@ -234,18 +234,18 @@ along `j : K ⟶ A` over `W`, then the corresponding sum of pure tensors in `Tot
 restriction of the sum in `Tot(A ⊗ B)`. -/
 theorem mapBifunctorMap_lift_eq {A B K : CochainComplex (Mod R) ℤ} (j : K ⟶ A) {W V : Opens T}
     (hW : W ≤ V) {S : Finset {ij : ℤ × ℤ // ij.1 + ij.2 = 0}} {n : S → ℕ}
-    (a : ∀ (ij : S) (_ : Fin (n ij)), (A.X ij.1.1.1).val.obj (op V))
-    (b : ∀ (ij : S) (_ : Fin (n ij)), (B.X ij.1.1.2).val.obj (op V))
-    (y : ∀ (ij : S) (_ : Fin (n ij)), (K.X ij.1.1.1).val.obj (op W))
+    (a : ∀ (ij : S) (_ : Fin (n ij)), (A.X ij.val.val.1).val.obj (op V))
+    (b : ∀ (ij : S) (_ : Fin (n ij)), (B.X ij.val.val.2).val.obj (op V))
+    (y : ∀ (ij : S) (_ : Fin (n ij)), (K.X ij.val.val.1).val.obj (op W))
     (hy : ∀ ij k, (j.f _).val.app (op W) (y ij k) = res _ hW (a ij k)) :
     ((HomologicalComplex.mapBifunctorMap j (𝟙 B) (curriedTensor (Mod R)) (ComplexShape.up ℤ)).f
         0).val.app (op W) (∑ ij : S, ∑ k : Fin (n ij),
       (HomologicalComplex.ιMapBifunctor K B (curriedTensor (Mod R)) (ComplexShape.up ℤ)
-        ij.1.1.1 ij.1.1.2 0 (by simpa using ij.1.2)).val.app (op W)
+        ij.val.val.1 ij.val.val.2 0 (by simpa using ij.val.property)).val.app (op W)
           (pureTensor R (y ij k) (res _ hW (b ij k)))) =
     res _ hW (∑ ij : S, ∑ k : Fin (n ij),
       (HomologicalComplex.ιMapBifunctor A B (curriedTensor (Mod R)) (ComplexShape.up ℤ)
-        ij.1.1.1 ij.1.1.2 0 (by simpa using ij.1.2)).val.app (op V)
+        ij.val.val.1 ij.val.val.2 0 (by simpa using ij.val.property)).val.app (op V)
           (pureTensor R (a ij k) (b ij k))) := by
   rw [mapBifunctorMap_sum_ι_pureTensor, res_sum_ι_pureTensor]
   refine Finset.sum_congr rfl fun ij _ => Finset.sum_congr rfl fun k _ => ?_

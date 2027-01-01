@@ -78,10 +78,10 @@ formation is compatible with passing to the fibres: for every field-valued point
 every scheme `V` presenting the fibre `X ×_S Spec p.carrier`, the presentation is proper over
 `p.carrier` and the pullback of `ω` to `V` is the dualizing sheaf `ω_V` of Stacks 0BS2. -/
 def IsRelativeDualizingSheaf (X : CurveFamily B hZ)
-    (ω : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2) : Prop :=
-  Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
+    (ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property) : Prop :=
+  Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property ω ∧
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property ω ∧
     ∀ (p : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).obj)
       (V : BigFppfOver B integerBase hZ) (v : V ⟶ p.siteObject)
       (q : yoneda.obj V ⟶ X.total.obj),
@@ -101,7 +101,7 @@ of `F`. A scheme over the total space of `F` is one over the total space of `G`,
 presentation of the fibre of `F` over a field-valued point is a presentation of the fibre of `G`
 over its image, the square of the morphism of families being cartesian. -/
 theorem IsRelativeDualizingSheaf.of_hom {F G : CurveFamily B hZ} (a : F ⟶ G)
-    {ω : Space.Modules.{u, u} B integerBase hZ G.total.1 G.total.2}
+    {ω : Space.Modules.{u, u} B integerBase hZ G.total.obj G.total.property}
     (hω : G.IsRelativeDualizingSheaf B hZ ω) :
     F.IsRelativeDualizingSheaf B hZ ((Space.modulePullback B integerBase hZ a.totalMap).obj ω) := by
   refine ⟨?_, fun p V v q hq => ?_⟩

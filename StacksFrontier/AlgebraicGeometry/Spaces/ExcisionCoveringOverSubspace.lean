@@ -66,12 +66,12 @@ and let `iX : W ⟶ X` be its inverse image, presented by the cartesian square `
 and factor through `iY` are equal. -/
 theorem eq_of_comp_eq_of_factorsThrough_subspace {f : X ⟶ Y} {iY : Z ⟶ Y} {iX : W ⟶ X}
     {k : W ⟶ Z} [IsIso k] (hk : IsPullback k.hom iX.hom iY.hom f.hom)
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a b : V ⟶ X.1) (z : V ⟶ Z.1)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a b : V ⟶ X.obj) (z : V ⟶ Z.obj)
     (ha : a ≫ f.hom = z ≫ iY.hom) (hb : b ≫ f.hom = z ≫ iY.hom) :
     a = b := by
-  have hki : k.hom ≫ (inv k).hom = 𝟙 W.1 :=
+  have hki : k.hom ≫ (inv k).hom = 𝟙 W.obj :=
     congrArg (fun m : W ⟶ W => m.hom) (IsIso.hom_inv_id k)
-  have hmono : ∀ g h : V ⟶ W.1, g ≫ k.hom = h ≫ k.hom → g = h := by
+  have hmono : ∀ g h : V ⟶ W.obj, g ≫ k.hom = h ≫ k.hom → g = h := by
     intro g h e
     rw [← Category.comp_id g, ← Category.comp_id h, ← hki, ← Category.assoc, ← Category.assoc, e]
   rw [← hk.lift_snd z a ha.symm, ← hk.lift_snd z b hb.symm,
@@ -82,24 +82,24 @@ theorem eq_of_comp_eq_of_factorsThrough_subspace {f : X ⟶ Y} {iY : Z ⟶ Y} {i
 under `|f|` of a point of `X`. -/
 theorem subset_range_pointsMap_of_isPullback_of_isIso {f : X ⟶ Y} {iY : Z ⟶ Y} {iX : W ⟶ X}
     {k : W ⟶ Z} [IsIso k] (hk : IsPullback k.hom iX.hom iY.hom f.hom) :
-    Set.range (pointsMap B S hS Z.1 iY.hom) ⊆ Set.range (pointsMap B S hS X.1 f.hom) := by
-  have hik : (inv k).hom ≫ k.hom = 𝟙 Z.1 :=
+    Set.range (pointsMap B S hS Z.obj iY.hom) ⊆ Set.range (pointsMap B S hS X.obj f.hom) := by
+  have hik : (inv k).hom ≫ k.hom = 𝟙 Z.obj :=
     congrArg (fun m : Z ⟶ Z => m.hom) (IsIso.inv_hom_id k)
   rintro x ⟨z, rfl⟩
-  refine ⟨pointsMap B S hS W.1 iX.hom (pointsMap B S hS Z.1 (inv k).hom z), ?_⟩
-  calc pointsMap B S hS X.1 f.hom
-        (pointsMap B S hS W.1 iX.hom (pointsMap B S hS Z.1 (inv k).hom z))
-      = pointsMap B S hS W.1 (iX.hom ≫ f.hom) (pointsMap B S hS Z.1 (inv k).hom z) :=
+  refine ⟨pointsMap B S hS W.obj iX.hom (pointsMap B S hS Z.obj (inv k).hom z), ?_⟩
+  calc pointsMap B S hS X.obj f.hom
+        (pointsMap B S hS W.obj iX.hom (pointsMap B S hS Z.obj (inv k).hom z))
+      = pointsMap B S hS W.obj (iX.hom ≫ f.hom) (pointsMap B S hS Z.obj (inv k).hom z) :=
         (pointsMap_comp_apply B S hS _ _ _).symm
-    _ = pointsMap B S hS W.1 (k.hom ≫ iY.hom) (pointsMap B S hS Z.1 (inv k).hom z) := by
+    _ = pointsMap B S hS W.obj (k.hom ≫ iY.hom) (pointsMap B S hS Z.obj (inv k).hom z) := by
         rw [hk.w]
-    _ = pointsMap B S hS Z.1 iY.hom
-          (pointsMap B S hS W.1 k.hom (pointsMap B S hS Z.1 (inv k).hom z)) :=
+    _ = pointsMap B S hS Z.obj iY.hom
+          (pointsMap B S hS W.obj k.hom (pointsMap B S hS Z.obj (inv k).hom z)) :=
         pointsMap_comp_apply B S hS _ _ _
-    _ = pointsMap B S hS Z.1 iY.hom
-          (pointsMap B S hS Z.1 ((inv k).hom ≫ k.hom) z) := by
+    _ = pointsMap B S hS Z.obj iY.hom
+          (pointsMap B S hS Z.obj ((inv k).hom ≫ k.hom) z) := by
         rw [pointsMap_comp_apply]
-    _ = pointsMap B S hS Z.1 iY.hom z := by rw [hik, pointsMap_id]; rfl
+    _ = pointsMap B S hS Z.obj iY.hom z := by rw [hik, pointsMap_id]; rfl
 
 end Agreement
 
@@ -113,8 +113,8 @@ variable {X Y Z : AlgebraicSpaces B S hS}
 subspace of Stacks 03BZ cut out by the complement of the point set. -/
 def complementSpace (iY : Z ⟶ Y) (hiY : IsClosedImmersion B S hS iY.hom) :
     AlgebraicSpaces B S hS :=
-  ⟨(openSubspaceOfPoints B S hS Y.1
-      (Set.range (pointsMap B S hS Z.1 iY.hom))ᶜ).toFunctor,
+  ⟨(openSubspaceOfPoints B S hS Y.obj
+      (Set.range (pointsMap B S hS Z.obj iY.hom))ᶜ).toFunctor,
     (isOpenSubspace_openSubspaceOfPoints B S hS Y.property _
       (isClosed_range_pointsMap_of_isClosedImmersion B S hS Y.property iY.hom
         hiY).isOpen_compl).1⟩
@@ -123,7 +123,7 @@ def complementSpace (iY : Z ⟶ Y) (hiY : IsClosedImmersion B S hS iY.hom) :
 def complementHom (iY : Z ⟶ Y) (hiY : IsClosedImmersion B S hS iY.hom) :
     complementSpace B S hS iY hiY ⟶ Y :=
   ObjectProperty.homMk
-    (openSubspaceOfPoints B S hS Y.1 (Set.range (pointsMap B S hS Z.1 iY.hom))ᶜ).ι
+    (openSubspaceOfPoints B S hS Y.obj (Set.range (pointsMap B S hS Z.obj iY.hom))ᶜ).ι
 
 /-- The inclusion of the open complement is étale, being an open immersion. -/
 theorem isEtale_complementHom (iY : Z ⟶ Y) (hiY : IsClosedImmersion B S hS iY.hom) :
@@ -135,9 +135,9 @@ theorem isEtale_complementHom (iY : Z ⟶ Y) (hiY : IsClosedImmersion B S hS iY.
 part (1). -/
 theorem range_pointsMap_complementHom (iY : Z ⟶ Y)
     (hiY : IsClosedImmersion B S hS iY.hom) :
-    Set.range (pointsMap B S hS (complementSpace B S hS iY hiY).1
+    Set.range (pointsMap B S hS (complementSpace B S hS iY hiY).obj
         (complementHom B S hS iY hiY).hom) =
-      (Set.range (pointsMap B S hS Z.1 iY.hom))ᶜ :=
+      (Set.range (pointsMap B S hS Z.obj iY.hom))ᶜ :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS _
 
 /-- The open complement of a closed subspace, as an object of the spaces-étale site of the
@@ -164,11 +164,11 @@ theorem isCovering_excisionCover {W : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     SpacesEtale.IsCovering B S hS Y
       ⟨SpacesEtale.idObj B S hS Y, excisionCover B S hS f hf iY hiY⟩ := by
   intro x
-  by_cases hx : x ∈ Set.range (pointsMap B S hS Z.1 iY.hom)
+  by_cases hx : x ∈ Set.range (pointsMap B S hS Z.obj iY.hom)
   · obtain ⟨y, hy⟩ := subset_range_pointsMap_of_isPullback_of_isIso B S hS hk hx
     refine ⟨ULift.up true, y, ?_⟩
     rwa [SpacesEtale.toSpaces_map_from_idObj]
-  · obtain ⟨y, hy⟩ : x ∈ Set.range (pointsMap B S hS (complementSpace B S hS iY hiY).1
+  · obtain ⟨y, hy⟩ : x ∈ Set.range (pointsMap B S hS (complementSpace B S hS iY hiY).obj
         (complementHom B S hS iY hiY).hom) := by
       rwa [range_pointsMap_complementHom B S hS iY hiY]
     refine ⟨ULift.up false, y, ?_⟩

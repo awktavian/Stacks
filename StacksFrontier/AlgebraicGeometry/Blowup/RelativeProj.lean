@@ -74,7 +74,7 @@ theorem awayMap_comp_fromZeroRingHom (f : 𝒜 →+*ᵍ ℬ) (s : A) :
   have h1 : fromZeroRingHom 𝒜 (Submonoid.powers s) a =
       HomogeneousLocalization.mk ⟨0, a, 1, one_mem _⟩ := rfl
   have h2 : fromZeroRingHom ℬ (Submonoid.powers (f s)) (f.gradedZeroRingHom a) =
-      HomogeneousLocalization.mk ⟨0, ⟨f a, map_mem f a.2⟩, 1, one_mem _⟩ := rfl
+      HomogeneousLocalization.mk ⟨0, ⟨f a, map_mem f a.property⟩, 1, one_mem _⟩ := rfl
   rw [RingHom.comp_apply, RingHom.comp_apply, h1, h2, HomogeneousLocalization.Away.map,
     HomogeneousLocalization.map_mk]
   simp [HomogeneousLocalization.val_mk]
@@ -101,7 +101,7 @@ theorem map_toSpecZero (f : 𝒜 →+*ᵍ ℬ) (hf : ℬ₊ ≤ 𝒜₊.map f) :
     Proj.map f hf ≫ toSpecZero 𝒜 =
       toSpecZero ℬ ≫ Spec.map (CommRingCat.ofHom f.gradedZeroRingHom) :=
   (mapAffineOpenCover f hf).openCover.hom_ext _ _ fun ⟨i, x⟩ ↦
-    awayι_map_toSpecZero f hf i.2 (x : A) x.2
+    awayι_map_toSpecZero f hf i.property (x : A) x.property
 
 end map
 
@@ -118,7 +118,7 @@ theorem opens_eq_of_awayι_preimage_eq {U V : (Proj 𝒜).Opens}
   ext x
   obtain ⟨j, y, rfl⟩ := (affineOpenCover 𝒜).openCover.exists_eq x
   obtain ⟨i, a⟩ := j
-  exact congr(y ∈ $(h i.2 (a : A) a.2)).to_iff
+  exact congr(y ∈ $(h i.property (a : A) a.property)).to_iff
 
 /-- The composite `Spec (A_f)₀ ⟶ Proj 𝒜 ⟶ Spec (𝒜 0)` pulls the standard open of a degree-zero
 `g` back to the standard open of the fraction `g / 1`. -/
@@ -147,7 +147,7 @@ standard open of the fraction `g / 1`. -/
 theorem awayι_preimage_basicOpen_zero (f : A) {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) (g : 𝒜 0) :
     awayι 𝒜 f f_deg hm ⁻¹ᵁ basicOpen 𝒜 (g : A) =
       PrimeSpectrum.basicOpen (fromZeroRingHom 𝒜 (Submonoid.powers f) g) := by
-  have hfg : f * (g : A) ∈ 𝒜 m := by simpa using SetLike.mul_mem_graded f_deg g.2
+  have hfg : f * (g : A) ∈ 𝒜 m := by simpa using SetLike.mul_mem_graded f_deg g.property
   have h1 : awayι 𝒜 f f_deg hm ⁻¹ᵁ basicOpen 𝒜 (f * (g : A)) =
       awayι 𝒜 f f_deg hm ⁻¹ᵁ basicOpen 𝒜 (g : A) := by
     rw [basicOpen_mul, Scheme.Hom.preimage_inf, ← opensRange_awayι 𝒜 f f_deg hm,

@@ -102,19 +102,19 @@ theorem isPseudoCoherentFrom_of_isLE
       (AlgebraicGeometry.RingedSpace.restrictComplex (P.truncLE (t - 1)) ⊤) (t - 1) := by
     rw [CochainComplex.isStrictlyLE_iff]
     intro i hi
-    exact (AlgebraicGeometry.RingedSpace.restrictModules X ⊤).isZero_obj
+    exact (AlgebraicGeometry.RingedSpace.restrictModules X ⊤).map_isZero
       ((P.truncLE (t - 1)).isZero_of_isStrictlyLE (t - 1) i hi)
   refine ⟨⊤, trivial, 0, StrictlyPerfect.isStrictlyPerfect_of_forall_isZero
-    (fun i => (HomologicalComplex.eval _ _ i).isZero_obj (isZero_zero _)), 0, ?_, ?_⟩
+    (fun i => (HomologicalComplex.eval _ _ i).map_isZero (isZero_zero _)), 0, ?_, ?_⟩
   · intro j hj
-    exact ⟨⟨0, ((HomologicalComplex.homologyFunctor _ _ j).isZero_obj
+    exact ⟨⟨0, ((HomologicalComplex.homologyFunctor _ _ j).map_isZero
       (isZero_zero _)).eq_of_src _ _,
       (CochainComplex.isZero_of_isLE _ (t - 1) j (by lia)).eq_of_tgt _ _⟩⟩
   · have : IsIso (HomologicalComplex.homologyMap
         (0 : (0 : CochainComplex (StrictlyPerfect.OXMod.{u, u}
           (X.restrict (⊤ : Opens X.carrier).isOpenEmbedding)) ℤ) ⟶
           AlgebraicGeometry.RingedSpace.restrictComplex (P.truncLE (t - 1)) ⊤) t) :=
-      ⟨⟨0, ((HomologicalComplex.homologyFunctor _ _ t).isZero_obj (isZero_zero _)).eq_of_src _ _,
+      ⟨⟨0, ((HomologicalComplex.homologyFunctor _ _ t).map_isZero (isZero_zero _)).eq_of_src _ _,
         (CochainComplex.isZero_of_isLE _ (t - 1) t (by lia)).eq_of_tgt _ _⟩⟩
     infer_instance
 

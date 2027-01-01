@@ -53,7 +53,7 @@ variable (X : AlgebraicSpaces B S hS) (E : SheafOfModules.{u} (structureRingShea
 /-- **The kernel factor of the conormal source read at an arbitrary scheme point**:
 `(x^* Ker q)_Zar ⟶ Ker(q_x)`, the Zariski reading of the comparison of kernels followed by the
 exactness of the Zariski reading. -/
-def kernelPointReadingHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+def kernelPointReadingHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     ((zariskiReadingFunctor T).obj ((modulePullback B S hS (pointHom x)).obj (kernel Q.q)) :
         ((BigFppfOver.toScheme B S hS).obj T).Modules) ⟶
       kernel (sectionPointQuotient X E hE Q T x).q :=
@@ -63,7 +63,7 @@ def kernelPointReadingHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
     (zariskiReadingKernelIso T (Q.baseChange (pointHom x) (Iso.refl _)).q).hom
 
 /-- The kernel factor is compatible with the kernel inclusions. -/
-theorem kernelPointReadingHom_comp_ι (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+theorem kernelPointReadingHom_comp_ι (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     kernelPointReadingHom X E hE Q T x ≫ kernel.ι (sectionPointQuotient X E hE Q T x).q =
       (zariskiReadingFunctor T).map ((modulePullback B S hS (pointHom x)).map (kernel.ι Q.q)) := by
   have := preservesZeroMorphisms_modulePullback B S hS (pointHom x)
@@ -90,7 +90,7 @@ theorem kernelPointReadingHom_comp_ι (T : BigFppfOver B S hS) (x : yoneda.obj T
 the base change of the Zariski reading together with the composition comparison of Stacks 03LU
 at `Ker q`, and the kernel base-change comparison `Stacks.Divisors.quotientKernelBaseChange` of
 Stacks 0B3V. -/
-theorem kernelPointReadingHom_baseChange {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1)
+theorem kernelPointReadingHom_baseChange {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj)
     (h : T' ⟶ T) :
     ((zariskiReadingFunctor T').map ((modulePullbackCompIso B S hS
           (representedSpaceMap B S hS h : yonedaSpace B S hS T' ⟶ yonedaSpace B S hS T)
@@ -106,7 +106,7 @@ theorem kernelPointReadingHom_baseChange {T T' : BigFppfOver B S hS} (x : yoneda
         (pointZariskiModuleBaseChangeIso X E hE x h) (sectionPointQuotient X E hE Q T x)
         (sectionPointQuotient X E hE Q T' (yoneda.map h ≫ x))
         (sectionPointQuotientBaseChangeL X E hE Q x h)
-        (sectionPointQuotient_baseChange_q X E hE Q x h)).1.hom =
+        (sectionPointQuotient_baseChange_q X E hE Q x h)).val.hom =
       kernelPointReadingHom X E hE Q T' (yoneda.map h ≫ x) := by
   refine (cancel_mono (kernel.ι (sectionPointQuotient X E hE Q T' (yoneda.map h ≫ x)).q)).mp ?_
   refine (Category.assoc _ _ _).trans ?_
@@ -116,7 +116,7 @@ theorem kernelPointReadingHom_baseChange {T T' : BigFppfOver B S hS} (x : yoneda
         (pointZariskiModuleBaseChangeIso X E hE x h) (sectionPointQuotient X E hE Q T x)
         (sectionPointQuotient X E hE Q T' (yoneda.map h ≫ x))
         (sectionPointQuotientBaseChangeL X E hE Q x h)
-        (sectionPointQuotient_baseChange_q X E hE Q x h)).2))).trans ?_
+        (sectionPointQuotient_baseChange_q X E hE Q x h)).property))).trans ?_
   refine (congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
     (((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).map_comp _ _).symm.trans
       (congrArg (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).map

@@ -61,7 +61,7 @@ theorem isLocallyQuasiFinite_schemesOverOfContained (V : SchemesOver D.Y)
     [LocallyQuasiFinite φ] :
     IsLocallyQuasiFinite B S hS (schemesOverOfContained V hZ φ).hom.hom :=
   isLocallyQuasiFinite_comp B S hS (isAlgebraicSpace_yoneda B S hS _)
-    (isAlgebraicSpace_yoneda B S hS _) D.Y.2 _ _
+    (isAlgebraicSpace_yoneda B S hS _) D.Y.property _ _
     ((isLocallyQuasiFinite_yoneda_map_iff B S hS _).2 ⟨inferInstanceAs (LocallyOfFiniteType φ),
       inferInstanceAs (LocallyQuasiFinite φ)⟩) hqf
 
@@ -101,7 +101,7 @@ theorem isRepresentedOver_of_isAffine_of_isFlat (hf : IsFinitePresentation B S h
   have hqVet : Etale qV := Nb.etale_toBase
   -- the neighbourhood as a test scheme
   have hNbc : B.Contains Nb.scheme :=
-    B.contains_of_locallyOfFinitePresentation qV V.left.left.2
+    B.contains_of_locallyOfFinitePresentation qV V.left.left.property
   let V' := schemesOverOfContained V hNbc qV
   let β : V' ⟶ V := schemesOverOfContainedMap V hNbc qV
   have hqfV' : IsLocallyQuasiFinite B S hS V'.hom.hom :=
@@ -154,12 +154,12 @@ theorem isRepresentedOver_of_isAffine_of_isFlat (hf : IsFinitePresentation B S h
   have hvO : E'.f ⁻¹' {Nb.point} ⊆ O := by
     intro x hx
     have hx' : φ.hom x ∈ pullback.snd E.f Nb.toBase ⁻¹' {Nb.point} := by
-      show (φ.hom ≫ pullback.snd E.f Nb.toBase) x = Nb.point
+      change (φ.hom ≫ pullback.snd E.f Nb.toBase) x = Nb.point
       rwa [show φ.hom ≫ pullback.snd E.f Nb.toBase = E'.f from
         D.stageChartIsoPullback_hom_snd n β U]
     obtain ⟨j, w, hw⟩ := Set.mem_iUnion.1 (hcov hx')
     refine Set.mem_iUnion.2 ⟨j, w, ?_⟩
-    show φ.inv (h j w) = x
+    change φ.inv (h j w) = x
     rw [hw]
     exact congrFun (congrArg (fun k : E'.X ⟶ E'.X ↦ (k : E'.X → E'.X)) φ.hom_inv_id) x
   obtain ⟨W₀, hW₀o, hvW₀, hW₀⟩ := D.exists_isOpen_relativeAssassin_subset_image hf hF hpure n V'
@@ -202,14 +202,14 @@ theorem isRepresentedOver_of_isAffine_of_isFlat (hf : IsFinitePresentation B S h
   have hV₀W₀ : (V₀ : Set E''.S) ⊆ W₀ := fun x hx ↦ hx.1
   have hsV₀ : Nb.point ∈ V₀ := by
     refine ⟨hvW₀, ?_⟩
-    show Nb.point ∈ ((⨅ i, W i : E''.S.Opens) : Set E''.S)
+    change Nb.point ∈ ((⨅ i, W i : E''.S.Opens) : Set E''.S)
     rw [TopologicalSpace.Opens.coe_iInf]
     exact Set.mem_iInter.mpr hsW
   have hcharts (i : Fin m) : IsCutOutByMonoFP (fun T : Over V₀.toScheme ↦
       (E''.etaleChart (h i)).IsFlatInDimensionsGEAfterBaseChange ((Over.map V₀.ι).obj T)) := by
     refine ((hW i).baseChange (E''.S.homOfLE (hV₀W i))).of_iff fun T ↦ ?_
     refine (E''.etaleChart (h i)).isFlat_mk_congr ?_
-    show (T.hom ≫ E''.S.homOfLE (hV₀W i)) ≫ (W i).ι = T.hom ≫ V₀.ι
+    change (T.hom ≫ E''.S.homOfLE (hV₀W i)) ≫ (W i).ι = T.hom ≫ V₀.ι
     rw [Category.assoc, Scheme.homOfLE_ι]
   have hV₀ : IsCutOutByMonoFP (fun T : Over V₀.toScheme ↦
       E''.IsFlatInDimensionsGEAfterBaseChange ((Over.map V₀.ι).obj T)) := by
@@ -220,7 +220,7 @@ theorem isRepresentedOver_of_isAffine_of_isFlat (hf : IsFinitePresentation B S h
     · rintro x hx ⟨t, ht⟩
       have hxW : E'.f x ∈ W₀ := by
         rw [← ht]
-        exact hV₀W₀ (T.hom t).2
+        exact hV₀W₀ (T.hom t).property
       obtain ⟨a, haO, ha⟩ := hW₀ x hx hxW
       obtain ⟨j, w, rfl⟩ := Set.mem_iUnion.1 haO
       obtain ⟨r, hr₁, hr₂⟩ := exists_chartPair_point U' U' _ x ha

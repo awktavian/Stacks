@@ -26,6 +26,9 @@ change map is invertible at `Ψ Φ J ≅ E`.
 * `Stacks.EtaleCohomology.isIso_squareBaseChangeMap_of_isGE_of_isProper`.
 -/
 
+attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
+attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

@@ -355,8 +355,12 @@ theorem nonvanishingOpen_coordinateMonomial (a b c : Fin 2) :
   rw [← nonvanishingOpen_coordinate, ← nonvanishingOpen_coordinate,
     ← nonvanishingOpen_coordinate]
   refine TopologicalSpace.Opens.ext ?_
-  refine (Stacks.SheafOfModules.nonvanishingLocus_tensorSections _ _ _ _).trans ?_
-  exact congrArg (· ∩ _) (Stacks.SheafOfModules.nonvanishingLocus_tensorSections _ _ _ _)
+  refine (Stacks.SheafOfModules.nonvanishingLocus_tensorSections
+    (X := (projectiveLineCube S).toRingedSpace) _ _ _ _).trans ?_
+  exact congrArg (fun s ↦ s ∩ Stacks.SheafOfModules.nonvanishingLocus
+      (X := (projectiveLineCube S).toRingedSpace) _ (coordinate S 2 c))
+    (Stacks.SheafOfModules.nonvanishingLocus_tensorSections
+      (X := (projectiveLineCube S).toRingedSpace) _ _ _ _)
 
 /-- **`𝒪(1, 1, 1)` is ample on `S × ℙ¹ × ℙ¹ × ℙ¹` for an affine base `S`.** The nonvanishing loci
 of the sections `pr₀^* Tₐ ⊗ pr₁^* T_b ⊗ pr₂^* T_c` are the products of standard opens

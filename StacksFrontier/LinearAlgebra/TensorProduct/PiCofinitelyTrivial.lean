@@ -53,24 +53,24 @@ theorem subsingleton_tensorProduct_of_subsingleton_left {P : Type w} [AddCommGro
 factors are trivial is bijective.** -/
 theorem bijective_restrict_of_subsingleton_notMem (s : Finset ι)
     (hs : ∀ i ∉ s, Subsingleton (N i)) :
-    Function.Bijective fun n : ∀ i, N i => fun j : {x : ι // x ∈ s} => n j.1 := by
+    Function.Bijective fun n : ∀ i, N i => fun j : {x : ι // x ∈ s} => n j.val := by
   classical
   refine ⟨fun n n' h => funext fun i => ?_, fun g => ?_⟩
   · by_cases hi : i ∈ s
     · exact congrFun h ⟨i, hi⟩
     · exact (hs i hi).elim _ _
   · refine ⟨fun i => if hi : i ∈ s then g ⟨i, hi⟩ else 0, funext fun j => ?_⟩
-    change (if hi : j.1 ∈ s then g ⟨j.1, hi⟩ else 0) = g j
-    rw [dite_eq_left j.2]
+    change (if hi : j.val ∈ s then g ⟨j.val, hi⟩ else 0) = g j
+    rw [dite_eq_left j.property]
 
 /-- The restriction of a product of modules to a finite set of indices, as a linear map. -/
-def piRestrict (s : Finset ι) : (∀ i, N i) →ₗ[A] ∀ j : {x : ι // x ∈ s}, N j.1 :=
-  LinearMap.pi fun j => LinearMap.proj j.1
+def piRestrict (s : Finset ι) : (∀ i, N i) →ₗ[A] ∀ j : {x : ι // x ∈ s}, N j.val :=
+  LinearMap.pi fun j => LinearMap.proj j.val
 
 /-- `piRestrict s n` evaluated at `j` is `n j`. -/
 @[simp]
 theorem piRestrict_apply (s : Finset ι) (n : ∀ i, N i) (j : {x : ι // x ∈ s}) :
-    piRestrict (A := A) (N := N) s n j = n j.1 := rfl
+    piRestrict (A := A) (N := N) s n j = n j.val := rfl
 
 /-- **Tensoring with a product almost all of whose factors are trivial commutes with the
 product.**  The canonical map `(∀ i, N i) ⊗_A M ⟶ ∀ i, N i ⊗_A M` is bijective as soon as the
@@ -81,32 +81,32 @@ theorem bijective_pi_rTensor_proj (s : Finset ι) (hs : ∀ i ∉ s, Subsingleto
   classical
   have h₁ : Function.Bijective (piRestrict (A := A) (N := N) s) :=
     bijective_restrict_of_subsingleton_notMem s hs
-  let e₁ : (∀ i, N i) ≃ₗ[A] ∀ j : {x : ι // x ∈ s}, N j.1 :=
+  let e₁ : (∀ i, N i) ≃ₗ[A] ∀ j : {x : ι // x ∈ s}, N j.val :=
     LinearEquiv.ofBijective (piRestrict s) h₁
   have hts : ∀ i ∉ s, Subsingleton (N i ⊗[A] M) := fun i hi =>
     let := hs i hi
     subsingleton_tensorProduct_of_subsingleton_left
   have h₂ : Function.Bijective fun u : ∀ i, N i ⊗[A] M =>
-      fun j : {x : ι // x ∈ s} => u j.1 :=
+      fun j : {x : ι // x ∈ s} => u j.val :=
     bijective_restrict_of_subsingleton_notMem (N := fun i => N i ⊗[A] M) s hts
   set e₂ := TensorProduct.piLeft (R := A) (N := M)
-    (M := fun j : {x : ι // x ∈ s} => N j.1) with he₂
+    (M := fun j : {x : ι // x ∈ s} => N j.val) with he₂
   have hsq : (LinearMap.pi fun j : {x : ι // x ∈ s} =>
-        LinearMap.rTensor M (LinearMap.proj j.1 : (∀ i, N i) →ₗ[A] N j.1)) =
+        LinearMap.rTensor M (LinearMap.proj j.val : (∀ i, N i) →ₗ[A] N j.val)) =
       e₂.toLinearMap ∘ₗ (LinearEquiv.rTensor M e₁).toLinearMap := by
     refine TensorProduct.ext' fun n m => funext fun j => ?_
-    change LinearMap.rTensor M (LinearMap.proj j.1) (n ⊗ₜ[A] m) =
+    change LinearMap.rTensor M (LinearMap.proj j.val) (n ⊗ₜ[A] m) =
       e₂ (LinearEquiv.rTensor M e₁ (n ⊗ₜ[A] m)) j
     rfl
   have hcomp : Function.Bijective
-      ((fun u : ∀ i, N i ⊗[A] M => fun j : {x : ι // x ∈ s} => u j.1) ∘
+      ((fun u : ∀ i, N i ⊗[A] M => fun j : {x : ι // x ∈ s} => u j.val) ∘
         fun z : (∀ i, N i) ⊗[A] M => fun i => LinearMap.rTensor M (LinearMap.proj i) z) := by
-    have h : ((fun u : ∀ i, N i ⊗[A] M => fun j : {x : ι // x ∈ s} => u j.1) ∘
+    have h : ((fun u : ∀ i, N i ⊗[A] M => fun j : {x : ι // x ∈ s} => u j.val) ∘
           fun z : (∀ i, N i) ⊗[A] M => fun i => LinearMap.rTensor M (LinearMap.proj i) z) =
         fun z => e₂ (LinearEquiv.rTensor M e₁ z) := by
       funext z
       exact congrFun (congrArg (fun L : (∀ i, N i) ⊗[A] M →ₗ[A]
-        ∀ j : {x : ι // x ∈ s}, N j.1 ⊗[A] M => fun w => L w) hsq) z
+        ∀ j : {x : ι // x ∈ s}, N j.val ⊗[A] M => fun w => L w) hsq) z
     rw [h]
     exact e₂.bijective.comp (LinearEquiv.rTensor M e₁).bijective
   exact (h₂.of_comp_iff' _).mp hcomp

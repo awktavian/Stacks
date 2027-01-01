@@ -68,13 +68,13 @@ namespace AlgebraicGeometry.Space
 
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+  {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
   (q : W ⟶ T)
 
-variable (hZ : IsFirstOrderThickening B S hS X Z.1) (c : X ⟶ W)
+variable (hZ : IsFirstOrderThickening B S hS X Z.val) (c : X ⟶ W)
   (hc : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
 
 /-- **The transported comorphism of `c` and the one it is moved to by the derivation attached
@@ -116,7 +116,7 @@ theorem inverseImage_base_comp_movedLiftData_g_eq
           (subspaceInclusion B S hS W W₀))).map (structureSharpRingInverseImage B S hS q) ≫
         restrictedSharpThroughThickening B S hS Z W₀ c e₀ hc := by
   have := isLocallySurjective_structureSharpRingInverseImage B S hS
-    (subspaceInclusion B S hS W W₀) W₀.2.2
+    (subspaceInclusion B S hS W W₀) W₀.property.2
   exact comp_liftDifferenceDataOfHom_g_eq B S hS (subspaceInclusion B S hS W W₀ ≫ q) e₀
     (conormalModule B S hS X Z)
     (E := restrictedSquareZeroValues B S hS Z W₀ e₀ hZ)
@@ -138,13 +138,14 @@ theorem movedLiftData_g_comp_reduction_eq
       conormalModule B S hS X Z) :
     (movedLiftData B S hS Z W₀ e₀ q hZ c hc θ).g ≫
         pullbackRingSheafMap
-          (SmallEtale.topology B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)
+          (SmallEtale.topology B S hS
+              (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (smallToposMorphismTypeU B S hS e₀).pushforward
           (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) =
       structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀) ≫
         structureSharp B S hS e₀ := by
   have := isLocallySurjective_structureSharpRingInverseImage B S hS
-    (subspaceInclusion B S hS W W₀) W₀.2.2
+    (subspaceInclusion B S hS W W₀) W₀.property.2
   exact (liftDifferenceDataOfHom_g_comp_eq B S hS (subspaceInclusion B S hS W W₀ ≫ q) e₀
     (conormalModule B S hS X Z)
     (E := restrictedSquareZeroValues B S hS Z W₀ e₀ hZ)
@@ -189,8 +190,8 @@ theorem exists_hom_restrictedSharpThroughThickening_eq_movedLiftData_g
   have hred := thickeningLiftOfIndex_comp_reduction B S hS Z c _ hc _
     (liftRestrictedSharpThroughThickening_comp_reduction B S hS Z W₀ e₀ g
       (movedLiftData_g_comp_reduction_eq B S hS Z W₀ e₀ q hZ c hc θ))
-  have hres0 : Z.1.ι ≫ c.hom = (e₀ ≫ subspaceInclusion B S hS W W₀).hom :=
-    congrArg (fun n : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W ↦ n.hom) hc
+  have hres0 : Z.val.ι ≫ c.hom = (e₀ ≫ subspaceInclusion B S hS W W₀).hom :=
+    congrArg (fun n : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W ↦ n.hom) hc
   have hcq' : c.hom ≫ q.hom = p.hom := congrArg (fun n : X ⟶ T ↦ n.hom) hcq
   obtain ⟨ε, hsrc, hres, hchart⟩ := exists_hom_eq_thickeningLiftChartSiteHom B S hS Z hZ.1 c
     (thickeningLiftOfIndex B S hS Z c (e₀ ≫ subspaceInclusion B S hS W W₀) hc
@@ -199,19 +200,19 @@ theorem exists_hom_restrictedSharpThroughThickening_eq_movedLiftData_g
     (fun V _ jc ψ hV hψ ↦ by
       obtain ⟨-, V', q', hq, hV'aff⟩ := hV
       have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS T.1).obj V')) := hV'aff
+        ((SmallEtale.toOver B S hS T.obj).obj V')) := hV'aff
       have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS W.1).obj
+          ((SmallEtale.toOver B S hS W.obj).obj
             (indexOfChartDiagram B S hS q (⟨V, V', q', hq.symm⟩ :
-              ChartDiagram B S hS W.1 T.1 q.hom)).right.unop)) :=
+              ChartDiagram B S hS W.obj T.obj q.hom)).right.unop)) :=
         (inferInstance : IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS W.1).obj V)))
+          ((SmallEtale.toOver B S hS W.obj).obj V)))
       refine ⟨?_, fun Ww k t hkt ↦ ?_⟩
       · refine (yoneda_map_comp_chart_hom_comp_eq_of_index B S hS Z hZ.1 c
           (e₀ ≫ subspaceInclusion B S hS W W₀) hc
           (liftRestrictedSharpThroughThickening B S hS Z W₀ e₀ g) q V'
           (indexOfChartDiagram B S hS q (⟨V, V', q', hq.symm⟩ :
-            ChartDiagram B S hS W.1 T.1 q.hom)) jc
+            ChartDiagram B S hS W.obj T.obj q.hom)) jc
           (fun s ↦ hbase0 _ s) ψ hψ).trans ?_
         rw [hcq']
       · refine (yoneda_map_comp_chart_hom_eq_restriction B S hS Z hZ.1 c _ hred V jc ψ hψ
@@ -260,7 +261,7 @@ theorem movedLiftData_diff
     (θ : (modulePullback B S hS e₀).obj
         (sheafOfDifferentials B S hS (subspaceInclusion B S hS W W₀ ≫ q)) ⟶
       conormalModule B S hS X Z)
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : ToType ((structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS W W₀)).obj.obj V)) :
     (movedLiftData B S hS Z W₀ e₀ q hZ c hc θ).diff x =
@@ -275,7 +276,7 @@ theorem ι_derivationFamilyOfHom_eq_sub_movedLiftData_g
     (θ : (modulePullback B S hS e₀).obj
         (sheafOfDifferentials B S hS (subspaceInclusion B S hS W W₀ ≫ q)) ⟶
       conormalModule B S hS X Z)
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : ToType ((structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS W W₀)).obj.obj V)) :
     (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι
@@ -298,7 +299,8 @@ theorem eq_of_ι_derivationFamilyOfHom_eq_sub
     (b₁ b₂ : X ⟶ W)
     (hb₁ : subspaceInclusion B S hS X Z ≫ b₁ = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hb₂ : subspaceInclusion B S hS X Z ≫ b₂ = e₀ ≫ subspaceInclusion B S hS W W₀)
-    (h₁ : ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (h₁ : ∀ (V : (SmallEtale B S hS
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
           (x : ToType ((structureRingSheafInverseImage B S hS
             (subspaceInclusion B S hS W W₀)).obj.obj V)),
       (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι
@@ -308,7 +310,8 @@ theorem eq_of_ι_derivationFamilyOfHom_eq_sub
                   (subspaceInclusion B S hS W W₀)).hom.app V x)) =
         (restrictedSharpThroughThickening B S hS Z W₀ c e₀ hc).hom.app V x -
           (restrictedSharpThroughThickening B S hS Z W₀ b₁ e₀ hb₁).hom.app V x)
-    (h₂ : ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (h₂ : ∀ (V : (SmallEtale B S hS
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
           (x : ToType ((structureRingSheafInverseImage B S hS
             (subspaceInclusion B S hS W W₀)).obj.obj V)),
       (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι
@@ -335,7 +338,7 @@ theorem agree_and_ι_derivationFamilyOfHom_of_eq_movedLiftData_g
     (hb : subspaceInclusion B S hS X Z ≫ b' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hbg : restrictedSharpThroughThickening B S hS Z W₀ b' e₀ hb =
       (movedLiftData B S hS Z W₀ e₀ q hZ c hc θ).g)
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
           (x : ToType ((structureRingSheafInverseImage B S hS
             (subspaceInclusion B S hS W W₀)).obj.obj V)) :
     ((structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀)).hom.app V x =
@@ -370,14 +373,16 @@ theorem existsUnique_hom_agreeOnIdeal_derivation_eq
     ∃! b' : X ⟶ W, ∃ (hb : subspaceInclusion B S hS X Z ≫ b' =
         e₀ ≫ subspaceInclusion B S hS W W₀),
       b' ≫ q = p ∧
-        (∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (∀ (V : (SmallEtale B S hS
+            (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
           (x : ToType ((structureRingSheafInverseImage B S hS
             (subspaceInclusion B S hS W W₀)).obj.obj V)),
           (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀)).hom.app V x =
               0 →
             (restrictedSharpThroughThickening B S hS Z W₀ b' e₀ hb).hom.app V x =
               (restrictedSharpThroughThickening B S hS Z W₀ c e₀ hc).hom.app V x) ∧
-        ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        ∀ (V : (SmallEtale B S hS
+            (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
           (x : ToType ((structureRingSheafInverseImage B S hS
             (subspaceInclusion B S hS W W₀)).obj.obj V)),
           (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι

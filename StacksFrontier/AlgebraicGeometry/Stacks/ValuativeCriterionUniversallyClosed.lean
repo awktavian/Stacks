@@ -169,7 +169,7 @@ theorem exists_point_of_valuativeSquare (f : 𝒳 ⟶ 𝒴)
     pointsMap B S hS _ _ 𝒳.val.property d.a.hom pc, ?_, ?_, ?_⟩
   · rw [schemePoint_naturality, hpc,
       schemeMapOfFunctor_eq_of_toFunctor_eq B S hS e.a.hom e.specialOver e.a_canonical]
-    show (B.inclusion).map e.specialOver.left _ = _
+    change (B.inclusion).map e.specialOver.left _ = _
     rw [e.specialOver_left]
     exact AlgebraicGeometry.Spec_closedPoint
   · rw [pointsMap_comp, pointsMap_comp]
@@ -230,7 +230,7 @@ private theorem exists_isClosedImmersion_toScheme_map_range_eq {V : BigFppfOver 
     Scheme.IdealSheafData.vanishingIdeal ⟨TV, hTV⟩
   have hZ : B.Contains I.subscheme :=
     Scheme.size_lt_of_isClosedImmersion I.subschemeι V.left.property
-  exact ⟨Over.mk (⟨I.subschemeι ≫ V.hom.1⟩ : B.obj hZ ⟶ B.obj hS),
+  exact ⟨Over.mk (⟨I.subschemeι ≫ V.hom.hom⟩ : B.obj hZ ⟶ B.obj hS),
     Over.homMk (⟨I.subschemeι⟩ : B.obj hZ ⟶ V.left),
     by exact inferInstanceAs (AlgebraicGeometry.IsClosedImmersion I.subschemeι),
     Scheme.IdealSheafData.range_subschemeι_vanishingIdeal (X :=

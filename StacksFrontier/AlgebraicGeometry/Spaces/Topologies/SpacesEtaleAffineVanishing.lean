@@ -104,9 +104,6 @@ end CategoryTheory.Functor
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
@@ -117,19 +114,19 @@ namespace SpacesEtale
 affine étale chart** under the comparison functor of Stacks 03G1. -/
 theorem exists_hom_comparisonFunctor_obj_of_isAffineScheme_spacesEtaleAffineVanishing
     (V : SpacesEtale B S hS X) (hV : IsAffineScheme B S hS X V) :
-    ∃ A : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 A ∧
+    ∃ A : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj A ∧
       Nonempty (V ⟶ (comparisonFunctor B S hS X).obj A) := by
   obtain ⟨W, hW, ⟨e⟩⟩ := hV
   have he : IsEtale B S hS e.hom.hom := by
     have h := isEtale_comp_iso B S hS (𝟙 (yoneda.obj W))
       ((ObjectProperty.ι _).mapIso e) (isEtale_id B S hS _)
     rwa [Category.id_comp] at h
-  have hA : IsEtaleChart B S hS X.1 (CostructuredArrow.mk (e.hom.hom ≫ V.obj.hom.hom)) :=
+  have hA : IsEtaleChart B S hS X.obj (CostructuredArrow.mk (e.hom.hom ≫ V.obj.hom.hom)) :=
     V.property W e.hom.hom ((isEtale_iff_presheaf_of_yoneda B S hS _).mp he)
   refine ⟨⟨CostructuredArrow.mk (e.hom.hom ≫ V.obj.hom.hom), hA⟩, hW, ⟨?_⟩⟩
   refine ObjectProperty.homMk (Over.homMk e.inv ?_)
   apply ObjectProperty.hom_ext
-  show e.inv.hom ≫ e.hom.hom ≫ V.obj.hom.hom = V.obj.hom.hom
+  change e.inv.hom ≫ e.hom.hom ≫ V.obj.hom.hom = V.obj.hom.hom
   rw [← Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom, e.inv_hom_id]
   rfl
 
@@ -151,12 +148,14 @@ theorem hasGlobalPresentation_over_of_isAffineScheme_spacesEtaleAffineVanishing
   have hq :=
     (isQuasicoherentOnSite_iff_spacesEtaleToSmallEtaleModules_obj_spacesEtaleQuasicoherentWeakSerre
       B S hS X F).mp hF
-  have hgp := hasGlobalPresentation_over_of_isCartesianOnAffineCharts.{0, u} B S hS X.1 X.2 _
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite_anyUniverse B S hS X.1 X.2 _ hq) A hA
+  have hgp :=
+    hasGlobalPresentation_over_of_isCartesianOnAffineCharts.{0, u} B S hS X.obj X.property _
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite_anyUniverse B S hS X.obj X.property
+          _ hq) A hA
   exact Stacks.Modules.hasGlobalPresentation_over_of_sheafRingULiftDown_spacesEtaleAffineVanishing.{
     u + 1, u, u, 0}
     (isSheaf_structureRingPresheaf_smallEtaleRingedSite_spacesEtaleQuasicoherentWeakSerre B S hS X)
-    (isSheaf_structureRingPresheaf_forget B S hS X.1 X.2) _ A hgp
+    (isSheaf_structureRingPresheaf_forget B S hS X.obj X.property) _ A hgp
 
 end AlgebraicGeometry.Space
 
@@ -223,6 +222,12 @@ theorem isZero_rightDerived_evaluation_pushforward_of_injective_spacesEtaleAffin
       (Space.spacesEtaleRingedSite T.schemeSite S T.scheme_mem X).O) (op V)).rightDerived n).obj
         ((fppfToSpacesEtaleRingedSiteHom T X).toRingedToposSiteHom.pushforwardTopos.obj Z)) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  -- The ringed site is at its diagonal universe, where Mathlib's plus construction applies: its
+  -- two hypotheses are named here, so that the `HasExt` argument below is found in one step.
+  have := GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+    (Space.spacesEtaleRingedSite T.schemeSite S T.scheme_mem X).J
+  have := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+    (Space.spacesEtaleRingedSite T.schemeSite S T.scheme_mem X).J
   refine
     Stacks.Cohomology.ModuleDirectImageOnACover.isZero_rightDerived_evaluation_of_isZero_H'_chgUniv
       _ _ _ m _ (?_ : IsZero (Sheaf.H'.{u + 1} _ _ _))
@@ -257,6 +262,11 @@ theorem isZero_rightDerived_evaluation_of_isAffineScheme_spacesEtaleAffineVanish
   have hgp := hasGlobalPresentation_over_pullback F V
     (Space.hasGlobalPresentation_over_of_isAffineScheme_spacesEtaleAffineVanishing T.schemeSite S
       T.scheme_mem X F V hV)
+  -- The big fppf ringed site is at its diagonal universe: as above, the two hypotheses of
+  -- Mathlib's plus construction are named, for the `HasExt` argument of `hfppf`.
+  have := GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal (bigFppfRingedSite T X).J
+  have := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+    (bigFppfRingedSite T X).J
   have hfppf : IsZero (((SheafOfModules.evaluation (bigFppfRingSheaf T X)
       (op ((Space.SpacesEtale.inclusion T.schemeSite S T.scheme_mem X).obj V))).rightDerived
         (m + 1)).obj

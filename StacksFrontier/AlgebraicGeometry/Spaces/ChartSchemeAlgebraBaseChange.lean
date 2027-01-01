@@ -137,8 +137,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V)
 
 /-! ### The comparison in the direct-image direction -/
 
@@ -153,13 +153,13 @@ def chartSchemeAlgebraPushforwardComparison :
     (chartSchemeAlgebra B S hS X A V).right ⟶
       (TopCat.Sheaf.pushforward CommRingCat.{u} (chartSchemeMap h).base).obj
         (chartSchemeAlgebra B S hS X A V').right :=
-  ⟨Functor.whiskerRight (NatTrans.op (openChartRestrictNatTrans B S hS X.1 h)) A.right.obj⟩
+  ⟨Functor.whiskerRight (NatTrans.op (openChartRestrictNatTrans B S hS X.obj h)) A.right.obj⟩
 
 /-- **The comparison on sections over a Zariski open is the restriction map of `A`** along the
 morphism of étale charts that open determines. -/
 theorem chartSchemeAlgebraPushforwardComparison_app (O : (chartScheme V).Opens) :
     (chartSchemeAlgebraPushforwardComparison B S hS X A h).hom.app (op O) =
-      A.right.obj.map ((openChartRestrictNatTrans B S hS X.1 h).app O).op :=
+      A.right.obj.map ((openChartRestrictNatTrans B S hS X.obj h).app O).op :=
   rfl
 
 /-- **The comparison carries the structure morphism of `A|_V` to the structure morphism of
@@ -180,19 +180,19 @@ theorem hom_comp_chartSchemeAlgebraPushforwardComparison :
   refine Sheaf.hom_ext (NatTrans.ext (funext fun Oop => ?_))
   obtain ⟨O⟩ := Oop
   change (Scheme.restrictFunctorΓ (X := chartScheme V)).inv.app (op O) ≫
-        A.hom.hom.app (op ((openChartFunctor B S hS X.1 V).obj O)) ≫
-        A.right.obj.map ((openChartRestrictNatTrans B S hS X.1 h).app O).op =
+        A.hom.hom.app (op ((openChartFunctor B S hS X.obj V).obj O)) ≫
+        A.right.obj.map ((openChartRestrictNatTrans B S hS X.obj h).app O).op =
       (chartSchemeMap h).c.app (op O) ≫
         (Scheme.restrictFunctorΓ (X := chartScheme V')).inv.app
           (op ((Opens.map (chartSchemeMap h).base).obj O)) ≫
-        A.hom.hom.app (op ((openChartFunctor B S hS X.1 V').obj
+        A.hom.hom.app (op ((openChartFunctor B S hS X.obj V').obj
           ((Opens.map (chartSchemeMap h).base).obj O)))
   refine Eq.trans (congrArg (fun z =>
       (Scheme.restrictFunctorΓ (X := chartScheme V)).inv.app (op O) ≫ z)
-    (A.hom.hom.naturality ((openChartRestrictNatTrans B S hS X.1 h).app O).op).symm) ?_
+    (A.hom.hom.naturality ((openChartRestrictNatTrans B S hS X.obj h).app O).op).symm) ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   refine Eq.trans (congrArg (fun z => z ≫
-      A.hom.hom.app (op ((openChartFunctor B S hS X.1 V').obj
+      A.hom.hom.app (op ((openChartFunctor B S hS X.obj V').obj
         ((Opens.map (chartSchemeMap h).base).obj O))))
     (Scheme.restrictFunctorΓ_inv_app_comp_Γ_map_morphismRestrict (chartSchemeMap h) O)) ?_
   exact Category.assoc _ _ _
@@ -332,7 +332,7 @@ theorem chartSchemeModuleBaseChangeHom_app_unit (O : (chartScheme V).Opens)
       (PresheafOfModules.Hom.app ((Scheme.Modules.pullbackPushforwardAdjunction
           (chartSchemeMap h)).unit.app
         (chartSchemeAlgebra B S hS X A V).underlyingModule).val (op O) a) =
-      A.right.obj.map ((openChartRestrictNatTrans B S hS X.1 h).app O).op a := by
+      A.right.obj.map ((openChartRestrictNatTrans B S hS X.obj h).app O).op a := by
   have e1 := Stacks.AlgebraPullbackQcoh.comparison_app_moduleUnit_algebraPullbackMap
     (chartSchemeMap h) (chartSchemeAlgebra B S hS X A V) O a
   have e2 := congrArg (fun φ => (φ.hom.app

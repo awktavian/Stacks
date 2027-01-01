@@ -506,50 +506,51 @@ theorem isPreEquivalenceRelation_arrowStabilizerQuotientPreRelation
     have h2 : ((identityArrow G).hom ≫ toArrowStabilizerQuotient G) ≫
         arrowStabilizerQuotientSource G = 𝟙 G.objects.obj := by
       rw [Category.assoc, toArrowStabilizerQuotient_comp_source, identityArrow_hom_comp_source]
-    refine ⟨⟨x.1 ≫ (identityArrow G).hom ≫ toArrowStabilizerQuotient G, ?_⟩, ?_, ?_⟩
-    · show x.1 ≫ ((identityArrow G).hom ≫ toArrowStabilizerQuotient G) ≫
+    refine ⟨⟨x.val ≫ (identityArrow G).hom ≫ toArrowStabilizerQuotient G, ?_⟩, ?_, ?_⟩
+    · change x.val ≫ ((identityArrow G).hom ≫ toArrowStabilizerQuotient G) ≫
         arrowStabilizerQuotientTarget G ≫ G.objectsToBase.hom = b
       rw [← Category.assoc ((identityArrow G).hom ≫ toArrowStabilizerQuotient G), h1,
         Category.id_comp]
-      exact x.2
-    · show x.1 ≫ ((identityArrow G).hom ≫ toArrowStabilizerQuotient G) ≫
-        (arrowStabilizerQuotientPreRelation G).target.left = x.1
+      exact x.property
+    · change x.val ≫ ((identityArrow G).hom ≫ toArrowStabilizerQuotient G) ≫
+        (arrowStabilizerQuotientPreRelation G).target.left = x.val
       rw [htgt, h1]
       exact Category.comp_id _
-    · show x.1 ≫ ((identityArrow G).hom ≫ toArrowStabilizerQuotient G) ≫
-        (arrowStabilizerQuotientPreRelation G).source.left = x.1
+    · change x.val ≫ ((identityArrow G).hom ≫ toArrowStabilizerQuotient G) ≫
+        (arrowStabilizerQuotientPreRelation G).source.left = x.val
       rw [hsrc, h2]
       exact Category.comp_id _
   · -- Symmetry: the descended inverse.
     obtain ⟨r, hrt, hrs⟩ := hxy
     rw [htgt] at hrt
     rw [hsrc] at hrs
-    refine ⟨⟨r.1 ≫ (arrowStabilizerQuotientInverse G).hom, ?_⟩, ?_, ?_⟩
-    · show (r.1 ≫ (arrowStabilizerQuotientInverse G).hom) ≫
+    refine ⟨⟨r.val ≫ (arrowStabilizerQuotientInverse G).hom, ?_⟩, ?_, ?_⟩
+    · change (r.val ≫ (arrowStabilizerQuotientInverse G).hom) ≫
         arrowStabilizerQuotientTarget G ≫ G.objectsToBase.hom = b
       rw [Category.assoc, ← Category.assoc ((arrowStabilizerQuotientInverse G).hom),
         arrowStabilizerQuotientInverse_comp_target, ← Category.assoc, hrs]
-      exact y.2
-    · show (r.1 ≫ (arrowStabilizerQuotientInverse G).hom) ≫
-        (arrowStabilizerQuotientPreRelation G).target.left = y.1
+      exact y.property
+    · change (r.val ≫ (arrowStabilizerQuotientInverse G).hom) ≫
+        (arrowStabilizerQuotientPreRelation G).target.left = y.val
       rw [htgt, Category.assoc, arrowStabilizerQuotientInverse_comp_target, hrs]
-    · show (r.1 ≫ (arrowStabilizerQuotientInverse G).hom) ≫
-        (arrowStabilizerQuotientPreRelation G).source.left = x.1
+    · change (r.val ≫ (arrowStabilizerQuotientInverse G).hom) ≫
+        (arrowStabilizerQuotientPreRelation G).source.left = x.val
       rw [hsrc, Category.assoc, arrowStabilizerQuotientInverse_comp_source, hrt]
   · -- Transitivity: lift both points to the arrow space, compose, and glue.
     obtain ⟨r₁, hr₁t, hr₁s⟩ := hxy
     obtain ⟨r₂, hr₂t, hr₂s⟩ := hyz
     rw [htgt] at hr₁t hr₂t
     rw [hsrc] at hr₁s hr₂s
-    obtain ⟨w, hwt, hws⟩ := exists_hom_arrowStabilizerQuotient_comp G x.1 y.1 z.1 r₁.1 r₂.1
+    obtain ⟨w, hwt, hws⟩ := exists_hom_arrowStabilizerQuotient_comp G x.val y.val z.val r₁.val
+      r₂.val
       hr₁t hr₁s hr₂t hr₂s
     refine ⟨⟨w, ?_⟩, ?_, ?_⟩
-    · show w ≫ arrowStabilizerQuotientTarget G ≫ G.objectsToBase.hom = b
+    · change w ≫ arrowStabilizerQuotientTarget G ≫ G.objectsToBase.hom = b
       rw [← Category.assoc, hwt]
-      exact x.2
-    · show w ≫ (arrowStabilizerQuotientPreRelation G).target.left = x.1
+      exact x.property
+    · change w ≫ (arrowStabilizerQuotientPreRelation G).target.left = x.val
       rwa [htgt]
-    · show w ≫ (arrowStabilizerQuotientPreRelation G).source.left = z.1
+    · change w ≫ (arrowStabilizerQuotientPreRelation G).source.left = z.val
       rwa [hsrc]
 
 /-- **The quotient `R' = R/S` of the arrow space by the stabilizer action is an equivalence

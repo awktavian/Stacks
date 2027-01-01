@@ -22,6 +22,10 @@ because the terms of `J` are injective (Tag 01DR), reduces it to `M = ℤ`, wher
 multiplication by `m` on `ω`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -200,7 +204,7 @@ lemma bijective_evalUnit_app (F : Sheaf K AddCommGrpCat.{max u v}) (U : Cᵒᵖ)
         ((ι.hom.hom.app (op (Over.mk (𝟙 U.unop)))).hom
           (((toSheafify (K.over U.unop) ((Functor.const (Over U.unop)ᵒᵖ).obj Z)).app
             (op (Over.mk (𝟙 U.unop)))).hom (ULift.up 1))) := by
-      show ((constantSheafAdj (K.over U.unop) AddCommGrpCat.{max u v} Over.mkIdTerminal).homEquiv
+      change ((constantSheafAdj (K.over U.unop) AddCommGrpCat.{max u v} Over.mkIdTerminal).homEquiv
         Z S (ι.hom ≫ α' ≫ 𝟙 S)).hom (ULift.up 1) = _
       rw [hadj]
       rfl
@@ -559,8 +563,9 @@ theorem extVanishes_of_isFiniteLocallyConstant (G : Sheaf K AddCommGrpCat.{max u
     have h1 : (K.overPullback AddCommGrpCat.{max u v} (V i)).map ((m : ℤ) • 𝟙 ω) =
         (m : ℤ) • 𝟙 ((K.overPullback AddCommGrpCat.{max u v} (V i)).obj ω) := by
       rw [map_zsmul_id]
+    have hpe : (K.overPullback AddCommGrpCat.{max u v} (V i)).PreservesEpimorphisms := inferInstance
     rw [← h1]
-    infer_instance
+    exact Functor.map_epi _ _
   have : Finite (E : Type (max u v)) := hE
   have key := extVanishes_constantSheaf_of_finite (K.over (V i))
     (((K.overPullback AddCommGrpCat.{max u v} (V i)).mapHomologicalComplex

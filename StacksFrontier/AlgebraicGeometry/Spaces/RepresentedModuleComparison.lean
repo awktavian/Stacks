@@ -269,12 +269,14 @@ noncomputable def representedAssociatedModule
 
 /-- The comparison functor to modules on the small étale site of a represented algebraic space
 is additive. -/
-instance additive_representedAssociatedModule
+theorem additive_representedAssociatedModule
     (hF : IsAlgebraicSpace B S hS (yoneda.obj U)) :
     (representedAssociatedModule B S hS U hF).Additive :=
   inferInstanceAs ((_root_.AlgebraicGeometry.SmallEtale.associatedModule
     (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj U) U.left.property ⋙
       representedModulePushforward B S hS U).Additive)
+
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
 
 /-- **The comparison functor carries the structure sheaf to the structure sheaf.**  The
 associated-module functor of the small étale site takes `𝒪_T` to `𝒪`, the small Zariski site

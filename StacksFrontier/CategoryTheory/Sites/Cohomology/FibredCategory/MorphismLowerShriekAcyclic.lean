@@ -60,6 +60,17 @@ cartesian lifts at `u(U')`, which is injective because that restriction preserve
 * [Stacks Project, Tag 08PB](https://stacks.math.columbia.edu/tag/08PB)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImage_isRightAdjoint
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.isContinuous_overPost_u
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isGrothendieckAbelian_totalSheaves
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.sourceSliceProjection_isContinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits
@@ -76,10 +87,13 @@ variable (S : MorphismSituation.{u₀, u₁, u₂, v₀, v₁, v₂, max w u₀ 
 what gives them `Ext` groups in the universe of the sections; the same statement for the target
 and for the base is `isGrothendieckAbelian_totalSheaves` and `isGrothendieckAbelian_baseSheaves`
 in `DerivedLowerShriekFunctoriality.lean`. -/
-instance isGrothendieckAbelian_sourceSheaves :
+theorem isGrothendieckAbelian_sourceSheaves :
     IsGrothendieckAbelian.{max w u₀ u₁ u₂ v₀ v₁ v₂}
       (Sheaf S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
   isGrothendieckAbelian_sheaf_addCommGrpCat.{u₂, v₂, max w u₀ u₁ u₂ v₀ v₁ v₂} S.sourceTopology
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isGrothendieckAbelian_sourceSheaves
 
 /-- **The target fibred category, as the standing data of Stacks 08P8.** The same base ringed
 site, with the target fibred category and its structure functor. -/
@@ -306,7 +320,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- **Stacks 07AC for `g_!`**, existence, with no hypothesis: the left derived functor `Lg_!` of
 degreewise lower shriek along the 1-morphism exists at every object. -/
-instance hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy :
+theorem hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy :
     (S.abelianLowerShriekOnHomotopy ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso (Sheaf S.sourceTopology
         AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) (ComplexShape.up ℤ)) :=

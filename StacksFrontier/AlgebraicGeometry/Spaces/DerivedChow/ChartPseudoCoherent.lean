@@ -22,6 +22,15 @@ source reads as "`K|_W` is pseudo-coherent relative to `A`".
 * `DerivedChowDatum.isPseudoCoherent_restrictScalars_representedAffineDerivedSections`
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -34,9 +43,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
   SmallEtale.instHasSheafifyOver SmallEtale.instWEqualsLocallyBijectiveOver
@@ -46,9 +52,9 @@ variable (B : BigFppfSite.{u}) {A : Type u} [CommRing A] (hA : B.Contains (Spec 
 /-- Pseudo-coherence of an object of `D(𝒪_X)` is invariant under isomorphism. -/
 private theorem isPseudoCoherent_of_iso_smallEtale {S : Type u} [CommRing S]
     {hS : B.Contains (Spec (CommRingCat.of S))} {X : AlgebraicSpaces B _ hS}
-    {E E' : DerivedCategory (Modules.{u, u} B _ hS X.1 X.2)}
-    (h : (smallEtaleRingedSite B _ hS X.1 X.2).IsPseudoCoherent E) (e : E' ≅ E) :
-    (smallEtaleRingedSite B _ hS X.1 X.2).IsPseudoCoherent E' :=
+    {E E' : DerivedCategory (Modules.{u, u} B _ hS X.obj X.property)}
+    (h : (smallEtaleRingedSite B _ hS X.obj X.property).IsPseudoCoherent E) (e : E' ≅ E) :
+    (smallEtaleRingedSite B _ hS X.obj X.property).IsPseudoCoherent E' :=
   (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).2 fun m =>
     RingedSite.isPseudoCoherentFrom_of_iso _ m
       ((RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).1 h m) e
@@ -61,14 +67,14 @@ affine scheme `U₀`, with `g : U₀ ⟶ V₀` the morphism `W ⟶ V`. Under the
 theorem DerivedChowDatum.isPseudoCoherent_restrictScalars_representedAffineDerivedSections
     {X : AlgebraicSpaces B (Spec (CommRingCat.of A)) hA}
     (hfp : IsFinitePresentation B _ hA (toBase B _ hA X).hom)
-    (K : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2)) (hK : QcohDerived B _ hA X K)
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2),
-      (smallEtaleRingedSite B _ hA X.1 X.2).IsPseudoCoherent E →
+    (K : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property)) (hK : QcohDerived B _ hA X K)
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property),
+      (smallEtaleRingedSite B _ hA X.obj X.property).IsPseudoCoherent E →
         StacksDraft.PseudoCoherence.IsPseudoCoherent
           ((representedAffineDerivedSections B _ hA (baseSiteObj B _ hA)).obj
             ((derivedModulePushforward B _ hA (toBase B _ hA X)).obj
               (((smallEtaleDerivedTensor B _ hA X).obj E).obj K))))
-    {x : points B _ hA X.1} (D : DerivedChowDatum X x)
+    {x : points B _ hA X.obj} (D : DerivedChowDatum X x)
     {U₀ V₀ : BigFppfOver B (Spec (CommRingCat.of A)) hA}
     [IsAffine ((BigFppfOver.toScheme B _ hA).obj U₀)]
     [IsAffine ((BigFppfOver.toScheme B _ hA).obj V₀)]
@@ -89,7 +95,7 @@ theorem DerivedChowDatum.isPseudoCoherent_restrictScalars_representedAffineDeriv
   have hN : QcohDerived B _ hA _ N :=
     derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ w K hK
   -- `Rc_* N` is pseudo-coherent on `V`, hence `L(eV⁻¹)^* Rc_* N` on `V₀`.
-  have hcN : (smallEtaleRingedSite B _ hA D.V.1 D.V.2).IsPseudoCoherent
+  have hcN : (smallEtaleRingedSite B _ hA D.V.obj D.V.property).IsPseudoCoherent
       ((derivedModulePushforward B _ hA c).obj N) :=
     isPseudoCoherent_of_iso_smallEtale B hvM e₀.symm
   have h₁ := isPseudoCoherent_smallEtaleDerivedModulePullback eV.inv _ hcN

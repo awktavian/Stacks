@@ -36,6 +36,6 @@ theorem smoothOfRelativeDimension_relativeDimensionOpen (d : ℕ) :
     (Category.comp_id _).symm x,
     relativeDimensionFunction_apply g (isCohenMacaulay_fiber_of_smooth g)]
   exact congrArg (fun k : ℕ => (k : WithBot ℕ∞))
-    ((mem_relativeDimensionOpen g (isCohenMacaulay_fiber_of_smooth g) d x.1).1 x.2)
+    ((mem_relativeDimensionOpen g (isCohenMacaulay_fiber_of_smooth g) d x.val).1 x.property)
 
 end AlgebraicGeometry

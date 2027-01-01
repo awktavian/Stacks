@@ -76,6 +76,25 @@ private theorem siteOverHasPullbacks (B : AlgebraicGeometry.BigFppfSite.{u})
 
 attribute [local instance] siteOverHasPullbacks
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_RefinedValuativeCriterion
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Discrete limits of presheaves on the big fppf site (instance search times out without
+this shortcut). -/
+local instance hasLimitsOfShape_discrete_presheaf_RefinedValuativeCriterion
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (J : Type) :
+    HasLimitsOfShape (Discrete J) ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+local instance (priority := high) hasPullback_presheaf_RefinedValuativeCriterion
+    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 open IsLocalRing in
 private theorem exists_prime_over_valuationRing_extension
     {A D : Type*} [CommRing A] [IsDomain A] [ValuationRing A]
@@ -781,7 +800,7 @@ private lemma diagonal_refined_valuative_existence
     specialOver_left := e.specialOver_left
     generic_comm := e.generic_comm
     special_comm := by
-      apply pullback.hom_ext <;> simp [qd, specialDiag, pullback.lift_fst, pullback.lift_snd] }, ?_⟩
+      apply pullback.hom_ext <;> simp [qd, specialDiag] }, ?_⟩
   exact ⟨{
     map := lift.map
     generic_comm := lift.generic_comm
@@ -889,7 +908,7 @@ private theorem exists_dominatingExtension_lift_atlas
   have hA : B.Contains (Spec (.of A)) := by
     change (Spec (.of A)).size < B.cutoff
     rw [← Scheme.size_congr eV]
-    exact V.left.2
+    exact V.left.property
   let L := FractionRing A
   have hL : B.Contains (Spec (.of L)) := spec_fractionRing_mem B hA
   let kmap : q.K →+* L := IsFractionRing.lift (A := q.R) (K := q.K)
@@ -940,7 +959,7 @@ private theorem exists_dominatingExtension_lift_affine
   let R := (G.obj W).presheaf.stalk z
   have hR : B.Contains (Spec R) := by
     apply Scheme.size_Spec_lt_of_mk_le B.aleph0_lt_cutoff
-      B.cutoff_isStrongPrelimit R W.left.2
+      B.cutoff_isStrongPrelimit R W.left.property
     exact (Scheme.mk_stalk_le_size (G.obj W) z).trans
       (Cardinal.self_le_power _ Cardinal.one_le_aleph0)
   let bR := (G.obj W).fromSpecStalk z ≫ B.inclusion.map W.hom
@@ -1841,7 +1860,7 @@ public theorem universallyClosed_of_refinedValuativeCriterion
         (AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj W :=
       (B.inclusion).map (yoneda.preimage (yonedaEquiv.symm pW.value)).left
     have hWsize : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj W).size < B.cutoff :=
-      W.left.2
+      W.left.property
     obtain ⟨hP, gP, hevP, hmapP, hflatP⟩ := exists_flat_mvPolynomial_chart
       B hWsize pW.contained t
     let TP := siteObject B S hS hP
@@ -1965,7 +1984,6 @@ public theorem isSeparated_of_refinedValuativeCriterion
     (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X)
     (hY : AlgebraicGeometry.IsAlgebraicSpace B S hS Y)
     (h : U ⟶ X) (f : X ⟶ Y)
-    (hf : AlgebraicGeometry.Space.IsQuasiCompact B S hS f)
     (hh : AlgebraicGeometry.Space.IsQuasiCompact B S hS h)
     (hqs : AlgebraicGeometry.Space.IsQuasiSeparated B S hS f)
     (hdense : letI : TopologicalSpace (AlgebraicGeometry.Space.points B S hS X) :=

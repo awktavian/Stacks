@@ -193,10 +193,10 @@ theorem bivariantCommuteOverBase_of_forall_piece {I : Type u} (UX : I → W.Open
     refine chowGroupRestrict_eq_of_opensRange_le C _ _ _ _ rfl _ _ ?_ _ hxy
     rintro _ ⟨z, rfl⟩
     rw [Scheme.Opens.opensRange_ι]
-    show ((O.ι ≫ mixedCommuteInv sW sZ w t) ≫
+    change ((O.ι ≫ mixedCommuteInv sW sZ w t) ≫
       pullback.fst sW (pullback.fst w t ≫ (w ≫ sZ))).base z ∈ UX i
     rw [Category.assoc, mixedCommuteInv_fst]
-    exact z.2
+    exact z.property
   -- the side capping first with `c`
   set U := pullback.fst sW (t ≫ sZ) ⁻¹ᵁ UX i with hU
   have hR : ∀ γ γ' : chowGroup C ((pullback.snd sW (t ≫ sZ) ≫ t) ≫ sZ) (k - p),
@@ -234,7 +234,7 @@ theorem bivariantCommuteOverBase_of_forall_piece {I : Type u} (UX : I → W.Open
       obtain ⟨y, hy⟩ : O.ι.base z ∈ Set.range (pullback.fst
           (pullback.snd w (pullback.snd sW (t ≫ sZ) ≫ t)) U.ι).base := by
         rw [hrange, Scheme.Opens.opensRange_ι]
-        exact z.2
+        exact z.property
       refine ⟨sq.isoPullback.inv.base y, ?_⟩
       rw [← Scheme.Hom.comp_apply, IsPullback.isoPullback_inv_fst, hy]
     · rw [BivariantClass.cap_chowGroupRestrict C G (w ≫ sZ) sZ w rfl q c'
@@ -461,7 +461,7 @@ theorem exists_isChowOperationClassOverBase_cap_eq_of_closedPoint {C : ChowSitua
   have _ : LocallyOfFiniteType h := locallyOfFiniteType_of_comp h D.subschemeι
   have hnn : 0 ≤ 1 - p := by
     rw [← hδ]
-    show 0 ≤ C.dimensionFunction (sU'.base (genericPoint U')) +
+    change 0 ≤ C.dimensionFunction (sU'.base (genericPoint U')) +
       (Cardinal.toNat (residueTrdeg sU' (genericPoint U')) : ℤ)
     rw [hpt, hδs]
     omega
@@ -473,7 +473,7 @@ theorem exists_isChowOperationClassOverBase_cap_eq_of_closedPoint {C : ChowSitua
       Order.coheight_eq_zero.mpr fun b _ ↦ le_of_eq (Subsingleton.elim _ _)
     rw [hmax, zero_add, hh', hδ, relativeDimension_comp_closedImmersion, relativeDimension_id,
       hDpt]
-    show (r : ℕ∞) = ((1 - p - C.dimensionFunction s).toNat : ℕ∞)
+    change (r : ℕ∞) = ((1 - p - C.dimensionFunction s).toNat : ℕ∞)
     rw [hδs, sub_zero, ← hr1, Int.toNat_natCast]
   clear_value h
   clear hhdef

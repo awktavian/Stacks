@@ -57,7 +57,7 @@ theorem app_eq_of_mem_span_of_subset (ρ σ : IdealRestriction φ G) (X : Cᵒ�
       have hsmul : (⟨r • z, hk⟩ : ↥(kernelIdeal φ.hom X)) = r • ⟨z, hspan hz⟩ :=
         Subtype.ext rfl
       rw [hsmul, ρ.app_smul, σ.app_smul, ih (hspan hz)]
-  exact key (g : ↥(A.obj.obj X)) hg g.2
+  exact key (g : ↥(A.obj.obj X)) hg g.property
 
 end IdealRestriction
 

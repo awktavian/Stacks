@@ -90,9 +90,6 @@ namespace AlgebraicGeometry.AffineProjectionFormula
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules structureSheafRing
-  TopCat.Sheaf
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **[Stacks, Tag 08DW] part (1) along an open immersion.**  If every cohomology sheaf of `E` in
 `D(𝒪_Y)` is quasi-coherent then so is every cohomology sheaf of `Lg^*E` for `g : X ⟶ Y` an open
@@ -161,7 +158,7 @@ theorem isIso_pullbackPushforwardTensorMap_unconditional {X S : Scheme.{u}} (f :
     [IsAffineHom f] (E : DerivedCategory S.Modules)
     (hE : ∀ n : ℤ, ((DerivedCategory.homologyFunctor S.Modules n).obj E).IsQuasicoherent) :
     IsIso (pullbackPushforwardTensorMap' f.toLRSHom.toShHom E) := by
-  refine isIso_pullbackPushforwardTensorMap_of_openCover f (fun V : S.affineOpens => V.1)
+  refine isIso_pullbackPushforwardTensorMap_of_openCover f (fun V : S.affineOpens => V.val)
     (fun y => ?_) E fun V => ?_
   · have hy : y ∈ (⨆ V : S.affineOpens, (V : S.Opens)) := by
       rw [iSup_affineOpens_eq_top S]; trivial

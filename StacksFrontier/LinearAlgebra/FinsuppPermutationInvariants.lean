@@ -59,7 +59,7 @@ theorem finrank_ker_lmapDomain_sub_id_eq_one [Finite T] [Nonempty T]
     induction k with
     | zero => rfl
     | succ k ih => rw [Function.iterate_succ_apply', hf, ih]
-  refine finrank_eq_one_iff_of_nonzero' (⟨c, hc⟩ : LinearMap.ker _) ?_ |>.2 ?_
+  refine finrank_eq_one_iff_of_ne_zero' (⟨c, hc⟩ : LinearMap.ker _) ?_ |>.2 ?_
   · intro h
     simpa [c] using DFunLike.congr_fun (congrArg Subtype.val h) t₀
   · rintro ⟨f, hf⟩

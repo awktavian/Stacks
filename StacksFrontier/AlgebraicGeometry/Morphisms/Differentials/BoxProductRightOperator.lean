@@ -94,17 +94,11 @@ theorem tensorSheafSwap_app_toTensorSheafSection (X : AlgebraicGeometry.RingedSp
         (toTensorSheafSection X F G (op U) (m ⊗ₜ[X.presheaf.obj (op U)] n))
       = toTensorSheafSection X G F (op U) (n ⊗ₜ[X.presheaf.obj (op U)] m) := by
   let : MonoidalCategory (PresheafOfModules.{u} (X.presheaf ⋙ forget₂ CommRingCat RingCat)) :=
-    PresheafOfModules.monoidalCategory (R := X.presheaf)
+    PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
   let : SymmetricCategory (PresheafOfModules.{u} (X.presheaf ⋙ forget₂ CommRingCat RingCat)) :=
-    PresheafOfModules.symmetricCategory (R := X.presheaf)
-  unfold toTensorSheafSection tensorSheafSwap
-  have hnat := (PresheafOfModules.sheafificationAdjunction (R := structureSheafRing X)
-      (𝟙 (structureSheafRing X).obj)).unit.naturality
-    (show (PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val)) ⟶
-        (PresheafOfModules.tensorObj (O := (X).presheaf) (G.val) (F.val)) from
-      (β_ F.val G.val).hom)
-  exact (congrArg (fun α ↦ (PresheafOfModules.Hom.app α (op U)).hom
-    (m ⊗ₜ[X.presheaf.obj (op U)] n)) hnat).symm
+    PresheafOfModulesOfCommRing.symmetricCategory (R := X.presheaf)
+  exact Stacks.SheafOfModules.Tensor.unit_naturality_apply (β_ F.val G.val).hom (op U)
+    (m ⊗ₜ[X.presheaf.obj (op U)] n)
 
 end Stacks.SheafOfModules.TensorPresentations
 
@@ -178,7 +172,7 @@ product `E ⊠ 1 : G ⊠ F ⟶ G' ⊠ F` on `Y ×_S X`, read through the identif
 inverse image of `G ⊠ F` along the symmetry of the fibre product. -/
 def boxOpRight :
     DiffOp.GlobalOp (externalTensorProduct a b F G) (externalTensorProduct a b F G') :=
-  (boxOpRightAux a b F G G' l E hE).1
+  (boxOpRightAux a b F G G' l E hE).val
 
 /-- **`1 ⊠ E` is a differential operator of order at most `l` on `X ×_S Y / S`.** -/
 theorem isGlobalDiffOpOfOrder_boxOpRight :
@@ -186,7 +180,7 @@ theorem isGlobalDiffOpOfOrder_boxOpRight :
       (boxOpRight a b F G G' l E hE) :=
   (Iff.of_eq (congrArg (fun m ↦ DiffOp.IsGlobalDiffOpOfOrder
       (Scheme.Hom.relativeStructureSheafMap m) l (boxOpRight a b F G G' l E hE))
-    (pullbackSwapMor_comp a b))).2 (boxOpRightAux a b F G G' l E hE).2
+    (pullbackSwapMor_comp a b))).2 (boxOpRightAux a b F G G' l E hE).property
 
 end
 
@@ -201,9 +195,9 @@ differential operators on `X ×_S Y / S`. -/
 def boxHomRight (F : FiniteOrderDifferentialOperatorCategory a)
     {G G' : FiniteOrderDifferentialOperatorCategory b} (E : G ⟶ G') :
     boxProductObj F G ⟶ boxProductObj F G' :=
-  ⟨boxOpRight a b F.module G.module G'.module E.2.choose E.1 E.2.choose_spec,
-    E.2.choose, isGlobalDiffOpOfOrder_boxOpRight a b F.module G.module G'.module
-      E.2.choose E.1 E.2.choose_spec⟩
+  ⟨boxOpRight a b F.module G.module G'.module E.property.choose E.val E.property.choose_spec,
+    E.property.choose, isGlobalDiffOpOfOrder_boxOpRight a b F.module G.module G'.module
+      E.property.choose E.val E.property.choose_spec⟩
 
 /-- **The box product `D ⊠ E` of two finite-order differential operators.** For morphisms
 `D : F ⟶ F'` of the category of finite-order differential operators on `X/S` and `E : G ⟶ G'` of

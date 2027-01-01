@@ -56,8 +56,8 @@ public theorem character_eq_one_of_hom_terminalCover (sec : terminalCover X ⟶ 
   let q := (finiteEtaleFiberFunctor x).map sec pt
   have hq : σ • q = (finiteEtaleFiberFunctor x).map (T.τ 0) q := by
     rw [T.τ_zero, CategoryTheory.Functor.map_id]
-    show σ • q = q
-    refine (ConcreteCategory.congr_hom (σ.hom.naturality sec) pt).trans ?_
+    change σ • q = q
+    refine (ConcreteCategory.congr_hom (σ.asIso.hom.naturality sec) pt).trans ?_
     exact congrArg (fun z => (finiteEtaleFiberFunctor x).map sec z) (Subsingleton.elim _ pt)
   rw [← ofAdd_toAdd (T.character x p₀ σ), T.character_eq_of_smul x p₀ σ q hq]
   rfl
@@ -83,16 +83,16 @@ theorem isLocallyFreeEtaleModule_of_forall_sheafFiber {Y : Scheme.{u}}
     IsLocallyFreeEtaleModule Λ N := by
   intro U
   obtain ⟨I, V, f, hcov, htriv⟩ := hN U
-  refine ⟨{ i : I // Nonempty (V i).left }, fun i => V i.1, fun i => f i.1, ?_, fun i => ?_⟩
+  refine ⟨{ i : I // Nonempty (V i).left }, fun i => V i.val, fun i => f i.val, ?_, fun i => ?_⟩
   · rw [Scheme.ofArrows_mem_smallEtaleTopology_iff] at hcov ⊢
     refine Set.eq_univ_of_forall fun u => ?_
     obtain ⟨i, w, hw⟩ := Set.mem_iUnion.1 (hcov ▸ Set.mem_univ u)
     exact Set.mem_iUnion.2 ⟨⟨i, ⟨w⟩⟩, w, hw⟩
-  · obtain ⟨E, -, ⟨e⟩⟩ := htriv i.1
-    obtain ⟨w⟩ := i.2
-    let s : GeometricPoint Y := ((V i.1).left.algClosedPoint w).map (V i.1).hom
-    let y : (Scheme.pointSmallEtale s.hom).fiber.obj (V i.1) :=
-      Over.homMk ((V i.1).left.algClosedPoint w).hom rfl
+  · obtain ⟨E, -, ⟨e⟩⟩ := htriv i.val
+    obtain ⟨w⟩ := i.property
+    let s : GeometricPoint Y := ((V i.val).left.algClosedPoint w).map (V i.val).hom
+    let y : (Scheme.pointSmallEtale s.hom).fiber.obj (V i.val) :=
+      Over.homMk ((V i.val).left.algClosedPoint w).hom rfl
     have : ∀ V' : Y.Etale, HasWeakSheafify (Y.smallEtaleTopology.over V')
         (ModuleCat.{u + 1} Λ) := fun V' =>
       have := Stacks.ConstantSheaf.hasSheafify_moduleCat.{u + 1, u, 0, u + 1}
@@ -109,18 +109,18 @@ theorem isLocallyFreeEtaleModule_of_forall_sheafFiber {Y : Scheme.{u}}
     obtain ⟨hfree, hfin⟩ := hfib s
     exact ⟨E, ⟨Module.Free.of_equiv l, Module.Finite.equiv l⟩, ⟨e⟩⟩
 
-variable [Finite Λ] (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1)
+variable [Finite Λ] (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj)
 
 /-- **The lisse sheaf of a free finite `Λ`-module is étale-locally free of finite rank.** -/
 theorem isLocallyFreeEtaleModule_lisseEtaleSheaf
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
     (hP : Module.Free Λ P.obj.obj.obj.V) :
     IsLocallyFreeEtaleModule Λ ((lisseEtaleSheaf B X x Λ).obj P) := by
   refine isLocallyFreeEtaleModule_of_forall_sheafFiber Λ _ ?_ fun s => ?_
   · exact (SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_functor_iff B X Λ _).2
       ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse.obj P).property
-  · obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso_of_connectedSpace X.1 s x
+  · obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso_of_connectedSpace X.obj s x
     let l := (lisseEtaleSheafModuleFiberIso B X x Λ t P).toLinearEquiv
     have : Module.Finite Λ P.obj.obj.obj.V := (ModuleCat.isFG_iff _).1 P.property
     exact ⟨Module.Free.of_equiv l.symm, Module.Finite.equiv l.symm⟩
@@ -140,7 +140,7 @@ variable (k : Type u) [Field k] [Fintype k] (A : Type u) [CommRing A] [Algebra k
 theorem isLocallyFreeEtaleModule_artinSchreierLevelSheaf (x : GeometricPoint (Spec (.of A)))
     (p₀ : (finiteEtaleFiberFunctor x).obj (cover k A g)) :
     IsLocallyFreeEtaleModule Λ (artinSchreierLevelSheaf k A g Λ ψ B hX x p₀) :=
-  have : ConnectedSpace (specObject A B hX).1 := inferInstanceAs (ConnectedSpace (Spec (.of A)))
+  have : ConnectedSpace (specObject A B hX).obj := inferInstanceAs (ConnectedSpace (Spec (.of A)))
   isLocallyFreeEtaleModule_lisseEtaleSheaf Λ B (specObject A B hX) x _
     (Module.Free.of_equiv (ULift.moduleEquiv (R := Λ)).symm)
 
@@ -175,10 +175,10 @@ theorem nonempty_artinSchreierLevelSheaf_iso_constantSheaf_of_sub_eq (h : A)
     (p₀ : (finiteEtaleFiberFunctor x).obj (cover k A g)) :
     Nonempty (artinSchreierLevelSheaf k A g Λ ψ B hX x p₀ ≅
       etaleModuleConstantSheaf Λ (ModuleCat.of Λ (ULift.{u + 1} Λ)) (Spec (.of A))) :=
-  have : ConnectedSpace (specObject A B hX).1 := inferInstanceAs (ConnectedSpace (Spec (.of A)))
+  have : ConnectedSpace (specObject A B hX).obj := inferInstanceAs (ConnectedSpace (Spec (.of A)))
   nonempty_lisseEtaleSheaf_iso_constantSheaf_of_trivial B (specObject A B hX) x Λ _ fun σ => by
-    refine ModuleCat.hom_ext (LinearMap.ext fun v => ?_)
-    show ((artinSchreierCharacter k A g ψ x p₀ σ : Λˣ) : Λ) • v = v
+    refine End.ext (ModuleCat.hom_ext (LinearMap.ext fun v => ?_))
+    change ((artinSchreierCharacter k A g ψ x p₀ σ : Λˣ) : Λ) • v = v
     have h1 : artinSchreierCharacter k A g ψ x p₀ σ = 1 := by
       rw [artinSchreierCharacter_eq_one_of_sub_eq k A g Λ ψ h hg x p₀, MonoidHom.one_apply]
     rw [h1, Units.val_one, one_smul]

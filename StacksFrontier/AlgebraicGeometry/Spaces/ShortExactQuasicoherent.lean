@@ -68,6 +68,9 @@ them) `h03DW` as hypotheses; the attribute for Stacks 03M1 is on
 * [Stacks Project, Tag 01IE](https://stacks.math.columbia.edu/tag/01IE)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite

@@ -815,7 +815,11 @@ theorem bivariantPieceAssemblyCap_gysin_naturality
     (hcast.trans (congrArg (Eq.mp (congrArg (chowGroup C
       (pullback.fst (pieceMap f UX UY a ha i)
         (g.resLE (UY (a i)) (g ⁻¹ᵁ UY (a i)) le_rfl) ≫ ((UX i).ι ≫ sX))) hidx)) hBR2))).trans ?_
-  exact hC.symm.trans ((DFunLike.congr_arg (chowGroupRestrict C _ _
+  -- `hC` and the chain spell the restriction along the transport of the zero schemes
+  -- differently; they are identified as homomorphisms (the `rfl` below), where the kernel
+  -- compares their arguments, rather than on a value, where it would evaluate them
+  refine hC.symm.trans ((DFunLike.congr_fun ?_ _).trans
+    ((DFunLike.congr_arg (chowGroupRestrict C _ _
       (eqToHom (congrArg Scheme.IdealSheafData.subscheme
         (zeroScheme_pieceTestProjection f UX UY a ha g L s i).symm)) heqvinv (k - p))
     (hci.symm.trans (DFunLike.congr_arg (properChowPushforward C _ _
@@ -825,7 +829,8 @@ theorem bivariantPieceAssemblyCap_gysin_naturality
           (AlgebraicGeometry.pullbackGlobalSections (g ⁻¹ᵁ UY (a i)).ι L s)).hom hbasei
         (k - p) hfaci)
       ((DFunLike.congr_arg ((c i).cap ((zeroSchemeTestPiece UY a g L s i).subschemeι ≫
-        g.resLE (UY (a i)) (g ⁻¹ᵁ UY (a i)) le_rfl) k) hGi).trans hpn)))).trans hfinal)
+        g.resLE (UY (a i)) (g ⁻¹ᵁ UY (a i)) le_rfl) k) hGi).trans hpn)))).trans hfinal))
+  rfl
 
 end Assembly
 

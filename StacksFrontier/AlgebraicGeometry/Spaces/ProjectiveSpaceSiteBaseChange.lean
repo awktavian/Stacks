@@ -37,7 +37,7 @@ theorem projectiveSpaceOverSiteHom_comp_proj {Y T : BigFppfOver B S hS} (r : ℕ
 def projectiveSpaceOverSiteBaseChange {K Y : BigFppfOver B S hS} (κ : K ⟶ Y) (r : ℕ) :
     projectiveSpaceOverSiteObject B S hS K r ⟶ projectiveSpaceOverSiteObject B S hS Y r :=
   projectiveSpaceOverSiteHom B S hS r (projectiveSpaceOverSiteObjectProj B S hS K r ≫ κ)
-    (projectiveSpaceOver.toIntegralAtUniverse r K.left.1)
+    (projectiveSpaceOver.toIntegralAtUniverse r K.left.obj)
 
 /-- The morphism of schemes underlying `AlgebraicGeometry.Space.projectiveSpaceOverSiteBaseChange`
 is `AlgebraicGeometry.projectiveSpaceOverMap`. -/
@@ -69,7 +69,7 @@ theorem projectiveSpaceOverSiteHom_comp_baseChange {K Y T : BigFppfOver B S hS} 
       projectiveSpaceOverSiteHom B S hS r (a ≫ κ) g := by
   refine (comp_projectiveSpaceOverSiteHom B S hS r (projectiveSpaceOverSiteHom B S hS r a g)
     (projectiveSpaceOverSiteObjectProj B S hS K r ≫ κ)
-    (projectiveSpaceOver.toIntegralAtUniverse r K.left.1)).trans ?_
+    (projectiveSpaceOver.toIntegralAtUniverse r K.left.obj)).trans ?_
   rw [← Category.assoc, projectiveSpaceOverSiteHom_comp_proj]
   congr 1
   exact Stacks.AmpleProjectiveImmersion.liftOver_snd _ _

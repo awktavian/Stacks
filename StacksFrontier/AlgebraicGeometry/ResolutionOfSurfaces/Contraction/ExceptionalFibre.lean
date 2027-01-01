@@ -134,7 +134,7 @@ public theorem exists_smul_Γgerm_pushforward {Z X : Scheme.{u}} (i : Z ⟶ X) [
   let V' : X.Opens := (⟨V, hVo⟩ ⊓ U) ⊓ W
   have hzV : i.base z ∈ V' := by
     refine ⟨⟨?_, hU⟩, hW⟩
-    show z ∈ i.base ⁻¹' V
+    change z ∈ i.base ⁻¹' V
     rw [hVeq]
     exact hW''
   have hle : i ⁻¹ᵁ V' ≤ W' := fun w hw => by
@@ -331,7 +331,7 @@ public theorem stalk_le_stalk_comap_vanishingIdeal_of_mem_support {X Y : Scheme.
       rwa [zero_add, pow_one]
     obtain ⟨y', rfl⟩ := (mem_ideal_iff_exists_idealSheafSection _ U r).mp hr'
     obtain ⟨σ, hσ⟩ := hE.exists_mem_nonvanishingLocus z
-    obtain ⟨c, hc⟩ := exists_germ_subschemeι_app_eq_mul D 0 σ z hσ z' hz.symm U.1
+    obtain ⟨c, hc⟩ := exists_germ_subschemeι_app_eq_mul D 0 σ z hσ z' hz.symm U.val
       (hz ▸ hxU) y'
     obtain ⟨a, ha⟩ := hE.surjective_formalNeighborhoodProjection 1
       ((thickeningKernelMap D 0).app ⊤ σ)
@@ -354,11 +354,11 @@ public theorem stalk_le_stalk_comap_vanishingIdeal_of_mem_support {X Y : Scheme.
     exact congrArg (fun I => IdealSheafData.stalk I ((D ^ (0 + 2)).subschemeι.base z')) (sq D)
   have hfg : (IdealSheafData.stalk D ((D ^ (0 + 2)).subschemeι.base z')).FG :=
     IsNoetherian.noetherian _
-  have hjac : IdealSheafData.stalk D ((D ^ (0 + 2)).subschemeι.base z') ≤ Ideal.jacobson ⊥ :=
+  have hjac : IdealSheafData.stalk D ((D ^ (0 + 2)).subschemeι.base z') ≤ Ring.jacobson _ :=
     (IsLocalRing.le_maximalIdeal fun h =>
       ((IdealSheafData.stalk_eq_top_iff_not_mem_support D _).mp h) hx).trans
-      (IsLocalRing.maximalIdeal_le_jacobson _)
-  refine Submodule.le_of_le_smul_of_le_jacobson_bot hfg hjac ?_
+      (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
+  refine Submodule.le_of_le_smul_of_le_jacobson hfg hjac ?_
   rw [← hker]
   refine hloc.trans (le_of_eq ?_)
   rw [Ideal.comap_map_of_surjective _ hsurj]

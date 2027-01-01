@@ -82,13 +82,14 @@ that one instantiated at the square, so a further claim would double-count both 
 * [Stacks Project, Tag 03WI](https://stacks.math.columbia.edu/tag/03WI)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -121,16 +122,16 @@ that is both affine and flat,
 `AlgebraicGeometry.Space.cohomologyPushforwardIsoOfIsFlatOfIsAffineHom`, instantiated at `g'`.
 Affineness of `g'` comes from affineness of the two bases and flatness
 of `g'` from flatness of `g`, that is from flatness of `A → B`. -/
-def cohomologyPushforwardIso (hg : IsFlat B S hS D.g.hom) (hY : IsAffineSpace B S hS D.Y.1)
-    (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+def cohomologyPushforwardIso (hg : IsFlat B S hS D.g.hom) (hY : IsAffineSpace B S hS D.Y.obj)
+    (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     ((globalSectionsRestrictScalars B S hS D.g').obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+            (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
           i).obj D.pulledBack) ≅
       ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).rightDerived i).obj
+          (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).rightDerived i).obj
         ((modulePushforward B S hS D.g').obj D.pulledBack)) :=
   cohomologyPushforwardIsoOfIsFlatOfIsAffineHom B S hS D.g' (D.isAffineHom_g' hY hY')
     (D.isFlat_g' hg) D.pulledBack D.isQuasicoherentOnSite_pulledBack i

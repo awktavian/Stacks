@@ -105,7 +105,12 @@ theorem canonicalTwistMap_eq :
   let := D.finitePresentation.quasiSeparated
   rw [canonicalTwistMap, Stacks.RelativeAmple.TwistIdentification.relativeAmpleTwistIso_hom_eq,
     projTruncationTwistIso_hom_eq]
-  exact ((Category.assoc _ _ _).trans (congrArg (fun z => _ ≫ z) (Category.assoc _ _ _))).symm
+  -- `θ'_1` is matched against `comp₂` read through the instance arguments of `canonicalTwistMap`,
+  -- so that the two spellings of those arguments meet at `comp₂`: under the composites the kernel
+  -- would evaluate both maps
+  refine ((Category.assoc _ _ _).trans
+    (congrArg (fun z => _ ≫ z) (Category.assoc _ _ _))).symm.trans (congrArg (· ≫ _) ?_)
+  exact (TwistSections.comp₂_def D.L' _ _ _ _ 1).symm
 
 /-- `θ'_n` is multiplicative on the inverse images of sections. -/
 theorem canonicalTwistPow_unitMul :
@@ -129,6 +134,27 @@ theorem canonicalProjHom_preimage_le (V : D.S'.Opens) :
   rw [← Scheme.Hom.comp_preimage, ← D.canonicalProjHom_comp_toBase d₀ hd₀]
   rfl
 
+/-- `TwistSections.comp₂_app_eq_of_le` read at the relative twists `𝒪(n)` of [Stacks, Tag 01NR],
+the spelling `projTwistHomOf_app_unitApp_psiU` and `relativeAmpleTwistPow` are stated at: the two
+spellings `(twistAlgebra A).piece n` and `relativeTwist A n` of a twist meet here, at variables,
+and not under the section maps of concrete morphisms, which the kernel would evaluate. -/
+private theorem comp₂_app_relativeTwist_eq_of_le {X S : Scheme.{u}} (L : X.Modules)
+    [Stacks.Ample.IsInvertibleModule X L] {A B : SheafGradedAlgebra S}
+    (r : X ⟶ (relativeProj B).scheme) (M : (relativeProj B).scheme ⟶ (relativeProj A).scheme)
+    (Ψ : Stacks.Conormal.gradedPullback M (twistAlgebra A) ⟶ twistAlgebra B)
+    (Θ : ∀ n : ℤ, (Scheme.Modules.pullback r).obj (relativeTwist B n) ⟶
+      tensorPowerModule X L n)
+    (n : ℤ) (O : (relativeProj A).scheme.Opens) (s : Γ(relativeTwist A n, O))
+    {W : (relativeProj B).scheme.Opens} (y : Γ(relativeTwist B n, W)) (h1 : M ⁻¹ᵁ O ≤ W)
+    (h : (r ≫ M) ⁻¹ᵁ O ≤ r ⁻¹ᵁ W)
+    (hΨ : Scheme.Modules.Hom.app (Ψ.app n) (M ⁻¹ᵁ O) (unitApp M (relativeTwist A n) O s) =
+      (relativeTwist B n).presheaf.map (homOfLE h1).op y) :
+    (TwistSections.comp₂ L r M Ψ Θ n).app ((r ≫ M) ⁻¹ᵁ O)
+        (unitApp (r ≫ M) (relativeTwist A n) O s) =
+      (tensorPowerModule X L n).presheaf.map (homOfLE h).op
+        ((Θ n).app (r ⁻¹ᵁ W) (unitApp r (relativeTwist B n) W y)) :=
+  TwistSections.comp₂_app_eq_of_le L r M Ψ Θ n O s y h1 h hΨ
+
 /-- **`θ'_d` on the section attached to a homogeneous element**: it carries the inverse image of
 `ψ(a)` to `a`, read as a section of `(ℒ')^{⊗ d}` through the comparison `𝒜' ⟶ ⨁_{d ≥ 0} 𝒜'_d`. -/
 theorem canonicalTwistPow_app_unitApp_psiU (d : ℕ) (V : D.S'.Opens)
@@ -148,77 +174,48 @@ theorem canonicalTwistPow_app_unitApp_psiU (d : ℕ) (V : D.S'.Opens)
           (homOfLE (D.canonicalProjHom_preimage_le d₀ hd₀ V)).op
         (show Γ(tensorPowerModule D.X' D.L' d, D.f' ⁻¹ᵁ V) from
           ((D.sectionAlgebraComparison d₀ hd₀).app (d : ℤ)).app V a) := by
-  let := D.finitePresentation.quasiCompact
-  let := D.finitePresentation.quasiSeparated
-  have hle : projTruncationComparison (D.sectionAlgebraComparison d₀ hd₀)
-      (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀) ⁻¹ᵁ
-        ((relativeProj (D.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V) ≤
-      (relativeProj D.fullSectionAlgebra).toBase ⁻¹ᵁ V :=
-    retract_preimage_toBase_le _ _ (projDomainRetract_comp_ι _ _) V
-  have e2 : Scheme.Modules.Hom.app ((projTwistHomOf (D.sectionAlgebraComparison d₀ hd₀)
-        (projDomainRetract (D.sectionAlgebraComparison d₀ hd₀)
-          (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
-        (projDomainRetract_comp_ι (D.sectionAlgebraComparison d₀ hd₀)
-          (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀))).app (d : ℤ))
-      (projTruncationComparison (D.sectionAlgebraComparison d₀ hd₀)
-        (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀) ⁻¹ᵁ
-          ((relativeProj (D.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V))
-      (unitApp (projTruncationComparison (D.sectionAlgebraComparison d₀ hd₀)
-        (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
-        (relativeTwist (D.truncatedSectionAlgebra d₀ hd₀) d)
-        ((relativeProj (D.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V)
-        (psiU (D.truncatedSectionAlgebra d₀ hd₀) d V a)) =
-      (relativeTwist D.fullSectionAlgebra d).presheaf.map (homOfLE hle).op
-        (psiU D.fullSectionAlgebra d V
-          (((D.sectionAlgebraComparison d₀ hd₀).app (d : ℤ)).app V a)) :=
-    projTwistHomOf_app_unitApp_psiU _ _ _ d V a
-  have e1 := TwistSections.comp₂_app_eq D.L' (D.fullSectionProjHom D.isRelativelyAmple_L')
-    (projTruncationComparison (D.sectionAlgebraComparison d₀ hd₀)
+  -- every step is read at `relativeAmpleProjHom`, `directImageAlgebra` and the morphism of
+  -- `projTwistHomOf`, the spellings of `relativeAmpleTwistPow_app_unitApp_psiU` and
+  -- `projTwistHomOf_app_unitApp_psiU`, so that no two spellings of a section meet under
+  -- `relativeAmpleTwistPow` or `psiU`
+  let Ψ := projTwistHomOf (B := Stacks.RelativeAmple.directImageAlgebra D.f' D.L')
+    (D.sectionAlgebraComparison d₀ hd₀)
+    (projDomainRetract (D.sectionAlgebraComparison d₀ hd₀)
       (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
-    (projTwistHomOf (D.sectionAlgebraComparison d₀ hd₀)
-      (projDomainRetract (D.sectionAlgebraComparison d₀ hd₀)
-        (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
-      (projDomainRetract_comp_ι (D.sectionAlgebraComparison d₀ hd₀)
-        (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀)))
-    (Stacks.RelativeAmple.TwistIdentification.relativeAmpleTwistPow D.f' D.L'
-      D.isRelativelyAmple_L') d ((relativeProj (D.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V)
-    (psiU (D.truncatedSectionAlgebra d₀ hd₀) d V a)
-    (psiU D.fullSectionAlgebra d V (((D.sectionAlgebraComparison d₀ hd₀).app (d : ℤ)).app V a))
-    hle e2
-  have h' : D.fullSectionProjHom D.isRelativelyAmple_L' ⁻¹ᵁ
-      ((relativeProj D.fullSectionAlgebra).toBase ⁻¹ᵁ V) ≤ D.f' ⁻¹ᵁ V :=
-    Stacks.RelativeAmple.TwistIdentification.relativeAmpleProjHom_preimage_toBase_le D.f' D.L'
-      D.isRelativelyAmple_L' V
-  have e3 : (Stacks.RelativeAmple.TwistIdentification.relativeAmpleTwistPow D.f' D.L'
-      D.isRelativelyAmple_L' d).app (D.fullSectionProjHom D.isRelativelyAmple_L' ⁻¹ᵁ
-        ((relativeProj D.fullSectionAlgebra).toBase ⁻¹ᵁ V))
-      (unitApp (D.fullSectionProjHom D.isRelativelyAmple_L')
-        (relativeTwist D.fullSectionAlgebra d)
-        ((relativeProj D.fullSectionAlgebra).toBase ⁻¹ᵁ V)
-        (psiU D.fullSectionAlgebra d V
-          (((D.sectionAlgebraComparison d₀ hd₀).app (d : ℤ)).app V a))) =
-      (tensorPowerModule D.X' D.L' d).presheaf.map (homOfLE h').op
-        (show Γ(tensorPowerModule D.X' D.L' d, D.f' ⁻¹ᵁ V) from
-          ((D.sectionAlgebraComparison d₀ hd₀).app (d : ℤ)).app V a) :=
-    Stacks.RelativeAmple.TwistIdentification.relativeAmpleTwistPow_app_unitApp_psiU
-      D.f' D.L' D.isRelativelyAmple_L' d V
-      (((D.sectionAlgebraComparison d₀ hd₀).app (d : ℤ)).app V a)
-  have t1 : D.canonicalTwistPow d₀ hd₀ d = TwistSections.comp₂ D.L'
-      (D.fullSectionProjHom D.isRelativelyAmple_L')
-      (projTruncationComparison (D.sectionAlgebraComparison d₀ hd₀)
-        (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
-      (projTwistHomOf (D.sectionAlgebraComparison d₀ hd₀)
-        (projDomainRetract (D.sectionAlgebraComparison d₀ hd₀)
-          (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
+    (projDomainRetract_comp_ι (D.sectionAlgebraComparison d₀ hd₀)
+      (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
+  have e2 := projTwistHomOf_app_unitApp_psiU
+    (B := Stacks.RelativeAmple.directImageAlgebra D.f' D.L') (D.sectionAlgebraComparison d₀ hd₀)
+    (projDomainRetract (D.sectionAlgebraComparison d₀ hd₀)
+      (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
+    (projDomainRetract_comp_ι (D.sectionAlgebraComparison d₀ hd₀)
+      (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀)) d V a
+  -- the junction `(r ≫ M)⁻¹ ≤ r⁻¹ M⁻¹` is read off `Scheme.Hom.comp_preimage`, not unfolded
+  have hb := (Scheme.Hom.comp_preimage
+    (Stacks.RelativeAmple.relativeAmpleProjHom D.f' D.L' D.isRelativelyAmple_L') _ _).trans_le
+    ((Stacks.RelativeAmple.relativeAmpleProjHom D.f' D.L' D.isRelativelyAmple_L').preimage_mono
+      (retract_preimage_toBase_le (B := Stacks.RelativeAmple.directImageAlgebra D.f' D.L') _ _
         (projDomainRetract_comp_ι (D.sectionAlgebraComparison d₀ hd₀)
-          (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀)))
+          (D.eventually_isIso_sectionAlgebraComparison d₀ hd₀)) V))
+  have e1 := comp₂_app_relativeTwist_eq_of_le D.L'
+    (Stacks.RelativeAmple.relativeAmpleProjHom D.f' D.L' D.isRelativelyAmple_L') _ Ψ
+    (Stacks.RelativeAmple.TwistIdentification.relativeAmpleTwistPow D.f' D.L'
+      D.isRelativelyAmple_L') d _ _ _ _ hb e2
+  have t1 : D.canonicalTwistPow d₀ hd₀ d = TwistSections.comp₂ D.L'
+      (Stacks.RelativeAmple.relativeAmpleProjHom D.f' D.L' D.isRelativelyAmple_L') _ Ψ
       (Stacks.RelativeAmple.TwistIdentification.relativeAmpleTwistPow D.f' D.L'
         D.isRelativelyAmple_L') d := rfl
   rw [t1]
-  refine e1.trans ?_
-  refine (congrArg (fun z => (tensorPowerModule D.X' D.L' d).presheaf.map
-    (homOfLE ((D.fullSectionProjHom D.isRelativelyAmple_L').preimage_mono hle)).op z) e3).trans ?_
-  exact map_map_homOfLE _ _ h' _ _
+  refine Eq.trans ?_ (e1.trans ?_)
+  · -- the two spellings of the open and of the section are identified at a variable map
+    generalize TwistSections.comp₂ D.L'
+      (Stacks.RelativeAmple.relativeAmpleProjHom D.f' D.L' D.isRelativelyAmple_L') _ Ψ
+      (Stacks.RelativeAmple.TwistIdentification.relativeAmpleTwistPow D.f' D.L'
+        D.isRelativelyAmple_L') d = φ
+    rfl
+  · rw [Stacks.RelativeAmple.TwistIdentification.relativeAmpleTwistPow_app_unitApp_psiU D.f' D.L'
+      D.isRelativelyAmple_L' d V]
+    exact (map_map_homOfLE _ _ _ (D.canonicalProjHom_preimage_le d₀ hd₀ V) _).trans rfl
 
 end PolarizedFamily.AdmissibleDeformation
 

@@ -113,10 +113,10 @@ theorem homEquiv_restrictToChartSchemeBaseChangeIso_inv_unit {U' U : BigFppfOver
 section Chart
 
 variable {X Z : AlgebraicSpaces B S hS} (a : X ⟶ Z)
-    (V : SmallEtale B S hS Z.1) (W : SmallEtale B S hS X.1)
-    (g : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Z.1).obj V)
+    (V : SmallEtale B S hS Z.obj) (W : SmallEtale B S hS X.obj)
+    (g : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Z.obj).obj V)
     (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) (hG : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS Z.obj Z.property) (hG : G.IsQuasicoherentOnSite)
 
 /-- **The adjunct of `AlgebraicGeometry.Space.restrictToChartBaseChangeIso`, with its represented
 half peeled.**  Along the Zariski pullback–pushforward adjunction of the morphism of chart
@@ -129,10 +129,10 @@ theorem homEquiv_restrictToChartBaseChangeIso_hom_peeled :
     (Scheme.Modules.pullbackPushforwardAdjunction
           ((BigFppfOver.toScheme B S hS).map g)).homEquiv _ _
         (restrictToChartBaseChangeIso B S hS a G hG V W g hg).hom =
-      (restrictToChartIsoRestrictToChartScheme B S hS Z.2 G V ≪≫
+      (restrictToChartIsoRestrictToChartScheme B S hS Z.property G V ≪≫
           restrictToChartSchemeIsoIdEtaleChart B S hS Z G hG V).hom ≫
         (((restrictToChartSchemeIdEtaleChartIso B S hS
-                ((SmallEtale.toOver B S hS Z.1).obj V)
+                ((SmallEtale.toOver B S hS Z.obj).obj V)
                 (chartSmallEtaleRestriction B S hS Z G V)).hom ≫
             (Scheme.Modules.pullbackPushforwardAdjunction
                   ((BigFppfOver.toScheme B S hS).map g)).homEquiv _ _

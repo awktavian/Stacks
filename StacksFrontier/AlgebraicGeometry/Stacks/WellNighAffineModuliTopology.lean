@@ -94,7 +94,7 @@ theorem chart_comp_moduliMap_eq :
   refine BasedCategory.BasedFunctor.ext' ?_
   refine Functor.IsFiberedInSets.eq_of_obj_eq _ _ _ _
     (BasedFunctor.comp (sliceElementsComparison B S hS K.U)
-      (associatedMap B S hS (yoneda.map K.quotientMap)).1.hom).w
+      (associatedMap B S hS (yoneda.map K.quotientMap)).val.hom).w
     (BasedFunctor.comp (schemeFibredCategoryMap B S hS K.quotientMap).hom
       (sliceElementsComparison B S hS K.moduliObject)).w (fun z => ?_)
   exact (comp_sliceElementsComparison_obj _ z).trans rfl

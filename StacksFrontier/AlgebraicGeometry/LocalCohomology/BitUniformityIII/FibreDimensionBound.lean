@@ -103,7 +103,7 @@ theorem exists_forall_topologicalKrullDim_fiber_le [IsNoetherianRing A] :
 @[ega "IV 13.1.7" "special case"]
 theorem topologicalKrullDim_fiber_le_fibreDim [IsNoetherianRing A] (s : Spec (CommRingCat.of A)) :
     topologicalKrullDim ((Stacks.Blowup.toSpec I).fiber s) ≤ (fibreDim I : WithBot ℕ∞) :=
-  Nat.sInf_mem (exists_forall_topologicalKrullDim_fiber_le I) s
+  (Nat.sInf_mem (exists_forall_topologicalKrullDim_fiber_le I) : fibreDim I ∈ _) s
 
 /-- `d(S)` is at most every bound for the dimensions of the fibres: together with
 `topologicalKrullDim_fiber_le_fibreDim`, it is their maximum. -/

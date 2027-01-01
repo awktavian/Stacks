@@ -114,16 +114,16 @@ theorem keyFormulaCoeffDiff_pushforward_eq_neg_finsum (i : I)
           ((Zf i).toIntegralClosedSubspace D.site D.base D.base_mem).isClosedSubspace.2 Y') i =
       -∑ᶠ 𝔮 : (Zf i).HeightOnePrimeOver D.site D.base D.base_mem V
           ((Zf i).baseChangeChartProj D.site D.base D.base_mem hX.1 V y),
-        heightOneOrd hdim (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.1)
+        heightOneOrd hdim (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.val)
           (tameSymbolOfKrullDimOne
             (ringKrullDim_localization_heightOnePrime
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.1))
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.val))
             (FractionRing (Localization.AtPrime
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.1).1.asIdeal))
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.val).val.asIdeal))
             (Units.map (heightOneFractionMap
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.1)).toMonoidHom a)
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.val)).toMonoidHom a)
             (Units.map (heightOneFractionMap
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.1)).toMonoidHom b)) := by
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V _ 𝔮.val)).toMonoidHom b)) := by
   refine (keyFormulaCoeffDiff_pushforward D sX hX hint L hL s hs N hN t ht hn Zf v w i Y').trans ?_
   have e1 := (Zf i).restrictedGeneratorDivisor_apply D sX hX hint N hN hn Y' hP (w i)
   have e2 := (Zf i).restrictedGeneratorDivisor_apply D sX hX hint L hL hn Y' hP (v i)

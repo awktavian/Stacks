@@ -184,29 +184,29 @@ public theorem associatedPointsClosureDimensionBound_unit_of_depthDimension
     AssociatedPointsClosureDimensionBound A (Ideal.span {f}) (maximalIdeal A)
       (SheafOfModules.unit (complementZeroLocus A (maximalIdeal A) : Scheme).ringCatSheaf) := by
   rintro x hx hxI ⟨y, hxy, hyI, hya⟩ z hxz haz
-  have hpass : IsAssociatedPrimeStacks A A x.1.asIdeal :=
+  have hpass : IsAssociatedPrimeStacks A A x.val.asIdeal :=
     Stacks.Divisors.isAssociatedPrimeStacks_of_mem_associatedPoints_complementZeroLocus
       A (maximalIdeal A) _ ((Scheme.Modules.isFiniteLocallyFree_iff _).2
         (Stacks.Algebraization.isFiniteLocallyFree_unit
           (complementZeroLocus A (maximalIdeal A) : Scheme))) hx
-  have hf : f ∉ x.1.asIdeal := fun h => hxI ((Ideal.span_singleton_le_iff_mem _).2 h)
-  have hne : ({q : PrimeSpectrum A | x.1.asIdeal ≤ q.asIdeal} ∩
+  have hf : f ∉ x.val.asIdeal := fun h => hxI ((Ideal.span_singleton_le_iff_mem _).2 h)
+  have hne : ({q : PrimeSpectrum A | x.val.asIdeal ≤ q.asIdeal} ∩
       {q : PrimeSpectrum A | f ∈ q.asIdeal}) ≠
         {⟨maximalIdeal A, (maximalIdeal.isMaximal A).isPrime⟩} := by
     intro h
-    have hy : y ∈ ({q : PrimeSpectrum A | x.1.asIdeal ≤ q.asIdeal} ∩
+    have hy : y ∈ ({q : PrimeSpectrum A | x.val.asIdeal ≤ q.asIdeal} ∩
         {q : PrimeSpectrum A | f ∈ q.asIdeal}) :=
       ⟨hxy, (Ideal.span_singleton_le_iff_mem _).1 hyI⟩
     rw [h, Set.mem_singleton_iff] at hy
     exact hya (by rw [hy])
-  have hdim := three_le_ringKrullDim_quotient_of_depthDimension A f hcond x.1 hpass hf hne
+  have hdim := three_le_ringKrullDim_quotient_of_depthDimension A f hcond x.val hpass hf hne
   obtain rfl : z = closedPoint A := by
     ext1
     exact ((maximalIdeal.isMaximal A).eq_of_le z.isPrime.ne_top haz).symm
   have hcd : cohomologicalDimension A (Ideal.span {f})
       (Ideal.span {f}).fg_of_isNoetherianRing ≤ 1 :=
     Stacks.LocalCohomology.cohomologicalDimension_span_singleton_le_one A f
-  have hthree : ((3 : ℤ) : EInt) ≤ krullDimToEInt (ringKrullDim (A ⧸ x.1.asIdeal)) := by
+  have hthree : ((3 : ℤ) : EInt) ≤ krullDimToEInt (ringKrullDim (A ⧸ x.val.asIdeal)) := by
     refine le_trans (le_of_eq ?_) (krullDimToEInt_mono hdim)
     exact (krullDimToEInt_natCast 3).symm
   exact lt_of_lt_of_le (WithBotTop.coe_lt_coe.mpr (by omega))

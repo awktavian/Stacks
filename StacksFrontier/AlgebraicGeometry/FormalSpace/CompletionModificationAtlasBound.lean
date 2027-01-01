@@ -70,7 +70,7 @@ theorem completionSheafMap_hom_comp_completionSheafIsoSubfunctor_hom
     (T : Set (points B S hS X)) :
     (completionSheafMap B S hS f T).hom ≫ (completionSheafIsoSubfunctor B S hS hX T).hom =
       (completionSheafIsoSubfunctor B S hS hX' _).hom ≫ completionMap B S hS f T := by
-  show (BigFppfOver.topology B S hS).sheafifyMap (completionMap B S hS f T) ≫
+  change (BigFppfOver.topology B S hS).sheafifyMap (completionMap B S hS f T) ≫
       ((BigFppfOver.topology B S hS).isoSheafify
         (isSheaf_completionSubfunctor B S hS hX T)).inv =
     ((BigFppfOver.topology B S hS).isoSheafify
@@ -86,7 +86,7 @@ def uliftYonedaIsoCompletionSubfunctor (V : BigFppfOver B S hS)
     uliftYoneda.{u + 1}.obj V ≅ (completionSubfunctor B S hS (yoneda.obj V) Z).toFunctor :=
   NatIso.ofComponents (fun U => Equiv.toIso
     { toFun := fun v => ⟨v, by subst hZ; exact hasImageIn_univ B S hS _ U.unop v.down⟩
-      invFun := fun s => s.1
+      invFun := fun s => s.val
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }) (by intros; rfl)
 
@@ -134,10 +134,10 @@ theorem exists_eq_completionSheafMap {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   let eP := J.uliftYonedaCompSheafToPresheaf.app U₀
   let κ₀ := eP.inv ≫ h₀.hom ≫ (completionSheafIsoSubfunctor B S hS hX T).hom
   let s₀ := κ₀.app (op U₀) (ULift.up (𝟙 U₀))
-  let x₀ : yoneda.obj U₀ ⟶ X := yonedaEquiv.symm s₀.1.down
+  let x₀ : yoneda.obj U₀ ⟶ X := yonedaEquiv.symm s₀.val.down
   have hZ : pointsMap B S hS _ x₀ ⁻¹' T = Set.univ :=
     Set.eq_univ_of_forall fun z =>
-      (hasImageIn_iff_range_subset B S hS T U₀ s₀.1.down).1 s₀.2 ⟨z, rfl⟩
+      (hasImageIn_iff_range_subset B S hS T U₀ s₀.val.down).1 s₀.property ⟨z, rfl⟩
   refine ⟨x₀, hZ, ?_⟩
   apply ObjectProperty.hom_ext
   rw [← cancel_mono (completionSheafIsoSubfunctor B S hS hX T).hom, ← cancel_epi eP.inv,
@@ -150,8 +150,8 @@ theorem exists_eq_completionSheafMap {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   apply uliftYonedaEquiv.injective
   apply Subtype.ext
   apply ULift.ext
-  show x₀.app (op U₀) (𝟙 U₀) = s₀.1.down
-  exact FunctorToTypes.map_id_apply X s₀.1.down
+  change x₀.app (op U₀) (𝟙 U₀) = s₀.val.down
+  exact X.map_id_apply _ s₀.val.down
 
 /-- Iterating Cantor's inequality: a cardinal is at most `2 ^ 2 ^ a`. -/
 private theorem le_two_pow_two_pow (a : Cardinal.{u}) :

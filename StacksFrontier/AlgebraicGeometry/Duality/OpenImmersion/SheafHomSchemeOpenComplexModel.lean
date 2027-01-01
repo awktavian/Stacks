@@ -55,6 +55,10 @@ one spelling to the other.
 * [Stacks Project, Tag 0E8H](https://stacks.math.columbia.edu/tag/0E8H)
 -/
 
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmFunctorIsContinuous
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmFunctorIsDenseSubsite
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmInverseIsDenseSubsite
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry
@@ -65,9 +69,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
   PresheafOfModules.pushforward

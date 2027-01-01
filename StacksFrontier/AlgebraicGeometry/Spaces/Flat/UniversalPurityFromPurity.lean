@@ -123,7 +123,7 @@ containment Stacks 0CW3 part (1) carries universal purity of `g^*ℱ` down to `�
 theorem isUniversallyPureAbove_of_exists_etaleOverSource (P : PrePureSituation.{u, u} B S hS)
     (hlocal : P.IsAffineLocalAt) (hpure : IsPureAbove P)
     (hcover : ∃ c : EtaleOverSource P,
-      pointsMap B S hS P.X P.f ⁻¹' {P.y} ⊆ Set.range (pointsMap B S hS c.X'.1 c.g.hom) ∧
+      pointsMap B S hS P.X P.f ⁻¹' {P.y} ⊆ Set.range (pointsMap B S hS c.X'.obj c.g.hom) ∧
         IsUniversallyPureAbove c.situation) :
     IsUniversallyPureAbove P := by
   obtain ⟨c, hfibre, huniv⟩ := hcover
@@ -159,7 +159,7 @@ def PurityStrictlyHenselianReduction (P : PrePureSituation.{u, u} B S hS) : Prop
         IsPureAbove c.baseChange ∧
         ∃ e : EtaleOverSource c.baseChange,
           pointsMap B S hS c.baseChange.X c.baseChange.f ⁻¹' {c.baseChange.y} ⊆
-              Set.range (pointsMap B S hS e.X'.1 e.g.hom) ∧
+              Set.range (pointsMap B S hS e.X'.obj e.g.hom) ∧
             IsUniversallyPureAbove e.situation
 
 /-! ### Stacks 0CW4 -/

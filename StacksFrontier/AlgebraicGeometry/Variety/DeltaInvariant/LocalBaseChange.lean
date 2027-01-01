@@ -75,10 +75,10 @@ private theorem away_isFractionRing_of_parameter
     exact hmaxnotmin (le_antisymm (le_maximalIdeal hp.1.1.ne_top) hmp ▸ hp)
   have hfreg : f ∈ nonZeroDivisors R := by
     by_contra h
-    have hz : zeroDivisorSet R f := by
+    have hz : f ∈ zeroDivisorSet R := by
       rcases (notMem_nonZeroDivisors_iff.mp h) with ⟨y, hmul, hy⟩ | ⟨y, hmul, hy⟩
-      · exact ⟨y, hy, hmul⟩
-      · exact ⟨y, hy, by simpa [mul_comm] using hmul⟩
+      · exact mem_zeroDivisorSet.mpr ⟨y, hy, hmul⟩
+      · exact mem_zeroDivisorSet.mpr ⟨y, hy, by simpa [mul_comm] using hmul⟩
     obtain ⟨p, hp, hfp⟩ := zeroDivisor_imp_mem_minimalPrime R f hz
     exact hfnotmin p hp hfp
   have hpow : Submonoid.powers f ≤ nonZeroDivisors R := Submonoid.powers_le.mpr hfreg
@@ -128,7 +128,7 @@ public theorem exists_common_fractionRing_localization_and_injective_tensorProdu
               g.comp (Algebra.TensorProduct.includeRight :
                 B →ₐ[A] (integralClosure A (FractionRing A) ⊗[A] B)) =
       IsScalarTower.toAlgHom A B (FractionRing B) := by
-  have : IsNoetherianRing A := hN.1
+  have : IsNoetherianRing A := hN.isNoetherianRing
   obtain ⟨f, hf, hrad⟩ := IsLocalRing.exists_radical_span_eq_maximalIdeal hdim
   have hlocA : IsLocalization (Submonoid.powers f) (FractionRing A) :=
     away_isFractionRing_of_parameter hdim hf hrad
@@ -138,12 +138,12 @@ public theorem exists_common_fractionRing_localization_and_injective_tensorProdu
     refine ⟨?_, ?_, ?_⟩
     · rintro ⟨x, hx⟩
       obtain ⟨n, rfl⟩ := hx
-      show IsUnit ((algebraMap A (FractionRing A) f) ^ n)
+      change IsUnit ((algebraMap A (FractionRing A) f) ^ n)
       exact IsUnit.pow _
         (IsLocalization.map_units (FractionRing A) ⟨f, Submonoid.mem_powers f⟩)
     · intro z
       obtain ⟨⟨a, s⟩, hz⟩ := IsLocalization.surj (Submonoid.powers f) z
-      obtain ⟨n, hn⟩ := s.2
+      obtain ⟨n, hn⟩ := s.property
       refine ⟨⟨algebraMap A A' a,
         ⟨(algebraMap A A' f) ^ n,
           (Submonoid.mem_powers_iff _ _).2 ⟨n, rfl⟩⟩⟩, ?_⟩
@@ -175,7 +175,7 @@ public theorem exists_common_fractionRing_localization_and_injective_tensorProdu
     calc
       _ = (Submonoid.powers f).map
           (eT.toMonoidHom.comp Algebra.TensorProduct.includeRight.toMonoidHom) := by
-            show ((Submonoid.powers f).map Algebra.TensorProduct.includeRight.toMonoidHom).map
+            change ((Submonoid.powers f).map Algebra.TensorProduct.includeRight.toMonoidHom).map
               eT.toMonoidHom = _
             rw [Submonoid.map_map]
       _ = (Submonoid.powers f).map (algebraMap A B).toMonoidHom := by rw [hmapT']

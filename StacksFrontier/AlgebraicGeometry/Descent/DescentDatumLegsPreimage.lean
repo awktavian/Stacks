@@ -130,11 +130,11 @@ theorem preimage_specMap_legs_subsetΓSpecImage [IsAffine S] [IsAffine X] [Flat 
       ((Category.comp_id _).trans (Category.id_comp _).symm)
   have hleg₁ := preimage_specMap_sectionsRingOnSubsetMap_subsetΓSpecImage hsq₁ U hU E
     (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E) (W : Set D.over.left) hE
-    (hqE.trans (hpre _)) hq hWE W.2
+    (hqE.trans (hpre _)) hq hWE W.is_open'
   have hleg₂ := preimage_specMap_sectionsRingOnSubsetMap_subsetΓSpecImage
     (IsPullback.of_hasPullback f (D.over.hom ≫ f)).flip U hU E
     (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E) (W : Set D.over.left) hE (hpre _)
-    (Set.Subset.refl _) hWE W.2
+    (Set.Subset.refl _) hWE W.is_open'
   have hWeq : (D.transitionPullbackIso.inv ≫ pullback.fst (D.over.hom ≫ f) f).base ⁻¹'
       (W : Set D.over.left) =
       (pullback.snd f (D.over.hom ≫ f)).base ⁻¹' (W : Set D.over.left) := by

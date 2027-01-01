@@ -45,7 +45,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `J` is not an initial fppf sheaf: its stage `Spec (A ⧸ J)` is a nonempty scheme, and an initial
 sheaf would make that stage map to the empty scheme. -/
 theorem not_isInitial_formalSpectrum (D : QuotientSystem B S hS A)
-    (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (hJ : J.1 ≠ ⊤) :
+    (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (hJ : J.val ≠ ⊤) :
     IsInitial (formalSpectrum D) → False := by
   intro h
   have hstage : IsInitial ((formalSpectrumDiagram D).obj (OrderDual.toDual J)) :=
@@ -56,8 +56,8 @@ theorem not_isInitial_formalSpectrum (D : QuotientSystem B S hS A)
         (BigFppfOver.initialObj B S hS) :=
     hstage.to _
   let f := Sheaf.representingHom (J := BigFppfOver.topology B S hS) φ
-  have : Nontrivial (A ⧸ J.1) := Ideal.Quotient.nontrivial_iff.mpr hJ
-  obtain ⟨x⟩ : Nonempty (Spec (.of (A ⧸ J.1))) := inferInstance
+  have : Nontrivial (A ⧸ J.val) := Ideal.Quotient.nontrivial_iff.mpr hJ
+  obtain ⟨x⟩ : Nonempty (Spec (.of (A ⧸ J.val))) := inferInstance
   have hx : (∅ : Scheme.{u}) := ((BigFppfOver.toScheme B S hS).map f).base x
   exact IsEmpty.false hx
 
@@ -65,7 +65,7 @@ theorem not_isInitial_formalSpectrum (D : QuotientSystem B S hS A)
 with a proper weak ideal of definition is initial, initial objects of the category of sheaves of
 sets being strict. -/
 theorem not_isInitial_of_hom_formalSpectrum (D : QuotientSystem B S hS A)
-    (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (hJ : J.1 ≠ ⊤)
+    (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (hJ : J.val ≠ ⊤)
     {X : FppfSheaf B S hS} (r : formalSpectrum D ⟶ X) : IsInitial X → False :=
   fun h ↦ not_isInitial_formalSpectrum D J hJ (IsInitial.ofStrict r h)
 

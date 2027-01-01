@@ -38,8 +38,7 @@ theorem Stacks.eq_of_baseChange_surjective {R A M P Q : Type*} [CommRing R] [Com
     (act : A → Q → Q) (hL : ∀ a p, L (a • p) = act a (L p)) (hL' : ∀ a p, L' (a • p) = act a (L' p))
     (h : ∀ m, L (BC ((1 : A) ⊗ₜ[R] m)) = L' (BC ((1 : A) ⊗ₜ[R] m))) (p : P) : L p = L' p := by
   obtain ⟨t, rfl⟩ := hBC p
-  induction t using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero, map_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul a m =>
     have e : a ⊗ₜ[R] m = a • ((1 : A) ⊗ₜ[R] m) := by
       rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
@@ -69,7 +68,8 @@ theorem pointEval_sourceComparison_chartSection (V : Space.SmallEtale C S hS G.a
       BigFppfOver.toScheme C S hS).obj V)) (A : Space.AffineEtale C S hS G.objects.obj)
     (g : (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj A.obj)
-    (hg : V.1.hom ≫ G.source.hom = yoneda.map g ≫ A.obj.1.hom) (x : M.F.obj.val.obj (op A.obj)) :
+    (hg : V.obj.hom ≫ G.source.hom = yoneda.map g ≫
+        A.obj.obj.hom) (x : M.F.obj.val.obj (op A.obj)) :
     pointEval G M (affineArrowChartPoint G V hV)
         ((quotientStackSourceComparison G (quotientStackModuleOfGroupoid G M)).val.app (op V)
           (Space.modulePullbackChartSection C S hS G.source _ ⟨V, A.obj, g, hg⟩
@@ -119,8 +119,8 @@ theorem pointEval_sourceComparison_chartSection (V : Space.SmallEtale C S hS G.a
 /-- A function on a chart `V` of `R`, read on the identity chart of `V`. -/
 def arrowSelfScalar (V : Space.SmallEtale C S hS G.arrows.obj)
     (r : Space.chartRing C S hS G.arrows.obj G.arrows.property V) :
-    Space.chartRing C S hS (Space.yonedaSpace C S hS (arrowChartPoint G V).base).1
-      (Space.yonedaSpace C S hS (arrowChartPoint G V).base).2
+    Space.chartRing C S hS (Space.yonedaSpace C S hS (arrowChartPoint G V).base).obj
+      (Space.yonedaSpace C S hS (arrowChartPoint G V).base).property
       (Space.selfChart C S hS (arrowChartPoint G V).base) := r
 
 /-- A function on an affine chart `V` of `R`, read on the affine point `(V, s ∘ v)`. -/
@@ -249,7 +249,7 @@ theorem pointEval_sourceComparison (V : Space.SmallEtale C S hS G.arrows.obj)
       BigFppfOver.toScheme C S hS).obj V)) (A : Space.AffineEtale C S hS G.objects.obj)
     (g : (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj A.obj)
-    (hg : V.1.hom ≫ G.source.hom = yoneda.map g ≫ A.obj.1.hom)
+    (hg : V.obj.hom ≫ G.source.hom = yoneda.map g ≫ A.obj.obj.hom)
     (z : ((Space.modulePullback C S hS G.source).obj M.F.obj).val.obj (op V)) :
     sourceComparisonEval G M V hV z = arrowChartRestrict G M V z := by
   let := Space.chartDiagramAlgebra C S hS G.source ⟨V, A.obj, g, hg⟩

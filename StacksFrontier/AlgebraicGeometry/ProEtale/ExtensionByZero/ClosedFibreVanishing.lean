@@ -434,7 +434,7 @@ private lemma isZero_sheafPullback_obj_of_refinably_no_costructured_arrows
       obtain ⟨R, hR, hle, hNo⟩ := hRefine S hS
       have hsep := ((isSheaf_iff_isSheaf_of_type K
         (H.obj ⋙ forget AddCommGrpCat.{v})).1
-          ((sheafCompose K (forget AddCommGrpCat.{v})).obj H).2).isSeparated
+          ((sheafCompose K (forget AddCommGrpCat.{v})).obj H).property).isSeparated
             (Sieve.generate R) hR
       apply hsep.ext
       intro Z f hf
@@ -483,14 +483,14 @@ private lemma exists_no_arrow_refinement_of_proetale_cover
   let : Finite J := Finite.of_injective Subtype.val Subtype.val_injective
   let B' : Scheme.AffineCover @WeaklyEtale V.left := {
     I₀ := J
-    X := fun k => B.X k.1
-    f := fun k => B.f k.1
+    X := fun k => B.X k.val
+    f := fun k => B.f k.val
     idx := fun x => ⟨B.idx x, ⟨Classical.choose (B.covers x)⟩⟩
     covers := by
       intro x
       obtain ⟨w, hw⟩ := B.covers x
       exact ⟨w, hw⟩
-    map_prop := fun k => B.map_prop k.1
+    map_prop := fun k => B.map_prop k.val
   }
   let W (k : J) : X.ProEt := by
     let : WeaklyEtale (B'.f k) := B'.map_prop k
@@ -541,7 +541,7 @@ private lemma exists_no_arrow_refinement_of_proetale_cover
   have hle : Sieve.generate R' ≤ S := by
     rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
     intro k
-    obtain ⟨a, l, hfac⟩ := hBfact k.1
+    obtain ⟨a, l, hfac⟩ := hBfact k.val
     let Aobj : X.ProEt := by
       let : WeaklyEtale (A.f a) := A.map_prop a
       exact Scheme.ProEt.mk (A.f a ≫ V.hom)
@@ -570,7 +570,7 @@ private lemma exists_no_arrow_refinement_of_proetale_cover
     have hfacU' : Acover.f uidx = g₀ ≫ r.left := liftData.fac
     let gToT : Uobj ⟶ T₀ := MorphismProperty.Over.homMk
       (P := @WeaklyEtale) (Q := ⊤) g₀ (by
-        have hrw : r.left ≫ V.hom = T₀.hom := by simpa using r.w
+        have hrw : r.left ≫ V.hom = T₀.hom := r.w.trans (by simp [T₀])
         calc
           g₀ ≫ T₀.hom = g₀ ≫ (r.left ≫ V.hom) :=
             congrArg (fun f => g₀ ≫ f) hrw.symm
@@ -610,7 +610,7 @@ private lemma exists_no_arrow_refinement_of_proetale_cover
     intro w
     change ∃ z : (pullback (B'.f k ≫ V.hom) i : Scheme.{u}),
       Specializes w ((pullback.fst (B'.f k ≫ V.hom) i).base z)
-    exact hBW k.1 w
+    exact hBW k.val w
   exact isEmpty_costructuredArrow_of_specializing_closed_fibre j i hdisjoint
     hWk k.property
 

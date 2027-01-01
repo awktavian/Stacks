@@ -143,7 +143,7 @@ theorem mono_rel : Mono (rel hC) := by
   have : Unramified ρ := unramified_rel_left hC
   have hmono : Mono ρ := by
     refine mono_of_unramified_of_injective_geometricPoints ρ B.aleph0_lt_cutoff
-      (Scheme.size_pullback_lt _ _ (R hC).left.2 (R hC).left.2) ?_
+      (Scheme.size_pullback_lt _ _ (R hC).left.property (R hC).left.property) ?_
     intro k _ _ hk a b hab
     have hs : a ≫ (BigFppfOver.toScheme B S hS).map (sR hC) =
         b ≫ (BigFppfOver.toScheme B S hS).map (sR hC) := by
@@ -403,29 +403,27 @@ theorem isPreEquivalenceRelation_rel : IsPreEquivalenceRelation (rel hC) := by
     have hl₂ : l ≫ (BigFppfOver.toScheme B S hS).map (q₂ hC) =
         (r'.left : T.left ⟶ (BigFppfOver.toScheme B S hS).obj (R hC)) := hQ.lift_snd _ _ _
     refine ⟨Over.homMk (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ?_, ?_, ?_⟩
-    · show (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫ B.inclusion.map (R hC).hom = _
+    · change (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫ B.inclusion.map (R hC).hom = _
       calc (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫ B.inclusion.map (R hC).hom
           = l ≫ B.inclusion.map (Q hC).hom := by
             rw [Category.assoc, BigFppfOver.toScheme_map_comp_hom]
         _ = (l ≫ (BigFppfOver.toScheme B S hS).map (q₁ hC)) ≫ B.inclusion.map (R hC).hom := by
             rw [Category.assoc, BigFppfOver.toScheme_map_comp_hom]
         _ = (r.left : T.left ⟶ (BigFppfOver.toScheme B S hS).obj (R hC)) ≫
-            B.inclusion.map (R hC).hom := by rw [hl₁]; exact rfl
+            B.inclusion.map (R hC).hom := by rw [hl₁]
         _ = T.hom := Over.w r
     · rw [ht, ← h₁]
       apply Over.OverMorphism.ext
-      show (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫
+      change (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫
         (BigFppfOver.toScheme B S hS).map (sR hC) = (r.left : T.left ⟶
           (BigFppfOver.toScheme B S hS).obj (R hC)) ≫ (BigFppfOver.toScheme B S hS).map (sR hC)
       rw [Category.assoc, ← Functor.map_comp, compR_sR, Functor.map_comp, ← Category.assoc, hl₁]
-      exact rfl
     · rw [hs, ← h₂']
       apply Over.OverMorphism.ext
-      show (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫
+      change (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫
         (BigFppfOver.toScheme B S hS).map (tR hC) = (r'.left : T.left ⟶
           (BigFppfOver.toScheme B S hS).obj (R hC)) ≫ (BigFppfOver.toScheme B S hS).map (tR hC)
       rw [Category.assoc, ← Functor.map_comp, compR_tR, Functor.map_comp, ← Category.assoc, hl₂]
-      exact rfl
 
 /-- **`∐ N i j ⇉ ∐ M i` is an étale equivalence relation** (the claim in the proof of
 Stacks 0DUT). -/

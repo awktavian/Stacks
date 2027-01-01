@@ -54,6 +54,16 @@ and direct images are available on both sides:
 * [Stacks Project, Tag 073M](https://stacks.math.columbia.edu/tag/073M)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_of_univLE
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_of_univLE
+
+attribute [local instance] AlgebraicGeometry.Stack.liftedAffineEtaleHom_fsharp_isIso
+
 @[expose] public noncomputable section
 
 open CategoryTheory

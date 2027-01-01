@@ -184,9 +184,9 @@ theorem invertibleCurveDegree_tensorSheaf_eq_add_of_devissage [IsCurve k f] [IsP
     (hunit : ∀ m,
       FiniteDimensional k (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) m))
     (hdim : topologicalKrullDim X ≤ 1) (M N : X.Modules)
-    (hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M)
-    (hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N)
-    (hMN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    (hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M)
+    (hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N)
+    (hMN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.toRingedSpace.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.toRingedSpace.presheaf)
           (forget₂ CommRingCat RingCat)
@@ -248,7 +248,7 @@ theorem invertibleCurveDegree_tensorPower_eq_mul_of_devissage [IsCurve k f] [IsP
     (hunit : ∀ m,
       FiniteDimensional k (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) m))
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (n : ℤ) :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (n : ℤ) :
     @invertibleCurveDegree k _ X f _ hdim
         (tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L n)
@@ -284,7 +284,7 @@ theorem invertibleCurveDegree_pos_of_isAmple_of_devissage [IsCurve k f] [IsPrope
     (hunit : ∀ m,
       FiniteDimensional k (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) m))
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hpos : ∀ n : ℕ, 1 ≤ n → ∀ s : (tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
         (∃ x : X, x ∈ nonvanishingLocus (X := X.toLocallyRingedSpace.toRingedSpace)

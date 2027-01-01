@@ -39,8 +39,8 @@ scheme are, by `AlgebraicGeometry.Space.chartRestrictionSheaf_obj` and on the no
 of the module over the chart `⊤` cuts out, with the universe of the sections raised; that chart
 is the chart itself by `AlgebraicGeometry.Space.isIso_chartOpensTopHom`, and the universe lift is
 undone by `AddEquiv.ulift`. -/
-noncomputable def chartRestrictionSheafTopSectionsEquiv (M : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) :
+noncomputable def chartRestrictionSheafTopSectionsEquiv (M : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) :
     (M.val.obj (op A) : Type u) ≃+ (Γ(chartRestrictionSheaf B S hS X M A, ⊤) : Type u) :=
   (M.val.presheaf.mapIso
       (asIso (chartOpensTopHom B S hS X A)).op).addCommGroupIsoToAddEquiv.trans
@@ -63,9 +63,9 @@ inverse image of Stacks 03LW only for a *quasi-coherent* module and through
 `AlgebraicGeometry.Space.restrictToChartBaseChangeIso`, whereas the sections over a chart are
 plain evaluation of a presheaf.  It is what the restriction map of the backward functor of
 Stacks 06WT is built from; see the implementation notes. -/
-noncomputable def restrictToChartTopSectionsEquiv (M : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) :
-    (Γ(restrictToChart B S hS X.2 M A, ⊤) : Type u) ≃+ (M.val.obj (op A) : Type u) :=
+noncomputable def restrictToChartTopSectionsEquiv (M : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) :
+    (Γ(restrictToChart B S hS X.property M A, ⊤) : Type u) ≃+ (M.val.obj (op A) : Type u) :=
   ((moduleGlobalSections (chartScheme A)).mapIso
         (restrictToChartIsoChartRestrictionSheaf B S hS X M A)).toLinearEquiv.toAddEquiv.trans
     (chartRestrictionSheafTopSectionsEquiv B S hS X M A).symm

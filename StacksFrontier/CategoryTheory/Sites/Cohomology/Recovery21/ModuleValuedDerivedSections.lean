@@ -197,12 +197,7 @@ private theorem rightDerivedCompIso_app
           G).inv
   simp only [Category.comp_id]
   with_unfolding_all
-    exact (congrArg (fun z =>
-          ((((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
-            (injectiveResolution X).cocomplex).sc p).mapHomologyIso G).inv ≫ z)
-        (Category.comp_id (HomologicalComplex.homologyMap
-          (((F ⋙ G).mapHomologicalComplex (ComplexShape.up ℕ)).map φ) p))).trans
-      (ShortComplex.mapHomologyIso_inv_naturality
+    exact (ShortComplex.mapHomologyIso_inv_naturality
         ((HomologicalComplex.shortComplexFunctor B (ComplexShape.up ℕ) p).map
           ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map φ)) G).symm
 

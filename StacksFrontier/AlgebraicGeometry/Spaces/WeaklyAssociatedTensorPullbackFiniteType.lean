@@ -96,6 +96,9 @@ exist, so the chart descent below lives there too.
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory MonoidalCategory
@@ -137,18 +140,19 @@ assassin `WeakAss_{X/Y}(F)` and its image is weakly associated to `G`.
 Flatness is read as `AlgebraicGeometry.Space.IsFlatOverAtPoint`, the pointwise form of
 Stacks 05VV, which is the shape in which the source hypothesises it. -/
 noncomputable abbrev IsBourbakiFormulaAtFlatPoints (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2) : Prop :=
-  ∀ x : points B S hS X.1, IsFlatOverAtPoint B S hS X.2 f.hom F x →
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj
+        Y.property) : Prop :=
+  ∀ x : points B S hS X.obj, IsFlatOverAtPoint B S hS X.property f.hom F x →
     (IsWeaklyAssociatedPoint B S hS X (F ⊗ (modulePullback B S hS f).obj G) x ↔
       (IsRelativeWeaklyAssociatedPoint B S hS f F x ∧
-        IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.1 f.hom x)))
+        IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.obj f.hom x)))
 
 /-- **The pointwise formula of Stacks 0CVK holds under the hypotheses of Stacks 0CVL.** This is
 `AlgebraicGeometry.Space.isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_finiteType`, whose
 right-hand side differs from the one here only in the order of its two conjuncts. -/
 theorem isBourbakiFormulaAtFlatPoints_of_finiteType (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     [F.IsQuasicoherentOnSite] [F.IsFiniteType] [G.IsQuasicoherentOnSite] :
     IsBourbakiFormulaAtFlatPoints B S hS f F G := fun x hx =>
   (isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_finiteType B S hS f hf F G x hx).trans
@@ -164,18 +168,18 @@ The chart formula `hchart` is asked only where `F` is flat over `Y`, as Stacks 0
 flatness being read at the image point in `|X|`, which is where the library's Stacks 05VV
 predicate for `F` is stated. -/
 theorem isBourbakiFormulaAtFlatPoints_of_chart (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (hsurj : Function.Surjective (pointsMap B S hS X'.1 φ.hom))
-    (hchart : ∀ x : points B S hS X'.1,
-      IsFlatOverAtPoint B S hS X.2 f.hom F (pointsMap B S hS X'.1 φ.hom x) →
+    (hsurj : Function.Surjective (pointsMap B S hS X'.obj φ.hom))
+    (hchart : ∀ x : points B S hS X'.obj,
+      IsFlatOverAtPoint B S hS X.property f.hom F (pointsMap B S hS X'.obj φ.hom x) →
         (IsWeaklyAssociatedPoint B S hS X'
             ((modulePullback B S hS φ).obj F ⊗
               (modulePullback B S hS (φ ≫ f)).obj G) x ↔
           (IsRelativeWeaklyAssociatedPoint B S hS (φ ≫ f)
               ((modulePullback B S hS φ).obj F) x ∧
             IsWeaklyAssociatedPoint B S hS Y G
-              (pointsMap B S hS X'.1 (φ ≫ f).hom x)))) :
+              (pointsMap B S hS X'.obj (φ ≫ f).hom x)))) :
     IsBourbakiFormulaAtFlatPoints B S hS f F G := by
   intro x hx
   obtain ⟨y, rfl⟩ := hsurj x
@@ -208,14 +212,14 @@ every binder of this theorem is one of them, namely f locally of finite type, F 
 quasi-coherent of finite type, G quasi-coherent, and F flat over Y"]
 theorem weaklyAssociatedPoints_tensor_modulePullback_eq_inter_preimage (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     [F.IsQuasicoherentOnSite] [F.IsFiniteType] [G.IsQuasicoherentOnSite]
-    (hF : IsFlatOver B S hS X.2 f.hom F) :
+    (hF : IsFlatOver B S hS X.property f.hom F) :
     weaklyAssociatedPoints B S hS X (F ⊗ (modulePullback B S hS f).obj G) =
       relativeWeaklyAssociatedPoints B S hS f F ∩
-        pointsMap B S hS X.1 f.hom ⁻¹' weaklyAssociatedPoints B S hS Y G :=
+        pointsMap B S hS X.obj f.hom ⁻¹' weaklyAssociatedPoints B S hS Y G :=
   Set.ext fun x ↦ isBourbakiFormulaAtFlatPoints_of_finiteType B S hS f hf F G x
-    (isFlatOverAtPoint_forall_of_isFlatOver B S hS X.2 Y.2 f.hom F hF x)
+    (isFlatOverAtPoint_forall_of_isFlatOver B S hS X.property Y.property f.hom F hF x)
 
 end AlgebraicGeometry.Space
 

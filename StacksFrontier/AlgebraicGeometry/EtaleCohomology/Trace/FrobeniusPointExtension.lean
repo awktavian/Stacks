@@ -176,10 +176,10 @@ variable (B : BigEtaleSite.{u}) {X X' : B.Scheme} (g : X' ⟶ X) {ℓ : ℕ} [Fa
 with finite residue field over `x = g(y)`, with `#κ(y) = #κ(x) ^ (e + 1)`, then
 `Tr(π_y | (g⁻¹F)_ȳ ⊗ ℚ_ℓ) = Tr(π_x ^ (e + 1) | F_x̄ ⊗ ℚ_ℓ)`. -/
 theorem LAdicSheaf.trace_rationalStalkFrobenius_inverseImage (F : LAdicSheaf.{u, u + 1} B X ℓ)
-    (y : X'.1) (hy : Finite (X'.1.residueField y))
-    (hx : Finite (X.1.residueField ((B.inclusion.map g).base y))) (e : ℕ)
-    (he : Nat.card (X'.1.residueField y) =
-      Nat.card (X.1.residueField ((B.inclusion.map g).base y)) ^ (e + 1)) :
+    (y : X'.obj) (hy : Finite (X'.obj.residueField y))
+    (hx : Finite (X.obj.residueField ((B.inclusion.map g).base y))) (e : ℕ)
+    (he : Nat.card (X'.obj.residueField y) =
+      Nat.card (X.obj.residueField ((B.inclusion.map g).base y)) ^ (e + 1)) :
     LinearMap.trace (Padic ℓ) _
         (LAdicSheaf.rationalStalkFrobenius B X' ℓ (LAdicSheaf.inverseImage g F) y hy) =
       LinearMap.trace (Padic ℓ) _
@@ -189,9 +189,9 @@ theorem LAdicSheaf.trace_rationalStalkFrobenius_inverseImage (F : LAdicSheaf.{u,
   have : Finite ((B.inclusion.obj X').residueField y) := hy
   have : Finite ((B.inclusion.obj X).residueField ((B.inclusion.map g).base y)) := hx
   change LinearMap.trace (Padic ℓ) _ (LAdicSheaf.rationalStalkEnd B X' ℓ
-      (LAdicSheaf.inverseImage g F) (frobeniusPointHom X'.1 y)) =
+      (LAdicSheaf.inverseImage g F) (frobeniusPointHom X'.obj y)) =
     LinearMap.trace (Padic ℓ) _ (LAdicSheaf.rationalStalkEnd B X ℓ F
-      (frobeniusPointHom X.1 ((B.inclusion.map g).base y)) ^ (e + 1))
+      (frobeniusPointHom X.obj ((B.inclusion.map g).base y)) ^ (e + 1))
   rw [trace_inverseImage_rationalStalkEnd, ← LAdicSheaf.rationalStalkEnd_iterate]
   exact LAdicSheaf.trace_rationalStalkEnd_eq_of_comm B X ℓ F
     (residueClosurePointHom (B.inclusion.map g) y) _ _

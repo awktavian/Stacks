@@ -71,9 +71,6 @@ of `M` along an arrow between objects over affine schemes, bijective by quasi-co
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u w
 
 /-- Additive maps out of a tensor product agreeing on pure tensors are equal. -/
@@ -81,8 +78,7 @@ private theorem addMonoidHom_ext_tmul {R M N P : Type*} [CommSemiring R] [AddCom
     [AddCommMonoid N] [AddCommMonoid P] [Module R M] [Module R N] {f g : TensorProduct R M N →+ P}
     (h : ∀ m n, f (m ⊗ₜ n) = g (m ⊗ₜ n)) : f = g := by
   ext z
-  induction z using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul m n => exact h m n
   | add z z' hz hz' => rw [map_add, map_add, hz, hz']
 
@@ -128,7 +124,7 @@ variable (M : Stack.fppfModules B S hS 𝒳) {y : 𝒳.val.val.obj}
 
 /-- The objectwise tensor product `M(y) ⊗_{𝒪(y)} (g_*𝒪_𝒰)(y)`, for the canonical direct image. -/
 abbrev projectionSections (y : 𝒳.val.val.obj) :=
-  (PresheafOfModules.Monoidal.tensorObj
+  (PresheafOfModulesOfCommRing.Monoidal.tensorObj
     (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
     M.val ((ranDirectImage g).obj (SheafOfModules.unit _)).val).obj (op y)
 
@@ -324,12 +320,12 @@ theorem ranπ_projectionMapApp
 theorem projectionLeg_map {y' : 𝒳.val.val.obj} (k : op y ⟶ op y')
     (j : StructuredArrow (op y') (CatFiberedInGroupoids.homFunctor g.hom).op)
     (z : projectionSections g M y) :
-    projectionLeg M j ((PresheafOfModules.Monoidal.tensorObj
+    projectionLeg M j ((PresheafOfModulesOfCommRing.Monoidal.tensorObj
       (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
       M.val ((ranDirectImage g).obj (SheafOfModules.unit _)).val).map k z) =
         projectionLeg M ((StructuredArrow.map k).obj j) z := by
   refine DFunLike.congr_fun (addMonoidHom_ext_tmul (f := (projectionLeg M j).comp
-    ((PresheafOfModules.Monoidal.tensorObj
+    ((PresheafOfModulesOfCommRing.Monoidal.tensorObj
       (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
       M.val ((ranDirectImage g).obj (SheafOfModules.unit _)).val).map k).hom.toAddMonoidHom)
     (g := projectionLeg M ((StructuredArrow.map k).obj j)) fun m s => ?_) z
@@ -354,7 +350,9 @@ theorem projectionLeg_smul
     projectionLeg M j (r • z) = ((FibredSite.ringStructureSheafCore B S hS 𝒳.val.val.p
         𝒳.val.isFiberedInGroupoids .fppf).obj.map j.hom).hom r • projectionLeg M j z := by
   refine DFunLike.congr_fun (addMonoidHom_ext_tmul
-    (f := (projectionLeg M j).comp (DistribSMul.toAddMonoidHom _ r))
+    (f := (projectionLeg M j).comp (DistribSMul.toAddMonoidHom _
+      (show ((FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
+        .fppf).obj.obj (op y) : Type _) from r)))
     (g := (DistribSMul.toAddMonoidHom _ (((FibredSite.ringStructureSheafCore B S hS
       𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj.map j.hom).hom r)).comp
         (projectionLeg M j)) fun m s => ?_) z
@@ -404,7 +402,7 @@ variable (M : Stack.fppfModules B S hS 𝒳)
 /-- **The projection map `M ⊗ g_*𝒪_𝒰 ⟶ g_*g^*M` of presheaves of modules**, from the objectwise
 tensor product: on sections over `y`, `m ⊗ s ↦ (s_j · m|_{g x})_j`. -/
 def projectionPresheafMap :
-    PresheafOfModules.Monoidal.tensorObj
+    PresheafOfModulesOfCommRing.Monoidal.tensorObj
       (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
       M.val ((ranDirectImage g).obj (SheafOfModules.unit _)).val ⟶
     ((ranDirectImage g).obj ((fppfModulesPullback B S hS g).obj M)).val :=
@@ -471,7 +469,7 @@ theorem ranπ_pullback_projectionMapApp {y : 𝒳.val.val.obj}
 
 /-- The projection map of presheaves of modules is natural in `M`. -/
 theorem projectionPresheafMap_naturality {M M' : Stack.fppfModules B S hS 𝒳} (φ : M ⟶ M') :
-    PresheafOfModules.Monoidal.tensorHom
+    PresheafOfModulesOfCommRing.Monoidal.tensorHom
         (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
         φ.val (𝟙 ((ranDirectImage g).obj (SheafOfModules.unit _)).val) ≫
       projectionPresheafMap g M' =
@@ -600,9 +598,32 @@ attribute [local instance] hasSheafCompose_forget_ringCat
 attribute [local instance] fppfModulesMonoidal fppfModulesBraided fppfModulesSymmetric
 attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModules
 
-/-- The sheafification adjunction of presheaves of modules on the fppf site of `𝒳`. -/
-local notation "𝔰" => Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction
-  (fppfStructurePresheaf B S hS 𝒳) (fppfStructurePresheaf_isSheaf B S hS 𝒳)
+/-- The sheafification adjunction of presheaves of modules on the fppf site of `𝒳`: the sealed
+sheafification `Stacks.SheafOfModules.Tensor.sheafification` building the tensor product sheaf,
+left adjoint to the forgetful functor. -/
+local notation "𝔰" => Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+  (fppfStructureCommRingSheaf B S hS 𝒳)
+
+open Stacks.SheafOfModules.Tensor in
+/-- On sections, the unit of the sealed sheafification into the underlying presheaf is bijective
+as soon as Mathlib's sheafification unit is: the two differ by the comparison
+`Stacks.SheafOfModules.Tensor.sheafificationIso`. -/
+private theorem bijective_unit_app_of_bijective
+    (P : PresheafOfModules.{u} (ringSheaf (fppfStructureCommRingSheaf B S hS 𝒳)).obj)
+    {y : 𝒳.val.val.obj}
+    (h : Function.Bijective (((PresheafOfModules.sheafificationAdjunction
+      (𝟙 (ringSheaf (fppfStructureCommRingSheaf B S hS 𝒳)).obj)).unit.app P).app (op y))) :
+    Function.Bijective (((𝔰).unit.app P).app (op y)) := by
+  have e : ⇑(((𝔰).unit.app P).app (op y)) =
+      ⇑((((sheafificationIso (fppfStructureCommRingSheaf B S hS 𝒳)).hom.app P).val.app (op y))) ∘
+        ⇑(((PresheafOfModules.sheafificationAdjunction
+          (𝟙 (ringSheaf (fppfStructureCommRingSheaf B S hS 𝒳)).obj)).unit.app P).app (op y)) :=
+    funext fun x ↦ (sheafificationForgetAdjunction_unit_app_app_apply _ P (op y) x).trans
+      (PresheafOfModules.hom_congr_apply' (unit_comp_sheafificationIso_hom_app _ P) (op y) x).symm
+  rw [e]
+  exact (ConcreteCategory.bijective_of_isIso ((PresheafOfModules.evaluation _ (op y)).mapIso
+    ((SheafOfModules.forget _).mapIso ((sheafificationIso (fppfStructureCommRingSheaf B S hS 𝒳)).app
+      P))).hom).comp h
 
 variable (M : Stack.fppfModules B S hS 𝒳)
 
@@ -667,10 +688,9 @@ the objectwise tensor product of the quasi-coherent modules `M` and `g_*𝒪_�
 theorem isIso_projectionMapRan (hg : IsAffineHom B S hS g) (M : quasicoherentModules B S hS 𝒳) :
     IsIso (projectionMapRan g M.obj) := by
   refine isIso_of_bijective_app_of_isAffine 𝒳 _ (fun y hy => ?_)
-  have h2 : (𝔰).unit.app _ ≫ (SheafOfModules.forget _ ⋙
-      PresheafOfModules.restrictScalars _).map (projectionMapRan g M.obj) =
-        projectionPresheafMap g M.obj :=
-    ((𝔰).homEquiv_unit (f := projectionMapRan g M.obj)).symm.trans (Equiv.apply_symm_apply _ _)
+  have h2 : (𝔰).unit.app _ ≫ (SheafOfModules.forget _).map (projectionMapRan g M.obj) =
+      projectionPresheafMap g M.obj :=
+    ((𝔰).homEquiv_unit _ _ _).symm.trans (Equiv.apply_symm_apply _ _)
   have hO : ((ranDirectImage g).obj (SheafOfModules.unit _)).IsQuasicoherentOnSite :=
     SheafOfModules.IsQuasicoherentOnSite.of_iso ((𝔦).app (SheafOfModules.unit _))
       (isQuasicoherentOnSite_fppfModulesPushforward_of_isAffineHom B S hS g hg
@@ -680,7 +700,7 @@ theorem isIso_projectionMapRan (hg : IsAffineHom B S hS g) (M : quasicoherentMod
     (fun φ hz hx _ => FibredSite.isIso_restrictionBaseChange_of_isQuasicoherentOnSite M.obj
       M.property φ hz hx)
     (fun φ hz hx _ => FibredSite.isIso_restrictionBaseChange_of_isQuasicoherentOnSite _ hO φ hz hx)
-    hy
+    hy |> bijective_unit_app_of_bijective _
   have hb : Function.Bijective ((projectionPresheafMap g M.obj).app (op y)) :=
     bijective_projectionMapApp hg M hy
   rw [← h2] at hb

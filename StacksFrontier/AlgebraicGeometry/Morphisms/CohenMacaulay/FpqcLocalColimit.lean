@@ -234,7 +234,8 @@ public theorem isColimit_of_fpqc {J : Type v} [Category.{w} J]
               (eqToHom e ≫ s.ι.app (c.toCostructuredArrow.obj j).left) :=
           localDesc_fac c s (f i₀) (Classical.choice (hlocal i₀)) j
     have hdom : c.ι.app j = eqToHom e.symm ≫ d.hom := by cat_disch
-    cat_disch
+    rw [hdom, Category.assoc, hdesc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+    rfl
   · intro s m hm
     apply E.hom_ext
     intro i

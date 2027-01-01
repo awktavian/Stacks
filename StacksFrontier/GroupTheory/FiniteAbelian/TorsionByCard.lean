@@ -169,8 +169,8 @@ noncomputable def torsionByMulAddEquivProd {a b : ℕ} (hab : a.Coprime b) :
         rw [smul_smul, show (b : ℤ) * (u * a) = u * (a * b) by ring, mul_smul, hab' x,
           smul_zero])⟩)
     invFun := fun y => ⟨(y.1 : G) + y.2, mem_torsionBy_iff_zsmul.2 (by
-        have h1 := mem_torsionBy_iff_zsmul.1 y.1.2
-        have h2 := mem_torsionBy_iff_zsmul.1 y.2.2
+        have h1 := mem_torsionBy_iff_zsmul.1 y.1.property
+        have h2 := mem_torsionBy_iff_zsmul.1 y.2.property
         push_cast
         rw [smul_add, mul_smul, smul_comm (a : ℤ) (b : ℤ) (y.1 : G), h1, smul_zero, zero_add,
           mul_smul, h2, smul_zero])⟩
@@ -179,8 +179,8 @@ noncomputable def torsionByMulAddEquivProd {a b : ℕ} (hab : a.Coprime b) :
       simp only
       rw [← add_smul, add_comm, huv', one_smul]
     right_inv := fun y => by
-      have h1 := mem_torsionBy_iff_zsmul.1 y.1.2
-      have h2 := mem_torsionBy_iff_zsmul.1 y.2.2
+      have h1 := mem_torsionBy_iff_zsmul.1 y.1.property
+      have h2 := mem_torsionBy_iff_zsmul.1 y.2.property
       have e1 : (v * b) • ((y.1 : G) + y.2) = y.1 := by
         rw [smul_add, mul_smul (v : ℤ) (b : ℤ) (y.2 : G), h2, smul_zero, add_zero,
           show v * (b : ℤ) = 1 - u * a by rw [← huv']; ring, sub_smul, one_smul,
@@ -201,11 +201,11 @@ theorem natCard_torsionBy_torsionBy_of_dvd {d n : ℕ} (hdn : d ∣ n) :
       invFun := fun y => ⟨⟨y, ?_⟩, ?_⟩
       left_inv := fun x => rfl
       right_inv := fun y => rfl }
-  · exact mem_torsionBy_iff_zsmul.2 (congrArg Subtype.val (mem_torsionBy_iff_zsmul.1 x.2))
+  · exact mem_torsionBy_iff_zsmul.2 (congrArg Subtype.val (mem_torsionBy_iff_zsmul.1 x.property))
   · obtain ⟨e, rfl⟩ := hdn
-    have := mem_torsionBy_iff_zsmul.1 y.2
+    have := mem_torsionBy_iff_zsmul.1 y.property
     exact mem_torsionBy_iff_zsmul.2 (by push_cast; rw [mul_comm, mul_smul, this, smul_zero])
-  · exact mem_torsionBy_iff_zsmul.2 (Subtype.ext (mem_torsionBy_iff_zsmul.1 y.2))
+  · exact mem_torsionBy_iff_zsmul.2 (Subtype.ext (mem_torsionBy_iff_zsmul.1 y.property))
 
 /-- **Stacks Tag 03RP (7), the group-theoretic step.** If `n ≥ 1` and for every divisor `d` of
 `n` the subgroup `G[d]` has `d ^ r` elements, then `G[n] ≅ (ℤ/nℤ)^r`. -/
@@ -218,8 +218,8 @@ theorem nonempty_torsionBy_addEquiv_pi_zmod {r n : ℕ} (hn : 0 < n)
     have : Subsingleton (torsionBy G (1 : ℕ)) := by
       refine ⟨fun x y => ?_⟩
       ext
-      have hx := mem_torsionBy_iff_zsmul.1 x.2
-      have hy := mem_torsionBy_iff_zsmul.1 y.2
+      have hx := mem_torsionBy_iff_zsmul.1 x.property
+      have hy := mem_torsionBy_iff_zsmul.1 y.property
       simp only [Nat.cast_one, one_smul] at hx hy
       rw [hx, hy]
     have : Unique (torsionBy G (1 : ℕ)) := uniqueOfSubsingleton 0

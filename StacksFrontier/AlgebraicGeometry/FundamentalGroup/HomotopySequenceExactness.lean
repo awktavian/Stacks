@@ -90,7 +90,7 @@ theorem isIso_hom_of_nonempty_subsingleton_finiteEtaleFiber {B : Scheme.{u}} [Co
   have hstar : IsTerminal star := MorphismProperty.Over.mkIdTerminal _ _
   have : IsIso star.hom := inferInstanceAs (IsIso (𝟙 B))
   have : Subsingleton (F.obj star) :=
-    ⟨fun x y ↦ Subtype.ext ((cancel_mono star.hom).mp (x.2.trans y.2.symm))⟩
+    ⟨fun x y ↦ Subtype.ext ((cancel_mono star.hom).mp (x.property.trans y.property.symm))⟩
   let g : V ⟶ star := hstar.from V
   have : IsIso (F.map g) :=
     (isIso_iff_bijective (F.map g)).mpr
@@ -131,7 +131,7 @@ theorem isIso_steinComparison_of_section {W X S : Scheme.{u}} (f : X ⟶ S) [IsP
   let T := steinImage f hfp v
   let c : W ⟶ T.left := (v ≫ f).toNormalization
   have hc : c ≫ T.hom = v ≫ f :=
-    Stacks.SteinFactorization.toNormalization_fromNormalization (v ≫ f)
+    Scheme.Hom.toNormalization_fromNormalization (v ≫ f)
   let : GeometricallyConnected c :=
     Stacks.SteinFactorization.geometricallyConnected_toNormalization_of_isProper (v ≫ f)
   let : UniversallyClosed c :=
@@ -181,19 +181,19 @@ theorem isIso_steinComparison_of_section {W X S : Scheme.{u}} (f : X ⟶ S) [IsP
   have : Subsingleton Q :=
     geometricFiber_pair_subsingleton_of_section cs p σ hσ hcomponents.1 z
   have key : ∀ q : {x : z.source ⟶ W // x ≫ g = z.hom ≫ σ ≫ a ≫ g},
-      ∃ t : Q, t.1 ≫ a = q.1 := by
+      ∃ t : Q, t.val ≫ a = q.val := by
     intro q
-    have hq : q.1 ≫ g = z.hom ≫ σ ≫ a ≫ g := q.2
-    have hqv : q.1 ≫ v = z.hom ≫ j := by
+    have hq : q.val ≫ g = z.hom ≫ σ ≫ a ≫ g := q.property
+    have hqv : q.val ≫ v = z.hom ≫ j := by
       have h := hq =≫ pullback.snd T.hom f
       simp only [Category.assoc, hgi] at h
       rw [h, show a ≫ v = p ≫ j from pullback.condition, ← Category.assoc σ, hσ,
         Category.id_comp]
-    refine ⟨⟨pullback.lift q.1 z.hom hqv, ?_, pullback.lift_snd _ _ _⟩,
+    refine ⟨⟨pullback.lift q.val z.hom hqv, ?_, pullback.lift_snd _ _ _⟩,
       pullback.lift_fst _ _ _⟩
     refine pullback.hom_ext ?_ ?_
     · simp only [Category.assoc, cs, pullback.lift_fst, pullback.lift_fst_assoc, a]
-      rw [← hgc, ← Category.assoc q.1, hq]
+      rw [← hgc, ← Category.assoc q.val, hq]
       simp [Category.assoc, a]
     · simp only [Category.assoc, cs, pullback.lift_snd, pullback.lift_snd_assoc, p]
       rw [← Category.assoc σ, hσ, Category.id_comp]

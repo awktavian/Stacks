@@ -75,14 +75,14 @@ lemma injective_reesAmbientLinearMap (n : ℤ) (hn : 0 ≤ n) (U : X.Opens) :
 /-- **Over an affine open the ambient sections of the degree-`n` piece are exactly the elements
 of the `n`-th power of the ideal.** -/
 lemma range_reesAmbientLinearMap (n : ℤ) (hn : 0 ≤ n) (U : X.affineOpens) :
-    LinearMap.range (reesAmbientLinearMap I n U.1) = I.ideal U ^ n.toNat := by
+    LinearMap.range (reesAmbientLinearMap I n U.val) = I.ideal U ^ n.toNat := by
   refine le_antisymm ?_ ?_
   · rintro x ⟨y, rfl⟩
     exact reesPieceAmbient_mem_affine I n hn U y
   · intro x hx
     refine ⟨(reesPieceAffineEquiv I n hn U).symm ⟨x, hx⟩, ?_⟩
     exact (reesPieceAffineEquiv_coe I n hn U _).symm.trans
-      (congrArg (fun b : ↥(I.ideal U ^ n.toNat) => (b : Γ(X, U.1)))
+      (congrArg (fun b : ↥(I.ideal U ^ n.toNat) => (b : Γ(X, U.val)))
         ((reesPieceAffineEquiv I n hn U).apply_symm_apply ⟨x, hx⟩))
 
 end Ambient
@@ -185,31 +185,32 @@ are the extension of `ℐ(U)ⁿ` along the map on functions, and the ambient sec
 `Φ` on the pullback of a section with ambient section `a` is the image of `a`; so every generator
 of the extension is hit, and the target is spanned by them. -/
 lemma surjective_reesPullbackComparisonLinear (n : ℤ) (hn : 0 ≤ n) (U : X.affineOpens)
-    (V : Z.affineOpens) (hVU : V.1 ≤ g ⁻¹ᵁ U.1) :
-    Function.Surjective (reesPullbackComparisonLinear g I n V.1) := by
+    (V : Z.affineOpens) (hVU : V.val ≤ g ⁻¹ᵁ U.val) :
+    Function.Surjective (reesPullbackComparisonLinear g I n V.val) := by
   intro t
-  have hmem : reesPieceAmbient (I.comap g) n V.1 t ∈
-      Ideal.map (g.appLE U.1 V.1 hVU).hom (I.ideal U ^ n.toNat) := by
+  have hmem : reesPieceAmbient (I.comap g) n V.val t ∈
+      Ideal.map (g.appLE U.val V.val hVU).hom (I.ideal U ^ n.toNat) := by
     have h := reesPieceAmbient_mem_affine (I.comap g) n hn V t
     rwa [Stacks.IdealSheaf.ideal_comap_appLE I g U V hVU, ← Ideal.map_pow] at h
   rw [Ideal.map, Ideal.span, Submodule.mem_span_set'] at hmem
   obtain ⟨k, c, y, hsum⟩ := hmem
-  have hlift : ∀ i : Fin k, ∃ x : Γ(Stacks.Conormal.reesModule I n, U.1),
-      (g.appLE U.1 V.1 hVU) (reesAmbientLinearMap I n U.1 x) = (y i : Γ(Z, V.1)) := by
+  have hlift : ∀ i : Fin k, ∃ x : Γ(Stacks.Conormal.reesModule I n, U.val),
+      (g.appLE U.val V.val hVU) (reesAmbientLinearMap I n U.val x) = (y i : Γ(Z, V.val)) := by
     intro i
-    obtain ⟨a, ha, hya⟩ := (y i).2
+    obtain ⟨a, ha, hya⟩ := (y i).property
     obtain ⟨x, hx⟩ := (range_reesAmbientLinearMap I n hn U).ge ha
     exact ⟨x, by rw [hx]; exact hya⟩
   choose x hx using hlift
   refine ⟨∑ i : Fin k, c i •
-    pullbackSectionΓ g (Stacks.Conormal.reesModule I n) U.1 V.1 hVU (x i), ?_⟩
-  refine injective_reesAmbientLinearMap (I.comap g) n hn V.1 ?_
-  have hgoal : reesAmbientLinearMap (I.comap g) n V.1 t = ∑ i : Fin k, c i • (y i : Γ(Z, V.1)) :=
+    pullbackSectionΓ g (Stacks.Conormal.reesModule I n) U.val V.val hVU (x i), ?_⟩
+  refine injective_reesAmbientLinearMap (I.comap g) n hn V.val ?_
+  have hgoal : reesAmbientLinearMap (I.comap g) n V.val t = ∑ i : Fin k,
+      c i • (y i : Γ(Z, V.val)) :=
     hsum.symm
-  rw [map_sum (reesPullbackComparisonLinear g I n V.1),
-    map_sum (reesAmbientLinearMap (I.comap g) n V.1), hgoal]
+  rw [map_sum (reesPullbackComparisonLinear g I n V.val),
+    map_sum (reesAmbientLinearMap (I.comap g) n V.val), hgoal]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_smul, map_smul, reesAmbientLinearMap_reesPullbackComparisonLinear g I n U.1 V.1 hVU,
+  rw [map_smul, map_smul, reesAmbientLinearMap_reesPullbackComparisonLinear g I n U.val V.val hVU,
     hx i]
 
 end Surjective

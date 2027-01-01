@@ -152,7 +152,7 @@ theorem unitHomEquiv_symm_app_apply
 /-! ### The forward half of part (4) -/
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-variable (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+variable (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
 
 /-- **The forward half of Stacks 0846 (4).**  If the zero scheme of a global section `s` of an
 invertible module `L` is an effective Cartier divisor, then `s` is a regular section.
@@ -169,11 +169,11 @@ theorem isRegularSection_of_isEffectiveCartierDivisor_zeroScheme
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
     (hD : IsEffectiveCartierDivisor B S hS X (zeroScheme B S hS X L s)) :
-    AlgebraicGeometry.IsRegularSection (structurePresheaf B S hS X.1)
+    AlgebraicGeometry.IsRegularSection (structurePresheaf B S hS X.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).property s := by
+        (smallEtaleRingedSite B S hS X.obj X.property).O).property s := by
   classical
-  let E := smallEtaleRingedSite B S hS X.1 X.2
+  let E := smallEtaleRingedSite B S hS X.obj X.property
   obtain ⟨Z, hZ⟩ :=
     exists_definingIdealAt_eq_sectionEvaluationIdealAt_of_isInvertible B S hS X L s hinv
   let Jd := definingIdealSheaf B S hS X (zeroScheme B S hS X L s)
@@ -186,7 +186,7 @@ theorem isRegularSection_of_isEffectiveCartierDivisor_zeroScheme
       (W : E.C) (_ : W ⟶ VL)
       (_ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf E.O).over W) ≅
         Jd.toSheafOfModules.over W),
-      IsAffine ((SmallEtale.toSchemes B S hS X.1).obj W).1 →
+      IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj W).obj →
       Function.Injective ((L.unitHomEquiv.symm s).val.app (op W)).hom := by
     intro VL eL W gL eIW hW
     obtain ⟨f, hf, hgenf⟩ := exists_isRegular_span_definingIdealAt_of_unitIso B S hS X
@@ -207,7 +207,7 @@ theorem isRegularSection_of_isEffectiveCartierDivisor_zeroScheme
     have hreg : IsRegular (eRL (s.eval (op W))) := by
       let : CommRing (ToType ((structureRingSheaf B S hS X).obj.obj (op W))) :=
         inferInstanceAs (CommRing
-          (ToType ((smallEtaleRingedSite B S hS X.1 X.2).O.obj.obj (op W))))
+          (ToType ((smallEtaleRingedSite B S hS X.obj X.property).O.obj.obj (op W))))
       exact isRegular_of_span_singleton_eq hf (hspan.symm.trans hgenf)
     have hsmul := (injective_smul_eval_iff_injective_mul_generator B S hS X L s W
       (eRL.symm 1) eRL.toLinearMap hb).2 hreg.right
@@ -237,7 +237,7 @@ theorem isRegularSection_of_isEffectiveCartierDivisor_zeroScheme
       iso_of_one_coproduct ((Stacks.SheafOfModules.Tensor.ringSheaf E.O).over (V i))
         (Jd.toSheafOfModules.over (V i)) (htriv i).choose
         (Classical.choice (htriv i).choose_spec)
-  show Mono (L.unitHomEquiv.symm s)
+  change Mono (L.unitHomEquiv.symm s)
   apply (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf E.O)).mono_of_mono_map
   apply PresheafOfModules.mono_of_injective
   intro U
@@ -247,7 +247,7 @@ theorem isRegularSection_of_isEffectiveCartierDivisor_zeroScheme
   obtain ⟨II, VI, fI, hcovI, htrivI⟩ := hRankI (VL i)
   refine module_injective_app_of_covering_family _ VI fI hcovI ?_
   intro j
-  obtain ⟨K, A, a, hcovA, hAff⟩ := affine_chart_cover B S hS X.1 (VI j)
+  obtain ⟨K, A, a, hcovA, hAff⟩ := affine_chart_cover B S hS X.obj (VI j)
   refine module_injective_app_of_covering_family _ A a hcovA ?_
   intro k
   exact key (VL i) (hisoL U.unop IL VL fL htrivL i) (A k) (a k ≫ fI j)
@@ -262,50 +262,52 @@ arbitrary sheaf of modules of rank one instead of the defining ideal sheaf of a 
 subspace. -/
 theorem exists_affine_chart_unitIso_of_isFiniteLocallyFreeOfRank_one
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hfree : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) M 1)
-    (x : points B S hS X.1) :
-    ∃ (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
-      (v : points B S hS (yoneda.obj V.1.left)),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) ∧
-      pointsMap B S hS (yoneda.obj V.1.left) V.1.hom v = x ∧
+    (hfree : RingedSite.IsFiniteLocallyFreeOfRank
+        (smallEtaleRingedSite B S hS X.obj X.property) M 1)
+    (x : points B S hS X.obj) :
+    ∃ (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
+      (v : points B S hS (yoneda.obj V.obj.left)),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) ∧
+      pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom v = x ∧
       Nonempty (SheafOfModules.unit
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O).over V) ≅ M.over V) := by
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over V) ≅ M.over V) := by
   set T := BigFppfOver.toScheme B S hS
-  obtain ⟨U₀, g₀, hsurj, hetale⟩ := X.2.exists_atlas
+  obtain ⟨U₀, g₀, hsurj, hetale⟩ := X.property.exists_atlas
   have hg₀ : IsEtale B S hS g₀ := isEtale_of_presheaf_etale B S hS hetale
-  set U : SmallEtale B S hS X.1 :=
+  set U : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk g₀, presheaf_etale_of_isEtale B S hS hg₀⟩
-  obtain ⟨p, hp⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U₀ g₀).1 hsurj x
+  obtain ⟨p, hp⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U₀
+      g₀).1 hsurj x
   obtain ⟨p, rfl⟩ := Quot.exists_rep p
   obtain ⟨I, V, k, hcov, hfreeV⟩ := hfree U
   obtain ⟨i, z', hz'⟩ := exists_index_schemePoint_of_sieve_mem B S hS X V k hcov
     (schemePoint B S hS U₀ p)
-  obtain ⟨V', ι, haff', w₀, hw₀⟩ := exists_affine_chart_at B S hS X.1 (V i) z'
+  obtain ⟨V', ι, haff', w₀, hw₀⟩ := exists_affine_chart_at B S hS X.obj (V i) z'
   obtain ⟨ιf, ⟨hcolim⟩⟩ := hfreeV i
-  set q := schemePointRepresentative B S hS V'.1.left w₀ with hqd
+  set q := schemePointRepresentative B S hS V'.obj.left w₀ with hqd
   have hw₀' : (T.map ι.hom.left) w₀ = z' := hw₀
   have hz : (T.map (ι.hom.left ≫ (k i).hom.left)) w₀ = schemePoint B S hS U₀ p := by
     rw [Functor.map_comp]
-    show (T.map (k i).hom.left) ((T.map ι.hom.left) w₀) = _
+    change (T.map (k i).hom.left) ((T.map ι.hom.left) w₀) = _
     rw [hw₀']
     exact hz'
   have hqm : pointsMap B S hS _ (yoneda.map (ι.hom.left ≫ (k i).hom.left))
       (q.class B S hS _) = p.class B S hS _ := by
     apply injective_pointsToScheme B S hS U₀
     rw [pointsToScheme_pointsMap]
-    show (T.map (ι.hom.left ≫ (k i).hom.left)) (schemePoint B S hS V'.1.left q) = _
+    change (T.map (ι.hom.left ≫ (k i).hom.left)) (schemePoint B S hS V'.obj.left q) = _
     rw [hqd]
     exact (congrArg (fun w => (T.map (ι.hom.left ≫ (k i).hom.left)) w)
-      (schemePointRepresentative_point B S hS V'.1.left w₀)).trans hz
-  have hm : V'.1.hom = yoneda.map (ι.hom.left ≫ (k i).hom.left) ≫ U.1.hom := by
+      (schemePointRepresentative_point B S hS V'.obj.left w₀)).trans hz
+  have hm : V'.obj.hom = yoneda.map (ι.hom.left ≫ (k i).hom.left) ≫ U.obj.hom := by
     rw [Functor.map_comp, Category.assoc, CostructuredArrow.w (k i).hom,
       CostructuredArrow.w ι.hom]
   refine ⟨V', q.class B S hS _, haff', ?_,
-    ⟨unitIsoRestrict (smallEtaleRingedSite B S hS X.1 X.2) _ ι
+    ⟨unitIsoRestrict (smallEtaleRingedSite B S hS X.obj X.property) _ ι
       (@asIso _ _ _ _ (ιf default) (Limits.isIso_cofan_inj_of_unique ιf hcolim))⟩⟩
-  have hstep : pointsMap B S hS _ V'.1.hom (q.class B S hS _) =
-      pointsMap B S hS _ U.1.hom
+  have hstep : pointsMap B S hS _ V'.obj.hom (q.class B S hS _) =
+      pointsMap B S hS _ U.obj.hom
         (pointsMap B S hS _ (yoneda.map (ι.hom.left ≫ (k i).hom.left))
           (q.class B S hS _)) :=
     congrArg (fun t => pointsMap B S hS _ t (q.class B S hS _)) hm
@@ -320,18 +322,19 @@ the section is injectivity of multiplication by `f`. -/
 theorem exists_isRegular_span_definingIdealAt_zeroScheme_of_unitIso
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (hs : AlgebraicGeometry.IsRegularSection (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property s)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (hV : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj V).1)
+    (hs : AlgebraicGeometry.IsRegularSection (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property s)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (hV : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj V).obj)
     (e : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).over V) ≅ L.over V) :
-    ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤),
+        (smallEtaleRingedSite B S hS X.obj X.property).O).over V) ≅ L.over V) :
+    ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤),
       IsRegular f ∧
         definingIdealAt B S hS X (zeroScheme B S hS X L s) (op V) = Ideal.span {f} := by
   obtain ⟨Z, hZ⟩ :=
     exists_definingIdealAt_eq_sectionEvaluationIdealAt_of_isInvertible B S hS X L s hinv
-  let E := smallEtaleRingedSite B S hS X.1 X.2
+  let E := smallEtaleRingedSite B S hS X.obj X.property
   let R := (Stacks.SheafOfModules.Tensor.ringSheaf E.O).obj.obj (op V)
   let : CommRing R := inferInstanceAs (CommRing (E.O.obj.obj (op V)))
   let eRL : L.val.obj (op V) ≃ₗ[R] R :=
@@ -354,8 +357,9 @@ scheme is cut out by a single nonzerodivisor, which is condition (4) of Stacks 0
 theorem isEffectiveCartierDivisor_zeroScheme_of_isRegularSection
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (hs : AlgebraicGeometry.IsRegularSection (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property s) :
+    (hs : AlgebraicGeometry.IsRegularSection (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property s) :
     IsEffectiveCartierDivisor B S hS X (zeroScheme B S hS X L s) := by
   refine isEffectiveCartierDivisor_of_hasEffectiveCartierEtalePullbacks B S hS X _
     (hasEffectiveCartierEtalePullbacks_of_pointwise_charts B S hS X _ fun x => ?_)
@@ -363,7 +367,7 @@ theorem isEffectiveCartierDivisor_zeroScheme_of_isRegularSection
     B S hS X L (isFiniteLocallyFreeOfRank_one_of_isInvertible B S hS X L hinv) x
   obtain ⟨f, hf, hgen⟩ :=
     exists_isRegular_span_definingIdealAt_zeroScheme_of_unitIso B S hS X L s hinv hs V haff e
-  exact ⟨V.1.left, V.1.hom, v, isEtale_of_presheaf_etale B S hS V.2, hv,
+  exact ⟨V.obj.left, V.obj.hom, v, isEtale_of_presheaf_etale B S hS V.property, hv,
     isSchemeEffectiveCartierPullback_of_isRegular_span B S hS X _ V haff f hf hgen⟩
 
 /-! ### Part (4) of Stacks 0846 -/
@@ -383,9 +387,9 @@ theorem isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) :
     IsEffectiveCartierDivisor B S hS X (zeroScheme B S hS X L s) ↔
-      AlgebraicGeometry.IsRegularSection (structurePresheaf B S hS X.1)
+      AlgebraicGeometry.IsRegularSection (structurePresheaf B S hS X.obj)
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O).property s :=
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property s :=
   ⟨isRegularSection_of_isEffectiveCartierDivisor_zeroScheme B S hS X L s hinv,
     isEffectiveCartierDivisor_zeroScheme_of_isRegularSection B S hS X L s hinv⟩
 

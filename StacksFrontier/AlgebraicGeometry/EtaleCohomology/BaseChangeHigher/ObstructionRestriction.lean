@@ -581,10 +581,10 @@ section Elements
 variable {C : Type*} [Category* C] [Abelian C] (Φ : C ⥤ AddCommGrpCat.{u + 1})
 
 /-- An element outside the image of `Φ t` maps to a nonzero element under `Φ q` when the map of
-cokernels induced by a square `t ≫ q = p ≫ t'` is injective and `Φ` is exact. -/
+cokernels induced by a square `p ≫ t' = t ≫ q` is injective and `Φ` is exact. -/
 theorem map_apply_ne_zero_of_mono_cokernelMap [PreservesFiniteLimits Φ]
     [PreservesFiniteColimits Φ] {A B A' B' : C} (t : A ⟶ B) (t' : A' ⟶ B') (p : A ⟶ A')
-    (q : B ⟶ B') (w : t ≫ q = p ≫ t') (hm : Mono (cokernel.map t t' p q w)) (ξ : Φ.obj B)
+    (q : B ⟶ B') (w : p ≫ t' = t ≫ q) (hm : Mono (cokernel.map t t' p q w)) (ξ : Φ.obj B)
     (hξ : ∀ η, Φ.map t η ≠ ξ) : Φ.map q ξ ≠ 0 := by
   intro h0
   have hex : ((ShortComplex.mk t (cokernel.π t) (cokernel.condition t)).map Φ).Exact :=

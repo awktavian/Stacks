@@ -35,8 +35,6 @@ of `ℙᴺ_U`, and pullback commutes with tensor products and tensor powers (Sta
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.ProjectiveCurveGraphTwist

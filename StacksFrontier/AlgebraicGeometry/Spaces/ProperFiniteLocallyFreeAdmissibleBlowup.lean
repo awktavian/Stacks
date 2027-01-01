@@ -61,17 +61,17 @@ of finite presentation whose points avoid those of `U` -- such that the strict t
 `X' ⟶ A'` of `X` with respect to `b` is finite locally free. -/
 @[stacks 0B4K]
 theorem exists_admissibleBlowup_isFiniteLocallyFree_strictTransform
-    {A X : AlgebraicSpaces B S hS} (f : X ⟶ A) (U : OpenSubspaces B S hS A.1)
-    (hAqc : IsQuasiCompactSpace B S hS A.1)
-    (hAqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal A.1)
-    (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
+    {A X : AlgebraicSpaces B S hS} (f : X ⟶ A) (U : OpenSubspaces B S hS A.obj)
+    (hAqc : IsQuasiCompactSpace B S hS A.obj)
+    (hAqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal A.obj)
+    (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
     (hf : IsProper B S hS f.hom) (hflf : IsFiniteLocallyFree B S hS (restrictOverHom f U)) :
-    ∃ (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.1),
-      IsFinitePresentation B S hS Z.1.ι ∧
-        Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1) ∧
+    ∃ (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.obj),
+      IsFinitePresentation B S hS Z.val.ι ∧
+        Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val) ∧
           IsBlowupAlong B S hS Z b ∧
             IsFiniteLocallyFree B S hS
-              (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)) :=
+              (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)) :=
   exists_isBlowupAlong_isFiniteLocallyFree_strictTransformSpaceToBlowUp_of_isProper
     B.contains_terminal f U hAqc hAqs hUqc hf hflf
 

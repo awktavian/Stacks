@@ -77,7 +77,7 @@ variable {X : Scheme.{u}}
 
 /-- Every point of an open `W` lies in an affine open contained in `W`. -/
 private theorem exists_affineOpen_le_of_mem {W : X.Opens} {x : X} (hx : x ∈ W) :
-    ∃ (V : X.affineOpens) (_ : V.1 ≤ W), x ∈ V.1 := by
+    ∃ (V : X.affineOpens) (_ : V.val ≤ W), x ∈ V.val := by
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hx W.isOpen
   exact ⟨⟨V, hV⟩, hVW, hxV⟩
@@ -86,8 +86,8 @@ private theorem exists_affineOpen_le_of_mem {W : X.Opens} {x : X} (hx : x ∈ W)
 restriction to every affine open contained in `W` lies in the subsheaf lies in it over `W`. -/
 theorem mem_of_forall_affineOpens {M : X.Modules} (Q : M.Submodule) {W : X.Opens}
     (s : Γ(M, W))
-    (h : ∀ (V : X.affineOpens) (hV : V.1 ≤ W),
-      M.presheaf.map (homOfLE hV).op s ∈ Q.toSubmodule.obj (op V.1)) :
+    (h : ∀ (V : X.affineOpens) (hV : V.val ≤ W),
+      M.presheaf.map (homOfLE hV).op s ∈ Q.toSubmodule.obj (op V.val)) :
     s ∈ Q.toSubmodule.obj (op W) := by
   refine Q.isSheaf (X := op W) s ?_
   intro x hx
@@ -109,20 +109,20 @@ theorem eq_zero_of_locally_zero {M : X.Modules} {W : X.Opens} (s : Γ(M, W))
       downward_closed := by
         intro V V' f hf g
         rw [op_comp, Functor.map_comp]
-        show M.presheaf.map g.op (M.presheaf.map f.op s) = 0
+        change M.presheaf.map g.op (M.presheaf.map f.op s) = 0
         rw [hf, map_zero] }
   have hS : S ∈ Opens.grothendieckTopology X W := by
     intro x hx
     obtain ⟨V, hVW, hxV, hzero⟩ := h x hx
     exact ⟨V, homOfLE hVW, hzero, hxV⟩
   refine (hF S hS).isSeparatedFor.ext fun V f hf ↦ ?_
-  show M.presheaf.map f.op s = M.presheaf.map f.op 0
+  change M.presheaf.map f.op s = M.presheaf.map f.op 0
   exact hf.trans (map_zero _).symm
 
 /-- A section of a sheaf of modules vanishing on every affine open contained in its domain
 vanishes. -/
 theorem eq_zero_of_restrict_affineOpens_eq_zero {M : X.Modules} {W : X.Opens} (s : Γ(M, W))
-    (h : ∀ (V : X.affineOpens) (hV : V.1 ≤ W), M.presheaf.map (homOfLE hV).op s = 0) :
+    (h : ∀ (V : X.affineOpens) (hV : V.val ≤ W), M.presheaf.map (homOfLE hV).op s = 0) :
     s = 0 :=
   eq_zero_of_locally_zero s fun x hx ↦ by
     obtain ⟨V, hVW, hxV⟩ := exists_affineOpen_le_of_mem hx
@@ -132,27 +132,27 @@ theorem eq_zero_of_restrict_affineOpens_eq_zero {M : X.Modules} {W : X.Opens} (s
 
 /-- The submodule `I(U) ^ n • Γ(M, U)` of the sections of `M` over an affine open `U`. -/
 noncomputable def idealPowSections (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
-    (U : X.affineOpens) : Submodule Γ(X, U.1) Γ(M, U.1) :=
+    (U : X.affineOpens) : Submodule Γ(X, U.val) Γ(M, U.val) :=
   I.ideal U ^ n • ⊤
 
 /-- `idealPowSections I n M U` is the submodule `I(U) ^ n • ⊤` of `Γ(M, U)`. -/
 @[simp]
 theorem idealPowSections_def (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
     (U : X.affineOpens) :
-    idealPowSections I n M U = I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) :=
+    idealPowSections I n M U = I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) :=
   rfl
 
 /-- The restriction of the `n`-th power of the ideal of a larger affine open generates the
 `n`-th power of the ideal of a smaller one. -/
-theorem map_idealPow (I : X.IdealSheafData) (n : ℕ) {U W : X.affineOpens} (h : W.1 ≤ U.1) :
+theorem map_idealPow (I : X.IdealSheafData) (n : ℕ) {U W : X.affineOpens} (h : W.val ≤ U.val) :
     Ideal.map (X.presheaf.map (homOfLE h).op).hom (I.ideal U ^ n) = I.ideal W ^ n := by
   rw [Ideal.map_pow]
   exact congrArg (· ^ n) (I.map_ideal (show W ≤ U from h))
 
 /-- Restriction carries the `n`-th power of the ideal of an affine open into the `n`-th power of
 the ideal of a smaller affine open. -/
-theorem res_mem_idealPow (I : X.IdealSheafData) (n : ℕ) {U W : X.affineOpens} (h : W.1 ≤ U.1)
-    {a : Γ(X, U.1)} (ha : a ∈ I.ideal U ^ n) :
+theorem res_mem_idealPow (I : X.IdealSheafData) (n : ℕ) {U W : X.affineOpens} (h : W.val ≤ U.val)
+    {a : Γ(X, U.val)} (ha : a ∈ I.ideal U ^ n) :
     (X.presheaf.map (homOfLE h).op) a ∈ I.ideal W ^ n :=
   map_idealPow I n h ▸ Ideal.mem_map_of_mem _ ha
 
@@ -170,9 +170,9 @@ theorem isCompatible_idealPowSections (I : X.IdealSheafData) (n : ℕ) (M : X.Mo
       obtain ⟨b', hb', rfl⟩ := hb
       intro y hytop
       clear hytop
-      have hy : y ∈ Submodule.span Γ(X, W.1)
+      have hy : y ∈ Submodule.span Γ(X, W.val)
           (Set.range (M.presheaf.map (homOfLE h).op)) := by
-        rw [span_range_restrict_eq_top M U.2 W.2 h]; trivial
+        rw [span_range_restrict_eq_top M U.property W.property h]; trivial
       induction hy using Submodule.span_induction with
       | mem z hz =>
         obtain ⟨x, rfl⟩ := hz
@@ -214,7 +214,7 @@ theorem idealPowerMultiple_eq_sheafSubmodule (I : X.IdealSheafData) (n : ℕ) (M
     intro U
     rw [obj_sheafSubmodule]
     exact le_rfl
-  · show sheafSubmodule M (idealPowSections I n M) _ ≤ sInf _
+  · change sheafSubmodule M (idealPowSections I n M) _ ≤ sInf _
     refine le_sInf fun Q hQ W s hs ↦ ?_
     obtain ⟨W, rfl⟩ : ∃ W' : X.Opens, op W' = W := ⟨W.unop, rfl⟩
     exact mem_of_forall_affineOpens Q s fun V hV ↦ hQ V (hs V hV)
@@ -224,8 +224,8 @@ theorem idealPowerMultiple_eq_sheafSubmodule (I : X.IdealSheafData) (n : ℕ) (M
 `I(U) ^ n • Γ(M, U)`. -/
 theorem idealPowerMultiple_obj_affineOpen (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
     [M.IsQuasicoherent] (U : X.affineOpens) :
-    (idealPowerMultiple I n M).toSubmodule.obj (op U.1) =
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
+    (idealPowerMultiple I n M).toSubmodule.obj (op U.val) =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) := by
   rw [idealPowerMultiple_eq_sheafSubmodule I n M, obj_sheafSubmodule]
   rfl
 
@@ -233,14 +233,14 @@ theorem idealPowerMultiple_obj_affineOpen (I : X.IdealSheafData) (n : ℕ) (M : 
 
 /-- An affine open disjoint from the support of an ideal sheaf carries the unit ideal. -/
 theorem ideal_eq_top_of_disjoint_support (I : X.IdealSheafData) {V : X.affineOpens}
-    (h : Disjoint (V.1 : Set X) (I.support : Set X)) : I.ideal V = ⊤ := by
-  have hempty : X.zeroLocus (U := V.1) (I.ideal V : Set Γ(X, V.1)) ∩ (V.1 : Set X) = ∅ := by
+    (h : Disjoint (V.val : Set X) (I.support : Set X)) : I.ideal V = ⊤ := by
+  have hempty : X.zeroLocus (U := V.val) (I.ideal V : Set Γ(X, V.val)) ∩ (V.val : Set X) = ∅ := by
     rw [← I.coe_support_inter V]
     exact Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦
       Set.disjoint_left.mp h hx.2 hx.1
-  have himg : V.2.fromSpec.base ''
-      PrimeSpectrum.zeroLocus (I.ideal V : Set Γ(X, V.1)) = ∅ := by
-    rw [V.2.fromSpec_image_zeroLocus]
+  have himg : V.property.fromSpec.base ''
+      PrimeSpectrum.zeroLocus (I.ideal V : Set Γ(X, V.val)) = ∅ := by
+    rw [V.property.fromSpec_image_zeroLocus]
     exact hempty
   exact PrimeSpectrum.zeroLocus_empty_iff_eq_top.mp (Set.image_eq_empty.mp himg)
 
@@ -252,10 +252,10 @@ theorem idealPowerMultiple_obj_eq_top_of_disjoint_support (I : X.IdealSheafData)
     (idealPowerMultiple I n M).toSubmodule.obj (op V) = ⊤ := by
   refine eq_top_iff.mpr fun s _ ↦ ?_
   refine mem_of_forall_affineOpens _ s fun V' hV' ↦ ?_
-  have hdisj : Disjoint (V'.1 : Set X) (I.support : Set X) :=
+  have hdisj : Disjoint (V'.val : Set X) (I.support : Set X) :=
     Set.disjoint_of_subset_left (fun _ hx ↦ hV (hV' hx)) hW
   refine le_idealPowerMultiple_obj I n M V' ?_
-  have htop : I.ideal V' ^ n • (⊤ : Submodule Γ(X, V'.1) Γ(M, V'.1)) = ⊤ := by
+  have htop : I.ideal V' ^ n • (⊤ : Submodule Γ(X, V'.val) Γ(M, V'.val)) = ⊤ := by
     rw [ideal_eq_top_of_disjoint_support I hdisj, ← Ideal.one_eq_top, one_pow,
       Ideal.one_eq_top, Submodule.top_smul]
   rw [htop]

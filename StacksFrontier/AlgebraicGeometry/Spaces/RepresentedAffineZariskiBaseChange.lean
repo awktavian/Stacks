@@ -27,6 +27,9 @@ the affine comparison square of Stacks 08DW. This file computes both paths on co
   `Φ` in the same form.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_representedZariskiPullbackOnHomotopy
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -41,9 +44,6 @@ open Stacks.Cohomology.DerivedPullbackOfToposHom
 open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 

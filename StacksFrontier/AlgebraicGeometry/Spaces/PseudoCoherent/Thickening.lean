@@ -59,6 +59,14 @@ It is the source's.
 * [Stacks Project, Tag 08GH](https://stacks.math.columbia.edu/tag/08GH)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -66,8 +74,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -133,15 +139,15 @@ The thickening is the inclusion `AlgebraicGeometry.Space.subspaceInclusion` of a
 Stacks 06YY along it, and pseudo-coherence is Stacks 08FT on the small étale ringed sites. -/
 @[stacks 0DL3]
 theorem isPseudoCoherent_of_derivedPullback_of_isFiniteOrderThickening
-    {X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.1)
-    (hZ : IsFiniteOrderThickening B S hS X' Z.1)
-    (K' : DerivedCategory (Modules.{u, u} B S hS X'.1 X'.2))
+    {X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.obj)
+    (hZ : IsFiniteOrderThickening B S hS X' Z.val)
+    (K' : DerivedCategory (Modules.{u, u} B S hS X'.obj X'.property))
     (hK :
       haveI := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS
         (subspaceInclusion B S hS X' Z)
-      (smallEtaleRingedSite B S hS Z.1.toFunctor Z.2.1).IsPseudoCoherent
+      (smallEtaleRingedSite B S hS Z.val.toFunctor Z.property.1).IsPseudoCoherent
         ((smallEtaleDerivedModulePullback B S hS (subspaceInclusion B S hS X' Z)).obj K')) :
-    (smallEtaleRingedSite B S hS X'.1 X'.2).IsPseudoCoherent K' := by
+    (smallEtaleRingedSite B S hS X'.obj X'.property).IsPseudoCoherent K' := by
   have := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS
     (subspaceInclusion B S hS X' Z)
   have hq := derivedCategoryB_of_isPseudoCoherent_unconditional B S hS _ _ _ hK
@@ -153,13 +159,13 @@ theorem isPseudoCoherent_of_derivedPullback_of_isFiniteOrderThickening
   · rw [Sieve.generate_top]
     exact GrothendieckTopology.top_mem _ U
   obtain ⟨U₀, j, p, hpb, hthick⟩ :=
-    exists_finiteOrderThickening_chart_pullback B S hS hZ V.1.left V.1.hom V.property
+    exists_finiteOrderThickening_chart_pullback B S hS hZ V.obj.left V.obj.hom V.property
   have hG := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS
     (chartToSpace B S hS X' V) K' hQ
   refine isPseudoCoherentFrom_of_derivedPullback_representedSpaceMap_of_isFiniteOrderThickening
     B S hS j hthick _ hG (fun k => ?_) m
   let pSp : (⟨yoneda.obj U₀, isAlgebraicSpace_yoneda B S hS U₀⟩ : AlgebraicSpaces B S hS) ⟶
-      ⟨Z.1.toFunctor, Z.2.1⟩ := ObjectProperty.homMk p
+      ⟨Z.val.toFunctor, Z.property.1⟩ := ObjectProperty.homMk p
   have hsq : pSp ≫ subspaceInclusion B S hS X' Z =
       representedSpaceMap B S hS j ≫ chartToSpace B S hS X' V :=
     ObjectProperty.hom_ext _ hpb.w

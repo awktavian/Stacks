@@ -40,21 +40,11 @@ of the sheaf `p^{-1}f^{-1}F` rather than `f'^{-1}g^{-1}F`.
 open CategoryTheory CategoryTheory.Limits Opposite
 open scoped DirectSum
 
-universe u uA vA
+universe u vA
 
 namespace AlgebraicGeometry.SmallEtale
 
 section PullbackNaturality
-
-/-- Applying the inverse of an isomorphism of abelian groups undoes it. -/
-public theorem iso_inv_hom_apply {M N : AddCommGrpCat.{uA}} (e : M ≅ N) (a : M) :
-    e.inv (e.hom a) = a := by
-  simp
-
-/-- Applying an isomorphism of abelian groups undoes its inverse. -/
-public theorem iso_hom_inv_apply {M N : AddCommGrpCat.{uA}} (e : M ≅ N) (b : N) :
-    e.hom (e.inv b) = b := by
-  simp
 
 /-- The inverse form of the naturality of Stacks 03Q1 in the sheaf, on an element: the stalk of
 `q^{-1}φ` applied to an element transported by the inverse of the identification of the stalk of
@@ -78,8 +68,8 @@ public theorem etaleStalkSmallEtalePullObjIso_inv_naturality_apply (B : BigEtale
     (h.trans (ConcreteCategory.comp_apply _ _ _))
   have h'' := h'.trans (congrArg (fun m => ((etaleStalkPresheafFunctor B S.obj S.property
       (x.map (B.inclusion.map q)) AddCommGrpCat.{u + 1}).map φ.hom) m)
-    (iso_hom_inv_apply (etaleStalkSmallEtalePullObjIso B q x AddCommGrpCat.{u + 1} F) z))
-  exact (iso_inv_hom_apply
+    (Iso.inv_hom_id_apply (etaleStalkSmallEtalePullObjIso B q x AddCommGrpCat.{u + 1} F) z))
+  exact (Iso.hom_inv_id_apply
       (etaleStalkSmallEtalePullObjIso B q x AddCommGrpCat.{u + 1} G) _).symm.trans
     (congrArg (fun m =>
       (etaleStalkSmallEtalePullObjIso B q x AddCommGrpCat.{u + 1} G).inv m) h'')
@@ -115,7 +105,7 @@ public theorem baseChangeTrace_fiberStalkOf (w : X.obj → ℤ)
           ((abPullback.{u, u + 1} B p).obj ((abPullback.{u, u + 1} B f).obj F))).inv
         (fiberStalkOf.{u, u + 1} B f' t
           ((abPullback.{u, u + 1} B p).obj ((abPullback.{u, u + 1} B f).obj F)) x ζ)) =
-      w ((fiberPointBaseChange B p f' f g sq t x).1 default) •
+      w ((fiberPointBaseChange B p f' f g sq t x).val default) •
         (etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{u + 1} F).inv
           ((fiberPointPullbackStalkIso.{u, u + 1} B f (t.map (B.inclusion.map g)) F
               (fiberPointBaseChange B p f' f g sq t x)).hom

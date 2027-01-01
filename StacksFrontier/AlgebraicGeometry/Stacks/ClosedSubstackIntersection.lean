@@ -102,9 +102,9 @@ immersion condition of Stacks 04YL is about. -/
 theorem isClosedSubspace_fullSubcategoryBaseChangeSubfunctor
     {𝒳 : AlgebraicStacks.{u, w} B S hS}
     {Q : ObjectProperty 𝒳.val.val.obj} (hQ : IsClosedSubstack 𝒳 Q)
-    (W : BigFppfOver B S hS) (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj)
+    (W : BigFppfOver B S hS) (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj)
     (hz : z ⋙ 𝒳.val.val.p = Over.map W.hom) :
-    Space.IsClosedSubspace B W.left.1 W.left.2
+    Space.IsClosedSubspace B W.left.obj W.left.property
       (fullSubcategoryBaseChangeSubfunctor 𝒳 (fun φ hb => hQ.prop_of_hom φ hb) z) :=
   isSubspaceWith_fullSubcategoryBaseChangeSubfunctor hQ W z hz
 
@@ -123,9 +123,10 @@ immersion because the lower-shriek extension of a closed immersion is one
 base change is isomorphic to the subfunctor. -/
 theorem isClosedSubstack_of_forall_isClosedSubspace (𝒳 : AlgebraicStacks.{u, w} B S hS)
     {Q : ObjectProperty 𝒳.val.val.obj} (hinh : ∀ {a b : 𝒳.val.val.obj}, (a ⟶ b) → Q b → Q a)
-    (hsub : ∀ (W : BigFppfOver B S hS) (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj)
+    (hsub : ∀ (W : BigFppfOver B S hS)
+        (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj)
       (_hz : z ⋙ 𝒳.val.val.p = Over.map W.hom),
-      Space.IsClosedSubspace B W.left.1 W.left.2
+      Space.IsClosedSubspace B W.left.obj W.left.property
         (fullSubcategoryBaseChangeSubfunctor 𝒳 hinh z)) :
     IsClosedSubstack 𝒳 Q :=
   isSubstackWith_of_forall_isSubspaceWith 𝒳 hinh hsub
@@ -150,7 +151,7 @@ theorem isClosedSubstack_sInf (𝒳 : AlgebraicStacks.{u, w} B S hS)
   -- At a scheme-valued point, the base change of the inclusion is the intersection of the base
   -- changes of the inclusions of the members of the family.
   set 𝒯 : Set (Subfunctor (yoneda.obj (Over.mk (𝟙 W.left)) :
-      (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)) :=
+      (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)) :=
     {Z | ∃ Q, ∃ hQ : Q ∈ 𝒮,
       Z = fullSubcategoryBaseChangeSubfunctor 𝒳 (fun φ hb => (h𝒮 Q hQ).prop_of_hom φ hb) z}
   have heq : fullSubcategoryBaseChangeSubfunctor 𝒳 hinh z = sInf 𝒯 := by
@@ -161,7 +162,7 @@ theorem isClosedSubstack_sInf (𝒳 : AlgebraicStacks.{u, w} B S hS)
       refine (hmem _).2 fun Q hQ => ?_
       exact sInf_le (α := Subfunctor _) (⟨Q, hQ, rfl⟩ : _ ∈ 𝒯) T hx
   rw [heq]
-  exact Space.isClosedSubspace_sInf B W.left.1 W.left.2 (isAlgebraicSpace_yoneda _ _ _ _) 𝒯
+  exact Space.isClosedSubspace_sInf B W.left.obj W.left.property (isAlgebraicSpace_yoneda _ _ _ _) 𝒯
     (by
       rintro _ ⟨Q, hQ, rfl⟩
       exact isClosedSubspace_fullSubcategoryBaseChangeSubfunctor (h𝒮 Q hQ) W z hz)

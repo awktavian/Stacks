@@ -110,6 +110,13 @@ the source's own system.
 * [Stacks Project, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry
@@ -356,12 +363,12 @@ structure LevelReduction07JG (S : GlobalCrystallineSituation.{u}) (A : Type u) [
   /-- The ring `D ⊕ Ω` maps to the sections of `𝒪_{X/S}` over the first-order thickening of the
   level `e`. -/
   thickeningRingHom : ∀ e : ℕ, firstOrderExtension D Omega →+*
-    (structureSheaf S).val.obj (op (firstOrderThickeningCrysObject S (L.levelSystem.obj e)))
+    (structureSheaf S).obj.obj (op (firstOrderThickeningCrysObject S (L.levelSystem.obj e)))
   /-- On the `D` summand it is the reduction of `D` to the level followed by restriction along the
   projection of [Stacks, Tag 07J2]. -/
   thickeningRingHom_p₀ : ∀ (e : ℕ) (a : (D : Type u)),
     thickeningRingHom e (firstOrderP₀ D Omega a) =
-      ((structureSheaf S).val.map
+      ((structureSheaf S).obj.map
         (firstOrderThickeningCrysP₀ S (L.levelSystem.obj e)).op).hom ((L.ringEquiv a).val e)
   /-- The base change `(D ⊕ Ω) ⊗_D M` maps to the sections over the first-order thickening of the
   level `e`. -/

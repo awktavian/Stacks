@@ -45,6 +45,16 @@ pullback of `AlgebraicGeometry.Space.smallEtaleRingedToposHom f` with the module
 * [Stacks Project, Tag 08H6](https://stacks.math.columbia.edu/tag/08H6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -54,7 +64,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -62,9 +71,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- An object isomorphic to a perfect object is perfect. -/
 theorem isPerfect_smallEtaleRingedSite_of_iso
-    {K L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
-    (e : K ≅ L) (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect L := by
+    {K L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)}
+    (e : K ≅ L) (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect L := by
   obtain ⟨E, hE, ⟨i⟩⟩ := hK
   exact ⟨E, hE, ⟨i ≪≫ e⟩⟩
 
@@ -73,13 +82,15 @@ algebraic spaces, `AlgebraicGeometry.RingedToposHom.pullbackModules`, typed on t
 `AlgebraicGeometry.Space.Modules` (the codomain of
 `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv`). -/
 def smallEtaleModulePullbackModules :
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property :=
   (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules
 
 /-- The pullback of `𝒪`-modules along the small étale ringed topoi is additive. -/
-instance additive_smallEtaleModulePullbackModules :
+theorem additive_smallEtaleModulePullbackModules :
     (smallEtaleModulePullbackModules B S hS f).Additive :=
   RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHom B S hS f)
+
+attribute [local instance] AlgebraicGeometry.Space.additive_smallEtaleModulePullbackModules
 
 section Comparison
 
@@ -129,10 +140,13 @@ def spacesEtaleModelModulesHomotopyFunctor (Z : AlgebraicSpaces B S hS) :
   (spacesEtaleModelModulesEquiv B S hS Z).functor.mapHomotopyCategory (ComplexShape.up ℤ)
 
 /-- `AlgebraicGeometry.Space.spacesEtaleModelModulesHomotopyFunctor` is an equivalence. -/
-instance isEquivalence_spacesEtaleModelModulesHomotopyFunctor (Z : AlgebraicSpaces B S hS) :
+theorem isEquivalence_spacesEtaleModelModulesHomotopyFunctor (Z : AlgebraicSpaces B S hS) :
     (spacesEtaleModelModulesHomotopyFunctor B S hS Z).IsEquivalence :=
   haveI := (exact_functor_of_equivalence (spacesEtaleModelModulesEquiv B S hS Z)).1
   Stacks.DerivedFunctor.isEquivalence_mapHomotopyCategory _
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_spacesEtaleModelModulesHomotopyFunctor
 
 /-- `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv` on derived categories, typed on the
 modules of the small étale ringed topos. -/
@@ -142,9 +156,12 @@ def spacesEtaleModelModulesDerivedFunctor (Z : AlgebraicSpaces B S hS) :
   (spacesEtaleModelModulesEquiv B S hS Z).functor.mapDerivedCategory
 
 /-- `AlgebraicGeometry.Space.spacesEtaleModelModulesDerivedFunctor` is an equivalence. -/
-instance isEquivalence_spacesEtaleModelModulesDerivedFunctor (Z : AlgebraicSpaces B S hS) :
+theorem isEquivalence_spacesEtaleModelModulesDerivedFunctor (Z : AlgebraicSpaces B S hS) :
     (spacesEtaleModelModulesDerivedFunctor B S hS Z).IsEquivalence :=
   Stacks.DerivedQCoh.isEquivalence_mapDerivedCategory (spacesEtaleModelModulesEquiv B S hS Z)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_spacesEtaleModelModulesDerivedFunctor
 
 /-- The localization functors commute with
 `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv`. -/
@@ -191,9 +208,9 @@ include ψ in
 /-- **Stacks 08H6 on the small étale sites**, given the identification `ψ` of the underived
 pullbacks: `Lf^*` sends perfect objects of `D(𝒪_Y)` to perfect objects of `D(𝒪_X)`. -/
 theorem isPerfect_smallEtaleDerivedModulePullback_of_modelIso
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hK : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect
       ((smallEtaleDerivedModulePullback B S hS f).obj K) :=
   isPerfect_smallEtaleRingedSite_of_iso B S hS
     ((smallEtaleDerivedModulePullbackModelIso B S hS f ψ).app

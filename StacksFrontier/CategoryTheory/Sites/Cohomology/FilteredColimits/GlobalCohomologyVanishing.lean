@@ -165,21 +165,21 @@ public def freeAbelianSheafTerminalIsoConstantSheaf :
       (terminalIsTerminal.isTerminalObj
         (sheafToPresheaf J (Type u) ⋙ (evaluation Cᵒᵖ (Type u)).obj W) _)
   let e (W : Cᵒᵖ) : AddCommGrpCat.free.obj (T.obj.obj W) ≅ AddCommGrpCat.of (ULift.{u} ℤ) :=
-    ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso
+    ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso
   let eP : T.obj ⋙ AddCommGrpCat.free ≅
       (Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{u} ℤ)) :=
     NatIso.ofComponents e (by
       intro W V f
       apply AddCommGrpCat.hom_ext
-      apply FreeAbelianGroup.lift_ext
+      apply FreeAddCommGroup.lift_ext
       intro t
-      change (e V).hom (FreeAbelianGroup.map (T.obj.map f) (FreeAbelianGroup.of t)) =
-        (e W).hom (FreeAbelianGroup.of t)
-      simp only [FreeAbelianGroup.map_of_apply]
-      change AddEquiv.ulift.symm ((FreeAbelianGroup.uniqueEquiv _)
-          (FreeAbelianGroup.of ((T.obj.map f) t))) =
-        AddEquiv.ulift.symm ((FreeAbelianGroup.uniqueEquiv _) (FreeAbelianGroup.of t))
-      simp [FreeAbelianGroup.uniqueEquiv])
+      change (e V).hom (FreeAddCommGroup.map (T.obj.map f) (FreeAddCommGroup.of t)) =
+        (e W).hom (FreeAddCommGroup.of t)
+      simp only [FreeAddCommGroup.map_of_apply]
+      change AddEquiv.ulift.symm ((FreeAddCommGroup.uniqueEquiv _)
+          (FreeAddCommGroup.of ((T.obj.map f) t))) =
+        AddEquiv.ulift.symm ((FreeAddCommGroup.uniqueEquiv _) (FreeAddCommGroup.of t))
+      simp [FreeAddCommGroup.uniqueEquiv])
   exact (presheafToSheaf J Ab.{u}).mapIso eP
 
 /-! ### The vanishing -/

@@ -98,7 +98,7 @@ def modMap {w : P →ₐ[A'] C.obj} {w₂ : P →ₐ[A'] D.obj} (hw : φ.bot.hom
     Mod G e w →ₛₗ[(φ.top.hom.hom : C'.obj →+* D'.obj)] Mod G e₂ w₂ :=
   Submodule.liftQ _
     ((Submodule.mkQ _).comp
-      { toFun := fun D ↦ ⟨postcomp φ D.1, mem_Der_postcomp φ hw D.2⟩
+      { toFun := fun D ↦ ⟨postcomp φ D.val, mem_Der_postcomp φ hw D.property⟩
         map_add' := fun D E ↦ Subtype.ext (map_add _ _ _)
         map_smul' := fun c D ↦ Subtype.ext (map_smulₛₗ _ _ _) })
     fun D hD ↦ by

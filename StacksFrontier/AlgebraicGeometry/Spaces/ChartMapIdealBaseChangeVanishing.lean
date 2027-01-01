@@ -70,8 +70,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 diagram of étale charts, read on its sections over the identity chart of that chart space.  This
 is the spelling in which `AlgebraicGeometry.Space.val_app_eq_zero_iff_lTensor_chartSpace` states
 the sections of the module over the chart. -/
-abbrev chartSpaceIdSections (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) : Type u :=
+abbrev chartSpaceIdSections (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) : Type u :=
   (((etaleModulePullback B S hS (chartToSpace B S hS Y d.V)
       (isEtale_chartToSpace B S hS Y d.V)).obj M).val.obj
     (op (chartSpaceIdChartDiagram B S hS f d).V) : Type u)
@@ -79,8 +79,8 @@ abbrev chartSpaceIdSections (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
 /-- The ring of functions of the identity chart of the chart space of the chart of the source of
 a diagram of étale charts, in the spelling of
 `AlgebraicGeometry.Space.val_app_eq_zero_iff_lTensor_chartSpace`. -/
-abbrev chartSpaceIdRing (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom) : Type u :=
-  chartRing B S hS (chartSpace B S hS X d.U).1 (chartSpace B S hS X d.U).2
+abbrev chartSpaceIdRing (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom) : Type u :=
+  chartRing B S hS (chartSpace B S hS X d.U).obj (chartSpace B S hS X d.U).property
     (chartSpaceIdChartDiagram B S hS f d).U
 
 /-- **An ideal of the functions on the base which kills the values of a map of quasi-coherent
@@ -92,11 +92,11 @@ Both hypotheses are in the chart-space spelling of
 `AlgebraicGeometry.Space.val_app_eq_zero_iff_lTensor_chartSpace`; see the implementation notes of
 this file. -/
 theorem modulePullback_map_val_app_eq_zero_of_forall_mem_smul_top (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (u : M ⟶ N)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (J : Ideal Γ(S, ⊤)) :
     letI := chartBaseAlgebra B S hS (chartSpace B S hS Y d.V)
       (chartSpaceIdChartDiagram B S hS f d).V
@@ -148,11 +148,11 @@ This is the form in which a consumer has the two hypotheses:
 `AlgebraicGeometry.Space.val_app_mem_smul_top_of_forall_mem_smul_top` supplies the first and
 `AlgebraicGeometry.Space.smul_chartRing_baseChangeSpace_eq_zero` the second. -/
 theorem modulePullback_map_val_app_eq_zero_of_forall_mem_smul_top_chart (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (u : M ⟶ N)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (J : Ideal Γ(S, ⊤)) :
     letI : Module Γ(S, ⊤) (N.val.obj (op d.V) : Type u) :=
       Module.compHom _ (chartToBaseRingHom B S hS Y d.V)

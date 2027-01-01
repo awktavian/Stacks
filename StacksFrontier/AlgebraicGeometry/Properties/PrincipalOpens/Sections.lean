@@ -75,7 +75,7 @@ end Scheme.Modules
 module to a principal open is localization at the defining function. -/
 @[stacks 01P7 "quasi-coherent modules", ega "III 1.4.5" "H⁰, L = 𝒪_X, qcqs"]
 theorem isLocalizedModule_restriction_basicOpen_of_qcqs {X : Scheme.{u}} (M : X.Modules)
-    [M.IsQuasicoherent] {U : X.Opens} (hU : IsCompact U.1) (hU' : IsQuasiSeparated U.1)
+    [M.IsQuasicoherent] {U : X.Opens} (hU : IsCompact U.carrier) (hU' : IsQuasiSeparated U.carrier)
     (f : Γ(X, U)) :
     letI : Module Γ(X, U) Γ(M, X.basicOpen f) :=
       Module.compHom Γ(M, X.basicOpen f)
@@ -87,7 +87,7 @@ theorem isLocalizedModule_restriction_basicOpen_of_qcqs {X : Scheme.{u}} (M : X.
       (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
   have : IsScalarTower Γ(X, U) Γ(X, X.basicOpen f) Γ(M, X.basicOpen f) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  show IsLocalizedModule (Submonoid.powers f) (Scheme.Modules.restrictBasicOpenₗ M f)
+  change IsLocalizedModule (Submonoid.powers f) (Scheme.Modules.restrictBasicOpenₗ M f)
   exact Scheme.Modules.isLocalizedModule_basicOpen_of_isCompact M hU hU' f
 
 add_to_stacks 01P7 "the structure sheaf, for a quasi-compact quasi-separated open"

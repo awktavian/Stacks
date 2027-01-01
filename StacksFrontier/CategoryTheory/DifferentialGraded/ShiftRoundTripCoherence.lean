@@ -129,10 +129,10 @@ theorem ShiftAxiomBIso.shift_shiftedConnecting (S : ShiftAxiomBIso A)
       A.compCocycle (S.connectingCocycle E) (S.reshiftIso z).hom := by
   apply Subtype.ext
   change (S.shiftFunctor 1).map
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso x).hom.1
-        ((S.shiftFunctor (-1)).map (S.connectingCocycle E).1)) = _
-  rw [(S.shiftFunctor 1).map_comp, show (S.shiftFunctor 1).map (S.unshiftIso x).hom.1 =
-      (S.reshiftIso ((S.shiftFunctor 1).obj x)).hom.1 from congrArg Subtype.val (hS x)]
-  exact S.reshiftIso_natural (S.connectingCocycle E).1
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) (S.unshiftIso x).hom.val
+        ((S.shiftFunctor (-1)).map (S.connectingCocycle E).val)) = _
+  rw [(S.shiftFunctor 1).map_comp, show (S.shiftFunctor 1).map (S.unshiftIso x).hom.val =
+      (S.reshiftIso ((S.shiftFunctor 1).obj x)).hom.val from congrArg Subtype.val (hS x)]
+  exact S.reshiftIso_natural (S.connectingCocycle E).val
 
 end DGCategory

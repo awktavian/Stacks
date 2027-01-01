@@ -247,7 +247,7 @@ variable (s : RelativeProjSituation.{u, m})
 of `V ×_X P` through `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`, as a
 morphism of quasi-coherent modules. -/
 def twistPieceUnit (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) :
+    (v : yoneda.obj V ⟶ s.space.obj) :
     quasicoherentUnitObj s.site s.base s.containsBase (s.relativeProjPoints.fibre V v) ⟶
       s.twistPieceQcoh V v 0 :=
   ObjectProperty.homMk (SheafOfModules.GradedAlgebra.oneHom
@@ -258,7 +258,7 @@ def twistPieceUnit (V : BigFppfOver s.site s.base s.containsBase)
 unit of the twists of `U ×_X P`, pulled back along `y` and read through Stacks 03LU, to the unit
 of the twists of `V ×_X P`. -/
 theorem twistPieceComparison_unit {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) :

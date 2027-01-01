@@ -234,10 +234,6 @@ section Twist
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 /-- **`𝒪(-d) ⊗ 𝒪(d) ≅ 𝒪` on `Proj 𝒮`**, for `𝒮` generated in degree one: Equation 01MO of
 [Stacks, Tag 01MT] identifies the tensor product with `𝒪(-d + d) = 𝒪(0)`, which is the structure
 sheaf. -/

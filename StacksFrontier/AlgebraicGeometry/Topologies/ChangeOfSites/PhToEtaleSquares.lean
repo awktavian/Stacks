@@ -174,12 +174,12 @@ public theorem phAssociatedEtaleTopology_le_phTopology (B : BigPHSite.{u}) :
 slice category: every étale covering of the slice is a ph covering of the slice. -/
 @[stacks 0DBT "étale coverings on a slice"]
 public theorem bigEtaleOverTopology_le_bigPHOverTopology (B : BigPHSite.{u}) (X : B.Schemes) :
-    BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.1 X.2 ≤ B.topology.over X := by
+    BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.obj X.property ≤ B.topology.over X := by
   apply Precoverage.toGrothendieck_le_iff_le_toPrecoverage.mpr
   intro Y R hR
   obtain ⟨E, hR, hE⟩ := (BigEtaleOver.mem_precoverage_iff _ _ _).mp hR
   rw [GrothendieckTopology.mem_toPrecoverage_iff, hR, GrothendieckTopology.mem_over_iff]
-  let p := Over.forget ((phAssociatedBigEtaleSite B).obj X.1 X.2)
+  let p := Over.forget ((phAssociatedBigEtaleSite B).obj X.obj X.property)
   have hmem : (E.presieve₀.map (Over.forget X)) ∈
       (phAssociatedBigEtaleSite B).precoverage Y.left := by
     refine ⟨E.map p, ?_, hE⟩
@@ -194,9 +194,9 @@ public theorem bigEtaleOverTopology_le_bigPHOverTopology (B : BigPHSite.{u}) (X 
 /-- Restriction along the identity on the common slice takes ph sheaves to étale sheaves. -/
 public instance phChangeOfTopology_isContinuous (B : BigPHSite.{u}) (X : B.Schemes) :
     (𝟭 (Over X)).IsContinuous
-      (BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.1 X.2)
+      (BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.obj X.property)
       (B.topology.over X) :=
-  let J := BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.1 X.2
+  let J := BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.obj X.property
   { op_comp_isSheaf_of_types := fun G => by
       change Presieve.IsSheaf J G.obj
       exact (isSheaf_iff_isSheaf_of_type _ _).1 (G.property.of_le
@@ -208,9 +208,9 @@ functor on the common slice category. -/
 public def phToBigEtaleMorphism (B : BigPHSite.{u}) (X : B.Schemes) :
     MorphismOfTopoi
       (Sheaf (B.topology.over X) (Type (u + 1)))
-      (Sheaf (BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.1 X.2)
+      (Sheaf (BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.obj X.property)
         (Type (u + 1))) := by
-  let J := BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.1 X.2
+  let J := BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.obj X.property
   let K := B.topology.over X
   letI : (𝟭 (Over X)).IsContinuous J K := phChangeOfTopology_isContinuous B X
   haveI : PreservesFiniteLimits
@@ -234,7 +234,7 @@ identity functor on the common slice category. -/
 public def phToBigEtale_pushforwardIso (B : BigPHSite.{u}) (X : B.Schemes) :
     (phToBigEtaleMorphism B X).pushforward ≅
       (𝟭 (Over X)).sheafPushforwardContinuous (Type (u + 1))
-        (BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.1 X.2)
+        (BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.obj X.property)
         (B.topology.over X) := by
   dsimp [phToBigEtaleMorphism]
   exact Iso.refl _
@@ -244,16 +244,16 @@ public def phToBigEtale_pushforwardIso (B : BigPHSite.{u}) (X : B.Schemes) :
 public def phToSmallEtaleMorphism (B : BigPHSite.{u}) (X : B.Schemes) :
     MorphismOfTopoi
       (Sheaf (B.topology.over X) (Type (u + 1)))
-      (Sheaf (SmallEtale.topology (phAssociatedBigEtaleSite B) X.1 X.2) (Type (u + 1))) :=
-  (bigEtaleToSmallEtaleMorphism (phAssociatedBigEtaleSite B) X.1 X.2).comp
+      (Sheaf (SmallEtale.topology (phAssociatedBigEtaleSite B) X.obj X.property) (Type (u + 1))) :=
+  (bigEtaleToSmallEtaleMorphism (phAssociatedBigEtaleSite B) X.obj X.property).comp
     (phToBigEtaleMorphism B X)
 
 /-- The morphism of small étale topoi induced by base change along a morphism of the big ph
 site, formed in its associated big étale site. -/
 public def phSmallEtaleMorphism (B : BigPHSite.{u}) {X Y : B.Schemes} (f : X ⟶ Y) :
     MorphismOfTopoi
-      (Sheaf (SmallEtale.topology (phAssociatedBigEtaleSite B) X.1 X.2) (Type (u + 1)))
-      (Sheaf (SmallEtale.topology (phAssociatedBigEtaleSite B) Y.1 Y.2) (Type (u + 1))) :=
+      (Sheaf (SmallEtale.topology (phAssociatedBigEtaleSite B) X.obj X.property) (Type (u + 1)))
+      (Sheaf (SmallEtale.topology (phAssociatedBigEtaleSite B) Y.obj Y.property) (Type (u + 1))) :=
   let E := phAssociatedBigEtaleSite B
   let g := smallEtaleBaseChange E f
   let h := smallEtaleBaseChange_isMorphismOfSites E f
@@ -261,7 +261,7 @@ public def phSmallEtaleMorphism (B : BigPHSite.{u}) {X Y : B.Schemes} (f : X ⟶
   let L := Classical.choose h.hasExactLeftAdjoint
   let hL := Classical.choose_spec h.hasExactLeftAdjoint
   { pushforward := g.sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology E Y.1 Y.2) (SmallEtale.topology E X.1 X.2)
+      (SmallEtale.topology E Y.obj Y.property) (SmallEtale.topology E X.obj X.property)
     inverseImage := L
     adj := Classical.choice hL.1
     preservesFiniteLimits := hL.2 }
@@ -275,8 +275,8 @@ public def bigPHBigEtale_pushforwardCommIso (B : BigPHSite.{u}) {X Y : B.Schemes
       (phToBigEtaleMorphism B X)).pushforward ≅
       ((phToBigEtaleMorphism B Y).comp (bigPHMorphism B X Y f)).pushforward := by
   let E := phAssociatedBigEtaleSite B
-  let JeX := BigEtaleOver.topology E X.1 X.2
-  let JeY := BigEtaleOver.topology E Y.1 Y.2
+  let JeX := BigEtaleOver.topology E X.obj X.property
+  let JeY := BigEtaleOver.topology E Y.obj Y.property
   let JpX := B.topology.over X
   let JpY := B.topology.over Y
   let eX : Over X ⥤ Over X := 𝟭 _
@@ -323,8 +323,8 @@ public def bigPHSmallEtale_pushforwardCommIso
       ((phToSmallEtaleMorphism B Y).comp (bigPHMorphism B X Y f)).pushforward := by
   let εX := phToBigEtaleMorphism B X
   let εY := phToBigEtaleMorphism B Y
-  let πX := bigEtaleToSmallEtaleMorphism (phAssociatedBigEtaleSite B) X.1 X.2
-  let πY := bigEtaleToSmallEtaleMorphism (phAssociatedBigEtaleSite B) Y.1 Y.2
+  let πX := bigEtaleToSmallEtaleMorphism (phAssociatedBigEtaleSite B) X.obj X.property
+  let πY := bigEtaleToSmallEtaleMorphism (phAssociatedBigEtaleSite B) Y.obj Y.property
   let s := phSmallEtaleMorphism B f
   let b := bigPHMorphism B X Y f
   let hSmall := bigSmallEtalePushforwardCommIso (phAssociatedBigEtaleSite B) X Y f

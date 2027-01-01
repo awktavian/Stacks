@@ -30,6 +30,10 @@ morphisms between finite direct sums of copies of `𝒪_{Spec k}[0]`. This is th
   `φ : V ⟶ V'`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory

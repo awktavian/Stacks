@@ -60,7 +60,7 @@ def AffineFiniteTypeStageRepresentability (B : BigFppfSite.{u}) : Prop :=
     ∀ (v : HomSituation B (⊤_ Scheme.{u}) B.contains_terminal),
       v.base = (schemeSpaceFunctor B _ _).obj ((BigAffineFppf.inclusion _ _ _).obj T₀) →
       IsFinitePresentation B _ _ v.f.hom → v.F.IsFinitePresentationOnSite →
-      v.G.IsFinitePresentationOnSite → IsFlatOver B _ _ v.X.2 v.f.hom v.G →
+      v.G.IsFinitePresentationOnSite → IsFlatOver B _ _ v.X.property v.f.hom v.G →
       HasProperSupportOver v.f v.G →
       v.IsAffineFinitePresentationAlgebraicSpaceOverBase
         (modulePushforwardCoherence B _ B.contains_terminal)
@@ -70,7 +70,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Proper support of the underlying abelian sheaf is proper support over the target. -/
 theorem hasProperSupportOver_of_hasProperSupport (s : HomSituation B S hS)
     (hp : IsLocallyOfFiniteType B S hS s.f.hom)
-    (h : HasProperSupport B S hS s.X.2 s.base.2 s.f.hom hp
+    (h : HasProperSupport B S hS s.X.property s.base.property s.f.hom hp
       ((SheafOfModules.toSheaf _).obj s.G)) :
     HasProperSupportOver s.f s.G :=
   ⟨hp, h⟩
@@ -84,8 +84,8 @@ theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_affineFiniteTypeStag
     (hstage : AffineFiniteTypeStageRepresentability B) (s : HomSituation B S hS)
     (hc : ModulePushforwardCoherence B S hS) (hfp : IsFinitePresentation B S hS s.f.hom)
     (hF : s.F.IsFinitePresentationOnSite) (hG : s.G.IsFinitePresentationOnSite)
-    (hGflat : IsFlatOver B S hS s.X.2 s.f.hom s.G)
-    (hGsupp : HasProperSupport B S hS s.X.2 s.base.2 s.f.hom
+    (hGflat : IsFlatOver B S hS s.X.property s.f.hom s.G)
+    (hGsupp : HasProperSupport B S hS s.X.property s.base.property s.f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp.1)
       ((SheafOfModules.toSheaf _).obj s.G)) :
     s.IsAffineFinitePresentationAlgebraicSpaceOverBase hc :=
@@ -101,8 +101,8 @@ of finite type over `ℤ`, then `Hom(F, G)` is an algebraic space affine over th
 theorem isAffineAlgebraicSpaceOverBase_of_affineFiniteTypeStages
     (hstage : AffineFiniteTypeStageRepresentability B) (s : HomSituation B S hS)
     (hc : ModulePushforwardCoherence B S hS) (hfp : IsFinitePresentation B S hS s.f.hom)
-    (hG : s.G.IsFinitePresentationOnSite) (hGflat : IsFlatOver B S hS s.X.2 s.f.hom s.G)
-    (hGsupp : HasProperSupport B S hS s.X.2 s.base.2 s.f.hom
+    (hG : s.G.IsFinitePresentationOnSite) (hGflat : IsFlatOver B S hS s.X.property s.f.hom s.G)
+    (hGsupp : HasProperSupport B S hS s.X.property s.base.property s.f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp.1)
       ((SheafOfModules.toSheaf _).obj s.G))
     (hF : ∃ μ < B.cutoff, IsEtaleLocallyGeneratedBelow B S hS μ s.F) :
@@ -120,7 +120,7 @@ theorem isNoetherian_schemeSpace_of_locallyOfFiniteType
     (T₀ : BigAffineFppf B (⊤_ Scheme.{u}) B.contains_terminal)
     (hT₀ : LocallyOfFiniteType (terminal.from ((BigAffineFppf.toScheme _ _ _).obj T₀))) :
     IsNoetherian B _ _ B.contains_terminal
-      ((schemeSpaceFunctor B _ _).obj ((BigAffineFppf.inclusion _ _ _).obj T₀)).1 := by
+      ((schemeSpaceFunctor B _ _).obj ((BigAffineFppf.inclusion _ _ _).obj T₀)).obj := by
   have hl : IsLocallyNoetherian ((BigAffineFppf.toScheme _ _ _).obj T₀) := by
     have e : (⊤_ Scheme.{u}) ≅ Spec (CommRingCat.of (ULift.{u} ℤ)) :=
       (specULiftZIsTerminal.{u}.uniqueUpToIso terminalIsTerminal).symm

@@ -86,7 +86,7 @@ public theorem isConstructibleFlatEtaleModule_constantSheaf (X : B.Scheme)
     (SmallEtale.toEtaleSite B X.obj X.property)
     (SmallEtale.finalIsTerminal B X.obj X.property) (isTerminalOfIsIsoHom _)).app M
   exact isConstructibleFlatModuleSheaf_congr B X Λ e
-    (fun U => ⟨ConstructibleStratification.singleReduced B X U.1, fun _ =>
+    (fun U => ⟨ConstructibleStratification.singleReduced B X U.val, fun _ =>
       isFiniteProjectiveLocallyConstant_smallEtaleSheafPullback B Λ _ _
         (Stacks.ConstantSheaf.isFiniteProjectiveLocallyConstant_constantSheaf Λ _ M)⟩)
 

@@ -87,7 +87,7 @@ noncomputable def directImageAlgebraPullbackObjUnitIso (f : Y ⟶ X) :
       SheafOfModules.unit (structureRingSheaf B S hS Y) :=
   (Stacks.NoncommChangeOfRings.Sheaf.extendScalars.{u}
         (directImageAlgebraRingCounit B S hS f)).mapIso
-      (pullbackModuleUnitIso (SmallEtale.topology B S hS Y.1)
+      (pullbackModuleUnitIso (SmallEtale.topology B S hS Y.obj)
         (smallEtaleRingedToposModulesHom B S hS f).toToposHom.inverseImage
         (structureRingSheafDirectImage B S hS f)).symm ≪≫
     Stacks.NoncommChangeOfRings.Sheaf.extendScalarsObjUnitIso.{u}

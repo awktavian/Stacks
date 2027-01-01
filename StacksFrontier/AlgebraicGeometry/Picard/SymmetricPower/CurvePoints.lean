@@ -48,7 +48,7 @@ theorem exists_isAffineOpen_forall_mem_of_isCurve [IsCurve k f] {ι : Type*} [Fi
   · rcases isEmpty_or_nonempty U with hU | hU
     · exact Set.toFinite _
     · have : IrreducibleSpace U :=
-        Subtype.irreducibleSpace (s := (U : Set X)) ⟨⟨hU.some.1, hU.some.2⟩,
+        Subtype.irreducibleSpace (s := (U : Set X)) ⟨⟨hU.some.val, hU.some.property⟩,
           (IrreducibleSpace.isIrreducible_univ X).isPreirreducible.open_subset U.isOpen
             (Set.subset_univ _)⟩
       rw [irreducibleComponents_eq_singleton]
@@ -129,8 +129,9 @@ def rationalPointsEquivDivisors [IsCurve k f] [Smooth f] {d : ℕ} {H : Over (Sp
             @Stacks.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ _ _ d hrank
           exact ⟨(isRelativeEffectiveCartierDivisor_of_isFiniteLocallyFree f _).1, hrank⟩⟩
       invFun := fun D =>
-        ⟨D.1.comap (inv (selfBaseChange f)), by
-          have := (isFiniteLocallyFreeOfRank_comap_iff (inv (selfBaseChange f)) f D.1 d).mpr D.2.2
+        ⟨D.val.comap (inv (selfBaseChange f)), by
+          have := (isFiniteLocallyFreeOfRank_comap_iff (inv (selfBaseChange f)) f D.val d).mpr
+            D.property.2
           have e : inv (selfBaseChange f) ≫ f = pullback.snd f (𝟙 _) := by
             rw [IsIso.inv_comp_eq, selfBaseChange_snd]
           rw [e] at this
@@ -140,7 +141,7 @@ def rationalPointsEquivDivisors [IsCurve k f] [Smooth f] {d : ℕ} {H : Over (Sp
         rw [← Scheme.IdealSheafData.comap_comp, IsIso.inv_hom_id,
           Scheme.IdealSheafData.comap_id])
       right_inv := fun D => Subtype.ext (by
-        change (D.1.comap (inv (selfBaseChange f))).comap (selfBaseChange f) = D.1
+        change (D.val.comap (inv (selfBaseChange f))).comap (selfBaseChange f) = D.val
         rw [← Scheme.IdealSheafData.comap_comp, IsIso.hom_inv_id,
           Scheme.IdealSheafData.comap_id]) }
 

@@ -131,7 +131,7 @@ theorem idealPowerMultiple_one_eq_unitSubmodule (I : X.IdealSheafData) :
   AlgebraicGeometry.Scheme.Modules.submodule_eq_of_obj_affineOpens_eq _ _ fun V => by
     rw [Stacks.AlgebraicGeometry.IdealPowerComparison.obj_idealPowerMultiple I 1
         (structureModule X) V, pow_one, I.unitSubmodule_obj_affine V]
-    show (I.ideal V) • (⊤ : Ideal Γ(X, V.1)) = _
+    change (I.ideal V) • (⊤ : Ideal Γ(X, V.val)) = _
     rw [Ideal.smul_eq_mul, Ideal.mul_top]
 
 /-! ### The bridge -/
@@ -169,33 +169,33 @@ theorem idealPower_unitSubmodule (I : X.IdealSheafData) (n : ℕ) :
     exact pow_le_pow_left' hle n h1
   · rw [idealPowerMultiple_le_iff]
     intro U
-    show _ ≤ (sInf ((fun P : (structureModule X).Submodule => P.toSubmodule) ''
+    change _ ≤ (sInf ((fun P : (structureModule X).Submodule => P.toSubmodule) ''
       { K : (structureModule X).Submodule | ∀ V : (Opens X)ᵒᵖ,
         (show Ideal _ from I.unitSubmodule.toSubmodule.obj V) ^ n
-          ≤ K.toSubmodule.obj V })).obj (op U.1)
+          ≤ K.toSubmodule.obj V })).obj (op U.val)
     rw [PresheafOfModules.Submodule.sInf_obj]
     refine le_iInf₂ fun P hP ↦ ?_
     obtain ⟨Q, hQ, rfl⟩ := hP
-    have h3 := hQ (op U.1)
+    have h3 := hQ (op U.val)
     rw [AlgebraicGeometry.Scheme.IdealSheafData.unitSubmodule_obj_affine] at h3
-    show (I.ideal U ^ n) • (⊤ : Ideal Γ(X, U.1)) ≤ _
+    change (I.ideal U ^ n) • (⊤ : Ideal Γ(X, U.val)) ≤ _
     rw [Ideal.smul_eq_mul, Ideal.mul_top]
     exact h3
 
 /-- The sections of the `n`-th power of `I.unitSubmodule`, in the sense of
 `AlgebraicGeometry.idealPower`, over an affine open `V` are `I(V)ⁿ`. -/
 theorem obj_idealPower_affineOpen (I : X.IdealSheafData) (n : ℕ) (V : X.affineOpens) :
-    (AlgebraicGeometry.idealPower I.unitSubmodule n).toSubmodule.obj (op V.1)
-      = (I.ideal V ^ n : Ideal Γ(X, V.1)) := by
+    (AlgebraicGeometry.idealPower I.unitSubmodule n).toSubmodule.obj (op V.val)
+      = (I.ideal V ^ n : Ideal Γ(X, V.val)) := by
   rw [idealPower_unitSubmodule I n]
   exact obj_idealPow_affineOpen I n V
 
 /-- A section of the `n`-th power of `I.unitSubmodule` over an open `W` restricts, on an affine
 open `V ≤ W`, into `I(V)ⁿ`. -/
 theorem res_mem_idealPower (I : X.IdealSheafData) (n : ℕ) {W : X.Opens} (V : X.affineOpens)
-    (hV : V.1 ≤ W) {a : Γ(X, W)}
+    (hV : V.val ≤ W) {a : Γ(X, W)}
     (ha : a ∈ (AlgebraicGeometry.idealPower I.unitSubmodule n).toSubmodule.obj (op W)) :
-    X.presheaf.map (homOfLE hV).op a ∈ (I.ideal V ^ n : Ideal Γ(X, V.1)) := by
+    X.presheaf.map (homOfLE hV).op a ∈ (I.ideal V ^ n : Ideal Γ(X, V.val)) := by
   have h := (AlgebraicGeometry.idealPower I.unitSubmodule n).toSubmodule.map
     (homOfLE hV).op ha
   rwa [obj_idealPower_affineOpen] at h
@@ -209,26 +209,26 @@ when it is annihilated by `I(V)ⁿ`.
 The defining condition quantifies over all open subobjects of `V`; this reduces it to a single
 condition over `V` itself.  No quasi-coherence or finiteness hypothesis on `F` is used. -/
 theorem mem_idealPowerAnnihilator_affineOpen (I : X.IdealSheafData) (F : X.Modules) (n : ℕ)
-    (V : X.affineOpens) (s : Γ(F, V.1)) :
-    s ∈ (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op V.1) ↔
-      ∀ a ∈ (I.ideal V ^ n : Ideal Γ(X, V.1)), a • s = 0 := by
+    (V : X.affineOpens) (s : Γ(F, V.val)) :
+    s ∈ (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op V.val) ↔
+      ∀ a ∈ (I.ideal V ^ n : Ideal Γ(X, V.val)), a • s = 0 := by
   refine (mem_idealPowerAnnihilator I.unitSubmodule F n s).trans ?_
   constructor
   · intro h a ha
     have hmem : a ∈ (AlgebraicGeometry.idealPower I.unitSubmodule n).toSubmodule.obj
-        (op V.1) := by rw [obj_idealPower_affineOpen]; exact ha
-    have hz : a • F.presheaf.map (homOfLE (le_refl V.1)).op s = 0 :=
-      h (op V.1) (homOfLE (le_refl V.1)).op a hmem
+        (op V.val) := by rw [obj_idealPower_affineOpen]; exact ha
+    have hz : a • F.presheaf.map (homOfLE (le_refl V.val)).op s = 0 :=
+      h (op V.val) (homOfLE (le_refl V.val)).op a hmem
     rwa [res_self F s] at hz
   · intro h W f a ha
     obtain ⟨W, rfl⟩ : ∃ W' : X.Opens, op W' = W := ⟨W.unop, rfl⟩
     obtain ⟨a, rfl⟩ : ∃ b : Γ(X, W), b = a := ⟨a, rfl⟩
-    have hWV : W ≤ V.1 := f.unop.le
-    show a • F.presheaf.map (homOfLE hWV).op s = (0 : Γ(F, W))
+    have hWV : W ≤ V.val := f.unop.le
+    change a • F.presheaf.map (homOfLE hWV).op s = (0 : Γ(F, W))
     refine eq_zero_of_restrict_affineOpens_eq_zero (M := F)
       (a • F.presheaf.map (homOfLE hWV).op s) fun V' hV' ↦ ?_
-    have hV'V : V'.1 ≤ V.1 := hV'.trans hWV
-    have key : ∀ b ∈ (I.ideal V' ^ n : Ideal Γ(X, V'.1)),
+    have hV'V : V'.val ≤ V.val := hV'.trans hWV
+    have key : ∀ b ∈ (I.ideal V' ^ n : Ideal Γ(X, V'.val)),
         b • F.presheaf.map (homOfLE hV'V).op s = 0 := by
       intro b hbm
       rw [← map_idealPow I n hV'V, Ideal.map] at hbm
@@ -246,15 +246,15 @@ theorem mem_idealPowerAnnihilator_affineOpen (I : X.IdealSheafData) (F : X.Modul
 `Γ(F, V)`. -/
 theorem idealPowerAnnihilator_obj_affineOpen (I : X.IdealSheafData) (F : X.Modules) (n : ℕ)
     (V : X.affineOpens) :
-    (show Submodule Γ(X, V.1) Γ(F, V.1) from
-        (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op V.1))
-      = Submodule.torsionBySet Γ(X, V.1) Γ(F, V.1)
-          ((I.ideal V ^ n : Ideal Γ(X, V.1)) : Set Γ(X, V.1)) := by
+    (show Submodule Γ(X, V.val) Γ(F, V.val) from
+        (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op V.val))
+      = Submodule.torsionBySet Γ(X, V.val) Γ(F, V.val)
+          ((I.ideal V ^ n : Ideal Γ(X, V.val)) : Set Γ(X, V.val)) := by
   refine SetLike.ext fun s ↦ ?_
-  obtain ⟨s, rfl⟩ : ∃ t : Γ(F, V.1), t = s := ⟨s, rfl⟩
+  obtain ⟨s, rfl⟩ : ∃ t : Γ(F, V.val), t = s := ⟨s, rfl⟩
   refine ((mem_idealPowerAnnihilator_affineOpen I F n V s).trans ?_).trans
     (Submodule.mem_torsionBySet_iff _ _).symm
-  exact ⟨fun h a ↦ h a.1 a.2, fun h a ha ↦ h ⟨a, ha⟩⟩
+  exact ⟨fun h a ↦ h a.val a.property, fun h a ha ↦ h ⟨a, ha⟩⟩
 
 /-- The ideal-power annihilators increase with the exponent: a section annihilated by `Iⁿ` is
 annihilated by `I^m` for `m ≥ n`, because `I^m ≤ Iⁿ`.
@@ -275,11 +275,11 @@ of `I(V)ⁿ` with the sections of the annihilator over `V` is zero.
 This is the step of Tag 01YB that makes the Artin-Rees intersection vanish. -/
 theorem idealPow_smul_idealPowerAnnihilator_affineOpen (I : X.IdealSheafData) (F : X.Modules)
     (n : ℕ) (V : X.affineOpens) :
-    (I.ideal V ^ n : Ideal Γ(X, V.1)) •
-        (show Submodule Γ(X, V.1) Γ(F, V.1) from
-          (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op V.1)) = ⊥ := by
+    (I.ideal V ^ n : Ideal Γ(X, V.val)) •
+        (show Submodule Γ(X, V.val) Γ(F, V.val) from
+          (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op V.val)) = ⊥ := by
   refine le_antisymm (Submodule.smul_le.mpr fun a ha s hs ↦ ?_) bot_le
-  obtain ⟨s, rfl⟩ : ∃ t : Γ(F, V.1), t = s := ⟨s, rfl⟩
+  obtain ⟨s, rfl⟩ : ∃ t : Γ(F, V.val), t = s := ⟨s, rfl⟩
   rw [Submodule.mem_bot]
   exact (mem_idealPowerAnnihilator_affineOpen I F n V s).mp hs a ha
 
@@ -304,9 +304,10 @@ hypothesis on the ideal and the affine computation come from this file. -/
 theorem exists_ideal_pow_smul_inf_eq_ideal [IsNoetherian X] (F : X.Modules) [F.IsCoherent]
     (G : F.Submodule) [G.toSheafOfModules.IsQuasicoherent] (I : X.IdealSheafData) :
     ∃ c : ℕ, ∀ n : ℕ, c ≤ n → ∀ U : X.affineOpens,
-      I.ideal U ^ (n - c) • ((I.ideal U ^ c • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          G.toSubmodule.obj (op U.1)) =
-        (I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓ G.toSubmodule.obj (op U.1) := by
+      I.ideal U ^ (n - c) • ((I.ideal U ^ c • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+          G.toSubmodule.obj (op U.val)) =
+        (I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+            G.toSubmodule.obj (op U.val) := by
   obtain ⟨c, hc⟩ := exists_ideal_pow_smul_inf_eq F G I.unitSubmodule
   refine ⟨c, fun n hn U ↦ ?_⟩
   have h := hc n hn U

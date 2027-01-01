@@ -40,17 +40,17 @@ attribute [local instance] pointTopology
 /-- **A finite and finitely presented cover from a module map reaching the integral cover.**
 See the module documentation. -/
 theorem exists_finiteSchemeCover_of_moduleHom (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    {Y : BigFppfOver B S hS} (π : yoneda.obj Y ⟶ X.1) (hπint : IsIntegralHom B S hS π)
-    (hπsurj : IsSurjective B S hS π) (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    {Y : BigFppfOver B S hS} (π : yoneda.obj Y ⟶ X.obj) (hπint : IsIntegralHom B S hS π)
+    (hπsurj : IsSurjective B S hS π) (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (hUdense : Dense (Set.range (pointsMap B S hS U.toFunctor U.ι)))
     (hπUfin : IsFinite B S hS (pullback.fst U.ι π)) (hπUet : IsEtale B S hS (pullback.fst U.ι π))
     {V : BigFppfOver B S hS} (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    (p : yoneda.obj V ⟶ X.1) (hp : IsEtale B S hS p) (hpsurj : IsSurjective B S hS p)
+    (p : yoneda.obj V ⟶ X.obj) (hp : IsEtale B S hS p) (hpsurj : IsSurjective B S hS p)
     (hfac : FactorsZariskiLocallyThrough B S hS p Y π) :
-    ∃ (Vs Us : SmallEtale B S hS X.1) (_ : IsAffine (chartScheme Vs))
+    ∃ (Vs Us : SmallEtale B S hS X.obj) (_ : IsAffine (chartScheme Vs))
       (_ : IsAffine (chartScheme Us))
       (s : Finset ((pushforwardAlgebra B S hS (Over.mk (ObjectProperty.homMk π :
         (⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ : AlgebraicSpaces B S hS) ⟶
@@ -65,7 +65,7 @@ theorem exists_finiteSchemeCover_of_moduleHom (hZ : B.Contains (⊤_ Scheme.{u})
             (⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ : AlgebraicSpaces B S hS) ⟶ X))),
           (∀ x ∈ s, ∃ y, γ.val.app (op Vs) y = x) →
           (∀ x ∈ s', ∃ y, γ.val.app (op Us) y = x) →
-          ∃ (Y' : BigFppfOver B S hS) (f : yoneda.obj Y' ⟶ X.1),
+          ∃ (Y' : BigFppfOver B S hS) (f : yoneda.obj Y' ⟶ X.obj),
             IsFiniteSchemeCoverFiniteEtaleOverDenseOpen B S hS Y' f U ∧
               FactorsZariskiLocallyThrough B S hS p Y' f := by
   obtain ⟨Vs, Us, hVs, hUs, s, s', h⟩ := exists_finiteSchemeCover_of_algebraHom B S hS hZ X hXqc

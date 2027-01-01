@@ -62,6 +62,13 @@ instance search does not see it, so the equivalence instances for tensoring with
 module are passed explicitly.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.abelian_sheafOfModules_representedStructureRingSheaf
+attribute [local instance]
+  AlgebraicGeometry.Space.enoughInjectives_sheafOfModules_representedStructureRingSheaf
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits Opposite
@@ -131,7 +138,7 @@ theorem isInvertible_representedSmallEtaleModuleEquivalence_functor_obj_associat
 `AlgebraicGeometry.Space.twistStep` use. -/
 def representedAssociatedModuleTensorPowerIso (L : ((BigFppfOver.toScheme B S hS).obj U).Modules)
     [hL : SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj U).presheaf
-      ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2 L] (n : ℤ) :
+      ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property L] (n : ℤ) :
     haveI := isInvertible_representedSmallEtaleModuleEquivalence_functor_obj_associatedModule
       B S hS U L (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ L hL)
     (representedSmallEtaleModuleEquivalence B S hS U).functor.obj
@@ -139,7 +146,7 @@ def representedAssociatedModuleTensorPowerIso (L : ((BigFppfOver.toScheme B S hS
           ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj
             (Stacks.SheafOfModules.Invertible.tensorPower
               ((BigFppfOver.toScheme B S hS).obj U).presheaf
-              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2 L n)) ≅
+              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property L n)) ≅
       invertibleTensorPower B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
         ((representedSmallEtaleModuleEquivalence B S hS U).functor.obj
           ((_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
@@ -224,7 +231,7 @@ def invertibleTensorPowerCongr (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 `𝓛` on `T` and a module `L'` on the space with `Φ𝓛 ≅ L'`. -/
 def representedAssociatedModuleTwistStepIso (L : ((BigFppfOver.toScheme B S hS).obj U).Modules)
     [hL : SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj U).presheaf
-      ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2 L]
+      ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property L]
     (L' : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
     [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS (yoneda.obj U))
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
@@ -239,10 +246,11 @@ def representedAssociatedModuleTwistStepIso (L : ((BigFppfOver.toScheme B S hS).
               (((Stacks.SheafOfModules.Tensor.sheafTensor
                   ⟨((BigFppfOver.toScheme B S hS).obj U).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj U).presheaf
-          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2⟩).obj
+          (forget₂ CommRingCat RingCat)
+              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property⟩).obj
           M).obj (Stacks.SheafOfModules.Invertible.tensorPower
             ((BigFppfOver.toScheme B S hS).obj U).presheaf
-            ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2 L m)) ≅
+            ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property L m)) ≅
       twistStep B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) L' m
           ((_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property ⋙
@@ -266,7 +274,7 @@ of `Φ𝓜` by the `L'_j`. -/
 def representedAssociatedModuleTwistedSheafIso {r : ℕ}
     (L : Fin r → ((BigFppfOver.toScheme B S hS).obj U).Modules)
     [∀ j, SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj U).presheaf
-      ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2 (L j)]
+      ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property (L j)]
     (L' : Fin r → Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
     [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS (yoneda.obj U))
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
@@ -291,10 +299,10 @@ def representedAssociatedModuleTwistedSheafIso {r : ℕ}
         ⟨((BigFppfOver.toScheme B S hS).obj U).presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj U).presheaf
             (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2⟩).obj N).obj
+              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property⟩).obj N).obj
           (Stacks.SheafOfModules.Invertible.tensorPower
             ((BigFppfOver.toScheme B S hS).obj U).presheaf
-            ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2 (L j) (n j))) M) ≅
+            ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property (L j) (n j))) M) ≅
         l.foldl (fun N j => twistStep B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
           (L' j) (n j) N) ((_root_.AlgebraicGeometry.SmallEtale.associatedModule
               (associatedBigEtaleSite B)
@@ -363,7 +371,7 @@ theorem isInvertible_of_isInvertible_representedAssociatedModule
       ⟨((BigFppfOver.toScheme B S hS).obj U).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj U).presheaf
           (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2⟩).obj M).obj N') :=
+              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property⟩).obj M).obj N') :=
     _root_.AlgebraicGeometry.SmallEtale.isQuasicoherent_tensorSheaf_of_isQuasicoherent _ _ _ hM
       hN'
   let e' : (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
@@ -373,7 +381,7 @@ theorem isInvertible_of_isInvertible_representedAssociatedModule
                   ⟨((BigFppfOver.toScheme B S hS).obj U).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj U).presheaf
           (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2⟩).obj M).obj N') ≅
+              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property⟩).obj M).obj N') ≅
       (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property ⋙
           (representedSmallEtaleModuleEquivalence B S hS U).functor).obj (SheafOfModules.unit
@@ -389,7 +397,7 @@ theorem isInvertible_of_isInvertible_representedAssociatedModule
       ⟨((BigFppfOver.toScheme B S hS).obj U).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj U).presheaf
           (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.2⟩).obj M).obj N', hMN⟩ :
+              ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.property⟩).obj M).obj N', hMN⟩ :
         (SheafOfModules.isQuasicoherent
             ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf).FullSubcategory) ≅
       ⟨SheafOfModules.unit ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf,
@@ -406,13 +414,14 @@ namespace AlgebraicGeometry
 quasi-coherent**: each step is a tensor product of two quasi-coherent modules. -/
 theorem isQuasicoherent_twistedSheaf {X : Scheme.{u}} {r : ℕ} (F : X.Modules)
     (hF : SheafOfModules.IsQuasicoherent F) (L : Fin r → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] (n : Fin r → ℤ) :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] (n : Fin r → ℤ) :
     SheafOfModules.IsQuasicoherent (twistedSheaf F L n) := by
   suffices h : ∀ (l : List (Fin r)) (M : X.Modules), SheafOfModules.IsQuasicoherent M →
       SheafOfModules.IsQuasicoherent (l.foldl (fun N j => ((Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
-          X.ringCatSheaf.2⟩).obj N).obj
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 (L j) (n j))) M)
+          X.ringCatSheaf.property⟩).obj N).obj
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property (L j)
+              (n j))) M)
     from h (List.finRange r) F hF
   intro l
   induction l with
@@ -437,7 +446,7 @@ theorem representedTwistedCohomologyComparison (k : Type u) [Field k] (B : BigFp
   let e := fun j => (he j).some
   have hL'' : ∀ j, SheafOfModules.IsInvertible
       ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj U).presheaf
-      ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj U).ringCatSheaf.2 (L'' j) := fun j =>
+      ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj U).ringCatSheaf.property (L'' j) := fun j =>
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _
       (isInvertible_of_isInvertible_representedAssociatedModule B (Spec (.of k)) hk U _
         (hq j)

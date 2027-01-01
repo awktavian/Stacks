@@ -189,7 +189,7 @@ the Yoneda image of a morphism of the big fppf category over `S`, and an isomorp
 representability contains the isomorphisms, holds for a Yoneda image by **Stacks 02W9**, and is
 stable under composition. -/
 theorem relativelyRepresentable_hom_of_isAffineSpace {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hX : IsAffineSpace B S hS X.1) (hY : IsAffineSpace B S hS Y.1) :
+    (hX : IsAffineSpace B S hS X.obj) (hY : IsAffineSpace B S hS Y.obj) :
     yoneda.relativelyRepresentable f.hom := by
   let : HasPullbacks (BigFppfOver B S hS) := inferInstance
   obtain ⟨T, -, ⟨eX⟩⟩ := hX
@@ -212,22 +212,22 @@ of `Y` presenting `Y` as a scheme, attached to a morphism `f : X ⟶ Y` of algeb
 
 It is the unique morphism whose Yoneda image is the structure morphism of `U` followed by `f` and
 by the inverse of the structure morphism of `V₀`. -/
-def baseChartHom (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.1) [IsIso V₀.obj.hom]
-    (U : SmallEtale B S hS X.1) :
-    (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V₀ :=
+def baseChartHom (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.obj) [IsIso V₀.obj.hom]
+    (U : SmallEtale B S hS X.obj) :
+    (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V₀ :=
   yoneda.preimage (U.obj.hom ≫ f.hom ≫ CategoryTheory.inv V₀.obj.hom)
 
 /-- The Yoneda image of `AlgebraicGeometry.Space.baseChartHom`. -/
-theorem yoneda_map_baseChartHom (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.1) [IsIso V₀.obj.hom]
-    (U : SmallEtale B S hS X.1) :
+theorem yoneda_map_baseChartHom (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.obj) [IsIso V₀.obj.hom]
+    (U : SmallEtale B S hS X.obj) :
     yoneda.map (baseChartHom B S hS f V₀ U) =
       U.obj.hom ≫ f.hom ≫ CategoryTheory.inv V₀.obj.hom :=
   Functor.map_preimage _ _
 
 /-- `AlgebraicGeometry.Space.baseChartHom` lies over `f`: its Yoneda image followed by the
 structure morphism of `V₀` is the structure morphism of `U` followed by `f`. -/
-theorem yoneda_map_baseChartHom_comp (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.1) [IsIso V₀.obj.hom]
-    (U : SmallEtale B S hS X.1) :
+theorem yoneda_map_baseChartHom_comp (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.obj) [IsIso V₀.obj.hom]
+    (U : SmallEtale B S hS X.obj) :
     yoneda.map (baseChartHom B S hS f V₀ U) ≫ V₀.obj.hom = U.obj.hom ≫ f.hom := by
   rw [yoneda_map_baseChartHom]
   simp
@@ -237,8 +237,8 @@ coordinate ring of an affine base, given by `AlgebraicGeometry.Space.baseChartHo
 
 Not an instance: it depends on the morphism `f` and on the chart `V₀`. -/
 @[instance_reducible]
-def baseChartAlgebra (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.1) [IsIso V₀.obj.hom]
-    (U : SmallEtale B S hS X.1) :
+def baseChartAlgebra (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.obj) [IsIso V₀.obj.hom]
+    (U : SmallEtale B S hS X.obj) :
     Algebra (baseChartRing B S hS Y V₀) (Γ(chartScheme U, ⊤) : Type u) :=
   ((BigFppfOver.toScheme B S hS).map (baseChartHom B S hS f V₀ U)).appTop.hom.toAlgebra
 
@@ -253,32 +253,32 @@ The morphism `g` of the lower edge is relatively representable because its sourc
 affine, and `g'` is its base change along `f`; relative representability is stable under base
 change, which is **Stacks 02WB**. -/
 theorem relativelyRepresentable_g' (D : BaseChangeDiagram B S hS)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) :
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj) :
     yoneda.relativelyRepresentable D.g'.hom :=
   (Functor.relativelyRepresentable.isStableUnderBaseChange yoneda).of_isPullback
     (AlgebraicSpaces.isPullback_hom B S hS D.isPullback).flip
     (relativelyRepresentable_hom_of_isAffineSpace B S hS D.g hY' hY)
 
 variable (D : BaseChangeDiagram B S hS) (hg' : yoneda.relativelyRepresentable D.g'.hom)
-  (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom]
-  (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom]
-  (U : SmallEtale B S hS D.X.1)
+  (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom]
+  (V₀' : SmallEtale B S hS D.Y'.obj) [IsIso V₀'.obj.hom]
+  (U : SmallEtale B S hS D.X.obj)
 
 /-- **The chart of `X'` lying over a chart `U` of `X`**: the base change of `U` along the
 projection `g'`, which is an étale chart by **Stacks 03G2**, part (4). -/
-def baseChangeChart : SmallEtale B S hS D.X'.1 :=
+def baseChangeChart : SmallEtale B S hS D.X'.obj :=
   (smallBaseChange B S hS D.g' hg').obj U
 
 /-- The cartesian projection from the base-changed chart to `U`, as a morphism of the big fppf
 category over `S`. -/
 def baseChangeChartProjection :
-    (SmallEtale.toOver B S hS D.X'.1).obj (D.baseChangeChart hg' U) ⟶
-      (SmallEtale.toOver B S hS D.X.1).obj U :=
+    (SmallEtale.toOver B S hS D.X'.obj).obj (D.baseChangeChart hg' U) ⟶
+      (SmallEtale.toOver B S hS D.X.obj).obj U :=
   hg'.snd U.obj.hom
 
 /-- **The commutative diagram of étale charts over the projection `g'`** formed by a chart `U` of
 `X` and the chart of `X'` lying over it. -/
-def baseChangeChartDiagram : ChartDiagram B S hS D.X'.1 D.X.1 D.g'.hom where
+def baseChangeChartDiagram : ChartDiagram B S hS D.X'.obj D.X.obj D.g'.hom where
   U := D.baseChangeChart hg' U
   V := U
   g := D.baseChangeChartProjection hg' U
@@ -407,11 +407,11 @@ def chartRingTensorAlgEquiv [IsAffine (chartScheme V₀)] [IsAffine (chartScheme
   letI := baseChartAlgebra B S hS D.g V₀ V₀'
   letI := D.baseChangeChartAlgebra hg' V₀ U
   haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS D.Y.1).obj V₀)) := ‹IsAffine (chartScheme V₀)›
+    ((SmallEtale.toOver B S hS D.Y.obj).obj V₀)) := ‹IsAffine (chartScheme V₀)›
   haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS D.Y'.1).obj V₀')) := ‹IsAffine (chartScheme V₀')›
+    ((SmallEtale.toOver B S hS D.Y'.obj).obj V₀')) := ‹IsAffine (chartScheme V₀')›
   haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS D.X.1).obj U)) := ‹IsAffine (chartScheme U)›
+    ((SmallEtale.toOver B S hS D.X.obj).obj U)) := ‹IsAffine (chartScheme U)›
   exact AlgebraicGeometry.algEquivTensorAppTopOfIsPullback
     (D.isPullback_chartScheme_baseChangeChart hg' V₀ V₀' U) rfl rfl
     (D.appTop_baseChangeChart_projection hg' V₀ U)

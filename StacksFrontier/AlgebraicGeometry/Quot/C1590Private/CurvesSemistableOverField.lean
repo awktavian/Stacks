@@ -234,10 +234,10 @@ theorem isSemistableCurveFamily_curveFamilyOfScheme_iff :
 `X` factors through `Curves^{semistable}` exactly when the family of curves of `X` is semistable. -/
 private theorem factors_curvesSemistable_iff_isSemistableCurveFamily_curveFamilyOfScheme
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         ObjectProperty.FullSubcategory (IsSemistableCurveFamily B hZ),
         z ⋙ ObjectProperty.ι (IsSemistableCurveFamily B hZ) = y) ↔
       IsSemistableCurveFamily B hZ (curveFamilyOfScheme X B hZ hk hdim) :=
@@ -252,10 +252,10 @@ over a field `k`. The classifying morphism `Spec k → Curves` of `X` factors th
 classifying morphism is any scheme-valued point `y` of `Curves` whose family is identified with
 the family of curves of `X`, as in part (2) of Stacks 0E0E. -/
 theorem factors_curvesSemistable_over_field_iff (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         ObjectProperty.FullSubcategory (IsSemistableCurveFamily B hZ),
         z ⋙ ObjectProperty.ι (IsSemistableCurveFamily B hZ) = y) ↔
       letI : X.left.Over (Spec (.of k)) := ⟨X.hom⟩
@@ -289,7 +289,7 @@ theorem hasPositiveGenusNoRationalTail_iff_isGeneratedByGlobalSections {Y : Sche
       haveI := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
       letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
       ∀ m : ℕ, 2 ≤ m → SheafOfModules.IsGeneratedByGlobalSections
-        (tensorPower Y.presheaf Y.ringCatSheaf.2
+        (tensorPower Y.presheaf Y.ringCatSheaf.property
           (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) m) := by
   have := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
   let hω := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
@@ -298,9 +298,10 @@ theorem hasPositiveGenusNoRationalTail_iff_isGeneratedByGlobalSections {Y : Sche
     by_cases h1 : genus (Y ↘ Spec (.of k)) = 1
     · obtain ⟨φ⟩ := nonempty_dualizingSheafOverField_iso_unit_of_forall_not_isRationalTail hdim
         hnodal htail h1
-      have := AlgebraicGeometry.SheafOfModules.isInvertible_unit Y.presheaf Y.ringCatSheaf.2
-      let e := Stacks.SheafOfModules.Invertible.tensorPowerCongr Y.presheaf Y.ringCatSheaf.2 _ _
-        φ m ≪≫ Stacks.SheafOfModules.Invertible.tensorPowerUnitIso Y.presheaf Y.ringCatSheaf.2 m
+      have := AlgebraicGeometry.SheafOfModules.isInvertible_unit Y.presheaf Y.ringCatSheaf.property
+      let e := Stacks.SheafOfModules.Invertible.tensorPowerCongr Y.presheaf
+        Y.ringCatSheaf.property _ _ φ m ≪≫
+          Stacks.SheafOfModules.Invertible.tensorPowerUnitIso Y.presheaf Y.ringCatSheaf.property m
       exact Stacks.SheafOfModules.Intrinsic.isGeneratedByGlobalSections_of_iso e.symm
         ⟨Stacks.AlgebraicGeometry.CoherenceCriteria.unitGeneratingSections⟩
     · exact
@@ -330,11 +331,11 @@ theorem hasPositiveGenusNoRationalTail_iff_isGeneratedByGlobalSections {Y : Sche
     have : IsIntegral Y := isIntegral_of_irreducibleSpace_of_isReduced Y
     have hnn := invertibleCurveDegree_pullback_nonneg_of_isGeneratedByGlobalSections k
       (Y ↘ Spec (.of k)) hdim.le (𝟙 Y) _ 2 (by norm_num) h2
-    let : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    let : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
         ((Scheme.Modules.pullback (𝟙 Y)).obj
           (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))) :=
       Stacks.Modules.isInvertible_pullback _ _
-    let : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    let : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
         ((𝟭 Y.Modules).obj (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))) := hω
     rw [invertibleCurveDegree_eq_of_iso (k := k) (Y ↘ Spec (.of k)) hdim.le
       ((Scheme.Modules.pullbackId Y).app _)] at hnn
@@ -360,7 +361,7 @@ theorem isSemistableCurveFamily_curveFamilyOfScheme_iff_globallyGenerated :
         letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X.left
           hdim1 hnodal
         ∀ m : ℕ, 2 ≤ m → SheafOfModules.IsGeneratedByGlobalSections
-          (tensorPower X.left.presheaf X.left.ringCatSheaf.2
+          (tensorPower X.left.presheaf X.left.ringCatSheaf.property
             (Stacks.Duality.dualizingSheafOverField (X.left ↘ Spec (.of k))) m) := by
   let : X.left.Over (Spec (.of k)) := ⟨X.hom⟩
   have : IsProper (X.left ↘ Spec (.of k)) := inferInstanceAs (IsProper X.hom)
@@ -383,10 +384,10 @@ morphism is any scheme-valued point `y` of `Curves` whose family is identified w
 curves of `X`, as in `AlgebraicGeometry.C1590Private.factors_curvesSemistable_over_field_iff`. -/
 theorem factors_curvesSemistable_over_field_iff_globallyGenerated
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         ObjectProperty.FullSubcategory (IsSemistableCurveFamily B hZ),
         z ⋙ ObjectProperty.ι (IsSemistableCurveFamily B hZ) = y) ↔
       letI : X.left.Over (Spec (.of k)) := ⟨X.hom⟩
@@ -399,7 +400,7 @@ theorem factors_curvesSemistable_over_field_iff_globallyGenerated
         letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X.left
           hdim1 hnodal
         ∀ m : ℕ, 2 ≤ m → SheafOfModules.IsGeneratedByGlobalSections
-          (tensorPower X.left.presheaf X.left.ringCatSheaf.2
+          (tensorPower X.left.presheaf X.left.ringCatSheaf.property
             (Stacks.Duality.dualizingSheafOverField (X.left ↘ Spec (.of k))) m) :=
   (factors_curvesSemistable_iff_isSemistableCurveFamily_curveFamilyOfScheme X hk hdim U y hy
     e).trans

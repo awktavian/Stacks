@@ -2,7 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Duality.ClosedImmersionTraceSheafHom
 public import
-  StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor
+ StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor
 
 /-!
 # The two models of Tag 0A77 agree, and the trace in the bifunctor model
@@ -90,8 +90,6 @@ open AlgebraicGeometry CategoryTheory Opposite
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 universe u
 

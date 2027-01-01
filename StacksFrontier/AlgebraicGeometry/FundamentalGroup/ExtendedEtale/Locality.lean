@@ -75,7 +75,7 @@ public theorem isCoherent_of_isAffineOpen_restrict [IsLocallyNoetherian X] (F : 
   have hft : F.IsFiniteType := by
     refine isFiniteType_of_restrict F (fun V : X.affineOpens => (V : X.Opens))
       (iSup_affineOpens_eq_top X) fun V => ?_
-    have := hF (V : X.Opens) V.2
+    have := hF (V : X.Opens) V.property
     exact _root_.SheafOfModules.IsCoherent.isFiniteType
   exact Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_of_isQuasicoherent_of_isFiniteType
     F

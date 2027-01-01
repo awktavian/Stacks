@@ -676,7 +676,7 @@ private theorem finite_hom_structuredArrow {A : Type*} [Category A] {T : Type*} 
 /-- There are only finitely many `k`-truncated simplices, since `⦋j⦌ ↦ j` is injective on them with
 values in `{0, …, k}`. -/
 public theorem finite_truncated (k : ℕ) : Finite (SimplexCategory.Truncated k) :=
-  .of_injective (fun X => (⟨X.obj.len, Nat.lt_succ_of_le X.2⟩ : Fin (k + 1)))
+  .of_injective (fun X => (⟨X.obj.len, Nat.lt_succ_of_le X.property⟩ : Fin (k + 1)))
     fun X Y h => by
       obtain ⟨⟨x⟩, hx⟩ := X
       obtain ⟨⟨y⟩, hy⟩ := Y
@@ -710,7 +710,7 @@ section Zero
 
 /-- The only `0`-truncated simplex is `⦋0⦌`. -/
 private theorem obj_eq_zero (X : SimplexCategory.Truncated 0) : X.obj = ⦋0⦌ := by
-  rw [← SimplexCategory.mk_len X.obj, Nat.le_zero.mp X.2]
+  rw [← SimplexCategory.mk_len X.obj, Nat.le_zero.mp X.property]
 
 /-- `Δ_{≤0}` is the terminal category, hence discrete: `⦋0⦌` is its only object, and a morphism of
 `Δ` with target `⦋0⦌` is unique. -/

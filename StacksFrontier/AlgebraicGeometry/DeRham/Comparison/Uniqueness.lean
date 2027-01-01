@@ -833,7 +833,7 @@ theorem GarelMaps.eq_of_isMultiplicative_of_isCompatible (w : b ≫ f = f' ≫ a
   funext n
   refine Scheme.Modules.hom_ext (c' n) (c'' n) fun O => ?_
   ext z
-  choose V hVO hxV hV using fun x : O => exists_map_mem_baseChangeWordSpan w n O z x x.2
+  choose V hVO hxV hV using fun x : O => exists_map_mem_baseChangeWordSpan w n O z x x.property
   have key : ∀ (x : O) (g : absoluteDifferentialForms Y' n ⟶ f'.twistedPullbackForms L' n),
       (f'.twistedPullbackForms L' n).val.map (homOfLE (hVO x)).op (g.val.app (op O) z) =
         g.val.app (op (V x)) ((absoluteDifferentialForms Y' n).val.map (homOfLE (hVO x)).op z) :=

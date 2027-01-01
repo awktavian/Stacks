@@ -78,16 +78,16 @@ public theorem exists_cokernelIso_of_kernelSubmodule_eq {M N : X.Modules} (p : M
 subsheaf `I ^ n M`. -/
 public theorem kernelSubmodule_eq_idealPowerMultiple (I : X.IdealSheafData) (n : ℕ)
     {M N : X.Modules} (p : M ⟶ N)
-    (hker : ∀ U : X.affineOpens, LinearMap.ker (p.val.app (op U.1)).hom =
+    (hker : ∀ U : X.affineOpens, LinearMap.ker (p.val.app (op U.val)).hom =
       I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U))) :
     AlgebraicGeometry.RegularIdealSheaf.kernelSubmodule p = idealPowerMultiple I n M :=
   le_antisymm
     (submodule_le_of_affine _ _ fun U x hx =>
       (idealPowerMultiple_le_iff I n M (idealPowerMultiple I n M)).mp le_rfl U
         ((hker U).le (LinearMap.mem_ker.mpr
-          ((AlgebraicGeometry.RegularIdealSheaf.mem_kernelSubmodule p (op U.1) x).mp hx))))
+          ((AlgebraicGeometry.RegularIdealSheaf.mem_kernelSubmodule p (op U.val) x).mp hx))))
     ((idealPowerMultiple_le_iff I n M _).mpr fun U x hx =>
-      (AlgebraicGeometry.RegularIdealSheaf.mem_kernelSubmodule p (op U.1) x).mpr
+      (AlgebraicGeometry.RegularIdealSheaf.mem_kernelSubmodule p (op U.val) x).mpr
         (LinearMap.mem_ker.mp ((hker U).ge hx)))
 
 /-- **The sectionwise kernel of a map whose kernel is known on a basis of affine opens.** Let `S`
@@ -96,8 +96,8 @@ a member of `S` around it inside that open. A map `p` whose kernel on the sectio
 member of `S` is `I(V) ^ n • M(V)` has `I ^ n M` as its sectionwise kernel. -/
 public theorem kernelSubmodule_eq_idealPowerMultiple_of_basis (I : X.IdealSheafData) (n : ℕ)
     {M N : X.Modules} (p : M ⟶ N) (S : Set X.affineOpens)
-    (hS : ∀ (W : X.Opens) (x : X), x ∈ W → ∃ V ∈ S, x ∈ V.1 ∧ V.1 ≤ W)
-    (hker : ∀ V ∈ S, LinearMap.ker (p.val.app (op V.1)).hom =
+    (hS : ∀ (W : X.Opens) (x : X), x ∈ W → ∃ V ∈ S, x ∈ V.val ∧ V.val ≤ W)
+    (hker : ∀ V ∈ S, LinearMap.ker (p.val.app (op V.val)).hom =
       I.ideal V ^ n • (⊤ : Submodule Γ(X, V) Γ(M, V))) :
     AlgebraicGeometry.RegularIdealSheaf.kernelSubmodule p = idealPowerMultiple I n M := by
   refine le_antisymm (SheafOfModules.Submodule.le_iff.mpr
@@ -108,10 +108,10 @@ public theorem kernelSubmodule_eq_idealPowerMultiple_of_basis (I : X.IdealSheafD
     rw [Opens.mem_grothendieckTopology]
     intro x hx
     obtain ⟨V, hVS, hxV, hVW⟩ := hS W.unop x hx
-    refine ⟨V.1, homOfLE hVW, ?_, hxV⟩
+    refine ⟨V.val, homOfLE hVW, ?_, hxV⟩
     exact (idealPowerMultiple_le_iff I n M (idealPowerMultiple I n M)).mp le_rfl V
       ((hker V hVS).le (LinearMap.mem_ker.mpr
-        ((AlgebraicGeometry.RegularIdealSheaf.mem_kernelSubmodule p (op V.1) _).mp
+        ((AlgebraicGeometry.RegularIdealSheaf.mem_kernelSubmodule p (op V.val) _).mp
           ((AlgebraicGeometry.RegularIdealSheaf.kernelSubmodule p).toSubmodule.map_mem
             (homOfLE hVW).op hs))))
   · refine (AlgebraicGeometry.RegularIdealSheaf.kernelSubmodule p).isSheaf s ?_
@@ -119,14 +119,14 @@ public theorem kernelSubmodule_eq_idealPowerMultiple_of_basis (I : X.IdealSheafD
     intro x hx
     obtain ⟨V₀, h₀, hxV₀, hspan⟩ :=
       (mem_idealPowerMultiple_iff I n M W.unop s).mp hs x hx
-    obtain ⟨V, hVS, hxV, hVV₀⟩ := hS V₀.1 x hxV₀
+    obtain ⟨V, hVS, hxV, hVV₀⟩ := hS V₀.val x hxV₀
     have hcomp : M.val.map (homOfLE (hVV₀.trans h₀)).op s =
         M.val.map (homOfLE hVV₀).op (M.val.map (homOfLE h₀).op s) :=
       M.val.map_comp_apply (homOfLE h₀).op (homOfLE hVV₀).op s
-    refine ⟨V.1, homOfLE (hVV₀.trans h₀), ?_, hxV⟩
-    exact (AlgebraicGeometry.RegularIdealSheaf.mem_kernelSubmodule p (op V.1) _).mpr
+    refine ⟨V.val, homOfLE (hVV₀.trans h₀), ?_, hxV⟩
+    exact (AlgebraicGeometry.RegularIdealSheaf.mem_kernelSubmodule p (op V.val) _).mpr
       (LinearMap.mem_ker.mp
-        (Eq.mpr (congrArg (· ∈ LinearMap.ker (p.val.app (op V.1)).hom) hcomp)
+        (Eq.mpr (congrArg (· ∈ LinearMap.ker (p.val.app (op V.val)).hom) hcomp)
           ((hker V hVS).ge (map_mem_idealPowerSmul I n M hVV₀ hspan))))
 
 /-- **The quotient `M / I ^ n M`, recognized from affine-local data.** An epimorphism
@@ -134,7 +134,7 @@ public theorem kernelSubmodule_eq_idealPowerMultiple_of_basis (I : X.IdealSheafD
 presents `N` as `M / I ^ n M`, compatibly with the quotient projection. -/
 public theorem exists_idealPowerQuotientIso_of_affine_ker (I : X.IdealSheafData) (n : ℕ)
     {M N : X.Modules} (p : M ⟶ N) [Epi p]
-    (hker : ∀ U : X.affineOpens, LinearMap.ker (p.val.app (op U.1)).hom =
+    (hker : ∀ U : X.affineOpens, LinearMap.ker (p.val.app (op U.val)).hom =
       I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U))) :
     ∃ e : idealPowerQuotient I n M ≅ N,
       cokernel.π (idealPowerMultiple I n M).ι ≫ e.hom = p :=
@@ -148,7 +148,7 @@ public theorem isCoherentAdicSystem_of_affine_ker (I : X.IdealSheafData) (F : �
     (hann : ∀ n : ℕ, idealPowerMultiple I (n + 1) (F.obj (op n)) = ⊥)
     (hepi : ∀ n : ℕ, Epi (F.map (homOfLE (Nat.le_succ n)).op))
     (hker : ∀ (n : ℕ) (U : X.affineOpens),
-      LinearMap.ker ((F.map (homOfLE (Nat.le_succ n)).op).val.app (op U.1)).hom =
+      LinearMap.ker ((F.map (homOfLE (Nat.le_succ n)).op).val.app (op U.val)).hom =
         I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U) Γ(F.obj (op (n + 1)), U))) :
     Stacks.Coherent.IsCoherentAdicSystem I F :=
   ⟨hcoh, hann, fun n =>
@@ -161,12 +161,12 @@ expected kernel over every member of a basis `S` of affine opens, is a coherent 
 along `I`. -/
 public theorem isCoherentAdicSystem_of_basis_ker (I : X.IdealSheafData) (F : ℕᵒᵖ ⥤ X.Modules)
     (S : Set X.affineOpens)
-    (hS : ∀ (W : X.Opens) (x : X), x ∈ W → ∃ V ∈ S, x ∈ V.1 ∧ V.1 ≤ W)
+    (hS : ∀ (W : X.Opens) (x : X), x ∈ W → ∃ V ∈ S, x ∈ V.val ∧ V.val ≤ W)
     (hcoh : ∀ n : ℕ, SheafOfModules.IsCoherent.{u} (F.obj (op n)))
     (hann : ∀ n : ℕ, idealPowerMultiple I (n + 1) (F.obj (op n)) = ⊥)
     (hepi : ∀ n : ℕ, Epi (F.map (homOfLE (Nat.le_succ n)).op))
     (hker : ∀ n : ℕ, ∀ V ∈ S,
-      LinearMap.ker ((F.map (homOfLE (Nat.le_succ n)).op).val.app (op V.1)).hom =
+      LinearMap.ker ((F.map (homOfLE (Nat.le_succ n)).op).val.app (op V.val)).hom =
         I.ideal V ^ (n + 1) • (⊤ : Submodule Γ(X, V) Γ(F.obj (op (n + 1)), V))) :
     Stacks.Coherent.IsCoherentAdicSystem I F :=
   ⟨hcoh, hann, fun n =>

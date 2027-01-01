@@ -102,14 +102,14 @@ theorem HilbertFamily.mk_subschemeι_mem {X T : Over S} {d : ℕ} (Z : HilbertFa
 /-- The degree-`d` Hilbert family cut out by the ideal sheaf of a member of `Hilb^d_{X/S}(T)`. -/
 def HilbertFamily.ofHilbertSubobject {X T : Over S} {d : ℕ}
     (Z : hilbertSubobjects X T d) : HilbertFamily X T d where
-  ideal := Z.1.arrow.ker
+  ideal := Z.val.arrow.ker
   isFiniteLocallyFreeOfRank := by
-    have := Z.2.1
-    have := Z.2.2
-    have h : Z.1.arrow.ker.subschemeι = inv Z.1.arrow.toImage ≫ Z.1.arrow := by
+    have := Z.property.1
+    have := Z.property.2
+    have h : Z.val.arrow.ker.subschemeι = inv Z.val.arrow.toImage ≫ Z.val.arrow := by
       rw [IsIso.eq_inv_comp, Scheme.Hom.toImage_imageι]
     rw [h, Category.assoc]
-    exact isFiniteLocallyFreeOfRank_iso_hom_comp (asIso Z.1.arrow.toImage).symm _ d
+    exact isFiniteLocallyFreeOfRank_iso_hom_comp (asIso Z.val.arrow.toImage).symm _ d
 
 /-- The degree-`d` Hilbert families in `X` over `T`, which record a closed subscheme of `X_T` by
 its ideal sheaf, are in bijection with the set `Hilb^d_{X/S}(T)` of closed subschemes `Z ⊂ X_T`
@@ -127,10 +127,10 @@ def hilbertFamilyEquivHilbertSubobjects (X T : Over S) (d : ℕ) :
     rw [Scheme.Hom.ker_subobject_mk_arrow, Scheme.IdealSheafData.ker_subschemeι])
   right_inv Z := by
     refine Subtype.ext ?_
-    change Subobject.mk Z.1.arrow.ker.subschemeι = Z.1
-    have := Z.2.1
-    conv_rhs => rw [← Subobject.mk_arrow Z.1]
-    exact Subobject.mk_eq_mk_of_comm _ _ (asIso Z.1.arrow.toImage).symm
+    change Subobject.mk Z.val.arrow.ker.subschemeι = Z.val
+    have := Z.property.1
+    conv_rhs => rw [← Subobject.mk_arrow Z.val]
+    exact Subobject.mk_eq_mk_of_comm _ _ (asIso Z.val.arrow.toImage).symm
       (by rw [Iso.symm_hom, asIso_inv, IsIso.inv_comp_eq, Scheme.Hom.toImage_imageι])
 
 /-- The closed subscheme attached to a Hilbert family is the one its ideal sheaf cuts out. -/

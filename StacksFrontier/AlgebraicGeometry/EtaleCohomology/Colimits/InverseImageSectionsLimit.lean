@@ -83,7 +83,7 @@ theorem smallEtale_section_ext {U : X.Etale} (S : Sieve U) (hS : S ∈ smallEtal
 the images of the objects `U ⟶ V` of the small étale site on which they agree. -/
 def smallEtaleEqLocus (V : X.Etale) (s t : ToType (G.obj.obj (op V))) : V.left.Opens :=
   ⨆ (p : { p : Σ U : X.Etale, U ⟶ V // G.obj.map p.2.op s = G.obj.map p.2.op t }),
-    ⟨Set.range p.1.2.left, p.1.2.left.isOpenMap.isOpen_range⟩
+    ⟨Set.range p.val.2.left, p.val.2.left.isOpenMap.isOpen_range⟩
 
 omit [(smallEtaleTopology X).HasSheafCompose (forget A)] in
 /-- The image of an object on which the two sections agree lies in the agreement locus. -/
@@ -93,7 +93,7 @@ lemma range_subset_smallEtaleEqLocus {V U : X.Etale} (k : U ⟶ V) (s t : ToType
   intro x hx
   have hle := le_iSup (fun (p : { p : Σ U : X.Etale, U ⟶ V //
       G.obj.map p.2.op s = G.obj.map p.2.op t }) =>
-    (⟨Set.range p.1.2.left, p.1.2.left.isOpenMap.isOpen_range⟩ : V.left.Opens)) ⟨⟨U, k⟩, h⟩
+    (⟨Set.range p.val.2.left, p.val.2.left.isOpenMap.isOpen_range⟩ : V.left.Opens)) ⟨⟨U, k⟩, h⟩
   exact hle hx
 
 omit [(smallEtaleTopology X).HasSheafCompose (forget A)] in

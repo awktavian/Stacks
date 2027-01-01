@@ -70,9 +70,7 @@ attribute [local instance] Stacks.Cohomology.DerivedPullbackTensor.abelianModule
   Stacks.Cohomology.DerivedPullbackTensor.monoidalComplexes
   CochainComplex.symmetricCategory
 
-attribute [local implicit_reducible] structureSheafRing
-  Stacks.SheafOfModules.Tensor.ringSheaf
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-- Two morphisms known to compose to an identity, each given by an equation: the identity
 transports.  Stated with every object and morphism a variable, so that it is applied by `exact`

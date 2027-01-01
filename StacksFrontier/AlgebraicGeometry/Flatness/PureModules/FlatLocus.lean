@@ -155,6 +155,6 @@ the base. -/
 theorem isFlatOver_restrict_of_subset_flatLocus {X S : Scheme.{u}} (f : X ⟶ S)
     (F : X.Modules) (U : X.Opens) (hU : (U : Set X) ⊆ flatLocus f F) :
     IsFlatOver (U.ι ≫ f).toLRSHom.toShHom (F.restrict U.ι) :=
-  fun x => (isFlatOverAt_restrict_iff U.ι f F x).mpr (hU x.2)
+  fun x => (isFlatOverAt_restrict_iff U.ι f F x).mpr (hU x.property)
 
 end AlgebraicGeometry

@@ -78,18 +78,18 @@ This is `Stacks.Algebraization.affine_evaluation_preservesCokernel` at an arbitr
 of an arbitrary scheme rather than at `⊤` on an affine scheme. -/
 theorem preservesColimit_parallelPair_evaluation_of_isAffineOpen
     {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent] (f : M ⟶ N) (U : X.affineOpens) :
-    PreservesColimit (parallelPair (C := X.Modules) f 0) (schemeSectionsOver U.1) := by
+    PreservesColimit (parallelPair (C := X.Modules) f 0) (schemeSectionsOver U.val) := by
   have hq : (cokernel (C := X.Modules) f).IsQuasicoherent :=
     Stacks.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel f
   have hc := ModuleCat.isColimitCokernelCofork
-    ((schemeSectionsOver U.1).map f)
-    ((schemeSectionsOver U.1).map (cokernel.π (C := X.Modules) f))
+    ((schemeSectionsOver U.val).map f)
+    ((schemeSectionsOver U.val).map (cokernel.π (C := X.Modules) f))
     (affine_sections_cokernel_exact f U)
     (surjective_app_of_epi_of_isAffineOpen (cokernel.π (C := X.Modules) f) U)
   refine preservesColimit_of_preserves_colimit_cocone (cokernelIsCokernel (C := X.Modules) f) ?_
   exact ((CokernelCofork.ofπ (cokernel.π (C := X.Modules) f)
     (cokernel.condition (C := X.Modules) f)).isColimitMapCoconeEquiv
-      (schemeSectionsOver U.1)).symm hc
+      (schemeSectionsOver U.val)).symm hc
 
 /-- **Sections over an affine open preserve the right homology of a short complex of
 quasi-coherent modules.** A right homology datum is preserved as soon as the functor preserves
@@ -99,7 +99,7 @@ of the induced map out of that cokernel, which is a finite limit and so needs no
 theorem preservesRightHomologyOf_evaluation_of_isAffineOpen
     (S : ShortComplex X.Modules) [S.X₁.IsQuasicoherent] [S.X₂.IsQuasicoherent]
     (U : X.affineOpens) :
-    (schemeSectionsOver U.1).PreservesRightHomologyOf S :=
+    (schemeSectionsOver U.val).PreservesRightHomologyOf S :=
   ⟨fun _ =>
     { f := preservesColimit_parallelPair_evaluation_of_isAffineOpen S.f U
       g' := inferInstance }⟩
@@ -113,12 +113,12 @@ commutes with the homology of a short complex; the cohomology of a cochain compl
 is the homology of its short complex at `i`. -/
 def homologySectionsIsoOfIsAffineOpen (C : CochainComplex X.Modules ℤ)
     (hqc : ∀ i : ℤ, (C.X i).IsQuasicoherent) (U : X.affineOpens) (i : ℤ) :
-    (((schemeSectionsOver U.1).mapHomologicalComplex (ComplexShape.up ℤ)).obj C).homology i ≅
-      (schemeSectionsOver U.1).obj (C.homology i) :=
+    (((schemeSectionsOver U.val).mapHomologicalComplex (ComplexShape.up ℤ)).obj C).homology i ≅
+      (schemeSectionsOver U.val).obj (C.homology i) :=
   have : (C.sc i).X₁.IsQuasicoherent := hqc _
   have : (C.sc i).X₂.IsQuasicoherent := hqc _
   have := preservesRightHomologyOf_evaluation_of_isAffineOpen (C.sc i) U
-  (C.sc i).mapHomologyIso' (schemeSectionsOver U.1)
+  (C.sc i).mapHomologyIso' (schemeSectionsOver U.val)
 
 /-- **`Stacks.Algebraization.homologySectionsIsoOfIsAffineOpen` is natural in the complex.** This
 is what makes it usable on a whole inverse system of complexes at once, which is the form in
@@ -129,10 +129,10 @@ theorem homologySectionsIsoOfIsAffineOpen_hom_naturality {C D : CochainComplex X
     (hC : ∀ i : ℤ, (C.X i).IsQuasicoherent) (hD : ∀ i : ℤ, (D.X i).IsQuasicoherent)
     (φ : C ⟶ D) (U : X.affineOpens) (i : ℤ) :
     HomologicalComplex.homologyMap
-          (((schemeSectionsOver U.1).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) i ≫
+          (((schemeSectionsOver U.val).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) i ≫
         (homologySectionsIsoOfIsAffineOpen D hD U i).hom =
       (homologySectionsIsoOfIsAffineOpen C hC U i).hom ≫
-        (schemeSectionsOver U.1).map (HomologicalComplex.homologyMap φ i) :=
+        (schemeSectionsOver U.val).map (HomologicalComplex.homologyMap φ i) :=
   have : (C.sc i).X₁.IsQuasicoherent := hC _
   have : (C.sc i).X₂.IsQuasicoherent := hC _
   have : (D.sc i).X₁.IsQuasicoherent := hD _
@@ -140,7 +140,7 @@ theorem homologySectionsIsoOfIsAffineOpen_hom_naturality {C D : CochainComplex X
   have := preservesRightHomologyOf_evaluation_of_isAffineOpen (C.sc i) U
   have := preservesRightHomologyOf_evaluation_of_isAffineOpen (D.sc i) U
   ShortComplex.mapHomologyIso'_hom_naturality ((HomologicalComplex.shortComplexFunctor
-    X.Modules (ComplexShape.up ℤ) i).map φ) (schemeSectionsOver U.1)
+    X.Modules (ComplexShape.up ℤ) i).map φ) (schemeSectionsOver U.val)
 
 /-! ### A derived tensor product against a sheaf in degree zero -/
 

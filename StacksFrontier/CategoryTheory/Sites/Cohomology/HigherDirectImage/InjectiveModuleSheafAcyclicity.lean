@@ -97,7 +97,7 @@ theorem ext_eq_zero_of_injective_toSheaf (V : C) (n : ℕ)
     (ModuleSheafCohomology.isTorsionFree_sheafify K
       (uliftYoneda.{max u₁ t}.obj V ⋙ AddCommGrpCat.free) (fun point => by
         change Module.IsTorsionFree ℤ
-          (FreeAbelianGroup (ULift.{max u₁ t} (point.unop ⟶ V)))
+          (FreeAddCommGroup (ULift.{max u₁ t} (point.unop ⟶ V)))
         exact Module.Flat.isTorsionFree)) n e
 
 /-- **`H^(q+1)(V, I_ab) = 0`.** The higher cohomology over an object `V` of the site of the

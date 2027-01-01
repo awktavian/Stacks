@@ -133,8 +133,8 @@ identification of base objects. -/
 theorem elementOf_relocalize_fst {P : (Over A)ᵒᵖ ⥤ Type v}
     {Y : (presheafOfCategories ((relocalizePresheafFunctor a).obj P ⋙ typeToCat)).obj}
     {V : Over X} (h : Y.base = V) :
-    (elementOf ((relocalizePresheafFunctor a).obj P) h).1.1 =
-      eqToHom (congrArg Over.left h).symm ≫ Y.fiber.as.1.1 := by
+    (elementOf ((relocalizePresheafFunctor a).obj P) h).val.1 =
+      eqToHom (congrArg Over.left h).symm ≫ Y.fiber.as.val.1 := by
   subst h
   rw [eqToHom_refl, Category.id_comp]
   rfl
@@ -184,12 +184,12 @@ include hmid in
 1-morphism. -/
 theorem relocalizeNatTrans_app_fst (V : Over X)
     (x : ((relocalizePresheafFunctor a).obj H).obj (op V)) :
-    ((relocalizeNatTrans a mid hmid).app (op V) x).1.1 = x.1.1 :=
+    ((relocalizeNatTrans a mid hmid).app (op V) x).val.1 = x.val.1 :=
   (elementOf_relocalize_fst a (P := H')
       (Y := (relocalizeBasedFunctor a mid).obj (⟨V, Discrete.mk x⟩ :
         (presheafOfCategories ((relocalizePresheafFunctor a).obj H ⋙ typeToCat)).obj))
       (V := V) (Functor.congr_obj (relocalizeBasedFunctor_comp_eq a mid hmid) _)).trans
-    (Over.eqToHom_comp_hom (W' := Over.mk x.1.1) (Functor.congr_obj hmid _) _)
+    (Over.eqToHom_comp_hom (W' := Over.mk x.val.1) (Functor.congr_obj hmid _) _)
 
 include hmid in
 /-- **A relocalized 1-morphism is a morphism over the representable presheaf of `A → X`.** The

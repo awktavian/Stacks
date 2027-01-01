@@ -63,7 +63,7 @@ every morphism out of that presheaf has a closed immersion for its relative diag
 theorem ElementaryEtaleNeighborhood.isSeparated_toSpace
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hX : IsAlgebraicSpace B S hS X}
     {x : points B S hS X} (E : ElementaryEtaleNeighborhood B S hS X hX x)
-    (hAff : IsAffine E.scheme.left.1) :
+    (hAff : IsAffine E.scheme.left.obj) :
     IsSeparated B S hS E.toSpace :=
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj E.scheme) := hAff
   isSeparated_of_isEtale_of_scheme_isSeparated B S hS X hX E.scheme inferInstance

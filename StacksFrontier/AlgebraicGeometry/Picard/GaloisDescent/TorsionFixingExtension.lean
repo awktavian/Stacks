@@ -74,12 +74,12 @@ def torsionByAddEquivOfBijOn {A B : Type*} [AddCommGroup A] [AddCommGroup B] (φ
   AddEquiv.ofBijective
     (AddMonoidHom.mk' (fun x : Submodule.torsionBy ℤ A n =>
         (⟨φ (x : A), (Submodule.mem_torsionBy_iff _ _).2
-          (h.mapsTo ((Submodule.mem_torsionBy_iff _ _).1 x.2))⟩ : Submodule.torsionBy ℤ B n))
+          (h.mapsTo ((Submodule.mem_torsionBy_iff _ _).1 x.property))⟩ : Submodule.torsionBy ℤ B n))
       fun x y => Subtype.ext (map_add φ (x : A) (y : A)))
-    ⟨fun x y hxy => Subtype.ext (h.injOn ((Submodule.mem_torsionBy_iff _ _).1 x.2)
-        ((Submodule.mem_torsionBy_iff _ _).1 y.2) (congrArg Subtype.val hxy)),
+    ⟨fun x y hxy => Subtype.ext (h.injOn ((Submodule.mem_torsionBy_iff _ _).1 x.property)
+        ((Submodule.mem_torsionBy_iff _ _).1 y.property) (congrArg Subtype.val hxy)),
       fun y => by
-        obtain ⟨x, hx, hxy⟩ := h.surjOn ((Submodule.mem_torsionBy_iff _ _).1 y.2)
+        obtain ⟨x, hx, hxy⟩ := h.surjOn ((Submodule.mem_torsionBy_iff _ _).1 y.property)
         exact ⟨⟨x, (Submodule.mem_torsionBy_iff _ _).2 hx⟩, Subtype.ext hxy⟩⟩
 
 /-! ### A finite subextension trivialising a continuous action on a finite set -/
@@ -115,8 +115,8 @@ theorem exists_intermediateField_finrank_le_forall_smul_eq {k K : Type u} [Field
     (IntermediateField.fixingSubgroup_isOpen L).inter hkeropen
   have hE : (IntermediateField.fixedField S).fixingSubgroup = S :=
     InfiniteGalois.fixingSubgroup_fixedField ⟨S, Subgroup.isClosed_of_isOpen S hSopen⟩
-  refine ⟨IntermediateField.fixedField S, (IntermediateField.le_iff_le _ _).2 inf_le_left,
-    ?_, ?_, ?_⟩
+  refine ⟨IntermediateField.fixedField S,
+    (IntermediateField.le_fixedField_iff_le_fixingSubgroup _ _).2 inf_le_left, ?_, ?_, ?_⟩
   · rw [← InfiniteGalois.isOpen_iff_finite]
     change IsOpen ((IntermediateField.fixedField S).fixingSubgroup : Set (K ≃ₐ[k] K))
     rwa [hE]

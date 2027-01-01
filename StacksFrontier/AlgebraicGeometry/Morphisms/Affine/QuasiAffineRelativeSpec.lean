@@ -94,7 +94,7 @@ sections of `f_* 𝒪_X` over `U` spelled as the spectrum of the sections of `�
 the identification of `Spec Γ(X, f⁻¹(U))` with the inverse image of `U` in the relative
 spectrum. -/
 noncomputable def chartPreimageIsoSpecΓ (U : S.affineOpens) :
-    Spec Γ(X, f ⁻¹ᵁ U.1) ≅ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1).toScheme :=
+    Spec Γ(X, f ⁻¹ᵁ U.val) ≅ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val).toScheme :=
   (pushforwardSpectrum f).chartIsoPreimage U
 
 /-- Over an affine open `U` of the base, the restriction of the canonical morphism
@@ -102,17 +102,17 @@ noncomputable def chartPreimageIsoSpecΓ (U : S.affineOpens) :
 arrow, the canonical morphism `f⁻¹(U) ⟶ Spec Γ(X, f⁻¹(U))` followed by the chart identifying
 that spectrum with the inverse image of `U`. -/
 noncomputable def arrowIsoMorphismRestrictCanonicalMorphism (U : S.affineOpens) :
-    Arrow.mk (canonicalMorphism f ∣_ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)) ≅
-      Arrow.mk ((f ⁻¹ᵁ U.1).toSpecΓ ≫ (chartPreimageIsoSpecΓ f U).hom) :=
-  Arrow.isoMk (X.isoOfEq (canonicalMorphism_preimage_preimage f U.1)) (Iso.refl _) <| by
-    have h₁ : (X.isoOfEq (canonicalMorphism_preimage_preimage f U.1)).hom ≫ (f ⁻¹ᵁ U.1).ι =
-        (canonicalMorphism f ⁻¹ᵁ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)).ι :=
+    Arrow.mk (canonicalMorphism f ∣_ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)) ≅
+      Arrow.mk ((f ⁻¹ᵁ U.val).toSpecΓ ≫ (chartPreimageIsoSpecΓ f U).hom) :=
+  Arrow.isoMk (X.isoOfEq (canonicalMorphism_preimage_preimage f U.val)) (Iso.refl _) <| by
+    have h₁ : (X.isoOfEq (canonicalMorphism_preimage_preimage f U.val)).hom ≫ (f ⁻¹ᵁ U.val).ι =
+        (canonicalMorphism f ⁻¹ᵁ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)).ι :=
       X.isoOfEq_hom_ι _
-    have h₂ : ((f ⁻¹ᵁ U.1).toSpecΓ ≫ (chartPreimageIsoSpecΓ f U).hom) ≫
-          ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1).ι =
-        (f ⁻¹ᵁ U.1).ι ≫ canonicalMorphism f :=
+    have h₂ : ((f ⁻¹ᵁ U.val).toSpecΓ ≫ (chartPreimageIsoSpecΓ f U).hom) ≫
+          ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val).ι =
+        (f ⁻¹ᵁ U.val).ι ≫ canonicalMorphism f :=
       (Category.assoc _ _ _).trans (ι_toRelativeSpec_eq_chartIsoPreimage f U).symm
-    rw [← cancel_mono ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1).ι]
+    rw [← cancel_mono ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val).ι]
     simp only [Arrow.mk_hom, Iso.refl_hom, Category.comp_id]
     rw [Category.assoc, h₂, ← Category.assoc, h₁, morphismRestrict_ι]
 
@@ -120,17 +120,17 @@ noncomputable def arrowIsoMorphismRestrictCanonicalMorphism (U : S.affineOpens) 
 `can : X ⟶ Spec_S(f_* 𝒪_X)` to the inverse image of `U` is a quasi-compact open immersion
 exactly when `f⁻¹(U)` is a quasi-affine scheme. -/
 theorem isQuasiAffine_preimage_iff_morphismRestrict_canonicalMorphism (U : S.affineOpens) :
-    Scheme.IsQuasiAffine (f ⁻¹ᵁ U.1).toScheme ↔
-      IsOpenImmersion (canonicalMorphism f ∣_ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)) ∧
-        QuasiCompact (canonicalMorphism f ∣_ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)) := by
+    Scheme.IsQuasiAffine (f ⁻¹ᵁ U.val).toScheme ↔
+      IsOpenImmersion (canonicalMorphism f ∣_ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)) ∧
+        QuasiCompact (canonicalMorphism f ∣_ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)) := by
   have e := arrowIsoMorphismRestrictCanonicalMorphism f U
   have key (P : MorphismProperty Scheme.{u}) [P.RespectsIso] :
-      P (canonicalMorphism f ∣_ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)) ↔
-        P (f ⁻¹ᵁ U.1).toSpecΓ :=
+      P (canonicalMorphism f ∣_ ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)) ↔
+        P (f ⁻¹ᵁ U.val).toSpecΓ :=
     (MorphismProperty.arrow_mk_iso_iff P e).trans
       (MorphismProperty.cancel_right_of_respectsIso P _ _)
   rw [key @IsOpenImmersion, key @QuasiCompact]
-  exact Scheme.Opens.isQuasiAffine_iff_toSpecΓ (f ⁻¹ᵁ U.1)
+  exact Scheme.Opens.isQuasiAffine_iff_toSpecΓ (f ⁻¹ᵁ U.val)
 
 /-- A morphism of schemes which is quasi-compact and quasi-separated — so that `f_* 𝒪_X` is a
 quasi-coherent sheaf of `𝒪_S`-algebras and the canonical morphism `X ⟶ Spec_S(f_* 𝒪_X)` exists —
@@ -140,12 +140,12 @@ hypotheses that make `f_* 𝒪_X` quasi-coherent", ega "II 5.1.2" "more general"
 theorem isQuasiAffineHom_iff_canonicalMorphism :
     IsQuasiAffineHom f ↔
       IsOpenImmersion (canonicalMorphism f) ∧ QuasiCompact (canonicalMorphism f) := by
-  have hcover : ⨆ U : S.affineOpens, (pushforwardSpectrum f).toBase ⁻¹ᵁ U.1 = ⊤ :=
+  have hcover : ⨆ U : S.affineOpens, (pushforwardSpectrum f).toBase ⁻¹ᵁ U.val = ⊤ :=
     Scheme.Hom.iSup_preimage_eq_top _ (iSup_affineOpens_eq_top S)
   constructor
   · intro hf
     have h U := (isQuasiAffine_preimage_iff_morphismRestrict_canonicalMorphism f U).mp
-      (hf.isQuasiAffine_preimage U.1 U.2)
+      (hf.isQuasiAffine_preimage U.val U.property)
     exact ⟨IsZariskiLocalAtTarget.of_iSup_eq_top _ hcover fun U ↦ (h U).1,
       IsZariskiLocalAtTarget.of_iSup_eq_top _ hcover fun U ↦ (h U).2⟩
   · rintro ⟨hoi, hqc⟩

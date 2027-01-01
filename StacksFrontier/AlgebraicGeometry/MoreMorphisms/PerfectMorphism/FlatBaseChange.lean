@@ -81,7 +81,7 @@ private theorem hasTorAmplitude_extendScalars_of_flat {A A' : Type u} [CommRing 
     HasTorAmplitude D'.tensor D'.comparison D'.isLeftDerived
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A') 0).obj
         ((ModuleCat.extendScalars.{u, u, u} φ).obj M)) a b := by
-  have := preservesFiniteLimits_extendScalars hφ
+  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hφ
   have := additive_extendScalars hφ
   refine (hasTorAmplitude_of_iso
     (((ModuleCat.extendScalars.{u, u, u} φ).mapDerivedCategorySingleFunctor 0).app M) a b).mp ?_
@@ -167,7 +167,7 @@ theorem perfect_of_isPullback_of_flat {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g 
   have : LocallyOfFiniteType f' := MorphismProperty.of_isPullback sq inferInstance
   refine (perfect_iff_exists_affine_openCover f').mpr
     ⟨Σ V : S.affineOpens, {V' : S'.affineOpens // (V' : S'.Opens) ≤ g ⁻¹ᵁ (V : S.Opens)},
-      fun j ↦ (j.2.1 : S'.Opens), ?_, fun j ↦ j.2.1.2, fun j ↦ ?_⟩
+      fun j ↦ (j.2.val : S'.Opens), ?_, fun j ↦ j.2.val.property, fun j ↦ ?_⟩
   · -- The affine opens of `S'` lying over an affine open of `S` cover `S'`.
     refine IsOpenCover.mk (top_le_iff.1 fun x _ ↦ ?_)
     obtain ⟨V, hV, hxV, -⟩ := Opens.isBasis_iff_nbhd.1 S.isBasis_affineOpens
@@ -178,14 +178,16 @@ theorem perfect_of_isPullback_of_flat {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g 
   · -- Over each of them, the products with the affine opens of `X` over the same affine open of
     -- `S` cover the inverse image, are affine, and have perfect map on sections.
     refine ⟨{U : X.affineOpens // (U : X.Opens) ≤ f ⁻¹ᵁ (j.1 : S.Opens)},
-      fun i ↦ g' ⁻¹ᵁ (i.1 : X.Opens) ⊓ f' ⁻¹ᵁ (j.2.1 : S'.Opens), ?_,
-      fun i ↦ IsAffineOpen.inf_preimage_of_isPullback sq j.1.2 i.1.2 i.2 j.2.1.2 j.2.2 rfl,
-      fun i ↦ isPerfectRingMap_appLE_of_isPullback sq j.1.2 i.1.2 i.2 j.2.1.2 j.2.2 rfl⟩
+      fun i ↦ g' ⁻¹ᵁ (i.val : X.Opens) ⊓ f' ⁻¹ᵁ (j.2.val : S'.Opens), ?_,
+      fun i ↦ IsAffineOpen.inf_preimage_of_isPullback sq j.1.property i.val.property i.property
+          j.2.val.property j.2.property rfl,
+      fun i ↦ isPerfectRingMap_appLE_of_isPullback sq j.1.property i.val.property i.property
+          j.2.val.property j.2.property rfl⟩
     refine le_antisymm (iSup_le fun i ↦ inf_le_right) fun x hx ↦ ?_
     have hbase : g.base (f'.base x) = f.base (g'.base x) :=
       (congrArg (fun q : X' ⟶ S ↦ q.base x) sq.w).symm
     obtain ⟨U, hU, hxU, hUV⟩ := Opens.isBasis_iff_nbhd.1 X.isBasis_affineOpens
-      (show g'.base x ∈ f ⁻¹ᵁ (j.1 : S.Opens) from by simpa [hbase] using j.2.2 hx)
+      (show g'.base x ∈ f ⁻¹ᵁ (j.1 : S.Opens) from by simpa [hbase] using j.2.property hx)
     exact Opens.mem_iSup.2 ⟨⟨⟨U, hU⟩, hUV⟩, hxU, hx⟩
 
 /-- The `pullback` spelling of `AlgebraicGeometry.perfect_of_isPullback_of_flat`: the projection

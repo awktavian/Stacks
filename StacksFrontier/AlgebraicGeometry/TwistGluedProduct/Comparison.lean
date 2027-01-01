@@ -127,7 +127,9 @@ pointwise route above needs no tensor sheaf at all.
   `…ChartTransRelativeProj.IsComposite` and `cmpNested_mul` (`maximum recursion depth` at the
   first `Eq.trans`), and the same with the products wrapped in a `def` declared at the
   pushed-forward spelling (`maximum recursion depth` again, now in the wrapper's own transport).
-* No compiler option is raised anywhere here and no limit is increased.
+* One limit is raised: since the Lean v4.35.0 bump the kernel check of
+  `restrictTwistIso_val_app_preimage`'s proof exceeds the stock budget (its statement alone
+  checks), so that declaration carries `set_option maxHeartbeats 800000`. Nothing else is raised.
 
 **What is not done.** `Stacks.AlgebraicGeometry.RelativeProjTwists.ChartData` and `TwistData` are
 still absent, and nothing here supplies them: the glued pieces are one sheaf of modules per integer
@@ -171,8 +173,7 @@ open Stacks.AlgebraicGeometry.RelativeProjTwists
 
 namespace Stacks.AlgebraicGeometry.TwistGluedProduct
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u w
 
@@ -275,7 +276,7 @@ variable {R : Type u} {σ : Type w} [CommRing R] [SetLike σ R] [AddSubgroupClas
 spectrum reindexes the family of values**, and does nothing else. -/
 public theorem push_resLE_val (n : ℤ) {V V' : X.Opens} (hV : V' ≤ V)
     (x : (pushforwardVal g (twistingSheaf 𝒜 n)).obj (op V)) (y : ↥(g ⁻¹ᵁ V')) :
-    ((pushforwardVal g (twistingSheaf 𝒜 n)).resLE hV x).1 y = x.1 ⟨y.1, hV y.2⟩ := rfl
+    ((pushforwardVal g (twistingSheaf 𝒜 n)).resLE hV x).val y = x.val ⟨y.val, hV y.property⟩ := rfl
 
 /-- **The canonical product of two absolute twist sections commutes with restriction in the
 pushforward.** Both sides have, at every point, the product of the two values. -/
@@ -290,7 +291,7 @@ public theorem push_resLE_product (i j : ℤ) {V V' : X.Opens} (hV : V' ≤ V)
   refine Subtype.ext (funext fun y => ?_)
   refine Eq.trans (push_resLE_val 𝒜 g (i + j) hV _ y) ?_
   refine Eq.trans (TwistRigidity.absoluteTwistProduct_apply 𝒜 i j (g ⁻¹ᵁ V) a b
-    ⟨y.1, hV y.2⟩) ?_
+    ⟨y.val, hV y.property⟩) ?_
   refine Eq.trans ?_ (TwistRigidity.absoluteTwistProduct_apply 𝒜 i j (g ⁻¹ᵁ V') _ _ y).symm
   exact congrArg₂ (· * ·) (push_resLE_val 𝒜 g i hV a y).symm (push_resLE_val 𝒜 g j hV b y).symm
 
@@ -301,7 +302,8 @@ public theorem push_resLE_unit {V V' : X.Opens} (hV : V' ≤ V) :
       = absoluteTwistUnit 𝒜 (g ⁻¹ᵁ V') := by
   refine Subtype.ext (funext fun y => ?_)
   refine Eq.trans (push_resLE_val 𝒜 g 0 hV _ y) ?_
-  refine Eq.trans (ThetaMultiplicative.absoluteTwistUnit_apply 𝒜 (g ⁻¹ᵁ V) ⟨y.1, hV y.2⟩) ?_
+  refine Eq.trans (ThetaMultiplicative.absoluteTwistUnit_apply 𝒜 (g ⁻¹ᵁ V)
+      ⟨y.val, hV y.property⟩) ?_
   exact (ThetaMultiplicative.absoluteTwistUnit_apply 𝒜 (g ⁻¹ᵁ V') y).symm
 
 end Pointwise
@@ -321,6 +323,8 @@ public theorem restrictTwistIso_hom_eq (n : ℤ) :
             (projInclusionMap A W U h hW hU)).app (twistingSheaf (A.grading U) n)).hom ≫
         (projInclusionTwistIso A W U h hW hU n).hom := rfl
 
+set_option maxHeartbeats 800000 in
+-- unifying the two readings of the restricted twisting-sheaf sections in `exact` is slow
 /-- **The pointwise value of Tag 01NO's chart comparison, over the preimage of an open of the
 larger chart.** -/
 public theorem restrictTwistIso_val_app_preimage (n : ℤ)
@@ -329,14 +333,14 @@ public theorem restrictTwistIso_val_app_preimage (n : ℤ)
       (projInclusionMap A W U h hW hU ⁻¹ᵁ T₀) ⟶ T₀)
     (s : (twistingSheaf (A.grading U) n).val.obj (op T₀))
     (y : ↥(projInclusionMap A W U h hW hU ⁻¹ᵁ T₀))
-    (hm : (y.1 : AlgebraicGeometry.Proj (A.grading W)) ∈
+    (hm : (y.val : AlgebraicGeometry.Proj (A.grading W)) ∈
       mapDomain (A.grading U) (A.grading W) (A.res h))
-    (hbp : basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩ ∈ T₀) :
+    (hbp : basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩ ∈ T₀) :
     ((restrictTwistIso A W U h hW hU n).hom.val.app
           (op (projInclusionMap A W U h hW hU ⁻¹ᵁ T₀))
-          ((twistingSheaf (A.grading U) n).val.map i.op s)).1 y
-      = twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩
-          (s.1 ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩, hbp⟩) := by
+          ((twistingSheaf (A.grading U) n).val.map i.op s)).val y
+      = twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩
+          (s.val ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩, hbp⟩) := by
   have h1 := restrict_val_app_eq_transpose (projInclusionMap A W U h hW hU)
     (projInclusionTwistIso A W U h hW hU n).hom (restrictTwistIso A W U h hW hU n).hom
     (restrictTwistIso_hom_eq A W U h hW hU n) T₀ i s
@@ -359,16 +363,22 @@ public theorem chartLeg_val_preimage (n : ℤ)
       (projInclusionMap A W U h hW hU ⁻¹ᵁ T₀) ⟶ T₀)
     (s : (twistingSheaf (A.grading U) n).val.obj (op T₀))
     (y : ↥(projInclusionMap A W U h hW hU ⁻¹ᵁ T₀))
-    (hm : (y.1 : AlgebraicGeometry.Proj (A.grading W)) ∈
+    (hm : (y.val : AlgebraicGeometry.Proj (A.grading W)) ∈
       mapDomain (A.grading U) (A.grading W) (A.res h))
-    (hbp : basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩ ∈ T₀) :
+    (hbp : basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩ ∈ T₀) :
     (chartLeg (projInclusionMap A W U h hW hU)
-          (restrictTwistIso A W U h hW hU n) i s).1 y
-      = twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩
-          (s.1 ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩, hbp⟩) :=
-  (TwistRigidity.twist_val_congr (A.grading W)
-      (chartLeg_apply (projInclusionMap A W U h hW hU)
-        (restrictTwistIso A W U h hW hU n) i s) y).trans
+          (restrictTwistIso A W U h hW hU n) i s).val y
+      = twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩
+          (s.val ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩, hbp⟩) := by
+  -- the two readings of the restricted section, met before the comparison is applied to it
+  have hs : (twistingSheaf (A.grading U) n :
+        (AlgebraicGeometry.Proj (A.grading U)).Modules).val.map i.op s =
+      (twistingSheaf (A.grading U) n).val.map i.op s := rfl
+  exact (TwistRigidity.twist_val_congr (A.grading W)
+      ((chartLeg_apply (projInclusionMap A W U h hW hU)
+        (restrictTwistIso A W U h hW hU n) i s).trans
+        (congrArg (fun x => (restrictTwistIso A W U h hW hU n).hom.val.app
+          (op (projInclusionMap A W U h hW hU ⁻¹ᵁ T₀)) x) hs)) y).trans
     (restrictTwistIso_val_app_preimage A W U h hW hU n T₀ i s y hm hbp)
 
 /-- **The pointwise value of one leg of Tag 01NO's chart comparison over an open of the smaller
@@ -385,13 +395,13 @@ public theorem chartLeg_val (n : ℤ)
     (hq : T = projInclusionMap A W U h hW hU ⁻¹ᵁ T₀)
     (j : projInclusionMap A W U h hW hU ''ᵁ T ⟶ T₀)
     (s : (twistingSheaf (A.grading U) n).val.obj (op T₀)) (y : ↥T)
-    (hm : (y.1 : AlgebraicGeometry.Proj (A.grading W)) ∈
+    (hm : (y.val : AlgebraicGeometry.Proj (A.grading W)) ∈
       mapDomain (A.grading U) (A.grading W) (A.res h))
-    (hbp : basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩ ∈ T₀) :
+    (hbp : basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩ ∈ T₀) :
     (chartLeg (projInclusionMap A W U h hW hU)
-          (restrictTwistIso A W U h hW hU n) j s).1 y
-      = twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩
-          (s.1 ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩, hbp⟩) := by
+          (restrictTwistIso A W U h hW hU n) j s).val y
+      = twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩
+          (s.val ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩, hbp⟩) := by
   subst hq
   exact chartLeg_val_preimage A W U h hW hU n T₀ j s y hm hbp
 
@@ -401,13 +411,13 @@ public theorem image_mem_of_image_le
     (T : (AlgebraicGeometry.Proj (A.grading W)).Opens)
     (T₀ : (AlgebraicGeometry.Proj (A.grading U)).Opens)
     (j : projInclusionMap A W U h hW hU ''ᵁ T ⟶ T₀) (y : ↥T)
-    (hm : (y.1 : AlgebraicGeometry.Proj (A.grading W)) ∈
+    (hm : (y.val : AlgebraicGeometry.Proj (A.grading W)) ∈
       mapDomain (A.grading U) (A.grading W) (A.res h)) :
-    basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩ ∈ T₀ := by
+    basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩ ∈ T₀ := by
   have hb := basePoint_of_section (A.grading U) (A.grading W) (A.res h)
     (projInclusionTopSection A W U h hW hU) (projInclusionMap A W U h hW hU)
-    (projInclusionMap_eq_comp A W U h hW hU) (projInclusionTopSection_ι A W U h hW hU) y.1 hm
-  have himg : (projInclusionMap A W U h hW hU).base y.1 ∈ T₀ := j.le ⟨y.1, y.2, rfl⟩
+    (projInclusionMap_eq_comp A W U h hW hU) (projInclusionTopSection_ι A W U h hW hU) y.val hm
+  have himg : (projInclusionMap A W U h hW hU).base y.val ∈ T₀ := j.le ⟨y.val, y.property, rfl⟩
   rw [hb]
   exact himg
 
@@ -428,14 +438,14 @@ public theorem chartLeg_mul (i j : ℤ)
           (chartLeg (projInclusionMap A W U h hW hU) (restrictTwistIso A W U h hW hU j) k b) := by
   refine Subtype.ext (funext fun y => ?_)
   have hm := mem_mapDomain_of_section (A.grading U) (A.grading W) (A.res h)
-    (projInclusionTopSection A W U h hW hU) (projInclusionTopSection_ι A W U h hW hU) y.1
+    (projInclusionTopSection A W U h hW hU) (projInclusionTopSection_ι A W U h hW hU) y.val
   have hbp := image_mem_of_image_le A W U h hW hU T T₀ k y hm
   refine Eq.trans (chartLeg_val A W U h hW hU (i + j) hq k _ y hm hbp) ?_
-  refine Eq.trans (congrArg (twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩)
+  refine Eq.trans (congrArg (twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩)
     (TwistRigidity.absoluteTwistProduct_apply (A.grading U) i j T₀ a b
-      ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩, hbp⟩)) ?_
+      ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩, hbp⟩)) ?_
   refine Eq.trans
-    (map_mul (twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩) _ _) ?_
+    (map_mul (twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩) _ _) ?_
   refine Eq.trans ?_ (TwistRigidity.absoluteTwistProduct_apply (A.grading W) i j T _ _ y).symm
   exact congrArg₂ (· * ·)
     (chartLeg_val A W U h hW hU i hq k a y hm hbp).symm
@@ -454,13 +464,13 @@ public theorem chartLeg_one
       = absoluteTwistUnit (A.grading W) T := by
   refine Subtype.ext (funext fun y => ?_)
   have hm := mem_mapDomain_of_section (A.grading U) (A.grading W) (A.res h)
-    (projInclusionTopSection A W U h hW hU) (projInclusionTopSection_ι A W U h hW hU) y.1
+    (projInclusionTopSection A W U h hW hU) (projInclusionTopSection_ι A W U h hW hU) y.val
   have hbp := image_mem_of_image_le A W U h hW hU T T₀ k y hm
   refine Eq.trans (chartLeg_val A W U h hW hU 0 hq k _ y hm hbp) ?_
-  refine Eq.trans (congrArg (twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩)
+  refine Eq.trans (congrArg (twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩)
     (ThetaMultiplicative.absoluteTwistUnit_apply (A.grading U) T₀
-      ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩, hbp⟩)) ?_
-  exact (map_one (twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.1, hm⟩)).trans
+      ⟨basePoint (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩, hbp⟩)) ?_
+  exact (map_one (twistFibreMap (A.grading U) (A.grading W) (A.res h) ⟨y.val, hm⟩)).trans
     (ThetaMultiplicative.absoluteTwistUnit_apply (A.grading W) T y).symm
 
 end Chart
@@ -520,7 +530,7 @@ comparison with the smaller chart is injective, so this is `isMul_of_model` at `
 for the two nested pairs `m ⊆ U` and `m ⊆ W`. -/
 public theorem meetLoc_mul (i j : ℤ) (m : meetIndex W U)
     (V : (relativeProj A).scheme.Opens)
-    (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens))
+    (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens))
     (a : (twistingSheaf (A.grading U) i).val.obj
       (op ((relativeProj A).chart U hU ⁻¹ᵁ V)))
     (b : (twistingSheaf (A.grading U) j).val.obj
@@ -532,39 +542,44 @@ public theorem meetLoc_mul (i j : ℤ) (m : meetIndex W U)
           ((meetLoc A W U hW hU j m).app V hV b) :=
   isMul_of_model hV
     (meetLoc A W U hW hU i m) (meetLoc A W U hW hU j m) (meetLoc A W U hW hU (i + j) m)
-    (cmpNested A (m.1.1 : S.Opens) W (m.2.trans inf_le_left) m.1.2 hW i)
-    (cmpNested A (m.1.1 : S.Opens) W (m.2.trans inf_le_left) m.1.2 hW j)
-    (cmpNested A (m.1.1 : S.Opens) W (m.2.trans inf_le_left) m.1.2 hW (i + j))
-    (cmpNested A (m.1.1 : S.Opens) U (m.2.trans inf_le_right) m.1.2 hU i)
-    (cmpNested A (m.1.1 : S.Opens) U (m.2.trans inf_le_right) m.1.2 hU j)
-    (cmpNested A (m.1.1 : S.Opens) U (m.2.trans inf_le_right) m.1.2 hU (i + j))
+    (cmpNested A (m.val.val : S.Opens) W (m.property.trans inf_le_left) m.val.property hW i)
+    (cmpNested A (m.val.val : S.Opens) W (m.property.trans inf_le_left) m.val.property hW j)
+    (cmpNested A (m.val.val : S.Opens) W (m.property.trans inf_le_left) m.val.property hW (i + j))
+    (cmpNested A (m.val.val : S.Opens) U (m.property.trans inf_le_right) m.val.property hU i)
+    (cmpNested A (m.val.val : S.Opens) U (m.property.trans inf_le_right) m.val.property hU j)
+    (cmpNested A (m.val.val : S.Opens) U (m.property.trans inf_le_right) m.val.property hU (i + j))
     (absoluteTwistProduct (A.grading U) i j ((relativeProj A).chart U hU ⁻¹ᵁ V))
     (absoluteTwistProduct (A.grading W) i j ((relativeProj A).chart W hW ⁻¹ᵁ V))
-    (absoluteTwistProduct (A.grading (m.1.1 : S.Opens)) i j
-      ((relativeProj A).chart (m.1.1 : S.Opens) m.1.2 ⁻¹ᵁ V))
-    (isComposite_meetLoc A W U hW hU i m (m.2.trans inf_le_left) (m.2.trans inf_le_right) V hV)
-    (isComposite_meetLoc A W U hW hU j m (m.2.trans inf_le_left) (m.2.trans inf_le_right) V hV)
-    (isComposite_meetLoc A W U hW hU (i + j) m (m.2.trans inf_le_left)
-      (m.2.trans inf_le_right) V hV)
-    (cmpNested_mul A (m.1.1 : S.Opens) U (m.2.trans inf_le_right) m.1.2 hU i j V hV)
-    (cmpNested_mul A (m.1.1 : S.Opens) W (m.2.trans inf_le_left) m.1.2 hW i j V hV) a b
+    (absoluteTwistProduct (A.grading (m.val.val : S.Opens)) i j
+      ((relativeProj A).chart (m.val.val : S.Opens) m.val.property ⁻¹ᵁ V))
+    (isComposite_meetLoc A W U hW hU i m (m.property.trans inf_le_left)
+        (m.property.trans inf_le_right) V hV)
+    (isComposite_meetLoc A W U hW hU j m (m.property.trans inf_le_left)
+        (m.property.trans inf_le_right) V hV)
+    (isComposite_meetLoc A W U hW hU (i + j) m (m.property.trans inf_le_left)
+      (m.property.trans inf_le_right) V hV)
+    (cmpNested_mul A (m.val.val : S.Opens) U (m.property.trans inf_le_right) m.val.property hU
+        i j V hV)
+    (cmpNested_mul A (m.val.val : S.Opens) W (m.property.trans inf_le_left) m.val.property hW i j
+        V hV) a b
 
 /-- **The comparison through a third chart carries the unit section to the unit section.** -/
 public theorem meetLoc_one (m : meetIndex W U) (V : (relativeProj A).scheme.Opens)
-    (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens)) :
+    (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens)) :
     (meetLoc A W U hW hU 0 m).app V hV
         (absoluteTwistUnit (A.grading U) ((relativeProj A).chart U hU ⁻¹ᵁ V))
       = absoluteTwistUnit (A.grading W) ((relativeProj A).chart W hW ⁻¹ᵁ V) :=
   isOne_of_model hV (meetLoc A W U hW hU 0 m)
-    (cmpNested A (m.1.1 : S.Opens) W (m.2.trans inf_le_left) m.1.2 hW 0)
-    (cmpNested A (m.1.1 : S.Opens) U (m.2.trans inf_le_right) m.1.2 hU 0)
+    (cmpNested A (m.val.val : S.Opens) W (m.property.trans inf_le_left) m.val.property hW 0)
+    (cmpNested A (m.val.val : S.Opens) U (m.property.trans inf_le_right) m.val.property hU 0)
     (absoluteTwistUnit (A.grading U) ((relativeProj A).chart U hU ⁻¹ᵁ V))
     (absoluteTwistUnit (A.grading W) ((relativeProj A).chart W hW ⁻¹ᵁ V))
-    (absoluteTwistUnit (A.grading (m.1.1 : S.Opens))
-      ((relativeProj A).chart (m.1.1 : S.Opens) m.1.2 ⁻¹ᵁ V))
-    (isComposite_meetLoc A W U hW hU 0 m (m.2.trans inf_le_left) (m.2.trans inf_le_right) V hV)
-    (cmpNested_one A (m.1.1 : S.Opens) U (m.2.trans inf_le_right) m.1.2 hU V hV)
-    (cmpNested_one A (m.1.1 : S.Opens) W (m.2.trans inf_le_left) m.1.2 hW V hV)
+    (absoluteTwistUnit (A.grading (m.val.val : S.Opens))
+      ((relativeProj A).chart (m.val.val : S.Opens) m.val.property ⁻¹ᵁ V))
+    (isComposite_meetLoc A W U hW hU 0 m (m.property.trans inf_le_left)
+        (m.property.trans inf_le_right) V hV)
+    (cmpNested_one A (m.val.val : S.Opens) U (m.property.trans inf_le_right) m.val.property hU V hV)
+    (cmpNested_one A (m.val.val : S.Opens) W (m.property.trans inf_le_left) m.val.property hW V hV)
 
 end Meet
 
@@ -582,9 +597,9 @@ This is the naturality of the glued comparison followed by
 `Stacks.AlgebraicGeometry.ChartTransRelativeProj.cmpGen_agreeOn_meetLoc`, and it is the only
 handle the glueing step uses. -/
 public theorem resLE_cmpGen_eq_meetLoc (n : ℤ) (hcoc : IsNestedCocycle A n)
-    (p : S.affineOpens) (hpW : (p.1 : S.Opens) ≤ W) (hpU : (p.1 : S.Opens) ≤ U)
+    (p : S.affineOpens) (hpW : (p.val : S.Opens) ≤ W) (hpU : (p.val : S.Opens) ≤ U)
     (V V₀ : (relativeProj A).scheme.Opens) (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ W)
-    (hV₀ : V₀ ≤ V) (hV₀p : V₀ ≤ (relativeProj A).toBase ⁻¹ᵁ (p.1 : S.Opens))
+    (hV₀ : V₀ ≤ V) (hV₀p : V₀ ≤ (relativeProj A).toBase ⁻¹ᵁ (p.val : S.Opens))
     (t : (twistingSheaf (A.grading U) n).val.obj
       (op ((relativeProj A).chart U hU ⁻¹ᵁ V))) :
     (pushforwardVal ((relativeProj A).chart W hW) (twistingSheaf (A.grading W) n)).resLE hV₀
@@ -602,10 +617,10 @@ glued comparison is that member's own comparison through its own chart.
 Split off from `cmpGen_mul` so that no declaration carries both the covering argument and this
 chain: assembled into one declaration the pair is a `whnf` timeout. -/
 public theorem resLE_cmpGen_mul (i j : ℤ) (hci : IsNestedCocycle A i) (hcj : IsNestedCocycle A j)
-    (hcij : IsNestedCocycle A (i + j)) (p : S.affineOpens) (hpW : (p.1 : S.Opens) ≤ W)
-    (hpU : (p.1 : S.Opens) ≤ U) (V V₀ : (relativeProj A).scheme.Opens)
+    (hcij : IsNestedCocycle A (i + j)) (p : S.affineOpens) (hpW : (p.val : S.Opens) ≤ W)
+    (hpU : (p.val : S.Opens) ≤ U) (V V₀ : (relativeProj A).scheme.Opens)
     (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ W) (hV₀ : V₀ ≤ V)
-    (hV₀p : V₀ ≤ (relativeProj A).toBase ⁻¹ᵁ (p.1 : S.Opens))
+    (hV₀p : V₀ ≤ (relativeProj A).toBase ⁻¹ᵁ (p.val : S.Opens))
     (a : (twistingSheaf (A.grading U) i).val.obj
       (op ((relativeProj A).chart U hU ⁻¹ᵁ V)))
     (b : (twistingSheaf (A.grading U) j).val.obj
@@ -644,15 +659,15 @@ private theorem eq_of_resLE_eq (n : ℤ) (V : (relativeProj A).scheme.Opens)
     (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ W) (hVU : V ≤ (relativeProj A).toBase ⁻¹ᵁ U)
     (x y : (pushforwardVal ((relativeProj A).chart W hW) (twistingSheaf (A.grading W) n)).obj
       (op V))
-    (h : ∀ r : {r : S.affineOpens // (r.1 : S.Opens) ≤ W ⊓ U},
+    (h : ∀ r : {r : S.affineOpens // (r.val : S.Opens) ≤ W ⊓ U},
       (pushforwardVal ((relativeProj A).chart W hW) (twistingSheaf (A.grading W) n)).resLE
-          (inf_le_left : V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens) ≤ V) x
+          (inf_le_left : V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens) ≤ V) x
         = (pushforwardVal ((relativeProj A).chart W hW) (twistingSheaf (A.grading W) n)).resLE
-          (inf_le_left : V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens) ≤ V) y) :
+          (inf_le_left : V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens) ≤ V) y) :
     x = y :=
   TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (isSheaf_pushChart A W hW n)
-    (fun r : {r : S.affineOpens // (r.1 : S.Opens) ≤ W ⊓ U} =>
-      V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens)) (fun _ => inf_le_left)
+    (fun r : {r : S.affineOpens // (r.val : S.Opens) ≤ W ⊓ U} =>
+      V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens)) (fun _ => inf_le_left)
     (TopCat.Sheaf.le_iSup_inf_of_le (le_iSup_preimage_inf A W U V hV hVU)) h
 
 /-- **The glued comparison respects the canonical product**, in all integer degrees, on the
@@ -674,16 +689,16 @@ public theorem cmpGen_mul (i j : ℤ) (hci : IsNestedCocycle A i) (hcj : IsNeste
           ((cmpGen A W U hW hU i hpre hci).app V hV a)
           ((cmpGen A W U hW hU j hpre hcj).app V hV b) :=
   eq_of_resLE_eq A W U hW (i + j) V hV (hV.trans hpre) _ _ fun r =>
-    resLE_cmpGen_mul A W U hW hU hpre i j hci hcj hcij r.1
-      (r.2.trans (inf_le_left : W ⊓ U ≤ W)) (r.2.trans (inf_le_right : W ⊓ U ≤ U)) V
-      (V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens)) hV inf_le_left inf_le_right a b
+    resLE_cmpGen_mul A W U hW hU hpre i j hci hcj hcij r.val
+      (r.property.trans (inf_le_left : W ⊓ U ≤ W)) (r.property.trans (inf_le_right : W ⊓ U ≤ U)) V
+      (V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens)) hV inf_le_left inf_le_right a b
 
 /-- **The glued comparison carries the unit section of the degree-zero twist to the unit section
 over one member of the cover.** -/
 public theorem resLE_cmpGen_one (hcoc : IsNestedCocycle A 0) (p : S.affineOpens)
-    (hpW : (p.1 : S.Opens) ≤ W) (hpU : (p.1 : S.Opens) ≤ U)
+    (hpW : (p.val : S.Opens) ≤ W) (hpU : (p.val : S.Opens) ≤ U)
     (V V₀ : (relativeProj A).scheme.Opens) (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ W)
-    (hV₀ : V₀ ≤ V) (hV₀p : V₀ ≤ (relativeProj A).toBase ⁻¹ᵁ (p.1 : S.Opens)) :
+    (hV₀ : V₀ ≤ V) (hV₀p : V₀ ≤ (relativeProj A).toBase ⁻¹ᵁ (p.val : S.Opens)) :
     (pushforwardVal ((relativeProj A).chart W hW) (twistingSheaf (A.grading W) 0)).resLE hV₀
         ((cmpGen A W U hW hU 0 hpre hcoc).app V hV
           (absoluteTwistUnit (A.grading U) ((relativeProj A).chart U hU ⁻¹ᵁ V)))
@@ -708,9 +723,9 @@ public theorem cmpGen_one (hcoc : IsNestedCocycle A 0) (V : (relativeProj A).sch
         (absoluteTwistUnit (A.grading U) ((relativeProj A).chart U hU ⁻¹ᵁ V))
       = absoluteTwistUnit (A.grading W) ((relativeProj A).chart W hW ⁻¹ᵁ V) :=
   eq_of_resLE_eq A W U hW 0 V hV (hV.trans hpre) _ _ fun r =>
-    resLE_cmpGen_one A W U hW hU hpre hcoc r.1
-      (r.2.trans (inf_le_left : W ⊓ U ≤ W)) (r.2.trans (inf_le_right : W ⊓ U ≤ U)) V
-      (V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens)) hV inf_le_left inf_le_right
+    resLE_cmpGen_one A W U hW hU hpre hcoc r.val
+      (r.property.trans (inf_le_left : W ⊓ U ≤ W)) (r.property.trans (inf_le_right : W ⊓ U ≤ U)) V
+      (V ⊓ (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens)) hV inf_le_left inf_le_right
 
 end Glue
 

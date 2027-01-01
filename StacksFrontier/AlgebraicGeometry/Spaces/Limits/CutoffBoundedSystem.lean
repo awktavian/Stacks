@@ -527,7 +527,7 @@ theorem exists_descentSituation_arrow_isCutoffBoundedSystem_of_approximations
         (f' : X' ⟶ representedAlgebraicSpace B _ hZ U), IsProper B _ hZ f'.hom →
       ∃ (I : Type u) (_ : Preorder I) (_ : IsDirected I (· ≤ ·))
         (DX DY : DescentSituation B (⊤_ Scheme.{u}) hZ hZ I) (φ : DX.system ⟶ DY.system)
-        (eX : DX.limitCone.pt ≅ X'.1) (eY : DY.limitCone.pt ≅ yoneda.obj U),
+        (eX : DX.limitCone.pt ≅ X'.obj) (eY : DY.limitCone.pt ≅ yoneda.obj U),
         (∀ i : I, DX.limitCone.π.app (op i) ≫ φ.app (op i) =
           eX.hom ≫ f'.hom ≫ eY.inv ≫ DY.limitCone.π.app (op i)) ∧
         (∀ i : I, IsProper B _ hZ (φ.app (op i)) ∧ IsFinitePresentation B _ hZ (φ.app (op i))) ∧

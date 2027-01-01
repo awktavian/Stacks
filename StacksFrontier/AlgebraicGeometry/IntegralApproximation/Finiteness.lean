@@ -190,7 +190,7 @@ section Transport
 variable {A B : AlgebraSheaf X}
 
 /-- The inverse of an isomorphism of algebra sheaves is a left inverse on sections over an open. -/
-private theorem app_inv_app_hom (e : A ≅ B) (U : X.Opens) (x : A.right.1.obj (op U)) :
+private theorem app_inv_app_hom (e : A ≅ B) (U : X.Opens) (x : A.right.obj.obj (op U)) :
     (e.inv.right.hom.app (op U)).hom ((e.hom.right.hom.app (op U)).hom x) = x :=
   congr($(congrArg (fun f : A ⟶ A => f.right.hom.app (op U)) e.hom_inv_id).hom x)
 

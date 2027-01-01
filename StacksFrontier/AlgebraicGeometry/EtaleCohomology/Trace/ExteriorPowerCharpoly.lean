@@ -76,7 +76,7 @@ theorem exists_basis_isUpperTriangular_toMatrix [IsAlgClosed K] [FiniteDimension
     have hdec : ∀ z : V, ∃ a : K, z = (p z : V) + a • v := by
       intro z
       obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp
-        ((K ∙ v).projectionOnto W hW z).2
+        ((K ∙ v).projectionOnto W hW z).property
       refine ⟨a, ?_⟩
       rw [ha]
       exact (Submodule.projection_add_projection_eq_self hW.symm z).symm
@@ -95,7 +95,7 @@ theorem exists_basis_isUpperTriangular_toMatrix [IsAlgClosed K] [FiniteDimension
       obtain ⟨a, ha⟩ := hdec z
       refine ⟨-a, ?_⟩
       rw [ha, neg_smul, add_neg_cancel_right]
-      exact (p z).2
+      exact (p z).property
     let b := Basis.mkFinCons v c hli hsp
     have hb : ⇑b = Fin.cons v ((↑) ∘ c) := Basis.coe_mkFinCons _ _ _ _
     refine ⟨b, fun i j hij => ?_⟩

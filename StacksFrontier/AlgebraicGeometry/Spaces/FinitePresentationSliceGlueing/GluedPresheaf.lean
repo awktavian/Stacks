@@ -72,9 +72,9 @@ identification. -/
 noncomputable def gluedPresheaf : Cᵒᵖ ⥤ Type v where
   obj X := Types.PullbackObj ((prodRestrictMap iU A.left).app X)
     ((glueingLegRight hU hW hV φ).app X)
-  map {X Y} g := ↾fun p => ⟨⟨((prod.functor.obj U).op ⋙ A.left).map g p.1.1,
-      ((prod.functor.obj W).op ⋙ Bb.left).map g p.1.2⟩, by
-    rw [NatTrans.naturality_apply, NatTrans.naturality_apply, p.2]⟩
+  map {X Y} g := ↾fun p => ⟨⟨((prod.functor.obj U).op ⋙ A.left).map g p.val.1,
+      ((prod.functor.obj W).op ⋙ Bb.left).map g p.val.2⟩, by
+    rw [NatTrans.naturality_apply, NatTrans.naturality_apply, p.property]⟩
   map_id X := by
     ext p
     · exact ((prod.functor.obj U).op ⋙ A.left).map_id_apply X _
@@ -88,28 +88,28 @@ noncomputable def gluedPresheaf : Cᵒᵖ ⥤ Type v where
 @[simp]
 theorem gluedPresheaf_map_val_fst {X Y : Cᵒᵖ} (g : X ⟶ Y)
     (p : (gluedPresheaf hU hW hV φ).obj X) :
-    ((gluedPresheaf hU hW hV φ).map g p).1.1 =
-      ((prod.functor.obj U).op ⋙ A.left).map g p.1.1 :=
+    ((gluedPresheaf hU hW hV φ).map g p).val.1 =
+      ((prod.functor.obj U).op ⋙ A.left).map g p.val.1 :=
   rfl
 
 /-- The second component of a restricted section of the glued presheaf. -/
 @[simp]
 theorem gluedPresheaf_map_val_snd {X Y : Cᵒᵖ} (g : X ⟶ Y)
     (p : (gluedPresheaf hU hW hV φ).obj X) :
-    ((gluedPresheaf hU hW hV φ).map g p).1.2 =
-      ((prod.functor.obj W).op ⋙ Bb.left).map g p.1.2 :=
+    ((gluedPresheaf hU hW hV φ).map g p).val.2 =
+      ((prod.functor.obj W).op ⋙ Bb.left).map g p.val.2 :=
   rfl
 
 /-- The projection from the glued presheaf to the restriction of the first presheaf. -/
 noncomputable def gluedPresheafFst :
     gluedPresheaf hU hW hV φ ⟶ (prod.functor.obj U).op ⋙ A.left where
-  app _ := ↾fun p => p.1.1
+  app _ := ↾fun p => p.val.1
   naturality _ _ _ := rfl
 
 /-- The projection from the glued presheaf to the restriction of the second presheaf. -/
 noncomputable def gluedPresheafSnd :
     gluedPresheaf hU hW hV φ ⟶ (prod.functor.obj W).op ⋙ Bb.left where
-  app _ := ↾fun p => p.1.2
+  app _ := ↾fun p => p.val.2
   naturality _ _ _ := rfl
 
 /-- The two projections from the glued presheaf agree over `V`. -/
@@ -117,7 +117,7 @@ theorem gluedPresheaf_condition :
     gluedPresheafFst hU hW hV φ ≫ prodRestrictMap iU A.left =
       gluedPresheafSnd hU hW hV φ ≫ glueingLegRight hU hW hV φ := by
   ext X p
-  exact p.2
+  exact p.property
 
 /-- The glued presheaf, with its two projections, is a fibre product of the restrictions of the
 two given presheaves above the restriction to `V` of the first one. -/
@@ -215,21 +215,21 @@ noncomputable def gluedPresheafMap
     (h : (Over.pullback (yoneda.map iU)).map a ≫ φ'.hom =
       φ.hom ≫ (Over.pullback (yoneda.map iW)).map b) :
     gluedPresheaf hU hW hV φ ⟶ gluedPresheaf hU hW hV φ' where
-  app X := ↾fun p => ⟨⟨(Functor.whiskerLeft (prod.functor.obj U).op a.left).app X p.1.1,
-      (Functor.whiskerLeft (prod.functor.obj W).op b.left).app X p.1.2⟩, by
+  app X := ↾fun p => ⟨⟨(Functor.whiskerLeft (prod.functor.obj U).op a.left).app X p.val.1,
+      (Functor.whiskerLeft (prod.functor.obj W).op b.left).app X p.val.2⟩, by
     refine (ConcreteCategory.congr_hom
-      (NatTrans.congr_app (prodRestrictMap_naturality iU a.left) X) p.1.1).trans ?_
+      (NatTrans.congr_app (prodRestrictMap_naturality iU a.left) X) p.val.1).trans ?_
     refine (congrArg
-      (fun y => (Functor.whiskerLeft (prod.functor.obj V).op a.left).app X y) p.2).trans ?_
+      (fun y => (Functor.whiskerLeft (prod.functor.obj V).op a.left).app X y) p.property).trans ?_
     exact (ConcreteCategory.congr_hom
-      (NatTrans.congr_app (glueingLegRight_naturality hU hW hV φ φ' h) X) p.1.2).symm⟩
+      (NatTrans.congr_app (glueingLegRight_naturality hU hW hV φ φ' h) X) p.val.2).symm⟩
   naturality X Y g := by
     ext x
     refine Subtype.ext (Prod.ext ?_ ?_)
     · exact NatTrans.naturality_apply
-        (Functor.whiskerLeft (prod.functor.obj U).op a.left) g x.1.1
+        (Functor.whiskerLeft (prod.functor.obj U).op a.left) g x.val.1
     · exact NatTrans.naturality_apply
-        (Functor.whiskerLeft (prod.functor.obj W).op b.left) g x.1.2
+        (Functor.whiskerLeft (prod.functor.obj W).op b.left) g x.val.2
 
 /-! #### The restriction of the glued presheaf to `U` -/
 
@@ -266,8 +266,8 @@ theorem glueingRestrictIso_symm :
 /-- Swapping the two components of a compatible pair exchanges the two glued presheaves. -/
 noncomputable def gluedPresheafSymmHom :
     gluedPresheaf hU hW hV φ ⟶ gluedPresheaf hW hU hV φ.symm where
-  app X := ↾fun p => ⟨⟨p.1.2, p.1.1⟩, by
-    have h2 := p.2
+  app X := ↾fun p => ⟨⟨p.val.2, p.val.1⟩, by
+    have h2 := p.property
     simp only [glueingLegRight, NatTrans.comp_app, types_comp_apply] at h2 ⊢
     rw [glueingRestrictIso_symm, Iso.symm_inv, h2]
     simp⟩
@@ -301,7 +301,7 @@ noncomputable def gluedRestrictLeftHom (jU : U ⟶ Z) :
     pullback (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU) ⟶ A.left where
   app X := ↾fun z => A.left.map (prod.lift
       ((pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X z) (𝟙 X.unop)).op
-    (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X z).1.1)
+    (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X z).val.1)
   naturality X Y h := ConcreteCategory.hom_ext _ _ fun z => by
     have hs := NatTrans.naturality_apply
       (pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)) h z
@@ -469,7 +469,7 @@ theorem gluedRestrictLeftHom_app_apply (jU : U ⟶ Z) (X : Cᵒᵖ)
       A.left.map (prod.lift
           ((pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X z)
           (𝟙 X.unop)).op
-        (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X z).1.1) :=
+        (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X z).val.1) :=
   rfl
 
 /-- Base change along `j` of a morphism of `Over F`, read on sections of the base change: it acts
@@ -493,7 +493,7 @@ theorem gluedRestrictRightIso_hom_left_app {jU : U ⟶ Z} {jW : W ⟶ Z}
       Bb.left.map (prod.lift
           ((pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jW)).app X z)
           (𝟙 X.unop)).op
-        (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jW)).app X z).1.2) := by
+        (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jW)).app X z).val.2) := by
   obtain ⟨hfst, hsnd⟩ := pullback_map_fst_snd_apply (yoneda.map jW)
     (gluedOverSymmIso hU hW hV φ hZ).hom X z
   refine Eq.trans (gluedRestrictLeftHom_app_apply hW hU hV φ.symm hZ jW X
@@ -604,12 +604,12 @@ theorem gluedRestrict_comm {jU : U ⟶ Z} {jW : W ⟶ Z} (hVp : IsPullback iU iW
             (yoneda.map iU)).app X r ≫ iW) (𝟙 X.unop)).op
         (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X
           ((pullback.fst (pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU))
-            (yoneda.map iU)).app X r)).1.2) := by
+            (yoneda.map iU)).app X r)).val.2) := by
     erw [hfstW, gluedRestrictRightIso_hom_left_app, hsqf]
     exact congrArg (fun q => Bb.left.map (prod.lift q (𝟙 X.unop)).op
       (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X
         ((pullback.fst (pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU))
-          (yoneda.map iU)).app X r)).1.2)) (hW _ _)
+          (yoneda.map iU)).app X r)).val.2)) (hW _ _)
   have hz : (pullback.fst A.hom (yoneda.map iU)).app X
         (((Over.pullback (yoneda.map iU)).map
           (gluedRestrictLeftIso hU hW hV φ hZ hVp).hom).left.app X r) =
@@ -618,24 +618,24 @@ theorem gluedRestrict_comm {jU : U ⟶ Z} {jW : W ⟶ Z} (hVp : IsPullback iU iW
             (yoneda.map iU)).app X r ≫ iU) (𝟙 X.unop)).op
         (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X
           ((pullback.fst (pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU))
-            (yoneda.map iU)).app X r)).1.1) := by
+            (yoneda.map iU)).app X r)).val.1) := by
     erw [hfstU, gluedRestrictLeftHom_app_apply]
     exact congrArg (fun q => A.left.map (prod.lift q (𝟙 X.unop)).op
       (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X
         ((pullback.fst (pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU))
-          (yoneda.map iU)).app X r)).1.1)) (hU _ _)
+          (yoneda.map iU)).app X r)).val.1)) (hU _ _)
   exact (pullback_fst_app_hom_left hU hW hV φ
     ((pullback.snd (pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU))
       (yoneda.map iU)).app X r)
     (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X
       ((pullback.fst (pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU))
-        (yoneda.map iU)).app X r)).1.1)
+        (yoneda.map iU)).app X r)).val.1)
     (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X
       ((pullback.fst (pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU))
-        (yoneda.map iU)).app X r)).1.2)
+        (yoneda.map iU)).app X r)).val.2)
     (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU)).app X
       ((pullback.fst (pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jU))
-        (yoneda.map iU)).app X r)).2) _ hz).trans hright.symm
+        (yoneda.map iU)).app X r)).property) _ hz).trans hright.symm
 
 /-! #### Naturality of the two restrictions -/
 
@@ -684,7 +684,7 @@ theorem gluedRestrictRightIso_naturality {jU : U ⟶ Z} {jW : W ⟶ Z}
       b.left.app X (Bb.left.map (prod.lift
           ((pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jW)).app X z)
           (𝟙 X.unop)).op
-        (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jW)).app X z).1.2)) :=
+        (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jW)).app X z).val.2)) :=
     congrArg (fun y => b.left.app X y)
       (gluedRestrictRightIso_hom_left_app hU hW hV φ hZ hVp X z)
   refine Eq.trans (gluedRestrictRightIso_hom_left_app hU hW hV φ' hZ hVp X
@@ -694,7 +694,7 @@ theorem gluedRestrictRightIso_naturality {jU : U ⟶ Z} {jW : W ⟶ Z}
   exact (NatTrans.naturality_apply b.left
     (prod.lift ((pullback.snd (gluedToTerminal hU hW hV φ hZ) (yoneda.map jW)).app X z)
       (𝟙 X.unop)).op
-    (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jW)).app X z).1.2)).symm
+    (((pullback.fst (gluedToTerminal hU hW hV φ hZ) (yoneda.map jW)).app X z).val.2)).symm
 
 end Restriction
 

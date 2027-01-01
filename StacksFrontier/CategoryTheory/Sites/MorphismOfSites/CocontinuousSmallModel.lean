@@ -13,7 +13,7 @@ import StacksCore.Tactic.EgaSgaAttribute
 A cocontinuous functor `v : C ⥤ D` between sites induces a morphism of topoi
 `Sh(C) ⟶ Sh(D)`, by Stacks 00XL.  This file supplies that morphism for sheaves of sets in
 `Type u` when the two sites are essentially small at `u` — the universe one needs when the
-topoi are those underlying *ringed* topoi, since `AlgebraicGeometry.RingedTopos` declares its
+topoi are those underlying *ringed* topoi, since `AlgebraicGeometry.RingedSite` declares its
 topos at the universe of the sections of its structure sheaf, which for the sites of schemes is
 one universe below their objects.
 

@@ -206,7 +206,7 @@ abbrev stageMap (φ : Y.carrier →+* Z.carrier) (hφ : φ.comp Y.str = Z.str)
 
 /-- The stage maps are compatible with the transition maps of the two inverse systems. -/
 theorem stageMap_transitionMap {φ : Y.carrier →+* Z.carrier} (hφ : φ.comp Y.str = Z.str)
-    {J K : WeakIdealOfDefinitionIndex A} (h : (J.1 : Ideal A) ≤ K.1)
+    {J K : WeakIdealOfDefinitionIndex A} (h : (J.val : Ideal A) ≤ K.val)
     (x : Y.carrier ⧸ extendedIdeal Y.str J) :
     transitionMap Z.str h (stageMap φ hφ J x)
       = stageMap φ hφ K (transitionMap Y.str h x) := by
@@ -219,13 +219,13 @@ theorem stageMap_transitionMap {φ : Y.carrier →+* Z.carrier} (hφ : φ.comp Y
 a weak ideal of definition `J` of `A` it is the induced map `B₁/JB₁ → B₂/JB₂`. -/
 def mapOfAlgebraHom (φ : Y.carrier →+* Z.carrier) (hφ : φ.comp Y.str = Z.str) :
     Y.completion →+* Z.completion where
-  toFun x := ⟨fun J ↦ stageMap φ hφ J (x.1 J), fun J K h ↦ by
-    rw [stageMap_transitionMap hφ h (x.1 J)]
-    exact congrArg (stageMap φ hφ K) (x.2 J K h)⟩
+  toFun x := ⟨fun J ↦ stageMap φ hφ J (x.val J), fun J K h ↦ by
+    rw [stageMap_transitionMap hφ h (x.val J)]
+    exact congrArg (stageMap φ hφ K) (x.property J K h)⟩
   map_one' := Subtype.ext (funext fun J ↦ map_one (stageMap φ hφ J))
-  map_mul' x y := Subtype.ext (funext fun J ↦ map_mul (stageMap φ hφ J) (x.1 J) (y.1 J))
+  map_mul' x y := Subtype.ext (funext fun J ↦ map_mul (stageMap φ hφ J) (x.val J) (y.val J))
   map_zero' := Subtype.ext (funext fun J ↦ map_zero (stageMap φ hφ J))
-  map_add' x y := Subtype.ext (funext fun J ↦ map_add (stageMap φ hφ J) (x.1 J) (y.1 J))
+  map_add' x y := Subtype.ext (funext fun J ↦ map_add (stageMap φ hφ J) (x.val J) (y.val J))
 
 /-- The induced map of completions is continuous: each stage of the source is open in it and
 each stage of the target is discrete. -/
@@ -238,14 +238,14 @@ theorem continuous_mapOfAlgebraHom (φ : Y.carrier →+* Z.carrier) (hφ : φ.co
   let (J : WeakIdealOfDefinitionIndex A) :
       TopologicalSpace (Z.carrier ⧸ extendedIdeal Z.str J) := ⊥
   exact continuous_induced_rng.mpr <| continuous_pi fun J ↦
-    continuous_of_discreteTopology.comp ((continuous_apply J).comp continuous_subtype_val)
+    continuous_of_discreteTopology.comp ((continuous_apply J).comp continuous_subtypeVal)
 
 /-- The induced map of completions is a homomorphism of `A`-algebras. -/
 theorem mapOfAlgebraHom_comp_structureMap (φ : Y.carrier →+* Z.carrier)
     (hφ : φ.comp Y.str = Z.str) :
     (mapOfAlgebraHom φ hφ).comp Y.structureMap = Z.structureMap := by
   refine RingHom.ext fun a ↦ Subtype.ext (funext fun J ↦ ?_)
-  show stageMap φ hφ J (Ideal.Quotient.mk (extendedIdeal Y.str J) (Y.str a))
+  change stageMap φ hφ J (Ideal.Quotient.mk (extendedIdeal Y.str J) (Y.str a))
     = Ideal.Quotient.mk (extendedIdeal Z.str J) (Z.str a)
   rw [Ideal.quotientMap_mk, show φ (Y.str a) = Z.str a from RingHom.congr_fun hφ a]
 
@@ -261,17 +261,17 @@ def homOfAlgebraHom (φ : Y.carrier →+* Z.carrier) (hφ : φ.comp Y.str = Z.st
 completion. -/
 private theorem hom_ext_of_stage {g h : Y ⟶ Z}
     (H : ∀ (J : WeakIdealOfDefinitionIndex A) (x : Y.completion) (y : Y.carrier),
-      Ideal.Quotient.mk (extendedIdeal Y.str J) y = x.1 J →
-        (g.toRingHom x).1 J = (h.toRingHom x).1 J) : g = h :=
+      Ideal.Quotient.mk (extendedIdeal Y.str J) y = x.val J →
+        (g.toRingHom x).val J = (h.toRingHom x).val J) : g = h :=
   Hom.ext (RingHom.ext fun x ↦ Subtype.ext (funext fun J ↦ by
-    obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (x.1 J)
+    obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (x.val J)
     exact H J x y hy))
 
 /-- The identity of the underlying étale algebra induces the identity morphism. -/
 theorem homOfAlgebraHom_id (Y : EtaleCompletion A) :
     homOfAlgebraHom (RingHom.id Y.carrier) (RingHom.id_comp Y.str) = 𝟙 Y := by
   refine hom_ext_of_stage fun J x y hy ↦ ?_
-  show stageMap (RingHom.id Y.carrier) (RingHom.id_comp Y.str) J (x.1 J) = x.1 J
+  change stageMap (RingHom.id Y.carrier) (RingHom.id_comp Y.str) J (x.val J) = x.val J
   rw [← hy, Ideal.quotientMap_mk, RingHom.id_apply]
 
 /-- The construction is functorial in the underlying étale algebra. -/
@@ -280,8 +280,8 @@ theorem homOfAlgebraHom_comp (φ : Y.carrier →+* Z.carrier) (hφ : φ.comp Y.s
     (hψφ : (ψ.comp φ).comp Y.str = W.str) :
     homOfAlgebraHom (ψ.comp φ) hψφ = homOfAlgebraHom φ hφ ≫ homOfAlgebraHom ψ hψ := by
   refine hom_ext_of_stage fun J x y hy ↦ ?_
-  show stageMap (ψ.comp φ) hψφ J (x.1 J)
-    = stageMap ψ hψ J (stageMap φ hφ J (x.1 J))
+  change stageMap (ψ.comp φ) hψφ J (x.val J)
+    = stageMap ψ hψ J (stageMap φ hφ J (x.val J))
   rw [← hy, Ideal.quotientMap_mk, Ideal.quotientMap_mk, Ideal.quotientMap_mk,
     RingHom.comp_apply]
 

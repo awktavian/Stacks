@@ -38,6 +38,10 @@ by `Stacks.SheafOfModules.SmallModelSite.ringedSite`, and records that the trans
 * [Stacks Project, Tag 07B8](https://stacks.math.columbia.edu/tag/07B8)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -132,21 +136,39 @@ def etaleModulesSmallModelEquivalence :
     ((FibredSite.ringStructureSheafCore B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).ofLE
       (etaleTopologyLeFppf B S hS 𝒳))
 
-/-- The functor of `fppfModulesSmallModelEquivalence` is additive. -/
-instance : (fppfModulesSmallModelEquivalence B S hS 𝒳).functor.Additive :=
-  Functor.additive_of_preserves_binary_products _
-
 /-- The inverse of `fppfModulesSmallModelEquivalence` is additive. -/
-instance : (fppfModulesSmallModelEquivalence B S hS 𝒳).inverse.Additive :=
+theorem additive_fppfModulesSmallModelEquivalence_2 :
+    (fppfModulesSmallModelEquivalence B S hS 𝒳).inverse.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-- The functor of `etaleModulesSmallModelEquivalence` is additive. -/
-instance : (etaleModulesSmallModelEquivalence B S hS 𝒳).functor.Additive :=
-  Functor.additive_of_preserves_binary_products _
+attribute [local instance] AlgebraicGeometry.Stack.additive_fppfModulesSmallModelEquivalence_2
+
+/-- The functor of `fppfModulesSmallModelEquivalence` is additive, as the inverse of the inverse
+equivalence. -/
+theorem additive_fppfModulesSmallModelEquivalence :
+    (fppfModulesSmallModelEquivalence B S hS 𝒳).functor.Additive :=
+  haveI : (fppfModulesSmallModelEquivalence B S hS 𝒳).symm.functor.Additive :=
+    inferInstanceAs (fppfModulesSmallModelEquivalence B S hS 𝒳).inverse.Additive
+  Equivalence.inverse_additive (fppfModulesSmallModelEquivalence B S hS 𝒳).symm
+
+attribute [local instance] AlgebraicGeometry.Stack.additive_fppfModulesSmallModelEquivalence
 
 /-- The inverse of `etaleModulesSmallModelEquivalence` is additive. -/
-instance : (etaleModulesSmallModelEquivalence B S hS 𝒳).inverse.Additive :=
+theorem additive_etaleModulesSmallModelEquivalence_2 :
+    (etaleModulesSmallModelEquivalence B S hS 𝒳).inverse.Additive :=
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] AlgebraicGeometry.Stack.additive_etaleModulesSmallModelEquivalence_2
+
+/-- The functor of `etaleModulesSmallModelEquivalence` is additive, as the inverse of the inverse
+equivalence. -/
+theorem additive_etaleModulesSmallModelEquivalence :
+    (etaleModulesSmallModelEquivalence B S hS 𝒳).functor.Additive :=
+  haveI : (etaleModulesSmallModelEquivalence B S hS 𝒳).symm.functor.Additive :=
+    inferInstanceAs (etaleModulesSmallModelEquivalence B S hS 𝒳).inverse.Additive
+  Equivalence.inverse_additive (etaleModulesSmallModelEquivalence B S hS 𝒳).symm
+
+attribute [local instance] AlgebraicGeometry.Stack.additive_etaleModulesSmallModelEquivalence
 
 /-! ### `ε_*` commutes with the transport -/
 

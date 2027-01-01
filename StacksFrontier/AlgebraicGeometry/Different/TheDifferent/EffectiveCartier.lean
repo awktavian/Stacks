@@ -100,14 +100,14 @@ theorem differentIdealSheaf_ideal_eq_zeroScheme_ideal (V : Y.affineOpens) :
     (differentIdealSheaf ω τ).ideal V =
       (AlgebraicGeometry.zeroScheme Y ω.sheaf τ.sect).ideal V := by
   have hI := module_invertible_sections ω V
-  set t : Γ(ω.sheaf, V.1) :=
-    (ω.sheaf.presheaf.map (homOfLE (show V.1 ≤ ⊤ from le_top)).op).hom τ.sect
-  have ht : (traceHom ω τ).app V.1 (1 : Γ(Y, V.1)) = t := traceMorphism_app_one ω τ V.1
+  set t : Γ(ω.sheaf, V.val) :=
+    (ω.sheaf.presheaf.map (homOfLE (show V.val ≤ ⊤ from le_top)).op).hom τ.sect
+  have ht : (traceHom ω τ).app V.val (1 : Γ(Y, V.val)) = t := traceMorphism_app_one ω τ V.val
   rw [differentIdealSheaf_ideal ω τ V, different_sections_eq_annihilator ω τ V,
     AlgebraicGeometry.zeroScheme_ideal, ← (cokernelSectionsEquiv ω τ V).annihilator_eq, ht]
-  have hset : {a : Γ(Y, V.1) | ∃ φ : Γ(ω.sheaf, V.1) →ₗ[Γ(Y, V.1)] Γ(Y, V.1), a = φ t} =
-      (Module.annihilator Γ(Y, V.1)
-        (Γ(ω.sheaf, V.1) ⧸ Submodule.span Γ(Y, V.1) {t}) : Set Γ(Y, V.1)) := by
+  have hset : {a : Γ(Y, V.val) | ∃ φ : Γ(ω.sheaf, V.val) →ₗ[Γ(Y, V.val)] Γ(Y, V.val), a = φ t} =
+      (Module.annihilator Γ(Y, V.val)
+        (Γ(ω.sheaf, V.val) ⧸ Submodule.span Γ(Y, V.val) {t}) : Set Γ(Y, V.val)) := by
     rw [← range_eval_eq_annihilator_quotient_span t]
     exact Set.ext fun a => ⟨fun ⟨φ, hφ⟩ => ⟨φ, hφ.symm⟩, fun ⟨φ, hφ⟩ => ⟨φ, hφ.symm⟩⟩
   rw [hset]
@@ -132,25 +132,25 @@ primes of `Γ(Y, V)` are the associated points of `Y` lying in `V`, and a point 
 locus of the generator. -/
 theorem mem_nonZeroDivisors_of_differentIdealSheaf_ideal_eq_span
     (hét : ∀ y ∈ Stacks.Divisors.schemeAssociatedPoints Y, EtaleAt f y)
-    (V : Y.affineOpens) (h : Γ(Y, V.1))
+    (V : Y.affineOpens) (h : Γ(Y, V.val))
     (hh : (differentIdealSheaf ω τ).ideal V = Ideal.span {h}) :
-    h ∈ nonZeroDivisors Γ(Y, V.1) := by
-  have : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
+    h ∈ nonZeroDivisors Γ(Y, V.val) := by
+  have : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
   have : (unitModule Y).IsQuasicoherent := isQuasicoherent_unitModule Y
   by_contra hc
-  have hmem : h ∈ (↑(nonZeroDivisors Γ(Y, V.1)) : Set Γ(Y, V.1))ᶜ := hc
-  rw [← biUnion_associatedPrimes_eq_compl_nonZeroDivisors Γ(Y, V.1)] at hmem
+  have hmem : h ∈ (↑(nonZeroDivisors Γ(Y, V.val)) : Set Γ(Y, V.val))ᶜ := hc
+  rw [← biUnion_associatedPrimes_eq_compl_nonZeroDivisors Γ(Y, V.val)] at hmem
   simp only [Set.mem_iUnion, SetLike.mem_coe, exists_prop] at hmem
   obtain ⟨p, hp, hhp⟩ := hmem
-  have hp' : p ∈ associatedPrimes Γ(Y, V.1) Γ(unitModule Y, V.1) := hp
+  have hp' : p ∈ associatedPrimes Γ(Y, V.val) Γ(unitModule Y, V.val) := hp
   rw [Stacks.AlgebraicGeometry.AssociatedPointPrime.associatedPrimes_eq_image_associatedPoints
-    (unitModule Y) V.2] at hp'
+    (unitModule Y) V.property] at hp'
   obtain ⟨y, hy, rfl⟩ := hp'
   have hyass : (y : Y) ∈ Stacks.Divisors.schemeAssociatedPoints Y := hy
   have hsupp : (y : Y) ∉ (differentIdealSheaf ω τ).support := by
     rw [mem_support_differentIdealSheaf_iff_not_etaleAt ω τ]
     exact fun hne => hne (hét _ hyass)
-  rw [mem_support_iff_primeIdealOf (differentIdealSheaf ω τ) V (y : Y) y.2, hh] at hsupp
+  rw [mem_support_iff_primeIdealOf (differentIdealSheaf ω τ) V (y : Y) y.property, hh] at hsupp
   refine hsupp ((PrimeSpectrum.mem_zeroLocus _ _).mpr ?_)
   exact SetLike.coe_subset_coe.mpr (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hhp))
 

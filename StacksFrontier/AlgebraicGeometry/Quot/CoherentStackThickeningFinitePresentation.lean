@@ -76,8 +76,8 @@ morphism of the square. -/
 theorem exists_iso_comp_eq_subspaceInclusion_of_isPullback {T T' X X' : AlgebraicSpaces B S hS}
     (t : T ⟶ T') [Mono t.hom] (hW : IsClosedSubspace B S hS (Subfunctor.range t.hom))
     {i : X ⟶ X'} {f : X ⟶ T} {f' : X' ⟶ T'} (hsq : IsPullback i f f' t) :
-    ∃ e : X ≅ ⟨(preimageSubspace B S hS f' ⟨Subfunctor.range t.hom, hW⟩).1.toFunctor,
-        (preimageSubspace B S hS f' ⟨Subfunctor.range t.hom, hW⟩).2.1⟩,
+    ∃ e : X ≅ ⟨(preimageSubspace B S hS f' ⟨Subfunctor.range t.hom, hW⟩).val.toFunctor,
+        (preimageSubspace B S hS f' ⟨Subfunctor.range t.hom, hW⟩).property.1⟩,
       e.inv ≫ i =
         subspaceInclusion B S hS X' (preimageSubspace B S hS f' ⟨Subfunctor.range t.hom, hW⟩) := by
   have hP : IsPullback i.hom (f.hom ≫ Subfunctor.toRange t.hom) f'.hom
@@ -88,7 +88,7 @@ theorem exists_iso_comp_eq_subspaceInclusion_of_isPullback {T T' X X' : Algebrai
   have hW' := (Subfunctor.isPullback_fromPreimage (Subfunctor.range t.hom) f'.hom).flip
   let eP := hP.isoIsPullback _ _ hW'
   refine ⟨ObjectProperty.isoMk _ eP, ObjectProperty.hom_ext _ ?_⟩
-  show eP.inv ≫ i.hom = ((Subfunctor.range t.hom).preimage f'.hom).ι
+  change eP.inv ≫ i.hom = ((Subfunctor.range t.hom).preimage f'.hom).ι
   rw [Iso.inv_comp_eq]
   exact (hP.isoIsPullback_hom_fst _ _ hW').symm
 
@@ -103,16 +103,17 @@ theorem isFinitePresentationOnSite_tfae_of_isPullback_of_isFirstOrderThickening
     {T T' X X' : AlgebraicSpaces B S hS} (t : T ⟶ T') [Mono t.hom]
     (ht : IsFirstOrderThickening B S hS T' (Subfunctor.range t.hom))
     (i : X ⟶ X') (f : X ⟶ T) (f' : X' ⟶ T') (hsq : IsPullback i f f' t)
-    (F' : Modules.{u, u} B S hS X'.1 X'.2) (hflat : IsFlatOver B S hS X'.2 f'.hom F') :
+    (F' : Modules.{u, u} B S hS X'.obj X'.property) (hflat : IsFlatOver B S hS X'.property
+        f'.hom F') :
     List.TFAE
       [F'.IsQuasicoherentOnSite ∧ F'.IsFinitePresentationOnSite,
         F'.IsFinitePresentationOnSite,
         ((modulePullback B S hS i).obj F').IsQuasicoherentOnSite ∧
           ((modulePullback B S hS i).obj F').IsFinitePresentationOnSite,
         ((modulePullback B S hS i).obj F').IsFinitePresentationOnSite] := by
-  let ZT : ClosedSubspaces B S hS T'.1 := ⟨Subfunctor.range t.hom, ht.1.1⟩
+  let ZT : ClosedSubspaces B S hS T'.obj := ⟨Subfunctor.range t.hom, ht.1.1⟩
   let Z := preimageSubspace B S hS f' ZT
-  have hZ : IsFirstOrderThickening B S hS X' Z.1 :=
+  have hZ : IsFirstOrderThickening B S hS X' Z.val :=
     isFirstOrderThickening_preimage B S hS (Subfunctor.range t.hom) f' ht
   have h24 : F'.IsFinitePresentationOnSite ↔
       ((modulePullback B S hS i).obj F').IsFinitePresentationOnSite := by
@@ -123,12 +124,12 @@ theorem isFinitePresentationOnSite_tfae_of_isPullback_of_isFirstOrderThickening
         ((modulePullbackCompIso B S hS e.inv i).app F')
         (isFinitePresentationOnSite_modulePullback B S hS e.inv _ h)
     rw [he] at h1
-    have : Mono (subspaceInclusion B S hS X' Z).hom := (inferInstance : Mono Z.1.ι)
+    have : Mono (subspaceInclusion B S hS X' Z).hom := (inferInstance : Mono Z.val.ι)
     have hiso : IsIso (Subfunctor.toRange (subspaceInclusion B S hS X' Z).hom) := inferInstance
     exact Deformation.ToposThickening.isFinitePresentationOnSite_of_pullbackModules_of_idealTensor
       (smallEtaleRingedToposHomFirstOrderThickening B S hS (subspaceInclusion B S hS X' Z)
-        hiso (by rwa [show Subfunctor.range (subspaceInclusion B S hS X' Z).hom = Z.1 from
-          Subfunctor.range_ι Z.1])) F'
+        hiso (by rwa [show Subfunctor.range (subspaceInclusion B S hS X' Z).hom = Z.val from
+          Subfunctor.range_ι Z.val])) F'
       (idealTensorLocallyVanishes_of_isFlatOver B S hS f' ZT F' hflat)
       (SheafOfModules.isFinitePresentation_of_isFinitePresentationOnSite' _ h1)
   tfae_have 1 ↔ 2 := and_iff_right_of_imp fun _ => inferInstance

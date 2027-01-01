@@ -34,7 +34,7 @@ hypothesis is recorded as an instance so that the derived pullback and all of it
 available at a coefficient change without further arguments.
 
 The universes collapse to one. That is forced by the derived pullback of ringed topoi, which is
-stated for `AlgebraicGeometry.RingedTopos` with its site, its hom types and the sections of its
+stated for `AlgebraicGeometry.RingedSite` with its site, its hom types and the sections of its
 structure sheaf in a single universe; the derived-category hom universe is likewise the one
 supplied by `HasDerivedCategory.standard`.
 
@@ -64,7 +64,7 @@ variable {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
 /-- The ringed topos on a fixed site with a given sheaf of commutative rings as its structure
 sheaf. -/
 abbrev ringedTopos (J : GrothendieckTopology C) (O : Sheaf J CommRingCat.{u}) :
-    RingedTopos.{u, u, u} :=
+    RingedSite.{u, u, u} :=
   { C := C, J := J, O := O }
 
 variable {O O' : Sheaf J CommRingCat.{u}}
@@ -72,7 +72,7 @@ variable {O O' : Sheaf J CommRingCat.{u}}
 /-- **The derived pullback along a change of coefficient rings exists.** The derived pullback
 exists along every morphism of ringed topoi, and the identity functor of a site, which is the
 morphism of sites underlying a coefficient change, is a morphism of sites. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange (α : O ⟶ O') :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange (α : O ⟶ O') :
     (pullbackOnHomotopy
         (RingedToposSiteHom.coefficientChange.{u, u, u} J α)).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso
@@ -80,6 +80,9 @@ instance hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange (α : O ⟶ 
         (ComplexShape.up ℤ)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposSiteHom.coefficientChange.{u, u, u} J α) (Functor.isMorphismOfSites_id J)
+
+attribute [local instance]
+  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
 
 /-- **The derived change of coefficient rings** `D(O) ⥤ D(O')` attached to a map `α : O ⟶ O'` of
 sheaves of commutative rings on a fixed site, the derived pullback along the morphism of ringed

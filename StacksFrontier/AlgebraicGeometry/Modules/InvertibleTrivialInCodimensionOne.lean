@@ -37,7 +37,7 @@ namespace AlgebraicGeometry
 /-- On a normal locally Noetherian scheme the stalks of an invertible module have depth at least
 two at every point whose local ring has dimension at least two. -/
 theorem two_le_depth_stalk_of_isInvertible {X : Scheme.{u}} [IsLocallyNoetherian X] [IsNormal X]
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (x : X)
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (x : X)
     (hx : (2 : ℕ∞) ≤ ringKrullDim (X.presheaf.stalk x)) :
     let M := TopCat.Presheaf.stalk (C := Ab.{u}) L.val.presheaf x
     letI : Module (X.presheaf.stalk x) M :=
@@ -52,7 +52,8 @@ theorem two_le_depth_stalk_of_isInvertible {X : Scheme.{u}} [IsLocallyNoetherian
 /-- **An invertible module on a normal scheme that is trivial over an open containing all points
 of codimension at most one is trivial**, by [Stacks, Tag 0E9I]. -/
 theorem nonempty_iso_unit_of_pullback_iso {X : Scheme.{u}} [IsLocallyNoetherian X] [IsNormal X]
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] [L.IsCoherent]
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+        L] [L.IsCoherent]
     (U : X.Opens) (hU : ∀ x : X, ringKrullDim (X.presheaf.stalk x) ≤ 1 → x ∈ U)
     (e : (Scheme.Modules.pullback U.ι).obj L ≅
       (Scheme.Modules.pullback U.ι).obj (SheafOfModules.unit X.ringCatSheaf)) :
@@ -69,7 +70,7 @@ theorem nonempty_iso_unit_of_pullback_iso {X : Scheme.{u}} [IsLocallyNoetherian 
       exact WithBot.coe_le_coe.2 this
   have : (SheafOfModules.unit X.ringCatSheaf).IsCoherent :=
     Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (SheafOfModules.unit X.ringCatSheaf) :=
     Stacks.AlgebraicGeometry.Tag09NY.isInvertible_unit X
   have hL := isIso_unit_restrict_pushforward_of_depth_ge_two

@@ -136,21 +136,6 @@ theorem germToFunctionField_eq_specAlgebraMap (a : ↑A) :
 theorem specAlgebraMap_injective : Function.Injective (specAlgebraMap A) :=
   IsFractionRing.injective ↑A (Spec A).functionField
 
-/-- The order of vanishing of the constant `1` is zero. -/
-theorem ord_one_functionField {X : Scheme.{u}} [AlgebraicGeometry.IsIntegral X]
-    [IsLocallyNoetherian X] (x : X) : X.ord (1 : X.functionField) x = 0 := by
-  have h := Scheme.ord_mul (X := X) (x := x) (f := 1) (g := 1) one_ne_zero one_ne_zero
-  rw [one_mul] at h
-  omega
-
-/-- The order of vanishing of an inverse is the negative of the order of vanishing. -/
-theorem ord_inv_functionField {X : Scheme.{u}} [AlgebraicGeometry.IsIntegral X]
-    [IsLocallyNoetherian X] {f : X.functionField} (hf : f ≠ 0) (x : X) :
-    X.ord f⁻¹ x = -X.ord f x := by
-  have h := Scheme.ord_mul (X := X) (x := x) (f := f) (g := f⁻¹) hf (inv_ne_zero hf)
-  rw [mul_inv_cancel₀ hf, ord_one_functionField] at h
-  omega
-
 /-- The function field of `Spec A` is a fraction field of `A`, so it is canonically isomorphic to
 any other one; `Stacks.Chow.specFunctionFieldEquiv_specAlgebraMap` records that the isomorphism
 is one of `A`-algebras. -/
@@ -257,7 +242,7 @@ theorem ord_irreduciblePoint_eq_count {p : Polynomial k} (hp : Irreducible p) (h
   have hfin : FiniteMultiplicity p a := FiniteMultiplicity.of_not_isUnit hp.not_isUnit ha
   obtain ⟨b, hab, hb⟩ := hfin.exists_eq_pow_mul_and_not_dvd
   have hcount : multiplicity p a = (normalizedFactors a).count p := by
-    rw [multiplicity_eq_count_normalizedFactors hp ha, hpm.normalize_eq_self]
+    rw [multiplicity_eq_count_normalizedFactors hp, hpm.normalize_eq_self]
   rw [← hcount]
   exact_mod_cast ord_irreduciblePoint_eq_of_eq_pow_mul (CommRingCat.of (Polynomial k))
     (Polynomial.not_isField k) hp (multiplicity p a) hab hb
@@ -283,8 +268,7 @@ theorem ord_irreduciblePoint_eq_ordAt {p : Polynomial k} (hp : Irreducible p) (h
     fun x hx => (map_ne_zero_iff _ (specAlgebraMap_injective _)).2 hx
   have hnum' := hne _ hnum
   have hden' := hne _ hden
-  rw [hsplit, div_eq_mul_inv, Scheme.ord_mul hnum' (inv_ne_zero hden'),
-    ord_inv_functionField hden',
+  rw [hsplit, div_eq_mul_inv, Scheme.ord_mul hnum' (inv_ne_zero hden'), Scheme.ord_inv,
     ord_irreduciblePoint_eq_count k hp hpm G.num hnum,
     ord_irreduciblePoint_eq_count k hp hpm G.denom hden, ordAt]
   ring

@@ -364,7 +364,7 @@ lemma bijective_sectionsHom (U : Opens S.X) (V : Opens S.Z)
       (S.opensFunctor_obj_le_sup_of_opensMap_eq hUV) ψ (congrArg Subtype.val hψ), fun t => ?_⟩
   obtain ⟨r, hr, hrt⟩ := S.exists_mem_sections_restrict_eq F
     (S.le_opensFunctor_obj_of_opensMap_eq hUV)
-    (S.opensFunctor_obj_le_sup_of_opensMap_eq hUV) t.1 t.2
+    (S.opensFunctor_obj_le_sup_of_opensMap_eq hUV) t.val t.property
   exact ⟨S.descendedHom F r hr, Subtype.ext <|
     (congrArg (F.val.map (homOfLE (S.le_opensFunctor_obj_of_opensMap_eq hUV)).op)
       (S.invSecVal_descendedHom F r hr)).trans hrt⟩
@@ -382,7 +382,7 @@ noncomputable def sectionsSheafHomExactSupportEquiv (U : Opens S.X) (V : Opens S
 /-- The identification of sections sends `ψ` to `ψ(1)|_U`. -/
 lemma sectionsSheafHomExactSupportEquiv_apply_coe (U : Opens S.X) (V : Opens S.Z)
     (hUV : (opensMap S.i).obj U = V) (ψ : (S.sheafHomExactSupport.obj F).val.obj (op V)) :
-    (S.sectionsSheafHomExactSupportEquiv F U V hUV ψ).1 =
+    (S.sectionsSheafHomExactSupportEquiv F U V hUV ψ).val =
       F.val.map (homOfLE (S.le_opensFunctor_obj_of_opensMap_eq hUV)).op
         (Stacks.PresheafOfModules.CoextendScalars.invSecVal S.pushedRingHom.hom F.val (op
           (S.opensFunctor.obj V)) ψ) :=
@@ -409,7 +409,7 @@ theorem sectionsSheafHomExactSupportEquiv_apply
     (F : SheafOfModules.{u} (structureSheafRing S.X)) (U : Opens S.X) (V : Opens S.Z)
     (hUV : (opensMap S.i).obj U = V)
     (s : (S.sheafHomExactSupport.obj F).val.obj (op V)) :
-    (S.sectionsSheafHomExactSupportEquiv F U V hUV s).1 =
+    (S.sectionsSheafHomExactSupportEquiv F U V hUV s).val =
       (S.modulePushforwardSheafHomExactSupportAdjunction.counit.app F).val.app (op U)
         (by
           change (S.sheafHomExactSupport.obj F).val.obj
@@ -431,8 +431,8 @@ theorem sectionsSheafHomExactSupportEquiv_naturality
     (U : Opens S.X) (V : Opens S.Z) (hUV : (opensMap S.i).obj U = V)
     (s : (S.sheafHomExactSupport.obj F).val.obj (op V)) :
     ((S.sectionsSheafHomExactSupportEquiv G U V hUV
-      ((S.sheafHomExactSupport.map f).val.app (op V) s)).1) =
-        f.val.app (op U) ((S.sectionsSheafHomExactSupportEquiv F U V hUV s).1) := by
+      ((S.sheafHomExactSupport.map f).val.app (op V) s)).val) =
+        f.val.app (op U) ((S.sectionsSheafHomExactSupportEquiv F U V hUV s).val) := by
   refine Eq.trans ?_ (PresheafOfModules.naturality_apply f.val
     (homOfLE (S.le_opensFunctor_obj_of_opensMap_eq hUV)).op
     (Stacks.PresheafOfModules.CoextendScalars.invSecVal S.pushedRingHom.hom F.val (op
@@ -450,9 +450,9 @@ theorem sectionsSheafHomExactSupportEquiv_restrict
     (hUV : (opensMap S.i).obj U = V) (hU'V' : (opensMap S.i).obj U' = V')
     (s : (S.sheafHomExactSupport.obj F).val.obj (op V)) :
     (S.sectionsSheafHomExactSupportEquiv F U' V' hU'V'
-      ((S.sheafHomExactSupport.obj F).val.map (homOfLE hVV').op s)).1 =
+      ((S.sheafHomExactSupport.obj F).val.map (homOfLE hVV').op s)).val =
         F.val.map (homOfLE hUU').op
-          ((S.sectionsSheafHomExactSupportEquiv F U V hUV s).1) := by
+          ((S.sectionsSheafHomExactSupportEquiv F U V hUV s).val) := by
   have hU'W : U' ≤ S.opensFunctor.obj V :=
     hUU'.trans (S.le_opensFunctor_obj_of_opensMap_eq hUV)
   refine (S.sectionsSheafHomExactSupportEquiv_apply_coe F U' V' hU'V' _).trans ?_

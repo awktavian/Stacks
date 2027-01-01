@@ -77,7 +77,7 @@ universe u w
 
 namespace Stacks.Duality
 
-variable {X : Scheme.{u}} [IsLocallyNoetherian X] [HasDerivedCategory.{w} X.Modules]
+variable {X : Scheme.{u}} [IsLocallyNoetherian X]
 
 /-- Let `X` be a locally Noetherian scheme, `U` an affine open and `x` a point of `U`. For every
 dualizing complex `ω` over `Γ(X, U)`, the local ring of `X` at `x` is Gorenstein exactly when the
@@ -95,7 +95,7 @@ public theorem isGorensteinLocalRing_stalk_iff_isInvertible_localizedDualizing
     letI := Dualizing.derivedCategoryMonoidal.{u, u}
       (Localization.AtPrime (hU.primeIdealOf x).asIdeal)
     ∀ ω : DerivedCategory (ModuleCat.{u} Γ(X, U)), Dualizing.IsDualizingComplex ω →
-      (Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.1) ↔
+      (Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.val) ↔
         MonoidalCategory.IsInvertible
           ((StacksDraft.PseudoCoherence.derivedExtensionScalars
               (algebraMap Γ(X, U)
@@ -107,20 +107,22 @@ public theorem isGorensteinLocalRing_stalk_iff_isInvertible_localizedDualizing
     (ModuleCat.{u} (Localization.AtPrime (hU.primeIdealOf x).asIdeal))
   let := Dualizing.derivedCategoryMonoidal.{u, u}
     (Localization.AtPrime (hU.primeIdealOf x).asIdeal)
-  have hstalk : Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.1) ↔
+  have hstalk : Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.val) ↔
       Dualizing.IsGorensteinLocalRing
         (Localization.AtPrime (hU.primeIdealOf x).asIdeal) := by
-    let : Algebra Γ(X, U) (X.presheaf.stalk x.1) :=
-      X.presheaf.algebra_section_stalk ⟨x.1, x.2⟩
-    let : IsLocalization.AtPrime (X.presheaf.stalk x.1) (hU.primeIdealOf x).asIdeal :=
+    let : Algebra Γ(X, U) (X.presheaf.stalk x.val) :=
+      X.presheaf.algebra_section_stalk ⟨x.val, x.property⟩
+    let : IsLocalization.AtPrime (X.presheaf.stalk x.val) (hU.primeIdealOf x).asIdeal :=
       hU.isLocalization_stalk x
     exact isGorensteinLocalRing_ringEquiv_iff
       (IsLocalization.algEquiv (hU.primeIdealOf x).asIdeal.primeCompl
-        (X.presheaf.stalk x.1)
+        (X.presheaf.stalk x.val)
         (Localization.AtPrime (hU.primeIdealOf x).asIdeal)).toRingEquiv
   intro ω hω
   exact hstalk.trans (Dualizing.isGorensteinLocalRing_iff_isInvertible_localization ω hω
     (hU.primeIdealOf x).asIdeal)
+
+variable [HasDerivedCategory.{w} X.Modules]
 
 /-- Let `K` be a dualizing complex on a locally Noetherian scheme `X`, and `x` a point of an
 affine open `U`. The local ring of `X` at `x` is Gorenstein exactly when `K` has a dualizing model
@@ -138,7 +140,7 @@ public theorem isGorensteinLocalRing_stalk_iff_isInvertible_localizedDualizingMo
       (ModuleCat.{u} (Localization.AtPrime (hU.primeIdealOf x).asIdeal))
     letI := Dualizing.derivedCategoryMonoidal.{u, u}
       (Localization.AtPrime (hU.primeIdealOf x).asIdeal)
-    Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.1) ↔
+    Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x.val) ↔
       ∃ ω : DerivedCategory (ModuleCat.{u} Γ(X, U)),
         Dualizing.IsDualizingComplex ω ∧
           Nonempty ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj K ≅

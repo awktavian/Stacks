@@ -47,7 +47,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 space `X''` which is itself a thickening of `X''` presents `X` as a thickening of `X''`, the
 composite closed subspace being the image of `X` under the inclusion of `X'`. -/
 @[stacks 0BPH]
-theorem isThickening_image (X'' : AlgebraicSpaces B S hS) (X' : Subfunctor X''.1)
+theorem isThickening_image (X'' : AlgebraicSpaces B S hS) (X' : Subfunctor X''.obj)
     (hX' : IsThickening B S hS X'' X') (X : Subfunctor X'.toFunctor)
     (hX : IsThickening B S hS ⟨X'.toFunctor, hX'.1.1⟩ X) :
     IsThickening B S hS X'' (X.image X'.ι) := by
@@ -55,7 +55,7 @@ theorem isThickening_image (X'' : AlgebraicSpaces B S hS) (X' : Subfunctor X''.1
     rw [Subfunctor.range_comp, Subfunctor.range_ι]
   rw [← hrange]
   have : Mono (X.ι ≫ X'.ι) := mono_comp _ _
-  set m : X.toFunctor ⟶ X''.1 := X.ι ≫ X'.ι with hm
+  set m : X.toFunctor ⟶ X''.obj := X.ι ≫ X'.ι with hm
   have hclosed : IsClosedImmersion B S hS m := by
     have : MorphismProperty.IsStableUnderComposition
         (@AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u}) :=

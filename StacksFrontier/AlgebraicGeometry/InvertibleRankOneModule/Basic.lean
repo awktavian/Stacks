@@ -173,7 +173,7 @@ theorem isFiniteLocallyFreeOfRank_one_of_invertible [Module.Invertible R M] :
   obtain ⟨s, hs, hfree⟩ := Module.Invertible.exists_finset_free_localization (R := R) (M := M)
   refine ⟨{x : R // x ∈ s}, fun x ↦ (x : R), by simpa [Subtype.range_coe] using hs, fun x ↦ ?_⟩
   let : Module.Free (Localization.Away (x : R))
-      (LocalizedModule (Submonoid.powers (x : R)) M) := hfree (x : R) x.2
+      (LocalizedModule (Submonoid.powers (x : R)) M) := hfree (x : R) x.property
   obtain ⟨e⟩ := Module.Invertible.free_iff_linearEquiv
     (R := Localization.Away (x : R))
     (M := LocalizedModule (Submonoid.powers (x : R)) M) |>.mp inferInstance

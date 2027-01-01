@@ -54,7 +54,7 @@ open QuasiCoherentDescent
 theorem _root_.AlgebraicGeometry.Space.QuasiCoherentDescent.canonicalComparison_congr_left
     {A P Q R : AlgebraicSpaces B S hS} {x x' : P ⟶ Q} (hx : x = x') (y : P ⟶ R) (fi : Q ⟶ A)
     (fj : R ⟶ A) (h : x ≫ fi = y ≫ fj) (h' : x' ≫ fi = y ≫ fj)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     canonicalComparison x y fi fj h M =
       eqToIso (congrArg (fun r : P ⟶ Q ↦ (modulePullback B S hS r).obj
         ((modulePullback B S hS fi).obj M)) hx) ≪≫ canonicalComparison x' y fi fj h' M := by
@@ -69,7 +69,7 @@ theorem _root_.AlgebraicGeometry.Space.QuasiCoherentDescent.canonicalComparison_
     {A X P Q₁ Q₂ R₁ R₂ : AlgebraicSpaces B S hS} (p₁ : P ⟶ Q₁) (p₂ : P ⟶ Q₂) (f₁ : Q₁ ⟶ X)
     (f₂ : Q₂ ⟶ X) (g : X ⟶ A) (h₁ : Q₁ ⟶ R₁) (h₂ : Q₂ ⟶ R₂) (e₁ : R₁ ⟶ A) (e₂ : R₂ ⟶ A)
     (sq₁ : f₁ ≫ g = h₁ ≫ e₁) (sq₂ : f₂ ≫ g = h₂ ≫ e₂) (hp : p₁ ≫ f₁ = p₂ ≫ f₂)
-    (hc : (p₁ ≫ h₁) ≫ e₁ = (p₂ ≫ h₂) ≫ e₂) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (hc : (p₁ ≫ h₁) ≫ e₁ = (p₂ ≫ h₂) ≫ e₂) (M : Modules.{u, u} B S hS A.obj A.property) :
     (modulePullback B S hS p₁).mapIso (canonicalComparison f₁ h₁ g e₁ sq₁ M) ≪≫
         (pullbackComparison B S hS p₁ h₁ (p₁ ≫ h₁) rfl ((modulePullback B S hS e₁).obj M)).symm ≪≫
         canonicalComparison (p₁ ≫ h₁) (p₂ ≫ h₂) e₁ e₂ hc M ≪≫
@@ -98,8 +98,8 @@ theorem _root_.AlgebraicGeometry.Space.QuasiCoherentDescent.canonicalComparison_
     {A X P Q₁ Q₂ R₁ R₂ : AlgebraicSpaces B S hS} (p₁ : P ⟶ Q₁) (p₂ : P ⟶ Q₂) (f₁ : Q₁ ⟶ X)
     (f₂ : Q₂ ⟶ X) (g : X ⟶ A) (h₁ : Q₁ ⟶ R₁) (h₂ : Q₂ ⟶ R₂) (e₁ : R₁ ⟶ A) (e₂ : R₂ ⟶ A)
     (sq₁ : f₁ ≫ g = h₁ ≫ e₁) (sq₂ : f₂ ≫ g = h₂ ≫ e₂) (hp : p₁ ≫ f₁ = p₂ ≫ f₂)
-    (hc : (p₁ ≫ h₁) ≫ e₁ = (p₂ ≫ h₂) ≫ e₂) (M : Modules.{u, u} B S hS A.1 A.2)
-    {K : Modules.{u, u} B S hS P.1 P.2}
+    (hc : (p₁ ≫ h₁) ≫ e₁ = (p₂ ≫ h₂) ≫ e₂) (M : Modules.{u, u} B S hS A.obj A.property)
+    {K : Modules.{u, u} B S hS P.obj P.property}
     (k : (modulePullback B S hS (p₂ ≫ h₂)).obj ((modulePullback B S hS e₂).obj M) ≅ K) :
     (modulePullback B S hS p₁).mapIso (canonicalComparison f₁ h₁ g e₁ sq₁ M) ≪≫
         (pullbackComparison B S hS p₁ h₁ (p₁ ≫ h₁) rfl ((modulePullback B S hS e₁).obj M)).symm ≪≫
@@ -118,7 +118,7 @@ the canonical comparisons on the pairwise fibre products, is an isomorphism of t
 descent data. -/
 def _root_.AlgebraicGeometry.Space.QuasiCoherentDescent.canonicalDescentDatumIsoMk
     {I : Type*} {X : AlgebraicSpaces B S hS} {Y : I → AlgebraicSpaces B S hS} {f : ∀ i, Y i ⟶ X}
-    {P Q : Modules.{u, u} B S hS X.1 X.2} (hP : P.IsQuasicoherentOnSite)
+    {P Q : Modules.{u, u} B S hS X.obj X.property} (hP : P.IsQuasicoherentOnSite)
     (hQ : Q.IsQuasicoherentOnSite)
     (κ : ∀ i, (modulePullback B S hS (f i)).obj P ≅ (modulePullback B S hS (f i)).obj Q)
     (hκ : ∀ i j, (modulePullback B S hS (pairFst B S hS Y f i j)).map (κ i).hom ≫
@@ -149,9 +149,9 @@ namespace PicardSituation
 namespace LocalTrivialization
 
 variable {s : PicardSituation B S hS} {T : s.SchemesOver}
-  {L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2}
+  {L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property}
   (t : s.LocalTrivialization T L) (h : s.StructureSheafMapIso)
-  {N : Modules.{u, u} B S hS (s.baseSpaceAt T).1 (s.baseSpaceAt T).2}
+  {N : Modules.{u, u} B S hS (s.baseSpaceAt T).obj (s.baseSpaceAt T).property}
   (hN : N.IsQuasicoherentOnSite)
   (e : t.descentDatum h ≅ canonicalDescentDatum' B S hS t.Y t.fY N hN)
 

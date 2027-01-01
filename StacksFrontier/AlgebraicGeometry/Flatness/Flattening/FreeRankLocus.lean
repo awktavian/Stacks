@@ -133,7 +133,7 @@ theorem invertibleRank_pullback_of_le {X : Scheme.{u}} (F : X.Modules) (p : ℕ)
 its points witnesses the condition at every point of that neighbourhood. -/
 theorem isOpen_setOf_freeAtPointOfRank {X : Scheme.{u}} (F : X.Modules) (p : ℕ) :
     IsOpen {x : X | FreeAtPointOfRank F x p} :=
-  isOpen_iff_forall_mem_open.mpr fun _ ⟨U, hxU, hU⟩ => ⟨U, fun _ hy => ⟨U, hy, hU⟩, U.2, hxU⟩
+  isOpen_iff_forall_mem_open.mpr fun _ ⟨U, hxU, hU⟩ => ⟨U, fun _ hy => ⟨U, hy, hU⟩, U.is_open', hxU⟩
 
 /-- The rank of a module free of a fixed rank near a point is determined: on the intersection of
 two witness neighbourhoods, which contains the point, both ranks are the fibre rank. -/
@@ -197,7 +197,7 @@ theorem freeAtPointOfRank_transitionHom {T T' : Over D.S} (g : T' ⟶ T)
     (Scheme.Modules.pullback (D.transitionHom g ⁻¹ᵁ A).ι).mapIso (D.transitionModuleIso g)
 
 /-- The image in `T` of the locus where the pulled-back module is free of rank `p`. -/
-def baseRankLocus (T : Over D.S) : Set T.left :=
+noncomputable def baseRankLocus (T : Over D.S) : Set T.left :=
   D.baseChangeMap T '' D.freeRankLocus p T
 
 /-- The image in `T` of the locus where the pulled-back module is free of rank `p` is an open
@@ -216,7 +216,7 @@ theorem mem_baseRankLocus_iff (T : Over D.S) (t : T.left) :
     refine ⟨A, ?_, hA⟩
     obtain ⟨y₀, rfl⟩ : y ∈ Set.range ((D.baseChangeMap T).fiberι t) := by
       rwa [Scheme.Hom.range_fiberι]
-    exact mem_of_isGenericPoint hξ (A.2.preimage ((D.baseChangeMap T).fiberι t).continuous)
+    exact mem_of_isGenericPoint hξ (A.is_open'.preimage ((D.baseChangeMap T).fiberι t).continuous)
       hyA (Set.mem_univ y₀)
   · intro h
     obtain ⟨ξ, hξ⟩ := D.exists_isGenericPoint_fiber_baseChangeMap T t

@@ -127,17 +127,17 @@ variable (f : B →+* A) {I : Ideal B}
 
 /-- A lower component of an adic completion element is the class of the same representative. -/
 private theorem val_eq_mk_of_le (y : AdicCompletion (I.map f) A) {m n : ℕ} (h : m ≤ n) {a : A}
-    (ha : y.1 n = Ideal.Quotient.mk _ a) : y.1 m = Ideal.Quotient.mk _ a := by
-  rw [← y.2 h, ha]
+    (ha : y.val n = Ideal.Quotient.mk _ a) : y.val m = Ideal.Quotient.mk _ a := by
+  rw [← y.property h, ha]
   exact AdicCompletion.transitionMap_ideal_mk (I.map f) h a
 
 /-- The `n`-th component, in `A ⧸ Iⁿ A`, of an element of the `IA`-adic completion of `A`. -/
 public def ofAdicVal (y : AdicCompletion (I.map f) A) (n : ℕ) : A ⧸ ((I ^ n).map f) :=
-  Ideal.Quotient.factor (le_of_eq (map_pow_eq_pow_smul_top f I n).symm) (y.1 n)
+  Ideal.Quotient.factor (le_of_eq (map_pow_eq_pow_smul_top f I n).symm) (y.val n)
 
 /-- If the `n`-th component of `y` is the class of `a`, then so is `ofAdicVal f y n`. -/
 public lemma ofAdicVal_eq_mk (y : AdicCompletion (I.map f) A) {n : ℕ} {a : A}
-    (ha : y.1 n = Ideal.Quotient.mk _ a) :
+    (ha : y.val n = Ideal.Quotient.mk _ a) :
     ofAdicVal f y n = Ideal.Quotient.mk _ a := by
   rw [ofAdicVal, ha, Ideal.Quotient.factor_mk]
 
@@ -145,7 +145,7 @@ public lemma ofAdicVal_eq_mk (y : AdicCompletion (I.map f) A) {n : ℕ} {a : A}
 public lemma factor_ofAdicVal {m n : ℕ} (h : m ≤ n) (y : AdicCompletion (I.map f) A) :
     Ideal.Quotient.factor (Ideal.map_mono (Ideal.pow_le_pow_right h : I ^ n ≤ I ^ m))
         (ofAdicVal f y n) = ofAdicVal f y m := by
-  obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (y.1 n)
+  obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (y.val n)
   rw [ofAdicVal_eq_mk f y ha.symm, ofAdicVal_eq_mk f y (val_eq_mk_of_le f y h ha.symm),
     Ideal.Quotient.factor_mk]
 
@@ -168,19 +168,19 @@ variable {B : Type u} {A : Type v} [CommRing B] [CommRing A] [TopologicalSpace B
 
 /-- A positive exponent with `I ^ n` contained in a given weak ideal of definition. -/
 public noncomputable def chosenExp (J : WeakIdealOfDefinitionIndex B) : ℕ :=
-  (exists_pow_le_of_isWeakIdealOfDefinition hdef J.2).choose
+  (exists_pow_le_of_isWeakIdealOfDefinition hdef J.property).choose
 
 /-- The power of `I` with exponent `chosenExp hdef J` is contained in `J`. -/
 public lemma pow_chosenExp_le (J : WeakIdealOfDefinitionIndex B) :
-    I ^ chosenExp hdef J ≤ J.1 :=
-  (exists_pow_le_of_isWeakIdealOfDefinition hdef J.2).choose_spec.2
+    I ^ chosenExp hdef J ≤ J.val :=
+  (exists_pow_le_of_isWeakIdealOfDefinition hdef J.property).choose_spec.2
 
 /-- A coarser component of an element of the completion over `B` is the class of the same
 representative. -/
 private theorem val_eq_mk_of_le_index (f : B →+* A) (x : CompletionOver f)
-    {J K : WeakIdealOfDefinitionIndex B} (h : J.1 ≤ K.1) {a : A}
-    (ha : x.1 J = Ideal.Quotient.mk _ a) : x.1 K = Ideal.Quotient.mk _ a := by
-  have hcomp := x.2 J K h
+    {J K : WeakIdealOfDefinitionIndex B} (h : J.val ≤ K.val) {a : A}
+    (ha : x.val J = Ideal.Quotient.mk _ a) : x.val K = Ideal.Quotient.mk _ a := by
+  have hcomp := x.property J K h
   rw [ha] at hcomp
   exact hcomp.symm.trans (Ideal.Quotient.factor_mk (Ideal.map_mono h) a)
 
@@ -193,7 +193,7 @@ completion over `B`. -/
 
 /-- The chain of powers indexing the completion over an adic base is antitone. -/
 public lemma powIndex_le {m n : ℕ} (h : m ≤ n) :
-    (powIndex hdef hadic n).1 ≤ (powIndex hdef hadic m).1 :=
+    (powIndex hdef hadic n).val ≤ (powIndex hdef hadic m).val :=
   Ideal.pow_le_pow_right (Nat.succ_le_succ h)
 
 variable (f : B →+* A)
@@ -238,7 +238,7 @@ public def toAdicCompletionFun (x : CompletionOver f) : AdicCompletion (I.map f)
 /-- The `n`-th component of `toAdicCompletionFun` is `toAdicValHom`. -/
 @[simp]
 public lemma val_toAdicCompletionFun (x : CompletionOver f) (n : ℕ) :
-    (toAdicCompletionFun hdef hadic f x).1 n = toAdicValHom hdef hadic f n x := rfl
+    (toAdicCompletionFun hdef hadic f x).val n = toAdicValHom hdef hadic f n x := rfl
 
 /-- The comparison map from the completion of `A` over an adic base `B` to the `IA`-adic
 completion of `A`. -/
@@ -262,7 +262,7 @@ public def toAdicCompletion : CompletionOver f →+* AdicCompletion (I.map f) A 
 /-- The `n`-th component of the comparison map `toAdicCompletion` is `toAdicValHom`. -/
 @[simp]
 public lemma val_toAdicCompletion (x : CompletionOver f) (n : ℕ) :
-    (toAdicCompletion hdef hadic f x).1 n = toAdicValHom hdef hadic f n x := rfl
+    (toAdicCompletion hdef hadic f x).val n = toAdicValHom hdef hadic f n x := rfl
 
 /-- The comparison map is compatible with the natural maps from `A`. -/
 public lemma toAdicCompletion_comp_ofTarget :
@@ -278,7 +278,7 @@ equality of the two descriptions of the cutting ideal. -/
 public lemma toAdicValHom_succ (x : CompletionOver f) (n : ℕ) :
     toAdicValHom hdef hadic f (n + 1) x =
       Ideal.Quotient.factor (le_of_eq (map_pow_eq_pow_smul_top f I (n + 1)))
-        (x.1 (powIndex hdef hadic n)) := by
+        (x.val (powIndex hdef hadic n)) := by
   obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (projection f (powIndex hdef hadic (n + 1)) x)
   have hb' : projection f (powIndex hdef hadic (n + 1)) x = Ideal.Quotient.mk _ b := hb.symm
   rw [toAdicValHom_eq_mk hdef hadic f x hb',
@@ -289,17 +289,17 @@ public lemma toAdicValHom_succ (x : CompletionOver f) (n : ℕ) :
 public lemma injective_toAdicCompletion :
     Function.Injective (toAdicCompletion hdef hadic f) := by
   intro x y hxy
-  have hval : ∀ n : ℕ, x.1 (powIndex hdef hadic n) = y.1 (powIndex hdef hadic n) := by
+  have hval : ∀ n : ℕ, x.val (powIndex hdef hadic n) = y.val (powIndex hdef hadic n) := by
     intro n
     refine factor_injective_of_eq (map_pow_eq_pow_smul_top f I (n + 1)) ?_
     rw [← toAdicValHom_succ hdef hadic f x n, ← toAdicValHom_succ hdef hadic f y n,
       ← val_toAdicCompletion hdef hadic f x (n + 1), hxy]
     rfl
   refine Subtype.ext (funext fun J ↦ ?_)
-  obtain ⟨k, hk0, hk⟩ := exists_pow_le_of_isWeakIdealOfDefinition hdef J.2
+  obtain ⟨k, hk0, hk⟩ := exists_pow_le_of_isWeakIdealOfDefinition hdef J.property
   obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
-  have hxJ := x.2 (powIndex hdef hadic n) J hk
-  have hyJ := y.2 (powIndex hdef hadic n) J hk
+  have hxJ := x.property (powIndex hdef hadic n) J hk
+  have hyJ := y.property (powIndex hdef hadic n) J hk
   rw [← hxJ, ← hyJ, hval n]
 
 /-- The inverse comparison map, from the `IA`-adic completion of `A` to the completion of `A`
@@ -318,12 +318,12 @@ public lemma surjective_toAdicCompletion :
     Function.Surjective (toAdicCompletion hdef hadic f) := by
   intro y
   refine ⟨ofAdicCompletionFun hdef f y, AdicCompletion.ext fun n ↦ ?_⟩
-  have hstep : (ofAdicCompletionFun hdef f y).1 (powIndex hdef hadic n) =
+  have hstep : (ofAdicCompletionFun hdef f y).val (powIndex hdef hadic n) =
       ofAdicVal f y (n + 1) :=
     (factor_ofAdicVal_eq f (pow_chosenExp_le hdef (powIndex hdef hadic n))
       (le_refl (I ^ (n + 1))) y).trans (factor_le_rfl _)
-  obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (y.1 (n + 1))
-  have hb' : y.1 (n + 1) = Ideal.Quotient.mk _ b := hb.symm
+  obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (y.val (n + 1))
+  have hb' : y.val (n + 1) = Ideal.Quotient.mk _ b := hb.symm
   have ha : projection f (powIndex hdef hadic n) (ofAdicCompletionFun hdef f y) =
       Ideal.Quotient.mk _ b := hstep.trans (ofAdicVal_eq_mk f y hb')
   rw [val_toAdicCompletion, toAdicValHom_eq_mk hdef hadic f _ ha,
@@ -387,8 +387,7 @@ public theorem faithfullyFlat_canonicalMap (hB : TopologicalRing.IsAdic B) {f : 
     let : UniformSpace B := IsTopologicalAddGroup.rightUniformSpace B
     let : IsUniformAddGroup B := isUniformAddGroup_of_addCommGroup
     have : IsAdicComplete I B := hadic.isAdicComplete_iff.mpr ⟨hB.2.2, hB.2.1⟩
-    rw [← Ideal.jacobson_bot]
-    exact IsAdicComplete.le_jacobson_bot I
+    exact IsAdicComplete.le_jacobson I
   have hIweak : IsWeakIdealOfDefinition I :=
     ⟨hdef.1, fun _ hx ↦ isTopologicallyNilpotent_of_mem_isIdealOfDefinition hdef hx⟩
   let Jidx : WeakIdealOfDefinitionIndex B := ⟨I, hIweak⟩

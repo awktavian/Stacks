@@ -168,7 +168,7 @@ variable [𝒴.toBasedCategory.p.IsFibered]
 noncomputable abbrev coverSourceArrow (A : Over P.Z.left) :
     (coverSourceSlice (F := F) P).obj A ⟶ F.obj P.x :=
   Functor.IsPreFibered.pullbackMap
-    (Functor.Fiber.mk (AbsoluteHilbert.Object.obj_map_over (𝒴 := 𝒴) (F := F) P)).2
+    (Functor.Fiber.mk (AbsoluteHilbert.Object.obj_map_over (𝒴 := 𝒴) (F := F) P)).property
     ((Over.iteratedSliceBackward P.Z).obj A).hom
 
 /-- The chosen morphism out of a chosen restriction of `F x` is strongly cartesian. -/

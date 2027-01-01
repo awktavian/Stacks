@@ -48,9 +48,9 @@ section Graph
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Z : AlgebraicSpaces B S hS} (p : Z ⟶ X)
-    (hp : yoneda.relativelyRepresentable p.hom) (V : SmallEtale B S hS X.1)
-    {T T' : BigFppfOver B S hS} (t : T ⟶ (SmallEtale.toOver B S hS X.1).obj V)
-    (z : yoneda.obj T ⟶ Z.1)
+    (hp : yoneda.relativelyRepresentable p.hom) (V : SmallEtale B S hS X.obj)
+    {T T' : BigFppfOver B S hS} (t : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
+    (z : yoneda.obj T ⟶ Z.obj)
     (hz : z ≫ p.hom = yoneda.map t ≫ V.obj.hom) (u : T' ⟶ T)
 
 include hz in
@@ -149,8 +149,8 @@ end Graph
 section Lift
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.obj)
     {T T' : Scheme.{u}} (g : T ⟶ chartScheme V) (g' : T' ⟶ chartScheme V)
     (w : (Over.mk g' : Over (chartScheme V)) ⟶ Over.mk g)
     (φ : chartSchemeAlgebra B S hS X A V ⟶
@@ -185,10 +185,10 @@ section Over
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ X) (p : Z ⟶ X) (τ : Z ⟶ Y)
     (hτ : τ ≫ f = p) (hp : yoneda.relativelyRepresentable p.hom)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
     (ι : A ⟶ pushforwardAlgebra B S hS (Over.mk f))
-    (V : SmallEtale B S hS X.1) {T T' : BigFppfOver B S hS}
-    (t : T ⟶ (SmallEtale.toOver B S hS X.1).obj V) (z : yoneda.obj T ⟶ Z.1)
+    (V : SmallEtale B S hS X.obj) {T T' : BigFppfOver B S hS}
+    (t : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V) (z : yoneda.obj T ⟶ Z.obj)
     (hz : z ≫ p.hom = yoneda.map t ≫ V.obj.hom) (u : T' ⟶ T)
 
 /-- **The algebra map on the chart which an algebra over the base determines is natural in the

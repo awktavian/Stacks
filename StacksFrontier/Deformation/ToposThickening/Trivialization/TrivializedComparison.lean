@@ -114,7 +114,7 @@ The reverse construction, like
 universe: a site `C : Type t` with `Category.{t} C` and sheaves valued in `Type t`, the setting
 in which `Deformation.ToposThickening.TrivializedThickening` is declared. That is also what
 forces `Y` in `trivializedThickeningOfTrivialization` to be a
-`AlgebraicGeometry.RingedTopos.{t, t, t}` while `X` stays general. It is the source's own
+`AlgebraicGeometry.RingedSite.{t, t, t}` while `X` stays general. It is the source's own
 setting, the Stacks Project fixing one universe throughout.
 
 ## References
@@ -127,7 +127,7 @@ setting, the Stacks Project fixing one universe throughout.
 @[expose] public section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 open Stacks.Sheaves.ToposPullback (pullbackCommRingSheafFunctorId)
 
@@ -137,7 +137,7 @@ namespace Deformation.ToposThickening
 
 section Forward
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{t, t, t}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{t, t, t}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{t})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -512,14 +512,15 @@ noncomputable def idealInclusion :
             (T.idealOverPushforwardId.val.obj U) :=
           (T.idealOverStructureSheaf.val.obj U).isModule
         ModuleCat.ofHom
-          { toFun := fun x => x.1
+          { toFun := fun x => x.val
             map_add' := fun _ _ => rfl
             map_smul' := fun r x => by
               have h1 : ((pushforwardIdIso O).hom.hom.app U).hom
                   (((pushforwardIdIso O).inv.hom.app U).hom ((T.proj.hom.app U).hom r)) =
                   (T.proj.hom.app U).hom r := hom_inv_app_apply _ U _
-              exact (congrArg (fun z => (T.split.hom.app U).hom z * x.1) h1).trans
-                (T.mul_eq_section_mul T.split_proj r x.1 (T.mem_idealSections.mp x.2)).symm }
+              exact (congrArg (fun z => (T.split.hom.app U).hom z * x.val) h1).trans
+                (T.mul_eq_section_mul T.split_proj r x.val
+                  (T.mem_idealSections.mp x.property)).symm }
       naturality := fun _ => rfl }
 
 /-- The identity presentation is a first order thickening. -/
@@ -538,11 +539,11 @@ noncomputable def firstOrderThickening : FirstOrderThickening T.toRingedToposHom
     · exact (hom_inv_app_apply _ U _).symm.trans
         ((congrArg ((pushforwardIdIso O).hom.hom.app U).hom ha).trans (map_zero _))
     · rintro ⟨b, rfl⟩
-      change ((pushforwardIdIso O).inv.hom.app U).hom ((T.proj.hom.app U).hom b.1) = 0
-      rw [T.mem_idealSections.mp b.2, map_zero]
+      change ((pushforwardIdIso O).inv.hom.app U).hom ((T.proj.hom.app U).hom b.val) = 0
+      rw [T.mem_idealSections.mp b.property, map_zero]
   injective := fun _ _ _ h => Subtype.ext h
-  square_zero := fun U a b => T.sq_zero U a.1 b.1 (T.mem_idealSections.mp a.2)
-    (T.mem_idealSections.mp b.2)
+  square_zero := fun U a b => T.sq_zero U a.val b.val (T.mem_idealSections.mp a.property)
+    (T.mem_idealSections.mp b.property)
 
 /-- The splitting of a trivialized thickening is a trivialization of its identity
 presentation. -/
@@ -583,7 +584,7 @@ theorem firstOrderThickening_I : T.firstOrderThickening.I = T.idealOverPushforwa
 /-- The inclusion of the ideal of the identity presentation sends a local section of the ideal
 to itself, as a local section of the structure sheaf. -/
 theorem firstOrderThickening_incl_apply (U : Cᵒᵖ) (x : T.idealSections U) :
-    (show T.A.obj.obj U from T.firstOrderThickening.incl.val.app U x) = x.1 := rfl
+    (show T.A.obj.obj U from T.firstOrderThickening.incl.val.app U x) = x.val := rfl
 
 /-- The trivialized thickening attached to the identity presentation of `T` and its
 trivialization has the structure sheaf of `T`. -/

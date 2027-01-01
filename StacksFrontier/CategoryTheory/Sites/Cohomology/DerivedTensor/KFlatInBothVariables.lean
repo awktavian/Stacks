@@ -196,7 +196,7 @@ braiding of the monoidal closed structure on `Mod(O)` and so inherits Day reflec
 constraint that the module universe contain the site.  The two are the same isomorphism of
 bifunctors where both are defined; only the first is available with the object, morphism and
 module universes of the site independent, which is what lets this statement reach an
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`. -/
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`. -/
 theorem kFlatLeft_of_kFlat
     {K : CochainComplex
       (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf.{u', v', w'} R)) ℤ}

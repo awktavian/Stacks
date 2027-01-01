@@ -67,7 +67,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 
 /-- The inclusion of the étale chart cut out by a Zariski open factors through the chart cut out
 by the whole chart's scheme. -/
-theorem chartOpens_map_comp_chartOpensTopHom (A : SmallEtale B S hS X.1)
+theorem chartOpens_map_comp_chartOpensTopHom (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) :
     (chartOpens B S hS A).map (homOfLE le_top) ≫ chartOpensTopHom B S hS X A =
       chartOpensHom B S hS X A V :=
@@ -77,13 +77,13 @@ theorem chartOpens_map_comp_chartOpensTopHom (A : SmallEtale B S hS X.1)
 /-- The comparison of the structure sheaf of the chart's scheme with that of `X`, at a Zariski
 open `V`, on a function restricted from the whole chart: it is restriction of functions along the
 inclusion of the chart of `V`. -/
-theorem chartRestrictionRingHom_app_map_top (A : SmallEtale B S hS X.1)
+theorem chartRestrictionRingHom_app_map_top (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) (r : (structureRingSheaf B S hS X).obj.obj (op A)) :
-    (chartRestrictionRingHom B S hS X.2 A).app (op V)
+    (chartRestrictionRingHom B S hS X.property A).app (op V)
         ((chartScheme A).presheaf.map (homOfLE le_top).op r) =
       (structureRingSheaf B S hS X).obj.map (chartOpensHom B S hS X A V).op r := by
   have h := congrArg (fun φ => φ r)
-    (congrArg RingCat.Hom.hom ((chartRestrictionRingHom B S hS X.2 A).naturality
+    (congrArg RingCat.Hom.hom ((chartRestrictionRingHom B S hS X.property A).naturality
       (homOfLE (le_top : V ≤ ⊤)).op))
   simp only [RingCat.hom_comp, RingHom.coe_comp] at h
   refine h.trans ?_
@@ -94,14 +94,14 @@ theorem chartRestrictionRingHom_app_map_top (A : SmallEtale B S hS X.1)
   rfl
 
 /-- The ringed space underlying the scheme of an étale chart. -/
-noncomputable abbrev chartRingedSpace {Y : AlgebraicSpaces B S hS} (A : SmallEtale B S hS Y.1) :
+noncomputable abbrev chartRingedSpace {Y : AlgebraicSpaces B S hS} (A : SmallEtale B S hS Y.obj) :
     RingedSpace.{u} :=
   LocallyRingedSpace.forgetToSheafedSpace.obj (chartScheme A).toLocallyRingedSpace
 
 /-- The restriction of an `𝒪_X`-module to the Zariski site of an étale chart, as a presheaf of
 modules over the structure sheaf of the ringed space of the chart's scheme. -/
-noncomputable abbrev chartPresheafModule (F' : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) :
+noncomputable abbrev chartPresheafModule (F' : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) :
     PresheafOfModules.{u} ((chartRingedSpace B S hS A).presheaf ⋙ forget₂ CommRingCat RingCat) :=
   (chartRestrictionSheaf B S hS X F' A).val
 
@@ -109,14 +109,14 @@ variable {X} {T : AlgebraicSpaces B S hS}
 
 /-- The morphism of ringed spaces underlying the vertical morphism of a commutative square of
 étale charts. -/
-noncomputable abbrev chartDiagramShHom {f : X ⟶ T} (d : ChartDiagram B S hS X.1 T.1 f.hom) :
+noncomputable abbrev chartDiagramShHom {f : X ⟶ T} (d : ChartDiagram B S hS X.obj T.obj f.hom) :
     chartRingedSpace B S hS d.U ⟶ chartRingedSpace B S hS d.V :=
   LocallyRingedSpace.forgetToSheafedSpace.map ((BigFppfOver.toScheme B S hS).map d.g).toLRSHom
 
 /-- The ring map `𝒪_T(V) ⟶ 𝒪_{U, y}` along which the Zariski stalk at `y` of the restriction of an
 `𝒪_X`-module to the chart `U` of a commutative square of charts is a module over `𝒪_T(V)`. -/
 noncomputable abbrev chartDiagramGlobalToStalkRingHom {f : X ⟶ T}
-    (d : ChartDiagram B S hS X.1 T.1 f.hom)
+    (d : ChartDiagram B S hS X.obj T.obj f.hom)
     (y : chartRingedSpace B S hS d.U) :
     (chartRingedSpace B S hS d.V).presheaf.obj (op ⊤) →+*
       (chartRingedSpace B S hS d.U).presheaf.stalk y :=
@@ -129,8 +129,8 @@ attribute [-instance] Stacks.SheafOfModules.TensorStalkRingedSpace.stalkModule i
 chart of `T`.**  For a commutative square of charts `U ⟶ V` with `V` affine and a point `y` of
 `U`, the stalk at `y` of the restriction of `ℱ'` to `U` is flat over `𝒪_T(V)`: it is flat over
 the local ring `𝒪_{V, g(y)}` by Stacks 05VV, which is a localization of `𝒪_T(V)`. -/
-theorem flat_chartStalk_of_isFlatOver (f : X ⟶ T) (F' : Modules.{u, u} B S hS X.1 X.2)
-    (hflat : IsFlatOver B S hS X.2 f.hom F') (d : ChartDiagram B S hS X.1 T.1 f.hom)
+theorem flat_chartStalk_of_isFlatOver (f : X ⟶ T) (F' : Modules.{u, u} B S hS X.obj X.property)
+    (hflat : IsFlatOver B S hS X.property f.hom F') (d : ChartDiagram B S hS X.obj T.obj f.hom)
     [IsAffine (chartScheme d.V)] (y : chartRingedSpace B S hS d.U) :
     letI : Module ((chartRingedSpace B S hS d.V).presheaf.obj (op ⊤))
         (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
@@ -181,7 +181,7 @@ theorem exists_sum_mul_eq_of_mem_map {R₀ R : Type*} [Semiring R₀] [Semiring 
     (I : Ideal R₀) {x : R} (hx : x ∈ Ideal.map φ I) :
     ∃ (m : ℕ) (c : Fin m → R) (bb : Fin m → R₀), (∀ l, bb l ∈ I) ∧ ∑ l, c l * φ (bb l) = x := by
   obtain ⟨m, c, g, hg⟩ := Submodule.mem_span_set'.1 hx
-  choose bb hbb hφ using fun l => (g l).2
+  choose bb hbb hφ using fun l => (g l).property
   exact ⟨m, c, bb, hbb, by simpa only [smul_eq_mul, hφ] using hg⟩
 
 /-- `AlgebraicGeometry.Space.exists_sum_mul_eq_of_mem_map` for rings given as commutative ring
@@ -194,14 +194,14 @@ theorem exists_sum_mul_eq_of_mem_map_commRingCat {A A' : CommRingCat.{u}} (φ : 
 /-- Pullback of functions along the vertical morphism of a commutative square of étale charts,
 between the sections of the structure sheaves of the small étale ringed topoi. -/
 noncomputable def chartDiagramFunctionPullback {f : X ⟶ T}
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) :
     (smallEtaleRingedTopos B S hS T).O.obj.obj (op d.V) →+*
       (smallEtaleRingedTopos B S hS X).O.obj.obj (op d.U) :=
   (chartDiagramPullback B S hS f d).hom
 
 /-- The kernel of the structure map of the inclusion of a closed subspace is its defining ideal. -/
 private theorem ker_fSharp_app_eq_definingIdealAt {Y : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS Y.1) (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (Z : ClosedSubspaces B S hS Y.obj) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     RingHom.ker ((smallEtaleRingedToposHom B S hS
       (subspaceInclusion B S hS Y Z)).fSharp.hom.app U).hom = definingIdealAt B S hS Y Z U :=
   Ideal.ext fun a => RingHom.mem_ker.trans (fSharp_app_eq_zero_iff B S hS Z U a)
@@ -209,22 +209,23 @@ private theorem ker_fSharp_app_eq_definingIdealAt {Y : AlgebraicSpaces B S hS}
 /-- Over an affine square of charts, the kernel of the inclusion of `f⁻¹(Z_T)` is the extension of
 the kernel of the inclusion of `Z_T`. -/
 private theorem ker_preimage_eq_map_ker_chartDiagramFunctionPullback (f : X ⟶ T)
-    (ZT : ClosedSubspaces B S hS T.1) (d : ChartDiagram B S hS X.1 T.1 f.hom)
+    (ZT : ClosedSubspaces B S hS T.obj) (d : ChartDiagram B S hS X.obj T.obj f.hom)
     [IsAffine (chartScheme d.U)] [IsAffine (chartScheme d.V)] :
     RingHom.ker ((smallEtaleRingedToposHom B S hS
       (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))).fSharp.hom.app (op d.U)).hom =
     Ideal.map (chartDiagramFunctionPullback B S hS d) (RingHom.ker ((smallEtaleRingedToposHom B S hS
       (subspaceInclusion B S hS T ZT)).fSharp.hom.app (op d.V)).hom) := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.1.left) := ‹IsAffine (chartScheme d.V)›
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.1.left) := ‹IsAffine (chartScheme d.U)›
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.obj.left) := ‹IsAffine (chartScheme d.V)›
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.obj.left) := ‹IsAffine (chartScheme d.U)›
   exact (ker_fSharp_app_eq_definingIdealAt B S hS _ _).trans
     ((definingIdealAt_preimage_eq_map_chartDiagram B S hS f ZT d).trans
       (congrArg (Ideal.map _) (ker_fSharp_app_eq_definingIdealAt B S hS _ _).symm))
 
 /-- **The kernel of the inclusion of `f⁻¹(Z_T)` over an affine square of charts is generated by
 the kernel of the inclusion of `Z_T`**, in the spelling of the small étale ringed topoi. -/
-theorem exists_sum_mul_chartDiagramFunctionPullback_eq (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) [IsAffine (chartScheme d.U)]
+theorem exists_sum_mul_chartDiagramFunctionPullback_eq (f : X ⟶
+    T) (ZT : ClosedSubspaces B S hS T.obj)
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) [IsAffine (chartScheme d.U)]
     [IsAffine (chartScheme d.V)]
     (e : RingHom.ker ((smallEtaleRingedToposHom B S hS
       (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))).fSharp.hom.app (op d.U)).hom) :
@@ -236,7 +237,7 @@ theorem exists_sum_mul_chartDiagramFunctionPullback_eq (f : X ⟶ T) (ZT : Close
       Ideal.map (chartDiagramFunctionPullback B S hS d) (RingHom.ker ((smallEtaleRingedToposHom
         B S hS (subspaceInclusion B S hS T ZT)).fSharp.hom.app (op d.V)).hom) :=
     (SetLike.ext_iff.1 (ker_preimage_eq_map_ker_chartDiagramFunctionPullback B S hS f ZT d) _).1
-      e.2
+      e.property
   have h5 := exists_sum_mul_eq_of_mem_map_commRingCat (chartDiagramFunctionPullback B S hS d)
     (RingHom.ker ((smallEtaleRingedToposHom B S hS
         (subspaceInclusion B S hS T ZT)).fSharp.hom.app (op d.V)).hom) h4
@@ -245,8 +246,8 @@ theorem exists_sum_mul_chartDiagramFunctionPullback_eq (f : X ⟶ T) (ZT : Close
 
 /-- Pullback of functions along a square of charts carries the kernel of the inclusion of `Z_T`
 into the kernel of the inclusion of `f⁻¹(Z_T)`. -/
-theorem chartDiagramFunctionPullback_mem_kernel (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) [IsAffine (chartScheme d.U)]
+theorem chartDiagramFunctionPullback_mem_kernel (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) [IsAffine (chartScheme d.U)]
     [IsAffine (chartScheme d.V)]
     (c : RingHom.ker ((smallEtaleRingedToposHom B S hS
         (subspaceInclusion B S hS T ZT)).fSharp.hom.app (op d.V)).hom) :
@@ -254,7 +255,7 @@ theorem chartDiagramFunctionPullback_mem_kernel (f : X ⟶ T) (ZT : ClosedSubspa
       (subspaceInclusion B S hS X
         (preimageSubspace B S hS f ZT))).fSharp.hom.app (op d.U)).hom :=
   (SetLike.ext_iff.1 (ker_preimage_eq_map_ker_chartDiagramFunctionPullback B S hS f ZT d) _).2
-    (Ideal.mem_map_of_mem _ c.2)
+    (Ideal.mem_map_of_mem _ c.property)
 
 /-- Expanding the first factor of a sum of tensors. -/
 theorem sum_tmul_eq_sum_sigma {R K M : Type*} [CommRing R] [AddCommGroup K] [Module R K]
@@ -283,7 +284,7 @@ theorem sum_sigma_smul_smul_eq_zero {R M : Type*} [CommRing R] [AddCommGroup M] 
 restriction over the whole chart's scheme.** -/
 theorem chartPresheafModule_top_relation
     (F' : SheafOfModules.{u} (ringSheaf (smallEtaleRingedTopos B S hS X).O))
-    (A : SmallEtale B S hS X.1) {n : ℕ}
+    (A : SmallEtale B S hS X.obj) {n : ℕ}
     (a : Fin n → (smallEtaleRingedTopos B S hS X).O.obj.obj (op A))
     (t : Fin n → F'.val.obj (op A)) (h : ∑ k, a k • t k = 0) :
     ∑ k, (show ((chartRingedSpace B S hS A).presheaf ⋙ forget₂ CommRingCat RingCat).obj (op ⊤)
@@ -307,23 +308,23 @@ theorem chartPresheafModule_top_relation
 
 /-- The kernel of the inclusion of `Z_T` over a chart `V` of `T`, as an ideal of the functions on
 the scheme of `V`. -/
-noncomputable abbrev chartTargetIdeal (ZT : ClosedSubspaces B S hS T.1) {f : X ⟶ T}
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) :
+noncomputable abbrev chartTargetIdeal (ZT : ClosedSubspaces B S hS T.obj) {f : X ⟶ T}
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) :
     Ideal ((chartRingedSpace B S hS d.V).presheaf.obj (op ⊤)) :=
   RingHom.ker ((smallEtaleRingedToposHom B S hS
     (subspaceInclusion B S hS T ZT)).fSharp.hom.app (op d.V)).hom
 
 /-- The ideal of `f⁻¹(Z_T)` over the étale chart cut out by a Zariski open `V` of a chart `U`. -/
-noncomputable abbrev chartOpensKernel (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
-    (U : SmallEtale B S hS X.1) (V : (chartScheme U).Opens) :=
+noncomputable abbrev chartOpensKernel (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
+    (U : SmallEtale B S hS X.obj) (V : (chartScheme U).Opens) :=
   RingHom.ker ((smallEtaleRingedToposHom B S hS
     (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))).fSharp.hom.app
       (op ((chartOpens B S hS U).obj V))).hom
 
 /-- Pulling back a function in the ideal of `Z_T` along a square of affine charts and restricting
 it to a Zariski open `V` of the source chart gives a function in the ideal of `f⁻¹(Z_T)`. -/
-noncomputable def chartKernelRestr (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) [IsAffine (chartScheme d.U)]
+noncomputable def chartKernelRestr (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) [IsAffine (chartScheme d.U)]
     [IsAffine (chartScheme d.V)] (V : (chartScheme d.U).Opens) :
     chartTargetIdeal B S hS ZT d →+ chartOpensKernel B S hS f ZT d.U V where
   toFun c := Deformation.ToposThickening.kernelRestr (smallEtaleRingedToposHom B S hS
@@ -342,8 +343,8 @@ noncomputable def chartKernelRestr (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.
 
 /-- The function underlying `chartKernelRestr` at `c` is the pullback of `c` along the square of
 charts, restricted to the Zariski open `V`. -/
-theorem chartKernelRestr_coe (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) [IsAffine (chartScheme d.U)]
+theorem chartKernelRestr_coe (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) [IsAffine (chartScheme d.U)]
     [IsAffine (chartScheme d.V)] (V : (chartScheme d.U).Opens) (c : chartTargetIdeal B S hS ZT d) :
     (chartKernelRestr B S hS f ZT d V c :
         (smallEtaleRingedTopos B S hS X).O.obj.obj (op ((chartOpens B S hS d.U).obj V))) =
@@ -354,9 +355,9 @@ theorem chartKernelRestr_coe (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
 
 /-- The balanced map `J × N(V) ⟶ 𝓘(V) ⊗ ℱ'(V)` through which a relation in the chart restriction
 becomes a vanishing tensor. -/
-noncomputable def chartBalancedTensor (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
+noncomputable def chartBalancedTensor (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
     (F' : SheafOfModules.{u} (ringSheaf (smallEtaleRingedTopos B S hS X).O))
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) [IsAffine (chartScheme d.U)]
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) [IsAffine (chartScheme d.U)]
     [IsAffine (chartScheme d.V)] (V : (chartScheme d.U).Opens) :
     chartTargetIdeal B S hS ZT d →+ (chartPresheafModule B S hS X F' d.U).obj (op V) →+
       (chartOpensKernel B S hS f ZT d.U V ⊗[(smallEtaleRingedTopos B S hS X).O.obj.obj
@@ -372,9 +373,9 @@ noncomputable def chartBalancedTensor (f : X ⟶ T) (ZT : ClosedSubspaces B S hS
 
 /-- `chartBalancedTensor` sends `(c, m)` to the pure tensor of `chartKernelRestr` at `c` with the
 section `m`. -/
-theorem chartBalancedTensor_apply (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
+theorem chartBalancedTensor_apply (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
     (F' : SheafOfModules.{u} (ringSheaf (smallEtaleRingedTopos B S hS X).O))
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) [IsAffine (chartScheme d.U)]
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) [IsAffine (chartScheme d.U)]
     [IsAffine (chartScheme d.V)] (V : (chartScheme d.U).Opens) (c : chartTargetIdeal B S hS ZT d)
     (m : (chartPresheafModule B S hS X F' d.U).obj (op V)) :
     chartBalancedTensor B S hS f ZT F' d V c m = chartKernelRestr B S hS f ZT d V c ⊗ₜ
@@ -382,9 +383,9 @@ theorem chartBalancedTensor_apply (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1
   rfl
 
 /-- The balanced map `chartBalancedTensor` is balanced over the functions on the target chart. -/
-theorem chartBalancedTensor_balanced (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
+theorem chartBalancedTensor_balanced (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
     (F' : SheafOfModules.{u} (ringSheaf (smallEtaleRingedTopos B S hS X).O))
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) [IsAffine (chartScheme d.U)]
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) [IsAffine (chartScheme d.U)]
     [IsAffine (chartScheme d.V)] (V : (chartScheme d.U).Opens)
     (r : (chartRingedSpace B S hS d.V).presheaf.obj (op ⊤)) (c : chartTargetIdeal B S hS ZT d)
     (m : (chartPresheafModule B S hS X F' d.U).obj (op V)) :
@@ -404,7 +405,7 @@ theorem chartBalancedTensor_balanced (f : X ⟶ T) (ZT : ClosedSubspaces B S hS 
           (c : (chartRingedSpace B S hS d.V).presheaf.obj (op ⊤)))).trans (map_mul _ _ _))
   have hring : (show (ringSheaf (smallEtaleRingedTopos B S hS X).O).obj.obj
       (op ((chartOpens B S hS d.U).obj V)) from
-        (chartRestrictionRingHom B S hS X.2 d.U).app (op V)
+        (chartRestrictionRingHom B S hS X.property d.U).app (op V)
           ((chartScheme d.U).presheaf.map (homOfLE le_top).op
             (chartDiagramFunctionPullback B S hS d r))) =
       (show (ringSheaf (smallEtaleRingedTopos B S hS X).O).obj.obj
@@ -423,7 +424,7 @@ theorem chartBalancedTensor_balanced (f : X ⟶ T) (ZT : ClosedSubspaces B S hS 
 
 /-- Restricting from the whole chart to a Zariski open `V`, read on the chart restriction. -/
 theorem chartPresheafModule_map_top_up (F' : SheafOfModules.{u}
-      (ringSheaf (smallEtaleRingedTopos B S hS X).O)) (A : SmallEtale B S hS X.1)
+      (ringSheaf (smallEtaleRingedTopos B S hS X).O)) (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) (x : F'.val.obj (op A)) :
     ULift.down (show ULift.{u} (F'.val.obj (op ((chartOpens B S hS A).obj V))) from
       (chartPresheafModule B S hS X F' A).map (homOfLE le_top).op
@@ -440,9 +441,9 @@ attribute [-instance] Stacks.SheafOfModules.TensorStalkRingedSpace.stalkModule i
 /-- **A relation with coefficients pulled back from the ideal of `Z_T` vanishes in the tensor
 product near every point**, over an affine square of charts, for a module flat over `T`. -/
 theorem exists_open_sum_chartKernelRestr_tmul_eq_zero (f : X ⟶ T)
-    (ZT : ClosedSubspaces B S hS T.1)
+    (ZT : ClosedSubspaces B S hS T.obj)
     (F' : SheafOfModules.{u} (ringSheaf (smallEtaleRingedTopos B S hS X).O))
-    (hflat : IsFlatOver B S hS X.2 f.hom F') (d : ChartDiagram B S hS X.1 T.1 f.hom)
+    (hflat : IsFlatOver B S hS X.property f.hom F') (d : ChartDiagram B S hS X.obj T.obj f.hom)
     [IsAffine (chartScheme d.U)] [IsAffine (chartScheme d.V)] {N : ℕ}
     (b : Fin N → chartTargetIdeal B S hS ZT d) (t' : Fin N → F'.val.obj (op d.U))
     (hrel₀ : ∑ k, chartDiagramFunctionPullback B S hS d
@@ -472,8 +473,8 @@ theorem exists_open_sum_chartKernelRestr_tmul_eq_zero (f : X ⟶ T)
     (chartPresheafModule_map_top_up B S hS F' d.U V (t' k)).symm).trans hfin
 
 /-- Restricting a combination of pulled back functions in the ideal of `Z_T`. -/
-theorem kernelRestr_eq_sum_chartKernelRestr (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.1)
-    (d : ChartDiagram B S hS X.1 T.1 f.hom) [IsAffine (chartScheme d.U)]
+theorem kernelRestr_eq_sum_chartKernelRestr (f : X ⟶ T) (ZT : ClosedSubspaces B S hS T.obj)
+    (d : ChartDiagram B S hS X.obj T.obj f.hom) [IsAffine (chartScheme d.U)]
     [IsAffine (chartScheme d.V)] (V : (chartScheme d.U).Opens)
     (e : RingHom.ker ((smallEtaleRingedToposHom B S hS
       (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))).fSharp.hom.app (op d.U)).hom)
@@ -496,9 +497,9 @@ theorem kernelRestr_eq_sum_chartKernelRestr (f : X ⟶ T) (ZT : ClosedSubspaces 
 /-- The chart vanishing statement, given the decomposition of the coefficients through the
 ideal of `Z_T`. -/
 theorem exists_open_sum_tmul_eq_zero_of_decomposition (f : X ⟶ T)
-    (ZT : ClosedSubspaces B S hS T.1)
+    (ZT : ClosedSubspaces B S hS T.obj)
     (F' : SheafOfModules.{u} (ringSheaf (smallEtaleRingedTopos B S hS X).O))
-    (hflat : IsFlatOver B S hS X.2 f.hom F') (d : ChartDiagram B S hS X.1 T.1 f.hom)
+    (hflat : IsFlatOver B S hS X.property f.hom F') (d : ChartDiagram B S hS X.obj T.obj f.hom)
     [IsAffine (chartScheme d.U)] [IsAffine (chartScheme d.V)] {n : ℕ}
     (ε : Fin n → RingHom.ker ((smallEtaleRingedToposHom B S hS
       (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))).fSharp.hom.app (op d.U)).hom)
@@ -540,9 +541,9 @@ theorem exists_open_sum_tmul_eq_zero_of_decomposition (f : X ⟶ T)
 /-- **Over an affine square of charts, a relation with coefficients in the ideal of `f⁻¹(Z_T)`
 vanishes in the tensor product near every point**, for a module flat over `T`. -/
 theorem exists_open_sum_tmul_eq_zero_of_isFlatOver (f : X ⟶ T)
-    (ZT : ClosedSubspaces B S hS T.1)
+    (ZT : ClosedSubspaces B S hS T.obj)
     (F' : SheafOfModules.{u} (ringSheaf (smallEtaleRingedTopos B S hS X).O))
-    (hflat : IsFlatOver B S hS X.2 f.hom F') (d : ChartDiagram B S hS X.1 T.1 f.hom)
+    (hflat : IsFlatOver B S hS X.property f.hom F') (d : ChartDiagram B S hS X.obj T.obj f.hom)
     [IsAffine (chartScheme d.U)] [IsAffine (chartScheme d.V)] {n : ℕ}
     (ε : Fin n → RingHom.ker ((smallEtaleRingedToposHom B S hS
       (subspaceInclusion B S hS X (preimageSubspace B S hS f ZT))).fSharp.hom.app (op d.U)).hom)

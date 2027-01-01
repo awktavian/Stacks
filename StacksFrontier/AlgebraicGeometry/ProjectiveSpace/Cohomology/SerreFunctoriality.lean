@@ -264,7 +264,7 @@ records the degree shift. -/
 def chartMul (f : twistChart R n m (∅ : Set (Fin (n + 1)))) (hde : d + m = e)
     (S : Set (Fin (n + 1))) : twistChart R n d S →ₗ[R] twistChart R n e S :=
   LinearMap.restrict (laurentMul (f : (Fin (n + 1) → ℤ) →₀ R))
-    fun _ hx => laurentMul_mem_twistChart f.2 hx hde
+    fun _ hx => laurentMul_mem_twistChart f.property hx hde
 
 /-- Multiplication by `f` on a chart is multiplication by `f` on Laurent coefficients. -/
 @[simp]
@@ -279,7 +279,7 @@ unchanged. -/
 def baseChangeChart (φ : R →+* R') (n : ℕ) (d : ℤ) (S : Set (Fin (n + 1))) :
     twistChart R n d S →ₛₗ[φ] twistChart R' n d S where
   toFun x := ⟨baseChangeLaurent φ n (x : (Fin (n + 1) → ℤ) →₀ R),
-    baseChangeLaurent_mem_twistChart φ x.2⟩
+    baseChangeLaurent_mem_twistChart φ x.property⟩
   map_add' _ _ := Subtype.ext (map_add (baseChangeLaurent φ n) _ _)
   map_smul' _ _ := Subtype.ext (map_smulₛₗ (baseChangeLaurent φ n) _ _)
 
@@ -372,12 +372,12 @@ standard cover of `ℙⁿ_R`, as a map from the cochains of `𝒪(d)` to those o
 def laurentCechCochainMul (f : twistChart R n m (∅ : Set (Fin (n + 1)))) (hde : d + m = e)
     (q : ℕ) : laurentCechCochains R n d q →ₗ[R] laurentCechCochains R n e q :=
   LinearMap.restrict (laurentCochainMul (f : (Fin (n + 1) → ℤ) →₀ R))
-    fun _ hc => laurentCochainMul_mem f.2 hc hde
+    fun _ hc => laurentCochainMul_mem f.property hc hde
 
 /-- **Base change on the degree-`q` Čech cochains** of the standard cover. -/
 def baseChangeCechCochain (φ : R →+* R') (n : ℕ) (d : ℤ) (q : ℕ) :
     laurentCechCochains R n d q →ₛₗ[φ] laurentCechCochains R' n d q where
-  toFun c := ⟨baseChangeCochain φ n (c : LaurentCochain R n), baseChangeCochain_mem φ c.2⟩
+  toFun c := ⟨baseChangeCochain φ n (c : LaurentCochain R n), baseChangeCochain_mem φ c.property⟩
   map_add' _ _ := Subtype.ext (map_add (baseChangeCochain φ n) _ _)
   map_smul' _ _ := Subtype.ext (map_smulₛₗ (baseChangeCochain φ n) _ _)
 
@@ -457,7 +457,7 @@ def cocycleBaseChangeZero (φ : R →+* R') (n : ℕ) (d : ℤ) :
   toFun c := ⟨baseChangeCechCochain φ n d 0 (c : laurentCechCochains R n d 0),
     LinearMap.mem_ker.2 (Subtype.ext (by
       have hc : laurentCechDiff R n ((c : laurentCechCochains R n d 0) : LaurentCochain R n) = 0 :=
-        congrArg Subtype.val (LinearMap.mem_ker.1 c.2)
+        congrArg Subtype.val (LinearMap.mem_ker.1 c.property)
       change laurentCechDiff R' n
         (baseChangeCochain φ n ((c : laurentCechCochains R n d 0) : LaurentCochain R n)) = 0
       rw [laurentCechDiff_baseChangeCochain, hc, map_zero]))⟩
@@ -574,7 +574,7 @@ theorem topDualEquiv_topCechCohomologyEquiv_mk
   rw [Submodule.quotientEquivOfIsCompl_symm_apply] at hmk
   have hdiff := Submodule.mem_comap.1 ((Submodule.Quotient.eq _).1 hmk)
   rw [map_sub] at hdiff
-  have h0 := residuePairing_eq_zero_of_mem_range_topCechDiff hdiff h.2
+  have h0 := residuePairing_eq_zero_of_mem_range_topCechDiff hdiff h.property
   rw [map_sub, LinearMap.sub_apply, sub_eq_zero] at h0
   rw [topDualEquiv_apply]
   exact Eq.trans (congrArg (fun z => residuePairing R n z (h : (Fin (n + 1) → ℤ) →₀ R))

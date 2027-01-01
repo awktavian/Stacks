@@ -42,10 +42,10 @@ theorem noetherianSpace_of_subset_of_isCompact {X : Type*} [TopologicalSpace X]
   choose U hUopen hxU hUnoeth using hX
   obtain ⟨t, ht⟩ : ∃ t : Finset X, K ⊆ ⋃ x ∈ t, U x :=
     hK.elim_finite_subcover U hUopen fun x _ => mem_iUnion.mpr ⟨x, hxU x⟩
-  have hunion : NoetherianSpace (⋃ x : (t : Set X), U x.1) := by
-    have : ∀ x : (t : Set X), NoetherianSpace (U x.1) := fun x => hUnoeth x.1
-    exact NoetherianSpace.iUnion (fun x : (t : Set X) => U x.1)
-  have hsub : T ⊆ ⋃ x : (t : Set X), U x.1 := by
+  have hunion : NoetherianSpace (⋃ x : (t : Set X), U x.val) := by
+    have : ∀ x : (t : Set X), NoetherianSpace (U x.val) := fun x => hUnoeth x.val
+    exact NoetherianSpace.iUnion (fun x : (t : Set X) => U x.val)
+  have hsub : T ⊆ ⋃ x : (t : Set X), U x.val := by
     intro y hy
     obtain ⟨x, hx, hyx⟩ := mem_iUnion₂.mp (ht (hTK hy))
     exact mem_iUnion.mpr ⟨⟨x, hx⟩, hyx⟩

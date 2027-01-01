@@ -83,12 +83,12 @@ theorem finite_fibre_source (G : GroupoidScheme S) [IsAffine G.objects.left]
   refine Finite.of_injective (β := PrimeSpectrum.comap
       (algebraMap Γ(G.objects.left, ⊤) Γ(G.arrows.left, ⊤)) ⁻¹'
       {G.objects.left.carrierEquivPrimeSpectrum u})
-    (fun r => ⟨G.arrows.left.carrierEquivPrimeSpectrum r.1, ?_⟩) ?_
-  · show PrimeSpectrum.comap (algebraMap Γ(G.objects.left, ⊤) Γ(G.arrows.left, ⊤))
-      (G.arrows.left.carrierEquivPrimeSpectrum r.1) =
+    (fun r => ⟨G.arrows.left.carrierEquivPrimeSpectrum r.val, ?_⟩) ?_
+  · change PrimeSpectrum.comap (algebraMap Γ(G.objects.left, ⊤) Γ(G.arrows.left, ⊤))
+      (G.arrows.left.carrierEquivPrimeSpectrum r.val) =
         G.objects.left.carrierEquivPrimeSpectrum u
     rw [RingHom.algebraMap_toAlgebra,
-      ← Scheme.carrierEquivPrimeSpectrum_naturality G.source.left r.1, r.2]
+      ← Scheme.carrierEquivPrimeSpectrum_naturality G.source.left r.val, r.property]
   · intro a b hab
     exact Subtype.ext (G.arrows.left.carrierEquivPrimeSpectrum.injective
       (congrArg Subtype.val hab))
@@ -109,17 +109,17 @@ theorem finite_fibre_objectsToInvariantSpectrum (G : GroupoidScheme S) [IsAffine
     intro r hr
     have h : (objectsToInvariantSpectrum G).base (G.target.left.base r) =
         (objectsToInvariantSpectrum G).base (G.source.left.base r) := by
-      show (G.target.left ≫ objectsToInvariantSpectrum G).base r =
+      change (G.target.left ≫ objectsToInvariantSpectrum G).base r =
         (G.source.left ≫ objectsToInvariantSpectrum G).base r
       rw [source_comp_objectsToInvariantSpectrum]
     rw [h, hr, hu₀]
   refine Finite.of_surjective
     (α := {r : G.arrows.left // G.source.left.base r = u₀})
-    (fun r => (⟨G.target.left.base r.1, hwd r.1 r.2⟩ :
+    (fun r => (⟨G.target.left.base r.val, hwd r.val r.property⟩ :
       {u : G.objects.left // (objectsToInvariantSpectrum G).base u = p})) ?_
   intro v
-  obtain ⟨r, hrt, hrs⟩ := (base_objectsToInvariantSpectrum_eq_iff G v.1 u₀).mp
-    (by rw [v.2, hu₀])
+  obtain ⟨r, hrt, hrs⟩ := (base_objectsToInvariantSpectrum_eq_iff G v.val u₀).mp
+    (by rw [v.property, hu₀])
   exact ⟨⟨r, hrs⟩, Subtype.ext hrt⟩
 
 /-- **The primes of `Γ(U, ⊤)` above the fibre ideal of a closed point of `Spec C` form a finite

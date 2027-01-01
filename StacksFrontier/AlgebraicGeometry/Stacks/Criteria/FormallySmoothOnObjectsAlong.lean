@@ -107,12 +107,12 @@ def IsFormallySmoothOnObjectsAlong
   let compare := fun (U U' : BigFppfOver B S hS)
       (i : U ⟶ U') (x' : 𝒳.val.p.Fiber U') =>
     Functor.fiberIsoOfCartesian (p := 𝒴.val.p) i
-      (Functor.IsPreFibered.pullbackMap ((pU U').obj x').2 i)
-      (F.map (Functor.IsPreFibered.pullbackMap x'.2 i))
+      (Functor.IsPreFibered.pullbackMap ((pU U').obj x').property i)
+      (F.map (Functor.IsPreFibered.pullbackMap x'.property i))
       (by infer_instance)
       (@Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian _ _ _ _ _ _ _ _ _ _ _
         (CatFiberedInGroupoids.isStronglyCartesian_map p i
-          (Functor.IsPreFibered.pullbackMap x'.2 i)))
+          (Functor.IsPreFibered.pullbackMap x'.property i)))
   ∀ (U U' : BigFppfOver B S hS) (i : U ⟶ U'),
     IsAffine ((BigFppfOver.toScheme B S hS).obj U) →
     IsAffine ((BigFppfOver.toScheme B S hS).obj U') → P U' →
@@ -151,17 +151,17 @@ abbrev IsRelativelyFormallySmoothAlong
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (P : BigFppfOver B S hS → Prop)
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (p : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor p))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.FormallySmoothAlong P
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 /-- **Stacks 06D3, that (2) implies (1), along a class of test objects.** A 1-morphism of
 categories fibred in groupoids over the big fppf site of `S` which is representable by algebraic

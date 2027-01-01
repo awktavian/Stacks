@@ -16,6 +16,11 @@ left adjoint to `π⁻¹` followed by the inclusion of sheaves into presheaves.
 * `Stacks.Sites.FibredCategory.FibredCategorySituation.pointZeroSheafifyIso`.
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicTopology Simplicial

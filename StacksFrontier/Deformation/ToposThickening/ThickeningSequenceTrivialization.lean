@@ -95,7 +95,7 @@ puts them together.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open AlgebraicGeometry.RingedToposHom (unitStructureMap pullbackUnitStructureMap
   pushforwardModules pullbackAdjPushforwardModules pushforwardModulesCompIso)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
@@ -110,8 +110,8 @@ section BaseComparison
 
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardCommRingCompIso)
 
-variable {X : RingedTopos.{v, u, w}} {Y₁ : RingedTopos.{v₁, u₁, w₁}}
-  {Y₂ : RingedTopos.{v₂, u₂, w₂}}
+variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w₁}}
+  {Y₂ : RingedSite.{u₂, v₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w₁})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -196,8 +196,8 @@ namespace Deformation.ToposThickening
 
 namespace FirstOrderThickeningSequence
 
-variable {X : RingedTopos.{v, u, w}} {X₁ : RingedTopos.{v₁, u₁, w₁}}
-  {X₂ : RingedTopos.{v₂, u₂, w₂}} {X₃ : RingedTopos.{v₃, u₃, w₃}}
+variable {X : RingedSite.{u, v, w}} {X₁ : RingedSite.{u₁, v₁, w₁}}
+  {X₂ : RingedSite.{u₂, v₂, w₂}} {X₃ : RingedSite.{u₃, v₃, w₃}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X₁.J.HasSheafCompose (forget RingCat.{w₁})]
   [X₂.J.HasSheafCompose (forget RingCat.{w₂})] [X₃.J.HasSheafCompose (forget RingCat.{w₃})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

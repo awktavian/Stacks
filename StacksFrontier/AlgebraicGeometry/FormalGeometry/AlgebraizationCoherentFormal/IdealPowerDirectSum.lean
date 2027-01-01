@@ -8,8 +8,9 @@ public import StacksFrontier.AlgebraicGeometry.RegularSequence.ExtVanishing
 /-!
 # The direct-sum decomposition of `Iⁿ F_(n+1)` over a Noetherian local base
 
-This file closes the hypothesis `hdec` of
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/AlgebraizationCoherentFormal/FlatOverLocalBase.lean`:
+This file closes the hypothesis `hdec` of the file
+`StacksFrontier/AlgebraicGeometry/FormalGeometry/AlgebraizationCoherentFormal/`
+`FlatOverLocalBase.lean`:
 in the situation of Stacks 0EJU — a Noetherian local ring `(R, 𝔪)` with `R → A`, `I = 𝔪 A`, and
 the formal stalks of a coherent `I`-adic system `(F_n)` on `U` flat over `R` — the subsheaf
 `Iⁿ⁺¹ F_(n+2)` of `Stacks.Algebraization.idealPowerSub` *is* a finite direct sum of copies of
@@ -152,7 +153,7 @@ theorem sectionSmul_app (b : Γ(X, ⊤)) (M : X.Modules) (W : X.Opens) (m : Γ(M
 every affine open lies in the `k`-th power of the ideal there. -/
 def RestrictMemIdealPow (J : X.IdealSheafData) (k : ℕ) (b : Γ(X, ⊤)) : Prop :=
   ∀ V : X.affineOpens,
-    (X.presheaf.map (homOfLE (le_top (a := V.1))).op).hom b ∈ J.ideal V ^ k
+    (X.presheaf.map (homOfLE (le_top (a := V.val))).op).hom b ∈ J.ideal V ^ k
 
 /-- Multiplication by a function whose restrictions lie in `ℐᵏ` carries the subsheaf `ℐᵈ M`
 into `ℐᵉ M` whenever `e ≤ k + d`. This is the only place the hypothesis on the function is
@@ -163,12 +164,12 @@ theorem idealPowerMultiple_le_comap_sectionSmul (M : X.Modules) [M.IsQuasicohere
       sheafSubmoduleComap (sectionSmul b M) (idealPowerMultiple J e M) := by
   rw [idealPowerMultiple_le_iff]
   intro W x hx
-  have hbx : (X.presheaf.map W.1.leTop.op).hom b • x ∈
-      J.ideal W ^ (k + d) • (⊤ : Submodule Γ(X, W.1) Γ(M, W.1)) := by
+  have hbx : (X.presheaf.map W.val.leTop.op).hom b • x ∈
+      J.ideal W ^ (k + d) • (⊤ : Submodule Γ(X, W.val) Γ(M, W.val)) := by
     rw [pow_add, mul_smul]
     exact Submodule.smul_mem_smul (hb W) hx
-  change (X.presheaf.map W.1.leTop.op).hom b • x ∈
-    (idealPowerMultiple J e M).toSubmodule.obj (op W.1)
+  change (X.presheaf.map W.val.leTop.op).hom b • x ∈
+    (idealPowerMultiple J e M).toSubmodule.obj (op W.val)
   exact Stacks.AlgebraicGeometry.IdealPower.le_idealPowerMultiple_obj J e M W
     (Submodule.smul_mono_left (Ideal.pow_le_pow_right he) hbx)
 
@@ -178,11 +179,11 @@ theorem top_le_comap_sectionSmul (M : X.Modules) {k e : ℕ} (he : e ≤ k) {b :
     (hb : RestrictMemIdealPow J k b) :
     (⊤ : M.Submodule) ≤ sheafSubmoduleComap (sectionSmul b M) (idealPowerMultiple J e M) := by
   refine ge_of_eq (sheafSubmodule_eq_top_of_affine _ fun W x _ => ?_)
-  have hbx : (X.presheaf.map W.1.leTop.op).hom b • x ∈
-      J.ideal W ^ k • (⊤ : Submodule Γ(X, W.1) Γ(M, W.1)) :=
+  have hbx : (X.presheaf.map W.val.leTop.op).hom b • x ∈
+      J.ideal W ^ k • (⊤ : Submodule Γ(X, W.val) Γ(M, W.val)) :=
     Submodule.smul_mem_smul (hb W) Submodule.mem_top
-  change (X.presheaf.map W.1.leTop.op).hom b • x ∈
-    (idealPowerMultiple J e M).toSubmodule.obj (op W.1)
+  change (X.presheaf.map W.val.leTop.op).hom b • x ∈
+    (idealPowerMultiple J e M).toSubmodule.obj (op W.val)
   exact Stacks.AlgebraicGeometry.IdealPower.le_idealPowerMultiple_obj J e M W
     (Submodule.smul_mono_left (Ideal.pow_le_pow_right he) hbx)
 
@@ -228,7 +229,7 @@ theorem idealPowerMultiple_one_ι_comp_sectionSmul (M : X.Modules) [M.IsQuasicoh
   rw [hbot] at hle
   refine Scheme.Modules.hom_ext _ _ fun V => ?_
   ext x
-  exact sectionSmul_app_eq_zero_of_le_comap_bot M hle (op V) x.1 x.property
+  exact sectionSmul_app_eq_zero_of_le_comap_bot M hle (op V) x.val x.property
 
 /-- Multiplication by a function whose restrictions lie in `ℐᵏ`, read as a morphism into
 `ℐᵏ M`, kills the subsheaf `ℐ M`. -/
@@ -493,7 +494,7 @@ theorem idealPowerMultiple_ι_comp_sectionSmul (M : X.Modules) [M.IsQuasicoheren
   rw [hbot] at hle
   refine Scheme.Modules.hom_ext _ _ fun V => ?_
   ext x
-  exact sectionSmul_app_eq_zero_of_le_comap_bot M hle (op V) x.1 x.property
+  exact sectionSmul_app_eq_zero_of_le_comap_bot M hle (op V) x.val x.property
 
 /-- Multiplication by a function whose restrictions lie in `ℐᵏ` is the zero endomorphism of a
 module annihilated by `ℐᵏ`. -/
@@ -581,9 +582,9 @@ theorem ker_stalk_transition_zero (G : Stacks.Coherent.CoherentAdicSystems J) (x
 /-- Off the support of an ideal sheaf there is, on any affine open neighbourhood of the point, a
 section of the ideal whose germ is a unit. -/
 theorem exists_mem_ideal_isUnit_germ_of_notMem_support (J : X.IdealSheafData) {x : X}
-    (hx : x ∉ J.support) (U : X.affineOpens) (hxU : x ∈ U.1) :
-    ∃ f ∈ J.ideal U, IsUnit ((X.presheaf.germ U.1 x hxU).hom f) := by
-  have hz : x ∉ X.zeroLocus (U := U.1) (J.ideal U) := fun h =>
+    (hx : x ∉ J.support) (U : X.affineOpens) (hxU : x ∈ U.val) :
+    ∃ f ∈ J.ideal U, IsUnit ((X.presheaf.germ U.val x hxU).hom f) := by
+  have hz : x ∉ X.zeroLocus (U := U.val) (J.ideal U) := fun h =>
     hx (Scheme.IdealSheafData.mem_support_iff_of_mem hxU |>.2 h)
   rw [Scheme.mem_zeroLocus_iff] at hz
   obtain ⟨f, hf, hfx⟩ := by simpa using hz
@@ -600,10 +601,10 @@ theorem eq_zero_stalk_of_notMem_support (G : Stacks.Coherent.CoherentAdicSystems
   obtain ⟨f, hf, hfu⟩ := exists_mem_ideal_isUnit_germ_of_notMem_support J hx U hxU
   obtain ⟨V, hxV, t, ht⟩ :=
     TopCat.Presheaf.exists_germ_eq (G.obj.obj (op m)).presheaf w
-  obtain ⟨W, hxW, hWle⟩ := exists_affineOpen_mem_le x (U.1 ⊓ V) ⟨hxU, hxV⟩
-  have hWU : W.1 ≤ U.1 := hWle.trans inf_le_left
-  have hWV : W.1 ≤ V := hWle.trans inf_le_right
-  set fW : Γ(X, W.1) := (X.presheaf.map (homOfLE hWU).op).hom f with hfW
+  obtain ⟨W, hxW, hWle⟩ := exists_affineOpen_mem_le x (U.val ⊓ V) ⟨hxU, hxV⟩
+  have hWU : W.val ≤ U.val := hWle.trans inf_le_left
+  have hWV : W.val ≤ V := hWle.trans inf_le_right
+  set fW : Γ(X, W.val) := (X.presheaf.map (homOfLE hWU).op).hom f with hfW
   have hfWmem : fW ∈ J.ideal W := by
     rw [hfW, ← Scheme.IdealSheafData.map_ideal (I := J) hWU]
     exact Ideal.mem_map_of_mem _ hf
@@ -612,21 +613,21 @@ theorem eq_zero_stalk_of_notMem_support (G : Stacks.Coherent.CoherentAdicSystems
       (G.obj.obj (op m)).presheaf.map (homOfLE hWV).op t = 0 :=
     smul_eq_zero_of_idealPowerMultiple_eq_bot J (m + 1) (G.obj.obj (op m))
       (G.property.idealPowerMultiple_eq_bot m) W hpow _
-  have hgermsmul : ((G.obj.obj (op m)).presheaf.germ W.1 x hxW).hom
+  have hgermsmul : ((G.obj.obj (op m)).presheaf.germ W.val x hxW).hom
         (fW ^ (m + 1) • (G.obj.obj (op m)).presheaf.map (homOfLE hWV).op t) =
-      (X.presheaf.germ W.1 x hxW).hom (fW ^ (m + 1)) •
+      (X.presheaf.germ W.val x hxW).hom (fW ^ (m + 1)) •
         (show (modulesStalkFunctor X x).obj (G.obj.obj (op m)) from
-          ((G.obj.obj (op m)).presheaf.germ W.1 x hxW).hom
+          ((G.obj.obj (op m)).presheaf.germ W.val x hxW).hom
             ((G.obj.obj (op m)).presheaf.map (homOfLE hWV).op t)) :=
-    germ_smul x W.1 hxW _ _
-  have hgermf : (X.presheaf.germ W.1 x hxW).hom (fW ^ (m + 1)) =
-      ((X.presheaf.germ U.1 x hxU).hom f) ^ (m + 1) := by
+    germ_smul x W.val hxW _ _
+  have hgermf : (X.presheaf.germ W.val x hxW).hom (fW ^ (m + 1)) =
+      ((X.presheaf.germ U.val x hxU).hom f) ^ (m + 1) := by
     rw [hfW, ← map_pow, ← map_pow,
       TopCat.Presheaf.germ_res_apply X.presheaf (homOfLE hWU) x hxW]
-  have hgermt : ((G.obj.obj (op m)).presheaf.germ W.1 x hxW).hom
+  have hgermt : ((G.obj.obj (op m)).presheaf.germ W.val x hxW).hom
       ((G.obj.obj (op m)).presheaf.map (homOfLE hWV).op t) = w :=
     (TopCat.Presheaf.germ_res_apply (G.obj.obj (op m)).presheaf (homOfLE hWV) x hxW t).trans ht
-  have hkey : ((X.presheaf.germ U.1 x hxU).hom f) ^ (m + 1) • w = 0 := by
+  have hkey : ((X.presheaf.germ U.val x hxU).hom f) ^ (m + 1) • w = 0 := by
     rw [← hgermf, ← hgermt, ← hgermsmul, hzero, map_zero]
     rfl
   exact (hfu.pow (m + 1)).smul_eq_zero.1 hkey
@@ -940,13 +941,13 @@ theorem exists_isIso_idealPowerDesc (B : FlatLocalBase S F) (n : ℕ)
   have ha : ∀ i, B.φ ((r i : B.R)) ∈ S.I ^ (n + 1) := by
     intro i
     rw [B.I_eq, ← Ideal.map_pow]
-    exact Ideal.mem_map_of_mem _ (r i).2
+    exact Ideal.mem_map_of_mem _ (r i).property
   have hb : ∀ i, RestrictMemIdealPow (idealOnOpen S) (n + 1)
       (scalarMap S (B.φ ((r i : B.R)))) := fun i =>
     restrictMemIdealPow_scalarMap S (n + 1) (ha i)
   have hbot : idealPowerMultiple (idealOnOpen S) (n + 1 + 1) (F.obj.obj (op (n + 1))) = ⊥ :=
     F.property.idealPowerMultiple_eq_bot (n + 1)
-  refine ⟨k, fun i => (r i : B.R), fun i => (r i).2, hb, ?_⟩
+  refine ⟨k, fun i => (r i : B.R), fun i => (r i).property, hb, ?_⟩
   exact AlgebraicGeometry.isIso_of_forall_modulesStalk _ fun y => by
     rw [ConcreteCategory.isIso_iff_bijective]
     exact bijective_stalk_idealPowerDesc S F B n e₀ r (fun i => (hr i).symm) hb hbot e he y

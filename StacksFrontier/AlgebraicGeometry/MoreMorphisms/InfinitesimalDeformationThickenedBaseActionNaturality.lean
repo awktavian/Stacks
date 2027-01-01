@@ -103,8 +103,8 @@ theorem liftsOverBaseVAddOfBase_coe (hsq : i.ker ^ 2 = ⊥) (sq : IsPullback j h
       immersionConormalSheaf i}
     (hA : IsBaseCompatibleConormalMap i j k h h' g' a sq.w ci A) (V : X'.Opens)
     (θ : deformationHomSections i a h V) (c : liftsOverBase i j g' h' a V)
-    (cb : i ∣_ V ≫ c.1 = ((i ⁻¹ᵁ V).ι ≫ a) ≫ j) :
-    (liftsOverBaseVAddOfBase hsq sq ci hA V θ c).1 =
+    (cb : i ∣_ V ≫ c.val = ((i ⁻¹ᵁ V).ι ≫ a) ≫ j) :
+    (liftsOverBaseVAddOfBase hsq sq ci hA V θ c).val =
       homSectionAct hsq h' cb (baseDeformationHomSectionsEquiv sq a V θ) := rfl
 
 end Coe
@@ -214,20 +214,20 @@ theorem liftsOverBaseVAddOfBase_comp_of_homSectionValue_comm
     {vY : Y₂ ⟶ Y₁} {v : Y₂' ⟶ Y₁'}
     (cT : i₂ ∣_ V₂ ≫ w = wX ≫ i₁ ∣_ V₁) (cj : j₂ ≫ v = vY ≫ j₁)
     (cX : ((i₂ ⁻¹ᵁ V₂).ι ≫ a₂) ≫ vY = wX ≫ ((i₁ ⁻¹ᵁ V₁).ι ≫ a₁))
-    (cA : d.1 ≫ v = w ≫ c.1)
+    (cA : d.val ≫ v = w ≫ c.val)
     (hθ : ∀ (W : Y₁'.Opens) (s : Γ(Y₁', W)),
       (V₂.toScheme.presheaf.map (eqToHom (preimage_comp_eq cA W)).op).hom
-          ((w.app (c.1 ⁻¹ᵁ W)).hom
-            (homSectionValue hsq₁ h₁' c.2.2
+          ((w.app (c.val ⁻¹ᵁ W)).hom
+            (homSectionValue hsq₁ h₁' c.property.2
               (baseDeformationHomSectionsEquiv sq₁ a₁ V₁ θ₁) W s))
-        = homSectionValue hsq₂ h₂' d.2.2
+        = homSectionValue hsq₂ h₂' d.property.2
             (baseDeformationHomSectionsEquiv sq₂ a₂ V₂ θ₂) (v ⁻¹ᵁ W) ((v.app W).hom s)) :
-    (liftsOverBaseVAddOfBase hsq₂ sq₂ ci₂ hA₂ V₂ θ₂ d).1 ≫ v =
-      w ≫ (liftsOverBaseVAddOfBase hsq₁ sq₁ ci₁ hA₁ V₁ θ₁ c).1 := by
-  rw [liftsOverBaseVAddOfBase_coe hsq₁ sq₁ ci₁ hA₁ V₁ θ₁ c c.2.2,
-    liftsOverBaseVAddOfBase_coe hsq₂ sq₂ ci₂ hA₂ V₂ θ₂ d d.2.2]
+    (liftsOverBaseVAddOfBase hsq₂ sq₂ ci₂ hA₂ V₂ θ₂ d).val ≫ v =
+      w ≫ (liftsOverBaseVAddOfBase hsq₁ sq₁ ci₁ hA₁ V₁ θ₁ c).val := by
+  rw [liftsOverBaseVAddOfBase_coe hsq₁ sq₁ ci₁ hA₁ V₁ θ₁ c c.property.2,
+    liftsOverBaseVAddOfBase_coe hsq₂ sq₂ ci₂ hA₂ V₂ θ₂ d d.property.2]
   exact homSectionAct_comp_of_homSectionValue_comm hsq₁ hsq₂ h₁' h₂'
-    c.2.2 d.2.2 cT cj cX cA (baseDeformationHomSectionsEquiv sq₁ a₁ V₁ θ₁)
+    c.property.2 d.property.2 cT cj cX cA (baseDeformationHomSectionsEquiv sq₁ a₁ V₁ θ₁)
     (baseDeformationHomSectionsEquiv sq₂ a₂ V₂ θ₂) hθ
 
 end ActionNaturality

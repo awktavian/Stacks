@@ -34,16 +34,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.1 Y.2)).Submodule)
+    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.obj Y.property)).Submodule)
 
 /-- **The inverse-image ideal over an affine chart above an affine base-changed chart is generated
 by the sections pulled back from the base.** -/
 theorem pullbackIdealSubsheaf_obj_eq_map_of_isAffine
-    (hJ : IsCartesianOnAffineCharts (hF := Y.2) J.toSheafOfModules)
-    (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
-    (Z : SmallEtale B S hS X.1) (v : Z ⟶ (smallBaseChange B S hS f hf).obj V)
-    (hZ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z)) :
+    (hJ : IsCartesianOnAffineCharts (hF := Y.property) J.toSheafOfModules)
+    (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (Z : SmallEtale B S hS X.obj) (v : Z ⟶ (smallBaseChange B S hS f hf).obj V)
+    (hZ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z)) :
     (pullbackIdealSubsheaf B S hS f hf J).obj (op Z) =
       Ideal.map (chartSectionsRestrict B S hS X v)
         (Ideal.map (chartIdealPullbackHom B S hS f hf V) (chartSectionsIdeal B S hS Y J V)) := by

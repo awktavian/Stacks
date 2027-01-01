@@ -70,7 +70,8 @@ assumed.
 `hVcompat` itself is not proved in this file, but it IS proved, in
 `QuasiCoherent/ReconstructionOverlapCompatible.lean:256`, out of what this file supplies.  That an
 invertible sheaf on an affine scheme is the sheaf of an invertible module is proved in
-`QuasiCoherent/AffineInvertiblePresentation.lean:162`.  Nor is covering the overlap by affine opens necessary: `Scheme.affineCover` together
+`QuasiCoherent/AffineInvertiblePresentation.lean:162`.  Nor is covering the overlap by affine opens
+necessary: `Scheme.affineCover` together
 with `Scheme.Cover.hom_ext` suffices, which is why
 `AlgebraicGeometry.eq_of_iso_pullbackTensorFunctor_of_isInvertible`
 (`ReconstructionOverlapCompatible.lean:169`) can drop both the affine-source and the
@@ -114,9 +115,8 @@ instance search, which works at `reducible` transparency, sees through neither. 
 an invertibility hypothesis spelled with `ringCatSheaf.2` does not deliver
 `Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence`. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
-  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
-  CategoryTheory.sheafCompose TopCat.Sheaf
+  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
+  AlgebraicGeometry.Scheme.Modules.instCategory
 
 /-! ### Restricting the source of `pullbackTensorFunctor` -/
 
@@ -135,12 +135,13 @@ def pullbackTensorFunctorPullbackIso {S V W : Scheme.{u}} (g : V ⟶ S) (q : W �
   Functor.isoWhiskerLeft
       (ObjectProperty.ι (SheafOfModules.isQuasicoherent S.ringCatSheaf) ⋙
         Scheme.Modules.pullback g)
-      (tensorLeftFunctorCompPullback q.toLRSHom.toShHom W.ringCatSheaf.2 V.ringCatSheaf.2 L) ≪≫
+      (tensorLeftFunctorCompPullback q.toLRSHom.toShHom W.ringCatSheaf.property
+          V.ringCatSheaf.property L) ≪≫
     Functor.isoWhiskerLeft (ObjectProperty.ι (SheafOfModules.isQuasicoherent S.ringCatSheaf))
       (Functor.isoWhiskerRight (Scheme.Modules.pullbackComp q g)
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨W.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ W.presheaf
-            (forget₂ CommRingCat RingCat) W.ringCatSheaf.2⟩).obj
+            (forget₂ CommRingCat RingCat) W.ringCatSheaf.property⟩).obj
           ((Scheme.Modules.pullback q).obj L)))
 
 /-- **Restriction of quasi-coherent modules to an open, read in all modules, is the inverse
@@ -290,8 +291,8 @@ gives one containment, and applying it to `g'` gives the other. -/
 theorem range_eq_of_iso_pullbackTensorFunctor {W S : Scheme.{u}} [CompactSpace W]
     [CompactSpace S] [QuasiSeparatedSpace S] (g g' : W ⟶ S) [IsOpenImmersion g]
     [IsOpenImmersion g'] (N N' : SheafOfModules.{u} W.ringCatSheaf)
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N]
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N']
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N]
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N']
     (θ : pullbackTensorFunctor g N ≅ pullbackTensorFunctor g' N') :
     Set.range g = Set.range g' := by
   refine subset_antisymm (fun z hz => ?_) (fun z hz => ?_)
@@ -320,8 +321,8 @@ theorem range_subset_of_chartIso_overlap {X Y : Scheme.{u}} [CompactSpace X]
     (f₁ : V₁.toScheme ≅ U₁.toScheme) (f₂ : V₂.toScheme ≅ U₂.toScheme)
     (L₁ : SheafOfModules.{u} V₁.toScheme.ringCatSheaf)
     (L₂ : SheafOfModules.{u} V₂.toScheme.ringCatSheaf)
-    [Stacks.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.2 L₁]
-    [Stacks.SheafOfModules.IsInvertible V₂.toScheme.presheaf V₂.toScheme.ringCatSheaf.2 L₂]
+    [Stacks.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.property L₁]
+    [Stacks.SheafOfModules.IsInvertible V₂.toScheme.presheaf V₂.toScheme.ringCatSheaf.property L₂]
     (α₁ : E ⋙ quasicoherentRestriction V₁.ι ≅ quasicoherentRestriction U₁.ι ⋙ F₁)
     (β₁ : F₁ ⋙ ObjectProperty.ι (SheafOfModules.isQuasicoherent V₁.toScheme.ringCatSheaf) ≅
       pullbackTensorFunctor f₁.hom L₁)
@@ -362,8 +363,8 @@ theorem range_eq_of_chartIso_overlap {X Y : Scheme.{u}} [CompactSpace X]
     (f₁ : V₁.toScheme ≅ U₁.toScheme) (f₂ : V₂.toScheme ≅ U₂.toScheme)
     (L₁ : SheafOfModules.{u} V₁.toScheme.ringCatSheaf)
     (L₂ : SheafOfModules.{u} V₂.toScheme.ringCatSheaf)
-    [Stacks.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.2 L₁]
-    [Stacks.SheafOfModules.IsInvertible V₂.toScheme.presheaf V₂.toScheme.ringCatSheaf.2 L₂]
+    [Stacks.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.property L₁]
+    [Stacks.SheafOfModules.IsInvertible V₂.toScheme.presheaf V₂.toScheme.ringCatSheaf.property L₂]
     (α₁ : E ⋙ quasicoherentRestriction V₁.ι ≅ quasicoherentRestriction U₁.ι ⋙ F₁)
     (β₁ : F₁ ⋙ ObjectProperty.ι (SheafOfModules.isQuasicoherent V₁.toScheme.ringCatSheaf) ≅
       pullbackTensorFunctor f₁.hom L₁)
@@ -406,7 +407,7 @@ theorem exists_iso_pullbackTensorFunctor_of_isAffineOpenCover {X Y : Scheme.{u}}
       (L : ∀ i, SheafOfModules.{u} (V i).toScheme.ringCatSheaf),
       IsOpenCover V ∧ (∀ i, IsAffineOpen (V i)) ∧
         (∀ i, Stacks.SheafOfModules.IsInvertible (V i).toScheme.presheaf
-          (V i).toScheme.ringCatSheaf.2 (L i)) ∧
+          (V i).toScheme.ringCatSheaf.property (L i)) ∧
         (∀ i j, Nonempty (pullbackTensorFunctor
             (Y.homOfLE (inf_le_left : V i ⊓ V j ≤ V i) ≫ (f i).hom ≫ (U i).ι)
             ((Scheme.Modules.pullback
@@ -427,7 +428,7 @@ theorem exists_iso_pullbackTensorFunctor_of_isAffineOpenCover {X Y : Scheme.{u}}
     have := hLinv j
     exact range_eq_of_chartIso_overlap e.functor (f i) (f j) (L i) (L j)
       (hα i).some (hβ i).some (hα j).some (hβ j).some
-      ((hVc i).inter_of_isOpen (hVc j) (V i).2 (V j).2)
+      ((hVc i).inter_of_isOpen (hVc j) (V i).is_open' (V j).is_open')
 
 end AlgebraicGeometry
 

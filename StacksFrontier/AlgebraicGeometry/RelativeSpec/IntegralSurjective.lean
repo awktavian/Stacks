@@ -89,7 +89,7 @@ theorem surjective_toBase_of_surjective_specSectionsToOpen
   refine ⟨((gluedSpectrum s).chart ⟨U, hU⟩).base z, ?_⟩
   have h1 : (gluedSpectrum s).toBase (((gluedSpectrum s).chart ⟨U, hU⟩) z)
       = Scheme.Opens.ι U ((specSectionsToOpen s ⟨U, hU⟩) z) :=
-    congrArg (fun m : Spec (s.algebra.sections (⟨U, hU⟩ : s.base.affineOpens).1) ⟶ s.base => m z)
+    congrArg (fun m : Spec (s.algebra.sections (⟨U, hU⟩ : s.base.affineOpens).val) ⟶ s.base => m z)
       (GluedSpectrum.chart_comp_toBase (gluedSpectrum s) ⟨U, hU⟩)
   exact h1.trans (congrArg (Scheme.Opens.ι U) hz)
 
@@ -98,10 +98,10 @@ the spectrum of its sections over each affine open surjects onto that affine ope
 spectrum.** -/
 theorem surjective_toBase_of_surjective_specMap_app
     (h : ∀ U : s.base.affineOpens,
-      Surjective (Spec.map (s.algebra.hom.hom.app (.op U.1)))) :
+      Surjective (Spec.map (s.algebra.hom.hom.app (.op U.val)))) :
     Surjective (gluedSpectrum s).toBase := by
   refine surjective_toBase_of_surjective_specSectionsToOpen s fun U => ?_
-  exact (inferInstance : Surjective U.2.isoSpec.inv).surj.comp (h U).surj
+  exact (inferInstance : Surjective U.property.isoSpec.inv).surj.comp (h U).surj
 
 end Stacks.RelativeSpec
 

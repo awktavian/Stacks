@@ -66,6 +66,7 @@ underlying cocone of sheaves of commutative rings is.  This is the form in which
 assertion of Stacks Tag 05JT is stated. -/
 theorem nonempty_isColimit_iff (c : Cocone F) :
     Nonempty (IsColimit c) ↔ Nonempty (IsColimit ((Under.forget X.sheaf).mapCocone c)) :=
-  ⟨fun ⟨hc⟩ => ⟨isColimitOfPreserves _ hc⟩, fun ⟨hc⟩ => ⟨isColimit_of_isColimit_forget c hc⟩⟩
+  ⟨fun ⟨hc⟩ => Under.preservesColimitsOfShape_forget_of_isConnected.preservesColimit.preserves hc,
+    fun ⟨hc⟩ => ⟨isColimit_of_isColimit_forget c hc⟩⟩
 
 end Stacks.RelativeSpec.AlgebraSheaf

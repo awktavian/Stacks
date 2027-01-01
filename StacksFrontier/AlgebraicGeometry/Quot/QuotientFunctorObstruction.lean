@@ -58,6 +58,14 @@ with `p^*𝒥`. Following the remark, modules on `X_{T'}` and `X_T` are compared
 * [Stacks Project, Tag 08VU](https://stacks.math.columbia.edu/tag/08VU)
 -/
 
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.mono_restrictBaseChangeModuleIso_inv
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -68,7 +76,6 @@ attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 -- The import closure carries sheafification instances at a free module universe, on which the
 -- search for `Mono` of an isomorphism stalls.
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 -- The `Ext` universe is the one the caller supplies; Mathlib's instance deriving `HasExt` from
 -- `IsGrothendieckAbelian` meets instances at a free module universe and stalls.
@@ -79,33 +86,42 @@ universe e u
 namespace AlgebraicGeometry.Space.QuotientSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (D : QuotientSituation B S hS) (hF : IsFlatOver B S hS D.X.2 D.f.hom D.F)
+  (D : QuotientSituation B S hS) (hF : IsFlatOver B S hS D.X.property D.f.hom D.F)
   {T T' : SchemesOver D.Y} (h : T ⟶ T')
   (hh : Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map h.left))
 
 /-- The small étale site of `X_{T'}`, read as the site of the base `(X_{T'}, f'⁻¹𝒪_{T'})` of the
 relative square, has sheaf composition with the forgetful functor of abelian groups. -/
-instance (priority := 10000) relBaseTop_hasSheafCompose_forget :
+theorem relBaseTop_hasSheafCompose_forget :
     (relBaseTop (smallEtaleRingedToposHom B S hS (D.projection T'))).J.HasSheafCompose
       (forget AddCommGrpCat.{u}) :=
-  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').1).HasSheafCompose
+  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').obj).HasSheafCompose
     (forget AddCommGrpCat.{u}))
+
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseTop_hasSheafCompose_forget
 
 /-- Sheafification of abelian presheaves on the site of the base `(X_{T'}, f'⁻¹𝒪_{T'})` of the
 relative square; see
 `AlgebraicGeometry.Space.QuotientSituation.relBaseTop_hasSheafCompose_forget`. -/
-instance (priority := 10000) relBaseTop_hasWeakSheafify : HasWeakSheafify
+theorem relBaseTop_hasWeakSheafify : HasWeakSheafify
     (relBaseTop (smallEtaleRingedToposHom B S hS (D.projection T'))).J AddCommGrpCat.{u} :=
-  inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS (D.space T').1) AddCommGrpCat.{u})
+  inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS (D.space T').obj) AddCommGrpCat.{u})
+
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseTop_hasWeakSheafify
 
 /-- Local bijectivity of the weak equivalences of abelian presheaves on the site of the base
 `(X_{T'}, f'⁻¹𝒪_{T'})` of the relative square; see
 `AlgebraicGeometry.Space.QuotientSituation.relBaseTop_hasSheafCompose_forget`. -/
-instance (priority := 10000) relBaseTop_wEqualsLocallyBijective :
+theorem relBaseTop_wEqualsLocallyBijective :
     (relBaseTop (smallEtaleRingedToposHom B S hS (D.projection T'))).J.WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
-  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').1).WEqualsLocallyBijective
+  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').obj).WEqualsLocallyBijective
     AddCommGrpCat.{u})
+
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseTop_wEqualsLocallyBijective
 
 include hF in
 /-- `F_{T'}` is flat over the base of the relative square: it is flat over `T'` (Stacks 05VW),

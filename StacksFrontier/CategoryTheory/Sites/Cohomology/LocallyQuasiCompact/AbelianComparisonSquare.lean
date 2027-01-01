@@ -87,8 +87,8 @@ def abelianZariskiComparisonSquareIso :
   let JY := Opens.grothendieckTopology (I.obj Y)
   let KX := S.zariskiTopology.over X
   let KY := S.zariskiTopology.over Y
-  let uX := (S.opensToSlice X).1
-  let uY := (S.opensToSlice Y).1
+  let uX := (S.opensToSlice X).val
+  let uY := (S.opensToSlice Y).val
   let vOpen := Opens.map g
   let pOver := Over.pullback f
   let _ : uX.IsContinuous JX KX := S.opensToSlice_isContinuous X
@@ -142,7 +142,7 @@ theorem isZero_restrictedCohomologyPresheaf_inverseImage_opensToSlice
     IsZero ((((sheafToPresheaf (S.zariskiTopology.over X)
         AddCommGrpCat.{max (u + 1) v}).rightDerived p).obj
       ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v} X).obj J)).obj
-        (op ((Over.pullback f).obj ((S.opensToSlice Y).1.obj V)))) :=
+        (op ((Over.pullback f).obj ((S.opensToSlice Y).val.obj V)))) :=
   (isZero_zariskiRightDerivedPresheaf_inverseImage_opensToSlice.{u, w, v} S X J p hp
       ((Opens.map ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj
         V)).of_iso
@@ -158,11 +158,11 @@ presheaf `W ↦ H^p(W, π_Y^{-1}(g_* J))` are isomorphic after restriction along
 def restrictedCohomologyPresheafIsoOpensToSlice
     (J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v})
     [Injective J] (p : ℕ) (hp : 0 < p) :
-    (S.opensToSlice Y).1.op ⋙ (Over.pullback f).op ⋙
+    (S.opensToSlice Y).val.op ⋙ (Over.pullback f).op ⋙
         ((sheafToPresheaf (S.zariskiTopology.over X)
             AddCommGrpCat.{max (u + 1) v}).rightDerived p).obj
           ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v} X).obj J) ≅
-      (S.opensToSlice Y).1.op ⋙
+      (S.opensToSlice Y).val.op ⋙
         ((sheafToPresheaf (S.zariskiTopology.over Y)
             AddCommGrpCat.{max (u + 1) v}).rightDerived p).obj
           ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v} Y).obj

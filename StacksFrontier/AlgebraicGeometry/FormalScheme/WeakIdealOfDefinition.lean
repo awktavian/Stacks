@@ -35,7 +35,8 @@ formal opens refining the members of an affine open covering.
 * `AlgebraicGeometry.LocallyTopologicallyRingedSpace.IdealSheaf.isWeakIdealOfDefinitionOn_of_cover`
   and `AlgebraicGeometry.LocallyTopologicallyRingedSpace`
   `.isFundamentalSystemOfWeakIdealsOfDefinitionOn_of_cover`: the two conditions may be checked on
-  the opens of the class refining the members of a covering.
+  the opens of the class refining the members of a covering (used for the locality sentence of
+  Stacks 0AIV in `WeakIdealOfDefinitionLocalityMcQuillan`).
 
 ## Implementation notes
 
@@ -84,11 +85,11 @@ structure IdealSheaf (X : LTRS.{u}) where
   ideal : (U : Opens X) → Ideal (X.presheaf.obj (op U)).α
   /-- Restriction carries the ideal of an open into the ideal of a smaller one. -/
   map_mem : ∀ {U V : Opens X} (h : V ≤ U) {s : (X.presheaf.obj (op U)).α},
-    s ∈ ideal U → (X.presheaf.map (homOfLE h).op).1 s ∈ ideal V
+    s ∈ ideal U → (X.presheaf.map (homOfLE h).op).val s ∈ ideal V
   /-- A section belonging to the ideal near every point of its domain belongs to it. -/
   mem_of_locally_mem : ∀ {U : Opens X} {s : (X.presheaf.obj (op U)).α},
     (∀ x ∈ U, ∃ (V : Opens X) (h : V ≤ U),
-        x ∈ V ∧ (X.presheaf.map (homOfLE h).op).1 s ∈ ideal V) → s ∈ ideal U
+        x ∈ V ∧ (X.presheaf.map (homOfLE h).op).val s ∈ ideal V) → s ∈ ideal U
 
 namespace IdealSheaf
 
@@ -129,10 +130,10 @@ topologically nilpotent is topologically nilpotent: the vertex carries the topol
 the projections. -/
 private theorem isTopologicallyNilpotent_of_isLimit {J : Type u} [Category.{u} J]
     {F : J ⥤ TopCommRingCat.{u}} {c : Cone F} (hc : IsLimit c) (x : c.pt.α)
-    (hx : ∀ j, IsTopologicallyNilpotent ((c.π.app j).1 x)) :
+    (hx : ∀ j, IsTopologicallyNilpotent ((c.π.app j).val x)) :
     IsTopologicallyNilpotent x := by
   have ht : (inferInstance : TopologicalSpace c.pt.α) =
-      ⨅ j, TopologicalSpace.induced ((c.π.app j).1 : c.pt.α → (F.obj j).α) inferInstance :=
+      ⨅ j, TopologicalSpace.induced ((c.π.app j).val : c.pt.α → (F.obj j).α) inferInstance :=
     TopCat.induced_of_isLimit ((forget₂ TopCommRingCat TopCat).mapCone c)
       (isLimitOfPreserves (forget₂ TopCommRingCat TopCat) hc)
   change Filter.Tendsto (x ^ ·) Filter.atTop (nhds (0 : c.pt.α))
@@ -146,7 +147,7 @@ private theorem isTopologicallyNilpotent_of_isLimit {J : Type u} [Category.{u} J
 is itself topologically nilpotent. -/
 private theorem isTopologicallyNilpotent_of_iSup {ι : Type u} (U : ι → Opens X)
     (x : (X.presheaf.obj (op (iSup U))).α)
-    (hx : ∀ i, IsTopologicallyNilpotent ((X.presheaf.map (homOfLE (le_iSup U i)).op).1 x)) :
+    (hx : ∀ i, IsTopologicallyNilpotent ((X.presheaf.map (homOfLE (le_iSup U i)).op).val x)) :
     IsTopologicallyNilpotent x := by
   obtain ⟨hc⟩ := X.IsSheaf.isSheafPairwiseIntersections U
   refine isTopologicallyNilpotent_of_isLimit hc x fun j => ?_
@@ -156,16 +157,16 @@ private theorem isTopologicallyNilpotent_of_iSup {ι : Type u} (U : ι → Opens
     | single i => exact hx i
     | pair i j =>
       have heq : (X.presheaf.map (homOfLE ((inf_le_left : U i ⊓ U j ≤ U i).trans
-            (le_iSup U i))).op).1 x =
-          (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U j ≤ U i)).op).1
-            ((X.presheaf.map (homOfLE (le_iSup U i)).op).1 x) := by
-        change (X.presheaf.map _).1 x = ((X.presheaf.map _ ≫ X.presheaf.map _).1 x)
+            (le_iSup U i))).op).val x =
+          (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U j ≤ U i)).op).val
+            ((X.presheaf.map (homOfLE (le_iSup U i)).op).val x) := by
+        change (X.presheaf.map _).val x = ((X.presheaf.map _ ≫ X.presheaf.map _).val x)
         rw [← X.presheaf.map_comp]
         rfl
       change IsTopologicallyNilpotent ((X.presheaf.map (homOfLE ((inf_le_left :
-        U i ⊓ U j ≤ U i).trans (le_iSup U i))).op).1 x)
+        U i ⊓ U j ≤ U i).trans (le_iSup U i))).op).val x)
       rw [heq]
-      exact IsTopologicallyNilpotent.map (X.presheaf.map _).2 (hx i)
+      exact IsTopologicallyNilpotent.map (X.presheaf.map _).property (hx i)
 
 /-- The ideal of sections over a finite union of opens is a weak ideal of definition as soon as
 the ideals of sections over the members are: it is cut out by finitely many open conditions, and
@@ -176,18 +177,18 @@ theorem isWeakIdealOfDefinition_iSup (I : IdealSheaf X) {ι : Type u} [Finite ι
     TopologicalRing.IsWeakIdealOfDefinition (I.ideal (iSup U)) := by
   have hmem (x : (X.presheaf.obj (op (iSup U))).α) :
       x ∈ I.ideal (iSup U) ↔
-        ∀ i, (X.presheaf.map (homOfLE (le_iSup U i)).op).1 x ∈ I.ideal (U i) := by
+        ∀ i, (X.presheaf.map (homOfLE (le_iSup U i)).op).val x ∈ I.ideal (U i) := by
     refine ⟨fun hx i => I.map_mem (le_iSup U i) hx, fun hx => I.mem_of_locally_mem fun y hy => ?_⟩
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hy
     exact ⟨U i, le_iSup U i, hi, hx i⟩
   refine ⟨?_, fun x hx => isTopologicallyNilpotent_of_iSup U x fun i =>
     (hI i).2 _ (I.map_mem (le_iSup U i) hx)⟩
   have heq : (I.ideal (iSup U) : Set _) =
-      ⋂ i, ((X.presheaf.map (homOfLE (le_iSup U i)).op).1) ⁻¹' (I.ideal (U i) : Set _) := by
+      ⋂ i, ((X.presheaf.map (homOfLE (le_iSup U i)).op).val) ⁻¹' (I.ideal (U i) : Set _) := by
     ext x
     simp only [Set.mem_iInter, Set.mem_preimage, SetLike.mem_coe, hmem]
   rw [heq]
-  exact isOpen_iInter_of_finite fun i => (hI i).1.preimage (X.presheaf.map _).2
+  exact isOpen_iInter_of_finite fun i => (hI i).1.preimage (X.presheaf.map _).property
 
 /-- On a quasi-compact open the weak ideal-of-definition condition is local: if every point of
 `V` has a neighbourhood inside `V` over which the ideal of sections is a weak ideal of
@@ -208,18 +209,17 @@ theorem isWeakIdealOfDefinition_of_isCompact (I : IdealSheaf X) (V : Opens X)
   rw [← hsup]
   exact I.isWeakIdealOfDefinition_iSup (fun x : s => W x) fun x => hW x
 
-/-- **Stacks 0AIV**, the locality of the weak ideal-of-definition condition. Let `𝒰` be a
-covering of `X` and let `𝒜` be a class of quasi-compact opens — the affine formal open
-subschemes — whose members contained in an open cover that open. Then an ideal sheaf is a weak
-ideal of definition over `𝒜` as soon as its ideals of sections over the members of `𝒜`
-contained in a member of `𝒰` are weak ideals of definition.
+/-- The locality of the weak ideal-of-definition condition over an arbitrary class of opens. Let
+`𝒰` be a covering of `X` and let `𝒜` be a class of quasi-compact opens whose members contained in
+an open cover that open. Then an ideal sheaf is a weak ideal of definition over `𝒜` as soon as its
+ideals of sections over the members of `𝒜` contained in a member of `𝒰` are weak ideals of
+definition.
 
-Checking the members of `𝒰` alone would not do: an ideal sheaf can have the zero ideal of
-global sections and the unit ideal on an open avoiding one point. -/
-@[stacks 0AIV "it suffices to check on an affine open covering, CORRECTED: the condition is \
-checked on the members of the class contained in a covering member, not on the covering members \
-themselves, which is false as the source states it; granted the quasi-compactness `hcompact` \
-and the refinement `hrefine` of the class of affine formal opens"]
+For the weak affine formal opens of a formal scheme in the sense of McQuillan both geometric
+hypotheses hold, and this gives the locality sentence of Stacks 0AIV in its corrected form,
+`IdealSheaf.isWeakIdealOfDefinitionOn_of_cover_of_isMcQuillanFormalScheme`. Checking the members
+of `𝒰` alone would not do: an ideal sheaf can have the zero ideal of global sections and the unit
+ideal on an open avoiding one point. -/
 theorem isWeakIdealOfDefinitionOn_of_cover (I : IdealSheaf X) (𝒜 : Opens X → Prop)
     (𝒰 : Set (Opens X)) (hcover : sSup 𝒰 = ⊤)
     (hcompact : ∀ U : Opens X, 𝒜 U → IsCompact (U : Set X))
@@ -252,14 +252,12 @@ example (X : LTRS.{u}) [Finite ↥X] (I : IdealSheaf X) (V₁ V₂ : Opens X) (h
 
 end IdealSheaf
 
-/-- **Stacks 0AIV**, the locality of the fundamental-system condition: the neighbourhood-basis
-half is a condition on the individual opens of `𝒜`, so only the weak ideal-of-definition half has
-to be transported along the covering, by `IdealSheaf.isWeakIdealOfDefinitionOn_of_cover`. -/
-@[stacks 0AIV "it suffices to check the fundamental-system condition on an affine open covering, \
-CORRECTED in the same way as the weak ideal-of-definition condition — the condition is checked on \
-the members of the class contained in a covering member, not on the covering members themselves — \
-and granting `hbasis`: the neighbourhood-basis half is a condition on each individual affine \
-formal open and there is nothing about it to transport along a covering"]
+/-- The weak ideal-of-definition half of a fundamental system transported along a covering, over
+an arbitrary class of opens, with the neighbourhood-basis half given on every open of `𝒜`, by
+`IdealSheaf.isWeakIdealOfDefinitionOn_of_cover`. The locality sentence of Stacks 0AIV for
+fundamental systems, where the neighbourhood-basis half is also checked on the opens inside the
+covering members, is
+`isFundamentalSystemOfWeakIdealsOfDefinitionOn_of_cover_of_isMcQuillanFormalScheme`. -/
 theorem isFundamentalSystemOfWeakIdealsOfDefinitionOn_of_cover {X : LTRS.{u}}
     (𝒮 : Set (IdealSheaf X)) (𝒜 : Opens X → Prop)
     (𝒰 : Set (Opens X)) (hcover : sSup 𝒰 = ⊤)

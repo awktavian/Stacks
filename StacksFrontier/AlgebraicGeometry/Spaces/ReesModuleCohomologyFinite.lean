@@ -33,17 +33,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The cohomology of the image module is finite over `Γ(h_{Spec R}, 𝒪)`.** -/
 theorem hasFiniteGlobalCohomologyOver_algebraImageModule (hZtop : B.Contains (⊤_ Scheme.{u}))
     [IsNoetherianRing R] (hf : IsProper B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F) :
     HasFiniteGlobalCohomologyOver B S hS (algebraBaseChangeStructure B S hS T f R)
       (algebraImageModule B S hS T f R R' φ F) := by
   have : IsLocallyNoetherian
       ((BigFppfOver.toScheme B S hS).obj (algebraSpectrumOver B S hS T R)) :=
     inferInstanceAs (IsLocallyNoetherian (Spec (.of R)))
   have hP := isProper_algebraBaseChangeStructure B S hS T f R hf
-  have hN : HasEtaleLocalProperty B S hS (algebraBaseChange B S hS T f R).1
+  have hN : HasEtaleLocalProperty B S hS (algebraBaseChange B S hS T f R).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (algebraBaseChange B S hS T f R).2
-      (schemeSpace (algebraSpectrumOver B S hS T R)).2 _ hP.2.1.1
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (algebraBaseChange B S hS T f R).property
+      (schemeSpace (algebraSpectrumOver B S hS T R)).property _ hP.2.1.1
       (hasEtaleLocalProperty_of_representable B S hS _ _ _ (Iso.refl _) inferInstance)
   exact hasFiniteGlobalCohomologyOver_of_isProper B S hS hZtop
     (algebraBaseChangeStructure B S hS T f R) hP _

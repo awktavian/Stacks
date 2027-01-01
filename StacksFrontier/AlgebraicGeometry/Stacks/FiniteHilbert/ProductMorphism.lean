@@ -260,8 +260,8 @@ theorem exists_isAlgebraicSpace_isomPresheaf_cover [𝒴.toBasedCategory.p.IsFib
     (hΔ : HasRepresentableDiagonal B S hS (targetCFG (𝒴 := 𝒴)))
     (P : AbsoluteHilbert.Object B S hS d 𝒳) (yZ : 𝒴.toBasedCategory.obj)
     (hyZ : 𝒴.toBasedCategory.p.obj yZ = P.Z) :
-    ∃ A : (BigFppfOver B P.Z.left.1 P.Z.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B P.Z.left.1 P.Z.left.2 A ∧
+    ∃ A : (BigFppfOver B P.Z.left.obj P.Z.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B P.Z.left.obj P.Z.left.property A ∧
         Nonempty (A ⋙ uliftFunctor.{v₂, u} ≅
           ((Over.iteratedSliceBackward P.Z).op ⋙ 𝒴.toBasedCategory.p.isomPresheaf
               (Functor.Fiber.mk hyZ)

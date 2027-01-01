@@ -250,8 +250,8 @@ over `Y`, then the scheme-theoretic support of `F_i` is proper over `Y_i` for so
 @[stacks 08K2]
 theorem exists_isProper_schemeTheoreticSupport_moduleAt
     (hconv : SiteContainsBaseChangeLimits B S hS D.base)
-    (F₀ : Modules.{u, u} B S hS (D.toMorphismDescentSituation hconv).source₀Space.1
-      (D.toMorphismDescentSituation hconv).source₀Space.2)
+    (F₀ : Modules.{u, u} B S hS (D.toMorphismDescentSituation hconv).source₀Space.obj
+      (D.toMorphismDescentSituation hconv).source₀Space.property)
     (hqc : F₀.IsQuasicoherentOnSite)
     (hf₀ : IsLocallyOfFiniteType B S hS D.map₀)
     (hft : SheafOfModules.IsFiniteTypeOnSite F₀)

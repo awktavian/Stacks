@@ -61,8 +61,7 @@ attribute [-instance] CategoryTheory.catToReflQuiver
 
 -- The statements mix the `Modules` and `ModuleSheaves` spellings of the categories of modules,
 -- which agree only at default transparency; these make them agree for unification.
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose SheafedSpace.sheaf
-  AlgebraicGeometry.RingedSpace.inverseImage
+attribute [local implicit_reducible] AlgebraicGeometry.RingedSpace.inverseImage
 
 namespace Stacks.DeRham.BlowupTriangle
 

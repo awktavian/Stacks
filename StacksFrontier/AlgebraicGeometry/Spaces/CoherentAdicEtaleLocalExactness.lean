@@ -44,6 +44,8 @@ Stacks 089P, so the lowest level is `Opposite.op 0`.
 * [Stacks Project, Tag 087X](https://stacks.math.columbia.edu/tag/087X)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernels_coherentAdicSystems
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

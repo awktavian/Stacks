@@ -21,7 +21,7 @@ notion with the object and morphism universes of the source independent of those
 left adjoint and places no constraint on the universes, instead of
 `CategoryTheory.Functor.IsMorphismOfSites`, which is stated for small sites only.  The universe
 of the sheaves of sets is the universe of the sections of the two structure sheaves, because that
-is the universe at which an `AlgebraicGeometry.RingedTopos` declares its underlying topos.
+is the universe at which an `AlgebraicGeometry.RingedSite` declares its underlying topos.
 
 ## Main definitions
 
@@ -237,29 +237,29 @@ arrow making the square commute is unique if it exists, which is
 `AlgebraicGeometry.RingedSite.HomGeneral.isLocallyRinged_iff_existsUnique`. -/
 @[stacks 04HA "morphisms of locally ringed sites, independent universes"]
 abbrev IsLocallyRinged (f : HomGeneral X Y) : Prop :=
-  ∃ t : f.inverseImage.obj (RingedTopos.units (toRingedTopos Y)) ⟶
-      RingedTopos.units (toRingedTopos X),
-    IsPullback t (f.inverseImage.map (RingedTopos.unitsι (toRingedTopos Y)))
-      (RingedTopos.unitsι (toRingedTopos X)) f.fSharpSet
+  ∃ t : f.inverseImage.obj (RingedSite.units (toRingedTopos Y)) ⟶
+      RingedSite.units (toRingedTopos X),
+    IsPullback t (f.inverseImage.map (RingedSite.unitsι (toRingedTopos Y)))
+      (RingedSite.unitsι (toRingedTopos X)) f.fSharpSet
 
 /-- A map into the units subsheaf is determined by its composite with the inclusion. -/
 theorem unitsMap_unique (f : HomGeneral X Y)
-    (t₁ t₂ : f.inverseImage.obj (RingedTopos.units (toRingedTopos Y)) ⟶
-      RingedTopos.units (toRingedTopos X))
-    (h₁ : t₁ ≫ RingedTopos.unitsι (toRingedTopos X) =
-      f.inverseImage.map (RingedTopos.unitsι (toRingedTopos Y)) ≫ f.fSharpSet)
-    (h₂ : t₂ ≫ RingedTopos.unitsι (toRingedTopos X) =
-      f.inverseImage.map (RingedTopos.unitsι (toRingedTopos Y)) ≫ f.fSharpSet) :
+    (t₁ t₂ : f.inverseImage.obj (RingedSite.units (toRingedTopos Y)) ⟶
+      RingedSite.units (toRingedTopos X))
+    (h₁ : t₁ ≫ RingedSite.unitsι (toRingedTopos X) =
+      f.inverseImage.map (RingedSite.unitsι (toRingedTopos Y)) ≫ f.fSharpSet)
+    (h₂ : t₂ ≫ RingedSite.unitsι (toRingedTopos X) =
+      f.inverseImage.map (RingedSite.unitsι (toRingedTopos Y)) ≫ f.fSharpSet) :
     t₁ = t₂ :=
-  (cancel_mono (RingedTopos.unitsι (toRingedTopos X))).mp (h₁.trans h₂.symm)
+  (cancel_mono (RingedSite.unitsι (toRingedTopos X))).mp (h₁.trans h₂.symm)
 
 /-- The cartesian units square has a unique top arrow. -/
 theorem isLocallyRinged_iff_existsUnique (f : HomGeneral X Y) :
     IsLocallyRinged f ↔
-      ∃! t : f.inverseImage.obj (RingedTopos.units (toRingedTopos Y)) ⟶
-          RingedTopos.units (toRingedTopos X),
-        IsPullback t (f.inverseImage.map (RingedTopos.unitsι (toRingedTopos Y)))
-          (RingedTopos.unitsι (toRingedTopos X)) f.fSharpSet := by
+      ∃! t : f.inverseImage.obj (RingedSite.units (toRingedTopos Y)) ⟶
+          RingedSite.units (toRingedTopos X),
+        IsPullback t (f.inverseImage.map (RingedSite.unitsι (toRingedTopos Y)))
+          (RingedSite.unitsι (toRingedTopos X)) f.fSharpSet := by
   constructor
   · rintro ⟨t, ht⟩; exact ⟨t, ht, fun s hs => unitsMap_unique f s t hs.w ht.w⟩
   · rintro ⟨t, ht, -⟩; exact ⟨t, ht⟩
@@ -295,17 +295,17 @@ theorem HomGeneral.exists_associatedRingedToposHom (f : HomGeneral X Y) :
   let e : (pushforwardCommRingFunctor φ).obj X.O ≅
       (f.u.sheafPushforwardContinuous CommRingCat.{w} Y.J X.J).obj X.O :=
     restrictionCommRingIso Y.J X.J f.u X.O
-  have he : (RingedTopos.forgetRing (toRingedTopos Y)).map e.inv =
-      𝟙 ((RingedTopos.forgetRing (toRingedTopos Y)).obj
+  have he : (RingedSite.forgetRing (toRingedTopos Y)).map e.inv =
+      𝟙 ((RingedSite.forgetRing (toRingedTopos Y)).obj
         ((pushforwardCommRingFunctor φ).obj X.O)) :=
     restrictionCommRingIso_inv_forget Y.J X.J f.u X.O
   refine ⟨⟨φ, f.fsharp ≫ e.inv⟩, rfl, ?_⟩
   have hmap :
-      (RingedTopos.forgetRing (toRingedTopos Y)).map (f.fsharp ≫ e.inv) =
-      (RingedTopos.forgetRing (toRingedTopos Y)).map f.fsharp :=
+      (RingedSite.forgetRing (toRingedTopos Y)).map (f.fsharp ≫ e.inv) =
+      (RingedSite.forgetRing (toRingedTopos Y)).map f.fsharp :=
     (CategoryTheory.Functor.map_comp _ _ _).trans
       ((congrArg (fun k =>
-        (RingedTopos.forgetRing (toRingedTopos Y)).map f.fsharp ≫ k)
+        (RingedSite.forgetRing (toRingedTopos Y)).map f.fsharp ≫ k)
           he).trans (Category.comp_id _))
   rw [RingedToposHom.fSharpSet, HomGeneral.fSharpSet, hmap]
 

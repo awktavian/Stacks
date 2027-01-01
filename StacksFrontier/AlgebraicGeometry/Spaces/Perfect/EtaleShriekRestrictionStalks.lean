@@ -69,10 +69,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A map of modules on an algebraic space which is invertible on every geometric stalk is
 invertible.** -/
 theorem isIso_of_forall_isIso_sheafFiber {X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.1 X.2} (g : M ⟶ N)
-    (h : ∀ x : GeometricPoint B S hS X.1, IsIso ((etaleSitePoint B S hS X.1 x X.2).sheafFiber.map
+    {M N : Modules.{u, u} B S hS X.obj X.property} (g : M ⟶ N)
+    (h : ∀ x : GeometricPoint B S hS X.obj,
+        IsIso ((etaleSitePoint B S hS X.obj x X.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map g))) : IsIso g := by
-  refine isIso_of_isIso_geometricModuleStalk B S hS X.1 X.2 (etaleRingSheaf B S hS X) g
+  refine isIso_of_isIso_geometricModuleStalk B S hS X.obj X.property (etaleRingSheaf B S hS X) g
     fun x => ?_
   exact isIso_edsModuleStalk_of_isIso_sheafFiber B S hS g x (h x)
 
@@ -81,9 +82,9 @@ variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEtale B S hS f.hom
 /-- **Equation 08GT, on invertibility.**  The restriction along an étale morphism `f : Y ⟶ X` of
 a map of `𝒪_X`-modules is invertible on the stalk at a lift `t` to `Y` of a geometric point `x̄`
 of `X` as soon as the map is invertible on the stalk at `x̄`. -/
-theorem isIso_sheafFiber_etaleModulePullback_map {M N : Modules.{u, u} B S hS X.1 X.2}
-    (g : M ⟶ N) {x : GeometricPoint B S hS X.1} (t : GeometricPointLift B S hS f.hom x)
-    (h : IsIso ((etaleSitePoint B S hS X.1 x X.2).sheafFiber.map
+theorem isIso_sheafFiber_etaleModulePullback_map {M N : Modules.{u, u} B S hS X.obj X.property}
+    (g : M ⟶ N) {x : GeometricPoint B S hS X.obj} (t : GeometricPointLift B S hS f.hom x)
+    (h : IsIso ((etaleSitePoint B S hS X.obj x X.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map g))) :
     IsIso ((liftSitePoint B S hS f t).sheafFiber.map
       ((abelianEtaleRestriction B S hS f hf).map
@@ -92,20 +93,20 @@ theorem isIso_sheafFiber_etaleModulePullback_map {M N : Modules.{u, u} B S hS X.
 
 /-- **Restriction along an étale morphism `f : Y ⟶ X` inverts a map of `𝒪_X`-modules which is
 invertible on the stalk at the image of every geometric point of `Y`.** -/
-theorem isIso_etaleModulePullback_map_of_forall {M N : Modules.{u, u} B S hS X.1 X.2}
-    (g : M ⟶ N) (h : ∀ y : GeometricPoint B S hS Y.1,
-      IsIso ((etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).sheafFiber.map
+theorem isIso_etaleModulePullback_map_of_forall {M N : Modules.{u, u} B S hS X.obj X.property}
+    (g : M ⟶ N) (h : ∀ y : GeometricPoint B S hS Y.obj,
+      IsIso ((etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).sheafFiber.map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map g))) :
     IsIso ((etaleModulePullback.{u, u} B S hS f hf).map g) := by
   refine isIso_of_forall_isIso_sheafFiber B S hS _ fun y => ?_
-  have h₁ : IsIso ((etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.map
+  have h₁ : IsIso ((etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.map
       ((abelianEtaleRestriction B S hS f hf).map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map g))) :=
     isIso_sheafFiber_etaleModulePullback_map B S hS f hf g (selfLift B S hS f y) (h y)
   exact h₁
 
 /-- **Extension by zero along an étale morphism reflects isomorphisms of modules.** -/
-theorem isIso_of_isIso_etaleModuleLowerShriek_map {M N : Modules.{u, u} B S hS Y.1 Y.2}
+theorem isIso_of_isIso_etaleModuleLowerShriek_map {M N : Modules.{u, u} B S hS Y.obj Y.property}
     (g : M ⟶ N) (hg : IsIso ((etaleModuleLowerShriek B S hS f hf).map g)) : IsIso g := by
   refine isIso_of_forall_isIso_sheafFiber B S hS g fun y => ?_
   let x := geometricPointMap f.hom y
@@ -119,9 +120,9 @@ theorem isIso_of_isIso_etaleModuleLowerShriek_map {M N : Modules.{u, u} B S hS Y
   have h₂ : IsIso ((EtaleShriekStalk.stalkFamily B S hS f x ⋙
       Sigma.functor (GeometricPointLift B S hS f.hom x)).map a) := by
     have hn := EtaleShriekStalk.stalkExtensionByZeroIso_naturality B S hS f hf x a
-    have : IsIso ((etaleSitePoint B S hS X.1 x X.2).sheafFiber.map
+    have : IsIso ((etaleSitePoint B S hS X.obj x X.property).sheafFiber.map
         ((abelianEtaleExtensionByZero B S hS f hf).map a)) :=
-      Iso.isIso_hom ((etaleSitePoint B S hS X.1 x X.2).sheafFiber.mapIso
+      Iso.isIso_hom ((etaleSitePoint B S hS X.obj x X.property).sheafFiber.mapIso
         (@asIso _ _ _ _ _ h₁))
     have h' : IsIso ((EtaleShriekStalk.stalkExtensionByZeroIso B S hS f hf x _).hom ≫
         (EtaleShriekStalk.stalkFamily B S hS f x ⋙
@@ -135,7 +136,7 @@ theorem isIso_of_isIso_etaleModuleLowerShriek_map {M N : Modules.{u, u} B S hS Y
 /-- **For an étale monomorphism the unit of extension by zero is invertible**: a module `𝒢` on
 `Y` is the restriction to `Y` of its extension by zero. -/
 theorem isIso_etaleModuleLowerShriekAdjunction_unit_app_of_mono [Mono f.hom]
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS f hf).unit.app G) := by
   have hε : IsIso ((etaleModuleLowerShriekAdjunction B S hS f hf).counit.app
       ((etaleModuleLowerShriek B S hS f hf).obj G)) := by
@@ -167,17 +168,17 @@ theorem isIso_etaleModuleLowerShriekAdjunction_unit_app_of_mono [Mono f.hom]
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **At a geometric point of the open subspace of an elementary distinguished square, the
 extension by zero along `j_V` of the counit of extension by zero along `P ⟶ V` is invertible on
 stalks.**  Every lift of the point to `V` lifts uniquely to `P = U ×_X V`. -/
 theorem isIso_sheafFiber_edsEtale_shriek_map_edsSnd_counit_of_mem
-    (N : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)
-    (x : GeometricPoint B S hS W.1)
+    (N : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)
+    (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
-    IsIso ((etaleSitePoint B S hS W.1 x W.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS W.obj x W.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS W)).map
         ((etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
           (isEtale_edsEtaleHom B S hS hsq)).map

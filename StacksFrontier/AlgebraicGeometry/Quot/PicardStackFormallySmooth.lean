@@ -59,9 +59,9 @@ theorem isFormallySmoothOnObjects_picardToBase_of_exists_lift
       IsAffine ((BigFppfOver.toScheme B S hS).obj T.left) →
       IsAffine ((BigFppfOver.toScheme B S hS).obj T'.left) →
       Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map g.left) →
-      ∀ L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2,
+      ∀ L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property,
         IsInvertibleModule (s.baseChange T) L →
-        ∃ (L' : Modules.{u, u} B S hS (s.baseChange T').1 (s.baseChange T').2)
+        ∃ (L' : Modules.{u, u} B S hS (s.baseChange T').obj (s.baseChange T').property)
           (_ : IsInvertibleModule (s.baseChange T') L'),
           Nonempty ((modulePullback B S hS (baseChangeMap s.f g)).obj L' ≅ L)) :
     Stack.IsFormallySmoothOnObjects B S hS _ _ (picardToBase hc s) := by

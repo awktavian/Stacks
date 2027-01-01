@@ -50,6 +50,17 @@ base ring is available.
 * [Stacks Project, Tag 0CTM](https://stacks.math.columbia.edu/tag/0CTM)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_baseRingPointModulesEquiv_functor
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.DenseSubsiteModules
@@ -78,59 +89,55 @@ attribute [local instance 2000] SmallEtale.instHasSheafify SmallEtale.instHasShe
   SmallEtale.instWEqualsLocallyBijective SmallEtale.instWEqualsLocallyBijectiveOver
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] Stacks.Sites.overPost_isDenseSubsite
 
 variable (B : BigFppfSite.{u}) (S S' : Scheme.{u}) (hS : B.Contains S) (hS' : B.Contains S')
   (h : B.obj hS ⟶ B.obj hS') (X : AlgebraicSpaces B S hS)
-  (hX' : IsAlgebraicSpace B S' hS' ((OverShriek.relocalizePresheafFunctor h).obj X.1))
+  (hX' : IsAlgebraicSpace B S' hS' ((OverShriek.relocalizePresheafFunctor h).obj X.obj))
 
 /-- The small étale ringed site of the relocalized space, written as a structure literal. -/
 abbrev relocalizeRingedSite : RingedSite.{u + 1, u, u} where
-  C := SmallEtale B S' hS' ((OverShriek.relocalizePresheafFunctor h).obj X.1)
-  J := SmallEtale.topology B S' hS' ((OverShriek.relocalizePresheafFunctor h).obj X.1)
+  C := SmallEtale B S' hS' ((OverShriek.relocalizePresheafFunctor h).obj X.obj)
+  J := SmallEtale.topology B S' hS' ((OverShriek.relocalizePresheafFunctor h).obj X.obj)
   O := structureSheaf B S' hS' _ hX'
 
 /-- **The `𝒪_{Λ_h X}`-modules are the `𝒪_X`-modules**: the Comparison Lemma along the equivalence
 of small étale sites, the structure sheaf of `X` being the restriction of that of `Λ_h X`. -/
 def relocalizeModulesEquiv :
-    Modules.{u, u} B S' hS' _ hX' ≌ Modules.{u, u} B S hS X.1 X.2 :=
+    Modules.{u, u} B S' hS' _ hX' ≌ Modules.{u, u} B S hS X.obj X.property :=
   (relocalizeRingedSite B S S' hS hS' h X hX').denseSubsiteModulesEquiv
-    (SmallEtale.topology B S hS X.1) (SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.relocalizeEquivalence B S S' hS hS' h
+        X.obj).functor
 
 /-- The identification of module categories is additive. -/
 instance additive_relocalizeModulesEquiv_functor :
     (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.Additive :=
   (exact_functor_of_equivalence _).1
 
-/-- The inverse identification of module categories is additive. -/
-instance additive_relocalizeModulesEquiv_inverse :
-    (relocalizeModulesEquiv B S S' hS hS' h X hX').inverse.Additive :=
-  (exact_functor_of_equivalence (relocalizeModulesEquiv B S S' hS hS' h X hX').symm).1
-
 /-- **Restriction from `Λ_h X` to `X` preserves perfect objects.** -/
 theorem isPerfect_relocalizeModulesEquiv_functor
     (K : DerivedCategory (Modules.{u, u} B S' hS' _ hX'))
     (hK : (smallEtaleRingedSite B S' hS' _ hX').IsPerfect K) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect
       ((relocalizeModulesEquiv B S S' hS hS' h X hX').functor.mapDerivedCategory.obj K) :=
   RingedSite.isPerfect_mapDerivedCategory_moduleRestriction.{u + 1, u, u + 1, u, u}
     (relocalizeRingedSite B S S' hS hS' h X hX')
-    (SmallEtale.topology B S hS X.1) (SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.relocalizeEquivalence B S S' hS hS' h
+        X.obj).functor
     K hK
 
 /-- **Extension from `X` to `Λ_h X` preserves perfect objects.** -/
 theorem isPerfect_relocalizeModulesEquiv_inverse
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K) :
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K) :
     (smallEtaleRingedSite B S' hS' _ hX').IsPerfect
       ((relocalizeModulesEquiv B S S' hS hS' h X hX').inverse.mapDerivedCategory.obj K) :=
   RingedSite.isPerfect_mapDerivedCategory_moduleRestrictionEquivalence_inverse.{u + 1, u, u + 1, u,
     u}
     (relocalizeRingedSite B S S' hS hS' h X hX')
-    (SmallEtale.topology B S hS X.1) (SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.relocalizeEquivalence B S S' hS hS' h
+        X.obj).functor
     K hK
 
 /-! ### Global sections -/
@@ -138,13 +145,13 @@ theorem isPerfect_relocalizeModulesEquiv_inverse
 section GlobalSections
 
 variable {T : BigFppfOver B S hS} (f : X ⟶ schemeSpace T)
-  (f' : (⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩ : AlgebraicSpaces B S' hS') ⟶
+  (f' : (⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩ : AlgebraicSpaces B S' hS') ⟶
     schemeSpace ((Over.map h).obj T))
 
 /-- Morphisms out of `𝒪_X` into the restriction of an `𝒪_{Λ_h X}`-module `N` are morphisms out of
 `𝒪_{Λ_h X}` into `N`. -/
 def relocalizeUnitHomEquiv (N : Modules.{u, u} B S' hS' _ hX') :
-    (unitModule B S hS X.2 ⟶ (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) ≃
+    (unitModule B S hS X.property ⟶ (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) ≃
       (unitModule B S' hS' hX' ⟶ N) :=
   ((relocalizeModulesEquiv B S S' hS hS' h X hX').fullyFaithfulFunctor.homEquiv
     (X := unitModule B S' hS' hX') (Y := N)).symm
@@ -154,35 +161,35 @@ variable {f f'} in
 multiplication by the corresponding global function of `X`, when the two pullbacks agree on the
 charts of `X`. -/
 theorem relocalizeModulesEquiv_functor_map_unitModuleMul
-    (hcompat : ∀ (r : baseRing B S hS T) (V : SmallEtale B S hS X.1),
-      (globalFunctionsOfMap f' r).1
-          (op ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor.obj V)) =
-        (globalFunctionsOfMap f r).1 (op V))
+    (hcompat : ∀ (r : baseRing B S hS T) (V : SmallEtale B S hS X.obj),
+      (globalFunctionsOfMap f' r).val
+          (op ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.obj).functor.obj V)) =
+        (globalFunctionsOfMap f r).val (op V))
     (r : baseRing B S hS T) :
     (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.map
         (unitModuleMul B S' hS' _ (globalFunctionsOfMap f' r)) =
       unitModuleMul B S hS X (globalFunctionsOfMap f r) := by
-  refine (SheafOfModules.unitHomEquiv (unitModule B S hS X.2)).injective ?_
+  refine (SheafOfModules.unitHomEquiv (unitModule B S hS X.property)).injective ?_
   refine Subtype.ext (funext fun V => ?_)
   have h₁ := unitModuleMul_val_app_one B S' hS'
-    (⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩ : AlgebraicSpaces B S' hS')
+    (⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩ : AlgebraicSpaces B S' hS')
     (globalFunctionsOfMap f' r)
-    ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor.obj V.unop)
+    ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.obj).functor.obj V.unop)
   have h₂ := unitModuleMul_val_app_one B S hS X (globalFunctionsOfMap f r) V.unop
   exact h₁.trans ((hcompat r V.unop).trans h₂.symm)
 
 variable {f f'}
-variable (hcompat : ∀ (r : baseRing B S hS T) (V : SmallEtale B S hS X.1),
-      (globalFunctionsOfMap f' r).1
-          (op ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor.obj V)) =
-        (globalFunctionsOfMap f r).1 (op V))
+variable (hcompat : ∀ (r : baseRing B S hS T) (V : SmallEtale B S hS X.obj),
+      (globalFunctionsOfMap f' r).val
+          (op ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.obj).functor.obj V)) =
+        (globalFunctionsOfMap f r).val (op V))
 
 /-- The comparison of global sections underlying `relocalizeGlobalSectionsIso`. -/
 def relocalizeSectionsEquiv (N : Modules.{u, u} B S' hS' _ hX') :
     (baseRingGlobalSectionsModule B S hS X (baseRingHomOfMap f)).obj
         ((relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) ≃
       (baseRingGlobalSectionsModule B S' hS'
-        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩ : AlgebraicSpaces B S' hS')
+        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩ : AlgebraicSpaces B S' hS')
         (baseRingHomOfMap f')).obj N :=
   ((modelSectionsHomEquiv B S hS X (baseRingHomOfMap f) _).trans
     (relocalizeUnitHomEquiv B S S' hS hS' h X hX' N)).trans
@@ -190,7 +197,8 @@ def relocalizeSectionsEquiv (N : Modules.{u, u} B S' hS' _ hX') :
 
 /-- `relocalizeUnitHomEquiv` is inverse to restriction. -/
 theorem relocalizeUnitHomEquiv_map (N : Modules.{u, u} B S' hS' _ hX')
-    (a : unitModule B S hS X.2 ⟶ (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) :
+    (a : unitModule B S hS X.property ⟶
+        (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) :
     (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.map
       (relocalizeUnitHomEquiv B S S' hS hS' h X hX' N a) = a :=
   ((relocalizeModulesEquiv B S S' hS hS' h X hX').fullyFaithfulFunctor.homEquiv
@@ -198,7 +206,8 @@ theorem relocalizeUnitHomEquiv_map (N : Modules.{u, u} B S' hS' _ hX')
 
 /-- `relocalizeUnitHomEquiv` is additive. -/
 theorem relocalizeUnitHomEquiv_add (N : Modules.{u, u} B S' hS' _ hX')
-    (a b : unitModule B S hS X.2 ⟶ (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) :
+    (a b : unitModule B S hS X.property ⟶
+        (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) :
     relocalizeUnitHomEquiv B S S' hS hS' h X hX' N (a + b) =
       relocalizeUnitHomEquiv B S S' hS hS' h X hX' N a +
         relocalizeUnitHomEquiv B S S' hS hS' h X hX' N b :=
@@ -208,7 +217,8 @@ theorem relocalizeUnitHomEquiv_add (N : Modules.{u, u} B S' hS' _ hX')
 /-- `relocalizeUnitHomEquiv` commutes with precomposition by an endomorphism of the unit. -/
 theorem relocalizeUnitHomEquiv_comp (N : Modules.{u, u} B S' hS' _ hX')
     (a : unitModule B S' hS' hX' ⟶ unitModule B S' hS' hX')
-    (b : unitModule B S hS X.2 ⟶ (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) :
+    (b : unitModule B S hS X.property ⟶
+        (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) :
     relocalizeUnitHomEquiv B S S' hS hS' h X hX' N
         ((relocalizeModulesEquiv B S S' hS hS' h X hX').functor.map a ≫ b) =
       a ≫ relocalizeUnitHomEquiv B S S' hS hS' h X hX' N b :=
@@ -217,7 +227,8 @@ theorem relocalizeUnitHomEquiv_comp (N : Modules.{u, u} B S' hS' _ hX')
 
 /-- `relocalizeUnitHomEquiv` is natural in the module. -/
 theorem relocalizeUnitHomEquiv_naturality {N N' : Modules.{u, u} B S' hS' _ hX'} (g : N ⟶ N')
-    (b : unitModule B S hS X.2 ⟶ (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) :
+    (b : unitModule B S hS X.property ⟶
+        (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) :
     relocalizeUnitHomEquiv B S S' hS hS' h X hX' N'
         (b ≫ (relocalizeModulesEquiv B S S' hS hS' h X hX').functor.map g) =
       relocalizeUnitHomEquiv B S S' hS hS' h X hX' N b ≫ g :=
@@ -230,7 +241,7 @@ def relocalizeSectionsLinearEquiv (N : Modules.{u, u} B S' hS' _ hX') :
     (baseRingGlobalSectionsModule B S hS X (baseRingHomOfMap f)).obj
         ((relocalizeModulesEquiv B S S' hS hS' h X hX').functor.obj N) ≃ₗ[baseRing B S hS T]
       (baseRingGlobalSectionsModule B S' hS'
-        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩ : AlgebraicSpaces B S' hS')
+        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩ : AlgebraicSpaces B S' hS')
         (baseRingHomOfMap f')).obj N where
   toEquiv := relocalizeSectionsEquiv B S S' hS hS' h X hX' N
   map_add' a b := by
@@ -268,7 +279,7 @@ def relocalizeGlobalSectionsIso :
     (relocalizeModulesEquiv B S S' hS hS' h X hX').functor ⋙
         baseRingGlobalSectionsModule B S hS X (baseRingHomOfMap f) ≅
       baseRingGlobalSectionsModule B S' hS'
-        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩ : AlgebraicSpaces B S' hS')
+        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩ : AlgebraicSpaces B S' hS')
         (baseRingHomOfMap f') :=
   NatIso.ofComponents
     (fun N => (relocalizeSectionsLinearEquiv B S S' hS hS' h X hX' hcompat N).toModuleIso)
@@ -292,8 +303,8 @@ attribute [local instance] hasCoproducts_derivedCategory_modules
 
 variable {Y : AlgebraicSpaces B S' hS'} {R : Type u} [CommRing R]
   (ψ : R →+* modelGlobalFunctions B S' hS' Y)
-  (e : (spacesEtaleModelRingedTopos B S' hS' Y).Modules ≌ Modules.{u, u} B S hS X.1 X.2)
-  [e.inverse.Additive] (Γ : Modules.{u, u} B S hS X.1 X.2 ⥤ ModuleCat.{u} R) [Γ.Additive]
+  (e : (spacesEtaleModelRingedTopos B S' hS' Y).Modules ≌ Modules.{u, u} B S hS X.obj X.property)
+  [e.inverse.Additive] (Γ : Modules.{u, u} B S hS X.obj X.property ⥤ ModuleCat.{u} R) [Γ.Additive]
   (ι : e.inverse ⋙ (spacesEtaleModelToBaseRing B S' hS' Y ψ).pushforwardTopos ⋙
       (baseRingPointModulesEquiv (R := R)).functor ≅ Γ)
   (Rf : DerivedCategory (spacesEtaleModelRingedTopos B S' hS' Y).Modules ⥤
@@ -328,7 +339,8 @@ variable [Rf.IsRightDerivedFunctor αf (HomotopyCategory.quasiIso
 
 include ι αf in
 /-- The transported unit is invertible at every K-injective complex. -/
-theorem isIso_equivalenceTransportUnit_app (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+theorem isIso_equivalenceTransportUnit_app (I : CochainComplex
+    (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hI : I.IsKInjective) :
     IsIso ((equivalenceTransportUnit B S S' hS hS' X (ψ := ψ) (e := e) (Γ := Γ) (ι := ι) (Rf := Rf)
         (αf := αf)).app
@@ -362,9 +374,9 @@ theorem isRightDerivedFunctor_equivalenceTransport :
         Rf ⋙ (baseRingPointModulesEquiv (R := R)).functor.mapDerivedCategory)
       (equivalenceTransportUnit B S S' hS hS' X (ψ := ψ) (e := e) (Γ := Γ) (ι := ι) (Rf := Rf)
         (αf := αf))
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) := by
-  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
-    isGrothendieckAbelian_modules B S hS X.1 X.2
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) := by
+  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
+    isGrothendieckAbelian_modules B S hS X.obj X.property
   exact Stacks.Cohomology.UnboundedComplexes.isRightDerivedFunctor_of_isIso_app_isKInjective
     _ DerivedCategory.Qh _ _ fun I hI ↦ isIso_equivalenceTransportUnit_app B S S' hS hS' X
       (ψ := ψ) (e := e) (Γ := Γ) (ι := ι) (Rf := Rf) (αf := αf) I hI
@@ -377,13 +389,17 @@ section Invariance
 
 attribute [local instance] hasCoproducts_derivedCategory_modules
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 variable {T : BigFppfOver B S hS} {f : X ⟶ schemeSpace T}
-  {f' : (⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩ : AlgebraicSpaces B S' hS') ⟶
+  {f' : (⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩ : AlgebraicSpaces B S' hS') ⟶
     schemeSpace ((Over.map h).obj T)}
-  (hcompat : ∀ (r : baseRing B S hS T) (V : SmallEtale B S hS X.1),
-      (globalFunctionsOfMap f' r).1
-          (op ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor.obj V)) =
-        (globalFunctionsOfMap f r).1 (op V))
+  (hcompat : ∀ (r : baseRing B S hS T) (V : SmallEtale B S hS X.obj),
+      (globalFunctionsOfMap f' r).val
+          (op ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.obj).functor.obj V)) =
+        (globalFunctionsOfMap f r).val (op V))
 
 include hcompat in
 /-- **Pseudo-coherence of `RΓ(X, E)` does not see the base scheme.** Let `f : X ⟶ T` and
@@ -400,27 +416,27 @@ Both `Rf_*` and `Rf'_*`, read through the identifications of the module categori
 correspond (`AlgebraicGeometry.Space.isPerfect_relocalizeModulesEquiv_inverse`). -/
 theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_relocalize
     (H : ∀ E' : DerivedCategory (spacesEtaleModelRingedTopos B S' hS'
-        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩ :
+        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩ :
           AlgebraicSpaces B S' hS')).Modules,
-      (spacesEtaleModelRingedTopos B S' hS' _).toRingedSite.IsPerfect E' →
+      (spacesEtaleModelRingedTopos B S' hS' _).IsPerfect E' →
       StacksDraft.PseudoCoherence.IsPseudoCoherent
         ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj
           ((derivedPushforward (spacesEtaleModelToBaseRing B S' hS' _ (baseRingHomOfMap f'))).obj
             E')))
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj
         ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj
           E)) := by
-  let X' : AlgebraicSpaces B S' hS' := ⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩
+  let X' : AlgebraicSpaces B S' hS' := ⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩
   let Ee := spacesEtaleModelModulesEquiv B S hS X
   let Ee' := spacesEtaleModelModulesEquiv B S' hS' X'
   let ρ := relocalizeModulesEquiv B S S' hS hS' h X hX'
   let e := Ee'.trans ρ
   let P := (baseRingPointModulesEquiv (R := baseRing B S hS T)).functor
-  have hgr := isGrothendieckAbelian_modules B S hS X.1 X.2
-  have := enoughInjectives_modules B S hS X.1 X.2
+  have hgr := isGrothendieckAbelian_modules B S hS X.obj X.property
+  have := enoughInjectives_modules B S hS X.obj X.property
   have : e.inverse.Additive := (exact_functor_of_equivalence e.symm).1
   have : (baseRingGlobalSectionsModule B S hS X (baseRingHomOfMap f)).Additive :=
     (baseRingTensorModuleAdjunction B S hS X (baseRingHomOfMap f)).right_adjoint_additive
@@ -449,10 +465,10 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_relocalize
       (Γ := baseRingGlobalSectionsModule B S hS X (baseRingHomOfMap f)) (ι := ι) (Rf := _)
       (αf := Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.derivedPushforwardUnit
         (spacesEtaleModelToBaseRing B S' hS' X' (baseRingHomOfMap f'))))
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))
   let K := Ee.functor.mapDerivedCategory.obj E
   have hK := isPerfect_spacesEtaleModelModulesEquiv_functor B S hS X E hE
-  have hK' : (spacesEtaleModelRingedTopos B S' hS' X').toRingedSite.IsPerfect
+  have hK' : (spacesEtaleModelRingedTopos B S' hS' X').IsPerfect
       (e.inverse.mapDerivedCategory.obj K) := by
     have : PreservesFiniteLimits ρ.inverse := (exact_functor_of_equivalence ρ.symm).2.1
     have : PreservesFiniteColimits ρ.inverse := (exact_functor_of_equivalence ρ.symm).2.2

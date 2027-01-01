@@ -175,7 +175,7 @@ theorem liftDiffDerivation_spec_restrict_chart [LocallyOfFinitePresentation f]
     exact hb₁'' (Set.mem_univ _)
   have hV'' : (⊤ : ((T'.basicOpen c' : T'.Opens) : Scheme.{u}).Opens)
       ≤ ((T'.basicOpen c').ι ≫ h) ⁻¹ᵁ V := fun x _ ↦
-    hV' (Set.mem_univ (⟨x.1, hcc' x.2⟩ : ((T'.basicOpen c : T'.Opens) : Scheme.{u})))
+    hV' (Set.mem_univ (⟨x.val, hcc' x.property⟩ : ((T'.basicOpen c : T'.Opens) : Scheme.{u})))
   let := algebraAppLE f hWV
   let := algebraAppLE f hW₂V₂
   let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
@@ -244,7 +244,7 @@ theorem isScalarTower_moduleOfAppLE_topIso (hUW : U ≤ a ⁻¹ᵁ W)
   let := moduleOfTopIso U M
   let := moduleOfAppLE (U.ι ≫ a) hUW' M
   refine IsScalarTower.of_algebraMap_smul fun r m ↦ ?_
-  show U.topIso.inv.hom ((a.appLE W U hUW).hom r) • m
+  change U.topIso.inv.hom ((a.appLE W U hUW).hom r) • m
     = ((U.ι ≫ a).appLE W (⊤ : (U : Scheme.{u}).Opens) hUW').hom r • m
   rw [← CommRingCat.comp_apply, appLE_comp_topIso_inv a U hUW hUW']
 

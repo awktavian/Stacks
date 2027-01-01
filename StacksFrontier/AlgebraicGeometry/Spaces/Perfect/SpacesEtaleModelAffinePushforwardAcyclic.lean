@@ -37,6 +37,11 @@ whose base changes along `g` are affine étale scheme charts of `X`; the coverin
 * [Stacks Project, Tag 0CTM](https://stacks.math.columbia.edu/tag/0CTM)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -46,9 +51,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -112,19 +114,19 @@ variable (X) in
 /-- The `𝒪_X`-modules at the universe of the structure rings have enough injectives
 (`AlgebraicGeometry.Space.enoughInjectives_modules`, as a local instance). -/
 local instance (priority := 5000) enoughInjectives_modules_smallEtale :
-    EnoughInjectives (Modules.{u, u} B S hS X.1 X.2) :=
-  enoughInjectives_modules B S hS X.1 X.2
+    EnoughInjectives (Modules.{u, u} B S hS X.obj X.property) :=
+  enoughInjectives_modules B S hS X.obj X.property
 
 /-- **Sections of a module on the spaces-étale model over an étale scheme chart are the sections
 of the corresponding `𝒪_X`-module.** -/
-def abSectionsSpacesEtaleModelIso (U : SmallEtale B S hS X.1) :
+def abSectionsSpacesEtaleModelIso (U : SmallEtale B S hS X.obj) :
     abSections (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelRingedTopos B S hS X).O)
         ((equivSmallModel.{u} (SpacesEtale B S hS X)).functor.obj
           ((comparisonFunctor B S hS X).obj U)) ≅
       (spacesEtaleModelModulesEquiv B S hS X).functor ⋙ abSections _ U :=
   let ex := smallEtaleModelEquiv B S hS X
   let D := smallEtaleModelModulesEquiv B S hS X
-  let F₁ := Stacks.DenseSubsiteModules.moduleRestriction.{u} (smallEtaleModelTopology B S hS X.1)
+  let F₁ := Stacks.DenseSubsiteModules.moduleRestriction.{u} (smallEtaleModelTopology B S hS X.obj)
     (smallModelTopology B S hS X) (spacesEtaleModelComparison B S hS X)
     (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X))
   let F₂ := SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS X).inv
@@ -132,7 +134,7 @@ def abSectionsSpacesEtaleModelIso (U : SmallEtale B S hS X.1) :
       ((comparisonFunctor B S hS X).mapIso (ex.unitIso.app U))) ≪≫
     (abSectionsModuleRestrictionIso
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X))
-      (smallEtaleModelTopology B S hS X.1) (spacesEtaleModelComparison B S hS X)
+      (smallEtaleModelTopology B S hS X.obj) (spacesEtaleModelComparison B S hS X)
       (ex.functor.obj U)).symm ≪≫
     Functor.isoWhiskerLeft F₁ (abSectionsRestrictScalarsIso _
       (spacesEtaleModelRingRestrictionIso B S hS X).inv (ex.functor.obj U)).symm ≪≫
@@ -143,7 +145,7 @@ def abSectionsSpacesEtaleModelIso (U : SmallEtale B S hS X.1) :
     (Functor.associator (F₁ ⋙ F₂) D.inverse _).symm ≪≫
     Functor.isoWhiskerLeft (spacesEtaleModelModulesEquiv B S hS X).functor
       (abSectionsModuleRestrictionIso (structureRingSheaf B S hS X)
-        (smallEtaleModelTopology B S hS X.1) ex.inverse (ex.functor.obj U) ≪≫
+        (smallEtaleModelTopology B S hS X.obj) ex.inverse (ex.functor.obj U) ≪≫
         abSectionsIsoOfIso _ (ex.unitIso.app U).symm)
 
 variable (X) in
@@ -166,8 +168,8 @@ injectives, and on the `𝒪_X`-modules the vanishing is
 theorem isZero_rightDerived_evaluation_spacesEtaleModel_of_isAffineChart
     (N : (spacesEtaleModelRingedTopos B S hS X).Modules)
     (hN : ((spacesEtaleModelModulesEquiv B S hS X).functor.obj N).IsQuasicoherentOnSite)
-    (W : SmallModel.{u} (SpacesEtale B S hS X)) (U : SmallEtale B S hS X.1)
-    (hU : IsAffineChart B S hS X.1 U)
+    (W : SmallModel.{u} (SpacesEtale B S hS X)) (U : SmallEtale B S hS X.obj)
+    (hU : IsAffineChart B S hS X.obj U)
     (i : W ≅ (equivSmallModel.{u} (SpacesEtale B S hS X)).functor.obj
       ((comparisonFunctor B S hS X).obj U)) (p : ℕ) (hp : 0 < p) :
     IsZero (((SheafOfModules.evaluation.{u}
@@ -176,10 +178,10 @@ theorem isZero_rightDerived_evaluation_spacesEtaleModel_of_isAffineChart
   let Rm := Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelRingedTopos B S hS X).O
   let e := spacesEtaleModelModulesEquiv B S hS X
   let M := e.functor.obj N
-  let Rs := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O
+  let Rs := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O
   have h₁ : IsZero (((abSections Rs U).rightDerived p).obj M) :=
     IsZero.of_iso ((forget₂ (ModuleCat.{u} (Rs.obj.obj (op U))) AddCommGrpCat.{u}).map_isZero
-        (isZero_rightDerived_evaluation_of_isAffineChart B S hS X.1 X.2 M hN U hU p hp))
+        (isZero_rightDerived_evaluation_of_isAffineChart B S hS X.obj X.property M hN U hU p hp))
       ((Functor.rightDerivedIsoOfNatIso (evaluationForgetIso Rs U).symm p).app M ≪≫
         (Functor.rightDerivedCompIso (SheafOfModules.evaluation.{u} Rs (op U))
           (forget₂ (ModuleCat.{u} (Rs.obj.obj (op U))) AddCommGrpCat.{u}) p).app M)
@@ -195,7 +197,7 @@ theorem isZero_rightDerived_evaluation_spacesEtaleModel_of_isAffineChart
         (Functor.rightDerivedIsoOfNatIso (abSectionsIsoOfIso Rm i) p).app N ≪≫ (ε.app N).symm)))
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 
 variable (X) in
 /-- The spaces-étale model is essentially small at universe `u`. -/
@@ -228,7 +230,7 @@ theorem rightAcyclic_spacesEtaleModelHom_pushforwardTopos_of_isAffineHom
   have hr := relativelyRepresentable_of_isAffineHom B S hS g hg
   let Ey := equivSmallModel.{u} (SpacesEtale B S hS Y)
   let c' := comparisonFunctor B S hS Y ⋙ Ey.functor
-  have : c'.IsDenseSubsite (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS Y) :=
+  have : c'.IsDenseSubsite (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS Y) :=
     Functor.isDenseSubsite_comp _ (SpacesEtale.topology B S hS Y) _ _ _
   have key : ∀ p : ℕ, 0 < p → ∀ V : SmallModel.{u} (SpacesEtale B S hS Y), ∃ R : Presieve V,
       Sieve.generate R ∈ smallModelTopology B S hS Y V ∧ ∀ ⦃W⦄ (k : W ⟶ V), R k →
@@ -237,8 +239,8 @@ theorem rightAcyclic_spacesEtaleModelHom_pushforwardTopos_of_isAffineHom
           (op ((spacesEtaleModelHom B S hS g).u.obj W))).rightDerived p).obj N) := by
     intro p hp V
     refine ⟨_, generate_mem_of_hasEnoughObjects_of_isDenseSubsite
-      (smallModelTopology B S hS Y) c' (IsAffineChart B S hS Y.1)
-      (hasEnoughObjects_isAffineChart B S hS Y.1) V, ?_⟩
+      (smallModelTopology B S hS Y) c' (IsAffineChart B S hS Y.obj)
+      (hasEnoughObjects_isAffineChart B S hS Y.obj) V, ?_⟩
     rintro W k ⟨U, hU, ⟨iW⟩⟩
     exact isZero_rightDerived_evaluation_spacesEtaleModel_of_isAffineChart B S hS N hN _
       ((smallBaseChange B S hS g hr).obj U)

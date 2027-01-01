@@ -39,6 +39,10 @@ computing the left Kan extension along base change are filtered (base change is 
 flat), and the tensor product of abelian groups commutes with colimits in each variable.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Functor.LaxMonoidal Functor.OplaxMonoidal
@@ -174,7 +178,8 @@ is a monoidal natural isomorphism**, for the monoidal structures
 `etaleAbelianInverseImageMonoidal` and the composite monoidal structure on `g⁻¹ ⋙ f⁻¹`. -/
 instance isMonoidal_etaleAbelianInverseImageCompIso'_hom (f : X ⟶ Y) (g : Y ⟶ Z) (fg : X ⟶ Z)
     (hfg : fg = f ≫ g) :
-    NatTrans.IsMonoidal (etaleAbelianInverseImageCompIso'.{u, v} f g fg hfg).hom := by
+    NatTrans.IsMonoidal (etaleAbelianInverseImageCompIso'.{u, v} f g fg hfg).hom :=
+  by
   have : NatTrans.IsMonoidal
       (Adjunction.leftAdjointCompIso (etaleAbelianInverseImageDirectImageAdj.{u, v} g)
         (etaleAbelianInverseImageDirectImageAdj.{u, v} f)

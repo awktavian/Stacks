@@ -63,11 +63,11 @@ variable {X Y : Scheme.{u}}
 morphism agree. -/
 private lemma appLE_comp_evaluation (f : X ⟶ Y) {U : Y.Opens} {V : X.Opens}
     (h : V ≤ f ⁻¹ᵁ U) (x : V) :
-    f.appLE U V h ≫ X.evaluation V x x.2 =
-      Y.evaluation U (f x) (h x.2) ≫ f.residueFieldMap x := by
+    f.appLE U V h ≫ X.evaluation V x x.property =
+      Y.evaluation U (f x) (h x.property) ≫ f.residueFieldMap x := by
   simp only [Scheme.evaluation, Scheme.Hom.appLE, Category.assoc,
     TopCat.Presheaf.germ_res_assoc, Scheme.residue_residueFieldMap]
-  exact (f.germ_stalkMap_assoc U x (h x.2) (X.residue x)).symm
+  exact (f.germ_stalkMap_assoc U x (h x.property) (X.residue x)).symm
 
 /-- **Residue fields in codimension one.** If `f` is quasi-finite at a generalization `ν` of `η`
 and the local ring of the target at `f η` is Noetherian of Krull dimension at most one, then the
@@ -87,8 +87,8 @@ public theorem finite_residueField_of_quasiFiniteAt_specializes
   obtain ⟨_, ⟨U : Y.Opens, hU, rfl⟩, hfη, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f η)) isOpen_univ
   obtain ⟨_, ⟨V : X.Opens, hV, rfl⟩, hηV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hfη (f ⁻¹ᵁ U).2
-  have hνV : ν ∈ V := hνη.mem_open V.2 hηV
+    X.isBasis_affineOpens.exists_subset_of_mem_open hfη (f ⁻¹ᵁ U).is_open'
+  have hνV : ν ∈ V := hνη.mem_open V.is_open' hηV
   let algSR : Algebra Γ(Y, U) Γ(X, V) := (f.appLE U V hVU).hom.toAlgebra
   set P : Ideal Γ(X, V) := (hV.primeIdealOf ⟨η, hηV⟩).asIdeal
   set Q : Ideal Γ(Y, U) := (hU.primeIdealOf ⟨f η, hVU hηV⟩).asIdeal
@@ -115,7 +115,6 @@ public theorem finite_residueField_of_quasiFiniteAt_specializes
   let A := Localization.AtPrime Q
   let B := Localization.AtPrime P
   let algAB : Algebra A B := Localization.AtPrime.algebraOfLiesOver Q P
-  have hliesAlg : Localization.AtPrime.IsLiesOverAlgebra Q P := ⟨rfl⟩
   have hlocalhom : IsLocalHom (algebraMap A B) := by infer_instance
   -- `A` is the stalk of `Y` at `f η`
   let algsec : Algebra Γ(Y, U) (Y.presheaf.stalk (f η)) :=
@@ -208,7 +207,7 @@ public theorem topologicalKrullDimAt_fiber_eq_zero_of_ringKrullDim_stalk_le_one
       ⟨irreducibleComponent z, irreducibleComponent_mem_irreducibleComponents z⟩
     refine ⟨genericPoints.ofComponent Z,
       (genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent,
-      hqf _ (genericPoints.ofComponent Z).2 ?_⟩
+      hqf _ (genericPoints.ofComponent Z).property ?_⟩
     rw [(genericPoints.isGenericPoint_ofComponent Z).def]
     exact closure_minimal (Set.singleton_subset_iff.mpr mem_irreducibleComponent)
       isClosed_irreducibleComponent hz
@@ -216,7 +215,7 @@ public theorem topologicalKrullDimAt_fiber_eq_zero_of_ringKrullDim_stalk_le_one
   refine le_antisymm ?_ ?_
   · -- the local dimension of the fibre is the largest dimension of a component through the point
     have hft : LocallyOfFiniteType (f.fiberToSpecResidueField (f x)) := by
-      show LocallyOfFiniteType (Limits.pullback.snd f (Y.fromSpecResidueField (f x)))
+      change LocallyOfFiniteType (Limits.pullback.snd f (Y.fromSpecResidueField (f x)))
       infer_instance
     rw [topologicalKrullDimAt_eq_iSup_irreducibleComponents (Y.residueField (f x))
       (f.fiber (f x)) (f.fiberToSpecResidueField (f x)) (f.asFiber x)]

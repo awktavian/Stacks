@@ -134,7 +134,9 @@ complex. -/
 noncomputable def sectionwiseUnit (i : ℤ) :
     sectionwiseCotangentModules J f i ⟶
       ((moduleSheafification J (B := B)).obj (sectionwiseCotangentModules J f i)).val :=
-  (PresheafOfModules.sheafificationAdjunction
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+  (PresheafOfModules.sheafificationAdjunction.{max u v w}
     (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).unit.app
       (sectionwiseCotangentModules J f i)
 
@@ -144,7 +146,9 @@ theorem sectionwiseUnit_naturality {i j : ℤ}
     (g : sectionwiseCotangentModules J f i ⟶ sectionwiseCotangentModules J f j) :
     sectionwiseUnit J f i ≫ ((moduleSheafification J (B := B)).map g).val =
       g ≫ sectionwiseUnit J f j :=
-  ((PresheafOfModules.sheafificationAdjunction
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+  ((PresheafOfModules.sheafificationAdjunction.{max u v w}
     (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).unit.naturality g).symm
 
 /-- The derivation corresponding to a map `k` out of the sheafification sends a section `p` to the
@@ -155,8 +159,10 @@ theorem sheafifiedSectionwiseModulesHomEquiv_unit_d (n : ℕ) (M : targetModules
     (sheafifiedSectionwiseModulesHomEquiv J f n M k).d p =
       k.val.app U ((sectionwiseUnit J f (-(n : ℤ))).app U
         (sectionwiseDifferential J f n U p)) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   congrArg (fun φ => (φ.app U).hom (sectionwiseDifferential J f n U p))
-    ((PresheafOfModules.sheafificationAdjunction
+    ((PresheafOfModules.sheafificationAdjunction.{max u v w}
       (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).homEquiv_unit (f := k))
 
 /-- The comparison of the degree-`-n` terms, as a map to the cotangent complex. -/
@@ -210,6 +216,8 @@ with the cotangent complex of `A ⟶ B`. -/
 noncomputable def sectionwiseComplexDegreeIso (i : ℤ) :
     (moduleSheafification J (B := B)).obj (sectionwiseCotangentModules J f i) ≅
       (cotangentComplex J f).X i :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   if hi : 0 < i then
     ((moduleSheafification J (B := B)).map_isZero
       (sectionwiseCotangentModules_isZero_pos J f i hi)).iso
@@ -231,7 +239,7 @@ theorem sectionwiseComplexDegreeIso_neg (n : ℕ) :
   | succ n =>
     dsimp only [sectionwiseComplexDegreeIso]
     rw [dite_eq_right (show ¬0 < -((n + 1 : ℕ) : ℤ) by omega)]
-    show Iso.refl _ ≪≫ sectionwiseDegreeComparisonIso J f (n + 1) ≪≫ Iso.refl _ = _
+    change Iso.refl _ ≪≫ sectionwiseDegreeComparisonIso J f (n + 1) ≪≫ Iso.refl _ = _
     simp only [Iso.refl_trans, Iso.trans_refl]
 
 end CategoryTheory.Sheaf

@@ -42,6 +42,8 @@ divisor identifies the latter with the direct image of `𝒪_{U'}`.
 * [Stacks Project, Tag 0864](https://stacks.math.columbia.edu/tag/0864)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -60,22 +62,22 @@ in `C`, the composite `U' ⟶ U ×_{B'} B'' ⟶ B' ×_{B'} B''` of the inclusion
 transform of `U` with the base change of `f` is finite locally free of rank `k`. -/
 theorem isFiniteLocallyFreeOfRank_strictTransform_of_fittingIdeal
     {Bsp U Bsp' : AlgebraicSpaces B S hS} (f : U ⟶ Bsp) (hf : IsAffineHom B S hS f.hom) (k : ℕ)
-    (Z : ClosedSubspaces B S hS Bsp.1)
+    (Z : ClosedSubspaces B S hS Bsp.obj)
     (hZ : definingIdealSheaf B S hS Bsp Z =
-      fittingIdeal B S hS Bsp.1 Bsp.2 (pushforwardStructureModule B S hS f) k)
+      fittingIdeal B S hS Bsp.obj Bsp.property (pushforwardStructureModule B S hS f) k)
     {b : Bsp' ⟶ Bsp} (hb : IsBlowupAlong B S hS Z b)
     (hFqc : (pushforwardStructureModule B S hS f).IsQuasicoherentOnSite)
-    (hFfin : ∀ W : SmallEtale B S hS Bsp.1,
-      IsAffine ((SmallEtale.toOver B S hS Bsp.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS Bsp.1 Bsp.2 W)
+    (hFfin : ∀ W : SmallEtale B S hS Bsp.obj,
+      IsAffine ((SmallEtale.toOver B S hS Bsp.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS Bsp.obj Bsp.property W)
           ((pushforwardStructureModule B S hS f).val.obj (Opposite.op W)))
     (h : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite B S hS (openComplementSpace B S hS Bsp Z).1
-        (openComplementSpace B S hS Bsp Z).2)
+      (smallEtaleRingedSite B S hS (openComplementSpace B S hS Bsp Z).obj
+        (openComplementSpace B S hS Bsp Z).property)
       ((modulePullback B S hS (openComplementHom B S hS Bsp Z)).obj
         (pushforwardStructureModule B S hS f)) k) :
     IsFiniteLocallyFreeOfRank B S hS
-      (strictTransformSpaceι B S hS (f ≫ 𝟙 Bsp) b (preimageClosedSubspace b Z).1 ≫
+      (strictTransformSpaceι B S hS (f ≫ 𝟙 Bsp) b (preimageClosedSubspace b Z).val ≫
         strictTransformPullbackMap B S hS f (𝟙 Bsp) b) k := by
   set F := pushforwardStructureModule B S hS f with hFdef
   -- Stacks 0D0Q: the strict transform of `F` has rank `k`
@@ -89,7 +91,7 @@ theorem isFiniteLocallyFreeOfRank_strictTransform_of_fittingIdeal
   obtain ⟨e₂, -⟩ := exists_strictTransformSheafIso_modulePushforward_strictTransformSpace B S hS
     (f ≫ 𝟙 Bsp) b Z hb (SheafOfModules.unit (structureRingSheaf B S hS U))
   -- that relative strict transform is `𝒪_{U'}`: the exceptional divisor of `U' ⟶ U` is Cartier
-  set ι := strictTransformSpaceι B S hS (f ≫ 𝟙 Bsp) b (preimageClosedSubspace b Z).1 with hι
+  set ι := strictTransformSpaceι B S hS (f ≫ 𝟙 Bsp) b (preimageClosedSubspace b Z).val with hι
   set b'' := ι ≫ strictTransformPullbackToSource B S hS (f ≫ 𝟙 Bsp) b with hb''
   have hbl := isBlowupAlong_strictTransform B S hS (f ≫ 𝟙 Bsp) b Z hb
   have hD := isEffectiveCartierDivisor_exceptionalDivisor hbl
@@ -99,7 +101,7 @@ theorem isFiniteLocallyFreeOfRank_strictTransform_of_fittingIdeal
   have hzero := supportedSectionsSubmodule_ι_eq_zero_of_hasNoSectionsSupportedIn B S hS _ _ _ hno
   have : IsIso (cokernel.π (supportedSectionsSubmodule B S hS _ _
       (subspacePointSet B S hS _
-        (preimageClosedSubspace b'' (preimageClosedSubspace (f ≫ 𝟙 Bsp) Z)).1)
+        (preimageClosedSubspace b'' (preimageClosedSubspace (f ≫ 𝟙 Bsp) Z)).val)
       ((modulePullback B S hS b'').obj
         (SheafOfModules.unit (structureRingSheaf B S hS U)))).ι) :=
     cokernel.π_of_zero hzero
@@ -107,12 +109,12 @@ theorem isFiniteLocallyFreeOfRank_strictTransform_of_fittingIdeal
       (preimageClosedSubspace b'' (preimageClosedSubspace (f ≫ 𝟙 Bsp) Z))
       (SheafOfModules.unit (structureRingSheaf B S hS U)) ≅
       SheafOfModules.unit (structureRingSheaf B S hS (strictTransformSpace B S hS (f ≫ 𝟙 Bsp) b
-        (preimageClosedSubspace b Z).1)) :=
+        (preimageClosedSubspace b Z).val)) :=
     (asIso (cokernel.π _)).symm ≪≫ modulePullbackUnitIso B S hS b''
   -- the direct image of `𝒪_{U'}` to `B' ×_{B'} B''`
   set g' := strictTransformPullbackMap B S hS f (𝟙 Bsp) b with hg'
   let e : pushforwardStructureModule B S hS (ι ≫ g') ≅
-      strictTransformSheaf B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).1 F :=
+      strictTransformSheaf B S hS (𝟙 Bsp) b (preimageClosedSubspace b Z).val F :=
     ((modulePushforwardCompIso B S hS ι g').app _).symm ≪≫
       (modulePushforward B S hS g').mapIso
         (((modulePushforward B S hS ι).mapIso e₃.symm) ≪≫ e₂.symm) ≪≫ e₁

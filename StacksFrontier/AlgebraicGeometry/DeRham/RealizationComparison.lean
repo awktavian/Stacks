@@ -50,14 +50,6 @@ variable {C D : Type*} [Category* C] [Category* D] [HasZeroMorphisms C] [HasZero
   [HasZeroObject C] [HasZeroObject D] (F : C ⥤ D) [F.PreservesZeroMorphisms]
   (K : CochainComplex C ℤ) (p : ℤ)
 
-/-- A functor preserving zero morphisms carries a complex strictly supported in degrees `≥ p` to
-one strictly supported in degrees `≥ p`. -/
-instance isStrictlySupported_mapHomologicalComplex_stupidTrunc :
-    ((F.mapHomologicalComplex (up ℤ)).obj
-      (K.stupidTrunc (embeddingUpIntGE p))).IsStrictlySupported (embeddingUpIntGE p) :=
-  ⟨fun i' hi' => F.map_isZero
-    ((K.stupidTrunc (embeddingUpIntGE p)).isZero_X_of_isStrictlySupported _ i' hi')⟩
-
 /-- The comparison `F(σ^{≥p}K) ⟶ σ^{≥p}F(K)`: the image of the inclusion `σ^{≥p}K ⟶ K` factors
 through the brutal truncation of `F(K)`, its source being concentrated in degrees `≥ p`. -/
 noncomputable def mapStupidTruncGEComparison :
@@ -130,7 +122,7 @@ theorem stupidTruncMap_stupidTruncGEπ {C : Type*} [Category* C] [HasZeroMorphis
     stupidTruncMap φ (embeddingUpIntGE p) ≫ StacksDraft.StupidTruncation.stupidTruncGEπ L p =
       StacksDraft.StupidTruncation.stupidTruncGEπ K p ≫ (single C (up ℤ) p).map (φ.f p) := by
   apply to_single_hom_ext
-  have e := congrArg (fun ψ => ψ.f p) (stupidTruncMap_ιStupidTrunc (embeddingUpIntGE p) φ)
+  have e := congrArg (fun ψ => ψ.f p) (ιStupidTrunc_naturality φ (embeddingUpIntGE p))
   simp only [comp_f, StacksDraft.StupidTruncation.ιStupidTruncGE_f _ p p le_rfl] at e
   rw [comp_f, comp_f, StacksDraft.StupidTruncation.stupidTruncGEπ_f,
     StacksDraft.StupidTruncation.stupidTruncGEπ_f, ← Category.assoc, e, single_map_f_self,

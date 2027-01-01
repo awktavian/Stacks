@@ -185,7 +185,7 @@ end Stacks.SheafOfModules.MixedObjectUniverse
 
 namespace Stacks.SheafOfModules.SmallModelSite
 
-variable {X : RingedTopos.{m₁, o₁, u}} {Y : RingedTopos.{m₂, o₂, u}}
+variable {X : RingedSite.{o₁, m₁, u}} {Y : RingedSite.{o₂, m₂, u}}
   [EssentiallySmall.{u} X.C] [EssentiallySmall.{u} Y.C]
 
 /-- The functor underlying the morphism of the equi-universe models: the model equivalence of the

@@ -78,14 +78,16 @@ theorem isFiniteType_of_isFiniteType_pushforward' {X Y : Scheme.{u}} (f : X ⟶ 
     (h : ((Scheme.Modules.pushforward f).obj F).IsFiniteType) : F.IsFiniteType := by
   have := h
   refine isFiniteType_of_cover_isFiniteTildeOn F (fun V : Y.affineOpens => f ⁻¹ᵁ (V : Y.Opens))
-    (isOpenCover_preimage_affineOpens' f) (fun V => V.2.preimage f) fun V => ?_
-  refine isFiniteTildeOn_of_finite_specModule F _ (V.2.preimage f) ?_
+    (isOpenCover_preimage_affineOpens' f) (fun V => V.property.preimage f) fun V => ?_
+  refine isFiniteTildeOn_of_finite_specModule F _ (V.property.preimage f) ?_
   have h2 : Module.Finite Γ(Y, (V : Y.Opens))
       ((ModuleCat.restrictScalars (f.app (V : Y.Opens)).hom).obj
-        (specModule F (V.2.preimage f))) :=
+        (specModule F (V.property.preimage f))) :=
     have : Module.Finite Γ(Y, (V : Y.Opens))
-        (specModule ((Scheme.Modules.pushforward f).obj F) V.2) := finite_specModule _ V.2
-    Module.Finite.equiv (specModulePushforwardIso f F V.2 (V.2.preimage f)).toLinearEquiv
+        (specModule ((Scheme.Modules.pushforward f).obj F)
+            V.property) := finite_specModule _ V.property
+    Module.Finite.equiv (specModulePushforwardIso f F V.property
+        (V.property.preimage f)).toLinearEquiv
   exact finite_of_finite_restrictScalars _ _ h2
 
 end AlgebraicGeometry

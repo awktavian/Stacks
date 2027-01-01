@@ -102,10 +102,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Some point of the fibre of `f : X ⟶ Y` over a field-valued point `p` of `Y` lying above
 `x` is weakly associated to the restriction of `F` to that fibre. -/
-noncomputable def IsWeaklyAssociatedOnFibre (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (p : FieldValuedPoint B S hS Y.1) (x : points B S hS X.1) : Prop :=
-  ∃ θ : points B S hS (fibreAtFieldValuedPoint B S hS f p).1,
-    pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).1
+noncomputable def IsWeaklyAssociatedOnFibre (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (p : FieldValuedPoint B S hS Y.obj) (x : points B S hS X.obj) : Prop :=
+  ∃ θ : points B S hS (fibreAtFieldValuedPoint B S hS f p).obj,
+    pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).obj
         (fibreAtFieldValuedPointProjection B S hS f p).hom θ = x ∧
       IsWeaklyAssociatedPoint B S hS (fibreAtFieldValuedPoint B S hS f p)
         ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS f p)).obj F) θ
@@ -113,10 +113,10 @@ noncomputable def IsWeaklyAssociatedOnFibre (f : X ⟶ Y) (F : Modules.{u, u} B 
 /-- Every point of the fibre of `f : X ⟶ Y` over a field-valued point `p` of `Y` lying above
 `x` is weakly associated to the restriction of `F` to that fibre. -/
 noncomputable def IsWeaklyAssociatedOnFibreEvery (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (p : FieldValuedPoint B S hS Y.1)
-    (x : points B S hS X.1) : Prop :=
-  ∀ θ : points B S hS (fibreAtFieldValuedPoint B S hS f p).1,
-    pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).1
+    (F : Modules.{u, u} B S hS X.obj X.property) (p : FieldValuedPoint B S hS Y.obj)
+    (x : points B S hS X.obj) : Prop :=
+  ∀ θ : points B S hS (fibreAtFieldValuedPoint B S hS f p).obj,
+    pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).obj
         (fibreAtFieldValuedPointProjection B S hS f p).hom θ = x →
       IsWeaklyAssociatedPoint B S hS (fibreAtFieldValuedPoint B S hS f p)
         ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS f p)).obj F) θ
@@ -124,18 +124,18 @@ noncomputable def IsWeaklyAssociatedOnFibreEvery (f : X ⟶ Y)
 /-- The relative weak assassin is the some-point condition on the fibre over some field-valued
 representative of the image point. -/
 theorem isRelativeWeaklyAssociatedPoint_iff_exists (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (x : points B S hS X.1) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (x : points B S hS X.obj) :
     IsRelativeWeaklyAssociatedPoint B S hS f F x ↔
-      ∃ p : FieldValuedPoint B S hS Y.1,
-        p.class B S hS Y.1 = pointsMap B S hS X.1 f.hom x ∧
+      ∃ p : FieldValuedPoint B S hS Y.obj,
+        p.class B S hS Y.obj = pointsMap B S hS X.obj f.hom x ∧
           IsWeaklyAssociatedOnFibre B S hS f F p x :=
   Iff.rfl
 
 /-- The some-point condition on the fibre over a field-valued representative of the image of
 `x` places `x` in the relative weak assassin. -/
 theorem isRelativeWeaklyAssociatedPoint_of_isWeaklyAssociatedOnFibre (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) {p : FieldValuedPoint B S hS Y.1}
-    {x : points B S hS X.1} (hp : p.class B S hS Y.1 = pointsMap B S hS X.1 f.hom x)
+    (F : Modules.{u, u} B S hS X.obj X.property) {p : FieldValuedPoint B S hS Y.obj}
+    {x : points B S hS X.obj} (hp : p.class B S hS Y.obj = pointsMap B S hS X.obj f.hom x)
     (h : IsWeaklyAssociatedOnFibre B S hS f F p x) :
     IsRelativeWeaklyAssociatedPoint B S hS f F x :=
   ⟨p, hp, h⟩
@@ -143,23 +143,23 @@ theorem isRelativeWeaklyAssociatedPoint_of_isWeaklyAssociatedOnFibre (f : X ⟶ 
 /-- If the image of `x` under `|f|` is the class of a field-valued point `p` of `Y`, then the fibre
 of `f` over `p` carries a point above `x`. -/
 theorem exists_point_fibre_of_pointsMap_eq_class (f : X ⟶ Y)
-    {p : FieldValuedPoint B S hS Y.1} {x : points B S hS X.1}
-    (hp : p.class B S hS Y.1 = pointsMap B S hS X.1 f.hom x) :
-    ∃ θ : points B S hS (fibreAtFieldValuedPoint B S hS f p).1,
-      pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).1
+    {p : FieldValuedPoint B S hS Y.obj} {x : points B S hS X.obj}
+    (hp : p.class B S hS Y.obj = pointsMap B S hS X.obj f.hom x) :
+    ∃ θ : points B S hS (fibreAtFieldValuedPoint B S hS f p).obj,
+      pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).obj
         (fibreAtFieldValuedPointProjection B S hS f p).hom θ = x := by
   have hmem : x ∈ Set.range (pointsMap B S hS
-      (pullback f.hom (fieldMorphism B S hS Y.1 p))
-      (pullback.fst f.hom (fieldMorphism B S hS Y.1 p))) := by
+      (pullback f.hom (fieldMorphism B S hS Y.obj p))
+      (pullback.fst f.hom (fieldMorphism B S hS Y.obj p))) := by
     rw [range_pointsMap_fibre_fieldMorphism B S hS f.hom p]
     exact hp.symm
   exact hmem
 
 /-- At a field-valued representative of the image of `x`, the every-point condition on the
 fibre implies the some-point condition: the fibre carries a point above `x`. -/
-theorem isWeaklyAssociatedOnFibre_of_every (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    {p : FieldValuedPoint B S hS Y.1} {x : points B S hS X.1}
-    (hp : p.class B S hS Y.1 = pointsMap B S hS X.1 f.hom x)
+theorem isWeaklyAssociatedOnFibre_of_every (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    {p : FieldValuedPoint B S hS Y.obj} {x : points B S hS X.obj}
+    (hp : p.class B S hS Y.obj = pointsMap B S hS X.obj f.hom x)
     (h : IsWeaklyAssociatedOnFibreEvery B S hS f F p x) :
     IsWeaklyAssociatedOnFibre B S hS f F p x := by
   obtain ⟨θ, hθ⟩ := exists_point_fibre_of_pointsMap_eq_class B S hS f hp
@@ -170,16 +170,16 @@ theorem isWeaklyAssociatedOnFibre_of_every (f : X ⟶ Y) (F : Modules.{u, u} B S
 /-- The morphism of fibres over a field-valued point `p` of `Y` induced by a morphism
 `φ : X' ⟶ X` over `Y`: the base change of `φ` along the projection from the fibre of `f`. -/
 noncomputable def fibreAtFieldValuedPointMap (φ : X' ⟶ X) (f : X ⟶ Y)
-    (p : FieldValuedPoint B S hS Y.1) :
+    (p : FieldValuedPoint B S hS Y.obj) :
     fibreAtFieldValuedPoint B S hS (φ ≫ f) p ⟶ fibreAtFieldValuedPoint B S hS f p :=
   ObjectProperty.homMk
-    (pullback.lift (pullback.fst (φ ≫ f).hom (fieldMorphism B S hS Y.1 p) ≫ φ.hom)
-      (pullback.snd (φ ≫ f).hom (fieldMorphism B S hS Y.1 p))
+    (pullback.lift (pullback.fst (φ ≫ f).hom (fieldMorphism B S hS Y.obj p) ≫ φ.hom)
+      (pullback.snd (φ ≫ f).hom (fieldMorphism B S hS Y.obj p))
       (by rw [Category.assoc]; exact pullback.condition))
 
 /-- The morphism of fibres is compatible with the projections to the sources. -/
 theorem fibreAtFieldValuedPointMap_comp_projection (φ : X' ⟶ X) (f : X ⟶ Y)
-    (p : FieldValuedPoint B S hS Y.1) :
+    (p : FieldValuedPoint B S hS Y.obj) :
     fibreAtFieldValuedPointMap B S hS φ f p ≫ fibreAtFieldValuedPointProjection B S hS f p =
       fibreAtFieldValuedPointProjection B S hS (φ ≫ f) p ≫ φ :=
   (ObjectProperty.fullyFaithfulι _).map_injective (pullback.lift_fst _ _ _)
@@ -187,20 +187,20 @@ theorem fibreAtFieldValuedPointMap_comp_projection (φ : X' ⟶ X) (f : X ⟶ Y)
 /-- The square comparing the fibre of `φ ≫ f` over a field-valued point of `Y` with the fibre
 of `f` over the same point is cartesian over `φ`, read on the underlying presheaves. -/
 theorem isPullback_fibreAtFieldValuedPointMap_hom (φ : X' ⟶ X) (f : X ⟶ Y)
-    (p : FieldValuedPoint B S hS Y.1) :
+    (p : FieldValuedPoint B S hS Y.obj) :
     IsPullback (fibreAtFieldValuedPointProjection B S hS (φ ≫ f) p).hom
       (fibreAtFieldValuedPointMap B S hS φ f p).hom φ.hom
       (fibreAtFieldValuedPointProjection B S hS f p).hom := by
   refine IsPullback.of_bot ?_ (pullback.lift_fst _ _ _).symm
-    (IsPullback.of_hasPullback f.hom (fieldMorphism B S hS Y.1 p))
+    (IsPullback.of_hasPullback f.hom (fieldMorphism B S hS Y.obj p))
   rw [show (fibreAtFieldValuedPointMap B S hS φ f p).hom ≫
-        pullback.snd f.hom (fieldMorphism B S hS Y.1 p)
-      = pullback.snd (φ ≫ f).hom (fieldMorphism B S hS Y.1 p) from pullback.lift_snd _ _ _]
-  exact IsPullback.of_hasPullback (φ ≫ f).hom (fieldMorphism B S hS Y.1 p)
+        pullback.snd f.hom (fieldMorphism B S hS Y.obj p)
+      = pullback.snd (φ ≫ f).hom (fieldMorphism B S hS Y.obj p) from pullback.lift_snd _ _ _]
+  exact IsPullback.of_hasPullback (φ ≫ f).hom (fieldMorphism B S hS Y.obj p)
 
 /-- The comparison square of fibres is cartesian in the category of algebraic spaces. -/
 theorem isPullback_fibreAtFieldValuedPointMap (φ : X' ⟶ X) (f : X ⟶ Y)
-    (p : FieldValuedPoint B S hS Y.1) :
+    (p : FieldValuedPoint B S hS Y.obj) :
     IsPullback (fibreAtFieldValuedPointProjection B S hS (φ ≫ f) p)
       (fibreAtFieldValuedPointMap B S hS φ f p) φ
       (fibreAtFieldValuedPointProjection B S hS f p) :=
@@ -209,21 +209,21 @@ theorem isPullback_fibreAtFieldValuedPointMap (φ : X' ⟶ X) (f : X ⟶ Y)
 
 /-- The morphism of fibres induced by an étale morphism over the target is étale. -/
 theorem isEtale_fibreAtFieldValuedPointMap (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (f : X ⟶ Y) (p : FieldValuedPoint B S hS Y.1) :
+    (f : X ⟶ Y) (p : FieldValuedPoint B S hS Y.obj) :
     IsEtale B S hS (fibreAtFieldValuedPointMap B S hS φ f p).hom :=
   isEtale_of_isPullback B S hS _ _ _ _ (isPullback_fibreAtFieldValuedPointMap B S hS φ f p) hφ
 
 /-- The projection from the fibre of `φ ≫ f` followed by `φ` is the morphism of fibres
 followed by the projection from the fibre of `f`, read on points. -/
 theorem pointsMap_fibreAtFieldValuedPointMap (φ : X' ⟶ X) (f : X ⟶ Y)
-    (p : FieldValuedPoint B S hS Y.1)
-    (θ : points B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).1) :
-    pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).1
+    (p : FieldValuedPoint B S hS Y.obj)
+    (θ : points B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).obj) :
+    pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).obj
         (fibreAtFieldValuedPointProjection B S hS f p).hom
-        (pointsMap B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).1
+        (pointsMap B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).obj
           (fibreAtFieldValuedPointMap B S hS φ f p).hom θ) =
-      pointsMap B S hS X'.1 φ.hom
-        (pointsMap B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).1
+      pointsMap B S hS X'.obj φ.hom
+        (pointsMap B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).obj
           (fibreAtFieldValuedPointProjection B S hS (φ ≫ f) p).hom θ) := by
   simpa only [pointsMap_comp, Function.comp_apply] using
     congrArg (fun k ↦ pointsMap B S hS _ k θ)
@@ -233,7 +233,7 @@ theorem pointsMap_fibreAtFieldValuedPointMap (φ : X' ⟶ X) (f : X ⟶ Y)
 pullback along the morphism of fibres of the restriction of `F` to the fibre of `f` over the
 same point. -/
 noncomputable def fibreAtFieldValuedPointModulePullbackIso (φ : X' ⟶ X) (f : X ⟶ Y)
-    (p : FieldValuedPoint B S hS Y.1) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (p : FieldValuedPoint B S hS Y.obj) (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS (φ ≫ f) p)).obj
         ((modulePullback B S hS φ).obj F) ≅
       (modulePullback B S hS (fibreAtFieldValuedPointMap B S hS φ f p)).obj
@@ -252,15 +252,15 @@ the restriction of `φ^*F` exactly when its image in the fibre of `f` over the s
 weakly associated to the restriction of `F`, for `φ` étale: the morphism of fibres is étale, so
 this is Stacks 0CUU. -/
 theorem isWeaklyAssociatedPoint_fibre_modulePullback_iff (φ : X' ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (p : FieldValuedPoint B S hS Y.1)
-    (θ : points B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).1) :
+    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (p : FieldValuedPoint B S hS Y.obj)
+    (θ : points B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).obj) :
     IsWeaklyAssociatedPoint B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p)
         ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS (φ ≫ f) p)).obj
           ((modulePullback B S hS φ).obj F)) θ ↔
       IsWeaklyAssociatedPoint B S hS (fibreAtFieldValuedPoint B S hS f p)
         ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS f p)).obj F)
-        (pointsMap B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).1
+        (pointsMap B S hS (fibreAtFieldValuedPoint B S hS (φ ≫ f) p).obj
           (fibreAtFieldValuedPointMap B S hS φ f p).hom θ) :=
   (isWeaklyAssociatedPoint_congr B S hS
       (fibreAtFieldValuedPointModulePullbackIso B S hS φ f p F) θ).trans
@@ -274,10 +274,10 @@ of `φ ≫ f` over a field-valued point `p` of `Y` above `x'` is weakly associat
 of `φ^*F` exactly when some point of the fibre of `f` over `p` above the image of `x'` is weakly
 associated to the restriction of `F`. -/
 theorem isWeaklyAssociatedOnFibre_modulePullback_iff (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) (p : FieldValuedPoint B S hS Y.1)
-    (x : points B S hS X'.1) :
+    (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) (p : FieldValuedPoint B S hS Y.obj)
+    (x : points B S hS X'.obj) :
     IsWeaklyAssociatedOnFibre B S hS (φ ≫ f) ((modulePullback B S hS φ).obj F) p x ↔
-      IsWeaklyAssociatedOnFibre B S hS f F p (pointsMap B S hS X'.1 φ.hom x) := by
+      IsWeaklyAssociatedOnFibre B S hS f F p (pointsMap B S hS X'.obj φ.hom x) := by
   constructor
   · rintro ⟨θ, hθ, hwa⟩
     refine ⟨pointsMap B S hS _ (fibreAtFieldValuedPointMap B S hS φ f p).hom θ, ?_,
@@ -295,10 +295,10 @@ of `φ ≫ f` over a field-valued point `p` of `Y` above `x'` is weakly associat
 of `φ^*F` exactly when every point of the fibre of `f` over `p` above the image of `x'` is weakly
 associated to the restriction of `F`. -/
 theorem isWeaklyAssociatedOnFibreEvery_modulePullback_iff (φ : X' ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (p : FieldValuedPoint B S hS Y.1) (x : points B S hS X'.1) :
+    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (p : FieldValuedPoint B S hS Y.obj) (x : points B S hS X'.obj) :
     IsWeaklyAssociatedOnFibreEvery B S hS (φ ≫ f) ((modulePullback B S hS φ).obj F) p x ↔
-      IsWeaklyAssociatedOnFibreEvery B S hS f F p (pointsMap B S hS X'.1 φ.hom x) := by
+      IsWeaklyAssociatedOnFibreEvery B S hS f F p (pointsMap B S hS X'.obj φ.hom x) := by
   constructor
   · intro h θ hθ
     obtain ⟨w, hw₁, hw₂⟩ := exists_point_of_isPullback B S hS
@@ -313,10 +313,10 @@ theorem isWeaklyAssociatedOnFibreEvery_modulePullback_iff (φ : X' ⟶ X)
 /-- For `φ : X' ⟶ X` étale, a point of `X'` lies in `WeakAss_{X'/Y}(φ^*F)` exactly when its image
 lies in `WeakAss_{X/Y}(F)`. -/
 theorem isRelativeWeaklyAssociatedPoint_modulePullback_iff (φ : X' ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (x : points B S hS X'.1) :
+    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (x : points B S hS X'.obj) :
     IsRelativeWeaklyAssociatedPoint B S hS (φ ≫ f) ((modulePullback B S hS φ).obj F) x ↔
-      IsRelativeWeaklyAssociatedPoint B S hS f F (pointsMap B S hS X'.1 φ.hom x) := by
+      IsRelativeWeaklyAssociatedPoint B S hS f F (pointsMap B S hS X'.obj φ.hom x) := by
   rw [isRelativeWeaklyAssociatedPoint_iff_exists, isRelativeWeaklyAssociatedPoint_iff_exists]
   refine exists_congr fun p ↦ and_congr ?_ ?_
   · rw [show (φ ≫ f).hom = φ.hom ≫ f.hom from rfl, pointsMap_comp]
@@ -329,12 +329,12 @@ theorem isRelativeWeaklyAssociatedPoint_modulePullback_iff (φ : X' ⟶ X)
 above the image of `x`, some point of the fibre of `f` over the residue field of `v` lying above `x`
 is weakly associated to the restriction of `F` to that fibre. -/
 noncomputable def IsWeaklyAssociatedOnSomeSchemeChartFibre (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (x : points B S hS X.1) : Prop :=
-  ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (x : points B S hS X.obj) : Prop :=
+  ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.obj)
       (v : (BigFppfOver.toScheme B S hS).obj V), IsEtale B S hS g ∧
     pointsMap B S hS (yoneda.obj V) g
         ((schemePointRepresentative B S hS V v).class B S hS (yoneda.obj V)) =
-      pointsMap B S hS X.1 f.hom x ∧
+      pointsMap B S hS X.obj f.hom x ∧
     IsWeaklyAssociatedOnFibre B S hS f F
       (FieldValuedPoint.map B S hS (yoneda.obj V) g
         (schemePointRepresentative B S hS V v)) x
@@ -343,12 +343,12 @@ noncomputable def IsWeaklyAssociatedOnSomeSchemeChartFibre (f : X ⟶ Y)
 `V` above the image of `x`, every point of the fibre of `f` over the residue field of `v` lying
 above `x` is weakly associated to the restriction of `F` to that fibre. -/
 noncomputable def IsWeaklyAssociatedOnEverySchemeChartFibre (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (x : points B S hS X.1) : Prop :=
-  ∀ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (x : points B S hS X.obj) : Prop :=
+  ∀ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.obj)
       (v : (BigFppfOver.toScheme B S hS).obj V), IsEtale B S hS g →
     pointsMap B S hS (yoneda.obj V) g
         ((schemePointRepresentative B S hS V v).class B S hS (yoneda.obj V)) =
-      pointsMap B S hS X.1 f.hom x →
+      pointsMap B S hS X.obj f.hom x →
     IsWeaklyAssociatedOnFibreEvery B S hS f F
       (FieldValuedPoint.map B S hS (yoneda.obj V) g
         (schemePointRepresentative B S hS V v)) x
@@ -357,7 +357,7 @@ noncomputable def IsWeaklyAssociatedOnEverySchemeChartFibre (f : X ⟶ Y)
 scheme chart of `Y` above the image of `x` is a field-valued representative of that image, so the
 chart condition places `x` in the relative weak assassin. -/
 theorem isRelativeWeaklyAssociatedPoint_of_someSchemeChart (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) {x : points B S hS X.1}
+    (F : Modules.{u, u} B S hS X.obj X.property) {x : points B S hS X.obj}
     (h : IsWeaklyAssociatedOnSomeSchemeChartFibre B S hS f F x) :
     IsRelativeWeaklyAssociatedPoint B S hS f F x := by
   obtain ⟨V, g, v, -, hv, hwa⟩ := h
@@ -369,11 +369,11 @@ theorem isRelativeWeaklyAssociatedPoint_of_someSchemeChart (f : X ⟶ Y)
 chart through the image of `x`, and the fibre over the residue field of a point of that chart above
 the image carries a point above `x`. -/
 theorem isWeaklyAssociatedOnSomeSchemeChartFibre_of_every (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) {x : points B S hS X.1}
+    (F : Modules.{u, u} B S hS X.obj X.property) {x : points B S hS X.obj}
     (h : IsWeaklyAssociatedOnEverySchemeChartFibre B S hS f F x) :
     IsWeaklyAssociatedOnSomeSchemeChartFibre B S hS f F x := by
-  obtain ⟨V, a, w, ha, hw, -, -⟩ := exists_etale_scheme_chart_through_point B S hS Y.2
-    (𝟙 Y.1) (isEtale_id B S hS Y.1) (pointsMap B S hS X.1 f.hom x)
+  obtain ⟨V, a, w, ha, hw, -, -⟩ := exists_etale_scheme_chart_through_point B S hS Y.property
+    (𝟙 Y.obj) (isEtale_id B S hS Y.obj) (pointsMap B S hS X.obj f.hom x)
   refine ⟨V, a, pointsToScheme B S hS V w, ha, ?_, ?_⟩
   · rwa [class_schemePointRepresentative_pointsToScheme B S hS V w]
   · refine isWeaklyAssociatedOnFibre_of_every B S hS f F ?_ (h V a _ ha ?_)

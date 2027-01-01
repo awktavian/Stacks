@@ -35,19 +35,19 @@ namespace AlgebraicGeometry
 
 attribute [local instance] compactSpace_etaleFundamentalGroup
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [IsAlgClosure k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (j : CompactificationOf (Over.mk f))
-  [CompactSpace X.1] [QuasiSeparatedSpace X.1] (hn : IsUnit ((Fintype.card Λ : ℕ) : kbar))
+  [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] (hn : IsUnit ((Fintype.card Λ : ℕ) : kbar))
   {ζ : kbar} (hζ : IsPrimitiveRoot ζ (Fintype.card Λ))
 
-omit [IsAlgClosure k kbar] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
+omit [IsAlgClosure k kbar] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
 /-- The component of `T₀ ≅ (-)_{π₁(X_k̄)}` at `ρ`. -/
 def compactSupportRepresentationHomologyZeroCoinvariantsIsoApp
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -61,13 +61,13 @@ def compactSupportRepresentationHomologyZeroCoinvariantsIsoApp
   compactSupportRepresentationHomologyZeroIso B X _ Λ f j kbar ρ ≪≫
     (compactSupportGeometricCoinvariantsEquiv B X f kbar Λ y j hn hζ ρ).toModuleIso
 
-omit [IsAlgClosure k kbar] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
+omit [IsAlgClosure k kbar] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
 /-- The component of `T₀ ≅ (-)_{π₁(X_k̄)}` at `ρ`, on elements: the map of Tag 03VK on geometric
 coinvariants (`AlgebraicGeometry.compactSupportGeometricCoinvariantsMap`) after
 `AlgebraicGeometry.compactSupportRepresentationHomologyZeroIso`. -/
 lemma compactSupportRepresentationHomologyZeroCoinvariantsIsoApp_hom_apply
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (a : letI := connectedSpace_of_isCurve B X f
@@ -81,12 +81,12 @@ lemma compactSupportRepresentationHomologyZeroCoinvariantsIsoApp_hom_apply
         ((compactSupportRepresentationHomologyZeroIso B X _ Λ f j kbar ρ).hom.hom a) :=
   rfl
 
-omit [Smooth f] [IsAlgClosed kbar] [Fintype Λ] [IsAlgClosure k kbar] [CompactSpace X.1]
-  [QuasiSeparatedSpace X.1] in
+omit [Smooth f] [IsAlgClosed kbar] [Fintype Λ] [IsAlgClosure k kbar] [CompactSpace X.obj]
+  [QuasiSeparatedSpace X.obj] in
 /-- The coinvariants functor on a morphism is the map of Tag 03VK on geometric coinvariants. -/
 lemma restrictedCoinvariantsFunctor_map_hom_eq_geometricCoinvariantsMap
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))}
     (v : ρ ⟶ ρ') :
@@ -97,7 +97,7 @@ lemma restrictedCoinvariantsFunctor_map_hom_eq_geometricCoinvariantsMap
       geometricCoinvariantsMap B X f kbar Λ y v :=
   rfl
 
-omit [IsAlgClosure k kbar] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
+omit [IsAlgClosure k kbar] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
 /-- **`T₀ = H²_c(X_k̄, -) ≅ (-)_{π₁(X_k̄)}`**, naturally (Tag 03VK, for the primitive root `ζ`). -/
 def compactSupportRepresentationHomologyZeroCoinvariantsIso :
     letI := connectedSpace_of_isCurve B X f
@@ -162,7 +162,7 @@ include hn hζ hcompOp j in
 /-- `γ₀` is bijective. -/
 theorem bijective_compactSupportGroupHomologyComparison_app_zero
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     Function.Bijective (((compactSupportGroupHomologyComparison B X f kbar Λ y j hn hζ hcompOp).app
@@ -177,7 +177,7 @@ include hn hζ hcompOp j in
 degree one and `γ₀` is bijective. -/
 theorem bijective_compactSupportGroupHomologyComparison_app_one
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     Function.Bijective (((compactSupportGroupHomologyComparison B X f kbar Λ y j hn hζ hcompOp).app

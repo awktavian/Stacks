@@ -80,7 +80,7 @@ public def qcqsDerivedQuasicoherentPushforward {X Y : Scheme.{u}} (f : X ⟶ Y)
     ((DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι ⋙
       derivedPushforward.{u} f)
     (fun E n =>
-      AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_qcqs f E.1 E.2 n)
+      AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_qcqs f E.obj E.property n)
 
 /-- **The defining property of the restriction**: forgetting quasi-coherence after
 `AlgebraicGeometry.qcqsDerivedQuasicoherentPushforward` gives the inclusion followed by the

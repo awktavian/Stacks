@@ -61,7 +61,7 @@ theorem fiber_mem_of_twoFibreProductSquare {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ T
     ((PresheafOfCategories.elementOf_eq_map (P := Y) hX hY' (𝟙 _) s.iso.hom s.vertical).trans
       (by simp))
   rw [← he]
-  exact (s.x.fiber.as).2
+  exact (s.x.fiber.as).property
 
 /-- **[Stacks, Tag 0CQ7] over a quasi-compact quasi-separated scheme.** Let `f : 𝒳 ⟶ Y` be a
 separated 1-morphism of finite type from an algebraic stack to the algebraic space represented by
@@ -90,16 +90,17 @@ theorem hasCompactifiableCovers_of_isGerbeOver_of_yoneda (T : BigFppfOver B S hS
   obtain ⟨Y', b, hb, P, ⟨-, hP, hci⟩, hPV, hPfl⟩ :=
     exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation_of_yoneda T hY hYqc
       hYqs f hft (isQuasiSeparated_of_isSeparated B S hS hf) V hV hVqc hfl hlfp
-  let R := twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f
+  let R :=
+    twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f
   have hR : IsTwoFibreProduct R := isTwoFibreProduct_twoFibreProductSquare B S hS _ f
   let i := fullSubcategoryInclusion R.pt P hP
   let f' := i ≫ R.fst
   obtain ⟨hf'fl, hf'fp⟩ := hPfl hP
   have hbp : Space.IsProper B S hS b.hom := hb.isProper
-  have hY'qc : Space.IsQuasiCompactSpace B S hS Y'.1 :=
+  have hY'qc : Space.IsQuasiCompactSpace B S hS Y'.obj :=
     Space.isQuasiCompactSpace_source_of_isQuasiCompact B S hS hY hYqc hbp.2.1.2
-  have hY'qs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y'.1 :=
-    Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y'.2 hYqs
+  have hY'qs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y'.obj :=
+    Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y'.property hYqs
       (Space.isQuasiSeparated_of_isSeparated B S hS hbp.1)
   have hRsep : IsSeparated B S hS R.fst :=
     isSeparated_baseChange_of_isTwoFibreProduct B S hS f _ R.swap (isTwoFibreProduct_swap hR) hf
@@ -110,30 +111,32 @@ theorem hasCompactifiableCovers_of_isGerbeOver_of_yoneda (T : BigFppfOver B S hS
   -- the gerbe condition for `f'` over `b⁻¹(V)`
   let V' := V.preimage b.hom
   have hV' : Space.IsOpenSubspace B S hS V' :=
-    Space.isOpenSubspace_preimage B S hS b.hom V hY Y'.2 hV
+    Space.isOpenSubspace_preimage B S hS b.hom V hY Y'.property hV
   have hV'qc : Space.IsQuasiCompactSpace B S hS V'.toFunctor :=
-    Space.isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS hY Y'.2 b.hom hbp.2.1.2 hV hVqc
-  let M := substackSquare (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 V'.ι) R.fst P hP
+    Space.isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS hY Y'.property b.hom
+      hbp.2.1.2 hV hVqc
+  let M := substackSquare (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property V'.ι) R.fst P hP
   have hM : IsTwoFibreProduct M := isTwoFibreProduct_substackSquare _ _ P hP fun s =>
     hPV s.y (fiber_mem_of_twoFibreProductSquare V' hV'.1 R.fst s)
   have hNp : IsTwoFibreProduct (R.pasteFst M) := isTwoFibreProduct_pasteFst R hR M hM
   let θ : algebraicSpaceStackMap.{u, w} B S hS hV'.1 hV.1 (V.fromPreimage b.hom) ≫
       algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι ≅
-        algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 V'.ι ≫
-          algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom :=
-    eqToIso (algebraicSpaceStackMap_comp_eq_of_eq hV'.1 hV.1 Y'.2 hY _ _ _ _
+        algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property V'.ι ≫
+          algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom :=
+    eqToIso (algebraicSpaceStackMap_comp_eq_of_eq hV'.1 hV.1 Y'.property hY _ _ _ _
       (Subfunctor.fromPreimage_ι V b.hom))
   have hG' : IsGerbeOver B S hS (twoFibreProductSquareAlgebraicStacks B S hS
-      (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 V'.ι) f').fst :=
+      (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property V'.ι) f').fst :=
     isGerbeOver_snd_of_isTwoFibreProduct hY f V hV hG _ _ θ (R.pasteFst M).swap
       (isTwoFibreProduct_swap hNp)
   -- the flat case, pushed forward
-  have hcov := hasCompactifiableCovers_of_isFlat Y'.2 hY'qc hY'qs f' hf'sep hf'ft hf'fl hf'fp.1
-    V' hV' hV'qc hG'
+  have hcov :=
+    hasCompactifiableCovers_of_isFlat Y'.property hY'qc hY'qs f' hf'sep hf'ft hf'fl hf'fp.1
+      V' hV' hV'qc hG'
   have hRsnd : IsProper B S hS R.snd :=
-    isProper_baseChange B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f R.swap
+    isProper_baseChange B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f R.swap
       (isTwoFibreProduct_swap hR)
-      ((isProper_algebraicSpaceStackMap_iff.{u, w} B S hS Y'.2 hY b.hom).2 hbp)
+      ((isProper_algebraicSpaceStackMap_iff.{u, w} B S hS Y'.property hY b.hom).2 hbp)
   exact hcov.of_proper b.hom hbp (i ≫ R.snd)
     (isProper_comp B S hS i R.snd (isProper_of_isClosedImmersion B S hS i hci) hRsnd)
     (α_ _ _ _ ≪≫ whiskerLeftIso i R.iso.symm ≪≫ (α_ _ _ _).symm)

@@ -131,9 +131,9 @@ small étale sites, and restriction along it is the same functor on sheaves. -/
 theorem smallEtalePostcomp_sheafPushforwardContinuous_congr {k k' : A ⟶ C}
     (hk : IsEtale B S hS k.hom) (hk' : IsEtale B S hS k'.hom) (e : k = k') :
     (smallEtalePostcomp B S hS k hk).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS A.1) (SmallEtale.topology B S hS C.1) =
+        (SmallEtale.topology B S hS A.obj) (SmallEtale.topology B S hS C.obj) =
       (smallEtalePostcomp B S hS k' hk').sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS A.1) (SmallEtale.topology B S hS C.1) := by
+        (SmallEtale.topology B S hS A.obj) (SmallEtale.topology B S hS C.obj) := by
   subst e
   rfl
 
@@ -169,7 +169,7 @@ variable (X : AlgebraicSpaces B S hS)
 /-- The morphism of algebraic spaces represented by a composite of two morphisms of étale scheme
 charts is étale.  This is `AlgebraicGeometry.Space.isEtale_chartMap` for the composite, read
 through `AlgebraicGeometry.Space.chartMap_comp`. -/
-theorem isEtale_chartMap_comp {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+theorem isEtale_chartMap_comp {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     IsEtale B S hS (chartMap B S hS X g ≫ chartMap B S hS X f).hom := by
   rw [chartMap_comp]
   exact isEtale_chartMap B S hS X (g ≫ f)
@@ -178,7 +178,7 @@ theorem isEtale_chartMap_comp {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g :
 morphism of a morphism of charts, then along that of another, is postcomposition along the
 represented morphism of the composite — as an equality of functors of small étale sites, because
 `AlgebraicGeometry.Space.chartMap_comp` is definitional. -/
-theorem smallEtalePostcomp_chartMap_comp {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem smallEtalePostcomp_chartMap_comp {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
     smallEtalePostcomp B S hS (chartMap B S hS X g) (isEtale_chartMap B S hS X g) ⋙
         smallEtalePostcomp B S hS (chartMap B S hS X f) (isEtale_chartMap B S hS X f) =
@@ -189,32 +189,32 @@ theorem smallEtalePostcomp_chartMap_comp {W V U : SmallEtale B S hS X.1} (f : V 
 /-- The composite of the two chartwise postcomposition functors is continuous.  It is an
 instance, by `CategoryTheory.Functor.isContinuous_comp`, but instance search does not find the
 intermediate topology on its own. -/
-instance isContinuous_smallEtalePostcomp_chartMap_comp {W V U : SmallEtale B S hS X.1}
+instance isContinuous_smallEtalePostcomp_chartMap_comp {W V U : SmallEtale B S hS X.obj}
     (f : V ⟶ U) (g : W ⟶ V) :
     (smallEtalePostcomp B S hS (chartMap B S hS X g) (isEtale_chartMap B S hS X g) ⋙
         smallEtalePostcomp B S hS (chartMap B S hS X f)
           (isEtale_chartMap B S hS X f)).IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1) :=
-  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS (chartSpace B S hS X V).1) _
+      (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) :=
+  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS (chartSpace B S hS X V).obj) _
 
 /-- Restriction along one chartwise postcomposition after another is restriction along the
 composite functor of sites.  This is `CategoryTheory.Functor.sheafPushforwardContinuousComp`,
 which is the identity, written out at the chart data. -/
-theorem chartPostcompSheaf_comp_eq {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+theorem chartPostcompSheaf_comp_eq {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     (smallEtalePostcomp B S hS (chartMap B S hS X f)
           (isEtale_chartMap B S hS X f)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-            (SmallEtale.topology B S hS (chartSpace B S hS X U).1) ⋙
+            (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+            (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) ⋙
         (smallEtalePostcomp B S hS (chartMap B S hS X g)
           (isEtale_chartMap B S hS X g)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-            (SmallEtale.topology B S hS (chartSpace B S hS X V).1) =
+            (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+            (SmallEtale.topology B S hS (chartSpace B S hS X V).obj) =
       (smallEtalePostcomp B S hS (chartMap B S hS X g) (isEtale_chartMap B S hS X g) ⋙
           smallEtalePostcomp B S hS (chartMap B S hS X f)
             (isEtale_chartMap B S hS X f)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-            (SmallEtale.topology B S hS (chartSpace B S hS X U).1) :=
+            (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+            (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) :=
   rfl
 
 /-- **Restriction to the charts composes strictly.**  Restricting along a morphism of charts and
@@ -224,38 +224,38 @@ This is `AlgebraicGeometry.Space.chartPostcompSheaf_comp_eq` followed by
 `AlgebraicGeometry.Space.smallEtalePostcomp_chartMap_comp`.  Both sides are definitionally equal,
 but the two steps are what the unifier can afford: asked for in one step the same `rfl` exhausts
 the heartbeat limit. -/
-theorem chartPostcompSheaf_comp {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+theorem chartPostcompSheaf_comp {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     (smallEtalePostcomp B S hS (chartMap B S hS X f)
           (isEtale_chartMap B S hS X f)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-            (SmallEtale.topology B S hS (chartSpace B S hS X U).1) ⋙
+            (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+            (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) ⋙
         (smallEtalePostcomp B S hS (chartMap B S hS X g)
           (isEtale_chartMap B S hS X g)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-            (SmallEtale.topology B S hS (chartSpace B S hS X V).1) =
+            (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+            (SmallEtale.topology B S hS (chartSpace B S hS X V).obj) =
       (smallEtalePostcomp B S hS (chartMap B S hS X (g ≫ f))
           (isEtale_chartMap B S hS X (g ≫ f))).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-            (SmallEtale.topology B S hS (chartSpace B S hS X U).1) :=
+            (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+            (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) :=
   (chartPostcompSheaf_comp_eq B S hS X f g).trans
     (sheafPushforwardContinuous_eq_of_functor_eq
-      (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
+      (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
       (smallEtalePostcomp_chartMap_comp B S hS X f g))
 
 /-- Both steps of `AlgebraicGeometry.Space.chartPostcompSheaf_comp` are transports along
 definitional equalities, so each of their `CategoryTheory.eqToHom`s is an identity. -/
-theorem eqToHom_chartPostcompSheaf_comp_eq {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem eqToHom_chartPostcompSheaf_comp_eq {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) : eqToHom (chartPostcompSheaf_comp_eq B S hS X f g) = 𝟙 _ :=
   eqToHom_refl _ _
 
 /-- The second step of `AlgebraicGeometry.Space.chartPostcompSheaf_comp` is a transport along a
 definitional equality, so its `CategoryTheory.eqToHom` is an identity. -/
 theorem eqToHom_sheafPushforwardContinuous_smallEtalePostcomp_chartMap_comp
-    {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+    {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     eqToHom (sheafPushforwardContinuous_eq_of_functor_eq
-        (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-        (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
+        (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+        (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
         (smallEtalePostcomp_chartMap_comp B S hS X f g)) = 𝟙 _ :=
   eqToHom_refl _ _
 
@@ -266,7 +266,7 @@ part (3), on the nose.**  The `CategoryTheory.eqToIso` that the definition of
 `AlgebraicGeometry.Space.chartInverseImageComp` inserts to pass from
 `chartMap g ≫ chartMap f` to `chartMap (g ≫ f)` is the identity, because
 `AlgebraicGeometry.Space.chartMap_comp` is a definitional equality. -/
-theorem chartInverseImageComp_eq {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+theorem chartInverseImageComp_eq {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     chartInverseImageComp B S hS X f g =
       (smallToposMorphism_comp_inverseImage B S hS (chartMap B S hS X g)
         (chartMap B S hS X f)).symm :=
@@ -283,30 +283,30 @@ Both sides are restriction along one of the two composites of functors of sites 
 `AlgebraicGeometry.Space.chartLocalizationPostcompIso`, so this is a pair of
 `CategoryTheory.Functor.sheafPushforwardContinuousComp'` isomorphisms and contains none of the
 content of Stacks 03LQ. -/
-def chartPostcompSheafIso {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+def chartPostcompSheafIso {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartSliceSheafEquiv B S hS X U).functor ⋙
         (smallEtalePostcomp B S hS (chartMap B S hS X f)
           (isEtale_chartMap B S hS X f)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-            (SmallEtale.topology B S hS (chartSpace B S hS X U).1) ≅
-      (SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f ⋙
+            (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+            (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) ≅
+      (SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f ⋙
         (chartSliceSheafEquiv B S hS X V).functor :=
   haveI hu := isContinuous_chartLocalization_chartSpace B S hS X U
   haveI hv := isContinuous_chartLocalization_chartSpace B S hS X V
-  haveI hfg : (SmallEtale.chartLocalization B S hS X.1 V ⋙ Over.map f).IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      ((SmallEtale.topology B S hS X.1).over U) :=
-    Functor.isContinuous_comp _ _ _ ((SmallEtale.topology B S hS X.1).over V) _
+  haveI hfg : (SmallEtale.chartLocalization B S hS X.obj V ⋙ Over.map f).IsContinuous
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) :=
+    Functor.isContinuous_comp _ _ _ ((SmallEtale.topology B S hS X.obj).over V) _
   (@Functor.sheafPushforwardContinuousComp' _ _ _ _ _ _ _ _ _
       (chartLocalizationPostcompIso B S hS X f) (Type (u + 1)) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((SmallEtale.topology B S hS X.1).over U) _ hu hfg) ≪≫
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) _ hu hfg) ≪≫
     (@Functor.sheafPushforwardContinuousComp' _ _ _ _ _ _ _ _ _
-      (Iso.refl (SmallEtale.chartLocalization B S hS X.1 V ⋙ Over.map f)) (Type (u + 1)) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      ((SmallEtale.topology B S hS X.1).over V)
-      ((SmallEtale.topology B S hS X.1).over U) hv _ hfg).symm
+      (Iso.refl (SmallEtale.chartLocalization B S hS X.obj V ⋙ Over.map f)) (Type (u + 1)) _
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      ((SmallEtale.topology B S hS X.obj).over V)
+      ((SmallEtale.topology B S hS X.obj).over U) hv _ hfg).symm
 
 /-- **The dictionary for a morphism of charts, factored.**  The identification of the chartwise
 inverse image with the slice pullback is the comparison of Stacks 03LQ, whiskered into the
@@ -318,7 +318,7 @@ factorisation separates the one part of it that carries content — the comparis
 to which the bridge of
 `AlgebraicGeometry.Space.smallToposMorphism_inverseImageIso_comp` applies — from the part that
 is restriction along equal functors of sites. -/
-theorem chartInverseImage_overMapPullbackIso_eq {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+theorem chartInverseImage_overMapPullbackIso_eq {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     chartInverseImage_overMapPullbackIso B S hS X f =
       Functor.isoWhiskerLeft (chartSliceSheafEquiv B S hS X U).functor
           (smallToposMorphism_inverseImageIso B S hS (chartMap B S hS X f)
@@ -349,15 +349,15 @@ It is the content of the compatibility of the chart-to-slice dictionary with the
 isomorphisms for a morphism of charts; what that compatibility needs beyond it is the coherence
 of the `CategoryTheory.Functor.sheafPushforwardContinuousComp'` isomorphisms of
 `AlgebraicGeometry.Space.chartPostcompSheafIso`. -/
-theorem chartInverseImageComp_inverseImageIso {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem chartInverseImageComp_inverseImageIso {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
     Functor.whiskerRight (smallToposMorphism_inverseImageIso B S hS (chartMap B S hS X f)
           (isEtale_chartMap B S hS X f)).hom (chartInverseImage B S hS X g) ≫
         Functor.whiskerLeft
           ((smallEtalePostcomp B S hS (chartMap B S hS X f)
             (isEtale_chartMap B S hS X f)).sheafPushforwardContinuous (Type (u + 1))
-              (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-              (SmallEtale.topology B S hS (chartSpace B S hS X U).1))
+              (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+              (SmallEtale.topology B S hS (chartSpace B S hS X U).obj))
           (smallToposMorphism_inverseImageIso B S hS (chartMap B S hS X g)
             (isEtale_chartMap B S hS X g)).hom =
       (chartInverseImageComp B S hS X f g).hom ≫

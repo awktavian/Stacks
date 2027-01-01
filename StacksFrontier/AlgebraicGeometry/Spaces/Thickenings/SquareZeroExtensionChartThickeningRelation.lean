@@ -87,17 +87,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (E : SquareZeroExtension B S hS f)
 
 /-- The inclusion of an étale chart into its chart thickening is a closed immersion. -/
-instance isClosedImmersion_chartInclusion (U : SmallEtale B S hS X.1) :
+instance isClosedImmersion_chartInclusion (U : SmallEtale B S hS X.obj) :
     AlgebraicGeometry.IsClosedImmersion (E.chartInclusion U) :=
   (E.isFirstOrderThickening_chartInclusion U).1
 
 /-- The inclusion of an étale chart into its chart thickening is the identity on points. -/
-theorem surjective_chartInclusion_base (U : SmallEtale B S hS X.1) :
+theorem surjective_chartInclusion_base (U : SmallEtale B S hS X.obj) :
     Function.Surjective (E.chartInclusion U).base :=
   fun x ↦ ⟨x, rfl⟩
 
 /-- The inclusion of an étale chart into its chart thickening is surjective. -/
-instance surjective_chartInclusion (U : SmallEtale B S hS X.1) :
+instance surjective_chartInclusion (U : SmallEtale B S hS X.obj) :
     AlgebraicGeometry.Surjective (E.chartInclusion U) :=
   ⟨E.surjective_chartInclusion_base U⟩
 
@@ -105,7 +105,7 @@ instance surjective_chartInclusion (U : SmallEtale B S hS X.1) :
 `a, b : T ⟶ V'` with the same composite `u : T ⟶ U'` agree as soon as they agree on
 `T ×_{U'} U`, by uniqueness of sections of the étale morphism `V' ⟶ U'` over the thickening
 `T ×_{U'} U ⊂ T` (Stacks 039R). -/
-theorem eq_of_comp_chartRealizedSchemeMap_eq {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
+theorem eq_of_comp_chartRealizedSchemeMap_eq {U V : SmallEtale B S hS X.obj} (g : V ⟶ U)
     {T : Scheme.{u}} (a b : T ⟶ E.chartRealizedScheme V)
     (hab : a ≫ E.chartRealizedSchemeMap g = b ≫ E.chartRealizedSchemeMap g)
     (h₀ : pullback.fst (a ≫ E.chartRealizedSchemeMap g) (E.chartInclusion U) ≫ a =
@@ -131,7 +131,7 @@ theorem eq_of_comp_chartRealizedSchemeMap_eq {U V : SmallEtale B S hS X.1} (g : 
 
 /-- **`U ↦ U'` preserves jointly monic pairs**: if the scheme morphisms of chart morphisms
 `t, s : R ⟶ U` are jointly monic, so are `t', s' : R' ⟶ U'`. -/
-theorem eq_of_comp_chartRealizedSchemeMap_eq_of_eq {R U : SmallEtale B S hS X.1} (t s : R ⟶ U)
+theorem eq_of_comp_chartRealizedSchemeMap_eq_of_eq {R U : SmallEtale B S hS X.obj} (t s : R ⟶ U)
     (hts : ∀ {T : Scheme.{u}} (a b : T ⟶ chartScheme R), a ≫ chartSchemeMap t =
       b ≫ chartSchemeMap t → a ≫ chartSchemeMap s = b ≫ chartSchemeMap s → a = b)
     {T : Scheme.{u}} (a b : T ⟶ E.chartRealizedScheme R)
@@ -160,7 +160,7 @@ morphisms `a : P ⟶ W`, `b : P ⟶ V`, `c : W ⟶ U`, `e : V ⟶ U` is cartesia
 chart thickenings. The comparison `P' ⟶ W' ×_{U'} V'` is a morphism of schemes étale over `U'`
 whose base change to `U` is the identification `P = W ×_U V`, hence an isomorphism (Stacks
 039R). -/
-theorem isPullback_chartRealizedSchemeMap_of_isPullback {P W V U : SmallEtale B S hS X.1}
+theorem isPullback_chartRealizedSchemeMap_of_isPullback {P W V U : SmallEtale B S hS X.obj}
     (a : P ⟶ W) (b : P ⟶ V) (c : W ⟶ U) (e : V ⟶ U)
     (h : IsPullback (chartSchemeMap a) (chartSchemeMap b) (chartSchemeMap c) (chartSchemeMap e)) :
     IsPullback (E.chartRealizedSchemeMap a) (E.chartRealizedSchemeMap b)
@@ -204,7 +204,7 @@ a reflexivity `r`, a symmetry `σ`, and a transitivity `c : R ×_{s, U, t} R ⟶
 whose scheme square is cartesian. Then `t', s' : R' ⟶ U'` form an equivalence relation, with
 the thickenings of `r`, `σ` and `c`. This is the assertion of the proof of Stacks 05ZT that
 applying `U ↦ U'` to a presentation `X = U/R` gives an equivalence relation `R' ⇉ U'`. -/
-noncomputable def chartRealizedSchemeEquivalenceRelation {R U R₂ : SmallEtale B S hS X.1}
+noncomputable def chartRealizedSchemeEquivalenceRelation {R U R₂ : SmallEtale B S hS X.obj}
     (t s : R ⟶ U)
     (hts : ∀ {T : Scheme.{u}} (a b : T ⟶ chartScheme R), a ≫ chartSchemeMap t =
       b ≫ chartSchemeMap t → a ≫ chartSchemeMap s = b ≫ chartSchemeMap s → a = b)

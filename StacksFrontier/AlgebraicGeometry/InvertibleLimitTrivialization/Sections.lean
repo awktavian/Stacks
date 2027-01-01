@@ -85,7 +85,7 @@ theorem exists_appLE_π_eq_of_isLimit [IsCofiltered I]
     isCompact_iff_compactSpace.mp
       (by simpa using (D.map k.hom).isCompact_preimage hU)
   have : ∀ k : Over i, QuasiSeparatedSpace ((opensDiagram D i U).obj k) := fun k =>
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map k.hom ⁻¹ᵁ U).2).mp
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map k.hom ⁻¹ᵁ U).is_open').mp
       (.of_quasiSeparatedSpace _)
   obtain ⟨k, t, ht⟩ := exists_appTop_π_eq_of_isLimit (opensDiagram D i U) (opensCone D c i U)
     (isLimitOpensCone D c hc i U) ((c.π.app i ⁻¹ᵁ U).topIso.inv s)

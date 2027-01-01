@@ -118,7 +118,7 @@ Stein factorization of `v ≫ f` together with `v` itself determines a morphism 
 where `T` is the Stein image. -/
 def steinComparison : W ⟶ pullback (steinImage f hfp v).hom f :=
   pullback.lift (v ≫ f).toNormalization v
-    (Stacks.SteinFactorization.toNormalization_fromNormalization (v ≫ f))
+    (Scheme.Hom.toNormalization_fromNormalization (v ≫ f))
 
 /-- The comparison morphism `W ⟶ T ×_S X` followed by the projection `T ×_S X ⟶ X` is `v`. -/
 @[reassoc (attr := simp)]

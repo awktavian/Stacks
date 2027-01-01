@@ -77,7 +77,7 @@ public def dataPushforwardMap (D : BigEtaleSheafData.{u, v} B S hS)
 
 public theorem dataPushforwardMap_app (D : BigEtaleSheafData.{u, v} B S hS)
     {T T' : BigEtaleOver B S hS} (f : T' ⟶ T)
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (U : SmallEtale B T.left.obj T.left.property) :
     (dataPushforwardMap B S hS D f).hom.app (op U) =
       ((B.smallPullbackAdjunction f.left (Type (max (u + 1) v))).unit.app
         (D.sheaf T)).hom.app (op U) ≫
@@ -98,17 +98,17 @@ public theorem dataPushforwardMap_hom_naturality
 
 /-- The final object of the small étale site of a scheme over `S`. -/
 public abbrev smallEtaleTerminal (T : BigEtaleOver B S hS) :
-    SmallEtale B T.left.1 T.left.property :=
-  SmallEtale.final B T.left.1 T.left.property
+    SmallEtale B T.left.obj T.left.property :=
+  SmallEtale.final B T.left.obj T.left.property
 
 /-- Base change preserves the final object of a small étale site, so it identifies the two. -/
 public def smallEtaleBaseChangeTerminalIso
     {T T' : BigEtaleOver B S hS} (f : T' ⟶ T) :
     (smallEtaleBaseChange B f.left).obj (smallEtaleTerminal B S hS T) ≅
       smallEtaleTerminal B S hS T' :=
-  (SmallEtale.finalIsTerminal B T.left.1 T.left.property).isTerminalObj
+  (SmallEtale.finalIsTerminal B T.left.obj T.left.property).isTerminalObj
     (smallEtaleBaseChange B f.left) |>.uniqueUpToIso
-      (SmallEtale.finalIsTerminal B T'.left.1 T'.left.property)
+      (SmallEtale.finalIsTerminal B T'.left.obj T'.left.property)
 
 /-- The comparison of successive direct images with the direct image along a composite, at the
 value universe used here. -/
@@ -124,8 +124,8 @@ public abbrev smallPushforwardCompIso {T T' T'' : BigEtaleOver B S hS}
 of the underlying site functors. -/
 public theorem smallPushforwardCompIso_hom_app_app
     {T T' T'' : BigEtaleOver B S hS} (f : T' ⟶ T) (g : T'' ⟶ T')
-    (X : Sheaf (SmallEtale.topology B T''.left.1 T''.left.property) (Type (max (u + 1) v)))
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (X : Sheaf (SmallEtale.topology B T''.left.obj T''.left.property) (Type (max (u + 1) v)))
+    (U : SmallEtale B T.left.obj T.left.property) :
     ((smallPushforwardCompIso B S hS f g).hom.app X).hom.app (op U) =
       X.obj.map ((smallEtaleBaseChange_compIso B T''.left T'.left T.left
         g.left f.left).val.inv.app U).op := rfl
@@ -149,7 +149,7 @@ public theorem smallEtaleBaseChangeTerminalIso_comp
       g.left f.left).val.app (smallEtaleTerminal B S hS T) ≪≫
       smallEtaleBaseChangeTerminalIso B S hS (g ≫ f) := by
   apply Iso.ext
-  apply (SmallEtale.finalIsTerminal B T''.left.1 T''.left.property).hom_ext
+  apply (SmallEtale.finalIsTerminal B T''.left.obj T''.left.property).hom_ext
 
 /-- The comparison of successive inverse images is the uniqueness isomorphism of the left adjoints
 of the composite of the adjunctions and of the adjunction along the composite. -/
@@ -208,11 +208,11 @@ public theorem dataPushforwardMap_comp (D : BigEtaleSheafData.{u, v} B S hS)
 over `T` are the sections of the sheaf at `T` over the final object of its small étale site. -/
 public def reconstructedPresheafMap (D : BigEtaleSheafData.{u, v} B S hS)
     {T T' : BigEtaleOver B S hS} (f : T' ⟶ T) :
-    (D.sheaf T).1.obj (op (smallEtaleTerminal B S hS T)) ⟶
-      (D.sheaf T').1.obj (op (smallEtaleTerminal B S hS T')) :=
+    (D.sheaf T).obj.obj (op (smallEtaleTerminal B S hS T)) ⟶
+      (D.sheaf T').obj.obj (op (smallEtaleTerminal B S hS T')) :=
   (dataPushforwardMap B S hS D f).hom.app
       (op (smallEtaleTerminal B S hS T)) ≫
-    (D.sheaf T').1.map (smallEtaleBaseChangeTerminalIso B S hS f).inv.op
+    (D.sheaf T').obj.map (smallEtaleBaseChangeTerminalIso B S hS f).inv.op
 
 /-- Pasting the three squares that express a composite of two restriction-adjoint maps. -/
 private theorem comp_eq_of_comm_squares {𝒞 : Type*} [Category 𝒞] {a b b' c c' d e : 𝒞}
@@ -237,31 +237,31 @@ public theorem reconstructedPresheafMap_comp (D : BigEtaleSheafData.{u, v} B S h
     (dataPushforwardMap_comp B S hS D f g)
   have hn := (dataPushforwardMap B S hS D g).hom.naturality cf.inv.op
   have hterm := smallEtaleBaseChangeTerminalIso_comp B S hS f g
-  let qf : (D.sheaf T).1.obj (op A) ⟶
-      (D.sheaf T').1.obj (op ((smallEtaleBaseChange B f.left).obj A)) :=
+  let qf : (D.sheaf T).obj.obj (op A) ⟶
+      (D.sheaf T').obj.obj (op ((smallEtaleBaseChange B f.left).obj A)) :=
     (dataPushforwardMap B S hS D f).hom.app (op A)
-  let qg : (D.sheaf T').1.obj (op ((smallEtaleBaseChange B f.left).obj A)) ⟶
-      (D.sheaf T'').1.obj (op ((smallEtaleBaseChange B g.left).obj
+  let qg : (D.sheaf T').obj.obj (op ((smallEtaleBaseChange B f.left).obj A)) ⟶
+      (D.sheaf T'').obj.obj (op ((smallEtaleBaseChange B g.left).obj
         ((smallEtaleBaseChange B f.left).obj A))) :=
     (dataPushforwardMap B S hS D g).hom.app
       (op ((smallEtaleBaseChange B f.left).obj A))
-  let qgA : (D.sheaf T').1.obj (op (smallEtaleTerminal B S hS T')) ⟶
-      (D.sheaf T'').1.obj (op ((smallEtaleBaseChange B g.left).obj
+  let qgA : (D.sheaf T').obj.obj (op (smallEtaleTerminal B S hS T')) ⟶
+      (D.sheaf T'').obj.obj (op ((smallEtaleBaseChange B g.left).obj
         (smallEtaleTerminal B S hS T'))) :=
     (dataPushforwardMap B S hS D g).hom.app
       (op (smallEtaleTerminal B S hS T'))
-  let mcf := (D.sheaf T').1.map cf.inv.op
-  let mcg := (D.sheaf T'').1.map cg.inv.op
-  let mcgf := (D.sheaf T'').1.map cgf.inv.op
-  let mgcf : (D.sheaf T'').1.obj (op ((smallEtaleBaseChange B g.left).obj
+  let mcf := (D.sheaf T').obj.map cf.inv.op
+  let mcg := (D.sheaf T'').obj.map cg.inv.op
+  let mcgf := (D.sheaf T'').obj.map cgf.inv.op
+  let mgcf : (D.sheaf T'').obj.obj (op ((smallEtaleBaseChange B g.left).obj
         ((smallEtaleBaseChange B f.left).obj A))) ⟶
-      (D.sheaf T'').1.obj (op ((smallEtaleBaseChange B g.left).obj
+      (D.sheaf T'').obj.obj (op ((smallEtaleBaseChange B g.left).obj
         (smallEtaleTerminal B S hS T'))) :=
     ((B.smallPushforward g.left (Type (max (u + 1) v))).obj
-      (D.sheaf T'')).1.map cf.inv.op
-  let mδ := (D.sheaf T'').1.map (comp.val.inv.app A).op
-  let qgf : (D.sheaf T).1.obj (op A) ⟶
-      (D.sheaf T'').1.obj (op ((smallEtaleBaseChange B (g ≫ f).left).obj A)) :=
+      (D.sheaf T'')).obj.map cf.inv.op
+  let mδ := (D.sheaf T'').obj.map (comp.val.inv.app A).op
+  let qgf : (D.sheaf T).obj.obj (op A) ⟶
+      (D.sheaf T'').obj.obj (op ((smallEtaleBaseChange B (g ≫ f).left).obj A)) :=
     (dataPushforwardMap B S hS D (g ≫ f)).hom.app (op A)
   have hn' : mcf ≫ qgA = qg ≫ mgcf := hn
   have hterm' : cg.inv ≫ (smallEtaleBaseChange B g.left).map cf.inv =
@@ -269,14 +269,14 @@ public theorem reconstructedPresheafMap_comp (D : BigEtaleSheafData.{u, v} B S h
     have hi := congrArg Iso.inv hterm
     simpa only [Iso.trans_inv, Functor.mapIso_inv, Iso.app_inv] using hi
   have hmap : mgcf ≫ mcg = mδ ≫ mcgf := by
-    show (D.sheaf T'').1.map
+    change (D.sheaf T'').obj.map
         ((smallEtaleBaseChange B g.left).map cf.inv).op ≫
-        (D.sheaf T'').1.map cg.inv.op =
-      (D.sheaf T'').1.map (comp.val.inv.app A).op ≫
-        (D.sheaf T'').1.map cgf.inv.op
+        (D.sheaf T'').obj.map cg.inv.op =
+      (D.sheaf T'').obj.map (comp.val.inv.app A).op ≫
+        (D.sheaf T'').obj.map cgf.inv.op
     rw [← Functor.map_comp, ← op_comp]
     conv_rhs => rw [← Functor.map_comp, ← op_comp]
-    exact congrArg (D.sheaf T'').1.map
+    exact congrArg (D.sheaf T'').obj.map
       (congrArg (fun k => k.op) hterm')
   have hc' : qf ≫ qg ≫ mδ = qgf := hc
   exact (comp_eq_of_comm_squares hc' hn' hmap).symm
@@ -285,7 +285,7 @@ public theorem reconstructedPresheafMap_comp (D : BigEtaleSheafData.{u, v} B S h
 public def smallPushforwardIdIso (T : B.Scheme) :
     B.smallPushforward (𝟙 T) (Type (max (u + 1) v)) ≅ 𝟭 _ :=
   Functor.sheafPushforwardContinuousId' (smallEtaleBaseChange_idIso B T)
-    (Type (max (u + 1) v)) (SmallEtale.topology B T.1 T.property)
+    (Type (max (u + 1) v)) (SmallEtale.topology B T.obj T.property)
 
 /-- The components of an isomorphism of sheaves are isomorphisms. -/
 private theorem isIso_hom_app_of_isIso {C : Type (u + 1)} [Category.{u} C]
@@ -312,13 +312,13 @@ public theorem reconstructedPresheafMap_id
   have : IsIso ((dataPushforwardMap B S hS D (𝟙 T)).hom.app (op A)) := by
     rw [dataPushforwardMap_app]
     exact IsIso.comp_isIso' hu hpull
-  have : IsIso ((D.sheaf T).1.map
+  have : IsIso ((D.sheaf T).obj.map
       (smallEtaleBaseChangeTerminalIso B S hS (𝟙 T)).inv.op) := inferInstance
   have : IsIso p := by
     dsimp [p, reconstructedPresheafMap]
     exact IsIso.comp_isIso'
       (show IsIso ((dataPushforwardMap B S hS D (𝟙 T)).hom.app (op A)) from inferInstance)
-      (show IsIso ((D.sheaf T).1.map
+      (show IsIso ((D.sheaf T).obj.map
         (smallEtaleBaseChangeTerminalIso B S hS (𝟙 T)).inv.op) from inferInstance)
   have h := reconstructedPresheafMap_comp B S hS D (𝟙 T) (𝟙 T)
   rw [Category.id_comp] at h
@@ -334,8 +334,8 @@ public theorem reconstructedPresheafMap_hom_naturality
         (φ.app T').hom.app (op (smallEtaleTerminal B S hS T')) := by
   let A := smallEtaleTerminal B S hS T
   let cf := smallEtaleBaseChangeTerminalIso B S hS f
-  let mD := (D.sheaf T').1.map cf.inv.op
-  let mE := (E.sheaf T').1.map cf.inv.op
+  let mD := (D.sheaf T').obj.map cf.inv.op
+  let mE := (E.sheaf T').obj.map cf.inv.op
   have hq' : (φ.app T).hom.app (op A) ≫
       (dataPushforwardMap B S hS E f).hom.app (op A) =
       (dataPushforwardMap B S hS D f).hom.app (op A) ≫ (φ.app T').hom.app
@@ -351,7 +351,7 @@ public theorem reconstructedPresheafMap_hom_naturality
         (dataPushforwardMap B S hS D f).hom.app (op A) ≫
           (φ.app T').hom.app
             (op ((smallEtaleBaseChange B f.left).obj A)) ≫ mE :=
-      congrArg (fun k => k ≫ (E.sheaf T').1.map cf.inv.op) hq'
+      congrArg (fun k => k ≫ (E.sheaf T').obj.map cf.inv.op) hq'
     _ = (dataPushforwardMap B S hS D f).hom.app (op A) ≫ mD ≫
         (φ.app T').hom.app (op (smallEtaleTerminal B S hS T')) :=
       congrArg (fun k => (dataPushforwardMap B S hS D f).hom.app (op A) ≫ k) hn'
@@ -359,7 +359,7 @@ public theorem reconstructedPresheafMap_hom_naturality
 /-- The presheaf on the big étale site over `S` reconstructed from a compatible system. -/
 public def reconstructedPresheaf (D : BigEtaleSheafData.{u, v} B S hS) :
     (BigEtaleOver B S hS)ᵒᵖ ⥤ Type (max (u + 1) v) where
-  obj T := (D.sheaf T.unop).1.obj (op (smallEtaleTerminal B S hS T.unop))
+  obj T := (D.sheaf T.unop).obj.obj (op (smallEtaleTerminal B S hS T.unop))
   map f := reconstructedPresheafMap B S hS D f.unop
   map_id T := reconstructedPresheafMap_id B S hS D T.unop
   map_comp f g := reconstructedPresheafMap_comp B S hS D f.unop g.unop
@@ -382,14 +382,14 @@ public def reconstructedPresheafFunctor : BigEtaleSheafData.{u, v} B S hS ⥤
 
 /-- The structure morphism of a small étale object of `T`, as a morphism over `S`. -/
 public def smallStructureArrow (T : BigEtaleOver B S hS)
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (U : SmallEtale B T.left.obj T.left.property) :
     (smallEtaleToBigEtaleFunctor B T.left (B.obj S hS) T.hom).obj U ⟶ T :=
   Over.homMk U.obj.hom
 
 /-- The structure morphism of a small étale object is étale, in the form indexed by the
 corresponding morphism of the big étale site over `S`. -/
 public instance etale_smallStructureArrow (T : BigEtaleOver B S hS)
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (U : SmallEtale B T.left.obj T.left.property) :
     Etale (B.inclusion.map (smallStructureArrow B S hS T U).left) :=
   U.property
 
@@ -397,8 +397,8 @@ public instance etale_smallStructureArrow (T : BigEtaleOver B S hS)
 reconstructed presheaf over `U`, viewed as a scheme over `S`. -/
 public def reconstructedSmallSectionsMap
     (D : BigEtaleSheafData.{u, v} B S hS) (T : BigEtaleOver B S hS)
-    (U : SmallEtale B T.left.1 T.left.property) :
-    (D.sheaf T).1.obj (op U) ⟶
+    (U : SmallEtale B T.left.obj T.left.property) :
+    (D.sheaf T).obj.obj (op U) ⟶
       (reconstructedPresheaf B S hS D).obj
         (op ((smallEtaleToBigEtaleFunctor B T.left (B.obj S hS) T.hom).obj U)) :=
   ((smallInverseImageIsoPostcomposePushforward B (smallStructureArrow B S hS T U).left
@@ -411,7 +411,7 @@ public def reconstructedSmallSectionsMap
 
 public theorem reconstructedSmallSectionsMap_isIso
     (D : BigEtaleSheafData.{u, v} B S hS) (T : BigEtaleOver B S hS)
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (U : SmallEtale B T.left.obj T.left.property) :
     IsIso (reconstructedSmallSectionsMap B S hS D T U) := by
   have : IsIso (D.pullback (smallStructureArrow B S hS T U)) :=
     D.isIso_pullback (smallStructureArrow B S hS T U)
@@ -421,7 +421,7 @@ public theorem reconstructedSmallSectionsMap_isIso
 along the composite. -/
 public theorem smallBaseChangeComp_inv_fst
     {T T' T'' : B.Scheme} (f : T' ⟶ T) (g : T'' ⟶ T')
-    (U : SmallEtale B T.1 T.property) :
+    (U : SmallEtale B T.obj T.property) :
     ((smallEtaleBaseChange_compIso B T'' T' T g f).val.inv.app U).hom.left ≫
         pullback.fst (pullback.snd U.obj.hom f) g ≫ pullback.fst U.obj.hom f =
       pullback.fst U.obj.hom (g ≫ f) := by
@@ -433,7 +433,7 @@ public theorem smallBaseChangeComp_inv_fst
     apply (cancel_mono
       ((smallEtaleBaseChange_compIso B T'' T' T g f).val.hom.app U).hom).mp
     conv_rhs => rw [hh]
-    show (SmallEtale.inclusion B T''.1 T''.property).map
+    change (SmallEtale.inclusion B T''.obj T''.property).map
       ((smallEtaleBaseChange_compIso B T'' T' T g f).val.inv.app U ≫
         (smallEtaleBaseChange_compIso B T'' T' T g f).val.hom.app U) = _
     simp
@@ -449,13 +449,13 @@ public theorem smallBaseChangeComp_inv_fst
 
 /-- The underlying morphism of schemes of the canonical lift through base change. -/
 public theorem smallEtaleBaseChangeLift_left {S' T' : B.Scheme} (h : T' ⟶ S')
-    (U : SmallEtale B S'.1 S'.property) (V : SmallEtale B T'.1 T'.property)
+    (U : SmallEtale B S'.obj S'.property) (V : SmallEtale B T'.obj T'.property)
     (k : V.obj.left ⟶ U.obj.left) (hk : k ≫ U.obj.hom = V.obj.hom ≫ h) :
     (smallEtaleBaseChangeLift B h U V k hk).hom.left = pullback.lift k V.obj.hom hk := rfl
 
 /-- The underlying morphism of schemes of a base-changed morphism. -/
 public theorem smallEtaleBaseChange_map_left {S' T' : B.Scheme} (h : T' ⟶ S')
-    {X Y : SmallEtale B S'.1 S'.property} (a : X ⟶ Y) :
+    {X Y : SmallEtale B S'.obj S'.property} (a : X ⟶ Y) :
     ((smallEtaleBaseChange B h).map a).hom.left =
       pullback.lift (f := Y.obj.hom) (g := h)
         (pullback.fst X.obj.hom h ≫ a.hom.left) (pullback.snd X.obj.hom h)
@@ -463,14 +463,14 @@ public theorem smallEtaleBaseChange_map_left {S' T' : B.Scheme} (h : T' ⟶ S')
 
 /-- The structure morphism of a base-changed object is the second projection. -/
 public theorem smallEtaleBaseChange_obj_hom {S' T' : B.Scheme} (h : T' ⟶ S')
-    (X : SmallEtale B S'.1 S'.property) :
+    (X : SmallEtale B S'.obj S'.property) :
     ((smallEtaleBaseChange B h).obj X).obj.hom = pullback.snd X.obj.hom h := rfl
 
 /-- The second projection of the comparison of two successive base changes with base change
 along the composite. -/
 public theorem smallBaseChangeComp_inv_snd
     {T T' T'' : B.Scheme} (f : T' ⟶ T) (g : T'' ⟶ T')
-    (U : SmallEtale B T.1 T.property) :
+    (U : SmallEtale B T.obj T.property) :
     ((smallEtaleBaseChange_compIso B T'' T' T g f).val.inv.app U).hom.left ≫
         pullback.snd (pullback.snd U.obj.hom f) g = pullback.snd U.obj.hom (g ≫ f) :=
   ((smallEtaleBaseChange_compIso B T'' T' T g f).val.inv.app U).hom.w
@@ -480,8 +480,8 @@ any morphism into the iterated fibre product with the two projections of the com
 comparison of the lifts. -/
 public theorem smallEtaleBaseChangeLift_comp_left
     {T T' T'' : B.Scheme} (f : T' ⟶ T) (g : T'' ⟶ T')
-    (U : SmallEtale B T.1 T.property) (V : SmallEtale B T'.1 T'.property)
-    (W : SmallEtale B T''.1 T''.property)
+    (U : SmallEtale B T.obj T.property) (V : SmallEtale B T'.obj T'.property)
+    (W : SmallEtale B T''.obj T''.property)
     (k : V.obj.left ⟶ U.obj.left) (hk : k ≫ U.obj.hom = V.obj.hom ≫ f)
     (l : W.obj.left ⟶ V.obj.left) (hl : l ≫ V.obj.hom = W.obj.hom ≫ g)
     (h₁ : (l ≫ k) ≫ U.obj.hom = W.obj.hom ≫ g ≫ f)
@@ -512,8 +512,8 @@ public theorem smallEtaleBaseChangeLift_comp_left
 the base covering `f`. This is the strictly functorial description of the reconstruction. -/
 public def sectionMap (D : BigEtaleSheafData.{u, v} B S hS)
     {T T' : BigEtaleOver B S hS} (f : T' ⟶ T)
-    (U : SmallEtale B T.left.1 T.left.property)
-    (V : SmallEtale B T'.left.1 T'.left.property)
+    (U : SmallEtale B T.left.obj T.left.property)
+    (V : SmallEtale B T'.left.obj T'.left.property)
     (k : V.obj.left ⟶ U.obj.left) (hk : k ≫ U.obj.hom = V.obj.hom ≫ f.left) :
     (D.sheaf T).obj.obj (op U) ⟶ (D.sheaf T').obj.obj (op V) :=
   (dataPushforwardMap B S hS D f).hom.app (op U) ≫
@@ -521,8 +521,8 @@ public def sectionMap (D : BigEtaleSheafData.{u, v} B S hS)
 
 public theorem smallEtaleBaseChangeLift_comp
     {T T' T'' : B.Scheme} (f : T' ⟶ T) (g : T'' ⟶ T')
-    (U : SmallEtale B T.1 T.property) (V : SmallEtale B T'.1 T'.property)
-    (W : SmallEtale B T''.1 T''.property)
+    (U : SmallEtale B T.obj T.property) (V : SmallEtale B T'.obj T'.property)
+    (W : SmallEtale B T''.obj T''.property)
     (k : V.obj.left ⟶ U.obj.left) (hk : k ≫ U.obj.hom = V.obj.hom ≫ f)
     (l : W.obj.left ⟶ V.obj.left) (hl : l ≫ V.obj.hom = W.obj.hom ≫ g) :
     smallEtaleBaseChangeLift B (g ≫ f) U W (l ≫ k)
@@ -530,7 +530,7 @@ public theorem smallEtaleBaseChangeLift_comp
         (smallEtaleBaseChange_compIso B T'' T' T g f).val.inv.app U =
       smallEtaleBaseChangeLift B g V W l hl ≫
         (smallEtaleBaseChange B g).map (smallEtaleBaseChangeLift B f U V k hk) := by
-  apply (SmallEtale.inclusion B T''.1 T''.property).map_injective
+  apply (SmallEtale.inclusion B T''.obj T''.property).map_injective
   rw [Functor.map_comp, Functor.map_comp]
   apply Over.OverMorphism.ext
   simp only [Over.comp_left, ObjectProperty.ι_map, smallEtaleBaseChangeLift_left,
@@ -540,9 +540,9 @@ public theorem smallEtaleBaseChangeLift_comp
 
 public theorem sectionMap_comp (D : BigEtaleSheafData.{u, v} B S hS)
     {T T' T'' : BigEtaleOver B S hS} (f : T' ⟶ T) (g : T'' ⟶ T')
-    (U : SmallEtale B T.left.1 T.left.property)
-    (V : SmallEtale B T'.left.1 T'.left.property)
-    (W : SmallEtale B T''.left.1 T''.left.property)
+    (U : SmallEtale B T.left.obj T.left.property)
+    (V : SmallEtale B T'.left.obj T'.left.property)
+    (W : SmallEtale B T''.left.obj T''.left.property)
     (k : V.obj.left ⟶ U.obj.left) (hk : k ≫ U.obj.hom = V.obj.hom ≫ f.left)
     (l : W.obj.left ⟶ V.obj.left) (hl : l ≫ V.obj.hom = W.obj.hom ≫ g.left) :
     sectionMap B S hS D f U V k hk ≫ sectionMap B S hS D g V W l hl =
@@ -588,7 +588,7 @@ public theorem sectionMap_comp (D : BigEtaleSheafData.{u, v} B S hS)
 
 public theorem reconstructedSmallSectionsMap_eq_sectionMap
     (D : BigEtaleSheafData.{u, v} B S hS) (T : BigEtaleOver B S hS)
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (U : SmallEtale B T.left.obj T.left.property) :
     reconstructedSmallSectionsMap B S hS D T U =
       sectionMap B S hS D (smallStructureArrow B S hS T U) U
         (smallEtaleTerminal B S hS
@@ -604,13 +604,13 @@ public theorem reconstructedSmallSectionsMap_eq_sectionMap
 
 /-- The canonical lift through base change absorbs a morphism of the small étale site. -/
 public theorem smallEtaleBaseChangeLift_precomp {S' T' : B.Scheme} (h : T' ⟶ S')
-    {U V : SmallEtale B S'.1 S'.property} (a : U ⟶ V)
-    (W : SmallEtale B T'.1 T'.property)
+    {U V : SmallEtale B S'.obj S'.property} (a : U ⟶ V)
+    (W : SmallEtale B T'.obj T'.property)
     (k : W.obj.left ⟶ U.obj.left) (hk : k ≫ U.obj.hom = W.obj.hom ≫ h) :
     smallEtaleBaseChangeLift B h U W k hk ≫ (smallEtaleBaseChange B h).map a =
       smallEtaleBaseChangeLift B h V W (k ≫ a.hom.left)
         (by rw [Category.assoc, a.hom.w, hk]) := by
-  apply (SmallEtale.inclusion B T'.1 T'.property).map_injective
+  apply (SmallEtale.inclusion B T'.obj T'.property).map_injective
   rw [Functor.map_comp]
   apply Over.OverMorphism.ext
   simp only [SmallEtale.inclusion, ObjectProperty.ι_obj, Over.comp_left,
@@ -623,8 +623,8 @@ public theorem smallEtaleBaseChangeLift_precomp {S' T' : B.Scheme} (h : T' ⟶ S
 
 public theorem sectionMap_precomp (D : BigEtaleSheafData.{u, v} B S hS)
     {T T' : BigEtaleOver B S hS} (f : T' ⟶ T)
-    {U V : SmallEtale B T.left.1 T.left.property} (a : U ⟶ V)
-    (W : SmallEtale B T'.left.1 T'.left.property)
+    {U V : SmallEtale B T.left.obj T.left.property} (a : U ⟶ V)
+    (W : SmallEtale B T'.left.obj T'.left.property)
     (k : W.obj.left ⟶ U.obj.left) (hk : k ≫ U.obj.hom = W.obj.hom ≫ f.left) :
     (D.sheaf T).obj.map a.op ≫ sectionMap B S hS D f U W k hk =
       sectionMap B S hS D f V W (k ≫ a.hom.left)
@@ -633,7 +633,7 @@ public theorem sectionMap_precomp (D : BigEtaleSheafData.{u, v} B S hS)
   rw [← Category.assoc ((D.sheaf T).obj.map a.op)
       ((dataPushforwardMap B S hS D f).hom.app (op U)),
     (dataPushforwardMap B S hS D f).hom.naturality]
-  show (_ ≫ (D.sheaf T').obj.map
+  change (_ ≫ (D.sheaf T').obj.map
     ((smallEtaleBaseChange B f.left).map a).op) ≫ _ = _
   rw [Category.assoc, ← Functor.map_comp, ← op_comp]
   congr 2
@@ -649,17 +649,17 @@ public theorem reconstructedPresheafMap_eq_sectionMap
   dsimp only [reconstructedPresheafMap, sectionMap]
   congr 2
   apply congrArg Quiver.Hom.op
-  apply ((SmallEtale.finalIsTerminal B T.left.1 T.left.property).isTerminalObj
+  apply ((SmallEtale.finalIsTerminal B T.left.obj T.left.property).isTerminalObj
     (smallEtaleBaseChange B f.left)).hom_ext
 
 public theorem reconstructedSmallSectionsMap_naturality
     (D : BigEtaleSheafData.{u, v} B S hS) (T : BigEtaleOver B S hS)
-    {U V : SmallEtale B T.left.1 T.left.property} (k : U ⟶ V) :
-    (D.sheaf T).1.map k.op ≫ reconstructedSmallSectionsMap B S hS D T U =
+    {U V : SmallEtale B T.left.obj T.left.property} (k : U ⟶ V) :
+    (D.sheaf T).obj.map k.op ≫ reconstructedSmallSectionsMap B S hS D T U =
       reconstructedSmallSectionsMap B S hS D T V ≫
         (reconstructedPresheaf B S hS D).map
           ((smallEtaleToBigEtaleFunctor B T.left (B.obj S hS) T.hom).map k).op := by
-  show _ = _ ≫ reconstructedPresheafMap B S hS D _
+  change _ = _ ≫ reconstructedPresheafMap B S hS D _
   simp only [Quiver.Hom.unop_op]
   rw [reconstructedPresheafMap_eq_sectionMap,
     reconstructedSmallSectionsMap_eq_sectionMap,
@@ -709,7 +709,7 @@ public theorem restrictionPushforwardMap_comp
   apply Sheaf.hom_ext
   apply NatTrans.ext
   funext U
-  show F.obj.map (bigEtaleBaseChangeProjection B S hS f U.unop).op ≫
+  change F.obj.map (bigEtaleBaseChangeProjection B S hS f U.unop).op ≫
       F.obj.map (bigEtaleBaseChangeProjection B S hS g
         ((smallEtaleBaseChange B f.left).obj U.unop)).op ≫
       F.obj.map ((smallEtaleToBigEtaleFunctor B T''.left (B.obj S hS) T''.hom).map
@@ -725,9 +725,9 @@ public theorem restrictionPushforwardMap_comp
 
 public theorem pullback_comp_of_pushforward_comp
     {T T' T'' : BigEtaleOver B S hS} (f : T' ⟶ T) (g : T'' ⟶ T')
-    (F : Sheaf (SmallEtale.topology B T.left.1 T.left.property) (Type (max (u + 1) v)))
-    (G : Sheaf (SmallEtale.topology B T'.left.1 T'.left.property) (Type (max (u + 1) v)))
-    (H : Sheaf (SmallEtale.topology B T''.left.1 T''.left.property) (Type (max (u + 1) v)))
+    (F : Sheaf (SmallEtale.topology B T.left.obj T.left.property) (Type (max (u + 1) v)))
+    (G : Sheaf (SmallEtale.topology B T'.left.obj T'.left.property) (Type (max (u + 1) v)))
+    (H : Sheaf (SmallEtale.topology B T''.left.obj T''.left.property) (Type (max (u + 1) v)))
     (a : F ⟶ (B.smallPushforward f.left (Type (max (u + 1) v))).obj G)
     (b : G ⟶ (B.smallPushforward g.left (Type (max (u + 1) v))).obj H)
     (c : F ⟶ (B.smallPushforward (g ≫ f).left (Type (max (u + 1) v))).obj H)
@@ -747,12 +747,12 @@ public theorem pullback_comp_of_pushforward_comp
   apply (adj.homEquiv _ _).injective
   rw [smallInverseImageCompIso_eq_leftAdjointUniq,
     Adjunction.homEquiv_leftAdjointUniq_hom_app_comp]
-  show adj.homEquiv _ _ ((B.smallInverseImage g.left (Type (max (u + 1) v))).map
+  change adj.homEquiv _ _ ((B.smallInverseImage g.left (Type (max (u + 1) v))).map
     ((adj₁.homEquiv _ _).symm a) ≫
     (adj₂.homEquiv _ _).symm b) = adj₃.homEquiv _ _ ((adj₃.homEquiv _ _).symm c)
   dsimp only [adj]
   rw [Adjunction.homEquiv_ofNatIsoRight_apply]
-  show adj₁.homEquiv _ _ (adj₂.homEquiv _ _
+  change adj₁.homEquiv _ _ (adj₂.homEquiv _ _
     ((B.smallInverseImage g.left (Type (max (u + 1) v))).map
       ((adj₁.homEquiv _ _).symm a) ≫
       (adj₂.homEquiv _ _).symm b)) ≫ e.hom.app H = _
@@ -780,7 +780,7 @@ public theorem restrictionPullbackMap_isIso
       (adj.homEquiv _ _).symm (restrictionPushforwardMap B S hS F f) := by
     apply (adj.homEquiv _ _).injective
     rw [Equiv.apply_symm_apply]
-    show adj.homEquiv _ _
+    change adj.homEquiv _ _
       ((Adjunction.leftAdjointUniq
         (B.smallPullbackAdjunction f.left (Type (max (u + 1) v))) adj).inv.app _ ≫ _) = _
     rw [Adjunction.leftAdjointUniq_inv_app,
@@ -790,29 +790,29 @@ public theorem restrictionPullbackMap_isIso
     refine @isIso_of_reflects_iso _ _ _ _ _ _ _ (sheafToPresheaf _ _) ?_ inferInstance
     apply (NatTrans.isIso_iff_isIso_app _).mpr
     intro U
-    show IsIso (((adj.homEquiv _ _).symm
+    change IsIso (((adj.homEquiv _ _).symm
       (restrictionPushforwardMap B S hS F f)).hom.app U)
     rw [Adjunction.homEquiv_symm_apply]
-    show IsIso ((restrictionPushforwardMap B S hS F f).hom.app
-      (op ((smallEtalePostcompose B T.left.1 T.left.property
+    change IsIso ((restrictionPushforwardMap B S hS F f).hom.app
+      (op ((smallEtalePostcompose B T.left.obj T.left.property
         (SmallEtale.ofEtaleHom B f.left)).obj U.unop)) ≫
       (adj.counit.app ((bigEtaleSheafRestrictionAt B S hS T').obj F)).hom.app U)
     rw [smallEtalePostcomposePushforwardAdjunction_counit_app,
       smallEtalePostcomposeBaseChangeAdjunction_unit_app]
-    show IsIso (F.obj.map _ ≫ F.obj.map _)
+    change IsIso (F.obj.map _ ≫ F.obj.map _)
     simp only [Functor.op_map, Quiver.Hom.unop_op]
     rw [← Functor.map_comp, ← op_comp]
     have : IsIso
         ((smallEtaleToBigEtaleFunctor B T'.left (B.obj S hS) T'.hom).map
             (smallEtaleBaseChangeLift B f.left
-              ((smallEtalePostcompose B T.left.1 T.left.property
+              ((smallEtalePostcompose B T.left.obj T.left.property
                 (SmallEtale.ofEtaleHom B f.left)).obj U.unop)
               U.unop (𝟙 _) (by simp [smallEtalePostcompose])) ≫
           bigEtaleBaseChangeProjection B S hS f
-            ((smallEtalePostcompose B T.left.1 T.left.property
+            ((smallEtalePostcompose B T.left.obj T.left.property
               (SmallEtale.ofEtaleHom B f.left)).obj U.unop)) := by
       refine @isIso_of_reflects_iso _ _ _ _ _ _ _ (Over.forget (B.obj S hS)) ?_ inferInstance
-      show IsIso (pullback.lift (𝟙 _) U.unop.obj.hom _ ≫ pullback.fst _ _)
+      change IsIso (pullback.lift (𝟙 _) U.unop.obj.hom _ ≫ pullback.fst _ _)
       convert IsIso.id (U.unop.obj.left) using 1
       exact pullback.lift_fst _ _ _
     infer_instance
@@ -838,10 +838,10 @@ public def restrictionData
 
 public def reconstructedSmallSectionsIso
     (D : BigEtaleSheafData.{u, v} B S hS) (T : BigEtaleOver B S hS) :
-    (D.sheaf T).1 ≅
+    (D.sheaf T).obj ≅
       (smallEtaleToBigEtaleFunctor B T.left (B.obj S hS) T.hom).op ⋙
         reconstructedPresheaf B S hS D := by
-  haveI (U : SmallEtale B T.left.1 T.left.property) :
+  haveI (U : SmallEtale B T.left.obj T.left.property) :
       IsIso (reconstructedSmallSectionsMap B S hS D T U) :=
     reconstructedSmallSectionsMap_isIso B S hS D T U
   exact NatIso.ofComponents
@@ -850,7 +850,7 @@ public def reconstructedSmallSectionsIso
 
 public theorem reconstructedPresheaf_small_isSheaf
     (D : BigEtaleSheafData.{u, v} B S hS) (T : BigEtaleOver B S hS) :
-    Presieve.IsSheaf (SmallEtale.topology B T.left.1 T.left.property)
+    Presieve.IsSheaf (SmallEtale.topology B T.left.obj T.left.property)
       ((smallEtaleToBigEtaleFunctor B T.left (B.obj S hS) T.hom).op ⋙
         reconstructedPresheaf B S hS D) :=
   Presieve.isSheaf_iso _ (reconstructedSmallSectionsIso B S hS D T)
@@ -859,7 +859,7 @@ public theorem reconstructedPresheaf_small_isSheaf
 public theorem reconstructedPresheaf_isSheafFor_bigCover
     (P : (BigEtaleOver B S hS)ᵒᵖ ⥤ Type (max (u + 1) v))
     (H : ∀ T : BigEtaleOver B S hS,
-      Presieve.IsSheaf (SmallEtale.topology B T.left.1 T.left.property)
+      Presieve.IsSheaf (SmallEtale.topology B T.left.obj T.left.property)
         ((smallEtaleToBigEtaleFunctor B T.left (B.obj S hS) T.hom).op ⋙ P))
     (T : BigEtaleOver B S hS) (E : PreZeroHypercover.{u + 1} T)
     (hE : BigEtaleOver.IsCovering B S hS ⟨T, E⟩) :
@@ -871,32 +871,32 @@ public theorem reconstructedPresheaf_isSheafFor_bigCover
   simp only [Scheme.etalePrecoverage] at hcover
   have hEtale (i : E.I₀) :
       Etale ((BigEtaleOver.toScheme B S hS).map (E.f i)) := hcover.2 ⟨i⟩
-  let Y (i : E.I₀) : SmallEtale B T.left.1 T.left.property :=
+  let Y (i : E.I₀) : SmallEtale B T.left.obj T.left.property :=
     ⟨Over.mk (E.f i).left, by
-      show Etale (B.inclusion.map (E.f i).left)
+      change Etale (B.inclusion.map (E.f i).left)
       simpa [BigEtaleOver.toScheme] using hEtale i⟩
   let A := smallEtaleTerminal B S hS T
   let q (i : E.I₀) : Y i ⟶ A :=
     ObjectProperty.homMk (Over.homMk (E.f i).left)
   let E' : PreZeroHypercover.{u + 1} A := ⟨E.I₀, Y, q⟩
-  have hE' : SmallEtale.IsCovering B T.left.1 T.left.property ⟨A, E'⟩ := by
-    show BigEtaleOver.IsCovering B T.left.1 T.left.property
-      ⟨(SmallEtale.inclusion B T.left.1 T.left.property).obj A,
-        E'.map (SmallEtale.inclusion B T.left.1 T.left.property)⟩
-    let k := SmallEtale.inclusion B T.left.1 T.left.property ⋙
-      Over.forget (B.obj T.left.1 T.left.property)
+  have hE' : SmallEtale.IsCovering B T.left.obj T.left.property ⟨A, E'⟩ := by
+    change BigEtaleOver.IsCovering B T.left.obj T.left.property
+      ⟨(SmallEtale.inclusion B T.left.obj T.left.property).obj A,
+        E'.map (SmallEtale.inclusion B T.left.obj T.left.property)⟩
+    let k := SmallEtale.inclusion B T.left.obj T.left.property ⋙
+      Over.forget (B.obj T.left.obj T.left.property)
     have hmap : E'.map k = E.map (Over.forget (B.obj S hS)) := by
       ext <;> rfl
-    show B.IsCovering ⟨T.left, E'.map k⟩
+    change B.IsCovering ⟨T.left, E'.map k⟩
     change B.IsCovering ⟨T.left, E.map (Over.forget (B.obj S hS))⟩ at hE
     rw [hmap]
     exact hE
   have hp := (H T).isSheafFor_of_mem_precoverage
     ((SmallEtale.mem_precoverage_iff _ _ _).mpr ⟨E', rfl, hE'⟩)
   have : PreservesLimitsOfShape WalkingCospan (j ⋙ BigEtaleOver.toScheme B S hS) := by
-    show PreservesLimitsOfShape WalkingCospan
-      (SmallEtale.toScheme B T.left.1 T.left.property)
-    exact preservesPullbacks_smallEtaleToScheme B T.left.1 T.left.property
+    change PreservesLimitsOfShape WalkingCospan
+      (SmallEtale.toScheme B T.left.obj T.left.property)
+    exact preservesPullbacks_smallEtaleToScheme B T.left.obj T.left.property
   have : PreservesLimitsOfShape WalkingCospan j := by
     have : PreservesLimitsOfShape WalkingCospan
         ((j ⋙ Over.forget (B.obj S hS)) ⋙ B.inclusion) := by
@@ -928,7 +928,7 @@ public theorem reconstructedPresheaf_isSheafFor_bigCover
 public theorem reconstructedPresheaf_isSheaf_of_small_restrictions
     (P : (BigEtaleOver B S hS)ᵒᵖ ⥤ Type (max (u + 1) v))
     (H : ∀ T : BigEtaleOver B S hS,
-      Presieve.IsSheaf (SmallEtale.topology B T.left.1 T.left.property)
+      Presieve.IsSheaf (SmallEtale.topology B T.left.obj T.left.property)
         ((smallEtaleToBigEtaleFunctor B T.left (B.obj S hS) T.hom).op ⋙ P)) :
     Presieve.IsSheaf (BigEtaleOver.topology B S hS) P := by
   rw [Precoverage.isSheaf_toGrothendieck_iff]
@@ -939,7 +939,7 @@ public theorem reconstructedPresheaf_isSheaf_of_small_restrictions
   let Z (i : E.I₀) : BigEtaleOver B S hS := Over.mk (q i ≫ Y.hom)
   let a (i : E.I₀) : Z i ⟶ E.X i := Over.homMk (p i) (by
     have hi : p i ≫ (E.f i).left = q i ≫ f.left := (hpq i).w
-    show p i ≫ (E.X i).hom = q i ≫ Y.hom
+    change p i ≫ (E.X i).hom = q i ≫ Y.hom
     calc p i ≫ (E.X i).hom = p i ≫ (E.f i).left ≫ X.hom :=
           congrArg (fun z => p i ≫ z) (Over.w (E.f i)).symm
       _ = (p i ≫ (E.f i).left) ≫ X.hom := (Category.assoc _ _ _).symm
@@ -1008,7 +1008,7 @@ public def bigEtaleSheafRestriction :
 public theorem sectionMap_baseChange
     (D : BigEtaleSheafData.{u, v} B S hS)
     {T T' : BigEtaleOver B S hS} (f : T' ⟶ T)
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (U : SmallEtale B T.left.obj T.left.property) :
     sectionMap B S hS D f U ((smallEtaleBaseChange B f.left).obj U)
       (pullback.fst U.obj.hom f.left) pullback.condition =
       (dataPushforwardMap B S hS D f).hom.app (op U) := by
@@ -1028,14 +1028,14 @@ public theorem sectionMap_baseChange
 public theorem reconstructedSmallSectionsMap_transition
     (D : BigEtaleSheafData.{u, v} B S hS)
     {T T' : BigEtaleOver B S hS} (f : T' ⟶ T)
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (U : SmallEtale B T.left.obj T.left.property) :
     reconstructedSmallSectionsMap B S hS D T U ≫
         (reconstructedPresheaf B S hS D).map
           (bigEtaleBaseChangeProjection B S hS f U).op =
       (dataPushforwardMap B S hS D f).hom.app (op U) ≫
         reconstructedSmallSectionsMap B S hS D T'
           ((smallEtaleBaseChange B f.left).obj U) := by
-  show _ ≫ reconstructedPresheafMap B S hS D _ = _
+  change _ ≫ reconstructedPresheafMap B S hS D _ = _
   simp only [Quiver.Hom.unop_op]
   rw [reconstructedSmallSectionsMap_eq_sectionMap,
     reconstructedSmallSectionsMap_eq_sectionMap,
@@ -1094,18 +1094,18 @@ public theorem dataHom_isIso_of_app
   refine ⟨⟨ψ, ?_, ?_⟩⟩
   · apply BigEtaleSheafData.Hom.ext
     intro T
-    show φ.app T ≫ inv (φ.app T) = 𝟙 _
+    change φ.app T ≫ inv (φ.app T) = 𝟙 _
     exact IsIso.hom_inv_id _
   · apply BigEtaleSheafData.Hom.ext
     intro T
-    show inv (φ.app T) ≫ φ.app T = 𝟙 _
+    change inv (φ.app T) ≫ φ.app T = 𝟙 _
     exact IsIso.inv_hom_id _
 
 public theorem sectionMap_hom_naturality
     {D E : BigEtaleSheafData.{u, v} B S hS} (φ : D ⟶ E)
     {T T' : BigEtaleOver B S hS} (f : T' ⟶ T)
-    (U : SmallEtale B T.left.1 T.left.property)
-    (V : SmallEtale B T'.left.1 T'.left.property)
+    (U : SmallEtale B T.left.obj T.left.property)
+    (V : SmallEtale B T'.left.obj T'.left.property)
     (k : V.obj.left ⟶ U.obj.left) (hk : k ≫ U.obj.hom = V.obj.hom ≫ f.left) :
     (φ.app T).hom.app (op U) ≫ sectionMap B S hS E f U V k hk =
       sectionMap B S hS D f U V k hk ≫ (φ.app T').hom.app (op V) := by
@@ -1154,7 +1154,7 @@ public theorem reconstructedRestrictionMap
   dsimp only [reconstructedPresheafMap, dataPushforwardMap, restrictionData,
     restrictionPullbackMap]
   rw [Equiv.apply_symm_apply]
-  show F.obj.map _ ≫ F.obj.map _ = F.obj.map _
+  change F.obj.map _ ≫ F.obj.map _ = F.obj.map _
   simp only [Functor.op_map, Quiver.Hom.unop_op]
   rw [← Functor.map_comp, ← op_comp]
   apply congrArg F.obj.map
@@ -1163,7 +1163,7 @@ public theorem reconstructedRestrictionMap
   have hw := (smallEtaleBaseChangeTerminalIso B S hS f).inv.hom.w
   change (smallEtaleBaseChangeTerminalIso B S hS f).inv.hom.left ≫
     pullback.snd (𝟙 T.left) f.left = 𝟙 T'.left at hw
-  show (smallEtaleBaseChangeTerminalIso B S hS f).inv.hom.left ≫
+  change (smallEtaleBaseChangeTerminalIso B S hS f).inv.hom.left ≫
     pullback.fst (𝟙 T.left) f.left = 𝟙 _ ≫ f.left ≫ 𝟙 _
   have hp : pullback.fst (𝟙 T.left) f.left =
       pullback.snd (𝟙 T.left) f.left ≫ f.left := by
@@ -1230,12 +1230,12 @@ the equivalence determines the comparison maps as well as the sheaves. -/
 public theorem characterizeSheafBigEtale_pullback_app
     (F : Sheaf (BigEtaleOver.topology B S hS) (Type (max (u + 1) v)))
     {T T' : BigEtaleOver B S hS} (f : T' ⟶ T)
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (U : SmallEtale B T.left.obj T.left.property) :
     ((B.smallPullbackAdjunction f.left (Type (max (u + 1) v))).homEquiv _ _
         (((characterizeSheafBigEtale.{u, v} B S hS).functor.obj F).pullback f)).hom.app
           (op U) =
       F.obj.map (bigEtaleBaseChangeProjection B S hS f U).op := by
-  show ((B.smallPullbackAdjunction f.left (Type (max (u + 1) v))).homEquiv _ _
+  change ((B.smallPullbackAdjunction f.left (Type (max (u + 1) v))).homEquiv _ _
     (((B.smallPullbackAdjunction f.left (Type (max (u + 1) v))).homEquiv _ _).symm
       (restrictionPushforwardMap B S hS F f))).hom.app (op U) = _
   rw [Equiv.apply_symm_apply]

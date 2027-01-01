@@ -258,11 +258,11 @@ implementation notes of
 extension hypothesis is still carried, exactly as it is there. -/
 noncomputable def smallEtaleDirectImageIsoPushforwardCocontinuous (h : U ⟶ V)
     (hh : IsEtale B S hS h.hom)
-    [∀ F : (SmallEtale B S hS U.1)ᵒᵖ ⥤ Type u,
+    [∀ F : (SmallEtale B S hS U.obj)ᵒᵖ ⥤ Type u,
       (smallEtalePostcomp B S hS h hh).op.HasPointwiseRightKanExtension F] :
     smallEtaleDirectImage B S hS h ≅
       (smallEtalePostcomp B S hS h hh).sheafPushforwardCocontinuous (Type u)
-        (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS V.1) :=
+        (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS V.obj) :=
   (smallEtaleSetRestrictionAdjunction B S hS h hh).rightAdjointUniq
     (smallEtalePostcompAdjunction B S hS h hh (Type u))
 

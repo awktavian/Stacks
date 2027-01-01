@@ -124,8 +124,8 @@ variable {A : Type w} [Category.{v} A] {A' : Type w'} [Category.{v'} A'] (F : A 
     HasLimitsOfShape (StructuredArrow W (comparisonFunctor B S hS X).op) A]
   [∀ W : (SpacesEtale B S hS X)ᵒᵖ,
     HasLimitsOfShape (StructuredArrow W (comparisonFunctor B S hS X).op) A']
-  [(SmallEtale.topology B S hS X.1).HasSheafCompose F]
-  [(SmallEtale.topology B S hS Y.1).HasSheafCompose F]
+  [(SmallEtale.topology B S hS X.obj).HasSheafCompose F]
+  [(SmallEtale.topology B S hS Y.obj).HasSheafCompose F]
   [(SpacesEtale.topology B S hS X).HasSheafCompose F]
   [(SpacesEtale.topology B S hS Y).HasSheafCompose F]
 
@@ -137,72 +137,72 @@ comparison equivalence commutes by
 `CategoryTheory.Functor.sheafComposeCompInvIso`. -/
 def smallEtaleSheafDirectImageCompSheafComposeIso (f : X ⟶ Y) :
     smallEtaleSheafDirectImage B S hS A f ⋙
-        sheafCompose (SmallEtale.topology B S hS Y.1) F ≅
-      sheafCompose (SmallEtale.topology B S hS X.1) F ⋙
+        sheafCompose (SmallEtale.topology B S hS Y.obj) F ≅
+      sheafCompose (SmallEtale.topology B S hS X.obj) F ⋙
         smallEtaleSheafDirectImage B S hS A' f :=
   Functor.associator
       ((comparisonFunctor B S hS X).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).inv
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).inv
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous A
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))
-      (sheafCompose (SmallEtale.topology B S hS Y.1) F) ≪≫
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y))
+      (sheafCompose (SmallEtale.topology B S hS Y.obj) F) ≪≫
     Functor.isoWhiskerLeft
       ((comparisonFunctor B S hS X).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).inv
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).inv
       (Functor.associator
           ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X))
           ((comparisonFunctor B S hS Y).sheafPushforwardContinuous A
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))
-          (sheafCompose (SmallEtale.topology B S hS Y.1) F) ≪≫
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y))
+          (sheafCompose (SmallEtale.topology B S hS Y.obj) F) ≪≫
         Functor.isoWhiskerLeft
           ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X))
           (eqToIso (Functor.sheafPushforwardContinuous_comp_sheafCompose
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)
             (comparisonFunctor B S hS Y) F)) ≪≫
         (Functor.associator
           ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X))
           (sheafCompose (SpacesEtale.topology B S hS Y) F)
           ((comparisonFunctor B S hS Y).sheafPushforwardContinuous A'
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))).symm ≪≫
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y))).symm ≪≫
         Functor.isoWhiskerRight
           (eqToIso (Functor.sheafPushforwardContinuous_comp_sheafCompose
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)
             (spacesBaseChange B S hS f).functor F))
           ((comparisonFunctor B S hS Y).sheafPushforwardContinuous A'
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)) ≪≫
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)) ≪≫
         Functor.associator
           (sheafCompose (SpacesEtale.topology B S hS X) F)
           ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A'
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X))
           ((comparisonFunctor B S hS Y).sheafPushforwardContinuous A'
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))) ≪≫
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y))) ≪≫
     (Functor.associator
       ((comparisonFunctor B S hS X).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).inv
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).inv
       (sheafCompose (SpacesEtale.topology B S hS X) F)
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A'
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous A'
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))).symm ≪≫
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y))).symm ≪≫
     Functor.isoWhiskerRight
-      (Functor.sheafComposeCompInvIso (SmallEtale.topology B S hS X.1)
+      (Functor.sheafComposeCompInvIso (SmallEtale.topology B S hS X.obj)
         (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X) F).symm
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A'
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous A'
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)) ≪≫
-    Functor.associator (sheafCompose (SmallEtale.topology B S hS X.1) F)
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)) ≪≫
+    Functor.associator (sheafCompose (SmallEtale.topology B S hS X.obj) F)
       ((comparisonFunctor B S hS X).sheafPushforwardContinuous A'
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).inv
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).inv
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A'
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous A'
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y))
 
 end Coefficients
 
@@ -225,28 +225,28 @@ removed and with the coefficients lifted, and it is the pushforward companion of
 def modulePushforwardCompToSheafAbelianDirectImageIso (f : X ⟶ Y) :
     modulePushforward B S hS f ⋙
         SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y) ⋙
-          sheafCompose (SmallEtale.topology B S hS Y.1)
+          sheafCompose (SmallEtale.topology B S hS Y.obj)
             AddCommGrpCat.uliftFunctor.{u + 1, u} ≅
       SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X) ⋙
-        sheafCompose (SmallEtale.topology B S hS X.1)
+        sheafCompose (SmallEtale.topology B S hS X.obj)
             AddCommGrpCat.uliftFunctor.{u + 1, u} ⋙
           smallEtaleAbelianDirectImage B S hS f :=
   (Functor.associator (modulePushforward B S hS f)
       (SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y))
-      (sheafCompose (SmallEtale.topology B S hS Y.1)
+      (sheafCompose (SmallEtale.topology B S hS Y.obj)
         AddCommGrpCat.uliftFunctor.{u + 1, u})).symm ≪≫
     Functor.isoWhiskerRight (modulePushforwardCompToSheafDirectImageIso B S hS f)
-      (sheafCompose (SmallEtale.topology B S hS Y.1)
+      (sheafCompose (SmallEtale.topology B S hS Y.obj)
         AddCommGrpCat.uliftFunctor.{u + 1, u}) ≪≫
     Functor.associator (SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X))
       (smallEtaleSheafDirectImage B S hS AddCommGrpCat.{u} f)
-      (sheafCompose (SmallEtale.topology B S hS Y.1)
+      (sheafCompose (SmallEtale.topology B S hS Y.obj)
         AddCommGrpCat.uliftFunctor.{u + 1, u}) ≪≫
     Functor.isoWhiskerLeft (SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X))
       (smallEtaleSheafDirectImageCompSheafComposeIso B S hS
           AddCommGrpCat.uliftFunctor.{u + 1, u} f ≪≫
         Functor.isoWhiskerLeft
-          (sheafCompose (SmallEtale.topology B S hS X.1)
+          (sheafCompose (SmallEtale.topology B S hS X.obj)
             AddCommGrpCat.uliftFunctor.{u + 1, u})
           (eqToIso (smallEtaleSheafDirectImage_addCommGrp B S hS f)))
 

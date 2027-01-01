@@ -104,7 +104,7 @@ private def closureOfImage : Set (PrimeSpectrum ChevalleyBaseRing) :=
 private def closureGeneric : PrimeSpectrum ChevalleyBaseRing :=
   ⟨Ideal.span {xCoord 0}, by
     have hp : Prime (xCoord 0) :=
-      MvPolynomial.X_prime (R := ULift.{u} ℚ) (i := (0, false))
+      MvPolynomial.prime_X (R := ULift.{u} ℚ) (i := (0, false))
     exact (Ideal.span_singleton_prime hp.ne_zero).mpr hp⟩
 
 private theorem closureGeneric_generic : IsGenericPoint closureGeneric closureOfImage := by

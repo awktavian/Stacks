@@ -109,10 +109,10 @@ theorem isRegularIdealSheaf_definingIdealOfHom_of_isPullback_of_flat
     (isRegularIdealSheaf_iff_exists_affine_generators X _).mp hi (g (j z))
       (apply_mem_idealQuotientSupport H z)
   obtain ⟨V, hV, hxV, hVU⟩ := Opens.isBasis_iff_nbhd.mp X'.isBasis_affineOpens
-    (show j z ∈ g ⁻¹ᵁ U.1 from hxU)
-  refine ⟨⟨V, hV⟩, hxV, r, fun a => (g.appLE U.1 V hVU).hom (f a), ?_, ?_⟩
-  · exact isGeneratedByOn_definingIdealOfHom_appLE_of_isPullback H U.2 hV hVU f hgen
-  · exact isWeaklyRegular_ofFn_map_of_flat _ (g.flat_appLE U.2 hV hVU) f hwr
+    (show j z ∈ g ⁻¹ᵁ U.val from hxU)
+  refine ⟨⟨V, hV⟩, hxV, r, fun a => (g.appLE U.val V hVU).hom (f a), ?_, ?_⟩
+  · exact isGeneratedByOn_definingIdealOfHom_appLE_of_isPullback H U.property hV hVU f hgen
+  · exact isWeaklyRegular_ofFn_map_of_flat _ (g.flat_appLE U.property hV hVU) f hwr
 
 end ClosedImmersion
 

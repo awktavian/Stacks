@@ -53,7 +53,7 @@ theorem hasBijectiveFieldFibreGlobalFunctions_of_hasBijectiveGlobalFunctionsOnFi
     {X : CurveFamily B hZ} (hX : HasBijectiveGlobalFunctionsOnFieldFibres B hZ X) :
     Space.HasBijectiveFieldFibreGlobalFunctions B integerBase hZ X.toBase := fun p =>
   Space.bijective_algebraMap_fibreOverFieldValuedPoint_of_bijective B integerBase hZ
-    X.toBase.hom p X.total.2 (schemeSpace X.base).2 (hX p)
+    X.toBase.hom p X.total.property (schemeSpace X.base).property (hX p)
 
 /-- **Part (2) of Stacks 0E1J, under `k = H⁰(X_k, 𝒪)` on all fibres over fields.**
 `R¹f_*𝒪_X` is a finite locally free `𝒪_S`-module. -/

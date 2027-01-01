@@ -111,7 +111,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 over an algebraic space `W` étale over `X`: its projections are restriction to the étale scheme
 charts of `X` above `W`. -/
 noncomputable abbrev ranChartCone (X : AlgebraicSpaces B S hS)
-    (F : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u) (W : SpacesEtale B S hS X) :
+    (F : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u) (W : SpacesEtale B S hS X) :
     Cone (StructuredArrow.proj (op W) (comparisonFunctor B S hS X).op ⋙ F) :=
   (Functor.RightExtension.mk _
     ((comparisonFunctor B S hS X).op.ranCounit.app F)).coneAt (op W)
@@ -119,7 +119,7 @@ noncomputable abbrev ranChartCone (X : AlgebraicSpaces B S hS)
 /-- The sections over `W` of the right Kan extension along the comparison functor are the limit
 of the sections over the étale scheme charts of `X` above `W`. -/
 noncomputable def ranChartIsLimit (X : AlgebraicSpaces B S hS)
-    (F : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u) (W : SpacesEtale B S hS X) :
+    (F : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u) (W : SpacesEtale B S hS X) :
     IsLimit (ranChartCone B S hS X F W) :=
   (comparisonFunctor B S hS X).op.isPointwiseRightKanExtensionRanCounit F (op W)
 
@@ -127,7 +127,7 @@ noncomputable def ranChartIsLimit (X : AlgebraicSpaces B S hS)
 a chart above the source is projecting to the same chart, regarded as a chart above the target
 through that morphism. -/
 theorem ranChartCone_π_map (X : AlgebraicSpaces B S hS)
-    (F : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u) {W W' : SpacesEtale B S hS X} (k : W' ⟶ W)
+    (F : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u) {W W' : SpacesEtale B S hS X} (k : W' ⟶ W)
     (j : StructuredArrow (op W') (comparisonFunctor B S hS X).op)
     (a : ((comparisonFunctor B S hS X).op.ran.obj F).obj (op W)) :
     (ranChartCone B S hS X F W').π.app j
@@ -140,7 +140,7 @@ theorem ranChartCone_π_map (X : AlgebraicSpaces B S hS)
 /-- Two sections over `W` of the right Kan extension agree as soon as all their chart
 projections agree. -/
 theorem ranChartCone_π_ext (X : AlgebraicSpaces B S hS)
-    (F : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u) (W : SpacesEtale B S hS X)
+    (F : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u) (W : SpacesEtale B S hS X)
     {a b : ((comparisonFunctor B S hS X).op.ran.obj F).obj (op W)}
     (h : ∀ j, (ranChartCone B S hS X F W).π.app j a =
       (ranChartCone B S hS X F W).π.app j b) :
@@ -150,7 +150,7 @@ theorem ranChartCone_π_ext (X : AlgebraicSpaces B S hS)
 
 /-- Equal étale scheme charts above `W` have the same chart projection, stated with `HEq`. -/
 theorem ranChartCone_π_congr (X : AlgebraicSpaces B S hS)
-    (F : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u) (W : SpacesEtale B S hS X)
+    (F : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u) (W : SpacesEtale B S hS X)
     {j j' : StructuredArrow (op W) (comparisonFunctor B S hS X).op} (h : j = j')
     (a : ((comparisonFunctor B S hS X).op.ran.obj F).obj (op W)) :
     HEq ((ranChartCone B S hS X F W).π.app j a)
@@ -162,7 +162,7 @@ theorem ranChartCone_π_congr (X : AlgebraicSpaces B S hS)
 
 /-- Two chart diagrams over `f` with equal source charts, equal target charts and
 heterogeneously equal vertical morphisms of schemes are equal. -/
-theorem ChartDiagram.ext {f : X ⟶ Y} (d d' : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem ChartDiagram.ext {f : X ⟶ Y} (d d' : ChartDiagram B S hS X.obj Y.obj f.hom)
     (hU : d.U = d'.U) (hV : d.V = d'.V) (hg : HEq d.g d'.g) : d = d' := by
   obtain ⟨U, V, g, c⟩ := d
   obtain ⟨U', V', g', c'⟩ := d'
@@ -173,10 +173,10 @@ theorem ChartDiagram.ext {f : X ⟶ Y} (d d' : ChartDiagram B S hS X.1 Y.1 f.hom
 /-- The chart diagram attached to an étale scheme chart of `X` above `X ×_Y V`: its vertical
 morphism of schemes is `AlgebraicGeometry.Space.chartBaseChangeMap`, the Yoneda preimage of the
 composite with the cartesian projection. -/
-noncomputable def chartDiagramOfIndex (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+noncomputable def chartDiagramOfIndex (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V))
       (comparisonFunctor B S hS X).op) :
-    ChartDiagram B S hS X.1 Y.1 f.hom where
+    ChartDiagram B S hS X.obj Y.obj f.hom where
   U := j.right.unop
   V := V
   g := chartBaseChangeMap B S hS f V j
@@ -185,49 +185,49 @@ noncomputable def chartDiagramOfIndex (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
       ((comparisonFunctor B S hS Y).obj V)).w
     have hover : (SpacesEtale.toSpaces B S hS X).map j.hom.unop ≫
         ((spacesBaseChange B S hS f).functor.obj
-          ((comparisonFunctor B S hS Y).obj V)).1.hom =
-        ((comparisonFunctor B S hS X).obj j.right.unop).1.hom := Over.w _
+          ((comparisonFunctor B S hS Y).obj V)).obj.hom =
+        ((comparisonFunctor B S hS X).obj j.right.unop).obj.hom := Over.w _
     have key : ((SpacesEtale.toSpaces B S hS X).map j.hom.unop ≫
         (spacesBaseChange B S hS f).projection.app
           ((comparisonFunctor B S hS Y).obj V)) ≫
-          ((comparisonFunctor B S hS Y).obj V).1.hom =
-        ((comparisonFunctor B S hS X).obj j.right.unop).1.hom ≫ f := by
+          ((comparisonFunctor B S hS Y).obj V).obj.hom =
+        ((comparisonFunctor B S hS X).obj j.right.unop).obj.hom ≫ f := by
       rw [Category.assoc, hw, ← Category.assoc, hover]
     rw [yoneda_map_chartBaseChangeMap]
     exact (congrArg (fun q ↦ q.hom) key).symm
 
 /-- The Yoneda morphism of a chart diagram, as a morphism of the algebraic spaces represented
 by its two charts. -/
-def chartDiagramSpaceMap (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+def chartDiagramSpaceMap (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (SpacesEtale.toSpaces B S hS X).obj ((comparisonFunctor B S hS X).obj d.U) ⟶
       (SpacesEtale.toSpaces B S hS Y).obj ((comparisonFunctor B S hS Y).obj d.V) :=
   ObjectProperty.homMk (yoneda.map d.g)
 
 /-- The commutativity of a chart diagram, read in the category of algebraic spaces. -/
-theorem chartDiagramSpaceMap_w (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
-    chartDiagramSpaceMap B S hS f d ≫ ((comparisonFunctor B S hS Y).obj d.V).1.hom =
-      ((comparisonFunctor B S hS X).obj d.U).1.hom ≫ f :=
+theorem chartDiagramSpaceMap_w (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    chartDiagramSpaceMap B S hS f d ≫ ((comparisonFunctor B S hS Y).obj d.V).obj.hom =
+      ((comparisonFunctor B S hS X).obj d.U).obj.hom ≫ f :=
   ObjectProperty.hom_ext _ d.comm.symm
 
 /-- The cartesian form of a chart diagram: its source chart as an étale algebraic space above
 `X ×_Y V`, through the morphism obtained from the commutativity of the diagram by the universal
 property of the cartesian square `(AlgebraicGeometry.Space.spacesBaseChange B S hS f).isPullback`.
 -/
-noncomputable def chartLift (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+noncomputable def chartLift (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (comparisonFunctor B S hS X).obj d.U ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj d.V) :=
   ObjectProperty.homMk (Over.homMk
     (((spacesBaseChange B S hS f).isPullback
         ((comparisonFunctor B S hS Y).obj d.V)).lift
       (chartDiagramSpaceMap B S hS f d)
-      ((comparisonFunctor B S hS X).obj d.U).1.hom
+      ((comparisonFunctor B S hS X).obj d.U).obj.hom
       (chartDiagramSpaceMap_w B S hS f d))
     (((spacesBaseChange B S hS f).isPullback
       ((comparisonFunctor B S hS Y).obj d.V)).lift_snd _ _ _))
 
 /-- The cartesian form of a chart diagram followed by the cartesian projection is the Yoneda
 morphism of the diagram. -/
-theorem chartLift_projection (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+theorem chartLift_projection (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (SpacesEtale.toSpaces B S hS X).map (chartLift B S hS f d) ≫
         (spacesBaseChange B S hS f).projection.app
           ((comparisonFunctor B S hS Y).obj d.V) =
@@ -237,7 +237,7 @@ theorem chartLift_projection (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.ho
 
 /-- The cartesian form of a chart diagram is the *only* morphism to `X ×_Y V` over `X` whose
 composite with the cartesian projection is the Yoneda morphism of the diagram. -/
-theorem chartLift_unique (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem chartLift_unique (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (h : (comparisonFunctor B S hS X).obj d.U ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj d.V))
     (hh : ((SpacesEtale.toSpaces B S hS X).map h ≫
@@ -255,7 +255,7 @@ theorem chartLift_unique (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
 object of the index category of `AlgebraicGeometry.Space.ranChartIsLimit` which the chart
 diagram names. -/
 noncomputable def indexOfChartDiagram (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     StructuredArrow (op (chartBaseChange B S hS f d.V))
       (comparisonFunctor B S hS X).op :=
   StructuredArrow.mk (Y := op d.U) (chartLift B S hS f d).op
@@ -263,7 +263,7 @@ noncomputable def indexOfChartDiagram (f : X ⟶ Y)
 /-- The chart diagram attached to the cartesian form of a chart diagram is that chart
 diagram. -/
 theorem chartDiagramOfIndex_indexOfChartDiagram (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     chartDiagramOfIndex B S hS f d.V (indexOfChartDiagram B S hS f d) = d := by
   refine ChartDiagram.ext B S hS _ _ rfl rfl (heq_of_eq (yoneda.map_injective ?_))
   exact (yoneda_map_chartBaseChangeMap B S hS f d.V (indexOfChartDiagram B S hS f d)).trans
@@ -271,7 +271,7 @@ theorem chartDiagramOfIndex_indexOfChartDiagram (f : X ⟶ Y)
 
 /-- The cartesian form of the chart diagram attached to an étale scheme chart of `X` above
 `X ×_Y V` is that chart: the two constructions are mutually inverse. -/
-theorem indexOfChartDiagram_chartDiagramOfIndex (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem indexOfChartDiagram_chartDiagramOfIndex (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V))
       (comparisonFunctor B S hS X).op) :
     indexOfChartDiagram B S hS f (chartDiagramOfIndex B S hS f V j) = j := by
@@ -284,7 +284,7 @@ theorem indexOfChartDiagram_chartDiagramOfIndex (f : X ⟶ Y) (V : SmallEtale B 
 /-- The cartesian form of a chart diagram is the only morphism to `X ×_Y V` over `X` whose
 composite with the cartesian projection is the Yoneda morphism of the diagram, read in the
 category of algebraic spaces. -/
-theorem chartLift_eq (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem chartLift_eq (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (h : (comparisonFunctor B S hS X).obj d.U ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj d.V))
     (hh : (SpacesEtale.toSpaces B S hS X).map h ≫
@@ -296,19 +296,19 @@ theorem chartLift_eq (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
 
 /-- Chart diagrams are compatible with restriction of both charts: the cartesian form of a
 chart diagram is natural in the diagram. -/
-theorem chartLift_naturality (f : X ⟶ Y) (d d' : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem chartLift_naturality (f : X ⟶ Y) (d d' : ChartDiagram B S hS X.obj Y.obj f.hom)
     (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
-    (hcond : (SmallEtale.toOver B S hS X.1).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS Y.1).map j) :
+    (hcond : (SmallEtale.toOver B S hS X.obj).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS Y.obj).map j) :
     chartLift B S hS f d' ≫ (spacesBaseChange B S hS f).functor.map
         ((comparisonFunctor B S hS Y).map j) =
       (comparisonFunctor B S hS X).map i ≫ chartLift B S hS f d := by
-  have hi : yoneda.map ((SmallEtale.toOver B S hS X.1).map i) ≫ d.U.1.hom = d'.U.1.hom :=
+  have hi : yoneda.map ((SmallEtale.toOver B S hS X.obj).map i) ≫ d.U.obj.hom = d'.U.obj.hom :=
     CostructuredArrow.w i.hom
-  let d'' : ChartDiagram B S hS X.1 Y.1 f.hom :=
+  let d'' : ChartDiagram B S hS X.obj Y.obj f.hom :=
     { U := d'.U
       V := d.V
-      g := (SmallEtale.toOver B S hS X.1).map i ≫ d.g
+      g := (SmallEtale.toOver B S hS X.obj).map i ≫ d.g
       comm := by
         rw [← hi, Category.assoc, d.comm, CategoryTheory.Functor.map_comp, Category.assoc] }
   have hnat : (SpacesEtale.toSpaces B S hS X).map ((spacesBaseChange B S hS f).functor.map
@@ -368,14 +368,14 @@ theorem FMap.app_heq {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {m : F ⟶ G}
 
 section FixedData
 
-variable (f : X ⟶ Y) (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
+variable (f : X ⟶ Y) (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
 
 /-- The cone of the components of an `f`-map over an étale scheme chart `V` of `Y`: a section of
 `Q` over `V` goes to the family of its images under the components of the `f`-map, one for each
 étale scheme chart of `X` above `X ×_Y V`. -/
-noncomputable def fmapChartCone (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
-    (V : SmallEtale B S hS Y.1) :
+noncomputable def fmapChartCone (ξ : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj)
+    (V : SmallEtale B S hS Y.obj) :
     Cone (StructuredArrow.proj (op (chartBaseChange B S hS f V))
       (comparisonFunctor B S hS X).op ⋙ P.obj) where
   pt := Q.obj.obj (op V)
@@ -388,7 +388,7 @@ noncomputable def fmapChartCone (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
           ((chartBaseChangeMap_comp B S hS f V φ).symm.trans
             ((Category.comp_id (chartBaseChangeMap B S hS f V j₂)).symm.trans
               (congrArg (fun q ↦ chartBaseChangeMap B S hS f V j₂ ≫ q)
-                ((SmallEtale.toOver B S hS Y.1).map_id V).symm))) s
+                ((SmallEtale.toOver B S hS Y.obj).map_id V).symm))) s
         have h1 : (ConcreteCategory.hom (Q.obj.map (𝟙 V).op)) s = s := by simp
         exact (congrArg (ξ.app (chartDiagramOfIndex B S hS f V j₂)) h1.symm).trans
           (hnat.trans (congrArg
@@ -399,8 +399,8 @@ noncomputable def fmapChartCone (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
 /-- The section of the direct image over an étale scheme chart `V` of `Y` attached to an
 `f`-map and a section of `Q` over `V`: the limit of the family of images of that section under
 the components of the `f`-map. -/
-noncomputable def fmapRanApp (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
-    (V : SmallEtale B S hS Y.1) (s : Q.obj.obj (op V)) :
+noncomputable def fmapRanApp (ξ : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj)
+    (V : SmallEtale B S hS Y.obj) (s : Q.obj.obj (op V)) :
     ((comparisonFunctor B S hS X).op.ran.obj P.obj).obj
       (op (chartBaseChange B S hS f V)) :=
   (ranChartIsLimit B S hS X P.obj (chartBaseChange B S hS f V)).lift
@@ -408,8 +408,8 @@ noncomputable def fmapRanApp (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
 
 /-- The chart projections of `AlgebraicGeometry.Space.fmapRanApp` are the components of the
 `f`-map. -/
-theorem fmapRanApp_π (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
-    (V : SmallEtale B S hS Y.1)
+theorem fmapRanApp_π (ξ : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V))
       (comparisonFunctor B S hS X).op) (s : Q.obj.obj (op V)) :
     (ranChartCone B S hS X P.obj (chartBaseChange B S hS f V)).π.app j
@@ -421,7 +421,7 @@ theorem fmapRanApp_π (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
 
 /-- The homomorphism from `Q` into the direct image of `P` attached to an `f`-map: over an étale
 scheme chart `V` of `Y` it is `AlgebraicGeometry.Space.fmapRanApp`. -/
-noncomputable def fmapRan (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) :
+noncomputable def fmapRan (ξ : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj) :
     Q ⟶ (smallEtaleDirectImageRan B S hS f).obj P :=
   ObjectProperty.homMk
     { app := fun A ↦ TypeCat.ofHom (fmapRanApp B S hS f P Q ξ A.unop)
@@ -436,12 +436,12 @@ noncomputable def fmapRan (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) :
         rw [fmapRanApp_π, ranChartCone_π_map B S hS X P.obj
           ((spacesBaseChange B S hS f).functor.map
             ((comparisonFunctor B S hS Y).map g.unop)) j, fmapRanApp_π]
-        have hcond : (SmallEtale.toOver B S hS X.1).map (𝟙 j.right.unop) ≫
+        have hcond : (SmallEtale.toOver B S hS X.obj).map (𝟙 j.right.unop) ≫
             (chartDiagramOfIndex B S hS f A.unop
               (StructuredArrow.mk (((spacesBaseChange B S hS f).functor.map
                 ((comparisonFunctor B S hS Y).map g.unop)).op ≫ j.hom))).g =
             (chartDiagramOfIndex B S hS f A'.unop j).g ≫
-              (SmallEtale.toOver B S hS Y.1).map g.unop := by
+              (SmallEtale.toOver B S hS Y.obj).map g.unop := by
           simp only [CategoryTheory.Functor.map_id]
           exact chartBaseChangeMap_map B S hS f g.unop j
         have hnat := ξ.naturality
@@ -458,9 +458,9 @@ noncomputable def fmapRan (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj) :
 
 /-- `AlgebraicGeometry.Space.fmapRan` is the only homomorphism whose chart projections are the
 components of the `f`-map. -/
-theorem fmapRan_unique (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
+theorem fmapRan_unique (ξ : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj)
     (ψ : Q ⟶ (smallEtaleDirectImageRan B S hS f).obj P)
-    (h : ∀ (V : SmallEtale B S hS Y.1)
+    (h : ∀ (V : SmallEtale B S hS Y.obj)
       (j : StructuredArrow (op (chartBaseChange B S hS f V))
         (comparisonFunctor B S hS X).op) (s : Q.obj.obj (op V)),
       (ranChartCone B S hS X P.obj (chartBaseChange B S hS f V)).π.app j
@@ -476,7 +476,7 @@ theorem fmapRan_unique (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
 at a chart diagram is the chart projection, at the cartesian form of that diagram, of the
 section of the direct image. -/
 noncomputable def ranFmap (ψ : Q ⟶ (smallEtaleDirectImageRan B S hS f).obj P) :
-    FMap B S hS X.1 Y.1 f.hom P.obj Q.obj where
+    FMap B S hS X.obj Y.obj f.hom P.obj Q.obj where
   app := fun d s ↦ (ranChartCone B S hS X P.obj (chartBaseChange B S hS f d.V)).π.app
     (indexOfChartDiagram B S hS f d) (ψ.hom.app (op d.V) s)
   naturality := fun d d' i j hcond s ↦ by
@@ -517,7 +517,7 @@ noncomputable def ranFmap (ψ : Q ⟶ (smallEtaleDirectImageRan B S hS f).obj P)
 homomorphisms from `Q` into the direct image of `P`; the two directions are
 `AlgebraicGeometry.Space.fmapRan` and `AlgebraicGeometry.Space.ranFmap`. -/
 noncomputable def fmapRanEquiv :
-    FMap B S hS X.1 Y.1 f.hom P.obj Q.obj ≃
+    FMap B S hS X.obj Y.obj f.hom P.obj Q.obj ≃
       (Q ⟶ (smallEtaleDirectImageRan B S hS f).obj P) where
   toFun := fmapRan B S hS f P Q
   invFun := ranFmap B S hS f P Q
@@ -543,7 +543,7 @@ spaces-étale sheaf `H` presenting `P`: the comparison isomorphism of the quasi-
 comparison equivalence with the Kan extension, the presentation isomorphism carried to the
 spaces-étale site, and the inverse of the unit of the comparison equivalence. -/
 noncomputable def presentationComparison (X : AlgebraicSpaces B S hS)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (i : P ≅ (smallEtaleComparisonRestriction B S hS X).obj H) :
     (smallEtaleComparisonRan B S hS X).obj P ⟶ H :=
@@ -555,11 +555,11 @@ noncomputable def presentationComparison (X : AlgebraicSpaces B S hS)
 `AlgebraicGeometry.Space.presentationComparison` to the counit of the Kan-extension adjunction
 followed by the presentation isomorphism. -/
 theorem counit_comp_presentation (X : AlgebraicSpaces B S hS)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (i : P ≅ (smallEtaleComparisonRestriction B S hS X).obj H) :
     ((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app P ≫
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).counit.app P ≫
         i.hom =
       (smallEtaleComparisonRestriction B S hS X).map
         (presentationComparison B S hS X P H i) :=
@@ -570,7 +570,7 @@ theorem counit_comp_presentation (X : AlgebraicSpaces B S hS)
 section of the Kan extension, pushed into `H` by the presentation, is the restriction along the
 chart of the corresponding section of `H`. -/
 theorem presentation_ranChartCone_π (X : AlgebraicSpaces B S hS)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (i : P ≅ (smallEtaleComparisonRestriction B S hS X).obj H)
     (W : SpacesEtale B S hS X)
@@ -579,7 +579,7 @@ theorem presentation_ranChartCone_π (X : AlgebraicSpaces B S hS)
     i.hom.hom.app j.right ((ranChartCone B S hS X P.obj W).π.app j b) =
       H.obj.map j.hom ((presentationComparison B S hS X P H i).hom.app (op W) b) := by
   have hcounit : (((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app P).hom =
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).counit.app P).hom =
       (comparisonFunctor B S hS X).op.ranCounit.app P.obj := by
     rw [Functor.sheafAdjunctionCocontinuous_counit_app_hom, Functor.ranAdjunction_counit]
   have hcz := congrArg (fun α : ((smallEtaleComparisonRestriction B S hS X).obj
@@ -604,9 +604,9 @@ theorem presentation_ranChartCone_π (X : AlgebraicSpaces B S hS)
 `AlgebraicGeometry.Space.fmapRanEquiv` composed with
 `AlgebraicGeometry.Space.smallEtaleDirectImageRanIso`. -/
 noncomputable def fmapDirectImageEquiv (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
-    FMap B S hS X.1 Y.1 f.hom P.obj Q.obj ≃
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
+    FMap B S hS X.obj Y.obj f.hom P.obj Q.obj ≃
       (Q ⟶ (smallEtaleDirectImage B S hS f).obj P) :=
   (fmapRanEquiv B S hS f P Q).trans
     { toFun := fun ψ ↦ ψ ≫ (smallEtaleDirectImageRanIso B S hS f).inv.app P
@@ -625,8 +625,8 @@ characterization `AlgebraicGeometry.Space.IsChartCorrespondence`: through the ge
 comparison, restriction along the induced map to a cartesian spaces-étale chart computes the
 component of the `f`-map at the chart diagram. -/
 theorem fmapDirectImageEquiv_isChartCorrespondence (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
     IsChartCorrespondence B S hS f P Q (fmapDirectImageEquiv B S hS f P Q) := by
   intro H i ξ d hmap hheq s
   obtain rfl : hmap = chartLift B S hS f d :=
@@ -687,9 +687,9 @@ along `AlgebraicGeometry.Space.smallEtaleRingedToposHom`, satisfying the section
 characterization `AlgebraicGeometry.Space.IsChartCorrespondence`. -/
 @[stacks 03G4 "f-maps are exactly maps into the direct image"]
 noncomputable def chartCorrespondence (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
-    { e : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj ≃
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
+    { e : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj ≃
         (Q ⟶ (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj P) //
       IsChartCorrespondence B S hS f P Q e } :=
   ⟨fmapDirectImageEquiv B S hS f P Q,
@@ -699,9 +699,9 @@ noncomputable def chartCorrespondence (f : X ⟶ Y)
 the inverse image being that of `AlgebraicGeometry.Space.smallEtaleRingedToposHom`. -/
 @[stacks 03G4 "f-maps are exactly maps out of the inverse image"]
 noncomputable def fmapInverseImageEquiv (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
-    FMap B S hS X.1 Y.1 f.hom P.obj Q.obj ≃
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
+    FMap B S hS X.obj Y.obj f.hom P.obj Q.obj ≃
       ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.obj Q ⟶ P) :=
   (fmapDirectImageEquiv B S hS f P Q).trans
     (((smallEtaleRingedToposHom B S hS f).toToposHom.adj.homEquiv Q P).symm)

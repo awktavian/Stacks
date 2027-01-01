@@ -73,9 +73,12 @@ public theorem restrictionRingIso_hom_comp_pushforwardOverMapIso_hom :
 
 /-- The structure map of the relocalization is an isomorphism of sheaves of rings, both of its two
 factors being comparison isomorphisms. -/
-public instance isIso_fSharpInverseImage_relocalizationMorphism :
+public theorem isIso_fSharpInverseImage_relocalizationMorphism :
     IsIso (X.relocalizationMorphism f).fSharpInverseImage :=
   (X.overMapInverseImageRingIso f).isIso_hom
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isIso_fSharpInverseImage_relocalizationMorphism
 
 /-- Undoing the relocalization structure map and then applying the comparison of the inverse image
 of `O|_U` with its restriction along `Over.map f` leaves the inverse of the change-of-slice

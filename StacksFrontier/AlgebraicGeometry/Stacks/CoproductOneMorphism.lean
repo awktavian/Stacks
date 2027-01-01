@@ -257,10 +257,10 @@ theorem coverComparisonAt_fac (hm : ∀ i, Mono (jj i)) (x : ∀ i, p.Fiber (X i
     {T T' Z : 𝒮} {a : T ⟶ X i} {b : T' ⟶ X i}
     (ε : Z ⟶ T) (ε' : Z ⟶ T') (heq : (ε ≫ a) ≫ jj i = (ε' ≫ b) ≫ jj i) :
     Fiber.fiberInclusion.map (coverComparisonAt hm x i ε ε' heq).hom ≫
-        IsPreFibered.pullbackMap (pullbackFiber p (x i) b).2 ε' ≫
-          IsPreFibered.pullbackMap (x i).2 b =
-      IsPreFibered.pullbackMap (pullbackFiber p (x i) a).2 ε ≫
-        IsPreFibered.pullbackMap (x i).2 a :=
+        IsPreFibered.pullbackMap (pullbackFiber p (x i) b).property ε' ≫
+          IsPreFibered.pullbackMap (x i).property b =
+      IsPreFibered.pullbackMap (pullbackFiber p (x i) a).property ε ≫
+        IsPreFibered.pullbackMap (x i).property a :=
   pullbackFiberComparison_hom_fac (x i) ε ε' (eq_of_comp_jj_eq hm ε ε' heq)
 
 /-- The cocycle condition for `CategoryTheory.Functor.coverComparisonAt`: this is the cocycle
@@ -427,11 +427,11 @@ theorem exists_fiber_glue_of_disjointCover
     (disjointCoverDatum hmor hm hd x)
   refine ⟨y, fun i => ?_⟩
   have hfi : Sieve.ofArrows X jj (jj i) := Sieve.ofArrows_mk X jj i
-  have hc1 : p.IsCartesian (jj i) (IsPreFibered.pullbackMap y.2 (jj i)) :=
+  have hc1 : p.IsCartesian (jj i) (IsPreFibered.pullbackMap y.property (jj i)) :=
     IsPreFibered.pullbackMap.IsCartesian _ _
   have iso1 : pullbackFiber p y (jj i) ≅
       pullbackFiber p (x (coverIdx hfi)) (coverMap hfi) :=
-    fiberIsoOfCartesian (jj i) (IsPreFibered.pullbackMap y.2 (jj i))
+    fiberIsoOfCartesian (jj i) (IsPreFibered.pullbackMap y.property (jj i))
       (ζ (jj i) hfi) hc1 (hcart (jj i) hfi)
   by_cases hii : coverIdx hfi = i
   · exact ⟨iso1 ≪≫ fiberIsoOfFactorId hm x hii (coverMap_comp hfi)⟩
@@ -513,16 +513,16 @@ theorem exists_stackMap_comp_iso_of_isColimit
   refine ⟨fibreObjectFibredMap B S hS 𝒳 W y, fun i => ?_⟩
   set xi := stackMapFibreObject B S hS (Z i) (f i) with hxi
   have h₁ : 𝒳.val.p.IsHomLift (𝟙 (Z i))
-      (Functor.Fiber.fiberInclusion.map (hy i).some.inv) := (hy i).some.inv.2
+      (Functor.Fiber.fiberInclusion.map (hy i).some.inv) := (hy i).some.inv.property
   have h₂ : 𝒳.val.p.IsHomLift (jj i)
-      (Functor.IsPreFibered.pullbackMap y.2 (jj i)) :=
-    (Functor.IsPreFibered.pullbackMap.IsCartesian y.2 (jj i)).toIsHomLift
+      (Functor.IsPreFibered.pullbackMap y.property (jj i)) :=
+    (Functor.IsPreFibered.pullbackMap.IsCartesian y.property (jj i)).toIsHomLift
   have hψ : 𝒳.val.p.IsHomLift (jj i)
       (Functor.Fiber.fiberInclusion.map (hy i).some.inv ≫
-        Functor.IsPreFibered.pullbackMap y.2 (jj i)) :=
+        Functor.IsPreFibered.pullbackMap y.property (jj i)) :=
     @CategoryTheory.IsHomLift.comp_lift_id_left' _ _ _ _ 𝒳.val.p _ _ _ (Z i)
       (Functor.Fiber.fiberInclusion.map (hy i).some.inv) h₁ _ _ (jj i)
-      (Functor.IsPreFibered.pullbackMap y.2 (jj i)) h₂
+      (Functor.IsPreFibered.pullbackMap y.property (jj i)) h₂
   have iso := fibreObjectStackMapFactorIso B S hS (𝟙 𝒳) (jj i) xi y _ hψ
   exact ⟨(((Bicategory.rightUnitor (fibreObjectFibredMap B S hS 𝒳 (Z i) xi)).symm ≪≫
       iso).symm) ≪≫ fibreObjectStackMapEvaluationIso B S hS (Z i) (f i)⟩
@@ -563,9 +563,9 @@ theorem exists_stackMap_comp_iso_sigmaOver_of_lt_cof {𝒳 : AlgebraicStacks.{u,
     {I : Type u} (hI : Cardinal.mk I < B.cutoff.ord.cof) (Z : I → BigFppfOver B S hS)
     (f : ∀ i, schemeStack.{u, w} B S hS (Z i) ⟶ 𝒳) :
     ∃ g : schemeStack.{u, w} B S hS (sigmaOver B S hS Z
-        (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2)) ⟶ 𝒳,
+        (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property)) ⟶ 𝒳,
       ∀ i, Nonempty (schemeStackMap.{u, w} B S hS (sigmaOverInj B S hS Z
-        (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2) i) ≫ g ≅ f i) :=
+        (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property) i) ≫ g ≅ f i) :=
   exists_stackMap_comp_iso_sigmaOver B S hS Z _ f
 
 end AlgebraicGeometry.Stack

@@ -58,9 +58,16 @@ exactly this reason, and the directedness of the index that supplies it is
 conjugate by that same comparison at both ends, so the recognition lemma is the cancellation of
 its appearance at the *target*: the morphism of inverse images is the last three factors of
 `moduleSheafBaseChangeRestrictHom` followed by the comparison at `ℳ̃'`, and the two copies of it
-cancel. The one step `simp` does not take is the two spellings `(e.app X).hom` and `e.hom.app X`
-of a component of a natural isomorphism, which `CategoryTheory.Iso.app_hom` relates; the
-definition in `RelativeProjModuleBaseChange.lean` uses the first and `ofPullback` the second.
+cancel. That cancellation is the generic
+`Stacks.AlgebraicGeometry.ModuleHomGlue.restrictFunctorIsoPullback_app_hom_comp_eq_ofPullback`,
+with its arguments read off the value of `moduleSheafBaseChangeRestrictHom`.
+
+`moduleSheafBaseChangePullbackHom` is written through
+`Stacks.AlgebraicGeometry.ModuleHomGlue.comp₃ToPullback` for the kernel. The values of the two
+definitions live in two modules, so they spell the instance proofs of the chart's `Proj` (its
+`AddSubgroupClass` argument) by two different auxiliary theorems. Unfolding both definitions and
+cancelling, as a `simp` proof does, leaves the kernel two spellings of one composite, which it
+compares by evaluating it; through `comp₃ToPullback` it compares the factors one by one instead.
 
 ## Not done here
 
@@ -150,7 +157,7 @@ written as images of the top open. A point lies in the chart over any affine ope
 containing its image which lies in the preimage of an affine open of `S`, and
 `Stacks.RelativeProj.Situation.exists_baseChangeIndex` produces one. -/
 public theorem iSup_image_top_baseChangeCover :
-    ⨆ p : (baseChangeCover g).I₀, relativeProjChart s' p.1.1 ''ᵁ (⊤ : _) = ⊤ := by
+    ⨆ p : (baseChangeCover g).I₀, relativeProjChart s' p.val.1 ''ᵁ (⊤ : _) = ⊤ := by
   simp only [Scheme.Hom.image_top_eq_opensRange]
   refine top_le_iff.mp fun x _ => ?_
   obtain ⟨p, hy, -⟩ := exists_baseChangeIndex g (relativeProjToBase s' x) ⊤ trivial
@@ -165,9 +172,9 @@ written as images of the top open, which is the shape
 produced by choosing an affine open of `S` inside the intersection of the two partners and then an
 affine open of `S'` inside the intersection of the two members and the preimage of that. -/
 public theorem image_top_baseChangeCover_inf_le_iSup (p q : (baseChangeCover g).I₀) :
-    relativeProjChart s' p.1.1 ''ᵁ ⊤ ⊓ relativeProjChart s' q.1.1 ''ᵁ ⊤
+    relativeProjChart s' p.val.1 ''ᵁ ⊤ ⊓ relativeProjChart s' q.val.1 ''ᵁ ⊤
       ≤ ⨆ r : {r : (baseChangeCover g).I₀ // r ≤ p ∧ r ≤ q},
-          relativeProjChart s' r.1.1.1 ''ᵁ (⊤ : _) := by
+          relativeProjChart s' r.val.val.1 ''ᵁ (⊤ : _) := by
   simp only [Scheme.Hom.image_top_eq_opensRange]
   intro x hx
   obtain ⟨r, hrp, hrq, hxr⟩ := baseChangeCover_hdir g p q x hx.1 hx.2
@@ -189,28 +196,28 @@ components. Nothing is assumed of the two sheaves of modules. -/
 public theorem localApp_baseChangeCover_eq_of_nested
     {M N : (relativeProj s').Modules}
     (Θ : ∀ p : (baseChangeCover g).I₀,
-      M.restrict (relativeProjChart s' p.1.1) ⟶ N.restrict (relativeProjChart s' p.1.1))
+      M.restrict (relativeProjChart s' p.val.1) ⟶ N.restrict (relativeProjChart s' p.val.1))
     (hnest : ∀ p q : (baseChangeCover g).I₀, q ≤ p →
       ∀ (V : (relativeProj s').Opens)
-        (W₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.1.1.1)).Opens)
-        (W₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.1.1.1)).Opens)
-        (h₁ : relativeProjChart s' p.1.1 ''ᵁ W₁ = V)
-        (h₂ : relativeProjChart s' q.1.1 ''ᵁ W₂ = V),
-        localApp (relativeProjChart s' p.1.1) (Θ p) h₁
-          = localApp (relativeProjChart s' q.1.1) (Θ q) h₂)
+        (W₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.val.1.val)).Opens)
+        (W₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.val.1.val)).Opens)
+        (h₁ : relativeProjChart s' p.val.1 ''ᵁ W₁ = V)
+        (h₂ : relativeProjChart s' q.val.1 ''ᵁ W₂ = V),
+        localApp (relativeProjChart s' p.val.1) (Θ p) h₁
+          = localApp (relativeProjChart s' q.val.1) (Θ q) h₂)
     (p q : (baseChangeCover g).I₀)
-    (W₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.1.1.1)).Opens)
-    (W₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.1.1.1)).Opens)
+    (W₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.val.1.val)).Opens)
+    (W₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.val.1.val)).Opens)
     (V : (relativeProj s').Opens)
-    (h₁ : relativeProjChart s' p.1.1 ''ᵁ W₁ = V)
-    (h₂ : relativeProjChart s' q.1.1 ''ᵁ W₂ = V) :
-    localApp (relativeProjChart s' p.1.1) (Θ p) h₁
-      = localApp (relativeProjChart s' q.1.1) (Θ q) h₂ :=
+    (h₁ : relativeProjChart s' p.val.1 ''ᵁ W₁ = V)
+    (h₂ : relativeProjChart s' q.val.1 ''ᵁ W₂ = V) :
+    localApp (relativeProjChart s' p.val.1) (Θ p) h₁
+      = localApp (relativeProjChart s' q.val.1) (Θ q) h₂ :=
   Stacks.AlgebraicGeometry.Tag07ZGTwist.localApp_eq_of_refine
-    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.1.1) Θ
+    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.val.1) Θ
     (κ := fun p q => {r : (baseChangeCover g).I₀ // r ≤ p ∧ r ≤ q})
-    (fun _ _ r => r.1) (fun p q => q ≤ p)
-    (fun _ _ r => r.2.1) (fun _ _ r => r.2.2)
+    (fun _ _ r => r.val) (fun p q => q ≤ p)
+    (fun _ _ r => r.property.1) (fun _ _ r => r.property.2)
     (image_top_baseChangeCover_inf_le_iSup g)
     (fun i j hij => hnest i j hij) p q W₁ W₂ V h₁ h₂
 
@@ -218,8 +225,6 @@ public theorem localApp_baseChangeCover_eq_of_nested
 
 section Pullback
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 variable (Φ : SheafOfModules.GradedAlgebra.UnitalHom
@@ -247,28 +252,30 @@ chart sheaf, the chart comparison, and the chart sheaf of `ℳ'` identified with
 
 This is the form in which
 `Stacks.AlgebraicGeometry.ModuleHomGlue.localApp_ofPullback_eq` consumes local data for a pair of
-members of a cover one of which factors through the other. -/
+members of a cover one of which factors through the other.
+
+The composite is written through `Stacks.AlgebraicGeometry.ModuleHomGlue.comp₃ToPullback`, for the
+reason given there. -/
 public def moduleSheafBaseChangePullbackHom (p : (baseChangeCover g).I₀) :
-    (Scheme.Modules.pullback (relativeProjChart s' p.1.1)).obj
+    (Scheme.Modules.pullback (relativeProjChart s' p.val.1)).obj
         ((Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (moduleSheaf ℳ))
-      ⟶ (Scheme.Modules.pullback (relativeProjChart s' p.1.1)).obj (moduleSheaf ℳ') :=
-  ((Scheme.Modules.pullbackComp (relativeProjChart s' p.1.1)
+      ⟶ (Scheme.Modules.pullback (relativeProjChart s' p.val.1)).obj (moduleSheaf ℳ') :=
+  comp₃ToPullback (relativeProjChart s' p.val.1)
+    ((Scheme.Modules.pullbackComp (relativeProjChart s' p.val.1)
         (relativeProjBaseChange g Φ hΦ)).app (moduleSheaf ℳ)).hom
-    ≫ moduleSheafBaseChangeChartHom g Φ hΦ Ψ hΨ p
-    ≫ (moduleSheafChartIso ℳ' p.1.1).inv
-    ≫ (Scheme.Modules.restrictFunctorIsoPullback
-        (relativeProjChart s' p.1.1)).hom.app (moduleSheaf ℳ')
+    (moduleSheafBaseChangeChartHom g Φ hΦ Ψ hΨ p) (moduleSheafChartIso ℳ' p.val.1).inv
 
 include hΨ in
 /-- **The chart member of the base-change comparison is the `ofPullback` of its reading on
 inverse images.** The two appearances of
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback` at `ℳ̃'` cancel. -/
+`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback` at `ℳ̃'` cancel: this is
+`Stacks.AlgebraicGeometry.ModuleHomGlue.restrictFunctorIsoPullback_app_hom_comp_eq_ofPullback`,
+whose arguments are read off the value of `moduleSheafBaseChangeRestrictHom`. -/
 public theorem moduleSheafBaseChangeRestrictHom_eq_ofPullback (p : (baseChangeCover g).I₀) :
     moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ p
-      = ofPullback (relativeProjChart s' p.1.1)
-          (moduleSheafBaseChangePullbackHom g Φ hΦ Ψ hΨ p) := by
-  simp only [ofPullback, moduleSheafBaseChangePullbackHom, moduleSheafBaseChangeRestrictHom,
-    Category.assoc, Iso.hom_inv_id_app, Category.comp_id, Iso.app_hom]
+      = ofPullback (relativeProjChart s' p.val.1)
+          (moduleSheafBaseChangePullbackHom g Φ hΦ Ψ hΨ p) :=
+  restrictFunctorIsoPullback_app_hom_comp_eq_ofPullback _ _ _ _
 
 end Pullback
 

@@ -202,11 +202,11 @@ theorem comesFromFiniteTypeSubalgebra_of_finite_cover {A : AlgebraSheaf X}
       map_restrict_apply _ _ (hWU i) hij, map_restrict_apply _ _ (hWU j) hij]
   obtain ⟨y, hy, -⟩ := TopCat.Sheaf.existsUnique_gluing' (X := TopCat.of ↥X)
     (C := CommRingCat.{u})
-    ⟨(S.obj : AlgebraSheaf X).right.obj, (S.obj : AlgebraSheaf X).right.2⟩
+    ⟨(S.obj : AlgebraSheaf X).right.obj, (S.obj : AlgebraSheaf X).right.property⟩
     W U (fun i => homOfLE (hWU i)) hcov z hcompat
   refine ⟨S, y, ?_⟩
   refine TopCat.Sheaf.eq_of_locally_eq' (X := TopCat.of ↥X) (C := CommRingCat.{u})
-    ⟨A.right.obj, A.right.2⟩ W U (fun i => homOfLE (hWU i)) hcov _ x fun i => ?_
+    ⟨A.right.obj, A.right.property⟩ W U (fun i => homOfLE (hWU i)) hcov _ x fun i => ?_
   rw [← NatTrans.naturality_apply, hy i, hzspec i]
 
 /-! ### The affine sections statement from an affine covering -/
@@ -235,20 +235,20 @@ theorem comesFromFiniteTypeSubalgebra_of_affineCover (A : AlgebraSheaf X)
       X.basicOpen f ≤ V i ∧ (p : ↥X) ∈ X.basicOpen f := by
     intro p
     obtain ⟨i, hi⟩ := hVcov (p : ↥X)
-    obtain ⟨f, hfV, hpf⟩ := hU.exists_basicOpen_le (⟨(p : ↥X), hi⟩ : ↥(V i)) p.2
+    obtain ⟨f, hfV, hpf⟩ := hU.exists_basicOpen_le (⟨(p : ↥X), hi⟩ : ↥(V i)) p.property
     exact ⟨f, i, hfV, hpf⟩
   choose f idx hfV hpf using key
   obtain ⟨t, ht⟩ := hU.isCompact.elim_finite_subcover
     (fun p : ↥U => (X.basicOpen (f p) : Set ↥X)) (fun p => (X.basicOpen (f p)).isOpen)
     (fun q hq => Set.mem_iUnion.mpr ⟨⟨q, hq⟩, hpf ⟨q, hq⟩⟩)
   refine comesFromFiniteTypeSubalgebra_of_finite_cover hA
-    (ι := {p : ↥U // p ∈ t}) (fun p => X.basicOpen (f p.1))
-    (fun p => X.basicOpen_le (f p.1)) ?_ x fun p => ?_
+    (ι := {p : ↥U // p ∈ t}) (fun p => X.basicOpen (f p.val))
+    (fun p => X.basicOpen_le (f p.val)) ?_ x fun p => ?_
   · intro q hq
     obtain ⟨p, hpt, hqp⟩ := by simpa only [Set.mem_iUnion, exists_prop] using ht hq
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨p, hpt⟩, hqp⟩
   · exact SubalgebraAffineSections.exists_finiteTypeSubalgebra_section_of_le A hA
-      (hU.basicOpen (f p.1)) (hV (idx p.1)) (hfV p.1) (hsec (idx p.1)) _
+      (hU.basicOpen (f p.val)) (hV (idx p.val)) (hfV p.val) (hsec (idx p.val)) _
 
 /-- **The colimit assertion of [Stacks, Tag 05JT] from an affine open covering.** A
 quasi-coherent sheaf of commutative `𝒪_X`-algebras is the colimit of its finite type

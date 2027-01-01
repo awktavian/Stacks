@@ -51,9 +51,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) [IsAffine S]
 
 /-- The étale charts `V` of `X` admitting a morphism to an affine étale chart `Z₀` of `X` over
 which `J` absorbs the image of `u`: `u(ℱ(Z₀)) ⊆ J · 𝒢(Z₀)`. -/
-def AbsorbedChart (J : Ideal Γ(S, ⊤)) (V : SmallEtale B S hS D.X.1) : Prop :=
-  ∃ Z₀ : SmallEtale B S hS D.X.1,
-    IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀) ∧
+def AbsorbedChart (J : Ideal Γ(S, ⊤)) (V : SmallEtale B S hS D.X.obj) : Prop :=
+  ∃ Z₀ : SmallEtale B S hS D.X.obj,
+    IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀) ∧
       Nonempty (V ⟶ Z₀) ∧
       letI : Module Γ(S, ⊤) (D.G.val.obj (op Z₀) : Type u) :=
         Module.compHom _ (chartToBaseRingHom B S hS D.X Z₀)
@@ -61,7 +61,7 @@ def AbsorbedChart (J : Ideal Γ(S, ⊤)) (V : SmallEtale B S hS D.X.1) : Prop :=
         J • (⊤ : Submodule Γ(S, ⊤) (D.G.val.obj (op Z₀) : Type u))
 
 /-- A chart admitting a morphism to an absorbed chart is absorbed. -/
-theorem absorbedChart_of_hom {J : Ideal Γ(S, ⊤)} {V V' : SmallEtale B S hS D.X.1} (φ : V' ⟶ V)
+theorem absorbedChart_of_hom {J : Ideal Γ(S, ⊤)} {V V' : SmallEtale B S hS D.X.obj} (φ : V' ⟶ V)
     (h : D.AbsorbedChart B S hS J V) : D.AbsorbedChart B S hS J V' := by
   obtain ⟨Z₀, hZ₀, ⟨ψ⟩, hcond⟩ := h
   exact ⟨Z₀, hZ₀, ⟨φ ≫ ψ⟩, hcond⟩
@@ -71,10 +71,10 @@ on the affine base such that every point of `|X|` lies in the image of some affi
 `X` over which `J` absorbs the image of `u`.  Then the base change of `u` to
 `Z = \Spec(\Gamma(S, ⊤)/J)` is zero. -/
 theorem isZeroAt_specQuotient_of_forall_point (J : Ideal Γ(S, ⊤))
-    (hJ : ∀ x : points B S hS D.X.1, ∃ V : SmallEtale B S hS D.X.1,
+    (hJ : ∀ x : points B S hS D.X.obj, ∃ V : SmallEtale B S hS D.X.obj,
       D.AbsorbedChart B S hS J V ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS D.X.1).obj V)) V.1.hom)) :
+          (yoneda.obj ((SmallEtale.toOver B S hS D.X.obj).obj V)) V.obj.hom)) :
     (D.toModuleMapSituation B S hS).IsZeroAt (modulePullbackSystem B S hS)
       (D.specQuotientTest B S hS J) := by
   refine Modules.eq_zero_of_ofArrows B S hS
@@ -95,10 +95,10 @@ theorem isZeroAt_specQuotient_of_forall_point (J : Ideal Γ(S, ⊤))
 Then `u_s = 0`. -/
 theorem fibreMapEqZero_of_forall_point (s : S) (J : Ideal Γ(S, ⊤))
     (hle : J ≤ basePointIdeal B S hS s)
-    (hJ : ∀ x : points B S hS D.X.1, ∃ V : SmallEtale B S hS D.X.1,
+    (hJ : ∀ x : points B S hS D.X.obj, ∃ V : SmallEtale B S hS D.X.obj,
       D.AbsorbedChart B S hS J V ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS D.X.1).obj V)) V.1.hom)) :
+          (yoneda.obj ((SmallEtale.toOver B S hS D.X.obj).obj V)) V.obj.hom)) :
     D.FibreMapEqZero B S hS s := by
   obtain ⟨ψ⟩ := exists_hom_specQuotientOver B S hS J (specResidueFieldOver B S hS s) hle
   refine (D.toModuleMapSituation B S hS).isZeroAt_of_hom (modulePullbackSystem B S hS)
@@ -112,10 +112,10 @@ of its closure, and suppose `u_t = 0` for every `t ∈ T`.  Suppose further that
 from the points of `T` to `s`: if `u(ℱ(Z₀)) ⊆ 𝔭_t · 𝒢(Z₀)` for all `t ∈ T`, then
 `u(ℱ(Z₀)) ⊆ 𝔭_s · 𝒢(Z₀)`.  Then `u_s = 0`. -/
 theorem fibreMapEqZero_of_mem_closure_of_forall_point (T : Set S) (s : S)
-    (hpoint : ∀ x : points B S hS D.X.1, ∃ Z₀ : SmallEtale B S hS D.X.1,
-      IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀) ∧
+    (hpoint : ∀ x : points B S hS D.X.obj, ∃ Z₀ : SmallEtale B S hS D.X.obj,
+      IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀) ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS D.X.1).obj Z₀)) Z₀.1.hom) ∧
+          (yoneda.obj ((SmallEtale.toOver B S hS D.X.obj).obj Z₀)) Z₀.obj.hom) ∧
         letI : Module Γ(S, ⊤) (D.G.val.obj (op Z₀) : Type u) :=
           Module.compHom _ (chartToBaseRingHom B S hS D.X Z₀)
         ((∀ t ∈ T, ∀ z : D.F.val.obj (op Z₀), D.u.val.app (op Z₀) z ∈

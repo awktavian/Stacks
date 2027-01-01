@@ -70,15 +70,15 @@ def affineThroughEtaleChartPresieve {X : T.Spaces} (Y : Over X) : Presieve Y :=
 étale site of `X`.** -/
 theorem generate_affineThroughEtaleChartPresieve_mem {X : T.Spaces} (Y : Over X) :
     Sieve.generate (affineThroughEtaleChartPresieve T Y) ∈ T.bigEtaleTopology X Y := by
-  set g₀ : Y.left.1 ⟶ X.1 := Y.hom.hom
+  set g₀ : Y.left.obj ⟶ X.obj := Y.hom.hom
   obtain ⟨W, b, hWaff, hbEt, -, hcov⟩ := Space.exists_isEtaleCovering_affine
-    T.fppfSite S T.fppf_mem X.1 X.2
-  have hpb := Space.isEtaleCovering_pullback T.fppfSite S T.fppf_mem g₀ Y.left.2 _ b hcov
+    T.fppfSite S T.fppf_mem X.obj X.property
+  have hpb := Space.isEtaleCovering_pullback T.fppfSite S T.fppf_mem g₀ Y.left.property _ b hcov
   choose W' b' hW'aff hb'Et hb'pt hcov' using fun x ↦ Space.exists_isEtaleCovering_affine
     T.fppfSite S T.fppf_mem (pullback g₀ (b x)) (hpb.source_isAlgebraicSpace x)
   have hcomp := Space.isEtaleCovering_comp T.fppfSite S T.fppf_mem _ _ _ _ _ hpb hcov'
   let E : PreZeroHypercover.{u + 2} Y.left :=
-    { I₀ := ULift.{u + 2} ((x : Space.points T.fppfSite S T.fppf_mem X.1) ×
+    { I₀ := ULift.{u + 2} ((x : Space.points T.fppfSite S T.fppf_mem X.obj) ×
         Space.points T.fppfSite S T.fppf_mem (pullback g₀ (b x)))
       X := fun i ↦ Space.yonedaSpace T.fppfSite S T.fppf_mem (W' i.down.1 i.down.2)
       f := fun i ↦ ObjectProperty.homMk (b' i.down.1 i.down.2 ≫ pullback.fst g₀ (b i.down.1)) }

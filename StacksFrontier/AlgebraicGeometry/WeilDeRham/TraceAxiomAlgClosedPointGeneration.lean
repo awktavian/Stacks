@@ -76,8 +76,8 @@ theorem properPushforward_fundamentalCycle_eq_cycleAssociatedToIntegralComponent
       (x.base (genericPoint (Spec (.of k)))) = 0 :=
     (mem_cyclesOfDimension_iff_forall_point _ sX 0 _).mp
       (properPushforward (fieldChowSituation k) (𝟙 _) sX x hx 0
-        (fundamentalCycle (fieldChowSituation k) (𝟙 _) 0)).2 _
-      (by rw [happ, if_pos rfl]; exact one_ne_zero)
+        (fundamentalCycle (fieldChowSituation k) (𝟙 _) 0)).property _
+      (by rw [happ, ite_eq_left rfl]; exact one_ne_zero)
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun w ↦ ?_)
   rw [happ]
   split_ifs with hw
@@ -105,8 +105,8 @@ theorem mem_closure_properChowPushforward_fundamentalChowClass [IsAlgClosed k] [
     refine AddSubgroup.sum_mem _ fun y hy ↦ ?_
     rw [map_zsmul]
     refine AddSubgroup.zsmul_mem _ (AddSubgroup.subset_closure ?_) _
-    have hdim := (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) sX 0 β.1).mp β.2 y
-      (hfin.mem_toFinset.mp hy)
+    have hdim := (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) sX 0 β.val).mp
+      β.property y (hfin.mem_toFinset.mp hy)
     have hcl := isClosed_singleton_of_relativeDimension_eq_zero k sX hdim
     have hx := pointOfClosedPoint_comp sX y hcl
     have : IsProper (pointOfClosedPoint sX y hcl) := isProper_of_comp_eq_id hx

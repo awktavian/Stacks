@@ -1,7 +1,6 @@
 module
 
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafificationTensor
-public import StacksFrontier.Algebra.Homology.MapBifunctorReg
 public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
@@ -111,35 +110,31 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 variable [HasBinaryBiproducts (SheafOfModules (ringSheaf R))]
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for the total-complex coproducts in `SheafOfModules (ringSheaf R)` is deep
 /-- **The total tensor complex `Tot(K₁^• ⊗_O K₂^•)` exists.**  Its degree `n` part is the
 coproduct of `K₁^p ⊗_O K₂^q` over the pairs with `p + q = n`, a coproduct indexed by a small
 type, and `Mod(O)` has all small colimits because presheaves of modules do and sheafification
 is a left adjoint. -/
 instance hasMapBifunctor_sheafTensor
     (K₁ K₂ : CochainComplex (SheafOfModules (ringSheaf R)) ℤ) :
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (sheafTensor R) (ComplexShape.up ℤ) :=
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor R) (ComplexShape.up ℤ) :=
   inferInstance
 
 /-- **Definitions 3 and 4.**  `Tot(- ⊗_O -)`, the bifunctor on cochain complexes
 sending `(K₁^•, K₂^•)` to the total complex `Tot(K₁^• ⊗_O K₂^•)` of the tensor
-double complex (Koszul sign convention).  This is `Functor.map₂HomologicalComplexReg`
-applied to `sheafTensor`: Mathlib's `Functor.map₂HomologicalComplex`, with objects and
-morphisms whose kernel reducibility hints are regular, so that the kernel compares two
-spellings of a value argument by argument instead of evaluating `sheafTensor`.  The instance
-arguments are the additivity of `⊗_O` in each variable and the countable direct sums needed to
-form the total complexes; all three are discharged by `sheafTensor_additive`,
-`sheafTensor_obj_additive` and `hasMapBifunctor_sheafTensor` above. -/
+double complex (Koszul sign convention).  This is `Functor.map₂HomologicalComplex`
+applied to `sheafTensor`.  The instance arguments are the additivity of `⊗_O` in each
+variable and the countable direct sums needed to form the total complexes; all three are
+discharged by `sheafTensor_additive`, `sheafTensor_obj_additive` and
+`hasMapBifunctor_sheafTensor` above. -/
 def tensorComplex
     [(sheafTensor.{_, _, _, w, w} R).Additive]
     [∀ X, ((sheafTensor.{_, _, _, w, w} R).obj X).Additive]
     [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ)),
-        K₁.HasMapBifunctorReg K₂ (sheafTensor R) (ComplexShape.up ℤ)] :
+        K₁.HasMapBifunctor K₂ (sheafTensor R) (ComplexShape.up ℤ)] :
     HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ) ⥤
       HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ) ⥤
         HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ) :=
-  (sheafTensor R).map₂HomologicalComplexReg (ComplexShape.up ℤ) (ComplexShape.up ℤ)
+  (sheafTensor R).map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
     (ComplexShape.up ℤ)
 
 /-- The complex-level functor of Statement 1: for a fixed complex `G^•`, the
@@ -149,7 +144,7 @@ def leftTensorComplex
     [(sheafTensor.{_, _, _, w, w} R).Additive]
     [∀ X, ((sheafTensor.{_, _, _, w, w} R).obj X).Additive]
     [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ)),
-        K₁.HasMapBifunctorReg K₂ (sheafTensor R) (ComplexShape.up ℤ)]
+        K₁.HasMapBifunctor K₂ (sheafTensor R) (ComplexShape.up ℤ)]
     (G : HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ)) :
     HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ) ⥤
       HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ) :=
@@ -162,7 +157,7 @@ def rightTensorComplex
     [(sheafTensor.{_, _, _, w, w} R).Additive]
     [∀ X, ((sheafTensor.{_, _, _, w, w} R).obj X).Additive]
     [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ)),
-        K₁.HasMapBifunctorReg K₂ (sheafTensor R) (ComplexShape.up ℤ)]
+        K₁.HasMapBifunctor K₂ (sheafTensor R) (ComplexShape.up ℤ)]
     (G : HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ)) :
     HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ) ⥤
       HomologicalComplex (SheafOfModules (ringSheaf R)) (ComplexShape.up ℤ) :=
@@ -207,7 +202,6 @@ is the LEFT factor (`bifunctorPhi`, used for Statement 1) and the RIGHT factor
 
 namespace Reduction
 
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
 
 variable {A B D : Type*} [Category A] [Category B] [Category D]
   [Preadditive A] [Preadditive B] [Preadditive D]

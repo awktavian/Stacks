@@ -81,8 +81,8 @@ This is the value description that
 `AlgebraicGeometry.Space.restrictToChartBaseChangeEtaleTail` lacked at this factor; see this
 file's implementation notes. -/
 theorem chartModuleRestrictionIsoChartSmallEtaleRestriction_hom_val_app_modulePullbackUnitSection
-    (M : Modules.{u, u} B S hS X.1 X.2) (A : SmallEtale B S hS X.1)
-    (d : ChartDiagram B S hS (chartSpace B S hS X A).1 X.1 (chartToSpace B S hS X A).hom)
+    (M : Modules.{u, u} B S hS X.obj X.property) (A : SmallEtale B S hS X.obj)
+    (d : ChartDiagram B S hS (chartSpace B S hS X A).obj X.obj (chartToSpace B S hS X A).hom)
     (s : M.val.obj (op d.V)) :
     (chartModuleRestrictionIsoChartSmallEtaleRestriction B S hS X M A).hom.val.app (op d.U)
         (modulePullbackUnitSection B S hS (chartToSpace B S hS X A) M d s) =

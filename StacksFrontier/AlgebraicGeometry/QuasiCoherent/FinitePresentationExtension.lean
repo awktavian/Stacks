@@ -282,7 +282,7 @@ private lemma isFinitePresentation_restrict_sup (F : X.Modules) [F.IsQuasicohere
   let W := U ⊔ V
   let T : Bool → W.toScheme.Opens := fun b => W.ι ⁻¹ᵁ (if b then U else V)
   apply isFinitePresentation_of_isOpenCover (F.restrict W.ι) T
-  · show (⨆ b : Bool, W.ι ⁻¹ᵁ (if b then U else V)) = ⊤
+  · change (⨆ b : Bool, W.ι ⁻¹ᵁ (if b then U else V)) = ⊤
     rw [← W.ι.preimage_iSup, iSup_bool_eq]
     exact W.ι_preimage_self
   · rintro (_ | _)
@@ -302,7 +302,7 @@ the required module. -/
 theorem exists_finitePresentation_epi_isIso_restrict_of_epi [CompactSpace X]
     [QuasiSeparatedSpace X]
     {A F : X.Modules} [A.IsFinitePresentation] [F.IsQuasicoherent]
-    (f : A ⟶ F) (hf : Epi f) (U : X.Opens) (hU : IsCompact U.1)
+    (f : A ⟶ F) (hf : Epi f) (U : X.Opens) (hU : IsCompact U.carrier)
     [hFU : (F.restrict U.ι).IsFinitePresentation] :
     ∃ (G : X.Modules) (_ : G.IsFinitePresentation) (p : G ⟶ F),
       Epi p ∧ IsIso ((restrictFunctor U.ι).map p) := by
@@ -355,7 +355,7 @@ theorem exists_finitePresentation_epi_isIso_restrict_of_epi [CompactSpace X]
     dsimp [a]
     rw [Functor.map_comp, he]
     dsimp [e']
-    show e.hom ≫ (Subobject.mk eK.inv).arrow ≫ R.map (kernel.ι f) =
+    change e.hom ≫ (Subobject.mk eK.inv).arrow ≫ R.map (kernel.ι f) =
       e.hom ≫ (Subobject.underlyingIso eK.inv).hom ≫ kernel.ι fU
     rw [← Subobject.underlyingIso_hom_comp_eq_mk eK.inv, Category.assoc,
       PreservesKernel.iso_inv_ι]
@@ -382,15 +382,15 @@ theorem exists_finitePresentation_epi_isIso_restrict_of_epi [CompactSpace X]
 
 /-- The inclusion of a quasi-compact open subscheme is quasi-compact. -/
 private lemma quasiCompact_ι_of_isCompact [QuasiSeparatedSpace X] {U : X.Opens}
-    (hU : IsCompact U.1) : QuasiCompact U.ι :=
+    (hU : IsCompact U.carrier) : QuasiCompact U.ι :=
   quasiCompact_iff_isSpectralMap.mpr
-    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.2))
+    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.is_open'))
 
 /-- **The affine case of the extension theorem.** On an affine scheme, a finitely presented
 module on a quasi-compact open, together with a morphism to the restriction of a quasi-coherent
 module `F`, extends to a finitely presented module with a morphism to `F`. -/
 private lemma affineExtension [IsAffine X] (F : X.Modules) [F.IsQuasicoherent]
-    (U : X.Opens) (hU : IsCompact U.1)
+    (U : X.Opens) (hU : IsCompact U.carrier)
     (G : U.toScheme.Modules) [G.IsFinitePresentation] (φ : G ⟶ F.restrict U.ι) :
     ∃ (G' : X.Modules) (_ : G'.IsFinitePresentation)
       (φ' : G' ⟶ F) (e : G'.restrict U.ι ≅ G),
@@ -440,7 +440,7 @@ private lemma affineExtension [IsAffine X] (F : X.Modules) [F.IsQuasicoherent]
 open, at the cost of replacing the module by one mapping to it isomorphically over the old
 locus.  The new module is the fibre product of `F` with the direct image of an affine model. -/
 private lemma extendFinitePresentationLocus [QuasiSeparatedSpace X] (F : X.Modules)
-    [F.IsQuasicoherent] (U V : X.Opens) (hU : IsCompact U.1) (hV : IsAffineOpen V)
+    [F.IsQuasicoherent] (U V : X.Opens) (hU : IsCompact U.carrier) (hV : IsAffineOpen V)
     [(F.restrict U.ι).IsFinitePresentation] :
     ∃ (H : X.Modules) (_ : H.IsQuasicoherent) (p : H ⟶ F),
       IsIso ((restrictFunctor U.ι).map p) ∧ (H.restrict V.ι).IsFinitePresentation := by
@@ -471,10 +471,10 @@ private lemma extendFinitePresentationLocus [QuasiSeparatedSpace X] (F : X.Modul
     have : PreservesFiniteLimits T := Modules.preservesFiniteLimits_restrictFunctor U.ι
     have : IsIso (T.map b) := by
       refine isIso_restrict_of_isIso_app _ _ fun Z => ?_
-      show IsIso (a.app (V.ι ⁻¹ᵁ (U.ι ''ᵁ Z)))
+      change IsIso (a.app (V.ι ⁻¹ᵁ (U.ι ''ᵁ Z)))
       exact isIso_app_of_isIso_restrict a W _
         (Scheme.Hom.preimage_mono _ (Scheme.Opens.ι_image_le U Z))
-    show IsIso (T.map (Limits.pullback.fst η b))
+    change IsIso (T.map (Limits.pullback.fst η b))
     rw [← PreservesPullback.iso_hom_fst T η b]
     infer_instance
   · have : PreservesFiniteLimits R := Modules.preservesFiniteLimits_restrictFunctor V.ι
@@ -497,7 +497,7 @@ module which is an isomorphism over `U`.
 Finitely many affine opens cover `X`, and they are added to the locus of finite presentation
 one at a time by `extendFinitePresentationLocus`. -/
 private lemma exists_finitePresentation_model [CompactSpace X] [QuasiSeparatedSpace X]
-    (F : X.Modules) [F.IsQuasicoherent] (U : X.Opens) (hU : IsCompact U.1)
+    (F : X.Modules) [F.IsQuasicoherent] (U : X.Opens) (hU : IsCompact U.carrier)
     [(F.restrict U.ι).IsFinitePresentation] :
     ∃ (G : X.Modules) (_ : G.IsFinitePresentation) (p : G ⟶ F),
       IsIso ((restrictFunctor U.ι).map p) := by
@@ -518,12 +518,12 @@ private lemma exists_finitePresentation_model [CompactSpace X] [QuasiSeparatedSp
       obtain ⟨H, hH, p, hp, hfp⟩ := ih
       have : H.IsQuasicoherent := hH
       let W : X.Opens := U ⊔ ⨆ V ∈ S, (V : X.Opens)
-      have hW : IsCompact W.1 := by
+      have hW : IsCompact W.carrier := by
         apply hU.union
         simp only [Opens.coe_iSup]
-        exact S.isCompact_biUnion fun V _ => V.2.isCompact
+        exact S.isCompact_biUnion fun V _ => V.property.isCompact
       have : (H.restrict W.ι).IsFinitePresentation := hfp
-      obtain ⟨K, hK, q, hq, hKV⟩ := extendFinitePresentationLocus H W V.1 hW V.2
+      obtain ⟨K, hK, q, hq, hKV⟩ := extendFinitePresentationLocus H W V.val hW V.property
       have : K.IsQuasicoherent := hK
       have : IsIso ((restrictFunctor W.ι).map q) := hq
       have : IsIso ((restrictFunctor U.ι).map q) :=
@@ -531,18 +531,18 @@ private lemma exists_finitePresentation_model [CompactSpace X] [QuasiSeparatedSp
       have : IsIso ((restrictFunctor U.ι).map p) := hp
       have : (K.restrict W.ι).IsFinitePresentation :=
         isFinitePresentation_of_modulesIso (asIso ((restrictFunctor W.ι).map q)).symm hfp
-      have : (K.restrict V.1.ι).IsFinitePresentation := hKV
+      have : (K.restrict V.val.ι).IsFinitePresentation := hKV
       refine ⟨K, hK, q ≫ p, by rw [Functor.map_comp]; infer_instance, ?_⟩
-      have h := isFinitePresentation_restrict_sup K W V.1
-      have heq : (U ⊔ ⨆ T ∈ insert V S, (T : X.Opens)) = W ⊔ V.1 := by
+      have h := isFinitePresentation_restrict_sup K W V.val
+      have heq : (U ⊔ ⨆ T ∈ insert V S, (T : X.Opens)) = W ⊔ V.val := by
         rw [Finset.iSup_insert]
-        show U ⊔ ((V : X.Opens) ⊔ ⨆ T ∈ S, (T : X.Opens)) =
-          (U ⊔ ⨆ T ∈ S, (T : X.Opens)) ⊔ V.1
+        change U ⊔ ((V : X.Opens) ⊔ ⨆ T ∈ S, (T : X.Opens)) =
+          (U ⊔ ⨆ T ∈ S, (T : X.Opens)) ⊔ V.val
         rw [sup_comm (V : X.Opens) (⨆ T ∈ S, (T : X.Opens)), sup_assoc]
       rwa [heq]
   obtain ⟨S, hS, hcover⟩ :=
     isCompact_iff_finite_and_eq_biUnion_affineOpens.mp
-      (show IsCompact (⊤ : X.Opens).1 from isCompact_univ)
+      (show IsCompact (⊤ : X.Opens).carrier from isCompact_univ)
   obtain ⟨H, hH, p, hp, hfp⟩ := build hS.toFinset
   have : H.IsQuasicoherent := hH
   have htop : (U ⊔ ⨆ V ∈ hS.toFinset, (V : X.Opens)) = ⊤ := by
@@ -558,7 +558,7 @@ open, `F` a quasi-coherent `𝒪_X`-module and `φ : G ⟶ F|_U` a morphism from
 `𝒪_X`-module `G'` restricting to `G`. -/
 @[stacks 01PI, ega "I 9.4.8" "special case"]
 theorem exists_finitePresentation_extension_of_hom [CompactSpace X] [QuasiSeparatedSpace X]
-    (F : X.Modules) [F.IsQuasicoherent] (U : X.Opens) (hU : IsCompact U.1)
+    (F : X.Modules) [F.IsQuasicoherent] (U : X.Opens) (hU : IsCompact U.carrier)
     (G : U.toScheme.Modules) [G.IsFinitePresentation] (φ : G ⟶ F.restrict U.ι) :
     ∃ (G' : X.Modules) (_ : G'.IsFinitePresentation)
       (φ' : G' ⟶ F) (e : G'.restrict U.ι ≅ G),

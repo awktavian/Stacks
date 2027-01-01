@@ -72,9 +72,9 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.1)
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+    {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.obj)
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- The square of closed subspaces whose conormal map is the left-hand map of the conormal
 sequence of the pair `Z ⊆ Y ⊆ X`: it has `Z ⊆ X` upstairs, `Y ⊆ X` downstairs, the identity of
@@ -120,7 +120,7 @@ theorem conormalMap_comp_conormalMap_closedSubspaces_eq_zero
     (preimageProjection B S hS (subspaceInclusion B S hS X Y) Z) f
     (conormalEtaleRestrictionSquare B S hS (subspaceInclusion B S hS X Y) Z)
     (closedSubspacesConormal_square B S hS Y Z f hf)
-    (𝟙 (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+    (𝟙 (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
     ((Category.comp_id (subspaceInclusion B S hS X Y)).trans
       (Category.id_comp (subspaceInclusion B S hS X Y)).symm)
   rw [key]

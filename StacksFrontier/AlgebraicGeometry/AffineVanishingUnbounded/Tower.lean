@@ -85,12 +85,13 @@ That statement *is* formalized: it is `AlgebraicGeometry.isIso_to_isDerivedLimit
 (`Duality/SpaltensteinCriterion/QuasicoherentTruncationConvergence.lean`, carrying
 `@[stacks 08D3]`), with the derived-limit repackaging
 `AlgebraicGeometry.isDerivedLimit_truncGETower` in
-`Duality/AffineVanishing/UpperBounds.lean`. What still separates it from the hypothesis below is only the model: both
-of those are stated at `CategoryTheory.HasDerivedCategory.standard`, which is the model the local
-convergence criterion of Stacks 0D6P is available at, whereas everything in this file is at the
-locally small `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, and `HasDerivedCategory`
-carries the localized category as data, so the two are different types. Re-binding the convergence
-chain at a free `[HasDerivedCategory.{w}]` binder — or re-proving 0D6P there — is what remains.
+`Duality/AffineVanishing/UpperBounds.lean`. What still separates it from the hypothesis below is
+only the model: both of those are stated at `CategoryTheory.HasDerivedCategory.standard`, which is
+the model the local convergence criterion of Stacks 0D6P is available at, whereas everything in this
+file is at the locally small `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, and
+`HasDerivedCategory` carries the localized category as data, so the two are different types.
+Re-binding the convergence chain at a free `[HasDerivedCategory.{w}]` binder — or re-proving 0D6P
+there — is what remains.
 
 No `@[stacks 08D4]` attribute appears below, for the reason recorded in
 `StacksFrontier/AlgebraicGeometry/AffineVanishingUnbounded.lean`: that tag's covering set is
@@ -263,13 +264,13 @@ theorem isIso_globalSectionsComplexComparison_of_isDerivedLimit
     rw [hq, Category.assoc, piComparison_comp_π, ← Functor.map_comp, hc n]
   refine CochainComplex.isIso_of_isDerivedLimit_of_eventually_isIso_homologyMap Y τ
     (v := fun n => globalSectionsComplexComparison f K ≫ q ≫ Pi.π Y n)
-    (fun n => ?_) _ q δ' hT' (Pi.hom_ext _ _ fun n => by rw [Category.assoc, Pi.lift_π])
+    (fun n => ?_) _ q δ' hT' (Pi.hom_ext _ _ fun n => by rw [Category.assoc, Pi.lift_comp_π])
     (fun r => (-r).toNat) (fun r n hn => ?_) (fun r n hn => ?_)
   · -- the cone is compatible with the transition maps
     have h0 : q ≫ (Pi.lift fun n : ℕ => Pi.π Y n - Pi.π Y (n + 1) ≫ τ n) = 0 :=
       comp_distTriang_mor_zero₁₂ _ hT'
     have h1 := h0 =≫ Pi.π Y n
-    rw [Category.assoc, Pi.lift_π, Preadditive.comp_sub, zero_comp, sub_eq_zero] at h1
+    rw [Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub, zero_comp, sub_eq_zero] at h1
     simp only [Category.assoc]
     rw [← h1]
   · -- below the bound the tower vanishes

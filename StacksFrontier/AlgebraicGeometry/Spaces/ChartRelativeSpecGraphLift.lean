@@ -98,16 +98,17 @@ section Graph
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Z : AlgebraicSpaces B S hS} (p : Z ⟶ X)
-    (hp : yoneda.relativelyRepresentable p.hom) (V : SmallEtale B S hS X.1)
-    (T : BigFppfOver B S hS) (t : T ⟶ (SmallEtale.toOver B S hS X.1).obj V)
-    (z : yoneda.obj T ⟶ Z.1)
+    (hp : yoneda.relativelyRepresentable p.hom) (V : SmallEtale B S hS X.obj)
+    (T : BigFppfOver B S hS) (t : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
+    (z : yoneda.obj T ⟶ Z.obj)
     (hz : z ≫ p.hom = yoneda.map t ≫ V.obj.hom)
 
 /-- **The graph morphism `T ⟶ V ×_X Z`.**  The scheme object `T` of the site lies over the chart
 `V` by `t` and over `Z` by `z`, and the two agree over `X`, so it lies over the fibre product
 `V ×_X Z` — which is the base-changed chart
 `AlgebraicGeometry.Space.smallBaseChange` of Stacks 03G2 (4). -/
-def chartGraphHom : T ⟶ (SmallEtale.toOver B S hS Z.1).obj ((smallBaseChange B S hS p hp).obj V) :=
+def chartGraphHom : T ⟶ (SmallEtale.toOver B S hS
+    Z.obj).obj ((smallBaseChange B S hS p hp).obj V) :=
   hp.lift z t hz
 
 /-- The graph morphism, read on the underlying schemes. -/
@@ -172,10 +173,10 @@ section Over
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ X) (p : Z ⟶ X) (τ : Z ⟶ Y)
     (hτ : τ ≫ f = p) (hp : yoneda.relativelyRepresentable p.hom)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
     (ι : A ⟶ pushforwardAlgebra B S hS (Over.mk f))
-    (V : SmallEtale B S hS X.1) (T : BigFppfOver B S hS)
-    (t : T ⟶ (SmallEtale.toOver B S hS X.1).obj V) (z : yoneda.obj T ⟶ Z.1)
+    (V : SmallEtale B S hS X.obj) (T : BigFppfOver B S hS)
+    (t : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V) (z : yoneda.obj T ⟶ Z.obj)
     (hz : z ≫ p.hom = yoneda.map t ≫ V.obj.hom)
 
 /-- The morphism `Z ⟶ Y` as a morphism of algebraic spaces over `X`. -/
@@ -210,7 +211,7 @@ map `A ⟶ p_* 𝒪_Z` of algebras on `X`, followed by the chart change of
 This is `AlgebraicGeometry.Space.chartSchemeAlgebraLiftMap_naturality` at the algebra map
 `ι ≫ (Z ⟶ Y)_*`, the chart restriction of `f_* 𝒪_Y` to a chart being the chart restriction of an
 algebra sheaf on `X` and nothing else. -/
-theorem chartSchemeAlgebraLiftMap_chartOverAlgebraMap {V₂ : SmallEtale B S hS X.1} (h : V ⟶ V₂) :
+theorem chartSchemeAlgebraLiftMap_chartOverAlgebraMap {V₂ : SmallEtale B S hS X.obj} (h : V ⟶ V₂) :
     chartSchemeAlgebraLiftMap B S hS X A h ((BigFppfOver.toScheme B S hS).map t)
         (chartOverAlgebraMap B S hS f p τ hτ hp A ι V T t z hz) =
       (chartSchemeAlgebraFunctor B S hS X V₂).map

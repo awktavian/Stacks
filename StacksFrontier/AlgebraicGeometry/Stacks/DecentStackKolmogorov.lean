@@ -79,7 +79,7 @@ private theorem exists_mem_forall_eq_of_specializes {α : Type*} [TopologicalSpa
     isIrreducible_irreducibleComponent
   have hgen : closure ({hti.genericPoint} : Set T) = irreducibleComponent (⟨u₀, hu₀⟩ : T) :=
     hti.closure_genericPoint isClosed_irreducibleComponent
-  refine ⟨(hti.genericPoint : α), hti.genericPoint.2, fun u' hu' hspec => ?_⟩
+  refine ⟨(hti.genericPoint : α), hti.genericPoint.property, fun u' hu' hspec => ?_⟩
   have hwv : (⟨u', hu'⟩ : T) ⤳ hti.genericPoint := (subtype_specializes_iff _ _).mpr hspec
   have hsub : irreducibleComponent (⟨u₀, hu₀⟩ : T) ⊆
       closure ({(⟨u', hu'⟩ : T)} : Set T) := by

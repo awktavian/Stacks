@@ -54,16 +54,11 @@ when `Supp(Q) ⊆ |X_T|`.
 * [Stacks Project, Tag 03LV](https://stacks.math.columbia.edu/tag/03LV)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
--- The modules here have their sections in the universe of the schemes, which the ambient-universe
--- abelian structure of `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` cannot describe; left
--- in place it is selected ahead of `SheafOfModules.instAbelian` and leaves the module universe
--- of the subobjects and cokernels below unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -128,8 +123,8 @@ theorem supportedInSource_directImageQuotient (T : SchemesOver D.base)
   have hmono : Mono ((SheafOfModules.toSheaf _).map (Abelian.cokernelKernelSubobjectDesc
       (Functor.conjQuotientProjectionOfHom (D.directImageBaseChange T) K'))) :=
     preserves_mono_of_preservesLimit _ _
-  refine (@supportOfSheaf_subset_of_mono B S hS (D.directImageSituation.space T).1
-    (D.directImageSituation.space T).2 _ _ _ hmono).trans ?_
+  refine (@supportOfSheaf_subset_of_mono B S hS (D.directImageSituation.space T).obj
+    (D.directImageSituation.space T).property _ _ _ hmono).trans ?_
   exact supportOfSheaf_modulePushforward_subset_range_of_hasProperSupport B S hS
     (D.baseChangeOfMap T) (D.directImageSituation.projection T) (D.sourceSituation.projection T)
     (D.baseChangeOfMap_comp_inclusion T) (D.directImageSituation.isLocallyOfFiniteType_projection T)
@@ -183,7 +178,7 @@ theorem restrictionQuotient_mem (hπ : IsOpenImmersion B S hS D.π.hom) (T : Sch
   have hcomm : D.baseChangeOfMap T ≫ D.directImageSituation.projection T =
       D.sourceSituation.projection T :=
     D.baseChangeOfMap_comp_inclusion T
-  have hflat : IsFlatOver B S hS (D.sourceSituation.space T).2
+  have hflat : IsFlatOver B S hS (D.sourceSituation.space T).property
       (D.sourceSituation.projection T).hom
       ((modulePullback B S hS (D.baseChangeOfMap T)).obj
         (D.directImageSituation.quotientModule T K)) := by

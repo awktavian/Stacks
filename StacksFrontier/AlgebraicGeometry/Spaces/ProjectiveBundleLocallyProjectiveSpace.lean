@@ -43,14 +43,15 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite] (n : ℕ)
-  (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E (n + 1))
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite] (n : ℕ)
+  (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
+      E (n + 1))
 
 include hr
 
 /-- **Over every étale chart `V` of `X`, the projection of the chart bundle `𝐏(ℰ|_V) ⟶ V` is
 Zariski-locally on `V` the projective space `ℙⁿ`.** -/
-theorem isLocallyProjectiveSpace_chartBundleToChart (V : SmallEtale B S hS X.1) :
+theorem isLocallyProjectiveSpace_chartBundleToChart (V : SmallEtale B S hS X.obj) :
     Stacks.ProjectiveBundle.IsLocallyProjectiveSpace (chartBundleToChart E V) n := by
   have := isFiniteLocallyFreeOfRank_chartBundleModule E n hr V
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (chartBundleModule E V) :=
@@ -71,8 +72,8 @@ Zariski-locally the projective space `ℙⁿ`**: there is a surjective étale sc
 `P' ⟶ U` is Zariski-locally on `U` the projective space `ℙⁿ`. -/
 theorem exists_etaleChart_isLocallyProjectiveSpace
     (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E) :
-    ∃ (U P' : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1)
-      (a' : yoneda.obj P' ⟶ (projectiveBundle E hfree).1) (p : P' ⟶ U),
+    ∃ (U P' : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj)
+      (a' : yoneda.obj P' ⟶ (projectiveBundle E hfree).obj) (p : P' ⟶ U),
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf a ∧
         (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})

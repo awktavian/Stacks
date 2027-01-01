@@ -132,7 +132,7 @@ theorem isIndQuasiAffineHom_tfae {X Y : Scheme.{u}} (f : X ⟶ Y) :
       exact Scheme.IsQuasiAffine.of_isQuasiAffineHom (U.ι ≫ f ∣_ V)
   tfae_have 2 → 3 := fun h =>
     ⟨Y.affineOpens, fun W => (W : Y.Opens), iSup_affineOpens_eq_top Y,
-      fun W => W.2.isCompact, fun W => W.2.isQuasiSeparated, fun W => h _ W.2⟩
+      fun W => W.property.isCompact, fun W => W.property.isQuasiSeparated, fun W => h _ W.property⟩
   tfae_have 4 → 2 := fun h V hV U hU => h V hV.isCompact hV.isQuasiSeparated U hU
   tfae_have 3 → 4 := by
     rintro ⟨ι, Vj, hcover, -, -, hall⟩ V hVc hVqs U hU
@@ -177,7 +177,7 @@ theorem isIndQuasiAffineHom_tfae {X Y : Scheme.{u}} (f : X ⟶ Y) :
         (by simpa [Scheme.Opens.opensRange_ι] using hW₁j)
     have hpre : (U'.ι ≫ f ∣_ (Vj (j x))) ⁻¹ᵁ ((Vj (j x)).ι ⁻¹ᵁ (V.ι ''ᵁ W x)) = ⊤ := by
       refine top_le_iff.mp fun y _ => ?_
-      show ((U'.ι ≫ f ∣_ (Vj (j x))) ≫ (Vj (j x)).ι) y ∈ V.ι ''ᵁ W x
+      change ((U'.ι ≫ f ∣_ (Vj (j x))) ≫ (Vj (j x)).ι) y ∈ V.ι ''ᵁ W x
       rw [Category.assoc, morphismRestrict_ι f (Vj (j x)), ← Category.assoc]
       exact hOP y.property
     have hQAtop : (⊤ : U'.toScheme.Opens).toScheme.IsQuasiAffine := by
@@ -224,17 +224,17 @@ private lemma isIndQuasiAffineHom_of_iSup_eq_top {X Y : Scheme.{u}} (f : X ⟶ Y
         (∀ j (U : (f ⁻¹ᵁ W j).toScheme.Opens),
             IsCompact (U : Set (f ⁻¹ᵁ W j).toScheme) →
               IsQuasiAffineHom (U.ι ≫ f ∣_ (W j))) := by
-    refine ⟨{p : ι × Y.Opens // IsAffineOpen p.2 ∧ p.2 ≤ V p.1}, fun p => p.1.2, ?_,
-      fun p => p.2.1.isCompact, fun p => p.2.1.isQuasiSeparated, ?_⟩
+    refine ⟨{p : ι × Y.Opens // IsAffineOpen p.2 ∧ p.2 ≤ V p.1}, fun p => p.val.2, ?_,
+      fun p => p.property.1.isCompact, fun p => p.property.1.isQuasiSeparated, ?_⟩
     · refine top_le_iff.mp fun y _ => Opens.mem_iSup.mpr ?_
       obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (show y ∈ (⨆ i, V i : Y.Opens) by rw [hV]; trivial)
       obtain ⟨_, ⟨W₀, hW₀, rfl⟩, hyW₀, hW₀V⟩ :=
         Y.isBasis_affineOpens.exists_subset_of_mem_open hi (V i).isOpen
       exact ⟨⟨(i, W₀), hW₀, hW₀V⟩, hyW₀⟩
     · intro p U hU
-      have : IsIndQuasiAffine (f ⁻¹ᵁ p.1.2).toScheme :=
-        isIndQuasiAffine_preimage_of_le (hf p.1.1) p.2.2 p.2.1
-      exact isQuasiAffineHom_comp_restrict_of_isIndQuasiAffine p.2.1.isQuasiSeparated U hU
+      have : IsIndQuasiAffine (f ⁻¹ᵁ p.val.2).toScheme :=
+        isIndQuasiAffine_preimage_of_le (hf p.val.1) p.property.2 p.property.1
+      exact isQuasiAffineHom_comp_restrict_of_isIndQuasiAffine p.property.1.isQuasiSeparated U hU
   exact ((isIndQuasiAffineHom_tfae f).out 3 1).mp h3
 
 /-- Being an ind-quasi-affine morphism is Zariski local on the base. -/

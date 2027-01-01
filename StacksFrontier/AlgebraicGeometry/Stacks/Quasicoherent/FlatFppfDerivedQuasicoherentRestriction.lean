@@ -1,8 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.FlatFppfRestrictionQuasicoherent
-public import
-  StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.SheafFlatBaseChangeFppfWeakSerreAlgebraicStack
+public import StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.SheafFlatBaseChangeFppfWeakSerreAlgebraicStack
 public import StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.SheafFlatBaseChangeFreeModules
 public import StacksFrontier.AlgebraicGeometry.Stacks.FlatFppfDerivedModuleLowerShriek
 public import StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.ParasiticColocalizationTriangle
@@ -14,7 +13,7 @@ public import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedCategoryBIs
 import StacksCore.Tactic.StacksAttribute
 
 /-!
-# Stacks 07B9 (2)(a) and (2)(c): `g^*` and `Lg_!` between `D_{LQCoh^fbc}` and `D_QCoh`
+# Stacks 07B9 (2)(a), (2)(b) and (2)(c): `g^*` and `Lg_!` between `D_{LQCoh^fbc}` and `D_QCoh`
 
 Let `𝒳` be an algebraic stack, `g` the morphism of ringed topoi of **Stacks 0788** for the
 flat-fppf site, with `g^*` restriction to the flat objects and `Lg_!` its left adjoint
@@ -23,6 +22,12 @@ flat-fppf site, with `g^*` restriction to the flat objects and `Lg_!` its left a
 
 * (2)(a), `AlgebraicGeometry.Stack.FlatFppf.derivedCategoryB_derivedModuleRestriction`: `g^*`
   carries `D_{LQCoh^fbc}(𝒪_𝒳)` into `D_QCoh(𝒪_{𝒳_{flat,fppf}})`, by Stacks 07B1 (2)(b).
+* (2)(b), `AlgebraicGeometry.Stack.FlatFppf.isZero_derivedModuleRestriction_iff_derivedParasitic`:
+  for `K` in `D_{LQCoh^fbc}(𝒪_𝒳)`, `g^*K = 0` exactly when `K` lies in
+  `D_{Parasitic ∩ LQCoh^fbc}(𝒪_𝒳)`, by Stacks 07AR.  The older
+  `AlgebraicGeometry.Stack.FlatFppf.isZero_derivedModuleRestriction_iff` has the same shape but
+  reads `LQCoh^fbc` with the presheaf form of the flat base change property, which is stronger
+  than Stacks 0762, so it does not state (2)(b).
 * (2)(c), over its input Stacks 07B3 (2),
   `AlgebraicGeometry.Stack.FlatFppf.derivedCategoryB_derivedModuleLowerShriek_of_single`: `Lg_!`
   carries `D_QCoh(𝒪_{𝒳_{flat,fppf}})` into `D_{LQCoh^fbc}(𝒪_𝒳)` as soon as it carries the
@@ -36,6 +41,12 @@ flat-fppf site, with `g^*` restriction to the flat objects and `Lg_!` its left a
 * [Stacks Project, Tag 07B1](https://stacks.math.columbia.edu/tag/07B1)
 * [Stacks Project, Tag 07B3](https://stacks.math.columbia.edu/tag/07B3)
 -/
+
+attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.hasDerivedCategory_ambientModules
+attribute [local instance]
+  AlgebraicGeometry.Stack.ParasiticQuotient.commShift_derivedModuleRestriction
+attribute [local instance]
+  AlgebraicGeometry.Stack.ParasiticQuotient.isTriangulated_derivedModuleRestriction
 
 @[expose] public noncomputable section
 
@@ -131,27 +142,24 @@ theorem isZero_derivedModuleRestriction_iff_derivedParasitic
 
 end Restriction
 
-/-- Quasi-coherence on the flat-fppf site is invariant under isomorphism. -/
-instance isClosedUnderIsomorphisms_flatQuasicoherentModules :
-    (flatQuasicoherentModules B S hS 𝒳).IsClosedUnderIsomorphisms where
-  of_iso e h := SheafOfModules.IsQuasicoherentOnSite.of_iso e h
-
 /-- A Grothendieck abelian category has exact countable direct sums. -/
 theorem hasExactCountableDirectSums_of_isGrothendieckAbelian {A : Type u₁} [Category.{v₁} A]
     [Abelian A] [IsGrothendieckAbelian.{w₁} A] : HasExactCountableDirectSums A := by
   have : HasColimitsOfSize.{w₁, w₁} A := IsGrothendieckAbelian.hasColimits A
-  have : HasCoproducts.{w₁} A := fun _ => inferInstance
+  have : HasCoproducts.{w₁} A := ⟨fun _ => inferInstance⟩
   have : AB4OfSize.{w₁} A := IsGrothendieckAbelian.ab4OfSize A
-  have : HasCoproducts.{0} A := fun J => hasColimitsOfShape_of_equivalence
-    (Discrete.equivalence (Equiv.ulift.{w₁} (α := J)))
+  have : HasCoproducts.{0} A := ⟨fun J => hasColimitsOfShape_of_equivalence
+    (Discrete.equivalence (Equiv.ulift.{w₁} (α := J)))⟩
   let _ : AB4OfSize.{0} A := AB4OfSize_shrink.{0, w₁} A
   exact ⟨inferInstance, fun I _ => ⟨inferInstance, inferInstance⟩⟩
 
 /-- Sheaves of modules on the flat-fppf site of an algebraic stack form a Grothendieck abelian
 category, the site being essentially small. -/
-instance isGrothendieckAbelian_flatFppfModules :
+theorem isGrothendieckAbelian_flatFppfModules :
     IsGrothendieckAbelian.{u} (flatFppfModules B S hS 𝒳) :=
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
+
+attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.isGrothendieckAbelian_flatFppfModules
 
 /-- `LQCoh^fbc(𝒪_𝒳)` is closed under colimits of sequences in `Mod(𝒪_𝒳)` (Stacks 0771 (5)). -/
 theorem locallyQuasicoherentSheafFlatBaseChangeFppfModules_colimit

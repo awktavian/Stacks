@@ -77,8 +77,8 @@ public theorem etaleGraphIntoPullback_isOpenImmersion
     (pullback_map_diagonal_isPullback f (𝟙 Y) g)
     (inferInstance : IsOpenImmersion (pullback.diagonal g)))
   ext : 1
-  · simp [pullback.congrHom_inv, pullback.map, Category.assoc, pullback.lift_fst]
-  · simp [pullback.congrHom_inv, pullback.map, Category.assoc, pullback.lift_snd,
+  · simp [pullback.congrHom_inv, pullback.map, Category.assoc]
+  · simp [pullback.congrHom_inv, pullback.map, Category.assoc,
       pullback.condition]
 
 /-- If `g` is moreover separated, the graph of `f` over `g` is both an open and a closed
@@ -121,7 +121,7 @@ public theorem bigEtale_inclusion_map_graph_comp_iso_hom
       (B.inclusion.map f ≫ B.inclusion.map g) (B.inclusion.map g) =
       pullback.snd (B.inclusion.map (f ≫ g)) (B.inclusion.map g) := by
     simp [e₁, pullback.congrHom, pullback.map]
-  show B.inclusion.map (pullback.lift (𝟙 W) f (Category.id_comp (f ≫ g))) ≫
+  change B.inclusion.map (pullback.lift (𝟙 W) f (Category.id_comp (f ≫ g))) ≫
     (e₀ ≪≫ e₁).hom = _
   apply pullback.hom_ext
   · calc
@@ -217,8 +217,8 @@ public theorem complementι_mem_compl_opensRange
     {A Z : Scheme.{u}} (i : A ⟶ Z) [IsOpenImmersion i] [IsClosedImmersion i]
     (x : complementScheme i) :
     complementι i x ∈ (i.opensRange : Set Z)ᶜ := by
-  show x.1 ∈ (i.opensRange : Set Z)ᶜ
-  exact x.2
+  change x.val ∈ (i.opensRange : Set Z)ᶜ
+  exact x.property
 
 end Scheme.Hom
 
@@ -228,7 +228,7 @@ with the structure morphism of `U` and base change along it. -/
 public noncomputable def smallEtaleGraph
     (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
     (U : SmallEtale B X hX)
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
     W ⟶ (smallEtaleBaseChange B U.obj.hom).obj
       ((smallEtalePostcompose B X hX U).obj W) := by
   letI := hasPullbacks_bigEtaleSite B
@@ -238,11 +238,11 @@ public noncomputable def smallEtaleGraph
 public theorem isOpenImmersion_map_smallEtaleGraph
     (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
     (U : SmallEtale B X hX) [IsSeparated (B.inclusion.map U.obj.hom)]
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
-    IsOpenImmersion ((SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    IsOpenImmersion ((SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map
       (smallEtaleGraph B X hX U W)) := by
   let : Etale (B.inclusion.map U.obj.hom) := U.property
-  show IsOpenImmersion (B.inclusion.map
+  change IsOpenImmersion (B.inclusion.map
     (pullback.lift (𝟙 (Over.left W.obj)) (Over.hom W.obj)
       (Category.id_comp (Over.hom W.obj ≫ U.obj.hom))))
   exact (bigEtaleGraphIntoPullback_isOpenAndClosed B W.obj.hom U.obj.hom).1
@@ -252,11 +252,11 @@ closed immersion of schemes; with the previous lemma, its range is open and clos
 public theorem isClosedImmersion_map_smallEtaleGraph
     (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
     (U : SmallEtale B X hX) [IsSeparated (B.inclusion.map U.obj.hom)]
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
-    IsClosedImmersion ((SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    IsClosedImmersion ((SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map
       (smallEtaleGraph B X hX U W)) := by
   let : Etale (B.inclusion.map U.obj.hom) := U.property
-  show IsClosedImmersion (B.inclusion.map
+  change IsClosedImmersion (B.inclusion.map
     (pullback.lift (𝟙 (Over.left W.obj)) (Over.hom W.obj)
       (Category.id_comp (Over.hom W.obj ≫ U.obj.hom))))
   exact (bigEtaleGraphIntoPullback_isOpenAndClosed B W.obj.hom U.obj.hom).2
@@ -268,15 +268,15 @@ public noncomputable def smallEtaleGraphComplement
     (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
     (U : SmallEtale B X hX)
     [IsSeparated (B.inclusion.map U.obj.hom)]
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
-    SmallEtale B U.obj.left.1 U.obj.left.property := by
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    SmallEtale B U.obj.left.obj U.obj.left.property := by
   letI := hasPullbacks_bigEtaleSite B
-  letI := hasPullbacks_smallEtale B U.obj.left.1 U.obj.left.property
+  letI := hasPullbacks_smallEtale B U.obj.left.obj U.obj.left.property
   let K := smallEtalePostcompose B X hX U
   let H := smallEtaleBaseChange B U.obj.hom
-  let Z : SmallEtale B U.obj.left.1 U.obj.left.property := H.obj (K.obj W)
+  let Z : SmallEtale B U.obj.left.obj U.obj.left.property := H.obj (K.obj W)
   let j := smallEtaleGraph B X hX U W
-  let i := (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map j
+  let i := (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map j
   let : IsOpenImmersion i := isOpenImmersion_map_smallEtaleGraph B X hX U W
   let : IsClosedImmersion i := isClosedImmersion_map_smallEtaleGraph B X hX U W
   let d := Scheme.Hom.complementScheme i
@@ -308,7 +308,7 @@ public theorem false_of_comp_eq_of_mem_compl_opensRange
     rw [Scheme.Hom.coe_opensRange]
     exact ⟨f x, rfl⟩
   have heq : i (f x) = j (g x) := by
-    show (i.base.hom) (f.base.hom x) = (j.base.hom) (g.base.hom x)
+    change (i.base.hom) (f.base.hom x) = (j.base.hom) (g.base.hom x)
     exact congrArg (fun k : S ⟶ Z => k x) hfg
   exact (hj (g x)) (heq ▸ hx)
 
@@ -316,14 +316,14 @@ public theorem false_of_comp_eq_of_mem_compl_opensRange
 public noncomputable def smallEtaleGraphComplementInto
     (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
     (U : SmallEtale B X hX) [IsSeparated (B.inclusion.map U.obj.hom)]
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
     smallEtaleGraphComplement B X hX U W ⟶
       (smallEtaleBaseChange B U.obj.hom).obj
         ((smallEtalePostcompose B X hX U).obj W) := by
   let K := smallEtalePostcompose B X hX U
   let H := smallEtaleBaseChange B U.obj.hom
-  let Z : SmallEtale B U.obj.left.1 U.obj.left.property := H.obj (K.obj W)
-  let i := (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map
+  let Z : SmallEtale B U.obj.left.obj U.obj.left.property := H.obj (K.obj W)
+  let i := (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map
     (smallEtaleGraph B X hX U W)
   let : IsOpenImmersion i := isOpenImmersion_map_smallEtaleGraph B X hX U W
   let : IsClosedImmersion i := isClosedImmersion_map_smallEtaleGraph B X hX U W
@@ -341,13 +341,13 @@ over `U` maps into both compatibly with their inclusions into `W ×_X U`. -/
 public theorem smallEtaleGraphComplement_disjoint
     (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
     (U : SmallEtale B X hX) [IsSeparated (B.inclusion.map U.obj.hom)]
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
-    (S : SmallEtale B U.obj.left.1 U.obj.left.property)
-    (hS : Nonempty S.obj.left.1)
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (S : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (hS : Nonempty S.obj.left.obj)
     (a : S ⟶ W) (b : S ⟶ smallEtaleGraphComplement B X hX U W) :
     a ≫ smallEtaleGraph B X hX U W ≠
       b ≫ smallEtaleGraphComplementInto B X hX U W := by
-  let T := SmallEtale.toScheme B U.obj.left.1 U.obj.left.property
+  let T := SmallEtale.toScheme B U.obj.left.obj U.obj.left.property
   let i := T.map (smallEtaleGraph B X hX U W)
   have : IsOpenImmersion i := isOpenImmersion_map_smallEtaleGraph B X hX U W
   have : IsClosedImmersion i := isClosedImmersion_map_smallEtaleGraph B X hX U W
@@ -370,11 +370,11 @@ public theorem smallEtaleGraph_mono
     (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
     (U : SmallEtale B X hX)
     [IsSeparated (B.inclusion.map U.obj.hom)]
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
     Mono (smallEtaleGraph B X hX U W) := by
   let := hasPullbacks_bigEtaleSite B
-  let := hasPullbacks_smallEtale B U.obj.left.1 U.obj.left.property
-  let T := SmallEtale.toScheme B U.obj.left.1 U.obj.left.property
+  let := hasPullbacks_smallEtale B U.obj.left.obj U.obj.left.property
+  let T := SmallEtale.toScheme B U.obj.left.obj U.obj.left.property
   have : IsOpenImmersion (T.map (smallEtaleGraph B X hX U W)) :=
     isOpenImmersion_map_smallEtaleGraph B X hX U W
   exact (Functor.reflectsMonomorphisms_of_faithful T).reflects _ inferInstance
@@ -385,17 +385,17 @@ public theorem smallEtaleGraphComplementInto_mono
     (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
     (U : SmallEtale B X hX)
     [IsSeparated (B.inclusion.map U.obj.hom)]
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
     Mono (smallEtaleGraphComplementInto B X hX U W) := by
   let := hasPullbacks_bigEtaleSite B
-  let := hasPullbacks_smallEtale B U.obj.left.1 U.obj.left.property
-  let T := SmallEtale.toScheme B U.obj.left.1 U.obj.left.property
+  let := hasPullbacks_smallEtale B U.obj.left.obj U.obj.left.property
+  let T := SmallEtale.toScheme B U.obj.left.obj U.obj.left.property
   let i := T.map (smallEtaleGraph B X hX U W)
   have : IsOpenImmersion i := isOpenImmersion_map_smallEtaleGraph B X hX U W
   have : IsClosedImmersion i := isClosedImmersion_map_smallEtaleGraph B X hX U W
   have : IsOpenImmersion (T.map (smallEtaleGraphComplementInto B X hX U W)) := by
     dsimp [smallEtaleGraphComplementInto]
-    show IsOpenImmersion (Scheme.Hom.complementι i)
+    change IsOpenImmersion (Scheme.Hom.complementι i)
     dsimp [Scheme.Hom.complementι, Scheme.Hom.complementScheme]
     infer_instance
   exact (Functor.reflectsMonomorphisms_of_faithful T).reflects _ inferInstance
@@ -406,11 +406,11 @@ form of "the image avoids the graph" and it avoids naming the complementary open
 public def disjointFromSmallEtaleGraph
     (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
     (U : SmallEtale B X hX)
-    (W T : SmallEtale B U.obj.left.1 U.obj.left.property)
+    (W T : SmallEtale B U.obj.left.obj U.obj.left.property)
     (g : T ⟶ (smallEtaleBaseChange B U.obj.hom).obj
       ((smallEtalePostcompose B X hX U).obj W)) : Prop :=
-  ∀ (S : SmallEtale B U.obj.left.1 U.obj.left.property),
-    Nonempty (S.obj.left.1) → ∀ (a : S ⟶ W) (b : S ⟶ T),
+  ∀ (S : SmallEtale B U.obj.left.obj U.obj.left.property),
+    Nonempty (S.obj.left.obj) → ∀ (a : S ⟶ W) (b : S ⟶ T),
       a ≫ smallEtaleGraph B X hX U W ≠ b ≫ g
 
 variable (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
@@ -421,13 +421,13 @@ omit [IsSeparated (B.inclusion.map U.obj.hom)] in
 /-- A family of étale objects over `U` whose underlying family of schemes is an étale covering
 generates a covering sieve of the small étale site of `U`. -/
 public theorem smallEtale_sieve_mem_of_cover
-    (Z : SmallEtale B U.obj.left.1 U.obj.left.property)
+    (Z : SmallEtale B U.obj.left.obj U.obj.left.property)
     (E : PreZeroHypercover.{u + 1} Z)
     (hE : IsEtaleCovering ⟨Z.obj.left,
-      (E.map (SmallEtale.inclusion B U.obj.left.1 U.obj.left.property)).map
+      (E.map (SmallEtale.inclusion B U.obj.left.obj U.obj.left.property)).map
         (Over.forget _)⟩) :
-    E.sieve₀ ∈ SmallEtale.topology B U.obj.left.1 U.obj.left.property Z := by
-  let E₀ := (E.map (SmallEtale.inclusion B U.obj.left.1 U.obj.left.property)).map
+    E.sieve₀ ∈ SmallEtale.topology B U.obj.left.obj U.obj.left.property Z := by
+  let E₀ := (E.map (SmallEtale.inclusion B U.obj.left.obj U.obj.left.property)).map
     (Over.forget _)
   obtain ⟨⟨Rtarget, R⟩, hR, he⟩ := B.exists_covering_rep ⟨Z.obj.left, E₀⟩ hE
   obtain ⟨heq, he⟩ := he
@@ -439,13 +439,13 @@ public theorem smallEtale_sieve_mem_of_cover
   let Rₛ : PreZeroHypercover Z := {
     I₀ := R.I₀
     X := fun a => ⟨Over.mk (R.f a ≫ Z.obj.hom), by
-      show Etale (B.inclusion.map (R.f a ≫ Z.obj.hom))
+      change Etale (B.inclusion.map (R.f a ≫ Z.obj.hom))
       rw [Functor.map_comp]
       have := hEt a
       infer_instance⟩
     f := fun a => ObjectProperty.homMk (Over.homMk (R.f a)) }
   have hc : Rₛ.sieve₀ ∈
-      SmallEtale.topology B U.obj.left.1 U.obj.left.property Z := by
+      SmallEtale.topology B U.obj.left.obj U.obj.left.property Z := by
     rw [Precoverage.mem_toGrothendieck_iff]
     apply Precoverage.Saturate.of
     exact ⟨Rₛ, rfl, hR⟩
@@ -455,7 +455,7 @@ public theorem smallEtale_sieve_mem_of_cover
   obtain ⟨β, hX, hf⟩ := he.2
   let δ : Rₛ.X a ⟶ E.X (β a) := ObjectProperty.homMk
     (Over.homMk (eqToHom (hX a)) (by
-      show eqToHom (hX a) ≫ (E.X (β a)).obj.hom = R.f a ≫ Z.obj.hom
+      change eqToHom (hX a) ≫ (E.X (β a)).obj.hom = R.f a ≫ Z.obj.hom
       rw [hf a, Category.assoc]
       congr 1
       exact (E.f (β a)).hom.w.symm))
@@ -469,28 +469,28 @@ public theorem smallEtale_sieve_mem_of_cover
 omit [IsSeparated (B.inclusion.map U.obj.hom)] in
 /-- The empty family covers an étale object over `U` whose underlying scheme is empty. -/
 public theorem emptyCover_mem_smallEtaleTopology
-    (S : SmallEtale B U.obj.left.1 U.obj.left.property)
-    (hS : IsEmpty S.obj.left.1) :
+    (S : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (hS : IsEmpty S.obj.left.obj) :
     (PreZeroHypercover.empty.{w} S).sieve₀ ∈
-      SmallEtale.topology B U.obj.left.1 U.obj.left.property S := by
+      SmallEtale.topology B U.obj.left.obj U.obj.left.property S := by
   let := hasPullbacks_bigEtaleSite B
-  let := hasPullbacks_smallEtale B U.obj.left.1 U.obj.left.property
+  let := hasPullbacks_smallEtale B U.obj.left.obj U.obj.left.property
   have : IsEmpty (B.inclusion.obj S.obj.left) := by simpa using hS
   let E : PreZeroHypercover S := PreZeroHypercover.empty S
-  have hE : SmallEtale.IsCovering B U.obj.left.1 U.obj.left.property ⟨S, E⟩ := by
-    show CovBounded IsEtaleCovering B.coveringBound
-      ⟨_, (E.map (SmallEtale.inclusion B U.obj.left.1 U.obj.left.property)).map
-        (BigEtaleOver.forget B U.obj.left.1 U.obj.left.property)⟩
+  have hE : SmallEtale.IsCovering B U.obj.left.obj U.obj.left.property ⟨S, E⟩ := by
+    change CovBounded IsEtaleCovering B.coveringBound
+      ⟨_, (E.map (SmallEtale.inclusion B U.obj.left.obj U.obj.left.property)).map
+        (BigEtaleOver.forget B U.obj.left.obj U.obj.left.property)⟩
     constructor
-    · show (((E.map (SmallEtale.inclusion B U.obj.left.1 U.obj.left.property)).map
-        (BigEtaleOver.forget B U.obj.left.1 U.obj.left.property)).map B.inclusion).presieve₀ ∈
+    · change (((E.map (SmallEtale.inclusion B U.obj.left.obj U.obj.left.property)).map
+        (BigEtaleOver.forget B U.obj.left.obj U.obj.left.property)).map B.inclusion).presieve₀ ∈
         Scheme.precoverage (@Etale) (B.inclusion.obj S.obj.left)
       rw [Scheme.ofArrows_mem_precoverage_iff (@Etale)]
       exact ⟨fun x => isEmptyElim x, fun i => i.elim⟩
     · simp [E]
   have hpre : E.presieve₀ ∈
-      SmallEtale.precoverage B U.obj.left.1 U.obj.left.property S :=
-    (SmallEtale.mem_precoverage_iff B U.obj.left.1 U.obj.left.property).2
+      SmallEtale.precoverage B U.obj.left.obj U.obj.left.property S :=
+    (SmallEtale.mem_precoverage_iff B U.obj.left.obj U.obj.left.property).2
       ⟨E, rfl, hE⟩
   rw [Precoverage.mem_toGrothendieck_iff]
   simpa [E, PreZeroHypercover.sieve₀, PreZeroHypercover.presieve₀, Sieve.ofArrows] using
@@ -500,15 +500,15 @@ public theorem emptyCover_mem_smallEtaleTopology
 site of `U`: their underlying schemes cover it because the graph has open and closed range,
 and both are étale over `U`. -/
 public theorem graphComplementCover_mem_smallEtaleTopology
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
     Sieve.ofTwoArrows (smallEtaleGraph B X hX U W)
       (smallEtaleGraphComplementInto B X hX U W) ∈
-        SmallEtale.topology B U.obj.left.1 U.obj.left.property
+        SmallEtale.topology B U.obj.left.obj U.obj.left.property
           ((smallEtaleBaseChange B U.obj.hom).obj
             ((smallEtalePostcompose B X hX U).obj W)) := by
   classical
   let := hasPullbacks_bigEtaleSite B
-  let := hasPullbacks_smallEtale B U.obj.left.1 U.obj.left.property
+  let := hasPullbacks_smallEtale B U.obj.left.obj U.obj.left.property
   let Z := (smallEtaleBaseChange B U.obj.hom).obj
     ((smallEtalePostcompose B X hX U).obj W)
   let D := smallEtaleGraphComplement B X hX U W
@@ -520,8 +520,8 @@ public theorem graphComplementCover_mem_smallEtaleTopology
     f := fun b => match b.down with
       | false => smallEtaleGraph B X hX U W
       | true => smallEtaleGraphComplementInto B X hX U W }
-  let E₀ := (E.map (SmallEtale.inclusion B U.obj.left.1 U.obj.left.property)).map
-    (BigEtaleOver.forget B U.obj.left.1 U.obj.left.property)
+  let E₀ := (E.map (SmallEtale.inclusion B U.obj.left.obj U.obj.left.property)).map
+    (BigEtaleOver.forget B U.obj.left.obj U.obj.left.property)
   let i := B.inclusion.map (E₀.f (ULift.up false))
   let : IsOpenImmersion i := isOpenImmersion_map_smallEtaleGraph B X hX U W
   let : IsClosedImmersion i := isClosedImmersion_map_smallEtaleGraph B X hX U W
@@ -533,19 +533,19 @@ public theorem graphComplementCover_mem_smallEtaleTopology
       · obtain ⟨y, hy⟩ := Scheme.Hom.mem_opensRange.mp hz
         exact ⟨ULift.up false, y, hy⟩
       · refine ⟨ULift.up true, ⟨z, ?_⟩, ?_⟩
-        · show z ∈ (i.opensRange : Set _)ᶜ
+        · change z ∈ (i.opensRange : Set _)ᶜ
           exact hz
-        · show Scheme.Hom.complementι i ⟨z, hz⟩ = z
+        · change Scheme.Hom.complementι i ⟨z, hz⟩ = z
           rfl)
     (by
       rintro ⟨_ | _⟩
-      · show Etale i
+      · change Etale i
         infer_instance
-      · show Etale (Scheme.Hom.complementι i)
+      · change Etale (Scheme.Hom.complementι i)
         dsimp [Scheme.Hom.complementι, Scheme.Hom.complementScheme]
         infer_instance)
   have hEtale : IsEtaleCovering ⟨Z.obj.left, E₀⟩ := by
-    show (E₀.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage
+    change (E₀.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage
       (B.inclusion.obj Z.obj.left)
     rw [show E₀.map B.inclusion = C.toPreZeroHypercover by ext <;> rfl]
     exact C.mem₀

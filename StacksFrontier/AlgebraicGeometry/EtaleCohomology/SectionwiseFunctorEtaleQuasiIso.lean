@@ -52,7 +52,7 @@ variable (X : Scheme.{u})
 @[sga "4 VIII 3.4"]
 abbrev residueEtalePoint (x : X) :
     GrothendieckTopology.Point.{max (u + 1) r} X.smallEtaleTopology :=
-  (pointSmallEtale ((SpecToEquivOfField (SeparableClosure (X.residueField x)) _).2
+  (pointSmallEtale ((SpecToEquivOfField (SeparableClosure (X.residueField x)) _).invFun
     ⟨x, CommRingCat.ofHom (algebraMap (X.residueField x) _)⟩)).ulift.{max (u + 1) r}
 
 /-- The points at the separable closures of the residue fields form a conservative family. -/

@@ -4,6 +4,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Mathlib.CategoryTheory.Limits.Yoneda
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Étale charts with separated underlying scheme

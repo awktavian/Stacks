@@ -60,13 +60,13 @@ local notation "𝒯" => BigFppfOver.toScheme B S hS
 a morphism to an affine scheme of the site. If the reading of `L` on `V` is ample, then the
 pullback of `L` to `V` is ample relative to `V ⟶ F` in the sense of algebraic spaces
 (Stacks 0D32, 01VK). -/
-theorem isRelativelyAmple_of_isAmple_baseChangeModule_of_isAffine {U V F : BigFppfOver B S hS}
-    {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS U)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+theorem isRelativelyAmple_of_isAmple_baseChangeModule_of_isAffine {V F : BigFppfOver B S hS}
+    {X : AlgebraicSpaces B S hS} (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
         L)
-    (j : yoneda.obj V ⟶ X.1) (v : V ⟶ F) [IsAffine ((𝒯).obj F)]
+    (j : yoneda.obj V ⟶ X.obj) (v : V ⟶ F) [IsAffine ((𝒯).obj F)]
     (hamp : ∃ hL : Stacks.Ample.IsInvertibleModule ((𝒯).obj V) (baseChangeModule B S hS L V j),
       @Stacks.Ample.IsAmple _ _ hL) :
     IsRelativelyAmple B S hS (schemeSpaceMap v)
@@ -77,9 +77,10 @@ theorem isRelativelyAmple_of_isAmple_baseChangeModule_of_isAffine {U V F : BigFp
     (baseChangeModuleCompIso B S hS (ObjectProperty.homMk j : schemeSpace V ⟶ X) L V (𝟙 _)).symm ≪≫
       eqToIso (congrArg (baseChangeModule B S hS L V) (Category.id_comp j))
   have hL'inv : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (schemeSpace V).1)
+      (structurePresheaf B S hS (schemeSpace V).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (schemeSpace V).1 (schemeSpace V).2).O)).property L' :=
+        (smallEtaleRingedSite B S hS (schemeSpace V).obj
+            (schemeSpace V).property).O)).property L' :=
     Stacks.SheafOfModules.isInvertible_pullbackModules_obj
       (f := smallEtaleRingedToposModulesHom B S hS
         (ObjectProperty.homMk j : schemeSpace V ⟶ X)) (L := L) (hL := hL)
@@ -103,12 +104,12 @@ point whose fibre is the scheme `V`, through the cartesian square `hsq` over
 `Spec κ(u) ⟶ U`. If the reading of `L` on `V` is ample, then the pullback of `L` to `V` is ample
 relative to `V ⟶ Spec κ(u)` in the sense of algebraic spaces (Stacks 0D32, 01VK). -/
 theorem isRelativelyAmple_residueField_of_isAmple_baseChangeModule {U V : BigFppfOver B S hS}
-    {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS U)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+    {X : AlgebraicSpaces B S hS} (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
         L)
-    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.1)
+    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.obj)
     (v : V ⟶ residueFieldObject B S hS U u (B.residueField_spec_contains U.left.property u))
     (hamp : ∃ hL : Stacks.Ample.IsInvertibleModule ((𝒯).obj V) (baseChangeModule B S hS L V j),
       @Stacks.Ample.IsAmple _ _ hL) :
@@ -117,7 +118,7 @@ theorem isRelativelyAmple_residueField_of_isAmple_baseChangeModule {U V : BigFpp
   have : IsAffine ((𝒯).obj
       (residueFieldObject B S hS U u (B.residueField_spec_contains U.left.property u))) :=
     inferInstanceAs (IsAffine (Spec _))
-  exact isRelativelyAmple_of_isAmple_baseChangeModule_of_isAffine f L hL j v hamp
+  exact isRelativelyAmple_of_isAmple_baseChangeModule_of_isAffine L hL j v hamp
 
 /-- **Stacks 0D3A without the Noetherian hypothesis, from Stacks 0D3D, at an affine point.** Let
 `f : X ⟶ U` be a proper morphism from an algebraic space to a scheme of the site, `L` an
@@ -129,11 +130,12 @@ ample on every base change of `f` along `O ⟶ U`. -/
 theorem exists_mem_isRelativelyAmple_openSub_of_isAmple_fibre_of_isAffine
     {U V F : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS U)
-    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
         L)
-    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.1) (v : V ⟶ F) (r : F ⟶ U) [IsAffine ((𝒯).obj F)]
+    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.obj) (v : V ⟶ F) (r : F ⟶ U) [IsAffine ((𝒯).obj F)]
     (y₀ : (𝒯).obj F) (hr : ∀ y, (𝒯).map r y = u)
     (hsq : IsPullback j (yoneda.map v) f.hom (yoneda.map r))
     (hamp : ∃ hL : Stacks.Ample.IsInvertibleModule ((𝒯).obj V) (baseChangeModule B S hS L V j),
@@ -150,9 +152,9 @@ theorem exists_mem_isRelativelyAmple_openSub_of_isAmple_fibre_of_isAffine
     isPullback_homMk B S hS X.property (isAlgebraicSpace_yoneda B S hS _)
       (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _) hsq
   have hrW := (hiff (schemeSpaceMap r) _ _ hsq').2
-    (isRelativelyAmple_of_isAmple_baseChangeModule_of_isAffine f L hL j v hamp)
+    (isRelativelyAmple_of_isAmple_baseChangeModule_of_isAffine L hL j v hamp)
   have hmem : ∀ {T : BigFppfOver B S hS} (x : T ⟶ U),
-      (∃ l : (schemeSpace T).1 ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap x).hom) ↔
+      (∃ l : (schemeSpace T).obj ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap x).hom) ↔
         ∀ y, ((𝒯).map x) y ∈ opensOfOpenSubspace B S hS U W hW := by
     intro T x
     refine (FinitePartUniversalOpen.exists_lift_iff_mem (X := yoneda.obj U) W T
@@ -176,11 +178,12 @@ and `u ∈ U` a point whose fibre is a scheme `V` (the cartesian square `hsq` ov
 `u` such that the pullback of `L` is ample on every base change of `f` along `O ⟶ U`. -/
 theorem exists_mem_isRelativelyAmple_openSub_of_isAmple_fibre {U V : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS U)
-    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
         L)
-    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.1)
+    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.obj)
     (v : V ⟶ residueFieldObject B S hS U u (B.residueField_spec_contains U.left.property u))
     (hsq : IsPullback j (yoneda.map v) f.hom
       (yoneda.map (residueFieldMap B S hS U u (B.residueField_spec_contains U.left.property u))))
@@ -209,17 +212,18 @@ exhibiting `yoneda Z` as the base change of `f` along `O ⟶ U` (Stacks 0D32). -
 theorem exists_mem_isPullback_yoneda_of_isAmple_fibre_of_isAffine
     {U V F : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS U)
-    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
         L)
-    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.1) (v : V ⟶ F) (r : F ⟶ U) [IsAffine ((𝒯).obj F)]
+    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.obj) (v : V ⟶ F) (r : F ⟶ U) [IsAffine ((𝒯).obj F)]
     (y₀ : (𝒯).obj F) (hr : ∀ y, (𝒯).map r y = u)
     (hsq : IsPullback j (yoneda.map v) f.hom (yoneda.map r))
     (hamp : ∃ hL : Stacks.Ample.IsInvertibleModule ((𝒯).obj V) (baseChangeModule B S hS L V j),
       @Stacks.Ample.IsAmple _ _ hL) :
     ∃ O : ((𝒯).obj U).Opens, u ∈ O ∧
-      ∃ (Z : BigFppfOver B S hS) (p : yoneda.obj Z ⟶ X.1) (q : Z ⟶ openSub U O),
+      ∃ (Z : BigFppfOver B S hS) (p : yoneda.obj Z ⟶ X.obj) (q : Z ⟶ openSub U O),
         IsPullback p (yoneda.map q) f.hom (yoneda.map (openSubHom U O)) := by
   obtain ⟨O, huO, hO⟩ :=
     exists_mem_isRelativelyAmple_openSub_of_isAmple_fibre_of_isAffine f hf L hL u j v r y₀ hr hsq
@@ -248,18 +252,19 @@ open neighbourhood `O` of `u` and a scheme `Z` of the site with a cartesian squa
 `yoneda Z` as the base change of `f` along `O ⟶ U` (Stacks 0D32). -/
 theorem exists_mem_isPullback_yoneda_of_isAmple_fibre {U V : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS U)
-    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
         L)
-    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.1)
+    (u : (𝒯).obj U) (j : yoneda.obj V ⟶ X.obj)
     (v : V ⟶ residueFieldObject B S hS U u (B.residueField_spec_contains U.left.property u))
     (hsq : IsPullback j (yoneda.map v) f.hom
       (yoneda.map (residueFieldMap B S hS U u (B.residueField_spec_contains U.left.property u))))
     (hamp : ∃ hL : Stacks.Ample.IsInvertibleModule ((𝒯).obj V) (baseChangeModule B S hS L V j),
       @Stacks.Ample.IsAmple _ _ hL) :
     ∃ O : ((𝒯).obj U).Opens, u ∈ O ∧
-      ∃ (Z : BigFppfOver B S hS) (p : yoneda.obj Z ⟶ X.1) (q : Z ⟶ openSub U O),
+      ∃ (Z : BigFppfOver B S hS) (p : yoneda.obj Z ⟶ X.obj) (q : Z ⟶ openSub U O),
         IsPullback p (yoneda.map q) f.hom (yoneda.map (openSubHom U O)) := by
   have : IsAffine ((𝒯).obj
       (residueFieldObject B S hS U u (B.residueField_spec_contains U.left.property u))) :=
@@ -291,11 +296,11 @@ theorem hasEtaleSchemeChartAt_of_isAmple_fibre_of_isAffine (X : CurveFamily B hZ
     (φ : U ⟶ X.base) (hφ : Etale ((𝒯).map φ)) (u : (𝒯).obj U)
     {XU : AlgebraicSpaces B integerBase hZ} (qU : XU ⟶ X.total) (fU : XU ⟶ schemeSpace U)
     (sqU : IsPullback qU fU X.toBase (schemeSpaceMap φ))
-    (L : Space.Modules.{u, u} B integerBase hZ XU.1 XU.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XU.1)
+    (L : Space.Modules.{u, u} B integerBase hZ XU.obj XU.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XU.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ XU.1 XU.2).O)).property L)
-    (j : yoneda.obj V ⟶ XU.1)
+        (Space.smallEtaleRingedSite B integerBase hZ XU.obj XU.property).O)).property L)
+    (j : yoneda.obj V ⟶ XU.obj)
     (v : V ⟶ F) (r : F ⟶ U) [IsAffine ((𝒯).obj F)] (y₀ : (𝒯).obj F)
     (hr : ∀ y, (𝒯).map r y = u) (hsq : IsPullback j (yoneda.map v) fU.hom (yoneda.map r))
     (hamp : ∃ hL : Stacks.Ample.IsInvertibleModule ((𝒯).obj V)
@@ -304,7 +309,7 @@ theorem hasEtaleSchemeChartAt_of_isAmple_fibre_of_isAffine (X : CurveFamily B hZ
     X.HasEtaleSchemeChartAt ((𝒯).map φ u) := by
   have sqU' := AlgebraicSpaces.isPullback_hom B integerBase hZ sqU
   have hfU : Space.IsProper B integerBase hZ fU.hom :=
-    Space.isProper_of_isPullback_presheaf B integerBase hZ XU.2 X.total.2
+    Space.isProper_of_isPullback_presheaf B integerBase hZ XU.property X.total.property
       (isAlgebraicSpace_yoneda _ _ _ U)
       (isAlgebraicSpace_yoneda _ _ _ X.base) sqU' X.proper
   obtain ⟨O, huO, Z, p, q, sq⟩ :=
@@ -331,11 +336,11 @@ theorem hasEtaleSchemeChartAt_of_isAmple_fibre (X : CurveFamily B hZ)
     (φ : U ⟶ X.base) (hφ : Etale ((𝒯).map φ)) (u : (𝒯).obj U)
     {XU : AlgebraicSpaces B integerBase hZ} (qU : XU ⟶ X.total) (fU : XU ⟶ schemeSpace U)
     (sqU : IsPullback qU fU X.toBase (schemeSpaceMap φ))
-    (L : Space.Modules.{u, u} B integerBase hZ XU.1 XU.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XU.1)
+    (L : Space.Modules.{u, u} B integerBase hZ XU.obj XU.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XU.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ XU.1 XU.2).O)).property L)
-    (j : yoneda.obj V ⟶ XU.1)
+        (Space.smallEtaleRingedSite B integerBase hZ XU.obj XU.property).O)).property L)
+    (j : yoneda.obj V ⟶ XU.obj)
     (v : V ⟶ Space.residueFieldObject B integerBase hZ U u
       (B.residueField_spec_contains U.left.property u))
     (hsq : IsPullback j (yoneda.map v) fU.hom

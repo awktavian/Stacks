@@ -84,24 +84,25 @@ theorem baseSpecMap_squareZeroSpecFunction (g : M ⟶ N) (m : M) :
   refine h.symm.trans ((CommRingCat.comp_apply _ _ _).trans ?_)
   exact congrArg (Scheme.ΓSpecIso _).inv.hom (squareZeroExtensionArtinian_map_squareZeroInr g m)
 
-variable {a : x.1 ⟶ y.1} in
+variable {a : x.val ⟶ y.val} in
 /-- **The induced map carries the generator `ũ_x(m)` to `ũ_y(g m)`.** -/
 theorem sourceIdealTransition_generator {g : M ⟶ N}
     (ha : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a) (m : M) :
     ((sourceIdealTransition f a).hom.app (op ⊤)).hom (sourceIdealGenerator f pY x m) =
       sourceIdealGenerator f pY y (g.hom m) := by
-  have hw := SchemeDeformationCategory.map_comp_rebase_toBase x.2 y.2 a
+  have hw := SchemeDeformationCategory.map_comp_rebase_toBase x.property y.property a
     (IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY))
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a)
   refine (sourceIdealTransition_ambientSection f a (W := ⊤) (V := ⊤) _ (fun _ _ => trivial) _).trans
     ?_
   unfold sourceIdealGenerator
   congr 1
-  have h := congrArg (fun φ : y.1.scheme ⟶ baseSpec _ =>
+  have h := congrArg (fun φ : y.val.scheme ⟶ baseSpec _ =>
     φ.appTop.hom (squareZeroSpecFunction (Λ := Λ) M m)) hw
   refine (h.trans ?_)
-  exact congrArg (y.1.rebase y.2).toBase.appTop.hom (baseSpecMap_squareZeroSpecFunction g m)
+  exact congrArg (y.val.rebase
+      y.property).toBase.appTop.hom (baseSpecMap_squareZeroSpecFunction g m)
 
 end Deformation.Examples
 

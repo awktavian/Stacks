@@ -178,13 +178,13 @@ theorem exists_sections_finite_subset_nonvanishingOpen_le_of_isAmple
     · exact ⟨1, le_rfl, Stacks.SheafOfModules.sectionsOfTop Mpow[1] 0, fun h => absurd h hy⟩
   choose mm hmm ss hss using hpt
   have hNpos : 0 < ∏ y ∈ T, mm y := Finset.prod_pos fun y _ => hmm y
-  have hdvd : ∀ i : {y : Y // y ∈ T}, mm i.1 ∣ ∏ y ∈ T, mm y := fun i =>
-    Finset.dvd_prod_of_mem _ i.2
-  have hq : ∀ i : {y : Y // y ∈ T}, 1 ≤ (∏ y ∈ T, mm y) / mm i.1 := fun i =>
-    (Nat.one_le_div_iff (hmm i.1)).2 (Nat.le_of_dvd hNpos (hdvd i))
+  have hdvd : ∀ i : {y : Y // y ∈ T}, mm i.val ∣ ∏ y ∈ T, mm y := fun i =>
+    Finset.dvd_prod_of_mem _ i.property
+  have hq : ∀ i : {y : Y // y ∈ T}, 1 ≤ (∏ y ∈ T, mm y) / mm i.val := fun i =>
+    (Nat.one_le_div_iff (hmm i.val)).2 (Nat.le_of_dvd hNpos (hdvd i))
   set uu : {y : Y // y ∈ T} → Mpow[∏ y ∈ T, mm y].sections := fun i =>
     sectionsCongr Y.toRingedSpace.presheaf (structureSheafRing Y.toRingedSpace).property M
-      (Nat.mul_div_cancel' (hdvd i)) (sectionPow' M (ss i.1) ((∏ y ∈ T, mm y) / mm i.1))
+      (Nat.mul_div_cancel' (hdvd i)) (sectionPow' M (ss i.val) ((∏ y ∈ T, mm y) / mm i.val))
     with huudef
   set u : {y : Y // y ∈ T} →
       Mpow[∏ y ∈ T, mm y].val.obj (op (⊤ : _root_.TopologicalSpace.Opens Y.carrier)) :=
@@ -195,16 +195,16 @@ theorem exists_sections_finite_subset_nonvanishingOpen_le_of_isAmple
   have hlocu : ∀ i : {y : Y // y ∈ T},
       Stacks.SheafOfModules.nonvanishingLocus Mpow[∏ y ∈ T, mm y]
         (Stacks.SheafOfModules.sectionsOfTop Mpow[∏ y ∈ T, mm y] (u i)) =
-        Stacks.SheafOfModules.nonvanishingLocus Mpow[mm i.1] (ss i.1) := fun i => by
+        Stacks.SheafOfModules.nonvanishingLocus Mpow[mm i.val] (ss i.val) := fun i => by
     rw [hus i]
     exact (nonvanishingLocus_sectionsCongr M _ _).trans
-      (nonvanishingLocus_sectionPow' M (ss i.1) _ (hq i))
+      (nonvanishingLocus_sectionPow' M (ss i.val) _ (hq i))
   refine ⟨∏ y ∈ T, mm y, hNpos,
     Stacks.SheafOfModules.sectionsOfTop Mpow[∏ y ∈ T, mm y]
       (∑ i ∈ (Finset.univ : Finset {y : Y // y ∈ T}), u i), ?_, ?_, ?_⟩
   · refine AlgebraicGeometry.Scheme.Modules.isAffineOpen_nonvanishingOpen_finsetSum
       Mpow[∏ y ∈ T, mm y] Finset.univ u fun i _ => ?_
-    convert (hss i.1 i.2).2.2.2 using 1
+    convert (hss i.val i.property).2.2.2 using 1
     exact _root_.TopologicalSpace.Opens.ext (hlocu i)
   · intro x hx
     obtain ⟨y, hyE, hxy, hymax⟩ := Topology.exists_maximal_specializes hE hx
@@ -217,13 +217,13 @@ theorem exists_sections_finite_subset_nonvanishingOpen_le_of_isAmple
       exact (hss y hyT).1
     · intro i _ hij
       rw [hlocu i]
-      exact (hss i.1 i.2).2.1 y hyT fun h => hij (Subtype.ext h.symm)
+      exact (hss i.val i.property).2.1 y hyT fun h => hij (Subtype.ext h.symm)
   · intro x hx
     obtain ⟨i, _, hxi⟩ := Set.mem_iUnion₂.mp
       (Stacks.SheafOfModules.nonvanishingLocus_sectionsOfTop_finsetSum_le
         Mpow[∏ y ∈ T, mm y] Finset.univ u hx)
     rw [hlocu i] at hxi
-    exact (hss i.1 i.2).2.2.1 hxi
+    exact (hss i.val i.property).2.2.1 hxi
 
 end Stacks.SheafOfModules.Invertible
 

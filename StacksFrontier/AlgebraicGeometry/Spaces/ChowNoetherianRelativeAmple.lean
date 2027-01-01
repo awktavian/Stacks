@@ -47,13 +47,14 @@ variable {n : ℕ} {hP : B.Contains (projectiveSpaceOver n S)} {X Y : AlgebraicS
 theorem isProper_hom (D : ProjectiveSpaceImmersion B S hS n hP X Y) :
     IsProper B S hS D.hom.hom := by
   have hproj : IsProper B S hS D.proj.hom :=
-    isProper_of_isPullback B S hS D.projSpace.2
-      (schemeSpace (projectiveSpaceSiteObj B S hS n hP)).2 Y.2
-      (schemeSpace (baseSiteObj B S hS)).2 D.isPullback.flip
+    isProper_of_isPullback B S hS D.projSpace.property
+      (schemeSpace (projectiveSpaceSiteObj B S hS n hP)).property Y.property
+      (schemeSpace (baseSiteObj B S hS)).property D.isPullback.flip
       (isProper_yoneda_map B S hS (projectiveSpaceSiteObjToBase B S hS n hP)
         (isProper_projectiveSpaceOver n S))
-  exact isProper_comp B S hS X.2 D.projSpace.2 Y.2 D.imm.hom D.proj.hom
-    (isProper_of_isClosedImmersion B S hS X.2 D.projSpace.2 D.imm.hom D.imm_isClosedImmersion)
+  exact isProper_comp B S hS X.property D.projSpace.property Y.property D.imm.hom D.proj.hom
+    (isProper_of_isClosedImmersion B S hS X.property D.projSpace.property D.imm.hom
+        D.imm_isClosedImmersion)
     hproj
 
 end ProjectiveSpaceImmersion

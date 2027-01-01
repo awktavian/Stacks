@@ -67,7 +67,7 @@ theorem componentMultiplicity_closedSubspaceBaseChangeChartProj
     (xbar : GeometricPoint B S hS Y.toFunctor)
     (ξ : genericPoints (chartScheme (closedSubspaceBaseChangeChart B S hS hX Y hY V)))
     (hξ : chartSchemeToPoints B S hS Y.toFunctor
-        (closedSubspaceBaseChangeChart B S hS hX Y hY V) ξ.1 = xbar.image) :
+        (closedSubspaceBaseChangeChart B S hS hX Y hY V) ξ.val = xbar.image) :
     haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS hX Y hY V
     Stacks.Chow.componentMultiplicity
         (closedSubspaceBaseChangeChartProj B S hS hX Y hY V) ξ =
@@ -77,7 +77,7 @@ theorem componentMultiplicity_closedSubspaceBaseChangeChartProj
   rw [Stacks.Chow.componentMultiplicity_eq_length_stalk
       (closedSubspaceBaseChangeChartProj B S hS hX Y hY V) ξ,
     geometricLength_structureSheafModule_eq_length_chartStalk B S hS
-      ⟨Y.toFunctor, hY.1⟩ xbar (closedSubspaceBaseChangeChart B S hS hX Y hY V) ξ.1 hξ]
+      ⟨Y.toFunctor, hY.1⟩ xbar (closedSubspaceBaseChangeChart B S hS hX Y hY V) ξ.val hξ]
 
 /-- **The multiplicity of Stacks 0EE9 part (1) is the multiplicity of Stacks 02QU on a chart.**
 Let `Y ⊆ X` be a closed subspace in Situation 0EDT, let `W ⊆ Y` be an integral closed subspace,
@@ -100,7 +100,7 @@ theorem closedSubspaceMultiplicity_eq_componentMultiplicity
     (ξ : genericPoints
       (chartScheme (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX Y hY V)))
     (hξ : chartSchemeToPoints D.site D.base D.base_mem Y.toFunctor
-        (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX Y hY V) ξ.1 =
+        (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX Y hY V) ξ.val =
       W.ambientGenericPoint D.site D.base D.base_mem) :
     haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem
       hX Y hY V

@@ -84,15 +84,15 @@ theorem cohomologyIdealPowerSystem_isTrMulCompatible :
   tr_mul k n m h a x :=
     (cohomologyFunctor_map_map_apply_of_comp_eq X p
         (idealPowerSmul_comp_idealPowerMultipleMap I X F (le_refl (k + n))
-          (Nat.add_le_add_left h k) (Nat.add_le_add_left h k) (a : A) a.2) x).trans
+          (Nat.add_le_add_left h k) (Nat.add_le_add_left h k) (a : A) a.property) x).trans
       (cohomologyFunctor_map_map_apply_of_comp_eq X p
         (idealPowerMultipleMap_comp_idealPowerSmul I X F h (le_refl (k + m))
-          (Nat.add_le_add_left h k) (a : A) a.2) x).symm
+          (Nat.add_le_add_left h k) (a : A) a.property) x).symm
   tr_mul_self k n a x :=
     (cohomologyFunctor_map_map_apply_of_comp_eq X p
         ((idealPowerSmul_comp_idealPowerMultipleMap I X F (le_refl (k + n))
-            (Nat.le_add_left n k) (Nat.le_add_left n k) (a : A) a.2).trans
-          (idealPowerSmul_self I X F (Nat.le_add_left n k) (a : A) a.2)) x).trans
+            (Nat.le_add_left n k) (Nat.le_add_left n k) (a : A) a.property).trans
+          (idealPowerSmul_self I X F (Nat.le_add_left n k) (a : A) a.property)) x).trans
       (cohomologyFunctor_map_smul_id_apply X p (a : A) x)
 
 /-- The multiplication map `Iᵏ ⊗_A Hᵖ(X, Iⁿℱ) → Hᵖ(X, I^(k+n)ℱ)` of [Stacks, Tag 02OA] part (1),
@@ -110,7 +110,7 @@ applied to `x`. -/
 theorem cohomologyMulTensor_tmul (k n : ℕ) (a : ↥(I ^ k))
     (x : cohomologyIdealPower I X F p n) :
     cohomologyMulTensor I X F p k n (a ⊗ₜ[A] x) =
-      cohomologyMul I X F p k n ⟨(a : A), by rw [Ideal.map_id]; exact a.2⟩ x := rfl
+      cohomologyMul I X F p k n ⟨(a : A), by rw [Ideal.map_id]; exact a.property⟩ x := rfl
 
 end Stacks.Cohomology.FormalFunctions
 

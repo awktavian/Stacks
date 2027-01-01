@@ -69,6 +69,9 @@ along the functor of the small model, taken at the same morphism of sheaves of r
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -85,9 +88,6 @@ variable (Λ : Type u) [CommRing Λ] (B : BigFppfSite.{u})
   (hS : B.Contains (Spec (CommRingCat.of Λ)))
   (X : (BigFppfOver B (Spec (CommRingCat.of Λ)) hS)ᵒᵖ ⥤ Type u)
   (hX : IsAlgebraicSpace B (Spec (CommRingCat.of Λ)) hS X)
-
-attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 attribute [local instance] hasSheafify_addCommGrpCat_topology wEqualsLocallyBijective_topology
 

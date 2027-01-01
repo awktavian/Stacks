@@ -92,8 +92,6 @@ namespace FlatFppf
 
 attribute [local instance] hasSheafify_addCommGrpCat wEqualsLocallyBijective_addCommGrpCat
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (𝒳 : Stack.AlgebraicStacks.{u, w} B S hS)
 
@@ -135,10 +133,10 @@ theorem isPresentedByGlobalSections_restrictedModuleRestrictionAlong_kernel
   have haffV : ∀ V : FlatFppf B S hS 𝒵,
       IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒵.val.val.p.obj V.obj)) →
       IsAffine ((p ⋙ BigFppfOver.toScheme B S hS).obj (Fn.obj V)) := fun V hV ↦ by
-    show IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj V)))
+    change IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj V)))
     rwa [hpobj V]
   have hy₀aff : IsAffine ((p ⋙ BigFppfOver.toScheme B S hS).obj (Fn.obj t)) := by
-    show IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj t)))
+    change IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj t)))
     rwa [hpobj t]
   have hflat : ∀ V : FlatFppf B S hS 𝒵,
       IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒵.val.val.p.obj V.obj)) →
@@ -158,11 +156,11 @@ theorem isPresentedByGlobalSections_restrictedModuleRestrictionAlong_kernel
   have hs : Submodule.span A (Set.range s) = ⊤ := by
     rw [show Set.range s = Set.univ from Set.range_id, Submodule.span_univ]
   let N := LinearMap.ker (Finsupp.linearCombination A s)
-  let ρ : N → K.val.obj (op (Fn.obj t)) →₀ A := fun i ↦ i.1
+  let ρ : N → K.val.obj (op (Fn.obj t)) →₀ A := fun i ↦ i.val
   have hρspan : Submodule.span A (Set.range ρ) = N := by
     rw [show Set.range ρ = (N : Set _) from Subtype.range_coe, Submodule.span_eq]
   have hρ : ∀ i, ((ρ i).sum fun j r ↦ r • s j) = 0 := fun i ↦ by
-    have hi := i.2
+    have hi := i.property
     rwa [LinearMap.mem_ker, Finsupp.linearCombination_apply] at hi
   have hbc : ∀ W : FlatFppf B S hS 𝒵,
       IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒵.val.val.p.obj W.obj)) →
@@ -232,7 +230,7 @@ theorem isQuasicoherentOnSite_coherator_kernel
     (hF : F.IsQuasicoherentOnSite) (hG : G.IsQuasicoherentOnSite) (φ : F ⟶ G) :
     ((lowerShriekInverseImageCoherator B S hS 𝒳).obj (kernel φ)).IsQuasicoherentOnSite := by
   refine ⟨fun U ↦ ⟨Σ w : 𝒳.val.val.obj, {g : w ⟶ U // goodPresieve 𝒳 U g}, fun i ↦ i.1,
-    fun i ↦ i.2.1, ?_, fun i ↦ ?_⟩⟩
+    fun i ↦ i.2.val, ?_, fun i ↦ ?_⟩⟩
   · refine GrothendieckTopology.superset_covering _ ?_ (goodPresieve_generate_mem 𝒳 U)
     rintro Z h ⟨Y', h', g, hg, rfl⟩
     exact ⟨Y', h', g, Presieve.ofArrows.mk (⟨Y', g, hg⟩ :
@@ -402,7 +400,7 @@ theorem isCoherent_of_moduleFinite_sections
   have hcart := isCartesianBetweenAffines_of_isQuasicoherentOnSite _ M hM
   refine (isCoherent_iff_isCoherentModule B S hS 𝒳 h𝒳 _).2 ⟨fun U ↦ ?_⟩
   refine ⟨Σ w : 𝒳.val.val.obj, {g : w ⟶ U // noetherianFlatSieve 𝒳 U g}, fun i ↦ i.1,
-    fun i ↦ i.2.1, ?_, fun i ↦ ?_⟩
+    fun i ↦ i.2.val, ?_, fun i ↦ ?_⟩
   · refine GrothendieckTopology.superset_covering _ ?_ (noetherianFlatSieve_mem 𝒳 h𝒳 U)
     intro Y h hh
     exact ⟨Y, 𝟙 Y, h, Presieve.ofArrows.mk (⟨Y, h, hh⟩ :
@@ -444,7 +442,7 @@ theorem isCoherent_of_mono_qcoh
     {X Y : (qcohModules 𝒳).FullSubcategory} (m : X ⟶ Y) [Mono m]
     (hY : IsCoherent B S hS 𝒳 Y.obj) : IsCoherent B S hS 𝒳 X.obj := by
   let := abelianQCoh 𝒳
-  refine isCoherent_of_moduleFinite_sections h𝒳 X.2 fun y hyaff hnoeth ↦
+  refine isCoherent_of_moduleFinite_sections h𝒳 X.property fun y hyaff hnoeth ↦
     moduleFinite_sections_of_injective m.hom hY y hyaff hnoeth ?_
   have hz : kernel.ι m = 0 := (isZero_kernel_of_mono m).eq_of_src _ _
   exact injective_qcohSectionsAt_map_of_kernel_ι_eq_zero 𝒳 y m fun z ↦ by
@@ -477,7 +475,7 @@ variable {𝒳} in
 theorem epi_hom_of_epi_qcoh {X Y : (qcohModules 𝒳).FullSubcategory} (e : X ⟶ Y) [Epi e] :
     Epi e.hom := by
   have hcok := isClosedUnderCokernels_qcohModules 𝒳
-  let c : Y ⟶ ⟨cokernel e.hom, ObjectProperty.prop_cokernel _ e.hom X.2 Y.2⟩ :=
+  let c : Y ⟶ ⟨cokernel e.hom, ObjectProperty.prop_cokernel _ e.hom X.property Y.property⟩ :=
     (qcohModules 𝒳).homMk (cokernel.π e.hom)
   have hc : c = 0 := (cancel_epi e).1 (by ext1; simp [c])
   exact Abelian.epi_of_cokernel_π_eq_zero _ (congrArg (fun t ↦ t.hom) hc)
@@ -490,7 +488,7 @@ theorem isCoherent_of_epi_qcoh
     {X Y : (qcohModules 𝒳).FullSubcategory} (e : X ⟶ Y) [Epi e]
     (hX : IsCoherent B S hS 𝒳 X.obj) : IsCoherent B S hS 𝒳 Y.obj :=
   have := epi_hom_of_epi_qcoh e
-  isCoherent_of_epi h𝒳 e.hom hX Y.2
+  isCoherent_of_epi h𝒳 e.hom hX Y.property
 
 variable {𝒳} in
 /-- **Closure under extensions.** On a locally Noetherian algebraic stack, the middle term of a
@@ -501,7 +499,7 @@ theorem isCoherent_X₂_of_shortExact_qcoh
     (h₁ : IsCoherent B S hS 𝒳 T.X₁.obj) (h₃ : IsCoherent B S hS 𝒳 T.X₃.obj) :
     IsCoherent B S hS 𝒳 T.X₂.obj := by
   let := abelianQCoh 𝒳
-  refine isCoherent_of_moduleFinite_sections h𝒳 T.X₂.2 fun y hyaff hnoeth ↦ ?_
+  refine isCoherent_of_moduleFinite_sections h𝒳 T.X₂.property fun y hyaff hnoeth ↦ ?_
   obtain ⟨-, hex⟩ := injective_and_exact_sections_of_isLimit 𝒳 y T.zero hT.fIsKernel
   let A := fibredSectionRing B S hS 𝒳.val.val.p y.obj
   let := fibredSectionsModule 𝒳.val.isFiberedInGroupoids T.X₁.obj y.obj
@@ -519,7 +517,7 @@ theorem isCoherent_X₂_of_shortExact_qcoh
     rw [top_inf_eq, ← LinearMap.range_eq_map]
     refine le_antisymm (fun x hx ↦ hex x hx) ?_
     rintro _ ⟨x, rfl⟩
-    show ((qcohSectionsAt 𝒳 y).map T.f ≫ (qcohSectionsAt 𝒳 y).map T.g) x = 0
+    change ((qcohSectionsAt 𝒳 y).map T.f ≫ (qcohSectionsAt 𝒳 y).map T.g) x = 0
     rw [← Functor.map_comp, T.zero, Functor.map_zero]
     rfl
   refine ⟨Submodule.fg_of_fg_map_of_fg_inf_ker gL (IsNoetherian.noetherian _) ?_⟩
@@ -539,8 +537,6 @@ end FlatFppf
 
 attribute [local instance] FlatFppf.hasSheafify_addCommGrpCat
   FlatFppf.wEqualsLocallyBijective_addCommGrpCat
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : Stack.AlgebraicStacks.{u, w} B S hS}
@@ -626,7 +622,7 @@ theorem isCoherent_of_isParasitic_kernel_qcoh
     IsParasitic B S hS 𝒳 .fppf (kernel φ).obj.val → IsCoherent B S hS 𝒳 F.obj := by
   let := FlatFppf.abelianQCoh 𝒳
   intro hK
-  refine FlatFppf.isCoherent_of_moduleFinite_sections h𝒳 F.2 fun y hyaff hnoeth ↦
+  refine FlatFppf.isCoherent_of_moduleFinite_sections h𝒳 F.property fun y hyaff hnoeth ↦
     FlatFppf.moduleFinite_sections_of_injective φ.hom hG y hyaff hnoeth ?_
   refine FlatFppf.injective_qcohSectionsAt_map_of_kernel_ι_eq_zero 𝒳 y φ fun z ↦ ?_
   have hz : z = 0 := @Subsingleton.elim _ (hK y.obj y.property) z 0

@@ -48,10 +48,13 @@ separable, whereas `𝐅_p(t)(t^{1/p})` is not separable over `𝐅_p(t)`.
 
 ## Main definitions
 
-* `Algebra.IsSeparablyGenerated` (Mathlib's, `Mathlib.FieldTheory.TranscendentalSeparable`): the
-  extension `K/k` has a transcendence basis `s` such that `K` is separable algebraic over `k(s)`.
-* `Algebra.IsSeparableExtension`: every subextension of `K/k` that is finitely generated over `k`
-  is separably generated over `k`.
+Both notions of [Stacks 030O] are Mathlib's, from `Mathlib.FieldTheory.TranscendentalSeparable`,
+where they carry the tag:
+
+* `Algebra.IsSeparablyGenerated`: the extension `K/k` has a transcendence basis `s` such that `K`
+  is separable algebraic over `k(s)`.
+* `Algebra.IsTranscendentalSeparable`: every subextension of `K/k` that is finitely generated over
+  `k` is separably generated over `k`; this is the source's *separable*.
 
 ## Implementation notes
 
@@ -65,11 +68,13 @@ from `IsTranscendenceBasis`.
 Finite generation of a subextension `K'` over `k` is `Algebra.EssFiniteType k K'`, Mathlib's
 spelling of it for field extensions: it is equivalent to finite generation of `K'` as an
 intermediate field of `K/k` (`IntermediateField.essFiniteType_iff`) and to
-`(⊤ : IntermediateField k K').FG` (`IntermediateField.fg_top_iff`). The projection
-`Algebra.IsSeparableExtension.isSeparablyGenerated` is an instance.
+`(⊤ : IntermediateField k K').FG` (`IntermediateField.fg_top_iff`). The field of
+`Algebra.IsTranscendentalSeparable` is made an instance here,
+`Algebra.IsTranscendentalSeparable.isSeparablyGenerated`, with the finite generation of the
+subextension as an instance argument.
 
-Mathlib's `Algebra.IsSeparable` is separability of an algebraic extension; the notion here, which
-does not require algebraicity, is named `Algebra.IsSeparableExtension`.
+Mathlib's `Algebra.IsSeparable` is separability of an algebraic extension; the notion of the
+source, which does not require algebraicity, is `Algebra.IsTranscendentalSeparable`.
 
 ## References
 
@@ -84,22 +89,14 @@ namespace Algebra
 
 attribute [sga "1 II 5.6"] IsSeparablyGenerated
 
-/-- A field extension `K/k` is *separable* if every subextension `k ⊆ K' ⊆ K` with `K'` finitely
-generated over `k` is separably generated over `k`. For algebraic extensions this is Mathlib's
-`Algebra.IsSeparable`. -/
-@[stacks 030O "part (2)"]
-public class IsSeparableExtension (k K : Type*) [Field k] [Field K] [Algebra k K] : Prop where
-  /-- Every subextension of `K/k` that is finitely generated over `k` is separably generated. -/
-  isSeparablyGenerated (K' : IntermediateField k K) [Algebra.EssFiniteType k K'] :
-    IsSeparablyGenerated k K'
-
-attribute [instance] IsSeparableExtension.isSeparablyGenerated
+/-- If `K/k` is separable in the sense of [Stacks 030O] (2), then every subextension `k ⊆ K' ⊆ K`
+with `K'` finitely generated over `k` is separably generated over `k`: the field of
+`Algebra.IsTranscendentalSeparable`, as an instance. -/
+public instance IsTranscendentalSeparable.isSeparablyGenerated {k K : Type*} [Field k] [Field K]
+    [Algebra k K] [IsTranscendentalSeparable k K] (K' : IntermediateField k K)
+    [Algebra.EssFiniteType k K'] : IsSeparablyGenerated k K' :=
+  IsTranscendentalSeparable.forall_isSeparablyGenerated K' ‹_›
 
 end Algebra
-
-/- `Algebra.IsSeparableExtension` is equivalent to its single field:
-`Algebra.isSeparableExtension_iff` (Mathlib's `@[mk_iff]` gives
-`Algebra.isSeparablyGenerated_iff`). -/
-mk_iff_of_inductive_prop Algebra.IsSeparableExtension Algebra.isSeparableExtension_iff
 
 end

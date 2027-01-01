@@ -77,55 +77,55 @@ theorem continuous_pseudoDiscrete_gluing (X : Scheme.{u}) {ι : Type u}
     (glue : cone.pt.α →+* X.presheaf.obj (op (iSup cover)))
     (fac : ∀ V : TopCat.Presheaf.SheafCondition.OpensLeCover cover,
       (X.presheaf.map (homOfLE (V.property.choose_spec.trans
-        (le_iSup cover V.property.choose))).op).hom.comp glue = (cone.π.app (op V)).1) :
+        (le_iSup cover V.property.choose))).op).hom.comp glue = (cone.π.app (op V)).val) :
     Continuous[cone.pt.isTopologicalSpace, pseudoDiscreteTopology X.presheaf (iSup cover)]
       glue := by
   let _ : TopologicalSpace cone.pt.α := cone.pt.isTopologicalSpace
   refine continuous_iInf_rng.2 fun compactOpen => continuous_induced_rng.2 ?_
-  let _ : TopologicalSpace (X.presheaf.obj (op compactOpen.1)) := ⊥
+  let _ : TopologicalSpace (X.presheaf.obj (op compactOpen.val)) := ⊥
   let patches := {V : TopCat.Presheaf.SheafCondition.OpensLeCover cover //
-    IsCompact (V.obj : Set X) ∧ V.obj ≤ compactOpen.1}
-  have hcover : (compactOpen.1 : Set X) ⊆ ⋃ patch : patches, (patch.1.obj : Set X) := by
+    IsCompact (V.obj : Set X) ∧ V.obj ≤ compactOpen.val}
+  have hcover : (compactOpen.val : Set X) ⊆ ⋃ patch : patches, (patch.val.obj : Set X) := by
     intro point hpoint
-    obtain ⟨index, hindex⟩ := Opens.mem_iSup.1 (compactOpen.2.2 hpoint)
+    obtain ⟨index, hindex⟩ := Opens.mem_iSup.1 (compactOpen.property.2 hpoint)
     obtain ⟨small, ⟨hopen, hcompact⟩, hpointSmall, hsmall⟩ :=
       PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open
-        (show point ∈ (compactOpen.1 ⊓ cover index : Opens X) from ⟨hpoint, hindex⟩)
-        (compactOpen.1 ⊓ cover index).isOpen
+        (show point ∈ (compactOpen.val ⊓ cover index : Opens X) from ⟨hpoint, hindex⟩)
+        (compactOpen.val ⊓ cover index).isOpen
     exact Set.mem_iUnion.2 ⟨⟨⟨⟨small, hopen⟩, index, fun _ hx => (hsmall hx).2⟩,
       hcompact, fun _ hx => (hsmall hx).1⟩, hpointSmall⟩
-  obtain ⟨finitePatches, hfiniteCover⟩ := compactOpen.2.1.elim_finite_subcover
-    (fun patch : patches => (patch.1.obj : Set X)) (fun patch => patch.1.obj.isOpen) hcover
-  let restriction := (X.presheaf.map (homOfLE compactOpen.2.2).op).hom.comp glue
+  obtain ⟨finitePatches, hfiniteCover⟩ := compactOpen.property.1.elim_finite_subcover
+    (fun patch : patches => (patch.val.obj : Set X)) (fun patch => patch.val.obj.isOpen) hcover
+  let restriction := (X.presheaf.map (homOfLE compactOpen.property.2).op).hom.comp glue
   refine (continuous_iff_continuousAt (f := restriction)).2 fun sectionValue => ?_
   refine Filter.EventuallyEq.continuousAt (y := restriction sectionValue) ?_
   have heventually : ∀ patch ∈ finitePatches,
       ∀ᶠ value in nhds sectionValue,
-        (cone.π.app (op patch.1)).1 value = (cone.π.app (op patch.1)).1 sectionValue := by
+        (cone.π.app (op patch.val)).val value = (cone.π.app (op patch.val)).val sectionValue := by
     intro patch hpatch
     have hcontinuous : Continuous[cone.pt.isTopologicalSpace,
-        pseudoDiscreteTopology X.presheaf patch.1.obj] (cone.π.app (op patch.1)).1 :=
-      (cone.π.app (op patch.1)).2
-    rw [pseudoDiscreteTopology_eq_bot X.presheaf patch.2.1] at hcontinuous
-    let _ : TopologicalSpace (X.presheaf.obj (op patch.1.obj)) := ⊥
-    have _ : DiscreteTopology (X.presheaf.obj (op patch.1.obj)) := discreteTopology_bot _
+        pseudoDiscreteTopology X.presheaf patch.val.obj] (cone.π.app (op patch.val)).val :=
+      (cone.π.app (op patch.val)).property
+    rw [pseudoDiscreteTopology_eq_bot X.presheaf patch.property.1] at hcontinuous
+    let _ : TopologicalSpace (X.presheaf.obj (op patch.val.obj)) := ⊥
+    have _ : DiscreteTopology (X.presheaf.obj (op patch.val.obj)) := discreteTopology_bot _
     exact ((IsLocallyConstant.iff_continuous _).2 hcontinuous).eventually_eq sectionValue
   filter_upwards [(finitePatches.eventually_all).2 heventually] with value hvalue
   refine TopCat.Sheaf.eq_of_locally_eq'
     (⟨X.presheaf, X.IsSheaf⟩ : X.toTopCat.Sheaf CommRingCat)
-    (fun patch : ↥finitePatches => patch.1.1.obj) compactOpen.1
-    (fun patch => homOfLE patch.1.2.2) ?_ (restriction value) (restriction sectionValue) ?_
+    (fun patch : ↥finitePatches => patch.val.val.obj) compactOpen.val
+    (fun patch => homOfLE patch.val.property.2) ?_ (restriction value) (restriction sectionValue) ?_
   · intro point hpoint
     obtain ⟨patch, hmem, hpointPatch⟩ := Set.mem_iUnion₂.1 (hfiniteCover hpoint)
     exact Opens.mem_iSup.2 ⟨⟨patch, hmem⟩, hpointPatch⟩
   · intro patch
-    have hcomp : (X.presheaf.map (homOfLE patch.1.2.2).op).hom.comp restriction =
-        (cone.π.app (op patch.1.1)).1 := by
+    have hcomp : (X.presheaf.map (homOfLE patch.val.property.2).op).hom.comp restriction =
+        (cone.π.app (op patch.val.val)).val := by
       dsimp only [restriction]
       rw [← RingHom.comp_assoc, ← CommRingCat.hom_comp, ← X.presheaf.map_comp]
-      exact fac patch.1.1
+      exact fac patch.val.val
     exact (RingHom.congr_fun hcomp value).trans
-      ((hvalue patch.1 patch.2).trans (RingHom.congr_fun hcomp sectionValue).symm)
+      ((hvalue patch.val patch.property).trans (RingHom.congr_fun hcomp sectionValue).symm)
 
 /-- **Deferred by the source** ("The reader may verify (omitted)"): on a space with a basis of
 quasi-compact opens — as the underlying space of a scheme has, its affine opens being a
@@ -158,25 +158,25 @@ theorem continuous_pseudoDiscrete_c {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Opens 
   refine continuous_iInf_rng.2 fun W => continuous_induced_rng.2 ?_
   obtain ⟨V', hcompact, hopen, hWV', hV'V⟩ :=
     PrespectralSpace.exists_isCompact_and_isOpen_between
-      (W.2.1.image f.continuous) V.isOpen (Set.image_subset_iff.2 W.2.2)
+      (W.property.1.image f.continuous) V.isOpen (Set.image_subset_iff.2 W.property.2)
   let V₀ : Opens Y := ⟨V', hopen⟩
   have hV₀V : V₀ ≤ V := hV'V
-  have hWV₀ : W.1 ≤ (Opens.map f.base).obj V₀ := fun x hx => hWV' ⟨x, hx, rfl⟩
-  have hfun : ⇑(X.presheaf.map (homOfLE W.2.2).op).hom ∘ ⇑(f.c.app (op V)).hom =
+  have hWV₀ : W.val ≤ (Opens.map f.base).obj V₀ := fun x hx => hWV' ⟨x, hx, rfl⟩
+  have hfun : ⇑(X.presheaf.map (homOfLE W.property.2).op).hom ∘ ⇑(f.c.app (op V)).hom =
       (⇑(X.presheaf.map (homOfLE hWV₀).op).hom ∘ ⇑(f.c.app (op V₀)).hom) ∘
         ⇑(Y.presheaf.map (homOfLE hV₀V).op).hom := by
-    have heq : f.c.app (op V) ≫ X.presheaf.map (homOfLE W.2.2).op =
+    have heq : f.c.app (op V) ≫ X.presheaf.map (homOfLE W.property.2).op =
         Y.presheaf.map (homOfLE hV₀V).op ≫ f.c.app (op V₀) ≫
           X.presheaf.map (homOfLE hWV₀).op := by
       rw [← Category.assoc, f.c.naturality (homOfLE hV₀V).op, Category.assoc]
       exact congrArg (fun morphism => f.c.app (op V) ≫ morphism)
         (X.presheaf.map_comp ((Opens.map f.base).map (homOfLE hV₀V)).op (homOfLE hWV₀).op)
-    exact congrArg (fun morphism : Y.presheaf.obj (op V) ⟶ X.presheaf.obj (op W.1) =>
+    exact congrArg (fun morphism : Y.presheaf.obj (op V) ⟶ X.presheaf.obj (op W.val) =>
       ⇑morphism.hom) heq
   rw [hfun]
   let _ : TopologicalSpace (Y.presheaf.obj (op V)) := pseudoDiscreteTopology Y.presheaf V
   let _ : TopologicalSpace (Y.presheaf.obj (op V₀)) := ⊥
-  let _ : TopologicalSpace (X.presheaf.obj (op W.1)) := ⊥
+  let _ : TopologicalSpace (X.presheaf.obj (op W.val)) := ⊥
   exact (@continuous_of_discreteTopology _ ⊥ (discreteTopology_bot _) _ ⊥ _).comp
     (continuous_pseudoDiscreteTopology_restrict Y.presheaf hcompact hV₀V)
 
@@ -218,7 +218,7 @@ theorem forgetPseudoDiscreteHom_schemeToLTRSHom {X Y : Scheme.{u}} (f : X ⟶ Y)
 forgetting the topologies, the stalk map of the morphism of schemes — stalks of topological
 rings are computed on the underlying rings, Stacks 0B24 — hence a local homomorphism. -/
 theorem isLocalHom_stalkMap_schemeToLTRSHom {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
-    IsLocalHom ((schemeToLTRSHom f).stalkMap x).1 :=
+    IsLocalHom ((schemeToLTRSHom f).stalkMap x).val :=
   (isLocalHom_stalkMap_iff (schemeToLTRSHom f) x).2 <| by
     rw [forgetPseudoDiscreteHom_schemeToLTRSHom]
     exact f.toLRSHom.prop x
@@ -235,12 +235,12 @@ theorem isFormalScheme_schemeToLTRSObj (X : Scheme.{u}) :
   obtain ⟨U, R, ⟨affineIso⟩⟩ := X.local_affine point
   let _ : TopologicalSpace R := ⊥
   have _ : DiscreteTopology R := discreteTopology_bot R
-  refine ⟨U.1, U.2, TopCommRingCat.of R, inferInstance, isAdmissible_discrete R, ?_⟩
+  refine ⟨U.val, U.property, TopCommRingCat.of R, inferInstance, isAdmissible_discrete R, ?_⟩
   refine ⟨?_ ≪≫ pseudoDiscreteSpaceIso ((LocallyRingedSpace.forgetToSheafedSpace ⋙
     SheafedSpace.forgetToPresheafedSpace).mapIso affineIso)
     ≪≫ discreteSpecSpfIsoOn R (isIdealOfDefinition_bot_discrete R)⟩
   exact PresheafedSpace.isoOfComponents (Iso.refl _)
-    (pseudoDiscreteWhiskerIso U.1.inclusion' U.1.isOpenEmbedding' X.presheaf).symm
+    (pseudoDiscreteWhiskerIso U.val.inclusion' U.val.isOpenEmbedding' X.presheaf).symm
 
 /-- Pseudo-discretisation respects identities: the underlying continuous map and comparison map
 are unchanged, so this holds definitionally. -/
@@ -341,6 +341,6 @@ topologies, the morphism's own. -/
 @[simp]
 theorem schemeToFormalScheme_map_c_app {X Y : Scheme.{u}} (f : X ⟶ Y)
     (V : (Opens Y.toPresheafedSpace.carrier)ᵒᵖ) :
-    ((schemeToFormalScheme.map f).hom.toHom.c.app V).1 = (f.c.app V).hom := rfl
+    ((schemeToFormalScheme.map f).hom.toHom.c.app V).val = (f.c.app V).hom := rfl
 
 end AlgebraicGeometry

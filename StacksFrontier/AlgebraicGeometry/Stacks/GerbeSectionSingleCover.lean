@@ -142,24 +142,24 @@ theorem exists_fiber_glue_schemeFibredCategory
     ∃ zz : (schemeFibredCategory B S hS U).val.p.Fiber V,
       ∀ i, Nonempty (pullbackFiber (schemeFibredCategory B S hS U).val.p zz (j i) ≅ z i) := by
   classical
-  have h₂ : ∀ i, ((z i).1.left : BigFppfOver B S hS) = X i := fun i => (z i).2
-  obtain ⟨d, hd⟩ : ∃ d : V ⟶ U, ∀ i, j i ≫ d = eqToHom (h₂ i).symm ≫ (z i).1.hom :=
-    ⟨Limits.Cofan.IsColimit.desc hV (fun i => eqToHom (h₂ i).symm ≫ (z i).1.hom),
+  have h₂ : ∀ i, ((z i).val.left : BigFppfOver B S hS) = X i := fun i => (z i).property
+  obtain ⟨d, hd⟩ : ∃ d : V ⟶ U, ∀ i, j i ≫ d = eqToHom (h₂ i).symm ≫ (z i).val.hom :=
+    ⟨Limits.Cofan.IsColimit.desc hV (fun i => eqToHom (h₂ i).symm ≫ (z i).val.hom),
       fun i => Limits.Cofan.IsColimit.fac hV _ i⟩
   refine ⟨Functor.Fiber.mk
     (p := (schemeFibredCategory B S hS U).val.p) (a := Over.mk d) rfl, fun i => ?_⟩
-  have hw : (eqToHom (h₂ i) ≫ j i) ≫ d = (z i).1.hom := by
+  have hw : (eqToHom (h₂ i) ≫ j i) ≫ d = (z i).val.hom := by
     rw [Category.assoc, hd i, ← Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp]
-  let φ : (z i).1 ⟶ (Over.mk d : Over U) := Over.homMk (eqToHom (h₂ i) ≫ j i) hw
+  let φ : (z i).val ⟶ (Over.mk d : Over U) := Over.homMk (eqToHom (h₂ i) ≫ j i) hw
   have hφ : (schemeFibredCategory B S hS U).val.p.IsHomLift (j i) φ := by
-    refine IsHomLift.of_fac' _ (j i) φ (z i).2 rfl ?_
-    show eqToHom (h₂ i) ≫ j i = eqToHom (h₂ i) ≫ j i ≫ eqToHom rfl
+    refine IsHomLift.of_fac' _ (j i) φ (z i).property rfl ?_
+    change eqToHom (h₂ i) ≫ j i = eqToHom (h₂ i) ≫ j i ≫ eqToHom rfl
     simp
   have : (schemeFibredCategory B S hS U).val.p.IsStronglyCartesian (j i) φ :=
     (schemeFibredCategory B S hS U).isFiberedInGroupoids.isStronglyCartesian_homLift (j i) φ
   exact ⟨fiberIsoOfCartesian (j i)
     (IsPreFibered.pullbackMap (Functor.Fiber.mk
-      (p := (schemeFibredCategory B S hS U).val.p) (a := Over.mk d) rfl).2 (j i)) φ
+      (p := (schemeFibredCategory B S hS U).val.p) (a := Over.mk d) rfl).property (j i)) φ
     (IsPreFibered.pullbackMap.IsCartesian _ _)
     (Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian _ (j i) φ)⟩
 
@@ -186,7 +186,7 @@ theorem flat_locallyOfFinitePresentation_surjective_of_iso_comp_eq_sigmaDesc
   · obtain ⟨i, a, ha⟩ := W.jointly_surjective t
     refine ⟨e.hom ((Limits.Sigma.ι W.X i) a), ?_⟩
     exact (congrArg (fun q : W.X i ⟶ X => q a)
-      (show Limits.Sigma.ι W.X i ≫ e.hom ≫ g = W.f i by rw [h, Limits.Sigma.ι_desc])).trans ha
+      (show Limits.Sigma.ι W.X i ≫ e.hom ≫ g = W.f i by rw [h, Limits.Sigma.ι_comp_desc])).trans ha
 
 /-- **The gathering step.** Let `x : 𝒰 ⟶ 𝒳` be a 1-morphism of categories fibred in groupoids
 over the big fppf site of `S` whose source satisfies descent and whose target has `Mor`-sheaves,
@@ -241,10 +241,10 @@ theorem exists_single_cover_fiber_image_of_locallyEssSurjOnFibers
   have hmap : e.hom ≫ B.inclusion.map f.left = Limits.Sigma.desc W.f := by
     refine Limits.Sigma.hom_ext _ _ fun i => ?_
     rw [← Category.assoc, he i]
-    show B.inclusion.map (j i).left ≫ B.inclusion.map f.left = _
+    change B.inclusion.map (j i).left ≫ B.inclusion.map f.left = _
     rw [← B.inclusion.map_comp]
-    show B.inclusion.map (j i ≫ f).left = _
-    rw [hfac, Limits.Sigma.ι_desc]
+    change B.inclusion.map (j i ≫ f).left = _
+    rw [hfac, Limits.Sigma.ι_comp_desc]
     exact B.inclusion.map_preimage (X := B.obj (hW i)) (Y := T.left) (W.f i)
   obtain ⟨hfFlat, hfLfp, hfSurj⟩ :=
     flat_locallyOfFinitePresentation_surjective_of_iso_comp_eq_sigmaDesc W e hmap
@@ -265,19 +265,19 @@ theorem exists_single_cover_fiber_image_of_locallyEssSurjOnFibers
 /-- The arrow of the site named by an object of a fibre of the category represented by `U`. -/
 def fiberArrow {U T : BigFppfOver B S hS}
     (z : (schemeFibredCategory B S hS U).val.p.Fiber T) : T ⟶ U :=
-  eqToHom (show ((z.1.left : BigFppfOver B S hS)) = T from z.2).symm ≫ z.1.hom
+  eqToHom (show ((z.val.left : BigFppfOver B S hS)) = T from z.property).symm ≫ z.val.hom
 
 /-- Isomorphic objects of a fibre of the category represented by `U` name the same arrow. -/
 theorem fiberArrow_eq_of_iso {U T : BigFppfOver B S hS}
     {z z' : (schemeFibredCategory B S hS U).val.p.Fiber T} (e : z ≅ z') :
     fiberArrow z = fiberArrow z' := by
-  have h : ((z.1.left : BigFppfOver B S hS)) = T := z.2
-  have h' : ((z'.1.left : BigFppfOver B S hS)) = T := z'.2
-  have : (schemeFibredCategory B S hS U).val.p.IsHomLift (𝟙 T) e.hom.1 := e.hom.2
-  have hlift : e.hom.1.left = eqToHom h ≫ 𝟙 T ≫ eqToHom h'.symm :=
-    IsHomLift.fac' (schemeFibredCategory B S hS U).val.p (𝟙 T) e.hom.1
-  have hw : e.hom.1.left ≫ z'.1.hom = z.1.hom := Over.w e.hom.1
-  show eqToHom h.symm ≫ z.1.hom = eqToHom h'.symm ≫ z'.1.hom
+  have h : ((z.val.left : BigFppfOver B S hS)) = T := z.property
+  have h' : ((z'.val.left : BigFppfOver B S hS)) = T := z'.property
+  have : (schemeFibredCategory B S hS U).val.p.IsHomLift (𝟙 T) e.hom.val := e.hom.property
+  have hlift : e.hom.val.left = eqToHom h ≫ 𝟙 T ≫ eqToHom h'.symm :=
+    IsHomLift.fac' (schemeFibredCategory B S hS U).val.p (𝟙 T) e.hom.val
+  have hw : e.hom.val.left ≫ z'.val.hom = z.val.hom := Over.w e.hom.val
+  change eqToHom h.symm ≫ z.val.hom = eqToHom h'.symm ≫ z'.val.hom
   rw [← hw, hlift]
   simp
 
@@ -300,22 +300,22 @@ theorem nonempty_iso_fiber_of_iso_section_image
           (CatFiberedInGroupoids.homFunctor_comp_p x) T).obj z') :
     Nonempty (z ≅ z') := by
   have hlift : ∀ {F G : 𝒴 ⟶ 𝒴} (t : F ⟶ G) (w : 𝒴.val.p.Fiber T),
-      𝒴.val.p.IsHomLift (𝟙 T) (t.hom.toNatTrans.app w.1) := fun t w => by
-    have hi := CatFiberedInGroupoids.isHomLift_app t w.1
-    rwa [w.2] at hi
-  have he : 𝒳.val.p.IsHomLift (𝟙 T) e.hom.1 := e.hom.2
-  have h2 : 𝒴.val.p.IsHomLift (𝟙 T) (π.hom.toFunctor.map e.hom.1) :=
+      𝒴.val.p.IsHomLift (𝟙 T) (t.hom.toNatTrans.app w.val) := fun t w => by
+    have hi := CatFiberedInGroupoids.isHomLift_app t w.val
+    rwa [w.property] at hi
+  have he : 𝒳.val.p.IsHomLift (𝟙 T) e.hom.val := e.hom.property
+  have h2 : 𝒴.val.p.IsHomLift (𝟙 T) (π.hom.toFunctor.map e.hom.val) :=
     (Functor.isHomLift_comp_iff (CatFiberedInGroupoids.homFunctor π) 𝒴.val.p (𝟙 T)
-      e.hom.1).1 (by rwa [CatFiberedInGroupoids.homFunctor_comp_p π])
+      e.hom.val).1 (by rwa [CatFiberedInGroupoids.homFunctor_comp_p π])
   have hobj : ∀ w : 𝒴.val.p.Fiber T,
-      𝒴.val.p.obj (π.hom.toFunctor.obj (x.hom.toFunctor.obj w.1)) = T := fun w =>
-    (BasedFunctor.w_obj π.hom _).trans ((BasedFunctor.w_obj x.hom w.1).trans w.2)
+      𝒴.val.p.obj (π.hom.toFunctor.obj (x.hom.toFunctor.obj w.val)) = T := fun w =>
+    (BasedFunctor.w_obj π.hom _).trans ((BasedFunctor.w_obj x.hom w.val).trans w.property)
   let n1 : z ⟶ (Functor.Fiber.mk (hobj z) : 𝒴.val.p.Fiber T) :=
-    ⟨hx.inv.hom.toNatTrans.app z.1, hlift hx.inv z⟩
+    ⟨hx.inv.hom.toNatTrans.app z.val, hlift hx.inv z⟩
   let n2 : (Functor.Fiber.mk (hobj z) : 𝒴.val.p.Fiber T) ⟶ Functor.Fiber.mk (hobj z') :=
-    ⟨π.hom.toFunctor.map e.hom.1, h2⟩
+    ⟨π.hom.toFunctor.map e.hom.val, h2⟩
   let n3 : (Functor.Fiber.mk (hobj z') : 𝒴.val.p.Fiber T) ⟶ z' :=
-    ⟨hx.hom.hom.toNatTrans.app z'.1, hlift hx.hom z'⟩
+    ⟨hx.hom.hom.toNatTrans.app z'.val, hlift hx.hom z'⟩
   have : IsGroupoid (𝒴.val.p.Fiber T) := 𝒴.isFiberedInGroupoids.fiber_isGroupoid T
   exact ⟨asIso (n1 ≫ n2 ≫ n3)⟩
 

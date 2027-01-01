@@ -34,6 +34,9 @@ of `D_QCoh(𝒪_X)`: its only nonzero cohomology sheaf is `ℳ` itself.
   quasi-coherent module placed in degree zero lies in `D_QCoh`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,8 +45,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- `QcohDerived` is stated at the standard model of the derived category.
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -51,7 +52,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **A quasi-coherent module placed in degree zero lies in `D_QCoh`.** -/
 theorem qcohDerived_singleFunctor_obj_of_isQuasicoherentOnSite (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) [M.IsQuasicoherentOnSite] :
+    (M : Modules.{u, u} B S hS X.obj X.property) [M.IsQuasicoherentOnSite] :
     QcohDerived B S hS X ((DerivedCategory.singleFunctor _ 0).obj M) := by
   intro i
   by_cases hi : i = 0

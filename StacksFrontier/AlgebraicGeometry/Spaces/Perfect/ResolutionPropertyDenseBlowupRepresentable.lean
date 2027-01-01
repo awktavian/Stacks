@@ -175,8 +175,8 @@ appears as an object of `AlgebraicGeometry.AlgebraicSpaces`. -/
 theorem hasResolutionProperty_representedAlgebraicSpace_of_hasResolutionProperty
     (h : _root_.AlgebraicGeometry.HasResolutionProperty
       ((BigFppfOver.toScheme B S hS).obj U)) :
-    HasResolutionProperty.{u, u} B S hS (representedAlgebraicSpace B S hS U).1
-      (representedAlgebraicSpace B S hS U).2 :=
+    HasResolutionProperty.{u, u} B S hS (representedAlgebraicSpace B S hS U).obj
+      (representedAlgebraicSpace B S hS U).property :=
   hasResolutionProperty_yoneda_of_hasResolutionProperty_scheme B S hS U h
 
 end AlgebraicGeometry.Space

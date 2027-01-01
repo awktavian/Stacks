@@ -89,7 +89,7 @@ equivalence over the site (Stacks 03YQ in independent universes). -/
 theorem isAlgebraicStack_baseCFG (Y : AlgebraicSpaces B S hS) :
     Stack.IsAlgebraicStack.{u, w} B S hS (baseCFG Y).val :=
   Stack.isAlgebraicStack_of_equivalenceOver B S hS (baseBasedElementsEquivalenceOver Y).symm
-    (Stack.isAlgebraicStack_fibredCategory.{u, w} B S hS Y.obj Y.2)
+    (Stack.isAlgebraicStack_fibredCategory.{u, w} B S hS Y.obj Y.property)
 
 /-- **`𝒮_Y` as an object of the 2-category of algebraic stacks of Stacks 03YP**: the small model
 of `AlgebraicGeometry.Space.baseCFG`, whose hom types lie in the universe of the schemes. -/

@@ -82,13 +82,13 @@ lemma isLocallyNoetherian_succ [IsNoetherianRing A] [IsProper (q 0)] (n : ℕ) :
     isNoetherianRing_sections_adicThickening (n + 1)
   refine ⟨fun U => ?_⟩
   have : IsNoetherianRing Γ(Xn 0, incl t (n + 1) ⁻¹ᵁ (U : (Xn (n + 1)).Opens)) :=
-    IsLocallyNoetherian.component_noetherian ⟨_, U.2.preimage _⟩
+    IsLocallyNoetherian.component_noetherian ⟨_, U.property.preimage _⟩
   have hker : RingHom.ker ((incl t (n + 1)).app (U : (Xn (n + 1)).Opens)).hom =
       (RingHom.ker (thickeningIncl A I (n + 1)).appTop.hom).map (baseAppLE q n U).hom := by
     rw [← ideal_ker_incl q t hcart n U, Scheme.Hom.ker_apply]
   refine isNoetherianRing_of_surjective_fg_nilpotent_ker
     ((incl t (n + 1)).app (U : (Xn (n + 1)).Opens)).hom
-    (Scheme.Hom.app_surjective _ _ U.2) ?_ ?_
+    (Scheme.Hom.app_surjective _ _ U.property) ?_ ?_
   · rw [hker]
     exact Ideal.FG.map (Ideal.fg_of_isNoetherianRing _) _
   · refine ⟨n + 2, ?_⟩

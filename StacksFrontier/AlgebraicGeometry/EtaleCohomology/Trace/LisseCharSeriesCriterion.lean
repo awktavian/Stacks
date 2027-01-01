@@ -78,20 +78,20 @@ theorem perfectDerivedCharSeries_mul_lFunctionOfFiniteProjectiveStalks_eq_one [Q
       (_ : TraceDetectionHypothesis (functorRep Φ eO b) N) (gP : closedPoints X.obj → R),
       (∀ m, 0 < m → m ≤ N → ∃ h : Q ⟶ Q, (∀ i, (h.f i).hom = (g.f i).hom ^ m) ∧
         alternatingTrace R Q hQ h = ∑ x ∈ closedPointsDegreeLE f N,
-          if residueDegree f x.1 ∣ m then
-            residueDegree f x.1 • q R (gP x ^ (m / residueDegree f x.1)) else 0) ∧
+          if residueDegree f x.val ∣ m then
+            residueDegree f x.val • q R (gP x ^ (m / residueDegree f x.val)) else 0) ∧
       ∀ x ∈ closedPointsDegreeLE f N, finiteProjectiveLocalCharSeries B X Λ F f hfin hproj x =
-        (1 - (PowerSeries.X : PowerSeries Λ) ^ residueDegree f x.1 •
+        (1 - (PowerSeries.X : PowerSeries Λ) ^ residueDegree f x.val •
           (functorRep Φ eO b (gP x)).map (PowerSeries.C (R := Λ))).det) :
     (perfectDerivedCharSeries Λ K hK fK : PowerSeries Λ) *
       lFunctionOfFiniteProjectiveStalks B X Λ F f hfin hproj = 1 := by
   refine mul_lFunctionOfFiniteProjectiveStalks_eq_one B X Λ F f hfin hproj _ fun N => ?_
   obtain ⟨R, _, Φ, _, O, eO, r, b, Q, hQ, g, e, he, H, gP, htr, hloc⟩ := hdata N
   refine ⟨closedPointsDegreeLE f N, fun x hx => ?_, fun j hj => ?_⟩
-  · simpa only [closedPointsDegreeLE, Set.Finite.mem_toFinset, Set.mem_setOf_eq] using hx
+  · simpa only [closedPointsDegreeLE, Set.Finite.mem_toFinset, Set.mem_ofPred_eq] using hx
   · rw [coeff_perfectDerivedCharSeries_eq_prod Φ eO b Q hQ g H K hK fK e he
-      (closedPointsDegreeLE f N) (fun x => residueDegree f x.1)
-      (fun x _ => residueDegree_pos f x.1 x.2) gP htr j hj]
+      (closedPointsDegreeLE f N) (fun x => residueDegree f x.val)
+      (fun x _ => residueDegree_pos f x.val x.property) gP htr j hj]
     congr 1
     exact (Finset.prod_congr rfl hloc).symm
 
@@ -109,12 +109,12 @@ theorem perfectDerivedCharSeries_mul_constructibleFlatLFunction_eq_one [QuasiCom
       (_ : TraceDetectionHypothesis (functorRep Φ eO b) N) (gP : closedPoints X.obj → R),
       (∀ m, 0 < m → m ≤ N → ∃ h : Q ⟶ Q, (∀ i, (h.f i).hom = (g.f i).hom ^ m) ∧
         alternatingTrace R Q hQ h = ∑ x ∈ closedPointsDegreeLE f N,
-          if residueDegree f x.1 ∣ m then
-            residueDegree f x.1 • q R (gP x ^ (m / residueDegree f x.1)) else 0) ∧
+          if residueDegree f x.val ∣ m then
+            residueDegree f x.val • q R (gP x ^ (m / residueDegree f x.val)) else 0) ∧
       ∀ x ∈ closedPointsDegreeLE f N, finiteProjectiveLocalCharSeries B X Λ F f
           (finite_etaleModuleStalk_of_isConstructibleFlatModuleSheaf B X Λ F hF)
           (projective_etaleModuleStalk_of_isConstructibleFlatModuleSheaf B X Λ F hF) x =
-        (1 - (PowerSeries.X : PowerSeries Λ) ^ residueDegree f x.1 •
+        (1 - (PowerSeries.X : PowerSeries Λ) ^ residueDegree f x.val •
           (functorRep Φ eO b (gP x)).map (PowerSeries.C (R := Λ))).det) :
     (perfectDerivedCharSeries Λ K hK fK : PowerSeries Λ) *
       constructibleFlatLFunction B X Λ F f hF = 1 :=

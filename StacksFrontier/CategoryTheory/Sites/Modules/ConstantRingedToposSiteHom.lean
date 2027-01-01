@@ -51,7 +51,7 @@ variable {C D E : Type w} [SmallCategory C] [SmallCategory D] [SmallCategory E]
 
 /-- **The constant ringed topos `(Sh(C), R̲)`** of a small site. -/
 abbrev constantRingedTopos (J : GrothendieckTopology C) [HasWeakSheafify J CommRingCat.{w}] :
-    RingedTopos.{w, w, w} where
+    RingedSite.{w, w, w} where
   C := C
   J := J
   O := (constantSheaf J CommRingCat.{w}).obj R

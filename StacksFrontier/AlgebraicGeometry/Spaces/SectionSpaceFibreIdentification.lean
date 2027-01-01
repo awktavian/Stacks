@@ -100,6 +100,19 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on `BigFppfOver B U hU`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_SectionSpaceFibreIdentification
+    (B : BigFppfSite.{u}) (U : Scheme.{u}) (hU : B.Contains U) :
+    HasPullbacks ((BigFppfOver B U hU)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_SectionSpaceFibreIdentification
+    {B : BigFppfSite.{u}} {U : Scheme.{u}} {hU : B.Contains U}
+    {X Y Z : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_SectionSpaceFibreIdentification B U hU).has_limit _
+
 variable {B : BigFppfSite.{u}} {U : Scheme.{u}} {hU : B.Contains U}
   {Z : BigFppfOver B U hU} {W₁ W₂ : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u}
   {w₁ : W₁ ⟶ yoneda.obj Z} {w₂ : W₂ ⟶ yoneda.obj Z}
@@ -126,13 +139,13 @@ the composite is again a morphism `Z_T ⟶ W₂` over `h_Z`. -/
 noncomputable def SectionsOver.pushforward {g : W₁ ⟶ W₂} (hg : g ≫ w₂ = w₁)
     {T : BigFppfOver B U hU} (σ : SectionsOver B U hU Z T W₁ w₁) :
     SectionsOver B U hU Z T W₂ w₂ :=
-  ⟨σ.1 ≫ g, by rw [Category.assoc, hg, σ.2]⟩
+  ⟨σ.val ≫ g, by rw [Category.assoc, hg, σ.property]⟩
 
 /-- The postcomposition of a section with `g` has underlying morphism `σ.1 ≫ g`. -/
 @[simp]
 theorem SectionsOver.pushforward_coe {g : W₁ ⟶ W₂} (hg : g ≫ w₂ = w₁)
     {T : BigFppfOver B U hU} (σ : SectionsOver B U hU Z T W₁ w₁) :
-    (SectionsOver.pushforward hg σ).1 = σ.1 ≫ g :=
+    (SectionsOver.pushforward hg σ).val = σ.val ≫ g :=
   rfl
 
 /-- Postcomposition commutes with restriction of sections. -/
@@ -177,7 +190,7 @@ theorem sectionSpaceEquiv_yonedaEquiv_symm {T T' : BigFppfOver B U hU}
     sectionSpaceEquiv B U hU Z T' W₂ w₂
         ((yonedaEquiv.symm ((sectionSpaceEquiv B U hU Z T W₂ w₂).symm σ)).app (op T') x) =
       SectionsOver.restrict x σ := by
-  show sectionSpaceEquiv B U hU Z T' W₂ w₂ ((sectionSpace B U hU Z W₂ w₂).map x.op
+  change sectionSpaceEquiv B U hU Z T' W₂ w₂ ((sectionSpace B U hU Z W₂ w₂).map x.op
       ((sectionSpaceEquiv B U hU Z T W₂ w₂).symm σ)) = _
   rw [sectionSpaceEquiv_restrict, Equiv.apply_symm_apply]
 
@@ -189,8 +202,8 @@ with a morphism `T' × Z ⟶ (T × Z) ×_{W₂} W₁` whose first component is t
 `T' × Z ⟶ T × Z` induced by `x`. -/
 abbrev BaseChangeSections (g : W₁ ⟶ W₂) {T : BigFppfOver B U hU}
     (σ : SectionsOver B U hU Z T W₂ w₂) (T' : BigFppfOver B U hU) :=
-  {p : (T' ⟶ T) × (yoneda.obj T' ⨯ yoneda.obj Z ⟶ pullback σ.1 g) //
-    p.2 ≫ pullback.fst σ.1 g = prod.map (yoneda.map p.1) (𝟙 (yoneda.obj Z))}
+  {p : (T' ⟶ T) × (yoneda.obj T' ⨯ yoneda.obj Z ⟶ pullback σ.val g) //
+    p.2 ≫ pullback.fst σ.val g = prod.map (yoneda.map p.1) (𝟙 (yoneda.obj Z))}
 
 /-- The sections of the base change over a fixed object form a small type: they are a subtype
 of a product of a hom-set of the site with the morphisms out of `T' × Z`, and the latter are
@@ -200,22 +213,22 @@ instance small_baseChangeSections (g : W₁ ⟶ W₂) {T : BigFppfOver B U hU}
     Small.{u} (BaseChangeSections g σ T') := by
   have : HasBinaryProducts (BigFppfOver B U hU) :=
     Over.ConstructProducts.over_binaryProduct_of_pullback
-  have := CategoryTheory.small_hom_prod_yoneda T' Z (pullback σ.1 g)
+  have := CategoryTheory.small_hom_prod_yoneda T' Z (pullback σ.val g)
   infer_instance
 
 /-- Restriction of a section of the base change along a morphism of the site over `T`. -/
 noncomputable def BaseChangeSections.restrict {g : W₁ ⟶ W₂} {T : BigFppfOver B U hU}
     {σ : SectionsOver B U hU Z T W₂ w₂} {T' T'' : BigFppfOver B U hU} (y : T'' ⟶ T')
     (p : BaseChangeSections g σ T') : BaseChangeSections g σ T'' :=
-  ⟨⟨y ≫ p.1.1, prod.map (yoneda.map y) (𝟙 (yoneda.obj Z)) ≫ p.1.2⟩, by
-    rw [Category.assoc, p.2, ← prod_map_yoneda_comp]⟩
+  ⟨⟨y ≫ p.val.1, prod.map (yoneda.map y) (𝟙 (yoneda.obj Z)) ≫ p.val.2⟩, by
+    rw [Category.assoc, p.property, ← prod_map_yoneda_comp]⟩
 
 /-- A section of the base change restricted along `y` lies over the composite with `y`. -/
 @[simp]
 theorem BaseChangeSections.restrict_base {g : W₁ ⟶ W₂} {T : BigFppfOver B U hU}
     {σ : SectionsOver B U hU Z T W₂ w₂} {T' T'' : BigFppfOver B U hU} (y : T'' ⟶ T')
     (p : BaseChangeSections g σ T') :
-    (BaseChangeSections.restrict y p).1.1 = y ≫ p.1.1 :=
+    (BaseChangeSections.restrict y p).val.1 = y ≫ p.val.1 :=
   rfl
 
 /-- The morphism into the fibre product of a restricted section of the base change is the composite
@@ -224,8 +237,8 @@ with the morphism `T'' × Z ⟶ T' × Z` induced by `y`. -/
 theorem BaseChangeSections.restrict_lift {g : W₁ ⟶ W₂} {T : BigFppfOver B U hU}
     {σ : SectionsOver B U hU Z T W₂ w₂} {T' T'' : BigFppfOver B U hU} (y : T'' ⟶ T')
     (p : BaseChangeSections g σ T') :
-    (BaseChangeSections.restrict y p).1.2 =
-      prod.map (yoneda.map y) (𝟙 (yoneda.obj Z)) ≫ p.1.2 :=
+    (BaseChangeSections.restrict y p).val.2 =
+      prod.map (yoneda.map y) (𝟙 (yoneda.obj Z)) ≫ p.val.2 :=
   rfl
 
 /-- Restriction along the identity does nothing. -/
@@ -241,9 +254,9 @@ theorem BaseChangeSections.restrict_comp {g : W₁ ⟶ W₂} {T : BigFppfOver B 
     BaseChangeSections.restrict (y' ≫ y) p =
       BaseChangeSections.restrict y' (BaseChangeSections.restrict y p) :=
   Subtype.ext (Prod.ext (Category.assoc _ _ _) (by
-    show prod.map (yoneda.map (y' ≫ y)) (𝟙 (yoneda.obj Z)) ≫ p.1.2 =
+    change prod.map (yoneda.map (y' ≫ y)) (𝟙 (yoneda.obj Z)) ≫ p.val.2 =
       prod.map (yoneda.map y') (𝟙 (yoneda.obj Z)) ≫
-        prod.map (yoneda.map y) (𝟙 (yoneda.obj Z)) ≫ p.1.2
+        prod.map (yoneda.map y) (𝟙 (yoneda.obj Z)) ≫ p.val.2
     rw [prod_map_yoneda_comp, Category.assoc]))
 
 /-- The sections of the base change of `g` along `σ`, as a presheaf on the big fppf site
@@ -295,13 +308,13 @@ section of the base change over `x : T' ⟶ T` remembers `x`. -/
 noncomputable def baseChangeSectionBase (g : W₁ ⟶ W₂) {T : BigFppfOver B U hU}
     (σ : SectionsOver B U hU Z T W₂ w₂) :
     baseChangeSectionPresheaf g σ ⟶ yoneda.obj T where
-  app T' := ↾fun s => (baseChangeSectionPresheafEquiv g σ T'.unop s).1.1
+  app T' := ↾fun s => (baseChangeSectionPresheafEquiv g σ T'.unop s).val.1
   naturality := by
     rintro ⟨T'⟩ ⟨T''⟩ f
     refine ConcreteCategory.hom_ext _ _ fun s => ?_
     change (baseChangeSectionPresheafEquiv g σ T''
-        ((baseChangeSectionPresheaf g σ).map f.unop.op s)).1.1 =
-      f.unop ≫ (baseChangeSectionPresheafEquiv g σ T' s).1.1
+        ((baseChangeSectionPresheaf g σ).map f.unop.op s)).val.1 =
+      f.unop ≫ (baseChangeSectionPresheafEquiv g σ T' s).val.1
     rw [baseChangeSectionPresheafEquiv_map, BaseChangeSections.restrict_base]
 
 /-- The structure morphism to `h_T` sends a section of the base change to the morphism to `T` it
@@ -311,7 +324,7 @@ theorem baseChangeSectionBase_app (g : W₁ ⟶ W₂) {T : BigFppfOver B U hU}
     (σ : SectionsOver B U hU Z T W₂ w₂) (T' : BigFppfOver B U hU)
     (s : (baseChangeSectionPresheaf g σ).obj (op T')) :
     (baseChangeSectionBase g σ).app (op T') s =
-      (baseChangeSectionPresheafEquiv g σ T' s).1.1 :=
+      (baseChangeSectionPresheafEquiv g σ T' s).val.1 :=
   rfl
 
 /-- **The section of `w₁` underlying a section of the base change**: compose with the second
@@ -319,12 +332,12 @@ projection of the fibre product. -/
 noncomputable def BaseChangeSections.toSectionsOver {g : W₁ ⟶ W₂} (hg : g ≫ w₂ = w₁)
     {T T' : BigFppfOver B U hU} {σ : SectionsOver B U hU Z T W₂ w₂}
     (p : BaseChangeSections g σ T') : SectionsOver B U hU Z T' W₁ w₁ :=
-  ⟨p.1.2 ≫ pullback.snd σ.1 g, by
-    calc (p.1.2 ≫ pullback.snd σ.1 g) ≫ w₁
-        = (p.1.2 ≫ pullback.snd σ.1 g ≫ g) ≫ w₂ := by simp only [← hg, Category.assoc]
-      _ = (prod.map (yoneda.map p.1.1) (𝟙 (yoneda.obj Z)) ≫ σ.1) ≫ w₂ := by
-          rw [← pullback.condition, ← Category.assoc, p.2]
-      _ = prod.snd := by rw [Category.assoc, σ.2, prod.map_snd, Category.comp_id]⟩
+  ⟨p.val.2 ≫ pullback.snd σ.val g, by
+    calc (p.val.2 ≫ pullback.snd σ.val g) ≫ w₁
+        = (p.val.2 ≫ pullback.snd σ.val g ≫ g) ≫ w₂ := by simp only [← hg, Category.assoc]
+      _ = (prod.map (yoneda.map p.val.1) (𝟙 (yoneda.obj Z)) ≫ σ.val) ≫ w₂ := by
+          rw [← pullback.condition, ← Category.assoc, p.property]
+      _ = prod.snd := by rw [Category.assoc, σ.property, prod.map_snd, Category.comp_id]⟩
 
 /-- The section of `w₁` underlying a section of the base change is its composite with the second
 projection of the fibre product. -/
@@ -332,7 +345,7 @@ projection of the fibre product. -/
 theorem BaseChangeSections.toSectionsOver_coe {g : W₁ ⟶ W₂} (hg : g ≫ w₂ = w₁)
     {T T' : BigFppfOver B U hU} {σ : SectionsOver B U hU Z T W₂ w₂}
     (p : BaseChangeSections g σ T') :
-    (BaseChangeSections.toSectionsOver hg p).1 = p.1.2 ≫ pullback.snd σ.1 g :=
+    (BaseChangeSections.toSectionsOver hg p).val = p.val.2 ≫ pullback.snd σ.val g :=
   rfl
 
 /-- **The underlying section of `w₁` pushes forward to the restriction of `σ`.** -/
@@ -340,10 +353,10 @@ theorem BaseChangeSections.pushforward_toSectionsOver {g : W₁ ⟶ W₂} (hg : 
     {T T' : BigFppfOver B U hU} {σ : SectionsOver B U hU Z T W₂ w₂}
     (p : BaseChangeSections g σ T') :
     SectionsOver.pushforward hg (BaseChangeSections.toSectionsOver hg p) =
-      SectionsOver.restrict p.1.1 σ :=
+      SectionsOver.restrict p.val.1 σ :=
   Subtype.ext (by
     rw [SectionsOver.pushforward_coe, BaseChangeSections.toSectionsOver_coe, Category.assoc,
-      ← pullback.condition, ← Category.assoc, p.2, SectionsOver.restrict_coe])
+      ← pullback.condition, ← Category.assoc, p.property, SectionsOver.restrict_coe])
 
 /-- The underlying section of `w₁` commutes with restriction. -/
 theorem BaseChangeSections.toSectionsOver_restrict {g : W₁ ⟶ W₂} (hg : g ≫ w₂ = w₁)
@@ -359,7 +372,7 @@ theorem SectionsOver.comp_eq_of_pushforward_eq {g : W₁ ⟶ W₂} (hg : g ≫ w
     {T T' : BigFppfOver B U hU} {σ : SectionsOver B U hU Z T W₂ w₂} {x : T' ⟶ T}
     {s : SectionsOver B U hU Z T' W₁ w₁}
     (hs : SectionsOver.pushforward hg s = SectionsOver.restrict x σ) :
-    prod.map (yoneda.map x) (𝟙 (yoneda.obj Z)) ≫ σ.1 = s.1 ≫ g :=
+    prod.map (yoneda.map x) (𝟙 (yoneda.obj Z)) ≫ σ.val = s.val ≫ g :=
   (congrArg Subtype.val hs).symm
 
 /-- **A section of `w₁` over `T'` whose postcomposition with `g` is the restriction of `σ`
@@ -371,7 +384,7 @@ noncomputable def BaseChangeSections.ofSectionsOver {g : W₁ ⟶ W₂} (hg : g 
     (s : SectionsOver B U hU Z T' W₁ w₁)
     (hs : SectionsOver.pushforward hg s = SectionsOver.restrict x σ) :
     BaseChangeSections g σ T' :=
-  ⟨⟨x, pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.1
+  ⟨⟨x, pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.val
       (SectionsOver.comp_eq_of_pushforward_eq hg hs)⟩, pullback.lift_fst _ _ _⟩
 
 /-- The section of the base change attached to a section of `w₁` over `x` lies over `x`. -/
@@ -380,7 +393,7 @@ theorem BaseChangeSections.ofSectionsOver_base {g : W₁ ⟶ W₂} (hg : g ≫ w
     {T T' : BigFppfOver B U hU} (σ : SectionsOver B U hU Z T W₂ w₂) (x : T' ⟶ T)
     (s : SectionsOver B U hU Z T' W₁ w₁)
     (hs : SectionsOver.pushforward hg s = SectionsOver.restrict x σ) :
-    (BaseChangeSections.ofSectionsOver hg σ x s hs).1.1 = x :=
+    (BaseChangeSections.ofSectionsOver hg σ x s hs).val.1 = x :=
   rfl
 
 /-- The morphism into the fibre product of `BaseChangeSections.ofSectionsOver` is the one
@@ -390,8 +403,8 @@ theorem BaseChangeSections.ofSectionsOver_lift {g : W₁ ⟶ W₂} (hg : g ≫ w
     {T T' : BigFppfOver B U hU} (σ : SectionsOver B U hU Z T W₂ w₂) (x : T' ⟶ T)
     (s : SectionsOver B U hU Z T' W₁ w₁)
     (hs : SectionsOver.pushforward hg s = SectionsOver.restrict x σ) :
-    (BaseChangeSections.ofSectionsOver hg σ x s hs).1.2 =
-      pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.1
+    (BaseChangeSections.ofSectionsOver hg σ x s hs).val.2 =
+      pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.val
         (SectionsOver.comp_eq_of_pushforward_eq hg hs) :=
   rfl
 
@@ -428,11 +441,11 @@ theorem BaseChangeSections.restrict_ofSectionsOver {g : W₁ ⟶ W₂} (hg : g �
     BaseChangeSections.restrict y (BaseChangeSections.ofSectionsOver hg σ x s hs) =
       BaseChangeSections.ofSectionsOver hg σ (y ≫ x) (SectionsOver.restrict y s) hs' := by
   refine Subtype.ext (Prod.ext rfl ?_)
-  show prod.map (yoneda.map y) (𝟙 (yoneda.obj Z)) ≫
-      pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.1
+  change prod.map (yoneda.map y) (𝟙 (yoneda.obj Z)) ≫
+      pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.val
         (SectionsOver.comp_eq_of_pushforward_eq hg hs) =
     pullback.lift (prod.map (yoneda.map (y ≫ x)) (𝟙 (yoneda.obj Z)))
-      (SectionsOver.restrict y s).1 (SectionsOver.comp_eq_of_pushforward_eq hg hs')
+      (SectionsOver.restrict y s).val (SectionsOver.comp_eq_of_pushforward_eq hg hs')
   refine pullback.hom_ext ?_ ?_
   · rw [Category.assoc, pullback.lift_fst, pullback.lift_fst, ← prod_map_yoneda_comp]
   · rw [Category.assoc, pullback.lift_snd, pullback.lift_snd, SectionsOver.restrict_coe]
@@ -444,24 +457,26 @@ base change of `g` along `σ` are exactly the sections of `W₁_{T'} ⟶ Z_{T'}`
 postcomposition with `g` is the restriction of `σ` along `x`. -/
 noncomputable def baseChangeSectionsEquiv {g : W₁ ⟶ W₂} (hg : g ≫ w₂ = w₁)
     {T T' : BigFppfOver B U hU} (σ : SectionsOver B U hU Z T W₂ w₂) (x : T' ⟶ T) :
-    {u : yoneda.obj T' ⨯ yoneda.obj Z ⟶ pullback σ.1 g //
-        u ≫ pullback.fst σ.1 g = prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))} ≃
+    {u : yoneda.obj T' ⨯ yoneda.obj Z ⟶ pullback σ.val g //
+        u ≫ pullback.fst σ.val g = prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))} ≃
       {s : SectionsOver B U hU Z T' W₁ w₁ //
         SectionsOver.pushforward hg s = SectionsOver.restrict x σ} where
-  toFun u := ⟨BaseChangeSections.toSectionsOver hg (⟨⟨x, u.1⟩, u.2⟩ : BaseChangeSections g σ T'),
-    BaseChangeSections.pushforward_toSectionsOver hg (⟨⟨x, u.1⟩, u.2⟩ : BaseChangeSections g σ T')⟩
-  invFun s := ⟨pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.1.1
-      (SectionsOver.comp_eq_of_pushforward_eq hg s.2), pullback.lift_fst _ _ _⟩
+  toFun u := ⟨BaseChangeSections.toSectionsOver hg
+      (⟨⟨x, u.val⟩, u.property⟩ : BaseChangeSections g σ T'),
+    BaseChangeSections.pushforward_toSectionsOver hg
+        (⟨⟨x, u.val⟩, u.property⟩ : BaseChangeSections g σ T')⟩
+  invFun s := ⟨pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.val.val
+      (SectionsOver.comp_eq_of_pushforward_eq hg s.property), pullback.lift_fst _ _ _⟩
   left_inv u := Subtype.ext (by
     change pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z)))
         (BaseChangeSections.toSectionsOver hg
-          (⟨⟨x, u.1⟩, u.2⟩ : BaseChangeSections g σ T')).1 _ = u.1
+          (⟨⟨x, u.val⟩, u.property⟩ : BaseChangeSections g σ T')).val _ = u.val
     refine pullback.hom_ext ?_ ?_
-    · rw [pullback.lift_fst, u.2]
+    · rw [pullback.lift_fst, u.property]
     · rw [pullback.lift_snd, BaseChangeSections.toSectionsOver_coe])
   right_inv s := Subtype.ext (Subtype.ext (by
-    change pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.1.1 _ ≫
-        pullback.snd σ.1 g = s.1.1
+    change pullback.lift (prod.map (yoneda.map x) (𝟙 (yoneda.obj Z))) s.val.val _ ≫
+        pullback.snd σ.val g = s.val.val
     rw [pullback.lift_snd]))
 
 /-- The morphism from the presheaf of sections of the base change to the space of sections
@@ -547,11 +562,11 @@ theorem baseChangeSectionLift_comp_toSectionSpace {g : W₁ ⟶ W₂} (hg : g �
   refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun ξ => ?_)
   obtain ⟨T'⟩ := T₀
   apply (sectionSpaceEquiv B U hU Z T' W₁ w₁).injective
-  show sectionSpaceEquiv B U hU Z T' W₁ w₁
+  change sectionSpaceEquiv B U hU Z T' W₁ w₁
       ((baseChangeSectionToSectionSpace hg σ).app (op T')
         ((baseChangeSectionLift hg σ a b hab).app (op T') ξ)) = _
   rw [sectionSpaceEquiv_baseChangeSectionToSectionSpace]
-  show BaseChangeSections.toSectionsOver hg
+  change BaseChangeSections.toSectionsOver hg
       (baseChangeSectionPresheafEquiv g σ T' ((baseChangeSectionPresheafEquiv g σ T').symm
         (BaseChangeSections.ofSectionsOver hg σ (b.app (op T') ξ)
           (sectionSpaceEquiv B U hU Z T' W₁ w₁ (a.app (op T') ξ)) (hab T' ξ)))) = _
@@ -568,9 +583,9 @@ theorem baseChangeSectionLift_comp_base {g : W₁ ⟶ W₂} (hg : g ≫ w₂ = w
     baseChangeSectionLift hg σ a b hab ≫ baseChangeSectionBase g σ = b := by
   refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun ξ => ?_)
   obtain ⟨T'⟩ := T₀
-  show (baseChangeSectionPresheafEquiv g σ T' ((baseChangeSectionPresheafEquiv g σ T').symm
+  change (baseChangeSectionPresheafEquiv g σ T' ((baseChangeSectionPresheafEquiv g σ T').symm
       (BaseChangeSections.ofSectionsOver hg σ (b.app (op T') ξ)
-        (sectionSpaceEquiv B U hU Z T' W₁ w₁ (a.app (op T') ξ)) (hab T' ξ)))).1.1 = _
+        (sectionSpaceEquiv B U hU Z T' W₁ w₁ (a.app (op T') ξ)) (hab T' ξ)))).val.1 = _
   rw [Equiv.apply_symm_apply, BaseChangeSections.ofSectionsOver_base]
 
 /-- **The fibre identification.** Let `g : W₁ ⟶ W₂` be a morphism over `h_Z` and let `σ` be a
@@ -588,7 +603,7 @@ theorem isPullback_baseChangeSectionPresheaf {g : W₁ ⟶ W₂} (hg : g ≫ w�
   · refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun s => ?_)
     obtain ⟨T'⟩ := T₀
     apply (sectionSpaceEquiv B U hU Z T' W₂ w₂).injective
-    show sectionSpaceEquiv B U hU Z T' W₂ w₂ ((sectionSpaceMap hg).app (op T')
+    change sectionSpaceEquiv B U hU Z T' W₂ w₂ ((sectionSpaceMap hg).app (op T')
         ((baseChangeSectionToSectionSpace hg σ).app (op T') s)) =
       sectionSpaceEquiv B U hU Z T' W₂ w₂
         ((yonedaEquiv.symm ((sectionSpaceEquiv B U hU Z T W₂ w₂).symm σ)).app (op T')
@@ -600,8 +615,8 @@ theorem isPullback_baseChangeSectionPresheaf {g : W₁ ⟶ W₂} (hg : g ≫ w�
     refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun ξ => ?_)
     obtain ⟨T'⟩ := T₀
     apply (baseChangeSectionPresheafEquiv g σ T').injective
-    have hbase : (baseChangeSectionPresheafEquiv g σ T' (φ.app (op T') ξ)).1.1 =
-        (baseChangeSectionPresheafEquiv g σ T' (φ'.app (op T') ξ)).1.1 := by
+    have hbase : (baseChangeSectionPresheafEquiv g σ T' (φ.app (op T') ξ)).val.1 =
+        (baseChangeSectionPresheafEquiv g σ T' (φ'.app (op T') ξ)).val.1 := by
       simpa only [baseChangeSectionBase_app] using app_apply_eq_of_comp_eq h₂ (op T') ξ
     have hsec : BaseChangeSections.toSectionsOver hg
           (baseChangeSectionPresheafEquiv g σ T' (φ.app (op T') ξ)) =
@@ -613,8 +628,8 @@ theorem isPullback_baseChangeSectionPresheaf {g : W₁ ⟶ W₂} (hg : g ≫ w�
         sectionSpaceEquiv_baseChangeSectionToSectionSpace] at h'
     refine Subtype.ext (Prod.ext hbase ?_)
     refine pullback.hom_ext ?_ ?_
-    · rw [(baseChangeSectionPresheafEquiv g σ T' (φ.app (op T') ξ)).2,
-        (baseChangeSectionPresheafEquiv g σ T' (φ'.app (op T') ξ)).2, hbase]
+    · rw [(baseChangeSectionPresheafEquiv g σ T' (φ.app (op T') ξ)).property,
+        (baseChangeSectionPresheafEquiv g σ T' (φ'.app (op T') ξ)).property, hbase]
     · exact Subtype.ext_iff.mp hsec
   · intro X a b hab
     have key : ∀ (T' : BigFppfOver B U hU) (ξ : X.obj (op T')),
@@ -636,16 +651,16 @@ algebraic space. -/
 theorem isEtale_pullback_fst_sectionsOver (hW₁ : IsAlgebraicSpace B U hU W₁)
     (hW₂ : IsAlgebraicSpace B U hU W₂) {g : W₁ ⟶ W₂} (hg : IsEtale B U hU g)
     {T : BigFppfOver B U hU} (σ : SectionsOver B U hU Z T W₂ w₂) :
-    IsEtale B U hU (pullback.fst σ.1 g) :=
-  isEtale_pullback_fst B U hU (isAlgebraicSpace_yoneda_prod_yoneda T Z) hW₂ hW₁ σ.1 g hg
+    IsEtale B U hU (pullback.fst σ.val g) :=
+  isEtale_pullback_fst B U hU (isAlgebraicSpace_yoneda_prod_yoneda T Z) hW₂ hW₁ σ.val g hg
 
 /-- **The base change of a surjective `g` along a section `σ` of `w₂` over `T` is
 surjective.** -/
 theorem isSurjective_pullback_fst_sectionsOver (hW₁ : IsAlgebraicSpace B U hU W₁)
     (hW₂ : IsAlgebraicSpace B U hU W₂) {g : W₁ ⟶ W₂} (hg : IsSurjective B U hU g)
     {T : BigFppfOver B U hU} (σ : SectionsOver B U hU Z T W₂ w₂) :
-    IsSurjective B U hU (pullback.fst σ.1 g) :=
-  isSurjective_pullback_fst B U hU (isAlgebraicSpace_yoneda_prod_yoneda T Z) hW₂ hW₁ σ.1 g hg
+    IsSurjective B U hU (pullback.fst σ.val g) :=
+  isSurjective_pullback_fst B U hU (isAlgebraicSpace_yoneda_prod_yoneda T Z) hW₂ hW₁ σ.val g hg
 
 end AlgebraicGeometry.Space
 

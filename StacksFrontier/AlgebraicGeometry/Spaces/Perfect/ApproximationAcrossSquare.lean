@@ -59,6 +59,15 @@ closedness is not used, so this only strengthens the statement.
 * [Stacks Project, Tag 08GU](https://stacks.math.columbia.edu/tag/08GU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -75,8 +84,8 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **Stacks 08HL.**  Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square of
 algebraic spaces over a scheme `S`, let `T ⊆ |X| \ |U|` and let `(T, E, m)` be a triple as in
@@ -88,26 +97,28 @@ Stacks 08HI.  If
 then approximation holds for `(T, E, m)`. -/
 @[stacks 08HL]
 theorem approximationHolds_of_isElementaryDistinguishedSquare
-    (T : Set (points B S hS W.1)) (hTU : T ⊆ edsComplementPoints B S hS Uo)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2) (m : ℤ)
-    (happrox : ApproximationHolds B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
-      (pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹' T)
+    (T : Set (points B S hS W.obj)) (hTU : T ⊆ edsComplementPoints B S hS Uo)
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property) (m : ℤ)
+    (happrox : ApproximationHolds B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+      (pointsMap B S hS (edsEtale B S hS hsq).obj (edsEtaleHom B S hS hsq).hom ⁻¹' T)
       ((quasicoherentDerivedEtalePullback B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).obj E) m)
     (hsupp : ∀ i : ℤ, m ≤ i →
-      supportOfSheaf B S hS W.1
+      supportOfSheaf B S hS W.obj
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS W)).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) i).obj E.obj)) ⊆ T) :
-    ApproximationHolds B S hS W.1 W.2 T E m := by
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.obj W.property) i).obj
+              E.obj)) ⊆ T) :
+    ApproximationHolds B S hS W.obj W.property T E m := by
   obtain ⟨P, hPperf, hPsupp, α, hαiso, hαepi⟩ := happrox
   set shriek := etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq)
-  have hPsupp' : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2 (edsEtalePreimageComplementPoints B S hS hsq) P :=
-    CohomologySupportedOn.mono B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 hPsupp
+  have hPsupp' : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property (edsEtalePreimageComplementPoints B S hS hsq) P :=
+    CohomologySupportedOn.mono B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS
+        hsq).property hPsupp
       (Set.preimage_mono hTU)
   -- `j_!P` is perfect: it vanishes on `U` and restricts to `P` on `V`.
-  have hQperf : (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect
+  have hQperf : (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect
       (shriek.mapDerivedCategory.obj P) := by
     refine isPerfect_of_isPerfect_edsDerivedRestrict B S hS hsq _ (RingedSite.isPerfect_of_isZero _
       (isZero_edsDerivedRestrictOpen_shriek_of_cohomologySupportedOn B S hS hsq P hPsupp')) ?_
@@ -116,7 +127,7 @@ theorem approximationHolds_of_isElementaryDistinguishedSquare
     exact RingedSite.IsPerfect.of_iso _ hPperf
       (asIso ((edsEtaleDerivedAdjunction B S hS hsq).unit.app P))
   refine ⟨shriek.mapDerivedCategory.obj P, hQperf,
-    CohomologySupportedOn.mono B S hS W.1 W.2
+    CohomologySupportedOn.mono B S hS W.obj W.property
       (cohomologySupportedOn_etaleModuleLowerShriek_mapDerivedCategory B S hS
         (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq) T P hPsupp) le_rfl,
     shriek.mapDerivedCategory.map α ≫ (edsEtaleDerivedAdjunction B S hS hsq).counit.app E.obj,

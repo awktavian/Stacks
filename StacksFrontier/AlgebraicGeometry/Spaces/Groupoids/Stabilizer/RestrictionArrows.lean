@@ -52,7 +52,7 @@ theorem fiberProduct_app_condition {F G H : AlgebraicSpaces C S hS}
     (x : (AlgebraicSpaces.fiberProduct C S hS f g).obj.obj T) :
     f.hom.app T ((pullback.fst f.hom g.hom).app T x) =
       g.hom.app T ((pullback.snd f.hom g.hom).app T x) := by
-  have h := (Space.fiberProductAtEquiv f g T x).2
+  have h := (Space.fiberProductAtEquiv f g T x).property
   rwa [Space.fiberProductAtEquiv_fst, Space.fiberProductAtEquiv_snd] at h
 
 /-- The underlying arrow of an arrow of the restriction has source the image of the chosen
@@ -62,7 +62,7 @@ theorem restrictionArrowsToArrows_comp_source (G : GroupoidInAlgebraicSpaces C S
     restrictionArrowsToArrows G g ≫ G.source = restrictionSource G g ≫ g := by
   apply ObjectProperty.hom_ext
   ext T x
-  show G.source.hom.app T ((pullback.snd g.hom G.target.hom).app T
+  change G.source.hom.app T ((pullback.snd g.hom G.target.hom).app T
       ((pullback.fst (pullback.snd g.hom G.target.hom)
         (pullback.fst G.source.hom g.hom)).app T x)) =
     g.hom.app T ((pullback.snd G.source.hom g.hom).app T

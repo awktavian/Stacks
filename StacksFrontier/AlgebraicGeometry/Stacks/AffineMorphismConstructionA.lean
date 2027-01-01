@@ -74,11 +74,11 @@ a scheme affine over `T`. The forward implication is
 structural morphism is then, up to isomorphism, the morphism of representable presheaves induced
 by an affine morphism of schemes. -/
 theorem isAffineHom_algebraicSpaceMap_iff (T : BigFppfOver B S hS)
-    (A : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-    (hA : IsAlgebraicSpace B T.left.1 T.left.2 A) :
+    (A : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+    (hA : IsAlgebraicSpace B T.left.obj T.left.property A) :
     Space.IsAffineHom B S hS (algebraicSpaceMap B S hS T
-        ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨A, hA⟩)).hom ↔
-      ∃ Z : BigFppfOver B T.left.1 T.left.2, Nonempty (A ≅ yoneda.obj Z) ∧
+        ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨A, hA⟩)).hom ↔
+      ∃ Z : BigFppfOver B T.left.obj T.left.property, Nonempty (A ≅ yoneda.obj Z) ∧
         _root_.AlgebraicGeometry.IsAffineHom (B.inclusion.map Z.hom) := by
   constructor
   · intro h
@@ -86,7 +86,7 @@ theorem isAffineHom_algebraicSpaceMap_iff (T : BigFppfOver B S hS)
       exists_iso_yoneda_of_isAffineHom_algebraicSpaceMap B S hS T A hA h
     exact ⟨_, hiA, hPaff⟩
   · rintro ⟨Z, ⟨e⟩, hZ⟩
-    let E := smallerBasePresheafEquivalence B T.left.1 S T.left.2 hS T.hom
+    let E := smallerBasePresheafEquivalence B T.left.obj S T.left.property hS T.hom
     let P := ((Over.iteratedSliceBackward (Over.mk T.hom)).obj Z).hom
     let i : A ≅ E.inverse.obj (Over.mk (yoneda.map P)) :=
       e ≪≫ (fiberYonedaMapIso B S hS T P).symm

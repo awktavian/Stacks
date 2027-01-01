@@ -83,7 +83,7 @@ theorem exists_siteObject_toScheme_map_eq_size_le (U₀ U : BigFppfOver B S hS)
       (BigFppfOver.toScheme B S hS).map j = ι ∧
         T.size ≤ (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^
           ((BigFppfOver.toScheme B S hS).obj U₀).size := by
-  refine ⟨BigFppfSite.contains_of_mono B ι U.left.2,
+  refine ⟨BigFppfSite.contains_of_mono B ι U.left.property,
     Over.homMk (ObjectProperty.homMk ι) rfl, rfl, ?_⟩
   refine (Scheme.size_le_of_mono ι).trans (max_le ?_ ?_)
   · exact power_le_power_left two_ne_zero
@@ -117,7 +117,7 @@ theorem exists_etaleChartFamily_of_forall_isFiniteTypePoint
           ⋃ i, Set.range (AlgebraicStacks.pointsMap B S hS (f i)) := by
   classical
   let := pointTopology B S hS (schemeFibredCategory B S hS U₀)
-  have hU₀ : ((BigFppfOver.toScheme B S hS).obj U₀).size < B.cutoff := U₀.left.2
+  have hU₀ : ((BigFppfOver.toScheme B S hS).obj U₀).size < B.cutoff := U₀.left.property
   have hc : (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^
       ((BigFppfOver.toScheme B S hS).obj U₀).size < B.cutoff :=
     B.cutoff_isStrongPrelimit (B.cutoff_isStrongPrelimit hU₀)
@@ -130,7 +130,7 @@ theorem exists_etaleChartFamily_of_forall_isFiniteTypePoint
   choose Z f hetale hmem hsize using fun
       (i : {v : (BigFppfOver.toScheme B S hS).obj U₀ //
         IsFiniteTypePoint.{u, w} B S hS 𝒳 (AlgebraicStacks.pointsMap B S hS a₀
-          ((pointsHomeomorphScheme B S hS U₀).symm v))}) => hchart _ i.2
+          ((pointsHomeomorphScheme B S hS U₀).symm v))}) => hchart _ i.property
   refine ⟨_, Z, B.contains_sigma_of_forall_size_le hI _ _ hc hsize, f, hetale,
     fun x hx => ?_⟩
   obtain ⟨wx, rfl⟩ := ha₀surj x

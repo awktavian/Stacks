@@ -64,7 +64,7 @@ private noncomputable def fiberColimitEquivLarge
     {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (x : GeometricPoint B S hS F) (P : (SmallEtale B S hS F)ᵒᵖ ⥤ Type m) :
-    ((CategoryOfElements.π (geometricFiber B S hS F x)).op ⋙ P).ColimitType ≃
+    ((Functor.Elements.π (geometricFiber B S hS F x)).op ⋙ P).ColimitType ≃
       stalkSet x P where
   toFun := Quot.map
     (fun a => ⟨Opposite.op ((fiberElementsToNeighborhood B S hS F x).obj a.1.unop), a.2⟩)
@@ -107,28 +107,29 @@ at a geometric point, then so is the stalk of the module at the corresponding po
 small étale site. -/
 private theorem moduleStalkLarge_subsingleton_of_stalkSet
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-    (F : Modules.{u, m} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+    (F : Modules.{u, m} B S hS X.obj X.property)
     (h : Subsingleton
       (stalkSet x (((SheafOfModules.toSheaf _).obj F).obj ⋙ forget AddCommGrpCat.{m}))) :
-    Subsingleton (Stacks.moduleStalkLarge (etaleSitePoint B S hS X.1 x X.2)
+    Subsingleton (Stacks.moduleStalkLarge (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O F) := by
   classical
-  let p := etaleSitePoint B S hS X.1 x X.2
-  have hp : p.fiber = geometricFiber B S hS X.1 x := etaleSitePoint_fiber B S hS X.1 x X.2
+  let p := etaleSitePoint B S hS X.obj x X.property
+  have hp : p.fiber = geometricFiber B S hS X.obj x :=
+    etaleSitePoint_fiber B S hS X.obj x X.property
   let D := FinallySmall.FilteredFinalModel.{u} (p.fiber.Elementsᵒᵖ)
   let J : D ⥤ p.fiber.Elementsᵒᵖ := FinallySmall.fromFilteredFinalModel _
   let P0 := F.val.presheaf
   let P := P0 ⋙ AddCommGrpCat.uliftFunctor.{u} ⋙ forget AddCommGrpCat
-  let G := (CategoryOfElements.π p.fiber).op ⋙ P0 ⋙ AddCommGrpCat.uliftFunctor.{u}
-  let GType := (CategoryOfElements.π p.fiber).op ⋙ P
+  let G := (Functor.Elements.π p.fiber).op ⋙ P0 ⋙ AddCommGrpCat.uliftFunctor.{u}
+  let GType := (Functor.Elements.π p.fiber).op ⋙ P
   let _ : HasColimit G := Functor.Final.hasColimit_of_comp J
   have hStalk : Subsingleton (stalkSet x P) :=
     (stalkSetAddCommGrpUliftEquiv x P0).subsingleton_congr.mpr h
   let e : GType.ColimitType ≃ stalkSet x P := by
-    change ((CategoryOfElements.π p.fiber).op ⋙ P).ColimitType ≃ _
+    change ((Functor.Elements.π p.fiber).op ⋙ P).ColimitType ≃ _
     rw [hp]
-    exact fiberColimitEquivLarge (B := B) (S := S) (hS := hS) (F := X.1) x P
+    exact fiberColimitEquivLarge (B := B) (S := S) (hS := hS) (F := X.obj) x P
   let cG := colimit.cocone G
   have hι (j : p.fiber.Elementsᵒᵖ) (a : G.obj j) : cG.ι.app j a = 0 := by
     have hq : GType.ιColimitType j a = GType.ιColimitType j (0 : G.obj j) :=
@@ -152,9 +153,9 @@ in the support of its underlying abelian sheaf. -/
 @[stacks 0CTY]
 theorem weaklyAssociatedPoints_subset_supportOfSheaf
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2) :
+    (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.obj X.property) :
     weaklyAssociatedPoints B S hS X F ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
   intro x hx
   rw [mem_supportOfSheaf_iff_exists]
   obtain ⟨xbar, hxbar, hwa⟩ := (mem_weaklyAssociatedPoints_iff B S hS X F x).mp hx

@@ -166,27 +166,27 @@ theorem generate_isAffine_hasAffineBaseFactorization_mem_topology
     Scheme.exists_affineOpen_le_preimage_affineOpen
       (B.inclusion.map ((SmallEtale.toOver B S hS F).obj A).hom) z
   have hstr : (BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS F).map (openChartInclusion B S hS F A O.1)) ≫
+        ((SmallEtale.toOver B S hS F).map (openChartInclusion B S hS F A O.val)) ≫
       B.inclusion.map ((SmallEtale.toOver B S hS F).obj A).hom =
         B.inclusion.map
-          ((SmallEtale.toOver B S hS F).obj (openChart B S hS F A O.1)).hom :=
+          ((SmallEtale.toOver B S hS F).obj (openChart B S hS F A O.val)).hom :=
     BigFppfOver.toScheme_map_comp_inclusion_map_structureHom B S hS
-      ((SmallEtale.toOver B S hS F).map (openChartInclusion B S hS F A O.1))
-  have hfac : (B.inclusion.map ((SmallEtale.toOver B S hS F).obj A).hom).resLE N.1 O.1 hON ≫
-      N.1.ι =
+      ((SmallEtale.toOver B S hS F).map (openChartInclusion B S hS F A O.val))
+  have hfac : (B.inclusion.map ((SmallEtale.toOver B S hS F).obj A).hom).resLE N.val O.val hON ≫
+      N.val.ι =
         B.inclusion.map
-          ((SmallEtale.toOver B S hS F).obj (openChart B S hS F A O.1)).hom :=
+          ((SmallEtale.toOver B S hS F).obj (openChart B S hS F A O.val)).hom :=
     (Scheme.Hom.resLE_comp_ι _ hON).trans
       ((congrArg (fun m ↦ m ≫ B.inclusion.map ((SmallEtale.toOver B S hS F).obj A).hom)
-        (toScheme_map_toOver_map_openChartInclusion B S hS F A O.1)).symm.trans hstr)
-  refine ⟨openChart B S hS F A O.1, openChartInclusion B S hS F A O.1,
-    ⟨openChart B S hS F A O.1, 𝟙 _, openChartInclusion B S hS F A O.1,
-      ⟨O.2, N.1.toScheme, N.2, _, N.1.ι, hfac⟩, Category.id_comp _⟩, ⟨z, hzO⟩, ?_⟩
+        (toScheme_map_toOver_map_openChartInclusion B S hS F A O.val)).symm.trans hstr)
+  refine ⟨openChart B S hS F A O.val, openChartInclusion B S hS F A O.val,
+    ⟨openChart B S hS F A O.val, 𝟙 _, openChartInclusion B S hS F A O.val,
+      ⟨O.property, N.val.toScheme, N.property, _, N.val.ι, hfac⟩, Category.id_comp _⟩, ⟨z, hzO⟩, ?_⟩
   rw [toScheme_map_toOver_map_openChartInclusion]
   rfl
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-! ### The map of regular functions depends only on the value of the comorphism over the chart -/
 
@@ -195,9 +195,9 @@ value of `a` over that chart.**  By construction
 `AlgebraicGeometry.Space.thickeningLiftChartAppTop` is the value of `a` over `V`, read on the
 chart and brought back along the unit of the thickening; so two morphisms agreeing over `V` at
 a regular function agree there on the attached map. -/
-theorem thickeningLiftChartAppTop_congr (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem thickeningLiftChartAppTop_congr (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a a' : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V)))
     (h : a.hom.app (op V) b = a'.hom.app (op V) b) :
@@ -213,7 +213,7 @@ theorem thickeningLiftChartAppTop_congr (hZ : IsThickening B S hS X Z.1) (c : X 
 
 /-- The morphism of charts induced by `c` acts on regular functions as the chartwise pullback,
 by the definition of `AlgebraicGeometry.Space.chartPullbackRingHom`. -/
-theorem toScheme_map_chartBaseChangeMap_appTop (c : X ⟶ W) (V : SmallEtale B S hS W.1)
+theorem toScheme_map_chartBaseChangeMap_appTop (c : X ⟶ W) (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V))) :
     ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS c V j)).appTop b =
@@ -228,21 +228,21 @@ The comparison is made at `T`, where `AlgebraicGeometry.ext_of_isAffine` applies
 competitor is the morphism of charts `c` itself induces, which is a morphism of the site and so
 already over `S`. -/
 theorem thickeningLiftChartHom_comp_structureHom
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
     {T : Scheme.{u}} [IsAffine T]
-    (p : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V) ⟶ T)
+    (p : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V) ⟶ T)
     (t : T ⟶ S)
-    (hpt : p ≫ t = B.inclusion.map ((SmallEtale.toOver B S hS W.1).obj V).hom)
+    (hpt : p ≫ t = B.inclusion.map ((SmallEtale.toOver B S hS W.obj).obj V).hom)
     (hbase : ∀ y : Γ(T, (⊤ : T.Opens)),
       a.hom.app (op V) (p.appTop y) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op V) (p.appTop y)) :
     thickeningLiftChartHom B S hS Z hZ c a V j ≫
-        B.inclusion.map ((SmallEtale.toOver B S hS W.1).obj V).hom =
-      B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj j.right.unop).hom := by
+        B.inclusion.map ((SmallEtale.toOver B S hS W.obj).obj V).hom =
+      B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj j.right.unop).hom := by
   have happ : p.appTop ≫ (thickeningLiftChartHom B S hS Z hZ c a V j).appTop =
       p.appTop ≫
         ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS c V j)).appTop := by
@@ -266,20 +266,20 @@ theorem thickeningLiftChartHom_comp_structureHom
 morphisms over `S`, `AlgebraicGeometry.BigFppfOver.exists_hom_of_comp_eq`, lifts the morphism
 of charts to the site; composed with the chart `V ⟶ W` it is then a section of `W` over `V'`. -/
 theorem exists_thickeningLiftChartSiteHom
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
     {T : Scheme.{u}} [IsAffine T]
-    (p : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V) ⟶ T)
+    (p : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V) ⟶ T)
     (t : T ⟶ S)
-    (hpt : p ≫ t = B.inclusion.map ((SmallEtale.toOver B S hS W.1).obj V).hom)
+    (hpt : p ≫ t = B.inclusion.map ((SmallEtale.toOver B S hS W.obj).obj V).hom)
     (hbase : ∀ y : Γ(T, (⊤ : T.Opens)),
       a.hom.app (op V) (p.appTop y) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op V) (p.appTop y)) :
-    ∃ ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-        (SmallEtale.toOver B S hS W.1).obj V,
+    ∃ ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+        (SmallEtale.toOver B S hS W.obj).obj V,
       (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a V j :=
   BigFppfOver.exists_hom_of_comp_eq B S hS _
     (thickeningLiftChartHom_comp_structureHom B S hS Z hZ c a V j p t hpt hbase)
@@ -292,27 +292,27 @@ affine, then the structure morphism of `V` factors through the affine scheme `V'
 condition on `a` is agreement with the comorphism of `c` read through the thickening on the
 regular functions pulled back from `V'`. -/
 theorem exists_thickeningLiftChartSiteHom_of_chartDiagram
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    {W' : AlgebraicSpaces B S hS} (r : W ⟶ W') (V' : SmallEtale B S hS W'.1)
+    {W' : AlgebraicSpaces B S hS} (r : W ⟶ W') (V' : SmallEtale B S hS W'.obj)
     (m : StructuredArrow (op (chartBaseChange B S hS r V'))
       (comparisonFunctor B S hS W).op)
     (j : StructuredArrow (op (chartBaseChange B S hS c m.right.unop))
       (comparisonFunctor B S hS X).op)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS W.1).obj m.right.unop))]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W'.1).obj V'))]
+      ((SmallEtale.toOver B S hS W.obj).obj m.right.unop))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W'.obj).obj V'))]
     (hbase : ∀ y : ToType ((structureRingSheaf B S hS W').obj.obj (op V')),
       a.hom.app (op m.right.unop) (chartPullbackRingHom B S hS r V' m y) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op m.right.unop)
           (chartPullbackRingHom B S hS r V' m y)) :
-    ∃ ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-        (SmallEtale.toOver B S hS W.1).obj m.right.unop,
+    ∃ ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+        (SmallEtale.toOver B S hS W.obj).obj m.right.unop,
       (BigFppfOver.toScheme B S hS).map ψ =
         thickeningLiftChartHom B S hS Z hZ c a m.right.unop j :=
   exists_thickeningLiftChartSiteHom B S hS Z hZ c a m.right.unop j
     ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS r V' m))
-    (B.inclusion.map ((SmallEtale.toOver B S hS W'.1).obj V').hom)
+    (B.inclusion.map ((SmallEtale.toOver B S hS W'.obj).obj V').hom)
     (BigFppfOver.toScheme_map_comp_inclusion_map_structureHom B S hS
       (chartBaseChangeMap B S hS r V' m))
     hbase
@@ -327,24 +327,24 @@ The chart diagram supplies the affine factorization of the structure morphism of
 exhibits each regular function pulled back from its target chart as a value of `r^♯`, by
 `AlgebraicGeometry.Space.structureSharpRingInverseImage_chartPullbackInverseImageSection`. -/
 theorem exists_thickeningLiftChartSiteHom_of_eq_on_structureSharpRingInverseImage
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    {W' : AlgebraicSpaces B S hS} (r : W ⟶ W') (V' : SmallEtale B S hS W'.1)
+    {W' : AlgebraicSpaces B S hS} (r : W ⟶ W') (V' : SmallEtale B S hS W'.obj)
     (m : StructuredArrow (op (chartBaseChange B S hS r V'))
       (comparisonFunctor B S hS W).op)
     (j : StructuredArrow (op (chartBaseChange B S hS c m.right.unop))
       (comparisonFunctor B S hS X).op)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS W.1).obj m.right.unop))]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W'.1).obj V'))]
+      ((SmallEtale.toOver B S hS W.obj).obj m.right.unop))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W'.obj).obj V'))]
     (hbase : ∀ s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj
         (op m.right.unop)),
       a.hom.app (op m.right.unop)
           ((structureSharpRingInverseImage B S hS r).hom.app (op m.right.unop) s) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op m.right.unop)
           ((structureSharpRingInverseImage B S hS r).hom.app (op m.right.unop) s)) :
-    ∃ ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-        (SmallEtale.toOver B S hS W.1).obj m.right.unop,
+    ∃ ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+        (SmallEtale.toOver B S hS W.obj).obj m.right.unop,
       (BigFppfOver.toScheme B S hS).map ψ =
         thickeningLiftChartHom B S hS Z hZ c a m.right.unop j :=
   exists_thickeningLiftChartSiteHom_of_chartDiagram B S hS Z hZ c a r V' m j
@@ -363,22 +363,22 @@ by the composite `i ≫ c` on the nose, while a solution of the lifting problem 
 the morphism `e` out of the thickening through which every competitor factors — the two sheaves
 are equal, and this is the transport. -/
 noncomputable def thickeningLiftOfIndex (c : X ⟶ W)
-    (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e)
     (a : structureRingSheaf B S hS W ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
         (smallToposMorphismTypeU B S hS e).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))) :
     structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c :=
-  a ≫ eqToHom (congrArg (fun m : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W ↦
-    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+  a ≫ eqToHom (congrArg (fun m : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W ↦
+    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
       (smallToposMorphismTypeU B S hS m).pushforward
       (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))) h.symm)
 
 /-- **The transport carries the comorphism read at the index `e` to the comorphism read at the
 composite**, the two being the same morphism read in two spellings of one sheaf. -/
 theorem thickeningLiftOfIndex_structureSharpThroughThickeningAt (c : X ⟶ W)
-    (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e) :
     thickeningLiftOfIndex B S hS Z c e h
         (structureSharpThroughThickeningAt B S hS Z c e h) =
@@ -390,13 +390,13 @@ theorem thickeningLiftOfIndex_structureSharpThroughThickeningAt (c : X ⟶ W)
 /-- The transport is injective on the value over a chart at a regular function: it composes with
 an isomorphism of sheaves. -/
 theorem app_thickeningLiftOfIndex_congr (c : X ⟶ W)
-    (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e)
     (a a' : structureRingSheaf B S hS W ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
         (smallToposMorphismTypeU B S hS e).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
-    (V : (SmallEtale B S hS W.1)ᵒᵖ)
+    (V : (SmallEtale B S hS W.obj)ᵒᵖ)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj V))
     (hb : a.hom.app V b = a'.hom.app V b) :
     (thickeningLiftOfIndex B S hS Z c e h a).hom.app V b =
@@ -412,29 +412,29 @@ with the index transported, so that it applies directly to
 `AlgebraicGeometry.Space.liftRestrictedSharpThroughThickening`, whose target is indexed by the
 morphism out of the thickening rather than by the composite. -/
 theorem exists_thickeningLiftChartSiteHom_of_index
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
-    (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
+    (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e)
     (a : structureRingSheaf B S hS W ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
         (smallToposMorphismTypeU B S hS e).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
-    {W' : AlgebraicSpaces B S hS} (r : W ⟶ W') (V' : SmallEtale B S hS W'.1)
+    {W' : AlgebraicSpaces B S hS} (r : W ⟶ W') (V' : SmallEtale B S hS W'.obj)
     (m : StructuredArrow (op (chartBaseChange B S hS r V'))
       (comparisonFunctor B S hS W).op)
     (j : StructuredArrow (op (chartBaseChange B S hS c m.right.unop))
       (comparisonFunctor B S hS X).op)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS W.1).obj m.right.unop))]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W'.1).obj V'))]
+      ((SmallEtale.toOver B S hS W.obj).obj m.right.unop))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W'.obj).obj V'))]
     (hbase : ∀ s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj
         (op m.right.unop)),
       a.hom.app (op m.right.unop)
           ((structureSharpRingInverseImage B S hS r).hom.app (op m.right.unop) s) =
         (structureSharpThroughThickeningAt B S hS Z c e h).hom.app (op m.right.unop)
           ((structureSharpRingInverseImage B S hS r).hom.app (op m.right.unop) s)) :
-    ∃ ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-        (SmallEtale.toOver B S hS W.1).obj m.right.unop,
+    ∃ ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+        (SmallEtale.toOver B S hS W.obj).obj m.right.unop,
       (BigFppfOver.toScheme B S hS).map ψ =
         thickeningLiftChartHom B S hS Z hZ c (thickeningLiftOfIndex B S hS Z c e h a)
           m.right.unop j :=

@@ -49,10 +49,10 @@ variable {W X' Y' T : AlgebraicSpaces C S hS}
 
 /-- The canonical map of conormal modules of a square only depends on its upper edge through its
 value. -/
-theorem conormalMap_congr_upper (P : ClosedSubspaces C S hS W.1)
-    (ZT : ClosedSubspaces C S hS T.1) {g₁ g₂ : W ⟶ T} (h : g₁ = g₂)
-    (f : (⟨P.1.toFunctor, P.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS))
+theorem conormalMap_congr_upper (P : ClosedSubspaces C S hS W.obj)
+    (ZT : ClosedSubspaces C S hS T.obj) {g₁ g₂ : W ⟶ T} (h : g₁ = g₂)
+    (f : (⟨P.val.toFunctor, P.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS))
     (hs₁ : subspaceInclusion C S hS W P ≫ g₁ = f ≫ subspaceInclusion C S hS T ZT)
     (hs₂ : subspaceInclusion C S hS W P ≫ g₂ = f ≫ subspaceInclusion C S hS T ZT) :
     conormalMap C S hS P ZT g₁ f hs₁ = conormalMap C S hS P ZT g₂ f hs₂ := by
@@ -84,9 +84,10 @@ of Stacks 03LU followed by `p^*A` and `cφ`. -/
 private theorem eq_comparison_comp_of_epi_of_paste
     {Ps ZXs ZYs ZTs : AlgebraicSpaces C S hS} {p : Ps ⟶ ZXs} {α : ZXs ⟶ ZYs} {β : ZYs ⟶ ZTs}
     {γ : ZXs ⟶ ZTs} {pa : Ps ⟶ ZYs} {o : Ps ⟶ ZTs} {hαβ : α ≫ β = γ} {hpa : p ≫ α = pa}
-    {hpb : pa ≫ β = o} {hpg : p ≫ γ = o} {MT : Modules.{u, u} C S hS ZTs.1 ZTs.2}
-    {MY : Modules.{u, u} C S hS ZYs.1 ZYs.2} {MX : Modules.{u, u} C S hS ZXs.1 ZXs.2}
-    {MP : Modules.{u, u} C S hS Ps.1 Ps.2} {A : (modulePullback C S hS α).obj MY ⟶ MX}
+    {hpb : pa ≫ β = o} {hpg : p ≫ γ = o} {MT : Modules.{u, u} C S hS ZTs.obj ZTs.property}
+    {MY : Modules.{u, u} C S hS ZYs.obj ZYs.property}
+    {MX : Modules.{u, u} C S hS ZXs.obj ZXs.property}
+    {MP : Modules.{u, u} C S hS Ps.obj Ps.property} {A : (modulePullback C S hS α).obj MY ⟶ MX}
     {cβ : (modulePullback C S hS β).obj MT ⟶ MY} {cγ : (modulePullback C S hS γ).obj MT ⟶ MX}
     {ca : (modulePullback C S hS pa).obj MY ⟶ MP} {cφ : (modulePullback C S hS p).obj MX ⟶ MP}
     {cO : (modulePullback C S hS o).obj MT ⟶ MP}
@@ -123,23 +124,23 @@ private theorem eq_comparison_comp_of_epi_of_paste
 `AlgebraicGeometry.Space.modulePullbackTriangle_hom_app_comp`, with the spaces written as the
 closed subspaces underlying them. -/
 theorem modulePullbackTriangle_hom_app_comp_of_closedSubspaces
-    (P : ClosedSubspaces C S hS W.1) (ZX : ClosedSubspaces C S hS X'.1)
-    (ZY : ClosedSubspaces C S hS Y'.1) (ZT : ClosedSubspaces C S hS T.1)
-    (p : (⟨P.1.toFunctor, P.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS))
-    (α : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS))
-    (β : (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS))
-    (γ : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS))
+    (P : ClosedSubspaces C S hS W.obj) (ZX : ClosedSubspaces C S hS X'.obj)
+    (ZY : ClosedSubspaces C S hS Y'.obj) (ZT : ClosedSubspaces C S hS T.obj)
+    (p : (⟨P.val.toFunctor, P.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS))
+    (β : (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS))
+    (γ : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS))
     (hαβ : @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ α β = γ)
-    (pa : (⟨P.1.toFunctor, P.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS))
+    (pa : (⟨P.val.toFunctor, P.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS))
     (hpa : @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ p α = pa)
     (hfc : @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ pa β =
       @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ p γ)
-    (M : Modules.{u, u} C S hS ZT.1.toFunctor ZT.2.1) :
+    (M : Modules.{u, u} C S hS ZT.val.toFunctor ZT.property.1) :
     (modulePullbackTriangle C S hS
         (rfl : @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ p γ =
           @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ p γ)).hom.app M ≫
@@ -156,19 +157,19 @@ induced maps of closed subspaces, with the squares `hr`, `hsq`, `hβ`, `hγ`.  I
 with `α^*` of the conormal map `c_β` of `β` is the conormal map `c_γ` of `γ` (`hA`), and
 `(p ≫ α)^*c_β` is an epimorphism, then the conormal map of `a'` is the inverse image of `A`
 followed by the conormal map of `φ`. -/
-theorem conormalMap_eq_of_epi_of_comp (P : ClosedSubspaces C S hS W.1)
-    (ZX : ClosedSubspaces C S hS X'.1) (ZY : ClosedSubspaces C S hS Y'.1)
-    (ZT : ClosedSubspaces C S hS T.1) (φ : W ⟶ X') (a' : W ⟶ Y') (pX' : X' ⟶ T)
+theorem conormalMap_eq_of_epi_of_comp (P : ClosedSubspaces C S hS W.obj)
+    (ZX : ClosedSubspaces C S hS X'.obj) (ZY : ClosedSubspaces C S hS Y'.obj)
+    (ZT : ClosedSubspaces C S hS T.obj) (φ : W ⟶ X') (a' : W ⟶ Y') (pX' : X' ⟶ T)
     (pY' : Y' ⟶ T) (hover : a' ≫ pY' = φ ≫ pX')
-    (p : (⟨P.1.toFunctor, P.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS))
+    (p : (⟨P.val.toFunctor, P.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS))
     (hr : subspaceInclusion C S hS W P ≫ φ = p ≫ subspaceInclusion C S hS X' ZX)
-    (α : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS))
-    (β : (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS))
-    (γ : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS))
+    (β : (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS))
+    (γ : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS))
     (hαβ : @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ α β = γ)
     (hβ : subspaceInclusion C S hS Y' ZY ≫ pY' = β ≫ subspaceInclusion C S hS T ZT)
     (hγ : subspaceInclusion C S hS X' ZX ≫ pX' = γ ≫ subspaceInclusion C S hS T ZT)
@@ -177,8 +178,8 @@ theorem conormalMap_eq_of_epi_of_comp (P : ClosedSubspaces C S hS W.1)
     (hA : conormalMap C S hS ZX ZT pX' γ hγ =
       (modulePullbackTriangle C S hS hαβ).hom.app (conormalModule C S hS T ZT) ≫
         (modulePullback C S hS α).map (conormalMap C S hS ZY ZT pY' β hβ) ≫ A)
-    (pa : (⟨P.1.toFunctor, P.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS))
+    (pa : (⟨P.val.toFunctor, P.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS))
     (hpa : @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ p α = pa)
     (hsq : subspaceInclusion C S hS W P ≫ a' = pa ≫ subspaceInclusion C S hS Y' ZY)
     (hep : Epi ((modulePullback C S hS pa).map (conormalMap C S hS ZY ZT pY' β hβ))) :
@@ -207,14 +208,14 @@ theorem conormalMap_eq_of_epi_of_comp (P : ClosedSubspaces C S hS W.1)
 /-- The comparison of inverse images indexed by the equation between the two spellings of a
 composite is the comparison of Stacks 03LU. -/
 theorem modulePullbackTriangle_hom_app_eq_compIso_inv_app {V U Z : AlgebraicSpaces C S hS}
-    (P : ClosedSubspaces C S hS V.1) (ZX : ClosedSubspaces C S hS U.1)
-    (ZY : ClosedSubspaces C S hS Z.1)
-    (p : (⟨P.1.toFunctor, P.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS))
-    (α : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS))
+    (P : ClosedSubspaces C S hS V.obj) (ZX : ClosedSubspaces C S hS U.obj)
+    (ZY : ClosedSubspaces C S hS Z.obj)
+    (p : (⟨P.val.toFunctor, P.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS))
     (hpa : @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ p α = p ≫ α)
-    (M : Modules.{u, u} C S hS ZY.1.toFunctor ZY.2.1) :
+    (M : Modules.{u, u} C S hS ZY.val.toFunctor ZY.property.1) :
     (modulePullbackTriangle C S hS hpa).hom.app M =
       (modulePullbackCompIso C S hS p α).inv.app M := by
   rw [modulePullbackTriangle_eq]
@@ -222,13 +223,13 @@ theorem modulePullbackTriangle_hom_app_eq_compIso_inv_app {V U Z : AlgebraicSpac
 
 /-- The hypothesis on `A` of `AlgebraicGeometry.Space.conormalMap_eq_of_epi_of_comp`, read from
 the spelling with the comparison of Stacks 03LU at the composite. -/
-theorem conormalMap_eq_triangle_of_compIso (ZX : ClosedSubspaces C S hS X'.1)
-    (ZY : ClosedSubspaces C S hS Y'.1) (ZT : ClosedSubspaces C S hS T.1)
+theorem conormalMap_eq_triangle_of_compIso (ZX : ClosedSubspaces C S hS X'.obj)
+    (ZY : ClosedSubspaces C S hS Y'.obj) (ZT : ClosedSubspaces C S hS T.obj)
     (pX' : X' ⟶ T) (pY' : Y' ⟶ T)
-    (α : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS))
-    (β : (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS))
+    (β : (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS))
     (hβ : subspaceInclusion C S hS Y' ZY ≫ pY' = β ≫ subspaceInclusion C S hS T ZT)
     (hγ : subspaceInclusion C S hS X' ZX ≫ pX' =
       @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ α β ≫ subspaceInclusion C S hS T ZT)
@@ -255,8 +256,10 @@ followed by `p^*A` and `cφ`.  The comparison `cp` is fixed by a heterogeneous e
 theorem conormalMap_eq_of_epi_of_spaces (Ps ZXs ZYs ZTs : AlgebraicSpaces C S hS)
     (p : Ps ⟶ ZXs) (α : ZXs ⟶ ZYs) (β : ZYs ⟶ ZTs) (γ : ZXs ⟶ ZTs) (pa : Ps ⟶ ZYs)
     (o : Ps ⟶ ZTs) (hαβ : α ≫ β = γ) (hpa : p ≫ α = pa) (hpb : pa ≫ β = o) (hpg : p ≫ γ = o)
-    (MT : Modules.{u, u} C S hS ZTs.1 ZTs.2) (MY : Modules.{u, u} C S hS ZYs.1 ZYs.2)
-    (MX : Modules.{u, u} C S hS ZXs.1 ZXs.2) (MP : Modules.{u, u} C S hS Ps.1 Ps.2)
+    (MT : Modules.{u, u} C S hS ZTs.obj ZTs.property) (MY : Modules.{u, u} C S hS ZYs.obj
+        ZYs.property)
+    (MX : Modules.{u, u} C S hS ZXs.obj ZXs.property) (MP : Modules.{u, u} C S hS Ps.obj
+        Ps.property)
     (A : (modulePullback C S hS α).obj MY ⟶ MX)
     (cβ : (modulePullback C S hS β).obj MT ⟶ MY) (cγ : (modulePullback C S hS γ).obj MT ⟶ MX)
     (ca : (modulePullback C S hS pa).obj MY ⟶ MP) (cφ : (modulePullback C S hS p).obj MX ⟶ MP)
@@ -283,13 +286,13 @@ theorem conormalMap_eq_of_epi_of_spaces (Ps ZXs ZYs ZTs : AlgebraicSpaces C S hS
 compatible with the canonical map of `γ = α ≫ β` (`hA`) and the inverse image along the
 restriction of `a'` of the canonical map of `β` is an epimorphism (`hep`), then every
 `a' : W ⟶ Y'` over the base whose square over `α` commutes induces `A`. -/
-theorem isConormalLiftAtSubspace_of_epi (ZX : ClosedSubspaces C S hS X'.1)
-    (ZY : ClosedSubspaces C S hS Y'.1) (ZT : ClosedSubspaces C S hS T.1)
+theorem isConormalLiftAtSubspace_of_epi (ZX : ClosedSubspaces C S hS X'.obj)
+    (ZY : ClosedSubspaces C S hS Y'.obj) (ZT : ClosedSubspaces C S hS T.obj)
     (φ : W ⟶ X') (a' : W ⟶ Y') (pX' : X' ⟶ T) (pY' : Y' ⟶ T) (hover : a' ≫ pY' = φ ≫ pX')
-    (α : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS))
-    (β : (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS))
+    (β : (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS))
     (hβ : subspaceInclusion C S hS Y' ZY ≫ pY' = β ≫ subspaceInclusion C S hS T ZT)
     (hγ : subspaceInclusion C S hS X' ZX ≫ pX' =
       @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ α β ≫ subspaceInclusion C S hS T ZT)
@@ -321,11 +324,12 @@ theorem isConormalLiftAtSubspace_of_epi (ZX : ClosedSubspaces C S hS X'.1)
         (preimageProjection C S hS φ ZX ≫ α) β ≫ subspaceInclusion C S hS T ZT := by
     rw [← hsq1, ← hover]
   refine ⟨hsq, conormalMap_eq_of_epi_of_spaces C S hS
-    (⟨(ZX.1.preimage φ.hom).toFunctor,
-      (isClosedSubspace_preimage C S hS φ.hom ZX.1 X'.2 W.2 ZX.2).1⟩ : AlgebraicSpaces C S hS)
-    (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS)
-    (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS)
-    (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS)
+    (⟨(ZX.val.preimage φ.hom).toFunctor,
+      (isClosedSubspace_preimage C S hS φ.hom ZX.val X'.property W.property
+          ZX.property).1⟩ : AlgebraicSpaces C S hS)
+    (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS)
+    (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS)
+    (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS)
     (preimageProjection C S hS φ ZX) α β _ (preimageProjection C S hS φ ZX ≫ α) _ rfl rfl rfl hpg
     (conormalModule C S hS T ZT) (conormalModule C S hS Y' ZY) (conormalModule C S hS X' ZX)
     (conormalModule C S hS W (preimageSubspace C S hS φ ZX)) A
@@ -340,21 +344,22 @@ theorem isConormalLiftAtSubspace_of_epi (ZX : ClosedSubspaces C S hS X'.1)
       (conormalModule C S hS Y' ZY)) HEq.rfl
     (conormalMap_comp_triangle_of_spaces C S hS a' pY' (preimageSubspace C S hS φ ZX) ZY ZT
       (preimageProjection C S hS φ ZX ≫ α) β hsq hβ _ hsq1
-      (⟨(ZX.1.preimage φ.hom).toFunctor,
-        (isClosedSubspace_preimage C S hS φ.hom ZX.1 X'.2 W.2 ZX.2).1⟩ : AlgebraicSpaces C S hS)
-      (⟨ZY.1.toFunctor, ZY.2.1⟩ : AlgebraicSpaces C S hS)
-      (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
+      (⟨(ZX.val.preimage φ.hom).toFunctor,
+        (isClosedSubspace_preimage C S hS φ.hom ZX.val X'.property W.property
+            ZX.property).1⟩ : AlgebraicSpaces C S hS)
+      (⟨ZY.val.toFunctor, ZY.property.1⟩ : AlgebraicSpaces C S hS)
+      (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
       (preimageProjection C S hS φ ZX ≫ α) β _ rfl _ _ _
       HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl)
     ((conormalMap_congr_upper C S hS (preimageSubspace C S hS φ ZX) ZT hover _ hsq1 hsq2).trans
       (conormalMap_comp_triangle_of_spaces C S hS φ pX' (preimageSubspace C S hS φ ZX) ZX ZT
         (preimageProjection C S hS φ ZX) (@CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ α β)
         (conormalEtaleRestrictionSquare C S hS φ ZX) hγ _ hsq2
-        (⟨(ZX.1.preimage φ.hom).toFunctor,
-          (isClosedSubspace_preimage C S hS φ.hom ZX.1 X'.2 W.2 ZX.2).1⟩ :
+        (⟨(ZX.val.preimage φ.hom).toFunctor,
+          (isClosedSubspace_preimage C S hS φ.hom ZX.val X'.property W.property ZX.property).1⟩ :
           AlgebraicSpaces C S hS)
-        (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS)
-        (⟨ZT.1.toFunctor, ZT.2.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
+        (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS)
+        (⟨ZT.val.toFunctor, ZT.property.1⟩ : AlgebraicSpaces C S hS) rfl rfl rfl
         (preimageProjection C S hS φ ZX) (@CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ α β)
         _ hpg _ _ _
         HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl))
@@ -368,11 +373,11 @@ and `A : α^*𝒞_{Y/Y'} ⟶ 𝒞_{ZX/X'}` composed with `α^*` of the canonical
 `h^*𝒞_{ZT/T} ⟶ 𝒞_{Y/Y'}` is the canonical map `(h ∘ α)^*𝒞_{ZT/T} ⟶ 𝒞_{ZX/X'}` of that square
 (`conormal`): "the composition `g^*𝒞_{Z/Z'} → a^*𝒞_{Y/Y'} → 𝒞_{X/X'}` has to be the canonical
 map induced by `g'`". -/
-structure IsCartesianConormalCompatible (ZX : ClosedSubspaces C S hS X'.1)
-    (ZT : ClosedSubspaces C S hS T.1) (pX' : X' ⟶ T) (pY' : Y' ⟶ T)
-    (α : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨(preimageSubspace C S hS pY' ZT).1.toFunctor,
-        (preimageSubspace C S hS pY' ZT).2.1⟩ : AlgebraicSpaces C S hS))
+structure IsCartesianConormalCompatible (ZX : ClosedSubspaces C S hS X'.obj)
+    (ZT : ClosedSubspaces C S hS T.obj) (pX' : X' ⟶ T) (pY' : Y' ⟶ T)
+    (α : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨(preimageSubspace C S hS pY' ZT).val.toFunctor,
+        (preimageSubspace C S hS pY' ZT).property.1⟩ : AlgebraicSpaces C S hS))
     (A : (modulePullback C S hS α).obj
         (conormalModule C S hS Y' (preimageSubspace C S hS pY' ZT)) ⟶
       conormalModule C S hS X' ZX) : Prop where
@@ -396,11 +401,11 @@ theorem cancel_iso_inv_epi_left {𝒞 : Type*} {_ : Category 𝒞} {P Q R N : �
 
 /-- **`A` is determined by `α`** ([Stacks, Tag 0CK7]): two maps compatible with the canonical
 map of the base thickening agree. -/
-theorem eq_of_isCartesianConormalCompatible (ZX : ClosedSubspaces C S hS X'.1)
-    (ZT : ClosedSubspaces C S hS T.1) (pX' : X' ⟶ T) (pY' : Y' ⟶ T)
-    (α : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨(preimageSubspace C S hS pY' ZT).1.toFunctor,
-        (preimageSubspace C S hS pY' ZT).2.1⟩ : AlgebraicSpaces C S hS))
+theorem eq_of_isCartesianConormalCompatible (ZX : ClosedSubspaces C S hS X'.obj)
+    (ZT : ClosedSubspaces C S hS T.obj) (pX' : X' ⟶ T) (pY' : Y' ⟶ T)
+    (α : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨(preimageSubspace C S hS pY' ZT).val.toFunctor,
+        (preimageSubspace C S hS pY' ZT).property.1⟩ : AlgebraicSpaces C S hS))
     (A₁ A₂ : (modulePullback C S hS α).obj
         (conormalModule C S hS Y' (preimageSubspace C S hS pY' ZT)) ⟶
       conormalModule C S hS X' ZX)
@@ -415,12 +420,12 @@ theorem eq_of_isCartesianConormalCompatible (ZX : ClosedSubspaces C S hS X'.1)
 `ZY` is the inverse image in `Y'` of a closed subspace `ZT` of the base, and `A` is compatible
 with the canonical map of the base thickening (`hA`).  Then every `a' : W ⟶ Y'` over the base
 whose square over `α` commutes induces `A`. -/
-theorem isConormalLiftAtSubspace_of_cartesian (ZX : ClosedSubspaces C S hS X'.1)
-    (ZT : ClosedSubspaces C S hS T.1) (pY' : Y' ⟶ T)
+theorem isConormalLiftAtSubspace_of_cartesian (ZX : ClosedSubspaces C S hS X'.obj)
+    (ZT : ClosedSubspaces C S hS T.obj) (pY' : Y' ⟶ T)
     (φ : W ⟶ X') (a' : W ⟶ Y') (pX' : X' ⟶ T) (hover : a' ≫ pY' = φ ≫ pX')
-    (α : (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨(preimageSubspace C S hS pY' ZT).1.toFunctor,
-        (preimageSubspace C S hS pY' ZT).2.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨ZX.val.toFunctor, ZX.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨(preimageSubspace C S hS pY' ZT).val.toFunctor,
+        (preimageSubspace C S hS pY' ZT).property.1⟩ : AlgebraicSpaces C S hS))
     (A : (modulePullback C S hS α).obj
         (conormalModule C S hS Y' (preimageSubspace C S hS pY' ZT)) ⟶
       conormalModule C S hS X' ZX)
@@ -443,9 +448,10 @@ section Cartesian
 attribute [local irreducible] modulePullback smallEtaleRingedSite structureSheaf
   smallEtaleRingedToposHom chartFunctor comparisonFunctor modulePullbackCompIso
 
-variable {X' Y' T : AlgebraicSpaces C S hS} {G : Subfunctor X'.obj} (K : ClosedSubspaces C S hS T.1)
+variable {X' Y' T : AlgebraicSpaces C S hS} {G : Subfunctor X'.obj} (K : ClosedSubspaces C S
+    hS T.obj)
   (hG : IsThickening C S hS X' G) (pX' : X' ⟶ T) (pY' : Y' ⟶ T)
-  (hH : IsThickening C S hS Y' (preimageSubspace C S hS pY' K).1)
+  (hH : IsThickening C S hS Y' (preimageSubspace C S hS pY' K).val)
   (a : IsThickening.space C S hS hG ⟶ IsThickening.space C S hS hH)
 
 /-- **The rule of 061A over a cartesian target.**  Let `Z ⊂ Z' = T` be a closed subspace and
@@ -456,7 +462,7 @@ the canonical map `g^*𝒞_{Z/Z'} ⟶ 𝒞_{X/X'}`), then condition (3) of 061A 
 of 061B is the rule `U' ↦ {a' : U' ⟶ Y' over Z' with a'|_U = a|_U}`. -/
 theorem conormalLiftSubfunctor_eq_liftSubfunctor_of_cartesian
     (A : (modulePullback C S hS a).obj
-        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).1, hH.1⟩) ⟶
+        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).val, hH.1⟩) ⟶
       conormalModule C S hS X' ⟨G, hG.1⟩)
     (hA : IsCartesianConormalCompatible C S hS ⟨G, hG.1⟩ K pX' pY' a A) :
     conormalLiftSubfunctor C S hS hG hH pX' pY' a A = liftSubfunctor C S hS hG hH pX' pY' a := by
@@ -471,7 +477,7 @@ the sheaf of lifts `U' ↦ {a' : U' ⟶ Y' over Z' with a'|_U = a|_U}` are the s
 the sheaf of [Stacks Project, Tag 061B]. -/
 def liftSubfunctorEquivOfCartesian
     (A : (modulePullback C S hS a).obj
-        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).1, hH.1⟩) ⟶
+        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).val, hH.1⟩) ⟶
       conormalModule C S hS X' ⟨G, hG.1⟩)
     (hA : IsCartesianConormalCompatible C S hS ⟨G, hG.1⟩ K pX' pY' a A)
     (U' : SpacesEtale C S hS X') :
@@ -485,11 +491,11 @@ lift. -/
 @[simp]
 theorem coe_liftSubfunctorEquivOfCartesian
     (A : (modulePullback C S hS a).obj
-        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).1, hH.1⟩) ⟶
+        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).val, hH.1⟩) ⟶
       conormalModule C S hS X' ⟨G, hG.1⟩)
     (hA : IsCartesianConormalCompatible C S hS ⟨G, hG.1⟩ K pX' pY' a A)
     (U' : SpacesEtale C S hS X') (s : (liftSubfunctor C S hS hG hH pX' pY' a).obj (op U')) :
-    (liftSubfunctorEquivOfCartesian C S hS K hG pX' pY' hH a A hA U' s).1 = s.1 :=
+    (liftSubfunctorEquivOfCartesian C S hS K hG pX' pY' hH a A hA U' s).val = s.val :=
   rfl
 
 /-- **`Ω_{Y/Z'} = Ω_{Y/Z}`** in the situation of [Stacks Project, Tag 0CK7]: the differentials of
@@ -499,11 +505,11 @@ immersion these are the differentials of the projection `h : Y ⟶ Z`
 (`AlgebraicGeometry.Space.sheafOfDifferentialsCompClosedImmersionIso`). -/
 def cartesianDifferentialsIso :
     sheafOfDifferentials C S hS
-        (subspaceInclusion C S hS Y' ⟨(preimageSubspace C S hS pY' K).1, hH.1⟩ ≫ pY') ≅
+        (subspaceInclusion C S hS Y' ⟨(preimageSubspace C S hS pY' K).val, hH.1⟩ ≫ pY') ≅
       sheafOfDifferentials C S hS (preimageProjection C S hS pY' K) :=
   eqToIso (congrArg (sheafOfDifferentials C S hS) (conormalEtaleRestrictionSquare C S hS pY' K)) ≪≫
     sheafOfDifferentialsCompClosedImmersionIso C S hS (preimageProjection C S hS pY' K)
-      (subspaceInclusion C S hS T K) K.2.2
+      (subspaceInclusion C S hS T K) K.property.2
 
 /-- **The group acting in [Stacks Project, Tag 0CK7] on the sections over `U'`**: the
 `𝒪_U`-linear maps `a|_U^*Ω_{Y/Z} ⟶ 𝒞_{U/U'}`, where `U` is the inverse image of `X` in `U'`,
@@ -540,7 +546,7 @@ theorem cartesianLiftActionHomMap_bijective (U' : SpacesEtale C S hS X') :
   exact Iso.hom_inv_id_assoc _ θ
 
 variable {hG hH} (hG₁ : IsFirstOrderThickening C S hS X' G)
-  (hH₁ : IsFirstOrderThickening C S hS Y' (preimageSubspace C S hS pY' K).1)
+  (hH₁ : IsFirstOrderThickening C S hS Y' (preimageSubspace C S hS pY' K).val)
 
 /-- **The action of [Stacks Project, Tag 0CK7].**  The sections over `U'` of the sheaf
 `SheafHom_{𝒪_X}(a^*Ω_{Y/Z}, 𝒞_{X/X'})` (read as maps `a|_U^*Ω_{Y/Z} ⟶ 𝒞_{U/U'}`) act on the
@@ -551,7 +557,7 @@ carried along `AlgebraicGeometry.Space.liftSubfunctorEquivOfCartesian`. -/
 @[instance_reducible]
 def cartesianLiftSheafAddAction
     (A : (modulePullback C S hS a).obj
-        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).1, hH.1⟩) ⟶
+        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).val, hH.1⟩) ⟶
       conormalModule C S hS X' ⟨G, hG.1⟩)
     (hA : IsCartesianConormalCompatible C S hS ⟨G, hG.1⟩ K pX' pY' a A)
     (U' : SpacesEtale C S hS X') :
@@ -566,22 +572,22 @@ def cartesianLiftSheafAddAction
 [Stacks Project, Tag 0CK6] used by Lemma 061C, at `θ` read through `Ω_{Y/Z'} = Ω_{Y/Z}`. -/
 theorem coe_cartesianLiftSheafAddAction_vadd
     (A : (modulePullback C S hS a).obj
-        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).1, hH.1⟩) ⟶
+        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).val, hH.1⟩) ⟶
       conormalModule C S hS X' ⟨G, hG.1⟩)
     (hA : IsCartesianConormalCompatible C S hS ⟨G, hG.1⟩ K pX' pY' a A)
     (U' : SpacesEtale C S hS X') (θ : cartesianLiftActionHom C S hS K hG pY' hH a U')
     (s : (liftSubfunctor C S hS hG hH pX' pY' a).obj (op U')) :
     letI := cartesianLiftSheafAddAction C S hS K pX' pY' a hG₁ hH₁ A hA U'
-    (θ +ᵥ s).1 = (conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U'
+    (θ +ᵥ s).val = (conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U'
         (cartesianLiftActionHomMap C S hS K hG pY' hH a U' θ)
-        (liftSubfunctorEquivOfCartesian C S hS K hG pX' pY' hH a A hA U' s)).1 :=
+        (liftSubfunctorEquivOfCartesian C S hS K hG pX' pY' hH a A hA U' s)).val :=
   rfl
 
 /-- **Simple transitivity of the action of [Stacks Project, Tag 0CK7]** over every object `U'`
 over which the sheaf of lifts has a section. -/
 theorem cartesianLiftSheafAddAction_bijective
     (A : (modulePullback C S hS a).obj
-        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).1, hH.1⟩) ⟶
+        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).val, hH.1⟩) ⟶
       conormalModule C S hS X' ⟨G, hG.1⟩)
     (hA : IsCartesianConormalCompatible C S hS ⟨G, hG.1⟩ K pX' pY' a A)
     (U' : SpacesEtale C S hS X') (s : (liftSubfunctor C S hS hG hH pX' pY' a).obj (op U')) :
@@ -611,11 +617,11 @@ by a, the sheaf of 061A is the rule U' ↦ {a' : U' → Y' over Z' with a'|_U = 
 SheafHom_{O_X}(a^*Ω_{Y/Z}, C_{X/X'}) acts on it (the action of 061C), simply transitively"]
 theorem liftSubfunctor_remark_of_cartesian
     (A : (modulePullback C S hS a).obj
-        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).1, hH.1⟩) ⟶
+        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).val, hH.1⟩) ⟶
       conormalModule C S hS X' ⟨G, hG.1⟩)
     (hA : IsCartesianConormalCompatible C S hS ⟨G, hG.1⟩ K pX' pY' a A) :
     (∀ A' : (modulePullback C S hS a).obj
-        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).1, hH.1⟩) ⟶
+        (conormalModule C S hS Y' ⟨(preimageSubspace C S hS pY' K).val, hH.1⟩) ⟶
       conormalModule C S hS X' ⟨G, hG.1⟩,
       IsCartesianConormalCompatible C S hS ⟨G, hG.1⟩ K pX' pY' a A' → A' = A) ∧
     conormalLiftSubfunctor C S hS hG hH pX' pY' a A = liftSubfunctor C S hS hG hH pX' pY' a ∧

@@ -124,7 +124,8 @@ def pullbackKoszulModuleIso :
       (Stacks.FundamentalGroup.pullbackDualSheafIso _ _
         (haveI := isFiniteLocallyFreeOfRank_one_of_isInvertible
           (bundleTwist (completionModule 𝒞))
-        AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ 1))
+        AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u}
+          _ 1))
 
 /-! ### `ξ'` away from the base change of the divisor at infinity -/
 
@@ -203,7 +204,7 @@ theorem projectiveBundleChernRelation_baseChange (m : ℤ) (β : chowGroup C sX'
         β) := by
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       ((Scheme.Modules.pullback g).obj 𝒞) :=
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ r
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ r
   have := flat_projectiveCompletionProj ((Scheme.Modules.pullback g).obj 𝒞) r
   have := locallyOfFiniteType_projectiveCompletionProj ((Scheme.Modules.pullback g).obj 𝒞) r
   obtain ⟨e, he, ⟨eT⟩⟩ := GenuineChern.bundleBaseChangeHolds g (completionModule 𝒞)

@@ -262,7 +262,7 @@ theorem res_complexRankClass_eq_zsmul_one {Y' : Scheme.{u}} {sY' : Y' ⟶ C.S}
     res_complexRankClass_complexRankLocus, map_zsmul, map_one, map_zsmul, map_one]
   rcases (h ⁻¹ᵁ complexRankLocus hP ρ.down : Set Y').eq_empty_or_nonempty with he | hne
   · have : IsEmpty (h ⁻¹ᵁ complexRankLoci hP ρ).toScheme :=
-      ⟨fun y ↦ (Set.eq_empty_iff_forall_notMem.1 he) y.1 y.2⟩
+      ⟨fun y ↦ (Set.eq_empty_iff_forall_notMem.1 he) y.val y.property⟩
     exact (TotalChowClass.subsingleton_of_isEmpty _).elim _ _
   · rw [hm ρ.down hne]
 

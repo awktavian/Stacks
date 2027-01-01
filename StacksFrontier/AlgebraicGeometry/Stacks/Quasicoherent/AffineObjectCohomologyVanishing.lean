@@ -117,10 +117,10 @@ schemes. -/
 def affineFppfCoverings (x : 𝒳) :
     Set { E : PreZeroHypercover.{u} x //
       E.sieve₀ ∈ BigFppfOver.associatedTopology B S hS p .fppf x } :=
-  { E | IsAffine (schemeOf B S hS p x) ∧ Finite E.1.I₀ ∧
-      (∀ i, IsAffine (schemeOf B S hS p (E.1.X i))) ∧
-      Presieve.ofArrows (fun i => schemeOf B S hS p (E.1.X i))
-        (fun i => (p ⋙ BigFppfOver.toScheme B S hS).map (E.1.f i)) ∈
+  { E | IsAffine (schemeOf B S hS p x) ∧ Finite E.val.I₀ ∧
+      (∀ i, IsAffine (schemeOf B S hS p (E.val.X i))) ∧
+      Presieve.ofArrows (fun i => schemeOf B S hS p (E.val.X i))
+        (fun i => (p ⋙ BigFppfOver.toScheme B S hS).map (E.val.f i)) ∈
       Scheme.fppfPrecoverage (schemeOf B S hS p x) }
 
 omit [HasSheafify (BigFppfOver.associatedTopology B S hS p .fppf) AddCommGrpCat.{u}]
@@ -131,8 +131,8 @@ omit [HasSheafify (BigFppfOver.associatedTopology B S hS p .fppf) AddCommGrpCat.
 private theorem flat_map_of_mem_affineFppfCoverings {x : 𝒳}
     {E : { E : PreZeroHypercover.{u} x //
       E.sieve₀ ∈ BigFppfOver.associatedTopology B S hS p .fppf x }}
-    (hE : E ∈ affineFppfCoverings B S hS p x) (i : E.1.I₀) :
-    Flat ((p ⋙ BigFppfOver.toScheme B S hS).map (E.1.f i)) := by
+    (hE : E ∈ affineFppfCoverings B S hS p x) (i : E.val.I₀) :
+    Flat ((p ⋙ BigFppfOver.toScheme B S hS).map (E.val.f i)) := by
   obtain ⟨-, -, -, hfppf⟩ := hE
   unfold Scheme.fppfPrecoverage at hfppf
   exact (((Scheme.ofArrows_mem_precoverage_iff _).1 hfppf).2 i).1
@@ -148,7 +148,7 @@ theorem exists_affineFppfCoverings_le {x : 𝒳} (hx : IsAffine (schemeOf B S hS
     (R : Sieve x) (hR : R ∈ BigFppfOver.associatedTopology B S hS p .fppf x) :
     ∃ E : { E : PreZeroHypercover.{u} x //
         E.sieve₀ ∈ BigFppfOver.associatedTopology B S hS p .fppf x },
-      E ∈ affineFppfCoverings B S hS p x ∧ E.1.sieve₀ ≤ R := by
+      E ∈ affineFppfCoverings B S hS p x ∧ E.val.sieve₀ ≤ R := by
   obtain ⟨n, z, φ, haff, hmem, hcov, hfppf⟩ :=
     exists_finite_affine_fppf_ofArrows_le B S hS p hp hx hR
   let E : PreZeroHypercover.{u} x := ⟨ULift (Fin n), fun i => z i.down, fun i => φ i.down⟩
@@ -181,10 +181,10 @@ theorem isZero_sheafCohomology_of_isAffine
     (affineFppfCoverings B S hS p) (fun E _ q i => inferInstance) ?_
     (fun y hy R hR => exists_affineFppfCoverings_le B S hS p hp hy R hR) _ ?_ x hx n hn
   · intro y E hE
-    exact ⟨hE.1, hE.2.2.1, fun q i => (isAffine_prop_piObj B S hS p hp @Flat hE.1 E.1 hE.2.2.1
+    exact ⟨hE.1, hE.2.2.1, fun q i => (isAffine_prop_piObj B S hS p hp @Flat hE.1 E.val hE.2.2.1
       (flat_map_of_mem_affineFppfCoverings B S hS p hE) q i).1⟩
   · intro y E hE q hq
-    exact isZero_cechCohomology_succ_of_tensorToSections B S hS p hp @Flat hE.1 E.1 hE.2.1
+    exact isZero_cechCohomology_succ_of_tensorToSections B S hS p hp @Flat hE.1 E.val hE.2.1
       hE.2.2.1 hE.2.2.2 (flat_map_of_mem_affineFppfCoverings B S hS p hE) _
       (abelianPresheaf B S hS p hp .fppf F) (tensorToSections B S hS p hp .fppf y F)
       (hF y hE.1) q hq

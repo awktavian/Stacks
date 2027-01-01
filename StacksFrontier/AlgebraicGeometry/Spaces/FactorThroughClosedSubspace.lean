@@ -176,14 +176,14 @@ contained in the kernel of `k`.
 This is the formula `Z(T) = {h : T ⟶ X ∣ h^*𝓘 ⟶ 𝒪_T` is zero`}` of Stacks 03MB, read on a
 chart. -/
 theorem mem_obj_iff_ker_le (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1)
-    {a : BigFppfOver B S hS} (k : a ⟶ U.1.left) :
-    U.1.hom.app (op a) k ∈ Z.1.obj (op a) ↔
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).ker ≤
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    {a : BigFppfOver B S hS} (k : a ⟶ U.obj.left) :
+    U.obj.hom.app (op a) k ∈ Z.val.obj (op a) ↔
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).ker ≤
         ((BigFppfOver.toScheme B S hS).map k).ker := by
-  rw [mem_obj_iff_exists_comp B S hS Z.1 (Z.2.2.rep.isPullback U.1.hom) (op a) k]
+  rw [mem_obj_iff_exists_comp B S hS Z.val (Z.property.2.rep.isPullback U.obj.hom) (op a) k]
   refine ⟨?_, exists_comp_eq_of_ker_le B S hS _ _
-    (Z.2.2.property U.1.hom _ _ (Z.2.2.rep.isPullback U.1.hom))⟩
+    (Z.property.2.property U.obj.hom _ _ (Z.property.2.rep.isPullback U.obj.hom))⟩
   rintro ⟨ψ, rfl⟩
   rw [Functor.map_comp]
   exact Scheme.Hom.le_ker_comp _ _
@@ -193,15 +193,15 @@ scheme chart `U` of `X`, the point `k ≫ (U ⟶ X)` of `X` over `a` lies in the
 `Z` precisely when `AlgebraicGeometry.Space.definingIdealAt` of `Z` at `U` is killed by
 pullback of regular functions along `k`. -/
 theorem mem_obj_iff_definingIdealAt_le (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)]
-    {a : BigFppfOver B S hS} (k : a ⟶ U.1.left) :
-    U.1.hom.app (op a) k ∈ Z.1.obj (op a) ↔
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)]
+    {a : BigFppfOver B S hS} (k : a ⟶ U.obj.left) :
+    U.obj.hom.app (op a) k ∈ Z.val.obj (op a) ↔
       definingIdealAt B S hS X Z (op U) ≤
         RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom := by
   have : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)) :=
-    Z.2.2.property U.1.hom _ _ (Z.2.2.rep.isPullback U.1.hom)
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)) :=
+    Z.property.2.property U.obj.hom _ _ (Z.property.2.rep.isPullback U.obj.hom)
   rw [mem_obj_iff_ker_le, Scheme.ker_le_ker_iff_of_isAffine, definingIdealAt_eq_ker,
     Scheme.Γ_map_op, Scheme.Γ_map_op]
   rfl
@@ -253,46 +253,46 @@ theorem yonedaEquiv_yoneda_map_comp {a c : BigFppfOver B S hS}
 `Z ⊆ X` vanishes on every chart after pullback along `h : Y ⟶ X`, then every point of `Y` maps
 into `Z`. -/
 private theorem range_le_of_forall_ker_le
-    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) (h : Y ⟶ X)
-    (hker : ∀ (U : SmallEtale B S hS X.1) (a : BigFppfOver B S hS) (k : a ⟶ U.1.left)
-      (y : yoneda.obj a ⟶ Y.1), yoneda.map k ≫ U.1.hom = y ≫ h.hom →
-        ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).ker ≤
+    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) (h : Y ⟶ X)
+    (hker : ∀ (U : SmallEtale B S hS X.obj) (a : BigFppfOver B S hS) (k : a ⟶ U.obj.left)
+      (y : yoneda.obj a ⟶ Y.obj), yoneda.map k ≫ U.obj.hom = y ≫ h.hom →
+        ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).ker ≤
           ((BigFppfOver.toScheme B S hS).map k).ker) :
-    Subfunctor.range h.hom ≤ Z.1 := by
+    Subfunctor.range h.hom ≤ Z.val := by
   rintro T _ ⟨x₀, rfl⟩
-  obtain ⟨UX, f, hfS, hfE⟩ := X.2.exists_atlas
-  set U : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk f, hfE⟩
-  set τ : yoneda.obj T.unop ⟶ X.1 := yonedaEquiv.symm (h.hom.app T x₀) with hτ
+  obtain ⟨UX, f, hfS, hfE⟩ := X.property.exists_atlas
+  set U : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk f, hfE⟩
+  set τ : yoneda.obj T.unop ⟶ X.obj := yonedaEquiv.symm (h.hom.app T x₀) with hτ
   have hτ' : τ = yonedaEquiv.symm x₀ ≫ h.hom := by
     rw [hτ]
     exact yonedaEquiv.injective (by rw [yonedaEquiv_comp, Equiv.apply_symm_apply,
       Equiv.apply_symm_apply])
-  refine mem_obj_of_surjective_etale B S hS X.2.isSheaf Z.1 Z.2.1.isSheaf
+  refine mem_obj_of_surjective_etale B S hS X.property.isSheaf Z.val Z.property.1.isSheaf
     (hfE.rep.snd τ) (hfS.property_snd τ) (hfE.property_snd τ) _ ?_
   have hw : yoneda.map (hfE.rep.fst' τ) ≫ f = yoneda.map (hfE.rep.snd τ) ≫ τ := by
     rw [hfE.rep.map_fst' τ]
     exact hfE.rep.w τ
-  have hval : X.1.map (hfE.rep.snd τ).op (h.hom.app T x₀) =
-      U.1.hom.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) := by
-    rw [show U.1.hom = f from rfl,
+  have hval : X.obj.map (hfE.rep.snd τ).op (h.hom.app T x₀) =
+      U.obj.hom.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) := by
+    rw [show U.obj.hom = f from rfl,
       ← yonedaEquiv_yoneda_map_comp B S hS f (hfE.rep.fst' τ), hw,
       ← yonedaEquiv_naturality, hτ, Equiv.apply_symm_apply]
   rw [hval, mem_obj_iff_ker_le]
   exact hker U _ (hfE.rep.fst' τ) (yoneda.map (hfE.rep.snd τ) ≫ yonedaEquiv.symm x₀)
-    (by rw [show U.1.hom = f from rfl, hw, hτ', Category.assoc])
+    (by rw [show U.obj.hom = f from rfl, hw, hτ', Category.assoc])
 
 /-- If `h : Y ⟶ X` factors through the closed subspace `Z`, a point of `Y` whose image in `X`
 factors through a chart `U` by `k` has `k` factoring through the cartesian projection
 `Z ×_X U ⟶ U`. -/
 private theorem exists_comp_snd_eq_of_comp_eq
-    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) (h : Y ⟶ X)
-    (g : Y ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (hg : g ≫ ObjectProperty.homMk Z.1.ι = h)
-    (U : SmallEtale B S hS X.1) {a : BigFppfOver B S hS} (k : a ⟶ U.1.left)
-    (y : yoneda.obj a ⟶ Y.1) (hy : yoneda.map k ≫ U.1.hom = y ≫ h.hom) :
-    ∃ ψ : a ⟶ Z.2.2.rep.pullback U.1.hom, ψ ≫ Z.2.2.rep.snd U.1.hom = k :=
-  ⟨_, Z.2.2.rep.lift_snd (g := U.1.hom) (y ≫ g.hom) k (by
-    rw [Category.assoc, show g.hom ≫ Z.1.ι = h.hom from congrArg InducedCategory.Hom.hom hg, hy])⟩
+    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) (h : Y ⟶ X)
+    (g : Y ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (hg : g ≫ ObjectProperty.homMk Z.val.ι = h)
+    (U : SmallEtale B S hS X.obj) {a : BigFppfOver B S hS} (k : a ⟶ U.obj.left)
+    (y : yoneda.obj a ⟶ Y.obj) (hy : yoneda.map k ≫ U.obj.hom = y ≫ h.hom) :
+    ∃ ψ : a ⟶ Z.property.2.rep.pullback U.obj.hom, ψ ≫ Z.property.2.rep.snd U.obj.hom = k :=
+  ⟨_, Z.property.2.rep.lift_snd (g := U.obj.hom) (y ≫ g.hom) k (by
+    rw [Category.assoc, show g.hom ≫ Z.val.ι = h.hom from congrArg InducedCategory.Hom.hom hg, hy])⟩
 
 /-- **The factorization criterion of Stacks 03MB, chart by chart.** A morphism `h : Y ⟶ X` of
 algebraic spaces over `S` factors through a closed subspace `Z ⊆ X` exactly when the defining ideal
@@ -308,12 +308,12 @@ of a scheme chart of `X`, where the inclusion of ideal sheaves produces the requ
 factorization of the chart through `Z ×_X U`. -/
 @[ega "I 4.4.6"]
 theorem exists_comp_eq_iff_forall_ker_le
-    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) (h : Y ⟶ X) :
-    (∃ g : Y ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS),
-        g ≫ ObjectProperty.homMk Z.1.ι = h) ↔
-      ∀ (U : SmallEtale B S hS X.1) (a : BigFppfOver B S hS) (k : a ⟶ U.1.left)
-        (y : yoneda.obj a ⟶ Y.1), yoneda.map k ≫ U.1.hom = y ≫ h.hom →
-          ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).ker ≤
+    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) (h : Y ⟶ X) :
+    (∃ g : Y ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS),
+        g ≫ ObjectProperty.homMk Z.val.ι = h) ↔
+      ∀ (U : SmallEtale B S hS X.obj) (a : BigFppfOver B S hS) (k : a ⟶ U.obj.left)
+        (y : yoneda.obj a ⟶ Y.obj), yoneda.map k ≫ U.obj.hom = y ≫ h.hom →
+          ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).ker ≤
             ((BigFppfOver.toScheme B S hS).map k).ker := by
   constructor
   · rintro ⟨g, hg⟩ U a k y hy
@@ -330,11 +330,11 @@ through the closed subspace `Z`, then on every étale scheme chart `U` of `X` �
 the defining ideal of `Z` at `U` is killed by pullback of regular functions to any point of
 `Y` whose image in `X` factors through `U`. -/
 theorem definingIdealAt_le_ker_of_comp_eq
-    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) (h : Y ⟶ X)
-    (g : Y ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (hg : g ≫ ObjectProperty.homMk Z.1.ι = h)
-    (U : SmallEtale B S hS X.1) {a : BigFppfOver B S hS} (k : a ⟶ U.1.left)
-    (y : yoneda.obj a ⟶ Y.1) (hy : yoneda.map k ≫ U.1.hom = y ≫ h.hom) :
+    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) (h : Y ⟶ X)
+    (g : Y ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (hg : g ≫ ObjectProperty.homMk Z.val.ι = h)
+    (U : SmallEtale B S hS X.obj) {a : BigFppfOver B S hS} (k : a ⟶ U.obj.left)
+    (y : yoneda.obj a ⟶ Y.obj) (hy : yoneda.map k ≫ U.obj.hom = y ≫ h.hom) :
     definingIdealAt B S hS X Z (op U) ≤
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom := by
   obtain ⟨ψ, rfl⟩ := exists_comp_snd_eq_of_comp_eq B S hS X Y Z h g hg U k y hy

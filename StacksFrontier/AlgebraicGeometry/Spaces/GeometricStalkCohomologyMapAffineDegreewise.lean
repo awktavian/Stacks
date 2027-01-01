@@ -22,6 +22,14 @@ module-level identification `AlgebraicGeometry.Space.representedAffineStalkPathL
   degreewise action of the identification through the stalk ring maps.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedStalkFunctor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_representedStalkFunctor
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedStalkFunctor
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -29,11 +37,6 @@ open CategoryTheory CategoryTheory.Limits
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -179,14 +182,29 @@ namespace AlgebraicGeometry.Space
 section
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable {X' X : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (x' : GeometricPoint B S hS X'.1)
+variable {X' X : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (x' : GeometricPoint B S hS X'.obj)
 
 /-- The degree-`n` component of the inverse of Stacks 05V5 for complexes. -/
 theorem pullbackStalkComplexNatIso_inv_app_f (K) (n : ℤ) :
     ((pullbackStalkComplexNatIso g' x').inv.app K).f n =
-      (pullbackStalkFunctorIso g' x').inv.app (K.X n) :=
-  Stacks.Generic.mapHomologicalComplexCompIso_trans_symm_inv_app_f_of_eq
-    (pullbackStalkComplexNatIso.eq_1 g' x') K n
+      (pullbackStalkFunctorIso g' x').inv.app (K.X n) := by
+  have := Stacks.instAdditiveSheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.obj x'
+      X'.property)
+    (smallEtaleRingedTopos B S hS X').O
+  have := Stacks.instAdditiveSheafModuleFiberOfCommRing
+    (etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property) (smallEtaleRingedTopos B
+        S hS X).O
+  have := pullbackModules_smallEtale_additive g'
+  have := (ModuleCat.extendRestrictScalarsAdj
+    (smallEtaleStalkPullbackRingMap B S hS g' x')).left_adjoint_additive
+  have : (Stacks.sheafModuleFiberOfCommRing
+      (etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property)
+      (smallEtaleRingedTopos B S hS X).O ⋙
+    ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS g' x')).Additive :=
+    inferInstance
+  apply Stacks.Generic.mapHomologicalComplexCompIso_trans_symm_inv_app_f_of_eq
+    (pullbackStalkComplexNatIso.eq_1 g' x')
+  all_goals assumption
 
 end
 
@@ -201,9 +219,17 @@ variable {U' U : BigFppfOver B S hS}
 /-- The degree-`n` component of the degreewise pullback of associated modules. -/
 theorem representedAffineComplexPullbackIso_hom_app_f (K) (n : ℤ) :
     ((representedAffineComplexPullbackIso B S hS g).hom.app K).f n =
-      (representedAffineAssociatedPullbackIso B S hS g).hom.app (K.X n) :=
-  Stacks.Generic.mapHomologicalComplexCompIso_trans_symm_hom_app_f_of_eq
-    (representedAffineComplexPullbackIso.eq_1 B S hS g) K n
+      (representedAffineAssociatedPullbackIso B S hS g).hom.app (K.X n) := by
+  have := pullbackModules_smallEtale_additive (representedSpaceMap B S hS g)
+  have := additive_representedAffineAssociated B S hS U
+  have := additive_representedAffineAssociated B S hS U'
+  have := (ModuleCat.extendRestrictScalarsAdj
+    (representedAffineCommRingCatHom B S hS g).hom).left_adjoint_additive
+  have : (ModuleCat.extendScalars.{u, u, u} (representedAffineCommRingCatHom B S hS g).hom ⋙
+      representedAffineAssociated B S hS U').Additive := inferInstance
+  apply Stacks.Generic.mapHomologicalComplexCompIso_trans_symm_hom_app_f_of_eq
+    (representedAffineComplexPullbackIso.eq_1 B S hS g)
+  all_goals assumption
 
 end
 

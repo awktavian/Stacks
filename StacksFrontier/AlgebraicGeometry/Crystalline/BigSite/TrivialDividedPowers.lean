@@ -102,10 +102,10 @@ sheaf is contained in the kernel of the map on sections; the conclusion then fol
 sheaf axiom on the source. -/
 theorem Scheme.Hom.app_eq_zero_of_mem_of_le_ker {X Y : Scheme.{u}} (i : Y ⟶ X)
     (N : (SheafOfModules.unit X.ringCatSheaf).Submodule)
-    (hN : ∀ U : X.affineOpens, N.obj (op U.1) ≤ i.ker.ideal U)
+    (hN : ∀ U : X.affineOpens, N.obj (op U.val) ≤ i.ker.ideal U)
     (V : X.Opens) (s : Γ(X, V)) (hs : s ∈ N.obj (op V)) : i.app V s = 0 := by
   choose W hW hxW hWV using fun x : V ↦
-    Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := V) (x := x.1) x.2
+    Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := V) (x := x.val) x.property
   refine TopCat.Sheaf.eq_of_locally_eq' Y.sheaf (fun x : V ↦ i ⁻¹ᵁ W x) (i ⁻¹ᵁ V)
     (fun x ↦ (Opens.map i.base).map (homOfLE (hWV x))) (fun z hz ↦ ?_) (i.app V s) 0 fun x ↦ ?_
   · exact Opens.mem_iSup.2 ⟨⟨i.base z, hz⟩, hxW ⟨i.base z, hz⟩⟩

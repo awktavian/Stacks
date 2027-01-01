@@ -143,7 +143,7 @@ theorem isOpen_setOf_exists_model (s : σ) :
   · have : IsOpenImmersion T.hom := inferInstanceAs (IsOpenImmersion U.ι)
     exact T.hom.isOpenEmbedding.isOpenMap _ V.isOpen
   · obtain ⟨p, hp⟩ : Y.hom y ∈ Set.range T.hom := by
-      show Y.hom y ∈ Set.range U.ι
+      change Y.hom y ∈ Set.range U.ι
       rw [Scheme.Opens.range_ι]
       exact hxU
     obtain ⟨k, e, rfl⟩ := hsurj p
@@ -310,11 +310,11 @@ theorem exists_uniform_constantComplex_representation_of_connectedSpace [Connect
   let σ := {P : CochainComplex A ℤ // ∃ a b : ℤ, (∀ n, n ∉ Set.Icc a b → IsZero (P.X n)) ∧
     ∀ n, ModuleCat.isFG R (P.X n)}
   let Rel : σ → σ → Prop := fun P Q =>
-    Nonempty (DerivedCategory.Q.obj P.1 ≅ DerivedCategory.Q.obj Q.1)
+    Nonempty (DerivedCategory.Q.obj P.val ≅ DerivedCategory.Q.obj Q.val)
   let Model : X.ProEt → σ → Prop := fun W P => Nonempty (DerivedCategory.Q.obj
     (((J.overPullback A W).mapHomologicalComplex (ComplexShape.up ℤ)).obj T) ≅
       DerivedCategory.Q.obj
-        (((constantSheaf (J.over W) A).mapHomologicalComplex (ComplexShape.up ℤ)).obj P.1))
+        (((constantSheaf (J.over W) A).mapHomologicalComplex (ComplexShape.up ℤ)).obj P.val))
   have hRel : Equivalence Rel :=
     ⟨fun _ => ⟨Iso.refl _⟩, fun ⟨e⟩ => ⟨e.symm⟩, fun ⟨e⟩ ⟨e'⟩ => ⟨e ≪≫ e'⟩⟩
   have hres : ∀ ⦃Y Y' : X.ProEt⦄ (_ : Y' ⟶ Y) ⦃s : σ⦄, Model Y s → Model Y' s :=
@@ -322,7 +322,7 @@ theorem exists_uniform_constantComplex_representation_of_connectedSpace [Connect
   have huniq : ∀ (Y : X.ProEt) (_ : Y.left) ⦃s t : σ⦄, Model Y s → Model Y t → Rel s t := by
     intro Y y s t ⟨es⟩ ⟨et⟩
     obtain ⟨p, ⟨x⟩⟩ := exists_point_nonempty_fiber_obj.{u, v} y
-    exact Stacks.ConstantSheaf.exists_iso_of_constantComplexModels_of_point' J R p x x T s.1 t.1
+    exact Stacks.ConstantSheaf.exists_iso_of_constantComplexModels_of_point' J R p x x T s.val t.val
       es et
   have hloc : ∀ U : X.ProEt, ∃ S ∈ ProEt.topology X U,
       ∀ ⦃W : X.ProEt⦄ ⦃g : W ⟶ U⦄, S g → ∃ s, Model W s := by
@@ -333,11 +333,11 @@ theorem exists_uniform_constantComplex_representation_of_connectedSpace [Connect
     obtain ⟨P, a', b', hPv, hPfg, hP⟩ := hmodel i
     exact ⟨⟨P, a', b', hPv, hPfg⟩, hres a hP⟩
   obtain ⟨s₀, hs₀⟩ := exists_forall_related_of_connectedSpace hRel hres huniq hloc
-  obtain ⟨a, b, hP₀v, hP₀fg⟩ := s₀.2
-  refine ⟨T, e, s₀.1, a, b, hP₀v, hP₀fg, fun U => ?_⟩
+  obtain ⟨a, b, hP₀v, hP₀fg⟩ := s₀.property
+  refine ⟨T, e, s₀.val, a, b, hP₀v, hP₀fg, fun U => ?_⟩
   obtain ⟨S, hS, hSm⟩ := hloc U
   let ι := Σ W : X.ProEt, {g : W ⟶ U // Nonempty W.left ∧ Model W s₀}
-  refine ⟨ι, fun j => j.1, fun j => j.2.1, ?_, fun j => j.2.2⟩
+  refine ⟨ι, fun j => j.1, fun j => j.2.val, ?_, fun j => j.2.property⟩
   refine J.transitive hS _ fun W g hg => ?_
   rcases isEmpty_or_nonempty W.left with hW | hW
   · exact J.superset_covering bot_le (bot_mem_topology_of_isEmpty W hW)
@@ -351,10 +351,10 @@ theorem exists_uniform_constantComplex_representation_of_connectedSpace [Connect
       have : PreservesFiniteColimits (constantSheaf (J.over W) A) := by
         unfold constantSheaf; infer_instance
       obtain ⟨e₁⟩ := hs
-      exact ⟨e₁ ≪≫ ((constantSheaf (J.over W) A).mapDerivedCategoryFactors.app s.1).symm ≪≫
+      exact ⟨e₁ ≪≫ ((constantSheaf (J.over W) A).mapDerivedCategoryFactors.app s.val).symm ≪≫
         (constantSheaf (J.over W) A).mapDerivedCategory.mapIso es ≪≫
-          (constantSheaf (J.over W) A).mapDerivedCategoryFactors.app s₀.1⟩
-    have hmem : Sieve.ofArrows (fun j : ι => j.1) (fun j => j.2.1) g :=
+          (constantSheaf (J.over W) A).mapDerivedCategoryFactors.app s₀.val⟩
+    have hmem : Sieve.ofArrows (fun j : ι => j.1) (fun j => j.2.val) g :=
       Sieve.ofArrows_mk _ _ (⟨W, g, ⟨w⟩, hW₀⟩ : ι)
     rw [Sieve.pullback_eq_top_of_mem _ hmem]
     exact J.top_mem W

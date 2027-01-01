@@ -39,7 +39,7 @@ omit [FiniteDimensional K V] in
 theorem pow_apply_mem_ker_of_mem_ker_pow_succ (m : ℕ) {v : V} (hv : v ∈ ker (s ^ (m + 1))) :
     (s ^ m) v ∈ ker s := by
   rw [mem_ker] at hv ⊢
-  rwa [← Module.End.mul_apply, ← pow_succ']
+  rwa [← mul_apply_eq_comp, ← pow_succ']
 
 /-- **The dimension of `ker s^{m+1}` exceeds that of `ker sᵐ` by at most `dim ker s`.** -/
 theorem finrank_ker_pow_succ_le (m : ℕ) :
@@ -49,7 +49,7 @@ theorem finrank_ker_pow_succ_le (m : ℕ) :
     (s ^ m).restrict fun _ hv => pow_apply_mem_ker_of_mem_ker_pow_succ s m hv
   have hker : Module.finrank K (ker g) ≤ Module.finrank K (ker (s ^ m)) := by
     let h : ker g →ₗ[K] ker (s ^ m) :=
-      { toFun := fun w => ⟨w.1.1, mem_ker.mpr (congrArg Subtype.val (mem_ker.mp w.2))⟩
+      { toFun := fun w => ⟨w.val.val, mem_ker.mpr (congrArg Subtype.val (mem_ker.mp w.property))⟩
         map_add' := fun a b => rfl
         map_smul' := fun c a => rfl }
     exact LinearMap.finrank_le_finrank_of_injective (f := h)
@@ -94,7 +94,7 @@ theorem range_pow_eq_ker_pow_of_finrank_ker_eq_one
     range (s ^ (Module.finrank K V - m)) = ker (s ^ m) := by
   have hle : range (s ^ (Module.finrank K V - m)) ≤ ker (s ^ m) := by
     rintro _ ⟨v, rfl⟩
-    rw [mem_ker, ← Module.End.mul_apply, ← pow_add, Nat.add_sub_cancel' hm, hs, zero_apply]
+    rw [mem_ker, ← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' hm, hs, LinearMap.zero_apply]
   refine Submodule.eq_of_le_of_finrank_eq hle ?_
   have h₁ := LinearMap.finrank_range_add_finrank_ker (s ^ (Module.finrank K V - m))
   rw [finrank_ker_pow_eq_of_finrank_ker_eq_one hs h1 (Nat.sub_le _ _)] at h₁
@@ -110,7 +110,7 @@ theorem exists_apply_eq_of_pow_apply_eq_zero_of_finrank_ker_eq_one
     (range_pow_eq_ker_pow_of_finrank_ker_eq_one hs h1 hj.le).ge (mem_ker.mpr hx)
   obtain ⟨m, hm⟩ : ∃ m, Module.finrank K V - j = m + 1 := ⟨Module.finrank K V - j - 1, by omega⟩
   refine ⟨(s ^ m) y, ?_⟩
-  rw [hm, pow_succ', Module.End.mul_apply]
+  rw [hm, pow_succ', mul_apply_eq_comp]
 
 end Module.End
 

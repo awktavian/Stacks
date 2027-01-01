@@ -42,6 +42,9 @@ last vertices of an fppf hypercovering are fppf coverings (Stacks 0DER).
 * [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_toSpacesEtaleModules
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -49,9 +52,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.Space
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 open Stacks.Cohomology.DerivedPullbackOfToposHom Stacks.CategoryTheory.Hypercovering
 
@@ -69,7 +69,7 @@ theorem isSpacesEtaleQuasicoherentComplex_smallEtaleSpacesEtaleDerivedFunctor_ob
     IsSpacesEtaleQuasicoherentComplex B S hS X
         ((smallEtaleSpacesEtaleDerivedFunctor B S hS X).obj K) ↔
       IsSmallEtaleQuasicoherentComplex B S hS X K := by
-  let : HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2) := HasDerivedCategory.standard _
+  let : HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property) := HasDerivedCategory.standard _
   let : HasDerivedCategory (SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedTopos B S hS X).O)) :=
     HasDerivedCategory.standard _
@@ -78,7 +78,7 @@ theorem isSpacesEtaleQuasicoherentComplex_smallEtaleSpacesEtaleDerivedFunctor_ob
   exact DerivedCategoryB.derivedCategoryB_mapDerivedCategory_obj_iff
     (toSpacesEtaleRingedToposModules B S hS X)
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u + 1, u + 1, u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedTopos B S hS X).O))
     (fun M => ⟨fun hM => by

@@ -38,7 +38,7 @@ quasi-coherent module `F` is a colimit cocone, provided those submodules cover `
 provided their supremum in `Subobject F` is the top subobject. -/
 def isColimit_finiteTypeQuasicoherentSubobjectCocone_of_iSup_eq_top
     {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
-    (hiSup : (⨆ G : FiniteTypeQuasicoherentSubobject F, G.1) = ⊤) :
+    (hiSup : (⨆ G : FiniteTypeQuasicoherentSubobject F, G.obj) = ⊤) :
     IsColimit (finiteTypeQuasicoherentSubobjectCocone F) := by
   classical
   let P := finiteTypeQuasicoherentSubobjectProperty F
@@ -57,14 +57,14 @@ def isColimit_finiteTypeQuasicoherentSubobjectCocone_of_iSup_eq_top
   let c : Cocone (D ⋙ MonoOver.forget F) := Cocone.mk (Over.mk (𝟙 F))
     { app := fun G ↦ (MonoOver.forget F).map (MonoOver.leTop (D.obj G))
       naturality := fun G H f ↦ Over.OverMorphism.ext (Subobject.underlying_arrow f.hom) }
-  have hiSupSmall : (⨆ G : SmallModel.{u} J, (eJ.inverse.obj G).1) = ⊤ := by
+  have hiSupSmall : (⨆ G : SmallModel.{u} J, (eJ.inverse.obj G).obj) = ⊤ := by
     apply top_unique
     rw [← hiSup]
     refine iSup_le fun G ↦ ?_
-    have hG : G.1 = (eJ.inverse.obj (eJ.functor.obj G)).1 :=
+    have hG : G.obj = (eJ.inverse.obj (eJ.functor.obj G)).obj :=
       Subobject.skeletal F ⟨P.ι.mapIso (eJ.unitIso.app G)⟩
     rw [hG]
-    exact le_iSup (fun G : SmallModel.{u} J ↦ (eJ.inverse.obj G).1) _
+    exact le_iSup (fun G : SmallModel.{u} J ↦ (eJ.inverse.obj G).obj) _
   have htopSmall : Subobject.mk (𝟙 F) =
       ⨆ G : SmallModel.{u} J, Subobject.mk (Dsmall.obj G).obj.hom := by
     rw [← Subobject.top_eq_id]

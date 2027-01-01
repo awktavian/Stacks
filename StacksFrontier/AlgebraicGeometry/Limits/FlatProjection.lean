@@ -331,7 +331,7 @@ private def isColimit_opensAlgebraDiagram (hc : IsLimit c) (i : I) (U : (D.obj i
   let : PreservesColimit (opensDiagram D i U).op Scheme.Γ :=
     AlgebraicGeometry.preservesColimit_Γ (D := (opensDiagram D i U).op)
   exact isColimit_commAlgCoconeOfRingCocone (A := Γ(U.toScheme, ⊤))
-    ((IsColimit.precomposeHomEquiv (opensAlgebraDiagramForgetIso D i U) _).2
+    ((IsColimit.precomposeHomEquiv (opensAlgebraDiagramForgetIso D i U) _).invFun
       (isColimitOfPreserves Scheme.Γ (isLimitOpensCone D c hc i U).op))
     (Opposite.op (Over.mk (𝟙 i)))
 

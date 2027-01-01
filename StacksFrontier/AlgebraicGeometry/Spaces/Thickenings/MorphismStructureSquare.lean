@@ -69,7 +69,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {T X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.1} {H : Subfunctor Y'.1}
+    {T X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj}
 
 /-- **Section 05ZJ: the structure map of a morphism of thickenings over a base.** Let
 `G ⊂ X'` and `H ⊂ Y'` be thickenings of algebraic spaces over `T` (structure morphisms `pX'`,

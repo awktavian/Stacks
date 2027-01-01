@@ -43,9 +43,9 @@ public theorem exists_fiber_isIsomorphic_of_essSurj
     (h𝓔 : IsCofiberedInGroupoids 𝓔.p) (φ : 𝓔 ⥤ᵇ 𝓕) [φ.toFunctor.EssSurj] (A : C)
     (y : 𝓕.p.Fiber A) :
     ∃ x : 𝓔.p.Fiber A, IsIsomorphic ((fiberFunctor φ A).obj x) y := by
-  obtain ⟨s, ⟨i⟩⟩ := Functor.EssSurj.mem_essImage φ.toFunctor y.1
+  obtain ⟨s, ⟨i⟩⟩ := Functor.EssSurj.mem_essImage φ.toFunctor y.val
   let b : 𝓔.p.obj s ⟶ A :=
-    eqToHom (BasedFunctor.w_obj φ s).symm ≫ 𝓕.p.map i.hom ≫ eqToHom y.2
+    eqToHom (BasedFunctor.w_obj φ s).symm ≫ 𝓕.p.map i.hom ≫ eqToHom y.property
   have : IsIso b := by
     dsimp only [b]
     infer_instance
@@ -56,10 +56,10 @@ public theorem exists_fiber_isIsomorphic_of_essSurj
   have : IsIso ψ := by
     have := isStronglyCocartesian_of_isCofiberedInGroupoids h𝓔 b ψ hψ
     exact Functor.IsStronglyCocartesian.isIso_of_base_isIso 𝓔.p b ψ
-  let e : φ.toFunctor.obj t ≅ y.1 := (asIso (φ.toFunctor.map ψ)).symm ≪≫ i
+  let e : φ.toFunctor.obj t ≅ y.val := (asIso (φ.toFunctor.map ψ)).symm ≪≫ i
   have hA : 𝓕.p.obj (φ.toFunctor.obj t) = A := (BasedFunctor.w_obj φ t).trans ht
   have he : 𝓕.p.IsHomLift (𝟙 A) e.hom := by
-    refine IsHomLift.of_fac' 𝓕.p (𝟙 A) e.hom hA y.2 ?_
+    refine IsHomLift.of_fac' 𝓕.p (𝟙 A) e.hom hA y.property ?_
     have hfac := IsHomLift.fac' 𝓕.p b (φ.toFunctor.map ψ)
     simp only [e, Iso.trans_hom, Iso.symm_hom, asIso_inv, Functor.map_comp, Functor.map_inv,
       hfac, b]
@@ -463,7 +463,7 @@ theorem full_fiberFunctorOfLift (φ : BasedFunctor 𝓐 𝓑) [φ.toFunctor.Full
     obtain ⟨h, hh⟩ := φ.toFunctor.map_surjective g.val
     have htarget : 𝓑.p.IsHomLift (𝟙 A) (φ.toFunctor.map h) := by
       rw [hh]
-      exact g.2
+      exact g.property
     have hsource : 𝓐.p.IsHomLift (𝟙 A) h := BasedFunctor.isHomLift_map φ (𝟙 A) h
     exact ⟨⟨h, hsource⟩, Functor.Fiber.hom_ext hh⟩
 

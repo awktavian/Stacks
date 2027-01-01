@@ -120,8 +120,8 @@ private theorem exists_isHomLift_comp_eq {𝒳 𝒞 : Type*} [Category* 𝒳] [C
 /-- **Homomorphisms of quasi-coherent modules are determined on a covering family**, the
 uniqueness half of Descent, Proposition 023T. -/
 theorem modulePullback_map_injective_of_mem {V : BigFppfOver B S hS}
-    {M N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).1
-      ((schemeSpaceFunctor B S hS).obj V).2}
+    {M N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).obj
+      ((schemeSpaceFunctor B S hS).obj V).property}
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     {ι : Type*} {U : ι → BigFppfOver B S hS} (r : ∀ i, U i ⟶ V)
     (hr : Sieve.generate (Presieve.ofArrows U r) ∈ BigFppfOver.topology B S hS V)
@@ -179,11 +179,13 @@ theorem restrictPullbackHom_localForm (hc : ModulePushforwardCoherence B S hS)
     (sectionTransportIso_comp σ hσ hc d c) α
 
 /-- The local form of an isomorphism is an isomorphism. -/
-instance isIso_localForm {Z A : PicardObject s} (c : PicardHom Z A)
+theorem isIso_localForm {Z A : PicardObject s} (c : PicardHom Z A)
     (α : structureModule (s.baseSpaceAt Z.T) ⟶ (sectionPullback σ hσ Z.T).obj Z.lineBundle)
     [IsIso α] : IsIso (localForm σ hσ c α) := by
   rw [localForm]
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.PicardSituation.isIso_localForm
 
 /-- The local form depends only on the morphism and the trivialisation, through equalities. -/
 theorem restrictPullbackHom_localForm_congr {Z A : PicardObject s} {m m' : PicardHom Z A}
@@ -264,7 +266,7 @@ theorem exists_trivialization_of_compatible (hc : ModulePushforwardCoherence B S
         a ≫ (schemeSpaceFunctor B S hS).map (c i).base.left := by
       rw [← schemeSpaceFunctor_map_comp_base, ← Category.assoc, he₂]
       exact hab.symm
-    show restrictPullbackHom a rfl (localForm σ hσ (c i) (α i).hom) =
+    change restrictPullbackHom a rfl (localForm σ hσ (c i) (α i).hom) =
       restrictPullbackHom b hab.symm (localForm σ hσ (c j) (α j).hom)
     rw [restrictPullbackHom_congr he₁.symm rfl (by rw [he₁]),
       restrictPullbackHom_congr he₂.symm hab.symm (by rw [he₂]; exact hab.symm),
@@ -273,7 +275,8 @@ theorem exists_trivialization_of_compatible (hc : ModulePushforwardCoherence B S
     rw [restrictPullbackHom_localForm σ hσ hc (d₁ i j) (c i),
       restrictPullbackHom_localForm σ hσ hc (d₂ i j) (c j)]
     exact restrictPullbackHom_localForm_congr σ hσ (hd i j) (hα i j) e hk₁ hk₂
-  have glue := fun {P P' : Modules.{u, u} B S hS (s.baseSpaceAt A.T).1 (s.baseSpaceAt A.T).2}
+  have glue := fun {P P' : Modules.{u, u} B S hS (s.baseSpaceAt A.T).obj (s.baseSpaceAt
+      A.T).property}
       (hP : P.IsQuasicoherentOnSite) (hP' : P'.IsQuasicoherentOnSite)
       (γ : ∀ i, (modulePullback B S hS ((schemeSpaceFunctor B S hS).map (c i).base.left)).obj P ⟶
         (modulePullback B S hS ((schemeSpaceFunctor B S hS).map (c i).base.left)).obj P')
@@ -293,9 +296,13 @@ theorem exists_trivialization_of_compatible (hc : ModulePushforwardCoherence B S
   · have := hδiso i
     rw [CategoryTheory.Functor.map_comp, hb' i, hb i, IsIso.inv_hom_id]
   · exact CategoryTheory.Functor.map_id _ _
-  · exact (transportTrivialization_eq_iff σ hσ (c i) _ b).2 (hb i)
+  · have h := hb i
+    refine (transportTrivialization_eq_iff σ hσ (c i) (α i).hom b).2 ?_
+    convert h using 3
 
 end PicardSituation
+
+attribute [local instance] AlgebraicGeometry.Space.PicardSituation.isIso_localForm
 
 open PicardSituation
 
@@ -377,13 +384,13 @@ theorem sectionedPicardBasedCategory_isStack
           x.trivialization.hom := by
       refine eq_of_transportTrivialization_eq σ hσ
         (Z := fun i : (Σ W : BigFppfOver B S hS, {g : W ⟶ _ // R g}) ↦
-          (z i.2.1 i.2.2).toPicardObject)
-        (fun i ↦ (c i.2.1 i.2.2).toPicardHom) ?_ fun i ↦ ?_
+          (z i.2.val i.2.property).toPicardObject)
+        (fun i ↦ (c i.2.val i.2.property).toPicardHom) ?_ fun i ↦ ?_
       · exact GrothendieckTopology.superset_covering _
           (Sieve.le_ofArrows_of_isHomLift (sectionedPicardBasedCategory _ ht).p R
-            (fun i : (Σ W : BigFppfOver B S hS, {g : W ⟶ _ // R g}) ↦ c i.2.1 i.2.2)
+            (fun i : (Σ W : BigFppfOver B S hS, {g : W ⟶ _ // R g}) ↦ c i.2.val i.2.property)
             fun W g hg ↦ ⟨⟨W, g, hg⟩, hc g hg⟩) hR
-      · refine (ht.transport_comp (c i.2.1 i.2.2).toPicardHom e₀ _).symm.trans ?_
+      · refine (ht.transport_comp (c i.2.val i.2.property).toPicardHom e₀ _).symm.trans ?_
         rw [hcomp]
         exact (c' _ _).compatible.trans (c _ _).compatible.symm
     exact ⟨⟨e₀, hcompat⟩, (hFlift _ _).2 he₀, he₀f⟩
@@ -433,17 +440,18 @@ theorem sectionedPicardBasedCategory_isStack
     have hov : ∀ i j : (Σ W : BigFppfOver B S hS,
         {g : W ⟶ (picardBasedCategory (modulePushforwardCoherence B S hS) s).p.obj A₀ // R g}),
         ∃ (Qij : (sectionedPicardBasedCategory (modulePushforwardCoherence B S hS) ht).obj)
-          (d₁ : Qij ⟶ x i.2.1 i.2.2) (d₂ : Qij ⟶ x j.2.1 j.2.2),
+          (d₁ : Qij ⟶ x i.2.val i.2.property) (d₂ : Qij ⟶ x j.2.val j.2.property),
           (forgetTrivializationBased (modulePushforwardCoherence B S hS) ht).toFunctor.map d₁ ≫ c₀
-              i.2.1 i.2.2 = (forgetTrivializationBased (modulePushforwardCoherence B S hS)
-              ht).toFunctor.map d₂ ≫ c₀ j.2.1 j.2.2 ∧
+              i.2.val i.2.property = (forgetTrivializationBased (modulePushforwardCoherence B S hS)
+              ht).toFunctor.map d₂ ≫ c₀ j.2.val j.2.property ∧
           IsPullback ((picardBasedCategory (modulePushforwardCoherence B S hS) s).p.map
               ((forgetTrivializationBased (modulePushforwardCoherence B S hS) ht).toFunctor.map d₁))
               ((picardBasedCategory (modulePushforwardCoherence B S hS) s).p.map
               ((forgetTrivializationBased (modulePushforwardCoherence B S hS) ht).toFunctor.map d₂))
-            ((picardBasedCategory (modulePushforwardCoherence B S hS) s).p.map (c₀ i.2.1 i.2.2))
+            ((picardBasedCategory (modulePushforwardCoherence B S hS) s).p.map
+                (c₀ i.2.val i.2.property))
                 ((picardBasedCategory (modulePushforwardCoherence B S hS) s).p.map
-                (c₀ j.2.1 j.2.2)) := by
+                (c₀ j.2.val j.2.property)) := by
       rintro ⟨W₁, g₁, hg₁⟩ ⟨W₂, g₂, hg₂⟩
       obtain ⟨P', fst, snd, hpb⟩ : ∃ (P' : BigFppfOver B S hS) (fst : P' ⟶ _) (snd : P' ⟶ _),
           IsPullback fst snd ((picardBasedCategory (modulePushforwardCoherence B S hS) s).p.map
@@ -517,16 +525,16 @@ theorem sectionedPicardBasedCategory_isStack
     obtain ⟨β, hβ⟩ := exists_trivialization_of_compatible σ hσ (modulePushforwardCoherence B S hS)
       (A := A₀) (Z := fun i : (Σ W : BigFppfOver B S hS,
           {g : W ⟶ (picardBasedCategory (modulePushforwardCoherence B S hS) s).p.obj A₀ // R g}) ↦
-        (x i.2.1 i.2.2).toPicardObject)
-      (fun i ↦ c₀ i.2.1 i.2.2)
+        (x i.2.val i.2.property).toPicardObject)
+      (fun i ↦ c₀ i.2.val i.2.property)
       (GrothendieckTopology.superset_covering _
         (Sieve.le_ofArrows_of_isHomLift
             (picardBasedCategory (modulePushforwardCoherence B S hS) s).p R
           (fun i : (Σ W : BigFppfOver B S hS,
               {g : W ⟶ (picardBasedCategory (modulePushforwardCoherence B S hS) s).p.obj A₀ // R g})
-              ↦ c₀ i.2.1 i.2.2)
+              ↦ c₀ i.2.val i.2.property)
           fun W g hg ↦ ⟨⟨W, g, hg⟩, hc₀l g hg⟩) hR)
-      (fun i ↦ (x i.2.1 i.2.2).trivialization) (fun i j ↦ (Qo i j).toPicardObject)
+      (fun i ↦ (x i.2.val i.2.property).trivialization) (fun i j ↦ (Qo i j).toPicardObject)
       (fun i j ↦ (d₁ i j).toPicardHom) (fun i j ↦ (d₂ i j).toPicardHom) hd hpb
       (fun i j ↦ (d₁ i j).compatible.trans (d₂ i j).compatible.symm)
     exact ⟨PicardSituation.SectionedPicardObject.mk A₀ β, f₀, hf₀, fun W g hg ↦
@@ -534,8 +542,13 @@ theorem sectionedPicardBasedCategory_isStack
         (hFlift _ _).2 (hc₀l g hg), hc₀f g hg⟩⟩
 
 /-- **Stacks 0D29.** In Situation 0D25, given a section `σ` of `f : X ⟶ B`, the rigidified
-Picard stack `Picardstack_{X/B, σ}` is a stack in groupoids over `(Sch/S)_fppf`. -/
-@[stacks 0D29]
+Picard stack `Picardstack_{X/B, σ}` is a stack in groupoids over `(Sch/S)_fppf`. The category
+is built from the pseudofunctoriality of Stacks 03LU
+(`AlgebraicGeometry.Space.modulePushforwardCoherence`) and the coherence of the restriction along
+the section (`AlgebraicGeometry.Space.sectionTransportCoherence`), both proved in the library, so
+the statement carries no hypothesis beyond the section. -/
+@[stacks 0D29 "the full statement: Picardstack_{X/B,sigma} is a stack in groupoids over \
+(Sch/S)_fppf, for any section sigma of f"]
 theorem sectionedPicardCFG_isStackInGroupoids (s : PicardSituation B S hS) (σ : s.base ⟶ s.X)
     (hσ : σ ≫ s.f = 𝟙 s.base) :
     (sectionedPicardCFG (modulePushforwardCoherence B S hS)

@@ -56,8 +56,8 @@ of `id_Y × Spec σ`, so that the derived version is comparable with
 
 The hypotheses are those under which the action is continuous: for `Y` an infinite disjoint union
 of copies of `Spec k` the stabilizers need not be open (see the implementation notes of
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Trace/GaloisModuleHigherDirectImageStalk.lean`), and
-for `K/k` inseparable the stages `Y_E` need not be étale over `Y`.
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Trace/GaloisModuleHigherDirectImageStalk.lean`),
+and for `K/k` inseparable the stages `Y_E` need not be étale over `Y`.
 
 ## References
 
@@ -86,25 +86,26 @@ variable (Λ : Type) [Ring Λ] {k : Type u} [Field k] (Y : Over (Spec (.of k))) 
 @[instance_reducible]
 def fextOrderBot : OrderBot (FExt k K) where
   bot := ⟨⊥, inferInstance⟩
-  bot_le E := (bot_le : (⊥ : IntermediateField k K) ≤ E.1)
+  bot_le E := (bot_le : (⊥ : IntermediateField k K) ≤ E.val)
 
 attribute [local instance] fextOrderBot
 
 /-- A finite subextension of a separable extension is étale over the base field. -/
 theorem etale_spectrumMap_fext [Algebra.IsSeparable k K] (E : FExt k K) :
-    Etale (spectrumMap k E.1) := by
-  have : FiniteDimensional k E.1 := E.2
-  have : Module.FinitePresentation k E.1 := Module.finitePresentation_of_finite k E.1
-  have : Algebra.FinitePresentation k E.1 := Algebra.FinitePresentation.of_finitePresentation k E.1
-  let h : Algebra.Etale k E.1 :=
-    { formallyEtale := (Algebra.FormallyEtale.iff_isSeparable k E.1).mpr inferInstance
+    Etale (spectrumMap k E.val) := by
+  have : FiniteDimensional k E.val := E.property
+  have : Module.FinitePresentation k E.val := Module.finitePresentation_of_finite k E.val
+  have : Algebra.FinitePresentation k E.val :=
+    Algebra.FinitePresentation.of_finitePresentation k E.val
+  let h : Algebra.Etale k E.val :=
+    { formallyEtale := (Algebra.FormallyEtale.iff_isSeparable k E.val).mpr inferInstance
       finitePresentation := inferInstance }
   exact HasRingHomProperty.Spec_iff.mpr (RingHom.etale_algebraMap.mpr h)
 
 
 /-- The transition morphism `Y_{E'} ⟶ Y_E` for finite subextensions `E ⊆ E'`. -/
 def fieldStageMap {i j : (FExt k K)ᵒᵖ} (g : i ⟶ j) :
-    pullback (spectrumMap k i.unop.1) Y.hom ⟶ pullback (spectrumMap k j.unop.1) Y.hom :=
+    pullback (spectrumMap k i.unop.val) Y.hom ⟶ pullback (spectrumMap k j.unop.val) Y.hom :=
   pullback.lift (pullback.fst _ _ ≫ Spec.map (CommRingCat.ofHom
       (IntermediateField.inclusion (leOfHom g.unop)).toRingHom)) (pullback.snd _ _) (by
     rw [Category.assoc, ← Spec.map_comp, ← pullback.condition]
@@ -129,7 +130,7 @@ theorem fieldStageMap_id (i : (FExt k K)ᵒᵖ) : fieldStageMap Y K (𝟙 i) = �
   refine pullback.hom_ext ?_ ?_
   · rw [fieldStageMap_fst, Category.id_comp]
     have h : CommRingCat.ofHom (IntermediateField.inclusion (leOfHom (𝟙 i).unop)).toRingHom =
-        𝟙 (CommRingCat.of i.unop.1) := by
+        𝟙 (CommRingCat.of i.unop.val) := by
       ext x
       rfl
     rw [h, Spec.map_id, Category.comp_id]
@@ -147,14 +148,14 @@ theorem fieldStageMap_comp {i j l : (FExt k K)ᵒᵖ} (f : i ⟶ j) (g : j ⟶ l
 
 /-- `Spec K ⟶ Spec E ⟶ Spec k` is `Spec K ⟶ Spec k`. -/
 theorem spectrumMap_fext_comp (E : FExt k K) :
-    Spec.map (CommRingCat.ofHom (algebraMap E.1 K)) ≫ spectrumMap k E.1 = spectrumMap k K := by
+    Spec.map (CommRingCat.ofHom (algebraMap E.val K)) ≫ spectrumMap k E.val = spectrumMap k K := by
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq]
 
 /-- The projection `Y_K ⟶ Y_E` to a finite stage. -/
 def fieldStageProj (i : (FExt k K)ᵒᵖ) :
-    fieldBaseChange Y K ⟶ pullback (spectrumMap k i.unop.1) Y.hom :=
+    fieldBaseChange Y K ⟶ pullback (spectrumMap k i.unop.val) Y.hom :=
   pullback.lift (pullback.snd Y.hom (spectrumMap k K) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap i.unop.1 K)))
+      Spec.map (CommRingCat.ofHom (algebraMap i.unop.val K)))
     (pullback.fst Y.hom (spectrumMap k K)) (by
       rw [Category.assoc, spectrumMap_fext_comp]
       exact pullback.condition.symm)
@@ -164,7 +165,7 @@ def fieldStageProj (i : (FExt k K)ᵒᵖ) :
 @[reassoc (attr := simp)]
 theorem fieldStageProj_fst (i : (FExt k K)ᵒᵖ) :
     fieldStageProj Y K i ≫ pullback.fst _ _ = pullback.snd Y.hom (spectrumMap k K) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap i.unop.1 K)) :=
+      Spec.map (CommRingCat.ofHom (algebraMap i.unop.val K)) :=
   pullback.lift_fst _ _ _
 
 /-- The projection `Y_K ⟶ Y_E` commutes with the projections to `Y`. -/
@@ -180,7 +181,7 @@ attribute [local instance] etale_spectrumMap_fext
 /-- **The finite stages of `Y_K`**: the base changes `Y_E = Spec E ×_k Y` to the finite
 subextensions `E ⊆ K`, as étale `Y`-schemes. -/
 def fieldStageSystem : (FExt k K)ᵒᵖ ⥤ Y.left.Etale where
-  obj i := Scheme.Etale.mk (pullback.snd (spectrumMap k i.unop.1) Y.hom)
+  obj i := Scheme.Etale.mk (pullback.snd (spectrumMap k i.unop.val) Y.hom)
   map g := MorphismProperty.Over.homMk (fieldStageMap Y K g) (fieldStageMap_snd Y K g) trivial
   map_id i := MorphismProperty.Over.Hom.ext (fieldStageMap_id Y K i)
   map_comp f g := MorphismProperty.Over.Hom.ext (fieldStageMap_comp Y K f g)
@@ -244,15 +245,15 @@ omit [Algebra.IsSeparable k K] in
 /-- The projection of `Y_K` to the stage `Y_E` is invariant under `id_Y × Spec σ` for every `σ`
 fixing `E` pointwise. -/
 theorem galoisBaseChange_comp_fieldStageProj (i : (FExt k K)ᵒᵖ) (σ : K ≃ₐ[k] K)
-    (hσ : σ ∈ i.unop.1.fixingSubgroup) :
+    (hσ : σ ∈ i.unop.val.fixingSubgroup) :
     galoisBaseChange Y K σ ≫ fieldStageProj Y K i = fieldStageProj Y K i := by
   have hfix : Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap i.unop.1 K)) =
-        Spec.map (CommRingCat.ofHom (algebraMap i.unop.1 K)) := by
+      Spec.map (CommRingCat.ofHom (algebraMap i.unop.val K)) =
+        Spec.map (CommRingCat.ofHom (algebraMap i.unop.val K)) := by
     rw [← Spec.map_comp]
     congr 1
     ext x
-    exact (IntermediateField.mem_fixingSubgroup_iff _ σ).1 hσ x.1 x.2
+    exact (IntermediateField.mem_fixingSubgroup_iff _ σ).1 hσ x.val x.property
   apply pullback.hom_ext
   · rw [Category.assoc, fieldStageProj_fst, galoisBaseChange_comp_snd_assoc, hfix]
   · rw [Category.assoc, fieldStageProj_snd, galoisBaseChange_comp_fst]
@@ -273,10 +274,10 @@ omit [Algebra.IsSeparable k K] in
 /-- The finite subextensions are directed. -/
 theorem fextIsDirected : IsDirected (FExt k K) (· ≤ ·) where
   directed a b := by
-    have := a.2
-    have := b.2
-    exact ⟨⟨a.1 ⊔ b.1, IntermediateField.finiteDimensional_sup a.1 b.1⟩,
-      (le_sup_left : a.1 ≤ a.1 ⊔ b.1), (le_sup_right : b.1 ≤ a.1 ⊔ b.1)⟩
+    have := a.property
+    have := b.property
+    exact ⟨⟨a.val ⊔ b.val, IntermediateField.finiteDimensional_sup a.val b.val⟩,
+      (le_sup_left : a.val ≤ a.val ⊔ b.val), (le_sup_right : b.val ≤ a.val ⊔ b.val)⟩
 
 attribute [local instance] fextIsDirected
 
@@ -284,18 +285,18 @@ attribute [local instance] fextIsDirected
 theorem compactSpace_fieldStage [QuasiCompact Y.hom] (E : FExt k K) :
     CompactSpace ((fieldStageSystem Y K).obj (op E)).left := by
   have : CompactSpace Y.left := QuasiCompact.compactSpace_of_compactSpace Y.hom
-  have : IsAffineHom (spectrumMap k E.1) := isAffineHom_of_isAffine _
-  exact (inferInstance : CompactSpace (pullback (spectrumMap k E.1) Y.hom : Scheme.{u}))
+  have : IsAffineHom (spectrumMap k E.val) := isAffineHom_of_isAffine _
+  exact (inferInstance : CompactSpace (pullback (spectrumMap k E.val) Y.hom : Scheme.{u}))
 
 /-- The stages of a quasi-separated `k`-scheme are quasi-separated. -/
 theorem quasiSeparatedSpace_fieldStage [QuasiSeparated Y.hom] (E : FExt k K) :
     QuasiSeparatedSpace ((fieldStageSystem Y K).obj (op E)).left := by
   have : QuasiSeparatedSpace Y.left := quasiSeparatedSpace_of_quasiSeparated Y.hom
-  have : IsAffineHom (spectrumMap k E.1) := isAffineHom_of_isAffine _
-  have h : QuasiSeparated (pullback.fst (spectrumMap k E.1) Y.hom) :=
+  have : IsAffineHom (spectrumMap k E.val) := isAffineHom_of_isAffine _
+  have h : QuasiSeparated (pullback.fst (spectrumMap k E.val) Y.hom) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @QuasiSeparated)
-      (IsPullback.of_hasPullback (spectrumMap k E.1) Y.hom).flip ‹QuasiSeparated Y.hom›
-  exact @quasiSeparatedSpace_of_quasiSeparated _ _ (pullback.fst (spectrumMap k E.1) Y.hom)
+      (IsPullback.of_hasPullback (spectrumMap k E.val) Y.hom).flip ‹QuasiSeparated Y.hom›
+  exact @quasiSeparatedSpace_of_quasiSeparated _ _ (pullback.fst (spectrumMap k E.val) Y.hom)
     inferInstance h
 
 /-- Equal morphisms of types agree on every element. -/
@@ -477,29 +478,29 @@ theorem isOpen_stabilizer_fieldBaseChangeGlobalSectionsGaloisAction
       ((etaleModuleInverseImage.{u, 0} Λ (fieldBaseChangeProj Y K)).obj G)) :
     IsOpen {σ : K ≃ₐ[k] K | fieldBaseChangeGlobalSectionsGaloisAction.{u, 0} Λ Y K σ G z = z} := by
   obtain ⟨i, x, hz⟩ := exists_fieldStageSection_eq Λ Y K G z
-  have : FiniteDimensional k i.1 := i.2
+  have : FiniteDimensional k i.val := i.property
   let a := fun σ => fieldBaseChangeGlobalSectionsGaloisAction.{u, 0} Λ Y K σ G
   let S : Subgroup (K ≃ₐ[k] K) :=
     { carrier := {σ | a σ z = z}
       mul_mem' := fun {σ τ} hσ hτ => by
-        show a (σ * τ) z = z
+        change a (σ * τ) z = z
         rw [show a (σ * τ) = a τ ≫ a σ from
           fieldBaseChangeGlobalSectionsGaloisAction_mul Λ Y K σ τ G, ModuleCat.comp_apply]
         exact (congrArg (a σ) hτ).trans hσ
       one_mem' := by
-        show a 1 z = z
+        change a 1 z = z
         rw [show a 1 = 𝟙 _ from fieldBaseChangeGlobalSectionsGaloisAction_one Λ Y K G]
         rfl
       inv_mem' := fun {σ} hσ => by
-        show a σ⁻¹ z = z
+        change a σ⁻¹ z = z
         have h := congrArg (a σ⁻¹) hσ
         rw [← ModuleCat.comp_apply, show a σ ≫ a σ⁻¹ = a (σ⁻¹ * σ) from
           (fieldBaseChangeGlobalSectionsGaloisAction_mul Λ Y K σ⁻¹ σ G).symm, inv_mul_cancel,
           show a 1 = 𝟙 _ from fieldBaseChangeGlobalSectionsGaloisAction_one Λ Y K G] at h
         exact h.symm }
-  refine Subgroup.isOpen_mono (H₁ := i.1.fixingSubgroup) (H₂ := S) (fun σ hσ => ?_)
-    (IntermediateField.fixingSubgroup_isOpen i.1)
-  show fieldBaseChangeGlobalSectionsGaloisAction.{u, 0} Λ Y K σ G z = z
+  refine Subgroup.isOpen_mono (H₁ := i.val.fixingSubgroup) (H₂ := S) (fun σ hσ => ?_)
+    (IntermediateField.fixingSubgroup_isOpen i.val)
+  change fieldBaseChangeGlobalSectionsGaloisAction.{u, 0} Λ Y K σ G z = z
   apply ΓRes_etaleMkId_injective
   rw [ΓRes_fieldBaseChangeGlobalSectionsGaloisAction Λ Y K σ G x _ z hz, hz]
   exact map_smallEtaleBaseChangeLift_congr Λ Y K G x
@@ -575,7 +576,7 @@ theorem galoisGlobalSections_comp_underlying :
 /-- The action of `σ` on `Γ^Gal(F)` is
     `Stacks.EtaleCohomology.fieldBaseChangeGlobalSectionsGaloisAction`. -/
 theorem galoisGlobalSections_ρ (G : EtaleModules.{u, 0} Λ Y.left) (σ : K ≃ₐ[k] K) :
-    ((galoisGlobalSections Λ Y K).obj G).obj.obj.ρ σ =
+    (((galoisGlobalSections Λ Y K).obj G).obj.obj.ρ σ).asHom =
       fieldBaseChangeGlobalSectionsGaloisAction.{u, 0} Λ Y K σ G :=
   rfl
 

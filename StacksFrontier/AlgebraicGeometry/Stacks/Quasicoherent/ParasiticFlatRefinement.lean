@@ -184,11 +184,11 @@ theorem exists_flatCovering_le_of_mem_baseOverTopology (τ : SiteKind)
         E.presieve₀ ≤ R.arrows := by
   -- the flat part of `R`, upstairs
   let W : Presieve U := fun _ f => R f ∧ Flat (B.inclusion.map f.left)
-  let E : PreZeroHypercover.{u + 1} U := ⟨W.uncurry, fun i => i.1.1, fun i => i.1.2⟩
+  let E : PreZeroHypercover.{u + 1} U := ⟨W.uncurry, fun i => i.val.1, fun i => i.val.2⟩
   have hE : E.presieve₀ = W := by
     funext V g
-    exact propext ⟨fun ⟨i⟩ => i.2, fun hg => .mk (⟨⟨V, g⟩, hg⟩ : W.uncurry)⟩
-  refine ⟨E, ⟨fun i => i.2.2, ?_⟩, ?_⟩
+    exact propext ⟨fun ⟨i⟩ => i.property, fun hg => .mk (⟨⟨V, g⟩, hg⟩ : W.uncurry)⟩
+  refine ⟨E, ⟨fun i => i.property.2, ?_⟩, ?_⟩
   · -- the generated sieve covers, by the statement downstairs
     rw [GrothendieckTopology.mem_over_iff] at hR ⊢
     refine (B.baseTopology τ).superset_covering ?_

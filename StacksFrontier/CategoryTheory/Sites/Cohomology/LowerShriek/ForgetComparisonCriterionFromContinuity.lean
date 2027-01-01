@@ -64,8 +64,8 @@ carried out in three steps.
 The class used for `Lg_!^{Ab}` in step 2 is the `Ext`-acyclic class itself rather than the direct
 sums of the `j_{U!}ℤ_U` with which `Lg_!^{Ab}` is constructed: the counit of a left derived
 functor is invertible at objects cellular for *any* class satisfying the criterion of Stacks
-0794 (`CategoryTheory.LeftDerivedByResolutions.isIso_app_of_derives`), and the underlying
-abelian sheaves of the `j_{U!}O_U` are not direct sums of the `j_{V!}ℤ_V`.
+0794 (`CategoryTheory.LocalizerMorphism.Derives.isIso'`), and the underlying abelian sheaves
+of the `j_{U!}O_U` are not direct sums of the `j_{V!}ℤ_V`.
 
 ## References
 
@@ -75,6 +75,9 @@ abelian sheaves of the `j_{U!}O_U` are not direct sums of the `j_{V!}ℤ_V`.
 * [Stacks Project, Tag 0794](https://stacks.math.columbia.edu/tag/0794)
 * [Stacks Project, Tag 0D6X](https://stacks.math.columbia.edu/tag/0D6X)
 -/
+
+attribute [local instance]
+  Stacks.Cohomology.DerivedLowerShriek.hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy
 
 @[expose] public noncomputable section
 
@@ -166,7 +169,7 @@ invertible: this discharges the hypothesis `hU` of `ForgetComparisonCriterion.le
 theorem isIso_derivedLowerShriekSingleComparison_of_continuous (U : C) :
     IsIso (derivedLowerShriekSingleComparison J K f (Stacks.SheafOfModules.Tensor.ringSheaf
       (targetRingedSite K O).O) U) := by
-  show IsIso (derivedLowerShriekSingleExtensionByZeroUnitIso J K f O U).hom
+  change IsIso (derivedLowerShriekSingleExtensionByZeroUnitIso J K f O U).hom
   infer_instance
 
 /-- **If the comparison of Stacks 07AE is invertible at `j_{U!}O_U`, its underlying abelian sheaf
@@ -471,9 +474,11 @@ lemma isIso_derivedLowerShriekComparison_app_of_isPCellular
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj S)) := by
   have : HasExactColimitsOfShape ℕ (SheafOfModules.{u} (inverseImageRing J K f
     (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O))) :=
-    hasExactColimitsOfShape_nat _
+    hasExactColimitsOfShape_nat
+      (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O))
   have : HasExactColimitsOfShape ℕ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (targetRingedSite K O).O)) := hasExactColimitsOfShape_nat _
+    (targetRingedSite K O).O)) :=
+    hasExactColimitsOfShape_nat (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)
   have : PreservesColimitsOfShape ℕ (lowerShriekModules J K f
     (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)) :=
     (Adjunction.leftAdjoint_preservesColimits.{0, 0}
@@ -483,8 +488,11 @@ lemma isIso_derivedLowerShriekComparison_app_of_isPCellular
     (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O))
     (IsSumOfExtensionByZeroUnits (inverseImageRing J K f
       (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)))
-    (fun _ _ => isSumOfExtensionByZeroUnits_biprod _)
-    (fun M => exists_epi_isSumOfExtensionByZeroUnits _ M) (lowerShriekModules_acyclic J K f O)
+    (fun _ _ => isSumOfExtensionByZeroUnits_biprod
+      (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)))
+    (fun M => exists_epi_isSumOfExtensionByZeroUnits
+      (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)) M)
+    (lowerShriekModules_acyclic J K f O)
     _ (derivedLowerShriekComparison J K f (Stacks.SheafOfModules.Tensor.ringSheaf
       (targetRingedSite K O).O)) _ ⟨S, hS, ⟨Iso.refl _⟩⟩
 
@@ -502,8 +510,10 @@ lemma isIso_forgetComparison_app_of_isColimit {I : Type*} [Category* I]
       (targetRingedSite K O).O)).app c.pt) :=
   Stacks.SheafOfModules.isIso_lowerShriekForgetComparison_app_of_isColimit f
     (idRingMap J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)) Z c hc
-      (_root_.SheafOfModules.preservesColimitsOfShape_toSheaf _)
-    (_root_.SheafOfModules.preservesColimitsOfShape_toSheaf _) h
+      (_root_.SheafOfModules.preservesColimitsOfShape_toSheaf
+        (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)))
+    (_root_.SheafOfModules.preservesColimitsOfShape_toSheaf
+      (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)) h
 
 /-- **The comparison of Stacks 0798 is invertible at `j_{U!}O_U` once the canonical map of the
 criterion of Stacks 07AE is.** At the complex `j_{U!}O_U[0]` the counit of `Lg_!` is invertible
@@ -686,12 +696,15 @@ theorem isIso_derivedForgetComparison_of_isIso_generator
   intro Y
   have : HasExactColimitsOfShape ℕ (SheafOfModules.{u} (inverseImageRing J K f
     (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O))) :=
-    hasExactColimitsOfShape_nat _
+    hasExactColimitsOfShape_nat
+      (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O))
   obtain ⟨R⟩ := hasLeftResolutions_cellularLocalizerMorphism
     (IsSumOfExtensionByZeroUnits (inverseImageRing J K f
       (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)))
-    (fun _ _ => isSumOfExtensionByZeroUnits_biprod _)
-    (fun M => exists_epi_isSumOfExtensionByZeroUnits _ M)
+    (fun _ _ => isSumOfExtensionByZeroUnits_biprod
+      (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)))
+    (fun M => exists_epi_isSumOfExtensionByZeroUnits
+      (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)) M)
     (DerivedCategory.Qh.objPreimage Y)
   obtain ⟨S, hS, ⟨eS⟩⟩ := R.X₁.property
   have hw : IsIso (DerivedCategory.Qh.map R.w) :=

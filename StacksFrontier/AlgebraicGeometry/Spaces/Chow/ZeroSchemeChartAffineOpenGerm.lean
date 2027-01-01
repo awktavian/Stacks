@@ -78,30 +78,30 @@ namespace AlgebraicGeometry.Scheme
 /-- **A nonzerodivisor on an affine open has nonzerodivisor germs.**  The germ at a point of an
 affine open of a nonzerodivisor on that open is a nonzerodivisor of the local ring. -/
 @[ega "IV 20.1.3" "special case"]
-theorem germ_mem_nonZeroDivisors_stalk {Y : Scheme.{u}} (U : Y.affineOpens) {g : Γ(Y, U.1)}
-    (hg : g ∈ nonZeroDivisors Γ(Y, U.1)) (y : Y) (hyU : y ∈ U.1) :
-    (Y.presheaf.germ U.1 y hyU).hom g ∈ nonZeroDivisors (Y.presheaf.stalk y) := by
-  let : Algebra Γ(Y, U.1) (Y.presheaf.stalk y) :=
-    (Y.presheaf.germ U.1 y hyU).hom.toAlgebra
-  have := U.2.isLocalization_stalk ⟨y, hyU⟩
-  have : Module.Flat Γ(Y, U.1) (Y.presheaf.stalk y) :=
-    IsLocalization.flat (Y.presheaf.stalk y) (U.2.primeIdealOf ⟨y, hyU⟩).asIdeal.primeCompl
-  have hstalk : IsLeftRegular ((Y.presheaf.germ U.1 y hyU).hom g) :=
+theorem germ_mem_nonZeroDivisors_stalk {Y : Scheme.{u}} (U : Y.affineOpens) {g : Γ(Y, U.val)}
+    (hg : g ∈ nonZeroDivisors Γ(Y, U.val)) (y : Y) (hyU : y ∈ U.val) :
+    (Y.presheaf.germ U.val y hyU).hom g ∈ nonZeroDivisors (Y.presheaf.stalk y) := by
+  let : Algebra Γ(Y, U.val) (Y.presheaf.stalk y) :=
+    (Y.presheaf.germ U.val y hyU).hom.toAlgebra
+  have := U.property.isLocalization_stalk ⟨y, hyU⟩
+  have : Module.Flat Γ(Y, U.val) (Y.presheaf.stalk y) :=
+    IsLocalization.flat (Y.presheaf.stalk y) (U.property.primeIdealOf ⟨y, hyU⟩).asIdeal.primeCompl
+  have hstalk : IsLeftRegular ((Y.presheaf.germ U.val y hyU).hom g) :=
     Module.Flat.isSMulRegular_of_nonZeroDivisors (M := Y.presheaf.stalk y) hg
   exact isRegular_iff_mem_nonZeroDivisors.1 (isLeftRegular_iff_isRegular.1 hstalk)
 
 /-- The germ of a nonzerodivisor on an affine open is a regular element of the local ring. -/
-theorem germ_isSMulRegular_stalk {Y : Scheme.{u}} (U : Y.affineOpens) {g : Γ(Y, U.1)}
-    (hg : g ∈ nonZeroDivisors Γ(Y, U.1)) (y : Y) (hyU : y ∈ U.1) :
-    IsSMulRegular (Y.presheaf.stalk y) ((Y.presheaf.germ U.1 y hyU).hom g) :=
+theorem germ_isSMulRegular_stalk {Y : Scheme.{u}} (U : Y.affineOpens) {g : Γ(Y, U.val)}
+    (hg : g ∈ nonZeroDivisors Γ(Y, U.val)) (y : Y) (hyU : y ∈ U.val) :
+    IsSMulRegular (Y.presheaf.stalk y) ((Y.presheaf.germ U.val y hyU).hom g) :=
   (isRegular_iff_mem_nonZeroDivisors.2 (germ_mem_nonZeroDivisors_stalk U hg y hyU)).left
 
 /-- **At a point of the support of an ideal sheaf the germ of a section of the ideal is not a
 unit.** -/
 theorem germ_mem_maximalIdeal_of_mem_support {Y : Scheme.{u}} (I : Y.IdealSheafData)
-    (U : Y.affineOpens) {g : Γ(Y, U.1)} (hgI : g ∈ I.ideal U) (y : Y) (hyU : y ∈ U.1)
+    (U : Y.affineOpens) {g : Γ(Y, U.val)} (hgI : g ∈ I.ideal U) (y : Y) (hyU : y ∈ U.val)
     (hy : y ∈ I.support) :
-    (Y.presheaf.germ U.1 y hyU).hom g ∈ IsLocalRing.maximalIdeal (Y.presheaf.stalk y) := by
+    (Y.presheaf.germ U.val y hyU).hom g ∈ IsLocalRing.maximalIdeal (Y.presheaf.stalk y) := by
   rw [Scheme.IdealSheafData.mem_support_iff_of_mem (U := U) hyU, Scheme.mem_zeroLocus_iff] at hy
   exact (IsLocalRing.mem_maximalIdeal _).2 fun h => hy g hgI ((Y.mem_basicOpen g y hyU).2 h)
 
@@ -120,8 +120,8 @@ theorem schemeDeltaDimension_subschemeι_le_of_forall_exists_affineOpen
     (C : ChowSituation.{u}) {Y : Scheme.{u}} (f : Y ⟶ C.S) [LocallyOfFiniteType f]
     (Dz : Y.IdealSheafData) {k : ℤ}
     (hY : schemeDeltaDimension C f ≤ ((k + 1 : ℤ) : EInt))
-    (hloc : ∀ y ∈ Dz.support, ∃ (U : Y.affineOpens) (hyU : y ∈ U.1) (a : Γ(Y, U.1)),
-      a ∈ nonZeroDivisors Γ(Y, U.1) ∧ a ∈ Dz.ideal U) :
+    (hloc : ∀ y ∈ Dz.support, ∃ (U : Y.affineOpens), y ∈ U.val ∧ ∃ (a : Γ(Y, U.val)),
+      a ∈ nonZeroDivisors Γ(Y, U.val) ∧ a ∈ Dz.ideal U) :
     schemeDeltaDimension C (Dz.subschemeι ≫ f) ≤ (k : EInt) := by
   refine schemeDeltaDimension_comp_le_of_forall_exists_nonZeroDivisors_stalk C f _ hY fun w => ?_
   have hmem : Dz.subschemeι w ∈ Dz.support := by
@@ -158,19 +158,19 @@ theorem ker_comp_eq_sup_of_ker_eq_comap {T M Y : Scheme.{u}} (p₂ : T ⟶ M) (p
     (h : p₂.ker = E.comap p₁) :
     (p₂ ≫ p₁).ker = p₁.ker ⊔ E := by
   refine Scheme.IdealSheafData.ext (funext fun U => ?_)
-  have hpre : IsAffineOpen (p₁ ⁻¹ᵁ U.1) := U.2.preimage p₁
-  have h2 : RingHom.ker (p₂.app (p₁ ⁻¹ᵁ U.1)).hom = Ideal.map (p₁.app U.1).hom (E.ideal U) := by
-    rw [← Scheme.Hom.ker_apply p₂ ⟨p₁ ⁻¹ᵁ U.1, hpre⟩, h,
-      Stacks.IdealSheaf.ideal_comap_appLE E p₁ U ⟨p₁ ⁻¹ᵁ U.1, hpre⟩ le_rfl,
+  have hpre : IsAffineOpen (p₁ ⁻¹ᵁ U.val) := U.property.preimage p₁
+  have h2 : RingHom.ker (p₂.app (p₁ ⁻¹ᵁ U.val)).hom = Ideal.map (p₁.app U.val).hom (E.ideal U) := by
+    rw [← Scheme.Hom.ker_apply p₂ ⟨p₁ ⁻¹ᵁ U.val, hpre⟩, h,
+      Stacks.IdealSheaf.ideal_comap_appLE E p₁ U ⟨p₁ ⁻¹ᵁ U.val, hpre⟩ le_rfl,
       Scheme.Hom.appLE_eq_app]
-  have hcomp : RingHom.ker ((p₂ ≫ p₁).app U.1).hom =
-      Ideal.comap (p₁.app U.1).hom (RingHom.ker (p₂.app (p₁ ⁻¹ᵁ U.1)).hom) :=
+  have hcomp : RingHom.ker ((p₂ ≫ p₁).app U.val).hom =
+      Ideal.comap (p₁.app U.val).hom (RingHom.ker (p₂.app (p₁ ⁻¹ᵁ U.val)).hom) :=
     (RingHom.comap_ker _ _).symm
-  have hL : (p₂ ≫ p₁).ker.ideal U = E.ideal U ⊔ RingHom.ker (p₁.app U.1).hom := by
+  have hL : (p₂ ≫ p₁).ker.ideal U = E.ideal U ⊔ RingHom.ker (p₁.app U.val).hom := by
     rw [Scheme.Hom.ker_apply (p₂ ≫ p₁) U, hcomp, h2,
-      Ideal.comap_map_of_surjective _ (Scheme.Hom.app_surjective p₁ U.1 U.2) (E.ideal U)]
+      Ideal.comap_map_of_surjective _ (Scheme.Hom.app_surjective p₁ U.val U.property) (E.ideal U)]
     rfl
-  have hR : (p₁.ker ⊔ E).ideal U = RingHom.ker (p₁.app U.1).hom ⊔ E.ideal U := by
+  have hR : (p₁.ker ⊔ E).ideal U = RingHom.ker (p₁.app U.val).hom ⊔ E.ideal U := by
     rw [Scheme.IdealSheafData.ideal_sup, Pi.sup_apply, Scheme.Hom.ker_apply]
   rw [hL, hR, sup_comm]
 

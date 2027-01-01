@@ -84,16 +84,16 @@ theorem exists_hasTorAmplitude_of_locallyHasFiniteTorDimension_of_compactSpace
       intro x _
       obtain ⟨j, hj⟩ := Opens.mem_iSup.mp (show x ∈ iSup W by rw [hW]; trivial)
       exact Set.mem_iUnion.2 ⟨j, hj⟩)
-  obtain ⟨a₀, ha₀⟩ := Finite.bddBelow_range (fun j : {j // j ∈ s} => a j.1)
-  obtain ⟨b₀, hb₀⟩ := Finite.bddAbove_range (fun j : {j // j ∈ s} => b j.1)
+  obtain ⟨a₀, ha₀⟩ := Finite.bddBelow_range (fun j : {j // j ∈ s} => a j.val)
+  obtain ⟨b₀, hb₀⟩ := Finite.bddAbove_range (fun j : {j // j ∈ s} => b j.val)
   refine ⟨a₀, b₀, Stacks.Cohomology.TorAmplitude.hasTorAmplitude_of_iSup_eq_top Z E a₀ b₀
-    (fun j : {j // j ∈ s} => W j.1) ?_ fun j => ?_⟩
+    (fun j : {j // j ∈ s} => W j.val) ?_ fun j => ?_⟩
   · refine top_unique fun x _ => Opens.mem_iSup.mpr ?_
     obtain ⟨j, hj, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact ⟨⟨j, hj⟩, hx⟩
   · exact Stacks.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_mono.{u, u + 1}
-      (X := Z.restrict (W j.1).isOpenEmbedding)
-      (hAmp j.1) (ha₀ ⟨j, rfl⟩) (hb₀ ⟨j, rfl⟩)
+      (X := Z.restrict (W j.val).isOpenEmbedding)
+      (hAmp j.val) (ha₀ ⟨j, rfl⟩) (hb₀ ⟨j, rfl⟩)
 
 end StandardModel
 
@@ -105,8 +105,7 @@ open Stacks.SheafOfModules
 
 -- As in `StacksFrontier.AlgebraicGeometry.Perfect.RelativeDerivedHomDualCore`: the structure sheaf
 -- is named `X.sheaf` by the schemes and through `sheafCompose` by the derived tensor product.
-attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 section StandardModel
 

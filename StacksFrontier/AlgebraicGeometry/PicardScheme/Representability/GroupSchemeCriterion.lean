@@ -984,8 +984,8 @@ theorem exists_grp_iso_of_representable_openSubfunctor (k : Type u) [Field k]
             (Scheme.zariskiTopology.over (Spec (.of k)))
             (G ⋙ forget GrpCat)).1 hG))⟩
   let : Presheaf.IsLocallySurjective Scheme.zariskiTopology (Sigma.desc chart) :=
-    locallySurjective_of_residuePoint_lifts Y.left total.1 chart hchart hpoint
-  have htotal : total.1.IsRepresentable :=
+    locallySurjective_of_residuePoint_lifts Y.left total.obj chart hchart hpoint
+  have htotal : total.obj.IsRepresentable :=
     Scheme.LocalRepresentability.isRepresentable (F := total) (f := chart) hchart
   have hGrep : (G ⋙ forget GrpCat).IsRepresentable :=
     representableOver_of_totalRepresentable k (G ⋙ forget GrpCat) htotal

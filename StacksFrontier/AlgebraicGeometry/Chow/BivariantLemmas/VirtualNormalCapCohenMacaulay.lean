@@ -68,7 +68,7 @@ theorem virtualNormalGysinClass_cap_fundamentalChowClass_of_isCohenMacaulayLocal
     [LocallyOfFiniteType i] {n : ℤ} {Y : Scheme.{u}} (g : Y ⟶ X) [LocallyOfFiniteType g]
     (hY : ∀ W : irreducibleComponents Y,
       deltaDimension C (g ≫ sX)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩ = n)
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩ = n)
     (hZY : schemeDeltaDimension C (pullback.snd i g ≫ (g ≫ sX)) ≤ ((n - r : ℤ) : EInt))
     (hCM : ∀ ξ : (pullback i g : Scheme.{u}),
       relativeDimension C.dimensionFunction (g ≫ sX) ((pullback.snd i g).base ξ) = n - r →

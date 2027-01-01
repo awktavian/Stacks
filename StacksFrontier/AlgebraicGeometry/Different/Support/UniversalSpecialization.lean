@@ -289,8 +289,8 @@ theorem specializedFiberRing_mem_universalQuasiFiniteOpen
   let f : Spec (.of B) ⟶ Spec (.of A) := universalAmbientMorphism n d
   apply (mem_universalQuasiFiniteOpen_iff n d b).2
   let p : PrimeSpectrum A := f b
-  let _ : x.asIdeal.IsPrime := x.2
-  let _ : p.asIdeal.IsPrime := p.2
+  let _ : x.asIdeal.IsPrime := x.isPrime
+  let _ : p.asIdeal.IsPrime := p.isPrime
   let κ := p.asIdeal.ResidueField
   have hmap : (algebraMap A F : A →+* F) =
       (Algebra.TensorProduct.includeRight (R := A) (A := B) (B := ℚ)).toRingHom.comp χ := by

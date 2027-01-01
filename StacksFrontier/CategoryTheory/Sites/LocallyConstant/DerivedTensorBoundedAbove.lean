@@ -289,7 +289,7 @@ theorem prop_mapBifunctor_of_isStrictlyLE (T : A ⥤ B ⥤ D) [T.Additive] [∀ 
     (fun s p => by
       simp only [S, cofan_mk_inj]
       rw [HomologicalComplex.ι_mapBifunctorDesc]
-      simp only [φ, dite_eq_left p.2, eqToHom_refl, Category.id_comp]
+      simp only [φ, dite_eq_left p.property, eqToHom_refl, Category.id_comp]
       rfl)
     (fun s m hm => by
       apply HomologicalComplex.mapBifunctor.hom_ext

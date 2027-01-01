@@ -345,16 +345,11 @@ def coneCompatible (s : Cone system.{u}) : Compatible.{u} Γ(s.pt, ⊤) where
         s.w (homOfLE h).op]
     simpa using (elementwise_of% hmor) x
 
-/-- The whole space of a nonempty scheme is nonempty. -/
-lemma nonempty_top_of_nonempty (X : Scheme.{u}) (hX : Nonempty X) : Nonempty (⊤ : X.Opens) :=
-  ⟨⟨hX.some, trivial⟩⟩
-
 /-- **Every cone over the system has empty apex.** If the apex were nonempty its ring of global
 sections would be a nonzero `u`-small ring receiving the whole chain. -/
 lemma isEmpty_cone_pt (s : Cone system.{u}) : IsEmpty s.pt := by
   rw [← not_nonempty_iff]
   intro hs
-  have := nonempty_top_of_nonempty s.pt hs
   have : Nontrivial Γ(s.pt, ⊤) := Scheme.component_nontrivial s.pt ⊤
   exact (not_subsingleton _) (subsingleton_of_compatible (coneCompatible s))
 
@@ -407,7 +402,6 @@ theorem subsingleton_Γ_situation_limit : Subsingleton Γ(situation.{u}.limitCon
 ring. -/
 theorem nontrivial_Γ_situation_obj (i : Ordinal.{u}ᵒᵖ) :
     Nontrivial Γ(situation.{u}.system.obj i, ⊤) :=
-  have := nonempty_top_of_nonempty (system.{u}.obj i) inferInstance
   Scheme.component_nontrivial (system.{u}.obj i) ⊤
 
 end Stacks.AlgebraicGeometry.SmallnessNecessary

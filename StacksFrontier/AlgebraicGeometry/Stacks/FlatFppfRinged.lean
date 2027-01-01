@@ -117,7 +117,7 @@ hedged and no third topology is introduced.
 
 ### The two sheaf-condition witnesses
 
-`AlgebraicGeometry.RingedTopos` and `AlgebraicGeometry.RingedToposHom` ask that composing with
+`AlgebraicGeometry.RingedSite` and `AlgebraicGeometry.RingedToposHom` ask that composing with
 `CategoryTheory.forget RingCat`, with `CategoryTheory.forget₂ CommRingCat RingCat` and — for
 `Stacks.Sheaves.ToposPullback.restrictionCommRingIso` — with
 `CategoryTheory.forget CommRingCat` preserves the sheaf condition. Here the site lives one
@@ -197,14 +197,14 @@ noncomputable def structureSheaf : Sheaf (topology B S hS 𝒳) CommRingCat.{u} 
 
 /-- The fppf ringed topos of an algebraic stack: its fppf site with the structure sheaf of
 **Stacks 06TV**. -/
-noncomputable abbrev fppfRingedTopos : RingedTopos.{u, u + 1, u} where
+noncomputable abbrev fppfRingedTopos : RingedSite.{u + 1, u, u} where
   C := 𝒳.val.val.obj
   J := fppfTopology B S hS 𝒳
   O := ambientStructureSheaf B S hS 𝒳
 
 /-- The flat-fppf ringed topos of an algebraic stack: its flat-fppf site with the restricted
 structure sheaf. -/
-noncomputable abbrev ringedTopos : RingedTopos.{u, u + 1, u} where
+noncomputable abbrev ringedTopos : RingedSite.{u + 1, u, u} where
   C := FlatFppf B S hS 𝒳
   J := topology B S hS 𝒳
   O := structureSheaf B S hS 𝒳

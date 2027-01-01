@@ -104,7 +104,7 @@ private theorem eq_cycleFamilySum_of_apply {J : Type v} {α : CycleGroup D sX k}
     {W : J → IntegralClosedSubspace D.site D.base D.base_mem X}
     {hWfin : LocallyFinite fun j : J => subspacePointSet D.site D.base D.base_mem X (W j).subspace}
     {c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sX) k}
-    (h : ∀ Z, α.1 Z = ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z) :
+    (h : ∀ Z, α.val Z = ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z) :
     α = cycleFamilySum D sX hX W hWfin k c :=
   Subtype.ext (funext h)
 
@@ -150,9 +150,9 @@ theorem IsCycleFamilySumWithin.add {α β : CycleGroup D sX k}
     (fun s => match s with | .inl j => hWP j | .inr l => hVP l),
     eq_cycleFamilySum_of_apply fun Z => ?_⟩
   have hsplit : (fun s : J ⊕ K => (integralClosedSubspacePushforward D sX hX
-        (Sum.elim W V s) k (match s with | .inl j => c j | .inr l => e l)).1 Z) =
-      Sum.elim (fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z)
-        (fun l => (integralClosedSubspacePushforward D sX hX (V l) k (e l)).1 Z) :=
+        (Sum.elim W V s) k (match s with | .inl j => c j | .inr l => e l)).val Z) =
+      Sum.elim (fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z)
+        (fun l => (integralClosedSubspacePushforward D sX hX (V l) k (e l)).val Z) :=
     funext fun s => by cases s <;> rfl
   rw [hsplit, Stacks.Chow.finsum_sum_elim _ _
     (finite_support_cycleFamilyCoeff D sX hX W hWfin k c Z)
@@ -201,7 +201,7 @@ theorem isCycleFamilySumWithin_finsum {I : Type w}
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (β : I → CycleGroup D sX k)
     (hβ : ∀ i, IsCycleFamilySumWithin.{u, v} D sX hX k P (β i) (T i))
-    {α : CycleGroup D sX k} (hα : ∀ Z, α.1 Z = ∑ᶠ i : I, (β i).1 Z) :
+    {α : CycleGroup D sX k} (hα : ∀ Z, α.val Z = ∑ᶠ i : I, (β i).val Z) :
     IsCycleFamilySumWithin.{u, max w v} D sX hX k P α (⋃ i, T i) := by
   choose J W hWfin c hsub hP hsum using hβ
   have hfin : LocallyFinite fun ij : (i : I) × J i =>
@@ -257,7 +257,7 @@ theorem isRationallyEquivalentToZero_finsum_max {I : Type w}
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (β : I → CycleGroup D sX k)
     (hβ : ∀ i, IsRationallyEquivalentToZeroWithin.{v} D sX hX k (β i) (T i))
-    {α : CycleGroup D sX k} (hα : ∀ Z, α.1 Z = ∑ᶠ i : I, (β i).1 Z) :
+    {α : CycleGroup D sX k} (hα : ∀ Z, α.val Z = ∑ᶠ i : I, (β i).val Z) :
     IsRationallyEquivalentToZero.{max w v} D sX hX k α :=
   (isCycleFamilySumWithin_finsum D sX hX k T hT β (fun i => (hβ i).isCycleFamilySumWithin)
     hα).isRationallyEquivalentToZeroWithin.isRationallyEquivalentToZero

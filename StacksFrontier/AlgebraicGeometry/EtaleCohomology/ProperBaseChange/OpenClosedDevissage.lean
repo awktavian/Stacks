@@ -37,6 +37,10 @@ object killed by `n` to an object killed by `n`, so if `F` is killed by `n` then
 * [Stacks Project, Tag 0A5C](https://stacks.math.columbia.edu/tag/0A5C)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -75,18 +79,23 @@ theorem isBijectiveOnExt_of_openClosed
     (G : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤ D) [G.Additive]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G]
     (A F : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-    (hopen : ∀ q, IsBijectiveOnExt G A
-      ((extensionByZero.{u, v} j).obj ((etaleRestriction.{u, v} j).obj F)) q)
-    (hclosed : ∀ q, IsBijectiveOnExt G A
-      ((etaleAbelianDirectImage.{u, v} i).obj ((etaleAbelianInverseImage.{u, v} i).obj F)) q)
+    (hopen : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      ∀ q, IsBijectiveOnExt G A
+        ((extensionByZero.{u, v} j).obj ((etaleRestriction.{u, v} j).obj F)) q)
+    (hclosed : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      ∀ q, IsBijectiveOnExt G A
+        ((etaleAbelianDirectImage.{u, v} i).obj ((etaleAbelianInverseImage.{u, v} i).obj F)) q)
     (q : ℕ) :
-    IsBijectiveOnExt G A F q := by
+    IsBijectiveOnExt G A F q :=
+  by
   obtain ⟨_, hS⟩ := shortExact_extensionByZero_etaleAbelianDirectImage.{u, v} i j hij F
   exact isBijectiveOnExt_of_shortExact G A hS hopen hclosed q
 
 variable {X : Scheme.{u}} (f : X ⟶ Y)
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- **The open-closed dévissage step for the restriction map on étale cohomology.** Let
 `i : Z ⟶ Y` be a closed immersion, `j : U ⟶ Y` an open immersion onto the complement, and
@@ -96,12 +105,15 @@ cohomology, in every degree, for the extension by zero `j_! (F|_U)` and for the 
 theorem etaleCohomologyRestrictionMap_bijective_of_openClosed
     (hij : Set.range j.base = (Set.range i.base)ᶜ)
     (F : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-    (hopen : ∀ q, Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f
-      ((extensionByZero.{u, v} j).obj ((etaleRestriction.{u, v} j).obj F)) q))
-    (hclosed : ∀ q, Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f
-      ((etaleAbelianDirectImage.{u, v} i).obj ((etaleAbelianInverseImage.{u, v} i).obj F)) q))
+    (hopen : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      ∀ q, Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f
+        ((extensionByZero.{u, v} j).obj ((etaleRestriction.{u, v} j).obj F)) q))
+    (hclosed : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      ∀ q, Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f
+        ((etaleAbelianDirectImage.{u, v} i).obj ((etaleAbelianInverseImage.{u, v} i).obj F)) q))
     (q : ℕ) :
-    Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f F q) := by
+    Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f F q) :=
+  by
   obtain ⟨_, hS⟩ := shortExact_extensionByZero_etaleAbelianDirectImage.{u, v} i j hij F
   exact etaleCohomologyRestrictionMap_bijective_of_shortExact.{u, v, w} f hS hopen hclosed q
 
@@ -112,12 +124,14 @@ theorem etaleCohomologyRestrictionMap_bijective_of_openClosed_of_nsmul_id
     (hij : Set.range j.base = (Set.range i.base)ᶜ)
     (F : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) {n : ℕ}
     (hF : n • 𝟙 F = 0)
-    (hopen : ∀ (G : Sheaf U.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}),
-      n • 𝟙 G = 0 → ∀ q, Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f
-        ((extensionByZero.{u, v} j).obj G) q))
-    (hclosed : ∀ (H : Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}),
-      n • 𝟙 H = 0 → ∀ q, Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f
-        ((etaleAbelianDirectImage.{u, v} i).obj H) q))
+    (hopen : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      ∀ (G : Sheaf U.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}),
+        n • 𝟙 G = 0 → ∀ q, Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f
+          ((extensionByZero.{u, v} j).obj G) q))
+    (hclosed : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      ∀ (H : Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}),
+        n • 𝟙 H = 0 → ∀ q, Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f
+          ((etaleAbelianDirectImage.{u, v} i).obj H) q))
     (q : ℕ) :
     Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} f F q) :=
   etaleCohomologyRestrictionMap_bijective_of_openClosed.{u, v, w} i j f hij F

@@ -144,7 +144,7 @@ private theorem exists_affineOpen_ideal_mul_eq_inf (D D' : X.IdealSheafData)
         change D'.subschemeι y ∈ (U₀ : X.Opens)
         exact hy ▸ hxa
       obtain ⟨r, s, hrs, hyr⟩ := exists_basicOpen_le_affine_inter hV
-        (U₀.2.preimage D'.subschemeι) y ⟨hyV, hyV₀⟩
+        (U₀.property.preimage D'.subschemeι) y ⟨hyV, hyV₀⟩
       obtain ⟨q, hq⟩ := D'.subschemeι_app_surjective U₀ s
       set U : X.affineOpens := X.affineBasicOpen (U := U₀) q with hU
       have hUU₀ : U ≤ U₀ := X.affineBasicOpen_le (V := U₀) q
@@ -152,7 +152,7 @@ private theorem exists_affineOpen_ideal_mul_eq_inf (D D' : X.IdealSheafData)
         change D'.subschemeι ⁻¹ᵁ X.basicOpen q = D'.subscheme.basicOpen s
         rw [Scheme.preimage_basicOpen, hq]
       set VY : D'.subscheme.affineOpens :=
-        ⟨D'.subschemeι ⁻¹ᵁ (U : X.Opens), U.2.preimage D'.subschemeι⟩ with hVY
+        ⟨D'.subschemeι ⁻¹ᵁ (U : X.Opens), U.property.preimage D'.subschemeι⟩ with hVY
       have hVYV : VY ≤ (⟨V, hV⟩ : D'.subscheme.affineOpens) :=
         show (VY : D'.subscheme.Opens) ≤ V from
           le_of_eq_of_le (hpre.trans hrs.symm) (D'.subscheme.basicOpen_le r)

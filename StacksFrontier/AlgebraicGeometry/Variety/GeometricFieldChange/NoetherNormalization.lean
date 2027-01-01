@@ -154,26 +154,26 @@ private theorem comap_fiberMap_preimageHomeomorphFiber {R S : Type*} [CommRing R
 @[stacks 0CBH, ega "IV 13.3.1.1" "quasi-finite factoriz."]
 theorem exists_affineOpen_quasiFinite_affineSpace_factorization
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
-    (x : X) (V : S.affineOpens) (hxV : f x ∈ V.1) (d : ℕ)
+    (x : X) (V : S.affineOpens) (hxV : f x ∈ V.val) (d : ℕ)
     (hd : topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = (d : WithBot ℕ∞)) :
-    ∃ (U : X.affineOpens) (_hxU : x ∈ U.1)
-      (_hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-      (π : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin d)) V.1.toScheme),
-      (π ≫ (AffineSpace.over (ULift.{u} (Fin d)) V.1.toScheme).hom ≫ V.1.ι =
-        U.1.ι ≫ f) ∧
+    ∃ (U : X.affineOpens) (_hxU : x ∈ U.val)
+      (_hUV : U.val ≤ f ⁻¹ᵁ V.val)
+      (π : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin d)) V.val.toScheme),
+      (π ≫ (AffineSpace.over (ULift.{u} (Fin d)) V.val.toScheme).hom ≫ V.val.ι =
+        U.val.ι ≫ f) ∧
       ((LocallyOfFiniteType π ∧ QuasiCompact π) ∧ LocallyQuasiFinite π) := by
   classical
   obtain ⟨_, ⟨W₀, hW₀, rfl⟩, hxW, hWV⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      hxV (f ⁻¹ᵁ V.1).isOpen
+      hxV (f ⁻¹ᵁ V.val).isOpen
   let W : X.affineOpens := ⟨W₀, hW₀⟩
-  let R := Γ(S, V.1)
-  let A := Γ(X, W.1)
-  let F := f.appLE V.1 W.1 hWV
+  let R := Γ(S, V.val)
+  let A := Γ(X, W.val)
+  let F := f.appLE V.val W.val hWV
   let : Algebra R A := F.hom.toAlgebra
-  have hft : F.hom.FiniteType := f.finiteType_appLE V.2 W.2 hWV
+  have hft : F.hom.FiniteType := f.finiteType_appLE V.property W.property hWV
   let : Algebra.FiniteType R A := RingHom.finiteType_algebraMap.mp hft
-  let q : PrimeSpectrum A := W.2.primeIdealOf ⟨x, hxW⟩
+  let q : PrimeSpectrum A := W.property.primeIdealOf ⟨x, hxW⟩
   let p : PrimeSpectrum R := PrimeSpectrum.comap (algebraMap R A) q
   let qbar : PrimeSpectrum (p.asIdeal.Fiber A) :=
     PrimeSpectrum.preimageHomeomorphFiber R A p ⟨q, rfl⟩
@@ -187,25 +187,25 @@ theorem exists_affineOpen_quasiFinite_affineSpace_factorization
   obtain ⟨g, hg, φ, hφ, hφft, hφqf⟩ :=
     quasiFinite_over_polynomial_of_relativeDimension R A q p.asIdeal qbar
       (comap_fiberMap_preimageHomeomorphFiber q.asIdeal) d hdim
-  let U : X.affineOpens := ⟨X.basicOpen g, W.2.basicOpen g⟩
-  have hUaff : IsAffineOpen U.1 := U.2
-  have hVaff : IsAffineOpen V.1 := V.2
-  have hWU : U.1 ≤ W.1 := X.basicOpen_le g
-  have hUV : U.1 ≤ f ⁻¹ᵁ V.1 := hWU.trans hWV
-  have hxU : x ∈ U.1 := by
+  let U : X.affineOpens := ⟨X.basicOpen g, W.property.basicOpen g⟩
+  have hUaff : IsAffineOpen U.val := U.property
+  have hVaff : IsAffineOpen V.val := V.property
+  have hWU : U.val ≤ W.val := X.basicOpen_le g
+  have hUV : U.val ≤ f ⁻¹ᵁ V.val := hWU.trans hWV
+  have hxU : x ∈ U.val := by
     change x ∈ X.basicOpen g
-    have hqx : W.2.fromSpec q = x := W.2.fromSpec_primeIdealOf ⟨x, hxW⟩
+    have hqx : W.property.fromSpec q = x := W.property.fromSpec_primeIdealOf ⟨x, hxW⟩
     rw [← hqx]
-    change q ∈ W.2.fromSpec ⁻¹ᵁ X.basicOpen g
-    rw [W.2.fromSpec_preimage_basicOpen]
+    change q ∈ W.property.fromSpec ⁻¹ᵁ X.basicOpen g
+    rw [W.property.fromSpec_preimage_basicOpen]
     change g ∉ q.asIdeal
     exact hg
-  let B := Γ(X, U.1)
-  let ρ := f.appLE V.1 U.1 hUV
+  let B := Γ(X, U.val)
+  let ρ := f.appLE V.val U.val hUV
   let : Algebra R B := ρ.hom.toAlgebra
   have hrestring : F ≫ X.presheaf.map (homOfLE hWU).op = ρ := by
     simpa [F, ρ] using Scheme.Hom.appLE_map f hWV (homOfLE hWU).op
-  let : IsLocalization.Away g B := W.2.isLocalization_basicOpen g
+  let : IsLocalization.Away g B := W.property.isLocalization_basicOpen g
   let : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq fun r => by
     change ρ.hom r = (X.presheaf.map (homOfLE hWU).op).hom (F.hom r)
     exact congrArg (fun k : CommRingCat.Hom R B => k.hom r) hrestring.symm
@@ -245,7 +245,7 @@ theorem exists_affineOpen_quasiFinite_affineSpace_factorization
     let : IsAffineHom m := inferInstance
     infer_instance
   let mapIso : AffineSpace (ULift.{u} (Fin d)) (Spec R) ≅
-      AffineSpace (ULift.{u} (Fin d)) V.1.toScheme := {
+      AffineSpace (ULift.{u} (Fin d)) V.val.toScheme := {
     hom := AffineSpace.map (ULift.{u} (Fin d)) hVaff.isoSpec.inv
     inv := AffineSpace.map (ULift.{u} (Fin d)) hVaff.isoSpec.hom
     hom_inv_id := by
@@ -254,17 +254,17 @@ theorem exists_affineOpen_quasiFinite_affineSpace_factorization
       rw [← AffineSpace.map_comp, hVaff.isoSpec.hom_inv_id, AffineSpace.map_id]
   }
   let targetIso : Spec (CommRingCat.of (MvPolynomial (ULift.{u} (Fin d)) R)) ≅
-      AffineSpace (ULift.{u} (Fin d)) V.1.toScheme :=
+      AffineSpace (ULift.{u} (Fin d)) V.val.toScheme :=
     (AffineSpace.SpecIso (ULift.{u} (Fin d)) R).symm ≪≫ mapIso
-  let π : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin d)) V.1.toScheme :=
+  let π : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin d)) V.val.toScheme :=
     hUaff.isoSpec.hom ≫ m ≫ targetIso.hom
   have htarget : targetIso.hom ≫
-      (AffineSpace.over (ULift.{u} (Fin d)) V.1.toScheme).hom ≫ V.1.ι =
+      (AffineSpace.over (ULift.{u} (Fin d)) V.val.toScheme).hom ≫ V.val.ι =
       Spec.map (CommRingCat.ofHom
         (MvPolynomial.C : R →+* MvPolynomial (ULift.{u} (Fin d)) R)) ≫ hVaff.fromSpec := by
     change (AffineSpace.SpecIso (ULift.{u} (Fin d)) R).inv ≫
         (AffineSpace.map (ULift.{u} (Fin d)) hVaff.isoSpec.inv ≫
-          (𝔸(ULift.{u} (Fin d); V.1.toScheme) ↘ V.1.toScheme)) ≫ V.1.ι = _
+          (𝔸(ULift.{u} (Fin d); V.val.toScheme) ↘ V.val.toScheme)) ≫ V.val.ι = _
     simp only [Category.assoc, AffineSpace.map_over_assoc,
       AffineSpace.SpecIso_inv_over_assoc, hVaff.isoSpec_inv_ι]
   have hmaps : m ≫ Spec.map (CommRingCat.ofHom
@@ -272,12 +272,12 @@ theorem exists_affineOpen_quasiFinite_affineSpace_factorization
     dsimp [m]
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, hbase]
     rfl
-  have hUincl : hUaff.isoSpec.hom ≫ hUaff.fromSpec = U.1.ι := by
+  have hUincl : hUaff.isoSpec.hom ≫ hUaff.fromSpec = U.val.ι := by
     rw [IsAffineOpen.fromSpec, ← Category.assoc, hUaff.isoSpec.hom_inv_id,
       Category.id_comp]
   have hfactor : π ≫
-      (AffineSpace.over (ULift.{u} (Fin d)) V.1.toScheme).hom ≫ V.1.ι =
-      U.1.ι ≫ f := by
+      (AffineSpace.over (ULift.{u} (Fin d)) V.val.toScheme).hom ≫ V.val.ι =
+      U.val.ι ≫ f := by
     simp only [π, Category.assoc, htarget]
     rw [← Category.assoc m (Spec.map (CommRingCat.ofHom
       (MvPolynomial.C : R →+* MvPolynomial (ULift.{u} (Fin d)) R))) hVaff.fromSpec,
@@ -374,7 +374,7 @@ private noncomputable def affineFiberRingIso {X S : Scheme.{u}} (f : X ⟶ S)
   let A := Γ(S, ⊤)
   let B := Γ(X, ⊤)
   let p : PrimeSpectrum A := S.isoSpec.hom s
-  letI : p.asIdeal.IsPrime := p.2
+  letI : p.asIdeal.IsPrime := p.isPrime
   let hf := CommRingCat.ofHom (algebraMap A B)
   have hφ : f.appTop = hf := by ext b; exact congrArg (fun m : A →+* B => m b) halg.symm
   let eBase := fiberIsoOfIsos f X.isoSpec S.isoSpec (Spec.map hf)
@@ -419,7 +419,7 @@ theorem exists_factorization_finite_fiber {X S : Scheme.{u}} (f : X ⟶ S)
   let : Algebra A B := f.appTop.hom.toAlgebra
   let : Algebra.FiniteType A B := finiteType_algebra_appTop f
   let p : PrimeSpectrum A := S.isoSpec.hom s
-  let : p.asIdeal.IsPrime := p.2
+  let : p.asIdeal.IsPrime := p.isPrime
   have hdRing : ringKrullDim (p.asIdeal.Fiber B) = d :=
     (fiber_dimension_eq_ring_dimension f s rfl).trans hd
   obtain ⟨y, hfin⟩ := affine_ring_noether_normalization p d hdRing
@@ -503,8 +503,7 @@ theorem exists_factorization_finite_fiber {X S : Scheme.{u}} (f : X ⟶ S)
         (pullback.map (fIso ≫ fK) fB fK fB fIso (𝟙 _) (𝟙 _) (by simp) (by simp))
       let eL := pullbackSymmetry fB g ≪≫ (eC ≪≫ m) ≪≫ pullbackSpecIso A k B
       change eL.hom ≫ _ = _
-      simp [eL, eC, m, fB, fK, fIso, g, hf, incl, pullback.map, Category.assoc,
-        pullback.lift_snd]
+      simp [eL, eC, m, fB, fK, fIso, g, hf, incl, pullback.map, Category.assoc]
     have hSourceFst : eSourceBase.hom ≫
         pullback.fst (Spec.map hf) ((Spec A).fromSpecResidueField p) =
         f.fiberι s ≫ X.isoSpec.hom := by
@@ -809,7 +808,7 @@ private theorem exists_fin_spanning_subfamily {K W : Type*} [Field K] [AddCommGr
   have hcard : Nat.card t = r := by
     rw [← hr, Module.finrank_eq_nat_card_basis b]
   let e : t ≃ Fin r := Finite.equivFinOfCardEq hcard
-  choose u hu using fun i : Fin r => hts (e.symm i).2
+  choose u hu using fun i : Fin r => hts (e.symm i).property
   refine ⟨u, ?_⟩
   have hrange : Set.range (w ∘ u) = t := by
     ext y
@@ -817,7 +816,7 @@ private theorem exists_fin_spanning_subfamily {K W : Type*} [Field K] [AddCommGr
     · rintro ⟨i, rfl⟩
       change w (u i) ∈ t
       rw [hu i]
-      exact (e.symm i).2
+      exact (e.symm i).property
     · intro hy
       exact ⟨e ⟨y, hy⟩, by rw [Function.comp_apply, hu (e ⟨y, hy⟩), e.symm_apply_apply]⟩
   rwa [hrange]
@@ -863,8 +862,7 @@ private theorem exists_unramified_away_of_span_residueFibre
     have hΦtop : LinearMap.range Φ = ⊤ := by
       rw [LinearMap.range_eq_top]
       intro z
-      induction z using TensorProduct.induction_on with
-      | zero => exact ⟨0, map_zero _⟩
+      induction z using TensorProduct.inductionOn with
       | tmul c ω =>
         obtain ⟨ω', rfl⟩ := hφsurj ω
         exact ⟨c ⊗ₜ[B₀] ω', rfl⟩
@@ -1126,11 +1124,11 @@ private theorem appLE_resLE_top {X S : Scheme.{u}} (f : X ⟶ S) (U : X.Opens) (
 
 /-- The prime of `Γ(X, U)` at `x` is the contraction of the prime of `Γ(U, ⊤)` at `x`. -/
 private theorem asIdeal_primeIdealOf_eq_comap {X : Scheme.{u}} (U : X.affineOpens) (x : X)
-    (hxU : x ∈ U.1) (htU : IsAffineOpen (⊤ : U.1.toScheme.Opens)) :
-    (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal =
-      (htU.primeIdealOf ⟨⟨x, hxU⟩, trivial⟩).asIdeal.comap (U.1.topIso.inv).hom := by
-  have h := IsAffineOpen.comap_primeIdealOf_appLE (f := U.1.ι) (x := (⟨x, hxU⟩ : U.1))
-    U.1 U.2 ⊤ htU U.1.ι_preimage_self.ge trivial
+    (hxU : x ∈ U.val) (htU : IsAffineOpen (⊤ : U.val.toScheme.Opens)) :
+    (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal =
+      (htU.primeIdealOf ⟨⟨x, hxU⟩, trivial⟩).asIdeal.comap (U.val.topIso.inv).hom := by
+  have h := IsAffineOpen.comap_primeIdealOf_appLE (f := U.val.ι) (x := (⟨x, hxU⟩ : U.val))
+    U.val U.property ⊤ htU U.val.ι_preimage_self.ge trivial
   rw [appLE_ι_top_eq_topIso_inv] at h
   exact (congrArg PrimeSpectrum.asIdeal h).symm
 
@@ -1138,31 +1136,31 @@ private theorem asIdeal_primeIdealOf_eq_comap {X : Scheme.{u}} (U : X.affineOpen
 affine opens `U ≤ f⁻¹ V` does not change the dimension of the relative cotangent space at a
 point of `U`. -/
 private theorem finrank_relativeCotangentSpace_resLE {X S : Scheme.{u}} (f : X ⟶ S)
-    (U : X.affineOpens) (V : S.affineOpens) (x : X) (hxU : x ∈ U.1)
-    (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
-    Module.finrank (U.1.toScheme.residueField ⟨x, hxU⟩)
-        (relativeCotangentSpace (f.resLE V.1 U.1 hUV) ⟨x, hxU⟩) =
+    (U : X.affineOpens) (V : S.affineOpens) (x : X) (hxU : x ∈ U.val)
+    (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
+    Module.finrank (U.val.toScheme.residueField ⟨x, hxU⟩)
+        (relativeCotangentSpace (f.resLE V.val U.val hUV) ⟨x, hxU⟩) =
       Module.finrank (X.residueField x)
         (relativeCotangentSpace f x) := by
-  have _ : IsAffine U.1.toScheme := U.2
-  have _ : IsAffine V.1.toScheme := V.2
-  have htU : IsAffineOpen (⊤ : U.1.toScheme.Opens) := isAffineOpen_top _
-  have htV : IsAffineOpen (⊤ : V.1.toScheme.Opens) := isAffineOpen_top _
-  let _ : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-  let _ : Algebra Γ(V.1.toScheme, ⊤) Γ(U.1.toScheme, ⊤) :=
-    ((f.resLE V.1 U.1 hUV).appLE ⊤ ⊤ le_top).hom.toAlgebra
+  have _ : IsAffine U.val.toScheme := U.property
+  have _ : IsAffine V.val.toScheme := V.property
+  have htU : IsAffineOpen (⊤ : U.val.toScheme.Opens) := isAffineOpen_top _
+  have htV : IsAffineOpen (⊤ : V.val.toScheme.Opens) := isAffineOpen_top _
+  let _ : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
+  let _ : Algebra Γ(V.val.toScheme, ⊤) Γ(U.val.toScheme, ⊤) :=
+    ((f.resLE V.val U.val hUV).appLE ⊤ ⊤ le_top).hom.toAlgebra
   have hf := Stacks.Tag01V9NumericalCriterion.finrank_relativeCotangentSpace_eq_chart
     f x U V hxU hUV
   have hg := Stacks.Tag01V9NumericalCriterion.finrank_relativeCotangentSpace_eq_chart
-    (f.resLE V.1 U.1 hUV) ⟨x, hxU⟩ ⟨⊤, htU⟩ ⟨⊤, htV⟩ trivial le_top
+    (f.resLE V.val U.val hUV) ⟨x, hxU⟩ ⟨⊤, htU⟩ ⟨⊤, htV⟩ trivial le_top
   rw [hf, hg]
-  refine (finrank_tensor_kaehler_congr (V.1.topIso.inv).hom (U.1.topIso.inv).hom
-    (Ideal.ResidueField.map _ _ (U.1.topIso.inv).hom
+  refine (finrank_tensor_kaehler_congr (V.val.topIso.inv).hom (U.val.topIso.inv).hom
+    (Ideal.ResidueField.map _ _ (U.val.topIso.inv).hom
       (asIdeal_primeIdealOf_eq_comap U x hxU htU))
-    (ConcreteCategory.bijective_of_isIso V.1.topIso.inv).surjective
-    (ConcreteCategory.bijective_of_isIso U.1.topIso.inv)
+    (ConcreteCategory.bijective_of_isIso V.val.topIso.inv).surjective
+    (ConcreteCategory.bijective_of_isIso U.val.topIso.inv)
     (fun r => ?_) (fun a => Ideal.ResidueField.map_algebraMap _ _ _ _ a)).symm
-  exact congrArg (fun m => (CommRingCat.Hom.hom m) r) (appLE_resLE_top f U.1 V.1 hUV)
+  exact congrArg (fun m => (CommRingCat.Hom.hom m) r) (appLE_resLE_top f U.val V.val hUV)
 
 /-- The reindexing bijection `ULift (Fin (r + 1)) ≃ Option (ULift (Fin r))`. -/
 private def uliftFinSuccEquiv (r : ℕ) :
@@ -1243,7 +1241,7 @@ private lemma polySuccRingEquiv_C (S : Scheme.{u}) [IsAffine S] (r : ℕ) (b : �
     polySuccRingEquiv S r (MvPolynomial.C b) =
       Polynomial.C (coordEvalHom S r (MvPolynomial.C b)) := by
   rw [polySuccRingEquiv]
-  simp only [RingEquiv.trans_apply, AlgEquiv.coe_ringEquiv, mvPolySuccAlgEquiv_C,
+  simp only [RingEquiv.trans_apply, AlgEquiv.coe_toRingEquiv, mvPolySuccAlgEquiv_C,
     Polynomial.mapEquiv_apply, Polynomial.map_C]
   exact congrArg (fun z => Polynomial.C z) (coordEvalIso_ringEquiv_apply S r _)
 
@@ -1331,22 +1329,22 @@ private theorem smoothOfRelativeDimension_affineSpace_over (S : Scheme.{u}) [IsA
 affine open neighbourhood of `x` lying over a prescribed affine open `V` of the target, through
 relative affine `r`-space over `V` by a morphism unramified at `x`. -/
 private theorem exists_affineOpen_unramifiedAt_affineSpace {X S : Scheme.{u}} (f : X ⟶ S)
-    [LocallyOfFiniteType f] (x : X) (V : S.affineOpens) (hxV : f x ∈ V.1) (r : ℕ)
+    [LocallyOfFiniteType f] (x : X) (V : S.affineOpens) (hxV : f x ∈ V.val) (r : ℕ)
     (hr : Module.finrank (X.residueField x) (relativeCotangentSpace f x) = r) :
-    ∃ (U : X.affineOpens) (hxU : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-      (π : U.1.toScheme ⟶ 𝔸(ULift.{u} (Fin r); V.1.toScheme)),
-      π ≫ 𝔸(ULift.{u} (Fin r); V.1.toScheme) ↘ V.1.toScheme = f.resLE V.1 U.1 hUV ∧
+    ∃ (U : X.affineOpens) (hxU : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
+      (π : U.val.toScheme ⟶ 𝔸(ULift.{u} (Fin r); V.val.toScheme)),
+      π ≫ 𝔸(ULift.{u} (Fin r); V.val.toScheme) ↘ V.val.toScheme = f.resLE V.val U.val hUV ∧
         UnramifiedAt π ⟨x, hxU⟩ := by
   obtain ⟨W, hW, hxW, hWsub⟩ :=
-    exists_isAffineOpen_mem_and_subset (X := X) (x := x) (U := f ⁻¹ᵁ V.1) hxV
-  have hWV : W ≤ f ⁻¹ᵁ V.1 := hWsub
+    exists_isAffineOpen_mem_and_subset (X := X) (x := x) (U := f ⁻¹ᵁ V.val) hxV
+  have hWV : W ≤ f ⁻¹ᵁ V.val := hWsub
   let _ : IsAffine W.toScheme := hW
-  let _ : IsAffine V.1.toScheme := V.2
+  let _ : IsAffine V.val.toScheme := V.property
   have hfin : Module.finrank (W.toScheme.residueField ⟨x, hxW⟩)
-      (relativeCotangentSpace (f.resLE V.1 W hWV) ⟨x, hxW⟩) = r :=
+      (relativeCotangentSpace (f.resLE V.val W hWV) ⟨x, hxW⟩) = r :=
     (finrank_relativeCotangentSpace_resLE f ⟨W, hW⟩ V x hxW hWV).trans hr
   obtain ⟨π, hπ, hunram⟩ :=
-    exists_factorization_unramifiedAt (f.resLE V.1 W hWV) ⟨x, hxW⟩ r hfin
+    exists_factorization_unramifiedAt (f.resLE V.val W hWV) ⟨x, hxW⟩ r hfin
   exact ⟨⟨W, hW⟩, hxW, hWV, π, hπ, hunram⟩
 
 /-- **Tag 0CBJ over an affine target.** A morphism unramified at `x` with affine target `A`
@@ -1404,53 +1402,53 @@ private theorem exists_immersion_over_affineLine {Y A : Scheme.{u}} [IsAffine A]
 restriction of `f` factors through a scheme `D` smooth of relative dimension `r` over `V` by an
 immersion, and `D` is itself immersed in relative affine `(r+1)`-space over `V`. -/
 private theorem exists_immersion_smooth_diagram {X S : Scheme.{u}} (f : X ⟶ S)
-    [LocallyOfFiniteType f] (x : X) (V : S.affineOpens) (hxV : f x ∈ V.1) (r : ℕ)
+    [LocallyOfFiniteType f] (x : X) (V : S.affineOpens) (hxV : f x ∈ V.val) (r : ℕ)
     (hr : Module.finrank (X.residueField x) (relativeCotangentSpace f x) = r) :
-    ∃ (U : X.affineOpens) (_ : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (D : Scheme.{u})
-      (j : U.1.toScheme ⟶ D) (dV : D ⟶ V.1.toScheme)
-      (j' : D ⟶ 𝔸(ULift.{u} (Fin (r + 1)); V.1.toScheme)),
+    ∃ (U : X.affineOpens) (_ : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val) (D : Scheme.{u})
+      (j : U.val.toScheme ⟶ D) (dV : D ⟶ V.val.toScheme)
+      (j' : D ⟶ 𝔸(ULift.{u} (Fin (r + 1)); V.val.toScheme)),
       IsImmersion j ∧ IsImmersion j' ∧ SmoothOfRelativeDimension r dV ∧
-        j ≫ dV = f.resLE V.1 U.1 hUV ∧
-        j' ≫ 𝔸(ULift.{u} (Fin (r + 1)); V.1.toScheme) ↘ V.1.toScheme = dV := by
+        j ≫ dV = f.resLE V.val U.val hUV ∧
+        j' ≫ 𝔸(ULift.{u} (Fin (r + 1)); V.val.toScheme) ↘ V.val.toScheme = dV := by
   classical
-  let _ : IsAffine V.1.toScheme := V.2
+  let _ : IsAffine V.val.toScheme := V.property
   obtain ⟨U₀, hxU₀, hU₀V, π, hπ, hunram⟩ :=
     exists_affineOpen_unramifiedAt_affineSpace f x V hxV r hr
   obtain ⟨W, hW, hxW, D, j, i, hj, hi, hsm, hfac⟩ :=
     exists_immersion_over_affineLine π ⟨x, hxU₀⟩ hunram
-  set q : D ⟶ 𝔸(ULift.{u} (Fin r); V.1.toScheme) :=
+  set q : D ⟶ 𝔸(ULift.{u} (Fin r); V.val.toScheme) :=
     i ≫ Spec.map (CommRingCat.ofHom (Polynomial.C :
-        ↥Γ(𝔸(ULift.{u} (Fin r); V.1.toScheme), ⊤) →+*
-          Polynomial ↥Γ(𝔸(ULift.{u} (Fin r); V.1.toScheme), ⊤))) ≫
-      (𝔸(ULift.{u} (Fin r); V.1.toScheme)).isoSpec.inv with hqdef
-  let Z : X.Opens := U₀.1.ι ''ᵁ W
-  have hZ : IsAffineOpen Z := hW.image_of_isOpenImmersion U₀.1.ι
+        ↥Γ(𝔸(ULift.{u} (Fin r); V.val.toScheme), ⊤) →+*
+          Polynomial ↥Γ(𝔸(ULift.{u} (Fin r); V.val.toScheme), ⊤))) ≫
+      (𝔸(ULift.{u} (Fin r); V.val.toScheme)).isoSpec.inv with hqdef
+  let Z : X.Opens := U₀.val.ι ''ᵁ W
+  have hZ : IsAffineOpen Z := hW.image_of_isOpenImmersion U₀.val.ι
   have hxZ : x ∈ Z := ⟨⟨x, hxU₀⟩, hxW, rfl⟩
-  have hZV : Z ≤ f ⁻¹ᵁ V.1 := le_trans (Scheme.Opens.ι_image_le (U := U₀.1) W) hU₀V
-  let e : W.toScheme ≅ Z.toScheme := U₀.1.ι.isoImage W
+  have hZV : Z ≤ f ⁻¹ᵁ V.val := le_trans (Scheme.Opens.ι_image_le (U := U₀.val) W) hU₀V
+  let e : W.toScheme ≅ Z.toScheme := U₀.val.ι.isoImage W
   refine ⟨⟨Z, hZ⟩, hxZ, hZV, D, e.inv ≫ j,
-    q ≫ 𝔸(ULift.{u} (Fin r); V.1.toScheme) ↘ V.1.toScheme,
-    i ≫ (affineSpaceSuccIso V.1.toScheme r).hom, inferInstance, inferInstance, ?_, ?_, ?_⟩
+    q ≫ 𝔸(ULift.{u} (Fin r); V.val.toScheme) ↘ V.val.toScheme,
+    i ≫ (affineSpaceSuccIso V.val.toScheme r).hom, inferInstance, inferInstance, ?_, ?_, ?_⟩
   · have hAr : SmoothOfRelativeDimension r
-        (𝔸(ULift.{u} (Fin r); V.1.toScheme) ↘ V.1.toScheme) :=
-      smoothOfRelativeDimension_affineSpace_over V.1.toScheme r
+        (𝔸(ULift.{u} (Fin r); V.val.toScheme) ↘ V.val.toScheme) :=
+      smoothOfRelativeDimension_affineSpace_over V.val.toScheme r
     exact smoothOfRelativeDimension_zero_comp _ _ r
-  · rw [← cancel_mono V.1.ι]
-    calc ((e.inv ≫ j) ≫ q ≫ 𝔸(ULift.{u} (Fin r); V.1.toScheme) ↘ V.1.toScheme) ≫ V.1.ι
+  · rw [← cancel_mono V.val.ι]
+    calc ((e.inv ≫ j) ≫ q ≫ 𝔸(ULift.{u} (Fin r); V.val.toScheme) ↘ V.val.toScheme) ≫ V.val.ι
         = e.inv ≫ (j ≫ q) ≫
-            (𝔸(ULift.{u} (Fin r); V.1.toScheme) ↘ V.1.toScheme) ≫ V.1.ι := by
+            (𝔸(ULift.{u} (Fin r); V.val.toScheme) ↘ V.val.toScheme) ≫ V.val.ι := by
           simp only [Category.assoc]
       _ = e.inv ≫ (W.ι ≫ π) ≫
-            (𝔸(ULift.{u} (Fin r); V.1.toScheme) ↘ V.1.toScheme) ≫ V.1.ι := by rw [hfac]
-      _ = e.inv ≫ W.ι ≫ (π ≫ 𝔸(ULift.{u} (Fin r); V.1.toScheme) ↘ V.1.toScheme) ≫
-            V.1.ι := by simp only [Category.assoc]
-      _ = e.inv ≫ W.ι ≫ f.resLE V.1 U₀.1 hU₀V ≫ V.1.ι := by rw [hπ]
+            (𝔸(ULift.{u} (Fin r); V.val.toScheme) ↘ V.val.toScheme) ≫ V.val.ι := by rw [hfac]
+      _ = e.inv ≫ W.ι ≫ (π ≫ 𝔸(ULift.{u} (Fin r); V.val.toScheme) ↘ V.val.toScheme) ≫
+            V.val.ι := by simp only [Category.assoc]
+      _ = e.inv ≫ W.ι ≫ f.resLE V.val U₀.val hU₀V ≫ V.val.ι := by rw [hπ]
       _ = e.inv ≫ (e.hom ≫ Z.ι) ≫ f := by
           rw [Scheme.Hom.resLE_comp_ι, Scheme.Hom.isoImage_hom_ι, Category.assoc]
-      _ = f.resLE V.1 Z hZV ≫ V.1.ι := by
+      _ = f.resLE V.val Z hZV ≫ V.val.ι := by
           rw [Scheme.Hom.resLE_comp_ι]
           simp
-  · have hΦ := affineSpaceSuccIso_hom_over V.1.toScheme r
+  · have hΦ := affineSpaceSuccIso_hom_over V.val.toScheme r
     rw [hqdef, Category.assoc, hΦ]
     simp only [Category.assoc]
 
@@ -1461,13 +1459,13 @@ differentials, then `f` restricted to some affine open `U ∋ x` lying over `V` 
 immersion into relative affine `(r+1)`-space over `V` followed by the projection. -/
 @[stacks 0CBL "clause (1): the immersion into affine (r+1)-space"]
 theorem exists_affineOpen_immersion_into_affineSpace {X S : Scheme.{u}} (f : X ⟶ S)
-    [LocallyOfFiniteType f] (x : X) (V : S.affineOpens) (hxV : f x ∈ V.1) (r : ℕ)
+    [LocallyOfFiniteType f] (x : X) (V : S.affineOpens) (hxV : f x ∈ V.val) (r : ℕ)
     (hr : Module.finrank (X.residueField x) (relativeCotangentSpace f x) = r) :
-    ∃ (U : X.affineOpens) (_ : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-      (j : U.1.toScheme ⟶ 𝔸(ULift.{u} (Fin (r + 1)); V.1.toScheme)),
+    ∃ (U : X.affineOpens) (_ : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
+      (j : U.val.toScheme ⟶ 𝔸(ULift.{u} (Fin (r + 1)); V.val.toScheme)),
       IsImmersion j ∧
-        j ≫ 𝔸(ULift.{u} (Fin (r + 1)); V.1.toScheme) ↘ V.1.toScheme =
-          f.resLE V.1 U.1 hUV := by
+        j ≫ 𝔸(ULift.{u} (Fin (r + 1)); V.val.toScheme) ↘ V.val.toScheme =
+          f.resLE V.val U.val hUV := by
   obtain ⟨U, hxU, hUV, D, j, dV, j', hj, hj', -, hjd, hj'd⟩ :=
     exists_immersion_smooth_diagram f x V hxV r hr
   refine ⟨U, hxU, hUV, j ≫ j', inferInstance, ?_⟩
@@ -1479,12 +1477,12 @@ be taken to be a closed subscheme of a scheme smooth of relative dimension `r` o
 which the restriction of `f` factors. -/
 @[stacks 0CBL "clause (2): the closed immersion into a smooth scheme"]
 theorem exists_closedImmersion_smoothFactorization {X S : Scheme.{u}} (f : X ⟶ S)
-    [LocallyOfFiniteType f] (x : X) (V : S.affineOpens) (hxV : f x ∈ V.1) (r : ℕ)
+    [LocallyOfFiniteType f] (x : X) (V : S.affineOpens) (hxV : f x ∈ V.val) (r : ℕ)
     (hr : Module.finrank (X.residueField x) (relativeCotangentSpace f x) = r) :
-    ∃ (U : X.affineOpens) (_ : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (D : Scheme.{u})
-      (j : U.1.toScheme ⟶ D) (g : D ⟶ V.1.toScheme),
+    ∃ (U : X.affineOpens) (_ : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val) (D : Scheme.{u})
+      (j : U.val.toScheme ⟶ D) (g : D ⟶ V.val.toScheme),
       IsClosedImmersion j ∧ SmoothOfRelativeDimension r g ∧
-        j ≫ g = f.resLE V.1 U.1 hUV := by
+        j ≫ g = f.resLE V.val U.val hUV := by
   obtain ⟨U, hxU, hUV, D, j, dV, j', hj, -, hsm, hjd, -⟩ :=
     exists_immersion_smooth_diagram f x V hxV r hr
   refine ⟨U, hxU, hUV, j.coborderRange.toScheme, j.liftCoborder,

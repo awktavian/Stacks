@@ -99,25 +99,25 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- A homogeneous section of any degree `k` over an affine open, from an element of
 `ℐ(W)^{max(k,0)}`. -/
-def extReesOfMemZ (W : X.affineOpens) (k : ℤ) (g : Γ(X, W.1)) (hg : g ∈ I.ideal W ^ k.toNat) :
-    ((extReesGradedAlgebra I).piece k).val.obj (op W.1) :=
+def extReesOfMemZ (W : X.affineOpens) (k : ℤ) (g : Γ(X, W.val)) (hg : g ∈ I.ideal W ^ k.toNat) :
+    ((extReesGradedAlgebra I).piece k).val.obj (op W.val) :=
   (reesPieceAffineEquiv I (k.toNat : ℤ) (Int.natCast_nonneg _) W).symm
     ⟨g, by rw [Int.toNat_natCast]; exact hg⟩
 
 /-- The element of `Γ(X, W)` underlying `extReesOfMemZ I W k g hg` is `g`. -/
-theorem extReesAmbient_extReesOfMemZ (W : X.affineOpens) (k : ℤ) (g : Γ(X, W.1))
+theorem extReesAmbient_extReesOfMemZ (W : X.affineOpens) (k : ℤ) (g : Γ(X, W.val))
     (hg : g ∈ I.ideal W ^ k.toNat) :
-    extReesAmbient I k W.1 (extReesOfMemZ I W k g hg) = g := by
+    extReesAmbient I k W.val (extReesOfMemZ I W k g hg) = g := by
   have := reesPieceAffineEquiv_coe I (k.toNat : ℤ) (Int.natCast_nonneg _) W
     (extReesOfMemZ I W k g hg)
   refine this.symm.trans ?_
   simp only [extReesOfMemZ, AddEquiv.apply_symm_apply]
 
 /-- The image of a function on the base, on a chart, in the algebra structure given by `π`. -/
-theorem toBase_appLE_eq_chartIncl (W : X.affineOpens) (r : Γ(X, W.1)) :
-    ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom r =
-      chartIncl I 0 W.1 (extReesOfMem I W 0 r (by simp)) :=
-  (congrArg (fun q : Γ(X, W.1) ⟶ Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) =>
+theorem toBase_appLE_eq_chartIncl (W : X.affineOpens) (r : Γ(X, W.val)) :
+    ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val) le_rfl).hom r =
+      chartIncl I 0 W.val (extReesOfMem I W 0 r (by simp)) :=
+  (congrArg (fun q : Γ(X, W.val) ⟶ Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) =>
     q.hom r) (Scheme.Hom.app_eq_appLE (deformationSpaceToBase I))).symm.trans
     (deformationSpaceToBase_app_eq_chartIncl I W r)
 
@@ -125,15 +125,15 @@ theorem toBase_appLE_eq_chartIncl (W : X.affineOpens) (r : Γ(X, W.1)) :
 image of a homogeneous section of degree `n * k` whose underlying element is the `n`-th power of
 that of `y`. -/
 theorem pow_chartIncl_eq (W : X.affineOpens) (k : ℤ) (y : ((extReesGradedAlgebra I).piece k).val.obj
-    (op W.1)) (n : ℕ) :
-    ∃ z : ((extReesGradedAlgebra I).piece ((n : ℤ) * k)).val.obj (op W.1),
-      chartIncl I k W.1 y ^ n = chartIncl I ((n : ℤ) * k) W.1 z ∧
-        extReesAmbient I ((n : ℤ) * k) W.1 z = extReesAmbient I k W.1 y ^ n := by
+    (op W.val)) (n : ℕ) :
+    ∃ z : ((extReesGradedAlgebra I).piece ((n : ℤ) * k)).val.obj (op W.val),
+      chartIncl I k W.val y ^ n = chartIncl I ((n : ℤ) * k) W.val z ∧
+        extReesAmbient I ((n : ℤ) * k) W.val z = extReesAmbient I k W.val y ^ n := by
   induction n with
   | zero =>
     refine ⟨extReesOfMemZ I W _ 1 (by simp), ?_, ?_⟩
     · rw [pow_zero]
-      refine Eq.trans ?_ (chartIncl_congr I (by simp) W.1 (extReesOfMem I W 0 1 (by simp)) _ ?_)
+      refine Eq.trans ?_ (chartIncl_congr I (by simp) W.val (extReesOfMem I W 0 1 (by simp)) _ ?_)
       · exact (map_one _).symm.trans (toBase_appLE_eq_chartIncl I W 1)
       · exact (extReesAmbient_extReesOfMem I W 0 1 _).trans
           (extReesAmbient_extReesOfMemZ I W _ 1 _).symm
@@ -141,52 +141,56 @@ theorem pow_chartIncl_eq (W : X.affineOpens) (k : ℤ) (y : ((extReesGradedAlgeb
   | succ n ih =>
     obtain ⟨z, hz, hza⟩ := ih
     have hd : (n : ℤ) * k + k = ((n + 1 : ℕ) : ℤ) * k := by push_cast; ring
-    refine ⟨cast (congrArg (fun d => ↥((extReesPiece I d).val.obj (op W.1))) hd)
-      ((extReesMul I ((n : ℤ) * k) k).app (op W.1) z y), ?_, ?_⟩
+    refine ⟨cast (congrArg (fun d => ↥((extReesPiece I d).val.obj (op W.val))) hd)
+      ((extReesMul I ((n : ℤ) * k) k).app (op W.val) z y), ?_, ?_⟩
     · rw [pow_succ, hz, chartIncl_mul]
-      refine chartIncl_congr I hd W.1 _ _ ?_
-      exact (extReesAmbient_cast I hd W.1 _).symm
-    · refine (extReesAmbient_cast I hd W.1 _).trans ?_
-      refine (extReesAmbient_extReesMul I _ k W.1 z y).trans ?_
+      refine chartIncl_congr I hd W.val _ _ ?_
+      exact (extReesAmbient_cast I hd W.val _).symm
+    · refine (extReesAmbient_cast I hd W.val _).trans ?_
+      refine (extReesAmbient_extReesMul I _ k W.val z y).trans ?_
       rw [hza, pow_succ]
 
 /-- A generator `g` of `ℐ(W)` lies in `ℐ(W) ^ 1`. -/
-private theorem mem_ideal_pow_one_of_eq_span (W : X.affineOpens) {g : Γ(X, W.1)}
+private theorem mem_ideal_pow_one_of_eq_span (W : X.affineOpens) {g : Γ(X, W.val)}
     (hspan : I.ideal W = Ideal.span {g}) : g ∈ I.ideal W ^ 1 := by
   rw [pow_one, hspan]; exact Ideal.mem_span_singleton_self _
 
 /-- A homogeneous section `x` of degree `n * k` whose underlying element is `r` times the `n`-th
 power of that of `y` has image `π^♯(r)` times the `n`-th power of that of `y`. -/
 private theorem chartIncl_eq_appLE_mul_pow (W : X.affineOpens) {k d : ℤ} (n : ℕ)
-    (hd : d = (n : ℤ) * k) (x : ((extReesGradedAlgebra I).piece d).val.obj (op W.1))
-    (y : ((extReesGradedAlgebra I).piece k).val.obj (op W.1)) (r : Γ(X, W.1))
-    (hxr : extReesAmbient I d W.1 x = r * extReesAmbient I k W.1 y ^ n) :
-    chartIncl I d W.1 x =
-      ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom r *
-        chartIncl I k W.1 y ^ n := by
+    (hd : d = (n : ℤ) * k) (x : ((extReesGradedAlgebra I).piece d).val.obj (op W.val))
+    (y : ((extReesGradedAlgebra I).piece k).val.obj (op W.val)) (r : Γ(X, W.val))
+    (hxr : extReesAmbient I d W.val x = r * extReesAmbient I k W.val y ^ n) :
+    chartIncl I d W.val x =
+      ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val) le_rfl).hom r *
+        chartIncl I k W.val y ^ n := by
   obtain ⟨z, hz, hza⟩ := pow_chartIncl_eq I W k y n
   rw [hz, toBase_appLE_eq_chartIncl, chartIncl_mul]
-  refine chartIncl_congr I (by rw [zero_add, hd]) W.1 _ _ ?_
-  refine Eq.trans ?_ (extReesAmbient_extReesMul I 0 _ W.1 _ z).symm
+  refine chartIncl_congr I (by rw [zero_add, hd]) W.val _ _ ?_
+  refine Eq.trans ?_ (extReesAmbient_extReesMul I 0 _ W.val _ z).symm
   refine Eq.trans ?_ (congrArg₂ (· * ·) (extReesAmbient_extReesOfMem I W 0 _ _).symm hza.symm)
   exact hxr
 
 /-- **On a principal chart, the functions on `π⁻¹W` are generated over `Γ(U, W)` by `t⁻¹` and
 `g t`.** -/
-theorem adjoin_param_gen_eq_top (W : X.affineOpens) (g : Γ(X, W.1))
+theorem adjoin_param_gen_eq_top (W : X.affineOpens) (g : Γ(X, W.val))
     (hspan : I.ideal W = Ideal.span {g}) :
-    letI : Algebra Γ(X, W.1) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) :=
-      ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom.toAlgebra
-    Algebra.adjoin Γ(X, W.1) {paramChartOf I W.1, chartIncl I 1 W.1
-      (extReesOfMem I W 1 g (by rw [pow_one, hspan]; exact Ideal.mem_span_singleton_self _))} =
+    letI : Algebra Γ(X, W.val) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) :=
+      ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val)
+          le_rfl).hom.toAlgebra
+    Algebra.adjoin Γ(X, W.val)
+      {paramChartOf I W.val,
+        chartIncl I 1 W.val
+          (extReesOfMem I W 1 g (by rw [pow_one, hspan]; exact Ideal.mem_span_singleton_self _))} =
         ⊤ := by
-  let : Algebra Γ(X, W.1) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) :=
-    ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom.toAlgebra
+  let : Algebra Γ(X, W.val) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) :=
+    ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val)
+        le_rfl).hom.toAlgebra
   have hg := mem_ideal_pow_one_of_eq_span I W hspan
-  set S := Algebra.adjoin Γ(X, W.1)
-    {paramChartOf I W.1, chartIncl I 1 W.1 (extReesOfMem I W 1 g hg)}
-  have hs : paramChartOf I W.1 ∈ S := Algebra.subset_adjoin (Set.mem_insert _ _)
-  have hu : chartIncl I 1 W.1 (extReesOfMem I W 1 g hg) ∈ S :=
+  set S := Algebra.adjoin Γ(X, W.val)
+    {paramChartOf I W.val, chartIncl I 1 W.val (extReesOfMem I W 1 g hg)}
+  have hs : paramChartOf I W.val ∈ S := Algebra.subset_adjoin (Set.mem_insert _ _)
+  have hu : chartIncl I 1 W.val (extReesOfMem I W 1 g hg) ∈ S :=
     Algebra.subset_adjoin (Set.mem_insert_of_mem _ rfl)
   suffices hall : ∀ y, y ∈ S from eq_top_iff.2 fun y _ => hall y
   intro y
@@ -196,8 +200,8 @@ theorem adjoin_param_gen_eq_top (W : X.affineOpens) (g : Γ(X, W.1))
   | hincl k x =>
     rcases lt_or_ge k 0 with hk | hk
     · -- negative degree: `x = π^♯(x) · (t⁻¹)^{-k}`
-      have := chartIncl_eq_appLE_mul_pow I W (-k).toNat (by omega) x (paramPiece I W.1)
-        (extReesAmbient I k W.1 x) (by rw [extReesAmbient_paramPiece, one_pow, mul_one])
+      have := chartIncl_eq_appLE_mul_pow I W (-k).toNat (by omega) x (paramPiece I W.val)
+        (extReesAmbient I k W.val x) (by rw [extReesAmbient_paramPiece, one_pow, mul_one])
       rw [← paramChartOf_eq_chartIncl] at this
       rw [this]
       exact S.mul_mem (S.algebraMap_mem _) (S.pow_mem hs _)
@@ -212,19 +216,19 @@ theorem adjoin_param_gen_eq_top (W : X.affineOpens) (g : Γ(X, W.1))
       exact S.mul_mem (S.algebraMap_mem _) (S.pow_mem hu _)
 
 /-- `t⁻¹ · (g t) = g` on a principal chart, in the algebra structure given by `π`. -/
-theorem param_mul_gen_eq_algebraMap (W : X.affineOpens) (g : Γ(X, W.1))
+theorem param_mul_gen_eq_algebraMap (W : X.affineOpens) (g : Γ(X, W.val))
     (hspan : I.ideal W = Ideal.span {g}) :
-    paramChartOf I W.1 * chartIncl I 1 W.1
+    paramChartOf I W.val * chartIncl I 1 W.val
       (extReesOfMem I W 1 g (by rw [pow_one, hspan]; exact Ideal.mem_span_singleton_self _)) =
-      ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom g :=
-  ((congrArg (fun q : Γ(X, W.1) ⟶ Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) =>
+      ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val) le_rfl).hom g :=
+  ((congrArg (fun q : Γ(X, W.val) ⟶ Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) =>
     q.hom g) (Scheme.Hom.app_eq_appLE (deformationSpaceToBase I))).symm.trans
     (deformationSpaceToBase_app_eq_param_mul I W g
       (by rw [hspan]; exact Ideal.mem_span_singleton_self _))).symm
 
 /-- Every point of the base lies on a principal chart of `ℐ`. -/
 abbrev IsLocallyPrincipalIdeal : Prop :=
-  ∀ y : X, ∃ (W : X.affineOpens) (g : Γ(X, W.1)), y ∈ W.1 ∧ I.ideal W = Ideal.span {g}
+  ∀ y : X, ∃ (W : X.affineOpens) (g : Γ(X, W.val)), y ∈ W.val ∧ I.ideal W = Ideal.span {g}
 
 variable {I}
 
@@ -236,30 +240,32 @@ theorem locallyOfFiniteType_deformationSpaceToBase (hI : IsLocallyPrincipalIdeal
     (RingHom.finiteType_stableUnderComposition.stableUnderCompositionWithLocalizationAway
       RingHom.finiteType_holdsForLocalizationAway).left).2 fun x => ?_
   obtain ⟨W, g, hxW, hspan⟩ := hI (deformationSpaceToBase I x)
-  refine ⟨W, ⟨deformationSpaceToBase I ⁻¹ᵁ W.1,
+  refine ⟨W, ⟨deformationSpaceToBase I ⁻¹ᵁ W.val,
     Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation I) W⟩, hxW, le_rfl, ?_⟩
-  let : Algebra Γ(X, W.1) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) :=
-    ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom.toAlgebra
-  exact ⟨⟨{paramChartOf I W.1, chartIncl I 1 W.1
-    (extReesOfMem I W 1 g (mem_ideal_pow_one_of_eq_span I W hspan))}, by
-      rw [Finset.coe_pair]; exact adjoin_param_gen_eq_top I W g hspan⟩⟩
+  let : Algebra Γ(X, W.val) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) :=
+    ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val)
+        le_rfl).hom.toAlgebra
+  exact ⟨⟨{paramChartOf I W.val,
+          chartIncl I 1 W.val (extReesOfMem I W 1 g (mem_ideal_pow_one_of_eq_span I W hspan))},
+    by rw [Finset.coe_pair]; exact adjoin_param_gen_eq_top I W g hspan⟩⟩
 
 /-- **The residue fields of the deformation space have transcendence degree at most one over
 those of the base.** -/
 theorem residueTrdeg_le_one (hI : IsLocallyPrincipalIdeal I) (x : deformationSpace I) :
     Stacks.Chow.residueTrdeg (deformationSpaceToBase I) x ≤ 1 := by
   obtain ⟨W, g, hxW, hspan⟩ := hI (deformationSpaceToBase I x)
-  have hV : IsAffineOpen (deformationSpaceToBase I ⁻¹ᵁ W.1) :=
+  have hV : IsAffineOpen (deformationSpaceToBase I ⁻¹ᵁ W.val) :=
     Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation I) W
-  have h := AlgebraicGeometry.toNat_trdeg_residueField_eq_affine (deformationSpaceToBase I) W.1
-    W.2 (deformationSpaceToBase I ⁻¹ᵁ W.1) hV le_rfl x hxW
+  have h := AlgebraicGeometry.toNat_trdeg_residueField_eq_affine (deformationSpaceToBase I) W.val
+    W.property (deformationSpaceToBase I ⁻¹ᵁ W.val) hV le_rfl x hxW
   unfold Stacks.Chow.residueTrdeg
   rw [← h]
-  let : Algebra Γ(X, W.1) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) :=
-    ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom.toAlgebra
+  let : Algebra Γ(X, W.val) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) :=
+    ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val)
+        le_rfl).hom.toAlgebra
   let : (hV.primeIdealOf ⟨x, hxW⟩).asIdeal.LiesOver
-      (W.2.primeIdealOf ⟨deformationSpaceToBase I x, hxW⟩).asIdeal :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE W.1 W.2 _ hV le_rfl hxW).1).symm⟩
+      (W.property.primeIdealOf ⟨deformationSpaceToBase I x, hxW⟩).asIdeal :=
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE W.val W.property _ hV le_rfl hxW).asIdeal).symm⟩
   exact trdeg_residueField_le_one_of_adjoin _ _ (adjoin_param_gen_eq_top I W g hspan) g
     (param_mul_gen_eq_algebraMap I W g hspan) _ _
 
@@ -307,8 +313,8 @@ theorem isLocallyPrincipalIdeal_comap {Y : Scheme.{u}} (hI : IsLocallyPrincipalI
     (h : Y ⟶ X) [IsAffineHom h] : IsLocallyPrincipalIdeal (I.comap h) := by
   intro y
   obtain ⟨W, g, hyW, hspan⟩ := hI (h y)
-  refine ⟨⟨h ⁻¹ᵁ W.1, W.2.preimage h⟩, (h.app W.1).hom g, hyW, ?_⟩
-  rw [Stacks.IdealSheaf.ideal_comap_appLE _ _ W ⟨h ⁻¹ᵁ W.1, W.2.preimage h⟩ le_rfl, hspan,
+  refine ⟨⟨h ⁻¹ᵁ W.val, W.property.preimage h⟩, (h.app W.val).hom g, hyW, ?_⟩
+  rw [Stacks.IdealSheaf.ideal_comap_appLE _ _ W ⟨h ⁻¹ᵁ W.val, W.property.preimage h⟩ le_rfl, hspan,
     Ideal.map_span, Set.image_singleton, ← Scheme.Hom.app_eq_appLE]
 
 /-- An effective Cartier divisor is locally principal. -/

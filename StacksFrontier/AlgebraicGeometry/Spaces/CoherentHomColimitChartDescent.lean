@@ -65,8 +65,8 @@ morphism itself; the inverse is then cancelled at the level of morphisms by
 
 **No `@[stacks 07UM]` attribute is placed here.**  Tag 07UM asserts that the canonical map is
 bijective; the injectivity clause lives in
-`StacksFrontier/AlgebraicGeometry/Spaces/CoherentHomColimitInjective.lean`, and the attribute belongs
-on the covering set of both clauses, which is
+`StacksFrontier/AlgebraicGeometry/Spaces/CoherentHomColimitInjective.lean`, and the attribute
+belongs on the covering set of both clauses, which is
 `StacksFrontier/AlgebraicGeometry/Spaces/CoherentHomColimitBijective.lean`.
 
 ## References
@@ -118,25 +118,25 @@ one-element family indexed by `Unit`.
 family indexed by `PUnit.{u + 2}`, and the sieve a constant family with nonempty index generates
 does not depend on that index; the one-chart gluing
 `AlgebraicGeometry.Space.existsUnique_hom_of_single_chart_prod` asks for `Unit`. -/
-theorem coversTop_singleton_of_isSurjective (W : SmallEtale B S hS X.1)
-    (hW : IsSurjective B S hS W.1.hom) :
-    (SmallEtale.topology B S hS X.1).CoversTop (fun _ : Unit => W) := by
+theorem coversTop_singleton_of_isSurjective (W : SmallEtale B S hS X.obj)
+    (hW : IsSurjective B S hS W.obj.hom) :
+    (SmallEtale.topology B S hS X.obj).CoversTop (fun _ : Unit => W) := by
   intro Z
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
-    (SmallEtale.coversTop_of_isSurjective B S hS X.1 X.2 W hW Z)
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
+    (SmallEtale.coversTop_of_isSurjective B S hS X.obj X.property W hW Z)
   intro Y f hf
   obtain ⟨i, hi⟩ := hf
   exact ⟨(), hi⟩
 
 /-! ### The charts of the open complement lying over a chart of `X` -/
 
-variable (I : IdealSheaves B S hS X.1 X.2)
+variable (I : IdealSheaves B S hS X.obj X.property)
 
 /-- **The sieve on a chart of `U = X ∖ V(ℐ)` of the arrows whose source lies over a given chart
 `W` of `X`.**  Membership does not depend on the arrow, only on its source; it is downward closed
 because a morphism of charts of `U` postcomposes to one of charts of `X`. -/
-def overChartSieve (W : SmallEtale B S hS X.1)
-    (P : SmallEtale B S hS (idealComplement B S hS X I).1) : Sieve P where
+def overChartSieve (W : SmallEtale B S hS X.obj)
+    (P : SmallEtale B S hS (idealComplement B S hS X I).obj) : Sieve P where
   arrows Q _ := Nonempty (pc B S hS X I Q ⟶ W)
   downward_closed := fun hf g => hf.elim fun t => ⟨pcMap B S hS X I g ≫ t⟩
 
@@ -150,32 +150,32 @@ morphism to `W`; that chart lies over `U` because the chart it maps to does
 (`AlgebraicGeometry.Space.exists_pc_eq_of_over`), and the morphism of charts of `X` is the
 postcomposition of a morphism of charts of `U` (`AlgebraicGeometry.Space.exists_pcMap_eq`), whose
 underlying scheme morphism is the same. -/
-theorem overChartSieve_mem_topology (W : SmallEtale B S hS X.1)
-    (hW : IsSurjective B S hS W.1.hom)
-    (P : SmallEtale B S hS (idealComplement B S hS X I).1) :
+theorem overChartSieve_mem_topology (W : SmallEtale B S hS X.obj)
+    (hW : IsSurjective B S hS W.obj.hom)
+    (P : SmallEtale B S hS (idealComplement B S hS X I).obj) :
     overChartSieve B S hS X I W P ∈
-      SmallEtale.topology B S hS (idealComplement B S hS X I).1 P := by
+      SmallEtale.topology B S hS (idealComplement B S hS X I).obj P := by
   rw [SmallEtale.mem_topology_iff_exists_mem_range]
   intro x
-  obtain ⟨T, g, hg, hx⟩ := (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.1
+  obtain ⟨T, g, hg, hx⟩ := (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.obj
       (Sieve.ofObjects (fun _ : PUnit.{u + 2} => W) (pc B S hS X I P))).1
-    (SmallEtale.coversTop_of_isSurjective B S hS X.1 X.2 W hW (pc B S hS X I P)) x
+    (SmallEtale.coversTop_of_isSurjective B S hS X.obj X.property W hW (pc B S hS X I P)) x
   obtain ⟨Q, rfl⟩ := exists_pc_eq_of_over B S hS X I g
   obtain ⟨l, hl⟩ := exists_pcMap_eq B S hS X I g
   refine ⟨Q, l, hg.elim fun _ ht => ht, ?_⟩
   exact (congrArg (fun m : pc B S hS X I Q ⟶ pc B S hS X I P =>
     Set.range ((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS X.1).map m))) hl).ge hx
+      ((SmallEtale.toOver B S hS X.obj).map m))) hl).ge hx
 
 /-! ### The extension is the transport of `θ` over the charts lying over `W` -/
 
 variable (hIc : IsCartesianOnAffineCharts I.toSheafOfModules)
-    (G F : Modules.{u, u} B S hS X.1 X.2)
+    (G F : Modules.{u, u} B S hS X.obj X.property)
     (θ : (restrictToIdealComplement B S hS X I).obj G ⟶
       (restrictToIdealComplement B S hS X I).obj F)
-    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.1)
+    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.obj)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
-    (hG : IsCoherent B S hS X.1 X.2 G)
+    (hG : IsCoherent B S hS X.obj X.property G)
 
 include hIc hZt hNo hIq hFq hG
 
@@ -188,7 +188,7 @@ morphism over the source of `h`; the hypothesis replaces it by the component of 
 transport there, and the component determination
 `AlgebraicGeometry.Space.chartAlphaSheaf_val_app_eq_homOnChart_of_homRestrict` evaluates that to
 the transport of `θ`. -/
-theorem val_app_eq_homOnChart_of_restrFun_map_eq (W : SmallEtale B S hS X.1) (n : ℕ)
+theorem val_app_eq_homOnChart_of_restrFun_map_eq (W : SmallEtale B S hS X.obj) (n : ℕ)
     (φ : Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
         (idealSheafDataOfChart B S hS X I hIc W) n (chartPush B S hS X G W) ⟶
       chartPush B S hS X F W)
@@ -198,17 +198,17 @@ theorem val_app_eq_homOnChart_of_restrFun_map_eq (W : SmallEtale B S hS X.1) (n 
           (idealSheafDataOfChart B S hS X I hIc W)) φ =
       chartThetaOver B S hS X I hIc G F θ W)
     (Ψ : idealPowModule I n G ⟶ F)
-    (hΨ : (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) W).map Ψ.val =
+    (hΨ : (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) W).map Ψ.val =
       (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG W n φ).val)
-    {P : SmallEtale B S hS (idealComplement B S hS X I).1} (h : pc B S hS X I P ⟶ W)
+    {P : SmallEtale B S hS (idealComplement B S hS X I).obj} (h : pc B S hS X I P ⟶ W)
     (z : (idealPowModule I n G).val.obj (op (pc B S hS X I P))) :
     (Ψ.val.app (op (pc B S hS X I P))).hom z =
       (homOnChart B S hS X I G F θ (rfl : pc B S hS X I P = pc B S hS X I P)).hom
         (((idealPowModuleι I n G).val.app (op (pc B S hS X I P))).hom z) :=
   (congrArg
-        (fun m : (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) W).obj
+        (fun m : (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) W).obj
               (idealPowModule I n G).val ⟶
-            (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) W).obj F.val =>
+            (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) W).obj F.val =>
           (m.app (op (Over.mk h))).hom z) hΨ).trans
     (chartAlphaSheaf_val_app_eq_homOnChart_of_homRestrict B S hS X I hIc G F θ hZt hNo hIq hFq
       hG W n φ hφ rfl h z)
@@ -220,8 +220,8 @@ agrees with the forward map of `(ℐⁿ𝒢)|_U ≅ 𝒢|_U` followed by `θ`.
 Over a chart of `U` admitting a morphism to `W` this is
 `AlgebraicGeometry.Space.val_app_eq_homOnChart_of_restrFun_map_eq`, and such charts cover every
 chart of `U` because `W` is surjective; `ℱ|_U` is separated. -/
-theorem map_eq_idealPowRestrictIso_hom_comp (W : SmallEtale B S hS X.1)
-    (hW : IsSurjective B S hS W.1.hom) (n : ℕ)
+theorem map_eq_idealPowRestrictIso_hom_comp (W : SmallEtale B S hS X.obj)
+    (hW : IsSurjective B S hS W.obj.hom) (n : ℕ)
     (φ : Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
         (idealSheafDataOfChart B S hS X I hIc W) n (chartPush B S hS X G W) ⟶
       chartPush B S hS X F W)
@@ -231,7 +231,7 @@ theorem map_eq_idealPowRestrictIso_hom_comp (W : SmallEtale B S hS X.1)
           (idealSheafDataOfChart B S hS X I hIc W)) φ =
       chartThetaOver B S hS X I hIc G F θ W)
     (Ψ : idealPowModule I n G ⟶ F)
-    (hΨ : (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) W).map Ψ.val =
+    (hΨ : (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) W).map Ψ.val =
       (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG W n φ).val) :
     (restrictToIdealComplement B S hS X I).map Ψ =
       (idealPowRestrictIso B S hS X I n G).hom ≫ θ := by
@@ -259,24 +259,24 @@ The chart carries the first display of [Stacks, Tag 01YB], the exponent is raise
 relocalizations of the chart transport to the kernel pair agree, the one-chart gluing extends the
 chart transport to a morphism `ℐⁿ𝒢 ⟶ ℱ`, and that morphism restricts to `θ` by
 `AlgebraicGeometry.Space.map_eq_idealPowRestrictIso_hom_comp`. -/
-theorem exists_homRestrict_eq_of_chart (W : SmallEtale B S hS X.1)
-    (hW : IsSurjective B S hS W.1.hom)
+theorem exists_homRestrict_eq_of_chart (W : SmallEtale B S hS X.obj)
+    (hW : IsSurjective B S hS W.obj.hom)
     (hWno : _root_.AlgebraicGeometry.IsNoetherian (chartScheme W))
     (hWPno : _root_.AlgebraicGeometry.IsNoetherian
-      (chartScheme (W ⨯ W : SmallEtale B S hS X.1))) :
+      (chartScheme (W ⨯ W : SmallEtale B S hS X.obj))) :
     ∃ (n : ℕ) (Ψ : idealPowModule I n G ⟶ F), homRestrict B S hS X I Ψ = θ := by
   obtain ⟨k, φ, hφ⟩ := exists_homRestrict_eq_chartThetaOver B S hS X I hIc G F θ hFq hG W hWno
   obtain ⟨n, φ', hφ', hpq⟩ := exists_homRestr_prod_eq B S hS X I hIc G F hZt hNo hIq hFq hG W θ
     hWPno k φ hφ
-  obtain ⟨Φ, hΦ, -⟩ := existsUnique_hom_of_single_chart_prod B S hS X.1 X.2
+  obtain ⟨Φ, hΦ, -⟩ := existsUnique_hom_of_single_chart_prod B S hS X.obj X.property
     (idealPowModule I n G).val F.val F.isSheaf W
     (coversTop_singleton_of_isSurjective B S hS X W hW)
     (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG W n φ').val hpq
   obtain ⟨Ψ, hΨval⟩ : ∃ Ψ : idealPowModule I n G ⟶ F, Ψ.val = Φ := ⟨⟨Φ⟩, rfl⟩
-  have hΨ : (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) W).map Ψ.val =
+  have hΨ : (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) W).map Ψ.val =
       (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG W n φ').val :=
     (congrArg (fun m : (idealPowModule I n G).val ⟶ F.val =>
-      (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) W).map m) hΨval).trans hΦ
+      (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) W).map m) hΨval).trans hΦ
   refine ⟨n, Ψ, ?_⟩
   refine Eq.trans (congrArg
     (fun m : (restrictToIdealComplement B S hS X I).obj (idealPowModule I n G) ⟶

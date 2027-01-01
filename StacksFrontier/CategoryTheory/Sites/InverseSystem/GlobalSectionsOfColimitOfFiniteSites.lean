@@ -410,7 +410,7 @@ theorem globalSections_jointlySurjective (s : G.obj.sections) :
         s.val (op ((u n₁).obj ((D.u a).obj Y))) := by
     intro Y k f
     rw [NatTrans.naturality_apply (ι n₁) f.op (zz k), hzz k]
-    exact s.2 ((u n₁).map f).op
+    exact s.property ((u n₁).map f).op
   have key : ∀ x : κ' × κ' × ν', ∃ (k' : D.I) (b : k' ⟶ n₁),
       (ψ b).app (op ((D.u a).obj (P₀ x.1 x.2.1 x.2.2)))
           ((Fs n₁).obj.map ((D.u a).map (q₁ x.1 x.2.1 x.2.2)).op (zz x.1)) =
@@ -434,9 +434,9 @@ theorem globalSections_jointlySurjective (s : G.obj.sections) :
     simp only [Functor.comp_map, Functor.op_map, Quiver.Hom.unop_op] at e₁ e₂
     rw [← e₁, ← e₂]
     exact key2 (k, l, m)
-  obtain ⟨t, ht, -⟩ := existsUnique_sections_of_matching hlevn (Fs n).2
+  obtain ⟨t, ht, -⟩ := existsUnique_sections_of_matching hlevn (Fs n).property
     (fun k => (ψ b).app (op ((D.u a).obj (W₀ k))) (zz k)) hmatch
-  refine ⟨n, b ≫ a, t, sections_eq_of_eq_on_topOneHypercover hC G.2 fun k => ?_⟩
+  refine ⟨n, b ≫ a, t, sections_eq_of_eq_on_topOneHypercover hC G.property fun k => ?_⟩
   have hob : (u n).obj ((D.u (b ≫ a)).obj (W₀ k)) = (u i₀).obj (W₀ k) :=
     Functor.congr_obj (hu (b ≫ a)) (W₀ k)
   rw [← hob, hρ (b ≫ a) t ((D.u (b ≫ a)).obj (W₀ k))]

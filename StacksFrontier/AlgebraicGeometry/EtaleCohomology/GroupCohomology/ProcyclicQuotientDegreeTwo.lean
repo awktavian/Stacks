@@ -61,6 +61,12 @@ section Extend
 variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G]
 
+/-- A compact totally disconnected topological group is zero-dimensional. -/
+private instance : ZeroDimensionalSpace G :=
+  haveI : T2Space G := IsTopologicalGroup.t2Space_iff_one_closed.mpr
+    (connectedComponent_eq_singleton (1 : G) ▸ isClosed_connectedComponent)
+  inferInstance
+
 /-- An open subgroup of a closed subgroup `N` of a profinite group contains the trace on `N` of an
 open normal subgroup of the group. -/
 theorem exists_openNormalSubgroup_inf_le {N : Subgroup G} (V : OpenSubgroup N) :
@@ -109,15 +115,15 @@ theorem exists_isLocallyConstant_extend_of_isClosed {N : Subgroup G} (hN : IsClo
         rwa [show (n : G)⁻¹ * g₀ * (g₀⁻¹ * g) = (n : G)⁻¹ * g by group] at this
     by_cases h : ∃ n : N, (n : G)⁻¹ * g₀ ∈ W
     · have h' := hiff.mpr h
-      simp only [b', dif_pos h, dif_pos h']
+      simp only [b', dite_eq_left h, dite_eq_left h']
       refine key _ _ ?_
       have := W.mul_mem (W.mul_mem h.choose_spec hg) (W.inv_mem h'.choose_spec)
       rwa [show (h.choose : G)⁻¹ * g₀ * (g₀⁻¹ * g) * ((h'.choose : G)⁻¹ * g)⁻¹ =
         (h.choose : G)⁻¹ * h'.choose by group] at this
     · have h' : ¬ ∃ n : N, (n : G)⁻¹ * g ∈ W := fun h' => h (hiff.mp h')
-      simp only [b', dif_neg h, dif_neg h']
+      simp only [b', dite_eq_right h, dite_eq_right h']
   · have h : ∃ n' : N, (n' : G)⁻¹ * n ∈ W := ⟨n, by simp [W.one_mem]⟩
-    simp only [b', dif_pos h]
+    simp only [b', dite_eq_left h]
     exact (key _ _ h.choose_spec).symm
 
 end Extend
@@ -130,7 +136,7 @@ variable {G : Type u} [Group G] {M : Type v} [AddCommGroup M] [DistribMulAction 
   (N : Subgroup G) [hN : N.Normal]
 
 /-- Conjugation `n ↦ g⁻¹ n g` on a normal subgroup. -/
-def conjInv (g : G) (n : N) : N := ⟨g⁻¹ * n * g, by simpa using hN.conj_mem n n.2 g⁻¹⟩
+def conjInv (g : G) (n : N) : N := ⟨g⁻¹ * n * g, by simpa using hN.conj_mem n n.property g⁻¹⟩
 
 @[simp] lemma coe_conjInv (g : G) (n : N) : (conjInv N g n : G) = g⁻¹ * n * g := rfl
 
@@ -217,14 +223,17 @@ of `N`. When `c` is a cocycle vanishing on `N × N`, it is the defect of conjuga
 section over `g` on the splitting over `N` of the extension defined by `c`. -/
 def conjDiff (c : G × G → M) (g : G) : N → M := fun n => c (g, conjInv N g n) - c (n, g)
 
+omit [DistribMulAction G M] in
 @[simp] lemma conjDiff_apply (c : G × G → M) (g : G) (n : N) :
     conjDiff N c g n = c (g, g⁻¹ * n * g) - c (n, g) := rfl
 
+omit [DistribMulAction G M] in
 /-- `ψ_g` is additive in the `2`-cochain `c`. -/
 lemma conjDiff_add (c c' : G × G → M) (g : G) :
     conjDiff N (c + c') g = conjDiff N c g + conjDiff N c' g := by
   funext n; simp only [conjDiff_apply, Pi.add_apply]; abel
 
+omit [DistribMulAction G M] in
 /-- `ψ_g` commutes with subtraction of `2`-cochains. -/
 lemma conjDiff_sub (c c' : G × G → M) (g : G) :
     conjDiff N (c - c') g = conjDiff N c g - conjDiff N c' g := by
@@ -239,8 +248,8 @@ lemma isCocycle₁_conjDiff {c : G × G → M} (hc : IsCocycle₂ c)
   intro n n'
   set a : G := g⁻¹ * n * g
   set a' : G := g⁻¹ * n' * g
-  have ha : a ∈ N := (conjInv N g n).2
-  have ha' : a' ∈ N := (conjInv N g n').2
+  have ha : a ∈ N := (conjInv N g n).property
+  have ha' : a' ∈ N := (conjInv N g n').property
   have e1 : g⁻¹ * ((n : G) * n') * g = a * a' := by simp [a, a', mul_assoc]
   have e2 : g * a = n * g := by simp [a, mul_assoc]
   have e3 : g * a' = n' * g := by simp [a', mul_assoc]
@@ -249,9 +258,9 @@ lemma isCocycle₁_conjDiff {c : G × G → M} (hc : IsCocycle₂ c)
   have h3 := hc n n' g
   rw [hcN a a' ha ha', smul_zero, zero_add, e2] at h1
   rw [e3] at h2
-  rw [hcN n n' n.2 n'.2, add_zero] at h3
+  rw [hcN n n' n.property n'.property, add_zero] at h3
   simp only [conjDiff_apply, Subgroup.coe_mul, e1, Subgroup.smul_def, smul_sub]
-  show c (g, a * a') - c ((n : G) * n', g) = (n : G) • c (g, a') - (n : G) • c (n', g) +
+  change c (g, a * a') - c ((n : G) * n', g) = (n : G) • c (g, a') - (n : G) • c (n', g) +
     (c (g, a) - c (n, g))
   rw [← h1] at *
   have : c ((n : G) * g, a') = (n : G) • c (g, a') + c (n, n' * g) - c (n, g) := by
@@ -260,12 +269,13 @@ lemma isCocycle₁_conjDiff {c : G × G → M} (hc : IsCocycle₂ c)
     rw [h3]; abel]
   abel
 
+omit [DistribMulAction G M] in
 /-- `ψ_n = 0` for `n ∈ N` when `c` vanishes on `N × N`. -/
 lemma conjDiff_of_mem {c : G × G → M} (hcN : ∀ n n' : G, n ∈ N → n' ∈ N → c (n, n') = 0)
     {g : G} (hg : g ∈ N) : conjDiff N c g = 0 := by
   funext n
   simp only [conjDiff_apply, Pi.zero_apply]
-  rw [hcN _ _ hg (by simpa using (conjInv N g n).2), hcN _ _ n.2 hg, sub_zero]
+  rw [hcN _ _ hg (by simpa using (conjInv N g n).property), hcN _ _ n.property hg, sub_zero]
 
 /-- **The cocycle relation of the `ψ_g`.** `ψ_{gh} = ψ_g + g · ψ_h + d(c(g, h))`. -/
 lemma conjDiff_mul {c : G × G → M} (hc : IsCocycle₂ c) (g h : G) :
@@ -284,7 +294,7 @@ lemma conjDiff_mul {c : G × G → M} (hc : IsCocycle₂ c) (g h : G) :
   rw [e2] at h2
   simp only [conjDiff_apply, Pi.add_apply, conjAct_apply, dZero_apply, coe_conjInv,
     Subgroup.smul_def, smul_sub, ea]
-  show c (g * h, a) - c (n, g * h) = c (g, b) - c (n, g) + (g • c (h, a) - g • c (b, h)) +
+  change c (g * h, a) - c (n, g * h) = c (g, b) - c (n, g) + (g • c (h, a) - g • c (b, h)) +
     ((n : G) • c (g, h) - c (g, h))
   have k1 : c (g * h, a) = g • c (h, a) + c (g, b * h) - c (g, h) := by rw [← h1]; abel
   have k2 : c (g, b * h) = c ((n : G) * g, h) + c (g, b) - g • c (b, h) := by rw [h2]; abel
@@ -376,7 +386,7 @@ lemma LcH1.mk_surjective : Function.Surjective (LcH1.mk F (K := K) (M := M)) :=
 /-- The class of a locally constant `1`-cocycle vanishes if and only if it is a coboundary. -/
 lemma LcH1.mk_eq_zero_iff (z : lcCocycles₁ F K M) :
     LcH1.mk F (K := K) (M := M) z = 0 ↔ ∃ m : M, dZero m = (z : K → M) := by
-  show Submodule.Quotient.mk z = 0 ↔ _
+  change Submodule.Quotient.mk z = 0 ↔ _
   rw [Submodule.Quotient.mk_eq_zero]
   exact LinearMap.mem_range
 
@@ -423,8 +433,8 @@ theorem card_le_finrank_ker_of_locallyFinite {F V : Type*} [Field F] [AddCommGro
   have h4 := Submodule.finrank_quotient_add_finrank (LinearMap.range TW)
   have h5 := LinearMap.finrank_range_add_finrank_ker TW
   let ι : LinearMap.ker TW →ₗ[F] LinearMap.ker T :=
-    { toFun := fun w => ⟨w.1.1, LinearMap.mem_ker.mpr
-        (congrArg Subtype.val (LinearMap.mem_ker.mp w.2))⟩
+    { toFun := fun w => ⟨w.val.val, LinearMap.mem_ker.mpr
+        (congrArg Subtype.val (LinearMap.mem_ker.mp w.property))⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   have hι : Function.Injective ι := fun w w' h =>
@@ -468,17 +478,21 @@ private lemma dOne_apply_of_forall_eq {P A : Type*} [Group P] [AddCommGroup A]
   rw [← hz' (n * n')]
   rfl
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] hN in
 /-- The coboundary map `dZero` on `N` is additive. -/
 lemma dZero_add' (m m' : M) : dZero (G := N) (m + m') = dZero m + dZero m' := by
   funext g; simp only [dZero_apply, smul_add, Pi.add_apply]; abel
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] hN in
 /-- The coboundary of `0` on `N` is `0`. -/
 lemma dZero_zero' : dZero (G := N) (0 : M) = 0 := by funext g; simp
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] hN in
 /-- The coboundary map `dZero` on `N` commutes with negation. -/
 lemma dZero_neg' (m : M) : dZero (G := N) (-m) = -dZero m := by
   funext g; simp only [dZero_apply, smul_neg, Pi.neg_apply]; abel
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] hN in
 /-- With `M ^ N = 0`, a `0`-cochain is determined by its coboundary on `N`. -/
 lemma eq_of_dZero_eq (hfix : ∀ m : M, (∀ n ∈ N, n • m = m) → m = 0) {m m' : M}
     (h : dZero (G := N) m = dZero m') : m = m' := by
@@ -488,7 +502,7 @@ lemma eq_of_dZero_eq (hfix : ∀ m : M, (∀ n ∈ N, n • m = m) → m = 0) {m
   rw [smul_sub]
   exact sub_eq_sub_iff_sub_eq_sub.mp this
 
-omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- A `2`-cocycle minus the coboundary of a `1`-cochain is a `2`-cocycle. -/
 lemma isCocycle₂_sub_dOne {c : G × G → M} (hc : IsCocycle₂ c) (x : G → M) :
     IsCocycle₂ (c - dOne x) := by
@@ -524,15 +538,16 @@ lemma exists_openNormalSubgroup_conjAct_eq (hNc : IsClosed (N : Set G))
   have hwU := hW hw
   simp only [conjAct_apply]
   have e : conjInv N w n = n * ⟨(n : G)⁻¹ * w⁻¹ * n * w, by
-      have := (conjInv N w n).2; simpa [mul_assoc] using N.mul_mem (N.inv_mem n.2) this⟩ := by
+      have := (conjInv N w n).property
+      simpa [mul_assoc] using N.mul_mem (N.inv_mem n.property) this⟩ := by
     ext; simp [mul_assoc]
   have hmem : (⟨(n : G)⁻¹ * w⁻¹ * n * w, by
-      have := (conjInv N w n).2
-      simpa [mul_assoc] using N.mul_mem (N.inv_mem n.2) this⟩ : N) ∈ V :=
+      have := (conjInv N w n).property
+      simpa [mul_assoc] using N.mul_mem (N.inv_mem n.property) this⟩ : N) ∈ V :=
     hW₁ _ (hW (inv_mul_inv_mul_mem W.isNormal' hw n)).1
   rw [e, hV n _ hmem]
   have := hwU.2
-  simp only [Set.mem_iInter, Set.mem_range, Set.mem_setOf_eq, forall_exists_index,
+  simp only [Set.mem_iInter, Set.mem_range, Set.mem_ofPred_eq, forall_exists_index,
     forall_apply_eq_imp_iff] at this
   exact this n
 
@@ -573,7 +588,7 @@ theorem exists_dOne_eq_of_conjDiff_eq (hNc : IsClosed (N : Set G)) (hM : HasOpen
     have e1 : c₁ (w, w⁻¹ * n * w) = c₁ (1, n) := by
       simpa [mul_assoc] using hW 1 n w ((n : G)⁻¹ * w⁻¹ * n * w) hw hmem
     have e2 : c₁ (n, w) = c₁ (n, 1) := by simpa using hW n 1 1 w W.one_mem hw
-    rw [e1, e2, hc₁N _ _ N.one_mem n.2, hc₁N _ _ n.2 N.one_mem, sub_zero]
+    rw [e1, e2, hc₁N _ _ N.one_mem n.property, hc₁N _ _ n.property N.one_mem, sub_zero]
   let S : Subgroup G :=
     { carrier := {g | ∃ m : M, conjDiff N c₁ g = dZero m}
       one_mem' := ⟨0, by rw [conjDiff_of_mem hc₁N N.one_mem, dZero_zero']⟩
@@ -681,18 +696,20 @@ variable (F : Type w) [Field F] {G : Type u} [Group G] [TopologicalSpace G] [IsT
   [CompactSpace G] [TotallyDisconnectedSpace G] {M : Type v} [AddCommGroup M]
   [DistribMulAction G M] [Module F M] [SMulCommClass G F M] {N : Subgroup G} [hN : N.Normal]
 
-omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- `conjAct N g` commutes with scalar multiplication by `F`. -/
 lemma conjAct_smul (g : G) (a : F) (z : N → M) : conjAct N g (a • z) = a • conjAct N g z := by
   funext n; simp [smul_comm g a]
 
-omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
+  [DistribMulAction G M] [SMulCommClass G F M] in
 /-- `ψ_g` of an `F`-linear combination of `2`-cochains is the same combination of the `ψ_g`. -/
 lemma conjDiff_sum {r : ℕ} (a : Fin r → F) (c : Fin r → G × G → M) (g : G) :
     conjDiff N (∑ i, a i • c i) g = ∑ i, a i • conjDiff N (c i) g := by
   funext n
   simp only [conjDiff_apply, Finset.sum_apply, Pi.smul_apply, smul_sub, Finset.sum_sub_distrib]
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The conjugate of a locally constant cochain of `N` is locally constant. -/
 lemma isLocallyConstant_conjAct {z : N → M} (hz : IsLocallyConstant z) (g : G) :
     IsLocallyConstant (conjAct N g z) :=
@@ -702,10 +719,12 @@ lemma isLocallyConstant_conjAct {z : N → M} (hz : IsLocallyConstant z) (g : G)
 variable (N M) in
 /-- Conjugation by `σ` on the locally constant `1`-cocycles of `N`. -/
 def conjActCocycles (σ : G) : lcCocycles₁ F N M →ₗ[F] lcCocycles₁ F N M where
-  toFun z := ⟨conjAct N σ z, isLocallyConstant_conjAct z.2.1 σ, isCocycle₁_conjAct N σ z.2.2⟩
-  map_add' z z' := Subtype.ext (conjAct_add N σ z.1 z'.1)
-  map_smul' a z := Subtype.ext (conjAct_smul F (N := N) σ a z.1)
+  toFun z := ⟨conjAct N σ z, isLocallyConstant_conjAct z.property.1 σ,
+      isCocycle₁_conjAct N σ z.property.2⟩
+  map_add' z z' := Subtype.ext (conjAct_add N σ z.val z'.val)
+  map_smul' a z := Subtype.ext (conjAct_smul F (N := N) σ a z.val)
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp] lemma coe_conjActCocycles (σ : G) (z : lcCocycles₁ F N M) :
     (conjActCocycles F M N σ z : N → M) = conjAct N σ z := rfl
 
@@ -715,28 +734,30 @@ def conjActSubOne (σ : G) : LcH1 F N M →ₗ[F] LcH1 F N M :=
   Submodule.mapQ _ _ (conjActCocycles F M N σ - LinearMap.id) (by
     rintro z ⟨m, hm⟩
     refine ⟨σ • m - m, ?_⟩
-    change dZero (σ • m - m) = conjAct N σ z.1 - z.1
-    have hm' : dZero m = z.1 := hm
+    change dZero (σ • m - m) = conjAct N σ z.val - z.val
+    have hm' : dZero m = z.val := hm
     rw [← hm', conjAct_dZero, sub_eq_add_neg, dZero_add', dZero_neg', ← sub_eq_add_neg])
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- `σ - 1` sends the class of `z` to the class of `σ · z - z`. -/
 lemma conjActSubOne_mk (σ : G) (z : lcCocycles₁ F N M) :
     conjActSubOne F M N σ (LcH1.mk F (K := N) (M := M) z) =
       LcH1.mk F (K := N) (M := M) (conjActCocycles F M N σ z - z) := rfl
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The `k`-th power of conjugation by `σ` on cocycles is conjugation by `σ ^ k`. -/
 lemma coe_pow_conjActCocycles (σ : G) (k : ℕ) (z : lcCocycles₁ F N M) :
     (((conjActCocycles F M N σ) ^ k) z : N → M) = conjAct N (σ ^ k) z := by
   induction k with
   | zero => simp [conjAct_one]
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, pow_succ', conjAct_mul, coe_conjActCocycles, ih]
+    rw [pow_succ', mul_apply_eq_comp, pow_succ', conjAct_mul, coe_conjActCocycles, ih]
 
 variable (N M) in
 /-- Restriction of locally constant `1`-cocycles from `G` to `N`. -/
 def restrictCocycles : lcCocycles₁ F G M →ₗ[F] lcCocycles₁ F N M where
-  toFun z := ⟨fun n => z.1 n, z.2.1.comp_continuous continuous_subtype_val,
-    fun n n' => z.2.2 n n'⟩
+  toFun z := ⟨fun n => z.val n, z.property.1.comp_continuous continuous_subtypeVal,
+    fun n n' => z.property.2 n n'⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -791,10 +812,10 @@ theorem card_le_finrank_of_linearIndependent_cocycles₂ (hNc : IsClosed (N : Se
     obtain ⟨z, rfl⟩ := LcH1.mk_surjective F (K := N) (M := M) v
     rw [LinearMap.mem_ker, conjActSubOne_mk, LcH1.mk_eq_zero_iff] at hv
     obtain ⟨m₀, hm₀⟩ := hv
-    obtain ⟨y, hyl, hy, hyz⟩ := exists_extend_isCocycle₁ hNc hM hfix hσ z.2.1 z.2.2 m₀
-      (show conjAct N σ z.1 - z.1 = dZero m₀ from hm₀.symm)
+    obtain ⟨y, hyl, hy, hyz⟩ := exists_extend_isCocycle₁ hNc hM hfix hσ z.property.1 z.property.2 m₀
+      (show conjAct N σ z.val - z.val = dZero m₀ from hm₀.symm)
     refine ⟨LcH1.mk F (K := G) (M := M) ⟨y, hyl, hy⟩, ?_⟩
-    show LcH1.mk F (K := N) (M := M) (restrictCocycles F M N ⟨y, hyl, hy⟩) = _
+    change LcH1.mk F (K := N) (M := M) (restrictCocycles F M N ⟨y, hyl, hy⟩) = _
     congr 1
     exact Subtype.ext (funext hyz)
   have : FiniteDimensional F (LinearMap.ker T) :=
@@ -805,7 +826,7 @@ theorem card_le_finrank_of_linearIndependent_cocycles₂ (hNc : IsClosed (N : Se
   refine card_le_finrank_ker_of_locallyFinite T ?_ (fun i => LcH1.mk F (K := N) (M := M) (ψ i)) ?_
   · intro v
     obtain ⟨z, rfl⟩ := LcH1.mk_surjective F (K := N) (M := M) v
-    obtain ⟨k, hk, hkz⟩ := exists_pow_conjAct_eq hNc hM σ z.2.1
+    obtain ⟨k, hk, hkz⟩ := exists_pow_conjAct_eq hNc hM σ z.property.1
     let C := conjActCocycles F M N σ
     refine ⟨Submodule.span F
         (Set.range fun i : Fin k => LcH1.mk F (K := N) (M := M) ((C ^ (i : ℕ)) z)),
@@ -817,8 +838,8 @@ theorem card_le_finrank_of_linearIndependent_cocycles₂ (hNc : IsClosed (N : Se
       rw [conjActSubOne_mk, map_sub]
       refine Submodule.sub_mem _ ?_ (Submodule.subset_span ⟨i, rfl⟩)
       have e : C ((C ^ (i : ℕ)) z) = (C ^ ((i : ℕ) + 1)) z := by
-        rw [pow_succ', Module.End.mul_apply]
-      show LcH1.mk F (K := N) (M := M) (C ((C ^ (i : ℕ)) z)) ∈ _
+        rw [pow_succ', mul_apply_eq_comp]
+      change LcH1.mk F (K := N) (M := M) (C ((C ^ (i : ℕ)) z)) ∈ _
       rw [e]
       by_cases hi : (i : ℕ) + 1 < k
       · exact Submodule.subset_span ⟨⟨(i : ℕ) + 1, hi⟩, rfl⟩
@@ -842,11 +863,11 @@ theorem card_le_finrank_of_linearIndependent_cocycles₂ (hNc : IsClosed (N : Se
       simp only [map_sum, map_smul]
     rw [conjActSubOne_mk, hsum', ← sub_eq_zero, ← map_sub, LcH1.mk_eq_zero_iff] at hu
     obtain ⟨m₀, hm₀⟩ := hu
-    have hsum : conjDiff N (∑ i, a i • c' i) σ = conjAct N σ z.1 - z.1 + dZero (-m₀) := by
+    have hsum : conjDiff N (∑ i, a i • c' i) σ = conjAct N σ z.val - z.val + dZero (-m₀) := by
       rw [conjDiff_sum, dZero_neg']
       have := hm₀
       simp only [Submodule.coe_sub, Submodule.coe_sum, Submodule.coe_smul] at this
-      change dZero m₀ = conjAct N σ z.1 - z.1 - ∑ i, a i • conjDiff N (c' i) σ at this
+      change dZero m₀ = conjAct N σ z.val - z.val - ∑ i, a i • conjDiff N (c' i) σ at this
       rw [this]; abel
     have hs : ∑ i, a i • c' i ∈ lcCocycles₂ F G M :=
       (lcCocycles₂ F G M).sum_mem fun i _ => (lcCocycles₂ F G M).smul_mem (a i)
@@ -854,8 +875,8 @@ theorem card_le_finrank_of_linearIndependent_cocycles₂ (hNc : IsClosed (N : Se
     have hsN : ∀ n n' : G, n ∈ N → n' ∈ N → (∑ i, a i • c' i) (n, n') = 0 := by
       intro n n' hn hn'
       simp [Finset.sum_apply, hc'N _ n n' hn hn']
-    obtain ⟨x, hxl, hx⟩ := exists_dOne_eq_of_conjDiff_eq hNc hM hfix hσ hs.1 hs.2 hsN z.2.1 z.2.2
-      (-m₀) hsum
+    obtain ⟨x, hxl, hx⟩ := exists_dOne_eq_of_conjDiff_eq hNc hM hfix hσ hs.1 hs.2 hsN
+      z.property.1 z.property.2 (-m₀) hsum
     refine hind a ⟨x + ∑ i, a i • b i, ?_, ?_⟩
     · have hs : ∀ t : Finset (Fin r), IsLocallyConstant (∑ i ∈ t, a i • b i) := by
         intro t

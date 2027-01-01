@@ -111,6 +111,19 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
+v4.35.0; supply the functor-category instance. -/
+local instance (priority := high) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+local instance (priority := high) {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W)
+    (g : Z ⟶ W) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
+
+local instance (priority := high) {J : Type} :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
 /-! ### A closed immersion is a decent morphism -/
 
 /-- A base change of a closed immersion of algebraic spaces over `S` is a closed immersion
@@ -146,7 +159,7 @@ variable {B S hS}
 /-- Isomorphic `𝒪_X`-modules have the same relative weak assassin: the two restrictions to a
 fibre of `f` are isomorphic, and weak association only depends on the isomorphism class. -/
 theorem isRelativeWeaklyAssociatedPoint_congr {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {F F' : Modules.{u, u} B S hS X.1 X.2} (e : F ≅ F') (x : points B S hS X.1) :
+    {F F' : Modules.{u, u} B S hS X.obj X.property} (e : F ≅ F') (x : points B S hS X.obj) :
     IsRelativeWeaklyAssociatedPoint B S hS f F x ↔
       IsRelativeWeaklyAssociatedPoint B S hS f F' x := by
   unfold IsRelativeWeaklyAssociatedPoint
@@ -156,7 +169,7 @@ theorem isRelativeWeaklyAssociatedPoint_congr {X Y : AlgebraicSpaces B S hS} (f 
 
 /-- Isomorphic `𝒪_X`-modules have the same relative weak assassin `WeakAss_{X/Y}(-)`. -/
 theorem relativeWeaklyAssociatedPoints_congr {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {F F' : Modules.{u, u} B S hS X.1 X.2} (e : F ≅ F') :
+    {F F' : Modules.{u, u} B S hS X.obj X.property} (e : F ≅ F') :
     relativeWeaklyAssociatedPoints B S hS f F = relativeWeaklyAssociatedPoints B S hS f F' :=
   Set.ext fun x => isRelativeWeaklyAssociatedPoint_congr f e x
 
@@ -187,7 +200,7 @@ noncomputable abbrev baseChangeToSource (T : BigFppfOver B S hS) (g : yoneda.obj
 
 /-- The restriction `ℱ_T` to `X_T` of the module of the situation. -/
 noncomputable abbrev baseChangeModule (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ P.Y) :
-    Modules.{u, u} B S hS (P.baseChangeSpace T g).1 (P.baseChangeSpace T g).2 :=
+    Modules.{u, u} B S hS (P.baseChangeSpace T g).obj (P.baseChangeSpace T g).property :=
   (modulePullback B S hS (P.baseChangeToSource T g)).obj P.F
 
 end PrePureSituation
@@ -214,7 +227,7 @@ structure ClosedSubspaceModule (P : PrePureSituation.{u, u} B S hS) where
   /-- It is a closed immersion. -/
   isClosedImmersion : IsClosedImmersion B S hS i.hom
   /-- The module on the closed subspace. -/
-  G : Modules.{u, u} B S hS Z.1 Z.2
+  G : Modules.{u, u} B S hS Z.obj Z.property
   /-- It is of finite type. -/
   moduleFiniteType : SheafOfModules.IsFiniteTypeOnSite G
   /-- It is quasi-coherent. -/
@@ -230,15 +243,15 @@ variable {P : PrePureSituation.{u, u} B S hS} (c : ClosedSubspaceModule P)
 finite type by Stacks 03XG and decent by Stacks 03L1 because a closed immersion is both, with
 the module `𝒢` and the same point of the target. -/
 @[reducible] noncomputable def situation : PrePureSituation.{u, u} B S hS where
-  X := c.Z.1
-  hX := c.Z.2
+  X := c.Z.obj
+  hX := c.Z.property
   Y := P.Y
   hY := P.hY
   f := c.i.hom ≫ P.f
-  finiteType := isFiniteType_comp B S hS c.Z.2 P.hX P.hY c.i.hom P.f
+  finiteType := isFiniteType_comp B S hS c.Z.property P.hX P.hY c.i.hom P.f
     (isFiniteType_of_isClosedImmersion B S hS c.i.hom c.isClosedImmersion) P.finiteType
-  decent := isDecent_comp B S hS c.Z.2 P.hX P.hY c.i.hom P.f
-    (isDecent_of_isClosedImmersion B S hS c.Z.2 P.hX c.i.hom c.isClosedImmersion) P.decent
+  decent := isDecent_comp B S hS c.Z.property P.hX P.hY c.i.hom P.f
+    (isDecent_of_isClosedImmersion B S hS c.Z.property P.hX c.i.hom c.isClosedImmersion) P.decent
   F := c.G
   moduleFiniteType := c.moduleFiniteType
   moduleQuasicoherent := c.moduleQuasicoherent
@@ -303,9 +316,9 @@ theorem isFinite_baseChangeImmersion :
 
 /-- The induced morphism `Z_T ⟶ X_T` of base changes is injective on points. -/
 theorem injective_pointsMap_baseChangeImmersion :
-    Function.Injective (pointsMap B S hS (c.situation.baseChangeSpace T g).1
+    Function.Injective (pointsMap B S hS (c.situation.baseChangeSpace T g).obj
       (c.baseChangeImmersion T g).hom) :=
-  injective_pointsMap_of_isImmersion B S hS (P.baseChangeSpace T g).2 _
+  injective_pointsMap_of_isImmersion B S hS (P.baseChangeSpace T g).property _
     (isImmersion_of_isClosedImmersion B S hS (c.isClosedImmersion_baseChangeImmersion T g))
 
 section Topology
@@ -316,31 +329,32 @@ attribute [local instance] pointTopology
 embedding because it is an immersion, and its image is closed because it is a closed
 immersion. -/
 theorem isClosedEmbedding_pointsMap_baseChangeImmersion :
-    Topology.IsClosedEmbedding (pointsMap B S hS (c.situation.baseChangeSpace T g).1
+    Topology.IsClosedEmbedding (pointsMap B S hS (c.situation.baseChangeSpace T g).obj
       (c.baseChangeImmersion T g).hom) := by
   have hi := c.isClosedImmersion_baseChangeImmersion T g
   have him := isImmersion_of_isClosedImmersion B S hS hi
   exact
-    { toIsEmbedding := isEmbedding_pointsMap_of_isImmersion B S hS (P.baseChangeSpace T g).2 _ him
+    { toIsEmbedding := isEmbedding_pointsMap_of_isImmersion B S hS (P.baseChangeSpace T
+        g).property _ him
       isClosed_range :=
-        (isClosedImmersion_iff_isClosed_range_pointsMap B S hS (P.baseChangeSpace T g).2 _
+        (isClosedImmersion_iff_isClosed_range_pointsMap B S hS (P.baseChangeSpace T g).property _
           him).1 hi }
 
 /-- The image in `T` of the closure of a point of `Z_T` is the image in `T` of the closure of
 its image in `X_T`: the induced morphism of base changes is a closed embedding on points, so it
 carries the closure of a point to the closure of its image. -/
 theorem image_closure_singleton_baseChangeImmersion
-    (ζ : points B S hS (c.situation.baseChangeSpace T g).1) :
+    (ζ : points B S hS (c.situation.baseChangeSpace T g).obj) :
     pointsMap B S hS (pullback g P.f) (pullback.fst g P.f) ''
-        closure {pointsMap B S hS (c.situation.baseChangeSpace T g).1
-          (c.baseChangeImmersion T g).hom ζ} =
+        closure {pointsMap B S hS (c.situation.baseChangeSpace T g).obj
+                  (c.baseChangeImmersion T g).hom ζ} =
       pointsMap B S hS (pullback g (c.i.hom ≫ P.f)) (pullback.fst g (c.i.hom ≫ P.f)) ''
         closure {ζ} := by
-  have hclosure : closure {pointsMap B S hS (c.situation.baseChangeSpace T g).1
-      (c.baseChangeImmersion T g).hom ζ} =
-      pointsMap B S hS (c.situation.baseChangeSpace T g).1
+  have hclosure : closure {pointsMap B S hS (c.situation.baseChangeSpace T g).obj
+                            (c.baseChangeImmersion T g).hom ζ} =
+      pointsMap B S hS (c.situation.baseChangeSpace T g).obj
         (c.baseChangeImmersion T g).hom '' closure {ζ} := by
-    rw [← Set.image_singleton (f := pointsMap B S hS (c.situation.baseChangeSpace T g).1
+    rw [← Set.image_singleton (f := pointsMap B S hS (c.situation.baseChangeSpace T g).obj
       (c.baseChangeImmersion T g).hom)]
     exact (c.isClosedEmbedding_pointsMap_baseChangeImmersion T g).closure_image_eq _
   rw [hclosure, ← Set.image_comp, ← pointsMap_comp,
@@ -374,7 +388,7 @@ and affine base change, and `Z_T ⟶ X_T` is a closed immersion, hence finite. -
 theorem relativeWeaklyAssociatedPoints_baseChangeModule
     (hin : c.BaseChangeInput) :
     relativeWeaklyAssociatedPoints B S hS (P.baseChangeToBase T g) (P.baseChangeModule T g) =
-      pointsMap B S hS (c.situation.baseChangeSpace T g).1 (c.baseChangeImmersion T g).hom ''
+      pointsMap B S hS (c.situation.baseChangeSpace T g).obj (c.baseChangeImmersion T g).hom ''
         relativeWeaklyAssociatedPoints B S hS (c.situation.baseChangeToBase T g)
           (c.situation.baseChangeModule T g) := by
   have hqc : (c.situation.baseChangeModule T g).IsQuasicoherentOnSite :=
@@ -395,16 +409,16 @@ theorem relativeWeaklyAssociatedPoints_baseChangeModule
 `𝒢_T`, and conversely. -/
 theorem isRelativeWeaklyAssociatedPoint_baseChangeImmersion_iff
     (hin : c.BaseChangeInput)
-    (ζ : points B S hS (c.situation.baseChangeSpace T g).1) :
+    (ζ : points B S hS (c.situation.baseChangeSpace T g).obj) :
     IsRelativeWeaklyAssociatedPoint B S hS (P.baseChangeToBase T g) (P.baseChangeModule T g)
-        (pointsMap B S hS (c.situation.baseChangeSpace T g).1
+        (pointsMap B S hS (c.situation.baseChangeSpace T g).obj
           (c.baseChangeImmersion T g).hom ζ) ↔
       IsRelativeWeaklyAssociatedPoint B S hS (c.situation.baseChangeToBase T g)
         (c.situation.baseChangeModule T g) ζ := by
   have hset := c.relativeWeaklyAssociatedPoints_baseChangeModule T g hin
   constructor
   · intro hx
-    have hmem : pointsMap B S hS (c.situation.baseChangeSpace T g).1
+    have hmem : pointsMap B S hS (c.situation.baseChangeSpace T g).obj
         (c.baseChangeImmersion T g).hom ζ ∈
         relativeWeaklyAssociatedPoints B S hS (P.baseChangeToBase T g)
           (P.baseChangeModule T g) := hx
@@ -412,9 +426,9 @@ theorem isRelativeWeaklyAssociatedPoint_baseChangeImmersion_iff
     obtain ⟨ζ', hζ', hζ'eq⟩ := hmem
     exact c.injective_pointsMap_baseChangeImmersion T g hζ'eq ▸ hζ'
   · intro hζ
-    have hmem : pointsMap B S hS (c.situation.baseChangeSpace T g).1
+    have hmem : pointsMap B S hS (c.situation.baseChangeSpace T g).obj
         (c.baseChangeImmersion T g).hom ζ ∈
-        pointsMap B S hS (c.situation.baseChangeSpace T g).1
+        pointsMap B S hS (c.situation.baseChangeSpace T g).obj
             (c.baseChangeImmersion T g).hom ''
           relativeWeaklyAssociatedPoints B S hS (c.situation.baseChangeToBase T g)
             (c.situation.baseChangeModule T g) := ⟨ζ, hζ, rfl⟩
@@ -423,11 +437,11 @@ theorem isRelativeWeaklyAssociatedPoint_baseChangeImmersion_iff
 /-- Every relative weak assassin point of `ℱ_T` comes from one of `𝒢_T`. -/
 theorem exists_isRelativeWeaklyAssociatedPoint
     (hin : c.BaseChangeInput)
-    (x : points B S hS (P.baseChangeSpace T g).1)
+    (x : points B S hS (P.baseChangeSpace T g).obj)
     (hx : IsRelativeWeaklyAssociatedPoint B S hS (P.baseChangeToBase T g)
       (P.baseChangeModule T g) x) :
-    ∃ ζ : points B S hS (c.situation.baseChangeSpace T g).1,
-      pointsMap B S hS (c.situation.baseChangeSpace T g).1
+    ∃ ζ : points B S hS (c.situation.baseChangeSpace T g).obj,
+      pointsMap B S hS (c.situation.baseChangeSpace T g).obj
           (c.baseChangeImmersion T g).hom ζ = x ∧
         IsRelativeWeaklyAssociatedPoint B S hS (c.situation.baseChangeToBase T g)
           (c.situation.baseChangeModule T g) ζ := by
@@ -454,7 +468,7 @@ distinguished point of `Z_T` is carried to `X_T` along the induced closed immers
   t := E.t
   specializes := E.specializes
   mapsToChosenPoint := E.mapsToChosenPoint
-  xi := pointsMap B S hS (c.situation.baseChangeSpace E.T E.g).1
+  xi := pointsMap B S hS (c.situation.baseChangeSpace E.T E.g).obj
     (c.baseChangeImmersion E.T E.g).hom E.xi
   xi_liesOver := by
     rw [← pointsMap_comp_apply, c.baseChangeImmersion_hom_comp_fst E.T E.g]

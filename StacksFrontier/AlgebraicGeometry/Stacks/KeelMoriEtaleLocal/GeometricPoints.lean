@@ -95,8 +95,8 @@ theorem exists_obj_of_universalHomeomorphism_algebraicSpace
   obtain ⟨x, ⟨e⟩⟩ := exists_fiber_lift_of_universallyInjective B S hS F
     (universallyInjective_of_universalHomeomorphism B S hS hF) y
     (surjective_pointsMap_of_universalHomeomorphism B S hS hF _)
-  exact ⟨x.1, x.2, fibredCategory_obj_eq_of_isHomLift_id B S hS
-    ((Functor.congr_obj F.hom.hom.w x.1).trans x.2) rfl e.hom.1 e.hom.2⟩
+  exact ⟨x.val, x.property, fibredCategory_obj_eq_of_isHomLift_id B S hS
+    ((Functor.congr_obj F.hom.hom.w x.val).trans x.property) rfl e.hom.val e.hom.property⟩
 
 end UniversalHomeomorphism
 
@@ -109,7 +109,7 @@ theorem nonempty_isTwoFibreProduct_spaceModuliSquare_of_universalHomeomorphism
     {M M' : AlgebraicSpaces B S hS}
     (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
     (f' : 𝒳' ⟶ algebraicSpaceStack.{u, w} B S hS M'.obj M'.property) (g : M' ⟶ M)
-    (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).1 = h.hom ≫ f.hom)
+    (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).val = h.hom ≫ f.hom)
     (he : IsEtale B S hS h)
     (hauto : ∀ q : points B S hS 𝒳'.val.val 𝒳'.val.isFiberedInGroupoids,
       InducesIsomorphismAt B S hS h q)

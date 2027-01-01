@@ -272,12 +272,12 @@ theorem exists_isPerfect_cohomologySupportedOn_biprod_summand (T : Set (Spec A))
     refine exists_pow_smul_id_eq_zero_of_isPerfect U hU F hF g ?_
     refine Stacks.DerivedQCoh.cohomologySupportedOn_mono_standard ?_ hFT
     intro x hx
-    have hxT : x.1 ∈ T := hx
-    have hgx : x.1 ∉ (Spec A).basicOpen g := by
+    have hxT : x.val ∈ T := hx
+    have hgx : x.val ∉ (Spec A).basicOpen g := by
       rw [← hzero] at hxT
       exact ((Spec A).mem_zeroLocus_iff _ _).1 hxT g (Finset.mem_toList.1 hg)
     have hmem : (x ∈ U.ι ⁻¹ᵁ ((Spec A).basicOpen g)) ↔
-        (x.1 ∈ (Spec A).basicOpen g) := Iff.rfl
+        (x.val ∈ (Spec A).basicOpen g) := Iff.rfl
     have hpre : U.ι ⁻¹ᵁ ((Spec A).basicOpen g) =
         U.toScheme.basicOpen ((U.ι.appTop).hom g) := Scheme.preimage_basicOpen_top U.ι g
     intro hc

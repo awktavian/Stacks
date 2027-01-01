@@ -187,7 +187,7 @@ invertible module `𝒪_X(x)` of a rational point. -/
 theorem exists_invertibleCurveDegree_eq_one_of_iso_projectiveLine
     (hdim : topologicalKrullDim X ≤ 1) :
     letI := isProper_of_iso_projectiveLine e
-    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
       invertibleCurveDegree k f hdim L = 1 := by
   let := isProper_of_iso_projectiveLine e
   have := isCurve_of_iso_projectiveLine e
@@ -198,7 +198,7 @@ theorem exists_invertibleCurveDegree_eq_one_of_iso_projectiveLine
 theorem exists_invertibleCurveDegree_odd_of_iso_projectiveLine
     (hdim : topologicalKrullDim X ≤ 1) :
     letI := isProper_of_iso_projectiveLine e
-    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
       Odd (invertibleCurveDegree k f hdim L) := by
   let := isProper_of_iso_projectiveLine e
   obtain ⟨L, hL, h⟩ := exists_invertibleCurveDegree_eq_one_of_iso_projectiveLine e hdim

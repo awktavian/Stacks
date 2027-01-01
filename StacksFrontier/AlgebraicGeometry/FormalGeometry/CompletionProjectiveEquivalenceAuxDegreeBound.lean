@@ -117,7 +117,7 @@ public theorem epi_of_forall_exists_surjective_app_affineOpen {X : Scheme.{u}} {
     isLocalizedModule_restrictₗ N hU a rfl haU
   obtain ⟨⟨y, b⟩, hy⟩ := IsLocalizedModule.surj (Submonoid.powers a) (restrictₗ N haU)
     (N.presheaf.map (homOfLE hbW).op t)
-  obtain ⟨k, hk⟩ := b.2
+  obtain ⟨k, hk⟩ := b.property
   have hk' : a ^ k = (b : Γ(X, U)) := hk
   obtain ⟨s₀, hs₀⟩ := hsurj y
   have hrk : IsUnit (X.presheaf.map (homOfLE haU).op ((b : Γ(X, U)))) := by
@@ -137,7 +137,7 @@ public theorem epi_of_forall_exists_surjective_app_affineOpen {X : Scheme.{u}} {
     exact hy
   refine ⟨X.basicOpen a, hbW, hxa,
     (↑v⁻¹ : Γ(X, X.basicOpen a)) • M.presheaf.map (homOfLE haU).op s₀, ?_⟩
-  show φ.app (X.basicOpen a) ((↑v⁻¹ : Γ(X, X.basicOpen a)) •
+  change φ.app (X.basicOpen a) ((↑v⁻¹ : Γ(X, X.basicOpen a)) •
     M.presheaf.map (homOfLE haU).op s₀) = N.presheaf.map (homOfLE hbW).op t
   rw [Scheme.Modules.Hom.app_smul, ← key, smul_smul, Units.inv_mul, one_smul]
 
@@ -152,7 +152,7 @@ variable {X : Scheme.{u}} {P : SheafOfModules.GradedAlgebra.{u, u} X.ringCatShea
 /-- The summand `N_j ⊗ 𝓟(-j)` of the presentation of `N` in the degrees of `J`. -/
 public abbrev degreeSummand (N : SheafOfModules.GradedModule P) (J : Finset ℤ)
     (k : ULift.{u} {j : ℤ // j ∈ J}) : SheafOfModules.GradedModule P :=
-  freeGradedModuleOn (N.piece k.down.1) P k.down.1
+  freeGradedModuleOn (N.piece k.down.val) P k.down.val
 
 /-- **`⨁_{j ∈ J} N_j ⊗ 𝓟(-j)`**, the free graded `𝓟`-module on the homogeneous pieces of `N` in
 the degrees of `J`. -/
@@ -166,18 +166,18 @@ tensor it is the action of `𝓟` on `N`. -/
 public def degreePresentationHom (N : SheafOfModules.GradedModule P) (J : Finset ℤ) :
     degreePresentation N J ⟶ N :=
   Cofan.IsColimit.desc (SheafOfModules.GradedModule.directSumIsColimit (degreeSummand N J))
-    fun k => freeGradedModuleOnDesc (N.piece k.down.1) (𝟙 (N.piece k.down.1))
+    fun k => freeGradedModuleOnDesc (N.piece k.down.val) (𝟙 (N.piece k.down.val))
 
 /-- The defining property of `Stacks.Coherent.degreePresentationHom` on the summand of degree
 `j`. -/
 public theorem degreePresentationHom_app_directSumι (N : SheafOfModules.GradedModule P)
     (J : Finset ℤ) (k : ULift.{u} {j : ℤ // j ∈ J}) :
     SheafOfModules.GradedModule.directSumι (degreeSummand N J) k ≫ degreePresentationHom N J
-      = freeGradedModuleOnDesc (N.piece k.down.1) (𝟙 (N.piece k.down.1)) := by
+      = freeGradedModuleOnDesc (N.piece k.down.val) (𝟙 (N.piece k.down.val)) := by
   have h := Cofan.IsColimit.fac
     (SheafOfModules.GradedModule.directSumIsColimit (degreeSummand N J))
     (fun k : ULift.{u} {j : ℤ // j ∈ J} =>
-      freeGradedModuleOnDesc (N.piece k.down.1) (𝟙 (N.piece k.down.1))) k
+      freeGradedModuleOnDesc (N.piece k.down.val) (𝟙 (N.piece k.down.val))) k
   simpa [degreePresentationHom] using h
 
 /-! ### Generation in the degrees of a finite set -/
@@ -245,7 +245,7 @@ finitely many degrees.** The degrees are those of the finite generating family t
 `Stacks.Coherent.IsFiniteTypeOnAffine` supplies over that affine open. -/
 public theorem exists_finset_degrees_generating (N : SheafOfModules.GradedModule P)
     (hft : IsFiniteTypeOnAffine N) (U : X.affineOpens) :
-    ∃ J : Finset ℤ, ∀ n : ℤ, AddSubgroup.closure (degreeGeneratedSet N J U.1 n) = ⊤ := by
+    ∃ J : Finset ℤ, ∀ n : ℤ, AddSubgroup.closure (degreeGeneratedSet N J U.val n) = ⊤ := by
   classical
   obtain ⟨G, hG⟩ := hft U
   refine ⟨G.image Sigma.fst, fun n => eq_top_mono (AddSubgroup.closure_mono ?_) (hG n)⟩
@@ -263,8 +263,8 @@ which is why the passage to a neighbourhood has to be made separately, by
 `AlgebraicGeometry.epi_of_forall_exists_surjective_app_affineOpen`. -/
 public theorem exists_finset_degrees_generating_cover [CompactSpace X]
     (N : SheafOfModules.GradedModule P) (hft : IsFiniteTypeOnAffine N) :
-    ∃ J : Finset ℤ, ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
-      ∀ n : ℤ, AddSubgroup.closure (degreeGeneratedSet N J U.1 n) = ⊤ := by
+    ∃ J : Finset ℤ, ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
+      ∀ n : ℤ, AddSubgroup.closure (degreeGeneratedSet N J U.val n) = ⊤ := by
   classical
   choose JU hJU using exists_finset_degrees_generating N hft
   have hcov : TopologicalSpace.IsOpenCover (fun U : X.affineOpens => (U : X.Opens)) :=
@@ -272,8 +272,8 @@ public theorem exists_finset_degrees_generating_cover [CompactSpace X]
   obtain ⟨σ, hσ⟩ := hcov.exists_finite_of_compactSpace
   refine ⟨σ.biUnion fun U => JU U, fun x => ?_⟩
   obtain ⟨i, hi⟩ := hσ.exists_mem x
-  exact ⟨i.1, hi, fun n => eq_top_mono (AddSubgroup.closure_mono (degreeGeneratedSet_mono N
-    (fun z hz => Finset.mem_biUnion.2 ⟨i.1, i.2, hz⟩) i.1.1 n)) (hJU i.1 n)⟩
+  exact ⟨i.val, hi, fun n => eq_top_mono (AddSubgroup.closure_mono (degreeGeneratedSet_mono N
+    (fun z hz => Finset.mem_biUnion.2 ⟨i.val, i.property, hz⟩) i.val.val n)) (hJU i.val n)⟩
 
 /-- **The canonical homomorphism `⨁_{j ∈ J} N_j ⊗ 𝓟(-j) ⟶ N` is an epimorphism in every
 homogeneous degree**, for one finite set of degrees `J`, as soon as `X` is quasi-compact and `N`
@@ -293,7 +293,7 @@ public theorem exists_finset_epi_degreePresentationHom [CompactSpace X]
   have := hqc n
   refine AlgebraicGeometry.epi_of_forall_exists_surjective_app_affineOpen _ fun x => ?_
   obtain ⟨U, hxU, hU⟩ := hJ x
-  exact ⟨U.1, U.2, hxU, fun t => surjective_degreePresentationHom_app N J U.1 n (hU n) t⟩
+  exact ⟨U.val, U.property, hxU, fun t => surjective_degreePresentationHom_app N J U.val n (hU n) t⟩
 
 end Stacks.Coherent
 

@@ -159,8 +159,8 @@ theorem ofArrows_mem_of_isCoveringOver_terminal (J : Pretopology C) {X : C}
     exact hZ.comp_isIso J _
   have key := hg PUnit.unit
   simp only [eqToHom_refl, Category.comp_id] at key
-  have himg : Presieve.ofArrows (fun i : { i : Z.I // g.f i = PUnit.unit } ↦ (Z.obj i.1).left)
-      (fun i ↦ (g.φ i.1).left) =
+  have himg : Presieve.ofArrows (fun i : { i : Z.I // g.f i = PUnit.unit } ↦ (Z.obj i.val).left)
+      (fun i ↦ (g.φ i.val).left) =
         Presieve.ofArrows (fun i : Z.I ↦ (Z.obj i).left) (fun i ↦ (Z.obj i).hom) :=
     ofArrows_reindex (Equiv.subtypeUnivEquiv fun _ ↦ rfl) (fun i : Z.I ↦ (Z.obj i).left)
       (fun i ↦ (Z.obj i).hom)

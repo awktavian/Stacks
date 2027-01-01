@@ -98,7 +98,7 @@ map of complexes. -/
 def refinementCocycles1 : cocycles1 U ℱ →+ cocycles1 V ℱ where
   toFun c := ⟨refinementMap U V r hr ℱ 1 (c : Cochain U ℱ 1), by
     rw [mem_cocycles1_iff, ← refinementMap_cechD,
-      (mem_cocycles1_iff U ℱ (c : Cochain U ℱ 1)).mp c.2, map_zero]⟩
+      (mem_cocycles1_iff U ℱ (c : Cochain U ℱ 1)).mp c.property, map_zero]⟩
   map_zero' := Subtype.ext (map_zero _)
   map_add' c c' := Subtype.ext (map_add _ _ _)
 

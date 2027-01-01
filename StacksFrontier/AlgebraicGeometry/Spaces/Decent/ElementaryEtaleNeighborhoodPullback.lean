@@ -60,12 +60,22 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ElementaryEtaleNeighborhoodPullback :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ElementaryEtaleNeighborhoodPullback
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- Precomposing the morphism of a field-valued point with a factorisation of its value. -/
 private theorem yoneda_map_comp_fieldMorphism {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {p r : FieldValuedPoint B S hS F} {e : p.siteObject B S hS F ⟶ r.siteObject B S hS F}
     (he : F.map e.op r.value = p.value) :
     yoneda.map e ≫ fieldMorphism B S hS F r = fieldMorphism B S hS F p := by
-  show yoneda.map e ≫ yonedaEquiv.symm r.value = yonedaEquiv.symm p.value
+  change yoneda.map e ≫ yonedaEquiv.symm r.value = yonedaEquiv.symm p.value
   rw [yonedaEquiv_symm_naturality_left e F r.value, he]
 
 /-- The base change of an elementary étale neighborhood, together with the fact that the
@@ -76,7 +86,7 @@ private theorem exists_pullback_neighborhood_aux
     (hYd : IsDecentSpace B S hS Y) (f : Y ⟶ X) (q : points B S hS Y)
     (E : ElementaryEtaleNeighborhood B S hS X hX (pointsMap B S hS Y f q)) :
     ∃ (F : ElementaryEtaleNeighborhood B S hS Y hY q) (j : F.scheme ⟶ E.scheme),
-      yoneda.map j ≫ E.toSpace = F.toSpace ≫ f ∧ j.left.1 F.point = E.point := by
+      yoneda.map j ≫ E.toSpace = F.toSpace ≫ f ∧ j.left.hom F.point = E.point := by
   classical
   have hEy : IsAlgebraicSpace B S hS (yoneda.obj E.scheme) :=
     isAlgebraicSpace_yoneda B S hS E.scheme
@@ -87,15 +97,15 @@ private theorem exists_pullback_neighborhood_aux
   have hVd : IsDecentSpace B S hS (pullback E.toSpace f) :=
     isDecentSpace_of_isEtale B S hS (pullback.snd E.toSpace f) hV hY hsnd hYd
   -- The monomorphic field-valued representative of `q`.
-  let pRep : FieldValuedPoint B S hS Y := (residueFieldRepresentative B S hS Y hYd q).1
+  let pRep : FieldValuedPoint B S hS Y := (residueFieldRepresentative B S hS Y hYd q).val
   have hpMono : Mono (fieldMorphism B S hS Y pRep) :=
-    (residueFieldRepresentative B S hS Y hYd q).2.2
-  have hpClass : pRep.class B S hS Y = q := (residueFieldRepresentative B S hS Y hYd q).2.1
+    (residueFieldRepresentative B S hS Y hYd q).property.2
+  have hpClass : pRep.class B S hS Y = q := (residueFieldRepresentative B S hS Y hYd q).property.1
   -- The residue-field point of `E`, read in `X`.
   let q0 : FieldValuedPoint B S hS (yoneda.obj E.scheme) :=
-    { carrier := E.scheme.left.1.residueField E.point
+    { carrier := E.scheme.left.obj.residueField E.point
       contained := E.residueField_contained
-      toBase := E.scheme.left.1.fromSpecResidueField E.point ≫ E.scheme.hom.1
+      toBase := E.scheme.left.obj.fromSpecResidueField E.point ≫ E.scheme.hom.hom
       value := residueFieldMap B S hS E.scheme E.point E.residueField_contained }
   let q0X : FieldValuedPoint B S hS X :=
     FieldValuedPoint.map B S hS (yoneda.obj E.scheme) E.toSpace q0
@@ -157,7 +167,7 @@ private theorem exists_pullback_neighborhood_aux
         FieldValuedPoint.dominates_refl B S hS Y pRep⟩
     have hval : (FieldValuedPoint.map B S hS (pullback E.toSpace f)
         (pullback.snd E.toSpace f) tV).value = pRep.value := by
-      show (pullback.snd E.toSpace f).app (Opposite.op (pRep.siteObject B S hS Y))
+      change (pullback.snd E.toSpace f).app (Opposite.op (pRep.siteObject B S hS Y))
         (yonedaEquiv l) = pRep.value
       rw [← yonedaEquiv_comp l (pullback.snd E.toSpace f), hlsnd]
       exact yonedaEquiv_fieldMorphism B S hS Y pRep
@@ -167,9 +177,9 @@ private theorem exists_pullback_neighborhood_aux
   obtain ⟨G, -⟩ := exists_affine_elementaryEtaleNeighborhood' B S hS hV hVd
     (tV.class B S hS (pullback E.toSpace f))
   let g0 : FieldValuedPoint B S hS (yoneda.obj G.scheme) :=
-    { carrier := G.scheme.left.1.residueField G.point
+    { carrier := G.scheme.left.obj.residueField G.point
       contained := G.residueField_contained
-      toBase := G.scheme.left.1.fromSpecResidueField G.point ≫ G.scheme.hom.1
+      toBase := G.scheme.left.obj.fromSpecResidueField G.point ≫ G.scheme.hom.hom
       value := residueFieldMap B S hS G.scheme G.point G.residueField_contained }
   let uV : FieldValuedPoint B S hS (pullback E.toSpace f) :=
     FieldValuedPoint.map B S hS (yoneda.obj G.scheme) G.toSpace g0
@@ -228,15 +238,15 @@ private theorem exists_pullback_neighborhood_aux
       ε.hom ≫ e ≫ residueFieldMap B S hS E.scheme E.point E.residueField_contained :=
     yoneda.map_injective
       ((yoneda.map_comp _ _).trans (hyj.trans (yoneda.map_comp _ _).symm))
-  have hjpoint : (yoneda.preimage (G.toSpace ≫ pullback.fst E.toSpace f)).left.1 G.point =
+  have hjpoint : (yoneda.preimage (G.toSpace ≫ pullback.fst E.toSpace f)).left.hom G.point =
       E.point := by
     have hG : (BigFppfOver.toScheme B S hS).map
         (residueFieldMap B S hS G.scheme G.point G.residueField_contained)
-        (IsLocalRing.closedPoint (G.scheme.left.1.residueField G.point)) = G.point :=
-      G.scheme.left.1.fromSpecResidueField_apply G.point _
+        (IsLocalRing.closedPoint (G.scheme.left.obj.residueField G.point)) = G.point :=
+      G.scheme.left.obj.fromSpecResidueField_apply G.point _
     have hE : ∀ z, (BigFppfOver.toScheme B S hS).map
         (residueFieldMap B S hS E.scheme E.point E.residueField_contained) z = E.point :=
-      fun z ↦ E.scheme.left.1.fromSpecResidueField_apply E.point z
+      fun z ↦ E.scheme.left.obj.fromSpecResidueField_apply E.point z
     have happ : ∀ {U V W : BigFppfOver B S hS} (a : U ⟶ V) (b : V ⟶ W)
         (z : (BigFppfOver.toScheme B S hS).obj U),
         (BigFppfOver.toScheme B S hS).map (a ≫ b) z =
@@ -246,7 +256,7 @@ private theorem exists_pullback_neighborhood_aux
       exact Scheme.Hom.comp_apply _ _ z
     have h := congrArg (fun k : residueFieldObject B S hS G.scheme G.point
         G.residueField_contained ⟶ E.scheme ↦ (BigFppfOver.toScheme B S hS).map k
-          (IsLocalRing.closedPoint (G.scheme.left.1.residueField G.point))) hsite
+          (IsLocalRing.closedPoint (G.scheme.left.obj.residueField G.point))) hsite
     exact ((happ _ _ _).trans (congrArg (fun z ↦ (BigFppfOver.toScheme B S hS).map
       (yoneda.preimage (G.toSpace ≫ pullback.fst E.toSpace f)) z) hG)).symm.trans
         (h.trans ((happ _ _ _).trans ((happ _ _ _).trans (hE _))))
@@ -285,10 +295,10 @@ theorem exists_elementaryEtaleNeighborhood_pullback_isLocalHom
     (hYd : IsDecentSpace B S hS Y) (f : Y ⟶ X) (q : points B S hS Y)
     (E : ElementaryEtaleNeighborhood B S hS X hX (pointsMap B S hS Y f q)) :
     ∃ (F : ElementaryEtaleNeighborhood B S hS Y hY q) (j : F.scheme ⟶ E.scheme)
-      (hj : j.left.1 F.point = E.point),
+      (hj : j.left.hom F.point = E.point),
       yoneda.map j ≫ E.toSpace = F.toSpace ≫ f ∧
-        IsLocalHom ((E.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-          j.left.1.stalkMap F.point).hom := by
+        IsLocalHom ((E.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+          j.left.hom.stalkMap F.point).hom := by
   obtain ⟨F, j, hsq, hj⟩ := exists_pullback_neighborhood_aux B S hS hX hY hYd f q E
   exact ⟨F, j, hj, hsq, inferInstance⟩
 

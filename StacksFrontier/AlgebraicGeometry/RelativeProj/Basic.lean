@@ -173,7 +173,7 @@ public theorem exists_mem_graded_mul_pow (ψ : 𝒜 →+*ᵍ ℬ) {g : A} (hg : 
     (halg : (algebraMap A B : A →+* B) = ψ.toRingHom) [IsLocalization.Away g B] {n : ℕ} {b : B}
     (hb : b ∈ ℬ n) : ∃ (a : A) (k : ℕ), a ∈ 𝒜 n ∧ ψ a = b * ψ g ^ k := by
   obtain ⟨⟨a', m⟩, hm⟩ := IsLocalization.surj (M := Submonoid.powers g) b
-  obtain ⟨k, hk⟩ := m.2
+  obtain ⟨k, hk⟩ := m.property
   have hmap : ∀ x : A, (algebraMap A B) x = ψ x := RingHom.congr_fun halg
   have hgk : b * ψ g ^ k = ψ a' := by
     rw [← map_pow, ← hmap, ← hmap]

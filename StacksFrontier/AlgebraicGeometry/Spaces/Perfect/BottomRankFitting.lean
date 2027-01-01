@@ -48,11 +48,11 @@ theorem isFiniteLocallyFreeOfIntRank_freeObj (Y : AlgebraicSpaces B S hS) (r : �
     SheafOfModules.IsFiniteLocallyFreeOfIntRank (freeObjMatrixKernelSplitting (ringedToposUnit Y) r)
         (r : ℤ) := by
   refine (isFiniteLocallyFreeOfIntRank_iff_forall_chart B S hS _ r).2 fun y => ?_
-  obtain ⟨V, hV⟩ := exists_smallEtale_mem_range B S hS Y.2 y
+  obtain ⟨V, hV⟩ := exists_smallEtale_mem_range B S hS Y.property y
   exact ⟨V, hV, r, rfl, ⟨freeObjMapIsoMatrixKernelSplitting (pb (chartToSpace B S hS Y V))
     (pbUnitIso (chartToSpace B S hS Y V)) r ≪≫
     (Stacks.SheafOfModules.freeULiftFinIsoBiproduct
-      (structureSheaf B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2) r).symm⟩⟩
+      (structureSheaf B S hS (chartSpace B S hS Y V).obj (chartSpace B S hS Y V).property) r).symm⟩⟩
 
 namespace BottomRankLocus
 
@@ -77,15 +77,15 @@ theorem isUniversallyFreeBottom_comp_iff {Y Y' : AlgebraicSpaces B S hS} (φ : Y
 
 /-- **Being universally of bottom rank `r` is étale local on the source.** -/
 theorem isUniversallyFreeBottom_of_forall_chart {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (h : ∀ y : points B S hS Y.1, ∃ W : SmallEtale B S hS Y.1,
-      y ∈ Set.range (pointsMap B S hS (yoneda.obj W.1.left) W.1.hom) ∧
+    (h : ∀ y : points B S hS Y.obj, ∃ W : SmallEtale B S hS Y.obj,
+      y ∈ Set.range (pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom) ∧
         IsUniversallyFreeBottom E a r (chartToSpace B S hS Y W ≫ f)) :
     IsUniversallyFreeBottom E a r f := by
   intro Y' g
   refine (isFiniteLocallyFreeOfIntRank_homology_iff_forall_chart B S hS (g ≫ f) E a r).2
     fun y => ?_
-  obtain ⟨W, hW, hWf⟩ := h (pointsMap B S hS Y'.1 g.hom y)
-  obtain ⟨T, k, hyT, hk⟩ := exists_smallEtale_chart_lift B S hS Y'.2 g.hom W y hW
+  obtain ⟨W, hW, hWf⟩ := h (pointsMap B S hS Y'.obj g.hom y)
+  obtain ⟨T, k, hyT, hk⟩ := exists_smallEtale_chart_lift B S hS Y'.property g.hom W y hW
   have hc : chartToSpace B S hS Y' T ≫ g =
       representedSpaceMap B S hS k ≫ chartToSpace B S hS Y W :=
     InducedCategory.hom_ext hk.symm
@@ -163,9 +163,9 @@ endomorphism of `𝒪_U` given by `x`. -/
 theorem repTheta_spec {T U : BigFppfOver B S hS} (t : T ⟶ U)
     (x : (structureSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).obj.obj
       (op (idChart B S hS U))) :
-    (repRho T (repTheta t x) : ringedToposUnit (representedAlgebraicSpace B S hS T) ⟶ _) =
+    (repRho T (repTheta t x)).asHom =
       (pbUnitIso (representedSpaceMap B S hS t)).inv ≫
-        (pb (representedSpaceMap B S hS t)).map (repRho U x : _ ⟶ _) ≫
+        (pb (representedSpaceMap B S hS t)).map (repRho U x).asHom ≫
           (pbUnitIso (representedSpaceMap B S hS t)).hom :=
   map_baseChangeRingHom.{u} (ρ := repRho U) (repRho T) (bijective_repRho T)
     (modulePullback B S hS (representedSpaceMap B S hS t))
@@ -253,8 +253,8 @@ theorem chartToSpace_basicOpenChart (T : BigFppfOver B S hS)
 theorem exists_mem_range_basicOpenChart (T : BigFppfOver B S hS) {ι : Type*}
     (s : ι → Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) (hs : Ideal.span (Set.range s) = ⊤)
     (y : points B S hS (yoneda.obj T)) :
-    ∃ i, y ∈ Set.range (pointsMap B S hS (yoneda.obj (basicOpenChart T (s i)).1.left)
-      (basicOpenChart T (s i)).1.hom) := by
+    ∃ i, y ∈ Set.range (pointsMap B S hS (yoneda.obj (basicOpenChart T (s i)).obj.left)
+      (basicOpenChart T (s i)).obj.hom) := by
   have hcov := iSup_basicOpen_of_span_eq_top (X := (BigFppfOver.toScheme B S hS).obj T) ⊤
     (Set.range s) hs
   have hz : pointsToScheme B S hS T y ∈ (⊤ : ((BigFppfOver.toScheme B S hS).obj T).Opens) :=
@@ -338,13 +338,13 @@ theorem Matrix.hasFreeKernelSplitting_finrank_ker {k : Type*} [Field k] {m n : �
 /-- **The rank of a free module is determined by its local rank** on a nonempty algebraic
 space. -/
 theorem natCast_eq_of_isFiniteLocallyFreeOfIntRank_freeObj {Y : AlgebraicSpaces B S hS}
-    (y : points B S hS Y.1) {d : ℕ} {r : ℤ}
+    (y : points B S hS Y.obj) {d : ℕ} {r : ℤ}
     (h : SheafOfModules.IsFiniteLocallyFreeOfIntRank
         (freeObjMatrixKernelSplitting (ringedToposUnit Y) d) r) :
     (d : ℤ) = r := by
   obtain ⟨V, ⟨v, -⟩, n, rfl, ⟨e⟩⟩ :=
     (isFiniteLocallyFreeOfIntRank_iff_forall_chart B S hS _ r).1 h y
-  let TV := (SmallEtale.toOver B S hS Y.1).obj V
+  let TV := (SmallEtale.toOver B S hS Y.obj).obj V
   let e' : freeObjMatrixKernelSplitting (ringedToposUnit (representedAlgebraicSpace B S hS TV)) d ≅
       freeObjMatrixKernelSplitting (ringedToposUnit (representedAlgebraicSpace B S hS TV)) n :=
     (freeObjMapIsoMatrixKernelSplitting (pb (chartToSpace B S hS Y V))
@@ -389,7 +389,7 @@ theorem exists_geometricPoint_repTheta_eq_zero (T : BigFppfOver B S hS)
   let J : Ideal Γ(X, ⊤) := I
   let I' : Set Γ(X, ⊤) := (J : Set Γ(X, ⊤))
   obtain ⟨q, hq⟩ : (PrimeSpectrum.zeroLocus I').Nonempty := by
-    rwa [Set.nonempty_iff_ne_empty, Ne, PrimeSpectrum.zeroLocus_empty_iff_eq_top]
+    rwa [← Set.ne_empty_iff_nonempty, Ne, PrimeSpectrum.zeroLocus_empty_iff_eq_top]
   have hx : X.isoSpec.inv q ∈ X.zeroLocus (U := ⊤) I' := by
     rw [← X.isoSpec_inv_image_zeroLocus]
     exact ⟨q, hq, rfl⟩
@@ -445,7 +445,7 @@ theorem BottomModel.fittingIdeal_eq_top_of_forall_fieldValuedPoint {T : BigFppfO
 
 /-- The morphism to `T` of a chart of the represented space of `T`. -/
 abbrev chartMapToRep {T : BigFppfOver B S hS} (V : SmallEtale B S hS (yoneda.obj T)) :
-    V.1.left ⟶ T :=
+    V.obj.left ⟶ T :=
   (SmallEtale.toOver B S hS (yoneda.obj T)).map ((isTerminal_idChart B S hS T).from V)
 
 /-- The chart map of a chart `V` of the represented space of `T` is the map of represented
@@ -454,14 +454,15 @@ theorem chartToSpace_eq_representedSpaceMap {T : BigFppfOver B S hS}
     (V : SmallEtale B S hS (yoneda.obj T)) :
     chartToSpace B S hS (representedAlgebraicSpace B S hS T) V =
       representedSpaceMap B S hS (chartMapToRep V) :=
-  InducedCategory.hom_ext ((CostructuredArrow.w ((isTerminal_idChart B S hS T).from V).1).symm.trans
+  InducedCategory.hom_ext ((CostructuredArrow.w
+      ((isTerminal_idChart B S hS T).from V).hom).symm.trans
     (Category.comp_id _))
 
 /-- **A function on `T` vanishing on étale charts through every point is zero.** -/
 theorem eq_zero_of_forall_chart {T : BigFppfOver B S hS}
     (x : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
     (h : ∀ y : points B S hS (yoneda.obj T), ∃ V : SmallEtale B S hS (yoneda.obj T),
-      y ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
+      y ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
         ((BigFppfOver.toScheme B S hS).map (chartMapToRep V)).appTop x = 0) : x = 0 := by
   choose V hV hx using h
   have hcov : (SmallEtale.topology B S hS (yoneda.obj T)).CoversTop V :=
@@ -508,8 +509,8 @@ theorem BottomModel.fittingIdeal_pred_eq_bot {T : BigFppfOver B S hS}
   refine ⟨V, hV, ?_⟩
   let v := chartMapToRep V
   let Av := A.map (repTheta v)
-  let O := ringedToposUnit (representedAlgebraicSpace B S hS V.1.left)
-  let eK : kernel (matrixHomMatrixKernelSplitting O (repRho V.1.left) Av) ≅
+  let O := ringedToposUnit (representedAlgebraicSpace B S hS V.obj.left)
+  let eK : kernel (matrixHomMatrixKernelSplitting O (repRho V.obj.left) Av) ≅
       freeObjMatrixKernelSplitting O n' :=
     (M.pullbackRep v).homologyIsoKernel.symm ≪≫
       (DerivedCategory.homologyFunctor _ a).mapIso (eqToIso (congrArg
@@ -517,8 +518,9 @@ theorem BottomModel.fittingIdeal_pred_eq_bot {T : BigFppfOver B S hS}
         (chartToSpace_eq_representedSpaceMap V).symm)) ≪≫
       smallEtaleDerivedModulePullbackHomologyIsoOfIsEtale _ (isEtale_chartToSpace B S hS _ V) K a ≪≫
       e ≪≫ Stacks.SheafOfModules.freeULiftFinIsoBiproduct
-        (structureSheaf B S hS (yoneda.obj V.1.left) (isAlgebraicSpace_yoneda B S hS _)) n'
-  obtain ⟨J, hAJ, hinj⟩ := exists_injective_mul_eq_zero_of_kernel_iso (bijective_repRho V.1.left) eK
+        (structureSheaf B S hS (yoneda.obj V.obj.left) (isAlgebraicSpace_yoneda B S hS _)) n'
+  obtain ⟨J, hAJ, hinj⟩ := exists_injective_mul_eq_zero_of_kernel_iso (bijective_repRho
+      V.obj.left) eK
   have hbot := Matrix.fittingIdeal_cokerTranspose_pred_eq_bot_kernelRankStratum Av
     (fittingIdeal_map_repTheta_eq_top v h₂) J hAJ hinj
   rw [Matrix.fittingIdeal_cokerTranspose_map_kernelRankStratum] at hbot

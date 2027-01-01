@@ -99,7 +99,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 sections over an étale chart, the same kernel as the structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` of
 sheaves of rings: the first is the second with its commutativity remembered. -/
 theorem ker_fSharp_app {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     RingHom.ker (((smallEtaleRingedToposHom B S hS f).fSharp.hom.app U).hom) =
       RingHom.ker ((structureSharp B S hS f).hom.app U).hom :=
   congrArg (fun φ : structureRingSheaf B S hS Y ⟶ structureRingSheafDirectImage B S hS f =>
@@ -110,11 +110,11 @@ its inclusion**, read on sections over an étale chart.  This is the formula tha
 correspondence of Stacks 03MB to be the canonical rule rather than an unspecified order
 isomorphism. -/
 theorem definingIdealAt_eq_ker_fSharp (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (Z : ClosedSubspaces B S hS X.obj) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     definingIdealAt B S hS X Z U =
       RingHom.ker (((smallEtaleRingedToposHom B S hS
-        (ObjectProperty.homMk Z.1.ι :
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).fSharp.hom.app U).hom) :=
+        (ObjectProperty.homMk Z.val.ι :
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).fSharp.hom.app U).hom) :=
   (ker_fSharp_app B S hS _ U).symm
 
 /-! ### Quasi-coherent sheaves of ideals -/
@@ -137,17 +137,17 @@ of `X` onto the quasi-coherent sheaves of ideals.
 Injectivity is not a hypothesis: it is
 `AlgebraicGeometry.Space.definingIdealSheaf_injective`. -/
 theorem toDual_definingIdealSheaf_bijective
-    (hq : ∀ Z : ClosedSubspaces B S hS X.1,
+    (hq : ∀ Z : ClosedSubspaces B S hS X.obj,
       (definingIdealSheaf B S hS X Z).toSheafOfModules.IsQuasicoherentOnSite)
     (hr : ∀ I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
       I.toSheafOfModules.IsQuasicoherentOnSite →
-        ∃ Z : ClosedSubspaces B S hS X.1, definingIdealSheaf B S hS X Z = I) :
-    Function.Bijective (fun Z : ClosedSubspaces B S hS X.1 =>
+        ∃ Z : ClosedSubspaces B S hS X.obj, definingIdealSheaf B S hS X Z = I) :
+    Function.Bijective (fun Z : ClosedSubspaces B S hS X.obj =>
       OrderDual.toDual (α := QuasicoherentIdeals B S hS X)
         ⟨definingIdealSheaf B S hS X Z, hq Z⟩) := by
   refine ⟨fun Z W h => ?_, fun I => ?_⟩
-  · exact definingIdealSheaf_injective B S hS X (congrArg (fun t => (OrderDual.ofDual t).1) h)
-  · obtain ⟨Z, hZ⟩ := hr (OrderDual.ofDual I).1 (OrderDual.ofDual I).2
+  · exact definingIdealSheaf_injective B S hS X (congrArg (fun t => (OrderDual.ofDual t).val) h)
+  · obtain ⟨Z, hZ⟩ := hr (OrderDual.ofDual I).val (OrderDual.ofDual I).property
     exact ⟨Z, Subtype.ext hZ⟩
 
 /-- **Stacks 03MB, the inclusion-reversal, as an equivalence.** A closed subspace of `X` is
@@ -156,9 +156,9 @@ unconditional: the forward implication is
 `AlgebraicGeometry.Space.definingIdealSheaf_antitone` and the backward one
 `AlgebraicGeometry.Space.le_of_definingIdealSheaf_le`. -/
 theorem toDual_definingIdealSheaf_le_toDual_iff
-    (hq : ∀ Z : ClosedSubspaces B S hS X.1,
+    (hq : ∀ Z : ClosedSubspaces B S hS X.obj,
       (definingIdealSheaf B S hS X Z).toSheafOfModules.IsQuasicoherentOnSite)
-    (Z W : ClosedSubspaces B S hS X.1) :
+    (Z W : ClosedSubspaces B S hS X.obj) :
     (OrderDual.toDual (α := QuasicoherentIdeals B S hS X)
         ⟨definingIdealSheaf B S hS X Z, hq Z⟩) ≤
       (OrderDual.toDual (α := QuasicoherentIdeals B S hS X)
@@ -178,17 +178,18 @@ This is *not* a proof of Stacks 03MB; `hq` and `hr` are the whole of what Stacks
 beyond `AlgebraicGeometry.Space.definingIdealOrderEmbedding`, and neither is
 available.  See the module documentation. -/
 noncomputable def closedSubspaceIdealOrderIso
-    (hq : ∀ Z : ClosedSubspaces B S hS X.1,
+    (hq : ∀ Z : ClosedSubspaces B S hS X.obj,
       (definingIdealSheaf B S hS X Z).toSheafOfModules.IsQuasicoherentOnSite)
     (hr : ∀ I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
       I.toSheafOfModules.IsQuasicoherentOnSite →
-        ∃ Z : ClosedSubspaces B S hS X.1, definingIdealSheaf B S hS X Z = I) :
-    {e : ClosedSubspaces B S hS X.1 ≃o (QuasicoherentIdeals B S hS X)ᵒᵈ //
-      ∀ (Z : ClosedSubspaces B S hS X.1) (U : (SmallEtale B S hS X.1)ᵒᵖ),
-        (OrderDual.ofDual (e Z)).1.obj U =
+        ∃ Z : ClosedSubspaces B S hS X.obj, definingIdealSheaf B S hS X Z = I) :
+    {e : ClosedSubspaces B S hS X.obj ≃o (QuasicoherentIdeals B S hS X)ᵒᵈ //
+      ∀ (Z : ClosedSubspaces B S hS X.obj) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
+        (OrderDual.ofDual (e Z)).val.obj U =
           RingHom.ker (((smallEtaleRingedToposHom B S hS
-            (ObjectProperty.homMk Z.1.ι :
-              (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).fSharp.hom.app U).hom)} :=
+            (ObjectProperty.homMk Z.val.ι :
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).fSharp.hom.app
+                  U).hom)} :=
   ⟨{ toEquiv := Equiv.ofBijective _ (toDual_definingIdealSheaf_bijective B S hS X hq hr)
      map_rel_iff' := toDual_definingIdealSheaf_le_toDual_iff B S hS X hq _ _ },
     fun Z U => definingIdealAt_eq_ker_fSharp B S hS X Z U⟩

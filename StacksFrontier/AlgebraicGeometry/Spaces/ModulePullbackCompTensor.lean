@@ -124,7 +124,7 @@ theorem fSharpSetComp_smallEtaleCompPushforwardIso (f : X ⟶ Y) (g : Y ⟶ Z) :
         (smallEtaleRingedTopos B S hS X).O) =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app (structureSetSheaf B S hS X) :=
     underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS Z.1) _ (smallToposMorphismTypeU_comp B S hS f g)
+      (SmallEtale.topology B S hS Z.obj) _ (smallToposMorphismTypeU_comp B S hS f g)
   have h3 := congrArg (fun m ↦ (smallEtaleRingedTopos B S hS Z).forgetRing.map m)
     (smallEtaleRingedToposHom_comp_fSharp B S hS f g)
   simp only [Functor.map_comp, h2, h1] at h3
@@ -147,7 +147,7 @@ noncomputable abbrev smallEtalePushforwardModulesCompIso (f : X ⟶ Y) (g : Y �
 development correspond** under the identification
 `AlgebraicGeometry.Space.modulePushforwardIso` of the two direct images. -/
 theorem modulePushforwardIso_comp_modulePushforwardCompIso (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     ((pushforwardModules (X := smallEtaleRingedTopos B S hS Y)
           (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposModulesHom B S hS g)).map
         ((modulePushforwardIso B S hS f).hom.app M) ≫

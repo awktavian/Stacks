@@ -144,27 +144,27 @@ theorem trdeg_le_of_fieldEquivs
   unfold Algebra.trdeg
   apply ciSup_le'
   intro s
-  let t : Set A' := eA '' s.1
+  let t : Set A' := eA '' s.val
   have hti : AlgebraicIndepOn R' id t := by
     change AlgebraicIndependent R' (fun y : t => (y : A'))
-    have hx : AlgebraicIndependent R' (eA ∘ fun x : s.1 => (x : A)) := (hAI _ _).mp s.2
-    let g : t → s.1 := fun y => by
-      refine ⟨eA.symm y.1, ?_⟩
-      rcases y.2 with ⟨z, hz, hzy⟩
+    have hx : AlgebraicIndependent R' (eA ∘ fun x : s.val => (x : A)) := (hAI _ _).mp s.property
+    let g : t → s.val := fun y => by
+      refine ⟨eA.symm y.val, ?_⟩
+      rcases y.property with ⟨z, hz, hzy⟩
       rwa [← hzy, eA.symm_apply_apply]
     have hg : Function.Injective g := by
       intro a b hab
       apply Subtype.ext
-      have hab' : eA.symm a.1 = eA.symm b.1 := congrArg Subtype.val hab
+      have hab' : eA.symm a.val = eA.symm b.val := congrArg Subtype.val hab
       simpa using congrArg eA hab'
     have hx' := hx.comp g hg
     convert hx' using 1
     ext y
     simp [g]
   calc
-    Cardinal.mk s.1 = Cardinal.mk t :=
-      (Cardinal.mk_image_eq_of_injOn eA s.1 eA.injective.injOn).symm
-    _ ≤ ⨆ ι : {q : Set A' // AlgebraicIndepOn R' id q}, Cardinal.mk ι.1 :=
+    Cardinal.mk s.val = Cardinal.mk t :=
+      (Cardinal.mk_image_eq_of_injOn eA s.val eA.injective.injOn).symm
+    _ ≤ ⨆ ι : {q : Set A' // AlgebraicIndepOn R' id q}, Cardinal.mk ι.val :=
       le_ciSup Cardinal.bddAbove_of_small
         (⟨t, hti⟩ : {q : Set A' // AlgebraicIndepOn R' id q})
 
@@ -228,9 +228,9 @@ theorem flatPullbackCoeff_open
     (sY : Y ⟶ C.S) [LocallyOfFiniteType sY]
     (f : X ⟶ Y) [IsOpenImmersion f] (hbase : f ≫ sY = sX)
     (k : ℤ) (c : CycleGroup C sY k) (x : X) :
-    flatPullbackCoeff C sX sY f 0 k c x = c.1 (f x) := by
+    flatPullbackCoeff C sX sY f 0 k c x = c.val (f x) := by
   classical
-  by_cases hc : c.1 (f x) = 0
+  by_cases hc : c.val (f x) = 0
   · simp [flatPullbackCoeff, flatPullbackWeight, hc]
   · let T : IrreducibleCloseds Y :=
       ⟨closure ({f x} : Set Y), isIrreducible_singleton.closure, isClosed_closure⟩
@@ -267,28 +267,28 @@ theorem flatPullbackCoeff_open
     let : IsIntegral Z := isIntegral_of_irreducibleSpace_of_isReduced Z
     let ξ : genericPoints Z :=
       genericPoints.ofComponent ⟨Set.univ, by rw [irreducibleComponents_eq_singleton]; simp⟩
-    have hclosure : closure ({i ξ.1} : Set X) = closure ({x} : Set X) := by
+    have hclosure : closure ({i ξ.val} : Set X) = closure ({x} : Set X) := by
       calc
-        closure ({i ξ.1} : Set X) = i.base '' closure ({ξ.1} : Set Z) := by
+        closure ({i ξ.val} : Set X) = i.base '' closure ({ξ.val} : Set Z) := by
           rw [← Set.image_singleton, i.isClosedEmbedding.closure_image_eq]
         _ = Set.range i.base := by
           rw [genericPoints.isGenericPoint ξ]
           simp [ξ]
         _ = closure ({x} : Set X) := hrange
-    have hmap : i ξ.1 = x := isGenericPoint_closure.eq (hclosure ▸ isGenericPoint_closure)
+    have hmap : i ξ.val = x := isGenericPoint_closure.eq (hclosure ▸ isGenericPoint_closure)
     have hdimY : relativeDimension C.dimensionFunction sY (f x) = k := by
       have hgeneric : IsGenericPoint (f x) (T : Set Y) := by
         change closure ({f x} : Set Y) = _
         rfl
       have hpoint : T.isIrreducible.genericPoint = f x :=
         (T.isIrreducible.isGenericPoint_genericPoint T.isClosed).eq hgeneric
-      have hdim := (mem_cyclesOfDimension C sY k c.1).mp c.2 T (by simpa [hpoint] using hc)
+      have hdim := (mem_cyclesOfDimension C sY k c.val).mp c.property T (by simpa [hpoint] using hc)
       simpa [deltaDimension, hpoint] using hdim
     have hdimX : relativeDimension C.dimensionFunction sX x = k := by
       rw [relativeDimension_eq_of_openImmersion f sY sX hbase C.dimensionFunction x]
       exact hdimY
     have hcoeff : ∃ ξ : genericPoints Z,
-        i ξ.1 = x ∧ relativeDimension C.dimensionFunction sX x = k := ⟨ξ, hmap, hdimX⟩
+        i ξ.val = x ∧ relativeDimension C.dimensionFunction sX x = k := ⟨ξ, hmap, hdimX⟩
     have hmult : closedSubschemeCycleCoeff C sX
         ((Scheme.IdealSheafData.vanishingIdeal
           (Closeds.closure ({f x} : Set Y))).comap f).subschemeι k x = 1 := by
@@ -302,6 +302,7 @@ theorem flatPullbackCoeff_open
 
 /-- The restriction of a family of cycles to the fibres of an open subscheme, specified by
 restriction of the coefficients along the canonical fibre map. -/
+@[stacks 0H4N "restriction of a family of cycles on fibres to open subschemes"]
 def restrictedFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (fU : U ⟶ V) [LocallyOfFiniteType fU]
     (j : U ⟶ X) [IsOpenImmersion j] (i : V ⟶ S) [IsOpenImmersion i]
@@ -325,7 +326,7 @@ def restrictedFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
     let Cx := fieldChowSituation (V.residueField t)
     let Cy := fieldChowSituation (S.residueField (i t))
     let c := α (i t)
-    let d : fU.fiber t → ℤ := fun x => c.1 (g x)
+    let d : fU.fiber t → ℤ := fun x => c.val (g x)
     letI : IsIso (i.residueFieldMap t) := by
       let : IsIso (i.stalkMap t) :=
         (IsOpenImmersion.iff_isIso_stalkMap.mp (inferInstance : IsOpenImmersion i)).2 t
@@ -349,9 +350,9 @@ def restrictedFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
       rw [pullback.lift_snd]
     have hlf : LocallyFiniteSupport d := by
       intro x
-      obtain ⟨W, hW, hfin⟩ := c.1.locallyFiniteSupport (g x)
+      obtain ⟨W, hW, hfin⟩ := c.val.locallyFiniteSupport (g x)
       refine ⟨g ⁻¹' W, g.continuous.continuousAt (x := x) hW, ?_⟩
-      exact Set.Finite.of_injOn (f := g) (t := W ∩ Function.support c.1)
+      exact Set.Finite.of_injOn (f := g) (t := W ∩ Function.support c.val)
         (fun a ha ↦ ⟨ha.1, by simpa [d] using ha.2⟩)
         (fun a _ b _ hab ↦ (show Function.Injective g from g.isOpenEmbedding.injective) hab) hfin
     change CycleGroup Cx sX (r : ℤ)
@@ -359,7 +360,7 @@ def restrictedFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
     rw [mem_cyclesOfDimension]
     intro Z hZ
     let x := Z.isIrreducible.genericPoint
-    have hcx : c.1 (g x) ≠ 0 := by simpa [d, x] using hZ
+    have hcx : c.val (g x) ≠ 0 := by simpa [d, x] using hZ
     let T : IrreducibleCloseds (f.fiber (i t)) :=
       ⟨closure ({g x} : Set (f.fiber (i t))), isIrreducible_singleton.closure, isClosed_closure⟩
     have hgeneric : IsGenericPoint (g x) (T : Set (f.fiber (i t))) := by
@@ -368,7 +369,7 @@ def restrictedFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
     have hpoint : T.isIrreducible.genericPoint = g x :=
       (T.isIrreducible.isGenericPoint_genericPoint T.isClosed).eq hgeneric
     have hdimY : relativeDimension Cy.dimensionFunction sY (g x) = r := by
-      have hdim' := (mem_cyclesOfDimension Cy sY (r : ℤ) c.1).mp c.2 T
+      have hdim' := (mem_cyclesOfDimension Cy sY (r : ℤ) c.val).mp c.property T
         (by simpa [hpoint] using hcx)
       simpa [deltaDimension, hpoint] using hdim'
     have hδ : ∀ z : fU.fiber t,
@@ -404,7 +405,7 @@ def baseChangedFlatPullbackFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
             (restrictedFiberMap f fU j i h t) 0 (r : ℤ) (α (i t)) x} := by
   classical
   let ρ := restrictedFamily f fU j i h r α
-  refine ⟨ρ.1, ?_⟩
+  refine ⟨ρ.val, ?_⟩
   intro t x
   let g := restrictedFiberMap f fU j i h t
   let sX := fU.fiberToSpecResidueField t
@@ -439,9 +440,9 @@ def baseChangedFlatPullbackFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
       pullback.snd fU (V.fromSpecResidueField t) ≫ Spec.map (i.residueFieldMap t)
     rw [pullback.lift_snd]
   let C := fieldChowSituation (S.residueField (i t))
-  change (ρ.1 t : AlgebraicCycle (fU.fiber t) ℤ) x =
+  change (ρ.val t : AlgebraicCycle (fU.fiber t) ℤ) x =
     flatPullbackCoeff C sX' sY g 0 (r : ℤ) (α (i t)) x
-  exact (ρ.2 t x).trans (flatPullbackCoeff_open C sX' sY g hbase (r : ℤ) (α (i t)) x).symm
+  exact (ρ.property t x).trans (flatPullbackCoeff_open C sX' sY g hbase (r : ℤ) (α (i t)) x).symm
 
 /-- **Stacks Project, Tag 0H4P.** Restricting a family of cycles to an open subscheme is the
 same as base changing it to the open subscheme of the base and pulling back along the open
@@ -462,7 +463,7 @@ theorem restriction_eq_flatPullback_after_baseChange
     [LocallyOfFiniteType f] (fU : U ⟶ V) [LocallyOfFiniteType fU]
     (j : U ⟶ X) [IsOpenImmersion j] (i : V ⟶ S) [IsOpenImmersion i]
     (h : j ≫ f = fU ≫ i) (r : ℕ) (α : FamilyOfCycles f r) :
-    (restrictedFamily f fU j i h r α).1 = (baseChangedFlatPullbackFamily f fU j i h r α).1 :=
+    (restrictedFamily f fU j i h r α).val = (baseChangedFlatPullbackFamily f fU j i h r α).val :=
   rfl
 
 /-! ### The two descriptions of the restricted family, stated independently -/
@@ -545,8 +546,8 @@ theorem isFibrewiseRestriction_restrictedFamily {X S U V : Scheme.{u}} (f : X �
     [LocallyOfFiniteType f] (fU : U ⟶ V) [LocallyOfFiniteType fU]
     (j : U ⟶ X) [IsOpenImmersion j] (i : V ⟶ S) [IsOpenImmersion i]
     (h : j ≫ f = fU ≫ i) (r : ℕ) (α : FamilyOfCycles f r) :
-    IsFibrewiseRestriction f fU j i h α (restrictedFamily f fU j i h r α).1 :=
-  (restrictedFamily f fU j i h r α).2
+    IsFibrewiseRestriction f fU j i h α (restrictedFamily f fU j i h r α).val :=
+  (restrictedFamily f fU j i h r α).property
 
 /-- The family constructed by `Stacks.Chow.baseChangedFlatPullbackFamily` satisfies the
 coefficientwise description of a fibrewise flat pullback of the base change. -/
@@ -554,8 +555,8 @@ theorem isBaseChangedFlatPullback_baseChangedFlatPullbackFamily {X S U V : Schem
     (f : X ⟶ S) [LocallyOfFiniteType f] (fU : U ⟶ V) [LocallyOfFiniteType fU]
     (j : U ⟶ X) [IsOpenImmersion j] (i : V ⟶ S) [IsOpenImmersion i]
     (h : j ≫ f = fU ≫ i) (r : ℕ) (α : FamilyOfCycles f r) :
-    IsBaseChangedFlatPullback f fU j i h α (baseChangedFlatPullbackFamily f fU j i h r α).1 :=
-  (baseChangedFlatPullbackFamily f fU j i h r α).2
+    IsBaseChangedFlatPullback f fU j i h α (baseChangedFlatPullbackFamily f fU j i h r α).val :=
+  (baseChangedFlatPullbackFamily f fU j i h r α).property
 
 /-- **Stacks Project, Tag 0H4P**, part (2): restriction of a family of cycles to an open
 subscheme is a combination of base change and flat pullback.

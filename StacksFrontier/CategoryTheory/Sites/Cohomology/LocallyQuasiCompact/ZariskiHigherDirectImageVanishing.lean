@@ -62,8 +62,10 @@ as soon as, for every injective abelian sheaf `J` on the small Zariski site of `
 `f_{Zar}` is isomorphic to the `p`-th cohomology presheaf `Z ↦ H^p(Z, G)` of some abelian sheaf
 `G` on the big site over `Y`. -/
 theorem isIso_properDerivedImageComparison_of_cohomologyPresheafIso
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (hcoh : ∀ J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v},
       Injective J → ∀ p : ℕ, 0 < p →
         ∃ G : Sheaf (S.zariskiTopology.over Y) AddCommGrpCat.{max (u + 1) v},

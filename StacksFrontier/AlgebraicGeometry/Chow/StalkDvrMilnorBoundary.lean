@@ -59,7 +59,7 @@ abbrev DvrPoint (W : Scheme.{u}) [IsIntegral W] : Type u :=
 
 /-- A discrete-valuation point of `W` has coheight one. -/
 theorem coheight_eq_one_of_dvrPoint (z : DvrPoint W) : Order.coheight (z : W) = 1 := by
-  have := z.2
+  have := z.property
   have h : ((Order.coheight (z : W) : ℕ∞) : WithBot ℕ∞) = ((1 : ℕ∞) : WithBot ℕ∞) := by
     rw [← AlgebraicGeometry.ringKrullDim_stalk_eq_coheight (z : W),
       IsDiscreteValuationRing.ringKrullDim_eq_one]
@@ -141,23 +141,23 @@ discrete-valuation points have nonzero boundary on a given symbol. -/
 theorem finite_stalkDvrMilnorShift_milnorKSymbolProd_ne_zero (V : W.Opens)
     (hV : IsCompact (V : Set W)) (l : List Kˣ) :
     {z : DvrPoint W | (z : W) ∈ (V : Set W) ∧
-      stalkDvrMilnorShift e z.1 z.2 (milnorKSymbolProd K l) ≠ 0}.Finite := by
+      stalkDvrMilnorShift e z.val z.property (milnorKSymbolProd K l) ≠ 0}.Finite := by
   obtain ⟨O, hO, hOu⟩ := exists_isOpen_forall_forall_isUnit_stalk e l
   have hfin := finite_coheight_eq_one_of_notMem_isOpen V O hV hO
   refine Set.Finite.of_finite_image (f := fun z : DvrPoint W ↦ (z : W)) (hfin.subset ?_)
     (Set.injOn_of_injective Subtype.val_injective)
   rintro _ ⟨z, ⟨hzV, hzne⟩, rfl⟩
-  exact ⟨hzV, fun hzO ↦ hzne (stalkDvrMilnorShift_milnorKSymbolProd_eq_zero e z.1 z.2 l
+  exact ⟨hzV, fun hzO ↦ hzne (stalkDvrMilnorShift_milnorKSymbolProd_eq_zero e z.val z.property l
     (hOu _ hzO)), coheight_eq_one_of_dvrPoint z⟩
 
 /-- The additive subgroup of classes of `K^M_*(K)` whose boundary is nonzero at only finitely
 many discrete-valuation points of an open `V`. -/
 def stalkDvrMilnorBoundaryFinite (V : W.Opens) : AddSubgroup (MilnorKRing K) where
   carrier := {x | {z : DvrPoint W | (z : W) ∈ (V : Set W) ∧
-    stalkDvrMilnorShift e z.1 z.2 x ≠ 0}.Finite}
+    stalkDvrMilnorShift e z.val z.property x ≠ 0}.Finite}
   zero_mem' := Set.finite_empty.subset fun z hz ↦ hz.2 (map_zero _)
   add_mem' {x y} hx hy := (hx.union hy).subset fun z hz ↦ by
-    by_cases h : stalkDvrMilnorShift e z.1 z.2 x = 0
+    by_cases h : stalkDvrMilnorShift e z.val z.property x = 0
     · exact Or.inr ⟨hz.1, fun hy ↦ hz.2 (by rw [map_add, h, hy, add_zero])⟩
     · exact Or.inl ⟨hz.1, h⟩
   neg_mem' {x} hx := hx.subset fun z hz ↦ ⟨hz.1, fun h ↦ hz.2 (by rw [map_neg, h, neg_zero])⟩
@@ -169,12 +169,12 @@ boundary `∂_z(α)`. -/
 theorem finite_stalkDvrMilnorBoundary_ne_zero (V : W.Opens) (hV : IsCompact (V : Set W))
     (i : ℕ) (α : MilnorKTheory K (i + 1)) :
     {z : DvrPoint W | (z : W) ∈ (V : Set W) ∧
-      stalkDvrMilnorBoundary e z.1 z.2 i α ≠ 0}.Finite := by
+      stalkDvrMilnorBoundary e z.val z.property i α ≠ 0}.Finite := by
   have hmem : (α : MilnorKRing K) ∈ stalkDvrMilnorBoundaryFinite e V :=
     coe_mem_of_forall_milnorKSymbolProd_mem
       (fun l ↦ finite_stalkDvrMilnorShift_milnorKSymbolProd_ne_zero e V hV l) α
   refine (hmem : {z : DvrPoint W | (z : W) ∈ (V : Set W) ∧
-    stalkDvrMilnorShift e z.1 z.2 (α : MilnorKRing K) ≠ 0}.Finite).subset fun z hz ↦ ?_
+    stalkDvrMilnorShift e z.val z.property (α : MilnorKRing K) ≠ 0}.Finite).subset fun z hz ↦ ?_
   refine ⟨hz.1, fun h ↦ hz.2 (Subtype.ext ?_)⟩
   rw [coe_stalkDvrMilnorBoundary, h]
   rfl

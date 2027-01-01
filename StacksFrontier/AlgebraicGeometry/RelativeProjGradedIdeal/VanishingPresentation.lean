@@ -51,8 +51,6 @@ namespace Stacks.AlgebraicGeometry.RelativeProjTwists
 universe u
 
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.Modules
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
@@ -198,7 +196,7 @@ theorem sectionGradedIdeal_eq_idealOfClosedSubscheme (U : S.Opens) (hU : IsAffin
       ⟨m, ⟨DirectSum.of (A.sectionPieces U) m (w m), A.of_mem_grading U (w m)⟩, rfl, ?_⟩
     exact (mem_closedVanishingIdeal_iff_chart D i U hU m (w m)).1 (hw m)
   · rintro x ⟨m, b, rfl, hb⟩
-    obtain ⟨y, hy⟩ := b.2
+    obtain ⟨y, hy⟩ := b.property
     simp only [SetLike.mem_coe]
     refine (mem_sectionGradedIdeal_iff A _ _ U (b : A.sectionRing U)).2 fun k => ?_
     rcases eq_or_ne m k with rfl | hmk
@@ -250,7 +248,7 @@ def gradedQuotientPresentationOfTwistData : GradedQuotientPresentation A i :=
   gradedQuotientPresentation_kernel_of_forall_chart A
     (psiClosedHom D (closedIdealDegreeZero D i)
       (isQuasicoherentQuotPieces_closedGradedIdeal_closedIdealDegreeZero D i))
-    i fun U => ker_eq_chartMap_ker D i U.1 U.2
+    i fun U => ker_eq_chartMap_ker D i U.val U.property
 
 /-- The restriction of the degree-`n` twist to the closed subscheme, as a module on it. -/
 def restrictedTwist (n : ℕ) : Z.Modules :=

@@ -92,7 +92,7 @@ variable {X Y : 𝒞} (k : X ⟶ Y) {P : Over Y ⥤ 𝒳}
 
 /-- A triple for `Over.map k ⋙ P`, read as a triple for `P`. -/
 def Trip.mapBase {T : 𝒞} (τ : Trip p f₀ (Over.map k ⋙ P) T) : Trip p f₀ P T :=
-  ⟨τ.1 ≫ k, τ.2.1, τ.2.2.1, τ.2.2.2⟩
+  ⟨τ.1 ≫ k, τ.2.1, τ.2.2.val, τ.2.2.property⟩
 
 /-- The first morphism of `τ.mapBase k` is the composite of the first morphism of `τ` with `k`. -/
 @[simp] lemma Trip.mapBase_fst {T : 𝒞} (τ : Trip p f₀ (Over.map k ⋙ P) T) :
@@ -170,10 +170,10 @@ noncomputable def transfer {T : 𝒞} (τ : Trip p f₀ (TwoYoneda.liftFunctor p
     (h : T ⟶ X) (hτ : τ.1 = h ≫ f) : Trip p f₀ (TwoYoneda.liftFunctor p hp X' x') T :=
   Trip.mk' hp (h ≫ i) τ.2.1
     (inv (θ hp c f i y x' α h) ≫ (TwoYoneda.liftFunctor p hp Y y).map
-      (Over.homMk (𝟙 T) (by simp [hτ]) : Over.mk (h ≫ f) ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom)
+      (Over.homMk (𝟙 T) (by simp [hτ]) : Over.mk (h ≫ f) ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom)
     (have := isHomLift_inv_θ hp c f i y x' α h
      have := isHomLift_liftFunctor_homMk_id hp y (t := h ≫ f) (t' := τ.1) (by simp [hτ])
-     have : p.IsHomLift (𝟙 T) τ.2.2.1.hom := τ.2.2.2
+     have : p.IsHomLift (𝟙 T) τ.2.2.val.hom := τ.2.2.property
      inferInstance)
 
 /-- The transport of a triple for `x'` whose first morphism is `h ≫ i` back to a triple for `y`
@@ -182,10 +182,10 @@ noncomputable def transferInv {T : 𝒞} (τ : Trip p f₀ (TwoYoneda.liftFuncto
     (h : T ⟶ X) (hτ : τ.1 = h ≫ i) : Trip p f₀ (TwoYoneda.liftFunctor p hp Y y) T :=
   Trip.mk' hp (h ≫ f) τ.2.1
     (θ hp c f i y x' α h ≫ (TwoYoneda.liftFunctor p hp X' x').map
-      (Over.homMk (𝟙 T) (by simp [hτ]) : Over.mk (h ≫ i) ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom)
+      (Over.homMk (𝟙 T) (by simp [hτ]) : Over.mk (h ≫ i) ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom)
     (have := isHomLift_θ hp c f i y x' α h
      have := isHomLift_liftFunctor_homMk_id hp x' (t := h ≫ i) (t' := τ.1) (by simp [hτ])
-     have : p.IsHomLift (𝟙 T) τ.2.2.1.hom := τ.2.2.2
+     have : p.IsHomLift (𝟙 T) τ.2.2.val.hom := τ.2.2.property
      inferInstance)
 
 end Transfer
@@ -210,10 +210,10 @@ lemma tripSection_transferInv_transfer {T : 𝒞}
     tripSection eY (transferInv hp c f i y x' α (transfer hp c f i y x' α τ h hτ) h rfl) =
       tripSection eY τ := by
   refine tripSection_eq_of_hom eY τ _ hτ rfl ?_
-  show _ = (θ hp c f i y x' α h ≫ (TwoYoneda.liftFunctor p hp X' x').map
+  change _ = (θ hp c f i y x' α h ≫ (TwoYoneda.liftFunctor p hp X' x').map
       (Over.homMk (𝟙 T) (by simp) : Over.mk (h ≫ i) ⟶ Over.mk (h ≫ i)) ≫
       inv (θ hp c f i y x' α h) ≫ (TwoYoneda.liftFunctor p hp Y y).map
-      (Over.homMk (𝟙 T) (by simp [hτ]) : Over.mk (h ≫ f) ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom) ≫
+      (Over.homMk (𝟙 T) (by simp [hτ]) : Over.mk (h ≫ f) ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom) ≫
     f₀.map (Over.homMk (𝟙 T) (by simp) : Over.mk τ.2.1 ⟶ Over.mk τ.2.1)
   simp only [Over.mk_hom, map_homMk_id, Category.id_comp, Category.comp_id,
     IsIso.hom_inv_id_assoc]
@@ -225,10 +225,10 @@ lemma tripSection_transfer_transferInv {T : 𝒞}
     tripSection eX' (transfer hp c f i y x' α (transferInv hp c f i y x' α τ h hτ) h rfl) =
       tripSection eX' τ := by
   refine tripSection_eq_of_hom eX' τ _ hτ rfl ?_
-  show _ = (inv (θ hp c f i y x' α h) ≫ (TwoYoneda.liftFunctor p hp Y y).map
+  change _ = (inv (θ hp c f i y x' α h) ≫ (TwoYoneda.liftFunctor p hp Y y).map
       (Over.homMk (𝟙 T) (by simp) : Over.mk (h ≫ f) ⟶ Over.mk (h ≫ f)) ≫
       θ hp c f i y x' α h ≫ (TwoYoneda.liftFunctor p hp X' x').map
-      (Over.homMk (𝟙 T) (by simp [hτ]) : Over.mk (h ≫ i) ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom) ≫
+      (Over.homMk (𝟙 T) (by simp [hτ]) : Over.mk (h ≫ i) ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom) ≫
     f₀.map (Over.homMk (𝟙 T) (by simp) : Over.mk τ.2.1 ⟶ Over.mk τ.2.1)
   simp only [Over.mk_hom, map_homMk_id, Category.id_comp, Category.comp_id,
     IsIso.inv_hom_id_assoc]
@@ -315,18 +315,18 @@ lemma tripEquiv_symm_fst {T : 𝒞} (σ : FY.obj (op T)) :
 noncomputable def chartComparisonApp (T : 𝒞) :
     (Presheaf.fibreProduct ρY (yoneda.map f)).obj (op T) →
       (Presheaf.fibreProduct ρX' (yoneda.map i)).obj (op T) := fun x =>
-  ⟨(tripSection eX' (transfer hp c f i y x' α ((tripEquiv eY T).symm x.1.1) x.1.2
-      (by rw [tripEquiv_symm_fst hp y eY ρY hρY]; exact x.2)), x.1.2), by
-    change ρX'.app (op T) _ = x.1.2 ≫ i
+  ⟨(tripSection eX' (transfer hp c f i y x' α ((tripEquiv eY T).symm x.val.1) x.val.2
+      (by rw [tripEquiv_symm_fst hp y eY ρY hρY]; exact x.property)), x.val.2), by
+    change ρX'.app (op T) _ = x.val.2 ≫ i
     rw [hρX']; rfl⟩
 
 /-- The inverse comparison on sections. -/
 noncomputable def chartComparisonInvApp (T : 𝒞) :
     (Presheaf.fibreProduct ρX' (yoneda.map i)).obj (op T) →
       (Presheaf.fibreProduct ρY (yoneda.map f)).obj (op T) := fun x =>
-  ⟨(tripSection eY (transferInv hp c f i y x' α ((tripEquiv eX' T).symm x.1.1) x.1.2
-      (by rw [tripEquiv_symm_fst hp x' eX' ρX' hρX']; exact x.2)), x.1.2), by
-    change ρY.app (op T) _ = x.1.2 ≫ f
+  ⟨(tripSection eY (transferInv hp c f i y x' α ((tripEquiv eX' T).symm x.val.1) x.val.2
+      (by rw [tripEquiv_symm_fst hp x' eX' ρX' hρX']; exact x.property)), x.val.2), by
+    change ρY.app (op T) _ = x.val.2 ≫ f
     rw [hρY]; rfl⟩
 
 /-- `chartComparisonInvApp` is a left inverse of `chartComparisonApp`. -/
@@ -335,9 +335,9 @@ lemma chartComparisonInvApp_app (T : 𝒞) (x : (Presheaf.fibreProduct ρY (yone
       (chartComparisonApp hp c f i y x' α eY eX' ρY ρX' hρY hρX' T x) = x := by
   apply Subtype.ext
   refine Prod.ext ?_ rfl
-  show tripSection eY (transferInv hp c f i y x' α ((tripEquiv eX' T).symm (tripSection eX'
-    (transfer hp c f i y x' α ((tripEquiv eY T).symm x.1.1) x.1.2 _))) x.1.2 _) = x.1.1
-  refine (congrArg (tripSection eY) (transferInv_congr hp c f i y x' α x.1.2 _ rfl
+  change tripSection eY (transferInv hp c f i y x' α ((tripEquiv eX' T).symm (tripSection eX'
+    (transfer hp c f i y x' α ((tripEquiv eY T).symm x.val.1) x.val.2 _))) x.val.2 _) = x.val.1
+  refine (congrArg (tripSection eY) (transferInv_congr hp c f i y x' α x.val.2 _ rfl
     ((tripEquiv eX' T).symm_apply_apply _))).trans ?_
   refine (tripSection_transferInv_transfer hp c f i y x' α eY _ _ _).trans ?_
   exact (tripEquiv eY T).apply_symm_apply _
@@ -349,9 +349,9 @@ lemma chartComparisonApp_invApp (T : 𝒞)
       (chartComparisonInvApp hp c f i y x' α eY eX' ρY ρX' hρY hρX' T x) = x := by
   apply Subtype.ext
   refine Prod.ext ?_ rfl
-  show tripSection eX' (transfer hp c f i y x' α ((tripEquiv eY T).symm (tripSection eY
-    (transferInv hp c f i y x' α ((tripEquiv eX' T).symm x.1.1) x.1.2 _))) x.1.2 _) = x.1.1
-  refine (congrArg (tripSection eX') (transfer_congr hp c f i y x' α x.1.2 _ rfl
+  change tripSection eX' (transfer hp c f i y x' α ((tripEquiv eY T).symm (tripSection eY
+    (transferInv hp c f i y x' α ((tripEquiv eX' T).symm x.val.1) x.val.2 _))) x.val.2 _) = x.val.1
+  refine (congrArg (tripSection eX') (transfer_congr hp c f i y x' α x.val.2 _ rfl
     ((tripEquiv eY T).symm_apply_apply _))).trans ?_
   refine (tripSection_transfer_transferInv hp c f i y x' α eX' _ _ _).trans ?_
   exact (tripEquiv eX' T).apply_symm_apply _
@@ -366,17 +366,17 @@ lemma chartComparisonApp_naturality {T T' : 𝒞} (g : T' ⟶ T)
         (chartComparisonApp hp c f i y x' α eY eX' ρY ρX' hρY hρX' T x) := by
   apply Subtype.ext
   refine Prod.ext ?_ rfl
-  set τ := (tripEquiv eY T).symm x.1.1 with hτ
-  have hx : x.1.1 = tripSection eY τ := ((tripEquiv eY T).apply_symm_apply _).symm
-  have key : (tripEquiv eY T').symm (FY.map g.op x.1.1) =
+  set τ := (tripEquiv eY T).symm x.val.1 with hτ
+  have hx : x.val.1 = tripSection eY τ := ((tripEquiv eY T).apply_symm_apply _).symm
+  have key : (tripEquiv eY T').symm (FY.map g.op x.val.1) =
       τ.restrict hp hf₀ (TwoYoneda.liftFunctor_w p hp Y y) g := by
     rw [Equiv.symm_apply_eq, tripEquiv_apply, hx, map_tripSection]
-  show tripSection eX' (transfer hp c f i y x' α ((tripEquiv eY T').symm (FY.map g.op x.1.1))
-    (g ≫ x.1.2) _) = FX'.map g.op (tripSection eX' (transfer hp c f i y x' α τ x.1.2 _))
-  have hτ' : τ.1 = x.1.2 ≫ f := by rw [tripEquiv_symm_fst hp y eY ρY hρY]; exact x.2
-  refine (congrArg (tripSection eX') (transfer_congr hp c f i y x' α (g ≫ x.1.2) _
+  change tripSection eX' (transfer hp c f i y x' α ((tripEquiv eY T').symm (FY.map g.op x.val.1))
+    (g ≫ x.val.2) _) = FX'.map g.op (tripSection eX' (transfer hp c f i y x' α τ x.val.2 _))
+  have hτ' : τ.1 = x.val.2 ≫ f := by rw [tripEquiv_symm_fst hp y eY ρY hρY]; exact x.property
+  refine (congrArg (tripSection eX') (transfer_congr hp c f i y x' α (g ≫ x.val.2) _
     (by simp [hτ']) key)).trans ?_
-  exact tripSection_transfer_restrict hp hf₀ c f i y x' α eX' g τ x.1.2 hτ'
+  exact tripSection_transfer_restrict hp hf₀ c f i y x' α eX' g τ x.val.2 hτ'
 
 /-- **The comparison `V ×_Y X ≅ Q ×_{X'} X`** of the base changes to `X` of the presheaves
 representing the 2-fibre products of the points `y` and `x'` with `f₀`, induced by the
@@ -409,9 +409,9 @@ lemma chartComparison_hom_snd :
 lemma chartComparison_hom_app_fst {T : 𝒞} (τ : Trip p f₀ (TwoYoneda.liftFunctor p hp Y y) T)
     (h : T ⟶ X) (hτ : τ.1 = h ≫ f) :
     ((chartComparison hp hf₀ c f i y x' α eY eX' ρY ρX' hρY hρX').hom.app (op T)
-      ⟨(tripSection eY τ, h), by rw [hρY]; exact hτ⟩).1.1 =
+      ⟨(tripSection eY τ, h), by rw [hρY]; exact hτ⟩).val.1 =
       tripSection eX' (transfer hp c f i y x' α τ h hτ) := by
-  show tripSection eX' (transfer hp c f i y x' α ((tripEquiv eY T).symm (tripSection eY τ)) h _)
+  change tripSection eX' (transfer hp c f i y x' α ((tripEquiv eY T).symm (tripSection eY τ)) h _)
     = _
   exact congrArg (tripSection eX')
     (transfer_congr hp c f i y x' α h _ hτ ((tripEquiv eY T).symm_apply_apply τ))
@@ -429,9 +429,9 @@ variable (c : p.ChoiceOfPullbacks) {X X' Y : 𝒞} (f : X ⟶ Y) (i : X ⟶ X') 
 of `g` under `f₀` followed by the inverse of the comparison. -/
 private theorem inv_restrictHom_comp_map_homMk {A T T' : 𝒞} {P : Over A ⥤ 𝒳}
     (hP : P ⋙ p = Over.forget A) (τ : Trip p f₀ P T) (g : T' ⟶ T) :
-    inv (τ.restrict hp hf₀ hP g).2.2.1.hom ≫
+    inv (τ.restrict hp hf₀ hP g).2.2.val.hom ≫
         P.map (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) =
-      f₀.map (Over.homMk g rfl : Over.mk (g ≫ τ.2.1) ⟶ Over.mk τ.2.1) ≫ inv τ.2.2.1.hom := by
+      f₀.map (Over.homMk g rfl : Over.mk (g ≫ τ.2.1) ⟶ Over.mk τ.2.1) ≫ inv τ.2.2.val.hom := by
   rw [IsIso.inv_comp_eq, Trip.restrict_iso_hom, Trip.restrictHom_fac_assoc hp hf₀ hP,
     IsIso.hom_inv_id, Category.comp_id]
 
@@ -439,9 +439,9 @@ private theorem inv_restrictHom_comp_map_homMk {A T T' : 𝒞} {P : Over A ⥤ �
 over the first morphism of the triple. -/
 private theorem isHomLift_inv_comp_liftπ {A T : 𝒞} (w : p.Fiber A)
     (τ : Trip p f₀ (TwoYoneda.liftFunctor p hp A w) T) :
-    p.IsHomLift τ.1 (inv τ.2.2.1.hom ≫ liftπ p hp w (Over.mk τ.1)) :=
-  have : p.IsHomLift (𝟙 T) τ.2.2.1.hom := τ.2.2.2
-  have := IsHomLift.lift_id_inv_isIso p T τ.2.2.1.hom
+    p.IsHomLift τ.1 (inv τ.2.2.val.hom ≫ liftπ p hp w (Over.mk τ.1)) :=
+  have : p.IsHomLift (𝟙 T) τ.2.2.val.hom := τ.2.2.property
+  have := IsHomLift.lift_id_inv_isIso p T τ.2.2.val.hom
   have : p.IsHomLift τ.1 (liftπ p hp w (Over.mk τ.1)) :=
     (isStronglyCartesian_liftπ p hp w (Over.mk τ.1)).toIsHomLift
   IsHomLift.comp_lift_id_left' p T _ τ.1 _
@@ -461,22 +461,22 @@ theorem exists_glueMorphisms {V₁ U'₁ U₁ : 𝒞}
     (hc₃ : (TwoYoneda.liftFunctor p hp X' x').map (Over.homMk (𝟙 U₁) (by simp [hc₁]) :
         Over.mk (k ≫ τ'.1) ⟶ Over.mk (r ≫ i)) ≫
         (transfer hp c f i y x' α (τ.restrict hp hf₀ (TwoYoneda.liftFunctor_w p hp Y y) g) r
-          hcond).2.2.1.hom =
-      (τ'.restrict hp hf₀ (TwoYoneda.liftFunctor_w p hp X' x') k).2.2.1.hom ≫
+          hcond).2.2.val.hom =
+      (τ'.restrict hp hf₀ (TwoYoneda.liftFunctor_w p hp X' x') k).2.2.val.hom ≫
         f₀.map (Over.homMk (𝟙 U₁) (by simp [hc₂]) : Over.mk (k ≫ τ'.2.1) ⟶ Over.mk (g ≫ τ.2.1)))
     (σ₁ : V₁ ⟶ U₀) (σ' : U'₁ ⟶ U₀) (hσ₁ : σ₁ = τ.2.1) (hσ' : σ' = τ'.2.1) :
-    ∃ (ψY : f₀.obj (Over.mk σ₁) ⟶ y.1) (ψX : f₀.obj (Over.mk σ') ⟶ x'.1)
-      (lam : f₀.obj (Over.mk (g ≫ σ₁)) ⟶ (c.obj f y).1),
+    ∃ (ψY : f₀.obj (Over.mk σ₁) ⟶ y.val) (ψX : f₀.obj (Over.mk σ') ⟶ x'.val)
+      (lam : f₀.obj (Over.mk (g ≫ σ₁)) ⟶ (c.obj f y).val),
       p.IsHomLift τ.1 ψY ∧ p.IsHomLift τ'.1 ψX ∧ p.IsHomLift r lam ∧
       lam ≫ c.map f y = f₀.map (Over.homMk g rfl : Over.mk (g ≫ σ₁) ⟶ Over.mk σ₁) ≫ ψY ∧
-      lam ≫ α.hom.1 ≫ c.map i x' =
+      lam ≫ α.hom.val ≫ c.map i x' =
         f₀.map (Over.homMk k (by simp [hσ₁, hσ', hc₂]) : Over.mk (g ≫ σ₁) ⟶ Over.mk σ') ≫ ψX := by
   subst hσ₁ hσ'
   have hPy := TwoYoneda.liftFunctor_w p hp Y y
   have hPx := TwoYoneda.liftFunctor_w p hp X' x'
-  let Rg := (τ.restrict hp hf₀ hPy g).2.2.1.hom
-  let Rk := (τ'.restrict hp hf₀ hPx k).2.2.1.hom
-  let Tt := (transfer hp c f i y x' α (τ.restrict hp hf₀ hPy g) r hcond).2.2.1.hom
+  let Rg := (τ.restrict hp hf₀ hPy g).2.2.val.hom
+  let Rk := (τ'.restrict hp hf₀ hPx k).2.2.val.hom
+  let Tt := (transfer hp c f i y x' α (τ.restrict hp hf₀ hPy g) r hcond).2.2.val.hom
   let L : (TwoYoneda.liftFunctor p hp Y y).obj (Over.mk (r ≫ f)) ⟶
       (TwoYoneda.liftFunctor p hp Y y).obj (Over.mk (g ≫ τ.1)) :=
     (TwoYoneda.liftFunctor p hp Y y).map (Over.homMk (𝟙 U₁) (by simp [hcond]))
@@ -486,11 +486,11 @@ theorem exists_glueMorphisms {V₁ U'₁ U₁ : 𝒞}
   have e1 : inv L ≫ liftπ p hp y (Over.mk (r ≫ f)) = liftπ p hp y (Over.mk (g ≫ τ.1)) := by
     rw [IsIso.inv_comp_eq]
     exact (liftFunctor_map_liftπ p hp y _).symm
-  have hRg1 : p.IsHomLift (𝟙 U₁) Rg := (τ.restrict hp hf₀ hPy g).2.2.2
+  have hRg1 : p.IsHomLift (𝟙 U₁) Rg := (τ.restrict hp hf₀ hPy g).2.2.property
   have hL1 : p.IsHomLift (𝟙 U₁) L := isHomLift_liftFunctor_homMk_id hp y _
   have hpf := isHomLift_pointFactor p hp c f y (Over.mk r)
-  refine ⟨inv τ.2.2.1.hom ≫ liftπ p hp y (Over.mk τ.1),
-    inv τ'.2.2.1.hom ≫ liftπ p hp x' (Over.mk τ'.1),
+  refine ⟨inv τ.2.2.val.hom ≫ liftπ p hp y (Over.mk τ.1),
+    inv τ'.2.2.val.hom ≫ liftπ p hp x' (Over.mk τ'.1),
     inv Rg ≫ inv L ≫ pointFactor p hp c f y (Over.mk r), ?_, ?_, ?_, ?_, ?_⟩
   · exact isHomLift_inv_comp_liftπ hp y τ
   · exact isHomLift_inv_comp_liftπ hp x' τ'
@@ -502,7 +502,7 @@ theorem exists_glueMorphisms {V₁ U'₁ U₁ : 𝒞}
     exact IsHomLift.comp_lift_id_left' p U₁ _ r _
   · simp only [Category.assoc]
     rw [pointFactor_fac]
-    show inv Rg ≫ inv L ≫ liftπ p hp y (Over.mk (r ≫ f)) = _
+    change inv Rg ≫ inv L ≫ liftπ p hp y (Over.mk (r ≫ f)) = _
     rw [e1, ← liftFunctor_map_liftπ p hp y (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1),
       reassoc_of% e3]
   · have key : inv Rk ≫ (TwoYoneda.liftFunctor p hp X' x').map (Over.homMk (𝟙 U₁)
@@ -511,17 +511,17 @@ theorem exists_glueMorphisms {V₁ U'₁ U₁ : 𝒞}
           Over.mk (k ≫ τ'.2.1) ⟶ Over.mk (g ≫ τ.2.1)) ≫ inv Rg ≫ inv L ≫
           θ hp c f i y x' α r := by
       rw [IsIso.inv_comp_eq]
-      have h2 : (τ'.restrict hp hf₀ hPx k).2.2.1.hom ≫
+      have h2 : (τ'.restrict hp hf₀ hPx k).2.2.val.hom ≫
           f₀.map (Over.homMk (𝟙 U₁) (by simp [hc₂]) :
             Over.mk (k ≫ τ'.2.1) ⟶ Over.mk (g ≫ τ.2.1)) =
           (TwoYoneda.liftFunctor p hp X' x').map (Over.homMk (𝟙 U₁) (by simp [hc₁]) :
             Over.mk (k ≫ τ'.1) ⟶ Over.mk (r ≫ i)) ≫ inv (θ hp c f i y x' α r) ≫ L ≫ Rg :=
         hc₃.symm
       refine Eq.symm ?_
-      show (τ'.restrict hp hf₀ hPx k).2.2.1.hom ≫ _ ≫ _ = _
+      change (τ'.restrict hp hf₀ hPx k).2.2.val.hom ≫ _ ≫ _ = _
       rw [reassoc_of% h2, IsIso.hom_inv_id_assoc, IsIso.hom_inv_id_assoc, IsIso.inv_hom_id]
       exact Category.comp_id _
-    have hLHS : (inv Rg ≫ inv L ≫ pointFactor p hp c f y (Over.mk r)) ≫ α.hom.1 ≫
+    have hLHS : (inv Rg ≫ inv L ≫ pointFactor p hp c f y (Over.mk r)) ≫ α.hom.val ≫
         c.map i x' = inv Rg ≫ inv L ≫ θ hp c f i y x' α r ≫
           liftπ p hp x' (Over.mk (r ≫ i)) := by
       simp only [Category.assoc]

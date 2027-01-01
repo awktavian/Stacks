@@ -43,12 +43,12 @@ the base, with the projection followed by the structure morphism of `X` as struc
 theorem isGood_projectiveBundleProj_comp :
     D.IsGood ((projectiveBundleProj (X := ⟨X, hX.1⟩) E hfree).hom ≫ sX) := by
   have hprop := isProper_projectiveBundleProj (X := ⟨X, hX.1⟩) E hfree
-  exact ⟨(projectiveBundle (X := ⟨X, hX.1⟩) E hfree).2,
+  exact ⟨(projectiveBundle (X := ⟨X, hX.1⟩) E hfree).property,
     isQuasiSeparated_comp D.site D.base D.base_mem
-      (projectiveBundle (X := ⟨X, hX.1⟩) E hfree).2 hX.1 _ sX
+      (projectiveBundle (X := ⟨X, hX.1⟩) E hfree).property hX.1 _ sX
       (isQuasiSeparated_of_isSeparated D.site D.base D.base_mem hprop.1) hX.2.1,
     isLocallyOfFiniteType_comp D.site D.base D.base_mem
-      (projectiveBundle (X := ⟨X, hX.1⟩) E hfree).2 hX.1 D.isAlgebraicSpace _ sX
+      (projectiveBundle (X := ⟨X, hX.1⟩) E hfree).property hX.1 D.isAlgebraicSpace _ sX
       hprop.2.1.1 hX.2.2⟩
 
 end AlgebraicGeometry.Space

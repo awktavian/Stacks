@@ -122,8 +122,8 @@ local instance (priority := 3000) etaleModules_enoughInjectives_objectUniverse_g
     (Λ : Type) [Ring Λ] (Y : Scheme.{u}) : EnoughInjectives (EtaleModules.{u, 0} Λ Y) :=
   etaleModules_enoughInjectives.{u, 0} Λ Y
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
-  (Λ : Type) [Ring Λ] [Finite Λ] {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  (Λ : Type) [Ring Λ] [Finite Λ] {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u)
   [Field K] [Algebra k K] [IsAlgClosed K]
 
 /-- **The effacement hypothesis above degree two.** For a curve `X` over `k` and `K`
@@ -132,11 +132,11 @@ the unit of the identity cover. This is the hypothesis of
 `AlgebraicGeometry.elementwiseEffaceable_geometricRepresentationCohomology_of_forall_exists_unit`
 in those degrees. -/
 theorem exists_unit_map_eq_zero_of_two_lt (hcurve : IsCurve k f)
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) {n : ℕ}
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) {n : ℕ}
     (hn : 2 < n + 1) (ξ : ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (n + 1)).obj
           ((geometricRepresentationSheaf B X x Λ f K).obj M)) :
-    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.1) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
+    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.obj) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
       ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (n + 1)).map
         ((etaleModuleInverseImage.{u, 0} Λ
@@ -146,7 +146,7 @@ theorem exists_unit_map_eq_zero_of_two_lt (hcurve : IsCurve k f)
   have hz := isZero_rightDerived_fieldBaseChange_of_two_lt Λ f K hcurve
     ((geometricRepresentationSheaf B X x Λ f K).obj M) hn
   rw [ModuleCat.isZero_iff_subsingleton] at hz
-  refine ⟨X.1, 𝟙 _, inferInstance, inferInstance, inferInstance, ?_⟩
+  refine ⟨X.obj, 𝟙 _, inferInstance, inferInstance, inferInstance, ?_⟩
   rw [Subsingleton.elim ξ 0]
   exact map_zero _
 

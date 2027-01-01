@@ -82,8 +82,8 @@ theorem isFiniteType_of_pushforward_isFiniteType_of_isAffineHom {X Y : Scheme.{u
     rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top, Scheme.Hom.preimage_top]
   refine CoherentTFAE.isFiniteType_of_cover_isFiniteTildeOn F
     (fun V : Y.affineOpens ↦ p ⁻¹ᵁ (V : Y.Opens)) hcov
-    (fun V ↦ IsAffineHom.isAffine_preimage (V : Y.Opens) V.2) fun V ↦ ?_
-  have hW : IsAffineOpen (p ⁻¹ᵁ (V : Y.Opens)) := IsAffineHom.isAffine_preimage _ V.2
+    (fun V ↦ IsAffineHom.isAffine_preimage (V : Y.Opens) V.property) fun V ↦ ?_
+  have hW : IsAffineOpen (p ⁻¹ᵁ (V : Y.Opens)) := IsAffineHom.isAffine_preimage _ V.property
   have hsec : Module.Finite Γ(X, p ⁻¹ᵁ (V : Y.Opens)) Γ(F, p ⁻¹ᵁ (V : Y.Opens)) := by
     let _ : Algebra Γ(Y, (V : Y.Opens)) Γ(X, p ⁻¹ᵁ (V : Y.Opens)) := (p.app V).hom.toAlgebra
     let _ : Module Γ(Y, (V : Y.Opens)) Γ(F, p ⁻¹ᵁ (V : Y.Opens)) :=
@@ -92,7 +92,7 @@ theorem isFiniteType_of_pushforward_isFiniteType_of_isAffineHom {X Y : Scheme.{u
         Γ(F, p ⁻¹ᵁ (V : Y.Opens)) :=
       IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
     have : Module.Finite Γ(Y, (V : Y.Opens)) Γ(F, p ⁻¹ᵁ (V : Y.Opens)) :=
-      CoherentFinite.finite_sections ((Scheme.Modules.pushforward p).obj F) V.2
+      CoherentFinite.finite_sections ((Scheme.Modules.pushforward p).obj F) V.property
     exact Module.Finite.of_restrictScalars_finite Γ(Y, (V : Y.Opens)) Γ(X, p ⁻¹ᵁ (V : Y.Opens))
       Γ(F, p ⁻¹ᵁ (V : Y.Opens))
   exact CoherentTFAE.isFiniteTildeOn_of_finite_specModule F _ hW
@@ -249,7 +249,7 @@ theorem exists_isProper_comp_specMap_aeval (R A : Type u) [CommRing R] [CommRing
   obtain ⟨s, hs⟩ := exists_isProper_comp_specMap_adjoin R A f
   refine ⟨s, ?_⟩
   let ψ : MvPolynomial (s : Set A) R →ₐ[R] Algebra.adjoin R (s : Set A) :=
-    MvPolynomial.aeval fun a => ⟨a, Algebra.subset_adjoin a.2⟩
+    MvPolynomial.aeval fun a => ⟨a, Algebra.subset_adjoin a.property⟩
   have hcomp : (MvPolynomial.aeval (fun a : (s : Set A) => (a : A)) :
       MvPolynomial (s : Set A) R →ₐ[R] A) = (Algebra.adjoin R (s : Set A)).val.comp ψ :=
     MvPolynomial.algHom_ext fun a => by simp [ψ]

@@ -56,7 +56,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `AlgebraicGeometry.Space.modulePushforward`, gives its transpose along the adjunction
 `AlgebraicGeometry.Space.modulePullbackAdjunction` of Stacks 03LU. -/
 theorem etaleSourceAdjEquiv_comp_modulePushforwardIso (a : U ⟶ X) (f : X ⟶ Y)
-    (C : Modules.{u, u} B S hS U.1 U.2)
+    (C : Modules.{u, u} B S hS U.obj U.property)
     (k : (modulePullback B S hS a).obj (sheafOfDifferentials B S hS f) ⟶ C) :
     etaleSourceAdjEquiv B S hS a f C k ≫ (modulePushforwardIso B S hS a).hom.app C =
       (modulePullbackAdjunction B S hS a).homEquiv (sheafOfDifferentials B S hS f) C k :=
@@ -69,7 +69,7 @@ theorem etaleSourceAdjEquiv_comp_modulePushforwardIso (a : U ⟶ X) (f : X ⟶ Y
 `AlgebraicGeometry.Space.etaleSourceAdjEquiv_comp_modulePushforwardIso` with the sides
 exchanged. -/
 theorem homEquiv_eq_etaleSourceAdjEquiv_comp (a : U ⟶ X) (f : X ⟶ Y)
-    (C : Modules.{u, u} B S hS U.1 U.2)
+    (C : Modules.{u, u} B S hS U.obj U.property)
     (k : (modulePullback B S hS a).obj (sheafOfDifferentials B S hS f) ⟶ C) :
     (modulePullbackAdjunction B S hS a).homEquiv (sheafOfDifferentials B S hS f) C k =
       etaleSourceAdjEquiv B S hS a f C k ≫ (modulePushforwardIso B S hS a).hom.app C :=

@@ -98,6 +98,21 @@ attribute [local instance] Space.pointTopology
 
 variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 
+/-- Pullbacks of presheaves on the big fppf site over `Spec ℤ`, given directly: instance search
+for them times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_CurvesOpenSubstack :
+    HasPullbacks ((BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_CurvesOpenSubstack
+    {X Y Z : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_CurvesOpenSubstack B hZ).has_limit _
+
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_CurvesOpenSubstack
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
 /-- **Condition (o) of Stacks 0E0E.** Every family of curves `G` has an open subspace `W` of its
 base such that a family of curves `F` mapping to `G` has the property `P` exactly when the
 morphism of base schemes factors through `W`: `W` is the largest open of the base over which
@@ -178,12 +193,12 @@ theorem curvesProjectionOver_isFiberedInGroupoids_of_prop_of_hom
     (hP : ∀ {F G : CurveFamily B hZ}, (F ⟶ G) → P G → P F) :
     (P.ι ⋙ curvesProjectionOver B hZ).IsFiberedInGroupoids where
   exists_lift f x hx := by
-    obtain ⟨y, φ, hφ⟩ := (curvesFiberedCategory B hZ).2.exists_lift f x.obj hx
+    obtain ⟨y, φ, hφ⟩ := (curvesFiberedCategory B hZ).property.exists_lift f x.obj hx
     refine ⟨⟨y, hP φ x.property⟩, ObjectProperty.homMk φ, ?_⟩
     cases hφ
     exact Functor.IsHomLift.map _
   unique_lift φ ψ f h := by
-    obtain ⟨χ, hχ, huniq⟩ := (curvesFiberedCategory B hZ).2.unique_lift φ.hom ψ.hom f h
+    obtain ⟨χ, hχ, huniq⟩ := (curvesFiberedCategory B hZ).property.unique_lift φ.hom ψ.hom f h
     refine ⟨ObjectProperty.homMk χ, ⟨hχ.1, ?_⟩, ?_⟩
     · ext
       exact hχ.2
@@ -217,11 +232,12 @@ every scheme-valued point `y` of the stack of curves over `U` cuts out an open s
 `U` through which an object `T` of the big fppf site of `U` maps exactly when the family `y(T)`
 has the property. -/
 theorem IsOpenCurvesLocus.exists_open_over (hP : IsOpenCurvesLocus B hZ P)
-    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.obj U.left.property ⥤
+        CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.1 U.left.2, IsOpenImmersion V.hom.hom ∧
-      ∀ T : BigFppfOver B U.left.1 U.left.2, Nonempty (T ⟶ V) ↔ P (y.obj T) := by
-  let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
+    ∃ V : BigFppfOver B U.left.obj U.left.property, IsOpenImmersion V.hom.hom ∧
+      ∀ T : BigFppfOver B U.left.obj U.left.property, Nonempty (T ⟶ V) ↔ P (y.obj T) := by
+  let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
   let G := y.obj T₀
   obtain ⟨W, hW, hWchar⟩ := hP G
   obtain ⟨V₀, j, hj, e, he⟩ : ∃ (V : BigFppfOver B integerBase hZ) (j : V ⟶ G.base),
@@ -244,9 +260,9 @@ theorem IsOpenCurvesLocus.exists_open_over (hP : IsOpenCurvesLocus B hZ P)
     cases U
     congr 1
   let β : G.base ≅ U := eqToIso ((hb T₀).trans h₂)
-  let V : BigFppfOver B U.left.1 U.left.2 := Over.mk (j ≫ β.hom).left
+  let V : BigFppfOver B U.left.obj U.left.property := Over.mk (j ≫ β.hom).left
   refine ⟨V, ?_, fun T => Iff.symm ?_⟩
-  · show IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map (j ≫ β.hom))
+  · change IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map (j ≫ β.hom))
     rw [Functor.map_comp]
     infer_instance
   let t : T ⟶ T₀ := Over.homMk T.hom (by simp [T₀])
@@ -259,11 +275,11 @@ theorem IsOpenCurvesLocus.exists_open_over (hP : IsOpenCurvesLocus B hZ P)
       cases U
       rfl
     change (curvesProjectionOver B hZ).map (y.map t) = _ at hm
-    show (curvesProjectionOver B hZ).map (y.map t) ≫ eqToHom ((hb T₀).trans h₂) = _
+    change (curvesProjectionOver B hZ).map (y.map t) ≫ eqToHom ((hb T₀).trans h₂) = _
     rw [hm, ← hcanon, Category.assoc, Category.assoc]
     exact congrArg (fun k => eqToHom (hb T) ≫ (Over.map U.hom).map t ≫ k) (eqToHom_trans _ _)
   rw [hWchar (y.obj T) a]
-  show (∃ t : yoneda.obj (y.obj T).base ⟶ W.toFunctor, t ≫ W.ι = yoneda.map a.baseMap) ↔ _
+  change (∃ t : yoneda.obj (y.obj T).base ⟶ W.toFunctor, t ≫ W.ι = yoneda.map a.baseMap) ↔ _
   have hgen : ∀ {U' V' A : BigFppfOver B integerBase hZ} (W' : Subfunctor (yoneda.obj U'))
       (j' : V' ⟶ U') (e' : yoneda.obj V' ≅ W'.toFunctor) (_he' : e'.hom ≫ W'.ι = yoneda.map j')
       (a' : A ⟶ U'),
@@ -287,7 +303,7 @@ theorem IsOpenCurvesLocus.exists_open_over (hP : IsOpenCurvesLocus B hZ P)
     refine ⟨Over.homMk (eqToHom (congrArg Comma.left (hb T)).symm ≫ k.left) ?_⟩
     have hk' := congrArg (fun m => (m ≫ β.hom).left) hk
     simp only [Over.comp_left] at hk'
-    show (eqToHom _ ≫ k.left) ≫ (j ≫ β.hom).left = T.hom
+    change (eqToHom _ ≫ k.left) ≫ (j ≫ β.hom).left = T.hom
     rw [Over.comp_left, Category.assoc, ← Category.assoc k.left, hk', hc, Over.eqToHom_left]
     simp
   · rintro ⟨k⟩
@@ -296,7 +312,7 @@ theorem IsOpenCurvesLocus.exists_open_over (hP : IsOpenCurvesLocus B hZ P)
     refine ⟨l, (cancel_mono β.hom).mp (Over.OverMorphism.ext ?_)⟩
     simp only [Over.comp_left]
     rw [hc, Over.eqToHom_left]
-    show (eqToHom _ ≫ k.left) ≫ (j ≫ β.hom).left = _
+    change (eqToHom _ ≫ k.left) ≫ (j ≫ β.hom).left = _
     rw [Category.assoc, show k.left ≫ (j ≫ β.hom).left = T.hom from Over.w k]
     rfl
 
@@ -329,9 +345,10 @@ morphism of a family of curves factors through `Curves^P` exactly when the famil
 scheme-valued point `y` of `Curves` over `U` lifts to `Curves^P` exactly when the family `y(U)`
 it classifies has `P`. -/
 theorem factors_curvesSubstack_iff (hP : IsOpenCurvesLocus B hZ P)
-    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.obj U.left.property ⥤
+        CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ P.FullSubcategory, z ⋙ P.ι = y) ↔
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤ P.FullSubcategory, z ⋙ P.ι = y) ↔
       P (y.obj (Over.mk (𝟙 U.left))) := by
   constructor
   · rintro ⟨z, rfl⟩
@@ -344,10 +361,11 @@ over `U` — for instance the family of a proper scheme of dimension at most one
 `k`, with `U = Spec k`: a scheme-valued point classifying `X` lifts to `Curves^P` exactly when
 `X` has `P`. -/
 theorem factors_curvesSubstack_iff_of_iso (hP : IsOpenCurvesLocus B hZ P)
-    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.obj U.left.property ⥤
+        CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) (X : CurveFamily B hZ)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ X) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ P.FullSubcategory, z ⋙ P.ι = y) ↔ P X :=
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤ P.FullSubcategory, z ⋙ P.ι = y) ↔ P X :=
   (factors_curvesSubstack_iff hP U y hy).trans
     ⟨hP.prop_of_hom e.inv, hP.prop_of_hom e.hom⟩
 
@@ -365,9 +383,9 @@ theorem isOpenImmersion_curvesSubstackInclusion_and_factors_iff
         (curvesSubstackInclusion B hZ P hP.prop_of_hom).hom ∧
       Stack.IsOpenImmersion B integerBase hZ (curvesSubstackInclusion B hZ P hP.prop_of_hom)) ∧
     ∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ P.FullSubcategory, z ⋙ P.ι = y) ↔
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤ P.FullSubcategory, z ⋙ P.ι = y) ↔
         P (y.obj (Over.mk (𝟙 U.left)))) :=
   ⟨isOpenImmersion_curvesSubstackInclusion hP, factors_curvesSubstack_iff hP⟩
 

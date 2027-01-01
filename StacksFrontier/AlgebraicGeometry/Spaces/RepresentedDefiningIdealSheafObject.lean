@@ -103,6 +103,12 @@ which `Stacks.ClosedImmersion.idealSheaf` and hence
 
 ## What this leaves owed
 
+The comparison `AlgebraicGeometry.Space.RepresentableConormalSheafComparison` itself is proved,
+by another route, as `AlgebraicGeometry.Space.representableConormalSheafComparison`, from
+`AlgebraicGeometry.Space.isFiniteLocallyFreeOnSite_conormalSheaf_of_scheme` of
+`StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/RepresentableConormal.lean`; what follows is
+what this file's own route would still need.
+
 This is the object identification, not clause (2) of
 `AlgebraicGeometry.Space.RepresentableConormalSheafComparison`.  What separates them is now
 entirely **scheme-level**, the space-level side being discharged by the statement below together
@@ -135,6 +141,9 @@ Nothing of the space-level comparison remains open.
 * [Stacks Project, Tag 04CN](https://stacks.math.columbia.edu/tag/04CN)
 * [Stacks Project, Tag 06CB](https://stacks.math.columbia.edu/tag/06CB)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
 
 @[expose] public section
 
@@ -377,7 +386,7 @@ under `CategoryTheory.Functor.obj` of the inverse image forces that functor open
 construction by sheafification. -/
 noncomputable def modulePullbackObjIsoOfComp {X Y W : AlgebraicSpaces B S hS}
     (r : X ⟶ Y) (c : Y ⟶ W) (k : X ⟶ W) (h : r ≫ c = k)
-    (M : Modules.{u, u} B S hS W.1 W.2) :
+    (M : Modules.{u, u} B S hS W.obj W.property) :
     (modulePullback B S hS k).obj M ≅
       (modulePullback B S hS r).obj ((modulePullback B S hS c).obj M) :=
   eqToIso (congrArg (fun m : X ⟶ W => (modulePullback B S hS m).obj M) h.symm) ≪≫
@@ -445,7 +454,7 @@ isomorphism: it is the base-change projection of the representability square of 
 the identity, which `AlgebraicGeometry.Space.isIso_rep_fst_id` says is one. -/
 theorem isIso_representedSubspaceIso_hom_hom :
     IsIso (representedSubspaceIso B S hS T Z).hom.hom :=
-  isIso_rep_fst_id B S hS Z.1 Z.2
+  isIso_rep_fst_id B S hS Z.val Z.property
 
 /-- **Finite local freeness of the conormal module of a closed subspace of a representable
 algebraic space follows from finite local freeness on the representing scheme.**  If the Zariski

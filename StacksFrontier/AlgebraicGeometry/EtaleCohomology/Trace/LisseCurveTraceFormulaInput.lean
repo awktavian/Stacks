@@ -42,23 +42,23 @@ public def LisseCurveTraceFormulaInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.1 U.property)
+    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.obj U.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [IsNoetherian U.1] [Fact ℓ.Prime]
-    (k : Type u) [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
+    [IsNoetherian U.obj] [Fact ℓ.Prime]
+    (k : Type u) [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
     (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
     [IsAlgClosure k kbar]
     (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n) (_ : ℓ ≠ p)
     (F : LAdicSheaf.{u, u + 1} B U ℓ), F.IsLisse → ∀ N : ℕ, 0 < N →
-    ∑ᶠ (y : closedPoints U.1) (_ : residueDegree f y.1 ∣ N), (residueDegree f y.1 : ℚ_[ℓ]) *
-        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B U ℓ F y.1
-          (finite_residueField f y.1 y.2) ^ (N / residueDegree f y.1)) =
+    ∑ᶠ (y : closedPoints U.obj) (_ : residueDegree f y.val ∣ N), (residueDegree f y.val : ℚ_[ℓ]) *
+        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B U ℓ F y.val
+          (finite_residueField f y.val y.property) ^ (N / residueDegree f y.val)) =
       ∑ i ∈ Finset.range 3, (-1 : ℚ_[ℓ]) ^ i * LinearMap.trace ℚ_[ℓ]
         (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j kbar F (i : ℤ))
         ((LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B U ℓ f j kbar p n hcard F

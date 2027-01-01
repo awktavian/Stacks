@@ -208,7 +208,8 @@ theorem three_le_finrank_squareField : 3 ≤ Module.finrank (squareField k) (fun
     simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at hg
     rw [Algebra.smul_def, Algebra.smul_def, Algebra.smul_def, mul_one] at hg
-    obtain ⟨e₀, e₁, e₂⟩ := eq_zero_of_add_mul_fu_add_mul_fv k (g 0).2 (g 1).2 (g 2).2 hg
+    obtain ⟨e₀, e₁, e₂⟩ :=
+        eq_zero_of_add_mul_fu_add_mul_fv k (g 0).property (g 1).property (g 2).property hg
     intro i
     fin_cases i
     · exact Subtype.ext e₀

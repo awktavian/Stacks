@@ -46,14 +46,18 @@ Unregistered helpers towards Stacks 0E6P for at-worst-nodal families.
 * [Stacks Project, Tag 0E5V](https://stacks.math.columbia.edu/tag/0E5V)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.CurveFamily
 
@@ -61,7 +65,7 @@ namespace AlgebraicGeometry.CurveFamily
 -- standard model leaves universe constraints of the module categories on small étale sites stuck.
 attribute [local instance low] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian Space.SmallEtale.instHasSheafify
+attribute [local instance 5000] Space.SmallEtale.instHasSheafify
   Space.SmallEtale.instWEqualsLocallyBijective
 
 
@@ -109,7 +113,7 @@ theorem isZero_homology_smallEtaleDerivedModulePullback_affineDualizingComplex
     (h : IsPullback q (yoneda.map v) G.toBase.hom (yonedaEquiv.symm p.value)) (n : ℤ)
     (hn : n ≠ -1) :
     IsZero ((DerivedCategory.homologyFunctor
-      (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).1 (schemeSpace V).2) n).obj
+      (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).obj (schemeSpace V).property) n).obj
         ((Space.smallEtaleDerivedModulePullback B integerBase hZ
           (ObjectProperty.homMk q : schemeSpace V ⟶ G.total)).obj
             (affineDualizingComplex G hA).obj)) := by
@@ -122,11 +126,13 @@ theorem isZero_homology_smallEtaleDerivedModulePullback_affineDualizingComplex
   have hz := isZero_homology_derivedPullback_affineDualizingComplex G hA hG p V v q h n hn
   refine (Space.isZero_homology_of_isZero_restrictToChartScheme_homology B integerBase hZ V _ n
     (hz.of_iso ?_)).of_iso ((DerivedCategory.homologyFunctor
-      (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).1 (schemeSpace V).2) n).mapIso e)
+      (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).obj (schemeSpace V).property)
+          n).mapIso e)
   exact (Space.restrictToChartSchemeFunctor B integerBase hZ (yoneda.obj V)
       (isAlgebraicSpace_yoneda B integerBase hZ V) (Space.idEtaleChart B integerBase hZ V)).mapIso
     ((DerivedCategory.homologyFunctor
-      (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).1 (schemeSpace V).2) n).mapIso e.symm)
+      (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).obj (schemeSpace V).property)
+          n).mapIso e.symm)
 
 /-- **The relative dualizing complex of an at-worst-nodal family of curves over an affine base
 has no cohomology above degree `-1`** (the upper half of Stacks 0E6P: `ω^•_{X/S} = ω_{X/S}[1]`).

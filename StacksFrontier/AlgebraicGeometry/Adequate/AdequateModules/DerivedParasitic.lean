@@ -71,6 +71,9 @@ closure in `Adeq(𝒪)`, where it is the Serre property of the kernel of `v`.
 * [Stacks Project, Tag 06ZM](https://stacks.math.columbia.edu/tag/06ZM)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits

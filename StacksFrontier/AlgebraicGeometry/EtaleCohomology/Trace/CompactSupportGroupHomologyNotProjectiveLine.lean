@@ -28,7 +28,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (K : Type u) [Field K] [Algebra k K]
   [IsAlgClosure k K] (Λ : Type) [Ring Λ] [Finite Λ]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) K)) (j : CompactificationOf (Over.mk f))

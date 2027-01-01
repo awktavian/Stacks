@@ -32,6 +32,13 @@ a divided power morphism `f : D₀ → D'`, given that the comparison of the com
 * [Stacks Project, Lemma 60.26.3, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory DividedPowers
@@ -52,7 +59,7 @@ variable (p : ℕ) (A : Type u) [CommRing A] {B : Type u} [CommRing B] [Algebra 
 `B̂`-linear map.** -/
 def completionFormsLinear07Q9 (i : ℕ) :
     completedDividedPowerForms p A hJ i →ₗ[completedDividedPowerRing p (B := B)]
-      completedDividedPowerForms p A (completedDividedPowers J hJ p hp).1 i where
+      completedDividedPowerForms p A (completedDividedPowers J hJ p hp).val i where
   toFun := completionFormsMap07Q9 p A hJ hp i
   map_add' := map_add _
   map_smul' := completionFormsMap07Q9_smul p A hJ hp i
@@ -99,14 +106,14 @@ variable (p : ℕ) (A : Type u) [CommRing A] {E E' : CosimplicialDPAlgebra.{u, u
   [Algebra D₀ D'] (f : D₀ →ₐ[A] D') (hf : IsDPMorphism δ₀ δ' f.toRingHom)
   (hfa : ∀ x, f.toRingHom x = algebraMap D₀ D' x)
   (θ₀ : E.completedRing p 0 ≃ₐ[A] D₀)
-  (hθ₀ : IsDPMorphism (completedDividedPowers (E.ideal 0) (E.dividedPowers 0) p hp).1 δ₀
+  (hθ₀ : IsDPMorphism (completedDividedPowers (E.ideal 0) (E.dividedPowers 0) p hp).val δ₀
     θ₀.toAlgHom.toRingHom)
-  (hθ₀' : IsDPMorphism δ₀ (completedDividedPowers (E.ideal 0) (E.dividedPowers 0) p hp).1
+  (hθ₀' : IsDPMorphism δ₀ (completedDividedPowers (E.ideal 0) (E.dividedPowers 0) p hp).val
     θ₀.symm.toAlgHom.toRingHom)
   (θ' : E'.completedRing p 0 ≃ₐ[A] D')
-  (hθ' : IsDPMorphism (completedDividedPowers (E'.ideal 0) (E'.dividedPowers 0) p hp').1 δ'
+  (hθ' : IsDPMorphism (completedDividedPowers (E'.ideal 0) (E'.dividedPowers 0) p hp').val δ'
     θ'.toAlgHom.toRingHom)
-  (hθ'' : IsDPMorphism δ' (completedDividedPowers (E'.ideal 0) (E'.dividedPowers 0) p hp').1
+  (hθ'' : IsDPMorphism δ' (completedDividedPowers (E'.ideal 0) (E'.dividedPowers 0) p hp').val
     θ'.symm.toAlgHom.toRingHom)
   (hθ : ∀ x, θ' (g.completedRingMap p 0 x) = f (θ₀ x))
   (hbij : ∀ i, Function.Bijective (completionFormsMap07Q9 p A (E.dividedPowers 0) hp i))

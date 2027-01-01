@@ -83,12 +83,12 @@ theorem chartIso_hom_ι (U : X.Opens) :
   IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
 
 /-- The chart over an affine open is an affine scheme. -/
-instance isAffine_chart (U : X.affineOpens) : IsAffine (chart n U.1).toScheme :=
-  haveI : IsAffine U.1.toScheme := U.2
-  .of_isIso (chartIso (n := n) U.1).inv
+instance isAffine_chart (U : X.affineOpens) : IsAffine (chart n U.val).toScheme :=
+  haveI : IsAffine U.val.toScheme := U.property
+  .of_isIso (chartIso (n := n) U.val).inv
 
 /-- **The chart over an affine open is an affine open.** -/
-theorem isAffineOpen_chart (U : X.affineOpens) : IsAffineOpen (chart n U.1) :=
+theorem isAffineOpen_chart (U : X.affineOpens) : IsAffineOpen (chart n U.val) :=
   isAffine_chart U
 
 /-- The chart is monotone in the open of the base. -/

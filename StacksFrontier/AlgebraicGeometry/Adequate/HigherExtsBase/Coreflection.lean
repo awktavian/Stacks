@@ -112,6 +112,10 @@ public lemma preservesFiniteColimits_adequateInclusion :
     PreservesFiniteColimits (adequate.{u, v, max u v w} A).ι :=
   have {X Y : (adequate.{u, v, max u v w} A).FullSubcategory} (f : X ⟶ Y) :=
     (adequate.{u, v, max u v w} A).preservesCokernels_ι f
+  have : HasFiniteCoproducts (PresheafOfModules.{max u v w} (algebraRingDiagram.{v, u} A)) :=
+    have : HasFiniteColimits (PresheafOfModules.{max u v w} (algebraRingDiagram.{v, u} A)) :=
+      PresheafOfModules.Finite.hasFiniteColimits _
+    hasFiniteCoproducts_of_hasFiniteColimits _
   (adequate.{u, v, max u v w} A).ι.preservesFiniteColimits_of_preservesCokernels
 
 /-- The image of `i` is a weak Serre subcategory as soon as the adequate functors are closed
@@ -147,7 +151,7 @@ public abbrev LinearPresentation (A : Type u) [CommRing A] : Type (max u w) :=
 
 /-- The linearly adequate functor presented by a map of finite free `A`-modules. -/
 public noncomputable def ofLinearPresentation (d : LinearPresentation.{u, max u v w} A) :
-    ModuleValuedFunctor.{max u v w, v} A :=
+    PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A) :=
   kernel ((moduleExtensionFunctor.{max u v w, v} A).map d.2.2)
 
 /-- A functor presented by a map of finite free modules is adequate, being a kernel of a map of
@@ -159,7 +163,8 @@ public lemma isAdequate_ofLinearPresentation (d : LinearPresentation.{u, max u v
 /-- Every linearly adequate functor is isomorphic to one presented by a map of finite free
 modules, so the family `AdequateFunctor.ofLinearPresentation` exhausts them up to
 isomorphism. -/
-public lemma exists_iso_ofLinearPresentation {F : ModuleValuedFunctor.{max u v w, v} A}
+public lemma exists_iso_ofLinearPresentation
+    {F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
     (hF : IsLinearlyAdequate (𝟭 _) F) :
     ∃ d : LinearPresentation.{u, max u v w} A,
       Nonempty (F ≅ ofLinearPresentation.{u, v, w} A d) := by
@@ -239,7 +244,7 @@ public lemma isLeftAdjoint_adequateInclusion :
 /-- **Stacks Project, Tag 06Z6.** The functor `Q`, right adjoint to the inclusion of the adequate
 module-valued functors into all module-valued functors. -/
 public noncomputable def adequateCoreflection :
-    ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A ⥤
+    PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A) ⥤
       (adequate.{u, v, max (u + 1) (v + 1) w} A).FullSubcategory :=
   have := isLeftAdjoint_adequateInclusion.{u, v, w} A
   (adequate.{u, v, max (u + 1) (v + 1) w} A).ι.rightAdjoint
@@ -258,10 +263,11 @@ functor `Q F` and a morphism `Q F ⟶ F` of module-valued functors such that eve
 from an adequate functor factors uniquely through it. -/
 @[stacks 06Z6]
 public lemma exists_adequate_homEquiv
-    (F : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) :
-    ∃ (QF : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)
+    (F : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)) :
+    ∃ (QF : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
       (_ : IsAdequate (𝟭 _) QF) (q : QF ⟶ F),
-      ∀ (G : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A), IsAdequate (𝟭 _) G →
+      ∀ (G : PresheafOfModules.{max (u + 1) (v + 1) w}
+          (algebraRingDiagram.{v} A)), IsAdequate (𝟭 _) G →
         ∀ φ : G ⟶ F, ∃! ψ : G ⟶ QF, ψ ≫ q = φ := by
   let adj := adequateCoreflectionAdjunction.{u, v, w} A
   let Q := adequateCoreflection.{u, v, w} A

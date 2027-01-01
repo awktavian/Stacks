@@ -131,7 +131,7 @@ variable {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {ι : Type*} (U : ι → Su
 the union of the `U i`. -/
 abbrev unionObj (a : (fibredCategory B S hS (⨆ i, U i).toFunctor).val.obj) :
     (fibredCategory B S hS Z).val.obj :=
-  ⟨a.base, Discrete.mk a.fiber.as.1⟩
+  ⟨a.base, Discrete.mk a.fiber.as.val⟩
 
 /-- The morphism of the category attached to `Z` underlying a morphism of the category attached to
 the union of the `U i`. -/
@@ -152,8 +152,8 @@ lemma unionHom_comp {a b c : (fibredCategory B S hS (⨆ i, U i).toFunctor).val.
 /-- The section at an object of the category attached to the union of the `U i` lies in some
 `U i`. -/
 lemma exists_mem_of_mem_iSup (a : (fibredCategory B S hS (⨆ i, U i).toFunctor).val.obj) :
-    ∃ i, a.fiber.as.1 ∈ (U i).obj (op a.base) := by
-  simpa [Subfunctor.iSup_obj] using a.fiber.as.2
+    ∃ i, a.fiber.as.val ∈ (U i).obj (op a.base) := by
+  simpa [Subfunctor.iSup_obj] using a.fiber.as.property
 
 /-- A chosen index `i` with the section at `a` lying in `U i`. -/
 noncomputable def glueIndex (a : (fibredCategory B S hS (⨆ i, U i).toFunctor).val.obj) : ι :=
@@ -243,7 +243,7 @@ lemma glueFunctor_comp_p
   have h2' : 𝒳.val.p.IsHomLift m.base ((x (glueIndex U b)).hom.map rm) :=
     BasedFunctor.preserves_isHomLift (x (glueIndex U b)).hom m.base rm
   have h3 : 𝒳.val.p.IsHomLift m.base ((glueFunctor U x φ hlift hnat hcoc).map m) := by
-    show 𝒳.val.p.IsHomLift m.base (_ ≫ (x (glueIndex U b)).hom.map rm)
+    change 𝒳.val.p.IsHomLift m.base (_ ≫ (x (glueIndex U b)).hom.map rm)
     exact @IsHomLift.comp_lift_id_left' _ _ _ _ 𝒳.val.p _ _ _ a.base _ h1' _ _ m.base _ h2'
   rw [Functor.comp_map, IsHomLift.fac' 𝒳.val.p m.base ((glueFunctor U x φ hlift hnat hcoc).map m),
     fibredCategory_p_map]
@@ -253,7 +253,7 @@ lemma glueFunctor_comp_p
 /-- The inclusion of the union of the `U i` into `Z`, on attached categories. -/
 abbrev unionInclusion :
     (fibredCategory B S hS (⨆ i, U i).toFunctor).val.obj ⥤ (fibredCategory B S hS Z).val.obj :=
-  (associatedMap B S hS (⨆ i, U i).ι).1.hom.toFunctor
+  (associatedMap B S hS (⨆ i, U i).ι).val.hom.toFunctor
 
 /-- The inclusion of the union of the `U i` into `Z` preserves the base of a morphism. -/
 lemma unionInclusion_map_base {a b : (fibredCategory B S hS (⨆ i, U i).toFunctor).val.obj}
@@ -282,7 +282,7 @@ lemma essImage_unionInclusion
     haveI : (fibredCategory B S hS Z).val.p.IsFibered := hZ.isFibered
     ∀ (T : BigFppfOver B S hS) (x' : (fibredCategory B S hS Z).val.p.Fiber T),
       ∃ R ∈ BigFppfOver.topology B S hS T, ∀ ⦃V : BigFppfOver B S hS⦄ ⦃f : V ⟶ T⦄, R.arrows f →
-        (Functor.fiberFunctorOfCompEq (associatedMap B S hS (⨆ i, U i).ι).1.hom.w V).essImage
+        (Functor.fiberFunctorOfCompEq (associatedMap B S hS (⨆ i, U i).ι).val.hom.w V).essImage
           (Functor.pullbackFiber _ x' f) := by
   have : (fibredCategory B S hS Z).val.p.IsFibered := hZ.isFibered
   rintro _ ⟨a, rfl⟩
@@ -294,7 +294,7 @@ lemma essImage_unionInclusion
     exact Set.mem_iUnion.2 ⟨i, hi⟩
   let y : (fibredCategory B S hS (⨆ i, U i).toFunctor).val.p.Fiber V :=
     ⟨⟨V, Discrete.mk ⟨Z.map f.op a.fiber.as, hmem⟩⟩, rfl⟩
-  let c : (unionInclusion U).obj y.1 ⟶ a := fibredCategoryHomOfEq f rfl
+  let c : (unionInclusion U).obj y.val ⟶ a := fibredCategoryHomOfEq f rfl
   have hc : (fibredCategory B S hS Z).val.p.IsHomLift f c := isHomLift_base c
   have := (fibredCategory B S hS Z).isFiberedInGroupoids.isStronglyCartesian_homLift f c
   let e := Functor.IsCartesian.domainUniqueUpToIso (fibredCategory B S hS Z).val.p f
@@ -313,10 +313,10 @@ lemma morPresheafMap_unionInclusion
     ∀ (T : BigFppfOver B S hS) (a b : (fibredCategory B S hS (⨆ i, U i).toFunctor).val.p.Fiber T),
       Presheaf.IsLocallyInjective ((BigFppfOver.topology B S hS).over T)
           (((fibredCategory B S hS Z).isFiberedInGroupoids.isFibredOneMorphism
-            (associatedMap B S hS (⨆ i, U i).ι).1.hom.w).morPresheafMap a b) ∧
+            (associatedMap B S hS (⨆ i, U i).ι).val.hom.w).morPresheafMap a b) ∧
         Presheaf.IsLocallySurjective ((BigFppfOver.topology B S hS).over T)
           (((fibredCategory B S hS Z).isFiberedInGroupoids.isFibredOneMorphism
-            (associatedMap B S hS (⨆ i, U i).ι).1.hom.w).morPresheafMap a b) := by
+            (associatedMap B S hS (⨆ i, U i).ι).val.hom.w).morPresheafMap a b) := by
   have : (fibredCategory B S hS (⨆ i, U i).toFunctor).val.p.IsFibered :=
     (fibredCategory B S hS (⨆ i, U i).toFunctor).isFiberedInGroupoids.isFibered
   have : (fibredCategory B S hS Z).val.p.IsFibered := hZ.isFibered
@@ -324,7 +324,7 @@ lemma morPresheafMap_unionInclusion
   have : (unionInclusion U).Full := inferInstance
   have := Comma.isIso_morPresheafMap_of_fullyFaithful
     ((fibredCategory B S hS Z).isFiberedInGroupoids.isFibredOneMorphism
-      (associatedMap B S hS (⨆ i, U i).ι).1.hom.w) a b
+      (associatedMap B S hS (⨆ i, U i).ι).val.hom.w) a b
   exact ⟨inferInstance, inferInstance⟩
 
 variable (hlift : ∀ i j a hi hj, 𝒳.val.p.IsHomLift (𝟙 a.base) (φ i j a hi hj))
@@ -342,7 +342,7 @@ noncomputable def glueUnionHom : fibredCategory B S hS (⨆ i, U i).toFunctor �
 attached to one `U i`. -/
 abbrev glueMemberObj (i : ι) (c : (fibredCategory B S hS (U i).toFunctor).val.obj) :
     (fibredCategory B S hS (⨆ i, U i).toFunctor).val.obj :=
-  ⟨c.base, Discrete.mk ⟨c.fiber.as.1, (le_iSup U i) _ c.fiber.as.2⟩⟩
+  ⟨c.base, Discrete.mk ⟨c.fiber.as.val, (le_iSup U i) _ c.fiber.as.property⟩⟩
 
 /-- The transition from the chosen index to `i`, at an object of the category attached to
 `U i`, as an isomorphism. -/
@@ -355,8 +355,9 @@ noncomputable def glueRestrictComponent
           (unionObj U (glueMemberObj U i c)) (glueIndex_spec U (glueMemberObj U i c))) ≅
       (x i).hom.obj c where
   hom := φ (glueIndex U (glueMemberObj U i c)) i (unionObj U (glueMemberObj U i c))
-    (glueIndex_spec U (glueMemberObj U i c)) c.fiber.as.2
-  inv := φ i (glueIndex U (glueMemberObj U i c)) (unionObj U (glueMemberObj U i c)) c.fiber.as.2
+    (glueIndex_spec U (glueMemberObj U i c)) c.fiber.as.property
+  inv := φ i (glueIndex U (glueMemberObj U i c)) (unionObj U
+      (glueMemberObj U i c)) c.fiber.as.property
     (glueIndex_spec U (glueMemberObj U i c))
   hom_inv_id := (hcoc _ _ _ _ _ _ _).trans (glue_self_eq_id U x φ hlift hcoc _ _ _)
   inv_hom_id := (hcoc _ _ _ _ _ _ _).trans (glue_self_eq_id U x φ hlift hcoc _ _ _)
@@ -367,7 +368,7 @@ def glueMemberHom (i : ι) {c d : (fibredCategory B S hS (U i).toFunctor).val.ob
     glueMemberObj U i c ⟶ glueMemberObj U i d :=
   fibredCategoryHomOfEq m.base (by
     have h := fibredCategory_fiber_eq m
-    have h' : c.fiber.as.1 = Z.map m.base.op d.fiber.as.1 := congrArg Subtype.val h
+    have h' : c.fiber.as.val = Z.map m.base.op d.fiber.as.val := congrArg Subtype.val h
     exact Subtype.ext h')
 
 /-- The components `glueRestrictComponent` are natural with respect to morphisms of the category
@@ -380,24 +381,26 @@ lemma glueFunctor_map_glueMemberHom_comp (i : ι)
   have hm := fibredCategory_mem_of_hom (U (glueIndex U (glueMemberObj U i d)))
     (unionHom U (glueMemberHom U i m)) (glueIndex_spec U (glueMemberObj U i d))
   refine glue_comp_comp_eq (f := φ (glueIndex U (glueMemberObj U i d)) i
-      (unionObj U (glueMemberObj U i c)) hm c.fiber.as.2) ?_ ?_
-  · have e2 : fibredCategorySubfunctorHom (U i) (unionHom U (glueMemberHom U i m)) c.fiber.as.2
-        d.fiber.as.2 = m := fibredCategory_hom_ext _ _ rfl
+      (unionObj U (glueMemberObj U i c)) hm c.fiber.as.property) ?_ ?_
+  · have e2 : fibredCategorySubfunctorHom (U i) (unionHom U (glueMemberHom U i m))
+        c.fiber.as.property
+        d.fiber.as.property = m := fibredCategory_hom_ext _ _ rfl
     exact (hnat (glueIndex U (glueMemberObj U i d)) i (unionHom U (glueMemberHom U i m)) hm
-      c.fiber.as.2 (glueIndex_spec U (glueMemberObj U i d)) d.fiber.as.2).trans
+      c.fiber.as.property (glueIndex_spec U (glueMemberObj U i d)) d.fiber.as.property).trans
         (congrArg (fun t => _ ≫ (x i).hom.map t) e2)
   · exact hcoc (glueIndex U (glueMemberObj U i c)) (glueIndex U (glueMemberObj U i d)) i
-      (unionObj U (glueMemberObj U i c)) (glueIndex_spec U (glueMemberObj U i c)) hm c.fiber.as.2
+      (unionObj U (glueMemberObj U i c)) (glueIndex_spec U
+          (glueMemberObj U i c)) hm c.fiber.as.property
 
 /-- **The restriction of the 1-morphism out of the union to one `U i` is `x i`.** -/
 noncomputable def glueRestrictIso (i : ι) :
-    (associatedMap B S hS (Subfunctor.homOfLe (le_iSup U i))).1 ≫
+    (associatedMap B S hS (Subfunctor.homOfLe (le_iSup U i))).val ≫
       glueUnionHom U x φ hlift hnat hcoc ≅ x i :=
   Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso
     (NatIso.ofComponents (fun c => glueRestrictComponent U x φ hlift hcoc i c)
       (fun m => glueFunctor_map_glueMemberHom_comp U x φ hlift hnat hcoc i m))
     (fun c => hlift (glueIndex U (glueMemberObj U i c)) i (unionObj U (glueMemberObj U i c))
-      (glueIndex_spec U (glueMemberObj U i c)) c.fiber.as.2))
+      (glueIndex_spec U (glueMemberObj U i c)) c.fiber.as.property))
 
 include φ hlift hnat hcoc in
 /-- **Gluing 1-morphisms into a stack along a covering family of subpresheaves.** Let `Z` be a
@@ -412,30 +415,30 @@ theorem exists_hom_associatedMap_comp_iso_of_cocycle
     (hcov : ∀ (T : BigFppfOver B S hS) (z : Z.obj (op T)), ∃ R ∈ BigFppfOver.topology B S hS T,
       ∀ ⦃V : BigFppfOver B S hS⦄ ⦃f : V ⟶ T⦄, R.arrows f → ∃ i, Z.map f.op z ∈ (U i).obj (op V)) :
     ∃ y : fibredCategory B S hS Z ⟶ 𝒳,
-      ∀ i, Nonempty ((associatedMap B S hS (U i).ι).1 ≫ y ≅ x i) := by
+      ∀ i, Nonempty ((associatedMap B S hS (U i).ι).val ≫ y ≅ x i) := by
   have hext := Functor.Stackification.extendGroupoid_comp_eq
     (fibredCategory B S hS (⨆ i, U i).toFunctor).isFiberedInGroupoids
     (fibredCategory B S hS Z).isFiberedInGroupoids hZ 𝒳.isFiberedInGroupoids h𝒳
-    (associatedMap B S hS (⨆ i, U i).ι).1.hom.w (glueFunctor_comp_p U x φ hlift hnat hcoc)
+    (associatedMap B S hS (⨆ i, U i).ι).val.hom.w (glueFunctor_comp_p U x φ hlift hnat hcoc)
     (morPresheafMap_unionInclusion U hZ) (essImage_unionInclusion U hZ hcov)
   let y : fibredCategory B S hS Z ⟶ 𝒳 :=
     (CatFiberedInGroupoids.homEquivBasedFunctor _ _).symm ⟨_, hext⟩
-  let eP : (associatedMap B S hS (⨆ i, U i).ι).1 ≫ y ≅ glueUnionHom U x φ hlift hnat hcoc :=
+  let eP : (associatedMap B S hS (⨆ i, U i).ι).val ≫ y ≅ glueUnionHom U x φ hlift hnat hcoc :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso
       (Functor.Stackification.unitGroupoid
         (fibredCategory B S hS (⨆ i, U i).toFunctor).isFiberedInGroupoids
         (fibredCategory B S hS Z).isFiberedInGroupoids hZ 𝒳.isFiberedInGroupoids h𝒳
-        (associatedMap B S hS (⨆ i, U i).ι).1.hom.w (glueFunctor_comp_p U x φ hlift hnat hcoc)
+        (associatedMap B S hS (⨆ i, U i).ι).val.hom.w (glueFunctor_comp_p U x φ hlift hnat hcoc)
         (morPresheafMap_unionInclusion U hZ) (essImage_unionInclusion U hZ hcov))
       (Functor.Stackification.isHomLift_unitGroupoid_app
         (fibredCategory B S hS (⨆ i, U i).toFunctor).isFiberedInGroupoids
         (fibredCategory B S hS Z).isFiberedInGroupoids hZ 𝒳.isFiberedInGroupoids h𝒳
-        (associatedMap B S hS (⨆ i, U i).ι).1.hom.w (glueFunctor_comp_p U x φ hlift hnat hcoc)
+        (associatedMap B S hS (⨆ i, U i).ι).val.hom.w (glueFunctor_comp_p U x φ hlift hnat hcoc)
         (morPresheafMap_unionInclusion U hZ) (essImage_unionInclusion U hZ hcov)))
   refine ⟨y, fun i => ⟨?_⟩⟩
-  have hc : (associatedMap B S hS (U i).ι).1 =
-      (associatedMap B S hS (Subfunctor.homOfLe (le_iSup U i))).1 ≫
-        (associatedMap B S hS (⨆ i, U i).ι).1 := by
+  have hc : (associatedMap B S hS (U i).ι).val =
+      (associatedMap B S hS (Subfunctor.homOfLe (le_iSup U i))).val ≫
+        (associatedMap B S hS (⨆ i, U i).ι).val := by
     rw [← associatedMap_comp, Subfunctor.homOfLe_ι]
   exact eqToIso (congrArg (· ≫ y) hc) ≪≫ Bicategory.associator _ _ _ ≪≫
     Bicategory.whiskerLeftIso _ eP ≪≫ glueRestrictIso U x φ hlift hnat hcoc i

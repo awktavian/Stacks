@@ -229,20 +229,20 @@ private noncomputable def attachCellMap {a a' : A} (f : a ⟶ a')
     (p : { s : S.obj a // s ∉ R.obj a } × T.I) :
     Σ j : (attachObj K S R T a').I, T.obj p.2 ⟶ (attachObj K S R T a').obj j := by
   classical
-  exact if h : S.map f p.1.1 ∈ R.obj a' then
-      ⟨.inl ((b a' ⟨S.map f p.1.1, h⟩).f p.2), (b a' ⟨S.map f p.1.1, h⟩).φ p.2⟩
-    else ⟨.inr (⟨S.map f p.1.1, h⟩, p.2), 𝟙 _⟩
+  exact if h : S.map f p.1.val ∈ R.obj a' then
+      ⟨.inl ((b a' ⟨S.map f p.1.val, h⟩).f p.2), (b a' ⟨S.map f p.1.val, h⟩).φ p.2⟩
+    else ⟨.inr (⟨S.map f p.1.val, h⟩, p.2), 𝟙 _⟩
 
 private lemma attachCellMap_of_mem {a a' : A} (f : a ⟶ a')
-    (p : { s : S.obj a // s ∉ R.obj a } × T.I) (h : S.map f p.1.1 ∈ R.obj a') :
+    (p : { s : S.obj a // s ∉ R.obj a } × T.I) (h : S.map f p.1.val ∈ R.obj a') :
     attachCellMap K S R T b f p =
-      ⟨.inl ((b a' ⟨S.map f p.1.1, h⟩).f p.2), (b a' ⟨S.map f p.1.1, h⟩).φ p.2⟩ := by
+      ⟨.inl ((b a' ⟨S.map f p.1.val, h⟩).f p.2), (b a' ⟨S.map f p.1.val, h⟩).φ p.2⟩ := by
   classical
   simp only [attachCellMap, h, dite_eq_left_of_eq_true]
 
 private lemma attachCellMap_of_notMem {a a' : A} (f : a ⟶ a')
-    (p : { s : S.obj a // s ∉ R.obj a } × T.I) (h : S.map f p.1.1 ∉ R.obj a') :
-    attachCellMap K S R T b f p = ⟨.inr (⟨S.map f p.1.1, h⟩, p.2), 𝟙 _⟩ := by
+    (p : { s : S.obj a // s ∉ R.obj a } × T.I) (h : S.map f p.1.val ∉ R.obj a') :
+    attachCellMap K S R T b f p = ⟨.inr (⟨S.map f p.1.val, h⟩, p.2), 𝟙 _⟩ := by
   classical
   simp only [attachCellMap, h, dite_eq_right_of_eq_false]
 
@@ -304,7 +304,7 @@ private theorem attachMap_id (a : A) : attachMap K S R T b (𝟙 a) = 𝟙 _ := 
     simp
 
 variable (hb : ∀ {a a' : A} (f : a ⟶ a') (s : R.obj a),
-  b a s ≫ K.map f = b a' ⟨S.map f s, R.map f s.2⟩)
+  b a s ≫ K.map f = b a' ⟨S.map f s, R.map f s.property⟩)
 
 include hb in
 private theorem attachMap_comp {a a' a'' : A} (f : a ⟶ a') (g : a' ⟶ a'') :
@@ -357,26 +357,26 @@ private theorem isIso_attachInclusion_app (a : A) (hR : R.obj a = Set.univ) :
     IsIso ((attachInclusion K S R T b hb).app a) := by
   classical
   let f : attachObj K S R T a ⟶ K.obj a :=
-    { f := Sum.elim id (fun p => False.elim (p.1.2 (by simp [hR])))
+    { f := Sum.elim id (fun p => False.elim (p.1.property (by simp [hR])))
       φ := fun i => match i with
         | .inl i => 𝟙 _
-        | .inr p => False.elim (p.1.2 (by simp [hR])) }
+        | .inr p => False.elim (p.1.property (by simp [hR])) }
   refine ⟨⟨f, ?_, ?_⟩⟩
   · ext i <;> simp [attachInclusion, attachInl, f, attachObj, attach]
   · apply (FormalCoproduct.hom_ext_iff' _ _).mpr
     rintro (i | p)
     · refine ⟨rfl, ?_⟩
       simp [attachInclusion, attachInl, f, attachObj, attach]
-    · exact False.elim (p.1.2 (by simp [hR]))
+    · exact False.elim (p.1.property (by simp [hR]))
 
 variable {L : A ⥤ FormalCoproduct.{w} D} (f : K ⟶ L)
     (t : ∀ a, S.obj a → (T ⟶ L.obj a))
 
 private def attachDescApp (a : A) : attachObj K S R T a ⟶ L.obj a where
-  f := Sum.elim (f.app a).f (fun p => (t a p.1.1).f p.2)
+  f := Sum.elim (f.app a).f (fun p => (t a p.1.val).f p.2)
   φ := fun i => match i with
     | .inl i => (f.app a).φ i
-    | .inr p => (t a p.1.1).φ p.2
+    | .inr p => (t a p.1.val).φ p.2
 
 private theorem attachInl_desc (a : A) :
     attachInl K S R T a ≫ attachDescApp K S R T f t a = f.app a := by
@@ -433,10 +433,10 @@ private theorem exists_finite_matching_extension
       map := fun f s h => Rh.map f h }
   let c := (SimplicialObject.coskAdj n).unit.app K
   obtain ⟨b, hb⟩ := exists_matching_boundary K n T q
-  let b₀ := fun a (s : R.obj a) => b.app a ⟨up a s, s.2⟩
+  let b₀ := fun a (s : R.obj a) => b.app a ⟨up a s, s.property⟩
   have hb₀ : ∀ {a a'} (f : a ⟶ a') (s : R.obj a),
-      b₀ a s ≫ K.map f = b₀ a' ⟨S.map f s, R.map f s.2⟩ :=
-    fun f s => (NatTrans.naturality_apply b f ⟨up _ s, s.2⟩).symm
+      b₀ a s ≫ K.map f = b₀ a' ⟨S.map f s, R.map f s.property⟩ :=
+    fun f s => (NatTrans.naturality_apply b f ⟨up _ s, s.property⟩).symm
   let τ : Sh ⟶ (SimplicialObject.cosk n).obj K ⋙ coyoneda.obj (op T) :=
     SSet.yonedaEquiv.symm q
   let t := fun a (s : S.obj a) => τ.app a (up a s)
@@ -444,7 +444,7 @@ private theorem exists_finite_matching_extension
       t a s ≫ ((SimplicialObject.cosk n).obj K).map f = t a' (S.map f s) :=
     fun f s => (NatTrans.naturality_apply τ f (up _ s)).symm
   have hbt : ∀ a (s : R.obj a), b₀ a s ≫ c.app a = t a s :=
-    fun a s => congrArg (fun f => f ⟨up a s, s.2⟩) (NatTrans.congr_app hb a)
+    fun a s => congrArg (fun f => f ⟨up a s, s.property⟩) (NatTrans.congr_app hb a)
   let K' := attach K S R T b₀ hb₀
   let i := attachInclusion K S R T b₀ hb₀
   let d := attachDesc K S R T b₀ hb₀ c t ht hbt
@@ -480,7 +480,7 @@ private theorem exists_finite_cover_formalCoproduct
     (J : Pretopology C) (B : Set C)
     (exists_finite_cover : ∀ Y : C,
       ∃ (I : Type w) (U : I → C) (f : ∀ i, U i ⟶ Y),
-        Finite I ∧ (∀ i, B (U i)) ∧ Presieve.ofArrows U f ∈ J Y)
+        Finite I ∧ (∀ i, U i ∈ B) ∧ Presieve.ofArrows U f ∈ J Y)
     (A : FormalCoproduct.{w} (Over X)) [Finite A.I] :
     ∃ (T : FormalCoproduct.{w} (Over X)) (f : T ⟶ A),
       Finite T.I ∧ (∀ i, (T.obj i).left ∈ B) ∧ IsCoveringOver J f := by
@@ -496,7 +496,7 @@ private theorem exists_finite_cover_formalCoproduct
   · exact fun p => hB p.1 p.2
   · intro j
     let e : {p : T.I // q.f p = j} ≃ I j :=
-      { toFun := fun p => cast (congrArg I p.2) p.1.2
+      { toFun := fun p => cast (congrArg I p.property) p.val.2
         invFun := fun i => ⟨⟨j, i⟩, rfl⟩
         left_inv := by
           rintro ⟨⟨j', i⟩, hj⟩
@@ -504,9 +504,9 @@ private theorem exists_finite_cover_formalCoproduct
           subst j'
           rfl
         right_inv := fun _ => rfl }
-    let Z (i : {p : T.I // q.f p = j}) := (T.obj i.1).left
+    let Z (i : {p : T.I // q.f p = j}) := (T.obj i.val).left
     let a (i : {p : T.I // q.f p = j}) :=
-      (q.φ i.1).left ≫ eqToHom (congrArg (fun k => (A.obj k).left) i.2)
+      (q.φ i.val).left ≫ eqToHom (congrArg (fun k => (A.obj k).left) i.property)
     let Y (i : {p : T.I // q.f p = j}) := U j (e i)
     let b (i : {p : T.I // q.f p = j}) := f j (e i)
     have hobj (i : {p : T.I // q.f p = j}) : Z i = Y i := by
@@ -578,16 +578,16 @@ theorem ofArrows_subtype_insert {C : Type u} [Category.{v} C] {X : C} {H : Type 
 private abbrev FiniteAdjoin {C : Type u} [Category.{v} C] [HasPullbacks C]
     (J : Pretopology C) (B : Set C) : Prop :=
   ∀ {X : C} {I : Type w} (U : I → C) (f : ∀ i, U i ⟶ X),
-    Finite I → (∀ i, B (U i)) → Presieve.ofArrows U f ∈ J X →
-    ∀ (V : C) (g : V ⟶ X), B V →
+    Finite I → (∀ i, U i ∈ B) → Presieve.ofArrows U f ∈ J X →
+    ∀ (V : C) (g : V ⟶ X), V ∈ B →
       Presieve.ofArrows (Sum.elim U (fun _ : PUnit.{w + 1} => V))
         (fun i : Sum I PUnit.{w + 1} => match i with | .inl i => f i | .inr _ => g) ∈ J X
 
 private theorem finiteAdjoin_of_cover_of_adjoin {C : Type u} [Category.{v} C] [HasPullbacks C]
     (J : Pretopology C) (B : Set C)
     (cover_of_adjoin : ∀ {X : C} {I : Type w} (U : I → C) (f : ∀ i, U i ⟶ X),
-      Finite I → (∀ i, B (U i)) → Presieve.ofArrows U f ∈ J X →
-      ∀ (V : C) (g : V ⟶ X), B V →
+      Finite I → (∀ i, U i ∈ B) → Presieve.ofArrows U f ∈ J X →
+      ∀ (V : C) (g : V ⟶ X), V ∈ B →
         Presieve.ofArrows
           (fun i : Sum I PUnit ↦ match i with | Sum.inl i => U i | Sum.inr _ => V)
           (fun i : Sum I PUnit ↦ match i with | Sum.inl i => f i | Sum.inr _ => g) ∈ J X) :
@@ -614,14 +614,14 @@ private theorem finiteAdjoin_of_cover_of_adjoin {C : Type u} [Category.{v} C] [H
 private theorem finite_cover_sup {C : Type u} [Category.{v} C] [HasPullbacks C]
     (J : Pretopology C) (B : Set C) (hJ : FiniteAdjoin.{w} J B)
     {X : C} {I H : Type w} [Finite I] [Finite H]
-    (U : I → C) (f : ∀ i, U i ⟶ X) (hU : ∀ i, B (U i))
+    (U : I → C) (f : ∀ i, U i ⟶ X) (hU : ∀ i, U i ∈ B)
     (hf : Presieve.ofArrows U f ∈ J X)
-    (V : H → C) (g : ∀ i, V i ⟶ X) (hV : ∀ i, B (V i)) :
+    (V : H → C) (g : ∀ i, V i ⟶ X) (hV : ∀ i, V i ∈ B) :
     Presieve.ofArrows U f ⊔ Presieve.ofArrows V g ∈ J X := by
   classical
   let P := fun (s : Finset H) =>
     ∃ (A : Type w) (W : A → C) (a : ∀ i, W i ⟶ X),
-      Finite A ∧ (∀ i, B (W i)) ∧ Presieve.ofArrows W a ∈ J X ∧
+      Finite A ∧ (∀ i, W i ∈ B) ∧ Presieve.ofArrows W a ∈ J X ∧
       Presieve.ofArrows W a = Presieve.ofArrows U f ⊔
         Presieve.ofArrows (fun i : {i // i ∈ s} => V i) (fun i => g i)
   have hp : ∀ s, P s := by
@@ -638,7 +638,7 @@ private theorem finite_cover_sup {C : Type u} [Category.{v} C] [HasPullbacks C]
         rcases h with h | h
         · exact h
         · cases h with
-          | mk i => exact False.elim (Finset.notMem_empty _ i.2)
+          | mk i => exact False.elim (Finset.notMem_empty _ i.property)
     | @insert i s hi ih =>
       obtain ⟨A, W, a, hA, hW, ha, he⟩ := ih
       refine ⟨A ⊕ PUnit, Sum.elim W (fun _ => V i),
@@ -655,16 +655,16 @@ private theorem finite_cover_sup {C : Type u} [Category.{v} C] [HasPullbacks C]
   have heq : Presieve.ofArrows (fun i : {i // i ∈ (Finset.univ : Finset H)} => V i)
       (fun i => g i) = Presieve.ofArrows V g :=
     Presieve.ofArrows_comp_eq_of_surjective g
-      (show Function.Surjective (fun i : {i // i ∈ (Finset.univ : Finset H)} => i.1) from
+      (show Function.Surjective (fun i : {i // i ∈ (Finset.univ : Finset H)} => i.val) from
         fun i => ⟨⟨i, Finset.mem_univ _⟩, rfl⟩)
   rwa [heq] at ha
 
 private theorem finite_cover_mono {C : Type u} [Category.{v} C] [HasPullbacks C]
     (J : Pretopology C) (B : Set C) (hJ : FiniteAdjoin.{w} J B)
     {X : C} {I H : Type w} [Finite I] [Finite H]
-    (U : I → C) (f : ∀ i, U i ⟶ X) (hU : ∀ i, B (U i))
+    (U : I → C) (f : ∀ i, U i ⟶ X) (hU : ∀ i, U i ∈ B)
     (hf : Presieve.ofArrows U f ∈ J X)
-    (V : H → C) (g : ∀ i, V i ⟶ X) (hV : ∀ i, B (V i))
+    (V : H → C) (g : ∀ i, V i ⟶ X) (hV : ∀ i, V i ∈ B)
     (h : Presieve.ofArrows U f ≤ Presieve.ofArrows V g) :
     Presieve.ofArrows V g ∈ J X := by
   simpa only [sup_eq_right.mpr h] using finite_cover_sup J B hJ U f hU hf V g hV
@@ -674,7 +674,7 @@ private theorem finite_cover_of_iso_refinement
     (J : Pretopology C) (B : Set C) (hJ : FiniteAdjoin.{w} J B)
     {X : C} {I H : Type w} [Finite I] [Finite H]
     (U : I → C) (f : ∀ i, U i ⟶ X) (hf : Presieve.ofArrows U f ∈ J X)
-    (V : H → C) (g : ∀ i, V i ⟶ X) (hV : ∀ i, B (V i))
+    (V : H → C) (g : ∀ i, V i ⟶ X) (hV : ∀ i, V i ∈ B)
     (r : I → H) (e : ∀ i, U i ≅ V (r i)) (he : ∀ i, f i = (e i).hom ≫ g (r i)) :
     Presieve.ofArrows V g ∈ J X := by
   classical
@@ -741,24 +741,24 @@ private theorem covering_of_factorization
     {C : Type u} [Category.{v} C] [HasPullbacks C] {X : C}
     (J : Pretopology C) (B : Set C) (hJ : FiniteAdjoin.{w} J B)
     {T A Z : FormalCoproduct.{w} (Over X)} [Finite T.I] [Finite A.I]
-    (e : T ⟶ A) (d : A ⟶ Z) (hA : ∀ i, B (A.obj i).left)
+    (e : T ⟶ A) (d : A ⟶ Z) (hA : ∀ i, (A.obj i).left ∈ B)
     (he : ∀ i, IsIso (e.φ i)) (hq : IsCoveringOver J (e ≫ d)) :
     IsCoveringOver J d := by
   intro j
   let r : {i : T.I // (e ≫ d).f i = j} → {i : A.I // d.f i = j} :=
-    fun i => ⟨e.f i, i.2⟩
+    fun i => ⟨e.f i, i.property⟩
   let ei (i : {i : T.I // (e ≫ d).f i = j}) :
-      (T.obj i.1).left ≅ (A.obj (r i).1).left := by
-    have := he i.1
-    exact (Over.forget X).mapIso (asIso (e.φ i.1))
+      (T.obj i.val).left ≅ (A.obj (r i).val).left := by
+    have := he i.val
+    exact (Over.forget X).mapIso (asIso (e.φ i.val))
   exact finite_cover_of_iso_refinement J B hJ _ _ (hq j) _ _
-    (fun i => hA i.1) r ei (fun i => by simp [ei, r, Category.assoc])
+    (fun i => hA i.val) r ei (fun i => by simp [ei, r, Category.assoc])
 
 private theorem covering_postcomp_iso
     {C : Type u} [Category.{v} C] [HasPullbacks C] {X : C}
     (J : Pretopology C) (B : Set C) (hJ : FiniteAdjoin.{w} J B)
     {T A Z : FormalCoproduct.{w} (Over X)} [Finite T.I]
-    (q : T ⟶ A) (e : A ⟶ Z) [IsIso e] (hT : ∀ i, B (T.obj i).left)
+    (q : T ⟶ A) (e : A ⟶ Z) [IsIso e] (hT : ∀ i, (T.obj i).left ∈ B)
     (hq : IsCoveringOver J q) : IsCoveringOver J (q ≫ e) := by
   intro j
   let k := (inv e).f j
@@ -769,15 +769,15 @@ private theorem covering_postcomp_iso
   have hc := cover_postcomp_iso J _ _ (hq k) γ
   refine finite_cover_mono J B hJ
     (I := {i : T.I // q.f i = k}) (H := {i : T.I // (q ≫ e).f i = j})
-    _ _ (fun i => hT i.1) hc _ _ (fun i => hT i.1) ?_
+    _ _ (fun i => hT i.val) hc _ _ (fun i => hT i.val) ?_
   intro Y a ha
   obtain ⟨i⟩ := ha
-  let hi : (q ≫ e).f i.1 = j := (congrArg e.f i.2).trans hk
-  refine Presieve.ofArrows.mk' (⟨i.1, hi⟩ : {i // (q ≫ e).f i = j}) rfl ?_
+  let hi : (q ≫ e).f i.val = j := (congrArg e.f i.property).trans hk
+  refine Presieve.ofArrows.mk' (⟨i.val, hi⟩ : {i // (q ≫ e).f i = j}) rfl ?_
   dsimp [γ]
-  have h := congrArg (fun f => f.left) (eqToHom_naturality e.φ i.2)
+  have h := congrArg (fun f => f.left) (eqToHom_naturality e.φ i.property)
   simpa [Category.assoc] using congrArg
-    (fun f => (q.φ i.1).left ≫ f ≫ eqToHom (congrArg (fun k => (Z.obj k).left) hk)) h.symm
+    (fun f => (q.φ i.val).left ≫ f ≫ eqToHom (congrArg (fun k => (Z.obj k).left) hk)) h.symm
 
 /-- A morphism of simplicial objects that is an isomorphism on the `n`-truncation induces an
 isomorphism on the `n`-coskeleta. -/
@@ -795,8 +795,8 @@ private theorem matching_cover_transfer
     {K L : SimplicialObject (FormalCoproduct.{w} (Over X))} (f : K ⟶ L) (n : ℕ)
     [IsIso ((SimplicialObject.truncation n).map f)] [IsIso (f.app (op ⦋n + 1⦌))]
     [Finite (K.obj (op ⦋n + 1⦌)).I] [Finite (L.obj (op ⦋n + 1⦌)).I]
-    (hK : ∀ i, B ((K.obj (op ⦋n + 1⦌)).obj i).left)
-    (hL : ∀ i, B ((L.obj (op ⦋n + 1⦌)).obj i).left)
+    (hK : ∀ i, ((K.obj (op ⦋n + 1⦌)).obj i).left ∈ B)
+    (hL : ∀ i, ((L.obj (op ⦋n + 1⦌)).obj i).left ∈ B)
     (h : IsCoveringOver J
       (((SimplicialObject.coskAdj n).unit.app K).app (op ⦋n + 1⦌))) :
     IsCoveringOver J
@@ -813,12 +813,12 @@ private theorem exists_finite_covering_extension
     {C : Type u} [Category.{v} C] [HasPullbacks C] {X : C}
     (J : Pretopology C) (B : Set C) (hJ : FiniteAdjoin.{w} J B)
     (hcover : ∀ Y : C, ∃ (I : Type w) (U : I → C) (f : ∀ i, U i ⟶ Y),
-      Finite I ∧ (∀ i, B (U i)) ∧ Presieve.ofArrows U f ∈ J Y)
+      Finite I ∧ (∀ i, U i ∈ B) ∧ Presieve.ofArrows U f ∈ J Y)
     (K : SimplicialObject (FormalCoproduct.{w} (Over X))) (n : ℕ)
-    (hK : ∀ a, Finite (K.obj a).I ∧ ∀ i, B ((K.obj a).obj i).left) :
+    (hK : ∀ a, Finite (K.obj a).I ∧ ∀ i, ((K.obj a).obj i).left ∈ B) :
     ∃ (L : SimplicialObject (FormalCoproduct.{w} (Over X))) (f : K ⟶ L),
       IsIso ((SimplicialObject.truncation n).map f) ∧
-      (∀ a, Finite (L.obj a).I ∧ ∀ i, B ((L.obj a).obj i).left) ∧
+      (∀ a, Finite (L.obj a).I ∧ ∀ i, ((L.obj a).obj i).left ∈ B) ∧
       IsCoveringOver J
         (((SimplicialObject.coskAdj n).unit.app L).app (op ⦋n + 1⦌)) := by
   let : HasFiniteLimits (Over X) := hasFiniteLimits_of_hasTerminal_and_pullbacks
@@ -826,7 +826,7 @@ private theorem exists_finite_covering_extension
   obtain ⟨T, q, hT, hBT, hq⟩ := exists_finite_cover_formalCoproduct J B hcover
     (((SimplicialObject.cosk n).obj K).obj (op ⦋n + 1⦌))
   obtain ⟨L, f, d, e, hf, hfd, hed, _, he, hL⟩ :=
-    exists_finite_matching_extension K {A | B A.left} n hK T hBT q
+    exists_finite_matching_extension K {A | A.left ∈ B} n hK T hBT q
   have hLf := (hL (op ⦋n + 1⦌)).1
   have hd : IsCoveringOver J (d.app (op ⦋n + 1⦌)) :=
     covering_of_factorization J B hJ e _ (hL _).2 he (hed.symm ▸ hq)
@@ -842,7 +842,7 @@ private theorem initial_cover
     {C : Type u} [Category.{v} C] [HasPullbacks C] {X : C}
     (J : Pretopology C) (B : Set C) (hJ : FiniteAdjoin.{w} J B)
     {I : Type w} [Finite I] (U : I → C) (f : ∀ i, U i ⟶ X)
-    (hU : ∀ i, B (U i)) (hf : Presieve.ofArrows U f ∈ J X) :
+    (hU : ∀ i, U i ∈ B) (hf : Presieve.ofArrows U f ∈ J X) :
     IsCoveringOver J
       (terminal.from (⟨I, fun i => Over.mk (f i)⟩ : FormalCoproduct.{w} (Over X))) := by
   let A : FormalCoproduct.{w} (Over X) := ⟨I, fun i => Over.mk (f i)⟩
@@ -856,17 +856,17 @@ private theorem initial_cover
     have : Subsingleton Z.I := inferInstanceAs (Subsingleton PUnit)
     intro j
     have heq : Presieve.ofArrows
-        (fun i : {i : I // q.f i = j} => U i.1)
-        (fun i => f i.1) = Presieve.ofArrows U f :=
+        (fun i : {i : I // q.f i = j} => U i.val)
+        (fun i => f i.val) = Presieve.ofArrows U f :=
       Presieve.ofArrows_comp_eq_of_surjective f (fun i => ⟨⟨i, Subsingleton.elim _ _⟩, rfl⟩)
-    have hgoal : Presieve.ofArrows (fun i : {i : I // q.f i = j} => U i.1)
-        (fun i => f i.1) ∈ J X := by rwa [heq]
+    have hgoal : Presieve.ofArrows (fun i : {i : I // q.f i = j} => U i.val)
+        (fun i => f i.val) ∈ J X := by rwa [heq]
     -- The transport along `i.2` is a transport between definitionally equal objects, so it is
     -- the identity; the displayed family of arrows is therefore the given one.
     have harrow : (fun i : {i : A.I // q.f i = j} =>
-          (q.φ i.1).left ≫ eqToHom (congrArg (fun k => (Z.obj k).left) i.2)) =
-        fun i : {i : A.I // q.f i = j} => f i.1 :=
-      funext fun i => Category.comp_id ((q.φ i.1).left)
+          (q.φ i.val).left ≫ eqToHom (congrArg (fun k => (Z.obj k).left) i.property)) =
+        fun i : {i : A.I // q.f i = j} => f i.val :=
+      funext fun i => Category.comp_id ((q.φ i.val).left)
     rw [harrow]
     exact hgoal
   let e := (FormalCoproduct.isTerminalIncl (Over.mk (𝟙 X)) Over.mkIdTerminal).uniqueUpToIso
@@ -891,17 +891,17 @@ theorem exists_finite_hypercovering
     {C : Type u} [Category.{v} C] [HasPullbacks C] (J : Pretopology C) (B : Set C)
     (exists_finite_cover : ∀ X : C,
       ∃ (I : Type w) (U : I → C) (f : ∀ i, U i ⟶ X),
-        Finite I ∧ (∀ i, B (U i)) ∧ Presieve.ofArrows U f ∈ J X)
+        Finite I ∧ (∀ i, U i ∈ B) ∧ Presieve.ofArrows U f ∈ J X)
     (cover_of_adjoin : ∀ {X : C} {I : Type w} (U : I → C) (f : ∀ i, U i ⟶ X),
-      Finite I → (∀ i, B (U i)) → Presieve.ofArrows U f ∈ J X →
-      ∀ (V : C) (g : V ⟶ X), B V →
+      Finite I → (∀ i, U i ∈ B) → Presieve.ofArrows U f ∈ J X →
+      ∀ (V : C) (g : V ⟶ X), V ∈ B →
         Presieve.ofArrows
           (fun i : Sum I PUnit ↦ match i with | Sum.inl i => U i | Sum.inr _ => V)
           (fun i : Sum I PUnit ↦ match i with | Sum.inl i => f i | Sum.inr _ => g) ∈ J X) :
     ∀ X : C, ∃ K : SimplicialObject (FormalCoproduct.{w} (Over X)),
       IsHypercovering J K ∧
         ∀ n : ℕ, Finite (K.obj (Opposite.op ⦋n⦌)).I ∧
-          ∀ i, B ((K.obj (Opposite.op ⦋n⦌)).obj i).left := by
+          ∀ i, ((K.obj (Opposite.op ⦋n⦌)).obj i).left ∈ B := by
   classical
   have hadjoin : FiniteAdjoin.{w} J B := finiteAdjoin_of_cover_of_adjoin J B cover_of_adjoin
   intro X
@@ -909,21 +909,21 @@ theorem exists_finite_hypercovering
   obtain ⟨I, U, f, hI, hB, hJ⟩ := exists_finite_cover X
   let T : FormalCoproduct.{w} (Over X) := ⟨I, fun i => Over.mk (f i)⟩
   let Good := fun K : SimplicialObject (FormalCoproduct.{w} (Over X)) =>
-    ∀ a, Finite (K.obj a).I ∧ ∀ i, B ((K.obj a).obj i).left
+    ∀ a, Finite (K.obj a).I ∧ ∀ i, ((K.obj a).obj i).left ∈ B
   have hs : ∀ n (K : {K // Good K}),
-      ∃ (L : {K // Good K}) (f : K.1 ⟶ L.1),
+      ∃ (L : {K // Good K}) (f : K.val ⟶ L.val),
         IsIso ((SimplicialObject.truncation n).map f) ∧
         IsCoveringOver J
-          (((SimplicialObject.coskAdj n).unit.app L.1).app (op ⦋n + 1⦌)) := fun n K =>
+          (((SimplicialObject.coskAdj n).unit.app L.val).app (op ⦋n + 1⦌)) := fun n K =>
     let ⟨L, f, hf, hL, hc⟩ :=
-      exists_finite_covering_extension J B hadjoin exists_finite_cover K.1 n K.2
+      exists_finite_covering_extension J B hadjoin exists_finite_cover K.val n K.property
     ⟨⟨L, hL⟩, f, hf, hc⟩
   choose next incl htr hcov using hs
   let seq : ℕ → {K // Good K} :=
     Nat.rec ⟨(SimplicialObject.const _).obj T, fun _ => ⟨hI, hB⟩⟩ (fun n K => next n K)
   let F : ℕ ⥤ SimplicialObject (FormalCoproduct.{w} (Over X)) :=
     Functor.ofSequence (fun n => incl n (seq n))
-  have hGoodF (n : ℕ) : Good (F.obj n) := (seq n).2
+  have hGoodF (n : ℕ) : Good (F.obj n) := (seq n).property
   have hF : ∀ n, IsIso ((SimplicialObject.truncation n).map
       (F.map (homOfLE (Nat.le_succ n)))) := by
     intro n
@@ -934,7 +934,7 @@ theorem exists_finite_hypercovering
   have hK : Good K := by
     intro a
     rw [hobj a]
-    exact (seq a.unop.len).2 a
+    exact (seq a.unop.len).property a
   refine ⟨K, ⟨?_, ?_⟩, fun n => hK _⟩
   · have := (hK (op ⦋0⦌)).1
     have := (hGoodF 0 (op ⦋0⦌)).1
@@ -953,7 +953,7 @@ theorem exists_finite_hypercovering
     have := (hGoodF (n + 1) (op ⦋n + 1⦌)).1
     have := (hK (op ⦋n + 1⦌)).1
     exact matching_cover_transfer J B hadjoin (ι (n + 1)) n
-      ((seq (n + 1)).2 _).2 (hK _).2 (hcov n (seq n))
+      ((seq (n + 1)).property _).2 (hK _).2 (hcov n (seq n))
 
 
 end Stacks.CategoryTheory.Hypercovering

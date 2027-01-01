@@ -186,8 +186,8 @@ restriction of the unit to `V`, read over `U`, *is* the unit read over `Φ U`
 (`AlgebraicGeometry.Space.etaleModulePullback_map_val_app`); so this is
 `AlgebraicGeometry.Space.injective_map_unit_val_app` for the adjunction of Stacks 03LU. -/
 theorem injective_etaleModulePullbackAdjunction_unit_val_app (j : V ⟶ X)
-    (hj : IsEtale B S hS j.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (U : SmallEtale B S hS V.1) :
+    (hj : IsEtale B S hS j.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (U : SmallEtale B S hS V.obj) :
     Function.Injective
       (((etaleModulePullbackAdjunction B S hS j hj).unit.app F).val.app
         (op ((smallEtalePostcomp B S hS j hj).obj U))) :=
@@ -203,10 +203,10 @@ This is the input that identifies the kernel of the unit with the supported sect
 Stacks 0859 when `j` is the inclusion of the open subspace with point set the complement of a
 closed subset. -/
 theorem restrict_eq_zero_of_etaleModulePullbackAdjunction_unit_eq_zero (j : V ⟶ X)
-    (hj : IsEtale B S hS j.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (W : SmallEtale B S hS X.1) (s : F.val.obj (op W))
+    (hj : IsEtale B S hS j.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (W : SmallEtale B S hS X.obj) (s : F.val.obj (op W))
     (hs : ((etaleModulePullbackAdjunction B S hS j hj).unit.app F).val.app (op W) s = 0)
-    (U : SmallEtale B S hS V.1) (m : (smallEtalePostcomp B S hS j hj).obj U ⟶ W) :
+    (U : SmallEtale B S hS V.obj) (m : (smallEtalePostcomp B S hS j hj).obj U ⟶ W) :
     F.val.map m.op s = 0 :=
   eq_zero_of_unit_val_app_eq_zero_of_injective (etaleModulePullbackAdjunction B S hS j hj) F
     (injective_etaleModulePullbackAdjunction_unit_val_app j hj F U) m.op s hs

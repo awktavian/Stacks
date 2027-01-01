@@ -371,16 +371,16 @@ variable {Y : Scheme.{u}}
 
 /-- Triviality of `Pic(Y)` is exactly triviality of every invertible `𝒪_Y`-module. -/
 theorem isTrivial_of_subsingleton
-    (hPic : Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.2))
-    (L : Y.Modules) (hL : IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
-    IsTrivial Y.presheaf Y.ringCatSheaf.2 L :=
-  (picardClass_eq_zero_iff Y.presheaf Y.ringCatSheaf.2 L hL).1 (Subsingleton.elim _ _)
+    (hPic : Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.property))
+    (L : Y.Modules) (hL : IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
+    IsTrivial Y.presheaf Y.ringCatSheaf.property L :=
+  (picardClass_eq_zero_iff Y.presheaf Y.ringCatSheaf.property L hL).1 (Subsingleton.elim _ _)
 
 /-- **Triviality of the Picard group transports along an isomorphism of schemes.** -/
 theorem subsingleton_of_iso {X : Scheme.{u}} (e : X ≅ Y)
-    (hX : Subsingleton (PicardGroup X.presheaf X.ringCatSheaf.2)) :
-    Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.2) := by
-  refine subsingleton_picardGroup Y.presheaf Y.ringCatSheaf.2 fun L hL => ?_
+    (hX : Subsingleton (PicardGroup X.presheaf X.ringCatSheaf.property)) :
+    Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.property) := by
+  refine subsingleton_picardGroup Y.presheaf Y.ringCatSheaf.property fun L hL => ?_
   have := hL
   obtain ⟨φ⟩ := isTrivial_of_subsingleton hX ((Scheme.Modules.pullback e.hom).obj L)
     (Stacks.Modules.isInvertible_pullback e.hom L)
@@ -395,7 +395,7 @@ localized-site spelling that `Stacks.SheafOfModules.exists_bijective_smul_of_ove
 consumes. -/
 noncomputable def overIsoUnitOfSubsingleton (L : Y.Modules)
     [IsInvertible Y.presheaf (structureSheafRing Y.toRingedSpace).property L] (T : Y.Opens)
-    (hPic : Subsingleton (PicardGroup T.toScheme.presheaf T.toScheme.ringCatSheaf.2)) :
+    (hPic : Subsingleton (PicardGroup T.toScheme.presheaf T.toScheme.ringCatSheaf.property)) :
     L.over T ≅ SheafOfModules.unit (Y.ringCatSheaf.over T) :=
   Stacks.Modules.overIsoUnitOfRestrictIsoUnit L T
     ((Scheme.Modules.restrictFunctorIsoPullback T.ι).app L ≪≫
@@ -404,8 +404,8 @@ noncomputable def overIsoUnitOfSubsingleton (L : Y.Modules)
 
 /-- The Picard group of the empty scheme is trivial. -/
 theorem subsingleton_of_isEmpty (hY : IsEmpty Y) :
-    Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.2) := by
-  refine subsingleton_picardGroup Y.presheaf Y.ringCatSheaf.2 fun L _ => ?_
+    Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.property) := by
+  refine subsingleton_picardGroup Y.presheaf Y.ringCatSheaf.property fun L _ => ?_
   refine nonempty_iso_unit_of_bijective_smul_on_cover (X := Y.toRingedSpace) L
     (PresheafOfModules.sectionsMk (fun _ => 0) (fun _ _ _ => map_zero _))
     (fun _ : Y => (⊥ : Y.Opens)) ?_ fun i => hY.elim i
@@ -448,9 +448,9 @@ extension hypothesis. -/
 theorem subsingleton_of_functions (W : Y.Opens)
     (h : ∀ V : Y.Opens, Function.Bijective
       (Y.presheaf.map (homOfLE (W.ι.image_preimage_le V)).op).hom)
-    (hPic : Subsingleton (PicardGroup W.toScheme.presheaf W.toScheme.ringCatSheaf.2)) :
-    Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.2) := by
-  refine subsingleton_picardGroup Y.presheaf Y.ringCatSheaf.2 fun L hL => ?_
+    (hPic : Subsingleton (PicardGroup W.toScheme.presheaf W.toScheme.ringCatSheaf.property)) :
+    Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.property) := by
+  refine subsingleton_picardGroup Y.presheaf Y.ringCatSheaf.property fun L hL => ?_
   have hL' : IsInvertible Y.presheaf (structureSheafRing Y.toRingedSpace).property L := hL
   have hE : IsInvertible Y.presheaf (structureSheafRing Y.toRingedSpace).property
       (SheafOfModules.unit Y.ringCatSheaf : Y.Modules) := isInvertible_unit _ _
@@ -469,15 +469,15 @@ theorem subsingleton_of_functions (W : Y.Opens)
 /-- **Triviality of the Picard group from a two-open cover by opens with trivial Picard group**,
 provided every unit on the intersection splits as a product of units on the two opens. -/
 theorem subsingleton_of_two_opens (V W : Y.Opens) (hcover : V ⊔ W = ⊤)
-    (hV : Subsingleton (PicardGroup V.toScheme.presheaf V.toScheme.ringCatSheaf.2))
-    (hW : Subsingleton (PicardGroup W.toScheme.presheaf W.toScheme.ringCatSheaf.2))
+    (hV : Subsingleton (PicardGroup V.toScheme.presheaf V.toScheme.ringCatSheaf.property))
+    (hW : Subsingleton (PicardGroup W.toScheme.presheaf W.toScheme.ringCatSheaf.property))
     (hsplit : ∀ w : (Y.presheaf.obj (op (V ⊓ W)))ˣ,
       ∃ (u : (Y.presheaf.obj (op V))ˣ) (v : (Y.presheaf.obj (op W))ˣ),
         Y.presheaf.map (homOfLE (inf_le_left : V ⊓ W ≤ V)).op (u : Y.presheaf.obj (op V)) *
             Y.presheaf.map (homOfLE (inf_le_right : V ⊓ W ≤ W)).op (v : Y.presheaf.obj (op W))
           = (w : Y.presheaf.obj (op (V ⊓ W)))) :
-    Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.2) := by
-  refine subsingleton_picardGroup Y.presheaf Y.ringCatSheaf.2 fun L hL => ?_
+    Subsingleton (PicardGroup Y.presheaf Y.ringCatSheaf.property) := by
+  refine subsingleton_picardGroup Y.presheaf Y.ringCatSheaf.property fun L hL => ?_
   have hL' : IsInvertible Y.presheaf (structureSheafRing Y.toRingedSpace).property L := hL
   obtain ⟨a, ha⟩ := exists_bijective_smul_of_over_iso_unit (X := Y.toRingedSpace) L V
     (overIsoUnitOfSubsingleton L V hV)

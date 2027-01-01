@@ -57,10 +57,6 @@ universe u w
 
 namespace Stacks.AlgebraicGeometry.TwistFlatness
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
@@ -79,24 +75,24 @@ with `deg f = deg g + d`. -/
 theorem isInvertible_twistingSheaf_of_ratioLocus_eq_top (d : ℕ)
     (h : ProjShared.ratioLocus 𝒜 d = ⊤) (n : ℤ) :
     Stacks.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒜).presheaf
-      (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.2 (twistingSheaf 𝒜 ((d : ℤ) * n)) := by
+      (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.property (twistingSheaf 𝒜 ((d : ℤ) * n)) := by
   have hY : (⨆ i, GoodOpenClose.ratioOpen 𝒜 d i) = ⊤ := (iSup_ratioOpen 𝒜 d).trans h
   refine (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-    (AlgebraicGeometry.Proj 𝒜).presheaf (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.2
+    (AlgebraicGeometry.Proj 𝒜).presheaf (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.property
     (twistingSheaf 𝒜 ((d : ℤ) * n))).mpr ?_
   exact Stacks.SheafDescent.isInvertible_of_trivialization
-    (AlgebraicGeometry.Proj 𝒜).presheaf (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.2
+    (AlgebraicGeometry.Proj 𝒜).presheaf (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.property
     (twistingSheaf 𝒜 ((d : ℤ) * n))
     ((Opens.coversTop_iff _ (GoodOpenClose.ratioOpen 𝒜 d)).mpr
       (TopologicalSpace.IsOpenCover.mk hY))
-    fun i => GoodOpenClose.ratioTriv 𝒜 i.2.1.2 i.2.2.2 (mul_comm (n : ℤ) (d : ℤ))
+    fun i => GoodOpenClose.ratioTriv 𝒜 i.2.1.property i.2.2.property (mul_comm (n : ℤ) (d : ℤ))
 
 /-- **The twisting sheaf `𝒪(dn)` is invertible on all of `Proj 𝒜`** when `Proj 𝒜` itself carries
 a finite cover by standard opens of one common degree `d`. -/
 theorem isInvertible_twistingSheaf_of_commonDegreeCover
     (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒜 ⊤) (n : ℤ) :
     Stacks.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒜).presheaf
-      (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.2
+      (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.property
       (twistingSheaf 𝒜 ((C.degree : ℤ) * n)) :=
   isInvertible_twistingSheaf_of_ratioLocus_eq_top 𝒜 C.degree
     (top_le_iff.mp (((GoodOpenClose.whereInvertible_eq_ratioLocus 𝒜 C.degree) ▸
@@ -108,7 +104,7 @@ its degree-zero part. -/
 theorem isInvertible_twistingSheaf_of_adjoin_degree_one
     (hgen : Algebra.adjoin (𝒜 0) (Set.range fun f : 𝒜 1 => (f : S)) = ⊤) (n : ℤ) :
     Stacks.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒜).presheaf
-      (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.2 (twistingSheaf 𝒜 n) := by
+      (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.property (twistingSheaf 𝒜 n) := by
   simpa using isInvertible_twistingSheaf_of_ratioLocus_eq_top 𝒜 1
     (ProjShared.ratioLocus_eq_top_of_adjoin_degree_one 𝒜 hgen 1) n
 

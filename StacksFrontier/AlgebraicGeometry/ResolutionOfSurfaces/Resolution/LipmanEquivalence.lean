@@ -156,7 +156,7 @@ theorem exists_resolution_of_hasResolutionByNormalizedBlowUps (Y : Scheme.{u}) [
 private theorem genericPoint_mem_of_nonempty {Y : Scheme.{u}} [IsIntegral Y] (U : Y.Opens)
     (hU : Nonempty U) : genericPoint Y ∈ U := by
   obtain ⟨y⟩ := hU
-  exact (genericPoint_specializes y.1).mem_open U.isOpen y.2
+  exact (genericPoint_specializes y.val).mem_open U.isOpen y.property
 
 /-- A separated birational morphism locally of finite type between integral schemes is an
 isomorphism over a nonempty open subset of its target. -/
@@ -243,10 +243,10 @@ private theorem exists_isAlteration_lift_normalization (Y : Scheme.{u}) [IsInteg
   have : IsNormal X := isNormal_of_isRegular X hreg
   have hgen : f (genericPoint X) = genericPoint Y :=
     ((tfae_isDominant_of_isIntegral f).out 1 2).mp hf.2.1
-  have hgeneric : ∀ η : genericPoints X, f η.1 ∈ genericPoints Y := by
+  have hgeneric : ∀ η : genericPoints X, f η.val ∈ genericPoints Y := by
     intro η
-    have hη : η.1 = genericPoint X := by
-      simpa [genericPoints_eq_singleton] using η.2
+    have hη : η.val = genericPoint X := by
+      simpa [genericPoints_eq_singleton] using η.property
     rw [hη, hgen, genericPoints_eq_singleton]
     exact Set.mem_singleton _
   obtain ⟨g, hg, -⟩ := Scheme.existsUnique_lift_normalization hY f hgeneric
@@ -273,7 +273,7 @@ private theorem exists_isAlteration_lift_normalization (Y : Scheme.{u}) [IsInteg
   rw [morphismRestrict_comp] at hfinComp
   refine ⟨g, hgν, inferInstance, hdom, inferInstance, ν ⁻¹ᵁ U,
     ⟨⟨genericPoint (Y.normalizationScheme hY), ?_⟩⟩, IsFinite.comp_iff.mp hfinComp⟩
-  show ν (genericPoint (Y.normalizationScheme hY)) ∈ U
+  change ν (genericPoint (Y.normalizationScheme hY)) ∈ U
   rw [hνgen]
   exact hηU
 
@@ -444,7 +444,7 @@ private theorem isAlteration_pullback_fromSpecStalk {X Y : Scheme.{u}} [IsIntegr
     rw [Scheme.range_fromSpecStalk]
     exact genericPoint_specializes y
   refine ⟨i ⁻¹ᵁ U, ⟨⟨η, ?_⟩⟩, isFinite_morphismRestrict_pullback_snd f i U hfinite⟩
-  show i η ∈ U
+  change i η ∈ U
   rwa [hη]
 
 /-- **The local rings of a normal scheme with an alteration by a regular scheme have normal

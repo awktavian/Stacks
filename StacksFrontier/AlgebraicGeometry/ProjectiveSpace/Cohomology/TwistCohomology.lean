@@ -56,10 +56,11 @@ localization `R[T₀, …, Tₙ][1/f]`, by
 ## What is not done
 
 The passage from the Čech cohomology of the standard cover to the sheaf cohomology of `ℙⁿ_R` —
-[Stacks, Tag 01XD] together with [Stacks, Tags 01FJ and 01FM], all three available in the library — and the
-identification of the terms of the geometric Čech complex with the graded pieces of the algebraic
-one via [Stacks, Tag 01M6], are not performed here, so no `@[stacks 01XT]` attribute is attached.
-What this file supplies is the graded vanishing statement that the comparison would transport.
+[Stacks, Tag 01XD] together with [Stacks, Tags 01FJ and 01FM], all three available in the library —
+and the identification of the terms of the geometric Čech complex with the graded pieces of the
+algebraic one via [Stacks, Tag 01M6], are not performed here, so no `@[stacks 01XT]` attribute is
+attached. What this file supplies is the graded vanishing statement that the comparison would
+transport.
 
 ## References
 
@@ -127,7 +128,7 @@ theorem mem_gradedCechTerm_iff_mem_twistSections (R : Type u) [CommRing R] (n : 
     z ∈ Cech.gradedCechTerm (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
         (integerGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R))
         (MvPolynomial.X : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R) e p ↔
-      ∀ s : {s : Finset (Fin (n + 1)) // s.card = p}, z s ∈ twistSections R n e s.1 :=
+      ∀ s : {s : Finset (Fin (n + 1)) // s.card = p}, z s ∈ twistSections R n e s.val :=
   Iff.rfl
 
 /-- **The Čech sign at the top of the standard cover is the alternating sign.** The charts just

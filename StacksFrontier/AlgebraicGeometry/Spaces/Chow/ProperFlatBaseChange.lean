@@ -289,7 +289,7 @@ theorem finite_cycleSupport_mem_closureImage (sX : X ⟶ D.space) (hX : D.IsGood
   refine hVfin.subset ?_
   rintro Z ⟨hZne, hZmem⟩
   refine ⟨ξ, ?_, mem_of_mem_nhds hV⟩
-  show ξ ∈ closure (pointsMap D.site D.base D.base_mem X f '' cycleSupportFamily D α Z)
+  change ξ ∈ closure (pointsMap D.site D.base D.base_mem X f '' cycleSupportFamily D α Z)
   rw [closure_image_cycleSupportFamily D sY hY f α hZne]
   exact hZmem
 
@@ -470,7 +470,7 @@ private theorem finite_preimageSupport_closureImage
     (T' : IntegralClosedSubspace D.site D.base D.base_mem Y') :
     {T : IntegralClosedSubspace D.site D.base D.base_mem X' |
       ∃ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-        (α.1 Z ≠ 0 ∧ pointsMap D.site D.base D.base_mem Y' g
+        (α.val Z ≠ 0 ∧ pointsMap D.site D.base D.base_mem Y' g
             (T'.ambientGenericPoint D.site D.base D.base_mem) ∈
           subspacePointSet D.site D.base D.base_mem Y
             (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
@@ -484,9 +484,9 @@ private theorem finite_preimageSupport_closureImage
           IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY'.1
             (D.isDecentSpace_of_isGood sY' hY') f' T = T'}.Finite := fun Z =>
     finite_properCycleFibre D sX' hX' sY' hY' hf'base hf'qc
-      (flatPullbackIntegralCycle D sX' hX' sX hX g' hg'base r hg'flat hg'r Z).1
-      (flatPullbackIntegralCycle D sX' hX' sX hX g' hg'base r hg'flat hg'r Z).2.1 T'
-  refine ((finite_cycleSupport_mem_closureImage D sX hX sY hY hfbase hfqc α.1 α.2.1
+      (flatPullbackIntegralCycle D sX' hX' sX hX g' hg'base r hg'flat hg'r Z).val
+      (flatPullbackIntegralCycle D sX' hX' sX hX g' hg'base r hg'flat hg'r Z).property.1 T'
+  refine ((finite_cycleSupport_mem_closureImage D sX hX sY hY hfbase hfqc α.val α.property.1
     (pointsMap D.site D.base D.base_mem Y' g
       (T'.ambientGenericPoint D.site D.base D.base_mem))).biUnion fun Z _ => hinner Z).subset ?_
   rintro T ⟨Z, hZA, hm, hT⟩
@@ -539,36 +539,37 @@ theorem flatPullback_properPushforward (sq : IsPullback g' f' f g)
     pointsMap D.site D.base D.base_mem Y' g
       (T'.ambientGenericPoint D.site D.base D.base_mem) with hξ
   have hL : (flatPullbackMap D sY' hY' sY hY g hgbase r hgflat hgr k n hkn
-        (properCyclePushforward D sX hX sY hY hfbase hfproper.2.1.2 k α)).1 T' =
+        (properCyclePushforward D sX hX sY hY hfbase hfproper.2.1.2 k α)).val T' =
       ∑ᶠ Z' : IntegralClosedSubspace D.site D.base D.base_mem Y,
         ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-          α.1 Z * properCycleMult D sX hX sY hY f Z Z' *
+          α.val Z * properCycleMult D sX hX sY hY f Z Z' *
             flatPullbackMult D sY' hY' sY hY g hgbase r hgflat hgr Z' T' := by
     rw [flatPullbackMap_apply]
     exact finsum_congr fun Z' => by
       rw [properPushforward_apply D sX hX sY hY hfbase hfproper.2.1.2 k α Z', finsum_mul]
   have hR : (properCyclePushforward D sX' hX' sY' hY' hf'base hf'qc n
-        (flatPullbackMap D sX' hX' sX hX g' hg'base r hg'flat hg'r k n hkn α)).1 T' =
+        (flatPullbackMap D sX' hX' sX hX g' hg'base r hg'flat hg'r k n hkn α)).val T' =
       ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem X',
         ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-          α.1 Z * flatPullbackMult D sX' hX' sX hX g' hg'base r hg'flat hg'r Z T *
+          α.val Z * flatPullbackMult D sX' hX' sX hX g' hg'base r hg'flat hg'r Z T *
             properCycleMult D sX' hX' sY' hY' f' T T' := by
     rw [properPushforward_apply]
     exact finsum_congr fun T => by rw [flatPullbackMap_apply, finsum_mul]
   set S : Set (IntegralClosedSubspace D.site D.base D.base_mem X) :=
-    {Z | α.1 Z ≠ 0 ∧ ξ ∈ subspacePointSet D.site D.base D.base_mem Y
+    {Z | α.val Z ≠ 0 ∧ ξ ∈ subspacePointSet D.site D.base D.base_mem Y
       (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
         (D.isDecentSpace_of_isGood sY hY) f Z).subspace}
-  have hfin := finite_cycleSupport_mem_closureImage D sX hX sY hY hfbase hfproper.2.1.2 α.1 α.2.1 ξ
+  have hfin :=
+    finite_cycleSupport_mem_closureImage D sX hX sY hY hfbase hfproper.2.1.2 α.val α.property.1 ξ
   have hvanL : ∀ (Z' : IntegralClosedSubspace D.site D.base D.base_mem Y)
       (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      α.1 Z * properCycleMult D sX hX sY hY f Z Z' *
+      α.val Z * properCycleMult D sX hX sY hY f Z Z' *
           flatPullbackMult D sY' hY' sY hY g hgbase r hgflat hgr Z' T' ≠ 0 →
       Z' ∈ (fun Z : IntegralClosedSubspace D.site D.base D.base_mem X =>
             IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
               (D.isDecentSpace_of_isGood sY hY) f Z) '' S ∧ Z ∈ S := by
     intro Z' Z hne
-    have hαZ : α.1 Z ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hne)
+    have hαZ : α.val Z ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hne)
     have him : IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
         (D.isDecentSpace_of_isGood sY hY) f Z = Z' :=
       ((properCycleMult_ne_zero_iff D sX hX sY hY f Z Z').1
@@ -580,7 +581,7 @@ theorem flatPullback_properPushforward (sq : IsPullback g' f' f g)
     exact ⟨⟨Z, hZS, him⟩, hZS⟩
   have hvanR : ∀ (T : IntegralClosedSubspace D.site D.base D.base_mem X')
       (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      α.1 Z * flatPullbackMult D sX' hX' sX hX g' hg'base r hg'flat hg'r Z T *
+      α.val Z * flatPullbackMult D sX' hX' sX hX g' hg'base r hg'flat hg'r Z T *
           properCycleMult D sX' hX' sY' hY' f' T T' ≠ 0 →
       T ∈ {T : IntegralClosedSubspace D.site D.base D.base_mem X' |
           ∃ Z ∈ S, flatPullbackMult D sX' hX' sX hX g' hg'base r hg'flat hg'r Z T ≠ 0 ∧
@@ -604,9 +605,9 @@ theorem flatPullback_properPushforward (sq : IsPullback g' f' f g)
         r hg'flat hg'r hfproper.2.1.2 hf'qc k α T')
       hfin hvanR]
   refine finsum_congr fun Z => ?_
-  rw [finsum_congr fun Z' => mul_assoc (α.1 Z) (properCycleMult D sX hX sY hY f Z Z')
+  rw [finsum_congr fun Z' => mul_assoc (α.val Z) (properCycleMult D sX hX sY hY f Z Z')
       (flatPullbackMult D sY' hY' sY hY g hgbase r hgflat hgr Z' T'),
-    ← mul_finsum, finsum_congr fun T => mul_assoc (α.1 Z)
+    ← mul_finsum, finsum_congr fun T => mul_assoc (α.val Z)
       (flatPullbackMult D sX' hX' sX hX g' hg'base r hg'flat hg'r Z T)
       (properCycleMult D sX' hX' sY' hY' f' T T'),
     ← mul_finsum,

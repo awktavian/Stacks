@@ -47,6 +47,9 @@ statements below therefore carry no hypothesis of that kind.
 * [Stacks Project, Tag 0D9T](https://stacks.math.columbia.edu/tag/0D9T)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

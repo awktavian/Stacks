@@ -48,7 +48,7 @@ variable {𝒮 : Type u₁} [Category.{v₁} 𝒮] {𝒳 : Type u₂} [Category.
 /-- The chosen-pullback functor `𝒮/U ⥤ 𝒳` attached to an object of the fibre over `U`. -/
 noncomputable def pullbackSliceFunctor (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {U : 𝒮} (x : p.Fiber U) :
     Over U ⥤ 𝒳 where
-  obj g := (pullbackFiber p x g.hom).1
+  obj g := (pullbackFiber p x g.hom).val
   map h := pullbackFiberMap p x h
   map_id g := pullbackFiberMap_id p x g
   map_comp h₁ h₂ := (pullbackFiberMap_comp p x h₁ h₂).symm
@@ -57,7 +57,7 @@ noncomputable def pullbackSliceFunctor (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {U : �
 forgetful functor `Over.forget U`. -/
 lemma pullbackSliceFunctor_comp (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {U : 𝒮} (x : p.Fiber U) :
     pullbackSliceFunctor p x ⋙ p = Over.forget U :=
-  CategoryTheory.Functor.ext (fun g => (pullbackFiber p x g.hom).2)
+  CategoryTheory.Functor.ext (fun g => (pullbackFiber p x g.hom).property)
     (fun _ _ h => IsHomLift.fac' p h.left (pullbackFiberMap p x h))
 
 section Comparison
@@ -84,26 +84,26 @@ noncomputable def vertHomPresheafIsoIsomPresheaf (hp : p.IsFiberedInGroupoids) :
       (Over.iteratedSliceBackward U).op ⋙ p.isomPresheaf x y :=
   NatIso.ofComponents
     (fun a => Equiv.toIso
-      { toFun := fun φ => ⟨⟨φ.1, φ.2⟩,
-          (hp.fiber_isGroupoid ((Over.map U.hom).obj a.unop)).all_isIso ⟨φ.1, φ.2⟩⟩
-        invFun := fun m => ⟨m.1.1, m.1.2⟩
+      { toFun := fun φ => ⟨⟨φ.val, φ.property⟩,
+          (hp.fiber_isGroupoid ((Over.map U.hom).obj a.unop)).all_isIso ⟨φ.val, φ.property⟩⟩
+        invFun := fun m => ⟨m.val.val, m.val.property⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl })
     (by
       intro a a' h
       ext φ
       refine Subtype.ext (morRestrict_uniq p x y ((Over.iteratedSliceBackward U).map h.unop)
-        ⟨φ.1, φ.2⟩ _ ?_)
+        ⟨φ.val, φ.property⟩ _ ?_)
       change (VertHom.restrict hp (backward_pullbackSliceFunctor_comp p U x)
-          (backward_pullbackSliceFunctor_comp p U y) h.unop φ).1 ≫
-            IsPreFibered.pullbackMap y.2 ((Over.iteratedSliceBackward U).obj a'.unop).hom
-        = pullbackFiberMap p x ((Over.iteratedSliceBackward U).map h.unop) ≫ φ.1 ≫
-            IsPreFibered.pullbackMap y.2 ((Over.iteratedSliceBackward U).obj a.unop).hom
+          (backward_pullbackSliceFunctor_comp p U y) h.unop φ).val ≫
+            IsPreFibered.pullbackMap y.property ((Over.iteratedSliceBackward U).obj a'.unop).hom
+        = pullbackFiberMap p x ((Over.iteratedSliceBackward U).map h.unop) ≫ φ.val ≫
+            IsPreFibered.pullbackMap y.property ((Over.iteratedSliceBackward U).obj a.unop).hom
       rw [← pullbackFiberMap_fac p y ((Over.iteratedSliceBackward U).map h.unop)]
       have hfac := VertHom.restrict_fac hp (backward_pullbackSliceFunctor_comp p U x)
         (backward_pullbackSliceFunctor_comp p U y) h.unop φ
       exact ((Category.assoc _ _ _).symm.trans
-        (congrArg (fun t => t ≫ IsPreFibered.pullbackMap y.2
+        (congrArg (fun t => t ≫ IsPreFibered.pullbackMap y.property
           ((Over.iteratedSliceBackward U).obj a.unop).hom) hfac)).trans (Category.assoc _ _ _))
 
 end Comparison

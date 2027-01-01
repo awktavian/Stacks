@@ -91,7 +91,7 @@ theorem has_products_and_F_preserves_products :
       ∀ {β : Type v} (f : β → S.C)
         [HasProduct f] [HasProduct fun b => S.F.obj (f b)],
         IsIso (piComparison S.F f) :=
-  ⟨fun _ => inferInstance, fun _ => inferInstance⟩
+  ⟨⟨fun _ => inferInstance⟩, fun _ => inferInstance⟩
 
 /--
 **Stacks 007O, Item (3).** `C` has all fibre products (pullbacks), and the canonical

@@ -58,9 +58,10 @@ theorem isRelativelyAmple_iff_forall_isRelativelyAmple_of_isFpqcCovering
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {I : Type v}
     {Yᵢ Xᵢ : I → AlgebraicSpaces B S hS} {gᵢ : ∀ i, Yᵢ i ⟶ Y} {fᵢ : ∀ i, Xᵢ i ⟶ Yᵢ i}
     {pᵢ : ∀ i, Xᵢ i ⟶ X} (hsq : ∀ i, IsPullback (pᵢ i) (fᵢ i) f (gᵢ i))
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
     (hfpqc : IsFpqcCovering B S hS fun i => (gᵢ i).hom) :
     IsRelativelyAmple B S hS f L ↔
       ∀ i, IsRelativelyAmple B S hS (fᵢ i) ((modulePullback B S hS (pᵢ i)).obj L) := by
@@ -74,7 +75,7 @@ theorem isRelativelyAmple_iff_forall_isRelativelyAmple_of_isFpqcCovering
       (hP : ∀ i, P (fᵢ i)) : P f := by
     refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd
       (K := Topology.precoverage.{u, v} .fpqc B S hS)
-      (R := Presieve.ofArrows Yᵢ gᵢ) ⟨I, Yᵢ, gᵢ, rfl, Y.2, fun i => (Yᵢ i).2, hfpqc⟩
+      (R := Presieve.ofArrows Yᵢ gᵢ) ⟨I, Yᵢ, gᵢ, rfl, Y.property, fun i => (Yᵢ i).property, hfpqc⟩
       fun {U g} _ hg => ?_
     obtain ⟨i⟩ := hg
     refine (MorphismProperty.cancel_left_of_respectsIso P (hsq i).isoPullback.hom _).mp ?_

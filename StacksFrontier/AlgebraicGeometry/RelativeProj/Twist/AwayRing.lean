@@ -38,7 +38,7 @@ after multiplication by a power of the image of `g`. -/
 public theorem exists_pow_mul_eq_map (h : IsAwayDegreewise φ g) (y : B) :
     ∃ (k : ℕ) (x : A), φ x = φ g ^ k * y := by
   classical
-  choose k x _ hxy using fun i => h.surj i _ (DirectSum.decompose ℬ y i).2
+  choose k x _ hxy using fun i => h.surj i _ (DirectSum.decompose ℬ y i).property
   refine ⟨(DirectSum.decompose ℬ y).support.sup k,
     ∑ i ∈ (DirectSum.decompose ℬ y).support,
       x i * g ^ ((DirectSum.decompose ℬ y).support.sup k - k i), ?_⟩
@@ -58,7 +58,7 @@ public theorem exists_pow_mul_eq_map (h : IsAwayDegreewise φ g) (y : B) :
 public theorem exists_pow_mul_eq_zero (h : IsAwayDegreewise φ g) {a : A} (ha : φ a = 0) :
     ∃ k : ℕ, g ^ k * a = 0 := by
   classical
-  choose k hk using fun i => h.torsion i _ (DirectSum.decompose 𝒜 a i).2 (by simp [ha])
+  choose k hk using fun i => h.torsion i _ (DirectSum.decompose 𝒜 a i).property (by simp [ha])
   refine ⟨(DirectSum.decompose 𝒜 a).support.sup k, ?_⟩
   nth_rw 2 [← DirectSum.sum_support_decompose 𝒜 a]
   rw [Finset.mul_sum]

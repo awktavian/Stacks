@@ -221,7 +221,7 @@ private theorem lineSubmodule_spec_of_isClosed [IsAlgClosed k] [FiniteDimensiona
     coe_mapDomain_pointSubmodule k V p hp
   have hymem : (y.val : projectiveSpaceOfModule k V) ∈
       ((projectionDomain k V (pointSubmodule k V p) :
-        (projectiveSpaceOfModule k V).Opens) : Set (projectiveSpaceOfModule k V)) := y.2
+        (projectiveSpaceOfModule k V).Opens) : Set (projectiveSpaceOfModule k V)) := y.property
   rw [hDp] at hymem
   obtain ⟨f, hf, hfy⟩ := exists_eq_linearFunctionalPoint k V y.val hyc
   have hgne : f ∘ₗ (pointSubmodule k V p).subtype ≠ 0 := by
@@ -252,7 +252,7 @@ private theorem lineSubmodule_spec_of_isClosed [IsAlgClosed k] [FiniteDimensiona
   rw [hyproj]
   refine projection_eq_linearFunctionalPoint_of_mem k V (pointSubmodule k V p) w _ hgne
     (lineSubmodule k V p y.val) (fun v hv ↦ ?_) (by rw [hw]; exact hzL)
-  refine Submodule.mem_inf.mpr ⟨v.2, ?_⟩
+  refine Submodule.mem_inf.mpr ⟨v.property, ?_⟩
   rw [hfy, pointSubmodule_linearFunctionalPoint]
   exact LinearMap.mem_ker.mpr hv
 
@@ -289,7 +289,7 @@ private theorem exists_closedPoint_projection_notMem_image_of_forall_codimension
     rw [coe_mapDomain_subtype]
     intro hmem
     refine hg (LinearMap.ext fun w ↦ ?_)
-    have hw := (mem_linearSubspace_iff k V (pointSubmodule k V p) _).mp hmem w.2
+    have hw := (mem_linearSubspace_iff k V (pointSubmodule k V p) _).mp hmem w.property
     rw [pointSubmodule_linearFunctionalPoint] at hw
     exact LinearMap.mem_ker.mp hw
   obtain ⟨y, hy⟩ : ∃ y : (projectionDomain k V (pointSubmodule k V p)).toScheme,

@@ -191,8 +191,9 @@ theorem exists_nsmul_eq_zero_etaleStalk_of_isFiniteTypeLocallyConstant [CompactS
   choose m hm0 hmp hm using hkillE
   let O : S → Set S := fun z => Set.range (B.inclusion.map (V z).obj.hom).base
   have hOopen : ∀ z, IsOpen (O z) := fun z => (B.inclusion.map (V z).obj.hom).isOpenMap.isOpen_range
-  have hOmem : ∀ z, z ∈ O z := fun z => ⟨(x z).1.base default,
-    (congrArg (fun φ => φ.base (default : (GeometricPoint.ofPoint S z).source)) (x z).2).trans
+  have hOmem : ∀ z, z ∈ O z := fun z => ⟨(x z).val.base default,
+    (congrArg (fun φ => φ.base (default : (GeometricPoint.ofPoint S z).source))
+        (x z).property).trans
       (GeometricPoint.ofPoint_liesOver S z)⟩
   obtain ⟨Z, hZ⟩ := isCompact_univ.elim_finite_subcover O hOopen
     fun z _ => Set.mem_iUnion.2 ⟨z, hOmem z⟩
@@ -219,12 +220,12 @@ attribute [local instance] SmallEtale.isRightAdjointPushforward_moduleCat
 
 /-- The pieces of a constructible stratification of an affine open are quasi-compact. -/
 theorem compactSpace_piece {X : B.Scheme} (U : X.obj.affineOpens)
-    (st : ConstructibleStratification B X U.1) (i : Fin st.n) :
+    (st : ConstructibleStratification B X U.val) (i : Fin st.n) :
     CompactSpace (st.piece i).obj := by
-  have : CompactSpace (U.1 : Set X.obj) := isCompact_iff_compactSpace.1 U.2.isCompact
-  have hc : IsCompact ((U.1.ι.base) '' (U.1.ι.base ⁻¹' Set.range
+  have : CompactSpace (U.val : Set X.obj) := isCompact_iff_compactSpace.1 U.property.isCompact
+  have hc : IsCompact ((U.val.ι.base) '' (U.val.ι.base ⁻¹' Set.range
       (B.inclusion.map (st.inclusion i)).base)) :=
-    ((st.constructible i).isCompact).image (U.1.ι.base.hom.continuous)
+    ((st.constructible i).isCompact).image (U.val.ι.base.hom.continuous)
   rw [Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι,
     Set.inter_eq_left.2 (st.contained i)] at hc
   have := st.isImmersion i
@@ -256,9 +257,9 @@ theorem exists_nsmul_eq_zero_etaleStalk_of_isConstructibleModuleSheaf (X : B.Sch
       (y : ((geometricPointSitePoint B X.obj X.property t).presheafFiber
         (A := ModuleCat.{max (u + 1) r} Λ)).obj G.obj), n • y = 0 := by
   classical
-  let : HasProducts.{u} (ModuleCat.{max (u + 1) r} Λ) := fun _ => ModuleCat.hasLimitsOfShape
+  let : HasProducts.{u} (ModuleCat.{max (u + 1) r} Λ) := ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
   obtain ⟨Us, hUs⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : X.obj.affineOpens => (U.1 : Set X.obj)) (fun U => U.1.isOpen)
+    (fun U : X.obj.affineOpens => (U.val : Set X.obj)) (fun U => U.val.isOpen)
     (fun x _ => by
       have h : x ∈ (⊤ : X.obj.Opens) := trivial
       rw [← iSup_affineOpens_eq_top X.obj] at h
@@ -290,7 +291,7 @@ theorem exists_nsmul_eq_zero_etaleStalk_of_isConstructibleModuleSheaf (X : B.Sch
         exact ⟨n, hn0, hnp, hn⟩
   refine ⟨∏ U ∈ Us, ∏ i, N U i, Finset.prod_pos fun U _ => Finset.prod_pos fun i _ => hN0 U i,
     Nat.Coprime.prod_left fun U _ => Nat.Coprime.prod_left fun i _ => hNp U i, fun t y => ?_⟩
-  obtain ⟨U, hU, htU⟩ : ∃ U ∈ Us, t.hom default ∈ (U.1 : Set X.obj) := by
+  obtain ⟨U, hU, htU⟩ : ∃ U ∈ Us, t.hom default ∈ (U.val : Set X.obj) := by
     simpa using hUs (Set.mem_univ (t.hom default))
   obtain ⟨i, z, hz⟩ : ∃ (i : Fin (st U).n) (z : ((st U).piece i).obj),
       (B.inclusion.map ((st U).inclusion i)).base z = t.hom default := by
@@ -299,7 +300,7 @@ theorem exists_nsmul_eq_zero_etaleStalk_of_isConstructibleModuleSheaf (X : B.Sch
     exact Set.mem_iUnion.mp hx
   set t' := GeometricPoint.ofPoint ((st U).piece i).obj z
   have hbase : (t'.map (B.inclusion.map ((st U).inclusion i))).hom default = t.hom default := by
-    show (B.inclusion.map ((st U).inclusion i)).base (t'.hom default) = t.hom default
+    change (B.inclusion.map ((st U).inclusion i)).base (t'.hom default) = t.hom default
     rwa [show t'.hom default = z from GeometricPoint.ofPoint_liesOver _ z]
   obtain ⟨e⟩ := hiso U i t' t hbase
   obtain ⟨n, hn, hy⟩ := exists_nsmul_eq_zero_of_iso.{u, r} Λ e (fun n => n = ∏ U ∈ Us, ∏ i, N U i)

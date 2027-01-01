@@ -47,8 +47,6 @@ universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -57,15 +55,15 @@ fraction `Tᵢ / 1`, whose numerator has degree one more than its denominator. -
 def coordSection (i : Fin (n + 1)) (W : Opens (ProjectiveSpectrum.top (polyGrading R n))) :
     moduleSections (polyGrading R n) (twistGrading (polyGrading R n) 1) W :=
   ⟨fun _ => LocalizedModule.mk (MvPolynomial.X i) 1,
-    fun x => ⟨W, x.2, 𝟙 _, 0, MvPolynomial.X i, 1,
+    fun x => ⟨W, x.property, 𝟙 _, 0, MvPolynomial.X i, 1,
       mem_integerGrading_natCast (polyGrading R n) (X_mem_one R n i),
       SetLike.one_mem_graded (polyGrading R n),
-      fun y => y.1.isPrime.one_notMem, fun _ => rfl⟩⟩
+      fun y => y.val.isPrime.one_notMem, fun _ => rfl⟩⟩
 
 /-- The coordinate `Tᵢ` is `Tᵢ / 1` at every point. -/
 theorem coordSection_apply (i : Fin (n + 1))
     (W : Opens (ProjectiveSpectrum.top (polyGrading R n))) (x : W) :
-    (coordSection R n i W).1 x = Localization.mk (MvPolynomial.X i) 1 :=
+    (coordSection R n i W).val x = Localization.mk (MvPolynomial.X i) 1 :=
   rfl
 
 /-- **`Tₐ` is a unit at every point of `D₊(Tₐ)`.** -/
@@ -81,8 +79,8 @@ theorem isUnit_mk_X {a : Fin (n + 1)} {x : ProjectiveSpectrum.top (polyGrading R
 def divCoordFun (a : Fin (n + 1)) {V : Opens (ProjectiveSpectrum.top (polyGrading R n))}
     (hV : V ≤ ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X a))
     (t : moduleSections (polyGrading R n) (twistGrading (polyGrading R n) 1) V) (x : V) :
-    ModuleFiber (M := MvPolynomial (Fin (n + 1)) R) (polyGrading R n) x.1 :=
-  Localization.mk 1 ⟨MvPolynomial.X a, hV x.2⟩ * t.1 x
+    ModuleFiber (M := MvPolynomial (Fin (n + 1)) R) (polyGrading R n) x.val :=
+  Localization.mk 1 ⟨MvPolynomial.X a, hV x.property⟩ * t.val x
 
 /-- Dividing a section of `𝒪(1)` by `Tₐ` gives a section of `𝒪(0)`. -/
 theorem divCoordFun_mem (a : Fin (n + 1)) {V : Opens (ProjectiveSpectrum.top (polyGrading R n))}
@@ -91,15 +89,15 @@ theorem divCoordFun_mem (a : Fin (n + 1)) {V : Opens (ProjectiveSpectrum.top (po
     divCoordFun R n a hV t ∈
       moduleSections (polyGrading R n) (twistGrading (polyGrading R n) 0) V := by
   intro x
-  obtain ⟨V', hxV', ιV, k, m, v, hm, hv, hnin, heq⟩ := t.2 x
+  obtain ⟨V', hxV', ιV, k, m, v, hm, hv, hnin, heq⟩ := t.property x
   refine ⟨V', hxV', ιV, 1 + k, m, MvPolynomial.X a * v, ?_,
     SetLike.mul_mem_graded (X_mem_one R n a) hv,
-    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hV (ιV y).2) (hnin y),
+    fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hV (ιV y).property) (hnin y),
     fun y => ?_⟩
-  · show m ∈ integerGrading (polyGrading R n) (((1 + k : ℕ) : ℤ) + 0)
+  · change m ∈ integerGrading (polyGrading R n) (((1 + k : ℕ) : ℤ) + 0)
     rwa [show ((1 + k : ℕ) : ℤ) + 0 = (k : ℤ) + 1 by push_cast; ring]
-  · have hy : t.1 (ιV y) = Localization.mk m ⟨v, hnin y⟩ := heq y
-    show Localization.mk 1 ⟨MvPolynomial.X a, hV (ιV y).2⟩ * t.1 (ιV y) = _
+  · have hy : t.val (ιV y) = Localization.mk m ⟨v, hnin y⟩ := heq y
+    change Localization.mk 1 ⟨MvPolynomial.X a, hV (ιV y).property⟩ * t.val (ιV y) = _
     rw [hy, Localization.mk_mul]
     exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp))
 
@@ -117,22 +115,22 @@ theorem bijective_smul_coordSection (a : Fin (n + 1))
     have hx := congrFun (congrArg Subtype.val h) x
     simp only at hx
     rw [smul_sections_apply, smul_sections_apply, coordSection_apply] at hx
-    exact (isUnit_mk_X R n (hV x.2)).mul_left_inj.mp hx
+    exact (isUnit_mk_X R n (hV x.property)).mul_left_inj.mp hx
   · intro t
     let τ : moduleSections (polyGrading R n) (twistGrading (polyGrading R n) 0) V :=
       ⟨divCoordFun R n a hV t, divCoordFun_mem R n a hV t⟩
     refine ⟨(zeroTwistEquiv (polyGrading R n) V).symm τ, Subtype.ext (funext fun x => ?_)⟩
     have hτ : HomogeneousLocalization.val
-        (((zeroTwistEquiv (polyGrading R n) V).symm τ).1 x) = τ.1 x :=
+        (((zeroTwistEquiv (polyGrading R n) V).symm τ).val x) = τ.val x :=
       congrFun (congrArg Subtype.val
         ((zeroTwistEquiv (polyGrading R n) V).apply_symm_apply τ)) x
     simp only
     rw [smul_sections_apply, hτ, coordSection_apply]
-    show Localization.mk 1 ⟨MvPolynomial.X a, hV x.2⟩ * t.1 x *
-      Localization.mk (MvPolynomial.X a) 1 = t.1 x
+    change Localization.mk 1 ⟨MvPolynomial.X a, hV x.property⟩ * t.val x *
+      Localization.mk (MvPolynomial.X a) 1 = t.val x
     rw [mul_comm, ← mul_assoc, Localization.mk_mul, mul_one, one_mul]
-    exact (congrArg (· * t.1 x) (Localization.mk_self (⟨MvPolynomial.X a, hV x.2⟩ :
-      x.1.asHomogeneousIdeal.toIdeal.primeCompl))).trans (one_mul _)
+    exact (congrArg (· * t.val x) (Localization.mk_self (⟨MvPolynomial.X a, hV x.property⟩ :
+      x.val.asHomogeneousIdeal.toIdeal.primeCompl))).trans (one_mul _)
 
 /-! ### Sections of `𝒪(-1)^{⊕ (n+1)}` -/
 
@@ -207,11 +205,11 @@ theorem val_of_smul_coordSection {a b : Fin (n + 1)}
     (hVa : V ≤ ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X a))
     (u : (ProjectiveSpectrum.Proj.structureSheaf (polyGrading R n)).obj.obj (op V))
     (hu : u • coordSection R n a V = coordSection R n b V) (x : V) :
-    HomogeneousLocalization.val (u.1 x) =
-      Localization.mk (MvPolynomial.X b) ⟨MvPolynomial.X a, hVa x.2⟩ := by
+    HomogeneousLocalization.val (u.val x) =
+      Localization.mk (MvPolynomial.X b) ⟨MvPolynomial.X a, hVa x.property⟩ := by
   have hx := congrFun (congrArg Subtype.val hu) x
   rw [smul_sections_apply, coordSection_apply, coordSection_apply] at hx
-  refine (isUnit_mk_X R n (hVa x.2)).mul_left_inj.mp (hx.trans ?_)
+  refine (isUnit_mk_X R n (hVa x.property)).mul_left_inj.mp (hx.trans ?_)
   rw [Localization.mk_mul]
   exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp; ring))
 
@@ -260,12 +258,12 @@ theorem smul_pderivApp_eq {a b : Fin (n + 1)} (k : Fin (n + 1))
   refine Subtype.ext (funext fun x => ?_)
   refine (smul_sections_apply R n (-1) V _ _ x).trans ?_
   refine (congrArg₂ (· * ·) (val_of_smul_coordSection R n hVb _ hinv x)
-    (congrArg (pderivFiber R n k x.1) (val_of_smul_coordSection R n hVa _ hu x))).trans ?_
-  refine (mk_mul_pderivFiber_mk R n x.1 (hVa x.2) (hVb x.2)).trans ?_
-  show _ = ((if b = k then invCoordSection R n b hVb else 0 :
-      moduleSections (polyGrading R n) (twistGrading (polyGrading R n) (-1)) V)).1 x -
+    (congrArg (pderivFiber R n k x.val) (val_of_smul_coordSection R n hVa _ hu x))).trans ?_
+  refine (mk_mul_pderivFiber_mk R n x.val (hVa x.property) (hVb x.property)).trans ?_
+  change _ = ((if b = k then invCoordSection R n b hVb else 0 :
+      moduleSections (polyGrading R n) (twistGrading (polyGrading R n) (-1)) V)).val x -
     ((if a = k then invCoordSection R n a hVa else 0 :
-      moduleSections (polyGrading R n) (twistGrading (polyGrading R n) (-1)) V)).1 x
+      moduleSections (polyGrading R n) (twistGrading (polyGrading R n) (-1)) V)).val x
   split_ifs <;> rfl
 
 /-- The components of `∑ⱼ ιⱼ (∂ⱼ g)`. -/

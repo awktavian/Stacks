@@ -108,9 +108,10 @@ theorem isFiniteLocallyFreeOfRank_tensor {E F : ModuleSheaf S} {r s : ℕ}
   obtain ⟨qF, hqF, hrF⟩ := hF.exists_isFiniteLocallyFreeOfRankData
   let := hqE
   let := hqF
-  exact ⟨Stacks.SheafOfModules.localGeneratorsDataTensor S.sheaf qE qF,
-    Stacks.SheafOfModules.isLocallyFreeData_localGeneratorsDataTensor S.sheaf qE qF,
-    fun z => ⟨((hrE z.1).some.prodCongr (hrF z.2.1).some).trans finProdFinEquiv⟩⟩
+  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.mk.{u, u, u}
+    ⟨Stacks.SheafOfModules.localGeneratorsDataTensor S.sheaf qE qF,
+      Stacks.SheafOfModules.isLocallyFreeData_localGeneratorsDataTensor S.sheaf qE qF,
+      fun z => ⟨((hrE z.1).some.prodCongr (hrF z.2.1).some).trans finProdFinEquiv⟩⟩
 
 /-- **The unit sheaf of `𝒪_S`-modules is finite locally free of rank `1`.** -/
 theorem isFiniteLocallyFreeOfRank_tensorUnit (S : Scheme.{u}) :
@@ -163,7 +164,7 @@ theorem isFiniteLocallyFreeOfRank_matrixAlgebra (S : Scheme.{u}) (d : ℕ) :
       whiskerLeftIso _ (dualFreeIso S (ULift.{u, 0} (Fin d)) _) ≪≫
       Stacks.SheafOfModules.freeTensorFreeIso (Opens.grothendieckTopology S) (Osharp := S.sheaf)
         _ _
-  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso e.symm
+  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u} e.symm
     (AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_free_of_equiv _ (d ^ 2)
       ((Equiv.ulift.prodCongr Equiv.ulift).trans
         (finProdFinEquiv.trans (finCongr (pow_two d).symm))))
@@ -192,7 +193,7 @@ theorem rank_eq_of_point {T : Scheme.{u}} (x : T) (M : ModuleSheaf T) {r s : ℕ
   have hO := LocallyFreeRank.scheme_stalksNontrivial T
   let M' : _root_.SheafOfModules.{u} (LocallyFreeRank.toRingSheaf T.toTopCat T.sheaf) := M
   obtain ⟨q, hq, -⟩ := hr.exists_isFiniteLocallyFreeOfRankData
-  have : M'.IsLocallyFree := ⟨q, hq⟩
+  have : M'.IsLocallyFree := by constructor; exact ⟨q, hq⟩
   have key : ∀ n : ℕ, AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank (C := Opens T)
       (J := Opens.grothendieckTopology T) M n →
       (n : Cardinal.{u}) = LocallyFreeRank.locallyFreeRank M' hO x := by
@@ -219,7 +220,7 @@ theorem eq_of_pullback_matrixAlgebra_iso {T S : Scheme.{u}} (φ : T ⟶ S) (x : 
     (e : (algebraPullback φ).obj A ≅ matrixAlgebra T m) : m = d := by
   have h₁ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank (C := Opens T)
       (J := Opens.grothendieckTopology T) ((matrixAlgebra T m).X) (d ^ 2) :=
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
       ((Mon.forget (ModuleSheaf T)).mapIso e)
       (isFiniteLocallyFreeOfRank_modulePullback φ hA)
   exact Nat.pow_left_injective (by decide)

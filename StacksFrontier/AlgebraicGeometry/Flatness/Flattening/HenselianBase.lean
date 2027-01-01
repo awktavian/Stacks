@@ -98,8 +98,8 @@ theorem exists_fg_flat_quotient_of_henselian
       (F.flattens_iff_flat_quotient J).symm).trans (hfl J)
   have hIm : I ≤ maximalIdeal S.A := (hfl _).mp F.flattens_maximalIdeal
   refine ⟨I, hIm, (hflat I).mpr le_rfl, fun h2 ↦ ?_⟩
-  refine Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal S.A) I (hfg hB hN) ?_
-    (maximalIdeal_le_jacobson ⊥)
+  refine Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal S.A) I (hfg hB hN) ?_
+    (ringJacobson_eq_maximalIdeal S.A).ge
   calc I ≤ I ^ 2 := (hflat _).mp h2
     _ = I * I := pow_two I
     _ ≤ maximalIdeal S.A * I := Ideal.mul_mono_left hIm
@@ -133,7 +133,6 @@ private theorem rTensor_injective_of_restrictScalars {R R' : Type*} [CommRing R]
   have hsq : ∀ x : X ⊗[R'] Q, eY (f.rTensor Q x) = (f.restrictScalars R).rTensor Q (eX x) := by
     intro x
     induction x with
-    | zero => simp
     | tmul x q => rfl
     | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
   intro x y hxy

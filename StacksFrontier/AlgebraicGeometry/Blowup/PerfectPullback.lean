@@ -139,8 +139,7 @@ private theorem lTensor_injective_of_localization_base
   let eN := IsLocalization.moduleTensorEquiv S A B N
   have hc : ∀ t, eN (f.lTensor B t) = (f.restrictScalars R).lTensor B (eM t) := by
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul b m => rfl
     | add x y hx hy => simp only [map_add, hx, hy]
   exact fun x y hxy => eM.injective (h (by rw [← hc, ← hc, hxy]))
@@ -153,8 +152,8 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 an affine open `U`: the spectrum of the affine blowup algebra `Γ(X, U)[I/a]`, mapped into the
 blowup through the chart of the relative `Proj` of the Rees algebra. -/
 private def affineBlowupChart (U : X.affineOpens) (a : I.ideal U) :
-    Spec (.of (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.1))
-      (Localization.Away (a : X.presheaf.obj (op U.1))))) ⟶ blowUp I :=
+    Spec (.of (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.val))
+      (Localization.Away (a : X.presheaf.obj (op U.val))))) ⟶ blowUp I :=
   (affineBlowupStandardOpenIso I U a).hom ≫
     Stacks.AlgebraicGeometry.AffineBlowupLift.chartToBlowUp I U a
 
@@ -162,11 +161,11 @@ private def affineBlowupChart (U : X.affineOpens) (a : I.ideal U) :
 private theorem affineBlowupChart_blowUpToBase (U : X.affineOpens) (a : I.ideal U) :
     affineBlowupChart I U a ≫ blowUpToBase I =
       Spec.map (CommRingCat.ofHom
-        (algebraMap (X.presheaf.obj (op U.1))
-          (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.1))
-            (Localization.Away (a : X.presheaf.obj (op U.1)))))) ≫
-        U.2.isoSpec.inv ≫ U.1.ι := by
-  have hover := congrArg (fun t => t ≫ U.1.ι) (affineBlowupStandardOpenIso_over I U a)
+        (algebraMap (X.presheaf.obj (op U.val))
+          (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.val))
+            (Localization.Away (a : X.presheaf.obj (op U.val)))))) ≫
+        U.property.isoSpec.inv ≫ U.val.ι := by
+  have hover := congrArg (fun t => t ≫ U.val.ι) (affineBlowupStandardOpenIso_over I U a)
   simp only [Category.assoc] at hover
   simp only [affineBlowupChart, Stacks.AlgebraicGeometry.AffineBlowupLift.chartToBlowUp,
     Category.assoc,
@@ -179,7 +178,7 @@ private theorem exists_affineBlowupChart_preimage (x : blowUp I) :
   obtain ⟨V, hV, hx, -⟩ := exists_isAffineOpen_mem_and_subset
     (X := X) (x := blowUpToBase I x) (U := ⊤) trivial
   let U : X.affineOpens := ⟨V, hV⟩
-  have hx' : x ∈ (blowUpToBase I ⁻¹ᵁ U.1).carrier := hx
+  have hx' : x ∈ (blowUpToBase I ⁻¹ᵁ U.val).carrier := hx
   rw [← blownUpAffine_chart_cover I U] at hx'
   obtain ⟨a, z, hz⟩ := Set.mem_iUnion.mp hx'
   refine ⟨U, a, (affineBlowupStandardOpenIso I U a).inv z, ?_⟩
@@ -188,7 +187,7 @@ private theorem exists_affineBlowupChart_preimage (x : blowUp I) :
     rw [← Scheme.Hom.comp_apply, Iso.inv_hom_id]
     rfl
   rw [← hz]
-  show (Stacks.AlgebraicGeometry.AffineBlowupLift.chartToBlowUp I U a)
+  change (Stacks.AlgebraicGeometry.AffineBlowupLift.chartToBlowUp I U a)
     ((affineBlowupStandardOpenIso I U a).hom
       ((affineBlowupStandardOpenIso I U a).inv z)) = _
   rw [hcancel]
@@ -228,7 +227,7 @@ private theorem chart_germ {X Y : Scheme.{u}} (f : Y ⟶ X) {U : X.Opens}
     X.presheaf.germ U (f (j y)) hy ≫ f.stalkMap (j y) ≫ j.stalkMap y =
       α ≫ StructureSheaf.toStalk S y := by
   rw [← Scheme.Hom.stalkMap_comp]
-  show X.presheaf.germ U ((j ≫ f) y) hy ≫ (j ≫ f).stalkMap y = _
+  change X.presheaf.germ U ((j ≫ f) y) hy ≫ (j ≫ f).stalkMap y = _
   change (j ≫ f) y ∈ U at hy
   revert hy
   rw [hj]
@@ -272,7 +271,7 @@ private theorem lTensor_stalk_injective_of_chart
   let T := (Spec S).presheaf.stalk y
   have : y.asIdeal.IsPrime := y.isPrime
   have hx : f (j y) ∈ U := by
-    show (j ≫ f) y ∈ U
+    change (j ≫ f) y ∈ U
     rw [hj]
     have hm : hU.fromSpec (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U) S)) y) ∈
       hU.fromSpec.opensRange := ⟨_, rfl⟩
@@ -295,7 +294,7 @@ private theorem lTensor_stalk_injective_of_chart
     apply IsScalarTower.of_algebraMap_eq'
     ext r
     apply e.injective
-    show (j.stalkMap y) ((f.stalkMap (j y)) (X.presheaf.germ U (f (j y)) hx r)) =
+    change (j.stalkMap y) ((f.stalkMap (j y)) (X.presheaf.germ U (f (j y)) hx r)) =
       e (e.symm ((algebraMap S T) (algebraMap R S r)))
     rw [e.apply_symm_apply]
     exact congrArg (fun k => k r)
@@ -337,7 +336,7 @@ private theorem stalkMapAdd_germ' {Z : RingedSpace.{u, u}}
     (V : Opens Z.carrier) (hz : z ∈ V) (s : M.val.obj (op V)) :
     OXModule.stalkMapAdd M N φ z (TopCat.Presheaf.germ M.val.presheaf V z hz s) =
       TopCat.Presheaf.germ N.val.presheaf V z hz (φ.val.app (op V) s) := by
-  show (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} z).map
+  change (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} z).map
       ((PresheafOfModules.toPresheaf _).map φ.val)
       (TopCat.Presheaf.germ M.val.presheaf V z hz s) = _
   exact TopCat.Presheaf.stalkFunctor_map_germ_apply V z hz
@@ -356,7 +355,7 @@ private theorem stalkMapLinear_germ {Z : RingedSpace.{u, u}}
     (V : Opens Z.carrier) (hz : z ∈ V) (s : M.val.obj (op V)) :
     stalkMapLinear φ z (TopCat.Presheaf.germ M.val.presheaf V z hz s) =
       TopCat.Presheaf.germ N.val.presheaf V z hz (φ.val.app (op V) s) := by
-  show OXModule.stalkMapAdd M N φ z (TopCat.Presheaf.germ M.val.presheaf V z hz s) = _
+  change OXModule.stalkMapAdd M N φ z (TopCat.Presheaf.germ M.val.presheaf V z hz s) = _
   exact stalkMapAdd_germ' φ z V hz s
 
 /-- **Injectivity of a map identified with a base change.** Let `eM` and `eN` identify two
@@ -373,8 +372,7 @@ private theorem injective_of_one_tmul {A B M N M' N' : Type*} [CommSemiring A] [
     Function.Injective ψ := by
   have hF : ∀ t, eN (ψ (eM.symm t)) = σ.baseChange B t := by
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul b m =>
       rw [TensorProduct.tmul_eq_smul_one_tmul b m]
       simp only [map_smul, hkey, LinearMap.baseChange_tmul]
@@ -382,7 +380,7 @@ private theorem injective_of_one_tmul {A B M N M' N' : Type*} [CommSemiring A] [
   intro a b hab
   apply eM.injective
   apply hinj
-  show σ.baseChange B (eM a) = σ.baseChange B (eM b)
+  change σ.baseChange B (eM a) = σ.baseChange B (eM b)
   rw [← hF (eM a), ← hF (eM b), eM.symm_apply_apply, eM.symm_apply_apply, hab]
 
 /-- **A pullback of modules is injective on a stalk as soon as the base change of the stalk map
@@ -460,9 +458,9 @@ private theorem lTensor_stalkMapLinear_injective_of_chart
 canonical morphism from the spectrum of the sections on the affine open. -/
 private theorem affineBlowupChart_comp_eq_fromSpec (U : X.affineOpens) (a : I.ideal U) :
     affineBlowupChart I U a ≫ blowUpToBase I =
-      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (op U.1))
-        (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.1))
-          (Localization.Away (a : X.presheaf.obj (op U.1)))))) ≫ U.2.fromSpec := by
+      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (op U.val))
+        (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.val))
+          (Localization.Away (a : X.presheaf.obj (op U.val)))))) ≫ U.property.fromSpec := by
   simpa only [IsAffineOpen.fromSpec, Category.assoc] using affineBlowupChart_blowUpToBase I U a
 
 /-- **Pullback to a blowup keeps an injection with flat source injective.** On the standard
@@ -479,12 +477,12 @@ private theorem mono_modulePullback_blowUpToBase
   intro x
   obtain ⟨U, a, y, rfl⟩ := exists_affineBlowupChart_preimage I x
   refine stalk_pullback_injective_of_tensor (blowUpToBase I).toLRSHom.toShHom φ _ ?_
-  exact lTensor_stalkMapLinear_injective_of_chart (blowUpToBase I) U.2
-    (CommRingCat.of (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.1))
-      (Localization.Away (a : X.presheaf.obj (op U.1)))))
+  exact lTensor_stalkMapLinear_injective_of_chart (blowUpToBase I) U.property
+    (CommRingCat.of (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.val))
+      (Localization.Away (a : X.presheaf.obj (op U.val)))))
     (affineBlowupChart I U a) (affineBlowupChart_comp_eq_fromSpec I U a)
     (fun ψ hψ => lTensor_injective_affineBlowupAlgebra (I.ideal U)
-      (a : X.presheaf.obj (op U.1)) ψ hψ) y φ
+      (a : X.presheaf.obj (op U.val)) ψ hψ) y φ
     ((AlgebraicGeometry.SheafOfModules.isFlat_iff_stalk_flat X.toRingedSpace.sheaf M).mp hM _)
     (by exact @OXModule.stalkMapAdd_injective_of_mono _ M N φ hφ _)
 
@@ -588,12 +586,12 @@ private theorem isIso_derivedPullbackComparison_of_quasiIso
     (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso _) q).mpr inferInstance
   have hq : IsIso ((Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy
       f).map qh) := by
-    show IsIso ((HomotopyCategory.quotient _ (.up ℤ) ⋙ DerivedCategory.Qh).map
+    change IsIso ((HomotopyCategory.quotient _ (.up ℤ) ⋙ DerivedCategory.Qh).map
       (((modulePullback f).mapHomologicalComplex (.up ℤ)).map q))
     exact (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso _) _).mpr inferInstance
   have hq₁ : IsIso ((DerivedCategory.Qh ⋙
       Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map qh) := by
-    show IsIso ((Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map
+    change IsIso ((Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map
       (DerivedCategory.Qh.map qh))
     infer_instance
   have hn := (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison

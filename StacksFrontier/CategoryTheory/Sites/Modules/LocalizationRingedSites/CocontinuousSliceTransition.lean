@@ -712,8 +712,8 @@ theorem isIso_cocontinuousSiteTransitionPullback_app_of_locally_cocontinuousSlic
   refine isIso_cocontinuousSiteTransitionPullback_app_of_coversTop_cocontinuousSliceTransition R v
     fsharp τ ψ ψ' hτ hunit M
     (V := fun W : {W : X.C // ((restrictionModules (JT.over (G'.obj (v.obj W))) JT
-      (Over.forget (G'.obj (v.obj W))) R).obj M).HasGlobalPresentation} ↦ W.1)
-    (fun U ↦ ?_) (fun W ↦ W.2)
+      (Over.forget (G'.obj (v.obj W))) R).obj M).HasGlobalPresentation} ↦ W.val)
+    (fun U ↦ ?_) (fun W ↦ W.property)
   obtain ⟨S, hS, hpres⟩ := hM U
   refine X.J.superset_covering ?_ hS
   rintro Z g ⟨W, h, s, hs, rfl⟩

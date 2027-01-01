@@ -48,6 +48,14 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 * [Stacks Project, Tag 07MF](https://stacks.math.columbia.edu/tag/07MF)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
@@ -88,7 +96,8 @@ theorem isZero_rightDerived_zariskiDirectImage_of_locallyIsZero (p : ℕ)
     (zariskiDirectImage S) p F h
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
 
 /-- The `ℤ`-indexed higher direct image `R^j u_{X/S, *}ℋ` is zero in every degree `j` as soon as
 every open `V` of `X` admits, for each `p : ℕ`, a covering presieve along whose members `W` the
@@ -144,7 +153,8 @@ def IsAffineOverAffine (V : S.X.Opens) : Prop :=
     V ≤ (Opens.map (sourceToBase S).base).obj W
 
 omit [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
 /-- The affine opens of `X` mapping into an affine open of `S` are a covering family of
 `X_Zar`. -/
 theorem isCoveringFamily_isAffineOverAffine :

@@ -96,12 +96,12 @@ zero. -/
 private theorem hasBasis_nilIndex {B : Type u} [CommRing B] [TopologicalSpace B]
     [IsTopologicalRing B] [IsLinearTopology B B]
     (hB : TopologicalRing.IsWeaklyPreAdmissible B) :
-    (𝓝 (0 : B)).HasBasis (fun _ : NilIndex B => True) (fun i => (i.1 : Set B)) :=
+    (𝓝 (0 : B)).HasBasis (fun _ : NilIndex B => True) (fun i => (i.val : Set B)) :=
   (IsLinearTopology.hasBasis_open_ideal (R := B)).to_hasBasis
     (fun L hL => ⟨⟨L ⊓ topologicalNilradical B,
       hL.inter (isOpen_topologicalNilradical_of_isWeaklyPreAdmissible hB), inf_le_right⟩,
       trivial, inf_le_left⟩)
-    (fun i _ => ⟨i.1, i.2.1, le_rfl⟩)
+    (fun i _ => ⟨i.val, i.property.1, le_rfl⟩)
 
 section
 
@@ -116,8 +116,8 @@ the two factors: the component of the inverse-limit description at the index `(N
 private noncomputable def reduceProj :
     TopologicalRing.CompletedTensorProduct (R := R) (M := A) (N := C) →+*
       (A ⧸ topologicalNilradical A) ⊗[R] (C ⧸ topologicalNilradical C) :=
-  TopologicalRing.projectionRingHom (B := R) (fun i : NilIndex A => i.1)
-    (fun j : NilIndex C => j.1) (hasBasis_nilIndex hA) (hasBasis_nilIndex hC)
+  TopologicalRing.projectionRingHom (B := R) (fun i : NilIndex A => i.val)
+    (fun j : NilIndex C => j.val) (hasBasis_nilIndex hA) (hasBasis_nilIndex hC)
     (nilZero hA) (nilZero hC)
 
 include hA hC in
@@ -128,7 +128,7 @@ private theorem reduceProj_coe (x : A ⊗[R] C) :
       (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ R (topologicalNilradical A))
         (Ideal.Quotient.mkₐ R (topologicalNilradical C))).toRingHom x :=
   TopologicalRing.projectionRingHom_coe (B := R) (A := A) (C := C)
-    (fun i : NilIndex A => i.1) (fun j : NilIndex C => j.1)
+    (fun i : NilIndex A => i.val) (fun j : NilIndex C => j.val)
     (hasBasis_nilIndex hA) (hasBasis_nilIndex hC) (nilZero hA) (nilZero hC) x
 
 include hA hC in
@@ -136,7 +136,7 @@ include hA hC in
 private theorem reduceProj_surjective :
     Function.Surjective (reduceProj (R := R) (A := A) (C := C) hA hC) :=
   TopologicalRing.projectionRingHom_surjective (B := R) (A := A) (C := C)
-    (fun i : NilIndex A => i.1) (fun j : NilIndex C => j.1)
+    (fun i : NilIndex A => i.val) (fun j : NilIndex C => j.val)
     (hasBasis_nilIndex hA) (hasBasis_nilIndex hC) (nilZero hA) (nilZero hC)
 
 include hA hC in
@@ -146,7 +146,7 @@ private theorem ker_reduceProj_le :
       topologicalNilradical
         (TopologicalRing.CompletedTensorProduct (R := R) (M := A) (N := C)) :=
   TopologicalRing.projectionKernel_le_topologicalNilradical (B := R) (A := A) (C := C)
-    (fun i : NilIndex A => i.1) (fun j : NilIndex C => j.1)
+    (fun i : NilIndex A => i.val) (fun j : NilIndex C => j.val)
     (hasBasis_nilIndex hA) (hasBasis_nilIndex hC) (nilZero hA) (nilZero hC) le_rfl le_rfl
 
 include hA hC in
@@ -158,7 +158,7 @@ private theorem reduceProj_algebraMap (c : C) :
       (Algebra.TensorProduct.includeRight : (C ⧸ topologicalNilradical C) →ₐ[R]
         (A ⧸ topologicalNilradical A) ⊗[R]
           (C ⧸ topologicalNilradical C)).toRingHom (Ideal.Quotient.mk _ c) := by
-  show reduceProj (R := R) hA hC
+  change reduceProj (R := R) hA hC
     (((1 : A) ⊗ₜ[R] c : A ⊗[R] C) :
       TopologicalRing.CompletedTensorProduct (R := R) (M := A) (N := C)) = _
   rw [reduceProj_coe hA hC]
@@ -225,7 +225,7 @@ private theorem includeRight_reduction_finiteType
           (C ⧸ topologicalNilradical C) →ₐ[R]
             (C ⧸ topologicalNilradical C) ⊗[R] (A ⧸ topologicalNilradical A)).toRingHom := by
     ext x
-    show ((1 : A ⧸ topologicalNilradical A) ⊗ₜ[R] (Ideal.Quotient.mk _ x)) =
+    change ((1 : A ⧸ topologicalNilradical A) ⊗ₜ[R] (Ideal.Quotient.mk _ x)) =
       e ((Ideal.Quotient.mk _ x) ⊗ₜ[R] (1 : A ⧸ topologicalNilradical A))
     simp [e]
   have hbase :
@@ -292,14 +292,14 @@ public theorem isFiniteTypeOnReductions_completedTensorProduct_baseChange
   obtain ⟨L, hLsurj, hL⟩ := exists_surjective_reduction_lift (R := R) hA hC
   have hCTfactor : L.comp cToD = gCT := by
     ext c
-    show L (cToD (Ideal.Quotient.mk _ c)) = gCT (Ideal.Quotient.mk _ c)
+    change L (cToD (Ideal.Quotient.mk _ c)) = gCT (Ideal.Quotient.mk _ c)
     calc
       L (cToD (Ideal.Quotient.mk _ c)) =
           L (reduceProj (R := R) hA hC (algebraMap C T c)) := by
         rw [reduceProj_algebraMap (R := R) hA hC]
       _ = Ideal.Quotient.mk _ (algebraMap C T c) := hL _
       _ = gCT (Ideal.Quotient.mk _ c) := by rw [Ideal.quotientMap_mk]
-  show gCT.FiniteType
+  change gCT.FiniteType
   rw [← hCTfactor]
   exact (RingHom.FiniteType.of_surjective L hLsurj).comp hDfinite
 

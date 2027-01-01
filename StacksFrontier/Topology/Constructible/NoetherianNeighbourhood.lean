@@ -93,10 +93,10 @@ lemma exists_minimal_isClosed_mem_closure_inter [NoetherianSpace X] {x : X} {F :
       ∀ Y' : Set X, IsClosed Y' → x ∈ Y' → x ∈ closure (F ∩ Y') → Y' ⊆ Y → Y' = Y := by
   set C : Set (Closeds X) := {c | x ∈ (c : Set X) ∧ x ∈ closure (F ∩ (c : Set X))}
   have hCne : C.Nonempty := ⟨⊤, mem_univ x, by simpa only [Closeds.coe_top, inter_univ] using hxF⟩
-  have wf : WellFounded ((· < ·) : Closeds X → Closeds X → Prop) := IsWellFounded.wf
+  have wf : WellFounded ((· < ·) : Closeds X → Closeds X → Prop) := wellFounded_lt
   set Y := wf.min C hCne
   have hYmem : Y ∈ C := wf.min_mem C hCne
-  refine ⟨Y, Y.2, hYmem.1, hYmem.2, fun Y' hY'c hxY' hxcl hY'sub => ?_⟩
+  refine ⟨Y, Y.isClosed', hYmem.1, hYmem.2, fun Y' hY'c hxY' hxcl hY'sub => ?_⟩
   by_contra hne
   refine wf.not_lt_min C (show (⟨Y', hY'c⟩ : Closeds X) ∈ C from ⟨hxY', hxcl⟩) ?_
   exact lt_of_le_of_ne hY'sub fun heq => hne (congrArg Closeds.carrier heq)
@@ -150,7 +150,7 @@ lemma IsConstructible.exists_isOpen_inter_subset_of_subset_closure_inter [Noethe
     ∃ U : Set X, IsOpen U ∧ (U ∩ Y).Nonempty ∧ U ∩ Y ⊆ F := by
   have : IrreducibleSpace ↥Y := isIrreducible_iff_irreducibleSpace.mp hY
   have hFc : IsConstructible (Subtype.val ⁻¹' F : Set ↥Y) :=
-    hF.preimage continuous_subtype_val fun _ _ _ _ _ _ => NoetherianSpace.isCompact _
+    hF.preimage continuous_subtypeVal fun _ _ _ _ _ _ => NoetherianSpace.isCompact _
   have hFd : Dense (Subtype.val ⁻¹' F : Set ↥Y) := by
     rw [dense_iff_closure_eq]
     ext ⟨z, hzY⟩

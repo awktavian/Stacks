@@ -97,19 +97,19 @@ private theorem comp_comp_eq_of_comm {C₁ : Type*} [Category C₁] {A A' B D E 
 
 section Congr
 
-variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1)
+variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj)
 
 /-- Hypothesis (2) of [Stacks Project, Tag 0618] for a pair of morphisms transports along
 equalities of the two morphisms and of their common restriction. -/
 theorem restrictedSharpThroughThickening_app_eq_congr {c₀ c₀' c c' : X ⟶ W}
-    {e e' : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS)}
+    {e e' : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS)}
     (hc₀ : c₀ = c₀') (hc : c = c') (he : e = e')
     {h₀ : subspaceInclusion B S hS X Z ≫ c₀ = e ≫ subspaceInclusion B S hS W W₀}
     {h : subspaceInclusion B S hS X Z ≫ c = e ≫ subspaceInclusion B S hS W W₀}
     (hker : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -118,7 +118,7 @@ theorem restrictedSharpThroughThickening_app_eq_congr {c₀ c₀' c c' : X ⟶ W
           (restrictedSharpThroughThickening B S hS Z W₀ c e h).hom.app V x)
     (h₀' : subspaceInclusion B S hS X Z ≫ c₀' = e' ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e' ≫ subspaceInclusion B S hS W W₀)
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀)).obj.obj V)
     (hx : (structureSharpRingInverseImage B S hS
       (subspaceInclusion B S hS W W₀)).hom.app V x = 0) :
@@ -127,9 +127,9 @@ theorem restrictedSharpThroughThickening_app_eq_congr {c₀ c₀' c c' : X ⟶ W
   subst hc₀ hc he
   exact hker V x hx
 
-variable (hZ : IsFirstOrderThickening B S hS X Z.1)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+variable (hZ : IsFirstOrderThickening B S hS X Z.val)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
   {Bas : AlgebraicSpaces B S hS} (qb : W ⟶ Bas)
 
 /-- The difference of [Stacks Project, Tag 0618] depends on the first morphism only through its
@@ -139,7 +139,7 @@ theorem restrictedLiftDifferenceHom_congr_left {c₀ c₀' : X ⟶ W} (c : X ⟶
     (h₀' : subspaceInclusion B S hS X Z ≫ c₀' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hker : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -147,7 +147,7 @@ theorem restrictedLiftDifferenceHom_congr_left {c₀ c₀' : X ⟶ W} (c : X ⟶
         (restrictedSharpThroughThickening B S hS Z W₀ c₀ e₀ h₀).hom.app V x =
           (restrictedSharpThroughThickening B S hS Z W₀ c e₀ h).hom.app V x)
     (hker' : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -163,14 +163,14 @@ theorem restrictedLiftDifferenceHom_congr_left {c₀ c₀' : X ⟶ W} (c : X ⟶
 /-- The difference of [Stacks Project, Tag 0618] along an equality of the common restriction:
 read through the identification of the two inverse images of the differentials. -/
 theorem restrictedLiftDifferenceHom_congr_restriction {e e' :
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS)} (he : e = e') (c₀ c : X ⟶ W)
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS)} (he : e = e') (c₀ c : X ⟶ W)
     (h₀ : subspaceInclusion B S hS X Z ≫ c₀ = e ≫ subspaceInclusion B S hS W W₀)
     (h : subspaceInclusion B S hS X Z ≫ c = e ≫ subspaceInclusion B S hS W W₀)
     (h₀' : subspaceInclusion B S hS X Z ≫ c₀ = e' ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c = e' ≫ subspaceInclusion B S hS W W₀)
     (hker : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -178,7 +178,7 @@ theorem restrictedLiftDifferenceHom_congr_restriction {e e' :
         (restrictedSharpThroughThickening B S hS Z W₀ c₀ e h₀).hom.app V x =
           (restrictedSharpThroughThickening B S hS Z W₀ c e h).hom.app V x)
     (hker' : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -197,10 +197,10 @@ end Congr
 
 section Action
 
-variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1) (hZ : IsFirstOrderThickening B S hS X Z.1)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj) (hZ : IsFirstOrderThickening B S hS X Z.val)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
   {Bas : AlgebraicSpaces B S hS} (qb : W ⟶ Bas) (c₀ : X ⟶ W)
   (h₀ : subspaceInclusion B S hS X Z ≫ c₀ = e₀ ≫ subspaceInclusion B S hS W W₀)
   (θ : (modulePullback B S hS e₀).obj
@@ -222,7 +222,7 @@ theorem restrictedLiftAction_spec :
     ∃ (h : subspaceInclusion B S hS X Z ≫ restrictedLiftAction B S hS Z W₀ hZ e₀ qb c₀ h₀ θ =
         e₀ ≫ subspaceInclusion B S hS W W₀)
       (hker : ∀ (V : (SmallEtale B S hS
-          (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+          (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
         (x : (structureRingSheafInverseImage B S hS
           (subspaceInclusion B S hS W W₀)).obj.obj V),
         (structureSharpRingInverseImage B S hS
@@ -240,24 +240,24 @@ end Action
 section Localization
 
 variable {T₁' T₂' X₁' X₂' B₁ B₂ : AlgebraicSpaces B S hS}
-  (T₁ : ClosedSubspaces B S hS T₁'.1) (T₂ : ClosedSubspaces B S hS T₂'.1)
-  (X₁ : ClosedSubspaces B S hS X₁'.1) (X₂ : ClosedSubspaces B S hS X₂'.1)
-  (hT₁ : IsFirstOrderThickening B S hS T₁' T₁.1) (hT₂ : IsFirstOrderThickening B S hS T₂' T₂.1)
+  (T₁ : ClosedSubspaces B S hS T₁'.obj) (T₂ : ClosedSubspaces B S hS T₂'.obj)
+  (X₁ : ClosedSubspaces B S hS X₁'.obj) (X₂ : ClosedSubspaces B S hS X₂'.obj)
+  (hT₁ : IsFirstOrderThickening B S hS T₁' T₁.val) (hT₂ : IsFirstOrderThickening B S hS T₂' T₂.val)
   (h' : T₂' ⟶ T₁')
-  (h : (⟨T₂.1.toFunctor, T₂.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨T₁.1.toFunctor, T₁.2.1⟩ : AlgebraicSpaces B S hS))
+  (h : (⟨T₂.val.toFunctor, T₂.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨T₁.val.toFunctor, T₁.property.1⟩ : AlgebraicSpaces B S hS))
   (hh : subspaceInclusion B S hS T₂' T₂ ≫ h' = h ≫ subspaceInclusion B S hS T₁' T₁)
   (f' : X₂' ⟶ X₁')
-  (f : (⟨X₂.1.toFunctor, X₂.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨X₁.1.toFunctor, X₁.2.1⟩ : AlgebraicSpaces B S hS))
+  (f : (⟨X₂.val.toFunctor, X₂.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨X₁.val.toFunctor, X₁.property.1⟩ : AlgebraicSpaces B S hS))
   (hf : subspaceInclusion B S hS X₂' X₂ ≫ f' = f ≫ subspaceInclusion B S hS X₁' X₁)
   (a₁' : T₁' ⟶ X₁')
-  (a₁ : (⟨T₁.1.toFunctor, T₁.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨X₁.1.toFunctor, X₁.2.1⟩ : AlgebraicSpaces B S hS))
+  (a₁ : (⟨T₁.val.toFunctor, T₁.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨X₁.val.toFunctor, X₁.property.1⟩ : AlgebraicSpaces B S hS))
   (ha₁ : subspaceInclusion B S hS T₁' T₁ ≫ a₁' = a₁ ≫ subspaceInclusion B S hS X₁' X₁)
   (a₂' : T₂' ⟶ X₂')
-  (a₂ : (⟨T₂.1.toFunctor, T₂.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨X₂.1.toFunctor, X₂.2.1⟩ : AlgebraicSpaces B S hS))
+  (a₂ : (⟨T₂.val.toFunctor, T₂.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨X₂.val.toFunctor, X₂.property.1⟩ : AlgebraicSpaces B S hS))
   (ha₂ : subspaceInclusion B S hS T₂' T₂ ≫ a₂' = a₂ ≫ subspaceInclusion B S hS X₂' X₂)
   (hsq' : a₂' ≫ f' = h' ≫ a₁') (hsq : a₂ ≫ f = h ≫ a₁)
   (q₁ : X₁' ⟶ B₁) (q₂ : X₂' ⟶ B₂) (ε : B₂ ⟶ B₁) (hq : f' ≫ q₁ = q₂ ≫ ε)
@@ -327,7 +327,7 @@ theorem comp_eq_of_restrictedLiftDifferenceHom_conormalComorphism
     (c₁ : T₁' ⟶ X₁')
     (hc₁ : subspaceInclusion B S hS T₁' T₁ ≫ c₁ = a₁ ≫ subspaceInclusion B S hS X₁' X₁)
     (hker₁ : ∀ (V : (SmallEtale B S hS
-        (⟨X₁.1.toFunctor, X₁.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨X₁.val.toFunctor, X₁.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS X₁' X₁)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -339,7 +339,7 @@ theorem comp_eq_of_restrictedLiftDifferenceHom_conormalComorphism
     (c₂ : T₂' ⟶ X₂')
     (hc₂ : subspaceInclusion B S hS T₂' T₂ ≫ c₂ = a₂ ≫ subspaceInclusion B S hS X₂' X₂)
     (hker₂ : ∀ (V : (SmallEtale B S hS
-        (⟨X₂.1.toFunctor, X₂.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨X₂.val.toFunctor, X₂.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS X₂' X₂)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -445,8 +445,8 @@ over the base whose difference from `a'` ([Stacks Project, Tag 0618], Equation (
 which exists by [Stacks Project, Tag 04D0]. -/
 @[stacks 0CK8]
 theorem restrictedLiftAction_comp_etaleLocalization
-    (_hX₁ : IsFirstOrderThickening B S hS X₁' X₁.1)
-    (_hX₂ : IsFirstOrderThickening B S hS X₂' X₂.1)
+    (_hX₁ : IsFirstOrderThickening B S hS X₁' X₁.val)
+    (_hX₂ : IsFirstOrderThickening B S hS X₂' X₂.val)
     (θ₁ : (modulePullback B S hS a₁).obj
         (sheafOfDifferentials B S hS (subspaceInclusion B S hS X₁' X₁ ≫ q₁)) ⟶
       conormalModule B S hS T₁' T₁) :

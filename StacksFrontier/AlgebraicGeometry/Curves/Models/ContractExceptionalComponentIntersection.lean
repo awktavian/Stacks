@@ -129,7 +129,7 @@ along `C'_i`: the contraction is an isomorphism of local rings at the generic po
 public theorem effectiveCartierMultiplicity_comap_contraction
     (hf : IsContractionOfExceptionalCurve (S.specialFiberComponentIdeal N) f)
     (I : X'.IdealSheafData) (Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N}) :
-    effectiveCartierMultiplicity (I.comap f) (S.specialFiberComponentPrimeDivisor Z.1) =
+    effectiveCartierMultiplicity (I.comap f) (S.specialFiberComponentPrimeDivisor Z.val) =
       effectiveCartierMultiplicity I ((S.contractedSituation hf).specialFiberComponentPrimeDivisor
         (S.contractedComponentEquiv hf Z)) := by
   have := S.isIso_stalkMap_genericPoint_specialFiberComponentPrimeDivisor hf Z
@@ -146,7 +146,7 @@ public theorem exists_comap_contractedComponent_eq
         (S.contractedComponentEquiv hf W)).comap f) ∧
       ∃ e : ℕ, ((S.contractedSituation hf).specialFiberComponentIdeal
           (S.contractedComponentEquiv hf W)).comap f =
-        S.specialFiberComponentIdeal W.1 * S.specialFiberComponentIdeal N ^ e := by
+        S.specialFiberComponentIdeal W.val * S.specialFiberComponentIdeal N ^ e := by
   classical
   let T := S.contractedSituation hf
   let D' := T.specialFiberComponentIdeal (S.contractedComponentEquiv hf W)
@@ -162,14 +162,14 @@ public theorem exists_comap_contractedComponent_eq
       T.toRegularModelSituation.specialFiberIdeal_le_specialFiberComponentIdeal _
     have hk : f x ∈ (T.specialFiberIdeal.support : Set X') :=
       Scheme.IdealSheafData.support_antitone hle hx'
-    show x ∈ (S.specialFiberIdeal.support : Set S.X)
+    change x ∈ (S.specialFiberIdeal.support : Set S.X)
     rw [S.specialFiberIdeal_eq_comap_contraction hf, Scheme.IdealSheafData.support_comap]
     exact hk
   have hpb : IsEffectiveCartierDivisor (D'.comap f) :=
     Stacks.Divisors.isPullbackDefined_of_isReduced f D' hD' fun ξ hξ hmem =>
       notMem_support_of_mem_genericPoints_of_isEffectiveCartierDivisor S.specialFiberIdeal
         inferInstance hξ (hsupp ξ (by
-          show ξ ∈ ((D'.comap f).support : Set S.X)
+          change ξ ∈ ((D'.comap f).support : Set S.X)
           rw [Scheme.IdealSheafData.support_comap]
           exact hmem))
   refine ⟨hpb, ?_⟩
@@ -184,18 +184,18 @@ public theorem exists_comap_contractedComponent_eq
   have hmult : ∀ Y, effectiveCartierMultiplicity (D'.comap f)
       (S.specialFiberComponentPrimeDivisor Y) = (a Y : ℤ) := by
     intro Y
-    rw [ha, S.effectiveCartierMultiplicity_prod_specialFiberComponentIdeal_pow, if_pos
+    rw [ha, S.effectiveCartierMultiplicity_prod_specialFiberComponentIdeal_pow, ite_eq_left
       (Finset.mem_univ Y)]
   -- the coefficient of `C_j` is one
-  have haW : a W.1 = 1 := by
-    have h1 := hmult W.1
+  have haW : a W.val = 1 := by
+    have h1 := hmult W.val
     rw [S.effectiveCartierMultiplicity_comap_contraction hf D' W] at h1
     have h2 := T.effectiveCartierMultiplicity_prod_specialFiberComponentIdeal_pow
       {S.contractedComponentEquiv hf W} (fun _ => 1) (S.contractedComponentEquiv hf W)
-    rw [Finset.prod_singleton, pow_one, if_pos (Finset.mem_singleton_self _)] at h2
+    rw [Finset.prod_singleton, pow_one, ite_eq_left (Finset.mem_singleton_self _)] at h2
     exact_mod_cast h1.symm.trans h2
   -- no other component than `C_j` and `C_n` occurs
-  have haY : ∀ Y, Y ≠ W.1 → Y ≠ N → a Y = 0 := by
+  have haY : ∀ Y, Y ≠ W.val → Y ≠ N → a Y = 0 := by
     intro Y hYW hYN
     have h1 := hmult Y
     rw [S.effectiveCartierMultiplicity_comap_contraction hf D' ⟨Y, hYN⟩,
@@ -205,7 +205,7 @@ public theorem exists_comap_contractedComponent_eq
       have := (S.contractedComponentEquiv hf).injective h.symm
       exact congrArg Subtype.val this
   refine ⟨a N, ?_⟩
-  rw [ha, Finset.prod_eq_mul W.1 N W.2 (fun Y _ hY => by rw [haY Y hY.1 hY.2, pow_zero])
+  rw [ha, Finset.prod_eq_mul W.val N W.property (fun Y _ hY => by rw [haY Y hY.1 hY.2, pow_zero])
     (fun h => (h (Finset.mem_univ _)).elim) (fun h => (h (Finset.mem_univ _)).elim), haW,
     pow_one]
 
@@ -235,11 +235,11 @@ public theorem contractedComponentMap_specialFiberComponentToSpec
     (hf : IsContractionOfExceptionalCurve (S.specialFiberComponentIdeal N) f)
     (Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N}) :
     S.contractedComponentMap hf Z ≫ (S.contractedSituation hf).specialFiberComponentToSpec
-        (S.contractedComponentEquiv hf Z) = S.specialFiberComponentToSpec Z.1 := by
+        (S.contractedComponentEquiv hf Z) = S.specialFiberComponentToSpec Z.val := by
   let T := S.contractedSituation hf
   have h1 : S.contractedComponentMap hf Z ≫ T.specialFiberComponentι
       (S.contractedComponentEquiv hf Z) =
-        S.specialFiberComponentι Z.1 ≫ S.contractionSpecialFiberMap hf := by
+        S.specialFiberComponentι Z.val ≫ S.contractionSpecialFiberMap hf := by
     have : IsClosedImmersion T.specialFiberι :=
       T.toRegularModelSituation.isClosedImmersion_specialFiberι
     apply (cancel_mono T.specialFiberι).mp
@@ -250,7 +250,7 @@ public theorem contractedComponentMap_specialFiberComponentToSpec
   have h2 : S.contractionSpecialFiberMap hf ≫ T.specialFiberToSpec = S.specialFiberToSpec := by
     simp only [contractionSpecialFiberMap, pullback.map]
     exact (pullback.lift_snd _ _ _).trans (Category.comp_id _)
-  show _ ≫ T.specialFiberComponentι _ ≫ T.specialFiberToSpec =
+  change _ ≫ T.specialFiberComponentι _ ≫ T.specialFiberToSpec =
     S.specialFiberComponentι _ ≫ S.specialFiberToSpec
   rw [← Category.assoc, h1, Category.assoc, h2]
 
@@ -258,12 +258,12 @@ public theorem contractedComponentMap_specialFiberComponentToSpec
 public theorem contractedComponentMap_genericPoint
     (hf : IsContractionOfExceptionalCurve (S.specialFiberComponentIdeal N) f)
     (Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N}) :
-    S.contractedComponentMap hf Z (genericPoint (S.specialFiberComponentIdeal Z.1).subscheme) =
+    S.contractedComponentMap hf Z (genericPoint (S.specialFiberComponentIdeal Z.val).subscheme) =
       genericPoint ((S.contractedSituation hf).specialFiberComponentIdeal
         (S.contractedComponentEquiv hf Z)).subscheme := by
   apply ((S.contractedSituation hf).specialFiberComponentIdeal
     (S.contractedComponentEquiv hf Z)).subschemeι.isClosedEmbedding.injective
-  have h := congrArg (fun φ => φ (genericPoint (S.specialFiberComponentIdeal Z.1).subscheme))
+  have h := congrArg (fun φ => φ (genericPoint (S.specialFiberComponentIdeal Z.val).subscheme))
     (S.contractedComponentMap_subschemeι hf Z)
   exact h.trans (S.contraction_genericPoint_specialFiberComponentPrimeDivisor hf Z)
 
@@ -274,13 +274,13 @@ public theorem isIso_stalkMap_contractedComponentMap
     (hf : IsContractionOfExceptionalCurve (S.specialFiberComponentIdeal N) f)
     (Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N}) :
     IsIso ((S.contractedComponentMap hf Z).stalkMap
-      (genericPoint (S.specialFiberComponentIdeal Z.1).subscheme)) := by
+      (genericPoint (S.specialFiberComponentIdeal Z.val).subscheme)) := by
   let C' := ((S.contractedSituation hf).specialFiberComponentIdeal
     (S.contractedComponentEquiv hf Z)).subscheme
-  let η := genericPoint (S.specialFiberComponentIdeal Z.1).subscheme
+  let η := genericPoint (S.specialFiberComponentIdeal Z.val).subscheme
   have hgen := S.contractedComponentMap_genericPoint hf Z
   have := S.isIso_stalkMap_genericPoint_specialFiberComponentPrimeDivisor hf Z
-  have : IsIso (f.stalkMap ((S.specialFiberComponentIdeal Z.1).subschemeι η)) := this
+  have : IsIso (f.stalkMap ((S.specialFiberComponentIdeal Z.val).subschemeι η)) := this
   have hsurj : Function.Surjective ((S.contractedComponentMap hf Z ≫
       ((S.contractedSituation hf).specialFiberComponentIdeal
         (S.contractedComponentEquiv hf Z)).subschemeι).stalkMap η).hom := by
@@ -306,9 +306,9 @@ public theorem componentDegree_pullback_contraction
       (structureSheafRing X'.toRingedSpace).property L)
     (hL' : Stacks.SheafOfModules.IsInvertible S.X.presheaf
       (structureSheafRing S.X.toRingedSpace).property ((Scheme.Modules.pullback f).obj L)) :
-    componentDegree S.k (S.specialFiberComponentIdeal Z.1) (S.specialFiberComponentToSpec Z.1)
-        (S.isProper_specialFiberComponentToSpec Z.1)
-        (S.toRegularModelSituation.topologicalKrullDim_specialFiberComponent Z.1)
+    componentDegree S.k (S.specialFiberComponentIdeal Z.val) (S.specialFiberComponentToSpec Z.val)
+        (S.isProper_specialFiberComponentToSpec Z.val)
+        (S.toRegularModelSituation.topologicalKrullDim_specialFiberComponent Z.val)
         ((Scheme.Modules.pullback f).obj L) hL' =
       componentDegree S.k ((S.contractedSituation hf).specialFiberComponentIdeal
           (S.contractedComponentEquiv hf Z))
@@ -319,9 +319,9 @@ public theorem componentDegree_pullback_contraction
   let T := S.contractedSituation hf
   let W := S.contractedComponentEquiv hf Z
   let q := S.contractedComponentMap hf Z
-  let ι := (S.specialFiberComponentIdeal Z.1).subschemeι
+  let ι := (S.specialFiberComponentIdeal Z.val).subschemeι
   let ι' := (T.specialFiberComponentIdeal W).subschemeι
-  let C := (S.specialFiberComponentIdeal Z.1).subscheme
+  let C := (S.specialFiberComponentIdeal Z.val).subscheme
   let C' := (T.specialFiberComponentIdeal W).subscheme
   let E := (Scheme.Modules.pullback ι').obj L
   have := hL
@@ -331,7 +331,7 @@ public theorem componentDegree_pullback_contraction
   have hqEs : Stacks.SheafOfModules.IsInvertible C.presheaf
       (structureSheafRing C.toRingedSpace).property ((Scheme.Modules.pullback q).obj E) :=
     Stacks.Modules.isInvertible_pullback q E
-  have hE : AlgebraicGeometry.SheafOfModules.IsInvertible C'.presheaf C'.ringCatSheaf.2 E :=
+  have hE : AlgebraicGeometry.SheafOfModules.IsInvertible C'.presheaf C'.ringCatSheaf.property E :=
     isInvertible_restrict _ L hL
   have : IsIntegral C := inferInstance
   have : IsIntegral C' := inferInstance
@@ -341,7 +341,7 @@ public theorem componentDegree_pullback_contraction
       (Scheme.Modules.pullbackCongr (S.contractedComponentMap_subschemeι hf Z).symm).app L ≪≫
       ((Scheme.Modules.pullbackComp q ι').app L).symm
   have hC :=
-    genericPointsOne_eq_singleton C (S.topologicalKrullDim_specialFiberComponent_eq_one Z.1)
+    genericPointsOne_eq_singleton C (S.topologicalKrullDim_specialFiberComponent_eq_one Z.val)
   have hbij : Set.BijOn q (genericPointsOne C) (genericPointsOne C') := by
     rw [hC,
       genericPointsOne_eq_singleton C' (T.topologicalKrullDim_specialFiberComponent_eq_one W)]
@@ -352,7 +352,7 @@ public theorem componentDegree_pullback_contraction
     subst hc
     exact S.isIso_stalkMap_contractedComponentMap hf Z
   have : IsProper (T.specialFiberComponentToSpec W) := T.isProper_specialFiberComponentToSpec W
-  show @invertibleCurveDegree S.k _ C (S.specialFiberComponentToSpec Z.1) _ _
+  change @invertibleCurveDegree S.k _ C (S.specialFiberComponentToSpec Z.val) _ _
       ((Scheme.Modules.pullback ι).obj ((Scheme.Modules.pullback f).obj L))
       (isInvertible_restrict _ _ hL') =
     @invertibleCurveDegree S.k _ C' (T.specialFiberComponentToSpec W) _ _ E hE
@@ -376,8 +376,10 @@ public theorem exists_contractedSpecialFiberIntersectionMatrix_relations
       (∀ Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N},
         (S.contractedSituation hf).specialFiberIntersectionMatrix (S.contractedComponentEquiv hf Z)
             (S.contractedComponentEquiv hf W) =
-          S.specialFiberIntersectionMatrix Z.1 W.1 + e * S.specialFiberIntersectionMatrix Z.1 N) ∧
-        S.specialFiberIntersectionMatrix N W.1 + e * S.specialFiberIntersectionMatrix N N = 0 := by
+          S.specialFiberIntersectionMatrix Z.val W.val + e *
+              S.specialFiberIntersectionMatrix Z.val N) ∧
+        S.specialFiberIntersectionMatrix N W.val +
+          e * S.specialFiberIntersectionMatrix N N = 0 := by
   let T := S.contractedSituation hf
   let D' := T.specialFiberComponentIdeal (S.contractedComponentEquiv hf W)
   have hD' : IsEffectiveCartierDivisor D' := T.isEffectiveCartierDivisor_specialFiberComponent _
@@ -391,8 +393,8 @@ public theorem exists_contractedSpecialFiberIntersectionMatrix_relations
   have hL' : Stacks.SheafOfModules.IsInvertible S.X.presheaf
       (structureSheafRing S.X.toRingedSpace).property ((Scheme.Modules.pullback f).obj L) :=
     Stacks.Modules.isInvertible_pullback f L
-  have : IsEffectiveCartierDivisor (S.specialFiberComponentIdeal W.1) :=
-    S.isEffectiveCartierDivisor_specialFiberComponent W.1
+  have : IsEffectiveCartierDivisor (S.specialFiberComponentIdeal W.val) :=
+    S.isEffectiveCartierDivisor_specialFiberComponent W.val
   have : IsEffectiveCartierDivisor (S.specialFiberComponentIdeal N) :=
     S.isEffectiveCartierDivisor_specialFiberComponent N
   have : IsEffectiveCartierDivisor (S.specialFiberComponentIdeal N ^ e) :=
@@ -404,7 +406,7 @@ public theorem exists_contractedSpecialFiberIntersectionMatrix_relations
           (S.isProper_specialFiberComponentToSpec Y)
           (S.toRegularModelSituation.topologicalKrullDim_specialFiberComponent Y)
           ((Scheme.Modules.pullback f).obj L) hL' =
-        S.specialFiberIntersectionMatrix Y W.1 + e * S.specialFiberIntersectionMatrix Y N := by
+        S.specialFiberIntersectionMatrix Y W.val + e * S.specialFiberIntersectionMatrix Y N := by
     intro Y
     have hC := fun Y => S.isEffectiveCartierDivisor_specialFiberComponent Y
     let C := fun Y => S.specialFiberComponentIdeal Y
@@ -416,17 +418,17 @@ public theorem exists_contractedSpecialFiberIntersectionMatrix_relations
       (Stacks.Divisors.invertibleSheafPullbackIso f D'),
       componentDegree_invertibleSheaf_congr S C g hg hdim Y he _
         (@Stacks.Divisors.isTensorInvertible_invertibleSheaf _ _
-          (AlgebraicGeometry.isEffectiveCartierDivisor_mul _ _ (hC W.1)
+          (AlgebraicGeometry.isEffectiveCartierDivisor_mul _ _ (hC W.val)
             (Stacks.Divisors.isEffectiveCartierDivisor_pow (hC N) e))),
       componentDegree_invertibleSheaf_mul S C g hg hdim Y _ _ _
-        (@Stacks.Divisors.isTensorInvertible_invertibleSheaf _ _ (hC W.1))
+        (@Stacks.Divisors.isTensorInvertible_invertibleSheaf _ _ (hC W.val))
         (Stacks.Divisors.isTensorInvertible_invertibleSheaf _),
       componentDegree_invertibleSheaf_pow S C g hg hdim Y _ e _
         (@Stacks.Divisors.isTensorInvertible_invertibleSheaf _ _ (hC N)),
-      S.specialFiberIntersectionMatrix_eq_componentDegree Y W.1,
+      S.specialFiberIntersectionMatrix_eq_componentDegree Y W.val,
       S.specialFiberIntersectionMatrix_eq_componentDegree Y N]
   refine ⟨e, fun Z => ?_, ?_⟩
-  · rw [← hdeg Z.1, S.componentDegree_pullback_contraction hf Z L hL hL',
+  · rw [← hdeg Z.val, S.componentDegree_pullback_contraction hf Z L hL hL',
       T.specialFiberIntersectionMatrix_eq_componentDegree]
   · rw [← hdeg N]
     exact S.componentDegree_pullback_contraction_exceptional hf L hL hL'
@@ -457,13 +459,13 @@ public theorem contractedSpecialFiberIntersectionMatrix
     (Z W : {Z : irreducibleComponents S.specialFiber // Z ≠ N}) :
     ((S.contractedSituation hf).specialFiberIntersectionMatrix (S.contractedComponentEquiv hf Z)
         (S.contractedComponentEquiv hf W) : ℚ) =
-      S.specialFiberIntersectionMatrix Z.1 W.1 -
-        S.specialFiberIntersectionMatrix Z.1 N * S.specialFiberIntersectionMatrix W.1 N /
+      S.specialFiberIntersectionMatrix Z.val W.val -
+        S.specialFiberIntersectionMatrix Z.val N * S.specialFiberIntersectionMatrix W.val N /
           S.specialFiberIntersectionMatrix N N := by
   obtain ⟨m, hT, hW⟩ := S.exists_contractedSpecialFiberIntersectionMatrix_relations hf W
   obtain ⟨n, -, hZ⟩ := S.exists_contractedSpecialFiberIntersectionMatrix_relations hf Z
-  rw [S.specialFiberIntersectionMatrix_comm N W.1] at hW
-  rw [S.specialFiberIntersectionMatrix_comm N Z.1] at hZ
+  rw [S.specialFiberIntersectionMatrix_comm N W.val] at hW
+  rw [S.specialFiberIntersectionMatrix_comm N Z.val] at hZ
   refine eq_sub_mul_div_of_relations (m := (m : ℚ)) (n := (n : ℚ)) ?_ ?_ ?_
   · exact_mod_cast hT Z
   · exact_mod_cast hW

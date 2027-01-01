@@ -29,7 +29,7 @@ stays normal after base change along a separable extension of the ground field.
   normal scheme is an isomorphism.
 * `AlgebraicGeometry.Scheme.isIso_normalization_iff_isNormal` is Tag 0H7D: the normalization
   morphism is an isomorphism exactly when the scheme is normal.
-* `AlgebraicGeometry.isNormal_pullback_of_isSeparableExtension` is Tag 0C3M.
+* `AlgebraicGeometry.isNormal_pullback_of_isTranscendentalSeparable` is Tag 0C3M.
 
 Two statements of independent interest are proved along the way:
 `AlgebraicGeometry.mem_genericPoints_of_forall_comap_minimalPrimes` reduces the generic-point
@@ -106,19 +106,19 @@ theorem isNormal_normalizationScheme_of_isReduced (X : Scheme.{u}) [IsReduced X]
         IsOpenCover U ∧ ∀ i, IsNormal (U i).toScheme :=
     (isNormal_tfae _).out 1 4
   refine h.mpr
-    ⟨X.affineOpens, fun V ↦ X.normalization hX ⁻¹ᵁ V.1, IsOpenCover.mk ?_, fun V ↦ ?_⟩
+    ⟨X.affineOpens, fun V ↦ X.normalization hX ⁻¹ᵁ V.val, IsOpenCover.mk ?_, fun V ↦ ?_⟩
   · refine top_unique fun z _ ↦ ?_
     obtain ⟨_, ⟨U, hU, rfl⟩, hzU, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ (X.normalization hX z)) isOpen_univ
     exact Opens.mem_iSup.2 ⟨⟨U, hU⟩, hzU⟩
-  · have hV : IsAffineOpen V.1 := V.2
-    let : _root_.IsReduced Γ(X, V.1) := IsReduced.component_reduced V.1
+  · have hV : IsAffineOpen V.val := V.property
+    let : _root_.IsReduced Γ(X, V.val) := IsReduced.component_reduced V.val
     let := isNormal_spec_of_isNormalRing
       (isNormalRing_integralClosure_fractionRing_of_finite_minimalPrimes
-        (A := Γ(X, V.1)) (finite_minimalPrimes_of_affine_open hX V.1 hV.isoSpec.symm))
+        (A := Γ(X, V.val)) (finite_minimalPrimes_of_affine_open hX V.val hV.isoSpec.symm))
     exact AlgebraicGeometry.isNormal_of_iso
-      (preimageNormalizationIsoSpecIntegralClosure hX V.1 hV.isoSpec.symm)
+      (preimageNormalizationIsoSpecIntegralClosure hX V.val hV.isoSpec.symm)
 
 /-- The normalization of a scheme whose quasi-compact opens have finitely many irreducible
 components is a normal scheme.  This is half of **Stacks Project, Tag 035Q** part (1); the tag
@@ -151,7 +151,7 @@ theorem mem_genericPoints_of_forall_comap_minimalPrimes {X Z : Scheme.{u}} (f : 
   obtain ⟨U, V, hU, hV, hVU, hzV, hmin⟩ := h z
   have hfzU : f z ∈ U := hVU hzV
   have hq : (hV.primeIdealOf ⟨z, hzV⟩).asIdeal ∈ minimalPrimes Γ(Z, V) := by
-    have hmem := (genericPointsInOpenEquivMinimalPrimes hV ⟨⟨z, hz⟩, hzV⟩).2
+    have hmem := (genericPointsInOpenEquivMinimalPrimes hV ⟨⟨z, hz⟩, hzV⟩).property
     rwa [genericPointsInOpenEquivMinimalPrimes_asIdeal hV ⟨⟨z, hz⟩, hzV⟩] at hmem
   have hcomap : Ideal.comap (f.appLE U V hVU).hom (hV.primeIdealOf ⟨z, hzV⟩).asIdeal =
       (hU.primeIdealOf ⟨f z, hfzU⟩).asIdeal :=
@@ -161,16 +161,16 @@ theorem mem_genericPoints_of_forall_comap_minimalPrimes {X Z : Scheme.{u}} (f : 
     hcomap ▸ hmin _ hq
   set ξ := (genericPointsInOpenEquivMinimalPrimes hU).symm
     ⟨(hU.primeIdealOf ⟨f z, hfzU⟩).asIdeal, hpmin⟩ with hξdef
-  have hξ : (hU.primeIdealOf ⟨ξ.1.1, ξ.2⟩).asIdeal =
+  have hξ : (hU.primeIdealOf ⟨ξ.val.val, ξ.property⟩).asIdeal =
       (hU.primeIdealOf ⟨f z, hfzU⟩).asIdeal := by
     rw [← genericPointsInOpenEquivMinimalPrimes_asIdeal hU ξ, hξdef]
     exact congrArg (fun p : minimalPrimes Γ(X, U) ↦ (p : Ideal Γ(X, U)))
       ((genericPointsInOpenEquivMinimalPrimes hU).apply_symm_apply _)
-  have hpt : (⟨ξ.1.1, ξ.2⟩ : U.toScheme) = ⟨f z, hfzU⟩ :=
+  have hpt : (⟨ξ.val.val, ξ.property⟩ : U.toScheme) = ⟨f z, hfzU⟩ :=
     hU.isoSpec.hom.homeomorph.injective (PrimeSpectrum.ext hξ)
-  have hval : (ξ.1.1 : X) = f z := congrArg (fun x : U.toScheme ↦ (x.1 : X)) hpt
+  have hval : (ξ.val.val : X) = f z := congrArg (fun x : U.toScheme ↦ (x.val : X)) hpt
   rw [← hval]
-  exact ξ.1.2
+  exact ξ.val.property
 
 /-- A ring map between reduced rings carrying non-zerodivisors to non-zerodivisors pulls minimal
 primes back to minimal primes, provided the source has only finitely many minimal primes.
@@ -248,7 +248,7 @@ theorem isUnit_app_fromGenericPointResidueFields {X : Scheme.{u}} [IsReduced X]
   classical
   have : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hX U hU.isCompact)).to_subtype
-  let : Finite {η : genericPoints X // η.1 ∈ U} :=
+  let : Finite {η : genericPoints X // η.val ∈ U} :=
     Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
       (Scheme.genericPointsInOpenEquiv X U).injective
   let : Algebra Γ(X, U) Γ(Scheme.genericPointResidueSpectrum X,
@@ -354,7 +354,7 @@ theorem isIso_normalization_of_isNormal (X : Scheme.{u}) [IsNormal X]
     refine ⟨fun a b hab ↦ ?_, fun b ↦ ?_⟩
     · exact IsLocalization.injective (M := nonZeroDivisors Γ(X, U))
         (FractionRing Γ(X, U)) le_rfl (congrArg Subtype.val hab)
-    · obtain ⟨a, ha⟩ := hnormU.exists_algebraMap_eq_of_isIntegral b.2
+    · obtain ⟨a, ha⟩ := hnormU.exists_algebraMap_eq_of_isIntegral b.property
       exact ⟨a, Subtype.ext ha⟩
   have hiso : IsIso (CommRingCat.ofHom
       (algebraMap Γ(X, U) (integralClosure Γ(X, U) (FractionRing Γ(X, U))))) :=
@@ -367,7 +367,7 @@ theorem isIso_normalization_of_isNormal (X : Scheme.{u}) [IsNormal X]
         hU.isoSpec.inv := by
     rw [hchart]
     simp
-  show IsIso (X.normalization hX ∣_ U)
+  change IsIso (X.normalization hX ∣_ U)
   rw [heq]
   infer_instance
 
@@ -390,14 +390,14 @@ end Scheme
 along a separable extension of the ground field.
 
 Affine-locally the base change is `Spec (Γ(N, U) ⊗[k] K)`, and the ring-level statement
-`IsNormalRing.tensorProduct_of_isSeparableExtension` applies. -/
+`IsNormalRing.tensorProduct_of_isTranscendentalSeparable` applies. -/
 @[stacks 0C3M,
   ega "IV 6.14.2",
   ega "IV 6.14.3" "Y = Spec K",
   ega "IV 4.6.4" "Case where X is normal",
   ega "IV 6.7.4" "c), special case"]
-theorem isNormal_pullback_of_isSeparableExtension
-    (k K : Type u) [Field k] [Field K] [Algebra k K] [Algebra.IsSeparableExtension k K]
+theorem isNormal_pullback_of_isTranscendentalSeparable
+    (k K : Type u) [Field k] [Field K] [Algebra k K] [Algebra.IsTranscendentalSeparable k K]
     {N : Scheme.{u}} (p : N ⟶ Spec (.of k)) [IsNormal N] :
     IsNormal (pullback p (Spec.map (CommRingCat.ofHom (algebraMap k K)))) := by
   classical
@@ -424,7 +424,7 @@ theorem isNormal_pullback_of_isSeparableExtension
       (hAff z).choose_spec.1 (hAff z).choose_spec.2
     have hring : IsNormalRing (Γ(N, (hAff z).choose) ⊗[k] K) :=
       IsNormalRing.congr (Algebra.TensorProduct.comm k K Γ(N, (hAff z).choose)).toRingEquiv
-        (IsNormalRing.tensorProduct_of_isSeparableExtension k K Γ(N, (hAff z).choose)
+        (IsNormalRing.tensorProduct_of_isTranscendentalSeparable k K Γ(N, (hAff z).choose)
           (hnormalAffines.mp inferInstance ⟨(hAff z).choose, (hAff z).choose_spec.1⟩))
     have := isNormal_spec_of_isNormalRing hring
     exact AlgebraicGeometry.isNormal_of_iso e

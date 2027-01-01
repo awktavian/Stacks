@@ -45,13 +45,13 @@ an invertible `𝒪_X`-module. -/
 theorem exists_singularPointBlowupChain_isDualizingModule_isInvertible
     (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A]
     (hN : IsNagataRing A) (hdim : ringKrullDim A = 2) (hrat : DefinesRationalSingularity A)
-    (hdual : letI : IsNoetherianRing A := hN.1
+    (hdual : letI : IsNoetherianRing A := hN.isNoetherianRing
       letI := HasDerivedCategory.standard (ModuleCat.{u} A)
       ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) :
     ∃ (X : Scheme.{u}) (f : X ⟶ Spec (.of A)),
       SingularPointBlowupChain IsNormal (Spec (.of A)) X f ∧
         ∃ _ : IsLocallyNoetherian X, ∃ ω : X.Modules, Stacks.Duality.IsDualizingModule ω ∧
-          AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 ω :=
+          AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property ω :=
   exists_singularPointBlowupChain_isDualizingModule_isInvertible_of_isDualizingComplex
     RationalSingularitySituation.isDualizingComplex_relativeDualizingComplex_blowUp A hN hdim hrat
     hdual

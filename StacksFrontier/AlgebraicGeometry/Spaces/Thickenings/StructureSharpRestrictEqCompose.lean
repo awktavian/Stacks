@@ -122,7 +122,7 @@ For `k₁ = k₂ : U ⟶ V` and `q : V ⟶ W`, the direct image along `q` of the
 to `(k₂)_*`, followed by the composition isomorphism at `(k₂, q)`, is the composition
 isomorphism at `(k₁, q)` followed by the transport along `k₁ ≫ q = k₂ ≫ q`. -/
 theorem map_eqToIso_comp_smallToposMorphismTypeU_comp {k₁ k₂ : U ⟶ V} (e : k₁ = k₂) (q : V ⟶ W)
-    (e' : k₁ ≫ q = k₂ ≫ q) (F : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (e' : k₁ ≫ q = k₂ ≫ q) (F : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     (smallToposMorphismTypeU B S hS q).pushforward.map
           ((eqToIso (congrArg
             (fun k => (smallToposMorphismTypeU B S hS k).pushforward) e)).hom.app F) ≫
@@ -141,7 +141,7 @@ For `i : U ⟶ V` and `g₁ = g₂ : V ⟶ W`, the transport from `(g₁)_*` to 
 followed by the composition isomorphism at `(i, g₂)`, is the composition isomorphism at
 `(i, g₁)` followed by the transport along `i ≫ g₁ = i ≫ g₂`. -/
 theorem eqToIso_comp_smallToposMorphismTypeU_comp (i : U ⟶ V) {g₁ g₂ : V ⟶ W} (e : g₁ = g₂)
-    (e' : i ≫ g₁ = i ≫ g₂) (F : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (e' : i ≫ g₁ = i ≫ g₂) (F : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     (eqToIso (congrArg (fun k => (smallToposMorphismTypeU B S hS k).pushforward) e)).hom.app
           ((smallToposMorphismTypeU B S hS i).pushforward.obj F) ≫
         (smallToposMorphismTypeU_comp B S hS i g₂).hom.app F =
@@ -159,7 +159,7 @@ chase in one declaration is not enough and each step alone fits. -/
 theorem map_eqToIso_comp_smallToposMorphismTypeU_comp_assoc
     {U V W Z : AlgebraicSpaces B S hS} (i : U ⟶ V) (a' b' : V ⟶ W)
     (q : W ⟶ Z) (h : i ≫ a' = i ≫ b') (h' : (i ≫ a') ≫ q = (i ≫ b') ≫ q)
-    (F : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     (smallToposMorphismTypeU B S hS q).pushforward.map
           ((smallToposMorphismTypeU_comp B S hS i a').hom.app F) ≫
         (smallToposMorphismTypeU B S hS q).pushforward.map
@@ -181,7 +181,7 @@ part (3), applied under the transport along `(i ≫ a') ≫ q = (i ≫ b') ≫ q
 theorem smallToposMorphismTypeU_comp_assoc_comp_eqToIso
     {U V W Z : AlgebraicSpaces B S hS} (i : U ⟶ V) (a' b' : V ⟶ W)
     (q : W ⟶ Z) (h' : (i ≫ a') ≫ q = (i ≫ b') ≫ q)
-    (F : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     ((smallToposMorphismTypeU B S hS q).pushforward.map
             ((smallToposMorphismTypeU_comp B S hS i a').hom.app F) ≫
           (smallToposMorphismTypeU_comp B S hS (i ≫ a') q).hom.app F) ≫
@@ -200,7 +200,7 @@ end Transport
 
 section Restrict
 
-variable {X' Y' Bb : AlgebraicSpaces B S hS} {G : Subfunctor X'.1}
+variable {X' Y' Bb : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj}
   (hG : IsThickening B S hS X' G) (a' b' : X' ⟶ Y')
 
 /-- **The comparison of the two direct images induced by an equality of the composites with a

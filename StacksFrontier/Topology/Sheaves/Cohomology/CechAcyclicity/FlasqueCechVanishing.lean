@@ -569,7 +569,7 @@ theorem PartialPrimitive.exists_ub {q : ℕ} {Z : Opens X} {e : RelCochain U F.o
   obtain ⟨A, hA⟩ : ∃ A : Set ι, ∀ i, i ∈ A ↔ ∃ d ∈ c, i ∈ d.support :=
     ⟨{i | ∃ d ∈ c, i ∈ d.support}, fun _ => Iff.rfl⟩
   have hsub : ∀ d : c, (d : PartialPrimitive U F Z e).support ⊆ A :=
-    fun d _ hi => (hA _).2 ⟨d, d.2, hi⟩
+    fun d _ hi => (hA _).2 ⟨d, d.property, hi⟩
   have hled : ∀ (d : c) {m : ℕ} (y : Fin (m + 1) → ι),
       inter U y ⊓ (Z ⊓ part U (d : PartialPrimitive U F Z e).support) ≤
         inter U y ⊓ (Z ⊓ part U A) := by
@@ -600,7 +600,7 @@ theorem PartialPrimitive.exists_ub {q : ℕ} {Z : Opens X} {e : RelCochain U F.o
       intro d d' Y k₁ k₂
       rcases eq_or_ne d d' with rfl | hne
       · rfl
-      · rcases hc d.2 d'.2 (fun h => hne (Subtype.ext h)) with hdd | hdd <;>
+      · rcases hc d.property d'.property (fun h => hne (Subtype.ext h)) with hdd | hdd <;>
           rw [← hdd.2 y (inter_inf_part_le U hdd.1 y), res_res]
     obtain ⟨t, ht⟩ := exists_res_eq_of_compatible' F
       (fun d : c => inter U y ⊓ (Z ⊓ part U (d : PartialPrimitive U F Z e).support))

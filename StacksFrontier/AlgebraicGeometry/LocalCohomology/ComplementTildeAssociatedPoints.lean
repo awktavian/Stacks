@@ -59,10 +59,10 @@ variable (A : Type u) [CommRing A] [IsNoetherianRing A] (a : Ideal A) (M : Modul
 exactly when its prime is an associated prime of `M`. -/
 theorem isAssociatedPoint_complementTilde_iff (x : (complementZeroLocus A a : Scheme)) :
     Stacks.Divisors.IsAssociatedPoint (complementTilde A a M) x ↔
-      IsAssociatedPrimeStacks A M x.1.asIdeal :=
+      IsAssociatedPrimeStacks A M x.val.asIdeal :=
   (isAssociatedPoint_restrict_iff (complementZeroLocus A a).ι
       ((tilde.functor (CommRingCat.of A)).obj M) x).trans
-    (isAssociatedPoint_tilde_iff A M x.1)
+    (isAssociatedPoint_tilde_iff A M x.val)
 
 /-- **The associated points of `M̃|_U` are the associated primes of `M`**, as a membership
 statement on both sides. This is the shape the algebraization statements of Stacks chapter 52
@@ -71,7 +71,7 @@ consume: their sheaf-level conditions quantify over
 `associatedPrimes A M`. -/
 theorem mem_associatedPoints_complementTilde_iff (x : (complementZeroLocus A a : Scheme)) :
     x ∈ Stacks.Divisors.associatedPoints (complementTilde A a M) ↔
-      x.1.asIdeal ∈ associatedPrimes A M :=
+      x.val.asIdeal ∈ associatedPrimes A M :=
   (isAssociatedPoint_complementTilde_iff A a M x).trans
     (isAssociatedPrimeStacks_iff_mem_associatedPrimes _)
 

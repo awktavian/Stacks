@@ -317,7 +317,7 @@ theorem prime_q : Prime (v₁ k + v₂ k) := by
       · subst h; simp [φ, ψ]
       · simp [φ, ψ, h]
   let e : ring k ≃ₐ[k] ring k := AlgEquiv.ofAlgHom φ ψ hcomp.1 hcomp.2
-  exact (show e (X (1, 0)) = v₁ k + v₂ k by simp [e, φ]) ▸ (MulEquiv.prime_iff e).2 X_prime
+  exact (show e (X (1, 0)) = v₁ k + v₂ k by simp [e, φ]) ▸ (MulEquiv.prime_iff e).2 prime_X
 
 /-- `v₁ + v₂` does not divide `u₁ + u₂`. -/
 theorem q_not_dvd_p : ¬ (v₁ k + v₂ k ∣ u₁ k + u₂ k) := by

@@ -128,14 +128,15 @@ public theorem subsingleton_torsorIsoClasses_of_natAddEquiv
             trivialTorsor_isTorsor (abelianSheafAsGroupSheaf X)⟩ =
         Quotient.mk (torsorSetoid X) F := by
     rw [torsor_class_eq_trivial_iff]
-    let F₀ := F.1.ofGroupEquiv hmul hmulnat
+    let F₀ := F.val.ofGroupEquiv hmul hmulnat
     have hshrink : F₀.shrink.IsTorsor :=
-      (PseudoTorsor.shrink_isTorsor F₀).2 ((PseudoTorsor.isTorsor_ofGroupEquiv _ _ F.1).2 F.2)
+      (PseudoTorsor.shrink_isTorsor F₀).2 ((PseudoTorsor.isTorsor_ofGroupEquiv _ _ F.val).2
+          F.property)
     have hsections : Nonempty (GlobalSections F₀.shrink.presheaf) := by
       rw [← torsor_class_eq_trivial_iff A ⟨F₀.shrink, hshrink⟩]
       exact h.elim _ _
     obtain ⟨s, hs⟩ := (nonempty_globalSections_iff_sectionFamily F₀.shrink.presheaf).1 hsections
-    refine (nonempty_globalSections_iff_sectionFamily F.1.presheaf).2
+    refine (nonempty_globalSections_iff_sectionFamily F.val.presheaf).2
       ⟨fun U => F₀.shrinkEquiv U (s U), fun {U V} f => ?_⟩
     change F₀.presheaf.map f (F₀.shrinkEquiv U (s U)) = F₀.shrinkEquiv V (s V)
     rw [← PseudoTorsor.shrinkEquiv_map F₀ f (s U), hs f]

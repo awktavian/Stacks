@@ -101,21 +101,21 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Finite presentation of the inclusion of a closed subspace, read as finite generation of the
 chart ideal sheaf on the atlas chart over the affine opens there. -/
 theorem isFinitePresentation_ι_iff_fg_chartKer (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
-    IsFinitePresentation B S hS Z.1.ι ↔
+    (Z : ClosedSubspaces B S hS X.obj) :
+    IsFinitePresentation B S hS Z.val.ι ↔
       ∀ A : ((BigFppfOver.toScheme B S hS).obj (atlasObj B S hS X)).affineOpens,
         ((chartKer B S hS X Z (atlasHom B S hS X)).ideal A).FG :=
   isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS
-    (Z := ⟨Z.1.toFunctor, Z.2.1⟩) (X := X) (ObjectProperty.homMk Z.1.ι) Z.2.2
+    (Z := ⟨Z.val.toFunctor, Z.property.1⟩) (X := X) (ObjectProperty.homMk Z.val.ι) Z.property.2
     (atlasHom_etale B S hS X) (atlasHom_surjective B S hS X)
 
 /-- **The inclusion of a sum of two finitely presented closed subspaces is of finite
 presentation.** -/
 theorem isFinitePresentation_ι_sumClosedSubspaces (X : AlgebraicSpaces B S hS)
-    (D₁ D₂ : ClosedSubspaces B S hS X.1)
-    (h₁ : IsFinitePresentation B S hS D₁.1.ι)
-    (h₂ : IsFinitePresentation B S hS D₂.1.ι) :
-    IsFinitePresentation B S hS (sumClosedSubspaces B S hS X D₁ D₂).1.ι := by
+    (D₁ D₂ : ClosedSubspaces B S hS X.obj)
+    (h₁ : IsFinitePresentation B S hS D₁.val.ι)
+    (h₂ : IsFinitePresentation B S hS D₂.val.ι) :
+    IsFinitePresentation B S hS (sumClosedSubspaces B S hS X D₁ D₂).val.ι := by
   rw [isFinitePresentation_ι_iff_fg_chartKer, chartKer_sumClosedSubspaces]
   exact Scheme.IdealSheafData.IsFiniteType.mul
     ((isFinitePresentation_ι_iff_fg_chartKer X D₁).1 h₁)
@@ -124,23 +124,23 @@ theorem isFinitePresentation_ι_sumClosedSubspaces (X : AlgebraicSpaces B S hS)
 /-- The topological range of the base change of the inclusion of a closed subspace along a
 chart is the support of the chart ideal sheaf. -/
 theorem range_rep_snd_eq_support_chartKer (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.1) :
-    Set.range ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd q)) =
+    (D : ClosedSubspaces B S hS X.obj) {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.obj) :
+    Set.range ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd q)) =
       ((chartKer B S hS X D q).support : Set ((BigFppfOver.toScheme B S hS).obj A)) :=
   (Stacks.AffineClosedUnion.support_ker_eq_range
-    ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd q))).symm
+    ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd q))).symm
 
 /-- **The point set of a sum of two closed subspaces is the union of their point sets.**  On the
 étale scheme chart on which the sum is formed the sum is cut out by the product of the two chart
 ideal sheaves, and the support of a product of quasi-coherent ideal sheaves is the union of the
 supports; the chart is surjective on points, so the identity descends to `X`. -/
 theorem subspacePointSet_sumClosedSubspaces (X : AlgebraicSpaces B S hS)
-    (D₁ D₂ : ClosedSubspaces B S hS X.1) :
-    subspacePointSet B S hS X.1 (sumClosedSubspaces B S hS X D₁ D₂).1 =
-      subspacePointSet B S hS X.1 D₁.1 ∪ subspacePointSet B S hS X.1 D₂.1 := by
+    (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
+    subspacePointSet B S hS X.obj (sumClosedSubspaces B S hS X D₁ D₂).val =
+      subspacePointSet B S hS X.obj D₁.val ∪ subspacePointSet B S hS X.obj D₂.val := by
   have hsurj : Function.Surjective
       (pointsMap B S hS (yoneda.obj (atlasObj B S hS X)) (atlasHom B S hS X)) :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 (atlasObj B S hS X)
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property (atlasObj B S hS X)
       (atlasHom B S hS X)).1 (atlasHom_surjective B S hS X)
   ext p
   obtain ⟨w, rfl⟩ := hsurj p
@@ -153,7 +153,7 @@ theorem subspacePointSet_sumClosedSubspaces (X : AlgebraicSpaces B S hS)
 /-- Pullback-definedness along a morphism splits off the first summand of a sum of closed
 subspaces. -/
 theorem isPullbackDefined_left_of_sumClosedSubspaces {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (D₁ D₂ : ClosedSubspaces B S hS X.1)
+    (D₁ D₂ : ClosedSubspaces B S hS X.obj)
     (h : IsPullbackDefined B S hS f (sumClosedSubspaces B S hS X D₁ D₂)) :
     IsPullbackDefined B S hS f D₁ :=
   isEffectiveCartierDivisor_left_of_sumClosedSubspaces B S hS Y _ _
@@ -163,7 +163,7 @@ theorem isPullbackDefined_left_of_sumClosedSubspaces {X Y : AlgebraicSpaces B S 
 /-- Pullback-definedness along a morphism splits off the second summand of a sum of closed
 subspaces. -/
 theorem isPullbackDefined_right_of_sumClosedSubspaces {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (D₁ D₂ : ClosedSubspaces B S hS X.1)
+    (D₁ D₂ : ClosedSubspaces B S hS X.obj)
     (h : IsPullbackDefined B S hS f (sumClosedSubspaces B S hS X D₁ D₂)) :
     IsPullbackDefined B S hS f D₂ :=
   isEffectiveCartierDivisor_right_of_sumClosedSubspaces B S hS Y _ _
@@ -174,20 +174,20 @@ theorem isPullbackDefined_right_of_sumClosedSubspaces {X Y : AlgebraicSpaces B S
 
 /-- **The empty closed subspace** of an algebraic space: the sheafification of the bottom
 subfunctor.  It has no points. -/
-def emptyClosedSubspace (X : AlgebraicSpaces B S hS) : ClosedSubspaces B S hS X.1 :=
-  ⟨(⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS),
-    isClosedSubspace_sheafify_bot B S hS X.2⟩
+def emptyClosedSubspace (X : AlgebraicSpaces B S hS) : ClosedSubspaces B S hS X.obj :=
+  ⟨(⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS),
+    isClosedSubspace_sheafify_bot B S hS X.property⟩
 
 /-- The empty closed subspace has no points. -/
 theorem subspacePointSet_emptyClosedSubspace (X : AlgebraicSpaces B S hS) :
-    subspacePointSet B S hS X.1 (emptyClosedSubspace X).1 = ∅ :=
-  range_pointsMap_ι_sheafify_bot B S hS X.1
+    subspacePointSet B S hS X.obj (emptyClosedSubspace X).val = ∅ :=
+  range_pointsMap_ι_sheafify_bot B S hS X.obj
 
 /-- A closed subspace with no points is cut out on every chart by the unit ideal: the support of
 its chart ideal sheaf is the topological range of the base-changed inclusion, which is empty. -/
 theorem chartKer_eq_top_of_subspacePointSet_eq_empty (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) (h : subspacePointSet B S hS X.1 D.1 = ∅)
-    {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.1) :
+    (D : ClosedSubspaces B S hS X.obj) (h : subspacePointSet B S hS X.obj D.val = ∅)
+    {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.obj) :
     chartKer B S hS X D q = ⊤ := by
   refine (Scheme.IdealSheafData.support_eq_bot_iff _).1 (SetLike.coe_injective ?_)
   rw [← range_rep_snd_eq_support_chartKer]
@@ -199,47 +199,47 @@ theorem chartKer_eq_top_of_subspacePointSet_eq_empty (X : AlgebraicSpaces B S hS
 
 /-- The inclusion of a closed subspace with no points is of finite presentation. -/
 theorem isFinitePresentation_ι_of_subspacePointSet_eq_empty (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) (h : subspacePointSet B S hS X.1 D.1 = ∅) :
-    IsFinitePresentation B S hS D.1.ι := by
+    (D : ClosedSubspaces B S hS X.obj) (h : subspacePointSet B S hS X.obj D.val = ∅) :
+    IsFinitePresentation B S hS D.val.ι := by
   rw [isFinitePresentation_ι_iff_fg_chartKer,
     chartKer_eq_top_of_subspacePointSet_eq_empty X D h]
   intro A
-  simpa using Ideal.fg_top Γ((BigFppfOver.toScheme B S hS).obj (atlasObj B S hS X), A.1)
+  simpa using Ideal.fg_top Γ((BigFppfOver.toScheme B S hS).obj (atlasObj B S hS X), A.val)
 
 /-- The inclusion of the empty closed subspace is of finite presentation. -/
 theorem isFinitePresentation_ι_emptyClosedSubspace (X : AlgebraicSpaces B S hS) :
-    IsFinitePresentation B S hS (emptyClosedSubspace X).1.ι :=
+    IsFinitePresentation B S hS (emptyClosedSubspace X).val.ι :=
   isFinitePresentation_ι_of_subspacePointSet_eq_empty X _
     (subspacePointSet_emptyClosedSubspace X)
 
 /-- Every morphism pulls the empty closed subspace back to an effective Cartier divisor: the
 inverse image has no points. -/
 theorem isPullbackDefined_of_subspacePointSet_eq_empty {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (D : ClosedSubspaces B S hS X.1)
-    (h : subspacePointSet B S hS X.1 D.1 = ∅) :
+    (f : Y ⟶ X) (D : ClosedSubspaces B S hS X.obj)
+    (h : subspacePointSet B S hS X.obj D.val = ∅) :
     IsPullbackDefined B S hS f D :=
   isEffectiveCartierDivisor_of_isEmpty_points B S hS Y _
-    (isEmpty_points_preimage_of_disjoint_range B S hS f.hom D.1
-      (by rw [show Set.range (pointsMap B S hS D.1.toFunctor D.1.ι) = ∅ from h]
+    (isEmpty_points_preimage_of_disjoint_range B S hS f.hom D.val
+      (by rw [show Set.range (pointsMap B S hS D.val.toFunctor D.val.ι) = ∅ from h]
           exact disjoint_bot_right))
 
 /-- **A closed subspace with no points has the identity as its blowup**, and the identity is a
 `U`-admissible blowup for every open subspace `U`. -/
 theorem isAdmissibleBlowup_id_emptyClosedSubspace (X : AlgebraicSpaces B S hS)
-    (U : OpenSubspaces B S hS X.1) : IsAdmissibleBlowup B S hS U (𝟙 X) :=
+    (U : OpenSubspaces B S hS X.obj) : IsAdmissibleBlowup B S hS U (𝟙 X) :=
   ⟨emptyClosedSubspace X, isFinitePresentation_ι_emptyClosedSubspace X,
     by rw [subspacePointSet_emptyClosedSubspace]; exact disjoint_bot_right,
     isBlowupAlong_id_of_isEffectiveCartierDivisor B S hS X _
       (isEffectiveCartierDivisor_of_isEmpty_points B S hS X _
-        (isEmpty_points_sheafify_bot B S hS X.1))⟩
+        (isEmpty_points_sheafify_bot B S hS X.obj))⟩
 
 /-! ### The sum of a finite family of closed subspaces -/
 
 /-- The sum of the closed subspaces indexed by a list, formed on top of a seed closed
 subspace. -/
 def sumClosedSubspacesList (X : AlgebraicSpaces B S hS) {ι : Type v}
-    (Z : ι → ClosedSubspaces B S hS X.1) (Z₀ : ClosedSubspaces B S hS X.1) :
-    List ι → ClosedSubspaces B S hS X.1
+    (Z : ι → ClosedSubspaces B S hS X.obj) (Z₀ : ClosedSubspaces B S hS X.obj) :
+    List ι → ClosedSubspaces B S hS X.obj
   | [] => Z₀
   | i :: l => sumClosedSubspaces B S hS X (Z i) (sumClosedSubspacesList X Z Z₀ l)
 
@@ -247,11 +247,11 @@ def sumClosedSubspacesList (X : AlgebraicSpaces B S hS) {ι : Type v}
 of the listed closed subspaces; stated as the disjointness that the admissibility of a blowup in
 that sum needs. -/
 theorem disjoint_subspacePointSet_sumClosedSubspacesList (X : AlgebraicSpaces B S hS)
-    {ι : Type v} (Z : ι → ClosedSubspaces B S hS X.1) (Z₀ : ClosedSubspaces B S hS X.1)
-    (W : Set (points B S hS X.1))
-    (hZ₀ : Disjoint W (subspacePointSet B S hS X.1 Z₀.1))
-    (hZ : ∀ i, Disjoint W (subspacePointSet B S hS X.1 (Z i).1)) :
-    ∀ l : List ι, Disjoint W (subspacePointSet B S hS X.1 (sumClosedSubspacesList X Z Z₀ l).1)
+    {ι : Type v} (Z : ι → ClosedSubspaces B S hS X.obj) (Z₀ : ClosedSubspaces B S hS X.obj)
+    (W : Set (points B S hS X.obj))
+    (hZ₀ : Disjoint W (subspacePointSet B S hS X.obj Z₀.val))
+    (hZ : ∀ i, Disjoint W (subspacePointSet B S hS X.obj (Z i).val)) :
+    ∀ l : List ι, Disjoint W (subspacePointSet B S hS X.obj (sumClosedSubspacesList X Z Z₀ l).val)
   | [] => hZ₀
   | i :: l => by
     rw [sumClosedSubspacesList, subspacePointSet_sumClosedSubspaces]
@@ -261,10 +261,10 @@ theorem disjoint_subspacePointSet_sumClosedSubspacesList (X : AlgebraicSpaces B 
 /-- The inclusion of the sum along a list is of finite presentation when the inclusions of the
 seed and of the listed closed subspaces are. -/
 theorem isFinitePresentation_ι_sumClosedSubspacesList (X : AlgebraicSpaces B S hS)
-    {ι : Type v} (Z : ι → ClosedSubspaces B S hS X.1) (Z₀ : ClosedSubspaces B S hS X.1)
-    (hZ₀ : IsFinitePresentation B S hS Z₀.1.ι)
-    (hZ : ∀ i, IsFinitePresentation B S hS (Z i).1.ι) :
-    ∀ l : List ι, IsFinitePresentation B S hS (sumClosedSubspacesList X Z Z₀ l).1.ι
+    {ι : Type v} (Z : ι → ClosedSubspaces B S hS X.obj) (Z₀ : ClosedSubspaces B S hS X.obj)
+    (hZ₀ : IsFinitePresentation B S hS Z₀.val.ι)
+    (hZ : ∀ i, IsFinitePresentation B S hS (Z i).val.ι) :
+    ∀ l : List ι, IsFinitePresentation B S hS (sumClosedSubspacesList X Z Z₀ l).val.ι
   | [] => hZ₀
   | i :: l => isFinitePresentation_ι_sumClosedSubspaces X _ _ (hZ i)
       (isFinitePresentation_ι_sumClosedSubspacesList X Z Z₀ hZ₀ hZ l)
@@ -272,7 +272,7 @@ theorem isFinitePresentation_ι_sumClosedSubspacesList (X : AlgebraicSpaces B S 
 /-- **Every member of the family pulls back to an effective Cartier divisor along a morphism
 along which the sum does.**  Splitting the sum one summand at a time, Stacks 083W. -/
 theorem isPullbackDefined_of_mem_of_sumClosedSubspacesList {X Y : AlgebraicSpaces B S hS}
-    {ι : Type v} (Z : ι → ClosedSubspaces B S hS X.1) (Z₀ : ClosedSubspaces B S hS X.1)
+    {ι : Type v} (Z : ι → ClosedSubspaces B S hS X.obj) (Z₀ : ClosedSubspaces B S hS X.obj)
     (f : Y ⟶ X) :
     ∀ (l : List ι), IsPullbackDefined B S hS f (sumClosedSubspacesList X Z Z₀ l) →
       ∀ i ∈ l, IsPullbackDefined B S hS f (Z i)
@@ -289,8 +289,8 @@ theorem isPullbackDefined_of_mem_of_sumClosedSubspacesList {X Y : AlgebraicSpace
 /-- The sum of two closed subspaces is the descent of the closed subscheme cut out on the atlas
 chart by the product of the two chart ideal sheaves. -/
 theorem sumClosedSubspaces_val (X : AlgebraicSpaces B S hS)
-    (D₁ D₂ : ClosedSubspaces B S hS X.1) :
-    (sumClosedSubspaces B S hS X D₁ D₂).1 =
+    (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
+    (sumClosedSubspaces B S hS X D₁ D₂).val =
       invariantSubspace B S hS (atlasHom B S hS X)
         (Subobject.mk (chartKer B S hS X D₁ (atlasHom B S hS X) *
           chartKer B S hS X D₂ (atlasHom B S hS X)).subschemeι) :=
@@ -299,7 +299,7 @@ theorem sumClosedSubspaces_val (X : AlgebraicSpaces B S hS)
 /-- **The sum of two closed subspaces is commutative**, Stacks 083U: it is cut out on the atlas
 chart by the product of the two chart ideal sheaves, and that product is commutative. -/
 theorem sumClosedSubspaces_comm (X : AlgebraicSpaces B S hS)
-    (D₁ D₂ : ClosedSubspaces B S hS X.1) :
+    (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
     sumClosedSubspaces B S hS X D₁ D₂ = sumClosedSubspaces B S hS X D₂ D₁ :=
   Subtype.ext (by
     rw [sumClosedSubspaces_val, sumClosedSubspaces_val,
@@ -310,7 +310,7 @@ theorem sumClosedSubspaces_comm (X : AlgebraicSpaces B S hS)
 `AlgebraicGeometry.Space.sumClosedSubspaces_comm`: the chart ideal sheaf of a sum is the product
 of those of the summands. -/
 theorem sumClosedSubspaces_assoc (X : AlgebraicSpaces B S hS)
-    (D₁ D₂ D₃ : ClosedSubspaces B S hS X.1) :
+    (D₁ D₂ D₃ : ClosedSubspaces B S hS X.obj) :
     sumClosedSubspaces B S hS X (sumClosedSubspaces B S hS X D₁ D₂) D₃ =
       sumClosedSubspaces B S hS X D₁ (sumClosedSubspaces B S hS X D₂ D₃) :=
   Subtype.ext (by
@@ -325,16 +325,16 @@ complementary summand is the sum of the others, so it inherits finite presentati
 inclusion and disjointness from a set of points; the extraction itself is commutativity and
 associativity of the sum. -/
 theorem exists_eq_sumClosedSubspaces_of_mem (X : AlgebraicSpaces B S hS) {ι : Type v}
-    (Z : ι → ClosedSubspaces B S hS X.1) (Z₀ : ClosedSubspaces B S hS X.1)
-    (hZ₀fp : IsFinitePresentation B S hS Z₀.1.ι)
-    (hZfp : ∀ j, IsFinitePresentation B S hS (Z j).1.ι)
-    (W : Set (points B S hS X.1))
-    (hZ₀d : Disjoint W (subspacePointSet B S hS X.1 Z₀.1))
-    (hZd : ∀ j, Disjoint W (subspacePointSet B S hS X.1 (Z j).1)) :
-    ∀ (l : List ι) (i : ι), i ∈ l → ∃ J : ClosedSubspaces B S hS X.1,
+    (Z : ι → ClosedSubspaces B S hS X.obj) (Z₀ : ClosedSubspaces B S hS X.obj)
+    (hZ₀fp : IsFinitePresentation B S hS Z₀.val.ι)
+    (hZfp : ∀ j, IsFinitePresentation B S hS (Z j).val.ι)
+    (W : Set (points B S hS X.obj))
+    (hZ₀d : Disjoint W (subspacePointSet B S hS X.obj Z₀.val))
+    (hZd : ∀ j, Disjoint W (subspacePointSet B S hS X.obj (Z j).val)) :
+    ∀ (l : List ι) (i : ι), i ∈ l → ∃ J : ClosedSubspaces B S hS X.obj,
       sumClosedSubspacesList X Z Z₀ l = sumClosedSubspaces B S hS X (Z i) J ∧
-        IsFinitePresentation B S hS J.1.ι ∧
-          Disjoint W (subspacePointSet B S hS X.1 J.1)
+        IsFinitePresentation B S hS J.val.ι ∧
+          Disjoint W (subspacePointSet B S hS X.obj J.val)
   | [], _, hi => absurd hi List.not_mem_nil
   | j :: l, i, hi => by
     rcases List.mem_cons.1 hi with rfl | hi
@@ -355,20 +355,21 @@ theorem exists_eq_sumClosedSubspaces_of_mem (X : AlgebraicSpaces B S hS) {ι : T
 /-- The inclusion of the inverse image of a finitely presented closed subspace is again of
 finite presentation: it is a base change of the inclusion, Stacks 083Q. -/
 theorem isFinitePresentation_ι_preimage {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) (hfp : IsFinitePresentation B S hS Z.1.ι) :
-    IsFinitePresentation B S hS (Z.1.preimage f.hom).ι := by
-  have hcs : IsClosedSubspace B S hS (Z.1.preimage f.hom) :=
-    isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2
+    (Z : ClosedSubspaces B S hS X.obj) (hfp : IsFinitePresentation B S hS Z.val.ι) :
+    IsFinitePresentation B S hS (Z.val.preimage f.hom).ι := by
+  have hcs : IsClosedSubspace B S hS (Z.val.preimage f.hom) :=
+    isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property
   have hsqA : IsPullback
-      (ObjectProperty.homMk (Z.1.fromPreimage f.hom) :
-        (⟨(Z.1.preimage f.hom).toFunctor, hcs.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-      (ObjectProperty.homMk (Z.1.preimage f.hom).ι :
-        (⟨(Z.1.preimage f.hom).toFunctor, hcs.1⟩ : AlgebraicSpaces B S hS) ⟶ Y)
-      (ObjectProperty.homMk Z.1.ι : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) f :=
+      (ObjectProperty.homMk (Z.val.fromPreimage f.hom) :
+        (⟨(Z.val.preimage f.hom).toFunctor, hcs.1⟩ : AlgebraicSpaces B S hS) ⟶
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+      (ObjectProperty.homMk (Z.val.preimage f.hom).ι :
+        (⟨(Z.val.preimage f.hom).toFunctor, hcs.1⟩ : AlgebraicSpaces B S hS) ⟶ Y)
+      (ObjectProperty.homMk Z.val.ι : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)
+          ⟶ X) f :=
     IsPullback.of_map_of_faithful
       (F := ObjectProperty.ι (fun T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
-        IsAlgebraicSpace B S hS T)) (Subfunctor.isPullback_preimage f.hom Z.1)
+        IsAlgebraicSpace B S hS T)) (Subfunctor.isPullback_preimage f.hom Z.val)
   exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
     (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (g : F ⟶ G) ↦ IsFinitePresentation B S hS g.hom)
     hsqA hfp
@@ -379,13 +380,13 @@ inverse image of `Z` crosses the isomorphism by
 `AlgebraicGeometry.Space.isPullbackDefined_of_iso_over`, and lifts through `e.hom ≫ f`
 correspond to lifts through `f`. -/
 theorem IsBlowupAlong.of_iso_over {X X' X'' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS X.1} {f : X' ⟶ X} (hf : IsBlowupAlong B S hS Z f)
+    {Z : ClosedSubspaces B S hS X.obj} {f : X' ⟶ X} (hf : IsBlowupAlong B S hS Z f)
     (e : X'' ≅ X') : IsBlowupAlong B S hS Z (e.hom ≫ f) := by
   refine isBlowupAlong_of_existsUnique_lift
     (isPullbackDefined_of_iso_over e rfl Z hf.isPullbackDefined) fun W w hw => ?_
   obtain ⟨l, hl, hlu⟩ := hf.existsUnique_lift w hw
   refine ⟨l ≫ e.inv, ?_, fun m hm => ?_⟩
-  · show (l ≫ e.inv) ≫ e.hom ≫ f = w
+  · change (l ≫ e.inv) ≫ e.hom ≫ f = w
     rw [Category.assoc, Iso.inv_hom_id_assoc]
     exact hl
   · have hm' : m ≫ e.hom ≫ f = w := hm
@@ -425,10 +426,10 @@ none of which occurs in the conclusion"]
 theorem exists_isAdmissibleBlowup_factoring
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
     (hZtop : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (_hXqc : IsQuasiCompactSpace B S hS X.1)
-    (_hXqs : IsAbsolutelyQuasiSeparated B S hS hZtop X.1)
-    (U : OpenSubspaces B S hS X.1)
-    (_hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
+    (_hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (_hXqs : IsAbsolutelyQuasiSeparated B S hS hZtop X.obj)
+    (U : OpenSubspaces B S hS X.obj)
+    (_hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
     {ι : Type v} [Finite ι] (Xi : ι → AlgebraicSpaces B S hS) (b : ∀ i, Xi i ⟶ X)
     (hb : ∀ i, IsAdmissibleBlowup B S hS U (b i))
     (P : Presentation B S hS X.obj X.property)
@@ -448,7 +449,7 @@ theorem exists_isAdmissibleBlowup_factoring
   obtain ⟨i₀⟩ := hne
   have : Fintype ι := Fintype.ofFinite ι
   choose Z hZfp hZdisj hZb using hb
-  set K : ClosedSubspaces B S hS X.1 :=
+  set K : ClosedSubspaces B S hS X.obj :=
     sumClosedSubspacesList X Z (Z i₀) Finset.univ.toList with hK
   obtain ⟨hc₁, hc₂, hc₃⟩ := hc K
   have hKb := isBlowupAlong_blowUpAlongHom' K P hc₁ hc₂ hc₃
@@ -497,10 +498,10 @@ in the conclusion"]
 theorem exists_isAdmissibleBlowup_factoring_isAdmissibleBlowup
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
     (hZtop : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (_hXqc : IsQuasiCompactSpace B S hS X.1)
-    (_hXqs : IsAbsolutelyQuasiSeparated B S hS hZtop X.1)
-    (U : OpenSubspaces B S hS X.1)
-    (_hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
+    (_hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (_hXqs : IsAbsolutelyQuasiSeparated B S hS hZtop X.obj)
+    (U : OpenSubspaces B S hS X.obj)
+    (_hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
     {ι : Type v} [Finite ι] (Xi : ι → AlgebraicSpaces B S hS) (b : ∀ i, Xi i ⟶ X)
     (hb : ∀ i, IsAdmissibleBlowup B S hS U (b i))
     (P : Presentation B S hS X.obj X.property)
@@ -522,8 +523,9 @@ theorem exists_isAdmissibleBlowup_factoring_isAdmissibleBlowup
     ∃ (X' : AlgebraicSpaces B S hS) (c : X' ⟶ X), IsAdmissibleBlowup B S hS U c ∧
       ∃ g : ∀ i, X' ⟶ Xi i, (∀ i, g i ≫ b i = c) ∧
         ∀ i, IsAdmissibleBlowup B S hS
-          ⟨U.1.preimage (b i).hom,
-            isOpenSubspace_preimage B S hS (b i).hom U.1 X.2 (Xi i).2 U.2⟩ (g i) := by
+          ⟨U.val.preimage (b i).hom,
+            isOpenSubspace_preimage B S hS (b i).hom U.val X.property (Xi i).property
+                U.property⟩ (g i) := by
   classical
   rcases isEmpty_or_nonempty ι with hι | hne
   · exact ⟨X, 𝟙 X, isAdmissibleBlowup_id_emptyClosedSubspace X U,
@@ -531,20 +533,21 @@ theorem exists_isAdmissibleBlowup_factoring_isAdmissibleBlowup
   obtain ⟨i₀⟩ := hne
   have : Fintype ι := Fintype.ofFinite ι
   choose Z hZfp hZdisj hZb using hb
-  set K : ClosedSubspaces B S hS X.1 :=
+  set K : ClosedSubspaces B S hS X.obj :=
     sumClosedSubspacesList X Z (Z i₀) Finset.univ.toList with hK
   obtain ⟨hc₁, hc₂, hc₃⟩ := hc K
   have hKb := isBlowupAlong_blowUpAlongHom' K P hc₁ hc₂ hc₃
   have key : ∀ i : ι, ∃ g : blowUpAlong' K P hc₁ hc₂ hc₃ ⟶ Xi i,
       g ≫ b i = blowUpAlongHom' K P hc₁ hc₂ hc₃ ∧
         IsAdmissibleBlowup B S hS
-          ⟨U.1.preimage (b i).hom,
-            isOpenSubspace_preimage B S hS (b i).hom U.1 X.2 (Xi i).2 U.2⟩ g := by
+          ⟨U.val.preimage (b i).hom,
+            isOpenSubspace_preimage B S hS (b i).hom U.val X.property (Xi i).property
+                U.property⟩ g := by
     intro i
     obtain ⟨J, hJ, hJfp, hJd⟩ := exists_eq_sumClosedSubspaces_of_mem X Z (Z i₀) (hZfp i₀) hZfp
-      (subspacePointSet B S hS X.1 U.1) (hZdisj i₀) hZdisj Finset.univ.toList i
+      (subspacePointSet B S hS X.obj U.val) (hZdisj i₀) hZdisj Finset.univ.toList i
       (Finset.mem_toList.2 (Finset.mem_univ i))
-    set Jb : ClosedSubspaces B S hS (Xi i).1 := preimageClosedSubspace (b i) J with hJb
+    set Jb : ClosedSubspaces B S hS (Xi i).obj := preimageClosedSubspace (b i) J with hJb
     obtain ⟨hci₁, hci₂, hci₃⟩ := hci i Jb
     have hcib := isBlowupAlong_blowUpAlongHom' Jb (Pi i) hci₁ hci₂ hci₃
     have h085X : IsPullbackDefined B S hS
@@ -560,8 +563,8 @@ theorem exists_isAdmissibleBlowup_factoring_isAdmissibleBlowup
     refine ⟨e.hom ≫ blowUpAlongHom' Jb (Pi i) hci₁ hci₂ hci₃,
       by rw [Category.assoc]; exact he,
       Jb, isFinitePresentation_ι_preimage (b i) J hJfp, ?_, hcib.of_iso_over e⟩
-    show Disjoint (subspacePointSet B S hS (Xi i).1 (U.1.preimage (b i).hom))
-      (subspacePointSet B S hS (Xi i).1 (J.1.preimage (b i).hom))
+    change Disjoint (subspacePointSet B S hS (Xi i).obj (U.val.preimage (b i).hom))
+      (subspacePointSet B S hS (Xi i).obj (J.val.preimage (b i).hom))
     rw [subspacePointSet_preimage, subspacePointSet_preimage]
     exact hJd.preimage _
   exact ⟨blowUpAlong' K P hc₁ hc₂ hc₃,

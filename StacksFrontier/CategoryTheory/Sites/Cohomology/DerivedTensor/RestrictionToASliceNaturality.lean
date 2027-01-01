@@ -183,7 +183,6 @@ namespace AlgebraicGeometry.RingedSite
 
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.Tensor.tensorComplex
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
@@ -392,13 +391,13 @@ def tensorRestrictTargetFunctor :
 constructed. Every object of `D(O)` is the class of a K-flat complex (Stacks 06YS), so every
 pair of objects is presented by one of these. -/
 abbrev tensorRestrictModels :=
-  {A : CochainComplex (Modules X.O) ℤ // Stacks.SheafOfModules.KFlat.KFlat X.O A} ×
-    {B : CochainComplex (Modules X.O) ℤ // Stacks.SheafOfModules.KFlat.KFlat X.O B}
+  {A : CochainComplex (Modules X.O) ℤ // Stacks.SheafOfModules.KFlat X.O A} ×
+    {B : CochainComplex (Modules X.O) ℤ // Stacks.SheafOfModules.KFlat X.O B}
 
 /-- The pair of objects of `D(O)` that a pair of K-flat complexes presents. -/
 abbrev tensorRestrictModelObject (m : tensorRestrictModels X) :
     DerivedCategory (Modules X.O) × DerivedCategory (Modules X.O) :=
-  (DerivedCategory.Q.obj m.1.1, DerivedCategory.Q.obj m.2.1)
+  (DerivedCategory.Q.obj m.1.val, DerivedCategory.Q.obj m.2.val)
 
 /-- **The comparison at a pair of K-flat complexes, seated between the values of the two
 functors.** It is `derivedTensorRestrictIsoOfKFlat` followed by the two identifications of the
@@ -408,12 +407,12 @@ class of a restriction with the restriction of a class: those make the target li
 def derivedTensorRestrictModelIso (m : tensorRestrictModels X) :
     (tensorRestrictSourceFunctor X U T).obj (tensorRestrictModelObject X m) ≅
       (tensorRestrictTargetFunctor X U TU).obj (tensorRestrictModelObject X m) :=
-  derivedTensorRestrictIsoOfKFlat X U T TU m.1.1 m.2.1 m.1.2 m.2.2 ≪≫
-    (TU.tensor.mapIso ((restriction X U).mapDerivedCategoryFactors.app m.1.1).symm).app
-        (DerivedCategory.Q.obj ((restrictionComplex X U).obj m.2.1)) ≪≫
+  derivedTensorRestrictIsoOfKFlat X U T TU m.1.val m.2.val m.1.property m.2.property ≪≫
+    (TU.tensor.mapIso ((restriction X U).mapDerivedCategoryFactors.app m.1.val).symm).app
+        (DerivedCategory.Q.obj ((restrictionComplex X U).obj m.2.val)) ≪≫
       (TU.tensor.obj ((restriction X U).mapDerivedCategory.obj
-        (DerivedCategory.Q.obj m.1.1))).mapIso
-        ((restriction X U).mapDerivedCategoryFactors.app m.2.1).symm
+        (DerivedCategory.Q.obj m.1.val))).mapIso
+        ((restriction X U).mapDerivedCategoryFactors.app m.2.val).symm
 
 /-! ### Naturality of the comparison for a pair of morphisms of complexes -/
 

@@ -55,19 +55,19 @@ of `j^♯` factors through `ℐ|_U ⊂ 𝒪_U`. -/
 theorem localization_fSharp_ideal :
     ∃ φ : (X.localizationRingedToposHom U).toToposHom.inverseImage.obj
         ((Sheaf.moduleSheafFunctor
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos X).toRingedSite.O))).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos X).O))).obj
           I.toSheafOfModules) ⟶
         (Sheaf.moduleSheafFunctor
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos (X.over U)).toRingedSite.O))).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos (X.over U)).O))).obj
           (overIdeal I U).toSheafOfModules,
       (X.localizationRingedToposHom U).toToposHom.inverseImage.map
           ((Sheaf.moduleSheafFunctor
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos X).toRingedSite.O))).map
+            ((Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos X).O))).map
             I.ι) ≫
         (ringedTopos (X.over U)).forgetRing.map
           (X.localizationRingedToposHom U).fSharpInverseImage =
       φ ≫ (Sheaf.moduleSheafFunctor
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos (X.over U)).toRingedSite.O))).map
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos (X.over U)).O))).map
           (overIdeal I U).ι := by
   refine ⟨𝟙 _, ?_⟩
   rw [X.forgetRing_localizationRingedToposHom_fSharpInverseImage U]

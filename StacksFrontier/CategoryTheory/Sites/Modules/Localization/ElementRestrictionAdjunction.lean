@@ -9,7 +9,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.Localization.ModulePus
 Let `X` be a ringed topos presented by a site `(C, J)`, let `F` be a sheaf of sets on `C` and let
 `j : X_F ⟶ X` be the localization of `X` at `F`. By Stacks 04IE part (2) the pullback `j^*` of
 sheaves of modules is restriction to the site of elements of `F`
-(`AlgebraicGeometry.RingedTopos.localizationModulePullbackIso`). Transporting the adjunction
+(`AlgebraicGeometry.RingedSite.localizationModulePullbackIso`). Transporting the adjunction
 `j^* ⊣ j_*` of Stacks 03D7 along that identification exhibits restriction to the site of elements
 as a left adjoint of the direct image `j_*` of sheaves of modules.
 
@@ -19,12 +19,12 @@ identification of Stacks 03D2; both of these are the identity on underlying shea
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.elementRestrictionAdjunction`: restriction of sheaves of modules
+* `AlgebraicGeometry.RingedSite.elementRestrictionAdjunction`: restriction of sheaves of modules
   to the site of elements is left adjoint to the direct image along the localization morphism.
 
 ## Main results
 
-* `RingedTopos.pullbackAdjPushforwardModules_unit_app_localizationModulePullbackIso`:
+* `RingedSite.pullbackAdjPushforwardModules_unit_app_localizationModulePullbackIso`:
   the unit of `j^* ⊣ j_*` followed by `j_*` of Stacks 04IE's identification is the unit of the
   inverse-image adjunction followed by the direct image of the inverse-image identification.
 * `Stacks.Sheaves.RingedToposModules.moduleSheafFunctor_map_unit_app_comp_directImageModules_map`:
@@ -79,11 +79,11 @@ end
 
 end Stacks.Sheaves.RingedToposModules
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 universe u
 
-variable (X : RingedTopos.{u, u, u}) (F : X.Topos)
+variable (X : RingedSite.{u, u, u}) (F : X.Topos)
 
 /-- Let `adj₁ : I ⊣ D` and `adj₂ : E ⊣ RS₀`, let `e : RS₀ ≅ RS` and `ρ : I ≅ Q ⋙ RS`, and
 suppose the counit of `adj₂.ofNatIsoRight e` is invertible. Then the unit of `adj₁.comp adj₂` at
@@ -109,16 +109,16 @@ restriction to the site of elements. -/
 theorem restrictScalars_fSharp_localization_eq :
     SheafOfModules.restrictScalars.{u}
       (commRingSheafMap (elementTopology X F)
-        (fSharpCommRing (localizationMorphism X F).toRingedToposModulesHom)
-        (inverseImageRingSheaf (localizationMorphism X F).toRingedToposModulesHom.toToposHom
+        (fSharpCommRing (sheafLocalizationMorphism X F).toRingedToposModulesHom)
+        (inverseImageRingSheaf (sheafLocalizationMorphism X F).toRingedToposModulesHom.toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
         (Stacks.SheafOfModules.Tensor.ringSheaf (localizedRingedTopos X F).O).property) =
       SheafOfModules.restrictScalars.{u}
         (restrictionRingIso (elementTopology X F) X.J (elementProjection X F)
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).hom :=
   congrArg SheafOfModules.restrictScalars
-    ((commRingSheafMap_fSharpCommRing (localizationMorphism X F).toRingedToposModulesHom).trans
-      (ringFsharpInverseImage_localizationMorphism X F))
+    ((commRingSheafMap_fSharpCommRing (sheafLocalizationMorphism X F).toRingedToposModulesHom).trans
+      (ringFsharpInverseImage_sheafLocalizationMorphism X F))
 
 /-- The unit of `j^* ⊣ j_*` followed by `j_*` of Stacks 04IE's identification of `j^*` with
 restriction is the unit of the inverse-image adjunction of Stacks 03D3 followed by the direct
@@ -127,13 +127,13 @@ scalars. -/
 theorem pullbackAdjPushforwardModules_unit_app_localizationModulePullbackIso
     (N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
-        (localizationMorphism X F).toRingedToposModulesHom).unit.app N ≫
+        (sheafLocalizationMorphism X F).toRingedToposModulesHom).unit.app N ≫
       (Stacks.Sheaves.RingedToposModules.pushforwardModules
-        (localizationMorphism X F).toRingedToposModulesHom).map
+        (sheafLocalizationMorphism X F).toRingedToposModulesHom).map
         ((localizationModulePullbackIso X F).hom.app N) =
-    (inverseImageAdjDirectImageModules (localizationMorphism X F).toToposHom
+    (inverseImageAdjDirectImageModules (sheafLocalizationMorphism X F).toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).unit.app N ≫
-      (directImageModules (localizationMorphism X F).toToposHom
+      (directImageModules (sheafLocalizationMorphism X F).toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map
         ((restrictionModuleIso (elementTopology X F) X.J (elementProjection X F)
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).hom.app N ≫
@@ -142,11 +142,11 @@ theorem pullbackAdjPushforwardModules_unit_app_localizationModulePullbackIso
     (restrictionRingIso (elementTopology X F) X.J (elementProjection X F)
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).hom
   exact Adjunction.comp_unit_app_map_transport
-    (inverseImageAdjDirectImageModules (localizationMorphism X F).toToposHom
+    (inverseImageAdjDirectImageModules (sheafLocalizationMorphism X F).toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (extendRestrictScalarsAdjunction (elementTopology X F)
-        (fSharpCommRing (localizationMorphism X F).toRingedToposModulesHom)
-        (inverseImageRingSheaf (localizationMorphism X F).toRingedToposModulesHom.toToposHom
+        (fSharpCommRing (sheafLocalizationMorphism X F).toRingedToposModulesHom)
+        (inverseImageRingSheaf (sheafLocalizationMorphism X F).toRingedToposModulesHom.toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
         (Stacks.SheafOfModules.Tensor.ringSheaf (localizedRingedTopos X F).O).property)
     (eqToIso (restrictScalars_fSharp_localization_eq X F))
@@ -159,11 +159,11 @@ localization morphism. -/
 noncomputable def elementRestrictionAdjunction :
     elementRestrictionModules X F ⊣
       Stacks.Sheaves.RingedToposModules.pushforwardModules.{u, u, u, u, u, u}
-        (localizationMorphism X F).toRingedToposModulesHom :=
+        (sheafLocalizationMorphism X F).toRingedToposModulesHom :=
   (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
-    (localizationMorphism X F).toRingedToposModulesHom).ofNatIsoLeft
+    (sheafLocalizationMorphism X F).toRingedToposModulesHom).ofNatIsoLeft
       (localizationModulePullbackIso X F)
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

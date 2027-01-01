@@ -124,7 +124,7 @@ theorem hom_eq_schemeSpaceMap (T : Space.SchemesOver (quotSituation B n r).Y) :
   (subsingleton_hom_schemeSpace_siteBase B _).elim _ _
 
 /-- A morphism of the site represents the composite of the represented morphisms. -/
-@[deprecated AlgebraicGeometry.schemeSpaceMap_comp (since := "2026-10-27")]
+@[deprecated AlgebraicGeometry.schemeSpaceMap_comp +typeChanged (since := "2026-10-27")]
 theorem schemeSpaceMap_comp {T'' T' T : BigFppfOver B integerBase B.contains_integerBase}
     (a : T'' ⟶ T') (b : T' ⟶ T) :
     schemeSpaceMap (a ≫ b) = schemeSpaceMap a ≫ schemeSpaceMap b :=
@@ -214,10 +214,11 @@ proper over `T`. -/
 theorem isProperlySupportedOver_of_isFinitePresentationOnSite
     (T : Space.SchemesOver (quotSituation B n r).Y)
     (G : Space.Modules.{u, u} B integerBase B.contains_integerBase
-      ((quotSituation B n r).space T).1 ((quotSituation B n r).space T).2)
+      ((quotSituation B n r).space T).obj ((quotSituation B n r).space T).property)
     [G.IsFinitePresentationOnSite] : (quotSituation B n r).IsProperlySupportedOver T G := by
   have hcl := Space.isClosed_supportOfSheaf_of_isFiniteTypeOnSite B integerBase
-    B.contains_integerBase ((quotSituation B n r).space T).1 ((quotSituation B n r).space T).2 G
+    B.contains_integerBase ((quotSituation B n r).space T).obj ((quotSituation B n r).space
+        T).property G
   exact ⟨hcl, Space.isProperOver_of_isProper B integerBase B.contains_integerBase _ _ _ _
     (isProper_projection T) _ hcl⟩
 

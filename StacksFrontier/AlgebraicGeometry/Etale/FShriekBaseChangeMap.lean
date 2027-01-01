@@ -91,13 +91,13 @@ public theorem finiteSupportPushforward_map_eq
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
     {V V₁ : SmallEtale B Y.obj Y.property} (i : V₁ ⟶ V) :
     eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).2.obj_eq F V).symm ≫
-        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F).map i.op ≫
+          (fun _ => inferInstance)).property.obj_eq F V).symm ≫
+        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F).map i.op ≫
         eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).2.obj_eq F V₁) =
+          (fun _ => inferInstance)).property.obj_eq F V₁) =
       finiteSupportBaseChangeHom B f F i := by
   refine colimit.hom_ext fun E => ?_
-  exact ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).2.map_restrict
+  exact ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).property.map_restrict
     F i E).trans (finiteSupportBaseChangeHom_ι B f F i E).symm
 
 /-- The restriction maps of the finite-support direct image presheaf, read through the
@@ -105,12 +105,12 @@ identification of its values with the groups of finite-support sections. -/
 public theorem finiteSupportPushforward_map_eq'
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
     {V V₁ : SmallEtale B Y.obj Y.property} (i : V₁ ⟶ V) :
-    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F).map i.op =
+    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F).map i.op =
       eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).2.obj_eq F V) ≫
+          (fun _ => inferInstance)).property.obj_eq F V) ≫
         finiteSupportBaseChangeHom B f F i ≫
         eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).2.obj_eq F V₁).symm := by
+          (fun _ => inferInstance)).property.obj_eq F V₁).symm := by
   rw [← finiteSupportPushforward_map_eq B f F i]
   simp
 
@@ -120,13 +120,13 @@ public theorem finiteSupportPushforward_map_sheaf_eq
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}} (φ : F ⟶ G)
     (V : SmallEtale B Y.obj Y.property) :
     eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).2.obj_eq F V).symm ≫
-        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.map φ).app (op V) ≫
+          (fun _ => inferInstance)).property.obj_eq F V).symm ≫
+        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.map φ).app (op V) ≫
         eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).2.obj_eq G V) =
+          (fun _ => inferInstance)).property.obj_eq G V) =
       colim.map (finiteSupportDiagramMap B f φ V) := by
   refine colimit.hom_ext fun E => ?_
-  exact ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).2.map_sheaf
+  exact ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).property.map_sheaf
     φ V E).trans (colimit.ι_map (finiteSupportDiagramMap B f φ V) E).symm
 
 /-- The action of a morphism of abelian sheaves on the finite-support direct image presheaf,
@@ -134,12 +134,12 @@ read through the identification of its values with the groups of finite-support 
 public theorem finiteSupportPushforward_map_sheaf_eq'
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}} (φ : F ⟶ G)
     (V : SmallEtale B Y.obj Y.property) :
-    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.map φ).app (op V) =
+    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.map φ).app (op V) =
       eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).2.obj_eq F V) ≫
+          (fun _ => inferInstance)).property.obj_eq F V) ≫
         colim.map (finiteSupportDiagramMap B f φ V) ≫
         eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).2.obj_eq G V).symm := by
+          (fun _ => inferInstance)).property.obj_eq G V).symm := by
   rw [← finiteSupportPushforward_map_sheaf_eq B f φ V]
   simp
 
@@ -158,23 +158,23 @@ map of the finite-support direct image along `f'`. -/
 public def fiberBaseChangePresheafApp
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
     (V : SmallEtale B Y.obj Y.property) :
-    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F).obj (op V) ⟶
+    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F).obj (op V) ⟶
       ((fShriekFunctor.{u, u + 1} B f').obj ((abPullback.{u, u + 1} B p).obj F)).obj.obj
         (op (baseChange B g V)) :=
-  eqToHom ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).2.obj_eq F V) ≫
+  eqToHom ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).property.obj_eq F V) ≫
     fiberBaseChangeColimitMap.{u, u + 1} B p f' f g sq V F ≫
     eqToHom ((finiteSupportPushforward.{u, u + 1} B f'
-      (fun _ => inferInstance)).2.obj_eq ((abPullback.{u, u + 1} B p).obj F)
+      (fun _ => inferInstance)).property.obj_eq ((abPullback.{u, u + 1} B p).obj F)
       (baseChange B g V)).symm ≫
     (toSheafify (SmallEtale.topology B Y'.obj Y'.property)
-      ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
+      ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
         ((abPullback.{u, u + 1} B p).obj F))).app (op (baseChange B g V))
 
 /-- The components of the map `c` commute with the restriction maps of the two presheaves. -/
 public theorem fiberBaseChangePresheafApp_naturality
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
     {V V₁ : SmallEtale B Y.obj Y.property} (i : V₁ ⟶ V) :
-    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F).map i.op ≫
+    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F).map i.op ≫
         fiberBaseChangePresheafApp.{u} B p f' f g sq F V₁ =
       fiberBaseChangePresheafApp.{u} B p f' f g sq F V ≫
         ((fShriekFunctor.{u, u + 1} B f').obj ((abPullback.{u, u + 1} B p).obj F)).obj.map
@@ -184,13 +184,13 @@ public theorem fiberBaseChangePresheafApp_naturality
     show ((fShriekFunctor.{u, u + 1} B f').obj ((abPullback.{u, u + 1} B p).obj F)).obj.map
         ((smallEtaleBaseChange B g).map i).op =
       (sheafify (SmallEtale.topology B Y'.obj Y'.property)
-        ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
+        ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
           ((abPullback.{u, u + 1} B p).obj F))).map
         ((smallEtaleBaseChange B g).map i).op from rfl,
     ]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rw [← (toSheafify (SmallEtale.topology B Y'.obj Y'.property)
-      ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
+      ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
         ((abPullback.{u, u + 1} B p).obj F))).naturality
       ((smallEtaleBaseChange B g).map i).op,
     finiteSupportPushforward_map_eq' B f' ((abPullback.{u, u + 1} B p).obj F)
@@ -202,7 +202,7 @@ public theorem fiberBaseChangePresheafApp_naturality
 public theorem fiberBaseChangePresheafApp_sheafMap
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}} (φ : F ⟶ G)
     (V : SmallEtale B Y.obj Y.property) :
-    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.map φ).app (op V) ≫
+    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.map φ).app (op V) ≫
         fiberBaseChangePresheafApp.{u} B p f' f g sq G V =
       fiberBaseChangePresheafApp.{u} B p f' f g sq F V ≫
         ((fShriekFunctor.{u, u + 1} B f').map ((abPullback.{u, u + 1} B p).map φ)).hom.app
@@ -212,12 +212,12 @@ public theorem fiberBaseChangePresheafApp_sheafMap
     show ((fShriekFunctor.{u, u + 1} B f').map ((abPullback.{u, u + 1} B p).map φ)).hom.app
         (op (baseChange B g V)) =
       (sheafifyMap (SmallEtale.topology B Y'.obj Y'.property)
-        ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.map
+        ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.map
           ((abPullback.{u, u + 1} B p).map φ))).app (op (baseChange B g V)) from rfl]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rw [← NatTrans.comp_app, ← toSheafify_naturality
       (SmallEtale.topology B Y'.obj Y'.property)
-      ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.map
+      ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.map
         ((abPullback.{u, u + 1} B p).map φ)),
     NatTrans.comp_app,
     finiteSupportPushforward_map_sheaf_eq' B f' ((abPullback.{u, u + 1} B p).map φ)
@@ -231,7 +231,7 @@ site of `Y` from the finite-support direct image `f_{p!}F` to the direct image a
 @[stacks 0F5J "the map c of abelian presheaves"]
 public def fiberBaseChangePresheafMap
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}) :
-    (finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F ⟶
+    (finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F ⟶
       (smallEtaleBaseChange B g).op ⋙
         ((fShriekFunctor.{u, u + 1} B f').obj ((abPullback.{u, u + 1} B p).obj F)).obj where
   app W := fiberBaseChangePresheafApp.{u} B p f' f g sq F W.unop
@@ -240,7 +240,7 @@ public def fiberBaseChangePresheafMap
 /-- The map `c` is functorial in the abelian sheaf. -/
 public theorem fiberBaseChangePresheafMap_sheafMap
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}} (φ : F ⟶ G) :
-    (finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.map φ ≫
+    (finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.map φ ≫
         fiberBaseChangePresheafMap.{u} B p f' f g sq G =
       fiberBaseChangePresheafMap.{u} B p f' f g sq F ≫
         Functor.whiskerLeft (smallEtaleBaseChange B g).op
@@ -269,7 +269,7 @@ public def fShriekBaseChangePushforwardMap
 public theorem toSheafify_comp_fShriekBaseChangePushforwardMap
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}) :
     toSheafify (SmallEtale.topology B Y.obj Y.property)
-          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F) ≫
+          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F) ≫
         (fShriekBaseChangePushforwardMap.{u} B p f' f g sq F).hom =
       fiberBaseChangePresheafMap.{u} B p f' f g sq F :=
   toSheafify_sheafifyLift _ _ _
@@ -315,7 +315,7 @@ public theorem toSheafify_app_comp_fShriekBaseChangePushforwardMap
     (V : SmallEtale B Y.obj Y.property) :
     (toSheafify (SmallEtale.topology B Y.obj Y.property)
           ((finiteSupportPushforward.{u, u + 1} B f
-            (fun _ => inferInstance)).1.obj F)).app (op V) ≫
+            (fun _ => inferInstance)).val.obj F)).app (op V) ≫
         (fShriekBaseChangePushforwardMap.{u} B p f' f g sq F).hom.app (op V) =
       fiberBaseChangePresheafApp.{u} B p f' f g sq F V := by
   have h := NatTrans.congr_app
@@ -350,22 +350,22 @@ public theorem fShriekBaseChangePushforwardMap_natural
   refine sheaf_hom_ext_of_toSheafify.{u} B (NatTrans.ext (funext fun W => ?_))
   obtain ⟨V⟩ := W
   rw [NatTrans.comp_app, NatTrans.comp_app]
-  show (toSheafify (SmallEtale.topology B Y.obj Y.property)
-        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F)).app
+  change (toSheafify (SmallEtale.topology B Y.obj Y.property)
+        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F)).app
         (op V) ≫
       (sheafifyMap (SmallEtale.topology B Y.obj Y.property)
-          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.map φ)).app
+          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.map φ)).app
           (op V) ≫
         (fShriekBaseChangePushforwardMap.{u} B p f' f g sq G).hom.app (op V) =
     (toSheafify (SmallEtale.topology B Y.obj Y.property)
-        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F)).app
+        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F)).app
         (op V) ≫
       (fShriekBaseChangePushforwardMap.{u} B p f' f g sq F).hom.app (op V) ≫
         ((fShriekFunctor.{u, u + 1} B f').map
           ((abPullback.{u, u + 1} B p).map φ)).hom.app (op (baseChange B g V))
   rw [← Category.assoc, ← NatTrans.comp_app,
     ← toSheafify_naturality (SmallEtale.topology B Y.obj Y.property)
-      ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.map φ),
+      ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.map φ),
     NatTrans.comp_app, Category.assoc,
     toSheafify_app_comp_fShriekBaseChangePushforwardMap.{u} B p f' f g sq G V]
   exact (fiberBaseChangePresheafApp_sheafMap.{u} B p f' f g sq φ V).trans

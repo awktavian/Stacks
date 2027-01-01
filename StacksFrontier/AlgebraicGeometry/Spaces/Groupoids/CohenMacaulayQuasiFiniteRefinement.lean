@@ -124,12 +124,12 @@ theorem exists_quasiFiniteRefinement_cohenMacaulayRestriction (G : GroupoidSchem
   have hslice := exists_affine_slice_cohenMacaulayRestriction G
   have hfam : ∀ i : {x : G₁.objects.left // IsFiniteTypePoint x},
       ∃ (U' : Scheme.{u}) (g : U' ⟶ G₁.objects.left) (u' : U'),
-        g u' = i.1 ∧ IsAffine U' ∧ IsImmersion g ∧ LocallyOfFinitePresentation g ∧
+        g u' = i.val ∧ IsAffine U' ∧ IsImmersion g ∧ LocallyOfFinitePresentation g ∧
         Flat (pullback.snd g G₁.target.left ≫ G₁.source.left) ∧
         LocallyOfFinitePresentation (pullback.snd g G₁.target.left ≫ G₁.source.left) ∧
         LocallyQuasiFinite (pullback.snd g G₁.target.left ≫ G₁.source.left) := by
     intro i
-    obtain ⟨U'', g, u', h₁, h₂, h₃, h₄, h₅, h₆, h₇, -⟩ := hslice i.1 i.2
+    obtain ⟨U'', g, u', h₁, h₂, h₃, h₄, h₅, h₆, h₇, -⟩ := hslice i.val i.property
     exact ⟨U'', g, u', h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩
   choose V q u' hpt haff himm hgl hflat hlfp hlqf using hfam
   -- the coproduct of the slices is an object of the site

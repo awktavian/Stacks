@@ -43,6 +43,9 @@ tag.
 * [Stacks Project, Tag 072C](https://stacks.math.columbia.edu/tag/072C)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesZeroMorphisms_twistedModuleUliftExactFunctor
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -82,32 +85,34 @@ twisting followed by the universe lift is exact
 applies to the twisted sequence. -/
 @[ega "III 2.5.2" "special case"]
 theorem hasAdditiveTwistedEulerOnCoherent_of_isProper (X : AlgebraicSpaces B (Spec (.of k)) hk)
-    {r : ℕ} (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    {r : ℕ} (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)] :
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)] :
     HasAdditiveTwistedEulerOnCoherent.{u, w} k B hk X f hf L := by
   intro E hE h₁ h₂ h₃ n
-  let T := twistedModuleUliftExactFunctor.{u, w} B (Spec (.of k)) hk X.1 X.2 L n
-  have hE' := shortExact_map_twistedModuleUliftExactFunctor.{u, w} B (Spec (.of k)) hk X.1 X.2 L n
+  let T := twistedModuleUliftExactFunctor.{u, w} B (Spec (.of k)) hk X.obj X.property L n
+  have hE' := shortExact_map_twistedModuleUliftExactFunctor.{u, w} B (Spec
+      (.of k)) hk X.obj X.property L n
     hE
-  have e : ∀ M : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2,
-      T.obj M ≅ twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M L n := fun M =>
-    eqToIso (twistedModuleUliftExactFunctor_obj.{u, w} B (Spec (.of k)) hk X.1 X.2 L n M)
-  have c : ∀ (M : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-      [IsCoherent B (Spec (.of k)) hk X.1 X.2 M],
-      IsCoherent B (Spec (.of k)) hk X.1 X.2 (T.obj M) :=
-    fun M hM => isCoherent_of_iso B (Spec (.of k)) hk X.2 (e M).symm
+  have e : ∀ M : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property,
+      T.obj M ≅ twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M L n := fun M =>
+    eqToIso (twistedModuleUliftExactFunctor_obj.{u, w} B (Spec (.of k)) hk X.obj X.property L n M)
+  have c : ∀ (M : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+      [IsCoherent B (Spec (.of k)) hk X.obj X.property M],
+      IsCoherent B (Spec (.of k)) hk X.obj X.property (T.obj M) :=
+    fun M hM => isCoherent_of_iso B (Spec (.of k)) hk X.property (e M).symm
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L M hM n)
   have := isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L E.X₁ h₁ n
   have := isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L E.X₂ h₂ n
   have := isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L E.X₃ h₃ n
   dsimp only [ShortComplex.map] at hE'
-  have key := eulerCharacteristic_add_of_shortExact_of_isProper.{u, w} k B hk X.1 X.2 f hf hE'
-  rw [eulerCharacteristic_congr.{u, w} k B hk X.1 X.2 f hf (e E.X₁),
-    eulerCharacteristic_congr.{u, w} k B hk X.1 X.2 f hf (e E.X₂),
-    eulerCharacteristic_congr.{u, w} k B hk X.1 X.2 f hf (e E.X₃)] at key
+  have key :=
+    eulerCharacteristic_add_of_shortExact_of_isProper.{u, w} k B hk X.obj X.property f hf hE'
+  rw [eulerCharacteristic_congr.{u, w} k B hk X.obj X.property f hf (e E.X₁),
+    eulerCharacteristic_congr.{u, w} k B hk X.obj X.property f hf (e E.X₂),
+    eulerCharacteristic_congr.{u, w} k B hk X.obj X.property f hf (e E.X₃)] at key
   exact key
 
 end AlgebraicGeometry.Space

@@ -23,11 +23,14 @@ by the second construction of the source's proof (the one using Chow's lemma).
 * [Stacks Project, Tag 0DN4](https://stacks.math.columbia.edu/tag/0DN4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u w
 
@@ -38,11 +41,11 @@ variable {k : Type u} [Field k] {B : BigFppfSite.{u}} {hk : B.Contains (Spec (.o
 /-- The cohomology `H^i(Y, 𝒩)` of an `𝒪_Y`-module at the universe of the structure sheaf, as a
 `k`-module. -/
 private abbrev cohK (Y : AlgebraicSpaces B (Spec (.of k)) hk)
-    (N : Modules.{u, u} B (Spec (.of k)) hk Y.1 Y.2) (i : ℕ) : ModuleCat.{u + 1} k :=
-  (ModuleCat.restrictScalars (baseRingHom k B hk Y.1 Y.2)).obj
+    (N : Modules.{u, u} B (Spec (.of k)) hk Y.obj Y.property) (i : ℕ) : ModuleCat.{u + 1} k :=
+  (ModuleCat.restrictScalars (baseRingHom k B hk Y.obj Y.property)).obj
     (((globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk Y.1 Y.2).O)).rightDerived i).obj N)
+        (smallEtaleRingedSite B (Spec (.of k)) hk Y.obj Y.property).O)).rightDerived i).obj N)
 
 /-- **Twisted cohomology along a closed immersion.**  For a closed immersion `i : Z ⟶ X` and a
 quasi-coherent `𝒪_Z`-module `𝒢`, `H^q(X, i_*𝒢 ⊗ L^{⊗ n}) ≅ H^q(Z, 𝒢 ⊗ (i^*L)^{⊗ n})`: the higher
@@ -51,16 +54,16 @@ private def twistedCohKClosedImmersionIso {X Z : AlgebraicSpaces B (Spec (.of k)
     (g : X ⟶ (schemeSpace (baseObject k B hk) :
         AlgebraicSpaces B (Spec (.of k)) hk))
     (i : Z ⟶ X) (hi : IsClosedImmersion B (Spec (.of k)) hk i.hom) {r : ℕ}
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O).property (L j)]
-    (G : Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2) (hG : G.IsQuasicoherentOnSite)
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O).property (L j)]
+    (G : Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property) (hG : G.IsQuasicoherentOnSite)
     (n : Fin r → ℤ) (q : ℕ) :
     haveI := fun j => stacksIsInvertible_modulePullback_obj B (Spec (.of k)) hk i (L j)
-    cohK X (twistedModule B (Spec (.of k)) hk X.1 X.2
+    cohK X (twistedModule B (Spec (.of k)) hk X.obj X.property
         ((modulePushforward B (Spec (.of k)) hk i).obj G) L n) q ≅
-      cohK Z (twistedModule B (Spec (.of k)) hk Z.1 Z.2 G
+      cohK Z (twistedModule B (Spec (.of k)) hk Z.obj Z.property G
         (fun j => (modulePullback B (Spec (.of k)) hk i).obj (L j)) n) q :=
   twistedCohomologyRestrictScalarsIsoOfAcyclic (baseObject k B hk) g i L G
     (fun p hp => isZero_rightDerived_modulePushforward_of_isQuasicoherentOnSite B (Spec (.of k)) hk
@@ -84,7 +87,7 @@ def RepresentedTwistedCohomologyComparison (k : Type u) [Field k] (B : BigFppfSi
     ∃ (L'' : Fin r → ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj U).Modules)
       (hL'' : ∀ j, SheafOfModules.IsInvertible
         ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj U).presheaf
-        ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj U).ringCatSheaf.2 (L'' j)),
+        ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj U).ringCatSheaf.property (L'' j)),
       ∀ (n : Fin r → ℤ) (i : ℕ),
         Module.finrank k ((ModuleCat.restrictScalars (baseRingHom k B hk (yoneda.obj U)
             (isAlgebraicSpace_yoneda B (Spec (.of k)) hk U))).obj
@@ -105,15 +108,15 @@ section Witness
 private theorem isProper_comp_closedImmersion {A C D : AlgebraicSpaces B (Spec (.of k)) hk}
     (a : A ⟶ C) (ha : IsClosedImmersion B (Spec (.of k)) hk a.hom) {c : C ⟶ D}
     (hc : IsProper B (Spec (.of k)) hk c.hom) : IsProper B (Spec (.of k)) hk (a ≫ c).hom :=
-  isProper_comp B (Spec (.of k)) hk A.2 C.2 D.2 a.hom c.hom
-    (isProper_of_isClosedImmersion B (Spec (.of k)) hk A.2 C.2 _ ha) hc
+  isProper_comp B (Spec (.of k)) hk A.property C.property D.property a.hom c.hom
+    (isProper_of_isClosedImmersion B (Spec (.of k)) hk A.property C.property _ ha) hc
 
 variable (k B hk) (X : AlgebraicSpaces B (Spec (.of k)) hk) {r : ℕ}
-    (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
     (Z : AlgebraicSpaces B (Spec (.of k)) hk) (i : Z ⟶ X)
     (hi : IsClosedImmersion B (Spec (.of k)) hk i.hom)
 
@@ -127,13 +130,13 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasTwistedEulerPolynomialAlong
     (hcomp : RepresentedTwistedCohomologyComparison k B hk) :
     HasCoherentWitnessOnIntegralSubspaces B (Spec (.of k)) hk Z
       (HasTwistedEulerPolynomialAlong.{u, w} k B hk X f hf L Z i hi
-        (dimension B (Spec (.of k)) hk Z.1 Z.2)) := by
+        (dimension B (Spec (.of k)) hk Z.obj Z.property)) := by
   intro W hW hWirr
   let V := baseObject k B hk
   let Y : AlgebraicSpaces B (Spec (.of k)) hk :=
     ⟨yoneda.obj V, isAlgebraicSpace_yoneda B (Spec (.of k)) hk V⟩
   have hV : IsAffine ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj V) := by
-    show IsAffine (Spec (.of k))
+    change IsAffine (Spec (.of k))
     infer_instance
   let Ws := closedSubfunctorSpace B (Spec (.of k)) hk hW
   let j := closedSubfunctorι B (Spec (.of k)) hk hW
@@ -141,26 +144,27 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasTwistedEulerPolynomialAlong
   have hZp : IsProper B (Spec (.of k)) hk (i ≫ fX).hom := isProper_comp_closedImmersion i hi hf
   have hWp : IsProper B (Spec (.of k)) hk (j ≫ i ≫ fX).hom :=
     isProper_comp_closedImmersion j hW.2 hZp
-  have hZN := hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk Z.1 Z.2 _ hZp
-  have hWsNoeth := isNoetherian_of_isProper_baseObject k B hk Ws.1 Ws.2 _ hWp
-  have hWsint : IsIntegralSpace B (Spec (.of k)) hk Ws.1 :=
-    ⟨hWirr.1, isDecentSpace_of_isProper_baseObject k B hk Ws.1 Ws.2 _ hWp, hWirr.2⟩
+  have hZN := hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk Z.obj Z.property _ hZp
+  have hWsNoeth := isNoetherian_of_isProper_baseObject k B hk Ws.obj Ws.property _ hWp
+  have hWsint : IsIntegralSpace B (Spec (.of k)) hk Ws.obj :=
+    ⟨hWirr.1, isDecentSpace_of_isProper_baseObject k B hk Ws.obj Ws.property _ hWp, hWirr.2⟩
   obtain ⟨P, ρ, LP, hLPinv, hLPamp, hρp, hρs, hdimP⟩ :=
-    exists_properSurjective_ampleSchemeCover_dimension_le B (Spec (.of k)) hk V hV Ws.2 hWsint
+    exists_properSurjective_ampleSchemeCover_dimension_le B (Spec
+        (.of k)) hk V hV Ws.property hWsint
       hWsNoeth.2.2 _ hWp
   let Ps : AlgebraicSpaces B (Spec (.of k)) hk :=
     ⟨yoneda.obj P, isAlgebraicSpace_yoneda B (Spec (.of k)) hk P⟩
   let ρ' : Ps ⟶ Ws := ObjectProperty.homMk ρ
   have hρrep : yoneda.relativelyRepresentable ρ'.hom :=
-    Functor.relativelyRepresentable.of_diag Ws.2.diagonal_representable ρ
+    Functor.relativelyRepresentable.of_diag Ws.property.diagonal_representable ρ
   let wP : P ⟶ V := yoneda.preimage (ρ ≫ (j ≫ i ≫ fX).hom)
   have hwPp :
       _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B (Spec (.of k)) hk).map wP) := by
     refine isProper_toScheme_map_of_isProper_yoneda_map B (Spec (.of k)) hk wP ?_
     rw [Functor.map_preimage]
-    exact isProper_comp B (Spec (.of k)) hk Ps.2 Ws.2 Y.2 ρ _ hρp hWp
+    exact isProper_comp B (Spec (.of k)) hk Ps.property Ws.property Y.property ρ _ hρp hWp
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj V) := by
-    show IsLocallyNoetherian (Spec (.of k))
+    change IsLocallyNoetherian (Spec (.of k))
     infer_instance
   have hPln : IsLocallyNoetherian ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj P) :=
     LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B (Spec (.of k)) hk).map wP)
@@ -178,14 +182,14 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasTwistedEulerPolynomialAlong
     Stacks.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule LP d
   let M := ((representedQuasicoherentSchemeEquivalence B (Spec (.of k)) hk P).functor.obj
     ⟨F, hFqc⟩).obj
-  have hMcoh : IsCoherent B (Spec (.of k)) hk Ps.1 Ps.2 M :=
+  have hMcoh : IsCoherent B (Spec (.of k)) hk Ps.obj Ps.property M :=
     isCoherent_representedQuasicoherentSchemeEquivalence B (Spec (.of k)) hk P F hFqc
       (Stacks.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule F)
   let N := (modulePushforward B (Spec (.of k)) hk ρ').obj M
-  have hNcoh : IsCoherent B (Spec (.of k)) hk Ws.1 Ws.2 N :=
+  have hNcoh : IsCoherent B (Spec (.of k)) hk Ws.obj Ws.property N :=
     isCoherent_modulePushforward_of_isProper B (Spec (.of k)) hk ρ' hρrep hρp hWsNoeth.2.2 M hMcoh
   let G := (modulePushforward B (Spec (.of k)) hk j).obj N
-  have hGcoh : IsCoherent B (Spec (.of k)) hk Z.1 Z.2 G :=
+  have hGcoh : IsCoherent B (Spec (.of k)) hk Z.obj Z.property G :=
     isCoherent_modulePushforward_of_isClosedImmersion B (Spec (.of k)) hk hZN j hW.2 N hNcoh
   obtain ⟨σ, -⟩ := hn₀ d hd₀
   refine ⟨G, hGcoh, schemeTheoreticSupport_modulePushforward_representedGenerated B (Spec (.of k))
@@ -216,16 +220,16 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasTwistedEulerPolynomialAlong
       twistedCohomologyRestrictScalarsIsoOfAcyclic V (j ≫ i ≫ fX) ρ' LW M
         (fun p hp => hm₂ d (le_max_left _ _) p hp) n q
     exact ((hcmp n q).symm.trans e.toLinearEquiv.finrank_eq.symm).trans
-      (finrank_cohomologyOverBase_uliftForPresentation.{u, w} B k hk X.1 X.2 _ q).symm
+      (finrank_cohomologyOverBase_uliftForPresentation.{u, w} B k hk X.obj X.property _ q).symm
   · refine hQdeg.imp id fun hdeg => hdeg.trans ?_
     calc topologicalKrullDim (_root_.SheafOfModules.supp F)
         ≤ topologicalKrullDim ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj P) :=
           topologicalKrullDim_subspace_le _ _
-      _ = dimension B (Spec (.of k)) hk Ps.1 Ps.2 :=
+      _ = dimension B (Spec (.of k)) hk Ps.obj Ps.property :=
           (dimension_yoneda_eq_topologicalKrullDim B (Spec (.of k)) hk P).symm
-      _ ≤ dimension B (Spec (.of k)) hk Ws.1 Ws.2 := hdimP
-      _ ≤ dimension B (Spec (.of k)) hk Z.1 Z.2 :=
-          dimension_le_of_isLocallyQuasiFinite B (Spec (.of k)) hk hW.1 Z.2 j.hom
+      _ ≤ dimension B (Spec (.of k)) hk Ws.obj Ws.property := hdimP
+      _ ≤ dimension B (Spec (.of k)) hk Z.obj Z.property :=
+          dimension_le_of_isLocallyQuasiFinite B (Spec (.of k)) hk hW.1 Z.property j.hom
             (isLocallyQuasiFinite_of_isImmersion B (Spec (.of k)) hk j.hom
               (isImmersion_of_isClosedImmersion B (Spec (.of k)) hk hW.2))
 

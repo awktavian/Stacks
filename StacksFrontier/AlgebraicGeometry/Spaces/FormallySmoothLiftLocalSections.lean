@@ -110,7 +110,7 @@ morphism of schemes becomes the relatively representable property by
 property being stable under base change. -/
 theorem isEtaleChart_mk_yoneda_map {U : BigFppfOver B S hS} (j : U ⟶ T')
     (hj : Etale ((BigFppfOver.toScheme B S hS).map j)) :
-    IsEtaleChart B S hS (liftingProblemAmbient B S hS T').1
+    IsEtaleChart B S hS (liftingProblemAmbient B S hS T').obj
       (CostructuredArrow.mk (yoneda.map j)) := by
   have := inverseImage_isStableUnderBaseChange B S hS
     AlgebraicGeometry.Etale.etale_isStableUnderBaseChange
@@ -121,7 +121,7 @@ theorem isEtaleChart_mk_yoneda_map {U : BigFppfOver B S hS} (j : U ⟶ T')
 
 /-- The identity of a representable presheaf is an étale chart. -/
 theorem isEtaleChart_mk_id (T' : BigFppfOver B S hS) :
-    IsEtaleChart B S hS (liftingProblemAmbient B S hS T').1
+    IsEtaleChart B S hS (liftingProblemAmbient B S hS T').obj
       (CostructuredArrow.mk (𝟙 (yoneda.obj T'))) :=
   (isEtale_iff_presheaf_of_yoneda B S hS (𝟙 (yoneda.obj T'))).1
     (isEtale_of_isIso B S hS (𝟙 (yoneda.obj T')))
@@ -130,13 +130,13 @@ theorem isEtaleChart_mk_id (T' : BigFppfOver B S hS) :
 site. -/
 abbrev liftingProblemChart {U : BigFppfOver B S hS} (j : U ⟶ T')
     (hj : Etale ((BigFppfOver.toScheme B S hS).map j)) :
-    SmallEtale B S hS (liftingProblemAmbient B S hS T').1 :=
+    SmallEtale B S hS (liftingProblemAmbient B S hS T').obj :=
   ⟨CostructuredArrow.mk (yoneda.map j), isEtaleChart_mk_yoneda_map B S hS j hj⟩
 
 /-- The chart `T'` itself, the terminal object of the small étale site of the algebraic space
 `T'` represents. -/
 abbrev liftingProblemTopChart (T' : BigFppfOver B S hS) :
-    SmallEtale B S hS (liftingProblemAmbient B S hS T').1 :=
+    SmallEtale B S hS (liftingProblemAmbient B S hS T').obj :=
   ⟨CostructuredArrow.mk (𝟙 (yoneda.obj T')), isEtaleChart_mk_id B S hS T'⟩
 
 /-- The arrow from an étale chart named by a morphism of the site to the chart `T'` itself. -/
@@ -147,9 +147,9 @@ abbrev liftingProblemChartHom {U : BigFppfOver B S hS} (j : U ⟶ T')
 
 /-- Every étale chart of the algebraic space `T'` represents has an arrow to the chart `T'`
 itself, that object being terminal in the small étale site. -/
-abbrev liftingProblemToTopChart (A : SmallEtale B S hS (liftingProblemAmbient B S hS T').1) :
+abbrev liftingProblemToTopChart (A : SmallEtale B S hS (liftingProblemAmbient B S hS T').obj) :
     A ⟶ liftingProblemTopChart B S hS T' :=
-  ObjectProperty.homMk (CostructuredArrow.mkIdTerminal.from A.1)
+  ObjectProperty.homMk (CostructuredArrow.mkIdTerminal.from A.obj)
 
 /-! ### The sheaf of lifts of the lifting problem -/
 
@@ -162,14 +162,14 @@ restricts to `x` on the part of the chart lying in `T`. -/
 abbrev liftingProblemLifts (i : T ⟶ T')
     (hi : IsSquareZeroClosedImmersion B S hS i) (x : F.obj (op T)) (y : G.obj (op T')) :=
   liftsSubfunctor B S hS (liftingProblemBase B S hS hG y) (liftingProblemMap B S hS hF hG f)
-    (X := (liftingProblemThickening B S hS i hi).1)
+    (X := (liftingProblemThickening B S hS i hi).val)
     (liftingProblemRestriction B S hS hF i hi x).hom
 
 /-- The inclusion of the thickening, read through
 `AlgebraicGeometry.Space.squareZeroRangeIso` as the Yoneda image of `i`. -/
 theorem liftingProblemThickening_ι_eq (i : T ⟶ T')
     (hi : IsSquareZeroClosedImmersion B S hS i) :
-    (liftingProblemThickening B S hS i hi).1.ι =
+    (liftingProblemThickening B S hS i hi).val.ι =
       (squareZeroRangeIso B S hS i hi).inv ≫ yoneda.map i := by
   rw [← squareZeroRangeIso_hom_ι B S hS i hi, Iso.inv_hom_id_assoc]
 
@@ -178,8 +178,8 @@ composing with the inverse of `squareZeroRangeIso` turns a section of `F` over `
 restriction along `p`. -/
 private theorem exists_comp_eq_thickening_ι (i : T ⟶ T')
     (hi : IsSquareZeroClosedImmersion B S hS i) {W : BigFppfOver B S hS}
-    (t : yoneda.obj W ⟶ (liftingProblemThickening B S hS i hi).1.toFunctor) :
-    ∃ p : W ⟶ T, t ≫ (liftingProblemThickening B S hS i hi).1.ι = yoneda.map (p ≫ i) ∧
+    (t : yoneda.obj W ⟶ (liftingProblemThickening B S hS i hi).val.toFunctor) :
+    ∃ p : W ⟶ T, t ≫ (liftingProblemThickening B S hS i hi).val.ι = yoneda.map (p ≫ i) ∧
       ∀ x : F.obj (op T), t ≫ (squareZeroRangeIso B S hS i hi).inv ≫ yonedaEquiv.symm x =
         yonedaEquiv.symm (F.map p.op x) := by
   obtain ⟨p, hp⟩ :=
@@ -200,18 +200,18 @@ theorem isChartLift_of_formallySmoothEtaleLocally (i : T ⟶ T')
     (hzx : ∀ (W : BigFppfOver B S hS) (p : W ⟶ T) (q : W ⟶ U),
       p ≫ i = q ≫ j → F.map p.op x = F.map q.op z) :
     IsChartLift B S hS (liftingProblemBase B S hS hG y) (liftingProblemMap B S hS hF hG f)
-      (X := (liftingProblemThickening B S hS i hi).1)
+      (X := (liftingProblemThickening B S hS i hi).val)
       (liftingProblemRestriction B S hS hF i hi x).hom
       (liftingProblemChart B S hS j hj) (yonedaEquiv.symm z) := by
   refine ⟨?_, fun W k t hkt => ?_⟩
-  · show yonedaEquiv.symm z ≫ f = yoneda.map j ≫ yonedaEquiv.symm y
+  · change yonedaEquiv.symm z ≫ f = yoneda.map j ≫ yonedaEquiv.symm y
     rw [yonedaEquiv_symm_naturality_right, yonedaEquiv_symm_naturality_left, hz]
   · obtain ⟨p, hp, hpx⟩ := exists_comp_eq_thickening_ι (F := F) B S hS i hi t
     have hkj : k ≫ j = p ≫ i := by
       refine (yoneda : BigFppfOver B S hS ⥤ _).map_injective ?_
       rw [Functor.map_comp]
       exact hkt.trans hp
-    show yoneda.map k ≫ yonedaEquiv.symm z =
+    change yoneda.map k ≫ yonedaEquiv.symm z =
       t ≫ (squareZeroRangeIso B S hS i hi).inv ≫ yonedaEquiv.symm x
     rw [hpx, yonedaEquiv_symm_naturality_left, hzx W p k hkj.symm]
 
@@ -235,28 +235,28 @@ theorem mem_liftingProblemLifts_topChart_iff (i : T ⟶ T')
   · intro h
     refine ⟨yonedaEquiv.symm.injective ?_, yonedaEquiv.symm.injective ?_⟩
     · have hkey := h.2 T i (squareZeroRangeIso B S hS i hi).hom (by
-        show yoneda.map i ≫ 𝟙 (yoneda.obj T') =
-          (squareZeroRangeIso B S hS i hi).hom ≫ (liftingProblemThickening B S hS i hi).1.ι
+        change yoneda.map i ≫ 𝟙 (yoneda.obj T') =
+          (squareZeroRangeIso B S hS i hi).hom ≫ (liftingProblemThickening B S hS i hi).val.ι
         rw [Category.comp_id, squareZeroRangeIso_hom_ι B S hS i hi])
       rw [← yonedaEquiv_symm_naturality_left]
       refine hkey.trans ?_
-      show (squareZeroRangeIso B S hS i hi).hom ≫
+      change (squareZeroRangeIso B S hS i hi).hom ≫
         (squareZeroRangeIso B S hS i hi).inv ≫ yonedaEquiv.symm x = _
       rw [Iso.hom_inv_id_assoc]
     · have h1 : yonedaEquiv.symm z ≫ f = 𝟙 (yoneda.obj T') ≫ yonedaEquiv.symm y := h.1
       rw [← yonedaEquiv_symm_naturality_right, h1, Category.id_comp]
   · intro h
     refine ⟨?_, fun W k t hkt => ?_⟩
-    · show yonedaEquiv.symm z ≫ f = 𝟙 (yoneda.obj T') ≫ yonedaEquiv.symm y
+    · change yonedaEquiv.symm z ≫ f = 𝟙 (yoneda.obj T') ≫ yonedaEquiv.symm y
       rw [Category.id_comp, yonedaEquiv_symm_naturality_right, h.2]
     · obtain ⟨p, hp, hpx⟩ := exists_comp_eq_thickening_ι (F := F) B S hS i hi t
       have hk : k = p ≫ i := by
         refine (yoneda : BigFppfOver B S hS ⥤ _).map_injective ?_
         exact (Category.comp_id _).symm.trans (hkt.trans hp)
-      show yoneda.map k ≫ yonedaEquiv.symm z =
+      change yoneda.map k ≫ yonedaEquiv.symm z =
         t ≫ (squareZeroRangeIso B S hS i hi).inv ≫ yonedaEquiv.symm x
       rw [hpx, yonedaEquiv_symm_naturality_left, ← h.1, hk, op_comp,
-        FunctorToTypes.map_comp_apply]
+        Functor.map_comp_apply]
 
 /-! ### The covering sieve of solvable charts -/
 
@@ -265,7 +265,7 @@ Membership does not depend on the arrow, only on its source; the downward closur
 `AlgebraicGeometry.Space.IsChartLift.restrict`. -/
 def liftingProblemLiftSieve (i : T ⟶ T')
     (hi : IsSquareZeroClosedImmersion B S hS i) (x : F.obj (op T)) (y : G.obj (op T'))
-    (A : SmallEtale B S hS (liftingProblemAmbient B S hS T').1) : Sieve A where
+    (A : SmallEtale B S hS (liftingProblemAmbient B S hS T').obj) : Sieve A where
   arrows V _ := Nonempty ((liftingProblemLifts B S hS hF hG f i hi x y).toFunctor.obj (op V))
   downward_closed := by
     rintro V W g ⟨α, hα⟩ h
@@ -285,7 +285,7 @@ theorem liftingProblemLiftSieve_mem_topology_topChart
     (i : T ⟶ T') (hi : IsSquareZeroClosedImmersion B S hS i) (x : F.obj (op T))
     (y : G.obj (op T')) (hxy : f.app (op T) x = G.map i.op y) :
     liftingProblemLiftSieve B S hS hF hG f i hi x y (liftingProblemTopChart B S hS T') ∈
-      SmallEtale.topology B S hS (liftingProblemAmbient B S hS T').1
+      SmallEtale.topology B S hS (liftingProblemAmbient B S hS T').obj
         (liftingProblemTopChart B S hS T') := by
   rw [SmallEtale.mem_topology_iff_exists_mem_range]
   intro w
@@ -310,14 +310,14 @@ theorem exists_covering_nonempty_liftingProblemLifts
     (hT' : IsAffine ((BigFppfOver.toScheme B S hS).obj T'))
     (i : T ⟶ T') (hi : IsSquareZeroClosedImmersion B S hS i) (x : F.obj (op T))
     (y : G.obj (op T')) (hxy : f.app (op T) x = G.map i.op y)
-    (A : SmallEtale B S hS (liftingProblemAmbient B S hS T').1) :
-    ∃ R ∈ SmallEtale.topology B S hS (liftingProblemAmbient B S hS T').1 A,
-      ∀ ⦃V : SmallEtale B S hS (liftingProblemAmbient B S hS T').1⦄ ⦃g : V ⟶ A⦄, R.arrows g →
+    (A : SmallEtale B S hS (liftingProblemAmbient B S hS T').obj) :
+    ∃ R ∈ SmallEtale.topology B S hS (liftingProblemAmbient B S hS T').obj A,
+      ∀ ⦃V : SmallEtale B S hS (liftingProblemAmbient B S hS T').obj⦄ ⦃g : V ⟶ A⦄, R.arrows g →
         Nonempty ((liftingProblemLifts B S hS hF hG f i hi x y).toFunctor.obj (op V)) := by
   refine ⟨liftingProblemLiftSieve B S hS hF hG f i hi x y A, ?_, fun V g hg => hg⟩
-  exact (SmallEtale.topology B S hS (liftingProblemAmbient B S hS T').1).superset_covering
+  exact (SmallEtale.topology B S hS (liftingProblemAmbient B S hS T').obj).superset_covering
     (fun {V} g hg => hg) <|
-      (SmallEtale.topology B S hS (liftingProblemAmbient B S hS T').1).pullback_stable
+      (SmallEtale.topology B S hS (liftingProblemAmbient B S hS T').obj).pullback_stable
         (liftingProblemToTopChart B S hS A)
         (liftingProblemLiftSieve_mem_topology_topChart B S hS hF hG f hfse hT hT' i hi x y hxy)
 

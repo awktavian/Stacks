@@ -99,16 +99,16 @@ theorem C1573.isBlowupAlong_comp_of_centreSheaf {T V : BigFppfOver B S hS}
       ((BigFppfOver.toScheme B S hS).map t ∣_ U) ≫
         toProjectiveSpaceAtUniverse (fun j => U.topIso.inv (g j)) hgU)
     (Z : ClosedSubspaces B S hS (schemeSpace V).obj)
-    (hZ : Z.1 = subschemePoints B S hS (Subobject.mk (centreSheaf U I g).subschemeι))
+    (hZ : Z.val = subschemePoints B S hS (Subobject.mk (centreSheaf U I g).subschemeι))
     {X'' : AlgebraicSpaces B S hS} (b : X'' ⟶ schemeSpace T)
     (hb : IsBlowupAlong B S hS (preimageClosedSubspace (schemeSpaceMap t) Z) b) :
     IsBlowupAlong B S hS Z (b ≫ schemeSpaceMap t) := by
   set J := centreSheaf U I g with hJ
   -- the blowup of `T` in the inverse image of `J`
-  have hZT : (preimageClosedSubspace (schemeSpaceMap t) Z).1 =
+  have hZT : (preimageClosedSubspace (schemeSpaceMap t) Z).val =
       subschemePoints B S hS
         (Subobject.mk (J.comap ((BigFppfOver.toScheme B S hS).map t)).subschemeι) := by
-    show Z.1.preimage (yoneda.map t) = _
+    change Z.val.preimage (yoneda.map t) = _
     rw [hZ]
     exact preimage_subschemePoints_comap t J
   obtain ⟨W₁, p₁, e₁, he₁, hb₁⟩ :=

@@ -148,12 +148,12 @@ composite, whose morphism of representing presheaves is the one of `Q.fst` by
 theorem nonempty_twoIso_associatedMap_representingMap_fst :
     Nonempty ((Stack.associatedMap B S hS
           (Stack.representingMap B S hS Q.pt (Stack.fibredCategory B S hS V) U V eU
-            (StacksRepresentableCFG.EquivalenceOver.refl _) Q.fst)).1 ≅
+            (StacksRepresentableCFG.EquivalenceOver.refl _) Q.fst)).val ≅
       Stack.equivalenceOverInvMap B S hS U eU ≫ Q.fst) := by
   obtain ⟨e⟩ := Stack.nonempty_twoIso_associatedMap_representingMap B S hS U V
     (Stack.equivalenceOverInvMap B S hS U eU ≫ Q.fst)
   refine ⟨Iso.trans (eqToIso ?_) e⟩
-  exact congrArg (fun m : U ⟶ V => (Stack.associatedMap B S hS m).1)
+  exact congrArg (fun m : U ⟶ V => (Stack.associatedMap B S hS m).val)
     (representingMap_equivalenceOverInvMap_comp_fst B S hS f eU).symm
 
 /-! ### Base change and descent of flatness at a point along a smooth chart -/

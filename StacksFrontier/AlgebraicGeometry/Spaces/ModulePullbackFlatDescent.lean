@@ -83,10 +83,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 is contained in the support of its target: a monomorphism is injective on every geometric
 stalk, so a point carrying a nonzero stalk of the source carries a nonzero stalk of the
 target. -/
-theorem supportOfSheaf_toSheaf_subset_of_mono {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G)
+theorem supportOfSheaf_toSheaf_subset_of_mono {F G : Modules.{u, u} B S hS X.obj X.property}
+    (φ : F ⟶ G)
     [Mono φ] :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) := by
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) := by
   intro y hy
   obtain ⟨p, hp, hnt⟩ :=
     (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X F y).mp hy
@@ -97,10 +98,11 @@ theorem supportOfSheaf_toSheaf_subset_of_mono {F G : Modules.{u, u} B S hS X.1 X
 /-- The support of the target of an epimorphism of `𝒪_X`-modules is contained in the support of
 its source: an epimorphism is surjective on every geometric stalk, so a point carrying a
 nonzero stalk of the target carries a nonzero stalk of the source. -/
-theorem supportOfSheaf_toSheaf_subset_of_epi {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G)
+theorem supportOfSheaf_toSheaf_subset_of_epi {F G : Modules.{u, u} B S hS X.obj X.property}
+    (φ : F ⟶ G)
     [Epi φ] :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
   intro y hy
   obtain ⟨p, hp, hnt⟩ :=
     (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X G y).mp hy
@@ -110,20 +112,20 @@ theorem supportOfSheaf_toSheaf_subset_of_epi {F G : Modules.{u, u} B S hS X.1 X.
 
 /-- The support of the kernel of a map of `𝒪_X`-modules is contained in the support of its
 source. -/
-theorem supportOfSheaf_kernel_subset {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G)
+theorem supportOfSheaf_kernel_subset {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G)
     [HasKernel φ] :
-    supportOfSheaf B S hS X.1
-        ((SheafOfModules.toSheaf _).obj (kernel φ : Modules.{u, u} B S hS X.1 X.2)) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) :=
+    supportOfSheaf B S hS X.obj
+        ((SheafOfModules.toSheaf _).obj (kernel φ : Modules.{u, u} B S hS X.obj X.property)) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) :=
   supportOfSheaf_toSheaf_subset_of_mono B S hS X (kernel.ι φ)
 
 /-- The support of the cokernel of a map of `𝒪_X`-modules is contained in the support of its
 target. -/
-theorem supportOfSheaf_cokernel_subset {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G)
+theorem supportOfSheaf_cokernel_subset {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G)
     [HasCokernel φ] :
-    supportOfSheaf B S hS X.1
-        ((SheafOfModules.toSheaf _).obj (cokernel φ : Modules.{u, u} B S hS X.1 X.2)) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) :=
+    supportOfSheaf B S hS X.obj
+        ((SheafOfModules.toSheaf _).obj (cokernel φ : Modules.{u, u} B S hS X.obj X.property)) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) :=
   supportOfSheaf_toSheaf_subset_of_epi B S hS X (cokernel.π φ)
 
 /-! ### Vanishing over the range of a map of point sets -/
@@ -131,10 +133,10 @@ theorem supportOfSheaf_cokernel_subset {F G : Modules.{u, u} B S hS X.1 X.2} (φ
 /-- An `𝒪_X`-module whose support is contained in the range of a map `f` into the point set of
 `X` and whose support has empty inverse image under `f` is zero: its support is empty, and a
 module with empty support vanishes. -/
-theorem isZero_of_preimage_supportOfSheaf_eq_empty {α : Type*} (f : α → points B S hS X.1)
-    (F : Modules.{u, m} B S hS X.1 X.2)
-    (hsub : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆ Set.range f)
-    (hpre : f ⁻¹' supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) = ∅) :
+theorem isZero_of_preimage_supportOfSheaf_eq_empty {α : Type*} (f : α → points B S hS X.obj)
+    (F : Modules.{u, m} B S hS X.obj X.property)
+    (hsub : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆ Set.range f)
+    (hpre : f ⁻¹' supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) = ∅) :
     IsZero F :=
   (supportOfSheaf_eq_empty_iff_isZero B S hS X F).mp
     (Set.eq_empty_of_subset_range_of_preimage_eq_empty hsub hpre)
@@ -144,7 +146,7 @@ theorem isZero_of_preimage_supportOfSheaf_eq_empty {α : Type*} (f : α → poin
 /-- A map of `𝒪_X`-modules is an isomorphism exactly when it is both a monomorphism and an
 epimorphism: the category of `𝒪_X`-modules with sections in the universe of the schemes is
 abelian, hence balanced. -/
-theorem isIso_iff_mono_and_epi_modules {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G) :
+theorem isIso_iff_mono_and_epi_modules {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G) :
     IsIso φ ↔ Mono φ ∧ Epi φ :=
   have := balanced_modules B S hS X
   isIso_iff_mono_and_epi φ

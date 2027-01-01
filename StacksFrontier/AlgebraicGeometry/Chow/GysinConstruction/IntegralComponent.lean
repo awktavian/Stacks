@@ -98,7 +98,7 @@ trivial. -/
 theorem residueDegree_eq_one_of_isClosedImmersion {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (z : Z) : i.residueDegree z = 1 := by
   let _ := (i.residueFieldMap z).hom.toAlgebra
-  show Module.finrank (X.residueField (i.base z)) (Z.residueField z) = 1
+  change Module.finrank (X.residueField (i.base z)) (Z.residueField z) = 1
   exact Module.finrank_of_bijective_algebraMap
     (bijective_residueFieldMap_of_isClosedImmersion i z)
 
@@ -117,7 +117,7 @@ theorem relativeDimension_comp_closedImmersion {X Z S : Scheme.{u}} (δ : Dimens
       (algebraMap (S.residueField (p.base (i.base z))) (X.residueField (i.base z)) r) =
       algebraMap (S.residueField (p.base (i.base z))) (Z.residueField z) r := by
     intro r
-    show (i.residueFieldMap z).hom ((p.residueFieldMap (i.base z)).hom r) =
+    change (i.residueFieldMap z).hom ((p.residueFieldMap (i.base z)).hom r) =
       ((i ≫ p).residueFieldMap z).hom r
     rw [Scheme.residueFieldMap_comp]
     rfl
@@ -125,7 +125,7 @@ theorem relativeDimension_comp_closedImmersion {X Z S : Scheme.{u}} (δ : Dimens
     { __ := RingEquiv.ofBijective (i.residueFieldMap z).hom
         (bijective_residueFieldMap_of_isClosedImmersion i z)
       commutes' := hcm }
-  show δ (p.base (i.base z)) +
+  change δ (p.base (i.base z)) +
       (Cardinal.toNat (Algebra.trdeg (S.residueField (p.base (i.base z)))
         (Z.residueField z)) : ℤ) =
     δ (p.base (i.base z)) +
@@ -153,7 +153,7 @@ theorem componentMultiplicity_eq_one {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedI
       (Z.presheaf.stalk (genericPoint Z)) :=
     isSimpleModule_of_surjective_toField (i.stalkMap (genericPoint Z)).hom
       (SurjectiveOnStalks.stalkMap_surjective i _)
-  show ((Module.length (X.presheaf.stalk (i (genericPoint Z)))
+  change ((Module.length (X.presheaf.stalk (i (genericPoint Z)))
     (Z.presheaf.stalk (genericPoint Z))).toNat : ℤ) = 1
   rw [Module.length_eq_one_iff.2 hsimple]
   rfl
@@ -165,12 +165,12 @@ point is a field, and a field is a simple module over any ring mapping onto it. 
 theorem componentMultiplicity_eq_one_of_reduced {X Z : Scheme.{u}}
     (i : Z ⟶ X) [IsClosedImmersion i] [IsReduced Z] (ξ : genericPoints Z) :
     componentMultiplicity i ξ = 1 := by
-  let R := X.presheaf.stalk (i ξ.1)
-  let M := Z.presheaf.stalk ξ.1
-  let : Algebra R M := (i.stalkMap ξ.1).hom.toAlgebra
+  let R := X.presheaf.stalk (i ξ.val)
+  let M := Z.presheaf.stalk ξ.val
+  let : Algebra R M := (i.stalkMap ξ.val).hom.toAlgebra
   let : IsScalarTower R M M := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have hfield : IsField M := isField_stalk_of_closure_mem_irreducibleComponents Z ξ.1 ξ.2
-  have hsurj : Function.Surjective (algebraMap R M) := i.stalkMap_surjective ξ.1
+  have hfield : IsField M := isField_stalk_of_closure_mem_irreducibleComponents Z ξ.val ξ.property
+  have hsurj : Function.Surjective (algebraMap R M) := i.stalkMap_surjective ξ.val
   have hsimp : IsSimpleModule R M := by
     let := hfield.toField
     exact isSimpleModule_of_surjective_toField (algebraMap R M) hsurj
@@ -218,14 +218,14 @@ point: an integral scheme has exactly one generic point. -/
 theorem cycleAssociatedToClosedSubscheme_integral_apply_of_ne (C : ChowSituation.{u})
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme) (k : ℤ) {x : X} (hx : x ≠ genericPointOf W hW) :
-    (cycleAssociatedToClosedSubscheme C p W.subschemeι k).1 x = 0 := by
+    (cycleAssociatedToClosedSubscheme C p W.subschemeι k).val x = 0 := by
   let _ := hW
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero C p W.subschemeι k x ?_
   rintro ⟨ξ, hξ, -⟩
   refine hx ?_
   have hmem : (ξ : W.subscheme) ∈ ({genericPoint W.subscheme} : Set W.subscheme) := by
     rw [← genericPoints_eq_singleton]
-    exact ξ.2
+    exact ξ.property
   rw [← hξ, genericPointOf, Set.mem_singleton_iff.1 hmem]
 
 /-- **Stacks 02QU.** The fundamental cycle `[W]_k` of an integral closed subscheme of
@@ -233,7 +233,7 @@ delta-dimension `k` is the prime cycle of its generic point with coefficient one
 theorem cycleAssociatedToClosedSubscheme_integral_apply (C : ChowSituation.{u}) (p : X ⟶ C.S)
     [LocallyOfFiniteType p] (W : X.IdealSheafData) (hW : IsIntegral W.subscheme) {k : ℤ}
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = (k : EInt)) :
-    (cycleAssociatedToClosedSubscheme C p W.subschemeι k).1 (genericPointOf W hW) = 1 := by
+    (cycleAssociatedToClosedSubscheme C p W.subschemeι k).val (genericPointOf W hW) = 1 := by
   let _ := hW
   have hmem : genericPoint W.subscheme ∈ genericPoints W.subscheme :=
     genericPoint_mem_genericPoints W.subscheme

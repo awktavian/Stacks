@@ -67,28 +67,28 @@ theorem eq_of_forall_smallBaseChange {Z W : AlgebraicSpaces B S hS} (g : Z ⟶ W
     (haff : (MorphismProperty.inverseImage
         (@_root_.AlgebraicGeometry.IsAffineHom.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf g.hom)
-    {N M : Modules.{u, u} B S hS Z.1 Z.2} (hN : N.IsQuasicoherentOnSite) (φ₁ φ₂ : N ⟶ M)
-    (h : ∀ V : SmallEtale B S hS W.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) →
+    {N M : Modules.{u, u} B S hS Z.obj Z.property} (hN : N.IsQuasicoherentOnSite) (φ₁ φ₂ : N ⟶ M)
+    (h : ∀ V : SmallEtale B S hS W.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) →
         φ₁.val.app (op ((smallBaseChange B S hS g hrep).obj V)) =
           φ₂.val.app (op ((smallBaseChange B S hS g hrep).obj V))) :
     φ₁ = φ₂ := by
-  have key : ∀ A : SmallEtale B S hS Z.1, HasAffineChartDiagram B S hS g A →
+  have key : ∀ A : SmallEtale B S hS Z.obj, HasAffineChartDiagram B S hS g A →
       φ₁.val.app (op A) = φ₂.val.app (op A) := by
     rintro A ⟨hAaff, V, q, hq, hVaff⟩
     let A' := (smallBaseChange B S hS g hrep).obj V
     let a : A ⟶ A' := ObjectProperty.homMk (CostructuredArrow.homMk
-      (hrep.lift A.1.hom q hq.symm) (hrep.lift_fst _ _ _))
-    have hA'aff : IsAffine ((SmallEtale.toOver B S hS Z.1 ⋙ BigFppfOver.toScheme B S hS).obj
+      (hrep.lift A.obj.hom q hq.symm) (hrep.lift_fst _ _ _))
+    have hA'aff : IsAffine ((SmallEtale.toOver B S hS Z.obj ⋙ BigFppfOver.toScheme B S hS).obj
         A') :=
-      @isAffine_of_isAffineHom _ _ ((BigFppfOver.toScheme B S hS).map (hrep.snd V.1.hom))
-        (haff.property V.1.hom _ _ (hrep.isPullback V.1.hom)) hVaff
+      @isAffine_of_isAffineHom _ _ ((BigFppfOver.toScheme B S hS).map (hrep.snd V.obj.hom))
+        (haff.property V.obj.hom _ _ (hrep.isPullback V.obj.hom)) hVaff
     ext x
-    obtain ⟨t, rfl⟩ := (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Z.1 Z.2 N hN
+    obtain ⟨t,
+        rfl⟩ := (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Z.obj Z.property N hN
       A' A hA'aff hAaff a).2 x
-    let _ := chartAlgebra (hF := Z.2) a
-    induction t using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    let _ := chartAlgebra (hF := Z.property) a
+    induction t using TensorProduct.inductionOn with
     | add x y hx hy => simp only [map_add, hx, hy]
     | tmul b y =>
       rw [chartBaseChange_tmul, chartRestrictLinear_apply]
@@ -101,7 +101,7 @@ theorem eq_of_forall_smallBaseChange {Z W : AlgebraicSpaces B S hS} (g : Z ⟶ W
           (PresheafOfModules.naturality_apply φ₂.val a.op y).symm)
   ext U s
   have hsieve : Presheaf.equalizerSieve (F := M.val.presheaf)
-      ((φ₁.val.app U).hom s) ((φ₂.val.app U).hom s) ∈ SmallEtale.topology B S hS Z.1 U.unop :=
+      ((φ₁.val.app U).hom s) ((φ₂.val.app U).hom s) ∈ SmallEtale.topology B S hS Z.obj U.unop :=
     mem_topology_of_hasAffineChartDiagram B S hS g U.unop _ fun A a hA =>
       (PresheafOfModules.naturality_apply φ₁.val a.op s).symm.trans
         ((congrArg (fun k => k.hom ((N.val.map a.op).hom s)) (key A hA)).trans
@@ -113,11 +113,11 @@ quasi-coherent module.**  If `g : Z ⟶ W` is an affine morphism of algebraic sp
 quasi-coherent `𝒪_Z`-module and `φ₁ φ₂ : N ⟶ M` have the same direct image, then `φ₁ = φ₂`. -/
 theorem eq_of_modulePushforward_map_eq_of_isAffineHom {Z W : AlgebraicSpaces B S hS}
     (g : Z ⟶ W) (hg : IsAffineHom B S hS g.hom)
-    {N M : Modules.{u, u} B S hS Z.1 Z.2} (hN : N.IsQuasicoherentOnSite) (φ₁ φ₂ : N ⟶ M)
+    {N M : Modules.{u, u} B S hS Z.obj Z.property} (hN : N.IsQuasicoherentOnSite) (φ₁ φ₂ : N ⟶ M)
     (h : (modulePushforward B S hS g).map φ₁ = (modulePushforward B S hS g).map φ₂) :
     φ₁ = φ₂ := by
   obtain ⟨hrep, haff⟩ :=
-    presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS Z.2 W.2 hg
+    presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS Z.property W.property hg
   have h' : (smallBaseChangeModulePushforward.{u, u} B S hS g hrep).map φ₁ =
       (smallBaseChangeModulePushforward.{u, u} B S hS g hrep).map φ₂ := by
     have e := modulePushforwardChartIso B S hS g hrep
@@ -131,7 +131,7 @@ theorem eq_of_modulePushforward_map_eq_of_isAffineHom {Z W : AlgebraicSpaces B S
 quasi-coherent modules.**  For an affine morphism `g : Z ⟶ W` of algebraic spaces and a
 quasi-coherent `𝒪_Z`-module `N`, the counit `g^*g_*N ⟶ N` is an epimorphism. -/
 theorem epi_counit_modulePullbackAdjunction_app_of_isAffineHom (Z W : AlgebraicSpaces B S hS)
-    (g : Z ⟶ W) (hg : IsAffineHom B S hS g.hom) (N : Modules.{u, u} B S hS Z.1 Z.2)
+    (g : Z ⟶ W) (hg : IsAffineHom B S hS g.hom) (N : Modules.{u, u} B S hS Z.obj Z.property)
     (hN : N.IsQuasicoherentOnSite) :
     Epi ((modulePullbackAdjunction B S hS g).counit.app N) :=
   (modulePullbackAdjunction B S hS g).epi_counit_app_of_map_injective N

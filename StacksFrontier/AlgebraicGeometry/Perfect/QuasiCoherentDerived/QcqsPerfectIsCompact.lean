@@ -126,7 +126,7 @@ section Step
 open Stacks.Koszul.Truncation
 
 variable {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [CompactSpace Y]
-  {U : Scheme.{u}} [CompactSpace U] [QuasiSeparatedSpace U] (jU : U ⟶ Y) [IsOpenImmersion jU]
+  {U : Scheme.{u}} [CompactSpace U] (jU : U ⟶ Y) [IsOpenImmersion jU]
   {A : Type u} [CommRing A] (jV : Spec (CommRingCat.of A) ⟶ Y) [IsOpenImmersion jV]
   {r : ℕ} (f : Fin r → A) (iU : (openComplement f).toScheme ⟶ U) [IsOpenImmersion iU]
   (hsq : IsPullback iU (openComplement f).ι jU jV)
@@ -214,7 +214,8 @@ theorem isCompactObject_of_cover {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [Compa
       congr 1
       simp [f]
     · refine le_trans (le_of_eq ?_)
-        (le_iSup₂ (f := fun g _ ↦ (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).1 (e.symm i).2)
+        (le_iSup₂ (f := fun g _ ↦ (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).val
+            (e.symm i).property)
       congr 1
       simp [f]
   exact isCompactObject_of_step' U.ι jV f hW (jV ∣_ U) (isPullback_morphismRestrict jV U)
@@ -294,13 +295,13 @@ theorem isCompactObject_of_isPerfect (X : Scheme.{u}) [CompactSpace X] [QuasiSep
     (U := (⊤ : X.Opens))).mp (by rw [TopologicalSpace.Opens.coe_top]; exact isCompact_univ)
   let t := hs.toFinset
   let e := t.equivFin
-  refine isCompactObject_of_affineCover t.card X (fun i ↦ ((e.symm i).1 : X.Opens))
-    (fun i ↦ (e.symm i).1.2) ?_ K hK
+  refine isCompactObject_of_affineCover t.card X (fun i ↦ ((e.symm i).val : X.Opens))
+    (fun i ↦ (e.symm i).val.property) ?_ K hK
   rw [hX]
   refine le_antisymm (iSup_le fun i ↦ ?_) (iSup₂_le fun W hW ↦ ?_)
-  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) ↦ (W : X.Opens)) (e.symm i).1
-      (hs.mem_toFinset.mp (e.symm i).2)
-  · exact (le_iSup (fun i ↦ ((e.symm i).1 : X.Opens)) (e ⟨W, hs.mem_toFinset.mpr hW⟩)).trans'
+  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) ↦ (W : X.Opens)) (e.symm i).val
+      (hs.mem_toFinset.mp (e.symm i).property)
+  · exact (le_iSup (fun i ↦ ((e.symm i).val : X.Opens)) (e ⟨W, hs.mem_toFinset.mpr hW⟩)).trans'
       (by simp)
 
 end Stacks.Duality.QcqsPerfect

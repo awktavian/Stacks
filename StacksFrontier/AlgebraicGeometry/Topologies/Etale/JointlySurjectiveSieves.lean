@@ -48,7 +48,7 @@ is a covering sieve of the small étale site. -/
 public theorem generate_ofArrows_mem_topology_of_jointlySurjective
     {V : SmallEtale B S hS} {ι : Type*}
     (W : ι → SmallEtale B S hS) (g : ∀ i, W i ⟶ V)
-    (h : ∀ x : V.obj.left.1, ∃ i, x ∈ Set.range (B.inclusion.map (g i).hom.left)) :
+    (h : ∀ x : V.obj.left.obj, ∃ i, x ∈ Set.range (B.inclusion.map (g i).hom.left)) :
     Sieve.generate (Presieve.ofArrows W g) ∈ SmallEtale.topology B S hS V :=
   mem_topology_of_jointlySurjective fun x ↦
     (h x).elim fun i hi ↦ ⟨W i, g i, Sieve.le_generate _ _ _ (Presieve.ofArrows.mk i), hi⟩

@@ -36,7 +36,7 @@ sheaf on the thickened space), everything is stated on the small étale site of 
 * `f_*𝒞_{Z/X} ⟶ f_*𝒪_X` is the inclusion of the conormal module as the kernel of
   `i^{-1}𝒪_X ⟶ 𝒪_Z`, the field `ι` of `AlgebraicGeometry.Space.restrictedSquareZeroValues`;
 * `D` is an `𝒪_T`-derivation of `𝒪_{W₀}` with values in `f_*𝒞_{Z/X}`: a
-  `PresheafOfModules.Derivation'` over the structure map
+  `PresheafOfModulesOfCommRing.Derivation'` over the structure map
   `(j ≫ pW)^♯ : (j ≫ pW)^{-1}𝒪_T ⟶ 𝒪_{W₀}`, that is, a derivation killing the functions read
   from `T`.
 
@@ -87,7 +87,7 @@ structure map of `j ≫ p` takes a section to the inverse-image form of the stru
 applied to the inverse image along `j` of the structure map of `p`, applied to the section read
 through the composition comparison of inverse images of [Stacks Project, Tag 03G8]. -/
 theorem structureSharpInverseImage_comp_app_eq {Y₀ Y T : AlgebraicSpaces B S hS} (j : Y₀ ⟶ Y)
-    (p : Y ⟶ T) (V : (SmallEtale B S hS Y₀.1)ᵒᵖ)
+    (p : Y ⟶ T) (V : (SmallEtale B S hS Y₀.obj)ᵒᵖ)
     (σ : ToType ((inverseImageStructureSheaf B S hS (j ≫ p)).obj.obj V)) :
     (structureSharpInverseImage B S hS (j ≫ p)).hom.app V σ =
       (structureSharpRingInverseImage B S hS j).hom.app V
@@ -111,10 +111,10 @@ theorem structureSharpInverseImage_comp_app_eq {Y₀ Y T : AlgebraicSpaces B S h
       (app_inverseImage_structureSharpRingInverseImage B S hS j p V _).symm).trans
       (structureSharpRingInverseImage_app B S hS j V _).symm))
 
-variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1) (c : X ⟶ W)
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj) (c : X ⟶ W)
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **[Stacks Project, Tag 0618].**  Let `Z ⊆ X` and `W₀ ⊆ W` be first-order thickenings of
 algebraic spaces over an algebraic space `T`, and let `(f, c)` and `(f, c')` be two morphisms of
@@ -131,16 +131,17 @@ equal restriction f and equal maps f^*C ⟶ C of 04CP, c^♯ - c'^♯, read on t
 of the reduced target, factors as j^♯ : j^{-1}O_W ⟶ O_{W₀} followed by an O_T-derivation D \
 into f_*C_{Z/X} and the inclusion f_*C_{Z/X} ⟶ f_*(i^{-1}O_X)"]
 theorem exists_derivation_restrictedSharpThroughThickening_sub
-    (hZ : IsFirstOrderThickening B S hS X Z.1)
-    (hW₀ : IsFirstOrderThickening B S hS W W₀.1) (c' : X ⟶ W)
+    (hZ : IsFirstOrderThickening B S hS X Z.val)
+    (hW₀ : IsFirstOrderThickening B S hS W W₀.val) (c' : X ⟶ W)
     (hsq : subspaceInclusion B S hS X Z ≫ c = f ≫ subspaceInclusion B S hS W W₀)
     (hsq' : subspaceInclusion B S hS X Z ≫ c' = f ≫ subspaceInclusion B S hS W W₀)
     {T : AlgebraicSpaces B S hS} (pX : X ⟶ T) (pW : W ⟶ T) (hc : c ≫ pW = pX)
     (hc' : c' ≫ pW = pX)
     (hC : conormalMap B S hS Z W₀ c f hsq = conormalMap B S hS Z W₀ c' f hsq') :
-    ∃ D : ((modulePushforward B S hS f).obj (conormalModule B S hS X Z)).val.Derivation'
+    ∃ D : PresheafOfModulesOfCommRing.Derivation'
+        ((modulePushforward B S hS f).obj (conormalModule B S hS X Z)).val
         (structureSharpInverseImage B S hS (subspaceInclusion B S hS W W₀ ≫ pW)).hom,
-      ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+      ∀ (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
         (x : ToType ((structureRingSheafInverseImage B S hS
           (subspaceInclusion B S hS W W₀)).obj.obj V)),
         (restrictedSquareZeroValues B S hS Z W₀ f hZ).ι
@@ -149,7 +150,7 @@ theorem exists_derivation_restrictedSharpThroughThickening_sub
           (restrictedSharpThroughThickening B S hS Z W₀ c f hsq).hom.app V x -
             (restrictedSharpThroughThickening B S hS Z W₀ c' f hsq').hom.app V x := by
   have := isLocallySurjective_structureSharpRingInverseImage B S hS
-    (subspaceInclusion B S hS W W₀) W₀.2.2
+    (subspaceInclusion B S hS W W₀) W₀.property.2
   let L := restrictedLiftDifferenceData B S hS Z W₀ f hZ c c' hsq hsq'
     (restrictedSharpThroughThickening_app_eq_of_conormalMap_eq B S hS Z W₀ c f hZ hW₀ c' hsq hsq'
       hC)

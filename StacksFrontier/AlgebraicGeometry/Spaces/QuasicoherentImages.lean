@@ -54,6 +54,10 @@ an epimorphic image of the coherent `M` and `AlgebraicGeometry.Space.isCoherent_
 * [Stacks Project, Tag 07UD](https://stacks.math.columbia.edu/tag/07UD)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -65,7 +69,6 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian in
 /-- **The image of a morphism from a coherent `𝒪_F`-module to a quasi-coherent one is
 coherent.**  The image is an epimorphic image of the coherent source, and it is quasi-coherent,
 so the quotient form of Stacks 07UD applies; the ambient module need only be

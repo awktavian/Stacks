@@ -95,7 +95,7 @@ is quasi-compact, so it is a finite union of basic opens satisfying `T`, and
 theorem of_isAffineOpen_of_locally (W : X.Opens) (hW : IsAffineOpen W)
     (hcover : ∀ x ∈ W, ∃ g : Γ(X, W), x ∈ X.basicOpen g ∧ T (X.basicOpen g)) : P W := by
   classical
-  choose G hG₁ hG₂ using fun x : W => hcover x.1 x.2
+  choose G hG₁ hG₂ using fun x : W => hcover x.val x.property
   obtain ⟨σ, hσ⟩ := hW.isCompact.elim_finite_subcover
     (fun x : W => (X.basicOpen (G x) : Set X))
     (fun x => (X.basicOpen (G x)).isOpen)

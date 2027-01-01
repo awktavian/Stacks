@@ -36,13 +36,12 @@ is not even available: `Small.{u} X.ProEt` is false.
 
 ## Implementation notes
 
-The two sheafification hypotheses of the chapter's statement are discharged here by explicitly
-universe-pinned readings of existing results,
-`AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat_succ` and
-`AlgebraicGeometry.ProEtale.wEqualsLocallyBijective_proetale_addCommGrpCat_succ`, made local
-instances. Pinning is necessary: both sources state their value universe as `max (u + 1) v` with
-`v` free, so typeclass search at `AddCommGrpCat.{u + 1}` is stuck on the universe constraint
-`u + 1 =?= max (u + 1) ?v` and finds nothing.
+Of the two sheafification hypotheses of the chapter's statement, the existence of
+sheafification is the instance `AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat`.
+The other is discharged by
+`AlgebraicGeometry.ProEtale.wEqualsLocallyBijective_proetale_addCommGrpCat_succ`, the theorem
+`AlgebraicGeometry.RingedSite.wEqualsLocallyBijectiveAddCommGroup` read at the value universe
+`u + 1`, made a local instance.
 
 ## References
 
@@ -60,30 +59,16 @@ universe u
 
 namespace AlgebraicGeometry.ProEtale
 
-/-- Presheaves of abelian groups valued in `Type (u + 1)` on the small pro-étale site of a
-scheme in `Scheme.{u}` admit sheafification.
-
-This is `AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat` with its value universe
-pinned to `u + 1`, the universe in which sheaves of modules on this site take their sections.
-The pinning cannot be left to typeclass search: the source states the value universe as
-`max (u + 1) v` with `v` free, so search at `AddCommGrpCat.{u + 1}` is stuck on
-`u + 1 =?= max (u + 1) ?v`. -/
-theorem hasSheafify_proetale_addCommGrpCat_succ (X : Scheme.{u}) :
-    HasSheafify (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1} :=
-  hasSheafify_proetale_addCommGrpCat.{u, u} X
-
 /-- On the small pro-étale site of a scheme in `Scheme.{u}`, the weak equivalences of presheaves
 of abelian groups valued in `Type (u + 1)` are the locally bijective morphisms.
 
-This is `AlgebraicGeometry.RingedSite.wEqualsLocallyBijectiveAddCommGroup` with its universes
-pinned to this site, which typeclass search cannot do for the same reason as for
-`AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat_succ`. -/
+This is the theorem `AlgebraicGeometry.RingedSite.wEqualsLocallyBijectiveAddCommGroup` with its
+universes pinned to this site. -/
 theorem wEqualsLocallyBijective_proetale_addCommGrpCat_succ (X : Scheme.{u}) :
     (Scheme.ProEt.topology X).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   RingedSite.wEqualsLocallyBijectiveAddCommGroup.{u + 1, u, u + 1} (Scheme.ProEt.topology X)
 
-attribute [local instance] hasSheafify_proetale_addCommGrpCat_succ
-  wEqualsLocallyBijective_proetale_addCommGrpCat_succ
+attribute [local instance] wEqualsLocallyBijective_proetale_addCommGrpCat_succ
 
 /-- The small pro-étale site of `X`, ringed by a sheaf of commutative rings `𝒪` on it.
 

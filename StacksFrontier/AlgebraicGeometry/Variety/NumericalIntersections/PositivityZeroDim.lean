@@ -117,7 +117,7 @@ scheme has Krull dimension `⊥`. -/
 public theorem intersectionNumber_pos_of_topologicalKrullDim_eq_zero (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (hdim : topologicalKrullDim Z = ((0 : ℕ) : WithBot ℕ∞)) (L : Fin 0 → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
     0 < intersectionNumber k f i 0 hdim.le L := by
   have : Nonempty Z := by
     by_contra h

@@ -40,7 +40,6 @@ binder, even though the two types print identically.
 open AlgebraicGeometry CategoryTheory IsLocalRing
 
 attribute [local implicit_reducible] CategoryTheory.BasedCategory.ofFunctor
-attribute [local implicit_reducible] CategoryTheory.Functor.Elements
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber.fiberInclusion
 attribute [local implicit_reducible] Deformation.Artin.baseOver
@@ -105,7 +104,7 @@ public theorem exists_approximationBase_presentation
     (xR : Deformation.Artin.CompleteLocalObjects B S hS p)
     (ξ : Deformation.Artin.FormalObject B S hS p)
     (hξ : ξ = (Deformation.Artin.approximationFunctor B S hS p hp).obj xR)
-    (r : xR.obj.1 ⟶ x)
+    (r : xR.obj.obj ⟶ x)
     (e : AlgebraicGeometry.Scheme.completedLocalRing U.left u₀ ≃+*
       (Deformation.Artin.chosenBase B S hS p xR.obj).R)
     (hrbase : ((eqToHom (Deformation.Artin.chosenBase_eq B S hS p xR.obj).symm ≫
@@ -223,7 +222,7 @@ public theorem isVersalAt_iff_isVersal_stalkBase
     (xR : Deformation.Artin.CompleteLocalObjects B S hS p)
     (ξ : Deformation.Artin.FormalObject B S hS p)
     (hξ : ξ = (Deformation.Artin.approximationFunctor B S hS p hp).obj xR)
-    (r : xR.obj.1 ⟶ x)
+    (r : xR.obj.obj ⟶ x)
     (hr : p.IsCartesian (p.map r) r)
     (e : AlgebraicGeometry.Scheme.completedLocalRing U.left u₀ ≃+*
       (Deformation.Artin.chosenBase B S hS p xR.obj).R)
@@ -292,7 +291,7 @@ public theorem exists_approximation_isVersalAt_iff_isVersal
     (hC : B.Contains
       (Spec (.of (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀)))) :
     ∃ (xR : Deformation.Artin.CompleteLocalObjects B S hS p)
-      (r : xR.obj.1 ⟶ x)
+      (r : xR.obj.obj ⟶ x)
       (hs : ((Deformation.Artin.approximationFunctor B S hS p hp).obj xR).base.toS
           (IsLocalRing.closedPoint
             ((Deformation.Artin.approximationFunctor B S hS p hp).obj xR).base.R) =
@@ -348,17 +347,17 @@ private theorem exists_finiteType_versal_approximation_aux
       (V : AlgebraicGeometry.BigFppfOver B S hS)
       (_ : (Over.post B.inclusion).obj V = U)
       (x : 𝒳.val.p.Fiber V)
-      (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x.1 = U),
+      (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x.val = U),
       LocallyOfFiniteType U.hom ∧ QuasiCompact U.hom ∧
       AlgebraicGeometry.IsFiniteTypePoint u₀ ∧
       (letI : CommRing ξ.base.R := ξ.base.commRing
        letI : IsLocalRing ξ.base.R := ξ.base.localRing
        Nonempty (U.left.residueField u₀ ≃+* ResidueField ξ.base.R)) ∧
-      Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x.1 hx ∧
-      ∃ (xR : Deformation.Artin.CompleteLocalObjects B S hS 𝒳.val.p)
-        (e : ξ ≅ (Deformation.Artin.approximationFunctor B S hS 𝒳.val.p
-          𝒳.property).obj xR)
-        (r : xR.obj.1 ⟶ x.1)
+      Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x.val hx ∧
+      ∃ (xR : Deformation.Artin.CompleteLocalObjects B S hS 𝒳.val.p),
+        Nonempty (ξ ≅ (Deformation.Artin.approximationFunctor B S hS 𝒳.val.p
+          𝒳.property).obj xR) ∧
+      ∃ (r : xR.obj.obj ⟶ x.val)
         (eR : AlgebraicGeometry.Scheme.completedLocalRing U.left u₀ ≃+*
           (Deformation.Artin.chosenBase B S hS 𝒳.val.p xR.obj).R),
         𝒳.val.p.IsCartesian (𝒳.val.p.map r) r ∧
@@ -390,7 +389,7 @@ private theorem exists_finiteType_versal_approximation_aux
       (Deformation.Artin.approximationFunctor B S hS 𝒳.val.p 𝒳.property).obj xR :=
     formalIso.symm
   rcases (Deformation.Artin.approximationFunctorData B S hS 𝒳.val.p
-      𝒳.property).2 with ⟨rY, hbase, hcartY, htransitionY, hnaturalY, hrY⟩
+      𝒳.property).property with ⟨rY, hbase, hcartY, htransitionY, hnaturalY, hrY⟩
   let Rbase := Deformation.Artin.chosenBase B S hS 𝒳.val.p xR.obj
   have hcontains : B.Contains (Spec (.of Rbase.R)) :=
     Deformation.Artin.chosenContains B S hS 𝒳.val.p xR.obj
@@ -421,12 +420,12 @@ private theorem exists_finiteType_versal_approximation_aux
       (congrArg (fun z => Yobj.base.toS z) hclosed.symm).trans
         (hcomp.symm.trans (h.trans hs))
     exact formalBase_toS_closedPoint_congr (hbase xR) step
-  have hxR : 𝒳.val.p.obj xR.obj.1 =
+  have hxR : 𝒳.val.p.obj xR.obj.obj =
       siteObject B S hS hcontains Rbase.toS := by
     simpa [siteObject, Deformation.Artin.baseOver, Rbase] using
       Deformation.Artin.chosenBase_eq B S hS 𝒳.val.p xR.obj
   let xInput : 𝒳.val.p.Fiber (siteObject B S hS hcontains Rbase.toS) :=
-    ⟨xR.obj.1, hxR⟩
+    ⟨xR.obj.obj, hxR⟩
   let : IsNoetherianRing Rbase.R := Rbase.noetherian
   let : IsAdicComplete (maximalIdeal Rbase.R) Rbase.R := Rbase.complete
   have happrox := exists_finiteType_approximation B S hS 𝒳 Rbase.R hcontains
@@ -441,10 +440,10 @@ private theorem exists_finiteType_versal_approximation_aux
     let := hcartR
     infer_instance
   obtain ⟨eYRN, heYRN, heYRNbase⟩ := formal_restriction_iso 𝒳.property Y
-    Rbase (hbase xR) hcontains 1 hRN xR.obj.1 hxR (rY xR 1) (hrY xR 1)
+    Rbase (hbase xR) hcontains 1 hRN xR.obj.obj hxR (rY xR 1) (hrY xR 1)
     xRN iR hiR r hrR
   let := hIso
-  let eξAN : ξ.level 1 ≅ xAN.1 :=
+  let eξAN : ξ.level 1 ≅ xAN.val :=
     ((Deformation.Artin.FormalObject.evaluation 1).mapIso formalEquiv) ≪≫ eYRN ≪≫ asIso e
   let V := siteObject B S hS hA fA
   let U : Over S := (Over.post B.inclusion).obj V
@@ -462,7 +461,7 @@ private theorem exists_finiteType_versal_approximation_aux
     rw [hbasePoint]
     exact heq_of_eq hiΛ
   have huclosed : IsClosed ({u₀} : Set U.left) := by
-    show IsClosed ({⟨mA, hmA.isPrime⟩} : Set (PrimeSpectrum A))
+    change IsClosed ({⟨mA, hmA.isPrime⟩} : Set (PrimeSpectrum A))
     exact (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).2 hmA
   have hu₀ : AlgebraicGeometry.IsFiniteTypePoint u₀ :=
     finiteTypePoint_of_isClosed u₀ huclosed
@@ -474,7 +473,7 @@ private theorem exists_finiteType_versal_approximation_aux
   let L := U.left.presheaf.stalk u₀
   let C := AlgebraicGeometry.Scheme.completedLocalRing U.left u₀
   let : Algebra A L := by
-    show Algebra A ((Spec (.of A)).presheaf.stalk u₀)
+    change Algebra A ((Spec (.of A)).presheaf.stalk u₀)
     exact StructureSheaf.stalkAlgebra A u₀
   have : IsLocalization.AtPrime L mA :=
     StructureSheaf.IsLocalization.to_stalk (CommRingCat.of A)
@@ -500,7 +499,7 @@ private theorem exists_finiteType_versal_approximation_aux
     (ObjectProperty.homMk (X := B.obj hC) (Y := B.obj hA) g) (by
       apply ObjectProperty.hom_ext
       exact hgCbase)
-  obtain ⟨xC, rC, hrC⟩ := 𝒳.property.exists_lift iC xA.1 xA.2
+  obtain ⟨xC, rC, hrC⟩ := 𝒳.property.exists_lift iC xA.val xA.property
   have hcartC : 𝒳.val.p.IsCartesian (𝒳.val.p.map rC) rC := by
     let := stronglyCartesian_of_fibered 𝒳.property rC
     infer_instance
@@ -539,7 +538,7 @@ private theorem exists_finiteType_versal_approximation_aux
   have hiCA : iCN ≫ iC = eCQ.hom ≫ iA := by
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    show AlgebraicGeometry.adicThickeningι C (maximalIdeal C) 1 ≫ g =
+    change AlgebraicGeometry.adicThickeningι C (maximalIdeal C) 1 ≫ g =
       Spec.map (CommRingCat.ofHom eAC.symm.toRingHom) ≫ iA.left.hom
     rw [show iA.left.hom = Spec.map (CommRingCat.ofHom
       (Ideal.Quotient.mk (mA ^ 2))) from hiA]
@@ -557,28 +556,27 @@ private theorem exists_finiteType_versal_approximation_aux
     ⟨xC, ⟨Cbase, hC, hxC⟩⟩
   let xCR : Deformation.Artin.CompleteLocalObjects B S hS 𝒳.val.p := ⟨xCF⟩
   obtain ⟨er, her⟩ := exists_chosenBase_ringEquiv 𝒳.val.p xCF Cbase hC hxC
-  have hrC' : 𝒳.val.p.map rC = eqToHom hxC ≫ iC ≫ eqToHom xA.2.symm :=
-    map_eq_of_isHomLift 𝒳.val.p iC rC hrC hxC xA.2
+  have hrC' : 𝒳.val.p.map rC = eqToHom hxC ≫ iC ≫ eqToHom xA.property.symm :=
+    map_eq_of_isHomLift 𝒳.val.p iC rC hrC hxC xA.property
   have hnorm : (eqToHom (Deformation.Artin.chosenBase_eq B S hS 𝒳.val.p xCF).symm ≫
-      𝒳.val.p.map rC ≫ eqToHom xA.2).left.hom =
+      𝒳.val.p.map rC ≫ eqToHom xA.property).left.hom =
         Spec.map (CommRingCat.ofHom er.toRingHom) ≫ g := by
     rw [her, hrC']
     exact left_hom_normalize _ _ iC _ _
-  have hxA : (𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1 = U :=
-    congrArg ((Over.post B.inclusion).obj) xA.2
-  have heqMap : (eqToHom xA.2).left.hom = eqToHom (congrArg Over.left hxA) := by
-    show (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (eqToHom xA.2) = _
+  have hxA : (𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val = U :=
+    congrArg ((Over.post B.inclusion).obj) xA.property
+  have heqMap : (eqToHom xA.property).left.hom = eqToHom (congrArg Over.left hxA) := by
+    change (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (eqToHom xA.property) = _
     simp
-    rfl
   have hrbase : ((eqToHom (Deformation.Artin.chosenBase_eq B S hS 𝒳.val.p xCR.obj).symm ≫
       𝒳.val.p.map rC).left.hom ≫ eqToHom (congrArg Over.left hxA)) =
       Spec.map (CommRingCat.ofHom er.toRingHom) ≫
         Spec.map (CommRingCat.ofHom (algebraMap L C)) ≫ U.left.fromSpecStalk u₀ := by
     have hsplit : ((eqToHom
           (Deformation.Artin.chosenBase_eq B S hS 𝒳.val.p xCR.obj).symm ≫
-          𝒳.val.p.map rC).left.hom ≫ (eqToHom xA.2).left.hom) =
+          𝒳.val.p.map rC).left.hom ≫ (eqToHom xA.property).left.hom) =
         (eqToHom (Deformation.Artin.chosenBase_eq B S hS 𝒳.val.p xCR.obj).symm ≫
-          𝒳.val.p.map rC ≫ eqToHom xA.2).left.hom :=
+          𝒳.val.p.map rC ≫ eqToHom xA.property).left.hom :=
       left_hom_assoc _ _ _
     refine Eq.trans ?_ (hsplit.trans hnorm)
     exact congrArg (fun z => (eqToHom
@@ -649,14 +647,14 @@ private theorem exists_finiteType_versal_approximation_aux
   let γ₁ : Yp.base.truncation 1 ⟶ Cbase.truncation 1 :=
     Spec.map (CommRingCat.ofHom (quotientPowRingEquivOfRingEquiv eCY 2).toRingHom)
   have : IsIso γ₁ := by
-    show IsIso (Spec.map (quotientPowRingEquivOfRingEquiv eCY 2).toCommRingCatIso.hom)
+    change IsIso (Spec.map (quotientPowRingEquivOfRingEquiv eCY 2).toCommRingCatIso.hom)
     infer_instance
   have hι₁ : γ₁ ≫ AlgebraicGeometry.adicThickeningι Cbase.R (maximalIdeal Cbase.R) 1 =
       AlgebraicGeometry.adicThickeningι Yp.base.R (maximalIdeal Yp.base.R) 1 ≫
         Spec.map (CommRingCat.ofHom eCY.toRingHom) :=
     (adicThickeningι_comp_specMap eCY 1).symm
   have hcomm₁ : γ₁ ≫ Cbase.truncationToS 1 = Yp.base.truncationToS 1 := by
-    show γ₁ ≫ AlgebraicGeometry.adicThickeningι Cbase.R (maximalIdeal Cbase.R) 1 ≫ Cbase.toS =
+    change γ₁ ≫ AlgebraicGeometry.adicThickeningι Cbase.R (maximalIdeal Cbase.R) 1 ≫ Cbase.toS =
       AlgebraicGeometry.adicThickeningι Yp.base.R (maximalIdeal Yp.base.R) 1 ≫ Yp.base.toS
     rw [← Category.assoc, hι₁, Category.assoc, hYpToS]
   let g₁ : Deformation.Artin.truncationOver B S hS Yp.base Yp.contains 1 ≅
@@ -667,7 +665,7 @@ private theorem exists_finiteType_versal_approximation_aux
   have hg₁ : iY1 = g₁.hom ≫ iCN := by
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    show (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map iY1 =
+    change (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map iY1 =
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (g₁.hom ≫ iCN)
     rw [hiY1hom, Functor.map_comp]
     exact hι₁.symm
@@ -870,23 +868,23 @@ private theorem exists_finiteType_versal_approximation_aux
     refine heq_of_formalBase_eq_comp (hbase xCR).symm _ gU ?_
     exact hrbase.trans (comp_eq_eqToHom_comp _ _ _ _ _ heCY')
   have hversalAt : Deformation.Artin.IsVersalAt U
-      (𝒳.val.p ⋙ Over.post B.inclusion) u₀ xA.1 hxA :=
-    isVersalAt_of_formalObject_isVersal B S hS 𝒳.val.p 𝒳.property U xA.1 hxA u₀ hu₀
+      (𝒳.val.p ⋙ Over.post B.inclusion) u₀ xA.val hxA :=
+    isVersalAt_of_formalObject_isVersal B S hS 𝒳.val.p 𝒳.property U xA.val hxA u₀ hu₀
       xCR Yp rfl eCY gU rfl hbaseU rC hcartC hrbaseU
       (S.presheaf.stalk s : Type u) hΛpoint iΛ hiΛpoint hΛY hversalY
   have hformalIso : ξ ≅ (Deformation.Artin.approximationFunctor B S hS 𝒳.val.p
       𝒳.property).obj xCR := hξYp.some
   refine ⟨U, u₀, V, rfl, xA, hxA, ?_, ?_, hu₀, ?_, hversalAt,
-    ⟨xCR, hformalIso, rC, er, hcartC, hrbase⟩⟩
-  · show LocallyOfFiniteType fA
+    ⟨xCR, ⟨hformalIso⟩, rC, er, hcartC, hrbase⟩⟩
+  · change LocallyOfFiniteType fA
     exact hfiniteA
-  · show QuasiCompact fA
+  · change QuasiCompact fA
     exact hquasiA
   · let : CommRing A := hcommA
     let : mA.IsMaximal := hmA
-    show Nonempty (U.left.residueField u₀ ≃+* ResidueField ξ.base.R)
+    change Nonempty (U.left.residueField u₀ ≃+* ResidueField ξ.base.R)
     have eU : U.left.residueField u₀ ≃+* mA.ResidueField := by
-      show (Spec (.of A)).residueField u₀ ≃+* mA.ResidueField
+      change (Spec (.of A)).residueField u₀ ≃+* mA.ResidueField
       simpa [u₀] using
         (Scheme.Spec.residueFieldIso (CommRingCat.of A) u₀).commRingCatIsoToRingEquiv
     let eAquot : A ⧸ mA ≃+* mA.ResidueField :=
@@ -928,17 +926,17 @@ public theorem exists_finiteType_versal_approximation
       (V : AlgebraicGeometry.BigFppfOver B S hS)
       (_ : (Over.post B.inclusion).obj V = U)
       (x : 𝒳.val.p.Fiber V)
-      (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x.1 = U),
+      (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x.val = U),
       LocallyOfFiniteType U.hom ∧ QuasiCompact U.hom ∧
       AlgebraicGeometry.IsFiniteTypePoint u₀ ∧
       (letI : CommRing ξ.base.R := ξ.base.commRing
        letI : IsLocalRing ξ.base.R := ξ.base.localRing
        Nonempty (U.left.residueField u₀ ≃+* ResidueField ξ.base.R)) ∧
-      Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x.1 hx ∧
-      ∃ (xR : Deformation.Artin.CompleteLocalObjects B S hS 𝒳.val.p)
-        (e : ξ ≅ (Deformation.Artin.approximationFunctor B S hS 𝒳.val.p
-          𝒳.property).obj xR)
-        (r : xR.obj.1 ⟶ x.1)
+      Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x.val hx ∧
+      ∃ (xR : Deformation.Artin.CompleteLocalObjects B S hS 𝒳.val.p),
+        Nonempty (ξ ≅ (Deformation.Artin.approximationFunctor B S hS 𝒳.val.p
+          𝒳.property).obj xR) ∧
+      ∃ (r : xR.obj.obj ⟶ x.val)
         (eR : AlgebraicGeometry.Scheme.completedLocalRing U.left u₀ ≃+*
           (Deformation.Artin.chosenBase B S hS 𝒳.val.p xR.obj).R),
         𝒳.val.p.IsCartesian (𝒳.val.p.map r) r ∧

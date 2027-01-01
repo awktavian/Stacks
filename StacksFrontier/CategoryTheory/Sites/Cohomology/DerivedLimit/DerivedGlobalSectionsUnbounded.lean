@@ -91,9 +91,13 @@ public noncomputable abbrev globalSectionsOnHomotopy :
 /-- **`RΓ(C, -)` on the unbounded derived category of a ringed site**: the total right derived
 functor of global sections of `O`-modules, defined on all of `D(O)`. -/
 public noncomputable abbrev derivedGlobalSections :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
     DerivedCategory (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
       DerivedCategory (ModuleCat.{max u v w z}
         (RingCat.sectionsSubring (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)) :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
   (globalSectionsOnHomotopy.{u, v, w, z} X).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -101,8 +105,12 @@ public noncomputable abbrev derivedGlobalSections :
 
 /-- The unit `Γ(C, -) ⟶ Qh ⋙ RΓ(C, -)` of the derived global sections functor. -/
 public noncomputable abbrev derivedGlobalSectionsUnit :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
     globalSectionsOnHomotopy.{u, v, w, z} X ⟶
       DerivedCategory.Qh ⋙ derivedGlobalSections.{u, v, w, z} X :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
   (globalSectionsOnHomotopy.{u, v, w, z} X).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -111,19 +119,24 @@ public noncomputable abbrev derivedGlobalSectionsUnit :
 /-- **Stacks Project, Tag 0D6K.** `RΓ(C, -)` commutes with `Rlim`: global derived sections of
 a ringed site carry a derived inverse limit to a derived inverse limit. -/
 @[stacks 0D6K "global derived sections commute with derived limits"]
-public theorem isDerivedLimit_map_derivedGlobalSections
-    (K : ℕᵒᵖ ⥤ DerivedCategory
+public theorem isDerivedLimit_map_derivedGlobalSections :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
+    ∀ (K : ℕᵒᵖ ⥤ DerivedCategory
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     [HasProduct fun n : ℕ ↦ K.obj ⟨n⟩]
     (L : DerivedCategory
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
-    (hL : IsDerivedLimit K L) :
+    (_ : IsDerivedLimit K L),
     ∃ h : HasProduct (fun n : ℕ ↦ (derivedGlobalSections.{u, v, w, z} X).obj (K.obj ⟨n⟩)),
       @IsDerivedLimit
         (DerivedCategory (ModuleCat.{max u v w z}
           (RingCat.sectionsSubring (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)))
         _ _ _ _ _ _ (K ⋙ derivedGlobalSections.{u, v, w, z} X) h
         ((derivedGlobalSections.{u, v, w, z} X).obj L) :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
+  fun K _ L hL =>
   Stacks.Cohomology.isDerivedLimit_map_derivedGlobalSections X
     (derivedGlobalSections.{u, v, w, z} X) (derivedGlobalSectionsUnit.{u, v, w, z} X)
     inferInstance K L hL
@@ -133,21 +146,23 @@ of the whole ringed site: the first derived inverse limit of the degree-`m - 1` 
 includes into the degree-`m` cohomology of `RΓ(C, Rlim Kₙ)`, with quotient the inverse limit
 of the degree-`m` cohomologies. -/
 @[stacks 0D6K "short exact sequence over the whole site"]
-public theorem exists_shortExact_limOne_cohomology_derivedGlobalSections
-    (K : ℕᵒᵖ ⥤ DerivedCategory
+public theorem exists_shortExact_limOne_cohomology_derivedGlobalSections :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
+    ∀ (K : ℕᵒᵖ ⥤ DerivedCategory
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (L : DerivedCategory
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     [HasProduct fun n : ℕ ↦ K.obj ⟨n⟩]
     (p : L ⟶ ∏ᶜ fun n : ℕ ↦ K.obj ⟨n⟩)
-    (hL : ∃ δ : (∏ᶜ fun n : ℕ ↦ K.obj ⟨n⟩) ⟶ L⟦(1 : ℤ)⟧,
+    (_ : ∃ δ : (∏ᶜ fun n : ℕ ↦ K.obj ⟨n⟩) ⟶ L⟦(1 : ℤ)⟧,
       Triangle.mk p (Pi.lift fun n : ℕ ↦
         Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n -
           Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) (n + 1) ≫
             K.map (homOfLE (Nat.le_succ n)).op) δ ∈
         distTriang (DerivedCategory
           (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
-    (m : ℤ) :
+    (m : ℤ),
     let RGamma := derivedGlobalSections.{u, v, w, z} X
     let A := ModuleCat.{max u v w z}
       (RingCat.sectionsSubring (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)
@@ -183,10 +198,13 @@ public theorem exists_shortExact_limOne_cohomology_derivedGlobalSections
             T (m - 1) m (by omega) ∧
         (ShortComplex.mk i q zero).ShortExact ∧
         ∀ n : ℕ, q ≫ limit.π Fcur ⟨n⟩ =
-          Hcur.map (RGamma.map (p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n))) :=
-  Stacks.Cohomology.exists_shortExact_limOne_cohomology_derivedGlobalSections X
-    (derivedGlobalSections.{u, v, w, z} X) (derivedGlobalSectionsUnit.{u, v, w, z} X)
-    inferInstance K L p hL m
+          Hcur.map (RGamma.map (p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n))) := by
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
+  intro K L _ p hL m
+  exact Stacks.Cohomology.exists_shortExact_limOne_cohomology_derivedGlobalSections X
+      (derivedGlobalSections.{u, v, w, z} X) (derivedGlobalSectionsUnit.{u, v, w, z} X)
+      inferInstance K L p hL m
 
 /-! ### `RΓ(U, -)` for an object `U` of the site -/
 
@@ -216,9 +234,13 @@ public noncomputable abbrev sectionsOnHomotopy :
 /-- **`RΓ(U, -)` on the unbounded derived category of a ringed site**: the total right derived
 functor of sections over `U`, defined on all of `D(O)`. -/
 public noncomputable abbrev derivedSections :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
     DerivedCategory (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
       DerivedCategory
         (ModuleCat.{max u v w z} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U)) :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
   (sectionsOnHomotopy.{u, v, w, z} X U).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -226,8 +248,12 @@ public noncomputable abbrev derivedSections :
 
 /-- The unit `Γ(U, -) ⟶ Qh ⋙ RΓ(U, -)` of the derived sections functor. -/
 public noncomputable abbrev derivedSectionsUnit :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
     sectionsOnHomotopy.{u, v, w, z} X U ⟶
       DerivedCategory.Qh ⋙ derivedSections.{u, v, w, z} X U :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
   (sectionsOnHomotopy.{u, v, w, z} X U).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -236,23 +262,24 @@ public noncomputable abbrev derivedSectionsUnit :
 /-- **Stacks Project, Tag 0D6K.** `RΓ(U, -)` commutes with `Rlim`: derived sections over an
 object of a ringed site carry a derived inverse limit to a derived inverse limit. -/
 @[stacks 0D6K "derived sections over an object commute with derived limits"]
-public theorem isDerivedLimit_map_derivedSections
-    (K : ℕᵒᵖ ⥤ DerivedCategory
+public theorem isDerivedLimit_map_derivedSections :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
+    ∀ (K : ℕᵒᵖ ⥤ DerivedCategory
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     [HasProduct fun n : ℕ ↦ K.obj ⟨n⟩]
     (L : DerivedCategory
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
-    (hL : IsDerivedLimit K L) :
+    (_ : IsDerivedLimit K L),
     ∃ h : HasProduct (fun n : ℕ ↦ (derivedSections.{u, v, w, z} X U).obj (K.obj ⟨n⟩)),
       @IsDerivedLimit
         (DerivedCategory
           (ModuleCat.{max u v w z} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U)))
         _ _ _ _ _ _ (K ⋙ derivedSections.{u, v, w, z} X U) h
         ((derivedSections.{u, v, w, z} X U).obj L) :=
-  have : HasSheafify X.J AddCommGrpCat.{max u v w z} :=
-    site_hasSheafify_addCommGrp.{u, v, max w z}
-  have : X.J.WEqualsLocallyBijective AddCommGrpCat.{max u v w z} :=
-    site_wEqualsLocallyBijective_addCommGrp.{u, v, max w z}
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
+  fun K _ L hL =>
   Stacks.Cohomology.isDerivedLimit_map_derivedSections X U
     (derivedSections.{u, v, w, z} X U) (derivedSectionsUnit.{u, v, w, z} X U)
     inferInstance K L hL
@@ -262,21 +289,23 @@ over an object `U` of a ringed site: the first derived inverse limit of the degr
 cohomologies includes into the degree-`m` cohomology of `RΓ(U, Rlim Kₙ)`, with quotient the
 inverse limit of the degree-`m` cohomologies. -/
 @[stacks 0D6K "short exact sequence over an object"]
-public theorem exists_shortExact_limOne_cohomology_derivedSections
-    (K : ℕᵒᵖ ⥤ DerivedCategory
+public theorem exists_shortExact_limOne_cohomology_derivedSections :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
+    ∀ (K : ℕᵒᵖ ⥤ DerivedCategory
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (L : DerivedCategory
       (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     [HasProduct fun n : ℕ ↦ K.obj ⟨n⟩]
     (p : L ⟶ ∏ᶜ fun n : ℕ ↦ K.obj ⟨n⟩)
-    (hL : ∃ δ : (∏ᶜ fun n : ℕ ↦ K.obj ⟨n⟩) ⟶ L⟦(1 : ℤ)⟧,
+    (_ : ∃ δ : (∏ᶜ fun n : ℕ ↦ K.obj ⟨n⟩) ⟶ L⟦(1 : ℤ)⟧,
       Triangle.mk p (Pi.lift fun n : ℕ ↦
         Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n -
           Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) (n + 1) ≫
             K.map (homOfLE (Nat.le_succ n)).op) δ ∈
         distTriang (DerivedCategory
           (SheafOfModules.{max u v w z} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
-    (m : ℤ) :
+    (m : ℤ),
     let RGamma := derivedSections.{u, v, w, z} X U
     let A := ModuleCat.{max u v w z} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U)
     let Hprev := DerivedCategory.homologyFunctor A (m - 1)
@@ -311,14 +340,13 @@ public theorem exists_shortExact_limOne_cohomology_derivedSections
             T (m - 1) m (by omega) ∧
         (ShortComplex.mk i q zero).ShortExact ∧
         ∀ n : ℕ, q ≫ limit.π Fcur ⟨n⟩ =
-          Hcur.map (RGamma.map (p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n))) :=
-  have : HasSheafify X.J AddCommGrpCat.{max u v w z} :=
-    site_hasSheafify_addCommGrp.{u, v, max w z}
-  have : X.J.WEqualsLocallyBijective AddCommGrpCat.{max u v w z} :=
-    site_wEqualsLocallyBijective_addCommGrp.{u, v, max w z}
-  Stacks.Cohomology.exists_shortExact_limOne_cohomology_derivedSections X U
-    (derivedSections.{u, v, w, z} X U) (derivedSectionsUnit.{u, v, w, z} X U)
-    inferInstance K L p hL m
+          Hcur.map (RGamma.map (p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n))) := by
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w z} X.J
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w z} X.J
+  intro K L _ p hL m
+  exact Stacks.Cohomology.exists_shortExact_limOne_cohomology_derivedSections X U
+      (derivedSections.{u, v, w, z} X U) (derivedSectionsUnit.{u, v, w, z} X U)
+      inferInstance K L p hL m
 
 end OverObject
 

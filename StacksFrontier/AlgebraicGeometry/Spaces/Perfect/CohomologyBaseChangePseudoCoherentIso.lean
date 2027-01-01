@@ -20,6 +20,14 @@ formation commutes with arbitrary base change (Stacks 0CTN).
   finite presentation, `Rf_*E` is pseudo-coherent and commutes with base change (Stacks 0CTN).
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -28,8 +36,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
@@ -42,15 +48,15 @@ change: for every cartesian square,
 @[stacks 0CTL]
 theorem isPseudoCoherent_derivedModulePushforward_derivedTensor_and_isIso_baseChange
     (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hGfp : ∀ n, (G.X n).IsFinitePresentation)
-    (hGflat : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hGsupp : ∀ n, HasProperSupport B S hS X.2 Y.2 f.hom
+    (hGflat : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hGsupp : ∀ n, HasProperSupport B S hS X.property Y.property f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj (G.X n))) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent
         ((derivedModulePushforward B S hS f).obj
           (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
@@ -70,7 +76,7 @@ theorem isPseudoCoherent_derivedModulePushforward_derivedTensor_and_isIso_baseCh
         (isPerfect_derivedModulePushforward_derivedTensor_and_isIso_baseChange f' hf' E' hE' G'
           h₁ h₂ h₃ h₄).1) f hf E hE G hGb hGfp hGflat hGsupp,
     fun _ _ _ sq => isIso_smallEtaleDerivedBaseChangeComp_derivedTensor sq hf.2.1 hf.2.2 E
-      (derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE) G hGb
+      (derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE) G hGb
       (fun n => @SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite _ _ _ _ (G.X n)
         (isFinitePresentationOnSite_of_isFinitePresentation' (G.X n) (hGfp n))) hGflat⟩
 
@@ -82,9 +88,9 @@ Stacks 07A7 is an isomorphism. -/
 theorem isPseudoCoherent_derivedModulePushforward_and_isIso_baseChange
     (f : X ⟶ Y) (hfl : IsFlat B S hS f.hom) (hpr : IsProper B S hS f.hom)
     (hf : IsFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) :
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent
         ((derivedModulePushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y')
         (sq : IsPullback g' f' f g),

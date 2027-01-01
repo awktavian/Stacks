@@ -229,7 +229,7 @@ attribute [local instance] HasDerivedCategory.standard
 -- `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`; these two Mathlib
 -- definitions are the gap between them.
 --
--- The four names added to the list seat that gap at both ends rather than at one.  `X.sheaf`
+-- Four more names seat that gap at both ends rather than at one.  `X.sheaf`
 -- has type `TopCat.Sheaf CommRingCat X.carrier` while `Tensor.ringSheaf` asks for a
 -- `CategoryTheory.Sheaf (Opens.grothendieckTopology X.carrier) CommRingCat`, and the pullback
 -- development types the same modules over `structureSheafRing X`.  These are the same data, but
@@ -237,10 +237,11 @@ attribute [local instance] HasDerivedCategory.standard
 -- `Tensor.ringSheaf` unfold, and `implicit` transparency -- which instance search and `rw`'s
 -- motive both run at -- unfolds none of them.  Without them, every statement naming
 -- the derived tensor product of `X` is reported as "not type-correct under the `implicit`
--- transparency level", and the synthesis of `Mono` below fails.
+-- transparency level", and the synthesis of `Mono` below fails.  `sheafCompose`,
+-- `SheafedSpace.sheaf`, `TopCat.Sheaf` and `TopCat.Presheaf.IsSheaf` are not listed: Mathlib
+-- marks the first two `@[implicit_reducible]` and makes the last two abbreviations.
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
-  TopCat.Sheaf TopCat.Presheaf.IsSheaf structureSheafRing
+  structureSheafRing
   Stacks.SheafOfModules.Tensor.ringSheaf
 
 section Models

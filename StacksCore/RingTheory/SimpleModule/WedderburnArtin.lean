@@ -12,6 +12,7 @@ import StacksCore.Tactic.StacksAttribute
 -/
 
 add_to_stacks 0747 IsSimpleRing.exists_algEquiv_matrix_divisionRing
+add_to_stacks 074E "(1), uniqueness" IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule
 
 @[expose] public section
 

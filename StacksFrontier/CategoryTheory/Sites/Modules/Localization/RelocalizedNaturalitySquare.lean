@@ -73,62 +73,63 @@ universe u
 
 namespace AlgebraicGeometry.RingedToposHom
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.isContinuous_elementPostcomp
-  AlgebraicGeometry.RingedTopos.isCocontinuous_elementPostcomp
+attribute [local instance] AlgebraicGeometry.RingedSite.isContinuous_elementPostcomp
+  AlgebraicGeometry.RingedSite.isCocontinuous_elementPostcomp
 
 /-! ### Composing two relocalizations -/
 
 /-- **Relocalizing twice is relocalizing along the composite, on inverse images.** For `a : F' ⟶ F`
 and `s : F ⟶ H` the two inverse images are the same functor on the nose. -/
-theorem relocalizationInverseImage_comp (W : RingedTopos.{u, u, u}) {F' F H : W.Topos}
+theorem relocalizationInverseImage_comp (W : RingedSite.{u, u, u}) {F' F H : W.Topos}
     (a : F' ⟶ F) (s : F ⟶ H) :
-    (W.relocalizationMorphism s).toToposHom.inverseImage ⋙
-        (W.relocalizationMorphism a).toToposHom.inverseImage =
-      (W.relocalizationMorphism (a ≫ s)).toToposHom.inverseImage :=
+    (W.sheafRelocalizationMorphism s).toToposHom.inverseImage ⋙
+        (W.sheafRelocalizationMorphism a).toToposHom.inverseImage =
+      (W.sheafRelocalizationMorphism (a ≫ s)).toToposHom.inverseImage :=
   rfl
 
 /-- **The relocalization square on inverse images.** If `a ≫ s = s' ≫ c` then the two composite
 relocalization inverse images are equal. -/
-theorem relocalizationInverseImage_square (W : RingedTopos.{u, u, u}) {F' F H' H : W.Topos}
+theorem relocalizationInverseImage_square (W : RingedSite.{u, u, u}) {F' F H' H : W.Topos}
     (a : F' ⟶ F) (s : F ⟶ H) (s' : F' ⟶ H') (c : H' ⟶ H) (h : a ≫ s = s' ≫ c) :
-    (W.relocalizationMorphism s).toToposHom.inverseImage ⋙
-        (W.relocalizationMorphism a).toToposHom.inverseImage =
-      (W.relocalizationMorphism c).toToposHom.inverseImage ⋙
-        (W.relocalizationMorphism s').toToposHom.inverseImage :=
+    (W.sheafRelocalizationMorphism s).toToposHom.inverseImage ⋙
+        (W.sheafRelocalizationMorphism a).toToposHom.inverseImage =
+      (W.sheafRelocalizationMorphism c).toToposHom.inverseImage ⋙
+        (W.sheafRelocalizationMorphism s').toToposHom.inverseImage :=
   (relocalizationInverseImage_comp W a s).trans
-    ((congrArg (fun m ↦ (W.relocalizationMorphism m).toToposHom.inverseImage) h).trans
+    ((congrArg (fun m ↦ (W.sheafRelocalizationMorphism m).toToposHom.inverseImage) h).trans
       (relocalizationInverseImage_comp W s' c).symm)
 
 /-- **Stacks 04J4: the relocalization morphisms of ringed topoi compose.** Relocalizing along
 `s : F ⟶ H` after relocalizing along `a : F' ⟶ F` is relocalizing along `a ≫ s`. -/
 @[stacks 04J4 "the relocalization morphisms of ringed topoi compose"]
-noncomputable def relocalizationCompTwoIso (W : RingedTopos.{u, u, u}) {F' F H : W.Topos}
+noncomputable def relocalizationCompTwoIso (W : RingedSite.{u, u, u}) {F' F H : W.Topos}
     (a : F' ⟶ F) (s : F ⟶ H) :
     TwoIso (A := W.localizedRingedTopos F') (B := W.localizedRingedTopos H)
       (comp (X := W.localizedRingedTopos F') (Y := W.localizedRingedTopos F)
-        (Z := W.localizedRingedTopos H) (W.relocalizationMorphism s) (W.relocalizationMorphism a))
-      (W.relocalizationMorphism (a ≫ s)) :=
+        (Z := W.localizedRingedTopos H) (W.sheafRelocalizationMorphism s)
+        (W.sheafRelocalizationMorphism a))
+      (W.sheafRelocalizationMorphism (a ≫ s)) :=
   TwoIso.ofInverseImageIso (A := W.localizedRingedTopos F') (B := W.localizedRingedTopos H)
     (Iso.refl _) (by
-      have ha := forgetRing_relocalizationMorphism_fSharpInverseImage W a
-      have hs := forgetRing_relocalizationMorphism_fSharpInverseImage W s
-      have hq := forgetRing_relocalizationMorphism_fSharpInverseImage W (a ≫ s)
+      have ha := forgetRing_sheafRelocalizationMorphism_fSharpInverseImage W a
+      have hs := forgetRing_sheafRelocalizationMorphism_fSharpInverseImage W s
+      have hq := forgetRing_sheafRelocalizationMorphism_fSharpInverseImage W (a ≫ s)
       have hp : (W.localizedRingedTopos F').forgetRing.map
             (comp (X := W.localizedRingedTopos F') (Y := W.localizedRingedTopos F)
-              (Z := W.localizedRingedTopos H) (W.relocalizationMorphism s)
-              (W.relocalizationMorphism a)).fSharpInverseImage =
+              (Z := W.localizedRingedTopos H) (W.sheafRelocalizationMorphism s)
+              (W.sheafRelocalizationMorphism a)).fSharpInverseImage =
           𝟙 ((W.localizedRingedTopos F').forgetRing.obj (W.localizedRingedTopos F').O) :=
         (comp_fSharpInverseImage_forget
             (X := W.localizedRingedTopos F') (Y := W.localizedRingedTopos F)
-            (Z := W.localizedRingedTopos H) (W.relocalizationMorphism s)
-            (W.relocalizationMorphism a)).trans
-          ((congrArg (fun z ↦ (W.relocalizationMorphism a).toToposHom.inverseImage.map
+            (Z := W.localizedRingedTopos H) (W.sheafRelocalizationMorphism s)
+            (W.sheafRelocalizationMorphism a)).trans
+          ((congrArg (fun z ↦ (W.sheafRelocalizationMorphism a).toToposHom.inverseImage.map
               ((W.localizedRingedTopos F).forgetRing.map
-                (W.relocalizationMorphism s).fSharpInverseImage) ≫ z) ha).trans
+                (W.sheafRelocalizationMorphism s).fSharpInverseImage) ≫ z) ha).trans
             ((Category.comp_id _).trans
-              ((congrArg (fun z ↦ (W.relocalizationMorphism a).toToposHom.inverseImage.map z)
+              ((congrArg (fun z ↦ (W.sheafRelocalizationMorphism a).toToposHom.inverseImage.map z)
                   hs).trans
-                ((W.relocalizationMorphism a).toToposHom.inverseImage.map_id _))))
+                ((W.sheafRelocalizationMorphism a).toToposHom.inverseImage.map_id _))))
       exact (Category.id_comp _).trans (hp.trans hq.symm))
 
 /-- **Stacks 04J4: a commuting square of sheaves gives a commuting square of relocalizations.** For
@@ -136,23 +137,23 @@ noncomputable def relocalizationCompTwoIso (W : RingedTopos.{u, u, u}) {F' F H :
 then along `s`, as morphisms of ringed topoi. -/
 @[stacks 04J4 "a commuting square of sheaves gives a commuting square of relocalization
   morphisms of ringed topoi"]
-noncomputable def relocalizationSquareTwoIso (W : RingedTopos.{u, u, u})
+noncomputable def relocalizationSquareTwoIso (W : RingedSite.{u, u, u})
     {F' F H' H : W.Topos} (a : F' ⟶ F) (s : F ⟶ H) (s' : F' ⟶ H') (c : H' ⟶ H)
     (h : a ≫ s = s' ≫ c) :
     TwoIso (A := W.localizedRingedTopos F') (B := W.localizedRingedTopos H)
       (comp (X := W.localizedRingedTopos F') (Y := W.localizedRingedTopos H')
-        (Z := W.localizedRingedTopos H) (W.relocalizationMorphism c)
-        (W.relocalizationMorphism s'))
+        (Z := W.localizedRingedTopos H) (W.sheafRelocalizationMorphism c)
+        (W.sheafRelocalizationMorphism s'))
       (comp (X := W.localizedRingedTopos F') (Y := W.localizedRingedTopos F)
-        (Z := W.localizedRingedTopos H) (W.relocalizationMorphism s)
-        (W.relocalizationMorphism a)) := by
+        (Z := W.localizedRingedTopos H) (W.sheafRelocalizationMorphism s)
+        (W.sheafRelocalizationMorphism a)) := by
   refine (relocalizationCompTwoIso W s' c).trans ?_
   rw [← h]
   exact (relocalizationCompTwoIso W a s).symm
 
 /-! ### The naturality square of Stacks 04J8 -/
 
-variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y) {G G' : Y.Topos} {F F' : X.Topos}
+variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y) {G G' : Y.Topos} {F F' : X.Topos}
   (s : F ⟶ f.toToposHom.inverseImage.obj G) (b : G' ⟶ G) (a : F' ⟶ F)
   (s' : F' ⟶ f.toToposHom.inverseImage.obj G')
 
@@ -169,24 +170,24 @@ noncomputable def relocalizedNaturalityInverseImageSquare
     (hs : a ≫ s = s' ≫ f.toToposHom.inverseImage.map b) :
     (comp (X := X.localizedRingedTopos F') (Y := X.localizedRingedTopos F)
         (Z := Y.localizedRingedTopos G) (f.relocalized s)
-        (X.relocalizationMorphism a)).toToposHom.inverseImage ≅
+        (X.sheafRelocalizationMorphism a)).toToposHom.inverseImage ≅
       (comp (X := X.localizedRingedTopos F') (Y := Y.localizedRingedTopos G')
-        (Z := Y.localizedRingedTopos G) (Y.relocalizationMorphism b)
+        (Z := Y.localizedRingedTopos G) (Y.sheafRelocalizationMorphism b)
         (f.relocalized s')).toToposHom.inverseImage :=
   Functor.associator (f.localized G).toToposHom.inverseImage
-      (X.relocalizationMorphism s).toToposHom.inverseImage
-      (X.relocalizationMorphism a).toToposHom.inverseImage ≪≫
+      (X.sheafRelocalizationMorphism s).toToposHom.inverseImage
+      (X.sheafRelocalizationMorphism a).toToposHom.inverseImage ≪≫
     Functor.isoWhiskerLeft (f.localized G).toToposHom.inverseImage
       (eqToIso (relocalizationInverseImage_square X a s s'
         (f.toToposHom.inverseImage.map b) hs)) ≪≫
     (Functor.associator (f.localized G).toToposHom.inverseImage
-      (X.relocalizationMorphism (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage
-      (X.relocalizationMorphism s').toToposHom.inverseImage).symm ≪≫
+      (X.sheafRelocalizationMorphism (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage
+      (X.sheafRelocalizationMorphism s').toToposHom.inverseImage).symm ≪≫
     Functor.isoWhiskerRight (f.localizedCompRelocalizationIso b)
-      (X.relocalizationMorphism s').toToposHom.inverseImage ≪≫
-    Functor.associator (Y.relocalizationMorphism b).toToposHom.inverseImage
+      (X.sheafRelocalizationMorphism s').toToposHom.inverseImage ≪≫
+    Functor.associator (Y.sheafRelocalizationMorphism b).toToposHom.inverseImage
       (f.localized G').toToposHom.inverseImage
-      (X.relocalizationMorphism s').toToposHom.inverseImage
+      (X.sheafRelocalizationMorphism s').toToposHom.inverseImage
 
 /-- **Stacks 04J8**, the naturality square as a square of *topoi*: the comparison of the two direct
 images conjugate to `relocalizedNaturalityInverseImageSquare`. -/
@@ -194,18 +195,18 @@ images conjugate to `relocalizedNaturalityInverseImageSquare`. -/
 noncomputable def relocalizedNaturalityToposSquare
     (hs : a ≫ s = s' ≫ f.toToposHom.inverseImage.map b) :
     (comp (X := X.localizedRingedTopos F') (Y := Y.localizedRingedTopos G')
-        (Z := Y.localizedRingedTopos G) (Y.relocalizationMorphism b)
+        (Z := Y.localizedRingedTopos G) (Y.sheafRelocalizationMorphism b)
         (f.relocalized s')).toToposHom.pushforward ≅
       (comp (X := X.localizedRingedTopos F') (Y := X.localizedRingedTopos F)
         (Z := Y.localizedRingedTopos G) (f.relocalized s)
-        (X.relocalizationMorphism a)).toToposHom.pushforward :=
+        (X.sheafRelocalizationMorphism a)).toToposHom.pushforward :=
   conjugateIsoEquiv
     (comp (X := X.localizedRingedTopos F') (Y := Y.localizedRingedTopos G')
-      (Z := Y.localizedRingedTopos G) (Y.relocalizationMorphism b)
+      (Z := Y.localizedRingedTopos G) (Y.sheafRelocalizationMorphism b)
       (f.relocalized s')).toToposHom.adj
     (comp (X := X.localizedRingedTopos F') (Y := X.localizedRingedTopos F)
       (Z := Y.localizedRingedTopos G) (f.relocalized s)
-      (X.relocalizationMorphism a)).toToposHom.adj
+      (X.sheafRelocalizationMorphism a)).toToposHom.adj
     (f.relocalizedNaturalityInverseImageSquare s b a s' hs)
 
 /-! ### The square of ringed topoi -/
@@ -215,16 +216,17 @@ target.** For `b : G' ⟶ G`, the comparison `f⁻¹ ∘ j_{f⁻¹G}⁻¹ ≅ j_
 at `G`, restricted along the relocalization at `f⁻¹b` and then compared by
 `localizedCompRelocalizationIso`, is the comparison at `G'`. -/
 theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
-    (X.relocalizationMorphism (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
+    (X.sheafRelocalizationMorphism (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
         ((f.inverseImageCompLocalizationIso G).hom.app H) ≫
       (f.localizedCompRelocalizationIso b).hom.app
-        ((Y.localizationMorphism G).toToposHom.inverseImage.obj H) =
+        ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H) =
     (f.inverseImageCompLocalizationIso G').hom.app H := by
   have := f.toToposHom.preservesFiniteLimits
   have hX : (X.localizationInverseImageIso (f.toToposHom.inverseImage.obj G')).hom.app
         (f.toToposHom.inverseImage.obj H) =
       (X.relocalizationInverseImageSliceIso (f.toToposHom.inverseImage.map b)).hom.app
-          ((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
+          ((X.sheafLocalizationMorphism
+              (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
             (f.toToposHom.inverseImage.obj H)) ≫
         ((Over.pullback (f.toToposHom.inverseImage.map b)).map
             ((X.localizationInverseImageIso (f.toToposHom.inverseImage.obj G)).hom.app
@@ -232,18 +234,18 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
           (toOverCompPullbackIso (f.toToposHom.inverseImage.map b)).hom.app
             (f.toToposHom.inverseImage.obj H)) :=
     congrArg (fun i => NatTrans.app (Iso.hom i) (f.toToposHom.inverseImage.obj H))
-      (RingedTopos.localizationInverseImageIso_eq_relocalization X
+      (RingedSite.localizationInverseImageIso_eq_relocalization X
         (f.toToposHom.inverseImage.map b))
   have hY : (Y.localizationInverseImageIso G').inv.app H =
       ((toOverCompPullbackIso b).inv.app H ≫
           (Over.pullback b).map ((Y.localizationInverseImageIso G).inv.app H)) ≫
         (Y.relocalizationInverseImageSliceIso b).inv.app
-          ((Y.localizationMorphism G).toToposHom.inverseImage.obj H) :=
+          ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H) :=
     congrArg (fun i => NatTrans.app (Iso.inv i) H)
-      (RingedTopos.localizationInverseImageIso_eq_relocalization Y b)
+      (RingedSite.localizationInverseImageIso_eq_relocalization Y b)
   have hYv : (Over.pullback b).map ((Y.localizationInverseImageIso G).inv.app H) ≫
         (Y.relocalizationInverseImageSliceIso b).inv.app
-          ((Y.localizationMorphism G).toToposHom.inverseImage.obj H) =
+          ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H) =
       (toOverCompPullbackIso b).hom.app H ≫ (Y.localizationInverseImageIso G').inv.app H := by
     refine Eq.symm ?_
     refine Eq.trans (whisker_eq _ hY) ?_
@@ -256,7 +258,7 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
             ((Y.localizationInverseImageIso G).inv.app H)) ≫
         (Over.postPullbackIso f.toToposHom.inverseImage b).inv.app
           ((Y.localizationEquivalence G).functor.obj
-            ((Y.localizationMorphism G).toToposHom.inverseImage.obj H)) =
+            ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H)) =
       (Over.postPullbackIso f.toToposHom.inverseImage b).inv.app ((toOver G).obj H) ≫
         (Over.post f.toToposHom.inverseImage).map
           ((Over.pullback b).map ((Y.localizationInverseImageIso G).inv.app H)) :=
@@ -269,10 +271,10 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
                 ((Y.localizationInverseImageIso G).inv.app H)) ≫
           ((Over.postPullbackIso f.toToposHom.inverseImage b).inv.app
               ((Y.localizationEquivalence G).functor.obj
-                ((Y.localizationMorphism G).toToposHom.inverseImage.obj H)) ≫
+                ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H)) ≫
             (Over.post f.toToposHom.inverseImage).map
               ((Y.relocalizationInverseImageSliceIso b).inv.app
-                ((Y.localizationMorphism G).toToposHom.inverseImage.obj H))) =
+                ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H))) =
         (toOverCompPullbackIso (f.toToposHom.inverseImage.map b)).hom.app
             (f.toToposHom.inverseImage.obj H) ≫
           ((f.toToposHom.inverseImageCompToOverIso G').hom.app H ≫
@@ -295,7 +297,7 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
     refine Eq.trans (eq_whisker hbc _) ?_
     exact Category.assoc _ _ _
   have core : (X.relocalizationInverseImageSliceIso (f.toToposHom.inverseImage.map b)).hom.app
-            ((X.localizationMorphism
+            ((X.sheafLocalizationMorphism
               (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
                 (f.toToposHom.inverseImage.obj H)) ≫
           ((Over.pullback (f.toToposHom.inverseImage.map b)).map
@@ -306,10 +308,10 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
                     ((Y.localizationInverseImageIso G).inv.app H)) ≫
             ((Over.postPullbackIso f.toToposHom.inverseImage b).inv.app
                 ((Y.localizationEquivalence G).functor.obj
-                  ((Y.localizationMorphism G).toToposHom.inverseImage.obj H)) ≫
+                  ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H)) ≫
               (Over.post f.toToposHom.inverseImage).map
                 ((Y.relocalizationInverseImageSliceIso b).inv.app
-                  ((Y.localizationMorphism G).toToposHom.inverseImage.obj H)))) =
+                  ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H)))) =
         (X.localizationInverseImageIso (f.toToposHom.inverseImage.obj G')).hom.app
             (f.toToposHom.inverseImage.obj H) ≫
           ((f.toToposHom.inverseImageCompToOverIso G').hom.app H ≫
@@ -322,32 +324,32 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
     refine Eq.trans (Category.assoc _ _ _).symm ?_
     exact eq_whisker hX.symm _
   have hrfl : (f.localizedCompRelocalizationIso b).hom.app
-        ((Y.localizationMorphism G).toToposHom.inverseImage.obj H) =
+        ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H) =
       (X.relocalizationFibreIso (f.toToposHom.inverseImage.map b)).hom.app
           ((Over.post f.toToposHom.inverseImage).obj
             ((Y.localizationEquivalence G).functor.obj
-              ((Y.localizationMorphism G).toToposHom.inverseImage.obj H))) ≫
+              ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H))) ≫
         ((X.localizationEquivalence (f.toToposHom.inverseImage.obj G')).inverse.map
             ((Over.postPullbackIso f.toToposHom.inverseImage b).inv.app
               ((Y.localizationEquivalence G).functor.obj
-                ((Y.localizationMorphism G).toToposHom.inverseImage.obj H))) ≫
+                ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H))) ≫
           (X.localizationEquivalence (f.toToposHom.inverseImage.obj G')).inverse.map
             ((Over.post f.toToposHom.inverseImage).map
               ((Y.relocalizationInverseImageSliceIso b).inv.app
-                ((Y.localizationMorphism G).toToposHom.inverseImage.obj H)))) := rfl
-  have hinner : (X.relocalizationMorphism
+                ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H)))) := rfl
+  have hinner : (X.sheafRelocalizationMorphism
             (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
           ((f.inverseImageCompLocalizationIso G).hom.app H) ≫
         (f.localizedCompRelocalizationIso b).hom.app
-          ((Y.localizationMorphism G).toToposHom.inverseImage.obj H) =
-      (X.relocalizationMorphism (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
+          ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H) =
+      (X.sheafRelocalizationMorphism (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
           ((X.localizationEquivalence (f.toToposHom.inverseImage.obj G)).unitIso.hom.app
-            ((X.localizationMorphism
+            ((X.sheafLocalizationMorphism
               (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
                 (f.toToposHom.inverseImage.obj H))) ≫
         ((X.relocalizationFibreIso (f.toToposHom.inverseImage.map b)).hom.app
             ((X.localizationEquivalence (f.toToposHom.inverseImage.obj G)).functor.obj
-              ((X.localizationMorphism
+              ((X.sheafLocalizationMorphism
                 (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
                   (f.toToposHom.inverseImage.obj H))) ≫
           (X.localizationEquivalence (f.toToposHom.inverseImage.obj G')).inverse.map
@@ -359,16 +361,16 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
                       ((Y.localizationInverseImageIso G).inv.app H)) ≫
               ((Over.postPullbackIso f.toToposHom.inverseImage b).inv.app
                   ((Y.localizationEquivalence G).functor.obj
-                    ((Y.localizationMorphism G).toToposHom.inverseImage.obj H)) ≫
+                    ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H)) ≫
                 (Over.post f.toToposHom.inverseImage).map
                   ((Y.relocalizationInverseImageSliceIso b).inv.app
-                    ((Y.localizationMorphism G).toToposHom.inverseImage.obj H))))) := by
+                    ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H))))) := by
     refine Eq.trans (whisker_eq _ hrfl) ?_
     refine Eq.trans (eq_whisker (congrArg
-      (fun z => (X.relocalizationMorphism
+      (fun z => (X.sheafRelocalizationMorphism
         (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map z)
       (f.inverseImageCompLocalizationIso_hom_app G H)) _) ?_
-    refine Eq.trans (eq_whisker ((X.relocalizationMorphism
+    refine Eq.trans (eq_whisker ((X.sheafRelocalizationMorphism
       (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map_comp _ _) _) ?_
     refine Eq.trans (Category.assoc _ _ _) ?_
     refine Eq.trans (whisker_eq _ (Category.assoc _ _ _).symm) ?_
@@ -381,15 +383,15 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
     exact whisker_eq _ (whisker_eq _
       ((X.localizationEquivalence (f.toToposHom.inverseImage.obj G')).inverse.map_comp _ _).symm)
   have hL : (X.localizationEquivalence (f.toToposHom.inverseImage.obj G')).functor.map
-          ((X.relocalizationMorphism
+          ((X.sheafRelocalizationMorphism
                 (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
               ((f.inverseImageCompLocalizationIso G).hom.app H) ≫
             (f.localizedCompRelocalizationIso b).hom.app
-              ((Y.localizationMorphism G).toToposHom.inverseImage.obj H)) ≫
+              ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj H)) ≫
         (X.localizationEquivalence (f.toToposHom.inverseImage.obj G')).counitIso.hom.app
           ((Over.post f.toToposHom.inverseImage).obj
             ((Y.localizationEquivalence G').functor.obj
-              ((Y.localizationMorphism G').toToposHom.inverseImage.obj H))) =
+              ((Y.sheafLocalizationMorphism G').toToposHom.inverseImage.obj H))) =
       (X.localizationInverseImageIso (f.toToposHom.inverseImage.obj G')).hom.app
           (f.toToposHom.inverseImage.obj H) ≫
         ((f.toToposHom.inverseImageCompToOverIso G').hom.app H ≫
@@ -416,7 +418,7 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
         (X.localizationEquivalence (f.toToposHom.inverseImage.obj G')).counitIso.hom.app
           ((Over.post f.toToposHom.inverseImage).obj
             ((Y.localizationEquivalence G').functor.obj
-              ((Y.localizationMorphism G').toToposHom.inverseImage.obj H))) =
+              ((Y.sheafLocalizationMorphism G').toToposHom.inverseImage.obj H))) =
       (X.localizationInverseImageIso (f.toToposHom.inverseImage.obj G')).hom.app
           (f.toToposHom.inverseImage.obj H) ≫
         ((f.toToposHom.inverseImageCompToOverIso G').hom.app H ≫
@@ -433,7 +435,7 @@ theorem inverseImageCompLocalizationIso_baseChange (H : Y.Topos) :
     (f.toToposHom.inverseImage.obj G')).counitIso.hom.app
       ((Over.post f.toToposHom.inverseImage).obj
         ((Y.localizationEquivalence G').functor.obj
-          ((Y.localizationMorphism G').toToposHom.inverseImage.obj H))))).1 ?_
+          ((Y.sheafLocalizationMorphism G').toToposHom.inverseImage.obj H))))).1 ?_
   exact hL.trans hR.symm
 
 /-- **Stacks 04IF's square over a change of the sheaf on the target, as a 2-isomorphism of
@@ -445,35 +447,35 @@ noncomputable def localizedCompRelocalizationRingedSquare :
         (B := Y.localizedRingedTopos G)
       (comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G'))
         (Y := Y.localizedRingedTopos G') (Z := Y.localizedRingedTopos G)
-        (Y.relocalizationMorphism b) (f.localized G'))
+        (Y.sheafRelocalizationMorphism b) (f.localized G'))
       (comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G'))
         (Y := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G))
         (Z := Y.localizedRingedTopos G)
-        (f.localized G) (X.relocalizationMorphism (f.toToposHom.inverseImage.map b))) :=
+        (f.localized G) (X.sheafRelocalizationMorphism (f.toToposHom.inverseImage.map b))) :=
   TwoIso.ofInverseImageIso
       (A := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G'))
       (B := Y.localizedRingedTopos G)
       (p := comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G'))
         (Y := Y.localizedRingedTopos G') (Z := Y.localizedRingedTopos G)
-        (Y.relocalizationMorphism b) (f.localized G'))
+        (Y.sheafRelocalizationMorphism b) (f.localized G'))
       (q := comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G'))
         (Y := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G))
         (Z := Y.localizedRingedTopos G)
-        (f.localized G) (X.relocalizationMorphism (f.toToposHom.inverseImage.map b)))
+        (f.localized G) (X.sheafRelocalizationMorphism (f.toToposHom.inverseImage.map b)))
       (f.localizedCompRelocalizationIso b) (by
-    have hb := forgetRing_relocalizationMorphism_fSharpInverseImage Y b
-    have hc := forgetRing_relocalizationMorphism_fSharpInverseImage X
+    have hb := forgetRing_sheafRelocalizationMorphism_fSharpInverseImage Y b
+    have hc := forgetRing_sheafRelocalizationMorphism_fSharpInverseImage X
       (f.toToposHom.inverseImage.map b)
     have hP : (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G')).forgetRing.map
           (comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G'))
             (Y := Y.localizedRingedTopos G') (Z := Y.localizedRingedTopos G)
-            (Y.relocalizationMorphism b) (f.localized G')).fSharpInverseImage =
+            (Y.sheafRelocalizationMorphism b) (f.localized G')).fSharpInverseImage =
         (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G')).forgetRing.map
           (f.localized G').fSharpInverseImage :=
       (comp_fSharpInverseImage_forget
           (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G'))
           (Y := Y.localizedRingedTopos G') (Z := Y.localizedRingedTopos G)
-          (Y.relocalizationMorphism b) (f.localized G')).trans
+          (Y.sheafRelocalizationMorphism b) (f.localized G')).trans
         ((congrArg (fun z ↦ z ≫
             (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G')).forgetRing.map
               (f.localized G').fSharpInverseImage)
@@ -483,9 +485,9 @@ noncomputable def localizedCompRelocalizationRingedSquare :
           (comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G'))
             (Y := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G))
             (Z := Y.localizedRingedTopos G) (f.localized G)
-            (X.relocalizationMorphism
+            (X.sheafRelocalizationMorphism
               (f.toToposHom.inverseImage.map b))).fSharpInverseImage =
-        (X.relocalizationMorphism
+        (X.sheafRelocalizationMorphism
             (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
           ((X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
             (f.localized G).fSharpInverseImage) :=
@@ -493,15 +495,15 @@ noncomputable def localizedCompRelocalizationRingedSquare :
           (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G'))
           (Y := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G))
           (Z := Y.localizedRingedTopos G) (f.localized G)
-          (X.relocalizationMorphism (f.toToposHom.inverseImage.map b))).trans
-        ((congrArg (fun z ↦ (X.relocalizationMorphism
+          (X.sheafRelocalizationMorphism (f.toToposHom.inverseImage.map b))).trans
+        ((congrArg (fun z ↦ (X.sheafRelocalizationMorphism
             (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
               ((X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
                 (f.localized G).fSharpInverseImage) ≫ z) hc).trans (Category.comp_id _))
     refine Eq.trans (congrArg (fun z ↦ (f.localizedCompRelocalizationIso b).hom.app
       ((Y.localizedRingedTopos G).forgetRing.obj (Y.localizedRingedTopos G).O) ≫ z) hP)
       (Eq.trans ?_ hQ.symm)
-    refine (cancel_epi ((X.relocalizationMorphism
+    refine (cancel_epi ((X.sheafRelocalizationMorphism
         (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
       ((f.inverseImageCompLocalizationIso G).hom.app (Y.forgetRing.obj Y.O)))).1 ?_
     refine Eq.trans (Category.assoc _ _ _).symm ?_
@@ -511,12 +513,12 @@ noncomputable def localizedCompRelocalizationRingedSquare :
       (f.inverseImageCompLocalizationIso_baseChange b
         (Y.forgetRing.obj Y.O))) ?_
     refine Eq.trans (f.localized_fSharpInverseImage_forget G') ?_
-    refine Eq.trans ?_ ((X.relocalizationMorphism
+    refine Eq.trans ?_ ((X.sheafRelocalizationMorphism
       (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map_comp
       ((f.inverseImageCompLocalizationIso G).hom.app (Y.forgetRing.obj Y.O))
       ((X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
         (f.localized G).fSharpInverseImage))
-    exact congrArg (X.relocalizationMorphism
+    exact congrArg (X.sheafRelocalizationMorphism
         (f.toToposHom.inverseImage.map b)).toToposHom.inverseImage.map
       (f.localized_fSharpInverseImage_forget G).symm)
 
@@ -532,12 +534,13 @@ noncomputable def relocalizedNaturalitySquare
     (hs : a ≫ s = s' ≫ f.toToposHom.inverseImage.map b) :
     TwoIso (A := X.localizedRingedTopos F') (B := Y.localizedRingedTopos G)
       (comp (X := X.localizedRingedTopos F') (Y := Y.localizedRingedTopos G')
-        (Z := Y.localizedRingedTopos G) (Y.relocalizationMorphism b) (f.relocalized s'))
+        (Z := Y.localizedRingedTopos G) (Y.sheafRelocalizationMorphism b) (f.relocalized s'))
       (comp (X := X.localizedRingedTopos F') (Y := X.localizedRingedTopos F)
-        (Z := Y.localizedRingedTopos G) (f.relocalized s) (X.relocalizationMorphism a)) :=
-  pastedComparison (X.relocalizationMorphism s') (f.localized G')
-    (X.relocalizationMorphism s) (f.localized G) (X.relocalizationMorphism a)
-    (X.relocalizationMorphism (f.toToposHom.inverseImage.map b)) (Y.relocalizationMorphism b)
+        (Z := Y.localizedRingedTopos G) (f.relocalized s) (X.sheafRelocalizationMorphism a)) :=
+  pastedComparison (X.sheafRelocalizationMorphism s') (f.localized G')
+    (X.sheafRelocalizationMorphism s) (f.localized G) (X.sheafRelocalizationMorphism a)
+    (X.sheafRelocalizationMorphism (f.toToposHom.inverseImage.map b))
+    (Y.sheafRelocalizationMorphism b)
     (relocalizationSquareTwoIso X a s s' (f.toToposHom.inverseImage.map b) hs)
     (f.localizedCompRelocalizationRingedSquare b)
 

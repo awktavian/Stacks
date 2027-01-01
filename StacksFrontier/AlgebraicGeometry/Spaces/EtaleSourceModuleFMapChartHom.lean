@@ -97,12 +97,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A chart diagram over an étale `p_U` is a morphism of charts of `X`** from the
 postcomposition of its chart of `X'` to its chart of `X`: its vertical morphism commutes with
 the two structure morphisms to `X`, which is exactly the commutation of the diagram. -/
-def ChartDiagram.etaleSourceMap (d : ChartDiagram B S hS X'.1 X.1 pU.hom) :
+def ChartDiagram.etaleSourceMap (d : ChartDiagram B S hS X'.obj X.obj pU.hom) :
     (smallEtalePostcomp B S hS pU hU).obj d.U ⟶ d.V :=
   ObjectProperty.homMk (CostructuredArrow.homMk d.g d.comm.symm)
 
 /-- At an identity-vertical diagram the morphism of charts is the identity. -/
-theorem ChartDiagram.etaleSourceMap_etaleUnit (W : SmallEtale B S hS X'.1) :
+theorem ChartDiagram.etaleSourceMap_etaleUnit (W : SmallEtale B S hS X'.obj) :
     ChartDiagram.etaleSourceMap B S hS pU hU (ChartDiagram.etaleUnit B S hS pU hU W) =
       𝟙 ((smallEtalePostcomp B S hS pU hU).obj W) :=
   rfl
@@ -110,16 +110,16 @@ theorem ChartDiagram.etaleSourceMap_etaleUnit (W : SmallEtale B S hS X'.1) :
 /-- The morphisms of charts of two diagrams joined by a morphism of diagrams form a commuting
 square. -/
 theorem ChartDiagram.etaleSourceMap_naturality
-    (d d' : ChartDiagram B S hS X'.1 X.1 pU.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
-    (h : (SmallEtale.toOver B S hS X'.1).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS X.1).map j) :
+    (d d' : ChartDiagram B S hS X'.obj X.obj pU.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
+    (h : (SmallEtale.toOver B S hS X'.obj).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS X.obj).map j) :
     (smallEtalePostcomp B S hS pU hU).map i ≫
         ChartDiagram.etaleSourceMap B S hS pU hU d =
       ChartDiagram.etaleSourceMap B S hS pU hU d' ≫ j :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h)
 
 /-- Pullback of regular functions along an identity-vertical diagram is the identity. -/
-theorem chartDiagramPullback_etaleUnit (W : SmallEtale B S hS X'.1) :
+theorem chartDiagramPullback_etaleUnit (W : SmallEtale B S hS X'.obj) :
     chartDiagramPullback B S hS pU (ChartDiagram.etaleUnit B S hS pU hU W) = 𝟙 _ := by
   have h : ((BigFppfOver.toScheme B S hS).map
       (ChartDiagram.etaleUnit B S hS pU hU W).g).op = 𝟙 _ :=
@@ -131,8 +131,9 @@ theorem chartDiagramPullback_etaleUnit (W : SmallEtale B S hS X'.1) :
   exact (forget₂ CommRingCat.{u} RingCat.{u}).map_id _
 
 /-- `AlgebraicGeometry.Space.chartDiagramPullback_etaleUnit` on a section. -/
-theorem chartDiagramPullback_etaleUnit_apply (W : SmallEtale B S hS X'.1)
-    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj
+theorem chartDiagramPullback_etaleUnit_apply (W : SmallEtale B S hS X'.obj)
+    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj
       (op ((smallEtalePostcomp B S hS pU hU).obj W))) :
     chartDiagramPullback B S hS pU (ChartDiagram.etaleUnit B S hS pU hU W) r = r := by
   rw [chartDiagramPullback_etaleUnit]
@@ -142,7 +143,7 @@ theorem chartDiagramPullback_etaleUnit_apply (W : SmallEtale B S hS X'.1)
 
 section Equiv
 
-variable (N : Modules.{u, u} B S hS X'.1 X'.2) (P : Modules.{u, u} B S hS X.1 X.2)
+variable (N : Modules.{u, u} B S hS X'.obj X'.property) (P : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The linear map of sections along the étale `p_U` attached to a morphism out of the étale
 restriction**: at a chart diagram, restrict the section along the morphism of charts the diagram
@@ -187,7 +188,7 @@ noncomputable def moduleFMapOfEtaleRestrictHom
 rewritten with. -/
 theorem moduleFMapOfEtaleRestrictHom_app
     (u : (etaleModulePullback B S hS pU hU).obj P ⟶ N)
-    (d : ChartDiagram B S hS X'.1 X.1 pU.hom) (t : P.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X'.obj X.obj pU.hom) (t : P.val.obj (op d.V)) :
     (moduleFMapOfEtaleRestrictHom B S hS pU hU N P u).app d t =
       u.val.app (op d.U)
         (P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d).op t) :=
@@ -196,7 +197,7 @@ theorem moduleFMapOfEtaleRestrictHom_app
 /-- At an identity-vertical diagram the linear map of sections of a morphism out of the étale
 restriction is that morphism on sections. -/
 theorem moduleFMapOfEtaleRestrictHom_app_etaleUnit
-    (u : (etaleModulePullback B S hS pU hU).obj P ⟶ N) (W : SmallEtale B S hS X'.1)
+    (u : (etaleModulePullback B S hS pU hU).obj P ⟶ N) (W : SmallEtale B S hS X'.obj)
     (t : P.val.obj (op ((smallEtalePostcomp B S hS pU hU).obj W))) :
     (moduleFMapOfEtaleRestrictHom B S hS pU hU N P u).app
         (ChartDiagram.etaleUnit B S hS pU hU W) t =
@@ -215,19 +216,19 @@ include hU in
 /-- **A chart diagram over the identity of `X'` is one over the étale `p_U`**, its chart of `X`
 being the postcomposition of its chart of `X'`.  The vertical morphism is unchanged, so the
 pullback of regular functions along it is literally the same map. -/
-def ChartDiagram.etaleSourceOfId (d : ChartDiagram B S hS X'.1 X'.1 (𝟙 X'.1)) :
-    ChartDiagram B S hS X'.1 X.1 pU.hom where
+def ChartDiagram.etaleSourceOfId (d : ChartDiagram B S hS X'.obj X'.obj (𝟙 X'.obj)) :
+    ChartDiagram B S hS X'.obj X.obj pU.hom where
   U := d.U
   V := (smallEtalePostcomp B S hS pU hU).obj d.V
   g := d.g
   comm := by
-    change d.U.1.hom ≫ pU.hom = yoneda.map d.g ≫ d.V.1.hom ≫ pU.hom
+    change d.U.obj.hom ≫ pU.hom = yoneda.map d.g ≫ d.V.obj.hom ≫ pU.hom
     rw [← Category.assoc, ← d.comm, Category.comp_id]
 
 include hU in
 /-- The identity-vertical diagram at a chart is the diagram over `p_U` of the identity-vertical
 diagram over `𝟙 X'`. -/
-theorem ChartDiagram.etaleSourceOfId_idChartDiagram (W : SmallEtale B S hS X'.1) :
+theorem ChartDiagram.etaleSourceOfId_idChartDiagram (W : SmallEtale B S hS X'.obj) :
     ChartDiagram.etaleSourceOfId B S hS pU hU (idChartDiagram B S hS X' W) =
       ChartDiagram.etaleUnit B S hS pU hU W :=
   rfl
@@ -258,7 +259,7 @@ noncomputable def etaleRestrictHomOfModuleFMap (η : ModuleFMap B S hS pU N P) :
 /-- The values of that morphism on sections: it is the given linear map of sections at the
 identity-vertical diagram. -/
 theorem etaleRestrictHomOfModuleFMap_val_app (η : ModuleFMap B S hS pU N P)
-    (W : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (W : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (t : ((etaleModulePullback B S hS pU hU).obj P).val.obj W) :
     (etaleRestrictHomOfModuleFMap B S hS pU hU N P η).val.app W t =
       η.app (ChartDiagram.etaleUnit B S hS pU hU W.unop) t :=

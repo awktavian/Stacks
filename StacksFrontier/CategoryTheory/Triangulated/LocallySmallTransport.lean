@@ -113,8 +113,9 @@ theorem exists_isCompactObject_iso_biprod_shift_of_locallySmall
   obtain ⟨D', _, _, _, _, _, _, e', _, _, _, _, _, _, hD'⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} T'
   have := hD' inferInstance
-  have : HasCoproducts.{w} D := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse
-  have : HasCoproducts.{w} D' := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e'.inverse
+  have : HasCoproducts.{w} D := ⟨fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse⟩
+  have : HasCoproducts.{w} D' :=
+    ⟨fun _ => Adjunction.hasColimitsOfShape_of_equivalence e'.inverse⟩
   let hGff := adj.fullyFaithfulROfIsIsoCounit
   have : G.Full := hGff.full
   have : G.Faithful := hGff.faithful
@@ -194,7 +195,7 @@ theorem exists_distTriang_localizingClosure_rightOrthogonal
   obtain ⟨D, _, _, _, _, _, _, e, _, _, _, _, _, _, hD⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} T
   have := hD inferInstance
-  have : HasCoproducts.{w} D := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse
+  have : HasCoproducts.{w} D := ⟨fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse⟩
   let Ks : ι → D := fun i => e.functor.obj (K i)
   have : ∀ i, IsCompactObject.{w} (Ks i) := fun i =>
     (isCompactObject_iff_isCompactObject_obj e.functor (K i)).1 (hK i)

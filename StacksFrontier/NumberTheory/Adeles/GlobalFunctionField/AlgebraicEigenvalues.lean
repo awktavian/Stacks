@@ -71,11 +71,7 @@ public theorem fg_span_range_of_mem_cuspFormsCentralChar (hp : IsUnit (ringChar 
       ((e z : cuspFormsCentralChar K Λ) : GL (Fin 2) (AdeleRing K) → Λ) x ∈
         Submodule.span ↥(⊥ : Subfield Λ) (s : Set Λ) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero =>
-      refine ⟨∅, fun x => ?_⟩
-      rw [e.map_zero, Submodule.coe_zero, Pi.zero_apply]
-      exact Submodule.zero_mem _
+    induction z using TensorProduct.inductionOn with
     | tmul c g =>
       refine ⟨{c}, fun x => ?_⟩
       rw [he]
@@ -169,7 +165,8 @@ over `F`; so are the `u_v`, which equal `q_v⁻¹ ∈ F`.
 `C(Λ)` is `Stacks.Adeles.cuspFormsCentralChar` and an eigenform is `Stacks.Adeles.IsEigenform`
 (an unramified cusp form with a unit value, Tag 03VS). The proof uses Proposition 03VW,
 `Stacks.Adeles.GlobalFunctionField.cuspFormsCentralChar_fg_and_baseChange`. -/
-@[stacks 03VX]
+@[stacks 03VX "the eigenvalues of an eigenform in the space of cusp forms with central \
+character, over a field in which p is invertible, are algebraic over the prime field"]
 public theorem isAlgebraic_eigenvalues_of_isEigenform (hp : IsUnit (ringChar k : Λ))
     {f : GL (Fin 2) (AdeleRing K) → Λ} {t u : Place K → Λ} (hf : IsEigenform f t u)
     (hfC : f ∈ cuspFormsCentralChar K Λ) (v : Place K) :

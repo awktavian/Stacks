@@ -50,7 +50,7 @@ theorem exists_isOpen_factor_openSubspace
         ∃ α : yoneda.obj Y ⟶ Z.toFunctor, α ≫ Z.ι = yoneda.map g ≫ s := by
   let W : Set (points B S hS X) := Set.range (pointsMap B S hS Z.toFunctor Z.ι)
   have hW : IsOpen W := by
-    have h := (openSubspacesOrderIso B S hS X hX ⟨Z, hZ⟩).2
+    have h := (openSubspacesOrderIso B S hS X hX ⟨Z, hZ⟩).is_open'
     rwa [openSubspacesOrderIso_apply B S hS X hX ⟨Z, hZ⟩] at h
   let D : Set (points B S hS (yoneda.obj T)) := pointsMap B S hS (yoneda.obj T) s ⁻¹' W
   have hD : IsOpen D := (continuous_pointsMap B S hS s).isOpen_preimage W hW

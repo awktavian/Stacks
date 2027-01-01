@@ -182,6 +182,10 @@ tag is not complete until all of them are in the library; clause 8 is still unpr
 * [Stacks Project, Tag 0DCU](https://stacks.math.columbia.edu/tag/0DCU)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace TopCat
@@ -213,6 +217,7 @@ abbrev subsetUnit :
     F ⟶ ((Opens.map (Stacks.subsetInclusion X Z)).sheafPushforwardContinuous AddCommGrpCat.{t}
       (Opens.grothendieckTopology X)
       (Opens.grothendieckTopology (TopCat.of Z))).obj ((restrictionFunctorUnivLE.{t} X Z).obj F) :=
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   (((Opens.map (Stacks.subsetInclusion X Z)).sheafAdjunctionContinuous AddCommGrpCat.{t}
     (Opens.grothendieckTopology X)
     (Opens.grothendieckTopology (TopCat.of Z))).unit).app F
@@ -359,10 +364,12 @@ theorem preSubsetSectionsMapUnivLE_ι (U : (OpenNhdsSet Z)ᵒᵖ) :
 where `CategoryTheory.toSheafify` and its local bijectivity live. This is Mathlib's
 `sheafPullbackIso`, an `Adjunction.leftAdjointUniq`, evaluated at `F`. -/
 def sheafifyRestrictionIso :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     (restrictionFunctorUnivLE.{t} X Z).obj F ≅
       (Functor.sheafPullbackConstruction.sheafPullback
         (Opens.map (Stacks.subsetInclusion X Z)) AddCommGrpCat.{t}
         (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of Z))).obj F :=
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   (Functor.sheafPullbackConstruction.sheafPullbackIso
     (Opens.map (Stacks.subsetInclusion X Z)) AddCommGrpCat.{t}
     (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of Z))).app F
@@ -382,6 +389,7 @@ unit with `toSheafify`. This is `Adjunction.unit_leftAdjointUniq_hom_app` for th
 and `Adjunction.map_restrictFullyFaithful_unit_app` together with the unit of a composed
 adjunction for the explicit side. -/
 theorem subsetUnit_app_comp_sheafifyRestrictionIso (U : Opens X) :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     (subsetUnit.{t} F Z).hom.app (op U) ≫
         (sheafifyRestrictionIso.{t} F Z).hom.hom.app
           (op ((Opens.map (Stacks.subsetInclusion X Z)).obj U)) =
@@ -389,6 +397,7 @@ theorem subsetUnit_app_comp_sheafifyRestrictionIso (U : Opens X) :
         (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
           (presheafRestrictionUnivLE.{t} F Z)).app
           (op ((Opens.map (Stacks.subsetInclusion X Z)).obj U)) := by
+  have := hasSheafify_opens.{t} (TopCat.of Z)
   have h2 := Adjunction.map_restrictFullyFaithful_unit_app
     (L := Functor.sheafPullbackConstruction.sheafPullback
       (Opens.map (Stacks.subsetInclusion X Z)) AddCommGrpCat.{t}
@@ -412,10 +421,12 @@ theorem subsetUnit_app_comp_sheafifyRestrictionIso (U : Opens X) :
 /-- **The ambient-section map is the presheaf-level one followed by sheafification.** -/
 theorem ambientSectionUnivLE_comp_sheafifyRestrictionIso {U : Opens X}
     {V : Opens (TopCat.of Z)} (h : V ≤ (Opens.map (Stacks.subsetInclusion X Z)).obj U) :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     ambientSectionUnivLE.{t} F Z h ≫ (sheafifyRestrictionIso.{t} F Z).hom.hom.app (op V) =
       preAmbientSectionUnivLE.{t} F Z h ≫
         (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
           (presheafRestrictionUnivLE.{t} F Z)).app (op V) :=
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   (Category.assoc _ _ _).trans
     ((congrArg ((subsetUnit.{t} F Z).hom.app (op U) ≫ ·)
         ((sheafifyRestrictionIso.{t} F Z).hom.hom.naturality (homOfLE h).op)).trans
@@ -429,11 +440,13 @@ theorem ambientSectionUnivLE_comp_sheafifyRestrictionIso {U : Opens X}
 
 /-- **The degree-zero comparison is the presheaf-level comparison followed by sheafification.** -/
 theorem subsetSectionsMapUnivLE_comp_sheafifyRestrictionIso :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     subsetSectionsMapUnivLE.{t} F Z ≫
         (sheafifyRestrictionIso.{t} F Z).hom.hom.app (op ⊤) =
       preSubsetSectionsMapUnivLE.{t} F Z ≫
         (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
           (presheafRestrictionUnivLE.{t} F Z)).app (op ⊤) := by
+  have := hasSheafify_opens.{t} (TopCat.of Z)
   refine colimit.hom_ext fun U ↦ ?_
   exact ((Category.assoc _ _ _).symm.trans
     (congrArg (· ≫ (sheafifyRestrictionIso.{t} F Z).hom.hom.app (op ⊤))
@@ -453,10 +466,12 @@ explicitly, and `CategoryTheory.Presheaf.IsLocallyInjective` and
 `Stacks.SheafOfModules.coefficientLocallyBijective` through
 `CategoryTheory/Sites/LocallyBijective.lean` — no stalks and no germs. -/
 theorem isIso_subsetSectionsMapUnivLE_iff :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     IsIso (subsetSectionsMapUnivLE.{t} F Z) ↔
       IsIso (preSubsetSectionsMapUnivLE.{t} F Z ≫
         (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
           (presheafRestrictionUnivLE.{t} F Z)).app (op ⊤)) := by
+  have := hasSheafify_opens.{t} (TopCat.of Z)
   rw [← subsetSectionsMapUnivLE_comp_sheafifyRestrictionIso]
   have he := isIso_sheafifyRestrictionIso_app.{t} F Z (⊤ : Opens (TopCat.of Z))
   exact ⟨fun h ↦ IsIso.comp_isIso' h he, fun h ↦
@@ -606,7 +621,7 @@ induced. This is the shrinking step that turns a local representative of a secti
 sheafification into one whose inverse image is exactly the open it is a representative on. -/
 theorem exists_opensMap_subsetInclusion_eq (W : Opens (TopCat.of Z)) :
     ∃ O : Opens X, (Opens.map (Stacks.subsetInclusion X Z)).obj O = W := by
-  obtain ⟨O, hO, hWO⟩ := isOpen_induced_iff.mp W.2
+  obtain ⟨O, hO, hWO⟩ := isOpen_induced_iff.mp W.is_open'
   exact ⟨⟨O, hO⟩, Opens.ext hWO⟩
 
 /-- Every element of the colimit over the open neighbourhoods of `Z` is represented by a section
@@ -633,6 +648,7 @@ theorem colimit_ι_neighborhoodSectionsUnivLE_map {U : (OpenNhdsSet Z)ᵒᵖ} {V
 /-- The presheaf-level comparison followed by sheafification, on the colimit cone. -/
 theorem preSubsetSectionsMapUnivLE_toSheafify_ι (U : (OpenNhdsSet Z)ᵒᵖ)
     (s : ToType ((neighborhoodSectionsUnivLE.{t} F Z).obj U)) :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     (preSubsetSectionsMapUnivLE.{t} F Z ≫
         (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
           (presheafRestrictionUnivLE.{t} F Z)).app (op ⊤))
@@ -640,6 +656,7 @@ theorem preSubsetSectionsMapUnivLE_toSheafify_ι (U : (OpenNhdsSet Z)ᵒᵖ)
       (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (presheafRestrictionUnivLE.{t} F Z)).app (op ⊤)
         (preAmbientSectionUnivLE.{t} F Z (top_le_map_openNhdsSet U.unop) s) :=
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   (ConcreteCategory.comp_apply _ _ s).symm.trans
     (ConcreteCategory.congr_hom
       ((Category.assoc _ _ _).symm.trans
@@ -654,13 +671,17 @@ private theorem exists_restrict_eq_of_toSheafify_eq {U U' : Opens X} {V : Opens 
     (h : V ≤ (Opens.map (Stacks.subsetInclusion X Z)).obj U)
     (h' : V ≤ (Opens.map (Stacks.subsetInclusion X Z)).obj U')
     (a : ToType (F.presheaf.obj (op U))) (a' : ToType (F.presheaf.obj (op U')))
-    (he : (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
+    (he : haveI := hasSheafify_opens.{t} (TopCat.of Z)
+      (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (presheafRestrictionUnivLE.{t} F Z)).app (op V) (preAmbientSectionUnivLE.{t} F Z h a) =
       (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (presheafRestrictionUnivLE.{t} F Z)).app (op V) (preAmbientSectionUnivLE.{t} F Z h' a'))
     (z : TopCat.of Z) (hz : z ∈ V) :
     ∃ (N : Opens X) (_ : (z : X) ∈ N) (m : N ⟶ U) (m' : N ⟶ U'),
       F.presheaf.map m.op a = F.presheaf.map m'.op a' := by
+  have := hasSheafify_opens.{t} (TopCat.of Z)
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{s, s, t}
+    (Opens.grothendieckTopology (TopCat.of Z))
   obtain ⟨W, f, hf, hzW⟩ := Presheaf.equalizerSieve_mem (Opens.grothendieckTopology (TopCat.of Z))
     (toSheafify (Opens.grothendieckTopology (TopCat.of Z)) (presheafRestrictionUnivLE.{t} F Z))
     _ _ he z hz
@@ -674,9 +695,11 @@ Local injectivity of `toSheafify` turns the hypothesis into an agreement of `s` 
 point of `Z`, and `exists_opens_restrict_eq_of_locallyEqOn` glues those into an agreement on a
 single neighbourhood of `Z`. No compactness and no separation. -/
 theorem injective_preSubsetSectionsMapUnivLE_toSheafify :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     Function.Injective (preSubsetSectionsMapUnivLE.{t} F Z ≫
       (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (presheafRestrictionUnivLE.{t} F Z)).app (op ⊤)) := by
+  have := hasSheafify_opens.{t} (TopCat.of Z)
   intro α β hαβ
   obtain ⟨i, s, rfl⟩ := exists_colimit_ι_neighborhoodSectionsUnivLE.{t} F Z α
   obtain ⟨j, u, rfl⟩ := exists_colimit_ι_neighborhoodSectionsUnivLE.{t} F Z β
@@ -700,12 +723,14 @@ the sheaf axiom available for the surjectivity argument: `CategoryTheory.sheafif
 presheaf, while `TopCat.Sheaf.eq_of_locally_eq'` asks for a `TopCat.Sheaf`. -/
 @[ega "0 3.7.1" "special case"]
 def sheafRestrictionUnivLE : (TopCat.of Z).Sheaf AddCommGrpCat.{t} :=
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   (presheafToSheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{t}).obj
     (presheafRestrictionUnivLE.{t} F Z)
 
 /-- The underlying presheaf of `sheafRestrictionUnivLE` is the sheafification of the presheaf
 inverse image `presheafRestrictionUnivLE`. -/
 theorem sheafRestrictionUnivLE_presheaf :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     (sheafRestrictionUnivLE.{t} F Z).presheaf =
       CategoryTheory.sheafify (Opens.grothendieckTopology (TopCat.of Z))
         (presheafRestrictionUnivLE.{t} F Z) := rfl
@@ -721,15 +746,18 @@ theorem toSheafify_preAmbientSectionUnivLE_restrict {W₀ W W' : Opens (TopCat.o
     {M : Opens X} (hWM : W ≤ (Opens.map (Stacks.subsetInclusion X Z)).obj M)
     (a : ToType (F.presheaf.obj (op M)))
     (σ : ToType ((sheafRestrictionUnivLE.{t} F Z).presheaf.obj (op W₀))) (g : W ⟶ W₀)
-    (ha : (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
+    (ha : haveI := hasSheafify_opens.{t} (TopCat.of Z)
+      (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (presheafRestrictionUnivLE.{t} F Z)).app (op W)
         (preAmbientSectionUnivLE.{t} F Z hWM a) =
       (sheafRestrictionUnivLE.{t} F Z).presheaf.map g.op σ)
     (k : W' ⟶ W) (g' : W' ⟶ W₀) :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (presheafRestrictionUnivLE.{t} F Z)).app (op W')
         (preAmbientSectionUnivLE.{t} F Z (k.le.trans hWM) a) =
       (sheafRestrictionUnivLE.{t} F Z).presheaf.map g'.op σ :=
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   ((congrArg _ (preAmbientSectionUnivLE_res_apply.{t} F Z k hWM a).symm).trans
     (NatTrans.naturality_apply (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
       (presheafRestrictionUnivLE.{t} F Z)) k.op _)).trans
@@ -751,6 +779,7 @@ know that a point of `Z` lying in `M` lies in `W`.
 theorem exists_ambient_repr_toSheafify {W₀ : Opens (TopCat.of Z)}
     (σ : ToType ((sheafRestrictionUnivLE.{t} F Z).presheaf.obj (op W₀))) (z : TopCat.of Z)
     (hz : z ∈ W₀) :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     ∃ (M : Opens X) (W : Opens (TopCat.of Z)) (_ : z ∈ W) (hWW₀ : W ≤ W₀)
       (hWM : W ≤ (Opens.map (Stacks.subsetInclusion X Z)).obj M)
       (_ : (Opens.map (Stacks.subsetInclusion X Z)).obj M ≤ W)
@@ -759,6 +788,9 @@ theorem exists_ambient_repr_toSheafify {W₀ : Opens (TopCat.of Z)}
           (presheafRestrictionUnivLE.{t} F Z)).app (op W)
           (preAmbientSectionUnivLE.{t} F Z hWM a) =
         (sheafRestrictionUnivLE.{t} F Z).presheaf.map (homOfLE hWW₀).op σ := by
+  have := hasSheafify_opens.{t} (TopCat.of Z)
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{s, s, t}
+    (Opens.grothendieckTopology (TopCat.of Z))
   obtain ⟨W, f, ⟨x, hx⟩, hzW⟩ := Presheaf.imageSieve_mem
     (Opens.grothendieckTopology (TopCat.of Z))
     (toSheafify (Opens.grothendieckTopology (TopCat.of Z)) (presheafRestrictionUnivLE.{t} F Z))
@@ -783,9 +815,11 @@ induces the prescribed one is checked on the cover by the sheaf axiom for the sh
 theorem surjective_preSubsetSectionsMapUnivLE_toSheafify (hZ : IsCompact Z)
     (hSep : ∀ x ∈ Z, ∀ y ∈ Z, x ≠ y →
       ∃ A B : Set X, IsOpen A ∧ IsOpen B ∧ x ∈ A ∧ y ∈ B ∧ Disjoint A B) :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     Function.Surjective (preSubsetSectionsMapUnivLE.{t} F Z ≫
       (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (presheafRestrictionUnivLE.{t} F Z)).app (op ⊤)) := by
+  have := hasSheafify_opens.{t} (TopCat.of Z)
   classical
   intro σ
   choose M W hzW hWtop hWM hMW a ha using fun z : TopCat.of Z ↦
@@ -818,7 +852,7 @@ theorem surjective_preSubsetSectionsMapUnivLE_toSheafify (hZ : IsCompact Z)
   refine (sheafRestrictionUnivLE.{t} F Z).eq_of_locally_eq'
     (fun z : Z ↦ (Opens.map (Stacks.subsetInclusion X Z)).obj (V z)) ⊤
     (fun _ ↦ homOfLE le_top) (fun y _ ↦ ?_) _ _ fun z ↦ ?_
-  · obtain ⟨z, hz⟩ := Opens.mem_iSup.1 (hZV y.2)
+  · obtain ⟨z, hz⟩ := Opens.mem_iSup.1 (hZV y.property)
     exact Opens.mem_iSup.2 ⟨z, hz⟩
   · have hQV : (Opens.map (Stacks.subsetInclusion X Z)).obj (V z) ≤
         (Opens.map (Stacks.subsetInclusion X Z)).obj (V z) := le_rfl
@@ -843,9 +877,11 @@ statement `isIso_subsetSectionsMapUnivLE_iff` reduces the degree-zero isomorphis
 theorem isIso_preSubsetSectionsMapUnivLE_toSheafify (hZ : IsCompact Z)
     (hSep : ∀ x ∈ Z, ∀ y ∈ Z, x ≠ y →
       ∃ A B : Set X, IsOpen A ∧ IsOpen B ∧ x ∈ A ∧ y ∈ B ∧ Disjoint A B) :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     IsIso (preSubsetSectionsMapUnivLE.{t} F Z ≫
       (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (presheafRestrictionUnivLE.{t} F Z)).app (op ⊤)) := by
+  have := hasSheafify_opens.{t} (TopCat.of Z)
   suffices IsIso ((CategoryTheory.forget AddCommGrpCat.{t}).map
       (preSubsetSectionsMapUnivLE.{t} F Z ≫
         (toSheafify (Opens.grothendieckTopology (TopCat.of Z))
@@ -863,6 +899,7 @@ theorem isIso_subsetSectionsMapUnivLE (hZ : IsCompact Z)
     (hSep : ∀ x ∈ Z, ∀ y ∈ Z, x ≠ y →
       ∃ A B : Set X, IsOpen A ∧ IsOpen B ∧ x ∈ A ∧ y ∈ B ∧ Disjoint A B) :
     IsIso (subsetSectionsMapUnivLE.{t} F Z) :=
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   (isIso_subsetSectionsMapUnivLE_iff.{t} F Z).mpr
     (isIso_preSubsetSectionsMapUnivLE_toSheafify.{t} F Z hZ hSep)
 

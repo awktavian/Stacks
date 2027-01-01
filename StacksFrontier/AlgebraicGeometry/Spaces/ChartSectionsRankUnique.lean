@@ -72,7 +72,7 @@ theorem eq_of_isFiniteLocallyFreeOfRank_sections (G : Modules.{u, u} B S hS F hF
     (A : SmallEtale B S hS F)
     (hA : IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj A))
     (hm : Module.IsFiniteLocallyFreeOfRank (chartRing B S hS F hF A) (G.val.obj (op A)) m)
-    (z : (BigFppfOver.toScheme B S hS).obj A.1.left) : m = r := by
+    (z : (BigFppfOver.toScheme B S hS).obj A.obj.left) : m = r := by
   obtain ⟨V₁, g₁, hg₁, z₁, -⟩ := exists_mem_sieve_scheme_point B S hS F A
     (freeRankPresieve_mem_topology_of_isFiniteLocallyFreeOfRank B S hS F hF G r hr A) z
   obtain ⟨W, t, ff, ⟨hWaff, hWr⟩, -⟩ := hg₁
@@ -80,7 +80,8 @@ theorem eq_of_isFiniteLocallyFreeOfRank_sections (G : Modules.{u, u} B S hS F hF
   have h₁ := isFiniteLocallyFreeOfRank_sections_of_hom B S hS F hF G hcart (j ≫ t) hWaff hT₀aff hWr
   have h₂ := isFiniteLocallyFreeOfRank_sections_of_hom B S hS F hF G hcart (j ≫ g₁) hA hT₀aff hm
   have : Nontrivial (chartRing B S hS F hF T₀) :=
-    (((BigFppfOver.toScheme B S hS).obj T₀.1.left).presheaf.germ ⊤ w₀ trivial).hom.domain_nontrivial
+    (((BigFppfOver.toScheme B S hS).obj T₀.obj.left).presheaf.germ ⊤ w₀
+        trivial).hom.domain_nontrivial
   exact h₂.eq_of_nontrivial h₁
 
 end AlgebraicGeometry.Space

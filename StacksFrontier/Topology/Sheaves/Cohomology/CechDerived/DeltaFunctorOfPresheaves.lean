@@ -112,15 +112,15 @@ variable (R : (Opens X)ᵒᵖ ⥤ RingCat.{r}) (U : Opens X) {ι : Type w}
 /-- The degree-`n` component of the Čech cohomology δ-functor of Stacks 01EK is degree-`n`
 Čech cohomology. -/
 theorem presheafCechCohomologyDeltaFunctor_functor (n : ℕ) :
-    (presheafCechCohomologyDeltaFunctor.{u, r, v, w} R U obj le).1.functor n =
+    (presheafCechCohomologyDeltaFunctor.{u, r, v, w} R U obj le).val.functor n =
       CechExactFunctor.presheafCechComplexFunctor.{u, r, v, w} R U obj le ⋙
         HomologicalComplex.homologyFunctor (ModuleCat.{max v w} (R.obj (op U))) (up ℕ) n :=
-  (presheafCechCohomologyDeltaFunctor.{u, r, v, w} R U obj le).2 n
+  (presheafCechCohomologyDeltaFunctor.{u, r, v, w} R U obj le).property n
 
 /-- The degree-zero component of the Čech cohomology δ-functor of Stacks 01EK is degree-zero
 Čech cohomology. This is the functor that Stacks 01EN right-derives. -/
 theorem presheafCechCohomologyDeltaFunctor_zero :
-    (presheafCechCohomologyDeltaFunctor.{u, r, v, w} R U obj le).1.functor 0 =
+    (presheafCechCohomologyDeltaFunctor.{u, r, v, w} R U obj le).val.functor 0 =
       CechExactFunctor.presheafCechComplexFunctor.{u, r, v, w} R U obj le ⋙
         HomologicalComplex.homologyFunctor (ModuleCat.{max v w} (R.obj (op U))) (up ℕ) 0 :=
   presheafCechCohomologyDeltaFunctor_functor.{u, r, v, w} R U obj le 0
@@ -132,7 +132,7 @@ exact for every short exact sequence of presheaves of `R`-modules. This is the i
 degree-zero part. -/
 instance preservesFiniteLimits_presheafCechCohomologyZero :
     PreservesFiniteLimits
-      ((presheafCechCohomologyDeltaFunctor.{u, r, v, w} R U obj le).1.functor 0) :=
+      ((presheafCechCohomologyDeltaFunctor.{u, r, v, w} R U obj le).val.functor 0) :=
   CechDerived.preservesFiniteLimits_functor_zero _
 
 /-- **The Čech complex functor carries short exact sequences to short exact sequences.** This

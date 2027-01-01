@@ -65,8 +65,8 @@ as a diagram of commutative rings indexed by `Finset L`. -/
 def finsetIntermediateFieldDiagram : Finset L ⥤ CommRingCat.{u} where
   obj s := CommRingCat.of (IntermediateField.adjoin K (s : Set L))
   map {s t} h := CommRingCat.ofHom
-    { toFun := fun x => ⟨x.1,
-        IntermediateField.adjoin.mono K _ _ (Finset.coe_subset.mpr (leOfHom h)) x.2⟩
+    { toFun := fun x => ⟨x.val,
+        IntermediateField.adjoin.mono K _ _ (Finset.coe_subset.mpr (leOfHom h)) x.property⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl

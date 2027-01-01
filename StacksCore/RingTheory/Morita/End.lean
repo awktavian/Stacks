@@ -127,7 +127,7 @@ private lemma nonempty_linearEquiv_pi_of_wedderburn (n : ℕ) [NeZero n] (D : Ty
   intro _
   have := IsArtinianRing.of_finite k A
   have : IsSimpleModule A (Fin n → D) := simple_mod_of_wedderburn k A D wdb
-  exact linearEquiv_of_isSimpleModule_over_simple_ring A M (Fin n → D)
+  exact IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule A M (Fin n → D)
 
 lemma end_simple_mod_of_wedderburn' (n : ℕ) [NeZero n] (D : Type w) [DivisionRing D] [Algebra k D]
     (wdb : A ≃ₐ[k] Matrix (Fin n) (Fin n) D) (M : Type w) [AddCommGroup M]
@@ -204,7 +204,7 @@ omit [IsSimpleRing A] in
 lemma IsBalanced.congr_aux (M N : Type*) [AddCommGroup M] [AddCommGroup N] [Module A M] [Module A N]
     (l : M ≃ₗ[A] N) (h : IsBalanced A M) : IsBalanced A N := by
   refine ⟨fun a => ?_⟩
-  obtain ⟨b, hb⟩ := h.1 <| l.conjAddEquiv.symm a
+  obtain ⟨b, hb⟩ := h.surj <| l.conjAddEquiv.symm a
   refine ⟨b, LinearMap.ext fun n ↦ ?_⟩
   have := congr(l $(by simpa using congr($hb <| l.symm n)))
   simp_all
@@ -245,7 +245,7 @@ lemma isBalanced_of_simpleMod (k : Type u) [Field k] (A M : Type v) [Ring A] [Is
   obtain ⟨ι, ⟨e⟩⟩ := directSum_simple_module_over_simple_algebra' A A M
   have b : IsBalanced A (ι →₀ M) := IsBalanced.congr A e |>.1 inferInstance
   refine ⟨fun g => ?_⟩
-  obtain ⟨a, ha⟩ := b.1 (Module.End.End_map A M g)
+  obtain ⟨a, ha⟩ := b.surj (Module.End.End_map A M g)
   refine ⟨a, LinearMap.ext fun m ↦ ?_⟩
   obtain ⟨i⟩ : Nonempty ι := not_isEmpty_iff.1 fun _ ↦ one_ne_zero <|
     @Subsingleton.elim A e.toEquiv.subsingleton 1 0
@@ -260,7 +260,7 @@ noncomputable def endEndIso
     [Module A M] [IsSimpleModule A M] [Module k M] [IsScalarTower k A M] :
     A ≃ₐ[k] Module.End (Module.End A M) M :=
   AlgEquiv.ofBijective (toEndEndAlgHom k A M) ⟨toEndEnd_injective k A M,
-    isBalanced_of_simpleMod k A M |>.1⟩
+    isBalanced_of_simpleMod k A M |>.surj⟩
 
 @[stacks 074E "(5) part 3"]
 private noncomputable def end_end_center_equiv (M : Type v) [AddCommGroup M]

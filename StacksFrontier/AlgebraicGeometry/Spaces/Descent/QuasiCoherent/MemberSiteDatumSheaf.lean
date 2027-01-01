@@ -199,7 +199,7 @@ theorem map_eq_map_of_compatible (P : (MemberSite B S hS Yi f hf)ᵒᵖ ⥤ Type
 INVERSE IMAGES OF ONE QUASI-COHERENT MODULE, COMPATIBLY WITH THE PAIRWISE ISOMORPHISMS.**  This
 is `.DescentDatum.isoMk` at the canonical descent datum of that module. -/
 theorem isEtaleEffective_of_forall_iso (D : DescentDatum B S hS Yi f)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
     (θ : ∀ i, D.F i ≅ (etaleCanonicalDescentDatum B S hS Yi f hf M hM).F i)
     (hθ : ∀ i j, (modulePullback B S hS (pairFst B S hS Yi f i j)).map (θ i).hom ≫
         ((etaleCanonicalDescentDatum B S hS Yi f hf M hM).transition i j).hom =
@@ -226,7 +226,7 @@ Essential surjectivity is the hypothesis, and
 `.essSurj_etaleCanonicalDescentFunctor_of_forall_isEtaleEffective` is the form in which the
 effectivity clause supplies it. -/
 theorem isEquivalence_etaleCanonicalDescentFunctorOfIsZariskiCovering_of_essSurj
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom))
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom))
     (hess : (etaleCanonicalDescentFunctor B S hS Yi f hf).EssSurj) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).IsEquivalence :=
   ⟨(fullyFaithfulEtaleCanonicalDescentFunctorOfIsZariskiCovering B S hS Yi f hf
@@ -237,7 +237,7 @@ theorem isEquivalence_etaleCanonicalDescentFunctorOfIsZariskiCovering_of_essSurj
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-! ### A presheaf of modules on the charts of the members, out of one further law -/
 
@@ -363,10 +363,10 @@ abelian groups of the datum is plain restriction inside `D.F i`
 common composite still have one when read as arrows of the site
 (`.memberDiagHom_comp_congr`). -/
 theorem compatible_memberDatumAbDiag_pre (E : AddCommGrpCat.{u}) (i : I)
-    (V : SmallEtale B S hS (Yi i).1) (T : Sieve (memberPair B S hS Yi f hf i V))
+    (V : SmallEtale B S hS (Yi i).obj) (T : Sieve (memberPair B S hS Yi f hf i V))
     (x : Presieve.FamilyOfElements
       (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)) T.arrows)
-    (hx : x.Compatible) {Z Y₁ Y₂ : SmallEtale B S hS (Yi i).1} (g₁ : Z ⟶ Y₁) (g₂ : Z ⟶ Y₂)
+    (hx : x.Compatible) {Z Y₁ Y₂ : SmallEtale B S hS (Yi i).obj} (g₁ : Z ⟶ Y₁) (g₂ : Z ⟶ Y₂)
     (a₁ : Y₁ ⟶ V) (a₂ : Y₂ ⟶ V)
     (h₁ : T.arrows (memberDiagHom B S hS Yi f hf a₁))
     (h₂ : T.arrows (memberDiagHom B S hS Yi f hf a₂)) (hcomp : g₁ ≫ a₁ = g₂ ≫ a₂) :
@@ -383,7 +383,7 @@ theorem compatible_memberDatumAbDiag_pre (E : AddCommGrpCat.{u}) (i : I)
 `T` of the object `(i, V)` of the site of the charts of the members, read at the diagonal arrows
 `memberDiagHom a`, is a compatible family of sections of `D.F i` on `memberDiagSieve V T`. -/
 theorem compatible_memberDatumAbDiagFamily (E : AddCommGrpCat.{u}) (i : I)
-    (V : SmallEtale B S hS (Yi i).1) (T : Sieve (memberPair B S hS Yi f hf i V))
+    (V : SmallEtale B S hS (Yi i).obj) (T : Sieve (memberPair B S hS Yi f hf i V))
     (x : Presieve.FamilyOfElements
       (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)) T.arrows)
     (hx : x.Compatible) :
@@ -410,16 +410,16 @@ of the sieve living inside the member, its compatibility is
 `.compatible_memberDatumAbDiagFamily`, and the gluing is the sheaf condition of `D.F i`
 (`.exists_unique_isAmalgamation_memberDiagSieve`). -/
 theorem existsUnique_memberDatumAb_diag (E : AddCommGrpCat.{u}) (i : I)
-    (V : SmallEtale B S hS (Yi i).1) (T : Sieve (memberPair B S hS Yi f hf i V))
+    (V : SmallEtale B S hS (Yi i).obj) (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.1
+      SmallEtale.topology B S hS X.obj
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V)))
     (x : Presieve.FamilyOfElements
       (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)) T.arrows)
     (hx : x.Compatible) :
     ∃! t : (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)).obj
         (Opposite.op (memberPair B S hS Yi f hf i V)),
-      ∀ {W : SmallEtale B S hS (Yi i).1} (a : W ⟶ V)
+      ∀ {W : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V)
         (ha : T.arrows (memberDiagHom B S hS Yi f hf a)),
         (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)).map
             (memberDiagHom B S hS Yi f hf a).op t =
@@ -483,7 +483,8 @@ for sheaves of modules on the charts of the members -- supplies the module.  Nei
 quasi-coherence of the module nor the isomorphism of the datum with its canonical descent datum is
 asserted here. -/
 theorem exists_memberRestriction_iso_memberDatumSheaf :
-    ∃ (M : Modules.{u, u} B S hS X.1 X.2) (N : SheafOfModules.{u} (memberRing B S hS Yi f hf)),
+    ∃ (M : Modules.{u, u} B S hS X.obj X.property) (N : SheafOfModules.{u}
+        (memberRing B S hS Yi f hf)),
       N.val.presheaf = memberFunctorOfLawsV B S hS Yi f hf
           (memberDatumAb_laws B S hS Yi f hf D) ∧
         Nonempty ((memberRestriction B S hS Yi f hf).obj M ≅ N) := by

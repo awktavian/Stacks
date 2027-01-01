@@ -110,7 +110,7 @@ base changes induced by two equal morphisms of test schemes: it is the transport
 induced equality of modules. -/
 theorem relativeMapComparison_hom_app (D : CoherentSituation B S hS)
     {T T' : SchemesOver D.Y} {h h' : T ⟶ T'} (e : h = h')
-    (M : Modules.{u, u} B S hS (D.space T').1 (D.space T').2) :
+    (M : Modules.{u, u} B S hS (D.space T').obj (D.space T').property) :
     (D.relativeMapComparison e).hom.app M =
       eqToHom (congrArg
         (fun k : T ⟶ T' => (modulePullback B S hS (D.relativeMap k)).obj M) e) := by
@@ -214,7 +214,7 @@ pseudofunctoriality datum of the inverse images of Stacks 03LU. -/
 def coherentCategoryData : CoherentCategoryData hc D where
   category := coherentCategory hc D
   projection := coherentProjection hc D
-  hom_type _ _ := rfl
+  homEquiv := Equiv.refl _
   identity _ := rfl
   composition _ _ := rfl
   projection_obj _ := rfl

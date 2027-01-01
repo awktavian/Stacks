@@ -30,6 +30,10 @@ Tag 0G75 with the pairing of Tag 0G88.
   by `ω` the extended wedge is `Stacks.Gysin.localFormWedgeExt`, multiplication by `ω`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TopologicalSpace AlgebraicGeometry
@@ -39,8 +43,7 @@ open scoped TensorProduct
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose structureSheafRing
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.Gysin
 
@@ -160,7 +163,7 @@ theorem extendedSectionHom_app (ω : Γ(relativeDifferentialForms π (p : ℤ), 
           (relativeDifferentialForms π (p : ℤ)))).val.obj (op U) from
             (extendedSection π p V ω).val (op U)) := by
   simp only [extendedSectionHom, SheafOfModules.unitHomEquiv]
-  show ((PresheafOfModules.unitHomEquiv _).symm (extendedSection π p V ω)).app (op U) r = _
+  change ((PresheafOfModules.unitHomEquiv _).symm (extendedSection π p V ω)).app (op U) r = _
   simp [PresheafOfModules.unitHomEquiv]
   rfl
 

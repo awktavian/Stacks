@@ -46,6 +46,10 @@ of a distinguished triangle as soon as it contains the two others.
 * [Stacks Project, Tag 0A4B](https://stacks.math.columbia.edu/tag/0A4B)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -75,9 +79,12 @@ public theorem isIso_etaleAbelianSheafDerivedBaseChange_of_shortExact
     (h : g' ≫ f = f' ≫ g)
     {S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
     (hS : S.ShortExact)
-    (h₁ : IsIso (etaleAbelianSheafDerivedBaseChange.{u, v} f g g' f' h S.X₁))
-    (h₃ : IsIso (etaleAbelianSheafDerivedBaseChange.{u, v} f g g' f' h S.X₃)) :
-    IsIso (etaleAbelianSheafDerivedBaseChange.{u, v} f g g' f' h S.X₂) := by
+    (h₁ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+      IsIso (etaleAbelianSheafDerivedBaseChange.{u, v} f g g' f' h S.X₁))
+    (h₃ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+      IsIso (etaleAbelianSheafDerivedBaseChange.{u, v} f g g' f' h S.X₃)) :
+    IsIso (etaleAbelianSheafDerivedBaseChange.{u, v} f g g' f' h S.X₂) :=
+  by
   have := Stacks.DerivedCategoryComparisons.isIso_app_isTriangulated _ _
     (etaleAbelianDerivedBaseChange.{u, v} f g g' f' h)
   have := Stacks.DerivedCategoryComparisons.isIso_app_isClosedUnderIsomorphisms

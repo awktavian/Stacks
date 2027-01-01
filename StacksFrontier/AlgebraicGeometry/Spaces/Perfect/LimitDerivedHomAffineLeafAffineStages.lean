@@ -88,15 +88,15 @@ theorem isAffineHom_baseChangeLimitToBase (hI : #I < B.cutoff.ord.cof) :
 
 /-- **Over an affine `W₀` every stage of the base-changed system is an affine algebraic
 space.** -/
-theorem isAffineSpace_baseChangeStage (hW₀ : IsAffineSpace B S hS W₀.1) (i : D.Stages) :
-    IsAffineSpace B S hS (baseChangeStage g i).1 :=
+theorem isAffineSpace_baseChangeStage (hW₀ : IsAffineSpace B S hS W₀.obj) (i : D.Stages) :
+    IsAffineSpace B S hS (baseChangeStage g i).obj :=
   IsAffineHom.isAffineSpace_source (isAffineHom_baseChangeToBase g i) hW₀
 
 /-- **Over an affine `W₀` the vertex of the base-changed system is an affine algebraic
 space.** -/
-theorem isAffineSpace_baseChangeLimit (hW₀ : IsAffineSpace B S hS W₀.1)
+theorem isAffineSpace_baseChangeLimit (hW₀ : IsAffineSpace B S hS W₀.obj)
     (hI : #I < B.cutoff.ord.cof) :
-    IsAffineSpace B S hS (baseChangeLimit g).1 :=
+    IsAffineSpace B S hS (baseChangeLimit g).obj :=
   IsAffineHom.isAffineSpace_source (isAffineHom_baseChangeLimitToBase g hI) hW₀
 
 end DescentSituation

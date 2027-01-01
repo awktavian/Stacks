@@ -107,6 +107,10 @@ why a rewrite in place is not available in these composites.
 * [Stacks Project, Tag 0G85](https://stacks.math.columbia.edu/tag/0G85)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace

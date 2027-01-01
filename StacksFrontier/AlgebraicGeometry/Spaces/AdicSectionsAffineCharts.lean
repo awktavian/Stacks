@@ -62,8 +62,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 term. -/
 def adicSectionsRestrict {U V : ((smallEtaleRingedSite B S hS F hF).C)ᵒᵖ} (g : U ⟶ V)
     (t : adicSectionsAt B S hS F hF P trP U) : adicSectionsAt B S hS F hF P trP V :=
-  ⟨fun n => (P n).val.map g (t.1 n), fun n => by
-    rw [PresheafOfModules.naturality_apply (trP n).val g, t.2 n]⟩
+  ⟨fun n => (P n).val.map g (t.val n), fun n => by
+    rw [PresheafOfModules.naturality_apply (trP n).val g, t.property n]⟩
 
 /-- Restriction along a composite is the composite of the restrictions. -/
 theorem adicSectionsRestrict_comp
@@ -72,7 +72,7 @@ theorem adicSectionsRestrict_comp
     adicSectionsRestrict B S hS F hF P trP (g ≫ g') t =
       adicSectionsRestrict B S hS F hF P trP g'
         (adicSectionsRestrict B S hS F hF P trP g t) :=
-  Subtype.ext (funext fun n => PresheafOfModules.map_comp_apply (P n).val g g' (t.1 n))
+  Subtype.ext (funext fun n => PresheafOfModules.map_comp_apply (P n).val g g' (t.val n))
 
 /-- **A morphism of inverse systems commutes with restriction on the inverse limits of the
 sections.** -/
@@ -83,7 +83,7 @@ theorem adicSectionsMapAt_adicSectionsRestrict
         (adicSectionsRestrict B S hS F hF P trP g t) =
       adicSectionsRestrict B S hS F hF Q trQ g
         (adicSectionsMapAt B S hS F hF P Q trP trQ β hβ U t) :=
-  Subtype.ext (funext fun n => PresheafOfModules.naturality_apply (β n).val g (t.1 n))
+  Subtype.ext (funext fun n => PresheafOfModules.naturality_apply (β n).val g (t.val n))
 
 /-! ### From the affine charts to all charts -/
 
@@ -115,7 +115,7 @@ theorem injective_adicSectionsMapAt_of_isAffine
           (adicSectionsMapAt_adicSectionsRestrict B S hS F hF P Q trP trQ β hβ
             (a i).op t').symm))
   refine Subtype.ext (funext fun n => eq_of_map_ofArrows_eq B S hS F hF hcov (P n) fun i => ?_)
-  exact congrArg (fun z : adicSectionsAt B S hS F hF P trP (op (Z i)) => z.1 n) (key i)
+  exact congrArg (fun z : adicSectionsAt B S hS F hF P trP (op (Z i)) => z.val n) (key i)
 
 /-- **Bijectivity on the inverse limits of the sections over the affine charts gives surjectivity
 over every chart.** -/
@@ -149,10 +149,10 @@ theorem surjective_adicSectionsMapAt_of_isAffine
     (Presieve.isSheafFor_iff_generate _).2
       (Stacks.SheafOfModules.ImageSubsheaf.isSheaf_forget (P n) _ hcov)
   have hex : ∀ n : ℕ, ∃ x : (P n).val.obj (op U),
-      ∀ i : I, (P n).val.map (a i).op x = (s i).1 n := fun n =>
-    ((Presieve.isSheafFor_arrows_iff _ _).1 (hsf n) (fun i => (s i).1 n)
+      ∀ i : I, (P n).val.map (a i).op x = (s i).val n := fun n =>
+    ((Presieve.isSheafFor_arrows_iff _ _).1 (hsf n) (fun i => (s i).val n)
       (fun i j T gi gj hg =>
-        congrArg (fun z : adicSectionsAt B S hS F hF P trP (op T) => z.1 n)
+        congrArg (fun z : adicSectionsAt B S hS F hF P trP (op T) => z.val n)
           (hcompat i j T gi gj hg))).exists
   choose x hx using hex
   have hcomp : ∀ n : ℕ, (trP n).val.app (op U) (x (n + 1)) = x n := by
@@ -160,14 +160,14 @@ theorem surjective_adicSectionsMapAt_of_isAffine
     refine eq_of_map_ofArrows_eq B S hS F hF hcov (P n) fun i => ?_
     refine (PresheafOfModules.naturality_apply (trP n).val (a i).op _).symm.trans ?_
     rw [hx (n + 1) i]
-    exact ((s i).2 n).trans (hx n i).symm
+    exact ((s i).property n).trans (hx n i).symm
   refine ⟨⟨x, hcomp⟩, Subtype.ext (funext fun n => ?_)⟩
   refine ((Presieve.isSeparatedFor_iff_generate (R := Presieve.ofArrows Z a)).2
     (Stacks.SheafOfModules.isSeparated_presheaf (Q n) _ hcov)).ext ?_
   rintro T f ⟨i⟩
   refine (PresheafOfModules.naturality_apply (β n).val (a i).op _).symm.trans ?_
   rw [hx n i]
-  exact congrArg (fun z : adicSectionsAt B S hS F hF Q trQ (op (Z i)) => z.1 n) (hs i)
+  exact congrArg (fun z : adicSectionsAt B S hS F hF Q trQ (op (Z i)) => z.val n) (hs i)
 
 /-- **Bijectivity on the inverse limits of the sections over the affine charts gives bijectivity
 over every chart.** -/

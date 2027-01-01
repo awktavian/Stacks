@@ -163,7 +163,8 @@ theorem relativeCycleCap_gysin_component {T : Scheme.{u}} (g : T ⟶ Y)
           hh'base ((r : ℤ) + j) (relativeCycleCap C sY p r α (ιW ≫ g) j c) := fun j c ↦
     (properPushforward_relativeCycleCap C sY p r α g ιW h'
       (isPullback_bivariantBaseChangeMap p g ιW) (by simp [hh']) j c).symm
-  have key : ∀ (x y z v : CycleGroup C (pullback.fst p g ≫ p ≫ sY) d), x.1 = y.1 + z.1 - v.1 →
+  have key : ∀ (x y z v : CycleGroup C (pullback.fst p g ≫ p ≫ sY)
+      d), x.val = y.val + z.val - v.val →
       IsRationallyEquivalentToZeroWithin C _ d y K → IsRationallyEquivalentToZeroWithin C _ d z K →
       IsRationallyEquivalentToZeroWithin C _ d v K →
         IsRationallyEquivalentToZeroWithin C _ d x K := by
@@ -265,8 +266,8 @@ theorem relativeCycleCap_gysin_component {T : Scheme.{u}} (g : T ⟶ Y)
       hd.symm) ((congrArg (relativeCycleCap C sY p r α g k) e3).trans (r3 k _))).trans
       (properPushforward_cycleGroupCongr C _ _ h' hh'base hd.symm _).symm)
     have key2 : ∀ {G : Type u} [AddCommGroup G] {S : AddSubgroup G} (A B Y₁ Y₂ Z₂ V₂ A' B' : S),
-        A.1 = A'.1 → B.1 = B'.1 → Z₂.1 = Y₁.1 → V₂.1 = Y₂.1 →
-          (A - B).1 = (Y₁ - Y₂).1 + (A' - Z₂).1 - (B' - V₂).1 := by
+        A.val = A'.val → B.val = B'.val → Z₂.val = Y₁.val → V₂.val = Y₂.val →
+          (A - B).val = (Y₁ - Y₂).val + (A' - Z₂).val - (B' - V₂).val := by
       intro G _ S A B Y₁ Y₂ Z₂ V₂ A' B' hA hB hZ hV
       simp only [AddSubgroup.coe_sub]
       rw [hA, hB, hZ, hV]
@@ -329,10 +330,11 @@ theorem relativeCycleCap_gysin_rationallyEquivalent {T : Scheme.{u}} (g : T ⟶ 
   set a : ↥(pullback p g) → ℤ := fun x ↦
     ((baseChangeFamily p g r α (π.base x)) : AlgebraicCycle _ ℤ) (π.asFiber x) with ha
   have hcap : ∀ (j : ℤ) (c : CycleGroup C (g ≫ sY) j) (x : ↥(pullback p g)),
-      (relativeCycleCap C sY p r α g j c).1 x = c.1 (π.base x) * a x := fun _ _ _ ↦ rfl
-  set J := ↥(Function.support (β.1 : T → ℤ))
+      (relativeCycleCap C sY p r α g j c).val x = c.val (π.base x) * a x := fun _ _ _ ↦ rfl
+  set J := ↥(Function.support (β.val : T → ℤ))
   have hdim : ∀ j : J, relativeDimension C.dimensionFunction (g ≫ sY) (j : T) = k + 1 :=
-    fun j ↦ (mem_cyclesOfDimension_iff_forall_point C (g ≫ sY) (k + 1) β.1).1 β.2 j j.2
+    fun j ↦ (mem_cyclesOfDimension_iff_forall_point C (g ≫ sY) (k + 1)
+        β.val).1 β.property j j.property
   -- the cycle of one component
   set Δ : J → CycleGroup C (pullback.fst p g ≫ p ≫ sY) d := fun j ↦
     cycleGroupCongr C _ hd.symm (relativeCycleCap C sY p r α g k
@@ -349,15 +351,15 @@ theorem relativeCycleCap_gysin_rationallyEquivalent {T : Scheme.{u}} (g : T ⟶ 
     relativeCycleCap_gysin_component C sY p r α hα g L s k d hd j (hdim j)
   have hlf : LocallyFinite fun j : J ↦
       ((E.support : Set ↥(pullback p g)) ∩ π.base ⁻¹' closure {(j : T)}) :=
-    ((locallyFinite_closure_support β.1.locallyFiniteSupport).preimage_continuous
+    ((locallyFinite_closure_support β.val.locallyFiniteSupport).preimage_continuous
       π.continuous).subset fun j ↦ Set.inter_subset_right
   refine (rationallyEquivalentToZeroWithin_finsum C (pullback.fst p g ≫ p ≫ sY) d
-    (fun j : J ↦ (β.1 (j : T)) • Δ j) _ hlf
-    (fun j ↦ isRationallyEquivalentToZeroWithin_zsmul C _ d (hcomp j) (β.1 (j : T))
+    (fun j : J ↦ (β.val (j : T)) • Δ j) _ hlf
+    (fun j ↦ isRationallyEquivalentToZeroWithin_zsmul C _ d (hcomp j) (β.val (j : T))
       fun x ↦ by simp) ?_).mono (Set.iUnion_subset fun j ↦ Set.inter_subset_left)
   intro y
   -- restricting a sum over the points of `T` to the support of `β`
-  have hsum : ∀ F : T → ℤ, (∀ t, β.1 t = 0 → F t = 0) → ∑ᶠ t, F t = ∑ᶠ j : J, F j := by
+  have hsum : ∀ F : T → ℤ, (∀ t, β.val t = 0 → F t = 0) → ∑ᶠ t, F t = ∑ᶠ j : J, F j := by
     intro F hF
     rw [finsum_set_coe_eq_finsum_mem, ← finsum_mem_univ]
     refine (finsum_mem_inter_support_eq' F _ _ fun t ht ↦ ⟨fun _ ↦ trivial, fun _ ↦ ?_⟩).symm
@@ -366,15 +368,15 @@ theorem relativeCycleCap_gysin_rationallyEquivalent {T : Scheme.{u}} (g : T ⟶ 
   -- the left hand side, componentwise on `T`
   have hL : ∀ t : T,
       (properPushforward C (D.subschemeι ≫ g ≫ sY) (g ≫ sY) D.subschemeι rfl k
-        ((gysinRule C (g ≫ sY) k L s chT).extendCycleGroup β)).1 t =
-        ∑ᶠ j : J, β.1 j * (properPushforward C (D.subschemeι ≫ g ≫ sY) (g ≫ sY) D.subschemeι rfl
-          k (gysinComponentCycleAt C (g ≫ sY) k L s chT j)).1 t := by
+        ((gysinRule C (g ≫ sY) k L s chT).extendCycleGroup β)).val t =
+        ∑ᶠ j : J, β.val j * (properPushforward C (D.subschemeι ≫ g ≫ sY) (g ≫ sY) D.subschemeι rfl
+          k (gysinComponentCycleAt C (g ≫ sY) k L s chT j)).val t := by
     intro t
     by_cases ht : t ∈ Set.range D.subschemeι.base
     · obtain ⟨e, rfl⟩ := ht
       rw [properPushforward_apply_image_of_isClosedImmersion]
       simp_rw [properPushforward_apply_image_of_isClosedImmersion]
-      show ∑ᶠ x : T, β.1 x * (gysinComponentCycleAt C (g ≫ sY) k L s chT x).1 e = _
+      change ∑ᶠ x : T, β.val x * (gysinComponentCycleAt C (g ≫ sY) k L s chT x).val e = _
       exact hsum _ fun t ht ↦ by rw [ht, zero_mul]
     · rw [properPushforward_apply_eq_zero_of_notMem_range_of_isClosedImmersion C _ _ _ _ _ _ ht]
       refine (finsum_eq_zero_of_forall_eq_zero fun j ↦ ?_).symm
@@ -384,15 +386,15 @@ theorem relativeCycleCap_gysin_rationallyEquivalent {T : Scheme.{u}} (g : T ⟶ 
   set ρ : ↥(pullback p g) → CycleGroup C (E.subschemeι ≫ pullback.fst p g ≫ p ≫ sY) d := fun x ↦
     gysinComponentCycleAt C (pullback.fst p g ≫ p ≫ sY) d (bivariantPullbackModule p g L)
       (bivariantPullbackSection p g L s) chE x with hρ
-  have hρsupp : ∀ x, Function.support (ρ x).1 ⊆ E.subschemeι.base ⁻¹' closure {x} := fun x ↦
+  have hρsupp : ∀ x, Function.support (ρ x).val ⊆ E.subschemeι.base ⁻¹' closure {x} := fun x ↦
     support_gysinComponentCycleAt_subset C (pullback.fst p g ≫ p ≫ sY) d
       (bivariantPullbackModule p g L) (bivariantPullbackSection p g L s) chE x
   have hext : ∀ (c : CycleGroup C (pullback.fst p g ≫ p ≫ sY) (d + 1)) (e : E.subscheme),
-      (RE.extendCycleGroup c).1 e = ∑ᶠ x, c.1 x * (ρ x).1 e := fun _ _ ↦ rfl
+      (RE.extendCycleGroup c).val e = ∑ᶠ x, c.val x * (ρ x).val e := fun _ _ ↦ rfl
   -- the prime cycle of a point of the support of `β`
   have hprime : ∀ (j : J) (t : T),
       (cycleAssociatedToClosedSubscheme C (g ≫ sY) (integralComponentAt (j : T)).subschemeι
-        (k + 1)).1 t = if t = (j : T) then 1 else 0 := by
+        (k + 1)).val t = if t = (j : T) then 1 else 0 := by
     intro j t
     split_ifs with h
     · subst h
@@ -401,15 +403,16 @@ theorem relativeCycleCap_gysin_rationallyEquivalent {T : Scheme.{u}} (g : T ⟶ 
     · exact cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C (g ≫ sY) (k + 1) _ h
   -- the right hand side, componentwise
   have hR : ∀ e : E.subscheme,
-      ∑ᶠ x, (β.1 (π.base x) * a x) * (ρ x).1 e =
-        ∑ᶠ j : J, β.1 j * ∑ᶠ x, (if π.base x = (j : T) then (1 : ℤ) else 0) * a x * (ρ x).1 e := by
+      ∑ᶠ x, (β.val (π.base x) * a x) * (ρ x).val e =
+        ∑ᶠ j : J, β.val j * ∑ᶠ x, (if π.base x =
+            (j : T) then (1 : ℤ) else 0) * a x * (ρ x).val e := by
     intro e
-    have hF : (Function.support fun x ↦ (β.1 (π.base x) * a x) * (ρ x).1 e).Finite := by
+    have hF : (Function.support fun x ↦ (β.val (π.base x) * a x) * (ρ x).val e).Finite := by
       refine (finite_support_inter_generalizations
-        (relativeCycleCap C sY p r α g (k + 1) β).1.locallyFiniteSupport
+        (relativeCycleCap C sY p r α g (k + 1) β).val.locallyFiniteSupport
         (isCompact_singleton (x := E.subschemeι.base e))).subset ?_
       intro x hx
-      replace hx : (β.1 (π.base x) * a x) * (ρ x).1 e ≠ 0 := hx
+      replace hx : (β.val (π.base x) * a x) * (ρ x).val e ≠ 0 := hx
       refine ⟨⟨_, rfl, ?_⟩, left_ne_zero_of_mul hx⟩
       exact hρsupp x (right_ne_zero_of_mul hx)
     rw [← finsum_finsum_mem_fiber π.base _ hF]
@@ -419,13 +422,13 @@ theorem relativeCycleCap_gysin_rationallyEquivalent {T : Scheme.{u}} (g : T ⟶ 
     · rw [finsum_mem_def, mul_finsum]
       refine finsum_congr fun x ↦ ?_
       by_cases hx : π.base x = (j : T)
-      · rw [Set.indicator_of_mem (by exact hx), if_pos hx, hx]
+      · rw [Set.indicator_of_mem (by exact hx), ite_eq_left hx, hx]
         ring
-      · rw [Set.indicator_of_notMem (by exact hx), if_neg hx]
+      · rw [Set.indicator_of_notMem (by exact hx), ite_eq_right hx]
         ring
   -- the support facts
   have hclosD : ∀ (j : J) (t : T), (properPushforward C (D.subschemeι ≫ g ≫ sY) (g ≫ sY)
-      D.subschemeι rfl k (gysinComponentCycleAt C (g ≫ sY) k L s chT j)).1 t ≠ 0 →
+      D.subschemeι rfl k (gysinComponentCycleAt C (g ≫ sY) k L s chT j)).val t ≠ 0 →
       t ∈ closure {(j : T)} := by
     intro j t ht
     by_cases hmem : t ∈ Set.range D.subschemeι.base
@@ -435,34 +438,34 @@ theorem relativeCycleCap_gysin_rationallyEquivalent {T : Scheme.{u}} (g : T ⟶ 
     · exact absurd (properPushforward_apply_eq_zero_of_notMem_range_of_isClosedImmersion C _ _ _ _
         _ _ hmem) ht
   have hpoint : ∀ t : T, {j : J | t ∈ closure {(j : T)}}.Finite := fun t ↦
-    (locallyFinite_closure_support β.1.locallyFiniteSupport).point_finite t
+    (locallyFinite_closure_support β.val.locallyFiniteSupport).point_finite t
   set A : J → ℤ := fun j ↦ (properPushforward C (D.subschemeι ≫ g ≫ sY) (g ≫ sY)
-      D.subschemeι rfl k (gysinComponentCycleAt C (g ≫ sY) k L s chT j)).1 (π.base y) * a y
+      D.subschemeι rfl k (gysinComponentCycleAt C (g ≫ sY) k L s chT j)).val (π.base y) * a y
     with hA
   set B : J → ℤ := fun j ↦ (properPushforward C (E.subschemeι ≫ pullback.fst p g ≫ p ≫ sY)
       (pullback.fst p g ≫ p ≫ sY) E.subschemeι rfl d
       (RE.extendCycleGroup
         (cycleGroupCongr C _ (by rw [hd]; ring) (relativeCycleCap C sY p r α g (k + 1)
           (cycleAssociatedToClosedSubscheme C (g ≫ sY) (integralComponentAt (j : T)).subschemeι
-            (k + 1)))))).1 y with hB
-  have hΔy : ∀ j : J, ((β.1 (j : T)) • Δ j).1 y = β.1 j * (A j - B j) := by
+            (k + 1)))))).val y with hB
+  have hΔy : ∀ j : J, ((β.val (j : T)) • Δ j).val y = β.val j * (A j - B j) := by
     intro j
     simp only [AddSubgroupClass.coe_zsmul, Function.locallyFinsuppWithin.coe_zsmul,
       Pi.smul_apply, smul_eq_mul, hΔ, AddSubgroupClass.coe_sub,
       Function.locallyFinsuppWithin.coe_sub, Pi.sub_apply]
     rfl
-  have hfinA : (Function.support fun j : J ↦ β.1 j * A j).Finite := by
+  have hfinA : (Function.support fun j : J ↦ β.val j * A j).Finite := by
     refine (hpoint (π.base y)).subset fun j hj ↦ ?_
     exact hclosD j _ (left_ne_zero_of_mul (right_ne_zero_of_mul hj))
   have hLy : (properPushforward C (D.subschemeι ≫ g ≫ sY) (g ≫ sY) D.subschemeι rfl k
-      ((gysinRule C (g ≫ sY) k L s chT).extendCycleGroup β)).1 (π.base y) * a y =
-        ∑ᶠ j : J, β.1 j * A j := by
+      ((gysinRule C (g ≫ sY) k L s chT).extendCycleGroup β)).val (π.base y) * a y =
+        ∑ᶠ j : J, β.val j * A j := by
     rw [hL, finsum_mul]
     exact finsum_congr fun j ↦ by rw [hA]; ring
   have hRy : (properPushforward C (E.subschemeι ≫ pullback.fst p g ≫ p ≫ sY)
       (pullback.fst p g ≫ p ≫ sY) E.subschemeι rfl d (RE.extendCycleGroup
-        (cycleGroupCongr C _ (by rw [hd]; ring) (relativeCycleCap C sY p r α g (k + 1) β)))).1 y =
-        ∑ᶠ j : J, β.1 j * B j := by
+        (cycleGroupCongr C _ (by rw [hd]; ring) (relativeCycleCap C sY p r α g (k + 1) β)))).val y =
+        ∑ᶠ j : J, β.val j * B j := by
     by_cases hy : y ∈ Set.range E.subschemeι.base
     · obtain ⟨e, rfl⟩ := hy
       rw [properPushforward_apply_image_of_isClosedImmersion, hext]
@@ -471,22 +474,22 @@ theorem relativeCycleCap_gysin_rationallyEquivalent {T : Scheme.{u}} (g : T ⟶ 
       rw [properPushforward_apply_image_of_isClosedImmersion, hext]
       congr 1
       refine finsum_congr fun x ↦ ?_
-      show _ = ((cycleAssociatedToClosedSubscheme C (g ≫ sY)
-        (integralComponentAt (j : T)).subschemeι (k + 1)).1 (π.base x) * a x) * _
+      change _ = ((cycleAssociatedToClosedSubscheme C (g ≫ sY)
+        (integralComponentAt (j : T)).subschemeι (k + 1)).val (π.base x) * a x) * _
       rw [hprime]
     · rw [properPushforward_apply_eq_zero_of_notMem_range_of_isClosedImmersion C _ _ _ _ _ _ hy]
       refine (finsum_eq_zero_of_forall_eq_zero fun j ↦ ?_).symm
       simp only [hB]
       rw [properPushforward_apply_eq_zero_of_notMem_range_of_isClosedImmersion C _ _ _ _ _ _ hy,
         mul_zero]
-  have hfinB : (Function.support fun j : J ↦ β.1 j * B j).Finite := by
+  have hfinB : (Function.support fun j : J ↦ β.val j * B j).Finite := by
     by_cases hy : y ∈ Set.range E.subschemeι.base
     · obtain ⟨e, rfl⟩ := hy
       have hfin := finite_support_inter_generalizations
-        (relativeCycleCap C sY p r α g (k + 1) β).1.locallyFiniteSupport
+        (relativeCycleCap C sY p r α g (k + 1) β).val.locallyFiniteSupport
         (isCompact_singleton (x := E.subschemeι.base e))
       refine ((hfin.image π.base).preimage Subtype.val_injective.injOn).subset fun j hj ↦ ?_
-      replace hj : β.1 j * B j ≠ 0 := hj
+      replace hj : β.val j * B j ≠ 0 := hj
       have hBj := right_ne_zero_of_mul hj
       simp only [hB] at hBj
       rw [properPushforward_apply_image_of_isClosedImmersion, hext] at hBj
@@ -494,27 +497,27 @@ theorem relativeCycleCap_gysin_rationallyEquivalent {T : Scheme.{u}} (g : T ⟶ 
         rw [finsum_eq_zero_of_forall_eq_zero fun x ↦ congrFun h x]))
       replace hx : (cycleGroupCongr C _ _ (relativeCycleCap C sY p r α g (k + 1)
           (cycleAssociatedToClosedSubscheme C (g ≫ sY) (integralComponentAt (j : T)).subschemeι
-            (k + 1)))).1 x * (ρ x).1 e ≠ 0 := hx
+            (k + 1)))).val x * (ρ x).val e ≠ 0 := hx
       change ((cycleAssociatedToClosedSubscheme C (g ≫ sY) (integralComponentAt (j : T)).subschemeι
-        (k + 1)).1 (π.base x) * a x) * (ρ x).1 e ≠ 0 at hx
+        (k + 1)).val (π.base x) * a x) * (ρ x).val e ≠ 0 at hx
       rw [hprime] at hx
       have hxj : π.base x = (j : T) := by
         by_contra hne
-        rw [if_neg hne, zero_mul, zero_mul] at hx
+        rw [ite_eq_right hne, zero_mul, zero_mul] at hx
         exact hx rfl
-      rw [if_pos hxj, one_mul] at hx
+      rw [ite_eq_left hxj, one_mul] at hx
       refine ⟨x, ⟨⟨_, rfl, hρsupp x (right_ne_zero_of_mul hx)⟩, ?_⟩, hxj⟩
-      show (β.1 (π.base x) * a x) ≠ 0
+      change (β.val (π.base x) * a x) ≠ 0
       rw [hxj]
-      exact mul_ne_zero j.2 (left_ne_zero_of_mul hx)
+      exact mul_ne_zero j.property (left_ne_zero_of_mul hx)
     · refine Set.finite_empty.subset fun j hj ↦ hj ?_
-      show β.1 j * B j = 0
+      change β.val j * B j = 0
       simp only [hB]
       rw [properPushforward_apply_eq_zero_of_notMem_range_of_isClosedImmersion C _ _ _ _ _ _ hy,
         mul_zero]
   simp only [AddSubgroupClass.coe_sub, Function.locallyFinsuppWithin.coe_sub, Pi.sub_apply]
-  show (properPushforward C (D.subschemeι ≫ g ≫ sY) (g ≫ sY) D.subschemeι rfl k
-      ((gysinRule C (g ≫ sY) k L s chT).extendCycleGroup β)).1 (π.base y) * a y - _ = _
+  change (properPushforward C (D.subschemeι ≫ g ≫ sY) (g ≫ sY) D.subschemeι rfl k
+      ((gysinRule C (g ≫ sY) k L s chT).extendCycleGroup β)).val (π.base y) * a y - _ = _
   rw [hLy, hRy, ← finsum_sub_distrib hfinA hfinB]
   exact finsum_congr fun j ↦ by rw [hΔy, mul_sub]
 

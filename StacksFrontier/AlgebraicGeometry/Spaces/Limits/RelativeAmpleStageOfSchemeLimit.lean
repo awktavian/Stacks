@@ -82,11 +82,12 @@ theorem isRepresentable_obj_of_isAffineHom_map
 /-- Base change of a module along a morphism of schemes `U' ⟶ U` over a morphism of algebraic
 spaces `f`: the pullback of `baseChangeModule N U p` is `baseChangeModule (f^* N) U' pU'`. -/
 private theorem nonempty_pullback_baseChangeModule_iso {X X' : AlgebraicSpaces B S hS}
-    (f : X' ⟶ X) (N : Modules.{u, u} B S hS X.1 X.2)
-    (hN : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property N)
-    {U U' : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.1) (r : U' ⟶ U)
-    (pU : yoneda.obj U' ⟶ X'.1) (h : yoneda.map r ≫ p = pU ≫ f.hom) :
+    (f : X' ⟶ X) (N : Modules.{u, u} B S hS X.obj X.property)
+    (hN : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property N)
+    {U U' : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.obj) (r : U' ⟶ U)
+    (pU : yoneda.obj U' ⟶ X'.obj) (h : yoneda.map r ≫ p = pU ≫ f.hom) :
     Nonempty ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map r)).obj
       (baseChangeModule B S hS N U p) ≅
         baseChangeModule B S hS ((modulePullback B S hS f).obj N) U' pU) := by
@@ -153,13 +154,13 @@ theorem exists_le_isRelativelyAmple_of_isRelativelyAmple_limit {V : BigFppfOver 
             have h₂ := cE.w f.left
             simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp,
               Functor.map_comp, Functor.map_preimage, Category.assoc]
-            show _ = _ ≫ _ ≫ _ ≫ (W ⋙ yoneda).map f
+            change _ = _ ≫ _ ≫ _ ≫ (W ⋙ yoneda).map f
             rw [← h₁]
-            show _ = eZ.hom ≫ cE.π.app X.left ≫ E.map f.left ≫ eW.inv.app Y
+            change _ = eZ.hom ≫ cE.π.app X.left ≫ E.map f.left ≫ eW.inv.app Y
             rw [reassoc_of% h₂] } }
   have hπ : ∀ X : Over (op i₀),
       yoneda.map (cW.π.app X) ≫ eW.hom.app X = eZ.hom ≫ cE.π.app X.left := fun X => by
-    show yoneda.map (yoneda.preimage _) ≫ _ = _
+    change yoneda.map (yoneda.preimage _) ≫ _ = _
     rw [Functor.map_preimage, Category.assoc, Category.assoc, Iso.inv_hom_id_app]
     exact congrArg (eZ.hom ≫ ·) (Category.comp_id _)
   have hcW : IsLimit cW := by

@@ -36,16 +36,16 @@ namespace AlgebraicGeometry
 
 section Iso
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type) [Ring Λ] [Finite Λ]
-  {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type) [Ring Λ] [Finite Λ]
+  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
   [GeometricallyConnected f] (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar]
 
 /-- **`T₀(ρ) ≅ H²_c(X_k̄, ℱ_ρ)`** for the homological δ-functor
 `AlgebraicGeometry.compactSupportRepresentationHomology`. -/
 def compactSupportRepresentationHomologyZeroIso
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
     letI := HasDerivedCategory.standard (ModuleCat.{u + 1} Λ)
     ((compactSupportRepresentationHomology B X x Λ f j kbar).functor 0).obj M ≅
       galoisCompactSupportCohomologyGroup.{u, 0} Λ f j kbar
@@ -60,7 +60,7 @@ def compactSupportRepresentationHomologyZeroIso
 
 /-- **`T₀(ρ) ≅ H²_c(X_k̄, ℱ_ρ)` is natural in `ρ`.** -/
 theorem compactSupportRepresentationHomologyZeroIso_hom_naturality
-    {M M' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
+    {M M' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
     (v : M ⟶ M') :
     letI := HasDerivedCategory.standard (ModuleCat.{u + 1} Λ)
     ((compactSupportRepresentationHomology B X x Λ f j kbar).functor 0).map v ≫
@@ -97,7 +97,7 @@ end Iso
 
 section Coinvariants
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -123,7 +123,7 @@ the kernel of the map `v` induces on coinvariants of the geometric fundamental g
 (Lemma 03VK). -/
 theorem natCard_ker_compactSupportRepresentationHomology_map_zero
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : ρ ⟶ ρ') :
     letI := connectedSpace_of_isCurve B X f

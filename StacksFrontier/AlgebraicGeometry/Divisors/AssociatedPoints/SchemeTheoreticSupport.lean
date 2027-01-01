@@ -173,7 +173,7 @@ theorem hasNoEmbeddedPoints_annihilatorIdeal_subscheme [IsLocallyNoetherian X]
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (i.base z)) isOpen_univ
   have hVaff : IsAffineOpen (i ⁻¹ᵁ U) := hU.preimage i
   have hzV : z ∈ i ⁻¹ᵁ U := hxU
-  have hyV : y ∈ i ⁻¹ᵁ U := (hspec.map i.continuous).mem_open U.2 hxU
+  have hyV : y ∈ i ⁻¹ᵁ U := (hspec.map i.continuous).mem_open U.is_open' hxU
   have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   have hfin : Module.Finite Γ(X, U) Γ(F, U) :=
     Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F hU
@@ -223,8 +223,7 @@ add_to_stacks 02OM "coherence of the annihilator"
 section DefiningIdeal
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf TopCat.Sheaf structureSheafRing
-  ModuleCat.restrictScalars
+  PresheafOfModules.presheaf structureSheafRing ModuleCat.restrictScalars
 
 /-- The annihilator of the sections of a quasi-coherent module of finite type over an affine
 open restricts into the annihilator of the sections over any smaller open.
@@ -234,27 +233,28 @@ the statement is the compatibility of the annihilator ideals with passage to a b
 is `Scheme.IdealSheafData.map_ideal_basicOpen` for `AlgebraicGeometry.annihilatorIdeal'`.  The
 conclusion is then local on the smaller open, so the sheaf condition on `F` finishes it. -/
 private theorem map_mem_annihilator_of_le (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
-    (U : X.affineOpens) {V : X.Opens} (hVU : V ≤ U.1) (r : Γ(X, U.1))
-    (hr : r ∈ Module.annihilator Γ(X, U.1) Γ(F, U.1)) :
+    (U : X.affineOpens) {V : X.Opens} (hVU : V ≤ U.val) (r : Γ(X, U.val))
+    (hr : r ∈ Module.annihilator Γ(X, U.val) Γ(F, U.val)) :
     X.presheaf.map (homOfLE hVU).op r ∈ Module.annihilator Γ(X, V) Γ(F, V) := by
   classical
   rw [Module.mem_annihilator]
   intro m
-  let e (x : V) : Γ(X, U.1) := Classical.choose (U.2.exists_basicOpen_le x (hVU x.2))
+  let e (x : V) : Γ(X,
+      U.val) := Classical.choose (U.property.exists_basicOpen_le x (hVU x.property))
   have heV (x : V) : X.basicOpen (e x) ≤ V :=
-    (Classical.choose_spec (U.2.exists_basicOpen_le x (hVU x.2))).1
+    (Classical.choose_spec (U.property.exists_basicOpen_le x (hVU x.property))).1
   have hex (x : V) : (x : X) ∈ X.basicOpen (e x) :=
-    (Classical.choose_spec (U.2.exists_basicOpen_le x (hVU x.2))).2
+    (Classical.choose_spec (U.property.exists_basicOpen_le x (hVU x.property))).2
   have hcover : V ≤ ⨆ x : V, X.basicOpen (e x) := fun x hx =>
     TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hex ⟨x, hx⟩⟩
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨F.presheaf, F.isSheaf⟩
     (fun x => X.basicOpen (e x)) V (fun x => homOfLE (heV x)) hcover _ 0 fun x => ?_
-  have hWU : X.basicOpen (e x) ≤ U.1 := X.basicOpen_le (e x)
+  have hWU : X.basicOpen (e x) ≤ U.val := X.basicOpen_le (e x)
   have hcomp : (homOfLE hVU).op ≫ (homOfLE (heV x)).op = (homOfLE hWU).op :=
     Subsingleton.elim _ _
   have hres : X.presheaf.map (homOfLE (heV x)).op (X.presheaf.map (homOfLE hVU).op r) =
       X.presheaf.map (homOfLE hWU).op r := by
-    have h := congrArg (fun φ : Γ(X, U.1) ⟶ Γ(X, X.basicOpen (e x)) =>
+    have h := congrArg (fun φ : Γ(X, U.val) ⟶ Γ(X, X.basicOpen (e x)) =>
       CommRingCat.Hom.hom φ r)
       (X.presheaf.map_comp (homOfLE hVU).op (homOfLE (heV x)).op).symm
     simpa only [CommRingCat.hom_comp, RingHom.comp_apply, hcomp] using h
@@ -270,12 +270,12 @@ the annihilator of the module of sections.  One inclusion is the restriction alo
 the other is `AlgebraicGeometry.map_mem_annihilator_of_le`. -/
 private theorem annihilatorSheaf_sections_affine (F : X.Modules) [F.IsQuasicoherent]
     [F.IsFiniteType] (U : X.affineOpens) :
-    (show Ideal Γ(X, U.1) from
-        (Stacks.SheafOfModules.annihilatorSheaf X.toRingedSpace F).toSubmodule.obj (op U.1)) =
-      Module.annihilator Γ(X, U.1) Γ(F, U.1) := by
+    (show Ideal Γ(X, U.val) from
+        (Stacks.SheafOfModules.annihilatorSheaf X.toRingedSpace F).toSubmodule.obj (op U.val)) =
+      Module.annihilator Γ(X, U.val) Γ(F, U.val) := by
   refine SetLike.ext fun r => ⟨fun hr => Module.mem_annihilator.mpr fun m => ?_,
     fun hr V f m => ?_⟩
-  · have h := hr (op U.1) (𝟙 _) m
+  · have h := hr (op U.val) (𝟙 _) m
     rw [CategoryTheory.Functor.map_id] at h
     exact h
   · exact Module.mem_annihilator.mp (map_mem_annihilator_of_le F U f.unop.le r hr) m
@@ -290,7 +290,7 @@ theorem exists_isCoherent_submodule_eq_annihilatorIdeal [IsLocallyNoetherian X]
       I.toSheafOfModules.IsCoherent ∧
         I = Stacks.SheafOfModules.annihilatorSheaf X.toRingedSpace F ∧
           ∀ U : X.affineOpens, (annihilatorIdeal' F).ideal U =
-            (show Ideal Γ(X, U.1) from I.toSubmodule.obj (op U.1)) := by
+            (show Ideal Γ(X, U.val) from I.toSubmodule.obj (op U.val)) := by
   obtain ⟨_, _⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F
   have hO : Stacks.SheafOfModules.IsCoherent (SheafOfModules.unit
@@ -390,7 +390,7 @@ private theorem annihilatorIdeal_smul_eq_zero (F : X.Modules) [F.IsQuasicoherent
   classical
   refine TopCat.Presheaf.IsSheaf.section_ext F.isSheaf (U := op U) fun x hx => ?_
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   refine ⟨V, hVU, hxV, ?_⟩
   -- Naturality of the comorphism carries the vanishing of `a` from `U` down to `V`.
   have happ : ((annihilatorIdeal' F).subschemeι.app V).hom

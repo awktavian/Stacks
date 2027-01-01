@@ -121,7 +121,7 @@ theorem exists_opens_isRegularImmersion_of_isRegularImmersion (f : Z ⟶ X) [IsI
   set W : Z.Opens := ⟨regularStalkLocus f, isOpen_regularStalkLocus f⟩ with hW
   refine isRegularImmersion_of_exists_isRegular_ker_stalkMap (W.ι ≫ f) fun w => ?_
   rw [ker_stalkMap_comp_isOpenImmersion W.ι f w]
-  exact w.2
+  exact w.property
 
 /-- **Regularity on a neighbourhood of every point is regularity.**  An immersion into a locally
 Noetherian scheme which is a regular immersion near each point of its source is a regular

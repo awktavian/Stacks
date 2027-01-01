@@ -52,7 +52,7 @@ theorem essentiallyOfFinitePresentation_stalkMap (f : X ⟶ S)
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.2.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.is_open'.preimage f.continuous)
   have hU' : IsAffineOpen U := hU
   have hV' : IsAffineOpen V := hV
   let : Algebra Γ(S, U) Γ(X, V) := (f.appLE U V hVU).hom.toAlgebra

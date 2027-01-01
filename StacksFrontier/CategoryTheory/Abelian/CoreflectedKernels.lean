@@ -138,17 +138,17 @@ include hd
 
 /-- The chosen relative kernel of a map of `C`, as an object of `C`. -/
 noncomputable def kerObj {X Y : C.FullSubcategory} (f : X ⟶ Y) : C.FullSubcategory :=
-  ⟨(hd.exists_relKernel f.hom X.2 Y.2).choose,
-    (hd.exists_relKernel f.hom X.2 Y.2).choose_spec.choose_spec.choose_spec.1⟩
+  ⟨(hd.exists_relKernel f.hom X.property Y.property).choose,
+    (hd.exists_relKernel f.hom X.property Y.property).choose_spec.choose_spec.choose_spec.1⟩
 
 /-- The chosen relative kernel map. -/
 noncomputable def kerι {X Y : C.FullSubcategory} (f : X ⟶ Y) : hd.kerObj f ⟶ X :=
-  C.homMk (hd.exists_relKernel f.hom X.2 Y.2).choose_spec.choose
+  C.homMk (hd.exists_relKernel f.hom X.property Y.property).choose_spec.choose
 
 /-- The chosen relative kernel map is a kernel of `f` relative to `P`. -/
 lemma isRelKernel_kerι {X Y : C.FullSubcategory} (f : X ⟶ Y) :
     IsRelKernel P f.hom (hd.kerι f).hom :=
-  (hd.exists_relKernel f.hom X.2 Y.2).choose_spec.choose_spec.choose
+  (hd.exists_relKernel f.hom X.property Y.property).choose_spec.choose_spec.choose
 
 /-- The chosen relative kernel map composed with `f` is zero. -/
 lemma kerι_comp {X Y : C.FullSubcategory} (f : X ⟶ Y) : hd.kerι f ≫ f = 0 := by
@@ -157,14 +157,15 @@ lemma kerι_comp {X Y : C.FullSubcategory} (f : X ⟶ Y) : hd.kerι f ≫ f = 0 
 /-- The chosen relative kernel is a kernel in the full subcategory of `C`. -/
 noncomputable def isLimitKer {X Y : C.FullSubcategory} (f : X ⟶ Y) :
     IsLimit (KernelFork.ofι (hd.kerι f) (hd.kerι_comp f)) :=
-  (hd.isRelKernel_kerι f).isLimitFullSubcategory (f := f.hom) hd.le X.2 Y.2 (hd.kerObj f).2
+  (hd.isRelKernel_kerι f).isLimitFullSubcategory (f :=
+      f.hom) hd.le X.property Y.property (hd.kerObj f).property
 
 /-- `L` carries the chosen relative kernel to a kernel. -/
 noncomputable def isLimitMapKer {X Y : C.FullSubcategory} (f : X ⟶ Y) :
     IsLimit (KernelFork.ofι (L.map (hd.kerι f).hom)
       (show L.map (hd.kerι f).hom ≫ L.map f.hom = 0 by
         rw [← L.map_comp, (hd.isRelKernel_kerι f).1, L.map_zero])) :=
-  (hd.exists_relKernel f.hom X.2 Y.2).choose_spec.choose_spec.choose_spec.2.some
+  (hd.exists_relKernel f.hom X.property Y.property).choose_spec.choose_spec.choose_spec.2.some
 
 /-- The full subcategory of `C` has kernels. -/
 lemma hasKernels : HasKernels C.FullSubcategory :=
@@ -229,7 +230,7 @@ theorem isIso_coimageImageComparison [HasCokernels C.FullSubcategory]
       IsIso.of_isIso_comp_left e₁.hom _
     exact IsIso.of_isIso_comp_right _ e₂.hom
   rw [← C.isIso_hom_iff]
-  exact hd.reflects _ (hd.le _ (Abelian.coimage f).2) (hd.le _ (Abelian.image f).2) hF
+  exact hd.reflects _ (hd.le _ (Abelian.coimage f).property) (hd.le _ (Abelian.image f).property) hF
 
 /-- **The full subcategory of `C` is abelian.** -/
 theorem nonempty_abelian : Nonempty (Abelian C.FullSubcategory) := by
@@ -246,7 +247,7 @@ lemma preservesKernel_ιOfLE {X Y : C.FullSubcategory} (f : X ⟶ Y) :
   preservesLimit_of_isLimit_kerι (hd.isLimitKer f) <|
     IsLimit.ofIsoLimit
       ((hd.isRelKernel_kerι f).isLimitFullSubcategory (C := P) (f := f.hom) le_rfl
-        (hd.le _ X.2) (hd.le _ Y.2) (hd.le _ (hd.kerObj f).2))
+        (hd.le _ X.property) (hd.le _ Y.property) (hd.le _ (hd.kerObj f).property))
       (Fork.ext (Iso.refl _) (by ext; simp))
 
 /-- **The inclusion of `C` into `P` preserves cokernels**: the cokernel of a map of `C` in `C` is

@@ -182,31 +182,31 @@ noncomputable def FullyFaithful.mulRightEquiv {F : C ⥤ D} [F.Monoidal] (hF : F
     {β : T ⊗ A ⟶ B // IsMulRight β} ≃
       {β' : F.obj T ⊗ F.obj A ⟶ F.obj B // IsMulRight β'} :=
   letI := hF.faithful
-  { toFun β := ⟨LaxMonoidal.μ F T A ≫ F.map β.1,
-      (isMulRight_μ_comp_map_iff_of_faithful F β.1).mpr β.2⟩
-    invFun β' := ⟨hF.preimage (CategoryTheory.inv (LaxMonoidal.μ F T A) ≫ β'.1), by
+  { toFun β := ⟨LaxMonoidal.μ F T A ≫ F.map β.val,
+      (isMulRight_μ_comp_map_iff_of_faithful F β.val).mpr β.property⟩
+    invFun β' := ⟨hF.preimage (CategoryTheory.inv (LaxMonoidal.μ F T A) ≫ β'.val), by
       rw [← isMulRight_μ_comp_map_iff_of_faithful F, hF.map_preimage, IsIso.hom_inv_id_assoc]
-      exact β'.2⟩
+      exact β'.property⟩
     left_inv β := Subtype.ext (by
       change hF.preimage (CategoryTheory.inv (LaxMonoidal.μ F T A) ≫ LaxMonoidal.μ F T A ≫
-        F.map β.1) = β.1
+        F.map β.val) = β.val
       rw [IsIso.inv_hom_id_assoc, hF.preimage_map])
     right_inv β' := Subtype.ext (by
       change LaxMonoidal.μ F T A ≫
-        F.map (hF.preimage (CategoryTheory.inv (LaxMonoidal.μ F T A) ≫ β'.1)) = β'.1
+        F.map (hF.preimage (CategoryTheory.inv (LaxMonoidal.μ F T A) ≫ β'.val)) = β'.val
       rw [hF.map_preimage, IsIso.hom_inv_id_assoc]) }
 
 /-- The bijection `mulRightEquiv` sends `β` to `μ ≫ F.map β`. -/
 lemma FullyFaithful.mulRightEquiv_apply {F : C ⥤ D} [F.Monoidal] (hF : F.FullyFaithful)
     {T A B : C} [MonObj A] [MonObj B] (β : {β : T ⊗ A ⟶ B // IsMulRight β}) :
-    (hF.mulRightEquiv T A B β).1 = LaxMonoidal.μ F T A ≫ F.map β.1 :=
+    (hF.mulRightEquiv T A B β).val = LaxMonoidal.μ F T A ≫ F.map β.val :=
   rfl
 
 /-- The bijection `mulRightEquiv` is natural in the first variable. -/
 lemma FullyFaithful.mulRightEquiv_comp {F : C ⥤ D} [F.Monoidal] (hF : F.FullyFaithful)
     {T' T A B : C} [MonObj A] [MonObj B] (h : T' ⟶ T) (β : {β : T ⊗ A ⟶ B // IsMulRight β}) :
-    (hF.mulRightEquiv T' A B ⟨h ▷ A ≫ β.1, β.2.whiskerRight_comp h⟩).1 =
-      F.map h ▷ F.obj A ≫ (hF.mulRightEquiv T A B β).1 := by
+    (hF.mulRightEquiv T' A B ⟨h ▷ A ≫ β.val, β.property.whiskerRight_comp h⟩).val =
+      F.map h ▷ F.obj A ≫ (hF.mulRightEquiv T A B β).val := by
   rw [mulRightEquiv_apply, mulRightEquiv_apply, F.map_comp, ← Category.assoc,
     ← μ_natural_left, Category.assoc]
 

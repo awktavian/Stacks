@@ -104,7 +104,7 @@ namespace AlgebraicGeometry.Space
 universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 -- The target of `p` in the primed, generalized statements of this file.  It is declared on its
 -- own line so that the section's own variable block stays exactly as the unprimed statements --
@@ -130,7 +130,7 @@ space.  The proof is word for word the same one, because the functoriality
 `AlgebraicGeometry.Space.structureSharpThroughThickening_comp` it rests on is already stated at
 an arbitrary target. -/
 theorem structureSharp_comp_map_structureSharpThroughThickeningAt' (c : X ⟶ W) (p : W ⟶ T)
-    (κ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (κ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ) :
     (structureSharp B S hS p ≫
         (pushforwardRingFunctor (smallToposMorphismTypeU B S hS p)).map
@@ -162,7 +162,7 @@ with the target of `p` freed from the source `X` of `c` and `c'`.  Both sides, c
 invertible comparison of iterated direct images, are the comorphism of `c ≫ p` resp. `c' ≫ p`
 read through the thickening, and those two indices are equal by `hcc`. -/
 theorem structureSharp_comp_map_structureSharpThroughThickeningAt_eq' (c c' : X ⟶ W)
-    (p : W ⟶ T) (κ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (p : W ⟶ T) (κ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ)
     (h' : subspaceInclusion B S hS X Z ≫ c' = κ) (hcc : c ≫ p = c' ≫ p) :
     structureSharp B S hS p ≫
@@ -175,17 +175,17 @@ theorem structureSharp_comp_map_structureSharpThroughThickeningAt_eq' (c c' : X 
     (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))
   have hfam := family_congr_target
     (fun k : X ⟶ T => pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS T.1)
+      (SmallEtale.topology B S hS T.obj)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z ≫ k)).pushforward
       (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
     (fun k => structureSharpThroughThickening B S hS Z k) hcc
-    (congrArg (fun n : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ T =>
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.1)
+    (congrArg (fun n : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ T =>
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.obj)
         (smallToposMorphismTypeU B S hS n).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
       ((Category.assoc _ _ _).symm.trans (congrArg (fun m => m ≫ p) h)))
-    (congrArg (fun n : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ T =>
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.1)
+    (congrArg (fun n : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ T =>
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.obj)
         (smallToposMorphismTypeU B S hS n).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
       ((Category.assoc _ _ _).symm.trans (congrArg (fun m => m ≫ p) h')))
@@ -217,7 +217,7 @@ The target `T` of `p` is arbitrary — in particular it need not be the source `
 is the same statement at `T = X`. -/
 theorem structureSharpRingInverseImage_comp_structureSharpThroughThickeningAt_eq'
     (c c' : X ⟶ W) (p : W ⟶ T)
-    (κ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (κ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ)
     (h' : subspaceInclusion B S hS X Z ≫ c' = κ) (hcc : c ≫ p = c' ≫ p) :
     structureSharpRingInverseImage B S hS p ≫
@@ -255,7 +255,7 @@ by `AlgebraicGeometry.Space.ringUnit_comp_map_structureSharpRingInverseImage`; t
 along `p^{-1} ⊣ p_*` is a bijection, so the two readings are equivalent. -/
 theorem structureSharpRingInverseImage_comp_structureSharpThroughThickeningAt_eq
     (c c' : X ⟶ W) (p : W ⟶ X)
-    (κ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (κ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ)
     (h' : subspaceInclusion B S hS X Z ≫ c' = κ) (hcc : c ≫ p = c' ≫ p) :
     structureSharpRingInverseImage B S hS p ≫
@@ -265,7 +265,7 @@ theorem structureSharpRingInverseImage_comp_structureSharpThroughThickeningAt_eq
   exact structureSharpRingInverseImage_comp_structureSharpThroughThickeningAt_eq' B S hS Z c c' p
     κ h h' hcc
 
-variable (W₀ : ClosedSubspaces B S hS W.1)
+variable (W₀ : ClosedSubspaces B S hS W.obj)
 
 /-- **The two transported comorphisms on the small étale site of `W₀` agree after
 `j^{-1}(p^♯)`.**  The direct image of either side after the unit of `j^{-1} ⊣ j_*` is, by the
@@ -281,8 +281,8 @@ from the base `T` along `p`; `T` is arbitrary.
 is the same statement at `T = X`. -/
 theorem inverseImage_structureSharpRingInverseImage_comp_restrictedSharpThroughThickening_eq'
     (c c' : X ⟶ W) (p : W ⟶ T)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hcc : c ≫ p = c' ≫ p) :
@@ -358,8 +358,8 @@ This is what says that the descended difference of the two comorphisms kills the
 from `X` along `p`. -/
 theorem inverseImage_structureSharpRingInverseImage_comp_restrictedSharpThroughThickening_eq
     (c c' : X ⟶ W) (p : W ⟶ X)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hcc : c ≫ p = c' ≫ p) :

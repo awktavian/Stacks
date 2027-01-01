@@ -50,16 +50,16 @@ namespace AlgebraicGeometry.Scheme.Modules
 quasi-coherent sheaf. -/
 @[stacks 056I]
 public lemma mem_support_sections_iff_mem_supp {X : Scheme.{u}} (F : X.Modules)
-    [F.IsQuasicoherent] (U : X.affineOpens) (x : X) (hx : x ∈ U.1) :
-    U.2.primeIdealOf ⟨x, hx⟩ ∈ Module.support Γ(X, U.1) Γ(F, U.1) ↔
+    [F.IsQuasicoherent] (U : X.affineOpens) (x : X) (hx : x ∈ U.val) :
+    U.property.primeIdealOf ⟨x, hx⟩ ∈ Module.support Γ(X, U.val) Γ(F, U.val) ↔
       x ∈ SheafOfModules.supp F := by
-  let A := Γ(X, U.1)
-  let f := U.2.fromSpec
-  let : IsOpenImmersion f := U.2.isOpenImmersion_fromSpec
-  let y := U.2.primeIdealOf ⟨x, hx⟩
+  let A := Γ(X, U.val)
+  let f := U.property.fromSpec
+  let : IsOpenImmersion f := U.property.isOpenImmersion_fromSpec
+  let y := U.property.primeIdealOf ⟨x, hx⟩
   let G := F.restrict f
   let M := ModuleCat.of A Γ(G, ⊤)
-  let e := affineSectionsLinearEquiv F U.2
+  let e := affineSectionsLinearEquiv F U.property
   let t := ModuleCat.Hom.hom (AlgebraicGeometry.tilde.toStalk M y)
   let : IsLocalizedModule y.asIdeal.primeCompl t :=
     instIsLocalizedModuleCarrierCarrierOfCarrierStalkAbPresheafPrimeComplAsIdealHomToStalk M y
@@ -72,7 +72,7 @@ public lemma mem_support_sections_iff_mem_supp {X : Scheme.{u}} (F : X.Modules)
   let quasiIso :=
     ((Scheme.Modules.toPresheaf (Spec A) ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} y).mapIso
       (asIso G.fromTildeΓ))
-  have hxy : f y = x := U.2.fromSpec_primeIdealOf ⟨x, hx⟩
+  have hxy : f y = x := U.property.fromSpec_primeIdealOf ⟨x, hx⟩
   have hstalk :
       (TopCat.Presheaf.stalkFunctor Ab.{u} (f y)).obj
           ((Scheme.Modules.toPresheaf X).obj F) =

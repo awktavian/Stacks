@@ -86,6 +86,10 @@ implementation notes of
 * [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -247,15 +251,19 @@ theorem isFiniteTypeLocallyConstantModules_mapBifunctor
     [P.IsStrictlyLE a] [Q.IsStrictlyLE b]
     (hPfin : ∀ i : ℤ, Module.Finite Λ (P.X i)) (hPfree : ∀ i : ℤ, Module.Free Λ (P.X i))
     (hQ : ∀ i : ℤ, ModuleCat.isFG Λ (Q.X i)) (n : ℤ) :
+    letI := Tensor.sheafTensor_obj_additive.{u, u, u, u, u} R
+    letI := Tensor.hasMapBifunctor_sheafTensor.{u, u, u, u, u} R
     isFiniteTypeLocallyConstantModules Λ R α
       ((HomologicalComplex.mapBifunctor
         (((constSheafOfModules.{u} Λ J α).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
         (((constSheafOfModules.{u} Λ J α).mapHomologicalComplex (ComplexShape.up ℤ)).obj Q)
-        (Tensor.sheafTensor.{u, u, u} R) (ComplexShape.up ℤ)).X n) := by
+        (Tensor.sheafTensor.{u, u, u, u, u} R) (ComplexShape.up ℤ)).X n) := by
+  let := Tensor.sheafTensor_obj_additive.{u, u, u, u, u} R
+  let := Tensor.hasMapBifunctor_sheafTensor.{u, u, u, u, u} R
   have := isStrictlyLE_mapHomologicalComplex_constSheafOfModules Λ R α P a
   have := isStrictlyLE_mapHomologicalComplex_constSheafOfModules Λ R α Q b
   refine Stacks.ConstantSheaf.prop_mapBifunctor_of_isStrictlyLE
-    (Tensor.sheafTensor.{u, u, u} R) _ _ a b _ (fun p q => ?_) n
+    (Tensor.sheafTensor.{u, u, u, u, u} R) _ _ a b _ (fun p q => ?_) n
   have := hPfin p
   have := hPfree p
   exact isFiniteTypeLocallyConstantModules_sheafTensor_constSheafOfModules Λ R α

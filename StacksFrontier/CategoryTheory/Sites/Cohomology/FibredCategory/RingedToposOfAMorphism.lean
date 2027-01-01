@@ -173,93 +173,58 @@ abbrev totalTopology : GrothendieckTopology S.total := S.p.inheritedTopology S.b
 abbrev sourceTopology : GrothendieckTopology S.source := S.p'.inheritedTopology S.base.J
 
 /-- The target's structure functor is continuous for the inherited topologies. -/
-instance pContinuous : S.p.IsContinuous S.totalTopology S.base.J :=
+theorem pContinuous : S.p.IsContinuous S.totalTopology S.base.J :=
   isContinuous_inheritedTopology_of_isFibered S.p S.base.J
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pContinuous
+
 /-- The target's structure functor is cocontinuous for the inherited topologies. -/
-instance pCocontinuous : S.p.IsCocontinuous S.totalTopology S.base.J :=
+theorem pCocontinuous : S.p.IsCocontinuous S.totalTopology S.base.J :=
   isCocontinuous_inheritedTopology_of_isFibered S.p S.base.J
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pCocontinuous
+
 /-- The source's structure functor is continuous for the inherited topologies. -/
-instance p'Continuous : S.p'.IsContinuous S.sourceTopology S.base.J :=
+theorem p'Continuous : S.p'.IsContinuous S.sourceTopology S.base.J :=
   isContinuous_inheritedTopology_of_isFibered S.p' S.base.J
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Continuous
+
 /-- The source's structure functor is cocontinuous for the inherited topologies. -/
-instance p'Cocontinuous : S.p'.IsCocontinuous S.sourceTopology S.base.J :=
+theorem p'Cocontinuous : S.p'.IsCocontinuous S.sourceTopology S.base.J :=
   isCocontinuous_inheritedTopology_of_isFibered S.p' S.base.J
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Cocontinuous
+
 /-- The 1-morphism is continuous for the two inherited topologies (Stacks 06NW). -/
-instance uContinuous : S.u.IsContinuous S.sourceTopology S.totalTopology :=
+theorem uContinuous : S.u.IsContinuous S.sourceTopology S.totalTopology :=
   CategoryTheory.Functor.IsFibredOneMorphism.isContinuous_inheritedTopology S.base.J
     S.isFibredOneMorphism
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
+
 /-- The 1-morphism is cocontinuous for the two inherited topologies (Stacks 06NW). -/
-instance uCocontinuous : S.u.IsCocontinuous S.sourceTopology S.totalTopology :=
+theorem uCocontinuous : S.u.IsCocontinuous S.sourceTopology S.totalTopology :=
   CategoryTheory.Functor.IsFibredOneMorphism.isCocontinuous_inheritedTopology S.base.J
     S.isFibredOneMorphism
 
 end Topologies
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Cocontinuous
+
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Continuous
+
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pCocontinuous
+
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pContinuous
+
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uCocontinuous
+
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
+
 section Diagram
 
 variable (S : MorphismSituation.{u₀, u₁, u₂, v₀, v₁, v₂, max w u₀ u₁ u₂ v₀ v₁ v₂})
-
-/-- Composition with the forgetful functor preserves sheaves of rings on the base site.
-Registered as an instance so that later statements do not re-solve it. -/
-instance hasSheafComposeForgetRingBase :
-    S.base.J.HasSheafCompose (forget RingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor to rings preserves sheaves of commutative rings on the
-base site. -/
-instance hasSheafComposeForget₂Base :
-    S.base.J.HasSheafCompose
-      (forget₂ CommRingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} RingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor preserves sheaves of commutative rings on the base
-site. -/
-instance hasSheafComposeForgetCommRingBase :
-    S.base.J.HasSheafCompose (forget CommRingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor preserves sheaves of rings on the target site.
-Registered so that later statements do not re-solve it. -/
-instance hasSheafComposeForgetRingTotal :
-    S.totalTopology.HasSheafCompose (forget RingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor to rings preserves sheaves of commutative rings on the
-target site. -/
-instance hasSheafComposeForget₂Total :
-    S.totalTopology.HasSheafCompose
-      (forget₂ CommRingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} RingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor preserves sheaves of commutative rings on the target
-site. -/
-instance hasSheafComposeForgetCommRingTotal :
-    S.totalTopology.HasSheafCompose (forget CommRingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor preserves sheaves of rings on the source site.
-Registered so that later statements do not re-solve it. -/
-instance hasSheafComposeForgetRingSource :
-    S.sourceTopology.HasSheafCompose (forget RingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor to rings preserves sheaves of commutative rings on the
-source site. -/
-instance hasSheafComposeForget₂Source :
-    S.sourceTopology.HasSheafCompose
-      (forget₂ CommRingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} RingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor preserves sheaves of commutative rings on the source
-site. -/
-instance hasSheafComposeForgetCommRingSource :
-    S.sourceTopology.HasSheafCompose (forget CommRingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
 
 /-- The morphism of topoi `π : Sh(C) ⟶ Sh(D)` of Stacks 06NW attached to the target. -/
 noncomputable def pi :
@@ -316,46 +281,18 @@ rewrites `S.pi.inverseImage` without unfolding `pi` to the underlying constructi
       S.totalTopology :=
   rfl
 
-/-- The inverse image of `pi` preserves finite products. Registered as an instance so that later
-statements do not have to unfold `pi` to find it. -/
-instance preservesFiniteProductsInverseImagePi :
-    PreservesFiniteProducts S.pi.inverseImage := inferInstance
-
-/-- The direct image of `pi` preserves finite products. -/
-instance preservesFiniteProductsPushforwardPi :
-    PreservesFiniteProducts S.pi.pushforward := inferInstance
-
-/-- The inverse image of `pi'` preserves finite products. Registered as an instance so that later
-statements do not have to unfold `pi'` to find it. -/
-instance preservesFiniteProductsInverseImagePi' :
-    PreservesFiniteProducts S.pi'.inverseImage := inferInstance
-
-/-- The direct image of `pi'` preserves finite products. -/
-instance preservesFiniteProductsPushforwardPi' :
-    PreservesFiniteProducts S.pi'.pushforward := inferInstance
-
-/-- The inverse image of `g` preserves finite products. Registered as an instance so that later
-statements do not have to unfold `g` to find it. -/
-instance preservesFiniteProductsInverseImageG :
-    PreservesFiniteProducts S.g.inverseImage := inferInstance
-
-/-- The direct image of `g` preserves finite products. -/
-instance preservesFiniteProductsPushforwardG :
-    PreservesFiniteProducts S.g.pushforward := inferInstance
-
-/-- The base ringed topos `(Sh(D), O_D)`. -/
+/-- The base ringed topos `(Sh(D), O_D)`: the ringed site `S.base` itself, a ringed topos being
+the ringed site presenting it. It is a definition, which instance search does not unfold. -/
 noncomputable def baseTopos :
-    AlgebraicGeometry.RingedTopos.{v₀, u₀, max w u₀ u₁ u₂ v₀ v₁ v₂} where
-  C := S.base.C
-  J := S.base.J
-  O := S.base.O
+    AlgebraicGeometry.RingedSite.{u₀, v₀, max w u₀ u₁ u₂ v₀ v₁ v₂} :=
+  S.base
 
 /-- The target ringed topos `(Sh(C), π⁻¹O_D)`. -/
 noncomputable def totalTopos
     (π : MorphismOfTopoi
       (Sheaf S.totalTopology (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))
       (Sheaf S.base.J (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))) :
-    AlgebraicGeometry.RingedTopos.{v₁, u₁, max w u₀ u₁ u₂ v₀ v₁ v₂} where
+    AlgebraicGeometry.RingedSite.{u₁, v₁, max w u₀ u₁ u₂ v₀ v₁ v₂} where
   C := S.total
   J := S.totalTopology
   O := (inverseImageCommRingFunctor π).obj S.base.O
@@ -365,30 +302,10 @@ noncomputable def sourceTopos
     (π' : MorphismOfTopoi
       (Sheaf S.sourceTopology (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))
       (Sheaf S.base.J (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))) :
-    AlgebraicGeometry.RingedTopos.{v₂, u₂, max w u₀ u₁ u₂ v₀ v₁ v₂} where
+    AlgebraicGeometry.RingedSite.{u₂, v₂, max w u₀ u₁ u₂ v₀ v₁ v₂} where
   C := S.source
   J := S.sourceTopology
   O := (inverseImageCommRingFunctor π').obj S.base.O
-
-/-- Composition with the forgetful functor preserves sheaves of rings on the base ringed topos.
-Registered separately from the instance for `S.base.J`: instance search does not see through the
-projection, so a consumer that speaks of `S.baseTopos.J` would re-derive it. -/
-instance hasSheafComposeForgetRingBaseTopos :
-    S.baseTopos.J.HasSheafCompose (forget RingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor to rings preserves sheaves of commutative rings on the
-base ringed topos. -/
-instance hasSheafComposeForget₂BaseTopos :
-    S.baseTopos.J.HasSheafCompose
-      (forget₂ CommRingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} RingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
-
-/-- Composition with the forgetful functor preserves sheaves of commutative rings on the base
-ringed topos. -/
-instance hasSheafComposeForgetCommRingBaseTopos :
-    S.baseTopos.J.HasSheafCompose (forget CommRingCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
-  inferInstance
 
 /-- `π'`, with its target topos spelled through the base *ringed topos*. The two spellings are
 definitionally equal; naming the coercion once, here, means no consumer has to discharge it. -/
@@ -599,8 +516,11 @@ theorem gRinged_fSharpInverseImage :
 
 /-- **Stacks 08PA, the observation `g⁻¹O_C = O_{C'}`, as an instance.** The structure map of `g`
 in inverse-image form is the identification `structureComparison`, hence invertible. -/
-instance isIso_gRinged_fSharpInverseImage : IsIso S.gRinged.fSharpInverseImage :=
+theorem isIso_gRinged_fSharpInverseImage : IsIso S.gRinged.fSharpInverseImage :=
   S.gRinged_fSharpInverseImage ▸ S.structureComparison.isIso_hom
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isIso_gRinged_fSharpInverseImage
 
 /-- The canonical comparison of the inverse image along the composite `π ∘ g` with the inverse
 image along `π'`, on sheaves of sets: restriction along `p` then along `u` is restriction along

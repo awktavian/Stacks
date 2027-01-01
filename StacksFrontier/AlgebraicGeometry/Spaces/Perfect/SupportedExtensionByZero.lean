@@ -46,6 +46,9 @@ isomorphisms, on modules and on the derived category.
 * [Stacks Project, Tag 08GG](https://stacks.math.columbia.edu/tag/08GG)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -88,15 +91,17 @@ section Conservative
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 
 /-- **Extension by zero along an étale morphism reflects isomorphisms of modules.** -/
-instance etaleModuleLowerShriek_reflectsIsomorphisms :
+theorem etaleModuleLowerShriek_reflectsIsomorphisms :
     (etaleModuleLowerShriek B S hS f hf).ReflectsIsomorphisms :=
   Functor.reflectsIsomorphisms_of_isZero_of_exact _
     (isZero_of_isZero_etaleModuleLowerShriek B S hS f hf)
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_reflectsIsomorphisms
+
 /-- **Extension by zero along an étale morphism reflects isomorphisms of the derived
 category.** -/
 theorem isIso_of_isIso_mapDerivedCategory_etaleModuleLowerShriek
-    {K L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (φ : K ⟶ L)
+    {K L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} (φ : K ⟶ L)
     (h : IsIso ((etaleModuleLowerShriek B S hS f hf).mapDerivedCategory.map φ)) : IsIso φ := by
   rw [DerivedCategory.isIso_iff]
   intro n
@@ -105,13 +110,15 @@ theorem isIso_of_isIso_mapDerivedCategory_etaleModuleLowerShriek
 
 end Conservative
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_reflectsIsomorphisms
+
 /-! ### Stacks 08GG, clauses (1)(b) and (2)(a) -/
 
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- Extension by zero along the étale morphism `j : V ⟶ X` of an elementary distinguished
 square, with its adjunction to restriction. -/
@@ -124,8 +131,8 @@ scheme `S` and set `T = |X| \ |U|`.  For `E` in `D(𝒪_X)` supported on `T`, th
 @[stacks 08GG "clause (1)(b): the derived counit j_!(E|_V) ⟶ E is an isomorphism for E in D(O_X)
 supported on T = |X| \\ |U|, unconditionally"]
 theorem isIso_derivedCounit_edsEtale_of_cohomologySupportedOn
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E) :
     IsIso ((NatTrans.mapDerivedCategory (edsEtaleShriekAdjunction B S hS hsq).counit).app E) := by
   let adjU := etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq)
@@ -148,8 +155,9 @@ scheme `S` and set `T = |X| \ |U|`.  For `F` in `D(𝒪_V)` supported on `j⁻¹
 @[stacks 08GG "clause (2)(a): the unit F ⟶ (j_!F)|_V is an isomorphism for F in D(O_V) supported
 on j^{-1}T, unconditionally"]
 theorem isIso_derivedUnit_edsEtale_of_cohomologySupportedOn
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory
+        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsIso ((Adjunction.mapDerivedCategory (edsEtaleShriekAdjunction B S hS hsq)).unit.app F) := by
   let adj := edsEtaleShriekAdjunction B S hS hsq

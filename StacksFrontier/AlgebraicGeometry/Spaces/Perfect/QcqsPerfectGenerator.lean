@@ -27,6 +27,14 @@ Stacks 09IX (`AlgebraicGeometry.Space.exists_isPerfect_retract_restrict`) makes 
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -34,8 +42,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -47,25 +53,25 @@ perfect object `P` of `D(𝒪_X)` such that for `E` in `D_QCoh(𝒪_X)` the foll
 @[stacks 09IY]
 theorem exists_isPerfect_isZero_iff_forall_hom_shift_eq_zero (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    ∃ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∧
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
+    ∃ P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P ∧
       ∀ E, qcohDerivedProp B S hS X E → (IsZero E ↔ ∀ (n : ℤ) (g : P⟦n⟧ ⟶ E), g = 0) := by
   have key := qcqs_induction_on_self B S hS hZ X hXqc hXqs
     (fun Y _ => ∀ hY : IsAlgebraicSpace B S hS Y,
       ∃ G : DerivedCategory (Modules.{u, u} B S hS Y hY),
         (smallEtaleRingedSite B S hS Y hY).IsPerfect G ∧
         ∀ E, qcohDerivedProp B S hS ⟨Y, hY⟩ E → (∀ (n : ℤ) (g : G⟦n⟧ ⟶ E), g = 0) → IsZero E)
-    (fun V hV hY => exists_perfect_generator_of_isAffineSpace B S hS (V := ⟨V.1.left.1, hY⟩) hV)
+    (fun V hV hY => exists_perfect_generator_of_isAffineSpace B S hS (V := ⟨V.obj.left.obj, hY⟩) hV)
     (fun W V U f _ hsq hWqc hWqs hUqc hV hPU _ _ hY => by
-      let W' : AlgebraicSpaces B S hS := ⟨W.1.left.1, hY⟩
-      have hsq' : IsElementaryDistinguishedSquare B S hS W'.2 U f := hsq
+      let W' : AlgebraicSpaces B S hS := ⟨W.obj.left.obj, hY⟩
+      have hsq' : IsElementaryDistinguishedSquare B S hS W'.property U f := hsq
       obtain ⟨G, hG, hGgen⟩ := hPU hsq'.isOpenSubspace.1
       obtain ⟨Q, hQ, s, r, hsr⟩ := exists_isPerfect_retract_restrict hZ W' hWqc hWqs U
         hsq'.isOpenSubspace hUqc G hG
       exact exists_perfect_generator_of_eds_of_isRetract B S hS hsq' hZ hWqs hUqc hV G hGgen Q hQ
         s r hsr)
-  obtain ⟨P, hP, hgen⟩ := key X.2
+  obtain ⟨P, hP, hgen⟩ := key X.property
   exact ⟨P, hP, fun E hE => ⟨fun h n g => h.eq_of_tgt _ _, hgen E hE⟩⟩
 
 end AlgebraicGeometry.Space

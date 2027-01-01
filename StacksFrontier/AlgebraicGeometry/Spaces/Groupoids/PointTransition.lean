@@ -67,7 +67,7 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 images identified along the associativity of composition, so that both sides have the same
 type on the nose. -/
 theorem transitionReindex_comp_transport {U V W W' : AlgebraicSpaces C S hS}
-    (F : Modules.{u, u} C S hS U.1 U.2) {a b : V ⟶ U}
+    (F : Modules.{u, u} C S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback C S hS a).obj F ⟶ (modulePullback C S hS b).obj F)
     (k : W' ⟶ W) (f : W ⟶ V) :
     transitionReindex C S hS F (transitionReindex C S hS F α f) k =
@@ -108,7 +108,7 @@ end Shapes
 
 section Generic
 
-variable {U V : AlgebraicSpaces C S hS} (F : Modules.{u, u} C S hS U.1 U.2) {a b : V ⟶ U}
+variable {U V : AlgebraicSpaces C S hS} (F : Modules.{u, u} C S hS U.obj U.property) {a b : V ⟶ U}
   (α : (modulePullback C S hS a).obj F ⟶ (modulePullback C S hS b).obj F)
 
 /-- A transition morphism `α : a^*ℱ ⟶ b^*ℱ` read along `r : W ⟶ V`, with the endpoints `r ≫ a`

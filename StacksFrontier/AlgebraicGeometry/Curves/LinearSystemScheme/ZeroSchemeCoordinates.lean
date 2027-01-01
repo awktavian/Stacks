@@ -35,16 +35,16 @@ theorem zeroScheme_unit_smul (L : X.Modules)
     {r : Γ(X, ⊤)} (hr : IsUnit r) :
     zeroScheme X L (r • s) = zeroScheme X L s := by
   refine congrArg Scheme.IdealSheafData.ofIdeals (funext fun U => congrArg Ideal.span ?_)
-  have hrU : IsUnit (X.presheaf.map (homOfLE (le_top (a := U.1))).op r) :=
-    hr.map (X.presheaf.map (homOfLE (le_top (a := U.1))).op).hom
+  have hrU : IsUnit (X.presheaf.map (homOfLE (le_top (a := U.val))).op r) :=
+    hr.map (X.presheaf.map (homOfLE (le_top (a := U.val))).op).hom
   ext a
-  simp only [Set.mem_setOf_eq, Scheme.Modules.map_smul]
+  simp only [Set.mem_ofPred_eq, Scheme.Modules.map_smul]
   constructor
   · rintro ⟨φ, rfl⟩
-    refine ⟨X.presheaf.map (homOfLE (le_top (a := U.1))).op r • φ, ?_⟩
+    refine ⟨X.presheaf.map (homOfLE (le_top (a := U.val))).op r • φ, ?_⟩
     rw [LinearMap.smul_apply, map_smul]
   · rintro ⟨φ, rfl⟩
-    refine ⟨(↑hrU.unit⁻¹ : Γ(X, U.1)) • φ, ?_⟩
+    refine ⟨(↑hrU.unit⁻¹ : Γ(X, U.val)) • φ, ?_⟩
     rw [LinearMap.smul_apply, map_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc,
       hrU.val_inv_mul, one_mul]
 

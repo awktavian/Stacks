@@ -54,20 +54,21 @@ private theorem directLimit_of_flat
   let g := Ring.DirectLimit.of R (fun i j h => (f i j h : R i → R j)) i
   let : Algebra (R i) (Ring.DirectLimit R (fun i j h => (f i j h : R i → R j))) :=
     g.toAlgebra
-  show Module.Flat (R i) (Ring.DirectLimit R (fun i j h => (f i j h : R i → R j)))
+  change Module.Flat (R i) (Ring.DirectLimit R (fun i j h => (f i j h : R i → R j)))
   let J := {j : ι // i ≤ j}
   have : IsDirected J (· ≤ ·) := ⟨fun j k => by
-    obtain ⟨m, hjm, hkm⟩ := directed_of (· ≤ ·) j.1 k.1
-    exact ⟨⟨m, j.2.trans hjm⟩, hjm, hkm⟩⟩
+    obtain ⟨m, hjm, hkm⟩ := directed_of (· ≤ ·) j.val k.val
+    exact ⟨⟨m, j.property.trans hjm⟩, hjm, hkm⟩⟩
   have : Nonempty J := ⟨⟨i, le_rfl⟩⟩
-  let : (j : J) → Module (R i) (R j.1) := fun j => Stacks.DirectLimit.FinitePresentationDescent.modJ
+  let : (j : J) → Module (R i) (R
+      j.val) := fun j => Stacks.DirectLimit.FinitePresentationDescent.modJ
     R f i j
   obtain ⟨e, -⟩ := Stacks.DirectLimit.FinitePresentationDescent.exists_linearEquiv_modColim R f i
   have : Module.Flat (R i) (Stacks.DirectLimit.FinitePresentationDescent.ModColim R f i) := by
     apply directLimit_flat
     intro j
-    let := (f i j.1 j.2).toAlgebra
-    exact hflat i j.1 j.2
+    let := (f i j.val j.property).toAlgebra
+    exact hflat i j.val j.property
   exact Module.Flat.of_linearEquiv e
 
 /-- A flat ring map pulls minimal primes back to minimal primes: flatness gives going down, so
@@ -130,8 +131,8 @@ private theorem finite_minimalPrimes_le_stage
   classical
   let T := Ring.DirectLimit R (fun i j h => (f i j h : R i → R j))
   let witness : {q // q ∈ s} → {q // q ∈ s} → T := fun q q' =>
-    if h : q.1 = q'.1 then 0 else Classical.choose (exists_mem_notMem_of_mem_minimalPrimes
-      (hs q.1 q.2) (hs q'.1 q'.2) h)
+    if h : q.val = q'.val then 0 else Classical.choose (exists_mem_notMem_of_mem_minimalPrimes
+      (hs q.val q.property) (hs q'.val q'.property) h)
   let elems : Finset T := (s.attach ×ˢ s.attach).image fun p => witness p.1 p.2
   obtain ⟨i, lift, hlift⟩ := directLimit_descend_finset R f elems
   let ofi := Ring.DirectLimit.of R (fun i j h => (f i j h : R i → R j)) i
@@ -150,7 +151,7 @@ private theorem finite_minimalPrimes_le_stage
       Finset.mem_image.mpr ⟨(Q', Q), Finset.mem_product.mpr ⟨by simp [Q'], by simp [Q]⟩, rfl⟩
     have hl := hlift (witness Q' Q) hmem
     have ha : lift (witness Q' Q) ∈ c q' := by
-      show ofi (lift (witness Q' Q)) ∈ q'
+      change ofi (lift (witness Q' Q)) ∈ q'
       rw [hl]
       simpa [witness, hQQ] using hw.1
     have ha' : lift (witness Q' Q) ∈ c q := by rwa [← heq] at ha

@@ -51,7 +51,7 @@ It is the composite of the identification `(f_*F)_{x̄} = (f^{-1}f_*F)_ȳ` of St
 part (4) with the stalk at `ȳ` of the counit `f^{-1}f_*F ⟶ F`.  This is
 `AlgebraicGeometry.Space.smallEtaleAbelianPushforwardStalkMap` with the hypothesis that `f` be
 representable removed. -/
-def smallEtaleAbelianDirectImageStalkMap (f : Y ⟶ X) (y : GeometricPoint B S hS Y.1) :
+def smallEtaleAbelianDirectImageStalkMap (f : Y ⟶ X) (y : GeometricPoint B S hS Y.obj) :
     smallEtaleAbelianDirectImage B S hS f ⋙
         smallEtaleAbelianStalk B S hS (geometricPointMap f.hom y) ⟶
       smallEtaleAbelianStalk B S hS y :=
@@ -64,8 +64,8 @@ def smallEtaleAbelianDirectImageStalkMap (f : Y ⟶ X) (y : GeometricPoint B S h
 /-- The stalk comparison at a sheaf, written out: the identification of Stacks 04K2 part (4)
 followed by the geometric stalk of the adjunction counit. -/
 theorem smallEtaleAbelianDirectImageStalkMap_app (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.1)
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) :
+    (y : GeometricPoint B S hS Y.obj)
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) :
     (smallEtaleAbelianDirectImageStalkMap B S hS f y).app F =
       (smallEtaleAbelianGeneralInverseImageStalkIso B S hS f y).inv.app
           ((smallEtaleAbelianDirectImage B S hS f).obj F) ≫
@@ -77,8 +77,8 @@ theorem smallEtaleAbelianDirectImageStalkMap_app (f : Y ⟶ X)
 counit at that sheaf is: the comparison is that stalk preceded by the identification of
 Stacks 04K2 part (4), which is invertible. -/
 theorem isIso_app_smallEtaleAbelianDirectImageStalkMap_iff_counit (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.1)
-    (K : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) :
+    (y : GeometricPoint B S hS Y.obj)
+    (K : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) :
     IsIso ((smallEtaleAbelianDirectImageStalkMap B S hS f y).app K) ↔
       IsIso ((smallEtaleAbelianStalk B S hS y).map
         ((smallEtaleAbelianGeneralAdjunction B S hS f).counit.app K)) := by

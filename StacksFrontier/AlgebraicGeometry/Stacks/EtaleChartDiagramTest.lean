@@ -66,7 +66,7 @@ theorem isRelativelyEtale_of_etaleChart_twoFibreProduct
     (b : fibredCategory B S hS V ⟶ 𝒴.val) (hb : IsRelativelySmooth B S hS b)
     (Q₁ : Bicategory.TwoCommSq b f.hom) (hQ₁ : Bicategory.IsTwoFibreProduct Q₁)
     (cc : fibredCategory B S hS U ⟶ Q₁.pt) (hcc : IsRelativelyEtale B S hS cc)
-    (h : U ⟶ V) (hh : Space.IsEtale B S hS h) (e : (associatedMap B S hS h).1 ≅ cc ≫ Q₁.fst)
+    (h : U ⟶ V) (hh : Space.IsEtale B S hS h) (e : (associatedMap B S hS h).val ≅ cc ≫ Q₁.fst)
     (ha : IsSurjective B S hS
       (Bicategory.InducedBicategory.mkHom (cc ≫ Q₁.snd) :
         algebraicSpaceStack.{u, w} B S hS U hU ⟶ 𝒳)) :
@@ -116,7 +116,7 @@ theorem isRelativelyEtale_of_etaleChart_twoFibreProduct_scheme
   rw [representingMap_schemeFibredCategoryMap] at θ₀
   set Tsq : Bicategory.TwoCommSq κW Q₁.fst :=
     { pt := fibredCategory B S hS (yoneda.obj P)
-      fst := (associatedMap B S hS (yoneda.map h)).1
+      fst := (associatedMap B S hS (yoneda.map h)).val
       snd := κP ≫ cc
       iso := θ₀ ≪≫ Bicategory.whiskerLeftIso κP e ≪≫ (Bicategory.associator κP cc Q₁.fst).symm }
   set Lq := twoFibreProductSquare.{u, u, u + 1, u + 1} κW Q₁.fst

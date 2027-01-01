@@ -74,40 +74,41 @@ universe u
 namespace Stacks.AlgebraicGeometry.AffineBlowupLift
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens) (a : I.ideal U)
-  (B : Type u) [CommRing B] [Algebra (X.presheaf.obj (.op U.1)) B]
+  (B : Type u) [CommRing B] [Algebra (X.presheaf.obj (.op U.val)) B]
 
 /-- The standard affine chart of the blowup attached to `a`, as a morphism into the blowup: the
 standard open of the projective spectrum of the local Rees algebra, included into that spectrum
 and then into the blowup through the chart over `U`. -/
 public noncomputable def chartToBlowUp :
-    letI := (reesSituation I).sectionRingGradedRing U.1
-    letI := (reesSituation I).sectionRingGradingGradedRing U.1
-    (Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
-      (reesDegreeOne I U a).1).toScheme ⟶ blowUp I :=
-  letI := (reesSituation I).sectionRingGradedRing U.1
-  letI := (reesSituation I).sectionRingGradingGradedRing U.1
-  (Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
-      (reesDegreeOne I U a).1).ι ≫
+    letI := (reesSituation I).sectionRingGradedRing U.val
+    letI := (reesSituation I).sectionRingGradingGradedRing U.val
+    (Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
+      (reesDegreeOne I U a).val).toScheme ⟶ blowUp I :=
+  letI := (reesSituation I).sectionRingGradedRing U.val
+  letI := (reesSituation I).sectionRingGradingGradedRing U.val
+  (Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
+      (reesDegreeOne I U a).val).ι ≫
     Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U
 
 /-- The chart of the blowup at `a` lies over `U`: composing with the blowup morphism gives the
 structure morphism of the chart to `U`, followed by the inclusion of `U`. -/
 public theorem chartToBlowUp_blowUpToBase :
-    letI := (reesSituation I).sectionRingGradedRing U.1
-    letI := (reesSituation I).sectionRingGradingGradedRing U.1
+    letI := (reesSituation I).sectionRingGradedRing U.val
+    letI := (reesSituation I).sectionRingGradingGradedRing U.val
     chartToBlowUp I U a ≫ blowUpToBase I =
-      (Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
-          (reesDegreeOne I U a).1).ι ≫
-        Stacks.RelativeProj.Situation.projInclusionToOpen (reesSituation I) U.1 U.2 ≫ U.1.ι := by
-  let := (reesSituation I).sectionRingGradedRing U.1
-  let := (reesSituation I).sectionRingGradingGradedRing U.1
+      (Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
+          (reesDegreeOne I U a).val).ι ≫
+        Stacks.RelativeProj.Situation.projInclusionToOpen (reesSituation I) U.val U.property ≫
+            U.val.ι := by
+  let := (reesSituation I).sectionRingGradedRing U.val
+  let := (reesSituation I).sectionRingGradingGradedRing U.val
   simp only [chartToBlowUp, Category.assoc,
     (Stacks.RelativeProj.Situation.relativeProjChart_isPullback (reesSituation I) U).w]
 
-variable (hnzd : algebraMap (X.presheaf.obj (.op U.1)) B (a : X.presheaf.obj (.op U.1)) ∈
+variable (hnzd : algebraMap (X.presheaf.obj (.op U.val)) B (a : X.presheaf.obj (.op U.val)) ∈
     nonZeroDivisors B)
-  (hIB : (I.ideal U).map (algebraMap (X.presheaf.obj (.op U.1)) B) =
-    Ideal.span {algebraMap (X.presheaf.obj (.op U.1)) B (a : X.presheaf.obj (.op U.1))})
+  (hIB : (I.ideal U).map (algebraMap (X.presheaf.obj (.op U.val)) B) =
+    Ideal.span {algebraMap (X.presheaf.obj (.op U.val)) B (a : X.presheaf.obj (.op U.val))})
 
 include hnzd hIB
 
@@ -118,26 +119,26 @@ include hnzd hIB
 The ring map is the one supplied by the universal property of the affine blowup algebra
 `Γ(X, U)[I/a]`, and `Spec` of that algebra is the chart, by [Stacks, Tag 0804]. -/
 public noncomputable def toBlowUp : Spec (.of B) ⟶ blowUp I :=
-  letI := (reesSituation I).sectionRingGradedRing U.1
-  letI := (reesSituation I).sectionRingGradingGradedRing U.1
+  letI := (reesSituation I).sectionRingGradedRing U.val
+  letI := (reesSituation I).sectionRingGradingGradedRing U.val
   Spec.map (CommRingCat.ofHom (lift hnzd hIB
-      (Rₐ := Localization.Away (a : X.presheaf.obj (.op U.1)))).toRingHom) ≫
+      (Rₐ := Localization.Away (a : X.presheaf.obj (.op U.val)))).toRingHom) ≫
     (affineBlowupStandardOpenIso I U a).hom ≫ chartToBlowUp I U a
 
 /-- **The morphism into the blowup lies over `X`.** Its composite with the blowup morphism is the
 morphism `Spec B ⟶ U ⊆ X` determined by the `Γ(X, U)`-algebra structure of `B`. -/
 public theorem toBlowUp_blowUpToBase :
     toBlowUp I U a B hnzd hIB ≫ blowUpToBase I =
-      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (.op U.1)) B)) ≫
-        U.2.isoSpec.inv ≫ U.1.ι := by
-  let := (reesSituation I).sectionRingGradedRing U.1
-  let := (reesSituation I).sectionRingGradingGradedRing U.1
-  have hover := congrArg (fun t => t ≫ U.1.ι) (affineBlowupStandardOpenIso_over I U a)
+      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (.op U.val)) B)) ≫
+        U.property.isoSpec.inv ≫ U.val.ι := by
+  let := (reesSituation I).sectionRingGradedRing U.val
+  let := (reesSituation I).sectionRingGradingGradedRing U.val
+  have hover := congrArg (fun t => t ≫ U.val.ι) (affineBlowupStandardOpenIso_over I U a)
   simp only [Category.assoc] at hover
   simp only [toBlowUp, Category.assoc, chartToBlowUp_blowUpToBase]
   rw [hover, ← Category.assoc (Spec.map _), ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   congr 3
-  exact (lift hnzd hIB (Rₐ := Localization.Away (a : X.presheaf.obj (.op U.1)))).comp_algebraMap
+  exact (lift hnzd hIB (Rₐ := Localization.Away (a : X.presheaf.obj (.op U.val)))).comp_algebraMap
 
 end Stacks.AlgebraicGeometry.AffineBlowupLift
 

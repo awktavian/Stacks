@@ -327,9 +327,9 @@ theorem stageUpTo_eq_sSup_covered (S : LocallyGiven X) (hU : ∀ i : ι, U i ∈
 
 /-- **A stage is the union of the earlier stages and its own member.** -/
 theorem stageUpTo_eq_sup (α : ι) :
-    stageUpTo U α = U α ⊔ ⨆ β : Set.Iio α, stageUpTo U β.1 := by
+    stageUpTo U α = U α ⊔ ⨆ β : Set.Iio α, stageUpTo U β.val := by
   refine le_antisymm (iSup₂_le fun β hβ => ?_)
-    (sup_le (le_stageUpTo le_rfl) (iSup_le fun β => stageUpTo_monotone β.2.le))
+    (sup_le (le_stageUpTo le_rfl) (iSup_le fun β => stageUpTo_monotone β.property.le))
   rcases hβ.eq_or_lt with rfl | hlt
   · exact le_sup_left
   · exact le_sup_of_le_right ((le_stageUpTo le_rfl).trans (le_iSup_of_le ⟨β, hlt⟩ le_rfl))
@@ -353,10 +353,10 @@ theorem nonempty_solutionOver_iSup_of_wellOrdered_family (S : LocallyGiven X)
     induction α using WellFoundedLT.induction with
     | ind α ih =>
       obtain ⟨B⟩ := nonempty_solutionOver_iSup_of_wellOrdered S hinter hExt
-        (fun β : Set.Iio α => stageUpTo U β.1) (fun _ _ h => stageUpTo_monotone h)
-        (fun β => stageUpTo_eq_sSup_covered S hU β.1) (fun β => (ih β.1 β.2).some)
-      have hM := iSup_eq_sSup_covered S (fun β : Set.Iio α => stageUpTo U β.1)
-        (fun β => stageUpTo_eq_sSup_covered S hU β.1)
+        (fun β : Set.Iio α => stageUpTo U β.val) (fun _ _ h => stageUpTo_monotone h)
+        (fun β => stageUpTo_eq_sSup_covered S hU β.val) (fun β => (ih β.val β.property).some)
+      have hM := iSup_eq_sSup_covered S (fun β : Set.Iio α => stageUpTo U β.val)
+        (fun β => stageUpTo_eq_sSup_covered S hU β.val)
       rw [stageUpTo_eq_sup]
       exact gluesAlongTwoOpens_unconditional S (U α) (hU α) _ hM
         (inf_eq_sSup_covered S hinter (hU α) hM) hinter hExt (selfSolutionOver S (U α) (hU α)) B
@@ -387,10 +387,10 @@ theorem nonempty_solutionOver_of_eq_sSup_covered (S : LocallyGiven X)
   have := hwf
   obtain ⟨B⟩ := nonempty_solutionOver_iSup_of_wellOrdered_family S hinter hExt
     (fun i : CollectionIndex {W | W ∈ S.opens ∧ W ≤ O} =>
-      (show ↥{W | W ∈ S.opens ∧ W ≤ O} from i).1)
-    fun i => (show ↥{W | W ∈ S.opens ∧ W ≤ O} from i).2.1
+      (show ↥{W | W ∈ S.opens ∧ W ≤ O} from i).val)
+    fun i => (show ↥{W | W ∈ S.opens ∧ W ≤ O} from i).property.1
   have h : (⨆ i : CollectionIndex {W | W ∈ S.opens ∧ W ≤ O},
-      (show ↥{W | W ∈ S.opens ∧ W ≤ O} from i).1) = O :=
+      (show ↥{W | W ∈ S.opens ∧ W ≤ O} from i).val) = O :=
     (sSup_eq_iSup' {W | W ∈ S.opens ∧ W ≤ O}).symm.trans hO.symm
   rw [h] at B
   exact ⟨B⟩

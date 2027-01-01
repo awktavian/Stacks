@@ -35,6 +35,15 @@ point over `z` on which the functor is the kernel functor of a matrix.
 * [Stacks Project, Tag 08FU](https://stacks.math.columbia.edu/tag/08FU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -45,9 +54,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] etaleModulePullback_additive
 
@@ -68,7 +74,7 @@ include hK e in
 /-- **A K-flat representative of a pseudo-coherent object is a `(-2)`-pseudo-coherent complex**
 (Stacks 08FU, part (2)). -/
 theorem isPseudoCoherentComplexFrom_representative :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentComplexFrom P₀ (-2) := by
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentComplexFrom P₀ (-2) := by
   obtain ⟨K', hK', ⟨e'⟩⟩ := hK
   exact RingedSite.isPseudoCoherentComplexFrom_of_iso_general _ K (-2) ⟨K', hK' (-2), ⟨e'⟩⟩ P₀ e
 
@@ -80,11 +86,11 @@ lies in the image of an étale morphism `p : c ⟶ Z` whose composite to `X` fac
 pullback of `P₀`. -/
 theorem exists_etale_chart_data (Z : SchemesOver X)
     (z : (BigFppfOver.toScheme B S hS).obj Z.left) :
-    ∃ (c : BigFppfOver B S hS) (p : c ⟶ Z.left) (V : SmallEtale B S hS X.1) (a : c ⟶ V.1.left)
-      (P : CochainComplex (toposModules B S hS ((schemeSpaceFunctor B S hS).obj V.1.left)) ℤ)
+    ∃ (c : BigFppfOver B S hS) (p : c ⟶ Z.left) (V : SmallEtale B S hS X.obj) (a : c ⟶ V.obj.left)
+      (P : CochainComplex (toposModules B S hS ((schemeSpaceFunctor B S hS).obj V.obj.left)) ℤ)
       (_ : IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS ((schemeSpaceFunctor B S hS).obj V.1.left).1
-          ((schemeSpaceFunctor B S hS).obj V.1.left).2).O) P)
+        (smallEtaleRingedSite B S hS ((schemeSpaceFunctor B S hS).obj V.obj.left).obj
+          ((schemeSpaceFunctor B S hS).obj V.obj.left).property).O) P)
       (γ : P ⟶ (((toposModulePullbackData B S hS).pull (chartMorphism V)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P₀),
       (∀ j : ℤ, -2 < j → IsIso (HomologicalComplex.homologyMap γ j)) ∧
@@ -97,25 +103,26 @@ theorem exists_etale_chart_data (Z : SchemesOver X)
     let := B.hasPullbacks_schemes
     infer_instance
   let T := BigFppfOver.toScheme B S hS
-  obtain ⟨U₀, f₀, hsurj, het⟩ := X.2.exists_atlas
-  let V₀ : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk f₀, het⟩
+  obtain ⟨U₀, f₀, hsurj, het⟩ := X.property.exists_atlas
+  let V₀ : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk f₀, het⟩
   obtain ⟨Sv, hSv, hdata⟩ := isPseudoCoherentComplexFrom_representative P₀ hK e V₀
-  let g : yoneda.obj Z.left ⟶ X.1 := Z.hom.hom
+  let g : yoneda.obj Z.left ⟶ X.obj := Z.hom.hom
   let sndW := het.rep.snd g
   let fstW := het.rep.fst' g
   have sqW : IsPullback (yoneda.map fstW) (yoneda.map sndW) f₀ g := het.rep.isPullback' g
   have hsW : Surjective (T.map sndW) := hsurj.property g _ _ sqW
   have heW : Etale (T.map sndW) := het.property g _ _ sqW
   obtain ⟨w, hw⟩ := hsW.surj z
-  obtain ⟨Q, φ, hφ, -, hu⟩ := SmallEtale.exists_affine_mem_range_of_mem_topology B S hS X.1
+  obtain ⟨Q, φ, hφ, -, hu⟩ := SmallEtale.exists_affine_mem_range_of_mem_topology B S hS X.obj
     (T := Sieve.generate Sv) hSv ((T.map fstW).base w)
   obtain ⟨V, h, s, hs, hhs⟩ := hφ
   obtain ⟨P, hP, α, hiso, hepi⟩ := hdata s hs
   obtain ⟨P', hP', γ, hγ, hγ'⟩ := exists_chartApproximation P₀ (-2) V P hP α hiso hepi
-  let P'' : CochainComplex (toposModules B S hS ((schemeSpaceFunctor B S hS).obj V.1.left)) ℤ := P'
+  let P'' : CochainComplex (toposModules B S hS
+      ((schemeSpaceFunctor B S hS).obj V.obj.left)) ℤ := P'
   have hP'' : IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS ((schemeSpaceFunctor B S hS).obj V.1.left).1
-        ((schemeSpaceFunctor B S hS).obj V.1.left).2).O) P'' := hP'
+      (smallEtaleRingedSite B S hS ((schemeSpaceFunctor B S hS).obj V.obj.left).obj
+        ((schemeSpaceFunctor B S hS).obj V.obj.left).property).O) P'' := hP'
   have : (modulePullback B S hS (chartToSpace B S hS X V)).Additive :=
     toposModulePullbackData_additive (chartToSpace B S hS X V)
   let c := (NatIso.mapHomologicalComplex (modulePullbackIsoEtaleModulePullback B S hS
@@ -127,8 +134,8 @@ theorem exists_etale_chart_data (Z : SchemesOver X)
   have hγ₂ : Epi (HomologicalComplex.homologyMap γ'' (-2)) :=
     RingedSite.epi_homologyMap_comp_iso _ c (-2) hγ'
   clear_value P'' γ''
-  let sV : V.1.left ⟶ U₀ := (SmallEtale.toOver B S hS X.1).map s
-  have hsV : Etale (T.map sV) := etale_of_etale_charts B S hS V.1.hom f₀ V.2 het sV
+  let sV : V.obj.left ⟶ U₀ := (SmallEtale.toOver B S hS X.obj).map s
+  have hsV : Etale (T.map sV) := etale_of_etale_charts B S hS V.obj.hom f₀ V.property het sV
     (CostructuredArrow.w s.hom)
   let pr1 := pullback.fst fstW sV
   let pr2 := pullback.snd fstW sV
@@ -138,25 +145,25 @@ theorem exists_etale_chart_data (Z : SchemesOver X)
     AlgebraicGeometry.Etale.etale_isStableUnderBaseChange.of_isPullback hsq.flip hsV
   -- a point of the fibre product over `z`
   obtain ⟨y, hy⟩ := hu
-  have hyu : (T.map sV).base ((T.map ((SmallEtale.toOver B S hS X.1).map h)).base y) =
+  have hyu : (T.map sV).base ((T.map ((SmallEtale.toOver B S hS X.obj).map h)).base y) =
       (T.map fstW).base w := by
     rw [← hy, ← hhs, Functor.map_comp, Functor.map_comp, Scheme.Hom.comp_base, TopCat.comp_app]
   obtain ⟨x, hx1, hx2⟩ := Scheme.Pullback.exists_preimage_pullback w
-    ((T.map ((SmallEtale.toOver B S hS X.1).map h)).base y) hyu.symm
+    ((T.map ((SmallEtale.toOver B S hS X.obj).map h)).base y) hyu.symm
   let x' := (PreservesPullback.iso T fstW sV).inv.base x
   have hx' : (T.map pr1).base x' = w := by
-    show (T.map pr1).base ((PreservesPullback.iso T fstW sV).inv.base x) = w
+    change (T.map pr1).base ((PreservesPullback.iso T fstW sV).inv.base x) = w
     rw [← Scheme.Hom.comp_apply, PreservesPullback.iso_inv_fst, hx1]
   -- the local model on the fibre product
   have hcomm : (schemeSpaceFunctor B S hS).map (pr1 ≫ sndW) ≫ Z.hom =
       (schemeSpaceFunctor B S hS).map pr2 ≫ chartMorphism V := by
     refine ObjectProperty.hom_ext _ ?_
-    show yoneda.map (pr1 ≫ sndW) ≫ g = yoneda.map pr2 ≫ V.1.hom
+    change yoneda.map (pr1 ≫ sndW) ≫ g = yoneda.map pr2 ≫ V.obj.hom
     calc yoneda.map (pr1 ≫ sndW) ≫ g = yoneda.map pr1 ≫ yoneda.map fstW ≫ f₀ := by
           rw [sqW.w, Functor.map_comp, Category.assoc]
       _ = yoneda.map (pr2 ≫ sV) ≫ f₀ := by
           rw [← pullback.condition, Functor.map_comp, Category.assoc]
-      _ = yoneda.map pr2 ≫ V.1.hom := by
+      _ = yoneda.map pr2 ≫ V.obj.hom := by
           rw [Functor.map_comp, Category.assoc]
           exact congrArg (fun k => yoneda.map pr2 ≫ k) (CostructuredArrow.w s.hom)
   refine ⟨_, pr1 ≫ sndW, V, pr2, P'', hP'', γ'', hγ₁, hγ₂, ?_, ⟨x', ?_⟩, hcomm⟩
@@ -182,7 +189,7 @@ theorem exists_etale_neighbourhood_representedOverLift (Z : SchemesOver X)
   obtain ⟨W', w', haff, hlfp, ⟨eW⟩⟩ := exists_matKerFunctor_iso d N
   have hk : (precompTest Z (t ≫ p)).hom =
       (schemeSpaceFunctor B S hS).map (t ≫ a) ≫ chartMorphism V := by
-    show (schemeSpaceFunctor B S hS).map (t ≫ p) ≫ Z.hom = _
+    change (schemeSpaceFunctor B S hS).map (t ≫ p) ≫ Z.hom = _
     rw [Functor.map_comp, Category.assoc, hcomm, ← Category.assoc, ← Functor.map_comp]
   refine ⟨d, t ≫ p, ?_, ⟨y', ?_⟩, W', w', haff, hlfp, ⟨eW ≪≫ eN.symm ≪≫
     eqToIso (congrArg (fun k => (CostructuredArrow.map k).op ⋙

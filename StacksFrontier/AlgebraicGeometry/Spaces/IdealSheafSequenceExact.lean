@@ -133,6 +133,8 @@ spelling of `AlgebraicGeometry.Space.Modules`, and then passed by hand, and
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB), the defining ideal
   sheaf.
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -176,13 +178,13 @@ def isLimit_kernelFork_of_mono_fac {A B K E F : C} (f : A ⟶ B) (g : B ⟶ K) (
     intro T u hu
     rw [Category.assoc, ← hgm, ← Category.assoc, hu, zero_comp]
   have hfac : ∀ {T : C} (u : T ⟶ B) (hu : u ≫ g = 0),
-      (KernelFork.IsLimit.lift' hker (u ≫ b) (hcond u hu)).1 ≫ f = u := by
+      (KernelFork.IsLimit.lift' hker (u ≫ b) (hcond u hu)).val ≫ f = u := by
     intro T u hu
     refine (cancel_mono b).mp ?_
     rw [Category.assoc, hfb]
-    exact (KernelFork.IsLimit.lift' hker (u ≫ b) (hcond u hu)).2
+    exact (KernelFork.IsLimit.lift' hker (u ≫ b) (hcond u hu)).property
   exact KernelFork.IsLimit.ofι f w
-    (fun u hu ↦ (KernelFork.IsLimit.lift' hker (u ≫ b) (hcond u hu)).1)
+    (fun u hu ↦ (KernelFork.IsLimit.lift' hker (u ≫ b) (hcond u hu)).val)
     (fun u hu ↦ hfac u hu)
     (fun u hu mm hmm ↦ (cancel_mono f).mp (hmm.trans (hfac u hu).symm))
 
@@ -324,27 +326,27 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The inclusion of a defining ideal sheaf into the structure sheaf is a monomorphism, at the
 spelling of `AlgebraicGeometry.Space.Modules`. -/
 theorem mono_definingIdealSheaf_ι (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) : Mono (definingIdealSheaf B S hS X Z).ι := inferInstance
+    (Z : ClosedSubspaces B S hS X.obj) : Mono (definingIdealSheaf B S hS X Z).ι := inferInstance
 
 /-! ### The ideal-sheaf sequence of a chain of closed subspaces -/
 
 section Chain
 
-variable {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.1) (hZY : Z.1 ≤ Y.1)
-    (W : ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1)
-    (p : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (hsq : subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W ≫
+variable {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.obj) (hZY : Z.val ≤ Y.val)
+    (W : ClosedSubspaces B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj)
+    (p : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (hsq : subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W ≫
         subspaceInclusion B S hS X Y =
       p ≫ subspaceInclusion B S hS X Z)
 
 /-- The direct image of the inclusion of a defining ideal sheaf is a monomorphism. -/
 private theorem mono_pushforward_ι :
     Mono ((modulePushforward B S hS (subspaceInclusion B S hS X Y)).map
-      (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W).ι) :=
+      (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W).ι) :=
   mono_modulePushforward_map B S hS (subspaceInclusion B S hS X Y)
-    (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W).ι
-    (mono_definingIdealSheaf_ι B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W)
+    (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W).ι
+    (mono_definingIdealSheaf_ι B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W)
 
 /-- The transpose of the map `j^*𝓘_Z ⟶ 𝓘_W`, pushed to `𝒪_Y`, is the inclusion of `𝓘_Z`
 followed by the structure projection. -/
@@ -352,7 +354,7 @@ private theorem homEquiv_idealSheafMap_fac :
     (modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Y)).homEquiv _ _
         (idealSheafMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq) ≫
       (modulePushforward B S hS (subspaceInclusion B S hS X Y)).map
-        (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W).ι =
+        (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W).ι =
     (definingIdealSheaf B S hS X Z).ι ≫ structureProjection B S hS X Y :=
   (homEquiv_idealSheafMap_comp_pushforward_ι B S hS W Z
         (subspaceInclusion B S hS X Y) p hsq).trans
@@ -383,7 +385,7 @@ theorem idealSheafMap_comp_homEquiv_idealSheafMap_eq_zero :
     ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Y)).homEquiv _ _
       (idealSheafMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq))
     ((modulePushforward B S hS (subspaceInclusion B S hS X Y)).map
-      (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W).ι)
+      (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W).ι)
     (mono_pushforward_ι B S hS Y W)
     (homEquiv_idealSheafMap_fac B S hS Y Z W p hsq)
 
@@ -395,7 +397,7 @@ theorem exact_idealSheafShortComplex :
       ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Y)).homEquiv _ _
         (idealSheafMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq))
       (idealSheafMap_comp_homEquiv_idealSheafMap_eq_zero B S hS Y Z hZY W p hsq) :
-    ShortComplex (Modules.{u, u} B S hS X.1 X.2)).Exact :=
+    ShortComplex (Modules.{u, u} B S hS X.obj X.property)).Exact :=
   exact_of_isLimit_kernelFork B S hS _
     (isLimit_kernelFork_of_natIsoId (modulePullbackIdIso B S hS X)
     (definingIdealSheaf B S hS X Y).ι (structureProjection B S hS X Y)
@@ -414,7 +416,7 @@ theorem exact_idealSheafShortComplex :
     ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Y)).homEquiv _ _
       (idealSheafMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq))
     ((modulePushforward B S hS (subspaceInclusion B S hS X Y)).map
-      (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W).ι)
+      (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W).ι)
     (mono_pushforward_ι B S hS Y W)
     (homEquiv_idealSheafMap_fac B S hS Y Z W p hsq)
     (idealSheafMap_comp_homEquiv_idealSheafMap_eq_zero B S hS Y Z hZY W p hsq))
@@ -430,11 +432,11 @@ theorem epi_homEquiv_idealSheafMap
   epi_homEquiv_of_epi (modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Y))
     (idealSheafMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq)
     (epi_modulePullbackAdjunction_unit_of_essImage_of_annihilated B S hS
-      (subspaceInclusion B S hS X Y) Y.2.2
+      (subspaceInclusion B S hS X Y) Y.property.2
       (fun M hM ↦ essImage_modulePushforward_of_annihilatedByKerIdeal B S hS
-        (subspaceInclusion B S hS X Y) Y.2.2 M hM)
+        (subspaceInclusion B S hS X Y) Y.property.2 M hM)
       (definingIdealSheaf B S hS X Z).toSheafOfModules)
-    (epi_modulePushforward_map B S hS (subspaceInclusion B S hS X Y) Y.2.2
+    (epi_modulePushforward_map B S hS (subspaceInclusion B S hS X Y) Y.property.2
       (idealSheafMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq) hepi)
 
 /-- The left-hand square of comparison isomorphisms between the conormal sequence of the chain
@@ -450,7 +452,7 @@ theorem conormalSequence_comparison_square₁₂ :
           ((modulePullback B S hS (𝟙 X)).obj
             (definingIdealSheaf B S hS X Y).toSheafOfModules)) ≫
       (modulePullback B S hS (subspaceInclusion B S hS
-          (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W)).map
+          (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W)).map
         ((modulePullback B S hS (subspaceInclusion B S hS X Y)).map
           (idealSheafMap B S hS Z Y (𝟙 X) (ObjectProperty.homMk (Subfunctor.homOfLe hZY))
             (subspaceInclusion_homOfLe_square B S hS Y Z hZY))) =
@@ -479,7 +481,7 @@ theorem conormalSequence_comparison_square₂₃ :
     (conormalPullbackCompIso B S hS W Z (subspaceInclusion B S hS X Y) p hsq).hom.app
           (definingIdealSheaf B S hS X Z).toSheafOfModules ≫
         (modulePullback B S hS (subspaceInclusion B S hS
-            (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W)).map
+            (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W)).map
           (idealSheafMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq) =
       conormalMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq ≫ 𝟙 _ :=
   (conormalMap_eq B S hS W Z (subspaceInclusion B S hS X Y) p hsq).symm.trans
@@ -510,11 +512,11 @@ theorem conormalMap_comp_conormalMap_eq_zero_chain :
           (subspaceInclusion_homOfLe_square B S hS Y Z hZY)) ≫
       conormalMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq = 0 := by
   have houter : subspaceInclusion B S hS
-          (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W ≫
+          (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W ≫
         subspaceInclusion B S hS X Y ≫ 𝟙 X =
       (p ≫ (ObjectProperty.homMk (Subfunctor.homOfLe hZY) :
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-              (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))) ≫
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+              (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))) ≫
         subspaceInclusion B S hS X Y := by
     rw [← Category.assoc, hsq, Category.assoc,
       subspaceInclusion_homOfLe_square B S hS Y Z hZY, Category.assoc]
@@ -524,7 +526,7 @@ theorem conormalMap_comp_conormalMap_eq_zero_chain :
   have hvanish := conormalMap_eq_zero_of_factorization B S hS W Y
     (subspaceInclusion B S hS X Y ≫ 𝟙 X)
     (p ≫ ObjectProperty.homMk (Subfunctor.homOfLe hZY)) houter
-    (𝟙 (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+    (𝟙 (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
     (by rw [Category.id_comp, Category.comp_id])
   exact (Preadditive.IsIso.comp_left_eq_zero _ _).mp (hcomp.symm.trans hvanish)
 
@@ -534,7 +536,7 @@ end Chain
 
 section Preimage
 
-variable {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.1) (hZY : Z.1 ≤ Y.1)
+variable {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.obj) (hZY : Z.val ≤ Y.val)
 
 /-- **The sequence of defining ideal sheaves of the chain, pulled back to the inverse image, is
 exact in the middle.**  The sequence `(𝟙 X)^*𝓘_Y ⟶ 𝓘_Z ⟶ j_*𝓘_W` of
@@ -565,18 +567,18 @@ theorem exact_map_idealSheafSequence :
               (preimageProjection B S hS (subspaceInclusion B S hS X Y) Z)
               (conormalEtaleRestrictionSquare B S hS (subspaceInclusion B S hS X Y) Z)))))
       (modulePullback B S hS (subspaceInclusion B S hS
-        (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+        (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
         (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z)))
       (preservesZeroMorphisms_modulePullback B S hS (subspaceInclusion B S hS
-        (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+        (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
         (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z)))).Exact :=
   have hiso3 := isIso_modulePullbackAdjunction_counit B S hS
-    (subspaceInclusion B S hS X Y) Y.2.2
-    (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+    (subspaceInclusion B S hS X Y) Y.property.2
+    (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
       (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z)).toSheafOfModules
   have _ := hiso3
   exact_map_modulePullback B S hS
-    (subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+    (subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
       (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z)) _
     (exact_mk_of_exact_map B S hS (subspaceInclusion B S hS X Y) _
       (exact_idealSheafShortComplex B S hS Y Z hZY
@@ -589,7 +591,7 @@ theorem exact_map_idealSheafSequence :
         (conormalEtaleRestrictionSquare B S hS (subspaceInclusion B S hS X Y) Z)
         (epi_idealSheafMap B S hS (subspaceInclusion B S hS X Y) Z))
       (asIso ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Y)).counit.app
-        (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+        (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
           (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z)).toSheafOfModules)) _
       (map_homEquiv_comp_counit
         (modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Y))
@@ -607,13 +609,13 @@ to unfold. -/
 theorem exact_mk_map_idealSheafSequence :
     (ShortComplex.mk
       ((modulePullback B S hS (subspaceInclusion B S hS
-            (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+            (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
             (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z))).map
         ((modulePullback B S hS (subspaceInclusion B S hS X Y)).map
           (idealSheafMap B S hS Z Y (𝟙 X) (ObjectProperty.homMk (Subfunctor.homOfLe hZY))
             (subspaceInclusion_homOfLe_square B S hS Y Z hZY))))
       ((modulePullback B S hS (subspaceInclusion B S hS
-            (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+            (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
             (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z))).map
         (idealSheafMap B S hS (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z) Z
           (subspaceInclusion B S hS X Y)
@@ -621,10 +623,10 @@ theorem exact_mk_map_idealSheafSequence :
           (conormalEtaleRestrictionSquare B S hS (subspaceInclusion B S hS X Y) Z)))
       (map_comp_eq_zero
         (modulePullback B S hS (subspaceInclusion B S hS
-          (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+          (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
           (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z)))
         (preservesZeroMorphisms_modulePullback B S hS (subspaceInclusion B S hS
-          (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+          (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
           (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z))) _ _
         (comp_eq_zero_of_map_of_fac (modulePullback B S hS (subspaceInclusion B S hS X Y))
           (preservesZeroMorphisms_modulePullback B S hS (subspaceInclusion B S hS X Y)) _ _
@@ -676,10 +678,10 @@ clause-one instance; the implementation notes record why. -/
 theorem exact_conormalShortComplex :
     (ShortComplex.mk
       ((@modulePullback B S hS
-          (⟨(preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z).1.toFunctor,
-              (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z).2.1⟩ :
+          (⟨(preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z).val.toFunctor,
+              (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z).property.1⟩ :
             AlgebraicSpaces B S hS)
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)
           (preimageProjection B S hS (subspaceInclusion B S hS X Y) Z)).map
         (conormalMap B S hS Z Y (𝟙 X) (ObjectProperty.homMk (Subfunctor.homOfLe hZY))
           (subspaceInclusion_homOfLe_square B S hS Y Z hZY)))

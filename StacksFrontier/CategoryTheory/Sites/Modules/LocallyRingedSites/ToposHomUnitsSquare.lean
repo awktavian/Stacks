@@ -20,7 +20,7 @@ Stacks 04HA calls a morphism `f : X ⟶ Y` of ringed topoi *locally ringed* when
 of units subsheaves is cartesian.  By Stacks 04KR the inverse image of the units subsheaf of
 `Y` is the units subsheaf of the inverse-image structure sheaf `f⁻¹O_Y`, so that square is the
 units square of the morphism `f⁻¹O_Y ⟶ O_X` of sheaves of commutative rings on the site of
-`X`, and `AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_family` applies to it.
+`X`, and `AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_family` applies to it.
 
 ## Main definitions
 
@@ -49,7 +49,7 @@ a morphism of algebraic spaces is one, a morphism of algebraic spaces not pullin
 of the target back to étale charts of the source — so the argument is run here directly on
 `AlgebraicGeometry.RingedToposHom`.  It is the same argument: the three inputs it uses,
 `AlgebraicGeometry.inverseImageUnitsIso`,
-`AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_family` and the identification of
+`AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_family` and the identification of
 `AlgebraicGeometry.RingedToposHom.fSharpSet` with the forgetful image of
 `AlgebraicGeometry.RingedToposHom.fSharpInverseImage`, are all available at this generality.
 
@@ -72,7 +72,7 @@ universe t w v u v' u'
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -84,8 +84,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
 /-- **Stacks 04KR for a morphism of ringed topoi.** The comparison of the inverse image of the
 units subsheaf of the target with the units subsheaf of the inverse-image structure sheaf. -/
 noncomputable abbrev unitsComparison :
-    f.toToposHom.inverseImage.obj (RingedTopos.units Y) ≅
-      RingedTopos.units (inverseImageRingedTopos X.C X.J Y f.toToposHom) :=
+    f.toToposHom.inverseImage.obj (RingedSite.units Y) ≅
+      RingedSite.units (inverseImageRingedTopos X.C X.J Y f.toToposHom) :=
   inverseImageUnitsIso X.J Y f.toToposHom
 
 omit [X.J.HasSheafCompose (forget CommRingCat.{w})]
@@ -93,8 +93,8 @@ omit [X.J.HasSheafCompose (forget CommRingCat.{w})]
 /-- The comparison of units subsheaves is compatible with the two inclusions into the structure
 sheaves. -/
 theorem unitsComparison_inv_comp :
-    f.unitsComparison.inv ≫ f.toToposHom.inverseImage.map (RingedTopos.unitsι Y) =
-      RingedTopos.unitsι (inverseImageRingedTopos X.C X.J Y f.toToposHom) := by
+    f.unitsComparison.inv ≫ f.toToposHom.inverseImage.map (RingedSite.unitsι Y) =
+      RingedSite.unitsι (inverseImageRingedTopos X.C X.J Y f.toToposHom) := by
   refine (Iso.inv_comp_eq _).2 ?_
   exact ((inverseImageUnitsIso_hom_comp_unitsι X.J Y f.toToposHom).trans
     (Category.comp_id _)).symm
@@ -110,19 +110,19 @@ left exact functors to sets which detects isomorphisms.**
 
 By Stacks 04KR the units square of `f` is the units square of the morphism `f⁻¹O_Y ⟶ O_X` of
 sheaves of commutative rings on the site of `X`, and
-`AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_family` makes the latter cartesian.
+`AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_family` makes the latter cartesian.
 For the family of stalk functors at a conservative family of points of the site of `X`, the
 hypothesis is that each induced map of stalk rings reflects units, which for locally ringed
 structure sheaves is condition (3) of Stacks 04H9. -/
 theorem isLocallyRinged_of_reflectsUnitsObj {ι : Type*}
     (P : ι → Sheaf X.J (Type w) ⥤ Type t) (hP : ∀ i, PreservesFiniteLimits (P i))
-    [HasPullback (RingedTopos.unitsιOf X.O)
-      (RingedTopos.forgetRingMap f.fSharpInverseImage)]
+    [HasPullback (RingedSite.unitsιOf X.O)
+      (RingedSite.forgetRingMap f.fSharpInverseImage)]
     (hcons : ∀ {F G : Sheaf X.J (Type w)} (ψ : F ⟶ G), (∀ i, IsIso ((P i).map ψ)) → IsIso ψ)
-    (h : ∀ i, RingedTopos.ReflectsUnitsObj (P i) f.fSharpInverseImage) :
+    (h : ∀ i, RingedSite.ReflectsUnitsObj (P i) f.fSharpInverseImage) :
     f.IsLocallyRinged := by
-  have hsq := RingedTopos.isPullback_unitsSquare_of_family f.fSharpInverseImage P hP hcons h
-  refine ⟨f.unitsComparison.hom ≫ RingedTopos.unitsMapOf f.fSharpInverseImage, ?_⟩
+  have hsq := RingedSite.isPullback_unitsSquare_of_family f.fSharpInverseImage P hP hcons h
+  refine ⟨f.unitsComparison.hom ≫ RingedSite.unitsMapOf f.fSharpInverseImage, ?_⟩
   refine hsq.of_iso f.unitsComparison.symm (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
   · exact (Category.comp_id _).trans (Iso.inv_hom_id_assoc _ _).symm
   · exact (Category.comp_id _).trans (unitsComparison_inv_comp f).symm
@@ -135,7 +135,7 @@ structure sheaves is locally ringed.**
 
 Given `q : O_X ⟶ O'` on the site of `X`, reflection of units at each `P i` for the composite
 `f⁻¹O_Y ⟶ O_X ⟶ O'` already forces reflection for `f⁻¹O_Y ⟶ O_X`
-(`AlgebraicGeometry.RingedTopos.reflectsUnitsObj_of_comp`), so the units square of `f` is
+(`AlgebraicGeometry.RingedSite.reflectsUnitsObj_of_comp`), so the units square of `f` is
 cartesian by `AlgebraicGeometry.RingedToposHom.isLocallyRinged_of_reflectsUnitsObj`.
 
 This is the shape the [Stacks, Tag 05ZT] route needs, where `O_X` is a sheaf of rings `𝒜` that
@@ -150,36 +150,36 @@ locally ringed site, not in this step. -/
 theorem isLocallyRinged_of_reflectsUnitsObj_comp {O' : Sheaf X.J CommRingCat.{w}}
     (q : X.O ⟶ O') {ι : Type*} (P : ι → Sheaf X.J (Type w) ⥤ Type t)
     (hP : ∀ i, PreservesFiniteLimits (P i))
-    [HasPullback (RingedTopos.unitsιOf X.O)
-      (RingedTopos.forgetRingMap f.fSharpInverseImage)]
+    [HasPullback (RingedSite.unitsιOf X.O)
+      (RingedSite.forgetRingMap f.fSharpInverseImage)]
     (hcons : ∀ {F G : Sheaf X.J (Type w)} (ψ : F ⟶ G), (∀ i, IsIso ((P i).map ψ)) → IsIso ψ)
-    (h : ∀ i, RingedTopos.ReflectsUnitsObj (P i) (f.fSharpInverseImage ≫ q)) :
+    (h : ∀ i, RingedSite.ReflectsUnitsObj (P i) (f.fSharpInverseImage ≫ q)) :
     f.IsLocallyRinged :=
   f.isLocallyRinged_of_reflectsUnitsObj P hP hcons fun i ↦
-    RingedTopos.reflectsUnitsObj_of_comp (P i) f.fSharpInverseImage q (h i)
+    RingedSite.reflectsUnitsObj_of_comp (P i) f.fSharpInverseImage q (h i)
 
 /-- **The units square of a locally ringed morphism of ringed topoi, read on one site.** By
 Stacks 04KR the cartesian square of Stacks 04HA is the units square of the morphism
 `f⁻¹O_Y ⟶ O_X` of sheaves of commutative rings on the site of `X`. -/
 theorem isPullback_unitsSquare_of_isLocallyRinged (hf : f.IsLocallyRinged) :
-    IsPullback (RingedTopos.unitsMapOf f.fSharpInverseImage)
-      (RingedTopos.unitsιOf ((inverseImageCommRingFunctor f.toToposHom).obj Y.O))
-      (RingedTopos.unitsιOf X.O) (RingedTopos.forgetRingMap f.fSharpInverseImage) := by
+    IsPullback (RingedSite.unitsMapOf f.fSharpInverseImage)
+      (RingedSite.unitsιOf ((inverseImageCommRingFunctor f.toToposHom).obj Y.O))
+      (RingedSite.unitsιOf X.O) (RingedSite.forgetRingMap f.fSharpInverseImage) := by
   obtain ⟨t, ht⟩ := hf
   have hcomp : f.unitsComparison.hom ≫
-      RingedTopos.unitsιOf ((inverseImageCommRingFunctor f.toToposHom).obj Y.O) =
-      f.toToposHom.inverseImage.map (RingedTopos.unitsι Y) :=
+      RingedSite.unitsιOf ((inverseImageCommRingFunctor f.toToposHom).obj Y.O) =
+      f.toToposHom.inverseImage.map (RingedSite.unitsι Y) :=
     ((Iso.inv_comp_eq f.unitsComparison).1 (unitsComparison_inv_comp f)).symm
-  have hbot : f.toToposHom.inverseImage.map (RingedTopos.unitsι Y) ≫ f.fSharpSet =
-      f.toToposHom.inverseImage.map (RingedTopos.unitsι Y) ≫
-        RingedTopos.forgetRingMap f.fSharpInverseImage :=
-    congrArg (fun k ↦ f.toToposHom.inverseImage.map (RingedTopos.unitsι Y) ≫ k)
+  have hbot : f.toToposHom.inverseImage.map (RingedSite.unitsι Y) ≫ f.fSharpSet =
+      f.toToposHom.inverseImage.map (RingedSite.unitsι Y) ≫
+        RingedSite.forgetRingMap f.fSharpInverseImage :=
+    congrArg (fun k ↦ f.toToposHom.inverseImage.map (RingedSite.unitsι Y) ≫ k)
       (forgetRing_map_fSharpInverseImage_eq_fSharpSet f).symm
-  have hmono : Mono (RingedTopos.unitsιOf X.O) :=
-    RingedTopos.unitsι_mono (RingedTopos.ofStructureSheaf X.J X.O)
-  have htop : t = f.unitsComparison.hom ≫ RingedTopos.unitsMapOf f.fSharpInverseImage := by
-    refine (cancel_mono (RingedTopos.unitsιOf X.O)).1 ?_
-    rw [Category.assoc, RingedTopos.unitsMapOf_comp_unitsιOf, ← Category.assoc, hcomp]
+  have hmono : Mono (RingedSite.unitsιOf X.O) :=
+    RingedSite.unitsSheafι_mono (RingedSite.ofStructureSheaf X.J X.O)
+  have htop : t = f.unitsComparison.hom ≫ RingedSite.unitsMapOf f.fSharpInverseImage := by
+    refine (cancel_mono (RingedSite.unitsιOf X.O)).1 ?_
+    rw [Category.assoc, RingedSite.unitsMapOf_comp_unitsιOf, ← Category.assoc, hcomp]
     exact ht.w.trans hbot
   refine ht.of_iso f.unitsComparison (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
   · exact (Category.comp_id _).trans htop
@@ -193,8 +193,8 @@ locally ringed, then every left exact functor to sets reflects units for the ind
 `f⁻¹O_Y ⟶ O_X`; at a stalk functor this is locality of the induced map of stalk rings. -/
 theorem reflectsUnitsObj_of_isLocallyRinged (hf : f.IsLocallyRinged)
     (P : Sheaf X.J (Type w) ⥤ Type t) [PreservesFiniteLimits P] :
-    RingedTopos.ReflectsUnitsObj P f.fSharpInverseImage :=
-  RingedTopos.reflectsUnitsObj_of_isPullback P f.fSharpInverseImage
+    RingedSite.ReflectsUnitsObj P f.fSharpInverseImage :=
+  RingedSite.reflectsUnitsObj_of_isPullback P f.fSharpInverseImage
     (f.isPullback_unitsSquare_of_isLocallyRinged hf)
 
 end AlgebraicGeometry.RingedToposHom

@@ -75,7 +75,7 @@ the unique morphism `(f')^* y ⟶ f^* y` lying over `h.left` through which the c
 
 Under the 2-Yoneda lemma of Stacks 004B this is the 1-morphism corresponding to `y`. -/
 noncomputable def sliceFunctor : Over U ⥤ 𝒴 where
-  obj f := (c.obj f.hom y).1
+  obj f := (c.obj f.hom y).val
   map {f' f} h :=
     IsStronglyCartesian.map p𝒴 f.hom (c.map f.hom y)
       (show f'.hom = h.left ≫ f.hom from (Over.w h).symm) (c.map f'.hom y)
@@ -91,7 +91,7 @@ noncomputable def sliceFunctor : Over U ⥤ 𝒴 where
 /-- The value of `CategoryTheory.Functor.ChoiceOfPullbacks.sliceFunctor` at an object `f : V ⟶ U`
 of `𝒞/U` is the chosen pullback `f^* y`. -/
 @[simp]
-lemma sliceFunctor_obj (f : Over U) : (c.sliceFunctor y).obj f = (c.obj f.hom y).1 := rfl
+lemma sliceFunctor_obj (f : Over U) : (c.sliceFunctor y).obj f = (c.obj f.hom y).val := rfl
 
 /-- The image of a morphism of `𝒞/U` under
 `CategoryTheory.Functor.ChoiceOfPullbacks.sliceFunctor` lies over its underlying morphism of
@@ -113,7 +113,7 @@ lemma sliceFunctor_map_fac {f' f : Over U} (h : f' ⟶ f) :
 /-- That factorisation determines the transition map of
 `CategoryTheory.Functor.ChoiceOfPullbacks.sliceFunctor`. -/
 lemma sliceFunctor_map_uniq {f' f : Over U} (h : f' ⟶ f)
-    (ψ : (c.obj f'.hom y).1 ⟶ (c.obj f.hom y).1) (hψ : p𝒴.IsHomLift h.left ψ)
+    (ψ : (c.obj f'.hom y).val ⟶ (c.obj f.hom y).val) (hψ : p𝒴.IsHomLift h.left ψ)
     (hfac : ψ ≫ c.map f.hom y = c.map f'.hom y) : ψ = (c.sliceFunctor y).map h :=
   have := hψ
   IsStronglyCartesian.map_uniq p𝒴 f.hom (c.map f.hom y)
@@ -122,7 +122,7 @@ lemma sliceFunctor_map_uniq {f' f : Over U} (h : f' ⟶ f)
 /-- `CategoryTheory.Functor.ChoiceOfPullbacks.sliceFunctor` commutes strictly with the projections
 to `𝒞`, i.e. it is a 1-morphism over `𝒞`. -/
 lemma sliceFunctor_comp : c.sliceFunctor y ⋙ p𝒴 = Over.forget U := by
-  refine CategoryTheory.Functor.ext (fun f => (c.obj f.hom y).2) ?_
+  refine CategoryTheory.Functor.ext (fun f => (c.obj f.hom y).property) ?_
   intro f' f h
   change p𝒴.map ((c.sliceFunctor y).map h) = _
   rw [IsHomLift.fac' p𝒴 h.left ((c.sliceFunctor y).map h)]
@@ -133,7 +133,7 @@ lemma sliceFunctor_comp : c.sliceFunctor y ⋙ p𝒴 = Over.forget U := by
 `CategoryTheory.Functor.FiberedMor.OfFiberObj.pullbackFunctor` of the 2-Yoneda lemma for fibred
 categories. -/
 lemma sliceFunctor_chosenPullbacks (p : 𝒴 ⥤ 𝒞) [p.IsFibered] {U : 𝒞} (y : p.Fiber U) :
-    (chosenPullbacks p).sliceFunctor y = FiberedMor.OfFiberObj.pullbackFunctor p U y.2 := rfl
+    (chosenPullbacks p).sliceFunctor y = FiberedMor.OfFiberObj.pullbackFunctor p U y.property := rfl
 
 end Functor.ChoiceOfPullbacks
 
@@ -192,22 +192,22 @@ noncomputable def presheaf : (Over U)ᵒᵖ ⥤ Type (max u₁ v₁ u₂ v₃) :
 object `x` of `𝒳_V` and a morphism `φ : f^* y ⟶ F(x)` of `𝒴_V`. -/
 noncomputable def objEquiv (f : Over U) :
     (projection p𝒳 F c y).Fiber f ≃
-      Σ x : p𝒳.Fiber f.left, {φ : (c.obj f.hom y).1 ⟶ F.obj x.1 // p𝒴.IsHomLift (𝟙 f.left) φ} :=
+      Σ x : p𝒳.Fiber f.left, {φ : (c.obj f.hom y).val ⟶ F.obj x.val // p𝒴.IsHomLift (𝟙 f.left) φ} :=
   TwoFibreProductOver.FstFiber.objEquiv h𝒴
 
 section
 
-variable {f : Over U} (x : p𝒳.Fiber f.left) (φ : (c.obj f.hom y).1 ⟶ F.obj x.1)
+variable {f : Over U} (x : p𝒳.Fiber f.left) (φ : (c.obj f.hom y).val ⟶ F.obj x.val)
   (hφ : p𝒴.IsHomLift (𝟙 f.left) φ)
 
 /-- The `𝒞/U`-component of the object of the fibre attached to a pair is `f`. -/
-lemma objEquiv_symm_x : ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩).1.x = f := rfl
+lemma objEquiv_symm_x : ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩).val.x = f := rfl
 
 /-- The `𝒳`-component of the object of the fibre attached to a pair is `x`. -/
-lemma objEquiv_symm_y : ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩).1.y = x.1 := rfl
+lemma objEquiv_symm_y : ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩).val.y = x.val := rfl
 
 /-- The comparison isomorphism of the object of the fibre attached to a pair is `φ`. -/
-lemma objEquiv_symm_iso_hom : ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩).1.iso.hom = φ := rfl
+lemma objEquiv_symm_iso_hom : ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩).val.iso.hom = φ := rfl
 
 /-- The comparison isomorphism `φ` of Stacks 02Y5, for the object of the fibre attached to a pair
 `(x, φ)`, is `φ` itself. -/
@@ -215,7 +215,7 @@ lemma objEquiv_symm_iso_hom : ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩).1
 lemma phiIso_objEquiv_symm :
     (FstFiber.phiIso ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩)).hom = φ := by
   have h : (FstFiber.phiIso ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩)).hom
-      = 𝟙 ((c.obj f.hom y).1) ≫ φ := rfl
+      = 𝟙 ((c.obj f.hom y).val) ≫ φ := rfl
   rw [h, Category.id_comp]
 
 /-- The isomorphism class of the pair `(x, φ)`, an element of the presheaf of Stacks 02Y9 (2) at
@@ -227,11 +227,11 @@ end
 
 /-- Every element of the presheaf of Stacks 02Y9 (2) at `f : V ⟶ U` is the class of a pair. -/
 lemma mk_surjective {f : Over U} (t : (presheaf F c y h𝒳 h𝒴 hF).obj (op f)) :
-    ∃ (x : p𝒳.Fiber f.left) (φ : (c.obj f.hom y).1 ⟶ F.obj x.1)
+    ∃ (x : p𝒳.Fiber f.left) (φ : (c.obj f.hom y).val ⟶ F.obj x.val)
       (hφ : p𝒴.IsHomLift (𝟙 f.left) φ), mk F c y h𝒳 h𝒴 hF x φ hφ = t := by
   obtain ⟨A, hA⟩ := isoClassMk_surjective (p := projection p𝒳 F c y) (U := f) t
-  refine ⟨(objEquiv F c y h𝒴 f A).1, (objEquiv F c y h𝒴 f A).2.1,
-    (objEquiv F c y h𝒴 f A).2.2, ?_⟩
+  refine ⟨(objEquiv F c y h𝒴 f A).1, (objEquiv F c y h𝒴 f A).2.val,
+    (objEquiv F c y h𝒴 f A).2.property, ?_⟩
   rw [← hA]
   exact congrArg (isoClassMk (projection p𝒳 F c y))
     (Equiv.symm_apply_apply (objEquiv F c y h𝒴 f) A)
@@ -239,42 +239,42 @@ lemma mk_surjective {f : Over U} (t : (presheaf F c y h𝒳 h𝒴 hF).obj (op f)
 /-- Two pairs over `f : V ⟶ U` have the same isomorphism class exactly when there is an
 isomorphism `ψ : x ≅ x'` in the fibre `𝒳_V` with `F(ψ) ∘ φ = φ'`. -/
 lemma mk_eq_mk_iff {f : Over U} (x x' : p𝒳.Fiber f.left)
-    (φ : (c.obj f.hom y).1 ⟶ F.obj x.1) (hφ : p𝒴.IsHomLift (𝟙 f.left) φ)
-    (φ' : (c.obj f.hom y).1 ⟶ F.obj x'.1) (hφ' : p𝒴.IsHomLift (𝟙 f.left) φ') :
+    (φ : (c.obj f.hom y).val ⟶ F.obj x.val) (hφ : p𝒴.IsHomLift (𝟙 f.left) φ)
+    (φ' : (c.obj f.hom y).val ⟶ F.obj x'.val) (hφ' : p𝒴.IsHomLift (𝟙 f.left) φ') :
     mk F c y h𝒳 h𝒴 hF x φ hφ = mk F c y h𝒳 h𝒴 hF x' φ' hφ' ↔
       ∃ ψ : x ≅ x', φ ≫ F.map (Fiber.fiberInclusion.map ψ.hom) = φ' := by
   have key : ∀ {P Q : (projection p𝒳 F c y).Fiber f} (u : P ⟶ Q) (v : Q ⟶ P),
-      (FstFiber.homEquiv P Q u).1 ≫ (FstFiber.homEquiv Q P v).1 = 𝟙 P.1.y → u ≫ v = 𝟙 P := by
+      (FstFiber.homEquiv P Q u).val ≫ (FstFiber.homEquiv Q P v).val = 𝟙 P.val.y → u ≫ v = 𝟙 P := by
     intro P Q u v h
     refine (FstFiber.homEquiv P P).injective (Subtype.ext ?_)
     rw [FstFiber.homEquiv_comp, h, FstFiber.homEquiv_id]
   constructor
   · intro hEq
     obtain ⟨ι⟩ := exists_iso_of_isoClassMk_eq hEq
-    have := (FstFiber.homEquiv _ _ ι.hom).2.1
-    have := (FstFiber.homEquiv _ _ ι.inv).2.1
+    have := (FstFiber.homEquiv _ _ ι.hom).property.1
+    have := (FstFiber.homEquiv _ _ ι.inv).property.1
     have hcomp := congrArg Subtype.val (congrArg (FstFiber.homEquiv _ _) ι.hom_inv_id)
     have hcomp' := congrArg Subtype.val (congrArg (FstFiber.homEquiv _ _) ι.inv_hom_id)
     rw [FstFiber.homEquiv_comp, FstFiber.homEquiv_id] at hcomp hcomp'
-    refine ⟨⟨Fiber.homMk p𝒳 f.left (FstFiber.homEquiv _ _ ι.hom).1,
-      Fiber.homMk p𝒳 f.left (FstFiber.homEquiv _ _ ι.inv).1,
+    refine ⟨⟨Fiber.homMk p𝒳 f.left (FstFiber.homEquiv _ _ ι.hom).val,
+      Fiber.homMk p𝒳 f.left (FstFiber.homEquiv _ _ ι.inv).val,
       Fiber.hom_ext hcomp, Fiber.hom_ext hcomp'⟩, ?_⟩
-    simpa using (Iso.eq_inv_comp _).mp (FstFiber.homEquiv _ _ ι.hom).2.2
+    simpa using (Iso.eq_inv_comp _).mp (FstFiber.homEquiv _ _ ι.hom).property.2
   · rintro ⟨ψ, hψ⟩
-    have e1 : Fiber.fiberInclusion.map ψ.hom ≫ Fiber.fiberInclusion.map ψ.inv = 𝟙 x.1 :=
+    have e1 : Fiber.fiberInclusion.map ψ.hom ≫ Fiber.fiberInclusion.map ψ.inv = 𝟙 x.val :=
       congrArg Subtype.val ψ.hom_inv_id
-    have e2 : Fiber.fiberInclusion.map ψ.inv ≫ Fiber.fiberInclusion.map ψ.hom = 𝟙 x'.1 :=
+    have e2 : Fiber.fiberInclusion.map ψ.inv ≫ Fiber.fiberInclusion.map ψ.hom = 𝟙 x'.val :=
       congrArg Subtype.val ψ.inv_hom_id
     have hψ' : φ' ≫ F.map (Fiber.fiberInclusion.map ψ.inv) = φ := by
       rw [← hψ, Category.assoc, ← F.map_comp, e1, F.map_id, Category.comp_id]
-    have hw : ∀ {x x' : p𝒳.Fiber f.left} {φ : (c.obj f.hom y).1 ⟶ F.obj x.1}
-        {φ' : (c.obj f.hom y).1 ⟶ F.obj x'.1} (hφ : p𝒴.IsHomLift (𝟙 f.left) φ)
-        (hφ' : p𝒴.IsHomLift (𝟙 f.left) φ') (g : x.1 ⟶ x'.1), φ ≫ F.map g = φ' →
+    have hw : ∀ {x x' : p𝒳.Fiber f.left} {φ : (c.obj f.hom y).val ⟶ F.obj x.val}
+        {φ' : (c.obj f.hom y).val ⟶ F.obj x'.val} (hφ : p𝒴.IsHomLift (𝟙 f.left) φ)
+        (hφ' : p𝒴.IsHomLift (𝟙 f.left) φ') (g : x.val ⟶ x'.val), φ ≫ F.map g = φ' →
         F.map g = (FstFiber.phiIso ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩)).inv
           ≫ (FstFiber.phiIso ((objEquiv F c y h𝒴 f).symm ⟨x', φ', hφ'⟩)).hom :=
       fun _ _ _ h => (Iso.eq_inv_comp _).mpr (by simpa using h)
-    refine isoClassMk_eq_of_iso ⟨(FstFiber.homEquiv _ _).symm ⟨_, ψ.hom.2, hw hφ hφ' _ hψ⟩,
-      (FstFiber.homEquiv _ _).symm ⟨_, ψ.inv.2, hw hφ' hφ _ hψ'⟩, key _ _ ?_, key _ _ ?_⟩ <;>
+    refine isoClassMk_eq_of_iso ⟨(FstFiber.homEquiv _ _).symm ⟨_, ψ.hom.property, hw hφ hφ' _ hψ⟩,
+      (FstFiber.homEquiv _ _).symm ⟨_, ψ.inv.property, hw hφ' hφ _ hψ'⟩, key _ _ ?_, key _ _ ?_⟩ <;>
       rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     exacts [e1, e2]
 
@@ -283,17 +283,17 @@ lemma mk_eq_mk_iff {f : Over U} (x x' : p𝒳.Fiber f.left)
 with sides `(f')^* y ⟶ f^* y ⟶ F(x)` and `(f')^* y ⟶ F(x') ⟶ F(x)` commute, the map
 `(f')^* y ⟶ f^* y` being the transition map of the chosen pullbacks. -/
 lemma presheaf_map_mk {f' f : Over U} (h : f' ⟶ f) (x : p𝒳.Fiber f.left)
-    (φ : (c.obj f.hom y).1 ⟶ F.obj x.1) (hφ : p𝒴.IsHomLift (𝟙 f.left) φ)
-    (x' : p𝒳.Fiber f'.left) (φ' : (c.obj f'.hom y).1 ⟶ F.obj x'.1)
-    (hφ' : p𝒴.IsHomLift (𝟙 f'.left) φ') (χ : x'.1 ⟶ x.1) (hχ : p𝒳.IsHomLift h.left χ)
+    (φ : (c.obj f.hom y).val ⟶ F.obj x.val) (hφ : p𝒴.IsHomLift (𝟙 f.left) φ)
+    (x' : p𝒳.Fiber f'.left) (φ' : (c.obj f'.hom y).val ⟶ F.obj x'.val)
+    (hφ' : p𝒴.IsHomLift (𝟙 f'.left) φ') (χ : x'.val ⟶ x.val) (hχ : p𝒳.IsHomLift h.left χ)
     (hsq : (c.sliceFunctor y).map h ≫ φ = φ' ≫ F.map χ) :
     (presheaf F c y h𝒳 h𝒴 hF).map h.op (mk F c y h𝒳 h𝒴 hF x φ hφ)
       = mk F c y h𝒳 h𝒴 hF x' φ' hφ' := by
   have hfib := isFiberedInGroupoids F c y h𝒳 h𝒴 hF
   have := hfib.isFibered
   have := hχ
-  let u : ((objEquiv F c y h𝒴 f').symm ⟨x', φ', hφ'⟩).1 ⟶
-      ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩).1 :=
+  let u : ((objEquiv F c y h𝒴 f').symm ⟨x', φ', hφ'⟩).val ⟶
+      ((objEquiv F c y h𝒴 f).symm ⟨x, φ, hφ⟩).val :=
     TwoFibreProductOver.Hom.mk' h χ (by rw [IsHomLift.fac' p𝒳 h.left χ]; simp) hsq
   have hu : (projection p𝒳 F c y).IsHomLift h u :=
     IsHomLift.of_fac' (projection p𝒳 F c y) h u rfl rfl (by simp [u])
@@ -305,11 +305,11 @@ include h𝒳 h𝒴 hF in
 morphism `χ : x' ⟶ x` of `𝒳` over `h.left` such that the composite `(f')^* y ⟶ f^* y ⟶ F(x)`
 equals `(f')^* y ⟶ F(x') ⟶ F(x)`. -/
 lemma exists_pair_of_hom {f' f : Over U} (h : f' ⟶ f) (x : p𝒳.Fiber f.left)
-    (φ : (c.obj f.hom y).1 ⟶ F.obj x.1) (hφ : p𝒴.IsHomLift (𝟙 f.left) φ) :
-    ∃ (x' : p𝒳.Fiber f'.left) (φ' : (c.obj f'.hom y).1 ⟶ F.obj x'.1)
-      (_ : p𝒴.IsHomLift (𝟙 f'.left) φ') (χ : x'.1 ⟶ x.1) (_ : p𝒳.IsHomLift h.left χ),
+    (φ : (c.obj f.hom y).val ⟶ F.obj x.val) (hφ : p𝒴.IsHomLift (𝟙 f.left) φ) :
+    ∃ (x' : p𝒳.Fiber f'.left) (φ' : (c.obj f'.hom y).val ⟶ F.obj x'.val)
+      (_ : p𝒴.IsHomLift (𝟙 f'.left) φ') (χ : x'.val ⟶ x.val) (_ : p𝒳.IsHomLift h.left χ),
       (c.sliceFunctor y).map h ≫ φ = φ' ≫ F.map χ := by
-  obtain ⟨x'₀, χ, hχ⟩ := h𝒳.exists_lift h.left x.1 x.2
+  obtain ⟨x'₀, χ, hχ⟩ := h𝒳.exists_lift h.left x.val x.property
   have := hχ
   have hFχ : p𝒴.IsHomLift h.left (F.map χ) := Functor.isHomLift_map_of_comp_eq hF h.left χ
   have : p𝒴.IsStronglyCartesian h.left (F.map χ) := h𝒴.isStronglyCartesian_homLift h.left (F.map χ)

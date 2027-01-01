@@ -598,7 +598,7 @@ private lemma internalHomMapLeft_ι_comp_map_pi_eq_zero :
   refine cokernelπ_apply_eq_zero Y I _ _ ?_
   exact mem_of_linearMap_apply
     (fun a c => mul_comm (G := Y.sheaf.obj.obj (Opposite.op W.unop.left)) a c)
-    (I.toSubmodule.obj (Opposite.op W.unop.left)) (x.app W).hom b.2
+    (I.toSubmodule.obj (Opposite.op W.unop.left)) (x.app W).hom b.property
 
 /-- **The `Ext⁰` map vanishes**: restricting an `𝒪_Y`-linear map `𝒪_Y ⟶ 𝒪_X` to `ℐ` gives
 zero, because `ℐ` annihilates `𝒪_X = 𝒪_Y/ℐ`. -/
@@ -771,11 +771,11 @@ public lemma internalHomMapLeft_idealSquareInclusion_app_quotient_eq_zero :
   apply LinearMap.ext
   intro c
   obtain ⟨hc1, Hc⟩ := (idealSquare_le_killedByLocalHoms Y I)
-    (Opposite.op W'.unop.left) c.2
+    (Opposite.op W'.unop.left) c.property
   refine Eq.trans ?_ (Hc V.unop y W' (𝟙 W'.unop.left))
   exact congrArg (fun z => y.app W' z)
     (presheafOfModules_map_op_id_apply I.toSheafOfModules.val W'.unop.left
-      (⟨c.1, hc1⟩ : I.obj (Opposite.op W'.unop.left))).symm
+      (⟨c.val, hc1⟩ : I.obj (Opposite.op W'.unop.left))).symm
 
 /-- **`Hom(ℐ, 𝒪_X)` factors through `ℐ/ℐ²`**: precomposition along `ℐ ↠ ℐ/ℐ²` identifies
 the normal sheaf `𝓗om_{𝒪_Y}(ℐ/ℐ², 𝒪_X)` with `𝓗om_{𝒪_Y}(ℐ, 𝒪_X)`. -/

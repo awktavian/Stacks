@@ -309,7 +309,8 @@ theorem extendsCompactUpToSummand_of_cover {Y : Scheme.{u}} [QuasiSeparatedSpace
       congr 1
       simp [f]
     · refine le_trans (le_of_eq ?_)
-        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).1 (e.symm i).2)
+        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).val
+            (e.symm i).property)
       congr 1
       simp [f]
   refine extendsCompactUpToSummand_of_step' U.ι jV f hW (jV ∣_ U)
@@ -392,14 +393,14 @@ theorem exists_isCompactObject_retract_restrict (X : Scheme.{u}) [CompactSpace X
     (U := (⊤ : X.Opens))).mp (by rw [TopologicalSpace.Opens.coe_top]; exact isCompact_univ)
   let t := hs.toFinset
   let e := t.equivFin
-  refine extendsCompactUpToSummand_of_affineCover t.card X U.ι (fun i => ((e.symm i).1 : X.Opens))
-    (fun i => (e.symm i).1.2) (top_le_iff.mp (le_sup_of_le_right (le_of_eq ?_))) P hP
+  refine extendsCompactUpToSummand_of_affineCover t.card X U.ι (fun i => ((e.symm i).val : X.Opens))
+    (fun i => (e.symm i).val.property) (top_le_iff.mp (le_sup_of_le_right (le_of_eq ?_))) P hP
   rw [hX]
   refine le_antisymm (iSup₂_le fun W hW => ?_) (iSup_le fun i => ?_)
-  · exact le_trans (le_of_eq rfl) (le_iSup (fun i => ((e.symm i).1 : X.Opens))
+  · exact le_trans (le_of_eq rfl) (le_iSup (fun i => ((e.symm i).val : X.Opens))
       (e ⟨W, hs.mem_toFinset.mpr hW⟩) |>.trans' (by simp))
-  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).1
-      (hs.mem_toFinset.mp (e.symm i).2)
+  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).val
+      (hs.mem_toFinset.mp (e.symm i).property)
 
 end Induction
 

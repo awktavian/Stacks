@@ -249,17 +249,16 @@ theorem transposeEquiv_canonicalPullbackHom_comp :
       (congrArg (· ≫ _) (Equiv.apply_symm_apply _ _))
   refine ((Scheme.Modules.transposeEquiv_apply f (conormalSheafDegreeOne i') (normalConeOver i)
     _).trans (congrArg (· ≫ _) h1)).trans ?_
-  refine Stacks.BasisRestriction.moduleSheafHom_ext_onBasis _ _ (fun V : Z'.affineOpens => V.1)
+  refine Stacks.BasisRestriction.moduleSheafHom_ext_onBasis _ _ (fun V : Z'.affineOpens => V.val)
     (by rw [Subtype.range_coe]; exact Z'.isBasis_affineOpens) _ _ fun V => ?_
-  beta_reduce
   refine ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
-  have hle : ((Over.map f).obj (normalConeOver i)).hom ⁻¹ᵁ V.1 ≤
-      (normalConeMapOfSquareOver i i' f g comm).left ⁻¹ᵁ ((normalConeOver i').hom ⁻¹ᵁ V.1) :=
+  have hle : ((Over.map f).obj (normalConeOver i)).hom ⁻¹ᵁ V.val ≤
+      (normalConeMapOfSquareOver i i' f g comm).left ⁻¹ᵁ ((normalConeOver i').hom ⁻¹ᵁ V.val) :=
     preimage_le_preimage_preimage _ _
-  have hpA := pushforwardAlgebraMap_app (normalConeMapOfSquareOver i i' f g comm) V.1 hle
-  have hL := vectorBundleHomEquiv_normalConeToNormalBundleOver_app i (f ⁻¹ᵁ V.1)
-    ((conormalAlgebraHom i i' f g comm).hom.map 1 (f ⁻¹ᵁ V.1) V.1 le_rfl a)
-  have hR := vectorBundleHomEquiv_normalConeToNormalBundleOver_app i' V.1 a
+  have hpA := pushforwardAlgebraMap_app (normalConeMapOfSquareOver i i' f g comm) V.val hle
+  have hL := vectorBundleHomEquiv_normalConeToNormalBundleOver_app i (f ⁻¹ᵁ V.val)
+    ((conormalAlgebraHom i i' f g comm).hom.map 1 (f ⁻¹ᵁ V.val) V.val le_rfl a)
+  have hR := vectorBundleHomEquiv_normalConeToNormalBundleOver_app i' V.val a
   have hsq := Stacks.Deformation.normalConeMapOfSquare_appLE_coneIncl i i' f g comm V 1 a hle
   refine (Scheme.Modules.comp_pushforwardComp_hom_val_app_apply (normalConeOver i).hom f
     (SheafOfModules.unit _)
@@ -272,8 +271,8 @@ theorem transposeEquiv_canonicalPullbackHom_comp :
     ((Scheme.Modules.pushforward f).map
           (Scheme.Modules.vectorBundleHomEquiv (conormalSheafDegreeOne i) (normalConeOver i)
             (normalConeToNormalBundleOver i))) _ a).trans ?_
-  refine (Scheme.Modules.pushforward_map_val_app_apply f _ V.1 _).trans ?_
-  refine (congrArg _ (canonicalPushforwardHom_val_app_apply i i' f g comm 1 V.1 a)).trans ?_
+  refine (Scheme.Modules.pushforward_map_val_app_apply f _ V.val _).trans ?_
+  refine (congrArg _ (canonicalPushforwardHom_val_app_apply i i' f g comm 1 V.val a)).trans ?_
   refine (hL.trans hsq.symm).trans ?_
   refine Eq.trans ?_ (Scheme.Modules.comp_val_app_apply
     (Scheme.Modules.vectorBundleHomEquiv (conormalSheafDegreeOne i') (normalConeOver i')
@@ -281,9 +280,9 @@ theorem transposeEquiv_canonicalPullbackHom_comp :
     (AlgebraSheaf.underlyingModuleMap
       (pushforwardAlgebraMap (normalConeMapOfSquareOver i i' f g comm))) _ a).symm
   refine Eq.trans ?_ (AlgebraSheaf.underlyingModuleMap_val_app_apply
-    (pushforwardAlgebraMap (normalConeMapOfSquareOver i i' f g comm)) (op V.1)
+    (pushforwardAlgebraMap (normalConeMapOfSquareOver i i' f g comm)) (op V.val)
     (((Scheme.Modules.vectorBundleHomEquiv (conormalSheafDegreeOne i') (normalConeOver i')
-      (normalConeToNormalBundleOver i')).val.app (op V.1)).hom a)).symm
+      (normalConeToNormalBundleOver i')).val.app (op V.val)).hom a)).symm
   refine Eq.trans ?_ (ConcreteCategory.congr_hom hpA.symm _)
   exact congrArg _ hR.symm
 
@@ -318,7 +317,7 @@ theorem normalConeMapOfSquare_comp_normalConeToNormalBundle :
         (normalConeToNormalBundleOver i)).symm
   have hl := congrArg (fun φ => φ.left) key
   refine hl.trans ?_
-  show (normalConeToNormalBundle i ≫ (Scheme.Modules.vectorBundleMap Z
+  change (normalConeToNormalBundle i ≫ (Scheme.Modules.vectorBundleMap Z
           (canonicalPullbackHomOne i i' f g comm)).left) ≫
       (Scheme.Modules.vectorBundleBaseChangeOver f (conormalSheafDegreeOne i')).left = _
   exact (Category.assoc _ _ _).trans (congrArg (normalConeToNormalBundle i ≫ ·)

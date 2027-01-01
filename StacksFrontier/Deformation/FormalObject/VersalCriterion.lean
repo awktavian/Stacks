@@ -332,7 +332,7 @@ private theorem infinitesimalMap_coordinate_mul
   · apply Subtype.ext
     have hcoords := infinitesimalMap_coordinate_g h pr₁ pr₂ S
     rw [hcoords (t * s), hcoords t, hcoords s]
-    show (pr₂.hom (t * s) - h.hom (pr₁.hom (t * s)) : A₂) = _
+    change (pr₂.hom (t * s) - h.hom (pr₁.hom (t * s)) : A₂) = _
     simpa [x, y] using hsecond
 
 private noncomputable def infinitesimalMapTargetRingEquiv
@@ -423,7 +423,7 @@ private theorem infinitesimalMapTargetRingEquiv_algebraMap
     map_zero' := rfl
     map_add' := by intros; rfl }
   let : IsCentralScalar k I := ⟨fun _ _ => rfl⟩
-  show trivSqZeroExtAddEquiv.symm
+  change trivSqZeroExtAddEquiv.symm
       (S.coordinate (algebraMap Λ S.target.carrier r)) = _
   rw [infinitesimalMap_coordinate_algebraMap]
 
@@ -473,9 +473,9 @@ private theorem truncatedArtinianIdeal_eq_bot
     ext z
     obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
     simp [q, sup_eq_left.mpr (IsLocalRing.le_maximalIdeal hI.ne)]
-  show IsLocalRing.maximalIdeal (R.carrier ⧸ I) ^ (n + 1) = ⊥
+  change IsLocalRing.maximalIdeal (R.carrier ⧸ I) ^ (n + 1) = ⊥
   rw [hmax, ← Ideal.map_pow, Ideal.map_eq_bot_iff_le_ker]
-  show IsLocalRing.maximalIdeal R.carrier ^ (n + 1) ≤ RingHom.ker q
+  change IsLocalRing.maximalIdeal R.carrier ^ (n + 1) ≤ RingHom.ker q
   rw [Ideal.mk_ker]
 
 private theorem formalObject_component_isStronglyCocartesian
@@ -541,7 +541,7 @@ private theorem factor_formal_morphism_through_pushforward
   let f : η.base ⟶ x.base := eqToHom hη ≫ g.base
   have hcomp : q.map i ≫ f = q.map a := by
     rw [hmap]
-    show (b ≫ eqToHom hη.symm) ≫ (eqToHom hη ≫ g.base) = a.base
+    change (b ≫ eqToHom hη.symm) ≫ (eqToHom hη ≫ g.base) = a.base
     calc
       (b ≫ eqToHom hη.symm) ≫ (eqToHom hη ≫ g.base) = b ≫ g.base := by
         simp [Category.assoc]
@@ -569,7 +569,7 @@ private theorem classOf_eq_of_iso
   apply (Equiv.cast (isomorphismClasses_obj 𝓕 hp A)).injective
   have hx := classOf_eq 𝓕 hp x
   have hy := classOf_eq 𝓕 hp y
-  show cast (isomorphismClasses_obj 𝓕 hp A)
+  change cast (isomorphismClasses_obj 𝓕 hp A)
       (classOf 𝓕 hp x) =
     cast (isomorphismClasses_obj 𝓕 hp A)
       (classOf 𝓕 hp y)
@@ -592,11 +592,11 @@ private theorem associated_pointInclusion_isHomLift
     ⟨ξ.level n, ξ.level_eq n⟩
   have hinc : p.IsHomLift (assoc.factor α) (P.inclusion src) :=
     (P.cocartesian src).toIsHomLift
-  have hP : p.obj (P.obj src).1 = α.1 :=
+  have hP : p.obj (P.obj src).val = α.obj :=
     IsHomLift.codomain_eq p (assoc.factor α) (P.inclusion src)
-  have hψ : p.obj (assoc.toBasedFunctor.obj α) = α.1 :=
+  have hψ : p.obj (assoc.toBasedFunctor.obj α) = α.obj :=
     assoc.toBasedFunctor.w_obj α
-  have hcast : p.IsHomLift (𝟙 α.1) (eqToHom (assoc.obj_eq α).symm) := by
+  have hcast : p.IsHomLift (𝟙 α.obj) (eqToHom (assoc.obj_eq α).symm) := by
     apply IsHomLift.of_fac p _ _ hP hψ
     simp only [eqToHom_map, eqToHom_trans]
     have hpath : (hP.symm.trans
@@ -612,7 +612,7 @@ private theorem associated_pointInclusion_isHomLift
   let := hinc
   let := hcast
   simpa using IsHomLift.comp_lift_id_right' p (assoc.factor α)
-    (P.inclusion src) α.1 (eqToHom (assoc.obj_eq α).symm)
+    (P.inclusion src) α.obj (eqToHom (assoc.obj_eq α).symm)
 
 private theorem descend_through_chosen_pushforward
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
@@ -621,9 +621,9 @@ private theorem descend_through_chosen_pushforward
     (pushforwards : ChosenPushforwards p)
     {A B C : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     (f : A ⟶ B) (g : B ⟶ C) (fg : A ⟶ C) (hfg : fg = f ≫ g)
-    (x : p.Fiber A) (z : p.Fiber C) (φ : x.1 ⟶ z.1)
+    (x : p.Fiber A) (z : p.Fiber C) (φ : x.val ⟶ z.val)
     (hφ : p.IsHomLift fg φ) :
-    ∃ ψ : ((pushforwards f).obj x).1 ⟶ z.1,
+    ∃ ψ : ((pushforwards f).obj x).val ⟶ z.val,
       p.IsHomLift g ψ ∧ (pushforwards f).inclusion x ≫ ψ = φ := by
   let P := pushforwards f
   let i := P.inclusion x
@@ -684,7 +684,7 @@ private theorem mapIsomorphismClasses_surjective_of_iso
   obtain ⟨a, ha⟩ := hsurj c
   refine ⟨(isomorphismClasses 𝓕 h𝓕).map e.hom a, ?_⟩
   rw [mapIsomorphismClasses_naturality h𝓕 h𝓖 φ e.hom a, ha]
-  show (isomorphismClasses 𝓖 h𝓖).map e.hom
+  change (isomorphismClasses 𝓖 h𝓖).map e.hom
     ((isomorphismClasses 𝓖 h𝓖).map e.inv b) = b
   rw [← Functor.map_comp_apply]
   simp
@@ -836,32 +836,32 @@ private theorem smallExtension_conj
   have hSright : Function.LeftInverse eS.hom.hom eS.inv.hom := artinian_iso_inv_hom_id_apply eS
   let ek : RingHom.ker g.hom.toRingHom ≃ₗ[B']
       RingHom.ker f.hom.toRingHom :=
-    { toFun := fun x => ⟨eS.hom.hom x.1, by
-        have hg := RingHom.mem_ker.mp x.2
-        change eT.hom.hom (f.hom (eS.hom.hom x.1)) = 0 at hg
+    { toFun := fun x => ⟨eS.hom.hom x.val, by
+        have hg := RingHom.mem_ker.mp x.property
+        change eT.hom.hom (f.hom (eS.hom.hom x.val)) = 0 at hg
         apply RingHom.mem_ker.mpr
         apply hTleft.injective
         simpa using hg⟩
-      invFun := fun x => ⟨eS.inv.hom x.1, by
-        have he : eS.hom.hom (eS.inv.hom x.1) = x.1 := hSright x.1
+      invFun := fun x => ⟨eS.inv.hom x.val, by
+        have he : eS.hom.hom (eS.inv.hom x.val) = x.val := hSright x.val
         apply RingHom.mem_ker.mpr
-        show eT.hom.hom (f.hom (eS.hom.hom (eS.inv.hom x.1))) = 0
+        change eT.hom.hom (f.hom (eS.hom.hom (eS.inv.hom x.val))) = 0
         rw [he]
-        have hx := RingHom.mem_ker.mp x.2
-        change f.hom x.1 = 0 at hx
+        have hx := RingHom.mem_ker.mp x.property
+        change f.hom x.val = 0 at hx
         simpa using congrArg eT.hom.hom hx⟩
-      left_inv x := Subtype.ext (hSleft x.1)
-      right_inv x := Subtype.ext (hSright x.1)
+      left_inv x := Subtype.ext (hSleft x.val)
+      right_inv x := Subtype.ext (hSright x.val)
       map_add' := by intro x y; ext; exact map_add eS.hom.hom _ _
       map_smul' := by
         intro r x
         apply Subtype.ext
-        show eS.hom.hom (r * x.1) = eS.hom.hom r * eS.hom.hom x.1
-        exact map_mul eS.hom.hom r x.1 }
+        change eS.hom.hom (r * x.val) = eS.hom.hom r * eS.hom.hom x.val
+        exact map_mul eS.hom.hom r x.val }
   let : RingHomSurjective eS.hom.hom.toRingHom := ⟨hSright.surjective⟩
   refine ⟨inferInstance, inferInstance, inferInstance, inferInstance,
     hTright.surjective.comp (hsurj.comp hSright.surjective), ?_⟩
-  show Module.length B' (RingHom.ker g.hom.toRingHom) = 1
+  change Module.length B' (RingHom.ker g.hom.toRingHom) = 1
   calc
     Module.length B' (RingHom.ker g.hom.toRingHom) =
         Module.length B' (RingHom.ker f.hom.toRingHom) := ek.length_eq
@@ -876,7 +876,7 @@ private theorem exists_level_map_to_target_of_class_surjective
     (ξ : FormalObject p)
     (pushforwards : ChosenPushforwards p)
     (hS : IsCofiberedInGroupoids
-      (CategoryOfElements.π (restrictedCoyoneda ξ.base)))
+      (Functor.Elements.π (restrictedCoyoneda ξ.base)))
     (hT : IsCofiberedInGroupoids p)
     (assoc : AssociatedMorphism
       (p := p) ξ pushforwards)
@@ -885,33 +885,33 @@ private theorem exists_level_map_to_target_of_class_surjective
     (hsurj : Function.Surjective
       (mapIsomorphismClasses hS hT assoc.toBasedFunctor A)) :
     ∃ s : (BasedCategory.ofFunctor
-        (CategoryOfElements.π (restrictedCoyoneda ξ.base))).p.Fiber A,
+        (Functor.Elements.π (restrictedCoyoneda ξ.base))).p.Fiber A,
       ∃ e : (fiberFunctor assoc.toBasedFunctor A).obj s ≅ z,
-      ∃ j : ξ.level (assoc.level s.1) ⟶ z.1,
-        j = assoc.pointInclusion s.1 ≫ e.hom.1 ∧
-        p.IsHomLift (assoc.factor s.1 ≫ eqToHom s.2) j := by
+      ∃ j : ξ.level (assoc.level s.val) ⟶ z.val,
+        j = assoc.pointInclusion s.val ≫ e.hom.val ∧
+        p.IsHomLift (assoc.factor s.val ≫ eqToHom s.property) j := by
   obtain ⟨s, hiso⟩ := exists_fiber_iso_of_mapIsomorphismClasses_surjective
     hS hT assoc.toBasedFunctor A z hsurj
   let e : (fiberFunctor assoc.toBasedFunctor A).obj s ≅ z :=
     Classical.choice hiso
-  let α : (restrictedCoyoneda ξ.base).Elements := s.1
+  let α : (restrictedCoyoneda ξ.base).Elements := s.val
   have hpoint := associated_pointInclusion_isHomLift ξ pushforwards assoc α
   have hcod : p.obj (assoc.toBasedFunctor.obj α) = A :=
-    (assoc.toBasedFunctor.w_obj α).trans s.2
+    (assoc.toBasedFunctor.w_obj α).trans s.property
   have hpoint' : p.IsHomLift
-      (assoc.factor α ≫ eqToHom s.2) (assoc.pointInclusion α) := by
+      (assoc.factor α ≫ eqToHom s.property) (assoc.pointInclusion α) := by
     apply IsHomLift.of_fac' p _ _ (ξ.level_eq (assoc.level α)) hcod
     let := hpoint
     have hf := IsHomLift.fac' p (assoc.factor α) (assoc.pointInclusion α)
     simpa [Category.assoc] using hf
   let := hpoint'
-  have he : p.IsHomLift (𝟙 A) e.hom.1 := e.hom.2
+  have he : p.IsHomLift (𝟙 A) e.hom.val := e.hom.property
   let := he
-  have hj : p.IsHomLift (assoc.factor α ≫ eqToHom s.2)
-      (assoc.pointInclusion α ≫ e.hom.1) :=
-    IsHomLift.comp_lift_id_right' p (assoc.factor α ≫ eqToHom s.2)
-      (assoc.pointInclusion α) A e.hom.1
-  exact ⟨s, e, assoc.pointInclusion α ≫ e.hom.1, rfl, hj⟩
+  have hj : p.IsHomLift (assoc.factor α ≫ eqToHom s.property)
+      (assoc.pointInclusion α ≫ e.hom.val) :=
+    IsHomLift.comp_lift_id_right' p (assoc.factor α ≫ eqToHom s.property)
+      (assoc.pointInclusion α) A e.hom.val
+  exact ⟨s, e, assoc.pointInclusion α ≫ e.hom.val, rfl, hj⟩
 
 
 private noncomputable def adicTruncationPoint
@@ -944,7 +944,7 @@ private lemma exists_factor_through_adicTruncation
   let : IsLocalRing (R.carrier ⧸ AdicTruncation.ideal R n) :=
     inferInstanceAs (IsLocalRing (AdicTruncation.obj R n))
   have hker : AdicTruncation.ideal R n ≤ RingHom.ker α.hom.toRingHom := by
-    show AdicTruncation.ideal R n ≤
+    change AdicTruncation.ideal R n ≤
       (⊥ : Ideal (artinianToComplete.obj A)).comap α.hom.toRingHom
     rw [← Ideal.map_le_iff_le_comap, Ideal.map_pow]
     exact (Ideal.pow_right_mono
@@ -959,7 +959,7 @@ private lemma exists_factor_through_adicTruncation
   refine ⟨{ hom := f, isLocal := hf, residue_comm := ?_ }, ?_⟩
   · intro x
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-    show A.residueEquiv (IsLocalRing.residue A (α.hom r)) =
+    change A.residueEquiv (IsLocalRing.residue A (α.hom r)) =
       AdicTruncation.residueEquiv R n
         (IsLocalRing.residue _ (Ideal.Quotient.mk (AdicTruncation.ideal R n) r))
     rw [AdicTruncation.residueEquiv_residue_mk]
@@ -1124,7 +1124,7 @@ private lemma tangent_point_after_common_truncation
     (ξ : FormalObject p)
     (pushforwards : ChosenPushforwards p)
     (hS : IsCofiberedInGroupoids
-      (CategoryOfElements.π (restrictedCoyoneda ξ.base)))
+      (Functor.Elements.π (restrictedCoyoneda ξ.base)))
     (hT : IsCofiberedInGroupoids p)
     (assoc : AssociatedMorphism
       (p := p) ξ pushforwards)
@@ -1133,31 +1133,31 @@ private lemma tangent_point_after_common_truncation
     (β : (restrictedCoyoneda ξ.base).Elements)
     (hsurj : Function.Surjective
       (mapIsomorphismClasses hS hT assoc.toBasedFunctor D)) :
-    ∃ n : ℕ, ∃ b : AdicTruncation.obj ξ.base n ⟶ β.1,
+    ∃ n : ℕ, ∃ b : AdicTruncation.obj ξ.base n ⟶ β.obj,
       ∃ d : AdicTruncation.obj ξ.base n ⟶ D,
-      ∃ j : ξ.level n ⟶ z.1,
-        b.hom.comp (Ideal.Quotient.mkₐ Λ (AdicTruncation.ideal ξ.base n)) = β.2.hom ∧
+      ∃ j : ξ.level n ⟶ z.val,
+        b.hom.comp (Ideal.Quotient.mkₐ Λ (AdicTruncation.ideal ξ.base n)) = β.val.hom ∧
         p.IsHomLift d j := by
   obtain ⟨s, e, j₀, hj₀eq, hj₀⟩ :=
     exists_level_map_to_target_of_class_surjective ξ pushforwards hS hT assoc D z hsurj
-  let α : (restrictedCoyoneda ξ.base).Elements := s.1
+  let α : (restrictedCoyoneda ξ.base).Elements := s.val
   let m := assoc.level α
-  have hαD : α.1 = D := by
-    show (CategoryOfElements.π
+  have hαD : α.obj = D := by
+    change (Functor.Elements.π
       (restrictedCoyoneda ξ.base)).obj α = D
-    exact s.2
+    exact s.property
   have hα := (assoc.factor_spec α).2.2
   obtain ⟨n, hmn, a, b, ha, hb⟩ :=
-    exists_common_adic_factorization_above α.2 β.2 m (assoc.factor α) hα
+    exists_common_adic_factorization_above α.val β.val m (assoc.factor α) hα
   obtain ⟨t, ht, htl⟩ := transitionTo_isHomLift ξ hmn
-  change ξ.level m ⟶ z.1 at j₀
+  change ξ.level m ⟶ z.val at j₀
   have hta : t ≫ assoc.factor α = a :=
     comp_eq_of_comp_mk t _ a ht (ha.trans hα.symm)
   let j := transitionTo ξ hmn ≫ j₀
   let d := a ≫ eqToHom hαD
   have hj : p.IsHomLift d j := by
     let tau := transitionTo ξ hmn
-    let gam := assoc.factor α ≫ eqToHom s.2
+    let gam := assoc.factor α ≫ eqToHom s.property
     let : p.IsHomLift t tau := htl
     let : p.IsHomLift gam j₀ := hj₀
     have hcomp : p.IsHomLift (t ≫ gam) (tau ≫ j₀) :=
@@ -1212,7 +1212,7 @@ private theorem exists_section_with_second_map
   obtain ⟨u, huMap, huFac⟩ := cofibered_factor p hp φ sε ub hfactorU
   obtain ⟨r, hrMap, hrFac⟩ := cofibered_factor p hp φ (𝟙 x) rb hfactorR
   have hbaseLeg : ub ≫ p.map e = rb ≫ p.map d := by
-    show (eqToHom hz ≫ p.map b) ≫ p.map e =
+    change (eqToHom hz ≫ p.map b) ≫ p.map e =
       (eqToHom hz ≫ p.map a) ≫ p.map d
     calc
       (eqToHom hz ≫ p.map b) ≫ p.map e =
@@ -1291,7 +1291,7 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
     · intro z
       classical
       let S := BasedCategory.ofFunctor
-        (CategoryOfElements.π (restrictedCoyoneda ξ.base))
+        (Functor.Elements.π (restrictedCoyoneda ξ.base))
       let T := BasedCategory.ofFunctor 𝓕.p
       let hS : IsCofiberedInGroupoids S.p :=
         categoryOfElements_projection_isCofibered
@@ -1303,8 +1303,8 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
       let f := residueMorphism Aε
       obtain ⟨y, rfl⟩ := classOf_surjective
         T hpre.cofibered Aε z
-      let yraw : T.obj := y.1
-      have hy : T.p.obj yraw = Aε := y.2
+      let yraw : T.obj := y.val
+      have hy : T.p.obj yraw = Aε := y.property
       obtain ⟨y₀op, pushop, hpushop⟩ := hpre.cofibered.exists_lift f.op
         (Opposite.op yraw) (congrArg Opposite.op hy)
       let y₀ : T.obj := Opposite.unop y₀op
@@ -1322,25 +1322,25 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
       let s₀ : S.obj := α₀E
       let x₀raw := ψ.obj s₀
       have hx₀ : T.p.obj x₀raw = A₀ := by
-        show T.p.obj (ψ.obj s₀) = A₀
+        change T.p.obj (ψ.obj s₀) = A₀
         rw [ψ.w_obj]
         rfl
       let y₀F : T.p.Fiber A₀ := ⟨y₀, hy₀⟩
       let x₀F : T.p.Fiber A₀ := ⟨x₀raw, hx₀⟩
       let i₀ := Classical.choice (specialFiberObjects_isomorphic T.p hpre y₀F x₀F)
-      let q : yraw ⟶ x₀raw := push ≫ i₀.hom.1
+      let q : yraw ⟶ x₀raw := push ≫ i₀.hom.val
       have hq : T.p.IsHomLift f q := by
-        have hi : T.p.IsHomLift (𝟙 A₀) i₀.hom.1 := i₀.hom.2
-        exact IsHomLift.comp_lift_id_right' T.p f push A₀ i₀.hom.1
+        have hi : T.p.IsHomLift (𝟙 A₀) i₀.hom.val := i₀.hom.property
+        exact IsHomLift.comp_lift_id_right' T.p f push A₀ i₀.hom.val
       have hfsurj : Function.Surjective f.hom := by
-        show Function.Surjective
+        change Function.Surjective
           (fun a : Aε => (ULift.algEquiv (R := Λ) (A := k)).symm
             (Aε.residueEquiv (IsLocalRing.residue Aε a)))
         exact (ULift.algEquiv (R := Λ) (A := k)).symm.surjective.comp
           (Aε.residueEquiv.surjective.comp (IsLocalRing.residue_surjective (R := Aε)))
       obtain ⟨sε, sh, a, hsε, ha, hcomm⟩ := (hversal pushforwards) f hfsurj
         yraw s₀ q hq
-      let := hsε
+      have := hsε
       let sεF : S.p.Fiber Aε :=
         ⟨sε, IsHomLift.domain_eq (p := S.p) f sh⟩
       let xεF : T.p.Fiber Aε := (fiberFunctor ψ Aε).obj sεF
@@ -1535,7 +1535,7 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
       intro b
       obtain ⟨a, ha⟩ := hsurj (f.hom b)
       refine ⟨⟨(a, b), ha⟩, ?_⟩
-      show (ArtinianLocalAlgCat.pullbackSnd_of_surjective
+      change (ArtinianLocalAlgCat.pullbackSnd_of_surjective
         f f (Or.inl hsurj)).hom ⟨(a, b), ha⟩ = b
       rw [ArtinianLocalAlgCat.pullbackSnd_of_surjective_hom]
       rfl
@@ -1550,7 +1550,7 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
         have hh : eqToHom cpl.apex_eq.symm ≫ eqToHom cpl.apex_eq = 𝟙 PB := by
           simp
         have hh' := congrArg (fun q : PB ⟶ PB => q.hom y) hh
-        show (eqToHom cpl.apex_eq).hom
+        change (eqToHom cpl.apex_eq).hom
           ((eqToHom cpl.apex_eq.symm).hom y) = y
         exact hh'
       rw [cpl.map_toFirst]
@@ -1675,7 +1675,7 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
     have hRingMap (x : 𝓕.p.obj cpl1.apex) :
         rNew (inf1.g.hom x) =
           rOld (inf0.g.hom (mPB.hom x)) := by
-      show trivSqZeroExtAddEquiv.symm (inf1.coordinate (inf1.g.hom x)) =
+      change trivSqZeroExtAddEquiv.symm (inf1.coordinate (inf1.g.hom x)) =
         trivSqZeroExtAddEquiv.symm
           (inf0.coordinate (inf0.g.hom (mPB.hom x)))
       exact congrArg trivSqZeroExtAddEquiv.symm (hcoordinate x)
@@ -1683,15 +1683,15 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
     let e0 := S0.coordinateRingEquiv
     have hOldCoord (a : S0.target.carrier) :
         rOld (eOld.hom.hom a) = e0 a := by
-      show rOld (e0.trans rOld.symm a) = e0 a
+      change rOld (e0.trans rOld.symm a) = e0 a
       exact rOld.apply_symm_apply (e0 a)
     have hNewCoord (a : S0.target.carrier) :
         rNew (eNew.hom.hom a) = e0 a := by
-      show rNew (e0.trans rNew.symm a) = e0 a
+      change rNew (e0.trans rNew.symm a) = e0 a
       exact rNew.apply_symm_apply (e0 a)
     have hIsoApply (a : inf0.target.carrier) :
         rNew (infTargetIso.hom.hom a) = rOld a := by
-      show rNew (eNew.hom.hom (eOld.inv.hom a)) = rOld a
+      change rNew (eNew.hom.hom (eOld.inv.hom a)) = rOld a
       calc
         rNew (eNew.hom.hom (eOld.inv.hom a)) =
             e0 (eOld.inv.hom a) := hNewCoord _
@@ -1713,30 +1713,30 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
     have hmPBMap : mPB ≫ inf0.g ≫ infTargetIso.hom = inf1.g :=
       ArtinianLocalAlgCat.hom_ext (AlgHom.ext hpointMap)
     have hinc0 : 𝓕.p.map ((pushforwards inf0.g).inclusion z0F) =
-        eqToHom cpl.apex_eq ≫ inf0.g ≫ eqToHom z0Push.2.symm := by
+        eqToHom cpl.apex_eq ≫ inf0.g ≫ eqToHom z0Push.property.symm := by
       have h := (pushforwards inf0.g).cocartesian z0F
       let := h.toIsHomLift
       simpa using IsHomLift.fac' 𝓕.p inf0.g
         ((pushforwards inf0.g).inclusion z0F)
     have hincIso : 𝓕.p.map ((pushforwards infTargetIso.hom).inclusion z0Push) =
-        eqToHom z0Push.2 ≫ infTargetIso.hom ≫ eqToHom zTarget1.2.symm := by
+        eqToHom z0Push.property ≫ infTargetIso.hom ≫ eqToHom zTarget1.property.symm := by
       have h := (pushforwards infTargetIso.hom).cocartesian z0Push
       let := h.toIsHomLift
       simpa using IsHomLift.fac' 𝓕.p infTargetIso.hom
         ((pushforwards infTargetIso.hom).inclusion z0Push)
     have hq1map : 𝓕.p.map q1 =
-        inf1.g ≫ eqToHom zTarget1.2.symm := by
+        inf1.g ≫ eqToHom zTarget1.property.symm := by
       calc
         𝓕.p.map q1 = 𝓕.p.map cpl1.toSecond ≫
             𝓕.p.map ((pushforwards inf0.g).inclusion z0F) ≫
             𝓕.p.map ((pushforwards infTargetIso.hom).inclusion z0Push) := by
               simp [q1]
         _ = mPB ≫ inf0.g ≫ infTargetIso.hom ≫
-            eqToHom zTarget1.2.symm := by
+            eqToHom zTarget1.property.symm := by
               rw [hinc0, hincIso]
               simp [mPB, Category.assoc]
-        _ = inf1.g ≫ eqToHom zTarget1.2.symm :=
-              congrArg (fun q => q ≫ eqToHom zTarget1.2.symm) hmPBMap
+        _ = inf1.g ≫ eqToHom zTarget1.property.symm :=
+              congrArg (fun q => q ≫ eqToHom zTarget1.property.symm) hmPBMap
     let : 𝓕.p.IsHomLift (𝓕.p.map q1) q1 := IsHomLift.map 𝓕.p q1
     have hq1strong := all_cocartesian hpre.cofibered (𝓕.p.map q1) q1
     have hq1 : 𝓕.p.IsCocartesian (𝓕.p.map q1) q1 := by
@@ -1754,13 +1754,13 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
         _ = (cpl1.toFirst ≫ ξNToEη) ≫ cη := by rw [cpl1.comm]
         _ = cpl1.toFirst ≫ (ξNToEη ≫ cη) := by
               simp [Category.assoc]
-    have htarget_eq : 𝓕.p.obj zTarget1.1 = inf1.target := zTarget1.2
+    have htarget_eq : 𝓕.p.obj zTarget1.val = inf1.target := zTarget1.property
     let specialFiberEquiv := Classical.choice hpre.specialFiber
     let x₀ : 𝓕.p.Fiber (residueFieldObject Λ k) :=
       specialFiberEquiv.inverse.obj ⟨PUnit.unit⟩
-    let d : ξ.level N ⟶ x₀.1 := mapToSpecialFiber 𝓕.p hpre x₀ (ξ.level N)
-    let eSpecialMap : zTarget1.1 ⟶ x₀.1 :=
-      mapToSpecialFiber 𝓕.p hpre x₀ zTarget1.1
+    let d : ξ.level N ⟶ x₀.val := mapToSpecialFiber 𝓕.p hpre x₀ (ξ.level N)
+    let eSpecialMap : zTarget1.val ⟶ x₀.val :=
+      mapToSpecialFiber 𝓕.p hpre x₀ zTarget1.val
     have hcommSpecial : q1 ≫ eSpecialMap = cpl1.toFirst ≫ d :=
       maps_to_special_fiber_eq 𝓕.p hpre x₀ _ _
     have hliftSpecial : tangentToZ1 ≫ eSpecialMap = d :=
@@ -1770,10 +1770,10 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
         ⟨eNew.hom.hom x, artinian_iso_hom_inv_id_apply eNew x⟩⟩
     let eNewInvAlg : inf1.target.carrier ≃ₐ[Λ] S0.target.carrier :=
       AlgEquiv.ofBijective eNew.inv.hom hbijInv
-    let i₀ : (𝓕.p.obj x₀.1).carrier ≃ₐ[Λ] k :=
-      (AlgEquiv.cast (R := Λ) x₀.2).trans
+    let i₀ : (𝓕.p.obj x₀.val).carrier ≃ₐ[Λ] k :=
+      (AlgEquiv.cast (R := Λ) x₀.property).trans
         (ULift.algEquiv (R := Λ) (A := k))
-    let iε : (𝓕.p.obj zTarget1.1).carrier ≃ₐ[Λ] DualNumber k :=
+    let iε : (𝓕.p.obj zTarget1.val).carrier ≃ₐ[Λ] DualNumber k :=
       (AlgEquiv.cast (R := Λ) htarget_eq).trans
         (eNewInvAlg.trans
           (smallExtensionSquareZeroDualNumberEquiv (𝓕.p.map cy) hcySmall))
@@ -1781,35 +1781,35 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
       rw [isDualNumberProjection_iff]
       refine ⟨i₀, iε, ?_⟩
       ext t
-      show i₀ ((𝓕.p.map eSpecialMap).hom t) = TrivSqZeroExt.fst (iε t)
+      change i₀ ((𝓕.p.map eSpecialMap).hom t) = TrivSqZeroExt.fst (iε t)
       have hmaps := hom_residueFieldObject_ext
-        ((𝓕.p.map eSpecialMap) ≫ eqToHom x₀.2)
-        (residueMorphism (𝓕.p.obj zTarget1.1))
-      have heval := congrArg (fun f : 𝓕.p.obj zTarget1.1 ⟶
+        ((𝓕.p.map eSpecialMap) ≫ eqToHom x₀.property)
+        (residueMorphism (𝓕.p.obj zTarget1.val))
+      have heval := congrArg (fun f : 𝓕.p.obj zTarget1.val ⟶
           residueFieldObject Λ k => f.hom t) hmaps
       have hdown := congrArg ULift.down heval
       have hi₀ : i₀ ((𝓕.p.map eSpecialMap).hom t) =
-          ULift.down (((𝓕.p.map eSpecialMap) ≫ eqToHom x₀.2).hom t) := by
+          ULift.down (((𝓕.p.map eSpecialMap) ≫ eqToHom x₀.property).hom t) := by
         simpa [i₀, ArtinianLocalAlgCat.comp_hom] using
-          artinianAlgEquivCast_ulift_apply x₀.2 ((𝓕.p.map eSpecialMap).hom t)
+          artinianAlgEquivCast_ulift_apply x₀.property ((𝓕.p.map eSpecialMap).hom t)
       have hrid :
-          ULift.down ((residueMorphism (𝓕.p.obj zTarget1.1)).hom t) =
-            (𝓕.p.obj zTarget1.1).residueEquiv
-              (IsLocalRing.residue (𝓕.p.obj zTarget1.1) t) := by
-        show ULift.down.{v, w} (ULift.up.{v, w}
-          ((𝓕.p.obj zTarget1.1).residueEquiv
-            (IsLocalRing.residue (𝓕.p.obj zTarget1.1) t))) = _
+          ULift.down ((residueMorphism (𝓕.p.obj zTarget1.val)).hom t) =
+            (𝓕.p.obj zTarget1.val).residueEquiv
+              (IsLocalRing.residue (𝓕.p.obj zTarget1.val) t) := by
+        change ULift.down.{v, w} (ULift.up.{v, w}
+          ((𝓕.p.obj zTarget1.val).residueEquiv
+            (IsLocalRing.residue (𝓕.p.obj zTarget1.val) t))) = _
         rfl
       have hεfst : TrivSqZeroExt.fst (iε t) =
-          (𝓕.p.obj zTarget1.1).residueEquiv
-            (IsLocalRing.residue (𝓕.p.obj zTarget1.1) t) := by
+          (𝓕.p.obj zTarget1.val).residueEquiv
+            (IsLocalRing.residue (𝓕.p.obj zTarget1.val) t) := by
         rw [artinianAlgEquivCast_apply]
-        show TrivSqZeroExt.fst
+        change TrivSqZeroExt.fst
           ((eNewInvAlg.trans
             (smallExtensionSquareZeroDualNumberEquiv (𝓕.p.map cy) hcySmall))
               ((eqToHom htarget_eq).hom t)) = _
         rw [AlgEquiv.trans_apply]
-        show TrivSqZeroExt.fst
+        change TrivSqZeroExt.fst
           (smallExtensionSquareZeroDualNumberEquiv (𝓕.p.map cy) hcySmall
             (eNew.inv.hom ((eqToHom htarget_eq).hom t))) = _
         calc
@@ -1821,23 +1821,23 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
           _ = inf1.target.residueEquiv
               (IsLocalRing.residue inf1.target ((eqToHom htarget_eq).hom t)) :=
                 eNew.inv.residue_comm _
-          _ = (𝓕.p.obj zTarget1.1).residueEquiv
-              (IsLocalRing.residue (𝓕.p.obj zTarget1.1) t) :=
+          _ = (𝓕.p.obj zTarget1.val).residueEquiv
+              (IsLocalRing.residue (𝓕.p.obj zTarget1.val) t) :=
                 (eqToHom htarget_eq).residue_comm t
       calc
         i₀ ((𝓕.p.map eSpecialMap).hom t) =
-            ULift.down (((𝓕.p.map eSpecialMap) ≫ eqToHom x₀.2).hom t) := hi₀
+            ULift.down (((𝓕.p.map eSpecialMap) ≫ eqToHom x₀.property).hom t) := hi₀
         _ = ULift.down
-            ((residueMorphism (𝓕.p.obj zTarget1.1)).hom t) := hdown
-        _ = (𝓕.p.obj zTarget1.1).residueEquiv
-            (IsLocalRing.residue (𝓕.p.obj zTarget1.1) t) := hrid
+            ((residueMorphism (𝓕.p.obj zTarget1.val)).hom t) := hdown
+        _ = (𝓕.p.obj zTarget1.val).residueEquiv
+            (IsLocalRing.residue (𝓕.p.obj zTarget1.val) t) := hrid
         _ = TrivSqZeroExt.fst (iε t) := hεfst.symm
     have hE : eqToHom htarget_eq ≫
         residueMorphism inf1.target =
-          𝓕.p.map eSpecialMap ≫ eqToHom x₀.2 :=
+          𝓕.p.map eSpecialMap ≫ eqToHom x₀.property :=
       hom_residueFieldObject_ext _ _
     have hD : residueMorphism (𝓕.p.obj (ξ.level N)) =
-        𝓕.p.map d ≫ eqToHom x₀.2 :=
+        𝓕.p.map d ≫ eqToHom x₀.property :=
       hom_residueFieldObject_ext _ _
     have hPBres := infinitesimalMap_residue_pullback houter houter_lift
       (𝓕.p.map cpl1.toFirst) (𝓕.p.map (cpl1.toSecond ≫ cpl.toSecond))
@@ -1845,7 +1845,7 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
     have hPBspecial : IsPullback (𝓕.p.map q1) (𝓕.p.map cpl1.toFirst)
         (𝓕.p.map eSpecialMap) (𝓕.p.map d) := by
       apply hPBres.of_iso' (Iso.refl _) (eqToIso htarget_eq)
-        (Iso.refl _) (eqToIso x₀.2)
+        (Iso.refl _) (eqToIso x₀.property)
       · rw [hq1map]
         simp
       · simp
@@ -1892,7 +1892,7 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
       cases hybase
       have hIx : AdicTruncation.ideal x.base N = ⊥ := by
         rw [hxbase]
-        show IsLocalRing.maximalIdeal A ^ (N + 1) = ⊥
+        change IsLocalRing.maximalIdeal A ^ (N + 1) = ⊥
         exact hkillA
       dsimp [bNew, bComplete, bN']
       rw [hgb]
@@ -2019,11 +2019,11 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
         (iNew.app N)
     have hIB : AdicTruncation.ideal
         (artinianToComplete.obj B) N = ⊥ := by
-      show IsLocalRing.maximalIdeal B ^ (N + 1) = ⊥
+      change IsLocalRing.maximalIdeal B ^ (N + 1) = ⊥
       exact hkillBN
     have hIηNew : AdicTruncation.ideal ηNew.base N = ⊥ := by
       rw [hηbaseNew]
-      show IsLocalRing.maximalIdeal B ^ (N + 1) = ⊥
+      change IsLocalRing.maximalIdeal B ^ (N + 1) = ⊥
       exact hkillBN
     have hnewMap : 𝓕.p.map ξNToEηNew ≫ cNew.hom =
         𝓕.p.map bridge0 ≫ cxy.hom := by
@@ -2155,7 +2155,7 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
                   simp [bNew, bComplete, bN', adicTruncationPoint, artinianToComplete, cxy,
                     eqToHom_trans, Functor.map_comp, ArtinianLocalAlgCat.comp_hom,
                     CompleteLocalAlgCat.comp_hom, AlgHom.comp_apply]
-                  all_goals rfl
+                  rfl
       have hcast := quotient_mk_injective_of_eq_bot hIηNew htruncate
       have hinj : Function.Injective (eqToHom hηbaseNew.symm).hom :=
         completeEqToHom_hom_injective hηbaseNew.symm
@@ -2166,7 +2166,7 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
     let bridgeBase := cNew.hom ≫ cxy.inv
     have hbridgeBase : 𝓕.p.map ξNToEηNew ≫ bridgeBase =
         𝓕.p.map bridge0 := by
-      show 𝓕.p.map ξNToEηNew ≫ (cNew.hom ≫ cxy.inv) = _
+      change 𝓕.p.map ξNToEηNew ≫ (cNew.hom ≫ cxy.inv) = _
       calc
         𝓕.p.map ξNToEηNew ≫ (cNew.hom ≫ cxy.inv) =
             (𝓕.p.map ξNToEηNew ≫ cNew.hom) ≫ cxy.inv := by
@@ -2206,7 +2206,7 @@ public theorem isVersal_iff_differential_surjective_and_base_lifts
         hbaseNewCy ▸ IsHomLift.map 𝓕.p cηNew
       apply CategoryTheory.Functor.IsStronglyCocartesian.ext (p := 𝓕.p)
         (f := 𝓕.p.map ξNToEηNew) ξNToEηNew (bridgeBase ≫ 𝓕.p.map cy)
-      show ξNToEηNew ≫ (bridge ≫ cy) = ξNToEηNew ≫ cηNew
+      change ξNToEηNew ≫ (bridge ≫ cy) = ξNToEηNew ≫ cηNew
       calc
         ξNToEηNew ≫ (bridge ≫ cy) = bridge0 ≫ cy := by
           rw [← Category.assoc, hbridgeFac]

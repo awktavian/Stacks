@@ -53,16 +53,17 @@ conjugated by the identifications of `CategoryTheory.sheafEquivOfTopologyEq`. -/
 def fppfEtaleOverMapPushforwardConjugateIso {X Y : B.Schemes} (f : X ⟶ Y) :
     (Over.map f).sheafPushforwardCocontinuous AddCommGrpCat.{u + 1}
         ((associatedBigEtaleSite B).topology.over X) ((associatedBigEtaleSite B).topology.over Y) ≅
-      (sheafEquivOfTopologyEq (bigEtaleOver_topology_eq (associatedBigEtaleSite B) X.1 X.2)
+      (sheafEquivOfTopologyEq (bigEtaleOver_topology_eq (associatedBigEtaleSite B) X.obj X.property)
           AddCommGrpCat.{u + 1}).inverse ⋙
         ((Over.pullback f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-          (BigEtaleOver.topology (associatedBigEtaleSite B) Y.1 Y.2)
-          (BigEtaleOver.topology (associatedBigEtaleSite B) X.1 X.2) ⋙
-        (sheafEquivOfTopologyEq (bigEtaleOver_topology_eq (associatedBigEtaleSite B) Y.1 Y.2)
+          (BigEtaleOver.topology (associatedBigEtaleSite B) Y.obj Y.property)
+          (BigEtaleOver.topology (associatedBigEtaleSite B) X.obj X.property) ⋙
+        (sheafEquivOfTopologyEq
+            (bigEtaleOver_topology_eq (associatedBigEtaleSite B) Y.obj Y.property)
           AddCommGrpCat.{u + 1}).functor) :=
   (Functor.leftUnitor _).symm ≪≫
     Functor.isoWhiskerRight (sheafEquivOfTopologyEq
-      (bigEtaleOver_topology_eq (associatedBigEtaleSite B) X.1 X.2)
+      (bigEtaleOver_topology_eq (associatedBigEtaleSite B) X.obj X.property)
         AddCommGrpCat.{u + 1}).counitIso.symm _ ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (fppfEtaleBigPushforwardTransportIso B f)
@@ -86,7 +87,8 @@ base change isomorphism `π_Y⁻¹ ∘ f_{small,*} ≅ f_{big,*} ∘ π_X⁻¹` 
 morphism, `AlgebraicGeometry.isIso_bigSmallEtaleBaseChange_abelian_of_isFinite`. -/
 theorem fppfEtaleWeakSerre_overMapPushforward_of_finite ⦃X Y : B.Schemes⦄ (f : X ⟶ Y)
     (hf : fppfEtaleFinite B f)
-    (A : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1}) :
+    (A : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+        AddCommGrpCat.{u + 1}) :
     fppfEtaleWeakSerre B Y
       (((Over.map f).sheafPushforwardCocontinuous AddCommGrpCat.{u + 1}
         ((associatedBigEtaleSite B).topology.over X)
@@ -95,7 +97,7 @@ theorem fppfEtaleWeakSerre_overMapPushforward_of_finite ⦃X Y : B.Schemes⦄ (f
   have : IsFinite ((associatedBigEtaleSite B).inclusion.map f) := hf
   have := isIso_bigSmallEtaleBaseChange_abelian_of_isFinite (associatedBigEtaleSite B) f
   exact ⟨((associatedBigEtaleSite B).smallPushforward f AddCommGrpCat.{u + 1}).obj A,
-    ⟨(sheafEquivOfTopologyEq (bigEtaleOver_topology_eq (associatedBigEtaleSite B) Y.1 Y.2)
+    ⟨(sheafEquivOfTopologyEq (bigEtaleOver_topology_eq (associatedBigEtaleSite B) Y.obj Y.property)
         AddCommGrpCat.{u + 1}).functor.mapIso
         (asIso ((bigSmallEtaleBaseChange (associatedBigEtaleSite B) AddCommGrpCat.{u + 1} f
           (bigEtaleAbelianProjectionAdjunction (associatedBigEtaleSite B) X)
@@ -117,7 +119,8 @@ variable (B) in
 Stacks 0DDS (1), for every abelian sheaf `F` on `X_étale`. -/
 theorem isZero_fppfBigEtaleAbelianPushforward_rightDerived_fppfSmallEtaleAbelianPullback
     (X : B.Schemes)
-    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+        AddCommGrpCat.{u + 1})
     (i : ℕ) (hi : 0 < i) :
     IsZero (((fppfBigEtaleAbelianPushforward B X).rightDerived i).obj
       ((fppfSmallEtaleAbelianPullback B X).obj F)) :=

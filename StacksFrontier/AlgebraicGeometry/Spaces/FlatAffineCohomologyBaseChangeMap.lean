@@ -94,13 +94,15 @@ place commutativity of the square of spaces is used.
 * [Stacks Project, Tag 03MO](https://stacks.math.columbia.edu/tag/03MO)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 noncomputable section
@@ -143,7 +145,7 @@ variable (D : BaseChangeDiagram B S hS)
 /-- **The projection `g' : X' ⟶ X` of the square is an affine morphism** when the two bases are
 affine.  A morphism of affine algebraic spaces is affine, and affineness of a morphism is
 stable under base change (**Stacks 03WI**). -/
-theorem isAffineHom_g' (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) :
+theorem isAffineHom_g' (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj) :
     IsAffineHom B S hS D.g'.hom :=
   isAffineHom_hom_of_isPullback D.isPullback.flip
     (isAffineHom_of_isAffineSpace B S hS D.g.hom hY' hY)
@@ -158,9 +160,9 @@ and then down: it is also the one obtained by going down and then along the bott
 `AlgebraicGeometry.Space.BaseChangeDiagram.globalSectionsRingHomSite_sq`. -/
 abbrev globalSectionsRingHomSiteDiag :
     RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O).obj →+*
+        (ringSheaf (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O).obj →+*
       RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O).obj :=
+        (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O).obj :=
   (globalSectionsRingHomSite B S hS D.g').comp (globalSectionsRingHomSite B S hS D.f)
 
 /-- Reading a `Γ(X', 𝒪_{X'})`-module over `A = Γ(Y, 𝒪_Y)` through the top-then-down route of the
@@ -179,35 +181,35 @@ def restrictScalarsSquareIso :
 /-- `H^i(X, 𝓕)` read as an `A = Γ(Y, 𝒪_Y)`-module through `f`.  This is the left hand side of
 **Stacks 073K**, part (2) before extension of scalars. -/
 abbrev affineCohomologyOverBase (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
     ModuleCat.{u + 1} (RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O).obj) :=
-  have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+      (ringSheaf (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O).obj) :=
+  have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
   (globalSectionsRestrictScalars B S hS D.f).obj
     (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).rightDerived i).obj D.F)
+      (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).rightDerived i).obj D.F)
 
 /-- **The left hand side of Stacks 073K, part (2)**: `H^i(X, 𝓕) ⊗_A B`, the extension of
 scalars along `A = Γ(Y, 𝒪_Y) ⟶ B = Γ(Y', 𝒪_{Y'})` of the cohomology of `𝓕` read as an
 `A`-module through `f`. -/
 abbrev affineCohomologySource (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
     ModuleCat.{u + 1} (RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS D.Y'.1 D.Y'.2).O).obj) :=
-  have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+      (ringSheaf (smallEtaleRingedSite B S hS D.Y'.obj D.Y'.property).O).obj) :=
+  have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
   (ModuleCat.extendScalars.{u + 1, u + 1, u + 1}
     (globalSectionsRingHomSite B S hS D.g)).obj (D.affineCohomologyOverBase i)
 
 /-- **The right hand side of Stacks 073K, part (2)**: `H^i(X', 𝓕')` read as a
 `B = Γ(Y', 𝒪_{Y'})`-module through `f'`. -/
 abbrev affineCohomologyTarget (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
     ModuleCat.{u + 1} (RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS D.Y'.1 D.Y'.2).O).obj) :=
-  have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
+      (ringSheaf (smallEtaleRingedSite B S hS D.Y'.obj D.Y'.property).O).obj) :=
+  have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
   (globalSectionsRestrictScalars B S hS D.f').obj
     (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived i).obj
+      (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived i).obj
       D.pulledBack)
 
 /-- The pullback map on cohomology along `g'`, read as a map of `A = Γ(Y, 𝒪_Y)`-modules and
@@ -217,21 +219,21 @@ then across the square: `H^i(X, 𝓕) ⟶ H^i(X', 𝓕')` over `A`, the right ha
 This is the transpose of the comparison map of **Stacks 073K**, part (2) across the adjunction
 between extension and restriction of scalars along `A ⟶ B`. -/
 def affineCohomologyPullbackOverBase (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     (D.affineCohomologyOverBase i ⟶
       (globalSectionsRestrictScalars B S hS D.g).obj (D.affineCohomologyTarget i)) :=
-  have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have := enoughInjectives_modules B S hS D.X.obj D.X.property
   (globalSectionsRestrictScalars B S hS D.f).map
       (cohomologyPullbackMap B S hS D.g' (D.isAffineHom_g' hY hY') (D.isFlat_g' hg) D.F
         D.isQuasicoherent i) ≫
     (D.restrictScalarsSquareIso.hom.app
       (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived i).obj
+        (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived i).obj
         D.pulledBack))
 
 /-- **The comparison map of Stacks 073K, part (2)**: the canonical
@@ -245,14 +247,14 @@ It is the transpose, across the adjunction between extension and restriction of 
 This map is an isomorphism:
 `AlgebraicGeometry.Space.BaseChangeDiagram.isIso_affineCohomologyBaseChangeMap`. -/
 def affineCohomologyBaseChangeMap (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     (D.affineCohomologySource i ⟶ D.affineCohomologyTarget i) :=
-  have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have := enoughInjectives_modules B S hS D.X.obj D.X.property
   ((ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
     (globalSectionsRingHomSite B S hS D.g)).homEquiv _ _).symm
       (D.affineCohomologyPullbackOverBase hg hY hY' i)
@@ -265,10 +267,10 @@ This is the transpose of
 `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyBaseChangeMap_adjoint` written
 out. -/
 theorem affineCohomologyBaseChangeMap_eq (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     D.affineCohomologyBaseChangeMap hg hY hY' i =
       (ModuleCat.extendScalars.{u + 1, u + 1, u + 1}
             (globalSectionsRingHomSite B S hS D.g)).map
@@ -284,10 +286,10 @@ across the square of global function rings.
 
 The transposition is a bijection, so this equation determines the map. -/
 theorem affineCohomologyBaseChangeMap_adjoint (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     ((ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
         (globalSectionsRingHomSite B S hS D.g)).homEquiv _ _)
         (D.affineCohomologyBaseChangeMap hg hY hY' i) =

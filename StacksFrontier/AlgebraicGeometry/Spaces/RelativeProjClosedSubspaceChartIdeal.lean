@@ -98,17 +98,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 /-- The chart reading is additive. -/
 theorem chartOpenReading_add
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (V : SmallEtale B S hS X.1) (O : (chartScheme (idEtaleChart B S hS V.1.left)).Opens) (n : ℤ)
+    (V : SmallEtale B S hS X.obj) (O : (chartScheme (idEtaleChart B S hS V.obj.left)).Opens) (n : ℤ)
     (a b : (A.piece n).val.obj (op V)) :
     chartOpenReading A V O n (a + b) = chartOpenReading A V O n a + chartOpenReading A V O n b :=
-  (modulePushforwardHomFMap B S hS (pointHom V.1.hom) _ (A.piece n)
-    ((modulePullbackAdjunction B S hS (pointHom V.1.hom)).unit.app (A.piece n))).map_add
+  (modulePushforwardHomFMap B S hS (pointHom V.obj.hom) _ (A.piece n)
+    ((modulePullbackAdjunction B S hS (pointHom V.obj.hom)).unit.app (A.piece n))).map_add
       (selfOpensChartDiagram V O) a b
 
 /-- The chart reading of zero is zero. -/
 theorem chartOpenReading_zero
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (V : SmallEtale B S hS X.1) (O : (chartScheme (idEtaleChart B S hS V.1.left)).Opens)
+    (V : SmallEtale B S hS X.obj) (O : (chartScheme (idEtaleChart B S hS V.obj.left)).Opens)
     (n : ℤ) : chartOpenReading A V O n 0 = 0 := by
   have h := chartOpenReading_add A V O n 0 0
   rw [add_zero] at h
@@ -126,8 +126,8 @@ variable (s : RelativeProjSituation.{u, u})
 for any morphism `f'` equal to `f ∘ τ`: the comparison morphism is the identification of the two
 restrictions by the restriction datum followed by the base-change morphism of Tag 01O3. -/
 theorem exists_isPullback_fibreClosedImmersion_of_eq
-    {T T' : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.1) (τ : T' ⟶ T)
-    (f' : yoneda.obj T' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f') :
+    {T T' : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.obj) (τ : T' ⟶ T)
+    (f' : yoneda.obj T' ⟶ s.space.obj) (hf : yoneda.map τ ≫ f = f') :
     ∃ z : (BigFppfOver.toScheme s.site s.base s.containsBase).obj (s.fibreClosedSubspace hi T' f') ⟶
         (BigFppfOver.toScheme s.site s.base s.containsBase).obj (s.fibreClosedSubspace hi T f),
       IsPullback z (s.fibreClosedImmersion hi T' f') (s.fibreClosedImmersion hi T f)
@@ -147,8 +147,8 @@ theorem exists_isPullback_fibreClosedImmersion_of_eq
 the fibre `Z_T` over `f` and the restriction datum carries `x` to the pullback of `a` along `τ`,
 then `x` is an equation of the fibre over `f' = f ∘ τ`. -/
 theorem twistEquationSection_eq_zero_of_pointRestrict
-    {T T' : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.1) (τ : T' ⟶ T)
-    (f' : yoneda.obj T' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f') (d : ℕ)
+    {T T' : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.obj) (τ : T' ⟶ T)
+    (f' : yoneda.obj T' ⟶ s.space.obj) (hf : yoneda.map τ ≫ f = f') (d : ℕ)
     (a : Γ((s.shrink.pointAlgebra T f).piece (d : ℤ), ⊤))
     (x : Γ((s.shrink.pointAlgebra T' f').piece (d : ℤ), ⊤))
     (hx : Scheme.Modules.sectionsLinearMap (M := (s.shrink.pointAlgebra T' f').piece (d : ℤ))
@@ -176,17 +176,17 @@ theorem twistEquationSection_eq_zero_of_pointRestrict
 chart `V` of a section `a` of `𝒜_d` is an equation of the fibre `Z_V`, then the reading over `V'`
 of its restriction along `k : V' ⟶ V` is an equation of `Z_{V'}`. -/
 theorem twistEquationSection_chartOpenReading_restrict
-    {V V' : SmallEtale s.site s.base s.containsBase s.space.1} (k : V' ⟶ V) (d : ℕ)
+    {V V' : SmallEtale s.site s.base s.containsBase s.space.obj} (k : V' ⟶ V) (d : ℕ)
     (a : (s.shrink.algebra.piece (d : ℤ)).val.obj (op V))
-    (ha : twistEquationSection (s.shrink.pointAlgebra V.1.left V.1.hom)
-      (s.fibreClosedImmersion hi V.1.left V.1.hom) d
+    (ha : twistEquationSection (s.shrink.pointAlgebra V.obj.left V.obj.hom)
+      (s.fibreClosedImmersion hi V.obj.left V.obj.hom) d
       (chartOpenReading s.shrink.algebra V ⊤ (d : ℤ) a) = 0) :
-    twistEquationSection (s.shrink.pointAlgebra V'.1.left V'.1.hom)
-      (s.fibreClosedImmersion hi V'.1.left V'.1.hom) d
+    twistEquationSection (s.shrink.pointAlgebra V'.obj.left V'.obj.hom)
+      (s.fibreClosedImmersion hi V'.obj.left V'.obj.hom) d
       (chartOpenReading s.shrink.algebra V' ⊤ (d : ℤ)
         ((s.shrink.algebra.piece (d : ℤ)).val.map k.op a)) = 0 := by
   have hx := s.shrink.pointRestrict_app_val_app_chartOpenReading k (d : ℤ) a
-  exact s.twistEquationSection_eq_zero_of_pointRestrict hi V.1.hom k.hom.left V'.1.hom
+  exact s.twistEquationSection_eq_zero_of_pointRestrict hi V.obj.hom k.hom.left V'.obj.hom
     (CostructuredArrow.w k.hom) d _ _ hx ha
 
 /-- **Being an equation descends along a jointly surjective family of flat affine test
@@ -194,7 +194,7 @@ objects**, read through the restriction datum: if for every member `τ_j : T_j �
 family the section `x_j` carried by the restriction datum to the pullback of `a` is an equation of
 the fibre over `f ∘ τ_j`, then `a` is an equation of the fibre over `f`. -/
 theorem twistEquationSection_eq_zero_of_pointRestrict_cover
-    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.1)
+    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.obj)
     [_root_.AlgebraicGeometry.IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T)]
     [_root_.AlgebraicGeometry.QuasiCompact (relativeProj (s.shrink.pointAlgebra T f)).toBase]
     {ι : Type*} {Tj : ι → BigFppfOver s.site s.base s.containsBase} (τj : ∀ j, Tj j ⟶ T)
@@ -205,7 +205,7 @@ theorem twistEquationSection_eq_zero_of_pointRestrict_cover
     (hsurj : ∀ t : (BigFppfOver.toScheme s.site s.base s.containsBase).obj T, ∃ j,
       ∃ t' : (BigFppfOver.toScheme s.site s.base s.containsBase).obj (Tj j),
         ((BigFppfOver.toScheme s.site s.base s.containsBase).map (τj j)).base t' = t)
-    (fj : ∀ j, yoneda.obj (Tj j) ⟶ s.space.1) (hfj : ∀ j, yoneda.map (τj j) ≫ f = fj j) (d : ℕ)
+    (fj : ∀ j, yoneda.obj (Tj j) ⟶ s.space.obj) (hfj : ∀ j, yoneda.map (τj j) ≫ f = fj j) (d : ℕ)
     (a : Γ((s.shrink.pointAlgebra T f).piece (d : ℤ), ⊤))
     (xj : ∀ j, Γ((s.shrink.pointAlgebra (Tj j) (fj j)).piece (d : ℤ), ⊤))
     (hxj : ∀ j, Scheme.Modules.sectionsLinearMap
@@ -236,39 +236,39 @@ theorem twistEquationSection_eq_zero_of_pointRestrict_cover
 equations of the fibres of `Z` there, then the reading of `a` is an equation of `Z_V`. -/
 theorem twistEquationSection_chartOpenReading_of_mem_topology
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.relativeProjπ)
-    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1}
+    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj}
     (hV : _root_.AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left))
+      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left))
     (d : ℕ) (a : (s.shrink.algebra.piece (d : ℤ)).val.obj (op V)) {R : Sieve V}
     (hR : R ∈ SmallEtale.topology s.shrink.site s.shrink.base s.shrink.containsBase
-      s.shrink.space.1 V)
-    (h : ∀ {V' : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1}
+      s.shrink.space.obj V)
+    (h : ∀ {V' : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj}
       (k : V' ⟶ V), R k →
       _root_.AlgebraicGeometry.IsAffine
-        ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V'.1.left) →
-      twistEquationSection (s.shrink.pointAlgebra V'.1.left V'.1.hom)
-        (s.fibreClosedImmersion hi V'.1.left V'.1.hom) d
+        ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V'.obj.left) →
+      twistEquationSection (s.shrink.pointAlgebra V'.obj.left V'.obj.hom)
+        (s.fibreClosedImmersion hi V'.obj.left V'.obj.hom) d
         (chartOpenReading s.shrink.algebra V' ⊤ (d : ℤ)
           ((s.shrink.algebra.piece (d : ℤ)).val.map k.op a)) = 0) :
-    twistEquationSection (s.shrink.pointAlgebra V.1.left V.1.hom)
-      (s.fibreClosedImmersion hi V.1.left V.1.hom) d
+    twistEquationSection (s.shrink.pointAlgebra V.obj.left V.obj.hom)
+      (s.fibreClosedImmersion hi V.obj.left V.obj.hom) d
       (chartOpenReading s.shrink.algebra V ⊤ (d : ℤ) a) = 0 := by
   obtain ⟨n, z, φ, hzaff, hzR, -, hpre⟩ :=
     SmallEtale.exists_finite_affine_etale_ofArrows_le s.shrink.site s.shrink.base
-      s.shrink.containsBase s.shrink.space.1 hV hR
+      s.shrink.containsBase s.shrink.space.obj hV hR
   obtain ⟨hcov, het⟩ := Scheme.ofArrows_mem_etalePrecoverage_iff.1 hpre
   have : _root_.AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left) := hV
+      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left) := hV
   have : _root_.AlgebraicGeometry.QuasiCompact
-      (relativeProj (s.shrink.pointAlgebra V.1.left V.1.hom)).toBase :=
-    s.quasiCompact_fibre_toBase V.1.left V.1.hom hπ hV
+      (relativeProj (s.shrink.pointAlgebra V.obj.left V.obj.hom)).toBase :=
+    s.quasiCompact_fibre_toBase V.obj.left V.obj.hom hπ hV
   have : ∀ i, _root_.AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj (z i).1.left) := hzaff
+      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj (z i).obj.left) := hzaff
   have : ∀ i, _root_.AlgebraicGeometry.Flat
       ((BigFppfOver.toScheme s.site s.base s.containsBase).map (φ i).hom.left) := fun i =>
     (Etale.iff_flat_and_formallyUnramified.1 (het i)).1
-  refine s.twistEquationSection_eq_zero_of_pointRestrict_cover hi V.1.hom
-    (fun i => (φ i).hom.left) (fun t => ?_) (fun i => (z i).1.hom)
+  refine s.twistEquationSection_eq_zero_of_pointRestrict_cover hi V.obj.hom
+    (fun i => (φ i).hom.left) (fun t => ?_) (fun i => (z i).obj.hom)
     (fun i => CostructuredArrow.w (φ i).hom) d _ _
     (fun i => s.shrink.pointRestrict_app_val_app_chartOpenReading (φ i) (d : ℤ) a)
     (fun i => h (φ i) (hzR i) (hzaff i))
@@ -278,25 +278,25 @@ theorem twistEquationSection_chartOpenReading_of_mem_topology
 /-- The reading over an étale chart `E`, followed by the equation section of the fibre of `Z`
 over `E`, is additive. -/
 theorem twistEquationSection_chartOpenReading_add (d : ℕ)
-    (E : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1)
+    (E : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj)
     (y₁ y₂ : (s.shrink.algebra.piece (d : ℤ)).val.obj (op E)) :
-    twistEquationSection (s.shrink.pointAlgebra E.1.left E.1.hom)
-        (s.fibreClosedImmersion hi E.1.left E.1.hom) d
+    twistEquationSection (s.shrink.pointAlgebra E.obj.left E.obj.hom)
+        (s.fibreClosedImmersion hi E.obj.left E.obj.hom) d
         (chartOpenReading s.shrink.algebra E ⊤ (d : ℤ) (y₁ + y₂)) =
-      twistEquationSection (s.shrink.pointAlgebra E.1.left E.1.hom)
-          (s.fibreClosedImmersion hi E.1.left E.1.hom) d
+      twistEquationSection (s.shrink.pointAlgebra E.obj.left E.obj.hom)
+          (s.fibreClosedImmersion hi E.obj.left E.obj.hom) d
           (chartOpenReading s.shrink.algebra E ⊤ (d : ℤ) y₁) +
-        twistEquationSection (s.shrink.pointAlgebra E.1.left E.1.hom)
-          (s.fibreClosedImmersion hi E.1.left E.1.hom) d
+        twistEquationSection (s.shrink.pointAlgebra E.obj.left E.obj.hom)
+          (s.fibreClosedImmersion hi E.obj.left E.obj.hom) d
           (chartOpenReading s.shrink.algebra E ⊤ (d : ℤ) y₂) := by
   rw [chartOpenReading_add]
   exact twistEquationSection_add _ _ _ _ _
 
 /-- The reading over an étale chart `E` of zero is an equation. -/
 theorem twistEquationSection_chartOpenReading_zero (d : ℕ)
-    (E : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1) :
-    twistEquationSection (s.shrink.pointAlgebra E.1.left E.1.hom)
-        (s.fibreClosedImmersion hi E.1.left E.1.hom) d
+    (E : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj) :
+    twistEquationSection (s.shrink.pointAlgebra E.obj.left E.obj.hom)
+        (s.fibreClosedImmersion hi E.obj.left E.obj.hom) d
         (chartOpenReading s.shrink.algebra E ⊤ (d : ℤ) 0) = 0 := by
   rw [chartOpenReading_zero]
   exact twistEquationSection_zero _ _ _
@@ -305,16 +305,16 @@ theorem twistEquationSection_chartOpenReading_zero (d : ℕ)
 affine étale chart `E ⟶ V`, the reading of every section of the submodule generated by `a|_E` is
 an equation of the fibre `Z_E` of `Z` over `E`. -/
 def IsChartEquation (d : ℕ)
-    (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1)
+    (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj)
     (a : (s.shrink.algebra.piece (d : ℤ)).val.obj (op V)) : Prop :=
-  ∀ {E : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1}
+  ∀ {E : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj}
     (k : E ⟶ V), _root_.AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj E.1.left) →
+      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj E.obj.left) →
     ∀ y ∈ Submodule.span ((structureRingSheaf s.shrink.site s.shrink.base s.shrink.containsBase
         s.shrink.space).obj.obj (op E))
         {(s.shrink.algebra.piece (d : ℤ)).val.restrictₛₗ k.op a},
-      twistEquationSection (s.shrink.pointAlgebra E.1.left E.1.hom)
-        (s.fibreClosedImmersion hi E.1.left E.1.hom) d
+      twistEquationSection (s.shrink.pointAlgebra E.obj.left E.obj.hom)
+        (s.fibreClosedImmersion hi E.obj.left E.obj.hom) d
         (chartOpenReading s.shrink.algebra E ⊤ (d : ℤ) y) = 0
 
 omit s hi in
@@ -329,7 +329,7 @@ theorem _root_.Submodule.span_singleton_map_add_le {R₁ R₂ M₁ M₂ : Type*}
 
 /-- The sum of two chart equations of `Z` of degree `d` over `V` is a chart equation. -/
 theorem IsChartEquation.add {d : ℕ}
-    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1}
+    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj}
     {a b : (s.shrink.algebra.piece (d : ℤ)).val.obj (op V)} (ha : s.IsChartEquation hi d V a)
     (hb : s.IsChartEquation hi d V b) : s.IsChartEquation hi d V (a + b) := by
   intro E k hE y hy
@@ -341,7 +341,7 @@ theorem IsChartEquation.add {d : ℕ}
 
 /-- The zero section of `𝒜_d` over `V` is a chart equation of `Z`. -/
 theorem IsChartEquation.zero (d : ℕ)
-    (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1) :
+    (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj) :
     s.IsChartEquation hi d V 0 := by
   intro E k hE y hy
   rw [map_zero, Submodule.span_singleton_eq_bot.2 rfl, Submodule.mem_bot] at hy
@@ -351,7 +351,7 @@ theorem IsChartEquation.zero (d : ℕ)
 /-- A multiple of a chart equation of `Z` by a section of the structure sheaf over `V` is a chart
 equation. -/
 theorem IsChartEquation.smul {d : ℕ}
-    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1}
+    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj}
     (c : (structureRingSheaf s.shrink.site s.shrink.base s.shrink.containsBase
       s.shrink.space).obj.obj (op V))
     {a : (s.shrink.algebra.piece (d : ℤ)).val.obj (op V)} (ha : s.IsChartEquation hi d V a) :
@@ -364,7 +364,7 @@ theorem IsChartEquation.smul {d : ℕ}
 /-- **The sections of `ℐ_d` over an étale chart** `V` of `X`: the chart equations of `Z` of
 degree `d` (`AlgebraicGeometry.Space.RelativeProjSituation.IsChartEquation`). -/
 def chartEquationSubmodule (d : ℕ)
-    (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1) :
+    (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj) :
     Submodule ((structureRingSheaf s.shrink.site s.shrink.base s.shrink.containsBase
         s.shrink.space).obj.obj (op V))
       ((s.shrink.algebra.piece (d : ℤ)).val.obj (op V)) where
@@ -375,7 +375,7 @@ def chartEquationSubmodule (d : ℕ)
 
 /-- **Chart equations restrict to chart equations** along morphisms of étale charts. -/
 theorem IsChartEquation.restrict {d : ℕ}
-    {V V' : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1}
+    {V V' : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj}
     (g : V' ⟶ V) {a : (s.shrink.algebra.piece (d : ℤ)).val.obj (op V)}
     (ha : s.IsChartEquation hi d V a) :
     s.IsChartEquation hi d V' ((s.shrink.algebra.piece (d : ℤ)).val.restrictₛₗ g.op a) := by
@@ -391,11 +391,11 @@ theorem IsChartEquation.restrict {d : ℕ}
 `a` to the members of a covering sieve are chart equations, then so is `a`. -/
 theorem IsChartEquation.of_mem_topology
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.relativeProjπ) {d : ℕ}
-    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1}
+    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj}
     (a : (s.shrink.algebra.piece (d : ℤ)).val.obj (op V)) {R : Sieve V}
     (hR : R ∈ SmallEtale.topology s.shrink.site s.shrink.base s.shrink.containsBase
-      s.shrink.space.1 V)
-    (h : ∀ {V' : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1}
+      s.shrink.space.obj V)
+    (h : ∀ {V' : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj}
       (g : V' ⟶ V), R g →
         s.IsChartEquation hi d V' ((s.shrink.algebra.piece (d : ℤ)).val.restrictₛₗ g.op a)) :
     s.IsChartEquation hi d V a := by
@@ -403,7 +403,7 @@ theorem IsChartEquation.of_mem_topology
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
   refine s.twistEquationSection_chartOpenReading_of_mem_topology hi hπ hE d _
     ((SmallEtale.topology s.shrink.site s.shrink.base s.shrink.containsBase
-      s.shrink.space.1).pullback_stable k hR) fun {E'} k' hk' hE' => ?_
+      s.shrink.space.obj).pullback_stable k hR) fun {E'} k' hk' hE' => ?_
   exact h (k' ≫ k) hk' (𝟙 E') hE' _
     ((s.shrink.algebra.piece (d : ℤ)).val.restrictₛₗ_smul_restrictₛₗ_mem_span k.op k'.op c a)
 
@@ -424,7 +424,7 @@ def chartIdeal (hπ : IsQuasiCompact s.site s.base s.containsBase s.relativeProj
 /-- The sections of `chartIdeal` over an étale chart `V` are exactly the chart equations of `Z`
 of degree `d` over `V`. -/
 theorem mem_chartIdeal_iff (hπ : IsQuasiCompact s.site s.base s.containsBase s.relativeProjπ)
-    (d : ℕ) (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1)
+    (d : ℕ) (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj)
     (a : (s.shrink.algebra.piece (d : ℤ)).val.obj (op V)) :
     a ∈ (s.chartIdeal hi hπ d).obj (op V) ↔ s.IsChartEquation hi d V a :=
   Iff.rfl
@@ -432,15 +432,15 @@ theorem mem_chartIdeal_iff (hπ : IsQuasiCompact s.site s.base s.containsBase s.
 /-- **Over an affine étale chart the sections of `ℐ_d` are equations of the fibre of `Z`**: the
 reading of a section of `ℐ_d` over an affine chart `V` is an equation of `Z_V`. -/
 theorem IsChartEquation.twistEquationSection_eq_zero {d : ℕ}
-    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1}
+    {V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj}
     (hV : _root_.AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left))
+      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left))
     {a : (s.shrink.algebra.piece (d : ℤ)).val.obj (op V)} (ha : s.IsChartEquation hi d V a) :
-    twistEquationSection (s.shrink.pointAlgebra V.1.left V.1.hom)
-      (s.fibreClosedImmersion hi V.1.left V.1.hom) d
+    twistEquationSection (s.shrink.pointAlgebra V.obj.left V.obj.hom)
+      (s.fibreClosedImmersion hi V.obj.left V.obj.hom) d
       (chartOpenReading s.shrink.algebra V ⊤ (d : ℤ) a) = 0 :=
-  (congrArg (fun y => twistEquationSection (s.shrink.pointAlgebra V.1.left V.1.hom)
-      (s.fibreClosedImmersion hi V.1.left V.1.hom) d
+  (congrArg (fun y => twistEquationSection (s.shrink.pointAlgebra V.obj.left V.obj.hom)
+      (s.fibreClosedImmersion hi V.obj.left V.obj.hom) d
       (chartOpenReading s.shrink.algebra V ⊤ (d : ℤ) y))
     ((s.shrink.algebra.piece (d : ℤ)).val.map_id_apply _ a)).symm.trans
     (ha (𝟙 V) hV _ (Submodule.mem_span_singleton_self _))

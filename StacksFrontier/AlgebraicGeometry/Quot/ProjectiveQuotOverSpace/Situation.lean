@@ -99,8 +99,8 @@ theorem isFinitePresentation_productSnd (Y : AlgebraicSpaces B integerBase B.con
 /-- **The Quot situation of Stacks 0DPB**: the projection `X = B × ℙⁿ_ℤ ⟶ B` together with a
 quasi-coherent `𝒪_X`-module `ℱ` (Stacks 09TR). -/
 abbrev situation (Y : AlgebraicSpaces B integerBase B.contains_integerBase)
-    (F : Space.Modules.{u, u} B integerBase B.contains_integerBase (productSpace n Y).1
-      (productSpace n Y).2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Space.Modules.{u, u} B integerBase B.contains_integerBase (productSpace n Y).obj
+      (productSpace n Y).property) (hF : F.IsQuasicoherentOnSite) :
     Space.QuotSituation B integerBase B.contains_integerBase where
   X := productSpace n Y
   Y := Y
@@ -123,8 +123,8 @@ structure ProjectiveFrame (D : Space.QuotSituation B integerBase B.contains_inte
 
 /-- The situation of Stacks 0DPB carries its projective frame. -/
 def situationFrame (Y : AlgebraicSpaces B integerBase B.contains_integerBase)
-    (F : Space.Modules.{u, u} B integerBase B.contains_integerBase (productSpace n Y).1
-      (productSpace n Y).2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Space.Modules.{u, u} B integerBase B.contains_integerBase (productSpace n Y).obj
+      (productSpace n Y).property) (hF : F.IsQuasicoherentOnSite) :
     ProjectiveFrame B n (situation n Y F hF) :=
   ⟨productFst n Y, isPullback_productSpace n Y⟩
 

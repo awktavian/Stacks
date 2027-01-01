@@ -39,7 +39,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- Two members of a family of morphisms at equal indices agree after transport. -/
 private theorem family_congr_over {Cc : Type*} [Category Cc] {io : Type*} {A : Cc}
@@ -51,7 +51,7 @@ private theorem family_congr_over {Cc : Type*} [Category Cc] {io : Type*} {A : C
 /-- **The comorphism of `c : X ⟶ W`, read through the thickening and then along `q : W ⟶ T`, is
 the comorphism of the composite `c ≫ q`.** -/
 theorem structureSharp_comp_map_structureSharpThroughThickeningAt_over (c : X ⟶ W) (q : W ⟶ T)
-    (κ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (κ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ) :
     (structureSharp B S hS q ≫
         (pushforwardRingFunctor (smallToposMorphismTypeU B S hS q)).map
@@ -77,7 +77,7 @@ theorem structureSharp_comp_map_structureSharpThroughThickeningAt_over (c : X �
 /-- **Two morphisms over `T` which agree on the thickening have the same comorphism read through
 the thickening, after the comorphism `q^♯ : 𝒪_T ⟶ q_*𝒪_W` of the structure morphism.** -/
 theorem structureSharp_comp_map_structureSharpThroughThickeningAt_eq_over (c c' : X ⟶ W)
-    (q : W ⟶ T) (κ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (q : W ⟶ T) (κ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ)
     (h' : subspaceInclusion B S hS X Z ≫ c' = κ) (hcc : c ≫ q = c' ≫ q) :
     structureSharp B S hS q ≫
@@ -90,17 +90,17 @@ theorem structureSharp_comp_map_structureSharpThroughThickeningAt_eq_over (c c' 
     (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))
   have hfam := family_congr_over
     (fun k : X ⟶ T => pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS T.1)
+      (SmallEtale.topology B S hS T.obj)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z ≫ k)).pushforward
       (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
     (fun k => structureSharpThroughThickening B S hS Z k) hcc
-    (congrArg (fun n : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ T =>
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.1)
+    (congrArg (fun n : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ T =>
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.obj)
         (smallToposMorphismTypeU B S hS n).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
       ((Category.assoc _ _ _).symm.trans (congrArg (fun m => m ≫ q) h)))
-    (congrArg (fun n : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ T =>
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.1)
+    (congrArg (fun n : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ T =>
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.obj)
         (smallToposMorphismTypeU B S hS n).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
       ((Category.assoc _ _ _).symm.trans (congrArg (fun m => m ≫ q) h')))
@@ -123,7 +123,7 @@ theorem structureSharp_comp_map_structureSharpThroughThickeningAt_eq_over (c c' 
 along `q^{-1} ⊣ q_*`. -/
 theorem structureSharpRingInverseImage_comp_structureSharpThroughThickeningAt_eq_over
     (c c' : X ⟶ W) (q : W ⟶ T)
-    (κ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (κ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ)
     (h' : subspaceInclusion B S hS X Z ≫ c' = κ) (hcc : c ≫ q = c' ≫ q) :
     structureSharpRingInverseImage B S hS q ≫
@@ -152,14 +152,14 @@ theorem structureSharpRingInverseImage_comp_structureSharpThroughThickeningAt_eq
     ((structureSharp_comp_map_structureSharpThroughThickeningAt_eq_over B S hS Z c c' q κ h h'
       hcc).trans (key c' h').symm)
 
-variable (W₀ : ClosedSubspaces B S hS W.1)
+variable (W₀ : ClosedSubspaces B S hS W.obj)
 
 /-- **The two transported comorphisms on the small étale site of `W₀` agree after
 `j^{-1}(q^♯)`**, for two morphisms over `T` restricting to the same `e₀ ≫ j`. -/
 theorem inverseImage_structureSharpRingInverseImage_comp_restrictedSharpThroughThickening_eq_over
     (c c' : X ⟶ W) (q : W ⟶ T)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hcc : c ≫ q = c' ≫ q) :

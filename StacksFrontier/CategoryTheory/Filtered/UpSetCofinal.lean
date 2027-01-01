@@ -34,8 +34,8 @@ instance nonempty_upSet {o : Λ} : Nonempty {j : Λ // o ≤ j} := ⟨⟨o, le_r
 instance isDirected_upSet [IsDirected Λ (· ≤ ·)] {o : Λ} :
     IsDirected {j : Λ // o ≤ j} (· ≤ ·) where
   directed a b := by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
-    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
+    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩
 
 /-- The inclusion of the up-set of a point into the ambient preorder is monotone. -/
 theorem monotone_upSetVal (o : Λ) : Monotone (Subtype.val : {j : Λ // o ≤ j} → Λ) :=

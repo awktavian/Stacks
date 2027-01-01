@@ -67,8 +67,8 @@ variable {I : Type u} [Preorder I]
 public instance isDirected_subtype_le [IsDirected I (· ≤ ·)] (i : I) :
     IsDirected {k : I // i ≤ k} (· ≤ ·) :=
   ⟨fun a b => by
-    obtain ⟨cc, hac, hbc⟩ := exists_ge_ge a.1 b.1
-    exact ⟨⟨cc, a.2.trans hac⟩, hac, hbc⟩⟩
+    obtain ⟨cc, hac, hbc⟩ := exists_ge_ge a.val b.val
+    exact ⟨⟨cc, a.property.trans hac⟩, hac, hbc⟩⟩
 
 /-- The indices above a fixed index are nonempty, that index being one of them. -/
 public instance nonempty_subtype_le (i : I) : Nonempty {k : I // i ≤ k} := ⟨⟨i, le_refl i⟩⟩
@@ -76,9 +76,9 @@ public instance nonempty_subtype_le (i : I) : Nonempty {k : I // i ≤ k} := ⟨
 /-- The comparison functor sending an index `k ≥ i`, taken opposite, to the object `op k` of
 `Iᵒᵖ` over `op i`. -/
 public def aboveToOver (i : I) : {k : I // i ≤ k}ᵒᵖ ⥤ Over (op i) where
-  obj k := Over.mk (homOfLE k.unop.2).op
+  obj k := Over.mk (homOfLE k.unop.property).op
   map {k k'} f :=
-    Over.homMk (homOfLE (show k'.unop.1 ≤ k.unop.1 from leOfHom f.unop)).op
+    Over.homMk (homOfLE (show k'.unop.val ≤ k.unop.val from leOfHom f.unop)).op
       (Subsingleton.elim _ _)
   map_id _ := by ext; exact Subsingleton.elim _ _
   map_comp _ _ := by ext; exact Subsingleton.elim _ _
@@ -122,7 +122,7 @@ public def directedBaseChangeDiagram : {k : I // i ≤ k}ᵒᵖ ⥤ Scheme.{u} :
 /-- The value of the reindexed base-changed system at `k ≥ i` is `P ×_{S_i} S_k`. -/
 public theorem directedBaseChangeDiagram_obj (k : {k : I // i ≤ k}) :
     (directedBaseChangeDiagram D i w).obj (op k) =
-      pullback (D.map (homOfLE k.2).op) w :=
+      pullback (D.map (homOfLE k.property).op) w :=
   rfl
 
 /-- On the `D`-component the transition morphisms of the reindexed base-changed system are the
@@ -131,9 +131,9 @@ transition morphisms of `D`. -/
 public theorem directedBaseChangeDiagram_map_fst {k k' : {k : I // i ≤ k}ᵒᵖ}
     (e : k ⟶ k') :
     (directedBaseChangeDiagram D i w).map e ≫
-        pullback.fst (D.map (homOfLE k'.unop.2).op) w =
-      pullback.fst (D.map (homOfLE k.unop.2).op) w ≫
-        D.map (homOfLE (show k'.unop.1 ≤ k.unop.1 from leOfHom e.unop)).op :=
+        pullback.fst (D.map (homOfLE k'.unop.property).op) w =
+      pullback.fst (D.map (homOfLE k.unop.property).op) w ≫
+        D.map (homOfLE (show k'.unop.val ≤ k.unop.val from leOfHom e.unop)).op :=
   Scheme.baseChangeDiagram_map_fst D (op i) (Over.mk w) ((aboveOverEquiv i).functor.map e)
 
 /-- On the `P`-component the transition morphisms of the reindexed base-changed system are the
@@ -142,8 +142,8 @@ identity. -/
 public theorem directedBaseChangeDiagram_map_snd {k k' : {k : I // i ≤ k}ᵒᵖ}
     (e : k ⟶ k') :
     (directedBaseChangeDiagram D i w).map e ≫
-        pullback.snd (D.map (homOfLE k'.unop.2).op) w =
-      pullback.snd (D.map (homOfLE k.unop.2).op) w :=
+        pullback.snd (D.map (homOfLE k'.unop.property).op) w =
+      pullback.snd (D.map (homOfLE k.unop.property).op) w :=
   Scheme.baseChangeDiagram_map_snd D (op i) (Over.mk w) ((aboveOverEquiv i).functor.map e)
 
 /-- The transition morphisms of the reindexed base-changed system are affine. -/
@@ -169,8 +169,8 @@ public theorem directedBaseChangeCone_pt :
 @[reassoc]
 public theorem directedBaseChangeCone_π_fst (k : {k : I // i ≤ k}) :
     (directedBaseChangeCone D i w c).π.app (op k) ≫
-        pullback.fst (D.map (homOfLE k.2).op) w =
-      pullback.fst (c.π.app (op i)) w ≫ c.π.app (op k.1) :=
+        pullback.fst (D.map (homOfLE k.property).op) w =
+      pullback.fst (c.π.app (op i)) w ≫ c.π.app (op k.val) :=
   Scheme.baseChangeCone_π_fst D (op i) (Over.mk w) c ((aboveOverEquiv i).functor.obj (op k))
 
 /-- On the `P`-component the legs of `AlgebraicGeometry.directedBaseChangeCone` are the
@@ -178,7 +178,7 @@ identity. -/
 @[reassoc]
 public theorem directedBaseChangeCone_π_snd (k : {k : I // i ≤ k}) :
     (directedBaseChangeCone D i w c).π.app (op k) ≫
-        pullback.snd (D.map (homOfLE k.2).op) w =
+        pullback.snd (D.map (homOfLE k.property).op) w =
       pullback.snd (c.π.app (op i)) w :=
   Scheme.baseChangeCone_π_snd D (op i) (Over.mk w) c ((aboveOverEquiv i).functor.obj (op k))
 
@@ -196,9 +196,9 @@ public def directedBaseChangeDescentSituation
     [IsDirected I (· ≤ ·)] [Nonempty I]
     [∀ {a b : Iᵒᵖ} (e : a ⟶ b), IsAffineHom (D.map e)] (hc : IsLimit c)
     (hcpt : ∀ k : {k : I // i ≤ k},
-      CompactSpace (pullback (D.map (homOfLE k.2).op) w : Scheme.{u}))
+      CompactSpace (pullback (D.map (homOfLE k.property).op) w : Scheme.{u}))
     (hqs : ∀ k : {k : I // i ≤ k},
-      QuasiSeparatedSpace (pullback (D.map (homOfLE k.2).op) w : Scheme.{u}))
+      QuasiSeparatedSpace (pullback (D.map (homOfLE k.property).op) w : Scheme.{u}))
     (j : {k : I // i ≤ k}) :
     DescentSituation.{u, u} {k : I // i ≤ k} where
   system := directedBaseChangeDiagram D i w
@@ -216,9 +216,9 @@ public theorem exists_stage_range_subset_of_isLocallyConstructible
     [IsDirected I (· ≤ ·)] [Nonempty I]
     [∀ {a b : Iᵒᵖ} (e : a ⟶ b), IsAffineHom (D.map e)] (hc : IsLimit c)
     (hcpt : ∀ k : {k : I // i ≤ k},
-      CompactSpace (pullback (D.map (homOfLE k.2).op) w : Scheme.{u}))
+      CompactSpace (pullback (D.map (homOfLE k.property).op) w : Scheme.{u}))
     (hqs : ∀ k : {k : I // i ≤ k},
-      QuasiSeparatedSpace (pullback (D.map (homOfLE k.2).op) w : Scheme.{u}))
+      QuasiSeparatedSpace (pullback (D.map (homOfLE k.property).op) w : Scheme.{u}))
     (j : {k : I // i ≤ k}) (Ej : Set ((directedBaseChangeDiagram D i w).obj (op j)))
     (hEj : Topology.IsLocallyConstructible Ej)
     (hlim : Set.range ⇑((directedBaseChangeCone D i w c).π.app (op j)) ⊆ Ej) :

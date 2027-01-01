@@ -153,17 +153,17 @@ public theorem isBirational_of_isIso_morphismRestrict_of_genericPoint_mem
     (hηY : genericPoint Y ∈ W) :
     IsBirational f := by
   obtain ⟨x', hx'⟩ := (Scheme.homeoOfIso (asIso (f ∣_ W))).surjective ⟨genericPoint Y, hηY⟩
-  have hx'eq : f.base x'.1 = genericPoint Y := by
+  have hx'eq : f.base x'.val = genericPoint Y := by
     have hcoe := morphismRestrict_base_coe f W x'
     rw [← hcoe]
     exact congrArg Subtype.val hx'
   have hgen : f.base (genericPoint X) = genericPoint Y := by
-    have h1 : genericPoint X ⤳ x'.1 := genericPoint_specializes _
-    have h2 : f.base (genericPoint X) ⤳ f.base x'.1 := h1.map f.continuous
+    have h1 : genericPoint X ⤳ x'.val := genericPoint_specializes _
+    have h2 : f.base (genericPoint X) ⤳ f.base x'.val := h1.map f.continuous
     rw [hx'eq] at h2
     exact (h2.antisymm (genericPoint_specializes _)).eq
   have hmem : genericPoint X ∈ f ⁻¹ᵁ W := by
-    show f.base (genericPoint X) ∈ W
+    change f.base (genericPoint X) ∈ W
     rw [hgen]
     exact hηY
   refine isBirational_of_isIso_morphismRestrict f W hiso ?_ ?_

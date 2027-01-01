@@ -225,7 +225,7 @@ theorem subsingleton_points_yoneda_fieldSpec (k : Type u) [Field k]
       q.siteObject := Over.homMk (⟨cb⟩ : B.obj hΩ ⟶ B.obj q.contained) (by ext; exact hbase)
   refine ⟨{ carrier := Ω, contained := hΩ, toBase := ca ≫ p.toBase
             value := σ ≫ p.value }, ⟨σ, rfl⟩, ⟨τ, ?_⟩⟩
-  show τ ≫ q.value = σ ≫ p.value
+  change τ ≫ q.value = σ ≫ p.value
   ext
   exact key.symm
 
@@ -287,7 +287,7 @@ theorem isFlat_of_fieldCover
       hb₀ (hb₀.rep.isPullback' f).w
   refine flat_of_isField_stalk _ fun u ↦ ?_
   -- A field-valued point of the chart `U₀` at `u`.
-  obtain ⟨κ, instκ, hκ, ρ, hρ⟩ := exists_fieldSpec_at_point B U₀.left.2 u
+  obtain ⟨κ, instκ, hκ, ρ, hρ⟩ := exists_fieldSpec_at_point B U₀.left.property u
   let σ : (Over.mk (⟨ρ ≫ U₀.hom.hom⟩ : B.obj hκ ⟶ B.obj hS) : BigFppfOver B S hS) ⟶ U₀ :=
     Over.homMk (⟨ρ⟩ : B.obj hκ ⟶ U₀.left) (by ext; rfl)
   -- Surjectivity of the cover on points supplies a common field-valued extension.
@@ -338,7 +338,7 @@ theorem isFlat_of_fieldCover
   have hbase : ((BigFppfOver.toScheme B S hS).map (β ≫ σ ≫ h₀)).base pt
       = ((BigFppfOver.toScheme B S hS).map h₀).base u := by
     rw [Functor.map_comp, Functor.map_comp]
-    show ((BigFppfOver.toScheme B S hS).map h₀).base
+    change ((BigFppfOver.toScheme B S hS).map h₀).base
       (ρ.base (((BigFppfOver.toScheme B S hS).map β).base pt)) = _
     rw [hρ]
   rw [← hbase]

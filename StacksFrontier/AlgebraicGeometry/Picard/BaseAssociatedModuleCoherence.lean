@@ -217,11 +217,11 @@ end Stacks.SheafOfModules.Strict
 
 namespace Stacks.SheafOfModules.RingedToposPullback
 
-open _root_.AlgebraicGeometry (RingedTopos)
+open _root_.AlgebraicGeometry (RingedSite)
 open _root_.Stacks.Sheaves.RingedToposModules (RingedToposHom)
 open _root_.Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
-variable {Xt : RingedTopos.{v, u, w}} {Yt : RingedTopos.{v', u', w'}}
+variable {Xt : RingedSite.{u, v, w}} {Yt : RingedSite.{u', v', w'}}
   [Xt.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Yt.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Xt.J.HasSheafCompose (forget RingCat.{w})] [Yt.J.HasSheafCompose (forget RingCat.{w'})]
@@ -364,7 +364,7 @@ public def baseTensorComparison (τ : SiteKind) (M N : S.Modules) :
       (((Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨(baseRingedSite B S hS τ).O.obj, Presheaf.isSheaf_of_isSheaf_comp _
           (baseRingedSite B S hS τ).O.obj (forget₂ CommRingCat RingCat)
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2⟩).obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property⟩).obj
         ((basePullbackModules B S hS τ).obj M)).obj ((basePullbackModules B S hS τ).obj N)) :=
   (Stacks.SheafOfModules.pullbackTensorIso
     (baseRingedToposModulesHom B S hS τ)).hom.app (M, N)
@@ -384,7 +384,7 @@ public theorem baseAssociatedModuleTensorIso'_hom (τ : SiteKind) (M N : S.Modul
               (forget₂ CommRingCat RingCat) (zariskiStructureIsSheaf S)⟩).obj M).obj N)) ≫
         baseTensorComparison B S hS τ M N ≫
         (tensorProductIso (baseRingedSite B S hS τ).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
           ((pullbackModulesIsoBaseAssociatedModule B S hS τ).app M)
           ((pullbackModulesIsoBaseAssociatedModule B S hS τ).app N)).hom := by
   have hb : (tensorSheafBifunctorBase B S hS τ).map
@@ -393,7 +393,7 @@ public theorem baseAssociatedModuleTensorIso'_hom (τ : SiteKind) (M N : S.Modul
         ((pullbackModulesIsoBaseAssociatedModule B S hS τ).hom.app M,
           (pullbackModulesIsoBaseAssociatedModule B S hS τ).hom.app N) =
       (tensorProductIso (baseRingedSite B S hS τ).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
           ((pullbackModulesIsoBaseAssociatedModule B S hS τ).app M)
           ((pullbackModulesIsoBaseAssociatedModule B S hS τ).app N)).hom :=
     Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map (baseRingedSite B S hS τ).O

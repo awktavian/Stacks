@@ -175,10 +175,10 @@ subspace.
 This is the inhabitation witness for the construction below: `conormalModule` is a construction
 on a family of arguments that is not empty, and `𝒞_{X/X}` is a legitimate instance of it. -/
 theorem nonempty_closedSubspaces (X : AlgebraicSpaces B S hS) :
-    Nonempty (ClosedSubspaces B S hS X.1) := by
+    Nonempty (ClosedSubspaces B S hS X.obj) := by
   refine ⟨⟨⊤, ?_⟩⟩
   rw [← sInf_empty]
-  exact isClosedSubspace_sInf B S hS X.2 ∅ fun _ h ↦ h.elim
+  exact isClosedSubspace_sInf B S hS X.property ∅ fun _ h ↦ h.elim
 
 /-- **Stacks 04CN for a closed immersion.**  The conormal module `𝒞_{Z/X}` of a closed subspace
 `Z` of an algebraic space `X`: the inverse image along the inclusion `i : Z ⟶ X` of the defining
@@ -190,8 +190,8 @@ here, and that this is the convention of the scheme-level `Stacks.Conormal.conor
 @[stacks 04CN "construction as the pullback of the ideal sheaf, closed immersion",
   sga "6 0 2.1" "more general"]
 noncomputable def conormalModule (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
-    Modules.{u, u} B S hS Z.1.toFunctor Z.2.1 :=
+    (Z : ClosedSubspaces B S hS X.obj) :
+    Modules.{u, u} B S hS Z.val.toFunctor Z.property.1 :=
   (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
     (definingIdealSheaf B S hS X Z).toSheafOfModules
 
@@ -199,7 +199,7 @@ noncomputable def conormalModule (X : AlgebraicSpaces B S hS)
 along the inclusion.  This is the defining equation, stated so that consumers may rewrite with
 it rather than unfold the definition; see the implementation notes of this file for why the
 definition is a plain `def`. -/
-theorem conormalModule_eq (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) :
+theorem conormalModule_eq (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) :
     conormalModule B S hS X Z =
       (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
         (definingIdealSheaf B S hS X Z).toSheafOfModules :=
@@ -215,8 +215,8 @@ it; the "What is not proved" section of the module documentation records what it
 No `@[stacks]` attribute is claimed: a hypothesis-carrying form of a tag's clause must not carry
 the bare tag. -/
 theorem isQuasicoherentOnSite_conormalModule_of_h03DO (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1)
-    (h03DO : ∀ M : Modules.{u, u} B S hS X.1 X.2, M.IsQuasicoherentOnSite →
+    (Z : ClosedSubspaces B S hS X.obj)
+    (h03DO : ∀ M : Modules.{u, u} B S hS X.obj X.property, M.IsQuasicoherentOnSite →
       ((modulePullback B S hS (subspaceInclusion B S hS X Z)).obj M).IsQuasicoherentOnSite) :
     (conormalModule B S hS X Z).IsQuasicoherentOnSite :=
   h03DO _ (isQuasicoherentOnSite_definingIdealSheaf B S hS X Z)

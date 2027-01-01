@@ -170,9 +170,9 @@ theorem NormalizedBlowUpChain.isIntegralSpace_and_isBirational {Y : AlgebraicSpa
       by_contra hall
       push Not at hall
       have hprevdec := hprevint.isDecentSpace B S hS Yprev.obj
-      have hsober := stacksSober_points_of_isDecentSpace B S hS Yprev.property hprevdec
-      let : QuasiSober (points B S hS Yprev.obj) := (stacksSober_iff_t0_and_quasiSober.mp hsober).2
-      let : T0Space (points B S hS Yprev.obj) := (stacksSober_iff_t0_and_quasiSober.mp hsober).1
+      have hsober := t0Space_and_quasiSober_points_of_isDecentSpace B S hS Yprev.property hprevdec
+      let : QuasiSober (points B S hS Yprev.obj) := hsober.2
+      let : T0Space (points B S hS Yprev.obj) := hsober.1
       let : IrreducibleSpace (points B S hS Yprev.obj) := hprevint.2.2
       have hgen : x ∈ genericPoints (points B S hS Yprev.obj) := by
         rw [genericPoints_eq_singleton, hall (genericPoint _)]

@@ -94,7 +94,7 @@ public lemma baseChange_square {C : Type*} [Category C] [HasPullbacks C]
         simpa only [Category.assoc] using congrArg (fun k => k ≫ b) c.condition.symm
       _ = c.fst ≫ pullback.snd b f ≫ f := by
         rw [pullback.condition]
-    all_goals simp only [Category.assoc]
+    simp only [Category.assoc]
   · intro c
     apply pullback.hom_ext
     · simpa only [Category.assoc, pullback.lift_fst_assoc, pullback.lift_fst] using

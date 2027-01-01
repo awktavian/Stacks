@@ -90,14 +90,14 @@ from `Stacks.Chow.exists_topologicalKrullDim_projectiveLineProduct_le`. -/
 theorem cycleAssociatedToClosedSubscheme_sup_zeroSection_eq_intersectionProductCycle_of_isRegular
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ (zeroSection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
       LocallyOfFiniteType.isLocallyNoetherian
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
     (cycleAssociatedToClosedSubscheme C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-        (W ⊔ (zeroSection p).ker).subschemeι k).1 =
+        (W ⊔ (zeroSection p).ker).subschemeι k).val =
       intersectionProductCycle C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
         (isRegular_projectiveLineProduct_of_eq p hC hX)
         (subschemeStructureSheaf W) (subschemeStructureSheaf (zeroSection p).ker)
@@ -119,14 +119,14 @@ theorem
     cycleAssociatedToClosedSubscheme_sup_infinitySection_eq_intersectionProductCycle_of_isRegular
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ (infinitySection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
       LocallyOfFiniteType.isLocallyNoetherian
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
     (cycleAssociatedToClosedSubscheme C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-        (W ⊔ (infinitySection p).ker).subschemeι k).1 =
+        (W ⊔ (infinitySection p).ker).subschemeι k).val =
       intersectionProductCycle C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
         (isRegular_projectiveLineProduct_of_eq p hC hX)
         (subschemeStructureSheaf W) (subschemeStructureSheaf (infinitySection p).ker)
@@ -150,7 +150,7 @@ proper pushforward along `pr : X ×_S ℙ¹_S ⟶ X` of the Section 43.14 inters
 theorem properPushforward_intersectionProductCycle_eq_zeroFiberCycle_of_isRegular
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ (zeroSection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
@@ -181,7 +181,7 @@ infinity twin of
 theorem properPushforward_intersectionProductCycle_eq_infinityFiberCycle_of_isRegular
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ (infinitySection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
@@ -214,7 +214,7 @@ the ambient family. -/
 theorem sub_properPushforward_intersectionProductCycle_mem_rationalEquivalences_of_isRegular
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p))
     (hWD₀ : schemeDeltaDimension C ((W ⊔ (zeroSection p).ker).subschemeι ≫
@@ -263,9 +263,9 @@ section, `pr_{X,*}(α · X × 0 - α · X × ∞)` is rationally equivalent to z
 theorem
     sub_properPushforward_torFormulaCycleIntersectionProduct_mem_rationalEquivalences_of_isRegular
     (α : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1))
-    (h₀ : ∀ x ∈ Function.support α.1,
+    (h₀ : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (zeroSection p))
-    (hInf : ∀ x ∈ Function.support α.1,
+    (hInf : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (infinitySection p)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
       LocallyOfFiniteType.isLocallyNoetherian
@@ -274,7 +274,7 @@ theorem
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
             (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-            (isRegular_projectiveLineProduct_of_eq p hC hX) k α.1
+            (isRegular_projectiveLineProduct_of_eq p hC hX) k α.val
             (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
               (Classical.decEq _) _ ((zeroSection p) (genericPoint X)) (1 : ℤ)),
           torFormulaCycleIntersectionProduct_zeroSection_mem_cyclesOfDimension C p Kf hC
@@ -283,7 +283,7 @@ theorem
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
             (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-            (isRegular_projectiveLineProduct_of_eq p hC hX) k α.1
+            (isRegular_projectiveLineProduct_of_eq p hC hX) k α.val
             (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
               (Classical.decEq _) _ ((infinitySection p) (genericPoint X)) (1 : ℤ)),
           torFormulaCycleIntersectionProduct_infinitySection_mem_cyclesOfDimension C p Kf hC

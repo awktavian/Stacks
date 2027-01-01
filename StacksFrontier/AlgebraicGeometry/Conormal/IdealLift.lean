@@ -253,7 +253,7 @@ theorem exists_idealSheaf_section (i : Z ⟶ X) (V : X.Opens) (hV : IsAffineOpen
     ∃ y : (idealSheaf i.toLRSHom.toShHom).val.obj (op V),
       (idealSheafι i.toLRSHom.toShHom).val.app (op V) y = (a : Γ(X, V)) :=
   exists_idealSheaf_section_of_app_eq_zero i.toLRSHom.toShHom V (a : Γ(X, V))
-    (app_eq_zero_of_mem i V hV I e he (a : Γ(X, V)) a.2)
+    (app_eq_zero_of_mem i V hV I e he (a : Γ(X, V)) a.property)
 
 /-! ### Compatibility of two open factorizations on generators -/
 

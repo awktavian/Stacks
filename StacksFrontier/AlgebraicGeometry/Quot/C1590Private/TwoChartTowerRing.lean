@@ -357,11 +357,12 @@ theorem towerLimitProj_surjective {R : ℕ → Type u} [∀ n, CommRing (R n)]
   | succ n ih =>
     intro x
     obtain ⟨a, ha⟩ := ih (R := fun k => R (k + 1)) (fun k => f (k + 1)) (fun k => hf (k + 1)) x
-    refine ⟨⟨fun m => Nat.rec (motive := fun m => R m) (f 0 (a.1 0)) (fun m _ => a.1 m) m, ?_⟩, ha⟩
+    refine ⟨⟨fun m =>
+        Nat.rec (motive := fun m => R m) (f 0 (a.val 0)) (fun m _ => a.val m) m, ?_⟩, ha⟩
     intro m
     cases m with
     | zero => rfl
-    | succ m => exact a.2 m
+    | succ m => exact a.property m
 
 end LimitSurjective
 
@@ -382,8 +383,8 @@ theorem Amb.ext {c c' : C.Amb} (h : ∀ n, c n = c' n) : c = c' := funext h
 /-- **The structure map `lim Rₙ → ∏ₙ Γ(Xₙ, Uₙ) × Γ(Xₙ, Vₙ)`.** -/
 def κ : limit f →+* C.Amb where
   toFun r := Amb.mk C fun n =>
-    (TwoChartDatum.baseOfSpecOn (π n) (C.D n).U (r.1 n),
-      TwoChartDatum.baseOfSpecOn (π n) (C.D n).V (r.1 n))
+    (TwoChartDatum.baseOfSpecOn (π n) (C.D n).U (r.val n),
+      TwoChartDatum.baseOfSpecOn (π n) (C.D n).V (r.val n))
   map_one' := Amb.ext C fun n => by simp
   map_mul' _ _ := Amb.ext C fun n => by simp
   map_zero' := Amb.ext C fun n => by simp
@@ -391,8 +392,8 @@ def κ : limit f →+* C.Amb where
 
 /-- The value of `C.κ π r` at level `n` is the pair of images of `rₙ` in the two charts. -/
 @[simp] theorem κ_apply (r : limit f) (n : ℕ) :
-    C.κ π r n = (TwoChartDatum.baseOfSpecOn (π n) (C.D n).U (r.1 n),
-      TwoChartDatum.baseOfSpecOn (π n) (C.D n).V (r.1 n)) := rfl
+    C.κ π r n = (TwoChartDatum.baseOfSpecOn (π n) (C.D n).U (r.val n),
+      TwoChartDatum.baseOfSpecOn (π n) (C.D n).V (r.val n)) := rfl
 
 variable {π}
 
@@ -427,8 +428,8 @@ theorem κ_mem
     (hpb : ∀ n, IsPullback (ι n) (π n) (π (n + 1)) (Spec.map (CommRingCat.ofHom (f n))))
     (r : limit f) : C.κ π r ∈ C.grade 0 := by
   refine ⟨fun n => ⟨?_, ?_⟩, fun n => ?_⟩
-  · simp only [κ_apply, C.ρU_baseOfSpecOn hpb, (mem_limit f).mp r.2 n]
-  · simp only [κ_apply, C.ρV_baseOfSpecOn hpb, (mem_limit f).mp r.2 n]
+  · simp only [κ_apply, C.ρU_baseOfSpecOn hpb, (mem_limit f).mp r.property n]
+  · simp only [κ_apply, C.ρV_baseOfSpecOn hpb, (mem_limit f).mp r.property n]
   · rw [cechDiff_eq_zero_iff, κ_apply, pow_zero, one_mul, C.resU_baseOfSpecOn]
 
 /-! ### Good towers -/
@@ -476,7 +477,7 @@ structure PieceSplit (k : ℕ) : Prop where
   /-- An element vanishing at level `n` is a combination of elements of the piece with
   coefficients in `Ker(lim R → Rₙ)`. -/
   ker : ∀ c ∈ C.grade k, ∀ n, c n = 0 → ∃ (m : ℕ) (r : Fin m → limit f) (c' : Fin m → C.Amb),
-    (∀ i, c' i ∈ C.grade k) ∧ (∀ i, (r i).1 n = 0) ∧ c = ∑ i, C.κ π (r i) * c' i
+    (∀ i, c' i ∈ C.grade k) ∧ (∀ i, (r i).val n = 0) ∧ c = ∑ i, C.κ π (r i) * c' i
   /-- Every relation among elements of the piece with coefficients in `lim Rₙ` is trivial. -/
   rel : ∀ (l : ℕ) (r : Fin l → limit f) (c : Fin l → C.Amb), (∀ i, c i ∈ C.grade k) →
     ∑ i, C.κ π (r i) * c i = 0 → ∃ (m : ℕ) (a : Fin l → Fin m → limit f) (y : Fin m → C.Amb),
@@ -509,23 +510,23 @@ theorem pieceSplit (hf : ∀ n, Function.Surjective (f n)) (hsq : ∀ n, RingHom
   let : ∀ n, Algebra (R n) Γ(X n, (C.D n).V) := fun n =>
     (C.D n).algebraV (TwoChartDatum.baseOfSpec (π n))
   have hmemg : ∀ n (q : (C.D (n + 1)).sections (TwoChartDatum.baseOfSpec (π (n + 1))) k),
-      (C.ρU n q.1.1, C.ρV n q.1.2) ∈ (C.D n).sections (TwoChartDatum.baseOfSpec (π n)) k := by
+      (C.ρU n q.val.1, C.ρV n q.val.2) ∈ (C.D n).sections (TwoChartDatum.baseOfSpec (π n)) k := by
     intro n q
-    show (C.D n).cechDiff k _ = 0
+    change (C.D n).cechDiff k _ = 0
     rw [← C.ρUV_cechDiff]
-    exact (congrArg (C.ρUV n) q.2).trans (map_zero _)
+    exact (congrArg (C.ρUV n) q.property).trans (map_zero _)
   let g : ∀ n, (C.D (n + 1)).sections (TwoChartDatum.baseOfSpec (π (n + 1))) k →ₛₗ[f n]
       (C.D n).sections (TwoChartDatum.baseOfSpec (π n)) k := fun n =>
-    { toFun := fun q => ⟨(C.ρU n q.1.1, C.ρV n q.1.2), hmemg n q⟩
+    { toFun := fun q => ⟨(C.ρU n q.val.1, C.ρV n q.val.2), hmemg n q⟩
       map_add' := fun q q' => Subtype.ext (Prod.ext (map_add _ _ _) (map_add _ _ _))
       map_smul' := fun r q => Subtype.ext (Prod.ext
         (by
-          show C.ρU n (TwoChartDatum.baseOfSpecOn (π (n + 1)) _ r * q.1.1) =
-            TwoChartDatum.baseOfSpecOn (π n) _ (f n r) * C.ρU n q.1.1
+          change C.ρU n (TwoChartDatum.baseOfSpecOn (π (n + 1)) _ r * q.val.1) =
+            TwoChartDatum.baseOfSpecOn (π n) _ (f n r) * C.ρU n q.val.1
           rw [map_mul, C.ρU_baseOfSpecOn hpb])
         (by
-          show C.ρV n (TwoChartDatum.baseOfSpecOn (π (n + 1)) _ r * q.1.2) =
-            TwoChartDatum.baseOfSpecOn (π n) _ (f n r) * C.ρV n q.1.2
+          change C.ρV n (TwoChartDatum.baseOfSpecOn (π (n + 1)) _ r * q.val.2) =
+            TwoChartDatum.baseOfSpecOn (π n) _ (f n r) * C.ρV n q.val.2
           rw [map_mul, C.ρV_baseOfSpecOn hpb])) }
   have : ∀ n, Module.Finite (R n) ((C.D n).sections (TwoChartDatum.baseOfSpec (π n)) k) :=
     fun n => ((hG.good n).2 k hk).1
@@ -533,18 +534,18 @@ theorem pieceSplit (hf : ∀ n, Function.Surjective (f n)) (hsq : ∀ n, RingHom
     fun n => ((hG.good n).2 k hk).2
   have hg : ∀ n, Function.Surjective (g n) := by
     intro n q
-    obtain ⟨q', hq', hq'q⟩ := hG.lift n k hk q.1 q.2
+    obtain ⟨q', hq', hq'q⟩ := hG.lift n k hk q.val q.property
     exact ⟨⟨q', hq'⟩, Subtype.ext hq'q⟩
   have hker : ∀ n x, g n x = 0 → x ∈ RingHom.ker (f n) • (⊤ : Submodule (R (n + 1))
       ((C.D (n + 1)).sections (TwoChartDatum.baseOfSpec (π (n + 1))) k)) := by
     intro n x hx
     rw [Submodule.mem_smul_top_iff]
-    exact hG.ker n k hk x.1 x.2 (congrArg Subtype.val hx)
+    exact hG.ker n k hk x.val x.property (congrArg Subtype.val hx)
   obtain ⟨m, e', σ', he', hσ', hcomp⟩ := exists_compatible_splitting
     (M := fun n => (C.D n).sections (TwoChartDatum.baseOfSpec (π n)) k) f g hf hsq hg hker
   let e : Fin m → C.Amb := fun i => Amb.mk C fun n => (e' i n : Γ(X n, _) × Γ(X n, _))
   have he : ∀ i, e i ∈ C.grade k := fun i =>
-    ⟨fun n => Prod.ext_iff.mp (congrArg Subtype.val (he' i n)), fun n => (e' i n).2⟩
+    ⟨fun n => Prod.ext_iff.mp (congrArg Subtype.val (he' i n)), fun n => (e' i n).property⟩
   let pt : ∀ c, c ∈ C.grade k → ∀ n, (C.D n).sections (TwoChartDatum.baseOfSpec (π n)) k :=
     fun c hc n => ⟨c n, (C.mem_grade.mp hc).2 n⟩
   have hgc : ∀ c (hc : c ∈ C.grade k) n, g n (pt c hc (n + 1)) = pt c hc n := by
@@ -553,9 +554,9 @@ theorem pieceSplit (hf : ∀ n, Function.Surjective (f n)) (hsq : ∀ n, RingHom
   let coord : ∀ c ∈ C.grade k, Fin m → limit f := fun c hc i =>
     ⟨fun n => σ' n (pt c hc n) i, fun n => by rw [hcomp n _ i, hgc c hc n]⟩
   have hcoord : ∀ c (hc : c ∈ C.grade k) n i,
-      (coord c hc i).1 n = σ' n (pt c hc n) i := fun _ _ _ _ => rfl
+      (coord c hc i).val n = σ' n (pt c hc n) i := fun _ _ _ _ => rfl
   have hval : ∀ (w : Fin m → limit f) n,
-      (∑ i, C.κ π (w i) * e i) n = ((∑ i, (w i).1 n • e' i n :
+      (∑ i, C.κ π (w i) * e i) n = ((∑ i, (w i).val n • e' i n :
         (C.D n).sections (TwoChartDatum.baseOfSpec (π n)) k) : Γ(X n, _) × Γ(X n, _)) := by
     intro w n
     rw [Amb.sum_apply, Submodule.coe_sum]
@@ -569,7 +570,7 @@ theorem pieceSplit (hf : ∀ n, Function.Surjective (f n)) (hsq : ∀ n, RingHom
   · choose w hw using fun i => towerLimitProj_surjective f hf n (σ' n ⟨q, hq⟩ i)
     refine ⟨∑ i, C.κ π (w i) * e i, sum_κ_mul_mem hpb w he, ?_⟩
     rw [hval]
-    have : (∑ i, (w i).1 n • e' i n) = (∑ i, σ' n ⟨q, hq⟩ i • e' i n) :=
+    have : (∑ i, (w i).val n • e' i n) = (∑ i, σ' n ⟨q, hq⟩ i • e' i n) :=
       Finset.sum_congr rfl fun i _ => by rw [← hw i]; rfl
     rw [this, hσ']
   · refine ⟨m, coord c hc, e, he, fun i => ?_, hdecomp c hc⟩
@@ -578,7 +579,7 @@ theorem pieceSplit (hf : ∀ n, Function.Surjective (f n)) (hsq : ∀ n, RingHom
     rw [this, map_zero, Pi.zero_apply]
   · refine ⟨m, fun i => coord (c i) (hc i), e, he, fun i => hdecomp (c i) (hc i), fun j => ?_⟩
     refine Subtype.ext (funext fun n => ?_)
-    have hsum : (∑ i, (r i).1 n • pt (c i) (hc i) n) = 0 := by
+    have hsum : (∑ i, (r i).val n • pt (c i) (hc i) n) = 0 := by
       apply Subtype.ext
       rw [Submodule.coe_sum, Submodule.coe_zero, ← Amb.zero_apply C n, ← hrel, Amb.sum_apply]
       rfl

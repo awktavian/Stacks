@@ -81,10 +81,10 @@ public theorem mem_associatedPoints_complementTilde_iff (A : Type u) [CommRing A
     (x : (complementZeroLocus A b : Scheme)) :
     x ∈ Stacks.Divisors.associatedPoints
         (((tilde.functor (CommRingCat.of A)).obj M).restrict (complementZeroLocus A b).ι) ↔
-      x.1.asIdeal ∈ associatedPrimes A M :=
+      x.val.asIdeal ∈ associatedPrimes A M :=
   ((Stacks.AlgebraicGeometry.CodimensionOneObstruction.isAssociatedPoint_restrict_iff
         (complementZeroLocus A b).ι ((tilde.functor (CommRingCat.of A)).obj M) x).trans
-      (isAssociatedPoint_tilde_iff A M x.1)).trans
+      (isAssociatedPoint_tilde_iff A M x.val)).trans
     Stacks.Divisors.isAssociatedPrimeStacks_iff_mem_associatedPrimes
 
 variable (A : Type u) [CommRing A] [IsLocalRing A] [IsNoetherianRing A] (I : Ideal A)
@@ -102,12 +102,12 @@ public theorem associatedPrimesClosureDimensionBound_of_dimensionBound
         (((tilde.functor (CommRingCat.of A)).obj M).restrict
           (complementZeroLocus A (maximalIdeal A)).ι) →
       ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
-        krullDimToEInt (ringKrullDim (A ⧸ x.1.asIdeal))) :
+        krullDimToEInt (ringKrullDim (A ⧸ x.val.asIdeal))) :
     AssociatedPrimesClosureDimensionBound (M := M) I := by
   intro p hass hpne
   have hmem : p ∈ complementZeroLocus A (maximalIdeal A) :=
     (mem_complementZeroLocus_iff_not_le (maximalIdeal A) p).2 fun hle =>
-      hpne (PrimeSpectrum.ext (le_antisymm (IsLocalRing.le_maximalIdeal p.2.ne_top) hle))
+      hpne (PrimeSpectrum.ext (le_antisymm (IsLocalRing.le_maximalIdeal p.isPrime.ne_top) hle))
   exact hdim ⟨p, hmem⟩
     ((mem_associatedPoints_complementTilde_iff A (maximalIdeal A) M ⟨p, hmem⟩).2 hass)
 
@@ -128,7 +128,7 @@ public theorem surjective_comparisonAt_of_dimensionBound
     (hdim : ∀ x : (complementZeroLocus A (maximalIdeal A) : Scheme),
       x ∈ Stacks.Divisors.associatedPoints Fm →
       ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
-        krullDimToEInt (ringKrullDim (A ⧸ x.1.asIdeal))) :
+        krullDimToEInt (ringKrullDim (A ⧸ x.val.asIdeal))) :
     ∃ V : OpensNearVanishing A I (maximalIdeal A),
       Function.Surjective (ConcreteCategory.hom (comparisonAt A I (maximalIdeal A) Fm V)) := by
   have := hcomplete
@@ -156,7 +156,7 @@ public theorem isIso_comparisonMap_of_dimensionBound [Fm.IsCoherent]
     (hdim : ∀ x : (complementZeroLocus A (maximalIdeal A) : Scheme),
       x ∈ Stacks.Divisors.associatedPoints Fm →
       ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
-        krullDimToEInt (ringKrullDim (A ⧸ x.1.asIdeal))) :
+        krullDimToEInt (ringKrullDim (A ⧸ x.val.asIdeal))) :
     IsIso (comparisonMap A I (maximalIdeal A) Fm) := by
   obtain ⟨V, hsurj⟩ := surjective_comparisonAt_of_dimensionBound A I M Fm e hcomplete omega
     hdualizing hdim
@@ -175,18 +175,18 @@ public theorem smul_opensScalars_restrict_tilde (b : Ideal A) (N : ModuleCat.{u}
     (W : (complementZeroLocus A b : Scheme).Opens) (r : A)
     (x : moduleSections N ((complementZeroLocus A b).ι ''ᵁ W)) :
     ConcreteCategory.hom ((((tilde.functor (CommRingCat.of A)).obj N).restrict
-        (complementZeroLocus A b).ι).smul (opensScalars A b W r)) x = r • x := by
+        (complementZeroLocus A b).ι).smul (opensScalars A b W r)).asHom x = r • x := by
   have happ : (((complementZeroLocus A b).ι.appIso W).inv (opensScalars A b W r)) =
       opensScalars A b W r := by
     rw [Scheme.Opens.ι_appIso]
     rfl
   have hstep : ConcreteCategory.hom ((((tilde.functor (CommRingCat.of A)).obj N).restrict
-        (complementZeroLocus A b).ι).smul (opensScalars A b W r)) x =
+        (complementZeroLocus A b).ι).smul (opensScalars A b W r)).asHom x =
       ConcreteCategory.hom (((tilde.functor (CommRingCat.of A)).obj N).smul
-        (((complementZeroLocus A b).ι.appIso W).inv (opensScalars A b W r))) x := rfl
+        (((complementZeroLocus A b).ι.appIso W).inv (opensScalars A b W r))).asHom x := rfl
   rw [hstep, happ]
   refine Subtype.ext (funext fun y => ?_)
-  exact algebraMap_smul (StructureSheaf.Localizations A y.1) r (x.1 y)
+  exact algebraMap_smul (StructureSheaf.Localizations A y.val) r (x.val y)
 
 variable (A I)
 
@@ -227,6 +227,7 @@ public def complementGlobalSectionsToSectionsAt (J : Ideal A)
         (opensScalars A (maximalIdeal A)
           (OpensNearVanishing.ofZeroLocusInter I J hV).openSet r)) _).symm
 
+omit [IsNoetherianRing A] in
 /-- The comparison of the previous definition is onto: each of its three factors is a
 bijection. -/
 public theorem surjective_complementGlobalSectionsToSectionsAt (J : Ideal A)
@@ -251,6 +252,7 @@ public theorem surjective_complementGlobalSectionsToSectionsAt (J : Ideal A)
   rw [LinearEquiv.symm_apply_apply]
   exact LinearEquiv.symm_apply_apply _ v
 
+omit [IsNoetherianRing A] in
 /-- **The sections of `ℱ` on the neighbourhood cut out by `J` are a finite `A`-module** as soon as
 the global sections of `M̃` on `Spec(A) ∖ V(J)` are. -/
 public theorem finite_sectionsAtModule_ofZeroLocusInter (J : Ideal A)
@@ -302,7 +304,7 @@ public theorem isIso_comparisonModuleMap_and_finite_maximalIdeal
     (hdim : ∀ x : (complementZeroLocus A (maximalIdeal A) : Scheme),
       x ∈ Stacks.Divisors.associatedPoints F →
       ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
-        krullDimToEInt (ringKrullDim (A ⧸ x.1.asIdeal))) :
+        krullDimToEInt (ringKrullDim (A ⧸ x.val.asIdeal))) :
     IsIso (comparisonModuleMap A I (maximalIdeal A) F) ∧
       Module.Finite A (sectionsNearVanishingColimit A I (maximalIdeal A) F) ∧
         Module.Finite A (formalSectionsLimit A I (maximalIdeal A) F) := by

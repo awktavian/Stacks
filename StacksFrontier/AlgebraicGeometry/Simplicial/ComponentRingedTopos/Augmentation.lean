@@ -116,7 +116,7 @@ variable {S : SimplicialSiteSituation.{u}} {D : Cat.{u, u}} {K : GrothendieckTop
   {a : Augmentation S D K} (A : RingedAugmentation S D K a)
 
 /-- The augmentation site together with its structure sheaf, as a ringed topos. -/
-def augmentationRingedTopos : RingedTopos.{u, u, u} where
+def augmentationRingedTopos : RingedSite.{u, u, u} where
   C := D
   J := K
   O := A.OD

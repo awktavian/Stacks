@@ -45,17 +45,18 @@ def familyPoint {T : Over (Spec (.of k))} (g : T ⟶ projOver k (n := n)) : abel
 def familyEquiv (T : Over (Spec (.of k))) : (T ⟶ projOver k (n := n)) ≃ abelFibre f D d T :=
   Equiv.ofBijective (familyPoint k f D w hdim hd)
     ⟨fun g g' h => eq_of_familyOf_eq k f _ w g g'
-        (congrArg (fun Z : abelFibre f D d T => Z.1.ideal) h),
+        (congrArg (fun Z : abelFibre f D d T => Z.val.ideal) h),
       fun Z => by
-        obtain ⟨g, hg⟩ := exists_familyOf_eq k f _ w Z.1.ideal Z.1.isFiniteLocallyFreeOfRank Z.2
+        obtain ⟨g,
+            hg⟩ := exists_familyOf_eq k f _ w Z.val.ideal Z.val.isFiniteLocallyFreeOfRank Z.property
         exact ⟨g, Subtype.ext (HilbertFamily.ext hg)⟩⟩
 
 /-- **Naturality of the representability bijection**: restricting the family classified by `g`
 along `h : T' ⟶ T` classifies the family of `h ≫ g`. -/
 theorem familyEquiv_naturality {T T' : Over (Spec (.of k))} (h : T' ⟶ T)
     (g : T ⟶ projOver k (n := n)) :
-    (familyEquiv k f D w hdim hd T' (h ≫ g)).1.ideal =
-      (familyEquiv k f D w hdim hd T g).1.ideal.comap (familyBaseChangeMap (curveOver f) h) :=
+    (familyEquiv k f D w hdim hd T' (h ≫ g)).val.ideal =
+      (familyEquiv k f D w hdim hd T g).val.ideal.comap (familyBaseChangeMap (curveOver f) h) :=
   familyOf_comp k f _ w h g
 
 end Stacks.LinearSystemScheme

@@ -50,13 +50,12 @@ universe u
 
 namespace Stacks.LinearSystemScheme
 
--- As in `StacksFrontier/AlgebraicGeometry/ProjectiveSpace/HyperplaneIsProjectiveSpace.lean`: without
+-- As in `StacksFrontier/AlgebraicGeometry/ProjectiveSpace/HyperplaneIsProjectiveSpace.lean`:
+-- without
 -- these the invertibility class that `AlgebraicGeometry.zeroScheme` asks for cannot be stated at
 -- `twistingSheaf`, because the two descriptions of the structure sheaf of `Proj` agree only up to
 -- unfolding.
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 section Linear
 
@@ -127,18 +126,18 @@ theorem ker_linearImmersion_mkQ_eq_iSup_zeroScheme (E : Submodule k V) :
   have := isInvertible_twistingSheaf_projectiveSpaceOfModule k V ((1 : ℕ) : ℤ)
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
     (fun g : SymPow.symmetricPower 1 k V => (⟨Proj.basicOpen _ (g : SymmetricAlgebra k V),
-      Proj.isAffineOpen_basicOpen _ (g : SymmetricAlgebra k V) g.2 Nat.one_pos⟩ :
+      Proj.isAffineOpen_basicOpen _ (g : SymmetricAlgebra k V) g.property Nat.one_pos⟩ :
         (projectiveSpaceOfModule k V).affineOpens)) ?_ fun g => ?_
   · refine Proj.iSup_basicOpen_eq_top' _ (fun g : SymPow.symmetricPower 1 k V =>
-      (g : SymmetricAlgebra k V)) (fun g => ⟨1, g.2⟩) ?_
+      (g : SymmetricAlgebra k V)) (fun g => ⟨1, g.property⟩) ?_
     rw [show Set.range (fun g : SymPow.symmetricPower 1 k V => (g : SymmetricAlgebra k V)) =
       (SymPow.symmetricPower 1 k V : Set _) from Subtype.range_coe]
     exact SymmetricAlgebra.adjoin_symmetricPower_one_eq_top k V
-  · rw [ker_linearImmersion_mkQ_ideal_basicOpen k E g.2, Scheme.IdealSheafData.ideal_iSup,
+  · rw [ker_linearImmersion_mkQ_ideal_basicOpen k E g.property, Scheme.IdealSheafData.ideal_iSup,
       iSup_apply, ← Set.iUnion_singleton_eq_range, Ideal.span_iUnion]
     refine iSup_congr fun e => ?_
     rw [zeroScheme_degreeSection_ideal_basicOpen_of_degree_eq
-      (fun n => SymPow.symmetricPower n k V) g.2 Nat.one_pos 1 (m := 1) (by simp)
+      (fun n => SymPow.symmetricPower n k V) g.property Nat.one_pos 1 (m := 1) (by simp)
       ⟨SymmetricAlgebra.ι k V e,
         ProjectiveSpaceOfModule.ι_mem_symmetricPower_one k V (e : V)⟩
       (by rw [one_smul]; exact ProjectiveSpaceOfModule.ι_mem_symmetricPower_one k V (e : V))]

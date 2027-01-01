@@ -102,7 +102,7 @@ theorem exists_coversTop_isStrictlyPerfect_of_isPerfectComplex
     rintro Z g ⟨V, a, f, hf, rfl⟩
     exact ⟨⟨W, V, f, hf⟩, ⟨a⟩⟩
   · intro k
-    exact hP k.1 k.2.2.1 k.2.2.2
+    exact hP k.1 k.2.2.val k.2.2.property
 
 variable [HasSheafify X.J AddCommGrpCat.{m}]
 variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{m}]

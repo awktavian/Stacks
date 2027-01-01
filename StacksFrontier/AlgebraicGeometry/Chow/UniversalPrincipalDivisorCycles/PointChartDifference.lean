@@ -113,8 +113,9 @@ of `ℙ¹_S` replaced by an arbitrary section on the image of an arbitrary open 
 theorem idealStalk_eq_span_germ_of_comap_ideal_eq {X Y : Scheme.{u}} (h : X ⟶ Y)
     [IsOpenImmersion h] (I : Y.IdealSheafData) (s : Γ(Y, h ''ᵁ ⊤))
     (hI : ∀ V : X.affineOpens, (I.comap h).ideal V =
-      Ideal.span {X.presheaf.map (homOfLE le_top).op
-        (h.appLE (h ''ᵁ ⊤) ⊤ (h.preimage_image_eq ⊤).ge s)})
+      Ideal.span
+        {X.presheaf.map (homOfLE le_top).op
+          (h.appLE (h ''ᵁ ⊤) ⊤ (h.preimage_image_eq ⊤).ge s)})
     (z : Y) (hz : z ∈ h ''ᵁ ⊤) :
     IdealSheafData.stalk I z = Ideal.span {(Y.presheaf.germ (h ''ᵁ ⊤) z hz) s} := by
   have hzr : z ∈ Set.range h.base := by
@@ -135,12 +136,14 @@ theorem idealStalk_eq_span_germ_of_comap_ideal_eq {X Y : Scheme.{u}} (h : X ⟶ 
 theorem idealStalk_comap_eq_span_germ_of_comap_ideal_eq {X Y A : Scheme.{u}} (h : X ⟶ Y)
     [IsOpenImmersion h] (I : Y.IdealSheafData) (s : Γ(Y, h ''ᵁ ⊤))
     (hI : ∀ V : X.affineOpens, (I.comap h).ideal V =
-      Ideal.span {X.presheaf.map (homOfLE le_top).op
-        (h.appLE (h ''ᵁ ⊤) ⊤ (h.preimage_image_eq ⊤).ge s)})
+      Ideal.span
+        {X.presheaf.map (homOfLE le_top).op
+          (h.appLE (h ''ᵁ ⊤) ⊤ (h.preimage_image_eq ⊤).ge s)})
     (q : A ⟶ Y) (ξ : A) (hξ : ξ ∈ q ⁻¹ᵁ (h ''ᵁ ⊤)) :
     IdealSheafData.stalk (I.comap q) ξ =
-      Ideal.span {(A.presheaf.germ (q ⁻¹ᵁ (h ''ᵁ ⊤)) ξ hξ)
-        (q.appLE (h ''ᵁ ⊤) (q ⁻¹ᵁ (h ''ᵁ ⊤)) le_rfl s)} := by
+      Ideal.span
+        {(A.presheaf.germ (q ⁻¹ᵁ (h ''ᵁ ⊤)) ξ hξ)
+          (q.appLE (h ''ᵁ ⊤) (q ⁻¹ᵁ (h ''ᵁ ⊤)) le_rfl s)} := by
   rw [AlgebraicGeometry.IdealSheafData.stalk_comap I q ξ,
     idealStalk_eq_span_germ_of_comap_ideal_eq h I s hI (q ξ) hξ, Ideal.map_span,
     Set.image_singleton, appLE_germ_eq q le_rfl ξ hξ s]
@@ -191,11 +194,12 @@ is the case `t = 0`. -/
 theorem lineSectionKer_ideal_comap_affineChart (S : Scheme.{u}) (t : Γ(S, ⊤))
     (V : (affineLineOver S).affineOpens) :
     ((lineSection S t).ker.comap (affineChart S)).ideal V =
-      Ideal.span {(affineLineOver S).presheaf.map (homOfLE le_top).op
-        (affineCoordinate S - (affineLineOverHom S).appTop t)} := by
+      Ideal.span
+        {(affineLineOver S).presheaf.map (homOfLE le_top).op
+          (affineCoordinate S - (affineLineOverHom S).appTop t)} := by
   set τ := inv (affineTranslation S t) with hτ
   have hA : IsAffineOpen (τ ''ᵁ (V : (affineLineOver S).Opens)) :=
-    V.2.image_of_isOpenImmersion τ
+    V.property.image_of_isOpenImmersion τ
   have hle : (V : (affineLineOver S).Opens) ≤ τ ⁻¹ᵁ (τ ''ᵁ (V : (affineLineOver S).Opens)) :=
     (τ.preimage_image_eq _).ge
   have hzero : (affineLineConstantSection S integralAffineZeroSection).ker.ideal
@@ -252,9 +256,10 @@ theorem appLE_linePointCoordinate (S : Scheme.{u}) (t : Γ(S, ⊤)) :
 theorem comap_ideal_eq_span_appLE_linePointCoordinate (S : Scheme.{u}) (t : Γ(S, ⊤))
     (V : (affineLineOver S).affineOpens) :
     ((lineSection S t).ker.comap (affineChart S)).ideal V =
-      Ideal.span {(affineLineOver S).presheaf.map (homOfLE le_top).op
-        ((affineChart S).appLE (chartOpen S) ⊤ ((affineChart S).preimage_image_eq ⊤).ge
-          (linePointCoordinate S t))} := by
+      Ideal.span
+        {(affineLineOver S).presheaf.map (homOfLE le_top).op
+          ((affineChart S).appLE (chartOpen S) ⊤ ((affineChart S).preimage_image_eq ⊤).ge
+            (linePointCoordinate S t))} := by
   rw [appLE_linePointCoordinate]
   exact lineSectionKer_ideal_comap_affineChart S t V
 
@@ -268,9 +273,10 @@ def lineYChartUnitSection (S : Scheme.{u}) (t : Γ(S, ⊤)) :
 theorem comap_ideal_eq_span_appLE_lineChartCoordinate_affineYChart (S : Scheme.{u})
     (V : (affineLineOver S).affineOpens) :
     ((lineInfinityDivisor S).comap (affineYChart S)).ideal V =
-      Ideal.span {(affineLineOver S).presheaf.map (homOfLE le_top).op
-        ((affineYChart S).appLE (yChartOpen S) ⊤ ((affineYChart S).preimage_image_eq ⊤).ge
-          (lineChartCoordinate (affineYChart S)))} := by
+      Ideal.span
+        {(affineLineOver S).presheaf.map (homOfLE le_top).op
+          ((affineYChart S).appLE (yChartOpen S) ⊤ ((affineYChart S).preimage_image_eq ⊤).ge
+            (lineChartCoordinate (affineYChart S)))} := by
   rw [appLE_lineChartCoordinate]
   exact infinityDivisor_ideal_comap_affineYChart S V
 
@@ -350,7 +356,7 @@ theorem notMem_preimage_yChartOpen_of_genericPoint_notMem {S A : Scheme.{u}} [Is
     ξ ∉ q ⁻¹ᵁ yChartOpen S := by
   have hclosed : IsClosed (Set.range (lineZeroSection S)) := by
     rw [← coe_support_lineZeroDivisor S]
-    exact (lineZeroDivisor S).support.2
+    exact (lineZeroDivisor S).support.isClosed'
   have hη' : q (genericPoint A) ∈ Set.range (lineZeroSection S) := by
     rw [← compl_range_affineYChart S]
     intro hc
@@ -450,13 +456,13 @@ theorem principalDivisorCycle_eq_sub_linePointFibreCycles (C : ChowSituation.{u}
       (linePointCoordinate C.S t) ≠ 0 :=
     fun h0 => hgne (by rw [hgdef, h0, map_zero])
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun ξ => ?_)
-  show A.ord (linePointFunction q t hη1) ξ =
+  change A.ord (linePointFunction q t hη1) ξ =
     (cycleAssociatedToClosedSubscheme C sA
-        ((lineSection C.S t).ker.comap q).subschemeι (n - 1)).1 ξ -
+        ((lineSection C.S t).ker.comap q).subschemeι (n - 1)).val ξ -
       (cycleAssociatedToClosedSubscheme C sA
-        ((lineInfinityDivisor C.S).comap q).subschemeι (n - 1)).1 ξ
+        ((lineInfinityDivisor C.S).comap q).subschemeι (n - 1)).val ξ
   have hzero : ∀ Z : A.IdealSheafData, ξ ∉ Set.range Z.subschemeι.base →
-      (cycleAssociatedToClosedSubscheme C sA Z.subschemeι (n - 1)).1 ξ = 0 :=
+      (cycleAssociatedToClosedSubscheme C sA Z.subschemeι (n - 1)).val ξ = 0 :=
     fun Z hZ => cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range C sA
       Z.subschemeι (n - 1) hZ
   by_cases hco : coheight ξ = 1
@@ -543,14 +549,14 @@ theorem principalDivisorCycle_eq_sub_linePointFibreCycles (C : ChowSituation.{u}
               (fun h0 => hune (by rw [hudef, h0, map_zero])) hunit
           have hordW : A.ord (lineYChartFunction q hη2) ξ =
               (cycleAssociatedToClosedSubscheme C sA
-                ((lineInfinityDivisor C.S).comap q).subschemeι (n - 1)).1 ξ :=
+                ((lineInfinityDivisor C.S).comap q).subschemeι (n - 1)).val ξ :=
             (principalDivisorCycle_apply C sA hdim _ ξ).symm.trans
               (principalDivisorCycle_apply_eq_cycleAssociatedToClosedSubscheme_apply C sA hdim
                 ((lineInfinityDivisor C.S).comap q) hgenInf hco hinf hξY _ hwsecne hspanInf)
           have hXord : A.ord (lineChartFunction q hη1) ξ =
               -(cycleAssociatedToClosedSubscheme C sA
-                ((lineInfinityDivisor C.S).comap q).subschemeι (n - 1)).1 ξ := by
-            have h := ord_inv_eq_neg hXne hYne hmulXY ξ
+                ((lineInfinityDivisor C.S).comap q).subschemeι (n - 1)).val ξ := by
+            have h := ord_inv_eq_neg hmulXY ξ
             rw [hordW] at h
             omega
           rw [hzero _ hT, zero_sub, linePointFunction_eq_mul q t hη1 hη2,
@@ -575,7 +581,7 @@ theorem principalDivisorCycle_eq_sub_linePointFibreCycles (C : ChowSituation.{u}
           (isUnit_germ_linePointCoordinate q t hξA hT)
   · rw [Scheme.ord_eq_zero_of_coheight_neq_one hco]
     have hzz : ∀ Z : A.IdealSheafData,
-        (cycleAssociatedToClosedSubscheme C sA Z.subschemeι (n - 1)).1 ξ = 0 := by
+        (cycleAssociatedToClosedSubscheme C sA Z.subschemeι (n - 1)).val ξ = 0 := by
       intro Z
       refine cycleAssociatedToClosedSubscheme_apply_eq_zero C sA Z.subschemeι (n - 1) ξ ?_
       rintro ⟨η, -, hd⟩

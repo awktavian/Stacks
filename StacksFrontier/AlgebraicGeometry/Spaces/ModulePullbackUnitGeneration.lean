@@ -73,6 +73,10 @@ of the source module, so no further unfolding of the correspondence is needed.
   of modules are the locally surjective morphisms.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -83,14 +87,14 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
-    (M : Modules.{u, u} B S hS X'.1 X'.2)
+    (M : Modules.{u, u} B S hS X'.obj X'.property)
 
 /-! ### The chartwise transpose of a zero morphism -/
 
 /-- The chartwise transpose of the zero morphism into a direct image vanishes. -/
-theorem modulePushforwardHomEquiv_zero_app (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS X'.1 X'.2)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : G.val.obj (op d.V)) :
+theorem modulePushforwardHomEquiv_zero_app (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS X'.obj X'.property)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : G.val.obj (op d.V)) :
     (modulePushforwardHomEquiv B S hS g F G
         (0 : G ⟶ (modulePushforward B S hS g).obj F)).app d s = 0 := by
   have h0 : (0 : G ⟶ (modulePushforward B S hS g).obj F) =
@@ -105,16 +109,16 @@ theorem modulePushforwardHomEquiv_zero_app (F : Modules.{u, u} B S hS X.1 X.2)
 /-- The family of local sections of `g^*M` consisting of all restrictions of the unit sections:
 over a chart `W` of `X`, the sections obtained from a section of `M` over the chart of `X'` of a
 chart diagram by taking its unit image and restricting to `W`. -/
-def modulePullbackUnitSections (W : (SmallEtale B S hS X.1)ᵒᵖ) :
+def modulePullbackUnitSections (W : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Set (((modulePullback B S hS g).obj M).val.obj W) :=
-  {y | ∃ (d : ChartDiagram B S hS X.1 X'.1 g.hom) (i : W.unop ⟶ d.U)
+  {y | ∃ (d : ChartDiagram B S hS X.obj X'.obj g.hom) (i : W.unop ⟶ d.U)
     (s : M.val.obj (op d.V)), ((modulePullback B S hS g).obj M).val.map i.op
       (modulePullbackUnitSection B S hS g M d s) = y}
 
 /-- A restriction of a unit section is a member of the family of unit sections. -/
 theorem map_modulePullbackUnitSection_mem_modulePullbackUnitSections
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : M.val.obj (op d.V))
-    {V : SmallEtale B S hS X.1} (i : V ⟶ d.U) :
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : M.val.obj (op d.V))
+    {V : SmallEtale B S hS X.obj} (i : V ⟶ d.U) :
     ((modulePullback B S hS g).obj M).val.map i.op
         (modulePullbackUnitSection B S hS g M d s) ∈
       modulePullbackUnitSections B S hS g M (op V) :=
@@ -127,12 +131,12 @@ abbrev localModulePullbackUnitSpan : ((modulePullback B S hS g).obj M).Submodule
 
 /-- A unit section lies in the local span of the unit sections. -/
 theorem mem_localModulePullbackUnitSpan_unitSection
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : M.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : M.val.obj (op d.V)) :
     modulePullbackUnitSection B S hS g M d s ∈
       (localModulePullbackUnitSpan B S hS g M).obj (op d.U) := by
   refine (Stacks.SheafOfModules.mem_localSpan_iff _).2
-    ((SmallEtale.topology B S hS X.1).superset_covering ?_
-      ((SmallEtale.topology B S hS X.1).top_mem d.U))
+    ((SmallEtale.topology B S hS X.obj).superset_covering ?_
+      ((SmallEtale.topology B S hS X.obj).top_mem d.U))
   intro V i _
   exact Stacks.SheafOfModules.mem_spanSubmodule
     (map_modulePullbackUnitSection_mem_modulePullbackUnitSections B S hS g M d s i)
@@ -141,7 +145,7 @@ theorem mem_localModulePullbackUnitSpan_unitSection
 
 /-- **A morphism out of `g^*M` which kills the local span of the unit sections has vanishing
 adjoint transpose.** -/
-theorem unit_comp_modulePushforward_map_eq_zero (Z : Modules.{u, u} B S hS X.1 X.2)
+theorem unit_comp_modulePushforward_map_eq_zero (Z : Modules.{u, u} B S hS X.obj X.property)
     (q : (modulePullback B S hS g).obj M ⟶ Z)
     (hq : (localModulePullbackUnitSpan B S hS g M).ι ≫ q = 0) :
     (modulePullbackAdjunction B S hS g).unit.app M ≫ (modulePushforward B S hS g).map q = 0 := by
@@ -168,7 +172,7 @@ theorem epi_localModulePullbackUnitSpan_ι :
 
 /-- **Every section of a module pullback on an algebraic space lies locally in the span of the
 unit sections.** -/
-theorem mem_localModulePullbackUnitSpan (W : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem mem_localModulePullbackUnitSpan (W : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ((modulePullback B S hS g).obj M).val.obj W) :
     y ∈ (localModulePullbackUnitSpan B S hS g M).obj W :=
   have := epi_localModulePullbackUnitSpan_ι B S hS g M
@@ -177,11 +181,11 @@ theorem mem_localModulePullbackUnitSpan (W : (SmallEtale B S hS X.1)ᵒᵖ)
 /-- **A module pullback on an algebraic space is locally generated by the unit sections.**  The
 sieve of arrows of the small étale site of `X` along which a section of `g^*M` restricts into
 the span of the restricted unit sections is a covering sieve. -/
-theorem spanSieve_modulePullbackUnitSections_mem (W : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem spanSieve_modulePullbackUnitSections_mem (W : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ((modulePullback B S hS g).obj M).val.obj W) :
     Stacks.SheafOfModules.spanSieve ((modulePullback B S hS g).obj M)
         (modulePullbackUnitSections B S hS g M) y ∈
-      SmallEtale.topology B S hS X.1 W.unop :=
+      SmallEtale.topology B S hS X.obj W.unop :=
   have := epi_localModulePullbackUnitSpan_ι B S hS g M
   Stacks.SheafOfModules.spanSieve_mem_of_epi_ι y
 
@@ -189,10 +193,10 @@ theorem spanSieve_modulePullbackUnitSections_mem (W : (SmallEtale B S hS X.1)ᵒ
 étale chart `W` of `X` admits an étale covering sieve of `W` along each arrow of which the
 restriction of `y` is an `𝒪_X`-combination of restrictions of unit sections. -/
 theorem exists_covering_mem_spanSubmodule_modulePullbackUnitSections
-    (W : (SmallEtale B S hS X.1)ᵒᵖ)
+    (W : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ((modulePullback B S hS g).obj M).val.obj W) :
-    ∃ T : Sieve W.unop, T ∈ SmallEtale.topology B S hS X.1 W.unop ∧
-      ∀ ⦃V : SmallEtale B S hS X.1⦄ (i : V ⟶ W.unop), T i →
+    ∃ T : Sieve W.unop, T ∈ SmallEtale.topology B S hS X.obj W.unop ∧
+      ∀ ⦃V : SmallEtale B S hS X.obj⦄ (i : V ⟶ W.unop), T i →
         ((modulePullback B S hS g).obj M).val.map i.op y ∈
           (Stacks.SheafOfModules.spanSubmodule ((modulePullback B S hS g).obj M)
             (modulePullbackUnitSections B S hS g M)).obj (op V) :=

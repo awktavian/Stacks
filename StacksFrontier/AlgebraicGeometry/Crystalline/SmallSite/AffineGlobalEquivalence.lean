@@ -68,6 +68,13 @@ exactly when `S` is affine.  [Stacks, Tag 07JK] assumes `X` and `S` affine.
 * [Stacks Project, Tag 07GR](https://stacks.math.columbia.edu/tag/07GR)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -92,9 +99,9 @@ theorem isDPMorphism_app_of_appTop {X Y : DividedPowerScheme.{u}} [IsAffine Y.sc
     DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op U))
       (X.dividedPowers.dividedPowers (op (f ⁻¹ᵁ U))) (f.app U).hom := by
   have key (V : Y.scheme.affineOpens) :
-      DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op V.1))
-        (X.dividedPowers.dividedPowers (op (f ⁻¹ᵁ V.1))) (f.app V.1).hom := by
-    have hV : V.1 ≤ ⊤ := le_top
+      DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op V.val))
+        (X.dividedPowers.dividedPowers (op (f ⁻¹ᵁ V.val))) (f.app V.val).hom := by
+    have hV : V.val ≤ ⊤ := le_top
     apply DividedPowers.IsDPMorphism.of_comp (f := (Y.scheme.presheaf.map (homOfLE hV).op).hom)
     · exact (DividedPowerScheme.map_ideal_top Y V).symm
     · exact Y.dividedPowers.naturality (homOfLE hV).op

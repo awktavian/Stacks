@@ -100,14 +100,14 @@ public instance isIso_toDoubleDual_reflexiveHull_structureSheaf
 /-- The bundled canonical map `toReflexiveHull` of the reflexive hull of a coherent module on an
 integral locally Noetherian scheme is an isomorphism. -/
 public instance isIso_toReflexiveHull_reflexiveHull (F : X.Modules) [F.IsCoherent] :
-    IsIso (toReflexiveHull (reflexiveHull F)).1 :=
+    IsIso (toReflexiveHull (reflexiveHull F)).val :=
   isIso_toDoubleDual_reflexiveHull X F
 
 /-- The bundled canonical map `toReflexiveHull` of the reflexive hull of a coherent module on an
 integral locally Noetherian scheme is an isomorphism, for modules over `structureSheaf X.sheaf`. -/
 public instance isIso_toReflexiveHull_reflexiveHull_structureSheaf
     (F : SheafOfModules.{u} (structureSheaf X.sheaf)) [F.IsCoherent] :
-    IsIso (toReflexiveHull (reflexiveHull F)).1 :=
+    IsIso (toReflexiveHull (reflexiveHull F)).val :=
   isIso_toDoubleDual_reflexiveHull_structureSheaf X F
 
 /-- **The reflexivity half of the hull clause of Stacks, Tag 0EBH**: the reflexive hull of a

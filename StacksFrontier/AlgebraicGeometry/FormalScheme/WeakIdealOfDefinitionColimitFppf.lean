@@ -193,7 +193,7 @@ theorem exists_coconeMap_app_eq_of_compactSpace
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun j => Set.range (𝒰.f j)) hopen
     fun x _ => Set.mem_iUnion.2 (𝒰.exists_eq x)
   obtain ⟨μ, hμ⟩ := Finset.exists_le (t.image m)
-  have hle : ∀ j : t, m j ≤ μ := fun j => hμ _ (Finset.mem_image_of_mem _ j.2)
+  have hle : ∀ j : t, m j ≤ μ := fun j => hμ _ (Finset.mem_image_of_mem _ j.property)
   let b : ∀ j : t, 𝒰.X j ⟶ D.obj μ := fun j => a j ≫ D.map (homOfLE (hle j))
   have hb : ∀ j : t, (ι.app μ).app (op (𝒰.X j)) (b j) =
       (mcQuillanFormalSchemePoints 𝔛).map (𝒰.f j).op s := fun j =>

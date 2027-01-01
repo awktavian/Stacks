@@ -99,7 +99,7 @@ theorem isOpen_germ_eq_zero {X : Scheme.{u}} (F : X.Modules) (V : X.Opens) (s : 
     (hgerm hxV).trans (map_zero _).symm
   obtain ⟨W, hxW, iU, iV, he⟩ :=
     TopCat.Presheaf.germ_eq (C := Ab.{u}) F.val.presheaf x hxV hxV s 0 h0
-  refine ⟨(W : Set X), fun y hy => ⟨iU.le hy, fun hyV => ?_⟩, W.2, hxW⟩
+  refine ⟨(W : Set X), fun y hy => ⟨iU.le hy, fun hyV => ?_⟩, W.is_open', hxW⟩
   have hres : ConcreteCategory.hom (F.val.presheaf.map iU.op) s = 0 := by
     rw [Subsingleton.elim iV iU] at he
     exact he.trans (map_zero _)

@@ -37,7 +37,7 @@ chart cut out by the descent datum then its image `V` in `a` is open, satisfies
   immersion of algebraic spaces over `S`. It is
   `AlgebraicGeometry.Space.isOpenImmersion_tfae` with its hypothesis discharged.
 * `AlgebraicGeometry.Space.isOpenSubspace_invariantSubspace` is the open-subscheme case of
-  Stacks 07TW, unconditionally: the subspace of an algebraic space cut out by an invariant open
+  Stacks 07TW: the subspace of an algebraic space cut out by an invariant open
   subscheme of a surjective étale chart is an open subspace.
 * `AlgebraicGeometry.exists_comp_eq_of_isOpenImmersion`: a morphism of the site whose image lies
   in the image of an open immersion of the site factors through it.
@@ -123,15 +123,15 @@ theorem exists_comp_eq_of_isOpenImmersion {V U T : BigFppfOver B S hS} (i : V �
     have hwg := congrArg B.inclusion.map (Over.w g)
     have hwi := congrArg B.inclusion.map (Over.w i)
     simp only [Functor.map_comp] at hwg hwi ⊢
-    show IsOpenImmersion.lift ((BigFppfOver.toScheme B S hS).map i)
+    change IsOpenImmersion.lift ((BigFppfOver.toScheme B S hS).map i)
       ((BigFppfOver.toScheme B S hS).map g) hg ≫ B.inclusion.map V.hom = _
     rw [← hwi, ← Category.assoc]
-    show (_ ≫ (BigFppfOver.toScheme B S hS).map i) ≫ _ = _
+    change (_ ≫ (BigFppfOver.toScheme B S hS).map i) ≫ _ = _
     rw [hfac]
     exact hwg
   · refine (BigFppfOver.toScheme B S hS).map_injective ?_
     rw [Functor.map_comp]
-    show IsOpenImmersion.lift ((BigFppfOver.toScheme B S hS).map i)
+    change IsOpenImmersion.lift ((BigFppfOver.toScheme B S hS).map i)
       ((BigFppfOver.toScheme B S hS).map g) hg ≫ (BigFppfOver.toScheme B S hS).map i = _
     exact hfac
 
@@ -325,7 +325,7 @@ theorem isLocallyInjective_pullback_snd (sq : IsPullback m r f (yoneda.map q ≫
     (sieve_generate_fst_mem_topology s q hqs hqe)
   rintro Z k ⟨Z', u, bb, hbb, hfac⟩
   cases hbb
-  show (pullback f h).map k.op x = (pullback f h).map k.op y
+  change (pullback f h).map k.op x = (pullback f h).map k.op y
   rw [← hfac, op_comp, Functor.map_comp_apply, Functor.map_comp_apply, h1]
 
 /-- **The geometric input of Stacks 03I2 for open immersions, outright.** Open immersions of
@@ -547,11 +547,11 @@ This is `AlgebraicGeometry.Space.isAlgebraicSpace_and_presheaf_invariantSubspace
 `P = AlgebraicGeometry.IsOpenImmersion`, where its descent hypothesis is supplied by
 `AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isOpenImmersion`. It is the
 open-subscheme case of the forward direction of Stacks 07TW together with the openness
-clause, and unlike
-`AlgebraicGeometry.Space.invariantLocallyClosedSubschemeEquiv` it carries no hypothesis: the
-general case is Stacks 03I2 at `AlgebraicGeometry.IsImmersion`, which still needs the
-effective fppf descent of immersions, Stacks 02W8. -/
-@[stacks 07TW "forward direction at an invariant open subscheme, unconditionally"]
+clause. The full statement of Stacks 07TW, for every invariant locally closed subscheme, is
+`AlgebraicGeometry.Space.invariantLocallyClosedSubschemeEquiv_of_isAlgebraicSpace` with
+`AlgebraicGeometry.Space.closed_iff_of_isAlgebraicSpace` and
+`AlgebraicGeometry.Space.open_iff_of_isAlgebraicSpace`, whose descent input is
+`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isImmersion`. -/
 theorem isOpenSubspace_invariantSubspace
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})

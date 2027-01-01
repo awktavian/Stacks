@@ -170,7 +170,7 @@ theorem eq_closedPointSubspace {X : AlgebraicSpaces B S hS} (z : points B S hS X
     (hWc : IsClosedSubspace B S hS W)
     (hWz : Set.range (pointsMap B S hS W.toFunctor W.ι) = {z})
     (hWr : HasEtaleLocalProperty B S hS W.toFunctor (fun Y : Scheme.{u} => IsReduced Y)) :
-    W = (closedPointSubspace B S hS z hz).1 :=
+    W = (closedPointSubspace B S hS z hz).val :=
   eq_reducedClosedSubspace B S hS X.obj X.property {z} hz W hWc hWz hWr
 
 /-- **Stacks 0BHE.** A morphism `f : Y ⟶ X` of algebraic spaces **is the blowing up of `X` at

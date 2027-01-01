@@ -84,7 +84,7 @@ lemma isSchemeTheoreticallyDominant_toImage_of_quasiCompact
     IsSchemeTheoreticallyDominant h.toImage := by
   rw [isSchemeTheoreticallyDominant_iff]
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-    (fun U : X.affineOpens ↦ ⟨h.imageι ⁻¹ᵁ U.1, U.2.preimage h.imageι⟩)
+    (fun U : X.affineOpens ↦ ⟨h.imageι ⁻¹ᵁ U.val, U.property.preimage h.imageι⟩)
     (TopologicalSpace.IsOpenCover.comap (iSup_affineOpens_eq_top X) h.imageι.base.hom)
     fun U ↦ ?_
   simp only [Scheme.Hom.ker_apply, Scheme.IdealSheafData.ideal_bot, Pi.bot_apply]

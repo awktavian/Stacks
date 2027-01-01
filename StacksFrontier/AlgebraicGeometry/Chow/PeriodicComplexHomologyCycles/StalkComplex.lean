@@ -339,7 +339,7 @@ private theorem isFiniteLength_stalk_of_not_mem_top_components
       relativeDimension C.dimensionFunction f y ≤ k + 1)
     (x : X) (hxδ : relativeDimension C.dimensionFunction f x = k)
     (hnot : ∀ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
-      relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1 →
+      relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1 →
         x ∉ Subtype.val '' (Z : Set (SheafOfModules.supp F))) :
     letI := stalkModule (X := X.toRingedSpace) F x
     IsFiniteLength (X.presheaf.stalk x) (abStalk F x) := by
@@ -350,24 +350,24 @@ private theorem isFiniteLength_stalk_of_not_mem_top_components
       ⟨irreducibleComponent ⟨x, hx⟩, irreducibleComponent_mem_irreducibleComponents _⟩
     have hxZ : x ∈ Subtype.val '' (Z : Set (SheafOfModules.supp F)) :=
       ⟨⟨x, hx⟩, mem_irreducibleComponent, rfl⟩
-    have hη : IsGenericPoint (Z.2.1.genericPoint).1
+    have hη : IsGenericPoint (Z.property.1.genericPoint).val
         (Subtype.val '' (Z : Set (SheafOfModules.supp F))) := by
       let : F.IsFiniteType := isFiniteType_of_isCoherent F
       have hc := (SheafOfModules.isClosed_supp F).isClosedEmbedding_subtypeVal
-      change closure ({(Z.2.1.genericPoint).1} : Set X) = _
+      change closure ({(Z.property.1.genericPoint).val} : Set X) = _
       rw [← Set.image_singleton, hc.closure_image_eq,
-        (Z.2.1.isGenericPoint_genericPoint
-          (isClosed_of_mem_irreducibleComponents _ Z.2)).def]
-    have hspec : (Z.2.1.genericPoint).1 ⤳ x := by
+        (Z.property.1.isGenericPoint_genericPoint
+          (isClosed_of_mem_irreducibleComponents _ Z.property)).def]
+    have hspec : (Z.property.1.genericPoint).val ⤳ x := by
       rw [specializes_iff_mem_closure, hη.def]
       exact hxZ
-    have heq : (Z.2.1.genericPoint).1 = x := by
+    have heq : (Z.property.1.genericPoint).val = x := by
       by_contra hne
       obtain ⟨d, hd⟩ := relativeDimension_isDimensionFunction
         C.isUniversallyCatenary C.dimensionFunction f
       have hlt := d.strictAnti_specializes hspec hne
       rw [hd, hd, hxδ] at hlt
-      have hle := hbound (Z.2.1.genericPoint).1 (Z.2.1.genericPoint).2
+      have hle := hbound (Z.property.1.genericPoint).val (Z.property.1.genericPoint).property
       exact hnot Z (by omega) hxZ
     exact isFiniteLength_stalk_of_isGenericPoint_component_supp
       F Z x (heq ▸ hη)

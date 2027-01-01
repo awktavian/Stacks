@@ -158,7 +158,7 @@ def alternatingModuleMap (φ : I ⟶ J) :
     rw [alternatingModuleComplex_d, alternatingModuleComplex_d]
     ext s
     exact Subtype.ext
-      (Stacks.Cech.cochainMap_cechD (X := TopCat.of X) U (abSectionsMap φ) p s.1).symm
+      (Stacks.Cech.cochainMap_cechD (X := TopCat.of X) U (abSectionsMap φ) p s.val).symm
 
 /-- The inclusion of the alternating Čech complex is natural in the sheaf of modules. -/
 theorem alternatingModuleInclusion_naturality (φ : I ⟶ J) :
@@ -202,22 +202,22 @@ variable [LinearOrder ι]
 theorem ordD_app {F G : (Opens (TopCat.of X))ᵒᵖ ⥤ AddCommGrpCat.{uM}} (a : F ⟶ G) (p : ℕ)
     (s : CechCochains.OrdCochain (X := TopCat.of X) U F p)
     (i : CechCochains.OrdIndex (I := ι) (p + 1)) :
-    ConcreteCategory.hom (a.app (op (CechCochains.inter (X := TopCat.of X) U i.1)))
+    ConcreteCategory.hom (a.app (op (CechCochains.inter (X := TopCat.of X) U i.val)))
         (CechCochains.ordD (X := TopCat.of X) U F p s i) =
       CechCochains.ordD (X := TopCat.of X) U G p
         (fun k => ConcreteCategory.hom
-          (a.app (op (CechCochains.inter (X := TopCat.of X) U k.1))) (s k)) i := by
-  show ConcreteCategory.hom (a.app (op (CechCochains.inter (X := TopCat.of X) U i.1)))
+          (a.app (op (CechCochains.inter (X := TopCat.of X) U k.val))) (s k)) i := by
+  change ConcreteCategory.hom (a.app (op (CechCochains.inter (X := TopCat.of X) U i.val)))
       (∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
-        CechCochains.restr F (CechCochains.inter_le_omit U i.1 j)
-          (s ⟨i.1 ∘ j.succAbove, CechCochains.strictMono_omit i.2 j⟩)) =
+        CechCochains.restr F (CechCochains.inter_le_omit U i.val j)
+          (s ⟨i.val ∘ j.succAbove, CechCochains.strictMono_omit i.property j⟩)) =
     ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
-      CechCochains.restr G (CechCochains.inter_le_omit U i.1 j)
+      CechCochains.restr G (CechCochains.inter_le_omit U i.val j)
         (ConcreteCategory.hom (a.app _)
-          (s ⟨i.1 ∘ j.succAbove, CechCochains.strictMono_omit i.2 j⟩))
+          (s ⟨i.val ∘ j.succAbove, CechCochains.strictMono_omit i.property j⟩))
   rw [map_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_zsmul, Stacks.Cech.restr_app a (CechCochains.inter_le_omit U i.1 j)]
+  rw [map_zsmul, Stacks.Cech.restr_app a (CechCochains.inter_le_omit U i.val j)]
 
 /-- A morphism of sheaves of modules acting on the degree-`p` ordered Čech cochains,
 `R(V)`-linearly. -/
@@ -227,10 +227,10 @@ def ordCochainModuleMap (φ : I ⟶ J) (p : ℕ) :
   letI := ordCochainModule V U hU J p
   ModuleCat.ofHom
     { toFun := fun s k => ConcreteCategory.hom
-        ((abSectionsMap φ).app (op (CechCochains.inter (X := TopCat.of X) U k.1))) (s k)
+        ((abSectionsMap φ).app (op (CechCochains.inter (X := TopCat.of X) U k.val))) (s k)
       map_add' := fun s t => funext fun k => map_add _ (s k) (t k)
       map_smul' := fun a s => funext fun k =>
-        abSectionsMap_smul V φ (cechInter_le_covered V U hU k.1) a (s k) }
+        abSectionsMap_smul V φ (cechInter_le_covered V U hU k.val) a (s k) }
 
 /-- The action of a morphism on ordered Čech cochains, componentwise. -/
 theorem ordCochainModuleMap_apply (φ : I ⟶ J) (p : ℕ)
@@ -238,7 +238,7 @@ theorem ordCochainModuleMap_apply (φ : I ⟶ J) (p : ℕ)
     (k : CechCochains.OrdIndex (I := ι) p) :
     ConcreteCategory.hom (ordCochainModuleMap V U hU φ p) s k =
       ConcreteCategory.hom
-        ((abSectionsMap φ).app (op (CechCochains.inter (X := TopCat.of X) U k.1))) (s k) :=
+        ((abSectionsMap φ).app (op (CechCochains.inter (X := TopCat.of X) U k.val))) (s k) :=
   rfl
 
 /-- **A morphism of sheaves of modules induces a morphism of the ordered Čech complexes of
@@ -296,7 +296,7 @@ abbrev orderedToCechComplex (M : SheafOfModules.{uM} R) :
 theorem coe_orderedIsoAlternating_hom_f (M : SheafOfModules.{uM} R) (p : ℕ)
     (t : CechCochains.OrdCochain (X := TopCat.of X) U (abSections M) p) :
     (show alternatingSubmodule V U hU M p from
-        ConcreteCategory.hom ((orderedIsoAlternatingModuleComplex V U hU M).hom.f p) t).1 =
+        ConcreteCategory.hom ((orderedIsoAlternatingModuleComplex V U hU M).hom.f p) t).val =
       CechCochains.c (X := TopCat.of X) U (abSections M) p t := by
   have h : (cLinearEquiv V U hU M p).symm t =
       ⟨CechCochains.c (X := TopCat.of X) U (abSections M) p t,
@@ -461,7 +461,9 @@ theorem orderedCechHomologyTwist_naturality {d e : ℤ}
           (basicOpenXAtUniverse R n) (iSup_basicOpenXAtUniverse_eq_top R n).symm
           (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d) q).inv ≫
         HomologicalComplex.homologyMap (twistOrderedMap R n φ) q :=
-  sq_inv _ _ _ _ (orderedCechHomologyModuleIso_naturality _ _ _ φ q)
+  sq_inv _ _ _ _ (orderedCechHomologyModuleIso_naturality
+    (⊤ : (AlgebraicGeometry.Proj (polyGrading R n)).Opens) (basicOpenXAtUniverse R n)
+    (iSup_basicOpenXAtUniverse_eq_top R n).symm φ q)
 
 /-- **The identification of the cohomology of a twist with the homology of the ordered Čech
 complex of the standard cover is natural in the twist.** -/
@@ -472,7 +474,7 @@ theorem sheafCohomologyIsoOrderedHomology_naturality {d e : ℤ}
           ⊤).rightDerived q).map φ ≫ (sheafCohomologyIsoOrderedHomology R n e q).hom =
       (sheafCohomologyIsoOrderedHomology R n d q).hom ≫
         HomologicalComplex.homologyMap (twistOrderedMap R n φ) q := by
-  show _ ≫ ((cechHomologyIsoRightDerivedTwistingSheaf R n e q).hom ≫
+  change _ ≫ ((cechHomologyIsoRightDerivedTwistingSheaf R n e q).hom ≫
       (orderedCechHomologyModuleIso (⊤ : (AlgebraicGeometry.Proj (polyGrading R n)).Opens)
         (basicOpenXAtUniverse R n) (iSup_basicOpenXAtUniverse_eq_top R n).symm
         (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) e) q).inv) =

@@ -127,11 +127,6 @@ namespace Stacks.Cohomology.DerivedInternalHomEvaluation
 
 attribute [local instance] HasDerivedCategory.standard
 
--- `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is a second `Abelian` instance on sheaves
--- of modules, reached here through the imports of the bijection of Stacks 08J8.  The maps of
--- Stacks 0B68 and 0B69 are built at the standard instance, so this file uses that one.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 section OneSpace
 
 variable (Z : RingedSpace.{u, u})

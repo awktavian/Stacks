@@ -23,6 +23,15 @@ morphism with `Y'` affine and `X`, `Y'` Tor independent over `Y`. Then the base 
 * [Stacks Project, Tag 0E4U](https://stacks.math.columbia.edu/tag/0E4U)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -31,8 +40,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -53,9 +60,10 @@ with `Y`, `Y'` affine, `Y` Noetherian, `f` proper and perfect, and `X`, `Y'` Tor
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isPerfect
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
     (sq : IsPullback g' f' f g) (hf : IsProper B S hS f.hom) (hfp : IsPerfect B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.1) (hYN : IsNoetherian B S hS hZ Y.1)
-    (hY' : IsAffineSpace B S hS Y'.1) (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (hY : IsAffineSpace B S hS Y.obj) (hYN : IsNoetherian B S hS hZ Y.obj)
+    (hY' : IsAffineSpace B S hS Y'.obj) (hTor : TorIndependent X.property Y'.property Y.property
+        f.hom g.hom)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq
       (isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hf.2.1.2 hY)
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f

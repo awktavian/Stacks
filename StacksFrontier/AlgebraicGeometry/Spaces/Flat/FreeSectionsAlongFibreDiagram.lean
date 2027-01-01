@@ -62,6 +62,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_FreeSectionsAlongFibreDiagram :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_FreeSectionsAlongFibreDiagram
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- A morphism of the site étale on schemes, followed by an étale morphism of presheaves, is
 étale. -/
 private theorem isEtale_yoneda_map_comp {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -132,17 +142,18 @@ private theorem isEtale_pullbackLift_yoneda_of_etale {X Y : (BigFppfOver B S hS)
 its identity chart of the pullback of `𝓕` along `Zs ⟶ U ⟶ X` is the pullback along `cs` of the
 restriction of `𝓕` to `U`. -/
 private noncomputable def restrictToChartIdModulePullbackIso {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (U : SmallEtale B S hS X.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (U : SmallEtale B S
+        hS X.obj)
     {Zs : BigFppfOver B S hS} (cs : Zs ⟶ U.obj.left) :
     restrictToChart B S hS (isAlgebraicSpace_yoneda B S hS Zs)
         ((modulePullback B S hS (X := ⟨yoneda.obj Zs, isAlgebraicSpace_yoneda B S hS Zs⟩)
           (Y := X) (ObjectProperty.homMk (yoneda.map cs ≫ U.obj.hom))).obj F)
         (idEtaleChart B S hS Zs) ≅
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map cs)).obj
-        (chartModule B S hS X.2 F U) :=
+        (chartModule B S hS X.property F U) :=
   let aU : schemeSpace U.obj.left ⟶ X := ObjectProperty.homMk U.obj.hom
   let N := (modulePullback B S hS aU).obj F
-  let e₁ : chartModule B S hS X.2 F U ≅ representedZariskiRestriction B S hS U.obj.left
+  let e₁ : chartModule B S hS X.property F U ≅ representedZariskiRestriction B S hS U.obj.left
       (isAlgebraicSpace_yoneda B S hS U.obj.left) N :=
     restrictToChartIsoRepresentedZariskiRestrictionPullback B S hS U.obj.hom
       ((isEtale_iff_presheaf_of_yoneda B S hS U.obj.hom).2 U.property) F inferInstance
@@ -257,20 +268,20 @@ of the presheaves they represent, and `Γ(X', g^*𝓕)` is the module of global 
 restriction of `g^*𝓕` to the scheme `X'`, its identity chart. -/
 @[stacks 0CVW]
 theorem exists_etale_affine_free_sections_along_fibre {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (f : X ⟶ Y) (hf : IsFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (hFt : SheafOfModules.IsFiniteTypeOnSite F)
-    (y : points B S hS Y.1)
-    (hflat : ∀ x : points B S hS X.1, pointsMap B S hS X.1 f.hom x = y →
-      x ∈ flatLocus B S hS X.2 f.hom F) :
+    (y : points B S hS Y.obj)
+    (hflat : ∀ x : points B S hS X.obj, pointsMap B S hS X.obj f.hom x = y →
+      x ∈ flatLocus B S hS X.property f.hom F) :
     ∃ (Y' : BigFppfOver B S hS) (y' : (BigFppfOver.toScheme B S hS).obj Y')
-      (e : yoneda.obj Y' ⟶ Y.1) (X' : BigFppfOver B S hS) (g : yoneda.obj X' ⟶ X.1)
+      (e : yoneda.obj Y' ⟶ Y.obj) (X' : BigFppfOver B S hS) (g : yoneda.obj X' ⟶ X.obj)
       (k : X' ⟶ BigFppfOver.specStalk B S hS Y' y')
       (hcomm : yoneda.map k ≫ yoneda.map (BigFppfOver.specStalkTo B S hS Y' y') ≫ e =
         g ≫ f.hom),
       IsEtale B S hS e ∧
       pointsMap B S hS (yoneda.obj Y') e ((pointsEquivScheme B S hS Y').symm y') = y ∧
       IsEtale B S hS (pullback.lift (yoneda.map k) g hcomm) ∧
-      pointsMap B S hS X.1 f.hom ⁻¹' {y} =
+      pointsMap B S hS X.obj f.hom ⁻¹' {y} =
         pointsMap B S hS (yoneda.obj X') g ''
           (pointsMap B S hS (yoneda.obj X') (yoneda.map k) ⁻¹'
             {BigFppfOver.specStalkClosedPoint B S hS Y' y'}) ∧
@@ -290,7 +301,7 @@ theorem exists_etale_affine_free_sections_along_fibre {X Y : AlgebraicSpaces B S
       (isFiniteTypeOnCharts_of_isFiniteTypeOnSite B S hS X F inferInstance hFt) y hflat
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₁) := hY₁aff
   have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map ĝ) := hlft
-  have : (chartModule B S hS X.2 F U).IsQuasicoherent :=
+  have : (chartModule B S hS X.property F U).IsQuasicoherent :=
     isQuasicoherent_restrictToChart B S hS X F inferInstance U
   -- Stacks 05L1 over an affine elementary étale neighbourhood `σ : W ⟶ Y₁`
   obtain ⟨W, σ, wpt, hWaff, hσet, hσw, -, Z', αZ, cZ, hcommZ, hetZ, hcovZ, hZaff, hfreeZ⟩ :=
@@ -320,7 +331,7 @@ theorem exists_etale_affine_free_sections_along_fibre {X Y : AlgebraicSpaces B S
   have hℓ : cs ≫ ĝ = κ ≫ hs :=
     hom_ext_toScheme B S hS (by rwa [Functor.map_comp, Functor.map_comp, hTs])
   -- the base map `Spec 𝒪_{V, v} ⟶ Y` and the commutative square
-  let cg : yoneda.obj SS ⟶ Y.1 :=
+  let cg : yoneda.obj SS ⟶ Y.obj :=
     yoneda.map (BigFppfOver.specStalkTo B S hS V x₀) ≫ yoneda.map ν ≫ q
   have hcg : yoneda.map hs ≫ q = cg := by
     rw [Functor.map_comp, Category.assoc]

@@ -101,7 +101,7 @@ namespace Stacks.Conormal
 section Chart
 
 variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-  (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+  (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
 /-- **`Γ(i⁻¹U, 𝒞_{Z/X,*}) ≅ Gr_I(Γ(X, U))`** for `I = chartIdeal i U` the kernel ideal of the
 immersion on an affine chart over which it restricts to a closed immersion: the sections of the
 ungraded realization of the conormal algebra over `i⁻¹U` are the associated graded ring of `I`.
@@ -113,7 +113,7 @@ remaining inputs — commutativity of the homogeneous multiplication, vanishing 
 degrees, and affineness of `i⁻¹U`. -/
 def conormalSectionsRingEquiv :
     AssociatedGraded.gradedRing (chartIdeal i U) ≃+*
-      ↥(AlgebraSheaf.sections (conormalAlgebraSheaf i) (i ⁻¹ᵁ U.1)) :=
+      ↥(AlgebraSheaf.sections (conormalAlgebraSheaf i) (i ⁻¹ᵁ U.val)) :=
   Stacks.AssociatedGradedSections.sectionsRingEquiv (conormalAlgebra i).algebra
     (conormalAlgebra i).mul_comm_int (chartIdeal i U)
     (AlgebraicGeometry.affineSectionsEquiv i U hU).equiv
@@ -131,9 +131,9 @@ and not merely isomorphic to one in a way that forgets the base.
 `AlgebraicGeometry.AffineSectionsEquiv`. -/
 theorem conormalSectionsRingEquiv_gradeZeroRingHom (r : Γ(X, U)) :
     conormalSectionsRingEquiv i U hU (AssociatedGraded.gradeZeroRingHom (chartIdeal i U) r) =
-      ((conormalAlgebraSheaf i).hom.hom.app (op (i ⁻¹ᵁ U.1))).hom ((i.app U.1).hom r) :=
+      ((conormalAlgebraSheaf i).hom.hom.app (op (i ⁻¹ᵁ U.val))).hom ((i.app U.val).hom r) :=
   Stacks.AssociatedGradedSections.sectionsRingEquiv_gradeZeroRingHom (conormalAlgebra i).algebra
-    (conormalAlgebra i).mul_comm_int (chartIdeal i U) (i.app U.1).hom
+    (conormalAlgebra i).mul_comm_int (chartIdeal i U) (i.app U.val).hom
     (AlgebraicGeometry.affineSectionsEquiv i U hU).equiv
     (AlgebraicGeometry.affineSectionsEquiv i U hU).map_one
     (fun n m a b => (AlgebraicGeometry.affineSectionsEquiv i U hU).map_mul n m a b)

@@ -30,6 +30,16 @@ These are private, unregistered helpers for Stacks 0D23.
 * `AlgebraicGeometry.Space.DescentStratum.nonempty_pullbackHomology_pushforwardComplex_zero_iso`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -40,14 +50,12 @@ namespace AlgebraicGeometry.Space.DescentStratum
 
 open BottomRankLocus
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
 /-- **The object `Rf_*E` of `D(𝒪_Y)`**, for an `𝒪_X`-module `E` placed in degree `0`. -/
-def pushforwardComplex (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.1 X.2) :
+def pushforwardComplex (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.obj X.property) :
     DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :=
   (derivedModulePushforward B S hS f).obj
     ((DerivedCategory.singleFunctor
@@ -57,8 +65,8 @@ def pushforwardComplex (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.1 X.2) :
 locally free (Stacks 0CTM). -/
 theorem isPerfect_pushforwardComplex (f : X ⟶ Y) (hP : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) (pushforwardComplex f E) :=
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E) :
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) (pushforwardComplex f E) :=
   (isPerfect_derivedModulePushforward_single_and_isIso_baseChange f hP hfp E
     (isFinitePresentation_modules_of_isFiniteLocallyFree E hE)
     (isFlatOver_of_isFiniteLocallyFree f hfl E hE)).1
@@ -67,7 +75,7 @@ theorem isPerfect_pushforwardComplex (f : X ⟶ Y) (hP : IsProper B S hS f.hom)
 (Stacks 0CTM). -/
 theorem nonempty_pullback_pushforwardComplex_iso (f : X ⟶ Y) (hP : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E)
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E)
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) :
     Nonempty ((smallEtaleDerivedModulePullback B S hS g).obj (pushforwardComplex f E) ≅
       (derivedModulePushforward B S hS (pullback.snd f g)).obj
@@ -87,7 +95,7 @@ theorem nonempty_pullback_pushforwardComplex_iso (f : X ⟶ Y) (hP : IsProper B 
 is left t-exact. -/
 theorem isZero_pullbackHomology_pushforwardComplex (f : X ⟶ Y) (hP : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E)
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E)
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (j : ℤ) (hj : j < 0) :
     IsZero (pullbackHomology (pushforwardComplex f E) j g) := by
   obtain ⟨e⟩ := nonempty_pullback_pushforwardComplex_iso f hP hfp hfl E hE g
@@ -110,7 +118,7 @@ theorem isZero_pullbackHomology_pushforwardComplex (f : X ⟶ Y) (hP : IsProper 
 theorem nonempty_pullbackHomology_pushforwardComplex_zero_iso (f : X ⟶ Y)
     (hP : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E)
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E)
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) :
     Nonempty (pullbackHomology (pushforwardComplex f E) 0 g ≅
       (modulePushforward B S hS (pullback.snd f g)).obj

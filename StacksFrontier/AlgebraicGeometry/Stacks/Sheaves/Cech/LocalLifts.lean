@@ -56,13 +56,13 @@ theorem exists_singleton_fppf_lift
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
-    (hsurj : ∀ (U : BigFppfOver B S hS) (q : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (hsurj : ∀ (U : BigFppfOver B S hS) (q : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (hq : q ⋙ 𝒴.val.p = Over.map U.hom),
       Space.IsSurjective B S hS (baseChangeStructureMap B S hS f.hom hf U q hq).hom)
-    (hflat : ∀ (U : BigFppfOver B S hS) (q : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (hflat : ∀ (U : BigFppfOver B S hS) (q : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (hq : q ⋙ 𝒴.val.p = Over.map U.hom),
       Space.IsFlat B S hS (baseChangeStructureMap B S hS f.hom hf U q hq).hom)
-    (hlfp : ∀ (U : BigFppfOver B S hS) (q : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (hlfp : ∀ (U : BigFppfOver B S hS) (q : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (hq : q ⋙ 𝒴.val.p = Over.map U.hom),
       Space.IsLocallyOfFinitePresentation B S hS
         (baseChangeStructureMap B S hS f.hom hf U q hq).hom)
@@ -74,9 +74,9 @@ theorem exists_singleton_fppf_lift
   let V : BigFppfOver B S hS := 𝒴.val.p.obj y
   let y₀ : 𝒴.val.p.Fiber V := ⟨y, rfl⟩
   let L := Functor.TwoYoneda.liftFunctor 𝒴.val.p h𝒴 V y₀
-  let q : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj := Over.iteratedSliceBackward V ⋙ L
+  let q : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj := Over.iteratedSliceBackward V ⋙ L
   have hq : q ⋙ 𝒴.val.p = Over.map V.hom := by
-    show (Over.iteratedSliceBackward V ⋙ L) ⋙ 𝒴.val.p = Over.map V.hom
+    change (Over.iteratedSliceBackward V ⋙ L) ⋙ 𝒴.val.p = Over.map V.hom
     rw [Functor.assoc, Functor.TwoYoneda.liftFunctor_w]
     exact Over.iteratedSliceBackward_forget V
   obtain ⟨W₀, j, hjcover, sec, hsec⟩ :=
@@ -85,23 +85,23 @@ theorem exists_singleton_fppf_lift
       (isAlgebraicSpace_yoneda B S hS (Over.mk V.hom))
       (baseChangeStructureMap B S hS f.hom hf V q hq).hom
       (hsurj V q hq) (hflat V q hq) (hlfp V q hq) (Over.mk V.hom) (𝟙 (Over.mk V.hom))
-  have hstr : (baseChangeSpaceOverBase B S hS f.hom hf V q hq).1.hom.app (op W₀) sec = j := by
+  have hstr : (baseChangeSpaceOverBase B S hS f.hom hf V q hq).obj.hom.app (op W₀) sec = j := by
     simpa using hsec
-  set t := ((spacesOverSmallerBaseFunctorForgetIso B V.left.1 S V.left.2 hS V.hom).hom.app
+  set t := ((spacesOverSmallerBaseFunctorForgetIso B V.left.obj S V.left.property hS V.hom).hom.app
     (baseChangeSpace B S hS f.hom hf V q hq)).app (op W₀) sec with ht
-  have hψ : t.1.1 = j.left := by
-    rw [ht, ← spacesOverSmallerBaseFunctor_hom_app_left B V.left.1 S V.left.2 hS V.hom
+  have hψ : t.val.1 = j.left := by
+    rw [ht, ← spacesOverSmallerBaseFunctor_hom_app_left B V.left.obj S V.left.property hS V.hom
       (baseChangeSpace B S hS f.hom hf V q hq) (op W₀) sec, hstr]
-  let W : BigFppfOver B V.left.1 V.left.2 := Over.mk t.1.1
+  let W : BigFppfOver B V.left.obj V.left.property := Over.mk t.val.1
   let Wb : Over V := (Over.iteratedSliceBackward V).obj W
-  let ι₀ : W₀ ⟶ Wb.left := Over.homMk (𝟙 W₀.left) ((Category.id_comp _).trans t.2)
+  let ι₀ : W₀ ⟶ Wb.left := Over.homMk (𝟙 W₀.left) ((Category.id_comp _).trans t.property)
   have hι₀ : ι₀ ≫ Wb.hom = j :=
-    Over.OverMorphism.ext ((Category.id_comp t.1.1).trans hψ)
+    Over.OverMorphism.ext ((Category.id_comp t.val.1).trans hψ)
   let cart : q.obj W ⟶ y := (Functor.TwoYoneda.chosenLift 𝒴.val.p h𝒴 V y₀ Wb).φ
   have hcart : 𝒴.val.p.IsHomLift Wb.hom cart :=
     (Functor.TwoYoneda.chosenLift 𝒴.val.p h𝒴 V y₀ Wb).isStronglyCartesian.toIsHomLift
   obtain ⟨e⟩ := nonempty_equivalenceOver_baseChangeSpace B S hS f.hom hf V q hq
-  obtain ⟨x, -, i, hi, -⟩ := TwoFibreProductOver.exists_mk_of_section e W t.1.2
+  obtain ⟨x, -, i, hi, -⟩ := TwoFibreProductOver.exists_mk_of_section e W t.val.2
   have hihom : 𝒴.val.p.IsHomLift (𝟙 Wb.left) i.hom := hi
   have hvert : 𝒴.val.p.IsHomLift (𝟙 Wb.left) i.inv :=
     IsHomLift.lift_id_inv 𝒴.val.p Wb.left i

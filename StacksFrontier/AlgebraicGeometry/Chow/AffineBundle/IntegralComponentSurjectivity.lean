@@ -100,32 +100,32 @@ theorem flatPullbackChow_surjective_of_forall_integralComponent (C : ChowSituati
   induction α using QuotientAddGroup.induction_on with
   | H a =>
   -- the closures of the points of the support of `a`, and of their images
-  have hσ : LocallyFinite fun x : cycleSupportIndex a ↦ closure ({x.1} : Set X) := by
+  have hσ : LocallyFinite fun x : cycleSupportIndex a ↦ closure ({x.val} : Set X) := by
     simpa only [coe_support_integralComponentAt] using
       locallyFinite_support_integralComponentAt a
   have hWloc : LocallyFinite fun x : cycleSupportIndex a ↦
-      ((integralComponentAt (f.base x.1)).support : Set Y) :=
+      ((integralComponentAt (f.base x.val)).support : Set Y) :=
     locallyFinite_integralComponentAt_base_of_quasiCompact f
-      (fun x : cycleSupportIndex a ↦ x.1) hσ
+      (fun x : cycleSupportIndex a ↦ x.val) hσ
   -- a point of the support lies in the inverse image of the closure of its image
   have hmem : ∀ x : cycleSupportIndex a,
-      x.1 ∈ Set.range ((integralComponentAt (f.base x.1)).comap f).subschemeι.base := by
+      x.val ∈ Set.range ((integralComponentAt (f.base x.val)).comap f).subschemeι.base := by
     intro x
     rw [Scheme.IdealSheafData.range_subschemeι, coe_support_comap]
     simpa only [Set.mem_preimage, coe_support_integralComponentAt] using
-      subset_closure (Set.mem_singleton (f.base x.1))
+      subset_closure (Set.mem_singleton (f.base x.val))
   -- the prime components of `a`
-  have hc0 : ∀ (x : cycleSupportIndex a) (y : X), y ≠ x.1 →
-      (cycleRestrict C (f ≫ sY) (k + (r : ℤ)) a {x.1}).1 y = 0 := fun x y hy ↦
+  have hc0 : ∀ (x : cycleSupportIndex a) (y : X), y ≠ x.val →
+      (cycleRestrict C (f ≫ sY) (k + (r : ℤ)) a {x.val}).val y = 0 := fun x y hy ↦
     cycleRestrict_apply_of_notMem C (f ≫ sY) (k + (r : ℤ)) a (by simpa using hy)
-  have hrestrict : ∀ y : X, a.1 y =
-      ∑ᶠ x : cycleSupportIndex a, (cycleRestrict C (f ≫ sY) (k + (r : ℤ)) a {x.1}).1 y := by
+  have hrestrict : ∀ y : X, a.val y =
+      ∑ᶠ x : cycleSupportIndex a, (cycleRestrict C (f ≫ sY) (k + (r : ℤ)) a {x.val}).val y := by
     intro y
-    by_cases hy : a.1 y = 0
+    by_cases hy : a.val y = 0
     · rw [hy, eq_comm]
       refine finsum_eq_zero_of_forall_eq_zero fun x ↦ ?_
-      by_cases hyx : y = x.1
-      · exact absurd (hyx ▸ hy) x.2
+      by_cases hyx : y = x.val
+      · exact absurd (hyx ▸ hy) x.property
       · exact hc0 x y hyx
     · rw [finsum_eq_single _ (⟨y, hy⟩ : cycleSupportIndex a) fun x hx ↦
         hc0 x y fun h ↦ hx (Subtype.ext h.symm)]
@@ -133,53 +133,53 @@ theorem flatPullbackChow_surjective_of_forall_integralComponent (C : ChowSituati
         (Set.mem_singleton y)).symm
   -- each prime component is a pushforward from the inverse image of the closure of its image
   obtain ⟨d, hpush⟩ : ∃ d : ∀ x : cycleSupportIndex a,
-      CycleGroup C (((integralComponentAt (f.base x.1)).comap f).subschemeι ≫ f ≫ sY)
+      CycleGroup C (((integralComponentAt (f.base x.val)).comap f).subschemeι ≫ f ≫ sY)
         (k + (r : ℤ)),
       ∀ (x : cycleSupportIndex a) (y : X),
         (properPushforward C
-          (((integralComponentAt (f.base x.1)).comap f).subschemeι ≫ f ≫ sY) (f ≫ sY)
-          ((integralComponentAt (f.base x.1)).comap f).subschemeι rfl (k + (r : ℤ)) (d x)).1 y =
-        (cycleRestrict C (f ≫ sY) (k + (r : ℤ)) a {x.1}).1 y := by
+          (((integralComponentAt (f.base x.val)).comap f).subschemeι ≫ f ≫ sY) (f ≫ sY)
+          ((integralComponentAt (f.base x.val)).comap f).subschemeι rfl (k + (r : ℤ)) (d x)).val y =
+        (cycleRestrict C (f ≫ sY) (k + (r : ℤ)) a {x.val}).val y := by
     refine ⟨fun x ↦ cyclePullbackAlongClosedImmersion C
-      (((integralComponentAt (f.base x.1)).comap f).subschemeι ≫ f ≫ sY) (f ≫ sY)
-      ((integralComponentAt (f.base x.1)).comap f).subschemeι rfl (k + (r : ℤ))
-      (cycleRestrict C (f ≫ sY) (k + (r : ℤ)) a {x.1}), fun x y ↦ ?_⟩
+      (((integralComponentAt (f.base x.val)).comap f).subschemeι ≫ f ≫ sY) (f ≫ sY)
+      ((integralComponentAt (f.base x.val)).comap f).subschemeι rfl (k + (r : ℤ))
+      (cycleRestrict C (f ≫ sY) (k + (r : ℤ)) a {x.val}), fun x y ↦ ?_⟩
     rw [properPushforward_cyclePullbackAlongClosedImmersion_apply]
-    by_cases hy : y ∈ Set.range ((integralComponentAt (f.base x.1)).comap f).subschemeι.base
+    by_cases hy : y ∈ Set.range ((integralComponentAt (f.base x.val)).comap f).subschemeι.base
     · rw [Set.indicator_of_mem hy]
     · rw [Set.indicator_of_notMem hy]
       exact (hc0 x y fun h ↦ hy (h ▸ hmem x)).symm
-  have hsum : ∀ y : X, a.1 y = ∑ᶠ x : cycleSupportIndex a, (properPushforward C
-      (((integralComponentAt (f.base x.1)).comap f).subschemeι ≫ f ≫ sY) (f ≫ sY)
-      ((integralComponentAt (f.base x.1)).comap f).subschemeι rfl (k + (r : ℤ)) (d x)).1 y := by
+  have hsum : ∀ y : X, a.val y = ∑ᶠ x : cycleSupportIndex a, (properPushforward C
+      (((integralComponentAt (f.base x.val)).comap f).subschemeι ≫ f ≫ sY) (f ≫ sY)
+      ((integralComponentAt (f.base x.val)).comap f).subschemeι rfl (k + (r : ℤ)) (d x)).val y := by
     intro y
     rw [hrestrict y]
     exact finsum_congr fun x ↦ (hpush x y).symm
   -- lift each component to the closure of the image of its point
   have hex : ∀ x : cycleSupportIndex a,
-      ∃ bx : CycleGroup C ((integralComponentAt (f.base x.1)).subschemeι ≫ sY) k,
+      ∃ bx : CycleGroup C ((integralComponentAt (f.base x.val)).subschemeι ≫ sY) k,
         RationallyEquivalent C
-          (((integralComponentAt (f.base x.1)).comap f).subschemeι ≫ f ≫ sY) (k + (r : ℤ))
+          (((integralComponentAt (f.base x.val)).comap f).subschemeι ≫ f ≫ sY) (k + (r : ℤ))
           (flatPullback C
-            (((integralComponentAt (f.base x.1)).comap f).subschemeι ≫ f ≫ sY)
-            ((integralComponentAt (f.base x.1)).subschemeι ≫ sY)
-            (comapRestrict (integralComponentAt (f.base x.1)) f)
-            (comapRestrict_comp_base C (f ≫ sY) sY f rfl (integralComponentAt (f.base x.1))) r
-            (relativeDimension_comapRestrict (integralComponentAt (f.base x.1)) f hf) k bx)
+            (((integralComponentAt (f.base x.val)).comap f).subschemeι ≫ f ≫ sY)
+            ((integralComponentAt (f.base x.val)).subschemeι ≫ sY)
+            (comapRestrict (integralComponentAt (f.base x.val)) f)
+            (comapRestrict_comp_base C (f ≫ sY) sY f rfl (integralComponentAt (f.base x.val))) r
+            (relativeDimension_comapRestrict (integralComponentAt (f.base x.val)) f hf) k bx)
           (d x) := by
     intro x
-    obtain ⟨βx, hβx⟩ := hint (f.base x.1)
-      (((integralComponentAt (f.base x.1)).comap f).subschemeι ≫ f ≫ sY)
-      (comapRestrict_comp_base C (f ≫ sY) sY f rfl (integralComponentAt (f.base x.1)))
-      (relativeDimension_comapRestrict (integralComponentAt (f.base x.1)) f hf)
+    obtain ⟨βx, hβx⟩ := hint (f.base x.val)
+      (((integralComponentAt (f.base x.val)).comap f).subschemeι ≫ f ≫ sY)
+      (comapRestrict_comp_base C (f ≫ sY) sY f rfl (integralComponentAt (f.base x.val)))
+      (relativeDimension_comapRestrict (integralComponentAt (f.base x.val)) f hf)
       (QuotientAddGroup.mk' _ (d x))
     obtain ⟨bx, rfl⟩ := QuotientAddGroup.mk'_surjective
-      (rationalEquivalences C ((integralComponentAt (f.base x.1)).subschemeι ≫ sY) k) βx
+      (rationalEquivalences C ((integralComponentAt (f.base x.val)).subschemeι ≫ sY) k) βx
     rw [flatPullbackChowOfRelativeDimension_mk] at hβx
     exact ⟨bx, QuotientAddGroup.eq_iff_sub_mem.1 hβx⟩
   choose b hb using hex
   exact exists_flatPullbackChow_eq_of_finsum_properPushforward C sY f r hf k
-    (fun x : cycleSupportIndex a ↦ integralComponentAt (f.base x.1)) hWloc b d hb a hsum
+    (fun x : cycleSupportIndex a ↦ integralComponentAt (f.base x.val)) hWloc b d hb a hsum
 
 end Stacks.Chow
 

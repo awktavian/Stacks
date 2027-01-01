@@ -3,6 +3,10 @@ module
 public import Mathlib.CategoryTheory.Sites.Subcanonical
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.BaseChangeContinuous
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fpqc.Comparison
+-- Imported for the `HasSheafify` instance
+-- `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; see
+-- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction`.
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 
 /-!
 # The inverse image of a representable sheaf on the small étale site

@@ -53,7 +53,7 @@ open RingedSpaceModuleAdjunction
 open scoped AlgebraicGeometry
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf TopCat.Sheaf structureSheafRing Scheme.Modules
+  PresheafOfModules.presheaf structureSheafRing Scheme.Modules
 
 universe u
 
@@ -98,8 +98,8 @@ the cokernel of the trace morphism there.  This is [Stacks, Tag 02OM] applied to
 module `Coker(τ_{Y/X})`. -/
 theorem different_sections_eq_annihilator (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (V : Y.affineOpens) :
-    (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
-      Module.annihilator Γ(Y, V.1) Γ(traceCoker ω τ, V.1) := by
+    (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
+      Module.annihilator Γ(Y, V.val) Γ(traceCoker ω τ, V.val) := by
   have := isCoherent_traceCoker ω τ
   obtain ⟨_, _⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent
@@ -121,36 +121,36 @@ theorem isQuasicoherent_unitModule (Y : Scheme.{u}) [IsLocallyNoetherian Y] :
 the relative dualizing module modulo the line through the chart image of the trace section. -/
 def cokernelSectionsEquiv (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (V : Y.affineOpens) :
-    (Γ(ω.sheaf, V.1) ⧸
-        Submodule.span Γ(Y, V.1) {(traceHom ω τ).app V.1 (1 : Γ(Y, V.1))}) ≃ₗ[Γ(Y, V.1)]
-      Γ(traceCoker ω τ, V.1) := by
+    (Γ(ω.sheaf, V.val) ⧸
+        Submodule.span Γ(Y, V.val) {(traceHom ω τ).app V.val (1 : Γ(Y, V.val))}) ≃ₗ[Γ(Y, V.val)]
+      Γ(traceCoker ω τ, V.val) := by
   have : (unitModule Y).IsQuasicoherent := isQuasicoherent_unitModule Y
   have : ω.sheaf.IsQuasicoherent := ω.isQuasicoherent
   have hsurj : Function.Surjective
-      (Scheme.Modules.sectionsLinearMap (cokernel.π (traceHom ω τ)) V.1) :=
-    AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen (cokernel.π (traceHom ω τ)) V.2
+      (Scheme.Modules.sectionsLinearMap (cokernel.π (traceHom ω τ)) V.val) :=
+    AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen (cokernel.π (traceHom ω τ)) V.property
   have hker : LinearMap.ker
-        (Scheme.Modules.sectionsLinearMap (cokernel.π (traceHom ω τ)) V.1) =
-      LinearMap.range (Scheme.Modules.sectionsLinearMap (traceHom ω τ) V.1) :=
+        (Scheme.Modules.sectionsLinearMap (cokernel.π (traceHom ω τ)) V.val) =
+      LinearMap.range (Scheme.Modules.sectionsLinearMap (traceHom ω τ) V.val) :=
     LinearMap.exact_iff.mp
       (Stacks.Algebraization.affine_sections_cokernel_exact (traceHom ω τ) V)
-  have hrange : LinearMap.range (Scheme.Modules.sectionsLinearMap (traceHom ω τ) V.1) =
-      Submodule.span Γ(Y, V.1) {(traceHom ω τ).app V.1 (1 : Γ(Y, V.1))} := by
-    have hgen : ∀ b : Γ(unitModule Y, V.1),
-        Scheme.Modules.sectionsLinearMap (traceHom ω τ) V.1 b =
-          (show Γ(Y, V.1) from b) • (traceHom ω τ).app V.1 (1 : Γ(Y, V.1)) := by
+  have hrange : LinearMap.range (Scheme.Modules.sectionsLinearMap (traceHom ω τ) V.val) =
+      Submodule.span Γ(Y, V.val) {(traceHom ω τ).app V.val (1 : Γ(Y, V.val))} := by
+    have hgen : ∀ b : Γ(unitModule Y, V.val),
+        Scheme.Modules.sectionsLinearMap (traceHom ω τ) V.val b =
+          (show Γ(Y, V.val) from b) • (traceHom ω τ).app V.val (1 : Γ(Y, V.val)) := by
       intro b
-      have hb : (show Γ(Y, V.1) from b) •
-          (show Γ(unitModule Y, V.1) from (1 : Γ(Y, V.1))) = b :=
-        mul_one (show Γ(Y, V.1) from b)
-      have hsm := Scheme.Modules.Hom.app_smul (traceHom ω τ) (show Γ(Y, V.1) from b)
-        (show Γ(unitModule Y, V.1) from (1 : Γ(Y, V.1)))
+      have hb : (show Γ(Y, V.val) from b) •
+          (show Γ(unitModule Y, V.val) from (1 : Γ(Y, V.val))) = b :=
+        mul_one (show Γ(Y, V.val) from b)
+      have hsm := Scheme.Modules.Hom.app_smul (traceHom ω τ) (show Γ(Y, V.val) from b)
+        (show Γ(unitModule Y, V.val) from (1 : Γ(Y, V.val)))
       rwa [hb] at hsm
     refine le_antisymm ?_ ?_
     · rintro x ⟨b, rfl⟩
       exact Submodule.mem_span_singleton.mpr ⟨b, (hgen b).symm⟩
     · rw [Submodule.span_le, Set.singleton_subset_iff]
-      exact ⟨(1 : Γ(Y, V.1)), rfl⟩
+      exact ⟨(1 : Γ(Y, V.val)), rfl⟩
   exact (Submodule.quotEquivOfEq _ _ (hker.trans hrange).symm).trans
     (LinearMap.quotKerEquivOfSurjective _ hsurj)
 
@@ -166,42 +166,44 @@ readings agree. -/
 @[stacks 0BW6]
 theorem different_sections_eq_noetherDifferent (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-    letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-    letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-    ∀ (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1)),
-      Module.Invertible Γ(Y, V.1) (dualizingModule F) →
-        (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
-          noetherDifferent Γ(X, U.1) Γ(Y, V.1) := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+    (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+    letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+    letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+          V.property hVU)
+    ∀ (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val)),
+      Module.Invertible Γ(Y, V.val) (dualizingModule F) →
+        (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
+          noetherDifferent Γ(X, U.val) Γ(Y, V.val) := by
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
   intro F _
-  let := moduleOfLE ω.sheaf (show V.1 ≤ ⊤ from le_top)
-  have hsect : ω.localEquiv U V hVU F ((traceHom ω τ).app V.1 (1 : Γ(Y, V.1))) =
+  let := moduleOfLE ω.sheaf (show V.val ≤ ⊤ from le_top)
+  have hsect : ω.localEquiv U V hVU F ((traceHom ω τ).app V.val (1 : Γ(Y, V.val))) =
       dualizingModule.traceElement F := by
-    have happ : (traceHom ω τ).app V.1 (1 : Γ(Y, V.1)) =
-        restrictₗ ω.sheaf (show V.1 ≤ ⊤ from le_top) τ.sect :=
-      traceMorphism_app_one ω τ V.1
+    have happ : (traceHom ω τ).app V.val (1 : Γ(Y, V.val)) =
+        restrictₗ ω.sheaf (show V.val ≤ ⊤ from le_top) τ.sect :=
+      traceMorphism_app_one ω τ V.val
     rw [happ]
     exact eq_traceElement_of_isTraceElement F (τ.isTraceElement_localEquiv U V hVU F)
   have hmap : Submodule.map
-      (ω.localEquiv U V hVU F : Γ(ω.sheaf, V.1) →ₗ[Γ(Y, V.1)] dualizingModule F)
-      (Submodule.span Γ(Y, V.1) {(traceHom ω τ).app V.1 (1 : Γ(Y, V.1))}) =
-      Submodule.span Γ(Y, V.1) {dualizingModule.traceElement F} := by
+      (ω.localEquiv U V hVU F : Γ(ω.sheaf, V.val) →ₗ[Γ(Y, V.val)] dualizingModule F)
+      (Submodule.span Γ(Y, V.val) {(traceHom ω τ).app V.val (1 : Γ(Y, V.val))}) =
+      Submodule.span Γ(Y, V.val) {dualizingModule.traceElement F} := by
     rw [Submodule.map_span, Set.image_singleton]
-    exact congrArg (Submodule.span Γ(Y, V.1) {·}) hsect
-  have e : Γ(traceCoker ω τ, V.1) ≃ₗ[Γ(Y, V.1)]
-      (dualizingModule F ⧸ Submodule.span Γ(Y, V.1) {dualizingModule.traceElement F}) :=
+    exact congrArg (Submodule.span Γ(Y, V.val) {·}) hsect
+  have e : Γ(traceCoker ω τ, V.val) ≃ₗ[Γ(Y, V.val)]
+      (dualizingModule F ⧸ Submodule.span Γ(Y, V.val) {dualizingModule.traceElement F}) :=
     (cokernelSectionsEquiv ω τ V).symm.trans
       (Submodule.Quotient.equiv _ _ (ω.localEquiv U V hVU F) hmap)
   rw [different_sections_eq_annihilator ω τ V, e.annihilator_eq]

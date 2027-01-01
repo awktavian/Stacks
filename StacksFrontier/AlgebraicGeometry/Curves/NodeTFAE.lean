@@ -65,12 +65,12 @@ three can be imported here, each importing this file.
   branches being unchanged (Tag 0C40); the separability of the residue fields of the
   normalization above `x` that the first two of those require is Tag 0C4A, carried to the
   normalization morphism by
-  `Stacks.Curves.isSeparableExtension_residueField_normalization_of_isNodalAlgebra`.  The
+  `Stacks.Curves.isTranscendentalSeparable_residueField_normalization_of_isNodalAlgebra`.  The
   converse implication holds as soon as `κ(x)/k` is separable
-  (`Stacks.Curves.isNodalAlgebra_stalk_of_isNode_of_isSeparableExtension`), so what is left of
+  (`Stacks.Curves.isNodalAlgebra_stalk_of_isNode_of_isTranscendentalSeparable`), so what is left of
   this equivalence is exactly the separability clause: over an algebraically closed field it
   holds automatically, and over an arbitrary field it is
-  `Stacks.Curves.isSeparableExtension_residueField_of_isNode`, by a base change to `k^{1/p}`
+  `Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`, by a base change to `k^{1/p}`
   rather than by the route the source takes.  The equivalence itself is therefore
   `Stacks.Curves.isNode_iff_isNodalAlgebra_stalk`.
 * `x` is a node exactly when `κ(x)/k` is separable, `𝒪_{X,x}` is reduced and the first Fitting
@@ -138,7 +138,7 @@ branches.
 The hypothesis `h₁₂` is the equivalence of conditions (1) and (2).  It is not proved in this
 file, but it is no longer an open input: its backward half is
 `Stacks.Curves.isNode_of_isNodalAlgebra_stalk` and its forward half holds as soon as `κ(x)/k`
-is separable, so `Stacks.Curves.isNode_tfae_of_isSeparableExtension_residueField` discharges
+is separable, so `Stacks.Curves.isNode_tfae_of_isTranscendentalSeparable_residueField` discharges
 `h₁₂` outright at a point with separable residue field.  Both live downstream of this file,
 which they import.  Everything else is supplied here — (1) is equivalent to (3) by
 `Stacks.Curves.isNode_iff_forall_isOrdinaryDoublePoint` and (2) to (6) by
@@ -166,7 +166,7 @@ theorem isNode_tfae_of_isNode_iff_isNodalAlgebra_stalk
        letI : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
        ∀ xbar : Y, p.base xbar = x → IsOrdinaryDoublePoint K Y xbar)
     let c₆ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             AlgebraicGeometry.numberOfGeometricBranches X x = 2
@@ -209,7 +209,7 @@ theorem isNode_tfae_of_isAlgClosed
        let q : Y ⟶ AlgebraicGeometry.Spec (.of K) := pullback.snd f g
        letI : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
        ∀ xbar : Y, p.base xbar = x → IsOrdinaryDoublePoint K Y xbar),
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             AlgebraicGeometry.numberOfGeometricBranches X x = 2] :=
@@ -262,15 +262,15 @@ theorem isNode_tfae_of_residual_equivalences
        letI : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
        ∀ xbar : Y, p.base xbar = x → IsOrdinaryDoublePoint K Y xbar)
     let c₄ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         IsReduced (X.presheaf.stalk x) ∧ fittingCondition
     let c₅ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
             (X.presheaf.stalk x) = 1 ∧
           fittingCondition
     let c₆ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             AlgebraicGeometry.numberOfGeometricBranches X x = 2

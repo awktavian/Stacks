@@ -54,6 +54,9 @@ the kernel of `𝒜|_T ⟶ (𝒜/ℱ𝒜)|_T` lies between `ℱ'𝒜|_T` and `�
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -73,7 +76,7 @@ variable {s : RelativeProjSituation.{u, u}}
 namespace GradedIdeal
 
 variable (J : s.GradedIdeal) (T : BigFppfOver s.site s.base s.containsBase)
-  (f : yoneda.obj T ⟶ s.space.1)
+  (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- A submodule of a piece of `𝒜|_T` lies in another if this holds on sections over every open. -/
 private theorem le_of_forall_mem_opens {n : ℤ}
@@ -135,45 +138,47 @@ instance : Nonempty (FiniteTypeDegreeSubmodule I d) :=
 
 /-- The supremum of two quasi-coherent submodules of finite type of `ℐ_d`. -/
 def sup (K₁ K₂ : FiniteTypeDegreeSubmodule I d) : FiniteTypeDegreeSubmodule I d :=
-  ⟨K₁.1 ⊔ K₂.1, (isQuasicoherentOnSite_isFiniteType_sup s.site s.base s.containsBase
-      (s.isQuasicoherent d) K₁.1 K₂.1 ⟨K₁.2.1, K₁.2.2.1⟩ ⟨K₂.2.1, K₂.2.2.1⟩).1,
+  ⟨K₁.val ⊔ K₂.val, (isQuasicoherentOnSite_isFiniteType_sup s.site s.base s.containsBase
+      (s.isQuasicoherent d) K₁.val K₂.val ⟨K₁.property.1, K₁.property.2.1⟩
+      ⟨K₂.property.1, K₂.property.2.1⟩).1,
     (isQuasicoherentOnSite_isFiniteType_sup s.site s.base s.containsBase
-      (s.isQuasicoherent d) K₁.1 K₂.1 ⟨K₁.2.1, K₁.2.2.1⟩ ⟨K₂.2.1, K₂.2.2.1⟩).2,
-    sup_le K₁.2.2.2 K₂.2.2.2⟩
+      (s.isQuasicoherent d) K₁.val K₂.val ⟨K₁.property.1, K₁.property.2.1⟩
+      ⟨K₂.property.1, K₂.property.2.1⟩).2,
+    sup_le K₁.property.2.2 K₂.property.2.2⟩
 
 /-- The first submodule lies in the supremum. -/
-theorem le_sup_left (K₁ K₂ : FiniteTypeDegreeSubmodule I d) : K₁.1 ≤ (sup K₁ K₂).1 :=
+theorem le_sup_left (K₁ K₂ : FiniteTypeDegreeSubmodule I d) : K₁.val ≤ (sup K₁ K₂).val :=
   _root_.le_sup_left
 
 /-- The second submodule lies in the supremum. -/
-theorem le_sup_right (K₁ K₂ : FiniteTypeDegreeSubmodule I d) : K₂.1 ≤ (sup K₁ K₂).1 :=
+theorem le_sup_right (K₁ K₂ : FiniteTypeDegreeSubmodule I d) : K₂.val ≤ (sup K₁ K₂).val :=
   _root_.le_sup_right
 
 /-- The kernel of `𝒜|_T ⟶ (𝒜/𝒦𝒜)|_T` in degree `d`, for `𝒦 ⊆ ℐ_d`. -/
-abbrev chartKernel (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+abbrev chartKernel (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
     (K : FiniteTypeDegreeSubmodule I d) :
     ((s.relativeProjPoints.algebra T f).piece d).Submodule :=
-  ((GradedIdeal.ofDegree s K.1 K.2.1).chartKernel T f).piece d
+  ((GradedIdeal.ofDegree s K.val K.property.1).chartKernel T f).piece d
 
 /-- The chart kernel in degree `d` is monotone in the finite type submodule `𝒦`. -/
 theorem chartKernel_mono (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) {K K' : FiniteTypeDegreeSubmodule I d} (h : K.1 ≤ K'.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) {K K' : FiniteTypeDegreeSubmodule I d} (h : K.val ≤ K'.val) :
     chartKernel T f K ≤ chartKernel T f K' :=
-  (GradedIdeal.ofDegree s K.1 K.2.1).chartKernel_mono T f
-    (ofDegree_piece_mono (F := K.1) (F' := K'.1) K.2.1 K'.2.1 h) d
+  (GradedIdeal.ofDegree s K.val K.property.1).chartKernel_mono T f
+    (ofDegree_piece_mono (F := K.val) (F' := K'.val) K.property.1 K'.property.1 h) d
 
 /-- The chart kernels in degree `d` form a directed family. -/
 theorem directed_chartKernel (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     Directed (· ≤ ·) (chartKernel (I := I) (d := d) T f) := fun K₁ K₂ =>
   ⟨sup K₁ K₂, chartKernel_mono T f (le_sup_left K₁ K₂), chartKernel_mono T f (le_sup_right K₁ K₂)⟩
 
 end FiniteTypeDegreeSubmodule
 
 variable (hZ : s.site.Contains (⊤_ Scheme.{u}))
-  (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.1)
-  (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase hZ s.space.1)
-  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+  (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.obj)
+  (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase hZ s.space.obj)
+  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
   (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
 
 include hXqc hXqs hf in
@@ -216,30 +221,33 @@ theorem exists_finiteType_le_chartKernel
     refine ⟨⟨fun W g => ∃ K : FiniteTypeDegreeSubmodule I d,
         ((s.relativeProjPoints.algebra T f).piece d).val.map g.op x ∈
           (FiniteTypeDegreeSubmodule.chartKernel T f K).obj (op W), ?_⟩, ?_, fun _ _ h => h⟩
+    -- the covering condition first, while the sieve's closure proof is still a metavariable:
+    -- `obtain` re-checks the goal, and that proof term is expensive to check
+    swap
+    · intro p hp
+      obtain ⟨_, ⟨W, hW, rfl⟩, hpW, hWV⟩ :=
+        ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).isBasis_affineOpens
+          |>.exists_subset_of_mem_open hp V.isOpen
+      refine ⟨W, homOfLE hWV, ?_, hpW⟩
+      have hyℱ := ℱ.map_mem (homOfLE hWV).op hx
+      exact exists_mem_chartKernel_of_isAffineOpen hZ hXqc hXqs T f hf I hW
+        ((I.mem_chartKernel_iff T f d W _).1 (_root_.SheafOfModules.Submodule.le_iff.1 hle _ hyℱ))
     · rintro W W' g ⟨K, hK⟩ h
       refine ⟨K, ?_⟩
       rw [op_comp, PresheafOfModules.map_comp_apply]
       exact (FiniteTypeDegreeSubmodule.chartKernel T f K).map_mem h.op hK
-    intro p hp
-    obtain ⟨_, ⟨W, hW, rfl⟩, hpW, hWV⟩ :=
-      ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).isBasis_affineOpens
-        |>.exists_subset_of_mem_open hp V.2
-    refine ⟨W, homOfLE hWV, ?_, hpW⟩
-    have hyℱ := ℱ.map_mem (homOfLE hWV).op hx
-    exact exists_mem_chartKernel_of_isAffineOpen hZ hXqc hXqs T f hf I hW
-      ((I.mem_chartKernel_iff T f d W _).1 (_root_.SheafOfModules.Submodule.le_iff.1 hle _ hyℱ))
   obtain ⟨K, hK⟩ := Stacks.SheafOfModules.exists_le_of_isFiniteType_of_compactSpace_scheme
     (FiniteTypeDegreeSubmodule.chartKernel T f) (FiniteTypeDegreeSubmodule.directed_chartKernel T f)
     ℱ hℱ hloc
-  exact ⟨K.1, K.2.1, K.2.2.1, K.2.2.2, hK⟩
+  exact ⟨K.val, K.property.1, K.property.2.1, K.property.2.2, hK⟩
 
 end Approximation
 
 section Main
 
 variable (hZ : s.site.Contains (⊤_ Scheme.{u}))
-  (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.1)
-  (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase hZ s.space.1)
+  (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.obj)
+  (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase hZ s.space.obj)
   (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom)
   {Z : AlgebraicSpaces s.site s.base s.containsBase} (i : Z ⟶ s.Proj)
   (hi : IsClosedImmersion s.site s.base s.containsBase i.hom)
@@ -252,7 +260,7 @@ quasi-compact and `i` is locally of finite presentation, there are `d > 0` and a
 `ℱ ⊆ 𝒜_d` of finite type with `Z = Proj_X(𝒜/ℱ𝒜)` over `Proj_X(𝒜)`. -/
 theorem exists_finiteType_iso_quotientProjHom_of_gradedIdeal
     (hfp : IsLocallyOfFinitePresentation s.site s.base s.containsBase i.hom) (I : s.GradedIdeal)
-    (hI : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1),
+    (hI : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj),
       IsEtale s.site s.base s.containsBase f → ∀ (n : ℤ)
       (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
       (a : Γ((s.relativeProjPoints.algebra T f).piece n, W)),
@@ -266,13 +274,15 @@ theorem exists_finiteType_iso_quotientProjHom_of_gradedIdeal
         ∃ e : Z ≅ (GradedIdeal.ofDegree s F hF).quotientSituation.Proj,
           e.hom ≫ (GradedIdeal.ofDegree s F hF).quotientProjHom = i := by
   obtain ⟨T, f, hTaff, hfS, hf⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover _ _ _ _ s.space.2).1 hXqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover _ _ _ _ s.space.property).1 hXqc
   have hfE := (isEtale_iff_presheaf_of_yoneda _ _ _ f).1 hf
   have := quasiCompact_relativeProj_toBase hπ T f
   have := hTaff
-  set A := s.relativeProjPoints.algebra T f
-  set D := Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra A
-  obtain ⟨d, hd, ℱ, -, hft, hle, hcut⟩ := exists_finiteType_ker_eq_ker_projQuotientHom A D
+  -- the algebra and its twist datum spelled as in `hI`, not by `set` variables: `hleI` meets
+  -- both spellings under a membership, which the kernel compares by unfolding
+  obtain ⟨d, hd, ℱ, -, hft, hle, hcut⟩ := exists_finiteType_ker_eq_ker_projQuotientHom
+    (s.relativeProjPoints.algebra T f)
+    (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra _)
     (chartClosedSubscheme i hi T f)
     (locallyOfFinitePresentation_chartClosedSubscheme i hi hfp T f hfE)
   have hleI : ℱ ≤ (I.chartKernel T f).piece (d : ℤ) := by
@@ -283,7 +293,9 @@ theorem exists_finiteType_iso_quotientProjHom_of_gradedIdeal
   refine ⟨d, hd, F, hF, hFf, ?_⟩
   set J := GradedIdeal.ofDegree s F hF
   have hJI : ∀ n, J.piece n ≤ I.piece n := fun n => Ideal.ofDegree_le F s.mul_comm I.toIdeal hFI n
-  have hsub : ∀ n : ℤ, (J.chartKernel T f).piece n ≤ (twistKerGradedIdeal A D
+  have hsub : ∀ n : ℤ, (J.chartKernel T f).piece n ≤ (twistKerGradedIdeal
+      (s.relativeProjPoints.algebra T f)
+      (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra _)
       (chartClosedSubscheme i hi T f)).piece n := by
     intro n
     refine (J.chartKernel_mono T f hJI n).trans ?_

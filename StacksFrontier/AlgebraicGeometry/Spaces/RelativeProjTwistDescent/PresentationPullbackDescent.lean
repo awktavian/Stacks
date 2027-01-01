@@ -127,7 +127,7 @@ variable (B S hS)
 composite `Q`**: both sides end at `Q^*ℳ`, so rewriting with it never changes a type. -/
 @[reassoc]
 theorem modulePullbackCompHom_assoc_transport {V W W' X : AlgebraicSpaces B S hS} (f : V ⟶ W)
-    (g : W ⟶ W') (k : W' ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2) {Q : V ⟶ X}
+    (g : W ⟶ W') (k : W' ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property) {Q : V ⟶ X}
     (e : (f ≫ g) ≫ k = Q) (e' : f ≫ g ≫ k = Q) :
     modulePullbackCompHom B S hS f g ((modulePullback B S hS k).obj M) ≫
         modulePullbackCompHom B S hS (f ≫ g) k M ≫ pullbackTransport M e =
@@ -145,7 +145,7 @@ theorem modulePullbackCompHom_assoc_transport {V W W' X : AlgebraicSpaces B S hS
 is the comparison along `y ≫ f` followed by a transport. -/
 @[reassoc]
 theorem modulePullback_map_pullbackTransport_comp_compHom {V W X : AlgebraicSpaces B S hS}
-    (y : V ⟶ W) {f g : W ⟶ X} (e : f = g) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (y : V ⟶ W) {f g : W ⟶ X} (e : f = g) (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS y).map (pullbackTransport M e) ≫ modulePullbackCompHom B S hS y g M =
       modulePullbackCompHom B S hS y f M ≫ pullbackTransport M (congrArg (y ≫ ·) e) := by
   subst e
@@ -155,7 +155,7 @@ theorem modulePullback_map_pullbackTransport_comp_compHom {V W X : AlgebraicSpac
 `b ≫ π`, is the comparison along `a ≫ π` followed by a transport. -/
 @[reassoc]
 theorem pullbackTransport_comp_compHom {V W X : AlgebraicSpaces B S hS} (π : W ⟶ X)
-    {a b : V ⟶ W} (e : a = b) (M : Modules.{u, u} B S hS X.1 X.2) :
+    {a b : V ⟶ W} (e : a = b) (M : Modules.{u, u} B S hS X.obj X.property) :
     pullbackTransport ((modulePullback B S hS π).obj M) e ≫ modulePullbackCompHom B S hS b π M =
       modulePullbackCompHom B S hS a π M ≫ pullbackTransport M (congrArg (· ≫ π) e) := by
   subst e
@@ -165,7 +165,7 @@ theorem pullbackTransport_comp_compHom {V W X : AlgebraicSpaces B S hS} (π : W 
 target followed by the unflattened morphism. -/
 @[reassoc]
 theorem modulePullbackUnflatten_comp_compHom {V W X : AlgebraicSpaces B S hS} (t s : V ⟶ W)
-    (φ : W ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2)
+    (φ : W ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property)
     (x : (modulePullback B S hS (t ≫ φ)).obj M ⟶ (modulePullback B S hS (s ≫ φ)).obj M) :
     modulePullbackUnflatten φ x ≫ modulePullbackCompHom B S hS s φ M =
       modulePullbackCompHom B S hS t φ M ≫ x := by
@@ -175,7 +175,7 @@ theorem modulePullbackUnflatten_comp_compHom {V W X : AlgebraicSpaces B S hS} (t
 /-- Reindexing, through `AlgebraicGeometry.Space.modulePullbackCompHom` and
 `AlgebraicGeometry.Space.modulePullbackCompInv`. -/
 theorem modulePullbackReindex_eq_compHom {V W X : AlgebraicSpaces B S hS} (f : V ⟶ W)
-    {a b : W ⟶ X} {M : Modules.{u, u} B S hS X.1 X.2}
+    {a b : W ⟶ X} {M : Modules.{u, u} B S hS X.obj X.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M) :
     modulePullbackReindex f α =
       modulePullbackCompInv B S hS f a M ≫ (modulePullback B S hS f).map α ≫
@@ -185,7 +185,8 @@ theorem modulePullbackReindex_eq_compHom {V W X : AlgebraicSpaces B S hS} (f : V
 /-- Three transports in a row are one transport. -/
 @[reassoc]
 theorem pullbackTransport_comp_comp_eq {T X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) {a b c d : T ⟶ X} (e₁ : a = b) (e₂ : b = c) (e₃ : c = d)
+    (F : Modules.{u, u} B S hS X.obj X.property) {a b c d : T ⟶ X} (e₁ : a = b) (e₂ : b =
+        c) (e₃ : c = d)
     (e : a = d) :
     pullbackTransport F e₁ ≫ pullbackTransport F e₂ ≫ pullbackTransport F e₃ =
       pullbackTransport F e := by
@@ -195,7 +196,7 @@ theorem pullbackTransport_comp_comp_eq {T X : AlgebraicSpaces B S hS}
 /-- Two pairs of transports with the same endpoints agree. -/
 @[reassoc]
 theorem pullbackTransport_comp_eq_comp {T X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) {a b b' c : T ⟶ X} (e₁ : a = b) (e₂ : b = c)
+    (F : Modules.{u, u} B S hS X.obj X.property) {a b b' c : T ⟶ X} (e₁ : a = b) (e₂ : b = c)
     (e₃ : a = b') (e₄ : b' = c) :
     pullbackTransport F e₁ ≫ pullbackTransport F e₂ =
       pullbackTransport F e₃ ≫ pullbackTransport F e₄ := by
@@ -205,7 +206,7 @@ theorem pullbackTransport_comp_eq_comp {T X : AlgebraicSpaces B S hS}
 /-- Flattening, through `AlgebraicGeometry.Space.modulePullbackCompHom` and
 `AlgebraicGeometry.Space.modulePullbackCompInv`. -/
 theorem modulePullbackFlatten_eq_compHom {V W X : AlgebraicSpaces B S hS} (f : W ⟶ X)
-    {a b : V ⟶ W} {M : Modules.{u, u} B S hS X.1 X.2}
+    {a b : V ⟶ W} {M : Modules.{u, u} B S hS X.obj X.property}
     (α : (modulePullback B S hS a).obj ((modulePullback B S hS f).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS f).obj M)) :
     modulePullbackFlatten f α =
@@ -217,7 +218,7 @@ unflattened transport of `π^*ℳ` along `t ≫ φ = s ≫ φ`, followed by the 
 and `s ≫ φ`, is the comparisons along `t` and `t ≫ φ`, for `Q = (t ≫ φ) ≫ π = (s ≫ φ) ≫ π`. -/
 theorem modulePullbackUnflatten_pullbackTransport_comp_compHom {V W P X : AlgebraicSpaces B S hS}
     (t s : V ⟶ W) (φ : W ⟶ P) (hφ : t ≫ φ = s ≫ φ) (π : P ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) {Q : V ⟶ X} (ht : (t ≫ φ) ≫ π = Q)
+    (M : Modules.{u, u} B S hS X.obj X.property) {Q : V ⟶ X} (ht : (t ≫ φ) ≫ π = Q)
     (hs : (s ≫ φ) ≫ π = Q) :
     modulePullbackUnflatten φ (pullbackTransport ((modulePullback B S hS π).obj M) hφ) ≫
         modulePullbackCompHom B S hS s φ ((modulePullback B S hS π).obj M) ≫
@@ -240,14 +241,14 @@ variable {U'' R'' U R : AlgebraicSpaces B S hS} {a b : R'' ⟶ U''} {p q : R ⟶
 
 /-- The reindexing of a transition morphism `α : p^*ℱ ⟶ q^*ℱ` along `Z : R'' ⟶ R`, read between
 the two squares `a ≫ Y = Z ≫ p` and `Z ≫ q = b ≫ Y`. -/
-def pairReindexTransport (F : Modules.{u, u} B S hS U.1 U.2)
+def pairReindexTransport (F : Modules.{u, u} B S hS U.obj U.property)
     (α : (modulePullback B S hS p).obj F ⟶ (modulePullback B S hS q).obj F) :
     (modulePullback B S hS (a ≫ Y)).obj F ⟶ (modulePullback B S hS (b ≫ Y)).obj F :=
   comp₃ (pullbackTransport F hta) (modulePullbackReindex Z α) (pullbackTransport F hsb)
 
 /-- `pairReindexTransport` is the threefold composite of the transports along `hta` and `hsb`
 with the reindexing of `α` along `Z`. -/
-theorem pairReindexTransport_eq (F : Modules.{u, u} B S hS U.1 U.2)
+theorem pairReindexTransport_eq (F : Modules.{u, u} B S hS U.obj U.property)
     (α : (modulePullback B S hS p).obj F ⟶ (modulePullback B S hS q).obj F) :
     pairReindexTransport Y Z hta hsb F α =
       comp₃ (pullbackTransport F hta) (modulePullbackReindex Z α) (pullbackTransport F hsb) :=
@@ -255,7 +256,7 @@ theorem pairReindexTransport_eq (F : Modules.{u, u} B S hS U.1 U.2)
 
 /-- `pairReindexTransport` is the composite of the transport along `hta`, the reindexing of `α`
 along `Z`, and the transport along `hsb`. -/
-theorem pairReindexTransport_eq_comp (F : Modules.{u, u} B S hS U.1 U.2)
+theorem pairReindexTransport_eq_comp (F : Modules.{u, u} B S hS U.obj U.property)
     (α : (modulePullback B S hS p).obj F ⟶ (modulePullback B S hS q).obj F) :
     pairReindexTransport Y Z hta hsb F α =
       pullbackTransport F hta ≫ modulePullbackReindex Z α ≫ pullbackTransport F hsb :=
@@ -266,21 +267,21 @@ theorem pairReindexTransport_eq_comp (F : Modules.{u, u} B S hS U.1 U.2)
 along `Z`, read between the two squares and unflattened along `Y`, a morphism
 `a^*(Y^*ℱ) ⟶ b^*(Y^*ℱ)`.  For a morphism of groupoids this is the transition morphism of the
 inverse image (`AlgebraicGeometry.Space.groupoidModulePullbackTransition`). -/
-def pairTransition (F : Modules.{u, u} B S hS U.1 U.2)
+def pairTransition (F : Modules.{u, u} B S hS U.obj U.property)
     (α : (modulePullback B S hS p).obj F ⟶ (modulePullback B S hS q).obj F) :
     (modulePullback B S hS a).obj ((modulePullback B S hS Y).obj F) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS Y).obj F) :=
   modulePullbackUnflatten Y (a := a) (b := b) (M := F) (pairReindexTransport Y Z hta hsb F α)
 
 /-- `pairTransition` is the unflattening along `Y` of `pairReindexTransport`. -/
-theorem pairTransition_eq (F : Modules.{u, u} B S hS U.1 U.2)
+theorem pairTransition_eq (F : Modules.{u, u} B S hS U.obj U.property)
     (α : (modulePullback B S hS p).obj F ⟶ (modulePullback B S hS q).obj F) :
     pairTransition Y Z hta hsb F α =
       modulePullbackUnflatten Y (a := a) (b := b) (M := F) (pairReindexTransport Y Z hta hsb F α) :=
   rfl
 
 /-- **The pulled-back transition morphism is natural in the module.** -/
-theorem pairTransition_naturality {F N : Modules.{u, u} B S hS U.1 U.2}
+theorem pairTransition_naturality {F N : Modules.{u, u} B S hS U.obj U.property}
     (α : (modulePullback B S hS p).obj F ⟶ (modulePullback B S hS q).obj F)
     (β : (modulePullback B S hS p).obj N ⟶ (modulePullback B S hS q).obj N) (φ : F ⟶ N)
     (hφ : α ≫ (modulePullback B S hS q).map φ = (modulePullback B S hS p).map φ ≫ β) :
@@ -300,7 +301,7 @@ theorem pairTransition_naturality {F N : Modules.{u, u} B S hS U.1 U.2}
 along `b` and `b ≫ Y`, it is the comparison along `a` followed by the reindexing of `α` read
 between the two squares. -/
 @[reassoc]
-theorem pairTransition_comp_compHom (F : Modules.{u, u} B S hS U.1 U.2)
+theorem pairTransition_comp_compHom (F : Modules.{u, u} B S hS U.obj U.property)
     (α : (modulePullback B S hS p).obj F ⟶ (modulePullback B S hS q).obj F) :
     pairTransition Y Z hta hsb F α ≫ modulePullbackCompHom B S hS b Y F =
       modulePullbackCompHom B S hS a Y F ≫ pullbackTransport F hta ≫
@@ -315,11 +316,11 @@ reindexing of `α` along `Z` is read, through transports to `zT = Z ≫ p` and `
 morphisms `c₃`, as a morphism `As`, and the readings at `zT`, `zS` and at `kT = a ≫ Y`,
 `kS = b ≫ Y` are compatible along `kT = zT` and `zS = kS`, then the pulled-back transition,
 read at `kS`, is the reading at `kT` followed by `Aet ≫ As ≫ Aes`. -/
-theorem pairTransition_comp_of_readings (F : Modules.{u, u} B S hS U.1 U.2)
+theorem pairTransition_comp_of_readings (F : Modules.{u, u} B S hS U.obj U.property)
     (α : (modulePullback B S hS p).obj F ⟶ (modulePullback B S hS q).obj F)
     {kT kS zT zS : R'' ⟶ U} (eT : a ≫ Y = kT) (eS : b ≫ Y = kS) (fT : Z ≫ p = zT)
     (fS : Z ≫ q = zS) (gT : kT = zT) (gS : zS = kS)
-    {NkT NkS NzT NzS : Modules.{u, u} B S hS R''.1 R''.2}
+    {NkT NkS NzT NzS : Modules.{u, u} B S hS R''.obj R''.property}
     (c₃kT : (modulePullback B S hS kT).obj F ⟶ NkT) (c₃kS : (modulePullback B S hS kS).obj F ⟶ NkS)
     (c₃zT : (modulePullback B S hS zT).obj F ⟶ NzT) (c₃zS : (modulePullback B S hS zS).obj F ⟶ NzS)
     (c₃zSinv : NzS ⟶ (modulePullback B S hS zS).obj F) (As : NzT ⟶ NzS) (Aes : NzS ⟶ NkS)
@@ -345,7 +346,7 @@ end Pair
 section Square
 
 variable {V U'' U X'' X : AlgebraicSpaces B S hS} (c'' : U'' ⟶ X'') (c : U ⟶ X) (h : X'' ⟶ X)
-  (Y : U'' ⟶ U) (hY : c'' ≫ h = Y ≫ c) (T : Modules.{u, u} B S hS X.1 X.2)
+  (Y : U'' ⟶ U) (hY : c'' ≫ h = Y ≫ c) (T : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The identification `c''^*(h^*𝒯) ≅ Y^*(c^*𝒯)` along a commutative square
 `c'' ≫ h = Y ≫ c`**: the comparisons of Stacks 03LU and the transport along the square. -/
@@ -462,7 +463,7 @@ variable {A : AlgebraicSpaces B S hS} {G G'' : GroupoidInAlgebraicSpaces B S hS 
   (hc'' : G''.target ≫ c'' = G''.source ≫ c'') (hc : G.target ≫ c = G.source ≫ c)
   (Y : G''.objects ⟶ G.objects) (Z : G''.arrows ⟶ G.arrows) (hY : c'' ≫ h = Y ≫ c)
   (hta : G''.target ≫ Y = Z ≫ G.target) (hsb : Z ≫ G.source = G''.source ≫ Y)
-  (T : Modules.{u, u} B S hS X.1 X.2)
+  (T : Modules.{u, u} B S hS X.obj X.property)
 
 /-- The reindexing along `Z` of the canonical transition of `c^*𝒯`, read to a common composite,
 is a transport. -/
@@ -540,8 +541,8 @@ theorem transitionCommutes_pullbackSquareHom :
 
 /-- `AlgebraicGeometry.Space.transitionCommutes_pullbackSquareHom`, followed by a further
 compatibility. -/
-theorem transitionCommutes_pullbackSquareHom_comp {N : Modules.{u, u} B S hS G''.objects.1
-    G''.objects.2}
+theorem transitionCommutes_pullbackSquareHom_comp {N : Modules.{u, u} B S hS G''.objects.obj
+    G''.objects.property}
     (β : (modulePullback B S hS G''.target).obj N ⟶ (modulePullback B S hS G''.source).obj N)
     (g : (modulePullback B S hS Y).obj ((modulePullback B S hS c).obj T) ⟶ N)
     (hg : TransitionCommutes B S hS (U := G''.objects) (V := G''.arrows) (a := G''.target)
@@ -564,8 +565,8 @@ variable (B S hS)
 /-- The contraction of the inverse images along two represented morphisms, at a module, is the
 comparison of Stacks 03LU followed by the transport to the represented composite. -/
 theorem representedModulePullbackCompIso_app_hom_eq {W V U : BigFppfOver B S hS} (h : W ⟶ V)
-    (g : V ⟶ U) (F : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).1
-      (representedAlgebraicSpace B S hS U).2) :
+    (g : V ⟶ U) (F : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).obj
+      (representedAlgebraicSpace B S hS U).property) :
     ((representedModulePullbackCompIso B S hS h g).app F).hom =
       modulePullbackCompHom B S hS (representedSpaceMap B S hS h) (representedSpaceMap B S hS g)
           F ≫ pullbackTransport F (representedSpaceMap_comp B S hS h g) := by

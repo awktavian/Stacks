@@ -34,9 +34,6 @@ It then records that the comparison is an isomorphism exactly when the derived c
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.RingedSpace (pullbackFunctor)

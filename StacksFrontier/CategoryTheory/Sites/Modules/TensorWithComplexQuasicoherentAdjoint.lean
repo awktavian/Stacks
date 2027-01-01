@@ -52,6 +52,9 @@ dévissage consumes are theorems.
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1), the closure properties.
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

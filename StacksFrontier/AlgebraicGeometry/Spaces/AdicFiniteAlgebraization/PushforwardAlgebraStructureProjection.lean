@@ -40,7 +40,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 
 /-- On sections, the structure map of the direct-image algebra is the structure map of `f`. -/
 theorem pushforwardAlgebra_algebraMap_eq_structureSharp_app (f : Y ⟶ X)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (r : (structureSheaf B S hS X.1 X.2).obj.obj U) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r : (structureSheaf B S hS X.obj X.property).obj.obj U) :
     (pushforwardAlgebra B S hS (Over.mk f)).algebraMap U r =
       (structureSharp B S hS f).hom.app U r :=
   congrArg (fun φ => (φ.hom.app U).hom r) (forgetCommRingSheaf_map_fSharp B S hS f)
@@ -54,7 +54,7 @@ theorem ker_unitToUnderlyingModule_pushforwardAlgebra (f : Y ⟶ X) :
   ext a
   refine (SheafOfModules.Submodule.mem_ker
     (AlgebraSheaf.unitToUnderlyingModule (pushforwardAlgebra B S hS (Over.mk f))) U a).trans ?_
-  show (pushforwardAlgebra B S hS (Over.mk f)).algebraMap U a = 0 ↔ _
+  change (pushforwardAlgebra B S hS (Over.mk f)).algebraMap U a = 0 ↔ _
   have h := pushforwardAlgebra_algebraMap_eq_structureSharp_app B S hS f U a
   exact ⟨fun ha => RingHom.mem_ker.2 (h.symm.trans ha), fun ha => h.trans (RingHom.mem_ker.1 ha)⟩
 
@@ -62,12 +62,12 @@ theorem ker_unitToUnderlyingModule_pushforwardAlgebra (f : Y ⟶ X) :
 theorem epi_unitToUnderlyingModule_pushforwardAlgebra (f : Y ⟶ X)
     (hf : IsClosedImmersion B S hS f.hom) :
     Epi (AlgebraSheaf.unitToUnderlyingModule (pushforwardAlgebra B S hS (Over.mk f))) := by
-  have h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+  have h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (structureSharp B S hS f).hom :=
     isLocallySurjective_structureSharp B S hS f hf
   rw [Presheaf.isLocallySurjective_iff_whisker_forget] at h
   refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} s ↦ ?_⟩
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_ (h.imageSieve_mem s)
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ (h.imageSieve_mem s)
   rintro V g ⟨t, ht⟩
   exact ⟨t, (pushforwardAlgebra_algebraMap_eq_structureSharp_app B S hS f _ t).trans ht⟩
 

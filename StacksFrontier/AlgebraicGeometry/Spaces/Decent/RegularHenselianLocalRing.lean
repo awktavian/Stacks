@@ -61,20 +61,20 @@ theorem isRegularAt_iff_isRegularLocalRing_henselianLocalRing
   have hENoeth : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj E.scheme) :=
     (exists_atlas_iff_forall_etale B S hS X
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) hX).mp hN E.scheme E.toSpace hEetale
-  let : IsLocallyNoetherian E.scheme.left.1 := hENoeth
+  let : IsLocallyNoetherian E.scheme.left.obj := hENoeth
   let : IsLocalRing (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)) :=
     henselianLocalRing_isLocalRing B S hS X hX x hDecent
   let := stalkAlgebra B S hS X hX x hDecent E
   let := henselianLocalRing_isHenselization B S hS X hX x hDecent E
   have hiff := StacksDraft.isRegularLocalRing_iff_of_isHenselization
-    (R := E.scheme.left.1.presheaf.stalk E.point)
+    (R := E.scheme.left.obj.presheaf.stalk E.point)
     (H := (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)))
   let p : FieldValuedPoint B S hS (yoneda.obj E.scheme) :=
-    ⟨E.scheme.left.1.residueField E.point, E.residueField_contained,
-      E.scheme.left.1.fromSpecResidueField E.point ≫ E.scheme.hom.1,
+    ⟨E.scheme.left.obj.residueField E.point, E.residueField_contained,
+      E.scheme.left.obj.fromSpecResidueField E.point ≫ E.scheme.hom.hom,
       residueFieldMap B S hS E.scheme E.point E.residueField_contained⟩
   have hp : schemePoint B S hS E.scheme p = E.point :=
-    E.scheme.left.1.fromSpecResidueField_apply E.point _
+    E.scheme.left.obj.fromSpecResidueField_apply E.point _
   rw [← hiff]
   constructor
   · intro h

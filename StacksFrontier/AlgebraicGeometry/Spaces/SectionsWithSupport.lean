@@ -72,10 +72,14 @@ image of Stacks 04K2. At the wider universe `max (u + 1) v` of
 `AlgebraicGeometry.Space.smallEtalePushforward_isRightAdjoint_abelian` the inverse image is only
 available as `Classical.choice` of a `Nonempty`, which is why that universe is not used.
 
-Only the subsheaf construction carries a tag. Stacks 0A4L also introduces the sections with
-support `Γ_Z(X, -)`, its right derived functor, the higher cohomology with support, the derived
-functor `R H_Z` and the spectral sequence relating them; none of those is defined here, so the
-tag is carried with a note naming the single entity that is.
+Stacks 0A4L also introduces the sections with support `Γ_Z(X, -)`, its right derived functor,
+the cohomology with support, the derived functor `R 𝓗_Z` and the spectral sequence relating them;
+those are in `StacksFrontier/AlgebraicGeometry/Spaces/GlobalSectionsWithSupport.lean`,
+`StacksFrontier/AlgebraicGeometry/Spaces/SectionsWithSupportLeftExact.lean`,
+`StacksFrontier/AlgebraicGeometry/Spaces/DerivedSectionsWithSupportEquivalence.lean`,
+`StacksFrontier/AlgebraicGeometry/Spaces/CohomologyWithSupportTriangle.lean` and
+`StacksFrontier/AlgebraicGeometry/Spaces/CohomologyWithSupportSpectralSequence.lean`, each carrying
+the tag with a note naming the part of the section it formalizes.
 
 ## References
 
@@ -179,7 +183,7 @@ the restriction criterion applies to the identity. -/
 theorem eq_zero_of_supportOfSection_eq_empty (U : SmallEtale B S hS X)
     (σ : F.obj.obj (op U)) (hσ : supportOfSection B S hS X F U σ = ∅) : σ = 0 := by
   have htop : ∀ y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj U)),
-      y ∈ (largestOpenZeroLocus B S hS X F U σ).1 := by
+      y ∈ (largestOpenZeroLocus B S hS X F U σ).carrier := by
     intro y
     by_contra hy
     exact (Set.eq_empty_iff_forall_notMem.1 hσ y) hy
@@ -238,17 +242,17 @@ def sectionsWithSupportPresheaf (T : Set (points B S hS X))
     (SmallEtale B S hS X)ᵒᵖ ⥤ AddCommGrpCat.{v} where
   obj U := AddCommGrpCat.of (sectionsWithSupportSubgroup B S hS X T F U.unop)
   map {U V} g := AddCommGrpCat.ofHom
-    { toFun := fun σ ↦ ⟨F.obj.map g σ.1, sectionSupportedOn_restrict g.unop σ.1 σ.2⟩
+    { toFun := fun σ ↦ ⟨F.obj.map g σ.val, sectionSupportedOn_restrict g.unop σ.val σ.property⟩
       map_zero' := by ext; exact map_zero _
       map_add' := fun σ τ ↦ by ext; exact map_add _ _ _ }
   map_id U := by
     ext σ
-    change (F.obj.map (𝟙 U)) σ.1 = σ.1
-    exact congrArg (fun k ↦ k σ.1) (F.obj.map_id U)
+    change (F.obj.map (𝟙 U)) σ.val = σ.val
+    exact congrArg (fun k ↦ k σ.val) (F.obj.map_id U)
   map_comp {U V W} g h := by
     ext σ
-    change (F.obj.map (g ≫ h)) σ.1 = (F.obj.map h) ((F.obj.map g) σ.1)
-    exact congrArg (fun k ↦ k σ.1) (F.obj.map_comp g h)
+    change (F.obj.map (g ≫ h)) σ.val = (F.obj.map h) ((F.obj.map g) σ.val)
+    exact congrArg (fun k ↦ k σ.val) (F.obj.map_comp g h)
 
 /-- The inclusion of the presheaf of sections supported on `T` into the ambient sheaf. -/
 def sectionsWithSupportPresheafInclusion (T : Set (points B S hS X))
@@ -265,8 +269,8 @@ def sectionsWithSupportUnderlyingIso (T : Set (points B S hS X))
       (sectionsWithSupportSubfunctor B S hS X T F).toFunctor :=
   NatIso.ofComponents
     (fun _ ↦ Equiv.toIso
-      { toFun := fun σ ↦ ⟨σ.1, σ.2⟩
-        invFun := fun σ ↦ ⟨σ.1, σ.2⟩
+      { toFun := fun σ ↦ ⟨σ.val, σ.property⟩
+        invFun := fun σ ↦ ⟨σ.val, σ.property⟩
         left_inv := fun _ ↦ Subtype.ext rfl
         right_inv := fun _ ↦ Subtype.ext rfl })
     fun _ ↦ by ext σ; rfl
@@ -326,11 +330,11 @@ theorem supportOfSection_sectionsWithSupportSheaf_subset (T : Set (points B S hS
     (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v}) (U : SmallEtale B S hS X)
     (σ : (sectionsWithSupportSheaf B S hS X T F).obj.obj (op U)) :
     supportOfSection B S hS X (sectionsWithSupportSheaf B S hS X T F) U σ ⊆
-      supportOfSection B S hS X F U σ.1 :=
+      supportOfSection B S hS X F U σ.val :=
   Set.compl_subset_compl.2 <|
     largestOpenZeroLocus_maximal B S hS X (sectionsWithSupportSheaf B S hS X T F) U σ _
       fun V f hf ↦ Subtype.ext
-        ((largestOpenZeroLocus_restrict_iff B S hS X F U σ.1 V f).2 hf)
+        ((largestOpenZeroLocus_restrict_iff B S hS X F U σ.val V f).2 hf)
 
 /-- Every section of the subsheaf of sections with support on `T` is, as a section of that
 subsheaf, again supported on `T`. -/
@@ -338,7 +342,7 @@ theorem sectionSupportedOn_sectionsWithSupportSheaf (T : Set (points B S hS X))
     (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v}) (U : SmallEtale B S hS X)
     (σ : (sectionsWithSupportSheaf B S hS X T F).obj.obj (op U)) :
     SectionSupportedOn B S hS X T (sectionsWithSupportSheaf B S hS X T F) U σ :=
-  fun _ hx ↦ σ.2 (supportOfSection_sectionsWithSupportSheaf_subset B S hS X T F U σ hx)
+  fun _ hx ↦ σ.property (supportOfSection_sectionsWithSupportSheaf_subset B S hS X T F U σ hx)
 
 /-! ### Sections with support as a functor -/
 
@@ -348,13 +352,13 @@ def sectionsWithSupportMap (T : Set (points B S hS X))
     {F G : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v}} (φ : F ⟶ G) :
     sectionsWithSupportSheaf B S hS X T F ⟶ sectionsWithSupportSheaf B S hS X T G :=
   ⟨{ app := fun U ↦ AddCommGrpCat.ofHom
-       { toFun := fun σ ↦ ⟨φ.hom.app U σ.1, sectionSupportedOn_map φ σ.1 σ.2⟩
+       { toFun := fun σ ↦ ⟨φ.hom.app U σ.val, sectionSupportedOn_map φ σ.val σ.property⟩
          map_zero' := by ext; exact map_zero _
          map_add' := fun σ τ ↦ by ext; exact map_add _ _ _ }
      naturality := fun {U V} g ↦ by
        ext σ
        refine Subtype.ext ?_
-       exact congrArg (fun k ↦ (ConcreteCategory.hom k) σ.1) (φ.hom.naturality g) }⟩
+       exact congrArg (fun k ↦ (ConcreteCategory.hom k) σ.val) (φ.hom.naturality g) }⟩
 
 /-- **Stacks 0A4L.** Sections with support on a fixed set of points, as an endofunctor of the
 abelian sheaves on the small étale site of `X`. -/
@@ -411,11 +415,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 underlying morphism: restriction along base change of étale scheme charts. -/
 abbrev smallEtaleAbelianPushforward (i : Z ⟶ X)
     (hr : yoneda.relativelyRepresentable i.hom) :
-    Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{v} ⥤
-      Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{v} :=
+    Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{v} ⥤
+      Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{v} :=
   letI := (smallBaseChange_isMorphismOfSites B S hS i hr).toIsContinuous
   (smallBaseChange B S hS i hr).sheafPushforwardContinuous AddCommGrpCat.{v}
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)
 
 /-- The direct image of abelian sheaves on small étale sites is additive: it is restriction
 along a functor, so it is computed on sections. -/
@@ -430,9 +434,9 @@ instance smallEtaleAbelianPushforward_additive (i : Z ⟶ X)
 /-- The sections with support in the point set of a closed immersion `i : Z ⟶ X`: the sheaf
 `H_Z(F)` of Stacks 0A4L, as a subsheaf of `F` on the small étale site of `X`. -/
 abbrev closedSectionsWithSupport (i : Z ⟶ X) :
-    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{v} ⥤
-      Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{v} :=
-  sectionsWithSupport.{v} B S hS X.1 (Set.range (pointsMap B S hS Z.1 i.hom))
+    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{v} ⥤
+      Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{v} :=
+  sectionsWithSupport.{v} B S hS X.obj (Set.range (pointsMap B S hS Z.obj i.hom))
 
 /-- **Every section of a direct image along a closed immersion `i : Z ⟶ X` has support in the
 point set of `i`.**
@@ -444,32 +448,32 @@ an open neighbourhood in the chart which misses it; the base change of that neig
 therefore in the largest open zero locus of the section. -/
 theorem sectionSupportedOn_smallEtaleAbelianPushforward (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{v})
-    (U : SmallEtale B S hS X.1)
+    (G : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{v})
+    (U : SmallEtale B S hS X.obj)
     (σ : ((smallEtaleAbelianPushforward.{v} B S hS i hi.rep).obj G).obj.obj (op U)) :
-    SectionSupportedOn B S hS X.1 (Set.range (pointsMap B S hS Z.1 i.hom))
+    SectionSupportedOn B S hS X.obj (Set.range (pointsMap B S hS Z.obj i.hom))
       ((smallEtaleAbelianPushforward.{v} B S hS i hi.rep).obj G) U σ := by
-  have hTclosed : IsClosed (Set.range (pointsMap B S hS Z.1 i.hom)) :=
+  have hTclosed : IsClosed (Set.range (pointsMap B S hS Z.obj i.hom)) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property i.hom hi
   -- The complement of the preimage of `|Z|` is an open on which `σ` vanishes.
   have hopen : IsOpen (pointsMap B S hS _ U.obj.hom ⁻¹'
-      (Set.range (pointsMap B S hS Z.1 i.hom))ᶜ) :=
+      (Set.range (pointsMap B S hS Z.obj i.hom))ᶜ) :=
     (continuous_pointsMap B S hS U.obj.hom).isOpen_preimage _ hTclosed.isOpen_compl
-  have hmax := largestOpenZeroLocus_maximal B S hS X.1
+  have hmax := largestOpenZeroLocus_maximal B S hS X.obj
     ((smallEtaleAbelianPushforward.{v} B S hS i hi.rep).obj G) U σ ⟨_, hopen⟩ ?_
   · intro x hx
     by_contra hnot
     exact hx (hmax hnot)
   -- A chart of `X` whose points all miss `|Z|` base-changes to a chart of `Z` with no points.
   intro V f hf
-  have hVT : ∀ y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)),
-      pointsMap B S hS _ V.obj.hom y ∉ Set.range (pointsMap B S hS Z.1 i.hom) :=
+  have hVT : ∀ y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)),
+      pointsMap B S hS _ V.obj.hom y ∉ Set.range (pointsMap B S hS Z.obj i.hom) :=
     fun y ↦ mt (pointsMap_hom_mem_iff f y).1 (hf y)
   refine eq_zero_of_isEmpty_points (F := G) ((smallBaseChange B S hS i hi.rep).obj V) ?_ _
   refine ⟨fun p ↦ ?_⟩
   refine hVT (pointsMap B S hS _ (yoneda.map (hi.rep.snd V.obj.hom)) p)
     ⟨pointsMap B S hS _ (hi.rep.fst V.obj.hom) p, ?_⟩
-  calc pointsMap B S hS Z.1 i.hom (pointsMap B S hS _ (hi.rep.fst V.obj.hom) p)
+  calc pointsMap B S hS Z.obj i.hom (pointsMap B S hS _ (hi.rep.fst V.obj.hom) p)
       = pointsMap B S hS _ (hi.rep.fst V.obj.hom ≫ i.hom) p :=
         (pointsMap_comp_apply B S hS _ _ p).symm
     _ = pointsMap B S hS _ (yoneda.map (hi.rep.snd V.obj.hom) ≫ V.obj.hom) p := by
@@ -488,12 +492,15 @@ the source means by viewing that subsheaf on `Z_étale`. -/
 @[stacks 0A4L "the functor H_Z on abelian sheaves of the small étale site"]
 def sectionsWithSupportInClosedSubspace (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
-    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u + 1} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} ⥤
+      Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u + 1} :=
   letI := (smallBaseChange_isMorphismOfSites B S hS i hi.rep).toIsContinuous
+  letI := (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
+    (smallBaseChange B S hS i hi.rep) AddCommGrpCat.{u + 1}
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)).isRightAdjoint
   closedSectionsWithSupport.{u + 1} B S hS i ⋙
     (smallBaseChange B S hS i hi.rep).sheafPullback AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)
 
 /-- Sections with support in the point set of a closed immersion, as a functor, is additive;
 hence so is the functor `H_Z`, the inverse image being additive. -/
@@ -501,18 +508,21 @@ instance sectionsWithSupportInClosedSubspace_additive (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
     (sectionsWithSupportInClosedSubspace B S hS i hi).Additive :=
   letI := (smallBaseChange_isMorphismOfSites B S hS i hi.rep).toIsContinuous
+  letI := (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
+    (smallBaseChange B S hS i hi.rep) AddCommGrpCat.{u + 1}
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)).isRightAdjoint
   letI : ((smallBaseChange B S hS i hi.rep).sheafPullback AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)).IsLeftAdjoint :=
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)).IsLeftAdjoint :=
     ⟨_, ⟨(smallBaseChange B S hS i hi.rep).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)⟩⟩
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)⟩⟩
   haveI : ((smallBaseChange B S hS i hi.rep).sheafPullback AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)).Additive :=
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)).Additive :=
     ((smallBaseChange B S hS i hi.rep).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).left_adjoint_additive
+      (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).left_adjoint_additive
   Functor.instAdditiveComp (closedSectionsWithSupport.{u + 1} B S hS i)
     ((smallBaseChange B S hS i hi.rep).sheafPullback AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1))
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj))
 
 end ClosedImmersion
 

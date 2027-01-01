@@ -50,7 +50,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem evalAt_comp_globalSectionsRingHomSite {T : BigFppfOver B S hS}
     {X X' : AlgebraicSpaces B S hS} (h : schemeSpace T ⟶ X') (k : X' ⟶ X)
     (e : ↥(GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O))) :
     evalAt (h ≫ k) e = evalAt h (globalSectionsRingHomSite B S hS k e) := by
   change globalSectionEval _ _ (globalSectionsRingHomSite B S hS (h ≫ k) e) = _
   rw [globalSectionsRingHomSite_comp]
@@ -59,10 +60,11 @@ theorem evalAt_comp_globalSectionsRingHomSite {T : BigFppfOver B S hS}
 /-- `evalAt` of a function whose pullback along `a` vanishes is zero along any morphism factoring
 through `a`. -/
 theorem evalAt_homMk_eq_zero_of_factors {T : BigFppfOver B S hS} {X X' : AlgebraicSpaces B S hS}
-    {a : X'.1 ⟶ X.1} {e : ↥(GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O))}
+    {a : X'.obj ⟶ X.obj} {e : ↥(GlobalSectionRing
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O))}
     (he : globalSectionsRingHomSite B S hS (ObjectProperty.homMk a : X' ⟶ X) e = 0)
-    {f : yoneda.obj T ⟶ X.1} (φ : yoneda.obj T ⟶ X'.1) (hφ : φ ≫ a = f) :
+    {f : yoneda.obj T ⟶ X.obj} (φ : yoneda.obj T ⟶ X'.obj) (hφ : φ ≫ a = f) :
     evalAt (ObjectProperty.homMk f : schemeSpace T ⟶ X) e = 0 := by
   rw [show (ObjectProperty.homMk f : schemeSpace T ⟶ X) =
       (ObjectProperty.homMk φ : schemeSpace T ⟶ X') ≫ ObjectProperty.homMk a from
@@ -71,33 +73,35 @@ theorem evalAt_homMk_eq_zero_of_factors {T : BigFppfOver B S hS} {X X' : Algebra
 /-- Along an étale morphism `p` from an object of the site, `evalAt` is the value on the chart
 `p`. -/
 theorem evalAt_chartFromEtaleHom {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (p : yoneda.obj U ⟶ X.1)
+    (p : yoneda.obj U ⟶ X.obj)
     (hetale : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf p) (e : ↥(GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O))) :
     evalAt (ObjectProperty.homMk p : schemeSpace U ⟶ X) e =
       globalSectionEval _ (op (chartFromEtaleHom B S hS X U p hetale)) e := by
-  let d : ChartDiagram B S hS (schemeSpace U).1 X.1
+  let d : ChartDiagram B S hS (schemeSpace U).obj X.obj
       (ObjectProperty.homMk p : schemeSpace U ⟶ X).hom :=
     ⟨idEtaleChart B S hS U, chartFromEtaleHom B S hS X U p hetale, 𝟙 U, by
       change 𝟙 _ ≫ p = yoneda.map (𝟙 U) ≫ p
       rw [Category.id_comp, CategoryTheory.Functor.map_id, Category.id_comp]⟩
   refine (globalSectionsRingHomSite_val_chartDiagram B S hS _ e d).trans ?_
   change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (𝟙 U)).op).hom
-      (e.1 (op (chartFromEtaleHom B S hS X U p hetale))) =
-    e.1 (op (chartFromEtaleHom B S hS X U p hetale))
+      (e.val (op (chartFromEtaleHom B S hS X U p hetale))) =
+    e.val (op (chartFromEtaleHom B S hS X U p hetale))
   rw [CategoryTheory.Functor.map_id, op_id, CategoryTheory.Functor.map_id]
   rfl
 
 /-- **A global function vanishing along a surjective étale chart vanishes.** -/
 theorem eq_zero_of_evalAt_eq_zero {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (p : yoneda.obj U ⟶ X.1)
+    (p : yoneda.obj U ⟶ X.obj)
     (hsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf p)
     (hetale : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf p)
     (e : ↥(GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O)))
     (he : evalAt (ObjectProperty.homMk p : schemeSpace U ⟶ X) e = 0) : e = 0 := by
   let hrep : yoneda.relativelyRepresentable p := hetale.1
   have hpb := hrep.isPullback' p

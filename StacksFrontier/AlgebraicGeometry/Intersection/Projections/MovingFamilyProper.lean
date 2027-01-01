@@ -183,7 +183,7 @@ public theorem intersectProperly_criterion_movingFamilySet {ι : Type*} [Fintype
       simp only [Set.isEmpty_coe_sort]) ]
     exact le_trans (le_of_eq (by simp)) bot_le
   · -- some slice is nonempty, so `n ≤ c + x`
-    obtain ⟨z, hz⟩ := Set.nonempty_iff_ne_empty.mpr hempty
+    obtain ⟨z, hz⟩ := Set.ne_empty_iff_nonempty.mp hempty
     obtain ⟨z', hz', hz'c⟩ := exists_isClosed_singleton_mem ⟨z, hz⟩
       ((isClosed_movingFamilySet k V L b hC).inter (isClosed_constantFamily k V L X hX))
     have hlamz : IsClosed ({(ambLine k V L).base z'} : Set (movingLine k V L)) :=

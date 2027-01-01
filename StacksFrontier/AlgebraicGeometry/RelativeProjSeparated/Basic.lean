@@ -87,10 +87,10 @@ public theorem isSeparated_toBase (P : RelativeProjData A) : IsSeparated P.toBas
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
     (fun V : S.affineOpens => (V : S.Opens)) (iSup_affineOpens_eq_top S) fun V => ?_
   have h₁ := (isPullback_morphismRestrict P.toBase (V : S.Opens)).flip
-  have h₂ := P.chart_isPullback (V : S.Opens) V.2
+  have h₂ := P.chart_isPullback (V : S.Opens) V.property
   refine (MorphismProperty.arrow_mk_iso_iff (P := @IsSeparated)
     (Arrow.isoMk (h₂.isoIsPullback _ _ h₁) (Iso.refl _) ?_)).mp
-    (isSeparated_projInclusionToOpen A (V : S.Opens) V.2)
+    (isSeparated_projInclusionToOpen A (V : S.Opens) V.property)
   exact h₂.isoIsPullback_hom_snd _ _ h₁
 
 end Base

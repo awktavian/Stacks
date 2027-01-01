@@ -22,6 +22,8 @@ scheme, the morphisms are arbitrary open immersions, and `M` and `N` are arbitra
 * `Stacks.AlgebraicGeometry.ModuleHomGlue.ofPullback`: the morphism of restrictions corresponding
   to a morphism of inverse images, namely the conjugate by
   `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`.
+* `Stacks.AlgebraicGeometry.ModuleHomGlue.comp₃ToPullback`: three composable morphisms out of an
+  inverse image and into a restriction, read as a morphism of inverse images.
 
 ## Main results
 
@@ -31,6 +33,9 @@ scheme, the morphisms are arbitrary open immersions, and `M` and `N` are arbitra
   its inverse image, and conversely a morphism of inverse images whose `ofPullback` is the
   restriction of `θ` is the inverse image of `θ` — the conversion is a bijection, so recognising a
   morphism of inverse images as coming from a global one is the same problem on either side.
+* `Stacks.AlgebraicGeometry.ModuleHomGlue.restrictFunctorIsoPullback_app_hom_comp_eq_ofPullback`:
+  a morphism of restrictions written as the identification with the inverse image followed by
+  three factors is the `ofPullback` of `comp₃ToPullback` of those factors.
 * `Stacks.AlgebraicGeometry.ModuleHomGlue.ofPullback_pullbackComp`: **the conversion is
   compatible with composition.** A morphism of inverse images along `g` whose inverse image along
   `k` is transported to `k ≫ g` by `AlgebraicGeometry.Scheme.Modules.pullbackComp` becomes, on
@@ -118,6 +123,37 @@ public theorem pullback_map_eq_of_restrictFunctor_map_eq {X Y : Scheme.{u}} (f :
     (ofPullback_pullback_map f θ).trans h
   simp only [ofPullback] at h'
   exact (cancel_mono _).mp ((cancel_epi _).mp h')
+
+section Comp₃
+
+variable {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] {M N : Y.Modules} {P Q : X.Modules}
+
+/-- **Three composable morphisms out of an inverse image and into a restriction, read as a morphism
+of inverse images**: `a ≫ b ≫ c` followed by the identification `N|_f ≅ f^* N` of
+`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback` at the target.
+
+It is a definition, rather than the composite written out, for the kernel. A definition whose value
+is such a composite along a chart `f` has the proofs among its implicit arguments (for instance
+the `AddSubgroupClass` instance argument of the `Proj` that is the source of `f`) abstracted into
+auxiliary theorems of its own module, which a statement and a definition of another module do
+not share; the kernel compares two such spellings of a composite by evaluating the composite.
+Two applications of this definition are compared argument by argument instead, and the
+arguments `a`, `b`, `c` are the factors themselves. -/
+public def comp₃ToPullback (a : (Scheme.Modules.pullback f).obj M ⟶ P) (b : P ⟶ Q)
+    (c : Q ⟶ N.restrict f) :
+    (Scheme.Modules.pullback f).obj M ⟶ (Scheme.Modules.pullback f).obj N :=
+  a ≫ b ≫ c ≫ (Scheme.Modules.restrictFunctorIsoPullback f).hom.app N
+
+/-- **The identification `M|_f ≅ f^* M` followed by `a ≫ b ≫ c` is the `ofPullback` of
+`Stacks.AlgebraicGeometry.ModuleHomGlue.comp₃ToPullback`**: the two copies of
+`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback` at the target cancel. -/
+public theorem restrictFunctorIsoPullback_app_hom_comp_eq_ofPullback
+    (a : (Scheme.Modules.pullback f).obj M ⟶ P) (b : P ⟶ Q) (c : Q ⟶ N.restrict f) :
+    ((Scheme.Modules.restrictFunctorIsoPullback f).app M).hom ≫ a ≫ b ≫ c =
+      ofPullback f (comp₃ToPullback f a b c) := by
+  simp [comp₃ToPullback, ofPullback]
+
+end Comp₃
 
 section Comp
 

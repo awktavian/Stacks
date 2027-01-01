@@ -57,7 +57,7 @@ private lemma regular_of_cm_dimension_drop {R M : Type*} [CommRing R] [IsNoether
     simpa using Set.ext_iff.mp (biUnion_associatedPrimes_eq_compl_regular R M) x
   by_contra hx
   obtain ⟨p, hp, hxp⟩ := h.mpr hx
-  let q : PrimeSpectrum R := ⟨p, hp.1⟩
+  let q : PrimeSpectrum R := ⟨p, hp.toIsPrime⟩
   have hq := (Module.ringKrullDim_quotient_eq_supportDim_and_minimal_support_of_mem_associatedPrimes
     hCM (p := q) hp).2
   have hne := (Set.ext_iff.mp (minimal_support_eq_nonclosed hM) q).mp hq

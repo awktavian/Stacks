@@ -41,8 +41,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local implicit_reducible] AlgebraicGeometry.Space.QuotSituation.toCoherentSituation
 
 namespace AlgebraicGeometry.Space.QuotSituation
@@ -228,8 +226,8 @@ theorem fibreClassHom_map (hc : ModulePushforwardCoherence B S hS)
 
 /-- The homomorphism of inverse images attached to a map determines the map. -/
 theorem homOfPullMap_injective {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {M : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
+    {G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {M : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
     (ψ : (modulePullback B S hS (D.relativeMap h)).obj G ≅ M)
     {v v' : D.baseChangeModule T' ⟶ M} (hv : D.homOfPullMap h ψ v = D.homOfPullMap h ψ v') :
     v = v' := by

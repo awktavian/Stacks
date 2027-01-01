@@ -96,7 +96,7 @@ theorem hasEigenvalue_exteriorPower_map_mul_det (f : Module.End K V) (W : Submod
   have hs := (exteriorPower.ιMulti K (d + 1)).toMultilinearMap.cons_smul
     (W.subtype ∘ ((f.restrict hW) ∘ e)) μ w
   rw [AlternatingMap.coe_multilinearMap] at hs
-  rw [hfv, hs, ← hA, hdet, smul_smul, hA]
+  rw [hfv, hs, RingHom.id_apply, ← hA, hdet, smul_smul, hA]
 
 /-- In the situation of `Stacks.EtaleCohomology.hasEigenvalue_exteriorPower_map_mul_det`, if
 every eigenvalue of `⋀^{d+1} f` has absolute value at most `C` under `ι` and `det(f|_W)` has

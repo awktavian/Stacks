@@ -60,11 +60,11 @@ arrows out of an object over `U`, over `f` and over `g`, are followed by arrows 
 into a common object over `Z`, and (separation) two objects over `Z` receiving arrows over `i`
 from a common object and arrows over `j` from a common object are isomorphic in the fibre. -/
 theorem isEquivalence_of_faithful (hq : q.IsFiberedInGroupoids) [q.Faithful]
-    (hglue : ∀ (x : q.Fiber U) (y : q.Fiber V) (z : q.Fiber W) (α : x.1 ⟶ y.1)
-      (β : x.1 ⟶ z.1), q.IsHomLift f α → q.IsHomLift g β →
-      ∃ (t : q.Fiber Z) (γ : y.1 ⟶ t.1) (δ : z.1 ⟶ t.1), q.IsHomLift i γ ∧ q.IsHomLift j δ)
-    (hsep : ∀ (s t : q.Fiber Z) (y : q.Fiber V) (z : q.Fiber W) (r : y.1 ⟶ s.1)
-      (r' : y.1 ⟶ t.1) (s₂ : z.1 ⟶ s.1) (s₂' : z.1 ⟶ t.1), q.IsHomLift i r →
+    (hglue : ∀ (x : q.Fiber U) (y : q.Fiber V) (z : q.Fiber W) (α : x.val ⟶ y.val)
+      (β : x.val ⟶ z.val), q.IsHomLift f α → q.IsHomLift g β →
+      ∃ (t : q.Fiber Z) (γ : y.val ⟶ t.val) (δ : z.val ⟶ t.val), q.IsHomLift i γ ∧ q.IsHomLift j δ)
+    (hsep : ∀ (s t : q.Fiber Z) (y : q.Fiber V) (z : q.Fiber W) (r : y.val ⟶ s.val)
+      (r' : y.val ⟶ t.val) (s₂ : z.val ⟶ s.val) (s₂' : z.val ⟶ t.val), q.IsHomLift i r →
       q.IsHomLift i r' → q.IsHomLift j s₂ → q.IsHomLift j s₂' → Nonempty (s ⟶ t)) :
     (fiberSquareComparison q c f g i j w).IsEquivalence := by
   have hhom := fun {T : C} (a b : q.Fiber T) => subsingleton_fiber_hom_of_faithful q a b

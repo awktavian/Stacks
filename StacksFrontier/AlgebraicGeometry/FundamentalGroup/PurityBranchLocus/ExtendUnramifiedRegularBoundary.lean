@@ -133,13 +133,13 @@ theorem exists_finiteEtale_extension_inf_affineOpen_of_isUnramifiedInCodimension
     (hunr : Stacks.FundamentalGroup.IsUnramifiedInCodimensionOne U.ι f)
     (hreg : ∀ x : X, x ∉ U → IsRegularLocalRing (X.presheaf.stalk x)) (A : X.affineOpens) :
     ∃ F : FiniteEtaleOver (A : X.Opens).toScheme,
-      Nonempty ((finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ A.1 ≤ A.1))).obj F ≅
-        (finiteEtaleBaseChange (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U))).obj
+      Nonempty ((finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ A.val ≤ A.val))).obj F ≅
+        (finiteEtaleBaseChange (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U))).obj
           (MorphismProperty.Over.mk (P := finiteEtale) (Q := ⊤) f ⟨‹_›, ‹_›⟩)) := by
   let E : FiniteEtaleOver U.toScheme :=
     MorphismProperty.Over.mk (P := finiteEtale) (Q := ⊤) f ⟨‹_›, ‹_›⟩
   have hU : Dense (U : Set X) := by rwa [DenseRange, Scheme.Opens.range_ι] at hdense
-  refine exists_finiteEtale_extension_of_forall_extends A.1 A.2.isCompact (U ⊓ A.1)
+  refine exists_finiteEtale_extension_of_forall_extends A.val A.property.isCompact (U ⊓ A.val)
     inf_le_right ((finiteEtaleBaseChange (X.homOfLE inf_le_left)).obj E) ?_
   intro V hUV F hF x hxA hxV hpre
   obtain ⟨iF⟩ := hF
@@ -151,16 +151,16 @@ theorem exists_finiteEtale_extension_inf_affineOpen_of_isUnramifiedInCodimension
     obtain ⟨L, hL⟩ :=
       exists_finiteEtale_extension_stalk_of_isUnramifiedInCodimensionOne U hdense f hunr x hxU
         hd1
-    have hgenUA : ∀ z : X, z ⤳ x → z ∈ genericPoints X → z ∈ U ⊓ A.1 := fun z hz hgz ↦
-      ⟨scheme_genericPoints_mem_dense_open X U.2 hU hgz, hz.mem_open A.1.2 hxA⟩
-    have hpUA := preimage_fromSpecStalk_eq_puncturedSpectrum_of_ringKrullDim_eq_one (U ⊓ A.1) x
+    have hgenUA : ∀ z : X, z ⤳ x → z ∈ genericPoints X → z ∈ U ⊓ A.val := fun z hz hgz ↦
+      ⟨scheme_genericPoints_mem_dense_open X U.is_open' hU hgz, hz.mem_open A.val.is_open' hxA⟩
+    have hpUA := preimage_fromSpecStalk_eq_puncturedSpectrum_of_ringKrullDim_eq_one (U ⊓ A.val) x
       (fun h ↦ hxU h.1) hd1 hgenUA
     have hpU := preimage_fromSpecStalk_eq_puncturedSpectrum_of_ringKrullDim_eq_one U x hxU hd1
       fun z hz hgz ↦ (hgenUA z hz hgz).1
-    obtain ⟨i₁⟩ := (nonempty_iso_restrict_iff_of_preimage_eq (inf_le_left : U ⊓ A.1 ≤ U) x
+    obtain ⟨i₁⟩ := (nonempty_iso_restrict_iff_of_preimage_eq (inf_le_left : U ⊓ A.val ≤ U) x
       (hpUA.trans hpU.symm) E L).1 hL
     refine ⟨L, (nonempty_iso_restrict_iff_of_preimage_eq hUV x (hpUA.trans hpre.symm) F L).2
-      ⟨i₁ ≪≫ (finiteEtaleBaseChange ((X.fromSpecStalk x) ∣_ (U ⊓ A.1))).mapIso iF.symm⟩⟩
+      ⟨i₁ ≪≫ (finiteEtaleBaseChange ((X.fromSpecStalk x) ∣_ (U ⊓ A.val))).mapIso iF.symm⟩⟩
   · -- Dimension at least two: purity.
     have hd2 : (2 : WithBot ℕ∞) ≤ ringKrullDim (X.presheaf.stalk x) := by
       have hnn : (0 : WithBot ℕ∞) ≤ ringKrullDim (X.presheaf.stalk x) :=

@@ -160,8 +160,8 @@ theorem exists_pos_nat_finsetSum_mul_eq_neg_of_negDef (Q : ι → ι → ℤ)
       have h0 := hzero (ext v) (fun i hi => dite_eq_right hi) (by rw [hext]; linarith)
       funext i
       have := congrFun h0 i
-      simpa [ext, i.2] using this)
-    (fun i : s => d i) (fun i => hd i i.2)
+      simpa [ext, i.property] using this)
+    (fun i : s => d i) (fun i => hd i i.property)
   refine ⟨a, hapos, fun i => if h : i ∈ s then n ⟨i, h⟩ else 0, fun i hi => dite_eq_right hi,
     fun i hi => ?_⟩
   have := hn ⟨i, hi⟩

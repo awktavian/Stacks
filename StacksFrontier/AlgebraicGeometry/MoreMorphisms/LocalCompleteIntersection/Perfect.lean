@@ -115,25 +115,25 @@ affine opens contained in such a neighbourhood. -/
 theorem perfect_of_forall_exists_open {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     (h : ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ Perfect (U.ι ≫ f)) : Perfect f := by
   rw [perfect_iff_exists_affine_openCover f]
-  refine ⟨S.affineOpens, fun V ↦ V.1, iSup_affineOpens_eq_top S, fun V ↦ V.2, fun V ↦ ?_⟩
+  refine ⟨S.affineOpens, fun V ↦ V.val, iSup_affineOpens_eq_top S, fun V ↦ V.property, fun V ↦ ?_⟩
   refine ⟨{ p : (U : X.Opens) × U.toScheme.Opens //
-      IsAffineOpen p.2 ∧ Perfect (p.1.ι ≫ f) ∧ p.1.ι ''ᵁ p.2 ≤ f ⁻¹ᵁ V.1 },
-    fun p ↦ p.1.1.ι ''ᵁ p.1.2, ?_, ?_, ?_⟩
-  · refine le_antisymm (iSup_le fun p ↦ p.2.2.2) fun x hx ↦ ?_
+      IsAffineOpen p.2 ∧ Perfect (p.1.ι ≫ f) ∧ p.1.ι ''ᵁ p.2 ≤ f ⁻¹ᵁ V.val },
+    fun p ↦ p.val.1.ι ''ᵁ p.val.2, ?_, ?_, ?_⟩
+  · refine le_antisymm (iSup_le fun p ↦ p.property.2.2) fun x hx ↦ ?_
     obtain ⟨U, hxU, hU⟩ := h x
     obtain ⟨-, ⟨W, hW, rfl⟩, hxW, hWle⟩ :=
       U.toScheme.isBasis_affineOpens.exists_subset_of_mem_open
-        (show (⟨x, hxU⟩ : U.toScheme) ∈ (U.ι ⁻¹ᵁ (f ⁻¹ᵁ V.1) : U.toScheme.Opens) from hx)
-        (U.ι ⁻¹ᵁ (f ⁻¹ᵁ V.1)).2
+        (show (⟨x, hxU⟩ : U.toScheme) ∈ (U.ι ⁻¹ᵁ (f ⁻¹ᵁ V.val) : U.toScheme.Opens) from hx)
+        (U.ι ⁻¹ᵁ (f ⁻¹ᵁ V.val)).is_open'
     exact Opens.mem_iSup.mpr
       ⟨⟨⟨U, W⟩, hW, hU, (U.ι.image_mono hWle).trans (U.ι.image_preimage_le _)⟩,
         (Scheme.Opens.mem_ι_image_iff U).mpr hxW⟩
-  · exact fun p ↦ p.2.1.image_of_isOpenImmersion p.1.1.ι
+  · exact fun p ↦ p.property.1.image_of_isOpenImmersion p.val.1.ι
   · rintro ⟨⟨U, W⟩, hW, hU, hle⟩
-    have e : W ≤ (U.ι ≫ f) ⁻¹ᵁ V.1 := fun y hy ↦
+    have e : W ≤ (U.ι ≫ f) ⁻¹ᵁ V.val := fun y hy ↦
       hle ((Scheme.Opens.mem_ι_image_iff U).mpr hy)
-    have hmap := Perfect.perfect_appLE (U.ι ≫ f) W hW V.1 V.2 e
-    rw [appLE_opens_ι_comp f U V.1 W e hle] at hmap
+    have hmap := Perfect.perfect_appLE (U.ι ≫ f) W hW V.val V.property e
+    rw [appLE_opens_ι_comp f U V.val W e hle] at hmap
     exact hmap
 
 /-- **Stacks 069H, part (3).** A local complete intersection morphism of schemes is perfect.

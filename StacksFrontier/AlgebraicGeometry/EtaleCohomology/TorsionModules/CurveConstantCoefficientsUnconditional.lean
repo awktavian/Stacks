@@ -32,6 +32,10 @@ inputs that are carried there as hypotheses discharged, together with the new re
 them.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -54,6 +58,13 @@ theorem isConstructibleEtaleAbelianSheaf_constantSheaf_general (X : Scheme.{u})
   let B := BigEtaleSite.containing X
   let hX := BigEtaleSite.contains_containing X
   let J := SmallEtale.topology B X hX
+  have : HasSheafify J AddCommGrpCat.{max (u + 1) r} :=
+    Stacks.SheafOfModules.coefficientSheafification.{u + 1, u, max (u + 1) r} J
+  have := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, r} B
+  have : ∀ U : SmallEtale B X hX, HasWeakSheafify (J.over U) AddCommGrpCat.{max (u + 1) r} :=
+    fun U =>
+      have := Stacks.SheafOfModules.coefficientSheafification.{u + 1, u, max (u + 1) r} (J.over U)
+      inferInstance
   have hlim : ∀ T : (X.Etale)ᵒᵖ, HasLimitsOfShape
       (StructuredArrow T (SmallEtale.toEtaleSite B X hX).op) AddCommGrpCat.{max (u + 1) r} :=
     fun _ => hasLimitsOfShape_of_essentiallySmall.{u} _ _

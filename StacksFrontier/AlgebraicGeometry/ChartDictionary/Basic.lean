@@ -270,13 +270,13 @@ theorem appLE_chartCoordOver (s : Fin (n + 1) → Γ(L, ⊤)) {S : Scheme.{u}}
     (p.appLE (projectiveSpaceOver.standardChart n S i) (nvCover s i) e).hom
       (chartCoordOver.{u} n S i k) = ratio s i k := by
   have etop : (⊤ : (nvCover s i).toScheme.Opens) ≤ (nvCover s i).ι ⁻¹ᵁ nvCover s i := by
-    intro x _; exact x.2
+    intro x _; exact x.property
   have epq : nvCover s i ≤ (p ≫ projectiveSpaceOver.toIntegralAtUniverse n S) ⁻¹ᵁ
       Proj.basicOpen (coordGrading.{u} n) (MvPolynomial.X i) := e
   have etop' : (⊤ : (nvCover s i).toScheme.Opens) ≤
       ((nvCover s i).ι ≫ p ≫ projectiveSpaceOver.toIntegralAtUniverse n S) ⁻¹ᵁ
         Proj.basicOpen (coordGrading.{u} n) (MvPolynomial.X i) := by
-    intro x _; exact epq x.2
+    intro x _; exact epq x.property
   have hpre : toProjectiveSpaceAtUniverse (chartRatio s i) (span_range_chartRatio s i) ⁻¹ᵁ
       Proj.basicOpen (coordGrading.{u} n) (MvPolynomial.X i) = ⊤ := by
     rw [preimage_basicOpen, chartRatio_self, Scheme.basicOpen_one]

@@ -77,9 +77,8 @@ end CategoryTheory.MonoidalCategory
 
 namespace Stacks.Cohomology.DerivedProjectionFormula
 
-attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
@@ -149,9 +148,8 @@ namespace Stacks.Cohomology.DerivedRelativeCupProduct
 
 open Stacks.Cohomology.DerivedProjectionFormula
 
-attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
@@ -198,7 +196,8 @@ namespace Stacks.SheafOfModules
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
+attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
+  Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
 section RingedSpace
@@ -240,7 +239,8 @@ theorem canonicalLeftUnitor_unit_eq :
     _ (DerivedMonoidal.kFlat_tensorUnit_complexes X.sheaf)
   have h₃ := Stacks.Cohomology.DerivedProjectionFormula.derivedTensorRightUnitorNatIso_hom_app_q
     X (Stacks.DerivedTensor.RingedSite.unitComplex (Stacks.RingedSpace.toRingedSite X))
-  have h₄ := (Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.sheaf).comparisonRight_eq_comparison
+  have h₄ := (Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
+      X.sheaf).comparisonRight_eq_comparison
     (Stacks.DerivedTensor.RingedSite.unitComplex (Stacks.RingedSpace.toRingedSite X))
     (Stacks.DerivedTensor.RingedSite.unitComplex (Stacks.RingedSpace.toRingedSite X))
     (Stacks.SheafOfModules.isKFlat_single_unit (Stacks.RingedSpace.toRingedSite X).O)
@@ -277,9 +277,8 @@ private lemma tensor_unit_transport {D : Type*} [Category D] {T₁ T₂ : D ⥤ 
   simp only [NatTrans.comp_app] at h₁
   rw [hl, Category.assoc, ← reassoc_of% h₁, h₂]
 
-attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-- **A degree-zero class as a class on the point.** For `Z ∈ D(O_X)` the identification of
 `H⁰(X, Z)` with `Hom_{D(O_X)}(O_X, Z)` (Stacks 08JA), the unit comparison
@@ -403,7 +402,7 @@ theorem derivedSectionTensor_eq_canonical {A B : DerivedCategory (StructureSheaf
           (Stacks.Cohomology.DerivedProjectionFormula.singleUnit X) ≫
         ((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj A).map y) ≫
         ((derivedTensorCanonicalIso X).inv.app A).app B := by
-  letI := derivedMonoidalStructure X.sheaf
+  let := derivedMonoidalStructure X.sheaf
   have h := tensor_unit_transport (derivedTensorCanonicalIso X) x y
     (λ_ (𝟙_ (DerivedCategory (StructureSheafModules X.sheaf))))
     ((Stacks.RingedSpace.derivedTensorRightUnitorNatIso X).app
@@ -488,10 +487,12 @@ theorem globalCupProductZero_eq_symm (K M : DerivedCategory (StructureSheafModul
         (derivedSectionTensor X.sheaf
           (RingedSite.derivedStructureSheafGlobalSectionsEquiv (ringedSite X.sheaf) K ξ)
           (RingedSite.derivedStructureSheafGlobalSectionsEquiv (ringedSite X.sheaf) M η)) :=
-  (AddEquiv.eq_symm_apply _).mpr (derivedStructureSheafGlobalSectionsEquiv_globalCupProductZero X K M ξ η)
+  (AddEquiv.eq_symm_apply _).mpr
+    (derivedStructureSheafGlobalSectionsEquiv_globalCupProductZero X K M ξ η)
 
-attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.hasSheafifyOverOpen
-  Stacks.Topology.RingedSpaceSheafifyOpens.wEqualsLocallyBijectiveOverOpen
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 /-- **Stacks 0FVB.** Let `(X, O_X)` be a ringed space
 and let `K` and `E` be objects of `D(O_X)` with `E` perfect (Tag 08CM). The diagram

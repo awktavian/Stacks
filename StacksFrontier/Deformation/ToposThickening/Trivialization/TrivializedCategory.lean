@@ -195,8 +195,8 @@ theorem split_naturality_apply {U V : Cᵒᵖ} (f : U ⟶ V) (a : O.obj.obj U) :
 /-- The restriction maps of `A` carry the ideal into the ideal. -/
 noncomputable def idealRestriction {U V : Cᵒᵖ} (f : U ⟶ V) :
     T.idealSections U →+ T.idealSections V where
-  toFun x := ⟨(T.A.obj.map f).hom x.1, by
-    rw [T.mem_idealSections, T.proj_naturality_apply f x.1, x.2, map_zero]⟩
+  toFun x := ⟨(T.A.obj.map f).hom x.val, by
+    rw [T.mem_idealSections, T.proj_naturality_apply f x.val, x.property, map_zero]⟩
   map_zero' := Subtype.ext (map_zero _)
   map_add' x y := Subtype.ext (map_add _ _ _)
 
@@ -212,19 +212,19 @@ noncomputable def idealPresheaf : Cᵒᵖ ⥤ Ab.{u} where
   map f := AddCommGrpCat.ofHom (T.idealRestriction f)
   map_id U := by
     refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x => Subtype.ext ?_)
-    change (T.A.obj.map (𝟙 U)).hom x.1 = x.1
+    change (T.A.obj.map (𝟙 U)).hom x.val = x.val
     rw [T.A.obj.map_id]
     rfl
   map_comp f g := by
     refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x => Subtype.ext ?_)
-    change (T.A.obj.map (f ≫ g)).hom x.1 = (T.A.obj.map g).hom ((T.A.obj.map f).hom x.1)
+    change (T.A.obj.map (f ≫ g)).hom x.val = (T.A.obj.map g).hom ((T.A.obj.map f).hom x.val)
     rw [T.A.obj.map_comp]
     rfl
 
 /-- The restriction maps of `idealPresheaf` are those of `A` on the underlying sections. -/
 @[simp]
 theorem idealPresheaf_map_coe {U V : Cᵒᵖ} (f : U ⟶ V) (x : T.idealSections U) :
-    (T.idealPresheaf.map f x).1 = (T.A.obj.map f).hom x.1 := rfl
+    (T.idealPresheaf.map f x).val = (T.A.obj.map f).hom x.val := rfl
 
 /-- The ideal of the thickening is a sheaf of abelian groups: a compatible family of ideal
 sections glues in `A`, and the glued section is killed by the surjection because `O` is
@@ -242,22 +242,22 @@ theorem isSheaf_idealPresheaf : Presheaf.IsSheaf J T.idealPresheaf := by
     (CategoryTheory.forget AddCommGrpCat), isSheaf_iff_isSheaf_of_type]
   intro Y S hS x hx
   let xA : Presieve.FamilyOfElements (T.A.obj ⋙ CategoryTheory.forget CommRingCat) S.arrows :=
-    fun _ f hf => (x f hf).1
+    fun _ f hf => (x f hf).val
   have hxA : xA.Compatible := fun _ _ _ g₁ g₂ _ _ h₁ h₂ h =>
     congrArg Subtype.val (hx g₁ g₂ h₁ h₂ h)
   obtain ⟨t, ht, hu⟩ := hsheaf T.A S hS xA hxA
   have ht' : ∀ ⦃Z : C⦄ (f : Z ⟶ Y) (hf : S.arrows f),
-      (T.A.obj.map f.op).hom t = (x f hf).1 := fun _ f hf => ht f hf
+      (T.A.obj.map f.op).hom t = (x f hf).val := fun _ f hf => ht f hf
   have hker : (T.proj.hom.app (Opposite.op Y)).hom t = 0 := by
     refine (hsheaf O S hS).isSeparatedFor (fun _ _ _ => 0) _ 0 (fun Z f hf => ?_) fun Z f _ => ?_
     · change (O.obj ⋙ CategoryTheory.forget CommRingCat).map f.op
         ((T.proj.hom.app (Opposite.op Y)).hom t) = 0
       rw [happ f.op, ← T.proj_naturality_apply f.op t, ht' f hf]
-      exact (x f hf).2
+      exact (x f hf).property
     · exact map_zero (O.obj.map f.op).hom
   refine ⟨⟨t, hker⟩, fun Z f hf => Subtype.ext ?_, fun s hs => Subtype.ext ?_⟩
   · exact ht' f hf
-  · exact hu s.1 fun Z f hf => congrArg Subtype.val (hs f hf)
+  · exact hu s.val fun Z f hf => congrArg Subtype.val (hs f hf)
 
 variable [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
@@ -271,8 +271,8 @@ noncomputable def idealPresheafOfModules :
     T.idealPresheaf inst ?_
   intro U V f r z
   refine Subtype.ext ?_
-  change (T.A.obj.map f).hom ((T.split.hom.app U).hom r * z.1) =
-    (T.split.hom.app V).hom ((O.obj.map f).hom r) * (T.A.obj.map f).hom z.1
+  change (T.A.obj.map f).hom ((T.split.hom.app U).hom r * z.val) =
+    (T.split.hom.app V).hom ((O.obj.map f).hom r) * (T.A.obj.map f).hom z.val
   rw [map_mul, T.split_naturality_apply f r]
 
 /-- The ideal of the thickening, as a sheaf of `O`-modules: the kernel of the surjection,

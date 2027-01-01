@@ -96,7 +96,7 @@ theorem exists_quasicoherentComplex_iso_of_isAmple (X : Scheme.{u}) (L : X.Modul
       (SheafOfModules.isQuasicoherent X.ringCatSheaf)).FullSubcategory) :
     ∃ G : CochainComplex
         (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ℤ,
-      Nonempty (K.1 ≅ DerivedCategory.Q.obj
+      Nonempty (K.obj ≅ DerivedCategory.Q.obj
         (((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
           (ComplexShape.up ℤ)).obj G)) :=
   let : CompactSpace X := hL.compactSpace

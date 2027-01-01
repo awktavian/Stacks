@@ -17,6 +17,10 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.Transpo
 * `Stacks.EtaleCohomology.isIso_projectionFormulaMap_etaleRingedToposHom_of_isGE_of_tensor`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

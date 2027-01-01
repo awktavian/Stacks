@@ -84,13 +84,13 @@ theorem map_polynomialModelIdeal_le :
   apply sup_le
   · apply Ideal.map_le_iff_le_comap.mpr
     intro a ha
-    show polynomialModelMap A x hx (algebraMap A Q a) ∈ dividedPowerPolynomialIdeal A.ideal W
+    change polynomialModelMap A x hx (algebraMap A Q a) ∈ dividedPowerPolynomialIdeal A.ideal W
     rw [AlgHom.commutes]
     exact Ideal.mem_sup_left (Ideal.mem_map_of_mem _ ha)
   · rw [Ideal.map_span]
     apply Ideal.span_le.mpr
     rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
-    show polynomialModelMap A x hx (x w) ∈ dividedPowerPolynomialIdeal A.ideal W
+    change polynomialModelMap A x hx (x w) ∈ dividedPowerPolynomialIdeal A.ideal W
     rw [polynomialModelMap_apply_x]
     exact variable_mem_polynomialIdeal A w
 
@@ -107,56 +107,56 @@ noncomputable def polynomialModelEnvelope :
     ext a
     exact (polynomialModelMap A x hx).commutes a
   homEquiv C a :=
-    { toFun := fun q => ⟨IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism q.1)
+    { toFun := fun q => ⟨IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism q.val)
           (IdealPair.Hom.ofRingHom (polynomialModelMap A x hx).toRingHom
             (map_polynomialModelIdeal_le A x hx)), by
           apply IdealPair.Hom.ext_toRingHom
           ext z
-          change q.1.toRingHom (polynomialModelMap A x hx (algebraMap A Q z)) = a.toRingHom z
+          change q.val.toRingHom (polynomialModelMap A x hx (algebraMap A Q z)) = a.toRingHom z
           rw [AlgHom.commutes]
-          exact congrArg (fun r => r.toRingHom z) q.2⟩
+          exact congrArg (fun r => r.toRingHom z) q.property⟩
       invFun := fun g => by
         refine ⟨Classical.choose (existsUnique_dPMorphism_from_setIndexedDividedPowerPolynomial
-          A W C a (fun w => ⟨g.1.toRingHom (x w), g.1.ideal_comp (Ideal.mem_map_of_mem _
+          A W C a (fun w => ⟨g.val.toRingHom (x w), g.val.ideal_comp (Ideal.mem_map_of_mem _
             (Ideal.mem_sup_right (Ideal.subset_span ⟨w, rfl⟩)))⟩)).exists, ?_⟩
         exact (Classical.choose_spec
           (existsUnique_dPMorphism_from_setIndexedDividedPowerPolynomial A W C a _).exists).1
       left_inv := fun q => by
         apply Subtype.ext
         have hu := existsUnique_dPMorphism_from_setIndexedDividedPowerPolynomial A W C a
-          (fun w => ⟨q.1.toRingHom (polynomialModelMap A x hx (x w)),
-            (IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism q.1)
+          (fun w => ⟨q.val.toRingHom (polynomialModelMap A x hx (x w)),
+            (IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism q.val)
               (IdealPair.Hom.ofRingHom (polynomialModelMap A x hx).toRingHom
                 (map_polynomialModelIdeal_le A x hx))).ideal_comp (Ideal.mem_map_of_mem _
               (Ideal.mem_sup_right (Ideal.subset_span ⟨w, rfl⟩)))⟩)
-        refine hu.unique (Classical.choose_spec hu.exists) ⟨q.2, fun w => ?_⟩
-        change q.1.toRingHom (dividedPowerPolynomialVariable A w) =
-          q.1.toRingHom (polynomialModelMap A x hx (x w))
+        refine hu.unique (Classical.choose_spec hu.exists) ⟨q.property, fun w => ?_⟩
+        change q.val.toRingHom (dividedPowerPolynomialVariable A w) =
+          q.val.toRingHom (polynomialModelMap A x hx (x w))
         rw [polynomialModelMap_apply_x]
       right_inv := fun g => by
         apply Subtype.ext
         apply IdealPair.Hom.ext_toRingHom
         set χ := Classical.choose (existsUnique_dPMorphism_from_setIndexedDividedPowerPolynomial
-          A W C a (fun w => ⟨g.1.toRingHom (x w), g.1.ideal_comp (Ideal.mem_map_of_mem _
+          A W C a (fun w => ⟨g.val.toRingHom (x w), g.val.ideal_comp (Ideal.mem_map_of_mem _
             (Ideal.mem_sup_right (Ideal.subset_span ⟨w, rfl⟩)))⟩)).exists with hχ
         have hspec := Classical.choose_spec
           (existsUnique_dPMorphism_from_setIndexedDividedPowerPolynomial A W C a
-            (fun w => ⟨g.1.toRingHom (x w), g.1.ideal_comp (Ideal.mem_map_of_mem _
+            (fun w => ⟨g.val.toRingHom (x w), g.val.ideal_comp (Ideal.mem_map_of_mem _
               (Ideal.mem_sup_right (Ideal.subset_span ⟨w, rfl⟩)))⟩)).exists
         rw [← hχ] at hspec
         have key : (χ.toRingHom.comp (polynomialModelMap A x hx).toRingHom).comp
             (MvPolynomial.aeval (R := A) x).toRingHom =
-              g.1.toRingHom.comp (MvPolynomial.aeval (R := A) x).toRingHom := by
+              g.val.toRingHom.comp (MvPolynomial.aeval (R := A) x).toRingHom := by
           apply MvPolynomial.ringHom_ext
           · intro z
             change χ.toRingHom (polynomialModelMap A x hx (MvPolynomial.aeval x
-              (MvPolynomial.C z))) = g.1.toRingHom (MvPolynomial.aeval x (MvPolynomial.C z))
+              (MvPolynomial.C z))) = g.val.toRingHom (MvPolynomial.aeval x (MvPolynomial.C z))
             rw [MvPolynomial.aeval_C, AlgHom.commutes]
             exact (congrArg (fun r => r.toRingHom z) hspec.1).trans
-              (congrArg (fun r => r.toRingHom z) g.2).symm
+              (congrArg (fun r => r.toRingHom z) g.property).symm
           · intro w
             change χ.toRingHom (polynomialModelMap A x hx (MvPolynomial.aeval x
-              (MvPolynomial.X w))) = g.1.toRingHom (MvPolynomial.aeval x (MvPolynomial.X w))
+              (MvPolynomial.X w))) = g.val.toRingHom (MvPolynomial.aeval x (MvPolynomial.X w))
             rw [MvPolynomial.aeval_X, polynomialModelMap_apply_x]
             exact hspec.2 w
         ext z

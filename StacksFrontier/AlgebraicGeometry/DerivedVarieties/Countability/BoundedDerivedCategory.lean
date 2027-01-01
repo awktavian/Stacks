@@ -107,11 +107,11 @@ private lemma existsBoundsPairOver {C : Type*} [Category C] [HasZeroMorphisms C]
 /-- The code of a bounded complex over the skeleton. -/
 private noncomputable def encodeBounded (K : {K : CochainComplex Sk ℤ // IsBoundedComplex K}) :
     Σ p : ℤ × ℤ, BCode Sk p.1 p.2 := by
-  let p := Classical.choose (existsBoundsPairOver K.1 K.2)
-  let hp := Classical.choose_spec (existsBoundsPairOver K.1 K.2)
-  letI : K.1.IsStrictlyGE p.1 := hp.1
-  letI : K.1.IsStrictlyLE p.2 := hp.2
-  exact ⟨p, ⟨fun i ↦ K.1.X i.val, fun i j ↦ K.1.d i.val j.val⟩⟩
+  let p := Classical.choose (existsBoundsPairOver K.val K.property)
+  let hp := Classical.choose_spec (existsBoundsPairOver K.val K.property)
+  letI : K.val.IsStrictlyGE p.1 := hp.1
+  letI : K.val.IsStrictlyLE p.2 := hp.2
+  exact ⟨p, ⟨fun i ↦ K.val.X i.val, fun i j ↦ K.val.d i.val j.val⟩⟩
 
 /-- Two families of maps between equal families of objects, equal up to the transport of the
 object equality, commute with that transport. -/
@@ -130,20 +130,20 @@ private lemma encodeBounded_injective :
     Function.Injective (encodeBounded (A := A)) := by
   classical
   intro K L h
-  set pK : ℤ × ℤ := Classical.choose (existsBoundsPairOver K.1 K.2)
-  set pL : ℤ × ℤ := Classical.choose (existsBoundsPairOver L.1 L.2)
+  set pK : ℤ × ℤ := Classical.choose (existsBoundsPairOver K.val K.property)
+  set pL : ℤ × ℤ := Classical.choose (existsBoundsPairOver L.val L.property)
   rcases (Sigma.ext_iff (x := encodeBounded K) (y := encodeBounded L)).mp h with
     ⟨hp, hcode⟩
   have hcode' : HEq
-      (⟨fun i ↦ K.1.X i.val, fun i j ↦ K.1.d i.val j.val⟩ : BCode Sk pK.1 pK.2)
-      (⟨fun i ↦ L.1.X i.val, fun i j ↦ L.1.d i.val j.val⟩ : BCode Sk pL.1 pL.2) := by
+      (⟨fun i ↦ K.val.X i.val, fun i j ↦ K.val.d i.val j.val⟩ : BCode Sk pK.1 pK.2)
+      (⟨fun i ↦ L.val.X i.val, fun i j ↦ L.val.d i.val j.val⟩ : BCode Sk pL.1 pL.2) := by
     simpa [encodeBounded, pK, pL] using hcode
   have hbound : pK = pL := by simpa [encodeBounded, pK, pL] using hp
-  have hK : K.1.IsStrictlyGE pK.1 ∧ K.1.IsStrictlyLE pK.2 :=
-    Classical.choose_spec (existsBoundsPairOver K.1 K.2)
-  have hL : L.1.IsStrictlyGE pK.1 ∧ L.1.IsStrictlyLE pK.2 := by
+  have hK : K.val.IsStrictlyGE pK.1 ∧ K.val.IsStrictlyLE pK.2 :=
+    Classical.choose_spec (existsBoundsPairOver K.val K.property)
+  have hL : L.val.IsStrictlyGE pK.1 ∧ L.val.IsStrictlyLE pK.2 := by
     rw [hbound]
-    exact Classical.choose_spec (existsBoundsPairOver L.1 L.2)
+    exact Classical.choose_spec (existsBoundsPairOver L.val L.property)
   have hz : ∀ {M : CochainComplex Sk ℤ} {i : ℤ}, M.IsStrictlyGE pK.1 → M.IsStrictlyLE pK.2 →
       i ∉ Set.Icc pK.1 pK.2 → IsZero (M.X i) := by
     intro M i ha hb hi
@@ -152,23 +152,23 @@ private lemma encodeBounded_injective :
     · exact (CochainComplex.isStrictlyLE_iff M pK.2).1 hb i (by omega)
   rw [← hbound] at hcode'
   let dataK : BCode Sk pK.1 pK.2 :=
-    ⟨fun i ↦ K.1.X i.val, fun i j ↦ K.1.d i.val j.val⟩
+    ⟨fun i ↦ K.val.X i.val, fun i j ↦ K.val.d i.val j.val⟩
   let dataL : BCode Sk pK.1 pK.2 :=
-    ⟨fun i ↦ L.1.X i.val, fun i j ↦ L.1.d i.val j.val⟩
+    ⟨fun i ↦ L.val.X i.val, fun i j ↦ L.val.d i.val j.val⟩
   have hdata : dataK = dataL := eq_of_heq hcode'
-  have hterms : (fun i : Interval pK.1 pK.2 ↦ K.1.X i.val) =
-      (fun i : Interval pK.1 pK.2 ↦ L.1.X i.val) := congrArg Sigma.fst hdata
-  have htermsAll : K.1.X = L.1.X := by
+  have hterms : (fun i : Interval pK.1 pK.2 ↦ K.val.X i.val) =
+      (fun i : Interval pK.1 pK.2 ↦ L.val.X i.val) := congrArg Sigma.fst hdata
+  have htermsAll : K.val.X = L.val.X := by
     funext i
     by_cases hi : i ∈ Set.Icc pK.1 pK.2
     · exact congrFun hterms ⟨i, hi⟩
     · exact skeleton_skeletal (C := A)
         ⟨(hz hK.1 hK.2 hi).iso (hz hL.1 hL.2 hi)⟩
-  have hdf : HEq (fun (i j : Interval pK.1 pK.2) ↦ K.1.d i.val j.val)
-      (fun (i j : Interval pK.1 pK.2) ↦ L.1.d i.val j.val) :=
+  have hdf : HEq (fun (i j : Interval pK.1 pK.2) ↦ K.val.d i.val j.val)
+      (fun (i j : Interval pK.1 pK.2) ↦ L.val.d i.val j.val) :=
     (Sigma.mk.inj_iff.mp hdata).2
   apply Subtype.ext
-  refine HomologicalComplex.ext (V := Sk) (C₁ := K.1) (C₂ := L.1) htermsAll fun i j _ ↦ ?_
+  refine HomologicalComplex.ext (V := Sk) (C₁ := K.val) (C₂ := L.val) htermsAll fun i j _ ↦ ?_
   by_cases hi : i ∈ Set.Icc pK.1 pK.2
   · by_cases hj : j ∈ Set.Icc pK.1 pK.2
     · exact diff_comm_of_heq hterms hdf ⟨i, hi⟩ ⟨j, hj⟩
@@ -268,7 +268,7 @@ private noncomputable abbrev FHC : CochainComplex Sk ℤ ⥤ CochainComplex A �
 with a roof out of it. -/
 private abbrev FractionCode (K L : CochainComplex A ℤ) :=
   Σ K' : {X : CochainComplex Sk ℤ // IsBoundedComplex X},
-    ((FHC.obj K'.1 ⟶ K) × (FHC.obj K'.1 ⟶ L))
+    ((FHC.obj K'.val ⟶ K) × (FHC.obj K'.val ⟶ L))
 
 /-- There are countably many codes for morphisms of the derived category. -/
 private lemma countableFractionCode (K L : CochainComplex A ℤ)
@@ -276,12 +276,12 @@ private lemma countableFractionCode (K L : CochainComplex A ℤ)
     Countable (FractionCode K L) := by
   classical
   have hfib : ∀ K' : {X : CochainComplex Sk ℤ // IsBoundedComplex X},
-      Countable ((FHC.obj K'.1 ⟶ K) × (FHC.obj K'.1 ⟶ L)) := by
+      Countable ((FHC.obj K'.val ⟶ K) × (FHC.obj K'.val ⟶ L)) := by
     intro K'
-    have hK' : BoundedComplexOver A (FHC.obj K'.1) :=
-      (bounded_mapComplex_iff (F := fromSkeleton A) K'.1).2 K'.2
-    have : Countable (FHC.obj K'.1 ⟶ K) := boundedMapCountableA _ _ hK' hK
-    have : Countable (FHC.obj K'.1 ⟶ L) := boundedMapCountableA _ _ hK' hL
+    have hK' : BoundedComplexOver A (FHC.obj K'.val) :=
+      (bounded_mapComplex_iff (F := fromSkeleton A) K'.val).2 K'.property
+    have : Countable (FHC.obj K'.val ⟶ K) := boundedMapCountableA _ _ hK' hK
+    have : Countable (FHC.obj K'.val ⟶ L) := boundedMapCountableA _ _ hK' hL
     infer_instance
   have := countableBoundedComplexes (A := A)
   infer_instance
@@ -291,7 +291,7 @@ omit [EssentiallyCountableCategory A] in
 skeleton. -/
 private lemma exists_boundedComplex_iso (M : CochainComplex A ℤ) {a b : ℤ}
     (hGE : M.IsStrictlyGE a) (hLE : M.IsStrictlyLE b) :
-    ∃ K : {K : CochainComplex Sk ℤ // IsBoundedComplex K}, Nonempty (FHC.obj K.1 ≅ M) := by
+    ∃ K : {K : CochainComplex Sk ℤ // IsBoundedComplex K}, Nonempty (FHC.obj K.val ≅ M) := by
   let Msk := (skeletonComplexEquiv).inverse.obj M
   have e : FHC.obj Msk ≅ M := by
     simpa [FHC, Msk, skeletonComplexEquiv] using (skeletonComplexEquiv).counitIso.app M
@@ -364,22 +364,22 @@ private lemma strictLE_to_LE (K : CochainComplex A ℤ) (n : ℤ)
 omit [EssentiallyCountableCategory A] in
 /-- Bounds for a bounded derived object, packaged as a single pair. -/
 private lemma derivedBounds (X : DerivedCategory.Bounded A) :
-    ∃ p : ℤ × ℤ, X.1.IsGE p.1 ∧ X.1.IsLE p.2 := by
-  rcases X.2 with ⟨⟨a, hGE⟩, ⟨b, hLE⟩⟩
+    ∃ p : ℤ × ℤ, X.obj.IsGE p.1 ∧ X.obj.IsLE p.2 := by
+  rcases X.property with ⟨⟨a, hGE⟩, ⟨b, hLE⟩⟩
   exact ⟨(a, b), hGE, hLE⟩
 
 /-- A representative of a bounded derived object by a bounded complex over the skeleton. -/
 private noncomputable def boundedDerivedRepresentative
     (X : DerivedCategory.Bounded A) :
     Σ K : {K : CochainComplex Sk ℤ // IsBoundedComplex K},
-      (DerivedCategory.Q.obj (FHC.obj K.1) ≅ X.1) := by
+      (DerivedCategory.Q.obj (FHC.obj K.val) ≅ X.obj) := by
   classical
   let p := Classical.choose (derivedBounds X)
   have hp := Classical.choose_spec (derivedBounds X)
-  haveI : X.1.IsGE p.1 := hp.1
-  haveI : X.1.IsLE p.2 := hp.2
+  haveI : X.obj.IsGE p.1 := hp.1
+  haveI : X.obj.IsLE p.2 := hp.2
   choose M hGEM hLEM eX using
-    DerivedCategory.exists_iso_Q_obj_of_isGE_of_isLE X.1 p.1 p.2
+    DerivedCategory.exists_iso_Q_obj_of_isGE_of_isLE X.obj p.1 p.2
   let hM := exists_boundedComplex_iso M hGEM hLEM
   exact ⟨hM.choose, asIso (DerivedCategory.Q.map (Classical.choice hM.choose_spec).hom) ≪≫
     (Classical.choice eX).symm⟩
@@ -391,10 +391,10 @@ private lemma derivedBoundedHom_countable (X Y : DerivedCategory.Bounded A) :
   let rX := boundedDerivedRepresentative X
   let rY := boundedDerivedRepresentative Y
   have : Countable
-      (DerivedCategory.Q.obj (FHC.obj rX.1.1) ⟶
-        DerivedCategory.Q.obj (FHC.obj rY.1.1)) :=
-    derivedHom_countableSk rX.1.1 rY.1.1 rX.1.2 rY.1.2
-  have : Countable (X.1 ⟶ Y.1) :=
+      (DerivedCategory.Q.obj (FHC.obj rX.1.val) ⟶
+        DerivedCategory.Q.obj (FHC.obj rY.1.val)) :=
+    derivedHom_countableSk rX.1.val rY.1.val rX.1.property rY.1.property
+  have : Countable (X.obj ⟶ Y.obj) :=
     Countable.of_equiv _ (Iso.homCongr rX.2 rY.2)
   exact Function.Injective.countable (f := fun f : X ⟶ Y ↦ f.hom)
     fun _ _ h ↦ ObjectProperty.hom_ext (DerivedCategory.TStructure.t.bounded) h
@@ -404,14 +404,14 @@ private noncomputable def boundedDerivedObjectOfSk
     (K : {K : CochainComplex Sk ℤ // IsBoundedComplex K}) :
     DerivedCategory.Bounded A := by
   classical
-  let h := (bounded_mapComplex_iff (F := fromSkeleton A) K.1).2 K.2
+  let h := (bounded_mapComplex_iff (F := fromSkeleton A) K.val).2 K.property
   let p := Classical.choose (existsBoundsPairOver _ h)
   have hp := Classical.choose_spec (existsBoundsPairOver _ h)
-  haveI : (DerivedCategory.Q.obj (FHC.obj K.1)).IsGE p.1 :=
+  haveI : (DerivedCategory.Q.obj (FHC.obj K.val)).IsGE p.1 :=
     (DerivedCategory.isGE_Q_obj_iff _ p.1).2 (strictGE_to_GE _ _ hp.1)
-  haveI : (DerivedCategory.Q.obj (FHC.obj K.1)).IsLE p.2 :=
+  haveI : (DerivedCategory.Q.obj (FHC.obj K.val)).IsLE p.2 :=
     (DerivedCategory.isLE_Q_obj_iff _ p.2).2 (strictLE_to_LE _ _ hp.2)
-  exact ⟨DerivedCategory.Q.obj (FHC.obj K.1),
+  exact ⟨DerivedCategory.Q.obj (FHC.obj K.val),
     ⟨⟨p.1, inferInstance⟩, ⟨p.2, inferInstance⟩⟩⟩
 
 /-- The isomorphism class of the bounded derived object of a bounded complex over the skeleton. -/
@@ -431,7 +431,7 @@ private lemma boundedDerivedObjectSkeletonMap_surjective :
   let r := boundedDerivedRepresentative X
   let Ksk := r.1
   let Y := boundedDerivedObjectOfSk Ksk
-  have eY : Y.1 ≅ X.1 := by simpa [Y, boundedDerivedObjectOfSk] using r.2
+  have eY : Y.obj ≅ X.obj := by simpa [Y, boundedDerivedObjectOfSk] using r.2
   have eFull : Y ≅ X := ObjectProperty.isoMk
     (P := DerivedCategory.TStructure.t.bounded) eY
   refine ⟨Ksk, ?_⟩

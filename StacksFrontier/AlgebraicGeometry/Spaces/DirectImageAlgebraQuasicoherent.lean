@@ -75,7 +75,7 @@ theorem isQuasicoherentOnSite_restrictScalars_structureRingSheafDirectImage
   SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((SheafOfModules.restrictScalars.{u} (structureSharp B S hS f)).mapIso
       (Stacks.Sheaves.ToposPullback.pullbackModuleUnitIso
-        (SmallEtale.topology B S hS X.1) (smallEtaleDirectImage B S hS f)
+        (SmallEtale.topology B S hS X.obj) (smallEtaleDirectImage B S hS f)
         (structureRingSheaf B S hS Y))).symm
     (isQuasicoherentOnSite_modulePushforward_of_isAffineHom_unconditional B S hS f hf
       (SheafOfModules.unit (structureRingSheaf B S hS Y))

@@ -9,7 +9,7 @@ public import StacksFrontier.CategoryTheory.Sites.Point.ToposPoints
 Let `X` be a ringed topos. Its units subsheaf `O_X^*` admits a description by a finite limit:
 paired with the inverse, it is the fibre product of the multiplication of the structure sheaf
 over the unit section. That description is
-`AlgebraicGeometry.RingedTopos.unitsPair_isPullback`; it is what makes the units subsheaf
+`AlgebraicGeometry.RingedSite.unitsPair_isPullback`; it is what makes the units subsheaf
 survive any left-exact operation, since a left-exact functor carries a cartesian square to a
 cartesian square.
 
@@ -22,25 +22,25 @@ gives the identification `(O_X^*)_p = (O_{X,p})^*`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.unitsInvPair`: a section of the units subsheaf, paired with
+* `AlgebraicGeometry.RingedSite.unitsInvPair`: a section of the units subsheaf, paired with
   its inverse in the order `(u⁻¹, u)`.
-* `AlgebraicGeometry.RingedTopos.unitsObjToUnits`: the image under `P` of a section of the
+* `AlgebraicGeometry.RingedSite.unitsObjToUnits`: the image under `P` of a section of the
   units subsheaf, viewed as a unit of the transported ring.
-* `AlgebraicGeometry.RingedTopos.unitsObjEquiv`: the resulting bijection
+* `AlgebraicGeometry.RingedSite.unitsObjEquiv`: the resulting bijection
   `P(O_X^*) ≃ (P(O_X))^*`.
-* `AlgebraicGeometry.RingedTopos.stalkUnitsEquiv`: the bijection `(O_X^*)_p ≃ (O_{X,p})^*` at a
+* `AlgebraicGeometry.RingedSite.stalkUnitsEquiv`: the bijection `(O_X^*)_p ≃ (O_{X,p})^*` at a
   point `p` of the topos.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.isPullback_map_unitsPair`: the cartesian square of the units
+* `AlgebraicGeometry.RingedSite.isPullback_map_unitsPair`: the cartesian square of the units
   subsheaf stays cartesian after applying `P`.
-* `AlgebraicGeometry.RingedTopos.bijective_unitsObjToUnits`: the comparison map is a bijection.
-* `AlgebraicGeometry.RingedTopos.unitsObjEquiv_apply_val` and
-  `AlgebraicGeometry.RingedTopos.stalkUnitsEquiv_apply_val`: the bijections are compatible with
+* `AlgebraicGeometry.RingedSite.bijective_unitsObjToUnits`: the comparison map is a bijection.
+* `AlgebraicGeometry.RingedSite.unitsObjEquiv_apply_val` and
+  `AlgebraicGeometry.RingedSite.stalkUnitsEquiv_apply_val`: the bijections are compatible with
   the inclusion of the units subsheaf into the structure sheaf.
-* `AlgebraicGeometry.RingedTopos.isUnit_iff_exists_map_unitsIncl` and
-  `AlgebraicGeometry.RingedTopos.isUnit_stalk_iff`: a section of the transported structure
+* `AlgebraicGeometry.RingedSite.isUnit_iff_exists_map_unitsIncl` and
+  `AlgebraicGeometry.RingedSite.isUnit_stalk_iff`: a section of the transported structure
   sheaf, in particular an element of a stalk, is invertible exactly when it lifts through the
   transported units subsheaf.
 
@@ -76,7 +76,7 @@ open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance] CategoryTheory.Sheaf.ringObjRing
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 universe t w v u
 
@@ -90,7 +90,7 @@ noncomputable local instance (priority := high) hasBinaryProduct_sheaf_type'
     hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape (sheafToPresheaf J (Type w))
   HasLimitsOfShape.has_limit _
 
-variable (X : RingedTopos.{v, u, w}) [X.J.HasSheafCompose (forget RingCat.{w})]
+variable (X : RingedSite.{u, v, w}) [X.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
 /-! ### The unit and its inverse in the other order -/
@@ -296,6 +296,6 @@ theorem isUnit_stalk_iff (p : PointOfTopos.{w, v, u} X.J) (a : stalkRingObj X p)
   let := p.preservesFiniteLimits
   isUnit_iff_exists_map_unitsIncl X p.inverseImage a
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

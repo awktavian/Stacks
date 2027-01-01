@@ -79,10 +79,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       V₂.obj.hom)
@@ -104,7 +104,7 @@ theorem relativelyRepresentable_chartRelativeSpecQuotientHom :
 
 section Chart
 
-variable (W : ChartOver B S hS X.1 V₂)
+variable (W : ChartOver B S hS X.obj V₂)
     (hW : B.Contains (chartRelativeSpec B S hS X A hA W.obj))
 
 include hsq hsurj hV''
@@ -114,7 +114,7 @@ include hsq hsurj hV''
 `AlgebraicGeometry.Space.chartRelativeSpecAtlasOver`. -/
 def chartRelativeSpecAtlasOverChart :
     SmallEtale B S hS
-      (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').1 :=
+      (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').obj :=
   ⟨CostructuredArrow.mk (chartRelativeSpecAtlasOver B S hS X A hA pr₁ pr₂ hV' hV₂ W hW),
     (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
       (isPullback_chartRelativeSpecAtlasOver B S hS X A hA pr₁ pr₂ hsq hsurj hV' hV₂ hV''
@@ -200,7 +200,7 @@ def smallBaseChangeChartRelativeSpecIso :
             hV' hV₂ hV'')).obj W.obj ≅
       chartRelativeSpecAtlasOverChart B S hS X A hA pr₁ pr₂ hsq hsurj hV' hV₂ hV'' W hW :=
   (IsEtaleChart B S hS
-      (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').1).isoMk
+      (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').obj).isoMk
     (CostructuredArrow.isoMk
       (chartRelativeSpecAtlasOverLeftIso B S hS X A hA pr₁ pr₂ hsq hsurj hV' hV₂ hV'' W hW)
       (chartRelativeSpecAtlasOverLeftIso_hom_comp_atlas B S hS X A hA pr₁ pr₂ hsq hsurj
@@ -246,7 +246,7 @@ end Chart
 
 section Naturality
 
-variable (W W₂ : ChartOver B S hS X.1 V₂)
+variable (W W₂ : ChartOver B S hS X.obj V₂)
     (hW : B.Contains (chartRelativeSpec B S hS X A hA W.obj))
     (hW₂ : B.Contains (chartRelativeSpec B S hS X A hA W₂.obj))
 
@@ -301,11 +301,11 @@ theorem smallBaseChangeChartRelativeSpecIso_naturality (k : W ⟶ W₂) :
             W W₂ hW hW₂ k).hom)).symm
   · refine (yoneda.map_comp _ _).symm.trans
       ((congrArg yoneda.map ?_).trans (yoneda.map_comp _ _))
-    show (smallBaseChange B S hS
+    change (smallBaseChange B S hS
               (chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'')
               (relativelyRepresentable_chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq
                 hsurj hV' hV₂ hV'') ⋙ SmallEtale.toOver B S hS
-                (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').1).map
+                (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').obj).map
             k.hom ≫
           (smallBaseChangeChartRelativeSpecLeftIso B S hS X A hA pr₁ pr₂ hsq hsurj
               hV' hV₂ hV'' W₂ hW₂).hom ≫
@@ -328,7 +328,7 @@ end Naturality
 
 section Functor
 
-variable (hcon : ∀ V : SmallEtale B S hS X.1, B.Contains (chartRelativeSpec B S hS X A hA V))
+variable (hcon : ∀ V : SmallEtale B S hS X.obj, B.Contains (chartRelativeSpec B S hS X A hA V))
 
 include hsq hsurj hV''
 
@@ -336,9 +336,9 @@ include hsq hsurj hV''
 charts of `X'`: on objects it is `AlgebraicGeometry.Space.chartRelativeSpecAtlasOverChart` and on
 morphisms the morphism of relative spectra. -/
 def chartRelativeSpecAtlasOverFunctor :
-    ChartOver B S hS X.1 V₂ ⥤
+    ChartOver B S hS X.obj V₂ ⥤
       SmallEtale B S hS
-        (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').1 where
+        (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').obj where
   obj W := chartRelativeSpecAtlasOverChart B S hS X A hA pr₁ pr₂ hsq hsurj hV' hV₂ hV''
     W (hcon W.obj)
   map {W W₂} k := chartRelativeSpecAtlasOverChartMap B S hS X A hA pr₁ pr₂ hsq hsurj
@@ -354,7 +354,7 @@ def chartRelativeSpecAtlasOverFunctor :
 /-- Base change along `ν` of the charts over `V₂` is isomorphic, as a functor to the étale scheme
 charts of `X'`, to the relative spectrum of `A` over them. -/
 def smallBaseChangeChartRelativeSpecFunctorIso :
-    chartOverInclusion B S hS X.1 V₂ ⋙
+    chartOverInclusion B S hS X.obj V₂ ⋙
         smallBaseChange B S hS
           (chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'')
           (relativelyRepresentable_chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq hsurj

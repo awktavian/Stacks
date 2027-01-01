@@ -96,7 +96,7 @@ attribute [local implicit_reducible] Bicategory.InducedBicategory
 of Stacks 0458 attached to the map on object spaces. -/
 noncomputable abbrev objectSpaceMap (φ : Hom G G') :
     (fibredCategory C S hS G.objects.obj).val ⥤ᵇ (fibredCategory C S hS G'.objects.obj).val :=
-  (associatedMap C S hS φ.toGroupoidHom.mapObjects).1.hom
+  (associatedMap C S hS φ.toGroupoidHom.mapObjects).val.hom
 
 /-- **The inclusion of the object points strictly intertwines the map on object spaces with the
 map of pointwise presentations.**

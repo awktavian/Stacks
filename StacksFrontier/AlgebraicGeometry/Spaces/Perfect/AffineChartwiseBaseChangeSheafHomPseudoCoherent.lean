@@ -41,6 +41,13 @@ the maps of Stacks 08JF along the étale morphisms `a`, `a'` to the condition fo
 * [Stacks Project, Tag 08JF](https://stacks.math.columbia.edu/tag/08JF)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -48,10 +55,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /- The standard model of the derived category: the derived functors this file uses (derived
 pullback, pushforward, tensor product and internal Hom on ringed sites and topoi) are stated
@@ -241,12 +244,13 @@ theorem affineChartwiseBaseChange_sheafHom_of_isPseudoCoherent {Y Y' : Algebraic
     (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (sq : IsPullback g' f' f g)
     (hg : HasFiniteTorDimension g)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) E)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hK : DerivedCategoryB.derivedCategoryBPlus
           (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) K)
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O))) K)
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (hK' : QcohDerived B S hS X' K')
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')

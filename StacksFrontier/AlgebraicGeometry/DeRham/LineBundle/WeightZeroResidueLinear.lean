@@ -126,31 +126,32 @@ private theorem weightZeroVal_cast_wedge_pullbackHom {D : Situation.{u}} {p q n 
 with `b` its residue against a right wedge; then
 `x ∧ π^*α = π^*(a ∧ α) + (-1)^q π^*(b ∧ α) ∧ d log s`. -/
 theorem Situation.BaseChart.residueHom_weightZeroWedge {D : Situation.{u}} (c : D.BaseChart)
-    (p q : ℕ) (x : Γ(D.weightZero (p + 1), c.U.1))
-    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (q : ℤ), c.U.1)) :
-    (D.residueHom (p + q)).app c.U.1 (D.weightZeroCast (Nat.add_right_comm p 1 q)
-        ((D.weightZeroWedge (p + 1) q).app (op c.U.1) x ((D.pullbackHom q).app c.U.1 α))) =
-      Scheme.Hom.formWedge D.f p q c.U.1 ((D.residueHom p).app c.U.1 x) α := by
+    (p q : ℕ) (x : Γ(D.weightZero (p + 1), c.U.val))
+    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (q : ℤ), c.U.val)) :
+    (D.residueHom (p + q)).app c.U.val (D.weightZeroCast (Nat.add_right_comm p 1 q)
+        ((D.weightZeroWedge (p + 1) q).app (op c.U.val) x ((D.pullbackHom q).app c.U.val α))) =
+      Scheme.Hom.formWedge D.f p q c.U.val ((D.residueHom p).app c.U.val x) α := by
   rw [D.residueHom_app, D.residueHom_app, weightZeroVal_cast_wedge_pullbackHom]
   set b := c.model.res p (D.weightZeroVal (p + 1) x) with hb
   obtain ⟨a, ha⟩ := c.model.exists_decomposition (D.weightZeroVal_mem (p + 1) x)
     (c.isDlog_laurentDlog c.unit) c.unit_mem
-  have ha' : D.weightZeroVal (p + 1) x = D.pullbackG (p + 1) c.U.1 a +
-      D.gradedWedge p c.U.1 (D.pullbackG p c.U.1 b) (D.laurentDlog c.U.1 c.unit) := ha
-  have key : D.ambientCast (Nat.add_right_comm p 1 q) (D.ambientWedge (p + 1) q c.U.1
-      (D.weightZeroVal (p + 1) x) (D.pullbackG q c.U.1 α)) =
-      D.pullbackG (p + q + 1) c.U.1 (Scheme.Hom.formCast (Nat.add_right_comm p 1 q)
-          (Scheme.Hom.formWedge D.f (p + 1) q c.U.1 a α)) +
-        D.gradedWedge (p + q) c.U.1
-          (D.pullbackG (p + q) c.U.1 ((-1 : ℤ) ^ q • Scheme.Hom.formWedge D.f p q c.U.1 b α))
-          (D.laurentDlog c.U.1 c.unit) := by
+  have ha' : D.weightZeroVal (p + 1) x = D.pullbackG (p + 1) c.U.val a +
+      D.gradedWedge p c.U.val (D.pullbackG p c.U.val b) (D.laurentDlog c.U.val c.unit) := ha
+  have key : D.ambientCast (Nat.add_right_comm p 1 q) (D.ambientWedge (p + 1) q c.U.val
+      (D.weightZeroVal (p + 1) x) (D.pullbackG q c.U.val α)) =
+      D.pullbackG (p + q + 1) c.U.val (Scheme.Hom.formCast (Nat.add_right_comm p 1 q)
+          (Scheme.Hom.formWedge D.f (p + 1) q c.U.val a α)) +
+        D.gradedWedge (p + q) c.U.val
+          (D.pullbackG (p + q) c.U.val ((-1 : ℤ) ^ q • Scheme.Hom.formWedge D.f p q c.U.val b α))
+          (D.laurentDlog c.U.val c.unit) := by
     rw [ha', D.ambientWedge_add_left, D.ambientCast_add, ← D.pullbackG_formWedge,
       D.pullbackG_formCast, D.ambientWedge_gradedWedge, ← D.pullbackG_formWedge,
       D.pullbackG_zsmul, D.gradedWedge_zsmul_left]
   rw [key]
   have hres := c.model.res_decomposition (p + q) (Scheme.Hom.formCast (Nat.add_right_comm p 1 q)
-    (Scheme.Hom.formWedge D.f (p + 1) q c.U.1 a α))
-    ((-1 : ℤ) ^ q • Scheme.Hom.formWedge D.f p q c.U.1 b α) (c.isDlog_laurentDlog c.unit) c.unit_mem
+    (Scheme.Hom.formWedge D.f (p + 1) q c.U.val a α))
+    ((-1 : ℤ) ^ q •
+        Scheme.Hom.formWedge D.f p q c.U.val b α) (c.isDlog_laurentDlog c.unit) c.unit_mem
   refine (congrArg (fun z => ((-1 : ℤ) ^ (p + q)) • z) hres).trans ?_
   rw [D.formWedge_zsmul_left, smul_smul, ← pow_add, show p + q + q = p + 2 * q by ring, pow_add,
     pow_mul, neg_one_sq, one_pow, mul_one]
@@ -158,13 +159,14 @@ theorem Situation.BaseChart.residueHom_weightZeroWedge {D : Situation.{u}} (c : 
 /-- **Over a base chart, `Res(x ∧ π^*α) = 0` for `x` of degree zero**: such an `x` is pulled back
 from `X`. -/
 theorem Situation.BaseChart.residueHom_weightZeroWedge_zero {D : Situation.{u}} (c : D.BaseChart)
-    (q : ℕ) (x : Γ(D.weightZero 0, c.U.1))
-    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f ((q + 1 : ℕ) : ℤ), c.U.1)) :
-    (D.residueHom q).app c.U.1 (D.weightZeroCast (Nat.zero_add (q + 1))
-        ((D.weightZeroWedge 0 (q + 1)).app (op c.U.1) x ((D.pullbackHom (q + 1)).app c.U.1 α))) =
+    (q : ℕ) (x : Γ(D.weightZero 0, c.U.val))
+    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f ((q + 1 : ℕ) : ℤ), c.U.val)) :
+    (D.residueHom q).app c.U.val (D.weightZeroCast (Nat.zero_add (q + 1))
+        ((D.weightZeroWedge 0 (q + 1)).app (op c.U.val) x
+            ((D.pullbackHom (q + 1)).app c.U.val α))) =
       0 := by
   obtain ⟨a, ha⟩ := c.model.exists_pull_zero (D.weightZeroVal_mem 0 x)
-  have ha' : D.weightZeroVal 0 x = D.pullbackG 0 c.U.1 a := ha
+  have ha' : D.weightZeroVal 0 x = D.pullbackG 0 c.U.val a := ha
   rw [D.residueHom_app, weightZeroVal_cast_wedge_pullbackHom, ha', ← D.pullbackG_formWedge,
     D.pullbackG_formCast]
   exact (congrArg (((-1 : ℤ) ^ q) • ·) (c.model.res_pull q _ (c.isDlog_laurentDlog c.unit)
@@ -216,7 +218,7 @@ theorem Situation.residueHom_weightZeroWedge (p q : ℕ) (U : D.X.Opens)
   refine Stacks.Coherent.modulesSections_eq_of_locally_eq
     (Scheme.Hom.relativeDifferentialForms D.f ((p + q : ℕ) : ℤ)) U _ _ fun z hz => ?_
   obtain ⟨c, hzc, hcU⟩ := D.exists_baseChart hz
-  refine ⟨c.U.1, hcU, hzc, ?_⟩
+  refine ⟨c.U.val, hcU, hzc, ?_⟩
   rw [D.residueHom_map _ hcU, D.weightZeroCast_map (Nat.add_right_comm p 1 q) hcU
       ((D.weightZeroWedge (p + 1) q).app (op U) x ((D.pullbackHom q).app U α)),
     D.weightZeroWedge_map _ _ hcU x ((D.pullbackHom q).app U α),
@@ -232,7 +234,7 @@ theorem Situation.residueHom_weightZeroWedge_zero (q : ℕ) (U : D.X.Opens)
   refine Stacks.Coherent.modulesSections_eq_of_locally_eq
     (Scheme.Hom.relativeDifferentialForms D.f (q : ℤ)) U _ _ fun z hz => ?_
   obtain ⟨c, hzc, hcU⟩ := D.exists_baseChart hz
-  refine ⟨c.U.1, hcU, hzc, ?_⟩
+  refine ⟨c.U.val, hcU, hzc, ?_⟩
   rw [D.residueHom_map _ hcU, D.weightZeroCast_map (Nat.zero_add (q + 1)) hcU
       ((D.weightZeroWedge 0 (q + 1)).app (op U) x ((D.pullbackHom (q + 1)).app U α)),
     D.weightZeroWedge_map _ _ hcU x ((D.pullbackHom (q + 1)).app U α),

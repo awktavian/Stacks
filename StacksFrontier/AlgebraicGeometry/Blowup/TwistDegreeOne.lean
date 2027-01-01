@@ -96,10 +96,6 @@ namespace Stacks.AlgebraicGeometry.ProjDegreeOne
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 /-- A homogeneous element of degree one has affine standard open. -/
 public theorem isAffineOpen_basicOpen_degreeOne (f : S) (hf : f ∈ 𝒮 1) :
     IsAffineOpen (Proj.basicOpen 𝒮 f) :=
@@ -110,7 +106,7 @@ degree one over its degree-zero part. -/
 public theorem iSup_basicOpen_degreeOne_eq_top
     (h : Algebra.adjoin (𝒮 0) ((𝒮 1 : Set S)) = ⊤) :
     ⨆ f : 𝒮 1, Proj.basicOpen 𝒮 (f : S) = ⊤ := by
-  refine Proj.iSup_basicOpen_eq_top' 𝒮 (fun f : 𝒮 1 ↦ (f : S)) (fun f ↦ ⟨1, f.2⟩) ?_
+  refine Proj.iSup_basicOpen_eq_top' 𝒮 (fun f : 𝒮 1 ↦ (f : S)) (fun f ↦ ⟨1, f.property⟩) ?_
   convert h using 2
   ext x
   simp
@@ -140,7 +136,7 @@ public theorem isLocallyTrivial_twistingSheaf
     Stacks.SheafOfModules.Invertible.IsLocallyTrivial (twistingSheaf 𝒮 n) :=
   ⟨↥(𝒮 1), fun f ↦ ProjectiveSpectrum.basicOpen 𝒮 (f : S),
     coversTop_basicOpen_degreeOne 𝒮 h,
-    fun f ↦ ⟨twistingSheafOverBasicOpenDegreeOneIsoUnit 𝒮 (f : S) f.2 n⟩⟩
+    fun f ↦ ⟨twistingSheafOverBasicOpenDegreeOneIsoUnit 𝒮 (f : S) f.property n⟩⟩
 
 /-- **Every twisting sheaf on `Proj 𝒮` is finite locally free of rank one** when `𝒮` is
 generated in degree one over its degree-zero part. -/
@@ -165,7 +161,7 @@ public theorem isInvertible_twistingSheaf
       (twistingSheaf 𝒮 n) :=
   Stacks.SheafOfModules.isInvertible_of_coversTop_iso_unit _ _ _
     (coversTop_basicOpen_degreeOne 𝒮 h)
-    (fun f ↦ twistingSheafOverBasicOpenDegreeOneIsoUnit 𝒮 (f : S) f.2 n)
+    (fun f ↦ twistingSheafOverBasicOpenDegreeOneIsoUnit 𝒮 (f : S) f.property n)
 
 end Stacks.AlgebraicGeometry.ProjDegreeOne
 

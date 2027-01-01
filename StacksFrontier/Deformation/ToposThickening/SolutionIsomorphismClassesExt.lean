@@ -54,7 +54,7 @@ universe t u v' u' w'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

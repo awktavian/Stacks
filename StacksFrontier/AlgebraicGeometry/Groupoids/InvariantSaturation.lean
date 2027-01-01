@@ -71,7 +71,7 @@ theorem isInvariantSet_target_image_source_preimage (G : GroupoidScheme S)
 theorem isOpen_target_image_source_preimage (G : GroupoidScheme S)
     (ht : IsOpenMap G.target.left.base) (W : G.objects.left.Opens) :
     IsOpen (G.target.left.base '' (G.source.left.base ⁻¹' (W : Set G.objects.left))) :=
-  ht _ (Continuous.isOpen_preimage (by fun_prop) _ W.2)
+  ht _ (Continuous.isOpen_preimage (by fun_prop) _ W.is_open')
 
 /-- When the target map is open and the source map is quasi-compact, every point of the object
 scheme of a groupoid scheme has an invariant quasi-compact open neighbourhood. -/
@@ -88,7 +88,7 @@ theorem exists_invariant_compact_open_neighborhood (G : GroupoidScheme S)
       identity_left_comp_source_left] using hxW, by simp [← Scheme.Hom.comp_apply,
       identity_left_comp_target_left]⟩
   · exact isInvariantSet_target_image_source_preimage G (W : Set G.objects.left)
-  · exact (QuasiCompact.isCompact_preimage (f := G.source.left) _ W.2 hW.isCompact).image
+  · exact (QuasiCompact.isCompact_preimage (f := G.source.left) _ W.is_open' hW.isCompact).image
       (by fun_prop)
 
 end Stacks.Groupoids

@@ -189,28 +189,29 @@ attribute [local instance] Situation.AffineChart.algebraRA Situation.BaseChart.a
 multiplicative.** -/
 theorem Situation.BaseChart.formsL_mul {D : Situation.{u}} (c : D.BaseChart) (p q : ℕ)
     (x : Γ(Scheme.Hom.relativeDifferentialForms (D.laurentSpectrumToBase ≫ D.f) (p : ℤ),
-      D.laurentSpectrumToBase ⁻¹ᵁ c.U.1))
+      D.laurentSpectrumToBase ⁻¹ᵁ c.U.val))
     (y : Γ(Scheme.Hom.relativeDifferentialForms (D.laurentSpectrumToBase ≫ D.f) (q : ℤ),
-      D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)) :
+      D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)) :
     (c.formsL (p + q)).hom
         (((Scheme.Modules.exteriorAlgebra (Scheme.Hom.relativeDifferentials
           (D.laurentSpectrumToBase ≫ D.f))).mul (p : ℤ) q).app
-          (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)) x y) =
+          (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)) x y) =
       exteriorPower.wedgeMul p q ((c.formsL p).hom x) ((c.formsL q).hom y) := by
   refine Eq.trans ?_ (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_mul
-    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.2 c.preimage_le p q x y)
+    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.property c.preimage_le p q x y)
   congr 1
 
 /-- **Over a base chart the wedge product is the wedge product of Kähler forms.** -/
 theorem Situation.BaseChart.formsLF_ambientWedge {D : Situation.{u}} (c : D.BaseChart) (p q : ℕ)
-    (η : Γ(D.gradedAmbient p, c.U.1)) (ξ : Γ(D.gradedAmbient q, c.U.1)) :
-    c.formsLF (p + q) (D.ambientWedge p q c.U.1 η ξ) =
+    (η : Γ(D.gradedAmbient p, c.U.val)) (ξ : Γ(D.gradedAmbient q, c.U.val)) :
+    c.formsLF (p + q) (D.ambientWedge p q c.U.val η ξ) =
       exteriorPower.wedgeMul p q (c.formsLF p η) (c.formsLF q ξ) := by
-  have h := c.formsL_mul p q (D.secG p c.U.1 η) (D.secG q c.U.1 ξ)
-  have h3 : D.secG (p + q) c.U.1 (D.ambientWedge p q c.U.1 η ξ) =
+  have h := c.formsL_mul p q (D.secG p c.U.val η) (D.secG q c.U.val ξ)
+  have h3 : D.secG (p + q) c.U.val (D.ambientWedge p q c.U.val η ξ) =
       ((Scheme.Modules.exteriorAlgebra (Scheme.Hom.relativeDifferentials
           (D.laurentSpectrumToBase ≫ D.f))).mul (p : ℤ) q).app
-          (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)) (D.secG p c.U.1 η) (D.secG q c.U.1 ξ) := rfl
+          (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)) (D.secG p c.U.val η) (D.secG q c.U.val
+              ξ) := rfl
   have h2 := congrArg (c.toΩB (p + q)) h
   rw [c.toΩB_wedgeMul p q, ← h3] at h2
   exact h2
@@ -224,7 +225,7 @@ theorem Situation.ambientWedge_mem (p q : ℕ) {U : D.X.Opens} (x : Γ(D.weightZ
       (D.gradedLaurentForms (p + q) 0).obj (op U) := by
   refine D.mem_gradedLaurentForms_of_locally (p + q) 0 _ fun z hz => ?_
   obtain ⟨c, hzc, hcU⟩ := D.exists_baseChart hz
-  refine ⟨c.U.1, hcU, hzc, ?_⟩
+  refine ⟨c.U.val, hcU, hzc, ?_⟩
   have hx := D.weightZeroVal_mem p ((D.weightZero p).presheaf.map (homOfLE hcU).op x)
   have hy := D.weightZeroVal_mem q ((D.weightZero q).presheaf.map (homOfLE hcU).op y)
   rw [D.weightZeroVal_map] at hx hy
@@ -233,7 +234,7 @@ theorem Situation.ambientWedge_mem (p q : ℕ) {U : D.X.Opens} (x : Γ(D.weightZ
   have hy' := (c.mem_iff_ψE q _).1 hy
   have hw := KaehlerDifferential.gradedDifferentialFormComponent_wedgeMul_mem _ p q hx' hy'
   rw [c.ψE_apply, c.ψE_apply, ← c.formsLF_ambientWedge, ← c.ψE_apply] at hw
-  exact (c.mem_iff_ψE (p + q) (D.ambientWedge p q c.U.1 _ _)).2 hw
+  exact (c.mem_iff_ψE (p + q) (D.ambientWedge p q c.U.val _ _)).2 hw
 
 /-- **The constant form `1` has weight zero.** -/
 theorem Situation.gradedOne_mem (U : D.X.Opens) :
@@ -382,8 +383,8 @@ theorem Situation.weightZeroVal_pullbackHom (p : ℕ) (U : D.X.Opens)
   refine Stacks.Coherent.modulesSections_eq_of_locally_eq (D.gradedAmbient p) U _ _
     fun z hz => ?_
   obtain ⟨c, hzc, hcU⟩ := D.exists_baseChart hz
-  refine ⟨c.U.1, hcU, hzc, ?_⟩
-  have h1 : (D.pullbackHom p).app c.U.1
+  refine ⟨c.U.val, hcU, hzc, ?_⟩
+  have h1 : (D.pullbackHom p).app c.U.val
       ((Scheme.Hom.relativeDifferentialForms D.f (p : ℤ)).presheaf.map (homOfLE hcU).op α) =
         (D.weightZero p).presheaf.map (homOfLE hcU).op ((D.pullbackHom p).app U α) :=
     PresheafOfModules.naturality_apply (D.pullbackHom p).val (homOfLE hcU).op α

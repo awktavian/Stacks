@@ -214,7 +214,7 @@ theorem exists_hom_pullback_of_comp (F : CurveFamily B hZ) {U W : BigFppfOver B 
     (q : W ⟶ F.base) (r : U ⟶ F.base) (p : U ⟶ W) (hpq : p ≫ q = r) :
     ∃ χ : F.pullback r ⟶ F.pullback q, χ.baseMap = p ∧ χ ≫ F.pullbackHom q = F.pullbackHom r := by
   obtain ⟨χ, ⟨hχ, hχc⟩, -⟩ :=
-    ((curvesFiberedCategory B hZ).2 :
+    ((curvesFiberedCategory B hZ).property :
       (curvesProjectionOver B hZ).IsFiberedInGroupoids).unique_lift
       (F.pullbackHom q) (F.pullbackHom r) p
       (show p ≫ (F.pullbackHom q).baseMap = (F.pullbackHom r).baseMap by simpa using hpq)

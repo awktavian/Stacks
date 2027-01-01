@@ -58,14 +58,17 @@ the exact lift `AlgebraicGeometry.PolynomialChart.chartBaseLift` of sections.
 * [Stacks Project, Tag 08V6](https://stacks.math.columbia.edu/tag/08V6)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveBaseTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Sites.FibredCategory.FibredCategorySituation Stacks.Cohomology.DerivedLowerShriek
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -190,18 +193,24 @@ abbrev chartBaseLift :
   liftStructureModules.{u, u} X
 
 /-- The lift is additive. -/
-instance additive_chartBaseLift : (chartBaseLift Λ X structureMap).Additive :=
+theorem additive_chartBaseLift : (chartBaseLift Λ X structureMap).Additive :=
   additive_liftStructureModules.{u, u} X
 
+attribute [local instance] AlgebraicGeometry.PolynomialChart.additive_chartBaseLift
+
 /-- The lift is exact. -/
-instance preservesFiniteLimits_chartBaseLift :
+theorem preservesFiniteLimits_chartBaseLift :
     PreservesFiniteLimits (chartBaseLift Λ X structureMap) :=
   preservesFiniteLimits_liftStructureModules.{u, u} X
 
+attribute [local instance] AlgebraicGeometry.PolynomialChart.preservesFiniteLimits_chartBaseLift
+
 /-- The lift is exact. -/
-instance preservesFiniteColimits_chartBaseLift :
+theorem preservesFiniteColimits_chartBaseLift :
     PreservesFiniteColimits (chartBaseLift Λ X structureMap) :=
   preservesFiniteColimits_liftStructureModules.{u, u} X
+
+attribute [local instance] AlgebraicGeometry.PolynomialChart.preservesFiniteColimits_chartBaseLift
 
 /-- **Tag 08V6, lifted**: `L_{𝒪_X/Λ̲} ⟶ L_{X/Spec Λ}` stays a quasi-isomorphism after lifting to
 the coefficient universe of the chart topos. -/

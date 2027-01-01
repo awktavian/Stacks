@@ -168,7 +168,7 @@ by **Stacks 0458**. -/
 def algebraicSpaceStackFunctor (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
     AlgebraicSpaces B S hS ⥤ AlgebraicStacks.{u, w} B S hS where
   obj X := algebraicSpaceStack.{u, w} B S hS X.obj X.property
-  map f := Bicategory.InducedBicategory.mkHom (associatedMap B S hS f.hom).1
+  map f := Bicategory.InducedBicategory.mkHom (associatedMap B S hS f.hom).val
   map_id X := by
     apply Bicategory.InducedBicategory.hom_ext
     refine hom_ext_of_obj B S hS fun z => ?_

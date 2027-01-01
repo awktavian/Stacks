@@ -81,14 +81,15 @@ theorem isClosedImmersion_changeBaseHom_iff
       IsClosedImmersion B S hS f := by
   constructor
   · rintro hbig U y hy F hF ⟨E⟩
-    exact (Space.isClosedImmersion_spacesOverSmallerBaseFunctor_iff B U.left.1 S U.left.2 hS
+    exact (Space.isClosedImmersion_spacesOverSmallerBaseFunctor_iff B U.left.obj S
+        U.left.property hS
       U.hom S' hS' g (U.hom ≫ g) rfl F hF).1 (hbig ((Over.map g).obj U) y
         (comp_changeBase_p_eq_map B S S' hS hS' g 𝒴.val U y hy) F hF
         ⟨TwoFibreProductOver.unrelocalizeFstEquivalenceOver_trans g hy f.hom.w E⟩)
   · rintro hsmall U' y hy' F hF ⟨E'⟩
     obtain ⟨h₀, hy, hg⟩ := exists_comp_p_eq_map_of_changeBase B S S' hS hS' g 𝒴.val U' y hy'
     rw [← hg, Over.mapComp_eq] at E'
-    exact (Space.isClosedImmersion_spacesOverSmallerBaseFunctor_iff B U'.left.1 S U'.left.2
+    exact (Space.isClosedImmersion_spacesOverSmallerBaseFunctor_iff B U'.left.obj S U'.left.property
       hS h₀ S' hS' g U'.hom hg F hF).2 (hsmall (Over.mk h₀) y hy F hF
         ⟨TwoFibreProductOver.fstEquivalenceOver_trans g hy f.hom.w E'⟩)
 

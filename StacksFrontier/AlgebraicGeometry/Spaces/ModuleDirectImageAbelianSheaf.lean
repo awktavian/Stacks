@@ -100,13 +100,13 @@ def smallEtaleSheafDirectImage (A : Type w) [Category.{v} A]
     [∀ W : (SpacesEtale B S hS X)ᵒᵖ,
       HasLimitsOfShape (StructuredArrow W (comparisonFunctor B S hS X).op) A]
     (f : X ⟶ Y) :
-    Sheaf (SmallEtale.topology B S hS X.1) A ⥤ Sheaf (SmallEtale.topology B S hS Y.1) A :=
+    Sheaf (SmallEtale.topology B S hS X.obj) A ⥤ Sheaf (SmallEtale.topology B S hS Y.obj) A :=
   ((comparisonFunctor B S hS X).sheafPushforwardContinuous A
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).inv ⋙
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).inv ⋙
     (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A
       (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
     (comparisonFunctor B S hS Y).sheafPushforwardContinuous A
-      (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
+      (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)
 
 /-- At sheaves of sets in the universe of the structure rings the conjugate is
 `AlgebraicGeometry.Space.smallEtaleDirectImage`. -/
@@ -128,15 +128,15 @@ variable (f : X ⟶ Y)
 restriction along the comparison functor of Stacks 03G1 of the target, at the universe of the
 structure rings. -/
 def comparisonRestrictionCompToSheafIso (O : Sheaf (SpacesEtale.topology B S hS Y) RingCat.{u}) :
-    pullbackModuleFunctor (SmallEtale.topology B S hS Y.1)
+    pullbackModuleFunctor (SmallEtale.topology B S hS Y.obj)
           (smallEtaleComparisonRestriction B S hS Y) O ⋙
         SheafOfModules.toSheaf.{u} (pullbackRingSheaf.{u, u, u, u + 1, u + 1, u + 1}
-          (SmallEtale.topology B S hS Y.1)
+          (SmallEtale.topology B S hS Y.obj)
           (smallEtaleComparisonRestriction B S hS Y) O) ≅
       SheafOfModules.toSheaf.{u} O ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
-  pullbackModuleCompToSheafIso (SmallEtale.topology B S hS Y.1)
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
+  pullbackModuleCompToSheafIso (SmallEtale.topology B S hS Y.obj)
     (SpacesEtale.topology B S hS Y) (comparisonFunctor B S hS Y) O
     (smallEtaleComparisonRestriction B S hS Y) (Iso.refl _)
 
@@ -161,7 +161,7 @@ def spacesBaseChangeCompToSheafIso (O : Sheaf (SpacesEtale.topology B S hS X) Ri
 *inverse* of the comparison equivalence of Stacks 03G1 of the source, at the universe of the
 structure rings.  This is the factor of the conjugate that is not a restriction, and
 `Stacks.Sheaves.ToposPullback.pullbackModuleInverseToSheafIso` is what supplies it. -/
-def comparisonInverseCompToSheafIso (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) :
+def comparisonInverseCompToSheafIso (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) :
     pullbackModuleFunctor (SpacesEtale.topology B S hS X)
           (smallEtaleComparisonRestriction B S hS X).inv O ⋙
         SheafOfModules.toSheaf.{u} (pullbackRingSheaf.{u, u, u + 1, u + 1, u, u + 1}
@@ -169,19 +169,19 @@ def comparisonInverseCompToSheafIso (O : Sheaf (SmallEtale.topology B S hS X.1) 
           (smallEtaleComparisonRestriction B S hS X).inv O) ≅
       SheafOfModules.toSheaf.{u} O ⋙
         ((comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).inv :=
-  pullbackModuleInverseToSheafIso (SmallEtale.topology B S hS X.1)
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).inv :=
+  pullbackModuleInverseToSheafIso (SmallEtale.topology B S hS X.obj)
     (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X) O
 
 /-- The compatibility for the two restriction factors of the conjugate taken together. -/
 def spacesBaseChangeComparisonCompToSheafIso
     (O : Sheaf (SpacesEtale.topology B S hS X) RingCat.{u}) :
-    pullbackModuleFunctor (SmallEtale.topology B S hS Y.1)
+    pullbackModuleFunctor (SmallEtale.topology B S hS Y.obj)
           ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
               (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
             smallEtaleComparisonRestriction B S hS Y) O ⋙
         SheafOfModules.toSheaf.{u} (pullbackRingSheaf.{u, u, u, u + 1, u + 1, u + 1}
-          (SmallEtale.topology B S hS Y.1)
+          (SmallEtale.topology B S hS Y.obj)
           ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
               (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
             smallEtaleComparisonRestriction B S hS Y) O) ≅
@@ -189,8 +189,8 @@ def spacesBaseChangeComparisonCompToSheafIso
         (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u}
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
           (comparisonFunctor B S hS Y).sheafPushforwardContinuous AddCommGrpCat.{u}
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
-  pullbackModuleToSheafIsoComp (SmallEtale.topology B S hS Y.1)
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
+  pullbackModuleToSheafIsoComp (SmallEtale.topology B S hS Y.obj)
     (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)
     (smallEtaleComparisonRestriction B S hS Y) _ _ _
     (comparisonRestrictionCompToSheafIso B S hS) (spacesBaseChangeCompToSheafIso B S hS f) O
@@ -216,8 +216,8 @@ def modulePushforwardOfStructureMapCompToSheafIso
       SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X) ⋙
         smallEtaleSheafDirectImage B S hS AddCommGrpCat.{u} f :=
   compRestrictScalarsToSheafIso (moduleDirectImage B S hS f) fSharp ≪≫
-    pullbackModuleToSheafIsoComp (SmallEtale.topology B S hS Y.1)
-      (SpacesEtale.topology B S hS X) (SmallEtale.topology B S hS X.1)
+    pullbackModuleToSheafIsoComp (SmallEtale.topology B S hS Y.obj)
+      (SpacesEtale.topology B S hS X) (SmallEtale.topology B S hS X.obj)
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         smallEtaleComparisonRestriction B S hS Y)

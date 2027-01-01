@@ -66,13 +66,13 @@ theorem universallyClosed_toBase (hint : A.IsIntegralInDegreeZero)
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @UniversallyClosed)
     (fun V : S.affineOpens => (V : S.Opens)) (iSup_affineOpens_eq_top S)]
   intro V
-  have hchart := (relativeProj A).chart_isPullback (V : S.Opens) V.2
+  have hchart := (relativeProj A).chart_isPullback (V : S.Opens) V.property
   have hrestrict := (isPullback_morphismRestrict (relativeProj A).toBase (V : S.Opens)).flip
   have he : (hchart.isoIsPullback _ _ hrestrict).inv ≫
-      projInclusionToOpen A (V : S.Opens) V.2 = (relativeProj A).toBase ∣_ (V : S.Opens) :=
+      projInclusionToOpen A (V : S.Opens) V.property = (relativeProj A).toBase ∣_ (V : S.Opens) :=
     hchart.isoIsPullback_inv_snd _ _ hrestrict
-  have := hft (V : S.Opens) V.2
-  have := universallyClosed_projInclusionToOpen A (V : S.Opens) V.2 (hint _ V.2) this
+  have := hft (V : S.Opens) V.property
+  have := universallyClosed_projInclusionToOpen A (V : S.Opens) V.property (hint _ V.property) this
   rw [← he]
   infer_instance
 

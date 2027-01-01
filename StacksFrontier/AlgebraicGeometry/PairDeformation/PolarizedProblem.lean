@@ -100,26 +100,24 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (hT : IsTerm
   (t : DeformationSituation B S hS P.alg)
 
 /-- The prescribed kernel of the ring part, `G = f^*𝒞_{Spec A/Spec A'}`. -/
-public abbrev ringKernel : P.obj.1.total.Modules :=
+public abbrev ringKernel : P.obj.val.total.Modules :=
   conormalModule (specThickening t) (fiberStructure hT P.obj)
 
 /-- The prescribed kernel of the module part, `GL = G ⊗_{O_X} L`. -/
-public abbrev lineBundleKernel : P.obj.1.total.Modules :=
-  ((Stacks.SheafOfModules.Tensor.sheafTensor P.obj.1.total.sheaf).obj
-    (ringKernel hT P t)).obj P.obj.1.lineBundle
+public abbrev lineBundleKernel : P.obj.val.total.Modules :=
+  ((Stacks.SheafOfModules.Tensor.sheafTensor P.obj.val.total.sheaf).obj
+    (ringKernel hT P t)).obj P.obj.val.lineBundle
 
 /-- The pairing `G ⊗ L ⟶ G ⊗_{O_X} L`, the map of the sectionwise tensor product to its
 sheafification. -/
 public abbrev lineBundlePairing :
-    PresheafOfModules.tensorObj (O := P.obj.1.total.sheaf.val) (ringKernel hT P t).val
-        P.obj.1.lineBundle.val ⟶
+    PresheafOfModules.tensorObj (O := P.obj.val.total.sheaf.obj) (ringKernel hT P t).val
+        P.obj.val.lineBundle.val ⟶
       ((lineBundleKernel hT P t).val :
-        PresheafOfModules.{u} (P.obj.1.total.sheaf.val ⋙ forget₂ CommRingCat.{u} RingCat.{u})) :=
-  (PresheafOfModules.sheafificationAdjunction
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf P.obj.1.total.sheaf).obj)).unit.app
-      (PresheafOfModules.tensorObj (O := P.obj.1.total.sheaf.val) (ringKernel hT P t).val
-        P.obj.1.lineBundle.val) ≫
-    PresheafOfModules.homMk (𝟙 _) (fun _ _ _ => rfl)
+        PresheafOfModules.{u} (P.obj.val.total.sheaf.obj ⋙ forget₂ CommRingCat.{u} RingCat.{u})) :=
+  (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction P.obj.val.total.sheaf).unit.app
+    (PresheafOfModules.tensorObj (O := P.obj.val.total.sheaf.obj) (ringKernel hT P t).val
+      P.obj.val.lineBundle.val)
 
 /-- **The pair extension problem of a polarized family over a thickening of its base.** For a
 polarized family `x = (X, L)` over `Spec A` with structure morphism `f` and a deformation situation
@@ -129,10 +127,10 @@ prescribed kernel is `G ⊗_{O_X} L = L ⊗_A I`, and the pairing is the canonic
 `G ⊗ L ⟶ G ⊗_{O_X} L`. -/
 public def polarizedPairProblem
     (c : IdealMap (specThickening t) (specThickening_ker_sq t) (fiberStructure hT P.obj)) :
-    Deformation.PairDeformation.PairExtensionProblem (sourceTopos P.obj.1.total)
+    Deformation.PairDeformation.PairExtensionProblem (sourceTopos P.obj.val.total)
       (reducedBase (fiberStructure hT P.obj)) where
   S := problem (specThickening t) (fiberStructure hT P.obj) (specThickening_ker_sq t) c
-  L := P.obj.1.lineBundle
+  L := P.obj.val.lineBundle
   moduleKernel := lineBundleKernel hT P t
   μ := lineBundlePairing hT P t
 
@@ -141,7 +139,7 @@ public def polarizedPairProblem
 /-- The structure morphism of a polarized family in a fibre is flat. -/
 public instance flat_fiberStructure {V : BigFppfOver B S hS}
     (x : (polarizedSliceProjection B hS hT).Fiber V) : Flat (fiberStructure hT x) := by
-  have := x.1.flat
+  have := x.val.flat
   infer_instance
 
 variable {hT P t}
@@ -153,7 +151,7 @@ public def ringSolutionOfIsHomLift
     {c : IdealMap (specThickening t) (specThickening_ker_sq t) (fiberStructure hT P.obj)}
     (hc : IsCanonicalIdealMap (specThickening t) (specThickening_ker_sq t)
       (fiberStructure hT P.obj) c)
-    (x' : (polarizedSliceProjection B hS hT).Fiber t.top.over) (φ : P.obj.1 ⟶ x'.1)
+    (x' : (polarizedSliceProjection B hS hT).Fiber t.top.over) (φ : P.obj.val ⟶ x'.val)
     (hφ : (polarizedSliceProjection B hS hT).IsHomLift t.hom.specMap φ) :
     (polarizedPairProblem hT P t c).S.CompatibleFirstOrderThickening :=
   have := (flatDeformationOfIsHomLift hT P t x' φ hφ).isIso_base (specThickening_ker_sq t)

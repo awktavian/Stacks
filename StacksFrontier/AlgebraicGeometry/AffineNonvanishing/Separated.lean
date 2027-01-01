@@ -331,17 +331,17 @@ private theorem quasiSeparatedSpace_of_affine_nonvanishingOpen_cover
   let U : I → X.Opens := fun i => nonvanishingOpen
     (X := X.toLocallyRingedSpace.toRingedSpace)
     (tensorPower X.toRingedSpace.presheaf
-      (structureSheafRing X.toRingedSpace).property L (i.1.1 : ℤ)) i.1.2
+      (structureSheafRing X.toRingedSpace).property L (i.val.1 : ℤ)) i.val.2
   have hcov : IsOpenCover U := by
     apply IsOpenCover.mk
     ext x
     refine ⟨fun _ => trivial, fun _ => ?_⟩
     obtain ⟨n, hn, s, hxs, ha⟩ := h x
     exact Opens.mem_iSup.mpr ⟨⟨⟨n, s⟩, hn, ha⟩, hxs⟩
-  refine Scheme.quasiSeparatedSpace_of_isOpenCover U hcov (fun i => i.2.2) fun i j => ?_
+  refine Scheme.quasiSeparatedSpace_of_isOpenCover U hcov (fun i => i.property.2) fun i j => ?_
   have hij : IsAffineOpen (U i ⊓ U j) := by
     rw [inf_comm]
-    exact isAffineOpen_inf_nonvanishingOpen _ i.1.2 (U j) j.2.2
+    exact isAffineOpen_inf_nonvanishingOpen _ i.val.2 (U j) j.property.2
   exact hij.isCompact
 
 /-- **Stacks Project, Tag 01PY.** A scheme carrying an invertible sheaf of modules such that

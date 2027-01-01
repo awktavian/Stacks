@@ -213,13 +213,13 @@ theorem gysinAtInfinityClass_cap_eq_of_isLift {k : ℤ} {α : chowGroup C (g ≫
             (gysinTripleSection (infinityModule f b) (infinitySectionOnW f b)
               (pullback.fst (modificationProjection f b) g)) k β)) := by
   have := hA
-  show chowPushforwardOfIso C _ _ _ _ (k - 0)
+  change chowPushforwardOfIso C _ _ _ _ (k - 0)
     (infinityCap C f (modificationProjection f b) (chartInclusion f b)
       (relativeDimension_chartInclusion_comp f b) (infinityModule f b) (infinitySectionOnW f b)
       (range_zeroScheme_infinitySectionOnW f b) (isTrivial_infinityModule f b) g k α) = _
   rw [infinityCap_eq_of_isLift C f _ _ _ _ _ _ _ hβ, divisorMiddleCap, middleCap_apply,
     (gysinBivariantClass C (modificationProjection f b ≫ f) (infinityModule f b)
-      (infinitySectionOnW f b)).2, gysinBivariantCap_apply]
+      (infinitySectionOnW f b)).property, gysinBivariantCap_apply]
   apply eq_of_heq
   refine HEq.trans (properChowPushforward_heq C _ _ _ _ (by ring : k - 0 = k + 1 - 1) _
     (properPushforwardDescends C _ _ _ _ _) (chowGroupDegreeEquiv_heq C _ _ _)) ?_

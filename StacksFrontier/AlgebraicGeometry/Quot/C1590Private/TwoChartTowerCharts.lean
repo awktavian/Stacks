@@ -115,7 +115,7 @@ of degree `i + j` given by the product in the ambient ring. -/
 theorem of_mul_of' {i j : ℕ} (x : C.grade i) (y : C.grade j) :
     DirectSum.of (fun k => C.grade k) i x * DirectSum.of (fun k => C.grade k) j y =
       DirectSum.of (fun k => C.grade k) (i + j)
-        ⟨(x : C.Amb) * (y : C.Amb), SetLike.mul_mem_graded x.2 y.2⟩ :=
+        ⟨(x : C.Amb) * (y : C.Amb), SetLike.mul_mem_graded x.property y.property⟩ :=
   DirectSum.of_mul_of (A := fun k => C.grade k) x y
 
 /-- The `N`-th power of a compatible family of sections of `L` is a compatible family of
@@ -420,7 +420,7 @@ theorem evalV_surjective (hPS : ∀ k, 1 ≤ k → C.PieceSplit (f := f) π k) (
 /-- A fraction whose numerator is a combination, with coefficients vanishing at level `n`, lies in
 `Ker(lim R → Rₙ) · S_(x)`. -/
 theorem mkX_mem_map_ker {w : C.Amb} (hw : w ∈ C.grade 1) (n k m : ℕ) (r : Fin m → limit f)
-    (c : Fin m → C.Amb) (hc : ∀ i, c i ∈ C.grade k) (hr : ∀ i, (r i).1 n = 0) :
+    (c : Fin m → C.Amb) (hc : ∀ i, c i ∈ C.grade k) (hr : ∀ i, (r i).val n = 0) :
     C.mkX hw k (∑ i, C.κ π (r i) * c i) (sum_κ_mul_mem hpb r hc) ∈
       (RingHom.ker (towerLimitProj f n)).map (C.awayAlg hpb (C.xElt hw)) := by
   rw [← C.mkX_sum hw Finset.univ k _ (fun i => κ_mul_mem hpb (r i) (hc i))]

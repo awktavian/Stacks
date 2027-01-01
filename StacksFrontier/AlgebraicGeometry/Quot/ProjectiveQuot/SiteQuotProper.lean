@@ -41,11 +41,11 @@ quotients whose reading has Hilbert polynomial `P` on every fibre
 * [Stacks Project, Tag 0DP6](https://stacks.math.columbia.edu/tag/0DP6)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 

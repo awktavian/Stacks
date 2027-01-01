@@ -50,8 +50,8 @@ theorem cycleGroupRestrict_fundamentalCycle_val (C : ChowSituation.{u}) {T : Sch
     [IsIntegral T] (q : T ⟶ C.S) [LocallyOfFiniteType q] (V : T.Opens) [Nonempty V] {k : ℤ}
     (hk : schemeDeltaDimension C q = (k : EInt)) (q' : V.toScheme ⟶ C.S)
     [LocallyOfFiniteType q'] (hq : V.ι ≫ q = q') :
-    (cycleGroupRestrict C q q' V.ι hq k (fundamentalCycle C q k)).1 =
-      (fundamentalCycle C q' k).1 := by
+    (cycleGroupRestrict C q q' V.ι hq k (fundamentalCycle C q k)).val =
+      (fundamentalCycle C q' k).val := by
   subst hq
   have : IsIntegral V := isIntegral_of_isOpenImmersion V.ι
   refine Function.locallyFinsuppWithin.ext fun v ↦ ?_
@@ -83,7 +83,7 @@ private theorem CycleCapRule.exists_cap_cycleGroupRestrict_eq (d : CycleCapRule 
     {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] (V : T.Opens) (e : ℤ)
     (β : CycleGroup C (g ≫ sY) e) (w : ↥(pullback p g)) (hw : (pullback.snd p g).base w ∈ V) :
     ∃ w', (d.cap (V.ι ≫ g) e (cycleGroupRestrict C (g ≫ sY) ((V.ι ≫ g) ≫ sY) V.ι
-      (Category.assoc V.ι g sY).symm e β)).1 w' = (d.cap g e β).1 w := by
+      (Category.assoc V.ι g sY).symm e β)).val w' = (d.cap g e β).val w := by
   obtain ⟨w', hw'⟩ := mem_range_bivariantBaseChangeMap_opensι g V w hw
   exact ⟨w', by rw [d.cap_cycleGroupRestrict_apply, hw']⟩
 
@@ -109,7 +109,8 @@ theorem CycleCapRule.cap_eq_zero_of_cap_fundamentalCycle_eq_zero (d : CycleCapRu
     rw [eq_finsetSum_cycleAssociatedToIntegralComponentAt C _ e β' hfin, map_sum]
     refine Finset.sum_eq_zero fun x hx ↦ ?_
     have hdim : relativeDimension C.dimensionFunction ((V.ι ≫ g) ≫ sY) x = e :=
-      (mem_cyclesOfDimension_iff_forall_point C _ e β'.1).mp β'.2 x (hfin.mem_toFinset.mp hx)
+      (mem_cyclesOfDimension_iff_forall_point C _ e
+          β'.val).mp β'.property x (hfin.mem_toFinset.mp hx)
     have := isIntegral_integralComponentAt x
     have hk : schemeDeltaDimension C
         (((integralComponentAt x).subschemeι ≫ V.ι ≫ g) ≫ sY) = (e : EInt) := by
@@ -209,7 +210,7 @@ theorem CycleCapRule.cap_fundamentalCycle_eq_zero_of_hasGenericSupport (d : Cycl
     AlgebraicGeometry.exists_nonempty_opens_flat_relativeDimension g' hdom
   have : Nonempty U' := ⟨⟨_, hU'.some_mem⟩⟩
   have hηU' : genericPoint T ∈ U' :=
-    ((genericPoint_spec T).mem_open_set_iff U'.2).mpr (by simpa using hU')
+    ((genericPoint_spec T).mem_open_set_iff U'.is_open').mpr (by simpa using hU')
   have : Nonempty V' := ⟨⟨g'.base (genericPoint T), hle hηU'⟩⟩
   set h := g'.resLE V' U' hle with hhdef
   have hpres : U'.ι ≫ g = h ≫ V'.ι ≫ (integralComponentAt y).subschemeι := by

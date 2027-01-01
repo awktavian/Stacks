@@ -62,11 +62,11 @@ def sectionFiber
     (y : G.obj (Opposite.op X)) : (Over X)ᵒᵖ ⥤ Type v where
   obj Y := {x : F.obj (Opposite.op Y.unop.left) //
     a.app (Opposite.op Y.unop.left) x = G.map Y.unop.hom.op y}
-  map {Y Z} f := TypeCat.ofHom (fun x => ⟨F.map f.unop.left.op x.1, by
-    change (F.map f.unop.left.op ≫ a.app (Opposite.op Z.unop.left)) x.1 = _
+  map {Y Z} f := TypeCat.ofHom (fun x => ⟨F.map f.unop.left.op x.val, by
+    change (F.map f.unop.left.op ≫ a.app (Opposite.op Z.unop.left)) x.val = _
     rw [a.naturality f.unop.left.op]
-    change G.map f.unop.left.op (a.app (Opposite.op Y.unop.left) x.1) = _
-    rw [x.2]
+    change G.map f.unop.left.op (a.app (Opposite.op Y.unop.left) x.val) = _
+    rw [x.property]
     change (G.map Y.unop.hom.op ≫ G.map f.unop.left.op) y = _
     rw [← G.map_comp, ← op_comp, f.unop.w]⟩)
   map_id _ := by ext x; simp

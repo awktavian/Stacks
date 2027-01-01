@@ -240,7 +240,7 @@ theorem rankLocusTopChernFamily_of_ne {p : ℤ} {r : ℕ} (h : (r : ℤ) ≠ p) 
 /-- On an empty rank locus the family vanishes, there being no nonzero class at all. -/
 theorem rankLocusTopChernFamily_of_not_nonempty (p : ℤ) {r : ℕ}
     (hr : ¬ (rankLocus E r : Set X).Nonempty) : rankLocusTopChernFamily C sX E p r = 0 := by
-  have : IsEmpty (rankLocus E r : Scheme.{u}) := ⟨fun x ↦ hr ⟨x.1, x.2⟩⟩
+  have : IsEmpty (rankLocus E r : Scheme.{u}) := ⟨fun x ↦ hr ⟨x.val, x.property⟩⟩
   have := BivariantClass.subsingleton_of_isEmpty C (gysinSystemOfInvertible C)
     ((rankLocus E r).ι ≫ sX) ((rankLocus E r).ι ≫ sX) (𝟙 _) (Category.id_comp _) p
   exact Subsingleton.elim _ _
@@ -378,7 +378,7 @@ def topChernClassCompleted :
 /-- The completed top Chern class realizes the tuple `(c_top(ℰ)_p)_p` in `∏_p A^p(X)`. -/
 theorem completedBivariantSequenceOfInvertible_topChernClassCompleted [IsLocallyNoetherian X] :
     completedBivariantSequenceOfInvertible C sX sX (𝟙 X) (Category.id_comp sX)
-        (topChernClassCompleted C sX E).1 =
+        (topChernClassCompleted C sX E).val =
       topChernClassComponent C sX E :=
   congrArg Subtype.val
     ((completedBivariantGroupEquivOfInvertible C sX sX (𝟙 X) (Category.id_comp sX)).apply_symm_apply
@@ -392,7 +392,7 @@ theorem eq_topChernClassCompleted [IsLocallyNoetherian X]
       (gysinSystemOfInvertible_isNaturalUnderOpenImmersion C) p
       (completedBivariantSequenceOfInvertible C sX sX (𝟙 X) (Category.id_comp sX) c p) r =
         rankLocusTopChernFamily C sX E p r) :
-    c = (topChernClassCompleted C sX E).1 :=
+    c = (topChernClassCompleted C sX E).val :=
   completedBivariantSequence_injective C (gysinSystemOfInvertible C) sX sX (𝟙 X)
     (Category.id_comp sX) _ _ _ <| funext fun p ↦
       (eq_topChernClassComponent C sX E (h p)).trans
@@ -441,12 +441,13 @@ def topChernClassOfFinite (hfin : {r : ℕ | (rankLocus E r : Set X).Nonempty}.F
 
 /-- In the finite case the degree `p` part of `c_top(ℰ)` is `c_top(ℰ)_p`. -/
 theorem topChernClassOfFinite_apply (hfin : {r : ℕ | (rankLocus E r : Set X).Nonempty}.Finite)
-    (p : ℤ) : (topChernClassOfFinite C sX E hfin).1 p = topChernClassComponent C sX E p :=
+    (p : ℤ) : (topChernClassOfFinite C sX E hfin).val p = topChernClassComponent C sX E p :=
   eq_topChernClassComponent C sX E fun r ↦ by
     by_cases h : (r : ℤ) = p
     · subst h
-      rw [(topChernClassOfFinite C sX E hfin).2.2.1 r, rankLocusTopChernFamily_self]
-    · rw [(topChernClassOfFinite C sX E hfin).2.2.2 p r h, rankLocusTopChernFamily_of_ne C sX E h]
+      rw [(topChernClassOfFinite C sX E hfin).property.2.1 r, rankLocusTopChernFamily_self]
+    · rw [(topChernClassOfFinite C sX E hfin).property.2.2 p r h,
+        rankLocusTopChernFamily_of_ne C sX E h]
 
 /-- **Stacks 0FA4**, the two notations agree. When only finitely many rank loci are nonempty, the
 completed top Chern class is the image of the graded one: both have the same degree `p` part in
@@ -454,8 +455,8 @@ completed top Chern class is the image of the graded one: both have the same deg
 theorem completedBivariantSequenceOfInvertible_topChernClassCompleted_eq [IsLocallyNoetherian X]
     (hfin : {r : ℕ | (rankLocus E r : Set X).Nonempty}.Finite) (p : ℤ) :
     completedBivariantSequenceOfInvertible C sX sX (𝟙 X) (Category.id_comp sX)
-        (topChernClassCompleted C sX E).1 p =
-      (topChernClassOfFinite C sX E hfin).1 p :=
+        (topChernClassCompleted C sX E).val p =
+      (topChernClassOfFinite C sX E hfin).val p :=
   (congrFun (completedBivariantSequenceOfInvertible_topChernClassCompleted C sX E) p).trans
     (topChernClassOfFinite_apply C sX E hfin p).symm
 

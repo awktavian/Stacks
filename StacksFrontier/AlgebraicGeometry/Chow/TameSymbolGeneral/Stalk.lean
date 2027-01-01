@@ -55,10 +55,11 @@ variable {W : Scheme.{u}} [IsIntegral W] [IsLocallyNoetherian W] {K : Type u} [F
 abbrev OneDimPoint (W : Scheme.{u}) : Type u :=
   {z : W // ringKrullDim (W.presheaf.stalk z) = 1}
 
+omit [IsIntegral W] [IsLocallyNoetherian W] in
 /-- A point with one-dimensional local ring has coheight one. -/
 theorem coheight_eq_one_of_oneDimPoint (z : OneDimPoint W) : Order.coheight (z : W) = 1 := by
   have h : ((Order.coheight (z : W) : ℕ∞) : WithBot ℕ∞) = ((1 : ℕ∞) : WithBot ℕ∞) := by
-    rw [← AlgebraicGeometry.ringKrullDim_stalk_eq_coheight (z : W), z.2]
+    rw [← AlgebraicGeometry.ringKrullDim_stalk_eq_coheight (z : W), z.property]
     norm_num
   exact WithBot.coe_inj.mp h
 
@@ -110,7 +111,7 @@ variable (N)
 theorem finite_stalkTameShift_milnorKSymbolProd_ne_zero (V : W.Opens)
     (hV : IsCompact (V : Set W)) (l : List Kˣ) :
     {z : OneDimPoint W | (z : W) ∈ (V : Set W) ∧
-      stalkTameShift e N z.1 z.2 (milnorKSymbolProd K l) ≠ 0}.Finite := by
+      stalkTameShift e N z.val z.property (milnorKSymbolProd K l) ≠ 0}.Finite := by
   obtain ⟨O, hO, hOu⟩ := exists_isOpen_forall_forall_isUnit_stalk e l
   have hfin := finite_coheight_eq_one_of_notMem_isOpen V O hV hO
   refine Set.Finite.of_finite_image (f := fun z : OneDimPoint W ↦ (z : W)) (hfin.subset ?_)
@@ -118,25 +119,25 @@ theorem finite_stalkTameShift_milnorKSymbolProd_ne_zero (V : W.Opens)
   rintro _ ⟨z, ⟨hzV, hzne⟩, rfl⟩
   refine ⟨hzV, ?_, coheight_eq_one_of_oneDimPoint z⟩
   intro hzO
-  exact hzne (stalkTameShift_milnorKSymbolProd_eq_zero e N z.1 z.2 l (hOu _ hzO))
+  exact hzne (stalkTameShift_milnorKSymbolProd_eq_zero e N z.val z.property l (hOu _ hzO))
 
 /-- The classes of `K^M_*(K)` whose general tame symbol is nonzero at only finitely many
 one-dimensional points of a quasi-compact open `V`: an additive subgroup. -/
 def stalkTameShiftFinite (V : W.Opens) : AddSubgroup (MilnorKRing K) where
   carrier := {x | {z : OneDimPoint W | (z : W) ∈ (V : Set W) ∧
-    stalkTameShift e N z.1 z.2 x ≠ 0}.Finite}
+    stalkTameShift e N z.val z.property x ≠ 0}.Finite}
   zero_mem' := by
     refine Set.Finite.subset Set.finite_empty fun z hz ↦ ?_
-    exact absurd (map_zero (stalkTameShift e N z.1 z.2)) hz.2
+    exact absurd (map_zero (stalkTameShift e N z.val z.property)) hz.2
   add_mem' {x y} hx hy := by
     refine (hx.union hy).subset fun z hz ↦ ?_
     by_contra hcon
     refine hz.2 ?_
     rw [map_add]
-    have h1 : stalkTameShift e N z.1 z.2 x = 0 := by
+    have h1 : stalkTameShift e N z.val z.property x = 0 := by
       by_contra h
       exact hcon (Or.inl ⟨hz.1, h⟩)
-    have h2 : stalkTameShift e N z.1 z.2 y = 0 := by
+    have h2 : stalkTameShift e N z.val z.property y = 0 := by
       by_contra h
       exact hcon (Or.inr ⟨hz.1, h⟩)
     rw [h1, h2, add_zero]
@@ -149,7 +150,8 @@ def stalkTameShiftFinite (V : W.Opens) : AddSubgroup (MilnorKRing K) where
 /-- **Local finiteness of the general tame symbol on the whole Milnor K-ring.** -/
 theorem finite_stalkTameShift_ne_zero (V : W.Opens) (hV : IsCompact (V : Set W))
     (x : MilnorKRing K) :
-    {z : OneDimPoint W | (z : W) ∈ (V : Set W) ∧ stalkTameShift e N z.1 z.2 x ≠ 0}.Finite := by
+    {z : OneDimPoint W | (z : W) ∈ (V : Set W) ∧ stalkTameShift e N z.val z.property x ≠
+        0}.Finite := by
   have hmem : x ∈ stalkTameShiftFinite e N V :=
     mem_of_forall_milnorKSymbolProd_mem
       (fun l ↦ finite_stalkTameShift_milnorKSymbolProd_ne_zero e N V hV l) x
@@ -163,7 +165,7 @@ quasi-compact open of `W` and `α` a class of `K^M_{i+1}(K)`. Then only finitely
 theorem finite_stalkTameSymbol_ne_zero (hN : N.PreservesGrading) (V : W.Opens)
     (hV : IsCompact (V : Set W)) (i : ℕ) (α : MilnorKTheory K (i + 1)) :
     {z : OneDimPoint W | (z : W) ∈ (V : Set W) ∧
-      stalkTameSymbol e hN z.1 z.2 i α ≠ 0}.Finite := by
+      stalkTameSymbol e hN z.val z.property i α ≠ 0}.Finite := by
   refine (finite_stalkTameShift_ne_zero e N V hV (α : MilnorKRing K)).subset fun z hz ↦ ?_
   refine ⟨hz.1, fun h ↦ hz.2 (Subtype.ext ?_)⟩
   rw [coe_stalkTameSymbol, h]

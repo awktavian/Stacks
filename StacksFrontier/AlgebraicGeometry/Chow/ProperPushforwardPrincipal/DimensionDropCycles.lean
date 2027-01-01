@@ -51,8 +51,8 @@ namespace Stacks.Chow
 /-- A point carrying a nonzero coefficient of a `k`-cycle has relative dimension `k`. -/
 theorem relativeDimension_eq_of_cycleGroup_apply_ne_zero (C : ChowSituation.{u})
     {X : Scheme.{u}} (s : X ⟶ C.S) [LocallyOfFiniteType s] (k : ℤ) (c : CycleGroup C s k)
-    {x : X} (hx : c.1 x ≠ 0) : relativeDimension C.dimensionFunction s x = k :=
-  (mem_cyclesOfDimension_iff_forall_point C s k c.1).mp c.2 x hx
+    {x : X} (hx : c.val x ≠ 0) : relativeDimension C.dimensionFunction s x = k :=
+  (mem_cyclesOfDimension_iff_forall_point C s k c.val).mp c.property x hx
 
 /-- A non-generic point of an integral scheme has strictly smaller relative dimension than the
 generic point. -/
@@ -90,12 +90,12 @@ theorem properPushforward_apply_of_relativeDimension_eq (C : ChowSituation.{u})
     [LocallyOfFiniteType sY] (p : X ⟶ Y) [IsProper p] (hp : p ≫ sY = sX) (k : ℤ)
     (c : CycleGroup C sX k) (y : Y)
     (hy : relativeDimension C.dimensionFunction sY y = k) :
-    (properPushforward C sX sY p hp k c).1 y =
-      ∑ᶠ x ∈ p.base ⁻¹' {y}, c.1 x * (p.residueDegree x : ℤ) := by
+    (properPushforward C sX sY p hp k c).val y =
+      ∑ᶠ x ∈ p.base ⁻¹' {y}, c.val x * (p.residueDegree x : ℤ) := by
   rw [properPushforward_apply]
   refine finsum_congr fun x ↦ finsum_congr fun hx ↦ ?_
   have hxy : p.base x = y := hx
-  by_cases hc : c.1 x = 0
+  by_cases hc : c.val x = 0
   · rw [hc, zero_mul, zero_mul]
   · rw [relativeDimension_eq_of_cycleGroup_apply_ne_zero C sX k c hc, hxy, hy, ite_eq_left rfl]
 
@@ -127,7 +127,7 @@ theorem properPushforward_principalDivisorCycle_apply_eq_zero_of_ne_genericPoint
     (hnY : schemeDeltaDimension C sY = ((n - 1 : ℤ) : EInt))
     (p : X ⟶ Y) [IsProper p] (hp : p ≫ sY = sX) (g : X.functionField)
     {y : Y} (hy : y ≠ genericPoint Y) :
-    (properPushforward C sX sY p hp (n - 1) (principalDivisorCycle C sX hnX g)).1 y = 0 := by
+    (properPushforward C sX sY p hp (n - 1) (principalDivisorCycle C sX hnX g)).val y = 0 := by
   by_contra hzero
   have hcoeff : relativeDimension C.dimensionFunction sY y = n - 1 :=
     relativeDimension_eq_of_cycleGroup_apply_ne_zero C sY (n - 1) _ hzero

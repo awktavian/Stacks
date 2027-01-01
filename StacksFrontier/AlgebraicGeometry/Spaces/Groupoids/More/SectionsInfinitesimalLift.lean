@@ -89,7 +89,7 @@ open AlgebraicGeometry.Space
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
-  (U₀ : ClosedSubspaces C S hS G.objects.1)
+  (U₀ : ClosedSubspaces C S hS G.objects.obj)
 
 /-! ### The derivation attached to a linear map kills the functions read from `U` -/
 
@@ -104,8 +104,8 @@ derivation attached to `θ` kills the values of `s₀^♯`, which is the field `
 Equation (0619). -/
 theorem derivationFamilyOfHom_app_source_eq_zero (θ : InfinitesimalSectionsHom G U₀)
     (V : (Space.SmallEtale C S hS
-      (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-        (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1)ᵒᵖ)
+      (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+        (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj)ᵒᵖ)
     (x : ToType (((smallEtaleInverseImageRing C S hS
         (subspaceInclusion C S hS G.arrows
           (preimageSubspace C S hS G.source U₀))).obj
@@ -150,7 +150,7 @@ theorem derivationFamilyOfHom_app_source_eq_zero (θ : InfinitesimalSectionsHom 
 
 /-! ### The moved solution of the lifting problem -/
 
-variable (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.1)
+variable (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.val)
 
 include hU₀ in
 /-- **The transported comorphism of `δ` and the one it is moved to by the derivation attached to
@@ -173,10 +173,10 @@ noncomputable def infinitesimalSectionLiftData (δ : InfinitesimalSections G U�
     (E := restrictedSquareZeroValues C S hS U₀ (preimageSubspace C S hS G.source U₀)
       (restrictedUnit G U₀) hU₀)
     (restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-      δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2))
+      δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property))
     (fun _ x m ↦ restrictedSquareZeroValues_ι_smul C S hS U₀
-      (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.1.1
-      (comp_eq_restrictedUnit_comp G U₀ δ.2) x m)
+      (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.val.val
+      (comp_eq_restrictedUnit_comp G U₀ δ.property) x m)
     θ
 
 include hU₀ in
@@ -185,7 +185,7 @@ theorem infinitesimalSectionLiftData_f (δ : InfinitesimalSections G U₀)
     (θ : InfinitesimalSectionsHom G U₀) :
     (infinitesimalSectionLiftData G U₀ hU₀ δ θ).f =
       restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-        δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2) := rfl
+        δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property) := rfl
 
 include hU₀ in
 /-- **The moved solution agrees with the transported comorphism of `δ` after `j^{-1}(s^♯)`:**
@@ -206,17 +206,17 @@ theorem inverseImage_source_comp_infinitesimalSectionLiftData_g_eq
             (preimageSubspace C S hS G.source U₀)))).map
           (structureSharpRingInverseImage C S hS G.source) ≫
         restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-          δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2) := by
+          δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property) := by
   have := isLocallySurjective_restrictedArrowsSharp G U₀
   exact comp_liftDifferenceDataOfHom_g_eq C S hS (preimageProjection C S hS G.source U₀)
     (restrictedUnit G U₀) (conormalModule C S hS G.objects U₀)
     (E := restrictedSquareZeroValues C S hS U₀ (preimageSubspace C S hS G.source U₀)
       (restrictedUnit G U₀) hU₀)
     (restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-      δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2))
+      δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property))
     (fun _ x m ↦ restrictedSquareZeroValues_ι_smul C S hS U₀
-      (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.1.1
-      (comp_eq_restrictedUnit_comp G U₀ δ.2) x m)
+      (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.val.val
+      (comp_eq_restrictedUnit_comp G U₀ δ.property) x m)
     θ
     ((inverseImageRingFunctor (smallToposMorphismTypeU C S hS
         (subspaceInclusion C S hS G.arrows
@@ -242,38 +242,38 @@ discharged by `inverseImage_source_comp_infinitesimalSectionLiftData_g_eq`: the 
 made at `V'`, where `AlgebraicGeometry.ext_of_isAffine` applies, and what has to be checked there
 is agreement on the regular functions pulled back from `V'`, which are values of `s^♯`. -/
 theorem exists_infinitesimalSectionLiftChartSiteHom (δ : InfinitesimalSections G U₀)
-    (θ : InfinitesimalSectionsHom G U₀) (V' : Space.SmallEtale C S hS G.objects.1)
+    (θ : InfinitesimalSectionsHom G U₀) (V' : Space.SmallEtale C S hS G.objects.obj)
     (m : StructuredArrow (op (chartBaseChange C S hS G.source V'))
       (comparisonFunctor C S hS G.arrows).op)
-    (jc : StructuredArrow (op (chartBaseChange C S hS δ.1.1 m.right.unop))
+    (jc : StructuredArrow (op (chartBaseChange C S hS δ.val.val m.right.unop))
       (comparisonFunctor C S hS G.objects).op)
     [IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.arrows.1).obj m.right.unop))]
+      ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj m.right.unop))]
     [IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.objects.1).obj V'))] :
-    ∃ ψ : (Space.SmallEtale.toOver C S hS G.objects.1).obj jc.right.unop ⟶
-        (Space.SmallEtale.toOver C S hS G.arrows.1).obj m.right.unop,
+      ((Space.SmallEtale.toOver C S hS G.objects.obj).obj V'))] :
+    ∃ ψ : (Space.SmallEtale.toOver C S hS G.objects.obj).obj jc.right.unop ⟶
+        (Space.SmallEtale.toOver C S hS G.arrows.obj).obj m.right.unop,
       (BigFppfOver.toScheme C S hS).map ψ =
-        thickeningLiftChartHom C S hS U₀ hU₀.1 δ.1.1
-          (thickeningLiftOfIndex C S hS U₀ δ.1.1
+        thickeningLiftChartHom C S hS U₀ hU₀.1 δ.val.val
+          (thickeningLiftOfIndex C S hS U₀ δ.val.val
             (restrictedUnit G U₀ ≫
               subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-            (comp_eq_restrictedUnit_comp G U₀ δ.2)
+            (comp_eq_restrictedUnit_comp G U₀ δ.property)
             (liftRestrictedSharpThroughThickening C S hS U₀
               (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
               (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g))
           m.right.unop jc :=
-  exists_thickeningLiftChartSiteHom_of_index C S hS U₀ hU₀.1 δ.1.1
+  exists_thickeningLiftChartSiteHom_of_index C S hS U₀ hU₀.1 δ.val.val
     (restrictedUnit G U₀ ≫
       subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-    (comp_eq_restrictedUnit_comp G U₀ δ.2)
+    (comp_eq_restrictedUnit_comp G U₀ δ.property)
     (liftRestrictedSharpThroughThickening C S hS U₀
       (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
       (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g)
     G.source V' m jc
     fun s ↦ app_liftRestrictedSharpThroughThickening_eq C S hS U₀
-      (preimageSubspace C S hS G.source U₀) δ.1.1 (restrictedUnit G U₀)
-      (comp_eq_restrictedUnit_comp G U₀ δ.2) G.source
+      (preimageSubspace C S hS G.source U₀) δ.val.val (restrictedUnit G U₀)
+      (comp_eq_restrictedUnit_comp G U₀ δ.property) G.source
       (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g
       (inverseImage_source_comp_infinitesimalSectionLiftData_g_eq G U₀ hU₀ δ θ)
       (op m.right.unop) s
@@ -293,43 +293,43 @@ to the affine chart `V'` of `U`, and that chart is affine, so the comparison is
 section of the source gives the clause. -/
 theorem comp_source_eq_of_infinitesimalSectionLiftChartSiteHom
     (δ : InfinitesimalSections G U₀) (θ : InfinitesimalSectionsHom G U₀)
-    (V' : Space.SmallEtale C S hS G.objects.1)
+    (V' : Space.SmallEtale C S hS G.objects.obj)
     (m : StructuredArrow (op (chartBaseChange C S hS G.source V'))
       (comparisonFunctor C S hS G.arrows).op)
-    (jc : StructuredArrow (op (chartBaseChange C S hS δ.1.1 m.right.unop))
+    (jc : StructuredArrow (op (chartBaseChange C S hS δ.val.val m.right.unop))
       (comparisonFunctor C S hS G.objects).op)
     [IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.arrows.1).obj m.right.unop))]
+      ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj m.right.unop))]
     [IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.objects.1).obj V'))]
-    (ψ : (Space.SmallEtale.toOver C S hS G.objects.1).obj jc.right.unop ⟶
-      (Space.SmallEtale.toOver C S hS G.arrows.1).obj m.right.unop)
+      ((Space.SmallEtale.toOver C S hS G.objects.obj).obj V'))]
+    (ψ : (Space.SmallEtale.toOver C S hS G.objects.obj).obj jc.right.unop ⟶
+      (Space.SmallEtale.toOver C S hS G.arrows.obj).obj m.right.unop)
     (hψ : (BigFppfOver.toScheme C S hS).map ψ =
-      thickeningLiftChartHom C S hS U₀ hU₀.1 δ.1.1
-        (thickeningLiftOfIndex C S hS U₀ δ.1.1
+      thickeningLiftChartHom C S hS U₀ hU₀.1 δ.val.val
+        (thickeningLiftOfIndex C S hS U₀ δ.val.val
           (restrictedUnit G U₀ ≫
             subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-          (comp_eq_restrictedUnit_comp G U₀ δ.2)
+          (comp_eq_restrictedUnit_comp G U₀ δ.property)
           (liftRestrictedSharpThroughThickening C S hS U₀
             (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
             (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g))
         m.right.unop jc) :
-    (yoneda.map ψ ≫ m.right.unop.1.hom) ≫ G.source.hom =
-      jc.right.unop.1.hom ≫ (𝟙 G.objects : G.objects ⟶ G.objects).hom := by
-  have hsec : δ.1.1.hom ≫ G.source.hom =
+    (yoneda.map ψ ≫ m.right.unop.obj.hom) ≫ G.source.hom =
+      jc.right.unop.obj.hom ≫ (𝟙 G.objects : G.objects ⟶ G.objects).hom := by
+  have hsec : δ.val.val.hom ≫ G.source.hom =
       (𝟙 G.objects : G.objects ⟶ G.objects).hom :=
-    congrArg (fun n : G.objects ⟶ G.objects ↦ n.hom) δ.1.2
-  refine (yoneda_map_comp_chart_hom_comp_eq_of_index C S hS U₀ hU₀.1 δ.1.1
+    congrArg (fun n : G.objects ⟶ G.objects ↦ n.hom) δ.val.property
+  refine (yoneda_map_comp_chart_hom_comp_eq_of_index C S hS U₀ hU₀.1 δ.val.val
     (restrictedUnit G U₀ ≫
       subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-    (comp_eq_restrictedUnit_comp G U₀ δ.2)
+    (comp_eq_restrictedUnit_comp G U₀ δ.property)
     (liftRestrictedSharpThroughThickening C S hS U₀
       (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
       (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g)
     G.source V' m jc
     (fun s ↦ app_liftRestrictedSharpThroughThickening_eq C S hS U₀
-      (preimageSubspace C S hS G.source U₀) δ.1.1 (restrictedUnit G U₀)
-      (comp_eq_restrictedUnit_comp G U₀ δ.2) G.source
+      (preimageSubspace C S hS G.source U₀) δ.val.val (restrictedUnit G U₀)
+      (comp_eq_restrictedUnit_comp G U₀ δ.property) G.source
       (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g
       (inverseImage_source_comp_infinitesimalSectionLiftData_g_eq G U₀ hU₀ δ θ)
       (op m.right.unop) s)
@@ -354,8 +354,8 @@ theorem infinitesimalSectionLiftData_g_comp_reduction_eq (δ : InfinitesimalSect
     (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g ≫
         pullbackRingSheafMap
           (Space.SmallEtale.topology C S hS
-            (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-              (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1)
+            (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+              (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj)
           (smallToposMorphismTypeU C S hS (restrictedUnit G U₀)).pushforward
           (structureSharpRingInverseImage C S hS
             (subspaceInclusion C S hS G.objects U₀)) =
@@ -368,16 +368,16 @@ theorem infinitesimalSectionLiftData_g_comp_reduction_eq (δ : InfinitesimalSect
     (E := restrictedSquareZeroValues C S hS U₀ (preimageSubspace C S hS G.source U₀)
       (restrictedUnit G U₀) hU₀)
     (restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-      δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2))
+      δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property))
     (fun _ x m ↦ restrictedSquareZeroValues_ι_smul C S hS U₀
-      (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.1.1
-      (comp_eq_restrictedUnit_comp G U₀ δ.2) x m)
+      (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.val.val
+      (comp_eq_restrictedUnit_comp G U₀ δ.property) x m)
     θ _
     (app_reduction_restrictedSquareZeroValues_ι_eq_zero C S hS U₀
       (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀)).trans ?_
   exact restrictedSharpThroughThickening_comp_reduction_structureSharp C S hS U₀
-    (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) δ.1.1
-    (comp_eq_restrictedUnit_comp G U₀ δ.2)
+    (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) δ.val.val
+    (comp_eq_restrictedUnit_comp G U₀ δ.property)
 
 /-! ### The chart morphism restricts to the unit on the thickening -/
 
@@ -394,17 +394,17 @@ to the index `i ≫ δ` preserves it again, by
 `AlgebraicGeometry.Space.thickeningLiftOfIndex_comp_reduction`. -/
 theorem infinitesimalSectionLiftData_comp_reduction_eq (δ : InfinitesimalSections G U₀)
     (θ : InfinitesimalSectionsHom G U₀) :
-    thickeningLiftOfIndex C S hS U₀ δ.1.1
+    thickeningLiftOfIndex C S hS U₀ δ.val.val
           (restrictedUnit G U₀ ≫
             subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-          (comp_eq_restrictedUnit_comp G U₀ δ.2)
+          (comp_eq_restrictedUnit_comp G U₀ δ.property)
           (liftRestrictedSharpThroughThickening C S hS U₀
             (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
             (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g) ≫
-        thickeningLiftReduction C S hS U₀ δ.1.1 =
-      structureSharp C S hS (subspaceInclusion C S hS G.objects U₀ ≫ δ.1.1) :=
-  thickeningLiftOfIndex_comp_reduction C S hS U₀ δ.1.1 _
-    (comp_eq_restrictedUnit_comp G U₀ δ.2) _
+        thickeningLiftReduction C S hS U₀ δ.val.val =
+      structureSharp C S hS (subspaceInclusion C S hS G.objects U₀ ≫ δ.val.val) :=
+  thickeningLiftOfIndex_comp_reduction C S hS U₀ δ.val.val _
+    (comp_eq_restrictedUnit_comp G U₀ δ.property) _
     (liftRestrictedSharpThroughThickening_comp_reduction C S hS U₀
       (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
       (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g
@@ -422,36 +422,37 @@ on the reduction discharged by
 followed by the fact that `δ` itself agrees with the unit on `U₀`. -/
 theorem comp_restriction_eq_of_infinitesimalSectionLiftChartSiteHom
     (δ : InfinitesimalSections G U₀) (θ : InfinitesimalSectionsHom G U₀)
-    (V' : Space.SmallEtale C S hS G.objects.1)
+    (V' : Space.SmallEtale C S hS G.objects.obj)
     (m : StructuredArrow (op (chartBaseChange C S hS G.source V'))
       (comparisonFunctor C S hS G.arrows).op)
-    (jc : StructuredArrow (op (chartBaseChange C S hS δ.1.1 m.right.unop))
+    (jc : StructuredArrow (op (chartBaseChange C S hS δ.val.val m.right.unop))
       (comparisonFunctor C S hS G.objects).op)
     [IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.arrows.1).obj m.right.unop))]
-    (ψ : (Space.SmallEtale.toOver C S hS G.objects.1).obj jc.right.unop ⟶
-      (Space.SmallEtale.toOver C S hS G.arrows.1).obj m.right.unop)
+      ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj m.right.unop))]
+    (ψ : (Space.SmallEtale.toOver C S hS G.objects.obj).obj jc.right.unop ⟶
+      (Space.SmallEtale.toOver C S hS G.arrows.obj).obj m.right.unop)
     (hψ : (BigFppfOver.toScheme C S hS).map ψ =
-      thickeningLiftChartHom C S hS U₀ hU₀.1 δ.1.1
-        (thickeningLiftOfIndex C S hS U₀ δ.1.1
+      thickeningLiftChartHom C S hS U₀ hU₀.1 δ.val.val
+        (thickeningLiftOfIndex C S hS U₀ δ.val.val
           (restrictedUnit G U₀ ≫
             subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-          (comp_eq_restrictedUnit_comp G U₀ δ.2)
+          (comp_eq_restrictedUnit_comp G U₀ δ.property)
           (liftRestrictedSharpThroughThickening C S hS U₀
             (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
             (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g))
         m.right.unop jc)
     (Ww : BigFppfOver C S hS)
-    (k : Ww ⟶ (Space.SmallEtale.toOver C S hS G.objects.1).obj jc.right.unop)
-    (t : yoneda.obj Ww ⟶ U₀.1.toFunctor)
-    (hkt : yoneda.map k ≫ jc.right.unop.1.hom = t ≫ U₀.1.ι) :
-    yoneda.map k ≫ yoneda.map ψ ≫ m.right.unop.1.hom =
+    (k : Ww ⟶ (Space.SmallEtale.toOver C S hS G.objects.obj).obj jc.right.unop)
+    (t : yoneda.obj Ww ⟶ U₀.val.toFunctor)
+    (hkt : yoneda.map k ≫ jc.right.unop.obj.hom = t ≫ U₀.val.ι) :
+    yoneda.map k ≫ yoneda.map ψ ≫ m.right.unop.obj.hom =
       t ≫ (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom := by
-  have hres : U₀.1.ι ≫ δ.1.1.hom =
+  have hres : U₀.val.ι ≫ δ.val.val.hom =
       (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom :=
     congrArg
-      (fun n : (⟨U₀.1.toFunctor, U₀.2.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows ↦ n.hom) δ.2
-  refine (yoneda_map_comp_chart_hom_eq_restriction C S hS U₀ hU₀.1 δ.1.1 _
+      (fun n : (⟨U₀.val.toFunctor, U₀.property.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows ↦
+          n.hom) δ.property
+  refine (yoneda_map_comp_chart_hom_eq_restriction C S hS U₀ hU₀.1 δ.val.val _
     (infinitesimalSectionLiftData_comp_reduction_eq G U₀ hU₀ δ θ)
     m.right.unop jc ψ hψ Ww k t hkt).trans ?_
   rw [hres]
@@ -472,32 +473,32 @@ global section and hence to an element of `Γ₀` by
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.existsUnique_infinitesimalSection_of_sections`. -/
 theorem mem_infinitesimalSectionsLiftSheaf_of_infinitesimalSectionLiftChartSiteHom
     (δ : InfinitesimalSections G U₀) (θ : InfinitesimalSectionsHom G U₀)
-    (V' : Space.SmallEtale C S hS G.objects.1)
+    (V' : Space.SmallEtale C S hS G.objects.obj)
     (m : StructuredArrow (op (chartBaseChange C S hS G.source V'))
       (comparisonFunctor C S hS G.arrows).op)
-    (jc : StructuredArrow (op (chartBaseChange C S hS δ.1.1 m.right.unop))
+    (jc : StructuredArrow (op (chartBaseChange C S hS δ.val.val m.right.unop))
       (comparisonFunctor C S hS G.objects).op)
     [IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.arrows.1).obj m.right.unop))]
+      ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj m.right.unop))]
     [IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.objects.1).obj V'))]
-    (ψ : (Space.SmallEtale.toOver C S hS G.objects.1).obj jc.right.unop ⟶
-      (Space.SmallEtale.toOver C S hS G.arrows.1).obj m.right.unop)
+      ((Space.SmallEtale.toOver C S hS G.objects.obj).obj V'))]
+    (ψ : (Space.SmallEtale.toOver C S hS G.objects.obj).obj jc.right.unop ⟶
+      (Space.SmallEtale.toOver C S hS G.arrows.obj).obj m.right.unop)
     (hψ : (BigFppfOver.toScheme C S hS).map ψ =
-      thickeningLiftChartHom C S hS U₀ hU₀.1 δ.1.1
-        (thickeningLiftOfIndex C S hS U₀ δ.1.1
+      thickeningLiftChartHom C S hS U₀ hU₀.1 δ.val.val
+        (thickeningLiftOfIndex C S hS U₀ δ.val.val
           (restrictedUnit G U₀ ≫
             subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-          (comp_eq_restrictedUnit_comp G U₀ δ.2)
+          (comp_eq_restrictedUnit_comp G U₀ δ.property)
           (liftRestrictedSharpThroughThickening C S hS U₀
             (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
             (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g))
         m.right.unop jc) :
-    yonedaEquiv (yoneda.map ψ ≫ m.right.unop.1.hom) ∈
+    yonedaEquiv (yoneda.map ψ ≫ m.right.unop.obj.hom) ∈
       (infinitesimalSectionsLiftSheaf G U₀).obj (op jc.right.unop) := by
-  show Space.IsChartLift C S hS (𝟙 G.objects) G.source
+  change Space.IsChartLift C S hS (𝟙 G.objects) G.source
     (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom jc.right.unop
-    (yonedaEquiv.symm (yonedaEquiv (yoneda.map ψ ≫ m.right.unop.1.hom)))
+    (yonedaEquiv.symm (yonedaEquiv (yoneda.map ψ ≫ m.right.unop.obj.hom)))
   rw [Equiv.symm_apply_apply]
   exact ⟨comp_source_eq_of_infinitesimalSectionLiftChartSiteHom G U₀ hU₀ δ θ V' m jc ψ hψ,
     fun Ww k t hkt ↦ comp_restriction_eq_of_infinitesimalSectionLiftChartSiteHom G U₀ hU₀ δ θ

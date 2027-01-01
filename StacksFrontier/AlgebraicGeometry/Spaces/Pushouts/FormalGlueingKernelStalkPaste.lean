@@ -87,10 +87,10 @@ abelian sheaves can be compared: the geometric module stalk of
 `AlgebraicGeometry.Space.smallEtaleAbelianStalk` only from `u + 1` upwards, and
 `AlgebraicGeometry.Space.geometricModuleStalkCompUliftIso` says that this composite is the first
 followed by the lift. -/
-def moduleAbelianStalk (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ AddCommGrpCat.{u + 1} :=
+def moduleAbelianStalk (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj) :
+    Modules.{u, u} B S hS X.obj X.property ⥤ AddCommGrpCat.{u + 1} :=
   SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X) ⋙
-    sheafCompose (SmallEtale.topology B S hS X.1) AddCommGrpCat.uliftFunctor.{u + 1, u} ⋙
+    sheafCompose (SmallEtale.topology B S hS X.obj) AddCommGrpCat.uliftFunctor.{u + 1, u} ⋙
       smallEtaleAbelianStalk B S hS x
 
 /-- **Reading an `𝒪_X`-module as an abelian group at `u + 1` is left exact.**  By
@@ -98,7 +98,7 @@ def moduleAbelianStalk (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X
 stalk at `u` — exact, being the fibre at a point of a site — followed by the forgetful functor of
 a module category and the universe lift of abelian groups, both left exact. -/
 instance preservesFiniteLimits_moduleAbelianStalk (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) :
+    (x : GeometricPoint B S hS X.obj) :
     PreservesFiniteLimits (moduleAbelianStalk B S hS X x) := by
   apply preservesFiniteLimits_of_natIso
     (geometricModuleStalkCompUliftIso B S hS X (structureRingSheaf B S hS X) x)
@@ -124,7 +124,7 @@ the right-hand square — `AlgebraicGeometry.Space.isPullback_directImageStalkMa
 Stacks 0AER — lives, so that the two can be pasted by
 `CategoryTheory.IsPullback.paste_vert` once their shared row is identified. -/
 theorem isPullback_glueingKernel_moduleAbelianStalk (D : FormalGlueingSituation B S hS)
-    (x : GeometricPoint B S hS D.spaceX.1) (t : D.moduleGlueingComma) :
+    (x : GeometricPoint B S hS D.spaceX.obj) (t : D.moduleGlueingComma) :
     IsPullback ((moduleAbelianStalk B S hS D.spaceX x).map (D.glueingKernelFst.app t))
       ((moduleAbelianStalk B S hS D.spaceX x).map (D.glueingKernelSnd.app t))
       ((moduleAbelianStalk B S hS D.spaceX x).map (D.restrictionOverlapMap.app t))
@@ -154,8 +154,8 @@ theorem V_eq_openComplementPreimage (D : FormalGlueingSituation B S hS) :
     D.V = (openComplementOfClosedSubspace B S hS D.spaceY
       ⟨D.Z.preimage D.ambientMorphism.hom,
         isClosedSubspace_preimage B S hS D.ambientMorphism.hom D.Z
-          D.spaceX.property D.spaceY.property D.closed_Z⟩).1 := by
-  set W : OpenSubspaces B S hS D.spaceY.1 :=
+          D.spaceX.property D.spaceY.property D.closed_Z⟩).val := by
+  set W : OpenSubspaces B S hS D.spaceY.obj :=
     openComplementOfClosedSubspace B S hS D.spaceY
       ⟨D.Z.preimage D.ambientMorphism.hom,
         isClosedSubspace_preimage B S hS D.ambientMorphism.hom D.Z
@@ -164,13 +164,13 @@ theorem V_eq_openComplementPreimage (D : FormalGlueingSituation B S hS) :
       (Set.range (pointsMap B S hS (D.Z.preimage D.f).toFunctor (D.Z.preimage D.f).ι))ᶜ := by
     rw [D.V_eq_openComplement_preimage]
     exact range_pointsMap_ι_openComplement B S hS _
-  have hptsR : Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) =
+  have hptsR : Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) =
       (Set.range (pointsMap B S hS (D.Z.preimage D.f).toFunctor (D.Z.preimage D.f).ι))ᶜ := by
     rw [hW]
     exact subspacePointSet_openComplement B S hS D.spaceY _
   have hpts : Set.range (pointsMap B S hS D.V.toFunctor D.V.ι) =
-      Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) := hptsL.trans hptsR.symm
-  exact le_antisymm (le_of_range_pointsMap_ι_subset B S hS W.2 hpts.le)
+      Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) := hptsL.trans hptsR.symm
+  exact le_antisymm (le_of_range_pointsMap_ι_subset B S hS W.property hpts.le)
     (le_of_range_pointsMap_ι_subset B S hS D.isOpenSubspace_V hpts.ge)
 
 /-- **The `V` of Situation 0AEV is the `V` of Stacks 0AER, as algebraic spaces.**

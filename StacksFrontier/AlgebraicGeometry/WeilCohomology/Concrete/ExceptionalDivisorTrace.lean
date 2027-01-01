@@ -114,11 +114,12 @@ theorem eq_zero_of_mul_pull_bundleProj_eq_zero (hA3 : 𝔇.ProjectiveBundleAxiom
       ∑ i : Fin (r + 1), 𝔇.bundleClassU X E r ^ (i : ℕ) *
         𝔇.pull (bundleProj X E r) ((0 : Fin (r + 1) → 𝔇.H X) i) := by
     rw [Fintype.sum_eq_add i₀ i₁ h01 fun x hx ↦ by simp [a, hx.1, hx.2]]
-    simp only [a, if_pos rfl, if_neg h01.symm, if_true, Pi.zero_apply, map_zero, mul_zero,
+    simp only [a, ite_eq_left rfl, ite_eq_right h01.symm, ite_true,
+      Pi.zero_apply, map_zero, mul_zero,
       Finset.sum_const_zero, map_mul, map_neg, i₀, i₁, pow_zero, pow_one, one_mul, mul_neg]
     rw [← h, add_mul, neg_mul, add_comm]
   have := congrFun ((𝔇.bijective_bundleFormulaU hA3 X E r).injective hsum) i₁
-  simpa [a, if_neg h01.symm] using this
+  simpa [a, ite_eq_right h01.symm] using this
 
 end FirstChernClassData
 
@@ -188,12 +189,12 @@ theorem cycleClass_exceptional_eq_pushforward_unitTw_of_lt (hA8 : 𝔚.GlobalSec
           (2 * ((d + 1 : ℕ) : ℤ)) (by omega) (((d + 1 - 1 : ℕ) : ℤ) - 0) 1 ((d + 1 : ℕ) : ℤ)
           (by omega) b g = 0 := by
         apply (W.twCoord (blowupObj i) _ _).injective
-        rw [WeilData.twCoord_cupTw, map_zero]
+        rw [WeilData.twCoord_cupTw, LinearEquiv.map_zero]
         refine Subtype.ext ?_
         rw [WeilData.coe_cup, hgκ]
         refine hA4 _ ?_
         have := congrArg Subtype.val (congrArg (W.twCoord (exceptionalObj i) _ _) hb)
-        rw [WeilData.twCoord_pullTw, map_zero, WeilData.coe_pullDeg] at this
+        rw [WeilData.twCoord_pullTw, LinearEquiv.map_zero, WeilData.coe_pullDeg] at this
         exact this
       rw [WeilData.pairingTw, LinearMap.compr₂_apply, hcup, map_zero]
   -- Step 2: `j^*γ([E]) = j^*γ([E]) ∪ β`, by the self-intersection formula
@@ -201,7 +202,7 @@ theorem cycleClass_exceptional_eq_pushforward_unitTw_of_lt (hA8 : 𝔚.GlobalSec
   have hβ0 : W.pushforward 𝔚.perfectPairing j hE hX' 0 0 (0 + 2 * 1) (0 + 1)
       (by push_cast; ring) (by push_cast; ring) β = g := hβ
   rw [hβ0] at h1
-  set b₀ : 𝔚.H (exceptionalObj i) := (W.twCoord (exceptionalObj i) 0 0 β).1 with hb₀
+  set b₀ : 𝔚.H (exceptionalObj i) := (W.twCoord (exceptionalObj i) 0 0 β).val with hb₀
   have h1' : W.pullTw j (2 * 1) 1 g = W.cupTw (exceptionalObj i) (2 * 1) 0 (2 * 1) (by ring) 1 0 1
       (by ring) (W.pullTw j (2 * 1) 1 g) β := h1
   have h2 : 𝔚.pull j cE = 𝔚.pull j cE * b₀ := by
@@ -209,7 +210,7 @@ theorem cycleClass_exceptional_eq_pushforward_unitTw_of_lt (hA8 : 𝔚.GlobalSec
     rw [WeilData.twCoord_cupTw, WeilData.coe_cup, WeilData.twCoord_pullTw,
       WeilData.coe_pullDeg, hgκ] at this
     exact this
-  have hb₀mem : b₀ ∈ 𝔚.grade (exceptionalObj i) 0 := (W.twCoord (exceptionalObj i) 0 0 β).2
+  have hb₀mem : b₀ ∈ 𝔚.grade (exceptionalObj i) 0 := (W.twCoord (exceptionalObj i) 0 0 β).property
   -- Step 3: `β = 1`, by (A3) on `E ≅ 𝐏(𝒞)` and (A8)
   obtain ⟨M, hM, φ, ψ, hφψ, -, -, w, hw⟩ :=
     𝔚.exists_iso_bundle_exceptionalObj_c₁ i hX.relativeDimension hZ.relativeDimension (by omega)

@@ -47,9 +47,9 @@ satisfies `𝒪 = a_*𝒪` and `R¹a_*𝒪 = 0`, then so does the base change of
 theorem isStructureContraction_residueFieldMap_of_fibre (X Y : CurveFamily B hZ)
     (hb : Y.base = X.base) (c : X.total ⟶ Y.total)
     (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase)
-    {P : BigFppfOver B integerBase hZ} (ū : P ⟶ X.base) (x : P.left.1) (s : X.base.left.1)
-    (hxs : ū.left.1 x = s) (hx : IsIso (P.left.1.fromSpecResidueField x))
-    (hres : IsIso (ū.left.1.residueFieldMap x)) {V G : BigFppfOver B integerBase hZ} (v : V ⟶ P)
+    {P : BigFppfOver B integerBase hZ} (ū : P ⟶ X.base) (x : P.left.obj) (s : X.base.left.obj)
+    (hxs : ū.left.hom x = s) (hx : IsIso (P.left.obj.fromSpecResidueField x))
+    (hres : IsIso (ū.left.hom.residueFieldMap x)) {V G : BigFppfOver B integerBase hZ} (v : V ⟶ P)
     (tG : G ⟶ P) (qV : schemeSpace V ⟶ X.total) (qG : schemeSpace G ⟶ Y.total)
     (sqV : IsPullback qV (schemeSpaceMap v) X.toBase (schemeSpaceMap ū))
     (sqG : IsPullback qG (schemeSpaceMap tG) (Y.toBase ≫ eqToHom (congrArg schemeSpace hb))
@@ -65,15 +65,15 @@ theorem isStructureContraction_residueFieldMap_of_fibre (X Y : CurveFamily B hZ)
   have := hres
   set gY := Y.toBase ≫ eqToHom (congrArg schemeSpace hb)
   -- `P ≅ Spec κ(u)` over `S`
-  let ρ := Space.residueFieldMap B integerBase hZ X.base (ū.left.1 x)
-    (B.residueField_spec_contains X.base.left.property (ū.left.1 x))
+  let ρ := Space.residueFieldMap B integerBase hZ X.base (ū.left.hom x)
+    (B.residueField_spec_contains X.base.left.property (ū.left.hom x))
   let ι₀ := Space.residueFieldObjectMap B integerBase hZ P X.base ū x
   let rP := Space.residueFieldMap B integerBase hZ P x
     (B.residueField_spec_contains P.left.property x)
   have : IsIso ι₀ := Space.isIso_residueFieldObjectMap B integerBase hZ P X.base ū x
   have : IsIso rP := by
     have : IsIso (B.inclusion.map ((Over.forget (B.obj hZ)).map rP)) := by
-      show IsIso (P.left.1.fromSpecResidueField x)
+      change IsIso (P.left.obj.fromSpecResidueField x)
       infer_instance
     have : IsIso ((Over.forget (B.obj hZ)).map rP) :=
       isIso_of_reflects_iso _ B.inclusion

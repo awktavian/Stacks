@@ -123,7 +123,7 @@ theorem derivationActionGlobalEquivOfBase_apply (hsq : i.ker ^ 2 = ⊥)
     (sq : IsPullback j h h' k) (ci : i ≫ g' = (a ≫ h) ≫ k) (comm_a : i ≫ a' = a ≫ j)
     (ha : a' ≫ h' = g')
     (θ : Stacks.Smooth.pullbackCotangentSheaf h a ⟶ conormalModules i) :
-    (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha θ).1
+    (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha θ).val
       = derivationActionGlobal hsq ((pullbackCotangentSheafIsoOfBase sq a).hom ≫ θ) comm_a :=
   rfl
 
@@ -152,9 +152,9 @@ theorem derivationActionGlobalEquivOfBase_comp (hsq : i.ker ^ 2 = ⊥)
     (comm : i ≫ (𝟙 X' : X' ⟶ X') = (𝟙 X : X ⟶ X) ≫ i)
     (ha : (𝟙 X' : X' ⟶ X') ≫ pX' = pX')
     (θ η : Stacks.Smooth.pullbackCotangentSheaf h (𝟙 X) ⟶ conormalModules i) :
-    (derivationActionGlobalEquivOfBase hsq sq ci comm ha (θ + η)).1
-      = (derivationActionGlobalEquivOfBase hsq sq ci comm ha θ).1
-          ≫ (derivationActionGlobalEquivOfBase hsq sq ci comm ha η).1 := by
+    (derivationActionGlobalEquivOfBase hsq sq ci comm ha (θ + η)).val
+      = (derivationActionGlobalEquivOfBase hsq sq ci comm ha θ).val
+          ≫ (derivationActionGlobalEquivOfBase hsq sq ci comm ha η).val := by
   rw [derivationActionGlobalEquivOfBase_apply, derivationActionGlobalEquivOfBase_apply,
     derivationActionGlobalEquivOfBase_apply, Preadditive.comp_add]
   exact (derivationActionGlobal_comp_derivationActionGlobal hsq comm _ _).symm

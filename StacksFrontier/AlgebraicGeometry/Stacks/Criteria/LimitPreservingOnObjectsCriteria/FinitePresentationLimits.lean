@@ -96,9 +96,9 @@ private theorem isHomLift_fac {𝒮 𝒳 : Type*} [Category 𝒮] [Category 𝒳
 /-- The composite of the structure morphism of an affine open restricted from a morphism with the
 canonical map from the spectrum of its sections is the inclusion followed by that morphism. -/
 private theorem resLE_isoSpec_hom_fromSpec {X Y : Scheme.{u}} (f : X ⟶ Y)
-    (V : Y.affineOpens) (U : X.Opens) (e : U ≤ f ⁻¹ᵁ V.1) :
-    (f.resLE V.1 U e ≫ V.2.isoSpec.hom) ≫ V.2.fromSpec = U.ι ≫ f := by
-  rw [Category.assoc, V.2.isoSpec_hom_fromSpec, Scheme.Hom.resLE_comp_ι]
+    (V : Y.affineOpens) (U : X.Opens) (e : U ≤ f ⁻¹ᵁ V.val) :
+    (f.resLE V.val U e ≫ V.property.isoSpec.hom) ≫ V.property.fromSpec = U.ι ≫ f := by
+  rw [Category.assoc, V.property.isoSpec_hom_fromSpec, Scheme.Hom.resLE_comp_ι]
 
 private lemma exists_finitePresentation_cocone
     (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] :
@@ -247,26 +247,26 @@ private lemma exists_affine_finitePresentation_cone
 `r : Spec R ⟶ S` is isomorphic to the object attached to an `R`-algebra `A`. -/
 private lemma exists_algebra_siteObject_iso
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (U : AlgebraicGeometry.BigFppfOver B S hS) [IsAffine U.left.1]
+    (U : AlgebraicGeometry.BigFppfOver B S hS) [IsAffine U.left.obj]
     (R : CommRingCat.{u}) (r : Spec R ⟶ S)
-    (q : U.left.1 ⟶ Spec R) (hq : q ≫ r = B.inclusion.map U.hom) :
+    (q : U.left.obj ⟶ Spec R) (hq : q ≫ r = B.inclusion.map U.hom) :
     ∃ (A : Type u) (_ : CommRing A) (_ : Algebra R A) (hA : B.Contains (Spec (CommRingCat.of A))),
       Nonempty (siteObject B S hS hA (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ r) ≅ U) := by
   classical
-  let A := U.left.1.presheaf.obj (Opposite.op ⊤)
-  let a : R ⟶ A := (Scheme.Spec.preimage (U.left.1.isoSpec.inv ≫ q)).unop
+  let A := U.left.obj.presheaf.obj (Opposite.op ⊤)
+  let a : R ⟶ A := (Scheme.Spec.preimage (U.left.obj.isoSpec.inv ≫ q)).unop
   let : Algebra R A := a.hom.toAlgebra
   have hA : B.Contains (Spec A) := by
     change (Spec A).size < B.cutoff
-    rw [← Scheme.size_congr U.left.1.isoSpec]
-    exact U.left.2
+    rw [← Scheme.size_congr U.left.obj.isoSpec]
+    exact U.left.property
   have ha : Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ r =
-      U.left.1.isoSpec.inv ≫ B.inclusion.map U.hom := by
+      U.left.obj.isoSpec.inv ≫ B.inclusion.map U.hom := by
     change Spec.map a ≫ r = _
-    have ha' : Spec.map a = U.left.1.isoSpec.inv ≫ q := Scheme.Spec.map_preimage _
+    have ha' : Spec.map a = U.left.obj.isoSpec.inv ≫ q := Scheme.Spec.map_preimage _
     rw [ha', Category.assoc, hq]
   exact ⟨A, inferInstance, inferInstance, hA, ⟨Over.isoMk
-    (ObjectProperty.isoMk _ U.left.1.isoSpec.symm) (B.inclusion.map_injective ha.symm)⟩⟩
+    (ObjectProperty.isoMk _ U.left.obj.isoSpec.symm) (B.inclusion.map_injective ha.symm)⟩⟩
 
 /-- **An affine object of the big fppf site of `S` over an affine scheme locally of finite
 presentation over `S` is a cofiltered limit of affine objects locally of finite presentation
@@ -280,10 +280,10 @@ Writing `U = Spec A`, the diagram is that of the spectra of a directed system of
 presented `R`-algebras with colimit `A`. -/
 theorem exists_isLimit_affine_locallyOfFinitePresentation
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (U : AlgebraicGeometry.BigFppfOver B S hS) [IsAffine U.left.1]
+    (U : AlgebraicGeometry.BigFppfOver B S hS) [IsAffine U.left.obj]
     (R : CommRingCat.{u}) (hR : B.Contains (Spec R))
     (r : Spec R ⟶ S) [LocallyOfFinitePresentation r]
-    (q : U.left.1 ⟶ Spec R) (hq : q ≫ r = B.inclusion.map U.hom) :
+    (q : U.left.obj ⟶ Spec R) (hq : q ≫ r = B.inclusion.map U.hom) :
     ∃ (I : Type u) (_ : Category.{u} I) (_ : IsCofiltered I)
       (D : I ⥤ AlgebraicGeometry.BigAffineFppf B S hS)
       (c : Limits.Cone (D ⋙ AlgebraicGeometry.BigAffineFppf.inclusion B S hS))
@@ -315,17 +315,17 @@ private lemma exists_stage_of_isLimitPreservingOnObjects
     ∃ (i : I)
       (x' : 𝒴.val.p.Fiber
         ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj (D.obj i)))
-      (φ : x.1 ⟶ x'.1),
+      (φ : x.val ⟶ x'.val),
       𝒴.val.p.IsStronglyCartesian
         ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).map (c.π.app i)) φ := by
   classical
   let i : I := Classical.choice (IsCofiltered.nonempty (C := I))
   let J := AlgebraicGeometry.BigAffineFppf.inclusion B S hS
-  let γ : 𝒴.val.p.obj x.1 ⟶ J.obj (D.obj i) :=
-    eqToHom x.2 ≫ J.map (c.π.app i)
+  let γ : 𝒴.val.p.obj x.val ⟶ J.obj (D.obj i) :=
+    eqToHom x.property ≫ J.map (c.π.app i)
   have hγ : (𝟭 (AlgebraicGeometry.BigFppfOver B S hS)).IsHomLift
       (J.map (c.π.app i)) γ := by
-    apply IsHomLift.of_fac (𝟭 (AlgebraicGeometry.BigFppfOver B S hS)) _ _ x.2 rfl
+    apply IsHomLift.of_fac (𝟭 (AlgebraicGeometry.BigFppfOver B S hS)) _ _ x.property rfl
     simp [γ]
   have hγc : (𝟭 (AlgebraicGeometry.BigFppfOver B S hS)).IsStronglyCartesian
       (J.map (c.π.app i)) γ :=
@@ -355,11 +355,11 @@ private lemma exists_finitePresentation_stage
     (r : Spec (CommRingCat.of R) ⟶ S) [LocallyOfFinitePresentation r]
     (x : 𝒴.val.p.Fiber (siteObject B S hS hA
       (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ r))) :
-    ∃ (U : AlgebraicGeometry.BigFppfOver B S hS), IsAffine U.left.1 ∧
+    ∃ (U : AlgebraicGeometry.BigFppfOver B S hS), IsAffine U.left.obj ∧
       LocallyOfFinitePresentation (B.inclusion.map U.hom) ∧
       ∃ (g : siteObject B S hS hA
           (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ r) ⟶ U)
-        (x' : 𝒴.val.p.Fiber U) (φ : x.1 ⟶ x'.1),
+        (x' : 𝒴.val.p.Fiber U) (φ : x.val ⟶ x'.val),
         𝒴.val.p.IsStronglyCartesian g φ := by
   obtain ⟨I, hI, hco, D, ⟨W, π⟩, hW, ⟨hc⟩, hfp⟩ :=
     exists_affine_finitePresentation_cone B S hS R A hR hA r
@@ -377,18 +377,18 @@ private lemma exists_finitePresentation_stage_of_isAffine
     (hlimit : AlgebraicGeometry.BigFppfOver.IsLimitPreservingOnObjects.{u, u, u, u, u + 1} B S hS 𝒴
       (AlgebraicGeometry.Stack.terminalCFG B S hS)
       (Bicategory.InducedBicategory.mkHom (AlgebraicGeometry.Stack.toTerminalCFG B S hS 𝒴)))
-    (U : AlgebraicGeometry.BigFppfOver B S hS) [IsAffine U.left.1]
+    (U : AlgebraicGeometry.BigFppfOver B S hS) [IsAffine U.left.obj]
     (R : CommRingCat.{u}) (hR : B.Contains (Spec R))
     (r : Spec R ⟶ S) [LocallyOfFinitePresentation r]
-    (q : U.left.1 ⟶ Spec R) (hq : q ≫ r = B.inclusion.map U.hom)
+    (q : U.left.obj ⟶ Spec R) (hq : q ≫ r = B.inclusion.map U.hom)
     (x : 𝒴.val.p.Fiber U) :
-    ∃ (V : AlgebraicGeometry.BigFppfOver B S hS), IsAffine V.left.1 ∧
+    ∃ (V : AlgebraicGeometry.BigFppfOver B S hS), IsAffine V.left.obj ∧
       LocallyOfFinitePresentation (B.inclusion.map V.hom) ∧
-      ∃ (g : U ⟶ V) (x' : 𝒴.val.p.Fiber V) (φ : x.1 ⟶ x'.1),
+      ∃ (g : U ⟶ V) (x' : 𝒴.val.p.Fiber V) (φ : x.val ⟶ x'.val),
         𝒴.val.p.IsStronglyCartesian g φ := by
   classical
   obtain ⟨A, _, _, hA, ⟨e⟩⟩ := exists_algebra_siteObject_iso B S hS U R r q hq
-  obtain ⟨xA, ψ, hψ⟩ := 𝒴.2.exists_lift e.hom x.1 x.2
+  obtain ⟨xA, ψ, hψ⟩ := 𝒴.property.exists_lift e.hom x.val x.property
   have : 𝒴.val.p.IsHomLift e.hom ψ := hψ
   have : 𝒴.val.p.IsStronglyCartesian e.hom ψ :=
     𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift _ _
@@ -412,7 +412,7 @@ private lemma exists_iso_sliceFunctor_of_cartesian_cone
     (c : p.ChoiceOfPullbacks) {V : C} (x : p.Fiber V)
     (k : D ⥤ Over V) (y : D ⥤ Y)
     (hy : y ⋙ p = k ⋙ Over.forget V)
-    (τ : y ⟶ (Functor.const D).obj x.1)
+    (τ : y ⟶ (Functor.const D).obj x.val)
     (hτ : ∀ d, p.IsHomLift (k.obj d).hom (τ.app d)) :
     ∃ e : y ≅ k ⋙ c.sliceFunctor x,
       ∀ d, p.IsHomLift (𝟙 (k.obj d).left) (e.hom.app d) := by
@@ -453,7 +453,7 @@ private lemma exists_iso_sliceFunctor_of_cartesian_cone
   calc (y.map a ≫ (e d').hom) ≫ c.map (k.obj d').hom x
       = y.map a ≫ (e d').hom ≫ c.map (k.obj d').hom x := Category.assoc _ _ _
     _ = y.map a ≫ τ.app d' := congrArg (fun m => y.map a ≫ m) (hfac d')
-    _ = τ.app d ≫ ((Functor.const D).obj x.1).map a := τ.naturality a
+    _ = τ.app d ≫ ((Functor.const D).obj x.val).map a := τ.naturality a
     _ = τ.app d := Category.comp_id _
     _ = (e d).hom ≫ c.map (k.obj d).hom x := (hfac d).symm
     _ = (e d).hom ≫ (c.sliceFunctor x).map (k.map a) ≫ c.map (k.obj d').hom x :=
@@ -467,7 +467,7 @@ private lemma exists_iso_iteratedSliceFunctor_of_cartesian
     (c : p.ChoiceOfPullbacks) {U V : Over S} (g : U ⟶ V)
     (x' : p.Fiber V)
     (y : Over U.left ⥤ Y) (hy : y ⋙ p = Over.map U.hom)
-    (φ : y.obj (Over.mk (𝟙 U.left)) ⟶ x'.1)
+    (φ : y.obj (Over.mk (𝟙 U.left)) ⟶ x'.val)
     (hφ : p.IsStronglyCartesian g φ)
     :
     ∃ e : y ≅ (U.iteratedSliceBackward ⋙ Over.map g) ⋙ c.sliceFunctor x',
@@ -477,7 +477,7 @@ private lemma exists_iso_iteratedSliceFunctor_of_cartesian
   let t : Over U.left := Over.mk (𝟙 U.left)
   let toTerminal (W : Over U.left) : W ⟶ t :=
     Over.homMk W.hom (by simp [t])
-  let τ : y ⟶ (Functor.const (Over U.left)).obj x'.1 :=
+  let τ : y ⟶ (Functor.const (Over U.left)).obj x'.val :=
     { app := fun W => y.map (toTerminal W) ≫ φ
       naturality := by
         intro W W' a
@@ -517,7 +517,7 @@ private lemma exists_iso_iteratedSliceFunctor_of_cartesian
       exact IsHomLift.of_fac' p _ _ hdom hcod hfac
     have : p.IsHomLift g φ := hφ.toIsHomLift
     convert IsHomLift.comp p (U.iteratedSliceBackward.obj W).hom g
-      (y.map (toTerminal W)) φ using 1 <;> try rfl
+      (y.map (toTerminal W)) φ using 1 <;> rfl
   have hk : ((U.iteratedSliceBackward ⋙ Over.map g) ⋙ Over.forget V) =
       Over.map U.hom := by
     rw [Functor.assoc, Over.mapForget_eq]
@@ -550,11 +550,11 @@ private theorem baseChange_fiber_isThin
     (hq.fiber_isThin (R.obj V) _ _).allEq _ _
   apply Subtype.ext
   apply TwoFibreProductOver.Hom.ext'
-  · have : p.IsHomLift (𝟙 V) φ.1 := φ.2
-    have : p.IsHomLift (𝟙 V) ψ.1 := ψ.2
-    exact (IsHomLift.fac' p (𝟙 V) φ.1).trans
-      (IsHomLift.fac' p (𝟙 V) ψ.1).symm
-  · exact congrArg (fun a => a.1.b) he
+  · have : p.IsHomLift (𝟙 V) φ.val := φ.property
+    have : p.IsHomLift (𝟙 V) ψ.val := ψ.property
+    exact (IsHomLift.fac' p (𝟙 V) φ.val).trans
+      (IsHomLift.fac' p (𝟙 V) ψ.val).symm
+  · exact congrArg (fun a => a.val.b) he
 
 private theorem fiber_isThin_of_baseChange
     (R : D ⥤ T) (pT : T ⥤ C) (pA : A ⥤ C)

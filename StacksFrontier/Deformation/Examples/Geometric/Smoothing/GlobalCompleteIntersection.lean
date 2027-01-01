@@ -154,7 +154,7 @@ private theorem exists_parameterSpecialization_ne_zero
   · intro i
     rw [show φ (MvPolynomial.X i) = PowerSeries.X * a i by simp [φ]]
     exact Ideal.mem_span_singleton.mpr ⟨a i, by ring⟩
-  · show MvPolynomial.eval₂ (algebraMap k (PowerSeries k))
+  · change MvPolynomial.eval₂ (algebraMap k (PowerSeries k))
       (fun i => PowerSeries.X * a i) p ≠ 0
     exact ha
 
@@ -318,7 +318,7 @@ private theorem nonempty_specializedCoordinateRing_specialFiberEquiv
     (hφ : ∀ i, φ (MvPolynomial.X i) ∈ Ideal.span ({PowerSeries.X} : Set (PowerSeries k))) :
     Nonempty ((specializedCoordinateRing n c f φ ⧸
       Ideal.span ({algebraMap (PowerSeries k) (specializedCoordinateRing n c f φ)
-        PowerSeries.X} : Set (specializedCoordinateRing n c f φ))) ≃ₐ[k]
+                    PowerSeries.X} : Set (specializedCoordinateRing n c f φ))) ≃ₐ[k]
       (MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range f))) := by
   classical
   let B := specializedCoordinateRing n c f φ
@@ -459,7 +459,7 @@ private theorem exists_specialization_smooth_genericFiber_of_one_le
     apply top_unique
     intro q _
     apply hpU
-    show algebraMap R K p ∉ q.asIdeal
+    change algebraMap R K p ∉ q.asIdeal
     exact fun h => q.isPrime.ne_top (q.asIdeal.eq_top_of_isUnit_mem h hpK)
   let : Algebra.Smooth K (K ⊗[R] S) := smooth_baseChange_of_smooth_resLE U hsm hpre
   obtain ⟨e₁⟩ := nonempty_baseChangeQuotientEquiv (R := R) K (deformedEquation k n c f)
@@ -721,7 +721,8 @@ public theorem exists_flat_powerSeries_specialFiber_smooth_genericFiber
     have : IsScalarTower k (PowerSeries k) B := .of_algebraMap_eq fun _ => rfl
     let : Algebra.IsRelativeGlobalCompleteIntersection (PowerSeries k) B :=
       ⟨⟨n + 1, c + 1, Q, hQ⟩⟩
-    let := Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection (PowerSeries k) B
+    let hsyn := Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection (PowerSeries k) B
+    have : Module.Flat (PowerSeries k) B := hsyn.flat
     let : Algebra.Smooth (LaurentSeries k) (LaurentSeries k ⊗[PowerSeries k] B₀) := hsm
     have hsmB := smooth_baseChange_localizationAway
       (R := PowerSeries k) (K := LaurentSeries k) g

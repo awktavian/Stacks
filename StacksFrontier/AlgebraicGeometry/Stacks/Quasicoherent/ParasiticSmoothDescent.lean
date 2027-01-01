@@ -94,14 +94,14 @@ theorem exists_flatObject_lift_of_isSmooth_at_point
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
     (hsm : AlgebraicStacks.IsSmooth B S hS f)
     (U : BigFppfOver B S hS) (y : 𝒴.val.val.p.Fiber U)
-    (hy : flatObject B S hS 𝒴.val y.1)
+    (hy : flatObject B S hS 𝒴.val y.val)
     (z : AlgebraicStacks.points B S hS (schemeStack.{u, w} B S hS U))
     (hz : AlgebraicStacks.pointsMap B S hS (fibreObjectStackMap B S hS 𝒴 U y) z ∈
       Set.range (AlgebraicStacks.pointsMap B S hS f)) :
     ∃ (T : B.Schemes) (m : T ⟶ U.left), Smooth (B.inclusion.map m) ∧
       pointsHomeomorphScheme B S hS U z ∈ Set.range (B.inclusion.map m) ∧
       ∃ x : 𝒳.val.val.obj, flatObject B S hS 𝒳.val x ∧
-        ∃ α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.1,
+        ∃ α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.val,
           𝒴.val.val.p.IsHomLift
             (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α := by
   classical

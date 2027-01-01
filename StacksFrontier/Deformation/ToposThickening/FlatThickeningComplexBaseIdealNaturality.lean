@@ -43,7 +43,7 @@ sheaves of sets, where the two columns have the same direct images.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
@@ -53,7 +53,7 @@ namespace Deformation.ToposThickening
 
 namespace FirstOrderThickening
 
-variable {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
+variable {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{wB} RingCat.{wB})]
   [B'.J.HasSheafCompose (forget₂ CommRingCat.{wB'} RingCat.{wB'})]
@@ -80,7 +80,7 @@ end FirstOrderThickening
 
 namespace MorphismOfFirstOrderThickenings
 
-variable {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
+variable {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{wB} RingCat.{wB})]
   [B'.J.HasSheafCompose (forget₂ CommRingCat.{wB'} RingCat.{wB'})]
@@ -213,8 +213,8 @@ end Generic
 
 section Transpose
 
-variable {X : RingedTopos.{v, u, w}} {B : RingedTopos.{vB, uB, wB}}
-  {B' : RingedTopos.{vB', uB', wB'}}
+variable {X : RingedSite.{u, v, w}} {B : RingedSite.{uB, vB, wB}}
+  {B' : RingedSite.{uB', vB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -263,6 +263,7 @@ noncomputable def basePullbackIdealMap :
     (basePullbackIdeal_eq_pullbackModules_toModulesHom_obj f E.second) E.pullbackIdealMap
     (pullbackModules_toModulesHom_obj_eq_basePullbackIdeal f E.first)
 
+omit [X.J.HasSheafCompose (forget AddCommGrpCat)] in
 /-- The induced map `f^*t₂^*𝒥₂ ⟶ f^*t₁^*𝒥₁` is `f^*` of the induced map `t₂^*𝒥₂ ⟶ t₁^*𝒥₁`,
 across the transports between the two pullbacks along `t₂` and the two spellings of
 `f^*t^*𝒥`. -/
@@ -341,8 +342,8 @@ end Transpose
 
 section Column
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v₂, u₂, w}}
-  {S : RingedTopos.{vB, uB, wB}} {S' : RingedTopos.{vB', uB', wB'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u₂, v₂, w}}
+  {S : RingedSite.{uB, vB, wB}} {S' : RingedSite.{uB', vB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wB})] [S'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -477,6 +478,7 @@ theorem moduleSheafFunctor_map_unit_comp_map_comp_eqToHom_comp_map_comp_incl
   rw [Functor.map_comp _ ((squarePushforwardComparison i t f f' comm).app _)] at h
   exact h
 
+omit [HasSheafify X'.J AddCommGrpCat.{w}] in
 include comm in
 /-- The reduction `(f')^*𝒥 ⟶ i_*i^*(f')^*𝒥 = i_*f^*𝒥` is an epimorphism: the unit of a first
 order thickening is. -/
@@ -506,7 +508,7 @@ namespace MorphismOfFirstOrderThickenings
 
 section IdealSheaves
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, wB}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, wB}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{wB})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{wB} RingCat.{wB})]
@@ -583,7 +585,7 @@ end MorphismOfFirstOrderThickenings
 
 section FSharpRing
 
-variable {Y : RingedTopos.{v₂, u₂, w}} {B' : RingedTopos.{vB', uB', wB'}}
+variable {Y : RingedSite.{u₂, v₂, w}} {B' : RingedSite.{uB', vB', wB'}}
   [Y.J.HasSheafCompose (forget RingCat.{w})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B'.J.HasSheafCompose (forget₂ CommRingCat.{wB'} RingCat.{wB'})]
@@ -604,8 +606,8 @@ end FSharpRing
 
 section OverThickened
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w}}
-  {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w}}
+  {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -633,8 +635,8 @@ end OverThickened
 
 section TwoColumns
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w}}
-  {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w}}
+  {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -692,6 +694,7 @@ theorem homEquiv_reduction_comp_map_comp_idealInclPushforward :
     (homEquiv_ofFirstOrderThickenings_idealMap_comp_incl (reshapeHom i U.O₂ U.fSharp₂)
       (reshapeHom t E.O₂ E.fSharp₂) f f₂ U.second E.second r₂))).trans (Category.assoc _ _ _)
 
+omit [HasSheafify Y.J AddCommGrpCat.{w}] in
 include r₂ in
 /-- **The induced map `f^*𝒥₂ ⟶ f^*𝒥₁`, transposed along `f'₂`**: the reduction followed by the
 direct image of the induced map and of any map `z` out of `i_*f^*𝒥₁`, transposed along `f'₂`, is

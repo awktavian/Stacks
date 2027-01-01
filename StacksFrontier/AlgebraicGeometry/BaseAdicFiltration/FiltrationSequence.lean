@@ -116,7 +116,7 @@ not. -/
 def adicQuotientShortComplexIso :
     (idealPowerQuotientShortComplex (baseIdeal p I) n (adicQuotient p I (n + 1) F)).X₃ ≅
       adicQuotient p I n F :=
-  (adicQuotientIso p I n F).1
+  (adicQuotientIso p I n F).val
 
 /-- The underlying morphism of `Stacks.BaseAdicFiltration.adicQuotientShortComplexIso`. -/
 abbrev adicQuotientShortComplexHom :
@@ -197,10 +197,6 @@ theorem gradedShortComplex_shortExact : (gradedShortComplex p I n F).ShortExact 
 section FunctorTransport
 
 variable {D : Type u'} [Category.{v'} D] [Abelian D] (G : U.Modules ⥤ D) [G.Additive]
-
-/-- An abelian category has finite biproducts. -/
-local instance hasFiniteBiproducts_of_abelian : HasFiniteBiproducts D :=
-  HasFiniteBiproducts.of_hasFiniteProducts
 
 /-- **`R¹G` annihilates the graded piece as soon as it annihilates the special fibre.** The graded
 piece is a finite direct sum of copies of `ℱ/Iℱ`, and a right derived functor of an additive

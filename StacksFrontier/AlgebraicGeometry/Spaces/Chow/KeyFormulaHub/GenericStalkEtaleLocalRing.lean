@@ -144,7 +144,7 @@ theorem PrimeDivisor.genericStalkResidueFieldPoint_comp :
   ext1
   apply B.inclusion.map_injective
   rw [Over.comp_left, Functor.map_comp]
-  show B.inclusion.map (B.inclusion.preimage _) ≫ B.inclusion.map (B.inclusion.preimage _) = _
+  change B.inclusion.map (B.inclusion.preimage _) ≫ B.inclusion.map (B.inclusion.preimage _) = _
   exact (congrArg₂ (· ≫ ·) (B.inclusion.map_preimage _) (B.inclusion.map_preimage _)).trans rfl
 
 variable {xbar : GeometricPoint B S hS X} (hxbar : xbar.LiesOver (Z.genericPoint B S hS X))
@@ -153,7 +153,7 @@ variable {xbar : GeometricPoint B S hS X} (hxbar : xbar.LiesOver (Z.genericPoint
 the factorization of the geometric point through the residue field of `u`, followed by the
 residue-field point of the closed point of `Spec(A)`. -/
 def PrimeDivisor.genericStalkGeometricPoint :
-    GeometricPoint B S hS (Z.genericStalkSpace B S hS hX hdec).1 :=
+    GeometricPoint B S hS (Z.genericStalkSpace B S hS hX hdec).obj :=
   ⟨{ carrier := xbar.val.carrier
      contained := xbar.val.contained
      toBase := xbar.val.toBase
@@ -166,7 +166,7 @@ theorem PrimeDivisor.genericStalkGeometricPoint_value_comp :
     (Z.genericStalkGeometricPoint B S hS hX hdec hxbar).val.value ≫
         Z.genericStalkSpecToChart B S hS hX hdec =
       (Z.genericChart B S hS hX hdec).liftGeometricPoint xbar hxbar := by
-  show ((Z.genericChart B S hS hX hdec).liftResidueField xbar hxbar ≫
+  change ((Z.genericChart B S hS hX hdec).liftResidueField xbar hxbar ≫
       Z.genericStalkResidueFieldPoint B S hS hX hdec) ≫ _ = _
   rw [Category.assoc, Z.genericStalkResidueFieldPoint_comp]
   rfl
@@ -178,7 +178,7 @@ theorem PrimeDivisor.geometricPointMap_genericStalkGeometricPoint :
   have hval : (Z.genericStalkMorphism B S hS hX hdec).hom.app
       (op (Z.genericStalkGeometricPoint B S hS hX hdec hxbar).val.siteObject)
       (Z.genericStalkGeometricPoint B S hS hX hdec hxbar).val.value = xbar.val.value := by
-    show (Z.genericChart B S hS hX hdec).toSpace.app _
+    change (Z.genericChart B S hS hX hdec).toSpace.app _
       ((Z.genericStalkGeometricPoint B S hS hX hdec hxbar).val.value ≫
         Z.genericStalkSpecToChart B S hS hX hdec) = _
     rw [Z.genericStalkGeometricPoint_value_comp]
@@ -195,7 +195,7 @@ theorem PrimeDivisor.geometricPointMap_genericStalkGeometricPoint :
 /-- The identity chart of `Spec(A)` as a small étale neighbourhood of a geometric point of
 `Spec(A)`, the lift being the geometric point itself. -/
 def PrimeDivisor.genericStalkNeighborhood
-    (ybar : GeometricPoint B S hS (Z.genericStalkSpace B S hS hX hdec).1) :
+    (ybar : GeometricPoint B S hS (Z.genericStalkSpace B S hS hX hdec).obj) :
     SmallEtaleNeighborhood ybar where
   chart := Z.genericStalkChart B S hS hX hdec
   point := ybar.val.value
@@ -213,7 +213,7 @@ theorem PrimeDivisor.genericStalkChart_comm :
 
 section EtaleLocalRingMap
 
-variable (ybar : GeometricPoint B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+variable (ybar : GeometricPoint B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
   (hy : (geometricPointMap (Z.genericStalkMorphism B S hS hX hdec).hom ybar).LiesOver
     (Z.genericPoint B S hS X))
   (hlift : ybar.val.value ≫ Z.genericStalkSpecToChart B S hS hX hdec =
@@ -223,7 +223,7 @@ include hlift in
 /-- The image in `U` of the chart point of the identity chart of `Spec(A)` is `u`. -/
 theorem PrimeDivisor.genericStalkSpecToChart_chartPoint :
     ((BigFppfOver.toScheme B S hS).map (Z.genericStalkSpecToChart B S hS hX hdec)).base
-        (chartPoint B S hS (Z.genericStalkSpace B S hS hX hdec).1
+        (chartPoint B S hS (Z.genericStalkSpace B S hS hX hdec).obj
           (Z.genericStalkNeighborhood B S hS hX hdec ybar)) =
       (Z.genericChart B S hS hX hdec).point := by
   have h1 := (congrArg (fun ℓ : ybar.val.siteObject ⟶ (Z.genericChart B S hS hX hdec).scheme ↦
@@ -237,14 +237,14 @@ into the étale local ring of `X`, followed by the map of étale local rings alo
 canonical map of Stacks 05VP of the identity chart of `Spec(A)` precomposed with the stalk map
 of `Spec(A) ⟶ U`. -/
 theorem PrimeDivisor.etaleLocalRingMap_comp_genericStalkToEtaleLocalRing :
-    (etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).2
+    (etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).property
         (Z.genericStalkMorphism B S hS hX hdec).hom ybar).comp
         (Z.genericStalkToEtaleLocalRing B S hS hX hdec hy) =
-      (chartLocalRingToEtaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2
+      (chartLocalRingToEtaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property
           (Z.genericStalkNeighborhood B S hS hX hdec ybar)).comp
         ((((BigFppfOver.toScheme B S hS).map (Z.genericStalkSpecToChart B S hS hX hdec)).stalkMap
-          (chartPoint B S hS (Z.genericStalkSpace B S hS hX hdec).1
+          (chartPoint B S hS (Z.genericStalkSpace B S hS hX hdec).obj
             (Z.genericStalkNeighborhood B S hS hX hdec ybar))).hom.comp
           (((BigFppfOver.toScheme B S hS).obj (Z.genericChart B S hS hX
               hdec).scheme).presheaf.stalkCongr
@@ -264,7 +264,7 @@ theorem PrimeDivisor.etaleLocalRingMap_comp_genericStalkToEtaleLocalRing :
       (Z.genericStalkChart_comm B S hS hX hdec)).point_comp hlift.symm
     (chartPoint_smallEtaleNeighborhood B S hS X hX (Z.genericChart B S hS hX hdec) _ hy)
     (Z.genericStalkSpecToChart_chartPoint B S hS hX hdec ybar hy hlift)
-  refine (congrArg (fun φ ↦ (etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).2
+  refine (congrArg (fun φ ↦ (etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).property
     (Z.genericStalkMorphism B S hS hX hdec).hom ybar).comp φ) hθ).trans ?_
   exact (congrArg (fun φ ↦ RingHom.comp φ ((((BigFppfOver.toScheme B S hS).obj
     (Z.genericChart B S hS hX hdec).scheme).presheaf.stalkCongr (Inseparable.of_eq
@@ -274,7 +274,7 @@ include hlift in
 /-- The chart point of the identity chart of `Spec(A)` is the closed point: its image in `U` is
 `u`, and `Spec(A) ⟶ U` is injective. -/
 theorem PrimeDivisor.chartPoint_genericStalkNeighborhood :
-    chartPoint B S hS (Z.genericStalkSpace B S hS hX hdec).1
+    chartPoint B S hS (Z.genericStalkSpace B S hS hX hdec).obj
         (Z.genericStalkNeighborhood B S hS hX hdec ybar) =
       closedPoint ↥(Z.genericStalkRing B S hS hX hdec) := by
   have hinj : Function.Injective
@@ -292,9 +292,9 @@ theorem PrimeDivisor.chartPoint_genericStalkNeighborhood :
 spellings of `u`. -/
 abbrev PrimeDivisor.genericStalkToSpecStalk :
     ↥(Z.genericStalkRing B S hS hX hdec) →+* ↥(chartLocalRing B S hS
-      (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkNeighborhood B S hS hX hdec ybar)) :=
+      (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericStalkNeighborhood B S hS hX hdec ybar)) :=
   (((BigFppfOver.toScheme B S hS).map (Z.genericStalkSpecToChart B S hS hX hdec)).stalkMap
-      (chartPoint B S hS (Z.genericStalkSpace B S hS hX hdec).1
+      (chartPoint B S hS (Z.genericStalkSpace B S hS hX hdec).obj
         (Z.genericStalkNeighborhood B S hS hX hdec ybar))).hom.comp
     (((BigFppfOver.toScheme B S hS).obj (Z.genericChart B S hS hX hdec).scheme).presheaf.stalkCongr
       (Inseparable.of_eq
@@ -338,12 +338,12 @@ theorem _root_.StacksDraft.bijective_of_comp_eq_comp_ringEquiv {A R C D : Type*}
       (fun a ↦ congrArg χ (e.apply_symm_apply a).symm) hχ)
     f ⟨fun a ha ↦ IsLocalHom.map_nonunit (f := ρ) a ha⟩
     (StacksDraft.bijective_residueField_map_of_isSeparable (K := ResidueField R) ρ ?_)
-  show (ResidueField.map ρ).comp (ResidueField.map (ψ.comp e.symm.toRingHom)) =
+  change (ResidueField.map ρ).comp (ResidueField.map (ψ.comp e.symm.toRingHom)) =
     ResidueField.map χ
   rw [← ResidueField.map_comp]
   congr 1
   refine RingHom.ext fun a ↦ ?_
-  show (ρ.comp ψ) (e.symm a) = χ a
+  change (ρ.comp ψ) (e.symm a) = χ a
   rw [h]
   exact congrArg χ (e.apply_symm_apply a)
 
@@ -353,28 +353,29 @@ are strict henselizations of `A`, the map is a local `A`-algebra map, and it is 
 residue fields since the residue field of the source is separably closed and that of the target
 is separable over the residue field of `A`; Stacks 04GU then provides an inverse. -/
 theorem PrimeDivisor.bijective_etaleLocalRingMap_genericStalkMorphism :
-    Function.Bijective (etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).2
+    Function.Bijective (etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).property
       (Z.genericStalkMorphism B S hS hX hdec).hom ybar) := by
-  let ρ := etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).2
+  let ρ := etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).property
     (Z.genericStalkMorphism B S hS hX hdec).hom ybar
   let xb := geometricPointMap (Z.genericStalkMorphism B S hS hX hdec).hom ybar
   let τe : ↥(Z.genericStalkRing B S hS hX hdec) ≃+* ↥(chartLocalRing B S hS (Z.genericStalkSpace B
-      S hS hX hdec).1 (Z.genericStalkNeighborhood B S hS hX hdec ybar)) :=
+      S hS hX hdec).obj (Z.genericStalkNeighborhood B S hS hX hdec ybar)) :=
     RingEquiv.ofBijective (Z.genericStalkToSpecStalk B S hS hX hdec ybar hy hlift)
       (Z.bijective_genericStalkToSpecStalk B S hS hX hdec ybar hy hlift)
   let := isLocalRing_etaleLocalRing B S hS X hX xb
-  let := isLocalRing_etaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-    (Z.genericStalkSpace B S hS hX hdec).2 ybar
+  let := isLocalRing_etaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+    (Z.genericStalkSpace B S hS hX hdec).property ybar
   have hshR := strictlyHenselianLocalRing_etaleLocalRing B S hS X hX xb
   have := hshR.toHenselianLocalRing
-  have := (strictlyHenselianLocalRing_etaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-    (Z.genericStalkSpace B S hS hX hdec).2 ybar).toHenselianLocalRing
+  have := (strictlyHenselianLocalRing_etaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+    (Z.genericStalkSpace B S hS hX hdec).property ybar).toHenselianLocalRing
   have := hshR.toIsSepClosed
   have : IsLocalHom ρ := isLocalHom_etaleLocalRingMap B S hS
-    (Z.genericStalkSpace B S hS hX hdec).2 hX (Z.genericStalkMorphism B S hS hX hdec).hom ybar
+    (Z.genericStalkSpace B S hS hX hdec).property hX (Z.genericStalkMorphism B S hS hX
+        hdec).hom ybar
   let ψA := Z.genericStalkToEtaleLocalRing B S hS hX hdec hy
-  let χ := chartLocalRingToEtaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-    (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkNeighborhood B S hS hX hdec ybar)
+  let χ := chartLocalRingToEtaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+    (Z.genericStalkSpace B S hS hX hdec).property (Z.genericStalkNeighborhood B S hS hX hdec ybar)
   -- the source is ind-étale over `A`
   let algR : Algebra ↥(Z.genericStalkRing B S hS hX hdec) (etaleLocalRing B S hS X xb : Type (u +
       1)) := ψA.toAlgebra
@@ -388,12 +389,12 @@ theorem PrimeDivisor.bijective_etaleLocalRingMap_genericStalkMorphism :
     (L := SeparableClosure (ResidueField ↥(Z.genericStalkRing B S hS hX hdec)))
     (Rh := (etaleLocalRing B S hS X xb : Type (u + 1)))
   -- the target is ind-étale over `𝒪_{Spec(A), ȳ}`
-  let algR'' : Algebra ↥(chartLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
+  let algR'' : Algebra ↥(chartLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
       (Z.genericStalkNeighborhood B S hS hX hdec ybar)) (etaleLocalRing B S hS (Z.genericStalkSpace
-      B S hS hX hdec).1 ybar :
+      B S hS hX hdec).obj ybar :
       Type (u + 1)) := χ.toAlgebra
   let hH' := isHenselization_chartLocalRingToEtaleLocalRing B S hS
-    (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2
+    (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericStalkSpace B S hS hX hdec).property
     (Z.genericStalkNeighborhood B S hS hX hdec ybar)
   have : IsLocalHom χ := @IsHenselization.isLocalHom _ _ _ _ _ _ _ _ _ _ hH'
   exact StacksDraft.bijective_of_comp_eq_comp_ringEquiv ρ ψA χ τe
@@ -407,22 +408,23 @@ regular function `a` on `Spec(A)`, read in `A` and sent to the étale local ring
 canonical map of Stacks 05VP, goes under the map of étale local rings along `j` to the germ of
 `a` at `ȳ`. -/
 theorem PrimeDivisor.etaleLocalRingMap_genericStalkToEtaleLocalRing_ΓSpecIso
-    (a : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+    (a : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
       (op (Z.genericStalkChart B S hS hX hdec))) :
-    etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).2
+    etaleLocalRingMap (Z.genericStalkSpace B S hS hX hdec).property
         (Z.genericStalkMorphism B S hS hX hdec).hom ybar
         (Z.genericStalkToEtaleLocalRing B S hS hX hdec hy
           ((Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom a)) =
-      etaleLocalRingGerm B S hS (Z.genericStalkSpace B S hS hX hdec).1 ybar
+      etaleLocalRingGerm B S hS (Z.genericStalkSpace B S hS hX hdec).obj ybar
         (op (Z.genericStalkNeighborhood B S hS hX hdec ybar)) a := by
   have hsq := RingHom.congr_fun
     (Z.etaleLocalRingMap_comp_genericStalkToEtaleLocalRing B S hS hX hdec ybar hy hlift)
     ((Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom a)
   refine hsq.trans (Eq.trans ?_ (chartLocalRingToEtaleLocalRing_germ B S hS
-    (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2
+    (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericStalkSpace B S hS hX hdec).property
     (Z.genericStalkNeighborhood B S hS hX hdec ybar) a))
-  refine congrArg (chartLocalRingToEtaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-    (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkNeighborhood B S hS hX hdec ybar)) ?_
+  refine congrArg (chartLocalRingToEtaleLocalRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+    (Z.genericStalkSpace B S hS hX hdec).property
+        (Z.genericStalkNeighborhood B S hS hX hdec ybar)) ?_
   exact ConcreteCategory.congr_hom
     (ΓSpecIso_hom_comp_stalkCongr_hom_comp_stalkMap_fromSpecStalk
       (Z.genericChart B S hS hX hdec).point (Z.toScheme_map_genericStalkSpecToChart B S hS hX hdec)

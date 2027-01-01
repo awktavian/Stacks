@@ -32,6 +32,13 @@ concentrated in degrees `≥ a`, which lifts to a complex of free sheaves.
 * `AlgebraicGeometry.Space.exists_smallEtale_bottomModel`: the main statement above.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -109,7 +116,7 @@ a complex of finite free `𝒪(V')`-modules concentrated in degrees `[a, b]`, th
 model in degree `a` on `V'`. -/
 theorem nonempty_bottomModel_of_homotopyEquiv_homModule
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    {V V' : SmallEtale B S hS X.1} (k : V' ⟶ V)
+    {V V' : SmallEtale B S hS X.obj} (k : V' ⟶ V)
     (A : CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X V))) ℤ)
     (hA : ∀ j, IsRetractOfFiniteFree (SheafOfModules.unit
@@ -118,62 +125,62 @@ theorem nonempty_bottomModel_of_homotopyEquiv_homModule
     (eA : (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E ≅
       (DerivedCategory.Q).obj A) (a b : ℤ) (d : ℤ → ℕ)
     (P : CochainComplex (ModuleCat.{u + 1} ((structureSheaf B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V'))
-        (isAlgebraicSpace_yoneda B S hS _)).val.obj
-          (op (idChart B S hS ((SmallEtale.toOver B S hS X.1).obj V'))))) ℤ)
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V'))
+        (isAlgebraicSpace_yoneda B S hS _)).obj.obj
+          (op (idChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V'))))) ℤ)
     [P.IsStrictlyGE a] [P.IsStrictlyLE b]
     (hPX : ∀ i, Nonempty (P.X i ≅ ModuleCat.of ((structureSheaf B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V'))
-        (isAlgebraicSpace_yoneda B S hS _)).val.obj
-          (op (idChart B S hS ((SmallEtale.toOver B S hS X.1).obj V'))))
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V'))
+        (isAlgebraicSpace_yoneda B S hS _)).obj.obj
+          (op (idChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V'))))
       (ULift.{u + 1} (Fin (d i) → (structureSheaf B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V'))
-          (isAlgebraicSpace_yoneda B S hS _)).val.obj
-            (op (idChart B S hS ((SmallEtale.toOver B S hS X.1).obj V')))))))
+        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V'))
+          (isAlgebraicSpace_yoneda B S hS _)).obj.obj
+            (op (idChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V')))))))
     (e : HomotopyEquiv
       (((ModuleCat.extendScalars.{u, u, u + 1} (baseChangeRingHom.{u}
-        (C := Modules.{u, u} B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))
+        (C := Modules.{u, u} B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))
           (isAlgebraicSpace_yoneda B S hS _))
-        (D := Modules.{u, u} B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V'))
+        (D := Modules.{u, u} B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V'))
           (isAlgebraicSpace_yoneda B S hS _))
         (ρ := Stacks.SheafOfModules.unitEndRingHom.{u}
-          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))
+          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))
             (isAlgebraicSpace_yoneda B S hS _)) (isTerminal_idChart B S hS _))
         (Stacks.SheafOfModules.unitEndRingHom.{u}
-          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V'))
+          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V'))
             (isAlgebraicSpace_yoneda B S hS _)) (isTerminal_idChart B S hS _))
         (Stacks.SheafOfModules.bijective_unitEndRingHom.{u}
-          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V'))
+          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V'))
             (isAlgebraicSpace_yoneda B S hS _)) (isTerminal_idChart B S hS _))
         (modulePullback B S hS
-          (representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.1).map k)))
+          (representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.obj).map k)))
         (hF := modulePullback_additive
-          (representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.1).map k)))
+          (representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.obj).map k)))
         (modulePullbackUnitIso B S hS
           (representedSpaceMap B S hS
-            ((SmallEtale.toOver B S hS X.1).map k))))).mapHomologicalComplex
+            ((SmallEtale.toOver B S hS X.obj).map k))))).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
           (((homModule _ (Stacks.SheafOfModules.unitEndRingHom.{u}
-            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))
+            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))
               (isAlgebraicSpace_yoneda B S hS _))
                 (isTerminal_idChart B S hS _))).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj A)) P) :
     ∃ (m n : ℕ) (M : Matrix (Fin m) (Fin n) ((structureSheaf B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V'))
-          (isAlgebraicSpace_yoneda B S hS _)).val.obj
-            (op (idChart B S hS ((SmallEtale.toOver B S hS X.1).obj V'))))),
+        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V'))
+          (isAlgebraicSpace_yoneda B S hS _)).obj.obj
+            (op (idChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V'))))),
       Nonempty (BottomModel
-        (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V'),
+        (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V'),
           isAlgebraicSpace_yoneda B S hS _⟩)
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V')).obj E) a
         (Stacks.SheafOfModules.unitEndRingHom.{u}
-          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V'))
+          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V'))
             (isAlgebraicSpace_yoneda B S hS _)) (isTerminal_idChart B S hS _)) M) := by
-  let TV := (SmallEtale.toOver B S hS X.1).obj V
-  let TV' := (SmallEtale.toOver B S hS X.1).obj V'
+  let TV := (SmallEtale.toOver B S hS X.obj).obj V
+  let TV' := (SmallEtale.toOver B S hS X.obj).obj V'
   let ιm : (⟨yoneda.obj TV', isAlgebraicSpace_yoneda B S hS TV'⟩ : AlgebraicSpaces B S hS) ⟶
       ⟨yoneda.obj TV, isAlgebraicSpace_yoneda B S hS TV⟩ :=
-    representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.1).map k)
+    representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.obj).map k)
   let OV := structureSheaf B S hS (yoneda.obj TV) (isAlgebraicSpace_yoneda B S hS TV)
   let ρV := Stacks.SheafOfModules.unitEndRingHom.{u} OV (isTerminal_idChart B S hS TV)
   have hρV := Stacks.SheafOfModules.bijective_unitEndRingHom.{u} OV (isTerminal_idChart B S hS TV)
@@ -228,7 +235,7 @@ theorem isZero_homology_baseChange_homModule
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (a : ℤ)
     (hvan : ∀ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ X) (j : ℤ), j < a →
       IsZero (BottomRankLocus.pullbackHomology E j f))
-    (x : GeometricPoint B S hS X.1) (N : SmallEtaleNeighborhood x)
+    (x : GeometricPoint B S hS X.obj) (N : SmallEtaleNeighborhood x)
     (A : CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X N.chart))) ℤ)
     (hAret : ∀ j, IsRetractOfFiniteFree (SheafOfModules.unit
@@ -237,12 +244,12 @@ theorem isZero_homology_baseChange_homModule
     (eA : (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X N.chart)).obj E ≅
       (DerivedCategory.Q).obj A) (j : ℤ) (hj : j < a) :
     IsZero ((((ModuleCat.extendScalars.{u, u, u + 1} (baseChangeRingHom.{u}
-        (C := Modules.{u, u} B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj N.chart))
+        (C := Modules.{u, u} B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj N.chart))
           (isAlgebraicSpace_yoneda B S hS _))
         (D := Modules.{u, u} B S hS (yoneda.obj x.val.siteObject)
           (isAlgebraicSpace_yoneda B S hS _))
         (ρ := Stacks.SheafOfModules.unitEndRingHom.{u}
-          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj N.chart))
+          (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj N.chart))
             (isAlgebraicSpace_yoneda B S hS _)) (isTerminal_idChart B S hS _))
         (Stacks.SheafOfModules.unitEndRingHom.{u}
           (structureSheaf B S hS (yoneda.obj x.val.siteObject)
@@ -251,20 +258,20 @@ theorem isZero_homology_baseChange_homModule
           (structureSheaf B S hS (yoneda.obj x.val.siteObject)
             (isAlgebraicSpace_yoneda B S hS _)) (isTerminal_idChart B S hS _))
         (modulePullback B S hS
-          (representedSpaceMap B S hS (T := (SmallEtale.toOver B S hS X.1).obj N.chart) N.point))
+          (representedSpaceMap B S hS (T := (SmallEtale.toOver B S hS X.obj).obj N.chart) N.point))
         (hF := modulePullback_additive
-          (representedSpaceMap B S hS (T := (SmallEtale.toOver B S hS X.1).obj N.chart) N.point))
+          (representedSpaceMap B S hS (T := (SmallEtale.toOver B S hS X.obj).obj N.chart) N.point))
         (modulePullbackUnitIso B S hS
-          (representedSpaceMap B S hS (T := (SmallEtale.toOver B S hS X.1).obj N.chart)
+          (representedSpaceMap B S hS (T := (SmallEtale.toOver B S hS X.obj).obj N.chart)
             N.point)))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           (((homModule _ (Stacks.SheafOfModules.unitEndRingHom.{u}
-            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj N.chart))
+            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj N.chart))
               (isAlgebraicSpace_yoneda B S hS _))
                 (isTerminal_idChart B S hS _))).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj A)).homology j) := by
   let K := x.val.siteObject
   let V := N.chart
-  let TV := (SmallEtale.toOver B S hS X.1).obj V
+  let TV := (SmallEtale.toOver B S hS X.obj).obj V
   let bm : (⟨yoneda.obj K, isAlgebraicSpace_yoneda B S hS K⟩ : AlgebraicSpaces B S hS) ⟶
       ⟨yoneda.obj TV, isAlgebraicSpace_yoneda B S hS TV⟩ :=
     representedSpaceMap B S hS N.point
@@ -304,7 +311,7 @@ finite free modules concentrated in degrees `[a, b]` of given ranks, then the im
 lies in the image of an affine étale chart on which `E` has a bottom model in degree `a`. -/
 theorem exists_bottomModel_of_isUnit
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (a : ℤ)
-    (x : GeometricPoint B S hS X.1) (N : SmallEtaleNeighborhood x)
+    (x : GeometricPoint B S hS X.obj) (N : SmallEtaleNeighborhood x)
     [IsAffine (chartScheme N.chart)]
     (A : CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X N.chart))) ℤ)
@@ -316,9 +323,9 @@ theorem exists_bottomModel_of_isUnit
     (g : Γ(chartScheme N.chart, ⊤))
     (hg : IsUnit (((BigFppfOver.toScheme B S hS).map N.point).appTop g)) (d : ℤ → ℕ) (b : ℤ)
     (hcont : ∀ {R'' : Type u} [CommRing R'']
-      (θ : (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj N.chart))
-        (isAlgebraicSpace_yoneda B S hS _)).val.obj
-          (op (idChart B S hS ((SmallEtale.toOver B S hS X.1).obj N.chart))) →+* R''),
+      (θ : (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj N.chart))
+        (isAlgebraicSpace_yoneda B S hS _)).obj.obj
+          (op (idChart B S hS ((SmallEtale.toOver B S hS X.obj).obj N.chart))) →+* R''),
       IsUnit (θ g) → ∃ P'' : CochainComplex (ModuleCat.{u + 1} R'') ℤ,
         P''.IsStrictlyGE a ∧ P''.IsStrictlyLE b ∧
         (∀ i, Nonempty (P''.X i ≅ ModuleCat.of R'' (ULift.{u + 1} (Fin (d i) → R'')))) ∧
@@ -326,30 +333,30 @@ theorem exists_bottomModel_of_isUnit
           (((ModuleCat.extendScalars.{u, u, u + 1} θ).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj
             (((homModule _ (Stacks.SheafOfModules.unitEndRingHom.{u}
-              (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj N.chart))
+              (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj N.chart))
                 (isAlgebraicSpace_yoneda B S hS _))
                   (isTerminal_idChart B S hS _))).mapHomologicalComplex
               (ComplexShape.up ℤ)).obj A)) P'')) :
-    ∃ V : SmallEtale B S hS X.1,
-      x.image ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
+    ∃ V : SmallEtale B S hS X.obj,
+      x.image ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
       IsAffine (chartScheme V) ∧
       ∃ (m n : ℕ) (M : Matrix (Fin m) (Fin n) Γ(chartScheme V, ⊤)),
         Nonempty (BottomModel
-          (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V),
+          (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V),
             isAlgebraicSpace_yoneda B S hS _⟩)
           ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E) a
           (Stacks.SheafOfModules.unitEndRingHom.{u}
-            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))
+            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))
               (isAlgebraicSpace_yoneda B S hS _)) (isTerminal_idChart B S hS _)) M) := by
   let W : (chartScheme N.chart).Opens := (chartScheme N.chart).basicOpen g
   have hpre : (BigFppfOver.toScheme B S hS).map N.point ⁻¹ᵁ W = ⊤ :=
     (Scheme.preimage_basicOpen_top _ g).trans (Scheme.basicOpen_of_isUnit _ hg)
-  have hw : chartPoint B S hS X.1 N ∈ W :=
+  have hw : chartPoint B S hS X.obj N ∈ W :=
     show IsLocalRing.closedPoint x.val.carrier ∈ (BigFppfOver.toScheme B S hS).map N.point ⁻¹ᵁ W
       from hpre ▸ trivial
   let N' := chartOpenNeighborhood B S hS N W hw
   let ι := (chartOpenNeighborhoodHom B S hS N W hw).hom
-  have hk : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map ι) ⁻¹ᵁ
+  have hk : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map ι) ⁻¹ᵁ
       (chartScheme N.chart).basicOpen g = ⊤ :=
     W.ι_preimage_self
   obtain ⟨P'', hP''a, hP''b, hP''X, he''⟩ :=
@@ -369,7 +376,7 @@ theorem exists_bottomModel_of_smallEtaleNeighborhood
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (a : ℤ)
     (hvan : ∀ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ X) (j : ℤ), j < a →
       IsZero (BottomRankLocus.pullbackHomology E j f))
-    (x : GeometricPoint B S hS X.1) (N : SmallEtaleNeighborhood x)
+    (x : GeometricPoint B S hS X.obj) (N : SmallEtaleNeighborhood x)
     [IsAffine (chartScheme N.chart)]
     (A : CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X N.chart))) ℤ)
@@ -378,19 +385,19 @@ theorem exists_bottomModel_of_smallEtaleNeighborhood
     (a₀ b₀ : ℤ) (hAa : A.IsStrictlyGE a₀) (hAb : A.IsStrictlyLE b₀)
     (eA : (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X N.chart)).obj E ≅
       (DerivedCategory.Q).obj A) :
-    ∃ V : SmallEtale B S hS X.1,
-      x.image ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
+    ∃ V : SmallEtale B S hS X.obj,
+      x.image ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
       IsAffine (chartScheme V) ∧
       ∃ (m n : ℕ) (M : Matrix (Fin m) (Fin n) Γ(chartScheme V, ⊤)),
         Nonempty (BottomModel
-          (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V),
+          (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V),
             isAlgebraicSpace_yoneda B S hS _⟩)
           ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E) a
           (Stacks.SheafOfModules.unitEndRingHom.{u}
-            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))
+            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))
               (isAlgebraicSpace_yoneda B S hS _)) (isTerminal_idChart B S hS _)) M) := by
   let K := x.val.siteObject
-  let TV := (SmallEtale.toOver B S hS X.1).obj N.chart
+  let TV := (SmallEtale.toOver B S hS X.obj).obj N.chart
   let OV := structureSheaf B S hS (yoneda.obj TV) (isAlgebraicSpace_yoneda B S hS TV)
   let ρV := Stacks.SheafOfModules.unitEndRingHom.{u} OV (isTerminal_idChart B S hS TV)
   have hρV := Stacks.SheafOfModules.bijective_unitEndRingHom.{u} OV (isTerminal_idChart B S hS TV)
@@ -402,7 +409,7 @@ theorem exists_bottomModel_of_smallEtaleNeighborhood
     (fun _ => (homModule _ ρV).map_isZero) hAa hAb
   let ψ := repTheta (T := K) (U := TV) N.point
   have hz := isZero_homology_baseChange_homModule B S hS E a hvan x N A hAret b₀ hAb eA
-  let : Field (OK.val.obj (op (idChart B S hS K))) :=
+  let : Field (OK.obj.obj (op (idChart B S hS K))) :=
     (isField_structureSheaf_idChart B S hS x.val).toField
   obtain ⟨g, hg, d, b, hcont⟩ :=
     StacksDraft.Perfect.exists_homotopyEquiv_free_of_isZero_homology_lt.{u, u + 1} ψ L a₀ b₀
@@ -420,25 +427,25 @@ complex of finite free modules zero below `a` whose differential `𝒪^n ⟶ �
 is a matrix over `𝒪(V)`. -/
 theorem exists_smallEtale_bottomModel
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) (a : ℤ)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) (a : ℤ)
     (hvan : ∀ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ X) (j : ℤ), j < a →
       IsZero (BottomRankLocus.pullbackHomology E j f))
-    (x : points B S hS X.1) :
-    ∃ V : SmallEtale B S hS X.1,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
+    (x : points B S hS X.obj) :
+    ∃ V : SmallEtale B S hS X.obj,
+      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
       IsAffine (chartScheme V) ∧
       ∃ (m n : ℕ) (M : Matrix (Fin m) (Fin n) Γ(chartScheme V, ⊤)),
         Nonempty (BottomModel
-          (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V),
+          (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V),
             isAlgebraicSpace_yoneda B S hS _⟩)
           ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E) a
           (Stacks.SheafOfModules.unitEndRingHom.{u}
-            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))
+            (structureSheaf B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))
               (isAlgebraicSpace_yoneda B S hS _)) (isTerminal_idChart B S hS _)) M) := by
-  obtain ⟨x, rfl⟩ := (geometricPoints_large_enough B S hS _ _ X.2 X.2).1 x
+  obtain ⟨x, rfl⟩ := (geometricPoints_large_enough B S hS _ _ X.property X.property).1 x
   obtain ⟨N₀, hN₀⟩ := exists_smallEtaleNeighborhood_hasStrictlyPerfectModel B S hS E hE x
   obtain ⟨W₀, hW₀, hxW₀, -⟩ := exists_isAffineOpen_mem_and_subset
-    (show chartPoint B S hS X.1 N₀ ∈ (⊤ : (chartScheme N₀.chart).Opens) from trivial)
+    (show chartPoint B S hS X.obj N₀ ∈ (⊤ : (chartScheme N₀.chart).Opens) from trivial)
   let N₁ := chartOpenNeighborhood B S hS N₀ W₀ hxW₀
   obtain ⟨A, hAret, ⟨a₀, b₀, hAa, hAb⟩, ⟨eA⟩⟩ :=
     hN₀.chartRestriction (chartOpenNeighborhoodHom B S hS N₀ W₀ hxW₀).hom

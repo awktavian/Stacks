@@ -228,9 +228,9 @@ theorem exists_etale_isSplitNode_fiber_baseChange (f : X ⟶ S) [LocallyOfFinite
   have : IsScalarTower ↥(S.residueField (f t))
     (ResidueField ↥((f.fiber (f t)).presheaf.stalk (f.asFiber t))) L := htower
   have : Module.Finite ↥(S.residueField (f t)) L := hfinL
-  let : Algebra.IsSeparableExtension ↥(S.residueField (f t)) L := hsepL
+  let : Algebra.IsTranscendentalSeparable ↥(S.residueField (f t)) L := hsepL
   have : Algebra.IsSeparable ↥(S.residueField (f t)) L :=
-    Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isSeparableExtension
+    Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isTranscendentalSeparable
       ↥(S.residueField (f t)) L
   -- Stacks Tag 02LF: that extension is the residue field of an étale neighbourhood of the base
   obtain ⟨U, ⟨ε⟩⟩ := exists_etaleNeighborhood_residueField_algEquiv S (f t) L

@@ -48,6 +48,11 @@ The 2-isomorphism `π_Y ∘ ρ_Y ≅ id` is the counit of the model equivalence.
 * [Stacks Project, Tag 01D3](https://stacks.math.columbia.edu/tag/01D3)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_smallEtaleModelPullbackOnHomotopy
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -63,25 +68,25 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 of the model equivalence, a dense subsite inclusion, with the identity as structure map, the
 structure sheaf of the model being the direct image of that of `X` along it. -/
 def smallEtaleModelInverseRingedSiteHom (X : AlgebraicSpaces B S hS) :
-    RingedSite.HomGeneral (smallEtaleRingedSite B S hS X.1 X.2)
-      (smallEtaleModelRingedSite B S hS X.1 X.2) :=
+    RingedSite.HomGeneral (smallEtaleRingedSite B S hS X.obj X.property)
+      (smallEtaleModelRingedSite B S hS X.obj X.property) :=
   letI : ∀ x, HasInitial
-      (StructuredArrow x (smallEtaleModelEquivalence B S hS X.1).functor.op) :=
+      (StructuredArrow x (smallEtaleModelEquivalence B S hS X.obj).functor.op) :=
     isRightAdjoint_iff_hasInitial_structuredArrow.1 inferInstance
   letI : ∀ x, HasLimitsOfShape
-      (StructuredArrow x (smallEtaleModelEquivalence B S hS X.1).functor.op) (Type u) :=
+      (StructuredArrow x (smallEtaleModelEquivalence B S hS X.obj).functor.op) (Type u) :=
     fun _ => ⟨fun _ => inferInstance⟩
-  let h : IsMorphismOfSites.{u} (smallEtaleModelEquivalence B S hS X.1).functor
-      (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1) :=
+  let h : IsMorphismOfSites.{u} (smallEtaleModelEquivalence B S hS X.obj).functor
+      (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj) :=
     IsMorphismOfSites.ofIsDenseSubsite _
-  { u := (smallEtaleModelEquivalence B S hS X.1).functor
+  { u := (smallEtaleModelEquivalence B S hS X.obj).functor
     isMorphismOfSites := h
     fsharp := 𝟙 _ }
 
 /-- **`ρ_X`: the morphism of ringed topoi from the small étale site of `X` to its model.** -/
 abbrev smallEtaleModelInverseRingedToposHom (X : AlgebraicSpaces B S hS) :
     RingedToposHom (smallEtaleRingedTopos B S hS X)
-      (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos :=
+      (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos :=
   (smallEtaleModelInverseRingedSiteHom B S hS X).toRingedToposHom
 
 variable {B S hS}
@@ -90,27 +95,27 @@ attribute [local implicit_reducible] AlgebraicGeometry.RingedToposHom.comp Morph
 
 /-- The composite `g ∘ π_X` from the model of `X` to the small étale ringed topos of `Y`. -/
 abbrev smallEtaleModelCompRingedToposHom {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
-    RingedToposHom (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos
+    RingedToposHom (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos
       (smallEtaleRingedTopos B S hS Y) :=
-  RingedToposHom.comp (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
+  RingedToposHom.comp (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
     (Y := smallEtaleRingedTopos B S hS X) (Z := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS g) (smallEtaleModelRingedToposHom B S hS X)
 
 /-- **A morphism of algebraic spaces on the equi-universe models**, `g_m = ρ_Y ∘ g ∘ π_X`. -/
 abbrev smallEtaleModelPullbackRingedToposHom {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
-    RingedToposHom (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos
-      (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos :=
-  RingedToposHom.comp (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
+    RingedToposHom (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos
+      (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos :=
+  RingedToposHom.comp (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
     (Y := smallEtaleRingedTopos B S hS Y)
-    (Z := (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos)
+    (Z := (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)
     (smallEtaleModelInverseRingedToposHom B S hS Y) (smallEtaleModelCompRingedToposHom g)
 
 /-- The composite `π_Y ∘ g_m` from the model of `X` to the small étale ringed topos of `Y`. -/
 abbrev smallEtaleModelPullbackCompRingedToposHom {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
-    RingedToposHom (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos
+    RingedToposHom (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos
       (smallEtaleRingedTopos B S hS Y) :=
-  RingedToposHom.comp (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
-    (Y := (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos)
+  RingedToposHom.comp (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
+    (Y := (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)
     (Z := smallEtaleRingedTopos B S hS Y)
     (smallEtaleModelRingedToposHom B S hS Y) (smallEtaleModelPullbackRingedToposHom g)
 
@@ -118,16 +123,16 @@ abbrev smallEtaleModelPullbackCompRingedToposHom {X Y : AlgebraicSpaces B S hS} 
 composite of the two functors of the model equivalence, which the counit identifies with the
 identity. -/
 def smallEtaleModelInversePushforwardIso (Y : AlgebraicSpaces B S hS) :
-    (smallEtaleModelEquivalence B S hS Y.1).functor.sheafPushforwardContinuous (Type u)
-        (smallEtaleModelTopology B S hS Y.1) (SmallEtale.topology B S hS Y.1) ⋙
-      (smallEtaleModelEquivalence B S hS Y.1).inverse.sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (smallEtaleModelTopology B S hS Y.1) ≅
-      𝟭 (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :=
-  letI := Functor.isContinuous_comp (smallEtaleModelEquivalence B S hS Y.1).inverse
-    (smallEtaleModelEquivalence B S hS Y.1).functor (SmallEtale.topology B S hS Y.1)
-    (smallEtaleModelTopology B S hS Y.1) (SmallEtale.topology B S hS Y.1)
+    (smallEtaleModelEquivalence B S hS Y.obj).functor.sheafPushforwardContinuous (Type u)
+        (smallEtaleModelTopology B S hS Y.obj) (SmallEtale.topology B S hS Y.obj) ⋙
+      (smallEtaleModelEquivalence B S hS Y.obj).inverse.sheafPushforwardContinuous (Type u)
+        (SmallEtale.topology B S hS Y.obj) (smallEtaleModelTopology B S hS Y.obj) ≅
+      𝟭 (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :=
+  letI := Functor.isContinuous_comp (smallEtaleModelEquivalence B S hS Y.obj).inverse
+    (smallEtaleModelEquivalence B S hS Y.obj).functor (SmallEtale.topology B S hS Y.obj)
+    (smallEtaleModelTopology B S hS Y.obj) (SmallEtale.topology B S hS Y.obj)
   Functor.sheafPushforwardContinuousComp _ _ _ _ _ _ ≪≫
-    Functor.sheafPushforwardContinuousId' (smallEtaleModelEquivalence B S hS Y.1).counitIso _ _
+    Functor.sheafPushforwardContinuousId' (smallEtaleModelEquivalence B S hS Y.obj).counitIso _ _
 
 /-- **The 2-isomorphism of the square**, on direct images of sheaves of sets:
 `(π_Y ∘ g_m)_* = π_{Y*} ρ_{Y*} g_* π_{X*} ≅ g_* π_{X*}`. -/
@@ -135,10 +140,10 @@ def smallEtaleModelPullbackSquarePushforwardIso {X Y : AlgebraicSpaces B S hS} (
     (smallEtaleModelPullbackCompRingedToposHom g).toToposHom.pushforward ≅
       (smallEtaleModelCompRingedToposHom g).toToposHom.pushforward :=
   Functor.associator (smallEtaleModelCompRingedToposHom g).toToposHom.pushforward
-      ((smallEtaleModelEquivalence B S hS Y.1).functor.sheafPushforwardContinuous (Type u)
-        (smallEtaleModelTopology B S hS Y.1) (SmallEtale.topology B S hS Y.1))
-      ((smallEtaleModelEquivalence B S hS Y.1).inverse.sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (smallEtaleModelTopology B S hS Y.1)) ≪≫
+      ((smallEtaleModelEquivalence B S hS Y.obj).functor.sheafPushforwardContinuous (Type u)
+        (smallEtaleModelTopology B S hS Y.obj) (SmallEtale.topology B S hS Y.obj))
+      ((smallEtaleModelEquivalence B S hS Y.obj).inverse.sheafPushforwardContinuous (Type u)
+        (SmallEtale.topology B S hS Y.obj) (smallEtaleModelTopology B S hS Y.obj)) ≪≫
     Functor.isoWhiskerLeft _ (smallEtaleModelInversePushforwardIso Y) ≪≫ Functor.rightUnitor _
 
 open Stacks.Sheaves.ToposPullback in
@@ -153,7 +158,7 @@ theorem smallEtaleModelPullbackSquare_fSharpRing {X Y : AlgebraicSpaces B S hS} 
           (Φ' := (smallEtaleModelCompRingedToposHom g).toToposHom.pushforward)
           (smallEtaleRingedTopos B S hS Y).J
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.O)
+            (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos.O)
           (smallEtaleModelPullbackSquarePushforwardIso g).hom =
       (smallEtaleModelCompRingedToposHom g).fSharpRing := by
   refine (sheafCompose (smallEtaleRingedTopos B S hS Y).J (forget RingCat.{u})).map_injective ?_
@@ -168,30 +173,31 @@ theorem smallEtaleModelPullbackSquare_fSharpRing {X Y : AlgebraicSpaces B S hS} 
     (smallEtaleModelCompRingedToposHom g)
   refine (congrArg (fun x => x ≫ (smallEtaleModelPullbackSquarePushforwardIso g).hom.app
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.O).ringSheaf) h₁).trans ?_
+      (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos.O).ringSheaf) h₁).trans ?_
   refine (congrArg (fun y => (sheafCompose (smallEtaleRingedTopos B S hS Y).J
       (forget RingCat.{u})).map (smallEtaleModelRingedToposHom B S hS Y).fSharpRing ≫
       (smallEtaleModelRingedToposHom B S hS Y).toToposHom.pushforward.map y ≫
       (smallEtaleModelPullbackSquarePushforwardIso g).hom.app
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.O).ringSheaf) h₂).trans ?_
+          (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos.O).ringSheaf)
+              h₂).trans ?_
   refine Sheaf.hom_ext_sections fun U s => ?_
   have hO : ((sheafCompose (smallEtaleRingedTopos B S hS Y).J (forget RingCat.{u})).obj
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).obj.map
-        ((smallEtaleModelEquivalence B S hS Y.1).counitInv.app U.unop).op
+        ((smallEtaleModelEquivalence B S hS Y.obj).counitInv.app U.unop).op
       (((sheafCompose (smallEtaleRingedTopos B S hS Y).J (forget RingCat.{u})).obj
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).obj.map
-        ((smallEtaleModelEquivalence B S hS Y.1).counit.app U.unop).op s) = s :=
+        ((smallEtaleModelEquivalence B S hS Y.obj).counit.app U.unop).op s) = s :=
     ConcreteCategory.congr_hom ((((sheafCompose (smallEtaleRingedTopos B S hS Y).J
         (forget RingCat.{u})).obj
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).obj.mapIso
-        ((smallEtaleModelEquivalence B S hS Y.1).counitIso.app U.unop).op).hom_inv_id) s
+        ((smallEtaleModelEquivalence B S hS Y.obj).counitIso.app U.unop).op).hom_inv_id) s
   have hn := NatTrans.naturality_apply ((sheafCompose (smallEtaleRingedTopos B S hS Y).J
     (forget RingCat.{u})).map (smallEtaleModelCompRingedToposHom g).fSharpRing).hom
-    ((smallEtaleModelEquivalence B S hS Y.1).counitInv.app U.unop).op
+    ((smallEtaleModelEquivalence B S hS Y.obj).counitInv.app U.unop).op
     (((sheafCompose (smallEtaleRingedTopos B S hS Y).J (forget RingCat.{u})).obj
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).obj.map
-        ((smallEtaleModelEquivalence B S hS Y.1).counit.app U.unop).op s)
+        ((smallEtaleModelEquivalence B S hS Y.obj).counit.app U.unop).op s)
   rw [hO] at hn
   exact hn.symm
 
@@ -272,32 +278,28 @@ attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
   hasMapBifunctor_sheafTensor_smallEtaleModel
 
 /-- The derived pullback along `g ∘ π_X` exists (Stacks 06YY). -/
-instance hasLeftDerivedFunctor_smallEtaleModelCompPullbackOnHomotopy
+theorem hasLeftDerivedFunctor_smallEtaleModelCompPullbackOnHomotopy
     {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
     (pullbackOnHomotopy (smallEtaleModelCompRingedToposHom g)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := smallEtaleRingedTopos B S hS Y)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy
-    (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
+    (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleModelCompRingedToposHom g)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_smallEtaleModelCompPullbackOnHomotopy
+
 /-- The derived pullback along `π_Y ∘ g_m` exists (Stacks 06YY). -/
-instance hasLeftDerivedFunctor_smallEtaleModelPullbackCompPullbackOnHomotopy
+theorem hasLeftDerivedFunctor_smallEtaleModelPullbackCompPullbackOnHomotopy
     {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
     (pullbackOnHomotopy (smallEtaleModelPullbackCompRingedToposHom g)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := smallEtaleRingedTopos B S hS Y)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy
-    (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
+    (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleModelPullbackCompRingedToposHom g)
 
-/-- The derived pullback along `g_m` exists (Stacks 06YY). -/
-instance hasLeftDerivedFunctor_smallEtaleModelPullbackPullbackOnHomotopy
-    {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
-    (pullbackOnHomotopy (smallEtaleModelPullbackRingedToposHom g)).HasLeftDerivedFunctor
-      (quasiIsoTarget (Y := (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy
-    (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
-    (Y := (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos)
-    (smallEtaleModelPullbackRingedToposHom g)
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_smallEtaleModelPullbackCompPullbackOnHomotopy
 
 /-- The pullbacks of modules along the two composites of the square agree, by the 2-isomorphism of
 the square. -/
@@ -311,12 +313,12 @@ def smallEtaleModelPullbackSquarePullbackModulesIso {X Y : AlgebraicSpaces B S h
 /-- The derived pullbacks along the two composites of the square agree, by the 2-isomorphism of
 the square. -/
 def smallEtaleModelPullbackSquareTransport {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
-    derivedPullback (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
+    derivedPullback (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
         (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleModelPullbackCompRingedToposHom g) ≅
-      derivedPullback (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
+      derivedPullback (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
         (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleModelCompRingedToposHom g) :=
   derivedPullbackIsoOfPullbackModulesIso
-    (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
+    (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
     (Y := smallEtaleRingedTopos B S hS Y) (φ := smallEtaleModelPullbackCompRingedToposHom g)
     (ψ := smallEtaleModelCompRingedToposHom g) (smallEtaleModelPullbackSquarePullbackModulesIso g)
 
@@ -324,8 +326,8 @@ def smallEtaleModelPullbackSquareTransport {X Y : AlgebraicSpaces B S hS} (g : X
 through `e ≅ Lπ^*`, the compositors of Stacks 0D6D and the 2-isomorphism of the square. -/
 def smallEtaleModelDerivedPullbackSquareIso {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
     (smallEtaleModelDerivedEquivalence B S hS Y).functor ⋙
-        derivedPullback (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
-          (Y := (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos)
+        derivedPullback (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
+          (Y := (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)
           (smallEtaleModelPullbackRingedToposHom g) ≅
       smallEtaleDerivedModulePullback B S hS g ⋙
         (smallEtaleModelDerivedEquivalence B S hS X).functor :=
@@ -349,7 +351,7 @@ theorem smallEtaleModelDerivedTensorIso_hom_app (X : AlgebraicSpaces B S hS)
           (Stacks.SheafOfModules.canonicalDerivedTensorProduct _)
           (smallEtaleDerivedTensorProduct B S hS X)).hom.app (A, A') ≫
         (Functor.uncurry.obj (Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS X.1 X.2))).map
+          (smallEtaleModelRingedSite B S hS X.obj X.property))).map
           ((smallEtaleModelDerivedPullbackIso B S hS X).hom.app A ×ₘ
             (smallEtaleModelDerivedPullbackIso B S hS X).hom.app A') := by
   simp [smallEtaleModelDerivedTensorIso]
@@ -363,19 +365,19 @@ theorem smallEtaleModelPullbackIso_tensor_aux {X Y : AlgebraicSpaces B S hS} (g 
     _ _ _ _ _ _
     (derivedPullbackTensorIso_comp (smallEtaleModelPullbackRingedToposHom g)
       (smallEtaleModelRingedToposHom B S hS Y) (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)
+        (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos.toRingedSite)
+        (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)
       (smallEtaleDerivedTensorProduct B S hS Y))
     (derivedPullbackTensorIso_pullbackModulesIsoOfNatIso
       (smallEtaleModelPullbackCompRingedToposHom g) (smallEtaleModelCompRingedToposHom g)
       (smallEtaleModelPullbackSquarePushforwardIso g) (smallEtaleModelPullbackSquare_fSharpRing g)
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)
+        (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
       (smallEtaleDerivedTensorProduct B S hS Y))
     (derivedPullbackTensorIso_comp (smallEtaleModelRingedToposHom B S hS X)
       (smallEtaleRingedToposHom B S hS g) (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)
+        (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
       (smallEtaleDerivedTensorProduct B S hS X)
       (smallEtaleDerivedTensorProduct B S hS Y)) A A') :=
   tensorComparison_square_of_laws (smallEtaleModelDerivedPullbackIso B S hS Y)
@@ -383,19 +385,19 @@ theorem smallEtaleModelPullbackIso_tensor_aux {X Y : AlgebraicSpaces B S hS} (g 
     _ _ _ _ _ _
     (derivedPullbackTensorIso_comp (smallEtaleModelPullbackRingedToposHom g)
       (smallEtaleModelRingedToposHom B S hS Y) (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)
+        (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos.toRingedSite)
+        (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)
       (smallEtaleDerivedTensorProduct B S hS Y))
     (derivedPullbackTensorIso_pullbackModulesIsoOfNatIso
       (smallEtaleModelPullbackCompRingedToposHom g) (smallEtaleModelCompRingedToposHom g)
       (smallEtaleModelPullbackSquarePushforwardIso g) (smallEtaleModelPullbackSquare_fSharpRing g)
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)
+        (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
       (smallEtaleDerivedTensorProduct B S hS Y))
     (derivedPullbackTensorIso_comp (smallEtaleModelRingedToposHom B S hS X)
       (smallEtaleRingedToposHom B S hS g) (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)
+        (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
       (smallEtaleDerivedTensorProduct B S hS X)
       (smallEtaleDerivedTensorProduct B S hS Y)) A A'
 
@@ -406,19 +408,19 @@ of the derived tensor products with those of the models, the comparison of Stack
 theorem smallEtaleModelDerivedPullbackSquareIso_tensor {X Y : AlgebraicSpaces B S hS}
     (g : X ⟶ Y)
     (A A' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
-    (derivedPullback (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
-          (Y := (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos)
+    (derivedPullback (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
+          (Y := (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)
           (smallEtaleModelPullbackRingedToposHom g)).map
           ((smallEtaleModelDerivedTensorIso B S hS Y).hom.app (A, A')) ≫
         (derivedPullbackTensorIso (smallEtaleModelPullbackRingedToposHom g)
           (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-            (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)
+            (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
           (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-            (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos.toRingedSite)).hom.app
+            (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)).hom.app
           ((smallEtaleModelDerivedEquivalence B S hS Y).functor.obj A,
             (smallEtaleModelDerivedEquivalence B S hS Y).functor.obj A') ≫
         (Functor.uncurry.obj (Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS X.1 X.2))).map
+          (smallEtaleModelRingedSite B S hS X.obj X.property))).map
           ((smallEtaleModelDerivedPullbackSquareIso g).hom.app A ×ₘ
             (smallEtaleModelDerivedPullbackSquareIso g).hom.app A') =
       (smallEtaleModelDerivedPullbackSquareIso g).hom.app

@@ -75,7 +75,7 @@ theorem exists_mem_zeroLocus_of_isClosed {A : Type u} [CommRing A] {I : Ideal A}
     rintro rfl
     obtain ⟨x, hx⟩ := hne
     rw [hK] at hx
-    exact x.2.ne_top (by simpa [PrimeSpectrum.zeroLocus] using hx)
+    exact x.isPrime.ne_top (by simpa [PrimeSpectrum.zeroLocus] using hx)
   obtain ⟨m, hm, hKm⟩ := Ideal.ne_top_iff_exists_maximal.mp hKne
   have hmax : m.IsMaximal := hm
   refine ⟨⟨m, hmax.isPrime⟩, ?_, ?_⟩

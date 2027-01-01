@@ -115,7 +115,8 @@ theorem modulePullbackUnitIso_hom_heq {Y Y' : AlgebraicSpaces B S hS} {g g' : Y'
 heterogeneous equality for two spellings of them. -/
 theorem modulePullbackCompIso_app_inv_heq {Y Y₀ Y' Y'₀ Y'' : AlgebraicSpaces B S hS}
     (hY : Y = Y₀) (hY' : Y' = Y'₀) (a : Y ⟶ Y') (a' : Y₀ ⟶ Y'₀) (e : HEq a a') (b : Y' ⟶ Y'')
-    (b' : Y'₀ ⟶ Y'') (hb : HEq b b') {M M' : Modules.{u, u} B S hS Y''.1 Y''.2} (hM : M = M') :
+    (b' : Y'₀ ⟶
+        Y'') (hb : HEq b b') {M M' : Modules.{u, u} B S hS Y''.obj Y''.property} (hM : M = M') :
     HEq ((modulePullbackCompIso B S hS a b).app M).inv
       ((modulePullbackCompIso B S hS a' b').inv.app M') := by
   subst hY hY' hM
@@ -136,7 +137,8 @@ theorem modulePullbackUnitIso_hom_heq_of_heq {Y Y₀ Y' Y'₀ : AlgebraicSpaces 
 equal spaces. -/
 theorem modulePullback_map_heq_of_heq {Y Y₀ Y' Y'₀ : AlgebraicSpaces B S hS} (hY : Y = Y₀)
     (hY' : Y' = Y'₀) (g : Y ⟶ Y') (g' : Y₀ ⟶ Y'₀) (e : HEq g g')
-    {M N : Modules.{u, u} B S hS Y'.1 Y'.2} {M' N' : Modules.{u, u} B S hS Y'₀.1 Y'₀.2}
+    {M N : Modules.{u, u} B S hS Y'.obj Y'.property}
+    {M' N' : Modules.{u, u} B S hS Y'₀.obj Y'₀.property}
     (hM : HEq M M') (hN : HEq N N') (v : M ⟶ N) (v' : M' ⟶ N') (hv : HEq v v') :
     HEq ((modulePullback B S hS g).map v) ((modulePullback B S hS g').map v') := by
   subst hY hY'
@@ -165,7 +167,7 @@ variable (X : AlgebraicSpaces B S hS)
 /-- `AlgebraicGeometry.Space.modulePullbackCompIso_inv_app_unit_comp` at a scheme point `x` and
 the morphism of represented spaces of `h : T' ⟶ T`, read after the Zariski reading on `T'`. -/
 theorem zariskiReading_map_modulePullbackCompIso_inv_app_unit_comp {T T' : BigFppfOver B S hS}
-    (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T) :
     (zariskiReadingFunctor T').map ((modulePullbackCompIso B S hS (yonedaSpaceMap h)
           (pointHom x)).inv.app (SheafOfModules.unit (structureRingSheaf B S hS X))) ≫
         (zariskiReadingFunctor T').map ((modulePullback B S hS (yonedaSpaceMap h)).map
@@ -188,7 +190,7 @@ variable (X : AlgebraicSpaces B S hS) (E : SheafOfModules.{u} (structureRingShea
 /-- The naturality square of the unit square of the inverse-line factor. -/
 theorem inversePointReadingUnitSquare_nat
     [_hQ : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property Q.L]
-    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T) :
     (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).map
           ((zariskiReadingFunctor T).mapIso (modulePullbackUnitIso B S hS (pointHom x))).hom ≫
         ((zariskiReadingPullbackHom h).app
@@ -224,7 +226,7 @@ represented spaces in the spelling of `AlgebraicGeometry.Space.pointZariskiModul
 is the comparison at `𝒪` with `φ_h` in the spelling of `AlgebraicGeometry.Space.yonedaSpaceMap`. -/
 theorem inversePointReadingUnitSquare_compInv_heq
     [hQ : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property Q.L]
-    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T) :
     HEq ((modulePullbackCompIso B S hS
         (representedSpaceMap B S hS h : yonedaSpace B S hS T' ⟶ yonedaSpace B S hS T)
         (pointHom x)).app (Stacks.SheafOfModules.Invertible.tensorPower
@@ -237,7 +239,7 @@ theorem inversePointReadingUnitSquare_compInv_heq
 on `T'`. -/
 theorem inversePointReadingUnitSquare_map_compInv_heq
     [hQ : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property Q.L]
-    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T) :
     HEq ((zariskiReadingFunctor T').map ((modulePullbackCompIso B S hS
         (representedSpaceMap B S hS h : yonedaSpace B S hS T' ⟶ yonedaSpace B S hS T)
         (pointHom x)).app (Stacks.SheafOfModules.Invertible.tensorPower
@@ -249,7 +251,7 @@ theorem inversePointReadingUnitSquare_map_compInv_heq
 
 /-- The inverse image along `φ_h` of `x^*𝒪 ≅ 𝒪`, read on `T'`, in the two spellings of `φ_h`. -/
 theorem inversePointReadingUnitSquare_map_pullbackMap_heq {T T' : BigFppfOver B S hS}
-    (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T) :
     HEq ((zariskiReadingFunctor T').map ((modulePullback B S hS
         (representedSpaceMap B S hS h : yonedaSpace B S hS T' ⟶ yonedaSpace B S hS T)).map
           (modulePullbackUnitIso B S hS (pointHom x)).hom))
@@ -272,7 +274,7 @@ the inverse images along `x ∘ h` at `ℒ^{⊗ 0} = 𝒪`, followed by `φ_h^*(
 `φ_h^*𝒪 ≅ 𝒪`, is `(x ∘ h)^*𝒪 ≅ 𝒪`, read on `T'`. -/
 theorem inversePointReadingUnitSquare_tri
     [hQ : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property Q.L]
-    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T) :
     (zariskiReadingFunctor T').map ((modulePullbackCompIso B S hS
           (representedSpaceMap B S hS h : yonedaSpace B S hS T' ⟶ yonedaSpace B S hS T)
           (pointHom x)).app (Stacks.SheafOfModules.Invertible.tensorPower
@@ -294,7 +296,7 @@ theorem inversePointReadingUnitSquare_tri
 is `R_{T'}((x ∘ h)^*𝒪) ≅ 𝒪_{T'}`. -/
 theorem inversePointReadingUnitSquare
     [hQ : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property Q.L]
-    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T) :
     CategoryTheory.Functor.BaseChangeUnitSquare
       (𝒞₀ := ((BigFppfOver.toScheme B S hS).obj T).Modules)
       (𝒞₁ := ((BigFppfOver.toScheme B S hS).obj T').Modules)

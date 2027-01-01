@@ -190,7 +190,7 @@ private theorem exists_smul_generator_chartSection (hf : f ∈ 𝒜 d) {V : T.Op
         = resTop (natTensorPow L d) ((alphaVeronese 𝒜 ψ hd hgen).hom.app ⊤
             (pullbackDegreeSection 𝒜 (gluedVeronese 𝒜 ψ hd hgen) ⟨f, hf⟩)) V ∧
       y = ⟨HomogeneousLocalization.val r • (g : LocalizedModule.Away f A),
-        smul_mem_gradedPiece 𝒜 _ hf (d : ℤ) r g.2⟩ := by
+        smul_mem_gradedPiece 𝒜 _ hf (d : ℤ) r g.property⟩ := by
   obtain ⟨r, hr⟩ := exists_smul_mk_one 𝒜 hf y
   have hg := coe_sectionsTwistEquivGradedPiece_degreeSection 𝒜 hf hd d ⟨f, hf⟩
   exact ⟨r, _, hg, chartSection_degreeSection_eq_alphaVeronese 𝒜 ψ hd hgen f hf hV,
@@ -214,7 +214,7 @@ theorem eq_chartSection_of_smul_of_alpha (hf : f ∈ 𝒜 d) {V : T.Opens}
     (hsmul : ∀ (r : HomogeneousLocalization.Away 𝒜 f)
         (y : gradedPiece 𝒜 (integerGrading (S := A) 𝒜) f (d : ℤ)),
         F ⟨HomogeneousLocalization.val r • (y : LocalizedModule.Away f A),
-            smul_mem_gradedPiece 𝒜 _ hf (d : ℤ) r y.2⟩
+            smul_mem_gradedPiece 𝒜 _ hf (d : ℤ) r y.property⟩
           = (ψ.homogeneousRatios hf hV).lift hd r • F y)
     (halpha : ∀ y : gradedPiece 𝒜 (integerGrading (S := A) 𝒜) f (d : ℤ),
         (y : LocalizedModule.Away f A) = LocalizedModule.mk f (1 : Submonoid.powers f) →

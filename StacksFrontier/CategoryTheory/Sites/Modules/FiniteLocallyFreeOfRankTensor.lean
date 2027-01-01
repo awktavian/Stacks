@@ -54,14 +54,14 @@ theorem isLocallyFreeOnSiteWith_tensor_of (X : AlgebraicGeometry.RingedSite.{u, 
   let SF : Sieve U := Sieve.ofArrows VF fF
   let SG : Sieve U := Sieve.ofArrows VG fG
   let K : Type (max u v) := {p : Σ V : X.C, V ⟶ U // SF p.2 ∧ SG p.2}
-  let W : K → X.C := fun p => p.1.1
-  let fW : ∀ p, W p ⟶ U := fun p => p.1.2
+  let W : K → X.C := fun p => p.val.1
+  let fW : ∀ p, W p ⟶ U := fun p => p.val.2
   have hle : SF ⊓ SG ≤ Sieve.ofArrows W fW := fun V g hg =>
     Sieve.ofArrows_mk W fW ⟨⟨V, g⟩, hg⟩
   refine ⟨K, W, fW, X.J.superset_covering hle (X.J.intersection_covering hFcov hGcov),
     fun p => ?_⟩
-  obtain ⟨iF, gF, -⟩ := (Sieve.mem_ofArrows_iff VF fF (fW p)).1 p.2.1
-  obtain ⟨iG, gG, -⟩ := (Sieve.mem_ofArrows_iff VG fG (fW p)).1 p.2.2
+  obtain ⟨iF, gF, -⟩ := (Sieve.mem_ofArrows_iff VF fF (fW p)).1 p.property.1
+  obtain ⟨iG, gG, -⟩ := (Sieve.mem_ofArrows_iff VG fG (fW p)).1 p.property.2
   obtain ⟨BF, hBF, ιF, ⟨hιF⟩⟩ := hFfree iF
   obtain ⟨BG, hBG, ιG, ⟨hιG⟩⟩ := hGfree iG
   let R := Stacks.SheafOfModules.Tensor.ringSheaf X.O

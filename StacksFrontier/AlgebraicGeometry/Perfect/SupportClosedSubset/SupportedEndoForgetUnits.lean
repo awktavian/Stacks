@@ -52,6 +52,10 @@ of `Stacks.Perfect.AbelianCechDerivedSquare.square_formal`.
 * [Stacks Project, Remark 17.13.5 (Tag 0G6N)](https://stacks.math.columbia.edu/tag/0G6N)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -207,22 +211,22 @@ theorem supportedSheafForgetUnit_app
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X))
       (ComplexShape.up ℤ)) :
     (supportedSheafForgetUnit X T hT RHab aHab).app K =
-      (_root_.SheafOfModules.toSheaf
+      (_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing (closedSubsetRingedSpace X T))).mapDerivedCategoryFactorsh.hom.app
           (((supportedSectionsOnClosedFunctor X T hT).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj K) ≫
         DerivedCategory.Qh.map ((forgetCompIsoOnClosed X T hT).hom.app K) ≫
-        aHab.app (((_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapHomotopyCategory
+        aHab.app (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapHomotopyCategory
           (ComplexShape.up ℤ)).obj K) ≫
-        RHab.map ((_root_.SheafOfModules.toSheaf
+        RHab.map ((_root_.SheafOfModules.toSheaf.{u}
           (structureSheafRing X)).mapDerivedCategoryFactorsh.inv.app K) := by
   simp only [supportedSheafForgetUnit, NatTrans.comp_app]
   refine unit_collapse _ _ _ ?_ _ _
   exact Eq.trans (congrArg DerivedCategory.Qh.map
     (show (@Functor.mapHomotopyCategoryCompIso _ _ _ _ _ _ _ _ _ _ _ _ _
-      (Iso.refl (_root_.SheafOfModules.toSheaf (structureSheafRing X) ⋙
+      (Iso.refl (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X) ⋙
         abelianSupportedSectionsOnClosed X T hT))
-      (by exact inferInstanceAs (_root_.SheafOfModules.toSheaf (structureSheafRing X)).Additive)
+      (by exact inferInstanceAs (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).Additive)
       (by exact abelianSupportedSectionsOnClosed_additive X T hT)
       (by exact forget_abelianSupportedSectionsOnClosed_additive X T hT)
       (ComplexShape.up ℤ)).inv.app K = 𝟙 _ from rfl)) (DerivedCategory.Qh.map_id _)
@@ -242,21 +246,21 @@ theorem abelianSupportedEndoForgetUnit_app
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X))
       (ComplexShape.up ℤ)) :
     (abelianSupportedEndoForgetUnit X T RHab aHab).app K =
-      (_root_.SheafOfModules.toSheaf
+      (_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.app
           (((supportedSectionsFunctor X T).mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
         DerivedCategory.Qh.map ((forgetCompIso X T).hom.app K) ≫
-        aHab.app (((_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapHomotopyCategory
+        aHab.app (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapHomotopyCategory
           (ComplexShape.up ℤ)).obj K) ≫
-        RHab.map ((_root_.SheafOfModules.toSheaf
+        RHab.map ((_root_.SheafOfModules.toSheaf.{u}
           (structureSheafRing X)).mapDerivedCategoryFactorsh.inv.app K) := by
   simp only [abelianSupportedEndoForgetUnit, NatTrans.comp_app]
   refine unit_collapse _ _ _ ?_ _ _
   exact Eq.trans (congrArg DerivedCategory.Qh.map
     (show (@Functor.mapHomotopyCategoryCompIso _ _ _ _ _ _ _ _ _ _ _ _ _
-      (Iso.refl (_root_.SheafOfModules.toSheaf (structureSheafRing X) ⋙
+      (Iso.refl (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X) ⋙
         abelianSupportedSections T))
-      (by exact inferInstanceAs (_root_.SheafOfModules.toSheaf (structureSheafRing X)).Additive)
+      (by exact inferInstanceAs (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).Additive)
       (by exact abelianSupportedSections_additive T)
       (by exact forget_abelianSupportedSections_additive X T)
       (ComplexShape.up ℤ)).inv.app K = 𝟙 _ from rfl)) (DerivedCategory.Qh.map_id _)

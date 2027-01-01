@@ -126,9 +126,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 hypothesis: the tensor product of two finitely presented `𝒪_Z`-modules on an algebraic space `Z`
 is finitely presented in the sense of Stacks 03DL(7). -/
 def TensorFinitePresentationOnSite : Prop :=
-  ∀ (Z : AlgebraicSpaces B S hS) (M N : Modules.{u, u} B S hS Z.1 Z.2),
+  ∀ (Z : AlgebraicSpaces B S hS) (M N : Modules.{u, u} B S hS Z.obj Z.property),
     M.IsFinitePresentationOnSite → N.IsFinitePresentationOnSite →
-      ((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(structureSheaf B S hS Z.1 Z.2).obj, Presheaf.isSheaf_of_isSheaf_comp _ ((structureSheaf B S hS Z.1 Z.2).obj) (forget₂ CommRingCat RingCat) ((structureRingPresheaf_isSheaf B S hS Z.1 Z.2))⟩).obj (M))).obj N).IsFinitePresentationOnSite
+      ((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+        ⟨(structureSheaf B S hS Z.obj Z.property).obj,
+          Presheaf.isSheaf_of_isSheaf_comp _ ((structureSheaf B S hS Z.obj Z.property).obj)
+            (forget₂ CommRingCat RingCat)
+                ((structureRingPresheaf_isSheaf B S hS Z.obj Z.property))⟩).obj
+          (M))).obj N).IsFinitePresentationOnSite
 
 variable {I : Type u} [Category.{u} I] [IsCofiltered I]
     (D : I ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -142,11 +147,11 @@ hypothesis: every finitely presented `𝒪_X`-module on the limit of the system 
 image of a finitely presented `𝒪_{X_i}`-module from some stage. -/
 def ModuleModelOverSystem : Prop :=
   ∀ M : Modules.{u, u} B S hS
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2,
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property,
     M.IsFinitePresentationOnSite →
-      ∃ (i : I) (Mᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
-          (stageAlgebraicSpace B S hS D hD i).2),
+      ∃ (i : I) (Mᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
+          (stageAlgebraicSpace B S hS D hD i).property),
         Mᵢ.IsFinitePresentationOnSite ∧
           Nonempty (M ≅ (modulePullback B S hS
             (limitProjection B S hS D hSize hHomSize hD hAffine i)).obj Mᵢ)
@@ -156,8 +161,8 @@ an eventual isomorphism**, as a named hypothesis: two finitely presented `𝒪_{
 stage whose inverse images to the limit are isomorphic have isomorphic inverse images along some
 transition morphism from a later stage. -/
 def EventualModuleIsoOverSystem : Prop :=
-  ∀ (i : I) (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
-      (stageAlgebraicSpace B S hS D hD i).2),
+  ∀ (i : I) (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
+      (stageAlgebraicSpace B S hS D hD i).property),
     M.IsFinitePresentationOnSite → N.IsFinitePresentationOnSite →
       Nonempty ((modulePullback B S hS
             (limitProjection B S hS D hSize hHomSize hD hAffine i)).obj M ≅
@@ -171,8 +176,8 @@ def EventualModuleIsoOverSystem : Prop :=
 hypothesis: a finitely presented `𝒪_{X_i}`-module on a stage whose inverse image to the limit is
 finite locally free is finite locally free along some transition morphism from a later stage. -/
 def EventualFiniteLocallyFreeOverSystem : Prop :=
-  ∀ (i : I) (Mᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
-      (stageAlgebraicSpace B S hS D hD i).2),
+  ∀ (i : I) (Mᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
+      (stageAlgebraicSpace B S hS D hD i).property),
     Mᵢ.IsFinitePresentationOnSite →
       SheafOfModules.IsFiniteLocallyFreeOnSite ((modulePullback B S hS
           (limitProjection B S hS D hSize hHomSize hD hAffine i)).obj Mᵢ) →
@@ -183,8 +188,8 @@ def EventualFiniteLocallyFreeOverSystem : Prop :=
 morphism: the inverse image along the projection to a later stage of the inverse image along the
 transition morphism. -/
 private def limitProjectionPullbackIso {i j : I} (t : j ⟶ i)
-    (M : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
-      (stageAlgebraicSpace B S hS D hD i).2) :
+    (M : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
+      (stageAlgebraicSpace B S hS D hD i).property) :
     (modulePullback B S hS
         (limitProjection B S hS D hSize hHomSize hD hAffine i)).obj M ≅
       (modulePullback B S hS

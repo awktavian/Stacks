@@ -160,9 +160,9 @@ local instance (priority := 3000) etaleModules_enoughInjectives_poincareDegreeTw
     [Ring Λ] (Y : Scheme.{u}) : EnoughInjectives (EtaleModules.{u, 0} Λ Y) :=
   etaleModules_enoughInjectives.{u, 0} Λ Y
 
-variable {B : BigEtaleSite.{u}} {X : B.Scheme} [ConnectedSpace X.1]
-  {x : GeometricPoint X.1} {Λ : Type} [Ring Λ] [Finite Λ]
-  {k : Type u} [Field k] {f : X.1 ⟶ Spec (.of k)} [IsCurve k f] [Smooth f]
+variable {B : BigEtaleSite.{u}} {X : B.Scheme} [ConnectedSpace X.obj]
+  {x : GeometricPoint X.obj} {Λ : Type} [Ring Λ] [Finite Λ]
+  {k : Type u} [Field k] {f : X.obj ⟶ Spec (.of k)} [IsCurve k f] [Smooth f]
   [GeometricallyConnected f] {j : CompactificationOf (Over.mk f)} (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsSeparable k kbar]
   [CompactSpace (kbar ≃ₐ[k] kbar)]

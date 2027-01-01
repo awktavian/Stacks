@@ -49,7 +49,7 @@ attribute [local implicit_reducible] DGCategory.K
 
 /-- **The tautological enumeration of the acyclic objects of `K(Comp^dg(A))`**: the family
 `ι → (Comp^dg(A)).Obj`, with `ι` the subtype of acyclic objects, given by the first projection. -/
-def dgCategoryKAcyclicEnum (X : Subtype (dgCategoryKAcyclic A)) : (dgCategory A).Obj := X.1
+def dgCategoryKAcyclicEnum (X : Subtype (dgCategoryKAcyclic A)) : (dgCategory A).Obj := X.val
 
 /-- **There is an acyclic object**: the subtype of acyclic objects of `K(Comp^dg(A))` is
 nonempty. -/
@@ -91,7 +91,7 @@ theorem yonedaInverseImage_dgCategoryKAcyclicEnum :
         (CochainComplex.dgCategoryKAcyclicEnum A) =
       CochainComplex.dgCategoryKAcyclic A :=
   yonedaInverseImage_eq_dgCategoryKAcyclic A (CochainComplex.dgCategoryKAcyclicEnum A)
-    (fun X hX ↦ ⟨⟨X, hX⟩, ⟨Iso.refl _⟩⟩) fun i ↦ i.2
+    (fun X hX ↦ ⟨⟨X, hX⟩, ⟨Iso.refl _⟩⟩) fun i ↦ i.property
 
 /-- **The localization of the chain of [Stacks, Tag 09LK].** Let
 `L : K(A) ⥤ D` be a localization of the ordinary homotopy category at the acyclic-cone

@@ -26,6 +26,14 @@ registered: Stacks 0DLN still carries results not yet proved here.
 * [Stacks Project, Tag 0CXU](https://stacks.math.columbia.edu/tag/0CXU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
@@ -59,8 +67,6 @@ attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWea
 
 attribute [local instance] complexesCategory
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 /-- **Stacks 0DLN, granted results not yet proved here and the two running Stacks 0DLL steps,
 with Stacks 07Y4 from the library** (unregistered).
 `AlgebraicGeometry.Space.ComplexesSituation.isAlgebraicStack_complexes_of_external` with `h07Y4`
@@ -87,12 +93,12 @@ theorem isAlgebraicStack_complexes_of_external_of_baseArtin_of_terminalVersality
       {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
       (L : D.SpecLimitTower level transition)
       (K : ∀ n, derivedModules B _ hΛ (D.space (level n))),
-      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).1
-        (D.space (level n)).2).IsPseudoCoherent (K n)) →
+      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).obj
+        (D.space (level n)).property).IsPseudoCoherent (K n)) →
       ∀ (φ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
         (D.relativeMap (transition n))).obj (K (n + 1)) ⟶ K n), (∀ n, IsIso (φ n)) →
       ∃ (E : derivedModules B _ hΛ (D.space L.T)),
-        (smallEtaleRingedSite B _ hΛ (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E ∧
+        (smallEtaleRingedSite B _ hΛ (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E ∧
         ∃ ψ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
           (D.relativeMap (L.toLimit n))).obj E ⟶ K n, (∀ n, IsIso (ψ n)) ∧
           ∀ n, Functor.fibreComp (D.compComparison (transition n) (L.toLimit (n + 1))) (φ n)
@@ -104,8 +110,8 @@ theorem isAlgebraicStack_complexes_of_external_of_baseArtin_of_terminalVersality
       ∀ (y : ComplexesObject D) (hy : (complexesFunctor D ⋙ Over.post B.inclusion).obj y = U)
         (u : U.left), _root_.AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u' y
               hy)
     (h07W3 : ∀ (Λ : Type u) [CommRing Λ] [Algebra.FiniteType ℤ Λ]
@@ -191,12 +197,12 @@ theorem isAlgebraicStack_complexes_of_external_of_baseArtin_of_openVersality
       {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
       (L : D.SpecLimitTower level transition)
       (K : ∀ n, derivedModules B _ hΛ (D.space (level n))),
-      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).1
-        (D.space (level n)).2).IsPseudoCoherent (K n)) →
+      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).obj
+        (D.space (level n)).property).IsPseudoCoherent (K n)) →
       ∀ (φ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
         (D.relativeMap (transition n))).obj (K (n + 1)) ⟶ K n), (∀ n, IsIso (φ n)) →
       ∃ (E : derivedModules B _ hΛ (D.space L.T)),
-        (smallEtaleRingedSite B _ hΛ (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E ∧
+        (smallEtaleRingedSite B _ hΛ (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E ∧
         ∃ ψ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
           (D.relativeMap (L.toLimit n))).obj E ⟶ K n, (∀ n, IsIso (ψ n)) ∧
           ∀ n, Functor.fibreComp (D.compComparison (transition n) (L.toLimit (n + 1))) (φ n)

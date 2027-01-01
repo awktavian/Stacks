@@ -51,7 +51,7 @@ namespace AlgebraicGeometry.C1783
 variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
   (h3Z : (polarizedProjection B ⋙ schemeOverIntegers B).IsFiberedInGroupoids)
   (Z : BigFppfOver B integerBase hZ)
-  (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ (curvesFiberedCategory B hZ).val.obj)
+  (z : BigFppfOver B Z.left.obj Z.left.property ⥤ (curvesFiberedCategory B hZ).val.obj)
   (hz : z ⋙ (curvesFiberedCategory B hZ).val.p = Over.map Z.hom)
 
 /-- The base change of `PolarizedCurves ⟶ 𝒞urves` along the scheme point `z`, as a category over

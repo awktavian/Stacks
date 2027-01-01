@@ -81,7 +81,7 @@ theorem pullbackCotangentCompHom_cotangentSheafIso {X₀ S₀ T₀ T₀' : Schem
 inverse image of an arbitrary morphism `ξ` into the associated module on `W` in front. -/
 theorem representedAssociatedModulePullbackIso_comp_map {T T' : BigFppfOver B S hS}
     (r : T ⟶ W) (ρ : T' ⟶ T) (𝓕 : ((BigFppfOver.toScheme B S hS).obj W).Modules)
-    {M : Modules.{u, u} B S hS (schemeSpace W).1 (schemeSpace W).2}
+    {M : Modules.{u, u} B S hS (schemeSpace W).obj (schemeSpace W).property}
     (ξ : M ⟶ (representedSmallEtaleModuleEquivalence B S hS W).functor.obj
       ((_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj W) W.left.property).obj 𝓕)) :

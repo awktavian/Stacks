@@ -90,6 +90,8 @@ public def HigherDirectImagesVanishOnInjectives {X Y : Scheme.{u}} (f : X ⟶ Y)
     ∀ ⦃X' Y' : Scheme.{u}⦄ (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback g' f' f g →
     ∀ q : ℤ, 0 < q →
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
       IsZero ((DerivedCategory.homologyFunctor
         (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) q).obj
         ((etaleAbelianDerivedDirectImage.{u, v} f').obj

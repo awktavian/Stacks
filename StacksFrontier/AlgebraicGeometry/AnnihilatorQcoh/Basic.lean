@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 public import StacksFrontier.AlgebraicGeometry.Divisors.AssociatedPoints.Finiteness
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PushforwardEssentialImageDirect.Exactness
@@ -230,11 +231,11 @@ theorem eq_zero_of_isUnit_smul_eq_zero {R : Type*} [CommRing R] {M : Type*} [Add
 `N.toSheafOfModules` are a subtype of `F.val.obj (op U)`, which is the same type as `Γ(F, U)` but
 not the same expression, so the plain projection does not carry the module instances that
 `Γ(F, U)` does; naming it once fixes the spelling. -/
-def subVal (N : F.Submodule) {U : X.Opens} (z : Γ(N.toSheafOfModules, U)) : Γ(F, U) := z.1
+def subVal (N : F.Submodule) {U : X.Opens} (z : Γ(N.toSheafOfModules, U)) : Γ(F, U) := z.val
 
 /-- A section of `N` lies in `N`. -/
 theorem subVal_mem (N : F.Submodule) {U : X.Opens} (z : Γ(N.toSheafOfModules, U)) :
-    subVal N z ∈ N.toSubmodule.obj (op U) := z.2
+    subVal N z ∈ N.toSubmodule.obj (op U) := z.property
 
 /-- Every section of `F` lying in `N` is `subVal` of a section of `N`. -/
 theorem subVal_mk (N : F.Submodule) {U : X.Opens} (s : Γ(F, U))
@@ -252,11 +253,11 @@ sections of `I.toSheafOfModules` are a subtype of the sections of the unit, whos
 same type as `Γ(X, U)` but not the same expression; naming the coercion once keeps the ascription
 out of every statement below. -/
 def idealVal (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule) {U : X.Opens}
-    (z : Γ(I.toSheafOfModules, U)) : Γ(X, U) := z.1
+    (z : Γ(I.toSheafOfModules, U)) : Γ(X, U) := z.val
 
 /-- A section of `I` lies in `I`. -/
 theorem idealVal_mem (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule) {U : X.Opens}
-    (z : Γ(I.toSheafOfModules, U)) : idealVal I z ∈ I.toSubmodule.obj (op U) := z.2
+    (z : Γ(I.toSheafOfModules, U)) : idealVal I z ∈ I.toSubmodule.obj (op U) := z.property
 
 /-- Every element of `I` over `U` is `idealVal` of a section. -/
 theorem idealVal_mk (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule) {U : X.Opens}
@@ -334,7 +335,6 @@ theorem smul_map_eq_zero_of_isAffineOpen (I : (SheafOfModules.unit.{u} X.ringCat
   have := congrArg (F.presheaf.map (homOfLE (X.basicOpen_le f)).op) (hs r hrmem)
   rw [Scheme.Modules.map_smul, map_zero] at this
   convert this using 2
-  rfl
 
 /-! ### Part (2): the sections over an affine open -/
 

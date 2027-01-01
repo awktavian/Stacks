@@ -159,20 +159,20 @@ variable (p : X ⟶ D.space) (hp : D.IsGood p)
 /-- The scheme-theoretic intersection `E ∩ Z` of the vanishing locus `E = Z(s)` with a closed
 subspace `Z ⊆ X`, read as a closed subspace of `Z`: the inverse image of `E` along `Z → X`.
 This is the object which Stacks 0ER7 asks to be an effective Cartier divisor on `Z`. -/
-abbrev interOnClosedSubspace : ClosedSubspaces D.site D.base D.base_mem Z.1.toFunctor :=
-  ⟨(vanishingLocus D p hp L s).1.preimage Z.1.ι,
-    isClosedSubspace_preimage D.site D.base D.base_mem Z.1.ι (vanishingLocus D p hp L s).1
-      hp.1 Z.2.1 (vanishingLocus D p hp L s).2⟩
+abbrev interOnClosedSubspace : ClosedSubspaces D.site D.base D.base_mem Z.val.toFunctor :=
+  ⟨(vanishingLocus D p hp L s).val.preimage Z.val.ι,
+    isClosedSubspace_preimage D.site D.base D.base_mem Z.val.ι (vanishingLocus D p hp L s).val
+      hp.1 Z.property.1 (vanishingLocus D p hp L s).property⟩
 
 /-- The scheme-theoretic intersection `E ∩ Z` of the vanishing locus `E = Z(s)` with a closed
 subspace `Z ⊆ X`, read as a closed subspace of `E`: the inverse image of `Z` along the closed
 immersion `i : E → X`.  This is the object whose `k`-cycle `[E ∩ Z]_k` is the right-hand side of
 Stacks 0ER7. -/
 abbrev interOnVanishingLocus :
-    ClosedSubspaces D.site D.base D.base_mem (vanishingLocus D p hp L s).1.toFunctor :=
-  ⟨Z.1.preimage (vanishingLocus D p hp L s).1.ι,
-    isClosedSubspace_preimage D.site D.base D.base_mem (vanishingLocus D p hp L s).1.ι Z.1
-      hp.1 (vanishingLocus D p hp L s).2.1 Z.2⟩
+    ClosedSubspaces D.site D.base D.base_mem (vanishingLocus D p hp L s).val.toFunctor :=
+  ⟨Z.val.preimage (vanishingLocus D p hp L s).val.ι,
+    isClosedSubspace_preimage D.site D.base D.base_mem (vanishingLocus D p hp L s).val.ι Z.val
+      hp.1 (vanishingLocus D p hp L s).property.1 Z.property⟩
 
 end Intersection
 
@@ -181,7 +181,7 @@ end Intersection
 section Gysin
 
 variable (p : X ⟶ D.space) (E : ClosedSubspaces D.site D.base D.base_mem X)
-    (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ) (rule : GysinComponentRule D p E k)
+    (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ) (rule : GysinComponentRule D p E k)
 
 /-- **Stacks 0ER7 for an integral closed subspace of δ-dimension `k + 1`.**  On the cycle of an
 integral closed subspace `W ⊆ X` of δ-dimension `k + 1` which is not contained in `E`, the Gysin
@@ -194,7 +194,7 @@ For such a `W` the cycle `[W]_{k+1}` of Stacks 0EE9 is the coefficient family ta
 supplies in the source. -/
 theorem gysinCycleMap_integralCycle_of_not_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
     gysinCycleMap D p E hE k rule (integralCycle D p (k + 1) W hW) =
       rule.intersectionCycle W hW hWE := by
   rw [gysinCycleMap_integralCycle D p E hE k rule hW,
@@ -206,7 +206,7 @@ section Main
 
 variable (p : X ⟶ D.space) (hp : D.IsGood p)
     (L : Modules.{u, u} D.site D.base D.base_mem X hp.1) (s : L.sections) (k : ℤ)
-    (hE : D.IsGood ((vanishingLocus D p hp L s).1.ι ≫ p))
+    (hE : D.IsGood ((vanishingLocus D p hp L s).val.ι ≫ p))
     (rule : GysinComponentRule D p (vanishingLocus D p hp L s) k)
     (Z : ClosedSubspaces D.site D.base D.base_mem X)
 

@@ -150,7 +150,7 @@ embedding, and a closed embedding is proper: preimages of compact sets are compa
 theorem isCompact_preimage_of_isAffineOpen (V : D.target.scheme.affineOpens) :
     IsCompact (((D.immersion ⁻¹ᵁ (V : D.target.scheme.Opens)) : D.source.Opens) :
       Set D.source) :=
-  D.immersion.isClosedEmbedding.isCompact_preimage V.2.isCompact
+  D.immersion.isClosedEmbedding.isCompact_preimage V.property.isCompact
 
 end SchemeThickening
 

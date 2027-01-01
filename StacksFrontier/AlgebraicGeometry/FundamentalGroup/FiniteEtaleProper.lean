@@ -83,7 +83,7 @@ contains `I`. -/
 theorem PrimeSpectrum.exists_specializes_mem_zeroLocus_of_le_jacobson {A : Type*} [CommRing A]
     {I : Ideal A} (hI : I ≤ (⊥ : Ideal A).jacobson) (p : PrimeSpectrum A) :
     ∃ q ∈ PrimeSpectrum.zeroLocus (I : Set A), p ⤳ q := by
-  obtain ⟨m, hm, hle⟩ := p.asIdeal.exists_le_maximal p.2.ne_top
+  obtain ⟨m, hm, hle⟩ := p.asIdeal.exists_le_maximal p.isPrime.ne_top
   refine ⟨⟨m, hm.isPrime⟩, ?_, (PrimeSpectrum.le_iff_specializes _ _).mp hle⟩
   rw [PrimeSpectrum.mem_zeroLocus]
   exact hI.trans (by rw [Ideal.jacobson]; exact sInf_le ⟨bot_le, hm⟩)

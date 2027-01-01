@@ -163,15 +163,15 @@ theorem exists_isAlgebraicSpace_restrictionOfScalars_isomPresheaf
     ∃ (yZ : 𝒴.toBasedCategory.obj) (φ : yZ ⟶ y),
       𝒴.toBasedCategory.p.IsHomLift P.q φ ∧
       ∃ (hyZ : 𝒴.toBasedCategory.p.obj yZ = P.Z)
-        (I : (BigFppfOver B P.Z.left.1 P.Z.left.2)ᵒᵖ ⥤ Type u),
-        IsAlgebraicSpace B P.Z.left.1 P.Z.left.2 I ∧
+        (I : (BigFppfOver B P.Z.left.obj P.Z.left.property)ᵒᵖ ⥤ Type u),
+        IsAlgebraicSpace B P.Z.left.obj P.Z.left.property I ∧
         Nonempty (I ⋙ uliftFunctor.{v₂, u} ≅
           ((Over.iteratedSliceBackward P.Z).op ⋙ 𝒴.toBasedCategory.p.isomPresheaf
               (Functor.Fiber.mk hyZ)
               (Functor.Fiber.mk (AbsoluteHilbert.Object.obj_map_over (𝒴 := 𝒴) (F := F) P))) ⋙
             uliftFunctor.{u, v₂}) ∧
-        IsAlgebraicSpace B P.U.left.1 P.U.left.2
-          (Space.sectionSpace B P.U.left.1 P.U.left.2 (Over.mk P.q.left)
+        IsAlgebraicSpace B P.U.left.obj P.U.left.property
+          (Space.sectionSpace B P.U.left.obj P.U.left.property (Over.mk P.q.left)
             ((OverShriek.relocalizePresheafFunctor P.q.left).obj I)
             (OverShriek.relocalizeToYoneda P.q.left I)) := by
   obtain ⟨yZ, φ, hφ⟩ :=
@@ -182,7 +182,8 @@ theorem exists_isAlgebraicSpace_restrictionOfScalars_isomPresheaf
     @Stacks.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ _ _ d P.finiteLocallyFree
   exact ⟨yZ, φ, hφ, hyZ, I, hI, hiso,
     Space.isAlgebraicSpace_sectionSpace_of_isFiniteLocallyFree (Over.mk P.q.left)
-      (isAlgebraicSpace_viewOver B P.Z.left.1 P.U.left.1 P.Z.left.2 P.U.left.2 P.q.left I hI) _⟩
+      (isAlgebraicSpace_viewOver B P.Z.left.obj P.U.left.obj P.Z.left.property P.U.left.property
+          P.q.left I hI) _⟩
 
 /-- **The conclusion of Stacks 05YH follows from the fibre identification alone.** If the
 2-fibre product of the 1-morphism `ℋ_d(𝒳/𝒴) ⟶ ℋ_d(𝒳) × 𝒴` of Equation 05WD with the 2-Yoneda

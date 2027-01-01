@@ -304,7 +304,7 @@ public def toFormalLimitOfSection (hf : f ∈ a) (M : ModuleCat.{u} A)
 @[simp] public theorem toFormalLimitOfSection_succ (hf : f ∈ a) (M : ModuleCat.{u} A)
     (s : ToType (limit (formalSections A (Ideal.span {f}) a
       ((principalTildeFunctor hf).obj M)))) (k : ℕ) :
-    (toFormalLimitOfSection hf M s).1 (k + 1) = formalLevel hf M (k + 1) s := rfl
+    (toFormalLimitOfSection hf M s).val (k + 1) = formalLevel hf M (k + 1) s := rfl
 
 /-- **The translation of a formal section is injective.** -/
 public theorem toFormalLimitOfSection_injective (hf : f ∈ a) (M : ModuleCat.{u} A)
@@ -313,7 +313,7 @@ public theorem toFormalLimitOfSection_injective (hf : f ∈ a) (M : ModuleCat.{u
     (h : toFormalLimitOfSection hf M s = toFormalLimitOfSection hf M t) : s = t := by
   have hlevel : ∀ k : ℕ, formalLevel hf M (k + 1) s = formalLevel hf M (k + 1) t := fun k =>
     (toFormalLimitOfSection_succ hf M s k).symm.trans
-      ((congrArg (fun z : formalLimit f M (complOpen A a) => z.1 (k + 1)) h).trans
+      ((congrArg (fun z : formalLimit f M (complOpen A a) => z.val (k + 1)) h).trans
         (toFormalLimitOfSection_succ hf M t k))
   refine Limits.Concrete.limit_ext
     (formalSections A (Ideal.span {f}) a ((principalTildeFunctor hf).obj M)) s t fun n => ?_
@@ -354,7 +354,7 @@ public def toOpensNearVanishing (V : OpenNearVanishing A a f) :
   openSet := (complementZeroLocus A a).ι ⁻¹ᵁ V.carrier
   contains_vanishing := by
     intro x hx
-    exact V.vanishing_le x.1 x.2 ((Ideal.span_singleton_le_iff_mem _).1 hx)
+    exact V.vanishing_le x.val x.property ((Ideal.span_singleton_le_iff_mem _).1 hx)
 
 omit [IsNoetherianRing A] in
 /-- The image in `Spec(A)` of the translated neighbourhood is the original open. -/
@@ -493,8 +493,8 @@ public theorem isIso_comparisonMap_principalTilde (hf : f ∈ a) (M : ModuleCat.
   have hsucc : ∀ k : ℕ, (toFormalLimitOfSection hf M
         (ConcreteCategory.hom (comparisonAt A (Ideal.span {f}) a
           ((principalTildeFunctor hf).obj M) (toOpensNearVanishing V))
-          (toSectionNearVanishing hf M V t))).1 (k + 1) =
-      (nbhdComparison A a f M V t).1 (k + 1) := fun k =>
+          (toSectionNearVanishing hf M V t))).val (k + 1) =
+      (nbhdComparison A a f M V t).val (k + 1) := fun k =>
     (toFormalLimitOfSection_succ hf M _ k).trans
       ((formalLevel_comparisonAt hf M (k + 1) V t).trans
         (nbhdComparison_apply A a f M V t (k + 1)).symm)
@@ -502,7 +502,7 @@ public theorem isIso_comparisonMap_principalTilde (hf : f ∈ a) (M : ModuleCat.
   | succ k => exact hsucc k
   | zero =>
     exact (congrArg (moduleSectionsMap (quotLe f M (Nat.le_succ 0)) (complOpen A a))
-      (hsucc 0)).trans ((nbhdComparison A a f M V t).2 0)
+      (hsucc 0)).trans ((nbhdComparison A a f M V t).property 0)
 
 end Noetherian
 

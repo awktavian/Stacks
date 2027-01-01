@@ -77,15 +77,15 @@ public abbrev IsPseudoCoherentFrom {X S : Scheme.{u}} (f : X ⟶ S)
   ∃ (ι : Type u) (V : ι → S.affineOpens),
     (⨆ i, (V i : S.Opens)) = ⊤ ∧
       ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens),
-        (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
-          ∀ j, ∃ (h : (U j).1 ≤ f ⁻¹ᵁ (V i).1),
+        (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
+          ∀ j, ∃ (h : (U j).val ≤ f ⁻¹ᵁ (V i).val),
             ∃ (n : ℕ)
-              (e : (U j).1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) (V i).1.toScheme),
+              (e : (U j).val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) (V i).val.toScheme),
               IsClosedImmersion e ∧
-                e ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V i).1.toScheme).hom =
-                  f.resLE (V i).1 (U j).1 h ∧
+                e ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V i).val.toScheme).hom =
+                  f.resLE (V i).val (U j).val h ∧
                 Scheme.Modules.IsPseudoCoherentFromAfterPushforward e
-                  ((Scheme.Modules.restrictFunctor (U j).1.ι).mapDerivedCategory.obj E) m
+                  ((Scheme.Modules.restrictFunctor (U j).val.ι).mapDerivedCategory.obj E) m
 
 /-- An object of the derived category of `𝒪_X`-modules is relatively pseudo-coherent for `f` if it
 is relatively `m`-pseudo-coherent for every integer `m`. -/

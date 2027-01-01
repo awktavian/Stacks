@@ -156,7 +156,7 @@ theorem derivationActionHom_comp_eq {Aa : Sheaf J RingCat.{u}} (ρ : E.ambient �
     (hρ : ∀ (V : Ccᵒᵖ) (m : M.val.obj V), ρ.hom.app V (E.ι m) = 0) :
     derivationActionHom E f D hmul hmap ι_smul ≫ ρ = f ≫ ρ :=
   Sheaf.hom_ext (NatTrans.ext (funext fun V ↦ RingCat.hom_ext (RingHom.ext fun x ↦ by
-    show ρ.hom.app V (f.hom.app V x - E.ι (D V (q.hom.app V x))) = ρ.hom.app V (f.hom.app V x)
+    change ρ.hom.app V (f.hom.app V x - E.ι (D V (q.hom.app V x))) = ρ.hom.app V (f.hom.app V x)
     rw [map_sub, hρ V _, sub_zero])))
 
 end Stacks.Sites
@@ -166,11 +166,11 @@ namespace AlgebraicGeometry.Space
 open Stacks.Sites
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
-  (hZ : IsFirstOrderThickening B S hS X Z.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
+  (hZ : IsFirstOrderThickening B S hS X Z.val)
 
 /-- **The reduction kills the ideal of values.**  The ideal of values is the direct image along
 `e₀` of the conormal module, included into `i^{-1}𝒪_X`, and the conormal module is exactly the
@@ -179,32 +179,33 @@ kernel of `i^♯ : i^{-1}𝒪_X ⟶ 𝒪_Z`
 image preserves that, by
 `Stacks.Sheaves.ToposPullback.app_pullbackRingSheafMap_pullbackModuleMap_eq_zero`. -/
 theorem app_reduction_restrictedSquareZeroValues_ι_eq_zero
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (m : ((modulePushforward B S hS e₀).obj (conormalModule B S hS X Z)).val.obj V) :
     (pullbackRingSheafMap
           (SmallEtale.topology B S hS
-            (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (smallToposMorphismTypeU B S hS e₀).pushforward
           (structureSharpRingInverseImage B S hS
             (subspaceInclusion B S hS X Z))).hom.app V
         ((restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι m) = 0 :=
   app_pullbackRingSheafMap_pullbackModuleMap_eq_zero
-    (SmallEtale.topology B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)
+    (SmallEtale.topology B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)
     (smallToposMorphismTypeU B S hS e₀).pushforward
     (conormalInverseImageι B S hS Z hZ)
     (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) V
     (app_conormalInverseImageι_eq_zero B S hS Z hZ) m
 
 variable {Y T : AlgebraicSpaces B S hS} (b : Y ⟶ T)
-  {A : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}}
+  {A : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}}
   {q : A ⟶ structureRingSheaf B S hS Y} [Sheaf.IsLocallySurjective q]
-  {X' : AlgebraicSpaces B S hS} (aa : X' ⟶ Y) (Cm : Modules B S hS X'.1 X'.2)
+  {X' : AlgebraicSpaces B S hS} (aa : X' ⟶ Y) (Cm : Modules B S hS X'.obj X'.property)
   {E : SquareZeroValues ((modulePushforward B S hS aa).obj Cm)}
   (f : A ⟶ E.ambient)
-  (ι_smul : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ) (x : A.obj.obj V)
+  (ι_smul : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : A.obj.obj V)
     (m : ((modulePushforward B S hS aa).obj Cm).val.obj V),
     E.ι (@HSMul.hSMul
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj V)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj V)
       _ _ _ (q.hom.app V x) m) = f.hom.app V x * E.ι m)
   (θ : (modulePullback B S hS aa).obj (sheafOfDifferentials B S hS b) ⟶ Cm)
 
@@ -215,8 +216,8 @@ with a morphism killing the ideal of values as the first.**  This is
 `AlgebraicGeometry.Space.liftDifferenceDataOfHom`, so that a consumer never has to see the
 underlying `Stacks.Sites.derivationActionHom`. -/
 theorem liftDifferenceDataOfHom_g_comp_eq
-    {Aa : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}} (ρ : E.ambient ⟶ Aa)
-    (hρ : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+    {Aa : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}} (ρ : E.ambient ⟶ Aa)
+    (hρ : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
       (m : ((modulePushforward B S hS aa).obj Cm).val.obj V), ρ.hom.app V (E.ι m) = 0) :
     (liftDifferenceDataOfHom B S hS b aa Cm f ι_smul θ).g ≫ ρ = f ≫ ρ :=
   derivationActionHom_comp_eq E f (derivationFamilyOfHom B S hS b aa Cm θ)

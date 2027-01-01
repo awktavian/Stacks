@@ -61,7 +61,7 @@ public def reesSectionZero {U : (Opens X)ᵒᵖ} (x : F.val.obj U) :
 
 /-- The underlying section of `F` of `reesSectionZero I F x` is `x`. -/
 @[simp] public lemma reesSectionZero_val {U : (Opens X)ᵒᵖ} (x : F.val.obj U) :
-    (reesSectionZero I F x).1 = x := rfl
+    (reesSectionZero I F x).val = x := rfl
 
 /-! ### Transport along an equality of degrees -/
 
@@ -69,7 +69,7 @@ public def reesSectionZero {U : (Opens X)ᵒᵖ} (x : F.val.obj U) :
 underlying section of `F`. -/
 public lemma val_castHom_reesGradedModule {i j : ℤ} (h : i = j) (U : (Opens X)ᵒᵖ)
     (z : ((reesGradedModule I F).piece i).val.obj U) :
-    (SheafOfModules.castHom (reesGradedModule I F).piece h U z).1 = z.1 := by
+    (SheafOfModules.castHom (reesGradedModule I F).piece h U z).val = z.val := by
   subst h; rfl
 
 /-- Transporting a homogeneous section of the Rees algebra along an equality of degrees does not
@@ -85,8 +85,8 @@ fixed total degree: multiplication by its image in `Γ(X, U)`. -/
 public lemma val_smulSection_reesGradedModule (k : ℤ) {d : ℤ} {U : (Opens X)ᵒᵖ}
     (x : ((reesGradedModule I F).piece d).val.obj U)
     (y : (reesPiece I (k - d)).val.obj U) :
-    ((reesGradedModule I F).smulSection k x y).1 =
-      reesPieceAmbient I (k - d) U.unop y • x.1 :=
+    ((reesGradedModule I F).smulSection k x y).val =
+      reesPieceAmbient I (k - d) U.unop y • x.val :=
   val_castHom_reesGradedModule I F (show d + (k - d) = k by omega) U
     ((reesGradedModule I F).smul d (k - d) U x y)
 
@@ -99,7 +99,7 @@ public lemma generatesDegreeZeroPiece_reesGradedModule {U : X.Opens} {n : ℕ}
     (hs : PresheafOfModules.Generates (Opens.grothendieckTopology X) F.val s) :
     (reesGradedModule I F).GeneratesDegreeZeroPiece (fun i => reesSectionZero I F (s i)) := by
   intro V f y
-  obtain ⟨S, hS, hcomb⟩ := hs V f y.1
+  obtain ⟨S, hS, hcomb⟩ := hs V f y.val
   refine ⟨S, hS, fun W g hg => ?_⟩
   obtain ⟨c, hc⟩ := hcomb W g hg
   refine ⟨c, Subtype.ext ?_⟩
@@ -122,10 +122,10 @@ public def reesSpanSieve (k : ℤ) {V : X.Opens} (x : F.val.obj (op V)) : Sieve 
 covering. -/
 public lemma reesSpanSieve_mem (k : ℤ) {V : X.Opens}
     (x : ((reesGradedModule I F).piece k).val.obj (op V)) :
-    reesSpanSieve I F k x.1 ∈ Opens.grothendieckTopology X V := by
+    reesSpanSieve I F k x.val ∈ Opens.grothendieckTopology X V := by
   rw [Opens.mem_grothendieckTopology]
   intro pt hpt
-  obtain ⟨W, hW, hptW, hspan⟩ := x.2 pt hpt
+  obtain ⟨W, hW, hptW, hspan⟩ := x.property pt hpt
   exact ⟨W, homOfLE hW, hspan, hptW⟩
 
 /-- `⨁ₙ ℐⁿF` is generated in degree zero: every homogeneous section of `⨁ₙ ℐⁿF` is, locally, a
@@ -139,9 +139,9 @@ public lemma exists_sum_smulSection_reesGradedModule (k : ℤ) (V : X.Opens)
           (b : Fin q → ((reesGradedAlgebra I).piece (k - 0)).val.obj (op W)),
           ∑ j, (reesGradedModule I F).smulSection k (y j) (b j) =
             ((reesGradedModule I F).piece k).val.restrictₛₗ g.op x := by
-  refine ⟨reesSpanSieve I F k x.1, reesSpanSieve_mem I F k x, fun W g hg => ?_⟩
+  refine ⟨reesSpanSieve I F k x.val, reesSpanSieve_mem I F k x, fun W g hg => ?_⟩
   obtain ⟨q, c, gen, hsum⟩ := Submodule.mem_span_set'.1 hg
-  choose r m hrm using fun j => (gen j).2
+  choose r m hrm using fun j => (gen j).property
   refine ⟨q, fun j => reesSectionZero I F (m j),
     fun j => SheafOfModules.castHom (reesPiece I) (show k = k - 0 by omega) (op W)
       (c j • r j), Subtype.ext ?_⟩

@@ -96,7 +96,6 @@ section Derived
 variable [HasDerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))]
   [HasDerivedCategory (SheafOfModules.{u} (structureSheafRing S.toRingedSpace))]
 
-attribute [local instance] IsGrothendieckAbelian.enoughInjectives in
 /-- **The cohomology sheaves of `Rf_*` at a morphism of modules placed in degree `0` are the
 classical higher direct images**: `H^q(Rf_*(u[0]))` is invertible exactly when `R^qf_*u` is, in
 any model of the two derived categories. -/
@@ -106,7 +105,6 @@ theorem isIso_homology_derivedPushforward_map_single_iff {F G : X.Modules} (u : 
         ((derivedPushforward f.toLRSHom.toShHom).map
           (DerivedCategory.Q.map ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map u)))) ↔
       IsIso (((Scheme.Modules.pushforward f).rightDerived q).map u) := by
-  have := SheafOfModules.isGrothendieckAbelianU (structureSheafRing X.toRingedSpace)
   let E := Stacks.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived
     (modulePushforward f.toLRSHom.toShHom) (derivedPushforward f.toLRSHom.toShHom)
     (derivedPushforwardUnit f.toLRSHom.toShHom)

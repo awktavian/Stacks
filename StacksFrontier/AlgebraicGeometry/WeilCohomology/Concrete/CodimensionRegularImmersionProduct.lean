@@ -61,8 +61,8 @@ theorem cycleAssociatedToClosedSubscheme_eq_zero_of_relativeDimension [LocallyOf
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero _ sX i m x ?_
   rintro ⟨ξ, rfl, hξ⟩
   rw [← relativeDimension_comp_closedImmersion,
-    relativeDimension_of_mem_irreducibleComponents_of_relativeDimension k (i ≫ sX) e hY ξ.1
-      ξ.2] at hξ
+    relativeDimension_of_mem_irreducibleComponents_of_relativeDimension k (i ≫ sX) e hY ξ.val
+      ξ.property] at hξ
   exact hm hξ.symm
 
 /-- `i_*[Y]_e` is the class of the cycle of `Y` in `X`. -/

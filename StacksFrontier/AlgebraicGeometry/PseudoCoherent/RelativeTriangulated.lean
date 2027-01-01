@@ -96,7 +96,7 @@ public theorem isPseudoCoherentFrom_of_isZero {E : DerivedCategory X.Modules} (h
   refine (RingedSpace.isPseudoCoherent_iff_forall.{u, u + 1} _).1 ?_ m
   exact RingedSpace.isPseudoCoherent_of_isZero.{u, u + 1}
     ((Scheme.Modules.pushforward i).mapDerivedCategory.map_isZero
-      ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.map_isZero hE))
+      ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.map_isZero hE))
 
 /-- A zero object of `D(𝒪_X)` is pseudo-coherent relative to `S`. -/
 public theorem IsPseudoCoherent.of_isZero {E : DerivedCategory X.Modules} (hE : IsZero E) :
@@ -122,9 +122,9 @@ public theorem IsPseudoCoherentFrom.shift {E : DerivedCategory X.Modules} {m : �
   rw [Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff] at hpc ⊢
   refine RingedSpace.IsPseudoCoherentFrom.ofIso.{u, u + 1} (hpc.shift n) ?_
   exact ((((Scheme.Modules.pushforward g).mapDerivedCategory.commShiftIso n).app
-      ((Scheme.Modules.restrictFunctor (U k).1.ι).mapDerivedCategory.obj E)).symm ≪≫
+      ((Scheme.Modules.restrictFunctor (U k).val.ι).mapDerivedCategory.obj E)).symm ≪≫
     (Scheme.Modules.pushforward g).mapDerivedCategory.mapIso
-      ((((Scheme.Modules.restrictFunctor (U k).1.ι).mapDerivedCategory.commShiftIso
+      ((((Scheme.Modules.restrictFunctor (U k).val.ι).mapDerivedCategory.commShiftIso
         n).app E).symm))
 
 /-- A shift of an object pseudo-coherent relative to `S` is pseudo-coherent relative to `S`: the

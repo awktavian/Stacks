@@ -58,7 +58,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The structure map of the identity is injective on every chart: its kernel is zero. -/
 theorem kernelIdealSheaf_id_obj_eq_bot (Y : AlgebraicSpaces B S hS)
-    (W : (SmallEtale B S hS Y.1)ᵒᵖ) : (kernelIdealSheaf B S hS (𝟙 Y)).obj W = ⊥ := by
+    (W : (SmallEtale B S hS Y.obj)ᵒᵖ) : (kernelIdealSheaf B S hS (𝟙 Y)).obj W = ⊥ := by
   have : IsIso ((structureSharp B S hS (𝟙 Y)).hom.app W) := inferInstance
   have hinj := (ConcreteCategory.bijective_of_isIso
     ((structureSharp B S hS (𝟙 Y)).hom.app W)).1
@@ -68,7 +68,7 @@ theorem kernelIdealSheaf_id_obj_eq_bot (Y : AlgebraicSpaces B S hS)
 
 /-- The kernel ideal sheaf of an isomorphism of algebraic spaces is zero. -/
 theorem kernelIdealSheaf_obj_eq_bot_of_isIso {P Y : AlgebraicSpaces B S hS} (φ : P ⟶ Y)
-    [IsIso φ] (W : (SmallEtale B S hS Y.1)ᵒᵖ) : (kernelIdealSheaf B S hS φ).obj W = ⊥ := by
+    [IsIso φ] (W : (SmallEtale B S hS Y.obj)ᵒᵖ) : (kernelIdealSheaf B S hS φ).obj W = ⊥ := by
   have h := kernelIdealSheaf_le_comp (B := B) (S := S) (hS := hS) (𝟙 Y) φ (inv φ) (𝟙 Y)
     (by rw [Category.id_comp, IsIso.inv_hom_id])
   rw [Category.comp_id] at h
@@ -101,15 +101,15 @@ points. -/
 theorem range_subset_open_of_closedIdeal_obj_eq_top (V : SmallEtale T.B T.S T.hS T.X)
     (hV : T.closedIdeal.obj (op V) = ⊤) :
     Set.range (pointsMap T.B T.S T.hS (yoneda.obj ((SmallEtale.toOver T.B T.S T.hS T.X).obj V))
-        V.1.hom) ⊆ Set.range (pointsMap T.B T.S T.hS T.U.toFunctor T.U.ι) := by
+        V.obj.hom) ⊆ Set.range (pointsMap T.B T.S T.hS T.U.toFunctor T.U.ι) := by
   rintro x ⟨v, rfl⟩
   rw [T.U_compl_Z]
   rintro ⟨z, hz⟩
   obtain ⟨l, hl⟩ := T.exists_lift_neighbourhoodSystem 0
-  have hx : pointsMap T.B T.S T.hS _ V.1.hom v ∈
-      Set.range (pointsMap T.B T.S T.hS (T.neighbourhood 0).1.toFunctor
-        (T.neighbourhood 0).1.ι) :=
-    ⟨_, (congrFun (pointsMap_comp T.B T.S T.hS _ l.hom (T.neighbourhood 0).1.ι) z).symm.trans
+  have hx : pointsMap T.B T.S T.hS _ V.obj.hom v ∈
+      Set.range (pointsMap T.B T.S T.hS (T.neighbourhood 0).val.toFunctor
+        (T.neighbourhood 0).val.ι) :=
+    ⟨_, (congrFun (pointsMap_comp T.B T.S T.hS _ l.hom (T.neighbourhood 0).val.ι) z).symm.trans
       ((congrArg (fun k => pointsMap T.B T.S T.hS _ k z)
         (congrArg (fun k : T.closedSpace ⟶ T.targetSpace => k.hom) hl)).trans hz)⟩
   rw [range_pointsMap_ι_eq_idealZeroLocus (B := T.B) (S := T.S) (hS := T.hS)
@@ -121,13 +121,13 @@ theorem range_subset_open_of_closedIdeal_obj_eq_top (V : SmallEtale T.B T.S T.hS
 chart of `X`, is the chart itself. -/
 theorem smallEtalePostcomp_obj_mk_eq (V : SmallEtale T.B T.S T.hS T.X)
     (g : yoneda.obj ((SmallEtale.toOver T.B T.S T.hS T.X).obj V) ⟶ T.U.toFunctor)
-    (hg : g ≫ T.U.ι = V.1.hom) (hgEt : (MorphismProperty.inverseImage
+    (hg : g ≫ T.U.ι = V.obj.hom) (hgEt : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme T.B T.S T.hS)).presheaf g) :
     (smallEtalePostcomp T.B T.S T.hS T.openIncl T.isEtale_openIncl).obj
       ⟨CostructuredArrow.mk g, hgEt⟩ = V := by
   refine ObjectProperty.FullSubcategory.ext ?_
-  show CostructuredArrow.mk (g ≫ T.U.ι) = V.1
+  change CostructuredArrow.mk (g ≫ T.U.ι) = V.obj
   rw [hg]
   rfl
 
@@ -139,13 +139,13 @@ theorem kernelIdealSheaf_modification_obj_eq_bot (V : SmallEtale T.B T.S T.hS T.
     (kernelIdealSheaf T.B T.S T.hS (ObjectProperty.homMk T.f :
       T.modificationSpace ⟶ T.targetSpace)).obj (op V) = ⊥ := by
   obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points T.B T.S T.hS T.hX
-    (isAlgebraicSpace_yoneda T.B T.S T.hS _) T.U T.hU V.1.hom).2
+    (isAlgebraicSpace_yoneda T.B T.S T.hS _) T.U T.hU V.obj.hom).2
       (T.range_subset_open_of_closedIdeal_obj_eq_top V hV)
   have hgEt : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme T.B T.S T.hS)).presheaf g :=
     presheaf_etale_of_isEtale T.B T.S T.hS (isEtale_of_comp_mono T.B T.S T.hS g T.U.ι
-      (by rw [hg]; exact isEtale_of_presheaf_etale T.B T.S T.hS V.2))
+      (by rw [hg]; exact isEtale_of_presheaf_etale T.B T.S T.hS V.property))
   have h1 := kernelIdealSheaf_fibreProduct_obj T.B T.S T.hS
     (ObjectProperty.homMk T.f : T.modificationSpace ⟶ T.targetSpace) T.openIncl
     T.isEtale_openIncl ⟨CostructuredArrow.mk g, hgEt⟩
@@ -189,7 +189,7 @@ theorem exists_idealSmul_idealPow_modificationKernel_eq_bot
       T.isQuasicoherentOnSite_modificationKernel) T.closedIdeal
     T.isQuasicoherentOnSite_closedIdeal fun V hV => ⟨fun a b => Subtype.ext ?_⟩
   have h := T.kernelIdealSheaf_modification_obj_eq_bot V hV
-  rw [(Submodule.mem_bot _).1 (h.le a.2), (Submodule.mem_bot _).1 (h.le b.2)]
+  rw [(Submodule.mem_bot _).1 (h.le a.property), (Submodule.mem_bot _).1 (h.le b.property)]
 
 /-- The submodule `𝓘ᵏ 𝒪_X` of the structure sheaf is the ideal `𝓘ᵏ`. -/
 theorem idealPowSubmodule_closedIdeal_unit (k : ℕ) :
@@ -238,7 +238,7 @@ theorem eventually_modificationKernel_inf_neighbourhoodIdeal_eq_bot
       hann Y (by rw [T.idealPowSubmodule_closedIdeal_unit t]; exact ha)
     have h0 := congrArg Subtype.val (ha' Y (𝟙 Y) ⟨m, hm⟩)
     simp only [CategoryTheory.Functor.map_id] at h0
-    show a • m ∈ (⊥ : (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
+    change a • m ∈ (⊥ : (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite T.B T.S T.hS T.X T.hX).O)).Submodule).obj Y
     rw [SheafOfModules.Submodule.bot_obj]
     exact (Submodule.mem_bot _).2 h0

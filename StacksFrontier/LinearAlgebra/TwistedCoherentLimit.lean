@@ -248,7 +248,7 @@ hitting `1` at any index would, after lifting its stage components to the fixed 
 uniformize the coherent sequence. -/
 theorem not_surjective_twSection [Uncountable I] (hcnt : ∀ a : I, (Set.Iio a).Countable)
     (b₀ : I) :
-    ¬ Function.Surjective (fun s : TwSection hcnt ↦ s.1 b₀) := by
+    ¬ Function.Surjective (fun s : TwSection hcnt ↦ s.val b₀) := by
   intro hsurj
   obtain ⟨s, hs⟩ := hsurj 1
   have hs' : s.val b₀ = 1 := hs

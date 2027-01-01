@@ -267,13 +267,13 @@ public theorem counterexampleSection_ne_zero : counterexampleSection R ≠ 0 := 
   have hp1 := X_mul_X_sub_mul_X_mem R (f := f) (i := 1) (j := 5)
     (by simpa [relationVector, smul_eq_mul] using congrFun hc (1 : Fin 2))
   have eA : coeffA R (X 0 * X 2 - f * X 0) = 1 - f.coeff (Finsupp.single (2 : Fin 6) 1) := by
-    rw [coeffA, coeff_sub, coeff_sub, coeff_degTwo_X_mul_X R 0 2 0 2,
-      coeff_degTwo_X_mul_X R 1 4 0 2, coeff_degTwo_mul_X R f 0 2,
+    rw [coeffA, AddMonoidAlgebra.coeff_sub_apply, AddMonoidAlgebra.coeff_sub_apply,
+      coeff_degTwo_X_mul_X R 0 2 0 2, coeff_degTwo_X_mul_X R 1 4 0 2, coeff_degTwo_mul_X R f 0 2,
       coeff_degTwo_mul_X_eq_zero R f (i := 1) (j := 4) (a := 0) (by decide) (by decide)]
     simp +decide [degTwo_eq_iff]
   have eB : coeffB R (X 1 * X 5 - f * X 1) = -f.coeff (Finsupp.single (2 : Fin 6) 1) := by
-    rw [coeffB, coeff_sub, coeff_sub, coeff_degTwo_X_mul_X R 1 2 1 5,
-      coeff_degTwo_X_mul_X R 0 3 1 5, coeff_degTwo_mul_X R f 1 2,
+    rw [coeffB, AddMonoidAlgebra.coeff_sub_apply, AddMonoidAlgebra.coeff_sub_apply,
+      coeff_degTwo_X_mul_X R 1 2 1 5, coeff_degTwo_X_mul_X R 0 3 1 5, coeff_degTwo_mul_X R f 1 2,
       coeff_degTwo_mul_X_eq_zero R f (i := 0) (j := 3) (a := 1) (by decide) (by decide)]
     simp +decide [degTwo_eq_iff]
   exact one_ne_zero (α := R) (by

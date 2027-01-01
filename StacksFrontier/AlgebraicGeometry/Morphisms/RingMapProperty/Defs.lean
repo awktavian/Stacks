@@ -108,6 +108,7 @@ an affine open mapping into an affine open of the target on whose rings of secti
 the induced homomorphism satisfies `P`. -/
 @[stacks 01SS] abbrev locallyOfType (P : ∀ {R S : Type u} [CommRing R] [CommRing S],
     (R →+* S) → Prop) : MorphismProperty Scheme.{u} := fun {X S} f ↦ ∀ x : X, ∃
-  (V : S.affineOpens) (U : X.affineOpens) (_ : x ∈ U.1) (h : U.1 ≤ f ⁻¹ᵁ V.1), P (f.appLE V U h).hom
+  (V : S.affineOpens) (U : X.affineOpens) (_ : x ∈ U.val) (h : U.val ≤
+      f ⁻¹ᵁ V.val), P (f.appLE V U h).hom
 
 end AlgebraicGeometry

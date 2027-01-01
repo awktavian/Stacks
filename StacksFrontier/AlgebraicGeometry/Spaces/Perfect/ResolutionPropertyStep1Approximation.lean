@@ -162,13 +162,13 @@ repackaged: the stratification predicate of Stacks 0GV6,
 that category. -/
 theorem exists_isAffineHom_isNoetherian_algebraicSpaces
     (X : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ)
-    (hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X.1) :
+    (hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X.obj) :
     ∃ (X₀ : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ) (a : X ⟶ X₀),
-      IsNoetherian B (⊤_ Scheme.{u}) hZ hZ X₀.1 ∧
+      IsNoetherian B (⊤_ Scheme.{u}) hZ hZ X₀.obj ∧
         IsAffineHom B (⊤_ Scheme.{u}) hZ a.hom := by
   obtain ⟨X₀, hX₀, a, hN, ha⟩ :=
-    exists_isAffineHom_isNoetherian_of_isQuasiCompactSpace B hZ X.2 hqc hqs
+    exists_isAffineHom_isNoetherian_of_isQuasiCompactSpace B hZ X.property hqc hqs
   exact ⟨⟨X₀, hX₀⟩, ObjectProperty.homMk a, hN, ha⟩
 
 end AlgebraicGeometry.Space

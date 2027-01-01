@@ -229,8 +229,9 @@ theorem canonicalCompactSupportLefschetzNumber_directImage_eq [Finite Λ]
       (Over.homMk (j.closedSpaceι i) rfl : Over.mk (j.restrictClosed i).toBase ⟶ Over.mk j.toBase)
       p q hcard kbar _ hY hZ)
 
+omit [Fintype k] in
 /-- Perfectness of `RΓ_c` transports between `i_* M` on `X` and `M` on `Z`. -/
-theorem isPerfect_compactSupport_directImage_iff
+theorem isPerfect_compactSupport_directImage_iff [Finite k]
     (M : CochainComplex.Plus (EtaleModules.{u, 0} Λ Z)) :
     StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
       (compactSupportFrobeniusCohomology.{u, 0} Λ f j kbar
@@ -402,10 +403,10 @@ def CanonicalTraceFormula {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
   ∃ (hX : StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
       (compactSupportFrobeniusCohomology.{u, 0} Λ f j kbar K)))
     (hs : ∀ x : rationalPoints f, StacksDraft.Perfect.IsPerfect
-      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.1 K))),
+      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.val K))),
     canonicalCompactSupportLefschetzNumber.{u, 0} Λ f j kbar p q hcard K hX =
       ∑ᶠ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hs x⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1 K))
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val K))
 
 variable {X : Scheme.{u}} {f : X ⟶ Spec (.of k)} [QuasiCompact f] [LocallyOfFiniteType f]
   (j : CompactificationOf (Over.mk f)) {U Z : Scheme.{u}} (jU : U ⟶ X) [IsOpenImmersion jU]
@@ -428,12 +429,12 @@ theorem canonicalTraceFormula_of_openClosed (K : CochainComplex.Plus (EtaleModul
     hcard jU i hij K hUp hZp
   let E := rationalPointsEquivSum f i jU hij (fU := jU ≫ f) (fZ := i ≫ f) rfl rfl
   have hs : ∀ x : rationalPoints f, StacksDraft.Perfect.IsPerfect
-      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.1 K)) := by
+      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.val K)) := by
     intro x
     obtain ⟨y, rfl⟩ := E.surjective x
     rcases y with y | y
-    · exact isPerfect_stalk_of_restriction Λ kbar jU y.1 K (hUs y)
-    · exact isPerfect_stalk_of_inverseImage Λ kbar i y.1 K (hZs y)
+    · exact isPerfect_stalk_of_restriction Λ kbar jU y.val K (hUs y)
+    · exact isPerfect_stalk_of_inverseImage Λ kbar i y.val K (hZs y)
   refine ⟨hX, hs, ?_⟩
   have : Finite (rationalPoints f) := finite_rationalPoints f
   have : Finite (rationalPoints (jU ≫ f) ⊕ rationalPoints (i ≫ f)) := Finite.of_equiv _ E.symm
@@ -449,10 +450,10 @@ theorem canonicalTraceFormula_of_openClosed (K : CochainComplex.Plus (EtaleModul
     finsum_eq_sum_of_fintype, Fintype.sum_sum_type]
   congr 1
   · refine Fintype.sum_congr _ _ fun y => ?_
-    obtain ⟨h', he⟩ := stalkTrace_restriction Λ kbar p q hcard jU y.1 K (hs (E (Sum.inl y)))
+    obtain ⟨h', he⟩ := stalkTrace_restriction Λ kbar p q hcard jU y.val K (hs (E (Sum.inl y)))
     exact (perfectDerivedTrace_congr Λ _ _ (Iso.refl _) _ _ (by simp)).trans he
   · refine Fintype.sum_congr _ _ fun y => ?_
-    obtain ⟨h', he⟩ := stalkTrace_inverseImage Λ kbar p q hcard i y.1 K (hs (E (Sum.inr y)))
+    obtain ⟨h', he⟩ := stalkTrace_inverseImage Λ kbar p q hcard i y.val K (hs (E (Sum.inr y)))
     exact (perfectDerivedTrace_congr Λ _ _ (Iso.refl _) _ _ (by simp)).trans he
 
 end Formula

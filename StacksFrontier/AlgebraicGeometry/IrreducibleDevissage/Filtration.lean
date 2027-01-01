@@ -111,7 +111,7 @@ theorem supp_subset_of_iso {M N : X.Modules} (e : M ≅ N) :
 /-- Composing a morphism with isomorphisms on both sides does not change its cokernel. -/
 def cokernelIsoOfCompIso {A B A' B' : X.Modules} (u : A' ≅ A) (g : A ⟶ B) (v : B ≅ B') :
     cokernel (u.hom ≫ g ≫ v.hom) ≅ cokernel g :=
-  (cokernelEpiComp u.hom (g ≫ v.hom)).trans (cokernelCompIsIso g v.hom)
+  (cokernelEpiComp (g ≫ v.hom) u.hom).trans (cokernelCompIsIso v.hom g)
 
 /-- Coherence transports along an isomorphism. This is
 `Stacks.AlgebraicGeometry.CoherentDevissage.isCoherent_of_iso` with the coherence of the target as

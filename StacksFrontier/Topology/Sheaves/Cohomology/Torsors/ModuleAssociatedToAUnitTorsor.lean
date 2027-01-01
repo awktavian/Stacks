@@ -117,7 +117,7 @@ public theorem generatorTorsor_iso_of_iso (X : RingedSpace.{u, u})
       let fu : ((structureSheaf X.sheaf).obj.obj (op U))ˣ :=
         Additive.toMul (Multiplicative.toAdd f)
       have hf : Multiplicative.ofAdd (Additive.ofMul fu) = f := rfl
-      show e.hom.val.app (op U)
+      change e.hom.val.app (op U)
           ((gL.sectionsEquiv U (gL.action.act f s)).val) =
         (fu : (structureSheaf X.sheaf).obj.obj (op U)) •
           e.hom.val.app (op U) ((gL.sectionsEquiv U s).val)
@@ -141,7 +141,7 @@ public theorem generatorTorsor_iso_of_iso (X : RingedSpace.{u, u})
     refine ⟨(gL.sectionsEquiv U).symm s', ?_⟩
     apply (gN.sectionsEquiv U).injective
     apply Subtype.ext
-    show e.hom.val.app (op U) (e.inv.val.app (op U) t'.val) = t'.val
+    change e.hom.val.app (op U) (e.inv.val.app (op U) t'.val) = t'.val
     have hcomp : e.inv.val.app (op U) ≫ e.hom.val.app (op U) = 𝟙 _ :=
       congrArg (fun f => f.val.app (op U)) e.inv_hom_id
     have hcomp' := congrArg (fun f => f t'.val)
@@ -246,7 +246,7 @@ theorem torsorTransitionElement_cocycle {X : RingedSpace.{u, u}}
       torsorTransitionElement D i k hi hk := by
   let _ : CommGroup
       ((Stacks.Cohomology.SheafTorsor.underlyingPresheafOfGroups X (unitsSheaf X)).obj V) := by
-    show CommGroup (Multiplicative ((unitsSheaf X).presheaf.obj (op V)))
+    change CommGroup (Multiplicative ((unitsSheaf X).presheaf.obj (op V)))
     infer_instance
   have hact : F.action.act
       (torsorTransitionElement D j k hj hk * torsorTransitionElement D i j hi hj)
@@ -289,7 +289,7 @@ theorem torsorTransitionUnit_restrict {X : RingedSpace.{u, u}}
   Units.map ((structureSheaf X.sheaf).obj.map (homOfLE hWV).op).hom.toMonoidHom
         (torsorTransitionUnit D i j hi hj) =
       torsorTransitionUnit D i j (hWV.trans hi) (hWV.trans hj) := by
-  show Units.map ((structureSheaf X.sheaf).obj.map (homOfLE hWV).op).hom.toMonoidHom
+  change Units.map ((structureSheaf X.sheaf).obj.map (homOfLE hWV).op).hom.toMonoidHom
       (transitionUnitsHom (X := X) V (torsorTransitionElement D i j hi hj)) = _
   rw [← transitionUnitsHom_res (X := X) V W hWV]
   exact congrArg (transitionUnitsHom (X := X) W)
@@ -301,7 +301,7 @@ theorem torsorTransitionUnit_cocycle {X : RingedSpace.{u, u}}
     (i j k : X) {V : Opens X} (hi : V ≤ D.U i) (hj : V ≤ D.U j) (hk : V ≤ D.U k) :
     torsorTransitionUnit D i j hi hj * torsorTransitionUnit D j k hj hk =
       torsorTransitionUnit D i k hi hk := by
-  show transitionUnitsHom (X := X) V (torsorTransitionElement D i j hi hj) *
+  change transitionUnitsHom (X := X) V (torsorTransitionElement D i j hi hj) *
       transitionUnitsHom (X := X) V (torsorTransitionElement D j k hj hk) =
     transitionUnitsHom (X := X) V (torsorTransitionElement D i k hi hk)
   rw [← (transitionUnitsHom (X := X) V).map_mul]
@@ -485,13 +485,13 @@ noncomputable def torsorAssociatedSectionsSubmodule {X : RingedSpace.{u, u}}
       have hri : fi (((structureSheaf X.sheaf).obj.map
           (homOfLE (inf_le_left : W ⊓ D.U i ≤ W)).op).hom r) =
         (structureSheaf X.sheaf).obj.map (homOfLE hVW).op r := by
-        dsimp [fi, V]
+        dsimp only [fi, V]
         rw [← ConcreteCategory.comp_apply, ← (structureSheaf X.sheaf).obj.map_comp]
         congr 1
       have hrj : fj (((structureSheaf X.sheaf).obj.map
           (homOfLE (inf_le_left : W ⊓ D.U j ≤ W)).op).hom r) =
         (structureSheaf X.sheaf).obj.map (homOfLE hVW).op r := by
-        dsimp [fj, V]
+        dsimp only [fj, V]
         rw [← ConcreteCategory.comp_apply, ← (structureSheaf X.sheaf).obj.map_comp]
         congr 1
       rw [hri, hrj, mul_left_comm, hsi]
@@ -519,11 +519,11 @@ noncomputable def torsorAssociatedModulePresheaf {X : RingedSpace.{u, u}}
         apply Subtype.ext
         funext i
         change ((structureSheaf X.sheaf).obj.map
-          (homOfLE (inf_le_inf_right (D.U i) h)).op).hom (s.1 i + t.1 i) =
+          (homOfLE (inf_le_inf_right (D.U i) h)).op).hom (s.val i + t.val i) =
           ((structureSheaf X.sheaf).obj.map
-            (homOfLE (inf_le_inf_right (D.U i) h)).op).hom (s.1 i) +
+            (homOfLE (inf_le_inf_right (D.U i) h)).op).hom (s.val i) +
           ((structureSheaf X.sheaf).obj.map
-            (homOfLE (inf_le_inf_right (D.U i) h)).op).hom (t.1 i)
+            (homOfLE (inf_le_inf_right (D.U i) h)).op).hom (t.val i)
         exact map_add _ _ _
       map_smul' := by
         intro r s
@@ -538,7 +538,7 @@ noncomputable def torsorAssociatedModulePresheaf {X : RingedSpace.{u, u}}
         let p := ((structureSheaf X.sheaf).obj.map
           (homOfLE (inf_le_inf_right (D.U i) h)).op).hom
         have hr : p (g r) = g' (((structureSheaf X.sheaf).obj.map f).hom r) := by
-          dsimp [p, g, g']
+          dsimp only [p, g, g']
           have hf : f = (homOfLE h).op := Subsingleton.elim _ _
           rw [hf]
           let f₁ := (homOfLE (inf_le_left : W ⊓ D.U i ≤ W)).op
@@ -547,7 +547,7 @@ noncomputable def torsorAssociatedModulePresheaf {X : RingedSpace.{u, u}}
           have hpaths : f₁ ≫ f₂ = (homOfLE h).op ≫ f₃ := Subsingleton.elim _ _
           rw [← ConcreteCategory.comp_apply, ← (structureSheaf X.sheaf).obj.map_comp,
             ← ConcreteCategory.comp_apply, ← (structureSheaf X.sheaf).obj.map_comp, hpaths]
-        change p (g r * s.1 i) = g' (((structureSheaf X.sheaf).obj.map f).hom r) * p (s.1 i)
+        change p (g r * s.val i) = g' (((structureSheaf X.sheaf).obj.map f).hom r) * p (s.val i)
         rw [map_mul, hr]
   }
   · intro U
@@ -591,7 +591,7 @@ noncomputable def torsorAssociatedChartLinearEquiv {X : RingedSpace.{u, u}}
       map_smul' := ?_ }
   · intro s t
     change (structureSheafLocalPresheaf X (D.U i)).map
-        (hV := inf_le_right) (le_inf le_rfl h) (s.1 i + t.1 i) = _
+        (hV := inf_le_right) (le_inf le_rfl h) (s.val i + t.val i) = _
     exact map_add _ _ _
   · intro r s
     let p : (structureSheaf X.sheaf).obj.obj (op W) →+*
@@ -601,10 +601,10 @@ noncomputable def torsorAssociatedChartLinearEquiv {X : RingedSpace.{u, u}}
     let q : (structureSheaf X.sheaf).obj.obj (op (W ⊓ D.U i)) →+*
         (structureSheaf X.sheaf).obj.obj (op W) :=
       ((structureSheaf X.sheaf).obj.map (homOfLE (le_inf le_rfl h)).op).hom
-    change q (p r * s.1 i) = r * q (s.1 i)
+    change q (p r * s.val i) = r * q (s.val i)
     rw [map_mul]
     have hr : q (p r) = r := by
-      dsimp [q, p]
+      dsimp only [q, p]
       rw [← ConcreteCategory.comp_apply, ← (structureSheaf X.sheaf).obj.map_comp]
       have hp : (homOfLE (inf_le_left : W ⊓ D.U i ≤ W)).op ≫
           (homOfLE (le_inf le_rfl h)).op = 𝟙 (op W) := Subsingleton.elim _ _
@@ -619,7 +619,7 @@ theorem torsorAssociatedChartLinearEquiv_apply {X : RingedSpace.{u, u}}
     (s : torsorAssociatedSectionsSubmodule D W) :
     torsorAssociatedChartLinearEquiv D W i h s =
       (structureSheafLocalPresheaf X (D.U i)).map (hV := inf_le_right)
-        (le_inf le_rfl h) (s.1 i) := rfl
+        (le_inf le_rfl h) (s.val i) := rfl
 
 /-- The local linear charts commute with restriction inside the cover member. -/
 theorem torsorAssociatedChartLinearEquiv_restrict {X : RingedSpace.{u, u}}
@@ -638,25 +638,25 @@ theorem torsorAssociatedChartLinearEquiv_coordinate {X : RingedSpace.{u, u}}
     (W : Opens X) (s : torsorAssociatedSectionsSubmodule D W) (i : X) :
     torsorAssociatedChartLinearEquiv D (W ⊓ D.U i) i inf_le_right
       ((torsorAssociatedModulePresheaf D).map
-        (homOfLE (inf_le_left : W ⊓ D.U i ≤ W)).op s) = s.1 i := by
+        (homOfLE (inf_le_left : W ⊓ D.U i ≤ W)).op s) = s.val i := by
   let V := W ⊓ D.U i
   let hA : V ⊓ D.U i ≤ W ⊓ D.U i :=
     inf_le_inf_right (D.U i) (inf_le_left : V ≤ W)
   let hB : V ≤ V ⊓ D.U i := le_inf le_rfl inf_le_right
-  show torsorAssociatedChartLinearEquiv D (W ⊓ D.U i) i inf_le_right
+  change torsorAssociatedChartLinearEquiv D (W ⊓ D.U i) i inf_le_right
     ((torsorAssociatedGlueData D).sectionsMap
-      (inf_le_left : W ⊓ D.U i ≤ W) s) = s.1 i
-  show (torsorAssociatedGlueData D).sectionsEquiv i inf_le_right
+      (inf_le_left : W ⊓ D.U i ≤ W) s) = s.val i
+  change (torsorAssociatedGlueData D).sectionsEquiv i inf_le_right
       ((torsorAssociatedGlueData D).sectionsMap
-        (inf_le_left : V ≤ W) s) = s.1 i
+        (inf_le_left : V ≤ W) s) = s.val i
   rw [TopCat.Sheaf.GlueData.sectionsEquiv_apply]
-  show (structureSheafLocalPresheaf X (D.U i)).map hB
+  change (structureSheafLocalPresheaf X (D.U i)).map hB
       (((torsorAssociatedGlueData D).sectionsMap
-        (inf_le_left : V ≤ W) s).1 i) = s.1 i
+        (inf_le_left : V ≤ W) s).val i) = s.val i
   rw [(torsorAssociatedGlueData D).sectionsMap_val
     (inf_le_left : V ≤ W) s i]
-  show (structureSheafLocalPresheaf X (D.U i)).map hB
-      ((structureSheafLocalPresheaf X (D.U i)).map hA (s.1 i)) = s.1 i
+  change (structureSheafLocalPresheaf X (D.U i)).map hB
+      ((structureSheafLocalPresheaf X (D.U i)).map hA (s.val i)) = s.val i
   rw [(structureSheafLocalPresheaf X (D.U i)).map_map hA hB]
   have hBA : hB.trans hA = le_rfl := Subsingleton.elim _ _
   rw [hBA, (structureSheafLocalPresheaf X (D.U i)).map_id]
@@ -669,7 +669,7 @@ theorem torsorAssociatedModulePresheaf_isSheaf {X : RingedSpace.{u, u}}
       (torsorAssociatedModulePresheaf D).presheaf := by
   apply (TopCat.Presheaf.isSheaf_iff_isSheaf_comp
     (forget AddCommGrpCat) (torsorAssociatedModulePresheaf D).presheaf).2
-  show Presheaf.IsSheaf (Opens.grothendieckTopology X)
+  change Presheaf.IsSheaf (Opens.grothendieckTopology X)
     ((torsorAssociatedModulePresheaf D).presheaf ⋙ forget AddCommGrpCat)
   have h : (torsorAssociatedModulePresheaf D).presheaf ⋙ forget AddCommGrpCat =
       (torsorAssociatedGlueData D).gluedPresheaf :=
@@ -873,12 +873,12 @@ theorem torsorAssociatedLocalGeneratorImage_compatible
       (structureSheaf X.sheaf).obj.map (homOfLE hVj).op xj := by
     have hcompat := s.val.property i j
     change (↑(t⁻¹) : (structureSheaf X.sheaf).obj.obj (op V)) *
-        (structureSheaf X.sheaf).obj.map (homOfLE hVi).op (s.val.1 i) =
-      (structureSheaf X.sheaf).obj.map (homOfLE hVj).op (s.val.1 j) at hcompat
-    have hxi' : xi = s.val.1 i := by
+        (structureSheaf X.sheaf).obj.map (homOfLE hVi).op (s.val.val i) =
+      (structureSheaf X.sheaf).obj.map (homOfLE hVj).op (s.val.val j) at hcompat
+    have hxi' : xi = s.val.val i := by
       dsimp [xi, ei, si]
       exact torsorAssociatedChartLinearEquiv_coordinate D W s.val i
-    have hxj' : xj = s.val.1 j := by
+    have hxj' : xj = s.val.val j := by
       dsimp [xj, ej, sj]
       exact torsorAssociatedChartLinearEquiv_coordinate D W s.val j
     rw [hxi', hxj']
@@ -899,7 +899,7 @@ theorem torsorAssociatedLocalGeneratorImage_compatible
     apply Multiplicative.ext
     apply Additive.ext
     apply Units.ext
-    show (structureSheaf X.sheaf).obj.map (homOfLE hVi).op ui =
+    change (structureSheaf X.sheaf).obj.map (homOfLE hVi).op ui =
       (structureSheaf X.sheaf).obj.map (homOfLE hVj).op uj * t
     rw [hui, huJ]
     have hmul :
@@ -918,7 +918,7 @@ theorem torsorAssociatedLocalGeneratorImage_compatible
     exact hmul.symm
   have htransition : F.action.act gt (F.F.res hVUi (D.localSection i)) =
       F.F.res hVUj (D.localSection j) := torsorTransitionElement_spec D i j hVUi hVUj
-  show F.F.res hVi
+  change F.F.res hVi
       (F.action.act gi (F.F.res inf_le_right (D.localSection i))) =
     F.F.res hVj
       (F.action.act gj (F.F.res inf_le_right (D.localSection j)))
@@ -930,7 +930,7 @@ theorem torsorAssociatedLocalGeneratorImage_compatible
       F.F.res hVUj (D.localSection j) := by
     rw [F.F.res_comp]
   rw [hbase_i, hbase_j, ← htransition]
-  show F.action.act giV (F.F.res hVUi (D.localSection i)) =
+  change F.action.act giV (F.F.res hVUi (D.localSection i)) =
     F.action.act gjV
       (F.action.act gt (F.F.res hVUi (D.localSection i)))
   rw [← F.action.mul_act gjV gt, ← hgroup]
@@ -991,7 +991,7 @@ theorem torsorAssociatedLocalGeneratorSection_spec
   have hspec : P.toCompatibleFamily V (fun _ => inf_le_left)
       (torsorAssociatedLocalGeneratorSection D W s) = q :=
     Classical.choose_spec (hP.2 q)
-  exact congrArg (fun c => c.1 i) hspec
+  exact congrArg (fun c => c.val i) hspec
 
 /-- The chartwise torsor sections used in the gluing construction commute with
 restriction to smaller opens. -/
@@ -1016,7 +1016,7 @@ theorem torsorAssociatedLocalGeneratorImage_restrict
   let xi := e si
   let xi' := e' si'
   have hsi : si' = M.val.restrictₛₗ (homOfLE hWi).op si := by
-    show M.val.map (homOfLE inf_le_left).op
+    change M.val.map (homOfLE inf_le_left).op
         (M.val.map (homOfLE h).op s.val) =
       M.val.map (homOfLE hWi).op
         (M.val.map (homOfLE inf_le_left).op s.val)
@@ -1033,7 +1033,7 @@ theorem torsorAssociatedLocalGeneratorImage_restrict
       ((structureSheaf X.sheaf).obj.map (homOfLE hWi).op).hom.toMonoidHom hx.unit =
       hx'.unit := by
     apply Units.ext
-    show (structureSheaf X.sheaf).obj.map (homOfLE hWi).op
+    change (structureSheaf X.sheaf).obj.map (homOfLE hWi).op
         (hx.unit : (structureSheaf X.sheaf).obj.obj (op Wi)) =
       (hx'.unit : (structureSheaf X.sheaf).obj.obj (op Wi'))
     exact (congrArg ((structureSheaf X.sheaf).obj.map (homOfLE hWi).op) hx.unit_spec).trans
@@ -1049,7 +1049,7 @@ theorem torsorAssociatedLocalGeneratorImage_restrict
   have hbase : F.F.res hWi (F.F.res inf_le_right (D.localSection i)) =
       F.F.res (inf_le_right : Wi' ≤ D.U i) (D.localSection i) := by
     rw [F.F.res_comp]
-  show F.F.res hWi
+  change F.F.res hWi
       (F.action.act g (F.F.res inf_le_right (D.localSection i))) =
     F.action.act g'
       (F.F.res (inf_le_right : Wi' ≤ D.U i) (D.localSection i))
@@ -1120,7 +1120,7 @@ theorem torsorAssociatedLocalGeneratorImage_smul
   let xi := e si
   let xi' := e si'
   have hsi : si' = (fWi : (structureSheaf X.sheaf).obj.obj (op Wi)) • si := by
-    show M.val.restrictₛₗ (homOfLE inf_le_left).op
+    change M.val.restrictₛₗ (homOfLE inf_le_left).op
         ((f : (structureSheaf X.sheaf).obj.obj (op W)) • s.val) = _
     rw [PresheafOfModules.restrictₛₗ_apply, map_smul]
     simp [fWi, si]
@@ -1132,7 +1132,7 @@ theorem torsorAssociatedLocalGeneratorImage_smul
   let hx' := torsorAssociatedChart_isUnit_of_generator D W s' i
   have hunit : fWi * hx.unit = hx'.unit := by
     apply Units.ext
-    show (fWi : (structureSheaf X.sheaf).obj.obj (op Wi)) *
+    change (fWi : (structureSheaf X.sheaf).obj.obj (op Wi)) *
         (hx.unit : (structureSheaf X.sheaf).obj.obj (op Wi)) =
       (hx'.unit : (structureSheaf X.sheaf).obj.obj (op Wi))
     exact (congrArg (fun a => (fWi : (structureSheaf X.sheaf).obj.obj (op Wi)) * a)
@@ -1143,9 +1143,9 @@ theorem torsorAssociatedLocalGeneratorImage_smul
   have hgroup : g' = gf * g := by
     apply Multiplicative.ext
     apply Additive.ext
-    show hx'.unit = fWi * hx.unit
+    change hx'.unit = fWi * hx.unit
     exact hunit.symm
-  show F.action.act g' (F.F.res inf_le_right (D.localSection i)) =
+  change F.action.act g' (F.F.res inf_le_right (D.localSection i)) =
     F.action.act gf (F.action.act g (F.F.res inf_le_right (D.localSection i)))
   exact (congrArg (fun z => F.action.act z
     (F.F.res inf_le_right (D.localSection i))) hgroup).trans

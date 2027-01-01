@@ -186,7 +186,7 @@ theorem isLE_derivedSheafHom_derivedTilde_of_injectiveAmplitude (R : CommRingCat
       U = (Spec.map (CommRingCat.ofHom (algebraMap R (Localization.Away g)))).opensRange)
     (fun x U hxU => ?_) ?_
   · obtain ⟨_, ⟨g, rfl⟩, hxg, hgU⟩ :=
-      PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hxU U.2
+      PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hxU U.is_open'
     exact ⟨PrimeSpectrum.basicOpen g, hxg, hgU, g,
       (Scheme.Hom.opensRange_localizationAway g).symm⟩
   · rintro U ⟨g, rfl⟩ n hn

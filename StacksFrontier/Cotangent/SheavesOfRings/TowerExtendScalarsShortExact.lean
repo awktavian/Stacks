@@ -29,8 +29,10 @@ this computes `H^{-1}` of `NL_{B/A} ⊗_B D` for any `B ⟶ D`.
 This is Stacks 03EX for change of rings,
 `Stacks.Sheaves.InverseImageExactness.shortExact_map_extendScalars`, which is stated for the
 abstract extension of scalars `Stacks.Sheaves.ModuleAdjunction.extendScalars`, transported along
-the identification `Stacks.Sheaves.DerivedPullback.FlatExtendScalars.extendScalarsIsoChangeOfRings`
-of that functor with the sheafified sectionwise tensor product.  It lives in its own module
+the identification `Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor` of that functor
+with `Stacks.Sheaves.RingedToposModules.extendScalars`, the sectionwise tensor product sheafified
+by the sealed `Stacks.SheafOfModules.Tensor.sheafification`, which is what
+`CategoryTheory.Sheaf.towerExtendScalars` unfolds to.  It lives in its own module
 because the instances these imports bring in change the elaboration of the naive cotangent
 complex of `StacksFrontier.Cotangent.SheavesOfRings.ConormalSequenceSurjection`.
 
@@ -67,14 +69,16 @@ sequence `S` of sheaves of `A`-modules whose third term is flat, the sequence
 
 This is Stacks 03EX for change of rings,
 `Stacks.Sheaves.InverseImageExactness.shortExact_map_extendScalars`, transported along the
-identification `Stacks.Sheaves.DerivedPullback.FlatExtendScalars.extendScalarsIsoChangeOfRings` of
-the abstract extension of scalars with the sheafified sectionwise tensor product. -/
+identification `Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor` of the abstract
+extension of scalars with the sheafified sectionwise tensor product. -/
 @[sga "4 XVII 4.1.1" "(ii), special case"]
 theorem shortExact_map_towerExtendScalars (S : ShortComplex (targetModules.{u, u, u} J A))
-    (hS : S.ShortExact) (hflat : AlgebraicGeometry.SheafOfModules.IsFlat S.X₃) :
+    (hS : S.ShortExact) (hflat : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} S.X₃) :
     (S.map (towerExtendScalars.{u, u, u} J h)).ShortExact := by
   have hS' := Stacks.Sheaves.InverseImageExactness.shortExact_map_extendScalars h S hS hflat
-  let τ := Stacks.Sheaves.DerivedPullback.FlatExtendScalars.extendScalarsIsoChangeOfRings h
+  let τ := Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor (J := J) h.hom
+    (Stacks.SheafOfModules.Tensor.ringSheaf A).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf B).property
   exact ShortComplex.shortExact_of_iso
     (ShortComplex.isoMk (τ.app S.X₁) (τ.app S.X₂) (τ.app S.X₃)
       (τ.hom.naturality S.f).symm (τ.hom.naturality S.g).symm) hS'

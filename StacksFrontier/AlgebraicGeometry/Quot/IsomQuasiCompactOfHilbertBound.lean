@@ -218,16 +218,16 @@ theorem isQuasiCompact_isomSubfunctor_of_hilbertBound
       (isImmersion_of_isOpenImmersion B integerBase B.contains_integerBase hIopen.2) hr
   -- the charts: base changes of `ρ` to the representing objects of the `Hilb^P`, `P ∈ S`
   let V : S → BigFppfOver B integerBase B.contains_integerBase := fun P =>
-    U ⨯ C1590Private.hilbertQuotSite B n P.1
-  let eV : ∀ P : S, yoneda.obj (V P) ≅ (C1590Private.hilbertModelSubfunctor n U P.1).toFunctor :=
-    fun P => hilbertModelSubfunctorReprIso n P.1
+    U ⨯ C1590Private.hilbertQuotSite B n P.val
+  let eV : ∀ P : S, yoneda.obj (V P) ≅ (C1590Private.hilbertModelSubfunctor n U P.val).toFunctor :=
+    fun P => hilbertModelSubfunctorReprIso n P.val
   let a : ∀ P : S, yoneda.obj (V P) ⟶ (C1590Private.projectiveSpaceHilbertModel n U).presheaf :=
-    fun P => (eV P).hom ≫ (C1590Private.hilbertModelSubfunctor n U P.1).ι
+    fun P => (eV P).hom ≫ (C1590Private.hilbertModelSubfunctor n U P.val).ι
   let W : S → BigFppfOver B integerBase B.contains_integerBase := fun P => hρ.1.pullback (a P)
   let fW : ∀ P : S, yoneda.obj (W P) ⟶ I.toFunctor := fun P => hρ.1.fst (a P)
   have hWqc : ∀ P : S, IsQuasiCompactSpace B integerBase B.contains_integerBase
       (yoneda.obj (W P)) := fun P => by
-    have := isNoetherian_hilbertQuotSite_prod n hUn P.1
+    have := isNoetherian_hilbertQuotSite_prod n hUn P.val
     have himm : AlgebraicGeometry.IsImmersion ((𝒯).map (hρ.1.snd (a P))) :=
       hρ.2 (a P) _ _ (hρ.1.isPullback (a P))
     exact isQuasiCompactSpace_yoneda_of_compactSpace B integerBase B.contains_integerBase (W P)
@@ -239,22 +239,21 @@ theorem isQuasiCompact_isomSubfunctor_of_hilbertBound
     intro y
     obtain ⟨p, rfl⟩ := Quot.exists_rep y
     obtain ⟨P, hP, hmem⟩ := hS p
-    let b : FieldValuedPoint B integerBase B.contains_integerBase (yoneda.obj (V ⟨P, hP⟩)) :=
-      { carrier := p.carrier
-        contained := p.contained
-        toBase := p.toBase
-        value := (eV ⟨P, hP⟩).inv.app _ ⟨_, hmem⟩ }
+    lift P to S using hP
+    -- `p` read as a point of the subfunctor `Hilb^P`, carried to `V P` by `eV P`; working with
+    -- points and `pointsMap` keeps every comparison syntactic
+    have ha : (eV P).inv ≫ a P = (C1590Private.hilbertModelSubfunctor n U P).ι :=
+      Iso.inv_hom_id_assoc _ _
     obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B integerBase B.contains_integerBase
-      (hρ.1.isPullback (a ⟨P, hP⟩)) (p.class B integerBase B.contains_integerBase _)
-      (b.class B integerBase B.contains_integerBase _) (by
-        have key : (a ⟨P, hP⟩).app _ b.value = ρ.app _ p.value :=
-          congrArg ((C1590Private.hilbertModelSubfunctor n U P).ι.app _)
-            (Iso.inv_hom_id_app_apply (eV ⟨P, hP⟩) _ _)
-        rw [pointsMap_class, pointsMap_class]
-        congr 1
-        exact (congrArg (fun v => (⟨p.carrier, p.contained, p.toBase, v⟩ :
-          FieldValuedPoint B integerBase B.contains_integerBase _)) key).symm)
-    exact ⟨⟨P, hP⟩, w, hw⟩
+      (hρ.1.isPullback (a P)) (p.class B integerBase B.contains_integerBase _)
+      (pointsMap B integerBase B.contains_integerBase _ (eV P).inv
+        (FieldValuedPoint.class B integerBase B.contains_integerBase
+          (C1590Private.hilbertModelSubfunctor n U P).toFunctor
+          ⟨p.carrier, p.contained, p.toBase, ⟨_, hmem⟩⟩))
+      (by
+        rw [← pointsMap_comp_apply, pointsMap_class, pointsMap_class, ha]
+        congr 1)
+    exact ⟨P, w, hw⟩
   have hIqc := isQuasiCompactSpace_of_finite_jointly_surjective B integerBase
     B.contains_integerBase (fun P => isAlgebraicSpace_yoneda B integerBase B.contains_integerBase
       (W P)) hIopen.1 fW hsurj hWqc

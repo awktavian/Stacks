@@ -171,23 +171,23 @@ def restrictRepresentsIso (C : AffineChart S) (V : S.X.affineOpens)
           (ComplexShape.up ℤ)).obj E) ≅
       DerivedCategory.Q.obj
         (((tilde.functor Γ(S.X, C.U) ⋙
-          Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj C.complex.toCochainComplex)) :
     DerivedCategory.Q.obj
         (((Scheme.Modules.restrictFunctor (V : S.X.Opens).ι).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj E) ≅
       DerivedCategory.Q.obj
         (((tilde.functor Γ(S.X, (V : S.X.Opens)) ⋙
-          Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj
           (C.complex.baseChange
             (S.X.presheaf.map (homOfLE hle).op).hom).toCochainComplex) := by
-  have hV : IsAffineOpen (V : S.X.Opens) := V.2
+  have hV : IsAffineOpen (V : S.X.Opens) := V.property
   have hsq : hV.isoSpec.hom ≫ Spec.map (S.X.presheaf.map (homOfLE hle).op) =
-      S.X.homOfLE hle ≫ C.U.2.isoSpec.hom :=
+      S.X.homOfLE hle ≫ C.U.property.isoSpec.hom :=
     Scheme.Opens.toSpecΓ_SpecMap_presheaf_map _ _ hle
   have hoi : IsOpenImmersion (Spec.map (S.X.presheaf.map (homOfLE hle).op)) :=
-    isOpenImmersion_SpecMap_presheaf_map C.U.2 hV hle
+    isOpenImmersion_SpecMap_presheaf_map C.U.property hV hle
   -- restriction to `V` factors through restriction to the chart
   have a₁ : (((Scheme.Modules.restrictFunctor (V : S.X.Opens).ι).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj E) ≅
@@ -201,21 +201,21 @@ def restrictRepresentsIso (C : AffineChart S) (V : S.X.affineOpens)
       (ComplexShape.up ℤ)).app E).symm
   -- the chart's tilde complex, with the two functors applied one at a time
   have a₂ : (((tilde.functor Γ(S.X, C.U) ⋙
-          Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj C.complex.toCochainComplex) ≅
-      ((Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
+      ((Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((tilde.functor Γ(S.X, C.U)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj C.complex.toCochainComplex) :=
     ((Functor.mapHomologicalComplexCompIso
       (Iso.refl (tilde.functor Γ(S.X, C.U) ⋙
-        Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom))
+        Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom))
       (ComplexShape.up ℤ)).app C.complex.toCochainComplex).symm
   -- restricting along `U ≅ Spec A` and then to `V` is restricting along `Spec (A ⟶ B)`
   have a₃ : ∀ Y : CochainComplex (OXMod.{u, u} (Spec Γ(S.X, C.U)).toRingedSpace) ℤ,
       ((Scheme.Modules.restrictFunctor (S.X.homOfLE hle)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj
-        (((Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
+        (((Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj Y) ≅
       ((Scheme.Modules.restrictFunctor hV.isoSpec.hom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj
@@ -223,7 +223,7 @@ def restrictRepresentsIso (C : AffineChart S) (V : S.X.affineOpens)
           (Spec.map (S.X.presheaf.map (homOfLE hle).op))).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj Y) := fun Y =>
     (Functor.mapHomologicalComplexCompIso
-        ((Scheme.Modules.restrictFunctorComp (S.X.homOfLE hle) C.U.2.isoSpec.hom).symm ≪≫
+        ((Scheme.Modules.restrictFunctorComp (S.X.homOfLE hle) C.U.property.isoSpec.hom).symm ≪≫
           Scheme.Modules.restrictFunctorCongr hsq.symm ≪≫
           Scheme.Modules.restrictFunctorComp hV.isoSpec.hom
             (Spec.map (S.X.presheaf.map (homOfLE hle).op)))
@@ -292,7 +292,7 @@ def restrict (C : AffineChart S) (V : S.X.affineOpens)
     (hle : (V : S.X.Opens) ≤ (C.U : S.X.Opens)) : AffineChart S where
   U := V
   f := (S.X.presheaf.map (homOfLE hle).op) C.f
-  regular := IsAffineOpen.isRegular_presheaf_map_of_le C.U.2 V.2 hle C.regular
+  regular := IsAffineOpen.isRegular_presheaf_map_of_le C.U.property V.property hle C.regular
   divisor_ideal := by
     rw [← S.D.map_ideal hle, C.divisor_ideal, Ideal.map_span, Set.image_singleton]
     rfl

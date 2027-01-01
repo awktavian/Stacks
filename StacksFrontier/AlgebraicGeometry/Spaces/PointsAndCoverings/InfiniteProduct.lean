@@ -144,9 +144,9 @@ indexed by `(n, m)` it is the morphism to the pullback with components `coordina
 noncomputable def relationComponentMap : (i : RelationIndex) →
     relationComponent k i ⟶ pullback (structureMap k) (structureMap k)
   | .inl _ => pullback.diagonal (structureMap k)
-  | .inr p => pullback.lift (coordinate k p.1.1) (coordinate k p.1.2)
-      ((coordinate_comp_structureMap k p.1.1).trans
-        (coordinate_comp_structureMap k p.1.2).symm)
+  | .inr p => pullback.lift (coordinate k p.val.1) (coordinate k p.val.2)
+      ((coordinate_comp_structureMap k p.val.1).trans
+        (coordinate_comp_structureMap k p.val.2).symm)
 
 /-- The morphism from the relation scheme to `U ×_S U`. -/
 @[implicit_reducible]

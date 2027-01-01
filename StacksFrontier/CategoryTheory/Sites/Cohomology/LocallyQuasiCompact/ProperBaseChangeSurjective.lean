@@ -97,12 +97,12 @@ variable (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
 
 /-- The open subobject of `Z` cut out by an open subset of `Z.left`. -/
 abbrev opensOver {T : S.category} (Z : Over T) (V : Opens Z.left.obj) : Over T :=
-  Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom)
+  Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom)
 
 /-- The inclusion of an open subobject of `Z` into `Z`. -/
 abbrev opensOverι {T : S.category} (Z : Over T) (V : Opens Z.left.obj) :
     opensOver S Z V ⟶ Z :=
-  Over.homMk (((S.opensToSlice Z.left).1.obj V).hom)
+  Over.homMk (((S.opensToSlice Z.left).val.obj V).hom)
 
 /-- The preimage in `Z.left` of an open subset of `T`. -/
 abbrev preimageOpens {T : S.category} (Z : Over T) (M : Opens T.obj) : Opens Z.left.obj :=
@@ -123,7 +123,7 @@ theorem opensOver_hom_apply {T : S.category} (Z : Over T) (V : Opens Z.left.obj)
     (e : (opensOver S Z V).left.obj) :
     ((opensOver S Z V).hom : (opensOver S Z V).left.obj → T.obj) e =
       (Z.hom : Z.left.obj → T.obj)
-        ((((S.opensToSlice Z.left).1.obj V).hom : _ → Z.left.obj) e) := rfl
+        ((((S.opensToSlice Z.left).val.obj V).hom : _ → Z.left.obj) e) := rfl
 
 variable {X Y : S.category} (f : X ⟶ Y)
 
@@ -152,7 +152,7 @@ def IsTubeSection (F : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 
       (Limits.pullback.fst Z.hom f : _ → _) ((κ.left : E.left.obj → _) e) ∈ V) →
     (∀ e : E.left.obj,
       (Limits.pullback.snd Z.hom f : _ → _) ((κ.left : E.left.obj → _) e) ∈ W) →
-    ∀ μ : E ⟶ (S.opensToSlice X).1.obj W,
+    ∀ μ : E ⟶ (S.opensToSlice X).val.obj W,
       ((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.map κ.op c =
         ((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.map μ.op
           ((comparisonSectionsIso.{u, w, max (u + 1) v} S X F W).hom t)
@@ -172,12 +172,12 @@ localization of the section along `μ` followed by the inclusion of `W'` into `W
 private theorem comparison_map_sectionsIso_hom_restrict
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 1) v)))
     {W W' : Opens X.obj} (h : W' ≤ W) (t : F.obj.obj (op W)) {E : Over X}
-    (μ : E ⟶ (S.opensToSlice X).1.obj W') :
+    (μ : E ⟶ (S.opensToSlice X).val.obj W') :
     ((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.map μ.op
         ((comparisonSectionsIso.{u, w, max (u + 1) v} S X F W').hom
           (F.obj.map (homOfLE h).op t)) =
       ((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.map
-        (μ ≫ (S.opensToSlice X).1.map (homOfLE h)).op
+        (μ ≫ (S.opensToSlice X).val.map (homOfLE h)).op
         ((comparisonSectionsIso.{u, w, max (u + 1) v} S X F W).hom t) := by
   rw [← presheaf_map_op_comp_apply, comparisonSectionsIso_hom_naturality.{u, w, v} S X F h]
 
@@ -214,7 +214,7 @@ theorem exists_tube_section
   obtain ⟨θ, hθ⟩ := exists_over_hom_opensToSlice_factor S κ N hκN
   rw [← hθ, ← presheaf_map_op_comp_apply, heq, presheaf_map_op_comp_apply,
     over_hom_opensToSlice_ext S (θ ≫ cm)
-      (μ ≫ (S.opensToSlice X).1.map (homOfLE (inf_le_left : W₂ ⊓ W' ≤ W₂))), hb,
+      (μ ≫ (S.opensToSlice X).val.map (homOfLE (inf_le_left : W₂ ⊓ W' ≤ W₂))), hb,
     comparison_map_sectionsIso_hom_restrict S F inf_le_left]
 
 /-- **Two tube sections of the same `c` agree near every point of the fibre they share.** The
@@ -244,17 +244,17 @@ theorem exists_opens_tube_section_eq
         ((W₁ ⊓ W₂).isOpen.preimage (by fun_prop))⟩
   have hξT : ξ ∈ T := ⟨hξ1 ▸ ⟨hz₁, hz₂⟩, hξ2 ▸ ⟨hx₁, hx₂⟩⟩
   have hTmem : ∀ e : (opensOver S ((Over.pullback f).obj Z) T).left.obj,
-      ((((S.opensToSlice ((Over.pullback f).obj Z).left).1.obj T).hom) :
+      ((((S.opensToSlice ((Over.pullback f).obj Z).left).val.obj T).hom) :
         _ → ((Over.pullback f).obj Z).left.obj) e ∈ T :=
     opensToSlice_hom_mem S T
   obtain ⟨μ⟩ := nonempty_over_hom_opensToSlice S
     (opensOver S ((Over.pullback f).obj Z) T) (W₁ ⊓ W₂) (fun e => (hTmem e).2)
   have key₁ := h₁ _ (opensOverι S ((Over.pullback f).obj Z) T)
     (fun e => (hTmem e).1.1) (fun e => (hTmem e).2.1)
-    (μ ≫ (S.opensToSlice X).1.map (homOfLE (inf_le_left : W₁ ⊓ W₂ ≤ W₁)))
+    (μ ≫ (S.opensToSlice X).val.map (homOfLE (inf_le_left : W₁ ⊓ W₂ ≤ W₁)))
   have key₂ := h₂ _ (opensOverι S ((Over.pullback f).obj Z) T)
     (fun e => (hTmem e).1.2) (fun e => (hTmem e).2.2)
-    (μ ≫ (S.opensToSlice X).1.map (homOfLE (inf_le_right : W₁ ⊓ W₂ ≤ W₂)))
+    (μ ≫ (S.opensToSlice X).val.map (homOfLE (inf_le_right : W₁ ⊓ W₂ ≤ W₂)))
   have hps : ((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.map μ.op
         ((comparisonSectionsIso.{u, w, max (u + 1) v} S X F (W₁ ⊓ W₂)).hom
           (F.obj.map (homOfLE (inf_le_left : W₁ ⊓ W₂ ≤ W₁)).op t₁)) =
@@ -280,7 +280,7 @@ theorem exists_opens_tube_section_eq
 over the fibre product: the two are related by `zariskiOpenPullbackIso`. -/
 theorem properBaseChangeSectionsIso_hom_map
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 1) v)))
-    {P : Over Y} {W : Opens Y.obj} (d : P ⟶ (S.opensToSlice Y).1.obj W)
+    {P : Over Y} {W : Opens Y.obj} (d : P ⟶ (S.opensToSlice Y).val.obj W)
     (r : F.obj.obj (op ((Opens.map
       ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj W))) :
     (properBaseChangeSheaf.{u, w, v} S f F).obj.map d.op
@@ -323,7 +323,7 @@ theorem IsTubeSection.map_eq_of_restrict_eq
     (hκV : ∀ e : E.left.obj,
       (Limits.pullback.fst Z.hom f : _ → _) ((κ.left : E.left.obj → _) e) ∈ Vi)
     (hκM : ∀ e : E.left.obj, (E.hom : E.left.obj → X.obj) e ∈ M)
-    (lam : E ⟶ (S.opensToSlice X).1.obj ((Opens.map
+    (lam : E ⟶ (S.opensToSlice X).val.obj ((Opens.map
       ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj W₀)) :
     ((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.map κ.op c =
       ((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.map lam.op
@@ -337,10 +337,10 @@ theorem IsTubeSection.map_eq_of_restrict_eq
       congrArg (fun k : E.left ⟶ X => (k : E.left.obj → X.obj) e) (Over.w κ)
     rw [hw]
     exact hMWi (hκM e)
-  rw [htube E κ hκV hsnd (μ ≫ (S.opensToSlice X).1.map (homOfLE hMWi)),
+  rw [htube E κ hκV hsnd (μ ≫ (S.opensToSlice X).val.map (homOfLE hMWi)),
     ← comparison_map_sectionsIso_hom_restrict S F hMWi, ← hr,
     comparison_map_sectionsIso_hom_restrict S F hMg,
-    over_hom_opensToSlice_ext S (μ ≫ (S.opensToSlice X).1.map (homOfLE hMg)) lam]
+    over_hom_opensToSlice_ext S (μ ≫ (S.opensToSlice X).val.map (homOfLE hMg)) lam]
 
 /-- **The comparison of a section of `F` over `g^{-1}W₀` with a section of `π_X^{-1}F`, from
 local tube data.** If every point of `P ×_Y X` has an open neighbourhood in `X` on which `r`
@@ -359,7 +359,7 @@ theorem properBaseChange_map_eq_of_tube_cover
     {W₀ : Opens Y.obj}
     (r : F.obj.obj (op ((Opens.map
       ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj W₀)))
-    (lam : (Over.pullback f).obj P ⟶ (S.opensToSlice X).1.obj ((Opens.map
+    (lam : (Over.pullback f).obj P ⟶ (S.opensToSlice X).val.obj ((Opens.map
       ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj W₀))
     (hloc : ∀ ρ : ((Over.pullback f).obj P).left.obj,
       ∃ (M : Opens X.obj) (_ : (((Over.pullback f).obj P).hom :
@@ -430,7 +430,7 @@ theorem exists_opens_glued_tube_section
       ∀ i : {x : X.obj //
         (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) x =
           (Z.hom : Z.left.obj → Y.obj) z},
-        ∃ (M : Opens X.obj) (_ : i.1 ∈ M) (Wi : Opens X.obj) (ti : F.obj.obj (op Wi))
+        ∃ (M : Opens X.obj) (_ : i.val ∈ M) (Wi : Opens X.obj) (ti : F.obj.obj (op Wi))
           (_ : IsTubeSection.{u, w, v} S f F (Z := Z) c V Wi ti) (hMWi : M ≤ Wi)
           (hMg : M ≤ (Opens.map
             ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj W₀),
@@ -439,7 +439,7 @@ theorem exists_opens_glued_tube_section
   choose Vt Wt hzVt hxWt tt htt using fun i : {x : X.obj //
       (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) x =
         (Z.hom : Z.left.obj → Y.obj) z} =>
-    exists_tube_section.{u, w, v} S f F (Z := Z) c z i.1 i.2.symm
+    exists_tube_section.{u, w, v} S f F (Z := Z) c z i.val i.property.symm
   have hK : IsCompact
       ((((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ⁻¹'
         {(Z.hom : Z.left.obj → Y.obj) z}) :=
@@ -456,18 +456,19 @@ theorem exists_opens_glued_tube_section
     hp.isClosedMap F hK ⊤ trivial
     (fun i : {i : {x : X.obj //
       (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) x =
-        (Z.hom : Z.left.obj → Y.obj) z} // i ∈ tfin} => Wt i.1) (fun i => tt i.1)
+        (Z.hom : Z.left.obj → Y.obj) z} // i ∈ tfin} => Wt i.val) (fun i => tt i.val)
     (fun x hx => by
       obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.1 (htfin hx)
       exact ⟨⟨i, hi⟩, hxi⟩)
     (fun i j x hx hxi hxj => by
       obtain ⟨M, hxM, g₁, g₂, heq⟩ :=
         exists_opens_tube_section_eq.{u, w, v} S f F (Z := Z) c hx.symm
-          (htt i.1) (htt j.1) (hzVt i.1) (hzVt j.1) hxi hxj
+          (htt i.val) (htt j.val) (hzVt i.val) (hzVt j.val) hxi hxj
       exact ⟨M, hxM, homOfLE g₁, homOfLE g₂, heq⟩)
   refine ⟨Vsharp, Set.mem_biInter fun i _ => hzVt i, W₀, hyW₀, r, fun i => ?_⟩
-  obtain ⟨j, M, hxM, iM₀, iMj, heq⟩ := hr i.1 i.2
-  refine ⟨M, hxM, Wt j.1, tt j.1, (htt j.1).mono_left S f (hVsharpLe j.1 j.2), iMj.le, iM₀.le, ?_⟩
+  obtain ⟨j, M, hxM, iM₀, iMj, heq⟩ := hr i.val i.property
+  refine ⟨M, hxM, Wt j.val, tt j.val, (htt j.val).mono_left S f (hVsharpLe j.val j.property),
+      iMj.le, iM₀.le, ?_⟩
   rwa [Subsingleton.elim (homOfLE iM₀.le) iM₀, Subsingleton.elim (homOfLE iMj.le) iMj]
 
 /-- **Local surjectivity of the counit at `f_{Zar,*}π_X^{-1}F`.** For a proper `g`, every section
@@ -601,15 +602,17 @@ on the `Y`-side counit is discharged by `isIso_properBaseChangeCounit`, which is
 change for sheaves of sets, Stacks 0D90, in the form the Zariski comparison needs. -/
 @[stacks 0DCU "proper_direct_image"]
 def properDirectImageComparisonIsoOfProperMap
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
     TopCat.Sheaf.pushforward (Type (max (u + 1) v))
         ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) ⋙
       S.comparisonInverseImage.{u, w, max (u + 1) v} Y ≅
     S.comparisonInverseImage.{u, w, max (u + 1) v} X ⋙
       (zariskiSliceMorphism.{u, w, max (u + 1) v} S f).pushforward :=
   properDirectImageComparisonIso.{u, w, max (u + 1) v} S f
-    (fun F => isIso_properBaseChangeCounit.{u, w, v} S f (isProperMap_site S f hf) F)
+    (fun F => isIso_properBaseChangeCounit.{u, w, v} S f hf.2 F)
 
 end Stacks.Topology.LocallyQuasiCompactZariskiSituation
 

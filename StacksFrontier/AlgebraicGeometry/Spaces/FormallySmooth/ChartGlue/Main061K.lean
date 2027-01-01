@@ -145,10 +145,10 @@ theorem exists_isLift_of_chart (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebrai
   have : IsScalarTower (ringOf B S hS T') (ringE B S hS (E := T)) (ringE B S hS (E := Wa)) :=
     IsScalarTower.of_algebraMap_eq fun r ↦ (hW.commutes r).symm
   have : Algebra.Etale (ringE B S hS (E := T)) (ringE B S hS (E := Wa)) := by
-    show RingHom.Etale ((BigFppfOver.toScheme B S hS).map wa).appTop.hom
+    change RingHom.Etale ((BigFppfOver.toScheme B S hS).map wa).appTop.hom
     exact (HasRingHomProperty.iff_of_isAffine (P := @Etale)).mp hwaEt
   have : Module.FaithfullyFlat (ringE B S hS (E := T)) (ringE B S hS (E := Wa)) := by
-    show RingHom.FaithfullyFlat ((BigFppfOver.toScheme B S hS).map wa).appTop.hom
+    change RingHom.FaithfullyFlat ((BigFppfOver.toScheme B S hS).map wa).appTop.hom
     have := hwaEt
     exact (AlgebraicGeometry.Flat.flat_and_surjective_iff_faithfullyFlat_of_isAffine _).mp
       ⟨inferInstance, ⟨hwaSurj⟩⟩
@@ -210,7 +210,7 @@ theorem exists_isLift_of_chart (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebrai
       (Stacks.ChartGlue.Concrete.Bb (ringOf B S hS T') (ringE B S hS (E := T)) C)) =
       (algFunctor B S hS T' P hPs f y).map K.ι' x₀ := by
     apply Subtype.ext
-    show X.map (specMap B S hS T' (contains_specRingE B S hS) hBb fr).op
+    change X.map (specMap B S hS T' (contains_specRingE B S hS) hBb fr).op
         (X.map (specIso B S hS T' (eZ ≫ UZsnd B S hS T' f y a _)).hom.op
           (aPt (a := a) (eZ ≫ UZfst B S hS T' f y a _))) =
       X.map (specMap B S hS T' (contains_specRingE B S hS) hBb ι'').op
@@ -241,7 +241,7 @@ theorem exists_isLift_of_chart (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebrai
         ringE B S hS (E := T) ⊗[ringOf B S hS T'] C).FinitePresentation :=
       RingHom.finitePresentation_algebraMap.2 inferInstance
     exact eq_of_map_specMap_eq B S hS T' (contains_specRingE B S hS) hBb ι'' hX.isSheaf hff hfp
-      y₁.1 y₂.1 (congrArg Subtype.val h)
+      y₁.val y₂.val (congrArg Subtype.val h)
   have hCc : B.Contains (Spec (CommRingCat.of C)) := contains_spec_of_mk_lt B (hC.trans_lt hκlt)
   have hCC : B.Contains (Spec (CommRingCat.of (C ⊗[ringOf B S hS T'] C))) :=
     contains_spec_of_mk_lt B ((Stacks.ChartGlue.Assembly.mk_B₂ hκ C hC).trans_lt hκlt)
@@ -255,18 +255,18 @@ theorem exists_isLift_of_chart (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebrai
         ∃ z₀, (algFunctor B S hS T' P hPs f y).map K.ι z₀ = z := by
     intro z hz
     obtain ⟨z₀, hz₀⟩ := exists_of_map_specMap_eq B S hS T' (contains_specRingOf B S hS T') hCc hCC
-      hX.isSheaf hffC hfpC z.1 (congrArg Subtype.val hz)
+      hX.isSheaf hffC hfpC z.val (congrArg Subtype.val hz)
     have hcompat : f.app _ z₀ =
         Y.map (specToT B S hS T' _ (contains_specRingOf B S hS T')).op y := by
       refine eq_of_map_specMap_eq B S hS T' (contains_specRingOf B S hS T') hCc
         (Algebra.ofId _ C) hY.isSheaf hffC hfpC _ _ ?_
-      rw [← f.naturality_apply, hz₀, z.2, ← Functor.map_comp_apply, ← op_comp,
+      rw [← f.naturality_apply, hz₀, z.property, ← Functor.map_comp_apply, ← op_comp,
         specMap_specToT]
     exact ⟨⟨z₀, hcompat⟩, Subtype.ext hz₀⟩
   obtain ⟨z, hz⟩ := Stacks.ChartGlue.Assembly.exists_lift hκ hP Φ (ringE B S hS (E := T)) C hA' hC
     hR x₀ hū u' hu' hglue hsep
   have hz' : X.map (specMap B S hS T' (contains_specRingOf B S hS T') (contains_specRingE B S hS)
-      (Algebra.ofId _ (ringE B S hS (E := T)))).op z.1 = X.map (specIso B S hS T' i).hom.op x :=
+      (Algebra.ofId _ (ringE B S hS (E := T)))).op z.val = X.map (specIso B S hS T' i).hom.op x :=
     congrArg Subtype.val hz
   have hmor : i ≫ (specSelfIso B S hS T').inv = (specIso B S hS T' i).inv ≫
       specMap B S hS T' (contains_specRingOf B S hS T') (contains_specRingE B S hS)
@@ -274,11 +274,11 @@ theorem exists_isLift_of_chart (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebrai
     apply eq_of_specObj_self
     rw [Category.assoc, ← specSelfIso_hom, Iso.inv_hom_id, Category.comp_id, Category.assoc,
       specSelfIso_hom, specMap_specToT, ← specIso_hom_comp B S hS T' i, Iso.inv_hom_id_assoc]
-  refine ⟨X.map (specSelfIso B S hS T').inv.op z.1, ?_, ?_⟩
+  refine ⟨X.map (specSelfIso B S hS T').inv.op z.val, ?_, ?_⟩
   · rw [← Functor.map_comp_apply, ← op_comp, hmor, op_comp, Functor.map_comp_apply,
       hz', ← Functor.map_comp_apply, ← op_comp, Iso.inv_hom_id, op_id,
       Functor.map_id_apply]
-  · have h2 : f.app _ z.1 = Y.map (specSelfIso B S hS T').hom.op y := z.2
+  · have h2 : f.app _ z.val = Y.map (specSelfIso B S hS T').hom.op y := z.property
     rw [f.naturality_apply, h2, ← Functor.map_comp_apply, ← op_comp, Iso.inv_hom_id,
       op_id, Functor.map_id_apply]
 
@@ -306,7 +306,8 @@ theorem formallySmooth_of_surjectiveEtaleChart_of_formallySmoothScheme
   exists_isLift_of_chart hX hY a ha haSurj
     (formallySmooth_chart_comp_of_formallySmoothScheme B S hS hb hsq hψ) hT hT' i hi x y hxy
 
-/-- For a morphism `f : X ⟶ Y` of algebraic spaces over `S`, the following are equivalent:
+/-- **Stacks 061K.** For a morphism `f : X ⟶ Y` of algebraic spaces over `S`, the following are
+equivalent:
 1. `f` is formally smooth;
 2. for every commuting square of étale scheme charts `a : U ⟶ X`, `b : V ⟶ Y`, `ψ : U ⟶ V`, the
    morphism of schemes `ψ` is formally smooth;

@@ -68,14 +68,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The transport along `r ≫ p ≫ ι = (r ≫ p) ≫ ι` is the identity. -/
 theorem pullbackTransport_assoc_eq_id {W : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) (r : W ⟶ Y) (p : Y ⟶ U) (ι : U ⟶ X)
+    (M : Modules.{u, u} B S hS X.obj X.property) (r : W ⟶ Y) (p : Y ⟶ U) (ι : U ⟶ X)
     (h : r ≫ p ≫ ι = (r ≫ p) ≫ ι) :
     pullbackTransport M h = 𝟙 _ :=
   (rfl : pullbackTransport M (rfl : r ≫ p ≫ ι = r ≫ p ≫ ι) = 𝟙 _)
 
 /-- The associativity coherence of Stacks 03LU, with the inner comparison inverted. -/
 theorem modulePullback_map_inv_comp_modulePullbackCompIso_hom_app {W : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) (r : W ⟶ Y) (p : Y ⟶ U) (ι : U ⟶ X) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (r : W ⟶ Y) (p : Y ⟶ U) (ι : U ⟶ X) :
     (modulePullback B S hS r).map ((modulePullbackCompIso B S hS p ι).inv.app M) ≫
         (modulePullbackCompIso B S hS r p).hom.app ((modulePullback B S hS ι).obj M) =
       (modulePullbackCompIso B S hS r (p ≫ ι)).hom.app M ≫
@@ -88,7 +88,8 @@ theorem modulePullback_map_inv_comp_modulePullbackCompIso_hom_app {W : Algebraic
 
 /-- The associativity coherence of Stacks 03LU along `r ≫ p = p'`, with transports. -/
 theorem modulePullback_map_inv_comp_modulePullbackCompIso_hom_app_comp_pullbackTransport
-    {W : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2) (r : W ⟶ Y) (p : Y ⟶ U)
+    {W : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property) (r : W ⟶
+        Y) (p : Y ⟶ U)
     {p' : W ⟶ U} (ι : U ⟶ X) (hp : r ≫ p = p') (hrq : r ≫ p ≫ ι = p' ≫ ι) :
     (modulePullback B S hS r).map ((modulePullbackCompIso B S hS p ι).inv.app M) ≫
         (modulePullbackCompIso B S hS r p).hom.app ((modulePullback B S hS ι).obj M) ≫
@@ -102,7 +103,7 @@ theorem modulePullback_map_inv_comp_modulePullbackCompIso_hom_app_comp_pullbackT
 
 /-- The comparison `r^*q^* ≅ (r ≫ q)^*` of Stacks 03LU transported along `q = q₂`. -/
 theorem modulePullbackCompIso_hom_app_comp_pullbackTransport {W : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) (r : W ⟶ Y) {q q₂ : Y ⟶ X} (hq : q = q₂)
+    (M : Modules.{u, u} B S hS X.obj X.property) (r : W ⟶ Y) {q q₂ : Y ⟶ X} (hq : q = q₂)
     (h : r ≫ q = r ≫ q₂) :
     (modulePullbackCompIso B S hS r q).hom.app M ≫ pullbackTransport M h =
       (modulePullback B S hS r).map (pullbackTransport M hq) ≫
@@ -112,7 +113,7 @@ theorem modulePullbackCompIso_hom_app_comp_pullbackTransport {W : AlgebraicSpace
 
 /-- The core of `AlgebraicGeometry.Space.modulePullback_map_trans_hom_comp_eq_of_square`. -/
 theorem modulePullback_map_pullbackTransport_comp_eq {W : AlgebraicSpaces B S hS} (ι : U ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) (r : W ⟶ Y) {q : Y ⟶ X} {q' : W ⟶ X}
+    (M : Modules.{u, u} B S hS X.obj X.property) (r : W ⟶ Y) {q : Y ⟶ X} {q' : W ⟶ X}
     (hrq : r ≫ q = q') (p : Y ⟶ U) (p' : W ⟶ U) (hp : r ≫ p = p') (hq : q = p ≫ ι)
     (hq' : q' = p' ≫ ι) :
     (modulePullback B S hS r).map (pullbackTransport M hq) ≫
@@ -137,8 +138,8 @@ for `ι : U ⟶ X`, points `p : Y ⟶ U`, `p' : Z ⟶ U` with `r ≫ p = p'`, an
 the composites are variables `a, b, i` (and `a', b', i'`) with their values as equations, so
 that the lemma applies to any spelling of them. -/
 theorem modulePullback_map_comp_comp_eq_of_square (ι : U ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) (r : Z ⟶ Y) {q : Y ⟶ X} {q' : Z ⟶ X}
-    {E : Modules.{u, u} B S hS Y.1 Y.2} {E' : Modules.{u, u} B S hS Z.1 Z.2}
+    (M : Modules.{u, u} B S hS X.obj X.property) (r : Z ⟶ Y) {q : Y ⟶ X} {q' : Z ⟶ X}
+    {E : Modules.{u, u} B S hS Y.obj Y.property} {E' : Modules.{u, u} B S hS Z.obj Z.property}
     (t : (modulePullback B S hS q).obj M ≅ E) (t' : (modulePullback B S hS q').obj M ≅ E')
     (c : (modulePullback B S hS r).obj E ⟶ E') (hrq : r ≫ q = q')
     (hN : (modulePullback B S hS r).map t.hom ≫ c =
@@ -168,8 +169,9 @@ theorem modulePullback_map_comp_comp_eq_of_square (ι : U ⟶ X)
   rw [core, Iso.hom_inv_id_assoc]
 
 /-- The value of the composite `E ≅ q^*M ≅ (p ≫ ι)^*M ≅ p^*(ι^*M)`. -/
-theorem trans_eqToIso_trans_symm_hom (ι : U ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2)
-    {q : Y ⟶ X} {E : Modules.{u, u} B S hS Y.1 Y.2} (t : (modulePullback B S hS q).obj M ≅ E)
+theorem trans_eqToIso_trans_symm_hom (ι : U ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property)
+    {q : Y ⟶ X} {E : Modules.{u, u} B S hS Y.obj Y.property} (t : (modulePullback B S hS
+        q).obj M ≅ E)
     (p : Y ⟶ U) (hq : q = p ≫ ι) :
     (t.symm ≪≫ eqToIso (congrArg (fun k => (modulePullback B S hS k).obj M) hq) ≪≫
         ((modulePullbackCompIso B S hS p ι).app M).symm).hom =
@@ -181,8 +183,8 @@ theorem trans_eqToIso_trans_symm_hom (ι : U ⟶ X) (M : Modules.{u, u} B S hS X
 as the isomorphisms `E ≅ q^*M ≅ (p ≫ ι)^*M ≅ p^*(ι^*M)`, through variables `x`, `x'` equal to
 them. -/
 theorem modulePullback_map_eq_of_square (ι : U ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) (r : Z ⟶ Y) {q : Y ⟶ X} {q' : Z ⟶ X}
-    {E : Modules.{u, u} B S hS Y.1 Y.2} {E' : Modules.{u, u} B S hS Z.1 Z.2}
+    (M : Modules.{u, u} B S hS X.obj X.property) (r : Z ⟶ Y) {q : Y ⟶ X} {q' : Z ⟶ X}
+    {E : Modules.{u, u} B S hS Y.obj Y.property} {E' : Modules.{u, u} B S hS Z.obj Z.property}
     (t : (modulePullback B S hS q).obj M ≅ E) (t' : (modulePullback B S hS q').obj M ≅ E')
     (c : (modulePullback B S hS r).obj E ⟶ E') (hrq : r ≫ q = q')
     (hN : (modulePullback B S hS r).map t.hom ≫ c =
@@ -220,8 +222,9 @@ followed by the transports along `f ≫ x = x'`, then `c` and `c'` form a
 `AlgebraicGeometry.Space.PullbackTransportSquare`.  The composites are variables with their values
 as equations. -/
 theorem pullbackTransportSquare_of_squares (f : Z ⟶ Y)
-    (x : Y ⟶ X) (x' : Z ⟶ X) (h : f ≫ x = x') (G H : Modules.{u, u} B S hS X.1 X.2)
-    {A₁ A₂ : Modules.{u, u} B S hS Y.1 Y.2} {A₁' A₂' : Modules.{u, u} B S hS Z.1 Z.2}
+    (x : Y ⟶ X) (x' : Z ⟶ X) (h : f ≫ x = x') (G H : Modules.{u, u} B S hS X.obj X.property)
+    {A₁ A₂ : Modules.{u, u} B S hS Y.obj Y.property}
+    {A₁' A₂' : Modules.{u, u} B S hS Z.obj Z.property}
     (s : (modulePullback B S hS x).obj G ⟶ A₁) (m : A₁ ⟶ A₂)
     (t : A₂ ⟶ (modulePullback B S hS x).obj H)
     (s' : (modulePullback B S hS x').obj G ⟶ A₁') (m' : A₁' ⟶ A₂')
@@ -251,7 +254,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O))
   [hL : Stacks.SheafOfModules.IsInvertible (smallEtaleRingedTopos B S hS X).O.obj
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property L]
-  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1)
+  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj)
 
 /-- **The naturality of `x^*(ℒ^{⊗ n}) ≅ ((x^*ℒ)^{⊗ n})^a` in the scheme point**
 (`AlgebraicGeometry.Space.pointTargetIso_naturality`), with the identification read as one
@@ -272,7 +275,7 @@ theorem pointTargetIso_hom_naturality (n : ℤ) :
 /-- `AlgebraicGeometry.Space.pointTargetIso_hom_naturality` for a scheme point `x'` equal to
 `x ∘ τ` and any morphism `ρ` which is the comparison followed by the transport of
 `((x ∘ τ)^*ℒ)^{⊗ n}` along `x ∘ τ = x'`. -/
-theorem pointTargetIso_hom_naturality_of_eq (x' : yoneda.obj T' ⟶ X.1)
+theorem pointTargetIso_hom_naturality_of_eq (x' : yoneda.obj T' ⟶ X.obj)
     (e : yoneda.map τ ≫ x = x') (n : ℤ)
     (ρ : quasicoherentPullbackObj B S hS τ (pointLaurentPieceQcoh L T x n) ⟶
       pointLaurentPieceQcoh L T' x' n)
@@ -365,7 +368,7 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation.InvertibleTwistingRestri
 section ChartSection
 
 variable {s : RelativeProjSituation.{u, m}}
-  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.1}
+  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.obj}
   (R : s.InvertibleTwistingRestriction f)
 
 /-- **The sections `c_x : T ⟶ T ×_Y Proj_Y(𝒜)` of the scheme points of `U(ψ)` are natural**: for

@@ -242,8 +242,8 @@ instance isFinitePresentation_coprod (M N : SheafOfModules.{w} R)
     ⟨{ I := { U : C // ∃ S : ((M ⨿ N).over U).Presentation, S.IsFinite }
        X := Subtype.val
        coversTop := coversTop_finitePresentation_coprod M N
-       presentation := fun i => i.2.choose },
-     QuasicoherentData.IsFinitePresentation.mk fun i => i.2.choose_spec⟩
+       presentation := fun i => i.property.choose },
+     QuasicoherentData.IsFinitePresentation.mk fun i => i.property.choose_spec⟩
 
 end Locality
 

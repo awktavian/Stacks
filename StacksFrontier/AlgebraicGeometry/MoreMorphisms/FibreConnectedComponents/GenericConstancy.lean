@@ -115,7 +115,7 @@ private theorem finiteConnectedComponents_geometricFiber
   let h := Spec.map (CommRingCat.ofHom (algebraMap (Y.residueField y) K))
   have : CompactSpace (Spec (.of K)) := inferInstance
   have : LocallyOfFiniteType g := by
-    show LocallyOfFiniteType (pullback.snd f (Y.fromSpecResidueField y))
+    change LocallyOfFiniteType (pullback.snd f (Y.fromSpecResidueField y))
     exact AlgebraicGeometry.locallyOfFiniteType_isStableUnderBaseChange.of_isPullback
       (IsPullback.of_hasPullback f (Y.fromSpecResidueField y)) ‹LocallyOfFiniteType f›
   have hlt : LocallyOfFiniteType (pullback.snd g h) :=
@@ -124,7 +124,7 @@ private theorem finiteConnectedComponents_geometricFiber
   let : QuasiCompact g := inferInstance
   let : QuasiCompact (pullback.snd g h) := inferInstance
   have hcompact : CompactSpace (geometricFiber f y K) := by
-    show CompactSpace (Limits.pullback (C := Scheme) g h)
+    change CompactSpace (Limits.pullback (C := Scheme) g h)
     infer_instance
   let : IsLocallyNoetherian (Spec (.of K)) := inferInstance
   have hlocal : IsLocallyNoetherian (geometricFiber f y K) :=
@@ -207,7 +207,7 @@ private lemma geometricallyConnected_closedSubscheme_of_open_range
       (pullback.fst (C := Scheme) p q)).isOpenEmbedding.isEmbedding
   have hI : Topology.IsEmbedding I'.subschemeι := I'.subschemeι.isEmbedding
   have hrange : Set.range uMap = Set.range I'.subschemeι := by
-    show Set.range (pullback.snd (C := Scheme) U.ι
+    change Set.range (pullback.snd (C := Scheme) U.ι
       (pullback.fst (C := Scheme) p q)) =
       Set.range I'.subschemeι.base
     rw [AlgebraicGeometry.IsOpenImmersion.range_pullbackSnd,
@@ -235,7 +235,7 @@ private lemma geometricallyConnected_comap_map_of_isEmbedding
   apply geometricallyConnected_subscheme_of_support_eq k p I ((I.map i).comap i) ?_ hI
   rw [Scheme.IdealSheafData.support_comap, Scheme.IdealSheafData.support_map]
   ext x
-  show x ∈ (I.support : Set A) ↔
+  change x ∈ (I.support : Set A) ↔
     x ∈ i ⁻¹' closure (i '' (I.support : Set A))
   rw [← hi.isInducing.closure_eq_preimage_closure_image]
   simp [I.support.isClosed.closure_eq]
@@ -252,7 +252,7 @@ private lemma geometricallyConnected_subscheme_baseChange_iff
   let b := pullback.snd h g
   let e := comapSubschemeIso f g I
   have hcomm : e.hom ≫ b = a := by
-    show ((I.comapIso i).hom ≫
+    change ((I.comapIso i).hom ≫
       ((pullbackSymmetry i I.subschemeι).hom ≫
         (pullbackRightPullbackFstIso f g I.subschemeι).hom)) ≫ b = a
     calc
@@ -308,7 +308,7 @@ private theorem natCard_connectedComponents_pullback_le_of_cover
       ((I₂.subschemeι ≫ pK).surjective (Classical.choice ‹Nonempty Z›))⟩
     let : ConnectedSpace I₂.subscheme :=
       GeometricallyConnected.connectedSpace_of_subsingleton (I₂.subschemeι ≫ pK)
-    show _root_.IsConnected (↑I₂.support : Set (Limits.pullback (C := Scheme) f g))
+    change _root_.IsConnected (↑I₂.support : Set (Limits.pullback (C := Scheme) f g))
     rw [← Scheme.IdealSheafData.range_subschemeι, ← Set.image_univ]
     exact isConnected_univ.image I₂.subschemeι.base
       I₂.subschemeι.continuous.continuousOn
@@ -316,7 +316,7 @@ private theorem natCard_connectedComponents_pullback_le_of_cover
     intro z
     obtain ⟨i, hi⟩ := hcover (π.base z)
     refine ⟨i, ?_⟩
-    show z ∈ (↑((I i).comap π).support : Set _)
+    change z ∈ (↑((I i).comap π).support : Set _)
     rw [Scheme.IdealSheafData.support_comap]
     exact hi
   exact natCard_connectedComponents_le_of_finite_cover_connected S hconn hcover'
@@ -367,7 +367,7 @@ private lemma mem_connectedComponentSet_mk {α : Type u} [TopologicalSpace α] (
 private lemma mem_of_isGenericPoint_of_nonempty {α : Type*} [TopologicalSpace α] {η : α}
     (hη : IsGenericPoint η Set.univ) (U : Opens α) (hU : Nonempty U) : η ∈ U := by
   obtain ⟨z⟩ := hU
-  exact (hη.mem_open_set_iff U.2).2 ⟨z.1, Set.mem_univ _, z.2⟩
+  exact (hη.mem_open_set_iff U.is_open').2 ⟨z.val, Set.mem_univ _, z.property⟩
 
 private theorem geometricallyConnected_vanishingIdeal_connectedComponent
     {X Y : Scheme.{u}} (f : X ⟶ Y) (η : Y)
@@ -375,7 +375,7 @@ private theorem geometricallyConnected_vanishingIdeal_connectedComponent
     (hgeom : ∀ Z : irreducibleComponents (f.fiber η),
       GeometricallyIrreducible
         ((Scheme.IdealSheafData.vanishingIdeal (X := f.fiber η)
-          ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩).subschemeι ≫
+          ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩).subschemeι ≫
           f.fiberToSpecResidueField η))
     (c : _root_.ConnectedComponents (f.fiber η)) :
     GeometricallyConnected
@@ -484,7 +484,7 @@ private theorem exists_open_fiber_covered_by_genericClosedSubsetClosures
   obtain ⟨i, hi⟩ := hnear y hy x
   refine ⟨i, ?_⟩
   change f.fiberι y x ∈ closure (f.fiberι η '' C i) at hi
-  show f.fiberι y x ∈
+  change f.fiberι y x ∈
     ((Scheme.IdealSheafData.vanishingIdeal ⟨C i, hclosed i⟩).map
       (f.fiberι η)).support
   rw [Scheme.IdealSheafData.support_map]
@@ -497,7 +497,7 @@ private theorem exists_open_fiber_controlled_by_generic_components
     (hgeom : ∀ Z : irreducibleComponents (f.fiber η),
       GeometricallyIrreducible
         ((Scheme.IdealSheafData.vanishingIdeal (X := f.fiber η)
-          ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩).subschemeι ≫
+          ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩).subschemeι ≫
           f.fiberToSpecResidueField η)) :
     ∃ V : Y.Opens, Nonempty V ∧
       ∀ y : Y, y ∈ V →
@@ -529,7 +529,7 @@ private theorem exists_open_fiber_controlled_by_generic_components
     rw [TopologicalSpace.Opens.coe_iInf]
     exact Set.mem_iInter.mpr hηU
   have hηV : η ∈ V := by
-    show η ∈ (Ucover : Set Y) ∩ ((⨅ c, U c : Y.Opens) : Set Y)
+    change η ∈ (Ucover : Set Y) ∩ ((⨅ c, U c : Y.Opens) : Set Y)
     rw [Set.mem_inter_iff]
     exact ⟨hηUcover, hηInf⟩
   refine ⟨V, ⟨⟨η, hηV⟩⟩, ?_⟩
@@ -551,7 +551,7 @@ private theorem natCard_connectedComponents_geometricFiber_generic_eq
     (hgeom : ∀ Z : irreducibleComponents (f.fiber η),
       GeometricallyIrreducible
         ((Scheme.IdealSheafData.vanishingIdeal (X := f.fiber η)
-          ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩).subschemeι ≫
+          ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩).subschemeι ≫
           f.fiberToSpecResidueField η))
     [Finite (_root_.ConnectedComponents (f.fiber η))]
     [Finite (_root_.ConnectedComponents
@@ -595,7 +595,7 @@ private theorem natCard_connectedComponents_geometricFiber_le_of_control
       (Y.fromSpecResidueField y) (J c)).2 (hconn c)) fun x => ?_
   obtain ⟨c, hc⟩ := hcover x
   refine ⟨c, ?_⟩
-  show x ∈ (((J c).comap (f.fiberι y)).support : Set (f.fiber y))
+  change x ∈ (((J c).comap (f.fiberι y)).support : Set (f.fiber y))
   rw [Scheme.IdealSheafData.support_comap]
   exact hc
 
@@ -606,10 +606,10 @@ private theorem exists_open_numGeometricConnectedComponents_eq_of_generic_compon
     (hgeom : ∀ Z : irreducibleComponents (f.fiber η),
       GeometricallyIrreducible
         ((Scheme.IdealSheafData.vanishingIdeal (X := f.fiber η)
-          ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩).subschemeι ≫
+          ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩).subschemeι ≫
           f.fiberToSpecResidueField η)) :
     ∃ V : Y.Opens, Nonempty V ∧
-      ∃ n : ℕ∞, ∀ z : V, numGeometricConnectedComponents f z.1 = n := by
+      ∃ n : ℕ∞, ∀ z : V, numGeometricConnectedComponents f z.val = n := by
   classical
   let : Finite (_root_.ConnectedComponents (f.fiber η)) := finiteConnectedComponents_fiber f η
   let n := Nat.card (_root_.ConnectedComponents (f.fiber η))
@@ -620,11 +620,11 @@ private theorem exists_open_numGeometricConnectedComponents_eq_of_generic_compon
   have hηU : η ∈ U := mem_of_isGenericPoint_of_nonempty hη U hUne
   have hηD : η ∈ D :=
     mem_of_isGenericPoint_of_nonempty hη ⟨D, hDopen⟩ hDne.to_subtype
-  let V : Y.Opens := ⟨(U : Set Y) ∩ D, U.2.inter hDopen⟩
+  let V : Y.Opens := ⟨(U : Set Y) ∩ D, U.is_open'.inter hDopen⟩
   refine ⟨V, ⟨⟨η, hηU, hηD⟩⟩, numGeometricConnectedComponents f η, ?_⟩
   intro z
-  let y := z.1
-  have hctl := hcontrol y z.2.1
+  let y := z.val
+  have hctl := hcontrol y z.property.1
   let K := SeparableClosure (Y.residueField y)
   let : Finite (_root_.ConnectedComponents (f.fiber y)) := finiteConnectedComponents_fiber f y
   let : Finite (_root_.ConnectedComponents (geometricFiber f y K)) :=
@@ -635,7 +635,7 @@ private theorem exists_open_numGeometricConnectedComponents_eq_of_generic_compon
   have hnat : Nat.card (_root_.ConnectedComponents (geometricFiber f y K)) = n :=
     Nat.le_antisymm
       (natCard_connectedComponents_geometricFiber_le_of_control f η y hctl.1 hctl.2)
-      ((hDlower y z.2.2).trans (natCard_connectedComponents_fiber_le_geometricFiber f y K))
+      ((hDlower y z.property.2).trans (natCard_connectedComponents_fiber_le_geometricFiber f y K))
   unfold numGeometricConnectedComponents
   rw [ENat.card_eq_coe_natCard, ENat.card_eq_coe_natCard]
   exact_mod_cast hnat.trans
@@ -645,7 +645,7 @@ private theorem exists_open_numGeometricConnectedComponents_eq_of_irreducible_ba
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IrreducibleSpace Y]
     [LocallyOfFiniteType f] [QuasiCompact f] :
     ∃ V : Y.Opens, Nonempty V ∧
-      ∃ n : ℕ∞, ∀ z : V, numGeometricConnectedComponents f z.1 = n := by
+      ∃ n : ℕ∞, ∀ z : V, numGeometricConnectedComponents f z.val = n := by
   classical
   obtain ⟨V, hVne, Y', g, hgSurj, hgFinite, hgEtale, hY'irr, hY'affine, hrest⟩ :=
     exists_nonemptyOpen_finiteEtale_cover_geometricallyIrreducible_genericFiber f
@@ -678,17 +678,17 @@ private theorem exists_open_numGeometricConnectedComponents_eq_of_irreducible_ba
     numGeometricConnectedComponents_eq_of_isPullback
       f fV (pullback.snd V.ι f) V.ι (IsPullback.of_hasPullback V.ι f).flip
   let Wset : Set Y := V.ι '' (g '' (V' : Set Y'))
-  have hWopen : IsOpen Wset := V.ι.isOpenMap _ (g.isOpenMap _ V'.2)
+  have hWopen : IsOpen Wset := V.ι.isOpenMap _ (g.isOpenMap _ V'.is_open')
   let W : Y.Opens := ⟨Wset, hWopen⟩
   have hWne : Nonempty W := by
     obtain ⟨z, hz⟩ := hV'ne
     exact ⟨⟨V.ι (g z), ⟨g z, ⟨z, hz, rfl⟩, rfl⟩⟩⟩
   refine ⟨W, hWne, n, ?_⟩
   intro z
-  obtain ⟨v, hv, hVz⟩ := z.2
+  obtain ⟨v, hv, hVz⟩ := z.property
   obtain ⟨z', hz', hgv⟩ := hv
   calc
-    numGeometricConnectedComponents f z.1 =
+    numGeometricConnectedComponents f z.val =
         numGeometricConnectedComponents f (V.ι (g z')) := by rw [← hVz, hgv]
     _ = numGeometricConnectedComponents fV (g z') := (congrFun hcountRestrict (g z')).symm
     _ = numGeometricConnectedComponents f' z' := (congrFun hcountBase z').symm
@@ -701,7 +701,7 @@ closure of any prescribed point of the base. -/
 theorem exists_open_numGeometricConnectedComponents_eq {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] [QuasiCompact f] (y : Y) :
     ∃ V : TopologicalSpace.Opens (↑(closure ({y} : Set Y))), Nonempty V ∧
-      ∃ n : ℕ∞, ∀ z : V, numGeometricConnectedComponents f z.1.1 = n := by
+      ∃ n : ℕ∞, ∀ z : V, numGeometricConnectedComponents f z.val.val = n := by
   classical
   let S := closure ({y} : Set Y)
   let I := Scheme.IdealSheafData.vanishingIdeal (⟨S, isClosed_closure⟩ : Closeds Y)
@@ -723,18 +723,18 @@ theorem exists_open_numGeometricConnectedComponents_eq {X Y : Scheme.{u}} (f : X
   let V : TopologicalSpace.Opens S := h.opensCongr U
   refine ⟨V, ?_, n, ?_⟩
   · obtain ⟨z⟩ := hUne
-    exact ⟨⟨h z.1, by simpa [V] using z.2⟩⟩
+    exact ⟨⟨h z.val, by simpa [V] using z.property⟩⟩
   intro z
-  let zZ : Z := h.symm z.1
-  have hzZ : zZ ∈ U := by simpa [V] using z.2
-  have hzEq : i.base zZ = z.1.1 := by
-    have hval : (h zZ).1 = i.base zZ := by
+  let zZ : Z := h.symm z.val
+  have hzZ : zZ ∈ U := by simpa [V] using z.property
+  have hzEq : i.base zZ = z.val.val := by
+    have hval : (h zZ).val = i.base zZ := by
       simp [h, Topology.IsEmbedding.toHomeomorph, Homeomorph.setCongr]
-    exact hval.symm.trans (congrArg Subtype.val (h.apply_symm_apply z.1))
+    exact hval.symm.trans (congrArg Subtype.val (h.apply_symm_apply z.val))
   have hpull := congrFun (numGeometricConnectedComponents_eq_of_isPullback f fZ
     (pullback.fst f i) i (IsPullback.of_hasPullback f i)) zZ
   calc
-    numGeometricConnectedComponents f z.1.1 =
+    numGeometricConnectedComponents f z.val.val =
         numGeometricConnectedComponents f (i.base zZ) := by rw [hzEq]
     _ = numGeometricConnectedComponents fZ zZ := by simpa using hpull.symm
     _ = n := hconst ⟨zZ, hzZ⟩

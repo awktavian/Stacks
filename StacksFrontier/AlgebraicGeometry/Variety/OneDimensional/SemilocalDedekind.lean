@@ -81,29 +81,29 @@ public noncomputable def integralClosure_minimalPrimeResidueFieldProduct_ringEqu
     (A : Type*) [CommRing A] [Finite (minimalPrimes A)] :
     integralClosure A (minimalPrimeResidueFieldProduct A) ≃+*
       ∀ p : minimalPrimes A,
-        integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1) := by
+        integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1) := by
   classical
-  letI (p : minimalPrimes A) : p.1.IsPrime := p.2.1.1
-  letI : Algebra A (∀ p : minimalPrimes A, p.1.ResidueField) :=
-    (RingHom.pi fun p : minimalPrimes A => algebraMap A p.1.ResidueField).toAlgebra
-  have key (p : minimalPrimes A) (y : p.1.ResidueField) :
-      letI : Algebra A p.1.ResidueField := (algebraMap A p.1.ResidueField).toAlgebra
-      IsIntegral A y ↔ IsIntegral (A ⧸ p.1) y := by
-    let : Algebra A p.1.ResidueField := (algebraMap A p.1.ResidueField).toAlgebra
-    have hmap : (algebraMap (A ⧸ p.1) p.1.ResidueField).comp
-        (Ideal.Quotient.mk p.1) = algebraMap A p.1.ResidueField :=
+  letI (p : minimalPrimes A) : p.val.IsPrime := p.property.1.1
+  letI : Algebra A (∀ p : minimalPrimes A, p.val.ResidueField) :=
+    (RingHom.pi fun p : minimalPrimes A => algebraMap A p.val.ResidueField).toAlgebra
+  have key (p : minimalPrimes A) (y : p.val.ResidueField) :
+      letI : Algebra A p.val.ResidueField := (algebraMap A p.val.ResidueField).toAlgebra
+      IsIntegral A y ↔ IsIntegral (A ⧸ p.val) y := by
+    let : Algebra A p.val.ResidueField := (algebraMap A p.val.ResidueField).toAlgebra
+    have hmap : (algebraMap (A ⧸ p.val) p.val.ResidueField).comp
+        (Ideal.Quotient.mk p.val) = algebraMap A p.val.ResidueField :=
       RingHom.ext fun _ => rfl
-    have : IsScalarTower A (A ⧸ p.1) p.1.ResidueField :=
+    have : IsScalarTower A (A ⧸ p.val) p.val.ResidueField :=
       IsScalarTower.of_algebraMap_eq' hmap
-    exact isIntegral_quotient_iff A p.1.ResidueField p.1 hmap y
+    exact isIntegral_quotient_iff A p.val.ResidueField p.val hmap y
   refine
-    { toFun := fun x p => ⟨x.1 p, (key p (x.1 p)).mp
+    { toFun := fun x p => ⟨x.val p, (key p (x.val p)).mp
         ((isIntegral_pi_iff_const (R := A)
-          (S := fun p : minimalPrimes A => p.1.ResidueField) x.1).mp x.2 p)⟩
-      invFun := fun y => ⟨fun p => (y p).1,
+          (S := fun p : minimalPrimes A => p.val.ResidueField) x.val).mp x.property p)⟩
+      invFun := fun y => ⟨fun p => (y p).val,
         (isIntegral_pi_iff_const (R := A)
-          (S := fun p : minimalPrimes A => p.1.ResidueField)
-          (fun p => (y p).1)).2 fun p => (key p (y p).1).mpr (y p).2⟩
+          (S := fun p : minimalPrimes A => p.val.ResidueField)
+          (fun p => (y p).val)).2 fun p => (key p (y p).val).mpr (y p).property⟩
       left_inv := fun x => Subtype.ext (funext fun _ => rfl)
       right_inv := fun _ => funext fun _ => Subtype.ext rfl
       map_mul' := fun _ _ => funext fun _ => rfl
@@ -119,21 +119,21 @@ public theorem isFiniteProductOfDedekindDomains_integralClosure_minimalPrimeResi
   classical
   have : Finite (minimalPrimes A) := minimalPrimes.finite_of_isNoetherianRing A
   have hD (p : minimalPrimes A) : IsDedekindDomain
-      (integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1)) := by
-    have : p.1.IsPrime := p.2.1.1
-    have : Ring.KrullDimLE 1 (A ⧸ p.1) := Ring.krullDimLE_iff.mpr
-      ((ringKrullDim_quotient_le p.1).trans (Ring.krullDimLE_iff.mp inferInstance))
-    have : Ring.DimensionLEOne (A ⧸ p.1) :=
+      (integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1)) := by
+    have : p.val.IsPrime := p.property.1.1
+    have : Ring.KrullDimLE 1 (A ⧸ p.val) := Ring.krullDimLE_iff.mpr
+      ((ringKrullDim_quotient_le p.val).trans (Ring.krullDimLE_iff.mp inferInstance))
+    have : Ring.DimensionLEOne (A ⧸ p.val) :=
       ⟨fun hq hqprime => Ring.krullDimLE_one_iff_of_isPrime_bot.mp inferInstance _ hq hqprime⟩
     exact (IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
-      (A ⧸ p.1) p.1.ResidueField p.1.ResidueField
-      (integralClosure (A ⧸ p.1) p.1.ResidueField)).1
+      (A ⧸ p.val) p.val.ResidueField p.val.ResidueField
+      (integralClosure (A ⧸ p.val) p.val.ResidueField)).1
   let : Fintype (minimalPrimes A) := Fintype.ofFinite _
   let eFin : Fin (Fintype.card (minimalPrimes A)) ≃ minimalPrimes A :=
     (Fintype.equivFin (minimalPrimes A)).symm
   refine ⟨Fintype.card (minimalPrimes A),
-    fun i => integralClosure (A ⧸ (eFin i).1)
-      (@Ideal.ResidueField A _ (eFin i).1 (eFin i).2.1.1),
+    fun i => integralClosure (A ⧸ (eFin i).val)
+      (@Ideal.ResidueField A _ (eFin i).val (eFin i).property.1.1),
     fun _ => inferInstance, fun i => hD (eFin i),
     Fintype.card_pos_iff.mpr (Ideal.nonempty_minimalPrimes (I := (⊥ : Ideal A)) bot_ne_top),
     ⟨(integralClosure_minimalPrimeResidueFieldProduct_ringEquiv_pi A).trans
@@ -178,10 +178,10 @@ public theorem isFiniteProductOfDedekindDomains_normalizationPushforwardStalk
       (normalizationPushforwardStalk X hX x) := by
   let : Algebra (X.presheaf.stalk x) (normalizationPushforwardStalk X hX x) :=
     normalizationPushforwardStalkAlgebra X hX x
-  have : IsNoetherianRing (X.presheaf.stalk x) := (stalk_isNagataRing X hNagata x).1
+  have : IsNoetherianRing (X.presheaf.stalk x) := (stalk_isNagataRing X hNagata x).isNoetherianRing
   have : Ring.KrullDimLE 1 (X.presheaf.stalk x) := Ring.krullDimLE_iff.mpr
     ((ringKrullDim_stalk_le_topologicalKrullDim X x).trans hdim.le)
-  have (p : minimalPrimes (X.presheaf.stalk x)) : p.1.IsPrime := p.2.1.1
+  have (p : minimalPrimes (X.presheaf.stalk x)) : p.val.IsPrime := p.property.1.1
   let : Algebra (X.presheaf.stalk x)
       (minimalPrimeResidueFieldProduct (X.presheaf.stalk x)) :=
     (minimalPrimeResidueFieldProductHom (X.presheaf.stalk x)).toAlgebra

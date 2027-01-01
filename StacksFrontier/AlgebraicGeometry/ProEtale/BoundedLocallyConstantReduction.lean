@@ -40,6 +40,10 @@ functors `- ⊗_Λ^L N` are triangulated.
 * [Stacks Project, Tag 09C3](https://stacks.math.columbia.edu/tag/09C3)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.RingedSite.moduleHasSheafify
+  AlgebraicGeometry.RingedSite.moduleWEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory

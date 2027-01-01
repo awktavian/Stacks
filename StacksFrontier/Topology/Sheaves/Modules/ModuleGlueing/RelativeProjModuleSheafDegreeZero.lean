@@ -79,8 +79,6 @@ open Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
@@ -126,19 +124,19 @@ fractions with denominator `1`, all by `rfl`, so the square is the one fibre ide
 `Stacks.ProjModuleComparison.fibreMap_mk_one`. -/
 public theorem modulePushforwardMap_degreeZeroToGlobalSections
     {W W' : s.base.affineOpens} (h : W ≤ W') {V : (relativeProj s).Opens}
-    (m : sectionModuleGrading ℳ W'.1 0) :
+    (m : sectionModuleGrading ℳ W'.val 0) :
     ((modulePushforwardMap ℳ h).val.app (op V)).hom
         ((moduleChart ℳ W').val.map (homOfLE (le_top)).op
-          (degreeZeroToGlobalSections (s.sectionRingGrading W'.1)
-            (sectionModuleGrading ℳ W'.1) m))
+          (degreeZeroToGlobalSections (s.sectionRingGrading W'.val)
+            (sectionModuleGrading ℳ W'.val) m))
       = (moduleChart ℳ W).val.map (homOfLE (le_top)).op
-          (degreeZeroToGlobalSections (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1)
-            ⟨sectionModuleRestrictₛₗ ℳ h m.1,
-              sectionModuleRestrictₛₗ_mem_grading ℳ h 0 m.2⟩) := by
+          (degreeZeroToGlobalSections (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val)
+            ⟨sectionModuleRestrictₛₗ ℳ h m.val,
+              sectionModuleRestrictₛₗ_mem_grading ℳ h 0 m.property⟩) := by
   refine Subtype.ext (funext fun x => ?_)
-  exact fibreMap_mk_one (gradedSectionRestriction s W.1 W'.1 h)
-    (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
-    (sectionModuleRestrictₛₗ ℳ h) x.1 m.1
+  exact fibreMap_mk_one (gradedSectionRestriction s W.val W'.val h)
+    (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
+    (sectionModuleRestrictₛₗ ℳ h) x.val m.val
 
 end Stacks.RelativeProj.Situation
 

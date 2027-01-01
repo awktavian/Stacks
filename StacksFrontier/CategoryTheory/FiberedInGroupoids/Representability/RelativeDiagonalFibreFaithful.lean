@@ -52,10 +52,10 @@ vertical morphism `m : Y₁ a ⟶ Y₂ a` of `X` has image under `F` the compari
 `Y` at `a`: both lie over the identity of `p𝒯 a`, so `q` identifies them. -/
 lemma map_eq_iso_hom_of_faithful [q.Faithful] (hY : Y ⋙ RelProdP p q F = p𝒯)
     (hF : F ⋙ q = p) {a : 𝒯} (m : VertHom p p𝒯 (Y₁' Y) (Y₂' Y) a) :
-    F.map m.1 = (Y.obj a).iso.hom := by
-  have h₁ : q.IsHomLift (𝟙 (p𝒯.obj a)) (F.map m.1) := (VertHom.pushforward hF m).2
+    F.map m.val = (Y.obj a).iso.hom := by
+  have h₁ : q.IsHomLift (𝟙 (p𝒯.obj a)) (F.map m.val) := (VertHom.pushforward hF m).property
   have h₂ := isHomLift_vertical_iso hY a
-  exact q.map_injective ((IsHomLift.fac' q (𝟙 (p𝒯.obj a)) (F.map m.1)).trans
+  exact q.map_injective ((IsHomLift.fac' q (𝟙 (p𝒯.obj a)) (F.map m.val)).trans
     (IsHomLift.fac' q (𝟙 (p𝒯.obj a)) (Y.obj a).iso.hom).symm)
 
 /-- **Over a faithful base, the fibre of the relative diagonal is the presheaf of vertical
@@ -68,7 +68,7 @@ noncomputable def relVertHomPresheafIsoOfFaithful [q.Faithful]
     relVertHomPresheaf hq hp hY hF ≅ VertHom.presheaf hp (h1' hY) (h2' hY) :=
   NatIso.ofComponents
     (fun _ => Equiv.toIso
-      { toFun := fun m => m.1
+      { toFun := fun m => m.val
         invFun := fun m => ⟨m, map_eq_iso_hom_of_faithful hY hF m⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl })

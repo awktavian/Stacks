@@ -120,8 +120,8 @@ tuple. -/
 theorem smallEtaleSolutionEquivBase_coe (U : (SmallEtale B X hX)ᵒᵖ)
     (t : (Sheaf.sectionsFunctor (SmallEtale.topology B X hX) U).obj
       ((smallEtaleYoneda B X hX).obj W)) :
-    (smallEtaleSolutionEquivBase B hX φ W P pres U t).1 =
-      (smallEtaleSolutionEquiv B hX W (fun j => MvPolynomial.map φ.hom (P j)) pres U t).1 :=
+    (smallEtaleSolutionEquivBase B hX φ W P pres U t).val =
+      (smallEtaleSolutionEquiv B hX W (fun j => MvPolynomial.map φ.hom (P j)) pres U t).val :=
   rfl
 
 /-- **The identification is natural in the chart**, which is what makes it a presentation of the
@@ -131,9 +131,9 @@ theorem smallEtaleSolutionEquivBase_naturality {U U' : (SmallEtale B X hX)ᵒᵖ
     (t : (Sheaf.sectionsFunctor (SmallEtale.topology B X hX) U).obj
       ((smallEtaleYoneda B X hX).obj W)) (i : Fin n) :
     ((SmallEtale.commRingStructureSheaf B X hX).obj.map g).hom
-        ((smallEtaleSolutionEquivBase B hX φ W P pres U t).1 i) =
+        ((smallEtaleSolutionEquivBase B hX φ W P pres U t).val i) =
       (smallEtaleSolutionEquivBase B hX φ W P pres U'
-        (((smallEtaleYoneda B X hX).obj W).obj.map g t)).1 i :=
+        (((smallEtaleYoneda B X hX).obj W).obj.map g t)).val i :=
   smallEtaleSolutionEquiv_naturality B hX W (fun j => MvPolynomial.map φ.hom (P j)) pres g t i
 
 /-- The morphism `h_W ⟶ ∏ᵢ 𝒪_X` sending an `X`-morphism `U ⟶ W` to the solution of `P` over

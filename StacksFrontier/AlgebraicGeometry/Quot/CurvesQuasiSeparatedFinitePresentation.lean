@@ -101,7 +101,7 @@ theorem Stack.isLimitPreserving_schemeStack_id (S : Scheme.{u}) (hS : B.Contains
   (Stack.AlgebraicStacks.isLimitPreserving_of_isLocallyOfFinitePresentation B S hS _
     (Stack.isLocallyOfFinitePresentation_structureMorphism_schemeStack B S hS _
       (by
-        show LocallyOfFinitePresentation (B.inclusion.map (𝟙 _))
+        change LocallyOfFinitePresentation (B.inclusion.map (𝟙 _))
         simp only [CategoryTheory.Functor.map_id]
         infer_instance))).1
 
@@ -137,7 +137,7 @@ theorem isLocallyOfFinitePresentation_diagonal_curvesAlgebraicStack
     (hlim : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B integerBase hZ
       (curvesFiberedCategory B hZ))
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤
+    (y : BigFppfOver B U.left.obj U.left.property ⥤
       (Stack.AlgebraicStacks.twoFibreProduct B integerBase hZ
         (Stack.structureMorphism B integerBase hZ (curvesAlgebraicStack B hZ h))
         (Stack.structureMorphism B integerBase hZ (curvesAlgebraicStack B hZ h))).val.val.obj)
@@ -145,8 +145,8 @@ theorem isLocallyOfFinitePresentation_diagonal_curvesAlgebraicStack
         (Stack.structureMorphism B integerBase hZ (curvesAlgebraicStack B hZ h))
         (Stack.structureMorphism B integerBase hZ (curvesAlgebraicStack B hZ h))).val.val.p =
       Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (hE : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) (curvesAlgebraicStack B hZ h).val.val.p
         (Stack.AlgebraicStacks.twoFibreProduct B integerBase hZ
@@ -157,7 +157,7 @@ theorem isLocallyOfFinitePresentation_diagonal_curvesAlgebraicStack
       (presheafOfCategories (F ⋙ typeToCat)).p)) :
     Space.IsLocallyOfFinitePresentation B integerBase hZ
       (algebraicSpaceMap B integerBase hZ U
-        ((spacesOverSmallerBaseFunctor B U.left.1 integerBase U.left.2 hZ U.hom).obj
+        ((spacesOverSmallerBaseFunctor B U.left.obj integerBase U.left.property hZ U.hom).obj
           ⟨F, hF⟩)).hom := by
   let f := Stack.structureMorphism B integerBase hZ (curvesAlgebraicStack B hZ h)
   have hΔ := Stack.AlgebraicStacks.isLocallyOfFinitePresentation_relativeDiagonal B integerBase hZ

@@ -57,6 +57,13 @@ structure-sheaf identification, with nothing between them.
 * [Stacks Project, Tag 08PC](https://stacks.math.columbia.edu/tag/08PC)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isContinuous_overPostProjection
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Continuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.sourceSliceProjection_isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory

@@ -69,7 +69,7 @@ theorem finiteType_strHom_of_adjoin_eq_top
   have hsurj : Function.Surjective
       ((GradedRing.projZeroRingHom' (A.grading U)).comp (A.strHom U)) := by
     intro c
-    obtain ⟨r, hr⟩ := exists_strHom_eq_of_mem_grading_zero A U hbij c.2
+    obtain ⟨r, hr⟩ := exists_strHom_eq_of_mem_grading_zero A U hbij c.property
     exact ⟨r, by rw [RingHom.comp_apply, hr, GradedRing.projZeroRingHom'_apply_coe]⟩
   have hcomp : (algebraMap ↥(A.grading U 0) (A.sectionRing U)).comp
       ((GradedRing.projZeroRingHom' (A.grading U)).comp (A.strHom U)) = A.strHom U := by

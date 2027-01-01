@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Basic
 public import StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.SliceAdjunction
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.Subcanonical
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The category of algebraic spaces over a scheme
@@ -290,11 +291,11 @@ abbrev SpacesOverSmallerBase (B : BigFppfSite.{u}) (S S' : Scheme.{u})
 algebraic spaces over `S`. -/
 abbrev algebraicSpaceMap (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (U : BigFppfOver B S hS)
-    (Fy : SpacesOverSmallerBase B U.left.1 S U.left.2 hS U.hom) :
-    (⟨Fy.1.left, Fy.property⟩ : AlgebraicSpaces B S hS) ⟶
+    (Fy : SpacesOverSmallerBase B U.left.obj S U.left.property hS U.hom) :
+    (⟨Fy.obj.left, Fy.property⟩ : AlgebraicSpaces B S hS) ⟶
       (⟨yoneda.obj (Over.mk U.hom), isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)⟩ :
         AlgebraicSpaces B S hS) :=
-  ObjectProperty.homMk Fy.1.hom
+  ObjectProperty.homMk Fy.obj.hom
 
 /-! ### Fibre products -/
 

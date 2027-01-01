@@ -191,9 +191,9 @@ theorem isLocallyOfFiniteType_changeBase (f : 𝒳 ⟶ 𝒴) (hf : IsLocallyOfFi
   let Iv : fibredCategory B S' hS' ((OverShriek.relocalizePresheafFunctor g).obj V) ⟶
       changeBaseFiberedInGroupoids B S S' hS hS' g (fibredCategory B S hS V) :=
     Bicategory.InducedBicategory.mkHom (changeBaseFibredCategoryInv B S S' hS hS' g V)
-  have hL : (associatedMap B S' hS' ((OverShriek.relocalizePresheafFunctor g).map h)).1 ≫
+  have hL : (associatedMap B S' hS' ((OverShriek.relocalizePresheafFunctor g).map h)).val ≫
       Iv ≫ changeBaseHom B S S' hS hS' g b =
-      Iu ≫ changeBaseHom B S S' hS hS' g ((associatedMap B S hS h).1 ≫ b) :=
+      Iu ≫ changeBaseHom B S S' hS hS' g ((associatedMap B S hS h).val ≫ b) :=
     Bicategory.InducedBicategory.hom_ext (congrArg
       (fun q => BasedFunctor.comp q (changeBaseFunctor B S S' hS hS' g b.hom))
       (associatedMap_relocalize_comp_inv B S S' hS hS' g h))

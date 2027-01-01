@@ -58,6 +58,9 @@ restriction of the situation along a flat finitely presented morphism onto `X₀
 * [Stacks Project, Tag 08FT](https://stacks.math.columbia.edu/tag/08FT)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -184,8 +187,8 @@ theorem nonempty_laterIndex : Nonempty D.LaterIndex :=
 /-- The stages at or beyond the chosen one are directed. -/
 theorem isDirected_laterIndex : IsDirected D.LaterIndex (· ≤ ·) := by
   refine ⟨fun i j ↦ ?_⟩
-  obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.1 j.1
-  exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩
+  obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.val j.val
+  exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩
 
 /-- The transition morphism of a stage to itself is the identity. -/
 theorem transition_self (i : I) (hi : D.i₀ ≤ i) :
@@ -223,7 +226,7 @@ abbrev initialSource : AlgebraicSpaces B S hS := ⟨D.X₀, D.initial_isAlgebrai
 
 /-- The base change `Xᵢ` at a later stage, as an object of the category of algebraic spaces. -/
 abbrev stageSource (i : D.LaterIndex) : AlgebraicSpaces B S hS :=
-  ⟨D.Xᵢ i.1 i.2, D.stageX_isAlgebraicSpace i.1 i.2⟩
+  ⟨D.Xᵢ i.val i.property, D.stageX_isAlgebraicSpace i.val i.property⟩
 
 /-- The base change `X` at the limit, as an object of the category of algebraic spaces. -/
 abbrev limitSource : AlgebraicSpaces B S hS := ⟨D.X, D.X_isAlgebraicSpace⟩
@@ -239,46 +242,46 @@ abbrev initialStructure : D.initialSource ⟶ D.initialTarget := ObjectProperty.
 
 /-- The projection `f_{i0} : Xᵢ ⟶ X₀`. -/
 abbrev stageToInitial (i : D.LaterIndex) : D.stageSource i ⟶ D.initialSource :=
-  ObjectProperty.homMk (D.toX₀ i.1 i.2)
+  ObjectProperty.homMk (D.toX₀ i.val i.property)
 
 /-- The projection `f_0 : X ⟶ X₀`. -/
 abbrev limitToInitial : D.limitSource ⟶ D.initialSource :=
   ObjectProperty.homMk D.toInitial
 
 /-- The transition morphism `f_{ji} : Xⱼ ⟶ Xᵢ` of the base changes, for `i ≤ j`. -/
-abbrev sourceTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+abbrev sourceTransition {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.stageSource j ⟶ D.stageSource i :=
-  ObjectProperty.homMk (D.fᵢⱼ i.1 j.1 i.2 j.2 h)
+  ObjectProperty.homMk (D.fᵢⱼ i.val j.val i.property j.property h)
 
 /-- The projection `fᵢ : X ⟶ Xᵢ` from the limit base change. -/
 abbrev sourceProjection (i : D.LaterIndex) : D.limitSource ⟶ D.stageSource i :=
-  ObjectProperty.homMk (D.fᵢ i.1 i.2)
+  ObjectProperty.homMk (D.fᵢ i.val i.property)
 
 /-- The transition morphism of a stage to itself is the identity. -/
 theorem sourceTransition_self (i : D.LaterIndex) :
-    D.sourceTransition (le_refl i.1) = 𝟙 (D.stageSource i) :=
-  ObjectProperty.hom_ext _ (D.transition_self i.1 i.2)
+    D.sourceTransition (le_refl i.val) = 𝟙 (D.stageSource i) :=
+  ObjectProperty.hom_ext _ (D.transition_self i.val i.property)
 
 /-- The transition morphisms of the base changes compose. -/
-theorem sourceTransition_comp_sourceTransition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1)
-    (hjk : j.1 ≤ k.1) :
+theorem sourceTransition_comp_sourceTransition {i j k : D.LaterIndex} (hij : i.val ≤ j.val)
+    (hjk : j.val ≤ k.val) :
     D.sourceTransition hjk ≫ D.sourceTransition hij = D.sourceTransition (hij.trans hjk) :=
-  ObjectProperty.hom_ext _ (D.transition_comp_transition i.2 j.2 k.2 hij hjk)
+  ObjectProperty.hom_ext _ (D.transition_comp_transition i.property j.property k.property hij hjk)
 
 /-- The projections from the limit base change are compatible with the transitions. -/
-theorem sourceProjection_comp_sourceTransition {i j : D.LaterIndex} (hij : i.1 ≤ j.1) :
+theorem sourceProjection_comp_sourceTransition {i j : D.LaterIndex} (hij : i.val ≤ j.val) :
     D.sourceProjection j ≫ D.sourceTransition hij = D.sourceProjection i :=
-  ObjectProperty.hom_ext _ (D.projection_comp_transition i.2 j.2 hij)
+  ObjectProperty.hom_ext _ (D.projection_comp_transition i.property j.property hij)
 
 /-- A transition morphism of the base changes lies over the projection to `X₀`. -/
-theorem sourceTransition_comp_stageToInitial {i j : D.LaterIndex} (hij : i.1 ≤ j.1) :
+theorem sourceTransition_comp_stageToInitial {i j : D.LaterIndex} (hij : i.val ≤ j.val) :
     D.sourceTransition hij ≫ D.stageToInitial i = D.stageToInitial j :=
-  ObjectProperty.hom_ext _ (D.fᵢⱼ_toX₀ i.1 j.1 i.2 j.2 hij)
+  ObjectProperty.hom_ext _ (D.fᵢⱼ_toX₀ i.val j.val i.property j.property hij)
 
 /-- A projection from the limit base change lies over the projection to `X₀`. -/
 theorem sourceProjection_comp_stageToInitial (i : D.LaterIndex) :
     D.sourceProjection i ≫ D.stageToInitial i = D.limitToInitial :=
-  ObjectProperty.hom_ext _ (D.fᵢ_toX₀ i.1 i.2)
+  ObjectProperty.hom_ext _ (D.fᵢ_toX₀ i.val i.property)
 
 /-! ### Restriction of the situation along a morphism onto `X₀` -/
 
@@ -366,7 +369,7 @@ variable [∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y),
 
 /-- The transition map `Hom_{D(𝒪_{Xᵢ})}(Kᵢ, Lᵢ) ⟶ Hom_{D(𝒪_{Xⱼ})}(Kⱼ, Lⱼ)` for `i ≤ j`, given
 by applying `Lf_{ji}^*`. -/
-def homTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+def homTransition {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj K₀ ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L₀) :
     (smallEtaleDerivedModulePullback B S hS (D.stageToInitial j)).obj K₀ ⟶
@@ -387,12 +390,13 @@ def homComparison (i : D.LaterIndex)
 /-- The transition map of the system of derived homomorphism sets at a stage to itself is the
 identity. -/
 theorem homTransition_refl (i : D.LaterIndex) :
-    D.homTransition P K₀ L₀ (le_refl i.1) = id :=
+    D.homTransition P K₀ L₀ (le_refl i.val) = id :=
   funext fun φ ↦ P.factorHom_id (D.sourceTransition_self i) (D.stageToInitial i)
-    (D.sourceTransition_comp_stageToInitial (le_refl i.1)) K₀ L₀ φ
+    (D.sourceTransition_comp_stageToInitial (le_refl i.val)) K₀ L₀ φ
 
 /-- The transition maps of the system of derived homomorphism sets compose. -/
-theorem homTransition_homTransition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk : j.1 ≤ k.1)
+theorem homTransition_homTransition {i j k : D.LaterIndex} (hij : i.val ≤
+    j.val) (hjk : j.val ≤ k.val)
     (φ : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj K₀ ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L₀) :
     D.homTransition P K₀ L₀ hjk (D.homTransition P K₀ L₀ hij φ) =
@@ -405,7 +409,7 @@ theorem homTransition_homTransition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (
     (D.sourceTransition_comp_stageToInitial hjk) K₀ L₀ φ
 
 /-- The comparison maps are compatible with the transition maps. -/
-theorem homComparison_homTransition {i j : D.LaterIndex} (hij : i.1 ≤ j.1)
+theorem homComparison_homTransition {i j : D.LaterIndex} (hij : i.val ≤ j.val)
     (φ : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj K₀ ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L₀) :
     D.homComparison P K₀ L₀ j (D.homTransition P K₀ L₀ hij φ) =
@@ -455,7 +459,7 @@ def HomDescent : Prop :=
       (φ φ' : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj K₀ ⟶
         (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L₀),
       D.homComparison P K₀ L₀ i φ = D.homComparison P K₀ L₀ i φ' →
-        ∃ (j : D.LaterIndex) (h : i.1 ≤ j.1),
+        ∃ (j : D.LaterIndex) (h : i.val ≤ j.val),
           D.homTransition P K₀ L₀ h φ = D.homTransition P K₀ L₀ h φ'
 
 /-- `HomDescent` holds exactly when the comparison maps exhibit `Hom_{D(𝒪_X)}(K, L)` as the

@@ -32,6 +32,10 @@ is computed on `U`, the Čech complex of `g_*Ω^p_{X'/A'}` for `U` is that of `�
 * `Stacks.Cech.exists_extendScalars_d_eq_one_tmul_of_pullbackHgroup_eq_zero`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry
@@ -152,8 +156,8 @@ omit [Finite I] [LinearOrder I] [IsSeparated f] in
 /-- The alternating Čech differential on the underlying cochains. -/
 theorem alternatingCechModuleComplex_d_apply_val (F : X.Modules) (n : ℕ)
     (s : (alternatingCechModuleComplex f U F).X n) :
-    ((alternatingCechModuleComplex f U F).d n (n + 1) s).1 =
-      CechCochains.cechD U F.presheaf n s.1 := by
+    ((alternatingCechModuleComplex f U F).d n (n + 1) s).val =
+      CechCochains.cechD U F.presheaf n s.val := by
   rw [alternatingCechModuleComplex_d]
   rfl
 
@@ -166,8 +170,8 @@ theorem cochainPushforward_formsBaseChangeHom (p n : ℕ)
         (f'.relativeDifferentialForms (p : ℤ)) n
         ((alternatingCechModuleComplexMap f U
           (Stacks.Gysin.formsBaseChangeHom g f f' (Spec.map (CommRingCat.ofHom φ)) hsq.w
-            (p : ℤ))).f n t).1 =
-      (((formsCechBaseChangeIso φ f f' g hsq U hUaff p).hom.f n) ((1 : A') ⊗ₜ[A] t)).1 := by
+            (p : ℤ))).f n t).val =
+      (((formsCechBaseChangeIso φ f f' g hsq U hUaff p).hom.f n) ((1 : A') ⊗ₜ[A] t)).val := by
   funext i
   rw [formsCechBaseChangeIso_hom_one_tmul]
   exact Stacks.Cohomology.CechOne.restr_app (Scheme.Modules.Hom.mapPresheaf
@@ -229,14 +233,14 @@ theorem exists_extendScalars_d_eq_one_tmul_of_pullbackHgroup_eq_zero
   let v' : (alternatingCechModuleComplex f' (fun i => g ⁻¹ᵁ U i)
       (f'.relativeDifferentialForms (p : ℤ))).X q :=
     ⟨cochainPushforward g U (fun i => g ⁻¹ᵁ U i) (fun _ => rfl)
-      (f'.relativeDifferentialForms (p : ℤ)) q v.1,
-      cochainPushforward_isAlternating g U _ (fun _ => rfl) _ q v.1 v.2⟩
+      (f'.relativeDifferentialForms (p : ℤ)) q v.val,
+      cochainPushforward_isAlternating g U _ (fun _ => rfl) _ q v.val v.property⟩
   have hdv' : (alternatingCechModuleComplex f' (fun i => g ⁻¹ᵁ U i)
       (f'.relativeDifferentialForms (p : ℤ))).d q (q + 1) v' =
         (e.hom.f (q + 1)) ((1 : A') ⊗ₜ[A] y) := by
     refine Subtype.ext ?_
     rw [alternatingCechModuleComplex_d_apply_val]
-    refine (cochainPushforward_cechD g U _ (fun _ => rfl) _ q v.1).trans ?_
+    refine (cochainPushforward_cechD g U _ (fun _ => rfl) _ q v.val).trans ?_
     refine Eq.trans ?_ (cochainPushforward_formsBaseChangeHom φ f f' g hsq U hUaff p (q + 1) y)
     congr 1
     exact (alternatingCechModuleComplex_d_apply_val f U

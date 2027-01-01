@@ -146,7 +146,7 @@ lemma restrictFunctorIsoPullback_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y 
         Functor.isoWhiskerLeft (Scheme.Modules.pullback g)
           (Scheme.Modules.restrictFunctorIsoPullback f) := by
   refine Iso.ext ?_
-  show (Scheme.Modules.restrictFunctorIsoPullback (f ≫ g)).hom ≫
+  change (Scheme.Modules.restrictFunctorIsoPullback (f ≫ g)).hom ≫
         (Scheme.Modules.pullbackComp f g).inv =
       (Scheme.Modules.restrictFunctorComp f g).hom ≫
         Functor.whiskerRight (Scheme.Modules.restrictFunctorIsoPullback g).hom
@@ -191,7 +191,8 @@ lemma restrictHomOfPullbackHom_injective {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpe
       (Scheme.Modules.pullback f).obj B}
     (h : restrictHomOfPullbackHom f θ₁ = restrictHomOfPullbackHom f θ₂) : θ₁ = θ₂ := by
   rw [restrictHomOfPullbackHom, restrictHomOfPullbackHom] at h
-  exact (cancel_mono _).mp ((cancel_epi _).mp h)
+  exact (Iso.cancel_iso_inv_right _ _ ((Scheme.Modules.restrictFunctorIsoPullback f).app B)).mp
+    ((Iso.cancel_iso_hom_left ((Scheme.Modules.restrictFunctorIsoPullback f).app A) _ _).mp h)
 
 /-- `restrictHomOfPullbackHom` carries the pullback map of the presheaf of morphisms along
 `f ≫ g` to the restriction along `f` of the restricted morphism. -/
@@ -500,12 +501,12 @@ theorem exists_hom_of_localHoms {ι : Type*} {W : ι → X.Opens} (hW : ⨆ i, W
     (typeSheaf B) (fun i ↦ localSheafHom (φ i))
     (fun i j V hVi hVj ↦ funext fun s ↦ ConcreteCategory.congr_hom (hφ i j V hVi hVj) s)
   obtain ⟨g, hg⟩ : ∃ g : ∀ V : (X.Opens)ᵒᵖ, ToType Γ(A, V.unop) → ToType Γ(B, V.unop),
-      ∀ V, g V = ψ₀.1.app V := ⟨fun V ↦ ψ₀.1.app V, fun _ ↦ rfl⟩
+      ∀ V, g V = ψ₀.hom.app V := ⟨fun V ↦ ψ₀.hom.app V, fun _ ↦ rfl⟩
   have hgnat : ∀ {V V' : (X.Opens)ᵒᵖ} (f : V ⟶ V') (s : ToType Γ(A, V.unop)),
       g V' (A.presheaf.map f s) = B.presheaf.map f (g V s) := by
     intro V V' f s
     rw [hg, hg]
-    exact NatTrans.naturality_apply ψ₀.1 f s
+    exact NatTrans.naturality_apply ψ₀.hom f s
   have key : ∀ (i : ι) (V : (X.Opens)ᵒᵖ) (s : ToType Γ(A, V.unop)),
       B.presheaf.map (homOfLE (inf_le_left : V.unop ⊓ W i ≤ V.unop)).op (g V s) =
         localApp (φ i) (V.unop ⊓ W i) inf_le_right

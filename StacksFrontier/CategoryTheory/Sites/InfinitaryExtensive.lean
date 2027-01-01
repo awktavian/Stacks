@@ -142,7 +142,7 @@ theorem isPullback_of_existsUnique (fst : P ⟶ X) (snd : P ⟶ Y) (f : X ⟶ Z)
     IsPullback fst snd f g := by
   refine IsPullback.of_isLimit ((PullbackCone.isLimitEquivBijective
     (PullbackCone.mk fst snd hw)).symm ((Function.bijective_iff_existsUnique _).2 fun q ↦ ?_))
-  obtain ⟨p, hp, huniq⟩ := h q.1.1 q.1.2 q.2
+  obtain ⟨p, hp, huniq⟩ := h q.val.1 q.val.2 q.property
   exact ⟨p, Subtype.ext (Prod.ext hp.1 hp.2), fun p' hp' ↦
     huniq p' (Prod.ext_iff.1 (Subtype.ext_iff.1 hp'))⟩
 

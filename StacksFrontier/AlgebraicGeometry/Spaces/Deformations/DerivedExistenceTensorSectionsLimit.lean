@@ -21,6 +21,20 @@ In Situation [Stacks, Tag 0DIK], let `K` be as in [Stacks, Tag 0DIL] and `E` per
 * [Stacks Project, Tag 0CQF](https://stacks.math.columbia.edu/tag/0CQF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -155,9 +169,6 @@ end Stacks.CategoryTheory.TowerStep
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 section Spaces
@@ -204,7 +215,7 @@ theorem isIso_derivedBaseChangeComparison_transitionTensorSectionsTranspose
       (representedAffineCommRingCatHom B S hS g₂).hom
       (transitionTensorSectionsTranspose B S hS g₂ f' f'' g' g₂' w₂ g₃' hg' K' K'' φ E)) := by
   rw [StacksDraft.DerivedInverseLimit.derivedBaseChangeComparison_eq_adjunction_homEquiv_symm]
-  show IsIso (((RingTheory.TorIndependence.totalDerivedExtensionScalarsAdjunction
+  change IsIso (((RingTheory.TorIndependence.totalDerivedExtensionScalarsAdjunction
       (representedAffineCommRingCatHom B S hS g₂).hom).homEquiv _ _).symm
     ((RingTheory.TorIndependence.totalDerivedExtensionScalarsAdjunction
       (representedAffineCommRingCatHom B S hS g₂).hom).homEquiv _ _
@@ -214,9 +225,9 @@ theorem isIso_derivedBaseChangeComparison_transitionTensorSectionsTranspose
 
 end Spaces
 
-namespace DerivedExistenceSystem
+namespace SeparatedDerivedExistenceSystem
 
-variable (D : DerivedExistenceSystem.{u})
+variable (D : SeparatedDerivedExistenceSystem.{u})
 
 /-- **`Γ(Spec A, 𝒪) = lim Γ(Spec Aₙ, 𝒪)`** for the tower of rings given by the transitions and
 projections of the affine bases. -/
@@ -243,9 +254,9 @@ def isLimitStageSeqCone :
       change IsIso (𝟙 _)
       infer_instance
     exact NatIso.isIso_of_isIso_app α
-  refine (IsLimit.postcomposeHomEquiv (asIso α) _).1
+  refine (IsLimit.postcomposeHomEquiv (asIso α) _).toFun
     (IsLimit.ofIsoLimit (isLimitBaseSectionsCone D.system)
-      (Cones.ext (Iso.refl _) fun n ↦ ?_))
+      (Cone.ext (Iso.refl _) fun n ↦ ?_))
   exact ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 variable (E : spaceDerivedCategory D.B (limitBase D.system) D.containsLimitBase D.X.left)
@@ -300,7 +311,7 @@ theorem isIso_derivedBaseChangeComparison_stageTensorSectionsTranspose
       (D.φ_isIso n))
 
 /-- **`Mₙ` is pseudo-coherent** for `E` perfect, in the spelling of `towerTensorSectionsHom`. -/
-theorem isPseudoCoherent_stageTensorSections
+theorem isPseudoCoherent_stageTensorSections (hpc : D.StageSectionsPseudoCoherent)
     (hE : spaceIsPerfect D.B (limitBase D.system) D.containsLimitBase D.X.left E) (n : ℕ) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((affineBaseToposSections D.B (limitBase D.system) D.containsLimitBase
@@ -310,14 +321,14 @@ theorem isPseudoCoherent_stageTensorSections
           ((smallEtaleDerivedModulePullback D.B (limitBase D.system) D.containsLimitBase
             (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n)).obj E)).obj
           (D.K n))) :=
-  D.isPseudoCoherent_stageSections E hE n
+  hpc E hE n
 
 /-- **[Stacks, Tag 0CQF] applied to the tower `RΓ(X, E ⊗^L Rpₙ,* Kₙ)`.** For `E` perfect, let
 `(Yₙ, sₙ)` be a tower of `D(A)` with isomorphisms `eₙ : Yₙ ⟶ res Mₙ` carrying `sₙ` to the
 restricted transposes of `Mₙ₊₁ ⊗^L Aₙ ⟶ Mₙ`, and `M` a derived limit of `(Yₙ, sₙ)` with
 structure map `p`. Then `M` is pseudo-coherent, and the map `M ⊗^L_A Aₙ ⟶ Mₙ` adjoint to
 `p ≫ πₙ ≫ eₙ` is an isomorphism. -/
-theorem isPseudoCoherent_and_isIso_of_distTriang
+theorem isPseudoCoherent_and_isIso_of_distTriang (hpc : D.StageSectionsPseudoCoherent)
     (hE : spaceIsPerfect D.B (limitBase D.system) D.containsLimitBase D.X.left E)
     (Y : ℕ → DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme D.B (limitBase D.system)
       D.containsLimitBase).obj (limitBaseObject D.system D.B D.containsLimitBase), ⊤)))
@@ -386,7 +397,7 @@ theorem isPseudoCoherent_and_isIso_of_distTriang
       (D.transition_surjective n))
     (fun n ↦ isLocallyNilpotent_ker_baseSectionsSystem_map D.system (homOfLE (Nat.le_succ n)).op
       (D.transition_locallyNilpotent n))
-    (fun n ↦ D.isPseudoCoherent_stageTensorSections E hE n)
+    (fun n ↦ D.isPseudoCoherent_stageTensorSections E hpc hE n)
     (fun n ↦ D.isIso_derivedBaseChangeComparison_stageTensorSectionsTranspose E hq n)
     Y s e (he' := he') he M p δ hT
 
@@ -420,7 +431,7 @@ theorem limitTensorSections_map_towerTensorSectionsHom (n : ℕ) :
   rw [h]
   exact D.tensorSections_towerStep E n
 
-end DerivedExistenceSystem
+end SeparatedDerivedExistenceSystem
 
 end AlgebraicGeometry.Space
 
@@ -428,19 +439,18 @@ namespace AlgebraicGeometry.Space
 
 /- `D_QCoh(𝒪_X)` and its triangulated structure are read at the standard model, with the
 instances of `DerivedExistencePseudoCoherent`. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
-attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
+attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [local instance] HasDerivedCategory.standard
 
-namespace DerivedExistenceSystem
+namespace SeparatedDerivedExistenceSystem
 
-variable (D : DerivedExistenceSystem.{u})
+variable (D : SeparatedDerivedExistenceSystem.{u})
 
 /-- **[Stacks, Tag 0DIM], first half, for every derived limit in `D_QCoh(𝒪_X)`.** In Situation
 0DIK, for every derived limit `K` of the tower `(Rpₙ,* Kₙ)` in `D_QCoh(𝒪_X)` and every perfect `E`,
 `RΓ(X, E ⊗^L K)` is pseudo-coherent in `D(A)`. -/
 theorem isPseudoCoherent_limitTensorSections_of_isDerivedLimit
+    (hpc : D.StageSectionsPseudoCoherent)
     (_ : HasProduct fun n : ℕ => D.quasicoherentTower.obj ⟨n⟩)
     (K : (spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase
       D.X.left).FullSubcategory)
@@ -507,7 +517,7 @@ theorem isPseudoCoherent_limitTensorSections_of_isDerivedLimit
       D.limitTensorSections E)
     D.quasicoherentTower K hK
   have hq := qcohDerived_of_isPerfect _ _ _ _ _ hE
-  exact (D.isPseudoCoherent_and_isIso_of_distTriang E hE
+  exact (D.isPseudoCoherent_and_isIso_of_distTriang E hpc hE
     (fun n ↦ (D.quasicoherentTower ⋙ ((spaceQuasicoherentProp D.B (limitBase D.system)
         D.containsLimitBase D.X.left).ι ⋙
       D.limitTensorSections E)).obj ⟨n⟩)
@@ -520,7 +530,7 @@ theorem isPseudoCoherent_limitTensorSections_of_isDerivedLimit
       D.limitTensorSections E).obj K) p δ hT).1
 
 
-end DerivedExistenceSystem
+end SeparatedDerivedExistenceSystem
 
 end AlgebraicGeometry.Space
 

@@ -38,7 +38,7 @@ variable {E : Type u} [Category.{v} E]
 def Over.mkHomEquiv {X Y Z : E} (f : Y ⟶ X) (g : Z ⟶ X) :
     (Over.mk f ⟶ Over.mk g) ≃ { u : Y ⟶ Z // u ≫ g = f } where
   toFun u := ⟨u.left, Over.w u⟩
-  invFun u := Over.homMk u.1 u.2
+  invFun u := Over.homMk u.val u.property
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -64,12 +64,12 @@ first component. -/
 def toOverRightInverseEquiv (φ : G ⟶ F) (A : E) :
     { α : (toOver A).obj F ⟶ (toOver A).obj G // α ≫ (toOver A).map φ = 𝟙 _ } ≃
       { a : F ⊗ A ⟶ G // a ≫ φ = fst F A } where
-  toFun α := ⟨α.1.left ≫ fst G A,
-    (comp_whiskerRight_eq_id_iff φ _ (Over.w α.1)).1 (congrArg Over.Hom.left α.2)⟩
-  invFun a := ⟨Over.homMk (lift a.1 (snd F A)) (lift_snd _ _),
+  toFun α := ⟨α.val.left ≫ fst G A,
+    (comp_whiskerRight_eq_id_iff φ _ (Over.w α.val)).1 (congrArg Over.Hom.left α.property)⟩
+  invFun a := ⟨Over.homMk (lift a.val (snd F A)) (lift_snd _ _),
     Over.OverMorphism.ext
-      ((comp_whiskerRight_eq_id_iff φ _ (lift_snd _ _)).2 (by rw [lift_fst]; exact a.2))⟩
-  left_inv α := Subtype.ext (Over.OverMorphism.ext (eq_lift_comp_fst _ (Over.w α.1)).symm)
+      ((comp_whiskerRight_eq_id_iff φ _ (lift_snd _ _)).2 (by rw [lift_fst]; exact a.property))⟩
+  left_inv α := Subtype.ext (Over.OverMorphism.ext (eq_lift_comp_fst _ (Over.w α.val)).symm)
   right_inv _ := Subtype.ext (lift_fst _ _)
 
 /-- **Stacks 04H0.** Let `E` be a topos, `F` an object of `E` and `j_{F,*} = p` a pushforward

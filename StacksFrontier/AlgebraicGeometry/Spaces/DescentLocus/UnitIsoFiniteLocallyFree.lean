@@ -57,6 +57,10 @@ local computation of `g_*` is used.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -129,7 +133,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 change `g' : W ×_V U ⟶ U`, the pullback `h^*` of the unit of `g^* ⊣ g_*` at `N` is invertible
 exactly when the unit of `g'^* ⊣ g'_*` at `h^*N` is. -/
 theorem isIso_modulePullback_map_unit_app_iff {V W U : AlgebraicSpaces B S hS} (g : W ⟶ V)
-    (h : U ⟶ V) (hh : IsEtale B S hS h.hom) (N : Modules.{u, u} B S hS V.1 V.2) :
+    (h : U ⟶ V) (hh : IsEtale B S hS h.hom) (N : Modules.{u, u} B S hS V.obj V.property) :
     IsIso ((modulePullback B S hS h).map ((modulePullbackAdjunction B S hS g).unit.app N)) ↔
       IsIso ((modulePullbackAdjunction B S hS (pullback.snd g h)).unit.app
         ((modulePullback B S hS h).obj N)) := by
@@ -149,8 +153,8 @@ theorem isIso_modulePullback_map_unit_app_iff {V W U : AlgebraicSpaces B S hS} (
 is free on a finite basis, then the pullback of the unit `N ⟶ g_*g^*N` to `U` is an
 isomorphism. -/
 theorem isIso_modulePullback_chartToSpace_map_unit_app {V W : AlgebraicSpaces B S hS}
-    (g : W ⟶ V) (hg : IsIso (structureSharp B S hS g)) (N : Modules.{u, u} B S hS V.1 V.2)
-    (U : SmallEtale B S hS V.1)
+    (g : W ⟶ V) (hg : IsIso (structureSharp B S hS g)) (N : Modules.{u, u} B S hS V.obj V.property)
+    (U : SmallEtale B S hS V.obj)
     (σ : ((SheafOfModules.overFunctor (structureRingSheaf B S hS V) U).obj N).GeneratingSections)
     (hσ : IsIso σ.π)
     (hfin : Finite σ.I) :
@@ -159,15 +163,15 @@ theorem isIso_modulePullback_chartToSpace_map_unit_app {V W : AlgebraicSpaces B 
   have hh := isEtale_chartToSpace B S hS V U
   rw [isIso_modulePullback_map_unit_app_iff g _ hh N]
   let adj := modulePullbackAdjunction B S hS (pullback.snd g (chartToSpace B S hS V U))
-  have hiso : ∀ {M M' : Modules.{u, u} B S hS (chartSpace B S hS V U).1
-      (chartSpace B S hS V U).2} (_ : M ≅ M'), IsIso (adj.unit.app M) →
+  have hiso : ∀ {M M' : Modules.{u, u} B S hS (chartSpace B S hS V U).obj
+      (chartSpace B S hS V U).property} (_ : M ≅ M'), IsIso (adj.unit.app M) →
         IsIso (adj.unit.app M') := by
     intro M M' e hM
     exact IsIso.of_isIso_fac_left (adj.unit.naturality e.hom)
   have := isIso_modulePullbackAdjunction_unit_app_unit g hg
   have hO := (isIso_modulePullback_map_unit_app_iff g _ hh
     (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O))).1
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O))).1
     inferInstance
   have hunit : IsIso (adj.unit.app ((chartModuleSliceReindex B S hS V U).obj
       (SheafOfModules.unit ((structureRingSheaf B S hS V).over U)))) :=
@@ -201,7 +205,7 @@ spaces whose structure map `𝒪_V ⟶ g_*𝒪_W` is an isomorphism.  Then for e
 isomorphism. -/
 theorem isIso_modulePullbackAdjunction_unit_app_of_isFiniteLocallyFree
     {V W : AlgebraicSpaces B S hS} (g : W ⟶ V) (hg : IsIso (structureSharp B S hS g))
-    (N : Modules.{u, u} B S hS V.1 V.2) (hN : SheafOfModules.IsFiniteLocallyFree N) :
+    (N : Modules.{u, u} B S hS V.obj V.property) (hN : SheafOfModules.IsFiniteLocallyFree N) :
     IsIso ((modulePullbackAdjunction B S hS g).unit.app N) := by
   obtain ⟨q, hq, hfin⟩ := hN.exists_isFiniteLocallyFreeData
   exact isIso_of_isIso_modulePullback_chartToSpace B S hS q.coversTop _ fun i =>
@@ -213,8 +217,8 @@ whose structure map `𝒪_V ⟶ g_*𝒪_W` is an isomorphism, `N` a finite local
 `M` an `𝒪_W`-module with `M ≅ g^*N`.  Then `g_*M` is finite locally free and isomorphic to `N`. -/
 theorem isFiniteLocallyFree_modulePushforward_of_iso_modulePullback
     {V W : AlgebraicSpaces B S hS} (g : W ⟶ V) (hg : IsIso (structureSharp B S hS g))
-    (N : Modules.{u, u} B S hS V.1 V.2) (hN : SheafOfModules.IsFiniteLocallyFree N)
-    (M : Modules.{u, u} B S hS W.1 W.2) (e : M ≅ (modulePullback B S hS g).obj N) :
+    (N : Modules.{u, u} B S hS V.obj V.property) (hN : SheafOfModules.IsFiniteLocallyFree N)
+    (M : Modules.{u, u} B S hS W.obj W.property) (e : M ≅ (modulePullback B S hS g).obj N) :
     SheafOfModules.IsFiniteLocallyFree ((modulePushforward B S hS g).obj M) ∧
       Nonempty ((modulePushforward B S hS g).obj M ≅ N) := by
   have := isIso_modulePullbackAdjunction_unit_app_of_isFiniteLocallyFree g hg N hN

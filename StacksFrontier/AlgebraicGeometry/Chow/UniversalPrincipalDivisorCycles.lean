@@ -162,7 +162,7 @@ variable {X S : Scheme.{u}} (sX : X ⟶ S) (U : X.Opens) (s : Γ(X, U))
 
 /-- A nonempty open of an integral scheme is dense, hence its immersion is dominant. -/
 instance isDominant_opens_ι_of_nonempty : IsDominant U.ι :=
-  Opens.isDominant_ι (U.2.dense (Set.nonempty_coe_sort.mp ‹Nonempty U.toScheme›))
+  Opens.isDominant_ι (U.is_open'.dense (Set.nonempty_coe_sort.mp ‹Nonempty U.toScheme›))
 
 /-- The generic point of `Y` is the image of the generic point of `U` under the graph. -/
 theorem genericPoint_graphClosure :
@@ -404,22 +404,22 @@ theorem dominantFunctionFieldMap_graphRationalFunction [Nonempty U.toScheme] [Qu
     [IsIntegral (graphClosure sX U ↑g)] (hU : Dense (U : Set X))
     (hd : GraphPreimageDense sX U ↑g) :
     dominantFunctionFieldMap (graphProjection sX U ↑g)
-        ((rationalFunctionsEquivFunctionField X).1 (ofSection X ⟨U, hU⟩ ↑g)) =
-      (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).1
+        ((rationalFunctionsEquivFunctionField X).val (ofSection X ⟨U, hU⟩ ↑g)) =
+      (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).val
         ↑(graphRationalFunction sX U g hd) := by
   have hηU : genericPoint X ∈ U :=
-    ((genericPoint_spec X).mem_open_set_iff U.2).mpr (by simpa using ‹Nonempty U.toScheme›)
+    ((genericPoint_spec X).mem_open_set_iff U.is_open').mpr (by simpa using ‹Nonempty U.toScheme›)
   have hneW : Nonempty (graphPreimage sX U ↑g).toScheme :=
     Set.nonempty_coe_sort.mpr hd.nonempty
   have hηW : genericPoint (graphClosure sX U ↑g) ∈ graphPreimage sX U ↑g :=
     ((genericPoint_spec (graphClosure sX U ↑g)).mem_open_set_iff
-      (graphPreimage sX U ↑g).2).mpr (by simpa using hd.nonempty)
-  rw [(rationalFunctionsEquivFunctionField X).2 ⟨U, hU⟩ ↑g hηU,
+      (graphPreimage sX U ↑g).is_open').mpr (by simpa using hd.nonempty)
+  rw [(rationalFunctionsEquivFunctionField X).property ⟨U, hU⟩ ↑g hηU,
     show (↑(graphRationalFunction sX U g hd) : rationalFunctions (graphClosure sX U ↑g)) =
       ofSection (graphClosure sX U ↑g) ⟨graphPreimage sX U ↑g, hd⟩
         (((graphProjection sX U ↑g).app U).hom ↑g) from
       ofSectionRingHom_apply _ _ _,
-    (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).2
+    (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).property
       ⟨graphPreimage sX U ↑g, hd⟩ _ hηW]
   have hcomm := DFunLike.congr_fun
     (appLE_germToFunctionField_commutes (graphProjection sX U ↑g) U
@@ -443,19 +443,19 @@ theorem principalDivisorCycle_eq_properPushforward [QuasiCompact U.ι] (n : ℤ)
     letI : LocallyOfFiniteType (graphBaseMorphism sX U ↑g) := hYft
     letI : IsProper (graphProjection sX U ↑g) := hp
     ∀ hYdim : schemeDeltaDimension C (graphBaseMorphism sX U ↑g) = (n : EInt),
-      principalDivisorCycle C sX hn ((rationalFunctionsEquivFunctionField X).1 ↑f) =
+      principalDivisorCycle C sX hn ((rationalFunctionsEquivFunctionField X).val ↑f) =
         properPushforward C (graphBaseMorphism sX U ↑g) sX (graphProjection sX U ↑g) rfl (n - 1)
           (principalDivisorCycle C (graphBaseMorphism sX U ↑g) hYdim
-            ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).1
+            ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).val
               ↑(graphRationalFunction sX U g hd))) := by
   intro hYdim
   have hne : Nonempty U.toScheme := by
     obtain ⟨x, hx⟩ := hU.nonempty
     exact ⟨⟨x, hx⟩⟩
-  have hfWne : (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).1
+  have hfWne : (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).val
       ↑(graphRationalFunction sX U g hd) ≠ 0 := fun h =>
     (graphRationalFunction sX U g hd).ne_zero
-      ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).1.injective
+      ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).val.injective
         (h.trans (map_zero _).symm))
   rw [properPushforward_principalDivisorCycle C (graphBaseMorphism sX U ↑g) sX hYdim hn
     (graphProjection sX U ↑g) rfl _ hfWne,

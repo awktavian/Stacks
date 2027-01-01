@@ -63,6 +63,8 @@ they are the global sections of the cohomology sheaf.
 * [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -71,7 +73,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 /- The standard model of the derived category is forced by
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`. -/
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -84,13 +85,13 @@ variable {Y : AlgebraicSpaces B S hS}
 
 /-- The morphism `Spec(k) ⟶ Y` of algebraic spaces corresponding to a field-valued point of `Y`,
 by the Yoneda lemma. -/
-def toSpace (p : FieldValuedPoint B S hS Y.1) : schemeSpace p.siteObject ⟶ Y :=
+def toSpace (p : FieldValuedPoint B S hS Y.obj) : schemeSpace p.siteObject ⟶ Y :=
   ObjectProperty.homMk (yonedaEquiv.symm p.value)
 
 /-- The field of definition of a field-valued point maps to the sections of the structure sheaf
 of `Spec(k)` over the identity chart of its small étale site, which are the global sections
 `Γ(Spec(k), 𝒪)`. -/
-def fieldToSections (p : FieldValuedPoint B S hS Y.1) :
+def fieldToSections (p : FieldValuedPoint B S hS Y.obj) :
     RingCat.of p.carrier ⟶
       (ringedToposStructureRingSheaf B S hS (schemeSpace p.siteObject)).obj.obj
         (Opposite.op (idChart B S hS p.siteObject)) :=
@@ -106,7 +107,7 @@ variable (Y : AlgebraicSpaces B S hS)
 `dim_k H^n(K ⊗^L k)`. -/
 def derivedFibreBettiAt
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (n : ℤ)
-    (p : FieldValuedPoint B S hS Y.1) : ℕ :=
+    (p : FieldValuedPoint B S hS Y.obj) : ℕ :=
   Module.finrank p.carrier
     ((ModuleCat.restrictScalars p.fieldToSections.hom).obj
       ((SheafOfModules.evaluation
@@ -122,7 +123,7 @@ points `|Y|` of the algebraic space (Stacks 0D1Y): its value at a point is the B
 field-valued point representing it. -/
 def derivedFibreBetti
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (n : ℤ) :
-    points B S hS Y.1 → ℕ :=
+    points B S hS Y.obj → ℕ :=
   fun x => derivedFibreBettiAt Y K n (Quot.out x)
 
 /-- **The derived-fibre Euler characteristic of an object of `D(𝒪_Y)`**, as a function on the
@@ -130,14 +131,14 @@ points `|Y|`: the alternating sum `∑ (-1)^n dim_k H^n(K ⊗^L k)` of its deriv
 numbers (Stacks 0D1Z). -/
 def derivedFibreEuler
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
-    points B S hS Y.1 → ℤ :=
+    points B S hS Y.obj → ℤ :=
   fun x => ∑ᶠ n : ℤ, (n.negOnePow : ℤ) * (derivedFibreBetti Y K n x : ℤ)
 
 /-- The `n`-th derived-fibre Betti number at a point `x` of `|Y|` is the Betti number at the
 representative `Quot.out x` of `x`. -/
 theorem derivedFibreBetti_apply
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (n : ℤ)
-    (x : points B S hS Y.1) :
+    (x : points B S hS Y.obj) :
     derivedFibreBetti Y K n x = derivedFibreBettiAt Y K n (Quot.out x) :=
   rfl
 
@@ -145,7 +146,7 @@ theorem derivedFibreBetti_apply
 `∑ᶠ n, (-1)^n β_n(x)` of the derived-fibre Betti numbers at `x`. -/
 theorem derivedFibreEuler_apply
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (x : points B S hS Y.1) :
+    (x : points B S hS Y.obj) :
     derivedFibreEuler Y K x = ∑ᶠ n : ℤ, (n.negOnePow : ℤ) * (derivedFibreBetti Y K n x : ℤ) :=
   rfl
 
@@ -153,7 +154,7 @@ theorem derivedFibreEuler_apply
 of the object. -/
 theorem derivedFibreBettiAt_congr
     {K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
-    (e : K ≅ L) (n : ℤ) (p : FieldValuedPoint B S hS Y.1) :
+    (e : K ≅ L) (n : ℤ) (p : FieldValuedPoint B S hS Y.obj) :
     derivedFibreBettiAt Y K n p = derivedFibreBettiAt Y L n p :=
   ((ModuleCat.restrictScalars p.fieldToSections.hom).mapIso
     ((SheafOfModules.evaluation
@@ -181,10 +182,10 @@ theorem derivedFibreEuler_congr
 /-- The morphism of a field-valued point of `Y'` followed by `g : Y' ⟶ Y` is the morphism of the
 image field-valued point of `Y`. -/
 theorem FieldValuedPoint.toSpace_map {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)
-    (p : FieldValuedPoint B S hS Y'.1) :
-    (p.map B S hS Y'.1 g.hom).toSpace = p.toSpace ≫ g := by
+    (p : FieldValuedPoint B S hS Y'.obj) :
+    (p.map B S hS Y'.obj g.hom).toSpace = p.toSpace ≫ g := by
   apply ObjectProperty.hom_ext
-  show yonedaEquiv.symm (g.hom.app _ p.value) = yonedaEquiv.symm p.value ≫ g.hom
+  change yonedaEquiv.symm (g.hom.app _ p.value) = yonedaEquiv.symm p.value ≫ g.hom
   rw [yonedaEquiv_symm_naturality_right]
 
 /-- The comparison `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` of derived pullbacks along a composite of morphisms
@@ -200,12 +201,12 @@ a field-valued point `p` of `Y'`, the derived-fibre Betti numbers of `Lg^*K` at 
 `K` at the image point `g ∘ p`. -/
 theorem derivedFibreBettiAt_derivedPullback {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (n : ℤ)
-    (p : FieldValuedPoint B S hS Y'.1) :
+    (p : FieldValuedPoint B S hS Y'.obj) :
     derivedFibreBettiAt Y' ((smallEtaleDerivedModulePullback B S hS g).obj K) n p =
-      derivedFibreBettiAt Y K n (p.map B S hS Y'.1 g.hom) := by
+      derivedFibreBettiAt Y K n (p.map B S hS Y'.obj g.hom) := by
   unfold derivedFibreBettiAt
   have h := FieldValuedPoint.toSpace_map Y g p
-  show _ = Module.finrank p.carrier
+  change _ = Module.finrank p.carrier
     ((ModuleCat.restrictScalars p.fieldToSections.hom).obj
       ((SheafOfModules.evaluation
           (ringedToposStructureRingSheaf B S hS (schemeSpace p.siteObject))
@@ -213,7 +214,7 @@ theorem derivedFibreBettiAt_derivedPullback {Y' : AlgebraicSpaces B S hS} (g : Y
         ((DerivedCategory.homologyFunctor
           (SheafOfModules.{u}
             (ringedToposStructureRingSheaf B S hS (schemeSpace p.siteObject))) n).obj
-          ((smallEtaleDerivedModulePullback B S hS (p.map B S hS Y'.1 g.hom).toSpace).obj K))))
+          ((smallEtaleDerivedModulePullback B S hS (p.map B S hS Y'.obj g.hom).toSpace).obj K))))
   rw [h]
   exact ((ModuleCat.restrictScalars p.fieldToSections.hom).mapIso
     ((SheafOfModules.evaluation (ringedToposStructureRingSheaf B S hS (schemeSpace p.siteObject))

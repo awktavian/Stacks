@@ -106,7 +106,7 @@ theorem exists_closedSubscheme_flatOverAt_iff_factors
   refine ⟨I, fun T g t ht => ?_⟩
   rw [factorsThrough_ideal_iff_ideal_le_ker]
   refine ⟨fun hflat => iSup_le fun z => (factorsThrough_ideal_iff_ideal_le_ker (J z) _).mp
-    ((hJ z g t ht).mp fun y hy hzy => hflat y hy ⟨z.1, z.2, hzy.symm⟩), ?_⟩
+    ((hJ z g t ht).mp fun y hy hzy => hflat y hy ⟨z.val, z.property, hzy.symm⟩), ?_⟩
   rintro h y hy ⟨w, hw, hwy⟩
   exact (hJ ⟨w, hw⟩ g t ht).mpr ((factorsThrough_ideal_iff_ideal_le_ker (J ⟨w, hw⟩) _).mpr
     ((le_iSup J ⟨w, hw⟩).trans h)) y hy hwy.symm

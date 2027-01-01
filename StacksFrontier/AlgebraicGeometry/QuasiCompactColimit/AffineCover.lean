@@ -100,7 +100,7 @@ theorem nonempty_isColimit_of_affineOpens [IsConnected K] (c : Cocone F)
   refine nonempty_isColimit_of_basis _ (B := fun U : X.affineOpens => (U : X.Opens)) ?_ ?_
   · rw [Subtype.range_coe]
     exact X.isBasis_affineOpens
-  · exact fun U => h U U.2
+  · exact fun U => h U U.property
 
 /-- **A cocone of algebra sheaves over a filtered diagram is colimiting as soon as, over every
 affine open, its components are injective and jointly surjective on sections.**  This is the

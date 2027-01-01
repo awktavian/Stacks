@@ -148,7 +148,7 @@ theorem mono_residueFieldMorphism_comp_ι (Z : IntegralClosedSubspace B S hS X) 
     Mono (residueFieldMorphism B S hS Z.subspace.toFunctor Z.isIntegralSpace.2.1
       (Z.genericPoint B S hS) ≫ Z.subspace.ι) :=
   have := (residueFieldRepresentative B S hS Z.subspace.toFunctor Z.isIntegralSpace.2.1
-    (Z.genericPoint B S hS)).2.2
+    (Z.genericPoint B S hS)).property.2
   mono_comp _ _
 
 /-- **Stacks 0EMX** at the generic point of an integral closed subspace. The inclusion of an

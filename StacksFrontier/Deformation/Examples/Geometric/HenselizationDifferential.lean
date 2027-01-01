@@ -243,20 +243,20 @@ public def henselizationFiberPoint
     (F : HenselizationFunctorData (Λ := Λ) (k := k) (P := P) J)
     (x : (ringDeformationProjection Λ k P).Fiber A) :
     (ringDeformationProjection Λ k (henselization P J : Type w)).Fiber A :=
-  ⟨F.functor.obj x.1, (F.functor.w_obj x.1).trans x.2⟩
+  ⟨F.functor.obj x.val, (F.functor.w_obj x.val).trans x.property⟩
 
 /-- The two canonical presentations of the base of a point of a fibre over `k ⊕ V` and of its
 henselization agree through the identification of the two bases. -/
 public theorem fiberSquareZeroEquiv_henselizationFiberPoint (W : FGModuleCat.{w} k)
     (F : HenselizationFunctorData (Λ := Λ) (k := k) (P := P) J)
     (x : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W))
-    (a : (((F.functor.obj x.1).left.base) : Type w)) :
-    fiberSquareZeroEquiv W x ((eqToHom (F.functor.w_obj x.1)).hom a)
+    (a : (((F.functor.obj x.val).left.base) : Type w)) :
+    fiberSquareZeroEquiv W x ((eqToHom (F.functor.w_obj x.val)).hom a)
       = fiberSquareZeroEquiv W (henselizationFiberPoint F x) a := by
-  have h₁ : (eqToHom (F.functor.w_obj x.1)).hom a
-      = ringEquivOfEq (F.functor.w_obj x.1) a := hom_eqToHom_apply _ a
+  have h₁ : (eqToHom (F.functor.w_obj x.val)).hom a
+      = ringEquivOfEq (F.functor.w_obj x.val) a := hom_eqToHom_apply _ a
   exact (congrArg (fun z => fiberSquareZeroEquiv W x z) h₁).trans
-    (ringEquivOfEq_trans_apply (F.functor.w_obj x.1) x.2 a)
+    (ringEquivOfEq_trans_apply (F.functor.w_obj x.val) x.property a)
 
 /-- The canonical presentations of the two bases carry the same element of `k ⊕ V` to elements
 matched by the identification of the bases. -/
@@ -264,7 +264,7 @@ public theorem eqToHom_fiberSquareZeroEquiv_symm_henselization (W : FGModuleCat.
     (F : HenselizationFunctorData (Λ := Λ) (k := k) (P := P) J)
     (x : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W))
     (a : TrivSqZeroExt k W.obj) :
-    (eqToHom (F.functor.w_obj x.1)).hom
+    (eqToHom (F.functor.w_obj x.val)).hom
         ((fiberSquareZeroEquiv W (henselizationFiberPoint F x)).symm a)
       = (fiberSquareZeroEquiv W x).symm a :=
   (fiberSquareZeroEquiv W x).injective <|
@@ -300,48 +300,48 @@ public theorem squareZeroFiberExtClass_henselization (W : FGModuleCat.{w} k)
   let _ := fiber_isScalarTower_aug x
   let _ := fiber_isScalarTower_red x
   let _ := fiber_isPushout x
-  let _ := algebraOfBaseEquiv x.1.left.fiber eX
-  let _ := baseAlgebraOfBaseEquiv x.1.left.fiber eX
-  let _ := isScalarTower_baseAlgebraOfBaseEquiv x.1.left.fiber eX
-  let _ := flat_algebraOfBaseEquiv x.1.left.fiber eX
-    (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX)
+  let _ := algebraOfBaseEquiv x.val.left.fiber eX
+  let _ := baseAlgebraOfBaseEquiv x.val.left.fiber eX
+  let _ := isScalarTower_baseAlgebraOfBaseEquiv x.val.left.fiber eX
+  let _ := flat_algebraOfBaseEquiv x.val.left.fiber eX
+    (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX)
   let _ := fiberAugAlgebra y
   let _ := fiberRedAlgebra y
   let _ := fiberBaseAlgebra y
   let _ := fiber_isScalarTower_aug y
   let _ := fiber_isScalarTower_red y
   let _ := fiber_isPushout y
-  let _ := algebraOfBaseEquiv y.1.left.fiber eY
-  let _ := baseAlgebraOfBaseEquiv y.1.left.fiber eY
-  let _ := isScalarTower_baseAlgebraOfBaseEquiv y.1.left.fiber eY
-  let _ := flat_algebraOfBaseEquiv y.1.left.fiber eY
-    (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY)
+  let _ := algebraOfBaseEquiv y.val.left.fiber eY
+  let _ := baseAlgebraOfBaseEquiv y.val.left.fiber eY
+  let _ := isScalarTower_baseAlgebraOfBaseEquiv y.val.left.fiber eY
+  let _ := flat_algebraOfBaseEquiv y.val.left.fiber eY
+    (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY)
   have hρX := fiberAug_fiberSquareZeroEquiv W x
   have hρY := fiberAug_fiberSquareZeroEquiv W y
   have hgbase : ∀ a : TrivSqZeroExt k W.obj,
-      F.henselizationMap x.1 (algebraMap (TrivSqZeroExt k W.obj) x.1.left.fiber a)
-        = algebraMap (TrivSqZeroExt k W.obj) y.1.left.fiber a := by
+      F.henselizationMap x.val (algebraMap (TrivSqZeroExt k W.obj) x.val.left.fiber a)
+        = algebraMap (TrivSqZeroExt k W.obj) y.val.left.fiber a := by
     intro a
-    rw [algebraMap_eq_algebraMap_symm x.1.left.fiber eX a,
-      algebraMap_eq_algebraMap_symm y.1.left.fiber eY a,
+    rw [algebraMap_eq_algebraMap_symm x.val.left.fiber eX a,
+      algebraMap_eq_algebraMap_symm y.val.left.fiber eY a,
       ← eqToHom_fiberSquareZeroEquiv_symm_henselization W F x a]
-    exact henselizationMap_algebraMap F x.1 (eY.symm a)
+    exact henselizationMap_algebraMap F x.val (eY.symm a)
   exact extClass_eq_towerMap_of_middleRingHom (V := W.obj)
-    (reductionOfBaseEquiv (P := P) x.1.left.fiber eX
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX) hρX)
-    (surjective_algebraMap_of_isPushout x.1.left.fiber (fiberAug_surjective x))
-    (isFirstOrderReduction_reductionOfBaseEquiv x.1.left.fiber eX
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX) hρX)
-    (mem_kerIdeal_smul_of_algebraMap_eq_zero x.1.left.fiber eX
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX) hρX (fiberAug_surjective x))
-    (reductionOfBaseEquiv (P := (henselization P J : Type w)) y.1.left.fiber eY
-      (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY) hρY)
-    (surjective_algebraMap_of_isPushout y.1.left.fiber (fiberAug_surjective y))
-    (isFirstOrderReduction_reductionOfBaseEquiv y.1.left.fiber eY
-      (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY) hρY)
-    (mem_kerIdeal_smul_of_algebraMap_eq_zero y.1.left.fiber eY
-      (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY) hρY (fiberAug_surjective y))
-    c hc (F.henselizationMap x.1) hgbase (F.specialFiber_comm x.1)
+    (reductionOfBaseEquiv (P := P) x.val.left.fiber eX
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX) hρX)
+    (surjective_algebraMap_of_isPushout x.val.left.fiber (fiberAug_surjective x))
+    (isFirstOrderReduction_reductionOfBaseEquiv x.val.left.fiber eX
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX) hρX)
+    (mem_kerIdeal_smul_of_algebraMap_eq_zero x.val.left.fiber eX
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX) hρX (fiberAug_surjective x))
+    (reductionOfBaseEquiv (P := (henselization P J : Type w)) y.val.left.fiber eY
+      (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY) hρY)
+    (surjective_algebraMap_of_isPushout y.val.left.fiber (fiberAug_surjective y))
+    (isFirstOrderReduction_reductionOfBaseEquiv y.val.left.fiber eY
+      (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY) hρY)
+    (mem_kerIdeal_smul_of_algebraMap_eq_zero y.val.left.fiber eY
+      (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY) hρY (fiberAug_surjective y))
+    c hc (F.henselizationMap x.val) hgbase (F.specialFiber_comm x.val)
 
 end Fibre
 
@@ -568,8 +568,7 @@ public theorem tensorRankOneBaseChangeEquiv_tensorCoefficientMap (ι : V ≃ₗ[
     (x : P ⊗[k] V) :
     tensorRankOneBaseChangeEquiv k P Bh ι (tensorCoefficientMap k P Bh x)
       = TensorProduct.mk P Bh P 1 (tensorRankOneTrivialization k P ι x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul p v =>
       rw [tensorCoefficientMap_tmul]

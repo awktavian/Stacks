@@ -70,98 +70,100 @@ namespace AlgebraicGeometry.Space
 namespace CodimensionZeroPresentation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (P : CodimensionZeroPresentation B S hS X.1) (M : Modules.{u, u} B S hS X.1 X.2)
-    (τ : (η : CodimensionZeroPoints B S hS X.1) → P.genericPointPullback η.2 M ≅
+    (P : CodimensionZeroPresentation B S hS X.obj) (M : Modules.{u, u} B S hS X.obj X.property)
+    (τ : (η : CodimensionZeroPoints B S hS X.obj) → P.genericPointPullback η.property M ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (P.specStalkSpace η.2).1 (P.specStalkSpace η.2).2).O))
+        (smallEtaleRingedSite B S hS (P.specStalkSpace η.property).obj
+            (P.specStalkSpace η.property).property).O))
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
 
 /-! ### The meromorphic value -/
 
 /-- The comparison of the first conclusion of Stacks 0ENA over a chart, as a bijection of the
 meromorphic functions with the product of the regular functions at the codimension-zero points. -/
-noncomputable def genericPointComparisonEquiv (U : SmallEtale B S hS X.1) :
-    (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U) ≃
-      ∀ η : CodimensionZeroPoints B S hS X.1,
-        (P.genericPointStructureSheaf η.2).obj.obj (op U) :=
+noncomputable def genericPointComparisonEquiv (U : SmallEtale B S hS X.obj) :
+    (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U) ≃
+      ∀ η : CodimensionZeroPoints B S hS X.obj,
+        (P.genericPointStructureSheaf η.property).obj.obj (op U) :=
   Equiv.ofBijective _ (P.bijective_pi_genericPointComparison_app_of_isIso hwa hfin U)
 
 /-- The bijection `genericPointComparisonEquiv` sends a meromorphic function to the family of its
 comparison images at the codimension-zero points. -/
 @[simp]
-theorem genericPointComparisonEquiv_apply (U : SmallEtale B S hS X.1)
-    (s : (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U))
-    (η : CodimensionZeroPoints B S hS X.1) :
+theorem genericPointComparisonEquiv_apply (U : SmallEtale B S hS X.obj)
+    (s : (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U))
+    (η : CodimensionZeroPoints B S hS X.obj) :
     P.genericPointComparisonEquiv hwa hfin U s η =
-      ((P.genericPointComparison η.2).hom.app (op U)).hom s :=
+      ((P.genericPointComparison η.property).hom.app (op U)).hom s :=
   rfl
 
 /-- **The meromorphic value of a section of `M` over an étale chart**: the unique meromorphic
 function whose comparison image at each codimension-zero point `η` is the value of the section
 at `η`. -/
-noncomputable def meromorphicValue (U : SmallEtale B S hS X.1) (s : M.val.obj (op U)) :
-    (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U) :=
+noncomputable def meromorphicValue (U : SmallEtale B S hS X.obj) (s : M.val.obj (op U)) :
+    (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U) :=
   (P.genericPointComparisonEquiv hwa hfin U).symm
-    fun η => P.genericPointValue η.2 M (τ η).hom U s
+    fun η => P.genericPointValue η.property M (τ η).hom U s
 
 /-- **The defining property of the meromorphic value**: its comparison image at `η` is the value
 at `η`. -/
-theorem genericPointComparison_meromorphicValue (U : SmallEtale B S hS X.1)
-    (s : M.val.obj (op U)) (η : CodimensionZeroPoints B S hS X.1) :
-    ((P.genericPointComparison η.2).hom.app (op U)).hom
+theorem genericPointComparison_meromorphicValue (U : SmallEtale B S hS X.obj)
+    (s : M.val.obj (op U)) (η : CodimensionZeroPoints B S hS X.obj) :
+    ((P.genericPointComparison η.property).hom.app (op U)).hom
         (P.meromorphicValue M τ hwa hfin U s) =
-      P.genericPointValue η.2 M (τ η).hom U s :=
+      P.genericPointValue η.property M (τ η).hom U s :=
   congrFun ((P.genericPointComparisonEquiv hwa hfin U).apply_symm_apply
-    fun η => P.genericPointValue η.2 M (τ η).hom U s) η
+    fun η => P.genericPointValue η.property M (τ η).hom U s) η
 
 include hwa hfin in
 /-- Two meromorphic functions with the same comparison image at every codimension-zero point are
 equal. -/
-theorem eq_of_genericPointComparison_eq (U : SmallEtale B S hS X.1)
-    {a b : (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)}
-    (h : ∀ η : CodimensionZeroPoints B S hS X.1,
-      ((P.genericPointComparison η.2).hom.app (op U)).hom a =
-        ((P.genericPointComparison η.2).hom.app (op U)).hom b) :
+theorem eq_of_genericPointComparison_eq (U : SmallEtale B S hS X.obj)
+    {a b : (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)}
+    (h : ∀ η : CodimensionZeroPoints B S hS X.obj,
+      ((P.genericPointComparison η.property).hom.app (op U)).hom a =
+        ((P.genericPointComparison η.property).hom.app (op U)).hom b) :
     a = b :=
   (P.bijective_pi_genericPointComparison_app_of_isIso hwa hfin U).injective (funext h)
 
 /-- The meromorphic value is additive. -/
-theorem meromorphicValue_add (U : SmallEtale B S hS X.1) (s s' : M.val.obj (op U)) :
+theorem meromorphicValue_add (U : SmallEtale B S hS X.obj) (s s' : M.val.obj (op U)) :
     P.meromorphicValue M τ hwa hfin U (s + s') =
       P.meromorphicValue M τ hwa hfin U s + P.meromorphicValue M τ hwa hfin U s' := by
   refine P.eq_of_genericPointComparison_eq hwa hfin U fun η => ?_
   rw [P.genericPointComparison_meromorphicValue M τ hwa hfin U (s + s') η,
     map_add, P.genericPointComparison_meromorphicValue M τ hwa hfin U s η,
     P.genericPointComparison_meromorphicValue M τ hwa hfin U s' η]
-  exact P.genericPointValue_add η.2 M (τ η).hom U s s'
+  exact P.genericPointValue_add η.property M (τ η).hom U s s'
 
 /-- The meromorphic value is `𝒪_X`-linear: the value of `r • s` is the image of `r` in `𝒦_X`
 times the value of `s`. -/
-theorem meromorphicValue_smul (U : SmallEtale B S hS X.1)
+theorem meromorphicValue_smul (U : SmallEtale B S hS X.obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj (op U))
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj (op U))
     (s : M.val.obj (op U)) :
     P.meromorphicValue M τ hwa hfin U (r • s) =
-      ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op U)).hom r *
+      ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op U)).hom r *
         P.meromorphicValue M τ hwa hfin U s := by
   refine P.eq_of_genericPointComparison_eq hwa hfin U fun η => ?_
   rw [P.genericPointComparison_meromorphicValue M τ hwa hfin U (r • s) η,
     map_mul, P.genericPointComparison_meromorphicValue M τ hwa hfin U s η,
-    P.genericPointComparison_app_toMeromorphicFunctionSheaf η.2 U r]
-  exact P.genericPointValue_smul η.2 M (τ η).hom U r s
+    P.genericPointComparison_app_toMeromorphicFunctionSheaf η.property U r]
+  exact P.genericPointValue_smul η.property M (τ η).hom U r s
 
 /-- The meromorphic value is natural in the chart. -/
-theorem meromorphicValue_map {U V : SmallEtale B S hS X.1} (k : U ⟶ V)
+theorem meromorphicValue_map {U V : SmallEtale B S hS X.obj} (k : U ⟶ V)
     (s : M.val.obj (op V)) :
     P.meromorphicValue M τ hwa hfin U ((M.val.map k.op).hom s) =
-      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.map k.op).hom
+      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.map k.op).hom
         (P.meromorphicValue M τ hwa hfin V s) := by
   refine P.eq_of_genericPointComparison_eq hwa hfin U fun η => ?_
   rw [P.genericPointComparison_meromorphicValue M τ hwa hfin U ((M.val.map k.op).hom s) η,
-    P.genericPointValue_map η.2 M (τ η).hom k s,
+    P.genericPointValue_map η.property M (τ η).hom k s,
     ← P.genericPointComparison_meromorphicValue M τ hwa hfin V s η]
-  exact (ConcreteCategory.congr_hom ((P.genericPointComparison η.2).hom.naturality k.op) _).symm
+  exact (ConcreteCategory.congr_hom
+      ((P.genericPointComparison η.property).hom.naturality k.op) _).symm
 
 /-! ### The morphism of modules, and injectivity at a free generator -/
 
@@ -169,9 +171,10 @@ theorem meromorphicValue_map {U V : SmallEtale B S hS X.1} (k : U ⟶ V)
 read by restriction of scalars along `𝒪_X ⟶ 𝒦_X`. -/
 noncomputable def meromorphicValueHom :
     M.val ⟶ (Stacks.PresheafOfModules.ChangeOfRings.restrictScalars
-        (toMeromorphicFunctionSheaf B S hS X.1 X.2).hom).obj
+        (toMeromorphicFunctionSheaf B S hS X.obj X.property).hom).obj
       (PresheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS X.1 X.2).O).obj) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (meromorphicRingedSite B S hS X.obj X.property).O).obj) :=
   PresheafOfModules.homMk
     { app := fun U => AddCommGrpCat.ofHom
         (AddMonoidHom.mk' (fun s => P.meromorphicValue M τ hwa hfin U.unop s)
@@ -184,7 +187,7 @@ noncomputable def meromorphicValueHom :
 /-- The component of `meromorphicValueHom` over a chart `U` sends a section `s` to its
 meromorphic value. -/
 @[simp]
-theorem meromorphicValueHom_app (U : SmallEtale B S hS X.1) (s : M.val.obj (op U)) :
+theorem meromorphicValueHom_app (U : SmallEtale B S hS X.obj) (s : M.val.obj (op U)) :
     ((P.meromorphicValueHom M τ hwa hfin).app (op U)).hom s =
       P.meromorphicValue M τ hwa hfin U s :=
   rfl
@@ -200,20 +203,20 @@ are jointly injective. -/
 theorem injective_mul_meromorphicValue
     (hM : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property M)
-    (V : SmallEtale B S hS X.1)
-    (e : (W : SmallEtale B S hS X.1) → (W ⟶ V) → M.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V) (g : W' ⟶ W),
+    (V : SmallEtale B S hS X.obj)
+    (e : (W : SmallEtale B S hS X.obj) → (W ⟶ V) → M.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V) (g : W' ⟶ W),
       (M.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hbij : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V),
-      Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e W k)
-    (U : SmallEtale B S hS X.1) (k : U ⟶ V) :
-    Function.Injective fun z : (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U) ↦
+    (hbij : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V),
+      Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e W k)
+    (U : SmallEtale B S hS X.obj) (k : U ⟶ V) :
+    Function.Injective fun z : (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U) ↦
       z * P.meromorphicValue M τ hwa hfin U (e U k) := by
   intro z z' hz
   refine P.eq_of_genericPointComparison_eq hwa hfin U fun η => ?_
-  refine P.injective_mul_genericPointValue η.2 M (τ η).hom inferInstance hM V e hcompat hbij
+  refine P.injective_mul_genericPointValue η.property M (τ η).hom inferInstance hM V e hcompat hbij
     U k ?_
-  have h := congrArg ((P.genericPointComparison η.2).hom.app (op U)).hom hz
+  have h := congrArg ((P.genericPointComparison η.property).hom.app (op U)).hom hz
   simpa only [map_mul, P.genericPointComparison_meromorphicValue M τ hwa hfin U (e U k) η] using h
 
 end CodimensionZeroPresentation

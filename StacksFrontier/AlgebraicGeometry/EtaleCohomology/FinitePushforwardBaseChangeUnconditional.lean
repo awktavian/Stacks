@@ -102,30 +102,31 @@ public theorem isLocallySurjective_of_surjective_etaleStalkMap_type_univ (α : F
   replace hz : (Φ.presheafFiber.map α.hom) (Φ.toPresheafFiber W y F.obj c) =
       Φ.toPresheafFiber V p G.obj b := hz
   rw [Φ.toPresheafFiber_naturality_apply α.hom] at hz
-  let ZW : Φ.fiber.Elements := ⟨W, y⟩
-  let ZV : Φ.fiber.Elements := ⟨V, p⟩
+  let ZW : Φ.fiber.Elements := ⟨y⟩
+  let ZV : Φ.fiber.Elements := ⟨p⟩
   let Z : Φ.fiber.Elements := IsCofiltered.min ZW ZV
   let l : Z ⟶ ZW := IsCofiltered.minToLeft ZW ZV
   let r : Z ⟶ ZV := IsCofiltered.minToRight ZW ZV
-  have hl : Φ.toPresheafFiber Z.1 Z.2 G.obj (G.obj.map l.1.op (α.hom.app (op W) c)) =
+  have hl : Φ.toPresheafFiber Z.obj Z.val G.obj (G.obj.map l.hom.op (α.hom.app (op W) c)) =
       Φ.toPresheafFiber W y G.obj (α.hom.app (op W) c) := by
-    have := ConcreteCategory.congr_hom (Φ.toPresheafFiber_w l.1 Z.2 G.obj)
+    have := ConcreteCategory.congr_hom (Φ.toPresheafFiber_w l.hom Z.val G.obj)
       (α.hom.app (op W) c)
-    rwa [l.2] at this
-  have hr : Φ.toPresheafFiber Z.1 Z.2 G.obj (G.obj.map r.1.op b) =
+    rwa [l.map_val] at this
+  have hr : Φ.toPresheafFiber Z.obj Z.val G.obj (G.obj.map r.hom.op b) =
       Φ.toPresheafFiber V p G.obj b := by
-    have := ConcreteCategory.congr_hom (Φ.toPresheafFiber_w r.1 Z.2 G.obj) b
-    rwa [r.2] at this
+    have := ConcreteCategory.congr_hom (Φ.toPresheafFiber_w r.hom Z.val G.obj) b
+    rwa [r.map_val] at this
   obtain ⟨Y, k, y', hy', heq⟩ :=
-    (Φ.toPresheafFiber_eq_iff' (P := G.obj) Z.1 Z.2 (G.obj.map l.1.op (α.hom.app (op W) c))
-      (G.obj.map r.1.op b)).1 (hl.trans (hz.trans hr.symm))
-  refine ⟨Y, k ≫ r.1, ⟨F.obj.map (k ≫ l.1).op c, ?_⟩, ?_⟩
+    (Φ.toPresheafFiber_eq_iff' (P := G.obj) Z.obj Z.val (G.obj.map l.hom.op (α.hom.app (op W) c))
+      (G.obj.map r.hom.op b)).1 (hl.trans (hz.trans hr.symm))
+  refine ⟨Y, k ≫ r.hom, ⟨F.obj.map (k ≫ l.hom).op c, ?_⟩, ?_⟩
   · rwa [NatTrans.naturality_apply, op_comp, op_comp, G.obj.map_comp, G.obj.map_comp,
       types_comp_apply, types_comp_apply]
-  · have h1 : y'.1 ≫ (SmallEtale.toScheme B X hX).map k = Z.2.1 := congrArg Subtype.val hy'
-    have h2 : Z.2.1 ≫ (SmallEtale.toScheme B X hX).map r.1 = p.1 := congrArg Subtype.val r.2
-    refine ⟨y'.1 default, ?_⟩
-    have hfac : y'.1 ≫ (SmallEtale.toScheme B X hX).map (k ≫ r.1) = p.1 := by
+  · have h1 : y'.val ≫ (SmallEtale.toScheme B X hX).map k = Z.val.val := congrArg Subtype.val hy'
+    have h2 : Z.val.val ≫ (SmallEtale.toScheme B X hX).map r.hom = p.val :=
+      congrArg Subtype.val r.map_val
+    refine ⟨y'.val default, ?_⟩
+    have hfac : y'.val ≫ (SmallEtale.toScheme B X hX).map (k ≫ r.hom) = p.val := by
       rw [Functor.map_comp, ← Category.assoc, h1, h2]
     rw [← geometricPointOfEtalePointLift_base B X hX V x, ← hfac]
     rfl
@@ -144,12 +145,12 @@ public theorem isLocallyInjective_of_injective_etaleStalkMap_type_univ (α : F �
   let Φ := geometricPointSitePoint B X hX s
   let p : Φ.fiber.obj V := geometricPointOfEtalePointLift B X hX V x
   have hgerm : Φ.toPresheafFiber V p F.obj a₁ = Φ.toPresheafFiber V p F.obj a₂ := h s <| by
-    show (Φ.presheafFiber.map α.hom) (Φ.toPresheafFiber V p F.obj a₁) =
+    change (Φ.presheafFiber.map α.hom) (Φ.toPresheafFiber V p F.obj a₁) =
       (Φ.presheafFiber.map α.hom) (Φ.toPresheafFiber V p F.obj a₂)
     rw [Φ.toPresheafFiber_naturality_apply α.hom, Φ.toPresheafFiber_naturality_apply α.hom, ha]
   obtain ⟨Y, k, y', hy', heq⟩ := (Φ.toPresheafFiber_eq_iff' (P := F.obj) V p a₁ a₂).1 hgerm
-  refine ⟨Y, k, heq, ⟨y'.1 default, ?_⟩⟩
-  have h1 : y'.1 ≫ (SmallEtale.toScheme B X hX).map k = p.1 := congrArg Subtype.val hy'
+  refine ⟨Y, k, heq, ⟨y'.val default, ?_⟩⟩
+  have h1 : y'.val ≫ (SmallEtale.toScheme B X hX).map k = p.val := congrArg Subtype.val hy'
   rw [← geometricPointOfEtalePointLift_base B X hX V x, ← h1]
   rfl
 
@@ -175,19 +176,19 @@ evaluated on the unit of inverse and direct image, is the comparison of Tag 03Q1
 geometric point `x` of `T` and a sheaf `A` on the small étale site of `S`, the germ at `x ∘ k`
 of a section of `A`, pushed into `k_* k⁻¹ A` and then read at `x`, is its germ in the stalk of
 `k⁻¹ A`. -/
-public theorem pushforwardEtaleStalkComponent_unit_univ (x : GeometricPoint T.1)
-    (A : Sheaf (SmallEtale.topology B S.1 S.property) (Type (max (u + 1) v)))
-    (z : etaleStalk B S.1 S.property (x.map (B.inclusion.map k)) A.obj) :
+public theorem pushforwardEtaleStalkComponent_unit_univ (x : GeometricPoint T.obj)
+    (A : Sheaf (SmallEtale.topology B S.obj S.property) (Type (max (u + 1) v)))
+    (z : etaleStalk B S.obj S.property (x.map (B.inclusion.map k)) A.obj) :
     pushforwardEtaleStalkComponentUniv B k x (x.map (B.inclusion.map k)) rfl
         ((B.smallInverseImage k (Type (max (u + 1) v))).obj A)
-        ((etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property (x.map (B.inclusion.map k))).map
+        ((etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property (x.map (B.inclusion.map k))).map
           ((B.smallPullbackAdjunction k (Type (max (u + 1) v))).unit.app A) z) =
       (smallEtalePullbackStalkIsoUniv B k x).inv.app A z := by
   let adj := B.smallPullbackAdjunction k (Type (max (u + 1) v))
   let L := B.smallInverseImage k (Type (max (u + 1) v))
   let R := B.smallPushforward k (Type (max (u + 1) v))
-  let SS := etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property (x.map (B.inclusion.map k))
-  let ST := etaleStalkFunctor.{u, max (u + 1) v} B T.1 T.property x
+  let SS := etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property (x.map (B.inclusion.map k))
+  let ST := etaleStalkFunctor.{u, max (u + 1) v} B T.obj T.property x
   let iso := smallEtalePullbackStalkIsoUniv B k x
   have key : SS.map (adj.unit.app A) ≫ iso.inv.app (R.obj (L.obj A)) ≫
       ST.map (adj.counit.app (L.obj A)) = iso.inv.app A := by
@@ -213,12 +214,12 @@ lifts of `y` through `f'` correspond, by composition with `g'`, to the lifts of 
 public def finiteBaseChangeStalkEquivUniv
     (sq : IsPullback (B.inclusion.map g') (B.inclusion.map f') (B.inclusion.map f)
       (B.inclusion.map g))
-    [IsFinite (B.inclusion.map f)] (y : GeometricPoint Y'.1)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (max (u + 1) v))) :
-    etaleStalk B Y'.1 Y'.property y
+    [IsFinite (B.inclusion.map f)] (y : GeometricPoint Y'.obj)
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) v))) :
+    etaleStalk B Y'.obj Y'.property y
         (((B.smallPushforward f' (Type (max (u + 1) v))).obj
           ((B.smallInverseImage g' (Type (max (u + 1) v))).obj F)).obj) ≃
-      etaleStalk B Y'.1 Y'.property y
+      etaleStalk B Y'.obj Y'.property y
         (((B.smallInverseImage g (Type (max (u + 1) v))).obj
           ((B.smallPushforward f (Type (max (u + 1) v))).obj F)).obj) :=
   haveI : IsFinite (B.inclusion.map f') := MorphismProperty.of_isPullback sq inferInstance
@@ -239,16 +240,16 @@ public theorem isIso_smallEtaleBaseChangeNatTrans_of_stalkMap_eq_univ
       (B.inclusion.map g))
     [IsFinite (B.inclusion.map f)]
     (h : g' ≫ f = f' ≫ g)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (max (u + 1) v)))
-    (hstalk : ∀ (y : GeometricPoint Y'.1)
-      (z : etaleStalk B Y'.1 Y'.property y
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) v)))
+    (hstalk : ∀ (y : GeometricPoint Y'.obj)
+      (z : etaleStalk B Y'.obj Y'.property y
         (((B.smallInverseImage g (Type (max (u + 1) v))).obj
           ((B.smallPushforward f (Type (max (u + 1) v))).obj F)).obj)),
-      (etaleStalkFunctor.{u, max (u + 1) v} B Y'.1 Y'.property y).map
+      (etaleStalkFunctor.{u, max (u + 1) v} B Y'.obj Y'.property y).map
           ((smallEtaleBaseChangeNatTransUniv B g' f' f g h).app F) z =
         (finiteBaseChangeStalkEquivUniv.{u, v} B g' f' f g sq y F).symm z) :
     IsIso ((smallEtaleBaseChangeNatTransUniv B g' f' f g h).app F) :=
-  isIso_of_bijective_etaleStalkMap_univ B Y'.1 Y'.property _ fun y => by
+  isIso_of_bijective_etaleStalkMap_univ B Y'.obj Y'.property _ fun y => by
     have hb := (finiteBaseChangeStalkEquivUniv.{u, v} B g' f' f g sq y F).symm.bijective
     refine ⟨fun a b hab => hb.1 ?_, fun c => ?_⟩
     · exact ((hstalk y a).symm.trans hab).trans (hstalk y b)
@@ -259,63 +260,63 @@ end StalkBaseChange
 
 /-- Equal morphisms of sheaves induce the same map on the étale stalk at a geometric point. -/
 theorem etaleStalkFunctor_map_congr_univ (B : BigEtaleSite.{u}) (S : B.Scheme)
-    (s : GeometricPoint S.1)
-    {P Q : Sheaf (SmallEtale.topology B S.1 S.property) (Type (max (u + 1) v))} {a b : P ⟶ Q}
-    (hab : a = b) (ζ : (etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).obj P) :
-    (etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).map a ζ =
-      (etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).map b ζ :=
-  congrArg (fun m => (etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).map m ζ) hab
+    (s : GeometricPoint S.obj)
+    {P Q : Sheaf (SmallEtale.topology B S.obj S.property) (Type (max (u + 1) v))} {a b : P ⟶ Q}
+    (hab : a = b) (ζ : (etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).obj P) :
+    (etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).map a ζ =
+      (etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).map b ζ :=
+  congrArg (fun m => (etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).map m ζ) hab
 
 /-- The map on étale stalks induced by a composite of morphisms of sheaves is the composite of
 the induced maps. -/
 theorem etaleStalkFunctor_map_comp_apply_univ (B : BigEtaleSite.{u}) (S : B.Scheme)
-    (s : GeometricPoint S.1)
-    {P Q R : Sheaf (SmallEtale.topology B S.1 S.property) (Type (max (u + 1) v))}
+    (s : GeometricPoint S.obj)
+    {P Q R : Sheaf (SmallEtale.topology B S.obj S.property) (Type (max (u + 1) v))}
     (a : P ⟶ Q) (b : Q ⟶ R)
-    (ζ : (etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).obj P) :
-    (etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).map (a ≫ b) ζ =
-      (etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).map b
-        ((etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).map a ζ) :=
+    (ζ : (etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).obj P) :
+    (etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).map (a ≫ b) ζ =
+      (etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).map b
+        ((etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).map a ζ) :=
   ConcreteCategory.congr_hom
-    ((etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).map_comp a b) ζ
+    ((etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).map_comp a b) ζ
 
 section BaseChangeNeighborhood
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) {x : GeometricPoint X.1}
-  {y : GeometricPoint Y.1} (h : x.map (B.inclusion.map f) = y)
-  (V : SmallEtale B Y.1 Y.property) (v : (geometricPointFiber B Y.1 Y.property y).obj V)
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) {x : GeometricPoint X.obj}
+  {y : GeometricPoint Y.obj} (h : x.map (B.inclusion.map f) = y)
+  (V : SmallEtale B Y.obj Y.property) (v : (geometricPointFiber B Y.obj Y.property y).obj V)
 
 /-- **The comparison on germs, at the base-changed neighborhood.** The germ at `y` of a section
 of `f_* F` over an étale neighborhood `V` of `y` is sent to the germ at `x` of the same section,
 read over the pointed étale neighborhood `V ×_Y X` of `x`. -/
 theorem pushforwardEtaleStalkComponent_germ_baseChange_univ
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (max (u + 1) v)))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) v)))
     (σ : F.obj.obj (op ((smallEtaleBaseChange B f).obj V))) :
     pushforwardEtaleStalkComponentUniv B f x y h F
-        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.property y)).op ⋙
-          ((B.smallPushforward f (Type (max (u + 1) v))).obj F).obj) (op ⟨V, v⟩) σ) =
-      colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property x)).op ⋙ F.obj)
-        (op ⟨(smallEtaleBaseChange B f).obj V, baseChangeEtalePoint B f h V v⟩) σ := by
-  have h0 : (SmallEtale.toScheme B X.1 X.property).map
+        (colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property y)).op ⋙
+          ((B.smallPushforward f (Type (max (u + 1) v))).obj F).obj) (op ⟨v⟩) σ) =
+      colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property x)).op ⋙ F.obj)
+        (op ⟨baseChangeEtalePoint B f h V v⟩) σ := by
+  have h0 : (SmallEtale.toScheme B X.obj X.property).map
       (𝟙 ((smallEtaleBaseChange B f).obj V)) = 𝟙 _ :=
     CategoryTheory.Functor.map_id _ _
-  have h1 : (SmallEtale.toScheme B X.1 X.property).map
+  have h1 : (SmallEtale.toScheme B X.obj X.property).map
         (𝟙 ((smallEtaleBaseChange B f).obj V)) ≫
       B.inclusion.map (pullback.fst V.obj.hom f) =
       B.inclusion.map (pullback.fst V.obj.hom f) :=
     (congrArg (fun m => m ≫ B.inclusion.map (pullback.fst V.obj.hom f)) h0).trans
       (Category.id_comp _)
-  have ht : (baseChangeEtalePoint B f h V v).1 ≫
-      (SmallEtale.toScheme B X.1 X.property).map (𝟙 ((smallEtaleBaseChange B f).obj V)) ≫
+  have ht : (baseChangeEtalePoint B f h V v).val ≫
+      (SmallEtale.toScheme B X.obj X.property).map (𝟙 ((smallEtaleBaseChange B f).obj V)) ≫
         B.inclusion.map (pullback.fst V.obj.hom f) =
-      eqToHom (congrArg (fun q : GeometricPoint Y.1 => q.source) h) ≫ v.1 :=
-    (congrArg (fun m => (baseChangeEtalePoint B f h V v).1 ≫ m) h1).trans
+      eqToHom (congrArg (fun q : GeometricPoint Y.obj => q.source) h) ≫ v.val :=
+    (congrArg (fun m => (baseChangeEtalePoint B f h V v).val ≫ m) h1).trans
       (baseChangeEtalePointHom_fst B f h V v)
-  refine (pushforwardEtaleStalkComponent_germ_univ B f x y h F ⟨V, v⟩
-    ⟨(smallEtaleBaseChange B f).obj V, baseChangeEtalePoint B f h V v⟩ (𝟙 _) ht σ).trans ?_
+  refine (pushforwardEtaleStalkComponent_germ_univ B f x y h F ⟨v⟩
+    ⟨baseChangeEtalePoint B f h V v⟩ (𝟙 _) ht σ).trans ?_
   exact congrArg (fun z => colimit.ι
-      ((CategoryOfElements.π (geometricPointFiber B X.1 X.property x)).op ⋙ F.obj)
-      (op ⟨(smallEtaleBaseChange B f).obj V, baseChangeEtalePoint B f h V v⟩) z)
+      ((Functor.Elements.π (geometricPointFiber B X.obj X.property x)).op ⋙ F.obj)
+      (op ⟨baseChangeEtalePoint B f h V v⟩) z)
     (ConcreteCategory.congr_hom (F.obj.map_id (op ((smallEtaleBaseChange B f).obj V))) σ)
 
 end BaseChangeNeighborhood
@@ -324,10 +325,10 @@ section Composite
 
 variable (B : BigEtaleSite.{u}) {W T S : B.Scheme} (k : W ⟶ T) (l : T ⟶ S)
 
-variable {w : GeometricPoint W.1} {t : GeometricPoint T.1} {s : GeometricPoint S.1}
+variable {w : GeometricPoint W.obj} {t : GeometricPoint T.obj} {s : GeometricPoint S.obj}
   (hk : w.map (B.inclusion.map k) = t) (hl : t.map (B.inclusion.map l) = s)
   (hm : w.map (B.inclusion.map (k ≫ l)) = s)
-  (V : SmallEtale B S.1 S.property) (v : (geometricPointFiber B S.1 S.property s).obj V)
+  (V : SmallEtale B S.obj S.property) (v : (geometricPointFiber B S.obj S.property s).obj V)
 
 /-- **The canonical stalk map of a direct image is multiplicative in the morphism.** Let
 `k : W ⟶ T` and `l : T ⟶ S`, and let `w`, `t`, `s` be geometric points of `W`, `T`, `S` with `w`
@@ -336,31 +337,31 @@ from the stalk of `(k ≫ l)_* F` at `s` to the stalk of `F` at `w` is the map f
 sheaf `k_* F`, followed by the map for `k`, after the identification `(k ≫ l)_* F = l_* k_* F`
 of Tag 021J. -/
 theorem pushforwardEtaleStalkComponent_comp_univ
-    (F : Sheaf (SmallEtale.topology B W.1 W.property) (Type (max (u + 1) v)))
-    (z : etaleStalk B S.1 S.property s
+    (F : Sheaf (SmallEtale.topology B W.obj W.property) (Type (max (u + 1) v)))
+    (z : etaleStalk B S.obj S.property s
       (((B.smallPushforward (k ≫ l) (Type (max (u + 1) v))).obj F).obj)) :
     pushforwardEtaleStalkComponentUniv B (k ≫ l) w s hm F z =
       pushforwardEtaleStalkComponentUniv B k w t hk F
         (pushforwardEtaleStalkComponentUniv B l t s hl
             ((B.smallPushforward k (Type (max (u + 1) v))).obj F)
-          ((etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).map
+          ((etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).map
             ((smallEtaleSheafPushforwardCompIso B W T S k l (Type (max (u + 1) v))).inv.app F)
               z)) := by
   obtain ⟨V, v, σ, hz⟩ :=
-    (geometricPointSitePoint B S.1 S.property s).toPresheafFiber_jointly_surjective
+    (geometricPointSitePoint B S.obj S.property s).toPresheafFiber_jointly_surjective
       (P := ((B.smallPushforward (k ≫ l) (Type (max (u + 1) v))).obj F).obj) z
-  have hz' : colimit.ι ((CategoryOfElements.π (geometricPointFiber B S.1 S.property s)).op ⋙
-      ((B.smallPushforward (k ≫ l) (Type (max (u + 1) v))).obj F).obj) (op ⟨V, v⟩) σ = z := hz
+  have hz' : colimit.ι ((Functor.Elements.π (geometricPointFiber B S.obj S.property s)).op ⋙
+      ((B.smallPushforward (k ≫ l) (Type (max (u + 1) v))).obj F).obj) (op ⟨v⟩) σ = z := hz
   subst hz'
-  have hR1 : (etaleStalkFunctor.{u, max (u + 1) v} B S.1 S.property s).map
+  have hR1 : (etaleStalkFunctor.{u, max (u + 1) v} B S.obj S.property s).map
         ((smallEtaleSheafPushforwardCompIso B W T S k l (Type (max (u + 1) v))).inv.app F)
-        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S.1 S.property s)).op ⋙
-          ((B.smallPushforward (k ≫ l) (Type (max (u + 1) v))).obj F).obj) (op ⟨V, v⟩) σ) =
-      colimit.ι ((CategoryOfElements.π (geometricPointFiber B S.1 S.property s)).op ⋙
+        (colimit.ι ((Functor.Elements.π (geometricPointFiber B S.obj S.property s)).op ⋙
+          ((B.smallPushforward (k ≫ l) (Type (max (u + 1) v))).obj F).obj) (op ⟨v⟩) σ) =
+      colimit.ι ((Functor.Elements.π (geometricPointFiber B S.obj S.property s)).op ⋙
         ((B.smallPushforward l (Type (max (u + 1) v))).obj
-          ((B.smallPushforward k (Type (max (u + 1) v))).obj F)).obj) (op ⟨V, v⟩)
+          ((B.smallPushforward k (Type (max (u + 1) v))).obj F)).obj) (op ⟨v⟩)
         (F.obj.map ((smallEtaleBaseChange_compIso B W T S k l).val.hom.app V).op σ) :=
-    (geometricPointSitePoint B S.1 S.property s).toPresheafFiber_naturality_apply
+    (geometricPointSitePoint B S.obj S.property s).toPresheafFiber_naturality_apply
       ((smallEtaleSheafPushforwardCompIso B W T S k l (Type (max (u + 1) v))).inv.app F).hom V v σ
   have c1 := congrArg (fun a => pushforwardEtaleStalkComponentUniv B k w t hk F
     (pushforwardEtaleStalkComponentUniv B l t s hl
@@ -372,13 +373,13 @@ theorem pushforwardEtaleStalkComponent_comp_univ
   have c3 := pushforwardEtaleStalkComponent_germ_baseChange_univ.{u, v} B k hk
     ((smallEtaleBaseChange B l).obj V) (baseChangeEtalePoint B l hl V v) F
     (F.obj.map ((smallEtaleBaseChange_compIso B W T S k l).val.hom.app V).op σ)
-  have c4 := (geometricPointSitePoint B W.1 W.property w).toPresheafFiber_w_apply
+  have c4 := (geometricPointSitePoint B W.obj W.property w).toPresheafFiber_w_apply
     ((smallEtaleBaseChange_compIso B W T S k l).val.hom.app V)
     (baseChangeEtalePoint B k hk ((smallEtaleBaseChange B l).obj V)
       (baseChangeEtalePoint B l hl V v)) F.obj σ
   have c5 := congrArg (fun pt => colimit.ι
-      ((CategoryOfElements.π (geometricPointFiber B W.1 W.property w)).op ⋙ F.obj)
-      (op ⟨(smallEtaleBaseChange B (k ≫ l)).obj V, pt⟩) σ)
+      ((Functor.Elements.π (geometricPointFiber B W.obj W.property w)).op ⋙ F.obj)
+      (op ⟨pt⟩) σ)
     (baseChangeEtalePoint_comp B k l hk hl hm V v)
   exact (pushforwardEtaleStalkComponent_germ_baseChange_univ.{u, v} B (k ≫ l) hm V v F σ).trans
     (((c1.trans c2).trans (c3.trans (c4.trans c5))).symm)
@@ -393,13 +394,13 @@ variable (B : BigEtaleSite.{u}) {X' X Y' Y : B.Scheme} (g' : X' ⟶ X) (f' : X' 
 /-- The canonical stalk map of a direct image is compatible with transporting the sheaf along an
 equality of morphisms. -/
 theorem pushforwardEtaleStalkComponent_eqToHom_univ {Z W : B.Scheme} (k k' : Z ⟶ W) (hkk' : k = k')
-    (x : GeometricPoint Z.1) (y : GeometricPoint W.1)
+    (x : GeometricPoint Z.obj) (y : GeometricPoint W.obj)
     (hc : x.map (B.inclusion.map k) = y) (hc' : x.map (B.inclusion.map k') = y)
-    (F : Sheaf (SmallEtale.topology B Z.1 Z.property) (Type (max (u + 1) v)))
-    (z : etaleStalk B W.1 W.property y (((B.smallPushforward k (Type (max (u + 1) v))).obj
+    (F : Sheaf (SmallEtale.topology B Z.obj Z.property) (Type (max (u + 1) v)))
+    (z : etaleStalk B W.obj W.property y (((B.smallPushforward k (Type (max (u + 1) v))).obj
       F).obj)) :
     pushforwardEtaleStalkComponentUniv B k' x y hc' F
-        ((etaleStalkFunctor.{u, max (u + 1) v} B W.1 W.property y).map
+        ((etaleStalkFunctor.{u, max (u + 1) v} B W.obj W.property y).map
           ((eqToIso (congrArg
             (fun m : Z ⟶ W => B.smallPushforward m (Type (max (u + 1) v))) hkk')).hom.app F) z) =
       pushforwardEtaleStalkComponentUniv B k x y hc F z := by
@@ -431,7 +432,7 @@ theorem smallEtaleBaseChangeMate_eq_univ (h : g' ≫ f = f' ≫ g) :
 
 /-- The identification of the two composite direct images, evaluated at a sheaf. -/
 theorem smallEtaleBaseChangeMate_app_univ (h : g' ≫ f = f' ≫ g)
-    (A : Sheaf (SmallEtale.topology B X'.1 X'.property) (Type (max (u + 1) v))) :
+    (A : Sheaf (SmallEtale.topology B X'.obj X'.property) (Type (max (u + 1) v))) :
     (smallEtaleBaseChangeMateUniv B g' f' f g h).app A =
       (smallEtaleSheafPushforwardCompIso B X' X Y g' f (Type (max (u + 1) v))).hom.app A ≫
         ((eqToIso (congrArg
@@ -465,7 +466,7 @@ theorem smallEtaleBaseChangeNatTrans_eq_mateEquiv_symm_univ (h : g' ≫ f = f' �
 composite direct images: `f_*` of the unit of `g'`, followed by that identification, is the unit
 of `g` followed by `g_*` of the comparison. -/
 theorem unit_comp_smallEtaleBaseChangeNatTrans_univ (h : g' ≫ f = f' ≫ g)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (max (u + 1) v))) :
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) v))) :
     (B.smallPushforward f (Type (max (u + 1) v))).map
           ((B.smallPullbackAdjunction g' (Type (max (u + 1) v))).unit.app F) ≫
         (smallEtaleBaseChangeMateUniv B g' f' f g h).app
@@ -489,14 +490,14 @@ theorem pushforwardEtaleStalkComponent_smallEtaleBaseChangeNatTrans_univ
     (sq : IsPullback (B.inclusion.map g') (B.inclusion.map f') (B.inclusion.map f)
       (B.inclusion.map g))
     (h : g' ≫ f = f' ≫ g)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (max (u + 1) v)))
-    (y : GeometricPoint Y'.1) (p : {a : y.source ⟶ X'.1 // a ≫ B.inclusion.map f' = y.hom})
-    (ζ : etaleStalk B Y.1 Y.property (y.map (B.inclusion.map g))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) v)))
+    (y : GeometricPoint Y'.obj) (p : {a : y.source ⟶ X'.obj // a ≫ B.inclusion.map f' = y.hom})
+    (ζ : etaleStalk B Y.obj Y.property (y.map (B.inclusion.map g))
       (((B.smallPushforward f (Type (max (u + 1) v))).obj F).obj)) :
     pushforwardEtaleStalkComponentUniv B f' (geometricPointLift (B.inclusion.map f') y p) y
         (geometricPointLift_map (B.inclusion.map f') y p)
         ((B.smallInverseImage g' (Type (max (u + 1) v))).obj F)
-        ((etaleStalkFunctor.{u, max (u + 1) v} B Y'.1 Y'.property y).map
+        ((etaleStalkFunctor.{u, max (u + 1) v} B Y'.obj Y'.property y).map
           ((smallEtaleBaseChangeNatTransUniv B g' f' f g h).app F)
           ((smallEtalePullbackStalkIsoUniv B g y).inv.app
             ((B.smallPushforward f (Type (max (u + 1) v))).obj F) ζ)) =
@@ -523,7 +524,7 @@ theorem pushforwardEtaleStalkComponent_smallEtaleBaseChangeNatTrans_univ
     rw [B.inclusion.map_comp, GeometricPoint.map_comp, hp]
   have mt := unit_comp_smallEtaleBaseChangeNatTrans_univ.{u, v} B g' f' f g h F
   rw [smallEtaleBaseChangeNatTrans_eq_mateEquiv_symm_univ]
-  set E := etaleStalkFunctor.{u, max (u + 1) v} B Y.1 Y.property (y.map (B.inclusion.map g))
+  set E := etaleStalkFunctor.{u, max (u + 1) v} B Y.obj Y.property (y.map (B.inclusion.map g))
   have inner := (etaleStalkFunctor_map_comp_apply_univ.{u, v} (P := (B.smallPushforward f _).obj F)
       B Y _ _ _ ζ).symm.trans <|
     (etaleStalkFunctor_map_congr_univ.{u, v} B Y _ mt.symm ζ).trans <|
@@ -544,7 +545,7 @@ theorem pushforwardEtaleStalkComponent_smallEtaleBaseChangeNatTrans_univ
         ((smallEtaleSheafPushforwardCompIso B X' X Y g' f (Type (max (u + 1) v))).hom_inv_id_app
           ((B.smallInverseImage g' (Type (max (u + 1) v))).obj F)) z).trans
         (ConcreteCategory.congr_hom (E.map_id _) z))
-  have einner := (congrArg ((etaleStalkFunctor.{u, max (u + 1) v} B Y'.1 Y'.property y).map
+  have einner := (congrArg ((etaleStalkFunctor.{u, max (u + 1) v} B Y'.obj Y'.property y).map
         (((mateEquiv (B.smallPullbackAdjunction g' (Type (max (u + 1) v)))
           (B.smallPullbackAdjunction g (Type (max (u + 1) v)))).symm
             (smallEtaleBaseChangeMateUniv B g' f' f g h)).app F))
@@ -575,7 +576,7 @@ theorem isIso_smallEtaleBaseChangeNatTrans_univ
     (sq : IsPullback (B.inclusion.map g') (B.inclusion.map f') (B.inclusion.map f)
       (B.inclusion.map g))
     [IsFinite (B.inclusion.map f)] (h : g' ≫ f = f' ≫ g)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (max (u + 1) v))) :
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) v))) :
     IsIso ((smallEtaleBaseChangeNatTransUniv B g' f' f g h).app F) := by
   have hf' : IsFinite (B.inclusion.map f') := MorphismProperty.of_isPullback sq inferInstance
   refine isIso_smallEtaleBaseChangeNatTrans_of_stalkMap_eq_univ.{u, v} B g' f' f g sq h F ?_
@@ -602,7 +603,7 @@ theorem isIso_smallEtaleBaseChangeNatTrans_univ
       (Type (max (u + 1) v))).obj F)).toEquiv) z
   refine Eq.trans (congrArg (fun ww => finitePushforwardStalkEquivUniv B f' y ((B.smallInverseImage
       g' (Type (max (u + 1) v))).obj F)
-    ((etaleStalkFunctor.{u, max (u + 1) v} B Y'.1 Y'.property y).map
+    ((etaleStalkFunctor.{u, max (u + 1) v} B Y'.obj Y'.property y).map
         ((smallEtaleBaseChangeNatTransUniv B g' f' f g h).app F) ww) p) hz.symm) ?_
   exact pushforwardEtaleStalkComponent_smallEtaleBaseChangeNatTrans_univ.{u, v} B g' f' f g sq h F y
       p

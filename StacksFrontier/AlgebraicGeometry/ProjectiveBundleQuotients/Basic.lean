@@ -48,7 +48,8 @@ with `AlgebraicGeometry.Scheme.Modules.pullback` instead -- the spelling Mathlib
 `Scheme.Modules.pullbackComp` and `Scheme.Modules.pullbackId` are stated in. Instance
 search does **not** cross between the two, so `Stacks.SheafOfModules.IsInvertible X.presheaf
 X.ringCatSheaf.2 ((Scheme.Modules.pullback g).obj L)` fails to synthesize outright. `pullbackIso`
-closes the gap, and `isInvertible_pullback_obj` is Tag 0B8L at the spelling the tagged statements use.
+closes the gap, and `isInvertible_pullback_obj` is Tag 0B8L at the spelling the tagged statements
+use.
 
 The bridge is the uniqueness of a left adjoint: both functors are left adjoint to the *same*
 pushforward functor, so `CategoryTheory.Adjunction.leftAdjointUniq` applies with nothing to
@@ -119,8 +120,8 @@ module sheaf along a morphism of schemes is invertible.
 spellings; this instance is that one transported along `Stacks.ProjectiveBundleQuotients.`
 `pullbackIso`. -/
 public instance isInvertible_pullback_obj {X X' : Scheme.{u}} (g : X' ⟶ X) (L : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
-    Stacks.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
+    Stacks.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       ((Scheme.Modules.pullback g).obj L) :=
   Stacks.SheafOfModules.isInvertible_of_iso _ _ ((pullbackIso g).app L).symm
 

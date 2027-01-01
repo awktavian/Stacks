@@ -117,7 +117,7 @@ theorem exists_flat_isProjective_smoothing_of_isProper {X : Scheme.{u}} (f : X �
   have hsyn : ∀ W : X.Opens, IsLocalCompleteIntersectionOverField (W.ι ≫ f) :=
     isLocalCompleteIntersectionOverField_ι_comp k f hf
   have hcl : ∀ {A B : X.Opens}, IsCompl A B → IsClosed (A : Set X) := fun {A B} h => by
-    have : IsCompl (A : Set X) B := ⟨Opens.coe_disjoint.mpr h.1,
+    have : IsCompl (A : Set X) B := ⟨Opens.coe_disjoint.mpr h.disjoint,
       codisjoint_iff.mpr (by
         change (A : Set X) ∪ B = Set.univ
         rw [← Opens.coe_sup, h.sup_eq_top, Opens.coe_top])⟩

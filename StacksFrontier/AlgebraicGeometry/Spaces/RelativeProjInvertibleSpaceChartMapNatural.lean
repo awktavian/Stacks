@@ -49,14 +49,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 and morphisms `x`, `x'` into `p^*H`, `p'^*H` heterogeneously equal to the composites
 `E ≅ q^*M ≅ (p ≫ ι)^*M ≅ p^*(ι^*M)`. -/
 theorem modulePullback_map_eq_of_square_of_heq {U Y Z : AlgebraicSpaces B S hS} (ι : U ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) (r : Z ⟶ Y) {q : Y ⟶ X} {q' : Z ⟶ X}
-    {E : Modules.{u, u} B S hS Y.1 Y.2} {E' : Modules.{u, u} B S hS Z.1 Z.2}
+    (M : Modules.{u, u} B S hS X.obj X.property) (r : Z ⟶ Y) {q : Y ⟶ X} {q' : Z ⟶ X}
+    {E : Modules.{u, u} B S hS Y.obj Y.property} {E' : Modules.{u, u} B S hS Z.obj Z.property}
     (t : (modulePullback B S hS q).obj M ≅ E) (t' : (modulePullback B S hS q').obj M ≅ E')
     (c : (modulePullback B S hS r).obj E ⟶ E') (hrq : r ≫ q = q')
     (hN : (modulePullback B S hS r).map t.hom ≫ c =
       ((modulePullbackCompIso B S hS r q).hom.app M ≫ pullbackTransport M hrq) ≫ t'.hom)
     (p : Y ⟶ U) (p' : Z ⟶ U) (hp : r ≫ p = p') (hq : q = p ≫ ι) (hq' : q' = p' ≫ ι)
-    (H : Modules.{u, u} B S hS U.1 U.2) (hH : (modulePullback B S hS ι).obj M = H)
+    (H : Modules.{u, u} B S hS U.obj U.property) (hH : (modulePullback B S hS ι).obj M = H)
     (x : E ⟶ (modulePullback B S hS p).obj H)
     (hx : HEq x (t.symm ≪≫ eqToIso (congrArg (fun k => (modulePullback B S hS k).obj M) hq) ≪≫
         ((modulePullbackCompIso B S hS p ι).app M).symm).hom)
@@ -97,8 +97,6 @@ variable {s : RelativeProjSituation.{u, m}}
   {w : yoneda.obj T ⟶ (locusSpaceOfUnitalHom s f L ψ).obj}
   {w' : yoneda.obj T' ⟶ (locusSpaceOfUnitalHom s f L ψ).obj} (hw : yoneda.map τ ≫ w = w')
 
-set_option maxHeartbeats 400000 in
--- elaborating the `type_of%` statement below takes more than the default heartbeats
 include hw in
 /-- **The square of the target factor of the chart maps along `τ : T' ⟶ T`, in the spelling of
 the chart maps**: `τ^*` of `…chartTargetIso w`, followed by the comparison of Stacks 03LU for `τ`

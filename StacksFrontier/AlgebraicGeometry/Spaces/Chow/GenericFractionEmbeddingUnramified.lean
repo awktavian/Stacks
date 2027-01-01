@@ -94,8 +94,8 @@ theorem exists_genericHenselianLocalRingHom_naturality_map_maximalIdeal_of_isEta
       hdecX hY hdecY f hf (ZX.genericPoint B S hS X)
   obtain ⟨U, r, hUaff⟩ := ElementaryEtaleNeighborhood.exists_affine_refinement B S hS X hX
     (ZX.genericPoint B S hS X) U₀
-  have : IsAffine V.scheme.left.1 := hVaff
-  have : IsAffine U.scheme.left.1 := hUaff
+  have : IsAffine V.scheme.left.obj := hVaff
+  have : IsAffine U.scheme.left.obj := hUaff
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.scheme) := hUaff
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.scheme) := hVaff
   have hsq : yoneda.map (r.hom ≫ j₀) ≫ V.toSpace = U.toSpace ≫ f := by
@@ -104,21 +104,21 @@ theorem exists_genericHenselianLocalRingHom_naturality_map_maximalIdeal_of_isEta
     isFlat_of_isEtale B S hS hf U.scheme V.scheme U.toSpace V.toSpace (r.hom ≫ j₀)
       (presheaf_etale_toSpace_of_neighborhood B S hS U)
       (presheaf_etale_toSpace_of_neighborhood B S hS V) hsq
-  have hj : (Γ(V.scheme.left.1, ⊤))⁰ ≤ ((Γ(U.scheme.left.1, ⊤))⁰).comap
+  have hj : (Γ(V.scheme.left.obj, ⊤))⁰ ≤ ((Γ(U.scheme.left.obj, ⊤))⁰).comap
       (chartGlobalSectionsRestrict B S hS (r.hom ≫ j₀)) := fun _ hc =>
     Ring.map_mem_nonZeroDivisors_of_flatHom
       (Scheme.Hom.flat_appTop ((BigFppfOver.toScheme B S hS).map (r.hom ≫ j₀))) hc
-  have hcompat : ∀ a : Γ(V.scheme.left.1, ⊤),
+  have hcompat : ∀ a : Γ(V.scheme.left.obj, ⊤),
       φ (ZY.neighborhoodSectionsToGenericHenselianLocalRing B S hS hY hdecY V a) =
         ZX.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdecX U
           (chartGlobalSectionsRestrict B S hS (r.hom ≫ j₀) a) := by
     intro a
-    have h₁ := hcompat₀ (V.scheme.left.1.presheaf.germ ⊤ V.point trivial a)
-    rw [germ_top_stalkCongr_stalkMap j₀.left.1 hj₀ a] at h₁
+    have h₁ := hcompat₀ (V.scheme.left.obj.presheaf.germ ⊤ V.point trivial a)
+    rw [germ_top_stalkCongr_stalkMap j₀.left.hom hj₀ a] at h₁
     have h₂ := ZX.neighborhoodSectionsToGenericHenselianLocalRing_naturality B S hS hX hdecX r
-      (j₀.left.1.appTop a)
+      (j₀.left.hom.appTop a)
     rw [show chartGlobalSectionsRestrict B S hS (r.hom ≫ j₀) a =
-        r.hom.left.1.appTop (j₀.left.1.appTop a) by
+        r.hom.left.hom.appTop (j₀.left.hom.appTop a) by
       rw [chartGlobalSectionsRestrict, Functor.map_comp, Scheme.Hom.comp_appTop]; rfl, h₂]
     exact h₁
   exact ⟨φ, hφloc, hφflat, hmax, fun g =>

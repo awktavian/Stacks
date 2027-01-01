@@ -199,7 +199,7 @@ theorem localEssSurj_diagonalMapDiag (f : 𝒳 ⟶ 𝒴) (g : 𝒴' ⟶ 𝒴)
               (twoFibreProductAlgebraicStack B S hS f g).val
               (twoFibreProductSquareAlgebraicStacks B S hS f g).snd.hom.hom
               (twoFibreProductSquareAlgebraicStacks B S hS f g).snd.hom.hom).val.obj,
-            ∃ φ : (CatFiberedInGroupoids.homFunctor (diagonalMapDiag B S hS f g)).obj z ⟶ y.1,
+            ∃ φ : (CatFiberedInGroupoids.homFunctor (diagonalMapDiag B S hS f g)).obj z ⟶ y.val,
               (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val
                 f.hom.hom f.hom.hom).val.p.IsHomLift k φ := by
   -- `g` is representable by algebraic spaces, its source being an algebraic space.

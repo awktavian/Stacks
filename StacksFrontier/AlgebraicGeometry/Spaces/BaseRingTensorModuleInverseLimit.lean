@@ -25,25 +25,21 @@ Let `X` be an algebraic space, `R` a ring with a ring map to `Γ(X, 𝒪_X)` and
   row.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck CategoryTheory.Limits.hasProduct_comp_obj
+attribute [-instance] CategoryTheory.Limits.hasProduct_comp_obj
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
   {R : Type u} [CommRing R] (φ : R →+* modelGlobalFunctions B S hS X)
-
-/-- `M ↦ 𝒪_X ⊗_R M` preserves colimits, being a left adjoint. -/
-private instance baseRingTensorModule_preservesColimits :
-    PreservesColimitsOfSize.{0, 0} (baseRingTensorModule B S hS X φ) :=
-  (baseRingTensorModuleAdjunction B S hS X φ).leftAdjoint_preservesColimits
 
 /-- `M ↦ 𝒪_X ⊗_R M` is a left adjoint. -/
 private instance baseRingTensorModule_isLeftAdjoint :
@@ -68,7 +64,7 @@ theorem shortExact_inverseLimitSequence_baseRingTensorModule (Msys : ℕᵒᵖ �
     [HasProduct fun n : ℕ => (Msys ⋙ baseRingTensorModule B S hS X φ).obj ⟨n⟩]
     [HasLimit (Msys ⋙ baseRingTensorModule B S hS X φ)] :
     (inverseLimitSequence (Msys ⋙ baseRingTensorModule B S hS X φ)).ShortExact := by
-  have hU : ∀ U : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 U → ∀ n : ℕ,
+  have hU : ∀ U : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj U → ∀ n : ℕ,
       Function.Surjective (((Msys ⋙ baseRingTensorModule B S hS X φ).map
         (homOfLE (Nat.le_succ n)).op).val.app (op U)) := by
     intro U hU n
@@ -79,9 +75,9 @@ theorem shortExact_inverseLimitSequence_baseRingTensorModule (Msys : ℕᵒᵖ �
       inferInstance (isQuasicoherentOnSite_baseRingTensorModule B S hS X φ _)
       (isQuasicoherentOnSite_baseRingTensorModule B S hS X φ _) U hU
   have key := Stacks.SheafOfModules.shortExact_inverseLimitSequence_of_surjective
-    (J := (smallEtaleRingedSite B S hS X.1 X.2).J)
-    (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
-    (IsAffineChart B S hS X.1) (hasEnoughObjects_isAffineChart B S hS X.1)
+    (J := (smallEtaleRingedSite B S hS X.obj X.property).J)
+    (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (IsAffineChart B S hS X.obj) (hasEnoughObjects_isAffineChart B S hS X.obj)
     (Msys ⋙ baseRingTensorModule B S hS X φ) hU
   exact key
 

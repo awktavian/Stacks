@@ -242,7 +242,7 @@ public theorem exists_mem_ambientBasicAffineOpens
       ⟨h, g, hg, rfl⟩, mem_ambientBasicOpen_mul k hxh hxg, ?_⟩
     exact ((situation k).U.ι.preimage_mono
       (PrimeSpectrum.basicOpen_mul_le_left h g)).trans hhW
-  rcases exists_mem_basicOpen_of_mem_U k x.val x.2 with hc | hc | hc
+  rcases exists_mem_basicOpen_of_mem_U k x.val x.property with hc | hc | hc
   · exact main (xVar k) (Set.mem_insert _ _) hc
   · exact main (yVar k) (Set.mem_insert_of_mem _ (Set.mem_insert _ _)) hc
   · exact main (tVar k) (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl)) hc

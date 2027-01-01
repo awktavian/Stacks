@@ -40,6 +40,13 @@ preserves perfectness, quasi-coherence and supports.
 * [Stacks Project, Tag 08HN](https://stacks.math.columbia.edu/tag/08HN)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -49,8 +56,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -63,18 +68,19 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
 `D_QCoh(𝒪_Y)`, extends to a perfect `Q` on `Y` supported on `Zs` with an isomorphism
 `c : P ⊕ P[1] ≅ j^*Q` and `b : Q ⟶ G` such that `c ≫ j^*b = pr₁ ≫ α`. -/
 def SupportedLiftProperty {Y Z : AlgebraicSpaces B S hS} (j : Z ⟶ Y) (hj : IsEtale B S hS j.hom)
-    (Zs : Set (points B S hS Y.1)) : Prop :=
-  ∀ (P : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)),
-    (smallEtaleRingedSite B S hS Z.1 Z.2).IsPerfect P →
-    CohomologySupportedOn B S hS Z.1 Z.2 (pointsMap B S hS Z.1 j.hom ⁻¹' Zs) P →
-    ∀ (G : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)),
+    (Zs : Set (points B S hS Y.obj)) : Prop :=
+  ∀ (P : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)),
+    (smallEtaleRingedSite B S hS Z.obj Z.property).IsPerfect P →
+    CohomologySupportedOn B S hS Z.obj Z.property (pointsMap B S hS Z.obj j.hom ⁻¹' Zs) P →
+    ∀ (G : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)),
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) G →
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) G →
     ∀ (α : P ⟶ (etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj G),
-    ∃ Q : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2),
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect Q ∧
-      CohomologySupportedOn B S hS Y.1 Y.2 Zs Q ∧
+    ∃ Q : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property),
+      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect Q ∧
+      CohomologySupportedOn B S hS Y.obj Y.property Zs Q ∧
       ∃ (c : P ⊞ P⟦(1 : ℤ)⟧ ≅ (etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj Q)
         (b : Q ⟶ G),
         c.hom ≫ (etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.map b =
@@ -83,14 +89,14 @@ def SupportedLiftProperty {Y Z : AlgebraicSpaces B S hS} (j : Z ⟶ Y) (hj : IsE
 /-- **Supports pull back along étale restriction**: if `E` is supported on `T`, then `E|_Y` is
 supported on the inverse image of `T`. -/
 theorem cohomologySupportedOn_etaleModulePullback {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
-    (hg : IsEtale B S hS g.hom) (T : Set (points B S hS X.1))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : CohomologySupportedOn B S hS X.1 X.2 T E) :
-    CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 g.hom ⁻¹' T)
+    (hg : IsEtale B S hS g.hom) (T : Set (points B S hS X.obj))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : CohomologySupportedOn B S hS X.obj X.property T E) :
+    CohomologySupportedOn B S hS Y.obj Y.property (pointsMap B S hS Y.obj g.hom ⁻¹' T)
       ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E) := fun i p hp => by
-  have hp' : p ∈ supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj
+  have hp' : p ∈ supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj
       ((etaleModulePullback.{u, u} B S hS g hg).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E))) :=
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E))) :=
     (supportOfSheaf_eq_of_iso B S hS Y
       (((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategoryHomologyIso i).app E)).le hp
   rw [supportOfSheaf_toSheaf_etaleModulePullback] at hp'
@@ -99,60 +105,45 @@ theorem cohomologySupportedOn_etaleModulePullback {X Y : AlgebraicSpaces B S hS}
 /-- Étale restriction along an isomorphism of algebraic spaces is an equivalence of the module
 categories, with quasi-inverse the restriction along the inverse. -/
 def etaleModulePullbackEquivalence {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
-    Modules.{u, u} B S hS Y'.1 Y'.2 ≌ Modules.{u, u} B S hS Y.1 Y.2 :=
+    Modules.{u, u} B S hS Y'.obj Y'.property ≌ Modules.{u, u} B S hS Y.obj Y.property :=
   CategoryTheory.Equivalence.mk
     (etaleModulePullback.{u, u} B S hS e.hom (isEtale_of_isIso B S hS e.hom.hom))
     (etaleModulePullback.{u, u} B S hS e.inv (isEtale_of_isIso B S hS e.inv.hom))
-    ((etaleModulePullbackIdIso B S hS (isEtale_of_isIso B S hS (𝟙 Y'.1))).symm ≪≫
-      etaleModulePullbackCongr B S hS (isEtale_of_isIso B S hS (𝟙 Y'.1))
+    ((etaleModulePullbackIdIso B S hS (isEtale_of_isIso B S hS (𝟙 Y'.obj))).symm ≪≫
+      etaleModulePullbackCongr B S hS (isEtale_of_isIso B S hS (𝟙 Y'.obj))
         (isEtale_of_isIso B S hS (e.inv ≫ e.hom).hom) e.inv_hom_id.symm ≪≫
       (etaleModulePullbackCompIso B S hS e.inv e.hom (isEtale_of_isIso B S hS e.inv.hom)
         (isEtale_of_isIso B S hS e.hom.hom) (isEtale_of_isIso B S hS (e.inv ≫ e.hom).hom)).symm)
     (etaleModulePullbackCompIso B S hS e.hom e.inv (isEtale_of_isIso B S hS e.hom.hom)
         (isEtale_of_isIso B S hS e.inv.hom) (isEtale_of_isIso B S hS (e.hom ≫ e.inv).hom) ≪≫
       etaleModulePullbackCongr B S hS (isEtale_of_isIso B S hS (e.hom ≫ e.inv).hom)
-        (isEtale_of_isIso B S hS (𝟙 Y.1)) e.hom_inv_id ≪≫
-      etaleModulePullbackIdIso B S hS (isEtale_of_isIso B S hS (𝟙 Y.1)))
+        (isEtale_of_isIso B S hS (𝟙 Y.obj)) e.hom_inv_id ≪≫
+      etaleModulePullbackIdIso B S hS (isEtale_of_isIso B S hS (𝟙 Y.obj)))
 
-instance etaleModulePullbackEquivalence_functor_additive {Y Y' : AlgebraicSpaces B S hS}
+theorem etaleModulePullbackEquivalence_functor_additive {Y Y' : AlgebraicSpaces B S hS}
     (e : Y ≅ Y') : (etaleModulePullbackEquivalence B S hS e).functor.Additive :=
   etaleModulePullback_additive B S hS e.hom (isEtale_of_isIso B S hS e.hom.hom)
 
-instance etaleModulePullbackEquivalence_functor_preservesFiniteLimits
-    {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
-    PreservesFiniteLimits (etaleModulePullbackEquivalence B S hS e).functor :=
-  preservesFiniteLimits_etaleModulePullback B S hS e.hom (isEtale_of_isIso B S hS e.hom.hom)
+attribute [local instance] AlgebraicGeometry.Space.etaleModulePullbackEquivalence_functor_additive
 
-instance etaleModulePullbackEquivalence_functor_preservesFiniteColimits
-    {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
-    PreservesFiniteColimits (etaleModulePullbackEquivalence B S hS e).functor :=
-  preservesFiniteColimits_etaleModulePullback B S hS e.hom (isEtale_of_isIso B S hS e.hom.hom)
-
-instance etaleModulePullbackEquivalence_inverse_additive {Y Y' : AlgebraicSpaces B S hS}
-    (e : Y ≅ Y') : (etaleModulePullbackEquivalence B S hS e).inverse.Additive :=
-  etaleModulePullback_additive B S hS e.inv (isEtale_of_isIso B S hS e.inv.hom)
-
-instance etaleModulePullbackEquivalence_inverse_preservesFiniteLimits
-    {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
-    PreservesFiniteLimits (etaleModulePullbackEquivalence B S hS e).inverse :=
-  preservesFiniteLimits_etaleModulePullback B S hS e.inv (isEtale_of_isIso B S hS e.inv.hom)
-
-instance etaleModulePullbackEquivalence_inverse_preservesFiniteColimits
-    {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
-    PreservesFiniteColimits (etaleModulePullbackEquivalence B S hS e).inverse :=
-  preservesFiniteColimits_etaleModulePullback B S hS e.inv (isEtale_of_isIso B S hS e.inv.hom)
-
-instance etaleModulePullbackEquivalence_mapDerivedCategory_functor_additive
+theorem etaleModulePullbackEquivalence_mapDerivedCategory_functor_additive
     {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
     (Stacks.DerivedQCoh.Equivalence.mapDerivedCategory
       (etaleModulePullbackEquivalence B S hS e)).functor.Additive :=
   inferInstanceAs ((etaleModulePullbackEquivalence B S hS e).functor.mapDerivedCategory).Additive
 
-noncomputable instance etaleModulePullbackEquivalence_mapDerivedCategory_functor_commShift
+attribute [local instance]
+  AlgebraicGeometry.Space.etaleModulePullbackEquivalence_mapDerivedCategory_functor_additive
+
+@[instance_reducible]
+noncomputable def etaleModulePullbackEquivalence_mapDerivedCategory_functor_commShift
     {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
     (Stacks.DerivedQCoh.Equivalence.mapDerivedCategory
       (etaleModulePullbackEquivalence B S hS e)).functor.CommShift ℤ :=
   inferInstanceAs ((etaleModulePullbackEquivalence B S hS e).functor.mapDerivedCategory.CommShift ℤ)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.etaleModulePullbackEquivalence_mapDerivedCategory_functor_commShift
 
 /-- **The supported lifting property is invariant under isomorphism.**  Given a square
 `eZ ≫ j' = j ≫ eY` with `eZ`, `eY` isomorphisms, the property of `j'` at `Zs'` gives the
@@ -162,9 +153,9 @@ carried to `Z'` and `Y'`, lifted there, and carried back by
 `CategoryTheory.exists_biprod_shift_iso_comp_map_eq`. -/
 theorem supportedLiftProperty_of_iso {Y Z Y' Z' : AlgebraicSpaces B S hS} (j : Z ⟶ Y)
     (hj : IsEtale B S hS j.hom) (j' : Z' ⟶ Y') (hj' : IsEtale B S hS j'.hom) (eZ : Z ≅ Z')
-    (eY : Y ≅ Y') (hcomm : eZ.hom ≫ j' = j ≫ eY.hom) (Zs' : Set (points B S hS Y'.1))
+    (eY : Y ≅ Y') (hcomm : eZ.hom ≫ j' = j ≫ eY.hom) (Zs' : Set (points B S hS Y'.obj))
     (h : SupportedLiftProperty B S hS j' hj' Zs') :
-    SupportedLiftProperty B S hS j hj (pointsMap B S hS Y.1 eY.hom.hom ⁻¹' Zs') := by
+    SupportedLiftProperty B S hS j hj (pointsMap B S hS Y.obj eY.hom.hom ⁻¹' Zs') := by
   intro P hP hPZ G hG α
   let EZ := Stacks.DerivedQCoh.Equivalence.mapDerivedCategory
     (etaleModulePullbackEquivalence B S hS eZ)
@@ -194,9 +185,10 @@ theorem supportedLiftProperty_of_iso {Y Z Y' Z' : AlgebraicSpaces B S hS} (j : Z
     EZ.fullyFaithfulFunctor.preimage (eP.hom ≫ α ≫ R.map eG.inv ≫ σ.inv.app G₁)
   have hα₁ : EZ.functor.map α₁ = eP.hom ≫ α ≫ R.map eG.inv ≫ σ.inv.app G₁ :=
     EZ.fullyFaithfulFunctor.map_preimage _
-  have hP₁ : (smallEtaleRingedSite B S hS Z'.1 Z'.2).IsPerfect P₁ :=
+  have hP₁ : (smallEtaleRingedSite B S hS Z'.obj Z'.property).IsPerfect P₁ :=
     isPerfect_etaleModulePullback_standard B S hS eZ.inv (hE _) P hP
-  have hP₁Z : CohomologySupportedOn B S hS Z'.1 Z'.2 (pointsMap B S hS Z'.1 j'.hom ⁻¹' Zs') P₁ := by
+  have hP₁Z : CohomologySupportedOn B S hS Z'.obj Z'.property (pointsMap B S hS Z'.obj j'.hom ⁻¹'
+      Zs') P₁ := by
     refine (cohomologySupportedOn_etaleModulePullback B S hS eZ.inv (hE _) _ P hPZ).mono B S hS _ _
       fun p hp => ?_
     simp only [Set.mem_preimage] at hp ⊢

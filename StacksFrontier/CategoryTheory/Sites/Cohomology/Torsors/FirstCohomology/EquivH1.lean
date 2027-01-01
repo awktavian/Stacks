@@ -66,7 +66,7 @@ variable [HasSheafify J AddCommGrpCat.{t}]
 extension constructed from it. -/
 public def torsorPushoutFiberHom
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H) :
-    F.1.Hom (fiberPseudoTorsor (torsorPushoutComplex H F)
+    F.val.Hom (fiberPseudoTorsor (torsorPushoutComplex H F)
       (torsorPushoutComplex_shortExact H F)
       (toSheafify J
         ((Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{t} ℤ))))) where
@@ -82,8 +82,8 @@ public def torsorPushoutFiberHom
   map_act := by
     intro U g s
     apply Subtype.ext
-    have hs := torsorPushoutGenerator_sub H F U (F.1.act U g s) s
-    rw [torsorDifference_eq_of_act H F U (F.1.act U g s) s (Multiplicative.toAdd g) rfl] at hs
+    have hs := torsorPushoutGenerator_sub H F U (F.val.act U g s) s
+    rw [torsorDifference_eq_of_act H F U (F.val.act U g s) s (Multiplicative.toAdd g) rfl] at hs
     exact sub_eq_iff_eq_add.mp hs
 
 omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
@@ -111,31 +111,31 @@ public def pushoutFiberHomOfIso
       (torsorPushoutComplex_shortExact H G)
       (constantUnit (J := J) (C := C))) where
   hom :=
-    { app := fun U => ↾(fun x => ⟨φ.hom.hom.app U x.1, by
-        have hU := congrArg (fun k => k.hom.app U x.1) hg
-        have hx := x.2
+    { app := fun U => ↾(fun x => ⟨φ.hom.hom.app U x.val, by
+        have hU := congrArg (fun k => k.hom.app U x.val) hg
+        have hx := x.property
         change (torsorPushoutComplex H G).g.hom.app U
-          (φ.hom.hom.app U x.1) =
-          (torsorPushoutComplex H F).g.hom.app U x.1 at hU
+          (φ.hom.hom.app U x.val) =
+          (torsorPushoutComplex H F).g.hom.app U x.val at hU
         change (torsorPushoutComplex H G).g.hom.app U
-          (φ.hom.hom.app U x.1) = constantUnit.app U ⟨1⟩
+          (φ.hom.hom.app U x.val) = constantUnit.app U ⟨1⟩
         exact hU.trans hx⟩)
       naturality := by
         intro U V f
         ext x
-        exact Subtype.ext (NatTrans.naturality_apply φ.hom.hom f x.1) }
+        exact Subtype.ext (NatTrans.naturality_apply φ.hom.hom f x.val) }
   map_act := by
     intro U g s
     apply Subtype.ext
     have hfU := congrArg (fun k => k.hom.app U (Multiplicative.toAdd g)) hf
     have hadd : φ.hom.hom.app U
-          ((torsorPushoutComplex H F).f.hom.app U (Multiplicative.toAdd g) + s.1) =
+          ((torsorPushoutComplex H F).f.hom.app U (Multiplicative.toAdd g) + s.val) =
         φ.hom.hom.app U
             ((torsorPushoutComplex H F).f.hom.app U (Multiplicative.toAdd g)) +
-          φ.hom.hom.app U s.1 :=
+          φ.hom.hom.app U s.val :=
       map_add _ _ _
     refine hadd.trans ?_
-    exact congrArg (fun c => c + φ.hom.hom.app U s.1) hfU
+    exact congrArg (fun c => c + φ.hom.hom.app U s.val) hfU
 
 omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 public lemma pushoutFiberHomOfIso_isIso
@@ -155,21 +155,21 @@ public lemma pushoutFiberHomOfIso_isIso
 pushout extension. -/
 public lemma torsorPushoutClass_eq_of_hom
     (H : Sheaf J AddCommGrpCat.{t}) (F G : AbelianTorsor H)
-    (e : F.1.Hom G.1) :
+    (e : F.val.Hom G.val) :
     torsorPushoutClass H F = torsorPushoutClass H G := by
   let S := torsorPushoutComplex H G
   let q := constantUnit (J := J) (C := C)
-  let i : F.1.presheaf ⟶ S.X₂.obj ⋙ forget AddCommGrpCat.{t} :=
+  let i : F.val.presheaf ⟶ S.X₂.obj ⋙ forget AddCommGrpCat.{t} :=
     e.hom ≫ torsorPushoutGenerator H G
-  have hi : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.1.presheaf.obj U),
-      let iU : F.1.presheaf.obj U → S.X₂.obj.obj U := i.app U
-      iU (F.1.act U (Multiplicative.ofAdd h) s) =
+  have hi : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.val.presheaf.obj U),
+      let iU : F.val.presheaf.obj U → S.X₂.obj.obj U := i.app U
+      iU (F.val.act U (Multiplicative.ofAdd h) s) =
         S.f.hom.app U h + iU s := by
     intro U h s
     exact (congrArg (fun y => (torsorPushoutGenerator H G).app U y)
       (e.map_act U (Multiplicative.ofAdd h) s)).trans
       (torsorPushoutGenerator_act H G U h (e.hom.app U s))
-  have hiFiber : ∀ (U : Cᵒᵖ) (s : F.1.presheaf.obj U),
+  have hiFiber : ∀ (U : Cᵒᵖ) (s : F.val.presheaf.obj U),
       S.g.hom.app U (i.app U s) = q.app U ⟨1⟩ := by
     intro U s
     change (torsorPushoutProjection H G).hom.app U
@@ -190,7 +190,7 @@ public lemma torsorPushoutClass_fiber
   torsorPushout_extClass_eq_boundary S hS q
     (fiberTorsor S hS q) (fiberInclusion S q)
     (fiberInclusion_spec S hS q).1
-    (fun _ s => s.2)
+    (fun _ s => s.property)
 
 /-- The extension construction descends to isomorphism classes of torsors. -/
 public noncomputable def torsorIsoClassesToH1
@@ -314,7 +314,7 @@ public lemma boundary_eq_zero_iff_fiberSectionFamily
         simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply] using h⟩
     exact ⟨s, fun f => Subtype.ext (sectionFamilyOfMorphism_naturality S.X₂.obj r f)⟩
   · rintro ⟨s, hs⟩
-    let b : ∀ U, S.X₂.obj.obj U := fun U => (s U).1
+    let b : ∀ U, S.X₂.obj.obj U := fun U => (s U).val
     have hb : ∀ {U V : Cᵒᵖ} (f : U ⟶ V),
         S.X₂.obj.map f (b U) = b V := fun f => congrArg Subtype.val (hs f)
     let r := morphismOfSectionFamily S.X₂.obj b hb
@@ -324,7 +324,7 @@ public lemma boundary_eq_zero_iff_fiberSectionFamily
     apply liftedInt_hom_ext
     change S.g.hom.app U (r.app U ⟨1⟩) = q.app U ⟨1⟩
     rw [morphismOfSectionFamily_one]
-    exact (s U).2
+    exact (s U).property
 
 public lemma nonempty_globalSections_iff_sectionFamily
     (P : Cᵒᵖ ⥤ Type t) :
@@ -381,10 +381,10 @@ public lemma torsorIsoClassesEquivH1_eq_boundary_iff
     torsorIsoClassesEquivH1 S.X₁ (Quotient.mk (torsorSetoid S.X₁) F) =
         (Abelian.Ext.mk₀ (((sheafificationAdjunction J AddCommGrpCat).homEquiv _ _).symm q)).comp
           hS.extClass (zero_add 1) ↔
-      ∃ i : F.1.presheaf ⟶ S.X₂.obj ⋙ forget AddCommGrpCat,
-        (∀ (U : Cᵒᵖ) (h : S.X₁.obj.obj U) (s : F.1.presheaf.obj U),
-          let iU : F.1.presheaf.obj U → S.X₂.obj.obj U := i.app U
-          iU (F.1.act U (Multiplicative.ofAdd h) s) = S.f.hom.app U h + iU s) ∧
+      ∃ i : F.val.presheaf ⟶ S.X₂.obj ⋙ forget AddCommGrpCat,
+        (∀ (U : Cᵒᵖ) (h : S.X₁.obj.obj U) (s : F.val.presheaf.obj U),
+          let iU : F.val.presheaf.obj U → S.X₂.obj.obj U := i.app U
+          iU (F.val.act U (Multiplicative.ofAdd h) s) = S.f.hom.app U h + iU s) ∧
         (∀ U : Cᵒᵖ, Function.Injective (i.app U)) ∧
         (∀ (U : Cᵒᵖ) (x : S.X₂.obj.obj U),
           S.g.hom.app U x = q.app U ⟨1⟩ ↔ ∃ s, i.app U s = x) := by
@@ -443,7 +443,7 @@ section.**  This is the previous statement read through
 public lemma nonempty_globalSections_of_subsingleton_sheafH_one
     (H : Sheaf J AddCommGrpCat.{t}) (hH : Subsingleton (Sheaf.H.{w} H 1))
     (F : AbelianTorsor H) :
-    Nonempty (GlobalSections F.1.presheaf) :=
+    Nonempty (GlobalSections F.val.presheaf) :=
   (torsor_class_eq_trivial_iff H F).1
     (torsor_class_eq_trivial_of_subsingleton_sheafH_one H hH F)
 
@@ -452,8 +452,8 @@ is isomorphic as a torsor to the sheaf acting on itself.  This is the previous s
 through [Stacks Project, Tag 03AI], `isTrivial_iff_nonempty_globalSections`. -/
 public lemma isTrivial_of_subsingleton_sheafH_one (H : Sheaf J AddCommGrpCat.{t})
     (hH : Subsingleton (Sheaf.H.{w} H 1)) (F : AbelianTorsor H) :
-    F.1.IsTrivial :=
-  (isTrivial_iff_nonempty_globalSections F.1 F.2).2
+    F.val.IsTrivial :=
+  (isTrivial_iff_nonempty_globalSections F.val F.property).2
     (nonempty_globalSections_of_subsingleton_sheafH_one H hH F)
 
 /-- An equivariant map of torsors relative to a morphism of coefficient
@@ -468,14 +468,14 @@ private lemma freeMap_aug {P Q : Cᵒᵖ ⥤ Type t} (f : P ⟶ Q) :
   apply NatTrans.ext
   funext U
   apply AddCommGrpCat.hom_ext
-  apply FreeAbelianGroup.lift_ext
+  apply FreeAddCommGroup.lift_ext
   intro s
-  change (FreeAbelianGroup.lift (fun _ : Q.obj U => (⟨1⟩ : ULift.{t} ℤ)))
-      (FreeAbelianGroup.map (f.app U) (FreeAbelianGroup.of s)) =
-    (FreeAbelianGroup.lift (fun _ : P.obj U => (⟨1⟩ : ULift.{t} ℤ)))
-      (FreeAbelianGroup.of s)
-  rw [FreeAbelianGroup.map_of_apply]
-  simp only [FreeAbelianGroup.lift_apply_of]
+  change (FreeAddCommGroup.lift (fun _ : Q.obj U => (⟨1⟩ : ULift.{t} ℤ)))
+      (FreeAddCommGroup.map (f.app U) (FreeAddCommGroup.of s)) =
+    (FreeAddCommGroup.lift (fun _ : P.obj U => (⟨1⟩ : ULift.{t} ℤ)))
+      (FreeAddCommGroup.of s)
+  rw [FreeAddCommGroup.map_of_apply]
+  simp only [FreeAddCommGroup.lift_apply_of]
 
 private noncomputable def kernelMap {P Q : Cᵒᵖ ⥤ Type t} (f : P ⟶ Q) :
     freeAbelianPresheafAugmentationKernel P ⟶
@@ -493,20 +493,20 @@ omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] 
 private lemma kernelMap_difference
     {H H' : Sheaf J AddCommGrpCat.{t}} (φ : H ⟶ H')
     (F : AbelianTorsor H) (F' : AbelianTorsor H')
-    (f : F.1.presheaf ⟶ F'.1.presheaf)
-    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.1.presheaf.obj U),
-      f.app U (F.1.act U (Multiplicative.ofAdd h) s) =
-        F'.1.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s))
-    (U : Cᵒᵖ) (x : (freeAbelianPresheafAugmentationKernel F.1.presheaf).obj U) :
+    (f : F.val.presheaf ⟶ F'.val.presheaf)
+    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.val.presheaf.obj U),
+      f.app U (F.val.act U (Multiplicative.ofAdd h) s) =
+        F'.val.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s))
+    (U : Cᵒᵖ) (x : (freeAbelianPresheafAugmentationKernel F.val.presheaf).obj U) :
     torsorAugmentationKernelMapAt H' F' U ((kernelMap f).app U x) =
       φ.hom.app U (torsorAugmentationKernelMapAt H F U x) := by
   classical
-  let ιF := Limits.kernel.ι (freeAbelianPresheafAugmentation F.1.presheaf)
-  let ιF' := Limits.kernel.ι (freeAbelianPresheafAugmentation F'.1.presheaf)
+  let ιF := Limits.kernel.ι (freeAbelianPresheafAugmentation F.val.presheaf)
+  let ιF' := Limits.kernel.ι (freeAbelianPresheafAugmentation F'.val.presheaf)
   have hι := congrArg (fun α => α.app U x) (kernelMap_ι f)
   change ιF'.app U ((kernelMap f).app U x) =
-    FreeAbelianGroup.map (f.app U) (ιF.app U x) at hι
-  by_cases hs : Nonempty (F.1.presheaf.obj U)
+    FreeAddCommGroup.map (f.app U) (ιF.app U x) at hι
+  by_cases hs : Nonempty (F.val.presheaf.obj U)
   · let s₀ := Classical.choice hs
     rw [torsorAugmentationKernelMapAt_eq H' F' U (f.app U s₀),
       torsorAugmentationKernelMapAt_eq H F U s₀]
@@ -515,9 +515,9 @@ private lemma kernelMap_difference
       φ.hom.app U (torsorAffineLinearMap H F U s₀ (ιF.app U x))
     rw [hι]
     exact torsorAffineLinearMap_map φ F F' f hf U s₀ (ιF.app U x)
-  · have : IsEmpty (F.1.presheaf.obj U) := ⟨fun s => hs ⟨s⟩⟩
-    have : Subsingleton ((freeAbelianPresheaf F.1.presheaf).obj U) := by
-      change Subsingleton (FreeAbelianGroup (F.1.presheaf.obj U))
+  · have : IsEmpty (F.val.presheaf.obj U) := ⟨fun s => hs ⟨s⟩⟩
+    have : Subsingleton ((freeAbelianPresheaf F.val.presheaf).obj U) := by
+      change Subsingleton (FreeAddCommGroup (F.val.presheaf.obj U))
       infer_instance
     have hx : x = 0 :=
       (AddCommGrpCat.mono_iff_injective (ιF.app U)).1 inferInstance (Subsingleton.elim _ _)
@@ -528,10 +528,10 @@ omit [HasSheafify J AddCommGrpCat.{t}] [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] 
 private lemma kernelMap_difference_nat
     {H H' : Sheaf J AddCommGrpCat.{t}} (φ : H ⟶ H')
     (F : AbelianTorsor H) (F' : AbelianTorsor H')
-    (f : F.1.presheaf ⟶ F'.1.presheaf)
-    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.1.presheaf.obj U),
-      f.app U (F.1.act U (Multiplicative.ofAdd h) s) =
-        F'.1.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s)) :
+    (f : F.val.presheaf ⟶ F'.val.presheaf)
+    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.val.presheaf.obj U),
+      f.app U (F.val.act U (Multiplicative.ofAdd h) s) =
+        F'.val.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s)) :
     kernelMap f ≫ torsorAugmentationKernelMap H' F' =
       torsorAugmentationKernelMap H F ≫ φ.hom := by
   ext U x
@@ -541,10 +541,10 @@ omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] in
 private lemma sheafKernelMap_difference
     {H H' : Sheaf J AddCommGrpCat.{t}} (φ : H ⟶ H')
     (F : AbelianTorsor H) (F' : AbelianTorsor H')
-    (f : F.1.presheaf ⟶ F'.1.presheaf)
-    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.1.presheaf.obj U),
-      f.app U (F.1.act U (Multiplicative.ofAdd h) s) =
-        F'.1.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s)) :
+    (f : F.val.presheaf ⟶ F'.val.presheaf)
+    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.val.presheaf.obj U),
+      f.app U (F.val.act U (Multiplicative.ofAdd h) s) =
+        F'.val.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s)) :
     (presheafToSheaf J AddCommGrpCat).map (kernelMap f) ≫
         torsorSheafAugmentationKernelMap H' F' =
       torsorSheafAugmentationKernelMap H F ≫ φ := by
@@ -561,18 +561,18 @@ private lemma sheafKernelMap_difference
 public lemma torsorIsoClassesEquivH1_naturality
     {H H' : Sheaf J AddCommGrpCat.{t}} (φ : H ⟶ H')
     (F : AbelianTorsor H) (F' : AbelianTorsor H')
-    (f : F.1.presheaf ⟶ F'.1.presheaf)
-    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.1.presheaf.obj U),
-      f.app U (F.1.act U (Multiplicative.ofAdd h) s) =
-        F'.1.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s)) :
+    (f : F.val.presheaf ⟶ F'.val.presheaf)
+    (hf : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (s : F.val.presheaf.obj U),
+      f.app U (F.val.act U (Multiplicative.ofAdd h) s) =
+        F'.val.act U (Multiplicative.ofAdd (φ.hom.app U h)) (f.app U s)) :
     Sheaf.H.map φ 1 (torsorIsoClassesEquivH1 H (Quotient.mk (torsorSetoid H) F)) =
       torsorIsoClassesEquivH1 H' (Quotient.mk (torsorSetoid H') F') := by
   let A := presheafToSheaf J AddCommGrpCat.{t}
   let e := A.map (Limits.kernel.ι
-    (freeAbelianPresheafAugmentation F.1.presheaf))
+    (freeAbelianPresheafAugmentation F.val.presheaf))
   let a := torsorSheafAugmentationKernelMap H F
   let e' := A.map (Limits.kernel.ι
-    (freeAbelianPresheafAugmentation F'.1.presheaf))
+    (freeAbelianPresheafAugmentation F'.val.presheaf))
   let a' := torsorSheafAugmentationKernelMap H' F'
   let l' := Limits.pushout.inl e' a'
   let r' := Limits.pushout.inr e' a'
@@ -588,10 +588,10 @@ public lemma torsorIsoClassesEquivH1_naturality
       _ = km ≫ (a' ≫ r') := by rw [Limits.pushout.condition]
       _ = a ≫ (φ ≫ r') := by rw [← Category.assoc, ha, Category.assoc]
   let mid := Limits.pushout.desc (fm ≫ l') (φ ≫ r') hdesc
-  have haug : fm ≫ freeAbelianSheafAugmentation F'.1.presheaf =
-      freeAbelianSheafAugmentation F.1.presheaf := by
-    change A.map (freeMap f) ≫ A.map (freeAbelianPresheafAugmentation F'.1.presheaf) =
-      A.map (freeAbelianPresheafAugmentation F.1.presheaf)
+  have haug : fm ≫ freeAbelianSheafAugmentation F'.val.presheaf =
+      freeAbelianSheafAugmentation F.val.presheaf := by
+    change A.map (freeMap f) ≫ A.map (freeAbelianPresheafAugmentation F'.val.presheaf) =
+      A.map (freeAbelianPresheafAugmentation F.val.presheaf)
     rw [← Functor.map_comp, freeMap_aug]
   have hproj : mid ≫ torsorPushoutProjection H' F' =
       torsorPushoutProjection H F := by
@@ -605,11 +605,11 @@ public lemma torsorIsoClassesEquivH1_naturality
         Limits.pushout.inr e a ≫ torsorPushoutProjection H F
       have hz' : r' ≫ torsorPushoutProjection H' F' = 0 := by
         change Limits.pushout.inr e' a' ≫
-          Limits.pushout.desc (freeAbelianSheafAugmentation F'.1.presheaf) 0 _ = 0
+          Limits.pushout.desc (freeAbelianSheafAugmentation F'.val.presheaf) 0 _ = 0
         exact Limits.pushout.inr_desc _ _ _
       have hz : Limits.pushout.inr e a ≫ torsorPushoutProjection H F = 0 := by
         change Limits.pushout.inr e a ≫
-          Limits.pushout.desc (freeAbelianSheafAugmentation F.1.presheaf) 0 _ = 0
+          Limits.pushout.desc (freeAbelianSheafAugmentation F.val.presheaf) 0 _ = 0
         exact Limits.pushout.inr_desc _ _ _
       rw [← Category.assoc, Limits.pushout.inr_desc]
       rw [Category.assoc, hz', Limits.comp_zero, hz]
@@ -656,7 +656,7 @@ of Tag 03AJ, which is where those instances are used. -/
 public theorem nonempty_globalSections_of_subsingleton_sheafH1
     (H : Sheaf J AddCommGrpCat.{t}) (h : Subsingleton (Sheaf.H H 1))
     (F : AbelianTorsor H) :
-    Nonempty (GlobalSections F.1.presheaf) :=
+    Nonempty (GlobalSections F.val.presheaf) :=
   (torsor_class_eq_trivial_iff H F).1
     ((torsorIsoClassesEquivH1 H).injective (h.allEq _ _))
 
@@ -670,8 +670,8 @@ needs no torsor axiom of its own. -/
 public theorem isTrivial_of_subsingleton_sheafH1
     (H : Sheaf J AddCommGrpCat.{t}) (h : Subsingleton (Sheaf.H H 1))
     (F : AbelianTorsor H) :
-    F.1.IsTrivial :=
-  isTrivial_of_nonempty_globalSections F.1
+    F.val.IsTrivial :=
+  isTrivial_of_nonempty_globalSections F.val
     (nonempty_globalSections_of_subsingleton_sheafH1 H h F)
 
 end Stacks.Cohomology.Torsors

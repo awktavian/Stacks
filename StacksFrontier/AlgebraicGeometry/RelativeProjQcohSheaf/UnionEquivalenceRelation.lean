@@ -107,7 +107,7 @@ private theorem isCompAt_powCmp (hm : a' * d' = a * d)
   have key := congrArg (fun z => (pullbackFunctor (ringedSpaceHom f)).map
       (eqToHom (congrArg A.piece (show n * a * d = n * (a * d) by ring))) ≫
         z ≫ (powPowIso Q.L a' n).inv) (hψ n)
-  show P.twisting.app (n * a) ≫ (powCmp γ n).hom = _
+  change P.twisting.app (n * a) ≫ (powCmp γ n).hom = _
   simpa only [powCmp, Iso.trans_hom, Iso.symm_hom, gradedAppIso_hom, Twisting.scaleApp,
     CategoryTheory.eqToHom_map, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp, Iso.hom_inv_id, Category.comp_id] using key
@@ -220,7 +220,7 @@ theorem Quadruple.equivalent_of_cofinallyEqual {x y : PositiveQuadruple f A}
     (hxy : CofinallyEqual x y) : Quadruple.Equivalent x.2 y.2 := by
   obtain ⟨e, a, a', ha, ha', h, h', hEq⟩ := hxy
   rw [Fd.scale_mk, Fd.scale_mk, Fd.congrDegree_mk, Fd.congrDegree_mk] at hEq
-  exact Quadruple.equivalent_of_strictlyEquivalent_scale x.1.2 y.1.2 ha ha' h h'
+  exact Quadruple.equivalent_of_strictlyEquivalent_scale x.1.property y.1.property ha ha' h h'
     ((Fd.mk_eq_mk_iff _ _).mp hEq)
 
 /-- The relation `UnionRel` defining the union of the display 01NX is cofinal equality. -/

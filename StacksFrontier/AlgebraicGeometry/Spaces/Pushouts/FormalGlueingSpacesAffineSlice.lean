@@ -63,6 +63,21 @@ namespace AlgebraicGeometry.Space.FormalGlueingSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullback_presheaf_FormalGlueingSpacesAffineSlice
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (Limits.functorCategoryHasLimitsOfShape :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).has_limit _
+
+/-- Pullbacks in presheaves on `BigFppfOver B S hS`, given directly (see above). -/
+local instance (priority := high) hasPullbacks_presheaf_FormalGlueingSpacesAffineSlice
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
 /-- The construction of affine glueing data in the slice over a space `Qq` over `X`: a morphism
 of glueing data `ψ : G ⟶ F Qq` whose two legs are affine is the restriction of a morphism
 `k : T ⟶ Qq` of spaces over `X`, up to an isomorphism `F T ≅ G`. Clause (1) of Stacks 0AF4 for
@@ -93,9 +108,9 @@ instance : (isAffinePresheaf B S hS).IsStableUnderBaseChange where
 /-- A space over `X` whose two restrictions — the two legs of its glueing triple — are affine is
 affine over `X`. This is `isAffineHom_iff_restrictions` read in the category `Over X`. -/
 theorem affineOverX_of_legs (D : FormalGlueingSituation B S hS) (T : spacesOverX D)
-    (hU : IsAffineHom B S hS (pullback.snd T.1.hom D.U.ι))
-    (hY : IsAffineHom B S hS (pullback.snd T.1.hom D.f)) : affineOverX D T :=
-  (isAffineHom_iff_restrictions D (X' := ⟨T.1.left, T.2⟩) ⟨T.1.hom⟩).2
+    (hU : IsAffineHom B S hS (pullback.snd T.obj.hom D.U.ι))
+    (hY : IsAffineHom B S hS (pullback.snd T.obj.hom D.f)) : affineOverX D T :=
+  (isAffineHom_iff_restrictions D (X' := ⟨T.obj.left, T.property⟩) ⟨T.obj.hom⟩).2
     ⟨(property_pullback_snd_hom_iff (isAffinePresheaf B S hS) _ _).1 hU,
       (property_pullback_snd_hom_iff (isAffinePresheaf B S hS) _ _).1 hY⟩
 

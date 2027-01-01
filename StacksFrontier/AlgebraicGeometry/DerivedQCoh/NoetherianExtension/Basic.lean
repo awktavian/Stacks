@@ -181,7 +181,7 @@ theorem rightAcyclic_pushforward_of_isFlasque {X Y : Scheme.{u}} (f : X ⟶ Y) (
   let : TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf
       (structureSheafRing X.toLocallyRingedSpace.toRingedSpace)).obj M) :=
     inferInstanceAs (TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf X.ringCatSheaf).obj M))
-  show IsZero (((RingedSpaceModuleAdjunction.modulePushforward
+  change IsZero (((RingedSpaceModuleAdjunction.modulePushforward
     (X := X.toLocallyRingedSpace.toRingedSpace) (Y := Y.toLocallyRingedSpace.toRingedSpace)
       f.toLRSHom.toShHom).rightDerivedPlus i).obj M)
   exact Stacks.Cohomology.FlasquePushforward.isZero_rightDerivedPlus_modulePushforward_of_isFlasque
@@ -233,7 +233,7 @@ theorem isIso_rightDerivedUnit_app_of_termwise_injective_quasicoherent
     IsIso (α.app ((HomotopyCategory.quotient X.Modules (ComplexShape.up ℤ)).obj
       (((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K))) :=
-  isIso_to_rightDerived_of_termwise_acyclic f _ (fun n => (K.X n).2)
+  isIso_to_rightDerived_of_termwise_acyclic f _ (fun n => (K.X n).property)
     (fun n => have := hK n
       rightAcyclic_pushforward_of_injective_quasicoherent f (K.X n)) RF α
 

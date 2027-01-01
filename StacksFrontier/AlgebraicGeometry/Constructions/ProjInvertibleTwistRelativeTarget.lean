@@ -176,19 +176,20 @@ restrictions, the square `j'_V ≫ Φ = c_V ≫ j_V` of the glueing, the trivial
 factor on the chart, and the chart identification of Tag 01NR for `𝒜`. -/
 def chartPre (n : ℤ) :
     Scheme.Modules.restrict ((transportedTarget L 𝒜).piece n)
-        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1) ≅
+        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1) ≅
       (Scheme.Modules.restrictFunctor (basisComparison L 𝒜 V)).obj
         (twistingSheaf (𝒜.grading (V : S.Opens)) n) :=
-  ((Scheme.Modules.restrictFunctorComp ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1)
+  ((Scheme.Modules.restrictFunctorComp ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1)
       (relativeTwistIso L 𝒜).hom).app ((targetAlgebra L 𝒜).piece n)).symm ≪≫
     (Scheme.Modules.restrictFunctorCongr (chart_comp_relativeTwistIso_hom L 𝒜 V)).app
       ((targetAlgebra L 𝒜).piece n) ≪≫
     (Scheme.Modules.restrictFunctorComp (basisComparison L 𝒜 V)
-      ((relativeProj 𝒜).chart (V : S.Opens) V.2.1)).app ((targetAlgebra L 𝒜).piece n) ≪≫
+      ((relativeProj 𝒜).chart (V : S.Opens) V.property.1)).app ((targetAlgebra L 𝒜).piece n) ≪≫
     (Scheme.Modules.restrictFunctor (basisComparison L 𝒜 V)).mapIso
-      (chartTensorFactorIso 𝒜 V.2.1 n (tpMod L n) (basisTriv L V n)) ≪≫
+      (chartTensorFactorIso 𝒜 V.property.1 n (tpMod L n) (basisTriv L V n)) ≪≫
     (Scheme.Modules.restrictFunctor (basisComparison L 𝒜 V)).mapIso
-      ((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).chartData.chartIso (V : S.Opens) V.2.1 n)
+      ((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).chartData.chartIso (V : S.Opens)
+          V.property.1 n)
 
 /-- The pullback along `π` of the integer power of the chosen section, a section of the pulled-back
 Laurent algebra over the inverse image of `V`. -/
@@ -209,21 +210,22 @@ theorem pullbackPow_mul (i j : ℤ) :
       (tpMod L (i + j)) (op (V : S.Opens))) (lmul_intPow L _ i j))
 
 /-- The trivialization of the tensor factor on the chart over a member of the basis. -/
-abbrev chartTau (n : ℤ) := chartTensorFactorIso 𝒜 V.2.1 n (tpMod L n) (basisTriv L V n)
+abbrev chartTau (n : ℤ) := chartTensorFactorIso 𝒜 V.property.1 n (tpMod L n) (basisTriv L V n)
 
 /-- The inverse of the trivialization of the tensor factor: tensoring with the pulled-back
 power. -/
 theorem chartTau_inv_app (n : ℤ) (U : (AlgebraicGeometry.Proj (𝒜.grading (V : S.Opens))).Opens)
-    (s : Γ(Tag07ZGTwist.relativeTwist 𝒜 n, (relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U)) :
+    (s : Γ(Tag07ZGTwist.relativeTwist 𝒜 n,
+        (relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U)) :
     (chartTau L 𝒜 V n).inv.val.app (op U) s =
       gammaTmul (Tag07ZGTwist.relativeTwist 𝒜 n)
         ((Scheme.Modules.pullback (relativeProj 𝒜).toBase).obj (tpMod L n))
-        ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U) s
+        ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U) s
         (((pullbackLaurent L 𝒜).piece n).val.map
           (homOfLE (PullbackTrivialization.image_le_preimage (relativeProj 𝒜).toBase
-            ((relativeProj 𝒜).chart (V : S.Opens) V.2.1)
-            (chart_comp_toBase_preimage 𝒜 V.2.1) U)).op (pullbackPow L 𝒜 V n)) := by
-  refine (chartTensorFactorIso_inv_app 𝒜 V.2.1 n (tpMod L n) (basisTriv L V n) U s).trans ?_
+            ((relativeProj 𝒜).chart (V : S.Opens) V.property.1)
+            (chart_comp_toBase_preimage 𝒜 V.property.1) U)).op (pullbackPow L 𝒜 V n)) := by
+  refine (chartTensorFactorIso_inv_app 𝒜 V.property.1 n (tpMod L n) (basisTriv L V n) U s).trans ?_
   refine congrArg (gammaTmul _ _ _ s) ?_
   refine congrArg (((pullbackLaurent L 𝒜).piece n).val.map _) ?_
   exact congrArg (Stacks.RingedSpace.pullbackUnit (relativeProj 𝒜).toBase.toLRSHom.toShHom
@@ -231,16 +233,18 @@ theorem chartTau_inv_app (n : ℤ) (U : (AlgebraicGeometry.Proj (𝒜.grading (V
 
 /-- **The trivialization of the tensor factor is multiplicative**, in its inverse direction. -/
 theorem chartTau_inv_mul (i j : ℤ) (U : (AlgebraicGeometry.Proj (𝒜.grading (V : S.Opens))).Opens)
-    (s : Γ(Tag07ZGTwist.relativeTwist 𝒜 i, (relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U))
-    (t : Γ(Tag07ZGTwist.relativeTwist 𝒜 j, (relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U)) :
+    (s : Γ(Tag07ZGTwist.relativeTwist 𝒜 i, (relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U))
+    (t : Γ(Tag07ZGTwist.relativeTwist 𝒜 j,
+        (relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U)) :
     (chartTau L 𝒜 V (i + j)).inv.val.app (op U)
         (((Tag07ZGTwist.twistAlgebra 𝒜).mul i j).app
-          (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U)) s t) =
-      ((targetAlgebra L 𝒜).mul i j).app (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U))
+          (op ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U)) s t) =
+      ((targetAlgebra L 𝒜).mul i j).app (op
+          ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U))
         ((chartTau L 𝒜 V i).inv.val.app (op U) s) ((chartTau L 𝒜 V j).inv.val.app (op U) t) := by
   refine (chartTau_inv_app L 𝒜 V (i + j) U _).trans ?_
   refine Eq.trans ?_ (congrArg₂ (fun a b => ((targetAlgebra L 𝒜).mul i j).app
-    (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U)) a b)
+    (op ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U)) a b)
     (chartTau_inv_app L 𝒜 V i U s).symm (chartTau_inv_app L 𝒜 V j U t).symm)
   refine Eq.trans ?_ (targetAlgebra_mul_gammaTmul L 𝒜 i j _ s _ t _).symm
   refine congrArg (gammaTmul _ _ _ _) ?_
@@ -251,8 +255,9 @@ theorem chartTau_inv_mul (i j : ℤ) (U : (AlgebraicGeometry.Proj (𝒜.grading 
 comparison and the chart of `P`. -/
 theorem image_chart_relativeTwistIso (W : (AlgebraicGeometry.Proj ((twist 𝒜 L).grading
       (V : S.Opens))).Opens) :
-    (relativeTwistIso L 𝒜).hom ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ''ᵁ W) =
-      (relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ (basisComparison L 𝒜 V ''ᵁ W) := by
+    (relativeTwistIso L 𝒜).hom ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens)
+        V.property.1 ''ᵁ W) =
+      (relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ (basisComparison L 𝒜 V ''ᵁ W) := by
   simp only [← Scheme.Hom.comp_image, chart_comp_relativeTwistIso_hom L 𝒜 V]
 
 /-- **`chartPre` on sections**: a restriction map between two equal opens, then the
@@ -260,30 +265,30 @@ trivialization of the tensor factor, then the chart identification of Tag 01NR f
 theorem chartPre_hom_app (n : ℤ)
     (W : (AlgebraicGeometry.Proj ((twist 𝒜 L).grading (V : S.Opens))).Opens)
     (x : (Scheme.Modules.restrict ((transportedTarget L 𝒜).piece n)
-        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1)).val.obj (op W)) :
+        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1)).val.obj (op W)) :
     (chartPre L 𝒜 V n).hom.val.app (op W) x =
       ((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).chartData.chartIso (V : S.Opens)
-          V.2.1 n).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W))
+          V.property.1 n).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W))
         ((chartTau L 𝒜 V n).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W))
           (((targetAlgebra L 𝒜).piece n).val.map
             (homOfLE (image_chart_relativeTwistIso L 𝒜 V W).ge).op x)) := by
   simp only [chartPre]
   refine congrArg (((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).chartData.chartIso
-    (V : S.Opens) V.2.1 n).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W))) ?_
+    (V : S.Opens) V.property.1 n).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W))) ?_
   refine congrArg ((chartTau L 𝒜 V n).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W))) ?_
-  have h1 : ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ≫
+  have h1 : ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ≫
       (relativeTwistIso L 𝒜).hom) ''ᵁ W ≤ (relativeTwistIso L 𝒜).hom ''ᵁ
-        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ''ᵁ W) :=
+        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ''ᵁ W) :=
     (Scheme.Hom.comp_image _ _ W).le
-  have h2 : (basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.2.1) ''ᵁ W ≤
-      ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ≫
+  have h2 : (basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.property.1) ''ᵁ W ≤
+      ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ≫
         (relativeTwistIso L 𝒜).hom) ''ᵁ W := by
     rw [Scheme.Hom.comp_image, Scheme.Hom.comp_image]
     exact (image_chart_relativeTwistIso L 𝒜 V W).ge
-  have h3 : (relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ (basisComparison L 𝒜 V ''ᵁ W) ≤
-      (basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.2.1) ''ᵁ W :=
+  have h3 : (relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ (basisComparison L 𝒜 V ''ᵁ W) ≤
+      (basisComparison L 𝒜 V ≫ (relativeProj 𝒜).chart (V : S.Opens) V.property.1) ''ᵁ W :=
     (Scheme.Hom.comp_image _ _ W).ge
-  show ((targetAlgebra L 𝒜).piece n).val.map (homOfLE h3).op
+  change ((targetAlgebra L 𝒜).piece n).val.map (homOfLE h3).op
       (((targetAlgebra L 𝒜).piece n).val.map (homOfLE h2).op
         (((targetAlgebra L 𝒜).piece n).val.map (homOfLE h1).op x)) = _
   exact (congrArg (((targetAlgebra L 𝒜).piece n).val.map (homOfLE h3).op)
@@ -295,23 +300,23 @@ theorem chartPre_hom_app (n : ℤ)
 /-- **The trivialization of the tensor factor is multiplicative.** -/
 theorem chartTau_hom_mul (i j : ℤ) (U : (AlgebraicGeometry.Proj (𝒜.grading (V : S.Opens))).Opens)
     (a : ((targetAlgebra L 𝒜).piece i).val.obj
-      (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U)))
+      (op ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U)))
     (b : ((targetAlgebra L 𝒜).piece j).val.obj
-      (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U))) :
+      (op ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U))) :
     (chartTau L 𝒜 V (i + j)).hom.val.app (op U)
         (((targetAlgebra L 𝒜).mul i j).app
-          (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U)) a b) =
+          (op ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U)) a b) =
       ((Tag07ZGTwist.twistAlgebra 𝒜).mul i j).app
-        (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U))
+        (op ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U))
         ((chartTau L 𝒜 V i).hom.val.app (op U) a) ((chartTau L 𝒜 V j).hom.val.app (op U) b) := by
   have h' : ((targetAlgebra L 𝒜).mul i j).app
-      (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U)) a b =
+      (op ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U)) a b =
       (chartTau L 𝒜 V (i + j)).inv.val.app (op U)
         (((Tag07ZGTwist.twistAlgebra 𝒜).mul i j).app
-          (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U))
+          (op ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U))
           ((chartTau L 𝒜 V i).hom.val.app (op U) a) ((chartTau L 𝒜 V j).hom.val.app (op U) b)) :=
     (congrArg₂ (fun a' b' => ((targetAlgebra L 𝒜).mul i j).app
-      (op ((relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ U)) a' b')
+      (op ((relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ U)) a' b')
       (TwistRigidity.iso_inv_app_hom_app (chartTau L 𝒜 V i) (op U) a).symm
       (TwistRigidity.iso_inv_app_hom_app (chartTau L 𝒜 V j) (op U) b).symm).trans
       (chartTau_inv_mul L 𝒜 V i j U _ _).symm
@@ -323,12 +328,12 @@ absolute twists.** -/
 theorem chartPre_hom_mul (i j : ℤ)
     (W : (AlgebraicGeometry.Proj ((twist 𝒜 L).grading (V : S.Opens))).Opens)
     (x : ((transportedTarget L 𝒜).piece i).val.obj
-      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ''ᵁ W)))
+      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ''ᵁ W)))
     (y : ((transportedTarget L 𝒜).piece j).val.obj
-      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ''ᵁ W))) :
+      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ''ᵁ W))) :
     (chartPre L 𝒜 V (i + j)).hom.val.app (op W)
         (((transportedTarget L 𝒜).mul i j).app
-          (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ''ᵁ W)) x y) =
+          (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ''ᵁ W)) x y) =
       absoluteTwistProduct (𝒜.grading (V : S.Opens)) i j (basisComparison L 𝒜 V ''ᵁ W)
         ((chartPre L 𝒜 V i).hom.val.app (op W) x) ((chartPre L 𝒜 V j).hom.val.app (op W) y) := by
   refine (chartPre_hom_app L 𝒜 V (i + j) W _).trans ?_
@@ -336,16 +341,16 @@ theorem chartPre_hom_mul (i j : ℤ)
     (basisComparison L 𝒜 V ''ᵁ W)) (chartPre_hom_app L 𝒜 V i W x).symm
     (chartPre_hom_app L 𝒜 V j W y).symm)
   refine Eq.trans (congrArg (fun z =>
-      ((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).chartData.chartIso (V : S.Opens) V.2.1
+      ((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).chartData.chartIso (V : S.Opens) V.property.1
         (i + j)).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W))
         ((chartTau L 𝒜 V (i + j)).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W)) z))
     (((targetAlgebra L 𝒜).mul i j).naturality
       (homOfLE (image_chart_relativeTwistIso L 𝒜 V W).ge).op x y)) ?_
   refine Eq.trans (congrArg (((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).chartData.chartIso
-      (V : S.Opens) V.2.1 (i + j)).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W)))
+      (V : S.Opens) V.property.1 (i + j)).hom.val.app (op (basisComparison L 𝒜 V ''ᵁ W)))
     (chartTau_hom_mul L 𝒜 V i j (basisComparison L 𝒜 V ''ᵁ W) _ _)) ?_
   exact (TwistExistenceBasis.BasisTwistData.ofTwistData (𝔅 := Set.univ)
-    (GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜)).chartIso_hom_mul (V : S.Opens) V.2.1
+    (GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜)).chartIso_hom_mul (V : S.Opens) V.property.1
       (Set.mem_univ _) i j (basisComparison L 𝒜 V ''ᵁ W) _ _
 
 end Chart

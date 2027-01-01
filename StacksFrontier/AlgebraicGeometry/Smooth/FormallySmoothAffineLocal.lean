@@ -82,9 +82,10 @@ namespace Stacks.Smooth
 /-- The affine opens of a scheme contained in a given open have that open as their supremum,
 because the affine opens form a basis of the underlying space. -/
 theorem iSup_affineOpens_le_eq (X : Scheme.{u}) (W : X.Opens) :
-    (⨆ U : {V : X.affineOpens // (V : X.Opens) ≤ W}, (U.1 : X.Opens)) = W := by
-  refine le_antisymm (iSup_le fun U => U.2) fun x hx => ?_
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+    (⨆ U : {V : X.affineOpens // (V : X.Opens) ≤ W}, (U.val : X.Opens)) = W := by
+  refine le_antisymm (iSup_le fun U => U.property) fun x hx => ?_
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV,
+      hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
   exact Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩
 
 /-- **The chart dictionary for formal smoothness.** For affine opens `V` of `S` and `W` of `X`
@@ -128,9 +129,10 @@ theorem exists_affineOpenCover_of_formallySmooth_appLE {X S : Scheme.{u}} (f : X
       ∀ j, ∃ (I : Type u) (U : I → X.Opens) (hU : (⨆ i, U i) = f ⁻¹ᵁ V j),
         (∀ i, IsAffineOpen (U i)) ∧
           ∀ i, (f.appLE (V j) (U i) ((le_iSup U i).trans hU.le)).hom.FormallySmooth :=
-  ⟨S.affineOpens, fun j => (j : S.Opens), iSup_affineOpens_eq_top S, fun j => j.2, fun j =>
-    ⟨{V : X.affineOpens // (V : X.Opens) ≤ f ⁻¹ᵁ (j : S.Opens)}, fun i => (i.1 : X.Opens),
-      iSup_affineOpens_le_eq X _, fun i => i.1.2, fun i => hf _ i.1.2 _ j.2 _⟩⟩
+  ⟨S.affineOpens, fun j => (j : S.Opens), iSup_affineOpens_eq_top S, fun j => j.property, fun j =>
+    ⟨{V : X.affineOpens // (V : X.Opens) ≤ f ⁻¹ᵁ (j : S.Opens)}, fun i => (i.val : X.Opens),
+      iSup_affineOpens_le_eq X _, fun i => i.val.property,
+          fun i => hf _ i.val.property _ j.property _⟩⟩
 
 /-- **Criterion (4) implies criterion (2) of [Stacks Project, Tag 0D0F].** The charts of the
 coverings are themselves neighbourhoods on which the restricted morphism is formally smooth, by
@@ -188,7 +190,7 @@ theorem exists_isAffineOpen_lift_of_formallySmooth_appLE {X S T T' : Scheme.{u}}
     (isFirstOrderThickening_morphismRestrict hi V') ((i ⁻¹ᵁ V').ι ≫ a) (V'.ι ≫ h)
     (by rw [Category.assoc, hcomm, ← Category.assoc, ← morphismRestrict_ι, Category.assoc])
     hV hW hWV (hf W hW V hV hWV)
-    (by rintro y ⟨x, rfl⟩; rw [Scheme.Hom.comp_apply]; exact hpre x.2)
+    (by rintro y ⟨x, rfl⟩; rw [Scheme.Hom.comp_apply]; exact hpre x.property)
   exact ⟨V', hV', htV', b, hb₁, hb₂⟩
 
 end Stacks.Smooth

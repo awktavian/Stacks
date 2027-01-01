@@ -18,8 +18,8 @@ algebraic — if and only if the canonical map `K ⊗_k Ω_{k/𝐙} → Ω_{K/�
 
 ## Main results
 
-* `Algebra.isSeparableExtension_iff_injective_mapBaseChange`: a field extension `K/k` is separable
-  if and only if `K ⊗_k Ω_{k/𝐙} → Ω_{K/𝐙}` is injective.
+* `Algebra.isTranscendentalSeparable_iff_injective_mapBaseChange`: a field extension `K/k` is
+  separable if and only if `K ⊗_k Ω_{k/𝐙} → Ω_{K/𝐙}` is injective.
 
 ## References
 
@@ -146,7 +146,7 @@ private lemma eq_zero_of_sum_tmul_eq_zero {k V M ι : Type*} [Field k] [AddCommG
     have : (∑ x ∈ t, (fun z ↦ if hz : z ∈ t then g ⟨z, hz⟩ else 0) x • y x) = 0 := by
       rw [← Finset.sum_coe_sort t]
       simpa using hg
-    simpa using hy _ this i.1 i.2
+    simpa using hy _ this i.val i.property
   have hinj : Function.Injective
       (LinearMap.rTensor M (Finsupp.linearCombination k (fun x : (t : Set ι) ↦ y x))) :=
     Module.Flat.rTensor_preserves_injective_linearMap _ hli
@@ -328,9 +328,9 @@ end Descent
 /-! ### The two implications -/
 
 @[ega "0 20.6.3" "Sufficiency"]
-private lemma isSeparableExtension_of_injective_mapBaseChange (k K : Type*) [Field k] [Field K]
+private lemma isTranscendentalSeparable_of_injective_mapBaseChange (k K : Type*) [Field k] [Field K]
     [Algebra k K] (h : Function.Injective (KaehlerDifferential.mapBaseChange ℤ k K)) :
-    Algebra.IsSeparableExtension k K := by
+    Algebra.IsTranscendentalSeparable k K := by
   refine ⟨fun K' _ ↦ ?_⟩
   have h' : Function.Injective (KaehlerDifferential.mapBaseChange ℤ k ↥K') :=
     injective_mapBaseChange_of_le k ↥K' K h
@@ -348,8 +348,8 @@ private lemma isSeparableExtension_of_injective_mapBaseChange (k K : Type*) [Fie
     exact ⟨(t : Set ↥K'), ht, hsep⟩
 
 @[ega "0 20.6.3" "Necessity"]
-private lemma injective_mapBaseChange_of_isSeparableExtension (k K : Type*) [Field k] [Field K]
-    [Algebra k K] [Algebra.IsSeparableExtension k K] :
+private lemma injective_mapBaseChange_of_isTranscendentalSeparable (k K : Type*) [Field k] [Field K]
+    [Algebra k K] [Algebra.IsTranscendentalSeparable k K] :
     Function.Injective (KaehlerDifferential.mapBaseChange ℤ k K) := by
   classical
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
@@ -361,7 +361,7 @@ private lemma injective_mapBaseChange_of_isSeparableExtension (k K : Type*) [Fie
   have hmem : ∀ x ∈ s, x ∈ K' := fun x hx ↦ IntermediateField.subset_adjoin k _ hx
   set ξ' : ↥K' ⊗[k] Ω[k⁄ℤ] :=
     ∑ i ∈ T.attach,
-      (⟨i.1.1, hmem _ (Finset.mem_image_of_mem Prod.fst i.2)⟩ : ↥K') ⊗ₜ[k] i.1.2 with hξ'
+      (⟨i.val.1, hmem _ (Finset.mem_image_of_mem Prod.fst i.property)⟩ : ↥K') ⊗ₜ[k] i.val.2 with hξ'
   have hincl : incl k ↥K' K ξ' = ξ := by
     rw [hξ', map_sum, hT, ← Finset.sum_attach T fun i ↦ i.1 ⊗ₜ[k] i.2]
     rfl
@@ -388,13 +388,13 @@ private lemma injective_mapBaseChange_of_isSeparableExtension (k K : Type*) [Fie
 
 /-! ### Stacks Tag 031X -/
 
-/-- A field extension `K/k` is separable in the sense of `Algebra.IsSeparableExtension` if and only
-if the canonical map `K ⊗_k Ω_{k/𝐙} → Ω_{K/𝐙}` is injective. -/
+/-- A field extension `K/k` is separable in the sense of `Algebra.IsTranscendentalSeparable` if and
+only if the canonical map `K ⊗_k Ω_{k/𝐙} → Ω_{K/𝐙}` is injective. -/
 public theorem solution (k K : Type*) [Field k] [Field K] [Algebra k K] :
-    Algebra.IsSeparableExtension k K ↔
+    Algebra.IsTranscendentalSeparable k K ↔
       Function.Injective (KaehlerDifferential.mapBaseChange ℤ k K) :=
-  ⟨fun _ ↦ injective_mapBaseChange_of_isSeparableExtension k K,
-    isSeparableExtension_of_injective_mapBaseChange k K⟩
+  ⟨fun _ ↦ injective_mapBaseChange_of_isTranscendentalSeparable k K,
+    isTranscendentalSeparable_of_injective_mapBaseChange k K⟩
 
 end Stacks.KaehlerDifferential.Separability
 
@@ -402,15 +402,15 @@ end
 
 @[expose] public section
 
-/-- A field extension `K/k` is separable in the sense of `Algebra.IsSeparableExtension` if and only
-if the canonical map `K ⊗_k Ω_{k/𝐙} → Ω_{K/𝐙}` is injective. -/
+/-- A field extension `K/k` is separable in the sense of `Algebra.IsTranscendentalSeparable` if and
+only if the canonical map `K ⊗_k Ω_{k/𝐙} → Ω_{K/𝐙}` is injective. -/
 @[stacks 031X "Differentials are taken over `𝐙`, which for a field of characteristic `p` is the
 source's `𝐅_p`, and the characteristic hypothesis is dropped: both conditions hold outright in
 characteristic zero, and the consumers (Lemmas 031Y, 0321 and Proposition 0322) are stated for all
 characteristics. See the module docstring.", ega "0 20.6.3"]
-public theorem Algebra.isSeparableExtension_iff_injective_mapBaseChange (k K : Type*) [Field k]
+public theorem Algebra.isTranscendentalSeparable_iff_injective_mapBaseChange (k K : Type*) [Field k]
     [Field K] [Algebra k K] :
-    Algebra.IsSeparableExtension k K ↔
+    Algebra.IsTranscendentalSeparable k K ↔
       Function.Injective (KaehlerDifferential.mapBaseChange ℤ k K) :=
   Stacks.KaehlerDifferential.Separability.solution k K
 

@@ -214,15 +214,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The chart ideal sheaf of a closed subspace and the base change of its inclusion have the
 same flatness over a scheme.** -/
 theorem flat_chartKer_subschemeι_comp_iff (X : AlgebraicSpaces B S hS)
-    (D : Space.ClosedSubspaces B S hS X.1) {U V : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.1)
+    (D : Space.ClosedSubspaces B S hS X.obj) {U V : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.obj)
     (α : U ⟶ V) :
     Flat ((Space.chartKer B S hS X D p).subschemeι ≫ (BigFppfOver.toScheme B S hS).map α) ↔
-      Flat ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd p) ≫
+      Flat ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd p) ≫
         (BigFppfOver.toScheme B S hS).map α) := by
-  have : IsClosedImmersion ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd p)) :=
-    D.2.2.property_snd p
+  have : IsClosedImmersion ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd p)) :=
+    D.property.2.property_snd p
   rw [Space.chartKer_eq]
-  set g := (BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd p)
+  set g := (BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd p)
   set e := closedImmersionKerIso g
   have hg : g ≫ (BigFppfOver.toScheme B S hS).map α =
       e.hom ≫ g.ker.subschemeι ≫ (BigFppfOver.toScheme B S hS).map α := by
@@ -236,19 +236,20 @@ theorem flat_chartKer_subschemeι_comp_iff (X : AlgebraicSpaces B S hS)
 /-- Flatness of a closed subspace over a morphism of algebraic spaces can be checked on the chart
 squares given by a surjective étale presentation of the morphism. -/
 private theorem isFlat_ι_comp_of_forall_chart {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (D : Space.ClosedSubspaces B S hS X.1)
-    (h : ∀ (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ Y.1) (Uc : Space.SmallEtale B S hS X.1)
-      (α : (Space.SmallEtale.toOver B S hS X.1).obj Uc ⟶ V),
+    (D : Space.ClosedSubspaces B S hS X.obj)
+    (h : ∀ (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ Y.obj) (Uc : Space.SmallEtale B S hS X.obj)
+      (α : (Space.SmallEtale.toOver B S hS X.obj).obj Uc ⟶ V),
       (MorphismProperty.inverseImage (@Etale) (BigFppfOver.toScheme B S hS)).presheaf b →
-      Uc.1.hom ≫ f.hom = yoneda.map α ≫ b →
+      Uc.obj.hom ≫ f.hom = yoneda.map α ≫ b →
       Flat (Space.chartBaseChangeHom B S hS X D Uc ≫ (BigFppfOver.toScheme B S hS).map α)) :
-    Space.IsFlat B S hS (D.1.ι ≫ f.hom) := by
-  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.2.exists_atlas
+    Space.IsFlat B S hS (D.val.ι ≫ f.hom) := by
+  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.property.exists_atlas
   obtain ⟨U, p, α, hcomm, hpSurj, hpEtale⟩ :=
-    Space.exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V b hbSurj hbEtale
-  let Uc : Space.SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk p, hpEtale⟩
+    Space.exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V b hbSurj
+      hbEtale
+  let Uc : Space.SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk p, hpEtale⟩
   exact Space.isFlat_ι_comp_of_surjective_chart B S hS X Y f.hom _ Uc
-    ((Space.presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U p).1 hpSurj) V b
+    ((Space.presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U p).1 hpSurj) V b
     (Space.isEtale_of_presheaf_etale B S hS hbEtale) α hcomm (h V b Uc α hbEtale hcomm)
 
 /-- **The space form of Stacks 0B8U.** The sum of two relative effective Cartier divisors of a
@@ -257,7 +258,7 @@ Cartier by Stacks 083V; flatness over the target is read on one surjective étal
 where the sum is cut out by the product of the chart ideal sheaves of the summands, so the scheme
 case Stacks 0B8U applies. -/
 theorem isRelativeEffectiveCartierDivisor_sumClosedSubspaces {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (D₁ D₂ : Space.ClosedSubspaces B S hS X.1)
+    (f : X ⟶ Y) (D₁ D₂ : Space.ClosedSubspaces B S hS X.obj)
     (h₁ : Space.IsRelativeEffectiveCartierDivisor B S hS f D₁)
     (h₂ : Space.IsRelativeEffectiveCartierDivisor B S hS f D₂) :
     Space.IsRelativeEffectiveCartierDivisor B S hS f
@@ -265,21 +266,21 @@ theorem isRelativeEffectiveCartierDivisor_sumClosedSubspaces {X Y : AlgebraicSpa
   refine ⟨Space.isEffectiveCartierDivisor_sumClosedSubspaces B S hS X D₁ D₂ h₁.1 h₂.1,
     isFlat_ι_comp_of_forall_chart f _ fun V b Uc α hbEtale hcomm => ?_⟩
   set T := BigFppfOver.toScheme B S hS with hT
-  set p := Uc.1.hom
+  set p := Uc.obj.hom
   -- each summand is a relative effective Cartier divisor of the chart square
-  have hrel : ∀ D : Space.ClosedSubspaces B S hS X.1,
+  have hrel : ∀ D : Space.ClosedSubspaces B S hS X.obj,
       Space.IsRelativeEffectiveCartierDivisor B S hS f D →
       IsRelativeEffectiveCartierDivisor (T.map α) (Space.chartKer B S hS X D p) := by
     intro D hD
     refine ⟨?_, ?_⟩
     · exact (Space.isSchemeEffectiveCartierPullback_iff B S hS X D _ p).1
         (Space.hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS X D hD.1 _ p
-          (Space.isEtale_of_presheaf_etale B S hS Uc.2))
+          (Space.isEtale_of_presheaf_etale B S hS Uc.property))
     · rw [flat_chartKer_subschemeι_comp_iff, ← Functor.map_comp]
-      refine hD.2 _ V (Space.chartBaseChangeToSubspace B S hS X D Uc) b (D.2.2.rep.snd p ≫ α)
+      refine hD.2 _ V (Space.chartBaseChangeToSubspace B S hS X D Uc) b (D.property.2.rep.snd p ≫ α)
         (Space.presheaf_etale_of_isEtale B S hS
           (Space.isEtale_chartBaseChangeToSubspace B S hS X D Uc)) hbEtale ?_
-      rw [Functor.map_comp, Category.assoc, ← hcomm, ← Category.assoc, ← D.2.2.rep.w p,
+      rw [Functor.map_comp, Category.assoc, ← hcomm, ← Category.assoc, ← D.property.2.rep.w p,
         Category.assoc]
   have hmul := isRelativeEffectiveCartierDivisor_mul (T.map α) _ _ (hrel D₁ h₁) (hrel D₂ h₂)
   rw [← Space.chartKer_sumClosedSubspaces_eq_mul X D₁ D₂ p] at hmul
@@ -291,12 +292,12 @@ theorem isRelativeEffectiveCartierDivisor_emptyClosedSubspace {X Y : AlgebraicSp
     (f : X ⟶ Y) :
     Space.IsRelativeEffectiveCartierDivisor B S hS f (Space.emptyClosedSubspace X) := by
   refine ⟨Space.isEffectiveCartierDivisor_of_isEmpty_points B S hS X _
-    (Space.isEmpty_points_sheafify_bot B S hS X.1),
+    (Space.isEmpty_points_sheafify_bot B S hS X.obj),
     isFlat_ι_comp_of_forall_chart f _ fun V b Uc α hbEtale hcomm => ?_⟩
   have : IsEmpty ((BigFppfOver.toScheme B S hS).obj
-      ((Space.emptyClosedSubspace X).2.2.rep.pullback Uc.1.hom)) :=
+      ((Space.emptyClosedSubspace X).property.2.rep.pullback Uc.obj.hom)) :=
     (Scheme.Hom.ker_eq_top_iff_isEmpty _).1 (Space.chartKer_eq_top_of_subspacePointSet_eq_empty X _
-      (Space.subspacePointSet_emptyClosedSubspace X) Uc.1.hom)
+      (Space.subspacePointSet_emptyClosedSubspace X) Uc.obj.hom)
   exact Flat.of_stalkMap _ fun x => isEmptyElim x
 
 end Spaces
@@ -316,14 +317,14 @@ theorem isRelativeEffectiveCartierDivisor_preimage_totalMap {Y Y' : CurveFamily 
     (D : Space.ClosedSubspaces B integerBase hZ Y'.total.obj)
     (hD : Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y'.toBase D) :
     Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y.toBase
-      ⟨D.1.preimage φ.totalMap.hom, Space.isClosedSubspace_preimage B integerBase hZ
-        φ.totalMap.hom D.1 Y'.total.2 Y.total.2 D.2⟩ := by
+      ⟨D.val.preimage φ.totalMap.hom, Space.isClosedSubspace_preimage B integerBase hZ
+        φ.totalMap.hom D.val Y'.total.property Y.total.property D.property⟩ := by
   refine ⟨Space.isPullbackDefined_of_isPullback_of_isFlat B integerBase hZ Y'.toBase
     (schemeSpaceMap φ.baseMap) φ.cartesian.flip D hD.1 hD.2, ?_⟩
-  have hsq : IsPullback (D.1.fromPreimage φ.totalMap.hom)
-      ((D.1.preimage φ.totalMap.hom).ι ≫ Y.toBase.hom) (D.1.ι ≫ Y'.toBase.hom)
+  have hsq : IsPullback (D.val.fromPreimage φ.totalMap.hom)
+      ((D.val.preimage φ.totalMap.hom).ι ≫ Y.toBase.hom) (D.val.ι ≫ Y'.toBase.hom)
       (schemeSpaceMap φ.baseMap).hom :=
-    (Subfunctor.isPullback_preimage φ.totalMap.hom D.1).paste_vert
+    (Subfunctor.isPullback_preimage φ.totalMap.hom D.val).paste_vert
       (Space.isPullback_hom_of_isPullback B integerBase hZ φ.cartesian)
   exact Space.isFlat_of_isPullback B integerBase hZ hsq.flip
     ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B integerBase hZ _ φ.baseMap).2 hφ) hD.2
@@ -356,10 +357,11 @@ theorem closedSubspace_ext_of_chartKer_eq {V : BigFppfOver B integerBase hZ}
     D₁ = D₂ := by
   have key : ∀ D : Space.ClosedSubspaces B integerBase hZ (schemeSpace V).obj,
       IsClosedImmersion ((BigFppfOver.toScheme B integerBase hZ).map
-        (D.2.2.rep.snd (𝟙 (schemeSpace V).obj))) ∧
-      Subfunctor.range (yoneda.map (D.2.2.rep.snd (𝟙 (schemeSpace V).obj))) = D.1 := fun D =>
-    ⟨D.2.2.property_snd _, (Space.range_yoneda_snd_eq_preimage B integerBase hZ
-      (𝟙 (schemeSpace V).obj) D.2.2.rep).trans (Subfunctor.preimage_id D.1)⟩
+        (D.property.2.rep.snd (𝟙 (schemeSpace V).obj))) ∧
+      Subfunctor.range (yoneda.map
+          (D.property.2.rep.snd (𝟙 (schemeSpace V).obj))) = D.val := fun D =>
+    ⟨D.property.2.property_snd _, (Space.range_yoneda_snd_eq_preimage B integerBase hZ
+      (𝟙 (schemeSpace V).obj) D.property.2.rep).trans (Subfunctor.preimage_id D.val)⟩
   obtain ⟨_, h₁⟩ := key D₁
   obtain ⟨_, h₂⟩ := key D₂
   refine Subtype.ext ?_
@@ -416,7 +418,7 @@ theorem divisorLiftReduction : DivisorLiftReduction B hZ := by
         IsPullback q' (yoneda.map v) Y.toBase.hom (yoneda.map t) ∧ q' ≫ φ.totalMap.hom = q ∧
         IsAffine (T.obj Y.base) ∧
         Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y.toBase D ∧
-        D.1.preimage q' = (Space.closedSubspaceOfIdeal V E).1 := by
+        D.val.preimage q' = (Space.closedSubspaceOfIdeal V E).val := by
     intro X hX P hP V v q hq E hemp
     have hE : E = ⊤ := (Scheme.IdealSheafData.support_eq_bot_iff _).1
       (SetLike.coe_injective (by rw [hemp, TopologicalSpace.Closeds.coe_bot]))
@@ -424,18 +426,18 @@ theorem divisorLiftReduction : DivisorLiftReduction B hZ := by
     have hq0 := hq
     rw [hval] at hq0
     have hpts : Space.subspacePointSet B integerBase hZ (schemeSpace V).obj
-        ((Space.emptyClosedSubspace X.total).1.preimage q) = ∅ := by
+        ((Space.emptyClosedSubspace X.total).val.preimage q) = ∅ := by
       have h := Space.isEmpty_points_preimage_of_disjoint_range B integerBase hZ q
-        (Space.emptyClosedSubspace X.total).1 (by
+        (Space.emptyClosedSubspace X.total).val (by
           rw [show Set.range (Space.pointsMap B integerBase hZ
-              (Space.emptyClosedSubspace X.total).1.toFunctor
-              (Space.emptyClosedSubspace X.total).1.ι) = ∅ from
+              (Space.emptyClosedSubspace X.total).val.toFunctor
+              (Space.emptyClosedSubspace X.total).val.ι) = ∅ from
             Space.subspacePointSet_emptyClosedSubspace X.total]
           exact disjoint_bot_right)
       exact Set.range_eq_empty_iff.2 h
-    have hpre : (⟨(Space.emptyClosedSubspace X.total).1.preimage q,
-        Space.isClosedSubspace_preimage B integerBase hZ q (Space.emptyClosedSubspace X.total).1
-          X.total.2 (schemeSpace V).2 (Space.emptyClosedSubspace X.total).2⟩ :
+    have hpre : (⟨(Space.emptyClosedSubspace X.total).val.preimage q,
+        Space.isClosedSubspace_preimage B integerBase hZ q (Space.emptyClosedSubspace X.total).val
+          X.total.property (schemeSpace V).property (Space.emptyClosedSubspace X.total).property⟩ :
           Space.ClosedSubspaces B integerBase hZ (schemeSpace V).obj) =
         Space.closedSubspaceOfIdeal V ⊤ :=
       closedSubspace_ext_of_chartKer_eq _ _
@@ -462,7 +464,7 @@ theorem divisorLiftReduction : DivisorLiftReduction B hZ := by
         IsPullback q' (yoneda.map v) Y.toBase.hom (yoneda.map t) ∧ q' ≫ φ.totalMap.hom = q ∧
         IsAffine (T.obj Y.base) ∧
         Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y.toBase D ∧
-        D.1.preimage q' = (Space.closedSubspaceOfIdeal V E).1 by
+        D.val.preimage q' = (Space.closedSubspaceOfIdeal V E).val by
     intro X hX P hP V v q hq E hE hfin
     exact H _ X hX P hP V v q hq E hE hfin le_rfl
   intro n
@@ -514,8 +516,8 @@ theorem divisorLiftReduction : DivisorLiftReduction B hZ := by
       hloc Y' haff' P' ht'ci V v q' hpb'' E₁ hE₁ ⟨x, hsing⟩
     -- the sum of the pullback of the first lift and the second lift
     let D'' : Space.ClosedSubspaces B integerBase hZ Y''.total.obj :=
-      ⟨D'.1.preimage φ₂.totalMap.hom, Space.isClosedSubspace_preimage B integerBase hZ
-        φ₂.totalMap.hom D'.1 Y'.total.2 Y''.total.2 D'.2⟩
+      ⟨D'.val.preimage φ₂.totalMap.hom, Space.isClosedSubspace_preimage B integerBase hZ
+        φ₂.totalMap.hom D'.val Y'.total.property Y''.total.property D'.property⟩
     refine ⟨Y'', φ₂ ≫ φ', t'', q'', Space.sumClosedSubspaces B integerBase hZ Y''.total D'' D₁,
       ?_, ?_, ht''ci, hpb₂, ?_, haff₂, ?_, ?_⟩
     · change Etale (T.map (φ₂.baseMap ≫ φ'.baseMap))
@@ -533,15 +535,16 @@ theorem divisorLiftReduction : DivisorLiftReduction B hZ := by
     · have h0840 := congrArg Subtype.val (Space.preimage_sumClosedSubspaces B integerBase hZ
         (ObjectProperty.homMk q'' : schemeSpace V ⟶ Y''.total) D'' D₁)
       have e : ∀ (D : Space.ClosedSubspaces B integerBase hZ Y''.total.obj)
-          (K : (T.obj V).IdealSheafData), D.1.preimage q'' = (Space.closedSubspaceOfIdeal V K).1 →
-          (⟨D.1.preimage q'', Space.isClosedSubspace_preimage B integerBase hZ q'' D.1
-            Y''.total.2 (schemeSpace V).2 D.2⟩ :
+          (K : (T.obj V).IdealSheafData), D.val.preimage q'' = (Space.closedSubspaceOfIdeal
+              V K).val →
+          (⟨D.val.preimage q'', Space.isClosedSubspace_preimage B integerBase hZ q'' D.val
+            Y''.total.property (schemeSpace V).property D.property⟩ :
               Space.ClosedSubspaces B integerBase hZ (schemeSpace V).obj) =
             Space.closedSubspaceOfIdeal V K := fun _ _ h => Subtype.ext h
       exact h0840.trans (congrArg Subtype.val
         ((congrArg₂ (Space.sumClosedSubspaces B integerBase hZ (schemeSpace V))
           (e D'' E' (by
-            change (D'.1.preimage φ₂.totalMap.hom).preimage q'' = _
+            change (D'.val.preimage φ₂.totalMap.hom).preimage q'' = _
             rw [← Subfunctor.preimage_comp, hq₂, hpre'])) (e D₁ E₁ hpre₁)).trans
           (sumClosedSubspaces_closedSubspaceOfIdeal V E' E₁)))
 

@@ -61,7 +61,7 @@ theorem contains_relativeProj_reesSituation_of_isLocallyNoetherian (V : BigFppfO
     B.Contains (Stacks.Blowup.reesSituation I).relativeProj := by
   have hfg : ∀ U : ((BigFppfOver.toScheme B S hS).obj V).affineOpens, (I.ideal U).FG := by
     intro U
-    have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, U.1) :=
+    have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, U.val) :=
       IsLocallyNoetherian.component_noetherian U
     exact IsNoetherian.noetherian _
   have : AlgebraicGeometry.IsProper (AlgebraicGeometry.blowUpToBase I) :=
@@ -79,9 +79,9 @@ scheme. -/
 theorem isLocallyNoetherian_of_etale_chart {X : AlgebraicSpaces B S hS}
     (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (A : SmallEtale B S hS X.obj) :
-    IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj A.1.left) :=
+    IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj A.obj.left) :=
   (exists_atlas_iff_forall_etale B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T)
-    X.property).mp hX A.1.left A.1.hom A.2
+    X.property).mp hX A.obj.left A.obj.hom A.property
 
 variable [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
 
@@ -99,7 +99,7 @@ theorem contains_reesSituations_of_isLocallyNoetherian {X : AlgebraicSpaces B S 
         (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProj := by
   have key (A : SmallEtale B S hS X.obj) :=
     have := isLocallyNoetherian_of_etale_chart hX A
-    contains_relativeProj_reesSituation_of_isLocallyNoetherian A.1.left
+    contains_relativeProj_reesSituation_of_isLocallyNoetherian A.obj.left
   exact ⟨key (presentationChart P) _, key (presentationRelationChart P) _,
     key (presentationDoubleChart P) _⟩
 

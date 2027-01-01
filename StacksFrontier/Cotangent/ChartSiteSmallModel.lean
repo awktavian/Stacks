@@ -92,8 +92,8 @@ def normalizedChart (i : NormalizedChartIndex Λ X structureMap) :
   variableIndex := i.2.1
   affineSpace := Spec (CommRingCat.of (MvPolynomial i.2.1 Λ))
   affineEquiv := Iso.refl _
-  toAffine := i.2.2.1
-  comm := by simpa using i.2.2.2
+  toAffine := i.2.2.val
+  comm := by simpa using i.2.2.property
 
 /-- The triple attached to a polynomial chart by composing its arrow to the affine space with
 its presentation. -/

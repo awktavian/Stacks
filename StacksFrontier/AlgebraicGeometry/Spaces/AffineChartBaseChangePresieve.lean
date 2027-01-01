@@ -75,14 +75,14 @@ along `f` — the chart of `X` formed by `AlgebraicGeometry.Space.smallBaseChang
 Stacks 03G2, part (4) — is an affine chart of `X`. -/
 theorem exists_presieve_isAffine_smallBaseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
-    ∃ R : Presieve V, Sieve.generate R ∈ SmallEtale.topology B S hS Y.1 V ∧
-      ∀ ⦃W : SmallEtale B S hS Y.1⦄ (g : W ⟶ V), R g →
-        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj W) ∧
-          IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj
+    (V : SmallEtale B S hS Y.obj) :
+    ∃ R : Presieve V, Sieve.generate R ∈ SmallEtale.topology B S hS Y.obj V ∧
+      ∀ ⦃W : SmallEtale B S hS Y.obj⦄ (g : W ⟶ V), R g →
+        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj W) ∧
+          IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj
             ((smallBaseChange B S hS f hf).obj W)) :=
-  ⟨SmallEtale.affineChartPresieve B S hS Y.1 V,
-    SmallEtale.generate_affineChartPresieve_mem B S hS Y.1 V,
+  ⟨SmallEtale.affineChartPresieve B S hS Y.obj V,
+    SmallEtale.generate_affineChartPresieve_mem B S hS Y.obj V,
     fun _ _ hW ↦ ⟨hW, isAffine_smallBaseChange_obj B S hS f hf haff _ hW⟩⟩
 
 /-! ### The base change of `f` to a chart of `Y` -/
@@ -91,15 +91,15 @@ theorem exists_presieve_isAffine_smallBaseChange {X Y : AlgebraicSpaces B S hS} 
 `f : X ⟶ Y` of algebraic spaces to an étale scheme chart `V` of `Y` is again affine. -/
 theorem isAffineHom_smallBaseChangeChartMap {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     IsAffineHom B S hS (smallBaseChangeChartMap B S hS f hf V).hom :=
-  IsAffineHom.of_isPullback (hf.isPullback V.1.hom) haff
+  IsAffineHom.of_isPullback (hf.isPullback V.obj.hom) haff
 
 /-- The base change `f' : V ×_Y X ⟶ V` of an affine morphism of algebraic spaces to an étale
 scheme chart of the target is representable. -/
 theorem relativelyRepresentable_smallBaseChangeChartMap {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     yoneda.relativelyRepresentable (smallBaseChangeChartMap B S hS f hf V).hom :=
   relativelyRepresentable_of_isAffineHom B S hS _
     (isAffineHom_smallBaseChangeChartMap B S hS f hf haff V)
@@ -110,15 +110,15 @@ space and whose base changes along `f' : V ×_Y X ⟶ V` are affine charts of th
 `V ×_Y X`. -/
 theorem exists_presieve_isAffine_smallBaseChange_chartMap {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (V : SmallEtale B S hS Y.1)
-    (V' : SmallEtale B S hS (chartSpace B S hS Y V).1) :
+    (V : SmallEtale B S hS Y.obj)
+    (V' : SmallEtale B S hS (chartSpace B S hS Y V).obj) :
     ∃ R : Presieve V',
-      Sieve.generate R ∈ SmallEtale.topology B S hS (chartSpace B S hS Y V).1 V' ∧
-        ∀ ⦃W : SmallEtale B S hS (chartSpace B S hS Y V).1⦄ (g : W ⟶ V'), R g →
-          IsAffine ((SmallEtale.toOver B S hS (chartSpace B S hS Y V).1 ⋙
+      Sieve.generate R ∈ SmallEtale.topology B S hS (chartSpace B S hS Y V).obj V' ∧
+        ∀ ⦃W : SmallEtale B S hS (chartSpace B S hS Y V).obj⦄ (g : W ⟶ V'), R g →
+          IsAffine ((SmallEtale.toOver B S hS (chartSpace B S hS Y V).obj ⋙
               BigFppfOver.toScheme B S hS).obj W) ∧
             IsAffine ((SmallEtale.toOver B S hS
-                (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).1 ⋙
+                (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).obj ⋙
                 BigFppfOver.toScheme B S hS).obj
               ((smallBaseChange B S hS (smallBaseChangeChartMap B S hS f hf V)
                 (relativelyRepresentable_smallBaseChangeChartMap B S hS f hf haff V)).obj W)) :=

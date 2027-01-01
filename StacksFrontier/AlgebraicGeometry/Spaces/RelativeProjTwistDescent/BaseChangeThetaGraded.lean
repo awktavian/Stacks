@@ -85,7 +85,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A multiplication `μ_K` read along `Y` through `ℓ` as `μ_L`, through Stacks 03EL. -/
 def ChartMulReading {U'' U : AlgebraicSpaces B S hS} (Y : U'' ⟶ U)
-    {Ki Kj Kk : Modules.{u, u} B S hS U.1 U.2} {Li Lj Lk : Modules.{u, u} B S hS U''.1 U''.2}
+    {Ki Kj Kk : Modules.{u, u} B S hS U.obj U.property}
+    {Li Lj Lk : Modules.{u, u} B S hS U''.obj U''.property}
     (μK : Ki ⊗ Kj ⟶ Kk) (ℓi : (modulePullback B S hS Y).obj Ki ⟶ Li)
     (ℓj : (modulePullback B S hS Y).obj Kj ⟶ Lj) (ℓk : (modulePullback B S hS Y).obj Kk ⟶ Lk)
     (μL : Li ⊗ Lj ⟶ Lk) : Prop :=
@@ -95,34 +96,37 @@ def ChartMulReading {U'' U : AlgebraicSpaces B S hS} (Y : U'' ⟶ U)
 /-- A morphism `ν_K` out of the structure sheaf read along `Y` through `ℓ` as `ν_L`, through
 Stacks 03LU. -/
 def ChartUnitReading {U'' U : AlgebraicSpaces B S hS} (Y : U'' ⟶ U)
-    {K : Modules.{u, u} B S hS U.1 U.2} (νK : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶ K)
-    {L : Modules.{u, u} B S hS U''.1 U''.2} (ℓ : (modulePullback B S hS Y).obj K ⟶ L)
+    {K : Modules.{u, u} B S hS U.obj U.property} (νK : SheafOfModules.unit
+        (structureRingSheaf B S hS U) ⟶ K)
+    {L : Modules.{u, u} B S hS U''.obj U''.property} (ℓ : (modulePullback B S hS Y).obj K ⟶ L)
     (νL : SheafOfModules.unit (structureRingSheaf B S hS U'') ⟶ L) : Prop :=
   (modulePullback B S hS Y).map νK ≫ ℓ = (modulePullbackUnitIso B S hS Y).hom ≫ νL
 
 /-- A morphism `e` read along `c` through `ρ` as `χ`. -/
 def AtlasChartReading {U'' X'' : AlgebraicSpaces B S hS} (c : U'' ⟶ X'')
-    {A G : Modules.{u, u} B S hS X''.1 X''.2} {L : Modules.{u, u} B S hS U''.1 U''.2} (e : A ⟶ G)
+    {A G : Modules.{u, u} B S hS X''.obj X''.property}
+    {L : Modules.{u, u} B S hS U''.obj U''.property} (e : A ⟶ G)
     (ρ : (modulePullback B S hS c).obj G ⟶ L) (χ : (modulePullback B S hS c).obj A ⟶ L) : Prop :=
   (modulePullback B S hS c).map e ≫ ρ = χ
 
 /-- `χ` is the identification along the square `c'' ≫ h = Y ≫ c` followed by `κ` and `ℓ`. -/
 def SquareReading {U'' U X'' X : AlgebraicSpaces B S hS} (c'' : U'' ⟶ X'') (c : U ⟶ X)
-    (h : X'' ⟶ X) (Y : U'' ⟶ U) (hY : c'' ≫ h = Y ≫ c) (T : Modules.{u, u} B S hS X.1 X.2)
-    {K : Modules.{u, u} B S hS U.1 U.2} {L : Modules.{u, u} B S hS U''.1 U''.2}
+    (h : X'' ⟶ X) (Y : U'' ⟶ U) (hY : c'' ≫ h = Y ≫ c) (T : Modules.{u, u} B S hS X.obj X.property)
+    {K : Modules.{u, u} B S hS U.obj U.property} {L : Modules.{u, u} B S hS U''.obj U''.property}
     (κ : (modulePullback B S hS c).obj T ⟶ K) (ℓ : (modulePullback B S hS Y).obj K ⟶ L)
     (χ : (modulePullback B S hS c'').obj ((modulePullback B S hS h).obj T) ⟶ L) : Prop :=
   χ = pullbackSquareHom c'' c h Y hY T ≫ (modulePullback B S hS Y).map κ ≫ ℓ
 
 /-- Inverse image along `c` is injective on morphisms `A ⟶ G`. -/
 def AtlasInjective {U'' X'' : AlgebraicSpaces B S hS} (c : U'' ⟶ X'')
-    (A G : Modules.{u, u} B S hS X''.1 X''.2) : Prop :=
+    (A G : Modules.{u, u} B S hS X''.obj X''.property) : Prop :=
   ∀ φ ψ : A ⟶ G, (modulePullback B S hS c).map φ = (modulePullback B S hS c).map ψ → φ = ψ
 
 /-- **Morphisms `e_n : h^*𝒯_n ⟶ 𝒢_n` carry the multiplication `μ` of the `𝒯_n`, pulled back along
 `h` and read through Stacks 03EL, to the multiplication `μ_𝒢` of the `𝒢_n`.** -/
 def PullbackMulCompat {X'' X : AlgebraicSpaces B S hS} (h : X'' ⟶ X)
-    {Ti Tj Tk : Modules.{u, u} B S hS X.1 X.2} {Gi Gj Gk : Modules.{u, u} B S hS X''.1 X''.2}
+    {Ti Tj Tk : Modules.{u, u} B S hS X.obj X.property}
+    {Gi Gj Gk : Modules.{u, u} B S hS X''.obj X''.property}
     (μ : Ti ⊗ Tj ⟶ Tk) (ei : (modulePullback B S hS h).obj Ti ⟶ Gi)
     (ej : (modulePullback B S hS h).obj Tj ⟶ Gj) (ek : (modulePullback B S hS h).obj Tk ⟶ Gk)
     (μG : Gi ⊗ Gj ⟶ Gk) : Prop :=
@@ -132,7 +136,7 @@ def PullbackMulCompat {X'' X : AlgebraicSpaces B S hS} (h : X'' ⟶ X)
 /-- **A morphism `e : h^*𝒯 ⟶ 𝒢` carries `ν : 𝒪 ⟶ 𝒯`, pulled back along `h` and read through
 Stacks 03LU, to `ν_𝒢 : 𝒪 ⟶ 𝒢`.** -/
 def PullbackUnitCompat {X'' X : AlgebraicSpaces B S hS} (h : X'' ⟶ X)
-    {T : Modules.{u, u} B S hS X.1 X.2} {G : Modules.{u, u} B S hS X''.1 X''.2}
+    {T : Modules.{u, u} B S hS X.obj X.property} {G : Modules.{u, u} B S hS X''.obj X''.property}
     (ν : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ T)
     (e : (modulePullback B S hS h).obj T ⟶ G)
     (νG : SheafOfModules.unit (structureRingSheaf B S hS X'') ⟶ G) : Prop :=
@@ -142,7 +146,8 @@ def PullbackUnitCompat {X'' X : AlgebraicSpaces B S hS} (h : X'' ⟶ X)
 a heterogeneous equality: the form in which it is read off a multiplication whose source is
 spelled differently from `K_i ⊗ K_j`. -/
 def ChartMulReadingHEq {U'' U : AlgebraicSpaces B S hS} (Y : U'' ⟶ U)
-    {Ki Kj Kk KK : Modules.{u, u} B S hS U.1 U.2} {Li Lj Lk : Modules.{u, u} B S hS U''.1 U''.2}
+    {Ki Kj Kk KK : Modules.{u, u} B S hS U.obj U.property}
+    {Li Lj Lk : Modules.{u, u} B S hS U''.obj U''.property}
     (μK : KK ⟶ Kk) (ℓi : (modulePullback B S hS Y).obj Ki ⟶ Li)
     (ℓj : (modulePullback B S hS Y).obj Kj ⟶ Lj) (ℓk : (modulePullback B S hS Y).obj Kk ⟶ Lk)
     (μL : Li ⊗ Lj ⟶ Lk) : Prop :=
@@ -151,7 +156,8 @@ def ChartMulReadingHEq {U'' U : AlgebraicSpaces B S hS} (Y : U'' ⟶ U)
 
 /-- A heterogeneous multiplication reading whose source is `K_i ⊗ K_j` is a reading. -/
 theorem ChartMulReadingHEq.chartMulReading {U'' U : AlgebraicSpaces B S hS} {Y : U'' ⟶ U}
-    {Ki Kj Kk : Modules.{u, u} B S hS U.1 U.2} {Li Lj Lk : Modules.{u, u} B S hS U''.1 U''.2}
+    {Ki Kj Kk : Modules.{u, u} B S hS U.obj U.property}
+    {Li Lj Lk : Modules.{u, u} B S hS U''.obj U''.property}
     {μK : Ki ⊗ Kj ⟶ Kk} {ℓi : (modulePullback B S hS Y).obj Ki ⟶ Li}
     {ℓj : (modulePullback B S hS Y).obj Kj ⟶ Lj} {ℓk : (modulePullback B S hS Y).obj Kk ⟶ Lk}
     {μL : Li ⊗ Lj ⟶ Lk} (h : ChartMulReadingHEq Y (KK := Ki ⊗ Kj) μK ℓi ℓj ℓk μL) :
@@ -160,7 +166,8 @@ theorem ChartMulReadingHEq.chartMulReading {U'' U : AlgebraicSpaces B S hS} {Y :
 
 /-- A heterogeneous multiplication reading through `ℓ'` is one through any `ℓ = ℓ'`. -/
 theorem ChartMulReadingHEq.of_eq {U'' U : AlgebraicSpaces B S hS} {Y : U'' ⟶ U}
-    {Ki Kj Kk KK : Modules.{u, u} B S hS U.1 U.2} {Li Lj Lk : Modules.{u, u} B S hS U''.1 U''.2}
+    {Ki Kj Kk KK : Modules.{u, u} B S hS U.obj U.property}
+    {Li Lj Lk : Modules.{u, u} B S hS U''.obj U''.property}
     {μK : KK ⟶ Kk} {ℓi ℓi' : (modulePullback B S hS Y).obj Ki ⟶ Li}
     {ℓj ℓj' : (modulePullback B S hS Y).obj Kj ⟶ Lj} {ℓk ℓk' : (modulePullback B S hS Y).obj Kk ⟶
         Lk}
@@ -172,24 +179,24 @@ theorem ChartMulReadingHEq.of_eq {U'' U : AlgebraicSpaces B S hS} {Y : U'' ⟶ U
 /-- `AlgebraicGeometry.Space.ChartUnitReading` with the source `O` of `ν_K` given separately, as
 a heterogeneous equality. -/
 def ChartUnitReadingHEq {U'' U : AlgebraicSpaces B S hS} (Y : U'' ⟶ U)
-    {O K : Modules.{u, u} B S hS U.1 U.2} (νK : O ⟶ K)
-    {L : Modules.{u, u} B S hS U''.1 U''.2} (ℓ : (modulePullback B S hS Y).obj K ⟶ L)
+    {O K : Modules.{u, u} B S hS U.obj U.property} (νK : O ⟶ K)
+    {L : Modules.{u, u} B S hS U''.obj U''.property} (ℓ : (modulePullback B S hS Y).obj K ⟶ L)
     (νL : SheafOfModules.unit (structureRingSheaf B S hS U'') ⟶ L) : Prop :=
   HEq ((modulePullback B S hS Y).map νK ≫ ℓ) ((modulePullbackUnitIso B S hS Y).hom ≫ νL)
 
 /-- A heterogeneous unit reading whose source is the structure sheaf is a reading. -/
 theorem ChartUnitReadingHEq.chartUnitReading {U'' U : AlgebraicSpaces B S hS} {Y : U'' ⟶ U}
-    {K : Modules.{u, u} B S hS U.1 U.2}
+    {K : Modules.{u, u} B S hS U.obj U.property}
     {νK : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶ K}
-    {L : Modules.{u, u} B S hS U''.1 U''.2} {ℓ : (modulePullback B S hS Y).obj K ⟶ L}
+    {L : Modules.{u, u} B S hS U''.obj U''.property} {ℓ : (modulePullback B S hS Y).obj K ⟶ L}
     {νL : SheafOfModules.unit (structureRingSheaf B S hS U'') ⟶ L}
     (h : ChartUnitReadingHEq Y νK ℓ νL) : ChartUnitReading Y νK ℓ νL :=
   eq_of_heq h
 
 /-- A heterogeneous unit reading through `ℓ'` is one through any `ℓ = ℓ'`. -/
 theorem ChartUnitReadingHEq.of_eq {U'' U : AlgebraicSpaces B S hS} {Y : U'' ⟶ U}
-    {O K : Modules.{u, u} B S hS U.1 U.2} {νK : O ⟶ K}
-    {L : Modules.{u, u} B S hS U''.1 U''.2} {ℓ ℓ' : (modulePullback B S hS Y).obj K ⟶ L}
+    {O K : Modules.{u, u} B S hS U.obj U.property} {νK : O ⟶ K}
+    {L : Modules.{u, u} B S hS U''.obj U''.property} {ℓ ℓ' : (modulePullback B S hS Y).obj K ⟶ L}
     {νL : SheafOfModules.unit (structureRingSheaf B S hS U'') ⟶ L}
     (h : ChartUnitReadingHEq Y νK ℓ' νL) (hℓ : ℓ' = ℓ) : ChartUnitReadingHEq Y νK ℓ νL := by
   subst hℓ
@@ -200,8 +207,8 @@ theorem ChartUnitReadingHEq.of_eq {U'' U : AlgebraicSpaces B S hS} {Y : U'' ⟶ 
 `AlgebraicGeometry.Space.SquareReading`. -/
 theorem squareReading_of_iso_eq {U'' U X'' X : AlgebraicSpaces B S hS} {c'' : U'' ⟶ X''}
     {c : U ⟶ X} {h : X'' ⟶ X} {Y : U'' ⟶ U} {hY : c'' ≫ h = Y ≫ c}
-    {T : Modules.{u, u} B S hS X.1 X.2} {K : Modules.{u, u} B S hS U.1 U.2}
-    {L : Modules.{u, u} B S hS U''.1 U''.2} {κ : (modulePullback B S hS c).obj T ≅ K}
+    {T : Modules.{u, u} B S hS X.obj X.property} {K : Modules.{u, u} B S hS U.obj U.property}
+    {L : Modules.{u, u} B S hS U''.obj U''.property} {κ : (modulePullback B S hS c).obj T ≅ K}
     {ℓ : (modulePullback B S hS Y).obj K ≅ L}
     {χ : (modulePullback B S hS c'').obj ((modulePullback B S hS h).obj T) ≅ L}
     (hχ : χ = pullbackSquareIso c'' c h Y hY T ≪≫ (modulePullback B S hS Y).mapIso κ ≪≫ ℓ) :
@@ -222,16 +229,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- `AlgebraicGeometry.Space.pullbackTensorIso_inv_comp_map_comp_of_chart` with its readings
 given as the named propositions above. -/
 theorem pullbackMulCompat_of_chartReadings
-    {Ti Tj Tk : Modules.{u, u} B S hS X.1 X.2} (μ : Ti ⊗ Tj ⟶ Tk)
-    {Ki Kj Kk : Modules.{u, u} B S hS U.1 U.2}
+    {Ti Tj Tk : Modules.{u, u} B S hS X.obj X.property} (μ : Ti ⊗ Tj ⟶ Tk)
+    {Ki Kj Kk : Modules.{u, u} B S hS U.obj U.property}
     (κi : (modulePullback B S hS c).obj Ti ⟶ Ki) (κj : (modulePullback B S hS c).obj Tj ⟶ Kj)
     (κk : (modulePullback B S hS c).obj Tk ⟶ Kk) (μK : Ki ⊗ Kj ⟶ Kk)
     (hμ : ChartMulReading c μ κi κj κk μK)
-    {Li Lj Lk : Modules.{u, u} B S hS U''.1 U''.2}
+    {Li Lj Lk : Modules.{u, u} B S hS U''.obj U''.property}
     (ℓi : (modulePullback B S hS Y).obj Ki ⟶ Li) (ℓj : (modulePullback B S hS Y).obj Kj ⟶ Lj)
     (ℓk : (modulePullback B S hS Y).obj Kk ⟶ Lk) (μL : Li ⊗ Lj ⟶ Lk)
     (hℓ : ChartMulReading Y μK ℓi ℓj ℓk μL)
-    {Gi Gj Gk : Modules.{u, u} B S hS X''.1 X''.2}
+    {Gi Gj Gk : Modules.{u, u} B S hS X''.obj X''.property}
     (ρi : (modulePullback B S hS c'').obj Gi ⟶ Li) (ρj : (modulePullback B S hS c'').obj Gj ⟶ Lj)
     (ρk : (modulePullback B S hS c'').obj Gk ≅ Lk) (μG : Gi ⊗ Gj ⟶ Gk)
     (hρ : ChartMulReading c'' μG ρi ρj ρk.hom μL)
@@ -253,15 +260,15 @@ theorem pullbackMulCompat_of_chartReadings
 /-- `AlgebraicGeometry.Space.pullbackUnitIso_inv_comp_map_comp_of_chart` with its readings
 given as the named propositions above. -/
 theorem pullbackUnitCompat_of_chartReadings
-    {T : Modules.{u, u} B S hS X.1 X.2}
+    {T : Modules.{u, u} B S hS X.obj X.property}
     (ν : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ T)
-    {K : Modules.{u, u} B S hS U.1 U.2} (κ : (modulePullback B S hS c).obj T ⟶ K)
+    {K : Modules.{u, u} B S hS U.obj U.property} (κ : (modulePullback B S hS c).obj T ⟶ K)
     (νK : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶ K)
     (hν : ChartUnitReading c ν κ νK)
-    {L : Modules.{u, u} B S hS U''.1 U''.2} (ℓ : (modulePullback B S hS Y).obj K ⟶ L)
+    {L : Modules.{u, u} B S hS U''.obj U''.property} (ℓ : (modulePullback B S hS Y).obj K ⟶ L)
     (νL : SheafOfModules.unit (structureRingSheaf B S hS U'') ⟶ L)
     (hℓ : ChartUnitReading Y νK ℓ νL)
-    {G : Modules.{u, u} B S hS X''.1 X''.2} (ρ : (modulePullback B S hS c'').obj G ≅ L)
+    {G : Modules.{u, u} B S hS X''.obj X''.property} (ρ : (modulePullback B S hS c'').obj G ≅ L)
     (νG : SheafOfModules.unit (structureRingSheaf B S hS X'') ⟶ G)
     (hρ : ChartUnitReading c'' νG ρ.hom νL)
     (e : (modulePullback B S hS h).obj T ⟶ G)
@@ -287,12 +294,12 @@ morphism out of the tensor product of `𝒪_X`-modules
 read through `AlgebraicGeometry.Space.modulesTensorObjIso`. -/
 def modulesGradedAlgebraMul
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (i j : ℤ) :
-    MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS X.1 X.2) (A.piece i)
+    MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS X.obj X.property) (A.piece i)
       (A.piece j) ⟶ A.piece (i + j) :=
-  haveI := SmallEtale.instHasSheafify B S hS X.1 AddCommGrpCat.{u}
-  haveI := SmallEtale.instWEqualsLocallyBijective B S hS X.1 AddCommGrpCat.{u}
-  (modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
-    SheafOfModules.GradedAlgebra.mulSheaf.{u, u + 1, u, u} (J := SmallEtale.topology B S hS X.1) A
+  haveI := SmallEtale.instHasSheafify B S hS X.obj AddCommGrpCat.{u}
+  haveI := SmallEtale.instWEqualsLocallyBijective B S hS X.obj AddCommGrpCat.{u}
+  (modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
+    SheafOfModules.GradedAlgebra.mulSheaf.{u, u + 1, u, u} (J := SmallEtale.topology B S hS X.obj) A
       i j
 
 /-- **The unit `𝒪_X ⟶ 𝒜_0` of a sheaf of `ℤ`-graded `𝒪_X`-algebras**, as a morphism of
@@ -300,9 +307,9 @@ def modulesGradedAlgebraMul
 def modulesGradedAlgebraOne
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) :
     SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ A.piece 0 :=
-  haveI := SmallEtale.instHasSheafify B S hS X.1 AddCommGrpCat.{u}
-  haveI := SmallEtale.instWEqualsLocallyBijective B S hS X.1 AddCommGrpCat.{u}
-  SheafOfModules.GradedAlgebra.oneHom.{u, u + 1, u} (J := SmallEtale.topology B S hS X.1) A
+  haveI := SmallEtale.instHasSheafify B S hS X.obj AddCommGrpCat.{u}
+  haveI := SmallEtale.instWEqualsLocallyBijective B S hS X.obj AddCommGrpCat.{u}
+  SheafOfModules.GradedAlgebra.oneHom.{u, u + 1, u} (J := SmallEtale.topology B S hS X.obj) A
 
 /-- **An isomorphism of sheaves of `ℤ`-graded algebras `f^*𝒜 ≅ 𝒜'`** along a morphism
 `f : X'' ⟶ X` of algebraic spaces: isomorphisms `f^*𝒜_n ≅ 𝒜'_n` of `𝒪_{X''}`-modules in every

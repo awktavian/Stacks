@@ -111,13 +111,13 @@ private theorem Scheme.IdealSheafData.eq_of_specializes_of_mem_support {Y : Sche
     J.subschemeι.isEmbedding.isOpen_iff.mp (isOpen_discrete ({z₀} : Set J.subscheme))
   have hxV : x ∈ V := by
     rw [← hz₀]
-    show z₀ ∈ J.subschemeι ⁻¹' V
+    change z₀ ∈ J.subschemeι ⁻¹' V
     rw [hVpre]
     simp
   obtain ⟨z, hz⟩ := Set.mem_range.mp
     (show y ∈ Set.range J.subschemeι by rwa [J.range_subschemeι])
   have hzV : z ∈ J.subschemeι ⁻¹' V := by
-    show J.subschemeι z ∈ V
+    change J.subschemeι z ∈ V
     rw [hz]
     exact h.mem_open hV hxV
   have hzEq : z = z₀ := by simpa [hVpre] using hzV
@@ -136,23 +136,23 @@ theorem Scheme.IdealSheafData.stalk_ne_bot_of_discreteTopology_subscheme
     (hdim : ringKrullDim (Y.presheaf.stalk x) = 1) :
     IdealSheafData.stalk J x ≠ ⊥ := by
   obtain ⟨U, hxU⟩ := exists_affineOpens_mem x
-  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-  set A := Γ(Y, U.1)
+  have : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  set A := Γ(Y, U.val)
   set R := Y.presheaf.stalk x
-  set p := U.2.primeIdealOf ⟨x, hxU⟩
-  set germ := (Y.presheaf.germ U.1 x hxU).hom
+  set p := U.property.primeIdealOf ⟨x, hxU⟩
+  set germ := (Y.presheaf.germ U.val x hxU).hom
   intro hzero
   have hmap : (J.ideal U).map germ = ⊥ :=
     (IdealSheafData.stalk_eq_map_germ J x U hxU).symm.trans hzero
   let : Algebra A R := Y.presheaf.algebra_section_stalk ⟨x, hxU⟩
-  have : IsLocalization.AtPrime R p.asIdeal := U.2.isLocalization_stalk ⟨x, hxU⟩
+  have : IsLocalization.AtPrime R p.asIdeal := U.property.isLocalization_stalk ⟨x, hxU⟩
   have : IsRegularLocalRing R := hregular
   have : IsDomain R := IsRegularLocalRing.isDomain R
   have hmaxbot := maximalIdeal_ne_bot_of_ringKrullDim_eq_one hdim
   let e := IsLocalization.AtPrime.orderIsoOfPrime R p.asIdeal
   let q₀ : {q : Ideal R // q.IsPrime} := ⟨⊥, inferInstance⟩
   let qₘ : {q : Ideal R // q.IsPrime} := ⟨IsLocalRing.maximalIdeal R, inferInstance⟩
-  let q : PrimeSpectrum A := ⟨(e q₀).1, (e q₀).2.1⟩
+  let q : PrimeSpectrum A := ⟨(e q₀).val, (e q₀).property.1⟩
   have htop : e qₘ = ⟨p.asIdeal, p.isPrime, le_rfl⟩ :=
     Subtype.ext (IsLocalization.AtPrime.under_maximalIdeal R p.asIdeal)
   have hq_lt : q.asIdeal < p.asIdeal := by
@@ -162,27 +162,29 @@ theorem Scheme.IdealSheafData.stalk_ne_bot_of_discreteTopology_subscheme
   have hK : J.ideal U ≤ q.asIdeal := by
     intro a ha
     have hazero : germ a = 0 := by simpa [hmap] using Ideal.mem_map_of_mem germ ha
-    show a ∈ Ideal.under A (⊥ : Ideal R)
+    change a ∈ Ideal.under A (⊥ : Ideal R)
     rwa [Ideal.mem_under, RingHom.algebraMap_toAlgebra]
-  have hySupport : U.2.fromSpec q ∈ J.support := by
-    have hyU : U.2.fromSpec q ∈ U.1 := by
-      have hmem : q ∈ U.2.fromSpec ⁻¹ᵁ U.1 := by
-        rw [U.2.fromSpec_preimage_self]
+  have hySupport : U.property.fromSpec q ∈ J.support := by
+    have hyU : U.property.fromSpec q ∈ U.val := by
+      have hmem : q ∈ U.property.fromSpec ⁻¹ᵁ U.val := by
+        rw [U.property.fromSpec_preimage_self]
         trivial
       exact hmem
     refine (J.mem_support_iff_of_mem (U := U) hyU).2 ?_
-    have hpre : q ∈ U.2.fromSpec ⁻¹'
-        Y.zeroLocus (U := U.1) (J.ideal U : Set Γ(Y, U.1)) := by
-      rw [U.2.fromSpec_preimage_zeroLocus]
+    have hpre : q ∈ U.property.fromSpec ⁻¹'
+        Y.zeroLocus (U := U.val) (J.ideal U : Set Γ(Y, U.val)) := by
+      rw [U.property.fromSpec_preimage_zeroLocus]
       exact (PrimeSpectrum.mem_zeroLocus q _).2 hK
     exact hpre
-  have hspec : U.2.fromSpec q ⤳ x := by
-    have hsp := ((PrimeSpectrum.le_iff_specializes q p).mp hq_lt.le).map U.2.fromSpec.continuous
-    rwa [U.2.fromSpec_primeIdealOf ⟨x, hxU⟩] at hsp
-  have hqp : U.2.fromSpec q = U.2.fromSpec p :=
+  have hspec : U.property.fromSpec q ⤳ x := by
+    have hsp := ((PrimeSpectrum.le_iff_specializes q p).mp
+        hq_lt.le).map U.property.fromSpec.continuous
+    rwa [U.property.fromSpec_primeIdealOf ⟨x, hxU⟩] at hsp
+  have hqp : U.property.fromSpec q = U.property.fromSpec p :=
     (J.eq_of_specializes_of_mem_support hx hySupport hspec).trans
-      (U.2.fromSpec_primeIdealOf ⟨x, hxU⟩).symm
-  exact hq_lt.ne (congrArg PrimeSpectrum.asIdeal (U.2.fromSpec.isOpenEmbedding.injective hqp))
+      (U.property.fromSpec_primeIdealOf ⟨x, hxU⟩).symm
+  exact hq_lt.ne (congrArg PrimeSpectrum.asIdeal
+      (U.property.fromSpec.isOpenEmbedding.injective hqp))
 
 private theorem smoothOfRelativeDimension_fiberToSpecResidueField {n : ℕ} {X S : Scheme.{u}}
     (f : X ⟶ S) [SmoothOfRelativeDimension n f] (s : S) :

@@ -26,6 +26,9 @@ when the statement is elaborated; the subsingleton form mentions no zero morphis
 * [Stacks Project, Tag 0DLA](https://stacks.math.columbia.edu/tag/0DLA)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

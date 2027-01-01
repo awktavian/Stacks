@@ -49,7 +49,7 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 /-- The subcurve bound of [Stacks, Tag 0E3J] for an invertible module `𝒩`: on every proper
 reduced connected one-dimensional closed subscheme `Y ⊊ X`, `dim_k H¹(Y, 𝒪_Y) ≤ deg(𝒩|_Y)`. -/
 def SubcurveBound [IsProper f] (N : X.Modules)
-    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] : Prop :=
+    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] : Prop :=
   ∀ (Y : X.IdealSheafData) [IsReduced Y.subscheme] [ConnectedSpace Y.subscheme]
     (hY : topologicalKrullDim Y.subscheme = 1), Y ≠ ⊥ →
     letI := Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback Y.subschemeι N hN
@@ -63,23 +63,23 @@ one-dimensional component `C = closure {ξ}` of a reducible `X`, with its reduce
 proper subcurve: it is integral, of dimension one, and not all of `X`. -/
 theorem componentDegree_nonneg_of_subcurve_bound [IsProper f] [IsReduced X]
     (hdim : topologicalKrullDim X ≤ 1) (N : X.Modules)
-    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} N 1]
     (hsub : SubcurveBound f N) (hred : ¬ IrreducibleSpace X) (ξ : genericPointsOne X) :
     0 ≤ componentDegree k f hdim N 1 ξ := by
   set Y := Scheme.IdealSheafData.vanishingIdeal
-    (⟨closure ({ξ.1} : Set X), isClosed_closure⟩ : Closeds X) with hYdef
+    (⟨closure ({ξ.val} : Set X), isClosed_closure⟩ : Closeds X) with hYdef
   have : IsIntegral Y.subscheme := isIntegral_reducedComponent X ξ
   have hYdim : topologicalKrullDim Y.subscheme = 1 := by
     have h : Y.subscheme ≃ₜ Set.range Y.subschemeι.base :=
       (IsPreimmersion.isEmbedding Y.subschemeι).toHomeomorph
     rw [IsHomeomorph.topologicalKrullDim_eq _ h.isHomeomorph]
-    have hrange : Set.range Y.subschemeι.base = closure ({ξ.1} : Set X) := by
+    have hrange : Set.range Y.subschemeι.base = closure ({ξ.val} : Set X) := by
       rw [Scheme.IdealSheafData.range_subschemeι, hYdef,
         Scheme.IdealSheafData.coe_support_vanishingIdeal]
       rfl
     rw [IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.setCongr hrange).isHomeomorph]
-    exact (mem_genericPointsOne_iff.mp ξ.2).2
+    exact (mem_genericPointsOne_iff.mp ξ.property).2
   have hYne : Y ≠ ⊥ := by
     intro h
     apply hred
@@ -87,7 +87,7 @@ theorem componentDegree_nonneg_of_subcurve_bound [IsProper f] [IsReduced X]
       rw [h]
       rfl
     rw [hYdef, Scheme.IdealSheafData.coe_support_vanishingIdeal] at hsupp
-    have hc : closure ({ξ.1} : Set X) = Set.univ := hsupp
+    have hc : closure ({ξ.val} : Set X) = Set.univ := hsupp
     refine (irreducibleSpace_def X).mpr ?_
     rw [Set.top_eq_univ, ← hc]
     exact isIrreducible_singleton.closure
@@ -102,7 +102,7 @@ component degree is nonnegative and so is their sum, which is `deg 𝒩` by
 [Stacks, Tag 0AYW]. -/
 theorem irreducibleSpace_of_subcurve_bound [IsProper f] [IsReduced X]
     (hdim : topologicalKrullDim X ≤ 1) (N : X.Modules)
-    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (hsub : SubcurveBound f N) (hneg : invertibleCurveDegree k f hdim N < 0) :
     IrreducibleSpace X := by
   by_contra hred
@@ -127,10 +127,10 @@ component degree is nonnegative and they sum to `0` ([Stacks, Tag 0AYW]), so the
 [Stacks, Tag 0E22] applies. -/
 theorem isTrivial_of_subcurve_bound [IsProper f] [IsReduced X] [ConnectedSpace X]
     (hequi : Equidimensional X) (hdim : topologicalKrullDim X = 1) (N : X.Modules)
-    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (hsub : SubcurveBound f N) (hdeg : invertibleCurveDegree k f hdim.le N = 0)
     (hsec : Nontrivial Γ(N, ⊤)) :
-    SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2 N := by
+    SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.property N := by
   by_cases hirr : IrreducibleSpace X
   · have : IsIntegral X := isIntegral_of_irreducibleSpace_of_isReduced X
     obtain ⟨σ, hσ⟩ := exists_ne (0 : Γ(N, ⊤))

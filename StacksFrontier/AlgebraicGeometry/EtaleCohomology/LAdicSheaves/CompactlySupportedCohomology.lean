@@ -96,23 +96,23 @@ public theorem toZModPow_succ_comp [Fact ℓ.Prime] (n : ℕ) :
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 /-! ### The finite levels as sheaves of `ℤ_[ℓ]`-modules -/
 
 /-- The level `n` of an ℓ-adic sheaf, read as a sheaf of `ℤ_[ℓ]`-modules through the reduction
 `ℤ_[ℓ] → ℤ/ℓⁿ⁺¹ℤ`. -/
 public def LAdicSheaf.padicLevel (F : LAdicSheaf B X ℓ) (n : ℕ) :
-    Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} ℤ_[ℓ]) :=
-  (sheafCompose (SmallEtale.topology B X.1 X.property)
+    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ]) :=
+  (sheafCompose (SmallEtale.topology B X.obj X.property)
     (ModuleCat.restrictScalars.{u + 1, 0, 0} (PadicInt.toZModPow (n + 1)))).obj (F.level n)
 
 /-- The transition map of an ℓ-adic sheaf, read on the levels as sheaves of `ℤ_[ℓ]`-modules:
@@ -120,10 +120,10 @@ restricting the scalars of a level to the coefficient ring of the previous one l
 `ℤ_[ℓ]`-module structure unchanged, so the transition goes from level `n + 1` to level `n`. -/
 public def LAdicSheaf.padicTransition (F : LAdicSheaf B X ℓ) (n : ℕ) :
     LAdicSheaf.padicLevel B X ℓ F (n + 1) ⟶ LAdicSheaf.padicLevel B X ℓ F n :=
-  (sheafCompose (SmallEtale.topology B X.1 X.property)
+  (sheafCompose (SmallEtale.topology B X.obj X.property)
         (ModuleCat.restrictScalars.{u + 1, 0, 0} (PadicInt.toZModPow (n + 2)))).map
       (F.transition n) ≫
-    (sheafCompose_map (SmallEtale.topology B X.1 X.property)
+    (sheafCompose_map (SmallEtale.topology B X.obj X.property)
       (ModuleCat.restrictScalarsComp'.{u + 1} (PadicInt.toZModPow (n + 2))
         (finiteLevelRingHom ℓ n) (PadicInt.toZModPow (n + 1))
         (toZModPow_succ_comp ℓ n)).inv).app (F.level n)
@@ -132,14 +132,14 @@ public def LAdicSheaf.padicTransition (F : LAdicSheaf B X ℓ) (n : ℕ) :
 of the ℓ-adic sheaf. -/
 @[simp]
 public theorem LAdicSheaf.padicTransition_hom_app_apply (F : LAdicSheaf B X ℓ) (n : ℕ)
-    (V : (SmallEtale B X.1 X.property)ᵒᵖ) (x : (F.level (n + 1)).val.obj V) :
+    (V : (SmallEtale B X.obj X.property)ᵒᵖ) (x : (F.level (n + 1)).obj.obj V) :
     ((LAdicSheaf.padicTransition B X ℓ F n).hom.app V).hom x =
       ((F.transition n).hom.app V).hom x :=
   rfl
 
 /-! ### Compactly supported cohomology of the finite levels -/
 
-variable (k : Type u) [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (k : Type u) [Field k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f))
 
@@ -148,10 +148,10 @@ of `ℤ_[ℓ]`-modules on the small étale site of Stacks 021B of a separated fi
 `k`-scheme `X`, through a compactification `j`. -/
 @[sga "7 XXII 3.4"]
 public def compactlySupportedPadicCohomology (i : ℤ) :
-    Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤
+    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤
       ModuleCat.{u + 1} ℤ_[ℓ] :=
-  (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor ⋙
-    DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} ℤ_[ℓ] X.1) 0 ⋙
+  (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor ⋙
+    DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} ℤ_[ℓ] X.obj) 0 ⋙
     compactlySupportedCohomologyGroup.{u, 0} k f j ℤ_[ℓ] i
 
 /-! ### Compactly supported ℓ-adic cohomology -/

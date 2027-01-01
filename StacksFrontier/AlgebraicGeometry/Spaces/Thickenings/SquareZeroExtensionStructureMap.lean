@@ -51,18 +51,18 @@ abbrev baseAlgebraicSpace : AlgebraicSpaces B S hS :=
 /-- The structure morphism of an algebraic space over `S`. -/
 noncomputable def toBaseAlgebraicSpace (X : AlgebraicSpaces B S hS) :
     X ⟶ baseAlgebraicSpace B S hS :=
-  ObjectProperty.homMk ((isTerminal_yoneda_obj_base B S hS).from X.1)
+  ObjectProperty.homMk ((isTerminal_yoneda_obj_base B S hS).from X.obj)
 
 variable (B S hS) in
 /-- The base `S`, as an étale chart of itself. -/
-abbrev baseChart : SmallEtale B S hS (baseAlgebraicSpace B S hS).1 :=
+abbrev baseChart : SmallEtale B S hS (baseAlgebraicSpace B S hS).obj :=
   idEtaleChart B S hS (BigFppfOver.terminalObj B S hS)
 
 /-- The chart diagram of an étale chart `U` of `X` over the base chart: the structure morphism
 of `U`. -/
 noncomputable def baseSpaceChartDiagram {X : AlgebraicSpaces B S hS}
-    (h : X ⟶ baseAlgebraicSpace B S hS) (U : SmallEtale B S hS X.1) :
-    ChartDiagram B S hS X.1 (baseAlgebraicSpace B S hS).1 h.hom where
+    (h : X ⟶ baseAlgebraicSpace B S hS) (U : SmallEtale B S hS X.obj) :
+    ChartDiagram B S hS X.obj (baseAlgebraicSpace B S hS).obj h.hom where
   U := U
   V := baseChart B S hS
   g := Over.homMk U.obj.left.hom
@@ -92,26 +92,26 @@ theorem compToBase_π (g : Y ⟶ Z) :
 
 /-- **The structure morphism `U' ⟶ S` of the chart thickening of an étale chart `U`**: the
 morphism to the base chart given by the composed algebra structure over `S`. -/
-noncomputable def chartRealizedSchemeToBaseScheme (U : SmallEtale B S hS X.1) :
+noncomputable def chartRealizedSchemeToBaseScheme (U : SmallEtale B S hS X.obj) :
     E.chartRealizedScheme U ⟶ chartScheme (baseChart B S hS) :=
   E.chartRealizedSchemeToBase (E.compToBase (toBaseAlgebraicSpace Y))
     (E.compToBase_π (toBaseAlgebraicSpace Y)) (baseSpaceChartDiagram _ U)
 
 /-- `U' ⟶ S` extends the structure morphism of `U`. -/
-theorem chartInclusion_comp_chartRealizedSchemeToBaseScheme (U : SmallEtale B S hS X.1) :
+theorem chartInclusion_comp_chartRealizedSchemeToBaseScheme (U : SmallEtale B S hS X.obj) :
     E.chartInclusion U ≫ E.chartRealizedSchemeToBaseScheme U =
       (baseSpaceChartDiagram (f ≫ toBaseAlgebraicSpace Y) U).schemeMap :=
   E.chartInclusion_comp_chartRealizedSchemeToBase _ _ (baseSpaceChartDiagram _ U)
 
 /-- The morphisms `V' ⟶ U'` are morphisms over `S`. -/
-theorem chartRealizedSchemeMap_comp_chartRealizedSchemeToBaseScheme {U V : SmallEtale B S hS X.1}
+theorem chartRealizedSchemeMap_comp_chartRealizedSchemeToBaseScheme {U V : SmallEtale B S hS X.obj}
     (i : V ⟶ U) :
     E.chartRealizedSchemeMap i ≫ E.chartRealizedSchemeToBaseScheme U =
       E.chartRealizedSchemeToBaseScheme V := by
-  have h : (SmallEtale.toOver B S hS X.1).map i ≫ (baseSpaceChartDiagram (f ≫ toBaseAlgebraicSpace
+  have h : (SmallEtale.toOver B S hS X.obj).map i ≫ (baseSpaceChartDiagram (f ≫ toBaseAlgebraicSpace
       Y) U).g =
       (baseSpaceChartDiagram (f ≫ toBaseAlgebraicSpace Y) V).g ≫
-        (SmallEtale.toOver B S hS (baseAlgebraicSpace B S hS).1).map (𝟙 (baseChart B S hS)) :=
+        (SmallEtale.toOver B S hS (baseAlgebraicSpace B S hS).obj).map (𝟙 (baseChart B S hS)) :=
     Over.mkIdTerminal.hom_ext _ _
   exact (E.chartRealizedSchemeMap_comp_chartRealizedSchemeToBase _ _ (baseSpaceChartDiagram _ U)
     (baseSpaceChartDiagram _ V) i (𝟙 _) h).trans (Category.comp_id _)

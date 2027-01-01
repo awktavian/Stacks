@@ -47,14 +47,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- The property of an object of the spaces-étale site of `X` that its underlying algebraic
 space is affine. -/
 abbrev IsAffineObject : ObjectProperty (SpacesEtale B S hS X) :=
-  fun U ↦ IsAffineSpace B S hS U.obj.left.1
+  fun U ↦ IsAffineSpace B S hS U.obj.left.obj
 
 /-- The covering family of an object of the spaces-étale site by all the arrows into it out of
 objects representable by an affine scheme. -/
 def affineSchemeCover (U : SpacesEtale B S hS X) : PreZeroHypercover.{u + 1} U where
   I₀ := Σ Z : SpacesEtale B S hS X, {_g : Z ⟶ U // IsAffineScheme B S hS X Z}
   X i := i.1
-  f i := i.2.1
+  f i := i.2.val
 
 /-- The family of all arrows into `U` out of objects representable by an affine scheme is a
 covering family. -/
@@ -69,14 +69,14 @@ theorem affineSchemeCover_mem (U : SpacesEtale B S hS X) :
 theorem isAffineObject_affineSchemeCover (U : SpacesEtale B S hS X)
     (i : (affineSchemeCover B S hS X U).I₀) :
     IsAffineObject B S hS X ((affineSchemeCover B S hS X U).X i) :=
-  isAffineSpace_of_isAffineScheme B S hS X _ i.2.2
+  isAffineSpace_of_isAffineScheme B S hS X _ i.2.property
 
 /-- **The cofinal system of affine coverings** of an object `V` of the spaces-étale site: the
 coverings of `V` all of whose members have affine underlying algebraic space.  It is cofinal
 because every member of a covering is in turn covered by affine schemes. -/
 def affineCoverings (V : SpacesEtale B S hS X) :
     Stacks.Cohomology.CofinalCoveringSystem (topology B S hS X) V where
-  cov := fun 𝒰 ↦ 𝒰.sieve₀ ∈ topology B S hS X V ∧ ∀ i, IsAffineObject B S hS X (𝒰.X i)
+  cov := {𝒰 | 𝒰.sieve₀ ∈ topology B S hS X V ∧ ∀ i, IsAffineObject B S hS X (𝒰.X i)}
   isCover := fun _ h ↦ h.1
   cofinal := by
     intro 𝒰 h𝒰
@@ -93,5 +93,12 @@ def affineCoverings (V : SpacesEtale B S hS X) :
     refine ⟨_, c, (affineSchemeCover B S hS X (𝒰.X i)).f j ≫ 𝒰.f i,
       (𝒰.bind fun i ↦ affineSchemeCover B S hS X (𝒰.X i)).presieve₀_f ⟨i, j⟩, ?_⟩
     rw [← Category.assoc, hcd, Category.assoc]
+
+/-- A family lies in `affineCoverings` exactly when it is a covering all of whose members are
+affine. -/
+theorem mem_affineCoverings_cov {V : SpacesEtale B S hS X} {𝒰 : PreZeroHypercover.{u + 1} V} :
+    𝒰 ∈ (affineCoverings B S hS X V).cov ↔
+      𝒰.sieve₀ ∈ topology B S hS X V ∧ ∀ i, IsAffineObject B S hS X (𝒰.X i) :=
+  Iff.rfl
 
 end AlgebraicGeometry.Space.SpacesEtale

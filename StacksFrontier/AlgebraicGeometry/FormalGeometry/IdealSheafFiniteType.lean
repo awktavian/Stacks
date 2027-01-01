@@ -89,7 +89,7 @@ public instance isQuasicoherent_idealModule {X : Scheme.{u}} (I : X.IdealSheafDa
 /-- On an affine open `U`, the sections of `I · 𝒪_X` are the ideal `I(U)`. -/
 public lemma idealModule_obj_affine {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) :
-    (idealPowerMultiple I 1 (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1) =
+    (idealPowerMultiple I 1 (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val) =
       I.ideal U := by
   rw [idealPowerMultiple_unit_eq_kernel I]
   exact kernelSubmodule_obj_affine I U
@@ -102,10 +102,10 @@ over the ring of functions, and over an affine open the sections of `I · 𝒪_X
 public lemma affineIdealFG {X : Scheme.{u}} (I : X.IdealSheafData)
     [(idealModule I).IsFiniteType] (U : X.affineOpens) :
     (I.ideal U).FG := by
-  have hfinite : Module.Finite Γ(X, U) Γ(idealModule I, U.1) :=
-    moduleFinite_sections_on_affine (idealModule I) U.1 U.2
+  have hfinite : Module.Finite Γ(X, U) Γ(idealModule I, U.val) :=
+    moduleFinite_sections_on_affine (idealModule I) U.val U.property
   have hsub := idealModule_obj_affine I U
-  let e : Γ(idealModule I, U.1) →ₗ[Γ(X, U)] I.ideal U :=
+  let e : Γ(idealModule I, U.val) →ₗ[Γ(X, U)] I.ideal U :=
     { toFun := fun x => ⟨x.val, by rw [← hsub]; exact x.property⟩
       map_add' := fun x y => Subtype.ext rfl
       map_smul' := fun r x => Subtype.ext rfl }

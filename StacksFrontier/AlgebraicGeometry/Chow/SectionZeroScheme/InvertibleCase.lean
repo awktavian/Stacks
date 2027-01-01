@@ -54,10 +54,10 @@ theorem firstChernClassCapOfInvertible_fundamental_eq_zeroScheme (C : ChowSituat
       (k : EInt))
     (hnzd : ∀ ξ : genericPoints (Stacks.Divisors.zeroScheme X L s).subscheme,
       relativeDimension C.dimensionFunction q
-          ((Stacks.Divisors.zeroScheme X L s).subschemeι ξ.1) = k →
+          ((Stacks.Divisors.zeroScheme X L s).subschemeι ξ.val) = k →
         ∃ a ∈ nonZeroDivisors
-            (X.presheaf.stalk ((Stacks.Divisors.zeroScheme X L s).subschemeι ξ.1)),
-          a ∈ RingHom.ker ((Stacks.Divisors.zeroScheme X L s).subschemeι.stalkMap ξ.1).hom) :
+            (X.presheaf.stalk ((Stacks.Divisors.zeroScheme X L s).subschemeι ξ.val)),
+          a ∈ RingHom.ker ((Stacks.Divisors.zeroScheme X L s).subschemeι.stalkMap ξ.val).hom) :
     firstChernClassCapOfInvertible C q k L (cycleAssociatedToClosedSubscheme C q (𝟙 X) (k + 1)) =
       QuotientAddGroup.mk (cycleAssociatedToClosedSubscheme C q
         (Stacks.Divisors.zeroScheme X L s).subschemeι k) := by
@@ -69,9 +69,9 @@ theorem firstChernClassCapOfInvertible_fundamental_eq_zeroScheme (C : ChowSituat
       ((Scheme.Modules.pullback (𝟙 X)).obj L) (t.eval (op ⊤)) = I →
       schemeDeltaDimension C (I.subschemeι ≫ q) ≤ (k : EInt) →
       (∀ ξ : genericPoints I.subscheme,
-        relativeDimension C.dimensionFunction q (I.subschemeι ξ.1) = k →
-          ∃ a ∈ nonZeroDivisors (X.presheaf.stalk (I.subschemeι ξ.1)),
-            a ∈ RingHom.ker (I.subschemeι.stalkMap ξ.1).hom) →
+        relativeDimension C.dimensionFunction q (I.subschemeι ξ.val) = k →
+          ∃ a ∈ nonZeroDivisors (X.presheaf.stalk (I.subschemeι ξ.val)),
+            a ∈ RingHom.ker (I.subschemeι.stalkMap ξ.val).hom) →
       firstChernClassCapOfInvertible C q k L
           (cycleAssociatedToClosedSubscheme C q (𝟙 X) (k + 1)) =
         QuotientAddGroup.mk (cycleAssociatedToClosedSubscheme C q I.subschemeι k) := by
@@ -88,18 +88,18 @@ theorem firstChernClassCapOfInvertible_fundamental_eq_zeroScheme (C : ChowSituat
         ((Scheme.Modules.pullback (𝟙 X)).obj L) (t.eval (op ⊤))).subscheme,
         relativeDimension C.dimensionFunction (𝟙 X ≫ q)
           ((Stacks.Divisors.zeroScheme X ((Scheme.Modules.pullback (𝟙 X)).obj L)
-            (t.eval (op ⊤))).subschemeι ξ.1) = k →
+            (t.eval (op ⊤))).subschemeι ξ.val) = k →
         Function.Injective (ConcreteCategory.hom
           ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
             ((Stacks.Divisors.zeroScheme X ((Scheme.Modules.pullback (𝟙 X)).obj L)
-              (t.eval (op ⊤))).subschemeι ξ.1)).map
+              (t.eval (op ⊤))).subschemeι ξ.val)).map
             ((Scheme.Modules.toPresheaf X).map
               (((Scheme.Modules.pullback (𝟙 X)).obj L).unitHomEquiv.symm t)))) := by
       intro ξ hξ
       rw [Category.id_comp] at hξ
       obtain ⟨a, ha, hmem⟩ := hnzdI ξ hξ
       exact injective_stalk_of_nonZeroDivisor_mem ((Scheme.Modules.pullback (𝟙 X)).obj L) t
-        ξ.1.1 ξ.1.2 a ha hmem
+        ξ.val.val ξ.val.property a ha hmem
     rw [Stacks.ChernCap42.firstChernClassCapOfInvertible_closedSubscheme_eq_zeroScheme
       C q (𝟙 X) k L t hY hD hs]
     exact congrArg QuotientAddGroup.mk

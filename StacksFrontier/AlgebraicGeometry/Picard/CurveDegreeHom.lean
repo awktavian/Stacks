@@ -101,8 +101,10 @@ def invertibleCurveDegreeHom : Stacks.Picard.ofScheme X →+ ℤ :=
   AddMonoidHom.mk' (invertibleCurveDegreeOfClass k f hdim) fun x y => by
     set Lx := Stacks.Picard.picardRepresentative X.toRingedSpace x with hLxdef
     set Ly := Stacks.Picard.picardRepresentative X.toRingedSpace y with hLydef
-    have hLxy := @Stacks.SheafOfModules.isInvertible_tensorSheaf _ _ _ _ _ _ _ _ _
-      Lx.property Ly.property
+    have := Lx.property
+    have := Ly.property
+    have hLxy := Stacks.SheafOfModules.isInvertible_tensorSheaf X.presheaf
+      (structureIsSheaf X.toRingedSpace) Lx.obj Ly.obj
     have hsum : x + y = Stacks.SheafOfModules.picardClass X.presheaf
         (structureIsSheaf X.toRingedSpace) _ hLxy := by
       conv_lhs => rw [← Stacks.Picard.classOf_picardRepresentative X.toRingedSpace x,

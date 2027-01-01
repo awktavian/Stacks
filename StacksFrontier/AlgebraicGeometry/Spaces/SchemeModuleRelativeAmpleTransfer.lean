@@ -83,7 +83,7 @@ of `yoneda.obj T`, and that restriction recovers `L`
 (`AlgebraicGeometry.Space.restrictToChart_selfChart_representedQuasicoherentIso`). -/
 def baseChangeModuleAssociatedModuleIso (T : BigFppfOver B S hS)
     (L : ((BigFppfOver.toScheme B S hS).obj T).Modules) (hL : L.IsQuasicoherent)
-    {U : BigFppfOver B S hS} (r : U ⟶ T) (p : yoneda.obj U ⟶ (schemeSpace T).1)
+    {U : BigFppfOver B S hS} (r : U ⟶ T) (p : yoneda.obj U ⟶ (schemeSpace T).obj)
     (hp : yoneda.map r = p) :
     baseChangeModule B S hS (X := schemeSpace T)
         ((representedSmallEtaleModuleEquivalence B S hS T).functor.obj
@@ -105,11 +105,12 @@ module `L` that is invertible and ample relative to the morphism `U ⟶ V` induc
 This is `AlgebraicGeometry.Space.isRelativelyAmple_of_exists_scheme`, with invertibility and
 ampleness moved along the isomorphism. -/
 theorem isRelativelyAmple_of_baseChangeModule_iso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (N : Modules.{u, u} B S hS X.1 X.2)
-    (hN : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property N)
-    (V : BigFppfOver B S hS) (eY : Y.1 ≅ yoneda.obj V) (U : BigFppfOver B S hS)
-    (eX : yoneda.obj U ≅ X.1) (L : ((BigFppfOver.toScheme B S hS).obj U).Modules)
+    (N : Modules.{u, u} B S hS X.obj X.property)
+    (hN : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property N)
+    (V : BigFppfOver B S hS) (eY : Y.obj ≅ yoneda.obj V) (U : BigFppfOver B S hS)
+    (eX : yoneda.obj U ≅ X.obj) (L : ((BigFppfOver.toScheme B S hS).obj U).Modules)
     [hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U) L]
     (e : baseChangeModule B S hS N U eX.hom ≅ L)
     (hamp : Stacks.RelativeAmple.IsRelativelyAmple
@@ -125,7 +126,7 @@ theorem isRelativelyAmple_of_baseChangeModule_iso {X Y : AlgebraicSpaces B S hS}
 private def baseChangeModuleAssociatedModuleIsoSelf (T : BigFppfOver B S hS)
     (L : ((BigFppfOver.toScheme B S hS).obj T).Modules)
     [Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj T) L]
-    (p : yoneda.obj T ⟶ (schemeSpace T).1) (hp : yoneda.map (𝟙 T) = p) :
+    (p : yoneda.obj T ⟶ (schemeSpace T).obj) (hp : yoneda.map (𝟙 T) = p) :
     baseChangeModule B S hS (X := schemeSpace T)
         ((representedSmallEtaleModuleEquivalence B S hS T).functor.obj
           ((_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
@@ -171,13 +172,13 @@ invertible module `N`, ample relative to `f`, whose reading on `U` along `eX` is
 
 `N` is the pullback of `Φ_U L` along the inverse of the presentation. -/
 theorem exists_isInvertibleModule_isRelativelyAmple_of_presentation
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (V : BigFppfOver B S hS) (eY : Y.1 ≅ yoneda.obj V)
-    (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (V : BigFppfOver B S hS) (eY : Y.obj ≅ yoneda.obj V)
+    (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.obj)
     (L : ((BigFppfOver.toScheme B S hS).obj U).Modules)
     [hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U) L]
     (hamp : Stacks.RelativeAmple.IsRelativelyAmple
       ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (eX.hom ≫ f.hom ≫ eY.hom))) L) :
-    ∃ N : Modules.{u, u} B S hS X.1 X.2, IsInvertibleModule X N ∧
+    ∃ N : Modules.{u, u} B S hS X.obj X.property, IsInvertibleModule X N ∧
       IsRelativelyAmple B S hS f N ∧ Nonempty (baseChangeModule B S hS N U eX.hom ≅ L) := by
   let p : X ⟶ schemeSpace U := ObjectProperty.homMk eX.inv
   have hN : IsInvertibleModule X ((modulePullback B S hS p).obj

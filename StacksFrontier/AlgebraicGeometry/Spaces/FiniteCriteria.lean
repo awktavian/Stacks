@@ -185,31 +185,31 @@ theorem property_snd_of_affineOpens
     (hrep : yoneda.relativelyRepresentable f) {a : BigFppfOver B S hS}
     (g : yoneda.obj a ⟶ Y)
     (haff : ∀ V : ((BigFppfOver.toScheme B S hS).obj a).affineOpens,
-      ∃ (W : BigFppfOver B S hS) (p : W ⟶ openObj B S hS a V.1) (i : yoneda.obj W ⟶ X),
+      ∃ (W : BigFppfOver B S hS) (p : W ⟶ openObj B S hS a V.val) (i : yoneda.obj W ⟶ X),
         P ((BigFppfOver.toScheme B S hS).map p) ∧
-          IsPullback i (yoneda.map p) f (yoneda.map (openObjHom B S hS a V.1) ≫ g)) :
+          IsPullback i (yoneda.map p) f (yoneda.map (openObjHom B S hS a V.val) ≫ g)) :
     P ((BigFppfOver.toScheme B S hS).map (hrep.snd g)) := by
   have _ := preservesLimitsOfShape_walkingCospan_toScheme B S hS
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
-    (fun V : ((BigFppfOver.toScheme B S hS).obj a).affineOpens => V.1)
+    (fun V : ((BigFppfOver.toScheme B S hS).obj a).affineOpens => V.val)
     (iSup_affineOpens_eq_top _) fun V => ?_
   obtain ⟨W, p, i, hP, hpb⟩ := haff V
   have hsq := hrep.isPullback g
   -- the affine datum over `V` is the base change of the canonical square along `V`
   obtain ⟨m, hm⟩ : ∃ m, yoneda.map m =
-      hsq.lift i (yoneda.map p ≫ yoneda.map (openObjHom B S hS a V.1)) (by simp [hpb.w]) :=
+      hsq.lift i (yoneda.map p ≫ yoneda.map (openObjHom B S hS a V.val)) (by simp [hpb.w]) :=
     ⟨_, yoneda.map_preimage _⟩
   have key : IsPullback (yoneda.map m) (yoneda.map p) (yoneda.map (hrep.snd g))
-      (yoneda.map (openObjHom B S hS a V.1)) := by
+      (yoneda.map (openObjHom B S hS a V.val)) := by
     rw [hm]
     exact hpb.of_right' hsq
-  have hw : m ≫ hrep.snd g = p ≫ openObjHom B S hS a V.1 :=
+  have hw : m ≫ hrep.snd g = p ≫ openObjHom B S hS a V.val :=
     yoneda.map_injective (by simp [hm])
   -- `yoneda` reflects it, `toScheme` preserves it, and `V` is where it lands
   have hsch := (IsPullback.of_map yoneda hw key).map (BigFppfOver.toScheme B S hS)
   rw [toScheme_map_openObjHom] at hsch
   have hres := isPullback_morphismRestrict
-    ((BigFppfOver.toScheme B S hS).map (hrep.snd g)) V.1
+    ((BigFppfOver.toScheme B S hS).map (hrep.snd g)) V.val
   refine (P.arrow_mk_iso_iff (Arrow.isoMk (hsch.flip.isoIsPullback _ _ hres)
     (Iso.refl _) ?_)).mp hP
   exact (hsch.flip.isoIsPullback_hom_fst _ _ hres).trans (Category.comp_id _).symm
@@ -232,7 +232,7 @@ theorem presheaf_inverseImage_of_isAffine_test
     (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf f :=
   MorphismProperty.relative_of_snd hrep fun {a} g =>
     property_snd_of_affineOpens P hrep g fun V =>
-      haff (openObj B S hS a V.1) V.2 (yoneda.map (openObjHom B S hS a V.1) ≫ g)
+      haff (openObj B S hS a V.val) V.property (yoneda.map (openObjHom B S hS a V.val) ≫ g)
 
 /-- **The relative property gives the affine test.** If `P` is contained in
 `AlgebraicGeometry.IsAffineHom` and `f` satisfies `(P.inverseImage _).presheaf`, then the base

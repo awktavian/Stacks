@@ -106,11 +106,11 @@ public theorem exists_finite_affineOpens_confined {S T : Scheme.{u}} [CompactSpa
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin b
   refine ⟨n, fun l => ((e.symm l : S.Opens × T.Opens)).1,
     fun l => ((e.symm l : S.Opens × T.Opens)).2,
-    fun l => (hb (e.symm l).2).1, fun l => (hb (e.symm l).2).2.1, fun l => ?_,
+    fun l => (hb (e.symm l).property).1, fun l => (hb (e.symm l).property).2.1, fun l => ?_,
     Set.eq_univ_of_univ_subset (hbcov.trans ?_)⟩
   · rintro _ ⟨z, rfl⟩
     rw [Scheme.Hom.comp_apply]
-    exact (hb (e.symm l).2).2.2 z.2
+    exact (hb (e.symm l).property).2.2 z.property
   · rw [Set.biUnion_eq_iUnion]
     exact (e.symm.surjective.iUnion_comp
       fun p : b => (((p : S.Opens × T.Opens)).1 : Set S)).ge

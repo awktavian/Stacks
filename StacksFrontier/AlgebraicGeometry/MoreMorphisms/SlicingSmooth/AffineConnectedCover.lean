@@ -108,7 +108,7 @@ private theorem nonempty_slicedPiece {X S : Scheme.{u}} (f : X ⟶ S) [Smooth f]
     exists_isAffineOpen_mem_and_subset (X := B) (x := g u) (U := ⊤) trivial
   obtain ⟨U₂, hU₂, huU₂, hU₂le⟩ :=
     exists_isAffineOpen_mem_and_subset (X := 𝒱.X j) (x := u) (U := g ⁻¹ᵁ B₁) hvB₁
-  have hWopen : IsOpen (g.base '' (U₂ : Set (𝒱.X j))) := g.isOpenMap _ U₂.2
+  have hWopen : IsOpen (g.base '' (U₂ : Set (𝒱.X j))) := g.isOpenMap _ U₂.is_open'
   set W : B.Opens := ⟨g.base '' (U₂ : Set (𝒱.X j)), hWopen⟩
   have hvW : g u ∈ W := ⟨u, huU₂, rfl⟩
   obtain ⟨r, hrW, hvr⟩ := hB₁.exists_basicOpen_le (V := W) ⟨g u, hvW⟩ hvB₁

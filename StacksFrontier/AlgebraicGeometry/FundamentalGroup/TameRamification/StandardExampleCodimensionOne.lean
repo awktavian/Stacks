@@ -212,7 +212,7 @@ private theorem exists_ringHom_of_isFieldFactorAt
     exact ⟨c, eiso.symm.injective hc⟩
   refine Algebra.eq_top_iff.mpr fun z => ?_
   obtain ⟨c, hc⟩ := hsurj z
-  exact hc ▸ c.2
+  exact hc ▸ c.property
 
 /-- A ring map out of a localization away from `g` lands in a subalgebra `T` that is a field as
 soon as the image of the ring does and the image of `g` is nonzero. -/
@@ -227,7 +227,7 @@ private theorem mem_of_isLocalizationAway {C : Type u} [CommRing C] {g : C}
   have hone : psi (algebraMap C Cf g) * (binv : L) = 1 := by
     simpa using congrArg Subtype.val hbinv
   obtain ⟨⟨c, m⟩, hm⟩ := IsLocalization.surj (M := Submonoid.powers g) b
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff (m : C) g).mp m.2
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff (m : C) g).mp m.property
   rw [← hn] at hm
   have h1 : psi b * psi (algebraMap C Cf g) ^ n = psi (algebraMap C Cf c) := by
     have h := congrArg psi hm
@@ -238,7 +238,7 @@ private theorem mem_of_isLocalizationAway {C : Type u} [CommRing C] {g : C}
       _ = psi b * psi (algebraMap C Cf g) ^ n * (binv : L) ^ n := by ring
       _ = psi (algebraMap C Cf c) * (binv : L) ^ n := by rw [h1]
   rw [h2]
-  exact mul_mem (hmem c) (pow_mem binv.2 n)
+  exact mul_mem (hmem c) (pow_mem binv.property n)
 
 /-- A ring map out of `AdjoinRoot p` lands in a subalgebra containing the image of the root and
 the image of the coefficient ring. -/
@@ -341,7 +341,7 @@ private theorem standardTamelyRamifiedCover_isTamelyRamifiedAt
         (Localization.Away (algebraMap A (standardTamelyRamifiedAlgebra A f e) f))))
       (Algebra.adjoin K ({t} : Set L)) ?_ (fun a => ?_) c
     · exact Algebra.subset_adjoin hts
-    · show psi ((algebraMap (standardTamelyRamifiedAlgebra A f e)
+    · change psi ((algebraMap (standardTamelyRamifiedAlgebra A f e)
           (Localization.Away (algebraMap A (standardTamelyRamifiedAlgebra A f e) f)))
           (algebraMap A (standardTamelyRamifiedAlgebra A f e) a))
           ∈ Algebra.adjoin K ({t} : Set L)

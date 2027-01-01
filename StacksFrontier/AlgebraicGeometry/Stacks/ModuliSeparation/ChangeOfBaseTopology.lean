@@ -47,7 +47,7 @@ theorem changeBasePointsEquiv_spacePointMap (F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
         (Space.pointsRelocalize B S S' hS hS' g F x) := by
   induction x using Quot.inductionOn with
   | h p =>
-    show changeBasePointsEquiv B S S' hS hS' g 𝒳.val 𝒳.property
+    change changeBasePointsEquiv B S S' hS hS' g 𝒳.val 𝒳.property
         (spacePointMap B S hS F 𝒳 c (p.class B S hS F)) = _
     rw [Space.pointsRelocalize_class, spacePointMap_class, spacePointMap_class]
     exact (class_eq_class_iff_hasCommonExtension B S' hS' _ _ _ _).2 ⟨_, ⟨𝟙 _⟩, ⟨𝟙 _⟩⟩
@@ -76,13 +76,13 @@ theorem continuous_changeBasePointsEquiv
   refine continuous_def.2 fun W' hW' => (isOpen_pointTopology_iff B S hS 𝒳 _).2 fun c => ?_
   have hc' := (isOpen_pointTopology_iff B S' hS'
     (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳) W').1 hW'
-    ⟨⟨_, isAlgebraicSpace_viewOver B S S' hS hS' g c.1.1 c.1.2⟩,
-      changeBaseChart B S S' hS hS' g 𝒳 c.1.1 c.2⟩
-  convert (Space.continuous_pointsRelocalize B S S' hS hS' g c.1.1).isOpen_preimage _ hc'
+    ⟨⟨_, isAlgebraicSpace_viewOver B S S' hS hS' g c.1.val c.1.property⟩,
+      changeBaseChart B S S' hS hS' g 𝒳 c.1.val c.2⟩
+  convert (Space.continuous_pointsRelocalize B S S' hS hS' g c.1.val).isOpen_preimage _ hc'
     using 1
   ext x
   exact Iff.of_eq (congrArg (· ∈ W')
-    (changeBasePointsEquiv_spacePointMap B S S' hS hS' g c.1.1 𝒳 c.2 x))
+    (changeBasePointsEquiv_spacePointMap B S S' hS hS' g c.1.val 𝒳 c.2 x))
 
 /-- The identity based functor of a category fibred in groupoids is an equivalence. -/
 private theorem isEquivalence_basedFunctor_id
@@ -101,24 +101,26 @@ theorem flat_lfp_changeBaseChart
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (c : (fibredCategory B S hS F).val ⥤ᵇ 𝒳.val)
     (hc : IsRepresentableByAlgebraicSpaces B S hS c)
-    (hfl : ∀ (V : BigFppfOver B S hS) (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+    (hfl : ∀ (V : BigFppfOver B S hS) (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
       (_hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-      (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B V.left.1 V.left.2 G),
+      (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B V.left.obj V.left.property G),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) (fibredCategory B S hS F).val.p 𝒳.val.p y
           c.toFunctor)
         (presheafOfCategories (G ⋙ typeToCat)).p) →
       (Space.IsFlat B S hS (algebraicSpaceMap B S hS V
-          ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)).hom ∧
+          ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj
+              ⟨G, hG⟩)).hom ∧
         Space.IsLocallyOfFinitePresentation B S hS (algebraicSpaceMap B S hS V
-          ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)).hom)) :
+          ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj
+              ⟨G, hG⟩)).hom)) :
     ∀ (V : BigFppfOver B S' hS')
-      (y : BigFppfOver B V.left.1 V.left.2 ⥤
+      (y : BigFppfOver B V.left.obj V.left.property ⥤
         (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳).val.obj)
       (_hy : y ⋙ (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳).val.p = Over.map V.hom)
-      (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B V.left.1 V.left.2 G),
+      (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B V.left.obj V.left.property G),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom)
           (fibredCategory B S' hS' ((OverShriek.relocalizePresheafFunctor g).obj F)).val.p
@@ -126,9 +128,11 @@ theorem flat_lfp_changeBaseChart
           (changeBaseChart B S S' hS hS' g 𝒳 F c).toFunctor)
         (presheafOfCategories (G ⋙ typeToCat)).p) →
       (Space.IsFlat B S' hS' (algebraicSpaceMap B S' hS' V
-          ((spacesOverSmallerBaseFunctor B V.left.1 S' V.left.2 hS' V.hom).obj ⟨G, hG⟩)).hom ∧
+          ((spacesOverSmallerBaseFunctor B V.left.obj S' V.left.property hS' V.hom).obj
+              ⟨G, hG⟩)).hom ∧
         Space.IsLocallyOfFinitePresentation B S' hS' (algebraicSpaceMap B S' hS' V
-          ((spacesOverSmallerBaseFunctor B V.left.1 S' V.left.2 hS' V.hom).obj ⟨G, hG⟩)).hom) := by
+          ((spacesOverSmallerBaseFunctor B V.left.obj S' V.left.property hS' V.hom).obj
+              ⟨G, hG⟩)).hom) := by
   let ca : fibredCategory B S hS F ⟶ 𝒳 := Bicategory.InducedBicategory.mkHom c
   have hreq : Functor.IsEquivalence (relocalizeElementsChart B S S' hS hS' g F).toFunctor :=
     (PresheafOfCategories.relocalizeElementsEquivalenceOver g F).toEquivalence.isEquivalence_inverse
@@ -181,7 +185,7 @@ theorem isOpenMap_changeBasePointsEquiv
     rw [← hz]
     induction x using Quot.inductionOn with
     | h p =>
-      show spacePointMap B S hS (yoneda.obj U) Ucfg aU (p.class B S hS _) =
+      change spacePointMap B S hS (yoneda.obj U) Ucfg aU (p.class B S hS _) =
         pointsMap B S hS _ _ _ aU (spacePointMap B S hS (yoneda.obj U) _
           (BasedFunctor.id _) (p.class B S hS _))
       rw [spacePointMap_class, spacePointMap_class]

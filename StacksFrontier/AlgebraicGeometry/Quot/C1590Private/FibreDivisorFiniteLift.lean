@@ -114,7 +114,7 @@ theorem isIsolatedPoint_asFiber_of_fibre_eq (Z : N.IdealSheafData) (w : N) (O : 
     apply Subtype.ext
     simp only [Scheme.Hom.fiberHomeo_apply, Scheme.Hom.fiberι_asFiber]
     refine key _ ?_ hz
-    have := (g.fiberHomeo (g w₁) z).2
+    have := (g.fiberHomeo (g w₁) z).property
     simpa [Scheme.Hom.fiberHomeo_apply] using this
 
 /-- **A finite neighbourhood over an affine elementary étale neighbourhood.** Restricting the

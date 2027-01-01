@@ -90,8 +90,8 @@ Kept separate deliberately: the instance `Module Γ(X, U) Γ(M, U)` does not syn
 is spelled `N.toSheafOfModules`, while instantiating this lemma does not re-synthesize it. -/
 private lemma moduleFinite_sections_affine_var {X : Scheme.{u}} (M : X.Modules)
     [M.IsQuasicoherent] [M.IsFiniteType] (U : X.affineOpens) :
-    Module.Finite Γ(X, U.1) Γ(M, U.1) :=
-  AlgebraicGeometry.moduleFinite_sections_on_affine M U.1 U.2
+    Module.Finite Γ(X, U.val) Γ(M, U.val) :=
+  AlgebraicGeometry.moduleFinite_sections_on_affine M U.val U.property
 
 /-- A finite-type ideal sheaf has finitely generated sections on every affine chart. -/
 private lemma affineIdeal_fg {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
@@ -104,8 +104,8 @@ private lemma affineIdeal_fg {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affi
   have hfin := moduleFinite_sections_affine_var
     ((idealPowerMultiple I 1 (SheafOfModules.unit X.ringCatSheaf)).toSheafOfModules) U
   have hsub : (((idealPowerMultiple I 1
-        (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1) :
-        Submodule Γ(X, U.1) Γ(X, U.1))).FG :=
+        (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val) :
+        Submodule Γ(X, U.val) Γ(X, U.val))).FG :=
     Module.Finite.iff_fg.mp hfin
   rwa [idealPowerMultiple_unit_toSubmodule_obj_affine I 1 U, pow_one] at hsub
 
@@ -253,13 +253,13 @@ private lemma exists_pow_smul_eq_zero_of_canonicalMapToSections_zero
     (heval : ∀ (V : X.Opens) (hV : V ≤ Stacks.LocalCohomology.idealComplement I),
       (φ.val.app (op V)).hom (complementUnitLift I n V hV) = 0)
     (U : X.affineOpens)
-    (x : Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n), U.1))
-    (a : Γ(X, U.1)) (ha : a ∈ I.ideal U) :
-    letI : Module Γ(X, U.1) (F.val.obj (op U.1)) :=
-      inferInstanceAs (Module Γ(X, U.1) Γ(F, U.1))
-    ∃ m : ℕ, a ^ m • (φ.val.app (op U.1)).hom x = 0 := by
-  let _ : Module Γ(X, U.1) (F.val.obj (op U.1)) :=
-    inferInstanceAs (Module Γ(X, U.1) Γ(F, U.1))
+    (x : Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n), U.val))
+    (a : Γ(X, U.val)) (ha : a ∈ I.ideal U) :
+    letI : Module Γ(X, U.val) (F.val.obj (op U.val)) :=
+      inferInstanceAs (Module Γ(X, U.val) Γ(F, U.val))
+    ∃ m : ℕ, a ^ m • (φ.val.app (op U.val)).hom x = 0 := by
+  let _ : Module Γ(X, U.val) (F.val.obj (op U.val)) :=
+    inferInstanceAs (Module Γ(X, U.val) Γ(F, U.val))
   let V : X.Opens := X.basicOpen a
   have hV : V ≤ Stacks.LocalCohomology.idealComplement I := by
     intro y hy
@@ -267,7 +267,7 @@ private lemma exists_pow_smul_eq_zero_of_canonicalMapToSections_zero
     intro hyS
     have hyZ : y ∈ X.zeroLocus (U := U) (I.ideal U) :=
       (I.mem_support_iff_of_mem hyU).mp hyS
-    exact (Scheme.mem_zeroLocus_iff X (I.ideal U : Set Γ(X, U.1)) y).mp hyZ a ha hy
+    exact (Scheme.mem_zeroLocus_iff X (I.ideal U : Set Γ(X, U.val)) y).mp hyZ a ha hy
   let i : V ⟶ (U : X.Opens) := homOfLE (X.basicOpen_le a)
   let _ : Module Γ(X, V) Γ(SheafOfModules.unit X.ringCatSheaf, V) :=
     inferInstanceAs (Module Γ(X, V) Γ(X, V))
@@ -276,7 +276,7 @@ private lemma exists_pow_smul_eq_zero_of_canonicalMapToSections_zero
   let xV : Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n), V) :=
     ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj
       (op n)).presheaf.map i.op x
-  let c : Γ(X, V) := xV.1
+  let c : Γ(X, V) := xV.val
   have hxV : xV = c • complementUnitLift I n V hV := Subtype.ext (mul_one c).symm
   let _ : Module Γ(X, V) (F.val.obj (op V)) :=
     inferInstanceAs (Module Γ(X, V) Γ(F, V))
@@ -288,16 +288,16 @@ private lemma exists_pow_smul_eq_zero_of_canonicalMapToSections_zero
     map_smul _ _ _
   have hphiV : (φ.val.app (op V)).hom xV = 0 := by
     rw [hxV, hmap, heval V hV, smul_zero]
-  let _ : Module Γ(X, U.1) Γ(F, V) :=
+  let _ : Module Γ(X, U.val) Γ(F, V) :=
     Module.compHom Γ(F, V) (X.presheaf.map i.op).hom
   let ρ := AlgebraicGeometry.Scheme.Modules.restrictionLinearMap F i
-  have hρ : ρ ((φ.val.app (op U.1)).hom x) = 0 :=
+  have hρ : ρ ((φ.val.app (op U.val)).hom x) = 0 :=
     (PresheafOfModules.naturality_apply φ.val i.op x).symm.trans hphiV
   have : IsLocalizedModule (Submonoid.powers a) ρ :=
     AlgebraicGeometry.isLocalizedModule_restriction_basicOpen_of_qcqs F
-      U.2.isCompact U.2.isQuasiSeparated a
+      U.property.isCompact U.property.isQuasiSeparated a
   exact Stacks.LocalCohomology.exists_pow_smul_eq_zero_of_localized_zero a ρ
-    ((φ.val.app (op U.1)).hom x) hρ
+    ((φ.val.app (op U.val)).hom x) hρ
 
 /-- On an affine chart, finite generation upgrades the pointwise power torsion of a
 representative to a single ideal power annihilating all of its values. -/
@@ -311,27 +311,27 @@ private lemma exists_pow_ideal_annihilates_hom_on_affine
     (heval : ∀ (V : X.Opens) (hV : V ≤ Stacks.LocalCohomology.idealComplement I),
       (φ.val.app (op V)).hom (complementUnitLift I n V hV) = 0)
     (U : X.affineOpens) :
-    letI : Module Γ(X, U.1) (F.val.obj (op U.1)) :=
-      inferInstanceAs (Module Γ(X, U.1) Γ(F, U.1))
+    letI : Module Γ(X, U.val) (F.val.obj (op U.val)) :=
+      inferInstanceAs (Module Γ(X, U.val) Γ(F, U.val))
     ∃ k : ℕ, ∀ a ∈ I.ideal U ^ k,
-      ∀ x : Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n), U.1),
-        a • (φ.val.app (op U.1)).hom x = 0 := by
-  let _ : Module Γ(X, U.1) (F.val.obj (op U.1)) :=
-    inferInstanceAs (Module Γ(X, U.1) Γ(F, U.1))
-  let A := Γ(X, U.1)
-  let P := Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n), U.1)
+      ∀ x : Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n), U.val),
+        a • (φ.val.app (op U.val)).hom x = 0 := by
+  let _ : Module Γ(X, U.val) (F.val.obj (op U.val)) :=
+    inferInstanceAs (Module Γ(X, U.val) Γ(F, U.val))
+  let A := Γ(X, U.val)
+  let P := Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n), U.val)
   let N : Submodule A A :=
-    (idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1)
+    (idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val)
   have hI : (I.ideal U).FG := affineIdeal_fg I U
   have hN : N.FG := by
     dsimp only [N]
     rw [idealPowerMultiple_unit_toSubmodule_obj_affine I n U]
     exact hI.pow (n := n)
   have : Module.Finite A P := by
-    show Module.Finite A ↥N
+    change Module.Finite A ↥N
     exact Module.Finite.of_fg hN
   obtain ⟨k, hk⟩ := Stacks.LocalCohomology.exists_pow_le_annihilator_of_fg
-    (I.ideal U) hI (⊤ : Submodule A P) (Module.Finite.fg_top) (φ.val.app (op U.1)).hom
+    (I.ideal U) hI (⊤ : Submodule A P) (Module.Finite.fg_top) (φ.val.app (op U.val)).hom
     (fun a ha x _ => exists_pow_smul_eq_zero_of_canonicalMapToSections_zero I F n φ heval U x a ha)
   exact ⟨k, fun a ha x => hk a ha x Submodule.mem_top⟩
 
@@ -340,31 +340,32 @@ private lemma exists_pow_ideal_annihilates_hom_on_affine
 private lemma restrict_hom_eq_zero_fromSpec {X : Scheme.{u}}
     {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent]
     (g : M ⟶ N) (U : X.affineOpens)
-    (h : g.val.app (op U.1) = 0) :
-    letI : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-    ((Scheme.Modules.restrictFunctor U.2.fromSpec).map g) = 0 := by
-  let _ : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-  have hImage : (U : X.Opens) = U.2.fromSpec ''ᵁ ⊤ := by
-    rw [Scheme.Hom.image_top_eq_opensRange, U.2.opensRange_fromSpec]
-  have h' : g.val.app (op (U.2.fromSpec ''ᵁ (⊤ : (Spec Γ(X, U.1)).Opens))) = 0 := hImage ▸ h
-  have htop : ((Scheme.Modules.restrictFunctor U.2.fromSpec).map g).val.app (op ⊤) = 0 := by
+    (h : g.val.app (op U.val) = 0) :
+    letI : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+    ((Scheme.Modules.restrictFunctor U.property.fromSpec).map g) = 0 := by
+  let _ : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  have hImage : (U : X.Opens) = U.property.fromSpec ''ᵁ ⊤ := by
+    rw [Scheme.Hom.image_top_eq_opensRange, U.property.opensRange_fromSpec]
+  have h' : g.val.app (op
+      (U.property.fromSpec ''ᵁ (⊤ : (Spec Γ(X, U.val)).Opens))) = 0 := hImage ▸ h
+  have htop : ((Scheme.Modules.restrictFunctor U.property.fromSpec).map g).val.app (op ⊤) = 0 := by
     ext x
-    show (g.val.app (op (U.2.fromSpec ''ᵁ ⊤))).hom x = 0
+    change (g.val.app (op (U.property.fromSpec ''ᵁ ⊤))).hom x = 0
     exact congrArg (fun q => q.hom x) h'
   exact Stacks.LocalCohomology.hom_eq_zero_of_app_top
-    ((Scheme.Modules.restrictFunctor U.2.fromSpec).map g) htop
+    ((Scheme.Modules.restrictFunctor U.property.fromSpec).map g) htop
 
 private lemma restrict_hom_eq_zero_openAffine {X : Scheme.{u}}
     {M N : X.Modules} (g : M ⟶ N) (U : X.affineOpens)
-    (h : letI : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-      ((Scheme.Modules.restrictFunctor U.2.fromSpec).map g) = 0) :
+    (h : letI : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+      ((Scheme.Modules.restrictFunctor U.property.fromSpec).map g) = 0) :
     ((Scheme.Modules.restrictFunctor (Scheme.Opens.ι (U : X.Opens))).map g) = 0 := by
-  let _ : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+  let _ : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
   let V : X.Opens := U
-  let e := U.2.isoSpec
+  let e := U.property.isoSpec
   let R := Scheme.Modules.restrictFunctor V.ι
   let S := Scheme.Modules.restrictFunctor e.inv
-  have heq : e.inv ≫ V.ι = U.2.fromSpec := rfl
+  have heq : e.inv ≫ V.ι = U.property.fromSpec := rfl
   have hfrom : (Scheme.Modules.restrictFunctor (e.inv ≫ V.ι)).map g = 0 := by
     have hn := (Scheme.Modules.restrictFunctorCongr heq).hom.naturality g
     apply (cancel_mono ((Scheme.Modules.restrictFunctorCongr heq).hom.app N)).1
@@ -387,22 +388,22 @@ private lemma transition_comp_hom_app_zero_on_affine {X : Scheme.{u}}
     (I : X.IdealSheafData) (F : X.Modules) (n k : ℕ)
     (φ : (idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n) ⟶ F)
     (U : X.affineOpens)
-    (hkill : letI : Module Γ(X, U.1) (F.val.obj (op U.1)) :=
-        inferInstanceAs (Module Γ(X, U.1) Γ(F, U.1))
+    (hkill : letI : Module Γ(X, U.val) (F.val.obj (op U.val)) :=
+        inferInstanceAs (Module Γ(X, U.val) Γ(F, U.val))
       ∀ a ∈ I.ideal U ^ k,
-        ∀ x : Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n), U.1),
-          a • (φ.val.app (op U.1)).hom x = 0) :
-    LinearMap.comp (φ.val.app (op U.1)).hom
+        ∀ x : Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n), U.val),
+          a • (φ.val.app (op U.val)).hom x = 0) :
+    LinearMap.comp (φ.val.app (op U.val)).hom
       (((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).map
-        (homOfLE (show n ≤ n + k by omega)).op).val.app (op U.1)).hom = 0 := by
-  let _ : Module Γ(X, U.1) (F.val.obj (op U.1)) :=
-    inferInstanceAs (Module Γ(X, U.1) Γ(F, U.1))
-  let _ : Module Γ(X, U.1) Γ(SheafOfModules.unit X.ringCatSheaf, U.1) :=
-    inferInstanceAs (Module Γ(X, U.1) Γ(X, U.1))
-  let Pn : Submodule Γ(X, U.1) Γ(X, U.1) :=
-    (idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1)
-  let Pm : Submodule Γ(X, U.1) Γ(X, U.1) :=
-    (idealPowerMultiple I (n + k) (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1)
+        (homOfLE (show n ≤ n + k by omega)).op).val.app (op U.val)).hom = 0 := by
+  let _ : Module Γ(X, U.val) (F.val.obj (op U.val)) :=
+    inferInstanceAs (Module Γ(X, U.val) Γ(F, U.val))
+  let _ : Module Γ(X, U.val) Γ(SheafOfModules.unit X.ringCatSheaf, U.val) :=
+    inferInstanceAs (Module Γ(X, U.val) Γ(X, U.val))
+  let Pn : Submodule Γ(X, U.val) Γ(X, U.val) :=
+    (idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val)
+  let Pm : Submodule Γ(X, U.val) Γ(X, U.val) :=
+    (idealPowerMultiple I (n + k) (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val)
   have hn : Pn = I.ideal U ^ n := idealPowerMultiple_unit_toSubmodule_obj_affine I n U
   have hm : Pm = I.ideal U ^ (n + k) :=
     idealPowerMultiple_unit_toSubmodule_obj_affine I (n + k) U
@@ -411,7 +412,7 @@ private lemma transition_comp_hom_app_zero_on_affine {X : Scheme.{u}}
     exact Ideal.pow_le_pow_right (by omega)
   have htrans :
       (((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).map
-        (homOfLE (show n ≤ n + k by omega)).op).val.app (op U.1)).hom
+        (homOfLE (show n ≤ n + k by omega)).op).val.app (op U.val)).hom
         = Submodule.inclusion hle := by
     have hmor :
         (idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).map
@@ -431,7 +432,7 @@ private lemma transition_comp_hom_app_zero_on_affine {X : Scheme.{u}}
     rfl
   rw [htrans]
   exact Stacks.LocalCohomology.linearMap_comp_inclusion_eq_zero_of_eq
-    (I.ideal U) n k Pn Pm hn hm hle (φ.val.app (op U.1)).hom hkill
+    (I.ideal U) n k Pn Pm hn hm hle (φ.val.app (op U.val)).hom hkill
 
 /-! ### Transitions in the direct system -/
 
@@ -456,9 +457,9 @@ private lemma exists_eventual_eq_of_canonicalMap_eq {X : Scheme.{u}}
     (n m : ℕ)
     (φ : (idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op n) ⟶ F)
     (ψ : (idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op m) ⟶ F)
-    (hsec : (canonicalMapToSections I F).1
+    (hsec : (canonicalMapToSections I F).val
         (colimit.ι (idealPowerHom I (SheafOfModules.unit X.ringCatSheaf) F) n φ) =
-      (canonicalMapToSections I F).1
+      (canonicalMapToSections I F).val
         (colimit.ι (idealPowerHom I (SheafOfModules.unit X.ringCatSheaf) F) m ψ)) :
     ∃ r : ℕ, ∃ f : n ⟶ r, ∃ g : m ⟶ r,
       (idealPowerHom I (SheafOfModules.unit X.ringCatSheaf) F).map f φ =
@@ -474,8 +475,8 @@ private lemma exists_eventual_eq_of_canonicalMap_eq {X : Scheme.{u}}
   have hι {p : ℕ} (h : p ⟶ q) (x : D.obj p) : colimit.ι D q (D.map h x) = colimit.ι D p x := by
     change ((D.map h) ≫ colimit.ι D q) x = colimit.ι D p x
     rw [colimit.w]
-  have hsecq : (canonicalMapToSections I F).1 (colimit.ι D q φq) =
-      (canonicalMapToSections I F).1 (colimit.ι D q ψq) := by
+  have hsecq : (canonicalMapToSections I F).val (colimit.ι D q φq) =
+      (canonicalMapToSections I F).val (colimit.ι D q ψq) := by
     rwa [hι α φ, hι β ψ]
   let δ : S.obj (op q) ⟶ F := φq - ψq
   have hδeval (V : X.Opens) (hV : V ≤ Stacks.LocalCohomology.idealComplement I) :
@@ -491,7 +492,7 @@ private lemma exists_eventual_eq_of_canonicalMap_eq {X : Scheme.{u}}
         Γ((idealPowerMultiple I q (SheafOfModules.unit X.ringCatSheaf)).toSheafOfModules, V) :=
       sectionsModule
         ((idealPowerMultiple I q (SheafOfModules.unit X.ringCatSheaf)).toSheafOfModules) V
-    show ((φq.val.app (op V)).hom - (ψq.val.app (op V)).hom) s = 0
+    change ((φq.val.app (op V)).hom - (ψq.val.app (op V)).hom) s = 0
     exact (LinearMap.sub_apply _ _ s).trans (sub_eq_zero.mpr hres)
   obtain ⟨t, Ua, hcover⟩ :=
     AlgebraicGeometry.Scheme.exists_finite_affineOpens_sup_eq_top X (⊥ : X.Opens)
@@ -501,24 +502,24 @@ private lemma exists_eventual_eq_of_canonicalMap_eq {X : Scheme.{u}}
     exists_pow_ideal_annihilates_hom_on_affine I F q δ hδeval (Ua i)
   let K : ℕ := Finset.univ.sup ki
   have hkill (i : Fin t) (a : Γ(X, Ua i)) (ha : a ∈ I.ideal (Ua i) ^ K)
-      (x : Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op q), (Ua i).1)) :
-      let : Module Γ(X, (Ua i).1) (F.val.obj (op (Ua i).1)) :=
-        inferInstanceAs (Module Γ(X, (Ua i).1) Γ(F, (Ua i).1))
+      (x : Γ((idealPowerSystem I (SheafOfModules.unit X.ringCatSheaf)).obj (op q), (Ua i).val)) :
+      let : Module Γ(X, (Ua i).val) (F.val.obj (op (Ua i).val)) :=
+        inferInstanceAs (Module Γ(X, (Ua i).val) Γ(F, (Ua i).val))
       a • (δ.val.app (op (Ua i))).hom x = 0 := by
-    let _ : Module Γ(X, (Ua i).1) (F.val.obj (op (Ua i).1)) :=
-      inferInstanceAs (Module Γ(X, (Ua i).1) Γ(F, (Ua i).1))
+    let _ : Module Γ(X, (Ua i).val) (F.val.obj (op (Ua i).val)) :=
+      inferInstanceAs (Module Γ(X, (Ua i).val) Γ(F, (Ua i).val))
     exact hki i a (Ideal.pow_le_pow_right (Finset.le_sup (Finset.mem_univ i)) ha) x
   let r := q + K
   let γ : q ⟶ r := homOfLE (by omega)
   let τ : S.obj (op r) ⟶ F := S.map γ.op ≫ δ
   have _ : (S.obj (op r)).IsQuasicoherent := idealPowerMultiple_isQuasicoherent I r _
   have hτapp (i : Fin t) : (τ.val.app (op (Ua i))).hom = 0 := by
-    let _ : Module Γ(X, (Ua i).1) ((S.obj (op r)).val.obj (op (Ua i).1)) :=
-      sectionsModule (S.obj (op r)) (Ua i).1
-    let _ : Module Γ(X, (Ua i).1) (F.val.obj (op (Ua i).1)) :=
-      inferInstanceAs (Module Γ(X, (Ua i).1) Γ(F, (Ua i).1))
+    let _ : Module Γ(X, (Ua i).val) ((S.obj (op r)).val.obj (op (Ua i).val)) :=
+      sectionsModule (S.obj (op r)) (Ua i).val
+    let _ : Module Γ(X, (Ua i).val) (F.val.obj (op (Ua i).val)) :=
+      inferInstanceAs (Module Γ(X, (Ua i).val) Γ(F, (Ua i).val))
     ext x
-    show LinearMap.comp (δ.val.app (op (Ua i))).hom
+    change LinearMap.comp (δ.val.app (op (Ua i))).hom
       ((S.map γ.op).val.app (op (Ua i))).hom x = 0
     exact congrArg (fun f : _ →ₗ[Γ(X, Ua i)] _ => f x)
       (transition_comp_hom_app_zero_on_affine I F q K δ (Ua i) (hkill i))
@@ -538,7 +539,7 @@ private lemma exists_eventual_eq_of_canonicalMap_eq {X : Scheme.{u}}
   have hstage : D.map γ φq = D.map γ ψq := by
     rw [idealPowerHom_map_apply I F (by omega) φq,
       idealPowerHom_map_apply I F (by omega) ψq]
-    show S.map γ.op ≫ φq = S.map γ.op ≫ ψq
+    change S.map γ.op ≫ φq = S.map γ.op ≫ ψq
     rw [← sub_eq_zero, ← Preadditive.comp_sub]
     exact hτ
   refine ⟨r, α ≫ γ, β ≫ γ, ?_⟩
@@ -551,7 +552,7 @@ theorem canonicalMapToSections_injective {X : Scheme.{u}} [CompactSpace X]
     (I : X.IdealSheafData) (F : X.Modules) [F.IsQuasicoherent]
     [((idealPowerMultiple I 1
       (SheafOfModules.unit X.ringCatSheaf)).toSheafOfModules).IsFiniteType] :
-    Function.Injective (canonicalMapToSections I F).1 := by
+    Function.Injective (canonicalMapToSections I F).val := by
   intro x y hxy
   let D := idealPowerHom I (SheafOfModules.unit X.ringCatSheaf) F
   obtain ⟨n, φ, rfl⟩ := Types.jointly_surjective_of_isColimit

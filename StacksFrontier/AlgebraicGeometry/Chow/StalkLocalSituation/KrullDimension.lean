@@ -110,8 +110,8 @@ theorem relativeDimension_le_of_schemeDeltaDimension_le (C : ChowSituation.{u})
   have hWle : relativeDimension C.dimensionFunction f hW.1.genericPoint ≤ n := by
     rw [schemeDeltaDimension_eq_iSup] at hdim
     have hle := WithBotTop.coe_le_coe.mp ((le_iSup
-      (fun V : irreducibleComponents X => (deltaDimension C f ⟨(V : Set X), V.2.1,
-        isClosed_of_mem_irreducibleComponents (V : Set X) V.2⟩ : EInt))
+      (fun V : irreducibleComponents X => (deltaDimension C f ⟨(V : Set X), V.property.1,
+        isClosed_of_mem_irreducibleComponents (V : Set X) V.property⟩ : EInt))
       (⟨W, hW⟩ : irreducibleComponents X)).trans hdim)
     rwa [deltaDimension_eq_of_isGenericPoint C f _ _ hgen] at hle
   by_cases hy : hW.1.genericPoint = y

@@ -198,11 +198,11 @@ theorem torFormulaCycleIntersectionProduct_comap_closedImmersion (hP : IsRegular
     letI : IsLocallyNoetherian P := isLocallyNoetherian_of_isRegular hP
     torFormulaCycleIntersectionProduct (fieldChowSituation K) sP hP ((d + eq : ℕ) : ℤ)
         (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sP (I.comap p).subschemeι
-          ((d + ep : ℕ) : ℤ)).1
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sP s (dX : ℤ)).1 =
+          ((d + ep : ℕ) : ℤ)).val
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sP s (dX : ℤ)).val =
       (properPushforward (fieldChowSituation K) sX sP s hs ((d + eq : ℕ) : ℤ)
         (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX
-          (I.comap (s ≫ p)).subschemeι ((d + eq : ℕ) : ℤ))).1 := by
+          (I.comap (s ≫ p)).subschemeι ((d + eq : ℕ) : ℤ))).val := by
   have : IsLocallyNoetherian P := isLocallyNoetherian_of_isRegular hP
   set W := I.comap p with hW
   set J := s.ker with hJ
@@ -287,12 +287,12 @@ theorem torFormulaCycleIntersectionProduct_flatPullback_closedImmersion (hP : Is
       (by rw [Category.assoc, hp, hs])
     torFormulaCycleIntersectionProduct (fieldChowSituation K) sP hP (d + (eq : ℤ))
         (flatPullback (fieldChowSituation K) sP sT p hp ep
-          (relativeDimension_of_flat_of_isVariety K sP sT p hp ep hep) d w).1
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sP s (dX : ℤ)).1 =
+          (relativeDimension_of_flat_of_isVariety K sP sT p hp ep hep) d w).val
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sP s (dX : ℤ)).val =
       (properPushforward (fieldChowSituation K) sX sP s hs (d + (eq : ℤ))
         (flatPullback (fieldChowSituation K) sX sT (s ≫ p) (by rw [Category.assoc, hp, hs]) eq
           (relativeDimension_of_flat_of_isVariety K sX sT (s ≫ p)
-            (by rw [Category.assoc, hp, hs]) eq heq) d w)).1 := by
+            (by rw [Category.assoc, hp, hs]) eq heq) d w)).val := by
   classical
   let : IsLocallyNoetherian P := isLocallyNoetherian_of_isRegular hP
   let : LocallyOfFiniteType p := locallyOfFiniteType_of_isVariety_comp K sP sT p hp
@@ -302,20 +302,20 @@ theorem torFormulaCycleIntersectionProduct_flatPullback_closedImmersion (hP : Is
   have : CompactSpace P := QuasiCompact.compactSpace_of_compactSpace sP
   set hrelp := relativeDimension_of_flat_of_isVariety K sP sT p hp ep hep
   set hrelq := relativeDimension_of_flat_of_isVariety K sX sT (s ≫ p) hq eq heq
-  have hw : (Function.support w.1).Finite := finite_support_of_compactSpace w.1
+  have hw : (Function.support w.val).Finite := finite_support_of_compactSpace w.val
   have hprime : ∀ v ∈ hw.toFinset,
       torFormulaCycleIntersectionProduct (fieldChowSituation K) sP hP (d + (eq : ℤ))
           (flatPullback (fieldChowSituation K) sP sT p hp ep hrelp d
             (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sT
-              (integralComponentAt v).subschemeι d)).1
-          (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sP s (dX : ℤ)).1 =
+              (integralComponentAt v).subschemeι d)).val
+          (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sP s (dX : ℤ)).val =
         (properPushforward (fieldChowSituation K) sX sP s hs (d + (eq : ℤ))
           (flatPullback (fieldChowSituation K) sX sT (s ≫ p) hq eq hrelq d
             (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sT
-              (integralComponentAt v).subschemeι d))).1 := by
+              (integralComponentAt v).subschemeι d))).val := by
     intro v hv
     have hvd : relativeDimension (fieldChowSituation K).dimensionFunction sT v = d :=
-      (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sT d w.1).1 w.2 v
+      (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sT d w.val).1 w.property v
         (hw.mem_toFinset.1 hv)
     obtain ⟨d', rfl⟩ := exists_natCast_of_relativeDimension_eq K sT v d hvd
     have hsupp : topologicalKrullDim ((integralComponentAt v).support : Set T) ≤
@@ -354,8 +354,8 @@ theorem intersectProperly_flatPullback_closedImmersion [Flat (s ≫ p)] (dP dX e
     letI : LocallyOfFiniteType p := locallyOfFiniteType_of_isVariety_comp K sP sT p hp
     AlgebraicCycle.IntersectProperly
         (flatPullback (fieldChowSituation K) sP sT p hp ep
-          (relativeDimension_of_flat_of_isVariety K sP sT p hp ep hep) d w).1
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sP s (dX : ℤ)).1 := by
+          (relativeDimension_of_flat_of_isVariety K sP sT p hp ep hep) d w).val
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sP s (dX : ℤ)).val := by
   classical
   let : LocallyOfFiniteType p := locallyOfFiniteType_of_isVariety_comp K sP sT p hp
   have : IsIntegral X := IsVariety.toIsIntegral (k := K) (f := sX)
@@ -371,12 +371,12 @@ theorem intersectProperly_flatPullback_closedImmersion [Flat (s ≫ p)] (dP dX e
     rw [hVset, topologicalKrullDim_range_eq, hdX]
   have hW'mem := (mem_cyclesOfDimension (fieldChowSituation K) sP (d + (ep : ℤ)) _).1
     (flatPullback (fieldChowSituation K) sP sT p hp ep
-      (relativeDimension_of_flat_of_isVariety K sP sT p hp ep hep) d w).2 W' hW'
+      (relativeDimension_of_flat_of_isVariety K sP sT p hp ep hep) d w).property W' hW'
   rw [flatPullback_apply] at hW'
   obtain ⟨hwt, -⟩ := mul_ne_zero_iff.1 hW'
   set t := p.base W'.isIrreducible.genericPoint with ht
   have htd : relativeDimension (fieldChowSituation K).dimensionFunction sT t = d :=
-    (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sT d w.1).1 w.2 t hwt
+    (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sT d w.val).1 w.property t hwt
   obtain ⟨d', rfl⟩ := exists_natCast_of_relativeDimension_eq K sT t d htd
   have hW'dim : topologicalKrullDim (W' : Set P) = ((d' + ep : ℕ) : WithBot ℕ∞) :=
     CycleFlatPullback.topologicalKrullDim_coe_eq K sP W' (d' + ep) (by rw [hW'mem]; push_cast; rfl)

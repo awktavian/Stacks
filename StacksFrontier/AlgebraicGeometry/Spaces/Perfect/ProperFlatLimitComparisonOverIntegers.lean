@@ -31,6 +31,10 @@ without it, and Stacks 0D3F itself: the canonical map induces an isomorphism fro
 * [Stacks Project, Tag 0CR4](https://stacks.math.columbia.edu/tag/0CR4)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 -- The derived categories here are those of the standard model
@@ -45,10 +49,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
@@ -72,7 +73,7 @@ theorem bijective_comp_single_limitComparison_baseRingTensorModule_of_isProper_u
     [HasLimit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f))] :
     letI : ∀ (C : Type (u + 1)) [Category.{u + 1} C] [Abelian C], HasDerivedCategory.{u + 1} C :=
       fun C _ _ => HasDerivedCategory.standard C
-    ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), qcohDerivedProp B S hS X E →
+    ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property), qcohDerivedProp B S hS X E →
       Function.Bijective
         (fun a : E ⟶ (DerivedCategory.singleFunctor _ 0).obj
             ((baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (limit Msys)) =>
@@ -98,18 +99,18 @@ theorem isIso_coherator_map_single_limitComparison_of_isProper_unconditional
     [HasProduct fun n : ℕ =>
       (baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (Msys.obj ⟨n⟩)]
     [HasLimit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f))]
-    {G N : Modules.{u, u} B S hS X.1 X.2} (φ : G ⟶ N)
+    {G N : Modules.{u, u} B S hS X.obj X.property} (φ : G ⟶ N)
     (α : G ≅ (baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (limit Msys))
     (β : limit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f)) ≅ N)
     (hφ : φ = α.hom ≫ limit.post Msys (baseRingTensorModule B S hS X (baseRingHomOfMap f)) ≫
       β.hom) :
     letI : ∀ (C : Type (u + 1)) [Category.{u + 1} C] [Abelian C], HasDerivedCategory.{u + 1} C :=
       fun C _ _ => HasDerivedCategory.standard C
-    letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS B.contains_terminal X.1 X.2
-      (qcqs_of_isFinitePresentation_schemeSpace B.contains_terminal f hT hfp).1
+    letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS B.contains_terminal X.obj
+      X.property (qcqs_of_isFinitePresentation_schemeSpace B.contains_terminal f hT hfp).1
       (qcqs_of_isFinitePresentation_schemeSpace B.contains_terminal f hT hfp).2
     IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ)) :=
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ)) :=
   isIso_coherator_map_single_limitComparison_of_isProper B.contains_terminal
     (perfectObjectsDescend_overIntegers B.contains_terminal) f hf hflat hfp hT Msys hsurj φ α β hφ
 
@@ -130,22 +131,22 @@ theorem isIso_homEquiv_single_limitComparison_baseRingTensorModule_of_isProper
     (hsurj : ∀ n : ℕ, Function.Surjective (Msys.map (homOfLE (Nat.le_succ n)).op)) :
     letI : ∀ (C : Type (u + 1)) [Category.{u + 1} C] [Abelian C], HasDerivedCategory.{u + 1} C :=
       fun C _ _ => HasDerivedCategory.standard C
-    letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS B.contains_terminal X.1 X.2
-      (qcqs_of_isFinitePresentation_schemeSpace B.contains_terminal f hT hfp).1
+    letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS B.contains_terminal X.obj
+      X.property (qcqs_of_isFinitePresentation_schemeSpace B.contains_terminal f hT hfp).1
       (qcqs_of_isFinitePresentation_schemeSpace B.contains_terminal f hT hfp).2
     IsIso ((Adjunction.ofIsLeftAdjoint (qcohDerivedProp B S hS X).ι).homEquiv
-      ⟨(DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj
+      ⟨(DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj
           ((baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (limit Msys)),
         qcohDerivedProp_singleFunctor_obj B S hS _
           (isQuasicoherentOnSite_baseRingTensorModule B S hS X _ _)⟩
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj
         (limit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f))))
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map
         (limit.post Msys (baseRingTensorModule B S hS X (baseRingHomOfMap f))))) :=
   let : ∀ (C : Type (u + 1)) [Category.{u + 1} C] [Abelian C], HasDerivedCategory.{u + 1} C :=
     fun C _ _ => HasDerivedCategory.standard C
-  let := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS B.contains_terminal X.1 X.2
-    (qcqs_of_isFinitePresentation_schemeSpace B.contains_terminal f hT hfp).1
+  let := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS B.contains_terminal X.obj
+    X.property (qcqs_of_isFinitePresentation_schemeSpace B.contains_terminal f hT hfp).1
     (qcqs_of_isFinitePresentation_schemeSpace B.contains_terminal f hT hfp).2
   have := isIso_coherator_map_single_limitComparison_of_isProper_unconditional f hf hflat hfp hT
     Msys hsurj (limit.post Msys (baseRingTensorModule B S hS X (baseRingHomOfMap f)))

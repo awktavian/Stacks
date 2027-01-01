@@ -41,7 +41,7 @@ theorem tensorRight_not_preserve_exactness :
   · simp only [Function.Exact, zsmul_eq_mul, Int.cast_ofNat, LinearMap.rTensor_zero, Set.mem_range,
       LinearMap.zero_apply, exists_const, not_forall]
     use 1 ⊗ₜ 1
-    simp only [LinearMap.rTensor_tmul, Module.End.mul_apply, LinearMap.id_coe, id_eq,
+    simp only [LinearMap.rTensor_tmul, mul_apply_eq_comp, LinearMap.id_coe, id_eq,
       Module.End.ofNat_apply, nsmul_eq_mul, Nat.cast_ofNat, mul_one]
     rw [← Algebra.TensorProduct.one_def]
     simp only [zero_ne_one, iff_false, ne_eq, not_not]

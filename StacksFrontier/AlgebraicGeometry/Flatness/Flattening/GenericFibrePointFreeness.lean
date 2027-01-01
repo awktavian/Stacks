@@ -78,7 +78,7 @@ theorem isGenericPoint_univ_subtype_iff {Z : Type*} [TopologicalSpace Z] {A : Se
     IsGenericPoint a (Set.univ : Set ↥A) ↔ A ⊆ closure {(a : Z)} := by
   rw [IsGenericPoint, Topology.IsEmbedding.subtypeVal.closure_eq_preimage_closure_image,
     Set.image_singleton, Set.eq_univ_iff_forall]
-  exact ⟨fun h z hz ↦ h ⟨z, hz⟩, fun h b ↦ h b.2⟩
+  exact ⟨fun h z hz ↦ h ⟨z, hz⟩, fun h b ↦ h b.property⟩
 
 /-- A point generic for a subspace is generic for the preimage of that subspace under an
 embedding. -/
@@ -95,7 +95,7 @@ theorem isGenericPoint_univ_preimage_of_isEmbedding {Y Z : Type*} [TopologicalSp
 theorem isGenericPoint_asFiber {X S : Scheme.{u}} (f : X ⟶ S) (s : S) (ξ : f.fiber s)
     (hξ : IsGenericPoint ξ (Set.univ : Set (f.fiber s))) :
     IsGenericPoint (f.asFiber (f.fiberι s ξ)) (Set.univ : Set (f.fiber (f (f.fiberι s ξ)))) := by
-  have hbase : f (f.fiberι s ξ) = s := by simpa using (f.fiberHomeo s ξ).2
+  have hbase : f (f.fiberι s ξ) = s := by simpa using (f.fiberHomeo s ξ).property
   have hsets : f ⁻¹' {s} = f ⁻¹' {f (f.fiberι s ξ)} := by rw [hbase]
   let e : f.fiber s ≃ₜ f.fiber (f (f.fiberι s ξ)) :=
     (f.fiberHomeo s).trans <|

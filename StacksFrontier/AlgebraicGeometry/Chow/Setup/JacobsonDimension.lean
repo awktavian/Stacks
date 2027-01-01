@@ -95,14 +95,14 @@ one. An intermediate point of a specialization between two points of that upper 
 the upper set, the specialization order being transitive. -/
 private def dimensionFunctionIci {Z : Scheme.{u}} (d : DimensionFunction Z) (z : Z) :
     DimensionFunction (Set.Ici z) where
-  toFun x := d x.1
+  toFun x := d x.val
   strictAnti_specializes := fun _ _ hxy hne =>
     d.strictAnti_specializes ((subtype_specializes_iff _ _).mp hxy)
       fun heq => hne (Subtype.ext heq)
   step_immediate := fun _ y hxy => by
     refine d.step_immediate ⟨(subtype_specializes_iff _ _).mp hxy.1,
       fun heq => hxy.2.1 (Subtype.ext heq), fun w hxw hwy => ?_⟩
-    rcases hxy.2.2 (⟨w, y.2.trans (show (y : Z) ≤ w from hwy)⟩ : Set.Ici z)
+    rcases hxy.2.2 (⟨w, y.property.trans (show (y : Z) ≤ w from hwy)⟩ : Set.Ici z)
         ((subtype_specializes_iff _ _).mpr hxw)
         ((subtype_specializes_iff _ _).mpr hwy) with hw | hw
     · exact .inl (congrArg Subtype.val hw)

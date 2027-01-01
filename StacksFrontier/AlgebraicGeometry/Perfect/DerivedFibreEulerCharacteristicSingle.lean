@@ -115,7 +115,7 @@ theorem chiDerivedFibre_singleFunctor_eq_of_restrict (W : Scheme.{u}) (M : W.Mod
     by_cases hi : i = 0
     · subst hi
       simp only [rk, ite_true]
-      exact SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+      exact SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
         ((RingedSpace.restrictModules W.toRingedSpace U).mapIso
           (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 M)).symm hr
     · simp only [rk, ite_eq_right hi]

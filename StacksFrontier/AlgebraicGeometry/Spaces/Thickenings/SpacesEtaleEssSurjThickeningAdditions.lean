@@ -66,8 +66,8 @@ theorem existsUnique_hom_presheaf_of_isNthOrderThickening {n : ℕ}
     (hT : IsNthOrderThickening B S hS n Y (Subfunctor.range f.hom))
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1) (hw : FormallyEtale w)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj) (hw : FormallyEtale w)
     (d : H ⟶ G) (hd : d ≫ w = π ≫ v) :
     ∃! α : F ⟶ G, π ≫ α = d ∧ α ≫ w = v := by
   have hinv : inv (Subfunctor.toRange f.hom) ≫ f.hom = (Subfunctor.range f.hom).ι :=
@@ -75,7 +75,7 @@ theorem existsUnique_hom_presheaf_of_isNthOrderThickening {n : ℕ}
       rw [IsIso.hom_inv_id_assoc]
       exact (Subfunctor.toRange_ι f.hom).symm)
   have hiso : IsPullback (inv (Subfunctor.toRange f.hom)) (Subfunctor.range f.hom).ι f.hom
-      (𝟙 Y.1) :=
+      (𝟙 Y.obj) :=
     IsPullback.of_horiz_isIso ⟨by rwa [Category.comp_id]⟩
   have hpaste := (Subfunctor.isPullback_preimage v (Subfunctor.range f.hom)).paste_horiz hiso
   rw [Category.comp_id] at hpaste
@@ -108,8 +108,8 @@ theorem hom_ext_presheaf_of_isNthOrderThickening {n : ℕ}
     (hT : IsNthOrderThickening B S hS n Y (Subfunctor.range f.hom))
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1) (hw : FormallyEtale w) (α β : F ⟶ G)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj) (hw : FormallyEtale w) (α β : F ⟶ G)
     (hα : α ≫ w = v) (hβ : β ≫ w = v) (h : π ≫ α = π ≫ β) : α = β := by
   obtain ⟨α₀, -, huniq⟩ := existsUnique_hom_presheaf_of_isNthOrderThickening B S hS f hT hF hG
     hpb w hw (π ≫ α) (by rw [Category.assoc, hα])

@@ -74,18 +74,19 @@ inverse equivalence loses nothing. -/
 theorem bijective_modelGlobalFunctionsHom (X : AlgebraicSpaces B S hS) :
     Function.Bijective (modelGlobalFunctionsHom B S hS X) := by
   let e := smallEtaleModelEquiv B S hS X
-  let P := (ringSheafOfSite (structureSheaf B S hS X.1 X.2)).obj
-  have key : ∀ {a b c : (SmallEtale B S hS X.1)ᵒᵖ} (g₁ : a ⟶ b) (g₂ : b ⟶ c) (x : P.obj a),
+  let P := (ringSheafOfSite (structureSheaf B S hS X.obj X.property)).obj
+  have key : ∀ {a b c : (SmallEtale B S hS X.obj)ᵒᵖ} (g₁ : a ⟶ b) (g₂ : b ⟶ c) (x : P.obj a),
       (P.map g₂).hom ((P.map g₁).hom x) = (P.map (g₁ ≫ g₂)).hom x := fun g₁ g₂ x => by
     rw [P.map_comp]; rfl
-  let t' : modelGlobalFunctions B S hS X → ∀ U : (SmallEtale B S hS X.1)ᵒᵖ,
+  let t' : modelGlobalFunctions B S hS X → ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ,
       P.obj (op (e.inverse.obj (e.functor.obj U.unop))) :=
-    fun t U => t.1 (op (e.functor.obj U.unop))
-  have ht' : ∀ (t : modelGlobalFunctions B S hS X) {V W : SmallModel.{u} (SmallEtale B S hS X.1)}
-      (g : W ⟶ V), (P.map (e.inverse.map g).op).hom (t.1 (op V)) = t.1 (op W) :=
-    fun t _ _ g => t.2 g.op
+    fun t U => t.val (op (e.functor.obj U.unop))
+  have ht' : ∀ (t : modelGlobalFunctions B S hS X) {V W : SmallModel.{u} (SmallEtale B S hS X.obj)}
+      (g : W ⟶ V), (P.map (e.inverse.map g).op).hom (t.val (op V)) = t.val (op W) :=
+    fun t _ _ g => t.property g.op
   -- the inverse map
-  let ψ : modelGlobalFunctions B S hS X → GlobalFunctionRing (structureSheaf B S hS X.1 X.2) :=
+  let ψ : modelGlobalFunctions B S hS X → GlobalFunctionRing (structureSheaf B S hS X.obj
+      X.property) :=
     fun t => ⟨fun U => (P.map (e.unit.app U.unop).op).hom (t' t U), fun {U V} f => by
         have hn : (e.unit.app U.unop).op ≫ f = (e.inverse.map (e.functor.map f.unop)).op ≫
             (e.unit.app V.unop).op :=
@@ -96,20 +97,20 @@ theorem bijective_modelGlobalFunctionsHom (X : AlgebraicSpaces B S hS) :
             (ht' t (e.functor.map f.unop)))))⟩
   refine Function.bijective_iff_has_inverse.2 ⟨ψ, fun s => ?_, fun t => ?_⟩
   · refine Subtype.ext (funext fun U => ?_)
-    exact s.2 (e.unit.app U.unop).op
+    exact s.property (e.unit.app U.unop).op
   · refine Subtype.ext (funext fun V => ?_)
     have h1 : (e.inverse.map (e.counit.app V.unop)).op ≫ (e.unit.app (e.inverse.obj V.unop)).op =
         𝟙 _ := op_comp.symm.trans ((congrArg Quiver.Hom.op (e.unit_inverse_comp V.unop)).trans
           op_id)
     exact (congrArg (fun x => (P.map (e.unit.app (e.inverse.obj V.unop)).op).hom x)
       (ht' t (e.counit.app V.unop)).symm).trans ((key _ _ _).trans
-        ((congrArg (fun k => (P.map k).hom (t.1 V)) h1).trans
-          (ConcreteCategory.congr_hom (P.map_id _) (t.1 V))))
+        ((congrArg (fun k => (P.map k).hom (t.val V)) h1).trans
+          (ConcreteCategory.congr_hom (P.map_id _) (t.val V))))
 
 variable (T : BigFppfOver B S hS)
 
 /-- The morphism of étale charts of `h_T` from a chart to the identity chart. -/
-def schemeSpaceChartToSelfChart (U : SmallEtale B S hS (schemeSpace T).1) :
+def schemeSpaceChartToSelfChart (U : SmallEtale B S hS (schemeSpace T).obj) :
     U ⟶ selfChart B S hS T :=
   ObjectProperty.homMk (CostructuredArrow.homMk (chartToBaseOfMap (𝟙 (schemeSpace T)) U)
     ((yoneda_map_chartToBaseOfMap _ U).trans (Category.comp_id _)))
@@ -120,15 +121,15 @@ identity chart, to which every chart maps. -/
 theorem bijective_globalFunctionsOfMap_id :
     Function.Bijective (globalFunctionsOfMap (𝟙 (schemeSpace T))) := by
   refine Function.bijective_iff_has_inverse.2
-    ⟨fun s => s.1 (op (selfChart B S hS T)), fun r => ?_, fun s => ?_⟩
-  · show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+    ⟨fun s => s.val (op (selfChart B S hS T)), fun r => ?_, fun s => ?_⟩
+  · change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
       (chartToBaseOfMap (𝟙 (schemeSpace T)) (selfChart B S hS T))).op).hom r = r
     rw [chartToBase_id_selfChart]
     have h : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (𝟙 T)).op = 𝟙 _ := by
       rw [CategoryTheory.Functor.map_id, op_id, CategoryTheory.Functor.map_id]
     exact ConcreteCategory.congr_hom h r
   · refine Subtype.ext (funext fun U => ?_)
-    exact s.2 (schemeSpaceChartToSelfChart T U.unop).op
+    exact s.property (schemeSpaceChartToSelfChart T U.unop).op
 
 /-- **On an affine object `T` of the site, a morphism of quasi-coherent modules on `h_T` which is
 bijective on the sections over the identity chart is an isomorphism**: every affine chart maps to
@@ -136,10 +137,11 @@ the identity chart, so the morphism is bijective over every affine chart
 (`AlgebraicGeometry.Space.bijective_val_app_of_bijective_of_cartesian`), hence an isomorphism
 (`AlgebraicGeometry.Space.isIso_of_bijective_app_of_isAffineChart`). -/
 theorem isIso_of_bijective_app_selfChart (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    {G₁ G₂ : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2}
+    {G₁ G₂ : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property}
     (hG₁ : G₁.IsQuasicoherentOnSite) (hG₂ : G₂.IsQuasicoherentOnSite) (φ : G₁ ⟶ G₂)
     (h : Function.Bijective (φ.val.app (op (selfChart B S hS T)))) : IsIso φ :=
-  SmallEtale.isIso_of_bijective_app_of_isAffineChart B S hS (schemeSpace T).1 (schemeSpace T).2 φ
+  SmallEtale.isIso_of_bijective_app_of_isAffineChart B S hS (schemeSpace T).obj (schemeSpace
+      T).property φ
     fun Z hZ => bijective_val_app_of_bijective_of_cartesian B S hS _ _ φ
       (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS _ _ G₁ hG₁)
       (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS _ _ G₂ hG₂)
@@ -191,7 +193,7 @@ def baseRingTensorModuleFullyFaithfulOfIso {A : Type u} [CommRing A]
 /-- **`M ⟶ Γ(X, 𝒪_X ⊗_R M)` is an isomorphism on an affine algebraic space for a bijective
 base-ring datum.** -/
 theorem isIso_baseRingTensorModuleAdjunction_unit_of_isAffineSpace
-    (hX : IsAffineSpace B S hS X.1) (φ : R →+* modelGlobalFunctions B S hS X)
+    (hX : IsAffineSpace B S hS X.obj) (φ : R →+* modelGlobalFunctions B S hS X)
     (hφ : Function.Bijective φ) :
     IsIso (baseRingTensorModuleAdjunction B S hS X φ).unit := by
   obtain ⟨T, hT, ⟨eT⟩⟩ := hX
@@ -229,18 +231,19 @@ the sections over `U`**: global sections read on the model are the morphisms out
 are the sections over a terminal chart, naturally. -/
 theorem bijective_app_of_bijective_baseRingGlobalSectionsModule_map {X : AlgebraicSpaces B S hS}
     {R : Type u} [CommRing R] (φ : R →+* modelGlobalFunctions B S hS X)
-    {U : SmallEtale B S hS X.1} (hU : IsTerminal U) {F₁ F₂ : Modules.{u, u} B S hS X.1 X.2}
+    {U : SmallEtale B S hS X.obj} (hU : IsTerminal
+        U) {F₁ F₂ : Modules.{u, u} B S hS X.obj X.property}
     (c : F₁ ⟶ F₂) (h : Function.Bijective ((baseRingGlobalSectionsModule B S hS X φ).map c)) :
     Function.Bijective (c.val.app (op U)) := by
-  let e : ∀ F : Modules.{u, u} B S hS X.1 X.2,
+  let e : ∀ F : Modules.{u, u} B S hS X.obj X.property,
       (baseRingGlobalSectionsModule B S hS X φ).obj F ≃ F.val.obj (op U) := fun F =>
     (modelSectionsHomEquiv B S hS X φ F).trans ((SheafOfModules.unitHomEquiv F).trans
       (Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal F hU))
   have he : ∀ x, e F₂ ((baseRingGlobalSectionsModule B S hS X φ).map c x) =
       c.val.app (op U) (e F₁ x) := fun x => by
-    show (modelSectionsHomEquiv B S hS X φ F₂
+    change (modelSectionsHomEquiv B S hS X φ F₂
         ((baseRingGlobalSectionsModule B S hS X φ).map c x)).val.app (op U)
-          (1 : chartRing B S hS X.1 X.2 U) = _
+          (1 : chartRing B S hS X.obj X.property U) = _
     rw [modelSectionsHomEquiv_naturality]
     rfl
   have hc : ⇑(c.val.app (op U)) = e F₂ ∘ (baseRingGlobalSectionsModule B S hS X φ).map c ∘

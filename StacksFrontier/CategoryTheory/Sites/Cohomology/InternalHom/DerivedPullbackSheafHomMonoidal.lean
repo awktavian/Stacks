@@ -81,7 +81,7 @@ end AlgebraicGeometry.RingedSite
 
 namespace AlgebraicGeometry.RingedToposSiteHom
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -127,6 +127,7 @@ private lemma app_app_comp_uncurry_map_assoc {C : Type*} [Category C] [MonoidalC
       (a ⊗ₘ b) ≫ (τ.app A').app B' ≫ t := by
   rw [← Category.assoc, app_app_comp_uncurry_map, Category.assoc]
 
+omit [PreservesFiniteLimits h.pullbackTopos] in
 /-- The comparison of Stacks 07A4 at a pair of models: its inverse followed by the first half of
 the five-step chain is the second half. -/
 theorem derivedPullbackTensorIso_inv_app_comp_modelLeft
@@ -145,6 +146,12 @@ theorem derivedPullbackTensorIso_inv_app_comp_modelLeft
     derivedPullbackTensorModelIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]
 
+omit [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
+    HomologicalComplex.HasMapBifunctor A B (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+      (ComplexShape.up ℤ)] [PreservesFiniteLimits h.pullbackTopos]
+  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)),
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive] in
 /-- (r2) The first half of the five-step chain of Stacks 07A4 through the monoidal tensor
 product. -/
 theorem map_monoidalTensorCanonicalIso_inv_comp_pullbackComparisonQ
@@ -177,6 +184,7 @@ theorem map_monoidalTensorCanonicalIso_inv_comp_pullbackComparisonQ
   rw [← Functor.map_comp_assoc, e']
   rfl
 
+omit [PreservesFiniteLimits h.pullbackTopos] in
 /-- (r3) Through the monoidal tensor product, the second half of the five-step chain of
 Stacks 07A4. -/
 theorem monoidalTensorCanonicalIso_hom_comp_modelRight
@@ -202,6 +210,10 @@ theorem monoidalTensorCanonicalIso_hom_comp_modelRight
   let := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O
   exact app_app_comp_uncurry_map_assoc _ _ _ _
 
+omit [(pullbackOnHomotopy h).HasLeftDerivedFunctor
+    (HomotopyCategory.quasiIso
+      (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) (ComplexShape.up ℤ))]
+  [PreservesFiniteLimits h.pullbackTopos] in
 /-- (r4) The X-side reading: the canonical K-flat comparison is the monoidal comparison, and the
 total comparison of Stacks 07A4 is the inverse tensorator of `f^*` applied termwise. -/
 theorem monoidalTensorCanonicalIso_hom_comp_comparison_pullback
@@ -246,46 +258,30 @@ private lemma r1_assemble {C D : Type*} [Category C] [Category D] (P : C ⥤ D)
     cX ≫ I ≫ P.map cY = mX ≫ Dinv ≫ P.map mY := by
   rw [hI, ← hX, ← hY, Functor.map_comp]; simp only [Category.assoc]
 
-/-- `RingedSite.tensorComparison_comp_derivedTensorObjIso` at the ringed site of a ringed topos,
-with the monoidal tensor product spelled at the structure sheaf of the topos. -/
-private theorem tensorComparison_comp_derivedTensorObjIso_toRingedSite
-    (A B : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
-    ((RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite X)).hom.app A).app B ≫
-      (RingedSite.derivedTensorObjIso (RingedTopos.toRingedSite X) A B).hom =
-    ((Stacks.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso X.O).hom.app A).app B :=
-  RingedSite.tensorComparison_comp_derivedTensorObjIso (RingedTopos.toRingedSite X) A B
-
-/-- `RingedSite.derivedTensorObjIso_inv_comp_tensorComparison_inv` at the ringed site of a ringed
-topos, with the monoidal tensor product spelled at the structure sheaf of the topos. -/
-private theorem derivedTensorObjIso_inv_comp_tensorComparison_inv_toRingedSite
-    (A B : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
-    (RingedSite.derivedTensorObjIso (RingedTopos.toRingedSite Y) A B).inv ≫
-      ((RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite Y)).inv.app A).app B =
-    ((Stacks.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso Y.O).inv.app A).app B :=
-  RingedSite.derivedTensorObjIso_inv_comp_tensorComparison_inv (RingedTopos.toRingedSite Y) A B
-
+omit [PreservesFiniteLimits h.pullbackTopos] in
 /-- `derivedPullbackTensorIsoInternal_inv_app` with the inverse of Stacks 07A4 applied at the
 pair. -/
 private theorem derivedPullbackTensorIsoInternal_inv_app_eq
     (A B : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
     (derivedPullbackTensorIsoInternal h hmos).inv.app (A, B) =
-      (RingedSite.derivedTensorObjIso (RingedTopos.toRingedSite X)
+      (RingedSite.derivedTensorObjIso X
           ((derivedPullback h).obj A) ((derivedPullback h).obj B)).hom ≫
         (Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso h hmos).inv.app (A, B) ≫
           (derivedPullback h).map
-            (RingedSite.derivedTensorObjIso (RingedTopos.toRingedSite Y) A B).inv := by
+            (RingedSite.derivedTensorObjIso Y A B).inv := by
   rw [derivedPullbackTensorIsoInternal_inv_app, Iso.app_inv]
 
+omit [PreservesFiniteLimits h.pullbackTopos] in
 /-- (r1) The comparison of Stacks 07A4 read at the derived tensor products of Stacks 08J8,
 conjugated by the tensor comparisons of Stacks 0FPT, is the comparison of Stacks 07A4 conjugated
 by the comparisons of the monoidal tensor product with the canonical derived tensor product. -/
 theorem tensorComparison_derivedPullbackTensorIsoInternal_inv_app
     (A B : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
-    ((RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite X)).hom.app
+    ((RingedSite.derivedMonoidalTensorComparison X).hom.app
           ((derivedPullback h).obj A)).app ((derivedPullback h).obj B) ≫
       (derivedPullbackTensorIsoInternal h hmos).inv.app (A, B) ≫
       (derivedPullback h).map
-        (((RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite Y)).inv.app
+        (((RingedSite.derivedMonoidalTensorComparison Y).inv.app
           A).app B) =
     (((Stacks.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso X.O).hom.app
         ((derivedPullback h).obj A)).app ((derivedPullback h).obj B)) ≫
@@ -295,18 +291,16 @@ theorem tensorComparison_derivedPullbackTensorIsoInternal_inv_app
           A).app B) :=
   r1_assemble (derivedPullback h) _ _ _ _ _ _ _ _
     (derivedPullbackTensorIsoInternal_inv_app_eq h hmos A B)
-    (tensorComparison_comp_derivedTensorObjIso_toRingedSite ((derivedPullback h).obj A)
+    (RingedSite.tensorComparison_comp_derivedTensorObjIso X ((derivedPullback h).obj A)
       ((derivedPullback h).obj B))
-    (derivedTensorObjIso_inv_comp_tensorComparison_inv_toRingedSite A B)
+    (RingedSite.derivedTensorObjIso_inv_comp_tensorComparison_inv Y A B)
 
 /-- The left side of the crux on models: the transported tensorator, followed by the comparison
 of `Lf^*(QK ⊗ QL)` with `Q(f^*(K ⊗ L))`. -/
 theorem transportedμ_comp_model
     (K L : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (hK : CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) K)
-    (hL : CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) L)
-    (hflatK : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (K.X i))
-    (hflatL : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (L.X i)) :
+    (hL : CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) L) :
     letI := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Y.O
     letI := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O
     letI := pullbackToposMapDerivedMonoidal h hmos hF
@@ -367,13 +361,13 @@ theorem transportedμ_eq_derivedPullbackTensorIsoInternal_inv_app_model
       Functor.LaxMonoidal.μ (pullbackToposMapDerived h) (DerivedCategory.Q.obj K)
         (DerivedCategory.Q.obj L) ≫
       (derivedPullbackIsoMapDerived h).inv.app (DerivedCategory.Q.obj K ⊗ DerivedCategory.Q.obj L) =
-    ((RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite X)).hom.app
+    ((RingedSite.derivedMonoidalTensorComparison X).hom.app
           ((derivedPullback h).obj (DerivedCategory.Q.obj K))).app
         ((derivedPullback h).obj (DerivedCategory.Q.obj L)) ≫
       (derivedPullbackTensorIsoInternal h hmos).inv.app
         (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L) ≫
       (derivedPullback h).map
-        (((RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite Y)).inv.app
+        (((RingedSite.derivedMonoidalTensorComparison Y).inv.app
           (DerivedCategory.Q.obj K)).app (DerivedCategory.Q.obj L)) := by
   let := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Y.O
   let := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O
@@ -386,13 +380,14 @@ theorem transportedμ_eq_derivedPullbackTensorIsoInternal_inv_app_model
           (Stacks.SheafOfModules.DerivedMonoidal.exists_kFlat_resolution Y.O) hK hL).hom ≫
         pullbackComparisonQ h (K ⊗ L))]
   exact crux_assemble _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    (transportedμ_comp_model h hmos hF K L hK hL hflatK hflatL)
+    (transportedμ_comp_model h hmos hF K L hK hL)
     (tensorComparison_derivedPullbackTensorIsoInternal_inv_app h hmos _ _)
     (map_monoidalTensorCanonicalIso_inv_comp_pullbackComparisonQ h hmos K L hK hL hflatK hflatL)
     (derivedPullbackTensorIso_inv_app_comp_modelLeft h hmos K L hK hL hflatK hflatL)
     (monoidalTensorCanonicalIso_hom_comp_modelRight h hmos K L hK hL hflatK hflatL)
     (monoidalTensorCanonicalIso_hom_comp_comparison_pullback h hmos hF K L hK hL hflatK hflatL)
 
+omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **Natural transformations on pairs of objects of `D(O')` are determined on pairs of K-flat
 complexes with flat terms**: every object of `D(O')` is isomorphic to the image of such a
 complex. -/
@@ -431,14 +426,14 @@ private lemma transportedμ_natTrans_eq :
     letI := pullbackToposMapDerivedMonoidal h hmos hF
     letI : (derivedPullback h).Monoidal :=
       Functor.Monoidal.transport (derivedPullbackIsoMapDerived h).symm
-    (RingedSite.monoidalTensorIso (X := RingedTopos.toRingedSite Y)
-        (Y := RingedTopos.toRingedSite X) (derivedPullback h)).inv =
+    (RingedSite.monoidalTensorIso (X := Y)
+        (Y := X) (derivedPullback h)).inv =
       Functor.whiskerLeft ((derivedPullback h).prod (derivedPullback h))
           (Functor.uncurry.map
-            (RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite X)).hom) ≫
+            (RingedSite.derivedMonoidalTensorComparison X).hom) ≫
         (derivedPullbackTensorIsoInternal h hmos).inv ≫
           Functor.whiskerRight (Functor.uncurry.map
-            (RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite Y)).inv)
+            (RingedSite.derivedMonoidalTensorComparison Y).inv)
             (derivedPullback h) := by
   let := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Y.O
   let := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O
@@ -461,8 +456,8 @@ theorem isIso_derivedPullbackSheafHomMap_iff_isIso_homComparisonMonoidal
     letI := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O
     letI := pullbackToposMapDerivedMonoidal h hmos hF
     IsIso (derivedPullbackSheafHomMap h hmos E F) ↔
-      IsIso (RingedSite.homComparisonMonoidal (X := RingedTopos.toRingedSite Y)
-        (Y := RingedTopos.toRingedSite X) (pullbackToposMapDerived h) E F) := by
+      IsIso (RingedSite.homComparisonMonoidal (X := Y)
+        (Y := X) (pullbackToposMapDerived h) E F) := by
   let := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Y.O
   let := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O
   let := pullbackToposMapDerivedMonoidal h hmos hF
@@ -472,22 +467,22 @@ theorem isIso_derivedPullbackSheafHomMap_iff_isIso_homComparisonMonoidal
     Functor.Monoidal.natTransIsMonoidal_of_transport _
   have hnat := transportedμ_natTrans_eq h hmos hF
   have h1 : derivedPullbackSheafHomMap h hmos E F =
-      RingedSite.homComparisonMonoidal (X := RingedTopos.toRingedSite Y)
-        (Y := RingedTopos.toRingedSite X) (derivedPullback h) E F := by
+      RingedSite.homComparisonMonoidal (X := Y)
+        (Y := X) (derivedPullback h) E F := by
     rw [derivedPullbackSheafHomMap_eq_homComparison, RingedSite.homComparisonMonoidal]
     refine (Stacks.Cohomology.DerivedInternalHomPullback.Transpose.homComparison_changeOfTensor
       _ _ _ _ _ _ _ _ _ (Functor.uncurry.mapIso
-        (RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite Y)).symm)
+        (RingedSite.derivedMonoidalTensorComparison Y).symm)
       (Functor.uncurry.mapIso
-        (RingedSite.derivedMonoidalTensorComparison (RingedTopos.toRingedSite X)).symm)
+        (RingedSite.derivedMonoidalTensorComparison X).symm)
       (fun A B C g => ?_) (fun A B C g => ?_) (fun A B => ?_) E F).symm
     · exact RingedSite.monoidalCurryEquiv_apply _ A B C g
     · exact RingedSite.monoidalCurryEquiv_apply _ A B C g
     · exact congr_app hnat (A, B)
-  have h2 := RingedSite.homComparisonMonoidal_congr (X := RingedTopos.toRingedSite Y)
-    (Y := RingedTopos.toRingedSite X) (derivedPullbackIsoMapDerived h).symm E F
-  rw [h1, show RingedSite.homComparisonMonoidal (X := RingedTopos.toRingedSite Y)
-      (Y := RingedTopos.toRingedSite X) (derivedPullback h) E F = _ from h2]
+  have h2 := RingedSite.homComparisonMonoidal_congr (X := Y)
+    (Y := X) (derivedPullbackIsoMapDerived h).symm E F
+  rw [h1, show RingedSite.homComparisonMonoidal (X := Y)
+      (Y := X) (derivedPullback h) E F = _ from h2]
   simp only [isIso_comp_left_iff, isIso_comp_right_iff]
 
 end AlgebraicGeometry.RingedToposSiteHom

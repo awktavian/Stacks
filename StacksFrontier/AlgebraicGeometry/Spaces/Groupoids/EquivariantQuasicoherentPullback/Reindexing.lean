@@ -156,7 +156,7 @@ variable {𝒞 : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 𝒞.Contains S}
 /-- Reindexing the canonical identification of two inverse images along a further morphism is
 again such an identification. -/
 theorem modulePullbackReindex_pullbackTransport {U V W : AlgebraicSpaces 𝒞 S hS}
-    (w : W ⟶ V) {c d : V ⟶ U} (hcd : c = d) (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (w : W ⟶ V) {c d : V ⟶ U} (hcd : c = d) (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (e : w ≫ c = w ≫ d) :
     modulePullbackReindex w (pullbackTransport F hcd) = pullbackTransport F e := by
   rw [pullbackTransport_eq_eqToHom, pullbackTransport_eq_eqToHom]
@@ -165,7 +165,7 @@ theorem modulePullbackReindex_pullbackTransport {U V W : AlgebraicSpaces 𝒞 S 
 /-- Flattening the canonical identification of two inverse images of an inverse image is again
 such an identification. -/
 theorem modulePullbackFlatten_pullbackTransport {U U' V' : AlgebraicSpaces 𝒞 S hS}
-    (g : U' ⟶ U) {c d : V' ⟶ U'} (hcd : c = d) (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (g : U' ⟶ U) {c d : V' ⟶ U'} (hcd : c = d) (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (e : c ≫ g = d ≫ g) :
     modulePullbackFlatten g
         (pullbackTransport ((modulePullback 𝒞 S hS g).obj F) hcd) = pullbackTransport F e := by
@@ -174,7 +174,7 @@ theorem modulePullbackFlatten_pullbackTransport {U U' V' : AlgebraicSpaces 𝒞 
 
 /-- Two canonical identifications of inverse images compose to a third. -/
 theorem pullbackTransport_comp {T X : AlgebraicSpaces 𝒞 S hS}
-    (F : Modules.{u, u} 𝒞 S hS X.1 X.2) {f g h : T ⟶ X} (h₁ : f = g) (h₂ : g = h)
+    (F : Modules.{u, u} 𝒞 S hS X.obj X.property) {f g h : T ⟶ X} (h₁ : f = g) (h₂ : g = h)
     (h₃ : f = h) :
     pullbackTransport F h₁ ≫ pullbackTransport F h₂ = pullbackTransport F h₃ :=
   calc pullbackTransport F h₁ ≫ pullbackTransport F h₂
@@ -187,7 +187,7 @@ theorem pullbackTransport_comp {T X : AlgebraicSpaces 𝒞 S hS}
 
 /-- Flattening a fivefold composite. -/
 theorem modulePullbackFlatten_comp₅ {U U' V' : AlgebraicSpaces 𝒞 S hS} (g : U' ⟶ U)
-    {a₁ a₂ a₃ a₄ a₅ a₆ : V' ⟶ U'} (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    {a₁ a₂ a₃ a₄ a₅ a₆ : V' ⟶ U'} (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α₁ : (modulePullback 𝒞 S hS a₁).obj ((modulePullback 𝒞 S hS g).obj F) ⟶
       (modulePullback 𝒞 S hS a₂).obj ((modulePullback 𝒞 S hS g).obj F))
     (α₂ : (modulePullback 𝒞 S hS a₂).obj ((modulePullback 𝒞 S hS g).obj F) ⟶
@@ -224,7 +224,7 @@ theorem modulePullbackFlatten_comp₅ {U U' V' : AlgebraicSpaces 𝒞 S hS} (g :
 
 /-- Reindexing a transition morphism is natural in the module. -/
 theorem modulePullbackReindex_naturality {U V W : AlgebraicSpaces 𝒞 S hS} (f : W ⟶ V)
-    {a b : V ⟶ U} {M N : Modules.{u, u} 𝒞 S hS U.1 U.2}
+    {a b : V ⟶ U} {M N : Modules.{u, u} 𝒞 S hS U.obj U.property}
     {α : (modulePullback 𝒞 S hS a).obj M ⟶ (modulePullback 𝒞 S hS b).obj M}
     {β : (modulePullback 𝒞 S hS a).obj N ⟶ (modulePullback 𝒞 S hS b).obj N}
     (φ : M ⟶ N)
@@ -233,7 +233,7 @@ theorem modulePullbackReindex_naturality {U V W : AlgebraicSpaces 𝒞 S hS} (f 
       modulePullbackReindex f α ≫ (modulePullback 𝒞 S hS (f ≫ b)).map φ := by
   simp only [modulePullbackReindex, Category.assoc]
   rw [NatTrans.naturality_assoc]
-  show _ ≫ (modulePullback 𝒞 S hS f).map ((modulePullback 𝒞 S hS a).map φ) ≫ _ = _
+  change _ ≫ (modulePullback 𝒞 S hS f).map ((modulePullback 𝒞 S hS a).map φ) ≫ _ = _
   rw [← Functor.map_comp_assoc, ← hφ, Functor.map_comp]
   simp only [Category.assoc]
   rw [← (modulePullbackCompIso 𝒞 S hS f b).hom.naturality φ]
@@ -246,7 +246,7 @@ what makes this usable: a statement that mentions `w ≫ m` inside
 `w ≫ m ≫ a` with `(w ≫ m) ≫ a` underneath the inverse image, which does not terminate. -/
 theorem modulePullbackReindex_comp' (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS)
     {U V W W' : AlgebraicSpaces 𝒞 S hS} (w : W' ⟶ W) (m : W ⟶ V) (n : W' ⟶ V)
-    (hn : w ≫ m = n) {a b : V ⟶ U} {M : Modules.{u, u} 𝒞 S hS U.1 U.2}
+    (hn : w ≫ m = n) {a b : V ⟶ U} {M : Modules.{u, u} 𝒞 S hS U.obj U.property}
     (α : (modulePullback 𝒞 S hS a).obj M ⟶ (modulePullback 𝒞 S hS b).obj M)
     (e₁ : w ≫ m ≫ a = n ≫ a) (e₂ : n ≫ b = w ≫ m ≫ b) :
     modulePullbackReindex w (modulePullbackReindex m α) =
@@ -260,7 +260,7 @@ theorem modulePullbackReindex_comp' (hassoc : ModulePullbackCompIsoAssoc 𝒞 S 
 reindexed pieces. -/
 private theorem modulePullbackReindex_transport_comp
     {U V V' W : AlgebraicSpaces 𝒞 S hS} {c d : V' ⟶ U} {a b : V ⟶ U} (m : V' ⟶ V)
-    (ha : c = m ≫ a) (hb : m ≫ b = d) (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (ha : c = m ≫ a) (hb : m ≫ b = d) (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F) (w : W ⟶ V')
     (e₁ : w ≫ c = w ≫ m ≫ a) (e₂ : w ≫ m ≫ b = w ≫ d) :
     modulePullbackReindex w (pullbackTransport F ha ≫
@@ -278,7 +278,7 @@ separate morphism `n` together with an equation identifying it. -/
 private theorem pullbackTransport_reindex_reindex_transport
     (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS)
     {U V V' W : AlgebraicSpaces 𝒞 S hS} {c d : V' ⟶ U} {a b : V ⟶ U} (m : V' ⟶ V)
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
     (w : W ⟶ V') (n : W ⟶ V) (hn : w ≫ m = n)
     (e₁ : w ≫ c = w ≫ m ≫ a) (e₂ : w ≫ m ≫ b = w ≫ d)
@@ -305,7 +305,7 @@ theorem modulePullbackFlatten_modulePullbackReindex_conjugate
     {U U' V V' W : AlgebraicSpaces 𝒞 S hS}
     (g : U' ⟶ U) {a b : V ⟶ U} {a' b' : V' ⟶ U'} (m : V' ⟶ V)
     (ha : a' ≫ g = m ≫ a) (hb : b' ≫ g = m ≫ b)
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F) (w : W ⟶ V')
     (e₁ : w ≫ a' ≫ g = w ≫ m ≫ a) (e₂ : w ≫ m ≫ b = w ≫ b' ≫ g) :
     modulePullbackFlatten g (modulePullbackReindex w
@@ -353,7 +353,7 @@ theorem modulePullbackFlatten_reindex_conjugate
     {U U' V V' W : AlgebraicSpaces 𝒞 S hS}
     (g : U' ⟶ U) {a b : V ⟶ U} {a' b' : V' ⟶ U'} (m : V' ⟶ V)
     (ha : a' ≫ g = m ≫ a) (hb : b' ≫ g = m ≫ b)
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
     (w : W ⟶ V') (n : W ⟶ V) (hn : w ≫ m = n)
     (E₁ : w ≫ a' ≫ g = n ≫ a) (E₂ : n ≫ b = w ≫ b' ≫ g) :
@@ -372,7 +372,7 @@ one. -/
 theorem modulePullbackConjugate_naturality
     {U U' V V' : AlgebraicSpaces 𝒞 S hS} (g : U' ⟶ U) {a b : V ⟶ U} {a' b' : V' ⟶ U'}
     (m : V' ⟶ V) (ha : a' ≫ g = m ≫ a) (hb : b' ≫ g = m ≫ b)
-    {M N : Modules.{u, u} 𝒞 S hS U.1 U.2}
+    {M N : Modules.{u, u} 𝒞 S hS U.obj U.property}
     (α : (modulePullback 𝒞 S hS a).obj M ⟶ (modulePullback 𝒞 S hS b).obj M)
     (β : (modulePullback 𝒞 S hS a).obj N ⟶ (modulePullback 𝒞 S hS b).obj N)
     (φ : M ⟶ N)
@@ -397,7 +397,7 @@ separate morphism `n` together with an equation identifying it. -/
 theorem modulePullbackReindex_transport_sandwich
     (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS)
     {U V V' W : AlgebraicSpaces 𝒞 S hS} {c d : V' ⟶ U} {a b : V ⟶ U} (m : V' ⟶ V)
-    (ha : c = m ≫ a) (hb : m ≫ b = d) (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (ha : c = m ≫ a) (hb : m ≫ b = d) (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
     (w : W ⟶ V') (n : W ⟶ V) (hn : w ≫ m = n)
     (E₁ : w ≫ c = n ≫ a) (E₂ : n ≫ b = w ≫ d) :
@@ -410,7 +410,7 @@ theorem modulePullbackReindex_transport_sandwich
 
 /-- **Unflattening a morphism between two inverse images is natural in the module.** -/
 theorem modulePullbackUnflatten_naturality {U U' V : AlgebraicSpaces 𝒞 S hS} (g : U' ⟶ U)
-    {a b : V ⟶ U'} {M N : Modules.{u, u} 𝒞 S hS U.1 U.2} (φ : M ⟶ N)
+    {a b : V ⟶ U'} {M N : Modules.{u, u} 𝒞 S hS U.obj U.property} (φ : M ⟶ N)
     (ζ : (modulePullback 𝒞 S hS (a ≫ g)).obj M ⟶ (modulePullback 𝒞 S hS (b ≫ g)).obj M)
     (ξ : (modulePullback 𝒞 S hS (a ≫ g)).obj N ⟶ (modulePullback 𝒞 S hS (b ≫ g)).obj N)
     (hζ : ζ ≫ (modulePullback 𝒞 S hS (b ≫ g)).map φ =
@@ -426,7 +426,7 @@ theorem modulePullbackUnflatten_naturality {U U' V : AlgebraicSpaces 𝒞 S hS} 
 /-- **A transport, a reindexed morphism and a transport in a row are natural in the module.** -/
 theorem transportReindexTransport_naturality {U V V' : AlgebraicSpaces 𝒞 S hS}
     {c d : V' ⟶ U} {a b : V ⟶ U} (m : V' ⟶ V) (ha : c = m ≫ a) (hb : m ≫ b = d)
-    {M N : Modules.{u, u} 𝒞 S hS U.1 U.2}
+    {M N : Modules.{u, u} 𝒞 S hS U.obj U.property}
     (α : (modulePullback 𝒞 S hS a).obj M ⟶ (modulePullback 𝒞 S hS b).obj M)
     (β : (modulePullback 𝒞 S hS a).obj N ⟶ (modulePullback 𝒞 S hS b).obj N)
     (φ : M ⟶ N)
@@ -441,7 +441,7 @@ theorem transportReindexTransport_naturality {U V V' : AlgebraicSpaces 𝒞 S hS
 
 /-- The composite of two reindexings of a transition morphism, as a chain of `≫`. -/
 theorem transitionPair_eq_comp {U V W : AlgebraicSpaces 𝒞 S hS}
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2) {a b : V ⟶ U}
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F) (p q : W ⟶ V)
     (hm : p ≫ b = q ≫ a) :
     transitionPair 𝒞 S hS F α p q hm =
@@ -453,7 +453,7 @@ theorem transitionPair_eq_comp {U V W : AlgebraicSpaces 𝒞 S hS}
 
 /-- The right-hand side of a cocycle condition, as a chain of `≫`. -/
 theorem transitionComposite_eq_comp {U V W : AlgebraicSpaces 𝒞 S hS}
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2) {a b : V ⟶ U}
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F) (p q r : W ⟶ V)
     (ht : r ≫ a = p ≫ a) (hm : p ≫ b = q ≫ a) (hs : r ≫ b = q ≫ b) :
     transitionComposite 𝒞 S hS F α p q r ht hm hs =

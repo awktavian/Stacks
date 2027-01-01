@@ -82,7 +82,7 @@ noncomputable def isoCanonicalRestrictionFunctorObjMk (X : FinitePresentationOve
     (l : (restrictToComplementOfClosedPoints s hs).obj X ≅ G.obj.left)
     (r : (restrictToLocalSchemes s).obj X ≅ G.obj.right)
     (w : (restrictOpenToPuncturedLocals s hs).map l.hom ≫ G.obj.hom =
-      (canonicalRestrictionComparison s hs).1.hom.app X ≫
+      (canonicalRestrictionComparison s hs).val.hom.app X ≫
         (restrictLocalsToPuncturedLocals s hs).map r.hom) :
     (canonicalRestrictionFunctor s hs).obj X ≅ G :=
   glueingDataIsoMk s hs l r w

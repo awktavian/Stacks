@@ -645,9 +645,9 @@ theorem exists_germ_unit (z : Z)
     (Stacks.Conormal.conormalSheafStalkEquivCotangent i z ξ)
   have hmem := Eq.mpr (congrArg
       (fun I : Ideal (ToType (i.coborderRange.toScheme.presheaf.stalk
-          (i.liftCoborder.base z))) => b.1 ∈ I)
+          (i.liftCoborder.base z))) => b.val ∈ I)
       (Stacks.AlgebraicGeometry.RegularIdealSheaf.stalkIdeal_definingIdealOfHom_eq_ker
-        i.liftCoborder z)) b.2
+        i.liftCoborder z)) b.property
   obtain ⟨V, hz, s', hs', hgerm⟩ := (Stacks.RingedSpace.mem_stalkIdeal_iff _).mp hmem
   obtain ⟨x, hx⟩ := Stacks.Conormal.AffineCotangent.Sections.exists_section_of_app_eq_zero
     (SheafOfModules.unitToPushforwardObjUnit
@@ -688,12 +688,12 @@ def cotangentTransport (z : Z) :
   left_inv x := by
     obtain ⟨y, rfl⟩ := (RingHom.ker (i.liftCoborder.stalkMap z).hom).toCotangent_surjective x
     exact congrArg (RingHom.ker (i.liftCoborder.stalkMap z).hom).toCotangent
-      (Subtype.ext (CategoryTheory.Iso.inv_hom_id_apply (stalkComparison i z) y.1))
+      (Subtype.ext (CategoryTheory.Iso.inv_hom_id_apply (stalkComparison i z) y.val))
   right_inv x := by
     obtain ⟨y, rfl⟩ :=
       (Stacks.Sites.Conormal.stalkKernelIdeal (structHom i).hom z).toCotangent_surjective x
     exact congrArg (Stacks.Sites.Conormal.stalkKernelIdeal (structHom i).hom z).toCotangent
-      (Subtype.ext (CategoryTheory.Iso.hom_inv_id_apply (stalkComparison i z) y.1))
+      (Subtype.ext (CategoryTheory.Iso.hom_inv_id_apply (stalkComparison i z) y.val))
 
 /-- A point of `Z` whose image under the closed factor lies in an open `V` of the coborder
 neighbourhood has its image under `i` in `i.coborderRange.ι ''ᵁ V`. -/

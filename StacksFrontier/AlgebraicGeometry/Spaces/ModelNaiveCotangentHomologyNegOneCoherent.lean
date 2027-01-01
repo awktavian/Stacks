@@ -53,7 +53,7 @@ theorem moduleFinite_h1Cotangent_of_finiteType {A B : Type*} [CommRing A] [CommR
   have : Module.Finite B P.toExtension.Cotangent :=
     Algebra.Extension.Cotangent.finite P.fg_ker
   have : Module.Finite B P.toExtension.H1Cotangent := by
-    show Module.Finite B ↥P.toExtension.cotangentComplex.ker
+    change Module.Finite B ↥P.toExtension.cotangentComplex.ker
     infer_instance
   exact Module.Finite.of_surjective P.equivH1Cotangent.toLinearMap
     P.equivH1Cotangent.surjective
@@ -84,9 +84,6 @@ theorem sum_smul_map_eq_of_injective {C : Type*} [Category* C] {J : Grothendieck
 
 end Stacks.SheafOfModules
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
@@ -97,29 +94,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 /-- **The ring of an affine chart is of finite type over the ring of the chart below it**, for
 `f` locally of finite type. -/
 theorem algebraFiniteType_chartDiagram (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebraInst B S hS f d
     Algebra.FiniteType (ToType ((smallEtaleRingedTopos B S hS Y).O.obj.obj (op d.V)))
       (ToType ((smallEtaleRingedTopos B S hS X).O.obj.obj (op d.U))) := by
   have hloc : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map d.g) :=
-    hf d.U.1.left d.V.1.left d.U.1.hom d.V.1.hom d.g d.U.2 d.V.2 d.comm.symm
-  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS X.1 ⋙
+    hf d.U.obj.left d.V.obj.left d.U.obj.hom d.V.obj.hom d.g d.U.property d.V.property d.comm.symm
+  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS X.obj ⋙
       BigFppfOver.toScheme B S hS).op.obj (op d.U))) := hU
-  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS Y.1 ⋙
+  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS Y.obj ⋙
       BigFppfOver.toScheme B S hS).op.obj (op d.V))) := hW
   exact HasRingHomProperty.appTop (P := @LocallyOfFiniteType) _ hloc
 
 /-- The ring of an affine chart of a locally Noetherian algebraic space is Noetherian. -/
 theorem isNoetherianRing_toposChartRing_of_isAffine
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     IsNoetherianRing (ToType ((smallEtaleRingedTopos B S hS Y).O.obj.obj (op V))) := by
-  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS Y.1 ⋙
+  have : IsAffine (Opposite.unop ((SmallEtale.toOver B S hS Y.obj ⋙
       BigFppfOver.toScheme B S hS).op.obj (op V))) := hV
-  have : IsLocallyNoetherian (Opposite.unop ((SmallEtale.toOver B S hS Y.1 ⋙
+  have : IsLocallyNoetherian (Opposite.unop ((SmallEtale.toOver B S hS Y.obj ⋙
       BigFppfOver.toScheme B S hS).op.obj (op V))) := isLocallyNoetherian_chart B S hS hY V
   exact IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
 
@@ -134,7 +131,7 @@ def modelNaiveCotangentHomologyNegOneULiftIso :
 
 /-- The sections of the degree `-1` cohomology sheaf on the model corresponding to elements of
 `H₁(L_{A/R})` for a chart diagram. -/
-def modelNaiveCotangentHomologyNegOneSection (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+def modelNaiveCotangentHomologyNegOneSection (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (x : chartH1 B S hS f d) :
     (modelNaiveCotangentHomology B S hS f (-1)).val.obj (op d.U) :=
   ULift.down (((modelNaiveCotangentHomologyNegOneULiftIso B S hS f).inv.val.app (op d.U)).hom
@@ -146,14 +143,14 @@ def modelNaiveCotangentHomologyNegOneSection (d : ChartDiagram B S hS X.1 Y.1 f.
 chart carrying an affine chart diagram.** -/
 theorem hasFiniteGlobalGenerators_modelNaiveCotangentHomology_negOne
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    {W : SmallEtale B S hS X.1} (hW : HasAffineChartDiagram B S hS f W) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    {W : SmallEtale B S hS X.obj} (hW : HasAffineChartDiagram B S hS f W) :
     SheafOfModules.HasFiniteGlobalGenerators ((modelNaiveCotangentHomology B S hS f (-1)).over
-      (show (smallEtaleRingedSite B S hS X.1 X.2).C from W)) := by
+      (show (smallEtaleRingedSite B S hS X.obj X.property).C from W)) := by
   let d := chartDiagramOfHasAffineChartDiagram B S hS f hW
-  have hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) :=
+  have hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) :=
     hW.1
-  have hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) :=
+  have hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) :=
     hW.2.choose_spec.choose_spec.2
   let := chartDiagramAlgebraInst B S hS f d
   have := isNoetherianRing_toposChartRing_of_isAffine B S hS hY d.V hV
@@ -198,24 +195,24 @@ theorem hasFiniteGlobalGenerators_modelNaiveCotangentHomology_negOne
 /-- **The degree `-1` cohomology sheaf of `NL_{X/Y}` on the model is of finite type.** -/
 theorem isFiniteTypeOnSite_modelNaiveCotangentHomology_negOne
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) :
     (modelNaiveCotangentHomology B S hS f (-1)).IsFiniteTypeOnSite := by
-  refine ⟨fun U => ⟨Σ W : SmallEtale B S hS X.1, {a : W ⟶ U // HasAffineChartDiagram B S hS f W},
-    fun i => i.1, fun i => i.2.1, ?_, fun i =>
-      hasFiniteGlobalGenerators_modelNaiveCotangentHomology_negOne B S hS f hf hY i.2.2⟩⟩
+  refine ⟨fun U => ⟨Σ W : SmallEtale B S hS X.obj, {a : W ⟶ U // HasAffineChartDiagram B S hS f W},
+    fun i => i.1, fun i => i.2.val, ?_, fun i =>
+      hasFiniteGlobalGenerators_modelNaiveCotangentHomology_negOne B S hS f hf hY i.2.property⟩⟩
   exact mem_topology_of_hasAffineChartDiagram B S hS f U _
-    fun {W} a hW => Sieve.ofArrows_mk (fun i : Σ W : SmallEtale B S hS X.1,
-      {a : W ⟶ U // HasAffineChartDiagram B S hS f W} => i.1) (fun i => i.2.1) ⟨W, a, hW⟩
+    fun {W} a hW => Sieve.ofArrows_mk (fun i : Σ W : SmallEtale B S hS X.obj,
+      {a : W ⟶ U // HasAffineChartDiagram B S hS f W} => i.1) (fun i => i.2.val) ⟨W, a, hW⟩
 
 /-- **The degree `-1` cohomology sheaf of `NL_{X/Y}` on the model is coherent**, for `f` locally
 of finite type and `X`, `Y` locally Noetherian. -/
 theorem isCoherent_modelNaiveCotangentHomology_negOne (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) :
-    IsCoherent B S hS X.1 X.2 (modelNaiveCotangentHomology B S hS f (-1)) := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) :
+    IsCoherent B S hS X.obj X.property (modelNaiveCotangentHomology B S hS f (-1)) := by
+  have : Fact (HasEtaleLocalProperty B S hS X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hX⟩
-  exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.1 X.2 _).2
+  exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.obj X.property _).2
     ⟨isQuasicoherentOnSite_modelNaiveCotangentHomology B S hS f (-1),
       Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite _
         (isFiniteTypeOnSite_modelNaiveCotangentHomology_negOne B S hS f hf hY)⟩

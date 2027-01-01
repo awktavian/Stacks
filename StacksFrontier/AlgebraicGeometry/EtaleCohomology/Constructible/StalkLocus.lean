@@ -51,8 +51,8 @@ carries it to a constructible subset of `X` by Tag 09YJ.
 ## Implementation notes
 
 The locus is described, as the support of an abelian sheaf is in
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/SupportSheaf.lean`, by *some* geometric point above
-the given point satisfying the condition. This is the same set as the one described by *every*
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/SupportSheaf.lean`, by *some* geometric point
+above the given point satisfying the condition. This is the same set as the one described by *every*
 geometric point above it, because the stalk functors at two geometric points with the same image
 are isomorphic; that isomorphism is
 `AlgebraicGeometry.etaleStalkPresheafFunctorIsoOfEqBase` and it is used in both proofs.
@@ -181,8 +181,8 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 geometric point. -/
 public theorem geometricPointFiber_structure_base (t : GeometricPoint S)
     {U : SmallEtale B S hS} (y : (geometricPointFiber B S hS t).obj U) :
-    (B.inclusion.map U.obj.hom).base (y.1.base default) = t.hom.base default := by
-  simpa using congrArg (fun m : t.source ⟶ S => m.base default) y.2
+    (B.inclusion.map U.obj.hom).base (y.val.base default) = t.hom.base default := by
+  simpa using congrArg (fun m : t.source ⟶ S => m.base default) y.property
 
 /-- Every geometric point of `S` lifts to a member of any covering family of the final object of
 the small étale site of `S`; the lift sits above the image of the geometric point. -/
@@ -191,7 +191,7 @@ public theorem exists_geometricPointFiber_of_coverFinal {I : Type*}
     (hf : Sieve.ofArrows V f ∈ SmallEtale.topology B S hS (SmallEtale.final B S hS))
     (t : GeometricPoint S) :
     ∃ (i : I) (y : (geometricPointFiber B S hS t).obj (V i)),
-      (B.inclusion.map (V i).obj.hom).base (y.1.base default) = t.hom.base default := by
+      (B.inclusion.map (V i).obj.hom).base (y.val.base default) = t.hom.base default := by
   obtain ⟨Y, g, hg, y', hy'⟩ := geometricPointFiber_jointly_surjective B S hS t
     (Sieve.ofArrows V f) hf (SmallEtale.finalLift B S hS t)
   obtain ⟨i, a, rfl⟩ := (Sieve.mem_ofArrows_iff V f g).mp hg
@@ -257,7 +257,7 @@ public theorem isClopen_setOf_exists_geometricPoint_property_etaleStalk_map
       obtain ⟨i, y, hy⟩ := exists_geometricPointFiber_of_coverFinal B S hS V cov hcov t
       obtain ⟨uF, uG, hu⟩ := Stacks.ConstantSheaf.exists_equiv_sheafFiber_map_of_constantOver
         (geometricPointSitePoint B S hS t) y φ (g i) (eF i) (eG i) (hsq i)
-      exact ⟨i, (hQ _ _ _ _ _ _ uF uG hu).mp hQt, y.1.base default, hy.trans htz⟩
+      exact ⟨i, (hQ _ _ _ _ _ _ uF uG hu).mp hQt, y.val.base default, hy.trans htz⟩
     · rintro ⟨i, hQg, v, hv⟩
       obtain ⟨t, y, htz⟩ := exists_geometricPoint_fiber_of_point B S hS (V i) v
       obtain ⟨uF, uG, hu⟩ := Stacks.ConstantSheaf.exists_equiv_sheafFiber_map_of_constantOver
@@ -462,7 +462,7 @@ public theorem isClopen_setOf_exists_geometricPoint_property_etaleStalk
     constructor
     · rintro ⟨t, htz, hQt⟩
       obtain ⟨i, y, hy⟩ := exists_geometricPointFiber_of_coverFinal B S hS V cov hcov t
-      refine ⟨i, ?_, y.1.base default, hy.trans htz⟩
+      refine ⟨i, ?_, y.val.base default, hy.trans htz⟩
       exact (hQ (Stacks.ConstantSheaf.sheafFiberIsoOfConstantOver
         (geometricPointSitePoint B S hS t) y F (E i) (hE i).some)).mp hQt
     · rintro ⟨i, hQE, v, hv⟩

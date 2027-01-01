@@ -293,13 +293,13 @@ def algebraicToGeometricApp (M : ModuleCat.{u} A) :
     (sectionsWithSupportInFunctor.{u, u} A T).obj M ⟶
       (tildeSupportSheaf T hT ⋙ globalToBase A).obj M :=
   (KernelFork.IsLimit.lift' (geometricForkIsLimit T hT M) (algebraicToGlobalSections T M)
-    (algebraicToGlobalSections_comp_complementRestriction T hT M)).1
+    (algebraicToGlobalSections_comp_complementRestriction T hT M)).val
 
 /-- The comparison is compatible with the two inclusions into the global sections of `M̃`. -/
 theorem algebraicToGeometricApp_comp (M : ModuleCat.{u} A) :
     algebraicToGeometricApp T hT M ≫ (supportInclusion T hT).app M =
       algebraicToGlobalSections T M :=
-  (KernelFork.IsLimit.lift' _ _ _).2
+  (KernelFork.IsLimit.lift' _ _ _).property
 
 /-- A geometric section with support in `T` is, through `M ≅ Γ(Spec A, M̃)`, an algebraic section
 with support in `T`. -/

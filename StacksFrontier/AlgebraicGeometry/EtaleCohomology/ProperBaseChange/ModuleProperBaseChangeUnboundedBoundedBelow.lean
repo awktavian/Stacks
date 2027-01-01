@@ -47,6 +47,10 @@ spelling of the instances are applied, so that the kernel never unfolds them.
 * [Stacks Project, Tag 0DDE](https://stacks.math.columbia.edu/tag/0DDE)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -54,15 +58,8 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
-
 attribute [-instance] Stacks.EtaleCohomology.etaleAbelianDirectImage_additive
 
-/- The statements imported from `ModuleDerivedProperBaseChange` find the sheafification of
-presheaves of modules on small étale sites through
-`AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; the instances below, visible through the
-imports of this file, would give the inverse image functors built here a different spelling. -/
-attribute [-instance] AlgebraicGeometry.RingedSite.moduleHasSheafify
 attribute [-instance] Stacks.EtaleCohomology.hasSheafifyEtale
   Stacks.EtaleCohomology.hasWeakSheafifyOverEtale
 

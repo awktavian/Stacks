@@ -101,10 +101,6 @@ noncomputable def RingCat.coyonedaObjIsoForget :
   NatIso.ofComponents fun R ↦
     (ConcreteCategory.homEquiv.trans (freeRingUnitHomEquiv R.carrier)).toIso
 
-/-- The forgetful functor from rings to sets is corepresentable. -/
-instance RingCat.forget_isCorepresentable : (forget RingCat.{w}).IsCorepresentable :=
-  Functor.IsCorepresentable.mk' RingCat.coyonedaObjIsoForget
-
 namespace CategoryTheory.Sites
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory

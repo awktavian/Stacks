@@ -131,14 +131,14 @@ topology of an algebraic space is subcanonical,
 The subcanonicality is used only inside this definition, so no statement about `h_V` has to
 carry it as an instance argument. -/
 noncomputable def smallEtaleChartSheaf (X : AlgebraicSpaces B S hS)
-    (V : SmallEtale B S hS X.1) : Sheaf (SmallEtale.topology B S hS X.1) (Type u) :=
+    (V : SmallEtale B S hS X.obj) : Sheaf (SmallEtale.topology B S hS X.obj) (Type u) :=
   letI := smallEtaleTopology_subcanonical B S hS X
-  (SmallEtale.topology B S hS X.1).yoneda.obj V
+  (SmallEtale.topology B S hS X.obj).yoneda.obj V
 
 /-- The underlying presheaf of `AlgebraicGeometry.Space.smallEtaleChartSheaf` is the represented
 presheaf, so its sections over an étale chart `W` are the morphisms `W ⟶ V` of the small étale
 site. -/
-theorem smallEtaleChartSheaf_obj (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1) :
+theorem smallEtaleChartSheaf_obj (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.obj) :
     (smallEtaleChartSheaf B S hS X V).obj = yoneda.obj V :=
   rfl
 
@@ -173,9 +173,9 @@ variable {X Y : AlgebraicSpaces B S hS} {I : Type w'}
 inhabited**: every étale chart of `Y` is covered by charts admitting a morphism to one of the
 `V i`.  The two conditions are the same sieves being covering; see
 `Stacks.Topos.jointlyLocallyInhabited_yoneda_iff_coversTop`. -/
-theorem jointlyLocallyInhabited_smallEtaleChartSheaf (V : I → SmallEtale B S hS Y.1)
-    (hV : (SmallEtale.topology B S hS Y.1).CoversTop V) :
-    Stacks.Topos.JointlyLocallyInhabited (SmallEtale.topology B S hS Y.1)
+theorem jointlyLocallyInhabited_smallEtaleChartSheaf (V : I → SmallEtale B S hS Y.obj)
+    (hV : (SmallEtale.topology B S hS Y.obj).CoversTop V) :
+    Stacks.Topos.JointlyLocallyInhabited (SmallEtale.topology B S hS Y.obj)
       fun i => smallEtaleChartSheaf B S hS Y (V i) :=
   hV
 
@@ -187,11 +187,11 @@ This is `Stacks.Topos.jointlyLocallyInhabited_inverseImage` — the transport of
 inhabitedness along a morphism of topoi, which forms no coproduct over the index type — applied
 to `AlgebraicGeometry.Space.jointlyLocallyInhabited_smallEtaleChartSheaf`. -/
 theorem jointlyLocallyInhabited_inverseImage_smallEtaleChartSheaf
-    (g : MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-      (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)))
-    (V : I → SmallEtale B S hS Y.1)
-    (hV : (SmallEtale.topology B S hS Y.1).CoversTop V) :
-    Stacks.Topos.JointlyLocallyInhabited (SmallEtale.topology B S hS X.1)
+    (g : MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+      (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)))
+    (V : I → SmallEtale B S hS Y.obj)
+    (hV : (SmallEtale.topology B S hS Y.obj).CoversTop V) :
+    Stacks.Topos.JointlyLocallyInhabited (SmallEtale.topology B S hS X.obj)
       fun i => g.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i)) :=
   Stacks.Topos.jointlyLocallyInhabited_inverseImage g _ hV
 
@@ -212,12 +212,12 @@ that does not want to produce a coproduct should use
 `AlgebraicGeometry.Space.isCofinalChartFamily_inverseImage_smallEtaleChartSheaf` instead, which
 reaches the same conclusion with no colimit and no constraint on the index universe. -/
 theorem isLocallySurjective_sigmaDesc_inverseImage_smallEtaleChartSheaf
-    (g : MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-      (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)))
-    (V : I → SmallEtale B S hS Y.1)
-    (hV : (SmallEtale.topology B S hS Y.1).CoversTop V)
+    (g : MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+      (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)))
+    (V : I → SmallEtale B S hS Y.obj)
+    (hV : (SmallEtale.topology B S hS Y.obj).CoversTop V)
     [HasCoproduct fun i => g.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))]
-    {Z : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (hZ : IsTerminal Z)
+    {Z : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (hZ : IsTerminal Z)
     (c : ∀ i, g.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i)) ⟶ Z) :
     Sheaf.IsLocallySurjective (Sigma.desc c) :=
   Stacks.Topos.isLocallySurjective_sigmaDesc_of_jointlyLocallyInhabited _ hZ c
@@ -228,13 +228,13 @@ with the final sheaf of the small étale site spelled out as the constant sheaf 
 the shape `AlgebraicGeometry.Space.isCofinalChartFamily_of_isLocallySurjective_finalSheaf`
 consumes. -/
 theorem isLocallySurjective_sigmaDesc_finalSheaf_inverseImage_smallEtaleChartSheaf
-    (g : MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-      (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)))
-    (V : I → SmallEtale B S hS Y.1)
-    (hV : (SmallEtale.topology B S hS Y.1).CoversTop V)
+    (g : MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+      (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)))
+    (V : I → SmallEtale B S hS Y.obj)
+    (hV : (SmallEtale.topology B S hS Y.obj).CoversTop V)
     [HasCoproduct fun i => g.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))]
     (c : ∀ i, g.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i)) ⟶
-      Sheaf.terminal (SmallEtale.topology B S hS X.1) Types.isTerminalPUnit) :
+      Sheaf.terminal (SmallEtale.topology B S hS X.obj) Types.isTerminalPUnit) :
     Sheaf.IsLocallySurjective (Sigma.desc c) :=
   isLocallySurjective_sigmaDesc_inverseImage_smallEtaleChartSheaf B S hS g V hV
     (Sheaf.isTerminalTerminal _ Types.isTerminalPUnit) c
@@ -246,11 +246,11 @@ morphism of topoi underlying `ψ`; it is the form the proof of [Stacks Project, 
 produces, where `ψ` is the `(g, g^♯)` being recovered. -/
 theorem isLocallySurjective_sigmaDesc_inverseImage_smallEtaleChartSheaf_ringedToposHom
     (ψ : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (V : I → SmallEtale B S hS Y.1)
-    (hV : (SmallEtale.topology B S hS Y.1).CoversTop V)
+    (V : I → SmallEtale B S hS Y.obj)
+    (hV : (SmallEtale.topology B S hS Y.obj).CoversTop V)
     [HasCoproduct fun i =>
       ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))]
-    {Z : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (hZ : IsTerminal Z)
+    {Z : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (hZ : IsTerminal Z)
     (c : ∀ i, ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i)) ⟶ Z) :
     Sheaf.IsLocallySurjective (Sigma.desc c) :=
   isLocallySurjective_sigmaDesc_inverseImage_smallEtaleChartSheaf B S hS ψ.toToposHom V hV hZ c
@@ -269,13 +269,13 @@ produced by
 So the index type of the cover is unconstrained here, unlike in
 `AlgebraicGeometry.Space.isLocallySurjective_sigmaDesc_inverseImage_smallEtaleChartSheaf`. -/
 theorem isCofinalChartFamily_inverseImage_smallEtaleChartSheaf
-    (g : MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-      (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)))
-    (V : I → SmallEtale B S hS Y.1)
-    (hV : (SmallEtale.topology B S hS Y.1).CoversTop V) :
-    IsCofinalChartFamily B S hS (F := X.1) (HasSomeChartSection B S hS X.1
+    (g : MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+      (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)))
+    (V : I → SmallEtale B S hS Y.obj)
+    (hV : (SmallEtale.topology B S hS Y.obj).CoversTop V) :
+    IsCofinalChartFamily B S hS (F := X.obj) (HasSomeChartSection B S hS X.obj
       fun i => g.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))) :=
-  isCofinalChartFamily_hasSomeChartSection B S hS X.1 _ fun W =>
+  isCofinalChartFamily_hasSomeChartSection B S hS X.obj _ fun W =>
     ⟨_, jointlyLocallyInhabited_inverseImage_smallEtaleChartSheaf B S hS g V hV W,
       fun _ _ hh => hh⟩
 
@@ -283,9 +283,9 @@ theorem isCofinalChartFamily_inverseImage_smallEtaleChartSheaf
 morphism of topoi underlying a morphism `ψ` of small étale ringed topoi. -/
 theorem isCofinalChartFamily_inverseImage_smallEtaleChartSheaf_ringedToposHom
     (ψ : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (V : I → SmallEtale B S hS Y.1)
-    (hV : (SmallEtale.topology B S hS Y.1).CoversTop V) :
-    IsCofinalChartFamily B S hS (F := X.1) (HasSomeChartSection B S hS X.1
+    (V : I → SmallEtale B S hS Y.obj)
+    (hV : (SmallEtale.topology B S hS Y.obj).CoversTop V) :
+    IsCofinalChartFamily B S hS (F := X.obj) (HasSomeChartSection B S hS X.obj
       fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))) :=
   isCofinalChartFamily_inverseImage_smallEtaleChartSheaf B S hS ψ.toToposHom V hV
 
@@ -301,19 +301,19 @@ so that the only datum about the cover is that the `V i` cover the final object 
 étale site of `Y`. -/
 theorem exists_hom_of_chartHoms_twoIso_of_coversTop
     (ψ : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (V : I → SmallEtale B S hS Y.1)
-    (hV : (SmallEtale.topology B S hS Y.1).CoversTop V)
+    (V : I → SmallEtale B S hS Y.obj)
+    (hV : (SmallEtale.topology B S hS Y.obj).CoversTop V)
     (k : ∀ T : BigFppfOver B S hS, IsAffineOver B S hS T →
-      ∀ b : yoneda.obj T ⟶ X.1, IsEtale B S hS b →
-        HasSomeChartSection B S hS X.1
+      ∀ b : yoneda.obj T ⟶ X.obj, IsEtale B S hS b →
+        HasSomeChartSection B S hS X.obj
           (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))) T b →
-        (yoneda.obj T ⟶ Y.1))
+        (yoneda.obj T ⟶ Y.obj))
     (hk : ∀ (T U : BigFppfOver B S hS) (hT : IsAffineOver B S hS T)
-      (hU : IsAffineOver B S hS U) (r : T ⟶ U) (b : yoneda.obj U ⟶ X.1)
+      (hU : IsAffineOver B S hS U) (r : T ⟶ U) (b : yoneda.obj U ⟶ X.obj)
       (hb : IsEtale B S hS b) (hrb : IsEtale B S hS (yoneda.map r ≫ b))
-      (hPb : HasSomeChartSection B S hS X.1
+      (hPb : HasSomeChartSection B S hS X.obj
         (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))) U b)
-      (hPrb : HasSomeChartSection B S hS X.1
+      (hPrb : HasSomeChartSection B S hS X.obj
         (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))) T
         (yoneda.map r ≫ b)),
       Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
@@ -323,13 +323,13 @@ theorem exists_hom_of_chartHoms_twoIso_of_coversTop
         (smallEtaleRingedToposHom B S hS
           (ObjectProperty.homMk (k T hT (yoneda.map r ≫ b) hrb hPrb) :
             (schemeSpace T : AlgebraicSpaces B S hS) ⟶ Y))))
-    (U : BigFppfOver B S hS) (b : yoneda.obj U ⟶ X.1) (hb : IsEtale B S hS b)
+    (U : BigFppfOver B S hS) (b : yoneda.obj U ⟶ X.obj) (hb : IsEtale B S hS b)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b) :
-    ∃ l : X.1 ⟶ Y.1, ∀ (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T) (r : T ⟶ U)
+    ∃ l : X.obj ⟶ Y.obj, ∀ (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T) (r : T ⟶ U)
       (hrb : IsEtale B S hS (yoneda.map r ≫ b))
-      (hPrb : HasSomeChartSection B S hS X.1
+      (hPrb : HasSomeChartSection B S hS X.obj
         (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))) T
         (yoneda.map r ≫ b)),
       yoneda.map r ≫ b ≫ l = k T hT (yoneda.map r ≫ b) hrb hPrb :=
@@ -346,11 +346,11 @@ proof of [Stacks Project, Tag 04KL] — with its cofinality hypothesis discharge
 Its conclusion is the predicate `AlgebraicGeometry.Space.IsRecoveredFromSmallEtale` demands. -/
 theorem inducesSmallEtaleRingedToposHom_of_coversTop
     (ψ : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (l : X ⟶ Y) (V : I → SmallEtale B S hS Y.1)
-    (hV : (SmallEtale.topology B S hS Y.1).CoversTop V)
+    (l : X ⟶ Y) (V : I → SmallEtale B S hS Y.obj)
+    (hV : (SmallEtale.topology B S hS Y.obj).CoversTop V)
     (ht : ∀ T : BigFppfOver B S hS, IsAffineOver B S hS T →
-      ∀ b : yoneda.obj T ⟶ X.1, IsEtale B S hS b →
-        HasSomeChartSection B S hS X.1
+      ∀ b : yoneda.obj T ⟶ X.obj, IsEtale B S hS b →
+        HasSomeChartSection B S hS X.obj
           (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (V i))) T b →
         InducesSmallEtaleRingedToposHom B S hS (etaleChartToSpace B S hS b ≫ l)
           (smallEtaleComp B S hS ψ
@@ -389,13 +389,13 @@ Together with `AlgebraicGeometry.Space.SmallEtale.exists_coversTop_punit` this s
 statements above have non-empty content: the covering families they ask for exist, and the class
 of charts they select is inhabited rather than the empty class, which would make
 `AlgebraicGeometry.Space.IsCofinalChartFamily` hold for degenerate reasons. -/
-theorem hasSomeChartSection_id_smallEtaleChartSheaf (V : I → SmallEtale B S hS X.1) (i : I) :
-    HasSomeChartSection B S hS X.1
+theorem hasSomeChartSection_id_smallEtaleChartSheaf (V : I → SmallEtale B S hS X.obj) (i : I) :
+    HasSomeChartSection B S hS X.obj
       (fun j => (MorphismOfTopoi.id
-          (Sheaf (SmallEtale.topology B S hS X.1) (Type u))).inverseImage.obj
+          (Sheaf (SmallEtale.topology B S hS X.obj) (Type u))).inverseImage.obj
         (smallEtaleChartSheaf B S hS X (V j)))
-      ((SmallEtale.toOver B S hS X.1).obj (V i)) (V i).1.hom :=
-  hasSomeChartSection_of_hasSomeSection B S hS X.1 ⟨i, ⟨𝟙 (V i)⟩⟩
+      ((SmallEtale.toOver B S hS X.obj).obj (V i)) (V i).obj.hom :=
+  hasSomeChartSection_of_hasSomeSection B S hS X.obj ⟨i, ⟨𝟙 (V i)⟩⟩
 
 end AlgebraicGeometry.Space
 

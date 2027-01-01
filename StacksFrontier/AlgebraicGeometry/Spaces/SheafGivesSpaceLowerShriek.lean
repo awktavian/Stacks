@@ -65,10 +65,10 @@ the postcomposition functor `j : X_étale ⥤ Y_étale` of Stacks 03LP is contin
 `f_{small,!}` is the left adjoint of restriction along it, which is `f_small⁻¹` by Stacks 03LQ
 (see `AlgebraicGeometry.Space.smallEtaleLowerShriekAdjunction`). -/
 noncomputable abbrev smallEtaleLowerShriek (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ⥤
-      Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)) :=
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ⥤
+      Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)) :=
   (smallEtalePostcomp B S hS f hf).sheafPullback (Type (u + 1))
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
 
 /-- `f_{small,!}` is left adjoint to the inverse image `f_small⁻¹` of the morphism of small étale
 topoi of Stacks 03G2, part (3): it is left adjoint to restriction along `j`, which is
@@ -76,7 +76,7 @@ topoi of Stacks 03G2, part (3): it is left adjoint to restriction along `j`, whi
 noncomputable def smallEtaleLowerShriekAdjunction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     smallEtaleLowerShriek B S hS f hf ⊣ (smallToposMorphism B S hS f).inverseImage :=
   ((smallEtalePostcomp B S hS f hf).sheafAdjunctionContinuous (Type (u + 1))
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)).ofNatIsoRight
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)).ofNatIsoRight
     (smallToposMorphism_inverseImageIso B S hS f hf).symm
 
 /-- `f_{small,!}` is the left adjoint of restriction along spaces-étale postcomposition,
@@ -94,7 +94,7 @@ noncomputable def smallEtaleLowerShriekIso (f : X ⟶ Y) (hf : IsEtale B S hS f.
   let P := (spacesEtalePostcomp B S hS f hf).sheafPushforwardContinuous (Type (u + 1))
     (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y)
   let Q := (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous (Type (u + 1))
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
   let adjP := (spacesEtalePostcomp B S hS f hf).sheafAdjunctionContinuous (Type (u + 1))
     (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y)
   let e : ΦY.inverse ⋙ P ⋙ ΦX.functor ≅ Q :=
@@ -104,7 +104,7 @@ noncomputable def smallEtaleLowerShriekIso (f : X ⟶ Y) (hf : IsEtale B S hS f.
       Functor.isoWhiskerRight ΦY.counitIso Q ≪≫ Functor.leftUnitor Q
   Adjunction.leftAdjointUniq
     ((smallEtalePostcomp B S hS f hf).sheafAdjunctionContinuous (Type (u + 1))
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1))
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj))
     (((ΦX.symm.toAdjunction.comp adjP).comp ΦY.toAdjunction).ofNatIsoRight e)
 
 end LowerShriek
@@ -139,11 +139,11 @@ sheaf is the sheafified representable of the terminal object of the site, and St
 computes the left adjoint on it: it is the sheafified representable of the postcomposed
 terminal object, which is `W`. -/
 theorem smallEtaleLowerShriek_terminal_iso {Y : AlgebraicSpaces B S hS}
-    (W : SpacesEtale B S hS Y) (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)))
+    (W : SpacesEtale B S hS Y) (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)))
     (α : (smallEtaleToposEquiv B S hS Y).inverse.obj F ≅
       (presheafToSheaf (SpacesEtale.topology B S hS Y) (Type (u + 1))).obj (yoneda.obj W)) :
     Nonempty (F ≅ (smallEtaleLowerShriek B S hS W.obj.hom W.property).obj
-      (⊤_ (Sheaf (SmallEtale.topology B S hS W.obj.left.1) (Type (u + 1))))) := by
+      (⊤_ (Sheaf (SmallEtale.topology B S hS W.obj.left.obj) (Type (u + 1))))) := by
   let X := W.obj.left
   let f := W.obj.hom
   let hf : IsEtale B S hS f.hom := W.property
@@ -153,7 +153,7 @@ theorem smallEtaleLowerShriek_terminal_iso {Y : AlgebraicSpaces B S hS}
   let KX := SpacesEtale.topology B S hS X
   let KY := SpacesEtale.topology B S hS Y
   let Jsh := J.sheafPullback (Type (u + 1)) KX KY
-  let e₁ : ΦX.inverse.obj (⊤_ (Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))) ≅
+  let e₁ : ΦX.inverse.obj (⊤_ (Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))) ≅
       (presheafToSheaf KX (Type (u + 1))).obj (yoneda.obj (SpacesEtale.idObj B S hS X)) :=
     (terminalIsTerminal.isTerminalObj ΦX.inverse _).uniqueUpToIso terminalIsTerminal ≪≫
       spacesEtaleTerminalIsoSheafifyYonedaIdObj B S hS X
@@ -178,9 +178,9 @@ section of the spaces-étale sheaf over the comparison object of `V` defines the
 restriction to the small étale site factors the given surjection, hence is surjective, and an
 equivalence reflects epimorphisms. -/
 theorem exists_epi_of_satisfiesSetTheoreticCondition {Y : AlgebraicSpaces B S hS}
-    {F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))}
+    {F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))}
     (hF : SatisfiesSetTheoreticCondition B S hS Y F) :
-    ∃ (V : SmallEtale B S hS Y.1)
+    ∃ (V : SmallEtale B S hS Y.obj)
       (e : (presheafToSheaf (SpacesEtale.topology B S hS Y) (Type (u + 1))).obj
           (yoneda.obj ((comparisonFunctor B S hS Y).obj V)) ⟶
         (smallEtaleToposEquiv B S hS Y).inverse.obj F), Epi e := by
@@ -189,7 +189,7 @@ theorem exists_epi_of_satisfiesSetTheoreticCondition {Y : AlgebraicSpaces B S hS
   let K := SpacesEtale.topology B S hS Y
   let cV := (comparisonFunctor B S hS Y).obj V
   let H := (presheafToSheaf K (Type (u + 1))).obj (yoneda.obj cV)
-  let J := SmallEtale.topology B S hS Y.1
+  let J := SmallEtale.topology B S hS Y.obj
   let s₀ : F.obj.obj (op V) := Sheaf.sectionEquiv J e₀
   let t : (Φ.inverse.obj F).obj.obj (op cV) := (Φ.counitIso.inv.app F).hom.app (op V) s₀
   let e : H ⟶ Φ.inverse.obj F :=
@@ -206,9 +206,9 @@ theorem exists_epi_of_satisfiesSetTheoreticCondition {Y : AlgebraicSpaces B S hS
   have hfac : m ≫ Φ.functor.map e ≫ Φ.counitIso.hom.app F = e₀ := by
     apply (Sheaf.sectionEquiv J).injective
     rw [Sheaf.sectionEquiv_comp, Equiv.apply_symm_apply]
-    show (Φ.counitIso.hom.app F).hom.app (op V) (e.hom.app (op cV) τ) = s₀
+    change (Φ.counitIso.hom.app F).hom.app (op V) (e.hom.app (op cV) τ) = s₀
     rw [het]
-    show ((Φ.counitIso.inv.app F ≫ Φ.counitIso.hom.app F).hom.app (op V)) s₀ = s₀
+    change ((Φ.counitIso.inv.app F ≫ Φ.counitIso.hom.app F).hom.app (op V)) s₀ = s₀
     rw [Iso.inv_hom_id_app]
     rfl
   have h₁ : Epi (Φ.functor.map e ≫ Φ.counitIso.hom.app F) := epi_of_epi_fac hfac

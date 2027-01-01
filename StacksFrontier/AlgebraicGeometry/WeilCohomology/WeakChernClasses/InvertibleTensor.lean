@@ -38,11 +38,11 @@ Chern classes**, `c₁^A` being additive on `Pic(X)` and addition there being th
 theorem c₁_picardClassOf_tensorObjRingedSpace {C : Type w} [Category.{v₁} C] {S : C ⥤ Scheme.{u}}
     (𝔚 : ChernSetup.{u, v, v₁, w} C S) (X : C) (L N : (S.obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 L)
+      (S.obj X).ringCatSheaf.property L)
     (hN : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 N)
+      (S.obj X).ringCatSheaf.property N)
     (hLN : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 (Scheme.Modules.tensorObjRingedSpace (S.obj X) L N)) :
+      (S.obj X).ringCatSheaf.property (Scheme.Modules.tensorObjRingedSpace (S.obj X) L N)) :
     𝔚.c₁ X (picardClassOf (S.obj X)
         (Scheme.Modules.tensorObjRingedSpace (S.obj X) L N) hLN) =
       𝔚.c₁ X (picardClassOf (S.obj X) L hL) + 𝔚.c₁ X (picardClassOf (S.obj X) N hN) := by

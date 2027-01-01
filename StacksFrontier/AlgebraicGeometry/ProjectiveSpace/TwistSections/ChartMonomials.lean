@@ -82,8 +82,8 @@ theorem singletonExponents_of_ne (d : ℤ) {i j : Fin (n + 1)} (h : j ≠ i)
 /-- `singletonExponents_of_ne` read at a point of the subtype of indices other than `i`. -/
 theorem singletonExponents_subtype (d : ℤ) {i : Fin (n + 1)}
     (m : {j : Fin (n + 1) // j ≠ i} →₀ ℕ) (k : {j : Fin (n + 1) // j ≠ i}) :
-    singletonExponents d i m k.1 = (m k : ℤ) := by
-  rw [singletonExponents_of_ne d k.2 m]
+    singletonExponents d i m k.val = (m k : ℤ) := by
+  rw [singletonExponents_of_ne d k.property m]
 
 /-- The total degree of `Tᵢ^{d - deg m} · m` is `d`. -/
 theorem sum_singletonExponents (d : ℤ) (i : Fin (n + 1))
@@ -104,12 +104,12 @@ theorem singletonExponents_mem (d : ℤ) (i : Fin (n + 1))
 is regular away from `Tᵢ`: its exponents outside `i`, which are nonnegative. -/
 def laurentMonomialRestrict (d : ℤ) (i : Fin (n + 1))
     (e : laurentMonomials n d ({i} : Set (Fin (n + 1)))) : {j : Fin (n + 1) // j ≠ i} →₀ ℕ :=
-  Finsupp.equivFunOnFinite.symm fun j => (e.1 j.1).toNat
+  Finsupp.equivFunOnFinite.symm fun j => (e.val j.val).toNat
 
 /-- The restricted monomial has the expected exponents. -/
 theorem laurentMonomialRestrict_apply (d : ℤ) (i : Fin (n + 1))
     (e : laurentMonomials n d ({i} : Set (Fin (n + 1)))) (j : {j : Fin (n + 1) // j ≠ i}) :
-    laurentMonomialRestrict d i e j = (e.1 j.1).toNat := by
+    laurentMonomialRestrict d i e j = (e.val j.val).toNat := by
   rw [laurentMonomialRestrict, Finsupp.coe_equivFunOnFinite_symm]
 
 /-- **The degree-`d` Laurent monomials regular away from `Tᵢ` are the monomials in the remaining
@@ -120,18 +120,18 @@ def laurentMonomialsSingletonEquiv (n : ℕ) (d : ℤ) (i : Fin (n + 1)) :
   toFun := laurentMonomialRestrict d i
   invFun m := ⟨singletonExponents d i m, singletonExponents_mem d i m⟩
   left_inv e := by
-    have hnn : ∀ k : Fin (n + 1), k ≠ i → 0 ≤ e.1 k := fun k hk =>
-      (mem_laurentMonomials.1 e.2).2 k (by simpa using hk)
+    have hnn : ∀ k : Fin (n + 1), k ≠ i → 0 ≤ e.val k := fun k hk =>
+      (mem_laurentMonomials.1 e.property).2 k (by simpa using hk)
     have hres : ∀ k : {j : Fin (n + 1) // j ≠ i},
-        ((laurentMonomialRestrict d i e k : ℕ) : ℤ) = e.1 k.1 := fun k => by
+        ((laurentMonomialRestrict d i e k : ℕ) : ℤ) = e.val k.val := fun k => by
       rw [laurentMonomialRestrict_apply]
-      exact Int.toNat_of_nonneg (hnn k.1 k.2)
+      exact Int.toNat_of_nonneg (hnn k.val k.property)
     refine Subtype.ext (funext fun j => ?_)
-    change singletonExponents d i (laurentMonomialRestrict d i e) j = e.1 j
+    change singletonExponents d i (laurentMonomialRestrict d i e) j = e.val j
     by_cases h : j = i
     · subst h
       rw [singletonExponents_self]
-      have hsum := (mem_laurentMonomials.1 e.2).1
+      have hsum := (mem_laurentMonomials.1 e.property).1
       rw [Fintype.sum_eq_add_sum_subtype_ne _ j] at hsum
       rw [Finset.sum_congr rfl fun k _ => hres k]
       omega
@@ -140,7 +140,7 @@ def laurentMonomialsSingletonEquiv (n : ℕ) (d : ℤ) (i : Fin (n + 1)) :
     refine Finsupp.ext fun j => ?_
     change laurentMonomialRestrict d i ⟨singletonExponents d i m, _⟩ j = m j
     rw [laurentMonomialRestrict_apply]
-    change (singletonExponents d i m j.1).toNat = m j
+    change (singletonExponents d i m j.val).toNat = m j
     rw [singletonExponents_subtype]
     simp
 

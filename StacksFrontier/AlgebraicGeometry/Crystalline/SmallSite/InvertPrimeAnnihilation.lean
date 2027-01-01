@@ -57,6 +57,14 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 * [Stacks Project, Tag 07QB](https://stacks.math.columbia.edu/tag/07QB)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -164,7 +172,7 @@ theorem becomesIsoAfterInvertingPrime_of_homology_annihilation
       (S.p ^ k) • 𝟙 (cokernel ((DerivedCategory.homologyFunctor
         (ModuleCat.{u + 1} ↥Γ(S.S.scheme, ⊤)) n).map φ)) = 0) :
     BecomesIsoAfterInvertingPrime S φ := by
-  show IsIso ((invertPrime S).map φ)
+  change IsIso ((invertPrime S).map φ)
   rw [invertPrime, Functor.isIso_mapDerivedCategory_map_iff]
   intro n
   obtain ⟨k, hker, hcoker⟩ := h n

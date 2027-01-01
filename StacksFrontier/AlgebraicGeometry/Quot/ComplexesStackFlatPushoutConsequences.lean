@@ -27,6 +27,8 @@ they are `ComplexesSituation.isEquivalence_complexesFiberSquareComparison_proved
 * [Stacks Project, Tag 0DLK](https://stacks.math.columbia.edu/tag/0DLK)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift

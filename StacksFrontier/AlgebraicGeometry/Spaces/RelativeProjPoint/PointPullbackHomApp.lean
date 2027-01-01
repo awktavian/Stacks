@@ -26,8 +26,8 @@ file shows that in degree `n` it is the composition comparison of Stacks 03LU,
 ## Implementation notes
 
 The declarations of `StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjPoint.EtaleCoherence` and
-`StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjPoint.PullbackPointAlgebra` are elaborated in an
-environment without `Mathlib.Algebra.Category.Grp.Adjunctions`, those of
+`StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjPoint.PullbackPointAlgebra` are elaborated in
+an environment without `Mathlib.Algebra.Category.Grp.Adjunctions`, those of
 `StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjPoint.PointComparisonModule` in one with it.
 That file declares the instance `(forget AddCommGrpCat).IsRightAdjoint`
 (`AddCommGrpCat.instIsRightAdjointForgetAddMonoidHomCarrier`), through which instance search proves
@@ -130,7 +130,7 @@ attribute [-instance] AddCommGrpCat.instIsRightAdjointForgetAddMonoidHomCarrier 
 adjunction of the point of the restriction map along `x ≫ g = g ∘ x`. -/
 theorem pointPullbackHom_eq {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X'.1) :
+    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X'.obj) :
     pointPullbackHom g A T x =
       ((gradedAdj (X := smallEtaleRingedTopos B S hS (yonedaSpace B S hS T))
         (Y := smallEtaleRingedTopos B S hS X')
@@ -144,7 +144,7 @@ composition comparison of Stacks 03LU `x^*(g^*𝒜_n) ≅ (x ≫ g)^*𝒜_n` fol
 along `x ≫ g = g ∘ x`. -/
 theorem pointPullbackHom_app_eq {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X'.1) (n : ℤ) :
+    (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X'.obj) (n : ℤ) :
     (pointPullbackHom g A T x).app n =
       (modulePullbackCompIso B S hS (pointHom x) g).hom.app (A.piece n) ≫
         pullbackTransport (A.piece n) (rfl : pointHom x ≫ g = pointHom (x ≫ g.hom)) :=

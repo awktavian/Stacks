@@ -68,7 +68,7 @@ universe, so the required instance is assembled through abelian groups and then 
 size is shrunk to that of the small étale site. -/
 public theorem SmallEtale.hasSheafify_moduleCat (B : BigEtaleSite.{u}) (X : B.Scheme)
     (R : Type r) [Ring R] :
-    HasSheafify (SmallEtale.topology B X.1 X.property)
+    HasSheafify (SmallEtale.topology B X.obj X.property)
       (ModuleCat.{max (u + 1) r w} R) := by
   let : PreservesColimits
       (forget₂ (ModuleCat.{max (u + 1) r w} R) AddCommGrpCat) :=
@@ -85,16 +85,16 @@ public theorem SmallEtale.hasSheafify_moduleCat (B : BigEtaleSite.{u}) (X : B.Sc
 /-- The extension by zero, from an étale object `U` of `X`, of the constant sheaf with value
 the free rank-one `R`-module. -/
 public abbrev moduleShriekConstant (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (R : Type r) [Ring R] (U : SmallEtale B X.1 X.property) :
-    Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r w} R) := by
+    (R : Type r) [Ring R] (U : SmallEtale B X.obj X.property) :
+    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r w} R) := by
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, w} B X R
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, w} B U.obj.left R
   exact (Functor.sheafPullbackConstruction.sheafPullback
-    (smallEtalePostcompose B X.1 X.property U)
+    (smallEtalePostcompose B X.obj X.property U)
     (ModuleCat.{max (u + 1) r w} R)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
-    (SmallEtale.topology B X.1 X.property)).obj
-      ((constantSheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (SmallEtale.topology B X.obj X.property)).obj
+      ((constantSheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
         (ModuleCat.{max (u + 1) r w} R)).obj
           (ModuleCat.of R (ULift.{max (u + 1) w} R)))
 
@@ -104,11 +104,11 @@ isomorphism identifies the underlying presheaf of the cokernel with the pointwis
 lift of `F`. -/
 public def HasFiniteShriekPresentation (B : BigEtaleSite.{u}) (X : B.Scheme)
     (R : Type r) [Ring R]
-    (P : SmallEtale B X.1 X.property → Prop)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{w} R)) : Prop := by
+    (P : SmallEtale B X.obj X.property → Prop)
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{w} R)) : Prop := by
   let := SmallEtale.hasSheafify_moduleCat.{u, r, w} B X R
-  exact ∃ (n m : ℕ) (U : Fin n → SmallEtale B X.1 X.property)
-    (V : Fin m → SmallEtale B X.1 X.property),
+  exact ∃ (n m : ℕ) (U : Fin n → SmallEtale B X.obj X.property)
+    (V : Fin m → SmallEtale B X.obj X.property),
     (∀ i, P (U i)) ∧ (∀ j, P (V j)) ∧
       ∃ (f : (∐ fun j ↦ moduleShriekConstant.{u, r, w} B X R (V j)) ⟶
           (∐ fun i ↦ moduleShriekConstant.{u, r, w} B X R (U i))),

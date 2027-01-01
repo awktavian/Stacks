@@ -79,6 +79,10 @@ second holds for every one of them.
 * [Stacks Project, Tag 0920](https://stacks.math.columbia.edu/tag/0920)
 -/
 
+attribute [local instance] Stacks.Algebraization.isFiniteType_idealSheafSiteSubmodule
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -143,17 +147,17 @@ ringed-site model of `RΓ(U, -)` and with the completion
 reflector, both being reflections of `D(Γ(X, U))` onto the objects derived complete along
 `ℐ(U)`. -/
 theorem nonempty_iso_derivedSections_derivedCompletion_affine :
-    let P : ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.1))) :=
+    let P : ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.val))) :=
       fun L ↦ IsDerivedComplete (𝓘.ideal U) L
-    ∀ (C : DerivedCategory (ModuleCat.{u} Γ(X, U.1)) ⥤ P.FullSubcategory) (_ : C ⊣ P.ι),
+    ∀ (C : DerivedCategory (ModuleCat.{u} Γ(X, U.val)) ⥤ P.FullSubcategory) (_ : C ⊣ P.ι),
       Nonempty
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj
             ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
               (idealSheafSiteSubmodule 𝓘)).obj K) ≅
           (C ⋙ P.ι).obj
-            ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K)) := by
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} Γ(X, U.1))) :=
+            ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K)) := by
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} Γ(X, U.val))) :=
     Stacks.DerivedProducts.hasProductsOfShape_derivedCategory
   obtain ⟨n, g, hg, hspan, hgen⟩ := exists_eq_idealOfGlobalSections_overIdeal_affine 𝓘 U
   rw [← hspan]
@@ -161,26 +165,26 @@ theorem nonempty_iso_derivedSections_derivedCompletion_affine :
   -- [Stacks, Tag 0CQI] in the ringed-site model of `RΓ(U, -)`.
   obtain ⟨e₀⟩ :=
     AlgebraicGeometry.RingedSite.nonempty_iso_derivedSectionsOverObject_derivedCompletion
-      (opensRingedSite X.sheaf) (idealSheafSiteSubmodule 𝓘) U.1 g
+      (opensRingedSite X.sheaf) (idealSheafSiteSubmodule 𝓘) U.val g
       (fun i => (mem_idealSheafSiteSubmodule_obj_affine 𝓘 U (g i)).2 (hg i))
       (by
         refine Eq.trans ?_ hgen.symm
         exact congrArg (AlgebraicGeometry.RingedSite.idealOfGlobalSections _)
           (funext fun i => (globalSectionOfSection_eq_globalSectionOfTerminalSection
-            (opensRingedSite X.sheaf) U.1 (g i)).symm))
+            (opensRingedSite X.sheaf) U.val (g i)).symm))
       K
   -- The two models of `RΓ(U, -)` agree.
-  have Φ := derivedSectionsOverSiteIso (X := X) U.1
+  have Φ := derivedSectionsOverSiteIso (X := X) U.val
   -- The named completion along `g` is a reflection onto the objects derived complete along
   -- `ℐ(U) = (g_1, …, g_n)`, so it is identified with the arbitrary reflector `C`.
   refine ⟨(Φ.app _).symm ≪≫ e₀ ≪≫
     (ObjectProperty.isoOfReflection
       (fun L ↦ IsDerivedComplete (Ideal.span (Set.range g)) L)
-      adj.unit (DerivedCompletion.derivedCompletionUnit Γ(X, U.1) g)
+      adj.unit (DerivedCompletion.derivedCompletionUnit Γ(X, U.val) g)
       (fun Z ↦ (C.obj Z).property)
-      (DerivedCompletion.derivedCompletion_isReflection Γ(X, U.1) g).1
+      (DerivedCompletion.derivedCompletion_isReflection Γ(X, U.val) g).1
       (fun Z E' hE' ↦ ObjectProperty.bijective_precomp_adjunction_unit _ adj Z E' hE')
-      (DerivedCompletion.derivedCompletion_isReflection Γ(X, U.1) g).2 _).symm ≪≫
+      (DerivedCompletion.derivedCompletion_isReflection Γ(X, U.val) g).2 _).symm ≪≫
     (C ⋙ P.ι).mapIso (Φ.app K)⟩
 
 /-- **Stacks Project, Tag 0A0L.** Let `X` be a locally Noetherian scheme, `ℐ ⊂ 𝒪_X` a
@@ -222,26 +226,26 @@ derived-complete objects of D(A) is produced out of [Stacks, Tag 0920] and the c
 quantifies over it"]
 theorem exists_iso_homology_derivedSections_derivedCompletion_whole
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K) (p : ℤ) :
-    let P : ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.1))) :=
+    let P : ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.val))) :=
       fun L ↦ IsDerivedComplete (𝓘.ideal U) L
     let Hp := fun (L : DerivedCategory X.Modules) ↦
-      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).obj
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj L)
-    (∃ C : DerivedCategory (ModuleCat.{u} Γ(X, U.1)) ⥤ P.FullSubcategory,
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj L)
+    (∃ C : DerivedCategory (ModuleCat.{u} Γ(X, U.val)) ⥤ P.FullSubcategory,
         Nonempty (C ⊣ P.ι)) ∧
-      ∀ (C : DerivedCategory (ModuleCat.{u} Γ(X, U.1)) ⥤ P.FullSubcategory) (_ : C ⊣ P.ι),
+      ∀ (C : DerivedCategory (ModuleCat.{u} Γ(X, U.val)) ⥤ P.FullSubcategory) (_ : C ⊣ P.ι),
         Nonempty
           (Hp ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
               (idealSheafSiteSubmodule 𝓘)).obj K) ≅
-            ModuleCat.of Γ(X, U.1) (AdicCompletion (𝓘.ideal U) (Hp K))) ∧
+            ModuleCat.of Γ(X, U.val) (AdicCompletion (𝓘.ideal U) (Hp K))) ∧
         Nonempty
-          (ModuleCat.of Γ(X, U.1) (AdicCompletion (𝓘.ideal U) (Hp K)) ≅
-            (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) 0).obj
+          (ModuleCat.of Γ(X, U.val) (AdicCompletion (𝓘.ideal U) (Hp K)) ≅
+            (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) 0).obj
               ((C ⋙ P.ι).obj
-                ((DerivedCategory.singleFunctor (ModuleCat.{u} Γ(X, U.1)) 0).obj (Hp K)))) := by
+                ((DerivedCategory.singleFunctor (ModuleCat.{u} Γ(X, U.val)) 0).obj (Hp K)))) := by
   intro P Hp
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  refine ⟨exists_derivedCompletionAdjunction Γ(X, U.1) (𝓘.ideal U), fun C adj => ⟨?_, ?_⟩⟩
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  refine ⟨exists_derivedCompletionAdjunction Γ(X, U.val) (𝓘.ideal U), fun C adj => ⟨?_, ?_⟩⟩
   · obtain ⟨-, h⟩ :=
       exists_adjunction_and_homology_derivedSections_derivedCompletion_iso_adicCompletion X 𝓘 K
       ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)

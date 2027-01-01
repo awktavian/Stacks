@@ -173,7 +173,7 @@ theorem nonempty_baseChangeModule_iso_of_fibrePullbackIso
     (hEt : ∀ {Y T X' : Scheme.{u}} {fY : Y ⟶ T} {f' : X' ⟶ T} [Flat fY]
       [LocallyOfFinitePresentation fY] [Flat f'] [LocallyOfFinitePresentation f'] (e : X' ⟶ Y)
       [Etale e] (comm : e ≫ fY = f' ≫ 𝟙 T), Scheme.Hom.HasRelDualizingTransition e (𝟙 T) comm)
-    (ω : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (e : (Space.modulePullback B integerBase hZ (X.fibreFamilyHom hsq).totalMap).obj ω ≅
       (X.fibreFamily hsq).gluedRelativeDualizingSheaf hFib hEt)
     [hv : IsProper ((BigFppfOver.toScheme B integerBase hZ).map v)] :

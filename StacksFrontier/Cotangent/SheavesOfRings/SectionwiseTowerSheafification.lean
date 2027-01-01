@@ -23,7 +23,8 @@ sources and targets are identified with the vertices `L_{B/A} ⊗_B D`, `L_{D/A}
 ## Main definitions
 
 * `CategoryTheory.Sheaf.towerSheafifyChangeOfRingsIso`: change of rings along `h : B ⟶ D`
-  followed by sheafification is sheafification followed by extension of scalars.
+  followed by Mathlib's sheafification is sheafification followed by extension of scalars. It is
+  `Stacks.Sheaves.RingedToposModules.changeOfRingsCompSheafificationIso` at `h`.
 * `CategoryTheory.Sheaf.sheafifiedSectionwiseBaseChangedCotangentComplexIso`: the
   sheafification of `U ↦ L_{B(U)/A(U)} ⊗_{B(U)} D(U)` is `L_{B/A} ⊗_B D`.
 
@@ -33,6 +34,18 @@ sources and targets are identified with the vertices `L_{B/A} ⊗_B D`, `L_{D/A}
   sectionwise first map sheafifies to the first arrow of the triangle.
 * `CategoryTheory.Sheaf.sheafification_map_sectionwiseTowerChangeOfBaseMap`: the sectionwise
   second map sheafifies to the second arrow of the triangle.
+
+## Implementation notes
+
+Extension of scalars `Stacks.Sheaves.RingedToposModules.extendScalars` ends in the sealed
+sheafification `Stacks.SheafOfModules.Tensor.sheafification`, whereas the sectionwise complexes
+of this file are sheafified by Mathlib's `PresheafOfModules.sheafification`. The two meet in
+`Stacks.Sheaves.RingedToposModules.changeOfRingsCompSheafificationIso` of
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ChangeOfRingsLocalIso`, the comparison of two left
+adjoints of one functor, sealed with `irreducible_def` (the implementation notes there say why).
+The proofs below use it only through its characterisation
+`Stacks.Sheaves.RingedToposModules.homEquiv_changeOfRingsCompSheafificationIso_hom_app_comp`
+and the transposes along the two composite adjunctions.
 
 ## References
 
@@ -57,38 +70,93 @@ noncomputable instance : (towerExtendScalars.{u, v, w} J h).Additive :=
 
 /-- **Change of rings along `h` commutes with sheafification**: sheafifying the change of rings
 `D ⊗_{p,B} P` of a presheaf of `B`-modules is extending the scalars of the sheafification of
-`P`, through the change of rings of the sheafification unit of `P`. -/
+`P`. It is `Stacks.Sheaves.RingedToposModules.changeOfRingsCompSheafificationIso`, the comparison
+of two left adjoints of restriction of scalars along `h`, characterised by
+`CategoryTheory.Sheaf.homEquiv_towerSheafifyChangeOfRingsIso_hom_app_comp`. -/
 noncomputable def towerSheafifyChangeOfRingsIso :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     towerChangeOfRings J h ⋙ PresheafOfModules.sheafification.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj) ≅
       PresheafOfModules.sheafification.{max u v w}
           (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj) ⋙
         towerExtendScalars.{u, v, w} J h :=
-  NatIso.ofComponents
-    (fun P => Stacks.Sheaves.RingedToposModules.extendScalarsSheafifyIso h.hom
-      (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
-      (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).property P)
-    (fun {P Q} f => by
-      let RB := Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B
-      let RD := Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D
-      let aD := PresheafOfModules.sheafification.{max u v w} (𝟙 RD.obj)
-      let aB := PresheafOfModules.sheafification.{max u v w} (𝟙 RB.obj)
-      let η := (PresheafOfModules.sheafificationAdjunction.{max u v w} (𝟙 RB.obj)).unit
-      let F := towerChangeOfRings J h
-      have hη : f ≫ η.app Q = η.app P ≫ (aB.map f).val := η.naturality f
-      have hF : F.map f ≫ F.map (η.app Q) = F.map (η.app P) ≫ F.map (aB.map f).val :=
-        (F.map_comp _ _).symm.trans ((congrArg F.map hη).trans (F.map_comp _ _))
-      exact (aD.map_comp _ _).symm.trans ((congrArg aD.map hF).trans (aD.map_comp _ _)))
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+  Stacks.Sheaves.RingedToposModules.changeOfRingsCompSheafificationIso h.hom
+    (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).property
+
+/-- **The transposes through `towerSheafifyChangeOfRingsIso`.** A map `ψ` out of the extension of
+scalars of the sheafification of `P`, precomposed with `towerSheafifyChangeOfRingsIso`, has the
+same transpose along the change-of-rings adjunction followed by the sheafification adjunction as
+`ψ` has along the sheafification adjunction followed by
+`CategoryTheory.Sheaf.towerExtendRestrictAdjunction`. -/
+theorem homEquiv_towerSheafifyChangeOfRingsIso_hom_app_comp
+    (P : PresheafOfModules.{max u v w}
+      (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)
+    {M : targetModules.{u, v, w} J D}
+    (ψ : haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+      haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+      (towerExtendScalars.{u, v, w} J h).obj ((PresheafOfModules.sheafification.{max u v w}
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).obj P) ⟶ M) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    ((towerChangeOfRingsAdjunction J h).comp (PresheafOfModules.sheafificationAdjunction.{max u v w}
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj))).homEquiv P M
+        ((towerSheafifyChangeOfRingsIso J h).hom.app P ≫ ψ) =
+      ((PresheafOfModules.sheafificationAdjunction.{max u v w}
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).comp
+          (towerExtendRestrictAdjunction.{u, v, w} J h)).homEquiv P M ψ :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+  Stacks.Sheaves.RingedToposModules.homEquiv_changeOfRingsCompSheafificationIso_hom_app_comp h.hom
+    (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).property P ψ
+
+/-- Transposing `towerSheafifyChangeOfRingsIso`, followed by the extension of scalars of a map `φ`
+out of the sheafification of `P` and by the transpose along
+`CategoryTheory.Sheaf.towerExtendRestrictAdjunction` of `k`, along the change-of-rings adjunction
+followed by the sheafification adjunction gives the transpose of `φ` along the sheafification
+adjunction, followed by `k`. -/
+theorem homEquiv_towerSheafifyChangeOfRingsIso_hom_app_comp_map_comp
+    (P : PresheafOfModules.{max u v w}
+      (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)
+    {L : targetModules.{u, v, w} J B} {M : targetModules.{u, v, w} J D}
+    (φ : haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+      haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+      (PresheafOfModules.sheafification.{max u v w}
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).obj P ⟶ L)
+    (k : L ⟶ (squareRestrict.{u, v, w} J h).obj M) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    ((towerChangeOfRingsAdjunction J h).comp (PresheafOfModules.sheafificationAdjunction.{max u v w}
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj))).homEquiv P M
+        ((towerSheafifyChangeOfRingsIso J h).hom.app P ≫ (towerExtendScalars.{u, v, w} J h).map φ ≫
+          ((towerExtendRestrictAdjunction.{u, v, w} J h).homEquiv L M).symm k) =
+      (PresheafOfModules.sheafificationAdjunction.{max u v w}
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).homEquiv P L φ ≫
+        (SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars (𝟙 _)).map k := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+  rw [homEquiv_towerSheafifyChangeOfRingsIso_hom_app_comp]
+  simp only [Adjunction.comp_homEquiv, Equiv.trans_apply]
+  rw [Adjunction.homEquiv_naturality_left, Equiv.apply_symm_apply,
+    Adjunction.homEquiv_naturality_right]
 
 /-- **The first vertex is the sheafification of `U ↦ L_{B(U)/A(U)} ⊗_{B(U)} D(U)`**: the
 sheafification of the degreewise change of rings along `h` of the sectionwise cotangent complex
 of `A ⟶ B` is the degreewise base change `L_{B/A} ⊗_B D`, as complexes of sheaves of
 `D`-modules. -/
 noncomputable def sheafifiedSectionwiseBaseChangedCotangentComplexIso :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ((PresheafOfModules.sheafification.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj (sectionwiseBaseChangedCotangentComplex J g h) ≅
       baseChangedCotangentComplex.{u, v, w} J g h :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (Functor.mapHomologicalComplexCompIso (towerSheafifyChangeOfRingsIso J h)
       (ComplexShape.up ℤ)).app (sectionwiseCotangentModuleComplex J g) ≪≫
     (Functor.mapHomologicalComplexCompIso (Iso.refl _) (ComplexShape.up ℤ)).symm.app
@@ -148,30 +216,6 @@ theorem sectionwiseTowerChangeOfBaseMap_comp_comparison (j : ℤ) :
   exact e.symm
 /-! ## The first arrow through extension of scalars -/
 
-/-- A transpose along `CategoryTheory.Sheaf.towerExtendRestrictAdjunction`, read on underlying
-presheaves of modules, is the transpose along the composite of the change-of-rings adjunction
-with the sheafification adjunction. -/
-theorem towerExtendRestrictAdjunction_homEquiv_val {L : targetModules.{u, v, w} J B}
-    {M : targetModules.{u, v, w} J D} (Φ : (towerExtendScalars.{u, v, w} J h).obj L ⟶ M) :
-    ((towerExtendRestrictAdjunction.{u, v, w} J h).homEquiv L M Φ).val =
-      ((towerChangeOfRingsAdjunction J h).comp
-        (PresheafOfModules.sheafificationAdjunction.{max u v w}
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj))).homEquiv
-            L.val M Φ := by
-  have h₁ := Stacks.Sheaves.RingedToposModules.forget_map_extendRestrictScalarsAdjunction_unit_app
-    J h.hom (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
-    (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).property L
-  have h₂ := Adjunction.comp_unit_app (towerChangeOfRingsAdjunction J h)
-    (PresheafOfModules.sheafificationAdjunction.{max u v w}
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj)) L.val
-  refine (congrArg SheafOfModules.Hom.val
-    ((towerExtendRestrictAdjunction.{u, v, w} J h).homEquiv_unit L M Φ)).trans ?_
-  refine Eq.trans ?_ (Adjunction.homEquiv_unit ((towerChangeOfRingsAdjunction J h).comp
-    (PresheafOfModules.sheafificationAdjunction.{max u v w}
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj))) L.val M Φ).symm
-  refine Eq.trans ?_ (congrArg (· ≫ _) h₂.symm)
-  exact congrArg (· ≫ ((squareRestrict.{u, v, w} J h).map Φ).val) h₁
-
 /-- Read through the comparison of extension of scalars with the extension of complexes and the
 alternating-face-map complex, the first arrow of the triangle is, in every degree, the transpose
 along the extension–restriction adjunction of the map of cotangent complexes induced by the
@@ -209,7 +253,7 @@ theorem towerCotangentBaseChange_f_eq_homEquiv_symm (j : ℤ) :
           ((alternatingFaceMapComplex (targetModules.{u, v, w} J B)).obj
             (cotangentSimplicialModule.{u, v, w} J g).object)
           (ComplexShape.embeddingUpIntLE 0)))).mpr ?_
-      show _ = (HomologicalComplex.mapHomologicalComplexExtendIso _ _ _).hom.f _ ≫ _
+      change _ = (HomologicalComplex.mapHomologicalComplexExtendIso _ _ _).hom.f _ ≫ _
       rw [HomologicalComplex.mapHomologicalComplexExtendIso_hom_f _ _ _ hn,
         HomologicalComplex.extendMap_f _ _ hn]
       refine (Category.assoc _ _ _).trans (Eq.trans ?_ (Category.assoc _ _ _).symm)
@@ -232,10 +276,14 @@ identification of the sheafification of `U ↦ L_{B(U)/A(U)}` with `L_{B/A}` is 
 of Tag 08SX. -/
 theorem sheafificationAdjunction_homEquiv_sheafifiedSectionwiseCotangentModuleComplexIso_f
     {A' B' : Sheaf J CommRingCat.{max u v w}} (f : A' ⟶ B') (j : ℤ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (PresheafOfModules.sheafificationAdjunction.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B').obj)).homEquiv _ _
         ((sheafifiedSectionwiseCotangentModuleComplexIso J f).hom.f j) =
       (sectionwiseCotangentModuleComplexComparison J f).f j :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (congrArg (fun E => E ((sheafifiedSectionwiseCotangentModuleComplexIso J f).hom.f j))
     (Equiv.ext fun k => PresheafOfModules.sheafificationAdjunction_homEquiv_apply _ k)).trans
     (Equiv.apply_symm_apply _ _)
@@ -246,12 +294,16 @@ the canonical map of Tag 08SX. -/
 private theorem sheafificationAdjunction_homEquiv_map_comp_iso_f
     {A' B' : Sheaf J CommRingCat.{max u v w}} (f : A' ⟶ B') (j : ℤ) {X'}
     (φ : X' ⟶ (sectionwiseCotangentModuleComplex J f).X j) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (PresheafOfModules.sheafificationAdjunction.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B').obj)).homEquiv _ _
         ((PresheafOfModules.sheafification.{max u v w}
           (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B').obj)).map φ ≫
           (sheafifiedSectionwiseCotangentModuleComplexIso J f).hom.f j) =
       φ ≫ (sectionwiseCotangentModuleComplexComparison J f).f j := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [Adjunction.homEquiv_naturality_left,
     sheafificationAdjunction_homEquiv_sheafifiedSectionwiseCotangentModuleComplexIso_f]
   rfl
@@ -268,6 +320,8 @@ theorem towerChangeOfRingsAdjunction_homEquiv_sectionwiseTowerBaseChangeComplexM
 /-- The transpose of the sheafified sectionwise first map, read in `L_{D/A}`, along the composite
 of the change-of-rings and sheafification adjunctions. -/
 theorem sheafifiedSectionwiseTowerBaseChange_transpose (j : ℤ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ((towerChangeOfRingsAdjunction J h).comp (PresheafOfModules.sheafificationAdjunction.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj))).homEquiv _ _
         ((PresheafOfModules.sheafification.{max u v w}
@@ -277,6 +331,8 @@ theorem sheafifiedSectionwiseTowerBaseChange_transpose (j : ℤ) :
       (sectionwiseTowerBaseChangeMap J g h).f j ≫
         (PresheafOfModules.restrictScalars (towerRingMap J h)).map
           ((sectionwiseCotangentModuleComplexComparison J (g ≫ h)).f j) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [Adjunction.comp_homEquiv, Equiv.trans_apply]
   have e₂ := (towerChangeOfRingsAdjunction J h).homEquiv_naturality_right
       (X := (sectionwiseCotangentModuleComplex J g).X j)
@@ -290,23 +346,11 @@ theorem sheafifiedSectionwiseTowerBaseChange_transpose (j : ℤ) :
     e₂.trans (congrArg (· ≫ _)
     (towerChangeOfRingsAdjunction_homEquiv_sectionwiseTowerBaseChangeComplexMap_f J g h j))
 
-/-- The sheafification unit followed by the degree-`j` component of the identification of the
-sheafification of `U ↦ L_{B(U)/A(U)}` with `L_{B/A}` is the canonical map of Tag 08SX. -/
-theorem sheafificationAdjunction_unit_comp_sheafifiedSectionwiseCotangentModuleComplexIso_f
-    (j : ℤ) :
-    (PresheafOfModules.sheafificationAdjunction.{max u v w}
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).unit.app
-          ((sectionwiseCotangentModuleComplex J g).X j) ≫
-        ((sheafifiedSectionwiseCotangentModuleComplexIso J g).hom.f j).val =
-      (sectionwiseCotangentModuleComplexComparison J g).f j :=
-  ((PresheafOfModules.sheafificationAdjunction.{max u v w}
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).homEquiv_unit _ _
-      ((sheafifiedSectionwiseCotangentModuleComplexIso J g).hom.f j)).symm.trans
-    (sheafificationAdjunction_homEquiv_sheafifiedSectionwiseCotangentModuleComplexIso_f g j)
-
 /-- The transpose of the first arrow, read on the sheafification of `U ↦ L_{B(U)/A(U)}`, along
 the composite of the change-of-rings and sheafification adjunctions. -/
 theorem towerCotangentBaseChange_transpose (j : ℤ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ((towerChangeOfRingsAdjunction J h).comp (PresheafOfModules.sheafificationAdjunction.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj))).homEquiv _ _
         ((towerSheafifyChangeOfRingsIso J h).hom.app ((sectionwiseCotangentModuleComplex J g).X j) ≫
@@ -316,36 +360,23 @@ theorem towerCotangentBaseChange_transpose (j : ℤ) :
             ((squareCotangentComplexMap (towerBaseChangeSquare.{u, v, w} J g h)).f j)) =
       (sectionwiseCotangentModuleComplexComparison J g).f j ≫
         (SheafOfModules.forget _).map
-          ((squareCotangentComplexMap (towerBaseChangeSquare.{u, v, w} J g h)).f j) := by
-  have e₁ := Adjunction.homEquiv_naturality_left ((towerChangeOfRingsAdjunction J h).comp
-    (PresheafOfModules.sheafificationAdjunction.{max u v w}
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj)))
-    ((PresheafOfModules.sheafificationAdjunction.{max u v w}
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).unit.app
-        ((sectionwiseCotangentModuleComplex J g).X j))
-    ((towerExtendScalars.{u, v, w} J h).map
-        ((sheafifiedSectionwiseCotangentModuleComplexIso J g).hom.f j) ≫
-      ((towerExtendRestrictAdjunction.{u, v, w} J h).homEquiv _ _).symm
-        ((squareCotangentComplexMap (towerBaseChangeSquare.{u, v, w} J g h)).f j))
-  have e₂ := Adjunction.homEquiv_naturality_left ((towerChangeOfRingsAdjunction J h).comp
-    (PresheafOfModules.sheafificationAdjunction.{max u v w}
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj)))
-    ((sheafifiedSectionwiseCotangentModuleComplexIso J g).hom.f j).val
-    (((towerExtendRestrictAdjunction.{u, v, w} J h).homEquiv _ _).symm
-        ((squareCotangentComplexMap (towerBaseChangeSquare.{u, v, w} J g h)).f j))
-  have e₃ := (towerExtendRestrictAdjunction_homEquiv_val J h
-      (((towerExtendRestrictAdjunction.{u, v, w} J h).homEquiv _ _).symm
-        ((squareCotangentComplexMap (towerBaseChangeSquare.{u, v, w} J g h)).f j))).symm.trans
-      (congrArg SheafOfModules.Hom.val (Equiv.apply_symm_apply _ _))
-  refine e₁.trans ((congrArg (_ ≫ ·) (e₂.trans (congrArg (_ ≫ ·) e₃))).trans ?_)
-  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
-    (sheafificationAdjunction_unit_comp_sheafifiedSectionwiseCotangentModuleComplexIso_f J g j))
+          ((squareCotangentComplexMap (towerBaseChangeSquare.{u, v, w} J g h)).f j) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+  (homEquiv_towerSheafifyChangeOfRingsIso_hom_app_comp_map_comp J h
+      ((sectionwiseCotangentModuleComplex J g).X j)
+      ((sheafifiedSectionwiseCotangentModuleComplexIso J g).hom.f j)
+      ((squareCotangentComplexMap (towerBaseChangeSquare.{u, v, w} J g h)).f j)).trans
+    (congrArg (· ≫ _)
+      (sheafificationAdjunction_homEquiv_sheafifiedSectionwiseCotangentModuleComplexIso_f g j))
 
 /-- **The first arrow, sheafified, in one degree.** Sheafifying the sectionwise map
 `L_{B(U)/A(U)} ⊗_{B(U)} D(U) ⟶ L_{D(U)/A(U)}` in degree `j` and identifying the target with
 `L_{D/A}` gives the transpose of the map of cotangent complexes induced by `(𝟙 A, h)`, read on
 the base change of `L_{B/A}`. -/
 theorem sheafification_map_sectionwiseTowerBaseChangeComplexMap_f (j : ℤ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (PresheafOfModules.sheafification.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj)).map
         ((sectionwiseTowerBaseChangeComplexMap J g h).f j) ≫
@@ -355,6 +386,8 @@ theorem sheafification_map_sectionwiseTowerBaseChangeComplexMap_f (j : ℤ) :
         ((sheafifiedSectionwiseCotangentModuleComplexIso J g).hom.f j) ≫
       ((towerExtendRestrictAdjunction.{u, v, w} J h).homEquiv _ _).symm
         ((squareCotangentComplexMap (towerBaseChangeSquare.{u, v, w} J g h)).f j) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (((towerChangeOfRingsAdjunction J h).comp (PresheafOfModules.sheafificationAdjunction.{max u v w}
     (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj))).homEquiv
       ((sectionwiseCotangentModuleComplex J g).X j) ((cotangentComplex J (g ≫ h)).X j)).injective
@@ -366,12 +399,16 @@ theorem sheafification_map_sectionwiseTowerBaseChangeComplexMap_f (j : ℤ) :
 `L_{D(U)/A(U)} ⟶ L_{D(U)/B(U)}` in degree `j` and identifying source and target with `L_{D/A}`
 and `L_{D/B}` gives the second arrow of the triangle. -/
 theorem sheafification_map_sectionwiseTowerChangeOfBaseMap_f (j : ℤ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (PresheafOfModules.sheafification.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj)).map
         ((sectionwiseTowerChangeOfBaseMap J g h).f j) ≫
       (sheafifiedSectionwiseCotangentModuleComplexIso J h).hom.f j =
     (sheafifiedSectionwiseCotangentModuleComplexIso J (g ≫ h)).hom.f j ≫
       (towerCotangentChangeOfBase.{u, v, w} J g h).f j := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   refine ((PresheafOfModules.sheafificationAdjunction.{max u v w}
     (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj)).homEquiv
       ((sectionwiseCotangentModuleComplex J (g ≫ h)).X j) ((cotangentComplex J h).X j)).injective ?_
@@ -390,12 +427,16 @@ theorem sheafification_map_sectionwiseTowerChangeOfBaseMap_f (j : ℤ) :
 `CategoryTheory.Sheaf.towerCotangentBaseChange`, once its source and target are identified with
 `L_{B/A} ⊗_B D` and `L_{D/A}`. -/
 theorem sheafification_map_sectionwiseTowerBaseChangeComplexMap :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ((PresheafOfModules.sheafification.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj)).mapHomologicalComplex
           (ComplexShape.up ℤ)).map (sectionwiseTowerBaseChangeComplexMap J g h) =
       (sheafifiedSectionwiseBaseChangedCotangentComplexIso J g h).hom ≫
         towerCotangentBaseChange.{u, v, w} J g h ≫
           (sheafifiedSectionwiseCotangentModuleComplexIso J (g ≫ h)).inv := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [← Category.assoc, Iso.eq_comp_inv]
   refine HomologicalComplex.hom_ext _ _ fun j => ?_
   have eT : (sheafifiedSectionwiseBaseChangedCotangentComplexIso J g h).hom.f j =
@@ -421,12 +462,16 @@ theorem sheafification_map_sectionwiseTowerBaseChangeComplexMap :
 `U ↦ (L_{D(U)/A(U)} ⟶ L_{D(U)/B(U)})` gives `CategoryTheory.Sheaf.towerCotangentChangeOfBase`,
 once its source and target are identified with `L_{D/A}` and `L_{D/B}`. -/
 theorem sheafification_map_sectionwiseTowerChangeOfBaseMap :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ((PresheafOfModules.sheafification.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).obj)).mapHomologicalComplex
           (ComplexShape.up ℤ)).map (sectionwiseTowerChangeOfBaseMap J g h) =
       (sheafifiedSectionwiseCotangentModuleComplexIso J (g ≫ h)).hom ≫
         towerCotangentChangeOfBase.{u, v, w} J g h ≫
           (sheafifiedSectionwiseCotangentModuleComplexIso J h).inv := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [← Category.assoc, Iso.eq_comp_inv]
   exact HomologicalComplex.hom_ext _ _ (sheafification_map_sectionwiseTowerChangeOfBaseMap_f J g h)
 

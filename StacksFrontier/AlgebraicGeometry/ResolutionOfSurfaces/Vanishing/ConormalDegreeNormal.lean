@@ -85,7 +85,7 @@ theorem not_isTrivial_conormalSheaf_of_component_section [IsNormal V.X]
     (s : (conormalOnComponent V I i).sections) (hs : s.eval (op ⊤) ≠ 0)
     (hzero : ∃ y : componentScheme V i, y ∉ Stacks.SheafOfModules.nonvanishingLocus
       (X := (componentScheme V i).toRingedSpace) (conormalOnComponent V I i) s) :
-    ¬ SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.2
+    ¬ SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.property
       (Stacks.Conormal.conormalSheaf I.subschemeι) :=
   not_isTrivial_conormalSheaf V hdim I hne hZs
     (vanishingSectionDegreePos (V.base.residueField V.closedPoint)) i hCi s hs hzero

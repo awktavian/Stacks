@@ -38,6 +38,13 @@ In the namespace `AlgebraicGeometry.Space.DescentSituation`:
 * [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -79,22 +86,22 @@ theorem perfectHomsDescend_restrictTo_of_isElementaryDistinguishedSquare
   refine (stageHomSystem_isColimitAt_iff _ E K).1 ?_
   have := isDirected_laterStages D
   have : IsDirected {k // i ≤ k} (· ≤ ·) := ⟨fun a b => by
-    obtain ⟨c, h₁, h₂⟩ := directed_of (· ≤ ·) a.1 b.1
-    exact ⟨⟨c, a.2.trans h₁⟩, h₁, h₂⟩⟩
+    obtain ⟨c, h₁, h₂⟩ := directed_of (· ≤ ·) a.val b.val
+    exact ⟨⟨c, a.property.trans h₁⟩, h₁, h₂⟩⟩
   have : ∀ k, ((D.restrictTo hW₀ hW₀qc hW₀qs w).stagePullbackFunctor i k).IsTriangulated :=
     fun k => isTriangulated_derivedPullback _ (isMorphismOfSites_spacesEtaleModelHom B S hS _)
   have : ((D.restrictTo hW₀ hW₀qc hW₀qs w).limitPullbackFunctor i).IsTriangulated :=
     isTriangulated_derivedPullback _ (isMorphismOfSites_spacesEtaleModelHom B S hS _)
   let p : (D.restrictTo hW₀ hW₀qc hW₀qs w).system.obj (op i) ⟶ W₀ :=
-    pullback.snd (D.system.map (homOfLE i.2).op) w
+    pullback.snd (D.system.map (homOfLE i.property).op) w
   have hsqi := isElementaryDistinguishedSquare_preimage B S hS hW₀
     ((D.restrictTo hW₀ hW₀qc hW₀qs w).algebraicSpace i) U f hsq p
   have hWsq : IsElementaryDistinguishedSquare B S hS
       (⟨(D.restrictTo hW₀ hW₀qc hW₀qs w).system.obj (op i),
-        (D.restrictTo hW₀ hW₀qc hW₀qs w).algebraicSpace i⟩ : AlgebraicSpaces B S hS).2
+        (D.restrictTo hW₀ hW₀qc hW₀qs w).algebraicSpace i⟩ : AlgebraicSpaces B S hS).property
       (U.preimage p) (pullback.snd f p) := hsqi
   have hW₀sq : IsElementaryDistinguishedSquare B S hS
-      (⟨W₀, hW₀⟩ : AlgebraicSpaces B S hS).2 U f := hsq
+      (⟨W₀, hW₀⟩ : AlgebraicSpaces B S hS).property U f := hsq
   obtain ⟨m₁, m₂, m₃, hT⟩ := exists_mem_distTriang_spacesEtaleModelMayerVietoris B S hS hWsq E
   have hUe := isEtale_edsOpenHom B S hS (W := ⟨W₀, hW₀⟩) hW₀sq
   have hPe := isEtale_edsInterHom B S hS (W := ⟨W₀, hW₀⟩) hW₀sq

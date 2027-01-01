@@ -28,6 +28,9 @@ All names below are in the namespace `AlgebraicGeometry.Space`.
 * `representedZariskiModulePullback_exact_representedZariskiPullbackExact`: `ε^*` is exact.
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasWeakSheafify_ringedTopos_J
+attribute [local instance] AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_ringedTopos_J
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits TopologicalSpace
@@ -41,13 +44,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppf
 
 /-- The direct image of sheaves of sets along the equivalence of small étale sites is an
 equivalence. -/
-instance
+theorem
     isEquivalence_representedSmallEtaleRingedToposHom_pushforward_representedZariskiPullbackExact :
     (representedSmallEtaleRingedToposHomRepresentedZariskiRingedToposHom
       B S hS U).toToposHom.pushforward.IsEquivalence :=
   inferInstanceAs (Equivalence.sheafCongr (representedSchemeSmallEtaleTopology B S hS U)
     (SmallEtale.topology B S hS (yoneda.obj U))
     (representedSmallEtaleEquivalence B S hS U).symm (Type u)).inverse.IsEquivalence
+
+attribute [local instance]
+  isEquivalence_representedSmallEtaleRingedToposHom_pushforward_representedZariskiPullbackExact
 
 /-- The structure map of the identification of structure sheaves is invertible. -/
 instance isIso_representedCommRingStructureMap_representedZariskiPullbackExact :
@@ -136,7 +142,7 @@ def representedZariskiSectionsComparisonRepresentedZariskiPullbackExact
   naturality _ _ _ := rfl
 
 /-- The direct image along `ε` followed by sections over an open preserves finite products. -/
-instance preservesFiniteProducts_representedZariski_pushforward_comp_sections_representedZariskiPullbackExact
+instance preservesFiniteProducts_representedZariski_pushforward_comp_sections_pullbackExact
     (W : (representedSchemeRepresentedZariskiRingedToposHom B S hS U).Opens) :
     PreservesFiniteProducts
       ((representedZariskiRingedToposHomRepresentedZariskiRingedToposHom

@@ -51,7 +51,7 @@ public theorem exists_iso_normalizationSchemeOverField_of_iso
     (normalizationOverField K sA ≫ τ.hom)
     (fun U hU ↦ finite_irreducibleComponents_of_locallyOfFiniteType K
       (normalizationOverField K sA ≫ sA) _
-      (QuasiCompact.isCompact_preimage (f := normalizationOverField K sA ≫ τ.hom) _ U.2 hU))
+      (QuasiCompact.isCompact_preimage (f := normalizationOverField K sA ≫ τ.hom) _ U.is_open' hU))
     fun U _ ↦ by
       rw [morphismRestrict_comp]
       exact (Scheme.isBirational_normalization_morphismRestrict A

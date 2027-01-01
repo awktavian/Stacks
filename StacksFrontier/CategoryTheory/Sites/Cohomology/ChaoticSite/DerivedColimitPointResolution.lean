@@ -303,7 +303,7 @@ lemma quasiIso_total_map_of_upperBound
     HomologicalComplex₂.total.map (Z.ιStupidTrunc (ComplexShape.embeddingUpIntGE c)) (up ℤ) ≫
       HomologicalComplex₂.total.map f (up ℤ) := by
     rw [← HomologicalComplex₂.total.map_comp, ← HomologicalComplex₂.total.map_comp,
-      HomologicalComplex.stupidTruncMap_ιStupidTrunc]
+      HomologicalComplex.ιStupidTrunc_naturality]
   have hιZ := isIso_homologyMap_total_map_ιStupidTrunc Z b c n hZq (by omega)
   have hιZ' := isIso_homologyMap_total_map_ιStupidTrunc Z' b c n hZ'q (by omega)
   have hcomp : IsIso (HomologicalComplex.homologyMap (HomologicalComplex₂.total.map
@@ -334,7 +334,6 @@ lemma totalFlipIso_naturality {Z Z' : HomologicalComplex₂ A (up ℤ) (up ℤ)}
     Units.smul_def, HomologicalComplex₂.flipFunctor_map_f_f]
   rw (transparency := .default) [Preadditive.zsmul_comp, HomologicalComplex₂.ιTotal_map,
     Preadditive.comp_zsmul]
-  rfl
 
 /-- **[Stacks, Tag 0133] for double complexes bounded above, on the rows**: a morphism of double
 complexes vanishing in first degrees `> a` and in second degrees `> b` which is a

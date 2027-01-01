@@ -28,6 +28,15 @@ the diagonal of the model at `E P`, `E M`, `E K`, brought back along `E`.
 * [Stacks Project, Tag 0BYU](https://stacks.math.columbia.edu/tag/0BYU)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_smallEtaleModelPullbackOnHomotopy
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -35,10 +44,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -59,38 +64,38 @@ theorem smallEtaleModelDerivedTensorIso_associativity (X : AlgebraicSpaces B S h
         (smallEtaleModelDerivedTensorIso B S hS X).hom.app
           (A, ((smallEtaleDerivedTensor B S hS X).obj A').obj A'') ≫
         ((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS X.1 X.2)).obj
+          (smallEtaleModelRingedSite B S hS X.obj X.property)).obj
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj A)).map
           ((smallEtaleModelDerivedTensorIso B S hS X).hom.app (A', A'')) =
       (smallEtaleModelDerivedTensorIso B S hS X).hom.app
           (((smallEtaleDerivedTensor B S hS X).obj A).obj A', A'') ≫
         ((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS X.1 X.2)).map
+          (smallEtaleModelRingedSite B S hS X.obj X.property)).map
             ((smallEtaleModelDerivedTensorIso B S hS X).hom.app (A, A'))).app
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj A'') ≫
         ((Stacks.SheafOfModules.canonicalDerivedTensorProduct
-          (smallEtaleModelRingedSite B S hS X.1 X.2)).associatorGeneral
+          (smallEtaleModelRingedSite B S hS X.obj X.property)).associatorGeneral
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj A)
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj A')
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj A'')).hom :=
   CategoryTheory.PullbackInternalHom.assoc_of_natIso (smallEtaleDerivedTensorAssociator X)
     (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-      (smallEtaleModelRingedSite B S hS X.1 X.2)).associatorGeneral
+      (smallEtaleModelRingedSite B S hS X.obj X.property)).associatorGeneral
     (smallEtaleModelDerivedPullbackIso B S hS X)
     (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso
       (smallEtaleModelRingedToposHom B S hS X)
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2))
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
       (smallEtaleDerivedTensorProduct B S hS X))
     (smallEtaleModelDerivedTensorIso B S hS X)
     (fun A A' => by simp [smallEtaleModelDerivedTensorIso])
     (fun a b e => (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-      (smallEtaleModelRingedSite B S hS X.1 X.2)).associatorGeneral_naturality a b e)
+      (smallEtaleModelRingedSite B S hS X.obj X.property)).associatorGeneral_naturality a b e)
     A A' A''
     (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso_associativity
       (smallEtaleModelRingedToposHom B S hS X)
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2))
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
       (smallEtaleDerivedTensorProduct B S hS X) A A' A'')
 
 /-- **The tensor–Hom diagonal of `X` is invertible as soon as that of the model is**, at the
@@ -100,11 +105,13 @@ associators of `⊗^L`: `P ⊗^L R𝓗om(M, K) ⟶ R𝓗om(M, P ⊗^L K)` is the
 theorem isIso_leftTensorHomDiagonal_of_model (X : AlgebraicSpaces B S hS)
     (P M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (h : IsIso (CategoryTheory.PullbackInternalHom.leftTensorHomDiagonal
-      (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
-      (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
-      (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2))
+      (Stacks.SheafOfModules.derivedTensorProductFunctor
+          (smallEtaleModelRingedSite B S hS X.obj X.property))
+      (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
+      (RingedSite.derivedTensorSheafHomAdjunction
+          (smallEtaleModelRingedSite B S hS X.obj X.property))
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2)).associatorGeneral
+        (smallEtaleModelRingedSite B S hS X.obj X.property)).associatorGeneral
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj P)
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj M)
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj K))) :
@@ -114,19 +121,21 @@ theorem isIso_leftTensorHomDiagonal_of_model (X : AlgebraicSpaces B S hS)
       P M K) :=
   CategoryTheory.PullbackInternalHom.isIso_leftTensorHomDiagonal_transport
     (smallEtaleModelDerivedEquivalence B S hS X) (smallEtaleDerivedTensor B S hS X)
-    (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (Stacks.SheafOfModules.derivedTensorProductFunctor
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
     (smallEtaleModelDerivedTensorIso B S hS X)
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
-    (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.obj X.property))
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS X)
     (smallEtaleDerivedTensorRightIso B S hS X) (smallEtaleDerivedTensorRightIso_hom_app X)
     (smallEtaleDerivedTensorSheafHomAdjunction_eq X)
     (smallEtaleDerivedTensorAssociator X)
     (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-      (smallEtaleModelRingedSite B S hS X.1 X.2)).associatorGeneral
+      (smallEtaleModelRingedSite B S hS X.obj X.property)).associatorGeneral
     (smallEtaleModelDerivedTensorIso_associativity X)
     (fun A _ _ b E => (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-      (smallEtaleModelRingedSite B S hS X.1 X.2)).associatorGeneral_naturality_middle A b E)
+      (smallEtaleModelRingedSite B S hS X.obj
+          X.property)).associatorGeneral_naturality_middle A b E)
     P M K h
 
 end AlgebraicGeometry.Space

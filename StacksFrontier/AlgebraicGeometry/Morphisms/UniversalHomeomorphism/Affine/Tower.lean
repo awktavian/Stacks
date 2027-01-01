@@ -77,26 +77,26 @@ private lemma finiteTowerPredicate_bot (A B : Type u) [CommRing A] [CommRing B]
 private lemma finiteTowerPredicate_iSup_of_chain {A B : Type u} [CommRing A] [CommRing B]
     [Algebra A B] (c : Set (Subalgebra A B)) (hc : IsChain (· ≤ ·) c)
     (hcne : c.Nonempty) (hgood : ∀ C ∈ c, finiteTowerPredicate A B C) :
-    finiteTowerPredicate A B (⨆ C : {C : Subalgebra A B // C ∈ c}, C.1) := by
+    finiteTowerPredicate A B (⨆ C : {C : Subalgebra A B // C ∈ c}, C.val) := by
   classical
   obtain ⟨C₀, hC₀⟩ := hcne
   let I := {C : Subalgebra A B // C ∈ c}
-  have hdir : Directed (· ≤ ·) (fun i : I => i.1) := by
+  have hdir : Directed (· ≤ ·) (fun i : I => i.val) := by
     intro i j
-    obtain ⟨k, hk, hik, hjk⟩ := hc.directedOn i.1 i.2 j.1 j.2
+    obtain ⟨k, hk, hik, hjk⟩ := hc.directedOn i.val i.property j.val j.property
     exact ⟨⟨k, hk⟩, hik, hjk⟩
-  have hmember {x : B} (hx : x ∈ ⨆ i : I, i.1) : ∃ i : I, x ∈ i.1 := by
-    refine Algebra.iSup_induction (S := fun i : I => i.1)
-      (motive := fun x => ∃ i : I, x ∈ i.1) hx (fun i _ hy => ⟨i, hy⟩) ?_ ?_
+  have hmember {x : B} (hx : x ∈ ⨆ i : I, i.val) : ∃ i : I, x ∈ i.val := by
+    refine Algebra.iSup_induction (S := fun i : I => i.val)
+      (motive := fun x => ∃ i : I, x ∈ i.val) hx (fun i _ hy => ⟨i, hy⟩) ?_ ?_
       fun a => ⟨⟨C₀, hC₀⟩, C₀.algebraMap_mem a⟩
     · rintro x y ⟨i, hi⟩ ⟨j, hj⟩
       obtain ⟨k, hik, hjk⟩ := hdir i j
-      exact ⟨k, k.1.add_mem (hik hi) (hjk hj)⟩
+      exact ⟨k, k.val.add_mem (hik hi) (hjk hj)⟩
     · rintro x y ⟨i, hi⟩ ⟨j, hj⟩
       obtain ⟨k, hik, hjk⟩ := hdir i j
-      exact ⟨k, k.1.mul_mem (hik hi) (hjk hj)⟩
+      exact ⟨k, k.val.mul_mem (hik hi) (hjk hj)⟩
   intro E hE
-  have hcover : ∃ i : I, (E : Set B) ⊆ i.1 := by
+  have hcover : ∃ i : I, (E : Set B) ⊆ i.val := by
     induction E using Finset.induction_on with
     | empty => exact ⟨⟨C₀, hC₀⟩, by simp⟩
     | @insert x E hx ih =>
@@ -108,7 +108,7 @@ private lemma finiteTowerPredicate_iSup_of_chain {A B : Type u} [CommRing A] [Co
         · exact hjk hj
         · exact hik (hi hyE)
   obtain ⟨i, hEi⟩ := hcover
-  obtain ⟨n, b, hbC, hEt, hsteps⟩ := hgood i.1 i.2 E hEi
+  obtain ⟨n, b, hbC, hEt, hsteps⟩ := hgood i.val i.property E hEi
   exact ⟨n, b, fun x hx => Algebra.mem_iSup_of_mem i (hbC hx), hEt, hsteps⟩
 
 private lemma exists_polynomial_representation
@@ -193,17 +193,17 @@ private lemma finiteTowerPredicate_adjoin_special
       simpa [seq] using
         (Set.mem_union_left {b} (haC ⟨i, rfl⟩))
   have hprefix (i : Fin n) :
-      Algebra.adjoin A (Set.range fun j : {j : Fin n // j < i} ↦ a j.1) ≤
+      Algebra.adjoin A (Set.range fun j : {j : Fin n // j < i} ↦ a j.val) ≤
         Algebra.adjoin A
-          (Set.range fun j : {j : Fin (n + 1) // j < i.castSucc} ↦ seq j.1) :=
+          (Set.range fun j : {j : Fin (n + 1) // j < i.castSucc} ↦ seq j.val) :=
     Algebra.adjoin_le_iff.mpr fun _ ⟨j, hj⟩ => Algebra.subset_adjoin
-      ⟨⟨j.1.castSucc, Fin.castSucc_lt_castSucc_iff.mpr j.2⟩, (hcs _).trans hj⟩
+      ⟨⟨j.val.castSucc, Fin.castSucc_lt_castSucc_iff.mpr j.property⟩, (hcs _).trans hj⟩
   have hlast : U ≤ Algebra.adjoin A
-      (Set.range fun j : {j : Fin (n + 1) // j < Fin.last n} ↦ seq j.1) :=
+      (Set.range fun j : {j : Fin (n + 1) // j < Fin.last n} ↦ seq j.val) :=
     Algebra.adjoin_le_iff.mpr fun _ ⟨i, hi⟩ => Algebra.subset_adjoin
       ⟨⟨i.castSucc, Fin.castSucc_lt_last i⟩, (hcs _).trans hi⟩
   have hnew (y : C) (hy : y ∈ extra) : (y : B) ∈ Algebra.adjoin A
-      (Set.range fun j : {j : Fin (n + 1) // j < Fin.last n} ↦ seq j.1) :=
+      (Set.range fun j : {j : Fin (n + 1) // j < Fin.last n} ↦ seq j.val) :=
     hlast (hcoeffU y (by simp [coeff, hy]))
   refine ⟨n + 1, seq, hseqD, hEt, ?_⟩
   intro i
@@ -227,9 +227,9 @@ private lemma exists_maximal_finiteTowerSubalgebra (A B : Type u) [CommRing A] [
     ∃ C : Subalgebra A B, finiteTowerPredicate A B C ∧
       ∀ D : Subalgebra A B, finiteTowerPredicate A B D → C ≤ D → D ≤ C := by
   obtain ⟨C, -, hC, hmax⟩ := zorn_le_nonempty₀ {C | finiteTowerPredicate A B C}
-    (fun c hc hcc y hy => ⟨⨆ C : {C : Subalgebra A B // C ∈ c}, C.1,
+    (fun c hc hcc y hy => ⟨⨆ C : {C : Subalgebra A B // C ∈ c}, C.val,
       finiteTowerPredicate_iSup_of_chain c hcc ⟨y, hy⟩ fun C hC => hc hC,
-      fun z hz => le_iSup (fun C : {C : Subalgebra A B // C ∈ c} => C.1) ⟨z, hz⟩⟩)
+      fun z hz => le_iSup (fun C : {C : Subalgebra A B // C ∈ c} => C.val) ⟨z, hz⟩⟩)
     ⊥ (finiteTowerPredicate_bot A B)
   exact ⟨C, hC, fun D hD => hmax hD⟩
 
@@ -271,21 +271,21 @@ private lemma ringHoms_agree_on_tower {A B K : Type*} [CommRing A] [CommRing B]
     (n : ℕ) (b : Fin n → B)
     (hstep : ∀ i : Fin n,
       (((b i) ^ 2 ∈ Algebra.adjoin A
-          (Set.range fun j : {j : Fin n // j < i} ↦ b j.1)) ∧
+          (Set.range fun j : {j : Fin n // j < i} ↦ b j.val)) ∧
         ((b i) ^ 3 ∈ Algebra.adjoin A
-          (Set.range fun j : {j : Fin n // j < i} ↦ b j.1))) ∨
+          (Set.range fun j : {j : Fin n // j < i} ↦ b j.val))) ∨
       (∃ p : ℕ, p.Prime ∧
         (((p : B) * b i ∈ Algebra.adjoin A
-            (Set.range fun j : {j : Fin n // j < i} ↦ b j.1)) ∧
+            (Set.range fun j : {j : Fin n // j < i} ↦ b j.val)) ∧
           ((b i) ^ p ∈ Algebra.adjoin A
-            (Set.range fun j : {j : Fin n // j < i} ↦ b j.1))))) :
+            (Set.range fun j : {j : Fin n // j < i} ↦ b j.val))))) :
     ∀ i : Fin n, f (b i) = g (b i) := by
   intro i
   induction i using WellFoundedLT.induction with
   | ind i ih =>
     have hagree : ∀ x ∈ Algebra.adjoin A
-        (Set.range fun j : {j : Fin n // j < i} ↦ b j.1), f x = g x :=
-      ringHom_eq_on_adjoin f g hA _ (Set.forall_mem_range.mpr fun j => ih j.1 j.2)
+        (Set.range fun j : {j : Fin n // j < i} ↦ b j.val), f x = g x :=
+      ringHom_eq_on_adjoin f g hA _ (Set.forall_mem_range.mpr fun j => ih j.val j.property)
     rcases hstep i with ⟨h2, h3⟩ | ⟨p, hp, hmul, hpow⟩
     · exact eq_of_sq_cube_eq_field (by simpa only [map_pow] using hagree _ h2)
         (by simpa only [map_pow] using hagree _ h3)
@@ -297,21 +297,21 @@ private lemma algebra_isIntegral_of_finiteTower {A B : Type u} [CommRing A] [Com
     [Algebra A B] (n : ℕ) (b : Fin n → B)
     (hstep : ∀ i : Fin n,
       (((b i) ^ 2 ∈ Algebra.adjoin A
-          (Set.range fun j : {j : Fin n // j < i} ↦ b j.1)) ∧
+          (Set.range fun j : {j : Fin n // j < i} ↦ b j.val)) ∧
         ((b i) ^ 3 ∈ Algebra.adjoin A
-          (Set.range fun j : {j : Fin n // j < i} ↦ b j.1))) ∨
+          (Set.range fun j : {j : Fin n // j < i} ↦ b j.val))) ∨
       (∃ p : ℕ, p.Prime ∧
         (((p : B) * b i ∈ Algebra.adjoin A
-            (Set.range fun j : {j : Fin n // j < i} ↦ b j.1)) ∧
+            (Set.range fun j : {j : Fin n // j < i} ↦ b j.val)) ∧
           ((b i) ^ p ∈ Algebra.adjoin A
-            (Set.range fun j : {j : Fin n // j < i} ↦ b j.1))))) :
+            (Set.range fun j : {j : Fin n // j < i} ↦ b j.val))))) :
     ∀ i : Fin n, _root_.IsIntegral A (b i) := by
   intro i
   induction i using WellFoundedLT.induction with
   | ind i ih =>
-    have hprefix : Algebra.adjoin A (Set.range fun j : {j : Fin n // j < i} ↦ b j.1) ≤
+    have hprefix : Algebra.adjoin A (Set.range fun j : {j : Fin n // j < i} ↦ b j.val) ≤
         integralClosure A B :=
-      Algebra.adjoin_le (Set.range_subset_iff.mpr fun j => ih j.1 j.2)
+      Algebra.adjoin_le (Set.range_subset_iff.mpr fun j => ih j.val j.property)
     rcases hstep i with ⟨h2, -⟩ | ⟨p, hp, -, hpow⟩
     · exact IsIntegral.of_pow two_pos (hprefix h2 : _root_.IsIntegral A _)
     · exact IsIntegral.of_pow hp.pos (hprefix hpow : _root_.IsIntegral A _)
@@ -322,14 +322,14 @@ private lemma ringHoms_unique_of_towerCondition {A B : Type u} [CommRing A] [Com
       ((E : Set B) ⊆ Algebra.adjoin A (Set.range b)) ∧
         ∀ i : Fin n,
           (((b i) ^ 2 ∈ Algebra.adjoin A
-              (Set.range fun j : {j : Fin n // j < i} ↦ b j.1)) ∧
+              (Set.range fun j : {j : Fin n // j < i} ↦ b j.val)) ∧
             ((b i) ^ 3 ∈ Algebra.adjoin A
-              (Set.range fun j : {j : Fin n // j < i} ↦ b j.1))) ∨
+              (Set.range fun j : {j : Fin n // j < i} ↦ b j.val))) ∨
           (∃ p : ℕ, p.Prime ∧
             (((p : B) * b i ∈ Algebra.adjoin A
-                (Set.range fun j : {j : Fin n // j < i} ↦ b j.1)) ∧
+                (Set.range fun j : {j : Fin n // j < i} ↦ b j.val)) ∧
               ((b i) ^ p ∈ Algebra.adjoin A
-                (Set.range fun j : {j : Fin n // j < i} ↦ b j.1))))) :
+                (Set.range fun j : {j : Fin n // j < i} ↦ b j.val))))) :
     ∀ K : Type u, [Field K] → ∀ f g : B →+* K,
       (∀ a : A, f (algebraMap A B a) = g (algebraMap A B a)) → f = g := by
   intro K _ f g hA
@@ -344,14 +344,14 @@ private lemma algebra_isIntegral_of_towerCondition {A B : Type u} [CommRing A] [
       ((E : Set B) ⊆ Algebra.adjoin A (Set.range b)) ∧
         ∀ i : Fin n,
           (((b i) ^ 2 ∈ Algebra.adjoin A
-              (Set.range fun j : {j : Fin n // j < i} ↦ b j.1)) ∧
+              (Set.range fun j : {j : Fin n // j < i} ↦ b j.val)) ∧
             ((b i) ^ 3 ∈ Algebra.adjoin A
-              (Set.range fun j : {j : Fin n // j < i} ↦ b j.1))) ∨
+              (Set.range fun j : {j : Fin n // j < i} ↦ b j.val))) ∨
           (∃ p : ℕ, p.Prime ∧
             (((p : B) * b i ∈ Algebra.adjoin A
-                (Set.range fun j : {j : Fin n // j < i} ↦ b j.1)) ∧
+                (Set.range fun j : {j : Fin n // j < i} ↦ b j.val)) ∧
               ((b i) ^ p ∈ Algebra.adjoin A
-                (Set.range fun j : {j : Fin n // j < i} ↦ b j.1))))) :
+                (Set.range fun j : {j : Fin n // j < i} ↦ b j.val))))) :
     Algebra.IsIntegral A B := by
   refine ⟨fun x => ?_⟩
   obtain ⟨n, b, hE, hsteps⟩ := htower {x}
@@ -410,7 +410,7 @@ theorem universalHomeomorphism_spec_iff_finite_adjoin_tower
           (Scheme.Spec.preimage g₁).unop.hom (algebraMap A B a) =
             (Scheme.Spec.preimage g₂).unop.hom (algebraMap A B a) := by
         have hfpre : (Scheme.Spec.preimage f).unop.hom = algebraMap A B := by
-          show (Scheme.Spec.preimage
+          change (Scheme.Spec.preimage
             (Scheme.Spec.map (CommRingCat.ofHom (algebraMap A B)).op)).unop.hom = _
           rw [Scheme.Spec.preimage_map]
           rfl

@@ -153,16 +153,16 @@ sites is continuous: its composite with the inclusion of `𝒴` is, and continui
 that inclusion, which is fully faithful and cocontinuous by **Stacks 0788** (1). -/
 @[stacks 07AT "that functor is continuous, in the smooth case"]
 theorem siteFunctor_isContinuous (f : 𝒳 ⟶ 𝒴) (hf : AlgebraicStacks.IsSmooth B S hS f) :
-    (siteFunctor.{u, w} B S hS f hf).1.IsContinuous
+    (siteFunctor.{u, w} B S hS f hf).val.IsContinuous
       (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴) := by
   have := (isContinuous_and_isCocontinuous_homFunctor_associatedTopology B S hS f
     (etaleTopology B)).1
   have := isContinuous_inclusion_topology'.{u, w} B S hS 𝒳
   have := isCocontinuous_inclusion_topology'.{u, w} B S hS 𝒴
-  have : ((siteFunctor.{u, w} B S hS f hf).1 ⋙ inclusion.{u, w} B S hS 𝒴).IsContinuous
+  have : ((siteFunctor.{u, w} B S hS f hf).val ⋙ inclusion.{u, w} B S hS 𝒴).IsContinuous
       (topology.{u, w} B S hS 𝒳)
       (associatedTopology B S hS 𝒴.val.val.p (etaleTopology B)) := by
-    rw [(siteFunctor.{u, w} B S hS f hf).2]
+    rw [(siteFunctor.{u, w} B S hS f hf).property]
     exact Functor.isContinuous_comp _ _ _
       (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) _
   exact Functor.isContinuous_of_comp_fullyFaithful _ (inclusion.{u, w} B S hS 𝒴) _ _
@@ -172,16 +172,16 @@ theorem siteFunctor_isContinuous (f : 𝒳 ⟶ 𝒴) (hf : AlgebraicStacks.IsSmo
 cocontinuity of the inclusion exchanged. -/
 @[stacks 07AT "that functor is cocontinuous, in the smooth case"]
 theorem siteFunctor_isCocontinuous (f : 𝒳 ⟶ 𝒴) (hf : AlgebraicStacks.IsSmooth B S hS f) :
-    (siteFunctor.{u, w} B S hS f hf).1.IsCocontinuous
+    (siteFunctor.{u, w} B S hS f hf).val.IsCocontinuous
       (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴) := by
   have := (isContinuous_and_isCocontinuous_homFunctor_associatedTopology B S hS f
     (etaleTopology B)).2
   have := isCocontinuous_inclusion_topology'.{u, w} B S hS 𝒳
   have := isContinuous_inclusion_topology'.{u, w} B S hS 𝒴
-  have : ((siteFunctor.{u, w} B S hS f hf).1 ⋙ inclusion.{u, w} B S hS 𝒴).IsCocontinuous
+  have : ((siteFunctor.{u, w} B S hS f hf).val ⋙ inclusion.{u, w} B S hS 𝒴).IsCocontinuous
       (topology.{u, w} B S hS 𝒳)
       (associatedTopology B S hS 𝒴.val.val.p (etaleTopology B)) := by
-    rw [(siteFunctor.{u, w} B S hS f hf).2]
+    rw [(siteFunctor.{u, w} B S hS f hf).property]
     exact isCocontinuous_comp _ _ _
       (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
   exact Functor.isCocontinuous_of_comp_fullyFaithful _ (inclusion.{u, w} B S hS 𝒴) _ _

@@ -55,7 +55,7 @@ there is an isomorphism `Z ≅ Proj_X(𝒜/ℐ)` over `P`. -/
 theorem exists_iso_quotientProjHom_psiKernelGradedIdeal
     (hi : IsClosedImmersion s.site s.base s.containsBase i.hom)
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom) :
-    (∀ (d : ℕ) (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (∀ (d : ℕ) (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
         (x : (s.algebra.piece (d : ℤ)).val.obj V),
         x ∈ ((psiKernelGradedIdeal s Px i hi hπ).piece (d : ℤ)).obj V ↔
           (psiKernelMap s Px i d (s.psiTwistHom Px d)).val.app V x = 0) ∧

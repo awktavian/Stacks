@@ -51,11 +51,21 @@ All names are in the namespace `AlgebraicGeometry.Space`.
 * [Stacks Project, Tag 08GY](https://stacks.math.columbia.edu/tag/08GY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_quasicoherentSheavesι
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_quasicoherentSheavesι
+attribute [local instance] AlgebraicGeometry.Space.quasicoherentPushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -73,21 +83,22 @@ variable {V W : AlgebraicSpaces B S hS} (j : V ⟶ W)
 
 /-- `QCoh(𝒪_V)` is Grothendieck abelian at the universe of the schemes (Stacks 077V (1)). -/
 lemma isGrothendieckAbelian_quasicoherentSheaves_algebraicSpace (Z : AlgebraicSpaces B S hS) :
-    IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) :=
-  quasicoherentSheaves_isGrothendieckAbelian B S hS Z.1 Z.2
+    IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property) :=
+  quasicoherentSheaves_isGrothendieckAbelian B S hS Z.obj Z.property
 
 /-- **The square of [Stacks, Tag 09TG] commutes** for `j : V ⟶ W`, a right derived functor
 `(Φ, βΦ)` of `j_* : QCoh(𝒪_V) ⥤ QCoh(𝒪_W)` and a right derived functor `(Rj, βj)` of the direct
 image of all modules: the canonical comparison `Φ ⋙ D(ι_W) ⟶ D(ι_V) ⋙ Rj` is invertible. -/
 def DerivedPushforwardSquareCommutes (hpush : PushforwardPreservesQuasicoherence B S hS j)
-    (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS V.1 V.2) ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2))
+    (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS V.obj V.property) ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property))
     (βΦ : (quasicoherentPushforward B S hS j hpush).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Φ)
     (hΦ : Φ.IsRightDerivedFunctor βΦ
-      (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ)))
-    (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+      (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS V.obj V.property)
+          (ComplexShape.up ℤ)))
+    (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (βj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj) : Prop :=
   letI := isGrothendieckAbelian_quasicoherentSheaves_algebraicSpace B S hS V
@@ -102,26 +113,27 @@ complex of quasi-coherent `𝒪_V`-modules.  This is equivalent to
 `AlgebraicGeometry.Space.DerivedPushforwardSquareCommutes`, by
 `AlgebraicGeometry.Space.derivedPushforwardSquareCommutes_iff`. -/
 def DerivedPushforwardComputedOnKInjectives
-    (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (βj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj) : Prop :=
-  ∀ I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS V.1 V.2) ℤ, I.IsKInjective →
-    IsIso (βj.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS V.1 V.2)
+  ∀ I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS V.obj V.property) ℤ, I.IsKInjective →
+    IsIso (βj.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS V.obj V.property)
       (ComplexShape.up ℤ)).obj (((quasicoherentSheavesι B S hS V).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj I)))
 
 /-- **The square of [Stacks, Tag 09TG] commutes exactly when `Rj_*` is computed by `j_*` on the
 K-injective complexes of quasi-coherent modules.** -/
 theorem derivedPushforwardSquareCommutes_iff (hpush : PushforwardPreservesQuasicoherence B S hS j)
-    (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS V.1 V.2) ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2))
+    (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS V.obj V.property) ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property))
     (βΦ : (quasicoherentPushforward B S hS j hpush).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Φ)
     (hΦ : Φ.IsRightDerivedFunctor βΦ
-      (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ)))
-    (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+      (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS V.obj V.property)
+          (ComplexShape.up ℤ)))
+    (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (βj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj) :
     DerivedPushforwardSquareCommutes B S hS j hpush Φ βΦ hΦ Rj βj ↔
@@ -138,7 +150,7 @@ lemma hasRightDerivedFunctor_quasicoherentPushforward
     (hpush : PushforwardPreservesQuasicoherence B S hS j) :
     ((quasicoherentPushforward B S hS j hpush).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).HasRightDerivedFunctor
-        (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS V.1 V.2)
+        (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS V.obj V.property)
           (ComplexShape.up ℤ)) :=
   let := isGrothendieckAbelian_quasicoherentSheaves_algebraicSpace B S hS V
   Stacks.DerivedCoherator.hasRightDerivedFunctor_of_isGrothendieckAbelian.{u} _
@@ -161,22 +173,23 @@ The derived functors are asserted to exist with their comparison maps, the sourc
 derived functor" being determined only up to a unique isomorphism. -/
 def ExistsAffineEtaleDerivedPushforwardSquare : Prop :=
   ∀ (W : AlgebraicSpaces B S hS) (jW : W ⟶ (⟨F, hF⟩ : AlgebraicSpaces B S hS)),
-    IsOpenImmersion B S hS jW.hom → IsQuasiCompactSpace B S hS W.1 →
+    IsOpenImmersion B S hS jW.hom → IsQuasiCompactSpace B S hS W.obj →
     ∀ (V : AlgebraicSpaces B S hS) (j : V ⟶ W), IsEtale B S hS j.hom →
-      IsAffineSpace B S hS V.1 →
+      IsAffineSpace B S hS V.obj →
       ∀ hpush : PushforwardPreservesQuasicoherence B S hS j,
-      ∃ (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS V.1 V.2) ⥤
-            DerivedCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2))
+      ∃ (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS V.obj V.property) ⥤
+            DerivedCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property))
         (βΦ : (quasicoherentPushforward B S hS j hpush).mapHomotopyCategory
             (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Φ)
         (hΦ : Φ.IsRightDerivedFunctor βΦ (HomotopyCategory.quasiIso
-          (QuasicoherentSheaves.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ)))
-        (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-            DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+          (QuasicoherentSheaves.{u, u} B S hS V.obj V.property) (ComplexShape.up ℤ)))
+        (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+            DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
         (βj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
             DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj),
         Rj.IsRightDerivedFunctor βj
-            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ)) ∧
+            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.obj V.property)
+                (ComplexShape.up ℤ)) ∧
           DerivedPushforwardSquareCommutes B S hS j hpush Φ βΦ hΦ Rj βj
 
 /-- **The hypothesis of [Stacks, Tag 09TG] from the K-injective condition.**  It suffices that for
@@ -185,15 +198,16 @@ derived functor of the direct image is computed by `j_*` on K-injective complexe
 modules. -/
 theorem affineEtaleDerivedPushforwardSquareCommutes_of_kInjectives
     (h : ∀ (W : AlgebraicSpaces B S hS) (jW : W ⟶ (⟨F, hF⟩ : AlgebraicSpaces B S hS)),
-      IsOpenImmersion B S hS jW.hom → IsQuasiCompactSpace B S hS W.1 →
+      IsOpenImmersion B S hS jW.hom → IsQuasiCompactSpace B S hS W.obj →
       ∀ (V : AlgebraicSpaces B S hS) (j : V ⟶ W), IsEtale B S hS j.hom →
-        IsAffineSpace B S hS V.1 → PushforwardPreservesQuasicoherence B S hS j →
-        ∃ (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-              DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+        IsAffineSpace B S hS V.obj → PushforwardPreservesQuasicoherence B S hS j →
+        ∃ (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+              DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
           (βj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
               DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj),
           Rj.IsRightDerivedFunctor βj
-              (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ)) ∧
+              (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.obj V.property)
+                  (ComplexShape.up ℤ)) ∧
             DerivedPushforwardComputedOnKInjectives B S hS j Rj βj) :
     ExistsAffineEtaleDerivedPushforwardSquare B S hS F hF := by
   intro W jW hjW hWqc V j hj hV hpush

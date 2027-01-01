@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.Map
 # The character twist of the free abelian group on a set with a group action
 
 Let a group `G` act on a set `α` and let `χ : G → ℤˣ` be a character. The *character twist* of
-the free abelian group on `α` is the quotient of `FreeAbelianGroup α` by the subgroup generated
+the free abelian group on `α` is the quotient of `FreeAddCommGroup α` by the subgroup generated
 by the elements `of (g • a) - χ g • of a`. It is the algebra underlying the twisted free abelian
 sheaf attached to a group acting on an object of a site.
 
@@ -21,19 +21,19 @@ for every abelian group of coefficients.
 
 ## Main definitions
 
-* `FreeAbelianGroup.characterSubgroup` is the subgroup of relations imposed by `χ`.
-* `FreeAbelianGroup.CharacterTwist` is the quotient by those relations, and
-  `FreeAbelianGroup.characterClass` is the class of a point of `α` in it.
-* `FreeAbelianGroup.characterCoordinate` is the coordinate functional at the orbit of a point
+* `FreeAddCommGroup.characterSubgroup` is the subgroup of relations imposed by `χ`.
+* `FreeAddCommGroup.CharacterTwist` is the quotient by those relations, and
+  `FreeAddCommGroup.characterClass` is the class of a point of `α` in it.
+* `FreeAddCommGroup.characterCoordinate` is the coordinate functional at the orbit of a point
   with trivial stabiliser.
 
 ## Main results
 
-* `FreeAbelianGroup.characterCoordinate_characterClass_self`: the coordinate functional at the
+* `FreeAddCommGroup.characterCoordinate_characterClass_self`: the coordinate functional at the
   orbit of `a₀` takes the value `1` on the class of `a₀`.
-* `FreeAbelianGroup.injective_tmul_characterClass`: for any abelian group `M` the map
+* `FreeAddCommGroup.injective_tmul_characterClass`: for any abelian group `M` the map
   `t ↦ t ⊗ₜ [a₀]` into `M ⊗_ℤ CharacterTwist` is injective.
-* `FreeAbelianGroup.zsmul_characterClass_injective`: the class of `a₀` has infinite order.
+* `FreeAddCommGroup.zsmul_characterClass_injective`: the class of `a₀` has infinite order.
 * `AddMonoidHom.injective_zsmul_of_eq_one` and `AddMonoidHom.injective_tmul_of_eq_one` are the
   two consequences of a coordinate functional, for an arbitrary abelian group.
 
@@ -77,18 +77,18 @@ theorem injective_tmul_of_eq_one {M Q : Type*} [AddCommGroup M] [AddCommGroup Q]
 
 end AddMonoidHom
 
-namespace FreeAbelianGroup
+namespace FreeAddCommGroup
 
 variable {G : Type u} [Group G] {α : Type v} (ρ : G →* Function.End α) (χ : G →* ℤˣ)
 
 /-- The subgroup of relations imposed by the character `χ` on the free abelian group on `α`:
 the generator at `g • a` is `χ g` times the generator at `a`. -/
-def characterSubgroup : AddSubgroup (FreeAbelianGroup α) :=
+def characterSubgroup : AddSubgroup (FreeAddCommGroup α) :=
   AddSubgroup.closure {x | ∃ (g : G) (a : α), x = of (ρ g a) - (χ g : ℤ) • of a}
 
 /-- The character twist of the free abelian group on `α`: the free abelian group on `α` modulo
 the relations imposed by `χ`. -/
-abbrev CharacterTwist : Type v := FreeAbelianGroup α ⧸ characterSubgroup ρ χ
+abbrev CharacterTwist : Type v := FreeAddCommGroup α ⧸ characterSubgroup ρ χ
 
 /-- The class of a point of `α` in the character twist. -/
 def characterClass (a : α) : CharacterTwist ρ χ := QuotientAddGroup.mk (of a)
@@ -155,14 +155,14 @@ theorem characterWeight_apply {a₀ : α} (hfree : Function.Injective fun g : G 
     rw [characterWeight_eq_zero hgb, characterWeight_eq_zero hb, mul_zero]
 
 /-- The coordinate functional at the orbit of `a₀`, read on the free abelian group on `α`. -/
-noncomputable def characterWeightHom (a₀ : α) : FreeAbelianGroup α →+ ℤ :=
-  FreeAbelianGroup.lift (characterWeight ρ χ a₀)
+noncomputable def characterWeightHom (a₀ : α) : FreeAddCommGroup α →+ ℤ :=
+  FreeAddCommGroup.lift (characterWeight ρ χ a₀)
 
 /-- The map `characterWeightHom a₀` sends the generator at `b` to the weight of `b`. -/
 @[simp]
 theorem characterWeightHom_of (a₀ b : α) :
     characterWeightHom (ρ := ρ) (χ := χ) a₀ (of b) = characterWeight ρ χ a₀ b :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- If `a₀` has trivial stabiliser, the relations imposed by `χ` lie in the kernel of
 `characterWeightHom`. -/
@@ -214,6 +214,6 @@ theorem injective_tmul_characterClass {M : Type*} [AddCommGroup M] {a₀ : α}
 
 end Coordinate
 
-end FreeAbelianGroup
+end FreeAddCommGroup
 
 end

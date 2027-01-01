@@ -147,12 +147,12 @@ This is `Situation.smul_mem_gradedLaurentForms` with the multiplication written 
 `Situation.laurentSmul` and the function through `Situation.laurentFunctionOfOpen`, the two
 descriptions agreeing over an affine open. -/
 theorem Situation.laurentSmul_mem_gradedLaurentForms_affine {p : ℕ} {m : ℤ} (n : ℤ)
-    (U : D.X.affineOpens) (x : (D.laurentAlgebra.piece n).val.obj (op U.1))
+    (U : D.X.affineOpens) (x : (D.laurentAlgebra.piece n).val.obj (op U.val))
     {ω : (D.laurentFormsAlgebra.piece (p : ℤ)).val.obj
-      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))}
+      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))}
     (hω : D.IsHomogeneousLaurentForm U p m ω) :
-    D.laurentSmul (p : ℤ) U.1 (D.laurentFunctionOfOpen n U.1 x) ω ∈
-      (D.gradedLaurentForms p (n + m)).obj (op U.1) := by
+    D.laurentSmul (p : ℤ) U.val (D.laurentFunctionOfOpen n U.val x) ω ∈
+      (D.gradedLaurentForms p (n + m)).obj (op U.val) := by
   rw [D.laurentFunctionOfOpen_affine n U x]
   exact D.smul_mem_gradedLaurentForms U n x hω
 
@@ -163,9 +163,9 @@ multiplied there by the homogeneous function of any section of `L^{⊗ n}`, is a
 `Situation.isHomogeneousLaurentForm_map` makes the restricted form a homogeneous generator
 again. -/
 theorem Situation.laurentSmul_map_mem_gradedLaurentForms {p : ℕ} {m : ℤ} (n : ℤ)
-    (U : D.X.affineOpens) {V : D.X.Opens} (hV : V ≤ U.1)
+    (U : D.X.affineOpens) {V : D.X.Opens} (hV : V ≤ U.val)
     {ω : (D.laurentFormsAlgebra.piece (p : ℤ)).val.obj
-      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))}
+      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))}
     (hω : D.IsHomogeneousLaurentForm U p m ω)
     (x : (D.laurentAlgebra.piece n).val.obj (op V)) :
     D.laurentSmul (p : ℤ) V (D.laurentFunctionOfOpen n V x)
@@ -192,7 +192,8 @@ local sections of `L^{⊗ n}` land in the degree-`(n + m)` part. The condition i
 *every smaller open*, not only over the open the section lives on, which is what makes it local:
 the restriction of a section satisfying it satisfies it, and a section satisfying it near every
 point satisfies it. The annihilator subsheaf of
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/EtaSheafCohomology.lean` is stated the same way, for
+`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/EtaSheafCohomology.lean` is stated the same way,
+for
 the same reason, and restriction along the identity is likewise not among the conditions. -/
 private def Situation.RaisesDegree (p : ℕ) (n m : ℤ) {U : (Opens D.X)ᵒᵖ}
     (ω : (D.laurentFormsPushforward (p : ℤ)).val.obj U) : Prop :=

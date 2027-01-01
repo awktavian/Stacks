@@ -336,16 +336,17 @@ theorem isWeakTriangulatedGenerator_koszulQC_emptySeq :
   intro E hE
   rw [rightOrthogonal_shiftClosure_ofObj_iff] at hE
   have h' := (forall_hom_shift_eq_zero_iff _ _ _).1 (fun n g => hE PUnit.unit n g)
-  refine isZero_of_isZero_obj (isZero_of_forall_hom_koszulObject_eq_zero (emptySeq A) E.obj E.2
+  refine isZero_of_isZero_obj (isZero_of_forall_hom_koszulObject_eq_zero (emptySeq A) E.obj
+      E.property
     (isZero_of_isEmpty _) fun n g => ?_)
   have := h' n ((shiftFunctor _ n).map (koszulQC_obj_iso (emptySeq A)).hom ≫ g)
   rw [← cancel_epi ((shiftFunctor _ n).map (koszulQC_obj_iso (emptySeq A)).hom), this, comp_zero]
 
 /-- The sheafified Koszul complex lives in non-positive degrees. -/
 instance isLE_koszulObject {r : ℕ} (f : Fin r → A) : (koszulObject f).IsLE 0 := by
-  haveI : (tilde.functor (CommRingCat.of A)).Faithful :=
+  have : (tilde.functor (CommRingCat.of A)).Faithful :=
     AlgebraicGeometry.tilde.fullyFaithfulFunctor.faithful
-  haveI : CochainComplex.IsStrictlyLE (((tilde.functor (CommRingCat.of A)).mapHomologicalComplex
+  have : CochainComplex.IsStrictlyLE (((tilde.functor (CommRingCat.of A)).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj ((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat)) 0 :=
     (CochainComplex.isStrictlyLE_mapHomologicalComplex_obj_iff _ _ 0).2 inferInstance
   infer_instance
@@ -362,7 +363,7 @@ theorem eventuallyOrthogonal_koszulQC_emptySeq {l : Filter ℤ} (hl : l = atTop 
   rcases hl with rfl | rfl
   · obtain ⟨b, hb⟩ := (bdd_atTop_iff _).1 hC
     refine eventually_atTop.2 ⟨b + 1, fun i hi => key i ?_⟩
-    exact subsingleton_hom_koszulObject_shift_of_isLE (emptySeq A) C.obj C.2 b (-i) hb
+    exact subsingleton_hom_koszulObject_shift_of_isLE (emptySeq A) C.obj C.property b (-i) hb
       (by push_cast; omega)
   · obtain ⟨b, hb⟩ := (bdd_atBot_iff _).1 hC
     refine eventually_atBot.2 ⟨b - 1, fun i hi => key i ⟨fun u v => ?_⟩⟩
@@ -421,7 +422,7 @@ theorem induction_on_affineCover (P : Scheme.{u} → Prop)
         simp [f]
       · refine le_trans (le_of_eq ?_)
           (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g)
-          (e.symm i).1 (e.symm i).2)
+          (e.symm i).val (e.symm i).property)
         congr 1
         simp [f]
     have key : ∀ (W : (Spec (CommRingCat.of A)).Opens), W = openComplement f →
@@ -479,12 +480,12 @@ theorem induction_on_affineCover (P : Scheme.{u} → Prop)
     (U := (⊤ : X.Opens))).mp (by rw [TopologicalSpace.Opens.coe_top]; exact isCompact_univ)
   let t := hs.toFinset
   let e := t.equivFin
-  refine hcover t.card X (fun i => ((e.symm i).1 : X.Opens)) (fun i => (e.symm i).1.2) ?_
+  refine hcover t.card X (fun i => ((e.symm i).val : X.Opens)) (fun i => (e.symm i).val.property) ?_
   rw [hX]
   refine le_antisymm (iSup_le fun i => ?_) (iSup₂_le fun W hW => ?_)
-  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).1
-      (hs.mem_toFinset.mp (e.symm i).2)
-  · exact (le_iSup (fun i => ((e.symm i).1 : X.Opens))
+  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).val
+      (hs.mem_toFinset.mp (e.symm i).property)
+  · exact (le_iSup (fun i => ((e.symm i).val : X.Opens))
       (e ⟨W, hs.mem_toFinset.mpr hW⟩)).trans' (by simp)
 
 end Induction
@@ -516,6 +517,7 @@ private theorem exists_distTriang_unit_isZero_restrict {Y U : Scheme.{u}} (j : U
     ((restrictedDerivedRestrict j).map_distinguished _ hT)
     (isIso_map_unit_of_isIso_counit adj M inferInstance)⟩
 
+omit [CompactSpace U] [QuasiSeparatedSpace U] in
 include hsq hcov in
 /-- **An object of `D_QCoh(𝒪_Y)` vanishing on `U` comes from `Spec A`**: the unit
 `N ⟶ Rj_{V,*}(N|_V)` is invertible. It is so on `Spec A` because `Rj_{V,*}` is fully faithful,
@@ -573,7 +575,7 @@ theorem window_of_step {l : Filter ℤ} (hl : l = atTop ∨ l = atBot) (hU : Win
   have hMU : Bdd l ((restrictedDerivedRestrict jU).obj M).obj := bdd_derivedRestrict jU hM
   have hC : Bdd l C.obj :=
     bdd_obj₃_of_distTriang hl _ hT hM
-      (bdd_derivedPushforward hl jU ((restrictedDerivedRestrict jU).obj M).2 hMU)
+      (bdd_derivedPushforward hl jU ((restrictedDerivedRestrict jU).obj M).property hMU)
   have : IsIso (adjV.unit.app C) := isIso_unit_of_isZero_restrict' jU jV f iU hsq hcov C hCU
   have h2 : EventuallyOrthogonal l P C :=
     eventuallyOrthogonal_of_iso_target (asIso (adjV.unit.app C)).symm
@@ -736,7 +738,7 @@ theorem detection_of_step {l : Filter ℤ} (hl : l = atTop ∨ l = atBot) (hU : 
       (isZero_obj_of_isZero hCU)
   have hCVb : Bdd l ((restrictedDerivedRestrict jV).obj C).obj := by
     refine hCVo.mono fun q hq => isZero_homology_of_forall_hom_koszulObject_eq_zero f _
-      ((restrictedDerivedRestrict jV).obj C).2 hres q fun g => ?_
+      ((restrictedDerivedRestrict jV).obj C).property hres q fun g => ?_
     rw [subsingleton_shift_hom_iff] at hq
     rw [← cancel_epi ((shiftFunctor _ (-q)).map (koszulQC_obj_iso f).hom),
       Subsingleton.elim ((shiftFunctor _ (-q)).map (koszulQC_obj_iso f).hom ≫ g) 0, comp_zero]
@@ -764,7 +766,7 @@ theorem detection_of_step {l : Filter ℤ} (hl : l = atTop ∨ l = atBot) (hU : 
   have hRb : Bdd l ((Stacks.Duality.quasiCoherentDerivedPushforward jU
       (Stacks.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs jU)).obj
         ((restrictedDerivedRestrict jU).obj E)).obj :=
-    bdd_derivedPushforward hl jU ((restrictedDerivedRestrict jU).obj E).2 (hU _ hEU)
+    bdd_derivedPushforward hl jU ((restrictedDerivedRestrict jU).obj E).property (hU _ hEU)
   exact bdd_obj₁_of_distTriang hl _ hT hRb hCb
 
 end Step2

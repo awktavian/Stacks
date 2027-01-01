@@ -256,7 +256,7 @@ theorem exists_site_object_of_isPushout_appTop
       (Scheme.mk_sections_le_size ((BigFppfOver.toScheme B S hS).obj v)
         ⟨⊤, isAffineOpen_top _⟩)).trans (Cardinal.self_le_power _ Cardinal.one_le_aleph0)
   have hCsize : B.Contains (Spec C) :=
-    Scheme.size_Spec_lt_of_mk_le B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit C v.left.2 hmk
+    Scheme.size_Spec_lt_of_mk_le B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit C v.left.property hmk
   have sqSpec : IsPullback ((BigFppfOver.toScheme B S hS).map w)
       (((BigFppfOver.toScheme B S hS).obj v).toSpecΓ ≫ Spec.map p)
       ((BigFppfOver.toScheme B S hS).map q)
@@ -339,7 +339,7 @@ theorem exists_affineHull_site_object_of_isPushout_appTop
         p ≫ ((BigFppfOver.toScheme B S hS).map g₁).appTop =
           p ≫ ((BigFppfOver.toScheme B S hS).map g₂).appTop → g₁ ≫ t = g₂ ≫ t := by
   have := ha; have := hc
-  have hvlt : ((BigFppfOver.toScheme B S hS).obj v).size < B.cutoff := v.left.2
+  have hvlt : ((BigFppfOver.toScheme B S hS).obj v).size < B.cutoff := v.left.property
   have hmk : Cardinal.mk C ≤ 2 ^ ((BigFppfOver.toScheme B S hS).obj v).size :=
     (Cardinal.mk_le_of_injective hpinj).trans
       (Scheme.mk_sections_le_two_pow_size ((BigFppfOver.toScheme B S hS).obj v) ⊤)
@@ -594,7 +594,7 @@ theorem exists_isIso_comparison_of_descentAction
       (generate_singleton_pullback_fst_mem_topology x t hts htf htp)
     rintro Z κ ⟨Z', u, bb, hbb, hfac⟩
     cases hbb
-    show κ ≫ x = κ ≫ y
+    change κ ≫ x = κ ≫ y
     rw [← hfac, Category.assoc, Category.assoc, hxy']
   -- two locally bijective sheaves are isomorphic, and `n` is affine
   have hosheaf : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (yoneda.obj o) :=

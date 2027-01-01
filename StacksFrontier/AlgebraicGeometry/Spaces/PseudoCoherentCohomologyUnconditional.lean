@@ -87,6 +87,12 @@ universe constraint with no solution.
 * [Stacks Project, Tag 071X](https://stacks.math.columbia.edu/tag/071X)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -167,16 +173,16 @@ same structure sheaf, by Stacks 04M0; there the clause is
 `AlgebraicGeometry.Space.isClosedUnderKernels`, one universe above the universe of the schemes,
 and it descends to the universe of the schemes because limits of sheaves of modules are
 computed on sections. -/
-theorem isClosedUnderKernels_over (U : SmallEtale B S hS X.1) :
+theorem isClosedUnderKernels_over (U : SmallEtale B S hS X.obj) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((structureRingSheaf B S hS X).over U)).IsClosedUnderKernels := by
   have hchart : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (chartStructureRingSheaf B S hS X U)).IsClosedUnderKernels :=
     SheafOfModules.isClosedUnderKernels_isQuasicoherentOnSite_of_ulift.{u + 1, u, u, u}
-      (isClosedUnderKernels.{u, u} B S hS (chartSpace B S hS X U).1
-        (chartSpace B S hS X U).2)
+      (isClosedUnderKernels.{u, u} B S hS (chartSpace B S hS X U).obj
+        (chartSpace B S hS X U).property)
   exact @Stacks.SheafOfModules.isClosedUnderKernels_of_reindex _ _ _ _ _ _
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
     (@Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
       (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U))
@@ -191,15 +197,15 @@ The slice at `U` is the small étale site of the algebraic space represented by 
 same structure sheaf, by Stacks 04M0; there the clause is
 `AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves`, already at the universe
 of the schemes. -/
-theorem isClosedUnderCokernels_over (U : SmallEtale B S hS X.1) :
+theorem isClosedUnderCokernels_over (U : SmallEtale B S hS X.obj) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((structureRingSheaf B S hS X).over U)).IsClosedUnderCokernels := by
   have hchart : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (chartStructureRingSheaf B S hS X U)).IsClosedUnderCokernels :=
-    isClosedUnderCokernels_quasicoherentSheaves B S hS (chartSpace B S hS X U).1
-      (chartSpace B S hS X U).2
+    isClosedUnderCokernels_quasicoherentSheaves B S hS (chartSpace B S hS X U).obj
+      (chartSpace B S hS X U).property
   exact @Stacks.SheafOfModules.isClosedUnderCokernels_of_reindex _ _ _ _ _ _
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
     (@Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
       (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U))
@@ -224,25 +230,13 @@ priority, because `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` answers t
 with the module universe left as the join of the universes of the site, the rings and a free one;
 that join is never the universe `u` of the schemes, and a search reaching it first ends in a
 universe constraint with no solution rather than in a failure it can recover from. -/
-noncomputable instance (priority := high) modules_abelian :
+@[instance_reducible]
+noncomputable def modules_abelian :
     Abelian (Modules.{u, u} B S hS F hF) :=
   SheafOfModules.instAbelian
     ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))
 
-/-- Every slice of the small étale ringed site of an algebraic space composes the sheaf
-condition with the forgetful functor from rings to abelian groups, which is what makes the
-underlying abelian groups of a sheaf of modules on a slice a sheaf.
-
-This restates the available instance for the projections of
-`AlgebraicGeometry.Space.smallEtaleRingedSite`, which instance search does not unfold. -/
-instance smallEtaleRingedSite_hasSheafCompose_over :
-    ∀ V : (smallEtaleRingedSite B S hS F hF).C,
-      ((smallEtaleRingedSite B S hS F hF).J.over V).HasSheafCompose
-        (forget₂ RingCat.{u} AddCommGrpCat.{u}) := by
-  change ∀ V : SmallEtale B S hS F,
-    ((SmallEtale.topology B S hS F).over V).HasSheafCompose
-      (forget₂ RingCat.{u} AddCommGrpCat.{u})
-  infer_instance
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
 
 /-- **Stacks 08JL, first assertion.**  Let `S` be a scheme, let `F` be an algebraic space over
 `S` and let `E` be an object of `D(𝒪_F)`.  If `E` is `n`-pseudo-coherent, then `Hⁱ(E)` is a

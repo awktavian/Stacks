@@ -36,7 +36,7 @@ definition (`AlgebraicGeometry.Space.chartSchemeAlgebra_sections`) the sections 
 
 ## References
 
-* [Stacks Project, Tag 000I](https://stacks.math.columbia.edu/tag/000I)
+* [Stacks Project, Section 000H](https://stacks.math.columbia.edu/tag/000H)
 * [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)
 * [Stacks Project, Tag 01LP](https://stacks.math.columbia.edu/tag/01LP)
 * [Stacks Project, Tag 081V](https://stacks.math.columbia.edu/tag/081V)
@@ -51,14 +51,14 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.obj)
 
 /-- If `size (chartScheme V) ≤ c` and `#A(openChart O) ≤ c` for every affine open `O` of the
 chart's scheme, then `size (chartRelativeSpec A V) ≤ c`. -/
 theorem size_chartRelativeSpec_le {c : Cardinal.{u}} (hc : (chartScheme V).size ≤ c)
     (hAc : ∀ O : (chartScheme V).affineOpens,
-      #(A.right.obj.obj (op (openChart B S hS X.1 V (O : (chartScheme V).Opens)))) ≤ c) :
+      #(A.right.obj.obj (op (openChart B S hS X.obj V (O : (chartScheme V).Opens)))) ≤ c) :
     (chartRelativeSpec B S hS X A hA V).size ≤ c :=
   have := isQuasicoherent_chartSchemeAlgebra B S hS X A hA V
   Stacks.AffineAlgebraEquivalence.size_relativeSpec_le
@@ -70,7 +70,7 @@ given a single cardinal below the cutoff bounding both the chart's scheme and th
 theorem contains_chartRelativeSpec_of_lt_cutoff {c : Cardinal.{u}} (hc : c < B.cutoff)
     (hcV : (chartScheme V).size ≤ c)
     (hAc : ∀ O : (chartScheme V).affineOpens,
-      #(A.right.obj.obj (op (openChart B S hS X.1 V (O : (chartScheme V).Opens)))) ≤ c) :
+      #(A.right.obj.obj (op (openChart B S hS X.obj V (O : (chartScheme V).Opens)))) ≤ c) :
     B.Contains (chartRelativeSpec B S hS X A hA V) :=
   (size_chartRelativeSpec_le B S hS X A hA V hcV hAc).trans_lt hc
 
@@ -81,7 +81,7 @@ out. -/
 theorem contains_chartRelativeSpec {T : Scheme.{u}} (hT : B.Contains T)
     (hTS : (chartScheme V).size ≤ T.size ^ ℵ₀)
     (hAc : ∀ O : (chartScheme V).affineOpens,
-      #(A.right.obj.obj (op (openChart B S hS X.1 V (O : (chartScheme V).Opens)))) ≤
+      #(A.right.obj.obj (op (openChart B S hS X.obj V (O : (chartScheme V).Opens)))) ≤
         T.size ^ ℵ₀) :
     B.Contains (chartRelativeSpec B S hS X A hA V) :=
   contains_chartRelativeSpec_of_lt_cutoff B S hS X A hA V
@@ -93,10 +93,10 @@ soon as the sections of `A` over the étale charts the affine opens of the chart
 are bounded by `(chartScheme V).size ^ ℵ₀`. -/
 theorem contains_chartRelativeSpec_of_le_chartScheme
     (hAc : ∀ O : (chartScheme V).affineOpens,
-      #(A.right.obj.obj (op (openChart B S hS X.1 V (O : (chartScheme V).Opens)))) ≤
+      #(A.right.obj.obj (op (openChart B S hS X.obj V (O : (chartScheme V).Opens)))) ≤
         (chartScheme V).size ^ ℵ₀) :
     B.Contains (chartRelativeSpec B S hS X A hA V) :=
-  contains_chartRelativeSpec B S hS X A hA V (SmallEtale.contains_chartScheme B S hS X.1 V)
+  contains_chartRelativeSpec B S hS X A hA V (SmallEtale.contains_chartScheme B S hS X.obj V)
     (Cardinal.self_le_power _ one_le_aleph0) hAc
 
 end AlgebraicGeometry.Space

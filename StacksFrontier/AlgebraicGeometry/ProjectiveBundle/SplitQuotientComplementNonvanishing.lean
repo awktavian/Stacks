@@ -67,7 +67,7 @@ variable {Y T : Scheme.{u}}
 
 /-- The morphism out of the structure sheaf attached to the zero global section is zero. -/
 theorem unitHomEquivTop_zero (M : Y.Modules) : Scheme.Modules.unitHomEquivTop M 0 = 0 := by
-  rw [Equiv.apply_eq_iff_eq_symm_apply]
+  rw [← Equiv.eq_symm_apply]
   rfl
 
 /-- **Pulling back the morphism of a global section**: `f^*` of the morphism `𝒪_Y ⟶ M` of a
@@ -118,10 +118,10 @@ inside the nonvanishing locus of `x`, the pullback along `f` of the morphism `�
 an isomorphism: by Stacks Tag 0H78 the pulled-back section vanishes nowhere, so by Stacks Tag 01CY
 its morphism is an isomorphism, and the two morphisms differ by the comparison `f^*𝒪_Y ≅ 𝒪_T`. -/
 theorem isIso_pullback_map_unitHomEquivTop_of_range_subset (L : Y.Modules)
-    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
+    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
     (x : Γ(L, ⊤)) (f : T ⟶ Y) (h : Set.range f.base ⊆ Stacks.Ample.nonvanishingLocus L x) :
     IsIso ((Scheme.Modules.pullback f).map (Scheme.Modules.unitHomEquivTop L x)) := by
-  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2
+  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property
       ((Scheme.Modules.pullback f).obj L) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
       (@Stacks.Modules.isInvertible_pullback _ _ f L
@@ -164,7 +164,7 @@ theorem range_subset_nonvanishingLocus_of_isIso_pullback_map (L : Y.Modules) (x 
 global section pulls back to an isomorphism along `f` exactly when `f` lands in the nonvanishing
 locus of the section. -/
 theorem isIso_pullback_map_unitHomEquivTop_iff (L : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
     (x : Γ(L, ⊤)) (f : T ⟶ Y) :
     IsIso ((Scheme.Modules.pullback f).map (Scheme.Modules.unitHomEquivTop L x)) ↔
       Set.range f.base ⊆ Stacks.Ample.nonvanishingLocus L x :=

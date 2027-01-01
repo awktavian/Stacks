@@ -18,13 +18,12 @@ out along `𝒢₀ ⊗ f`. In particular the class is invariant under isomorphis
   the source pushed out along `𝒢₀ ⊗ f`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation Deformation.Artin
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe w' u
 
@@ -55,7 +54,7 @@ theorem relativeMap_comp_trivialBase :
   (baseChangeMap_comp D.f g π₁).symm
 
 /-- The transfer chart map followed by the map to `T₁` is the map to `T₂` followed by `g`. -/
-theorem transferChartMap_comp_splitChartToTest (U : SmallEtale B S hS (D.space T₀).1) :
+theorem transferChartMap_comp_splitChartToTest (U : SmallEtale B S hS (D.space T₀).obj) :
     yoneda.map (transferChartMap B S hS (D.relativeMap π₁) (D.splitRep π₁)
         (D.relativeMap (g ≫ π₁)) (D.splitRep (g ≫ π₁)) (D.relativeMap g)
         (D.relativeMap_comp_trivialBase π₁ g) U) ≫ yoneda.map (D.splitChartToTest π₁ U) =
@@ -68,12 +67,12 @@ theorem transferChartMap_comp_splitChartToTest (U : SmallEtale B S hS (D.space T
     (D.relativeMap (g ≫ π₁)) (D.splitRep (g ≫ π₁)) (D.relativeMap g)
     (D.relativeMap_comp_trivialBase π₁ g) U
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (D.projection T₁).hom) hfst).trans
-    ((Category.assoc _ _ _).trans ((congrArg ((D.splitRep (g ≫ π₁)).fst U.1.hom ≫ ·) hcomp).trans
+    ((Category.assoc _ _ _).trans ((congrArg ((D.splitRep (g ≫ π₁)).fst U.obj.hom ≫ ·) hcomp).trans
       (Category.assoc _ _ _).symm)))
 
 /-- Pulling back a function on `T₁` to a base-changed chart and then along the transfer chart
 map is pulling it back along `g` and then to the base-changed chart over `T₂`. -/
-theorem chartDiagramRestrict_transferChartDiagram_siteΓ (U : SmallEtale B S hS (D.space T₀).1)
+theorem chartDiagramRestrict_transferChartDiagram_siteΓ (U : SmallEtale B S hS (D.space T₀).obj)
     (t : D.testRing T₁) :
     chartDiagramRestrict B S hS (D.relativeMap g)
         (transferChartDiagram B S hS (D.relativeMap π₁) (D.splitRep π₁)
@@ -250,15 +249,15 @@ include hm in
 `v ∈ M` on a base-changed chart of the source restricts to the function of `f v` on the
 base-changed chart of the target. -/
 theorem morphismBase_transfer_functions (πa : a.point.T ⟶ x₀.T)
-    (U : SmallEtale B S hS (D.space x₀.T).1) (v : ↥M) :
+    (U : SmallEtale B S hS (D.space x₀.T).obj) (v : ↥M) :
     chartDiagramRestrict B S hS (D.relativeMap ((D.homOf m.arrow).base))
         (transferChartDiagram B S hS (D.relativeMap πa) (D.splitRep πa)
           (D.relativeMap ((D.homOf m.arrow).base ≫ πa)) (D.splitRep ((D.homOf m.arrow).base ≫ πa))
           (D.relativeMap ((D.homOf m.arrow).base))
           (D.relativeMap_comp_trivialBase πa ((D.homOf m.arrow).base)) U)
-        (((D.splitFunctions M (D.fiberFunctions iΛ x₀ hx₀ M a ha)) v).1
+        (((D.splitFunctions M (D.fiberFunctions iΛ x₀ hx₀ M a ha)) v).val
           (op ((smallBaseChange B S hS (D.relativeMap πa) (D.splitRep πa)).obj U))) =
-      ((D.splitFunctions N (D.fiberFunctions iΛ x₀ hx₀ N b hb)) (f.hom.hom v)).1
+      ((D.splitFunctions N (D.fiberFunctions iΛ x₀ hx₀ N b hb)) (f.hom.hom v)).val
         (op ((smallBaseChange B S hS (D.relativeMap ((D.homOf m.arrow).base ≫ πa))
           (D.splitRep ((D.homOf m.arrow).base ≫ πa))).obj U)) := by
   change chartDiagramRestrict B S hS (D.relativeMap ((D.homOf m.arrow).base))
@@ -275,7 +274,7 @@ theorem morphismBase_transfer_functions (πa : a.point.T ⟶ x₀.T)
     (TrivSqZeroExt.inr v)) = D.fiberRingEquiv iΛ x₀ hx₀ N b hb (TrivSqZeroExt.inr (f.hom.hom v))
   exact (D.siteΓ_morphismBase ha hb m hm _).trans (congrArg _ (TrivSqZeroExt.map_inr _ _))
 
-variable [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2)]
+variable [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property)]
 
 include hm in
 /-- Naturality of the extension class, at the trivial base of the target induced by that of

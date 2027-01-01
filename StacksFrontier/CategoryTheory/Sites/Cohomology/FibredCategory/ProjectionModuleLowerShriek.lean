@@ -69,6 +69,18 @@ sets, by `totalModuleRingIso`.
 * [Stacks Project, Tag 08P8](https://stacks.math.columbia.edu/tag/08P8)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianInverseImage_isRightAdjoint
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveBaseTopology
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -103,45 +115,46 @@ def totalModuleRingIso :
 
 /-- The localized projection `C/U ⥤ D/p(U)` is continuous (Stacks 08P9), for a fibred
 category whose base, total category and coefficients have independent universes. -/
-instance isContinuous_overPost_of_fibredCategorySituation
+theorem isContinuous_overPost_of_fibredCategorySituation
     (t : FibredCategorySituation.{uD, vD, uC, vC, w}) (U : t.C) :
     (Over.post (X := U) t.p).IsContinuous (t.topology.over U) (t.base.J.over (t.p.obj U)) :=
   (localizedProjectionSection t U).isContinuous
 
-/-- Abelian sheaves on the total category can be weakly sheafified. Recorded so that instance
-search does not try the generic instances, whose universes it cannot solve. -/
-instance hasWeakSheafifyTopology :
-    HasWeakSheafify s.topology AddCommGrpCat.{max w uD vD uC vC} :=
-  @HasSheafify.isRightAdjoint _ _ _ _ _ s.hasSheafifyTopology
-
-/-- Abelian sheaves on the base can be weakly sheafified. -/
-instance hasWeakSheafifyBase :
-    HasWeakSheafify s.base.J AddCommGrpCat.{max w uD vD uC vC} :=
-  @HasSheafify.isRightAdjoint _ _ _ _ _ s.hasSheafifyBaseTopology
+attribute [local instance] isContinuous_overPost_of_fibredCategorySituation
 
 /-- Abelian sheaves on a slice of the total category can be sheafified. -/
-instance hasSheafifyOver (U : s.C) :
+theorem hasSheafifyOver (U : s.C) :
     HasSheafify (s.topology.over U) AddCommGrpCat.{max w uD vD uC vC} :=
   hasSheafify_addCommGrpCat.{max uC vC, vC, max w uD vD uC vC} (s.topology.over U)
 
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyOver
+
 /-- Abelian sheaves on a slice of the base can be sheafified. -/
-instance hasSheafifyBaseOver (V : s.base.C) :
+theorem hasSheafifyBaseOver (V : s.base.C) :
     HasSheafify (s.base.J.over V) AddCommGrpCat.{max w uD vD uC vC} :=
   hasSheafify_addCommGrpCat.{max uD vD, vD, max w uD vD uC vC} (s.base.J.over V)
 
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseOver
+
 /-- On a slice of the total category the weak equivalences of abelian sheaves are the locally
 bijective morphisms. -/
-instance wEqualsLocallyBijectiveOver (U : s.C) :
+theorem wEqualsLocallyBijectiveOver (U : s.C) :
     (s.topology.over U).WEqualsLocallyBijective AddCommGrpCat.{max w uD vD uC vC} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max uC vC, vC,
     max w uD vD uC vC} (J := s.topology.over U)
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveOver
+
 /-- On a slice of the base the weak equivalences of abelian sheaves are the locally bijective
 morphisms. -/
-instance wEqualsLocallyBijectiveBaseOver (V : s.base.C) :
+theorem wEqualsLocallyBijectiveBaseOver (V : s.base.C) :
     (s.base.J.over V).WEqualsLocallyBijective AddCommGrpCat.{max w uD vD uC vC} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max uD vD, vD,
     max w uD vD uC vC} (J := s.base.J.over V)
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveBaseOver
 
 /-- `π^* : Mod(O_D) ⥤ Mod(O_C)`, restriction of sheaves of modules along `p`. -/
 abbrev sheafModuleRestriction :
@@ -201,11 +214,14 @@ By the criterion of Stacks 0798 this reduces to the canonical maps
 situation of the remark. -/
 @[stacks 09CY "`forget ∘ π_! = π_!^{Ab} ∘ forget`: the canonical comparison of Stacks 0798 is \
 an isomorphism"]
-instance isIso_moduleLowerShriekForgetComparison :
+theorem isIso_moduleLowerShriekForgetComparison :
     IsIso s.moduleLowerShriekForgetComparison :=
   Stacks.SheafOfModules.isIso_lowerShriekForgetComparison_of_localizedStructureSheafComparison.{w,
     uC, uD, vC, vD} s.topology s.base.J s.p s.baseModuleRing
     s.isIso_localizedStructureSheafComparison_baseModuleRing
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isIso_moduleLowerShriekForgetComparison
 
 /-- The isomorphism `forget ∘ π_! ≅ π_!^{Ab} ∘ forget`, inverse of the canonical comparison. -/
 def moduleLowerShriekForgetIso :

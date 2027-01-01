@@ -66,9 +66,9 @@ theorem topDifferentialVanishes_of_finiteType (n : ℕ)
   obtain ⟨s, hs⟩ :=
     Stacks.AlgebraicGeometry.Tag01PFAffineExtend.exists_finset_affineOpens_iSup_eq_top (X := Y)
   let : LinearOrder s := linearOrderOfSTO WellOrderingRel
-  let U : s → Y.Opens := fun i => i.1.1
+  let U : s → Y.Opens := fun i => i.val.val
   have hU : (⊤ : Y.Opens) = ⨆ i, U i := hs.symm.trans iSup_subtype'
-  have hUaff : ∀ i, IsAffineOpen (U i) := fun i => i.1.2
+  have hUaff : ∀ i, IsAffineOpen (U i) := fun i => i.val.property
   -- the vanishing over `R₀`, on Čech complexes
   have hvan : HomologicalComplex.homologyMap
       (alternatingCechModulePush h₀ U (Scheme.Hom.deRhamPresheafD h₀ e)

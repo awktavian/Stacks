@@ -256,7 +256,7 @@ theorem descendSection_app (W : (Spec (.of k)).Opens) (b : Γ(Spec (.of k), W)) 
 /-- The compatible family `descendSection` read as a derivation of `𝒪_X` relative to the
 constant presheaf of integers: all of the derivation axioms except the vanishing on the base,
 which is imposed separately. -/
-def descendData : (SheafOfModules.unit X.ringCatSheaf).val.Derivation'
+def descendData : PresheafOfModulesOfCommRing.Derivation' (SheafOfModules.unit X.ringCatSheaf).val
     (AlgebraicGeometry.SheafOfModules.constIntMap X.presheaf) where
   d {W} := AddMonoidHom.mk' (fun s => h.descendSection W.unop s)
     (h.descendSection_add hinj W.unop)
@@ -309,10 +309,10 @@ theorem preserves_of_forall_mem_exists {ν : Y ⟶ X} (D' : SheafDerivationOf (�
     Preserves ν D' := by
   intro U s
   choose! V hV hmem t ht using fun (x : X) (hx : x ∈ U) => hloc U s x hx
-  have hcover : U ≤ ⨆ i : {x : X // x ∈ U}, V i.1 := fun x hx =>
+  have hcover : U ≤ ⨆ i : {x : X // x ∈ U}, V i.val := fun x hx =>
     Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hmem x hx⟩
-  have hpre : ∀ i : {x : X // x ∈ U}, ν ⁻¹ᵁ V i.1 ≤ ν ⁻¹ᵁ U :=
-    fun i _ hx => hV i.1 i.2 hx
+  have hpre : ∀ i : {x : X // x ∈ U}, ν ⁻¹ᵁ V i.val ≤ ν ⁻¹ᵁ U :=
+    fun i _ hx => hV i.val i.property hx
   -- the local witness over `V x` restricts to the local witness over any smaller open
   have hkey : ∀ (x : X) (hx : x ∈ U) (Z : X.Opens) (hZ : Z ≤ V x),
       (ν.app Z).hom ((X.presheaf.map (homOfLE hZ).op).hom (t x)) =
@@ -321,26 +321,26 @@ theorem preserves_of_forall_mem_exists {ν : Y ⟶ X} (D' : SheafDerivationOf (�
     intro x hx Z hZ
     rw [← presheaf_map_map (hV x hx) hZ s]
     exact Preserves.app_restrict_eq_onSections hZ (ht x hx)
-  have hc : TopCat.Presheaf.IsCompatible X.presheaf (fun i : {x : X // x ∈ U} => V i.1)
-      (fun i => t i.1) := fun i j =>
-    hinj (V i.1 ⊓ V j.1)
-      ((hkey i.1 i.2 (V i.1 ⊓ V j.1) inf_le_left).trans
-        (hkey j.1 j.2 (V i.1 ⊓ V j.1) inf_le_right).symm)
-  obtain ⟨g, hg, -⟩ := X.sheaf.existsUnique_gluing' (fun i : {x : X // x ∈ U} => V i.1) U
-    (fun i => homOfLE (hV i.1 i.2)) hcover (fun i => t i.1) hc
+  have hc : TopCat.Presheaf.IsCompatible X.presheaf (fun i : {x : X // x ∈ U} => V i.val)
+      (fun i => t i.val) := fun i j =>
+    hinj (V i.val ⊓ V j.val)
+      ((hkey i.val i.property (V i.val ⊓ V j.val) inf_le_left).trans
+        (hkey j.val j.property (V i.val ⊓ V j.val) inf_le_right).symm)
+  obtain ⟨g, hg, -⟩ := X.sheaf.existsUnique_gluing' (fun i : {x : X // x ∈ U} => V i.val) U
+    (fun i => homOfLE (hV i.val i.property)) hcover (fun i => t i.val) hc
   have hg' : ∀ i : {x : X // x ∈ U},
-      (X.presheaf.map (homOfLE (hV i.1 i.2)).op).hom g = t i.1 := fun i => hg i
+      (X.presheaf.map (homOfLE (hV i.val i.property)).op).hom g = t i.val := fun i => hg i
   have hsheaf : ∀ A B : Γ(Y, ν ⁻¹ᵁ U),
       (∀ i : {x : X // x ∈ U}, (Y.presheaf.map (homOfLE (hpre i)).op).hom A =
         (Y.presheaf.map (homOfLE (hpre i)).op).hom B) → A = B := by
     intro A B hAB
-    refine Y.sheaf.eq_of_locally_eq' (fun i : {x : X // x ∈ U} => ν ⁻¹ᵁ V i.1) (ν ⁻¹ᵁ U)
+    refine Y.sheaf.eq_of_locally_eq' (fun i : {x : X // x ∈ U} => ν ⁻¹ᵁ V i.val) (ν ⁻¹ᵁ U)
       (fun i => homOfLE (hpre i)) (fun x hx => ?_) A B hAB
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hcover hx)
     exact Opens.mem_iSup.mpr ⟨i, hi⟩
   refine ⟨g, hsheaf _ _ fun i => ?_⟩
-  rw [← app_restrict ν (hV i.1 i.2) (hpre i) g, hg' i, ht i.1 i.2,
-    app_restrict ν (hV i.1 i.2) (hpre i) s]
+  rw [← app_restrict ν (hV i.val i.property) (hpre i) g, hg' i, ht i.val i.property,
+    app_restrict ν (hV i.val i.property) (hpre i) s]
   exact SheafDerivationOf.onSections_restrict D' (hpre i) _
 
 /-- A morphism of schemes injective on stalks of the structure sheaves is injective on

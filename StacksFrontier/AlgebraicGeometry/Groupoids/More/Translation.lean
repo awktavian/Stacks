@@ -86,7 +86,7 @@ private lemma isIso_Γevaluation {k : Type u} [Field k] (x : Spec (.of k)) :
           (CommRingCat.ofHom (algebraMap k x.asIdeal.ResidueField) ≫
             (Scheme.Spec.residueFieldIso (.of k) x).inv) := by
               congr 1
-              show (Scheme.ΓSpecIso (.of k)).inv ≫
+              change (Scheme.ΓSpecIso (.of k)).inv ≫
                   ((Spec (.of k)).presheaf.germ ⊤ x trivial ≫
                     (Spec (.of k)).residue x) = _
               rw [← Scheme.Spec.algebraMap_residueFieldIso_inv]
@@ -167,7 +167,7 @@ public noncomputable def sourceNormalizedArrow {S : Scheme.{u}} (G : GroupoidSch
     (k : Type u) [Field k] (hU : G.objects.left = Spec (.of k))
     (r : G.arrows.left) [IsIso (G.source.left.residueFieldMap r)] :
     G.objects ⟶ G.arrows :=
-  (sourceNormalizedArrowData G k hU r).1
+  (sourceNormalizedArrowData G k hU r).val
 
 /-- The source-normalized family of arrows at `r` is a section of the source map. -/
 @[reassoc]
@@ -175,14 +175,14 @@ public lemma sourceNormalizedArrow_source {S : Scheme.{u}} (G : GroupoidScheme S
     (k : Type u) [Field k] (hU : G.objects.left = Spec (.of k))
     (r : G.arrows.left) [IsIso (G.source.left.residueFieldMap r)] :
     sourceNormalizedArrow G k hU r ≫ G.source = 𝟙 G.objects :=
-  (sourceNormalizedArrowData G k hU r).2.1
+  (sourceNormalizedArrowData G k hU r).property.1
 
 /-- The source-normalized family of arrows at `r` sends the source of `r` to `r`. -/
 public lemma sourceNormalizedArrow_apply {S : Scheme.{u}} (G : GroupoidScheme S)
     (k : Type u) [Field k] (hU : G.objects.left = Spec (.of k))
     (r : G.arrows.left) [IsIso (G.source.left.residueFieldMap r)] :
     (sourceNormalizedArrow G k hU r).left (G.source.left r) = r :=
-  (sourceNormalizedArrowData G k hU r).2.2
+  (sourceNormalizedArrowData G k hU r).property.2
 
 /-- An endomorphism of the spectrum of a field which induces an isomorphism on the residue
 field at the unique point is an isomorphism. -/
@@ -283,8 +283,7 @@ lemma groupoidCompose_congr_right {S : Scheme.{u}} (G : GroupoidScheme S)
 private lemma compose_target {S : Scheme.{u}} (G : GroupoidScheme S) {T : Over S}
     (D f : T ⟶ G.arrows) (w : D ≫ G.source = f ≫ G.target) :
     G.compose D f w ≫ G.target = D ≫ G.target := by
-  simp [Stacks.Groupoids.GroupoidScheme.compose, Category.assoc, G.target_comp,
-    pullback.lift_fst_assoc]
+  simp [Stacks.Groupoids.GroupoidScheme.compose, Category.assoc, G.target_comp]
 
 /-- If `B` cancels `D` to the identity over the target of `f`, then composing `B` with the
 composite of `D` and `f` gives back `f`. -/
@@ -295,7 +294,7 @@ private lemma compose_compose_cancel {S : Scheme.{u}} (G : GroupoidScheme S) {T 
     G.compose B (G.compose D f wDf) (wBD.trans (compose_target G D f wDf).symm) = f := by
   have w1 : (G.compose B D wBD) ≫ G.source = f ≫ G.target := by
     rw [← wDf]
-    simp [Stacks.Groupoids.GroupoidScheme.compose, G.source_comp, pullback.lift_snd_assoc]
+    simp [Stacks.Groupoids.GroupoidScheme.compose, G.source_comp]
   have wIdentity : ((f ≫ G.target) ≫ G.identity) ≫ G.source = f ≫ G.target := by
     simp [G.source_identity]
   calc
@@ -450,7 +449,7 @@ private lemma leftTranslation_isIso_of_isIso_target {S : Scheme.{u}} (G : Groupo
   have hba : b ≫ G.source ≫ a = b := by
     simp only [b, Category.assoc, reassoc_of% ha]
   have hab : a ≫ G.target ≫ b = a := by
-    show α ≫ inv α ≫ a = a
+    change α ≫ inv α ≫ a = a
     simp
   exact leftTranslation_isIso_of_sections G a ha b hb hba hab
 

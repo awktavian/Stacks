@@ -118,10 +118,10 @@ private theorem isIso_gradedDesc_specialFibreIso [IsArtinianRing A] [IsLocalRing
     (hxs : ∀ i, e₀.symm (Pi.single i (1 : A ⧸ IsLocalRing.maximalIdeal A)) =
       Submodule.Quotient.mk (x i)) :
     IsIso (C := U.Modules) (gradedDesc p (IsLocalRing.maximalIdeal A) n (Scheme.unitModule U)
-      (fun i => (x i : A)) (fun i => (x i).2)
-      (specialFibreIso p (IsLocalRing.maximalIdeal A) n (Scheme.unitModule U)).1) :=
+      (fun i => (x i : A)) (fun i => (x i).property)
+      (specialFibreIso p (IsLocalRing.maximalIdeal A) n (Scheme.unitModule U)).val) :=
   isIso_gradedDesc p _ n (Scheme.unitModule U) (flatStalks_unit p) e₀ x hxs _
-    (specialFibreIso p _ n (Scheme.unitModule U)).2
+    (specialFibreIso p _ n (Scheme.unitModule U)).property
 
 /-- **The decomposition step of the ladder.**  A section of `𝒪_V` killed by the comparison at `n`
 is the sum of a section in `𝔪ⁿ Γ(V, 𝒪)` and a section killed by the comparison at `n + 1`.
@@ -154,13 +154,13 @@ private theorem pushforwardAdicProjKer_le_sup_smul_top [IsArtinianRing A] [IsLoc
   have hxs : ∀ i, e₀.symm (Pi.single i (1 : A ⧸ 𝔪)) = Submodule.Quotient.mk (x i) :=
     fun i => (hx i).symm
   obtain ⟨m, hm⟩ := exists_sum_smul_app_pushforwardAdicProj_succ_eq_zero p pV hg 𝔪 n
-    (fun i => (x i : A)) (fun i => (x i).2)
-    (specialFibreIso p 𝔪 n (Scheme.unitModule U)).1
-    (specialFibreIso p 𝔪 n (Scheme.unitModule U)).2
+    (fun i => (x i : A)) (fun i => (x i).property)
+    (specialFibreIso p 𝔪 n (Scheme.unitModule U)).val
+    (specialFibreIso p 𝔪 n (Scheme.unitModule U)).property
     (isIso_gradedDesc_specialFibreIso p n e₀ x hxs)
     (hSE n) O hsurj s hs'
   refine Submodule.mem_sup.2 ⟨∑ i, (x i : A) • m i, ?_, s - ∑ i, (x i : A) • m i, hm, ?_⟩
-  · exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem_smul (x i).2 Submodule.mem_top
+  · exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem_smul (x i).property Submodule.mem_top
   · exact add_sub_cancel _ _
 
 /-- **The ladder of [Stacks, Tag 0E3X], run on the sections over one affine open.**  Let
@@ -215,9 +215,9 @@ theorem flat_sections_and_app_pushforwardAdicProj_one_eq_zero_iff [IsArtinianRin
         ∀ m : Fin k → Γ(V, O), (∑ i, (x i : A) • m i) ∈ K (n + 1) → ∀ i, m i ∈ K 1 := by
     intro n _ _ k e₀ x hxs m hm i
     exact app_pushforwardAdicProj_one_eq_zero_of_sum_smul p pV hg 𝔪 n
-      (fun i => (x i : A)) (fun i => (x i).2)
-      (specialFibreIso p 𝔪 n (Scheme.unitModule U)).1
-      (specialFibreIso p 𝔪 n (Scheme.unitModule U)).2
+      (fun i => (x i : A)) (fun i => (x i).property)
+      (specialFibreIso p 𝔪 n (Scheme.unitModule U)).val
+      (specialFibreIso p 𝔪 n (Scheme.unitModule U)).property
       (isIso_gradedDesc_specialFibreIso p n e₀ x hxs)
       O m hm i
   obtain ⟨hflat, hone⟩ :=
@@ -243,7 +243,7 @@ theorem flat_of_pushforwardAdicProj [IsArtinianRing A] [IsLocalRing A]
     AlgebraicGeometry.Flat pV :=
   flat_of_flat_sections pV fun W =>
     (flat_sections_and_app_pushforwardAdicProj_one_eq_zero_iff p pV hg hc N hN hSE hqc
-      W.1 W.2).1
+      W.val W.property).1
 
 end Stacks.BaseAdicFiltration
 

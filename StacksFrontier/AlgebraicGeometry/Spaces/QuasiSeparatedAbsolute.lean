@@ -3,6 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.ChangeOfBaseScheme
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedAtlas
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Absolute quasi-separatedness from an étale atlas

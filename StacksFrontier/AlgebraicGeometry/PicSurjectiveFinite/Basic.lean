@@ -261,7 +261,7 @@ theorem exists_isolating_open (V : Y.Opens) [DiscreteTopology (Vᶜ : Set Y)] {t
   obtain ⟨O, hO, hOeq⟩ :=
     isOpen_induced_iff.mp (isOpen_discrete ({(⟨t, hmem⟩ : (Vᶜ : Set Y))} : Set _))
   refine ⟨⟨O, hO⟩, ?_, ?_⟩
-  · show (⟨t, hmem⟩ : (Vᶜ : Set Y)).1 ∈ O
+  · change (⟨t, hmem⟩ : (Vᶜ : Set Y)).val ∈ O
     have : (⟨t, hmem⟩ : (Vᶜ : Set Y)) ∈ Subtype.val ⁻¹' O := by rw [hOeq]; rfl
     exact this
   · intro z hz hzt
@@ -816,21 +816,21 @@ noncomputable def typeComparison :
 /-- Over an open inside a chart, the glued comparison is `localSection`. -/
 theorem typeComparison_app (i : Y) (W : Y.Opens) (hW : W ≤ D.chart i)
     (s : D.descend.val.obj (op W)) :
-    D.typeComparison.1.app (op W) s = D.localSection i hW s :=
+    D.typeComparison.hom.app (op W) s = D.localSection i hW s :=
   congrFun ((TopCat.Sheaf.existsUnique_hom_of_localHom D.chart D.chart_iSup _ _ D.localHom
     (fun i j _A hAi hAj => funext fun s => D.localSection_eq i j hAi hAj s)).choose_spec.1
       i W hW) s
 
 /-- The glued comparison commutes with restriction. -/
 theorem typeComparison_restrict {A B : (Y.Opens)ᵒᵖ} (j : A ⟶ B) (s : D.descend.val.obj A) :
-    D.typeComparison.1.app B (D.descend.val.map j s) =
-      ((Scheme.Modules.pushforward f).obj L).val.map j (D.typeComparison.1.app A s) :=
-  NatTrans.naturality_apply D.typeComparison.1 j s
+    D.typeComparison.hom.app B (D.descend.val.map j s) =
+      ((Scheme.Modules.pushforward f).obj L).val.map j (D.typeComparison.hom.app A s) :=
+  NatTrans.naturality_apply D.typeComparison.hom j s
 
 /-- The glued comparison, read as a map into the sections of the pushforward. -/
 noncomputable def comparisonFun (A : (Y.Opens)ᵒᵖ) (s : D.descend.val.obj A) :
     ((Scheme.Modules.pushforward f).obj L).val.obj A :=
-  D.typeComparison.1.app A s
+  D.typeComparison.hom.app A s
 
 /-- Over an open inside a chart, `comparisonFun` is `localSection`. -/
 theorem comparisonFun_of_le (i : Y) (W : Y.Opens) (hW : W ≤ D.chart i)
@@ -894,7 +894,7 @@ theorem pushforwardComparison_chartSection (i : Y) :
         Y.presheaf.map (homOfLE (le_inf le_rfl (le_refl (D.chart i)))).op
           ((D.cocycle.chartSection i).val i) from rfl, h1, map_one]
   refine (D.comparisonFun_of_le i (D.chart i) le_rfl (D.cocycle.chartSection i)).trans ?_
-  show pull f (D.chart i) (D.cocycle.chartLinearEquiv i le_rfl
+  change pull f (D.chart i) (D.cocycle.chartLinearEquiv i le_rfl
     (D.cocycle.chartSection i)) • (D.chartGen i le_rfl).val = _
   rw [h2, map_one, one_smul]
 

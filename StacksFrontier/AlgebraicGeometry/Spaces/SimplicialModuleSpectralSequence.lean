@@ -51,7 +51,7 @@ for the pullback of `𝓕` along the augmentation read on the strict total site,
 and abutment are carried back along these equivalences of ringed topoi.
 
 Cohomology of a sheaf of modules is the right derived functor, in Mathlib's sense, of global
-sections of the underlying abelian sheaf, `AlgebraicGeometry.RingedTopos.moduleGlobalSections`.
+sections of the underlying abelian sheaf, `AlgebraicGeometry.RingedSite.moduleGlobalSections`.
 
 ## References
 
@@ -60,16 +60,22 @@ sections of the underlying abelian sheaf, `AlgebraicGeometry.RingedTopos.moduleG
 * [Stacks Project, Tag 0DHH](https://stacks.math.columbia.edu/tag/0DHH)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite in
+attribute [local instance]
+  strictComponentRingedToposHom_isIso_fSharp
+  strictComponentRingedToposHom_pushforward_isEquivalence
+  strictRingedToposHom_pushforward_isEquivalence
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open scoped Simplicial
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 namespace AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
 

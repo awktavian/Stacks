@@ -98,7 +98,7 @@ theorem isZero_derivedRestrict_of_derivedSupported (hUT : (U : Set Z) ⊆ Tᶜ)
     (E : DerivedCategory Z.Modules) (hE : derivedSupported Z.ringCatSheaf T E) :
     IsZero ((derivedRestrict U.ι).obj E) :=
   (isZero_derivedRestrict_iff U E).2 fun n =>
-    isZero_restrictFunctor_obj_of_forall_isZero_stalk U _ fun y => hE n (U.ι y) (hUT y.2)
+    isZero_restrictFunctor_obj_of_forall_isZero_stalk U _ fun y => hE n (U.ι y) (hUT y.property)
 
 /-- An object restricting to zero on an open containing the complement of `T` lies in
 `D_T(𝒪_Z)`. -/

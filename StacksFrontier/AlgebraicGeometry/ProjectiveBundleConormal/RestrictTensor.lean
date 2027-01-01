@@ -184,7 +184,7 @@ theorem restrictTrivialTensorIso_naturality_left (U : X.Opens) {K K' : X.Modules
 /-! ### The inverse twist over an open trivialising the line bundle -/
 
 variable (L : X.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
 
 /-- **Over an open trivialising `L`, the inverse twist `L^{⊗ -1}` is trivial too.** Restricting
 the evaluation pairing `L ⊗ L^{⊗ -1} ≅ 𝒪_X` and splitting it by Tag 01CD exhibits
@@ -194,13 +194,15 @@ restriction with `tensorPower` is needed. -/
 def restrictInverseTwistIso (U : X.Opens)
     (τ : (Scheme.Modules.restrictFunctor U.ι).obj L ≅ 𝟙_ _) :
     (Scheme.Modules.restrictFunctor U.ι).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) ≅
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (-1)) ≅
       𝟙_ _ :=
   (λ_ ((Scheme.Modules.restrictFunctor U.ι).obj
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)))).symm ≪≫
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L
+          (-1)))).symm ≪≫
     whiskerRightIso τ.symm _ ≪≫
     (restrictTensorIso U L
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1))).symm ≪≫
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L
+          (-1))).symm ≪≫
     (Scheme.Modules.restrictFunctor U.ι).mapIso (invertibleEvaluation L) ≪≫
     restrictUnitMonoidalIso U
 
@@ -215,10 +217,11 @@ decomposition into those three steps; the statement that on sections this is `k 
 def restrictSourceIso (U : X.Opens) (K : X.Modules)
     (τ : (Scheme.Modules.restrictFunctor U.ι).obj L ≅ 𝟙_ _) :
     (Scheme.Modules.restrictFunctor U.ι).obj
-        (K ⊗ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) ≅
+        (K ⊗ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+            L (-1)) ≅
       (Scheme.Modules.restrictFunctor U.ι).obj K :=
   restrictTrivialTensorIso U K
-    (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1))
+    (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (-1))
     (restrictInverseTwistIso L U τ)
 
 /-- **The normalisation of `restrictSourceIso`**: it is Tag 01CD along `U.ι`, then the
@@ -229,7 +232,7 @@ theorem restrictSourceIso_hom (U : X.Opens) (K : X.Modules)
     (τ : (Scheme.Modules.restrictFunctor U.ι).obj L ≅ 𝟙_ _) :
     (restrictSourceIso L U K τ).hom =
       (restrictTensorIso U K
-            (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+            (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
               L (-1))).hom ≫
         ((Scheme.Modules.restrictFunctor U.ι).obj K ◁
             (restrictInverseTwistIso L U τ).hom) ≫
@@ -241,11 +244,12 @@ the source commutes with the reduction. -/
 theorem restrictSourceIso_naturality_left (U : X.Opens) {K K' : X.Modules} (k : K ⟶ K')
     (τ : (Scheme.Modules.restrictFunctor U.ι).obj L ≅ 𝟙_ _) :
     (Scheme.Modules.restrictFunctor U.ι).map
-          (k ▷ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) ≫
+          (k ▷ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+              L (-1)) ≫
         (restrictSourceIso L U K' τ).hom =
       (restrictSourceIso L U K τ).hom ≫ (Scheme.Modules.restrictFunctor U.ι).map k :=
   restrictTrivialTensorIso_naturality_left U k
-    (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1))
+    (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (-1))
     (restrictInverseTwistIso L U τ)
 
 end Stacks.ProjectiveBundleConormal

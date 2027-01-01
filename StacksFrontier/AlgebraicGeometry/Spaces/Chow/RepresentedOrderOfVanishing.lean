@@ -1,7 +1,7 @@
 module
 
 public import StacksCore.Tactic.StacksAttribute
-public import StacksFrontier.AlgebraicGeometry.Chow.FirstChernClass.PrimeDivisor
+public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.Chart
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentableClosedSubspaceIdeal
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjQuadruplesFibreProduct
@@ -130,9 +130,9 @@ def affineOpenChartReading (W : ((BigFppfOver.toScheme B S hS).obj R).Opens)
     (hW : IsAffineOpen W) [Nonempty W]
     (f : rationalFunctions B S hS (isAlgebraicSpace_yoneda B S hS R)) :
     ((BigFppfOver.toScheme B S hS).obj R).functionField :=
-  haveI : IsAffine (opensObject B S hS R W).left.1 := hW
-  haveI : IsReduced (opensObject B S hS R W).left.1 := inferInstanceAs (IsReduced W.toScheme)
-  haveI : IsLocallyNoetherian (opensObject B S hS R W).left.1 :=
+  haveI : IsAffine (opensObject B S hS R W).left.obj := hW
+  haveI : IsReduced (opensObject B S hS R W).left.obj := inferInstanceAs (IsReduced W.toScheme)
+  haveI : IsLocallyNoetherian (opensObject B S hS R W).left.obj :=
     inferInstanceAs (IsLocallyNoetherian W.toScheme)
   haveI : IsAffine W.toScheme := hW
   haveI := Stacks.Chow.isDominant_of_isOpenImmersion W.ι
@@ -161,14 +161,14 @@ theorem affineOpenChartReading_eq_of_le {W W' : ((BigFppfOver.toScheme B S hS).o
     (hW : IsAffineOpen W) (hW' : IsAffineOpen W') [Nonempty W] [Nonempty W'] (h : W' ≤ W)
     (f : rationalFunctions B S hS (isAlgebraicSpace_yoneda B S hS R)) :
     affineOpenChartReading B S hS R W' hW' f = affineOpenChartReading B S hS R W hW f := by
-  have : IsAffine (opensObject B S hS R W).left.1 := hW
-  have : IsReduced (opensObject B S hS R W).left.1 := inferInstanceAs (IsReduced W.toScheme)
-  have : IsLocallyNoetherian (opensObject B S hS R W).left.1 :=
+  have : IsAffine (opensObject B S hS R W).left.obj := hW
+  have : IsReduced (opensObject B S hS R W).left.obj := inferInstanceAs (IsReduced W.toScheme)
+  have : IsLocallyNoetherian (opensObject B S hS R W).left.obj :=
     inferInstanceAs (IsLocallyNoetherian W.toScheme)
-  have : IsAffine (opensObject B S hS R W').left.1 := hW'
-  have : IsReduced (opensObject B S hS R W').left.1 :=
+  have : IsAffine (opensObject B S hS R W').left.obj := hW'
+  have : IsReduced (opensObject B S hS R W').left.obj :=
     inferInstanceAs (IsReduced W'.toScheme)
-  have : IsLocallyNoetherian (opensObject B S hS R W').left.1 :=
+  have : IsLocallyNoetherian (opensObject B S hS R W').left.obj :=
     inferInstanceAs (IsLocallyNoetherian W'.toScheme)
   have : IsAffine W.toScheme := hW
   have : IsAffine W'.toScheme := hW'
@@ -198,7 +198,7 @@ theorem affineOpenChartReading_eq_of_le {W W' : ((BigFppfOver.toScheme B S hS).o
     (isAlgebraicSpace_yoneda B S hS R) g (isEtale_yoneda_map_opensObjectι B S hS R W) hc'
     ((dominantFunctionFieldMap ι₀).comp (W.toScheme.totalFractionRingToFunctionField t))
     (W'.toScheme.totalFractionRingToFunctionField t') (fun (a : Γ(W.toScheme, ⊤)) => by
-      show dominantFunctionFieldMap ι₀ (W.toScheme.totalFractionRingToFunctionField t
+      change dominantFunctionFieldMap ι₀ (W.toScheme.totalFractionRingToFunctionField t
           (algebraMap Γ(W.toScheme, ⊤) (FractionRing Γ(W.toScheme, ⊤)) a)) =
         W'.toScheme.totalFractionRingToFunctionField t'
           (algebraMap Γ(W'.toScheme, ⊤) (FractionRing Γ(W'.toScheme, ⊤)) (ι₀.appTop a))
@@ -221,7 +221,7 @@ theorem affineOpenChartReading_eq_of_le {W W' : ((BigFppfOver.toScheme B S hS).o
 theorem _root_.AlgebraicGeometry.Scheme.exists_isAffineOpen_mem_le (X : Scheme.{u}) {U : X.Opens}
     {x : X} (hx : x ∈ U) : ∃ W : X.Opens, IsAffineOpen W ∧ x ∈ W ∧ W ≤ U := by
   obtain ⟨-, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   exact ⟨W, hW, hxW, hWU⟩
 
 /-- **The reading through an affine open does not depend on the affine open.** Two nonempty
@@ -232,9 +232,9 @@ theorem affineOpenChartReading_eq {W W' : ((BigFppfOver.toScheme B S hS).obj R).
     (f : rationalFunctions B S hS (isAlgebraicSpace_yoneda B S hS R)) :
     affineOpenChartReading B S hS R W' hW' f = affineOpenChartReading B S hS R W hW f := by
   obtain ⟨x, hxW, hxW'⟩ : ((W : Set ((BigFppfOver.toScheme B S hS).obj R)) ∩ W').Nonempty :=
-    nonempty_preirreducible_inter W.2 W'.2
-      ⟨(Nonempty.some ‹Nonempty W›).1, (Nonempty.some ‹Nonempty W›).2⟩
-      ⟨(Nonempty.some ‹Nonempty W'›).1, (Nonempty.some ‹Nonempty W'›).2⟩
+    nonempty_preirreducible_inter W.is_open' W'.is_open'
+      ⟨(Nonempty.some ‹Nonempty W›).val, (Nonempty.some ‹Nonempty W›).property⟩
+      ⟨(Nonempty.some ‹Nonempty W'›).val, (Nonempty.some ‹Nonempty W'›).property⟩
   obtain ⟨V, hV, hxV, hVle⟩ := Scheme.exists_isAffineOpen_mem_le _
     (show x ∈ W ⊓ W' from ⟨hxW, hxW'⟩)
   have : Nonempty V := ⟨⟨x, hxV⟩⟩
@@ -257,13 +257,13 @@ def representedFunctionFieldMap :
     rationalFunctions B S hS (isAlgebraicSpace_yoneda B S hS R) →+*
       ((BigFppfOver.toScheme B S hS).obj R).functionField :=
   haveI := (exists_isAffineOpen_nonempty B S hS R).choose_spec.2
-  haveI : IsAffine (opensObject B S hS R (exists_isAffineOpen_nonempty B S hS R).choose).left.1 :=
+  haveI : IsAffine (opensObject B S hS R (exists_isAffineOpen_nonempty B S hS R).choose).left.obj :=
     (exists_isAffineOpen_nonempty B S hS R).choose_spec.1
   haveI : IsReduced (opensObject B S hS R
-      (exists_isAffineOpen_nonempty B S hS R).choose).left.1 :=
+      (exists_isAffineOpen_nonempty B S hS R).choose).left.obj :=
     inferInstanceAs (IsReduced (exists_isAffineOpen_nonempty B S hS R).choose.toScheme)
   haveI : IsLocallyNoetherian (opensObject B S hS R
-      (exists_isAffineOpen_nonempty B S hS R).choose).left.1 :=
+      (exists_isAffineOpen_nonempty B S hS R).choose).left.obj :=
     inferInstanceAs (IsLocallyNoetherian (exists_isAffineOpen_nonempty B S hS R).choose.toScheme)
   haveI : IsAffine (exists_isAffineOpen_nonempty B S hS R).choose.toScheme :=
     (exists_isAffineOpen_nonempty B S hS R).choose_spec.1
@@ -296,12 +296,12 @@ theorem PrimeDivisor.coheight_pointsToScheme_genericPoint
     coheight (pointsToScheme B S hS R (Z.genericPoint B S hS _)) = 1 := by
   have hcod := (Classical.choose_spec Z.codimension_one).2
   change codimension (IrreducibleCloseds.closureSingleton (Z.genericPoint B S hS _)) = 1 at hcod
-  rw [← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton, ← hcod,
+  rw [AlgebraicGeometry.coheight_eq_codimension_closureSingleton, ← hcod,
     ← codimension_orderIsoOfHomeomorph (schemePointsHomeomorph B S hS R)]
   congr 1
   apply IrreducibleCloseds.ext
   rw [IrreducibleCloseds.coe_orderIsoOfHomeomorph]
-  show closure {schemePointsHomeomorph B S hS R (Z.genericPoint B S hS _)} =
+  change closure {schemePointsHomeomorph B S hS R (Z.genericPoint B S hS _)} =
     schemePointsHomeomorph B S hS R '' closure {Z.genericPoint B S hS _}
   rw [Homeomorph.image_closure, Set.image_singleton]
 
@@ -339,11 +339,11 @@ theorem PrimeDivisor.ord_eq_ord_representedFunctionFieldMap
   obtain ⟨W, hW, hξW, -⟩ :=
     Scheme.exists_isAffineOpen_mem_le _ (show ξ ∈ (⊤ : Opens _) from trivial)
   have : Nonempty W := ⟨⟨ξ, hξW⟩⟩
-  have : IsAffine (opensObject B S hS R W).left.1 := hW
-  have : IsReduced (opensObject B S hS R W).left.1 := inferInstanceAs (IsReduced W.toScheme)
-  have : IsLocallyNoetherian (opensObject B S hS R W).left.1 :=
+  have : IsAffine (opensObject B S hS R W).left.obj := hW
+  have : IsReduced (opensObject B S hS R W).left.obj := inferInstanceAs (IsReduced W.toScheme)
+  have : IsLocallyNoetherian (opensObject B S hS R W).left.obj :=
     inferInstanceAs (IsLocallyNoetherian W.toScheme)
-  have : AlgebraicGeometry.IsIntegral (opensObject B S hS R W).left.1 :=
+  have : AlgebraicGeometry.IsIntegral (opensObject B S hS R W).left.obj :=
     inferInstanceAs (AlgebraicGeometry.IsIntegral W.toScheme)
   have : IsAffine W.toScheme := hW
   have := Stacks.Chow.isDominant_of_isOpenImmersion W.ι
@@ -360,9 +360,9 @@ theorem PrimeDivisor.ord_eq_ord_representedFunctionFieldMap
     rfl
   let U := elementaryEtaleNeighborhoodOfMono B S hS (isAlgebraicSpace_yoneda B S hS R)
     (opensObject B S hS R W) c (isEtale_yoneda_map_opensObjectι B S hS R W) t hmono _ hx
-  have : IsAffine U.scheme.left.1 := hW
-  have : IsLocallyNoetherian U.scheme.left.1 := inferInstanceAs (IsLocallyNoetherian W.toScheme)
-  have : AlgebraicGeometry.IsIntegral U.scheme.left.1 :=
+  have : IsAffine U.scheme.left.obj := hW
+  have : IsLocallyNoetherian U.scheme.left.obj := inferInstanceAs (IsLocallyNoetherian W.toScheme)
+  have : AlgebraicGeometry.IsIntegral U.scheme.left.obj :=
     inferInstanceAs (AlgebraicGeometry.IsIntegral W.toScheme)
   have hUpt : U.point = ⟨ξ, hξW⟩ := htpt
   have hcoh : coheight U.point = 1 := by
@@ -371,7 +371,7 @@ theorem PrimeDivisor.ord_eq_ord_representedFunctionFieldMap
   rw [ord_eq_scheme_ord_of_chart B S hS (isAlgebraicSpace_yoneda B S hS R)
     (isIntegralSpace_yoneda B S hS R) hN Z (isDecentSpace_yoneda B S hS R) U hcoh f,
     representedFunctionFieldMap_eq B S hS R W hW, affineOpenChartReading]
-  show W.toScheme.ord (W.toScheme.totalFractionRingToFunctionField U.point _) U.point = _
+  change W.toScheme.ord (W.toScheme.totalFractionRingToFunctionField U.point _) U.point = _
   rw [Scheme.totalFractionRingToFunctionField_congr W.toScheme U.point (Nonempty.some ‹_›), hUpt]
   have h2 := Stacks.Chow.ord_functionFieldEquiv_openImmersion W.ι
     ((Stacks.Chow.functionFieldEquiv_openImmersion W.ι).symm
@@ -400,7 +400,7 @@ theorem class_map_canonicalSiteFieldPoint_genericPoint
     (W : ((BigFppfOver.toScheme B S hS).obj R).Opens) [Nonempty W] :
     (FieldValuedPoint.map B S hS _ (yoneda.map (opensObjectι B S hS R W))
       (canonicalSiteFieldPoint B S hS (opensObject B S hS R W)
-        (show (opensObject B S hS R W).left.1 from _root_.genericPoint W.toScheme))).class
+        (show (opensObject B S hS R W).left.obj from _root_.genericPoint W.toScheme))).class
       B S hS (yoneda.obj R) =
       genericPoint B S hS (isAlgebraicSpace_yoneda B S hS R) (isIntegralSpace_yoneda B S hS R) := by
   have := Stacks.Chow.isDominant_of_isOpenImmersion W.ι
@@ -417,22 +417,22 @@ pushed into `h_R`, factors through the spectrum of the total ring of fractions o
 along the reading `Q(Γ(W, 𝒪_W)) → κ(w)`. -/
 theorem exists_hom_totalFractionObject_canonicalSiteFieldPoint
     (W : ((BigFppfOver.toScheme B S hS).obj R).Opens) [IsAffine W.toScheme]
-    [IsAffine (opensObject B S hS R W).left.1] (w : W.toScheme)
+    [IsAffine (opensObject B S hS R W).left.obj] (w : W.toScheme)
     (ht : IsField (W.toScheme.presheaf.stalk w)) :
     ∃ g : (FieldValuedPoint.map B S hS _ (yoneda.map (opensObjectι B S hS R W))
         (canonicalSiteFieldPoint B S hS (opensObject B S hS R W)
-          (show (opensObject B S hS R W).left.1 from w))).siteObject B S hS (yoneda.obj R) ⟶
+          (show (opensObject B S hS R W).left.obj from w))).siteObject B S hS (yoneda.obj R) ⟶
         totalFractionObject B S hS (opensObject B S hS R W),
       (BigFppfOver.toScheme B S hS).map g =
         Spec.map (CommRingCat.ofHom (Scheme.totalFractionRingToResidueField w ht :
           FractionRing Γ(W.toScheme, ⊤) →+* (FieldValuedPoint.map B S hS _
             (yoneda.map (opensObjectι B S hS R W)) (canonicalSiteFieldPoint B S hS
-              (opensObject B S hS R W) (show (opensObject B S hS R W).left.1 from w))).carrier)) ∧
+              (opensObject B S hS R W) (show (opensObject B S hS R W).left.obj from w))).carrier)) ∧
       g ≫ totalFractionObjectMap B S hS (opensObject B S hS R W) =
         (canonicalSiteFieldPoint B S hS (opensObject B S hS R W)
-          (show (opensObject B S hS R W).left.1 from w)).siteHom B S hS := by
+          (show (opensObject B S hS R W).left.obj from w)).siteHom B S hS := by
   set q := canonicalSiteFieldPoint B S hS (opensObject B S hS R W)
-    (show (opensObject B S hS R W).left.1 from w)
+    (show (opensObject B S hS R W).left.obj from w)
   set p := FieldValuedPoint.map B S hS _ (yoneda.map (opensObjectι B S hS R W)) q
   set ρ : FractionRing Γ(W.toScheme, ⊤) →+* p.carrier :=
     Scheme.totalFractionRingToResidueField w ht
@@ -447,11 +447,11 @@ theorem exists_hom_totalFractionObject_canonicalSiteFieldPoint
     change B.inclusion.map (q.siteHom B S hS).left ≫ _ = _ at hw
     rw [hq] at hw
     unfold opensObject at hw ⊢
-    show Spec.map (CommRingCat.ofHom ρ) ≫ W.toScheme.fromSpecTotalFractionRing ≫ _ = _
+    change Spec.map (CommRingCat.ofHom ρ) ≫ W.toScheme.fromSpecTotalFractionRing ≫ _ = _
     rwa [← Category.assoc, ← hfac]
   · apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    show Spec.map (CommRingCat.ofHom ρ) ≫ W.toScheme.fromSpecTotalFractionRing = _
+    change Spec.map (CommRingCat.ofHom ρ) ≫ W.toScheme.fromSpecTotalFractionRing = _
     exact hfac.symm.trans hq.symm
 
 /-- **The reading of rational functions of `h_R` on `R` is an isomorphism.** Read through an
@@ -465,9 +465,9 @@ theorem bijective_representedFunctionFieldMap :
   have heq : ⇑(representedFunctionFieldMap B S hS R) = affineOpenChartReading B S hS R W hW :=
     funext (representedFunctionFieldMap_eq B S hS R W hW)
   rw [heq]
-  have : IsAffine (opensObject B S hS R W).left.1 := hW
-  have : IsReduced (opensObject B S hS R W).left.1 := inferInstanceAs (IsReduced W.toScheme)
-  have : IsLocallyNoetherian (opensObject B S hS R W).left.1 :=
+  have : IsAffine (opensObject B S hS R W).left.obj := hW
+  have : IsReduced (opensObject B S hS R W).left.obj := inferInstanceAs (IsReduced W.toScheme)
+  have : IsLocallyNoetherian (opensObject B S hS R W).left.obj :=
     inferInstanceAs (IsLocallyNoetherian W.toScheme)
   have : IsAffine W.toScheme := hW
   have := Stacks.Chow.isDominant_of_isOpenImmersion W.ι
@@ -475,14 +475,14 @@ theorem bijective_representedFunctionFieldMap :
   have ht : IsField (W.toScheme.presheaf.stalk w₀) := Field.toIsField W.toScheme.functionField
   set c := yoneda.map (opensObjectι B S hS R W)
   set q := canonicalSiteFieldPoint B S hS (opensObject B S hS R W)
-    (show (opensObject B S hS R W).left.1 from w₀)
+    (show (opensObject B S hS R W).left.obj from w₀)
   set p := FieldValuedPoint.map B S hS _ c q
   set ρ : FractionRing Γ(W.toScheme, ⊤) →+* p.carrier :=
     Scheme.totalFractionRingToResidueField w₀ ht
   obtain ⟨g, hgS, hgq⟩ :=
     exists_hom_totalFractionObject_canonicalSiteFieldPoint B S hS R W w₀ ht
   have hmono := mono_fieldMorphism_map_canonicalSiteFieldPoint_opensObject B S hS R W
-    (show (opensObject B S hS R W).left.1 from w₀)
+    (show (opensObject B S hS R W).left.obj from w₀)
   have hp := class_map_canonicalSiteFieldPoint_genericPoint B S hS R W
   have key := evalRingHom_eq_rationalFunctionsToTotalFractionRing B S hS
     (isAlgebraicSpace_yoneda B S hS R) (isIntegralSpace_yoneda B S hS R)

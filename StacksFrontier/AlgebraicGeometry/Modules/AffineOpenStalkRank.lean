@@ -70,7 +70,7 @@ theorem finrank_tilde_stalk {A : CommRingCat.{u}} (N : ModuleCat.{u} A) (p : Pri
   have _htower : IsScalarTower A (Localization.AtPrime p.asIdeal)
       ((tilde N).presheaf.stalk p) :=
     .of_algebraMap_smul fun r m => by
-      show eR.symm (algebraMap A _ r) • m = r • m
+      change eR.symm (algebraMap A _ r) • m = r • m
       have hr : eR.symm (algebraMap A _ r) = (StructureSheaf.toStalk A p).hom r :=
         (StructureSheaf.stalkIso A p).commutes r
       rw [hr]
@@ -90,14 +90,14 @@ then at `y ∈ V`, with prime `p` of `Γ(Y, V)`, the rank of `F_y` over `𝒪_{Y
 `N_p` over `Γ(Y, V)_p`. -/
 theorem finrank_stalk_eq_finrank_localizedModule {Y : Scheme.{u}} (V : Y.affineOpens)
     (F : Y.Modules) (N : ModuleCat.{u} Γ(Y, V))
-    (e : F.restrict V.1.ι ≅
-      (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.2.isoSpec.hom).obj N)
-    (y : V.1.toScheme) :
-    Module.finrank (Y.presheaf.stalk (V.1.ι y)) (F.presheaf.stalk (V.1.ι y)) =
-      Module.finrank (Localization.AtPrime (V.2.primeIdealOf y).asIdeal)
-        (LocalizedModule (V.2.primeIdealOf y).asIdeal.primeCompl N) := by
-  rw [← finrank_restrict_stalk V.1.ι F y, (stalkLinearEquivOfIso e y).finrank_eq]
-  exact (finrank_restrict_stalk V.2.isoSpec.hom (tilde N) y).trans (finrank_tilde_stalk N _)
+    (e : F.restrict V.val.ι ≅
+      (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.property.isoSpec.hom).obj N)
+    (y : V.val.toScheme) :
+    Module.finrank (Y.presheaf.stalk (V.val.ι y)) (F.presheaf.stalk (V.val.ι y)) =
+      Module.finrank (Localization.AtPrime (V.property.primeIdealOf y).asIdeal)
+        (LocalizedModule (V.property.primeIdealOf y).asIdeal.primeCompl N) := by
+  rw [← finrank_restrict_stalk V.val.ι F y, (stalkLinearEquivOfIso e y).finrank_eq]
+  exact (finrank_restrict_stalk V.property.isoSpec.hom (tilde N) y).trans (finrank_tilde_stalk N _)
 
 end AlgebraicGeometry
 

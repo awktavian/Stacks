@@ -125,6 +125,9 @@ theorem nsmul_moduleSheafToEtale_eq_zero
     (x : ToType (((SmallEtale.moduleSheafToEtale B S (ULift.{u + 1} (ZMod ℓ))).obj G).obj.obj U)) :
     ℓ • x = 0 := by
   let E := SmallEtale.sheafEquiv B S.obj S.property AddCommGrpCat.{u + 1}
+  -- instance search for `PreservesZeroMorphisms` of an equivalence's functor now loops through
+  -- the initial object (to_dual reordered Mathlib's instances): give it through `Full`
+  have := Functor.preservesZeroMorphisms_of_full E.functor
   have : E.functor.Additive := Functor.additive_of_preserves_binary_products _
   let G' := (sheafCompose (SmallEtale.topology B S.obj S.property)
     (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} (ZMod ℓ))) AddCommGrpCat.{u + 1})).obj G
@@ -157,6 +160,9 @@ theorem mono_moduleSheafToEtale_map (Λ : Type (u + 1)) [Ring Λ]
     have : Mono (F.map φ).hom := NatTrans.mono_of_mono_app _
     exact Sheaf.Hom.mono_of_presheaf_mono _ _ _
   change Mono (E.functor.map (F.map φ))
+  -- instance search for `PreservesMonomorphisms` of an equivalence's functor now times out:
+  -- give it as a right adjoint
+  have := Functor.preservesMonomorphisms_of_isRightAdjoint E.functor
   exact Functor.map_mono _ _
 
 /-- **Surjectivity of restriction on cohomology passes to the transport of a finite direct

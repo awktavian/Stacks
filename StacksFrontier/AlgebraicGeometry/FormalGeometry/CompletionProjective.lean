@@ -153,7 +153,7 @@ public theorem essSurj_of_forall_exists_epi (F : C ⥤ D) [F.Full] [F.Faithful]
   refine ⟨cokernel r, ⟨?_⟩⟩
   refine PreservesCokernel.iso F r ≪≫ ?_
   refine cokernelIsoOfEq hr ≪≫ ?_
-  refine cokernelEpiComp q (kernel.ι p) ≪≫ ?_
+  refine cokernelEpiComp (kernel.ι p) q ≪≫ ?_
   exact IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel (kernel.ι p))
     (Abelian.epiIsCokernelOfKernel (KernelFork.ofι (kernel.ι p) (kernel.condition p))
       (kernelIsKernel p))

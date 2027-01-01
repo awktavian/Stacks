@@ -46,7 +46,7 @@ namespace AlgebraicGeometry.RingedToposHom
 @[stacks 04JB "flat morphisms of ringed topoi",
   sga "4 Vbis 2.4.3.1" "non-fibered case",
   sga "4 V 1.8" "left flat"]
-abbrev IsFlat {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+abbrev IsFlat {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
     [X.J.HasSheafCompose (forget RingCat.{w})]
     [Y.J.HasSheafCompose (forget RingCat.{w'})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

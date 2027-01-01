@@ -40,11 +40,13 @@ Stacks 0D2U both Euler characteristics are `χ(Z, G ⊗ i^*M)`.
 * [Stacks Project, Tag 0D2U](https://stacks.math.columbia.edu/tag/0D2U)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -58,29 +60,30 @@ closed immersion `i : Z ⟶ Y`, a quasi-coherent `𝒪_Z`-module `G` and a quasi
 `Z`. -/
 theorem eulerCharacteristicAlong_tensor_modulePushforward_of_isClosedImmersion
     {Z Y : AlgebraicSpaces B S hS} (i : Z ⟶ Y) (hi : IsClosedImmersion B S hS i.hom)
-    {V : BigFppfOver B S hS} (φ : Y.1 ⟶ yoneda.obj V) (k : Type u) [Field k]
+    {V : BigFppfOver B S hS} (φ : Y.obj ⟶ yoneda.obj V) (k : Type u) [Field k]
     (α : k →+* Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj V)))
-    (G : Modules.{u, u} B S hS Z.1 Z.2) (hG : G.IsQuasicoherentOnSite)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite) :
-    eulerCharacteristicAlong B S hS Y.1 Y.2 k ((globalSectionsRingHom B S hS Y.1 Y.2 φ).comp α)
+    (G : Modules.{u, u} B S hS Z.obj Z.property) (hG : G.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite) :
+    eulerCharacteristicAlong B S hS Y.obj Y.property k ((globalSectionsRingHom B S hS Y.obj
+        Y.property φ).comp α)
         (((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj
             ((modulePushforward B S hS i).obj G)).obj M) =
-      eulerCharacteristicAlong B S hS Z.1 Z.2 k
-        ((globalSectionsRingHom B S hS Z.1 Z.2 (i.hom ≫ φ)).comp α)
+      eulerCharacteristicAlong B S hS Z.obj Z.property k
+        ((globalSectionsRingHom B S hS Z.obj Z.property (i.hom ≫ φ)).comp α)
         (((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj G).obj
+          (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj G).obj
             ((modulePullback B S hS i).obj M)) := by
   have haff := isAffineHom_of_isClosedImmersion B S hS i.hom hi
   have hrep := relativelyRepresentable_of_isAffineHom B S hS i haff
   have hMqc : ((modulePullback B S hS i).obj M).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS i M hM
   have hqc : (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj G).obj
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj G).obj
         ((modulePullback B S hS i).obj M)).IsQuasicoherentOnSite :=
     @Stacks.SheafOfModules.TensorLocalProperties.tensorSheaf_isQuasicoherentOnSite.{u + 1, u, u}
-      _ _ (smallEtaleRingedSite B S hS Z.1 Z.2).J _ _ _
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O G ((modulePullback B S hS i).obj M) hG hMqc
+      _ _ (smallEtaleRingedSite B S hS Z.obj Z.property).J _ _ _
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O G ((modulePullback B S hS i).obj M) hG hMqc
   refine (eulerCharacteristicAlong_congr _ _ _ _ _ _ _
     (sheafTensorModulePushforwardIso B S hS i hi G M)).trans ?_
   exact (eulerCharacteristicAlong_modulePushforward_of_isAffineHom B S hS i hrep k _ _ haff
@@ -92,32 +95,36 @@ open immersion, `N` a quasi-coherent `𝒪_Y`-module of finite type whose suppor
 and `φX ∘ α` on `X`, for any `φX = j ≫ φ`. -/
 theorem eulerCharacteristicAlong_tensor_modulePullback_of_isOpenImmersion
     {X Y : AlgebraicSpaces B S hS} (j : X ⟶ Y) (hj : IsOpenImmersion B S hS j.hom)
-    {V : BigFppfOver B S hS} (φ : Y.1 ⟶ yoneda.obj V) (k : Type u) [Field k]
+    {V : BigFppfOver B S hS} (φ : Y.obj ⟶ yoneda.obj V) (k : Type u) [Field k]
     (α : k →+* Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj V)))
-    (N : Modules.{u, u} B S hS Y.1 Y.2) (hN : N.IsQuasicoherentOnSite)
+    (N : Modules.{u, u} B S hS Y.obj Y.property) (hN : N.IsQuasicoherentOnSite)
     (hNft : SheafOfModules.IsFiniteTypeOnSite N)
-    (hsupp : supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj N) ⊆
-      Set.range (pointsMap B S hS X.1 j.hom))
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
-    (φX : X.1 ⟶ yoneda.obj V) (hφX : j.hom ≫ φ = φX) :
-    eulerCharacteristicAlong B S hS Y.1 Y.2 k ((globalSectionsRingHom B S hS Y.1 Y.2 φ).comp α)
+    (hsupp : supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj N) ⊆
+      Set.range (pointsMap B S hS X.obj j.hom))
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
+    (φX : X.obj ⟶ yoneda.obj V) (hφX : j.hom ≫ φ = φX) :
+    eulerCharacteristicAlong B S hS Y.obj Y.property k ((globalSectionsRingHom B S hS Y.obj
+        Y.property φ).comp α)
         (((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj N).obj M) =
-      eulerCharacteristicAlong B S hS X.1 X.2 k
-        ((globalSectionsRingHom B S hS X.1 X.2 φX).comp α)
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj N).obj M) =
+      eulerCharacteristicAlong B S hS X.obj X.property k
+        ((globalSectionsRingHom B S hS X.obj X.property φX).comp α)
         (((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS X.1 X.2).O).obj ((modulePullback B S hS j).obj N)).obj
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj
+              ((modulePullback B S hS j).obj N)).obj
             ((modulePullback B S hS j).obj M)) := by
   subst hφX
   have hft := Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite N hNft
   obtain ⟨hZ, G, hGqc, ⟨e⟩⟩ := exists_module_on_schemeTheoreticSupport B S hS Y N hN hft
-  let Zc : ClosedSubspaces B S hS Y.1 := ⟨schemeTheoreticSupport B S hS Y N, hZ⟩
+  let Zc : ClosedSubspaces B S hS Y.obj := ⟨schemeTheoreticSupport B S hS Y N, hZ⟩
   let Z := closedSubspaceToSpace B S hS Y Zc
   let i : Z ⟶ Y := closedSubspaceInclusion B S hS Y Zc
-  have hi : IsClosedImmersion B S hS i.hom := Zc.2.2
-  have hrange : Set.range (pointsMap B S hS Z.1 i.hom) ⊆ Set.range (pointsMap B S hS X.1 j.hom) :=
+  have hi : IsClosedImmersion B S hS i.hom := Zc.property.2
+  have hrange : Set.range (pointsMap B S hS Z.obj i.hom) ⊆ Set.range (pointsMap B S hS X.obj
+      j.hom) :=
     (supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS Y N hN hNft) ▸ hsupp
-  obtain ⟨g, hg⟩ := (factorsThrough_isOpenImmersion_iff_points B S hS X.2 Y.2 Z.2 j.hom hj
+  obtain ⟨g, hg⟩ := (factorsThrough_isOpenImmersion_iff_points B S hS X.property Y.property
+      Z.property j.hom hj
     i.hom).2 hrange
   let i' : Z ⟶ X := ObjectProperty.homMk g
   have hi'j : i' ≫ j = i := ObjectProperty.hom_ext _ hg
@@ -138,12 +145,12 @@ theorem eulerCharacteristicAlong_tensor_modulePullback_of_isOpenImmersion
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS j M hM
   refine (eulerCharacteristicAlong_congr _ _ _ _ _ _ _
     (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O).mapIso e.symm).app M)).trans ?_
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O).mapIso e.symm).app M)).trans ?_
   refine (eulerCharacteristicAlong_tensor_modulePushforward_of_isClosedImmersion B S hS i hi φ k α
     G hGqc M hM).trans ?_
   refine Eq.trans ?_ (eulerCharacteristicAlong_congr _ _ _ _ _ _ _
     (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS X.1 X.2).O).mapIso eN).app _)).symm
+      (smallEtaleRingedSite B S hS X.obj X.property).O).mapIso eN).app _)).symm
   refine Eq.trans ?_ (eulerCharacteristicAlong_tensor_modulePushforward_of_isClosedImmersion B S hS
     i' hi' (j.hom ≫ φ) k α G hGqc _ hjM).symm
   have hφ : i'.hom ≫ j.hom ≫ φ = i.hom ≫ φ :=
@@ -151,7 +158,7 @@ theorem eulerCharacteristicAlong_tensor_modulePullback_of_isOpenImmersion
   rw [hφ]
   exact eulerCharacteristicAlong_congr _ _ _ _ _ _ _
     (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj G).mapIso eM.symm)
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj G).mapIso eM.symm)
 
 end AlgebraicGeometry.Space
 

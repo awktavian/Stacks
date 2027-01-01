@@ -92,9 +92,9 @@ smaller subfunctor along the inclusion of the larger. -/
 private theorem range_homOfLe_eq_preimage {C : Type*} [Category C] {F : Cᵒᵖ ⥤ Type u}
     {I J : Subfunctor F} (h : I ≤ J) :
     Subfunctor.range (Subfunctor.homOfLe h) = I.preimage J.ι := by
-  refine Subfunctor.ext (funext fun T => Set.ext fun x => ⟨?_, fun hx => ⟨⟨x.1, hx⟩, rfl⟩⟩)
+  refine Subfunctor.ext (funext fun T => Set.ext fun x => ⟨?_, fun hx => ⟨⟨x.val, hx⟩, rfl⟩⟩)
   rintro ⟨y, rfl⟩
-  exact y.2
+  exact y.property
 
 attribute [-instance] CategoryTheory.Limits.Types.instHasPushoutsType in
 /-- **The filtration of Stacks 07ST as a chain of elementary distinguished squares.** Let `X`

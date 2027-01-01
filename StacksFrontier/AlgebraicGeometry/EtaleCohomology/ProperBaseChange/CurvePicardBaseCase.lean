@@ -113,7 +113,7 @@ theorem isCurve_smooth_isProjectiveVariety_scalarExtension (k k' : Type u) [Fiel
     GeometricallyIntegral.of_geometricallyReduced_of_geometricallyIrreducible f
   have : LocallyOfFinitePresentation f :=
     LocallyOfFinitePresentation.iff_locallyOfFiniteType.2 inferInstance
-  have : UniversallyOpen f := universallyOpen_of_flat_of_locallyOfFinitePresentation f
+  have : UniversallyOpen f := UniversallyOpen.of_flat f
   have : IsIntegral (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k k')))) :=
     inferInstance
   have hdim : topologicalKrullDim
@@ -282,6 +282,8 @@ theorem bijective_etaleCohomologyRestrictionMap_of_torsion_of_curve_of_picard
   bijective_etaleCohomologyRestrictionMap_of_torsion_of_curve_of_isAlgClosed k k' hinj
     (fun ℓ hℓ hℓk r C πC hC hn hirr hCdim =>
       have : IsProper πC := hC
+      have : IsNormal C := hn
+      have : IrreducibleSpace C := hirr
       surjective_etaleCohomologyRestrictionMap_constant_zmod_of_picard hPic hdiv k k' ℓ hℓ hℓk r
         πC hCdim (hinj C πC hC hCdim.le _ r))
     π hdim F hF q

@@ -44,7 +44,7 @@ namespace AlgebraicGeometry
 
 /-- An invertible module is invertible for the sheaf-valued structure and is quasi-coherent. -/
 private theorem isInvertible_sheaf_and_isQuasicoherent {X : Scheme.{u}} (L : X.Modules)
-    (hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L ∧ L.IsQuasicoherent :=
   have : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L := hL
   ⟨this, isQuasicoherent_of_isInvertible L⟩
@@ -57,8 +57,8 @@ theorem invertibleCurveDegree_baseChange (k k' : Type u) [Field k] [Field k'] [A
     {X' X : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ Spec (.of k')) (f : X ⟶ Spec (.of k))
     (h : IsPullback g' f' f (Spec.map (CommRingCat.ofHom (algebraMap k k')))) [IsProper f]
     [IsProper f'] (hdim : topologicalKrullDim X ≤ 1) (hdim' : topologicalKrullDim X' ≤ 1)
-    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [hL' : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [hL' : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       ((Scheme.Modules.pullback g').obj L)] :
     invertibleCurveDegree k' f' hdim' ((Scheme.Modules.pullback g').obj L) =
       invertibleCurveDegree k f hdim L := by
@@ -109,7 +109,7 @@ theorem isZero_cohomologyOverField_one_of_geometricallyIntegral (K : Type u) [Fi
     have := ModuleCat.subsingleton_of_isZero hvan
     exact Module.finrank_zero_of_subsingleton
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
   have : L.IsCoherent := Stacks.AlgebraicGeometry.CoherentKernel.isCoherent_of_isInvertible X L
   have := finiteDimensional_cohomologyOverField_of_isProper K f L 1
   exact ModuleCat.isZero_iff_subsingleton.mpr (Module.finrank_zero_iff.mp hfin)

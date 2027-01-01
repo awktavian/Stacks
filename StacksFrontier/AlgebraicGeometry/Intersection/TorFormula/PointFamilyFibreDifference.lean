@@ -245,6 +245,7 @@ theorem lineChartFunction_graphLineProjection
   exact ((graphClosure sX U ↑g).presheaf.germ_res_apply (homOfLE hWA)
     (genericPoint (graphClosure sX U ↑g)) hηW _).symm
 
+omit [QuasiCompact U.ι] in
 /-- A global function on the base, read as a rational function on the graph closure, is the
 pullback along `p` of that function read on `U`. -/
 theorem lineBaseFunction_graphLineProjection (t : Γ(S, ⊤))
@@ -540,7 +541,7 @@ theorem principalDivisorCycle_eq_sub_pointImageCycles (C : ChowSituation.{u}) {X
   have hWne : Nonempty (graphPreimage sX U ↑g) := Set.nonempty_coe_sort.mpr hd.nonempty
   have hηW : genericPoint (graphClosure sX U ↑g) ∈ graphPreimage sX U ↑g :=
     ((genericPoint_spec (graphClosure sX U ↑g)).mem_open_set_iff
-      (graphPreimage sX U ↑g).2).mpr (by simpa using hd.nonempty)
+      (graphPreimage sX U ↑g).is_open').mpr (by simpa using hd.nonempty)
   have hYdim : schemeDeltaDimension C (graphBaseMorphism sX U ↑g) = (n : EInt) :=
     schemeDeltaDimension_graphClosure C sX U g n hn hU hYft
   have hWA : graphPreimage sX U ↑g ≤ graphLineProjection sX U ↑g ⁻¹ᵁ chartOpen C.S :=
@@ -745,7 +746,7 @@ theorem principalDivisorPushforward_eq_sub_pointFibreCycles (C : ChowSituation.{
     (t t' : Γ(C.S, ⊤))
     (hu : IsUnit ((σ : Γ(V.subscheme, U)) - baseSectionOn (V.subschemeι ≫ f) U t))
     (hu' : IsUnit ((σ : Γ(V.subscheme, U)) - baseSectionOn (V.subschemeι ≫ f) U t'))
-    (hrel : (rationalFunctionsEquivFunctionField V.subscheme).1
+    (hrel : (rationalFunctionsEquivFunctionField V.subscheme).val
           (gg : rationalFunctions V.subscheme) *
         V.subscheme.germToFunctionField U
           ((σ : Γ(V.subscheme, U)) - baseSectionOn (V.subschemeι ≫ f) U t') =
@@ -754,38 +755,38 @@ theorem principalDivisorPushforward_eq_sub_pointFibreCycles (C : ChowSituation.{
     principalDivisorPushforward C f V hV gg =
       (cycleAssociatedToClosedSubscheme C f
           (pointFiber f t (graphFamilyMember f V.subschemeι U
-            (σ : Γ(V.subscheme, U)))).subschemeι k).1 -
+            (σ : Γ(V.subscheme, U)))).subschemeι k).val -
         (cycleAssociatedToClosedSubscheme C f
           (pointFiber f t' (graphFamilyMember f V.subschemeι U
-            (σ : Γ(V.subscheme, U)))).subschemeι k).1 := by
+            (σ : Γ(V.subscheme, U)))).subschemeι k).val := by
   have hVint : IsIntegral V.subscheme := hV
   have : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ f)
   have hk : (k + 1 - 1 : ℤ) = k := by ring
-  have hane : (rationalFunctionsEquivFunctionField V.subscheme).1
+  have hane : (rationalFunctionsEquivFunctionField V.subscheme).val
       (gg : rationalFunctions V.subscheme) ≠ 0 :=
-    (gg.isUnit.map (rationalFunctionsEquivFunctionField V.subscheme).1.toRingHom).ne_zero
+    (gg.isUnit.map (rationalFunctionsEquivFunctionField V.subscheme).val.toRingHom).ne_zero
   have h6 := principalDivisorCycle_eq_sub_pointImageCycles C (V.subschemeι ≫ f) U σ t t' hdim hU
-    hu hu' ((rationalFunctionsEquivFunctionField V.subscheme).1
+    hu hu' ((rationalFunctionsEquivFunctionField V.subscheme).val
       (gg : rationalFunctions V.subscheme)) hane hrel
-  have h6' : principalCycle V.subscheme ((rationalFunctionsEquivFunctionField V.subscheme).1
+  have h6' : principalCycle V.subscheme ((rationalFunctionsEquivFunctionField V.subscheme).val
         (gg : rationalFunctions V.subscheme)) =
       (cycleAssociatedToClosedSubscheme C (V.subschemeι ≫ f)
           (((lineSection C.S t).ker.comap (graphLineProjection (V.subschemeι ≫ f) U
               (σ : Γ(V.subscheme, U)))).subschemeι ≫
-            graphProjection (V.subschemeι ≫ f) U (σ : Γ(V.subscheme, U))) (k + 1 - 1)).1 -
+            graphProjection (V.subschemeι ≫ f) U (σ : Γ(V.subscheme, U))) (k + 1 - 1)).val -
         (cycleAssociatedToClosedSubscheme C (V.subschemeι ≫ f)
           (((lineSection C.S t').ker.comap (graphLineProjection (V.subschemeι ≫ f) U
               (σ : Γ(V.subscheme, U)))).subschemeι ≫
-            graphProjection (V.subschemeι ≫ f) U (σ : Γ(V.subscheme, U))) (k + 1 - 1)).1 := by
+            graphProjection (V.subschemeι ≫ f) U (σ : Γ(V.subscheme, U))) (k + 1 - 1)).val := by
     have h := congrArg Subtype.val h6
     rw [AddSubgroup.coe_sub] at h
     exact h
   rw [hk] at h6'
-  have hmem : principalCycle V.subscheme ((rationalFunctionsEquivFunctionField V.subscheme).1
+  have hmem : principalCycle V.subscheme ((rationalFunctionsEquivFunctionField V.subscheme).val
       (gg : rationalFunctions V.subscheme)) ∈ cyclesOfDimension C (V.subschemeι ≫ f) k := by
     have h := principalCycle_mem_cyclesOfDimension C (V.subschemeι ≫ f) hdim
-      ((rationalFunctionsEquivFunctionField V.subscheme).1
+      ((rationalFunctionsEquivFunctionField V.subscheme).val
         (gg : rationalFunctions V.subscheme))
     rwa [hk] at h
   have hc : (⟨_, hmem⟩ : CycleGroup C (V.subschemeι ≫ f) k) =
@@ -916,14 +917,14 @@ theorem exists_pointGraphFamilyMember (C : ChowSituation.{u}) {X : Scheme.{u}} (
     ∃ W : (projectiveLineProduct f).IdealSheafData,
       IsIntegral W.subscheme ∧
       (∀ ξ : genericPoints W.subscheme,
-        relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1) ∧
+        relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1) ∧
       ¬ Set.range W.subschemeι ⊆ Set.range (pointSection f t) ∧
       ¬ Set.range W.subschemeι ⊆ Set.range (pointSection f t') ∧
       ((W.support : Set (projectiveLineProduct f)) ⊆
         pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ⁻¹' (V.support : Set X)) ∧
       (∀ x : X, principalDivisorPushforward C f V hV gg x =
-        (cycleAssociatedToClosedSubscheme C f (pointFiber f t W).subschemeι k).1 x -
-          (cycleAssociatedToClosedSubscheme C f (pointFiber f t' W).subschemeι k).1 x) := by
+        (cycleAssociatedToClosedSubscheme C f (pointFiber f t W).subschemeι k).val x -
+          (cycleAssociatedToClosedSubscheme C f (pointFiber f t' W).subschemeι k).val x) := by
   have hVint : IsIntegral V.subscheme := hV
   have : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ f)
@@ -938,15 +939,15 @@ theorem exists_pointGraphFamilyMember (C : ChowSituation.{u}) {X : Scheme.{u}} (
   have hYint : IsIntegral (graphClosure (V.subschemeι ≫ f) U (ψ : Γ(V.subscheme, U))) :=
     isIntegral_graphClosure (V.subschemeι ≫ f) U (ψ : Γ(V.subscheme, U)) hU
   have hηU : genericPoint V.subscheme ∈ U :=
-    ((genericPoint_spec V.subscheme).mem_open_set_iff U.2).mpr
+    ((genericPoint_spec V.subscheme).mem_open_set_iff U.is_open').mpr
       (by simpa using ‹Nonempty U.toScheme›)
-  have hgf : (rationalFunctionsEquivFunctionField V.subscheme).1
+  have hgf : (rationalFunctionsEquivFunctionField V.subscheme).val
         (gg : rationalFunctions V.subscheme) =
       V.subscheme.germToFunctionField U (g₀ : Γ(V.subscheme, U)) := by
     rw [← hg₀]
-    exact (rationalFunctionsEquivFunctionField V.subscheme).2 ⟨U, hU⟩
+    exact (rationalFunctionsEquivFunctionField V.subscheme).property ⟨U, hU⟩
       (g₀ : Γ(V.subscheme, U)) hηU
-  have hrel : (rationalFunctionsEquivFunctionField V.subscheme).1
+  have hrel : (rationalFunctionsEquivFunctionField V.subscheme).val
         (gg : rationalFunctions V.subscheme) *
       V.subscheme.germToFunctionField U
         ((ψ : Γ(V.subscheme, U)) - baseSectionOn (V.subschemeι ≫ f) U t') =

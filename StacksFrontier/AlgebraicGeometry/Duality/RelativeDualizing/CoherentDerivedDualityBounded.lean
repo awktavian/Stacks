@@ -115,15 +115,15 @@ restriction to the affine open `U` itself. -/
 theorem isZero_homology_restrict_of_isZero_homology_restrictSpec
     {X : Scheme.{u}} (U : X.affineOpens) (E : DerivedCategory X.Modules) (n : ℤ)
     (h : IsZero ((DerivedCategory.homologyFunctor (Spec Γ(X, (U : X.Opens))).Modules n).obj
-      ((Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+      ((Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
         ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj E)))) :
     IsZero ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).obj
       ((DerivedCategory.homologyFunctor X.Modules n).obj E)) := by
   refine IsZero.of_iso ?_ ((DerivedCategoryB.mapDerivedCategoryHomologyIso
     (Scheme.Modules.restrictFunctor (U : X.Opens).ι) n).app E).symm
-  refine isZero_of_isZero_restrictFunctor_of_isIso U.2.isoSpec.inv ?_
+  refine isZero_of_isZero_restrictFunctor_of_isIso U.property.isoSpec.inv ?_
   exact IsZero.of_iso h ((DerivedCategoryB.mapDerivedCategoryHomologyIso
-    (Scheme.Modules.restrictFunctor U.2.isoSpec.inv) n).app _).symm
+    (Scheme.Modules.restrictFunctor U.property.isoSpec.inv) n).app _).symm
 
 /-- **A global bound above from affine-local bounds, on a quasi-compact scheme**: if for every
 affine open `U` of `X` the restriction of `E` to `Spec Γ(X, U)` is bounded above, then `E` is
@@ -131,7 +131,7 @@ bounded above. -/
 theorem isBoundedAbove_of_forall_isLE_restrictSpec {X : Scheme.{u}} [CompactSpace X]
     (E : DerivedCategory X.Modules)
     (h : ∀ U : X.affineOpens, ∃ m : ℤ,
-      ((Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+      ((Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
         ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj E)).IsLE m) :
     DerivedCategoryB.IsBoundedAbove E := by
   obtain ⟨s, hs⟩ := (show TopologicalSpace.IsOpenCover (fun V : X.affineOpens => (V : X.Opens))
@@ -142,7 +142,7 @@ theorem isBoundedAbove_of_forall_isLE_restrictSpec {X : Scheme.{u}} [CompactSpac
   refine Stacks.AlgebraicGeometry.Modules.isZero_of_isZero_restrictFunctor
     (fun i : s => ((i : X.affineOpens) : X.Opens)) hs (fun i => ?_)
   refine isZero_homology_restrict_of_isZero_homology_restrictSpec (i : X.affineOpens) E n ?_
-  have hmi : m (i : X.affineOpens) ≤ N := hN _ (Finset.mem_image_of_mem m i.2)
+  have hmi : m (i : X.affineOpens) ≤ N := hN _ (Finset.mem_image_of_mem m i.property)
   have := hm (i : X.affineOpens)
   exact DerivedCategory.isZero_of_isLE _ (m (i : X.affineOpens)) n (by omega)
 
@@ -152,7 +152,7 @@ bounded below. -/
 theorem isBoundedBelow_of_forall_isGE_restrictSpec {X : Scheme.{u}} [CompactSpace X]
     (E : DerivedCategory X.Modules)
     (h : ∀ U : X.affineOpens, ∃ m : ℤ,
-      ((Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+      ((Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
         ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj E)).IsGE m) :
     DerivedCategoryB.IsBoundedBelow E := by
   obtain ⟨s, hs⟩ := (show TopologicalSpace.IsOpenCover (fun V : X.affineOpens => (V : X.Opens))
@@ -164,7 +164,7 @@ theorem isBoundedBelow_of_forall_isGE_restrictSpec {X : Scheme.{u}} [CompactSpac
     (fun i : s => ((i : X.affineOpens) : X.Opens)) hs (fun i => ?_)
   refine isZero_homology_restrict_of_isZero_homology_restrictSpec (i : X.affineOpens) E n ?_
   have hmi : -m (i : X.affineOpens) ≤ N :=
-    hN _ (Finset.mem_image_of_mem (fun U => -m U) i.2)
+    hN _ (Finset.mem_image_of_mem (fun U => -m U) i.property)
   have := hm (i : X.affineOpens)
   exact DerivedCategory.isZero_of_isGE _ (m (i : X.affineOpens)) n (by omega)
 
@@ -187,18 +187,18 @@ private theorem exists_restrictSpec_derivedSheafHom_iso
       Nonempty (((tilde.functor Γ(X, (U : X.Opens))).mapDerivedCategory.obj
         ((StacksDraft.DerivedHom.derivedHomAdjunction
           (R := (Γ(X, (U : X.Opens)) : Type u))).hom.obj (op M, ω))) ≅
-        (Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+        (Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
           ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj
             (((Stacks.SheafOfModules.derivedSheafHom X.sheaf).obj (op L)).obj K))) := by
-  let _ : IsAffine (U : X.Opens).toScheme := U.2
+  let _ : IsAffine (U : X.Opens).toScheme := U.property
   have hR : IsNoetherianRing Γ(X, (U : X.Opens)) := IsLocallyNoetherian.component_noetherian U
   have _ : IsLocallyNoetherian (Spec Γ(X, (U : X.Opens))) := isLocallyNoetherian_Spec.mpr hR
-  obtain ⟨ω, hω, ⟨eK⟩⟩ := exists_isDualizingComplex_iso_tilde_of_hasDualizingModelOn U.2 K
-    (hK (U : X.Opens) U.2)
+  obtain ⟨ω, hω, ⟨eK⟩⟩ := exists_isDualizingComplex_iso_tilde_of_hasDualizingModelOn U.property K
+    (hK (U : X.Opens) U.property)
   obtain ⟨M, hM, ⟨eL⟩⟩ := exists_iso_tilde_of_isCoherent_homology Γ(X, (U : X.Opens))
-    ((Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+    ((Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
       ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj L))
-    (fun i => isCoherent_homology_restrictFunctor U.2.isoSpec.inv _
+    (fun i => isCoherent_homology_restrictFunctor U.property.isoSpec.inv _
       (fun j => isCoherent_homology_restrictFunctor (U : X.Opens).ι L hLcoh j) i)
   obtain ⟨a, b, hab⟩ := hω.finiteInjectiveDimension
   have hiso : IsIso (affineDerivedTildeHomComparison Γ(X, (U : X.Opens)) M ω) :=
@@ -208,17 +208,17 @@ private theorem exists_restrictSpec_derivedSheafHom_iso
         (Spec Γ(X, (U : X.Opens))).sheaf).mapIso (Iso.op eL.symm)).app
       ((tilde.functor Γ(X, (U : X.Opens))).mapDerivedCategory.obj ω) ≪≫
     ((Stacks.SheafOfModules.derivedSheafHom (Spec Γ(X, (U : X.Opens))).sheaf).obj
-      (op ((Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+      (op ((Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
         ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj L)))).mapIso
           eK.symm
   refine ⟨M, ω, a, b, hab, fun p hLp => ?_, fun p hLp => ?_, ⟨asIso
     (affineDerivedTildeHomComparison Γ(X, (U : X.Opens)) M ω) ≪≫ e2 ≪≫
-      (Stacks.SheafOfModules.derivedSheafHomSchemeIsoIso U.2.isoSpec.inv
+      (Stacks.SheafOfModules.derivedSheafHomSchemeIsoIso U.property.isoSpec.inv
         ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj L)
         ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj K)).symm ≪≫
-      (Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.mapIso
+      (Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.mapIso
         (Stacks.SheafOfModules.derivedSheafHomSchemeRestrictionIso (U : X.Opens) L K).symm⟩⟩
-  · have hLp' : ((Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+  · have hLp' : ((Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
         ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj L)).IsGE p :=
       CategoryTheory.Functor.isGE_obj_mapDerivedCategory _ _ p
         (CategoryTheory.Functor.isGE_obj_mapDerivedCategory _ L p hLp)
@@ -228,7 +228,7 @@ private theorem exists_restrictSpec_derivedSheafHom_iso
           ((DerivedCategory.homologyFunctor (Spec Γ(X, (U : X.Opens))).Modules i).mapIso eL)
   · have := Stacks.Homology.isLE_mapDerivedCategory_obj
       (Scheme.Modules.restrictFunctor (U : X.Opens).ι) L p
-    have hLp' : ((Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+    have hLp' : ((Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
         ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj L)).IsLE p :=
       Stacks.Homology.isLE_mapDerivedCategory_obj _ _ p
     exact (DerivedCategory.isLE_iff _ p).2 fun i hi =>
@@ -244,7 +244,7 @@ theorem exists_isLE_restrictSpec_derivedSheafHom
     (L : DerivedCategory X.Modules)
     (hLcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj L).IsCoherent)
     (p : ℤ) (hLp : L.IsGE p) (U : X.affineOpens) :
-    ∃ m : ℤ, ((Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+    ∃ m : ℤ, ((Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
       ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj
         (((Stacks.SheafOfModules.derivedSheafHom X.sheaf).obj (op L)).obj K))).IsLE m := by
   obtain ⟨M, ω, a, b, hab, hMp, -, ⟨e⟩⟩ := exists_restrictSpec_derivedSheafHom_iso hK L hLcoh U
@@ -265,7 +265,7 @@ theorem exists_isGE_restrictSpec_derivedSheafHom
     (L : DerivedCategory X.Modules)
     (hLcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj L).IsCoherent)
     (p : ℤ) (hLp : L.IsLE p) (U : X.affineOpens) :
-    ∃ m : ℤ, ((Scheme.Modules.restrictFunctor U.2.isoSpec.inv).mapDerivedCategory.obj
+    ∃ m : ℤ, ((Scheme.Modules.restrictFunctor U.property.isoSpec.inv).mapDerivedCategory.obj
       ((Scheme.Modules.restrictFunctor (U : X.Opens).ι).mapDerivedCategory.obj
         (((Stacks.SheafOfModules.derivedSheafHom X.sheaf).obj (op L)).obj K))).IsGE m := by
   obtain ⟨M, ω, a, b, hab, -, hMp, ⟨e⟩⟩ := exists_restrictSpec_derivedSheafHom_iso hK L hLcoh U

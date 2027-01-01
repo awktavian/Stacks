@@ -121,7 +121,7 @@ open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction AlgebraicGeometry.Ri
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -157,7 +157,7 @@ def projectionFormulaNatIso
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hE : ∀ K, IsIso (ProjectionFormulaOnRingedTopoi.projectionFormulaMap f hmos E K)) :
     derivedPullback f ⋙
-        (Stacks.SheafOfModules.derivedTensorProductFunctor X.toRingedSite).flip.obj E ⋙
+        (Stacks.SheafOfModules.derivedTensorProductFunctor X).flip.obj E ⋙
           derivedPushforward f ≅
       (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.O).obj
         ((derivedPushforward f).obj E) :=
@@ -166,7 +166,7 @@ def projectionFormulaNatIso
   haveI : IsIso (ProjectionFormulaPerfectOnRingedTopoi.projectionFormulaTransformation f hmos E) :=
     NatIso.isIso_of_isIso_app _
   Functor.isoWhiskerLeft (derivedPullback f)
-      (Functor.isoWhiskerRight (derivedTensorObjFlipIso X.toRingedSite E).symm _) ≪≫
+      (Functor.isoWhiskerRight (derivedTensorObjFlipIso X E).symm _) ≪≫
     (asIso (ProjectionFormulaPerfectOnRingedTopoi.projectionFormulaTransformation f hmos E)).symm
 
 /-- **Maps out of a perfect object into a derived pullback.** Let `P` be perfect on `X`, let the
@@ -174,30 +174,30 @@ projection-formula map of Stacks 0B56 at `P^∨` be invertible at every `K`, and
 `L = Rf_*P^∨` be perfect. Then `Hom(P, Lf^*K) ≅ Hom(L^∨, K)`, naturally in `K`. -/
 def derivedPullbackCoyonedaIso
     (P : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
-    (hP : X.toRingedSite.IsPerfect P)
+    (hP : X.IsPerfect P)
     (hpf : ∀ K, IsIso (ProjectionFormulaOnRingedTopoi.projectionFormulaMap f hmos
-      (derivedDual X.toRingedSite P) K))
-    (hL : Y.toRingedSite.IsPerfect ((derivedPushforward f).obj (derivedDual X.toRingedSite P))) :
+      (derivedDual X P) K))
+    (hL : Y.IsPerfect ((derivedPushforward f).obj (derivedDual X P))) :
     derivedPullback f ⋙ coyoneda.obj (op P) ≅
-      coyoneda.obj (op (derivedDual Y.toRingedSite
-        ((derivedPushforward f).obj (derivedDual X.toRingedSite P)))) :=
-  let L := (derivedPushforward f).obj (derivedDual X.toRingedSite P)
-  Functor.isoWhiskerLeft (derivedPullback f) (coyonedaDualTensorIso X.toRingedSite P hP).symm ≪≫
+      coyoneda.obj (op (derivedDual Y
+        ((derivedPushforward f).obj (derivedDual X P)))) :=
+  let L := (derivedPushforward f).obj (derivedDual X P)
+  Functor.isoWhiskerLeft (derivedPullback f) (coyonedaDualTensorIso X P hP).symm ≪≫
     Functor.isoWhiskerLeft (derivedPullback f)
       (Functor.isoWhiskerLeft _ (coyoneda.mapIso
         (Stacks.Sheaves.DerivedPullback.derivedPullbackUnitIso f hmos).op)) ≪≫
     Functor.isoWhiskerLeft (derivedPullback f) (Functor.isoWhiskerLeft _
       ((DerivedPullbackOnRingedTopoi.derivedAdjunction f hmos).compCoyonedaIso.app
-        (op (derivedStructureSheaf Y.toRingedSite)))) ≪≫
+        (op (derivedStructureSheaf Y)))) ≪≫
     Functor.isoWhiskerLeft (derivedPullback f) (Functor.associator _ _ _).symm ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (projectionFormulaNatIso f hmos _ hpf) _ ≪≫
-    Functor.isoWhiskerRight (derivedTensorObjFlipIso Y.toRingedSite L) _ ≪≫
+    Functor.isoWhiskerRight (derivedTensorObjFlipIso Y L) _ ≪≫
     Functor.isoWhiskerRight
-      ((Stacks.SheafOfModules.derivedTensorProductFunctor Y.toRingedSite).flip.mapIso
-        (derivedBidualIso Y.toRingedSite L hL)) _ ≪≫
-    coyonedaDualTensorIso Y.toRingedSite (derivedDual Y.toRingedSite L)
-      (isPerfect_derivedDual Y.toRingedSite L hL)
+      ((Stacks.SheafOfModules.derivedTensorProductFunctor Y).flip.mapIso
+        (derivedBidualIso Y L hL)) _ ≪≫
+    coyonedaDualTensorIso Y (derivedDual Y L)
+      (isPerfect_derivedDual Y L hL)
 
 end Stacks.Cohomology.ProjectionFormulaDualHom
 

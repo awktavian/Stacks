@@ -95,7 +95,7 @@ The library also has it as `AlgebraicGeometry.smallEtalePullbackModules`, but on
 `SheafOfModules.{u}`: that functor is
 `AlgebraicGeometry.RingedSite.HomGeneral.pullbackModulesGeneral`, which is
 `AlgebraicGeometry.RingedToposSiteHom.pullbackToposGeneral`, and both are stated at a
-`AlgebraicGeometry.RingedTopos.{v, u, w}` whose structure sheaf is valued in `CommRingCat.{w}`
+`AlgebraicGeometry.RingedSite.{u, v, w}` whose structure sheaf is valued in `CommRingCat.{w}`
 and whose sheaves of modules are `SheafOfModules.{w}` — one universe for the structure rings and
 the module sections together.  For the small étale site of a scheme the structure rings are in
 `Type u`, so that route gives `f_{small}^*` only at `SheafOfModules.{u}`, whereas part (6),
@@ -133,6 +133,10 @@ deduced from this one by Stacks 0D6J.
 * [Stacks Project, Tag 021F](https://stacks.math.columbia.edu/tag/021F)
 * [Stacks Project, Tag 07AC](https://stacks.math.columbia.edu/tag/07AC)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -231,6 +235,8 @@ public instance smallEtaleModuleProjectionPullback_preservesFiniteColimits :
 /-- `π_S^*` is additive: it preserves finite colimits, hence binary biproducts. -/
 public instance smallEtaleModuleProjectionPullback_additive :
     (smallEtaleModuleProjectionPullback B S).Additive :=
+  have := (smallEtaleModuleProjectionAdjunction B S).isLeftAdjoint
+  have := Functor.preservesZeroMorphisms_of_isLeftAdjoint (smallEtaleModuleProjectionPullback B S)
   have : PreservesBinaryBiproducts (smallEtaleModuleProjectionPullback B S) :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   Functor.additive_of_preservesBinaryBiproducts _

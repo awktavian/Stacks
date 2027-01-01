@@ -209,7 +209,7 @@ def isLimitFgSubalgebraSchemeCone (hK : B.Contains (Spec (.of K))) :
   apply isLimitOfReflects B.inclusion
   exact IsLimit.ofIsoLimit (isLimitOfPreserves (Over.forget (Spec (.of k)))
     (specLimitCone k K).isLimit)
-    (Cones.ext (Iso.refl _) fun i => by
+    (Cone.ext (Iso.refl _) fun i => by
       simp only [Iso.refl_hom]
       rfl)
 
@@ -244,6 +244,18 @@ def isLimitFgSubalgebraSiteCone (hk : B.Contains (Spec (.of k)))
 
 /-! ### The system of base changes -/
 
+/-- Pullbacks of presheaves on a big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_AlgClosureFGSubalgebraDescent
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_AlgClosureFGSubalgebraDescent
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  hasPullbacks_presheaf_AlgClosureFGSubalgebraDescent.has_limit _
+
 /-- The diagram of the presheaves represented by the spectra of the finitely generated
 `k`-subalgebras of `K`. -/
 def fgSubalgebraPresheafDiagram (hk : B.Contains (Spec (.of k)))
@@ -275,7 +287,7 @@ theorem fgSubalgebraSystem_obj (hk : B.Contains (Spec (.of k)))
     (hK : B.Contains (Spec (.of K))) (X : (BigFppfOver B (Spec (.of k)) hk)ᵒᵖ ⥤ Type u)
     (A : FGSubalgebra k K) :
     (fgSubalgebraSystem k K B hk hK X).obj (op A) =
-      pullback (yoneda.map (Over.mkIdTerminal.from (fgSubalgebraSiteObj k K B hk hK A)))
+      Limits.pullback (yoneda.map (Over.mkIdTerminal.from (fgSubalgebraSiteObj k K B hk hK A)))
         ((isTerminal_yoneda_obj_base B (Spec (.of k)) hk).from X) :=
   rfl
 
@@ -317,7 +329,7 @@ def fgSubalgebraSystemLimitCone (hk : B.Contains (Spec (.of k)))
 theorem fgSubalgebraSystemLimitCone_pt (hk : B.Contains (Spec (.of k)))
     (hK : B.Contains (Spec (.of K))) (X : (BigFppfOver B (Spec (.of k)) hk)ᵒᵖ ⥤ Type u) :
     (fgSubalgebraSystemLimitCone k K B hk hK X).cone.pt =
-      pullback (yoneda.map (Over.mkIdTerminal.from (specExtension k K B hk hK)))
+      Limits.pullback (yoneda.map (Over.mkIdTerminal.from (specExtension k K B hk hK)))
         ((isTerminal_yoneda_obj_base B (Spec (.of k)) hk).from X) :=
   rfl
 
@@ -336,7 +348,7 @@ theorem isAffine_toScheme_fgSubalgebraSiteObj (hk : B.Contains (Spec (.of k)))
     (hK : B.Contains (Spec (.of K))) (A : FGSubalgebra k K) :
     IsAffine ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj
       (fgSubalgebraSiteObj k K B hk hK A)) := by
-  show IsAffine (Spec (.of (A : Subalgebra k K)))
+  change IsAffine (Spec (.of (A : Subalgebra k K)))
   infer_instance
 
 /-- The scheme underlying a stage of the diagram in the site is affine. This is the previous
@@ -352,7 +364,7 @@ theorem isAffine_toScheme_fgSubalgebraSiteDiagram_obj (hk : B.Contains (Spec (.o
 affine. -/
 theorem isAffine_toScheme_mk_id (hk : B.Contains (Spec (.of k))) :
     IsAffine ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj (Over.mk (𝟙 (B.obj hk)))) := by
-  show IsAffine (Spec (.of k))
+  change IsAffine (Spec (.of k))
   infer_instance
 
 /-- A representable presheaf on the site of `Spec k` whose scheme is affine is absolutely
@@ -544,7 +556,7 @@ theorem isRepresentable_relocalizeRestrict_of_isRepresentable_prod
   let Y : Over V := Over.mk p.left
   let lift {W : Over V} (g : W ⟶ Y) : (Over.map f).obj W ⟶ R :=
     Over.homMk g.left (by
-      show g.left ≫ R.hom = W.hom ≫ f
+      change g.left ≫ R.hom = W.hom ≫ f
       rw [← p.w, ← Category.assoc]
       exact congrArg (fun t => t ≫ f) g.w)
   let canonical (W : Over V) : (Over.map f).obj W ⟶ Over.mk f := Over.homMk W.hom rfl
@@ -565,15 +577,15 @@ theorem isRepresentable_relocalizeRestrict_of_isRepresentable_prod
     refine ⟨fun g => (e.homEquiv (lift g)).2, inv, ?_, ?_⟩
     · intro g
       apply Over.OverMorphism.ext
-      show (e.homEquiv.symm (canonical W, (e.homEquiv (lift g)).2)).left = g.left
+      change (e.homEquiv.symm (canonical W, (e.homEquiv (lift g)).2)).left = g.left
       rw [← hfirst g]
       exact congrArg Over.Hom.left (e.homEquiv.symm_apply_apply (lift g))
     · intro x
-      show (e.homEquiv (lift (inv x))).2 = x
+      change (e.homEquiv (lift (inv x))).2 = x
       rw [hinv]
       exact congrArg (fun t => t.2) (e.homEquiv.apply_symm_apply (canonical W, x))
   · intro W W' b g
-    show (e.homEquiv (lift (b ≫ g))).2 = F.map ((Over.map f).map b).op _
+    change (e.homEquiv (lift (b ≫ g))).2 = F.map ((Over.map f).map b).op _
     have hl : lift (b ≫ g) = (Over.map f).map b ≫ lift g := Over.OverMorphism.ext rfl
     rw [hl, e.homEquiv_comp]
     rfl

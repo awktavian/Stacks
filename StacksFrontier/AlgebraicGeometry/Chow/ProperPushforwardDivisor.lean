@@ -174,11 +174,10 @@ theorem ordAtInfty_mul {g h : RatFunc k} (hg : g ≠ 0) (hh : h ≠ 0) :
 of `p` in the numerator and the denominator of `g`; so `ordAt p g` really is the order of
 vanishing of `g` at the closed point of the affine line cut out by `p`. -/
 theorem ordAt_eq_multiplicity_sub_multiplicity {p : k[X]} (hp : Irreducible p) (hpm : p.Monic)
-    {g : RatFunc k} (hg : g ≠ 0) :
+    {g : RatFunc k} :
     ordAt p g = (multiplicity p g.num : ℤ) - (multiplicity p g.denom : ℤ) := by
-  rw [ordAt,
-    multiplicity_eq_count_normalizedFactors hp (RatFunc.num_ne_zero hg),
-    multiplicity_eq_count_normalizedFactors hp (RatFunc.denom_ne_zero g), hpm.normalize_eq_self]
+  rw [ordAt, multiplicity_eq_count_normalizedFactors hp, multiplicity_eq_count_normalizedFactors hp,
+    hpm.normalize_eq_self]
 
 /-- A polynomial that is not monic occurs in no set of normalized factors, so the order of every
 rational function at it vanishes. -/

@@ -57,24 +57,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Sheafification of abelian presheaves on the big `τ`-site, at the
 `(baseRingedTopos B S hS τ).J` spelling. -/
-public instance hasWeakSheafify_baseRingedTopos_J (τ : SiteKind) :
+public theorem hasWeakSheafify_baseRingedTopos_J (τ : SiteKind) :
     HasWeakSheafify (baseRingedTopos B S hS τ).J AddCommGrpCat.{u} :=
   (inferInstance : HasWeakSheafify (baseOverTopology B S hS τ) AddCommGrpCat.{u})
 
+attribute [local instance] AlgebraicGeometry.BigFppfOver.hasWeakSheafify_baseRingedTopos_J
+
 /-- Local bijectivity of the weak equivalences of abelian presheaves on the big `τ`-site, at the
 `(baseRingedTopos B S hS τ).J` spelling. -/
-public instance wEqualsLocallyBijective_baseRingedTopos_J (τ : SiteKind) :
+public theorem wEqualsLocallyBijective_baseRingedTopos_J (τ : SiteKind) :
     (baseRingedTopos B S hS τ).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   (inferInstance : (baseOverTopology B S hS τ).WEqualsLocallyBijective AddCommGrpCat.{u})
 
-/-- The pushforward of sheaves of modules along the comparison is a right adjoint, the
-associated-module functor being its left adjoint.  The restatement is needed because the target
-of `fSharpRing` is spelled with `Functor.sheafPushforwardContinuous`, which does not unfold at
-instance transparency. -/
-public instance sheafPushforward_baseToZariskiRingedToposHom_isRightAdjoint (τ : SiteKind) :
-    (SheafOfModules.pushforward.{u}
-      (baseToZariskiRingedToposHom B S hS τ).fSharpRing).IsRightAdjoint :=
-  (baseAssociatedModuleAdjunction B S hS τ).isRightAdjoint
+attribute [local instance] AlgebraicGeometry.BigFppfOver.wEqualsLocallyBijective_baseRingedTopos_J
 
 /-- **Stacks 03D6, part (2), at the comparison of Stacks 070U.**  The pullback of sheaves of
 modules along it, in the general form of
@@ -86,8 +81,8 @@ public theorem pullbackToposGeneral_baseToZariskiRingedToposHom (τ : SiteKind) 
     (baseToZariskiRingedToposHom B S hS τ).pullbackToposGeneral =
       baseAssociatedModule B S hS τ := rfl
 
-/-- The morphism of ringed topos sites underlying the morphism of ringed sites is the one
-Stacks 070U is registered on. -/
+/-- The morphism of ringed topos sites underlying the morphism of ringed sites of Stacks 070U is
+`AlgebraicGeometry.BigFppfOver.baseToZariskiRingedToposHom`. -/
 public theorem toRingedToposSiteHom_baseToZariskiRingedSiteHom (τ : SiteKind) :
     (baseToZariskiRingedSiteHom B S hS τ).toRingedToposSiteHom =
       baseToZariskiRingedToposHom B S hS τ := rfl

@@ -217,7 +217,7 @@ private theorem toCatPresheaf_isSheaf (X : TopCat.{u}) (F : Stacks.SpaceTorsor.S
   let hU : ∀ i, U i ≤ ⨆ j, U j := fun i => le_iSup U i
   let cf : F.CompatibleFamily U := ⟨fun i => (sf i).down, by
     intro i j W hWi hWj
-    show F.res hWi ((sf i).down) = F.res hWj ((sf j).down)
+    change F.res hWi ((sf i).down) = F.res hWj ((sf j).down)
     have hij : F.res (inf_le_left : U i ⊓ U j ≤ U i) (sf i).down =
         F.res (inf_le_right : U i ⊓ U j ≤ U j) (sf j).down := by
       have hsfij := hsf i j
@@ -235,14 +235,14 @@ private theorem toCatPresheaf_isSheaf (X : TopCat.{u}) (F : Stacks.SpaceTorsor.S
     exact congrFun h i
   refine ⟨⟨s⟩, ?_, ?_⟩
   · intro i
-    show ULift.up (F.res (le_iSup U i) s) = sf i
+    change ULift.up (F.res (le_iSup U i) s) = sf i
     exact congrArg ULift.up (hglue i)
   · intro t ht
     apply ULift.ext
     apply hbij.1
     apply Subtype.ext
     funext i
-    show F.res (le_iSup U i) t.down = F.res (le_iSup U i) s
+    change F.res (le_iSup U i) t.down = F.res (le_iSup U i) s
     have hti := ht i
     change ULift.up (F.res (le_iSup U i) t.down) = sf i at hti
     have hti' : F.res (le_iSup U i) t.down = (sf i).down := by
@@ -309,7 +309,7 @@ private noncomputable def toCategoricalTorsor (X : TopCat.{u})
 private def toCategoricalTorsorHom {X : TopCat.{u}}
     (H : TopCat.Sheaf AddCommGrpCat.{max u v} X) (F G : Torsor X H)
   (φ : Stacks.SpaceTorsor.TorsorHom F.action G.action) :
-    (toCategoricalTorsor X H F).1.Hom (toCategoricalTorsor X H G).1 where
+    (toCategoricalTorsor X H F).val.Hom (toCategoricalTorsor X H G).val where
   hom := {
     app := fun U => ↾(fun s => ULift.up (φ.app U.unop s.down))
     naturality := by
@@ -325,7 +325,7 @@ private def toCategoricalTorsorHom {X : TopCat.{u}}
 /-- A morphism of pseudo-torsors that is bijective on every section set is an isomorphism. -/
 private theorem hom_isIso_of_bijective {X : TopCat.{u}}
     {H : TopCat.Sheaf AddCommGrpCat.{max u v} X}
-    {F G : Stacks.Cohomology.Torsors.AbelianTorsor H} (φ : F.1.Hom G.1)
+    {F G : Stacks.Cohomology.Torsors.AbelianTorsor H} (φ : F.val.Hom G.val)
     (h : ∀ U, Function.Bijective (φ.hom.app U)) : φ.IsIso := by
   rw [PseudoTorsor.Hom.IsIso, NatTrans.isIso_iff_isIso_app]
   exact fun U => (CategoryTheory.isIso_iff_bijective _).2 (h U)
@@ -381,7 +381,7 @@ private theorem fromSitePresheaf_isSheaf (X : TopCat.{u})
     have hsf : TopCat.Presheaf.IsCompatible Q V sf := by
       intro i j
       dsimp [sf]
-      show Q.map (homOfLE (inf_le_left : V i ⊓ V j ≤ V i)).op
+      change Q.map (homOfLE (inf_le_left : V i ⊓ V j ≤ V i)).op
           (Q.map (homOfLE (le_iSup V i)).op s) =
         Q.map (homOfLE (inf_le_right : V i ⊓ V j ≤ V j)).op
           (Q.map (homOfLE (le_iSup V j)).op s)
@@ -398,10 +398,10 @@ private theorem fromSitePresheaf_isSheaf (X : TopCat.{u})
       exact hi.symm
     exact (hgunique s hs).trans (hgunique t ht).symm
   · intro cf
-    let sf : ∀ i, Q.obj (op (V i)) := cf.1
+    let sf : ∀ i, Q.obj (op (V i)) := cf.val
     have hsf : TopCat.Presheaf.IsCompatible Q V sf := by
       intro i j
-      exact cf.2 i j (V i ⊓ V j) inf_le_left inf_le_right
+      exact cf.property i j (V i ⊓ V j) inf_le_left inf_le_right
     obtain ⟨s, hs, _⟩ := hUnique V sf hsf
     refine ⟨s, ?_⟩
     apply Subtype.ext
@@ -411,27 +411,27 @@ private theorem fromSitePresheaf_isSheaf (X : TopCat.{u})
 private noncomputable def fromCategoricalTorsor (X : TopCat.{u})
     (H : TopCat.Sheaf AddCommGrpCat.{max u v} X)
     (F : Stacks.Cohomology.Torsors.AbelianTorsor H) : Torsor X H := by
-  let P := fromSitePresheaf X F.1.presheaf
+  let P := fromSitePresheaf X F.val.presheaf
   let S : Stacks.SpaceTorsor.SheafOfSets.{u, max u v} X := {
     toPresheafOfSets := P
-    isSheaf := fromSitePresheaf_isSheaf X F.1.presheaf F.1.isSheaf }
+    isSheaf := fromSitePresheaf_isSheaf X F.val.presheaf F.val.isSheaf }
   let a : Stacks.SpaceTorsor.Action (underlyingPresheafOfGroups X H) P := {
-    act := fun {U} g s => F.1.act (op U) g s
+    act := fun {U} g s => F.val.act (op U) g s
     one_act := by
       intro U s
-      exact F.1.one_act (op U) s
+      exact F.val.one_act (op U) s
     mul_act := by
       intro U g h s
-      exact F.1.mul_act (op U) g h s
+      exact F.val.mul_act (op U) g h s
     res_act := by
       intro U V h g s
-      exact F.1.naturality (homOfLE h).op g s }
+      exact F.val.naturality (homOfLE h).op g s }
   refine ⟨S, a, ?_⟩
   constructor
   · intro U hU
-    exact ⟨hU, fun s t => F.1.simplyTransitive (op U) hU s t⟩
+    exact ⟨hU, fun s t => F.val.simplyTransitive (op U) hU s t⟩
   · intro x
-    obtain ⟨R, hR, hsections⟩ := F.2 (⊤ : Opens X)
+    obtain ⟨R, hR, hsections⟩ := F.property (⊤ : Opens X)
     rw [Opens.mem_grothendieckTopology] at hR
     obtain ⟨V, f, hf, hxV⟩ := hR x (by trivial)
     exact ⟨V, hxV, hsections hf⟩
@@ -439,21 +439,21 @@ private noncomputable def fromCategoricalTorsor (X : TopCat.{u})
 private def fromCategoricalTorsorHom {X : TopCat.{u}}
     (H : TopCat.Sheaf AddCommGrpCat.{max u v} X)
     (F G : Stacks.Cohomology.Torsors.AbelianTorsor H)
-    (φ : F.1.Hom G.1) :
+    (φ : F.val.Hom G.val) :
     Stacks.SpaceTorsor.TorsorHom (fromCategoricalTorsor X H F).action
       (fromCategoricalTorsor X H G).action where
   app U s := φ.hom.app (op U) s
   naturality := by
     intro U V h s
     change (φ.hom.app (op V))
-        ((ConcreteCategory.hom ((F.1.presheaf.map (homOfLE h).op))) s) =
-      (ConcreteCategory.hom (G.1.presheaf.map (homOfLE h).op))
+        ((ConcreteCategory.hom ((F.val.presheaf.map (homOfLE h).op))) s) =
+      (ConcreteCategory.hom (G.val.presheaf.map (homOfLE h).op))
         ((φ.hom.app (op U)) s)
     have hn := NatTrans.naturality φ.hom (homOfLE h).op
     have heq := CategoryTheory.types_congr_hom hn s
     change (ConcreteCategory.hom (φ.hom.app (op V)))
-        ((ConcreteCategory.hom (F.1.presheaf.map (homOfLE h).op)) s) =
-      (ConcreteCategory.hom (G.1.presheaf.map (homOfLE h).op))
+        ((ConcreteCategory.hom (F.val.presheaf.map (homOfLE h).op)) s) =
+      (ConcreteCategory.hom (G.val.presheaf.map (homOfLE h).op))
         ((ConcreteCategory.hom (φ.hom.app (op U))) s) at heq
     exact heq
   map_act := by
@@ -463,7 +463,7 @@ private def fromCategoricalTorsorHom {X : TopCat.{u}}
 private theorem fromCategoricalTorsorHom_isIso {X : TopCat.{u}}
     (H : TopCat.Sheaf AddCommGrpCat.{max u v} X)
     (F G : Stacks.Cohomology.Torsors.AbelianTorsor H)
-    (φ : F.1.Hom G.1) (hφ : φ.IsIso) :
+    (φ : F.val.Hom G.val) (hφ : φ.IsIso) :
     (fromCategoricalTorsorHom H F G φ).IsIso := by
   intro U
   let : IsIso φ.hom := hφ
@@ -501,7 +501,7 @@ private theorem nativeToCategoricalBackHom_isIso {X : TopCat.{u}}
 private def categoricalBackHom {X : TopCat.{u}}
     (H : TopCat.Sheaf AddCommGrpCat.{max u v} X)
     (F : Stacks.Cohomology.Torsors.AbelianTorsor H) :
-    (toCategoricalTorsor X H (fromCategoricalTorsor X H F)).1.Hom F.1 where
+    (toCategoricalTorsor X H (fromCategoricalTorsor X H F)).val.Hom F.val where
   hom := {
     app := fun U => ↾(fun s => s.down)
     naturality := by
@@ -584,7 +584,7 @@ theorem TorsorCohomologyClassification.of_cocycle {X : TopCat.{u}}
     · exact le_top
   let za : CechCochains.cocycles1 (Ui ∘ a) H.presheaf :=
     ⟨fun i => z.val (a ∘ i), by
-      show CechCochains.cechD (Ui ∘ a) H.presheaf 1 _ = 0
+      change CechCochains.cechD (Ui ∘ a) H.presheaf 1 _ = 0
       funext i
       exact congrFun z.property (a ∘ i)⟩
   have hza : IsTransitionCocycle F (Ui ∘ a) (fun x => s (a x)) za :=

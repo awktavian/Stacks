@@ -154,9 +154,9 @@ theorem app_eq_of_isBasis
     exact Opens.mem_iSup.mpr ⟨⟨W, hWB, hWV⟩, hxW⟩
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf hN
     (fun k : {W : Opens (X : TopCat) // W ∈ B ∧ W ≤ V} => (k : Opens (X : TopCat)))
-    (fun k => k.2.2) hcov fun k => ?_
-  rw [← f.naturality hVU k.2.2 s, ← g.naturality hVU' k.2.2 s,
-    h k.1 k.2.1 (k.2.2.trans hVU) (k.2.2.trans hVU')]
+    (fun k => k.property.2) hcov fun k => ?_
+  rw [← f.naturality hVU k.property.2 s, ← g.naturality hVU' k.property.2 s,
+    h k.val k.property.1 (k.property.2.trans hVU) (k.property.2.trans hVU')]
 
 end TopCat.Sheaf.LocalModuleHom
 

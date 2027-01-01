@@ -8,6 +8,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.RegularMono
 public import Mathlib.CategoryTheory.Sites.RegularEpi
 public import StacksFrontier.CategoryTheory.Sites.Modules.InverseImage.AbelianSheaf
 public import StacksFrontier.CategoryTheory.Sites.Topos.AbelianInverseImageExact
+import Mathlib.Algebra.Category.Grp.EpiMono
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -180,8 +181,8 @@ noncomputable instance abelianPushforward_preservesFiniteLimits :
 topoi, because it is left exact. -/
 instance abelianPushforward_additive [HasSheafify J AddCommGrpCat.{w}]
     [HasSheafify K AddCommGrpCat.{w'}] : (abelianPushforward J f).Additive :=
-  leftExactFunctor_le_additiveFunctor _ _ (abelianPushforward J f)
-    (by rw [leftExactFunctor_iff]; infer_instance)
+  preservesFiniteLimits_le_additiveFunctor _ _ (abelianPushforward J f)
+    (by rw [ObjectProperty.preservesFiniteLimits_iff]; infer_instance)
 
 section Exactness
 

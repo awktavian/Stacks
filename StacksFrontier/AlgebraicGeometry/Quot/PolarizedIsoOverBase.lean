@@ -60,11 +60,11 @@ def IsIsoOverBaseCorepresented (a b : PolarizedFamily B) (hab : a.base = b.base)
       (x' y' : PolarizedFamily B) (hxy' : x'.base = y'.base)
       (hx' : IsAffine (B.inclusion.obj x'.base)) (rx : x' ⟶ x) (ry : y' ⟶ y)
       (hr : rx.baseMap ≫ eqToHom hxy = eqToHom hxy' ≫ ry.baseMap)
-      (φ' : IsoOverBase x' y' hxy') (φ : IsoOverBase x y hxy) (_ : φ'.1 ≫ ry = rx ≫ φ.1),
+      (φ' : IsoOverBase x' y' hxy') (φ : IsoOverBase x y hxy) (_ : φ'.val ≫ ry = rx ≫ φ.val),
       (e x' y' hxy' hx' (rx ≫ cx) (ry ≫ cy) (by
           simp only [PolarizedFamily.comp_baseMap, Category.assoc, hc]
-          rw [← Category.assoc, hr, Category.assoc]) φ').1 =
-        (B.inclusion.map rx.baseMap).appTop.hom.comp (e x y hxy hx cx cy hc φ).1
+          rw [← Category.assoc, hr, Category.assoc]) φ').val =
+        (B.inclusion.map rx.baseMap).appTop.hom.comp (e x y hxy hx cx cy hc φ).val
 
 end AlgebraicGeometry.PolarizedFamily
 

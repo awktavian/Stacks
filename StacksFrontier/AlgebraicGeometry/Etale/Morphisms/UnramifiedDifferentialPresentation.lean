@@ -114,9 +114,8 @@ theorem span_D_ker_eq_top_of_subsingleton
     have hzN : (TensorProduct.lid A Ω[A⁄R])
         (((Algebra.linearMap A B).ker.subtype.rTensor Ω[A⁄R]) z) ∈ N := by
       clear hz
-      induction z using TensorProduct.induction_on with
-      | zero => simp
-      | tmul a w => exact hmul a.1 a.2 w
+      induction z using TensorProduct.inductionOn with
+      | tmul a w => exact hmul a.val a.property w
       | add z z' hz hz' => simpa only [map_add] using N.add_mem hz hz'
     simpa only [hz, TensorProduct.lid_tmul, one_smul] using hzN
   apply top_unique
@@ -125,9 +124,9 @@ theorem span_D_ker_eq_top_of_subsingleton
   obtain ⟨c, hc⟩ := (he ((1 : B) ⊗ₜ[A] w)).mp (Subsingleton.elim _ _)
   obtain ⟨a, rfl⟩ := I.toCotangent_surjective c
   rw [_root_.KaehlerDifferential.kerCotangentToTensor_toCotangent] at hc
-  have hw : w - _root_.KaehlerDifferential.D R A a.1 ∈ N :=
+  have hw : w - _root_.KaehlerDifferential.D R A a.val ∈ N :=
     hker _ (by rw [TensorProduct.tmul_sub, hc, sub_self])
-  exact (N.sub_mem_iff_left (hD a a.2)).mp hw
+  exact (N.sub_mem_iff_left (hD a a.property)).mp hw
 
 /-- **The differentials of the kernel generate exactly when the quotient has no differentials.**
 For a surjection `A → B` of `R`-algebras with kernel `I`, the differentials `d a` for `a ∈ I`
@@ -196,7 +195,7 @@ theorem formallyUnramified_comp_stalkMap_iff {U W V : Scheme.{u}} (i : U ⟶ W) 
   have : IsScalarTower ↥(V.presheaf.stalk (g (i z))) ↥(W.presheaf.stalk (i z))
       ↥(U.presheaf.stalk z) := by
     refine IsScalarTower.of_algebraMap_eq' ?_
-    show ((i ≫ g).stalkMap z).hom = (i.stalkMap z).hom.comp (g.stalkMap (i z)).hom
+    change ((i ≫ g).stalkMap z).hom = (i.stalkMap z).hom.comp (g.stalkMap (i z)).hom
     exact congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_comp i g z)
   have hsurj : Function.Surjective
       (algebraMap ↥(W.presheaf.stalk (i z)) ↥(U.presheaf.stalk z)) :=

@@ -319,13 +319,13 @@ private noncomputable def chartwiseFittingSubmodule (G : Modules.{u, u} B S hS F
       ((Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B S hS F hF).O))).val.Submodule where
   obj X :=
-    { carrier := {a | ∀ (W : AffineChart B S hS F) (g : W.1 ⟶ X.unop),
-        chartRestrict (hF := hF) g a ∈ fitOrBot B S hS F hF G k W.1}
+    { carrier := {a | ∀ (W : AffineChart B S hS F) (g : W.val ⟶ X.unop),
+        chartRestrict (hF := hF) g a ∈ fitOrBot B S hS F hF G k W.val}
       add_mem' := fun {x y} ha hb W g => by
         let x' : chartRing B S hS F hF X.unop := x
         let y' : chartRing B S hS F hF X.unop := y
         have hgoal : chartRestrict (hF := hF) g (x' + y') ∈
-            fitOrBot B S hS F hF G k W.1 := by
+            fitOrBot B S hS F hF G k W.val := by
           rw [map_add (chartRestrict (hF := hF) g) x' y']
           exact Ideal.add_mem _ (ha W g) (hb W g)
         exact hgoal
@@ -337,7 +337,7 @@ private noncomputable def chartwiseFittingSubmodule (G : Modules.{u, u} B S hS F
         let c' : chartRing B S hS F hF X.unop := c
         let x' : chartRing B S hS F hF X.unop := x
         have hgoal : chartRestrict (hF := hF) g (c' * x') ∈
-            fitOrBot B S hS F hF G k W.1 := by
+            fitOrBot B S hS F hF G k W.val := by
           rw [map_mul (chartRestrict (hF := hF) g) c' x']
           exact Ideal.mul_mem_left _ _ (ha W g)
         exact hgoal }
@@ -349,8 +349,8 @@ private theorem mem_chartwiseFittingSubmodule_iff (G : Modules.{u, u} B S hS F h
     (a : (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).val.obj X) :
     a ∈ (chartwiseFittingSubmodule B S hS F hF G k).obj X ↔
-      ∀ (W : AffineChart B S hS F) (g : W.1 ⟶ X.unop),
-        chartRestrict (hF := hF) g a ∈ fitOrBot B S hS F hF G k W.1 := Iff.rfl
+      ∀ (W : AffineChart B S hS F) (g : W.val ⟶ X.unop),
+        chartRestrict (hF := hF) g a ∈ fitOrBot B S hS F hF G k W.val := Iff.rfl
 
 /-- The chartwise Fitting ideal over an affine chart is contained in the sections of
 `AlgebraicGeometry.Space.chartwiseFittingSubmodule` over that chart: a module cartesian on affine

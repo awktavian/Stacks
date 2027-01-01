@@ -139,7 +139,7 @@ the spelling the image under `𝒱` of the unit of
 identification to this definition's body; passing the arrow raw makes the clauses below
 unstateable, as this file's implementation notes record. -/
 def moduleSheafRestrictionUnitApp (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F ⟶
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj
         ((modulePushforward B S hS τ).obj
@@ -156,7 +156,7 @@ It is `AlgebraicGeometry.Space.moduleSheafFunctor_map_etaleModulePullbackAdjunct
 which crosses between the two spellings of the target; this restatement is a declaration of its
 own so that the crossing is spent here and nowhere else. -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_eq (τ : U ⟶ X)
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         ((etaleModulePullbackAdjunction B S hS τ hτ).unit.app F) =
       moduleSheafRestrictionUnitApp B S hS τ hτ F :=
@@ -181,7 +181,7 @@ That the direct image of modules is the direct image of sheaves of sets on the u
 is `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforward_map`, which holds by `rfl`;
 so this is the previous comparison under `(smallEtaleDirectImage f).map`. -/
 theorem moduleSheafFunctor_map_modulePushforward_map_unit_app (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((modulePushforward B S hS f).map
           ((etaleModulePullbackAdjunction B S hS τ hτ).unit.app F)) =

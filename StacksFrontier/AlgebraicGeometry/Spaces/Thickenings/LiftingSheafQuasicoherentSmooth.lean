@@ -85,7 +85,7 @@ because nothing in the proof passes through the comparison of Stacks 03DX (2). -
   the representable case runs through the comparison of Stacks 03DX (2), which needs it"]
 theorem isFiniteLocallyFreeOnSite_modulePullback_of_isFiniteLocallyFreeOnSite
     {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : SheafOfModules.IsFiniteLocallyFreeOnSite F) :
     SheafOfModules.IsFiniteLocallyFreeOnSite ((modulePullback B S hS g).obj F) :=
   Stacks.Sheaves.FinitePresentation.isFiniteLocallyFreeOnSite_pullbackModules
@@ -102,8 +102,8 @@ small étale site, and the hypothesis that
 carried is discharged: `Ω_{Y/T}` is finite locally free by Stacks 0CK5 and that property is
 inherited by the inverse image along `a` by Stacks 03DO for the clause 03DL(2). -/
 theorem isQuasicoherentOnSite_liftActionSheaf_of_isSmooth
-    (Z : ClosedSubspaces B S hS X'.1) (q : Y ⟶ T) (hq : IsSmooth B S hS q.hom)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Y) :
+    (Z : ClosedSubspaces B S hS X'.obj) (q : Y ⟶ T) (hq : IsSmooth B S hS q.hom)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Y) :
     (liftActionSheaf B S hS Z q a).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_liftActionSheaf_of_isFiniteLocallyFreeOnSite B S hS Z q a
     (isFiniteLocallyFreeOnSite_modulePullback_of_isFiniteLocallyFreeOnSite B S hS a _

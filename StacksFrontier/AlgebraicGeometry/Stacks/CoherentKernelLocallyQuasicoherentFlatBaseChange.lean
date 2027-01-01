@@ -115,8 +115,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 attribute [local instance] FlatFppf.hasSheafify_addCommGrpCat
   FlatFppf.wEqualsLocallyBijective_addCommGrpCat
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 /-- Let `𝒳` be a locally Noetherian algebraic stack and `φ : ℱ ⟶ 𝒢` a map of coherent
 `𝒪_𝒳`-modules, and let `Ker φ` be its kernel computed in `Mod(𝒪_𝒳)`. Then
 

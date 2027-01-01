@@ -261,7 +261,7 @@ one-element index type. -/
 public theorem size_lt_cutoff_of_isAffine_of_locallyOfFiniteType {X : Scheme.{u}} [IsAffine X]
     {Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f] (hY : Y.size < cutoff τ B) :
     X.size < cutoff τ B := by
-  have hcov : (⨆ _ : ULift.{u} Unit, (⟨⊤, isAffineOpen_top X⟩ : X.affineOpens).1) = ⊤ := by
+  have hcov : (⨆ _ : ULift.{u} Unit, (⟨⊤, isAffineOpen_top X⟩ : X.affineOpens).val) = ⊤ := by
     ext x; simp
   have hI : Cardinal.mk (ULift.{u} Unit) ≤ Y.size ^ Cardinal.aleph0 :=
     calc
@@ -471,7 +471,7 @@ public theorem mem_overAffineObjects_iff (U : Over (base B S hS)) :
 of `Stacks.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero_of_functor`. -/
 public def overStandardCoverings (U : Over (base B S hS)) :
     Set { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ overTopology τ B S hS U } :=
-  {E | IsOverStandardCovering τ B S hS E.1}
+  {E | IsOverStandardCovering τ B S hS E.val}
 
 /-- The target of an over-standard `τ`-covering, and each of its members, is an object with
 affine total space.  These are the first two clauses of the hypothesis `hCovObjects` of
@@ -480,7 +480,7 @@ public theorem mem_overAffineObjects_of_mem_overStandardCoverings (U : Over (bas
     (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ overTopology τ B S hS U })
     (hE : E ∈ overStandardCoverings τ B S hS U) :
     U ∈ overAffineObjects τ B S hS ∧
-      ∀ i, E.1.X i ∈ overAffineObjects τ B S hS :=
+      ∀ i, E.val.X i ∈ overAffineObjects τ B S hS :=
   IsOverStandardCovering.isAffine τ B S hS hE
 
 /-- The underlying category of a big site has finite wide pullbacks: it has finite limits by
@@ -509,8 +509,8 @@ coverings. -/
 public theorem overStandardCoverings_hasProducts :
     ∀ {U : Over (base B S hS)}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ overTopology τ B S hS U }),
-      E ∈ overStandardCoverings τ B S hS U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        HasProduct (fun a ↦ Over.mk (E.1.f (i a))) :=
+      E ∈ overStandardCoverings τ B S hS U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        HasProduct (fun a ↦ Over.mk (E.val.f (i a))) :=
   fun _ _ _ _ => inferInstance
 
 /-- **`hImageProducts` for a localized big site.**  The iterated fibre products of the image
@@ -521,8 +521,8 @@ public theorem overStandardCoverings_hasImageProducts :
     ∀ {U : Over (base B S hS)}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ overTopology τ B S hS U }),
       E ∈ overStandardCoverings τ B S hS U → ∀ (p : ℕ)
-        (i : Fin (p + 1) → (E.1.map (overToSlice τ B S hS)).I₀),
-        HasProduct (fun a ↦ Over.mk ((E.1.map (overToSlice τ B S hS)).f (i a))) :=
+        (i : Fin (p + 1) → (E.val.map (overToSlice τ B S hS)).I₀),
+        HasProduct (fun a ↦ Over.mk ((E.val.map (overToSlice τ B S hS)).f (i a))) :=
   fun _ _ _ _ => inferInstance
 
 /-- **`hCovCofinal` for a localized big site.**  The over-standard `τ`-coverings are cofinal
@@ -532,7 +532,7 @@ among the covering sieves of the objects with affine total space, in exactly the
 public theorem overStandardCoverings_cofinal :
     ∀ U ∈ overAffineObjects τ B S hS, ∀ R ∈ overTopology τ B S hS U,
       ∃ E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ overTopology τ B S hS U },
-        E ∈ overStandardCoverings τ B S hS U ∧ E.1.sieve₀ ≤ R := by
+        E ∈ overStandardCoverings τ B S hS U ∧ E.val.sieve₀ ≤ R := by
   intro U hU R hR
   obtain ⟨E, hEstd, hER⟩ := exists_isOverStandardCovering_sieve₀_le τ B S hS hU hR
   exact ⟨⟨E, IsOverStandardCovering.sieve₀_mem_overTopology τ B S hS E hEstd⟩, hEstd, hER⟩

@@ -40,8 +40,13 @@ universe u w
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The associated topology of a category fibred over `(Sch/S)_{fppf}` admits sheafification of
-presheaves of abelian groups at universe `u + 1`. -/
-instance hasSheafify_bigFppfOverAssociatedTopology_succ {𝒳 : Type (u + 1)} [Category.{u} 𝒳]
+presheaves of abelian groups at universe `u + 1`.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_bigFppfOverAssociatedTopology_succ {𝒳 : Type (u + 1)} [Category.{u} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (τ : SiteKind) :
     HasSheafify (BigFppfOver.associatedTopology B S hS p τ) AddCommGrpCat.{u + 1} :=
   have : EssentiallySmall.{u + 1} 𝒳 := inferInstance
@@ -49,16 +54,26 @@ instance hasSheafify_bigFppfOverAssociatedTopology_succ {𝒳 : Type (u + 1)} [C
 
 /-- For the associated topology of a category fibred over `(Sch/S)_{fppf}`, the morphisms of
 presheaves of abelian groups at universe `u + 1` that become isomorphisms after sheafification are
-exactly the locally bijective ones. -/
-instance wEqualsLocallyBijective_bigFppfOverAssociatedTopology_succ {𝒳 : Type (u + 1)}
+exactly the locally bijective ones.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_bigFppfOverAssociatedTopology_succ {𝒳 : Type (u + 1)}
     [Category.{u} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS) (τ : SiteKind) :
     (BigFppfOver.associatedTopology B S hS p τ).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   have : EssentiallySmall.{u + 1} 𝒳 := inferInstance
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
 /-- The topology induced on a category over `(Sch/S)_{fppf}` by a Grothendieck topology `τ` on
-schemes admits sheafification of presheaves of abelian groups at universe `u + 1`. -/
-instance hasSheafify_stackAssociatedTopology_succ {𝒳 : Type (u + 1)} [Category.{u} 𝒳]
+schemes admits sheafification of presheaves of abelian groups at universe `u + 1`.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_stackAssociatedTopology_succ {𝒳 : Type (u + 1)} [Category.{u} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (τ : GrothendieckTopology B.Schemes) :
     HasSheafify (Stack.associatedTopology B S hS p τ) AddCommGrpCat.{u + 1} :=
   have : EssentiallySmall.{u + 1} 𝒳 := inferInstance
@@ -66,8 +81,13 @@ instance hasSheafify_stackAssociatedTopology_succ {𝒳 : Type (u + 1)} [Categor
 
 /-- For the topology induced on a category over `(Sch/S)_{fppf}` by a Grothendieck topology `τ`
 on schemes, the morphisms of presheaves of abelian groups at universe `u + 1` that become
-isomorphisms after sheafification are exactly the locally bijective ones. -/
-instance wEqualsLocallyBijective_stackAssociatedTopology_succ {𝒳 : Type (u + 1)}
+isomorphisms after sheafification are exactly the locally bijective ones.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_stackAssociatedTopology_succ {𝒳 : Type (u + 1)}
     [Category.{u} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS) (τ : GrothendieckTopology B.Schemes) :
     (Stack.associatedTopology B S hS p τ).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   have : EssentiallySmall.{u + 1} 𝒳 := inferInstance

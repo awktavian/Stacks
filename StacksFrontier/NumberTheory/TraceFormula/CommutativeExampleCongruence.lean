@@ -49,7 +49,7 @@ public theorem isUnit_natCast_restrictedProfiniteIntegers (q : ℕ) :
     IsUnit (q : RestrictedProfiniteIntegers q) := by
   refine Pi.isUnit_iff.2 fun p => ?_
   rw [Pi.natCast_apply, PadicInt.isUnit_iff, PadicInt.norm_natCast_eq_one_iff]
-  exact (Nat.Prime.coprime_iff_not_dvd p.2.1).2 p.2.2
+  exact (Nat.Prime.coprime_iff_not_dvd p.property.1).2 p.property.2
 
 /-- Every element of `Ẑ^{(q)}` agrees with a natural number modulo an open subgroup. -/
 public theorem exists_natCast_sub_mem {q : ℕ} {S : AddSubgroup (RestrictedProfiniteIntegers q)}
@@ -60,19 +60,19 @@ public theorem exists_natCast_sub_mem {q : ℕ} {S : AddSubgroup (RestrictedProf
 
 /-- `q` is a unit modulo every power of a prime `ℓ ∤ q`. -/
 private theorem isUnit_natCast_zmod_pow {q : ℕ} (ℓ : CoprimePrimes q) (k : ℕ) :
-    IsUnit (q : ZMod (ℓ.1 ^ k)) :=
+    IsUnit (q : ZMod (ℓ.val ^ k)) :=
   (ZMod.isUnit_iff_coprime _ _).2 <| Nat.Coprime.pow_right k <|
-    Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd ℓ.2.1).2 ℓ.2.2)
+    Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd ℓ.property.1).2 ℓ.property.2)
 
 /-- A trace identity in `ℤ/ℓ^k` (lifted to any universe) between `∑_{d ∣ n} d s_d` and
 `q^n (1 - v)`, with `v ≡ u_ℓ^n`, is the congruence `q^n - (qu)_ℓ^n ≡ ∑_{d ∣ n} d s_d`. -/
 private theorem toZModPow_sub_eq_pointCountSum {q : ℕ} (u : RestrictedProfiniteIntegers q)
     (s : ℕ → ℕ) {n : ℕ} (ℓ : CoprimePrimes q) (k v : ℕ)
-    (hv : (v : ZMod (ℓ.1 ^ k)) = PadicInt.toZModPow k (u ℓ) ^ n)
-    (h : ∑ x ∈ n.divisors, x • s x • (1 : ULift.{u} (ZMod (ℓ.1 ^ k))) =
-      q ^ n • (1 - (v : ULift.{u} (ZMod (ℓ.1 ^ k))))) :
-    PadicInt.toZModPow k ((q : ℤ_[ℓ.1]) ^ n - ((q : RestrictedProfiniteIntegers q) * u) ℓ ^ n) =
-      (pointCountSum s n : ZMod (ℓ.1 ^ k)) := by
+    (hv : (v : ZMod (ℓ.val ^ k)) = PadicInt.toZModPow k (u ℓ) ^ n)
+    (h : ∑ x ∈ n.divisors, x • s x • (1 : ULift.{u} (ZMod (ℓ.val ^ k))) =
+      q ^ n • (1 - (v : ULift.{u} (ZMod (ℓ.val ^ k))))) :
+    PadicInt.toZModPow k ((q : ℤ_[ℓ.val]) ^ n - ((q : RestrictedProfiniteIntegers q) * u) ℓ ^ n) =
+      (pointCountSum s n : ZMod (ℓ.val ^ k)) := by
   have h' := congrArg ULift.ringEquiv h
   simp only [map_sum, map_nsmul, map_one, map_sub, map_natCast] at h'
   simp only [nsmul_eq_mul, mul_one] at h'
@@ -86,8 +86,8 @@ private theorem toZModPow_sub_eq_pointCountSum {q : ℕ} (u : RestrictedProfinit
 private theorem hasPrimePowerQuotients_of_dvd_pow {q : ℕ} {G : Type*} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G]
     (e : Multiplicative (RestrictedProfiniteIntegers q) ≃ₜ* G) (ℓ : CoprimePrimes q) (k : ℕ)
-    (p : ℕ) (hp : p.Prime) (hpd : p ∣ ℓ.1 ^ k) : HasPrimePowerQuotients (generatorOf e) p := by
-  obtain rfl := (Nat.prime_dvd_prime_iff_eq hp ℓ.2.1).1 (hp.dvd_of_dvd_pow hpd)
+    (p : ℕ) (hp : p.Prime) (hpd : p ∣ ℓ.val ^ k) : HasPrimePowerQuotients (generatorOf e) p := by
+  obtain rfl := (Nat.prime_dvd_prime_iff_eq hp ℓ.property.1).1 (hp.dvd_of_dvd_pow hpd)
   exact hasPrimePowerQuotients_of_continuousMulEquiv e ℓ
 
 /-- The image of `σ ^ m` under `G ≅ Ẑ^{(q)} → ℤ/ℓ^k` is `m`. -/
@@ -95,7 +95,7 @@ private theorem primePowerQuotient_generatorOf_pow {q : ℕ} {G : Type*} [Group 
     [TopologicalSpace G] (e : Multiplicative (RestrictedProfiniteIntegers q) ≃ₜ* G)
     (ℓ : CoprimePrimes q) (k m : ℕ) :
     primePowerQuotient e ℓ k ((generatorOf e : G) ^ m) =
-      Multiplicative.ofAdd (m : ZMod (ℓ.1 ^ k)) := by
+      Multiplicative.ofAdd (m : ZMod (ℓ.val ^ k)) := by
   rw [map_pow, primePowerQuotient_generatorOf, ← ofAdd_nsmul, nsmul_one]
 
 /-- The order of the generator modulo the kernel of `G ≅ Ẑ^{(q)} → ℤ/ℓ^k` vanishes in
@@ -104,7 +104,7 @@ private theorem natCast_orderOf_generatorOf_quotient {q : ℕ} {G : Type*} [Grou
     [TopologicalSpace G] (e : Multiplicative (RestrictedProfiniteIntegers q) ≃ₜ* G)
     (ℓ : CoprimePrimes q) (k : ℕ) :
     ((orderOf ((generatorOf e : G) : G ⧸ (primePowerQuotient e ℓ k).ker) : ℕ) :
-      ZMod (ℓ.1 ^ k)) = 0 := by
+      ZMod (ℓ.val ^ k)) = 0 := by
   have h := pow_orderOf_eq_one ((generatorOf e : G) : G ⧸ (primePowerQuotient e ℓ k).ker)
   rwa [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, MonoidHom.mem_ker,
     primePowerQuotient_generatorOf_pow, ofAdd_eq_one] at h
@@ -191,8 +191,8 @@ public theorem isTrivialModuleCongruence_of_abstractTraceFormula :
   classical
   intro n hn ℓ k
   have := compactSpace_ker deg hdeg
-  let Λ : Type u := ULift.{u} (ZMod (ℓ.1 ^ k))
-  let ι : ZMod (ℓ.1 ^ k) ≃+* Λ := ULift.ringEquiv.symm
+  let Λ : Type u := ULift.{u} (ZMod (ℓ.val ^ k))
+  let ι : ZMod (ℓ.val ^ k) ≃+* Λ := ULift.ringEquiv.symm
   have hqΛ : IsUnit ((T.q : ℕ) : Λ) := by
     rw [hTq, ← map_natCast ι]
     exact (isUnit_natCast_zmod_pow ℓ k).map ι
@@ -212,10 +212,10 @@ public theorem isTrivialModuleCongruence_of_abstractTraceFormula :
   set hV : IsSmoothFor deg.ker M := isSmoothFor_ker deg hdeg M hM
   set σ : deg.ker := generatorOf e
   have hgen : GeneratesQuotients σ := generatesQuotients_of_continuousMulEquiv e
-  have hn' : ℓ.1 ^ k ≠ 0 := pow_ne_zero _ ℓ.2.1.ne_zero
-  have hpow : ∀ p : ℕ, p.Prime → p ∣ ℓ.1 ^ k → HasPrimePowerQuotients σ p :=
+  have hn' : ℓ.val ^ k ≠ 0 := pow_ne_zero _ ℓ.property.1.ne_zero
+  have hpow : ∀ p : ℕ, p.Prime → p ∣ ℓ.val ^ k → HasPrimePowerQuotients σ p :=
     hasPrimePowerQuotients_of_dvd_pow e ℓ k
-  have hΛ : ∀ a : Λ, (ℓ.1 ^ k) • a = 0 := fun a => by
+  have hΛ : ∀ a : Λ, (ℓ.val ^ k) • a = 0 := fun a => by
     rw [nsmul_eq_mul, ← map_natCast ι, ZMod.natCast_self, map_zero, zero_mul]
   set τ := conjContinuousMulEquiv deg.ker (F ^ n) σ
   have hτ : augmentation ((of τ : CompletedGroupAlgebra Λ deg.ker) - 1) = 0 := by

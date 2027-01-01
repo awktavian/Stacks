@@ -55,8 +55,8 @@ with the points that multiplication by `n` carries to the unit section. -/
 def torsionByAdditivePointsEquiv (n : ℕ) :
     Submodule.torsionBy ℤ (Additive (𝟙_ C ⟶ G)) (n : ℤ) ≃
       {p : 𝟙_ C ⟶ G // p ≫ (𝟙 G : G ⟶ G) ^ (n : ℤ) = η[G]} where
-  toFun x := ⟨Additive.toMul x.1, (mem_torsionBy_additive_points_iff G n _).mp x.2⟩
-  invFun p := ⟨Additive.ofMul p.1, (mem_torsionBy_additive_points_iff G n _).mpr p.2⟩
+  toFun x := ⟨Additive.toMul x.val, (mem_torsionBy_additive_points_iff G n _).mp x.property⟩
+  invFun p := ⟨Additive.ofMul p.val, (mem_torsionBy_additive_points_iff G n _).mpr p.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

@@ -59,7 +59,7 @@ theorem exists_flatObject_cover_nonempty_hom :
     (𝒳.val.val.p.obj z) (Functor.Fiber.mk (a := z) rfl)
   have hch : ∀ i : Σ V : BigFppfOver B S hS, {k : V ⟶ 𝒳.val.val.p.obj z // R.arrows k},
       ∃ (a : (schemeStack.{u, w} B S hS U₀).val.val.obj) (φ : F.obj a ⟶ z),
-        𝒳.val.val.p.IsHomLift i.2.1 φ := fun i => hlift i.2.2
+        𝒳.val.val.p.IsHomLift i.2.val φ := fun i => hlift i.2.property
   choose a φ hφ using hch
   refine ⟨Sieve.ofArrows (fun i => F.obj (a i)) φ, ?_, ?_⟩
   · rw [fppfTopology, associatedTopology, Functor.inheritedTopology_eq]
@@ -89,10 +89,10 @@ such that every flat object is covered by flat objects with `P`.  Then the flat 
 cover the final object of the fppf site of `𝒳`. -/
 theorem coversTop_flatObject_of_local (P : 𝒳.val.val.obj → Prop)
     (hP : ∀ x, flatObject B S hS 𝒳.val x →
-      Sieve.ofObjects (fun z : {z // flatObject B S hS 𝒳.val z ∧ P z} => z.1) x ∈
+      Sieve.ofObjects (fun z : {z // flatObject B S hS 𝒳.val z ∧ P z} => z.val) x ∈
         fppfTopology B S hS 𝒳.val x) :
     (fppfTopology B S hS 𝒳.val).CoversTop
-      (fun z : {z // flatObject B S hS 𝒳.val z ∧ P z} => z.1) := by
+      (fun z : {z // flatObject B S hS 𝒳.val z ∧ P z} => z.val) := by
   obtain ⟨x, hx, hcov⟩ := exists_flatObject_cover_nonempty_hom B S hS 𝒳
   intro U
   obtain ⟨T, hT, hT'⟩ := hcov U
@@ -126,7 +126,7 @@ theorem coversTop_flatObject_hasGlobalPresentation (M N : SheafOfModules.{u + 1}
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) :
     (fppfTopology B S hS 𝒳.val).CoversTop
       (fun z : {z // flatObject B S hS 𝒳.val z ∧
-        ((M.over z).HasGlobalPresentation ∧ (N.over z).HasGlobalPresentation)} => z.1) := by
+        ((M.over z).HasGlobalPresentation ∧ (N.over z).HasGlobalPresentation)} => z.val) := by
   refine coversTop_flatObject_of_local B S hS 𝒳 _ fun x hx => ?_
   obtain ⟨E, hE, hcov⟩ := exists_flatObject_covering_hasGlobalPresentation B S hS 𝒳 M hM hx
   refine (fppfTopology B S hS 𝒳.val).transitive hcov _ fun W g hg => ?_

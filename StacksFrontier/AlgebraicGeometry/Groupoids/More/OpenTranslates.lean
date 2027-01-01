@@ -314,7 +314,7 @@ public theorem isOpen_image_comp_of_isOpen
   have hSurj : Surjective mapArrow.left :=
     overComp_surjective H1.hom.mapArrows H0.hom.mapArrows
   let W1 : Set H1.groupoid.arrows.left := mapArrow.left.base ⁻¹' (W : Set G.arrows.left)
-  have hW1 : IsOpen W1 := W.2.preimage mapArrow.left.continuous
+  have hW1 : IsOpen W1 := W.is_open'.preimage mapArrow.left.continuous
   let translate := GroupoidScheme.translationByPoint H1.groupoid k' h1eq r1
   have : IsIso translate :=
     GroupoidScheme.translationByPoint_isIso H1.groupoid k' h1eq r1

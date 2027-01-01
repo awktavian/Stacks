@@ -207,10 +207,10 @@ def GoodChart : Type u :=
 
 /-- The image of `X_a` is `D₊(a)` for a good chart. -/
 theorem image_nvOpen (c : GoodChart L hL) :
-    projHomOfIsAmple L hL ''ᵁ nvOpen L c.1.val =
-      Proj.basicOpen (grading L) (DirectSum.of (powSections L) c.1.deg c.1.val) := by
-  rw [← Stacks.SectionRingProjMorphism.projHomOfIsAmple_preimage_projBasicOpen L hL c.1.val
-      c.1.deg_pos, Scheme.Hom.image_preimage_eq_opensRange_inf, inf_eq_right.mpr c.2]
+    projHomOfIsAmple L hL ''ᵁ nvOpen L c.val.val =
+      Proj.basicOpen (grading L) (DirectSum.of (powSections L) c.val.deg c.val.val) := by
+  rw [← Stacks.SectionRingProjMorphism.projHomOfIsAmple_preimage_projBasicOpen L hL c.val.val
+      c.val.deg_pos, Scheme.Hom.image_preimage_eq_opensRange_inf, inf_eq_right.mpr c.property]
 
 /-- **`M̃` as a module on the scheme `Proj Γ_*(X, L)`**: the sheaf associated to the graded
 module `M = Γ_*(X, L, ℱ)`. This is `(tildeFunctor L).obj ℱ` (`tildeModule_eq`). -/
@@ -225,85 +225,86 @@ theorem tildeModule_eq : tildeModule L F = (tildeFunctor L).obj F := rfl
 to `X` over `X_a` is a section of `M̃` over `D₊(a)`, hence an element of `M_{(a)}`, which the
 division by the powers of `a` sends to `Γ(X_a, ℱ)`. -/
 def localFun (c : GoodChart L hL)
-    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.1.val)) :
-    Γ(F, nvOpen L c.1.val) :=
-  localDivision L F c.1.val le_rfl
+    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.val.val)) :
+    Γ(F, nvOpen L c.val.val) :=
+  localDivision L F c.val.val le_rfl
     (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
       (Stacks.TwistedSections.moduleGrading F L)
-      (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+      (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
       ((ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-        (tildeModule L F) (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom x))
+        (tildeModule L F) (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom x))
 
 /-- The local map on the chart `X_a` is additive. -/
 theorem localFun_add (c : GoodChart L hL)
-    (x y : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.1.val)) :
+    (x y : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.val.val)) :
     localFun L hL F c (x + y) = localFun L hL F c x + localFun L hL F c y :=
-  (congrArg (localDivision L F c.1.val le_rfl)
+  (congrArg (localDivision L F c.val.val le_rfl)
       ((congrArg (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
           (Stacks.TwistedSections.moduleGrading F L)
-          (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos)
+          (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos)
         (map_add (ConcreteCategory.hom (ProjectiveSpectrum.Proj.imageSectionsIso
-          (projHomOfIsAmple L hL) (tildeModule L F) (nvOpen L c.1.val) _
+          (projHomOfIsAmple L hL) (tildeModule L F) (nvOpen L c.val.val) _
           (image_nvOpen L hL c)).hom) x y)).trans (map_add _ _ _))).trans (map_add _ _ _)
 
 /-- The chart ring map recovers a function on `X_a` from the function on `D₊(a)` it comes from. -/
-theorem chartRingMap_eq_of_awayToSection (c : GoodChart L hL) (s : Γ(X, nvOpen L c.1.val))
-    (y : HomogeneousLocalization.Away (grading L) (DirectSum.of (powSections L) c.1.deg c.1.val))
-    (hy : Proj.awayToSection (grading L) (DirectSum.of (powSections L) c.1.deg c.1.val) y =
+theorem chartRingMap_eq_of_awayToSection (c : GoodChart L hL) (s : Γ(X, nvOpen L c.val.val))
+    (y : HomogeneousLocalization.Away (grading L)
+        (DirectSum.of (powSections L) c.val.deg c.val.val))
+    (hy : Proj.awayToSection (grading L) (DirectSum.of (powSections L) c.val.deg c.val.val) y =
       (AlgebraicGeometry.Proj (grading L)).presheaf.map (eqToHom (image_nvOpen L hL c).symm).op
-        (((projHomOfIsAmple L hL).appIso (nvOpen L c.1.val)).inv s)) :
-    Stacks.SectionRingChartMap.chartRingMap L c.1.val le_rfl y = s := by
+        (((projHomOfIsAmple L hL).appIso (nvOpen L c.val.val)).inv s)) :
+    Stacks.SectionRingChartMap.chartRingMap L c.val.val le_rfl y = s := by
   have hpre := Stacks.SectionRingProjMorphism.projHomOfIsAmple_preimage_projBasicOpen L hL
-    c.1.val c.1.deg_pos
-  rw [← appLE_awayToSection L hL c.1.val c.1.deg_pos hpre.ge le_rfl y, hy,
+    c.val.val c.val.deg_pos
+  rw [← appLE_awayToSection L hL c.val.val c.val.deg_pos hpre.ge le_rfl y, hy,
     ← CommRingCat.comp_apply, Scheme.Hom.map_appLE, ← Scheme.Hom.appIso_hom',
     Iso.inv_hom_id_apply]
 
 /-- The local map `localFun` only depends on the image of the section in `M̃(D₊(a))`. -/
 private theorem localFun_congr (c : GoodChart L hL)
-    {x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.1.val)}
+    {x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.val.val)}
     {w : (tildeModule L F).presheaf.obj (op (Proj.basicOpen (grading L)
-      (DirectSum.of (powSections L) c.1.deg c.1.val)))}
+      (DirectSum.of (powSections L) c.val.deg c.val.val)))}
     (h : (ConcreteCategory.hom (ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-        (tildeModule L F) (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom) x = w) :
-    localFun L hL F c x = localDivision L F c.1.val le_rfl
+        (tildeModule L F) (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom) x = w) :
+    localFun L hL F c x = localDivision L F c.val.val le_rfl
       (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
         (Stacks.TwistedSections.moduleGrading F L)
-        (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos w) := by
+        (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos w) := by
   subst h
   rfl
 
 /-- **The local map is linear over `Γ(X_a, 𝒪_X)`.** A function `s` on `X_a` acts on the restriction
 of `M̃` through the function on `D₊(a)` it comes from, which is a fraction `y` of `S_{(a)}`; the
 division is semilinear over the chart ring map, and the chart ring map sends `y` back to `s`. -/
-theorem localFun_smul (c : GoodChart L hL) (s : Γ(X, nvOpen L c.1.val))
-    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.1.val)) :
+theorem localFun_smul (c : GoodChart L hL) (s : Γ(X, nvOpen L c.val.val))
+    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.val.val)) :
     localFun L hL F c (s • x) = s • localFun L hL F c x := by
   obtain ⟨y, hy⟩ := ProjectiveSpectrum.Proj.surjective_awayToSection (grading L)
-    (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+    (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
     ((AlgebraicGeometry.Proj (grading L)).presheaf.map (eqToHom (image_nvOpen L hL c).symm).op
-      (((projHomOfIsAmple L hL).appIso (nvOpen L c.1.val)).inv s))
+      (((projHomOfIsAmple L hL).appIso (nvOpen L c.val.val)).inv s))
   have h1 := ProjectiveSpectrum.Proj.imageSectionsIso_smul (projHomOfIsAmple L hL)
-    (tildeModule L F) (nvOpen L c.1.val) _ (image_nvOpen L hL c) s x
+    (tildeModule L F) (nvOpen L c.val.val) _ (image_nvOpen L hL c) s x
   rw [← hy] at h1
   have h2 := (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
       (Stacks.TwistedSections.moduleGrading F L)
-      (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos).map_smul y
+      (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos).map_smul y
     ((ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-        (tildeModule L F) (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom x)
-  have h3 := localDivision_smul L F c.1.val (le_refl (nvOpen L c.1.val)) y
+        (tildeModule L F) (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom x)
+  have h3 := localDivision_smul L F c.val.val (le_refl (nvOpen L c.val.val)) y
     (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
       (Stacks.TwistedSections.moduleGrading F L)
-      (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+      (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
       ((ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-        (tildeModule L F) (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom x))
-  exact (localFun_congr L hL F c h1).trans ((congrArg (localDivision L F c.1.val le_rfl) h2).trans
+        (tildeModule L F) (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom x))
+  exact (localFun_congr L hL F c h1).trans ((congrArg (localDivision L F c.val.val le_rfl) h2).trans
     (h3.trans (congrArg (· • _) (chartRingMap_eq_of_awayToSection L hL c s y hy))))
 
 /-- **The local map on the chart `X_a`, as a morphism of `Γ(X_a, 𝒪_X)`-modules.** -/
 def localMap (c : GoodChart L hL) :
-    ((tildeModule L F).restrict (projHomOfIsAmple L hL)).val.obj (op (nvOpen L c.1.val)) ⟶
-      F.val.obj (op (nvOpen L c.1.val)) :=
+    ((tildeModule L F).restrict (projHomOfIsAmple L hL)).val.obj (op (nvOpen L c.val.val)) ⟶
+      F.val.obj (op (nvOpen L c.val.val)) :=
   ConcreteCategory.ofHom
     { toFun := localFun L hL F c
       map_add' := localFun_add L hL F c
@@ -311,15 +312,15 @@ def localMap (c : GoodChart L hL) :
 
 /-- The local map `localMap` applied to a section is `localFun` of that section. -/
 theorem localMap_apply (c : GoodChart L hL)
-    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.1.val)) :
+    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.val.val)) :
     localMap L hL F c x = localFun L hL F c x := rfl
 
 /-- **The local maps agree on overlaps.** For `X_b ⊆ X_a`, restricting a section and then dividing
 by the powers of `b` is dividing by the powers of `a` and then restricting: a fraction `t / aⁿ` is
 rewritten as `c t / b^N` with `aⁿ c = b^N` (`ProjTwistLocalComparison.exists_rewrite_data`), and
 the two divisions agree by `localDivision_change`. -/
-theorem localFun_restrict (c c' : GoodChart L hL) (h : nvOpen L c'.1.val ≤ nvOpen L c.1.val)
-    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.1.val)) :
+theorem localFun_restrict (c c' : GoodChart L hL) (h : nvOpen L c'.val.val ≤ nvOpen L c.val.val)
+    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.val.val)) :
     localFun L hL F c' (((tildeModule L F).restrict (projHomOfIsAmple L hL)).presheaf.map
         (homOfLE h).op x) =
       F.presheaf.map (homOfLE h).op (localFun L hL F c x) := by
@@ -381,7 +382,7 @@ theorem localFun_restrict (c c' : GoodChart L hL) (h : nvOpen L c'.1.val ≤ nvO
 `U` is an open of `Proj Γ_*(X, L)` containing `f x`, so it contains a standard open `D₊(a)` around
 `f x`; that standard open lies in the image of `f`, and its preimage `X_a` lies in `U`. -/
 theorem isBasis_goodChart :
-    Opens.IsBasis (Set.range (fun c : GoodChart L hL => nvOpen L c.1.val)) := by
+    Opens.IsBasis (Set.range (fun c : GoodChart L hL => nvOpen L c.val.val)) := by
   rw [Opens.isBasis_iff_nbhd]
   intro U x hx
   have hfx : projHomOfIsAmple L hL x ∈ projHomOfIsAmple L hL ''ᵁ U :=
@@ -389,7 +390,7 @@ theorem isBasis_goodChart :
   obtain ⟨_, ⟨p, rfl⟩, hpx, hpU⟩ :=
     (Opens.isBasis_iff_nbhd.mp
       (Stacks.AlgebraicGeometry.ProjTwistComparison.isBasis_positiveBasicOpen (grading L))) hfx
-  obtain ⟨d, hd, a, ha⟩ := p.2
+  obtain ⟨d, hd, a, ha⟩ := p.property
   have hbo : Stacks.AlgebraicGeometry.ProjTwistComparison.positiveBasicOpen (grading L) p =
       Proj.basicOpen (grading L) (DirectSum.of (powSections L) d a) := by
     rw [Stacks.AlgebraicGeometry.ProjTwistComparison.positiveBasicOpen, ← ha]
@@ -409,22 +410,22 @@ def gluedComparison :
     (tildeModule L F).restrict (projHomOfIsAmple L hL) ⟶ F :=
   Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis
     ((tildeModule L F).restrict (projHomOfIsAmple L hL)) F
-    (fun c : GoodChart L hL => nvOpen L c.1.val) (localMap L hL F) (isBasis_goodChart L hL)
+    (fun c : GoodChart L hL => nvOpen L c.val.val) (localMap L hL F) (isBasis_goodChart L hL)
     (fun c c' h x => localFun_restrict L hL F c c' h x)
 
 /-- On the nonvanishing open `X_a` of a good chart, the comparison `M̃|_X ⟶ ℱ` is the local map
 `localMap`. -/
 theorem gluedComparison_app (c : GoodChart L hL) :
-    (gluedComparison L hL F).val.app (op (nvOpen L c.1.val)) = localMap L hL F c :=
+    (gluedComparison L hL F).val.app (op (nvOpen L c.val.val)) = localMap L hL F c :=
   Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis_app _ F _ (localMap L hL F)
     (isBasis_goodChart L hL) _ c
 
 /-- **The local map is natural in `ℱ`.** -/
 theorem localFun_naturality {G : X.Modules} (φ : F ⟶ G) (c : GoodChart L hL)
-    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.1.val)) :
+    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.val.val)) :
     localFun L hL G c (((Scheme.Modules.restrictFunctor (projHomOfIsAmple L hL)).map
-        ((tildeFunctor L).map φ)).app (nvOpen L c.1.val) x) =
-      φ.app (nvOpen L c.1.val) (localFun L hL F c x) := by
+        ((tildeFunctor L).map φ)).app (nvOpen L c.val.val) x) =
+      φ.app (nvOpen L c.val.val) (localFun L hL F c x) := by
   have hI := ConcreteCategory.congr_hom
     ((Scheme.Modules.Hom.mapPresheaf ((tildeFunctor L).map φ)).naturality
       (eqToHom (image_nvOpen L hL c).symm).op) x
@@ -433,11 +434,11 @@ theorem localFun_naturality {G : X.Modules} (φ : F ⟶ G) (c : GoodChart L hL)
     (Stacks.TwistedSections.moduleGrading G L)
     (Stacks.TwistedSections.twistModuleLinearMap φ)
     (Stacks.TwistedSections.twistModuleHom_mem_moduleGrading φ)
-    (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+    (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
     ((ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL) (tildeModule L F)
-      (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom x)
+      (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom x)
   exact (localFun_congr L hL G c hI.symm).trans
-    (localDivision_naturality L F φ c.1.val le_rfl _ _ hloc)
+    (localDivision_naturality L F φ c.val.val le_rfl _ _ hloc)
 
 /-- **The comparison `M̃|_X ⟶ ℱ` is natural in `ℱ`.** -/
 theorem gluedComparison_naturality {G : X.Modules} (φ : F ⟶ G) :
@@ -445,8 +446,8 @@ theorem gluedComparison_naturality {G : X.Modules} (φ : F ⟶ G) :
         gluedComparison L hL G =
       gluedComparison L hL F ≫ φ := by
   refine Stacks.BasisRestriction.moduleSheafHom_ext_onBasis _ _
-    (fun c : GoodChart L hL => nvOpen L c.1.val) (isBasis_goodChart L hL) _ _ fun c => ?_
-  show ((Scheme.Modules.restrictFunctor (projHomOfIsAmple L hL)).map
+    (fun c : GoodChart L hL => nvOpen L c.val.val) (isBasis_goodChart L hL) _ _ fun c => ?_
+  change ((Scheme.Modules.restrictFunctor (projHomOfIsAmple L hL)).map
       ((tildeFunctor L).map φ)).val.app _ ≫ (gluedComparison L hL G).val.app _ =
     (gluedComparison L hL F).val.app _ ≫ φ.val.app _
   rw [gluedComparison_app, gluedComparison_app]

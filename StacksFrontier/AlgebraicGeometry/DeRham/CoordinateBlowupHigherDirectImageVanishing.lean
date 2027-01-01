@@ -98,7 +98,7 @@ instance isSeparated_coordinateBlowup : (coordinateBlowup R m n).IsSeparated := 
 
 /-- **The `n` standard charts cover the coordinate blowup**, as a supremum of affine opens. -/
 theorem iSup_coordinateChartOpen :
-    ⨆ i : Fin n, (coordinateChartOpen R m n i).1 = ⊤ := by
+    ⨆ i : Fin n, (coordinateChartOpen R m n i).val = ⊤ := by
   refine eq_top_iff.mpr fun x _ => ?_
   obtain ⟨i, y, hy⟩ := Stacks.MoreMorphisms.exists_mem_range_coordinateBlowupChart R m n x
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, ⟨y, hy⟩⟩
@@ -111,7 +111,8 @@ theorem isZero_rightDerived_sections_coordinateBlowup (F : (coordinateBlowup R m
       (op ⊤)).rightDerived q).obj F) :=
   Stacks.Cohomology.Cech.isZero_rightDerived_evaluation_of_isZero_hgroup _ ⊤ F q
     (Stacks.AlgebraicGeometry.AffineCoveringNumber.isZero_cohomology_of_finite_affine_cover _
-      (fun i : Fin n => (coordinateChartOpen R m n i).1) (fun i => (coordinateChartOpen R m n i).2)
+      (fun i : Fin n => (coordinateChartOpen R m n i).val)
+          (fun i => (coordinateChartOpen R m n i).property)
       (iSup_coordinateChartOpen R m n) F q hq)
 
 /-- **`H^q(Rb_*F) = 0` for `q ≥ n`** and every quasi-coherent `𝒪_L`-module `F`, where

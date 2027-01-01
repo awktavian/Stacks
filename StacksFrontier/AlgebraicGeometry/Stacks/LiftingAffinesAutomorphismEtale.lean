@@ -134,14 +134,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The canonical map of conormal modules along an étale morphism is an isomorphism**, for any
 closed subspace equal to the inverse image (Stacks 04CQ). -/
 theorem isIso_conormalMap_of_eq_preimageSubspace {X X' : AlgebraicSpaces B S hS} (φ : X ⟶ X')
-    (hφ : IsEtale B S hS φ.hom) (Z' : ClosedSubspaces B S hS X'.1) {Z : ClosedSubspaces B S hS X.1}
+    (hφ : IsEtale B S hS φ.hom) (Z' : ClosedSubspaces B S hS
+        X'.obj) {Z : ClosedSubspaces B S hS X.obj}
     (hZ : Z = preimageSubspace B S hS φ Z')
-    (p : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Z'.1.toFunctor, Z'.2.1⟩)
+    (p : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+        ⟨Z'.val.toFunctor, Z'.property.1⟩)
     (hsq : subspaceInclusion B S hS X Z ≫ φ = p ≫ subspaceInclusion B S hS X' Z') :
     IsIso (conormalMap B S hS Z Z' φ p hsq) := by
   subst hZ
   have hp : p = preimageProjection B S hS φ Z' :=
-    ObjectProperty.hom_ext _ ((cancel_mono Z'.1.ι).1 (congrArg (fun g => g.hom)
+    ObjectProperty.hom_ext _ ((cancel_mono Z'.val.ι).1 (congrArg (fun g => g.hom)
       (hsq.symm.trans (conormalEtaleRestrictionSquare B S hS φ Z'))))
   subst hp
   exact isIso_conormalMap_of_isEtale B S hS φ hφ Z'
@@ -292,12 +294,13 @@ theorem ambient_mem_range {V : (BigFppfOver B S hS)ᵒᵖ} {z : η.ambient.obj.o
 
 /-- The restriction `range(j) ⟶ range(i)` of `f'`, on the closed subspaces read on the final
 objects. -/
-def liftsZMap : (⟨(liftsZ hι₁ η).1.toFunctor, (liftsZ hι₁ η).2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    ⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩ :=
-  ObjectProperty.homMk (Subfunctor.lift ((liftsZ hι₁ η).1.ι ≫ m.ambient.hom)
+def liftsZMap : (⟨(liftsZ hι₁ η).val.toFunctor, (liftsZ hι₁ η).property.1⟩ : AlgebraicSpaces
+    B S hS) ⟶
+    ⟨(baseSubspace hι₁ ξ).val.toFunctor, (baseSubspace hι₁ ξ).property.1⟩ :=
+  ObjectProperty.homMk (Subfunctor.lift ((liftsZ hι₁ η).val.ι ≫ m.ambient.hom)
     (by
       rintro V _ ⟨z, rfl⟩
-      exact ambient_mem_range m z.2))
+      exact ambient_mem_range m z.property))
 
 /-- The square formed by `liftsZMap hι₁ m`, `f'` and the two subspace inclusions commutes. -/
 theorem liftsZMap_square :
@@ -343,12 +346,12 @@ theorem liftsZ_eq_preimageSubspace :
 /-- The restriction of `f'` to the closed subspaces read on the final objects of `V'` and
 `U'`. -/
 def liftsZRestriction :
-    (⟨(liftsZ hι₁ η).1.toFunctor, (liftsZ hι₁ η).2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      ⟨(liftsZ hι₁ ξ).1.toFunctor, (liftsZ hι₁ ξ).2.1⟩ :=
-  ObjectProperty.homMk (Subfunctor.lift ((liftsZ hι₁ η).1.ι ≫ m.ambient.hom)
+    (⟨(liftsZ hι₁ η).val.toFunctor, (liftsZ hι₁ η).property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      ⟨(liftsZ hι₁ ξ).val.toFunctor, (liftsZ hι₁ ξ).property.1⟩ :=
+  ObjectProperty.homMk (Subfunctor.lift ((liftsZ hι₁ η).val.ι ≫ m.ambient.hom)
     (by
       rintro V _ ⟨z, rfl⟩
-      exact ambient_mem_range m z.2))
+      exact ambient_mem_range m z.property))
 
 /-- The square formed by `liftsZRestriction hι₁ m`, `f'` and the two subspace inclusions
 commutes. -/
@@ -367,18 +370,18 @@ theorem liftsZRestriction_comp :
 
 /-- The restriction `f₀ : I_η ⟶ I_ξ` of `Φ_m` to the thickenings of the self-intersections. -/
 def selfIntersectionMapRestriction :
-    (⟨(liftsW₀ hι₁ η).1.toFunctor, (liftsW₀ hι₁ η).2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩ :=
-  ObjectProperty.homMk (Subfunctor.lift ((liftsW₀ hι₁ η).1.ι ≫ (selfIntersectionMap m).hom)
+    (⟨(liftsW₀ hι₁ η).val.toFunctor, (liftsW₀ hι₁ η).property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩ :=
+  ObjectProperty.homMk (Subfunctor.lift ((liftsW₀ hι₁ η).val.ι ≫ (selfIntersectionMap m).hom)
     (by
       rintro V _ ⟨w, rfl⟩
-      have h : ξ.selfIntersection.fst.hom.app V ((selfIntersectionMap m).hom.app V w.1) =
-          m.ambient.hom.app V (η.selfIntersection.fst.hom.app V w.1) :=
-        congrArg (fun g => g.hom.app V w.1) (selfIntersectionMap_fst m)
-      change ξ.selfIntersection.fst.hom.app V ((selfIntersectionMap m).hom.app V w.1) ∈
+      have h : ξ.selfIntersection.fst.hom.app V ((selfIntersectionMap m).hom.app V w.val) =
+          m.ambient.hom.app V (η.selfIntersection.fst.hom.app V w.val) :=
+        congrArg (fun g => g.hom.app V w.val) (selfIntersectionMap_fst m)
+      change ξ.selfIntersection.fst.hom.app V ((selfIntersectionMap m).hom.app V w.val) ∈
         (Subfunctor.range ξ.inclusion.hom).obj V
       rw [h]
-      exact ambient_mem_range m w.2))
+      exact ambient_mem_range m w.property))
 
 /-- The square formed by `selfIntersectionMapRestriction hι₁ m`, `Φ_m` and the two subspace
 inclusions commutes. -/
@@ -413,7 +416,7 @@ theorem liftsEdge_comp_selfIntersectionMapRestriction :
       liftsZMap hι₁ m ≫ diagonalRestriction hι₁ ξ := by
   refine ObjectProperty.hom_ext _ ?_
   ext V z
-  exact Subtype.ext (congrArg (fun g => g.hom.app V z.1) (diagonal_comp_selfIntersectionMap m))
+  exact Subtype.ext (congrArg (fun g => g.hom.app V z.val) (diagonal_comp_selfIntersectionMap m))
 
 end Subspaces
 
@@ -492,26 +495,27 @@ theorem derivationMove_postcompParam_autParam (τ : Hom η η) (σ : Hom ξ ξ) 
         (η.diagonal ≫ selfIntersectionMap m)
         (Space.comp_assoc_of_square_algebraicSpaces B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ η)
           (liftsW₀ hι₁ ξ) η.diagonal (liftsEdge hι₁ η) (selfIntersectionMapRestriction hι₁ m)
-          (liftsBase hι₁ η).2.2.square (selfIntersectionMap m)
+          (liftsBase hι₁ η).property.2.square (selfIntersectionMap m)
           (selfIntersectionMapRestriction_square hι₁ m))
         (postcompParam hι₁ m (autParam hι₁ η τ hτ))
         ((((Space.SpacesEtale.inclusion B S hS η.ambient).obj
           (Space.SpacesEtale.final B S hS η.ambient)).hom ≫ 𝟙 η.ambient) ≫ m.ambient)
         (Space.comp_comp_eq_comp_of_comp_eq B S hS (selfIntersectionMap m) η.selfIntersection.fst
           ξ.selfIntersection.fst m.ambient (selfIntersectionMap_fst m) η.diagonal _
-          (liftsBase hι₁ η).2.1.1) =
+          (liftsBase hι₁ η).property.1.1) =
       m.ambient ≫ ξ.autLift σ := by
   have hη := (congrArg Subtype.val (autParam_vadd hι₁ η τ hτ)).symm.trans
     (coe_lifts_vadd hι₁ η (autParam hι₁ η τ hτ) (liftsBase hι₁ η))
   have hZη : Space.IsFirstOrderThickening B S hS ((Space.SpacesEtale.toSpaces B S hS η.ambient).obj
-      (Space.SpacesEtale.final B S hS η.ambient)) (liftsZ hι₁ η).1 :=
+      (Space.SpacesEtale.final B S hS η.ambient)) (liftsZ hι₁ η).val :=
     Space.isFirstOrderThickening_preimage B S hS _ _ (isFirstOrderThickening_range_inclusion hι₁ η)
   have hcomp := Space.derivationMove_comp B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ η) (liftsW₀ hι₁ ξ)
     (liftsEdge hι₁ η) (selfIntersectionMapRestriction hι₁ m) (selfIntersectionMap m)
     (selfIntersectionMapRestriction_square hι₁ m) η.selfIntersection.fst ξ.selfIntersection.fst
     m.ambient (selfIntersectionMapRestriction_comm hι₁ m) (selfIntersectionMap_fst m) hZη
     (isFirstOrderThickening_preimage_fst hι₁ η) (isFirstOrderThickening_preimage_fst hι₁ ξ)
-    η.diagonal (liftsBase hι₁ η).2.2.square (autParam hι₁ η τ hτ) _ (liftsBase hι₁ η).2.1.1
+    η.diagonal (liftsBase hι₁ η).property.2.square (autParam hι₁ η τ hτ) _ (liftsBase hι₁
+        η).property.1.1
   exact hcomp.symm.trans ((congrArg (· ≫ selfIntersectionMap m) hη).symm.trans
     (autLift_comp_selfIntersectionMap m τ σ h))
 

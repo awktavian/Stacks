@@ -24,6 +24,18 @@ the Tor-dimension clause in the proof of Stacks 0DKJ.
 * [Stacks Project, Tag 0DKJ](https://stacks.math.columbia.edu/tag/0DKJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance 10000] AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_obj_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_restriction
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -33,7 +45,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective pointTopology
@@ -43,25 +54,25 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 /-- The derived category of the modules on a slice of the small étale site, built from the abelian
 structure named in `AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian`. -/
 local instance (priority := 20000) sliceHasDerivedCategory'
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     HasDerivedCategory.{u + 1}
-      (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.1 X.2).over U)) :=
-  @HasDerivedCategory.standard _ _ (smallEtaleRingedSite_over_abelian B S hS X.1 X.2 U)
+      (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.obj X.property).over U)) :=
+  @HasDerivedCategory.standard _ _ (smallEtaleRingedSite_over_abelian B S hS X.obj X.property U)
 
 /-- For `E` perfect and `𝒢` a bounded complex whose terms have support in a compact closed set and
 are flat over `f⁻¹𝒪_Y`, the object `E ⊗^L_{𝒪_X} 𝒢` of `D(𝒪_X)`, read in `D(f⁻¹𝒪_Y)`, has finite
 Tor dimension. -/
 theorem hasFiniteTorDimension_derivedScalarRestriction_derivedTensor (f : X ⟶ Y)
     (T : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, u + 1}
-      (smallEtaleRingedSite B S hS X.1 X.2))
+      (smallEtaleRingedSite B S hS X.obj X.property))
     (T' : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, u + 1}
       (inverseImageRingedSite B S hS f))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (g₀ g₁ : ℤ)
-    (hGb : ∀ q : ℤ, q < g₀ ∨ g₁ < q → IsZero (G.X q)) (Z : Set (points B S hS X.1))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (g₀ g₁ : ℤ)
+    (hGb : ∀ q : ℤ, q < g₀ ∨ g₁ < q → IsZero (G.X q)) (Z : Set (points B S hS X.obj))
     (hZc : IsCompact Z) (hZcl : IsClosed Z)
-    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
+    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
     (hGflat : ∀ q : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat
       (O := (inverseImageRingedSite B S hS f).O) ((scalarRestriction B S hS f).obj (G.X q))) :
     Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension T'
@@ -72,21 +83,21 @@ theorem hasFiniteTorDimension_derivedScalarRestriction_derivedTensor (f : X ⟶ 
   refine ⟨-N + g₀, N + g₁, ?_⟩
   open Stacks.SheafOfModules.DerivedTensorProduct.OfEssentiallySmall in
   refine hasTorAmplitude_restrictScalars_of_models
-    (smallEtaleRingedSite B S hS X.1 X.2) (inverseImageRingedSite B S hS f).O
+    (smallEtaleRingedSite B S hS X.obj X.property) (inverseImageRingedSite B S hS f).O
     (inverseImageStructureMap B S hS f) T' _ G N g₀ g₁ hGb hGflat W hW fun i =>
       (hmodel i).imp_right fun hout =>
         Stacks.SmallDerivedCategory.isZero_of_isZero_homologyFunctor_obj _ fun n => ?_
   have : PreservesFiniteLimits
       (Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.restriction
-        (smallEtaleRingedSite B S hS X.1 X.2) (W i)) :=
+        (smallEtaleRingedSite B S hS X.obj X.property) (W i)) :=
     Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits.{u + 1, u, u, u} (W i)
   have : PreservesFiniteColimits
       (Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.restriction
-        (smallEtaleRingedSite B S hS X.1 X.2) (W i)) :=
+        (smallEtaleRingedSite B S hS X.obj X.property) (W i)) :=
     Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits.{u + 1, u, u, u} (W i)
   refine IsZero.of_iso ?_ ((StacksDraft.DerivedCategoryHomology.mapDerivedCategoryHomologyIso
     (Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.restriction
-      (smallEtaleRingedSite B S hS X.1 X.2) (W i)) n).app _)
+      (smallEtaleRingedSite B S hS X.obj X.property) (W i)) n).app _)
   exact isZero_over_of_forall_notMem_supportOfSheaf B S hS X _ (W i) fun z hz =>
     hout z (cohomologySupportedOn_derivedTensor B S hS X T E G Z hGZ n hz)
 

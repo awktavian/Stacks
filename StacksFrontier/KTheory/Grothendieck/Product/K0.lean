@@ -58,24 +58,24 @@ private theorem K0_exists_lift {R : Type u} [CommRing R] {A : Type*} [AddCommGro
     (F : FGProj R → A) (hsum : ∀ M N : FGProj R, F (M.directSum N) = F M + F N)
     (hiso : ∀ M N : FGProj R, (M.carrier ≃ₗ[R] N.carrier) → F M = F N) :
     ∃ f : K0 R →+ A, ∀ M : FGProj R, f (K0.mk M) = F M := by
-  have hker : K0.rels R ≤ (FreeAbelianGroup.lift F).ker := by
+  have hker : K0.rels R ≤ (FreeAddCommGroup.lift F).ker := by
     rw [K0.rels, AddSubgroup.closure_le]
     rintro x (⟨M, N, rfl⟩ | ⟨M, N, ⟨e⟩, rfl⟩)
     · simp [hsum]
     · simp [hiso M N e]
-  exact ⟨QuotientAddGroup.lift _ _ hker, fun M => FreeAbelianGroup.lift_apply_of _ _⟩
+  exact ⟨QuotientAddGroup.lift _ _ hker, fun M => FreeAddCommGroup.lift_apply_of _ _⟩
 
 /-- Two additive homomorphisms out of `K0 R` agreeing on all classes `K0.mk M` are equal. -/
 private theorem K0_hom_ext {R : Type u} [CommRing R] {A : Type*} [AddCommGroup A]
     {f g : K0 R →+ A} (h : ∀ M : FGProj R, f (K0.mk M) = g (K0.mk M)) : f = g :=
-  QuotientAddGroup.addMonoidHom_ext _ (FreeAbelianGroup.lift_ext _ _ h)
+  QuotientAddGroup.addMonoidHom_ext _ (FreeAddCommGroup.lift_ext _ _ h)
 
 /-- **(A) Forward map, K₀.**  Base change along the two projections assembles
 into a well-defined additive homomorphism `K₀(R₁×R₂) → K₀(R₁) × K₀(R₂)` sending
 each generator `[M]` to `([M⊗R₁],[M⊗R₂])`.
 
 PROOF SKETCH: lift the function `M ↦ (mk (M.baseChangeHom fst), mk (M.baseChangeHom snd))`
-through `FreeAbelianGroup.lift`, then descend through the quotient by `K0.rels`
+through `FreeAddCommGroup.lift`, then descend through the quotient by `K0.rels`
 via `QuotientAddGroup.lift`/`K0.rels`-respecting.  The two relation families are
 respected because `baseChangeHom f` sends `M.directSum N` to a module isomorphic
 to `(M.baseChangeHom f).directSum (N.baseChangeHom f)` (`S ⊗ (M⊕N) ≅ S⊗M ⊕ S⊗N`,
@@ -116,7 +116,7 @@ assembles into a homomorphism `K₀(R₁) × K₀(R₂) → K₀(R₁×R₂)` se
 families of generators `([N₁],0)` and `(0,[N₂])` to `[N₁|_R]` and `[N₂|_R]`.
 
 PROOF SKETCH: define `ψ₁ : K0 R1 →+ K0 (R1×R2)` and `ψ₂ : K0 R2 →+ K0 (R1×R2)`
-each by `FreeAbelianGroup.lift` + `QuotientAddGroup.lift` of `N ↦ mk (N.restrict pᵢ)`;
+each by `FreeAddCommGroup.lift` + `QuotientAddGroup.lift` of `N ↦ mk (N.restrict pᵢ)`;
 these respect `K0.rels` because restriction of scalars preserves direct sums
 (`(N⊕N')|_R = N|_R ⊕ N'|_R` definitionally on carriers, so `FGProj.restrict`
 commutes with `directSum` up to iso) and isomorphisms (an `Rᵢ`-linear equiv is in
@@ -300,17 +300,14 @@ noncomputable def K0_product_idem_iso (R1 R2 : Type u) [CommRing R1] [CommRing R
         | add a b ha hb => rw [map_add, TensorProduct.tmul_add, ha, hb]
       rw [hcross, hself, zero_add]
 
--- needed: `K0_product_left_inv`'s `FreeAbelianGroup` induction leaves the `H.zero` goal unless
--- the quotient's `HAdd` instance is defeq to the target's at `default` transparency
-set_option backward.isDefEq.respectTransparency false in
 /-- **(C-left) `ψ ∘ φ = id` on K₀.**  Given any forward `φ` and backward `ψ`
 with their characterizing values on generators, their composite (in this order)
 is the identity of `K₀(R₁×R₂)`.
 
 PROOF SKETCH: both `ψ ∘ φ` and `id` are additive, and `K0 (R1×R2)` is generated
-by the classes `K0.mk M` (`K0` is a quotient of `FreeAbelianGroup (FGProj _)`;
+by the classes `K0.mk M` (`K0` is a quotient of `FreeAddCommGroup (FGProj _)`;
 use the induction principle for the free abelian group + quotient surjectivity,
-e.g. `QuotientAddGroup.induction_on` then `FreeAbelianGroup.induction_on`).  On a
+e.g. `QuotientAddGroup.induction_on` then `FreeAddCommGroup.induction_on`).  On a
 generator: `ψ (φ (mk M)) = ψ (mk (M⊗R₁), mk (M⊗R₂))`
 `= ψ (mk (M⊗R₁),0) + ψ (0, mk (M⊗R₂))` (additivity, splitting the pair)
 `= mk ((M⊗R₁).restrict fst) + mk ((M⊗R₂).restrict snd)`  (by `hψ`)
@@ -345,7 +342,6 @@ theorem K0_product_left_inv (R1 R2 : Type u) [CommRing R1] [CommRing R2]
       (M2.restrict (RingHom.snd R1 R2) (Prod.snd_finite R1 R2) (Prod.snd_projective R1 R2))]
   exact K0.mk_eq_of_iso _ M (K0_product_idem_iso R1 R2 M)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If `φ : K₀(R₁ × R₂) → K₀(R₁) × K₀(R₂)` and `ψ` in the other direction act on classes
 by base change and by restriction of scalars, then `φ ∘ ψ` is the identity. -/
 theorem K0_product_right_inv (R1 R2 : Type u) [CommRing R1] [CommRing R2]

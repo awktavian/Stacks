@@ -46,17 +46,17 @@ disjoint from the preimage of `U`.
 Both directions are the single equality
 `AlgebraicGeometry.Space.supportOfSheaf_chartToSpace`, which identifies the support of the
 restriction with the preimage of the support; this direction is then `Disjoint.preimage`. -/
-theorem disjoint_chart_supportOfSheaf_of_disjoint (W : SmallEtale B S hS X.1)
-    (M : Modules.{u, u} B S hS X.1 X.2) (U : Set (points B S hS X.1))
-    (hdisj : Disjoint (supportOfSheaf B S hS X.1
+theorem disjoint_chart_supportOfSheaf_of_disjoint (W : SmallEtale B S hS X.obj)
+    (M : Modules.{u, u} B S hS X.obj X.property) (U : Set (points B S hS X.obj))
+    (hdisj : Disjoint (supportOfSheaf B S hS X.obj
       ((SheafOfModules.toSheaf (structureRingSheaf B S hS X)).obj M)) U) :
     Disjoint
-      (supportOfSheaf B S hS (chartSpace B S hS X W).1
+      (supportOfSheaf B S hS (chartSpace B S hS X W).obj
         ((SheafOfModules.toSheaf
             (structureRingSheaf B S hS (chartSpace B S hS X W))).obj
           ((etaleModulePullback B S hS
             (chartToSpace B S hS X W) (isEtale_chartToSpace B S hS X W)).obj M)))
-      (pointsMap B S hS (chartSpace B S hS X W).1
+      (pointsMap B S hS (chartSpace B S hS X W).obj
         (chartToSpace B S hS X W).hom ⁻¹' U) := by
   rw [Set.disjoint_left] at hdisj ⊢
   intro x hx hxU

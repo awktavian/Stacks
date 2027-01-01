@@ -233,7 +233,7 @@ lemma Functor.twoYonedaEvaluation_full (p : S ⥤ C) (hp : p.IsFiberedInGroupoid
     (Functor.twoYonedaEvaluation p U).Full := by
   apply Functor.Full.mk
   intro G G' θ
-  have hθ : p.IsHomLift (𝟙 U) θ.1 := θ.2
+  have hθ : p.IsHomLift (𝟙 U) θ.val := θ.property
   have hG : ∀ {a b : Over U} (f : a ⟶ b), p.IsHomLift ((Over.forget U).map f) (G.map f) :=
     Functor.TwoYoneda.isHomLift_map p U G
   have hG' : ∀ {a b : Over U} (f : a ⟶ b), p.IsHomLift ((Over.forget U).map f) (G'.map f) :=
@@ -242,7 +242,7 @@ lemma Functor.twoYonedaEvaluation_full (p : S ⥤ C) (hp : p.IsFiberedInGroupoid
     Functor.TwoYoneda.isStronglyCartesian_map_from_mkIdTerminal p hp U G'
   let fill : ∀ a : Over U, G.obj a ⟶ G'.obj a := fun a =>
     IsStronglyCartesian.map p a.hom (G'.map (Over.mkIdTerminal.from a))
-      (Category.id_comp a.hom).symm (G.map (Over.mkIdTerminal.from a) ≫ θ.1)
+      (Category.id_comp a.hom).symm (G.map (Over.mkIdTerminal.from a) ≫ θ.val)
   refine ⟨{
       toNatTrans := { app := fill, naturality := fun a a' g => ?_ }
       isHomLift' := fun a => ?_ }, ?_⟩
@@ -254,10 +254,10 @@ lemma Functor.twoYonedaEvaluation_full (p : S ⥤ C) (hp : p.IsFiberedInGroupoid
       IsStronglyCartesian.fac, ← Category.assoc, ← G.map_comp, hgt]
   · have : p.IsHomLift (𝟙 a.left) (fill a) := inferInstance
     simpa [BasedCategory.ofFunctor] using this
-  · have : p.IsHomLift (𝟙 (Over.mk (𝟙 U)).left) θ.1 := hθ
+  · have : p.IsHomLift (𝟙 (Over.mk (𝟙 U)).left) θ.val := hθ
     apply Functor.Fiber.hom_ext
     refine (IsStronglyCartesian.map_uniq p (Over.mk (𝟙 U)).hom
-      (G'.map (Over.mkIdTerminal.from (Over.mk (𝟙 U)))) (Category.id_comp _).symm _ θ.1 ?_).symm
+      (G'.map (Over.mkIdTerminal.from (Over.mk (𝟙 U)))) (Category.id_comp _).symm _ θ.val ?_).symm
     rw [Over.mkIdTerminal.hom_ext (Over.mkIdTerminal.from (Over.mk (𝟙 U)))
       (𝟙 (Over.mk (𝟙 U)))]
     simp
@@ -283,7 +283,7 @@ structure Lift (p : S ⥤ C) (U : C) (x : p.Fiber U) (a : Over U) where
   /-- The object of `S` lying over `a.left`. -/
   y : S
   /-- The arrow of `S` from `y` to the underlying object of `x`. -/
-  φ : y ⟶ x.1
+  φ : y ⟶ x.val
   /-- The witness that `φ` is strongly cartesian over the structure morphism `a.hom` of `a`. -/
   isStronglyCartesian : p.IsStronglyCartesian a.hom φ
 
@@ -295,7 +295,7 @@ fibred in groupoids every lift of a base morphism is
 (`Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift`). -/
 noncomputable def chosenLift (p : S ⥤ C) (hp : p.IsFiberedInGroupoids) (U : C) (x : p.Fiber U)
     (a : Over U) : Lift p U x a := by
-  choose y φ hlift using hp.exists_lift a.hom x.1 x.2
+  choose y φ hlift using hp.exists_lift a.hom x.val x.property
   exact ⟨y, φ, hp.isStronglyCartesian_homLift a.hom φ⟩
 
 variable (p : S ⥤ C) (hp : p.IsFiberedInGroupoids) (U : C) (x : p.Fiber U)

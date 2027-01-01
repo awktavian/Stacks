@@ -198,7 +198,7 @@ public theorem exists_surfacePointBlowupChain_isEffectiveCartierDivisor
     rw [Scheme.IdealSheafData.comap_id]
     exact Stacks.Divisors.isEffectiveCartierDivisor_top
   · obtain ⟨x, hx⟩ : ((I.support : Set X)).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hemp
       exact hItop ((Scheme.IdealSheafData.support_eq_bot_iff (I := I)).mp
         (TopologicalSpace.Closeds.coe_eq_empty.mp hemp))
@@ -232,12 +232,12 @@ public theorem exists_surfacePointBlowupChain_comap_isEffectiveCartierDivisor
   obtain ⟨D, Z', hD, hZ', hcover⟩ :=
     AlgebraicGeometry.exists_integral_effectiveCartierDivisors_cover X Z hZ (Or.inr hX)
   have hcover' : (Z.support : Set X) ⊆
-      (Z' : Set X) ∪ ⋃ I : D, ((I.1 : X.IdealSheafData).support : Set X) := by
+      (Z' : Set X) ∪ ⋃ I : D, ((I.val : X.IdealSheafData).support : Set X) := by
     simpa only [Set.iUnion_subtype] using hcover
   obtain ⟨a, hE, hZE, U, hU, hcodim⟩ :=
     AlgebraicGeometry.exists_effectiveCartierDivisor_agree_off_codimension_two X Z
-      (fun I : D => (I.1 : X.IdealSheafData)) Z' (fun I => hD I.1 I.2) hZ' hcover'
-  set E : X.IdealSheafData := a.prod fun I n => (I.1 : X.IdealSheafData) ^ n with hEdef
+      (fun I : D => (I.val : X.IdealSheafData)) Z' (fun I => hD I.val I.property) hZ' hcover'
+  set E : X.IdealSheafData := a.prod fun I n => (I.val : X.IdealSheafData) ^ n with hEdef
   have hpoints : ∀ x ∈ (Z.support : Set X) \ (U : Set X), IsClosed ({x} : Set X) :=
     fun x hx => isClosed_singleton_of_codimension_two hdim x (hcodim x hx.1 hx.2)
   have hfinite : ((Z.support : Set X) \ (U : Set X)).Finite :=

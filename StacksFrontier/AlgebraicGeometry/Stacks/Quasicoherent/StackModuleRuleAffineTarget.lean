@@ -72,7 +72,7 @@ objects of the site with affine underlying schemes, jointly surjective on points
 type in the universe of the schemes. -/
 theorem exists_smooth_jointlySurjective_affine_family (𝒴 : AlgebraicStacks.{u, t} B S hS) :
     ∃ (J : Type u) (V : J → BigFppfOver B S hS) (c : ∀ j, schemeStack.{u, t} B S hS (V j) ⟶ 𝒴),
-      (∀ j, IsAffine (V j).left.1) ∧ (∀ j, AlgebraicStacks.IsSmooth B S hS (c j)) ∧
+      (∀ j, IsAffine (V j).left.obj) ∧ (∀ j, AlgebraicStacks.IsSmooth B S hS (c j)) ∧
         (Set.univ : Set (AlgebraicStacks.points B S hS 𝒴)) =
           ⋃ j, Set.range (AlgebraicStacks.pointsMap B S hS (c j)) := by
   classical
@@ -106,7 +106,7 @@ every quasi-compact quasi-separated 1-morphism. -/
 theorem preservedBy_of_affineTarget (M : StackModuleRule.{u, t} B S hS τ)
     (h1 : ∀ 𝒳, (M 𝒳).IsClosedUnderIsomorphisms) (h2 : IsStableUnderSmoothPullback τ M)
     (h3 : IsSmoothLocal.{u, t, u} τ M) (hbc : HasSmoothBaseChange D) (i : ℕ)
-    (haff : ∀ {𝒳' : AlgebraicStacks.{u, t} B S hS} {Y : BigFppfOver B S hS}, IsAffine Y.left.1 →
+    (haff : ∀ {𝒳' : AlgebraicStacks.{u, t} B S hS} {Y : BigFppfOver B S hS}, IsAffine Y.left.obj →
       ∀ f' : 𝒳' ⟶ schemeStack.{u, t} B S hS Y, IsQuasiCompactMorphism B S hS f' →
         AlgebraicStacks.IsQuasiSeparated B S hS f' → PreservedBy D M f' i)
     {𝒳 𝒴 : AlgebraicStacks.{u, t} B S hS} (f : 𝒳 ⟶ 𝒴) (hqc : IsQuasiCompactMorphism B S hS f)

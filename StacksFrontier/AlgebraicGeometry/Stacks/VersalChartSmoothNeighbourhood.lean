@@ -166,7 +166,7 @@ The point `u₀ = j u₀'` is a point of `U'` at which `x'` is versal by
 unchanged by restriction to an open subscheme (`Deformation.Artin.isVersalAt_iff_restrict`). -/
 theorem isVersalAt_of_isRelativelySmooth_of_isOpenImmersion [IsLocallyNoetherian S]
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)) (x : 𝒳.val.obj)
-    {U' : BigFppfOver B S hS} (x' : 𝒳.val.p.Fiber U') (ρ : x'.1 ⟶ x)
+    {U' : BigFppfOver B S hS} (x' : 𝒳.val.p.Fiber U') (ρ : x'.val ⟶ x)
     (hj : _root_.AlgebraicGeometry.IsOpenImmersion (B.inclusion.map (𝒳.val.p.map ρ).left))
     (hsm : IsRelativelySmooth B S hS (objectMorphism B S hS 𝒳 x'))
     (u₀ : ((𝒳.val.p ⋙ Over.post B.inclusion).obj x).left)
@@ -222,7 +222,7 @@ the site by `AlgebraicGeometry.BigFppfOver.openSubObj`. If some restriction `x|_
 theorem isVersalAt_of_isRelativelySmooth_openSubObj [IsLocallyNoetherian S]
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)) (x : 𝒳.val.obj)
     (V : (𝒳.val.p.obj x).left.obj.Opens)
-    (x' : 𝒳.val.p.Fiber (BigFppfOver.openSubObj B S hS (𝒳.val.p.obj x) V)) (ρ : x'.1 ⟶ x)
+    (x' : 𝒳.val.p.Fiber (BigFppfOver.openSubObj B S hS (𝒳.val.p.obj x) V)) (ρ : x'.val ⟶ x)
     (hρ : 𝒳.val.p.IsHomLift (BigFppfOver.openSubHom B S hS (𝒳.val.p.obj x) V) ρ)
     (hsm : IsRelativelySmooth B S hS (objectMorphism B S hS 𝒳 x'))
     (u₀ : ((𝒳.val.p ⋙ Over.post B.inclusion).obj x).left) (hu₀ : u₀ ∈ V)
@@ -231,9 +231,9 @@ theorem isVersalAt_of_isRelativelySmooth_openSubObj [IsLocallyNoetherian S]
         ((𝒳.val.p ⋙ Over.post B.inclusion).obj x).hom)) :
     Deformation.Artin.IsVersalAt ((𝒳.val.p ⋙ Over.post B.inclusion).obj x)
       (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x rfl := by
-  have hy : (B.inclusion.obj (𝒳.val.p.obj x'.1).left) =
+  have hy : (B.inclusion.obj (𝒳.val.p.obj x'.val).left) =
       (B.inclusion.obj (BigFppfOver.openSubObj B S hS (𝒳.val.p.obj x) V).left) :=
-    congrArg (fun T : BigFppfOver B S hS => B.inclusion.obj T.left) x'.2
+    congrArg (fun T : BigFppfOver B S hS => B.inclusion.obj T.left) x'.property
   have hmap : B.inclusion.map (𝒳.val.p.map ρ).left = eqToHom hy ≫ V.ι := by
     rw [IsHomLift.fac' 𝒳.val.p (BigFppfOver.openSubHom B S hS (𝒳.val.p.obj x) V) ρ]
     simp [Over.comp_left, Over.eqToHom_left]
@@ -252,7 +252,7 @@ of a category fibred in groupoids over the big fppf site of `S`, lying over `g :
 theorem nonempty_objectMorphism_iso_of_isHomLift
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     {U U' : BigFppfOver B S hS} (x : 𝒳.val.p.Fiber U) (x' : 𝒳.val.p.Fiber U')
-    (g : U' ⟶ U) (ρ : x'.1 ⟶ x.1) (hρ : 𝒳.val.p.IsHomLift g ρ) :
+    (g : U' ⟶ U) (ρ : x'.val ⟶ x.val) (hρ : 𝒳.val.p.IsHomLift g ρ) :
     Nonempty (objectMorphism B S hS 𝒳 x' ≅
       schemeFibredCategoryMap B S hS g ≫ objectMorphism B S hS 𝒳 x) := by
   obtain ⟨y, rfl⟩ := x'

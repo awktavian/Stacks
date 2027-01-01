@@ -50,7 +50,7 @@ public noncomputable def quasicoherentPushforward {X Y : Scheme.{u}} (f : X ⟶ 
     Scheme.QuasicoherentModules X ⥤ Scheme.QuasicoherentModules Y :=
   ObjectProperty.lift (SheafOfModules.isQuasicoherent (R := Y.ringCatSheaf))
     ((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι ⋙ Scheme.Modules.pushforward f)
-    (fun M => have := M.2; pushforward_isQuasicoherent f M.obj)
+    (fun M => have := M.property; pushforward_isQuasicoherent f M.obj)
 
 /-- Pushforward restricted to quasi-coherent modules is additive. -/
 public instance quasicoherentPushforward_additive {X Y : Scheme.{u}} (f : X ⟶ Y)

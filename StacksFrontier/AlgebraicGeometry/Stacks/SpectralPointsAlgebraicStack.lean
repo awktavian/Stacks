@@ -33,7 +33,7 @@ spectral open subspaces and is sober (**Stacks 0DQQ**).
   point space is quasi-compact.
 * `AlgebraicGeometry.Stack.spectralSpace_points_of_isQuasiCompact_diagonal`: **Stacks 0DQN**.
 * `AlgebraicGeometry.Stack.spectralSpace_points_of_isAbsolutelyQuasiSeparated`: **Stacks 0DQP**.
-* `AlgebraicGeometry.Stack.exists_spectralSpace_cover_and_stacksSober`: **Stacks 0DQQ**.
+* `AlgebraicGeometry.Stack.exists_spectralSpace_cover_and_t0Space_and_quasiSober`: **Stacks 0DQQ**.
 
 ## Implementation notes
 
@@ -326,7 +326,7 @@ theorem spectralSpace_range_pointsMap (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (hφ.codRestrict _) ?_ Set.rangeFactorization_surjective ?_
   · intro s hs
     rw [key]
-    exact (hb s hs).preimage continuous_subtype_val
+    exact (hb s hs).preimage continuous_subtypeVal
   · intro s hso hsc
     rw [key, Set.preimage_preimage]
     exact isCompact_preimage_image_pointsMap.{u, w} B S hS V b
@@ -348,14 +348,15 @@ The covering is by the images of the affine opens of a smooth surjective chart b
 absolute diagonal is read as in Stacks 050D, as in
 `AlgebraicGeometry.Stack.spectralSpace_points_of_isQuasiCompact_diagonal`. -/
 @[stacks 0DQQ]
-theorem exists_spectralSpace_cover_and_stacksSober (𝒳 : AlgebraicStacks.{u, w} B S hS)
+theorem exists_spectralSpace_cover_and_t0Space_and_quasiSober (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (hΔ : IsQuasiCompactMorphism.{u, w} B (⊤_ Scheme.{u}) B.contains_terminal
       (relativeDiagonalAlgebraicStacks B (⊤_ Scheme.{u}) B.contains_terminal
         (structureMorphism B (⊤_ Scheme.{u}) B.contains_terminal
           (AlgebraicStacks.viewOverIntegers B S hS B.contains_terminal 𝒳)))) :
     (∃ 𝒰 : Set (Set (points B S hS 𝒳.val.val 𝒳.val.property)),
       (∀ W ∈ 𝒰, IsOpen W ∧ SpectralSpace W) ∧ ⋃₀ 𝒰 = Set.univ) ∧
-      StacksSober (points B S hS 𝒳.val.val 𝒳.val.property) := by
+      T0Space (points B S hS 𝒳.val.val 𝒳.val.property) ∧
+        QuasiSober (points B S hS 𝒳.val.val 𝒳.val.property) := by
   obtain ⟨U, a, hasm, hasurj⟩ := exists_smooth_surjective_schemeStack.{u, w} B S hS 𝒳
   have hbo : ∀ O : ((BigFppfOver.toScheme B S hS).obj U).Opens, IsOpenMap
       (AlgebraicStacks.pointsMap B S hS
@@ -380,11 +381,10 @@ theorem exists_spectralSpace_cover_and_stacksSober (𝒳 : AlgebraicStacks.{u, w
         (schemeStackMap.{u, w} B S hS (Space.openSiteObjectHom B S hS U O))) := by
       rwa [range_pointsMap_openSiteObjectHom]
     exact ⟨_, ⟨O, hO, rfl⟩, z, congrFun (AlgebraicStacks.pointsMap_comp B S hS _ a) z⟩
-  refine ⟨⟨𝒰, h𝒰, hcover⟩, stacksSober_iff_t0_and_quasiSober.mpr
-    ⟨t0Space_points_of_isDecent.{u, w} B S hS 𝒳.val 𝒳.property
-      (isDecent_of_isQuasiCompact_diagonal B S hS B.contains_terminal 𝒳 hΔ), ?_⟩⟩
-  have : ∀ W : 𝒰, QuasiSober W := fun W => (h𝒰 W.1 W.2).2.toQuasiSober
-  exact quasiSober_of_open_cover 𝒰 (fun W => (h𝒰 W.1 W.2).1) hcover
+  refine ⟨⟨𝒰, h𝒰, hcover⟩, t0Space_points_of_isDecent.{u, w} B S hS 𝒳.val 𝒳.property
+    (isDecent_of_isQuasiCompact_diagonal B S hS B.contains_terminal 𝒳 hΔ), ?_⟩
+  have : ∀ W : 𝒰, QuasiSober W := fun W => (h𝒰 W.val W.property).2.toQuasiSober
+  exact quasiSober_of_open_cover 𝒰 (fun W => (h𝒰 W.val W.property).1) hcover
 
 end AlgebraicGeometry.Stack
 

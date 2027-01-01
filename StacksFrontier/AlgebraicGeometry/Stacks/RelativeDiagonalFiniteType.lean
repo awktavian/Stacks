@@ -103,7 +103,7 @@ variable {𝒞 : Type u₁} [Category.{v₁} 𝒞] {X : Type u₃} [Category.{v�
 noncomputable def relVertHomInclusion (hq : q.IsFiberedInGroupoids)
     (hp : p.IsFiberedInGroupoids) (hY : Y ⋙ RelProdP p q F = p𝒯) (hF : F ⋙ q = p) :
     relVertHomPresheaf hq hp hY hF ⟶ VertHom.presheaf hp (h1' hY) (h2' hY) where
-  app _ := ↾fun m => m.1
+  app _ := ↾fun m => m.val
   naturality _ _ _ := rfl
 
 /-- The comparison isomorphism of `Y` as a section of `Isom_𝒴(f Y₁, f Y₂)`, i.e. the bottom
@@ -139,7 +139,7 @@ theorem isPullback_relVertHomPresheaf (hq : q.IsFiberedInGroupoids)
   rw [Types.isPullback_iff]
   refine ⟨?_, ?_, ?_⟩
   · ext m
-    exact (pushforward_eq_alphaSection_iff hY hF V.unop m.1).mpr m.2
+    exact (pushforward_eq_alphaSection_iff hY hF V.unop m.val).mpr m.property
   · rintro m n ⟨h₁, -⟩
     exact Subtype.ext h₁
   · intro x₂ x₃ hx
@@ -171,10 +171,10 @@ theorem isLocallyOfFiniteType_relVertHomPresheaf_of_isAlgebraicStack
     (h𝒳 : IsAlgebraicStack.{u, t} B S hS 𝒳.val)
     (h𝒴 : IsAlgebraicStack.{u, t} B S hS 𝒴.val)
     (U : BigFppfOver B S hS)
-    (Y : BigFppfOver B U.left.1 U.left.2 ⥤
+    (Y : BigFppfOver B U.left.obj U.left.property ⥤
       TwoFibreProductOver 𝒳.val.p 𝒳.val.p 𝒴.val.p f.hom.toFunctor f.hom.toFunctor)
     (hY : Y ⋙ RelProdP 𝒳.val.p 𝒴.val.p f.hom.toFunctor = Over.map U.hom) :
-    Space.IsLocallyOfFiniteType B U.left.1 U.left.2
+    Space.IsLocallyOfFiniteType B U.left.obj U.left.property
       (terminal.from (relVertHomPresheaf 𝒴.isFiberedInGroupoids 𝒳.isFiberedInGroupoids hY
         f.hom.w)) := by
   classical
@@ -210,9 +210,9 @@ theorem isLocallyOfFiniteType_relVertHomPresheaf_of_isAlgebraicStack
   obtain ⟨A', hA', ⟨eA'⟩⟩ :=
     (hasRepresentableDiagonal_iff_isAlgebraicSpaceIsomPresheaf B S hS 𝒴).mp hDY U _ _
   -- Transport algebraicity along an isomorphism and the full faithfulness of `uliftFunctor`.
-  have alg {P Q G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u} (c : P ≅ Q)
+  have alg {P Q G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u} (c : P ≅ Q)
       (e : G ⋙ uliftFunctor.{u, u} ≅ Q ⋙ uliftFunctor.{u, u}) :=
-    isAlgebraicSpace_of_iso B U.left.1 U.left.2
+    isAlgebraicSpace_of_iso B U.left.obj U.left.property
       (c.trans (((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso e).symm)
   have hI𝒳 := alg cmp𝒳 eA hA
   have hI𝒴 := alg cmp𝒴 eA' hA'
@@ -221,30 +221,30 @@ theorem isLocallyOfFiniteType_relVertHomPresheaf_of_isAlgebraicStack
     B S hS 𝒳 𝒴 f h𝒳 h𝒴 U Y hY
   have hR := alg (Iso.refl R) eG.symm hG
   -- The terminal presheaf is an algebraic space.
-  have hT : IsAlgebraicSpace B U.left.1 U.left.2
-      (⊤_ ((BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)) :=
-    isAlgebraicSpace_of_iso B U.left.1 U.left.2
+  have hT : IsAlgebraicSpace B U.left.obj U.left.property
+      (⊤_ ((BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)) :=
+    isAlgebraicSpace_of_iso B U.left.obj U.left.property
       (terminalIsTerminal.uniqueUpToIso
-        (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj U.left.2)))))
-      (isAlgebraicSpace_yoneda B U.left.1 U.left.2 (Over.mk (𝟙 (B.obj U.left.2))))
+        (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj U.left.property)))))
+      (isAlgebraicSpace_yoneda B U.left.obj U.left.property (Over.mk (𝟙 (B.obj U.left.property))))
   -- Stacks 04XR, transported along the comparison with the isomorphism presheaf.
-  have hlft𝒳 : Space.IsLocallyOfFiniteType B U.left.1 U.left.2 (terminal.from I𝒳) :=
-    (Space.isLocallyOfFiniteType_terminal_iff_of_iso B U.left.1 U.left.2 cmp𝒳).mpr
+  have hlft𝒳 : Space.IsLocallyOfFiniteType B U.left.obj U.left.property (terminal.from I𝒳) :=
+    (Space.isLocallyOfFiniteType_terminal_iff_of_iso B U.left.obj U.left.property cmp𝒳).mpr
       (isLocallyOfFiniteType_isomPresheaf B S hS 𝒳 h𝒳 U x₁ x₂)
   -- Stacks 0462: the pushforward of vertical morphisms is locally of finite type.
   set pm := VertHom.presheafMap hq hp (h1' hY) (h2' hY) f.hom.w
     (VertHom.comp_comp_eq f.hom.w (h1' hY)) (VertHom.comp_comp_eq f.hom.w (h2' hY))
-  have hlftpm : Space.IsLocallyOfFiniteType B U.left.1 U.left.2 pm := by
-    refine Space.isLocallyOfFiniteType_of_comp B U.left.1 U.left.2 hI𝒳 hI𝒴 hT pm
+  have hlftpm : Space.IsLocallyOfFiniteType B U.left.obj U.left.property pm := by
+    refine Space.isLocallyOfFiniteType_of_comp B U.left.obj U.left.property hI𝒳 hI𝒴 hT pm
       (terminal.from I𝒴) ?_
     rw [show pm ≫ terminal.from I𝒴 = terminal.from I𝒳 from terminal.hom_ext _ _]
     exact hlft𝒳
   -- Stacks 03XH along the base change of the square 04XT.
   have sq := isPullback_relVertHomPresheaf hq hp hY f.hom.w
-  let RS : AlgebraicSpaces B U.left.1 U.left.2 := ⟨R, hR⟩
-  let XS : AlgebraicSpaces B U.left.1 U.left.2 := ⟨I𝒳, hI𝒳⟩
-  let YS : AlgebraicSpaces B U.left.1 U.left.2 := ⟨I𝒴, hI𝒴⟩
-  let TS : AlgebraicSpaces B U.left.1 U.left.2 := ⟨⊤_ _, hT⟩
+  let RS : AlgebraicSpaces B U.left.obj U.left.property := ⟨R, hR⟩
+  let XS : AlgebraicSpaces B U.left.obj U.left.property := ⟨I𝒳, hI𝒳⟩
+  let YS : AlgebraicSpaces B U.left.obj U.left.property := ⟨I𝒴, hI𝒴⟩
+  let TS : AlgebraicSpaces B U.left.obj U.left.property := ⟨⊤_ _, hT⟩
   have sq' : IsPullback
       (ObjectProperty.homMk (relVertHomInclusion hq hp hY f.hom.w) : RS ⟶ XS)
       (ObjectProperty.homMk (terminal.from R) : RS ⟶ TS)
@@ -252,7 +252,7 @@ theorem isLocallyOfFiniteType_relVertHomPresheaf_of_isAlgebraicStack
       (ObjectProperty.homMk (alphaTerminalMap hq hY f.hom.w) : TS ⟶ YS) :=
     IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ sq.w) sq
   exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
-    (P := Space.locallyOfFiniteTypeProperty B U.left.1 U.left.2) sq' hlftpm
+    (P := Space.locallyOfFiniteTypeProperty B U.left.obj U.left.property) sq' hlftpm
 
 /-- **Stacks 04XS, part (2).** The relative diagonal of a 1-morphism `f : 𝒳 ⟶ 𝒴` of algebraic
 stacks over the big fppf site of `S` is locally of finite type: it is representable by algebraic
@@ -268,19 +268,20 @@ theorem isLocallyOfFiniteType_relativeDiagonal_of_isAlgebraicStack
     ∃ _hΔ : IsRepresentableByAlgebraicSpaces B S hS
         (relativeDiagonalBasedFunctor B S hS 𝒳.val 𝒴.val f.hom.hom),
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
           (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
         (_hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p
           = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
             (relativeDiagonalBasedFunctor B S hS 𝒳.val 𝒴.val f.hom.hom).toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsLocallyOfFiniteType B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)).hom := by
   refine ⟨isRepresentableByAlgebraicSpaces_relativeDiagonal_algebraicStacks B S hS f, ?_⟩
   intro U y hy F hF hE
   have hri : (Space.locallyOfFiniteTypeProperty B S hS).RespectsIso :=
@@ -293,14 +294,15 @@ theorem isLocallyOfFiniteType_relativeDiagonal_of_isAlgebraicStack
     ((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso e
   refine (prop_algebraicSpaceMap_iff B S hS (Space.locallyOfFiniteTypeProperty B S hS)
     U F hF).mpr ?_
-  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom
+  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S
+      U.left.property hS U.hom
     (@AlgebraicGeometry.LocallyOfFiniteType.{u}) F).mpr ?_
-  refine Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.1 U.left.2 terminalIsTerminal
-    (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj U.left.2)))) (terminal.from F)
-    (Space.toYonedaId B U.left.1 U.left.2 F) ?_
-  exact (Space.isLocallyOfFiniteType_terminal_iff_of_iso B U.left.1 U.left.2 hiso).mp
+  refine Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.obj U.left.property terminalIsTerminal
+    (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj U.left.property)))) (terminal.from F)
+    (Space.toYonedaId B U.left.obj U.left.property F) ?_
+  exact (Space.isLocallyOfFiniteType_terminal_iff_of_iso B U.left.obj U.left.property hiso).mp
     (isLocallyOfFiniteType_relVertHomPresheaf_of_isAlgebraicStack B S hS 𝒳.val 𝒴.val f.hom
-      𝒳.2 𝒴.2 U y hy)
+      𝒳.property 𝒴.property U y hy)
 
 end AlgebraicGeometry.Stack
 

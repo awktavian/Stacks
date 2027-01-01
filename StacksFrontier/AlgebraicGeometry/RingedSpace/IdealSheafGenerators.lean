@@ -162,7 +162,7 @@ lemma mem_of_germ_mem {V : Opens X} (s : X.presheaf.obj (op V))
   obtain ⟨W, hyW, u, hu, hgu⟩ := mem_stalkIdeal_iff J |>.mp (hs y hy)
   obtain ⟨Z, hyZ, iZV, iZW, hZ⟩ := X.presheaf.germ_eq y hy hyW s u hgu.symm
   refine ⟨Z, iZV, ?_, hyZ⟩
-  show X.presheaf.map iZV.op s ∈ J.obj (op Z)
+  change X.presheaf.map iZV.op s ∈ J.obj (op Z)
   rw [hZ]
   exact restrict_mem J iZW hu
 
@@ -226,7 +226,7 @@ lemma top_le_span_range_mk {R : Type*} [CommRing R] (m : Ideal R) {I : Ideal R} 
       (Submodule.Quotient.mk ⟨gg j, hmem j⟩ : I ⧸ (m • (⊤ : Submodule R I)))) := by
   intro t _
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ t
-  obtain ⟨cc, hcc⟩ := (Submodule.mem_span_range_iff_exists_fun R).mp (hI.le y.2)
+  obtain ⟨cc, hcc⟩ := (Submodule.mem_span_range_iff_exists_fun R).mp (hI.le y.property)
   rw [eq_sum_smul_of_coe_eq gg hmem y cc hcc, mk_sum_smul_eq]
   exact Submodule.sum_mem _ fun j _ ↦
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
@@ -321,7 +321,7 @@ lemma exists_unit_det_coeff_matrix {x : X} (hsupp : stalkIdeal J x ≠ ⊤) {r :
   obtain ⟨bg, hbg⟩ := exists_basis_idealCotangentFiber J hsupp gg hI hqr
   have hcoeff : ∀ i, ∃ cc : Fin r → X.presheaf.stalk x,
       ∑ j, cc j • gg j = (f i : X.presheaf.stalk x) :=
-    fun i ↦ (Submodule.mem_span_range_iff_exists_fun (X.presheaf.stalk x)).mp (hI.le (f i).2)
+    fun i ↦ (Submodule.mem_span_range_iff_exists_fun (X.presheaf.stalk x)).mp (hI.le (f i).property)
   choose c hc using hcoeff
   refine ⟨fun i j ↦ c i j, ?_, hc⟩
   have hbgtoM : bg.toMatrix b = Matrix.transpose
@@ -400,8 +400,8 @@ theorem exists_invertible_change_of_local_generators
     ∃ (hrs : r = s) (U : Opens X) (hxU : x ∈ U) (iUV : U ⟶ V)
       (fU : Fin r → J.obj (op U)) (a : Matrix (Fin r) (Fin r) (X.presheaf.obj (op U))),
       IsUnit a ∧
-        (∀ i, X.presheaf.germ U x hxU (fU i).1 = f i) ∧
-        (∀ i, (fU i).1 =
+        (∀ i, X.presheaf.germ U x hxU (fU i).val = f i) ∧
+        (∀ i, (fU i).val =
           ∑ j, a i j * X.presheaf.map iUV.op (g (Fin.cast hrs j))) := by
   have hI : stalkIdeal J x = Jid (fun j ↦ X.presheaf.germ V x hxV (g j)) := hgen x hxV
   have hrs : r = s := card_eq_of_basis_idealCotangentFiber J hsupp b _ hI (hqr x hxV)
@@ -417,7 +417,7 @@ theorem exists_invertible_change_of_local_generators
   · exact Submodule.sum_mem _ fun j _ ↦
       Submodule.smul_mem (J.obj (op U)) (a i j) (restrict_mem J iUV (hgJ j))
   · intro i
-    show X.presheaf.germ U x hxU (∑ j, a i j * X.presheaf.map iUV.op (g j))
+    change X.presheaf.germ U x hxU (∑ j, a i j * X.presheaf.map iUV.op (g j))
       = (f i : X.presheaf.stalk x)
     rw [map_sum, ← hMc i]
     refine Finset.sum_congr rfl fun j _ ↦ ?_

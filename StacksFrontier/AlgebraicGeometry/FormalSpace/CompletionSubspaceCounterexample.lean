@@ -177,7 +177,7 @@ abbrev ambSpace : AlgebraicSpaces B (Spec polyRing) hA :=
     _root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B (Spec polyRing) hA (baseObj B hA)⟩
 
 /-- The closed subspace `Z = Spec (A ⧸ I) ⊆ Spec A`. -/
-abbrev subSpace : Subfunctor (ambSpace B hA).1 :=
+abbrev subSpace : Subfunctor (ambSpace B hA).obj :=
   Subfunctor.range (yoneda.map (subIncl B hA))
 
 /-- `Z` is a closed subspace of `Spec A`. -/
@@ -236,7 +236,7 @@ theorem exists_factor_subIncl
 the closed subspace, because every field-valued point of `Spec R` factors through
 `Spec (A ⧸ I)`. -/
 theorem hasImageIn_testHom :
-    HasImageIn B (Spec polyRing) hA (ambSpace B hA).1
+    HasImageIn B (Spec polyRing) hA (ambSpace B hA).obj
       (subspacePoints B (Spec polyRing) hA (subSpace B hA))
       (testObj B hA) (testHom B hA) := by
   intro p
@@ -263,7 +263,7 @@ private theorem appTop_specMap_varSection {S : CommRingCat.{0}} (f : polyRing �
 theorem appTop_mkVar_varSection (m : ℕ) :
     (Spec.map mkVar).appTop.hom (varSection m) = 0 := by
   rw [appTop_specMap_varSection]
-  show (Scheme.ΓSpecIso quotVar).inv.hom
+  change (Scheme.ΓSpecIso quotVar).inv.hom
     (Ideal.Quotient.mk varIdeal (MvPolynomial.X m : MvPolynomial ℕ ℤ)) = 0
   rw [Ideal.Quotient.eq_zero_iff_mem.2 (X_mem_varIdeal m), map_zero]
 
@@ -295,38 +295,38 @@ theorem pow_appTop_varSection_eq_zero
     rw [CategoryTheory.Functor.map_id]
     exact inferInstance
   set W : SmallEtale B (Spec polyRing) hA
-      ((schemeSpaceFunctor B (Spec polyRing) hA).obj V).1 :=
+      ((schemeSpaceFunctor B (Spec polyRing) hA).obj V).obj :=
     ⟨CostructuredArrow.mk (𝟙 (yoneda.obj V)), hEt⟩ with hW
   -- the closed immersion presenting the inverse image of `Z` over the chart
-  have hsq := hG.1.2.rep.isPullback W.1.hom
+  have hsq := hG.1.2.rep.isPullback W.obj.hom
   have key := congrArg yonedaEquiv hsq.w
   rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map] at key
   -- the projection is a section of the inverse image of `Z`, so of `Z` after composing with `w`
-  have hmem : (hG.1.2.rep.snd W.1.hom) ≫ w ∈
-      (subSpace B hA).obj (op (hG.1.2.rep.pullback W.1.hom)) := by
+  have hmem : (hG.1.2.rep.snd W.obj.hom) ≫ w ∈
+      (subSpace B hA).obj (op (hG.1.2.rep.pullback W.obj.hom)) := by
     obtain ⟨y, hy⟩ : ∃ y : ((subSpace B hA).preimage (yoneda.map w)).toFunctor.obj
-        (op (hG.1.2.rep.pullback W.1.hom)),
-        yonedaEquiv (hG.1.2.rep.fst W.1.hom) = y := ⟨_, rfl⟩
+        (op (hG.1.2.rep.pullback W.obj.hom)),
+        yonedaEquiv (hG.1.2.rep.fst W.obj.hom) = y := ⟨_, rfl⟩
     rw [hy] at key
     obtain ⟨y₀, hy₀⟩ := y
-    have key' : y₀ = hG.1.2.rep.snd W.1.hom := key
+    have key' : y₀ = hG.1.2.rep.snd W.obj.hom := key
     rw [key'] at hy₀
     exact hy₀
   obtain ⟨l, hl⟩ := hmem
   -- the variables vanish on the closed immersion
-  have hcompmaps : (toSch B hA).map (hG.1.2.rep.snd W.1.hom) ≫ (toSch B hA).map w
+  have hcompmaps : (toSch B hA).map (hG.1.2.rep.snd W.obj.hom) ≫ (toSch B hA).map w
       = (toSch B hA).map l ≫ Spec.map mkVar := by
-    rw [← Functor.map_comp, show (hG.1.2.rep.snd W.1.hom) ≫ w = l ≫ subIncl B hA from hl.symm,
+    rw [← Functor.map_comp, show (hG.1.2.rep.snd W.obj.hom) ≫ w = l ≫ subIncl B hA from hl.symm,
       Functor.map_comp]
     rfl
-  have hfinal : ((toSch B hA).map (hG.1.2.rep.snd W.1.hom)).appTop.hom
+  have hfinal : ((toSch B hA).map (hG.1.2.rep.snd W.obj.hom)).appTop.hom
       (((toSch B hA).map w).appTop.hom (varSection m)) = 0 := by
-    have h1 : ((toSch B hA).map (hG.1.2.rep.snd W.1.hom) ≫
+    have h1 : ((toSch B hA).map (hG.1.2.rep.snd W.obj.hom) ≫
         (toSch B hA).map w).appTop.hom (varSection m) =
-          ((toSch B hA).map (hG.1.2.rep.snd W.1.hom)).appTop.hom
+          ((toSch B hA).map (hG.1.2.rep.snd W.obj.hom)).appTop.hom
             (((toSch B hA).map w).appTop.hom (varSection m)) := rfl
     rw [← h1, hcompmaps]
-    show ((toSch B hA).map l).appTop.hom ((Spec.map mkVar).appTop.hom (varSection m)) = 0
+    change ((toSch B hA).map l).appTop.hom ((Spec.map mkVar).appTop.hom (varSection m)) = 0
     rw [appTop_mkVar_varSection, map_zero]
   -- conclude from the vanishing of the power of the defining ideal
   have hpow := hid W
@@ -334,7 +334,7 @@ theorem pow_appTop_varSection_eq_zero
     ((schemeSpaceFunctor B (Spec polyRing) hA).obj V) ⟨_, hG.1⟩ W] at hpow
   have hmemker : ((toSch B hA).map w).appTop.hom (varSection m) ∈
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B (Spec polyRing) hA).map
-        (hG.1.2.rep.snd W.1.hom)).op).hom :=
+        (hG.1.2.rep.snd W.obj.hom)).op).hom :=
     RingHom.mem_ker.2 hfinal
   exact Ideal.mem_bot.1 (le_of_eq hpow (Ideal.pow_mem_pow hmemker (n + 1)))
 
@@ -349,7 +349,7 @@ of sections of `Spec A` supported on `|Z|`. Its sheafification is the comparison
 abbrev inclHom :
     (completionSubspaceSubfunctor B (Spec polyRing) hA (ambSpace B hA)
         (subSpace B hA)).toFunctor ⟶
-      (completionSubfunctor B (Spec polyRing) hA (ambSpace B hA).1
+      (completionSubfunctor B (Spec polyRing) hA (ambSpace B hA).obj
         (subspacePoints B (Spec polyRing) hA (subSpace B hA))).toFunctor :=
   Subfunctor.homOfLe (completionSubspaceSubfunctor_le_completionSubfunctor
     B (Spec polyRing) hA (ambSpace B hA) (subSpace B hA))
@@ -406,7 +406,7 @@ theorem exists_order_cover
   classical
   have hbase : Sieve.overEquiv (testObj B hA) (Presheaf.imageSieve (inclHom B hA)
       (⟨ULift.up (testHom B hA), hasImageIn_testHom B hA⟩ :
-        (completionSubfunctor B (Spec polyRing) hA (ambSpace B hA).1
+        (completionSubfunctor B (Spec polyRing) hA (ambSpace B hA).obj
           (subspacePoints B (Spec polyRing) hA (subSpace B hA))).toFunctor.obj
             (op (testObj B hA)))) ∈
       B.topology ((BigFppfOver.forget B (Spec polyRing) hA).obj (testObj B hA)) :=
@@ -420,12 +420,12 @@ theorem exists_order_cover
       ((subSpace B hA).preimage (yoneda.map (coverHom B hA Q i ≫ testHom B hA))) := by
     intro i
     obtain ⟨t, ht⟩ := (Sieve.overEquiv_iff _ (Q.f i)).1 (hQle _ _ ⟨i⟩)
-    have ht2 : t.1.down = coverHom B hA Q i ≫ testHom B hA :=
-      congrArg (fun y => ULift.down y.1) ht
-    obtain ⟨nn, hnn⟩ := t.2
+    have ht2 : t.val.down = coverHom B hA Q i ≫ testHom B hA :=
+      congrArg (fun y => ULift.down y.val) ht
+    obtain ⟨nn, hnn⟩ := t.property
     refine ⟨nn, ?_⟩
     rw [ht2, show (yonedaEquiv.symm (coverHom B hA Q i ≫ testHom B hA) :
-        yoneda.obj (coverObj B hA Q i) ⟶ (ambSpace B hA).1) =
+        yoneda.obj (coverObj B hA Q i) ⟶ (ambSpace B hA).obj) =
           yoneda.map (coverHom B hA Q i ≫ testHom B hA) from
       yonedaEquiv.symm_apply_eq.2 (yonedaEquiv_yoneda_map _).symm] at hnn
     exact hnn
@@ -473,7 +473,7 @@ theorem exists_pow_appTop_mkPow_eq_zero
   rw [map_zero]
   funext i
   rw [Pi.algebraMap_apply]
-  show ((toSch B hA).map (coverHom B hA Q i)).appTop.hom
+  change ((toSch B hA).map (coverHom B hA Q i)).appTop.hom
     ((Spec.map mkPow).appTop.hom (varSection m) ^ (Finset.univ.sup n + 1)) = _
   rw [map_pow, hvan i]
   rfl
@@ -513,7 +513,7 @@ exponents and detects vanishing faithfully. -/
 @[stacks 0H8N "the comparison is not an isomorphism in general"]
 theorem not_isIso_completionSubspaceComparison :
     ∃ (B : BigFppfSite.{0}) (S : Scheme.{0}) (hS : B.Contains S)
-      (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1),
+      (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj),
       IsClosedSubspace B S hS Z ∧
         ¬ IsIso (completionSubspaceComparison B S hS X Z) := by
   obtain ⟨B, hA⟩ := BigFppfSite.exists_contains (Spec Counterexample0H8N.polyRing)

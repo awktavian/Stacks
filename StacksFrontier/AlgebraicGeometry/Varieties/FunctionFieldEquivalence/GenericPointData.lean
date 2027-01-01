@@ -41,8 +41,8 @@ noncomputable def oneIrreducibleComponentEquiv (X : Scheme.{u})
   · simp [irreducibleComponents_eq_singleton]
   · exact fun a b _ ↦ Subsingleton.elim a b
   · intro Z
-    have hZ : Z.1 = Set.univ := by
-      simpa [irreducibleComponents_eq_singleton] using Z.2
+    have hZ : Z.val = Set.univ := by
+      simpa [irreducibleComponents_eq_singleton] using Z.property
     exact ⟨0, Subtype.ext hZ.symm⟩
 
 /-- The generic-point context of a pair of varieties over `k`: the source has the single
@@ -66,10 +66,6 @@ morphisms in the sense of `AlgebraicGeometry.GenericPointMapContext.RationalMaps
 noncomputable def rationalMapOverData {k : Type u} [Field k]
     (X Y : Variety k) (f : X.Hom Y) :
     (varietyGenericPointMapContext X Y).RationalMapsOver := by
-  let C := varietyGenericPointMapContext X Y
-  letI : X.toScheme.Over C.S := ⟨C.toBaseSource⟩
-  letI : Y.toScheme.Over C.S := ⟨C.toBaseTarget⟩
-  letI : f.toRationalMap.IsOver C.S := f.isOver
   exact ⟨f.toRationalMap, Scheme.RationalMap.isOver_iff.mp f.isOver⟩
 
 /-- The generic-point datum of a morphism of varieties over `k`: the image of the generic point
@@ -90,17 +86,14 @@ lemma rationalMapGenericData_point {k : Type u} [Field k]
     (rationalMapGenericData X Y f).point = genericPoint Y.toScheme := by
   let C := varietyGenericPointMapContext X Y
   let q := rationalMapOverData X Y f
-  let : X.toScheme.Over C.S := ⟨C.toBaseSource⟩
-  let : Y.toScheme.Over C.S := ⟨C.toBaseTarget⟩
-  let : f.toRationalMap.IsOver C.S := f.isOver
   let : f.toRationalMap.IsDominant := f.isDominant
   let : LocallyOfFinitePresentation Y.structureMap :=
     varietyStructureMap_locallyOfFinitePresentation Y
-  let g := Classical.choose (f.toRationalMap.exists_partialMap_over C.S)
-  have hg := Classical.choose_spec (f.toRationalMap.exists_partialMap_over C.S)
+  let g := Classical.choose (f.toRationalMap.exists_partialMap_over X.structureMap Y.structureMap)
+  have hg := Classical.choose_spec
+    (f.toRationalMap.exists_partialMap_over X.structureMap Y.structureMap)
   have hrep : g.toRationalMap = f.toRationalMap := hg.2
-  have hbase : g.hom ≫ Y.structureMap = g.domain.ι ≫ X.structureMap :=
-    (Scheme.PartialMap.isOver_iff).mp hg.1
+  have hbase : g.hom ≫ Y.structureMap = g.domain.ι ≫ X.structureMap := hg.1.over
   have hmem : genericPoint X.toScheme ∈ g.domain :=
     genericPoint_mem_of_dense g.domain g.dense_domain
   let : Nonempty g.domain := ⟨⟨genericPoint X.toScheme, hmem⟩⟩
@@ -113,7 +106,7 @@ lemma rationalMapGenericData_point {k : Type u} [Field k]
     C.genericPointMapForRationalMaps.map_point q g hrep hbase (fun _ ↦ hmem) i
   have hopen : (⟨genericPoint X.toScheme, hmem⟩ : g.domain) = genericPoint g.domain :=
     Subtype.ext (genericPoint_eq_of_isOpenImmersion g.domain.ι).symm
-  show (C.genericPointMapForRationalMaps q i).point = genericPoint Y.toScheme
+  change (C.genericPointMapForRationalMaps q i).point = genericPoint Y.toScheme
   rw [hpoint, hopen]
   exact map_genericPoint_of_isDominant g.hom
 
@@ -142,7 +135,7 @@ lemma rationalMapGenericData_id_stalkMap {k : Type u} [Field k]
   let p : X.toScheme.PartialMap X.toScheme := Scheme.PartialMap.id X.toScheme
   have hrepr : p.toRationalMap = (𝟙 X : X.Hom X).toRationalMap := rfl
   have hover : p.hom ≫ X.structureMap = p.domain.ι ≫ X.structureMap :=
-    (Scheme.PartialMap.isOver_iff).mp (inferInstance : p.IsOver (Spec (.of k)))
+    (Scheme.Hom.isOver_toPartialMap (Category.id_comp X.structureMap)).over
   have hmem : genericPoint X.toScheme ∈ p.domain := by
     simp [p, Scheme.PartialMap.id]
   have htop : p.hom.stalkMap ⟨genericPoint X.toScheme, hmem⟩ =

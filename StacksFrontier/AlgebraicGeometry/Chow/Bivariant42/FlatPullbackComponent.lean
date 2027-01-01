@@ -93,17 +93,17 @@ theorem closure_range_eq_closure_generic_image {X Y : Type u}
 image of the generic point is the kernel of the closed immersion. -/
 private theorem vanishingIdeal_closure_image_generic_eq_ker {Y Z : Scheme.{u}}
     (i : Z ⟶ Y) [IsClosedImmersion i] [IsIntegral Z] (ξ : genericPoints Z) :
-    Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({i ξ.1} : Set Y)) = i.ker := by
-  have hξeq : ξ.1 = genericPoint Z := by
-    simpa [genericPoints_eq_singleton] using ξ.2
-  have hξ : closure ({ξ.1} : Set Z) = Set.univ := by
+    Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({i ξ.val} : Set Y)) = i.ker := by
+  have hξeq : ξ.val = genericPoint Z := by
+    simpa [genericPoints_eq_singleton] using ξ.property
+  have hξ : closure ({ξ.val} : Set Z) = Set.univ := by
     rw [hξeq]
     exact genericPoint_spec Z
-  have hset : (Closeds.closure ({i ξ.1} : Set Y) : Set Y) = (i.ker).support := by
+  have hset : (Closeds.closure ({i ξ.val} : Set Y) : Set Y) = (i.ker).support := by
     rw [Scheme.Hom.support_ker]
-    exact closure_range_eq_closure_generic_image i i.continuous ξ.1 hξ
+    exact closure_range_eq_closure_generic_image i i.continuous ξ.val hξ
   calc
-    Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({i ξ.1} : Set Y)) =
+    Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({i ξ.val} : Set Y)) =
         Scheme.IdealSheafData.vanishingIdeal (i.ker).support := by
           congr 1
           exact SetLike.coe_injective hset
@@ -114,12 +114,12 @@ private theorem vanishingIdeal_closure_image_generic_eq_ker {Y Z : Scheme.{u}}
 noncomputable def genericPointsIso {A B : Scheme.{u}} (e : A ≅ B) :
     genericPoints A ≃ genericPoints B := by
   let h : A ≃ₜ B := TopCat.homeoOfIso (Scheme.forgetToTop.mapIso e)
-  refine ⟨fun x => ⟨e.hom x.1, ?_⟩, fun y => ⟨e.inv y.1, ?_⟩, ?_, ?_⟩
-  · change closure ({e.hom x.1} : Set B) ∈ irreducibleComponents B
-    have hx : h x.1 = e.hom x.1 := rfl
+  refine ⟨fun x => ⟨e.hom x.val, ?_⟩, fun y => ⟨e.inv y.val, ?_⟩, ?_, ?_⟩
+  · change closure ({e.hom x.val} : Set B) ∈ irreducibleComponents B
+    have hx : h x.val = e.hom x.val := rfl
     rw [← hx, ← Set.image_singleton, ← h.image_closure]
     let W := genericPoints.component x
-    have hW : Maximal IsIrreducible (W : Set A) := W.2
+    have hW : Maximal IsIrreducible (W : Set A) := W.property
     have hW' : Maximal IsIrreducible (h '' (W : Set A)) := by
       rw [maximal_iff]
       refine ⟨?_, ?_⟩
@@ -136,11 +136,11 @@ noncomputable def genericPointsIso {A B : Scheme.{u}} (e : A ≅ B) :
           h '' (W : Set A) = h '' (h.symm '' T) := congrArg (fun s => h '' s) heq
           _ = T := by ext z; simp
     exact hW'
-  · change closure ({e.inv y.1} : Set A) ∈ irreducibleComponents A
-    have hy : h.symm y.1 = e.inv y.1 := rfl
+  · change closure ({e.inv y.val} : Set A) ∈ irreducibleComponents A
+    have hy : h.symm y.val = e.inv y.val := rfl
     rw [← hy, ← Set.image_singleton, ← h.symm.image_closure]
     let W := genericPoints.component y
-    have hW : Maximal IsIrreducible (W : Set B) := W.2
+    have hW : Maximal IsIrreducible (W : Set B) := W.property
     have hW' : Maximal IsIrreducible (h.symm '' (W : Set B)) := by
       rw [maximal_iff]
       refine ⟨?_, ?_⟩
@@ -165,14 +165,14 @@ theorem componentMultiplicity_eq_of_iso {X A B : Scheme.{u}}
     componentMultiplicity (e.hom ≫ j) ξ =
       componentMultiplicity j (genericPointsIso e ξ) := by
   classical
-  let η : genericPoints B := ⟨e.hom ξ.1, (genericPointsIso e ξ).2⟩
-  let eStalk := (asIso (e.hom.stalkMap ξ.1)).commRingCatIsoToRingEquiv
-  let R : Type u := X.presheaf.stalk ((e.hom ≫ j) ξ.1)
-  let S : Type u := X.presheaf.stalk (j (e.hom ξ.1))
-  let M : Type u := A.presheaf.stalk ξ.1
-  let N : Type u := B.presheaf.stalk (e.hom ξ.1)
-  let ρM : R →+* M := ((e.hom ≫ j).stalkMap ξ.1).hom
-  let ρNj : S →+* N := (j.stalkMap (e.hom ξ.1)).hom
+  let η : genericPoints B := ⟨e.hom ξ.val, (genericPointsIso e ξ).property⟩
+  let eStalk := (asIso (e.hom.stalkMap ξ.val)).commRingCatIsoToRingEquiv
+  let R : Type u := X.presheaf.stalk ((e.hom ≫ j) ξ.val)
+  let S : Type u := X.presheaf.stalk (j (e.hom ξ.val))
+  let M : Type u := A.presheaf.stalk ξ.val
+  let N : Type u := B.presheaf.stalk (e.hom ξ.val)
+  let ρM : R →+* M := ((e.hom ≫ j).stalkMap ξ.val).hom
+  let ρNj : S →+* N := (j.stalkMap (e.hom ξ.val)).hom
   let eBase : R ≃+* S := RingEquiv.refl R
   let ρN : R →+* N := ρNj.comp eBase.toRingHom
   let _ : Algebra R S := eBase.toRingHom.toAlgebra
@@ -181,7 +181,7 @@ theorem componentMultiplicity_eq_of_iso {X A B : Scheme.{u}}
   let _ : IsScalarTower R S N := by
     constructor
     intro a b n
-    show ρNj (eBase.toRingHom a * b) * n =
+    change ρNj (eBase.toRingHom a * b) * n =
       ρNj (eBase.toRingHom a) * (ρNj b * n)
     rw [map_mul]
     simp [mul_assoc]
@@ -198,15 +198,15 @@ theorem componentMultiplicity_eq_of_iso {X A B : Scheme.{u}}
       map_add' := eStalk.symm.map_add
       map_smul' := by
         intro r n
-        show eStalk.symm (ρM r * n) = ρN r * eStalk.symm n
+        change eStalk.symm (ρM r * n) = ρN r * eStalk.symm n
         rw [hmap r]
-        show eStalk.symm (eStalk.toRingHom (ρN r) * n) =
+        change eStalk.symm (eStalk.toRingHom (ρN r) * n) =
           ρN r * eStalk.symm n
         simp }
   have hlen : Module.length R M = Module.length R N := eM.length_eq
   have hlenBase : Module.length R N = Module.length S N :=
     Module.length_eq_of_surjective (S := R) (R := S) (M := N) eBase.surjective
-  show componentMultiplicity (e.hom ≫ j) ξ = componentMultiplicity j η
+  change componentMultiplicity (e.hom ≫ j) ξ = componentMultiplicity j η
   unfold componentMultiplicity
   dsimp only [η]
   simpa [R, S, M, N, ρM, ρNj, eBase, ρN] using
@@ -224,15 +224,15 @@ theorem closedSubschemeCycleCoeff_eq_of_iso
   classical
   unfold closedSubschemeCycleCoeff
   by_cases hA : ∃ ξ : genericPoints A,
-      jA ξ.1 = x ∧ relativeDimension C.dimensionFunction sX x = k
+      jA ξ.val = x ∧ relativeDimension C.dimensionFunction sX x = k
   · let ξA : genericPoints A := Classical.choose hA
     have hspecA := Classical.choose_spec hA
     let ξB : genericPoints B := genericPointsIso e ξA
-    have heval : jB (e.hom ξA.1) = jA ξA.1 := by
-      simpa only [Scheme.Hom.comp_apply] using congrArg (fun q : A ⟶ X => q ξA.1) hcomp
-    have hpt : jB ξB.1 = x := heval.trans hspecA.1
+    have heval : jB (e.hom ξA.val) = jA ξA.val := by
+      simpa only [Scheme.Hom.comp_apply] using congrArg (fun q : A ⟶ X => q ξA.val) hcomp
+    have hpt : jB ξB.val = x := heval.trans hspecA.1
     have hB : ∃ ξ : genericPoints B,
-        jB ξ.1 = x ∧ relativeDimension C.dimensionFunction sX x = k :=
+        jB ξ.val = x ∧ relativeDimension C.dimensionFunction sX x = k :=
       ⟨ξB, hpt, hspecA.2⟩
     have hchooseA : Classical.choose hA = ξA := rfl
     have hchooseB : Classical.choose hB = ξB :=
@@ -240,14 +240,14 @@ theorem closedSubschemeCycleCoeff_eq_of_iso
     rw [dite_eq_left hA, dite_eq_left hB, hchooseA, hchooseB]
     simpa [ξB, ← hcomp] using componentMultiplicity_eq_of_iso jB e ξA
   · have hB : ¬ ∃ ξ : genericPoints B,
-        jB ξ.1 = x ∧ relativeDimension C.dimensionFunction sX x = k := by
+        jB ξ.val = x ∧ relativeDimension C.dimensionFunction sX x = k := by
       rintro ⟨ξB, hξB, hdim⟩
-      have hmap : e.hom (e.inv ξB.1) = ξB.1 :=
-        congrArg (fun q : B ⟶ B => q ξB.1) e.inv_hom_id
-      have heval : jB (e.hom (e.inv ξB.1)) = jA (e.inv ξB.1) := by
+      have hmap : e.hom (e.inv ξB.val) = ξB.val :=
+        congrArg (fun q : B ⟶ B => q ξB.val) e.inv_hom_id
+      have heval : jB (e.hom (e.inv ξB.val)) = jA (e.inv ξB.val) := by
         simpa only [Scheme.Hom.comp_apply] using
-          congrArg (fun q : A ⟶ X => q (e.inv ξB.1)) hcomp
-      exact hA ⟨⟨e.inv ξB.1, (genericPointsIso e.symm ξB).2⟩,
+          congrArg (fun q : A ⟶ X => q (e.inv ξB.val)) hcomp
+      exact hA ⟨⟨e.inv ξB.val, (genericPointsIso e.symm ξB).property⟩,
         heval.symm.trans (by rwa [hmap]), hdim⟩
     rw [dite_eq_right hA, dite_eq_right hB]
 
@@ -269,7 +269,7 @@ private lemma flat_generalizingMap {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f] :
     GeneralizingMap f := by
   have := HasRingHomProperty.of_isZariskiLocalAtSource_of_isZariskiLocalAtTarget.{u}
     (topologically GeneralizingMap)
-  show topologically GeneralizingMap f
+  change topologically GeneralizingMap f
   rw [HasRingHomProperty.iff_appLE (P := topologically GeneralizingMap)]
   intro U V e
   algebraize [(f.appLE U V e).hom]
@@ -284,18 +284,20 @@ private lemma snd_genericPoint_pullback_eq
     (f : X ⟶ Y) [LocallyOfFiniteType f] [Flat f]
     (i : Z ⟶ Y) [IrreducibleSpace Z]
     (ξ : genericPoints (pullback f i : Scheme.{u})) :
-    (pullback.snd f i) ξ.1 = genericPoint Z := by
+    (pullback.snd f i) ξ.val = genericPoint Z := by
   let P := pullback f i
   let p : P ⟶ Z := pullback.snd f i
   let W := genericPoints.component ξ
-  have hξ : ξ.1 = W.2.1.genericPoint := (genericPoints.isGenericPoint ξ).eq
-    (W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents (W : Set P) W.2))
+  have hξ : ξ.val = W.property.1.genericPoint := (genericPoints.isGenericPoint ξ).eq
+    (W.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents (W : Set P) W.property))
   have : Flat p :=
     (Flat.isStableUnderBaseChange).of_isPullback
       (IsPullback.of_hasPullback f i) inferInstance
   obtain ⟨V, hV⟩ := component_genericPoint_maps_to_component_genericPoint p W
   have hVU : (V : Set Z) = Set.univ :=
-    Set.eq_univ_of_univ_subset (V.2.2 (IrreducibleSpace.isIrreducible_univ Z) (Set.subset_univ _))
+    Set.eq_univ_of_univ_subset
+        (V.property.2 (IrreducibleSpace.isIrreducible_univ Z) (Set.subset_univ _))
   have hη : IsGenericPoint (genericPoints.ofComponent V : Z) (Set.univ : Set Z) := by
     simpa only [hVU] using (genericPoints.isGenericPoint_ofComponent V)
   rw [hξ, hV]
@@ -309,7 +311,7 @@ theorem cycleAssociatedToClosedSubscheme_isIntegral_apply_genericPoint (C : Chow
     {Y Z : Scheme.{u}} (sY : Y ⟶ C.S) [LocallyOfFiniteType sY]
     (i : Z ⟶ Y) [IsClosedImmersion i] [IsIntegral Z] (k : ℤ)
     (hdim : relativeDimension C.dimensionFunction sY (i (genericPoint Z)) = k) :
-    (cycleAssociatedToClosedSubscheme C sY i k).1 (i (genericPoint Z)) = 1 := by
+    (cycleAssociatedToClosedSubscheme C sY i k).val (i (genericPoint Z)) = 1 := by
   let η : genericPoints Z := ⟨genericPoint Z, by simp [genericPoints_eq_singleton]⟩
   rw [cycleAssociatedToClosedSubscheme_apply C sY i k η hdim,
     componentMultiplicity_eq_one_of_reduced i η]
@@ -320,10 +322,10 @@ theorem cycleAssociatedToClosedSubscheme_isIntegral_apply_of_ne (C : ChowSituati
     {Y Z : Scheme.{u}} (sY : Y ⟶ C.S) [LocallyOfFiniteType sY]
     (i : Z ⟶ Y) [IsClosedImmersion i] [IsIntegral Z] (k : ℤ) {y : Y}
     (hy : y ≠ i (genericPoint Z)) :
-    (cycleAssociatedToClosedSubscheme C sY i k).1 y = 0 := by
+    (cycleAssociatedToClosedSubscheme C sY i k).val y = 0 := by
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero C sY i k y ?_
   rintro ⟨ξ, hξ, _⟩
-  have hξη : ξ.1 = genericPoint Z := by simpa [genericPoints_eq_singleton] using ξ.2
+  have hξη : ξ.val = genericPoint Z := by simpa [genericPoints_eq_singleton] using ξ.property
   exact hy (by simpa [hξη] using hξ.symm)
 
 /-- Over the generic point of an integral closed subscheme `i : Z ⟶ X`, the scheme-theoretic
@@ -374,7 +376,7 @@ theorem closedSubschemeCycleCoeff_pullbackFst_eq_zero (C : ChowSituation.{u})
   apply hx
   rw [← snd_genericPoint_pullback_eq f i ξ]
   simpa only [Scheme.Hom.comp_apply] using
-    congrArg (fun q : (pullback f i : Scheme) ⟶ X => q ξ.1) pullback.condition
+    congrArg (fun q : (pullback f i : Scheme) ⟶ X => q ξ.val) pullback.condition
 
 end Stacks.Chow
 

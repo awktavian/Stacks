@@ -57,7 +57,7 @@ public theorem isIso_restrict_tilde_map_of_isIPowerTorsion_ker {R : CommRingCat.
         rw [mul_smul]
         exact congrArg Subtype.val this
       have hmem : a ^ n * (t : R) ∈ x.asIdeal.primeCompl :=
-        x.asIdeal.primeCompl.mul_mem (x.asIdeal.primeCompl.pow_mem hap n) t.2
+        x.asIdeal.primeCompl.mul_mem (x.asIdeal.primeCompl.pow_mem hap n) t.property
       rw [Submodule.mem_bot]
       exact (IsLocalizedModule.mk'_eq_zero' _ _).2 ⟨⟨_, hmem⟩, hzero⟩
     have hsurj' : Function.Surjective (IsLocalizedModule.map x.asIdeal.primeCompl

@@ -126,8 +126,6 @@ namespace Stacks.AlgebraicGeometry.ProjShiftedSections
 universe u v w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- Translation of `ℤ` by the natural numbers, as an additive action. Mathlib has no such
 instance: the `VAdd ℕ ℤ` of `Stacks.GradedLocalization` is a scoped choice of grading action, and
@@ -182,10 +180,10 @@ public structure GlobalSectionsModuleMap where
   /-- On a homogeneous element of degree `n` the map is the canonical global section of
   `M(n)~`, placed in the degree-`n` summand. -/
   map_homogeneous : letI := moduleInst
-    ∀ (n : ℤ) (m : 𝒨 n), hom m.1 =
+    ∀ (n : ℤ) (m : 𝒨 n), hom m.val =
       DirectSum.of _ n
         (degreeZeroToGlobalSections 𝒮 (shiftedGrading 𝒨 n)
-          ⟨m.1, by simpa only [shiftedGrading, zero_add] using m.2⟩)
+          ⟨m.val, by simpa only [shiftedGrading, zero_add] using m.property⟩)
   /-- A homogeneous scalar of degree `i` acts on the degree-`n` summand by multiplication in
   every localized module fiber, landing in the degree-`i + n` summand. -/
   smul_homogeneous : letI := moduleInst
@@ -193,8 +191,8 @@ public structure GlobalSectionsModuleMap where
       (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))),
       ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 ((i : ℤ) + n)) ⊤).toFun
         (DirectSum.component ℤ ℤ _ ((i : ℤ) + n) ((a : S) •
-          (DirectSum.of _ n s : shiftedModuleGlobalSections 𝒮 𝒨)))).1 x =
-        (a : S) • ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤).toFun s).1 x
+          (DirectSum.of _ n s : shiftedModuleGlobalSections 𝒮 𝒨)))).val x =
+        (a : S) • ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤).toFun s).val x
 
 /-- Transporting an element of a graded piece along an equality of degrees does not change the
 underlying element of the ambient module. -/
@@ -219,7 +217,7 @@ private noncomputable def homogeneousScalarSheafMap (i : ℕ) (n : ℤ) (a : �
     (shiftedGrading 𝒨 ((i : ℤ) + n)) φ (by
       intro k m hm
       have h := SetLike.GradedSMul.smul_mem (A := 𝒮)
-        (B := shiftedGrading 𝒨 n) a.2 hm
+        (B := shiftedGrading 𝒨 n) a.property hm
       change (a : S) • m ∈ 𝒨 (((i : ℤ) + k) + n) at h
       change (a : S) • m ∈ 𝒨 (k + ((i : ℤ) + n))
       convert h using 1
@@ -235,11 +233,11 @@ public noncomputable def homogeneousScalarGlobalSections (i : ℕ) (n : ℤ)
   let e₁ := associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤
   let e₂ := associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 ((i : ℤ) + n)) ⊤
   intro s
-  refine e₂.symm.toFun ⟨fun x => (a : S) • (e₁.toFun s).1 x, ?_⟩
+  refine e₂.symm.toFun ⟨fun x => (a : S) • (e₁.toFun s).val x, ?_⟩
   intro x
-  obtain ⟨U, hxU, iU, k, m, d, hm, hd, hden, hrep⟩ := (e₁.toFun s).2 x
+  obtain ⟨U, hxU, iU, k, m, d, hm, hd, hden, hrep⟩ := (e₁.toFun s).property x
   have hsm := SetLike.GradedSMul.smul_mem (A := 𝒮)
-    (B := shiftedGrading 𝒨 n) a.2 hm
+    (B := shiftedGrading 𝒨 n) a.property hm
   change (a : S) • m ∈ 𝒨 (((i : ℤ) + (k : ℤ)) + n) at hsm
   refine ⟨U, hxU, iU, k, (a : S) • m, d, ?_, hd, hden, ?_⟩
   · have hidx : ((i : ℤ) + (k : ℤ)) + n =
@@ -247,15 +245,15 @@ public noncomputable def homogeneousScalarGlobalSections (i : ℕ) (n : ℤ)
     rw [hidx] at hsm
     exact hsm
   · intro y
-    change (a : S) • (e₁.toFun s).1 (iU y) = _
+    change (a : S) • (e₁.toFun s).val (iU y) = _
     have hy := hrep y
-    change (e₁.toFun s).1 (iU y) = _ at hy
+    change (e₁.toFun s).val (iU y) = _ at hy
     rw [hy]
-    have hypt : (iU y).1 = y.1 := rfl
+    have hypt : (iU y).val = y.val := rfl
     change (a : S) • LocalizedModule.mk m
         (⟨d, by simpa [hypt] using hden y⟩ :
-          (iU y).1.asHomogeneousIdeal.toIdeal.primeCompl) = _
-    rw [← algebraMap_smul (Localization (iU y).1.asHomogeneousIdeal.toIdeal.primeCompl)]
+          (iU y).val.asHomogeneousIdeal.toIdeal.primeCompl) = _
+    rw [← algebraMap_smul (Localization (iU y).val.asHomogeneousIdeal.toIdeal.primeCompl)]
     rw [← Localization.mk_algebraMap (A := S) (a : S)]
     rw [LocalizedModule.mk_smul_mk]
     simp
@@ -263,8 +261,8 @@ public noncomputable def homogeneousScalarGlobalSections (i : ℕ) (n : ℤ)
 /-- Two shifted global sections are equal when their values in every module fiber agree. -/
 private theorem shifted_sections_ext (𝒨 : ℤ → τ) [SetLike.GradedSMul 𝒮 𝒨]
     {k : ℤ} {s t : shiftedSectionsComponent 𝒮 𝒨 k}
-    (h : ∀ x, ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun s).1 x =
-      ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun t).1 x) :
+    (h : ∀ x, ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun s).val x =
+      ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun t).val x) :
     s = t :=
   (associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).injective
     (Subtype.ext (funext h))
@@ -272,10 +270,10 @@ private theorem shifted_sections_ext (𝒨 : ℤ → τ) [SetLike.GradedSMul �
 /-- The fiber values of a sum of shifted global sections are the sums of the fiber values. -/
 private theorem shifted_sections_add_apply (𝒨 : ℤ → τ) [SetLike.GradedSMul 𝒮 𝒨]
     {k : ℤ} (s t : shiftedSectionsComponent 𝒮 𝒨 k) (x) :
-    ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun (s + t)).1 x =
-      ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun s).1 x +
-        ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun t).1 x :=
-  congrArg (fun q => q.1 x)
+    ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun (s + t)).val x =
+      ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun s).val x +
+        ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).toFun t).val x :=
+  congrArg (fun q => q.val x)
     ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 k) ⊤).map_add s t)
 
 /-- Transporting a shifted global section along an equality of degrees does not change its fiber
@@ -284,8 +282,8 @@ private theorem shifted_sections_cast_apply (𝒨 : ℤ → τ) [SetLike.GradedS
     {i j : ℤ} (h : i = j)
     (s : shiftedSectionsComponent 𝒮 𝒨 i) (x) :
     ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 j) ⊤).toFun
-      (cast (congrArg (shiftedSectionsComponent 𝒮 𝒨) h) s)).1 x =
-    ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 i) ⊤).toFun s).1 x := by
+      (cast (congrArg (shiftedSectionsComponent 𝒮 𝒨) h) s)).val x =
+    ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 i) ⊤).toFun s).val x := by
   cases h
   rfl
 
@@ -296,9 +294,9 @@ public theorem homogeneousScalarGlobalSections_apply (i : ℕ) (n : ℤ)
     (a : 𝒮 i) (s : shiftedSectionsComponent 𝒮 𝒨 n)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
     ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 ((i : ℤ) + n)) ⊤).toFun
-      (homogeneousScalarGlobalSections 𝒮 𝒨 i n a s)).1 x =
+      (homogeneousScalarGlobalSections 𝒮 𝒨 i n a s)).val x =
     (a : S) • (((associatedModuleSheafSectionsEquiv 𝒮
-      (shiftedGrading 𝒨 n) ⊤).toFun s).1 x) := rfl
+      (shiftedGrading 𝒨 n) ⊤).toFun s).val x) := rfl
 
 /-- The canonical map from the degree-`n` homogeneous elements of `M` to the global sections of
 `M(n)~`, as an additive homomorphism: it is the degree-zero global-sections map of the shift.
@@ -309,21 +307,21 @@ This is the map `Mₙ → Γ(Proj(S), M(n)~)` of Tag 0AG2, obtained from the deg
 public noncomputable def degreeNToGlobalSections (n : ℤ) :
     𝒨 n →+ shiftedSectionsComponent 𝒮 𝒨 n where
   toFun m := degreeZeroToGlobalSections 𝒮 (shiftedGrading 𝒨 n)
-    ⟨m.1, by simpa only [shiftedGrading, zero_add] using m.2⟩
+    ⟨m.val, by simpa only [shiftedGrading, zero_add] using m.property⟩
   map_zero' := by
     change degreeZeroToGlobalSections 𝒮 (shiftedGrading 𝒨 n) 0 = 0
     exact map_zero _
   map_add' m m' := by
     let f := degreeZeroToGlobalSections 𝒮 (shiftedGrading 𝒨 n)
     let m₀ : ↥(shiftedGrading 𝒨 n 0) :=
-      ⟨m.1, by simpa only [shiftedGrading, zero_add] using m.2⟩
+      ⟨m.val, by simpa only [shiftedGrading, zero_add] using m.property⟩
     let m'₀ : ↥(shiftedGrading 𝒨 n 0) :=
-      ⟨m'.1, by simpa only [shiftedGrading, zero_add] using m'.2⟩
-    have hm : (⟨(m + m').1, by simpa only [shiftedGrading, zero_add] using
-        (m + m').2⟩ : ↥(shiftedGrading 𝒨 n 0)) = m₀ + m'₀ := by
+      ⟨m'.val, by simpa only [shiftedGrading, zero_add] using m'.property⟩
+    have hm : (⟨(m + m').val, by simpa only [shiftedGrading, zero_add] using
+        (m + m').property⟩ : ↥(shiftedGrading 𝒨 n 0)) = m₀ + m'₀ := by
       apply Subtype.ext
       rfl
-    change f (⟨(m + m').1, _⟩ : ↥(shiftedGrading 𝒨 n 0)) = _
+    change f (⟨(m + m').val, _⟩ : ↥(shiftedGrading 𝒨 n 0)) = _
     rw [hm]
     exact map_add f m₀ m'₀
 
@@ -333,14 +331,14 @@ every point of `Proj 𝒮`. -/
 public theorem degreeNToGlobalSections_apply (n : ℤ) (m : 𝒨 n)
     (x : ProjectiveSpectrum.top 𝒮) :
     ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤).toFun
-        (degreeNToGlobalSections 𝒮 𝒨 n m)).1 ⟨x, trivial⟩ =
-      LocalizedModule.mk m.1 (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) := by
+        (degreeNToGlobalSections 𝒮 𝒨 n m)).val ⟨x, trivial⟩ =
+      LocalizedModule.mk m.val (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) := by
   let m₀ : ↥((shiftedGrading 𝒨 n) 0) :=
-    ⟨m.1, by simpa only [shiftedGrading, Int.zero_add] using m.2⟩
+    ⟨m.val, by simpa only [shiftedGrading, Int.zero_add] using m.property⟩
   have hsection :
       ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤).toFun
-        (degreeZeroToGlobalSections 𝒮 (shiftedGrading 𝒨 n) m₀)).1 ⟨x, by simp⟩ =
-        LocalizedModule.mk m.1 (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) :=
+        (degreeZeroToGlobalSections 𝒮 (shiftedGrading 𝒨 n) m₀)).val ⟨x, by simp⟩ =
+        LocalizedModule.mk m.val (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) :=
     (associatedModuleSheafStalkEquiv_germ 𝒮 (shiftedGrading 𝒨 n) x ⊤ (by simp)
       (degreeZeroToGlobalSections 𝒮 (shiftedGrading 𝒨 n) m₀)).symm.trans
       (degreeZeroToGlobalSections_stalk (𝒮 := 𝒮) (𝒨 := shiftedGrading 𝒨 n) x m₀)
@@ -354,14 +352,14 @@ public theorem degreeNToGlobalSections_homogeneousScalar (i : ℕ) (n : ℤ)
     homogeneousScalarGlobalSections 𝒮 𝒨 i n a
       (degreeNToGlobalSections 𝒮 𝒨 n m) =
       degreeNToGlobalSections 𝒮 𝒨 ((i : ℤ) + n)
-        ⟨(a : S) • m.1, by
-          have h := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := 𝒨) a.2 m.2
+        ⟨(a : S) • m.val, by
+          have h := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := 𝒨) a.property m.property
           simpa only [show (i : ℕ) +ᵥ n = (i : ℤ) + n from rfl] using h⟩ := by
   apply shifted_sections_ext
   intro x
   rw [homogeneousScalarGlobalSections_apply, degreeNToGlobalSections_apply,
     degreeNToGlobalSections_apply,
-    ← algebraMap_smul (Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl),
+    ← algebraMap_smul (Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl),
     ← Localization.mk_algebraMap (A := S) (a : S), LocalizedModule.mk_smul_mk]
   simp
 
@@ -383,7 +381,7 @@ actions, after the degree `(i + j) + n` is identified with `i + (j + n)`. -/
 public theorem homogeneousScalarGlobalSections_mul (i j : ℕ) (n : ℤ) (a : 𝒮 i) (b : 𝒮 j)
     (s : shiftedSectionsComponent 𝒮 𝒨 n) :
     homogeneousScalarGlobalSections 𝒮 𝒨 (i + j) n
-        ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩ s =
+        ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.property b.property⟩ s =
       cast (congrArg (shiftedSectionsComponent 𝒮 𝒨)
           (show (i : ℤ) + ((j : ℤ) + n) = ((i + j : ℕ) : ℤ) + n by omega))
         (homogeneousScalarGlobalSections 𝒮 𝒨 i ((j : ℤ) + n) a
@@ -563,8 +561,8 @@ public noncomputable def globalSectionsModuleMap : GlobalSectionsModuleMap 𝒮 
   letI : Module S T := moduleInst
   refine ⟨moduleInst, gradedSMul, hom, ?_, ?_⟩
   · intro n m
-    change fLinear (sourceEquiv m.1) = _
-    have hm : sourceEquiv m.1 = DirectSum.of (fun n : ℤ => 𝒨 n) n m := by
+    change fLinear (sourceEquiv m.val) = _
+    have hm : sourceEquiv m.val = DirectSum.of (fun n : ℤ => 𝒨 n) n m := by
       simp [sourceEquiv, GradedModule.linearEquiv]
     rw [hm]
     dsimp [fLinear]
@@ -575,7 +573,7 @@ public noncomputable def globalSectionsModuleMap : GlobalSectionsModuleMap 𝒮 
     change ((associatedModuleSheafSectionsEquiv 𝒮
       (shiftedGrading 𝒨 ((i : ℤ) + n)) ⊤).toFun
       (DirectSum.component ℤ ℤ B ((i : ℤ) + n)
-        ((a : S) • (DirectSum.of B n s : T)))).1 x = _
+        ((a : S) • (DirectSum.of B n s : T)))).val x = _
     have hscalar : (a : S) • (DirectSum.of B n s : T) =
         DirectSum.of B ((i : ℤ) + n) (homogeneousScalarGlobalSections 𝒮 𝒨 i n a s) := by
       change (DirectSum.decompose 𝒮 (a : S)) • DirectSum.of B n s = _

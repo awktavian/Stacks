@@ -78,8 +78,8 @@ namespace Stacks.Chow
 theorem properPushforward_zsmul_apply_aux (C : ChowSituation.{u}) {X Y : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (g : X ⟶ Y)
     [IsProper g] (hg : g ≫ sY = sX) (k : ℤ) (n : ℤ) (c : CycleGroup C sX k) (y : Y) :
-    (properPushforward C sX sY g hg k (n • c)).1 y =
-      n * (properPushforward C sX sY g hg k c).1 y := by
+    (properPushforward C sX sY g hg k (n • c)).val y =
+      n * (properPushforward C sX sY g hg k c).val y := by
   rw [show properPushforward C sX sY g hg k (n • c) = n • properPushforward C sX sY g hg k c from
     map_zsmul (properPushforwardHom C sX sY g hg k) n c]
   rfl
@@ -106,32 +106,32 @@ theorem isRationallyEquivalentToZero_of_coe_eq_flatPullback_principalDivisorCycl
     (hf : AlgebraicGeometry.RelativeDimension f r) {k j : ℤ}
     (hY : schemeDeltaDimension C sY = (k : EInt)) {g : Y.functionField} (hg : g ≠ 0)
     (hj : j = k + (r : ℤ) - 1) (α : CycleGroup C sX j)
-    (hα : ∀ x : X, α.1 x =
-      (flatPullback C sX sY f hbase r hf (k - 1) (principalDivisorCycle C sY hY g)).1 x) :
+    (hα : ∀ x : X, α.val x =
+      (flatPullback C sX sY f hbase r hf (k - 1) (principalDivisorCycle C sY hY g)).val x) :
     IsRationallyEquivalentToZero C sX j α := by
   subst hj
   have hNX : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   -- The reduced irreducible components of `X`, each integral of delta-dimension `k + r`.
   have hdim : ∀ W : irreducibleComponents X,
-      schemeDeltaDimension C ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX) =
+      schemeDeltaDimension C ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX) =
         ((k + (r : ℤ) : ℤ) : EInt) :=
     fun W ↦ schemeDeltaDimension_integralComponentAt_comp C sX sY f hbase r hf hY W
   -- The restriction of `g` to a component, and its principal divisor there.
   let dcyc : ∀ W : irreducibleComponents X,
-      CycleGroup C ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX)
+      CycleGroup C ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX)
         (k + (r : ℤ) - 1) := fun W ↦
-    let : IsIntegral (integralComponentAt W.2.1.genericPoint).subscheme :=
+    let : IsIntegral (integralComponentAt W.property.1.genericPoint).subscheme :=
       isIntegral_integralComponentAt _
     let := isDominant_subschemeι_integralComponentAt_comp f W
     principalDivisorCycle C _ (hdim W)
       (dominantFunctionFieldMap
-        ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ f) g)
+        ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ f) g)
   -- The multiplicity of the component in the fundamental cycle of `X`.
   let mult : irreducibleComponents X → ℤ := fun W ↦
-    (cycleAssociatedToClosedSubscheme C sX (𝟙 X) (k + (r : ℤ))).1 W.2.1.genericPoint
+    (cycleAssociatedToClosedSubscheme C sX (𝟙 X) (k + (r : ℤ))).val W.property.1.genericPoint
   refine rationallyEquivalentToZero_finsum_of_isClosedImmersion C sX (k + (r : ℤ) - 1)
     (fun W : irreducibleComponents X ↦
-      (integralComponentAt W.2.1.genericPoint).subschemeι) ?_
+      (integralComponentAt W.property.1.genericPoint).subschemeι) ?_
     (fun W ↦ mult W • dcyc W) ?_ α ?_
   · -- Stacks 0BE1: the components of a locally Noetherian scheme are locally finite.
     have hLF : LocallyFinite fun W : irreducibleComponents X ↦ (W : Set X) := by
@@ -140,25 +140,25 @@ theorem isRationallyEquivalentToZero_of_coe_eq_flatPullback_principalDivisorCycl
     rw [range_subschemeι_integralComponentAt_genericPoint W]
   · -- Stacks 02RW on each component, with the multiplicity absorbed by the subgroup.
     intro W
-    let _ : IsIntegral (integralComponentAt W.2.1.genericPoint).subscheme :=
+    let _ : IsIntegral (integralComponentAt W.property.1.genericPoint).subscheme :=
       isIntegral_integralComponentAt _
     let _ := isDominant_subschemeι_integralComponentAt_comp f W
-    have _hNW : IsLocallyNoetherian (integralComponentAt W.2.1.genericPoint).subscheme :=
+    have _hNW : IsLocallyNoetherian (integralComponentAt W.property.1.genericPoint).subscheme :=
       LocallyOfFiniteType.isLocallyNoetherian
-        ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX)
+        ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX)
     have hgne : dominantFunctionFieldMap
-        ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ f) g ≠ 0 :=
+        ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ f) g ≠ 0 :=
       (map_ne_zero _).2 hg
     exact (rationalEquivalences C
-      ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX) (k + (r : ℤ) - 1)).zsmul_mem
+      ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX) (k + (r : ℤ) - 1)).zsmul_mem
       (isRationallyEquivalentToZero_principalDivisorCycle C _ (hdim W) hgne) (mult W)
   · -- Stacks 0EPH, with the multiplicity moved inside the pushforward.
     intro x
     rw [hα x, flatPullback_principalDivisor_eq_sum_components C sX sY f hbase r hf hY g hg x]
     refine finsum_congr fun W ↦ ?_
     exact (properPushforward_zsmul_apply_aux C
-      ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX) sX
-      (integralComponentAt W.2.1.genericPoint).subschemeι rfl (k + (r : ℤ) - 1)
+      ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX) sX
+      (integralComponentAt W.property.1.genericPoint).subschemeι rfl (k + (r : ℤ) - 1)
       (mult W) (dcyc W) x).symm
 
 end Stacks.Chow

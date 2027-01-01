@@ -76,6 +76,9 @@ formed here, and the abelian structure that needs is the one of
 * [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -83,8 +86,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -97,10 +98,10 @@ above it; but a weakly associated point lies in the support (Stacks 0CTY), where
 quasi-coherent module the stalk at *every* geometric point above it is nonzero (Stacks 07TZ,
 part (2)).  So the submodule has no weakly associated point and vanishes by Stacks 0CU0. -/
 theorem isZero_of_forall_exists_subsingleton_geometricModuleStalk
-    (W : AlgebraicSpaces B S hS) {G Q : Modules.{u, u} B S hS W.1 W.2}
-    [Q.IsQuasicoherentOnSite] (ιQ : Q ⟶ G) [Mono ιQ] (T : Set (points B S hS W.1))
+    (W : AlgebraicSpaces B S hS) {G Q : Modules.{u, u} B S hS W.obj W.property}
+    [Q.IsQuasicoherentOnSite] (ιQ : Q ⟶ G) [Mono ιQ] (T : Set (points B S hS W.obj))
     (hwa : weaklyAssociatedPoints B S hS W G ⊆ T)
-    (hstalk : ∀ x ∈ T, ∃ xbar : GeometricPoint B S hS W.1, xbar.LiesOver x ∧
+    (hstalk : ∀ x ∈ T, ∃ xbar : GeometricPoint B S hS W.obj, xbar.LiesOver x ∧
       Subsingleton (geometricModuleStalk B S hS W xbar Q)) :
     IsZero Q := by
   refine isZero_of_weaklyAssociatedPoints_eq_empty B S hS W Q
@@ -118,33 +119,33 @@ variable {X : AlgebraicSpaces B S hS}
 /-- The morphism from the structure sheaf of the chart space of `V` to the restriction of `K`
 there, attached to a section of `K` over `V`: the identity chart is a terminal object of the
 small étale site of the chart space, so the section is a global section there. -/
-private noncomputable def chartSectionHom (V : SmallEtale B S hS X.1)
-    (K : Modules.{u, u} B S hS X.1 X.2) (a : K.val.obj (op V)) :
-    (SheafOfModules.unit _ : Modules.{u, u} B S hS (chartSpace B S hS X V).1
-        (chartSpace B S hS X V).2) ⟶
+private noncomputable def chartSectionHom (V : SmallEtale B S hS X.obj)
+    (K : Modules.{u, u} B S hS X.obj X.property) (a : K.val.obj (op V)) :
+    (SheafOfModules.unit _ : Modules.{u, u} B S hS (chartSpace B S hS X V).obj
+        (chartSpace B S hS X V).property) ⟶
       (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).obj K :=
   (SheafOfModules.unitHomEquiv _).symm
     ((Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal _
-      (isTerminalIdEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))).symm a)
+      (isTerminalIdEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))).symm a)
 
 /-- The morphism attached to a section over the chart takes the unit function of the identity
 chart to that section. -/
-private theorem chartSectionHom_val_app_one (V : SmallEtale B S hS X.1)
-    (K : Modules.{u, u} B S hS X.1 X.2) (a : K.val.obj (op V)) :
+private theorem chartSectionHom_val_app_one (V : SmallEtale B S hS X.obj)
+    (K : Modules.{u, u} B S hS X.obj X.property) (a : K.val.obj (op V)) :
     (chartSectionHom B S hS V K a).val.app
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)))
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)))
       (1 : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (chartSpace B S hS X V).1 (chartSpace B S hS X V).2).O).obj.obj
-          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)))) = a :=
+        (chartSpace B S hS X V).obj (chartSpace B S hS X V).property).O).obj.obj
+          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)))) = a :=
   (congrArg (fun σ : ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).obj K).sections =>
-      σ.val (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))))
+      σ.val (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))))
     (Equiv.apply_symm_apply (SheafOfModules.unitHomEquiv _) _)).trans
     (Equiv.apply_symm_apply (Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal
       ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).obj K)
-      (isTerminalIdEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))) a)
+      (isTerminalIdEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))) a)
 
 /-! ### The localisation -/
 
@@ -161,11 +162,11 @@ through it.  The weakly associated points of `F|_V` are the preimage of those of
 so does the stalk of `Q`.  Therefore `Q = 0`, the morphism out of the structure sheaf is zero,
 and the section, which is its value on the unit function, vanishes. -/
 theorem eq_zero_of_forall_exists_subsingleton_geometricModuleStalk
-    {K F : Modules.{u, u} B S hS X.1 X.2} [F.IsQuasicoherentOnSite] (ι : K ⟶ F) [Mono ι]
-    (T : Set (points B S hS X.1)) (hwa : weaklyAssociatedPoints B S hS X F ⊆ T)
-    (hstalk : ∀ x ∈ T, ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
+    {K F : Modules.{u, u} B S hS X.obj X.property} [F.IsQuasicoherentOnSite] (ι : K ⟶ F) [Mono ι]
+    (T : Set (points B S hS X.obj)) (hwa : weaklyAssociatedPoints B S hS X F ⊆ T)
+    (hstalk : ∀ x ∈ T, ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
       Subsingleton (geometricModuleStalk B S hS X xbar K))
-    (V : SmallEtale B S hS X.1) (a : K.val.obj (op V)) : a = 0 := by
+    (V : SmallEtale B S hS X.obj) (a : K.val.obj (op V)) : a = 0 := by
   have hm : Mono ((SheafOfModules.forget _).map ι) := inferInstance
   have hEmono : Mono ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).map ι) := by
@@ -185,8 +186,8 @@ theorem eq_zero_of_forall_exists_subsingleton_geometricModuleStalk
   have hQqc : (image (chartSectionHom B S hS V K a ≫
       (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).map ι)).IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_image_unconditional B S hS (chartSpace B S hS X V).1
-      (chartSpace B S hS X V).2 _ (SheafOfModules.isQuasicoherentOnSite_unit _) hEFqc
+    isQuasicoherentOnSite_image_unconditional B S hS (chartSpace B S hS X V).obj
+      (chartSpace B S hS X V).property _ (SheafOfModules.isQuasicoherentOnSite_unit _) hEFqc
   obtain ⟨g, hmono⟩ : ∃ g : image (chartSectionHom B S hS V K a ≫
       (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).map ι) ⟶
@@ -199,14 +200,14 @@ theorem eq_zero_of_forall_exists_subsingleton_geometricModuleStalk
         (isEtale_chartToSpace B S hS X V)).map ι)) := by
     refine isZero_of_forall_exists_subsingleton_geometricModuleStalk B S hS
       (chartSpace B S hS X V) (image.ι _)
-      (pointsMap B S hS (chartSpace B S hS X V).1 (chartToSpace B S hS X V).hom ⁻¹' T) ?_ ?_
+      (pointsMap B S hS (chartSpace B S hS X V).obj (chartToSpace B S hS X V).hom ⁻¹' T) ?_ ?_
     · intro x hx
       exact hwa ((isWeaklyAssociatedPoint_etaleModulePullback_iff B S hS
         (chartToSpace B S hS X V) (isEtale_chartToSpace B S hS X V) F x).1 hx)
     · intro x hxT
       obtain ⟨xbar, hlies, hKstalk⟩ := hstalk _ hxT
       obtain ⟨ybar, hylies, hymap⟩ := exists_geometricPoint_lift_of_isEtale B S hS
-        (chartSpace B S hS X V).2 X.2 (chartToSpace B S hS X V).hom
+        (chartSpace B S hS X V).property X.property (chartToSpace B S hS X V).hom
         (isEtale_chartToSpace B S hS X V) xbar x hlies.symm
       have hgp : geometricPointMap (chartToSpace B S hS X V).hom ybar = xbar :=
         Subtype.ext hymap
@@ -229,27 +230,27 @@ theorem eq_zero_of_forall_exists_subsingleton_geometricModuleStalk
       hzero.eq_of_src (image.ι _) 0, comp_zero]
   have hval : ι.val.app (op V) a = 0 := by
     have h1 := congrArg (fun ψ : (SheafOfModules.unit _ :
-          Modules.{u, u} B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2) ⟶
+          Modules.{u, u} B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X V).property) ⟶
         (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V)).obj F =>
-      ψ.val.app (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)))
+      ψ.val.app (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)))
         (1 : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (chartSpace B S hS X V).1 (chartSpace B S hS X V).2).O).obj.obj
-            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))))) ht
+          (chartSpace B S hS X V).obj (chartSpace B S hS X V).property).O).obj.obj
+            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))))) ht
     refine Eq.trans ?_ (h1.trans (by rfl))
-    show (ConcreteCategory.hom (ι.val.app (op V))) a =
+    change (ConcreteCategory.hom (ι.val.app (op V))) a =
       (ConcreteCategory.hom (((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V)).map ι).val.app
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)))))
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)))))
         ((ConcreteCategory.hom ((chartSectionHom B S hS V K a).val.app
-          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)))))
+          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)))))
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (chartSpace B S hS X V).1 (chartSpace B S hS X V).2).O).obj.obj
-              (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)))))
+            (chartSpace B S hS X V).obj (chartSpace B S hS X V).property).O).obj.obj
+              (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)))))
     refine Eq.trans ?_ (congrArg (fun z => (ConcreteCategory.hom
       (((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).map ι).val.app
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))))) z)
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))))) z)
       (chartSectionHom_val_app_one B S hS V K a).symm)
     exact (DFunLike.congr_fun (congrArg ConcreteCategory.hom
       (etaleModulePullback_chartToSpace_map_val_app_idEtaleChart B S hS ι V)) a).symm

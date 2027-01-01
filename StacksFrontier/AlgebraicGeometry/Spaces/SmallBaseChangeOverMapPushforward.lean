@@ -118,9 +118,9 @@ comparison down against the spaces-étale composition law, read on the projectio
 theorem smallBaseChangeComp_hom_app_snd (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (W : SmallEtale B S hS Z.1) :
-    ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom.left ≫ hfg.snd W.1.hom =
-      hf.snd ((smallBaseChange B S hS g hg).obj W).1.hom ≫ hg.snd W.1.hom := by
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (W : SmallEtale B S hS Z.obj) :
+    ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom.left ≫ hfg.snd W.obj.hom =
+      hf.snd ((smallBaseChange B S hS g hg).obj W).obj.hom ≫ hg.snd W.obj.hom := by
   have hnat :
       ((spacesBaseChange B S hS f).functor.map
             (smallBaseChangeComparisonIso B S hS g hg W).hom).hom.left ≫
@@ -147,9 +147,9 @@ theorem smallBaseChangeComp_hom_app_snd (f : X ⟶ Y) (g : Y ⟶ Z)
       ← Category.assoc (((spacesBaseChange B S hS f).functor.map
         (smallBaseChangeComparisonIso B S hS g hg W).hom).hom.left), hnat, Category.assoc]
   have main' : yoneda.map ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom.left ≫
-        yoneda.map (hfg.snd W.1.hom) =
-      yoneda.map (hf.snd ((smallBaseChange B S hS g hg).obj W).1.hom) ≫
-        yoneda.map (hg.snd W.1.hom) :=
+        yoneda.map (hfg.snd W.obj.hom) =
+      yoneda.map (hf.snd ((smallBaseChange B S hS g hg).obj W).obj.hom) ≫
+        yoneda.map (hg.snd W.obj.hom) :=
     congrArg (fun k => k.hom) main
   exact yoneda.map_injective
     ((yoneda.map_comp _ _).trans (main'.trans (yoneda.map_comp _ _).symm))
@@ -173,21 +173,21 @@ with the cartesian square of `f`, and the one to `W` is
 theorem smallBaseChangeComp_hom_app_left_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (W : SmallEtale B S hS Z.1)
-    (m : hfg.pullback W.1.hom ⟶ hg.pullback W.1.hom)
-    (hfst : yoneda.map m ≫ hg.fst W.1.hom = hfg.fst W.1.hom ≫ f.hom)
-    (hsnd : m ≫ hg.snd W.1.hom = hfg.snd W.1.hom) :
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (W : SmallEtale B S hS Z.obj)
+    (m : hfg.pullback W.obj.hom ⟶ hg.pullback W.obj.hom)
+    (hfst : yoneda.map m ≫ hg.fst W.obj.hom = hfg.fst W.obj.hom ≫ f.hom)
+    (hsnd : m ≫ hg.snd W.obj.hom = hfg.snd W.obj.hom) :
     ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom.left ≫ m =
-      hf.snd ((smallBaseChange B S hS g hg).obj W).1.hom := by
+      hf.snd ((smallBaseChange B S hS g hg).obj W).obj.hom := by
   have hw : yoneda.map ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom.left ≫
-        hfg.fst W.1.hom =
-      hf.fst ((smallBaseChange B S hS g hg).obj W).1.hom :=
+        hfg.fst W.obj.hom =
+      hf.fst ((smallBaseChange B S hS g hg).obj W).obj.hom :=
     CostructuredArrow.w ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom
-  have hww : hf.fst ((smallBaseChange B S hS g hg).obj W).1.hom ≫ f.hom =
-      yoneda.map (hf.snd ((smallBaseChange B S hS g hg).obj W).1.hom) ≫ hg.fst W.1.hom :=
-    hf.w ((smallBaseChange B S hS g hg).obj W).1.hom
+  have hww : hf.fst ((smallBaseChange B S hS g hg).obj W).obj.hom ≫ f.hom =
+      yoneda.map (hf.snd ((smallBaseChange B S hS g hg).obj W).obj.hom) ≫ hg.fst W.obj.hom :=
+    hf.w ((smallBaseChange B S hS g hg).obj W).obj.hom
   refine hg.hom_ext ?_ ?_
-  · refine (congrArg (fun k => k ≫ hg.fst W.1.hom) (yoneda.map_comp _ _)).trans ?_
+  · refine (congrArg (fun k => k ≫ hg.fst W.obj.hom) (yoneda.map_comp _ _)).trans ?_
     refine (Category.assoc _ _ _).trans ?_
     refine (congrArg (fun k =>
       yoneda.map ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom.left ≫ k)
@@ -228,10 +228,10 @@ private theorem pushforwardRingMap_app_eq_aux {Xx Yl Zl : AlgebraicSpaces B S hS
     (fl : Yl ⟶ Zl) (zh : Zl ⟶ Xx) (yh : Yl ⟶ Xx) (hw : fl ≫ zh = yh)
     (hY : yoneda.relativelyRepresentable yh.hom)
     (hZ : yoneda.relativelyRepresentable zh.hom)
-    (V : SmallEtale B S hS Xx.1)
-    (m : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom)
-    (hfst : yoneda.map m ≫ hZ.fst V.1.hom = hY.fst V.1.hom ≫ fl.hom)
-    (hsnd : m ≫ hZ.snd V.1.hom = hY.snd V.1.hom) :
+    (V : SmallEtale B S hS Xx.obj)
+    (m : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom)
+    (hfst : yoneda.map m ≫ hZ.fst V.obj.hom = hY.fst V.obj.hom ≫ fl.hom)
+    (hsnd : m ≫ hZ.snd V.obj.hom = hY.snd V.obj.hom) :
     (pushforwardAlgebraSectionsIso B S hS (Over.mk zh) hZ V).inv ≫
         ((pushforwardCommRingFunctor
                 (smallEtaleRingedToposHom B S hS zh).toToposHom).map
@@ -251,10 +251,10 @@ private theorem pushforwardRingMap_app_eq_aux {Xx Yl Zl : AlgebraicSpaces B S hS
       ((BigFppfOver.toScheme B S hS).map m).appTop := by
   rcases hw with rfl
   have hfl : yoneda.relativelyRepresentable fl.hom :=
-    relativelyRepresentable_of_comp B S hS Zl.2.diagonal_representable fl.hom zh.hom hY
+    relativelyRepresentable_of_comp B S hS Zl.property.diagonal_representable fl.hom zh.hom hY
   have hfact :
       ((smallBaseChangeComp B S hS fl zh hfl hZ hY).hom.app V).hom.left ≫ m =
-        hfl.snd ((smallBaseChange B S hS zh hZ).obj V).1.hom :=
+        hfl.snd ((smallBaseChange B S hS zh hZ).obj V).obj.hom :=
     smallBaseChangeComp_hom_app_left_comp B S hS fl zh hfl hZ hY V m hfst hsnd
   have hnat :
       ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS zh).toToposHom).map
@@ -277,7 +277,7 @@ private theorem pushforwardRingMap_app_eq_aux {Xx Yl Zl : AlgebraicSpaces B S hS
             (smallEtaleRingedTopos B S hS Yl).O).hom.app
               (op ((smallBaseChange B S hS zh hZ).obj V)) =
         ((BigFppfOver.toScheme B S hS).map
-          (hfl.snd ((smallBaseChange B S hS zh hZ).obj V).1.hom)).appTop :=
+          (hfl.snd ((smallBaseChange B S hS zh hZ).obj V).obj.hom)).appTop :=
     fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS (Over.mk fl) hfl
       ((smallBaseChange B S hS zh hZ).obj V)
   have hcomp := smallBaseChangeComp_smallEtaleRingedToposHom_compRingIso B S hS fl zh hfl hZ hY
@@ -287,7 +287,7 @@ private theorem pushforwardRingMap_app_eq_aux {Xx Yl Zl : AlgebraicSpaces B S hS
           ((smallEtaleRingedTopos B S hS Yl).O).obj.map
             ((smallBaseChangeComp B S hS fl zh hfl hZ hY).hom.app V).op =
         ((BigFppfOver.toScheme B S hS).map
-          (hfl.snd ((smallBaseChange B S hS zh hZ).obj V).1.hom)).appTop :=
+          (hfl.snd ((smallBaseChange B S hS zh hZ).obj V).obj.hom)).appTop :=
     (Scheme.Hom.comp_appTop ((BigFppfOver.toScheme B S hS).map
           ((smallBaseChangeComp B S hS fl zh hfl hZ hY).hom.app V).hom.left)
         ((BigFppfOver.toScheme B S hS).map m)).symm.trans
@@ -346,7 +346,7 @@ is the projection `Y ×_Z (Z ×_X V) ⟶ Z ×_X V`, and
 base-changed morphism. -/
 theorem pushforwardRingMap_app_eq {Xx : AlgebraicSpaces B S hS} {Yy Zz : Over Xx} (f : Yy ⟶ Zz)
     (hY : yoneda.relativelyRepresentable Yy.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Zz.hom.hom) (V : SmallEtale B S hS Xx.1) :
+    (hZ : yoneda.relativelyRepresentable Zz.hom.hom) (V : SmallEtale B S hS Xx.obj) :
     (pushforwardAlgebraSectionsIso B S hS Zz hZ V).inv ≫
         (pushforwardRingMap B S hS f).hom.app (op V) ≫
         (pushforwardAlgebraSectionsIso B S hS Yy hY V).hom =

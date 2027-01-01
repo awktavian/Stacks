@@ -178,7 +178,7 @@ theorem exists_isPullback_presheaf_of_iso_pullback_toScheme
 of its range. -/
 private theorem isPullback_inv_toRange_range_ι {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     [Mono f.hom] :
-    IsPullback (inv (Subfunctor.toRange f.hom)) (Subfunctor.range f.hom).ι f.hom (𝟙 Y.1) := by
+    IsPullback (inv (Subfunctor.toRange f.hom)) (Subfunctor.range f.hom).ι f.hom (𝟙 Y.obj) := by
   have hinv : inv (Subfunctor.toRange f.hom) ≫ f.hom = (Subfunctor.range f.hom).ι :=
     (cancel_epi (Subfunctor.toRange f.hom)).1 (by
       rw [IsIso.hom_inv_id_assoc]
@@ -188,7 +188,7 @@ private theorem isPullback_inv_toRange_range_ι {X Y : AlgebraicSpaces B S hS} (
 /-- For a monomorphism `f`, the preimage of its range along `τ` is a base change of `f` along
 `τ`. -/
 private theorem exists_isPullback_preimage_range {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    [Mono f.hom] {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (τ : F ⟶ Y.1) :
+    [Mono f.hom] {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (τ : F ⟶ Y.obj) :
     ∃ q, IsPullback ((Subfunctor.range f.hom).preimage τ).ι q τ f.hom := by
   have hpaste := (Subfunctor.isPullback_preimage τ (Subfunctor.range f.hom)).paste_horiz
     (isPullback_inv_toRange_range_ι B S hS f)
@@ -202,8 +202,8 @@ morphism `j : J ⟶ Z` is a closed immersion of schemes which is surjective on p
 theorem exists_chart_isClosedImmersion_of_isClosedImmersion_of_isSurjective
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hci : IsClosedImmersion B S hS f.hom)
     (hsurj : IsSurjective B S hS f.hom)
-    (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.1) :
-    ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.1),
+    (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.obj) :
+    ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.obj),
       IsPullback (yoneda.map j) η ζ f.hom ∧
         _root_.AlgebraicGeometry.IsClosedImmersion
           ((BigFppfOver.toScheme B S hS).map j) ∧
@@ -223,8 +223,8 @@ morphism `j : J ⟶ Z` is a closed immersion of schemes which is surjective on p
 theorem exists_chart_isClosedImmersion_of_isFirstOrderThickening
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) [Mono f.hom]
     (hT : IsFirstOrderThickening B S hS Y (Subfunctor.range f.hom))
-    (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.1) (hζ : IsEtale B S hS ζ) :
-    ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.1),
+    (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.obj) (hζ : IsEtale B S hS ζ) :
+    ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.obj),
       IsPullback (yoneda.map j) η ζ f.hom ∧
         _root_.AlgebraicGeometry.IsClosedImmersion
           ((BigFppfOver.toScheme B S hS).map j) ∧
@@ -294,8 +294,8 @@ theorem existsUnique_hom_presheaf_of_isFirstOrderThickening
     (hT : IsFirstOrderThickening B S hS Y (Subfunctor.range f.hom))
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1) (hw : FormallyEtale w)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj) (hw : FormallyEtale w)
     (d : H ⟶ G) (hd : d ≫ w = π ≫ v) :
     ∃! α : F ⟶ G, π ≫ α = d ∧ α ≫ w = v := by
   obtain ⟨q', hpaste⟩ := exists_isPullback_preimage_range B S hS f v
@@ -329,8 +329,8 @@ theorem hom_ext_presheaf_of_isFirstOrderThickening
     (hT : IsFirstOrderThickening B S hS Y (Subfunctor.range f.hom))
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1) (hw : FormallyEtale w) (α β : F ⟶ G)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj) (hw : FormallyEtale w) (α β : F ⟶ G)
     (hα : α ≫ w = v) (hβ : β ≫ w = v) (h : π ≫ α = π ≫ β) : α = β := by
   obtain ⟨α₀, -, huniq⟩ := existsUnique_hom_presheaf_of_isFirstOrderThickening B S hS f hT hF hG
     hpb w hw (π ≫ α) (by rw [Category.assoc, hα])
@@ -339,8 +339,8 @@ theorem hom_ext_presheaf_of_isFirstOrderThickening
 /-- For a monomorphism `f`, every morphism to `Y` from a presheaf has a base change of `f` over
 it. -/
 theorem exists_isPullback_range_of_mono {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    [Mono f.hom] {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (τ : F ⟶ Y.1) :
-    ∃ (Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (π : Q ⟶ F) (q : Q ⟶ X.1),
+    [Mono f.hom] {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (τ : F ⟶ Y.obj) :
+    ∃ (Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (π : Q ⟶ F) (q : Q ⟶ X.obj),
       IsPullback π q τ f.hom := by
   obtain ⟨q, hq⟩ := exists_isPullback_preimage_range B S hS f τ
   exact ⟨_, _, q, hq⟩
@@ -364,8 +364,8 @@ private theorem hom_ext_presheaf_of_isSurjective {X Y : AlgebraicSpaces B S hS} 
     (hsurj : IsSurjective B S hS f.hom) {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
     (hH : IsAlgebraicSpace B S hS H)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1) (hw : IsEtale B S hS w) (α β : F ⟶ G)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj) (hw : IsEtale B S hS w) (α β : F ⟶ G)
     (hα : α ≫ w = v) (hβ : β ≫ w = v) (h : π ≫ α = π ≫ β) :
     α = β :=
   eq_of_isSurjective_of_isEtale B S hS Y.property hG hF hH w hw (hα.trans hβ.symm)
@@ -381,8 +381,8 @@ theorem existsUnique_hom_presheaf_of_isIntegralHom_of_universallyInjective
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
     (hH : IsAlgebraicSpace B S hS H)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1) (hw : IsEtale B S hS w)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj) (hw : IsEtale B S hS w)
     (d : H ⟶ G) (hd : d ≫ w = π ≫ v) :
     ∃! α : F ⟶ G, π ≫ α = d ∧ α ≫ w = v := by
   obtain ⟨α, hα, hαv⟩ :=
@@ -467,16 +467,16 @@ projections `a : U ⟶ V`, `b : R ⟶ W` exhibiting `U` and `R` as the base chan
 theorem exists_liftedEtalePresentation_charts_of_isClosedImmersion_of_isSurjective (f : X ⟶ Y)
     (hci : IsClosedImmersion B S hS f.hom) (hsurj : IsSurjective B S hS f.hom)
     (C : SpacesEtale B S hS X) :
-    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.1) (w : yoneda.obj W ⟶ Y.1)
-        (c : yoneda.obj U ⟶ C.1.left.1) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
+    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.obj) (w : yoneda.obj W ⟶ Y.obj)
+        (c : yoneda.obj U ⟶ C.obj.left.obj) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
       IsEtale B S hS v ∧ IsEtale B S hS w ∧ IsEtale B S hS c ∧
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
           (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS))) c ∧
-        IsPullback (yoneda.map a) (c ≫ C.1.hom.hom) v f.hom ∧
+        IsPullback (yoneda.map a) (c ≫ C.obj.hom.hom) v f.hom ∧
         IsPullback (yoneda.map t) (yoneda.map s) c c ∧
-        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.1.hom.hom) w f.hom := by
-  obtain ⟨Z, ζ, hζS, hζE⟩ := Y.2.exists_atlas
+        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.obj.hom.hom) w f.hom := by
+  obtain ⟨Z, ζ, hζS, hζE⟩ := Y.property.exists_atlas
   have hζI : IsEtale B S hS ζ := isEtale_of_presheaf_etale B S hS hζE
   obtain ⟨J, j, η, hchart, hjci, hjsurj⟩ :=
     exists_chart_isClosedImmersion_of_isClosedImmersion_of_isSurjective B S hS f hci hsurj Z ζ
@@ -485,14 +485,14 @@ theorem exists_liftedEtalePresentation_charts_of_isClosedImmersion_of_isSurjecti
   have hηE : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf η :=
     etalePresheaf_of_isPullback B S hS hchart hζE
   have hηS : (SurjSite B S hS).presheaf η := surjectivePresheaf_of_isPullback B S hS hchart hζS
-  obtain ⟨U', c', hc'S, hc'E⟩ := C.1.left.2.exists_atlas
-  have hg₀E : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf (c' ≫ C.1.hom.hom) :=
+  obtain ⟨U', c', hc'S, hc'E⟩ := C.obj.left.property.exists_atlas
+  have hg₀E : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf (c' ≫ C.obj.hom.hom) :=
     presheaf_etale_of_isEtale B S hS
-      (isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS hc'E) C.2)
+      (isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS hc'E) C.property)
   obtain ⟨U, κ, m, hUpb⟩ :
       ∃ (U : BigFppfOver B S hS) (κ : yoneda.obj U ⟶ yoneda.obj J) (m : U ⟶ U'),
-        IsPullback κ (yoneda.map m) η (c' ≫ C.1.hom.hom) :=
-    ⟨_, _, _, hηE.rep.isPullback (c' ≫ C.1.hom.hom)⟩
+        IsPullback κ (yoneda.map m) η (c' ≫ C.obj.hom.hom) :=
+    ⟨_, _, _, hηE.rep.isPullback (c' ≫ C.obj.hom.hom)⟩
   obtain ⟨k, hkmap⟩ : ∃ k : U ⟶ J, yoneda.map k = κ :=
     ⟨yoneda.preimage κ, yoneda.map_preimage κ⟩
   rw [← hkmap] at hUpb
@@ -507,7 +507,7 @@ theorem exists_liftedEtalePresentation_charts_of_isClosedImmersion_of_isSurjecti
     etaleSite_presheaf_comp B S hS hmE hc'E
   have hcS : (SurjSite B S hS).presheaf (yoneda.map m ≫ c') :=
     surjSite_presheaf_comp B S hS hmS hc'S
-  have hcw : yoneda.map k ≫ η = (yoneda.map m ≫ c') ≫ C.1.hom.hom := by
+  have hcw : yoneda.map k ≫ η = (yoneda.map m ≫ c') ≫ C.obj.hom.hom := by
     rw [Category.assoc]; exact hUpb.w
   obtain ⟨R, s₀, t₀, hker⟩ :
       ∃ (R : BigFppfOver B S hS) (s t : R ⟶ U),
@@ -539,15 +539,15 @@ by `R`, and projections `a : U ⟶ V`, `b : R ⟶ W` exhibiting `U` and `R` as t
 theorem exists_liftedEtalePresentation_charts (f : X ⟶ Y) [Mono f.hom]
     (hT : IsFirstOrderThickening B S hS Y (Subfunctor.range f.hom))
     (C : SpacesEtale B S hS X) :
-    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.1) (w : yoneda.obj W ⟶ Y.1)
-        (c : yoneda.obj U ⟶ C.1.left.1) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
+    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.obj) (w : yoneda.obj W ⟶ Y.obj)
+        (c : yoneda.obj U ⟶ C.obj.left.obj) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
       IsEtale B S hS v ∧ IsEtale B S hS w ∧ IsEtale B S hS c ∧
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
           (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS))) c ∧
-        IsPullback (yoneda.map a) (c ≫ C.1.hom.hom) v f.hom ∧
+        IsPullback (yoneda.map a) (c ≫ C.obj.hom.hom) v f.hom ∧
         IsPullback (yoneda.map t) (yoneda.map s) c c ∧
-        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.1.hom.hom) w f.hom :=
+        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.obj.hom.hom) w f.hom :=
   have h := isClosedImmersion_isSurjective_of_isThickening_range B S hS f
     (hT.isThickening B S hS)
   exists_liftedEtalePresentation_charts_of_isClosedImmersion_of_isSurjective B S hS f h.1 h.2 C

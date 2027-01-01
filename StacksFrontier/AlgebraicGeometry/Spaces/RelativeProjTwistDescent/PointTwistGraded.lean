@@ -286,7 +286,7 @@ variable {X' : AlgebraicSpaces s.site s.base s.containsBase} (g : X' ⟶ s.space
 morphism of base changes. -/
 private theorem baseChangeTwistPieceComparison_mul_aux
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -315,7 +315,7 @@ the comparison along the square of `AlgebraicGeometry.Space.RelativeProjSituatio
 of the degree-`n` piece of Tag 01O3's `θ`, as `AlgebraicGeometry.Space.pullbackIsoOfSquare`. -/
 private theorem baseChangeTwistPieceComparison_hom_hom_eq
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -345,7 +345,7 @@ private theorem baseChangeTwistPieceComparison_hom_hom_eq
 uncurried spelling. -/
 private theorem quasicoherentTensorHom_baseChangeTwistPieceComparison_hom
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -369,7 +369,7 @@ private theorem quasicoherentTensorHom_baseChangeTwistPieceComparison_hom
 uncurried spelling of the comparisons along the squares. -/
 private theorem quasicoherentTensorHom_baseChangeTwistPieceComparison_hom_eq
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -429,7 +429,7 @@ multiplications.**  Along a morphism `y : V ×_{X'} P' ⟶ U ×_X P` lying over 
 `U ×_X P`, pulled back along `y` and read through Stacks 01CD, to the multiplication of the twists
 of `V ×_{X'} P'`. -/
 theorem baseChangeTwistPieceComparison_mul {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -459,7 +459,7 @@ unit.**  Along a morphism `y : V ×_{X'} P' ⟶ U ×_X P` lying over `k` and `P'
 `y^*𝒪(0) ≅ 𝒪(0)` of Tag 01O3 carries the unit of the twists of `U ×_X P`, pulled back along `y`
 and read through Stacks 03LU, to the unit of the twists of `V ×_{X'} P'`. -/
 theorem baseChangeTwistPieceComparison_unit {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -500,7 +500,7 @@ Stacks 03EL followed by the comparisons and the multiplication of the attached t
 `V ×_{X'} P'`. -/
 theorem modulePullback_map_twistPieceMul_baseChangeTwistPieceComparison
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -525,7 +525,7 @@ section Point
 attribute [local instance] modulesMonoidalCategory
 
 variable (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
-  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- The relative Proj of the base change to the scheme point `f` is an algebraic space. -/
 theorem isAlgebraicSpace_pointRelativeProjFunctor :

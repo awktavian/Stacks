@@ -69,7 +69,7 @@ is abelian. -/
   _root_.SheafOfModules.instAbelian _
 
 attribute [local implicit_reducible] structureSheafRing
-  StrictlyPerfect.structureSheafOfRings CategoryTheory.sheafCompose
+  StrictlyPerfect.structureSheafOfRings
 
 end Reduction
 

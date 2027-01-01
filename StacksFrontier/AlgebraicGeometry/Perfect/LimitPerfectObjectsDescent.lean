@@ -72,18 +72,18 @@ theorem exists_isPerfect_derivedPullback_iso
     (Scheme.Hom.isPerfectRelativeTo_canonical_of_isPerfect t E'
       (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback t.toLRSHom.toShHom E hE))
   have hs : IsIso (D.identityRelative.structureMapAt i) := isIso_pullback_snd_id _
-  have : CompactSpace (D.identityRelative.descent.system.obj (op i.1)) := D.quasiCompact i.1
+  have : CompactSpace (D.identityRelative.descent.system.obj (op i.val)) := D.quasiCompact i.val
   have : CompactSpace (D.identityRelative.schemeAt i) :=
     (Scheme.homeoOfIso (asIso (D.identityRelative.structureMapAt i)).symm).compactSpace
   have hEi' := Scheme.Hom.isPerfect_of_isPerfectRelativeTo_of_isIso
     (D.identityRelative.structureMapAt i) Ei hEi
   let es := asIso (D.identityRelative.structureMapAt i)
   let p := D.identityRelative.projection i
-  let π := D.identityRelative.descent.limitCone.π.app (op i.1)
+  let π := D.identityRelative.descent.limitCone.π.app (op i.val)
   have h₁ : inv t ≫ p = π ≫ es.inv := by
     rw [IsIso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
     exact pullback.lift_snd _ _ _
-  exact ⟨i.1, i.2, (derivedPullback es.inv.toLRSHom.toShHom).obj Ei,
+  exact ⟨i.val, i.property, (derivedPullback es.inv.toLRSHom.toShHom).obj Ei,
     RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback _ Ei hEi',
     ⟨(Stacks.DerivedPullback.schemeFactorIso π es.inv _ rfl).app Ei ≪≫
       ((Stacks.DerivedPullback.schemeFactorIso (inv t) p _ h₁).app Ei).symm ≪≫

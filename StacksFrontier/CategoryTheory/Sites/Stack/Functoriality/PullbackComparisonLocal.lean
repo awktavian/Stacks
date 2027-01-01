@@ -537,7 +537,7 @@ morphisms of a single fibre of `𝒮` and the chosen restriction maps between th
 the form in which a presentation of the two objects of that fibre by points can be used. -/
 theorem hcore_of_fibrePair (K : GrothendieckTopology 𝒟)
     (hfib : ∀ (U : 𝒞) (A Bo : p.Fiber U) (n₁ n₂ : A ⟶ Bo) (V : 𝒟) (φ : V ⟶ u.obj U) (z : 𝒯)
-      (μ : z ⟶ F.obj A.1) (_ : q.IsStronglyCartesian φ μ),
+      (μ : z ⟶ F.obj A.val) (_ : q.IsStronglyCartesian φ μ),
       μ ≫ F.map (Functor.Fiber.fiberInclusion.map n₁) =
         μ ≫ F.map (Functor.Fiber.fiberInclusion.map n₂) →
       ∃ T ∈ K V, ∀ ⦃V₁ : 𝒟⦄ ⦃β : V₁ ⟶ V⦄, T.arrows β →
@@ -629,7 +629,7 @@ theorem hcore_of_fibrePair (K : GrothendieckTopology 𝒟)
       (Functor.pullbackFiberHom_fac (Functor.Fiber.homMk p (p.obj x₀) σ₁) d).symm.trans
         ((congrArg (fun t => Functor.Fiber.fiberInclusion.map t ≫
             Functor.IsPreFibered.pullbackMap
-              (Functor.pullbackFiber p (Functor.Fiber.mk rfl) (p.map τ₁)).2 d) hpbh).trans
+              (Functor.pullbackFiber p (Functor.Fiber.mk rfl) (p.map τ₁)).property d) hpbh).trans
           (Functor.pullbackFiberHom_fac (Functor.Fiber.homMk p (p.obj x₀) σ₂) d))
     rw [← hσ₁fac, ← hσ₂fac]
     exact (Category.assoc _ _ _).symm.trans

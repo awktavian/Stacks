@@ -73,10 +73,13 @@ theorem smallEtaleRingedToposHom_pushforward_eq (f : X ⟶ Y) :
   rfl
 
 /-- The pullback `f^*G = 𝒪_X ⊗_{f⁻¹𝒪_Y} f⁻¹G` of `𝒪_Y`-modules along a morphism `f : X ⟶ Y`
-of algebraic spaces. -/
+of algebraic spaces: the pullback of Stacks 03D6 along the morphism of small étale ringed topoi
+of `f`, which Stacks defines by this formula rather than as a left adjoint. That it is left
+adjoint to `AlgebraicGeometry.Space.modulePushforward` is
+`AlgebraicGeometry.Space.modulePullbackAdjunction`. -/
 @[stacks 03LU "pullback"]
 noncomputable def modulePullback (f : X ⟶ Y) :
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property :=
   (smallEtaleRingedToposModulesHom B S hS f).pullbackModules
 
 /-- The inverse image of `𝒪`-modules along a morphism of algebraic spaces is the pullback of
@@ -113,7 +116,7 @@ noncomputable def pushforwardModulesIsoModulePushforward (f : X ⟶ Y) :
 /-- The component-wise identification of the two direct images of modules is the identity on
 sections. -/
 theorem pushforwardModulesIsoModulePushforward_hom_app_val_app (f : X ⟶ Y)
-    (N : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ((smallEtaleRingedToposHom B S hS f).pushforwardModules.obj N).val.obj W) :
     ((pushforwardModulesIsoModulePushforward B S hS f).hom.app N).val.app W y = y := rfl
 
@@ -121,7 +124,7 @@ theorem pushforwardModulesIsoModulePushforward_hom_app_val_app (f : X ⟶ Y)
 sets. -/
 @[simp]
 theorem moduleSheafFunctor_map_pushforwardModulesIsoModulePushforward_hom_app (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((pushforwardModulesIsoModulePushforward B S hS f).hom.app F) =
       𝟙 ((smallToposMorphismTypeU B S hS f).pushforward.obj
@@ -131,7 +134,7 @@ theorem moduleSheafFunctor_map_pushforwardModulesIsoModulePushforward_hom_app (f
 underlying sheaves of sets. -/
 @[simp]
 theorem moduleSheafFunctor_map_pushforwardModulesIsoModulePushforward_inv_app (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((pushforwardModulesIsoModulePushforward B S hS f).inv.app F) =
       𝟙 ((smallToposMorphismTypeU B S hS f).pushforward.obj
@@ -140,7 +143,7 @@ theorem moduleSheafFunctor_map_pushforwardModulesIsoModulePushforward_inv_app (f
 /-- The direct image of modules acts on a morphism by the direct image of sheaves of sets
 `(AlgebraicGeometry.Space.smallToposMorphismTypeU f).pushforward` of the underlying morphism. -/
 theorem moduleSheafFunctor_map_modulePushforward_map_geometric (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((modulePushforward B S hS f).map φ) =
       (smallToposMorphismTypeU B S hS f).pushforward.map
@@ -150,16 +153,30 @@ theorem moduleSheafFunctor_map_modulePushforward_map_geometric (f : X ⟶ Y)
 /-- The transport along `AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward` is the
 identity on underlying sheaves of sets. -/
 theorem moduleSheafFunctor_map_eqToHom_pushforwardModules_eq_modulePushforward_app (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((eqToHom (pushforwardModules_eq_modulePushforward B S hS f)).app F) =
       𝟙 ((smallToposMorphismTypeU B S hS f).pushforward.obj
-        ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F)) :=
-  ((congrArg (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
-        (eqToHom_app (pushforwardModules_eq_modulePushforward B S hS f) F)).trans
-      (eqToHom_map (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y))
-        (Functor.congr_obj (pushforwardModules_eq_modulePushforward B S hS f) F))).trans
-    (eqToHom_refl _ _)
+        ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F)) := by
+  -- Both objects are identified with the common target separately, so the kernel never
+  -- compares the two restriction-of-scalars maps.
+  have h₁ : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
+      ((smallEtaleRingedToposHom B S hS f).pushforwardModules.obj F) =
+      (smallToposMorphismTypeU B S hS f).pushforward.obj
+        ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) := rfl
+  have h₂ : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
+      ((modulePushforward B S hS f).obj F) =
+      (smallToposMorphismTypeU B S hS f).pushforward.obj
+        ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) := rfl
+  have e₁ : eqToHom h₁ = 𝟙 _ := eqToHom_refl _ rfl
+  have e₂ : eqToHom h₂.symm = 𝟙 _ := eqToHom_refl _ rfl
+  refine ((congrArg (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
+      (eqToHom_app (pushforwardModules_eq_modulePushforward B S hS f) F)).trans
+    (eqToHom_map (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y))
+      (Functor.congr_obj (pushforwardModules_eq_modulePushforward B S hS f) F))).trans ?_
+  refine (eqToHom_trans h₁ h₂.symm).symm.trans ?_
+  rw [e₁, e₂]
+  exact Category.comp_id _
 
 /-- The transport along `AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward` is
 `AlgebraicGeometry.Space.pushforwardModulesIsoModulePushforward`. -/

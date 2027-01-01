@@ -114,7 +114,7 @@ image of `V` in `X`. -/
 public theorem range_smallEtalePairFst (W V : X.Etale) :
     Set.range (smallEtalePairFst W V).left.base
       = (W.hom : W.left ⟶ X).base ⁻¹' (smallEtaleImage V : Set X) := by
-  show Set.range (pullback.fst (W.hom : W.left ⟶ X) (V.hom : V.left ⟶ X)).base = _
+  change Set.range (pullback.fst (W.hom : W.left ⟶ X) (V.hom : V.left ⟶ X)).base = _
   exact Scheme.Pullback.range_fst _ _
 
 variable (F : Sheaf (Scheme.smallEtaleTopology X) (Type w))
@@ -140,14 +140,14 @@ public theorem GlobalSectionEqAt.of_hom {a b : F.obj.obj (op (terminal X.Etale))
 /-- The open subscheme of `X` over which two global sections of a sheaf on the small étale site
 agree: the union of the images of the objects of the site over which they agree. -/
 public def globalSectionEqOpen (a b : F.obj.obj (op (terminal X.Etale))) : X.Opens :=
-  ⨆ W : {W : X.Etale // GlobalSectionEqAt F a b W}, smallEtaleImage W.1
+  ⨆ W : {W : X.Etale // GlobalSectionEqAt F a b W}, smallEtaleImage W.val
 
 /-- The image of an object over which two global sections agree is contained in their equality
 locus. -/
 public theorem smallEtaleImage_le_globalSectionEqOpen
     {a b : F.obj.obj (op (terminal X.Etale))} {W : X.Etale} (h : GlobalSectionEqAt F a b W) :
     smallEtaleImage W ≤ globalSectionEqOpen F a b :=
-  le_iSup (fun W : {W : X.Etale // GlobalSectionEqAt F a b W} ↦ smallEtaleImage W.1) ⟨W, h⟩
+  le_iSup (fun W : {W : X.Etale // GlobalSectionEqAt F a b W} ↦ smallEtaleImage W.val) ⟨W, h⟩
 
 /-- A point lies in the equality locus of two global sections exactly when it is in the image of
 some object of the site over which they agree. -/
@@ -156,8 +156,8 @@ public theorem mem_globalSectionEqOpen_iff (a b : F.obj.obj (op (terminal X.Etal
       ∃ W : X.Etale, GlobalSectionEqAt F a b W ∧ x ∈ smallEtaleImage W := by
   refine ⟨fun hx ↦ ?_, fun ⟨W, hW, hx⟩ ↦ smallEtaleImage_le_globalSectionEqOpen F hW hx⟩
   obtain ⟨W, hW⟩ := Opens.mem_iSup.mp
-    (show x ∈ ⨆ W : {W : X.Etale // GlobalSectionEqAt F a b W}, smallEtaleImage W.1 from hx)
-  exact ⟨W.1, W.2, hW⟩
+    (show x ∈ ⨆ W : {W : X.Etale // GlobalSectionEqAt F a b W}, smallEtaleImage W.val from hx)
+  exact ⟨W.val, W.property, hW⟩
 
 /-- **The equality locus decides agreement.** Two global sections of a sheaf on the small étale
 site of `X` agree over any object of the site whose image in `X` is contained in their equality
@@ -171,7 +171,7 @@ public theorem eq_restrict_of_range_subset_globalSectionEqOpen
     (hA : Set.range (A.hom : A.left ⟶ X).base ⊆ (globalSectionEqOpen F a b : Set X)) :
     GlobalSectionEqAt F a b A := by
   have hcov : Sieve.ofArrows (fun W : {W : X.Etale // GlobalSectionEqAt F a b W} ↦
-      smallEtalePair A W.1) (fun W ↦ smallEtalePairFst A W.1) ∈
+      smallEtalePair A W.val) (fun W ↦ smallEtalePairFst A W.val) ∈
         Scheme.smallEtaleTopology X A := by
     rw [Scheme.ofArrows_mem_smallEtaleTopology_iff]
     ext y
@@ -181,7 +181,7 @@ public theorem eq_restrict_of_range_subset_globalSectionEqOpen
   refine (F.property.isSheafFor _ hcov).isSeparatedFor.ext fun {Y} {g} hg ↦ ?_
   obtain ⟨W, t, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
   have hY : GlobalSectionEqAt F a b Y :=
-    (W.2.of_hom F (smallEtalePairSnd A W.1)).of_hom F t
+    (W.property.of_hom F (smallEtalePairSnd A W.val)).of_hom F t
   rwa [map_map_terminal_from, map_map_terminal_from]
 
 /-- Two global sections of a sheaf on the small étale site whose equality locus is all of `X` are

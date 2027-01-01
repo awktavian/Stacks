@@ -140,20 +140,21 @@ variable {X Z : AlgebraicSpaces B S hS}
 sections of the kernel ideal sheaf of `k` over the chart `openChart V O` is the kernel of the
 base change `j : Z ×_X V ⟶ V` of `k` on the sections over `O`, read along `O.topIso`. -/
 theorem chartSectionIdeal_kernelIdealSheaf_openChart (k : Z ⟶ X)
-    (hk : yoneda.relativelyRepresentable k.hom) (V : SmallEtale B S hS X.1)
+    (hk : yoneda.relativelyRepresentable k.hom) (V : SmallEtale B S hS X.obj)
     (O : (chartScheme V).Opens) :
-    chartSectionIdeal B S hS X.1 X.2 (kernelIdealSheaf B S hS k) (openChart B S hS X.1 V O) =
+    chartSectionIdeal B S hS X.obj X.property (kernelIdealSheaf B S hS k) (openChart B S hS
+        X.obj V O) =
       Ideal.comap (openChartTopRingHom B S hS X V O)
-        (RingHom.ker (((BigFppfOver.toScheme B S hS).map (hk.snd V.1.hom)).app O).hom) := by
-  have h1 : chartSectionIdeal B S hS X.1 X.2 (kernelIdealSheaf B S hS k)
-      (openChart B S hS X.1 V O) =
+        (RingHom.ker (((BigFppfOver.toScheme B S hS).map (hk.snd V.obj.hom)).app O).hom) := by
+  have h1 : chartSectionIdeal B S hS X.obj X.property (kernelIdealSheaf B S hS k)
+      (openChart B S hS X.obj V O) =
       RingHom.ker ((BigFppfOver.toScheme B S hS).map
-        (hk.snd (openChart B S hS X.1 V O).1.hom)).appTop.hom := by
-    show (kernelIdealSheaf B S hS k).obj (op (openChart B S hS X.1 V O)) = _
+        (hk.snd (openChart B S hS X.obj V O).obj.hom)).appTop.hom := by
+    change (kernelIdealSheaf B S hS k).obj (op (openChart B S hS X.obj V O)) = _
     rw [kernelIdealSheaf_obj, ker_structureSharp_eq B S hS k hk _,
       chartPullbackRingHom_chartBaseChangeArrow]
     rfl
-  have h2 : hk.snd (openChart B S hS X.1 V O).1.hom =
+  have h2 : hk.snd (openChart B S hS X.obj V O).obj.hom =
       (openChartBaseChangeIso B S hS k hk V O).hom ≫
         openChartSmallBaseChangeProjection B S hS k hk V O :=
     (openChartBaseChangeIso_hom_comp_projection B S hS k hk V O).symm
@@ -170,10 +171,10 @@ theorem chartSectionIdeal_kernelIdealSheaf_openChart (k : Z ⟶ X)
     simp only [Scheme.Hom.comp_appTop, Scheme.Hom.id_appTop] at h
     exact h
   have hker := ker_morphismRestrict_appTop
-    ((BigFppfOver.toScheme B S hS).map (hk.snd V.1.hom)) O
+    ((BigFppfOver.toScheme B S hS).map (hk.snd V.obj.hom)) O
   have key : ((BigFppfOver.toScheme B S hS).map
-        (hk.snd (openChart B S hS X.1 V O).1.hom)).appTop =
-      ((((BigFppfOver.toScheme B S hS).map (hk.snd V.1.hom)) ∣_ O).appTop) ≫
+        (hk.snd (openChart B S hS X.obj V O).obj.hom)).appTop =
+      ((((BigFppfOver.toScheme B S hS).map (hk.snd V.obj.hom)) ∣_ O).appTop) ≫
         ((BigFppfOver.toScheme B S hS).map
           (openChartBaseChangeIso B S hS k hk V O).hom).appTop := by
     rw [h2, Functor.map_comp, Scheme.Hom.comp_appTop]
@@ -190,13 +191,14 @@ ideal of sections of the kernel ideal sheaf of `k` over `openChart V O` is the p
 `Stacks.Conormal.chartIdeal j O` along the ring isomorphism `Γ(O, ⊤) ≅ Γ(V, O)` of
 `AlgebraicGeometry.Space.openChartTopRingHom`. -/
 theorem chartSectionIdeal_kernelIdealSheaf_openChart_eq_comap_chartIdeal (k : Z ⟶ X)
-    (hk : yoneda.relativelyRepresentable k.hom) (V : SmallEtale B S hS X.1)
+    (hk : yoneda.relativelyRepresentable k.hom) (V : SmallEtale B S hS X.obj)
     (O : (chartScheme V).affineOpens)
-    [_root_.AlgebraicGeometry.IsImmersion ((BigFppfOver.toScheme B S hS).map (hk.snd V.1.hom))] :
-    chartSectionIdeal B S hS X.1 X.2 (kernelIdealSheaf B S hS k) (openChart B S hS X.1 V O.1) =
-      Ideal.comap (openChartTopRingHom B S hS X V O.1)
-        (Stacks.Conormal.chartIdeal ((BigFppfOver.toScheme B S hS).map (hk.snd V.1.hom)) O) :=
-  chartSectionIdeal_kernelIdealSheaf_openChart B S hS k hk V O.1
+    [_root_.AlgebraicGeometry.IsImmersion ((BigFppfOver.toScheme B S hS).map (hk.snd V.obj.hom))] :
+    chartSectionIdeal B S hS X.obj X.property (kernelIdealSheaf B S hS k) (openChart B S hS X.obj
+        V O.val) =
+      Ideal.comap (openChartTopRingHom B S hS X V O.val)
+        (Stacks.Conormal.chartIdeal ((BigFppfOver.toScheme B S hS).map (hk.snd V.obj.hom)) O) :=
+  chartSectionIdeal_kernelIdealSheaf_openChart B S hS k hk V O.val
 
 end OpenChart
 
@@ -248,10 +250,10 @@ theorem presheaf_etale_ι_immersionAmbient :
 /-- An étale scheme chart of `X ∖ ∂Z` composed with the inclusion is an étale scheme chart of
 `X`. -/
 theorem presheaf_etale_comp_ι_immersionAmbient
-    (V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).1) :
+    (V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).obj) :
     (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf
-      (V.1.hom ≫ (boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))).ι) :=
+      (V.obj.hom ≫ (boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))).ι) :=
   (isMultiplicative_presheaf_etale B S hS).comp_mem _ _ V.property
     (presheaf_etale_ι_immersionAmbient B S hS hX hZ i hi)
 
@@ -266,21 +268,21 @@ closed factor `Z ⟶ X ∖ ∂Z` along every étale scheme chart `V` of `X ∖ �
 immersion of schemes. -/
 theorem quasiRegularImmersionProperty_closedFactor_of_isQuasiRegularImmersion
     (h : IsQuasiRegularImmersion B S hS i)
-    (V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).1) :
+    (V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).obj) :
     quasiRegularImmersionProperty ((BigFppfOver.toScheme B S hS).map
-      ((isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1.snd V.1.hom)) := by
+      ((isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1.snd V.obj.hom)) := by
   obtain ⟨hi', hall⟩ := h
   set ι := (boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))).ι
   set hk := (isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1
-  set q := V.1.hom ≫ ι
-  have hQ := hall V.1.left q (presheaf_etale_comp_ι_immersionAmbient B S hS hX hZ i hi V)
-  have : Mono (show (immersionAmbient B S hS hX hZ i hi).1 ⟶ X₀ from ι) := inferInstanceAs
+  set q := V.obj.hom ≫ ι
+  have hQ := hall V.obj.left q (presheaf_etale_comp_ι_immersionAmbient B S hS hX hZ i hi V)
+  have : Mono (show (immersionAmbient B S hS hX hZ i hi).obj ⟶ X₀ from ι) := inferInstanceAs
     (Mono (boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))).ι)
   have hright : IsPullback (𝟙 Z₀) (immersionClosedFactorization B S hS hX hZ i hi).hom i ι :=
     IsPullback.of_horiz_isIso_mono ⟨by
       rw [Category.id_comp, immersionClosedFactorization_hom_comp_ι]⟩
-  have hsq : IsPullback (hk.fst V.1.hom ≫ 𝟙 Z₀) (yoneda.map (hk.snd V.1.hom)) i q :=
-    (hk.isPullback V.1.hom).paste_horiz hright
+  have hsq : IsPullback (hk.fst V.obj.hom ≫ 𝟙 Z₀) (yoneda.map (hk.snd V.obj.hom)) i q :=
+    (hk.isPullback V.obj.hom).paste_horiz hright
   obtain ⟨e, he⟩ := exists_iso_comp_snd_eq hi' q hsq
   rw [← he, Functor.map_comp]
   exact (quasiRegularImmersionProperty.cancel_left_of_respectsIso _ _).mpr hQ
@@ -289,9 +291,9 @@ theorem quasiRegularImmersionProperty_closedFactor_of_isQuasiRegularImmersion
 étale scheme chart of `X ∖ ∂Z` is a quasi-regular immersion of schemes, then `i` is a
 quasi-regular immersion. -/
 theorem isQuasiRegularImmersion_of_quasiRegularImmersionProperty_closedFactor
-    (h : ∀ V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).1,
+    (h : ∀ V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).obj,
       quasiRegularImmersionProperty ((BigFppfOver.toScheme B S hS).map
-        ((isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1.snd V.1.hom))) :
+        ((isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1.snd V.obj.hom))) :
     IsQuasiRegularImmersion B S hS i := by
   refine ⟨hi.1, fun W q hq => ?_⟩
   set U := boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))
@@ -302,7 +304,7 @@ theorem isQuasiRegularImmersion_of_quasiRegularImmersionProperty_closedFactor
   set hk := hkc.1
   set a := hιr.fst q
   have ha := presheaf_etale_fst_of_isPullback B S hS (hιr.isPullback q) hq
-  let V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).1 :=
+  let V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).obj :=
     ⟨CostructuredArrow.mk a, ha⟩
   have : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (hιr.snd q)) :=
     hU.2.2 q (hιr.fst q) (hιr.snd q) (hιr.isPullback q)
@@ -326,9 +328,9 @@ base change of the closed factorisation `Z ⟶ X ∖ ∂Z` of Stacks 04CE along 
 immersion of schemes. -/
 theorem isQuasiRegularImmersion_iff_forall_closedFactor :
     IsQuasiRegularImmersion B S hS i ↔
-      ∀ V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).1,
+      ∀ V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).obj,
         quasiRegularImmersionProperty ((BigFppfOver.toScheme B S hS).map
-          ((isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1.snd V.1.hom)) :=
+          ((isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1.snd V.obj.hom)) :=
   ⟨fun h V => quasiRegularImmersionProperty_closedFactor_of_isQuasiRegularImmersion
       B S hS hX hZ i hi h V,
     isQuasiRegularImmersion_of_quasiRegularImmersionProperty_closedFactor B S hS hX hZ i hi⟩
@@ -339,24 +341,25 @@ the base change of its closed factor `Z ⟶ X ∖ ∂Z` along every étale schem
 `X ∖ ∂Z`. -/
 theorem locallyOfFinitePresentation_closedFactor_baseChange
     (h : IsLocallyOfFinitePresentation B S hS i)
-    (V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).1) :
+    (V : SmallEtale B S hS (immersionAmbient B S hS hX hZ i hi).obj) :
     LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map
-      ((isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1.snd V.1.hom)) := by
+      ((isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1.snd V.obj.hom)) := by
   set hk := (isClosedImmersion_immersionClosedFactorization B S hS hX hZ i hi).1
-  have hfst := presheaf_etale_fst_of_isPullback B S hS (hk.isPullback V.1.hom) V.property
-  refine h _ V.1.left (hk.fst V.1.hom)
-    (V.1.hom ≫ (boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))).ι)
-    (hk.snd V.1.hom) hfst (presheaf_etale_comp_ι_immersionAmbient B S hS hX hZ i hi V) ?_
-  have hw := hk.w V.1.hom
-  calc yoneda.map (hk.snd V.1.hom) ≫ V.1.hom ≫
+  have hfst := presheaf_etale_fst_of_isPullback B S hS (hk.isPullback V.obj.hom) V.property
+  refine h _ V.obj.left (hk.fst V.obj.hom)
+    (V.obj.hom ≫ (boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))).ι)
+    (hk.snd V.obj.hom) hfst (presheaf_etale_comp_ι_immersionAmbient B S hS hX hZ i hi V) ?_
+  have hw := hk.w V.obj.hom
+  calc yoneda.map (hk.snd V.obj.hom) ≫ V.obj.hom ≫
         (boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))).ι
-      = (yoneda.map (hk.snd V.1.hom) ≫ V.1.hom) ≫
+      = (yoneda.map (hk.snd V.obj.hom) ≫ V.obj.hom) ≫
         (boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))).ι :=
         (Category.assoc _ _ _).symm
-    _ = (hk.fst V.1.hom ≫ (immersionClosedFactorization B S hS hX hZ i hi).hom) ≫
+    _ = (hk.fst V.obj.hom ≫ (immersionClosedFactorization B S hS hX hZ i hi).hom) ≫
         (boundaryComplement B S hS X₀ (Set.range (pointsMap B S hS Z₀ i))).ι := by rw [hw]
-    _ = hk.fst V.1.hom ≫ i := (Category.assoc _ _ _).trans
-        (congrArg (hk.fst V.1.hom ≫ ·) (immersionClosedFactorization_hom_comp_ι B S hS hX hZ i hi))
+    _ = hk.fst V.obj.hom ≫ i := (Category.assoc _ _ _).trans
+        (congrArg (hk.fst V.obj.hom ≫ ·)
+            (immersionClosedFactorization_hom_comp_ι B S hS hX hZ i hi))
 
 end ClosedFactor
 

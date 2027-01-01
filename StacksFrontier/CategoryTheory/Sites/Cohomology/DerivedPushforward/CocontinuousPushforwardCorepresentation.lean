@@ -79,14 +79,13 @@ section Yoneda
 
 variable {D : Type u₂} [Category.{v₂} D]
 
-set_option linter.checkUnivs false in
 /-- Morphisms from the free abelian presheaf on a representable presheaf are sections, at
 independent universes. -/
-def freeUliftYonedaHomAddEquiv (V : D) (F : Dᵒᵖ ⥤ AddCommGrpCat.{max u₁ u₂ v₁ v₂ w}) :
-    ((uliftYoneda.{max u₁ u₂ v₁ w}.obj V ⋙ AddCommGrpCat.free) ⟶ F) ≃+ F.obj (op V) :=
+def freeUliftYonedaHomAddEquiv (V : D) (F : Dᵒᵖ ⥤ AddCommGrpCat.{max u₂ v₂ w}) :
+    ((uliftYoneda.{max u₂ w}.obj V ⋙ AddCommGrpCat.free) ⟶ F) ≃+ F.obj (op V) :=
   let e := ((AddCommGrpCat.adj.whiskerRight Dᵒᵖ).homEquiv
-      (uliftYoneda.{max u₁ u₂ v₁ w}.obj V) F).trans
-    (uliftYonedaEquiv.{max u₁ u₂ v₁ w} (F := F ⋙ forget AddCommGrpCat))
+      (uliftYoneda.{max u₂ w}.obj V) F).trans
+    (uliftYonedaEquiv.{max u₂ w} (F := F ⋙ forget AddCommGrpCat))
   { toFun := e
     invFun := e.symm
     left_inv := e.left_inv
@@ -124,7 +123,7 @@ def pushforwardCorepHomAddEquiv (V : D) (F : Sheaf J AddCommGrpCat.{max u₁ u�
       (w.op ⋙ uliftYoneda.{max u₁ u₂ v₁ w}.obj V ⋙ AddCommGrpCat.free) F).trans
     (((w.op.ranAdjunction AddCommGrpCat.{max u₁ u₂ v₁ v₂ w}).homAddEquiv
         (uliftYoneda.{max u₁ u₂ v₁ w}.obj V ⋙ AddCommGrpCat.free) F.obj).trans
-      (freeUliftYonedaHomAddEquiv.{w, v₁, u₁, v₂, u₂} V (w.op.ran.obj F.obj)))
+      (freeUliftYonedaHomAddEquiv.{max u₁ v₁ w, v₂, u₂} V (w.op.ran.obj F.obj)))
 
 /-- The bijection `pushforwardCorepHomAddEquiv` is natural in the sheaf. -/
 lemma pushforwardCorepHomAddEquiv_naturality (V : D)
@@ -142,10 +141,10 @@ lemma pushforwardCorepHomAddEquiv_naturality (V : D)
     ((sheafificationAdjunction J AddCommGrpCat.{max u₁ u₂ v₁ v₂ w}).homEquiv
       (w.op ⋙ uliftYoneda.{max u₁ u₂ v₁ w}.obj V ⋙ AddCommGrpCat.free) F x)
     ((sheafToPresheaf J AddCommGrpCat.{max u₁ u₂ v₁ v₂ w}).map β)
-  refine (congrArg (fun t => freeUliftYonedaHomAddEquiv.{w, v₁, u₁, v₂, u₂} V (w.op.ran.obj G.obj)
+  refine (congrArg (fun t => freeUliftYonedaHomAddEquiv.{max u₁ v₁ w, v₂, u₂} V (w.op.ran.obj G.obj)
     ((w.op.ranAdjunction AddCommGrpCat.{max u₁ u₂ v₁ v₂ w}).homEquiv
       (uliftYoneda.{max u₁ u₂ v₁ w}.obj V ⋙ AddCommGrpCat.free) G.obj t)) h1).trans ?_
-  refine (congrArg (fun t => freeUliftYonedaHomAddEquiv.{w, v₁, u₁, v₂, u₂} V
+  refine (congrArg (fun t => freeUliftYonedaHomAddEquiv.{max u₁ v₁ w, v₂, u₂} V
     (w.op.ran.obj G.obj) t) h2).trans ?_
   rfl
 

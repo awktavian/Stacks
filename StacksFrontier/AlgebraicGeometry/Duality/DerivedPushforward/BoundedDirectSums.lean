@@ -216,8 +216,8 @@ theorem isIso_sigmaComparison_of_isGE_isLE_self (a : ℤ) {α : Type u}
   have hpres : PreservesColimit
       (Discrete.functor fun j ↦ (DerivedCategory.singleFunctor X.Modules a).obj (N j))
       (Stacks.Duality.derivedPushforward f) :=
-    preservesColimit_discreteFunctor_of_isIso_sigmaComparison _ _
-      (isIso_sigmaComparison_singleFunctor_obj f a N)
+    PreservesCoproduct.of_iso_comparison _ _
+      (i := isIso_sigmaComparison_singleFunctor_obj f a N)
   have hdiag : (Discrete.functor fun j ↦ (DerivedCategory.singleFunctor X.Modules a).obj (N j))
       ≅ Discrete.functor E :=
     Discrete.natIso fun i ↦ ((hN i.as).some).symm
@@ -280,8 +280,8 @@ colimit. -/
 theorem preservesColimit_discrete_of_isGE_isLE {α : Type u} (a b : ℤ)
     (E : α → DerivedCategory X.Modules) (hge : ∀ j, (E j).IsGE a) (hle : ∀ j, (E j).IsLE b) :
     PreservesColimit (Discrete.functor E) (Stacks.Duality.derivedPushforward f) :=
-  preservesColimit_discreteFunctor_of_isIso_sigmaComparison _ E
-    (isIso_sigmaComparison_of_isGE_isLE f a b E hge hle)
+  PreservesCoproduct.of_iso_comparison _ E
+    (i := isIso_sigmaComparison_of_isGE_isLE f a b E hge hle)
 
 end Stacks.Duality.DerivedPushforward
 

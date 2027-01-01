@@ -53,9 +53,9 @@ def milnorKTwoSteinbergSubmodule (k : Type u) [Field k] :
     Submodule ℤ (TensorProduct ℤ (Additive kˣ) (Additive kˣ)) :=
   Submodule.span ℤ <| Set.range fun x : { x : k // x ≠ 0 ∧ x ≠ 1 } ↦
     TensorProduct.tmul ℤ
-      (Additive.ofMul (Units.mk0 x.1 x.2.1))
+      (Additive.ofMul (Units.mk0 x.val x.property.1))
       (Additive.ofMul
-        (Units.mk0 (1 - x.1) (sub_ne_zero.mpr (Ne.symm x.2.2))))
+        (Units.mk0 (1 - x.val) (sub_ne_zero.mpr (Ne.symm x.property.2))))
 
 /-- The tensor square of `Additive kˣ` is the second tensor power of `Additive kˣ`. -/
 def milnorKTwoTensorEquiv (k : Type u) [Field k] :
@@ -317,8 +317,8 @@ noncomputable def milnorKTwoEquivTensorProductQuotient (k : Type u) [Field k] :
   let coeEquiv :
       (milnorKTwoSubgroup k) ≃ₗ[ℤ]
         AddSubgroup.toIntSubmodule (milnorKTwoSubgroup k) :=
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
+    { toFun := fun x => ⟨x.val, x.property⟩
+      invFun := fun x => ⟨x.val, x.property⟩
       left_inv _ := rfl
       right_inv _ := rfl
       map_add' _ _ := rfl

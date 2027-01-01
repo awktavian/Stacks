@@ -222,13 +222,13 @@ Stacks 083Q. -/
 noncomputable abbrev universalThickeningCompFibreSubspace : ClosedSubspaces B S hS Z'.obj :=
   ⟨Y.preimage (universalThickeningCompMap B S hS i hZ hY hfac).hom,
     isClosedSubspace_preimage B S hS
-      (universalThickeningCompMap B S hS i hZ hY hfac).hom Y Y'.2 Z'.2
+      (universalThickeningCompMap B S hS i hZ hY hfac).hom Y Y'.property Z'.property
       (IsNthOrderThickening.isThickening B S hS hY.firstOrder).1⟩
 
 /-- The fibre product `Y ×_{Y'} Z'`, as an algebraic space over `S`. -/
 noncomputable abbrev universalThickeningCompFibre : AlgebraicSpaces B S hS :=
-  ⟨(universalThickeningCompFibreSubspace B S hS i hZ hY hfac).1.toFunctor,
-    (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).2.1⟩
+  ⟨(universalThickeningCompFibreSubspace B S hS i hZ hY hfac).val.toFunctor,
+    (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).property.1⟩
 
 /-- The inclusion `Y ×_{Y'} Z' ⟶ Z'`. -/
 noncomputable abbrev universalThickeningCompFibreInclusion :
@@ -247,7 +247,7 @@ noncomputable abbrev universalThickeningCompStructure :
 the inclusion of the fibre product. -/
 noncomputable abbrev universalThickeningCompSub :
     Subfunctor (universalThickeningCompFibre B S hS i hZ hY hfac).obj :=
-  Z.preimage (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).1.ι
+  Z.preimage (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).val.ι
 
 /-! ### Clause (1): the fibre product is the universal first-order thickening over `Y` -/
 

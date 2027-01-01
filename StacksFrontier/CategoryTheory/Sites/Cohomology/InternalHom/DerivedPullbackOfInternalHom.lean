@@ -51,12 +51,11 @@ limitation is recorded for the unit in the implementation notes of
 
 ## Implementation notes
 
-A ringed topos and a ringed site carry the same data, and both the derived internal Hom of
-Stacks 0A97 and the bijection of Stacks 08J8 are stated for a ringed site, so they are read off
-the presenting ringed sites `AlgebraicGeometry.RingedTopos.toRingedSite` of the two ringed
-topoi; the derived pullback of Stacks 06YY and the comparison of Stacks 07A4 are stated for the
-ringed topoi themselves. Nothing is transported: the two structures have the same structure
-sheaf, hence the same sheaf of rings and the same category of modules.
+A ringed topos is the ringed site presenting it. Both the derived internal Hom of Stacks 0A97
+and the bijection of Stacks 08J8 are stated for a ringed site, and they are applied to the two
+ringed topoi as they stand; the derived pullback of Stacks 06YY and the comparison of
+Stacks 07A4 are stated for the ringed topoi. Nothing is transported: the structure sheaf is the
+same, hence so are the sheaf of rings and the category of modules.
 
 The two sides also present the derived tensor product of Stacks 06YU differently — the
 internal-Hom side through `Stacks.SheafOfModules.derivedTensorProductFunctor` of a ringed site,
@@ -73,7 +72,7 @@ image along a merely continuous functor need not be exact, so such an `h` need n
 morphism of topoi at all; `hmos` is what makes it one. It is carried for the same reason, and in
 the same shape, by Stacks 07A4 in this development.
 
-Both ringed topoi are taken at `RingedTopos.{u, u, u}`, so that the object, morphism and
+Both ringed topoi are taken at `RingedSite.{u, u, u}`, so that the object, morphism and
 section universes agree and the sites are small. This narrowing is not chosen here: it is the
 one carried by Stacks 07A4 and by Stacks 08J8 in this development, which inherit it in turn
 from the K-flat resolutions of Stacks 06YS behind the derived tensor product of Stacks 06YU.
@@ -123,7 +122,7 @@ end AlgebraicGeometry.RingedSite
 
 namespace AlgebraicGeometry.RingedToposSiteHom
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -149,24 +148,24 @@ variable {X Y : RingedTopos.{u, u, u}}
 the evaluation map `RSheafHom(K, L) ⊗^L_{O'} K ⟶ L`, whose source is identified with the derived
 tensor product of the pullbacks by the monoidality of derived pullback, Stacks 07A4. -/
 def derivedPullbackSheafHomPairing :
-    ((Stacks.SheafOfModules.derivedTensorProductFunctor (RingedTopos.toRingedSite X)).obj
+    ((Stacks.SheafOfModules.derivedTensorProductFunctor X).obj
         ((derivedPullback h).obj
           (((RingedSite.derivedSheafHomBifunctor
-            (RingedTopos.toRingedSite Y)).obj (op K)).obj L))).obj
+            Y).obj (op K)).obj L))).obj
       ((derivedPullback h).obj K) ⟶ (derivedPullback h).obj L :=
-  (RingedSite.derivedTensorObjIso (RingedTopos.toRingedSite X)
+  (RingedSite.derivedTensorObjIso X
         ((derivedPullback h).obj
           (((RingedSite.derivedSheafHomBifunctor
-            (RingedTopos.toRingedSite Y)).obj (op K)).obj L))
+            Y).obj (op K)).obj L))
         ((derivedPullback h).obj K)).hom ≫
     ((Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso h hmos).app
         ((((RingedSite.derivedSheafHomBifunctor
-          (RingedTopos.toRingedSite Y)).obj (op K)).obj L), K)).inv ≫
+          Y).obj (op K)).obj L), K)).inv ≫
       (derivedPullback h).map
-        ((RingedSite.derivedTensorObjIso (RingedTopos.toRingedSite Y)
+        ((RingedSite.derivedTensorObjIso Y
               (((RingedSite.derivedSheafHomBifunctor
-                (RingedTopos.toRingedSite Y)).obj (op K)).obj L) K).inv ≫
-          RingedSite.derivedSheafHomCounit (RingedTopos.toRingedSite Y) K L)
+                Y).obj (op K)).obj L) K).inv ≫
+          RingedSite.derivedSheafHomCounit Y K L)
 
 /-- **Stacks 08JF: the canonical map `Lh^* RSheafHom(K, L) ⟶ RSheafHom(Lh^* K, Lh^* L)`** in
 `D(O)`, for a morphism of ringed topoi `h : (Sh(C), O) ⟶ (Sh(C'), O')` and objects `K`, `L` of
@@ -176,13 +175,13 @@ tensor–internal-Hom bijection of Stacks 08J8 on the source topos. -/
 def derivedPullbackSheafHomMap :
     (derivedPullback h).obj
         (((RingedSite.derivedSheafHomBifunctor
-          (RingedTopos.toRingedSite Y)).obj (op K)).obj L) ⟶
-      ((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X)).obj
+          Y).obj (op K)).obj L) ⟶
+      ((RingedSite.derivedSheafHomBifunctor X).obj
         (op ((derivedPullback h).obj K))).obj ((derivedPullback h).obj L) :=
-  (RingedSite.derivedCurryHomEquiv (RingedTopos.toRingedSite X)
+  (RingedSite.derivedCurryHomEquiv X
       ((derivedPullback h).obj
         (((RingedSite.derivedSheafHomBifunctor
-          (RingedTopos.toRingedSite Y)).obj (op K)).obj L))
+          Y).obj (op K)).obj L))
       ((derivedPullback h).obj K) ((derivedPullback h).obj L)).symm
     (derivedPullbackSheafHomPairing h hmos K L)
 

@@ -57,7 +57,7 @@ unconditional in `f`.  The derived statement will carry
 pullback exists throughout this directory, and that is not a weakening: without it the
 underlying continuous functor of `f` need not induce a morphism of topoi at all.
 
-**Universes.**  Everything is at `AlgebraicGeometry.RingedTopos.{u, u, u}`, as in
+**Universes.**  Everything is at `AlgebraicGeometry.RingedSite.{u, u, u}`, as in
 `StacksPullbackFactorization`.
 
 **No tag is placed in this file.**  The assertion of Stacks 08I6 is about derived categories and
@@ -82,7 +82,7 @@ open Stacks Stacks.FlatChangeOfRings StacksPullbackFactorization
 attribute [local instance]
   AlgebraicGeometry.SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

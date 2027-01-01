@@ -189,7 +189,7 @@ theorem splitChartOrigin_mk_ι (k : LinearMap.ker p) :
         (Away.mk (grading A M) (ι_mem_grading_one s) 1 (ι A M (k : M))
           (ι_mem_grading_smul _)) = 0 := by
   rw [splitChartOrigin_mk, SymmetricAlgebra.lift_ι_apply]
-  exact k.2
+  exact k.property
 
 /-- **The zero section read in `Proj`.** The zero section of the affine bundle `𝐀(K)`, followed by
 the chart, is the `A`-point `Stacks.ProjectiveBundleConormal.splitChartOrigin` of the standard

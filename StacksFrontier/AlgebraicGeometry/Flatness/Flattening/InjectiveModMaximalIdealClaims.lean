@@ -64,7 +64,7 @@ theorem universallyInjective_of_isNilpotent_of_baseChange
     UniversallyInjectivePoly.{u₁, u₄} f := by
   refine Module.Flat.universallyInjectivePoly_of_annihilated_of_isNilpotent f hI ?_
   intro Q _ _ hQ
-  have hkill : Module.IsTorsionBySet R Q I := fun q r => hQ r.1 r.2 q
+  have hkill : Module.IsTorsionBySet R Q I := fun q r => hQ r.val r.property q
   let : Module (R ⧸ I) Q := hkill.module
   have : IsScalarTower R (R ⧸ I) Q := hkill.isScalarTower
   exact injective_rTensor_of_universallyInjective_baseChange f (R ⧸ I) hf Q

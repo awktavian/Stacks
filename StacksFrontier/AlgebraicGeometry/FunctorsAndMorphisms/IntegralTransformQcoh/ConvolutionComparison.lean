@@ -289,7 +289,7 @@ def pr23ComparisonNatTrans (L : (pullback Y.hom Z.hom).Modules) :
     Functor.whiskerLeft (Scheme.Modules.pullback (fourierMukaiPr12 X.hom Y.hom Z.hom) ⋙
         Scheme.Modules.pushforward (fourierMukaiPr23 X.hom Y.hom Z.hom))
       (Functor.whiskerRight ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-          ((pullback Y.hom Z.hom)).presheaf ((pullback Y.hom Z.hom)).ringCatSheaf.2 (L))).hom
+          ((pullback Y.hom Z.hom)).presheaf ((pullback Y.hom Z.hom)).ringCatSheaf.property (L))).hom
         (Scheme.Modules.pushforward (pullback.snd Y.hom Z.hom))) ≫
     Functor.whiskerLeft (Scheme.Modules.pullback (fourierMukaiPr12 X.hom Y.hom Z.hom))
       (Functor.whiskerRight (projectionFormulaSourceNatTrans (fourierMukaiPr23 X.hom Y.hom Z.hom) L)
@@ -326,12 +326,12 @@ theorem isIso_pr23ComparisonNatTrans_app_pushforward (L : (pullback Y.hom Z.hom)
         ((Scheme.Modules.pushforward W.ι).obj N))) :=
     isIso_app_of_iso_of_isIso_app _ (@asIso _ _ _ _ _ hbc₂) hpf₀
   have hsw : IsIso (((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-      ((pullback Y.hom Z.hom)).presheaf ((pullback Y.hom Z.hom)).ringCatSheaf.2 (L))).hom.app
+      ((pullback Y.hom Z.hom)).presheaf ((pullback Y.hom Z.hom)).ringCatSheaf.property (L))).hom.app
       ((Scheme.Modules.pushforward (fourierMukaiPr23 X.hom Y.hom Z.hom)).obj
         ((Scheme.Modules.pullback (fourierMukaiPr12 X.hom Y.hom Z.hom)).obj
           ((Scheme.Modules.pushforward W.ι).obj N)))) :=
     (((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-      ((pullback Y.hom Z.hom)).presheaf ((pullback Y.hom Z.hom)).ringCatSheaf.2 (L))).app
+      ((pullback Y.hom Z.hom)).presheaf ((pullback Y.hom Z.hom)).ringCatSheaf.property (L))).app
         _).isIso_hom
   have h1 := @Functor.map_isIso _ _ _ _ _ _
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
@@ -368,7 +368,8 @@ def pr23ComparisonTargetIso (L : Scheme.QuasicoherentModules (pullback Y.hom Z.h
       Scheme.Modules.pullback (fourierMukaiPr12 X.hom Y.hom Z.hom))
     (Functor.isoWhiskerRight ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
           ((fourierMukaiTripleProduct X.hom Y.hom Z.hom)).presheaf
-          ((fourierMukaiTripleProduct X.hom Y.hom Z.hom)).ringCatSheaf.2 ((pr23Kernel L).obj))).symm
+          ((fourierMukaiTripleProduct X.hom Y.hom Z.hom)).ringCatSheaf.property
+              ((pr23Kernel L).obj))).symm
         (Scheme.Modules.pushforward (fourierMukaiPr23 X.hom Y.hom Z.hom) ⋙
           Scheme.Modules.pushforward (pullback.snd Y.hom Z.hom)) ≪≫
       Functor.isoWhiskerLeft (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
@@ -458,11 +459,11 @@ theorem isIso_pr23ComparisonNatTrans_app
   have hVb : ∀ i j, IsAffineHom (V i ⊓ V j).ι := fun i j => by
     rw [hVinf]; have := hUb i j; exact isAffineHom_fstOpen_ι _
   have hVa' : ∀ i, IsAffineHom ((V i).ι ≫ pullback.snd X.hom Y.hom) := fun i =>
-    isAffineHom_fstOpen_ι_snd (U i) (i : X.left.affineOpens).2
+    isAffineHom_fstOpen_ι_snd (U i) (i : X.left.affineOpens).property
   have hVb' : ∀ i j, IsAffineHom ((V i ⊓ V j).ι ≫ pullback.snd X.hom Y.hom) := fun i j => by
     rw [hVinf]
     exact isAffineHom_fstOpen_ι_snd _
-      (IsAffineOpen.inf (i : X.left.affineOpens).2 (j : X.left.affineOpens).2)
+      (IsAffineOpen.inf (i : X.left.affineOpens).property (j : X.left.affineOpens).property)
   have : ∀ i, QuasiCompact (V i).ι := fun i => by have := hVa i; infer_instance
   have : ∀ i, QuasiSeparated (V i).ι := fun i => by have := hVa i; infer_instance
   have : ∀ i j, QuasiCompact (V i ⊓ V j).ι := fun i j => by have := hVb i j; infer_instance
@@ -542,13 +543,13 @@ def pullbackTargetFunctorRestrictIso (U : X.left.Opens) [IsAffineHom U.ι]
         Scheme.Modules.pushforward h ⋙ Scheme.Modules.pushforward (pullback.snd X.hom Z.hom)) ≪≫
     Functor.isoWhiskerLeft (F₃ ⋙ Scheme.Modules.pushforward W.ι)
       (Functor.isoWhiskerRight ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-          (T).presheaf (T).ringCatSheaf.2 (G)))
+          (T).presheaf (T).ringCatSheaf.property (G)))
         (Scheme.Modules.pushforward h ⋙ Scheme.Modules.pushforward (pullback.snd X.hom Z.hom))) ≪≫
     Functor.isoWhiskerRight (projectionFormulaSourceIsoOfFunctor W.ι G hG F₃ hF₃)
       (Scheme.Modules.pushforward h ⋙ Scheme.Modules.pushforward (pullback.snd X.hom Z.hom)) ≪≫
     Functor.isoWhiskerLeft F₃ (Functor.isoWhiskerRight
       (((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight W.toScheme.presheaf
-        W.toScheme.ringCatSheaf.2 ((Scheme.Modules.pullback W.ι).obj G))).symm ≪≫
+        W.toScheme.ringCatSheaf.property ((Scheme.Modules.pullback W.ι).obj G))).symm ≪≫
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           W.toScheme.toRingedSpace.sheaf).mapIso
             ((Scheme.Modules.restrictFunctorIsoPullback W.ι).app G).symm)
@@ -683,13 +684,14 @@ theorem isIso_projectionFormulaMap_pullback [IsAffineHom (pullback.diagonal (ter
         (iSup_affineOpens_eq_top X.left)
   · intro U
     let V := pullback.fst X.hom Z.hom ⁻¹ᵁ (U : X.left.Opens)
-    have : IsAffine (U : X.left.Opens).toScheme := U.2
+    have : IsAffine (U : X.left.Opens).toScheme := U.property
     have hMU : ((Scheme.Modules.restrictFunctor (U : X.left.Opens).ι).obj M).IsQuasicoherent :=
       have := hM
       Scheme.Modules.isQuasicoherent_restrictFunctor _ M
     obtain ⟨P⟩ := Stacks.AlgebraicGeometry.ProjectionFormula.nonempty_presentation_of_isAffine
       (S := (U : X.left.Opens).toScheme) hMU
-    have hloc := isIso_projectionFormulaMap_restrict_pullback_cokernel h G (U : X.left.Opens) U.2 hG
+    have hloc := isIso_projectionFormulaMap_restrict_pullback_cokernel h G (U : X.left.Opens)
+      U.property hG
       (hR U) _ _ P.isColimit
     have hloc' : IsIso ((projectionFormulaTargetNatTrans (h ∣_ V)
         ((Scheme.Modules.restrictFunctor (h ⁻¹ᵁ V).ι).obj G)).app

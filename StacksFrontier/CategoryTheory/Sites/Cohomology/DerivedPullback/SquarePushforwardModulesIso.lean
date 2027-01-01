@@ -128,7 +128,7 @@ open Stacks.Sheaves.RingedToposModules
 
 universe u
 
-variable {X' X Y' Y : RingedTopos.{u, u, u}}
+variable {X' X Y' Y : RingedSite.{u, u, u}}
   [X'.J.HasSheafCompose (forget RingCat.{u})] [X.J.HasSheafCompose (forget RingCat.{u})]
   [Y'.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -206,7 +206,7 @@ theorem unit_comp_map_squarePullbackIso_hom_app
         (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules g'.toModulesHom))).hom.app
             K :=
     rfl
-  have ha : ∀ {A B : RingedTopos.{u, u, u}} [A.J.HasSheafCompose (forget RingCat.{u})]
+  have ha : ∀ {A B : RingedSite.{u, u, u}} [A.J.HasSheafCompose (forget RingCat.{u})]
       [B.J.HasSheafCompose (forget RingCat.{u})]
       [A.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
       [B.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

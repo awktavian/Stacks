@@ -40,29 +40,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 space over `S`, deduced from the same statement over the terminal scheme, `htm`. -/
 theorem exists_isAffineSpace_of_closedSubspaces_of_terminal
     (htm : ∀ (Y : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal)
-      (_ : IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal Y.1)
-      (_ : IsAbsolutelySeparated B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal Y.1)
+      (_ : IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal Y.obj)
+      (_ : IsAbsolutelySeparated B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal Y.obj)
       {ι : Type u} [Preorder ι] [IsDirected ι (· ≤ ·)] (i₀ : ι)
-      (Z : ι → ClosedSubspaces B (⊤_ Scheme.{u}) B.contains_terminal Y.1)
-      (_ : ∀ ⦃i j⦄, i ≤ j → (Z j).1 ≤ (Z i).1)
-      (_ : IsAffineSpace B (⊤_ Scheme.{u}) B.contains_terminal (⨅ i, (Z i).1).toFunctor),
-      ∃ i, i₀ ≤ i ∧ IsAffineSpace B (⊤_ Scheme.{u}) B.contains_terminal (Z i).1.toFunctor)
-    (Y : AlgebraicSpaces B S hS) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYsep : IsAbsolutelySeparated B S hS B.contains_terminal Y.1)
+      (Z : ι → ClosedSubspaces B (⊤_ Scheme.{u}) B.contains_terminal Y.obj)
+      (_ : ∀ ⦃i j⦄, i ≤ j → (Z j).val ≤ (Z i).val)
+      (_ : IsAffineSpace B (⊤_ Scheme.{u}) B.contains_terminal (⨅ i, (Z i).val).toFunctor),
+      ∃ i, i₀ ≤ i ∧ IsAffineSpace B (⊤_ Scheme.{u}) B.contains_terminal (Z i).val.toFunctor)
+    (Y : AlgebraicSpaces B S hS) (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYsep : IsAbsolutelySeparated B S hS B.contains_terminal Y.obj)
     {ι : Type u} [Preorder ι] [IsDirected ι (· ≤ ·)] (i₀ : ι)
-    (Z : ι → ClosedSubspaces B S hS Y.1) (hZ : ∀ ⦃i j⦄, i ≤ j → (Z j).1 ≤ (Z i).1)
-    (haff : IsAffineSpace B S hS (⨅ i, (Z i).1).toFunctor) :
-    ∃ i, i₀ ≤ i ∧ IsAffineSpace B S hS (Z i).1.toFunctor := by
+    (Z : ι → ClosedSubspaces B S hS Y.obj) (hZ : ∀ ⦃i j⦄, i ≤ j → (Z j).val ≤ (Z i).val)
+    (haff : IsAffineSpace B S hS (⨅ i, (Z i).val).toFunctor) :
+    ∃ i, i₀ ≤ i ∧ IsAffineSpace B S hS (Z i).val.toFunctor := by
   have hT : B.Contains (⊤_ Scheme.{u}) := B.contains_terminal
   obtain ⟨Z', hZ', hstage, ⟨hinf⟩⟩ :=
     exists_closedSubspaces_viewOverIntegers B S hS hT Y Z hZ
   let Y' : AlgebraicSpaces B (⊤_ Scheme.{u}) hT :=
-    ⟨viewOverIntegers B S hS hT Y.1,
-      isAlgebraicSpace_relocalize B (B.obj hS) (B.obj hT) ⟨terminal.from S⟩ _ Y.2⟩
-  have haff' : IsAffineSpace B (⊤_ Scheme.{u}) hT (⨅ i, (Z' i).1).toFunctor :=
+    ⟨viewOverIntegers B S hS hT Y.obj,
+      isAlgebraicSpace_relocalize B (B.obj hS) (B.obj hT) ⟨terminal.from S⟩ _ Y.property⟩
+  have haff' : IsAffineSpace B (⊤_ Scheme.{u}) hT (⨅ i, (Z' i).val).toFunctor :=
     ((isAffineSpace_viewOverIntegers_iff B S hS hT).2 haff).of_iso hinf.symm
   obtain ⟨i, hi, hiaff⟩ := htm Y' (isQuasiCompactSpace_relocalize B S hS hT _ hYqc)
-    ((isAbsolutelySeparated_viewOverIntegers_iff B S hS hT Y.1).2 hYsep) i₀ Z' hZ' haff'
+    ((isAbsolutelySeparated_viewOverIntegers_iff B S hS hT Y.obj).2 hYsep) i₀ Z' hZ' haff'
   obtain ⟨e⟩ := hstage i
   exact ⟨i, hi, (isAffineSpace_viewOverIntegers_iff B S hS hT).1 (hiaff.of_iso e)⟩
 

@@ -46,16 +46,16 @@ isomorphism of their submodules of invariants. -/
 def invariantsEquivOfLinearEquiv (e : V ≃ₗ[R] W)
     (he : ∀ (g : G) (x : V), e (ρ g x) = σ g (e x)) :
     ρ.invariants ≃ₗ[R] σ.invariants where
-  toFun x := ⟨e x.1, fun g => by
-    rw [← he g x.1, (Representation.mem_invariants ρ x.1).1 x.2 g]⟩
-  invFun y := ⟨e.symm y.1, fun g => by
+  toFun x := ⟨e x.val, fun g => by
+    rw [← he g x.val, (Representation.mem_invariants ρ x.val).1 x.property g]⟩
+  invFun y := ⟨e.symm y.val, fun g => by
     apply e.injective
-    rw [he g (e.symm y.1), e.apply_symm_apply,
-      (Representation.mem_invariants σ y.1).1 y.2 g]⟩
-  map_add' x y := Subtype.ext (map_add e x.1 y.1)
-  map_smul' r x := Subtype.ext (map_smul e r x.1)
-  left_inv x := Subtype.ext (e.symm_apply_apply x.1)
-  right_inv y := Subtype.ext (e.apply_symm_apply y.1)
+    rw [he g (e.symm y.val), e.apply_symm_apply,
+      (Representation.mem_invariants σ y.val).1 y.property g]⟩
+  map_add' x y := Subtype.ext (map_add e x.val y.val)
+  map_smul' r x := Subtype.ext (map_smul e r x.val)
+  left_inv x := Subtype.ext (e.symm_apply_apply x.val)
+  right_inv y := Subtype.ext (e.apply_symm_apply y.val)
 
 end Invariants
 
@@ -79,11 +79,11 @@ def homEquivLinHomInvariants :
   toFun f := ⟨f.hom.hom.hom.hom, (mem_linHom_invariants_iff R G M N _).2 fun g x =>
     ConcreteCategory.congr_hom (f.hom.hom.comm g) x⟩
   invFun f := ObjectProperty.homMk (ObjectProperty.homMk
-    { hom := ModuleCat.ofHom f.1
+    { hom := ModuleCat.ofHom f.val
       comm := fun g => by
         apply ModuleCat.hom_ext
         ext x
-        exact (mem_linHom_invariants_iff R G M N f.1).1 f.2 g x })
+        exact (mem_linHom_invariants_iff R G M N f.val).1 f.property g x })
   map_add' f g := Subtype.ext rfl
   map_smul' r f := Subtype.ext rfl
   left_inv f := rfl
@@ -110,7 +110,9 @@ lemma smallModelEquivHom_intertwines (g : G)
   have h := congr($(Representation.dualTensorHom_comm (rep R G M) (rep R G N) g)
     ((Stacks.DualTensor.smallModelEquiv R M.obj.obj.V N.obj.obj.V).symm z))
   simp only [LinearMap.comp_apply] at h
-  simpa [smallModelEquivHom, dualTensorSmallRep_apply] using h
+  have e : ∀ x, dualTensorHomEquiv R M.obj.obj.V N.obj.obj.V x =
+      dualTensorHom R M.obj.obj.V N.obj.obj.V x := fun _ => rfl
+  simpa [smallModelEquivHom, dualTensorSmallRep_apply, e] using h
 
 /-- For `M` finite projective over `R`, the `R`-module of morphisms `M ⟶ N` of continuous
 discrete `R`-`G`-modules is the `R`-module of `G`-invariants of `Mᵛ ⊗_R N` with the diagonal

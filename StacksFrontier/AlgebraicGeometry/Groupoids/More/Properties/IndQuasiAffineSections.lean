@@ -61,7 +61,7 @@ noncomputable def Scheme.restrictOpenToSubset (X : Scheme.{u}) (E : Set X) (U : 
     ((TopCat.Sheaf.pullback CommRingCat.{u} (Stacks.subsetInclusion (TopCat.of X) E)).obj
       X.toSheafedSpace.sheaf).obj.map (homOfLE (by
         intro x _
-        exact hE x.2)).op
+        exact hE x.property)).op
 
 /-- The canonical map out of a member of a decreasing family of opens containing a subset is the
 restriction from that member, regarded as an open neighbourhood of the subset. -/
@@ -89,10 +89,10 @@ theorem Scheme.map_comp_restrictOpenToSubset {X : Scheme.{u}} (E : Set X) {U W :
     ((Opens.map (Stacks.subsetInclusion (TopCat.of X) E)).map i.unop).op
   let aU : op VU ⟶ op ⊤ := (homOfLE (by
     intro x _
-    exact hEU x.2)).op
+    exact hEU x.property)).op
   let aW : op VW ⟶ op ⊤ := (homOfLE (by
     intro x _
-    exact (hEU.trans hUW) x.2)).op
+    exact (hEU.trans hUW) x.property)).op
   have hnat := (η.unit.app X.toSheafedSpace.sheaf).hom.naturality i
   change X.toSheafedSpace.sheaf.obj.map i ≫
       (η.unit.app X.toSheafedSpace.sheaf).hom.app (op U) =
@@ -101,7 +101,7 @@ theorem Scheme.map_comp_restrictOpenToSubset {X : Scheme.{u}} (E : Set X) {U W :
         (Stacks.subsetInclusion (TopCat.of X) E)).obj
         X.toSheafedSpace.sheaf).obj.map i at hnat
   dsimp [Scheme.restrictOpenToSubset]
-  show X.toSheafedSpace.sheaf.obj.map i ≫
+  change X.toSheafedSpace.sheaf.obj.map i ≫
       (η.unit.app X.toSheafedSpace.sheaf).hom.app (op U) ≫
         (G.obj X.toSheafedSpace.sheaf).obj.map aU =
     (η.unit.app X.toSheafedSpace.sheaf).hom.app (op W) ≫

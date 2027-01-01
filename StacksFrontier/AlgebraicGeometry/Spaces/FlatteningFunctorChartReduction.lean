@@ -185,12 +185,12 @@ private theorem isQuasicoherentOnSite_baseChangeModule (D : FlatnessSituation.{u
 /-- Flatness of `F_T` over a test scheme `T`, read on one surjective étale scheme chart. -/
 theorem isFlatAfterBaseChange_iff_isFlatOverOnChartDiagram
     (D : FlatnessSituation.{u} B S hS) (T : SchemesOver D.Y)
-    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ (baseChangeSpace D.f T).1)
+    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ (baseChangeSpace D.f T).obj)
     (ha : IsEtale B S hS a)
     (hsurj : Function.Surjective (pointsMap B S hS (yoneda.obj U) a))
     (α : U ⟶ T.left) (hcomm : a ≫ (baseChangeInclusion D.f T).hom = yoneda.map α) :
     D.IsFlatAfterBaseChange T ↔
-      IsFlatOverOnChartDiagram B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+      IsFlatOverOnChartDiagram B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
         (etaleChartDiagramOfFactorization B S hS (baseChangeInclusion D.f T) a ha α hcomm) := by
   have := isQuasicoherentOnSite_baseChangeModule D T
   refine ⟨fun h => h _, fun h => ?_⟩
@@ -204,7 +204,7 @@ structure TestChart (D : FlatnessSituation.{u} B S hS) (T : SchemesOver D.Y) whe
   /-- The object of the site charting `X_T`. -/
   obj : BigFppfOver B S hS
   /-- The chart. -/
-  chart : yoneda.obj obj ⟶ (baseChangeSpace D.f T).1
+  chart : yoneda.obj obj ⟶ (baseChangeSpace D.f T).obj
   /-- The induced morphism of schemes to the test scheme. -/
   down : obj ⟶ T.left
   /-- The chart is étale. -/
@@ -221,8 +221,8 @@ variable {D : FlatnessSituation.{u} B S hS} {T : SchemesOver D.Y}
 /-- The chart diagram of a test chart: the chart on the source, the identity chart of the test
 scheme on the target. -/
 def chartDiagram (C : TestChart D T) :
-    ChartDiagram B S hS (baseChangeSpace D.f T).1
-      ((schemeSpaceFunctor B S hS).obj T.left).1 (baseChangeInclusion D.f T).hom :=
+    ChartDiagram B S hS (baseChangeSpace D.f T).obj
+      ((schemeSpaceFunctor B S hS).obj T.left).obj (baseChangeInclusion D.f T).hom :=
   etaleChartDiagramOfFactorization B S hS (baseChangeInclusion D.f T) C.chart C.etale C.down
     C.comm
 
@@ -230,17 +230,17 @@ def chartDiagram (C : TestChart D T) :
 private theorem presheafSurjective_chart (C : TestChart D T) :
     (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf C.chart :=
-  (presheafSurjective_iff_isSurjective_yoneda B S hS _ (baseChangeSpace D.f T).2 C.obj
+  (presheafSurjective_iff_isSurjective_yoneda B S hS _ (baseChangeSpace D.f T).property C.obj
     C.chart).mpr C.surjective
 
 /-- Flatness of `F_T` over the test scheme `T` is flatness of `F_T` on the chart diagram of a
 test chart. -/
 theorem isFlatAfterBaseChange_iff (C : TestChart D T) :
     D.IsFlatAfterBaseChange T ↔
-      IsFlatOverOnChartDiagram B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+      IsFlatOverOnChartDiagram B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
         C.chartDiagram :=
   D.isFlatAfterBaseChange_iff_isFlatOverOnChartDiagram T C.chart C.etale
-    ((surjective_iff_surjective_pointsMap B S hS _ (baseChangeSpace D.f T).2 C.obj
+    ((surjective_iff_surjective_pointsMap B S hS _ (baseChangeSpace D.f T).property C.obj
       C.chart).mp C.presheafSurjective_chart)
     C.down C.comm
 
@@ -250,7 +250,7 @@ theorem isFlatAfterBaseChange_iff_isFlatOver (C : TestChart D T) :
     D.IsFlatAfterBaseChange T ↔
       AlgebraicGeometry.IsFlatOver
         ((BigFppfOver.toScheme B S hS).map C.down).toLRSHom.toShHom
-        (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+        (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
           (etaleChartOfIsEtale B S hS C.chart C.etale)) :=
   C.isFlatAfterBaseChange_iff
 
@@ -264,7 +264,7 @@ instance : HasPullbacks (BigFppfOver B S hS) := inferInstance
 /-- The chart of `X_{T'}` obtained by base changing a test chart of `X_T` along a morphism
 `T' ⟶ T` of test schemes. -/
 def bcChart (C : TestChart D T) (g : T' ⟶ T) :
-    yoneda.obj (pullback C.down g.left) ⟶ (baseChangeSpace D.f T').1 :=
+    yoneda.obj (pullback C.down g.left) ⟶ (baseChangeSpace D.f T').obj :=
   (AlgebraicSpaces.isPullback_hom B S hS (isPullback_baseChangeMap D.f g)).lift
     (yoneda.map (pullback.fst C.down g.left) ≫ C.chart)
     (yoneda.map (pullback.snd C.down g.left))
@@ -317,7 +317,7 @@ theorem bcChart_surjective (C : TestChart D T) (g : T' ⟶ T) :
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))).IsStableUnderBaseChange :=
     MorphismProperty.relative_isStableUnderBaseChange _
-  exact (presheafSurjective_iff_isSurjective_yoneda B S hS _ (baseChangeSpace D.f T').2 _
+  exact (presheafSurjective_iff_isSurjective_yoneda B S hS _ (baseChangeSpace D.f T').property _
     _).mp (MorphismProperty.of_isPullback (C.isPullback_bcChart g)
       C.presheafSurjective_chart)
 
@@ -335,9 +335,9 @@ the chart restriction of `F_T`. -/
 def restrictToChartBaseChange (C : TestChart D T) (g : T' ⟶ T) :
     (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map
         (pullback.fst C.down g.left))).obj
-        (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+        (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
           (etaleChartOfIsEtale B S hS C.chart C.etale)) ≅
-      restrictToChart B S hS (baseChangeSpace D.f T').2 (D.baseChangeModule T')
+      restrictToChart B S hS (baseChangeSpace D.f T').property (D.baseChangeModule T')
         (etaleChartOfIsEtale B S hS (C.bcChart g) (C.bcChart_etale g)) :=
   restrictToChartBaseChangeIso B S hS (baseChangeMap D.f g) (D.baseChangeModule T)
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
@@ -345,13 +345,13 @@ def restrictToChartBaseChange (C : TestChart D T) (g : T' ⟶ T) :
       (etaleChartOfIsEtale B S hS C.chart C.etale)
       (etaleChartOfIsEtale B S hS (C.bcChart g) (C.bcChart_etale g))
       (pullback.fst C.down g.left) (C.bcChart_comp_map g).symm ≪≫
-    restrictToChartIso B S hS (baseChangeSpace D.f T').2
+    restrictToChartIso B S hS (baseChangeSpace D.f T').property
       ((modulePullbackTriangle B S hS (baseChangeMap_comp_projection D.f g)).app D.F).symm _
 
 /-- The chart restriction of `F_T` to a test chart is quasi-coherent. -/
 theorem isQuasicoherent_restrictToChartModule (C : TestChart D T) :
     SheafOfModules.IsQuasicoherent
-      (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+      (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
         (etaleChartOfIsEtale B S hS C.chart C.etale)) :=
   isQuasicoherent_restrictToChart B S hS (baseChangeSpace D.f T) (D.baseChangeModule T)
     (isQuasicoherentOnSite_baseChangeModule D T) _
@@ -361,7 +361,7 @@ theorem isFlatAfterBaseChange_bcChart_iff (C : TestChart D T) (g : T' ⟶ T) :
     D.IsFlatAfterBaseChange T' ↔
       AlgebraicGeometry.IsFlatOver
         ((BigFppfOver.toScheme B S hS).map (pullback.snd C.down g.left)).toLRSHom.toShHom
-        (restrictToChart B S hS (baseChangeSpace D.f T').2 (D.baseChangeModule T')
+        (restrictToChart B S hS (baseChangeSpace D.f T').property (D.baseChangeModule T')
           (etaleChartOfIsEtale B S hS (C.bcChart g) (C.bcChart_etale g))) :=
   (C.baseChange g).isFlatAfterBaseChange_iff
 
@@ -404,11 +404,11 @@ def bcPullbackCompIso (C : TestChart D T) (g : T' ⟶ T) :
         ((Scheme.Modules.pullback (pullback.fst
             ((BigFppfOver.toScheme B S hS).map C.down)
             ((BigFppfOver.toScheme B S hS).map g.left))).obj
-          (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+          (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
             (etaleChartOfIsEtale B S hS C.chart C.etale))) ≅
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map
           (pullback.fst C.down g.left))).obj
-        (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+        (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
           (etaleChartOfIsEtale B S hS C.chart C.etale)) := by
   refine (schemeModulePullbackCompIso (C.bcSchemeIso g).hom
     (pullback.fst ((BigFppfOver.toScheme B S hS).map C.down)
@@ -424,9 +424,9 @@ def bcModuleIso (C : TestChart D T) (g : T' ⟶ T) :
         ((Scheme.Modules.pullback (pullback.fst
             ((BigFppfOver.toScheme B S hS).map C.down)
             ((BigFppfOver.toScheme B S hS).map g.left))).obj
-          (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+          (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
             (etaleChartOfIsEtale B S hS C.chart C.etale))) ≅
-      restrictToChart B S hS (baseChangeSpace D.f T').2 (D.baseChangeModule T')
+      restrictToChart B S hS (baseChangeSpace D.f T').property (D.baseChangeModule T')
         (etaleChartOfIsEtale B S hS (C.bcChart g) (C.bcChart_etale g)) :=
   C.bcPullbackCompIso g ≪≫ C.restrictToChartBaseChange g
 
@@ -437,18 +437,18 @@ theorem isQuasicoherent_bcPullbackModule (C : TestChart D T) (g : T' ⟶ T) :
       ((Scheme.Modules.pullback (pullback.fst
           ((BigFppfOver.toScheme B S hS).map C.down)
           ((BigFppfOver.toScheme B S hS).map g.left))).obj
-        (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+        (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
           (etaleChartOfIsEtale B S hS C.chart C.etale))) := by
   have : SheafOfModules.IsQuasicoherent
       (R := _root_.structureSheafRing
         ((BigFppfOver.toScheme B S hS).obj C.obj).toRingedSpace)
-      (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+      (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
         (etaleChartOfIsEtale B S hS C.chart C.etale)) :=
     C.isQuasicoherent_restrictToChartModule
   exact SheafOfModules.modulePullback_isQuasicoherent
     (pullback.fst ((BigFppfOver.toScheme B S hS).map C.down)
       ((BigFppfOver.toScheme B S hS).map g.left)).toLRSHom.toShHom
-    (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+    (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
       (etaleChartOfIsEtale B S hS C.chart C.etale))
 
 /-- **The flattening condition at a base-changed test scheme, in the shape Stacks 05LY tests.**
@@ -467,7 +467,7 @@ theorem isFlatAfterBaseChange_baseChange_iff (C : TestChart D T) (g : T' ⟶ T) 
         ((Scheme.Modules.pullback (pullback.fst
             ((BigFppfOver.toScheme B S hS).map C.down)
             ((BigFppfOver.toScheme B S hS).map g.left))).obj
-          (restrictToChart B S hS (baseChangeSpace D.f T).2 (D.baseChangeModule T)
+          (restrictToChart B S hS (baseChangeSpace D.f T).property (D.baseChangeModule T)
             (etaleChartOfIsEtale B S hS C.chart C.etale))) :=
   (C.isFlatAfterBaseChange_bcChart_iff g).trans
     (((AlgebraicGeometry.isFlatOver_iff_of_moduleIso _ (C.bcModuleIso g)).symm).trans

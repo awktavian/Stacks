@@ -345,7 +345,7 @@ private theorem isAdicComplete_quotient_local
     exact IsPrecomplete.map_algebraMap_iff.mpr hpre
   let : IsPrecomplete (IsLocalRing.maximalIdeal (R ⧸ I)) (R ⧸ I) := hpre'
   let : IsHausdorff (IsLocalRing.maximalIdeal (R ⧸ I)) (R ⧸ I) :=
-    IsHausdorff.of_le_jacobson _ _ (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+    IsHausdorff.of_le_jacobson _ _ (IsLocalRing.ringJacobson_eq_maximalIdeal (R ⧸ I)).ge
   exact ⟨⟩
 
 private theorem hypersurface_isAdicComplete (k : Type u) [Field k] :
@@ -426,7 +426,7 @@ public theorem hypersurface_krullDim (k : Type u) [Field k] :
       (mem_nonZeroDivisors_of_ne_zero (equation_ne_zero k)) (equation_mem_maximalIdeal k)
   rw [mvPowerSeries_fin_krullDim] at hquot
   change ringKrullDim (B ⧸ Ideal.span ({equation k} : Set B)) + 1 = 4 at hquot
-  show ringKrullDim (B ⧸ Ideal.span ({equation k} : Set B)) = 3
+  change ringKrullDim (B ⧸ Ideal.span ({equation k} : Set B)) = 3
   cases hdim : ringKrullDim (B ⧸ Ideal.span ({equation k} : Set B)) with
   | bot =>
     rw [hdim] at hquot
@@ -454,11 +454,11 @@ private lemma mvPowerSeries_X_prime (k : Type u) [Field k] (n : ℕ) (i : Fin (n
     (MvPowerSeries.finSuccEquiv k n)
   apply (MulEquiv.prime_iff e).mp
   have he : e (MvPowerSeries.X i) = PowerSeries.X := by
-    show MvPowerSeries.finSuccEquiv k n
+    change MvPowerSeries.finSuccEquiv k n
       (MvPowerSeries.rename (Equiv.swap i 0) (MvPowerSeries.X i)) = _
     rw [MvPowerSeries.rename_X, Equiv.swap_apply_left, MvPowerSeries.finSuccEquiv_X_zero]
   rw [he]
-  exact PowerSeries.X_prime
+  exact PowerSeries.prime_X
 
 private lemma regular_quotient_of_prime_not_dvd {R : Type*} [CommRing R] [IsDomain R]
     {p f : R} (hp : Prime p) (hpf : ¬ p ∣ f) :
@@ -659,9 +659,6 @@ public theorem coordinateIdeal_depth (k : Type u) [Field k] :
 
 /-! ### The conclusion of Stacks 0F2J -/
 
-attribute [local implicit_reducible]
-  TopCat.Sheaf
-  CategoryTheory.sheafCompose
 
 /-- The canonical ring map `A ⟶ Γ(U, 𝒪_U)` from `A = k⟦x,y,z,w⟧/(xy - zw)` to the global
 functions on its punctured spectrum. -/
@@ -746,7 +743,7 @@ private lemma puncturedChart_covers :
       ⨆ i : Fin 4, puncturedChart k i := by
   intro x _
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.1
-    (puncturedSpectrum_le_iSup_chart k x.2)
+    (puncturedSpectrum_le_iSup_chart k x.property)
   exact TopologicalSpace.Opens.mem_iSup.2 ⟨i, hi⟩
 
 /-! ### Global functions on the punctured spectrum -/
@@ -912,7 +909,7 @@ private lemma coordinate_one_notMem_coordinateIdeal :
   intro hmem
   have h := hker hmem
   rw [RingHom.mem_ker, toComplementaryPair_coordinate] at h
-  simp only [if_pos] at h
+  simp only [ite_eq_left] at h
   exact mvPowerSeries_X_ne_zero k 2 0 h
 
 /-- **`A/I` has no `y`-torsion.**  `A/I ≅ k⟦y, w⟧` is a domain in which `y` is nonzero, so a
@@ -966,7 +963,7 @@ private abbrev chartTransport (i : Fin 4) :
 
 private lemma chartTransport_chartSection (i : Fin 4) (a : hypersurface k) :
     (chartTransport k i : _ →+* _) (chartSection k i a) = chartSectionAmbient k i a := by
-  show ((ambient k).presheaf.map (eqToHom (image_puncturedChart k i).symm).op).hom
+  change ((ambient k).presheaf.map (eqToHom (image_puncturedChart k i).symm).op).hom
       ((((ambient k).presheaf.map (homOfLE (le_top :
         (Stacks.Divisors.puncturedSpectrum (hypersurface k)).ι ''ᵁ
           puncturedChart k i ≤ ⊤)).op).hom) (toGamma k a)) = _
@@ -1007,7 +1004,7 @@ private lemma exists_pow_mul_mem_of_mem_map_chartSectionAmbient (i : Fin 4)
   obtain ⟨n, rfl⟩ := hm
   refine ⟨n, ?_⟩
   rw [← mem_map_ringEquiv (gammaRingEquiv k) (coordinateIdeal k)]
-  show toGamma k (coordinate k i ^ n * a) ∈ _
+  change toGamma k (coordinate k i ^ n * a) ∈ _
   rw [map_mul, map_pow]
   exact hmem
 
@@ -1084,23 +1081,23 @@ private lemma nonempty_coordinateIdeal_linearEquiv :
     ev.mapIso (Stacks.Divisors.kernelIdealSheafIso D)
   let f : coordinateIdeal k →ₗ[hypersurface k]
       ev.obj (Stacks.Divisors.kernelIdealSheaf D) :=
-    { toFun := fun x => Stacks.Divisors.mkKernelSection D (sectionsAsModuleRingMap k x.1)
+    { toFun := fun x => Stacks.Divisors.mkKernelSection D (sectionsAsModuleRingMap k x.val)
         (by
           rw [RingHom.mem_ker]
-          exact (subschemeι_app_top_eq_zero_iff k x.1).2 x.2)
+          exact (subschemeι_app_top_eq_zero_iff k x.val).2 x.property)
       map_add' := fun x y => by
         refine Stacks.Divisors.kernelSection_injective D ?_
-        show sectionsAsModuleRingMap k (x.1 + y.1) = _
+        change sectionsAsModuleRingMap k (x.val + y.val) = _
         rw [map_add]
         rfl
       map_smul' := fun c x => by
         refine Stacks.Divisors.kernelSection_injective D ?_
         have h := Stacks.Divisors.kernelSection_smul D (sectionsAsModuleRingMap k c)
-          (Stacks.Divisors.mkKernelSection D (sectionsAsModuleRingMap k x.1)
+          (Stacks.Divisors.mkKernelSection D (sectionsAsModuleRingMap k x.val)
             (by
               rw [RingHom.mem_ker]
-              exact (subschemeι_app_top_eq_zero_iff k x.1).2 x.2))
-        show sectionsAsModuleRingMap k (c * x.1) = _
+              exact (subschemeι_app_top_eq_zero_iff k x.val).2 x.property))
+        change sectionsAsModuleRingMap k (c * x.val) = _
         rw [map_mul]
         exact h.symm }
   have hinj : Function.Injective f := fun x y hxy =>
@@ -1114,7 +1111,7 @@ private lemma nonempty_coordinateIdeal_linearEquiv :
       rw [← subschemeι_app_top_eq_zero_iff, ha]
       exact Stacks.Divisors.kernelSection_mem D z
     refine ⟨⟨a, hmem⟩, Stacks.Divisors.kernelSection_injective D ?_⟩
-    show sectionsAsModuleRingMap k a = Stacks.Divisors.kernelSection D z
+    change sectionsAsModuleRingMap k a = Stacks.Divisors.kernelSection D z
     exact ha
   exact ⟨(LinearEquiv.ofBijective f ⟨hinj, hsurj⟩).trans eK.toLinearEquiv.symm⟩
 
@@ -1146,7 +1143,7 @@ private theorem negativeTwist_not_trivial_of_bijective (k : Type u) [Field k]
   let eA := LinearEquiv.ofBijective ρlin hρ
   let h : coordinateIdeal k ≃ₗ[A] A := eI.trans (eF.trans eA.symm)
   apply coordinateIdeal_not_principal k
-  refine ⟨(h.symm 1).1, ?_⟩
+  refine ⟨(h.symm 1).val, ?_⟩
   apply le_antisymm
   · intro a ha
     rw [Ideal.mem_span_singleton]
@@ -1154,7 +1151,7 @@ private theorem negativeTwist_not_trivial_of_bijective (k : Type u) [Field k]
     have hh : h ⟨a, ha⟩ • h.symm 1 = ⟨a, ha⟩ := by
       apply h.injective
       simp
-    have hv : h ⟨a, ha⟩ * (h.symm 1).1 = a := congrArg Subtype.val hh
+    have hv : h ⟨a, ha⟩ * (h.symm 1).val = a := congrArg Subtype.val hh
     exact hv.symm.trans (mul_comm _ _)
   · exact Ideal.span_le.mpr (by simp)
 

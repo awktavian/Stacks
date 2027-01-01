@@ -66,14 +66,14 @@ attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricMo
 -- whose argument has type `TopCat.Sheaf CommRingCat Z.carrier` where `Tensor.ringSheaf` asks for
 -- a `CategoryTheory.Sheaf (Opens.grothendieckTopology Z.carrier) CommRingCat`, so `TopCat.Sheaf`,
 -- `TopCat.Presheaf.IsSheaf` and `Tensor.ringSheaf` itself have to unfold for the statements of
--- that file to be about the same objects.  `structureSheafRing` is *not* in the list: it is
+-- that file to be about the same objects; Mathlib makes the first two abbreviations, so only
+-- `Tensor.ringSheaf` is listed.  `structureSheafRing` is *not* in the list: it is
 -- globally `@[instance_reducible]`, which already unfolds at `implicit` transparency, and
 -- `[implicit_reducible]` is the strictly higher status, so naming it here would move it off
 -- `instances` transparency and hide it from typeclass *search* -- which is what makes the
 -- category of `Stacks.SheafOfModules.DerivedMonoidal.DerivedModules Z.sheaf` unfindable.
-attribute [local implicit_reducible]
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
-  TopCat.Sheaf TopCat.Presheaf.IsSheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 section Bridge
 

@@ -129,7 +129,7 @@ theorem map_ideal_basicOpen_of_isQuasicoherent_image {X : Scheme.{u}} (N : X.Mod
       rw [← hd, ← hsmul (X.basicOpen f) (res (t : Γ(X, U))) d,
         ← hnat U (X.basicOpen f) (X.basicOpen_le f) x]
       exact congrArg (ιs (X.basicOpen f)) hxt
-    rw [← Ideal.unit_mul_mem_iff_mem _ (hpow t.2), key]
+    rw [← Ideal.unit_mul_mem_iff_mem _ (hpow t.property), key]
     exact Ideal.mem_map_of_mem _ ((hI U _).mpr ⟨x, rfl⟩)
 
 /-- **`AlgebraicGeometry.Scheme.IdealSheafData.ofIdeals` does not shrink the image ideals of a
@@ -145,11 +145,11 @@ theorem ideal_ofIdeals_of_isQuasicoherent_image {X : Scheme.{u}} (N : X.Modules)
     (I : ∀ W : X.Opens, Ideal Γ(X, W))
     (hI : ∀ (W : X.Opens) (g : Γ(X, W)), g ∈ I W ↔ ∃ d : Γ(N, W), ιs W d = g)
     (U : X.affineOpens) :
-    (Scheme.IdealSheafData.ofIdeals fun V : X.affineOpens => I V.1).ideal U = I U.1 := by
+    (Scheme.IdealSheafData.ofIdeals fun V : X.affineOpens => I V.val).ideal U = I U.val := by
   let J : X.IdealSheafData :=
-    { ideal := fun V : X.affineOpens => I V.1
+    { ideal := fun V : X.affineOpens => I V.val
       map_ideal_basicOpen := fun V g =>
-        map_ideal_basicOpen_of_isQuasicoherent_image N ιs hsmul hnat I hI V.2 g }
+        map_ideal_basicOpen_of_isQuasicoherent_image N ιs hsmul hnat I hI V.property g }
   rw [Scheme.IdealSheafData.ofIdeals_ideal J]
 
 /-! ### The denominator ideal in the affine-local interface -/
@@ -211,12 +211,12 @@ theorem le_map_range_denominatorIdealIota
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj
       (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
         L)
-    (U : X.affineOpens) (f : Γ(X, U.1)) :
+    (U : X.affineOpens) (f : Γ(X, U.val)) :
     (((denominatorIdealι X L s).val.app (op (X.basicOpen f))).hom.range :
         Ideal Γ(X, X.basicOpen f)) ≤
       Ideal.map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-        (((denominatorIdealι X L s).val.app (op U.1)).hom.range : Ideal Γ(X, U.1)) := by
-  exact (map_ideal_basicOpen_denominatorIdeal X L s hL U.2 f).ge
+        (((denominatorIdealι X L s).val.app (op U.val)).hom.range : Ideal Γ(X, U.val)) := by
+  exact (map_ideal_basicOpen_denominatorIdeal X L s hL U.property f).ge
 
 /-- **Stacks Project, Tag 02P0**, the affine denominator ideal. For an invertible sheaf of
 modules `L` and a meromorphic section `s` of `L`, the component of
@@ -231,9 +231,9 @@ theorem denominatorIdealData_ideal
         L)
     (U : X.affineOpens) :
     (denominatorIdealData X L s).ideal U =
-      ((denominatorIdealι X L s).val.app (op U.1)).hom.range :=
+      ((denominatorIdealι X L s).val.app (op U.val)).hom.range :=
   let J : X.IdealSheafData :=
-    { ideal := fun V => ((denominatorIdealι X L s).val.app (op V.1)).hom.range
+    { ideal := fun V => ((denominatorIdealι X L s).val.app (op V.val)).hom.range
       map_ideal_basicOpen := fun V g =>
         le_antisymm (map_range_denominatorIdealIota_le X L s (X.basicOpen_le g))
           (le_map_range_denominatorIdealIota X L s hL V g) }
@@ -270,7 +270,7 @@ theorem denominatorIdealData_support_isNowhereDense
   intro hxZ
   obtain ⟨y, hy⟩ := Opens.mem_iSup.mp hxZ
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUle⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hy (V y ⊓ X.basicOpen (b y)).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hy (V y ⊓ X.basicOpen (b y)).is_open'
   have hideal : (denominatorIdealData X L s).ideal ⟨U, hU⟩ = ⊤ := by
     rw [denominatorIdealData_ideal X L s hL ⟨U, hU⟩]
     exact LinearMap.range_eq_top.mpr <|

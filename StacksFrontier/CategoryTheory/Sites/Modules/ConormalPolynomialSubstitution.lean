@@ -118,7 +118,7 @@ theorem exists_mem_ker_sub_mem_sq_of_vars_lift
   classical
   obtain ⟨p₀, hp₀, hpd₀⟩ :=
     exists_finset_rename_forall_rename_pderiv_mem (RingHom.ker φ₂.hom) q hpd
-  choose c hc using fun j : {x // x ∈ q.vars} ↦ hlift j.1 j.2
+  choose c hc using fun j : {x // x ∈ q.vars} ↦ hlift j.val j.property
   let : Algebra R₀ P₁ := b₁.hom.toAlgebra
   set Pr : CommRingCat.{w} := CommRingCat.of (MvPolynomial {x // x ∈ q.vars} R₀)
   set t : Pr ⟶ CommRingCat.of (MvPolynomial ι R₀) :=

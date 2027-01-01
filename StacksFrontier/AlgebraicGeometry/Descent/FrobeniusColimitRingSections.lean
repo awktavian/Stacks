@@ -87,7 +87,7 @@ lemma frobeniusRingPresheafDiagram_map_app_apply (n d : ℕ) (V : X.Opens) (a : 
   | zero =>
       rw [Subsingleton.elim (homOfLE (Nat.le_add_right n 0) : n ⟶ n + 0) (𝟙 n),
         CategoryTheory.Functor.map_id]
-      show a = a ^ p ^ 0
+      change a = a ^ p ^ 0
       simp
   | succ d ih =>
       have hstep := frobeniusRingPresheafDiagram_map_succ X p hX (n + d)
@@ -186,7 +186,7 @@ private lemma pow_pow_eq_of_le {R : Type*} [Monoid R] {x y : R} {k K : ℕ} (hk 
 /-- A quasi-compact open covered pointwise by opens `W i` is covered by finitely many of them. -/
 private lemma exists_finset_le_iSup {U : X.Opens} (hU : IsCompact (U : Set X))
     (W : ↥(U : Set X) → X.Opens) (hW : ∀ i, (i : X) ∈ W i) :
-    ∃ t : Finset (U : Set X), U ≤ ⨆ i : (t : Finset (U : Set X)), W i.1 := by
+    ∃ t : Finset (U : Set X), U ≤ ⨆ i : (t : Finset (U : Set X)), W i.val := by
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover (fun i ↦ (W i : Set X)) (fun i ↦ (W i).isOpen)
     (fun x hx ↦ Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hW ⟨x, hx⟩⟩)
   refine ⟨t, fun x hx ↦ ?_⟩
@@ -208,7 +208,7 @@ theorem exists_pow_eq_of_frobeniusStructureSheafι_app_eq (U : X.Opens)
     Presheaf.equalizerSieve_mem (Opens.grothendieckTopology (X : TopCat))
       (toFrobeniusColimitRingSheaf X p hX) ((frobeniusRingPresheafι X p hX n).app (op U) a)
       ((frobeniusRingPresheafι X p hX n).app (op U) b) h
-  choose W f hWmem hWmem' using fun i : (U : Set X) ↦ hsieve i.1 i.2
+  choose W f hWmem hWmem' using fun i : (U : Set X) ↦ hsieve i.val i.property
   have hres : ∀ i : (U : Set X),
       (frobeniusRingPresheafι X p hX n).app (op (W i))
           (X.ringSheafOnOpens.obj.map (f i).op a)
@@ -223,11 +223,12 @@ theorem exists_pow_eq_of_frobeniusStructureSheafι_app_eq (U : X.Opens)
   obtain ⟨t, ht⟩ := exists_finset_le_iSup X hU W hWmem'
   refine ⟨t.sup k, ?_⟩
   refine TopCat.Sheaf.eq_of_locally_eq' (F := X.ringSheafOnOpens)
-    (fun i : (t : Finset (U : Set X)) ↦ W i.1) U (fun i ↦ f i.1) ht _ _ ?_
+    (fun i : (t : Finset (U : Set X)) ↦ W i.val) U (fun i ↦ f i.val) ht _ _ ?_
   · intro i
-    show X.presheaf.map (f i.1).op (a ^ p ^ t.sup k) = X.presheaf.map (f i.1).op (b ^ p ^ t.sup k)
+    change X.presheaf.map (f i.val).op (a ^ p ^ t.sup k) = X.presheaf.map (f i.val).op (b ^
+        p ^ t.sup k)
     rw [map_pow, map_pow]
-    exact pow_pow_eq_of_le p (Finset.le_sup i.2) (hk i.1)
+    exact pow_pow_eq_of_le p (Finset.le_sup i.property) (hk i.val)
 
 /-- **A section of `colim_F 𝒪_X` over a quasi-compact open comes from a finite stage.** The
 affine opens inside the given open cover it, finitely many suffice because it is quasi-compact,
@@ -247,7 +248,7 @@ theorem exists_frobeniusStructureSheafι_app_eq [QuasiSeparatedSpace X] (U : X.O
         (toFrobeniusColimitRingSheaf X p hX).app (op W) t
           = (frobeniusColimitRingSheaf X p hX).obj.map (homOfLE h).op s := by
     intro i
-    obtain ⟨V, g, hg, hiV⟩ := himg i.1 i.2
+    obtain ⟨V, g, hg, hiV⟩ := himg i.val i.property
     obtain ⟨W, hWaff, hiW, hWV⟩ := exists_isAffineOpen_mem_and_subset hiV
     have hWU : W ≤ U := le_trans hWV g.le
     have hg' := (Presheaf.imageSieve (toFrobeniusColimitRingSheaf X p hX) s).downward_closed
@@ -288,34 +289,34 @@ theorem exists_frobeniusStructureSheafι_app_eq [QuasiSeparatedSpace X] (U : X.O
   choose! kk hkk using hoverlap
   set K := tfin.sup (fun i ↦ tfin.sup (fun j ↦ kk i j)) with hK
   have hcompat : TopCat.Presheaf.IsCompatible X.ringSheafOnOpens.obj
-      (fun i : (tfin : Finset (U : Set X)) ↦ W i.1)
-      (fun i ↦ (aa i.1 ^ p ^ (n - nn i.1)) ^ p ^ K) := by
+      (fun i : (tfin : Finset (U : Set X)) ↦ W i.val)
+      (fun i ↦ (aa i.val ^ p ^ (n - nn i.val)) ^ p ^ K) := by
     intro i j
-    have hle : kk i.1 j.1 ≤ K :=
-      le_trans (Finset.le_sup (f := fun j ↦ kk i.1 j) j.2)
-        (Finset.le_sup (f := fun i ↦ tfin.sup (fun j ↦ kk i j)) i.2)
-    have h := pow_pow_eq_of_le p hle (hkk i.1 i.2 j.1 j.2)
-    show X.presheaf.map (TopologicalSpace.Opens.infLELeft (W i.1) (W j.1)).op
-          ((aa i.1 ^ p ^ (n - nn i.1)) ^ p ^ K)
-        = X.presheaf.map (TopologicalSpace.Opens.infLERight (W i.1) (W j.1)).op
-          ((aa j.1 ^ p ^ (n - nn j.1)) ^ p ^ K)
-    rw [Subsingleton.elim (TopologicalSpace.Opens.infLELeft (W i.1) (W j.1))
+    have hle : kk i.val j.val ≤ K :=
+      le_trans (Finset.le_sup (f := fun j ↦ kk i.val j) j.property)
+        (Finset.le_sup (f := fun i ↦ tfin.sup (fun j ↦ kk i j)) i.property)
+    have h := pow_pow_eq_of_le p hle (hkk i.val i.property j.val j.property)
+    change X.presheaf.map (TopologicalSpace.Opens.infLELeft (W i.val) (W j.val)).op
+          ((aa i.val ^ p ^ (n - nn i.val)) ^ p ^ K)
+        = X.presheaf.map (TopologicalSpace.Opens.infLERight (W i.val) (W j.val)).op
+          ((aa j.val ^ p ^ (n - nn j.val)) ^ p ^ K)
+    rw [Subsingleton.elim (TopologicalSpace.Opens.infLELeft (W i.val) (W j.val))
         (homOfLE inf_le_left),
-      Subsingleton.elim (TopologicalSpace.Opens.infLERight (W i.1) (W j.1))
+      Subsingleton.elim (TopologicalSpace.Opens.infLERight (W i.val) (W j.val))
         (homOfLE inf_le_right)]
     simp only [map_pow] at h ⊢
     exact h
   obtain ⟨b, hb, -⟩ := TopCat.Sheaf.existsUnique_gluing' (F := X.ringSheafOnOpens)
-    (fun i : (tfin : Finset (U : Set X)) ↦ W i.1) U (fun i ↦ homOfLE (hWU i.1)) hcover
-    (fun i ↦ (aa i.1 ^ p ^ (n - nn i.1)) ^ p ^ K) hcompat
+    (fun i : (tfin : Finset (U : Set X)) ↦ W i.val) U (fun i ↦ homOfLE (hWU i.val)) hcover
+    (fun i ↦ (aa i.val ^ p ^ (n - nn i.val)) ^ p ^ K) hcompat
   refine ⟨n + K, b, ?_⟩
   refine TopCat.Sheaf.eq_of_locally_eq' (F := frobeniusColimitRingSheaf X p hX)
-    (fun i : (tfin : Finset (U : Set X)) ↦ W i.1) U (fun i ↦ homOfLE (hWU i.1)) hcover _ _ ?_
+    (fun i : (tfin : Finset (U : Set X)) ↦ W i.val) U (fun i ↦ homOfLE (hWU i.val)) hcover _ _ ?_
   intro i
-  refine Eq.trans (frobeniusStructureSheafι_hom_app_res X p hX (n + K) (hWU i.1) b).symm ?_
-  rw [show X.presheaf.map (homOfLE (hWU i.1)).op b = (aa i.1 ^ p ^ (n - nn i.1)) ^ p ^ K from
+  refine Eq.trans (frobeniusStructureSheafι_hom_app_res X p hX (n + K) (hWU i.val) b).symm ?_
+  rw [show X.presheaf.map (homOfLE (hWU i.val)).op b = (aa i.val ^ p ^ (n - nn i.val)) ^ p ^ K from
       hb i, frobeniusStructureSheafι_pow_app]
-  exact hstage i.1 i.2
+  exact hstage i.val i.property
 
 end AlgebraicGeometry
 

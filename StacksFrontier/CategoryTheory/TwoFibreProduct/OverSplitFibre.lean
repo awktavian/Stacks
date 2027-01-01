@@ -91,10 +91,10 @@ lemma restrictHom_pullbackFiberHom {U V V' : 𝒞} {x y : p.Fiber U} (ψ : x ⟶
   (Functor.SplitFiber.restrictHom_uniq (p := p) (o := ⟨U, x, h⟩) (o' := ⟨U, y, h⟩) g
     (Functor.pullbackFiberHom ψ h) _ (by
     change Fiber.fiberInclusion.map (Functor.pullbackFiberHom ψ (g ≫ h)) ≫
-        Functor.IsPreFibered.pullbackMap y.2 (g ≫ h) =
+        Functor.IsPreFibered.pullbackMap y.property (g ≫ h) =
       Functor.pullbackFiberProj x h g ≫
         Fiber.fiberInclusion.map (Functor.pullbackFiberHom ψ h) ≫
-        Functor.IsPreFibered.pullbackMap y.2 h
+        Functor.IsPreFibered.pullbackMap y.property h
     rw [Functor.pullbackFiberHom_fac, Functor.pullbackFiberHom_fac,
       Functor.pullbackFiberProj_fac_assoc])).symm
 
@@ -134,7 +134,7 @@ lemma pullbackFiberFstIsoOfFiberedInGroupoids_inv_fac {U V : 𝒞}
           (𝒜 P f h𝒳).inv ≫
         𝔞 P f =
       IsPreFibered.pullbackMap
-        ((𝒯 U).obj P).fst.2 f :=
+        ((𝒯 U).obj P).fst.property f :=
   have : p𝒳.IsStronglyCartesian f (𝔞 P f) :=
     h𝒳.isStronglyCartesian_homLift f (𝔞 P f)
   Functor.fiberIsoOfCartesian_inv_fac _ _ _ _ _
@@ -150,7 +150,7 @@ lemma pullbackFiberSndIsoOfFiberedInGroupoids_inv_fac {U V : 𝒞}
           (ℬ P f h𝒴).inv ≫
         𝔟 P f =
       IsPreFibered.pullbackMap
-        ((𝒯 U).obj P).snd.2 f :=
+        ((𝒯 U).obj P).snd.property f :=
   have : p𝒴.IsStronglyCartesian f (𝔟 P f) :=
     h𝒴.isStronglyCartesian_homLift f (𝔟 P f)
   Functor.fiberIsoOfCartesian_inv_fac _ _ _ _ _
@@ -195,7 +195,7 @@ lemma mapPullbackFiberIso_conj_obj_iso {U V : 𝒞}
       F.map (𝔞 P f) ≫
         Fiber.fiberInclusion.map
           ((𝒯 U).obj P).iso.hom :=
-    ((Functor.IsPreFibered.pullbackMap P.2 f).w).symm
+    ((Functor.IsPreFibered.pullbackMap P.property f).w).symm
   simp only [Functor.map_comp, Category.assoc,
     Functor.fiberInclusion_map_fiberFunctorOfCompEq_map, hw]
   simp only [← Functor.map_comp_assoc, ← Functor.map_comp,
@@ -279,9 +279,9 @@ lemma pullbackFiberHom_toFiberPullback_fac {U V : 𝒞}
     Fiber.fiberInclusion.map
           (Functor.pullbackFiberHom ((𝒯 U).obj P).iso.hom f) ≫
         Functor.IsPreFibered.pullbackMap
-          ((fiberFunctorOfCompEq hG.comp_eq U).obj ((𝒯 U).obj P).snd).2 f =
+          ((fiberFunctorOfCompEq hG.comp_eq U).obj ((𝒯 U).obj P).snd).property f =
       Functor.IsPreFibered.pullbackMap
-          ((fiberFunctorOfCompEq hF.comp_eq U).obj ((𝒯 U).obj P).fst).2 f ≫
+          ((fiberFunctorOfCompEq hF.comp_eq U).obj ((𝒯 U).obj P).fst).property f ≫
         Fiber.fiberInclusion.map ((𝒯 U).obj P).iso.hom :=
   Functor.pullbackFiberHom_fac _ f
 
@@ -293,7 +293,7 @@ include h𝒳 in
 lemma map_pullbackFiberFstIsoOfFiberedInGroupoids_hom_fac {U V : 𝒞}
     (P : (𝒲).Fiber U) (f : V ⟶ U) :
     F.map (Fiber.fiberInclusion.map (𝒜 P f h𝒳).hom) ≫
-        F.map (Functor.IsPreFibered.pullbackMap ((𝒯 U).obj P).fst.2 f) =
+        F.map (Functor.IsPreFibered.pullbackMap ((𝒯 U).obj P).fst.property f) =
       F.map (𝔞 P f) := by
   rw [← Functor.map_comp, pullbackFiberFstIsoOfFiberedInGroupoids_hom_fac]
 
@@ -305,7 +305,7 @@ include h𝒴 in
 lemma map_pullbackFiberSndIsoOfFiberedInGroupoids_hom_fac {U V : 𝒞}
     (P : (𝒲).Fiber U) (f : V ⟶ U) :
     G.map (Fiber.fiberInclusion.map (ℬ P f h𝒴).hom) ≫
-        G.map (Functor.IsPreFibered.pullbackMap ((𝒯 U).obj P).snd.2 f) =
+        G.map (Functor.IsPreFibered.pullbackMap ((𝒯 U).obj P).snd.property f) =
       G.map (𝔟 P f) := by
   rw [← Functor.map_comp, pullbackFiberSndIsoOfFiberedInGroupoids_hom_fac]
 
@@ -328,14 +328,14 @@ lemma mapPullbackFiberIso_conj_w {U U' V : 𝒞}
           (hG.mapPullbackFiberIso ((𝒯 U').obj P').snd f').inv) := by
   refine Functor.fiber_hom_ext_of_cartesian f'
     (Functor.IsPreFibered.pullbackMap
-      ((fiberFunctorOfCompEq hG.comp_eq U').obj ((𝒯 U').obj P').snd).2 f')
+      ((fiberFunctorOfCompEq hG.comp_eq U').obj ((𝒯 U').obj P').snd).property f')
     (Functor.IsPreFibered.pullbackMap.IsCartesian _ f') _ _ ?_
   have hwP' : F.map (𝔞 P' f') ≫
         Fiber.fiberInclusion.map ((𝒯 U').obj P').iso.hom =
       Fiber.fiberInclusion.map
           ((𝒯 V).obj (Functor.pullbackFiber (𝒲) P' f')).iso.hom ≫
         G.map (𝔟 P' f') :=
-    (Functor.IsPreFibered.pullbackMap P'.2 f').w
+    (Functor.IsPreFibered.pullbackMap P'.property f').w
   have hwα : F.map (Fiber.fiberInclusion.map (((𝒯 V).map α).fst)) ≫
         Fiber.fiberInclusion.map
           ((𝒯 V).obj (Functor.pullbackFiber (𝒲) P' f')).iso.hom =
@@ -380,10 +380,10 @@ lemma pullbackFiberFstIsoOfFiberedInGroupoids_inv_pullbackFiberProj {U V V' : �
     h𝒳.isStronglyCartesian_homLift f _
   have hv : p𝒳.IsHomLift (𝟙 V')
       (Fiber.fiberInclusion.map (𝒜 P (g ≫ f) h𝒳).inv) :=
-    (𝒜 P (g ≫ f) h𝒳).inv.2
+    (𝒜 P (g ≫ f) h𝒳).inv.property
   have hv' : p𝒳.IsHomLift (𝟙 V)
       (Fiber.fiberInclusion.map (𝒜 P f h𝒳).inv) :=
-    (𝒜 P f h𝒳).inv.2
+    (𝒜 P f h𝒳).inv.property
   have ha : p𝒳.IsHomLift g (Functor.pullbackFiberProj P f g).a :=
     isHomLift_a (Functor.pullbackFiberProj P f g) g inferInstance
   have hcomp : (Functor.pullbackFiberProj P f g).a ≫ 𝔞 P f =
@@ -446,10 +446,10 @@ lemma pullbackFiberSndIsoOfFiberedInGroupoids_inv_pullbackFiberProj {U V V' : �
     h𝒴.isStronglyCartesian_homLift f _
   have hv : p𝒴.IsHomLift (𝟙 V')
       (Fiber.fiberInclusion.map (ℬ P (g ≫ f) h𝒴).inv) :=
-    (ℬ P (g ≫ f) h𝒴).inv.2
+    (ℬ P (g ≫ f) h𝒴).inv.property
   have hv' : p𝒴.IsHomLift (𝟙 V)
       (Fiber.fiberInclusion.map (ℬ P f h𝒴).inv) :=
-    (ℬ P f h𝒴).inv.2
+    (ℬ P f h𝒴).inv.property
   have hb : p𝒴.IsHomLift g (Functor.pullbackFiberProj P f g).b :=
     isHomLift_b (Functor.pullbackFiberProj P f g) g inferInstance
   have hcomp : (Functor.pullbackFiberProj P f g).b ≫ 𝔟 P f =

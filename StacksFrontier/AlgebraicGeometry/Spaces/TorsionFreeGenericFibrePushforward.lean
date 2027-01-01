@@ -61,31 +61,31 @@ For an étale scheme chart `V` of `Y` and an étale scheme chart of `X` above `X
 projection of the sections of `f_*F` over `V` to the sections of `F` over that chart carries the
 action of a function `r` on `V` to the action of its pullback. -/
 theorem moduleChartProjection_app_smul {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj)
     (idx : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj (op V))
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj (op V))
     (x : ((modulePushforward B S hS f).obj F).val.obj (op V)) :
     (show F.val.obj idx.right from
         (moduleChartProjection B S hS f V idx).app (moduleSetSheaf B S hS X F) (r • x)) =
       (show (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj idx.right from
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj idx.right from
         chartPullback B S hS f V idx r) •
         (show F.val.obj idx.right from
           (moduleChartProjection B S hS f V idx).app (moduleSetSheaf B S hS X F) x) := by
   have hP : PreservesFiniteProducts (smallEtaleDirectImage B S hS f ⋙
-      sectionsFunctor.{u} (SmallEtale.topology B S hS Y.1) (op V)) := inferInstance
-  have hQ : PreservesFiniteProducts (sectionsFunctor.{u} (SmallEtale.topology B S hS X.1)
+      sectionsFunctor.{u} (SmallEtale.topology B S hS Y.obj) (op V)) := inferInstance
+  have hQ : PreservesFiniteProducts (sectionsFunctor.{u} (SmallEtale.topology B S hS X.obj)
       idx.right) := inferInstance
-  have hR : (SmallEtale.topology B S hS X.1).HasSheafCompose
+  have hR : (SmallEtale.topology B S hS X.obj).HasSheafCompose
       (forget RingCat.{u}) := inferInstance
-  have hA : (SmallEtale.topology B S hS X.1).HasSheafCompose
+  have hA : (SmallEtale.topology B S hS X.obj).HasSheafCompose
       (forget AddCommGrpCat.{u}) := inferInstance
   refine Eq.trans (@moduleSMulObj_naturality _ _ _ hR hA
     (structureRingSheaf B S hS X) F _ hP _ hQ
     (moduleChartProjection B S hS f V idx)
     (show ((smallEtaleDirectImage B S hS f ⋙
-        sectionsFunctor.{u} (SmallEtale.topology B S hS Y.1) (op V)).obj
+        sectionsFunctor.{u} (SmallEtale.topology B S hS Y.obj) (op V)).obj
       (structureSetSheaf B S hS X)) from
       ((structureSharp B S hS f).hom.app (op V)).hom r) x) ?_
   rw [moduleChartProjection_app_structureSharp]
@@ -100,13 +100,13 @@ pullback to every étale scheme chart of `X` above `X ×_Y V` acts injectively o
 `F` over that chart: the sections of `f_*F` over `V` are determined by their chart projections,
 which are semilinear. -/
 theorem injective_smul_modulePushforward {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj (op V))
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj (op V))
     (h : ∀ idx : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op,
       Function.Injective fun m : F.val.obj idx.right =>
         (show (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj idx.right from
+            (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj idx.right from
           chartPullback B S hS f V idx r) • m) :
     Function.Injective fun x : ((modulePushforward B S hS f).obj F).val.obj (op V) => r • x := by
   intro x y hxy
@@ -120,8 +120,8 @@ theorem injective_smul_modulePushforward {X Y : AlgebraicSpaces B S hS} (f : X �
 /-- The pullback of a function on `W` along `β : V ⟶ W` to an étale scheme chart of `X'` above
 `X' ×_X V` is the pullback along the composite with the chart morphism. -/
 theorem chartPullback_appTop {X' X : AlgebraicSpaces B S hS} (j : X' ⟶ X)
-    (V : SmallEtale B S hS X.1) {W : BigFppfOver B S hS}
-    (β : (SmallEtale.toOver B S hS X.1).obj V ⟶ W)
+    (V : SmallEtale B S hS X.obj) {W : BigFppfOver B S hS}
+    (β : (SmallEtale.toOver B S hS X.obj).obj V ⟶ W)
     (idx : StructuredArrow (op (chartBaseChange B S hS j V)) (comparisonFunctor B S hS X').op)
     (t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
     chartPullback B S hS j V idx (((BigFppfOver.toScheme B S hS).map β).appTop t) =
@@ -132,13 +132,13 @@ theorem chartPullback_appTop {X' X : AlgebraicSpaces B S hS} (j : X' ⟶ X)
 /-- The composite of the structure morphism of an étale scheme chart of `X'` above `X' ×_X V`
 with `X' ⟶ X ⟶ h_W` is induced by the chart morphism followed by `β : V ⟶ W`. -/
 theorem chartBaseChangeMap_comp_comm {X' X : AlgebraicSpaces B S hS} (j : X' ⟶ X)
-    {W : BigFppfOver B S hS} (g : X ⟶ schemeSpace W) (V : SmallEtale B S hS X.1)
-    (β : (SmallEtale.toOver B S hS X.1).obj V ⟶ W) (hβ : V.1.hom ≫ g.hom = yoneda.map β)
+    {W : BigFppfOver B S hS} (g : X ⟶ schemeSpace W) (V : SmallEtale B S hS X.obj)
+    (β : (SmallEtale.toOver B S hS X.obj).obj V ⟶ W) (hβ : V.obj.hom ≫ g.hom = yoneda.map β)
     (idx : StructuredArrow (op (chartBaseChange B S hS j V)) (comparisonFunctor B S hS X').op) :
-    idx.right.unop.1.hom ≫ (j ≫ g).hom =
+    idx.right.unop.obj.hom ≫ (j ≫ g).hom =
       yoneda.map (chartBaseChangeMap B S hS j V idx ≫ β) := by
   have hc := chartBaseChangeMap_comm B S hS j idx.right.unop V idx.hom.unop
-  show idx.right.unop.1.hom ≫ j.hom ≫ g.hom = _
+  change idx.right.unop.obj.hom ≫ j.hom ≫ g.hom = _
   rw [← Category.assoc, hc, Category.assoc, hβ, Functor.map_comp]
   rfl
 
@@ -150,22 +150,22 @@ every nonzero global function `t` on `W`, the pullback `β^*t` acts injectively 
 of `j_*F'` over `V`. -/
 theorem injective_appTop_smul_modulePushforward_of_isUnit {X' X : AlgebraicSpaces B S hS}
     (j : X' ⟶ X)
-    {W : BigFppfOver B S hS} (g : X ⟶ schemeSpace W) (F' : Modules.{u, u} B S hS X'.1 X'.2)
-    (hunit : ∀ (U' : SmallEtale B S hS X'.1) (γ : (SmallEtale.toOver B S hS X'.1).obj U' ⟶ W),
-      U'.1.hom ≫ (j ≫ g).hom = yoneda.map γ → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
+    {W : BigFppfOver B S hS} (g : X ⟶ schemeSpace W) (F' : Modules.{u, u} B S hS X'.obj X'.property)
+    (hunit : ∀ (U' : SmallEtale B S hS X'.obj) (γ : (SmallEtale.toOver B S hS X'.obj).obj U' ⟶ W),
+      U'.obj.hom ≫ (j ≫ g).hom = yoneda.map γ → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
         t ≠ 0 → IsUnit (((BigFppfOver.toScheme B S hS).map γ).appTop t))
-    (V : SmallEtale B S hS X.1) (β : (SmallEtale.toOver B S hS X.1).obj V ⟶ W)
-    (hβ : V.1.hom ≫ g.hom = yoneda.map β) (t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
+    (V : SmallEtale B S hS X.obj) (β : (SmallEtale.toOver B S hS X.obj).obj V ⟶ W)
+    (hβ : V.obj.hom ≫ g.hom = yoneda.map β) (t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
     (ht : t ≠ 0) :
     Function.Injective fun m : ((modulePushforward B S hS j).obj F').val.obj (op V) =>
       (show (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj (op V) from
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj (op V) from
         ((BigFppfOver.toScheme B S hS).map β).appTop t) • m := by
   refine injective_smul_modulePushforward j F' V _ (fun idx => ?_)
   have hu := hunit idx.right.unop _ (chartBaseChangeMap_comp_comm j g V β hβ idx) t ht
   rw [← chartPullback_appTop] at hu
   have hu' : IsUnit (show (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj idx.right from
+      (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj idx.right from
         chartPullback B S hS j V idx (((BigFppfOver.toScheme B S hS).map β).appTop t)) := hu
   exact hu'.isSMulRegular (F'.val.obj idx.right)
 
@@ -183,12 +183,12 @@ theorem isTorsionFreeOver_modulePushforward_of_valuationRing {R : Type u} [CommR
     [IsDomain R] [ValuationRing R] {W : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj W ≅ Spec (CommRingCat.of R))
     {X' X : AlgebraicSpaces B S hS} (j : X' ⟶ X) (g : X ⟶ schemeSpace W)
-    (F' : Modules.{u, u} B S hS X'.1 X'.2)
+    (F' : Modules.{u, u} B S hS X'.obj X'.property)
     (hqc : ((modulePushforward B S hS j).obj F').IsQuasicoherentOnSite)
-    (hunit : ∀ (U' : SmallEtale B S hS X'.1) (γ : (SmallEtale.toOver B S hS X'.1).obj U' ⟶ W),
-      U'.1.hom ≫ (j ≫ g).hom = yoneda.map γ → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
+    (hunit : ∀ (U' : SmallEtale B S hS X'.obj) (γ : (SmallEtale.toOver B S hS X'.obj).obj U' ⟶ W),
+      U'.obj.hom ≫ (j ≫ g).hom = yoneda.map γ → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
         t ≠ 0 → IsUnit (((BigFppfOver.toScheme B S hS).map γ).appTop t)) :
-    IsTorsionFreeOver B S hS X.2 g.hom ((modulePushforward B S hS j).obj F') :=
+    IsTorsionFreeOver B S hS X.property g.hom ((modulePushforward B S hS j).obj F') :=
   isTorsionFreeOver_of_injective_smul_of_valuationRing e g _ hqc
     (fun V β hβ t ht =>
       injective_appTop_smul_modulePushforward_of_isUnit j g F' hunit V β hβ t ht)
@@ -200,13 +200,13 @@ theorem isTorsionFreeOver_subobject_modulePushforward_of_valuationRing {R : Type
     [CommRing R] [IsDomain R] [ValuationRing R] {W : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj W ≅ Spec (CommRingCat.of R))
     {X' X : AlgebraicSpaces B S hS} (j : X' ⟶ X) (g : X ⟶ schemeSpace W)
-    (F' : Modules.{u, u} B S hS X'.1 X'.2)
+    (F' : Modules.{u, u} B S hS X'.obj X'.property)
     (hqc : ((modulePushforward B S hS j).obj F').IsQuasicoherentOnSite)
-    (hunit : ∀ (U' : SmallEtale B S hS X'.1) (γ : (SmallEtale.toOver B S hS X'.1).obj U' ⟶ W),
-      U'.1.hom ≫ (j ≫ g).hom = yoneda.map γ → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
+    (hunit : ∀ (U' : SmallEtale B S hS X'.obj) (γ : (SmallEtale.toOver B S hS X'.obj).obj U' ⟶ W),
+      U'.obj.hom ≫ (j ≫ g).hom = yoneda.map γ → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
         t ≠ 0 → IsUnit (((BigFppfOver.toScheme B S hS).map γ).appTop t))
     (G : Subobject ((modulePushforward B S hS j).obj F')) :
-    IsTorsionFreeOver B S hS X.2 g.hom (G : Modules.{u, u} B S hS X.1 X.2) :=
+    IsTorsionFreeOver B S hS X.property g.hom (G : Modules.{u, u} B S hS X.obj X.property) :=
   (isTorsionFreeOver_modulePushforward_of_valuationRing e j g F' hqc hunit).subobject G
 
 end AlgebraicGeometry.Space

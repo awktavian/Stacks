@@ -36,20 +36,20 @@ namespace AlgebraicGeometry.Space
 namespace FlatSheafExistenceSituation
 
 variable (D : FlatSheafExistenceSituation.{u}) {ι : Type v}
-  (c : ι → SmallEtale D.B D.S D.containsLimitBase D.X.left.1)
+  (c : ι → SmallEtale D.B D.S D.containsLimitBase D.X.left.obj)
 
 /-- The open subspace of `X` cut out by the union of the images of the charts `cⱼ`. -/
-abbrev chartsNeighbourhood : Subfunctor D.X.left.1 :=
-  openSubspaceOfPoints D.B D.S D.containsLimitBase D.X.left.1 (⋃ j, chartPointsRange (c j))
+abbrev chartsNeighbourhood : Subfunctor D.X.left.obj :=
+  openSubspaceOfPoints D.B D.S D.containsLimitBase D.X.left.obj (⋃ j, chartPointsRange (c j))
 
 /-- The subfunctor `chartsNeighbourhood c` is an open subspace of `X`. -/
 theorem isOpenSubspace_chartsNeighbourhood :
     IsOpenSubspace D.B D.S D.containsLimitBase (D.chartsNeighbourhood c) :=
-  let := pointTopology D.B D.S D.containsLimitBase D.X.left.1
-  isOpenSubspace_openSubspaceOfPoints D.B D.S D.containsLimitBase D.X.left.2 _
+  let := pointTopology D.B D.S D.containsLimitBase D.X.left.obj
+  isOpenSubspace_openSubspaceOfPoints D.B D.S D.containsLimitBase D.X.left.property _
     (isOpen_iUnion fun j =>
       isOpen_range_pointsMap_of_isEtale D.B D.S D.containsLimitBase _
-        (chartSpace D.B D.S D.containsLimitBase D.X.left (c j)).2 D.X.left.2
+        (chartSpace D.B D.S D.containsLimitBase D.X.left (c j)).property D.X.left.property
         (isEtale_chartToSpace D.B D.S D.containsLimitBase D.X.left (c j)))
 
 /-- The points of `chartsNeighbourhood c` are the union of the images of the charts `cⱼ`. -/
@@ -66,15 +66,16 @@ theorem isExistenceNeighbourhood_chartsNeighbourhood
     (hK : spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left K)
     (π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n))
     (h0 : D.pointsOverFirstStage ⊆ ⋃ j, chartPointsRange (c j))
-    (h1 : ∀ i : ℤ, i ≠ 0 → ∀ (j : ι) (T : SmallEtale D.B D.S D.containsLimitBase D.X.left.1),
+    (h1 : ∀ i : ℤ, i ≠ 0 → ∀ (j : ι) (T : SmallEtale D.B D.S D.containsLimitBase D.X.left.obj),
       (T ⟶ c j) → IsZero (((spaceDerivedHomology D.B D.S D.containsLimitBase D.X.left i).obj
         K).val.obj (op T)))
-    (h2 : ∀ (j : ι) (T : SmallEtale D.B D.S D.containsLimitBase D.X.left.1),
-      IsAffine ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.1 ⋙
+    (h2 : ∀ (j : ι) (T : SmallEtale D.B D.S D.containsLimitBase D.X.left.obj),
+      IsAffine ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.obj ⋙
         BigFppfOver.toScheme D.B D.S D.containsLimitBase).obj T) → (T ⟶ c j) →
-      Module.FinitePresentation (chartRing D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 T)
+      Module.FinitePresentation
+          (chartRing D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property T)
         (((spaceDerivedHomology D.B D.S D.containsLimitBase D.X.left 0).obj K).val.obj (op T)))
-    (h3 : ∀ (n : ℕ) (j : ι) (T : SmallEtale D.B D.S D.containsLimitBase (D.stage n).1),
+    (h3 : ∀ (n : ℕ) (j : ι) (T : SmallEtale D.B D.S D.containsLimitBase (D.stage n).obj),
       (T ⟶ (smallBaseChange D.B D.S D.containsLimitBase (D.closedImmersion n)
         (D.isClosedImmersion_closedImmersion n).rep).obj (c j)) →
       IsIso ((D.stageComparison K π n).val.app (op T))) :

@@ -56,11 +56,11 @@ theorem preirreducibleSpace_of_forall_isAffineOpen (X : Scheme.{u})
   have hxT : x ∈ T := Or.inl hx
   have hyT : y ∈ T := Or.inr hy
   have : IrreducibleSpace T := hU T hTaff ⟨⟨x, hxT⟩⟩
-  let W' : Opens T := Opens.comap ⟨_, continuous_subtype_val⟩ W
-  let Z' : Opens T := Opens.comap ⟨_, continuous_subtype_val⟩ Z
+  let W' : Opens T := Opens.comap ⟨_, continuous_subtypeVal⟩ W
+  let Z' : Opens T := Opens.comap ⟨_, continuous_subtypeVal⟩ Z
   obtain ⟨q, hqW, hqZ⟩ :=
     nonempty_preirreducible_inter W'.isOpen Z'.isOpen ⟨⟨x, hxT⟩, hx⟩ ⟨⟨y, hyT⟩, hy⟩
-  exact hdis ⟨q.1, hsub hqW, hsub' hqZ⟩
+  exact hdis ⟨q.val, hsub hqW, hsub' hqZ⟩
 
 /-- A nonempty scheme all of whose nonempty affine opens are irreducible is irreducible. -/
 theorem irreducibleSpace_of_forall_isAffineOpen (X : Scheme.{u}) [Nonempty X]
@@ -88,17 +88,19 @@ theorem irreducibleSpace_iff_exists_isAffineOpen_cover (X : Scheme.{u}) :
         ∀ i j, Set.Nonempty ((U i : Set X) ∩ (U j : Set X)) := by
   refine ⟨fun h ↦ ?_, ?_⟩
   · let C := X.affineOpenCover
-    let U (i : {j : C.I₀ // Nonempty ((C.f j).opensRange)}) : X.Opens := (C.f i.1).opensRange
+    let U (i : {j : C.I₀ // Nonempty ((C.f j).opensRange)}) : X.Opens := (C.f i.val).opensRange
     have hcov : IsOpenCover U := .mk <| eq_top_iff.mpr fun x _ ↦
       Opens.mem_iSup.mpr ⟨⟨C.idx x, ⟨⟨x, C.covers x⟩⟩⟩, C.covers x⟩
     have (k : C.I₀) : IsOpenImmersion (C.f k) := C.map_prop k
     refine ⟨_, U,
       ⟨⟨C.idx h.toNonempty.some, ⟨⟨h.toNonempty.some, C.covers h.toNonempty.some⟩⟩⟩⟩,
-      hcov, fun i ↦ isAffineOpen_opensRange (C.f i.1), fun i ↦ ?_, fun i j ↦
-        nonempty_preirreducible_inter (C.f i.1).opensRange.2 (C.f j.1).opensRange.2
-          ⟨i.2.some.1, i.2.some.2⟩ ⟨j.2.some.1, j.2.some.2⟩⟩
-    have : Nonempty {x // x ∈ ((C.f i.1).opensRange : Set X)} := i.2
-    exact (C.f i.1).opensRange.isOpen.isOpenEmbedding_subtypeVal.irreducibleSpace
+      hcov, fun i ↦ isAffineOpen_opensRange (C.f i.val), fun i ↦ ?_, fun i j ↦
+        nonempty_preirreducible_inter (C.f i.val).opensRange.is_open'
+            (C.f j.val).opensRange.is_open'
+          ⟨i.property.some.val, i.property.some.property⟩
+              ⟨j.property.some.val, j.property.some.property⟩⟩
+    have : Nonempty {x // x ∈ ((C.f i.val).opensRange : Set X)} := i.property
+    exact (C.f i.val).opensRange.isOpen.isOpenEmbedding_subtypeVal.irreducibleSpace
   · rintro ⟨ι, U, ⟨i⟩, hcov, -, hirr, hinter⟩
     exact
       { toPreirreducibleSpace := .of_isOpenCover

@@ -61,32 +61,32 @@ public lemma idealPowerMultiple_isQuasicoherent {X : Scheme.{u}}
   have hJ : J.toSheafOfModules.IsQuasicoherent := idealKernel_isQuasicoherent (I ^ n)
   let P := idealPowerMultiple I n F
   have hgen (U : X.affineOpens) :
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(F, U)) ≤ P.toSubmodule.obj (op U.1) :=
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(F, U)) ≤ P.toSubmodule.obj (op U.val) :=
     (idealPowerMultiple_le_iff I n F P).mp le_rfl U
   have hmul (U : (Opens X)ᵒᵖ) (a : J.toSheafOfModules.val.obj U) (m : F.val.obj U) :
-      (show X.presheaf.obj U from a.1) • m ∈ P.toSubmodule.obj U := by
+      (show X.presheaf.obj U from a.val) • m ∈ P.toSubmodule.obj U := by
     apply mem_submodule_of_affine P U.unop
     intro V i
     have ha := J.toSubmodule.map_mem i.op a.property
-    change (X.presheaf.map i.op).hom a.1 ∈ J.toSubmodule.obj (op V.1) at ha
+    change (X.presheaf.map i.op).hom a.val ∈ J.toSubmodule.obj (op V.val) at ha
     dsimp only [J] at ha
     rw [kernelSubmodule_obj_affine, Scheme.IdealSheafData.ideal_pow] at ha
-    exact Eq.mpr (congrArg (· ∈ P.toSubmodule.obj (op V.1)) (F.val.map_smul i.op a.1 m))
+    exact Eq.mpr (congrArg (· ∈ P.toSubmodule.obj (op V.val)) (F.val.map_smul i.op a.val m))
       (hgen V (Submodule.smul_mem_smul ha Submodule.mem_top))
   let a := idealAction J F
   let K := kernelSubmodule (cokernel.π (C := X.Modules) a)
   have hPK : P ≤ K := by
     refine (idealPowerMultiple_le_iff I n F K).2 fun U ↦ Submodule.smul_le.mpr fun r hr m _ ↦ ?_
-    have hrJ : r ∈ J.toSubmodule.obj (op U.1) := by
+    have hrJ : r ∈ J.toSubmodule.obj (op U.val) := by
       dsimp only [J]
       rwa [kernelSubmodule_obj_affine, Scheme.IdealSheafData.ideal_pow]
     let t := Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace
-      J.toSheafOfModules F (op U.1) (⟨r, hrJ⟩ ⊗ₜ[Γ(X, U)] m)
-    have ht : a.val.app (op U.1) t = r • m := idealAction_tmul J F _ ⟨r, hrJ⟩ m
-    have hz := congrArg (fun f ↦ (f.val.app (op U.1)).hom t)
+      J.toSheafOfModules F (op U.val) (⟨r, hrJ⟩ ⊗ₜ[Γ(X, U)] m)
+    have ht : a.val.app (op U.val) t = r • m := idealAction_tmul J F _ ⟨r, hrJ⟩ m
+    have hz := congrArg (fun f ↦ (f.val.app (op U.val)).hom t)
       (cokernel.condition (C := X.Modules) a)
-    change (cokernel.π (C := X.Modules) a).val.app (op U.1)
-      (a.val.app (op U.1) t) = 0 at hz
+    change (cokernel.π (C := X.Modules) a).val.app (op U.val)
+      (a.val.app (op U.val) t) = 0 at hz
     dsimp only [K]
     rw [kernelSubmodule_toSubmodule_obj]
     rwa [ht] at hz
@@ -108,9 +108,9 @@ public lemma idealPowerMultiple_isQuasicoherent {X : Scheme.{u}}
   have hKP : K ≤ P := by
     intro U m hm
     have he := congrArg (fun f ↦ (f.val.app U).hom ⟨m, hm⟩) hk
-    change ((k.val.app U).hom ⟨m, hm⟩).1 = m at he
+    change ((k.val.app U).hom ⟨m, hm⟩).val = m at he
     exact he ▸ ((k.val.app U).hom ⟨m, hm⟩).property
-  show P.toSheafOfModules.IsQuasicoherent
+  change P.toSheafOfModules.IsQuasicoherent
   rw [le_antisymm hPK hKP]
   exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
     ((Abelian.imageIsoImage a).symm ≪≫

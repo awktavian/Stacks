@@ -162,14 +162,14 @@ theorem isUnit_natCard_of_isUnit_field {k : Type*} (K : Type*) [Field k] [Field 
 
 section Resolutions
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
-  (Λ : Type) [Ring Λ] [Finite Λ] {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  (Λ : Type) [Ring Λ] [Finite Λ] {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   (j : CompactificationOf (Over.mk f))
 
 /-- The chosen member of the Poincaré family at `M`: the chosen injective resolution of
 `j_! ℱ_M`, extended by zero to a complex indexed by `ℤ`. -/
 def poincareChosenIndex
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
     PoincareIndex B X x Λ f j where
   M := M
   I := (injectiveResolution ((etaleModuleExtensionByZero.{u, 0} Λ j.immersion).obj
@@ -180,7 +180,7 @@ variable {B X x Λ f j}
 
 /-- The chosen lift of `π : N ⟶ M` to the chosen resolutions. -/
 def poincareChosenLift
-    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
+    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
     (π : N ⟶ M) :
     (poincareChosenIndex B X x Λ f j N).I.cocomplex ⟶
       (poincareChosenIndex B X x Λ f j M).I.cocomplex :=
@@ -189,7 +189,7 @@ def poincareChosenLift
 
 /-- The chosen lift of `π` lifts `j_! ℱ_π`. -/
 theorem poincareChosenLift_comm
-    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
+    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
     (π : N ⟶ M) :
     (poincareChosenIndex B X x Λ f j N).I.ι ≫ poincareChosenLift π =
       (CochainComplex.singleFunctor _ 0).map
@@ -201,15 +201,15 @@ end Resolutions
 
 section Model
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
-  (Λ : Type) [Ring Λ] [Finite Λ] {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  (Λ : Type) [Ring Λ] [Finite Λ] {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (j : CompactificationOf (Over.mk f))
   (K : Type u) [Field K] [Algebra k K] [Algebra.IsSeparable k K]
 
 /-- **`RΓ^Gal_c(X_k̄, ℱ_M) ≅ Γ^Gal(I_M)`** in the derived category of discrete Galois modules,
 `I_M` the chosen injective resolution of `(j_! ℱ_M)[0]`. -/
 def galoisCompactSupportChosenModelIso
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
     DerivedCategory.Plus.ι.obj ((galoisDerivedGlobalSections Λ (Over.mk j.toBase) K).obj
         (DerivedCategory.Plus.Q.obj
             ((etaleModuleExtensionByZero.{u, 0} Λ j.immersion).mapCochainComplexPlus.obj
@@ -223,7 +223,7 @@ def galoisCompactSupportChosenModelIso
     ((representationSheaf.{u, 0} B X x Λ).obj M)
     (poincareChosenIndex B X x Λ f j M).I
 
-variable {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
+variable {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
 
 omit [IsCurve k f] [Smooth f] [GeometricallyConnected f] in
 /-- `RΓ^Gal_c(X_k̄, ℱ_M) ≅ Γ^Gal(I_M)` is natural in `M`. -/
@@ -249,7 +249,7 @@ end Model
 
 section Duality
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (K : Type u) [Field K] [Algebra k K]
   [IsAlgClosed K] [Algebra.IsAlgebraic k K] [Algebra.IsSeparable k K] [CompactSpace (K ≃ₐ[k] K)]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) K)) (n : ℕ) [NeZero n]
@@ -313,7 +313,7 @@ theorem cyclotomicChosenTraceLift_spec (hn : IsUnit ((n : ℕ) : K)) :
       (isLE_galoisHomOpG_cyclotomic B X f K y n j K₀)
       (galoisHomOpCyclotomicTrace B X f K y n j K₀ hn))).choose_spec
 
-variable (Λ : Type) [Ring Λ] [Finite Λ] [Algebra (ZMod n) Λ] [ConnectedSpace X.1]
+variable (Λ : Type) [Ring Λ] [Finite Λ] [Algebra (ZMod n) Λ] [ConnectedSpace X.obj]
   [K₀.cocomplex.IsStrictlyGE 0] (hn : IsUnit ((n : ℕ) : K))
   (t : galoisHomOpG (Over.mk j.toBase) K (cyclotomicIntResolution B X f K y n j K₀) ⟶
     traceTarget.{u, u + 1} (K ≃ₐ[k] K) 2)
@@ -326,7 +326,7 @@ def galoisPoincareDualityComponentIso
         (contains_fieldBaseChange_of_isCurve B X f K)).hom) Λ f j,
       QuasiIso (internalHomComplexOfPairing
         (poincarePairing K (cyclotomicIntResolution B X f K y n j K₀) t i)))
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f K (contains_fieldBaseChange_of_isCurve B X f K)).hom))) :
     (discreteToCompletedGroupAlgebra.{0, u, u + 1} Λ (K ≃ₐ[k] K)).mapDerivedCategory.obj
         (DerivedCategory.Plus.ι.obj ((galoisDerivedGlobalSections Λ (Over.mk j.toBase) K).obj
@@ -362,10 +362,10 @@ def galoisPoincareDualityComponentIso
                 _ n Λ M)
             (isLocallyConstantInjective_representationSheaf_cyclotomic B X f K y n hn)).symm.op))
 
-omit [Algebra (ZMod n) Λ] [K₀.cocomplex.IsStrictlyGE 0] in
+omit [Smooth f] [Algebra (ZMod n) Λ] [K₀.cocomplex.IsStrictlyGE 0] in
 /-- The square of the derived pairings for the chosen lift of `π : N ⟶ M`. -/
 theorem galoisPoincareDerivedPairing_naturality {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1}
-    Λ (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K
+    Λ (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K
     (contains_fieldBaseChange_of_isCurve B X f K)).hom))} (π : N ⟶ M) :
     (discreteToCompletedGroupAlgebra.{0, u, u + 1} Λ (K ≃ₐ[k] K)).mapDerivedCategory.map
         (DerivedCategory.Q.map (((galoisGlobalSections Λ (Over.mk j.toBase) K).mapHomologicalComplex
@@ -413,7 +413,7 @@ theorem galoisPoincareDerivedPairing_naturality {M N : FiniteTypeContinuousModul
 /-- The square of the identifications `E_M ≅ RΓ^Gal(X, ℋom(ℱ_M, μ_n))`, dualized and shifted, for
 the chosen lift of `π : N ⟶ M`, from the naturality of the identification. -/
 theorem galoisPoincareDualityTarget_naturality
-    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map
+    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map
         (fieldBaseChangeObjProj B X f K
         (contains_fieldBaseChange_of_isCurve B X f K)).hom))} (π : N ⟶ M) :
     ((pairingRestrict.{u, u + 1} Λᵐᵒᵖ (RingEquiv.opOp Λ).toRingHom
@@ -484,7 +484,7 @@ theorem galoisPoincareDualityComponentIso_hom_naturality
         (contains_fieldBaseChange_of_isCurve B X f K)).hom) Λ f j,
       QuasiIso (internalHomComplexOfPairing (poincarePairing K
           (cyclotomicIntResolution B X f K y n j K₀) t i)))
-    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map
+    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map
         (fieldBaseChangeObjProj B X f K
         (contains_fieldBaseChange_of_isCurve B X f K)).hom))} (π : N ⟶ M) :
     (discreteToCompletedGroupAlgebra.{0, u, u + 1} Λ (K ≃ₐ[k] K)).mapDerivedCategory.map
@@ -535,7 +535,7 @@ end Bridge
 
 section PoincareDuality
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (K : Type u) [Field K] [Algebra k K]
   [IsAlgClosure k K] [Algebra.IsSeparable k K]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) K)) (Λ : Type) [Ring Λ] [Finite Λ]
@@ -657,7 +657,7 @@ def galoisCompactSupportPoincareDualityComponent (hΛ : IsUnit ((Nat.card Λ : �
             (cyclotomicChosenResolution B X f K y (Nat.card Λ) j)
             (isUnit_natCard_of_isUnit_field K Λ hΛ)) i)))
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map
           (fieldBaseChangeObjProj B X f K (contains_fieldBaseChange_of_isCurve B X f K)).hom))) :
     letI := connectedSpace_of_isCurve B X f
     haveI : IsAlgClosed K := IsAlgClosure.isAlgClosed k
@@ -702,7 +702,7 @@ theorem galoisCompactSupportPoincareDualityComponent_hom_naturality
             (cyclotomicChosenResolution B X f K y (Nat.card Λ) j)
             (isUnit_natCard_of_isUnit_field K Λ hΛ)) i)))
     {M N : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map
           (fieldBaseChangeObjProj B X f K
           (contains_fieldBaseChange_of_isCurve B X f K)).hom))} (π : N ⟶ M) :
     letI := connectedSpace_of_isCurve B X f
@@ -787,7 +787,7 @@ def galoisCompactSupportPoincareDualityApp (hΛ : IsUnit ((Nat.card Λ : ℕ) : 
             (internalHomComplexOfPairing (poincarePairing K
                 (cyclotomicIntResolution B X f K y (Nat.card Λ) j K₀) t i)) 2))
  (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map
           (fieldBaseChangeObjProj B X f K (contains_fieldBaseChange_of_isCurve B X f K)).hom))) :
     letI := connectedSpace_of_isCurve B X f
     haveI : IsAlgClosed K := IsAlgClosure.isAlgClosed k
@@ -852,7 +852,7 @@ theorem galoisCompactSupportPoincareDualityApp_naturality (hΛ : IsUnit ((Nat.ca
             (internalHomComplexOfPairing (poincarePairing K
                 (cyclotomicIntResolution B X f K y (Nat.card Λ) j K₀) t i)) 2))
     {M N : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map
           (fieldBaseChangeObjProj B X f K
           (contains_fieldBaseChange_of_isCurve B X f K)).hom))} (π : N ⟶ M) :
     letI := connectedSpace_of_isCurve B X f

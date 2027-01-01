@@ -87,12 +87,14 @@ def coindSum (M : Stacks.Injectives.ContinuousModule.{u, v, max u v w} R G) :
     (coind.{u, v, w} R V).obj M ⟶ M :=
   (Stacks.GroupCohomology.homEquiv R G ((coind.{u, v, w} R V).obj M) M).symm
     ⟨coindSumLinearMap R V M.obj.obj.V, fun g f ↦ by
-      change coindSumLinearMap R V M.obj.obj.V (fun x ↦ (M.obj.obj.ρ g).hom (f (g⁻¹ • x))) =
-        (M.obj.obj.ρ g).hom (coindSumLinearMap R V M.obj.obj.V f)
+      change coindSumLinearMap R V M.obj.obj.V (fun x ↦ (M.obj.obj.ρ g).asHom.hom (f (g⁻¹ • x))) =
+        (M.obj.obj.ρ g).asHom.hom (coindSumLinearMap R V M.obj.obj.V f)
       exact (coindSumLinearMap_apply R V _ _).trans
-        ((finsum_comp_equiv (MulAction.toPerm g⁻¹) (f := fun x ↦ (M.obj.obj.ρ g).hom (f x))).trans
-          ((map_finsum (M.obj.obj.ρ g).hom (Set.toFinite _)).symm.trans
-            (congrArg (fun y ↦ (M.obj.obj.ρ g).hom y) (coindSumLinearMap_apply R V _ f).symm)))⟩
+        ((finsum_comp_equiv (MulAction.toPerm g⁻¹)
+          (f := fun x ↦ (M.obj.obj.ρ g).asHom.hom (f x))).trans
+          ((map_finsum (M.obj.obj.ρ g).asHom.hom (Set.toFinite _)).symm.trans
+            (congrArg (fun y ↦ (M.obj.obj.ρ g).asHom.hom y)
+              (coindSumLinearMap_apply R V _ f).symm)))⟩
 
 /-- The sum map `coindSum R V M` sends `f : G ⧸ V → M` to `∑ᶠ x, f x`. -/
 lemma coindSum_apply (M : Stacks.Injectives.ContinuousModule.{u, v, max u v w} R G)
@@ -110,7 +112,7 @@ lemma coindSum_naturality {M N : Stacks.Injectives.ContinuousModule.{u, v, max u
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro f
-  show coindSumLinearMap R V N.obj.obj.V (fun x ↦ φ.hom.hom.hom.hom (f x)) =
+  change coindSumLinearMap R V N.obj.obj.V (fun x ↦ φ.hom.hom.hom.hom (f x)) =
     φ.hom.hom.hom.hom (coindSumLinearMap R V M.obj.obj.V f)
   exact (coindSumLinearMap_apply R V _ _).trans
     ((map_finsum φ.hom.hom.hom.hom (Set.toFinite _)).symm.trans
@@ -123,7 +125,7 @@ lemma coindSum_apply_single [DecidableEq (G ⧸ (V : Subgroup G))]
       (Pi.single ((1 : G) : G ⧸ (V : Subgroup G)) m) = m := by
   let : Fintype (G ⧸ (V : Subgroup G)) := Fintype.ofFinite _
   rw [coindSum_apply, finsum_eq_sum_of_fintype]
-  exact Finset.sum_pi_single' _ _ _ |>.trans (if_pos (Finset.mem_univ _))
+  exact Finset.sum_pi_single' _ _ _ |>.trans (ite_eq_left (Finset.mem_univ _))
 
 /-- **The sum map is an epimorphism.** -/
 instance epi_coindSum (M : Stacks.Injectives.ContinuousModule.{u, v, max u v w} R G) :
@@ -185,9 +187,9 @@ open Stacks.GroupCohomology Stacks.EtaleCohomology
 
 attribute [local instance] compactSpace_etaleFundamentalGroup
 
-variable (B : BigEtaleSite.{u}) {X V : B.Scheme} (φ : V ⟶ X) [ConnectedSpace X.1]
-  [ConnectedSpace V.1] (Λ : Type) [Ring Λ] [Finite Λ] (v : GeometricPoint V.1)
-  (H : OpenSubgroup (EtaleFundamentalGroup X.1 (v.map φ.hom)))
+variable (B : BigEtaleSite.{u}) {X V : B.Scheme} (φ : V ⟶ X) [ConnectedSpace X.obj]
+  [ConnectedSpace V.obj] (Λ : Type) [Ring Λ] [Finite Λ] (v : GeometricPoint V.obj)
+  (H : OpenSubgroup (EtaleFundamentalGroup X.obj (v.map φ.hom)))
   (hφ : ∀ g, etaleFundamentalGroupMap φ.hom v g ∈ H)
   (hH : ∀ h ∈ H, ∃ g, etaleFundamentalGroupMap φ.hom v g = h) [IsFinite φ.hom] [Etale φ.hom]
 
@@ -198,8 +200,8 @@ variable (B : BigEtaleSite.{u}) {X V : B.Scheme} (φ : V ⟶ X) [ConnectedSpace 
 `φ_* ⊣ φ^*` (`Stacks.EtaleCohomology.etaleModuleDirectImageInverseImageAdj`), which is the trace.
 This is formal and does not identify `β`; see the module docstring. -/
 theorem representationSheafCoind_map_eq_comp_counit
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (v.map φ.hom)))
-    {N : EtaleModules.{u, 0} Λ X.1}
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (v.map φ.hom)))
+    {N : EtaleModules.{u, 0} Λ X.obj}
     (f : (representationSheaf B X (v.map φ.hom) Λ).obj
       ((finiteTypeContinuousModuleCoind Λ H).obj M) ⟶ N) :
     f = (representationSheafCoindIso B φ Λ v H hφ hH).hom.app M ≫
@@ -217,7 +219,8 @@ theorem representationSheafCoind_map_eq_comp_counit
 `ℱ_{Coind_H M} ≅ φ_* φ^* ℱ_M ⟶ φ_* φ^* ℱ_M ⟶ ℱ_M`, the last map being the counit of `φ_* ⊣ φ^*`.
 So the image of `ℱ_Σ` under any functor lies in the image of the trace. -/
 theorem representationSheaf_map_coindSum_eq_comp_counit
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (v.map φ.hom))) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
+        (EtaleFundamentalGroup X.obj (v.map φ.hom))) :
     (representationSheaf B X (v.map φ.hom) Λ).map (finiteTypeContinuousModuleCoindSum Λ H M) =
       (representationSheafCoindIso B φ Λ v H hφ hH).hom.app M ≫
         (etaleModuleDirectImage.{u, 0} Λ φ.hom).map

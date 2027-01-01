@@ -36,10 +36,10 @@ namespace AlgebraicGeometry
 variable (B : BigEtaleSite.{u}) (R : Type r) [CommRing R] [IsNoetherianRing R] [Small.{u + 1} R]
   [∀ (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{u + 1} R)]
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} R)]
 
 attribute [local instance 2000] isRightAdjoint_sheafPushforwardContinuous_shrink
   hasWeakSheafify_over_shrink
@@ -48,13 +48,13 @@ attribute [local instance 2000] isRightAdjoint_sheafPushforwardContinuous_shrink
 surjective morphism of quasi-compact and quasi-separated schemes of `B`, and `ℱ` a sheaf of
 `R`-modules on `Y_étale`. If `f⁻¹ℱ` is constructible, so is `ℱ`. -/
 theorem isConstructibleModuleSheaf_of_isConstructibleModuleSheaf_pullback' {X Y : B.Scheme}
-    (f : X ⟶ Y) (hYc : CompactSpace Y.1) (hYq : QuasiSeparatedSpace Y.1)
-    (hXc : CompactSpace X.1) (hXq : QuasiSeparatedSpace X.1)
+    (f : X ⟶ Y) (hYc : CompactSpace Y.obj) (hYq : QuasiSeparatedSpace Y.obj)
+    (hXc : CompactSpace X.obj) (hXq : QuasiSeparatedSpace X.obj)
     (hf : Function.Surjective (B.inclusion.map f).base)
-    (F : Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} R))
+    (F : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} R))
     (hF : IsConstructibleModuleSheaf B X R
       (((smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} R)
-        (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)).obj F)) :
+        (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)).obj F)) :
     IsConstructibleModuleSheaf B Y R F := by
   refine isConstructibleModuleSheaf_of_shrink B R Y F ?_
   refine (isConstructibleModuleSheaf_pullback_iff_of_surjective B (Shrink.{u + 1} R) f
@@ -68,7 +68,7 @@ theorem isConstructibleModuleSheaf_of_isConstructibleModuleSheaf_pullback' {X Y 
 étale morphism of `B` of a constructible sheaf of `R`-modules is constructible. -/
 theorem isConstructibleModuleSheaf_pushforward' {S T : B.Scheme} (p : T ⟶ S)
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) (ModuleCat.{u + 1} R))
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) (ModuleCat.{u + 1} R))
     (hF : IsConstructibleModuleSheaf B T R F) :
     IsConstructibleModuleSheaf B S R ((B.smallPushforward p (ModuleCat.{u + 1} R)).obj F) :=
   isConstructibleModuleSheaf_of_shrink B R S _

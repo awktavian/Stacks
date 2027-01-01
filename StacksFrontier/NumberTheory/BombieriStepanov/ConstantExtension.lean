@@ -42,7 +42,7 @@ theorem irreducible_map_of_forall_isIntegral {E L : Type*} [Field E] [Field L] [
     rw [lifts_iff_coeff_lifts] at hlift ⊢
     intro n
     obtain ⟨c, hc⟩ := hlift n
-    exact hE _ (hc ▸ c.2)
+    exact hE _ (hc ▸ c.property)
   obtain ⟨f₀, hf₀, hdeg, hf₀m⟩ := lifts_and_natDegree_eq_and_monic hliftE hf
   have hdvd₀ : f₀ ∣ g := by
     rw [← map_dvd_map' (algebraMap E L), hf₀]
@@ -106,14 +106,14 @@ faithfully on the constants `E₁`, two points of `B₁` over `ι₁` with the s
 and finite residue ring are equal. -/
 theorem eq_of_comp_algebraMap_eq
     (hfaith : ∀ g : Γ, (∀ c : E₁, g • algebraMap E₁ B₁ c = algebraMap E₁ B₁ c) → g = 1)
-    (ψ ψ' : PointsOver B₁ ι₁) (h : ψ.1.comp (algebraMap B B₁) = ψ'.1.comp (algebraMap B B₁))
-    [Finite (B₁ ⧸ RingHom.ker ψ.1)] : ψ = ψ' := by
+    (ψ ψ' : PointsOver B₁ ι₁) (h : ψ.val.comp (algebraMap B B₁) = ψ'.val.comp (algebraMap B B₁))
+    [Finite (B₁ ⧸ RingHom.ker ψ.val)] : ψ = ψ' := by
   have := Fintype.ofFinite E₁
-  let : Algebra B Ω := (ψ.1.comp (algebraMap B B₁)).toAlgebra
-  let a : B₁ →ₐ[B] Ω := { ψ.1 with commutes' := fun _ => rfl }
+  let : Algebra B Ω := (ψ.val.comp (algebraMap B B₁)).toAlgebra
+  let a : B₁ →ₐ[B] Ω := { ψ.val with commutes' := fun _ => rfl }
   let a' : B₁ →ₐ[B] Ω :=
-    { ψ'.1 with commutes' := fun r => (congrArg (fun f : B →+* Ω => f r) h).symm }
-  have : Finite (B₁ ⧸ RingHom.ker a) := ‹Finite (B₁ ⧸ RingHom.ker ψ.1)›
+    { ψ'.val with commutes' := fun r => (congrArg (fun f : B →+* Ω => f r) h).symm }
+  have : Finite (B₁ ⧸ RingHom.ker a) := ‹Finite (B₁ ⧸ RingHom.ker ψ.val)›
   obtain ⟨g, hg⟩ := exists_smul_eq_of_algHom Γ a a'
   have hgE : g ∈ constantFixing B₁ E₁ Γ :=
     mem_constantFixing_of_comp (φ := ψ) (φ' := ψ') (qE := Fintype.card E₁)

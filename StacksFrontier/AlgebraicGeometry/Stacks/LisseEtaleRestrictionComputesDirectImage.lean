@@ -259,7 +259,7 @@ theorem qh_map_bijective_directImageCorep_restriction
           (ComplexShape.up ℤ) 0).app (directImageCorep B S hS f hf y)) ≪≫
         (CochainComplex.singleFunctor _ 0).mapIso
           (lowerShriekDirectImageCorepIso B S hS f hf y))) ?_
-    have key : ∀ X : Type (u + 1), Module.IsTorsionFree ℤ (FreeAbelianGroup X) :=
+    have key : ∀ X : Type (u + 1), Module.IsTorsionFree ℤ (FreeAddCommGroup X) :=
       fun _ => Module.Flat.isTorsionFree
     exact hZ _ (ModuleSheafCohomology.isTorsionFree_sheafify _ _ fun _ => key _) n
   refine Stacks.Cohomology.DerivedLowerShriek.qh_map_bijective_of_iso

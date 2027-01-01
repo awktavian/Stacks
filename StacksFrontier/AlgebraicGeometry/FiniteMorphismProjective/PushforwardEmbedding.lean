@@ -154,12 +154,12 @@ def symLift (U : S.Opens) :
 
 theorem symLift_ι (U : S.Opens) (m : Γ(structurePushforward f, U)) :
     symLift f U (SymmetricAlgebra.ι _ _ m) = (m : Γ(X, f ⁻¹ᵁ U)) := by
-  letI := (f.app U).hom.toAlgebra
+  let := (f.app U).hom.toAlgebra
   exact SymmetricAlgebra.lift_ι_apply (sectionsToRing f U) m
 
 theorem symLift_algebraMap (U : S.Opens) (r : Γ(S, U)) :
     symLift f U (algebraMap _ _ r) = f.app U r := by
-  letI := (f.app U).hom.toAlgebra
+  let := (f.app U).hom.toAlgebra
   exact (SymmetricAlgebra.lift (sectionsToRing f U)).commutes r
 
 /-! ### The multiplication on the sections of `Sym(f_*𝒪_X)` over an affine open -/
@@ -444,33 +444,33 @@ theorem chartEmbedding_comp_chart_comp_toBase {V : S.Opens} (hV : IsAffineOpen V
 /-- The identification of the member of the pulled-back directed affine cover over an affine open
 `U` of the base with `Spec Γ(X, f⁻¹(U))`. -/
 def coverToSpec (U : S.affineOpens) : pullback f (U : S.Opens).ι ⟶ Spec Γ(X, f ⁻¹ᵁ U) :=
-  (pullbackRestrictIsoRestrict f U).hom ≫ (U.2.preimage f).isoSpec.hom
+  (pullbackRestrictIsoRestrict f U).hom ≫ (U.property.preimage f).isoSpec.hom
 
 @[reassoc]
 theorem coverToSpec_fromSpec (U : S.affineOpens) :
-    coverToSpec f U ≫ (U.2.preimage f).fromSpec = pullback.fst f (U : S.Opens).ι := by
+    coverToSpec f U ≫ (U.property.preimage f).fromSpec = pullback.fst f (U : S.Opens).ι := by
   rw [coverToSpec, Category.assoc, IsAffineOpen.isoSpec_hom_fromSpec,
     pullbackRestrictIsoRestrict_hom_ι]
 
 /-- The member over an affine open `U` of the base of the family that glues to the embedding. -/
 def localEmbedding (U : S.affineOpens) :
     pullback f (U : S.Opens).ι ⟶ (relativeProj (𝒮)).scheme :=
-  coverToSpec f U ≫ chartEmbedding f U.2 ≫ (relativeProj (𝒮)).chart U U.2
+  coverToSpec f U ≫ chartEmbedding f U.property ≫ (relativeProj (𝒮)).chart U U.property
 
 theorem pullbackMap_comp_coverToSpec {U V : S.affineOpens} (h : U ≤ V) :
     pullback.map f (U : S.Opens).ι f (V : S.Opens).ι (𝟙 _) (S.homOfLE h) (𝟙 _)
         (by simp) (by simp) ≫ coverToSpec f V =
       coverToSpec f U ≫ Spec.map (X.presheaf.map (homOfLE (f.preimage_mono h)).op) := by
-  rw [← cancel_mono (V.2.preimage f).fromSpec, Category.assoc, Category.assoc,
-    coverToSpec_fromSpec, IsAffineOpen.map_fromSpec _ (U.2.preimage f), coverToSpec_fromSpec,
+  rw [← cancel_mono (V.property.preimage f).fromSpec, Category.assoc, Category.assoc,
+    coverToSpec_fromSpec, IsAffineOpen.map_fromSpec _ (U.property.preimage f), coverToSpec_fromSpec,
     pullback.lift_fst, Category.comp_id]
 
 theorem localEmbedding_compat {U V : S.affineOpens} (h : U ≤ V) :
     pullback.map f (U : S.Opens).ι f (V : S.Opens).ι (𝟙 _) (S.homOfLE h) (𝟙 _)
         (by simp) (by simp) ≫ localEmbedding f V = localEmbedding f U := by
   rw [localEmbedding, reassoc_of% pullbackMap_comp_coverToSpec f h,
-    ← chartEmbedding_comp_projInclusionMap_assoc f U.2 V.2 h,
-    (relativeProj (𝒮)).chart_transition U V h U.2 V.2]
+    ← chartEmbedding_comp_projInclusionMap_assoc f U.property V.property h,
+    (relativeProj (𝒮)).chart_transition U V h U.property V.property]
   rfl
 
 theorem trans_localEmbedding {U V : (S.directedAffineCover.pullback₁ f).I₀} (hUV : U ⟶ V) :
@@ -496,7 +496,7 @@ theorem embedding_comp_toBase : embedding f ≫ (relativeProj (𝒮)).toBase = f
   change pullback.fst f (U : S.Opens).ι ≫ _ = pullback.fst f (U : S.Opens).ι ≫ f
   rw [← Category.assoc, pullbackFst_embedding, localEmbedding]
   simp only [Category.assoc]
-  exact (congrArg (coverToSpec f U ≫ ·) (chartEmbedding_comp_chart_comp_toBase f U.2)).trans
+  exact (congrArg (coverToSpec f U ≫ ·) (chartEmbedding_comp_chart_comp_toBase f U.property)).trans
     (coverToSpec_fromSpec_assoc f U f)
 
 theorem chartEmbedding_comp_toOpen_ι {V : S.Opens} (hV : IsAffineOpen V) :
@@ -508,15 +508,16 @@ theorem chartEmbedding_comp_toOpen_ι {V : S.Opens} (hV : IsAffineOpen V) :
 the inverse image of the chart `Proj Γ(U, Sym(f_*𝒪_X))` under the embedding is `f⁻¹(U)`, mapped
 by the chart morphism. -/
 theorem isPullback_chart (U : S.affineOpens) :
-    IsPullback (pullback.fst f (U : S.Opens).ι) (coverToSpec f U ≫ chartEmbedding f U.2)
-      (embedding f) ((relativeProj (𝒮)).chart U U.2) := by
-  have hsnd : (coverToSpec f U ≫ chartEmbedding f U.2) ≫ projInclusionToOpen (𝒮) U U.2 =
+    IsPullback (pullback.fst f (U : S.Opens).ι) (coverToSpec f U ≫ chartEmbedding f U.property)
+      (embedding f) ((relativeProj (𝒮)).chart U U.property) := by
+  have hsnd : (coverToSpec f U ≫
+      chartEmbedding f U.property) ≫ projInclusionToOpen (𝒮) U U.property =
       pullback.snd f (U : S.Opens).ι := by
     rw [← cancel_mono (U : S.Opens).ι, Category.assoc, Category.assoc]
-    refine (congrArg (coverToSpec f U ≫ ·) (chartEmbedding_comp_toOpen_ι f U.2)).trans ?_
+    refine (congrArg (coverToSpec f U ≫ ·) (chartEmbedding_comp_toOpen_ι f U.property)).trans ?_
     rw [coverToSpec_fromSpec_assoc, pullback.condition]
   refine IsPullback.of_bot ?_ (by rw [pullbackFst_embedding, localEmbedding, Category.assoc])
-    ((relativeProj (𝒮)).chart_isPullback U U.2)
+    ((relativeProj (𝒮)).chart_isPullback U U.property)
   rw [hsnd, embedding_comp_toBase]
   exact IsPullback.of_hasPullback f (U : S.Opens).ι
 
@@ -524,19 +525,19 @@ theorem isPullback_chart (U : S.affineOpens) :
 theorem isImmersion_embedding : IsImmersion (embedding f) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
     (fun U : Stacks.AlgebraicGeometry.RelativeProjMapDomain.AffineOpen S =>
-      ((relativeProj (𝒮)).chart U.1 U.2).opensRange)
+      ((relativeProj (𝒮)).chart U.val U.property).opensRange)
     (Stacks.AlgebraicGeometry.ProjBundleSurjection.iSup_opensRange_chart_eq_top
       (relativeProj (𝒮))) fun U => ?_
-  have h₂ := isPullback_chart f ⟨U.1, U.2⟩
-  have h₁ : IsPullback (pullback.fst (embedding f) ((relativeProj (𝒮)).chart U.1 U.2))
-      (pullback.snd (embedding f) ((relativeProj (𝒮)).chart U.1 U.2)) (embedding f)
-      ((relativeProj (𝒮)).chart U.1 U.2) := IsPullback.of_hasPullback _ _
-  have e₁ : Arrow.mk (coverToSpec f ⟨U.1, U.2⟩ ≫ chartEmbedding f U.2) ≅
-      Arrow.mk (pullback.snd (embedding f) ((relativeProj (𝒮)).chart U.1 U.2)) :=
+  have h₂ := isPullback_chart f ⟨U.val, U.property⟩
+  have h₁ : IsPullback (pullback.fst (embedding f) ((relativeProj (𝒮)).chart U.val U.property))
+      (pullback.snd (embedding f) ((relativeProj (𝒮)).chart U.val U.property)) (embedding f)
+      ((relativeProj (𝒮)).chart U.val U.property) := IsPullback.of_hasPullback _ _
+  have e₁ : Arrow.mk (coverToSpec f ⟨U.val, U.property⟩ ≫ chartEmbedding f U.property) ≅
+      Arrow.mk (pullback.snd (embedding f) ((relativeProj (𝒮)).chart U.val U.property)) :=
     Arrow.isoMk (h₂.isoIsPullback _ _ h₁) (Iso.refl _)
-  have e₂ := morphismRestrictOpensRange (embedding f) ((relativeProj (𝒮)).chart U.1 U.2)
-  have : IsImmersion (chartEmbedding f U.2) := isImmersion_chartEmbedding f U.2
-  have : IsImmersion (coverToSpec f ⟨U.1, U.2⟩ ≫ chartEmbedding f U.2) := by
+  have e₂ := morphismRestrictOpensRange (embedding f) ((relativeProj (𝒮)).chart U.val U.property)
+  have : IsImmersion (chartEmbedding f U.property) := isImmersion_chartEmbedding f U.property
+  have : IsImmersion (coverToSpec f ⟨U.val, U.property⟩ ≫ chartEmbedding f U.property) := by
     rw [coverToSpec, Category.assoc]; infer_instance
   have hw := Arrow.inv_left_hom_right (e₁.trans e₂.symm).hom
   simp only [Arrow.mk_hom] at hw

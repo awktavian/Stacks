@@ -17,7 +17,7 @@ topos, so that the hypothesis is no longer a weakening of the statement.
 ## Main results
 
 * `Stacks.Sheaves.DerivedPullback.KFlatPullback.cyclesIsFlat`: `CyclesIsFlat O` holds for every `O
-  : RingedTopos.{v₁, u₁, w₁}`, the three universes independent.
+  : RingedSite.{u₁, v₁, w₁}`, the three universes independent.
 * `Stacks.Sheaves.DerivedPullback.KFlatPullback.kFlat_pullbackComplex_of_pullbackPreserves`: Tag
   0G7E with the cycles input
   discharged, so on two hypotheses rather than three.
@@ -44,11 +44,11 @@ The K-flatness hypotheses of the two sides already agree: `CyclesIsFlat` is writ
   through
 unchanged.
 
-**Universes.**  The ringed topos is taken at `RingedTopos.{v₁, u₁, w₁}` with the three
+**Universes.**  The ringed topos is taken at `RingedSite.{u₁, v₁, w₁}` with the three
 universes independent, inherited from
 `Stacks.Sheaves.DerivedPullback.KFlatPullback.CyclesIsFlat` and not chosen here; Tag 0G7C is
 stated at the same generality, so no narrowing happens in this file and the cycles input is
-available at an `AlgebraicGeometry.RingedTopos.{u, u + 1, u}` — the shape of
+available at an `AlgebraicGeometry.RingedSite.{u + 1, u, u}` — the shape of
 `AlgebraicGeometry.Space.smallEtaleRingedTopos`.  `HasSheafify` is the hypothesis
 `CyclesIsFlat` carries and `HasWeakSheafify` is what Tag 0G7C asks for; the former implies the
 latter.
@@ -60,7 +60,7 @@ closed structure of `Mod(𝒪)` and so pins the module universe to the site, whi
 reads it off Stacks 05NB and leaves the three universes free.  The two are the same statement
 where both apply.
 
-The rest of the file is still written over a `RingedTopos.{u, u, u}`, because
+The rest of the file is still written over a `RingedSite.{u, u, u}`, because
 `Stacks.Sheaves.DerivedPullback.KFlatPullback.kFlat_pullbackComplex` and the morphism
 `AlgebraicGeometry.RingedToposSiteHom` it takes are, and those narrowings are not this file's
 to remove.  What `cyclesIsFlat` no longer does is *add* one.
@@ -85,7 +85,7 @@ namespace Stacks.Sheaves.DerivedPullback.KFlatPullback
 (`Stacks.SheafOfModules.KFlatCycles.isFlat_kernel_d_of_kFlat_of_acyclic`) transported from
 `kernel (M.d n (n + 1))` to `M.cycles n` along the comparison of the two limit cones of
 `parallelPair (M.d n (n + 1)) 0`. -/
-theorem cyclesIsFlat (O : AlgebraicGeometry.RingedTopos.{v₁, u₁, w₁})
+theorem cyclesIsFlat (O : AlgebraicGeometry.RingedSite.{u₁, v₁, w₁})
     [O.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
     [HasSheafify O.J AddCommGrpCat.{w₁}]
     [O.J.WEqualsLocallyBijective AddCommGrpCat.{w₁}]
@@ -106,7 +106,7 @@ theorem cyclesIsFlat (O : AlgebraicGeometry.RingedTopos.{v₁, u₁, w₁})
 
 section Main
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

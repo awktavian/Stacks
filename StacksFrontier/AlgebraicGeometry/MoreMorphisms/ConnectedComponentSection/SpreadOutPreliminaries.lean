@@ -81,8 +81,8 @@ theorem exists_closed_cohenMacaulay_point_mem_opens {X S : Scheme.{u}} (f : X �
   let C : Set (f.fiber s) := (f.fiberι s) ⁻¹' {x : X | Scheme.Hom.IsCohenMacaulayAt f hf x}
   have hC : IsOpen C := (isOpen_setOf_isCohenMacaulayAt f).preimage (f.fiberι s).continuous
   have hInt : ((T : Set (f.fiber s)) ∩ C).Nonempty :=
-    (dense_cohenMacaulayAt_fiber f s : Dense C).inter_open_nonempty _ T.2 hT
-  obtain ⟨y, hy⟩ := nonempty_inter_closedPoints hInt (T.2.inter hC).isLocallyClosed
+    (dense_cohenMacaulayAt_fiber f s : Dense C).inter_open_nonempty _ T.is_open' hT
+  obtain ⟨y, hy⟩ := nonempty_inter_closedPoints hInt (T.is_open'.inter hC).isLocallyClosed
   exact ⟨y, hy.1.1, hy.2, hy.1.2⟩
 
 /-- An open of a fibre of a quasi-compact family locally of finite presentation is the trace on
@@ -96,15 +96,15 @@ theorem exists_isCompact_opens_preimage_fiber_eq {X S : Scheme.{u}} (f : X ⟶ S
   have : IsLocallyNoetherian (f.fiber s) :=
     isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f s
   have : IsNoetherian (f.fiber s) := AlgebraicGeometry.IsNoetherian.mk
-  obtain ⟨O, hO, hpre⟩ := (f.fiberι s).isEmbedding.isInducing.isOpen_iff.mp T.2
+  obtain ⟨O, hO, hpre⟩ := (f.fiberι s).isEmbedding.isInducing.isOpen_iff.mp T.is_open'
   let O₀ : X.Opens := ⟨O, hO⟩ ⊓ f ⁻¹ᵁ S₀
-  have hmemO₀ (x : T) : (f.fiberι s) x.1 ∈ O₀ := by
+  have hmemO₀ (x : T) : (f.fiberι s) x.val ∈ O₀ := by
     refine ⟨?_, ?_⟩
-    · show x.1 ∈ (f.fiberι s) ⁻¹' O
+    · change x.val ∈ (f.fiberι s) ⁻¹' O
       rw [hpre]
-      exact x.2
-    · have hbase : f (f.fiberι s x.1) = s := (f.range_fiberι s).le ⟨x.1, rfl⟩
-      show f (f.fiberι s x.1) ∈ S₀
+      exact x.property
+    · have hbase : f (f.fiberι s x.val) = s := (f.range_fiberι s).le ⟨x.val, rfl⟩
+      change f (f.fiberι s x.val) ∈ S₀
       rw [hbase]
       exact hs₀
   choose A hAaff hAcov hAsub using fun x : T =>
@@ -114,15 +114,15 @@ theorem exists_isCompact_opens_preimage_fiber_eq {X S : Scheme.{u}} (f : X ⟶ S
     Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hAcov ⟨x, hx⟩⟩
   obtain ⟨F, hF⟩ := (TopologicalSpace.NoetherianSpace.isCompact
     (T : Set (f.fiber s))).elim_finite_subcover (fun x : T => (B x : Set (f.fiber s)))
-    (fun x => (B x).2) hcover
-  let W : X.Opens := ⨆ x : {x : T // x ∈ F}, A x.1
+    (fun x => (B x).is_open') hcover
+  let W : X.Opens := ⨆ x : {x : T // x ∈ F}, A x.val
   have hWsub : (W : Set X) ⊆ O₀ := by
     intro x hx
     obtain ⟨y, hy⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
-    exact hAsub y.1 hy
+    exact hAsub y.val hy
   refine ⟨W, ?_, ?_, fun x hx => (hWsub hx).2⟩
   · rw [TopologicalSpace.Opens.coe_iSup]
-    exact isCompact_iUnion fun x : {x : T // x ∈ F} => (hAaff x.1).isCompact
+    exact isCompact_iUnion fun x : {x : T // x ∈ F} => (hAaff x.val).isCompact
   · ext x
     refine ⟨fun hx => ?_, fun hx => ?_⟩
     · have hmem : x ∈ (f.fiberι s) ⁻¹' O := (hWsub hx).1

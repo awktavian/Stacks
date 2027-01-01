@@ -46,8 +46,8 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 omit G in
 /-- Evaluating `comp₃ a b 𝟙` on a section is evaluating `a`, then `b`. -/
 theorem comp₃_id_val_app_apply {Z : AlgebraicSpaces C S hS}
-    {M₁ M₂ M₃ : Space.Modules.{u, u} C S hS Z.1 Z.2} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
-    (W : (Space.SmallEtale C S hS Z.1)ᵒᵖ) (w : M₁.val.obj W) :
+    {M₁ M₂ M₃ : Space.Modules.{u, u} C S hS Z.obj Z.property} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
+    (W : (Space.SmallEtale C S hS Z.obj)ᵒᵖ) (w : M₁.val.obj W) :
     (comp₃ a b (𝟙 M₃)).val.app W w = b.val.app W (a.val.app W w) := by
   unfold comp₃
   rw [Category.comp_id]
@@ -56,8 +56,8 @@ theorem comp₃_id_val_app_apply {Z : AlgebraicSpaces C S hS}
 omit G in
 /-- Evaluating `comp₃ a b 𝟙` on a section, factor by factor. -/
 theorem comp₃_id_val_app_eq {Z : AlgebraicSpaces C S hS}
-    {M₁ M₂ M₃ : Space.Modules.{u, u} C S hS Z.1 Z.2} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
-    {W : (Space.SmallEtale C S hS Z.1)ᵒᵖ} (w : M₁.val.obj W) (w' : M₂.val.obj W)
+    {M₁ M₂ M₃ : Space.Modules.{u, u} C S hS Z.obj Z.property} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
+    {W : (Space.SmallEtale C S hS Z.obj)ᵒᵖ} (w : M₁.val.obj W) (w' : M₂.val.obj W)
     (w'' : M₃.val.obj W) (ha : a.val.app W w = w') (hb : b.val.app W w' = w'') :
     (comp₃ a b (𝟙 M₃)).val.app W w = w'' :=
   (comp₃_id_val_app_apply a b W w).trans ((congrArg (b.val.app W) ha).trans hb)
@@ -67,21 +67,24 @@ section ChartSections
 omit G
 
 variable {X' X Y : AlgebraicSpaces C S hS} (f : X' ⟶ X) (a : X ⟶ Y) {a' : X' ⟶ Y}
-  (hfa : f ≫ a = a') (N : Space.Modules.{u, u} C S hS Y.1 Y.2)
-  (U : Space.SmallEtale C S hS X'.1) (V : Space.SmallEtale C S hS X.1)
-  (W : Space.SmallEtale C S hS Y.1)
-  (g₁ : (Space.SmallEtale.toOver C S hS X'.1).obj U ⟶ (Space.SmallEtale.toOver C S hS X.1).obj V)
-  (g₂ : (Space.SmallEtale.toOver C S hS X.1).obj V ⟶ (Space.SmallEtale.toOver C S hS Y.1).obj W)
-  (h₁ : U.1.hom ≫ f.hom = yoneda.map g₁ ≫ V.1.hom) (h₂ : V.1.hom ≫ a.hom = yoneda.map g₂ ≫ W.1.hom)
-  (h : U.1.hom ≫ a'.hom = yoneda.map (g₁ ≫ g₂) ≫ W.1.hom) (x : N.val.obj (op W))
+  (hfa : f ≫ a = a') (N : Space.Modules.{u, u} C S hS Y.obj Y.property)
+  (U : Space.SmallEtale C S hS X'.obj) (V : Space.SmallEtale C S hS X.obj)
+  (W : Space.SmallEtale C S hS Y.obj)
+  (g₁ : (Space.SmallEtale.toOver C S hS X'.obj).obj U ⟶
+      (Space.SmallEtale.toOver C S hS X.obj).obj V)
+  (g₂ : (Space.SmallEtale.toOver C S hS X.obj).obj V ⟶ (Space.SmallEtale.toOver C S hS Y.obj).obj W)
+  (h₁ : U.obj.hom ≫ f.hom = yoneda.map g₁ ≫ V.obj.hom) (h₂ : V.obj.hom ≫ a.hom = yoneda.map g₂ ≫
+      W.obj.hom)
+  (h : U.obj.hom ≫ a'.hom = yoneda.map (g₁ ≫ g₂) ≫ W.obj.hom) (x : N.val.obj (op W))
 
 /-- `chartRestrict` at a chart diagram given by its components. -/
-theorem chartRestrict_mk (N' : Space.Modules.{u, u} C S hS X.1 X.2)
-    (P : Space.Modules.{u, u} C S hS X'.1 X'.2)
-    (φ : (Space.modulePullback C S hS f).obj N' ⟶ P) (U : Space.SmallEtale C S hS X'.1)
-    (V : Space.SmallEtale C S hS X.1)
-    (g₁ : (Space.SmallEtale.toOver C S hS X'.1).obj U ⟶ (Space.SmallEtale.toOver C S hS X.1).obj V)
-    (h₁ : U.1.hom ≫ f.hom = yoneda.map g₁ ≫ V.1.hom) (s : N'.val.obj (op V)) :
+theorem chartRestrict_mk (N' : Space.Modules.{u, u} C S hS X.obj X.property)
+    (P : Space.Modules.{u, u} C S hS X'.obj X'.property)
+    (φ : (Space.modulePullback C S hS f).obj N' ⟶ P) (U : Space.SmallEtale C S hS X'.obj)
+    (V : Space.SmallEtale C S hS X.obj)
+    (g₁ : (Space.SmallEtale.toOver C S hS X'.obj).obj U ⟶
+        (Space.SmallEtale.toOver C S hS X.obj).obj V)
+    (h₁ : U.obj.hom ≫ f.hom = yoneda.map g₁ ≫ V.obj.hom) (s : N'.val.obj (op V)) :
     chartRestrict f N' P φ ⟨U, V, g₁, h₁⟩ s =
       φ.val.app (op U) (Space.modulePullbackChartSection C S hS f N' ⟨U, V, g₁, h₁⟩ s) :=
   rfl
@@ -127,7 +130,7 @@ chart of `T` over `W`, joined by a factorization `k` of `a`. -/
 def pointChartDiagram (X : PointwiseFibration G) (W : Space.SmallEtale C S hS G.objects.obj)
     (k : X.base ⟶ (Space.SmallEtale.toOver C S hS G.objects.obj).obj W)
     (hk : yoneda.map k ≫ W.obj.hom = yonedaEquiv.symm X.fiber) :
-    Space.ChartDiagram C S hS (Space.yonedaSpace C S hS X.base).1 G.objects.obj
+    Space.ChartDiagram C S hS (Space.yonedaSpace C S hS X.base).obj G.objects.obj
       (pointMap G X).hom where
   U := Space.selfChart C S hS X.base
   V := W

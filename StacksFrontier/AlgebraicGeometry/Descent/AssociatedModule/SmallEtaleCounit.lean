@@ -193,7 +193,7 @@ map to the object attached to `U`. -/
 public noncomputable def openSubHomOver (T : SmallEtale B S hS) {V : T.obj.left.obj.Opens}
     {U : S.Opens} (hVU : V ≤ T.obj.hom.hom ⁻¹ᵁ U) :
     openSubObj B S hS T V ⟶ (opensToSmallEtale B S hS).obj U :=
-  homOfRangeLe B S hS U (by rintro z ⟨w, rfl⟩; exact hVU w.2)
+  homOfRangeLe B S hS U (by rintro z ⟨w, rfl⟩; exact hVU w.property)
 
 /-- **The counit is bijective on sections over an affine open of an object lying over an affine
 open of `S`.**  These are the members of
@@ -223,7 +223,8 @@ public theorem isIso_counit
       Function.Bijective (((sheafToPresheaf (topology B S hS) AddCommGrpCat.{u}).map
         ((SheafOfModules.toSheaf (structureSheaf B S hS)).map θ)).app
         (op ((affineSubordinateCover B S hS T).X i))) := fun T i =>
-    bijective_counit_val_app_openSubObj B S hS G hG h T i.down.1.2 i.down.2.1.2 i.down.2.2
+    bijective_counit_val_app_openSubObj B S hS G hG h T i.down.1.property i.down.2.val.property
+      i.down.2.property
   have hcov : ∀ (T : SmallEtale B S hS) (W : Sieve T),
       (∀ i, W ((affineSubordinateCover B S hS T).f i)) → W ∈ topology B S hS T :=
     fun T W hW => (topology B S hS).superset_covering

@@ -364,7 +364,7 @@ theorem basicOpenD_appLE_basicOpen (hV : IsAffineOpen V) (g : Γ(X, W)) (s : Γ(
         = (homOfLE (hgV.trans (le_refl (f ⁻¹ᵁ V)))).op from rfl] at this
   have := hV.isLocalization_basicOpen s
   obtain ⟨⟨x, c⟩, hc⟩ := IsLocalization.surj (Submonoid.powers s) r
-  obtain ⟨n, hn⟩ := c.2
+  obtain ⟨n, hn⟩ := c.property
   have hcunit : IsUnit ((f.appLE V (X.basicOpen g) hgV).hom (c : Γ(S, V))) := by
     rw [← hn, map_pow]
     exact hunit.pow n
@@ -394,8 +394,8 @@ theorem basicOpenD_appLE (hV : IsAffineOpen V) (g : Γ(X, W)) {V' : S.Opens}
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
     (fun p : {p : Γ(X, W) × Γ(S, V) // X.basicOpen p.1 ≤ X.basicOpen g ∧
         X.basicOpen p.1 ≤ f ⁻¹ᵁ S.basicOpen p.2 ∧ S.basicOpen p.2 ≤ V'} ↦
-      a ⁻¹ᵁ X.basicOpen p.1.1)
-    (a ⁻¹ᵁ X.basicOpen g) (fun p ↦ homOfLE ((Opens.map a.base).map (homOfLE p.2.1)).le)
+      a ⁻¹ᵁ X.basicOpen p.val.1)
+    (a ⁻¹ᵁ X.basicOpen g) (fun p ↦ homOfLE ((Opens.map a.base).map (homOfLE p.property.1)).le)
     (fun t ht ↦ ?_) _ 0 (fun p ↦ ?_)
   · obtain ⟨s, hsV', hsmem⟩ := hV.exists_basicOpen_le (V := V')
       ⟨f.base (a.base t), hgV' ht⟩ (hgV ht)
@@ -404,9 +404,9 @@ theorem basicOpenD_appLE (hV : IsAffineOpen V) (g : Γ(X, W)) {V' : S.Opens}
       (X.basicOpen_le g ht)
     exact Opens.mem_iSup.mpr
       ⟨⟨(g'', s), hg''le.trans inf_le_left, hg''le.trans inf_le_right, hsV'⟩, hg''mem⟩
-  · rw [map_zero, map_basicOpenD' f a N hWV hW hUW δ g p.1.1 p.2.1,
+  · rw [map_zero, map_basicOpenD' f a N hWV hW hUW δ g p.val.1 p.property.1,
       ← CommRingCat.comp_apply, f.appLE_map,
-      ← appLE_restrict_apply f p.2.2.2 p.2.2.1 (p.2.1.trans hgV') r,
+      ← appLE_restrict_apply f p.property.2.2 p.property.2.1 (p.property.1.trans hgV') r,
       basicOpenD_appLE_basicOpen f a N hWV hW hUW δ hV]
 
 /-! ### Gluing the extensions over the basic opens of `W` -/
@@ -425,35 +425,35 @@ theorem existsUnique_glueD (V₀ : X.Opens) (x : Γ(X, V₀)) :
       (N.presheaf.map (homOfLE ((Opens.map a.base).map (homOfLE hg)).le).op).hom u
         = basicOpenD f a N hWV hW hUW δ g ((X.presheaf.map (homOfLE hg).op).hom x) := by
   have hcompat : TopCat.Presheaf.IsCompatible N.presheaf
-      (fun g : {g : Γ(X, W) // X.basicOpen g ≤ V₀} ↦ a ⁻¹ᵁ X.basicOpen g.1)
-      (fun g ↦ basicOpenD f a N hWV hW hUW δ g.1
-        ((X.presheaf.map (homOfLE g.2).op).hom x)) := by
+      (fun g : {g : Γ(X, W) // X.basicOpen g ≤ V₀} ↦ a ⁻¹ᵁ X.basicOpen g.val)
+      (fun g ↦ basicOpenD f a N hWV hW hUW δ g.val
+        ((X.presheaf.map (homOfLE g.property).op).hom x)) := by
     intro i j
-    have hmul : X.basicOpen (i.1 * j.1) = X.basicOpen i.1 ⊓ X.basicOpen j.1 :=
+    have hmul : X.basicOpen (i.val * j.val) = X.basicOpen i.val ⊓ X.basicOpen j.val :=
       X.basicOpen_mul _ _
-    have hle₁ : X.basicOpen (i.1 * j.1) ≤ X.basicOpen i.1 := hmul.le.trans inf_le_left
-    have hle₂ : X.basicOpen (i.1 * j.1) ≤ X.basicOpen j.1 := hmul.le.trans inf_le_right
-    have hinf : a ⁻¹ᵁ X.basicOpen i.1 ⊓ a ⁻¹ᵁ X.basicOpen j.1
-        ≤ a ⁻¹ᵁ X.basicOpen (i.1 * j.1) := by
+    have hle₁ : X.basicOpen (i.val * j.val) ≤ X.basicOpen i.val := hmul.le.trans inf_le_left
+    have hle₂ : X.basicOpen (i.val * j.val) ≤ X.basicOpen j.val := hmul.le.trans inf_le_right
+    have hinf : a ⁻¹ᵁ X.basicOpen i.val ⊓ a ⁻¹ᵁ X.basicOpen j.val
+        ≤ a ⁻¹ᵁ X.basicOpen (i.val * j.val) := by
       rw [hmul, Scheme.Hom.preimage_inf]
     have hx : (X.presheaf.map (homOfLE hle₁).op).hom
-          ((X.presheaf.map (homOfLE i.2).op).hom x)
+          ((X.presheaf.map (homOfLE i.property).op).hom x)
         = (X.presheaf.map (homOfLE hle₂).op).hom
-          ((X.presheaf.map (homOfLE j.2).op).hom x) := by
+          ((X.presheaf.map (homOfLE j.property).op).hom x) := by
       rw [← Functor.map_comp_apply, ← Functor.map_comp_apply]
       rfl
     change (N.presheaf.map (homOfLE (inf_le_left :
-          a ⁻¹ᵁ X.basicOpen i.1 ⊓ a ⁻¹ᵁ X.basicOpen j.1 ≤ _)).op).hom _
+          a ⁻¹ᵁ X.basicOpen i.val ⊓ a ⁻¹ᵁ X.basicOpen j.val ≤ _)).op).hom _
         = (N.presheaf.map (homOfLE (inf_le_right :
-          a ⁻¹ᵁ X.basicOpen i.1 ⊓ a ⁻¹ᵁ X.basicOpen j.1 ≤ _)).op).hom _
-    rw [map_basicOpenD f a N hWV hW hUW δ i.1 (i.1 * j.1) hle₁ inf_le_left hinf,
-      map_basicOpenD f a N hWV hW hUW δ j.1 (i.1 * j.1) hle₂ inf_le_right hinf, hx]
+          a ⁻¹ᵁ X.basicOpen i.val ⊓ a ⁻¹ᵁ X.basicOpen j.val ≤ _)).op).hom _
+    rw [map_basicOpenD f a N hWV hW hUW δ i.val (i.val * j.val) hle₁ inf_le_left hinf,
+      map_basicOpenD f a N hWV hW hUW δ j.val (i.val * j.val) hle₂ inf_le_right hinf, hx]
   obtain ⟨u, hu, huniq⟩ := TopCat.Sheaf.existsUnique_gluing'
     (F := (⟨N.presheaf, N.isSheaf⟩ : TopCat.Sheaf _ T))
-    (fun g : {g : Γ(X, W) // X.basicOpen g ≤ V₀} ↦ a ⁻¹ᵁ X.basicOpen g.1)
-    (a ⁻¹ᵁ V₀) (fun g ↦ homOfLE ((Opens.map a.base).map (homOfLE g.2)).le)
+    (fun g : {g : Γ(X, W) // X.basicOpen g ≤ V₀} ↦ a ⁻¹ᵁ X.basicOpen g.val)
+    (a ⁻¹ᵁ V₀) (fun g ↦ homOfLE ((Opens.map a.base).map (homOfLE g.property)).le)
     (preimage_le_iSup_preimage_basicOpen a hW hUW V₀) _ hcompat
-  exact ⟨u, fun g hg ↦ hu ⟨g, hg⟩, fun v hv ↦ huniq v fun g ↦ hv g.1 g.2⟩
+  exact ⟨u, fun g hg ↦ hu ⟨g, hg⟩, fun v hv ↦ huniq v fun g ↦ hv g.val g.property⟩
 
 /-- **The sectionwise differential attached to `δ`.** For an open `V₀` of `X`, this is the map
 `Γ(X, V₀) → Γ(N, a ⁻¹ᵁ V₀)` obtained by gluing the extensions of `δ` to the basic opens of `W`
@@ -581,11 +581,11 @@ noncomputable def glueDerivation (hV : IsAffineOpen V) :
 theorem map_glueD_top (b : Γ(X, W)) :
     (N.presheaf.map (homOfLE hUW).op).hom (glueD f a N hWV hW hUW δ W b) = δ b := by
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun g : {g : Γ(X, W) // X.basicOpen g ≤ W} ↦ a ⁻¹ᵁ X.basicOpen g.1) ⊤
+    (fun g : {g : Γ(X, W) // X.basicOpen g ≤ W} ↦ a ⁻¹ᵁ X.basicOpen g.val) ⊤
     (fun _ ↦ homOfLE le_top)
     (hUW.trans (preimage_le_iSup_preimage_basicOpen a hW hUW W)) _ _ fun g ↦ ?_
-  rw [← basicOpenD_map f a N hWV hW hUW δ g.1 b,
-    ← glueD_restrict f a N hWV hW hUW δ W b g.1 (X.basicOpen_le g.1),
+  rw [← basicOpenD_map f a N hWV hW hUW δ g.val b,
+    ← glueD_restrict f a N hWV hW hUW δ W b g.val (X.basicOpen_le g.val),
     ← Functor.map_comp_apply]
   rfl
 

@@ -59,6 +59,10 @@ as a sheaf of rings through `AlgebraicGeometry.RingedSite.ringSheaf`.
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Abelian
@@ -91,23 +95,23 @@ theorem subsingleton_ext_freeAbelianSheaf_restriction (U : C)
         ((SheafOfModules.toSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)).obj I)) n) := by
   set Cov : ∀ U : C, Set { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ J U } :=
-    fun U => { E | (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ U), HasPullback (E.1.f j) g) ∧
-      (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ U), PreservesLimit (cospan (E.1.f j) g) f) } with hCov
+    fun U => { E | (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ U), HasPullback (E.val.f j) g) ∧
+      (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ U), PreservesLimit (cospan (E.val.f j) g) f) } with hCov
   have hProducts : ∀ {U : C} (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-        HasProduct (fun b ↦ Over.mk (E.1.f (i b))) :=
-    fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.1 hE.1 q i
+      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+        HasProduct (fun b ↦ Over.mk (E.val.f (i b))) :=
+    fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.val hE.1 q i
   have hImageProducts : ∀ {U : C}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → (E.1.map f).I₀),
-        HasProduct (fun b ↦ Over.mk ((E.1.map f).f (i b))) := fun E hE q i => by
+      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → (E.val.map f).I₀),
+        HasProduct (fun b ↦ Over.mk ((E.val.map f).f (i b))) := fun E hE q i => by
     have := hProducts E hE q i
-    have := Stacks.Sites.preservesLimit_fibreProducts_overPost f E.1 hE.1 hE.2 q i
-    have : HasLimit (Discrete.functor (fun b ↦ Over.mk (E.1.f (i b))) ⋙ Over.post f) :=
+    have := Stacks.Sites.preservesLimit_fibreProducts_overPost f E.val hE.1 hE.2 q i
+    have : HasLimit (Discrete.functor (fun b ↦ Over.mk (E.val.f (i b))) ⋙ Over.post f) :=
       HasLimit.mk ⟨_, isLimitOfPreserves (Over.post f) (limit.isLimit _)⟩
     exact hasLimit_of_iso
-      (F := Discrete.functor (fun b ↦ Over.mk (E.1.f (i b))) ⋙ Over.post f)
-      (G := Discrete.functor (fun b ↦ Over.mk ((E.1.map f).f (i b))))
+      (F := Discrete.functor (fun b ↦ Over.mk (E.val.f (i b))) ⋙ Over.post f)
+      (G := Discrete.functor (fun b ↦ Over.mk ((E.val.map f).f (i b))))
       (Discrete.natIso fun _ => Iso.refl _)
   have hsub := Stacks.CechSite.injective_module_subsingleton_ext_of_functor.{u, u}
     (targetRingedSite K O) J f Set.univ Cov hProducts hImageProducts
@@ -118,8 +122,8 @@ theorem subsingleton_ext_freeAbelianSheaf_restriction (U : C)
     (fun E hE q i => by
       let := hProducts E hE
       let := hImageProducts E hE
-      let := Stacks.Sites.preservesLimit_fibreProducts_overPost f E.1 hE.1 hE.2 q i
-      exact Stacks.CechSite.isIso_cechProductMapOfFunctor f E.1 q i)
+      let := Stacks.Sites.preservesLimit_fibreProducts_overPost f E.val hE.1 hE.2 q i
+      exact Stacks.CechSite.isIso_cechProductMapOfFunctor f E.val q i)
     I U (Set.mem_univ _) n hn
   refine Stacks.Cohomology.subsingleton_ext_of_iso ?_ n hsub
   exact (presheafToSheaf J AddCommGrpCat.{u}).mapIso (Functor.isoWhiskerRight
@@ -253,15 +257,18 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- **Stacks 07AC, existence**: the left derived functor `Lg_!` of lower shriek of modules
 exists at every object. -/
-instance hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy :
+theorem hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy :
     (lowerShriekOnHomotopy J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O) ⋙
       DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
         (sourceQuasiIso J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)) :=
   hasPointwiseLeftDerivedLowerShriek_of_acyclic_univLE J K f _ (lowerShriekModules_acyclic J K f O)
 
+attribute [local instance]
+  Stacks.Cohomology.DerivedLowerShriek.hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy
+
 /-- `Lg_!` stays a left derived functor after composition with derived restriction, being
 constructed by resolutions. -/
-instance isLeftDerivedFunctor_derivedLowerShriek_comp_derivedRestriction :
+theorem isLeftDerivedFunctor_derivedLowerShriek_comp_derivedRestriction :
     (derivedLowerShriek J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O) ⋙
       derivedRestriction J K f
         (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)).IsLeftDerivedFunctor
@@ -278,6 +285,8 @@ instance isLeftDerivedFunctor_derivedLowerShriek_comp_derivedRestriction :
   isLeftDerivedFunctor_derivedLowerShriek_comp_of_acyclic J K f _
     (lowerShriekModules_acyclic J K f O) _
 
+attribute [local instance] isLeftDerivedFunctor_derivedLowerShriek_comp_derivedRestriction
+
 /-- **`Lg_!` is computed degreewise on a bounded above complex of direct sums of the
 `j_{U!} O_U`**: the counit `Lg_! ∘ Q ⟶ Q ∘ g_!` is invertible there, these complexes being
 cellular for the class with which `Lg_!` is constructed (Stacks 0794). -/
@@ -293,10 +302,11 @@ lemma isIso_derivedLowerShriekComparison_app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L)) := by
   have : HasExactColimitsOfShape ℕ (SheafOfModules.{u}
     (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O))) :=
-    hasExactColimitsOfShape_nat _
+    hasExactColimitsOfShape_nat
+      (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O))
   have : HasExactColimitsOfShape ℕ (SheafOfModules.{u}
     (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)) :=
-    hasExactColimitsOfShape_nat _
+    hasExactColimitsOfShape_nat (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)
   have : PreservesColimitsOfShape ℕ (lowerShriekModules J K f
     (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)) :=
     (Adjunction.leftAdjoint_preservesColimits.{0, 0}
@@ -306,15 +316,21 @@ lemma isIso_derivedLowerShriekComparison_app
     (lowerShriekModules J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O))
     (IsSumOfExtensionByZeroUnits (inverseImageRing J K f
       (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)))
-    (fun _ _ => isSumOfExtensionByZeroUnits_biprod _)
-    (fun M => exists_epi_isSumOfExtensionByZeroUnits _ M) (lowerShriekModules_acyclic J K f O)
+    (fun _ _ => isSumOfExtensionByZeroUnits_biprod
+      (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)))
+    (fun M => exists_epi_isSumOfExtensionByZeroUnits
+      (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)) M)
+    (lowerShriekModules_acyclic J K f O)
   have := isLeftDerivabilityStructure_cellularLocalizerMorphism
     _ (hasLeftResolutions_cellularLocalizerMorphism
       (IsSumOfExtensionByZeroUnits (inverseImageRing J K f
         (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)))
-      (fun _ _ => isSumOfExtensionByZeroUnits_biprod _)
-      (fun M => exists_epi_isSumOfExtensionByZeroUnits _ M))
-  exact CategoryTheory.LeftDerivedByResolutions.isIso_app_of_derives _ _ h DerivedCategory.Qh _ _
+      (fun _ _ => isSumOfExtensionByZeroUnits_biprod
+        (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O)))
+      (fun M => exists_epi_isSumOfExtensionByZeroUnits
+        (inverseImageRing J K f (Stacks.SheafOfModules.Tensor.ringSheaf (targetRingedSite K O).O))
+        M))
+  exact h.isIso' _
     ⟨(HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L,
       ⟨L, CochainComplex.isPCellular_of_isStrictlyLE _ L hL, ⟨Iso.refl _⟩⟩⟩
 

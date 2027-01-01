@@ -445,7 +445,8 @@ theorem kernelDetected_of_isAffine {A : Type u} [CommRing A] (S : (Spec (CommRin
     rw [hs]
     refine le_antisymm (iSup_le fun i => ?_) (iSup₂_le fun g hg => ?_)
     · refine le_trans (le_of_eq ?_)
-        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).1 (e.symm i).2)
+        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).val
+            (e.symm i).property)
       congr 1
       simp [f]
     · refine le_trans (le_of_eq ?_) (le_iSup _ (e ⟨g, hg⟩))
@@ -525,7 +526,7 @@ theorem kernelDetected_of_affineCover : ∀ (m : ℕ) {X U : Scheme.{u}} [Compac
           rw [Scheme.Opens.opensRange_ι]
           exact le_sup_of_le_right (le_iSup (fun k : Fin m => V k.castSucc) k)))
         (fun x => by
-          rcases x.2 with ⟨y, hy⟩ | h
+          rcases x.property with ⟨y, hy⟩ | h
           · refine Or.inl ⟨y, W.ι.isOpenEmbedding.injective ?_⟩
             rwa [← Scheme.Hom.comp_apply, hfac]
           · obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp h
@@ -543,8 +544,8 @@ theorem kernelDetected {X U : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace 
     (U := (⊤ : X.Opens))).mp (by simpa using isCompact_univ)
   let t := hs.toFinset
   let e := t.equivFin
-  refine kernelDetected_of_affineCover t.card j (fun k => ((e.symm k).1 : X.Opens))
-    (fun k => (e.symm k).1.2) fun x => Or.inr ?_
+  refine kernelDetected_of_affineCover t.card j (fun k => ((e.symm k).val : X.Opens))
+    (fun k => (e.symm k).val.property) fun x => Or.inr ?_
   have hx : x ∈ (⊤ : X.Opens) := trivial
   simp only [hX, TopologicalSpace.Opens.mem_iSup] at hx
   obtain ⟨W, hW, hx⟩ := hx
@@ -594,12 +595,12 @@ theorem exists_distTriang_comp_eq_zero {c K : Stacks.Duality.quasiCoherentDerive
         kerProp (restrictedDerivedRestrict j) := by
       rw [triangEnvelope_le_iff, singleton_le_iff]
       have := adj.leftAdjoint_preservesColimits
-      show IsZero ((restrictedDerivedRestrict j).obj _)
+      change IsZero ((restrictedDerivedRestrict j).obj _)
       refine IsZero.of_iso ?_ (PreservesCoproduct.iso (restrictedDerivedRestrict j) _)
       rw [IsZero.iff_id_eq_zero]
       refine Sigma.hom_ext _ _ fun i => ?_
       simp only [Category.comp_id, comp_zero]
-      exact (hK0 i.1).eq_of_src _ _
+      exact (hK0 i.val).eq_of_src _ _
     exact hle _ hZ
   obtain ⟨I, u, w, hT⟩ := distinguished_cocone_triangle₁ a
   refine ⟨I, Z, u, a, w, hT, hZc, hZj, ?_⟩

@@ -154,7 +154,7 @@ induces on an *affine* étale scheme chart `A` is the ideal sheaf of the single 
 An ideal sheaf on an affine scheme is determined by its ideal of global sections, and that
 ideal is computed by `AlgebraicGeometry.Space.ker_appTop_subschemeι_idealSheafDataOfChart`. -/
 theorem idealSheafDataOfChart_eq_ofIdealTop (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1)
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS X.obj)
     [IsAffine (chartScheme A)] :
     idealSheafDataOfChart B S hS X (definingIdealSheaf B S hS X Z)
         (definingIdealSheaf_isCartesianOnAffineCharts B S hS X Z) A =
@@ -174,7 +174,7 @@ Rees algebra the blowup of `X` along `Z` is the relative `Proj` of is the ideal 
 `Z ×_X U` on `U`. -/
 theorem ker_rep_snd_eq_reesChartIdeal (X : AlgebraicSpaces B S hS)
     (Z : ClosedSubspaces B S hS X.obj) (P : Presentation B S hS X.obj X.property) :
-    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd P.toSpace)).ker =
+    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd P.toSpace)).ker =
       reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P :=
   ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z (presentationChart P)
 
@@ -214,7 +214,7 @@ The chart square `AlgebraicGeometry.Space.RelativeProjGlueingData.chart_comp_toB
 the restriction of `b` to the chart with `P_U ⟶ U ⟶ X`, inverse images of a closed subspace on
 charts compose, and the ideal sheaf of `Z ×_X U` on `U` is the Rees chart ideal. -/
 theorem ker_rep_snd_blowUpChart :
-    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd
+    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd
         (yoneda.map (blowUpGlueingData Z P hcU hcR hcRR).projChartHom ≫ P.toSpace))).ker =
       (reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P).comap
         ((BigFppfOver.toScheme B S hS).map
@@ -247,18 +247,18 @@ theorem isPullbackDefined_blowUpAlongHom'
       yoneda.map (blowUpGlueingData Z P hcU hcR hcRR).projChartHom ≫ P.toSpace :=
     (blowUpGlueingData Z P hcU hcR hcRR).chart_comp_toBase
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map
-      (Z.2.2.rep.snd (yoneda.map (blowUpGlueingData Z P hcU hcR hcRR).projChartHom ≫
-        P.toSpace))) := Z.2.2.property_snd _
+      (Z.property.2.rep.snd (yoneda.map (blowUpGlueingData Z P hcU hcR hcRR).projChartHom ≫
+        P.toSpace))) := Z.property.2.property_snd _
   refine isEffectiveCartierDivisor_of_hasEffectiveCartierEtaleCover B S hS _ _
     ⟨(blowUpGlueingData Z P hcU hcR hcRR).projChart, (blowUpGlueingData Z P hcU hcR hcRR).chart,
       isEtale_of_presheaf_etale B S hS (blowUpGlueingData Z P hcU hcR hcRR).chart_etale,
       isSurjective_of_presheafSurjective B S hS _
         (blowUpGlueingData Z P hcU hcR hcRR).chart_surjective, ?_⟩
-  have hj : (Z.1.preimage (blowUpAlongHom' Z P hcU hcR hcRR).hom).preimage
+  have hj : (Z.val.preimage (blowUpAlongHom' Z P hcU hcR hcRR).hom).preimage
         (blowUpGlueingData Z P hcU hcR hcRR).chart =
-      Subfunctor.range (yoneda.map (Z.2.2.rep.snd
+      Subfunctor.range (yoneda.map (Z.property.2.rep.snd
         (yoneda.map (blowUpGlueingData Z P hcU hcR hcRR).projChartHom ≫ P.toSpace))) := by
-    show Z.1.preimage ((blowUpGlueingData Z P hcU hcR hcRR).chart ≫
+    change Z.val.preimage ((blowUpGlueingData Z P hcU hcR hcRR).chart ≫
       (blowUpGlueingData Z P hcU hcR hcRR).toBase) = _
     rw [hcomp]
     exact preimage_eq_range_rep_snd B S hS X Z _

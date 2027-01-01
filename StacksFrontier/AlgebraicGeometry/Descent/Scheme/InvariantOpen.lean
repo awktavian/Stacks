@@ -149,7 +149,8 @@ map is the inverse image of the image of the right map. -/
 private lemma range_eq_preimage_range_of_isPullback {P A B C : Scheme.{u}} {fst : P ⟶ A}
     {snd : P ⟶ B} {f : A ⟶ C} {g : B ⟶ C} [IsOpenImmersion fst] [IsOpenImmersion g]
     (h : IsPullback fst snd f g) : Set.range ⇑fst = ⇑f ⁻¹' Set.range ⇑g := by
-  simpa using congr(($(IsOpenImmersion.image_preimage_eq_preimage_image_of_isPullback h.flip ⊤)).1)
+  simpa using congr(($(IsOpenImmersion.image_preimage_eq_preimage_image_of_isPullback h.flip
+      ⊤)).carrier)
 
 /-- Base-changing a morphism of schemes over `X` to `S` and multiplying it by a fixed scheme
 over `S` on the right is, on underlying schemes, a base change of that morphism. -/

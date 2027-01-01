@@ -74,7 +74,7 @@ theorem ker_algebraMap_localization_le_nilradical (r : A) [IsLocalization.Away r
     RingHom.ker (algebraMap Af Bf) ≤ nilradical Af := by
   intro x hx
   obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.surj (Submonoid.powers r) x
-  obtain ⟨m, hm⟩ := s.2
+  obtain ⟨m, hm⟩ := s.property
   have hsm : (s : A) = r ^ m := hm.symm
   have hs' : x * algebraMap A Af r ^ m = algebraMap A Af a := by
     rw [← map_pow, ← hsm]
@@ -83,7 +83,7 @@ theorem ker_algebraMap_localization_le_nilradical (r : A) [IsLocalization.Away r
     rw [algebraMap_algebraMap_eq (Af := Af), ← hs', map_mul, RingHom.mem_ker.mp hx, zero_mul]
   obtain ⟨t, ht⟩ := (IsLocalization.map_eq_zero_iff
     (Submonoid.powers (algebraMap A B r)) Bf (algebraMap A B a)).mp ha
-  obtain ⟨k, hk⟩ := t.2
+  obtain ⟨k, hk⟩ := t.property
   have hnil : algebraMap A B (r ^ k * a) = 0 := by
     rw [map_mul, map_pow, show algebraMap A B r ^ k = (t : B) from hk]
     exact ht
@@ -109,7 +109,7 @@ variable (Af Bf) in
 over the corresponding localization `Af` of the base by its image. -/
 def subalgebraToAdjoinImage (C : Subalgebra A B) :
     C →+* Algebra.adjoin Af (algebraMap B Bf '' (C : Set B)) where
-  toFun c := ⟨algebraMap B Bf (c : B), Algebra.subset_adjoin ⟨(c : B), c.2, rfl⟩⟩
+  toFun c := ⟨algebraMap B Bf (c : B), Algebra.subset_adjoin ⟨(c : B), c.property, rfl⟩⟩
   map_one' := Subtype.ext (by simp)
   map_mul' x y := Subtype.ext (by simp)
   map_zero' := Subtype.ext (by simp)
@@ -197,7 +197,7 @@ theorem algebraMap_mem_relativeWeakNormalization (r : A) [IsLocalization.Away r 
     (Algebra.adjoin Af (algebraMap B Bf '' (relativeWeakNormalization A B : Set B))).val
     hdomf hUH
   rw [Subalgebra.range_val] at hle
-  exact hle (Algebra.subset_adjoin ⟨(b : B), b.2, rfl⟩)
+  exact hle (Algebra.subset_adjoin ⟨(b : B), b.property, rfl⟩)
 
 end AlgebraicGeometry
 

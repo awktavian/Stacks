@@ -25,11 +25,11 @@ each nonempty affine open `Spec A ⊆ S` the per-affine input is Tag 0BRR
 (`AlgebraicGeometry.exists_finiteSeparableExtension_smoothAt_genericPoints_fiber_normalization_\
 pullback`) for `X ×_S Spec A ⟶ Spec A`, whose separability hypothesis at the generic points is the
 global one restricted to an open subscheme of `X`
-(`AlgebraicGeometry.isSeparableExtension_residueFieldMap_pullback_snd`).
+(`AlgebraicGeometry.isTranscendentalSeparable_residueFieldMap_pullback_snd`).
 
 ## Main results
 
-* `AlgebraicGeometry.isSeparableExtension_residueFieldMap_pullback_snd`: separability of the
+* `AlgebraicGeometry.isTranscendentalSeparable_residueFieldMap_pullback_snd`: separability of the
   residue field extensions at the generic points passes to the base change along an open
   immersion.
 * `AlgebraicGeometry.exists_finiteSeparableExtension_smoothAt_genericPoints_fiber_normalization_\
@@ -43,7 +43,7 @@ The separability hypothesis is stated as separability of `κ(η)` over `κ(f η)
 extension of `f` at `η`.  Since `f` is flat it carries every generic point of `X` to the generic
 point of `S`, whose residue field is the function field `K`; so this is the source's condition
 that `κ(η) / K` be separable, in the form Tag 0BRR takes it.  Separability is that of Tag 030O,
-`Algebra.IsSeparableExtension`, which does not require `κ(η) / K` algebraic.
+`Algebra.IsTranscendentalSeparable`, which does not require `κ(η) / K` algebraic.
 
 The normalization `T` of `S` in `Spec L` is Mathlib's relative normalization (Tag 035H) of
 `S.genericExtensionHom L : Spec L ⟶ S`.
@@ -69,17 +69,17 @@ every generic point `x` of an irreducible component of `X`, and let `j : V ⟶ S
 immersion.  Then the base change `X ×_S V ⟶ V` has the same property: the projection to `X` is an
 open immersion, so it carries generic points to generic points and induces isomorphisms of
 residue fields compatible with those of `j`. -/
-theorem isSeparableExtension_residueFieldMap_pullback_snd {X S V : Scheme.{u}} (f : X ⟶ S)
+theorem isTranscendentalSeparable_residueFieldMap_pullback_snd {X S V : Scheme.{u}} (f : X ⟶ S)
     (j : V ⟶ S) [IsOpenImmersion j]
     (hsep : ∀ x : X, x ∈ genericPoints X →
       letI : Algebra (S.residueField (f.base x)) (X.residueField x) :=
         (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension (S.residueField (f.base x)) (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable (S.residueField (f.base x)) (X.residueField x)) :
     ∀ z : (pullback f j : Scheme.{u}), z ∈ genericPoints (pullback f j : Scheme.{u}) →
       letI : Algebra (V.residueField ((pullback.snd f j).base z))
           ((pullback f j : Scheme.{u}).residueField z) :=
         ((pullback.snd f j).residueFieldMap z).hom.toAlgebra
-      Algebra.IsSeparableExtension (V.residueField ((pullback.snd f j).base z))
+      Algebra.IsTranscendentalSeparable (V.residueField ((pullback.snd f j).base z))
         ((pullback f j : Scheme.{u}).residueField z) := by
   intro z hz
   have hx : (pullback.fst f j).base z ∈ genericPoints X :=
@@ -101,7 +101,7 @@ theorem isSeparableExtension_residueFieldMap_pullback_snd {X S V : Scheme.{u}} (
   let : Algebra (V.residueField ((pullback.snd f j).base z))
       ((pullback f j : Scheme.{u}).residueField z) :=
     ((pullback.snd f j).residueFieldMap z).hom.toAlgebra
-  refine Algebra.IsSeparableExtension.of_ringEquiv
+  refine Algebra.IsTranscendentalSeparable.of_ringEquiv
     ((S.residueFieldCongr hpt ≪≫ asIso (j.residueFieldMap ((pullback.snd f j).base z))
       ).commRingCatIsoToRingEquiv)
     (asIso ((pullback.fst f j).residueFieldMap z)).commRingCatIsoToRingEquiv
@@ -147,7 +147,7 @@ theorem exists_finiteSeparableExtension_smoothAt_genericPoints_fiber_normalizati
     (hsep : ∀ x : X, x ∈ genericPoints X →
       letI : Algebra (S.residueField (f.base x)) (X.residueField x) :=
         (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension (S.residueField (f.base x)) (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable (S.residueField (f.base x)) (X.residueField x)) :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra S.functionField L)
       (_ : FiniteDimensional S.functionField L) (_ : Algebra.IsSeparable S.functionField L),
       ∃ hW : ∀ V : (pullback f (S.genericExtensionHom L).fromNormalization : Scheme.{u}).Opens,
@@ -176,7 +176,7 @@ theorem exists_finiteSeparableExtension_smoothAt_genericPoints_fiber_normalizati
         obtain ⟨L, h₁, h₂, h₃, hsepL, h₄, h₅, h⟩ :=
           exists_finiteSeparableExtension_smoothAt_genericPoints_fiber_normalization_pullback
             (A := Γ(S, U)) S.functionField hA (pullback.snd f hU.fromSpec)
-            (isSeparableExtension_residueFieldMap_pullback_snd f hU.fromSpec hsep)
+            (isTranscendentalSeparable_residueFieldMap_pullback_snd f hU.fromSpec hsep)
         exact ⟨L, h₁, h₂, h₃, h₄, h₅, hsepL, h⟩)
   exact ⟨L, h₁, h₂, h₃, hP, h⟩
 
@@ -195,7 +195,7 @@ theorem exists_finiteSeparableExtension_smoothAt_genericPoints_normalization_of_
     (hsep : ∀ x : X, x ∈ genericPoints X →
       letI : Algebra (S.residueField (f.base x)) (X.residueField x) :=
         (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension (S.residueField (f.base x)) (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable (S.residueField (f.base x)) (X.residueField x)) :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra S.functionField L)
       (_ : FiniteDimensional S.functionField L) (_ : Algebra.IsSeparable S.functionField L),
       ∃ hW : ∀ V : (pullback f (S.genericExtensionHom L).fromNormalization : Scheme.{u}).Opens,

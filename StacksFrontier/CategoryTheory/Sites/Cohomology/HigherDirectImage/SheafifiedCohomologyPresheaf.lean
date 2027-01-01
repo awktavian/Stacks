@@ -263,7 +263,6 @@ theorem pushforward_forget_rightDerived_iso (i : ℕ) (F : SheafOfModules O𝒞)
   -- SANITY CHECK PASSED
   ⟨Iso.refl _⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Restriction of scalars is exact (preserves homology).**
 `ModuleCat.restrictScalars f`, for a ring homomorphism `f : R →+* S`, preserves homology:
 it preserves finite limits (because the forgetful functor to `AddCommGrp` reflects them and

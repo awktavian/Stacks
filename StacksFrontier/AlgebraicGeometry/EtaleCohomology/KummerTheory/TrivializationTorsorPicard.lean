@@ -71,7 +71,7 @@ variable [(schemeFunctionsRingedSite J F hO).J.WEqualsLocallyBijective AddCommGr
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
     (hL : IsInvertible (schemeFunctionsRingedSite J F hO).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 L)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).property L)
     (al : tpow (schemeFunctionsRingedSite J F hO) L n ≅
       SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
@@ -83,7 +83,7 @@ theorem normalizedToGenerator_rootAct (U : Cᵒᵖ)
     (s : (normalizedSubfunctor (schemeFunctionsRingedSite J F hO) L n al).obj U) :
     (normalizedToGenerator (schemeFunctionsRingedSite J F hO) L n al).app U
         (rootAct J F hO h n L al U a s) =
-      (generatorTorsor' (schemeFunctionsRingedSite J F hO) hX L hL).torsor.1.act U
+      (generatorTorsor' (schemeFunctionsRingedSite J F hO) hX L hL).torsor.val.act U
         (Multiplicative.ofAdd ((kernel.ι (powerSheaf J F h n)).hom.app U a))
         ((normalizedToGenerator (schemeFunctionsRingedSite J F hO) L n al).app U s) :=
   Subtype.ext (rootAct_val J F hO h n L al U a s)

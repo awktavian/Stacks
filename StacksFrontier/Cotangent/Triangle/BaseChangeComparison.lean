@@ -91,17 +91,22 @@ algebra on the same variables.
 followed by the comparison of the target resolution with `Lπ_!(i^*Ω_{𝒪/B})`, is the comparison of
 the source resolution. Both comparisons being isomorphisms, so is the map.
 
-### The two carried hypotheses
+### The two trivial-Kan-fibration arguments
 
-Remark 08SE assumes only that `B → C` is injective, and that hypothesis is genuinely used here.
-What is carried are the two trivial-Kan-fibration conditions, named `hεQ` and `hεR`: that the
-augmentations `Q̄_• → C` and `R̄_• → C` are trivial Kan fibrations on underlying simplicial sets.
-These are the halves of the "key fact" of Tag 08SD and of its repetition for `R̄_•` in Remark 08SE
-that the source deduces from Cohomology on Sites, Lemma 21.39.12, i.e. from Tag 08RX, of which
-only the column step is available in this library
-(`StacksFrontier/CategoryTheory/Sites/Cohomology/Simplicial/FlatBaseChangeOfSimplicialModules.lean`).
-The other half of that key fact — degreewise polynomiality — is *not* carried: it is proved here
-from the injectivity of `B → C`, which is also what removes the hypothesis `hP` that
+Remark 08SE assumes that `B → C` is injective, and that hypothesis is genuinely used here. The
+statements of this file additionally take, as arguments `hεQ` and `hεR`, that the augmentations
+`Q̄_• → C` and `R̄_• → C` are trivial Kan fibrations on underlying simplicial sets. These are the
+halves of the "key fact" of Tag 08SD and of its repetition for `R̄_•` in Remark 08SE that the
+source deduces from Cohomology on Sites, Lemma 21.39.12, i.e. from Tag 08RX. Both are theorems
+of this library for `B → C` injective, proved downstream of this file from the Δ-instance of
+Tag 08RX: `CommAlgCat.trivialKanFibrations_baseChangedStandardResolution_of_injective` and
+`CommAlgCat.trivialKanFibrations_relativeBaseChange_of_injective`, in
+`StacksFrontier/Cotangent/Triangle/BaseChangeLegTensor.lean`. The statements of Remark 08SE at
+exactly the source's hypotheses, with both arguments supplied, are in
+`StacksFrontier/Cotangent/Triangle/BaseChangeComparisonOfInjective.lean`, which is where the
+remark's quasi-isomorphisms and identification are registered.
+The other half of that key fact — degreewise polynomiality — is proved here from the
+injectivity of `B → C`, which is also what removes the hypothesis `hP` that
 `CommAlgCat.exists_distTriang_fundamentalVertex_of_isResolution` has to carry.
 
 ## References
@@ -263,17 +268,17 @@ theorem standardResolutionSquareMap_idSquare (f : B ⟶ C) (n : SimplexCategory�
     induction m with
     | zero => rfl
     | succ m ih =>
-        show mvPolynomialMapRename (RingHom.id A) ⇑(standardTowerMap.{u, u, u} (idSquare f) m) = _
+        change mvPolynomialMapRename (RingHom.id A) ⇑(standardTowerMap.{u, u, u} (idSquare f) m) = _
         rw [ih]
         refine RingHom.ext fun p => ?_
-        show (MvPolynomial.rename _) ((MvPolynomial.map (RingHom.id A)) p) = _
+        change (MvPolynomial.rename _) ((MvPolynomial.map (RingHom.id A)) p) = _
         rw [MvPolynomial.map_id]
         rfl
   obtain ⟨m⟩ := n
   obtain ⟨m, rfl⟩ : ∃ k : ℕ, m = SimplexCategory.mk k := ⟨m.len, rfl⟩
   have h := Functor.congr_hom (standardEndofunctor_obj.{u, u} A m) f
   refine RingHom.ext fun p => ?_
-  show _ = (((standardResolutionFunctor.{u, u} A).map f).left.app (op ⦋m⦌)) p
+  change _ = (((standardResolutionFunctor.{u, u} A).map f).left.app (op ⦋m⦌)) p
   rw [show (((standardResolutionFunctor.{u, u} A).map f).left.app (op ⦋m⦌)) =
     (((standardEndofunctor.{u, u} A).left.obj (op ⦋m⦌)).map f) from rfl, h]
   rw [standardResolutionSquareMap_apply, key]
@@ -331,7 +336,7 @@ theorem baseChangedComparison_w (f : B ⟶ C) (n : SimplexCategoryᵒᵖ) :
       CommRingCat.ofHom (standardResolutionAugmentationHom A B n) ≫
         CommRingCat.ofHom (algebraMap ↥B ((relativeBaseChange f).left.obj n)) := by
   ext p
-  show canonicalBaseChangeMap ↥B (overBase f) n
+  change canonicalBaseChangeMap ↥B (overBase f) n
       (standardResolutionSquareMap.{u, u, u} (baseRingSquareTop f) n
         ((((standardResolutionFunctor.{u, u} A).map f).left.app n).hom.toRingHom p)) =
     algebraMap ↥B ((relativeBaseChange f).left.obj n)
@@ -470,7 +475,7 @@ theorem baseChangedComparison_comp_hom (f : B ⟶ C) :
     baseChangedComparison f ≫ (relativeBaseChange f).hom =
       (baseChangedStandardResolution A f).hom := by
   ext n x
-  show ((relativeBaseChange f).hom.app n).hom.toRingHom
+  change ((relativeBaseChange f).hom.app n).hom.toRingHom
       (baseChangedComparisonHom f n x) =
     ((baseChangedStandardResolution A f).hom.app n).hom.toRingHom x
   refine congrArg (fun φ : (baseChangedStandardResolution A f).left.obj n →+*
@@ -480,7 +485,7 @@ theorem baseChangedComparison_comp_hom (f : B ⟶ C) :
         (baseChangedComparisonHom f n))
       (ψ := ((baseChangedStandardResolution A f).hom.app n).hom.toRingHom) ?_ ?_)
   · intro q
-    show ((relativeBaseChange f).hom.app n).hom.toRingHom
+    change ((relativeBaseChange f).hom.app n).hom.toRingHom
         (baseChangedComparisonHom f n (canonicalBaseChangeMap A f n q)) =
       ((baseChangedStandardResolution A f).hom.app n).hom.toRingHom
         (canonicalBaseChangeMap A f n q)
@@ -489,7 +494,7 @@ theorem baseChangedComparison_comp_hom (f : B ⟶ C) :
       standardResolutionSquareMap_augmentation_app (baseRingSquareTop f) n q]
     exact (canonicalBaseChangeMap_augmentation_apply f n q).symm
   · intro b
-    show ((relativeBaseChange f).hom.app n).hom.toRingHom
+    change ((relativeBaseChange f).hom.app n).hom.toRingHom
         (baseChangedComparisonHom f n
           (algebraMap ↥B ((baseChangedStandardResolution A f).left.obj n) b)) =
       ((baseChangedStandardResolution A f).hom.app n).hom.toRingHom
@@ -517,7 +522,7 @@ private theorem nonempty_mvPolynomialAlgEquiv_of_isPushout {P Q T R : Type u}
   let l : Q →+* MvPolynomial ι T := (MvPolynomial.map a).comp e.symm.toRingHom
   have hl : ∀ p : P, l (g p) = MvPolynomial.C (a p) := by
     intro p
-    show (MvPolynomial.map a) (e.symm (algebraMap P Q p)) = MvPolynomial.C (a p)
+    change (MvPolynomial.map a) (e.symm (algebraMap P Q p)) = MvPolynomial.C (a p)
     rw [AlgEquiv.commutes]
     exact MvPolynomial.map_C a p
   have hw : CommRingCat.ofHom g ≫ CommRingCat.ofHom l =
@@ -536,42 +541,42 @@ private theorem nonempty_mvPolynomialAlgEquiv_of_isPushout {P Q T R : Type u}
       (f := (ψ : MvPolynomial ι T →+* R).comp (MvPolynomial.map a))
       (g := w.comp (e : MvPolynomial ι P →+* Q))
       (fun p => by
-        show ψ ((MvPolynomial.map a) (MvPolynomial.C p)) = w (e (MvPolynomial.C p))
+        change ψ ((MvPolynomial.map a) (MvPolynomial.C p)) = w (e (MvPolynomial.C p))
         rw [MvPolynomial.map_C, MvPolynomial.aeval_C]
-        show algebraMap T R (a p) = w (e (algebraMap P (MvPolynomial ι P) p))
+        change algebraMap T R (a p) = w (e (algebraMap P (MvPolynomial ι P) p))
         rw [e.commutes p]
         exact (hcomm p).symm)
       (fun i => by
-        show ψ ((MvPolynomial.map a) (MvPolynomial.X i)) = w (e (MvPolynomial.X i))
+        change ψ ((MvPolynomial.map a) (MvPolynomial.X i)) = w (e (MvPolynomial.X i))
         rw [MvPolynomial.map_X]
         exact MvPolynomial.aeval_X _ i)
     exact fun p => congrArg (fun k : MvPolynomial ι P →+* R => k p) key
   refine ⟨AlgEquiv.ofAlgHom ψ { toRingHom := φ, commutes' := hφv } ?_ ?_⟩
   · refine AlgHom.ext fun x => ?_
-    show ψ (φ x) = x
+    change ψ (φ x) = x
     refine congrArg (fun k : CommRingCat.of R ⟶ CommRingCat.of R => k.hom x)
       (hpo.hom_ext (k := CommRingCat.ofHom ((ψ : MvPolynomial ι T →+* R).comp φ))
         (l := CommRingCat.ofHom (RingHom.id R)) ?_ ?_)
     · refine CommRingCat.hom_ext (RingHom.ext fun y => ?_)
-      show ψ (φ (w y)) = w y
+      change ψ (φ (w y)) = w y
       rw [hφw]
-      show ψ ((MvPolynomial.map a) (e.symm y)) = w y
+      change ψ ((MvPolynomial.map a) (e.symm y)) = w y
       rw [hψl, AlgEquiv.apply_symm_apply]
     · refine CommRingCat.hom_ext (RingHom.ext fun t => ?_)
-      show ψ (φ (algebraMap T R t)) = algebraMap T R t
+      change ψ (φ (algebraMap T R t)) = algebraMap T R t
       rw [hφv]
       exact MvPolynomial.aeval_C _ t
   · refine AlgHom.ext fun x => ?_
-    show φ (ψ x) = x
+    change φ (ψ x) = x
     refine congrArg (fun k : MvPolynomial ι T →+* MvPolynomial ι T => k x)
       (MvPolynomial.ringHom_ext (f := φ.comp (ψ : MvPolynomial ι T →+* R))
         (g := RingHom.id _) (fun t => ?_) (fun i => ?_))
-    · show φ (ψ (MvPolynomial.C t)) = MvPolynomial.C t
+    · change φ (ψ (MvPolynomial.C t)) = MvPolynomial.C t
       rw [MvPolynomial.aeval_C]
       exact hφv t
-    · show φ (ψ (MvPolynomial.X i)) = MvPolynomial.X i
+    · change φ (ψ (MvPolynomial.X i)) = MvPolynomial.X i
       rw [MvPolynomial.aeval_X, hφw]
-      show (MvPolynomial.map a) (e.symm (e (MvPolynomial.X i))) = MvPolynomial.X i
+      change (MvPolynomial.map a) (e.symm (e (MvPolynomial.X i))) = MvPolynomial.X i
       rw [AlgEquiv.symm_apply_apply]
       exact MvPolynomial.map_X a i
 
@@ -690,11 +695,9 @@ Both `R_•` and `R̄_•` are resolutions of `C` over `B`, so by Tag 08PU each 
 
 That `R̄_•` is a resolution is used twice over: its degreewise polynomiality is
 `CommAlgCat.relativeBaseChange_isPolynomialAlgebra`, which consumes the injectivity of `B → C`,
-while the trivial Kan fibration condition `hεR` is carried. -/
-@[stacks 08SE "the first of the two maps is a quasi-isomorphism. CARRIED as the hypothesis \
-  `hεR`: that the augmentation of R_bullet ⊗_{S_bullet} B to C is a trivial Kan fibration, the \
-  half of the source's appeal to Cohomology on Sites, Lemma 21.39.12 (Tag 08RX) that this \
-  library lacks. Degreewise polynomiality is NOT carried: it is proved from B → C injective"]
+while the trivial Kan fibration condition is the argument `hεR`, supplied by
+`CommAlgCat.trivialKanFibrations_relativeBaseChange_of_injective` in
+`CommAlgCat.isIso_q_relativeBaseChangeCotangentLeg_of_injective`. -/
 theorem isIso_q_relativeBaseChangeCotangentLeg (f : B ⟶ C) (hf : Function.Injective f.hom)
     (hεR : SSet.trivialKanFibrations (Functor.whiskerRight (relativeBaseChange f).hom
       (forget (CommAlgCat.{u} ↥B)))) :
@@ -719,11 +722,9 @@ theorem isIso_q_relativeBaseChangeCotangentLeg (f : B ⟶ C) (hf : Function.Inje
   infer_instance
 
 /-- **The second arrow of the comparison is a quasi-isomorphism**, by Tag 08PU at the two
-resolutions `Q̄_•` and `R̄_•` of `C` over `B` and its functoriality in the resolution. -/
-@[stacks 08SE "the second of the two maps is a quasi-isomorphism. CARRIED as the hypotheses \
-  `hεQ` and `hεR`: that the augmentations of Q_bullet ⊗_{P_bullet} B and R_bullet ⊗_{S_bullet} B \
-  to C are trivial Kan fibrations, the half of Tag 08RX this library lacks. Degreewise \
-  polynomiality of both is NOT carried: it is proved from B → C injective"]
+resolutions `Q̄_•` and `R̄_•` of `C` over `B` and its functoriality in the resolution. The
+arguments `hεQ` and `hεR` are supplied in
+`CommAlgCat.isIso_q_baseChangedCotangentComparison_of_injective`. -/
 theorem isIso_q_baseChangedCotangentComparison (f : B ⟶ C) (hf : Function.Injective f.hom)
     (hεQ : SSet.trivialKanFibrations (Functor.whiskerRight
       (baseChangedStandardResolution A f).hom (forget (CommAlgCat.{u} ↥B))))
@@ -749,11 +750,8 @@ theorem isIso_q_baseChangedCotangentComparison (f : B ⟶ C) (hf : Function.Inje
 inverse of the first.
 
 It is characterised by `CommAlgCat.baseChangedCotangentComplexIso_hom_comp` and
-`CommAlgCat.eq_baseChangedCotangentComplexIso`. -/
-@[stacks 08SE "the canonical identification of Omega[Q_bullet ⊗_{P_bullet} B / B] ⊗ C with \
-  L_{C/B}: the second arrow of the comparison followed by the inverse of the first. CARRIED as \
-  the hypotheses `hεQ` and `hεR`, the trivial-Kan-fibration halves of Tag 08RX, which this \
-  library lacks. The remark's hypothesis that B → C be injective is NOT carried but consumed"]
+`CommAlgCat.eq_baseChangedCotangentComplexIso`. With the arguments `hεQ` and `hεR` supplied it
+is `CommAlgCat.baseChangedCotangentComplexIsoOfInjective`. -/
 noncomputable def baseChangedCotangentComplexIso (f : B ⟶ C) (hf : Function.Injective f.hom)
     (hεQ : SSet.trivialKanFibrations (Functor.whiskerRight
       (baseChangedStandardResolution A f).hom (forget (CommAlgCat.{u} ↥B))))
@@ -773,9 +771,6 @@ private theorem comp_inv_comp_hom {D : Type*} [Category* D] {X V W : D} (g : X �
   rw [Category.assoc, e.inv_hom_id, Category.comp_id]
 
 /-- **The identification of Remark 08SE commutes with the two arrows of the comparison.** -/
-@[stacks 08SE "the characterising property of the identification: composed with the first arrow \
-  of the comparison it is the second, which is what 'composing one with the inverse of the other' \
-  means. Same two carried hypotheses as the identification itself"]
 theorem baseChangedCotangentComplexIso_hom_comp (f : B ⟶ C) (hf : Function.Injective f.hom)
     (hεQ : SSet.trivialKanFibrations (Functor.whiskerRight
       (baseChangedStandardResolution A f).hom (forget (CommAlgCat.{u} ↥B))))
@@ -788,7 +783,7 @@ theorem baseChangedCotangentComplexIso_hom_comp (f : B ⟶ C) (hf : Function.Inj
     isIso_q_baseChangedCotangentComparison f hf hεQ hεR
   have h₂ : IsIso (DerivedCategory.Q.map (relativeBaseChangeCotangentLeg f)) :=
     isIso_q_relativeBaseChangeCotangentLeg f hf hεR
-  show (DerivedCategory.Q.map (baseChangedCotangentComparison f) ≫
+  change (DerivedCategory.Q.map (baseChangedCotangentComparison f) ≫
       (asIso (DerivedCategory.Q.map (relativeBaseChangeCotangentLeg f))).inv) ≫
       DerivedCategory.Q.map (relativeBaseChangeCotangentLeg f) = _
   exact comp_inv_comp_hom _ _
@@ -796,9 +791,6 @@ theorem baseChangedCotangentComplexIso_hom_comp (f : B ⟶ C) (hf : Function.Inj
 /-- **The identification of Remark 08SE is the unique isomorphism commuting with the two arrows of
 the comparison.** This is what pins it down: the first arrow is an isomorphism in `D(C)`, so the
 commutation determines the identification outright. -/
-@[stacks 08SE "uniqueness of the identification: it is the ONLY isomorphism whose composite with \
-  the first arrow of the comparison is the second. Same two carried hypotheses as the \
-  identification itself"]
 theorem eq_baseChangedCotangentComplexIso (f : B ⟶ C) (hf : Function.Injective f.hom)
     (hεQ : SSet.trivialKanFibrations (Functor.whiskerRight
       (baseChangedStandardResolution A f).hom (forget (CommAlgCat.{u} ↥B))))

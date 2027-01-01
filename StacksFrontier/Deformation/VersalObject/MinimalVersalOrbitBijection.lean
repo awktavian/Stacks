@@ -156,7 +156,7 @@ public theorem maximalIdeal_sq_truncation (R : CompleteLocalAlgCat.{u, v, w} Λ 
   have ha := hmem hx
   have hb := hmem hy
   have hab : a * b ∈ AdicTruncation.ideal R 1 := by
-    show a * b ∈ maximalIdeal (R : Type _) ^ (1 + 1)
+    change a * b ∈ maximalIdeal (R : Type _) ^ (1 + 1)
     rw [show (1 : ℕ) + 1 = 2 from rfl, pow_two]
     exact Ideal.mul_mem_mul ha hb
   have h0 : truncationHom R 1 (a * b) = 0 := (truncationHom_eq_zero_iff R 1 _).mpr hab
@@ -200,7 +200,7 @@ public theorem exists_pointDerivation (A : ArtinianLocalAlgCat.{u, max v w, w} �
   intro a b
   have h := d.leibniz a b
   rw [Algebra.smul_def, Algebra.smul_def] at h
-  show d (a * b) = _ * d b + _ * d a
+  change d (a * b) = _ * d b + _ * d a
   rw [h]
   congr 1
 
@@ -334,7 +334,7 @@ public theorem dualNumbersUp_bijective :
   · intro z
     exact ⟨⟨TrivSqZeroExt.fst z, ULift.down (TrivSqZeroExt.snd z)⟩, by
       refine TrivSqZeroExt.ext rfl ?_
-      exact ULift.ext _ _ rfl⟩
+      exact ULift.ext rfl⟩
 
 /-- The dual-number object of `𝒞_Λ` is `Λ`-algebra isomorphic to the dual numbers. -/
 public noncomputable def dualNumbersEquiv :
@@ -356,7 +356,7 @@ public theorem isDualNumberProjection_residueMorphism_dualNumbers :
       (residueMorphism.{u, v, w} (artinianDualNumbers.{u, w, v} Λ k)) := by
   refine ⟨residueFieldCoordinates.{u, v, w} (Λ := Λ) (k := k), dualNumbersEquiv, ?_⟩
   ext z
-  show aug.{u, v, w} (artinianDualNumbers.{u, w, v} Λ k) z =
+  change aug.{u, v, w} (artinianDualNumbers.{u, w, v} Λ k) z =
     TrivSqZeroExt.fst (dualNumbersEquiv z)
   rw [dualNumbersEquiv_fst]
   exact aug_dualNumbers.{u, v, w} z
@@ -399,7 +399,7 @@ public theorem nonempty_hom_to_specialFiber
     (p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k)
     (hp : IsPredeformationCategory p)
     (x₀ : p.Fiber (residueFieldObject.{u, v, w} Λ k)) (x : F) :
-    Nonempty (x ⟶ x₀.1) := by
+    Nonempty (x ⟶ x₀.val) := by
   classical
   obtain ⟨z, φ, hφ⟩ :=
     exists_pushforward hp.cofibered (residueMorphism.{u, v, w} (p.obj x)) x rfl
@@ -511,7 +511,7 @@ public theorem eq_zero_on_maximalIdeal_of_derivationToTangent_eq
     · rw [hαfst, residueHom_eq_zero_of_mem_maximalIdeal _ hzm]
       rfl
     · apply ULift.down_injective
-      show ULift.down (TrivSqZeroExt.snd (α.hom z)) = (0 : k)
+      change ULift.down (TrivSqZeroExt.snd (α.hom z)) = (0 : k)
       rw [hαsnd z, derivation_eq_zero_of_mem_maximalIdeal_sq ξ.base d hz2]
   obtain ⟨χ, hχ⟩ := exists_descend_dualNumberPoint.{u, v, w} ξ.base α hker
   obtain ⟨D, hD, hDχ⟩ := exists_pointDerivation.{u, v, w} (AdicTruncation.obj ξ.base 1) χ
@@ -528,37 +528,38 @@ public theorem eq_zero_on_maximalIdeal_of_derivationToTangent_eq
   let yF : p.Fiber (AdicTruncation.obj ξ.base 1) := ⟨ξ.level 1, ξ.level_eq 1⟩
   let xF : p.Fiber A' := (P ψ).obj yF
   let xεF : p.Fiber (artinianDualNumbers.{u, w, v} Λ k) := (P χ).obj yF
-  let a : ξ.level 1 ⟶ xF.1 := (P ψ).inclusion yF
-  let b : ξ.level 1 ⟶ xεF.1 := (P χ).inclusion yF
+  let a : ξ.level 1 ⟶ xF.val := (P ψ).inclusion yF
+  let b : ξ.level 1 ⟶ xεF.val := (P χ).inclusion yF
   have hlb : p.IsHomLift χ b := ((P χ).cocartesian yF).toIsHomLift
   let x₀ : p.Fiber (residueFieldObject.{u, v, w} Λ k) := specialFiberObject p hp
-  obtain ⟨e⟩ := nonempty_hom_to_specialFiber.{u, v, w} p hp x₀ xεF.1
-  obtain ⟨dd⟩ := nonempty_hom_to_specialFiber.{u, v, w} p hp x₀ xF.1
+  obtain ⟨e⟩ := nonempty_hom_to_specialFiber.{u, v, w} p hp x₀ xεF.val
+  obtain ⟨dd⟩ := nonempty_hom_to_specialFiber.{u, v, w} p hp x₀ xF.val
   have hcomm : b ≫ e = a ≫ dd := maps_to_special_fiber_eq p hp x₀ _ _
   have hfac : ∀ {B : ArtinianLocalAlgCat.{u, max v w, w} Λ k} (y : p.Fiber B)
-      (f : ξ.level 1 ⟶ y.1) (g : AdicTruncation.obj ξ.base 1 ⟶ B), p.IsHomLift g f →
-      p.map f = eqToHom (ξ.level_eq 1) ≫ g ≫ eqToHom y.2.symm := fun y f g h => by
+      (f : ξ.level 1 ⟶ y.val) (g : AdicTruncation.obj ξ.base 1 ⟶ B), p.IsHomLift g f →
+      p.map f = eqToHom (ξ.level_eq 1) ≫ g ≫ eqToHom y.property.symm := fun y f g h => by
     let := h
     rw [IsHomLift.fac' p g f]
   have hfa := hfac xF a ψ ((P ψ).cocartesian yF).toIsHomLift
   have hfb := hfac xεF b χ hlb
-  have hfe : eqToHom xεF.2.symm ≫ p.map e ≫ eqToHom x₀.2 =
+  have hfe : eqToHom xεF.property.symm ≫ p.map e ≫ eqToHom x₀.property =
       residueMorphism.{u, v, w} (artinianDualNumbers.{u, w, v} Λ k) :=
     hom_residueFieldObject_ext.{u, v, w} _ _
-  have hfd : eqToHom xF.2.symm ≫ p.map dd ≫ eqToHom x₀.2 =
+  have hfd : eqToHom xF.property.symm ≫ p.map dd ≫ eqToHom x₀.property =
       residueMorphism.{u, v, w} A' :=
     hom_residueFieldObject_ext.{u, v, w} _ _
   have hdual : IsDualNumberProjection (p.map e) := by
-    have hrw : p.map e = eqToHom xεF.2 ≫
-        residueMorphism.{u, v, w} (artinianDualNumbers.{u, w, v} Λ k) ≫ eqToHom x₀.2.symm := by
+    have hrw : p.map e = eqToHom xεF.property ≫
+        residueMorphism.{u, v, w} (artinianDualNumbers.{u, w, v} Λ
+            k) ≫ eqToHom x₀.property.symm := by
       rw [← hfe]
       simp
     rw [hrw]
-    exact isDualNumberProjection_eqToHom.{u, v, w} xεF.2 x₀.2.symm _
+    exact isDualNumberProjection_eqToHom.{u, v, w} xεF.property x₀.property.symm _
       isDualNumberProjection_residueMorphism_dualNumbers.{u, v, w}
   have hPB' : CategoryTheory.IsPullback (p.map b) (p.map a) (p.map e) (p.map dd) := by
-    refine hPB.of_iso (eqToIso (ξ.level_eq 1).symm) (eqToIso xεF.2.symm)
-      (eqToIso xF.2.symm) (eqToIso x₀.2.symm) ?_ ?_ ?_ ?_
+    refine hPB.of_iso (eqToIso (ξ.level_eq 1).symm) (eqToIso xεF.property.symm)
+      (eqToIso xF.property.symm) (eqToIso x₀.property.symm) ?_ ?_ ?_ ?_
     · rw [hfb]; simp
     · rw [hfa]; simp
     · rw [← hfe]; simp
@@ -567,24 +568,24 @@ public theorem eq_zero_on_maximalIdeal_of_derivationToTangent_eq
     tangentPoint_ext.{u, v, w} ξ.base
       (fun s => congrArg (fun z => ULift.down (TrivSqZeroExt.snd z)) (hχ s).symm)
   have hclass1 : derivationToTangent.{u, v, w} hp.cofibered ξ P d =
-      classOf (BasedCategory.ofFunctor p) hp.cofibered ⟨xεF.1, xεF.2⟩ := by
+      classOf (BasedCategory.ofFunctor p) hp.cofibered ⟨xεF.val, xεF.property⟩ := by
     rw [derivationToTangent_eq_pointClass hp.cofibered ξ P d]
-    show pointClass hp.cofibered ξ P _ α = _
+    change pointClass hp.cofibered ξ P _ α = _
     rw [hpt]
-    exact pointClass_of_lift hp.cofibered ξ P 1 χ xεF.2 b hlb
+    exact pointClass_of_lift hp.cofibered ξ P 1 χ xεF.property b hlb
   let χ0 : (AdicTruncation.obj ξ.base 1 : ArtinianLocalAlgCat.{u, max v w, w} Λ k) ⟶
       artinianDualNumbers.{u, w, v} Λ k :=
     residueMorphism.{u, v, w} (AdicTruncation.obj ξ.base 1) ≫ dualNumbersInclusion.{u, v, w}
   let wF : p.Fiber (artinianDualNumbers.{u, w, v} Λ k) := (P dualNumbersInclusion.{u, v, w}).obj x₀
-  let j0 : x₀.1 ⟶ wF.1 := (P dualNumbersInclusion.{u, v, w}).inclusion x₀
+  let j0 : x₀.val ⟶ wF.val := (P dualNumbersInclusion.{u, v, w}).inclusion x₀
   have hlj0 : p.IsHomLift dualNumbersInclusion.{u, v, w} j0 :=
     ((P dualNumbersInclusion.{u, v, w}).cocartesian x₀).toIsHomLift
   obtain ⟨m⟩ := nonempty_hom_to_specialFiber.{u, v, w} p hp x₀ (ξ.level 1)
-  have hfm : eqToHom (ξ.level_eq 1).symm ≫ p.map m ≫ eqToHom x₀.2 =
+  have hfm : eqToHom (ξ.level_eq 1).symm ≫ p.map m ≫ eqToHom x₀.property =
       residueMorphism.{u, v, w} (AdicTruncation.obj ξ.base 1) :=
     hom_residueFieldObject_ext.{u, v, w} _ _
   have hlm : p.IsHomLift (residueMorphism.{u, v, w} (AdicTruncation.obj ξ.base 1)) m := by
-    refine IsHomLift.of_fac p _ m (ξ.level_eq 1) x₀.2 ?_
+    refine IsHomLift.of_fac p _ m (ξ.level_eq 1) x₀.property ?_
     rw [← hfm]
   have hli : p.IsHomLift χ0 (m ≫ j0) := by
     let := hlm
@@ -600,42 +601,42 @@ public theorem eq_zero_on_maximalIdeal_of_derivationToTangent_eq
     rw [← h]
     rfl
   have hclass0 : derivationToTangent.{u, v, w} hp.cofibered ξ P 0 =
-      classOf (BasedCategory.ofFunctor p) hp.cofibered ⟨wF.1, wF.2⟩ := by
+      classOf (BasedCategory.ofFunctor p) hp.cofibered ⟨wF.val, wF.property⟩ := by
     rw [derivationToTangent_eq_pointClass hp.cofibered ξ P 0]
     rw [hpt0]
-    exact pointClass_of_lift hp.cofibered ξ P 1 χ0 wF.2 (m ≫ j0) hli
+    exact pointClass_of_lift hp.cofibered ξ P 1 χ0 wF.property (m ≫ j0) hli
   obtain ⟨iso⟩ := nonempty_iso_of_classOf_eq hp.cofibered
-    (⟨xεF.1, xεF.2⟩ : (BasedCategory.ofFunctor p).p.Fiber _)
-    (⟨wF.1, wF.2⟩ : (BasedCategory.ofFunctor p).p.Fiber _)
+    (⟨xεF.val, xεF.property⟩ : (BasedCategory.ofFunctor p).p.Fiber _)
+    (⟨wF.val, wF.property⟩ : (BasedCategory.ofFunctor p).p.Fiber _)
     (by rw [← hclass1, ← hclass0, hzero])
-  let sε : xF.1 ⟶ xεF.1 := dd ≫ j0 ≫ Functor.Fiber.fiberInclusion.map iso.inv
+  let sε : xF.val ⟶ xεF.val := dd ≫ j0 ≫ Functor.Fiber.fiberInclusion.map iso.inv
   have hsε : sε ≫ e = dd := maps_to_special_fiber_eq p hp x₀ _ _
   obtain ⟨s, hs⟩ := (exists_section_iff_exists_dualNumberLift p hp.cofibered hS2 b a e dd
     hcomm hdual hPB').mpr ⟨sε, hsε⟩
-  have hmap : p.map s ≫ p.map a = 𝟙 (p.obj xF.1) := by
+  have hmap : p.map s ≫ p.map a = 𝟙 (p.obj xF.val) := by
     rw [← p.map_comp, hs, p.map_id]
   have hid : ∀ z, (p.map a).hom ((p.map s).hom z) = z := fun z =>
-    congrArg (fun q : p.obj xF.1 ⟶ p.obj xF.1 => q.hom z) hmap
+    congrArg (fun q : p.obj xF.val ⟶ p.obj xF.val => q.hom z) hmap
   have hinjs : Function.Injective (p.map s).hom := fun z z' h => by
     rw [← hid z, ← hid z', h]
   have hsurjs := surjective_of_injective_to_minimalVersal_level p hp ξ hξ 1 s hinjs
-  refine hnosec (eqToHom xF.2.symm ≫ p.map s ≫ eqToHom (ξ.level_eq 1)) ?_ ?_
-  · have h1 : eqToHom (ξ.level_eq 1) ≫ ψ = p.map a ≫ eqToHom xF.2 := by
+  refine hnosec (eqToHom xF.property.symm ≫ p.map s ≫ eqToHom (ξ.level_eq 1)) ?_ ?_
+  · have h1 : eqToHom (ξ.level_eq 1) ≫ ψ = p.map a ≫ eqToHom xF.property := by
       rw [hfa]; simp
     calc
-      (eqToHom xF.2.symm ≫ p.map s ≫ eqToHom (ξ.level_eq 1)) ≫ ψ
-          = eqToHom xF.2.symm ≫ p.map s ≫ (eqToHom (ξ.level_eq 1) ≫ ψ) := by
+      (eqToHom xF.property.symm ≫ p.map s ≫ eqToHom (ξ.level_eq 1)) ≫ ψ
+          = eqToHom xF.property.symm ≫ p.map s ≫ (eqToHom (ξ.level_eq 1) ≫ ψ) := by
             simp [Category.assoc]
-      _ = eqToHom xF.2.symm ≫ p.map s ≫ p.map a ≫ eqToHom xF.2 := by rw [h1]
-      _ = eqToHom xF.2.symm ≫ (p.map s ≫ p.map a) ≫ eqToHom xF.2 := by
+      _ = eqToHom xF.property.symm ≫ p.map s ≫ p.map a ≫ eqToHom xF.property := by rw [h1]
+      _ = eqToHom xF.property.symm ≫ (p.map s ≫ p.map a) ≫ eqToHom xF.property := by
             simp [Category.assoc]
       _ = 𝟙 A' := by rw [hmap]; simp
   · intro z
     obtain ⟨z1, hz1⟩ := eqToHom_hom_surjective.{u, v, w} (ξ.level_eq 1) z
     obtain ⟨z2, hz2⟩ := hsurjs z1
-    obtain ⟨z3, hz3⟩ := eqToHom_hom_surjective.{u, v, w} xF.2.symm z2
+    obtain ⟨z3, hz3⟩ := eqToHom_hom_surjective.{u, v, w} xF.property.symm z2
     refine ⟨z3, ?_⟩
-    show (eqToHom (ξ.level_eq 1)).hom ((p.map s).hom ((eqToHom xF.2.symm).hom z3)) = z
+    change (eqToHom (ξ.level_eq 1)).hom ((p.map s).hom ((eqToHom xF.property.symm).hom z3)) = z
     rw [hz3, hz2, hz1]
 
 end StepB
@@ -688,11 +689,11 @@ public theorem exists_eq_add_of_eq_action
     have h := hδ' r
     rw [standardToDerivation_apply] at h
     rw [← h]
-    simp only [Derivation.sub_apply, derivationToStandard_apply]
+    simp only [sub_apply, derivationToStandard_apply]
   have : E r = E' r + δ' (residueHom ξ.base r) := by
     rw [← hval]
     ring
-  rw [this, hE' r, Derivation.add_apply]
+  rw [this, hE' r, add_apply]
   ring
 
 /-- The differential of a minimal versal formal object of a predeformation category satisfying

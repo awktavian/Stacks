@@ -67,16 +67,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -86,8 +86,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The stalk functor at a geometric point on sheaves of modules over the structure sheaf of the
 ambient algebraic space of an elementary distinguished square. -/
-abbrev edsModuleStalk (x : GeometricPoint B S hS W.1) :=
-  geometricModuleStalkFunctor B S hS W.1 W.2 (etaleRingSheaf B S hS W) x
+abbrev edsModuleStalk (x : GeometricPoint B S hS W.obj) :=
+  geometricModuleStalkFunctor B S hS W.obj W.property (etaleRingSheaf B S hS W) x
 
 /-- **Part (1) of Stacks 08GV from the stalk degeneracies.**  The Mayer–Vietoris short complex
 of an elementary distinguished square is short exact as soon as, at every geometric point of the
@@ -96,25 +96,25 @@ subspace are invertible on stalks where the point lies in the open subspace, and
 extensions by zero from the intersection and from the open subspace have vanishing stalk and the
 counit along the étale morphism is invertible on stalks where it does not. -/
 theorem shortExact_edsShriekMayerVietoris_of_stalks
-    (F : Modules.{u, u} B S hS W.1 W.2)
-    (hbU : ∀ x : GeometricPoint B S hS W.1,
+    (F : Modules.{u, u} B S hS W.obj W.property)
+    (hbU : ∀ x : GeometricPoint B S hS W.obj,
       x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) →
       IsIso ((edsModuleStalk B S hS x).map
         ((edsShriekEtaleComparison B S hS hsq adjV adjP).app F)))
-    (hgU : ∀ x : GeometricPoint B S hS W.1,
+    (hgU : ∀ x : GeometricPoint B S hS W.obj,
       x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) →
       IsIso ((edsModuleStalk B S hS x).map (adjU.counit.app F)))
-    (hPzero : ∀ x : GeometricPoint B S hS W.1,
+    (hPzero : ∀ x : GeometricPoint B S hS W.obj,
       x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) →
       IsZero ((edsModuleStalk B S hS x).obj
         (shriekP.obj ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
           (isEtale_edsInterHom B S hS hsq)).obj F))))
-    (hUzero : ∀ x : GeometricPoint B S hS W.1,
+    (hUzero : ∀ x : GeometricPoint B S hS W.obj,
       x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) →
       IsZero ((edsModuleStalk B S hS x).obj
         (shriekU.obj ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
           (isEtale_edsOpenHom B S hS hsq)).obj F))))
-    (hdV : ∀ x : GeometricPoint B S hS W.1,
+    (hdV : ∀ x : GeometricPoint B S hS W.obj,
       x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) →
       IsIso ((edsModuleStalk B S hS x).map (adjV.counit.app F))) :
     (ShortComplex.mayerVietoris
@@ -123,7 +123,7 @@ theorem shortExact_edsShriekMayerVietoris_of_stalks
       (adjU.counit.app F) (adjV.counit.app F)
       (zero_edsShriekMayerVietoris B S hS hsq adjU adjV adjP F)).ShortExact := by
   classical
-  have key : ∀ x : GeometricPoint B S hS W.1, ((edsModuleStalk B S hS x).mapShortComplex.obj
+  have key : ∀ x : GeometricPoint B S hS W.obj, ((edsModuleStalk B S hS x).mapShortComplex.obj
       (ShortComplex.mayerVietoris
       ((edsShriekOpenComparison B S hS hsq adjU adjP).app F)
       ((edsShriekEtaleComparison B S hS hsq adjV adjP).app F)
@@ -137,13 +137,13 @@ theorem shortExact_edsShriekMayerVietoris_of_stalks
   refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
   · refine Stacks.shortComplex_exact_of_forall_exact_map_sheafModuleFiber
       (etaleRingSheaf B S hS W)
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS W.1 W.2) ?_
+      (isConservativeFamilyOfPoints_etaleSitePoint B S hS W.obj W.property) ?_
     rintro ⟨Φ, hΦ⟩
     obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
     exact (key x).exact
-  · exact mono_of_mono_geometricModuleStalk B S hS W.1 W.2 (etaleRingSheaf B S hS W) _
+  · exact mono_of_mono_geometricModuleStalk B S hS W.obj W.property (etaleRingSheaf B S hS W) _
       fun x => (key x).mono_f
-  · exact epi_of_epi_geometricModuleStalk B S hS W.1 W.2 (etaleRingSheaf B S hS W) _
+  · exact epi_of_epi_geometricModuleStalk B S hS W.obj W.property (etaleRingSheaf B S hS W) _
       fun x => (key x).epi_g
 
 end AlgebraicGeometry.Space

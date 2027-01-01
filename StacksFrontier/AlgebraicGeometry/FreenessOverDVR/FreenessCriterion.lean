@@ -84,7 +84,7 @@ theorem finrank_cohomology_adicFiltration_zero [IsDomain A] (hπ : π ≠ 0) (F 
       intro z _
       obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ z
       refine ⟨⟨π ^ k, mem_nonZeroDivisors_of_ne_zero (pow_ne_zero k hπ)⟩, ?_⟩
-      show π ^ k • (Submodule.Quotient.mk y : cohomologyOver A f 0 F ⧸ LinearMap.range g) = 0
+      change π ^ k • (Submodule.Quotient.mk y : cohomologyOver A f 0 F ⧸ LinearMap.range g) = 0
       rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
       exact hrange y
     rw [← rank_quotient_eq_of_le_torsion hle]
@@ -185,8 +185,9 @@ local base (`isIso_of_comp_adicProj`).
 The source's hypothesis that the fibres of `f` be geometrically connected is not used: the
 source needs it only to reduce to the case where `f` has a section, and the argument above does
 not pass through a section. -/
-@[stacks 0EXF "without the hypothesis that the fibres are geometrically connected, which the \
-proof does not use"]
+@[stacks 0EXF "a generalization: the source's hypothesis that the fibres of `f` are \
+geometrically connected is dropped, since it serves only to reduce to the case of a section and \
+this proof needs no section; the integer is `n = k + 1 + e`, with `0 < n`"]
 theorem exists_thickening_exponent_free (A : Type u) [CommRing A] [IsDomain A]
     [IsDiscreteValuationRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) [IsProper f] :
     ∃ n : ℕ, 0 < n ∧ ∀ E : X.Modules, E.IsFiniteLocallyFree →

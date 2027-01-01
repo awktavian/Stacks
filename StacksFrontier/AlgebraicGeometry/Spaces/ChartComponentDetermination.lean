@@ -129,7 +129,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.obj X.property)
 
 /-! ### A chart of the open complement lies off the support -/
 
@@ -140,22 +140,22 @@ points is the unit locus.
 This restates a `private` declaration of
 `StacksFrontier/AlgebraicGeometry/Spaces/CoherentHomColimitOverComplement.lean`. -/
 theorem mem_idealUnitLocus_pc_of_points
-    (P : SmallEtale B S hS (idealComplement B S hS X I).1)
+    (P : SmallEtale B S hS (idealComplement B S hS X I).obj)
     (y : points B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj (pc B S hS X I P)))) :
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj (pc B S hS X I P)))) :
     pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj (pc B S hS X I P)))
-        (pc B S hS X I P).1.hom y ∈ idealUnitLocus B S hS X I := by
-  have h2 : pointsMap B S hS (idealComplement B S hS X I).1
+        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj (pc B S hS X I P)))
+        (pc B S hS X I P).obj.hom y ∈ idealUnitLocus B S hS X I := by
+  have h2 : pointsMap B S hS (idealComplement B S hS X I).obj
       (idealComplementι B S hS X I).hom
       (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS (idealComplement B S hS X I).1).obj P))
-        P.1.hom y) ∈ idealUnitLocus B S hS X I :=
-    (range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.1)
+        (yoneda.obj ((SmallEtale.toOver B S hS (idealComplement B S hS X I).obj).obj P))
+        P.obj.hom y) ∈ idealUnitLocus B S hS X I :=
+    (range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.obj)
       (idealUnitLocus B S hS X I)).le ⟨_, rfl⟩
-  show pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS (idealComplement B S hS X I).1).obj P))
-      (P.1.hom ≫ (idealComplementι B S hS X I).hom) y ∈ idealUnitLocus B S hS X I
+  change pointsMap B S hS
+      (yoneda.obj ((SmallEtale.toOver B S hS (idealComplement B S hS X I).obj).obj P))
+      (P.obj.hom ≫ (idealComplementι B S hS X I).hom) y ∈ idealUnitLocus B S hS X I
   rw [pointsMap_comp]
   exact h2
 
@@ -168,7 +168,7 @@ The chart is a parameter with an equation, so that a consumer which has only an 
 of its chart with a postcomposition — the form
 `AlgebraicGeometry.Space.exists_pc_eq_of_over` produces — can use this directly. -/
 theorem mem_support_compl_of_pc_eq
-    {P : SmallEtale B S hS (idealComplement B S hS X I).1} {Z : SmallEtale B S hS X.1}
+    {P : SmallEtale B S hS (idealComplement B S hS X I).obj} {Z : SmallEtale B S hS X.obj}
     (hP : pc B S hS X I P = Z) (x : chartScheme Z) :
     x ∈ ((idealSheafDataOfChart B S hS X I hIc Z).support.compl : (chartScheme Z).Opens) := by
   subst hP
@@ -187,12 +187,12 @@ This is the cover over which the component determination is local: the affine op
 are a basis, and the complement of the support at `Z` is the whole of the scheme of `Z` by
 `AlgebraicGeometry.Space.mem_support_compl_of_pc_eq`. -/
 theorem exists_affineOpens_le_preimage
-    {P : SmallEtale B S hS (idealComplement B S hS X I).1} {Z W : SmallEtale B S hS X.1}
+    {P : SmallEtale B S hS (idealComplement B S hS X I).obj} {Z W : SmallEtale B S hS X.obj}
     (hP : pc B S hS X I P = Z) (h : Z ⟶ W) (x : chartScheme Z) :
     ∃ (V : (chartScheme W).affineOpens) (Ω : (chartScheme Z).affineOpens),
-      V.1 ≤ ((idealSheafDataOfChart B S hS X I hIc W).support.compl :
+      V.val ≤ ((idealSheafDataOfChart B S hS X I hIc W).support.compl :
           (chartScheme W).Opens) ∧
-        x ∈ Ω.1 ∧ Ω.1 ≤ chartSchemeMap h ⁻¹ᵁ V.1 := by
+        x ∈ Ω.val ∧ Ω.val ≤ chartSchemeMap h ⁻¹ᵁ V.val := by
   have hx : x ∈ chartSchemeMap h ⁻¹ᵁ
       ((idealSheafDataOfChart B S hS X I hIc W).support.compl : (chartScheme W).Opens) :=
     (support_compl_idealSheafDataOfChart B S hS X I hIc h).le
@@ -216,7 +216,7 @@ site*, whose type names a projection of that site; the two spellings are definit
 only at the second does instance search find the `CategoryTheory.Category` structure of
 `CategoryTheory.Over` of a chart — and without it a component of a morphism of the restrictions to
 the slice at a chart cannot even be written down. -/
-abbrev asStructureSheafModule (M : Modules.{u, u} B S hS X.1 X.2) :
+abbrev asStructureSheafModule (M : Modules.{u, u} B S hS X.obj X.property) :
     SheafOfModules.{u} (structureRingSheaf B S hS X) := M
 
 variable (N₁ N₂ : SheafOfModules.{u} (structureRingSheaf B S hS X))
@@ -225,14 +225,14 @@ variable (N₁ N₂ : SheafOfModules.{u} (structureRingSheaf B S hS X))
 small étale site at a chart: a map on the sections over every étale chart of `X` which is
 identified with the postcomposition of a chart of `U = X ∖ V(ℐ)`. -/
 abbrev ChartFamily : Type _ :=
-  ∀ (P : SmallEtale B S hS (idealComplement B S hS X I).1) (Q : SmallEtale B S hS X.1),
+  ∀ (P : SmallEtale B S hS (idealComplement B S hS X I).obj) (Q : SmallEtale B S hS X.obj),
     pc B S hS X I P = Q → (N₁.val.obj (op Q) ⟶ N₂.val.obj (op Q))
 
 /-- Compatibility of a candidate family with restriction along an arbitrary morphism of étale
 charts of `X` between two charts identified with postcompositions of charts of `U`. -/
 def ChartFamily.IsNatural (τ : ChartFamily B S hS X I N₁ N₂) : Prop :=
-  ∀ (P' P : SmallEtale B S hS (idealComplement B S hS X I).1)
-    (Q' Q : SmallEtale B S hS X.1) (hP' : pc B S hS X I P' = Q')
+  ∀ (P' P : SmallEtale B S hS (idealComplement B S hS X I).obj)
+    (Q' Q : SmallEtale B S hS X.obj) (hP' : pc B S hS X I P' = Q')
     (hP : pc B S hS X I P = Q) (m : Q' ⟶ Q) (x : N₁.val.obj (op Q)),
       (τ P' Q' hP').hom (N₁.val.map m.op x) = N₂.val.map m.op ((τ P Q hP).hom x)
 
@@ -245,38 +245,38 @@ base case.
 The morphism of charts along which the section is restricted is
 `AlgebraicGeometry.Space.openChartHomOfLE` followed by
 `AlgebraicGeometry.Space.openChartRestrict`, which is the one sitting in the square over `h`. -/
-theorem val_app_eq_of_map {W : SmallEtale B S hS X.1} (α : N₁.over W ⟶ N₂.over W)
+theorem val_app_eq_of_map {W : SmallEtale B S hS X.obj} (α : N₁.over W ⟶ N₂.over W)
     (τ : ChartFamily B S hS X I N₁ N₂) (hτ : ChartFamily.IsNatural B S hS X I N₁ N₂ τ)
     (hbase : ∀ (V : (chartScheme W).Opens)
       (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc W).support.compl :
         (chartScheme W).Opens))
-      (y : N₁.val.obj (op (openChart B S hS X.1 W V))),
-        (α.val.app (op (Over.mk (openChartInclusion B S hS X.1 W V)))).hom y =
-          (τ (idealComplementChart B S hS X I hIc W V hV) (openChart B S hS X.1 W V)
+      (y : N₁.val.obj (op (openChart B S hS X.obj W V))),
+        (α.val.app (op (Over.mk (openChartInclusion B S hS X.obj W V)))).hom y =
+          (τ (idealComplementChart B S hS X I hIc W V hV) (openChart B S hS X.obj W V)
             (pc_idealComplementChart B S hS X I hIc W V hV)).hom y)
-    {Z : SmallEtale B S hS X.1} (h : Z ⟶ W)
+    {Z : SmallEtale B S hS X.obj} (h : Z ⟶ W)
     {V : (chartScheme W).Opens} {Ω : (chartScheme Z).Opens}
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc W).support.compl : (chartScheme W).Opens))
     (hΩV : Ω ≤ chartSchemeMap h ⁻¹ᵁ V)
-    (P' : SmallEtale B S hS (idealComplement B S hS X I).1)
-    (hP' : pc B S hS X I P' = openChart B S hS X.1 Z Ω)
-    (z : N₁.val.obj (op (openChart B S hS X.1 W V))) :
-    (α.val.app (op (Over.mk (openChartInclusion B S hS X.1 Z Ω ≫ h)))).hom
+    (P' : SmallEtale B S hS (idealComplement B S hS X I).obj)
+    (hP' : pc B S hS X I P' = openChart B S hS X.obj Z Ω)
+    (z : N₁.val.obj (op (openChart B S hS X.obj W V))) :
+    (α.val.app (op (Over.mk (openChartInclusion B S hS X.obj Z Ω ≫ h)))).hom
         (N₁.val.map
-          (openChartHomOfLE B S hS X.1 Z hΩV ≫ openChartRestrict B S hS X.1 h V).op z) =
-      (τ P' (openChart B S hS X.1 Z Ω) hP').hom
+          (openChartHomOfLE B S hS X.obj Z hΩV ≫ openChartRestrict B S hS X.obj h V).op z) =
+      (τ P' (openChart B S hS X.obj Z Ω) hP').hom
         (N₁.val.map
-          (openChartHomOfLE B S hS X.1 Z hΩV ≫ openChartRestrict B S hS X.1 h V).op z) := by
-  let f := openChartHomOfLE B S hS X.1 Z hΩV ≫ openChartRestrict B S hS X.1 h V
+          (openChartHomOfLE B S hS X.obj Z hΩV ≫ openChartRestrict B S hS X.obj h V).op z) := by
+  let f := openChartHomOfLE B S hS X.obj Z hΩV ≫ openChartRestrict B S hS X.obj h V
   have hα' := PresheafOfModules.naturality_apply α.val
     (Over.homMk f
       (openChartHomOfLE_comp_openChartRestrict_comp_openChartInclusion
-        B S hS X.1 h V hΩV) :
-      Over.mk (openChartInclusion B S hS X.1 Z Ω ≫ h) ⟶
-        Over.mk (openChartInclusion B S hS X.1 W V)).op z
+        B S hS X.obj h V hΩV) :
+      Over.mk (openChartInclusion B S hS X.obj Z Ω ≫ h) ⟶
+        Over.mk (openChartInclusion B S hS X.obj W V)).op z
   exact hα'.trans ((congrArg (fun w => N₂.val.map f.op w) (hbase V hV z)).trans
-    (hτ P' (idealComplementChart B S hS X I hIc W V hV) (openChart B S hS X.1 Z Ω)
-      (openChart B S hS X.1 W V) hP' (pc_idealComplementChart B S hS X I hIc W V hV)
+    (hτ P' (idealComplementChart B S hS X I hIc W V hV) (openChart B S hS X.obj Z Ω)
+      (openChart B S hS X.obj W V) hP' (pc_idealComplementChart B S hS X I hIc W V hV)
       f z).symm)
 
 /-- **The component determination over an affine open lying over an affine open off the
@@ -286,40 +286,40 @@ restrictions of the sections over the chart cut out by an affine open of the lar
 scheme — Descent, Proposition 03DX (2) — and both sides are linear, so
 `AlgebraicGeometry.Space.val_app_eq_of_map` suffices. -/
 theorem val_app_eq_of_affineOpens (hN₁ : N₁.IsQuasicoherentOnSite)
-    {W : SmallEtale B S hS X.1} (α : N₁.over W ⟶ N₂.over W)
+    {W : SmallEtale B S hS X.obj} (α : N₁.over W ⟶ N₂.over W)
     (τ : ChartFamily B S hS X I N₁ N₂) (hτ : ChartFamily.IsNatural B S hS X I N₁ N₂ τ)
     (hbase : ∀ (V : (chartScheme W).Opens)
       (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc W).support.compl :
         (chartScheme W).Opens))
-      (y : N₁.val.obj (op (openChart B S hS X.1 W V))),
-        (α.val.app (op (Over.mk (openChartInclusion B S hS X.1 W V)))).hom y =
-          (τ (idealComplementChart B S hS X I hIc W V hV) (openChart B S hS X.1 W V)
+      (y : N₁.val.obj (op (openChart B S hS X.obj W V))),
+        (α.val.app (op (Over.mk (openChartInclusion B S hS X.obj W V)))).hom y =
+          (τ (idealComplementChart B S hS X I hIc W V hV) (openChart B S hS X.obj W V)
             (pc_idealComplementChart B S hS X I hIc W V hV)).hom y)
-    {Z : SmallEtale B S hS X.1} (h : Z ⟶ W)
+    {Z : SmallEtale B S hS X.obj} (h : Z ⟶ W)
     {V : (chartScheme W).Opens} {Ω : (chartScheme Z).Opens}
     (hVaff : IsAffineOpen V) (hΩaff : IsAffineOpen Ω)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc W).support.compl : (chartScheme W).Opens))
     (hΩV : Ω ≤ chartSchemeMap h ⁻¹ᵁ V)
-    (P' : SmallEtale B S hS (idealComplement B S hS X I).1)
-    (hP' : pc B S hS X I P' = openChart B S hS X.1 Z Ω)
-    (y : (N₁.over W).val.obj (op (Over.mk (openChartInclusion B S hS X.1 Z Ω ≫ h)))) :
-    (α.val.app (op (Over.mk (openChartInclusion B S hS X.1 Z Ω ≫ h)))).hom y =
-      (τ P' (openChart B S hS X.1 Z Ω) hP').hom y := by
-  let f := openChartHomOfLE B S hS X.1 Z hΩV ≫ openChartRestrict B S hS X.1 h V
-  let _ := chartAlgebra (hF := X.2) f
+    (P' : SmallEtale B S hS (idealComplement B S hS X I).obj)
+    (hP' : pc B S hS X I P' = openChart B S hS X.obj Z Ω)
+    (y : (N₁.over W).val.obj (op (Over.mk (openChartInclusion B S hS X.obj Z Ω ≫ h)))) :
+    (α.val.app (op (Over.mk (openChartInclusion B S hS X.obj Z Ω ≫ h)))).hom y =
+      (τ P' (openChart B S hS X.obj Z Ω) hP').hom y := by
+  let f := openChartHomOfLE B S hS X.obj Z hΩV ≫ openChartRestrict B S hS X.obj h V
+  let _ := chartAlgebra (hF := X.property) f
   let _ := chartSectionsModule N₁ f
   have _ := chartSections_isScalarTower N₁ f
   have hspan := (chartBaseChange_surjective_iff_span_eq_top N₁ f).1
-    (bijective_sectionsBaseChange_openChartRestrict B S hS X.1 X.2 N₁ hN₁ h
+    (bijective_sectionsBaseChange_openChartRestrict B S hS X.obj X.property N₁ hN₁ h
       hVaff hΩaff hΩV).2
   have hspan' : Submodule.span
       (↑(((structureRingSheaf B S hS X).over W).obj.obj
-        (op (Over.mk (openChartInclusion B S hS X.1 Z Ω ≫ h)))))
+        (op (Over.mk (openChartInclusion B S hS X.obj Z Ω ≫ h)))))
       (Set.range (fun w : ((N₁.over W).val.obj
-            (op (Over.mk (openChartInclusion B S hS X.1 W V))) : Type u) =>
+            (op (Over.mk (openChartInclusion B S hS X.obj W V))) : Type u) =>
           N₁.val.map f.op w) :
         Set ((N₁.over W).val.obj
-          (op (Over.mk (openChartInclusion B S hS X.1 Z Ω ≫ h))) : Type u)) = ⊤ := hspan
+          (op (Over.mk (openChartInclusion B S hS X.obj Z Ω ≫ h))) : Type u)) = ⊤ := hspan
   have hy := hspan'.ge (Submodule.mem_top (x := y))
   induction hy using Submodule.span_induction with
   | mem x hx =>
@@ -344,43 +344,43 @@ scheme of the smaller chart chosen inside the preimages of affine opens off the 
 `AlgebraicGeometry.Space.val_app_eq_of_affineOpens` — and the target is a sheaf, hence separated,
 so they agree. -/
 theorem val_app_eq_of_pc_eq (hN₁ : N₁.IsQuasicoherentOnSite)
-    {W : SmallEtale B S hS X.1} (α : N₁.over W ⟶ N₂.over W)
+    {W : SmallEtale B S hS X.obj} (α : N₁.over W ⟶ N₂.over W)
     (τ : ChartFamily B S hS X I N₁ N₂) (hτ : ChartFamily.IsNatural B S hS X I N₁ N₂ τ)
     (hbase : ∀ (V : (chartScheme W).Opens)
       (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc W).support.compl :
         (chartScheme W).Opens))
-      (y : N₁.val.obj (op (openChart B S hS X.1 W V))),
-        (α.val.app (op (Over.mk (openChartInclusion B S hS X.1 W V)))).hom y =
-          (τ (idealComplementChart B S hS X I hIc W V hV) (openChart B S hS X.1 W V)
+      (y : N₁.val.obj (op (openChart B S hS X.obj W V))),
+        (α.val.app (op (Over.mk (openChartInclusion B S hS X.obj W V)))).hom y =
+          (τ (idealComplementChart B S hS X I hIc W V hV) (openChart B S hS X.obj W V)
             (pc_idealComplementChart B S hS X I hIc W V hV)).hom y)
-    {P : SmallEtale B S hS (idealComplement B S hS X I).1} {Z : SmallEtale B S hS X.1}
+    {P : SmallEtale B S hS (idealComplement B S hS X I).obj} {Z : SmallEtale B S hS X.obj}
     (hP : pc B S hS X I P = Z) (h : Z ⟶ W) (y : N₁.val.obj (op Z)) :
     (α.val.app (op (Over.mk h))).hom y = (τ P Z hP).hom y := by
   choose V Ω hV hxΩ hΩV using fun x : chartScheme Z =>
     exists_affineOpens_le_preimage B S hS X I hIc hP h x
-  have hcov : ⨆ x, (Ω x).1 = ⊤ := by
+  have hcov : ⨆ x, (Ω x).val = ⊤ := by
     refine eq_top_iff.2 fun z _ => ?_
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨z, hxΩ z⟩
   refine (Presieve.isSeparatedFor_iff_generate.2
     (Stacks.SheafOfModules.isSeparated_presheaf N₂ _
-      (ofArrows_openChartInclusion_mem_topology B S hS X.1 Z
-        (fun x => (Ω x).1) hcov))).ext ?_
+      (ofArrows_openChartInclusion_mem_topology B S hS X.obj Z
+        (fun x => (Ω x).val) hcov))).ext ?_
   rintro Y g ⟨x⟩
   obtain ⟨P'', hP''⟩ := exists_pc_eq_of_over B S hS X I
-    (openChartInclusion B S hS X.1 Z (Ω x).1 ≫ eqToHom hP.symm)
+    (openChartInclusion B S hS X.obj Z (Ω x).val ≫ eqToHom hP.symm)
   have hαn := PresheafOfModules.naturality_apply α.val
-    (Over.homMk (openChartInclusion B S hS X.1 Z (Ω x).1) rfl :
-      Over.mk (openChartInclusion B S hS X.1 Z (Ω x).1 ≫ h) ⟶ Over.mk h).op y
+    (Over.homMk (openChartInclusion B S hS X.obj Z (Ω x).val) rfl :
+      Over.mk (openChartInclusion B S hS X.obj Z (Ω x).val ≫ h) ⟶ Over.mk h).op y
   have haff := val_app_eq_of_affineOpens B S hS X I hIc N₁ N₂ hN₁ α τ hτ hbase h
-    (V x).2 (Ω x).2 (hV x) (hΩV x) P'' hP''
-    (N₁.val.map (openChartInclusion B S hS X.1 Z (Ω x).1).op y)
-  have hτn := hτ P'' P (openChart B S hS X.1 Z (Ω x).1) Z hP'' hP
-    (openChartInclusion B S hS X.1 Z (Ω x).1) y
+    (V x).property (Ω x).property (hV x) (hΩV x) P'' hP''
+    (N₁.val.map (openChartInclusion B S hS X.obj Z (Ω x).val).op y)
+  have hτn := hτ P'' P (openChart B S hS X.obj Z (Ω x).val) Z hP'' hP
+    (openChartInclusion B S hS X.obj Z (Ω x).val) y
   exact hαn.symm.trans (haff.trans hτn)
 
 /-! ### The component determination for the transport of `θ` -/
 
-variable (G F : Modules.{u, u} B S hS X.1 X.2)
+variable (G F : Modules.{u, u} B S hS X.obj X.property)
     (θ : (restrictToIdealComplement B S hS X I).obj G ⟶
       (restrictToIdealComplement B S hS X I).obj F)
 
@@ -432,18 +432,18 @@ chart lying over `U` lies entirely off the support
 resulting local agreements. -/
 theorem val_app_eq_homOnChart (k : ℕ)
     (hIGq : (idealPowModule I k G).IsQuasicoherentOnSite)
-    {W : SmallEtale B S hS X.1}
+    {W : SmallEtale B S hS X.obj}
     (α : (asStructureSheafModule B S hS X (idealPowModule I k G)).over W ⟶
       (asStructureSheafModule B S hS X F).over W)
     (hbase : ∀ (V : (chartScheme W).Opens)
       (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc W).support.compl :
         (chartScheme W).Opens))
-      (y : (idealPowModule I k G).val.obj (op (openChart B S hS X.1 W V))),
-        (α.val.app (op (Over.mk (openChartInclusion B S hS X.1 W V)))).hom y =
+      (y : (idealPowModule I k G).val.obj (op (openChart B S hS X.obj W V))),
+        (α.val.app (op (Over.mk (openChartInclusion B S hS X.obj W V)))).hom y =
           (complementHomOnChart B S hS X I G F θ hIc W V hV).hom
             (((idealPowModuleι I k G).val.app
-              (op (openChart B S hS X.1 W V))).hom y))
-    {P : SmallEtale B S hS (idealComplement B S hS X I).1} {Z : SmallEtale B S hS X.1}
+              (op (openChart B S hS X.obj W V))).hom y))
+    {P : SmallEtale B S hS (idealComplement B S hS X I).obj} {Z : SmallEtale B S hS X.obj}
     (hP : pc B S hS X I P = Z) (h : Z ⟶ W)
     (y : (idealPowModule I k G).val.obj (op Z)) :
     (α.val.app (op (Over.mk h))).hom y =
@@ -462,9 +462,9 @@ theorem val_app_eq_homOnChart (k : ℕ)
 sheaf at which a component on the slice of the small étale site at the chart can be written
 down.  See `AlgebraicGeometry.Space.asStructureSheafModule`. -/
 abbrev chartAlphaSheaf (hZt : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZt X.1)
+    (hN : IsNoetherian B S hS hZt X.obj)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
-    (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
+    (hG : IsCoherent B S hS X.obj X.property G) (A : SmallEtale B S hS X.obj) (k : ℕ)
     (φ : Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
         (idealSheafDataOfChart B S hS X I hIc A) k (chartPush B S hS X G A) ⟶
       chartPush B S hS X F A) :
@@ -478,22 +478,22 @@ morphism at the charts cut out by the Zariski opens of the chart's scheme off th
 known to be the transport of `θ`, its component at *every* chart of `X` lying over
 `U = X ∖ V(ℐ)` and over the chart is determined. -/
 theorem chartAlpha_val_app_eq_homOnChart (hZt : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZt X.1)
+    (hN : IsNoetherian B S hS hZt X.obj)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
-    (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
+    (hG : IsCoherent B S hS X.obj X.property G) (A : SmallEtale B S hS X.obj) (k : ℕ)
     (φ : Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
         (idealSheafDataOfChart B S hS X I hIc A) k (chartPush B S hS X G A) ⟶
       chartPush B S hS X F A)
     (hbase : ∀ (V : (chartScheme A).Opens)
       (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc A).support.compl :
         (chartScheme A).Opens))
-      (y : (idealPowModule I k G).val.obj (op (openChart B S hS X.1 A V))),
+      (y : (idealPowModule I k G).val.obj (op (openChart B S hS X.obj A V))),
         ((chartAlphaSheaf B S hS X I hIc G F hZt hN hIq hFq hG A k φ).val.app
-            (op (Over.mk (openChartInclusion B S hS X.1 A V)))).hom y =
+            (op (Over.mk (openChartInclusion B S hS X.obj A V)))).hom y =
           (complementHomOnChart B S hS X I G F θ hIc A V hV).hom
             (((idealPowModuleι I k G).val.app
-              (op (openChart B S hS X.1 A V))).hom y))
-    {P : SmallEtale B S hS (idealComplement B S hS X I).1} {Z : SmallEtale B S hS X.1}
+              (op (openChart B S hS X.obj A V))).hom y))
+    {P : SmallEtale B S hS (idealComplement B S hS X I).obj} {Z : SmallEtale B S hS X.obj}
     (hP : pc B S hS X I P = Z) (h : Z ⟶ A)
     (y : (idealPowModule I k G).val.obj (op Z)) :
     ((chartAlphaSheaf B S hS X I hIc G F hZt hN hIq hFq hG A k φ).val.app

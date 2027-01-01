@@ -118,9 +118,9 @@ def fibre {X : C} (U : SetFamily.{w} (Over X))
     SetFamily.{w} (Over (V.obj j).left) where
   I := U.I.sep (fun i ↦ ∀ hi : i ∈ U.I, f.f ⟨i, hi⟩ = j)
   obj i := by
-    let hi := (ZFSet.mem_sep.mp i.2).1
-    let hij := (ZFSet.mem_sep.mp i.2).2 hi
-    exact Over.mk ((f.φ ⟨i.1, hi⟩).left ≫
+    let hi := (ZFSet.mem_sep.mp i.property).1
+    let hij := (ZFSet.mem_sep.mp i.property).2 hi
+    exact Over.mk ((f.φ ⟨i.val, hi⟩).left ≫
       eqToHom (congrArg (fun k ↦ (V.obj k).left) hij))
 
 /-- The fibre of a morphism of families in `C` itself above an index of the target. -/
@@ -129,9 +129,9 @@ def fibreFamily (U : SetFamily.{w} C)
     SetFamily.{w} (Over (V.obj j)) where
   I := U.I.sep (fun i ↦ ∀ hi : i ∈ U.I, f.f ⟨i, hi⟩ = j)
   obj i := by
-    let hi := (ZFSet.mem_sep.mp i.2).1
-    let hij := (ZFSet.mem_sep.mp i.2).2 hi
-    exact Over.mk (f.φ ⟨i.1, hi⟩ ≫ eqToHom (congrArg V.obj hij))
+    let hi := (ZFSet.mem_sep.mp i.property).1
+    let hij := (ZFSet.mem_sep.mp i.property).2 hi
+    exact Over.mk (f.φ ⟨i.val, hi⟩ ≫ eqToHom (congrArg V.obj hij))
 
 /-- The presieve underlying a family of objects over `X`, obtained by forgetting the index set. -/
 def presieve {X : C} (U : SetFamily.{w} (Over X)) : Presieve X :=
@@ -201,11 +201,11 @@ presieve is in `J` as soon as the reindexed presieve is. -/
 private theorem ofArrows_fibre_mem {J : Pretopology C} {X : C}
     {U V : FormalCoproduct.{w + 1} (Over X)} (f : U ⟶ V) (j : V.I) {ι : Type*}
     (a : ι → {i : U.I // f.f i = j}) (ha : a.Surjective)
-    (h : Presieve.ofArrows (fun k ↦ (U.obj (a k).1).left)
-      (fun k ↦ (f.φ (a k).1).left ≫ eqToHom (congrArg (fun k ↦ (V.obj k).left) (a k).2)) ∈
+    (h : Presieve.ofArrows (fun k ↦ (U.obj (a k).val).left)
+      (fun k ↦ (f.φ (a k).val).left ≫ eqToHom (congrArg (fun k ↦ (V.obj k).left) (a k).property)) ∈
         J (V.obj j).left) :
-    Presieve.ofArrows (fun i : {i : U.I // f.f i = j} ↦ (U.obj i.1).left)
-      (fun i ↦ (f.φ i.1).left ≫ eqToHom (congrArg (fun k ↦ (V.obj k).left) i.2)) ∈
+    Presieve.ofArrows (fun i : {i : U.I // f.f i = j} ↦ (U.obj i.val).left)
+      (fun i ↦ (f.φ i.val).left ≫ eqToHom (congrArg (fun k ↦ (V.obj k).left) i.property)) ∈
         J (V.obj j).left :=
   by rwa [← Presieve.ofArrows_comp_eq_of_surjective _ ha]
 
@@ -220,14 +220,14 @@ theorem isCoveringOver_of_coveringFamilies
     IsCoveringOver J f := by
   intro j
   let a : (U.fibre f j).I → {i : U.toFormalCoproduct.I // f.f i = j} := fun i ↦ by
-    have hi := ZFSet.mem_sep.mp (show i.1 ∈
-      U.I.sep (fun k ↦ ∀ hk : k ∈ U.I, f.f ⟨k, hk⟩ = j) from i.2)
-    exact ⟨⟨i.1, hi.1⟩, hi.2 hi.1⟩
+    have hi := ZFSet.mem_sep.mp (show i.val ∈
+      U.I.sep (fun k ↦ ∀ hk : k ∈ U.I, f.f ⟨k, hk⟩ = j) from i.property)
+    exact ⟨⟨i.val, hi.1⟩, hi.2 hi.1⟩
   refine ofArrows_fibre_mem f j a ?_ (hCov _ _ (hf j))
   rintro ⟨i, hi⟩
-  refine ⟨⟨i.1, ?_⟩, rfl⟩
-  change i.1 ∈ U.I.sep (fun k ↦ ∀ hk : k ∈ U.I, f.f ⟨k, hk⟩ = j)
-  exact ZFSet.mem_sep.mpr ⟨i.2, fun _ ↦ hi⟩
+  refine ⟨⟨i.val, ?_⟩, rfl⟩
+  change i.val ∈ U.I.sep (fun k ↦ ∀ hk : k ∈ U.I, f.f ⟨k, hk⟩ = j)
+  exact ZFSet.mem_sep.mpr ⟨i.property, fun _ ↦ hi⟩
 
 /-- A hypercovering for the site's covering families is a hypercovering for every pretopology
 containing the presieves of those families and stable under composition. This makes the
@@ -250,7 +250,7 @@ theorem isHypercovering_of_coveringFamilies
   have hq : IsCoveringOver J q := by
     intro j
     cases j
-    refine ofArrows_fibre_mem q _ (fun i : U.I ↦ ⟨i, rfl⟩) (fun i ↦ ⟨i.1, rfl⟩) ?_
+    refine ofArrows_fibre_mem q _ (fun i : U.I ↦ ⟨i, rfl⟩) (fun i ↦ ⟨i.val, rfl⟩) ?_
     simp only [q, eqToHom_refl, Category.comp_id]
     exact hCov X U hK.1
   let e : T ≅ (⊤_ FormalCoproduct.{w + 1} (Over X)) :=

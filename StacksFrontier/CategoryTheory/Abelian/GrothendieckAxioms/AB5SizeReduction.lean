@@ -3,6 +3,9 @@ module
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import Mathlib.CategoryTheory.Filtered.Final
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.Algebra.Homology.ShortComplex.Exact
+public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
+public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
 
 /-!
 # Reducing AB5 to filtered shapes small relative to the hom universe
@@ -73,7 +76,7 @@ private instance finiteSubsetsFiltered (α : Type s') : IsFiltered (FiniteSubset
 private def finiteCoproductDiagram {E : Type z} [Category.{r, z} E]
     [HasFiniteCoproducts E] (α : Type s') (M : E) : FiniteSubsets α ⥤ E where
   obj S := ∐ fun _ : S => M
-  map {S T} f := Sigma.desc fun x => Sigma.ι (fun _ : T => M) ⟨x.1, f.down.down x.2⟩
+  map {S T} f := Sigma.desc fun x => Sigma.ι (fun _ : T => M) ⟨x.val, f.down.down x.property⟩
   map_id S := by apply Sigma.hom_ext; intro x; simp
   map_comp f g := by apply Sigma.hom_ext; intro x; simp
 
@@ -84,7 +87,7 @@ private def finiteCoproductDeltaCocone {E : Type z} [Category.{r, z} E] [Preaddi
   exact {
     pt := M
     ι := {
-      app := fun S => Sigma.desc fun x => if x.1 = (Discrete.mk i) then 𝟙 M else 0
+      app := fun S => Sigma.desc fun x => if x.val = (Discrete.mk i) then 𝟙 M else 0
       naturality := by intro S T f; apply Sigma.hom_ext; intro x; simp [finiteCoproductDiagram]
     }
   }
@@ -144,9 +147,9 @@ private instance filteredImagePairCategory {S : Type s'} [Category.{s, s'} S]
     ∃ f : x.obj ⟶ y.obj, p = (F.map f, G.map f)}
   id x := ⟨(𝟙 (F.obj x.obj), 𝟙 (G.obj x.obj)), ⟨𝟙 x.obj, by simp⟩⟩
   comp f g := by
-    refine ⟨(f.1.1 ≫ g.1.1, f.1.2 ≫ g.1.2), ?_⟩
-    rcases f.2 with ⟨f', hf⟩
-    rcases g.2 with ⟨g', hg⟩
+    refine ⟨(f.val.1 ≫ g.val.1, f.val.2 ≫ g.val.2), ?_⟩
+    rcases f.property with ⟨f', hf⟩
+    rcases g.property with ⟨g', hg⟩
     refine ⟨f' ≫ g', ?_⟩
     rw [hf, hg]
     simp
@@ -172,14 +175,14 @@ private def filteredImagePairQuotient {S : Type s'} [Category.{s, s'} S]
 private abbrev filteredImagePairLeft {S : Type s'} [Category.{s, s'} S]
     {E : Type z} [Category.{r, z} E] (F G : S ⥤ E) : FilteredImagePair F G ⥤ E where
   obj j := F.obj j.obj
-  map f := f.1.1
+  map f := f.val.1
   map_id := by intros; rfl
   map_comp := by intros; rfl
 
 private abbrev filteredImagePairRight {S : Type s'} [Category.{s, s'} S]
     {E : Type z} [Category.{r, z} E] (F G : S ⥤ E) : FilteredImagePair F G ⥤ E where
   obj j := G.obj j.obj
-  map f := f.1.2
+  map f := f.val.2
   map_id := by intros; rfl
   map_comp := by intros; rfl
 
@@ -188,11 +191,11 @@ private theorem filteredImagePair_exists_coeq {S : Type s'} [Category.{s, s'} S]
     {x y : FilteredImagePair F G} (f g : x ⟶ y) :
     ∃ (c : S) (k : y.obj ⟶ c),
       f ≫ (filteredImagePairQuotient F G).map k = g ≫ (filteredImagePairQuotient F G).map k := by
-  obtain ⟨f', hf⟩ := f.2
-  obtain ⟨g', hg⟩ := g.2
+  obtain ⟨f', hf⟩ := f.property
+  obtain ⟨g', hg⟩ := g.property
   obtain ⟨c, k, hk⟩ := IsFilteredOrEmpty.cocone_maps f' g'
   refine ⟨c, k, Subtype.ext ?_⟩
-  change (f.1.1 ≫ F.map k, f.1.2 ≫ G.map k) = (g.1.1 ≫ F.map k, g.1.2 ≫ G.map k)
+  change (f.val.1 ≫ F.map k, f.val.2 ≫ G.map k) = (g.val.1 ≫ F.map k, g.val.2 ≫ G.map k)
   rw [hf, hg]
   simpa only [Functor.map_comp] using congrArg (fun q => (F.map q, G.map q)) hk
 
@@ -219,8 +222,8 @@ private def filteredImagePairMap {S : Type s'} [Category.{s, s'} S]
   app j := α.app j.obj
   naturality := by
     intro i j f
-    change f.1.1 ≫ α.app j.obj = α.app i.obj ≫ f.1.2
-    rcases f.2 with ⟨k, hk⟩
+    change f.val.1 ≫ α.app j.obj = α.app i.obj ≫ f.val.2
+    rcases f.property with ⟨k, hk⟩
     rw [hk]
     exact α.naturality k
 

@@ -63,6 +63,8 @@ undetermined, which stalls elaboration of the localization functors.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -73,8 +75,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -114,10 +114,12 @@ def toposPullbackModulesIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
 variable {B S hS} in
 /-- The inverse image of modules along the morphism of small étale ringed topoi is additive, at
 the universes of the small étale ringed topoi. -/
-instance toposPullbackModules_additive {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+theorem toposPullbackModules_additive {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
+
+attribute [local instance] AlgebraicGeometry.Space.toposPullbackModules_additive
 
 variable {B S hS} in
 /-- The inverse image of modules is additive. -/

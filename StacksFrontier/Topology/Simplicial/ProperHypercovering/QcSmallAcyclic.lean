@@ -65,6 +65,13 @@ instance isIso_qcSmallBottomAbelianAdjunction_unit :
 
 section BigUniverse
 
+/- The coefficients of this section sit at `u + 1`, above the universe of the small model and of
+the spaces, where Mathlib's plus construction does not reach: sheafification and local
+bijectivity there are `Stacks.SheafOfModules.coefficientSheafification` and
+`Stacks.SheafOfModules.coefficientLocallyBijective`, installed as local instances in this section
+only (the rest of the file works at the universe `u`, where Mathlib's instances apply). -/
+attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
+  Stacks.SheafOfModules.coefficientLocallyBijective
 
 /-- The vanishing of Stacks 0D91 on the small model, in the universe above that of the spaces:
 for an abelian sheaf `F` on `X` with values in `AddCommGrpCat.{u + 1}` and `q > 0`,
@@ -109,6 +116,16 @@ theorem isZero_rightDerived_qcSmallOpensPushforward
     IsZero ((((qcSmallOpensFunctor S X).sheafPushforwardContinuous AddCommGrpCat.{u}
       (Opens.grothendieckTopology X.obj.obj) (S.qcSite.smallOverTopology X)).rightDerived q).obj
         ((Sites.abelianInverseImage (qcSmallBottomMorphism S X)).obj F)) := by
+  -- The lift to `u + 1` sits above the universes of the small model and of the space, where
+  -- Mathlib's plus construction does not reach: sheafification and local bijectivity there are
+  -- named here.
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, u, u + 1}
+    (S.qcSite.smallOverTopology X)
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1}
+    (S.qcSite.smallOverTopology X)
+  have := hasSheafify_opens_succ S X
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1}
+    (Opens.grothendieckTopology X.obj.obj)
   let L := uliftSheafFunctor.{u + 1, u} (Opens.grothendieckTopology X.obj.obj)
   have e₁ := (rightDerivedSheafPushforwardContinuousULiftIso.{u + 1, u}
     (Opens.grothendieckTopology X.obj.obj) (S.qcSite.smallOverTopology X)

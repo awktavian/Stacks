@@ -75,8 +75,8 @@ sheaves of not necessarily commutative rings in which sheaves of modules are ind
 the sheaves of *commutative* rings that a ringed topos carries.
 
 The universes do not move.  All three ringed topoi have their structure rings in `CommRingCat.{u}`
-— the small étale sites of `h_U` and of `X_0` are `RingedTopos.{u, u + 1, u}`, the small Zariski
-site of `X_0` a `RingedTopos.{u, u, u}` — so `ε⁻¹` on sheaves of commutative rings is available
+— the small étale sites of `h_U` and of `X_0` are `RingedSite.{u + 1, u, u}`, the small Zariski
+site of `X_0` a `RingedSite.{u, u, u}` — so `ε⁻¹` on sheaves of commutative rings is available
 at ring universe `u` on a site whose objects form a `Type (u + 1)`.  That is exactly the shape
 `Stacks.SheafOfModules.naiveCotangentComplex` is fed at in
 `AlgebraicGeometry.Space.naiveCotangentComplex`, where the free module universe is pinned at `u`

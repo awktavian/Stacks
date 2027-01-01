@@ -54,12 +54,12 @@ theorem isIso_transitionB_over (F : SheafOfModules.{u} ((situation C).totalRingS
     (sliceTransitionB C P φ b).isIso_τ_app_of_presentation Pr
   have := isIso_beckChevalleyB C P φ b
   have h := sliceTransitionModules_app_over C P φ b F
-  have : IsIso ((beckChevalleyB C P φ b).natTrans.app
+  have : IsIso ((beckChevalleyB C P φ b).app
       (((situation C).componentModuleRestriction (totalRing C P) n).obj F) ≫
         (Stacks.SheafOfModules.inverseImage.{u} (((situation C).componentTopology m).over W)
           ((situation C).componentTopology m) (Over.forget W) (ringSheafB C P m)).map
           (transitionB C P φ F)) := h ▸ hτ
-  exact IsIso.of_isIso_comp_left ((beckChevalleyB C P φ b).natTrans.app
+  exact IsIso.of_isIso_comp_left ((beckChevalleyB C P φ b).app
       (((situation C).componentModuleRestriction (totalRing C P) n).obj F)) _
 
 /-- **The forward direction of Stacks 0D7M in case (B), cartesian half.** -/
@@ -70,7 +70,7 @@ theorem isIso_transitionB_of_isQuasicoherentOnSite
     (X := fun i : {W : (situation C).component m // ∃ (Q : (situation C).component n)
       (_ : (transitionFunctorB C φ).obj W ⟶ Q),
         (F.over ((CategoryTheory.SimplicialSiteSituation.componentFunctor (situation C) n).obj
-          Q)).HasGlobalPresentation} => i.1) ?_ _ fun i => ?_
+          Q)).HasGlobalPresentation} => i.val) ?_ _ fun i => ?_
   · intro V
     have h := (transitionFunctorB C φ).cover_lift ((situation C).componentTopology m)
       ((situation C).componentTopology n)
@@ -79,7 +79,7 @@ theorem isIso_transitionB_of_isQuasicoherentOnSite
     refine ((situation C).componentTopology m).superset_covering ?_ h
     rintro V' g ⟨⟨Q, hQ⟩, ⟨b⟩⟩
     exact ⟨⟨V', Q, b, hQ⟩, ⟨𝟙 _⟩⟩
-  · obtain ⟨Q, b, hQ⟩ := i.2
+  · obtain ⟨Q, b, hQ⟩ := i.property
     exact isIso_transitionB_over C P φ F b hQ
 
 /-- The localized transition is invertible at the restriction of a module whose transition is. -/

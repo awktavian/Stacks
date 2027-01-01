@@ -75,12 +75,12 @@ and let `p : Spec k ⟶ Y` be a field-valued point whose fibre `X_k` is proper o
 theorem bijective_algebraMap_globalFunctions_fibre_of_geometricFibres (f : X ⟶ Y)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hred : ∀ y : GeometricPoint B S hS Y,
-      HasEtaleLocalProperty B (Spec (.of y.1.carrier)) y.1.contained
-        (fibreOverFieldValuedPoint B S hS f y.1)
+      HasEtaleLocalProperty B (Spec (.of y.val.carrier)) y.val.contained
+        (fibreOverFieldValuedPoint B S hS f y.val)
         (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsReduced T))
     (hconn : ∀ y : GeometricPoint B S hS Y,
-      ConnectedPoints B (Spec (.of y.1.carrier)) y.1.contained
-        (fibreOverFieldValuedPoint B S hS f y.1))
+      ConnectedPoints B (Spec (.of y.val.carrier)) y.val.contained
+        (fibreOverFieldValuedPoint B S hS f y.val))
     (p : FieldValuedPoint B S hS Y)
     (z : fibreOverFieldValuedPoint B S hS f p ⟶ yoneda.obj (Over.mk (𝟙 (B.obj p.contained))))
     (hz : IsProper B (Spec (.of p.carrier)) p.contained z) :

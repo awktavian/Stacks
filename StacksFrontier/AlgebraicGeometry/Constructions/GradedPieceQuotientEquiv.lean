@@ -93,8 +93,8 @@ def pieceEquivOfLocalMap (n : ℕ) :
   letI : AddCommGroup T := TObj.isAddCommGroup
   let M := AssociatedGraded.power (M := R₀) J n
   let ePow : M ≃ₗ[R₀] ↥(J ^ n) :=
-    { toFun x := ⟨x.1, by simpa only [M, AssociatedGraded.ring_power_eq] using x.property⟩
-      invFun x := ⟨x.1, by simpa only [M, AssociatedGraded.ring_power_eq] using x.property⟩
+    { toFun x := ⟨x.val, by simpa only [M, AssociatedGraded.ring_power_eq] using x.property⟩
+      invFun x := ⟨x.val, by simpa only [M, AssociatedGraded.ring_power_eq] using x.property⟩
       left_inv _ := rfl
       right_inv _ := rfl
       map_add' _ _ := rfl

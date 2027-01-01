@@ -67,7 +67,7 @@ theorem mono_structureSharp_of_mono_fSharp (f : X ⟶ Y)
     (h : Mono (smallEtaleRingedToposHom B S hS f).fSharp) :
     Mono (structureSharp B S hS f) := by
   rw [← forgetCommRingSheaf_map_fSharp B S hS f]
-  exact (sheafCompose (SmallEtale.topology B S hS Y.1)
+  exact (sheafCompose (SmallEtale.topology B S hS Y.obj)
     (forget₂ CommRingCat.{u} RingCat.{u})).map_mono _
 
 /-- Injectivity of the structure map of a morphism of algebraic spaces may be read off

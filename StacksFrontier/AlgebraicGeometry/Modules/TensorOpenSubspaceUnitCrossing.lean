@@ -56,9 +56,9 @@ mixture is affordable around a *module* and not around the unit of a *tensor pro
 (tensorSheafUnit ((moduleRestriction X U).obj M)    ((moduleRestriction X U).obj L)).app V z =
 (tensorSheafUnit ((openSubspaceRestriction U).obj M) ((openSubspaceRestriction U).obj L)).app V z
 ```
-is `rfl`, and costs **267,731** — past the budget, so it cannot be stated as a lemma, and a declaration
-which quotes it inside a larger proof cannot either. (For comparison, the same crossing around a
-single module is 21,653, recorded in
+is `rfl`, and costs **267,731** — past the budget, so it cannot be stated as a lemma, and a
+declaration which quotes it inside a larger proof cannot either. (For comparison, the same crossing
+around a single module is 21,653, recorded in
 `StacksFrontier.AlgebraicGeometry.Modules.TensorOpenSubspaceRestriction`.) This is the same
 phenomenon that file records for the functor and morphism equalities, one `tensorSheafUnit`
 further in.
@@ -227,20 +227,13 @@ theorem sheafTensorMap_openSubspaceComparison_inv_eq :
           ⟨(restrictToOpen X U).presheaf, (restrictToOpen X U).IsSheaf⟩).obj
           ((openSubspaceRestriction U).obj M)).map
         ((openSubspaceRestrictionIsoModuleRestriction U).inv.app L) =
-      (PresheafOfModules.sheafification
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf
-            ⟨(restrictToOpen X U).presheaf, (restrictToOpen X U).IsSheaf⟩)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-            ⟨(restrictToOpen X U).presheaf, (restrictToOpen X U).IsSheaf⟩).obj)).map
+      (Stacks.SheafOfModules.Tensor.sheafification
+          ⟨(restrictToOpen X U).presheaf, (restrictToOpen X U).IsSheaf⟩).map
         (PresheafOfModules.tensorHom (O := (restrictToOpen X U).presheaf)
           ((openSubspaceRestrictionIsoModuleRestriction U).inv.app M).val
           ((openSubspaceRestrictionIsoModuleRestriction U).inv.app L).val) :=
-  ((PresheafOfModules.sheafification
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf
-        ⟨(restrictToOpen X U).presheaf, (restrictToOpen X U).IsSheaf⟩)
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-        ⟨(restrictToOpen X U).presheaf, (restrictToOpen X
-            U).IsSheaf⟩).obj)).map_comp _ _).symm.trans
+  ((Stacks.SheafOfModules.Tensor.sheafification
+      ⟨(restrictToOpen X U).presheaf, (restrictToOpen X U).IsSheaf⟩).map_comp _ _).symm.trans
     (congrArg _ ((PresheafOfModules.tensorHom_comp _ _ _ _).trans
       (congrArg₂ PresheafOfModules.tensorHom (Category.comp_id _) (Category.id_comp _))))
 

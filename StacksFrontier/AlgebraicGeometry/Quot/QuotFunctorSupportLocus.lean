@@ -69,17 +69,17 @@ lies in the image of the base change `π_T : X_T ⟶ Y_T` of the open immersion.
 def IsSupportedIn (hπ : π ≫ D.f = bX) (T : SchemesOver D.Y)
     (K : Subobject (D.baseChangeModule T)) : Prop :=
   D.support T (D.quotientModule T K) ⊆
-    Set.range (pointsMap B S hS (baseChangeSpace bX T).1
+    Set.range (pointsMap B S hS (baseChangeSpace bX T).obj
       (D.toCoherentSituation.baseChangeOfMap hπ T).hom)
 
 /-- A point of `Y_T` lies in the image of `X_T` exactly when its image in `Y` lies in the image of
 `X`, the square of `π_T` and `π` being cartesian (Stacks 03H4). -/
 theorem mem_range_baseChangeOfMap_iff (hπ : π ≫ D.f = bX) (T : SchemesOver D.Y)
-    (y : points B S hS (D.space T).1) :
-    y ∈ Set.range (pointsMap B S hS (baseChangeSpace bX T).1
+    (y : points B S hS (D.space T).obj) :
+    y ∈ Set.range (pointsMap B S hS (baseChangeSpace bX T).obj
         (D.toCoherentSituation.baseChangeOfMap hπ T).hom) ↔
-      pointsMap B S hS (D.space T).1 (baseChangeProjection D.f T).hom y ∈
-        Set.range (pointsMap B S hS X.1 π.hom) := by
+      pointsMap B S hS (D.space T).obj (baseChangeProjection D.f T).hom y ∈
+        Set.range (pointsMap B S hS X.obj π.hom) := by
   have sq := D.toCoherentSituation.isPullback_baseChangeOfMap hπ T
   constructor
   · rintro ⟨x, rfl⟩
@@ -105,7 +105,7 @@ theorem isClosed_support_quotFamilyCohObject {T : BigFppfOver B S hS} (y : QuotF
 /-- The reduced induced closed subspace on the support of the quotient underlying a quotient
 classified by the Quot functor. -/
 abbrev quotFamilySupportSubspace {T : BigFppfOver B S hS} (y : QuotFamilyOver D T) :
-    Subfunctor (D.space (CostructuredArrow.mk y.toBase)).1 :=
+    Subfunctor (D.space (CostructuredArrow.mk y.toBase)).obj :=
   D.toCoherentSituation.supportSubspace (D.quotFamilyCohObject y)
     (D.isClosed_support_quotFamilyCohObject y)
 
@@ -143,7 +143,7 @@ theorem mem_supportLocus_iff (hπ : π ≫ D.f = bX) (hopen : IsOpenImmersion B 
             pointsMap B S hS _ (yoneda.map g) u →
           pointsMap B S hS _ (baseChangeProjection D.f (CostructuredArrow.mk y.toBase)).hom
               (pointsMap B S hS _ (D.quotFamilySupportSubspace y).ι z) ∈
-            Set.range (pointsMap B S hS X.1 π.hom) := by
+            Set.range (pointsMap B S hS X.obj π.hom) := by
     rw [Subfunctor.mem_yoneda_iff,
       factorsThrough_openSubspace_iff_points B S hS hTalg hUalg (D.supportLocus hπ y)
         (D.isOpenSubspace_supportLocus hπ hopen y)]
@@ -179,7 +179,7 @@ theorem mem_supportLocus_iff (hπ : π ≫ D.f = bX) (hopen : IsOpenImmersion B 
           (CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g ≫ y.toBase))).hom :=
     congrArg (fun k => k.hom) (AlgebraicGeometry.Space.baseChangeMap_comp_projection D.f
       (QuotFamilyOver.restrict g y.toBase))
-  show _ ↔ D.IsSupportedIn hπ
+  change _ ↔ D.IsSupportedIn hπ
     (CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g ≫ y.toBase))
     (D.quotientPullback (QuotFamilyOver.restrict g y.toBase) y.subobject)
   rw [hL, IsSupportedIn, hsupp]

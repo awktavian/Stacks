@@ -95,7 +95,7 @@ noncomputable def baseChangeDiagram : I ⥤ Q where
     refine pullback.hom_ext ?_ ?_ <;> simp
   map_comp _ _ := by
     refine pullback.hom_ext ?_ ?_ <;>
-      simp [pullback.lift_fst, pullback.lift_snd, pullback.lift_fst_assoc]
+      simp
 
 /-- The stage of `baseChangeDiagram c v` at `i` is the fibre product `F i ×_{c.pt} V`. -/
 @[simp]
@@ -199,11 +199,12 @@ variable {𝔅 : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 𝔅.Contains S}
 the intersection of two of them is again one. -/
 theorem isDirectedOrder_weakIdeals (R : Type u) [CommRing R] [TopologicalSpace R] :
     IsDirectedOrder (WeakIdeals R) :=
-  ⟨fun J K ↦ ⟨OrderDual.toDual ⟨(OrderDual.ofDual J).1 ⊓ (OrderDual.ofDual K).1,
+  ⟨fun J K ↦ ⟨OrderDual.toDual ⟨(OrderDual.ofDual J).val ⊓ (OrderDual.ofDual K).val,
       TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right
-        (OrderDual.ofDual J).2 (OrderDual.ofDual K).2.1⟩,
-    (inf_le_left : (OrderDual.ofDual J).1 ⊓ (OrderDual.ofDual K).1 ≤ (OrderDual.ofDual J).1),
-    (inf_le_right : (OrderDual.ofDual J).1 ⊓ (OrderDual.ofDual K).1 ≤ (OrderDual.ofDual K).1)⟩⟩
+        (OrderDual.ofDual J).property (OrderDual.ofDual K).property.1⟩,
+    (inf_le_left : (OrderDual.ofDual J).val ⊓ (OrderDual.ofDual K).val ≤ (OrderDual.ofDual J).val),
+    (inf_le_right : (OrderDual.ofDual J).val ⊓ (OrderDual.ofDual K).val ≤
+        (OrderDual.ofDual K).val)⟩⟩
 
 /-- A ring with a weak ideal of definition has a nonempty index of quotient stages. -/
 theorem nonempty_weakIdeals (hR : TopologicalRing.IsWeaklyPreAdmissible R) :

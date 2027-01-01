@@ -144,7 +144,7 @@ theorem isGoodBlowupOver_pullbackChartBlowupToBase (C : AffineChart S) {Y : Sche
     fun {T} t ht hgood => ?_⟩
   · rintro y ⟨z, rfl⟩
     exact ((AlgebraicGeometry.blowUpToBase
-      (C.blowupCentreIdealSheaf.comap (h ∣_ (C.U : S.X.Opens)))).base z).2
+      (C.blowupCentreIdealSheaf.comap (h ∣_ (C.U : S.X.Opens)))).base z).property
   · -- the universal property
     have hfac : IsOpenImmersion.lift (h ⁻¹ᵁ (C.U : S.X.Opens)).ι t
         (range_subset_range_ι ht) ≫ (h ⁻¹ᵁ (C.U : S.X.Opens)).ι = t :=

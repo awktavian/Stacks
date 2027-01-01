@@ -59,7 +59,7 @@ public theorem continuous_restrictScalarsRep_characterTwist_padicUnitsCharacter 
       Matrix.diagonal_map (map_zero _)]
   rw [h]
   have h1 : Continuous fun g ↦ (χ g : ℤ_[ℓ]) := Units.continuous_val.comp hχ
-  have hval : Continuous fun g ↦ ((χ g : ℤ_[ℓ]) : ℚ_[ℓ]) := continuous_subtype_val.comp h1
+  have hval : Continuous fun g ↦ ((χ g : ℤ_[ℓ]) : ℚ_[ℓ]) := continuous_subtypeVal.comp h1
   have hsc : Continuous fun g => Matrix.scalar (Fin m) ((χ g : ℤ_[ℓ]) : ℚ_[ℓ]) := by
     simp only [Matrix.scalar_apply]
     exact continuous_pi fun i ↦ continuous_pi fun j ↦ by

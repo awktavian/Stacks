@@ -163,7 +163,7 @@ theorem topologicalKrullDim_lt_iff_forall_toENat_trdeg_lt (k : Type u) [Field k]
       _ = topologicalKrullDim ↥Z := hdim.symm
       _ < (n : WithBot ℕ∞) := hlt
   · rw [hdim, topologicalKrullDim_eq_iSup_trdeg_residueField k I.subscheme (j ≫ q)]
-    exact iSup_lt_natCast fun z ↦ (key z).symm.trans_lt (hpoint (j z.1) z.1.2)
+    exact iSup_lt_natCast fun z ↦ (key z).symm.trans_lt (hpoint (j z.val) z.val.property)
 
 /-- The residue field of a fibre at the point through `x` has the same transcendence degree over
 the residue field of `f x`, computed through the structure morphism of the fibre, as the residue

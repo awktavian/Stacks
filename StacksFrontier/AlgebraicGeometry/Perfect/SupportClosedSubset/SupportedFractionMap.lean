@@ -205,17 +205,17 @@ of the corresponding equations is invertible. -/
 public theorem isUnit_prodEquations (f : Fin c → Γ(X, ⊤)) (V : X.Opens) (p : ℕ)
     (q : CechCochains.OrdIndex (I := Fin c) p) :
     IsUnit (X.presheaf.map (homOfLE (show
-      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ ⊤ from le_top)).op
-        (∏ k, f (q.1 k))) := by
+      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ ⊤ from le_top)).op
+        (∏ k, f (q.val k))) := by
   rw [map_prod, IsUnit.prod_univ_iff]
   intro k
-  exact isUnit_res_of_le_basicOpen (f (q.1 k)) ((iInf_le _ k).trans inf_le_right)
+  exact isUnit_res_of_le_basicOpen (f (q.val k)) ((iInf_le _ k).trans inf_le_right)
 
 /-- Shrinking the ambient open shrinks the principal-open intersection. -/
 public theorem interMonoOpen (f : Fin c → Γ(X, ⊤)) (p : ℕ)
     (q : CechCochains.OrdIndex (I := Fin c) p) {W V : X.Opens} (hWV : W ≤ V) :
-    CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1 ≤
-      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 := by
+    CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val ≤
+      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val := by
   simpa only [CechCochains.inter] using
     iInf_mono fun _ : Fin (p + 1) => inf_le_inf hWV (le_refl _)
 
@@ -329,23 +329,23 @@ public def fractionCochain (f : Fin c → Γ(X, ⊤)) (F : X.Modules) (p : ℕ) 
     CechCochains.OrdCochain (fun i => V ⊓ X.basicOpen (f i))
       (Scheme.Modules.presheaf F) p :=
   fun q => Ring.inverse (X.presheaf.map (homOfLE (show
-      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ ⊤ from le_top)).op
-        (∏ k, f (q.1 k))) • F.presheaf.map (homOfLE (interLe f p q V)).op s
+      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ ⊤ from le_top)).op
+        (∏ k, f (q.val k))) • F.presheaf.map (homOfLE (interLe f p q V)).op s
 
 /-- The fraction cochain, unfolded. -/
 public theorem fractionCochain_apply (f : Fin c → Γ(X, ⊤)) (F : X.Modules) (p : ℕ)
     (V : X.Opens) (s : Γ(F, V)) (q : CechCochains.OrdIndex (I := Fin c) p) :
     fractionCochain f F p V s q =
       Ring.inverse (X.presheaf.map (homOfLE (show
-        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ ⊤ from le_top)).op
-          (∏ k, f (q.1 k))) • F.presheaf.map (homOfLE (interLe f p q V)).op s := rfl
+        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ ⊤ from le_top)).op
+          (∏ k, f (q.val k))) • F.presheaf.map (homOfLE (interLe f p q V)).op s := rfl
 
 /-- Multiplying the fraction by the product of the equations recovers the numerator. -/
 public theorem prodEquations_smul_fractionCochain (f : Fin c → Γ(X, ⊤)) (F : X.Modules)
     (p : ℕ) (V : X.Opens) (s : Γ(F, V)) (q : CechCochains.OrdIndex (I := Fin c) p) :
     X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ ⊤ from le_top)).op
-        (∏ k, f (q.1 k)) • fractionCochain f F p V s q =
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ ⊤ from le_top)).op
+        (∏ k, f (q.val k)) • fractionCochain f F p V s q =
       F.presheaf.map (homOfLE (interLe f p q V)).op s :=
   smul_ringInverse_smul (isUnit_prodEquations f V p q) _
 
@@ -378,9 +378,9 @@ public theorem fractionCochain_restrict (f : Fin c → Γ(X, ⊤)) (F : X.Module
     Scheme.Modules.map_smul F (homOfLE (interMonoOpen f p q hWV)),
     map_ringInverse (homOfLE (interMonoOpen f p q hWV)) (isUnit_prodEquations f V p q),
     ringMap_collapse (homOfLE (show
-        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ ⊤ from le_top))
+        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ ⊤ from le_top))
       (homOfLE (interMonoOpen f p q hWV)) (homOfLE (show
-        CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1 ≤ ⊤ from le_top))]
+        CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val ≤ ⊤ from le_top))]
   congr 1
   exact (collapse2_eq F (homOfLE (interLe f p q V)) (homOfLE (interMonoOpen f p q hWV))
     (homOfLE hWV) (homOfLE (interLe f p q W)) s).symm
@@ -422,7 +422,7 @@ public theorem fractionHom_naturality (f : Fin c → Γ(X, ⊤)) {F G : X.Module
     (p : ℕ) :
     fractionHom f F p ≫ prodMap f φ p = φ ≫ fractionHom f G p := by
   refine hom_ext_app fun V s => ?_
-  show (prodMap f φ p).app V ((fractionHom f F p).app V s) =
+  change (prodMap f φ p).app V ((fractionHom f F p).app V s) =
     (fractionHom f G p).app V (φ.app V s)
   refine (secIso f G p V).injective ?_
   funext q
@@ -438,8 +438,8 @@ public def topIndex (n : ℕ) : CechCochains.OrdIndex (I := Fin (n + 1)) n :=
 /-- There is only one strictly increasing `(n + 1)`-tuple in `Fin (n + 1)`. -/
 public theorem topIndex_unique {n : ℕ} (q : CechCochains.OrdIndex (I := Fin (n + 1)) n) :
     q = topIndex n := by
-  have hsurj : Function.Surjective q.1 := Finite.injective_iff_surjective.mp q.2.injective
-  refine Subtype.ext (q.2.eq_of_range_eq (strictMono_id (α := Fin (n + 1))) ?_)
+  have hsurj : Function.Surjective q.val := Finite.injective_iff_surjective.mp q.property.injective
+  refine Subtype.ext (q.property.eq_of_range_eq (strictMono_id (α := Fin (n + 1))) ?_)
   rw [hsurj.range_eq]
   simp [topIndex]
 
@@ -456,7 +456,7 @@ public theorem faceIndex_injective {n : ℕ} : Function.Injective (faceIndex n) 
 public theorem isUnit_equation_interTop {n : ℕ} (f : Fin (n + 1) → Γ(X, ⊤)) (V : X.Opens)
     (i : Fin (n + 1)) :
     IsUnit (X.presheaf.map (homOfLE (show
-      CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex n).1 ≤ ⊤ from le_top)).op
+      CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex n).val ≤ ⊤ from le_top)).op
         (f i)) :=
   isUnit_res_of_le_basicOpen (f i) ((iInf_le _ i).trans inf_le_right)
 
@@ -465,7 +465,7 @@ invertible. -/
 public theorem isUnit_prod_interTop {n m : ℕ} (f : Fin (n + 1) → Γ(X, ⊤)) (V : X.Opens)
     (g : Fin m → Fin (n + 1)) :
     IsUnit (X.presheaf.map (homOfLE (show
-      CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex n).1 ≤ ⊤ from le_top)).op
+      CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex n).val ≤ ⊤ from le_top)).op
         (∏ k, f (g k))) := by
   rw [map_prod, IsUnit.prod_univ_iff]
   intro k
@@ -504,7 +504,7 @@ public theorem secIso_signedFaceProjector {e : ℕ} (f : Fin (e + 2) → Γ(X, �
             Pi.π (fun t : CechCochains.OrdIndex (I := Fin (e + 2)) e =>
               restrictedModule f F e t) q
         else 0 :=
-    Pi.lift_π _ q
+    Pi.lift_comp_π _ q
   rw [secIso_apply, hπ, h₁]
   by_cases hq : q = faceIndex e i
   · rw [ite_eq_left hq, ite_eq_left hq, map_zsmul, map_zsmul, secIso_apply]
@@ -520,24 +520,24 @@ variable {e : ℕ} (f : Fin (e + 2) → Γ(X, ⊤)) (V : X.Opens)
 /-- The intersection belonging to the full tuple is contained in the intersection belonging to
 the tuple omitting one index. -/
 public theorem interTop_le_interFace (i : Fin (e + 2)) :
-    CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).1 ≤
-      CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (faceIndex e i).1 :=
-  CechCochains.inter_le_omit (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).1 i
+    CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).val ≤
+      CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (faceIndex e i).val :=
+  CechCochains.inter_le_omit (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).val i
 
 /-- The product of all the equations is the `i`-th equation times the product of the others. -/
 public theorem prodEquations_top_eq (i : Fin (e + 2)) :
     X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).1 ≤ ⊤ from
-            le_top)).op (∏ k, f ((topIndex (e + 1)).1 k)) =
+          CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).val ≤ ⊤ from
+            le_top)).op (∏ k, f ((topIndex (e + 1)).val k)) =
       X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).1 ≤ ⊤ from
+          CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).val ≤ ⊤ from
             le_top)).op (f i) *
         X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).1 ≤ ⊤ from
-            le_top)).op (∏ k, f ((faceIndex e i).1 k)) := by
+          CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).val ≤ ⊤ from
+            le_top)).op (∏ k, f ((faceIndex e i).val k)) := by
   rw [← map_mul]
   congr 1
-  show (∏ k, f k) = f i * ∏ k, f (i.succAbove k)
+  change (∏ k, f k) = f i * ∏ k, f (i.succAbove k)
   exact Fin.prod_univ_succAbove f i
 
 end Denominators
@@ -579,7 +579,7 @@ public theorem fractionCochain_face {e : ℕ} (f : Fin (e + 2) → Γ(X, ⊤)) (
   have hA : X.presheaf.map (homOfLE (interLe f (e + 1) (topIndex (e + 1)) V)).op
         (X.presheaf.map (homOfLE (show V ≤ ⊤ from le_top)).op (f i)) =
       X.presheaf.map (homOfLE (show
-        CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).1 ≤ ⊤ from
+        CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).val ≤ ⊤ from
           le_top)).op (f i) :=
     ringMap_collapse _ _ _ (f i)
   have hS : F.presheaf.map (homOfLE (interTop_le_interFace f V i)).op
@@ -593,11 +593,11 @@ public theorem fractionCochain_face {e : ℕ} (f : Fin (e + 2) → Γ(X, ⊤)) (
     map_ringInverse (homOfLE (interTop_le_interFace f V i))
       (isUnit_prodEquations f V e (faceIndex e i)),
     ringMap_collapse (homOfLE (show
-        CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (faceIndex e i).1 ≤ ⊤ from le_top))
+        CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (faceIndex e i).val ≤ ⊤ from le_top))
       (homOfLE (interTop_le_interFace f V i)) (homOfLE (show
-        CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).1 ≤ ⊤ from
+        CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex (e + 1)).val ≤ ⊤ from
           le_top)),
-    ringInverse_eq_mul (isUnit_prod_interTop f V (faceIndex e i).1)
+    ringInverse_eq_mul (isUnit_prod_interTop f V (faceIndex e i).val)
       (isUnit_prodEquations f V (e + 1) (topIndex (e + 1))) (prodEquations_top_eq f V i),
     Scheme.Modules.map_smul F (homOfLE (interLe f (e + 1) (topIndex (e + 1)) V)),
     hA, hS, smul_smul]
@@ -608,13 +608,13 @@ public theorem fractionCochain_one (f : Fin 1 → Γ(X, ⊤)) (F : X.Modules) (V
     fractionCochain f F 0 V
         (X.presheaf.map (homOfLE (show V ≤ ⊤ from le_top)).op (f i) • s) (topIndex 0) =
       F.presheaf.map (homOfLE (interLe f 0 (topIndex 0) V)).op s := by
-  have hprod : (∏ k, f ((topIndex 0).1 k)) = f i := by
+  have hprod : (∏ k, f ((topIndex 0).val k)) = f i := by
     rw [Fin.prod_univ_one]
     exact congrArg f (Subsingleton.elim _ _)
   rw [fractionCochain_apply, Scheme.Modules.map_smul F (homOfLE (interLe f 0 (topIndex 0) V)),
     hprod, ringMap_collapse (homOfLE (show V ≤ ⊤ from le_top))
       (homOfLE (interLe f 0 (topIndex 0) V)) (homOfLE (show
-        CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex 0).1 ≤ ⊤ from le_top))
+        CechCochains.inter (fun k => V ⊓ X.basicOpen (f k)) (topIndex 0).val ≤ ⊤ from le_top))
       (f i)]
   exact ringInverse_smul_smul (isUnit_equation_interTop f V i) _
 
@@ -624,7 +624,7 @@ public theorem globalSmul_comp_fractionHom_one (f : Fin 1 → Γ(X, ⊤)) (F : X
     (i : Fin 1) :
     globalSmul (f i) F ≫ fractionHom f F 0 = lastDif f F := by
   refine hom_ext_app fun V s => ?_
-  show (fractionHom f F 0).app V ((globalSmul (f i) F).app V s) = (difZero f F).app V s
+  change (fractionHom f F 0).app V ((globalSmul (f i) F).app V s) = (difZero f F).app V s
   refine (secIso f F 0 V).injective ?_
   funext q
   obtain rfl := topIndex_unique q
@@ -639,24 +639,24 @@ public theorem globalSmul_comp_fractionHom_succ {e : ℕ} (f : Fin (e + 2) → �
     globalSmul (f i) F ≫ fractionHom f F (e + 1) =
       (fractionHom f F e ≫ signedFaceProjector f F i) ≫ lastDif f F := by
   refine hom_ext_app fun V s => ?_
-  show (fractionHom f F (e + 1)).app V ((globalSmul (f i) F).app V s) =
+  change (fractionHom f F (e + 1)).app V ((globalSmul (f i) F).app V s) =
     (difSucc f F e).app V
       ((signedFaceProjector f F i).app V ((fractionHom f F e).app V s))
   refine (secIso f F (e + 1) V).injective ?_
   funext t
   obtain rfl := topIndex_unique t
   have hidx : ∀ j : Fin (e + 2),
-      (⟨(topIndex (e + 1)).1 ∘ j.succAbove,
-        CechCochains.strictMono_omit (topIndex (e + 1)).2 j⟩ :
+      (⟨(topIndex (e + 1)).val ∘ j.succAbove,
+        CechCochains.strictMono_omit (topIndex (e + 1)).property j⟩ :
           CechCochains.OrdIndex (I := Fin (e + 2)) e) = faceIndex e j := fun _ => rfl
   have hcc : ∀ j : Fin (e + 2),
       secIso f F e V ((signedFaceProjector f F i).app V ((fractionHom f F e).app V s))
-          (⟨(topIndex (e + 1)).1 ∘ j.succAbove,
-            CechCochains.strictMono_omit (topIndex (e + 1)).2 j⟩ :
+          (⟨(topIndex (e + 1)).val ∘ j.succAbove,
+            CechCochains.strictMono_omit (topIndex (e + 1)).property j⟩ :
               CechCochains.OrdIndex (I := Fin (e + 2)) e) =
         if j = i then ((-1 : ℤ) ^ (i : ℕ)) • fractionCochain f F e V s
-            (⟨(topIndex (e + 1)).1 ∘ j.succAbove,
-              CechCochains.strictMono_omit (topIndex (e + 1)).2 j⟩ :
+            (⟨(topIndex (e + 1)).val ∘ j.succAbove,
+              CechCochains.strictMono_omit (topIndex (e + 1)).property j⟩ :
                 CechCochains.OrdIndex (I := Fin (e + 2)) e)
           else 0 := by
     intro j
@@ -721,7 +721,7 @@ public theorem equationsMultiplication_comp (f : Fin c → Γ(X, ⊤)) (F : X.Mo
     {M : X.Modules} (ψ : F ⟶ M) (h : ∀ i, globalSmul (f i) F ≫ ψ = 0) :
     equationsMultiplication f F ≫ ψ = 0 := by
   refine Sigma.hom_ext _ _ fun i => ?_
-  rw [← Category.assoc, equationsMultiplication, Sigma.ι_desc, h i, comp_zero]
+  rw [← Category.assoc, equationsMultiplication, Sigma.ι_comp_desc, h i, comp_zero]
 
 /-- **Stacks Project, Tag 0G7Q**, the class of the fraction `s / (f₁ ⋯ f_c)`.  With `X`,
 `f₁, …, f_c ∈ Γ(X, 𝒪_X)` and `ℱ` as in Tag 0G7I, this is the map

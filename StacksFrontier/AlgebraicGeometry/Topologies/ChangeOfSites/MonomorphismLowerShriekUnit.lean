@@ -102,8 +102,8 @@ monomorphism `f`. -/
 private theorem abelian_unit_isIso_of_mono {C : Type u₂} [Category.{v₂} C] {X Y : C}
     (f : X ⟶ Y) [Mono f] (J : GrothendieckTopology (Over X)) (K : GrothendieckTopology (Over Y))
     [(Over.map f).IsCocontinuous J K] [(Over.map f).IsContinuous J K]
-    (F : Sheaf J AbCat.{v₂, u₂}) :
-    IsIso (((Over.map f).sheafAdjunctionContinuous AbCat.{v₂, u₂} J K).unit.app F) :=
+    (F : Sheaf J Ab.{max u₂ v₂}) :
+    IsIso (((Over.map f).sheafAdjunctionContinuous Ab.{max u₂ v₂} J K).unit.app F) :=
   have : (Over.map f).Full := overMapFull_of_mono f
   have : (Over.map f).Faithful := overMapFaithful_of_mono f
   stacks077I_unit_isIso (Over.map f) J K F
@@ -118,10 +118,10 @@ end Slice
   isomorphism, for the set-level `f_big!`"]
 public theorem bigZariskiLowerShriek_unit_isIso
     (B : BigZariskiSite.{u}) {X Y : B.Schemes} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigZariskiOver.topology B X.1 X.2) (Type (u + 1))) :
+    (F : Sheaf (BigZariskiOver.topology B X.obj X.property) (Type (u + 1))) :
     IsIso ((bigZariskiLowerShriekAdjunction B X Y f).unit.app F) :=
   have ⟨_, _⟩ := sheafPullback_full_and_faithful_of_mono f (A := Type (u + 1))
-    (BigZariskiOver.topology B X.1 X.2) (BigZariskiOver.topology B Y.1 Y.2)
+    (BigZariskiOver.topology B X.obj X.property) (BigZariskiOver.topology B Y.obj Y.property)
   inferInstance
 
 /-- **Stacks 04C8, the étale case for sheaves of sets.** The lower-shriek/inverse-image unit
@@ -130,10 +130,10 @@ public theorem bigZariskiLowerShriek_unit_isIso
   isomorphism, for the set-level `f_big!`"]
 public theorem bigEtaleLowerShriek_unit_isIso
     (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigEtaleOver.topology B X.1 X.2) (Type (u + 1))) :
+    (F : Sheaf (BigEtaleOver.topology B X.obj X.property) (Type (u + 1))) :
     IsIso ((bigEtaleLowerShriekAdjunction B X Y f).unit.app F) :=
   have ⟨_, _⟩ := sheafPullback_full_and_faithful_of_mono f (A := Type (u + 1))
-    (BigEtaleOver.topology B X.1 X.2) (BigEtaleOver.topology B Y.1 Y.2)
+    (BigEtaleOver.topology B X.obj X.property) (BigEtaleOver.topology B Y.obj Y.property)
   inferInstance
 
 /-- **Stacks 04C8, the smooth case for sheaves of sets.** The lower-shriek/inverse-image unit
@@ -142,21 +142,22 @@ public theorem bigEtaleLowerShriek_unit_isIso
   isomorphism, for the set-level `f_big!`"]
 public theorem bigSmoothLowerShriek_unit_isIso
     (B : BigSmoothSite.{u}) {X Y : B.category} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigSmoothOver.topology B X.1 X.2) (Type (u + 1))) :
+    (F : Sheaf (BigSmoothOver.topology B X.obj X.property) (Type (u + 1))) :
     IsIso ((Adjunction.ofIsRightAdjoint
       (bigSmoothMorphismOfTopoi B f).inverseImage).unit.app F) := by
   have hi : (bigSmoothMorphismOfTopoi B f).inverseImage ≅
       (Over.map f).sheafPushforwardContinuous (Type (u + 1))
-        (BigSmoothOver.topology B X.1 X.2) (BigSmoothOver.topology B Y.1 Y.2) := by
+        (BigSmoothOver.topology B X.obj X.property) (BigSmoothOver.topology B Y.obj
+            Y.property) := by
     simpa [bigSmoothMorphismOfTopoi] using
       ((Over.map f).sheafPullbackCocontinuousIsoSheafPushforwardContinuous (Type (u + 1))
-        (BigSmoothOver.topology B X.1 X.2) (BigSmoothOver.topology B Y.1 Y.2))
+        (BigSmoothOver.topology B X.obj X.property) (BigSmoothOver.topology B Y.obj Y.property))
   have ⟨_, _⟩ := sheafPullback_full_and_faithful_of_mono f (A := Type (u + 1))
-    (BigSmoothOver.topology B X.1 X.2) (BigSmoothOver.topology B Y.1 Y.2)
+    (BigSmoothOver.topology B X.obj X.property) (BigSmoothOver.topology B Y.obj Y.property)
   have e := Adjunction.leftAdjointUniq
     (((Over.map f).sheafAdjunctionContinuous (Type (u + 1))
-      (BigSmoothOver.topology B X.1 X.2)
-      (BigSmoothOver.topology B Y.1 Y.2)).ofNatIsoRight hi.symm)
+      (BigSmoothOver.topology B X.obj X.property)
+      (BigSmoothOver.topology B Y.obj Y.property)).ofNatIsoRight hi.symm)
     (Adjunction.ofIsRightAdjoint (bigSmoothMorphismOfTopoi B f).inverseImage)
   have := Functor.Full.of_iso e
   have := Functor.Faithful.of_iso e
@@ -168,10 +169,10 @@ public theorem bigSmoothLowerShriek_unit_isIso
   isomorphism, for the set-level `f_big!`"]
 public theorem bigSyntomicLowerShriek_unit_isIso
     (B : BigSyntomicSite.{u}) {X Y : B.category} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigSyntomicOver.topology B X.1 X.2) (Type (u + 1))) :
+    (F : Sheaf (BigSyntomicOver.topology B X.obj X.property) (Type (u + 1))) :
     IsIso ((bigSyntomicLowerShriekAdjunction B f).unit.app F) :=
   have ⟨_, _⟩ := sheafPullback_full_and_faithful_of_mono f (A := Type (u + 1))
-    (BigSyntomicOver.topology B X.1 X.2) (BigSyntomicOver.topology B Y.1 Y.2)
+    (BigSyntomicOver.topology B X.obj X.property) (BigSyntomicOver.topology B Y.obj Y.property)
   inferInstance
 
 /-- **Stacks 04C8, the fppf case for sheaves of sets.** The lower-shriek/inverse-image unit
@@ -199,10 +200,10 @@ invertible for a monomorphism on the big Zariski site. -/
   the left adjoint of `f_big⁻¹` on abelian sheaves, not the set-level `f_big!`"]
 public theorem bigZariskiAbelianLowerShriek_unit_isIso
     (B : BigZariskiSite.{u}) {X Y : B.Schemes} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigZariskiOver.topology B X.1 X.2) AbCat.{u, u + 1}) :
-    IsIso (((Over.map f).sheafAdjunctionContinuous AbCat.{u, u + 1}
-      (BigZariskiOver.topology B X.1 X.2)
-      (BigZariskiOver.topology B Y.1 Y.2)).unit.app F) :=
+    (F : Sheaf (BigZariskiOver.topology B X.obj X.property) Ab.{u + 1}) :
+    IsIso (((Over.map f).sheafAdjunctionContinuous Ab.{u + 1}
+      (BigZariskiOver.topology B X.obj X.property)
+      (BigZariskiOver.topology B Y.obj Y.property)).unit.app F) :=
   abelian_unit_isIso_of_mono f _ _ F
 
 /-- **Stacks 04C8, the étale case for sheaves of abelian groups.** The unit
@@ -213,10 +214,10 @@ invertible for a monomorphism on the big étale site. -/
   the left adjoint of `f_big⁻¹` on abelian sheaves, not the set-level `f_big!`"]
 public theorem bigEtaleAbelianLowerShriek_unit_isIso
     (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigEtaleOver.topology B X.1 X.2) AbCat.{u, u + 1}) :
-    IsIso (((Over.map f).sheafAdjunctionContinuous AbCat.{u, u + 1}
-      (BigEtaleOver.topology B X.1 X.2)
-      (BigEtaleOver.topology B Y.1 Y.2)).unit.app F) :=
+    (F : Sheaf (BigEtaleOver.topology B X.obj X.property) Ab.{u + 1}) :
+    IsIso (((Over.map f).sheafAdjunctionContinuous Ab.{u + 1}
+      (BigEtaleOver.topology B X.obj X.property)
+      (BigEtaleOver.topology B Y.obj Y.property)).unit.app F) :=
   abelian_unit_isIso_of_mono f _ _ F
 
 /-- **Stacks 04C8, the smooth case for sheaves of abelian groups.** The unit
@@ -227,10 +228,10 @@ invertible for a monomorphism on the big smooth site. -/
   the left adjoint of `f_big⁻¹` on abelian sheaves, not the set-level `f_big!`"]
 public theorem bigSmoothAbelianLowerShriek_unit_isIso
     (B : BigSmoothSite.{u}) {X Y : B.category} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigSmoothOver.topology B X.1 X.2) AbCat.{u, u + 1}) :
-    IsIso (((Over.map f).sheafAdjunctionContinuous AbCat.{u, u + 1}
-      (BigSmoothOver.topology B X.1 X.2)
-      (BigSmoothOver.topology B Y.1 Y.2)).unit.app F) :=
+    (F : Sheaf (BigSmoothOver.topology B X.obj X.property) Ab.{u + 1}) :
+    IsIso (((Over.map f).sheafAdjunctionContinuous Ab.{u + 1}
+      (BigSmoothOver.topology B X.obj X.property)
+      (BigSmoothOver.topology B Y.obj Y.property)).unit.app F) :=
   abelian_unit_isIso_of_mono f _ _ F
 
 /-- **Stacks 04C8, the syntomic case for sheaves of abelian groups.** The unit
@@ -242,10 +243,10 @@ invertible for a monomorphism on the big syntomic site. -/
   set-level `f_big!`"]
 public theorem bigSyntomicAbelianLowerShriek_unit_isIso
     (B : BigSyntomicSite.{u}) {X Y : B.category} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigSyntomicOver.topology B X.1 X.2) AbCat.{u, u + 1}) :
-    IsIso (((Over.map f).sheafAdjunctionContinuous AbCat.{u, u + 1}
-      (BigSyntomicOver.topology B X.1 X.2)
-      (BigSyntomicOver.topology B Y.1 Y.2)).unit.app F) :=
+    (F : Sheaf (BigSyntomicOver.topology B X.obj X.property) Ab.{u + 1}) :
+    IsIso (((Over.map f).sheafAdjunctionContinuous Ab.{u + 1}
+      (BigSyntomicOver.topology B X.obj X.property)
+      (BigSyntomicOver.topology B Y.obj Y.property)).unit.app F) :=
   abelian_unit_isIso_of_mono f _ _ F
 
 /-- **Stacks 04C8, the fppf case for sheaves of abelian groups.** The unit
@@ -256,8 +257,8 @@ invertible for a monomorphism on the big fppf site. -/
   the left adjoint of `f_big⁻¹` on abelian sheaves, not the set-level `f_big!`"]
 public theorem bigFppfAbelianLowerShriek_unit_isIso
     (B : BigFppfSite.{u}) {X Y : B.Schemes} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (B.topology.over X) AbCat.{u, u + 1}) :
-    IsIso (((Over.map f).sheafAdjunctionContinuous AbCat.{u, u + 1}
+    (F : Sheaf (B.topology.over X) Ab.{u + 1}) :
+    IsIso (((Over.map f).sheafAdjunctionContinuous Ab.{u + 1}
       (B.topology.over X) (B.topology.over Y)).unit.app F) :=
   abelian_unit_isIso_of_mono f _ _ F
 

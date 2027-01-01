@@ -29,6 +29,15 @@ All names below are in the namespace `AlgebraicGeometry.Space`.
 * `RelativeDualizingPair.isAffineBaseChangePair_of_isEtaleCovering_of_isProper`: Stacks 0E60.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_spaceQuasicoherentProp
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -37,9 +46,6 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- No global `HasDerivedCategory` instance applies to modules on small étale sites, which are not
 -- `SmallCategory`; at low priority the standard model chooses nothing where a global one exists.
 attribute [local instance low] HasDerivedCategory.standard
@@ -60,13 +66,15 @@ presentation, with `a` the right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(�
 @[stacks 0E5V "(1)"]
 theorem isPerfectRelativeToCanonical_affineRightAdjoint {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.1) :
+    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.obj) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hfp.1
-      ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj := by
+      ((affineRightAdjoint hZ f hfp hY).obj
+          (derivedStructureSheaf B S hS Y.obj Y.property)).obj := by
   obtain ⟨A, _, hA, g, eY, XA, e, he⟩ := exists_relocalizeSpec_of_isAffineSpace f hY
-  let K := ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj
+  let K :=
+    ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.obj Y.property)).obj
   have hK : QcohDerived B S hS X K :=
-    ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).property
+    ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.obj Y.property)).property
   let rb := relocalizeBaseHom B hA hS g
   have : IsIso rb.hom := (inferInstance : IsIso ((ObjectProperty.ι _).map rb))
   have : IsIso eY.hom.hom := (inferInstance : IsIso ((ObjectProperty.ι _).map eY.hom))
@@ -83,19 +91,20 @@ theorem isPerfectRelativeToCanonical_affineRightAdjoint {X Y : AlgebraicSpaces B
     rw [← he, Iso.inv_hom_id_assoc]
   have w : e.inv.hom ≫ (relocalizeHom B hA hS g (toFinalHom B hA XA)).hom =
       f.hom ≫ eY.hom.hom ≫ inv rb.hom := by
+    have : Mono rb.hom := IsIso.mono_of_iso _
     rw [← cancel_mono rb.hom, Category.assoc, Category.assoc, Category.assoc, IsIso.inv_hom_id,
       Category.comp_id]
     exact congrArg (fun φ => φ.hom) w₀
   have hsepT : IsSeparated B _ hA (toFinalHom B hA XA).hom :=
     isSeparated_of_relocalize B _ hA hS g
-      (relativelyRepresentable_pullbackDiagonal B _ hA (toFinalHom B hA XA).hom XA.2)
+      (relativelyRepresentable_pullbackDiagonal B _ hA (toFinalHom B hA XA).hom XA.property)
       (isSeparated_of_arrowIso B S hS f.hom _ e.inv.hom (eY.hom.hom ≫ inv rb.hom) w hf.1)
   rw [← DerivedChow.toBase_eq_toFinalHom] at hflT hfpT hsepT
   -- the object of `D(𝒪_{X_A})` corresponding to `a(𝒪_Y)`
-  let ρ := relocalizeDerivedEquivalence B hA hS g XA.1 XA.2
+  let ρ := relocalizeDerivedEquivalence B hA hS g XA.obj XA.property
   have hQ : QcohDerived B _ hA XA
       (ρ.inverse.obj ((smallEtaleDerivedModulePullback B S hS e.hom).obj K)) :=
-    (qcohDerived_relocalizeDerivedFunctor_obj_iff B hA hS g XA.2 _).1
+    (qcohDerived_relocalizeDerivedFunctor_obj_iff B hA hS g XA.property _).1
       ((QcohDerived B S hS _).prop_of_iso (ρ.counitIso.app _).symm
         (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ e.hom K hK))
   have hh := isPerfect_derivedSections_tensor_relocalize he K
@@ -112,9 +121,9 @@ presentation, with `a` the right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(�
 @[stacks 0E5V "(3)"]
 theorem isIso_smallEtaleDerivedHomothety_affineRightAdjoint {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.1) :
+    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.obj) :
     IsIso (smallEtaleDerivedHomothety B S hS X
-      ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :=
+      ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :=
   isIso_smallEtaleDerivedHomothety_affineRightAdjoint_of_isPerfectRelativeTo hZ f hf hfl hfp hY
     (isPerfectRelativeToCanonical_affineRightAdjoint hZ f hf hfl hfp hY)
 
@@ -123,7 +132,7 @@ for `Y` affine and `f : X ⟶ Y` proper, flat and of finite presentation, `(a(�
 relative dualizing complex. -/
 def RelativeDualizingComplex.ofIsAffine {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.1) :
+    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.obj) :
     RelativeDualizingComplex hZ f hf hfl hfp :=
   RelativeDualizingComplex.ofIsAffineSpace hZ f hf hfl hfp hY
     (isPerfectRelativeToCanonical_affineRightAdjoint hZ f hf hfl hfp hY)
@@ -134,12 +143,12 @@ private theorem isPerfectRelativeToCanonical_affineBaseChange {X Y : AlgebraicSp
     {f : X ⟶ Y} (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) :
     ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
-      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1),
+      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj),
       IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f'
         ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq hfl)
         ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp).1
         ((affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-          (derivedStructureSheaf B S hS Y'.1 Y'.2)).obj :=
+          (derivedStructureSheaf B S hS Y'.obj Y'.property)).obj :=
   fun _ _ f' _ _ sq hY' =>
     isPerfectRelativeToCanonical_affineRightAdjoint hZ f'
       ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hf)
@@ -189,11 +198,11 @@ theorem isAffineBaseChangePair_of_isEtaleCovering_of_isProper
     (P : RelativeDualizingPair f hfl hfp) (hf : IsProper B S hS f.hom)
     {ι : Type v} {Yi Xi : ι → AlgebraicSpaces B S hS} {fi : ∀ i, Xi i ⟶ Yi i}
     {gi : ∀ i, Yi i ⟶ Y} {g'i : ∀ i, Xi i ⟶ X} (sqi : ∀ i, IsPullback (g'i i) (fi i) f (gi i))
-    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).1)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (gi i).hom))
+    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).obj)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (gi i).hom))
     (hi : ∀ i, IsAffineBaseChangePair hZ (sqi i) hfp (hYi i) P.ω P.τ)
     ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
-    (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1) :
+    (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj) :
     IsAffineBaseChangePair hZ sq hfp hY' P.ω P.τ :=
   P.isAffineBaseChangePair_of_isEtaleCovering_of_isPerfectRelativeTo hf
     (isPerfectRelativeToCanonical_affineBaseChange hZ hf hfl hfp)

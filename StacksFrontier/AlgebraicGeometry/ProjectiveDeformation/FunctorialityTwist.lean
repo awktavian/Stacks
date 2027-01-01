@@ -100,6 +100,78 @@ theorem eq_of_unitMul (hcov : Q.coveringOpen = ⊤) (r : T ⟶ (relativeProj A).
 
 end Generic
 
+section Families
+
+variable {X S : Scheme.{u}} (L : X.Modules) [Stacks.Ample.IsInvertibleModule X L]
+
+/-- `TwistSections.congrFamily_app` and `TwistSections.comp₂_app_eq_of_le` together, at the
+relative twists `𝒪(n)` of [Stacks, Tag 01NR]: the value of a family
+`F = congrFamily e (comp₂ r M Ψ Θ)` on the inverse image of `s`, from the values of `Ψ` and `Θ`.
+
+The families, `Ψ` and the morphisms are variables here, so the spellings of the twist and of
+`r' = r ≫ M` meet where the kernel does not evaluate section maps. Callers pass `r` and `M` as
+spelled in the definition of `F`, so that `hF` is `rfl`, and the value lemmas of `Ψ` and `Θ` as
+they are stated. -/
+theorem congrFamily_comp₂_app_relativeTwist {S' : Scheme.{u}} {A : SheafGradedAlgebra.{u} S}
+    {B : SheafGradedAlgebra.{u} S'} {r : X ⟶ (relativeProj B).scheme}
+    (Θ : ∀ n : ℤ, (Scheme.Modules.pullback r).obj (relativeTwist B n) ⟶ tensorPowerModule X L n)
+    {M : (relativeProj B).scheme ⟶ (relativeProj A).scheme}
+    (Ψ : Stacks.Conormal.gradedPullback M (twistAlgebra A) ⟶ twistAlgebra B)
+    {r' : X ⟶ (relativeProj A).scheme} (e : r' = r ≫ M)
+    (F : ∀ n : ℤ, (Scheme.Modules.pullback r').obj (relativeTwist A n) ⟶ tensorPowerModule X L n)
+    (hF : F = TwistSections.congrFamily L e (TwistSections.comp₂ L r M Ψ Θ))
+    (n : ℤ) {O : (relativeProj A).scheme.Opens} {s : Γ(relativeTwist A n, O)}
+    {W : (relativeProj B).scheme.Opens} {y : Γ(relativeTwist B n, W)} {h1 : M ⁻¹ᵁ O ≤ W}
+    (hΨ : Scheme.Modules.Hom.app (Ψ.app n) (M ⁻¹ᵁ O) (unitApp M (relativeTwist A n) O s) =
+      (relativeTwist B n).presheaf.map (homOfLE h1).op y)
+    {z : Γ(tensorPowerModule X L n, r ⁻¹ᵁ W)}
+    (hΘ : (Θ n).app (r ⁻¹ᵁ W) (unitApp r (relativeTwist B n) W y) = z)
+    (h : r' ⁻¹ᵁ O ≤ r ⁻¹ᵁ W) :
+    (F n).app (r' ⁻¹ᵁ O) (unitApp r' (relativeTwist A n) O s) =
+      (tensorPowerModule X L n).presheaf.map (homOfLE h).op z := by
+  subst hF hΘ e
+  refine (TwistSections.congrFamily_app L rfl _ n O s).trans ?_
+  rw [TwistSections.comp₂_app_eq_of_le L r M Ψ Θ n O s y h1 h hΨ]
+  exact map_map_homOfLE _ _ _ _ _
+
+/-- `TwistSections.congrFamily e (TwistSections.comp₂ r M Ψ Θ)` in degree `n`, unfolded, at the
+relative twists `𝒪(n)` of [Stacks, Tag 01NR]: the comparison of inverse images along
+`r' = r ≫ M`, the inverse image along `r` of `Ψ_n`, then `Θ_n`.
+
+The families, `Ψ` and the morphisms are variables here, so the two spellings of the twist
+(`relativeTwist A n`, `(twistAlgebra A).piece n`) and of its inverse image along `M`
+(`(gradedPullback M _).piece n`, `(pullback M).obj _`) meet where the kernel evaluates no concrete
+morphism. Callers pass `r` and `M` as spelled in the definition they unfold. -/
+theorem congrFamily_comp₂_eq_def {S' : Scheme.{u}} {A : SheafGradedAlgebra.{u} S}
+    {B : SheafGradedAlgebra.{u} S'} {r : X ⟶ (relativeProj B).scheme}
+    (Θ : ∀ n : ℤ, (Scheme.Modules.pullback r).obj (relativeTwist B n) ⟶ tensorPowerModule X L n)
+    {M : (relativeProj B).scheme ⟶ (relativeProj A).scheme}
+    (Ψ : Stacks.Conormal.gradedPullback M (twistAlgebra A) ⟶ twistAlgebra B)
+    {r' : X ⟶ (relativeProj A).scheme} (e : r' = r ≫ M) (n : ℤ) :
+    TwistSections.congrFamily L e (TwistSections.comp₂ L r M Ψ Θ) n =
+      (Scheme.Modules.pullbackCongr e).hom.app (relativeTwist A n) ≫
+        (Scheme.Modules.pullbackComp r M).inv.app (relativeTwist A n) ≫
+        (Scheme.Modules.pullback r).map (Ψ.app n) ≫ Θ n := by
+  unfold TwistSections.congrFamily TwistSections.comp₂
+  rfl
+
+/-- If `Ψ_n` and `Θ_n` are isomorphisms, then so is `congrFamily e (comp₂ r M Ψ Θ)` in degree `n`.
+The morphism `Ψ_n` of sheaves of modules is read in `P.Modules`, the source category of the inverse
+image along `r`. The composite is checked here at variables, as in `congrFamily_comp₂_eq_def`. -/
+theorem isIso_congrFamily_comp₂ {P Q : Scheme.{u}} (r : X ⟶ P) (M : P ⟶ Q)
+    {G : SheafOfModules.GradedAlgebra.{u, u} Q.ringCatSheaf}
+    {H : SheafOfModules.GradedAlgebra.{u, u} P.ringCatSheaf}
+    (Ψ : Stacks.Conormal.gradedPullback M G ⟶ H)
+    (Θ : ∀ n : ℤ, (Scheme.Modules.pullback r).obj (H.piece n) ⟶ tensorPowerModule X L n)
+    {r' : X ⟶ Q} (e : r' = r ≫ M) (n : ℤ) (hΨ : IsIso (C := P.Modules) (Ψ.app n))
+    (hΘ : IsIso (Θ n)) :
+    IsIso (TwistSections.congrFamily L e (TwistSections.comp₂ L r M Ψ Θ) n) :=
+  IsIso.comp_isIso' ((Scheme.Modules.pullbackCongr e).app _).isIso_hom
+    (IsIso.comp_isIso' ((Scheme.Modules.pullbackComp r M).app _).isIso_inv
+      (IsIso.comp_isIso' (Functor.map_isIso (Scheme.Modules.pullback r) (Ψ.app n)) hΘ))
+
+end Families
+
 /-- The final chase of `canonicalTwistMap_comp_polarization`, with every object free. -/
 theorem final_chase {C : Type*} [Category C] {D : Type*} [Category D] (F : D ⥤ C)
     {B B' Y₁ T₁ L₁ P₁ : C} {A₀ T₂₀ L₂₀ : D}
@@ -273,6 +345,56 @@ private theorem map_powCompare_hom_inv_sectionPull (V : D₂.S'.Opens) (d : ℕ)
   (congrArg _ (Stacks.AlgebraicGeometry.ProjChartRatioPullbackLocalMul.hom_app_inv_app _ _ _)).trans
     (map_sectionPull_total φ V d y _ _)
 
+/-- `TwistSections.comp₃_app` for the inverse image along `g'` of a family `Θ` of the type of
+`θ'₂ = canonicalTwistPow`, from the value of `Θ` on the inverse image of `ψ(a)`.
+
+The morphism `r'₂` is spelled `canonicalProjHom'` in the composite, and as the composite it
+abbreviates in the type of `Θ` and in `canonicalTwistPow_app_unitApp_psiU`. Both spellings, and
+those of the twist, meet here at a variable family; under the section maps of `θ'₂` the kernel
+would evaluate them. -/
+private theorem comp₃_app_of_canonicalTwistPow (V : D₂.S'.Opens) (d : ℕ)
+    (a : Γ((D₂.truncatedSectionAlgebra d₀ hd₀).piece (d : ℤ), V))
+    (Θ : ∀ n : ℤ, (Scheme.Modules.pullback (D₂.fullSectionProjHom D₂.isRelativelyAmple_L' ≫
+        projTruncationComparison (D₂.sectionAlgebraComparison d₀ hd₀)
+          (D₂.eventually_isIso_sectionAlgebraComparison d₀ hd₀))).obj
+        (relativeTwist (D₂.truncatedSectionAlgebra d₀ hd₀) n) ⟶ tensorPowerModule D₂.X' D₂.L' n)
+    (F : ∀ n : ℤ, (Scheme.Modules.pullback (φ.total ≫ canonicalProjHom' d₀ hd₀ D₂)).obj
+        (relativeTwist (D₂.truncatedSectionAlgebra d₀ hd₀) n) ⟶ tensorPowerModule D₁.X' D₁.L' n)
+    (hF : F = TwistSections.comp₃ D₂.L' φ.total D₁.L' φ.polarization
+      (canonicalProjHom' d₀ hd₀ D₂) Θ)
+    {y : Γ(tensorPowerModule D₂.X' D₂.L' d, (D₂.fullSectionProjHom D₂.isRelativelyAmple_L' ≫
+        projTruncationComparison (D₂.sectionAlgebraComparison d₀ hd₀)
+          (D₂.eventually_isIso_sectionAlgebraComparison d₀ hd₀)) ⁻¹ᵁ
+        ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V))}
+    (hΘ : (Θ d).app ((D₂.fullSectionProjHom D₂.isRelativelyAmple_L' ≫
+          projTruncationComparison (D₂.sectionAlgebraComparison d₀ hd₀)
+            (D₂.eventually_isIso_sectionAlgebraComparison d₀ hd₀)) ⁻¹ᵁ
+          ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V))
+        (unitApp (D₂.fullSectionProjHom D₂.isRelativelyAmple_L' ≫
+            projTruncationComparison (D₂.sectionAlgebraComparison d₀ hd₀)
+              (D₂.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
+          (relativeTwist (D₂.truncatedSectionAlgebra d₀ hd₀) d)
+          ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V)
+          (psiU (D₂.truncatedSectionAlgebra d₀ hd₀) d V a)) = y) :
+    (F d).app ((φ.total ≫ canonicalProjHom' d₀ hd₀ D₂) ⁻¹ᵁ
+        ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V))
+        (unitApp (φ.total ≫ canonicalProjHom' d₀ hd₀ D₂)
+          (relativeTwist (D₂.truncatedSectionAlgebra d₀ hd₀) d)
+          ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V)
+          (psiU (D₂.truncatedSectionAlgebra d₀ hd₀) d V a)) =
+      sectionPull φ.total D₂.L' D₁.L' φ.polarization (d : ℤ)
+        ((D₂.fullSectionProjHom D₂.isRelativelyAmple_L' ≫
+          projTruncationComparison (D₂.sectionAlgebraComparison d₀ hd₀)
+            (D₂.eventually_isIso_sectionAlgebraComparison d₀ hd₀)) ⁻¹ᵁ
+          ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V))
+        (φ.total ⁻¹ᵁ ((D₂.fullSectionProjHom D₂.isRelativelyAmple_L' ≫
+          projTruncationComparison (D₂.sectionAlgebraComparison d₀ hd₀)
+            (D₂.eventually_isIso_sectionAlgebraComparison d₀ hd₀)) ⁻¹ᵁ
+          ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V))) le_rfl y := by
+  subst hF hΘ
+  exact TwistSections.comp₃_app D₂.L' φ.total D₁.L' φ.polarization (canonicalProjHom' d₀ hd₀ D₂) Θ
+    d _ (psiU (D₂.truncatedSectionAlgebra d₀ hd₀) d V a)
+
 /-- **The first family on the sections attached to homogeneous elements.** -/
 theorem twistFamily₁_app_unitApp_psiU (V : D₂.S'.Opens) (d : ℕ)
     (a : Γ((D₂.truncatedSectionAlgebra d₀ hd₀).piece (d : ℤ), V)) :
@@ -288,19 +410,45 @@ theorem twistFamily₁_app_unitApp_psiU (V : D₂.S'.Opens) (d : ℕ)
         ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare
             (basePowerMap φ d₀ hd₀).L d).hom.app
           ((D₁.f' ≫ φ.base) ⁻¹ᵁ V) ((basePowerMap φ d₀ hd₀).value d V a)) := by
-  have e1 := TwistSections.comp₃_app D₂.L' φ.total D₁.L' φ.polarization
-    (canonicalProjHom' d₀ hd₀ D₂) (D₂.canonicalTwistPow d₀ hd₀) d
-    ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V)
-    (psiU (D₂.truncatedSectionAlgebra d₀ hd₀) d V a)
-  have e2 := D₂.canonicalTwistPow_app_unitApp_psiU d₀ hd₀ d V a
   have e3 := TwistSections.sectionPull_map_source D₂.L' φ.total D₁.L' φ.polarization (d : ℤ)
     (D₂.canonicalProjHom_preimage_le d₀ hd₀ V) _ le_rfl
     (show Γ(tensorPowerModule D₂.X' D₂.L' d, D₂.f' ⁻¹ᵁ V) from
       ((D₂.sectionAlgebraComparison d₀ hd₀).app (d : ℤ)).app V a)
   have e4 := basePowerMap_value φ d₀ hd₀ d V a
-  refine e1.trans ?_
-  rw [e2, e3, e4]
+  refine (comp₃_app_of_canonicalTwistPow φ d₀ hd₀ V d a (D₂.canonicalTwistPow d₀ hd₀)
+    (twistFamily₁ φ d₀ hd₀) rfl (D₂.canonicalTwistPow_app_unitApp_psiU d₀ hd₀ d V a)).trans ?_
+  rw [e3, e4]
   exact (map_powCompare_hom_inv_sectionPull φ d₀ hd₀ V d _).symm
+
+/-- `canonicalTwistPow_app_unitApp_psiU` for a family `Θ` of the type of `θ'₁ = canonicalTwistPow`,
+read with `r'₁` spelled `canonicalProjHom'`, as in `twistFamily₂`: the two spellings meet here at a
+variable family; under the section maps of `θ'₁` the kernel would evaluate them. -/
+theorem app_unitApp_psiU_canonicalProjHom'
+    (Θ : ∀ n : ℤ, (Scheme.Modules.pullback (D₁.fullSectionProjHom D₁.isRelativelyAmple_L' ≫
+        projTruncationComparison (D₁.sectionAlgebraComparison d₀ hd₀)
+          (D₁.eventually_isIso_sectionAlgebraComparison d₀ hd₀))).obj
+        (relativeTwist (D₁.truncatedSectionAlgebra d₀ hd₀) n) ⟶ tensorPowerModule D₁.X' D₁.L' n)
+    (d : ℕ) (W : D₁.S'.Opens) (b : Γ((D₁.truncatedSectionAlgebra d₀ hd₀).piece (d : ℤ), W))
+    {z : Γ(tensorPowerModule D₁.X' D₁.L' d, canonicalProjHom' d₀ hd₀ D₁ ⁻¹ᵁ
+      ((relativeProj (D₁.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ W))}
+    (hΘ : (Θ d).app ((D₁.fullSectionProjHom D₁.isRelativelyAmple_L' ≫
+          projTruncationComparison (D₁.sectionAlgebraComparison d₀ hd₀)
+            (D₁.eventually_isIso_sectionAlgebraComparison d₀ hd₀)) ⁻¹ᵁ
+          ((relativeProj (D₁.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ W))
+        (unitApp (D₁.fullSectionProjHom D₁.isRelativelyAmple_L' ≫
+            projTruncationComparison (D₁.sectionAlgebraComparison d₀ hd₀)
+              (D₁.eventually_isIso_sectionAlgebraComparison d₀ hd₀))
+          (relativeTwist (D₁.truncatedSectionAlgebra d₀ hd₀) d)
+          ((relativeProj (D₁.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ W)
+          (psiU (D₁.truncatedSectionAlgebra d₀ hd₀) d W b)) = z) :
+    Scheme.Modules.Hom.app (M := (Scheme.Modules.pullback (canonicalProjHom' d₀ hd₀ D₁)).obj
+        (relativeTwist (D₁.truncatedSectionAlgebra d₀ hd₀) d)) (Θ d)
+        (canonicalProjHom' d₀ hd₀ D₁ ⁻¹ᵁ
+          ((relativeProj (D₁.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ W))
+        (unitApp (canonicalProjHom' d₀ hd₀ D₁) (relativeTwist (D₁.truncatedSectionAlgebra d₀ hd₀) d)
+          ((relativeProj (D₁.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ W)
+          (psiU (D₁.truncatedSectionAlgebra d₀ hd₀) d W b)) = z :=
+  hΘ
 
 /-- **The second family on the sections attached to homogeneous elements.** -/
 theorem twistFamily₂_app_unitApp_psiU (V : D₂.S'.Opens) (d : ℕ) (hd : d₀ ≤ d)
@@ -317,24 +465,26 @@ theorem twistFamily₂_app_unitApp_psiU (V : D₂.S'.Opens) (d : ℕ) (hd : d₀
         ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare
             (basePowerMap φ d₀ hd₀).L d).hom.app
           ((D₁.f' ≫ φ.base) ⁻¹ᵁ V) ((basePowerMap φ d₀ hd₀).value d V a)) := by
-  have e1 := TwistSections.congrFamily_app D₁.L' (total_comp_canonicalProjHom' φ d₀ hd₀ hiso)
-    (TwistSections.comp₂ D₁.L' (canonicalProjHom' d₀ hd₀ D₁) (projBaseChangeHom' φ d₀ hd₀ hiso)
-      (baseChangeTwistHom (algebraPullbackSheafHom φ d₀ hd₀)
-        (eventually_isIso_algebraPullbackSheafHom φ d₀ hd₀ hiso)) (D₁.canonicalTwistPow d₀ hd₀)) d
+  have h1 : projBaseChangeHom' φ d₀ hd₀ hiso ⁻¹ᵁ
+      ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V) ≤
+      (relativeProj (D₁.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ (φ.base ⁻¹ᵁ V) :=
+    baseChangeTwist_preimage_le _ _ V
+  -- the junction `(r'₁ ≫ M)⁻¹ ≤ r'₁⁻¹ M⁻¹` is read off `Scheme.Hom.comp_preimage`, not unfolded
+  have hb : (canonicalProjHom' d₀ hd₀ D₁ ≫ projBaseChangeHom' φ d₀ hd₀ hiso) ⁻¹ᵁ
+      ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V) ≤
+      canonicalProjHom' d₀ hd₀ D₁ ⁻¹ᵁ
+        ((relativeProj (D₁.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ (φ.base ⁻¹ᵁ V)) :=
+    (Scheme.Hom.comp_preimage _ _ _).trans_le ((canonicalProjHom' d₀ hd₀ D₁).preimage_mono h1)
+  have ha := TwistSections.preimage_le_of_eq (total_comp_canonicalProjHom' φ d₀ hd₀ hiso)
     ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V)
-    (psiU (D₂.truncatedSectionAlgebra d₀ hd₀) d V a)
-  have e2 := TwistSections.comp₂_app_eq D₁.L' (canonicalProjHom' d₀ hd₀ D₁)
-    (projBaseChangeHom' φ d₀ hd₀ hiso) (baseChangeTwistHom (algebraPullbackSheafHom φ d₀ hd₀)
-        (eventually_isIso_algebraPullbackSheafHom φ d₀ hd₀ hiso)) (D₁.canonicalTwistPow d₀ hd₀) d
-    ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V)
-    (psiU (D₂.truncatedSectionAlgebra d₀ hd₀) d V a)
-    (psiU (D₁.truncatedSectionAlgebra d₀ hd₀) d (φ.base ⁻¹ᵁ V)
-      (((algebraPullbackSheafHom φ d₀ hd₀).app (d : ℤ)).app (φ.base ⁻¹ᵁ V)
-      (unitApp φ.base ((D₂.truncatedSectionAlgebra d₀ hd₀).piece (d : ℤ)) V a)))
-    (baseChangeTwist_preimage_le _ _ V) (baseChangeTwistHom_app_unitApp_psiU _ _ d V a)
-  have e3 := D₁.canonicalTwistPow_app_unitApp_psiU d₀ hd₀ d (φ.base ⁻¹ᵁ V)
-    (((algebraPullbackSheafHom φ d₀ hd₀).app (d : ℤ)).app (φ.base ⁻¹ᵁ V)
-      (unitApp φ.base ((D₂.truncatedSectionAlgebra d₀ hd₀).piece (d : ℤ)) V a))
+  refine (congrFamily_comp₂_app_relativeTwist D₁.L' (r := canonicalProjHom' d₀ hd₀ D₁)
+    (D₁.canonicalTwistPow d₀ hd₀) (M := projBaseChangeHom' φ d₀ hd₀ hiso)
+    (baseChangeTwistHom (algebraPullbackSheafHom φ d₀ hd₀)
+      (eventually_isIso_algebraPullbackSheafHom φ d₀ hd₀ hiso))
+    (total_comp_canonicalProjHom' φ d₀ hd₀ hiso) (twistFamily₂ φ d₀ hd₀ hiso) rfl d
+    (baseChangeTwistHom_app_unitApp_psiU _ _ d V a)
+    (app_unitApp_psiU_canonicalProjHom' d₀ hd₀ (D₁.canonicalTwistPow d₀ hd₀) d _ _
+      (D₁.canonicalTwistPow_app_unitApp_psiU d₀ hd₀ d _ _)) (ha.trans hb)).trans ?_
   have e5 : Scheme.Modules.pullbackSection φ.base
       ((D₂.truncatedSectionAlgebra d₀ hd₀).piece (d : ℤ)) V (φ.base ⁻¹ᵁ V) le_rfl a =
       unitApp φ.base ((D₂.truncatedSectionAlgebra d₀ hd₀).piece (d : ℤ)) V a :=
@@ -352,37 +502,18 @@ theorem twistFamily₂_app_unitApp_psiU (V : D₂.S'.Opens) (d : ℕ) (hd : d₀
     (congrArg (fun z => ((D₁.sectionAlgebraComparison d₀ hd₀).app (d : ℤ)).app (φ.base ⁻¹ᵁ V)
       (((algebraPullbackSheafHom φ d₀ hd₀).app (d : ℤ)).app (φ.base ⁻¹ᵁ V) z)) e5).symm.trans
       e4
-  have t1 : twistFamily₂ φ d₀ hd₀ hiso d = TwistSections.congrFamily D₁.L'
-      (total_comp_canonicalProjHom' φ d₀ hd₀ hiso)
-      (TwistSections.comp₂ D₁.L' (canonicalProjHom' d₀ hd₀ D₁) (projBaseChangeHom' φ d₀ hd₀ hiso)
-        (baseChangeTwistHom (algebraPullbackSheafHom φ d₀ hd₀)
-        (eventually_isIso_algebraPullbackSheafHom φ d₀ hd₀ hiso))
-        (D₁.canonicalTwistPow d₀ hd₀)) d := rfl
   have e6 := basePowerMap_value φ d₀ hd₀ d V a
-  rw [t1]
-  rw [e1]
-  rw [e2, e3, e4', e6]
+  rw [e4', e6]
   have hW₁ : D₁.f' ⁻¹ᵁ (φ.base ⁻¹ᵁ V) ≤ φ.total ⁻¹ᵁ (D₂.f' ⁻¹ᵁ V) :=
     preimage_comp_le_preimage_total φ V
   have hc := D₁.canonicalProjHom_preimage_le d₀ hd₀ (φ.base ⁻¹ᵁ V)
-  have hb : (canonicalProjHom' d₀ hd₀ D₁ ≫ projBaseChangeHom' φ d₀ hd₀ hiso) ⁻¹ᵁ
-      ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V) ≤
-      canonicalProjHom' d₀ hd₀ D₁ ⁻¹ᵁ
-        ((relativeProj (D₁.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ (φ.base ⁻¹ᵁ V)) :=
-    (canonicalProjHom' d₀ hd₀ D₁).preimage_mono
-    (baseChangeTwist_preimage_le (algebraPullbackSheafHom φ d₀ hd₀)
-      (eventually_isIso_algebraPullbackSheafHom φ d₀ hd₀ hiso) V)
-  have ha := TwistSections.preimage_le_of_eq (total_comp_canonicalProjHom' φ d₀ hd₀ hiso)
-    ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V)
   let y := show Γ(tensorPowerModule D₂.X' D₂.L' d, D₂.f' ⁻¹ᵁ V) from
     ((D₂.sectionAlgebraComparison d₀ hd₀).app (d : ℤ)).app V a
   have s1 := map_sectionPull_total φ V d y hW₁ hc
-  have s2 := map_sectionPull_total φ V d y (hc.trans hW₁) hb
-  have s3 := map_sectionPull_total φ V d y (hb.trans (hc.trans hW₁)) ha
-  exact ((congrArg (fun z => (tensorPowerModule D₁.X' D₁.L' d).presheaf.map (homOfLE ha).op
-    ((tensorPowerModule D₁.X' D₁.L' d).presheaf.map (homOfLE hb).op z)) s1).trans
-    ((congrArg (fun z => (tensorPowerModule D₁.X' D₁.L' d).presheaf.map (homOfLE ha).op z) s2).trans
-      s3)).trans (map_powCompare_hom_inv_sectionPull φ d₀ hd₀ V d y).symm
+  have s2 := map_sectionPull_total φ V d y (hc.trans hW₁) (ha.trans hb)
+  exact ((congrArg (fun z => (tensorPowerModule D₁.X' D₁.L' d).presheaf.map
+    (homOfLE (ha.trans hb)).op z) s1).trans s2).trans
+      (map_powCompare_hom_inv_sectionPull φ d₀ hd₀ V d y).symm
 
 /-- The first family in degree `n`, unfolded: the inverse image of `θ'₂` along `g'` followed by
 the polarization. -/
@@ -407,19 +538,39 @@ theorem twistFamily₂_eq_def (n : ℤ) :
           ((baseChangeTwistHom (algebraPullbackSheafHom φ d₀ hd₀)
             (eventually_isIso_algebraPullbackSheafHom φ d₀ hd₀ hiso)).app n) ≫
         D₁.canonicalTwistPow d₀ hd₀ n :=
-  by unfold twistFamily₂ TwistSections.congrFamily TwistSections.comp₂; rfl
+  congrFamily_comp₂_eq_def D₁.L' (r := canonicalProjHom' d₀ hd₀ D₁) (D₁.canonicalTwistPow d₀ hd₀)
+    (M := projBaseChangeHom' φ d₀ hd₀ hiso) (baseChangeTwistHom (algebraPullbackSheafHom φ d₀ hd₀)
+      (eventually_isIso_algebraPullbackSheafHom φ d₀ hd₀ hiso))
+    (total_comp_canonicalProjHom' φ d₀ hd₀ hiso) n
 
 
-section Irreducible
-
-attribute [local irreducible] twistFamily₁ twistFamily₂
-
-/-- The second family satisfies the law of [Stacks, Tag 01O9] (1) for `basePowerMap`. -/
-theorem twistFamily₂_psiLaw : PsiLaw (basePowerMap φ d₀ hd₀) (φ.total ≫ canonicalProjHom' d₀ hd₀ D₂)
-    (total_comp_canonicalProjHom'_toBase φ d₀ hd₀) (twistFamily₂ φ d₀ hd₀ hiso) := by
+/-- The law of [Stacks, Tag 01O9] (1) for `basePowerMap`, for a family of the type of
+`twistFamily₁` and `twistFamily₂`, from its values in the degrees `d ≥ d₀` (in lower positive
+degrees the truncated section algebra vanishes). The spellings of the twist and of `ℒ'₁` in
+`PsiLaw` and in the value lemmas of the families meet here at a variable family; under the section
+maps of a concrete family the kernel would evaluate them. -/
+theorem psiLaw_of_app_unitApp_psiU
+    (Φ : ∀ n : ℤ, (Scheme.Modules.pullback (φ.total ≫ canonicalProjHom' d₀ hd₀ D₂)).obj
+        (relativeTwist (D₂.truncatedSectionAlgebra d₀ hd₀) n) ⟶ tensorPowerModule D₁.X' D₁.L' n)
+    (h : ∀ (V : D₂.S'.Opens) (d : ℕ), d₀ ≤ d →
+      ∀ a : Γ((D₂.truncatedSectionAlgebra d₀ hd₀).piece (d : ℤ), V),
+      (Φ d).app ((φ.total ≫ canonicalProjHom' d₀ hd₀ D₂) ⁻¹ᵁ
+          ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V))
+          (unitApp (φ.total ≫ canonicalProjHom' d₀ hd₀ D₂)
+            (relativeTwist (D₂.truncatedSectionAlgebra d₀ hd₀) d)
+            ((relativeProj (D₂.truncatedSectionAlgebra d₀ hd₀)).toBase ⁻¹ᵁ V)
+            (psiU (D₂.truncatedSectionAlgebra d₀ hd₀) d V a)) =
+        (tensorPowerModule D₁.X' (basePowerMap φ d₀ hd₀).L d).presheaf.map
+          (homOfLE (GradedPowerMap.preimage_toBase_le_of_comp
+            (total_comp_canonicalProjHom'_toBase φ d₀ hd₀) V)).op
+          ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare
+              (basePowerMap φ d₀ hd₀).L d).hom.app
+            ((D₁.f' ≫ φ.base) ⁻¹ᵁ V) ((basePowerMap φ d₀ hd₀).value d V a))) :
+    PsiLaw (basePowerMap φ d₀ hd₀) (φ.total ≫ canonicalProjHom' d₀ hd₀ D₂)
+      (total_comp_canonicalProjHom'_toBase φ d₀ hd₀) Φ := by
   intro V _ d hd a
   by_cases hnd : d₀ ≤ d
-  · exact twistFamily₂_app_unitApp_psiU φ d₀ hd₀ hiso V d hnd a
+  · exact h V d hnd a
   · have hy : a = 0 :=
       Stacks.AlgebraicGeometry.SectionAlgebra.eq_zero_of_tailPiece D₂.laurentPushforward d₀
         (show (d : ℤ) ≠ 0 by omega) (show ¬ (d₀ : ℤ) ≤ (d : ℤ) by omega) (op V) _
@@ -431,6 +582,16 @@ theorem twistFamily₂_psiLaw : PsiLaw (basePowerMap φ d₀ hd₀) (φ.total �
     have z4 : (basePowerMap φ d₀ hd₀).value d V 0 = 0 := map_zero _
     rw [z1, z2, z4, map_zero, map_zero]
     exact (map_zero _).symm
+
+section Irreducible
+
+attribute [local irreducible] twistFamily₁ twistFamily₂
+
+/-- The second family satisfies the law of [Stacks, Tag 01O9] (1) for `basePowerMap`. -/
+theorem twistFamily₂_psiLaw : PsiLaw (basePowerMap φ d₀ hd₀) (φ.total ≫ canonicalProjHom' d₀ hd₀ D₂)
+    (total_comp_canonicalProjHom'_toBase φ d₀ hd₀) (twistFamily₂ φ d₀ hd₀ hiso) :=
+  psiLaw_of_app_unitApp_psiU φ d₀ hd₀ (twistFamily₂ φ d₀ hd₀ hiso)
+    (twistFamily₂_app_unitApp_psiU φ d₀ hd₀ hiso)
 
 /-- The first family satisfies the law of [Stacks, Tag 01O9] (1) for `basePowerMap`. -/
 theorem twistFamily₁_psiLaw : PsiLaw (basePowerMap φ d₀ hd₀) (φ.total ≫ canonicalProjHom' d₀ hd₀ D₂)

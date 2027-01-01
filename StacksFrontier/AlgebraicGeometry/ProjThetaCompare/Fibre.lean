@@ -88,7 +88,7 @@ comparison over the domain of definition reads it at the image of the point unde
 homogeneous ideals are both the `ψ`-preimage of the one at the point. -/
 public theorem basePoint_eq_comapFun (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ ≤ 𝒜₊.map ψ)
     (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
-    ProjTwistCompare.basePoint 𝒜 ℬ ψ y = ProjectiveSpectrum.comapFun ψ hψ y.1 :=
+    ProjTwistCompare.basePoint 𝒜 ℬ ψ y = ProjectiveSpectrum.comapFun ψ hψ y.val :=
   ProjectiveSpectrum.ext (ProjTwistCompare.basePoint_asHomogeneousIdeal 𝒜 ℬ ψ y)
 
 /-- **The two fibre comparisons agree.** Both are the localization of `ψ` at a homogeneous prime
@@ -102,7 +102,7 @@ public theorem fibreMap_apply_eq_of_eq (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ �
     (y : ProjectiveSpectrum ℬ) (x : ProjectiveSpectrum 𝒜)
     (hx : x.asHomogeneousIdeal = y.asHomogeneousIdeal.comap ψ)
     (hxeq : x = ProjectiveSpectrum.comapFun ψ hψ y)
-    {P : ProjectiveSpectrum 𝒜 → Prop} (f : ∀ q : Subtype P, ModuleFiber (M := A) 𝒜 q.1)
+    {P : ProjectiveSpectrum 𝒜 → Prop} (f : ∀ q : Subtype P, ModuleFiber (M := A) 𝒜 q.val)
     (h₁ : P x) (h₂ : P (ProjectiveSpectrum.comapFun ψ hψ y)) :
     ProjTwistCompare.fibreMap 𝒜 ℬ ψ x y hx (f ⟨x, h₁⟩) =
       Stacks.ProjTwistComparison.fibreMap ψ hψ y (f ⟨_, h₂⟩) := by
@@ -113,12 +113,12 @@ public theorem fibreMap_apply_eq_of_eq (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ �
 map indexed by `AlgebraicGeometry.Proj.map`**, at the two points the two constructions use. -/
 public theorem twistFibreMap_apply_eq (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ ≤ 𝒜₊.map ψ)
     (y : (mapDomain 𝒜 ℬ ψ).toScheme)
-    {P : ProjectiveSpectrum 𝒜 → Prop} (f : ∀ q : Subtype P, ModuleFiber (M := A) 𝒜 q.1)
+    {P : ProjectiveSpectrum 𝒜 → Prop} (f : ∀ q : Subtype P, ModuleFiber (M := A) 𝒜 q.val)
     (h₁ : P (ProjTwistCompare.basePoint 𝒜 ℬ ψ y))
-    (h₂ : P (ProjectiveSpectrum.comapFun ψ hψ y.1)) :
+    (h₂ : P (ProjectiveSpectrum.comapFun ψ hψ y.val)) :
     ProjTwistCompare.twistFibreMap 𝒜 ℬ ψ y (f ⟨_, h₁⟩) =
-      Stacks.ProjTwistComparison.fibreMap ψ hψ y.1 (f ⟨_, h₂⟩) :=
-  fibreMap_apply_eq_of_eq 𝒜 ℬ ψ hψ y.1 (ProjTwistCompare.basePoint 𝒜 ℬ ψ y)
+      Stacks.ProjTwistComparison.fibreMap ψ hψ y.val (f ⟨_, h₂⟩) :=
+  fibreMap_apply_eq_of_eq 𝒜 ℬ ψ hψ y.val (ProjTwistCompare.basePoint 𝒜 ℬ ψ y)
     (ProjTwistCompare.basePoint_asHomogeneousIdeal 𝒜 ℬ ψ y)
     (basePoint_eq_comapFun 𝒜 ℬ ψ hψ y) f h₁ h₂
 
@@ -133,12 +133,12 @@ public theorem twistFamily_eq_sectionFun (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ 
     (U : (AlgebraicGeometry.Proj 𝒜).Opens)
     (a : (twistingSheaf 𝒜 n).val.obj (.op U))
     (V : Opens (ProjectiveSpectrum.top ℬ))
-    (hUV : V.1 ⊆ ProjectiveSpectrum.comap ψ hψ ⁻¹' U.1)
+    (hUV : V.carrier ⊆ ProjectiveSpectrum.comap ψ hψ ⁻¹' U.carrier)
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)))
-    (hz : (z.1 : ProjectiveSpectrum ℬ) ∈ V) :
+    (hz : (z.val : ProjectiveSpectrum ℬ) ∈ V) :
     ProjTwistCompare.twistFamily 𝒜 ℬ ψ n U a z =
-      Stacks.ProjTwistComparison.sectionFun ψ hψ U V hUV a.1 ⟨z.1, hz⟩ :=
-  twistFibreMap_apply_eq 𝒜 ℬ ψ hψ (ProjTwistCompare.liftPt 𝒜 ℬ ψ z) a.1
+      Stacks.ProjTwistComparison.sectionFun ψ hψ U V hUV a.val ⟨z.val, hz⟩ :=
+  twistFibreMap_apply_eq 𝒜 ℬ ψ hψ (ProjTwistCompare.liftPt 𝒜 ℬ ψ z) a.val
     (ProjTwistCompare.liftPt_mem 𝒜 ℬ ψ z) (hUV hz)
 
 end Stacks.AlgebraicGeometry.ProjThetaCompare

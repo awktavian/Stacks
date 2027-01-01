@@ -48,7 +48,7 @@ by `Stacks.Length.length_eq_finsum_finrank_adicGradedPiece`. -/
 theorem sheafMultiplicity_eq_finsum_finrank_adicGradedPiece [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent]
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X)) (ξ : X)
-    (hξ : IsGenericPoint ξ (Subtype.val '' Z.1 : Set X)) :
+    (hξ : IsGenericPoint ξ (Subtype.val '' Z.val : Set X)) :
     sheafMultiplicity F ξ =
       ((∑ᶠ p : ℕ, Module.finrank (ResidueField (X.presheaf.stalk ξ))
         (Stacks.Length.adicGradedPiece (maximalIdeal (X.presheaf.stalk ξ))

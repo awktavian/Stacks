@@ -46,11 +46,11 @@ localization to the residue field of that minimal prime is bijective. -/
 public theorem bijective_residueField_map_under (q : minimalPrimes Aₘ) :
     Function.Bijective
       (@Ideal.ResidueField.map A Aₘ _ _ ((q : Ideal Aₘ).under A)
-        (under_mem_minimalPrimes A M Aₘ q.2).1.1 (q : Ideal Aₘ) q.2.1.1
+        (under_mem_minimalPrimes A M Aₘ q.property).1.1 (q : Ideal Aₘ) q.property.1.1
         (algebraMap A Aₘ) rfl) :=
   @RingHom.SurjectiveOnStalks.residueFieldMap_bijective A Aₘ _ _ (algebraMap A Aₘ)
     (RingHom.surjectiveOnStalks_of_isLocalization M Aₘ) ((q : Ideal Aₘ).under A)
-    (under_mem_minimalPrimes A M Aₘ q.2).1.1 (q : Ideal Aₘ) q.2.1.1 rfl
+    (under_mem_minimalPrimes A M Aₘ q.property).1.1 (q : Ideal Aₘ) q.property.1.1 rfl
 
 /-- The product of the residue fields of the minimal primes of a localization is the product of
 the residue fields of the minimal primes of the base ring disjoint from the localized
@@ -61,7 +61,7 @@ public noncomputable def residueFieldProductRingEquivDisjoint :
       (RingEquiv.ofBijective _ (bijective_residueField_map_under A M Aₘ q)).symm).trans
     (RingEquiv.piCongrLeft
       (fun p : {p : minimalPrimes A // Disjoint (M : Set A) ((p : Ideal A) : Set A)} ↦
-        @Ideal.ResidueField A _ p.1.1 p.1.2.1.1)
+        @Ideal.ResidueField A _ p.val.val p.val.property.1.1)
       (minimalPrimesEquivDisjoint A M Aₘ))
 
 /-- The identification of the two products of residue fields is compatible with the maps from
@@ -74,12 +74,12 @@ public theorem residueFieldProductRingEquivDisjoint_algebraMap (a : A) :
   obtain ⟨q, rfl⟩ := (minimalPrimesEquivDisjoint A M Aₘ).surjective p
   refine (Equiv.piCongrLeft_apply_apply
     (fun p : {p : minimalPrimes A // Disjoint (M : Set A) ((p : Ideal A) : Set A)} ↦
-      @Ideal.ResidueField A _ p.1.1 p.1.2.1.1)
+      @Ideal.ResidueField A _ p.val.val p.val.property.1.1)
     (minimalPrimesEquivDisjoint A M Aₘ) _ q).trans ?_
   refine (RingEquiv.symm_apply_eq (RingEquiv.ofBijective _
     (bijective_residueField_map_under A M Aₘ q))).mpr ?_
   exact (@Ideal.ResidueField.map_algebraMap A Aₘ _ _ (Ideal.under A (q : Ideal Aₘ))
-    (under_mem_minimalPrimes A M Aₘ q.2).1.1 (q : Ideal Aₘ) q.2.1.1
+    (under_mem_minimalPrimes A M Aₘ q.property).1.1 (q : Ideal Aₘ) q.property.1.1
     (algebraMap A Aₘ) rfl a).symm
 
 end Stacks.MinimalPrimeResidueLocalization

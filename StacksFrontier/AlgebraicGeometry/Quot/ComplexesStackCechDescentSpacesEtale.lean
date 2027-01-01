@@ -68,6 +68,15 @@ categories of the components would then not be those of the base's Stacks 0D9T.
 * [Stacks Project, Tag 0D7M](https://stacks.math.columbia.edu/tag/0D7M)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -207,13 +216,14 @@ namespace AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 open Stacks.Cohomology.DerivedPullbackOfToposHom Stacks.CategoryTheory.Hypercovering
 open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationRingedToposHom
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

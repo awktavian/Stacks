@@ -79,7 +79,7 @@ theorem eqToHom_toScheme_ι {X : Scheme.{u}} {U U' : X.Opens} (h : U = U') :
 same as first intersecting it with the subscheme. -/
 theorem preimage_inf_self {X : Scheme.{u}} (T : X.Opens) (V : X.Opens) :
     T.ι ⁻¹ᵁ (V ⊓ T) = T.ι ⁻¹ᵁ V :=
-  TopologicalSpace.Opens.ext (Set.ext fun w ↦ ⟨fun h ↦ h.1, fun h ↦ ⟨h, w.2⟩⟩)
+  TopologicalSpace.Opens.ext (Set.ext fun w ↦ ⟨fun h ↦ h.1, fun h ↦ ⟨h, w.property⟩⟩)
 
 section
 
@@ -108,8 +108,8 @@ variable {S : Scheme.{u}} (V : S.Opens) (x : S)
 /-- **A transition of the system of affine open neighbourhoods is the inclusion of the smaller
 one.** -/
 theorem affineOpenNhdsDiagram_map_comp_ι (W' : AffineOpenNhds S x) (j : Over W') :
-    (affineOpenNhdsDiagram S x).map j.hom ≫ Scheme.Opens.ι (X := S) W'.obj.1 =
-      Scheme.Opens.ι (X := S) j.left.obj.1 := by
+    (affineOpenNhdsDiagram S x).map j.hom ≫ Scheme.Opens.ι (X := S) W'.obj.val =
+      Scheme.Opens.ι (X := S) j.left.obj.val := by
   rw [affineOpenNhdsDiagram_map]
   exact S.homOfLE_ι _
 
@@ -118,8 +118,8 @@ category is the punctured smaller neighbourhood.**  At the identity stage this i
 definitional identity: the transition at `𝟙 W'` is `S.homOfLE (le_refl _)`, not the identity
 morphism. -/
 theorem map_preimage_affineOpenNhds (W' : AffineOpenNhds S x) (j : Over W') :
-    (affineOpenNhdsDiagram S x).map j.hom ⁻¹ᵁ (Scheme.Opens.ι (X := S) W'.obj.1 ⁻¹ᵁ V) =
-      Scheme.Opens.ι (X := S) j.left.obj.1 ⁻¹ᵁ V :=
+    (affineOpenNhdsDiagram S x).map j.hom ⁻¹ᵁ (Scheme.Opens.ι (X := S) W'.obj.val ⁻¹ᵁ V) =
+      Scheme.Opens.ι (X := S) j.left.obj.val ⁻¹ᵁ V :=
   congrArg (· ⁻¹ᵁ V) (affineOpenNhdsDiagram_map_comp_ι x W' j)
 
 end AlgebraicGeometry

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
@@ -13,6 +14,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.FirstVanishing
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.IntegralComplex
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.IntegralComplexIsAResolution
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.VanishingOnCofinalCoverings
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Vanishing of cohomology on a family of objects
@@ -84,25 +86,25 @@ private theorem sheafCohomology_isZero_of_cechCohomology_isZero_of_essentiallySm
       Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
     (hProducts : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+      E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
     (F : Sheaf J AddCommGrpCat.{max v w})
     (hCech : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
       (p : ℕ), 0 < p →
-        letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (i a))) := hProducts E hE
-        IsZero (cechCohomology E.1 F.obj p))
+        letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (i a))) := hProducts E hE
+        IsZero (cechCohomology E.val F.obj p))
     (U : C) (hU : U ∈ B) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H' F p U) := by
   let : J.WEqualsLocallyBijective AddCommGrpCat.{max v w} :=
@@ -121,7 +123,7 @@ private noncomputable def smallModelCover
   exact {
     I₀ := I
     X i := e.inverse.obj i.1
-    f i := i.2.1
+    f i := i.2.val
   }
 
 private lemma smallModelCover_presieve
@@ -182,7 +184,7 @@ theorem cohomology_isZero_of_isZero_on_covering_fiberProducts
       ((Adjunction.whiskerRight Cᵒᵖ AddCommGrpCat.adj).homEquiv (yoneda.obj U) F.obj).injective <|
       yonedaEquiv.injective <| (AddCommGrpCat.isZero_iff_subsingleton.mp (hF U hU)).elim _ _⟩
   · let Cov := fun V : C ↦ { E : { E : PreZeroHypercover.{v} V //
-        E.sieve₀ ∈ K.toGrothendieck V } | V ∈ B ∧ E.1.presieve₀ ∈ K V }
+        E.sieve₀ ∈ K.toGrothendieck V } | V ∈ B ∧ E.val.presieve₀ ∈ K V }
     let (V : C) : HasFiniteProducts (Over V) :=
       letI : HasBinaryProducts (Over V) := Over.ConstructProducts.over_binaryProduct_of_pullback
       hasFiniteProducts_of_has_binary_and_terminal
@@ -196,23 +198,23 @@ theorem cohomology_isZero_of_isZero_on_covering_fiberProducts
       (Nat.succ_pos _)
     · intros
       infer_instance
-    · exact fun E hE ↦ ⟨hE.1, hmem E.1 hE⟩
+    · exact fun E hE ↦ ⟨hE.1, hmem E.val hE⟩
     · rintro V hV R ⟨P, hP, hPR⟩
       refine ⟨⟨smallModelCover P, _, smallModelCover_isCover K P hP, Sieve.le_generate _⟩,
         ⟨hV, smallModelCover_isCover K P hP⟩, ?_⟩
       rw [PreZeroHypercover.sieve₀, Sieve.generate_le_iff,
         Presieve.ofArrows_le_iff]
       rintro ⟨X, g, Y, f, hf, hX, hg⟩
-      show R.arrows g
+      change R.arrows g
       rw [hg]
       simpa [Category.assoc] using R.downward_closed (hPR Y f hf)
         (eqToHom (congrArg (equivSmallModel.{v} C).inverse.obj hX) ≫
           (equivSmallModel.{v} C).unitIso.inv.app Y)
     · intro V E hE q hq
       apply ShortComplex.isZero_homology_of_isZero_X₂
-      show IsZero (∏ᶜ (fun s : Fin (q + 1) → E.1.I₀ ↦
-        F.obj.obj (op ((∏ᶜ (fun a ↦ Over.mk (E.1.f (s a)))).left))))
-      exact isZero_product _ fun s ↦ hF _ ((hmem E.1 hE).2 q s)
+      change IsZero (∏ᶜ (fun s : Fin (q + 1) → E.val.I₀ ↦
+        F.obj.obj (op ((∏ᶜ (fun a ↦ Over.mk (E.val.f (s a)))).left))))
+      exact isZero_product _ fun s ↦ hF _ ((hmem E.val hE).2 q s)
 
 
 end Stacks.CechSite

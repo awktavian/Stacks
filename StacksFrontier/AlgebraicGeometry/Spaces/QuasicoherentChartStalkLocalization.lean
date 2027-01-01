@@ -43,6 +43,8 @@ the sections of `AlgebraicGeometry.Space.restrictToChart` unfolds its sheafifica
 out.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -114,15 +116,15 @@ The length at `x̄` is the length of the stalk of the chart restriction at `u`
 restriction is a quasi-coherent module on the affine scheme of `W` whose sections over `⊤` are
 `F(W)`, so `AlgebraicGeometry.length_stalk_eq_length_localizedModule` applies. -/
 theorem geometricLength_eq_length_localizedModule_chartPrimeAt (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (xbar : GeometricPoint B S hS X.1) (W : SmallEtale B S hS X.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (xbar : GeometricPoint B S hS X.obj) (W : SmallEtale B S hS X.obj)
     (hW : IsAffine (chartScheme W)) (u : chartScheme W)
-    (hu : chartSchemeToPoints B S hS X.1 W u = xbar.image) :
+    (hu : chartSchemeToPoints B S hS X.obj W u = xbar.image) :
     geometricLength B S hS X xbar F =
-      Module.length (Localization.AtPrime (chartPrimeAt B S hS X.2 W u))
-        (LocalizedModule (chartPrimeAt B S hS X.2 W u).primeCompl (F.val.obj (op W))) := by
+      Module.length (Localization.AtPrime (chartPrimeAt B S hS X.property W u))
+        (LocalizedModule (chartPrimeAt B S hS X.property W u).primeCompl (F.val.obj (op W))) := by
   rw [geometricLength_eq_length_stalk_restrictToChart B S hS X F xbar W u hu]
-  let M : (chartScheme W).Modules := restrictToChart B S hS X.2 F W
+  let M : (chartScheme W).Modules := restrictToChart B S hS X.property F W
   have : M.IsQuasicoherent := isQuasicoherent_restrictToChart B S hS X F inferInstance W
   let e : (F.val.obj (op W) : Type u) ≃+
       (Γ(chartRestrictionSheaf B S hS X F W, ⊤) : Type u) :=

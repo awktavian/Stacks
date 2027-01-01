@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparationMorphismProperties
 public import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosedPermanence
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The map on relative self-products induced by a morphism of algebraic spaces
@@ -89,7 +90,7 @@ noncomputable def selfProductMap (g : Y ⟶ Bs) (f : X ⟶ Y) :
       AlgebraicSpaces.fiberProduct B S hS g g :=
   ObjectProperty.homMk
     (pullback.map (f ≫ g).hom (f ≫ g).hom g.hom g.hom
-      f.hom f.hom (𝟙 Bs.1) (by simp) (by simp))
+      f.hom f.hom (𝟙 Bs.obj) (by simp) (by simp))
 
 /-- The map on relative self-products of a universally closed morphism of algebraic spaces is
 universally closed: it is the composition of two base changes of the morphism. -/
@@ -101,9 +102,9 @@ theorem universallyClosed_selfProductMap (g : Y ⟶ Bs) (f : X ⟶ Y)
   let pxy := pullback fg g.hom
   let pyy := pullback g.hom g.hom
   let a : pxx ⟶ pxy :=
-    pullback.map fg fg fg g.hom (𝟙 X.1) f.hom (𝟙 Bs.1) (by simp [fg]) (by simp [fg])
+    pullback.map fg fg fg g.hom (𝟙 X.obj) f.hom (𝟙 Bs.obj) (by simp [fg]) (by simp [fg])
   let b : pxy ⟶ pyy :=
-    pullback.map fg g.hom g.hom g.hom f.hom (𝟙 Y.1) (𝟙 Bs.1) (by simp [fg]) (by simp)
+    pullback.map fg g.hom g.hom g.hom f.hom (𝟙 Y.obj) (𝟙 Bs.obj) (by simp [fg]) (by simp)
   have ha₁ : a ≫ pullback.fst fg g.hom = pullback.fst fg fg := pullback.lift_fst _ _ _
   have ha₂ : a ≫ pullback.snd fg g.hom = pullback.snd fg fg ≫ f.hom := pullback.lift_snd _ _ _
   have hb₁ : b ≫ pullback.fst g.hom g.hom = pullback.fst fg g.hom ≫ f.hom :=
@@ -126,9 +127,9 @@ theorem universallyClosed_selfProductMap (g : Y ⟶ Bs) (f : X ⟶ Y)
     (universallyClosed_of_isPullback B S hS hpXY X.property hpYY Y.property
       f.hom (pullback.fst g.hom g.hom) hf hpbB)
   have hab : a ≫ b = pullback.map (f.hom ≫ g.hom) (f.hom ≫ g.hom) g.hom g.hom
-      f.hom f.hom (𝟙 Bs.1) (by simp) (by simp) := by
+      f.hom f.hom (𝟙 Bs.obj) (by simp) (by simp) := by
     simpa [a, b, fg] using
-      pullback.map_comp (𝟙 X.1) f.hom f.hom (𝟙 Y.1) (𝟙 Bs.1) (𝟙 Bs.1)
+      pullback.map_comp (𝟙 X.obj) f.hom f.hom (𝟙 Y.obj) (𝟙 Bs.obj) (𝟙 Bs.obj)
         (by simp) (by simp) (by simp) (by simp)
   rwa [hab] at hcomp
 

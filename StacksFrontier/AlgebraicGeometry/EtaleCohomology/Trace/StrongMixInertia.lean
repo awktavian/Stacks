@@ -149,23 +149,23 @@ public theorem exists_norm_sq_mul_pow_eq_of_forall_isOpen
     · exact Subgroup.isClosed_of_isOpen _ ((isOpen_congruenceSubgroup 1).preimage (hρ₃c.comp hφ))
   have : CompactSpace J := isCompact_iff_compactSpace.mp hJ.isCompact
   let t' : J →* Multiplicative ℤ_[ℓ] := t.comp (Subgroup.inclusion hJI)
-  have ht' : Continuous t' := htc.comp (continuous_subtype_val.subtype_mk fun x => hJI x.2)
+  have ht' : Continuous t' := htc.comp (continuous_subtypeVal.subtype_mk fun x => hJI x.property)
   have hker₂ : ∀ τ : J, t' τ = 1 → (ρ₂.comp φ) τ = 1 := fun τ h =>
     map_eq_one_of_forall_exists_coprime_pow_mem (ρ := ρ₂.comp φ) (σ := (τ : Gal(L/K)))
-      (hρ₂c.comp hφ) τ.2.1.2 (htker _ h)
+      (hρ₂c.comp hφ) τ.property.1.2 (htker _ h)
   have hker₃ : ∀ τ : J, t' τ = 1 → (ρ₃.comp φ) τ = 1 := fun τ h =>
     map_eq_one_of_forall_exists_coprime_pow_mem (ρ := ρ₃.comp φ) (σ := (τ : Gal(L/K)))
-      (hρ₃c.comp hφ) τ.2.2 (htker _ h)
+      (hρ₃c.comp hφ) τ.property.2 (htker _ h)
   obtain ⟨T, hgen⟩ := Stacks.FundamentalGroup.exists_forall_exists_eq_mul_of_compactSpace t' ht'
   -- the tame relation `ρ(Fr) ρ(T) = ρ(T) ^ q ρ(Fr)`
   have hτ : ∀ U : OpenSubgroup Gal(L/K), ∃ m : ℕ, ℓ.Coprime m ∧
       (Fr * (T : Gal(L/K)) * Fr⁻¹ * ((T : Gal(L/K)) ^ q)⁻¹) ^ m ∈ U := by
     intro U
-    obtain ⟨τ, hτ, hτ1, -⟩ := htFr Fr hFrD hFr ⟨T, hJI T.2⟩
+    obtain ⟨τ, hτ, hτ1, -⟩ := htFr Fr hFrD hFr ⟨T, hJI T.property⟩
     obtain ⟨m, hm, hmU⟩ := htker τ hτ1 U
     exact ⟨m, hm, by rw [← hτ]; exact hmU⟩
   have hrel := map_mul_eq_pow_mul_of_tame (ρ := ρ.comp φ) (hρ.comp hφ) (T := (T : Gal(L/K)))
-    (Fr := Fr) T.2.1.1.2 hτ
+    (Fr := Fr) T.property.1.1.2 hτ
   have hrel' : ρ (φ T) * ρ (φ Fr⁻¹) = ρ (φ Fr⁻¹) * ρ (φ T) ^ q := by
     have h0 : ρ (φ Fr) * ρ (φ T) = ρ (φ T) ^ q * ρ (φ Fr) := hrel
     rw [map_inv, map_inv, eq_inv_mul_iff_mul_eq, ← mul_assoc, h0, mul_assoc, mul_inv_cancel,
@@ -182,7 +182,7 @@ public theorem exists_norm_sq_mul_pow_eq_of_forall_isOpen
     rw [← map_mul, hrel', map_mul, map_pow]
   have hTv : E (ρ (φ T)) v = v := by
     rw [hE, complexEndHom_apply, Matrix.toLin'_apply]
-    exact hvI T (hJI T.2)
+    exact hvI T (hJI T.property)
   have hFv : E (ρ (φ Fr⁻¹)) v = α • v := by
     rw [hE, complexEndHom_apply, Matrix.toLin'_apply]
     exact hα

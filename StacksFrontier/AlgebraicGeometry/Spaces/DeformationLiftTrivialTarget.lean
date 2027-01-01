@@ -54,9 +54,9 @@ theorem isFirstOrderThickening_of_eq_top {Y' : AlgebraicSpaces C S hS} {H : Subf
     (hH : IsThickening C S hS Y' H) (hHtop : H = ⊤) : IsFirstOrderThickening C S hS Y' H := by
   subst hHtop
   refine ⟨hH, fun U => ?_⟩
-  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor Y'.1).ι) :
-      Y' ⟶ (⟨(⊤ : Subfunctor Y'.1).toFunctor, hH.1.1⟩ : AlgebraicSpaces C S hS)) ≫
-        ObjectProperty.homMk (⊤ : Subfunctor Y'.1).ι = 𝟙 Y' :=
+  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor Y'.obj).ι) :
+      Y' ⟶ (⟨(⊤ : Subfunctor Y'.obj).toFunctor, hH.1.1⟩ : AlgebraicSpaces C S hS)) ≫
+        ObjectProperty.homMk (⊤ : Subfunctor Y'.obj).ι = 𝟙 Y' :=
     ObjectProperty.hom_ext _ (IsIso.inv_hom_id _)
   rw [definingIdealAt_eq_bot_of_retraction C S hS Y' ⟨⊤, hH.1⟩ _ hret (op U)]
   exact zero_pow (M₀ := Ideal ((smallEtaleRingedTopos C S hS Y').O.obj.obj (op U))) two_ne_zero
@@ -70,8 +70,8 @@ variable {X' Y' T : AlgebraicSpaces C S hS} {G : Subfunctor X'.obj} {H : Subfunc
 
 /-- **For `Y = Y'` the map `A` is always zero.** -/
 theorem eq_zero_of_eq_top (hHtop : H = ⊤) :
-    letI := Preadditive.homGroup (C := Modules.{u, u} C S hS (IsThickening.space C S hS hG).1
-      (IsThickening.space C S hS hG).2)
+    letI := Preadditive.homGroup (C := Modules.{u, u} C S hS (IsThickening.space C S hS hG).obj
+      (IsThickening.space C S hS hG).property)
       ((modulePullback C S hS a).obj (conormalModule C S hS Y' ⟨H, hH.1⟩))
       (conormalModule C S hS X' ⟨G, hG.1⟩)
     A = 0 := by
@@ -95,7 +95,7 @@ underlying morphism `U' ⟶ Y'`. -/
 @[simp]
 theorem coe_liftSubfunctorEquivOfEqTop (hHtop : H = ⊤) (U' : SpacesEtale C S hS X')
     (s : (liftSubfunctor C S hS hG hH pX' pY' a).obj (op U')) :
-    (liftSubfunctorEquivOfEqTop C S hS hG hH pX' pY' a A hHtop U' s).1 = s.1 :=
+    (liftSubfunctorEquivOfEqTop C S hS hG hH pX' pY' a A hHtop U' s).val = s.val :=
   rfl
 
 variable {hG hH} (hG₁ : IsFirstOrderThickening C S hS X' G)
@@ -120,9 +120,9 @@ theorem coe_liftSheafAddActionOfEqTop_vadd (hHtop : H = ⊤) (U' : SpacesEtale C
     (θ : conormalLiftActionHom C S hS hG hH pY' a U')
     (s : (liftSubfunctor C S hS hG hH pX' pY' a).obj (op U')) :
     letI := liftSheafAddActionOfEqTop C S hS pX' pY' a A hG₁ hHtop U'
-    (θ +ᵥ s).1 = (conormalLiftAction C S hS pX' pY' a A hG₁
+    (θ +ᵥ s).val = (conormalLiftAction C S hS pX' pY' a A hG₁
         (isFirstOrderThickening_of_eq_top C S hS hH hHtop) U' θ
-        (liftSubfunctorEquivOfEqTop C S hS hG hH pX' pY' a A hHtop U' s)).1 :=
+        (liftSubfunctorEquivOfEqTop C S hS hG hH pX' pY' a A hHtop U' s)).val :=
   rfl
 
 /-- **Deformations of maps into a trivial thickening.**  The special case `Y = Y'` of Lemmas
@@ -140,8 +140,8 @@ target `Y ⊂ Y'` is first order because it is trivial. -/
 over B with a'|_U = a|_U}, and SheafHom_{O_X}(a^*Ω_{Y/B}, C_{X/X'}) acts on it (the action of \
 061C), simply transitively"]
 theorem liftSubfunctor_remark_of_eq_top (hHtop : H = ⊤) :
-    (letI := Preadditive.homGroup (C := Modules.{u, u} C S hS (IsThickening.space C S hS hG).1
-       (IsThickening.space C S hS hG).2)
+    (letI := Preadditive.homGroup (C := Modules.{u, u} C S hS (IsThickening.space C S hS hG).obj
+       (IsThickening.space C S hS hG).property)
        ((modulePullback C S hS a).obj (conormalModule C S hS Y' ⟨H, hH.1⟩))
        (conormalModule C S hS X' ⟨G, hG.1⟩)
      ∀ A' : (modulePullback C S hS a).obj (conormalModule C S hS Y' ⟨H, hH.1⟩) ⟶

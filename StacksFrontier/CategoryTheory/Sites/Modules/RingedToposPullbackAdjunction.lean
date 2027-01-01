@@ -58,7 +58,7 @@ namespace AlgebraicGeometry.RingedToposSiteHom
 
 universe w
 
-variable {X Y : RingedTopos.{w, w, w}}
+variable {X Y : RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasWeakSheafify X.J AddCommGrpCat.{w}]

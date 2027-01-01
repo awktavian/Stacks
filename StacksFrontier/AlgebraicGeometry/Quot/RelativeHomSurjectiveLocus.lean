@@ -47,8 +47,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace CategoryTheory.Functor
 
 variable {C : Type*} {D₁ : Type*} {D₂ : Type*} [Category* C] [Category* D₁] [Category* D₂]
@@ -81,7 +79,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The inverse image of an epimorphism along `a'` stays an epimorphism after a further inverse
 image along any `b`: inverse image is a left adjoint. -/
 theorem epi_modulePullback_map_of_comp {W W' X : AlgebraicSpaces B S hS} {a : W ⟶ X}
-    {a' : W' ⟶ X} (b : W ⟶ W') (h : b ≫ a' = a) {M N : Modules.{u, u} B S hS X.1 X.2}
+    {a' : W' ⟶ X} (b : W ⟶ W') (h : b ≫ a' = a) {M N : Modules.{u, u} B S hS X.obj X.property}
     (v : M ⟶ N) (hv : Epi ((modulePullback B S hS a').map v)) :
     Epi ((modulePullback B S hS a).map v) := by
   have := Functor.preservesEpimorphisms_of_adjunction (modulePullbackAdjunction B S hS b)
@@ -94,7 +92,7 @@ theorem epi_modulePullback_map_of_comp {W W' X : AlgebraicSpaces B S hS} {a : W 
 /-- Inverse images along two morphisms which differ by an isomorphism of their sources reflect
 each other's epimorphisms. -/
 theorem epi_modulePullback_map_iff_of_iso {W W' X : AlgebraicSpaces B S hS} {a : W ⟶ X}
-    {a' : W' ⟶ X} (φ : W ≅ W') (h : φ.hom ≫ a' = a) {M N : Modules.{u, u} B S hS X.1 X.2}
+    {a' : W' ⟶ X} (φ : W ≅ W') (h : φ.hom ≫ a' = a) {M N : Modules.{u, u} B S hS X.obj X.property}
     (v : M ⟶ N) :
     Epi ((modulePullback B S hS a).map v) ↔ Epi ((modulePullback B S hS a').map v) :=
   ⟨fun hv => epi_modulePullback_map_of_comp φ.inv (by rw [← h, Iso.inv_hom_id_assoc]) v hv,
@@ -102,7 +100,8 @@ theorem epi_modulePullback_map_iff_of_iso {W W' X : AlgebraicSpaces B S hS} {a :
 
 /-- **Inverse image along an isomorphism reflects surjections.** -/
 theorem epi_of_epi_modulePullback_map_of_isIso (hc : ModulePushforwardCoherence B S hS)
-    {W X : AlgebraicSpaces B S hS} (b : W ⟶ X) [IsIso b] {M N : Modules.{u, u} B S hS X.1 X.2}
+    {W X : AlgebraicSpaces B S hS} (b : W ⟶
+        X) [IsIso b] {M N : Modules.{u, u} B S hS X.obj X.property}
     (v : M ⟶ N) (hv : Epi ((modulePullback B S hS b).map v)) : Epi v := by
   have h₁ : Epi ((modulePullback B S hS (𝟙 X)).map v) :=
     (epi_modulePullback_map_iff_of_iso (asIso b) (Category.comp_id b) v).1 hv
@@ -117,7 +116,8 @@ theorem epi_of_epi_modulePullback_map_of_isIso (hc : ModulePushforwardCoherence 
 reflects surjections.** -/
 theorem epi_of_epi_conjHom_of_isIso (hc : ModulePushforwardCoherence B S hS)
     {C : Type*} [Category* C] {W X : AlgebraicSpaces B S hS} (b : W ⟶ X) [IsIso b]
-    {P₁ : C ⥤ Modules.{u, u} B S hS X.1 X.2} {P₂ : C ⥤ Modules.{u, u} B S hS W.1 W.2}
+    {P₁ : C ⥤ Modules.{u, u} B S hS X.obj X.property}
+    {P₂ : C ⥤ Modules.{u, u} B S hS W.obj W.property}
     (e : P₂ ≅ P₁ ⋙ modulePullback B S hS b) {M N : C} (α : P₁.obj M ⟶ P₁.obj N)
     (h : Epi (Functor.conjHom e α)) : Epi α :=
   epi_of_epi_modulePullback_map_of_isIso hc b α ((Functor.epi_conjHom_iff e α).1 h)
@@ -129,7 +129,7 @@ theorem exists_comp_ι_eq_yoneda_map_iff {T T' : BigFppfOver B S hS}
     (∃ k' : yoneda.obj T' ⟶ U.toFunctor, k' ≫ U.ι = yoneda.map k) ↔ k ∈ U.obj (op T') :=
   ⟨fun ⟨k', hk'⟩ =>
     ((congrArg (fun t => t.app (op T') (𝟙 T')) hk').trans (Category.id_comp k)) ▸
-      (k'.app (op T') (𝟙 T')).2,
+      (k'.app (op T') (𝟙 T')).property,
     fun hk => ⟨yonedaEquiv.symm ⟨k, hk⟩, by ext; rfl⟩⟩
 
 /-- Surjectivity at a test scheme, for the inverse images of `𝒪`-modules, is surjectivity of the
@@ -148,26 +148,26 @@ variable (s : HomSituation B S hS) (hc : ModulePushforwardCoherence B S hS)
 
 /-- The test scheme over the base of a section of `H`: the scheme it is a section over, with the
 image of the section in the base. -/
-abbrev sectionTest {T : BigFppfOver B S hS} (h : H.1.obj (op T)) : s.SchemesOver :=
+abbrev sectionTest {T : BigFppfOver B S hS} (h : H.obj.obj (op T)) : s.SchemesOver :=
   testOf T (p.hom.app (op T) h)
 
 /-- A section of `H` as a point of `H` over the base at its own test scheme. -/
-def sectionPoint {T : BigFppfOver B S hS} (h : H.1.obj (op T)) :
+def sectionPoint {T : BigFppfOver B S hS} (h : H.obj.obj (op T)) :
     spacePointsOverObj p (s.sectionTest p h) :=
   ⟨h, (testPoint_testOf T (p.hom.app (op T) h)).symm⟩
 
 /-- **The homomorphism `F_T ⟶ G_T` a section of the representing space corresponds to.** -/
-def sectionHom {T : BigFppfOver B S hS} (h : H.1.obj (op T)) :
+def sectionHom {T : BigFppfOver B S hS} (h : H.obj.obj (op T)) :
     s.homAt (s.sectionTest p h) :=
   c.hom.app (op (s.sectionTest p h)) (ULift.up (s.sectionPoint p h))
 
 /-- The morphism of test schemes over the base underlying the restriction of a section. -/
-def sectionTestMap {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (h : H.1.obj (op T)) :
-    s.sectionTest p (H.1.map g.op h) ⟶ s.sectionTest p h :=
+def sectionTestMap {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (h : H.obj.obj (op T)) :
+    s.sectionTest p (H.obj.map g.op h) ⟶ s.sectionTest p h :=
   CostructuredArrow.homMk g (by
     refine ObjectProperty.hom_ext _ ?_
     change yoneda.map g ≫ yonedaEquiv.symm (p.hom.app (op T) h) =
-      yonedaEquiv.symm (p.hom.app (op T') (H.1.map g.op h))
+      yonedaEquiv.symm (p.hom.app (op T') (H.obj.map g.op h))
     rw [NatTrans.naturality_apply, yonedaEquiv_symm_map]
     rfl)
 
@@ -183,17 +183,17 @@ private theorem hom_app_map_eq_homMap {Tt Tt' : s.SchemesOver} (g : Tt' ⟶ Tt)
 
 /-- **The homomorphism of a restricted section is the pullback of the homomorphism of the
 section.** -/
-theorem sectionHom_map {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (h : H.1.obj (op T)) :
-    s.sectionHom hc p c (H.1.map g.op h) =
+theorem sectionHom_map {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (h : H.obj.obj (op T)) :
+    s.sectionHom hc p c (H.obj.map g.op h) =
       s.homMap (s.sectionTestMap p g h) (s.sectionHom hc p c h) := by
   exact s.hom_app_map_eq_homMap hc p c (s.sectionTestMap p g h) (ULift.up (s.sectionPoint p h))
 
 /-- **The locus of surjections**: the sections of `H` whose homomorphism `F_T ⟶ G_T` is an
 epimorphism. -/
-def surjLocus : Subfunctor H.1 where
+def surjLocus : Subfunctor H.obj where
   obj T := {h | Epi (s.toModuleHom (s.sectionHom hc p c h))}
   map {T T'} g h hh := by
-    change Epi (s.toModuleHom (s.sectionHom hc p c (H.1.map g.unop.op h)))
+    change Epi (s.toModuleHom (s.sectionHom hc p c (H.obj.map g.unop.op h)))
     rw [s.sectionHom_map hc p c g.unop h, s.toModuleHom_homMap, Functor.epi_conjHom_iff]
     have : Epi (s.toModuleHom (s.sectionHom hc p c h)) := hh
     have := Functor.preservesEpimorphisms_of_adjunction
@@ -202,18 +202,18 @@ def surjLocus : Subfunctor H.1 where
 
 /-- A section of `H` lies in the locus of surjections exactly when its homomorphism
 `F_T ⟶ G_T` is an epimorphism. -/
-theorem mem_surjLocus_iff {T : BigFppfOver B S hS} (h : H.1.obj (op T)) :
+theorem mem_surjLocus_iff {T : BigFppfOver B S hS} (h : H.obj.obj (op T)) :
     h ∈ (s.surjLocus hc p c).obj (op T) ↔ Epi (s.toModuleHom (s.sectionHom hc p c h)) :=
   Iff.rfl
 
 /-- The morphism from the test scheme of a point of `H` over the base to the test scheme it is a
 point at, the identity of the underlying scheme. -/
 def pointTestMap {Tt : s.SchemesOver} (x : spacePointsOverObj p Tt) :
-    s.sectionTest p x.1 ⟶ Tt :=
+    s.sectionTest p x.val ⟶ Tt :=
   CostructuredArrow.homMk (𝟙 Tt.left) (by
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map (𝟙 Tt.left) ≫ Tt.hom.hom = yonedaEquiv.symm (p.hom.app (op Tt.left) x.1)
-    rw [x.2, yonedaEquiv_symm_testPoint, CategoryTheory.Functor.map_id]
+    change yoneda.map (𝟙 Tt.left) ≫ Tt.hom.hom = yonedaEquiv.symm (p.hom.app (op Tt.left) x.val)
+    rw [x.property, yonedaEquiv_symm_testPoint, CategoryTheory.Functor.map_id]
     exact Category.id_comp _)
 
 /-- The homomorphism `F_T ⟶ G_T` a point of `H` over the base at a test scheme `T` corresponds
@@ -224,10 +224,10 @@ def pointHom {Tt : s.SchemesOver} (x : spacePointsOverObj p Tt) : s.homAt Tt :=
 /-- The homomorphism of a section of `H` which is a point at a test scheme `T` is the pullback
 of the homomorphism at `T` along the identification of the two test schemes. -/
 theorem sectionHom_eq_homMap {Tt : s.SchemesOver} (x : spacePointsOverObj p Tt) :
-    s.sectionHom hc p c x.1 = s.homMap (s.pointTestMap p x) (s.pointHom hc p c x) := by
+    s.sectionHom hc p c x.val = s.homMap (s.pointTestMap p x) (s.pointHom hc p c x) := by
   have hpt : (spacePointsOver p ⋙ uliftFunctor.{u + 1, u}).map (s.pointTestMap p x).op
-      (ULift.up.{u + 1} x) = ULift.up.{u + 1} (s.sectionPoint p x.1) :=
-    congrArg ULift.up (Subtype.ext (by exact Functor.map_id_apply H.1 _ x.1))
+      (ULift.up.{u + 1} x) = ULift.up.{u + 1} (s.sectionPoint p x.val) :=
+    congrArg ULift.up (Subtype.ext (by exact Functor.map_id_apply H.obj _ x.val))
   exact (congrArg _ hpt.symm).trans (s.hom_app_map_eq_homMap hc p c _ _)
 
 /-- The identification of the two test schemes of a point is an isomorphism. -/
@@ -235,8 +235,8 @@ instance isIso_pointTestMap {Tt : s.SchemesOver} (x : spacePointsOverObj p Tt) :
     IsIso (s.pointTestMap p x) :=
   ⟨⟨CostructuredArrow.homMk (𝟙 Tt.left) (by
       refine ObjectProperty.hom_ext _ ?_
-      change yoneda.map (𝟙 Tt.left) ≫ yonedaEquiv.symm (p.hom.app (op Tt.left) x.1) = Tt.hom.hom
-      rw [x.2, yonedaEquiv_symm_testPoint, CategoryTheory.Functor.map_id]
+      change yoneda.map (𝟙 Tt.left) ≫ yonedaEquiv.symm (p.hom.app (op Tt.left) x.val) = Tt.hom.hom
+      rw [x.property, yonedaEquiv_symm_testPoint, CategoryTheory.Functor.map_id]
       exact Category.id_comp _),
     CostructuredArrow.hom_ext _ _ (Category.id_comp _),
     CostructuredArrow.hom_ext _ _ (Category.id_comp _)⟩⟩
@@ -249,7 +249,7 @@ instance isIso_baseChangeMap {U T : s.SchemesOver} (g : U ⟶ T) [IsIso g] :
 
 /-- **The homomorphism of a point in the locus of surjections is surjective.** -/
 theorem epi_pointHom_of_mem {Tt : s.SchemesOver} (x : spacePointsOverObj p Tt)
-    (hx : x.1 ∈ (s.surjLocus hc p c).obj (op Tt.left)) :
+    (hx : x.val ∈ (s.surjLocus hc p c).obj (op Tt.left)) :
     Epi (s.toModuleHom (s.pointHom hc p c x)) := by
   have hx' : Epi (s.toModuleHom (s.homMap (s.pointTestMap p x) (s.pointHom hc p c x))) := by
     rw [← s.sectionHom_eq_homMap hc p c x]
@@ -261,7 +261,7 @@ theorem epi_pointHom_of_mem {Tt : s.SchemesOver} (x : spacePointsOverObj p Tt)
 /-- **A point whose homomorphism is surjective lies in the locus of surjections.** -/
 theorem mem_surjLocus_of_epi {Tt : s.SchemesOver} (x : spacePointsOverObj p Tt)
     (hx : Epi (s.toModuleHom (s.pointHom hc p c x))) :
-    x.1 ∈ (s.surjLocus hc p c).obj (op Tt.left) := by
+    x.val ∈ (s.surjLocus hc p c).obj (op Tt.left) := by
   rw [mem_surjLocus_iff, s.sectionHom_eq_homMap hc p c x, s.toModuleHom_homMap,
     Functor.epi_conjHom_iff]
   have := Functor.preservesEpimorphisms_of_adjunction
@@ -323,17 +323,17 @@ theorem isSurjectiveAt_mapSituationTest_iff {Tt Tt' : s.SchemesOver}
     (s.mapSituationAt Tt v).u).symm
 
 /-- The situation of Stacks 083F at a section of `H`. -/
-abbrev sectionMapSituation {T : BigFppfOver B S hS} (h : H.1.obj (op T)) :
+abbrev sectionMapSituation {T : BigFppfOver B S hS} (h : H.obj.obj (op T)) :
     ModuleMapSituation.{u, u} B S hS :=
   s.mapSituationAt (s.sectionTest p h) (s.toModuleHom (s.sectionHom hc p c h))
 
 /-- **Surjectivity of the homomorphism of a restricted section is surjectivity of the base change
 of the homomorphism of the section**, in the sense of Stacks 083F. -/
-theorem isSurjectiveAt_sectionMapTest_iff {T T' : BigFppfOver B S hS} (h : H.1.obj (op T))
+theorem isSurjectiveAt_sectionMapTest_iff {T T' : BigFppfOver B S hS} (h : H.obj.obj (op T))
     (k : T' ⟶ T) :
     (s.sectionMapSituation hc p c h).IsSurjectiveAt (modulePullbackSystem B S hS)
         (s.mapSituationTest (s.toModuleHom (s.sectionHom hc p c h)) (s.sectionTestMap p k h)) ↔
-      H.1.map k.op h ∈ (s.surjLocus hc p c).obj (op T') := by
+      H.obj.map k.op h ∈ (s.surjLocus hc p c).obj (op T') := by
   rw [s.isSurjectiveAt_mapSituationTest_iff, mem_surjLocus_iff, s.sectionHom_map hc p c k h,
     s.toModuleHom_homMap, Functor.epi_conjHom_iff]
 
@@ -344,7 +344,7 @@ theorem isOpenSubspace_preimage_surjLocus (hf : IsLocallyOfFinitePresentation B 
     (hproper : HasProperSupport B S hS s.X.property s.base.property s.f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf)
       ((SheafOfModules.toSheaf _).obj s.G))
-    (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ H.1) :
+    (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ H.obj) :
     IsOpenSubspace B S hS ((s.surjLocus hc p c).preimage g) := by
   set h := yonedaEquiv g with hh
   let M := s.sectionMapSituation hc p c h
@@ -364,8 +364,8 @@ theorem isOpenSubspace_preimage_surjLocus (hf : IsLocallyOfFinitePresentation B 
   obtain ⟨U, hU, hiff⟩ := M.exists_isOpenSubspace_isSurjectiveAt_iff hMf hMG hMproper
   have hEq : (s.surjLocus hc p c).preimage g = U := by
     refine Subfunctor.ext (funext fun T' => Set.ext fun k => ?_)
-    show g.app T' k ∈ (s.surjLocus hc p c).obj T' ↔ k ∈ U.obj T'
-    have hgk : g.app T' k = H.1.map k.op h := by
+    change g.app T' k ∈ (s.surjLocus hc p c).obj T' ↔ k ∈ U.obj T'
+    have hgk : g.app T' k = H.obj.map k.op h := by
       rw [hh, map_yonedaEquiv']
       rfl
     rw [hgk, ← s.isSurjectiveAt_sectionMapTest_iff hc p c h k,
@@ -387,7 +387,7 @@ theorem isOpenSubspace_surjLocus (hf : IsLocallyOfFinitePresentation B S hS s.f.
     isOpenImmersion_of_isOpenSubspace_range_preimage B S hS _ fun T g => by
       rw [Subfunctor.range_ι]
       exact s.isOpenSubspace_preimage_surjLocus hc p c hf hG hproper T g
-  exact ⟨isAlgebraicSpace_of_relativelyRepresentable B S hS _ hι.1 H.2, hι⟩
+  exact ⟨isAlgebraicSpace_of_relativelyRepresentable B S hS _ hι.1 H.property, hι⟩
 
 end HomSituation
 

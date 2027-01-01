@@ -44,6 +44,13 @@ This file assembles that statement from
 * [Stacks Project, Tag 08WA](https://stacks.math.columbia.edu/tag/08WA)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.Space.modelModulesEquiv_functor_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -54,7 +61,6 @@ namespace AlgebraicGeometry.Space.ProperFlatLift
 
 open Deformation.Artin
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- One standard-model line, scoped to this file: the base declarations
 -- `Deformation.Artin.derivedCohomology` and `Deformation.Artin.boundaryMap` are stated in the
 -- model `HasDerivedCategory.standard`.
@@ -76,7 +82,7 @@ theorem exists_isPerfect_derivedCohomology_iso_cotangentExt [IsNoetherianRing A]
     (hTop : B.Contains (⊤_ Scheme.{u}))
     (hf : IsLocallyOfFiniteType B S hS (chartStructureMap x hx).hom)
     (hfqs : IsQuasiSeparated B S hS (chartStructureMap x hx).hom)
-    (hY : IsNoetherian B S hS hTop (schemeSpace (algebraOver A B S hS toS hA)).1)
+    (hY : IsNoetherian B S hS hTop (schemeSpace (algebraOver A B S hS toS hA)).obj)
     (hqc : ∀ M : ModuleCat.{u} A,
       ((affineBaseTilde A B S hS toS hA).obj M).IsQuasicoherentOnSite)
     (hexact : ∀ {Sq : ShortComplex (ModuleCat.{u} A)}, Sq.ShortExact →

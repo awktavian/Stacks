@@ -218,7 +218,7 @@ def derivedFibreRestrictIso [Module.Flat R A] (K : DerivedCategory (ModuleCat.{u
       ((IsScalarTower.algebraMap_eq R A (A ⊗[R] p.asIdeal.ResidueField)).symm.trans
         (IsScalarTower.algebraMap_eq R p.asIdeal.ResidueField
           (A ⊗[R] p.asIdeal.ResidueField)))
-      Tg.functor Th.functor Tg.comparison Th.comparison).2.1
+      Tg.functor Th.functor Tg.comparison Th.comparison).2.val
   haveI : IsIso cmp :=
     RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent.{u, u, u, u, u,
         u + 1, u + 1, u + 1, u + 1} (R := R) (A := A) (R' := p.asIdeal.ResidueField)

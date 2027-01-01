@@ -90,12 +90,12 @@ geometric point of the strict henselization is `v`. -/
 theorem geometricPointToStrictHenselization_comp_strictHenselizationCone_π_app_elements
     (V : (geometricPointFiber B S hS s).Elements) :
     geometricPointToStrictHenselization B S hS s ≫
-        (strictHenselizationCone B S hS s).π.app V = V.2.1 := by
+        (strictHenselizationCone B S hS s).π.app V = V.val.val := by
   obtain ⟨a, ⟨m⟩⟩ := etaleNeighborhoodAffineIndex_weaklyInitial B S hS s V
   rw [← (strictHenselizationCone B S hS s).w m]
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
     (geometricPointToStrictHenselization_comp_strictHenselizationCone_π_app B S hS s a)).trans
-      (congrArg Subtype.val m.2))
+      (congrArg Subtype.val m.map_val))
 
 /-- **The legs of the limit cone of the strict henselization are the canonical morphisms into
 the étale neighbourhoods**: the leg at an étale neighbourhood `(V, v)` of `s` inside the big
@@ -105,11 +105,11 @@ theorem strictHenselizationCone_π_app_eq_neighborhoodLift_elements
     (V : (geometricPointFiber B S hS s).Elements) :
     (strictHenselizationCone B S hS s).π.app V =
       strictHenselizationNeighborhoodLift B S hS s
-        ((geometricPointNeighborhoodInclusion B S hS s).obj V).1
-        ((geometricPointNeighborhoodInclusion B S hS s).obj V).2 :=
+        ((geometricPointNeighborhoodInclusion B S hS s).obj V).obj
+        ((geometricPointNeighborhoodInclusion B S hS s).obj V).val :=
   strictHenselizationNeighborhoodLift_eq B S hS s
-    ((geometricPointNeighborhoodInclusion B S hS s).obj V).1
-    ((geometricPointNeighborhoodInclusion B S hS s).obj V).2
+    ((geometricPointNeighborhoodInclusion B S hS s).obj V).obj
+    ((geometricPointNeighborhoodInclusion B S hS s).obj V).val
     ((strictHenselizationCone B S hS s).π.app V)
     (strictHenselizationCone_π_comp_hom_eq B S hS s V)
     (geometricPointToStrictHenselization_comp_strictHenselizationCone_π_app_elements B S hS s V)
@@ -179,12 +179,12 @@ abbrev etaleNeighborhoodDirectedDiagram :
 /-- The étale neighbourhood of the directed system at an index. -/
 abbrev etaleNeighborhoodDirectedObj (a : (affineEtaleNeighborhoodDirectedIndex B S hS s)ᵒᵖ) :
     S.Etale :=
-  ((affineEtaleNeighborhoodDirectedSystem B S hS s).obj a).1
+  ((affineEtaleNeighborhoodDirectedSystem B S hS s).obj a).obj
 
 /-- The chosen lift of `s` to the étale neighbourhood of the directed system at an index. -/
 abbrev etaleNeighborhoodDirectedPoint (a : (affineEtaleNeighborhoodDirectedIndex B S hS s)ᵒᵖ) :
     (Scheme.pointSmallEtale s.hom).fiber.obj (etaleNeighborhoodDirectedObj B S hS s a) :=
-  ((affineEtaleNeighborhoodDirectedSystem B S hS s).obj a).2
+  ((affineEtaleNeighborhoodDirectedSystem B S hS s).obj a).val
 
 /-- Each scheme of the directed system of affine étale neighbourhoods is affine. -/
 instance (a : (affineEtaleNeighborhoodDirectedIndex B S hS s)ᵒᵖ) :
@@ -214,7 +214,7 @@ neighbourhoods. -/
 theorem etaleNeighborhoodDirectedDiagram_map
     {a b : (affineEtaleNeighborhoodDirectedIndex B S hS s)ᵒᵖ} (m : a ⟶ b) :
     (etaleNeighborhoodDirectedDiagram B S hS s).map m =
-      ((affineEtaleNeighborhoodDirectedSystem B S hS s).map m).1.left :=
+      ((affineEtaleNeighborhoodDirectedSystem B S hS s).map m).hom.left :=
   rfl
 
 /-- **The strict henselization as a cone on the directed system of affine étale
@@ -227,8 +227,8 @@ def strictHenselizationAffineDirectedCone : Cone (etaleNeighborhoodDirectedDiagr
       naturality := fun a b m => by
         have h := strictHenselizationNeighborhoodLift_comp_left B S hS s
           (etaleNeighborhoodDirectedObj B S hS s a) (etaleNeighborhoodDirectedPoint B S hS s a)
-          ((affineEtaleNeighborhoodDirectedSystem B S hS s).map m).1
-        rw [((affineEtaleNeighborhoodDirectedSystem B S hS s).map m).2] at h
+          ((affineEtaleNeighborhoodDirectedSystem B S hS s).map m).hom
+        rw [((affineEtaleNeighborhoodDirectedSystem B S hS s).map m).map_val] at h
         exact (Category.id_comp _).trans h.symm }
 
 /-- The vertex of `strictHenselizationAffineDirectedCone` is the strict henselization. -/
@@ -255,7 +255,7 @@ def strictHenselizationDirectedConeIsLimit :
     ((Functor.Initial.isLimitWhiskerEquiv (etaleNeighborhoodDirectedAffineInclusion B S hS s)
       (strictHenselizationAffineCone B S hS s)).symm
         (strictHenselizationAffineConeIsLimit B S hS s))
-    (Cones.ext (Iso.refl (strictHenselization B S hS s)) fun _ =>
+    (Cone.ext (Iso.refl (strictHenselization B S hS s)) fun _ =>
       Eq.trans (strictHenselizationCone_π_app_eq_neighborhoodLift_elements B S hS s _)
         (Category.id_comp _).symm :
       Cone.whisker (etaleNeighborhoodDirectedAffineInclusion B S hS s)

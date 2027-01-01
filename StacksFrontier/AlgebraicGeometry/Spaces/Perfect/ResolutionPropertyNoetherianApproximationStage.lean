@@ -47,13 +47,16 @@ from a finite locally free module with image `π_{i,*}ℐ_i`.
 * [Stacks Project, Tag 07V7](https://stacks.math.columbia.edu/tag/07V7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules.ImageSubsheaf
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -97,7 +100,7 @@ private theorem imageSubmodule_map_ι_eq_pushforwardSubmodule {X Y : AlgebraicSp
         ((smallBaseChangeModulePushforward.{u, u} B S hS π hπ).map I.ι) =
       pushforwardSubmodule B S hS π hπ _ I := by
   have hle := imageSubmodule_le ((smallBaseChangeModulePushforward.{u, u} B S hS π hπ).map I.ι)
-    (P := pushforwardSubmodule B S hS π hπ _ I) fun X m => m.2
+    (P := pushforwardSubmodule B S hS π hπ _ I) fun X m => m.property
   refine SheafOfModules.Submodule.ext ?_
   ext X x
   exact ⟨fun hx => hle X hx, fun hx => apply_mem_imageSubmodule
@@ -165,8 +168,8 @@ private theorem restrictPullbackHom_comp_unitIso_hom_eq
     (hπ₀ : yoneda.relativelyRepresentable π₀.hom) (hπ₁ : yoneda.relativelyRepresentable π₁.hom)
     (hπ₂ : yoneda.relativelyRepresentable π₂.hom)
     (hk' : g₂' ≫ g₁' = k')
-    {E₀ : Modules.{u, u} B S hS X₀.1 X₀.2}
-    {EL : Modules.{u, u} B S hS X₂.1 X₂.2} (ε : (modulePullback B S hS k).obj E₀ ≅ EL)
+    {E₀ : Modules.{u, u} B S hS X₀.obj X₀.property}
+    {EL : Modules.{u, u} B S hS X₂.obj X₂.property} (ε : (modulePullback B S hS k).obj E₀ ≅ EL)
     (fL : EL ⟶ (smallBaseChangeModulePushforward.{u, u} B S hS π₂ hπ₂).obj
       (SheafOfModules.unit (structureRingSheaf B S hS Y₂)))
     (ψ : (modulePullback B S hS g₁).obj E₀ ⟶ (modulePullback B S hS g₁).obj
@@ -204,10 +207,10 @@ private theorem modulePullback_map_comp_unitIso_hom_eq
     (hπ₀ : yoneda.relativelyRepresentable π₀.hom) (hπ₁ : yoneda.relativelyRepresentable π₁.hom)
     (hπ₂ : yoneda.relativelyRepresentable π₂.hom)
     (hk' : g₂' ≫ g₁' = k')
-    {E₀ : Modules.{u, u} B S hS X₀.1 X₀.2}
+    {E₀ : Modules.{u, u} B S hS X₀.obj X₀.property}
     (f₀ : E₀ ⟶ (smallBaseChangeModulePushforward.{u, u} B S hS π₀ hπ₀).obj
       (SheafOfModules.unit (structureRingSheaf B S hS Y₀)))
-    {EL : Modules.{u, u} B S hS X₂.1 X₂.2} (ε : (modulePullback B S hS k).obj E₀ ≅ EL)
+    {EL : Modules.{u, u} B S hS X₂.obj X₂.property} (ε : (modulePullback B S hS k).obj E₀ ≅ EL)
     (fL : EL ⟶ (smallBaseChangeModulePushforward.{u, u} B S hS π₂ hπ₂).obj
       (SheafOfModules.unit (structureRingSheaf B S hS Y₂)))
     (hf : (modulePullback B S hS k).map f₀ ≫
@@ -236,7 +239,7 @@ private theorem modulePullback_map_mul_comp_cokernelπ_eq_zero_iff
     {X Y X' Y' : AlgebraicSpaces B S hS} {π : Y ⟶ X} {g : X' ⟶ X} {π' : Y' ⟶ X'}
     {g' : Y' ⟶ Y} (sq : IsPullback g' π' π g)
     (hπa : IsAffineHom B S hS π.hom) (hπ : yoneda.relativelyRepresentable π.hom)
-    (hπ' : yoneda.relativelyRepresentable π'.hom) {E : Modules.{u, u} B S hS X.1 X.2}
+    (hπ' : yoneda.relativelyRepresentable π'.hom) {E : Modules.{u, u} B S hS X.obj X.property}
     (f : E ⟶ chartBaseChangeStructureModule B S hS π hπ) :
     (modulePullback B S hS g).map (pushforwardUnitTensorMulHom f ≫ cokernel.π f) = 0 ↔
       pushforwardUnitTensorMulHom ((modulePullback B S hS g).map f ≫
@@ -251,7 +254,8 @@ private theorem modulePullback_map_mul_comp_cokernelπ_eq_zero_iff
 `ℰ ⊗ π_*𝒪 ⟶ π_*𝒪 ⟶ coker f` vanishes. -/
 private theorem pushforwardUnitTensorMulHom_comp_cokernelπ_eq_zero_of_eq
     {X Y : AlgebraicSpaces B S hS} {π : Y ⟶ X} {hπ : yoneda.relativelyRepresentable π.hom}
-    {E : Modules.{u, u} B S hS X.1 X.2} (f : E ⟶ chartBaseChangeStructureModule B S hS π hπ)
+    {E : Modules.{u, u} B S hS X.obj X.property} (f : E ⟶
+        chartBaseChangeStructureModule B S hS π hπ)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
     (h : pushforwardSubmodule B S hS π hπ _ I =
       Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule f) :
@@ -263,7 +267,8 @@ private theorem pushforwardUnitTensorMulHom_comp_cokernelπ_eq_zero_of_eq
 /-- Transport of the vanishing of `ℰ ⊗ π_*𝒪 ⟶ π_*𝒪 ⟶ coker f` along an equality of maps. -/
 private theorem pushforwardUnitTensorMulHom_comp_cokernelπ_eq_zero_of_eq_of_eq
     {X Y : AlgebraicSpaces B S hS} {π : Y ⟶ X} {hπ : yoneda.relativelyRepresentable π.hom}
-    {E : Modules.{u, u} B S hS X.1 X.2} {f f' : E ⟶ chartBaseChangeStructureModule B S hS π hπ}
+    {E : Modules.{u, u} B S hS X.obj X.property}
+    {f f' : E ⟶ chartBaseChangeStructureModule B S hS π hπ}
     (h : f = f') (h' : pushforwardUnitTensorMulHom f' ≫ cokernel.π f' = 0) :
     pushforwardUnitTensorMulHom f ≫ cokernel.π f = 0 :=
   h ▸ h'
@@ -285,7 +290,8 @@ private theorem exists_isPullback_stage {X₀ X₁ XL Y₀ YL : AlgebraicSpaces 
       IsFinite B S hS π₁.hom ∧ IsFinitePresentation B S hS π₁.hom ∧ IsPullback g' π₁ π₀ g ∧
         IsPullback g₁ πL π₁ a ∧ g₁ ≫ g' = gL := by
   let Y₁ : AlgebraicSpaces B S hS :=
-    ⟨pullback π₀.hom g.hom, isAlgebraicSpace_pullback B S hS π₀.hom g.hom Y₀.2 X₁.2 X₀.2⟩
+    ⟨pullback π₀.hom g.hom,
+        isAlgebraicSpace_pullback B S hS π₀.hom g.hom Y₀.property X₁.property X₀.property⟩
   have sq₀ : IsPullback (pullback.fst π₀.hom g.hom) (pullback.snd π₀.hom g.hom) π₀.hom g.hom :=
     IsPullback.of_hasPullback _ _
   have sq : IsPullback (ObjectProperty.homMk (pullback.fst π₀.hom g.hom) : Y₁ ⟶ Y₀)
@@ -300,7 +306,8 @@ private theorem exists_isPullback_stage {X₀ X₁ XL Y₀ YL : AlgebraicSpaces 
   exact ⟨Y₁, ObjectProperty.homMk (pullback.snd π₀.hom g.hom),
     ObjectProperty.homMk (pullback.fst π₀.hom g.hom), g₁,
     isFinite_of_isPullback B S hS sq₀ hfin,
-    isFinitePresentation_pullback_snd B S hS π₀.hom g.hom Y₀.2 X₀.2 X₁.2 hfp, sq,
+    isFinitePresentation_pullback_snd B S hS π₀.hom g.hom Y₀.property X₀.property
+        X₁.property hfp, sq,
     IsPullback.of_right (by rwa [hg₁, hb]) (ObjectProperty.hom_ext _ (pullback.lift_snd _ _ _))
       sq, hg₁⟩
 
@@ -368,7 +375,7 @@ private theorem exists_stage_closedSubspace_of_stage
       (hπj'fin : IsFinite B S hS πj'.hom), IsFinitePresentation B S hS πj'.hom ∧
       IsPullback gj' πL πj' (ObjectProperty.homMk (limit.π D j') :
         (⟨limit D, hDlim⟩ : AlgebraicSpaces B S hS) ⟶ ⟨D.obj j', hD j'⟩) ∧
-      ∃ Zj' : ClosedSubspaces B S hS Yj'.1, IsFinitePresentation B S hS Zj'.1.ι ∧
+      ∃ Zj' : ClosedSubspaces B S hS Yj'.obj, IsFinitePresentation B S hS Zj'.val.ι ∧
         IL = definingIdealSheaf B S hS YL (preimageSubspace B S hS gj' Zj') ∧
         ∃ (Ej' : Modules.{u, u} B S hS (D.obj j') (hD j'))
           (_ : SheafOfModules.IsFiniteLocallyFreeOnSite Ej')
@@ -527,14 +534,14 @@ that stage and Stacks 0GUU along the projection `X ⟶ X_i` then finish the proo
 (`hasResolutionProperty_of_exists_epi_idealDirectImage_of_isFinitePresentation`). -/
 theorem exists_noetherianApproximation_stage_of_isFinitePresentation
     {X : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ}
-    {hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.1}
-    {hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X.1}
+    {hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.obj}
+    {hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X.obj}
     (sit : ResolutionPropertyDescentSituation B (⊤_ Scheme.{u}) hZ hZ X hqc hqs)
     (hfp : IsFinitePresentation B (⊤_ Scheme.{u}) hZ sit.π)
-    (h : ∃ (E : Modules.{u, u} B (⊤_ Scheme.{u}) hZ X.1 X.2)
+    (h : ∃ (E : Modules.{u, u} B (⊤_ Scheme.{u}) hZ X.obj X.property)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ sit.idealDirectImage B (⊤_ Scheme.{u}) hZ hZ), Epi p) :
-    ∃ (A : NoetherianApproximation B (⊤_ Scheme.{u}) hZ hZ X.1),
+    ∃ (A : NoetherianApproximation B (⊤_ Scheme.{u}) hZ hZ X.obj),
       letI := A.preorder; letI := A.nonempty; letI := A.isDirected
       ∃ (_ : SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) hZ A.diagram) (i : (A.I)ᵒᵖ)
       (sit' : ResolutionPropertyDescentSituation B (⊤_ Scheme.{u}) hZ hZ
@@ -548,9 +555,9 @@ theorem exists_noetherianApproximation_stage_of_isFinitePresentation
         (relativelyRepresentable_hom_of_isFinite B (⊤_ Scheme.{u}) hZ sit'.πHom sit'.isFinite_π) _
           sit'.I = Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule f := by
   obtain ⟨E, hE, p, hp⟩ := h
-  have hsurj := (presheafSurjective_iff_isSurjective_yoneda B _ hZ X.1 X.2 sit.V sit.φ).2
+  have hsurj := (presheafSurjective_iff_isSurjective_yoneda B _ hZ X.obj X.property sit.V sit.φ).2
     sit.isSurjective_φ
-  obtain ⟨A, hconv⟩ := hasConventionalNoetherianApproximation_of_etaleAtlas X.2 hqc hqs sit.V
+  obtain ⟨A, hconv⟩ := hasConventionalNoetherianApproximation_of_etaleAtlas X.property hqc hqs sit.V
     sit.φ hsurj sit.isEtale_φ
   let := A.preorder
   let := A.nonempty
@@ -565,7 +572,7 @@ theorem exists_noetherianApproximation_stage_of_isFinitePresentation
     fun i => (A.isNoetherian i).2.1
   have hDlim := isAlgebraicSpace_limit_of_siteContainsBaseChangeLimits B _ hZ A.diagram hconv hD
     hAff hQc
-  let e₀ : X.1 ≅ limit A.diagram := A.isLimit.conePointUniqueUpToIso (limit.isLimit A.diagram)
+  let e₀ : X.obj ≅ limit A.diagram := A.isLimit.conePointUniqueUpToIso (limit.isLimit A.diagram)
   let e : X ≅ (⟨limit A.diagram, hDlim⟩ : AlgebraicSpaces B _ hZ) := ObjectProperty.isoMk _ e₀
   have hqcL : IsQuasiCompactSpace B _ hZ (limit A.diagram) :=
     IsQuasiCompactSpace.of_iso B _ hZ hqc e₀
@@ -578,7 +585,7 @@ theorem exists_noetherianApproximation_stage_of_isFinitePresentation
   -- Stacks 07SK and 084Z: `π` is the base change of a finite morphism of finite presentation
   obtain ⟨i₀, T₀, hT₀alg, hT₀fin, hT₀fp, ⟨eT⟩⟩ :=
     exists_isFinite_model_of_siteContainsBaseChangeLimits B _ hZ hZ A.diagram hD hAff hQc hQs hconv
-      hDlim (Over.mk sitL.π) sit.Y.2 sitL.isFinite_π hfpL
+      hDlim (Over.mk sitL.π) sit.Y.property sitL.isFinite_π hfpL
   -- Stacks 0D2X: `ℰ` is the inverse image of a finite locally free module on a stage
   obtain ⟨i₁, E₁', hE₁', ⟨εE'⟩⟩ :=
     exists_isFiniteLocallyFreeOnSite_stage_of_siteContainsBaseChangeLimits B _ hZ A.diagram hconv
@@ -646,7 +653,7 @@ theorem exists_noetherianApproximation_stage_of_isFinitePresentation
       sit.isFiniteTypeQuasicoherent_I.1 fup hfup πk hπkfin hπkfp gk sqk hEk εk
   -- the situation of Stacks 0GUY at a later stage `i'`
   have hIL : idealZeroLocus B _ hZ sitL.Y sitL.I = Set.range (pointsMap B _ hZ
-      (Zj.1.preimage gj.hom).toFunctor (Zj.1.preimage gj.hom).ι) :=
+      (Zj.val.preimage gj.hom).toFunctor (Zj.val.preimage gj.hom).ι) :=
     (congrArg (idealZeroLocus B _ hZ sit.Y) hIZ).trans
       (range_pointsMap_ι_eq_idealZeroLocus B _ hZ sit.Y (preimageSubspace B _ hZ gj Zj)).symm
   obtain ⟨i', hji', sit', g', -, -, sq', -, -, hI'⟩ :=

@@ -97,20 +97,20 @@ are `AlgebraicGeometry.Space.nonempty_restrictToChartScheme_chartBaseChange` and
 quasi-coherence they require is
 `AlgebraicGeometry.Space.isQuasicoherent_restrictToChartScheme`. -/
 theorem isLocallyProjective_restrictToChartScheme_of_isSurjective_of_isQuasicoherentOnSite
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite)
-    (U : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS U.1.hom)
-    (hU : Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS X.1 X.2 M U))
-    (V : SmallEtale B S hS X.1) :
-    Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS X.1 X.2 M V) := by
-  have : (restrictToChartScheme B S hS X.1 X.2 M U).IsQuasicoherent :=
+    (U : SmallEtale B S hS X.obj) (hsurj : IsSurjective B S hS U.obj.hom)
+    (hU : Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS X.obj X.property M U))
+    (V : SmallEtale B S hS X.obj) :
+    Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS X.obj X.property M V) := by
+  have : (restrictToChartScheme B S hS X.obj X.property M U).IsQuasicoherent :=
     isQuasicoherent_restrictToChartScheme B S hS X M hM U
   obtain ⟨W, a, b, hsurja, hetalea⟩ :=
-    exists_chart_over_of_isSurjective B S hS X.1 X.2 U hsurj V
+    exists_chart_over_of_isSurjective B S hS X.obj X.property U hsurj V
   obtain ⟨eb⟩ := nonempty_restrictToChartScheme_chartBaseChange B S hS X M hM b
   obtain ⟨ea⟩ := nonempty_restrictToChartScheme_chartBaseChange B S hS X M hM a
   have hWproj : Scheme.Modules.IsLocallyProjective
-      (restrictToChartScheme B S hS X.1 X.2 M W) :=
+      (restrictToChartScheme B S hS X.obj X.property M W) :=
     Scheme.Modules.isLocallyProjective_of_iso eb
       (pullback_isLocallyProjective (chartSchemeMap b) _ hU)
   exact isLocallyProjective_of_pullback_fpqc _
@@ -131,26 +131,28 @@ Stacks 060M, and Stacks 060Q propagates that to every chart of `X`; quasi-cohere
 which the latter step needs, is Stacks 03GA. -/
 @[stacks 060S]
 theorem isLocallyProjective_restrictToChartScheme_modulePullback_of_isQuasicoherentOnSite
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (hG : G.IsQuasicoherentOnSite)
-    (hproj : ∀ V : SmallEtale B S hS Y.1,
-      Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS Y.1 Y.2 G V))
-    (U : SmallEtale B S hS X.1) :
+    (hproj : ∀ V : SmallEtale B S hS Y.obj,
+      Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS Y.obj Y.property G V))
+    (U : SmallEtale B S hS X.obj) :
     Scheme.Modules.IsLocallyProjective
-      (restrictToChartScheme B S hS X.1 X.2 ((modulePullback B S hS f).obj G) U) := by
-  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.1 Y.2
+      (restrictToChartScheme B S hS X.obj X.property ((modulePullback B S hS f).obj G) U) := by
+  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.obj Y.property
   obtain ⟨U₀, p, ψ, hsq, hpSurj, hpEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V.1.left V.1.hom
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 V.1.left V.1.hom).2 hV)
+    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V.obj.left
+      V.obj.hom
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS Y.obj Y.property V.obj.left
+          V.obj.hom).2 hV)
       V.property
-  set U₀c : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk p, hpEtale⟩ with hU₀c
-  have hU₀surj : IsSurjective B S hS U₀c.1.hom :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U₀ p).1 hpSurj
-  have : (restrictToChartScheme B S hS Y.1 Y.2 G V).IsQuasicoherent :=
+  set U₀c : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk p, hpEtale⟩ with hU₀c
+  have hU₀surj : IsSurjective B S hS U₀c.obj.hom :=
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U₀ p).1 hpSurj
+  have : (restrictToChartScheme B S hS Y.obj Y.property G V).IsQuasicoherent :=
     isQuasicoherent_restrictToChartScheme B S hS Y G hG V
   obtain ⟨e⟩ := nonempty_restrictToChartScheme_modulePullback_square B S hS f G hG U₀c V ψ hsq
   have hU₀proj : Scheme.Modules.IsLocallyProjective
-      (restrictToChartScheme B S hS X.1 X.2 ((modulePullback B S hS f).obj G) U₀c) :=
+      (restrictToChartScheme B S hS X.obj X.property ((modulePullback B S hS f).obj G) U₀c) :=
     Scheme.Modules.isLocallyProjective_of_iso e.symm
       (pullback_isLocallyProjective ((BigFppfOver.toScheme B S hS).map ψ) _ (hproj V))
   exact isLocallyProjective_restrictToChartScheme_of_isSurjective_of_isQuasicoherentOnSite

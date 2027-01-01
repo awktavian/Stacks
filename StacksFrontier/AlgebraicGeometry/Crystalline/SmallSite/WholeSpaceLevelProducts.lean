@@ -30,8 +30,8 @@ whose thickened and ambient schemes are affine (the open `U ⊆ X` of `A` is arb
 the same thing as a morphism of divided power thickenings of `Γ(X, ⊤)/Γ(S, ⊤)` between the rings of
 global sections, in the opposite direction: this is
 `Crystalline.GlobalCrystallineSituation.homOfAffineSections` of
-`StacksFrontier/AlgebraicGeometry/Crystalline/BigSite/AffineSections.lean`, read through the counit of
-the equivalence `𝒞ᵒᵖ ≌ Cris(Γ(X, ⊤)/Γ(S, ⊤))`.  The object of `CRIS(Γ(X, ⊤)/Γ(S, ⊤))` attached
+`StacksFrontier/AlgebraicGeometry/Crystalline/BigSite/AffineSections.lean`, read through the counit
+of the equivalence `𝒞ᵒᵖ ≌ Cris(Γ(X, ⊤)/Γ(S, ⊤))`.  The object of `CRIS(Γ(X, ⊤)/Γ(S, ⊤))` attached
 to `A` lies in the *big* category, since `Γ(X, ⊤) → Γ(U, ⊤)` is not bijective.
 
 **Algebra.**  The finite level `D(n)/(p)^{N + e}` is the coproduct of `n + 1` copies of
@@ -79,6 +79,13 @@ levels, `p^k` being zero on the level itself.
 * [Stacks Project, Tag 07HP](https://stacks.math.columbia.edu/tag/07HP)
 * [Stacks Project, Tag 07JK](https://stacks.math.columbia.edu/tag/07JK)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 
@@ -200,7 +207,7 @@ def fiberSnd : B.fiberSubring →+* s.C :=
 /-- The two projections of the fibre product agree in `B/J`. -/
 theorem mk_fiberFst (x : B.fiberSubring) :
     Ideal.Quotient.mk B.ring.ideal (B.fiberFst x) = B.toQuotient (B.fiberSnd x) :=
-  x.2
+  x.property
 
 /-- The second projection `B ×_{B/J} C → C` is surjective, `B → B/J` being so. -/
 theorem fiberSnd_surjective : Function.Surjective B.fiberSnd := fun c => by

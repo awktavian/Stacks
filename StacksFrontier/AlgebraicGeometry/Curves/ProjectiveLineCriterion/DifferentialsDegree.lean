@@ -101,7 +101,8 @@ invertible**: it is finite locally free of rank one (Tag 02G1), and a module of 
 invertible (Tag 0B8M). -/
 instance isInvertible_relativeDifferentials {X S : Scheme.{u}} (f : X ⟶ S)
     [SmoothOfRelativeDimension 1 f] :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (Scheme.Hom.relativeDifferentials f) :=
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      (Scheme.Hom.relativeDifferentials f) :=
   have := Scheme.Hom.isFiniteLocallyFreeOfRank_one_relativeDifferentials f
   Stacks.Chow.GenuineChern.isInvertible_of_isFiniteLocallyFreeOfRank_one _
 
@@ -157,7 +158,7 @@ theorem invertibleCurveDegree_relativeDifferentials_baseChange (k k' : Type u) [
     invertibleCurveDegree k' f' hdim' (Scheme.Hom.relativeDifferentials f') =
       invertibleCurveDegree k f hdim (Scheme.Hom.relativeDifferentials f) := by
   have := Scheme.Hom.isIso_relativeDifferentialsMap_of_isPullback g' f' f _ h
-  have : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       ((Scheme.Modules.pullback g').obj (Scheme.Hom.relativeDifferentials f)) :=
     Stacks.RingedSpace.modulePullback_isInvertible_algebraicGeometry g'.toLRSHom.toShHom _
       inferInstance
@@ -237,9 +238,9 @@ theorem exists_invertible_degree_neg_two_and_two (k : Type u) [Field k] {X : Sch
     [Algebra k K]
     (e : Over.mk (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K)))) ≅
       Over.mk (projectiveSpaceOver 1 (Spec (.of K)) ↘ Spec (.of K))) :
-    (∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+    (∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
       invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (k := k) (f := f)).le L = -2) ∧
-    (∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+    (∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
       invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (k := k) (f := f)).le L =
         2) := by
   have := smoothOfRelativeDimension_one_of_isCurve k f

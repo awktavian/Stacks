@@ -40,11 +40,27 @@ the length of the window in which `E` has cohomology.
 * [Stacks Project, Tag 08FA](https://stacks.math.columbia.edu/tag/08FA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
+attribute [local instance]
+  AlgebraicGeometry.Space.instIsClosedUnderExtensionsQuasicoherentSheavesSchemeUniverse
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_schemeUniverse'
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderCokernels
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderExtensions
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderKernels
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -56,20 +72,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Coherent modules on an algebraic space form a weak Serre subcategory (Stacks 0754): they
 contain `0` and are closed under isomorphisms, kernels, cokernels and extensions (Stacks 07UC). -/
-instance isCoherent_isWeakSerreClass_smallEtale (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
+theorem isCoherent_isWeakSerreClass_smallEtale (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hF : IsAlgebraicSpace B S hS F) : (isCoherent.{u, u} B S hS F hF).IsWeakSerreClass where
+
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isWeakSerreClass_smallEtale
 
 attribute [local instance] enoughInjectives_modules_ringUniverse
 
 /-- `Hⁿ(Rf_*(𝓕[0])) ≅ Rⁿf_*𝓕` for a morphism of algebraic spaces and an `𝒪_X`-module `𝓕`. -/
 def derivedModulePushforwardSingleHomologyIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
     (DerivedCategory.homologyFunctor _ (n : ℤ)).obj ((derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj F)) ≅
       ((modulePushforward B S hS f).rightDerived n).obj F :=
   (Stacks.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived (modulePushforward B S hS f)
     (derivedModulePushforward B S hS f) (derivedModulePushforwardUnit B S hS f)
-    (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) n).app F
+    (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) n).app F
 
 /-- **The case of a module.**  Let `f : X ⟶ Y` be locally of finite type with `Y` Noetherian and
 let `𝓕` be a coherent `𝒪_X`-module with support proper over `Y`.  Then `Rf_*(𝓕[0])` lies in
@@ -77,10 +95,11 @@ let `𝓕` be a coherent `𝒪_X`-module with support proper over `Y`.  Then `Rf
 theorem derivedCategoryBBounded_derivedModulePushforward_single_coherent
     (hZ : B.Contains (⊤_ Scheme.{u}))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : IsNoetherian B S hS hZ Y.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
-    (hsupp : HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F)) :
-    DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.1 Y.2)
+    (hY : IsNoetherian B S hS hZ Y.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
+    (hsupp : HasProperSupport B S hS X.property Y.property f.hom hf
+        ((SheafOfModules.toSheaf _).obj F)) :
+    DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj ((DerivedCategory.singleFunctor _ 0).obj F)) := by
   set K := (derivedModulePushforward B S hS f).obj ((DerivedCategory.singleFunctor _ 0).obj F)
   have hGE : K.IsGE 0 := isGE_rightDerived_modulePushforward_obj_singleFunctor B S hS f _
@@ -92,7 +111,7 @@ theorem derivedCategoryBBounded_derivedModulePushforward_single_coherent
       (isFiniteTypeOnSite_of_isCoherentOnSite B S hS X F)
       hF.toIsCoherentOnSite.isFiniteType).out 1 3).1 hsupp
   have hfin : IsFinite B S hS (closedSubspaceInclusion B S hS X Z).hom :=
-    isFinite_of_isClosedImmersion B S hS _ Z.2.2
+    isFinite_of_isClosedImmersion B S hS _ Z.property.2
   have hp : IsProper B S hS (closedSubspaceInclusion B S hS X Z ≫ f).hom := hZp
   obtain ⟨N, hN⟩ := exists_isZero_homology_derivedModulePushforward B S hS
     (closedSubspaceInclusion B S hS X Z ≫ f) hp.2.1.2
@@ -120,9 +139,9 @@ theorem derivedCategoryBBounded_derivedModulePushforward_single_coherent
   · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ m by omega)
     exact hbig n (by omega)
   · rcases lt_or_ge m 0 with hm | hm
-    · exact IsCoherent.of_isZero B S hS Y.1 Y.2 (hneg m hm)
+    · exact IsCoherent.of_isZero B S hS Y.obj Y.property (hneg m hm)
     · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hm
-      exact (isCoherent.{u, u} B S hS Y.1 Y.2).prop_of_iso
+      exact (isCoherent.{u, u} B S hS Y.obj Y.property).prop_of_iso
         (derivedModulePushforwardSingleHomologyIso B S hS f F n).symm
         (isCoherent_rightDerived_modulePushforward_of_properSupport B S hS f hf hY.2.2 F hF
           hsupp n)
@@ -133,17 +152,17 @@ such that the support of `Hⁱ(E)` is proper over `Y` for all `i`.  Then `Rf_*E`
 `D^b_Coh(𝒪_Y)`. -/
 theorem derivedCategoryBBounded_derivedModulePushforward (hZ : B.Contains (⊤_ Scheme.{u}))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : IsNoetherian B S hS hZ Y.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2) E)
-    (hsupp : ∀ i : ℤ, HasProperSupport B S hS X.2 Y.2 f.hom hf
+    (hY : IsNoetherian B S hS hZ Y.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.obj X.property) E)
+    (hsupp : ∀ i : ℤ, HasProperSupport B S hS X.property Y.property f.hom hf
       ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E))) :
-    DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.1 Y.2)
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E))) :
+    DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj E) := by
   let P := (DerivedCategoryB.derivedCategoryBBounded
-    (isCoherent.{u, u} B S hS Y.1 Y.2)).inverseImage (derivedModulePushforward B S hS f)
-  have hB := WeakSerre.isWeakSerre_of_isWeakSerreClass (isCoherent.{u, u} B S hS Y.1 Y.2)
+    (isCoherent.{u, u} B S hS Y.obj Y.property)).inverseImage (derivedModulePushforward B S hS f)
+  have hB := WeakSerre.isWeakSerre_of_isWeakSerreClass (isCoherent.{u, u} B S hS Y.obj Y.property)
   have := DerivedCategoryB.derivedCategoryBBounded_isClosedUnderIsomorphisms _ hB
   have := DerivedCategoryB.derivedCategoryBBounded_isTriangulated _ hB
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hcoh⟩ := hE

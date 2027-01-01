@@ -275,10 +275,10 @@ power ring, its map from the base, and its map to `C` after the surjection from 
 algebra — so they agree. -/
 lemma completedEnvelopeThickening_thickening_eq :
     (completedEnvelopeThickening s g hg).thickening
-      = (completedPolynomialEnvelopeThickening s g hg).1 := by
+      = (completedPolynomialEnvelopeThickening s g hg).val := by
   classical
-  have hspecY := (completedPolynomialEnvelopeThickening s g hg).2
-  generalize hYd : (completedPolynomialEnvelopeThickening s g hg).1 = Y at hspecY ⊢
+  have hspecY := (completedPolynomialEnvelopeThickening s g hg).property
+  generalize hYd : (completedPolynomialEnvelopeThickening s g hg).val = Y at hspecY ⊢
   clear hYd
   dsimp only at hspecY
   obtain ⟨hp', hr', hb', hq'⟩ := hspecY

@@ -131,8 +131,8 @@ theorem exists_nhds_germ_mem_Jid_pow (U : Opens X) (a : X.presheaf.obj (op U)) (
     have h2 : ∀ z ∈ t.attach, X.presheaf.germ W x hxW
         (bW z * fpow (restrictFamily X f W) (exps z)) = cf z * (z : X.presheaf.stalk x) := by
       intro z _
-      rw [map_mul, germ_fpow, hbW, TopCat.Presheaf.germ_res_apply, hb z z.2,
-        ← hexpeq z z.2]
+      rw [map_mul, germ_fpow, hbW, TopCat.Presheaf.germ_res_apply, hb z z.property,
+        ← hexpeq z z.property]
     rw [h1 x hxW, Finset.sum_congr rfl h2, ← hcf, Finset.sum_attach t (fun z => cf z * z)]
     simp
   obtain ⟨V, hxV, hVW, hdV⟩ := exists_nhds_eq_zero_of_germ_eq_zero W d x hxW hgermd
@@ -144,7 +144,7 @@ theorem exists_nhds_germ_mem_Jid_pow (U : Opens X) (a : X.presheaf.obj (op U)) (
   rw [key, Jid_pow_eq_span]
   refine Submodule.sum_mem _ fun z _ => ?_
   rw [map_mul, germ_fpow]
-  exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨exps z, hexpdeg z z.2, rfl⟩)
+  exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨exps z, hexpdeg z z.property, rfl⟩)
 
 /-- The simultaneous version of `exists_nhds_germ_mem_Jid_pow` for a finite family of sections and
 exponents. -/

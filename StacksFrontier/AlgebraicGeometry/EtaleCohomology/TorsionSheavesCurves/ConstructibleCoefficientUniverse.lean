@@ -35,6 +35,11 @@ is constructible on every big étale site.
   the universe lift of a sheaf at `AddCommGrpCat.{u + 1}` constructible on every big étale site.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -130,6 +135,7 @@ theorem small_of_isConstructibleEtaleAbelianSheaf
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (hF : IsConstructibleEtaleAbelianSheaf.{u, v} B X hX F) (V : X.Etale) :
     Small.{u + 1} (F.obj.obj (op V)) := by
+  have := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, v} B
   choose s hs using hF
   let ι := Σ U : X.affineOpens, Fin (s U).n
   let T : ι → Scheme.{u} := fun a ↦ ((s a.1).piece a.2).obj
@@ -170,6 +176,7 @@ theorem exists_etaleUlift_iso_isConstructibleOnEveryBigSite
     (hF : IsConstructibleEtaleAbelianSheaf.{u, v} B X hX F) :
     ∃ G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1},
       Nonempty ((etaleUlift.{v} X).obj G ≅ F) ∧ IsConstructibleOnEveryBigSite G := by
+  have := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, v} B
   obtain ⟨G, ⟨e⟩⟩ := Stacks.Cohomology.CoefficientLift.exists_sheafCompose_iso_of_small.{u + 1, v}
     X.smallEtaleTopology F
     (fun U ↦ small_of_isConstructibleEtaleAbelianSheaf B hX F hF U.unop)

@@ -370,7 +370,7 @@ theorem span_X_zero_inf_span_X_two :
   · obtain ⟨hp0, hp2⟩ := Ideal.mem_inf.1 hp
     rw [Ideal.mem_span_singleton] at hp0 hp2 ⊢
     obtain ⟨q, rfl⟩ := hp0
-    have hX2 : Prime (X 2 : MvPolynomial (Fin 3) k) := MvPolynomial.X_prime
+    have hX2 : Prime (X 2 : MvPolynomial (Fin 3) k) := MvPolynomial.prime_X
     rcases hX2.dvd_or_dvd hp2 with h | h
     · exfalso
       obtain ⟨r, hr⟩ := h

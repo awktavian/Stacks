@@ -171,7 +171,7 @@ theorem finite_setOf_coheight_eq_one_closedFibre :
     intro p hp
     refine ⟨isIrreducible_singleton.closure, fun Z hZ hpZ => ?_⟩
     have hsub := subset_closure_of_isIrreducible hdim f hf hp
-      (hZ.image Subtype.val continuous_subtype_val.continuousOn)
+      (hZ.image Subtype.val continuous_subtypeVal.continuousOn)
       (Subtype.coe_image_subset _ _) ⟨p, hpZ (subset_closure rfl), rfl⟩
     intro q hq
     have hq' : (q : X) ∈ closure {(p : X)} := hsub ⟨q, hq, rfl⟩
@@ -198,7 +198,7 @@ theorem not_isClosed_singleton_of_coheight_eq_one {y : X} (hy1 : coheight y = 1)
     intro q hqp hp
     have hirr := (irreducibleComponent_mem_irreducibleComponents q).1
     have hsub := subset_closure_of_isIrreducible hdim f hf hy1
-      (hirr.image Subtype.val continuous_subtype_val.continuousOn)
+      (hirr.image Subtype.val continuous_subtypeVal.continuousOn)
       (Subtype.coe_image_subset _ _) ⟨p, hp, rfl⟩
     have hq : (q : X) ∈ closure {y} := hsub ⟨q, mem_irreducibleComponent, rfl⟩
     rw [hcl.closure_eq, Set.mem_singleton_iff] at hq

@@ -51,7 +51,7 @@ variable (s : RelativeProjSituation.{u, u})
 
 /-- **The restrictions `f^*𝒜` of the graded algebra of Situation 0849 to the scheme points of the
 algebraic space**, as the datum of Stacks 084A. -/
-def gradedAlgebraPoints : GradedAlgebraPoints s.site s.base s.containsBase s.space.1 where
+def gradedAlgebraPoints : GradedAlgebraPoints s.site s.base s.containsBase s.space.obj where
   algebra T f := zariskiReading T (etalePointAlgebra s.algebra T f)
 
 variable {s}
@@ -59,7 +59,8 @@ variable {s}
 /-- The comparison of the restricted algebras along a morphism of test objects, as a unital
 homomorphism. -/
 def pointComparisonUnital {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ s.space.1) (f' : yoneda.obj T' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f') :
+    (f : yoneda.obj T ⟶ s.space.obj) (f' : yoneda.obj T' ⟶ s.space.obj) (hf : yoneda.map τ ≫
+        f = f') :
     SheafOfModules.GradedAlgebra.UnitalHom
       (baseAlgebra ((BigFppfOver.toScheme s.site s.base s.containsBase).map τ)
         (s.gradedAlgebraPoints.algebra T f))
@@ -70,14 +71,15 @@ def pointComparisonUnital {T T' : BigFppfOver s.site s.base s.containsBase} (τ 
 
 /-- The comparison `pointComparisonUnital` is an isomorphism in every degree. -/
 instance isIso_pointComparisonUnital_app {T T' : BigFppfOver s.site s.base s.containsBase}
-    (τ : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.1) (f' : yoneda.obj T' ⟶ s.space.1)
+    (τ : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.obj) (f' : yoneda.obj T' ⟶ s.space.obj)
     (hf : yoneda.map τ ≫ f = f') (n : ℤ) : IsIso ((pointComparisonUnital τ f f' hf).app n) :=
   isIso_pointComparison_app s.algebra s.isQuasicoherent τ f f' hf n
 
 /-- **The restriction map of the restriction datum** `(f ∘ τ)^*𝒜 ⟶ τ^*(f^*𝒜)`: the inverse of the
 comparison `pointComparisonUnital`. -/
 def pointRestrict {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ s.space.1) (f' : yoneda.obj T' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f') :
+    (f : yoneda.obj T ⟶ s.space.obj) (f' : yoneda.obj T' ⟶ s.space.obj) (hf : yoneda.map τ ≫
+        f = f') :
     SheafOfModules.GradedAlgebra.UnitalHom (s.gradedAlgebraPoints.algebra T' f')
       (baseAlgebra ((BigFppfOver.toScheme s.site s.base s.containsBase).map τ)
         (s.gradedAlgebraPoints.algebra T f)) :=
@@ -85,8 +87,9 @@ def pointRestrict {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶
 
 /-- **The cocycle law of the comparisons**, degreewise. -/
 theorem pointComparisonUnital_comp_app {T T' T'' : BigFppfOver s.site s.base s.containsBase}
-    (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ s.space.1)
-    (f' : yoneda.obj T' ⟶ s.space.1) (f'' : yoneda.obj T'' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f')
+    (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ s.space.obj)
+    (f' : yoneda.obj T' ⟶ s.space.obj) (f'' : yoneda.obj T'' ⟶
+        s.space.obj) (hf : yoneda.map τ ≫ f = f')
     (hf' : yoneda.map τ' ≫ f' = f'') (hf'' : yoneda.map (τ' ≫ τ) ≫ f = f'') (n : ℤ) :
     (pointComparisonUnital (τ' ≫ τ) f f'' hf'').app n =
       (Scheme.Modules.pullbackComp ((BigFppfOver.toScheme s.site s.base s.containsBase).map τ')
@@ -110,8 +113,9 @@ private theorem cancel_aux {X Y Z : Scheme.{u}} (g : X ⟶ Y) (g' : Y ⟶ Z) {M 
 
 /-- **The cocycle law of the restriction maps.** -/
 theorem pointRestrict_comp {T T' T'' : BigFppfOver s.site s.base s.containsBase}
-    (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ s.space.1)
-    (f' : yoneda.obj T' ⟶ s.space.1) (f'' : yoneda.obj T'' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f')
+    (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ s.space.obj)
+    (f' : yoneda.obj T' ⟶ s.space.obj) (f'' : yoneda.obj T'' ⟶
+        s.space.obj) (hf : yoneda.map τ ≫ f = f')
     (hf' : yoneda.map τ' ≫ f' = f'') (hf'' : yoneda.map (τ' ≫ τ) ≫ f = f'') :
     pointRestrict (τ' ≫ τ) f f'' hf'' =
       (pointRestrict τ' f' f'' hf').comp
@@ -176,7 +180,7 @@ private theorem idem_aux {X : Scheme.{u}} (g : X ⟶ X) (hg : g = 𝟙 X) (hgg :
 
 /-- **The comparison along the identity is the canonical identification**, degreewise. -/
 theorem pointComparisonUnital_id_app (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ) :
     (pointComparisonUnital (𝟙 T) f f (by simp)).app n =
       (Scheme.Modules.pullbackCongr
           ((BigFppfOver.toScheme s.site s.base s.containsBase).map_id T)).hom.app _ ≫
@@ -195,7 +199,7 @@ private theorem inv_comp_aux {X : Scheme.{u}} {M N P : X.Modules} (d : N ⟶ M) 
 
 /-- **The identity law of the restriction maps.** -/
 theorem pointRestrict_id (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     (pointRestrict (𝟙 T) f f (by simp)).comp
         ((baseAlgebraCongrHom (s.gradedAlgebraPoints.algebra T f)
             ((BigFppfOver.toScheme s.site s.base s.containsBase).map_id T)).comp

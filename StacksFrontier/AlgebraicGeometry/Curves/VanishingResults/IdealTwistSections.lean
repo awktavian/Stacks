@@ -52,7 +52,7 @@ universe u
 namespace AlgebraicGeometry.CohenMacaulayCurveSituation
 
 variable (S : CohenMacaulayCurveSituation.{u}) [IsIntegral S.X] (L : S.X.Modules)
-  [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+  [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
   (Z : S.X.IdealSheafData)
 
 /-- **[Stacks, Tag 0E3B], the vanishing.** If `deg(ℒ) > 2g - 2 + deg(Z)` then

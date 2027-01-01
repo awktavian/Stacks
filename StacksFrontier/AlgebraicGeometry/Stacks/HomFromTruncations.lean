@@ -76,18 +76,18 @@ the canonical map from `z` to the pullback of `x` along `g`, lying over `k`, car
 `s`. -/
 def SpanMatches (p : 𝒳 ⥤ 𝒞) [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) (g : Over U)
     (s : pullbackFiber p x g.hom ⟶ pullbackFiber p y g.hom) {V : 𝒞} (k : V ⟶ g.left)
-    {z : 𝒳} (α : z ⟶ x.1) (β : z ⟶ y.1) : Prop :=
-  ∃ θ : z ⟶ (pullbackFiber p x g.hom).1, p.IsHomLift k θ ∧
-    θ ≫ IsPreFibered.pullbackMap x.2 g.hom = α ∧
-    θ ≫ Fiber.fiberInclusion.map s ≫ IsPreFibered.pullbackMap y.2 g.hom = β
+    {z : 𝒳} (α : z ⟶ x.val) (β : z ⟶ y.val) : Prop :=
+  ∃ θ : z ⟶ (pullbackFiber p x g.hom).val, p.IsHomLift k θ ∧
+    θ ≫ IsPreFibered.pullbackMap x.property g.hom = α ∧
+    θ ≫ Fiber.fiberInclusion.map s ≫ IsPreFibered.pullbackMap y.property g.hom = β
 
 /-- **Existence of the section matching a span**, when the base map `k` is an isomorphism. -/
 lemma exists_section_of_span [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) (g : Over U) {V : 𝒞}
-    (k : V ⟶ g.left) [IsIso k] {z : 𝒳} (α : z ⟶ x.1) (β : z ⟶ y.1)
+    (k : V ⟶ g.left) [IsIso k] {z : 𝒳} (α : z ⟶ x.val) (β : z ⟶ y.val)
     [p.IsHomLift (k ≫ g.hom) α] [p.IsHomLift (k ≫ g.hom) β] :
     ∃ s : pullbackFiber p x g.hom ⟶ pullbackFiber p y g.hom, SpanMatches p x y g s k α β := by
-  let θx := hp.fill (f := g.hom) (g := k) rfl (IsPreFibered.pullbackMap x.2 g.hom) α
-  let θy := hp.fill (f := g.hom) (g := k) rfl (IsPreFibered.pullbackMap y.2 g.hom) β
+  let θx := hp.fill (f := g.hom) (g := k) rfl (IsPreFibered.pullbackMap x.property g.hom) α
+  let θy := hp.fill (f := g.hom) (g := k) rfl (IsPreFibered.pullbackMap y.property g.hom) β
   have hθx : p.IsHomLift k θx := hp.fill_isHomLift _ _ _
   have hθy : p.IsHomLift k θy := hp.fill_isHomLift _ _ _
   have : IsIso θx := hp.isIso_of_isHomLift_isIso k θx
@@ -95,37 +95,37 @@ lemma exists_section_of_span [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) (g : Ove
     have : p.IsHomLift (CategoryTheory.inv k ≫ k) (CategoryTheory.inv θx ≫ θy) := inferInstance
     rwa [IsIso.inv_hom_id] at this
   refine ⟨Fiber.homMk p g.left (CategoryTheory.inv θx ≫ θy), θx, hθx, hp.fill_fac _ _ _, ?_⟩
-  change θx ≫ (CategoryTheory.inv θx ≫ θy) ≫ IsPreFibered.pullbackMap y.2 g.hom = β
+  change θx ≫ (CategoryTheory.inv θx ≫ θy) ≫ IsPreFibered.pullbackMap y.property g.hom = β
   rw [Category.assoc, IsIso.hom_inv_id_assoc]
   exact hp.fill_fac _ _ _
 
 /-- **Uniqueness of the section matching a span**, when the base map `k` is an isomorphism. -/
 lemma section_eq_of_span [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) (g : Over U) {V : 𝒞}
-    (k : V ⟶ g.left) [IsIso k] {z : 𝒳} (α : z ⟶ x.1) (β : z ⟶ y.1)
+    (k : V ⟶ g.left) [IsIso k] {z : 𝒳} (α : z ⟶ x.val) (β : z ⟶ y.val)
     {s s' : pullbackFiber p x g.hom ⟶ pullbackFiber p y g.hom}
     (hs : SpanMatches p x y g s k α β) (hs' : SpanMatches p x y g s' k α β) : s = s' := by
   obtain ⟨θ, hθ, hθα, hθβ⟩ := hs
   obtain ⟨θ', hθ', hθα', hθβ'⟩ := hs'
   obtain rfl : θ = θ' :=
-    hp.hom_ext (f := g.hom) k (IsPreFibered.pullbackMap x.2 g.hom) (hθα.trans hθα'.symm)
+    hp.hom_ext (f := g.hom) k (IsPreFibered.pullbackMap x.property g.hom) (hθα.trans hθα'.symm)
   have : IsIso θ := hp.isIso_of_isHomLift_isIso k θ
   apply Fiber.hom_ext
-  change s.1 = s'.1
-  have := s.2
-  have := s'.2
-  refine hp.hom_ext (f := g.hom) (𝟙 g.left) (IsPreFibered.pullbackMap y.2 g.hom) ?_
+  change s.val = s'.val
+  have := s.property
+  have := s'.property
+  refine hp.hom_ext (f := g.hom) (𝟙 g.left) (IsPreFibered.pullbackMap y.property g.hom) ?_
   rw [← cancel_epi θ]
   exact hθβ.trans hθβ'.symm
 
 /-- A section matching two spans with the same left leg has the same right legs. -/
 lemma eq_of_spanMatches [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) (g : Over U) {V : 𝒞}
-    (k : V ⟶ g.left) {z : 𝒳} (α : z ⟶ x.1) {β β' : z ⟶ y.1}
+    (k : V ⟶ g.left) {z : 𝒳} (α : z ⟶ x.val) {β β' : z ⟶ y.val}
     {s : pullbackFiber p x g.hom ⟶ pullbackFiber p y g.hom}
     (hs : SpanMatches p x y g s k α β) (hs' : SpanMatches p x y g s k α β') : β = β' := by
   obtain ⟨θ, hθ, hθα, hθβ⟩ := hs
   obtain ⟨θ', hθ', hθα', hθβ'⟩ := hs'
   have hθθ : θ = θ' :=
-    hp.hom_ext (f := g.hom) k (IsPreFibered.pullbackMap x.2 g.hom) (hθα.trans hθα'.symm)
+    hp.hom_ext (f := g.hom) k (IsPreFibered.pullbackMap x.property g.hom) (hθα.trans hθα'.symm)
   rw [← hθβ, ← hθβ', hθθ]
 
 /-- **Restriction of sections is precomposition of spans.** If `s` matches `x ← z₂ → y` and
@@ -134,7 +134,7 @@ lemma eq_of_spanMatches [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) (g : Over U) 
 lemma spanMatches_morRestrict [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) {g₁ g₂ : Over U}
     (h : g₁ ⟶ g₂) {V₁ V₂ : 𝒞} (k₁ : V₁ ⟶ g₁.left) (k₂ : V₂ ⟶ g₂.left) (e : V₁ ⟶ V₂)
     (he : e ≫ k₂ = k₁ ≫ h.left) {z₁ z₂ : 𝒳} (c : z₁ ⟶ z₂) [p.IsHomLift e c]
-    {α₂ : z₂ ⟶ x.1} {β₂ : z₂ ⟶ y.1}
+    {α₂ : z₂ ⟶ x.val} {β₂ : z₂ ⟶ y.val}
     {s : pullbackFiber p x g₂.hom ⟶ pullbackFiber p y g₂.hom}
     (hs : SpanMatches p x y g₂ s k₂ α₂ β₂) :
     SpanMatches p x y g₁ (morRestrict p x y h s) k₁ (c ≫ α₂) (c ≫ β₂) := by
@@ -146,22 +146,23 @@ lemma spanMatches_morRestrict [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) {g₁ g
         infer_instance
       infer_instance
     rwa [← Category.assoc, he, Category.assoc, Over.w h] at this
-  let θ₁ := hp.fill (f := g₁.hom) (g := k₁) rfl (IsPreFibered.pullbackMap x.2 g₁.hom) (c ≫ α₂)
+  let θ₁ :=
+    hp.fill (f := g₁.hom) (g := k₁) rfl (IsPreFibered.pullbackMap x.property g₁.hom) (c ≫ α₂)
   have hθ₁ : p.IsHomLift k₁ θ₁ := hp.fill_isHomLift _ _ _
-  have hθα₁ : θ₁ ≫ IsPreFibered.pullbackMap x.2 g₁.hom = c ≫ α₂ := hp.fill_fac _ _ _
+  have hθα₁ : θ₁ ≫ IsPreFibered.pullbackMap x.property g₁.hom = c ≫ α₂ := hp.fill_fac _ _ _
   have key : θ₁ ≫ pullbackFiberMap p x h = c ≫ θ₂ := by
     have h₁ : p.IsHomLift (k₁ ≫ h.left) (θ₁ ≫ pullbackFiberMap p x h) := inferInstance
     have h₂ : p.IsHomLift (k₁ ≫ h.left) (c ≫ θ₂) := by
       rw [← he]
       infer_instance
-    refine hp.hom_ext (f := g₂.hom) (k₁ ≫ h.left) (IsPreFibered.pullbackMap x.2 g₂.hom) ?_
+    refine hp.hom_ext (f := g₂.hom) (k₁ ≫ h.left) (IsPreFibered.pullbackMap x.property g₂.hom) ?_
     rw [Category.assoc, pullbackFiberMap_fac, hθα₁, Category.assoc, hθα₂]
   refine ⟨θ₁, hθ₁, hθα₁, ?_⟩
   calc θ₁ ≫ Fiber.fiberInclusion.map (morRestrict p x y h s) ≫
-        IsPreFibered.pullbackMap y.2 g₁.hom
+        IsPreFibered.pullbackMap y.property g₁.hom
       = θ₁ ≫ pullbackFiberMap p x h ≫ Fiber.fiberInclusion.map s ≫
-        IsPreFibered.pullbackMap y.2 g₂.hom := congrArg (θ₁ ≫ ·) (morRestrict_fac p x y h s)
-    _ = c ≫ θ₂ ≫ Fiber.fiberInclusion.map s ≫ IsPreFibered.pullbackMap y.2 g₂.hom := by
+        IsPreFibered.pullbackMap y.property g₂.hom := congrArg (θ₁ ≫ ·) (morRestrict_fac p x y h s)
+    _ = c ≫ θ₂ ≫ Fiber.fiberInclusion.map s ≫ IsPreFibered.pullbackMap y.property g₂.hom := by
         rw [← Category.assoc, key, Category.assoc]
     _ = c ≫ β₂ := by rw [hθβ₂]
 
@@ -173,33 +174,35 @@ with `kT` an isomorphism, and let sections `s n` over `g n` match spans `x ← z
 lemma existsUnique_hom_of_spanMatches [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) (gT : Over U)
     (kT : U ⟶ gT.left) [IsIso kT] (hkT : kT ≫ gT.hom = 𝟙 U) {W : ℕ → 𝒞} (ι : ∀ n, W n ⟶ U)
     (g : ℕ → Over U) (k : ∀ n, W n ⟶ (g n).left) [∀ n, IsIso (k n)] (h : ∀ n, g n ⟶ gT)
-    (hkh : ∀ n, ι n ≫ kT = k n ≫ (h n).left) {z : ℕ → 𝒳} (r : ∀ n, z n ⟶ x.1)
-    [∀ n, p.IsHomLift (ι n) (r n)] (ψ : ∀ n, z n ⟶ y.1)
+    (hkh : ∀ n, ι n ≫ kT = k n ≫ (h n).left) {z : ℕ → 𝒳} (r : ∀ n, z n ⟶ x.val)
+    [∀ n, p.IsHomLift (ι n) (r n)] (ψ : ∀ n, z n ⟶ y.val)
     (s : ∀ n, pullbackFiber p x (g n).hom ⟶ pullbackFiber p y (g n).hom)
     (hs : ∀ n, SpanMatches p x y (g n) (s n) (k n) (r n) (ψ n))
     (σ : pullbackFiber p x gT.hom ⟶ pullbackFiber p y gT.hom)
     (hσ : ∀ n, morRestrict p x y (h n) σ = s n)
     (hσuniq : ∀ σ', (∀ n, morRestrict p x y (h n) σ' = s n) → σ' = σ) :
-    ∃! φ : x.1 ⟶ y.1, p.IsHomLift (𝟙 U) φ ∧ ∀ n, r n ≫ φ = ψ n := by
+    ∃! φ : x.val ⟶ y.val, p.IsHomLift (𝟙 U) φ ∧ ∀ n, r n ≫ φ = ψ n := by
   -- the morphism `x ⟶ y` determined by `σ`
-  have hidlift : p.IsHomLift (kT ≫ gT.hom) (𝟙 x.1) := by
+  have hidlift : p.IsHomLift (kT ≫ gT.hom) (𝟙 x.val) := by
     rw [hkT]
-    exact IsHomLift.id x.2
-  let θ := hp.fill (f := gT.hom) (g := kT) rfl (IsPreFibered.pullbackMap x.2 gT.hom) (𝟙 x.1)
+    exact IsHomLift.id x.property
+  let θ :=
+    hp.fill (f := gT.hom) (g := kT) rfl (IsPreFibered.pullbackMap x.property gT.hom) (𝟙 x.val)
   have hθ : p.IsHomLift kT θ := hp.fill_isHomLift _ _ _
-  let φ : x.1 ⟶ y.1 := θ ≫ Fiber.fiberInclusion.map σ ≫ IsPreFibered.pullbackMap y.2 gT.hom
-  have hφσ : SpanMatches p x y gT σ kT (𝟙 x.1) φ := ⟨θ, hθ, hp.fill_fac _ _ _, rfl⟩
+  let φ : x.val ⟶ y.val :=
+    θ ≫ Fiber.fiberInclusion.map σ ≫ IsPreFibered.pullbackMap y.property gT.hom
+  have hφσ : SpanMatches p x y gT σ kT (𝟙 x.val) φ := ⟨θ, hθ, hp.fill_fac _ _ _, rfl⟩
   have hφlift : p.IsHomLift (𝟙 U) φ := by
-    have h₁ : p.IsHomLift (𝟙 gT.left) (Fiber.fiberInclusion.map σ) := σ.2
-    have h₂ : p.IsHomLift gT.hom (IsPreFibered.pullbackMap y.2 gT.hom) := inferInstance
+    have h₁ : p.IsHomLift (𝟙 gT.left) (Fiber.fiberInclusion.map σ) := σ.property
+    have h₂ : p.IsHomLift gT.hom (IsPreFibered.pullbackMap y.property gT.hom) := inferInstance
     have h₃ : p.IsHomLift (𝟙 gT.left ≫ gT.hom) (Fiber.fiberInclusion.map σ ≫
-      IsPreFibered.pullbackMap y.2 gT.hom) := IsHomLift.comp p _ _ _ _
+      IsPreFibered.pullbackMap y.property gT.hom) := IsHomLift.comp p _ _ _ _
     have : p.IsHomLift (kT ≫ 𝟙 _ ≫ gT.hom) (θ ≫ Fiber.fiberInclusion.map σ ≫
-      IsPreFibered.pullbackMap y.2 gT.hom) := IsHomLift.comp p _ _ _ _
+      IsPreFibered.pullbackMap y.property gT.hom) := IsHomLift.comp p _ _ _ _
     rwa [Category.id_comp, hkT] at this
   -- restriction of a section over `gT` matching `x ← x → y` to the truncations
-  have hrestr : ∀ (σ' : pullbackFiber p x gT.hom ⟶ pullbackFiber p y gT.hom) (φ' : x.1 ⟶ y.1),
-      SpanMatches p x y gT σ' kT (𝟙 x.1) φ' → ∀ n,
+  have hrestr : ∀ (σ' : pullbackFiber p x gT.hom ⟶ pullbackFiber p y gT.hom) (φ' : x.val ⟶ y.val),
+      SpanMatches p x y gT σ' kT (𝟙 x.val) φ' → ∀ n,
       SpanMatches p x y (g n) (morRestrict p x y (h n) σ') (k n) (r n) (r n ≫ φ') := by
     intro σ' φ' hσ' n
     have hm := hp.spanMatches_morRestrict x y (h n) (k n) kT (ι n) (hkh n) (r n) hσ'
@@ -210,13 +213,13 @@ lemma existsUnique_hom_of_spanMatches [p.IsFibered] {U : 𝒞} (x y : p.Fiber U)
     exact hp.eq_of_spanMatches x y (g n) (k n) (r n) h₁ (hs n)
   · rintro φ' ⟨hφ'lift, hφ'⟩
     have hidlift' : p.IsHomLift (kT ≫ gT.hom) φ' := by rwa [hkT]
-    obtain ⟨s', hs'⟩ := hp.exists_section_of_span x y gT kT (𝟙 x.1) φ'
+    obtain ⟨s', hs'⟩ := hp.exists_section_of_span x y gT kT (𝟙 x.val) φ'
     have hs'σ : s' = σ := hσuniq s' fun n => by
       have h₁ := hrestr s' φ' hs' n
       rw [hφ' n] at h₁
       exact hp.section_eq_of_span x y (g n) (k n) (r n) (ψ n) h₁ (hs n)
     rw [hs'σ] at hs'
-    exact hp.eq_of_spanMatches x y gT kT (𝟙 x.1) hs' hφσ
+    exact hp.eq_of_spanMatches x y gT kT (𝟙 x.val) hs' hφσ
 
 end CategoryTheory.Functor.IsFiberedInGroupoids
 
@@ -290,35 +293,36 @@ algebra over one). -/
 public theorem existsUnique_hom_of_existsUnique_sections
     {F : Type v} [Category.{w} F] (p : F ⥤ BigFppfOver B S hS) [p.IsFibered]
     (hp : p.IsFiberedInGroupoids) (U : BigFppfOver B S hS) (x y : p.Fiber U)
-    (hI : ∃ Fsp : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.1 U.left.2 Fsp ∧
+    (hI : ∃ Fsp : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.obj U.left.property Fsp ∧
         Nonempty (Fsp ⋙ uliftFunctor.{w, u} ≅
           ((Over.iteratedSliceBackward U).op ⋙ p.isomPresheaf x y) ⋙ uliftFunctor.{u, w}))
     (W : ℕ → BigFppfOver B S hS) (ι : ∀ n, W n ⟶ U)
     (τ : ∀ n, W n ⟶ W (n + 1)) (hτ : ∀ n, τ n ≫ ι (n + 1) = ι n)
-    (hsec : ∀ Fsp : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.1 U.left.2 Fsp →
-      ∀ xs : ∀ n, Fsp.obj (op (Over.mk (ι n).left : BigFppfOver B U.left.1 U.left.2)),
+    (hsec : ∀ Fsp : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.obj U.left.property Fsp →
+      ∀ xs : ∀ n, Fsp.obj (op (Over.mk (ι n).left : BigFppfOver B U.left.obj U.left.property)),
       (∀ n, Fsp.map (Over.homMk (τ n).left (by
           change (τ n).left ≫ (ι (n + 1)).left = (ι n).left
           rw [← Over.comp_left, hτ n]) :
-          (Over.mk (ι n).left : BigFppfOver B U.left.1 U.left.2) ⟶
+          (Over.mk (ι n).left : BigFppfOver B U.left.obj U.left.property) ⟶
             Over.mk (ι (n + 1)).left).op (xs (n + 1)) = xs n) →
-      ∃! ys : Fsp.obj (op (Over.mk (𝟙 U.left) : BigFppfOver B U.left.1 U.left.2)),
+      ∃! ys : Fsp.obj (op (Over.mk (𝟙 U.left) : BigFppfOver B U.left.obj U.left.property)),
         ∀ n, Fsp.map (Over.homMk (ι n).left (Category.comp_id _) :
-          (Over.mk (ι n).left : BigFppfOver B U.left.1 U.left.2) ⟶ Over.mk (𝟙 U.left)).op ys =
+          (Over.mk (ι n).left : BigFppfOver B U.left.obj U.left.property) ⟶
+              Over.mk (𝟙 U.left)).op ys =
           xs n)
-    (z : ℕ → F) (r : ∀ n, z n ⟶ x.1) [∀ n, p.IsHomLift (ι n) (r n)]
+    (z : ℕ → F) (r : ∀ n, z n ⟶ x.val) [∀ n, p.IsHomLift (ι n) (r n)]
     (t : ∀ n, z n ⟶ z (n + 1)) [∀ n, p.IsHomLift (τ n) (t n)]
     (ht : ∀ n, t n ≫ r (n + 1) = r n)
-    (ψ : ∀ n, z n ⟶ y.1) [∀ n, p.IsHomLift (ι n) (ψ n)]
+    (ψ : ∀ n, z n ⟶ y.val) [∀ n, p.IsHomLift (ι n) (ψ n)]
     (hψ : ∀ n, t n ≫ ψ (n + 1) = ψ n) :
-    ∃! φ : x.1 ⟶ y.1, p.IsHomLift (𝟙 U) φ ∧ ∀ n, r n ≫ φ = ψ n := by
+    ∃! φ : x.val ⟶ y.val, p.IsHomLift (𝟙 U) φ ∧ ∀ n, r n ≫ φ = ψ n := by
   classical
   obtain ⟨Fsp, hFsp, ⟨e⟩⟩ := hI
   -- the truncations as objects over `U.left`
-  let T' : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 _)
-  let W' : ℕ → BigFppfOver B U.left.1 U.left.2 := fun n => Over.mk (ι n).left
+  let T' : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 _)
+  let W' : ℕ → BigFppfOver B U.left.obj U.left.property := fun n => Over.mk (ι n).left
   let ι' : ∀ n, W' n ⟶ T' := fun n => Over.homMk (ι n).left (Category.comp_id _)
   let τ' : ∀ n, W' n ⟶ W' (n + 1) := fun n =>
     Over.homMk (τ n).left (Over.left_comp_eq_of_comp_eq _ _ _ (hτ n))
@@ -363,7 +367,7 @@ public theorem existsUnique_hom_of_existsUnique_sections
   exact hp.existsUnique_hom_of_spanMatches x y gT kT hkT ι g k
     (fun n => (Over.iteratedSliceBackward U).map (ι' n))
     (fun n => Over.OverMorphism.ext ((Category.comp_id _).trans (Category.id_comp _).symm))
-    r ψ s hs σ.1 (fun n => congrArg Subtype.val (hσ n))
+    r ψ s hs σ.val (fun n => congrArg Subtype.val (hσ n))
     (fun σ' hσ' => congrArg Subtype.val
       (hσuniq ⟨σ', (hgroupoid _).all_isIso σ'⟩ fun n => Subtype.ext (hσ' n)))
 
@@ -379,8 +383,8 @@ maps `W n ⟶ U` is `r n ≫ φ` for a unique morphism `φ : x ⟶ y` over the i
 public theorem existsUnique_hom_of_compatible_truncations
     {F : Type v} [Category.{w} F] (p : F ⥤ BigFppfOver B S hS) [p.IsFibered]
     (hp : p.IsFiberedInGroupoids) (U : BigFppfOver B S hS) (x y : p.Fiber U)
-    (hI : ∃ Fsp : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.1 U.left.2 Fsp ∧
+    (hI : ∃ Fsp : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.obj U.left.property Fsp ∧
         Nonempty (Fsp ⋙ uliftFunctor.{w, u} ≅
           ((Over.iteratedSliceBackward U).op ⋙ p.isomPresheaf x y) ⋙ uliftFunctor.{u, w}))
     {R : Type u} [CommRing R] [IsLocalRing R] (hR : IsNoetherianCompleteLocalRing R)
@@ -395,12 +399,12 @@ public theorem existsUnique_hom_of_compatible_truncations
     (hι : ∀ n, (BigFppfOver.toScheme B S hS).map (ι n) ≫ eT.hom =
       (eW n).hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (J n))))
     (τ : ∀ n, W n ⟶ W (n + 1)) (hτ : ∀ n, τ n ≫ ι (n + 1) = ι n)
-    (z : ℕ → F) (r : ∀ n, z n ⟶ x.1) [∀ n, p.IsHomLift (ι n) (r n)]
+    (z : ℕ → F) (r : ∀ n, z n ⟶ x.val) [∀ n, p.IsHomLift (ι n) (r n)]
     (t : ∀ n, z n ⟶ z (n + 1)) [∀ n, p.IsHomLift (τ n) (t n)]
     (ht : ∀ n, t n ≫ r (n + 1) = r n)
-    (ψ : ∀ n, z n ⟶ y.1) [∀ n, p.IsHomLift (ι n) (ψ n)]
+    (ψ : ∀ n, z n ⟶ y.val) [∀ n, p.IsHomLift (ι n) (ψ n)]
     (hψ : ∀ n, t n ≫ ψ (n + 1) = ψ n) :
-    ∃! φ : x.1 ⟶ y.1, p.IsHomLift (𝟙 U) φ ∧ ∀ n, r n ≫ φ = ψ n := by
+    ∃! φ : x.val ⟶ y.val, p.IsHomLift (𝟙 U) φ ∧ ∀ n, r n ≫ φ = ψ n := by
   refine existsUnique_hom_of_existsUnique_sections p hp U x y hI W ι τ hτ
     (fun Fsp hFsp xs hxs => ?_) z r t ht ψ hψ
   exact FormalSpace.existsUnique_section_of_compatible_truncations hR J hJm hJmono hJ₁ hJ₂ hFsp
@@ -421,8 +425,8 @@ maps `W n ⟶ U` is `r n ≫ φ` for a unique morphism `φ : x ⟶ y` over the i
 public theorem existsUnique_hom_of_compatible_truncations_of_finite
     {F : Type v} [Category.{w} F] (p : F ⥤ BigFppfOver B S hS) [p.IsFibered]
     (hp : p.IsFiberedInGroupoids) (U : BigFppfOver B S hS) (x y : p.Fiber U)
-    (hI : ∃ Fsp : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.1 U.left.2 Fsp ∧
+    (hI : ∃ Fsp : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.obj U.left.property Fsp ∧
         Nonempty (Fsp ⋙ uliftFunctor.{w, u} ≅
           ((Over.iteratedSliceBackward U).op ⋙ p.isomPresheaf x y) ⋙ uliftFunctor.{u, w}))
     {R : Type u} [CommRing R] [IsLocalRing R] (hR : IsNoetherianCompleteLocalRing R)
@@ -436,12 +440,12 @@ public theorem existsUnique_hom_of_compatible_truncations_of_finite
       (eW n).hom ≫ Spec.map (CommRingCat.ofHom
         (Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R ^ (n + 1)).map (algebraMap R A)))))
     (τ : ∀ n, W n ⟶ W (n + 1)) (hτ : ∀ n, τ n ≫ ι (n + 1) = ι n)
-    (z : ℕ → F) (r : ∀ n, z n ⟶ x.1) [∀ n, p.IsHomLift (ι n) (r n)]
+    (z : ℕ → F) (r : ∀ n, z n ⟶ x.val) [∀ n, p.IsHomLift (ι n) (r n)]
     (t : ∀ n, z n ⟶ z (n + 1)) [∀ n, p.IsHomLift (τ n) (t n)]
     (ht : ∀ n, t n ≫ r (n + 1) = r n)
-    (ψ : ∀ n, z n ⟶ y.1) [∀ n, p.IsHomLift (ι n) (ψ n)]
+    (ψ : ∀ n, z n ⟶ y.val) [∀ n, p.IsHomLift (ι n) (ψ n)]
     (hψ : ∀ n, t n ≫ ψ (n + 1) = ψ n) :
-    ∃! φ : x.1 ⟶ y.1, p.IsHomLift (𝟙 U) φ ∧ ∀ n, r n ≫ φ = ψ n := by
+    ∃! φ : x.val ⟶ y.val, p.IsHomLift (𝟙 U) φ ∧ ∀ n, r n ≫ φ = ψ n := by
   refine existsUnique_hom_of_existsUnique_sections p hp U x y hI W ι τ hτ
     (fun Fsp hFsp xs hxs => ?_) z r t ht ψ hψ
   exact FormalSpace.existsUnique_section_of_compatible_truncations_of_finite hR hFsp

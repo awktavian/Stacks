@@ -48,7 +48,7 @@ def wedgeProjection {n : ℕ} (B : Fin (n + 1) → Type v)
     (e : ∀ i : Fin n, ResidueField (B i.castSucc) ≃+*
       ResidueField (B (Fin.last n))) (i : Fin (n + 1)) :
     wedgeSubring B e →+* B i :=
-  { toFun := fun x => x.1 i
+  { toFun := fun x => x.val i
     map_one' := rfl
     map_mul' := fun _ _ => rfl
     map_zero' := rfl
@@ -129,9 +129,9 @@ private theorem exists_mem_wedgeProjectionKernel_not
     intro l
     simp [hfres]
   refine ⟨⟨f, hf⟩, ?_, ?_⟩
-  · show f j = 0
+  · change f j = 0
     simp [f, hij.symm]
-  · show f i ≠ 0
+  · change f i ≠ 0
     simpa [f] using ha0
 
 /-- **A wedge of `n + 1` discrete valuation rings has `n + 1` minimal primes.**  They are the

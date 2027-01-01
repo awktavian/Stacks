@@ -46,6 +46,8 @@ is registered.
 * [Stacks Project, Tag 0DLK](https://stacks.math.columbia.edu/tag/0DLK)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
@@ -109,6 +111,13 @@ end Stacks.Thickenings
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_ComplexesStackPushoutGluing
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- The inclusion of algebraic spaces into presheaves preserves fibre products. -/
 private theorem preservesPullback_ι_algebraicSpaces {Y Z T : AlgebraicSpaces B S hS}

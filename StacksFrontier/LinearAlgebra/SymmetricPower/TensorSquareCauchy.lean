@@ -169,7 +169,7 @@ theorem wedgeMul_surjective : Function.Surjective (wedgeMul (S := S) (E := E)) :
     rw [pow_succ, pow_one, Submodule.mul_le]
     rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
     exact ⟨wedgeMul (a ⊗ₜ b), LinearMap.mem_range_self _ _, rfl⟩
-  obtain ⟨z, ⟨w, rfl⟩, hz⟩ := hle y.2
+  obtain ⟨z, ⟨w, rfl⟩, hz⟩ := hle y.property
   exact ⟨w, Subtype.ext hz⟩
 
 /-- `e ∧ e = 0`. -/

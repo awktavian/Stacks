@@ -119,7 +119,7 @@ private lemma germPullback_eval_cast {Y Z : TopCat.{u}} (g : Z → Y)
     germPullback_eval g F
       (cast (congrArg (fun U : Opens Z =>
         (GermPullback.sheaf g F).presheaf.obj (op U)) h) σ) z =
-      germPullback_eval g F σ ⟨z.1, h.symm ▸ z.2⟩ := by
+      germPullback_eval g F σ ⟨z.val, h.symm ▸ z.property⟩ := by
   cases h
   rfl
 
@@ -133,21 +133,21 @@ private lemma subst_trans_cast {α : Type u} {P : α → Type u}
 private lemma germPullback_eval_comap {Y Z Z' : TopCat.{u}}
     (g : Z → Y) (g' : Z' → Y) (h : Z' → Z) (hh : Continuous h)
     (hc : ∀ z, g' z = g (h z)) (F : Y.Presheaf (Type u))
-    {W : Opens Z} {W' : Opens Z'} (hW : ∀ z : W', h z.1 ∈ W)
+    {W : Opens Z} {W' : Opens Z'} (hW : ∀ z : W', h z.val ∈ W)
     (σ : (GermPullback.sheaf g F).presheaf.obj (op W)) (z : W') :
     germPullback_eval g' F (GermPullback.comap hh hc hW σ) z =
-      cast (congrArg F.stalk (hc z.1).symm)
-        (germPullback_eval g F σ ⟨h z.1, hW z⟩) := by
-  let v := σ.1 ⟨h z.1, hW z⟩
-  let p : v.1 = g (h z.1) := germPullback_first g F σ ⟨h z.1, hW z⟩
-  let q : v.1 = g' z.1 :=
+      cast (congrArg F.stalk (hc z.val).symm)
+        (germPullback_eval g F σ ⟨h z.val, hW z⟩) := by
+  let v := σ.val ⟨h z.val, hW z⟩
+  let p : v.1 = g (h z.val) := germPullback_first g F σ ⟨h z.val, hW z⟩
+  let q : v.1 = g' z.val :=
     germPullback_first g' F (GermPullback.comap hh hc hW σ) z
-  have hpq : q = p.trans (hc z.1).symm := Subsingleton.elim _ _
+  have hpq : q = p.trans (hc z.val).symm := Subsingleton.elim _ _
   unfold germPullback_eval
   simp only [GermPullback.comap_val]
-  show (q ▸ v.2) = cast (congrArg F.stalk (hc z.1).symm) (p ▸ v.2)
+  change (q ▸ v.2) = cast (congrArg F.stalk (hc z.val).symm) (p ▸ v.2)
   rw [hpq]
-  exact subst_trans_cast p (hc z.1).symm v.2
+  exact subst_trans_cast p (hc z.val).symm v.2
 
 private lemma presheaf_germ_cast {Z : TopCat.{u}} (F : Z.Presheaf (Type u))
     {W W' : Opens Z} (h : W = W') (s : F.obj (op W))
@@ -163,19 +163,19 @@ private lemma pullbackToGerm_eval {Y Z : TopCat.{u}} (g : Z ⟶ Y)
     (σ : ((TopCat.Sheaf.pullback (Type u) g).obj F).presheaf.obj (op W)) (z : W) :
     germPullback_eval (ConcreteCategory.hom g) F.presheaf
       ((pullbackToGerm g F).hom.app (op W) σ) z =
-    (stalkPullbackSheafIso g F z.1).hom
-      (((TopCat.Sheaf.pullback (Type u) g).obj F).presheaf.germ W z.1 z.2 σ) := by
+    (stalkPullbackSheafIso g F z.val).hom
+      (((TopCat.Sheaf.pullback (Type u) g).obj F).presheaf.germ W z.val z.property σ) := by
   calc
-    _ = germPullback_stalkEval (ConcreteCategory.hom g) F.presheaf z.1
+    _ = germPullback_stalkEval (ConcreteCategory.hom g) F.presheaf z.val
           ((GermPullback.sheaf (ConcreteCategory.hom g) F.presheaf).presheaf.germ
-            W z.1 z.2 ((pullbackToGerm g F).hom.app (op W) σ)) :=
+            W z.val z.property ((pullbackToGerm g F).hom.app (op W) σ)) :=
       (germPullback_stalkEval_germ (ConcreteCategory.hom g) F.presheaf
-        z.1 z.2 _).symm
-    _ = germPullback_stalkEval (ConcreteCategory.hom g) F.presheaf z.1
-          ((TopCat.Presheaf.stalkFunctor (Type u) z.1).map (pullbackToGerm g F).hom
-            (((TopCat.Sheaf.pullback (Type u) g).obj F).presheaf.germ W z.1 z.2 σ)) := by
+        z.val z.property _).symm
+    _ = germPullback_stalkEval (ConcreteCategory.hom g) F.presheaf z.val
+          ((TopCat.Presheaf.stalkFunctor (Type u) z.val).map (pullbackToGerm g F).hom
+            (((TopCat.Sheaf.pullback (Type u) g).obj F).presheaf.germ W z.val z.property σ)) := by
       rw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
-    _ = _ := pullbackToGerm_stalkEval g F z.1 _
+    _ = _ := pullbackToGerm_stalkEval g F z.val _
 
 private lemma stalkPullbackSheafIso_unit {Y Z : TopCat.{u}} (g : Z ⟶ Y)
     (F : Y.Sheaf (Type u)) (z : Z) (V : Opens Y) (hz : g z ∈ V)
@@ -402,11 +402,11 @@ private theorem exists_stage_fin_compact_opens_of_homeomorph
   obtain ⟨k, V, hV, hpre⟩ := exists_stage_fin_compact_opens D n U' hU'
   refine ⟨k, V, hV, fun a => ?_⟩
   ext x
-  show D.projFun k (q x) ∈ V a ↔ x ∈ U a
+  change D.projFun k (q x) ∈ V a ↔ x ∈ U a
   have hx : D.projFun k (q x) ∈ V a ↔ q x ∈ U' a :=
     Set.ext_iff.mp (hpre a) (q x)
   rw [hx]
-  show q x ∈ q '' (U a : Set X) ↔ x ∈ U a
+  change q x ∈ q '' (U a : Set X) ↔ x ∈ U a
   exact q.injective.mem_set_image
 
 /-- Pullback carries a coequalizer presentation to the corresponding coequalizer. -/
@@ -684,7 +684,7 @@ private lemma pullback_extendedConstant_coproduct_iso_ι
       Sigma.ι (fun b => F.obj (K b)) a :=
     (isColimitOfHasCoproductOfPreservesColimit F K).comp_coconePointUniqueUpToIso_hom
       (colimit.isColimit _) ⟨a⟩
-  show F.map (Sigma.ι K a) ≫ (PreservesCoproduct.iso F K).hom ≫
+  change F.map (Sigma.ι K a) ≫ (PreservesCoproduct.iso F K).hom ≫
     (Sigma.mapIso (fun b => pullback_extendedConstant_iso f (U b) (S b))).hom = _
   rw [← Category.assoc, hι, Sigma.ι_mapIso_hom]
 
@@ -742,7 +742,7 @@ private lemma extendedConstantHomSections_naturality
       m.hom.app (op U) ((extendedConstantHomSections A U S H) α s) := by
   let adj := extendedConstantAdj A U
   have htop := isOpenMap_functor_top U
-  show (cast (congrArg (fun W : Opens A => S → K.presheaf.obj (op W)) htop)
+  change (cast (congrArg (fun W : Opens A => S → K.presheaf.obj (op W)) htop)
       (TypeCat.homEquiv ((adj.homEquiv S K) (α ≫ m)))) s =
     m.hom.app (op U)
       ((cast (congrArg (fun W : Opens A => S → H.presheaf.obj (op W)) htop)
@@ -775,7 +775,7 @@ private lemma leftAdjointUniq_homEquiv_inv_comp
     (a : L ⊣ R) (b : L' ⊣ R) (X : C) (Y : D) (m : L.obj X ⟶ Y) :
     (b.homEquiv X Y) (((a.leftAdjointUniq b).inv.app X) ≫ m) =
       (a.homEquiv X Y) m := by
-  show b.unit.app X ≫ R.map ((a.leftAdjointUniq b).inv.app X ≫ m) =
+  change b.unit.app X ≫ R.map ((a.leftAdjointUniq b).inv.app X ≫ m) =
     a.unit.app X ≫ R.map m
   rw [← a.unit_leftAdjointUniq_hom_app b X, Functor.map_comp]
   calc
@@ -820,7 +820,7 @@ private lemma extendedConstantHomSections_pullback
     ((TopCat.Sheaf.pullback (Type u) f).obj H)
     ((TopCat.Sheaf.pullback (Type u) f).map α)
   have htop := isOpenMap_functor_top U
-  show (cast (congrArg (fun W : Opens A => S →
+  change (cast (congrArg (fun W : Opens A => S →
       ((TopCat.Sheaf.pullback (Type u) f).obj H).presheaf.obj (op W)) htop)
       (TypeCat.homEquiv ((adjA.homEquiv S
         ((TopCat.Sheaf.pullback (Type u) f).obj H))
@@ -890,7 +890,7 @@ private lemma extendedConstantHomSections_pullback
         ((TopCat.Sheaf.pullback (Type u) f).obj H) ξ =
       cast (congrArg (fun W : Opens A =>
         ((TopCat.Sheaf.pullback (Type u) f).obj H).presheaf.obj (op W)) hW) ξ := by
-    show (eqToHom (congrArg (fun W : Opens A =>
+    change (eqToHom (congrArg (fun W : Opens A =>
       ((TopCat.Sheaf.pullback (Type u) f).obj H).presheaf.obj (op W)) hW)) ξ = _
     exact eqToHom_type_apply_cast (fun W : Opens A =>
       ((TopCat.Sheaf.pullback (Type u) f).obj H).presheaf.obj (op W)) hW ξ
@@ -902,7 +902,7 @@ private lemma extendedConstantHomSections_pullback
       ((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) f).unit.app H)
   have hs₀ : (extendedConstantHomSections B V S H) α s =
       cast (congrArg (fun W : Opens B => H.presheaf.obj (op W)) vtop) s₀ := by
-    show (cast (congrArg (fun W : Opens B => S → H.presheaf.obj (op W)) vtop)
+    change (cast (congrArg (fun W : Opens B => S → H.presheaf.obj (op W)) vtop)
       (TypeCat.homEquiv ((adjB.homEquiv S H) α))) s = _
     exact castSectionFunction_apply B S H vtop
       (TypeCat.homEquiv ((adjB.homEquiv S H) α)) s
@@ -949,19 +949,19 @@ private noncomputable def germPullbackSectionsHomeomorph
       (GermPullback.sheaf (g ∘ q) H).presheaf.obj
         (op (⟨q ⁻¹' (W : Set Z), W.isOpen.preimage q.continuous⟩ : Opens A)) := by
   let W' : Opens A := ⟨q ⁻¹' (W : Set Z), W.isOpen.preimage q.continuous⟩
-  refine ⟨GermPullback.comap q.continuous (fun _ => rfl) (fun z => z.2),
+  refine ⟨GermPullback.comap q.continuous (fun _ => rfl) (fun z => z.property),
     GermPullback.comap q.symm.continuous (fun z => by simp)
-      (fun z => by change q (q.symm z.1) ∈ W; simp), ?_, ?_⟩
+      (fun z => by change q (q.symm z.val) ∈ W; simp), ?_, ?_⟩
   · intro σ
     apply GermPullback.ext
     intro z
     simp only [GermPullback.comap_val]
-    exact congrArg σ.1 (Subtype.ext (q.apply_symm_apply z.1))
+    exact congrArg σ.val (Subtype.ext (q.apply_symm_apply z.val))
   · intro σ
     apply GermPullback.ext
     intro z
     simp only [GermPullback.comap_val]
-    exact congrArg σ.1 (Subtype.ext (q.symm_apply_apply z.1))
+    exact congrArg σ.val (Subtype.ext (q.symm_apply_apply z.val))
 
 omit [SpectralSpace X] in
 /-- Finitely many pullback sections on a space homeomorphic to the limit descend together. -/
@@ -1005,7 +1005,7 @@ private theorem germPullbackSectionsHomeomorph_toLim
       (fun x : X => D.projFun_eq_mapFun A.hom (q x))
       (fun x : (⟨(fun x : X => q x) ⁻¹' (D.limPre U : Set D.invLimit),
         (D.limPre U).isOpen.preimage q.continuous⟩ : Opens X) =>
-        D.proj_mem U (⟨q x.1, x.2⟩ : D.limPre U)) σ :=
+        D.proj_mem U (⟨q x.val, x.property⟩ : D.limPre U)) σ :=
   GermPullback.ext fun _ => rfl
 
 /-- A sheaf with a finite coequalizer presentation over the quasi-compact
@@ -1135,8 +1135,8 @@ theorem exists_pullback_from_finite_sober_of_hasFiniteBasisCoequalizerPresentati
       intro x
       simp only [SpectralDiagram.toLim_val, ψK,
         SpectralDiagram.sliceFunctor_map_val]
-      exact congrArg (ψ_b b z).1 (Subtype.ext
-        (D.projFun_eq_mapFun (toA b).left x.1).symm)
+      exact congrArg (ψ_b b z).val (Subtype.ext
+        (D.projFun_eq_mapFun (toA b).left x.val).symm)
     rw [hlim]
     exact hψ_b b z
   let g : E.obj K.left ⟶ E.obj i := E.map K.hom
@@ -1212,7 +1212,7 @@ theorem exists_pullback_from_finite_sober_of_hasFiniteBasisCoequalizerPresentati
     cases which <;>
     · simp only [Bool.false_eq_true, ↓reduceIte, βK, γK, βj, γj]
       rw [← Category.assoc, hιAj b]
-      simp only [Category.assoc, ← Functor.map_comp_assoc, Sigma.ι_desc]
+      simp only [Category.assoc, ← Functor.map_comp_assoc, Sigma.ι_comp_desc]
   have hsection (b : Fin m) (t : T b) (which : Bool) :
       cast (congrArg (fun W : Opens X =>
         (GermPullback.sheaf (Y := D.F.obj i) (Z := TopCat.of X)
@@ -1290,8 +1290,8 @@ theorem exists_pullback_from_finite_sober_of_hasFiniteBasisCoequalizerPresentati
         (op (Vj b)))
         (ejB.hom.hom.app (op (Vj b)) sG)
     have hfirst := congrArg (fun ξ : P.presheaf.obj (op W) =>
-      (stalkPullbackSheafIso f B₀ x.1).hom
-        (P.presheaf.germ (V b) x.1 x.2
+      (stalkPullbackSheafIso f B₀ x.val).hom
+        (P.presheaf.germ (V b) x.val x.property
           (cast (congrArg (fun U : Opens X => P.presheaf.obj (op U)) (hVj b)) ξ)))
       (he' z)
     refine hfirst.trans ?_
@@ -1329,65 +1329,65 @@ theorem exists_pullback_from_finite_sober_of_hasFiniteBasisCoequalizerPresentati
         ((((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) fK).unit.app
           ((TopCat.Sheaf.pullback (Type u) g).obj B₀)).hom.app
             (op (Vj b))) sG)
-    have hxW : x.1 ∈ W := by
-      show x.1 ∈ (Opens.map fK).obj (Vj b)
+    have hxW : x.val ∈ W := by
+      change x.val ∈ (Opens.map fK).obj (Vj b)
       rw [hVj b]
-      exact x.2
-    rw [stalkPullbackSheafIso_eq_germ hfg B₀ W x.1 hxW τ]
+      exact x.property
+    rw [stalkPullbackSheafIso_eq_germ hfg B₀ W x.val hxW τ]
     let Q := (TopCat.Sheaf.pullback (Type u) g).obj B₀
-    let aSt : ((TopCat.Sheaf.pullback (Type u) fK).obj Q).presheaf.stalk x.1 :=
-      ((TopCat.Sheaf.pullback (Type u) fK).obj Q).presheaf.germ W x.1 hxW
+    let aSt : ((TopCat.Sheaf.pullback (Type u) fK).obj Q).presheaf.stalk x.val :=
+      ((TopCat.Sheaf.pullback (Type u) fK).obj Q).presheaf.germ W x.val hxW
         (((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) fK).unit.app Q).hom.app
           (op (Vj b)) sG)
-    have hxj : fK x.1 ∈ Vj b := hxW
+    have hxj : fK x.val ∈ Vj b := hxW
     have hψ : (pullbackToGerm g B₀).hom.app (op (Vj b)) sG =
         ψK b (t, which) :=
       sheaf_iso_hom_inv_apply (asIso (pullbackToGerm g B₀)).symm (Vj b) _
     have hcomp0 :
-        (stalkPullbackSheafIso (fK ≫ g) B₀ x.1).hom
+        (stalkPullbackSheafIso (fK ≫ g) B₀ x.val).hom
           (((TopCat.Sheaf.pullback (Type u) (fK ≫ g)).obj B₀).presheaf.germ
-            W x.1 hxW τ) =
+            W x.val hxW τ) =
         germPullback_eval (ConcreteCategory.hom g) B₀.presheaf
-          (ψK b (t, which)) ⟨fK x.1, hxj⟩ := by
+          (ψK b (t, which)) ⟨fK x.val, hxj⟩ := by
       let u := (((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) fK).unit.app
         Q).hom.app (op (Vj b))) sG
-      have hm := TopCat.Presheaf.stalkFunctor_map_germ_apply W x.1 hxW
+      have hm := TopCat.Presheaf.stalkFunctor_map_germ_apply W x.val hxW
         (((sheafPullbackCompIso fK g (Type u)).app B₀).inv).hom u
       calc
-        _ = (stalkPullbackSheafIso (fK ≫ g) B₀ x.1).hom
-            ((TopCat.Presheaf.stalkFunctor (Type u) x.1).map
+        _ = (stalkPullbackSheafIso (fK ≫ g) B₀ x.val).hom
+            ((TopCat.Presheaf.stalkFunctor (Type u) x.val).map
               (((sheafPullbackCompIso fK g (Type u)).app B₀).inv).hom aSt) :=
           congrArg _ hm.symm
-        _ = (stalkPullbackSheafIso g B₀ (fK x.1)).hom
-            ((stalkPullbackSheafIso fK Q x.1).hom aSt) :=
-          stalkPullbackSheafIso_comp fK g B₀ x.1 aSt
-        _ = (stalkPullbackSheafIso g B₀ (fK x.1)).hom
-            (Q.presheaf.germ (Vj b) (fK x.1) hxj sG) :=
-          congrArg _ (stalkPullbackSheafIso_unit fK Q x.1 (Vj b) hxj sG)
+        _ = (stalkPullbackSheafIso g B₀ (fK x.val)).hom
+            ((stalkPullbackSheafIso fK Q x.val).hom aSt) :=
+          stalkPullbackSheafIso_comp fK g B₀ x.val aSt
+        _ = (stalkPullbackSheafIso g B₀ (fK x.val)).hom
+            (Q.presheaf.germ (Vj b) (fK x.val) hxj sG) :=
+          congrArg _ (stalkPullbackSheafIso_unit fK Q x.val (Vj b) hxj sG)
         _ = _ := by
           rw [← hψ]
-          exact (pullbackToGerm_eval g B₀ sG ⟨fK x.1, hxj⟩).symm
+          exact (pullbackToGerm_eval g B₀ sG ⟨fK x.val, hxj⟩).symm
     have hcast := congrArg
-      (fun ξ : B₀.presheaf.stalk ((fK ≫ g) x.1) =>
+      (fun ξ : B₀.presheaf.stalk ((fK ≫ g) x.val) =>
         cast (congrArg (fun k : TopCat.of X ⟶ E.obj i =>
-          B₀.presheaf.stalk (k x.1)) hfg) ξ) hcomp0
+          B₀.presheaf.stalk (k x.val)) hfg) ξ) hcomp0
     refine hcast.trans ?_
     let W' : Opens X :=
       ⟨(fun a : X => q a) ⁻¹' (D.limPre (Vi' b) : Set D.invLimit),
         (D.limPre (Vi' b)).isOpen.preimage q.continuous⟩
-    have hxW' : x.1 ∈ W' := by
-      show x.1 ∈ (⟨(fun a : X => q a) ⁻¹' (D.limPre (Vi' b) : Set D.invLimit),
+    have hxW' : x.val ∈ W' := by
+      change x.val ∈ (⟨(fun a : X => q a) ⁻¹' (D.limPre (Vi' b) : Set D.invLimit),
         (D.limPre (Vi' b)).isOpen.preimage q.continuous⟩ : Opens X)
       rw [hWb b]
-      exact x.2
-    let z' : W' := ⟨x.1, hxW'⟩
+      exact x.property
+    let z' : W' := ⟨x.val, hxW'⟩
     have hcv := germPullback_eval_comap
       (g := ConcreteCategory.hom g) (g' := ConcreteCategory.hom f)
       (h := ConcreteCategory.hom fK) fK.hom.continuous
       (fun a : X => D.projFun_eq_mapFun K.hom (q a)) B₀.presheaf
       (W := Vj b) (W' := W')
       (fun a : W' => D.proj_mem (Vi' b)
-        (⟨q a.1, a.2⟩ : D.limPre (Vi' b)))
+        (⟨q a.val, a.property⟩ : D.limPre (Vi' b)))
       (ψK b (t, which)) z'
     exact hcv.symm
   let : IsIso (pullbackToGerm f B₀) := Stacks.GermPullbackComparison.pullbackToGerm_isIso f B₀

@@ -93,13 +93,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
-/- The priority raise on `SheafOfModules.instAbelian` is the one documented in
-`StacksFrontier/AlgebraicGeometry/Spaces/ModuleHigherPushforwardEtaleBaseChange.lean`: with the
-module-universe-`max u v r w` instances in the import closure, instance search for `Abelian` on
-the modules at the morphism universe of the site commits to them and then fails on the universe
-constraint. It is `local`, so no global instance is declared. -/
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 section Comparison
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
@@ -156,7 +149,7 @@ theorem toRightDerivedZero_comp_rightDerivedSectionsToSheafIso :
   have := toSheaf_preservesFiniteColimits J R
   have : PreservesFiniteLimits ((sheafSections J AddCommGrpCat.{v}).obj (op U)) :=
     preservesFiniteLimits_of_natIso (sheafSectionsNatIsoEvaluation J AddCommGrpCat.{v}).symm
-  show _ ≫ (DeltaAcyclicCollapse.collapseDeltaIso _ _ _).hom.app 0 = _
+  change _ ≫ (DeltaAcyclicCollapse.collapseDeltaIso _ _ _).hom.app 0 = _
   rw [DeltaAcyclicCollapse.collapseDeltaIso_hom_app_zero]
   simp [DeltaAcyclicCollapse.collapseZeroIso]
 

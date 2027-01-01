@@ -55,20 +55,20 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable [ConnectedSpace X.1] (x : GeometricPoint X.1) {r : ℕ}
-  (ρ₀ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
+variable [ConnectedSpace X.obj] (x : GeometricPoint X.obj) {r : ℕ}
+  (ρ₀ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
 
-omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- **The levels of the ℓ-adic sheaf of a continuous `ℤ_ℓ`-representation are constructible
 flat** on Mathlib's small étale site: they are constructible, and their stalks are pow-exact,
@@ -86,10 +86,10 @@ theorem isConstructibleFlatEtaleModule_etaleLevel_representationLAdicSheaf (n : 
       (fun s => flat_of_isPowExact (LAdicSheaf.isPowExact_finiteLevelStalk _ s n
         (powExact_representationLevelSheaf B X x ρ₀ hρ₀ n)))
   exact isConstructibleFlatModuleSheaf_congr B X _
-    ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unitIso.app
+    ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unitIso.app
       _) h0
 
-omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- **The levels of the ℓ-adic sheaf of a continuous `ℤ_ℓ`-representation lie in `D_ctf`**. -/
 theorem isCtf_levelComplex_representationLAdicSheaf (n : ℕ) :
@@ -108,14 +108,14 @@ theorem isCtf_levelComplex_representationLAdicSheaf (n : ℕ) :
   · exact isConstructibleFlatEtaleModule_of_isZero B _ X
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 G i hi)
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p]
   (hcard : Fintype.card k = p ^ q)
 
 include hcard in
-omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- **The complexes `RΓ_c(X_k̄, Fₙ)` of the levels of the ℓ-adic sheaf `F` of a continuous
 `ℤ_ℓ`-representation are perfect**, for `ℓ ≠ p`, by [Stacks, Tag 03V3] at the levels (`R π_*`
@@ -129,7 +129,7 @@ theorem isPerfect_compactSupportFrobeniusCohomology_levelComplex_representationL
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ₀ hρ₀) n))) := by
   let : Fintype (rationalPoints f) := @Fintype.ofFinite _ (finite_rationalPoints f)
   exact
-    (perfectDerivedTrace_canonicalCompactSupportFrobenius_eq_sum_of_isCtf_of_isSeparated_of_properDirectImageCtfInput
+    (perfectDerivedTrace_compactSupportFrobenius_eq_sum_of_isCtf_of_properDirectImageCtfInput
     (kbar := kbar) (p := p) (q := q) (hcard := hcard)
     (natCard_zmod_pow_ne_zero_of_ne_char ℓ p hℓp n)
     (properDirectImageCtfInput B (ZMod (ℓ ^ (n + 1)))) f j _ X.property
@@ -143,21 +143,21 @@ section Dual
 
 attribute [local instance] moduleCat_hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [IsNoetherian X.1]
-  (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [IsNoetherian X.obj]
+  (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
 
 /-- **The dual coefficients `ℱ_{ρ₀^∨}` of `ℱ_ρ`**: the ℓ-adic sheaf of the contragredient
 `ρ₀^∨ = (ρ₀ᵀ)⁻¹` of the integral model `ρ₀` of `ρ` whose sheaf is `ℱ_ρ`
 (`Stacks.EtaleCohomology.LAdicSheaf.representationSheaf`). -/
 public def LAdicSheaf.representationDualSheaf : LAdicSheaf.{u, u + 1} B X ℓ :=
-  haveI := compactSpace_etaleFundamentalGroup X.1 x
+  haveI := compactSpace_etaleFundamentalGroup X.obj x
   representationLAdicSheaf B X x (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x)
     (contragredient (integralModel ρ hρ))
     (continuous_contragredient (continuous_integralModel ρ hρ))
@@ -165,56 +165,53 @@ public def LAdicSheaf.representationDualSheaf : LAdicSheaf.{u, u + 1} B X ℓ :=
 /-- `ℱ_{ρ₀^∨}` is lisse. -/
 public theorem LAdicSheaf.representationDualSheaf_isLisse :
     (LAdicSheaf.representationDualSheaf B X x ρ hρ).IsLisse :=
-  have := compactSpace_etaleFundamentalGroup X.1 x
+  have := compactSpace_etaleFundamentalGroup X.obj x
   representationLAdicSheaf_isLisse B X x _ _ _
 
 /-- The levels of `ℱ_{ρ₀^∨}` are pow-exact on Mathlib's small étale site. -/
 public theorem LAdicSheaf.powExact_etaleLevel_representationDualSheaf (n : ℕ) :
     PowExact ℓ (n + 1)
       (LAdicSheaf.etaleLevel B X ℓ (LAdicSheaf.representationDualSheaf B X x ρ hρ) n) :=
-  have := compactSpace_etaleFundamentalGroup X.1 x
+  have := compactSpace_etaleFundamentalGroup X.obj x
   powExact_etaleLevel_representationLAdicSheaf B X x _ _ n
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [AlgebraicGeometry.IsNoetherian X.1] in
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- Over `ℚ_ℓ`, the contragredient of the integral model at `g` has the characteristic polynomial
 of `ρ^∨(g)`. -/
-public theorem charpoly_contragredient_integralModel [CompactSpace (EtaleFundamentalGroup X.1 x)]
-    (g : EtaleFundamentalGroup X.1 x) :
+public theorem charpoly_contragredient_integralModel [CompactSpace (EtaleFundamentalGroup X.obj x)]
+    (g : EtaleFundamentalGroup X.obj x) :
     ((contragredient (integralModel ρ hρ) g).val.charpoly).map (algebraMap ℤ_[ℓ] ℚ_[ℓ]) =
       (contragredient ρ g).val.charpoly := by
   rw [contragredient_val, contragredient_val, Matrix.charpoly_transpose,
     Matrix.charpoly_transpose, ← map_inv, ← map_inv]
   exact charpoly_integralModel ρ hρ g⁻¹
 
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
-      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
-    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Finite k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+variable {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search through the étale sheaf categories of `ZMod (ℓ ^ (n + 1))`-modules is heavy
 /-- **The geometric Frobenius at a closed point `y` acts on the stalks of `ℱ_{ρ₀^∨}` and of
 `ℱ_{ρ^∨}` with the same characteristic polynomial**, that of `ρ^∨(F_y)`. -/
 public theorem LAdicSheaf.charpoly_rationalStalkFrobenius_representationDualSheaf
-    (y : closedPoints X.1) :
-    (LAdicSheaf.rationalStalkFrobenius B X ℓ (LAdicSheaf.representationDualSheaf B X x ρ hρ) y.1
-        (finite_residueField f y.1 y.2)).charpoly =
+    (y : closedPoints X.obj) :
+    (LAdicSheaf.rationalStalkFrobenius B X ℓ (LAdicSheaf.representationDualSheaf B X x ρ hρ) y.val
+        (finite_residueField f y.val y.property)).charpoly =
       (LAdicSheaf.rationalStalkFrobenius B X ℓ (LAdicSheaf.representationSheaf B X x
-        (contragredient ρ) (continuous_contragredient hρ)) y.1
-        (finite_residueField f y.1 y.2)).charpoly := by
-  have := finite_residueField f y.1 y.2
-  have := compactSpace_etaleFundamentalGroup X.1 x
-  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso X.1 (geometricPointAt X.1 y.1) x
+        (contragredient ρ) (continuous_contragredient hρ)) y.val
+        (finite_residueField f y.val y.property)).charpoly := by
+  have := finite_residueField f y.val y.property
+  have := compactSpace_etaleFundamentalGroup X.obj x
+  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso X.obj (geometricPointAt X.obj y.val) x
   rw [charpoly_rationalStalkFrobenius_representationSheaf B X x _ _ y t]
   have h := charpoly_rationalStalkEnd_representationLAdicSheaf B X x
     (contragredient (integralModel ρ hρ))
     (continuous_contragredient (continuous_integralModel ρ hρ))
-    t (frobeniusPointHom X.1 y.1) ((frobeniusDataOfPath x y t).localElement⁻¹)
+    t (frobeniusPointHom X.obj y.val) ((frobeniusDataOfPath x y t).localElement⁻¹)
     (inv_localElement_hom x y t)
   have he : etaleFundamentalGroupMulEquiv t (frobeniusDataOfPath x y t).localElement⁻¹ =
       (frobeniusDataOfPath x y t).element⁻¹ :=

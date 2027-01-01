@@ -579,7 +579,9 @@ restriction `res(C)` of Remark 0F9Z.
 
 The restriction is a class for the chosen fibre product `W_∞ ×_X X' ⟶ X'`; it is read as a class
 for `W'_∞ ⟶ X'` along the canonical identification `W_∞ ×_X X' ≅ W'_∞` over `X'`. -/
-@[stacks 0GUH]
+@[stacks 0GUH "the class C' constructed as in Lemma 0F9J from the base change b' of b along \
+X' ⟶ X is the restriction (Remark 0F9Z) of the class C constructed from b, read on W'_∞ along \
+the canonical identification W_∞ ×_X X' ≅ W'_∞"]
 theorem gysinAtInfinityClass_baseChange
     (hA : IsIso (pullback.snd b (projectiveLineAffineChart f))) :
     haveI := hA
@@ -601,7 +603,7 @@ theorem gysinAtInfinityClass_baseChange
   intro T g _ k α
   rw [bivariantTransport_cap, bivariantTransportCap_apply, bivariantRestrictionOfInvertible_cap,
     bivariantRestrictionCap_apply, ← baseChangeTestInfinityMap_cap C f b q g k α]
-  show _ = chowPushforwardOfIso C _ _ _ _ (k - 0) (chowPushforwardOfIso C _ _ _ _ (k - 0)
+  change _ = chowPushforwardOfIso C _ _ _ _ (k - 0) (chowPushforwardOfIso C _ _ _ _ (k - 0)
     (chowPushforwardOfIso C _ _ (baseChangeTestInfinityMap f b q g)
       (baseChangeTestInfinityMap_comp_structure C f b q g) (k - 0) _))
   rw [chowPushforwardOfIso_comp_apply, chowPushforwardOfIso_comp_apply,

@@ -130,7 +130,7 @@ lemma exists_germHom_matrix {n : ℕ} :
   | zero =>
       intro _
       obtain ⟨E⟩ := (IsCofiltered.nonempty : Nonempty Φ.fiber.Elements)
-      exact ⟨E.1, E.2, fun j ↦ j.elim0, fun j ↦ j.elim0⟩
+      exact ⟨E.obj, E.val, fun j ↦ j.elim0, fun j ↦ j.elim0⟩
   | succ m ih =>
       intro a
       obtain ⟨U, x, A, hA⟩ := ih (fun j ↦ a j.succ)

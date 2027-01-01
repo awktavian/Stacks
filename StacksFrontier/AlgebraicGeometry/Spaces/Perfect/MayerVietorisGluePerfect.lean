@@ -48,6 +48,14 @@ along the étale morphism `j_Y : Y ⟶ W`.  This file reads the glueing lemma St
 * [Stacks Project, Tag 08GN](https://stacks.math.columbia.edu/tag/08GN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -56,10 +64,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
--- The universe-polymorphic `Abelian` instance of `Stacks.Cohomology.SiteModules`, imported with
--- `AlgebraicGeometry.Space.Modules` undetermined; the instance of Mathlib is the one used here.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
   smallEtaleRingedSite_hasSheafify_addCommGrpCat
@@ -67,13 +71,13 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 variable {A : DerivedCategory
-    (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2)}
+    (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property)}
   {Bo : DerivedCategory
-    (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)}
+    (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)}
 
 /-- **The second assertion of Stacks 08HB for an arbitrary glueing datum.**  Let
 `(U ⊆ W, j_V : V ⟶ W)` be an elementary distinguished square with intersection `P = U ×_W V`,
@@ -84,7 +88,7 @@ every object `E` of `D(𝒪_W)` and all morphisms `a : A ⟶ E|_U` and `b : Bo �
 `a|_P = b|_P ∘ c` there is a morphism `φ : F ⟶ E` restricting to `a ∘ f` on `U` and to `b ∘ g`
 on `V`. -/
 theorem exists_hom_of_glueData_eds
-    (F E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (F E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅ A)
     (g : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅ Bo)
     (c : (edsRestrictFst B S hS hsq).mapDerivedCategory.obj A ≅
@@ -114,19 +118,20 @@ theorem exists_hom_of_glueData_eds
 /-- **An object glueing two perfect objects along an elementary distinguished square is
 perfect.**  If `F|_U ≅ A` and `F|_V ≅ Bo` with `A` and `Bo` perfect, then `F` is perfect. -/
 theorem isPerfect_of_isPerfect_glueData
-    (F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅ A)
     (g : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅ Bo)
-    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
-      (edsOpen B S hS hsq).2).IsPerfect A)
-    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2).IsPerfect Bo) :
-    (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect F := by
+    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+      (edsOpen B S hS hsq).property).IsPerfect A)
+    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property).IsPerfect Bo) :
+    (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect F := by
   refine isPerfect_of_isPerfect_edsRestrict B S hS hsq F ?_ ?_
   · exact RingedSite.IsPerfect.of_iso
-      (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2) hA f.symm
+      (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property) hA f.symm
   · exact RingedSite.IsPerfect.of_iso
-      (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) hBo g.symm
+      (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+          (edsEtale B S hS hsq).property) hBo g.symm
 
 /-- **Glueing an isomorphism along an elementary distinguished square.**  Let `F` be an object of
 `D(𝒪_W)` glueing `A` on `U` and `Bo` on `V` along `c : A|_P ≅ Bo|_P`, and let `E` be another
@@ -139,7 +144,7 @@ The morphism is the one the second assertion of Stacks 08HB produces
 isomorphisms, so it is an isomorphism by
 `AlgebraicGeometry.Space.isIso_of_isIso_derivedRestrict_eds`. -/
 theorem exists_iso_of_glueData_of_isIso
-    (F E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (F E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅ A)
     (g : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅ Bo)
     (c : (edsRestrictFst B S hS hsq).mapDerivedCategory.obj A ≅
@@ -185,24 +190,24 @@ The source's object `B` of `D(𝒪_V)` is written `Bo` here, the letter `B` bein
 site. -/
 theorem exists_glued_isPerfect_object_and_hom
     (A : DerivedCategory
-      (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2))
+      (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property))
     (Bo : DerivedCategory
-      (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
-    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
-      (edsOpen B S hS hsq).2).IsPerfect A)
-    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2).IsPerfect Bo)
+      (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
+    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+      (edsOpen B S hS hsq).property).IsPerfect A)
+    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property).IsPerfect Bo)
     (c : (edsRestrictFst B S hS hsq).mapDerivedCategory.obj A ≅
       (edsRestrictSnd B S hS hsq).mapDerivedCategory.obj Bo) :
-    ∃ (F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    ∃ (F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
       (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅ A)
       (g : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅ Bo),
-      (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect F ∧
+      (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect F ∧
         c.hom = (edsRestrictFst B S hS hsq).mapDerivedCategory.map f.inv ≫
           (edsDerivedRestrictCompOpen B S hS hsq).hom.app F ≫
             (edsDerivedRestrictCompEtale B S hS hsq).inv.app F ≫
             (edsRestrictSnd B S hS hsq).mapDerivedCategory.map g.hom ∧
-        ∀ (K : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+        ∀ (K : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
           (a : A ⟶ (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj K)
           (b : Bo ⟶ (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj K),
           (edsRestrictFst B S hS hsq).mapDerivedCategory.map a ≫
@@ -229,7 +234,7 @@ This is `AlgebraicGeometry.Space.exists_iso_of_glueData_of_isIso` at the canonic
 form in which the elementary-distinguished-square step of Stacks 09RJ recognises the glued
 comparison morphism as an isomorphism. -/
 theorem exists_iso_of_restrictIso_eds
-    (F E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (F E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (a : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅
       (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj E)
     (b : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅
@@ -265,24 +270,24 @@ The source's object `B` of `D(𝒪_V)` is written `Bo` here, the letter `B` bein
 site. -/
 theorem exists_glued_isPerfect_object_and_iso
     (A : DerivedCategory
-      (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2))
+      (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property))
     (Bo : DerivedCategory
-      (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
-    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
-      (edsOpen B S hS hsq).2).IsPerfect A)
-    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2).IsPerfect Bo)
+      (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
+    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+      (edsOpen B S hS hsq).property).IsPerfect A)
+    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property).IsPerfect Bo)
     (c : (edsRestrictFst B S hS hsq).mapDerivedCategory.obj A ≅
       (edsRestrictSnd B S hS hsq).mapDerivedCategory.obj Bo) :
-    ∃ (F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    ∃ (F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
       (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅ A)
       (g : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅ Bo),
-      (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect F ∧
+      (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect F ∧
         c.hom = (edsRestrictFst B S hS hsq).mapDerivedCategory.map f.inv ≫
           (edsDerivedRestrictCompOpen B S hS hsq).hom.app F ≫
             (edsDerivedRestrictCompEtale B S hS hsq).inv.app F ≫
             (edsRestrictSnd B S hS hsq).mapDerivedCategory.map g.hom ∧
-        ∀ (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+        ∀ (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
           (a : A ≅ (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj E)
           (b : Bo ≅ (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj E),
           (edsRestrictFst B S hS hsq).mapDerivedCategory.map a.hom ≫

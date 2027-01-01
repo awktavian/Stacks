@@ -45,15 +45,19 @@ This file proves the first two parts, with the generator and its product propert
 * [Stacks Project, Tag 09IY](https://stacks.math.columbia.edu/tag/09IY)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
+attribute [local instance] AlgebraicGeometry.Space.qcohDerivedProp_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck CategoryTheory.Limits.hasProduct_comp_obj
+attribute [-instance] CategoryTheory.Limits.hasProduct_comp_obj
 
 namespace AlgebraicGeometry.Space
 
@@ -76,7 +80,7 @@ theorem bijective_comp_single_limitComparison_baseRingTensorModule
     (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (Msys : ℕᵒᵖ ⥤ ModuleCat.{u} (baseRing B S hS T))
     (hsurj : ∀ n : ℕ, Function.Surjective (Msys.map (homOfLE (Nat.le_succ n)).op))
     [HasProduct fun n : ℕ =>
@@ -91,7 +95,8 @@ theorem bijective_comp_single_limitComparison_baseRingTensorModule
         fun n : ℕ => a ≫ (DerivedCategory.singleFunctor _ 0).map
           ((baseRingTensorModule B S hS X (baseRingHomOfMap f)).map
             (Pi.π (fun n : ℕ => Msys.obj ⟨n⟩) n))))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : qcohDerivedProp B S hS X E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : qcohDerivedProp B S
+        hS X E) :
     Function.Bijective
       (fun a : E ⟶ (DerivedCategory.singleFunctor _ 0).obj
           ((baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (limit Msys)) =>
@@ -101,7 +106,7 @@ theorem bijective_comp_single_limitComparison_baseRingTensorModule
   let Φ := baseRingTensorModule B S hS X (baseRingHomOfMap f)
   let A : (qcohDerivedProp B S hS X).FullSubcategory :=
     ⟨(DerivedCategory.singleFunctor _ 0).obj (Φ.obj (limit Msys)),
-      derivedCategoryB_singleFunctor_obj B S hS X.1 X.2 _
+      derivedCategoryB_singleFunctor_obj B S hS X.obj X.property _
         (isQuasicoherentOnSite_baseRingTensorModule B S hS X _ _)⟩
   have hrow := bijective_comp_single_limitComparison Φ Msys
     (shortExact_map_inverseLimitSequence_baseRingTensorModule f hflat hT Msys hsurj)
@@ -120,10 +125,11 @@ theorem qcqs_of_isFinitePresentation_schemeSpace (hZ : B.Contains (⊤_ Scheme.{
     {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS} (f : X ⟶ schemeSpace T)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
     (hfp : IsFinitePresentation B S hS f.hom) :
-    IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
-  have hTaff : IsAffineSpace B S hS (schemeSpace T).1 := isAffineSpace_yoneda B S hS T hT
-  qcqs_of_isFinitePresentation B S hS hZ X.2 (schemeSpace T).2 hTaff.isQuasiCompactSpace
-    (isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZ (schemeSpace T).1
+    IsQuasiCompactSpace B S hS X.obj ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.obj :=
+  have hTaff : IsAffineSpace B S hS (schemeSpace T).obj := isAffineSpace_yoneda B S hS T hT
+  qcqs_of_isFinitePresentation B S hS hZ X.property (schemeSpace
+      T).property hTaff.isQuasiCompactSpace
+    (isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZ (schemeSpace T).obj
       (isAbsolutelySeparated_of_isAffineSpace B S hS hZ hTaff)) hfp
 
 /-- `AlgebraicGeometry.Space.bijective_comp_single_limitComparison_baseRingTensorModule` for
@@ -147,7 +153,8 @@ theorem bijective_comp_single_limitComparison_baseRingTensorModule_of_isFinitePr
         fun n : ℕ => a ≫ (DerivedCategory.singleFunctor _ 0).map
           ((baseRingTensorModule B S hS X (baseRingHomOfMap f)).map
             (Pi.π (fun n : ℕ => Msys.obj ⟨n⟩) n))))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : qcohDerivedProp B S hS X E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : qcohDerivedProp B S
+        hS X E) :
     Function.Bijective
       (fun a : E ⟶ (DerivedCategory.singleFunctor _ 0).obj
           ((baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (limit Msys)) =>

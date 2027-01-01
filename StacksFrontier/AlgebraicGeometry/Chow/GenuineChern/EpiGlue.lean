@@ -72,12 +72,12 @@ theorem existsUnique_comp_eq_of_restrict (q₁ : F ⟶ L₁) [Epi q₁] (q₂ : 
 
 /-- A surjection between two invertible modules on a scheme is an isomorphism. -/
 theorem isIso_of_epi_of_isInvertible {M N : Y.Modules} (φ : M ⟶ N) [hφ : Epi φ]
-    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M)
-    (hN : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N) :
+    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M)
+    (hN : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N) :
     IsIso φ := by
-  have hMs : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M :=
+  have hMs : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hM
-  have hNs : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N :=
+  have hNs : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hN
   exact @Stacks.SheafOfModules.isIso_of_epi_of_isInvertible Y.toRingedSpace M N φ hφ hMs hNs
 
@@ -85,8 +85,8 @@ theorem isIso_of_epi_of_isInvertible {M N : Y.Modules} (φ : M ⟶ N) [hφ : Epi
 modules is a unique isomorphism. -/
 private theorem existsUnique_iso_of_existsUnique_comp_eq (q₁ : F ⟶ L₁) [Epi q₁] (q₂ : F ⟶ L₂)
     [Epi q₂]
-    (h₁ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₁)
-    (h₂ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₂)
+    (h₁ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L₁)
+    (h₂ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L₂)
     (h : ∃! φ : L₁ ⟶ L₂, q₁ ≫ φ = q₂) : ∃! φ : L₁ ≅ L₂, q₁ ≫ φ.hom = q₂ := by
   obtain ⟨φ, hφ, huniq⟩ := h
   have : Epi φ := by
@@ -99,8 +99,8 @@ include hj in
 /-- **Two invertible quotients of one module that agree locally are isomorphic**, by a unique
 isomorphism over the module. The local factorizations are arbitrary morphisms. -/
 theorem existsUnique_iso_of_pullback (q₁ : F ⟶ L₁) [Epi q₁] (q₂ : F ⟶ L₂) [Epi q₂]
-    (h₁ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₁)
-    (h₂ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₂)
+    (h₁ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L₁)
+    (h₂ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L₂)
     (h : ∀ i, ∃ ψ : (Scheme.Modules.pullback (j i)).obj L₁ ⟶
         (Scheme.Modules.pullback (j i)).obj L₂,
       (Scheme.Modules.pullback (j i)).map q₁ ≫ ψ = (Scheme.Modules.pullback (j i)).map q₂) :
@@ -112,8 +112,8 @@ include hj in
 /-- **Two invertible quotients of one module that agree locally are isomorphic**, from local
 factorizations of the restrictions. -/
 theorem existsUnique_iso_of_restrict (q₁ : F ⟶ L₁) [Epi q₁] (q₂ : F ⟶ L₂) [Epi q₂]
-    (h₁ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₁)
-    (h₂ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₂)
+    (h₁ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L₁)
+    (h₂ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L₂)
     (h : ∀ i, ∃ ψ : (Scheme.Modules.restrictFunctor (j i)).obj L₁ ⟶
         (Scheme.Modules.restrictFunctor (j i)).obj L₂,
       (Scheme.Modules.restrictFunctor (j i)).map q₁ ≫ ψ =

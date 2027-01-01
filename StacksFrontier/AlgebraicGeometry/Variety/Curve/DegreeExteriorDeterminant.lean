@@ -120,7 +120,7 @@ of modules of rank one on a ringed space is invertible by clause 1 of [Stacks, T
 flatness or finite presentation is needed, so this is not the route of [Stacks, Tag 0FJN]. -/
 theorem isInvertible_determinant {X : Scheme.{u}} (F : X.Modules) (n : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F n] :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (determinant F) :=
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (determinant F) :=
   have := isFiniteLocallyFreeOfRank_determinant F n
   Stacks.RingedSpace.isInvertible_of_isFiniteLocallyFreeOfRank_one X.toRingedSpace _
 

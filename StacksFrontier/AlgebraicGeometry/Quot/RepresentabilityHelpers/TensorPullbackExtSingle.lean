@@ -25,6 +25,8 @@ of Stacks 08JY.
 A step of the proof of Stacks 08K6; no declaration here carries a `@[stacks]` attribute.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -81,7 +83,6 @@ end CochainComplex.KFlatBifunctor
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleRingedTopos
 
@@ -107,7 +108,7 @@ theorem tensorPullbackComplexSingleSingleIso_hom_naturality
       (tensorPullbackComplexSingleSingleIso f G N).hom ≫
         (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map
           (((tensorPullbackBifunctor f).obj G).map q) := by
-  show HomologicalComplex.mapBifunctorMap
+  change HomologicalComplex.mapBifunctorMap
       (𝟙 ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G))
       ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map q) (tensorPullbackBifunctor f)
       (ComplexShape.up ℤ) ≫
@@ -123,64 +124,67 @@ theorem tensorPullbackComplexSingleSingleIso_hom_naturality
     (tensorPullbackBifunctor f) _ q),
     CochainComplex.KFlatBifunctor.rowComplexSingleObjIso_hom_naturality, Category.assoc]
 
-variable (F : Modules.{u, u} B S hS X.1 X.2)
+variable (F : Modules.{u, u} B S hS X.obj X.property)
 
 /-- The identification `(𝒢[0] ⊗ f^*𝒩[0])[0] ≅ (𝒢 ⊗ f^*𝒩)[0]` in the derived category. -/
 def tensorPullbackComplexDerivedSingleShiftZeroIso
     (N : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :
     (tensorPullbackComplexDerived f ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G)
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj N))⟦(0 : ℤ)⟧ ≅
-      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj
+      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj
         (((tensorPullbackBifunctor f).obj G).obj N) :=
-  (shiftFunctorZero (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) ℤ).app _ ≪≫
+  (shiftFunctorZero (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) ℤ).app _ ≪≫
     DerivedCategory.Q.mapIso (tensorPullbackComplexSingleSingleIso f G N)
 
 /-- **`Ext^0(ℱ[0], 𝒢[0] ⊗ f^*𝒩) = Hom(ℱ, 𝒢 ⊗ f^*𝒩)`.** -/
 def tensorPullbackExtGroupSingleZeroEquiv
     (N : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :
     (tensorPullbackExtGroup B S hS
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F) f
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F) f
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G) N 0 : Type (u + 1)) ≃
       (F ⟶ ((tensorPullbackBifunctor f).obj G).obj N) where
-  toFun x := (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).preimage
+  toFun x := (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).preimage
     (x ≫ (tensorPullbackComplexDerivedSingleShiftZeroIso f G N).hom)
-  invFun φ := (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ ≫
+  invFun φ := (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ ≫
     (tensorPullbackComplexDerivedSingleShiftZeroIso f G N).inv
   left_inv x :=
     (congrArg (· ≫ (tensorPullbackComplexDerivedSingleShiftZeroIso f G N).inv)
-      (Functor.map_preimage (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0)
+      (Functor.map_preimage
+          (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0)
         (x ≫ (tensorPullbackComplexDerivedSingleShiftZeroIso f G N).hom))).trans
       ((Category.assoc _ _ _).trans ((congrArg (x ≫ ·)
         (tensorPullbackComplexDerivedSingleShiftZeroIso f G N).hom_inv_id).trans
         (Category.comp_id x)))
   right_inv φ :=
-    (congrArg (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).preimage
+    (congrArg (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).preimage
       ((Category.assoc _ _ _).trans ((congrArg
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ ≫ ·)
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ ≫ ·)
         (tensorPullbackComplexDerivedSingleShiftZeroIso f G N).inv_hom_id).trans
         (Category.comp_id _)))).trans
       (Functor.preimage_map
-        (F := DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0) φ)
+        (F := DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0) φ)
 
 /-- The identification `(𝒢[0] ⊗ f^*𝒩[0])[0] ≅ (𝒢 ⊗ f^*𝒩)[0]` is natural in `𝒩`. -/
 theorem tensorPullbackComplexDerivedSingleShiftZeroIso_hom_naturality
     {N N' : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)} (q : N ⟶ N') :
-    ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map ((tensorPullbackComplex f
+    ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map ((tensorPullbackComplex f
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G)).map
           ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map q)))⟦(0 : ℤ)⟧' ≫
         (tensorPullbackComplexDerivedSingleShiftZeroIso f G N').hom =
       (tensorPullbackComplexDerivedSingleShiftZeroIso f G N).hom ≫
-        (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map
+        (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map
           (((tensorPullbackBifunctor f).obj G).map q) := by
-  have h₁ := (shiftFunctorZero (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) ℤ).hom.naturality
-    ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map ((tensorPullbackComplex f
+  have h₁ := (shiftFunctorZero (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+      ℤ).hom.naturality
+    ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map ((tensorPullbackComplex f
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G)).map
           ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map q)))
   have h₂ :=
-    (Functor.map_comp (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)) _ _).symm.trans
-      ((congrArg (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map
+    (Functor.map_comp (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)) _
+        _).symm.trans
+      ((congrArg (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map
         (tensorPullbackComplexSingleSingleIso_hom_naturality f G q)).trans
-        (Functor.map_comp (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)) _ _))
+        (Functor.map_comp (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)) _ _))
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₂).trans (Category.assoc _ _ _).symm)))
 
@@ -188,53 +192,56 @@ theorem tensorPullbackComplexDerivedSingleShiftZeroIso_hom_naturality
 theorem tensorPullbackExtGroupSingleZeroEquiv_naturality
     {N N' : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)} (q : N ⟶ N')
     (x : (tensorPullbackExtGroup B S hS
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F) f
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F) f
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G) N 0 : Type (u + 1))) :
     tensorPullbackExtGroupSingleZeroEquiv f G F N'
         (tensorPullbackExtGroupMap B S hS
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F) f
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F) f
           ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G) q 0 x) =
       tensorPullbackExtGroupSingleZeroEquiv f G F N x ≫
         ((tensorPullbackBifunctor f).obj G).map q := by
-  show (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).preimage
-      ((x ≫ ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map ((tensorPullbackComplex f
+  change (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).preimage
+      ((x ≫ ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map
+          ((tensorPullbackComplex f
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G)).map
           ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map q)))⟦(0 : ℤ)⟧') ≫
         (tensorPullbackComplexDerivedSingleShiftZeroIso f G N').hom) =
-    (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).preimage
+    (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).preimage
       (x ≫ (tensorPullbackComplexDerivedSingleShiftZeroIso f G N).hom) ≫
         ((tensorPullbackBifunctor f).obj G).map q
-  exact (congrArg (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).preimage
+  exact (congrArg
+      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).preimage
     ((Category.assoc _ _ _).trans ((congrArg (x ≫ ·)
       (tensorPullbackComplexDerivedSingleShiftZeroIso_hom_naturality f G q)).trans
       (Category.assoc _ _ _).symm))).trans
     ((Functor.preimage_comp _ _).trans (congrArg (_ ≫ ·) (Functor.preimage_map
-      (F := DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0) _)))
+      (F := DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0) _)))
 
 /-- **`Ext^i(ℱ[0], 𝒢[0] ⊗ f^*𝒩) = 0` for `i < 0`.** -/
 theorem subsingleton_tensorPullbackExtGroup_single_of_neg
     (N : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) {i : ℤ} (hi : i < 0) :
     Subsingleton (tensorPullbackExtGroup B S hS
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F) f
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F) f
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G) N i : Type (u + 1)) := by
-  let M : Modules.{u, u} B S hS X.1 X.2 := ((tensorPullbackBifunctor f).obj G).obj N
-  let K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ :=
-    ((CochainComplex.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj M)⟦i⟧
+  let M : Modules.{u, u} B S hS X.obj X.property := ((tensorPullbackBifunctor f).obj G).obj N
+  let K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ :=
+    ((CochainComplex.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj M)⟦i⟧
   have : K.IsStrictlyGE (-i) :=
     CochainComplex.isStrictlyGE_shift _ 0 i (-i) (by omega)
   have hsub : Subsingleton
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F ⟶
-        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).obj K) :=
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F ⟶
+        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).obj K) :=
     DerivedCategory.subsingleton_hom_of_isStrictlyLE_of_isStrictlyGE
-      ((CochainComplex.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F) K 0 (-i) (by omega)
+      ((CochainComplex.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj
+          F) K 0 (-i) (by omega)
   let e : (tensorPullbackComplexDerived f
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj G)
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj N))⟦i⟧ ≅
-      (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).obj K :=
-    (shiftFunctor (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) i).mapIso
-        ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).mapIso
+      (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).obj K :=
+    (shiftFunctor (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) i).mapIso
+        ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).mapIso
           (tensorPullbackComplexSingleSingleIso f G N)) ≪≫
-      ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).commShiftIso i).symm.app _
+      ((DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).commShiftIso i).symm.app _
   exact (Iso.homCongr (Iso.refl _) e).subsingleton
 
 end AlgebraicGeometry.Space

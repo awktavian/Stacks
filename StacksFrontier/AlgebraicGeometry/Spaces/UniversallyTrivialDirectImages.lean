@@ -70,11 +70,13 @@ space have injective resolutions (`AlgebraicGeometry.Space.hasInjectiveResolutio
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -89,7 +91,7 @@ variable (B S hS) in
 `𝒪_Y = c_*𝒪_X` and `R¹c_*𝒪_X = 0`: the canonical map `𝒪_Y ⟶ c_*𝒪_X` is an isomorphism and the
 first higher direct image of the structure sheaf of `X` vanishes. -/
 def HasTrivialDirectImages {X Y : AlgebraicSpaces B S hS} (c : X ⟶ Y) : Prop :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   IsIso (pushforwardStructureProjection B S hS c) ∧
     IsZero (((modulePushforward B S hS c).rightDerived 1).obj
       (SheafOfModules.unit (structureRingSheaf B S hS X)))

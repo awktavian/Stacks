@@ -40,7 +40,7 @@ namespace Stacks.Cohomology.SiteModules
 
 universe w v u v' u'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -79,10 +79,10 @@ image of the unit section to the unit section. -/
 theorem globalSectionsRingHom_val_eq {W : Y.Cᵒᵖ} {Z : X.Cᵒᵖ}
     (θ : f.toToposHom.pushforward ⋙ sectionsFunctor Y.J W ⟶ sectionsFunctor X.J Z)
     (b : RingCat.sectionsSubring (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj) :
-    (globalSectionsRingHom f b).1 Z =
+    (globalSectionsRingHom f b).val Z =
       θ.app (Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
         ((sectionsFunctor Y.J W).map ((sheafCompose Y.J (forget RingCat.{w})).map f.fSharp)
-          (b.1 W)) := by
+          (b.val W)) := by
   set U := SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
   set e := unitTerminalHomEquiv (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
   set x := (MorphismOfTopoi.pushforwardTerminalSection f.toToposHom).hom.app W
@@ -106,23 +106,23 @@ theorem globalSectionsRingHom_val_eq {W : Y.Cᵒᵖ} {Z : X.Cᵒᵖ}
   -- the transported multiplication by `b`
   set c := pushforwardModulesUnitHomEquiv f U
     (unitEnd (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) b ≫ pushforwardUnitSection f)
-  have h₁ : (globalSectionsRingHom f b).1 Z = c.hom.app Z (terminalSheafSection X.J Z) := by
-    show (pushforwardUnitEndMap f b).val.app Z (1 :
+  have h₁ : (globalSectionsRingHom f b).val Z = c.hom.app Z (terminalSheafSection X.J Z) := by
+    change (pushforwardUnitEndMap f b).val.app Z (1 :
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj Z) = _
     rw [pushforwardUnitEndMap_eq, pushforwardUnitHomEquiv_eq]
     exact unitTerminalHomEquiv_symm_val_app_one _ _ c Z
   have h₂ : (f.toToposHom.pushforward.map c).hom.app W x =
-      (pushforwardUnitSection f).val.app W (b.1 W) :=
-    (key _).trans (congrArg ((pushforwardUnitSection f).val.app W) (one_mul (b.1 W)))
-  have h₃ : (pushforwardUnitSection f).val.app W (b.1 W) =
+      (pushforwardUnitSection f).val.app W (b.val W) :=
+    (key _).trans (congrArg ((pushforwardUnitSection f).val.app W) (one_mul (b.val W)))
+  have h₃ : (pushforwardUnitSection f).val.app W (b.val W) =
       moduleSMulObj (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
         (f.toToposHom.pushforward ⋙ sectionsFunctor Y.J W)
         ((sectionsFunctor Y.J W).map ((sheafCompose Y.J (forget RingCat.{w})).map f.fSharp)
-          (b.1 W))
+          (b.val W))
         ((pushforwardUnitSection f).val.app W one) := by
-    refine Eq.trans ?_ (pushforwardModules_smul f U W (b.1 W) _)
-    refine Eq.trans (congrArg ((pushforwardUnitSection f).val.app W) (mul_one (b.1 W)).symm) ?_
-    exact ((pushforwardUnitSection f).val.app W).hom.map_smul (b.1 W) one
+    refine Eq.trans ?_ (pushforwardModules_smul f U W (b.val W) _)
+    refine Eq.trans (congrArg ((pushforwardUnitSection f).val.app W) (mul_one (b.val W)).symm) ?_
+    exact ((pushforwardUnitSection f).val.app W).hom.map_smul (b.val W) one
   refine h₁.trans ((hθ _ c).symm.trans ((congrArg (θ.app _) (h₂.trans h₃)).trans
     ((moduleSMulObj_naturality (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U θ _ _).trans ?_)))
   refine Eq.trans (congrArg (moduleSMulObj (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U

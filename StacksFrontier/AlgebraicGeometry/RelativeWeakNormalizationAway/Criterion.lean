@@ -54,7 +54,7 @@ theorem specMap_surjective_of_isIntegral_of_ker_le_nilradical
     Function.Surjective (Scheme.Spec.map (CommRingCat.ofHom (algebraMap A C)).op) := by
   change Function.Surjective (PrimeSpectrum.comap (algebraMap A C))
   intro p
-  have hp : p.asIdeal.IsPrime := p.2
+  have hp : p.asIdeal.IsPrime := p.isPrime
   have hkerP : RingHom.ker (algebraMap A C) ≤ p.asIdeal :=
     hker.trans (nilradical_le_prime p.asIdeal)
   obtain ⟨q, _, hqprime, hqp⟩ :=

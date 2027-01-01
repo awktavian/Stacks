@@ -256,7 +256,7 @@ theorem exists_isStalkBasis_genericPoint
     [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
     ∃ e : L.presheaf.stalk (genericPoint X),
       Stacks.Divisors.IsStalkBasis L (genericPoint X) e := by
-  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := ‹_›
+  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := ‹_›
   obtain ⟨W, hW, e, hb⟩ := Stacks.Divisors.isTrivializedNear_of_isInvertible L (genericPoint X)
   exact ⟨L.presheaf.germ W (genericPoint X) hW e, hb _ hW⟩
 
@@ -317,8 +317,8 @@ theorem orderOfVanishingMeromorphic_tensorMeromorphicSection
         (tensorMeromorphicSection X L N s t)
         (isRegularMeromorphicSection_tensorMeromorphicSection X L N s t hs ht) Z =
       orderOfVanishingMeromorphic X L s hs Z + orderOfVanishingMeromorphic X N t ht Z := by
-  obtain ⟨m, hm, a, ha⟩ := (orderOfVanishingMeromorphicData X L s hs Z).2.1
-  obtain ⟨n, hn, b, hb⟩ := (orderOfVanishingMeromorphicData X N t ht Z).2.1
+  obtain ⟨m, hm, a, ha⟩ := (orderOfVanishingMeromorphicData X L s hs Z).property.1
+  obtain ⟨n, hn, b, hb⟩ := (orderOfVanishingMeromorphicData X N t ht Z).property.1
   have hsa : meromorphicGenericValue X L s =
       a • L.presheaf.stalkSpecializes ((genericPoint_spec X).specializes trivial) m :=
     meromorphicGenericValue_eq X L s _ ha
@@ -343,10 +343,10 @@ theorem orderOfVanishingMeromorphic_tensorMeromorphicSection
       (tensorStalkTmul_stalkSpecializes L N ((genericPoint_spec X).specializes trivial) m n)
   have hordP := (orderOfVanishingMeromorphicData X (Scheme.Modules.tensorObj L N)
     (tensorMeromorphicSection X L N s t)
-    (isRegularMeromorphicSection_tensorMeromorphicSection X L N s t hs ht) Z).2.2
+    (isRegularMeromorphicSection_tensorMeromorphicSection X L N s t hs ht) Z).property.2
       (tensorStalkTmul L N Z.genericPoint m n) hmn (a * b) hcoord
-  have hordL := (orderOfVanishingMeromorphicData X L s hs Z).2.2 m hm a ha
-  have hordN := (orderOfVanishingMeromorphicData X N t ht Z).2.2 n hn b hb
+  have hordL := (orderOfVanishingMeromorphicData X L s hs Z).property.2 m hm a ha
+  have hordN := (orderOfVanishingMeromorphicData X N t ht Z).property.2 n hn b hb
   exact hordP.trans ((Scheme.ord_mul ha0 hb0).trans
     (congrArg₂ (· + ·) hordL.symm hordN.symm))
 

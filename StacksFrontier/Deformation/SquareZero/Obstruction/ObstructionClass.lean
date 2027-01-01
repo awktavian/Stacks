@@ -272,14 +272,14 @@ public def reducedRelation
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x : RingHom.ker (presentationToB D)) :
     (Algebra.Generators.self D.S₁.A D.S₁.B).toExtension.ker :=
-  ⟨coefficientReduction D x.1, by
+  ⟨coefficientReduction D x.val, by
     apply RingHom.mem_ker.mpr
-    have h := DFunLike.congr_fun (presentationToB_factor D) x.1
-    change reducedPresentationToB D (coefficientReduction D x.1) =
-      presentationToB D x.1 at h
-    change reducedPresentationToB D (coefficientReduction D x.1) = 0
+    have h := DFunLike.congr_fun (presentationToB_factor D) x.val
+    change reducedPresentationToB D (coefficientReduction D x.val) =
+      presentationToB D x.val at h
+    change reducedPresentationToB D (coefficientReduction D x.val) = 0
     rw [h]
-    exact RingHom.mem_ker.mp x.2⟩
+    exact RingHom.mem_ker.mp x.property⟩
 
 /-- The conormal functional sends the class of a reduced relation to the relation difference. -/
 public theorem conormalFunctional_reducedRelation
@@ -298,7 +298,7 @@ public theorem cotangentComplex_reducedRelation
     (x : RingHom.ker (presentationToB D)) :
     (Algebra.Generators.self D.S₁.A D.S₁.B).toExtension.cotangentComplex
       (Algebra.Extension.Cotangent.mk (reducedRelation D x)) =
-        reducedPolynomialDifferential D x.1 := by
+        reducedPolynomialDifferential D x.val := by
   rw [Algebra.Extension.cotangentComplex_mk]
   rfl
 
@@ -334,7 +334,7 @@ public theorem relationDifference_spec
     (x : RingHom.ker (presentationToB D)) :
     ((D.X₂.kernelEquiv (relationDifference D x) :
       RingHom.ker D.X₂.toB.toRingHom) : D.X₂.B') =
-      (presentationEval₂ D) x.1 -
+      (presentationEval₂ D) x.val -
         ((D.X₂.kernelEquiv (D.mapN (relationEval₁ D x)) :
           RingHom.ker D.X₂.toB.toRingHom) : D.X₂.B') := by
   change ((D.X₂.kernelEquiv
@@ -350,11 +350,11 @@ public theorem relationAgreement_iff_evaluationDifference
     (z : D.S₁.B → D.X₂.B')
     (hz : ∀ b, D.X₂.toB (z b) = algebraMap D.S₁.B D.S₂.B b) :
     (∀ x : RingHom.ker (presentationToB D),
-      (presentationEval₂With D z) x.1 =
+      (presentationEval₂With D z) x.val =
         ((D.X₂.kernelEquiv (D.mapN (relationEval₁ D x)) :
           RingHom.ker D.X₂.toB.toRingHom) : D.X₂.B')) ↔
     (∀ x : RingHom.ker (presentationToB D),
-      evaluationDifferenceWith D z hz x.1 = -relationDifference D x) := by
+      evaluationDifferenceWith D z hz x.val = -relationDifference D x) := by
   refine ⟨fun h x ↦ ?_, fun h x ↦ ?_⟩
   · apply D.X₂.kernelEquiv.injective
     apply Subtype.ext
@@ -422,11 +422,11 @@ private theorem evaluationDifferenceWith_eq_cotangentComplex
     (ht : ∀ b, evaluationDifferenceWith D z hz (MvPolynomial.X b) =
       t ((Algebra.Generators.self D.S₁.A D.S₁.B).cotangentSpaceBasis b))
     (x : RingHom.ker (presentationToB D)) :
-    evaluationDifferenceWith D z hz x.1 =
+    evaluationDifferenceWith D z hz x.val =
       t ((Algebra.Generators.self D.S₁.A D.S₁.B).toExtension.cotangentComplex
         (Algebra.Extension.Cotangent.mk (reducedRelation D x))) := by
   rw [cotangentComplex_reducedRelation]
-  exact evaluationDifferenceWith_eq_differential D z hz t ht x.1
+  exact evaluationDifferenceWith_eq_differential D z hz t ht x.val
 
 /-- If a family of lifts makes the relations agree, then minus its evaluation difference
 pulls back along the cotangent complex to the conormal functional. -/
@@ -436,7 +436,7 @@ private theorem lcomp_cotangentComplex_neg_evaluationDifferenceLinear
     (z : D.S₁.B → D.X₂.B')
     (hz : ∀ b, D.X₂.toB (z b) = algebraMap D.S₁.B D.S₂.B b)
     (hrel : ∀ x : RingHom.ker (presentationToB D),
-      (presentationEval₂With D z) x.1 =
+      (presentationEval₂With D z) x.val =
         ((D.X₂.kernelEquiv (D.mapN (relationEval₁ D x)) :
           RingHom.ker D.X₂.toB.toRingHom) : D.X₂.B')) :
     LinearMap.lcomp D.S₁.B D.S₂.N
@@ -463,7 +463,7 @@ private theorem evaluationDifferenceWith_adjustedLift₂_eq_neg
       (Algebra.Generators.self D.S₁.A D.S₁.B).toExtension.cotangentComplex t =
         conormalFunctional D)
     (x : RingHom.ker (presentationToB D)) :
-    evaluationDifferenceWith D (adjustedLift₂ D t) (adjustedLift₂_toB D t) x.1 =
+    evaluationDifferenceWith D (adjustedLift₂ D t) (adjustedLift₂_toB D t) x.val =
       -relationDifference D x := by
   rw [evaluationDifferenceWith_eq_cotangentComplex D _ _ (-t) (fun b ↦
       (evaluationDifferenceWith_adjusted_X D t b).trans (LinearMap.neg_apply t _).symm) x,
@@ -483,7 +483,7 @@ public theorem conormalClass_eq_zero_iff_relationAgreement
       ∃ z : D.S₁.B → D.X₂.B',
         (∀ b, D.X₂.toB (z b) = algebraMap D.S₁.B D.S₂.B b) ∧
         (∀ x : RingHom.ker (presentationToB D),
-          (presentationEval₂With D z) x.1 =
+          (presentationEval₂With D z) x.val =
             ((D.X₂.kernelEquiv (D.mapN (relationEval₁ D x)) :
               RingHom.ker D.X₂.toB.toRingHom) : D.X₂.B')) := by
   intro P

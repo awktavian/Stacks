@@ -82,7 +82,7 @@ theorem chartSection_preimage_basicOpen_eq_top {W : X.Opens} (hW : IsAffineOpen 
       (chartSection_comp_chartMap E hW hσ)
     simpa using h
   have hσy := mem_nonvanishingLocusOn_tautologicalSection E Q hσ e hqe W hW s ht
-    (x := W.ι.base y) y.2
+    (x := W.ι.base y) y.property
   have hchart := (Set.ext_iff.mp
       (Stacks.NonvanishingLocusRestrict.preimage_nonvanishingLocusOn
         (chartMap E (symPieces E) hW) (tautologicalTwist E (symPieces E))

@@ -268,7 +268,7 @@ theorem isPerfect_of_isZero_projSpace
   have hT : T ∈ distTriang _ :=
     Pretriangulated.isomorphic_distinguished _ (Pretriangulated.contractible_distinguished U) _
       (Pretriangulated.Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _)
-        (hY.iso (isZero_zero _)) (by simp [T]; rfl) ((isZero_zero _).eq_of_tgt _ _)
+        (hY.iso (isZero_zero _)) (by simp [T]) ((isZero_zero _).eq_of_tgt _ _)
         (hY.eq_of_src _ _))
   exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_obj₃_of_distinguished T hT
     (isPerfect_twistSingle k n 0) (isPerfect_twistSingle k n 0)

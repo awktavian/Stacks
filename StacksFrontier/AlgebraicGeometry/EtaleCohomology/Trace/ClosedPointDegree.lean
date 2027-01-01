@@ -67,7 +67,7 @@ public theorem residue_comp_algebraMap_surjective {R S : Type*} [CommRing R] [Co
   intro y
   obtain ⟨s, rfl⟩ := IsLocalRing.residue_surjective y
   obtain ⟨⟨a, b⟩, rfl⟩ := IsLocalization.mk'_surjective p.primeCompl s
-  obtain ⟨c, i, hi, hci⟩ := hp.exists_inv (b.2 : (b : R) ∉ p)
+  obtain ⟨c, i, hi, hci⟩ := hp.exists_inv (b.property : (b : R) ∉ p)
   have hbc : (b : R) * c - 1 ∈ p :=
     (show (b : R) * c - 1 = -i by linear_combination hci) ▸ p.neg_mem hi
   have h1 : IsLocalRing.residue S (algebraMap R S ((b : R) * c)) = 1 := by
@@ -188,7 +188,7 @@ private theorem finite_setOf_algHom_pow_eq (k A : Type*) [Field k] [Finite k] [C
   have hq : 1 < Nat.card k ^ N := Nat.one_lt_pow (by omega) Finite.one_lt_card
   have hT : {y : K | y ^ (Nat.card k ^ N) = y}.Finite := by
     refine (Polynomial.finite_setOfPred_isRoot
-      (FiniteField.X_pow_card_sub_X_ne_zero K hq)).subset fun y hy => ?_
+      (Polynomial.X_pow_sub_X_ne_zero hq)).subset fun y hy => ?_
     simp only [Set.mem_ofPred_eq, Polynomial.IsRoot.def, Polynomial.eval_sub,
       Polynomial.eval_pow, Polynomial.eval_X] at hy ⊢
     rw [hy, sub_self]
@@ -274,7 +274,7 @@ public theorem finite_setOf_residueDegree_le {k : Type u} [Field k] [Finite k] {
   have hinj : Function.Injective (fun y : U => (hU.primeIdealOf y).asIdeal) := fun y₁ y₂ h =>
     (TopCat.homeoOfIso (Scheme.forgetToTop.mapIso hU.isoSpec)).injective (PrimeSpectrum.ext h)
   have himg : {x : X | (IsClosed ({x} : Set X) ∧ residueDegree f x ≤ n) ∧ x ∈ U}
-      = Subtype.val '' {y : U | IsClosed ({y.1} : Set X) ∧ residueDegree f y.1 ≤ n} := by
+      = Subtype.val '' {y : U | IsClosed ({y.val} : Set X) ∧ residueDegree f y.val ≤ n} := by
     ext z
     exact ⟨fun ⟨hP, hz⟩ => ⟨⟨z, hz⟩, hP, rfl⟩, fun ⟨⟨z, hz⟩, hP, h⟩ => h ▸ ⟨hP, hz⟩⟩
   rw [himg]
@@ -290,12 +290,12 @@ closed points of residue degree at most `n`, as a subset of the closed points. -
 @[ega "IV 10.4.11.1" "(ii), special case"]
 public theorem finite_setOf_closedPoints_residueDegree_le {k : Type u} [Field k] [Finite k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] (n : ℕ) :
-    {x : closedPoints X | residueDegree f x.1 ≤ n}.Finite := by
+    {x : closedPoints X | residueDegree f x.val ≤ n}.Finite := by
   refine Set.Finite.of_finite_image (f := (Subtype.val : closedPoints X → X)) ?_
     Subtype.val_injective.injOn
   refine (finite_setOf_residueDegree_le f n).subset ?_
   rintro x ⟨y, hy, rfl⟩
-  exact ⟨y.2, hy⟩
+  exact ⟨y.property, hy⟩
 
 end Stacks.EtaleCohomology
 

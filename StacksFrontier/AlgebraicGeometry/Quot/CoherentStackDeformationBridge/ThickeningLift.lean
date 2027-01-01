@@ -51,7 +51,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe u
@@ -82,18 +81,19 @@ presentation, flat over `T'`, with support proper over `T'` — together with an
 `(X_h)^*𝒢' ≅ 𝒢`, that is, a morphism `ξ ⟶ (T', 𝒢')` of `Coh_{X/Y}` over `h`. -/
 structure ThickeningLift (ξ : CoherentObject D) {T' : SchemesOver D.Y} (h : ξ.T ⟶ T') where
   /-- The lifted module on `X_{T'}`. -/
-  F : Modules.{u, u} B S hS (D.space T').1 (D.space T').2
+  F : Modules.{u, u} B S hS (D.space T').obj (D.space T').property
   /-- It is quasi-coherent (Stacks 03G9). -/
   quasicoherent : F.IsQuasicoherentOnSite
   /-- It is of finite presentation (Stacks 03DL). -/
   finitePresentation : F.IsFinitePresentationOnSite
   /-- It is flat over `T'` (Stacks 05VV). -/
-  flat : IsFlatOver B S hS (D.space T').2 (D.projection T').hom F
+  flat : IsFlatOver B S hS (D.space T').property (D.projection T').hom F
   /-- Its support is a closed subset proper over `T'` (Stacks 0CZD). -/
   properSupport : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T').hom)
       (hU : IsClosed (D.support T' F)),
-      IsProperOver B S hS (D.space T').2
-        ((schemeSpaceFunctor B S hS).obj T'.left).2 (D.projection T').hom hp (D.support T' F) hU
+      IsProperOver B S hS (D.space T').property
+        ((schemeSpaceFunctor B S hS).obj T'.left).property (D.projection
+            T').hom hp (D.support T' F) hU
   /-- The comparison of its inverse image along `X_h` with the module of `ξ`. -/
   fibre : (modulePullback B S hS (D.relativeMap h)).obj F ⟶ ξ.F
   /-- The comparison is an isomorphism. -/
@@ -177,9 +177,11 @@ def toposFibre (L : D.ThickeningLift ξ h) :
 
 /-- The comparison `i^*𝒢' ⟶ 𝒢` of a lift, read through the small étale ringed topoi, is an
 isomorphism. -/
-instance isIso_toposFibre (L : D.ThickeningLift ξ h) : IsIso L.toposFibre :=
+theorem isIso_toposFibre (L : D.ThickeningLift ξ h) : IsIso L.toposFibre :=
   @IsIso.comp_isIso _ _ _ _ _ _ _ (Iso.isIso_inv ((D.relativeMapPullbackIso h).app L.F))
     L.isIso_fibre
+
+attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.ThickeningLift.isIso_toposFibre
 
 /-- A map of lifted modules compatible with the comparisons is compatible with the comparisons
 read through the morphism of small étale ringed topoi. -/
@@ -212,6 +214,8 @@ def setoid (D : CoherentSituation B S hS) (ξ : CoherentObject D) {T' : SchemesO
         rw [Iso.trans_hom, CategoryTheory.Functor.map_comp, Category.assoc, he', he]⟩ }
 
 end ThickeningLift
+
+attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.ThickeningLift.isIso_toposFibre
 
 /-- The isomorphism classes of lifts of `ξ` across `h`. -/
 abbrev ThickeningLiftClass (ξ : CoherentObject D) {T' : SchemesOver D.Y} (h : ξ.T ⟶ T') :

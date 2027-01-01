@@ -124,7 +124,7 @@ theorem isSheaf_eqPresheaf :
     show (φ.right.hom.app (op (U i))).hom ((A.right.obj.map (Opens.leSupr U i).op).hom s) =
       (ψ.right.hom.app (op (U i))).hom ((A.right.obj.map (Opens.leSupr U i).op).hom s)
     rw [hs i]
-    exact (sf i).2
+    exact (sf i).property
   refine ⟨⟨s, hsmem⟩, fun i ↦ Subtype.ext (hs i), fun t ht ↦ Subtype.ext ?_⟩
   exact huniq t.val fun i ↦ congrArg Subtype.val (ht i)
 
@@ -183,10 +183,8 @@ theorem equalizerAlgebraι_app_apply (U : (Opens X)ᵒᵖ) (x : ↥(eqSubring φ
 /-- The inclusion of the equalizer algebra equalizes `φ` and `ψ`. -/
 theorem equalizerAlgebraι_comp :
     equalizerAlgebraι φ ψ ≫ φ = equalizerAlgebraι φ ψ ≫ ψ := by
-  ext
-  refine Sheaf.hom_ext ?_
   ext U x
-  exact x.2
+  exact x.property
 
 /-! ### The universal property -/
 
@@ -229,16 +227,12 @@ theorem lift_app_val (f : C ⟶ A) (hf : f ≫ φ = f ≫ ψ) (U : (Opens X)ᵒ�
 morphism. -/
 theorem lift_comp_ι (f : C ⟶ A) (hf : f ≫ φ = f ≫ ψ) :
     lift φ ψ f hf ≫ equalizerAlgebraι φ ψ = f := by
-  ext
-  refine Sheaf.hom_ext ?_
   ext U c
   rfl
 
 /-- Two morphisms into the equalizer agreeing after the inclusion into `A` are equal. -/
 theorem hom_ext {g h : C ⟶ equalizerAlgebra φ ψ}
     (H : g ≫ equalizerAlgebraι φ ψ = h ≫ equalizerAlgebraι φ ψ) : g = h := by
-  ext
-  refine Sheaf.hom_ext ?_
   ext U c
   exact Subtype.ext (app_apply_congr (congrArg (·.right) H) U c)
 

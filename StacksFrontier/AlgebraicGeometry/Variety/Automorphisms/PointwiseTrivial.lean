@@ -297,12 +297,12 @@ private lemma dense_coprime_power_loci (k : Type u) [Field k] [Finite k] (n : �
       · change Polynomial.aeval (R := k) b P = 0 at hb
         simpa only [Polynomial.eval_map, Polynomial.aeval_def] using hb
       · refine ⟨m, hmn, ?_⟩
-        show Polynomial.aeval (R := k) b (Polynomial.X ^ (Nat.card k ^ m) - Polynomial.X) = 0
+        change Polynomial.aeval (R := k) b (Polynomial.X ^ (Nat.card k ^ m) - Polynomial.X) = 0
         simp only [map_sub, map_pow, Polynomial.aeval_X]
         rw [← FiniteField.natCard_extension k p m, ← Fintype.card_eq_nat_card]
         exact sub_eq_zero.mpr (FiniteField.pow_card b)
     · rw [Finset.card_univ, Fintype.card_eq_nat_card]
-      show (P.map (algebraMap k L)).natDegree < Nat.card (FiniteField.Extension k p m)
+      change (P.map (algebraMap k L)).natDegree < Nat.card (FiniteField.Extension k p m)
       rw [Polynomial.natDegree_map, FiniteField.natCard_extension]
       have hdm : P.natDegree < m := by
         rw [hm]
@@ -390,7 +390,7 @@ private lemma comap_quotientMapₐ_eq {k : Type u} {A : Type v} [Field k] [CommR
   refine PrimeSpectrum.ext
     (Ideal.comap_injective_of_surjective _ Ideal.Quotient.mk_surjective ?_)
   ext b
-  show b ∈ Ideal.comap φ.toRingHom (Ideal.comap (Ideal.Quotient.mk p) Q.asIdeal) ↔ _
+  change b ∈ Ideal.comap φ.toRingHom (Ideal.comap (Ideal.Quotient.mk p) Q.asIdeal) ↔ _
   rw [key]
 
 /-- The iterate of the endomorphism induced on the quotient by an invariant prime ideal is
@@ -480,13 +480,13 @@ theorem AlgHom.exists_comap_eq_ne_id_of_finite_field (p : ℕ) [hp : Fact p.Prim
   let φ : Polynomial (ZMod p) →ₐ[ZMod p] Polynomial (ZMod p) :=
     { toRingHom := frobenius (Polynomial (ZMod p)) p
       commutes' := fun c ↦ by
-        show (algebraMap (ZMod p) (Polynomial (ZMod p)) c) ^ p
+        change (algebraMap (ZMod p) (Polynomial (ZMod p)) c) ^ p
           = algebraMap (ZMod p) (Polynomial (ZMod p)) c
         rw [← map_pow, ZMod.pow_card] }
   have hφ : ∀ g : Polynomial (ZMod p), φ g = g ^ p := fun _ ↦ rfl
   refine ⟨φ, fun P ↦ ?_, ?_, ?_, ?_⟩
   · refine PrimeSpectrum.ext (Ideal.ext fun g ↦ ?_)
-    show g ^ p ∈ P.asIdeal ↔ g ∈ P.asIdeal
+    change g ^ p ∈ P.asIdeal ↔ g ∈ P.asIdeal
     exact P.isPrime.pow_mem_iff_mem p hp.out.pos
   · have hone := ringKrullDim_succ_le_ringKrullDim_polynomial (R := ZMod p)
     rw [ringKrullDim_eq_zero_of_isField (Field.toIsField _), zero_add] at hone
@@ -510,7 +510,7 @@ namespace AlgebraicGeometry
 lemma preimage_eq_of_apply_eq {X : Scheme.{u}} (f : X ⟶ X)
     (hpoints : ∀ x : X, f x = x) (U : X.Opens) : f ⁻¹ᵁ U = U := by
   ext x
-  show f x ∈ U ↔ x ∈ U
+  change f x ∈ U ↔ x ∈ U
   rw [hpoints x]
 
 /-- The restriction of a point-fixing endomorphism to an open subset fixes every point. -/
@@ -524,7 +524,7 @@ lemma resLE_apply_eq_of_apply_eq {X : Scheme.{u}} (f : X ⟶ X)
 affine open subset is. -/
 lemma eq_id_of_resLE_eq_id {X : Scheme.{u}} (f : X ⟶ X) (hpoints : ∀ x : X, f x = x)
     (hlocal : ∀ U : X.affineOpens,
-      f.resLE U.1 U.1 (by rw [preimage_eq_of_apply_eq f hpoints]) = 𝟙 U.1.toScheme) :
+      f.resLE U.val U.val (by rw [preimage_eq_of_apply_eq f hpoints]) = 𝟙 U.val.toScheme) :
     f = 𝟙 X := by
   apply Scheme.hom_ext_of_forall
   intro x
@@ -717,23 +717,23 @@ theorem eq_id_of_eq_on_points {k : Type u} [Field k] {X : Scheme.{u}} [IsReduced
     (hk : Infinite k ∨ ∃ n, 0 < n ∧ (fun g : X ⟶ X ↦ g ≫ f)^[n] (𝟙 X) = 𝟙 X) :
     f = 𝟙 X := by
   refine eq_id_of_resLE_eq_id f hpoints fun U ↦ ?_
-  have : IsAffine U.1.toScheme := U.2
-  have : IsReduced U.1.toScheme := isReduced_of_isOpenImmersion U.1.ι
-  have hdimU : ∀ y : U.1.toScheme, 0 < topologicalKrullDimAt U.1.toScheme y := by
+  have : IsAffine U.val.toScheme := U.property
+  have : IsReduced U.val.toScheme := isReduced_of_isOpenImmersion U.val.ι
+  have hdimU : ∀ y : U.val.toScheme, 0 < topologicalKrullDimAt U.val.toScheme y := by
     intro y
-    have h := pos_topologicalKrullDimAt k X p hdim y.1
-    rwa [U.1.isOpen.isOpenEmbedding_subtypeVal.topologicalKrullDimAt_eq y] at h
+    have h := pos_topologicalKrullDimAt k X p hdim y.val
+    rwa [U.val.isOpen.isOpenEmbedding_subtypeVal.topologicalKrullDimAt_eq y] at h
   have hkU : Infinite k ∨ ∃ n, 0 < n ∧
-      (fun g : U.1.toScheme ⟶ U.1.toScheme ↦
-        g ≫ f.resLE U.1 U.1 (preimage_eq_of_apply_eq f hpoints U.1).ge)^[n] (𝟙 U.1.toScheme)
-        = 𝟙 U.1.toScheme := by
+      (fun g : U.val.toScheme ⟶ U.val.toScheme ↦
+        g ≫ f.resLE U.val U.val (preimage_eq_of_apply_eq f hpoints U.val).ge)^[n] (𝟙 U.val.toScheme)
+        = 𝟙 U.val.toScheme := by
     rcases hk with hinf | ⟨n, hn, hfn⟩
     · exact Or.inl hinf
     · refine Or.inr ⟨n, hn, ?_⟩
-      rw [iterate_resLE f hpoints U.1 n (𝟙 X) hfn (le_of_eq (by simp))]
-      exact resLE_id_eq_id U.1 _
-  refine eq_id_of_isAffine_core (U.1.ι ≫ p) _ ?_
-    (resLE_apply_eq_of_apply_eq f hpoints U.1) hdimU hkU
+      rw [iterate_resLE f hpoints U.val n (𝟙 X) hfn (le_of_eq (by simp))]
+      exact resLE_id_eq_id U.val _
+  refine eq_id_of_isAffine_core (U.val.ι ≫ p) _ ?_
+    (resLE_apply_eq_of_apply_eq f hpoints U.val) hdimU hkU
   rw [Scheme.Hom.resLE_comp_ι_assoc, hf]
 
 /-- An endomorphism over `k` of an integral scheme of positive dimension, locally of finite type

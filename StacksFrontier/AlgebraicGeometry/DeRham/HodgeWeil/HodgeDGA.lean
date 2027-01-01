@@ -79,8 +79,6 @@ stand. Only the Leibniz rule changes, and it reads `0 = 0`. Likewise the compone
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite
   TopologicalSpace AlgebraicGeometry

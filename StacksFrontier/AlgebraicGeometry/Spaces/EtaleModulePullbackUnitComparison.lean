@@ -169,7 +169,7 @@ Stacks 03LU adjunction followed by the direct image of the identification of Sta
 former adjunction is the latter transported along that identification, so this holds by
 `Eq.refl`. -/
 theorem etaleModulePullbackAdjunction_unit_app (hτ : IsEtale B S hS τ.hom)
-    (F : Modules.{u, u} B S hS W.1 W.2) :
+    (F : Modules.{u, u} B S hS W.obj W.property) :
     (etaleModulePullbackAdjunction B S hS τ hτ).unit.app F =
       (modulePullbackAdjunction B S hS τ).unit.app F ≫
         (modulePushforward B S hS τ).map
@@ -183,7 +183,7 @@ This is the first of the four steps of the comparison of that unit with the unit
 `AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction`; see this file's "What is not
 done". -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_comp
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS W.1 W.2) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS W.obj W.property) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1}
           (AlgebraicGeometry.Space.structureRingSheaf B S hS W)).map
         ((etaleModulePullbackAdjunction B S hS τ hτ).unit.app F) =
@@ -214,7 +214,7 @@ so this is `CategoryTheory.Adjunction.homEquiv_leftAdjointUniq_hom_app` and noth
 the step that makes the comparison of the two units a formal consequence of uniqueness of left
 adjoints rather than a computation with either unit. -/
 theorem homEquiv_smallToposMorphismTypeU_inverseImageIso_hom_app (hτ : IsEtale B S hS τ.hom)
-    (P : Sheaf (SmallEtale.topology B S hS W.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS W.obj) (Type u)) :
     (smallToposMorphismTypeU B S hS τ).adj.homEquiv _ _
         ((smallToposMorphismTypeU_inverseImageIso B S hS τ hτ).hom.app P) =
       (smallEtaleSetRestrictionAdjunction B S hS τ hτ).unit.app P :=

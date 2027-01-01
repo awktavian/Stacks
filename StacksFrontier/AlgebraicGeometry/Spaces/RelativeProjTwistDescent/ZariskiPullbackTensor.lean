@@ -122,10 +122,10 @@ private theorem comp_factorizationTransportIso_hom_app {𝒵 𝒴₁ 𝒴₂ �
       c₂.hom.app M ≫ φ₂s.map (αψ₂.hom.app M) ≫ αφ₂.hom.app (Lψ₂.obj M) := by
   simp [← Functor.map_comp_assoc]
 
-variable {X : AlgebraicGeometry.RingedTopos.{vX, uX, wX}}
-    {Z : AlgebraicGeometry.RingedTopos.{vZ, uZ, wZ}}
-    {Y₁ : AlgebraicGeometry.RingedTopos.{vA, uA, wA}}
-    {Y₂ : AlgebraicGeometry.RingedTopos.{vB, uB, wB}}
+variable {X : AlgebraicGeometry.RingedSite.{uX, vX, wX}}
+    {Z : AlgebraicGeometry.RingedSite.{uZ, vZ, wZ}}
+    {Y₁ : AlgebraicGeometry.RingedSite.{uA, vA, wA}}
+    {Y₂ : AlgebraicGeometry.RingedSite.{uB, vB, wB}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{wX} RingCat.{wX})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{wZ} RingCat.{wZ})]
   [Y₁.J.HasSheafCompose (forget₂ CommRingCat.{wA} RingCat.{wA})]

@@ -43,11 +43,16 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DL9](https://stacks.math.columbia.edu/tag/0DL9)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -80,8 +85,8 @@ theorem isFppfSheafOver_of_isAffineFinitePresentationAlgebraicSpaceOver
     {Y : AlgebraicSpaces B S hS} {R : (SchemesOver Y)ᵒᵖ ⥤ Type (u + 1)}
     (h : IsAffineFinitePresentationAlgebraicSpaceOver Y R) : IsFppfSheafOver R := by
   obtain ⟨H, p, -, -, ⟨e⟩⟩ := h
-  have hH : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (H.1 ⋙ uliftFunctor.{u + 1, u}) :=
-    Presheaf.isSheaf_comp_of_isSheaf _ _ uliftFunctor.{u + 1, u} H.2.isSheaf
+  have hH : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (H.obj ⋙ uliftFunctor.{u + 1, u}) :=
+    Presheaf.isSheaf_comp_of_isSheaf _ _ uliftFunctor.{u + 1, u} H.property.isSheaf
   exact (Presheaf.isSheaf_of_iso_iff (totalPresheafIso e.symm ≪≫
     totalPresheafULiftIso (spacePointsOver p) ≪≫
     Functor.isoWhiskerRight (totalPresheafSpacePointsOverIso p) uliftFunctor.{u + 1, u})).2 hH
@@ -102,8 +107,8 @@ vanishing hypothesis gives `M ∈ D^{≥ 0}`, so `Hom(K_W, E_W) = Γ(W, H^0(M))`
 `T`, a sheaf in `W`. -/
 def RelativeDerivedHomZariskiDescent : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (K E : derivedModules B S hS X),
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E →
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E →
     (∀ (V : Over Y) (i : ℤ), i < 0 →
       Subsingleton (((smallEtaleDerivedPullbackData B S hS).pull (overProjection f V)).obj K ⟶
         (((smallEtaleDerivedPullbackData B S hS).pull (overProjection f V)).obj E)⟦i⟧)) →
@@ -125,7 +130,7 @@ theorem relativeDerivedHom_isAffineFinitePresentation_over_affine
     (h0DKY : RelativeDerivedHomDualExistsNaturalCompatible B S hS)
     (f : X ⟶ Y) (hp : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E)
     (hfib : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → HasNoNegativeExtAt f K E T₀)
     (V : SchemesOver Y) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.left)) :
@@ -145,9 +150,9 @@ theorem relativeDerivedHom_isAffineFinitePresentation_over_affine
   have hrep : yoneda.relativelyRepresentable pV.hom :=
     (Functor.relativelyRepresentable.isStableUnderBaseChange yoneda).of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS hsq).flip
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS Y.2 V.hom.hom)
-  have hKV : (smallEtaleRingedSite B S hS (overBaseChange f V').1
-      (overBaseChange f V').2).IsPseudoCoherent
+      (relativelyRepresentable_of_isAlgebraicSpace B S hS Y.property V.hom.hom)
+  have hKV : (smallEtaleRingedSite B S hS (overBaseChange f V').obj
+      (overBaseChange f V').property).IsPseudoCoherent
       (((smallEtaleDerivedPullbackData B S hS).pull pV).obj K) :=
     isPseudoCoherent_smallEtaleDerivedModulePullback_of_representable B S hS pV hrep K hK
   have hEV :=
@@ -176,7 +181,7 @@ theorem relativeDerivedHomIsSheafOfDescent_of_dual
     (hZar : RelativeDerivedHomZariskiDescent B S hS)
     (f : X ⟶ Y) (hp : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E)
     (hfib : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → HasNoNegativeExtAt f K E T₀)
     (hneg : ∀ (V : Over Y) (i : ℤ), i < 0 →

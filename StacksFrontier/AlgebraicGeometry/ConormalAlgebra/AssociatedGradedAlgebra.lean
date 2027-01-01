@@ -79,15 +79,15 @@ def ambient {U : X.Opens} (s : Γ(idealPower I n, U)) : Γ(X, U) :=
 
 /-- Over an affine open the function underlying a section of `ℐⁿ · 𝒪_X` lies in `ℐ(W)ⁿ`. -/
 theorem ambient_mem {U : X.Opens} (s : Γ(idealPower I n, U)) (W : X.affineOpens)
-    (hW : W.1 ≤ U) :
+    (hW : W.val ≤ U) :
     (X.presheaf.map (homOfLE hW).op).hom (ambient I n s) ∈ I.ideal W ^ n := by
-  have h := s.2 W hW
+  have h := s.property W hW
   rwa [← AssociatedGraded.ring_power_eq (I.ideal W) n, AssociatedGraded.power]
 
 /-- A function whose restriction to every affine open lies in the corresponding power of the
 ideal is a section of `ℐⁿ · 𝒪_X`. -/
 theorem isLocallyIn_of_mem_pow {U : X.Opens} (a : Γ(X, U))
-    (h : ∀ (W : X.affineOpens) (hW : W.1 ≤ U),
+    (h : ∀ (W : X.affineOpens) (hW : W.val ≤ U),
       (X.presheaf.map (homOfLE hW).op).hom a ∈ I.ideal W ^ n) :
     IsLocallyIn (structureModule X) (idealPowFamily I n (structureModule X))
       (show Γ(structureModule X, U) from a) := by
@@ -199,7 +199,7 @@ theorem exact_grPieceπ_app_opens (W : X.Opens) :
 /-- A function whose restriction to every affine open lies in the corresponding power of the
 ideal, read as a section of `ℐᵏ · 𝒪_X`. -/
 def mkIdealPowerSection (k : ℕ) {U : X.Opens} (a : Γ(X, U))
-    (h : ∀ (W : X.affineOpens) (hW : W.1 ≤ U),
+    (h : ∀ (W : X.affineOpens) (hW : W.val ≤ U),
       (X.presheaf.map (homOfLE hW).op).hom a ∈ I.ideal W ^ k) :
     Γ(idealPower I k, U) :=
   mkSection (structureModule X) (idealPowFamily I k (structureModule X))
@@ -207,7 +207,7 @@ def mkIdealPowerSection (k : ℕ) {U : X.Opens} (a : Γ(X, U))
 
 /-- The function underlying `mkIdealPowerSection I k a h` is `a`. -/
 @[simp] theorem ambient_mkIdealPowerSection (k : ℕ) {U : X.Opens} (a : Γ(X, U))
-    (h : ∀ (W : X.affineOpens) (hW : W.1 ≤ U),
+    (h : ∀ (W : X.affineOpens) (hW : W.val ≤ U),
       (X.presheaf.map (homOfLE hW).op).hom a ∈ I.ideal W ^ k) :
     ambient I k (mkIdealPowerSection I k a h) = a := rfl
 

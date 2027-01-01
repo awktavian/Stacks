@@ -47,13 +47,13 @@ universe u
 namespace AlgebraicGeometry
 
 open _root_.AlgebraicGeometry.C1573
-/-- Induction on the elements of an extension of scalars: a property holding at `0`, at the pure
+/-- Induction on the elements of an extension of scalars: a property holding at the pure
 tensors and stable under sums holds everywhere. -/
 theorem ModuleCat.ExtendScalars.C1573.induction_on {R S : Type u} [CommRing R] [CommRing S]
-    (φ : R →+* S) {M : ModuleCat.{u} R} (P : (ModuleCat.extendScalars φ).obj M → Prop) (h0 : P 0)
+    (φ : R →+* S) {M : ModuleCat.{u} R} (P : (ModuleCat.extendScalars φ).obj M → Prop)
     (htmul : ∀ (s : S) (m : M), P (s ⊗ₜ[R,φ] m)) (hadd : ∀ x y, P x → P y → P (x + y))
     (x : (ModuleCat.extendScalars φ).obj M) : P x :=
-  TensorProduct.induction_on x h0 htmul hadd
+  TensorProduct.inductionOn x htmul hadd
 
 open scoped ChangeOfRings in
 /-- **A map out of an extension of scalars is bijective as soon as its restriction along `1 ⊗ -`
@@ -80,7 +80,7 @@ open _root_.AlgebraicGeometry.Scheme.Modules.C1573
 isomorphism.**  The affine opens contained in an open `U` cover it, so the morphism is locally
 injective and locally surjective. -/
 theorem C1573.isIso_of_bijective_app_affineOpens {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N)
-    (h : ∀ U : X.affineOpens, Function.Bijective (φ.app U.1)) : IsIso φ := by
+    (h : ∀ U : X.affineOpens, Function.Bijective (φ.app U.val)) : IsIso φ := by
   have hcov : ∀ (U : X.Opens) (S : Sieve U),
       (∀ (W : X.Opens) (i : W ⟶ U), IsAffineOpen W → S i) →
         S ∈ Opens.grothendieckTopology X U := by
@@ -115,7 +115,7 @@ private theorem ModuleCat.C1573.bijective_of_bijective_iso_hom_comp {R : Type u}
     (h : Function.Bijective (e.hom ≫ g)) : Function.Bijective g := by
   have h3 : ⇑g = ⇑(e.hom ≫ g) ∘ e.inv := by
     funext x
-    show _ = g (e.hom (e.inv x))
+    change _ = g (e.hom (e.inv x))
     rw [← ConcreteCategory.comp_apply e.inv e.hom, e.inv_hom_id, ModuleCat.id_apply]
   rw [h3]
   exact h.comp (ConcreteCategory.bijective_of_isIso e.inv)
@@ -125,21 +125,21 @@ the global sections of `F` to the restriction `γ(s)|_W`. -/
 private theorem C1573.affinePullbackSectionsBaseChangeIso_hom_comp_one_tmul {X T : Scheme.{u}}
     [IsAffine T] (f : X ⟶ T) (F : T.Modules) [F.IsQuasicoherent] (N : X.Modules)
     (γ : F ⟶ (Scheme.Modules.pushforward f).obj N) (W : X.affineOpens) (s : Γ(F, ⊤)) :
-    ((affinePullbackSectionsBaseChangeIso f F (isAffineOpen_top T) W.2
-        (le_top : W.1 ≤ f ⁻¹ᵁ ⊤)).hom ≫ ModuleCat.ofHom (Scheme.Modules.sectionsLinearMap
-          (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm γ) W.1))
-      ((1 : Γ(X, W.1)) ⊗ₜ[Γ(T, ⊤), (f.appLE ⊤ W.1 le_top).hom] s) =
-      N.presheaf.map (homOfLE (le_top : W.1 ≤ f ⁻¹ᵁ ⊤)).op (γ.app ⊤ s) := by
+    ((affinePullbackSectionsBaseChangeIso f F (isAffineOpen_top T) W.property
+        (le_top : W.val ≤ f ⁻¹ᵁ ⊤)).hom ≫ ModuleCat.ofHom (Scheme.Modules.sectionsLinearMap
+          (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm γ) W.val))
+      ((1 : Γ(X, W.val)) ⊗ₜ[Γ(T, ⊤), (f.appLE ⊤ W.val le_top).hom] s) =
+      N.presheaf.map (homOfLE (le_top : W.val ≤ f ⁻¹ᵁ ⊤)).op (γ.app ⊤ s) := by
   set ψ := ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm γ with hψ
   have hγ : γ = (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app _ ≫
       (Scheme.Modules.pushforward f).map ψ := by
     have h := (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv_unit F N ψ
     rwa [hψ, Equiv.apply_symm_apply] at h
   refine (ConcreteCategory.comp_apply _ _ _).trans ?_
-  refine (congrArg (ModuleCat.ofHom (Scheme.Modules.sectionsLinearMap ψ W.1))
-    (affinePullbackSectionsBaseChangeIso_one_tmul f F (isAffineOpen_top T) W.2
-      (le_top : W.1 ≤ f ⁻¹ᵁ ⊤) s)).trans ?_
-  show ψ.app W.1 _ = _
+  refine (congrArg (ModuleCat.ofHom (Scheme.Modules.sectionsLinearMap ψ W.val))
+    (affinePullbackSectionsBaseChangeIso_one_tmul f F (isAffineOpen_top T) W.property
+      (le_top : W.val ≤ f ⁻¹ᵁ ⊤) s)).trans ?_
+  change ψ.app W.val _ = _
   rw [hγ]
   exact NatTrans.naturality_apply ψ.mapPresheaf _ _
 
@@ -151,9 +151,9 @@ private theorem C1573.isIso_homEquiv_symm_of_bijective_comp {X T : Scheme.{u}} [
     (γ : (Stacks.Coherent.affineTilde T).obj M ⟶ (Scheme.Modules.pushforward f).obj N)
     (h : ∀ W : X.affineOpens, Function.Bijective
       ((affinePullbackSectionsBaseChangeIso f ((Stacks.Coherent.affineTilde T).obj M)
-        (isAffineOpen_top T) W.2 (le_top : W.1 ≤ f ⁻¹ᵁ ⊤)).hom ≫
+        (isAffineOpen_top T) W.property (le_top : W.val ≤ f ⁻¹ᵁ ⊤)).hom ≫
         ModuleCat.ofHom (Scheme.Modules.sectionsLinearMap
-          (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm γ) W.1))) :
+          (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm γ) W.val))) :
     IsIso (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm γ) :=
   Scheme.Modules.C1573.isIso_of_bijective_app_affineOpens _ fun W =>
     ModuleCat.C1573.bijective_of_bijective_iso_hom_comp _ _ (h W)
@@ -166,18 +166,18 @@ Then the adjoint `f^*M̃ ⟶ N` of `γ` is an isomorphism. -/
 theorem C1573.isIso_homEquiv_symm_of_bijective_affineOpens {X T : Scheme.{u}} [IsAffine T]
     (f : X ⟶ T) (M : ModuleCat.{u} Γ(T, ⊤)) (N : X.Modules)
     (γ : (Stacks.Coherent.affineTilde T).obj M ⟶ (Scheme.Modules.pushforward f).obj N)
-    (Θ : ∀ W : X.affineOpens, (ModuleCat.extendScalars (f.appLE ⊤ W.1 le_top).hom).obj
+    (Θ : ∀ W : X.affineOpens, (ModuleCat.extendScalars (f.appLE ⊤ W.val le_top).hom).obj
         (ModuleCat.of Γ(T, ⊤) Γ((Stacks.Coherent.affineTilde T).obj M, ⊤)) ⟶
-      ModuleCat.of Γ(X, W.1) Γ(N, W.1))
+      ModuleCat.of Γ(X, W.val) Γ(N, W.val))
     (hΘ : ∀ (W : X.affineOpens) (s : Γ((Stacks.Coherent.affineTilde T).obj M, ⊤)),
-      Θ W ((1 : Γ(X, W.1)) ⊗ₜ[Γ(T, ⊤), (f.appLE ⊤ W.1 le_top).hom] s) =
-        N.presheaf.map (homOfLE (le_top : W.1 ≤ f ⁻¹ᵁ ⊤)).op (γ.app ⊤ s))
+      Θ W ((1 : Γ(X, W.val)) ⊗ₜ[Γ(T, ⊤), (f.appLE ⊤ W.val le_top).hom] s) =
+        N.presheaf.map (homOfLE (le_top : W.val ≤ f ⁻¹ᵁ ⊤)).op (γ.app ⊤ s))
     (hbij : ∀ W, Function.Bijective (Θ W)) :
     IsIso (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm γ) := by
   have := Stacks.Coherent.affineTilde_quasicoherent T M
   refine C1573.isIso_homEquiv_symm_of_bijective_comp f M N γ fun W => ?_
   convert hbij W using 3
-  refine ModuleCat.ExtendScalars.hom_ext_one_tmul (f.appLE ⊤ W.1 le_top).hom fun s => ?_
+  refine ModuleCat.ExtendScalars.hom_ext_one_tmul (f.appLE ⊤ W.val le_top).hom fun s => ?_
   exact (C1573.affinePullbackSectionsBaseChangeIso_hom_comp_one_tmul f _ N γ W s).trans
     (hΘ W s).symm
 
@@ -190,19 +190,19 @@ theorem C1573.isIso_homEquiv_symm_of_isBaseChange {X T : Scheme.{u}} [IsAffine T
     (f : X ⟶ T) (M : ModuleCat.{u} Γ(T, ⊤)) (N : X.Modules)
     (γ : (Stacks.Coherent.affineTilde T).obj M ⟶ (Scheme.Modules.pushforward f).obj N)
     (h : ∀ W : X.affineOpens,
-      letI := (f.appLE ⊤ W.1 le_top).hom.toAlgebra
-      letI : Module Γ(T, ⊤) (ModuleCat.of Γ(X, W.1) Γ(N, W.1)) :=
-        Module.compHom _ (f.appLE ⊤ W.1 le_top).hom
-      haveI : IsScalarTower Γ(T, ⊤) Γ(X, W.1) (ModuleCat.of Γ(X, W.1) Γ(N, W.1)) :=
+      letI := (f.appLE ⊤ W.val le_top).hom.toAlgebra
+      letI : Module Γ(T, ⊤) (ModuleCat.of Γ(X, W.val) Γ(N, W.val)) :=
+        Module.compHom _ (f.appLE ⊤ W.val le_top).hom
+      haveI : IsScalarTower Γ(T, ⊤) Γ(X, W.val) (ModuleCat.of Γ(X, W.val) Γ(N, W.val)) :=
         IsScalarTower.of_algebraMap_smul fun _ _ => rfl
       ∃ ξ : ModuleCat.of Γ(T, ⊤) Γ((Stacks.Coherent.affineTilde T).obj M, ⊤) →ₗ[Γ(T, ⊤)]
-          ModuleCat.of Γ(X, W.1) Γ(N, W.1),
-        (∀ s, ξ s = N.presheaf.map (homOfLE (le_top : W.1 ≤ f ⁻¹ᵁ ⊤)).op (γ.app ⊤ s)) ∧
-        IsBaseChange Γ(X, W.1) ξ) :
+          ModuleCat.of Γ(X, W.val) Γ(N, W.val),
+        (∀ s, ξ s = N.presheaf.map (homOfLE (le_top : W.val ≤ f ⁻¹ᵁ ⊤)).op (γ.app ⊤ s)) ∧
+        IsBaseChange Γ(X, W.val) ξ) :
     IsIso (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm γ) := by
   have := Stacks.Coherent.affineTilde_quasicoherent T M
   refine C1573.isIso_homEquiv_symm_of_bijective_comp f M N γ fun W => ?_
-  refine ModuleCat.ExtendScalars.C1573.bijective_of_isBaseChange (f.appLE ⊤ W.1 le_top) _ ?_
+  refine ModuleCat.ExtendScalars.C1573.bijective_of_isBaseChange (f.appLE ⊤ W.val le_top) _ ?_
   obtain ⟨ξ, hξ, hb⟩ := h W
   exact ⟨ξ, fun s => (hξ s).trans
     (C1573.affinePullbackSectionsBaseChangeIso_hom_comp_one_tmul f _ N γ W s).symm, hb⟩

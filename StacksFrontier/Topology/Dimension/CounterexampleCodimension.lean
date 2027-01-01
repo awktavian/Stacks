@@ -319,7 +319,7 @@ lemma isCompact (s : Set X) : IsCompact s := by
 
 /-- The example space is Noetherian. -/
 instance noetherianSpace : NoetherianSpace X :=
-  ((TopologicalSpace.noetherianSpace_TFAE X).out 1 3).mpr isCompact
+  ((TopologicalSpace.noetherianSpace_tfae X).out 1 3).mpr isCompact
 
 /-- The singleton `{zero}` is closed. -/
 theorem isClosed_singleton_zero : IsClosed ({zero} : Set X) := by

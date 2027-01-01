@@ -105,7 +105,7 @@ attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDeriv
 
 section GlobalSectionsAb
 
-variable (X : RingedTopos.{u, u, u})
+variable (X : RingedSite.{u, u, u})
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
 /-- Global sections of sheaves of modules on a ringed topos, read in abelian groups: the functor
@@ -162,7 +162,7 @@ private theorem exists_spectralSequence_abutsTo_comp
 
 section Setup
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
@@ -292,7 +292,7 @@ end Setup
 
 section Relative
 
-variable {X Y Z : RingedTopos.{u, u, u}}
+variable {X Y Z : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

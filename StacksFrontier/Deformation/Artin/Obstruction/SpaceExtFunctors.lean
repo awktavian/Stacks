@@ -243,9 +243,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **The `Type u` model of the small étale ringed topos of `X`**, as the transport of
 `(X_étale, 𝒪_X)` along the comparison with the small model of its site: a
-`RingedTopos.{u, u, u}`. -/
-abbrev modelTopos (X : AlgebraicSpaces B S hS) : RingedTopos.{u, u, u} :=
-  (smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.1)
+`RingedSite.{u, u, u}`. -/
+abbrev modelTopos (X : AlgebraicSpaces B S hS) : RingedSite.{u, u, u} :=
+  (smallEtaleRingedTopos B S hS X).ofSiteEquivalence (smallEtaleModelTopology B S hS X.obj)
     (smallEtaleModelEquiv B S hS X)
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
@@ -255,22 +255,12 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 complex is `L_{X/Y}` formed on the model. -/
 abbrev modelRingedToposHom : RingedToposHom (modelTopos X) (smallEtaleRingedTopos B S hS Y) :=
   siteTransportHom (X := smallEtaleRingedTopos B S hS X) (B := smallEtaleRingedTopos B S hS Y)
-    (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X)
+    (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X)
     (smallEtaleRingedToposHom B S hS f)
 
 /-- The sheaves of `𝒪_X`-modules on the model, the coefficients of `L_{X/Y}`. -/
 abbrev modelModules (X : AlgebraicSpaces B S hS) :=
   Sheaf.targetModules.{u, u, u} (modelTopos X).J (modelTopos X).O
-
-/-- The category of sheaves of `𝒪_X`-modules on the model is locally `u`-small. -/
-instance locallySmall_modelModules (X : AlgebraicSpaces B S hS) :
-    LocallySmall.{u} (modelModules X) :=
-  locallySmall_self _
-
-/-- The category of sheaves of `𝒪_X`-modules on the model has enough injectives. -/
-instance enoughInjectives_modelModules (X : AlgebraicSpaces B S hS) :
-    EnoughInjectives (modelModules X) :=
-  moduleSheavesEnoughInjectives.{u, u, u, u} _
 
 /-- **The canonical map `L_{X/Y} ⟶ NL_{X/Y}`** on the model, Tag 08US for the structure map of
 `modelRingedToposHom f`. Precomposition with it is

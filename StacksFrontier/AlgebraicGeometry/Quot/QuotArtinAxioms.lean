@@ -88,7 +88,7 @@ theorem isEquivalence_fiberSquareComparison_fibredCategory
   let G := fiberSquareComparison p c j i j' i' w.symm
   have hcomp : ∀ t : F.obj (op Y'), F.map j.op (F.map j'.op t) = F.map i.op (F.map i'.op t) := by
     intro t
-    rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply, ← op_comp, ← op_comp,
+    rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp,
       w]
   have : G.Faithful := ⟨fun {_ _} _ _ _ => Subsingleton.elim _ _⟩
   have : G.Full := by
@@ -122,10 +122,10 @@ theorem isEquivalence_fiberSquareComparison_fibredCategory
     obtain ⟨t, ⟨ht₁, ht₂⟩, -⟩ := hRS a b hab
     refine ⟨fibredCategoryFiberMk t, ⟨CategoricalPullback.mkIso
       (eqToIso (by
-        show (c.pullbackFunctor j').obj _ = _
+        change (c.pullbackFunctor j').obj _ = _
         rw [pullbackFunctor_obj_eq, ht₁]))
       (eqToIso (by
-        show (c.pullbackFunctor i').obj _ = _
+        change (c.pullbackFunctor i').obj _ = _
         rw [pullbackFunctor_obj_eq, ht₂]))
       (Subsingleton.elim _ _)⟩⟩
   exact { }
@@ -155,7 +155,7 @@ theorem testHom_left {T T' : BigFppfOver B S hS} (g : T ⟶ T') : (D.testHom ι 
 presheaf. -/
 def ofQuot (T : BigFppfOver B S hS) (K : D.properlySupportedQuotients (D.testOver ι T)) :
     QuotFamilyOver D T :=
-  ⟨ι T, K.1, K.2⟩
+  ⟨ι T, K.val, K.property⟩
 
 omit hY in
 /-- The map `ofQuot` is injective. -/
@@ -187,12 +187,12 @@ test schemes. -/
 theorem baseChange_ofQuot {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
     (K : D.properlySupportedQuotients (D.testOver ι T)) :
     (D.ofQuot ι T K).baseChange g = D.ofQuot ι T'
-      ⟨D.quotientPullback (D.testHom ι g) K.1,
-        D.quotientPullback_mem_properlySupportedQuotients _ K.1 K.2⟩ := by
+      ⟨D.quotientPullback (D.testHom ι g) K.val,
+        D.quotientPullback_mem_properlySupportedQuotients _ K.val K.property⟩ := by
   refine QuotFamilyOver.ext (Subsingleton.elim _ _) ?_
-  show D.quotientPullback (QuotFamilyOver.restrict g (ι T)) K.1 ≍
-    D.quotientPullback (D.testHom ι g) K.1
-  exact D.quotientPullback_homMk_heq (T := D.testOver ι T) g rfl (Subsingleton.elim _ _) K.1
+  change D.quotientPullback (QuotFamilyOver.restrict g (ι T)) K.val ≍
+    D.quotientPullback (D.testHom ι g) K.val
+  exact D.quotientPullback_homMk_heq (T := D.testOver ι T) g rfl (Subsingleton.elim _ _) K.val
 
 include ι in
 /-- **Quotients glue uniquely over a pushout along a thickening**, for the Quot presheaf over a
@@ -224,32 +224,32 @@ theorem existsUnique_quotSitePresheaf_of_isPushout {X X' Y Y' : BigFppfOver B S 
   let e : Types.PullbackObj
       (D.toQuotientSituation.finitePresentationQuotientsFunctor.map (D.testHom ι j).op)
       (D.toQuotientSituation.finitePresentationQuotientsFunctor.map (D.testHom ι i).op) :=
-    ⟨(⟨Ka.1, Ka.2.1⟩, ⟨Kb.1, Kb.2.1⟩), Subtype.ext hab'⟩
+    ⟨(⟨Ka.val, Ka.property.1⟩, ⟨Kb.val, Kb.property.1⟩), Subtype.ext hab'⟩
   obtain ⟨K', hK'⟩ := hbij.2 e
-  have h₁ : D.quotientPullback (D.testHom ι j') K'.1 = Ka.1 :=
-    congrArg (fun q => q.1.1.1) hK'
-  have h₂ : D.quotientPullback (D.testHom ι i') K'.1 = Kb.1 :=
-    congrArg (fun q => q.1.2.1) hK'
-  have hprop : K'.1 ∈ D.properlySupportedQuotients (D.testOver ι Y') := by
-    refine ⟨K'.2, ?_⟩
-    have := K'.2.2
+  have h₁ : D.quotientPullback (D.testHom ι j') K'.val = Ka.val :=
+    congrArg (fun q => q.val.1.val) hK'
+  have h₂ : D.quotientPullback (D.testHom ι i') K'.val = Kb.val :=
+    congrArg (fun q => q.val.2.val) hK'
+  have hprop : K'.val ∈ D.properlySupportedQuotients (D.testOver ι Y') := by
+    refine ⟨K'.property, ?_⟩
+    have := K'.property.2
     have hpb : D.IsProperlySupportedOver (D.testOver ι Y)
         ((modulePullback B S hS (D.relativeMap (D.testHom ι j'))).obj
-          (D.quotientModule _ K'.1)) := by
-      have h := Ka.2.2
+          (D.quotientModule _ K'.val)) := by
+      have h := Ka.property.2
       rw [← h₁] at h
       exact D.isProperlySupportedOver_of_iso (D.quotientPullbackCokernelIso _ _) h
     obtain ⟨hU, hpr⟩ := hpb
     obtain ⟨_, hU', hpr'⟩ :=
       (CoherentSituation.mk D.X D.Y D.f D.finitePresentation).properSupport_of_thickening
-        (D.testHom ι j') hthick' (D.quotientModule _ K'.1) K'.2.1.1 inferInstance
+        (D.testHom ι j') hthick' (D.quotientModule _ K'.val) K'.property.1.1 inferInstance
         ⟨D.isLocallyOfFiniteType_projection _, hU, hpr⟩
     exact ⟨hU', hpr'⟩
-  refine ⟨D.ofQuot ι Y' ⟨K'.1, hprop⟩, ⟨?_, ?_⟩, ?_⟩
-  · show (D.ofQuot ι Y' _).baseChange j' = _
+  refine ⟨D.ofQuot ι Y' ⟨K'.val, hprop⟩, ⟨?_, ?_⟩, ?_⟩
+  · change (D.ofQuot ι Y' _).baseChange j' = _
     rw [D.baseChange_ofQuot]
     exact congrArg (D.ofQuot ι Y) (Subtype.ext h₁)
-  · show (D.ofQuot ι Y' _).baseChange i' = _
+  · change (D.ofQuot ι Y' _).baseChange i' = _
     rw [D.baseChange_ofQuot]
     exact congrArg (D.ofQuot ι X') (Subtype.ext h₂)
   · rintro t ⟨ht₁, ht₂⟩
@@ -259,7 +259,7 @@ theorem existsUnique_quotSitePresheaf_of_isPushout {X X' Y Y' : BigFppfOver B S 
     rw [D.baseChange_ofQuot] at ht₁ ht₂
     have e₁ := congrArg Subtype.val (D.ofQuot_injective ι Y ht₁)
     have e₂ := congrArg Subtype.val (D.ofQuot_injective ι X' ht₂)
-    have key := hbij.1 (a₁ := ⟨Kt.1, Kt.2.1⟩) (a₂ := K') (by
+    have key := hbij.1 (a₁ := ⟨Kt.val, Kt.property.1⟩) (a₂ := K') (by
       refine Subtype.ext (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))
       · exact e₁.trans h₁.symm
       · exact e₂.trans h₂.symm)
@@ -310,13 +310,13 @@ theorem exists_equalizerLocus_of (Q : MorphismProperty (BigFppfOver B S hS))
     (hQmono : ∀ {V T : BigFppfOver B S hS} (s : V ⟶ T), Q s → Mono s)
     (hQ : ∀ (T : BigFppfOver B S hS) (Z : Subfunctor (yoneda.obj T)), IsClosedSubspace B S hS Z →
       (SheafOfModules.IsFiniteTypeOnSite D.F → IsFinitePresentation B S hS Z.ι) → Q.presheaf Z.ι)
-    (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.1.obj (op a)))
+    (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.obj.obj (op a)))
     (a : BigFppfOver B S hS) (x y : M.presheaf.obj (op a)) :
     ∃ (b : BigFppfOver B S hS) (s : b ⟶ a), Mono s ∧ Q s ∧ ∀ (c : BigFppfOver B S hS) (t : c ⟶ a),
         M.presheaf.map t.op x = M.presheaf.map t.op y ↔ ∃ r : c ⟶ b, r ≫ s = t := by
   obtain ⟨b, s, hmono, hs, hloc⟩ := D.exists_equalizerLocus_quotSitePresheaf Q hQmono hQ a
     (M.iso.hom.app (op a) (ULift.up x)) (M.iso.hom.app (op a) (ULift.up y))
-    (congrArg ULift.up (Subsingleton.elim (α := D.Y.1.obj (op a)) _ _))
+    (congrArg ULift.up (Subsingleton.elim (α := D.Y.obj.obj (op a)) _ _))
   refine ⟨b, s, hmono, hs, fun c t => ?_⟩
   rw [← hloc c t, ← M.iso_hom_app_map, ← M.iso_hom_app_map]
   exact (M.iso_hom_app_injective (op c)).eq_iff.symm
@@ -326,7 +326,7 @@ base `B` of the situation has at most one point with values in every scheme of t
 (for instance when it is `S` itself): two sections of a model over `a` agree after restriction
 along `t : c ⟶ a` exactly when `t` factors through a fixed closed immersion `b ⟶ a`. This is
 Stacks 0DM2 read on the model. -/
-theorem exists_equalizerLocus (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.1.obj (op a)))
+theorem exists_equalizerLocus (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.obj.obj (op a)))
     (a : BigFppfOver B S hS) (x y : M.presheaf.obj (op a)) :
     ∃ (b : BigFppfOver B S hS) (s : b ⟶ a), Mono s ∧
       (MorphismProperty.inverseImage (@AlgebraicGeometry.IsClosedImmersion.{u})
@@ -353,7 +353,7 @@ schemes, when the base `B` has at most one point with values in every scheme of 
 pullback of `Δ : M ⟶ M × M` along a pair of sections over a scheme `a` of the site is the
 equalizer locus of the pair, a closed subscheme of `a`. -/
 theorem isRepresentableByAlgebraicSpaces_diag
-    (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.1.obj (op a))) :
+    (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.obj.obj (op a))) :
     IsRepresentableByAlgebraicSpaces B S hS (diag M.presheaf) := by
   have _ : (MorphismProperty.inverseImage (@AlgebraicGeometry.IsClosedImmersion.{u})
       (BigFppfOver.toScheme B S hS)).RespectsIso := MorphismProperty.RespectsIso.inverseImage _ _
@@ -400,7 +400,7 @@ theorem existsUnique_of_quotSitePresheaf {X X' Y Y' : BigFppfOver B S hS}
   obtain ⟨t, ⟨ht₁, ht₂⟩, hu⟩ := h _ _ hab'
   obtain ⟨t₀, rfl⟩ : ∃ t₀, M.iso.hom.app (op Y') (ULift.up t₀) = t :=
     ⟨(M.iso.inv.app (op Y') t).down, by
-      show (M.iso.inv ≫ M.iso.hom).app (op Y') t = t
+      change (M.iso.inv ≫ M.iso.hom).app (op Y') t = t
       rw [Iso.inv_hom_id]
       rfl⟩
   refine ⟨t₀, ⟨?_, ?_⟩, fun t' ⟨h₁, h₂⟩ => ?_⟩
@@ -428,7 +428,7 @@ with limit `T` in schemes, two sections over a stage `E_i` which agree over `T` 
 `E_j ⟶ E_i`: their equalizer locus is a closed immersion of finite presentation `Z ⟶ E_i`
 (Stacks 0DM2), through which `T ⟶ E_i` factors, so that some `E_j ⟶ E_i` factors through it
 (Stacks 01ZC). -/
-theorem exists_stage_eq (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.1.obj (op a)))
+theorem exists_stage_eq (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.obj.obj (op a)))
     (hFt : SheafOfModules.IsFiniteTypeOnSite D.F)
     {I : Type u} [Category.{u} I] [IsCofiltered I] (E : I ⥤ BigFppfOver B S hS) (c : Cone E)
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c))
@@ -448,7 +448,7 @@ theorem exists_stage_eq (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.1.ob
   let t : D' ⟶ (Functor.const _).obj (V.obj (E.obj i)) :=
     { app := fun j => V.map (E.map j.hom)
       naturality := fun j k f => by
-        show V.map (E.map f.left) ≫ V.map (E.map k.hom) = V.map (E.map j.hom) ≫ 𝟙 _
+        change V.map (E.map f.left) ≫ V.map (E.map k.hom) = V.map (E.map j.hom) ≫ 𝟙 _
         rw [Category.comp_id, ← V.map_comp, ← E.map_comp, Over.w f] }
   let c' : Cone D' := (V.mapCone c).whisker (Over.forget i)
   have hc' : IsLimit c' := (Functor.Initial.isLimitWhiskerEquiv (Over.forget i) _).symm hc
@@ -458,19 +458,19 @@ theorem exists_stage_eq (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.1.ob
   obtain ⟨j, g, -, hg⟩ := Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation D' t
     (V.map s) c' hc' (V.map r) (by
       ext j
-      show V.map (c.π.app j.left) ≫ V.map (E.map j.hom) = V.map r ≫ V.map s
+      change V.map (c.π.app j.left) ≫ V.map (E.map j.hom) = V.map r ≫ V.map s
       rw [← V.map_comp, ← V.map_comp, c.w, hr])
   refine ⟨j.left, j.hom, (hloc (E.obj j.left) (E.map j.hom)).2 ⟨Over.homMk
     (B.inclusion.preimage g) ?_, ?_⟩⟩
   · apply B.inclusion.map_injective
     rw [Functor.map_comp, Functor.map_preimage, ← Over.w s, Functor.map_comp, ← Category.assoc]
-    show (g ≫ V.map s) ≫ _ = _
+    change (g ≫ V.map s) ≫ _ = _
     rw [hg]
-    show B.inclusion.map (E.map j.hom).left ≫ _ = _
+    change B.inclusion.map (E.map j.hom).left ≫ _ = _
     rw [← Functor.map_comp, Over.w]
   · apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    show B.inclusion.map (B.inclusion.preimage g ≫ s.left) = B.inclusion.map (E.map j.hom).left
+    change B.inclusion.map (B.inclusion.preimage g ≫ s.left) = B.inclusion.map (E.map j.hom).left
     rw [Functor.map_comp, Functor.map_preimage]
     exact hg
 
@@ -507,7 +507,7 @@ variable {B S hS}
 Stacks 09TR with base `B = S`. -/
 def quotOverBase (X : AlgebraicSpaces B S hS)
     (f : X ⟶ schemeSpace (BigFppfOver.terminalObj B S hS))
-    (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) : QuotSituation B S hS where
   X := X
   Y := schemeSpace (BigFppfOver.terminalObj B S hS)
@@ -517,7 +517,7 @@ def quotOverBase (X : AlgebraicSpaces B S hS)
   finitePresentation := hf
 
 variable (X : AlgebraicSpaces B S hS) (f : X ⟶ schemeSpace (BigFppfOver.terminalObj B S hS))
-  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
   (hF : F.IsQuasicoherentOnSite)
 
 /-- **`Quot_{F/X/S}`**, the canonical model in the universe of the site of the Quot functor of

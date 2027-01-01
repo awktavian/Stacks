@@ -303,11 +303,14 @@ theorem ι_etaleModuleTotalProjectionMap_f (Λ : Type r) [CommRing Λ] {X Y : Sc
   exact (HomologicalComplex₂.ιTotal_map_assoc _ _ _ _ i₁ i₂ n h _).trans
     (congrArg (_ ≫ ·) (HomologicalComplex₂.ι_totalMapf _ _ n i₁ i₂ h))
 
-/-- Rewriting `a ≫ b` inside `F.map a ≫ F.map b` when `a ≫ b = c`. -/
+/-- Rewriting `a ≫ b` inside `F.map a ≫ F.map b` when `a ≫ b = c`.
+
+It is stated right-associated, as `ι_etaleModuleTotalProjectionMap_f_assoc` is: matched against a
+left-associated composite, the unifier has to unfold the projection map to find the split. -/
 private theorem comp_map_comp_of_comp_eq {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     {T : D} {A B R : C} (p : T ⟶ F.obj A) (a : A ⟶ B) (b : B ⟶ R) {c : A ⟶ R}
-    (hc : a ≫ b = c) : (p ≫ F.map a) ≫ F.map b = p ≫ F.map c := by
-  rw [Category.assoc, ← F.map_comp, hc]
+    (hc : a ≫ b = c) : p ≫ F.map a ≫ F.map b = p ≫ F.map c := by
+  rw [← F.map_comp, hc]
 
 /-- **The projection map intertwines the chain-level actions of `Λ₂`.** -/
 theorem etaleModuleTotalProjectionMap_coefficientAction {X Y : Scheme.{u}} (g : X ⟶ Y)

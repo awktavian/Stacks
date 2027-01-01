@@ -31,7 +31,9 @@ Tag 04L4 for a normal scheme whose invertible global functions are constants.
 
 What is *not* here is the identification of the invertible global functions with `k^*`, which for a
 proper variety over an algebraically closed field is Tag 04L2, and the reduction of a proper
-variety to a normal one, which is Tag 0BXR.
+variety to a normal one, which is Tag 0BXR.  Both are proved elsewhere in the library, and the full
+tag is `AlgebraicGeometry.fg_units_quotient_of_isOpenImmersion_into_properVariety`
+(`StacksFrontier/AlgebraicGeometry/InvertibleFunctions/NormalModel.lean`).
 
 ## Main results
 
@@ -98,14 +100,14 @@ theorem finite_coheight_eq_one_of_notMem {X : Scheme.{u}} [IrreducibleSpace X]
   refine ⟨⟨z, hzU⟩, ?_, rfl⟩
   refine (mem_genericPoints_iff_forall_specializes_eq _).2 fun y hy => ?_
   by_contra hne
-  have hspec : (y : X) ⤳ z := hy.map continuous_subtype_val
+  have hspec : (y : X) ⤳ z := hy.map continuous_subtypeVal
   have hzy : z < (y : X) := by
     refine lt_iff_le_not_ge.mpr ⟨Scheme.le_iff_specializes.mpr hspec, fun hge => ?_⟩
     exact hne (Subtype.ext (hspec.antisymm (Scheme.le_iff_specializes.mp hge)).eq)
   have hylt : (y : X) < genericPoint X := by
     refine lt_iff_le_not_ge.mpr
       ⟨Scheme.le_iff_specializes.mpr (genericPoint_specializes _), fun hge => ?_⟩
-    exact y.2 (((genericPoint_specializes (y : X)).antisymm
+    exact y.property (((genericPoint_specializes (y : X)).antisymm
       (Scheme.le_iff_specializes.mp hge)).eq ▸ hgen)
   have h₁ : 1 ≤ coheight (y : X) := le_add_self.trans (Order.coheight_add_one_le hylt)
   have h₂ : coheight (y : X) + 1 ≤ 1 := hzc ▸ Order.coheight_add_one_le hzy
@@ -129,7 +131,7 @@ Normality is the hypothesis that the ring of sections on every affine open is in
 and the nonemptiness of `U` is spelled as containing the generic point, which for an irreducible
 space is the same thing. -/
 theorem exists_units_germ_top_eq_of_forall_ord_eq_zero
-    (hnorm : ∀ U : X.affineOpens, IsIntegrallyClosed Γ(X, U.1))
+    (hnorm : ∀ U : X.affineOpens, IsIntegrallyClosed Γ(X, U.val))
     {U : X.Opens} (hgen : genericPoint X ∈ U) (u : Γ(X, U)ˣ)
     (h : ∀ z : X, z ∉ U → coheight z = 1 →
       X.ord (X.presheaf.germ U (genericPoint X) hgen (u : Γ(X, U))) z = 0) :
@@ -140,12 +142,6 @@ theorem exists_units_germ_top_eq_of_forall_ord_eq_zero
   set gv : X.functionField :=
     X.presheaf.germ U (genericPoint X) hgen ((u⁻¹ : Γ(X, U)ˣ) : Γ(X, U)) with hgv
   have hprod : gu * gv = 1 := by rw [hgu, hgv, ← map_mul, u.mul_inv, map_one]
-  have hone : ∀ z : X, X.ord (1 : X.functionField) z = 0 := by
-    intro z
-    by_cases hz : coheight z = 1
-    · rw [Scheme.ord_eq_ordHom_of_coheight_eq_one hz, map_one]
-      simp
-    · exact Scheme.ord_eq_zero_of_coheight_neq_one hz _
   have hu0 : gu ≠ 0 := germ_genericPoint_unit_ne_zero hgen u
   have hv0 : gv ≠ 0 := germ_genericPoint_unit_ne_zero hgen u⁻¹
   have hordu : ∀ z : X, coheight z = 1 → X.ord gu z = 0 := by
@@ -156,12 +152,10 @@ theorem exists_units_germ_top_eq_of_forall_ord_eq_zero
   have hordv : ∀ z : X, coheight z = 1 → X.ord gv z = 0 := by
     intro z hz
     have hmul := Scheme.ord_mul (x := z) hu0 hv0
-    rw [hprod, hone z, hordu z hz] at hmul
+    rw [hprod, Scheme.ord_one, Pi.zero_apply, hordu z hz] at hmul
     omega
-  obtain ⟨s, hs⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm hu0
-    fun z hz => (hordu z hz).ge
-  obtain ⟨t, ht⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm hv0
-    fun z hz => (hordv z hz).ge
+  obtain ⟨s, hs⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm fun z hz => (hordu z hz).ge
+  obtain ⟨t, ht⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm fun z hz => (hordv z hz).ge
   have hst : s * t = 1 := by
     refine germ_injective_of_isIntegral X (U := (⊤ : X.Opens)) (genericPoint X) trivial ?_
     rw [map_mul, map_one, hs, ht, hprod]
@@ -184,7 +178,7 @@ valuations, the resulting homomorphism to a finite product of copies of `ℤ` ha
 constants by `exists_units_germ_top_eq_of_forall_ord_eq_zero`, and a quotient embedding in a
 finitely generated commutative group is finitely generated. -/
 theorem fg_units_quotient_of_constant_globalUnits [NoetherianSpace X]
-    (hnorm : ∀ V : X.affineOpens, IsIntegrallyClosed Γ(X, V.1))
+    (hnorm : ∀ V : X.affineOpens, IsIntegrallyClosed Γ(X, V.val))
     {k : Type u} [Field k] (φ : k →+* Γ(X, ⊤))
     (hφ : ∀ s : Γ(X, ⊤)ˣ, s ∈ (Units.map φ.toMonoidHom).range)
     {U : X.Opens} (hgen : genericPoint X ∈ U) :
@@ -198,7 +192,7 @@ theorem fg_units_quotient_of_constant_globalUnits [NoetherianSpace X]
   set γ : Γ(X, U) →+* X.functionField := (X.presheaf.germ U (genericPoint X) hgen).hom with hγ
   have hγ0 : ∀ a : Γ(X, U)ˣ, γ (a : Γ(X, U)) ≠ 0 := germ_genericPoint_unit_ne_zero hgen
   set v : Γ(X, U)ˣ →* (↥J → Multiplicative ℤ) :=
-    MonoidHom.mk' (fun a j => Multiplicative.ofAdd (X.ord (γ (a : Γ(X, U))) j.1)) (by
+    MonoidHom.mk' (fun a j => Multiplicative.ofAdd (X.ord (γ (a : Γ(X, U))) j.val)) (by
       intro a b
       funext j
       have : γ ((a * b : Γ(X, U)ˣ) : Γ(X, U)) = γ (a : Γ(X, U)) * γ (b : Γ(X, U)) := by
@@ -228,14 +222,14 @@ theorem fg_units_quotient_of_constant_globalUnits [NoetherianSpace X]
             (by rwa [X.presheaf.germ_res_apply (homOfLE (le_top : U ≤ ⊤)) (genericPoint X) hgen])
   · rintro ⟨c, rfl⟩
     funext j
-    obtain ⟨hjU, hjc⟩ := j.2
+    obtain ⟨hjU, hjc⟩ := j.property
     have h2 : γ ((Units.map (((X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom.comp φ)
         ).toMonoidHom) c : Γ(X, U)) = X.presheaf.germ ⊤ (genericPoint X) trivial (φ (c : k)) := by
-      show X.presheaf.germ U (genericPoint X) hgen
+      change X.presheaf.germ U (genericPoint X) hgen
           (X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (φ (c : k))) = _
       rw [X.presheaf.germ_res_apply (homOfLE (le_top : U ≤ ⊤)) (genericPoint X) hgen]
     have h3 := Scheme.ord_of_isUnit (U := (⊤ : X.Opens))
-      (⟨Units.map φ.toMonoidHom c, rfl⟩ : IsUnit (φ (c : k))) (x := j.1) trivial
+      (⟨Units.map φ.toMonoidHom c, rfl⟩ : IsUnit (φ (c : k))) (x := j.val) trivial
     simp only [hv, MonoidHom.mk'_apply, h2]
     rw [show X.presheaf.germ ⊤ (genericPoint X) trivial (φ (c : k))
         = X.germToFunctionField ⊤ (φ (c : k)) from rfl, h3]

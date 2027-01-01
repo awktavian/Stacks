@@ -45,14 +45,14 @@ namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 open _root_.Deformation.ToposThickening.RingedToposExtensionProblem
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1) {X : AlgebraicSpaces B S hS}
-  {f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)}
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val) {X : AlgebraicSpaces B S hS}
+  {f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)}
 
 /-- The prescribed module `f^*𝒞_{Y/Y'}` of the problem is `(f ≫ t)^*ℐ_Y`, the pullback of the ideal
 sheaf of `Y ⊂ Y'`: the conormal module is `t^*ℐ_Y` by definition, and `f^*t^* ≅ (f ≫ t)^*` by
 Stacks 03LU. -/
-def pulledBackConormalIso (f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :
+def pulledBackConormalIso (f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :
     pulledBackConormal f ≅ (modulePullback B S hS (f ≫ subspaceInclusion B S hS Y' Z)).obj
       (definingIdealSheaf B S hS Y' Z).toSheafOfModules :=
   (modulePullbackCompIso B S hS f (subspaceInclusion B S hS Y' Z)).app _
@@ -60,7 +60,7 @@ def pulledBackConormalIso (f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpac
 /-- The prescribed module `f^*𝒞_{Y/Y'}` of the problem is quasi-coherent (Stacks 03GA twice: the
 ideal sheaf is quasi-coherent, and so are its pullbacks). -/
 theorem isQuasicoherentOnSite_pulledBackConormal
-    (f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :
+    (f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :
     (pulledBackConormal f).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f _
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _
@@ -126,18 +126,20 @@ variable {hZ} {P : (problem f hZ).CompatibleFirstOrderThickening}
   (r : SquareZeroExtension.Realization B S hS (solutionSquareZeroExtension P))
 
 /-- The closed subspace `X₀ ⊂ X'` of a realization, a first-order thickening. -/
-def realizedSubspace : ClosedSubspaces B S hS r.ambient.1 :=
+def realizedSubspace : ClosedSubspaces B S hS r.ambient.obj :=
   ⟨r.closed, r.firstOrder.isThickening.1⟩
 
 /-- `X` is isomorphic to the closed subspace `X₀ ⊂ X'` of a realization. -/
 def realizedIso :
-    X ≅ (⟨(realizedSubspace r).1.toFunctor, (realizedSubspace r).2.1⟩ : AlgebraicSpaces B S hS) :=
+    X ≅ (⟨(realizedSubspace r).val.toFunctor, (realizedSubspace r).property.1⟩ : AlgebraicSpaces
+        B S hS) :=
   (ObjectProperty.fullyFaithfulι _).preimageIso r.closedIso
 
 /-- The morphism `X₀ ⟶ Y` of a realization: `f` through `X ≅ X₀`. -/
 def realizedReduction :
-    (⟨(realizedSubspace r).1.toFunctor, (realizedSubspace r).2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) :=
+    (⟨(realizedSubspace r).val.toFunctor, (realizedSubspace r).property.1⟩ : AlgebraicSpaces
+        B S hS) ⟶
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) :=
   (realizedIso r).inv ≫ f
 
 /-- The inclusion `X₀ ⊂ X'` through `X ≅ X₀` is the immersion of the realization. -/
@@ -161,7 +163,7 @@ def deformationOfIsIsoConormalMap (hf : IsFlat B S hS f.hom)
       (realized_comm r))) :
     Deformation f := by
   have hflat₀ : IsFlat B S hS (realizedReduction r).hom :=
-    isFlat_comp B S hS (realizedSubspace r).2.1 X.2 Z.2.1 _ _
+    isFlat_comp B S hS (realizedSubspace r).property.1 X.property Z.property.1 _ _
       (isFlat_of_isEtale B S hS (isEtale_hom_of_iso B S hS (realizedIso r).symm)) hf
   have h06BH := (isFlat_and_isPullback_iff_isIso_conormalMap B S hS r.toBase (realizedSubspace r)
     Z (realizedReduction r) (realized_comm r) r.firstOrder hZ hflat₀).2 h

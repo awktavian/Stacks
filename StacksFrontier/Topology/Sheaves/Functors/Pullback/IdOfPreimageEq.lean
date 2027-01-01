@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Sheaves.Functors
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.PullbackIdentityOnCohomology

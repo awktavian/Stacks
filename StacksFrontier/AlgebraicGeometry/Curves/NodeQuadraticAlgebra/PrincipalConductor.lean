@@ -44,7 +44,7 @@ public theorem isPrincipalIdealRing_integralClosure_fractionRing (A : Type u) [C
     [HenselianLocalRing A] [IsReduced A] (hNagata : IsNagataRing A)
     (hdim : ringKrullDim A = 1) :
     IsPrincipalIdealRing ↥(integralClosure A (FractionRing A)) := by
-  let : IsNoetherianRing A := hNagata.1
+  let : IsNoetherianRing A := hNagata.isNoetherianRing
   let C := integralClosure A (FractionRing A)
   let : Module.Finite A C := module_finite_integralClosure_fractionRing hNagata
   obtain ⟨m, B, hBcomm, hBalgebra, hBlocal, hBfinite, ⟨e⟩⟩ :=
@@ -93,7 +93,7 @@ public theorem exists_generator_map_maximalIdeal_of_deltaInvariant_eq_one (A : T
           nonZeroDivisors ↥(integralClosure A (FractionRing A)) ∧
         (maximalIdeal A).map (algebraMap A ↥(integralClosure A (FractionRing A))) =
           Ideal.span {algebraMap A ↥(integralClosure A (FractionRing A)) θ} := by
-  let : IsNoetherianRing A := hNagata.1
+  let : IsNoetherianRing A := hNagata.isNoetherianRing
   set C := ↥(integralClosure A (FractionRing A)) with hC
   set J := (maximalIdeal A).map (algebraMap A C) with hJ
   let : IsPrincipalIdealRing C :=

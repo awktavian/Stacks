@@ -95,6 +95,10 @@ then the structure `AlgebraicGeometry.Space.ClosedSubspaceDegreeQuotientPresenta
 * [Stacks Project, Tag 0849](https://stacks.math.columbia.edu/tag/0849)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -104,15 +108,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
-
-/- The abelian structure of the `𝒪_X`-modules at the universe of the schemes is Mathlib's
-`SheafOfModules.instAbelian`.  `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` and
-`Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck` are global instances answering the same
-goal at the enlarged module universe `max u v r w`, which cannot be the `u` of
-`AlgebraicGeometry.Space.Modules.{u, u}`; left in place they are selected first and the
-elaboration of the quotient `M/ℱ` dies on the universe constraint. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-! ### Enlarging a submodule shrinks the support of the quotient -/
 
@@ -127,11 +122,11 @@ This is the step of the proof of Stacks 085N, inherited from Stacks 085M, which 
 "`𝒜_d|_W/ℱ|_W` is a quotient of `𝒜_d|_W/ℱ'`": the quotient map `M/ℱ₀ ⟶ M/ℱ` is an epimorphism,
 hence locally surjective on the underlying abelian sheaves, and a surjection does not enlarge
 the support by Stacks 04KB, part (5). -/
-theorem supportOfSheaf_cokernel_subset_of_le {M : Modules.{u, u} B S hS X.1 X.2}
+theorem supportOfSheaf_cokernel_subset_of_le {M : Modules.{u, u} B S hS X.obj X.property}
     {ℱ₀ ℱ : M.Submodule} (hle : ℱ₀ ≤ ℱ) :
-    supportOfSheaf B S hS X.1
+    supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf (structureRingSheaf B S hS X)).obj (cokernel ℱ.ι)) ⊆
-      supportOfSheaf B S hS X.1
+      supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf (structureRingSheaf B S hS X)).obj (cokernel ℱ₀.ι)) := by
   have hzero : ℱ₀.ι ≫ cokernel.π ℱ.ι = 0 := by
     rw [← Stacks.SheafOfModules.Submodule.homOfLE_comp_ι hle, Category.assoc,
@@ -151,7 +146,7 @@ theorem supportOfSheaf_cokernel_subset_of_le {M : Modules.{u, u} B S hS X.1 X.2}
   -- The local surjectivity is passed by hand: the topology carried by the structure ring sheaf
   -- is the one of the small étale ringed site, which instance search does not identify with
   -- `AlgebraicGeometry.Space.SmallEtale.topology` as the support statement spells it.
-  exact @supportOfSheaf_subset_of_isLocallySurjective.{u, u} B S hS X.1 X.2 _ _
+  exact @supportOfSheaf_subset_of_isLocallySurjective.{u, u} B S hS X.obj X.property _ _
     ((SheafOfModules.toSheaf (structureRingSheaf B S hS X)).map
       (cokernel.desc ℱ₀.ι (cokernel.π ℱ.ι) hzero)) hsurj
 
@@ -174,19 +169,19 @@ of the intersection is empty; surjectivity turns that into emptiness of the inte
 
 This is the step of the source's proof reading "`𝒜_d/ℱ` is supported on `X \ U` because
 `𝒜_d|_W/ℱ|_W` is supported on `W \ U ×_X W`". -/
-theorem disjoint_supportOfSheaf_of_chart_surjective (W : SmallEtale B S hS X.1)
-    (hW : Function.Surjective (pointsMap B S hS (chartSpace B S hS X W).1
+theorem disjoint_supportOfSheaf_of_chart_surjective (W : SmallEtale B S hS X.obj)
+    (hW : Function.Surjective (pointsMap B S hS (chartSpace B S hS X W).obj
       (chartToSpace B S hS X W).hom))
-    (M : Modules.{u, u} B S hS X.1 X.2) (U : Set (points B S hS X.1))
+    (M : Modules.{u, u} B S hS X.obj X.property) (U : Set (points B S hS X.obj))
     (hdisj : Disjoint
-      (supportOfSheaf B S hS (chartSpace B S hS X W).1
+      (supportOfSheaf B S hS (chartSpace B S hS X W).obj
         ((SheafOfModules.toSheaf
             (structureRingSheaf B S hS (chartSpace B S hS X W))).obj
           ((etaleModulePullback B S hS
             (chartToSpace B S hS X W) (isEtale_chartToSpace B S hS X W)).obj M)))
-      (pointsMap B S hS (chartSpace B S hS X W).1
+      (pointsMap B S hS (chartSpace B S hS X W).obj
         (chartToSpace B S hS X W).hom ⁻¹' U)) :
-    Disjoint (supportOfSheaf B S hS X.1
+    Disjoint (supportOfSheaf B S hS X.obj
       ((SheafOfModules.toSheaf (structureRingSheaf B S hS X)).obj M)) U := by
   rw [Set.disjoint_left] at hdisj ⊢
   intro x hx hxU
@@ -221,26 +216,26 @@ immersion into P), clause (b) the disjointness from U of the support of 𝒜_d/�
 subspace written i : Z → X in the source is i : Z ⟶ P, which condition (3) and clause (a) \
 require"]
 theorem exists_finiteType_degreeSubmodule_disjoint_support
-    (hX : IsQuasiCompactSpace s.site s.base s.containsBase s.space.1)
+    (hX : IsQuasiCompactSpace s.site s.base s.containsBase s.space.obj)
     (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase s.site.contains_terminal
-      s.space.1)
+      s.space.obj)
     {Z : AlgebraicSpaces s.site s.base s.containsBase}
     (i : Z ⟶ (⟨s.relativeProjFunctor, s.isAlgebraicSpace_relativeProjFunctor⟩ :
       AlgebraicSpaces s.site s.base s.containsBase))
     (hi : IsClosedImmersion s.site s.base s.containsBase i.hom)
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.relativeProjπ)
     (hfp : IsFinitePresentation s.site s.base s.containsBase i.hom)
-    {U : Set (points s.site s.base s.containsBase s.space.1)}
+    {U : Set (points s.site s.base s.containsBase s.space.obj)}
     (hZU : Disjoint U (Set.range fun z ↦
       pointsMap s.site s.base s.containsBase s.relativeProjFunctor s.relativeProjπ
-        (pointsMap s.site s.base s.containsBase Z.1 i.hom z)))
+        (pointsMap s.site s.base s.containsBase Z.obj i.hom z)))
     (hU : IsOpen U) (hUc : IsCompact U)
     (hA : ∀ n : ℤ, SheafOfModules.IsFiniteType (s.algebra.piece n)) :
     ∃ (d : ℕ) (hd : 0 < d) (ℱ : (s.algebra.piece (d : ℤ)).Submodule),
       ℱ.toSheafOfModules.IsQuasicoherentOnSite ∧
         SheafOfModules.IsFiniteType ℱ.toSheafOfModules ∧
           Nonempty (ClosedSubspaceDegreeQuotientPresentation i hd ℱ) ∧
-            Disjoint (supportOfSheaf s.site s.base s.containsBase s.space.1
+            Disjoint (supportOfSheaf s.site s.base s.containsBase s.space.obj
               ((SheafOfModules.toSheaf (structureRingSheaf s.site s.base s.containsBase
                 s.space)).obj (cokernel ℱ.ι))) U := by
   obtain ⟨d, hd, ℱ, hℱ, hft, hrange, hdisj⟩ :=

@@ -64,6 +64,11 @@ no smallness hypothesis, and the two indexings are identified by
 * [Stacks Project, Tag 0798](https://stacks.math.columbia.edu/tag/0798)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -87,7 +92,7 @@ the structure sheaf. -/
 def stalkSetEquivPresheafFiber (x : GeometricPoint B S hS F)
     (P : (SmallEtale B S hS F)ᵒᵖ ⥤ Type u) :
     stalkSet x P ≃ (etaleSitePoint B S hS F x hF).presheafFiber.obj P :=
-  letI D := (CategoryOfElements.π (etaleSitePoint B S hS F x hF).fiber).op ⋙ P
+  letI D := (Functor.Elements.π (etaleSitePoint B S hS F x hF).fiber).op ⋙ P
   (Equiv.ofBijective _ (Functor.bijective_colimitTypePrecomp
       (neighborhoodFiberElementsEquiv B S hS F x).functor.op D)).trans
     (Types.colimitEquivColimitType D).symm
@@ -107,7 +112,7 @@ theorem isZero_sheafFiber_iff_subsingleton_stalkSet (x : GeometricPoint B S hS F
     (A : Sheaf (SmallEtale.topology B S hS F) AddCommGrpCat.{u}) :
     IsZero ((etaleSitePoint B S hS F x hF).sheafFiber.obj A) ↔
       Subsingleton (stalkSet x (A.obj ⋙ forget AddCommGrpCat.{u})) := by
-  rw [isZero_addCommGrpCat_iff_subsingleton]
+  rw [AddCommGrpCat.isZero_iff_subsingleton]
   refine Iff.trans ?_ (subsingleton_presheafFiber_iff_subsingleton_stalkSet B S hS F hF x
     (A.obj ⋙ forget AddCommGrpCat.{u}))
   exact (((etaleSitePoint B S hS F x hF).presheafFiberCompIso
@@ -137,10 +142,10 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom
 
 /-- Applying a morphism of presheaves to a field-valued point whose section has been replaced by
 one lying over it returns the original point. -/
-private theorem fieldValuedPoint_map_lift (q : FieldValuedPoint B S hS Y.1)
-    (w : X.1.obj (op (FieldValuedPoint.siteObject B S hS Y.1 q)))
-    (hw : f.hom.app (op (FieldValuedPoint.siteObject B S hS Y.1 q)) w = q.value) :
-    FieldValuedPoint.map B S hS X.1 f.hom
+private theorem fieldValuedPoint_map_lift (q : FieldValuedPoint B S hS Y.obj)
+    (w : X.obj.obj (op (FieldValuedPoint.siteObject B S hS Y.obj q)))
+    (hw : f.hom.app (op (FieldValuedPoint.siteObject B S hS Y.obj q)) w = q.value) :
+    FieldValuedPoint.map B S hS X.obj f.hom
         { carrier := q.carrier, field := q.field, contained := q.contained,
           toBase := q.toBase, value := w } = q := by
   obtain ⟨c, cont, tb, v⟩ := q
@@ -154,20 +159,21 @@ private theorem fieldValuedPoint_map_lift (q : FieldValuedPoint B S hS Y.1)
 extension by zero along the étale morphism `f` is supported on `T`. -/
 @[stacks 08GU "the support of an extension by zero of an object of the derived category"]
 theorem cohomologySupportedOn_mapDerivedCategory_etaleModuleLowerShriek
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (T : Set (points B S hS Y.1))
-    (hK : CohomologySupportedOn B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T) K) :
-    CohomologySupportedOn B S hS Y.1 Y.2 T
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (T : Set (points B S hS Y.obj))
+    (hK : CohomologySupportedOn B S hS X.obj X.property (pointsMap B S hS X.obj f.hom ⁻¹' T) K) :
+    CohomologySupportedOn B S hS Y.obj Y.property T
       ((etaleModuleLowerShriek B S hS f hf).mapDerivedCategory.obj K) := by
   intro i
   have he := ((etaleModuleLowerShriek B S hS f hf).mapDerivedCategoryHomologyIso i).app K
-  have h2 : supportOfSheaf B S hS Y.1
+  have h2 : supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj
             ((etaleModuleLowerShriek B S hS f hf).mapDerivedCategory.obj K))) =
-      supportOfSheaf B S hS Y.1
+      supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).obj
           ((etaleModuleLowerShriek B S hS f hf).obj
-            ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj K))) :=
+            ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+                i).obj K))) :=
     supportOfSheaf_eq_of_iso B S hS Y he
   exact h2.subset.trans
     (supportOfSheaf_toSheaf_etaleModuleLowerShriek_subset B S hS f hf _ T (hK i))

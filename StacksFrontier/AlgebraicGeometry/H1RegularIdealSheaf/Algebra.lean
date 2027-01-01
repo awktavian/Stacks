@@ -111,7 +111,7 @@ theorem exists_smul_eq_of_algebraMap_eq {A : Type*} [CommRing A] (T : Submonoid 
     [CommRing S] [Algebra A S] [IsLocalization T S] {n : ℕ} (x y : Fin n → A)
     (h : ∀ k, algebraMap A S (x k) = algebraMap A S (y k)) : ∃ u ∈ T, u • x = u • y := by
   choose s hs using fun k => (IsLocalization.eq_iff_exists T S).mp (h k)
-  refine ⟨∏ k, ((s k : A)), prod_mem fun k _ => (s k).2, ?_⟩
+  refine ⟨∏ k, ((s k : A)), prod_mem fun k _ => (s k).property, ?_⟩
   funext k
   have hsplit : (∏ j, ((s j : A))) = (s k : A) * ∏ j ∈ Finset.univ.erase k, ((s j : A)) :=
     (Finset.mul_prod_erase Finset.univ (fun j => ((s j : A))) (Finset.mem_univ k)).symm
@@ -156,7 +156,7 @@ theorem exists_smul_mem_relSpan {A : Type*} [CommRing A] (T : Submonoid A) (S : 
     rw [congrFun key k]
     simp only [Pi.smul_apply, smul_eq_mul, map_mul]
   obtain ⟨u, huT, hu⟩ := exists_smul_eq_of_algebraMap_eq T S ((b : A) • a) w hmapw
-  refine ⟨u * (b : A), mul_mem huT b.2, ?_⟩
+  refine ⟨u * (b : A), mul_mem huT b.property, ?_⟩
   rw [mul_smul, hu]
   exact Submodule.smul_mem _ _ hwmem
 
@@ -193,7 +193,8 @@ theorem isH1Regular_localization {A : Type*} [CommRing A] (T : Submonoid A) (S :
       rw [map_mul, ha k, Algebra.smul_def]
     rw [h1, Pi.smul_apply, smul_eq_mul, map_mul, mul_assoc]
   rw [hval] at hmem
-  obtain ⟨v, hv⟩ := IsLocalization.map_units S (⟨(t' : A) * (t : A), mul_mem t'.2 t.2⟩ : T)
+  obtain ⟨v, hv⟩ :=
+    IsLocalization.map_units S (⟨(t' : A) * (t : A), mul_mem t'.property t.property⟩ : T)
   rw [← hv] at hmem
   have hα' : α = ((v⁻¹ : Sˣ) : S) • (((v : Sˣ) : S) • α) := by
     rw [smul_smul, Units.inv_mul, one_smul]

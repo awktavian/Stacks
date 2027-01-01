@@ -196,7 +196,7 @@ functor `U ↦ (U → X)` is representably flat, so it preserves all finite limi
 carries intersections of opens to fibre products and `X` to the final object `id : X → X`. -/
 @[stacks 09WY "the functor X_Zar → LC_Zar/X commutes with fibre products and final object"]
 theorem opensToSlice_preservesFiniteLimits (X : S.category) :
-    PreservesFiniteLimits (S.opensToSlice X).1 :=
+    PreservesFiniteLimits (S.opensToSlice X).val :=
   have := S.opensToSlice_representablyFlat X
   preservesFiniteLimits_of_flat _
 

@@ -369,7 +369,7 @@ local instance simplexTruncatedZero_hom_subsingleton
   apply SimplexCategory.Truncated.Hom.ext
   apply OrderHom.ext
   funext x
-  have hb : b.1.len = 0 := Nat.eq_zero_of_le_zero b.2
+  have hb : b.obj.len = 0 := Nat.eq_zero_of_le_zero b.property
   cases b with
   | mk Δ hΔ =>
     cases Δ with

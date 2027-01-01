@@ -35,12 +35,13 @@ is proved over a ringed topos, where the sheaf condition of the structure sheaf 
 `Stacks.SheafOfModules.TensorEncodings.isSheaf_structureRingPresheaf` produces; the coherences of
 Tag 01CA are consumed at a ringed *site*, where it is the second component of
 `Stacks.SheafOfModules.Tensor.ringSheaf` of the site's own structure sheaf.  The two are
-definitionally equal, and so are the three pairs
+definitionally equal, and so are the two pairs
 `AlgebraicGeometry.BigFppfOver.basePullbackModules` against
-`Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules`,
+`Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules` and
 `AlgebraicGeometry.BigFppfOver.baseTensorComparison` against
-`Stacks.SheafOfModules.RingedToposPullback.pullbackTensorComparison`, and
-`AlgebraicGeometry.BigFppfOver.baseRingedSite` against its `toRingedTopos`.  A single `exact`
+`Stacks.SheafOfModules.RingedToposPullback.pullbackTensorComparison`; the ringed topos
+`(AlgebraicGeometry.BigFppfOver.baseRingedSite B S hS τ).toRingedTopos` is the ringed site
+itself, `AlgebraicGeometry.RingedSite.toRingedTopos` being the identity.  A single `exact`
 across the whole square has to discover all of them at once and exhausts the recursion limit.
 
 Each of the six factors of the square crosses on its own by `rfl`, so the crossing is paid
@@ -611,11 +612,11 @@ functoriality of the tensor action is the functoriality of
 public theorem baseAssociatedModuleTensorIso'_associator (τ : SiteKind) :
     Stacks.SheafOfModules.TensorPowerTransport.TensorIsoAssociator S.presheaf
       (zariskiStructureIsSheaf S) (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
         (baseAssociatedModule B S hS τ)
       (baseAssociatedModuleTensorIso' B S hS τ) :=
   associatorIsoOfSheafCondition B S hS τ
-    (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
 
 end AlgebraicGeometry.BigFppfOver
 

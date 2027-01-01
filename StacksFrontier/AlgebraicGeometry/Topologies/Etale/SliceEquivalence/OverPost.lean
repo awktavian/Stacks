@@ -56,7 +56,7 @@ universe u
 namespace AlgebraicGeometry
 
 variable (B : AlgebraicGeometry.BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
-  (U : SmallEtale B X hX) (W : SmallEtale B U.obj.left.1 U.obj.left.property)
+  (U : SmallEtale B X hX) (W : SmallEtale B U.obj.left.obj U.obj.left.property)
 
 /-- **The slice functors of composition with `U ⟶ X` are full.** A morphism over `X` between
 two étale schemes over `W` commutes with their structure morphisms to `U`, because those
@@ -88,7 +88,7 @@ public instance essSurj_overPost_smallEtalePostcompose :
       (Category.assoc _ _ _).trans (Over.w Y.hom.hom)
     have hetale : Etale (B.inclusion.map (Y.hom.hom.left ≫ W.obj.hom)) :=
       B.etale_map_of_postcomp _ U.obj.hom Y.left.obj.hom Y.left.property U.property hfac
-    let Z : SmallEtale B U.obj.left.1 U.obj.left.property :=
+    let Z : SmallEtale B U.obj.left.obj U.obj.left.property :=
       ⟨Over.mk (Y.hom.hom.left ≫ W.obj.hom), hetale⟩
     let z : Z ⟶ W := ObjectProperty.homMk (Over.homMk Y.hom.hom.left rfl)
     refine ⟨Over.mk z, ⟨Over.isoMk (ObjectProperty.isoMk _

@@ -82,13 +82,13 @@ theorem isSpecialSquareZeroTowerEffectiveOnClasses_of_objects (hp : p.IsFiberedI
       (Under.mk (eqToHom hx ≫ (level f Λ β hβ hβ0 hR n).toAffine.arrow)),
       Quotient.mk _ d = b n := fun n => Quotient.exists_rep (b n)
   choose d hd using hrep
-  have hy : ∀ n, p.obj (d n).1.right = (level f Λ β hβ hβ0 hR n).siteOver := fun n =>
-    congrArg (fun z => z.right) (d n).2
-  have hhom : ∀ n, p.map (d n).1.hom ≫ eqToHom (hy n) =
-      eqToHom hx ≫ (level f Λ β hβ hβ0 hR n).toAffine.arrow := fun n => under_hom_eq (d n).2
-  have htr : ∀ n, ∃ τ : (d n).1.right ⟶ (d (n + 1)).1.right,
+  have hy : ∀ n, p.obj (d n).val.right = (level f Λ β hβ hβ0 hR n).siteOver := fun n =>
+    congrArg (fun z => z.right) (d n).property
+  have hhom : ∀ n, p.map (d n).val.hom ≫ eqToHom (hy n) =
+      eqToHom hx ≫ (level f Λ β hβ hβ0 hR n).toAffine.arrow := fun n => under_hom_eq (d n).property
+  have htr : ∀ n, ∃ τ : (d n).val.right ⟶ (d (n + 1)).val.right,
       p.IsHomLift (transition f Λ β hβ hβ0 hR n).toHom.right τ ∧
-        (d n).1.hom ≫ τ = (d (n + 1)).1.hom := by
+        (d n).val.hom ≫ τ = (d (n + 1)).val.hom := by
     intro n
     obtain ⟨e, φ, hφ, hw, hmap⟩ := AugmentedSiteRing.representative_map p x hx hp
       (transition f Λ β hβ hβ0 hR n).toHom (d (n + 1))
@@ -97,18 +97,18 @@ theorem isSpecialSquareZeroTowerEffectiveOnClasses_of_objects (hp : p.IsFiberedI
       rw [← hmap, hd, hd]
       exact hb n
     obtain ⟨ι⟩ := Quotient.exact hen
-    have h1 : p.IsHomLift (𝟙 (level f Λ β hβ hβ0 hR n).siteOver) ι.inv.1.right :=
-      underPost_isHomLift_right p (𝟙 _) ι.inv.1 ι.inv.2
+    have h1 : p.IsHomLift (𝟙 (level f Λ β hβ hβ0 hR n).siteOver) ι.inv.val.right :=
+      underPost_isHomLift_right p (𝟙 _) ι.inv.val ι.inv.property
     have := hφ.toIsHomLift
-    have : p.IsHomLift (𝟙 (level f Λ β hβ hβ0 hR n).toAffine.under.right) ι.inv.1.right := h1
-    refine ⟨ι.inv.1.right ≫ φ, ?_, ?_⟩
+    have : p.IsHomLift (𝟙 (level f Λ β hβ hβ0 hR n).toAffine.under.right) ι.inv.val.right := h1
+    refine ⟨ι.inv.val.right ≫ φ, ?_, ?_⟩
     · simpa using (inferInstance : p.IsHomLift (𝟙 _ ≫ (transition f Λ β hβ hβ0 hR n).toHom.right)
-        (ι.inv.1.right ≫ φ))
-    · rw [← Category.assoc, Under.w ι.inv.1, hw]
+        (ι.inv.val.right ≫ φ))
+    · rw [← Category.assoc, Under.w ι.inv.val, hw]
   choose τ hτ hτd using htr
   obtain ⟨ŷ, hŷ, ψ, hψ, hcomp⟩ :=
-    h R f hf hsq hsp toS hA Λ β hβ hβ0 hR (fun n => (d n).1.right) hy τ hτ
-  have hkey : ∀ n, (d n).1.hom ≫ ψ n = (d 0).1.hom ≫ ψ 0 := by
+    h R f hf hsq hsp toS hA Λ β hβ hβ0 hR (fun n => (d n).val.right) hy τ hτ
+  have hkey : ∀ n, (d n).val.hom ≫ ψ n = (d 0).val.hom ≫ ψ 0 := by
     intro n
     induction n with
     | zero => rfl
@@ -116,7 +116,7 @@ theorem isSpecialSquareZeroTowerEffectiveOnClasses_of_objects (hp : p.IsFiberedI
   have hψ0 := IsHomLift.fac' p (limitProj f Λ β hβ hβ0 hR 0).toHom.right (ψ 0)
   let ξ₀ : (Under.post p).Fiber
       (Under.mk (eqToHom hx ≫ (limitRing f Λ β hβ hβ0 hR).toAffine.arrow)) :=
-    ⟨Under.mk ((d 0).1.hom ≫ ψ 0), underPost_obj_mk_eq _ _ hŷ (by
+    ⟨Under.mk ((d 0).val.hom ≫ ψ 0), underPost_obj_mk_eq _ _ hŷ (by
       rw [Functor.map_comp, hψ0]
       simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
       rw [← Category.assoc, hhom 0, Category.assoc]

@@ -92,7 +92,7 @@ equivalences over the components of a cycle must still be summable. -/
 theorem isRationallyEquivalentToZeroWithin_zsmul (C : ChowSituation.{u}) {X : Scheme.{u}}
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ) {α β : CycleGroup C p k} {T : Set X}
     (h : IsRationallyEquivalentToZeroWithin C p k α T) (n : ℤ)
-    (hβ : ∀ x : X, β.1 x = n * α.1 x) :
+    (hβ : ∀ x : X, β.val x = n * α.val x) :
     IsRationallyEquivalentToZeroWithin C p k β T := by
   obtain ⟨J, W, hW, hDim, hLocal, hsub, g, hg⟩ := h
   refine ⟨J, W, hW, hDim, hLocal, hsub, fun j ↦ g j ^ n, fun x ↦ ?_⟩
@@ -220,7 +220,7 @@ theorem relativeDimension_genericPoints_comap (C : ChowSituation.{u}) {B V : Sch
     (W : V.IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ sV) = ((k + 1 : ℤ) : EInt))
     (ξ : genericPoints (W.comap Φ.hom).subscheme) :
-    relativeDimension C.dimensionFunction (familyBase sB (W.comap Φ.hom)) ξ.1 = k + 1 := by
+    relativeDimension C.dimensionFunction (familyBase sB (W.comap Φ.hom)) ξ.val = k + 1 := by
   have _ := hW
   have _ : IsIntegral (W.comap Φ.hom).subscheme :=
     IsIntegral.of_isIso (comapSubschemeIsoOfIsIso Φ.hom W).inv
@@ -228,7 +228,7 @@ theorem relativeDimension_genericPoints_comap (C : ChowSituation.{u}) {B V : Sch
     have hmem : (ξ : (W.comap Φ.hom).subscheme) ∈
         ({genericPoint (W.comap Φ.hom).subscheme} : Set (W.comap Φ.hom).subscheme) := by
       rw [← genericPoints_eq_singleton]
-      exact ξ.2
+      exact ξ.property
     exact hmem
   have hiso : (comapSubschemeIsoOfIsIso Φ.hom W).hom ≫ (W.subschemeι ≫ sV) =
       familyBase sB (W.comap Φ.hom) := by
@@ -337,30 +337,30 @@ private theorem gysinCycleMapAlong_apply_and_finite_support (C : ChowSituation.{
       ((Scheme.Modules.pullback (Stacks.Divisors.zeroScheme V L s).subschemeι).obj L))
     (hq : m ≫ sV = sB) (hker : m.ker = Stacks.Divisors.zeroScheme V L s)
     (δ : CycleGroup C sV (k + 1)) (y : B) :
-    (gysinCycleMapAlong C sV sB k L s m htriv hq hker δ).1 y =
-        ∑ᶠ x : cycleSupportIndex δ, δ.1 x.1 *
-          (gysinCycleMapComponentAlong C sV sB k L s m (integralComponentAt x.1)
-            (isIntegral_integralComponentAt x.1)
-            (schemeDeltaDimension_cycleSupportIndex δ x)).1 y ∧
-      (Function.support fun x : cycleSupportIndex δ ↦ δ.1 x.1 *
-        (gysinCycleMapComponentAlong C sV sB k L s m (integralComponentAt x.1)
-          (isIntegral_integralComponentAt x.1)
-          (schemeDeltaDimension_cycleSupportIndex δ x)).1 y).Finite := by
+    (gysinCycleMapAlong C sV sB k L s m htriv hq hker δ).val y =
+        ∑ᶠ x : cycleSupportIndex δ, δ.val x.val *
+          (gysinCycleMapComponentAlong C sV sB k L s m (integralComponentAt x.val)
+            (isIntegral_integralComponentAt x.val)
+            (schemeDeltaDimension_cycleSupportIndex δ x)).val y ∧
+      (Function.support fun x : cycleSupportIndex δ ↦ δ.val x.val *
+        (gysinCycleMapComponentAlong C sV sB k L s m (integralComponentAt x.val)
+          (isIntegral_integralComponentAt x.val)
+          (schemeDeltaDimension_cycleSupportIndex δ x)).val y).Finite := by
   refine ⟨gysinCycleMapAlong_apply_of_presentation C sV sB k L s m htriv hq hker
-    (fun x : cycleSupportIndex δ ↦ integralComponentAt x.1)
-    (fun x ↦ isIntegral_integralComponentAt x.1)
+    (fun x : cycleSupportIndex δ ↦ integralComponentAt x.val)
+    (fun x ↦ isIntegral_integralComponentAt x.val)
     (fun x ↦ schemeDeltaDimension_cycleSupportIndex δ x)
-    (locallyFinite_support_integralComponentAt δ) (fun x ↦ δ.1 x.1) δ
+    (locallyFinite_support_integralComponentAt δ) (fun x ↦ δ.val x.val) δ
     (cycle_eq_finsum_primeCycles δ) y, ?_⟩
   refine finite_support_of_locallyFinite
-    (fun x : cycleSupportIndex δ ↦ m.base ⁻¹' ((integralComponentAt x.1).support : Set V))
+    (fun x : cycleSupportIndex δ ↦ m.base ⁻¹' ((integralComponentAt x.val).support : Set V))
     ((locallyFinite_support_integralComponentAt δ).preimage_continuous m.continuous)
-    (fun x y' ↦ δ.1 x.1 *
-      (gysinCycleMapComponentAlong C sV sB k L s m (integralComponentAt x.1)
-        (isIntegral_integralComponentAt x.1) (schemeDeltaDimension_cycleSupportIndex δ x)).1 y')
+    (fun x y' ↦ δ.val x.val *
+      (gysinCycleMapComponentAlong C sV sB k L s m (integralComponentAt x.val)
+        (isIntegral_integralComponentAt x.val) (schemeDeltaDimension_cycleSupportIndex δ x)).val y')
     (fun x y' hy' ↦ ?_) y
-  exact support_gysinCycleMapComponentAlong_subset C sV sB k L s m (integralComponentAt x.1)
-    (isIntegral_integralComponentAt x.1) (schemeDeltaDimension_cycleSupportIndex δ x)
+  exact support_gysinCycleMapComponentAlong_subset C sV sB k L s m (integralComponentAt x.val)
+    (isIntegral_integralComponentAt x.val) (schemeDeltaDimension_cycleSupportIndex δ x)
     (right_ne_zero_of_mul hy')
 
 /-- **Stacks 02S4 read through the Gysin map of Stacks 0B6Z.** Let `V` be a family of projective
@@ -409,30 +409,31 @@ theorem mk_gysinCycleMapAlong_zeroSection_eq_infinitySection
     rw [Category.assoc, hΦ, infinitySection_comp_familyStructureMorphism]
   rw [QuotientAddGroup.eq_iff_sub_mem, mem_rationalEquivalences]
   refine rationallyEquivalentToZero_finsum C sB k
-    (fun x : cycleSupportIndex δ ↦ δ.1 x.1 •
+    (fun x : cycleSupportIndex δ ↦ δ.val x.val •
       (gysinCycleMapComponentAlong C sV sB k L₀ s₀ (zeroSection sB ≫ Φ.hom)
-          (integralComponentAt x.1) (isIntegral_integralComponentAt x.1)
+          (integralComponentAt x.val) (isIntegral_integralComponentAt x.val)
           (schemeDeltaDimension_cycleSupportIndex δ x) -
         gysinCycleMapComponentAlong C sV sB k LI sI (infinitySection sB ≫ Φ.hom)
-          (integralComponentAt x.1) (isIntegral_integralComponentAt x.1)
+          (integralComponentAt x.val) (isIntegral_integralComponentAt x.val)
           (schemeDeltaDimension_cycleSupportIndex δ x)))
-    (fun x ↦ fibreCarrier C sB ((integralComponentAt x.1).comap Φ.hom)) ?_ ?_ ?_
+    (fun x ↦ fibreCarrier C sB ((integralComponentAt x.val).comap Φ.hom)) ?_ ?_ ?_
   · refine locallyFinite_fibreCarrier C sB
-      (fun x : cycleSupportIndex δ ↦ (integralComponentAt x.1).comap Φ.hom) ?_
+      (fun x : cycleSupportIndex δ ↦ (integralComponentAt x.val).comap Φ.hom) ?_
     refine ((locallyFinite_support_integralComponentAt δ).preimage_continuous
       Φ.hom.continuous).subset fun x ↦ ?_
     rw [Scheme.IdealSheafData.support_comap]
     exact subset_rfl
   · exact fun x ↦ isRationallyEquivalentToZeroWithin_gysinCycleMapComponentAlong_sub C sB sV k
-      Φ hΦ L₀ s₀ hker₀ LI sI hkerI (integralComponentAt x.1)
-      (isIntegral_integralComponentAt x.1) (schemeDeltaDimension_cycleSupportIndex δ x) (δ.1 x.1)
+      Φ hΦ L₀ s₀ hker₀ LI sI hkerI (integralComponentAt x.val)
+      (isIntegral_integralComponentAt x.val) (schemeDeltaDimension_cycleSupportIndex δ x)
+          (δ.val x.val)
   · intro y
     obtain ⟨hA, hfin₀⟩ := gysinCycleMapAlong_apply_and_finite_support C sB sV k
       (zeroSection sB ≫ Φ.hom) L₀ s₀ htriv₀ hq₀ hker₀ δ y
     obtain ⟨hB, hfinI⟩ := gysinCycleMapAlong_apply_and_finite_support C sB sV k
       (infinitySection sB ≫ Φ.hom) LI sI htrivI hqI hkerI δ y
-    show (gysinCycleMapAlong C sV sB k L₀ s₀ (zeroSection sB ≫ Φ.hom) htriv₀ hq₀ hker₀ δ).1 y -
-        (gysinCycleMapAlong C sV sB k LI sI (infinitySection sB ≫ Φ.hom) htrivI hqI hkerI δ).1 y
+    change (gysinCycleMapAlong C sV sB k L₀ s₀ (zeroSection sB ≫ Φ.hom) htriv₀ hq₀ hker₀ δ).val y -
+        (gysinCycleMapAlong C sV sB k LI sI (infinitySection sB ≫ Φ.hom) htrivI hqI hkerI δ).val y
       = _
     rw [hA, hB, ← finsum_sub_distrib hfin₀ hfinI]
     exact finsum_congr fun x ↦ (mul_sub _ _ _).symm

@@ -128,7 +128,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section StructureGerm
 
-variable (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
+variable (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
 
 /-- **The comparison of the étale local ring with the stalk of `𝒪_X` carries a germ to a germ.**
 The three steps of `AlgebraicGeometry.Space.etaleLocalRingToStructureSheafStalkAddEquiv` are
@@ -138,30 +138,31 @@ computed on the germ of a regular function over a small étale neighbourhood by
 `AlgebraicGeometry.Space.geometricModuleStalkGerm_apply`. -/
 theorem etaleLocalRingToStructureSheafStalkAddEquiv_etaleLocalRingGerm
     (N : SmallEtaleNeighborhood x)
-    (a : (structurePresheaf B S hS X.1).obj (op N.chart)) :
+    (a : (structurePresheaf B S hS X.obj).obj (op N.chart)) :
     etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x
-        (etaleLocalRingGerm B S hS X.1 x (op N) a) =
+        (etaleLocalRingGerm B S hS X.obj x (op N) a) =
       geometricModuleStalkGerm B S hS X x (structureSheafModule B S hS X) N a := by
   have h1 : (pointStalkRingEquiv B S hS X x).symm
-        (etaleLocalRingGerm B S hS X.1 x (op N) a) =
-      (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber N.chart ⟨N.point, N.point_comp⟩
+        (etaleLocalRingGerm B S hS X.obj x (op N) a) =
+      (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber N.chart ⟨N.point, N.point_comp⟩
         (smallEtaleRingedTopos B S hS X).O.obj a :=
     (RingEquiv.symm_apply_eq _).2 (pointStalkRingEquiv_germ_neighborhood B S hS X x N a).symm
-  have h2 : (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 x X.2)
+  have h2 : (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O).symm
-        ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber N.chart ⟨N.point, N.point_comp⟩
+        ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber N.chart ⟨N.point, N.point_comp⟩
           (smallEtaleRingedTopos B S hS X).O.obj a) =
-      Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+      Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O (structureSheafModule B S hS X) N.chart
         ⟨N.point, N.point_comp⟩ a :=
     (LinearEquiv.symm_apply_eq _).2
-      (Stacks.unitModuleStalkLargeHom_germ (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.unitModuleStalkLargeHom_germ (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O N.chart ⟨N.point, N.point_comp⟩ a).symm
   refine Eq.trans (etaleLocalRingToStructureSheafStalkAddEquiv_apply B S hS X x _) ?_
   refine Eq.trans ?_ (geometricModuleStalkGerm_apply B S hS X x
     (structureSheafModule B S hS X) N a).symm
   exact congrArg (geometricModuleStalkAddEquiv B S hS X x (structureSheafModule B S hS X))
-    ((congrArg (fun w => (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 x X.2)
+    ((congrArg
+        (fun w => (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).symm w) h1).trans h2)
 
 /-- **The stalk of `𝒪_X` at a geometric point, read in the étale local ring, sends the germ of a
@@ -170,21 +171,21 @@ regular function to its germ.**  This pins
 surjective, and so determines it. -/
 theorem structureSheafGeometricStalkEquiv_geometricModuleStalkGerm
     (N : SmallEtaleNeighborhood x)
-    (a : (structurePresheaf B S hS X.1).obj (op N.chart)) :
+    (a : (structurePresheaf B S hS X.obj).obj (op N.chart)) :
     structureSheafGeometricStalkEquiv B S hS X x
         (geometricModuleStalkGerm B S hS X x (structureSheafModule B S hS X) N a) =
-      etaleLocalRingGerm B S hS X.1 x (op N) a := by
+      etaleLocalRingGerm B S hS X.obj x (op N) a := by
   rw [← etaleLocalRingToStructureSheafStalkAddEquiv_etaleLocalRingGerm B S hS X x N a]
-  show (etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x).symm
+  change (etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x).symm
       (etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x
-        (etaleLocalRingGerm B S hS X.1 x (op N) a)) = _
+        (etaleLocalRingGerm B S hS X.obj x (op N) a)) = _
   exact (etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x).symm_apply_apply _
 
 end StructureGerm
 
 /-! ### The conormal module of a closed subspace read on the ambient space -/
 
-variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The conormal module of a closed subspace, read on the ambient space: the inverse image of the
 defining ideal sheaf along the inclusion, pushed forward again.  This is the source of
@@ -192,7 +193,7 @@ defining ideal sheaf along the inclusion, pushed forward again.  This is the sou
 `AlgebraicGeometry.Space.modulePushforward_conormalModule_eq` it is the direct image of
 `AlgebraicGeometry.Space.conormalModule`.  For a thickening the two small étale topoi are
 equivalent, so reading the conormal module on the ambient space loses nothing. -/
-abbrev ambientConormalModule : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev ambientConormalModule : Modules.{u, u} B S hS X.obj X.property :=
   (modulePullback B S hS (subspaceInclusion B S hS X Z) ⋙
       modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
     (definingIdealSheaf B S hS X Z).toSheafOfModules
@@ -201,7 +202,7 @@ abbrev ambientConormalModule : Modules.{u, u} B S hS X.1 X.2 :=
 
 section FirstOrder
 
-variable (hZ : IsFirstOrderThickening B S hS X Z.1)
+variable (hZ : IsFirstOrderThickening B S hS X Z.val)
 
 /-- **The inclusion `i_*𝒞_{Z/X} ⟶ 𝒪_X` of the conormal module of a first-order thickening is a
 monomorphism.**  It is by construction the inverse of
@@ -209,7 +210,7 @@ monomorphism.**  It is by construction the inverse of
 `AlgebraicGeometry.Space.definingIdealSheaf` of `𝒪_X`. -/
 theorem mono_firstOrderConormalModuleι : Mono (firstOrderConormalModuleι B S hS Z hZ) := by
   have h : firstOrderConormalModuleι B S hS Z hZ =
-      (submoduleUnitIsoOfEssImage B S hS (subspaceInclusion B S hS X Z) Z.2.2
+      (submoduleUnitIsoOfEssImage B S hS (subspaceInclusion B S hS X Z) Z.property.2
             (definingIdealSheaf B S hS X Z)
             (essImage_modulePushforward_definingIdealSheaf_of_isFirstOrderThickening
               B S hS Z hZ)).inv ≫
@@ -218,7 +219,7 @@ theorem mono_firstOrderConormalModuleι : Mono (firstOrderConormalModuleι B S h
   have hmono : Mono ((definingIdealSheaf B S hS X Z).ι) := inferInstance
   exact mono_comp' (IsIso.mono_of_iso _) hmono
 
-variable (x : GeometricPoint B S hS X.1)
+variable (x : GeometricPoint B S hS X.obj)
 
 /-- **The geometric stalk of the conormal module of a first-order thickening, inside the étale
 local ring.**  The inclusion `i_*𝒞_{Z/X} ⟶ 𝒪_X` on the stalk at `x̄`, followed by the
@@ -226,7 +227,7 @@ identification `AlgebraicGeometry.Space.structureSheafGeometricStalkEquiv` of th
 with `𝒪_{X, x̄}`. -/
 def conormalGeometricStalkι :
     (geometricModuleStalk B S hS X x (ambientConormalModule B S hS Z) : Type (u + 1)) →ₗ[
-        etaleLocalRing B S hS X.1 x] (etaleLocalRing B S hS X.1 x) :=
+        etaleLocalRing B S hS X.obj x] (etaleLocalRing B S hS X.obj x) :=
   (structureSheafGeometricStalkEquiv B S hS X x).toLinearMap.comp
     (geometricModuleStalkLinearMap B S hS X x (firstOrderConormalModuleι B S hS Z hZ))
 
@@ -247,12 +248,12 @@ merely a submodule because the scalar ring is `A` itself.
 
 `AlgebraicGeometry.Space.conormalGeometricStalkEquiv` identifies it with that stalk, and
 `AlgebraicGeometry.Space.conormalGeometricStalkIdeal_sq_eq_bot` shows it has square zero. -/
-def conormalGeometricStalkIdeal : Ideal (etaleLocalRing B S hS X.1 x) :=
+def conormalGeometricStalkIdeal : Ideal (etaleLocalRing B S hS X.obj x) :=
   LinearMap.range (conormalGeometricStalkι B S hS Z hZ x)
 
 /-- Membership in `K` is being a value of the map out of the stalk; the defining equation of
 `AlgebraicGeometry.Space.conormalGeometricStalkIdeal`. -/
-theorem mem_conormalGeometricStalkIdeal_iff_exists (a : etaleLocalRing B S hS X.1 x) :
+theorem mem_conormalGeometricStalkIdeal_iff_exists (a : etaleLocalRing B S hS X.obj x) :
     a ∈ conormalGeometricStalkIdeal B S hS Z hZ x ↔
       ∃ z, conormalGeometricStalkι B S hS Z hZ x z = a :=
   LinearMap.mem_range
@@ -267,7 +268,7 @@ used by
 `StacksFrontier/AlgebraicGeometry/Groupoids/More/LocalStructure/InfinitesimalSections.lean`. -/
 def conormalGeometricStalkEquiv :
     (geometricModuleStalk B S hS X x (ambientConormalModule B S hS Z) : Type (u + 1)) ≃ₗ[
-        etaleLocalRing B S hS X.1 x] (conormalGeometricStalkIdeal B S hS Z hZ x) :=
+        etaleLocalRing B S hS X.obj x] (conormalGeometricStalkIdeal B S hS Z hZ x) :=
   LinearEquiv.ofInjective (conormalGeometricStalkι B S hS Z hZ x)
     (injective_conormalGeometricStalkι B S hS Z hZ x)
 
@@ -277,7 +278,7 @@ theorem conormalGeometricStalkι_geometricModuleStalkGerm (N : SmallEtaleNeighbo
     (c : (ambientConormalModule B S hS Z).val.obj (op N.chart)) :
     conormalGeometricStalkι B S hS Z hZ x
         (geometricModuleStalkGerm B S hS X x (ambientConormalModule B S hS Z) N c) =
-      etaleLocalRingGerm B S hS X.1 x (op N)
+      etaleLocalRingGerm B S hS X.obj x (op N)
         (((firstOrderConormalModuleι B S hS Z hZ).val.app (op N.chart)).hom c) :=
   (congrArg (structureSheafGeometricStalkEquiv B S hS X x)
     (geometricModuleStalkMap_germ B S hS X x (firstOrderConormalModuleι B S hS Z hZ) N c)).trans
@@ -290,7 +291,7 @@ theorem conormalGeometricStalkι_geometricModuleStalkGerm_of_hom
     (c : (ambientConormalModule B S hS Z).val.obj (op N.chart)) :
     conormalGeometricStalkι B S hS Z hZ x
         (geometricModuleStalkGerm B S hS X x (ambientConormalModule B S hS Z) N c) =
-      etaleLocalRingGerm B S hS X.1 x (op M)
+      etaleLocalRingGerm B S hS X.obj x (op M)
         (((firstOrderConormalModuleι B S hS Z hZ).val.app (op M.chart)).hom
           ((ambientConormalModule B S hS Z).val.map f.hom.op c)) :=
   (congrArg (conormalGeometricStalkι B S hS Z hZ x)
@@ -308,11 +309,11 @@ private theorem firstOrderConormalModuleι_app_mem_definingIdealAt (N : SmallEta
 defining ideal of the thickening.**  Germs in the stalk of the conormal module are jointly
 surjective, and over one chart the range of the inclusion into `𝒪_X` is the defining ideal there
 by `AlgebraicGeometry.Space.mem_range_firstOrderConormalModuleι_app_iff`. -/
-theorem mem_conormalGeometricStalkIdeal_iff (a : etaleLocalRing B S hS X.1 x) :
+theorem mem_conormalGeometricStalkIdeal_iff (a : etaleLocalRing B S hS X.obj x) :
     a ∈ conormalGeometricStalkIdeal B S hS Z hZ x ↔
       ∃ (N : SmallEtaleNeighborhood x) (y : (structureRingSheaf B S hS X).obj.obj (op N.chart)),
         y ∈ definingIdealAt B S hS X Z (op N.chart) ∧
-          etaleLocalRingGerm B S hS X.1 x (op N) y = a := by
+          etaleLocalRingGerm B S hS X.obj x (op N) y = a := by
   rw [mem_conormalGeometricStalkIdeal_iff_exists]
   constructor
   · rintro ⟨z, rfl⟩
@@ -325,7 +326,7 @@ theorem mem_conormalGeometricStalkIdeal_iff (a : etaleLocalRing B S hS X.1 x) :
     obtain ⟨c, hc⟩ := (mem_range_firstOrderConormalModuleι_app_iff B S hS Z hZ (op N.chart) y).2 hy
     exact ⟨geometricModuleStalkGerm B S hS X x (ambientConormalModule B S hS Z) N c,
       (conormalGeometricStalkι_geometricModuleStalkGerm B S hS Z hZ x N c).trans
-        (congrArg (etaleLocalRingGerm B S hS X.1 x (op N)) hc)⟩
+        (congrArg (etaleLocalRingGerm B S hS X.obj x (op N)) hc)⟩
 
 /-- **`K² = 0`.**  The ideal of the étale local ring cut out by the geometric stalk of the
 conormal module of a *first-order* thickening has square zero.
@@ -340,14 +341,14 @@ This is the hypothesis `hK : K ^ 2 = ⊥` of
 `StacksFrontier/AlgebraicGeometry/Groupoids/More/LocalStructure/InfinitesimalSections.lean`. -/
 theorem conormalGeometricStalkIdeal_sq_eq_bot :
     conormalGeometricStalkIdeal B S hS Z hZ x ^ 2 = ⊥ := by
-  have hpow : ∀ U : (SmallEtale B S hS X.1)ᵒᵖ,
+  have hpow : ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ,
       definingIdealAt B S hS X Z U * definingIdealAt B S hS X Z U = ⊥ := by
     obtain ⟨_, hp⟩ := id hZ
     intro U
     have hU := hp U.unop
     rwa [Submodule.pow_succ, Submodule.pow_one] at hU
   have hcof : IsCofiltered (SmallEtaleNeighborhood x) :=
-    isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+    isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
   refine le_antisymm ?_ bot_le
   rw [pow_two]
   refine Ideal.mul_le.2 fun r hr s hs => ?_
@@ -361,8 +362,8 @@ theorem conormalGeometricStalkIdeal_sq_eq_bot :
   refine Ideal.mem_bot.2 ?_
   rw [conormalGeometricStalkι_geometricModuleStalkGerm_of_hom B S hS Z hZ x f c₁,
     conormalGeometricStalkι_geometricModuleStalkGerm_of_hom B S hS Z hZ x g c₂]
-  refine ((map_mul (etaleLocalRingGerm B S hS X.1 x (op M)) _ _).symm.trans
-    (congrArg (etaleLocalRingGerm B S hS X.1 x (op M)) ?_)).trans (map_zero _)
+  refine ((map_mul (etaleLocalRingGerm B S hS X.obj x (op M)) _ _).symm.trans
+    (congrArg (etaleLocalRingGerm B S hS X.obj x (op M)) ?_)).trans (map_zero _)
   exact (Submodule.eq_bot_iff _).1 (hpow (op M.chart)) _ (Ideal.mul_mem_mul
     (firstOrderConormalModuleι_app_mem_definingIdealAt B S hS Z hZ x M _)
     (firstOrderConormalModuleι_app_mem_definingIdealAt B S hS Z hZ x M _))

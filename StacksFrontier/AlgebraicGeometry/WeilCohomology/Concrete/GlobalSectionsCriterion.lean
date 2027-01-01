@@ -263,8 +263,8 @@ theorem pointClassesGenerate_of_separablePointsDetectH0 [CharZero F] (hA : W.Poi
     rwa [aeval_algHom_apply]
   apply hf0
   have ha : a = 0 := by
-    have := hinj (a₁ := ⟨a.1, a.2⟩) (a₂ := 0) (funext fun i ↦ Subtype.ext (by
-      show W.pull _ a.1 = W.pull _ 0
+    have := hinj (a₁ := ⟨a.val, a.property⟩) (a₂ := 0) (funext fun i ↦ Subtype.ext (by
+      change W.pull _ a.val = W.pull _ 0
       rw [map_zero]
       exact congrArg Subtype.val (hpt i)))
     exact Subtype.ext (congrArg Subtype.val this)
@@ -320,14 +320,14 @@ theorem separablePointsDetectH0_of_pointClassesGenerate [CharZero F] (hA : W.Poi
     LinearEquiv.finiteDimensional (W.twCoord X _ _).symm
   obtain ⟨T', hT'G, hspan⟩ :=
     exists_finset_subset_span_eq_top (span_separablePointClasses_eq_top h3)
-  choose c x hx hs hv using fun v : T' ↦ hT'G (Finset.mem_coe.2 v.2)
+  choose c x hx hs hv using fun v : T' ↦ hT'G (Finset.mem_coe.2 v.property)
   let e := T'.equivFin
   refine ⟨T'.card, fun i ↦ x (e.symm i), fun i ↦ hx _, fun i ↦ hs _, fun a a' haa ↦ ?_⟩
   rw [← sub_eq_zero]
-  set b : W.H0 X := ⟨(a - a').1, (a - a').2⟩
+  set b : W.H0 X := ⟨(a - a').val, (a - a').property⟩
   have hb : ∀ i, H0.pullHom W (closedPointHom (hx (e.symm i)) (hs (e.symm i))) b = 0 := fun i ↦ by
     apply Subtype.ext
-    show W.pull _ (a - a').1 = 0
+    change W.pull _ (a - a').val = 0
     rw [Submodule.coe_sub, map_sub, sub_eq_zero]
     exact congrArg Subtype.val (congrFun haa i)
   have hzero : W.h0Pairing X d hX b = 0 := by
@@ -382,11 +382,11 @@ theorem finiteDimensional_isSeparable_H0_of_bijective [CharZero F] (hA : W.Poinc
     RingHom.domain_nontrivial (X.obj.left.Γevaluation x0).hom
   have hS := topologicalKrullDim_specGlobalSections X
   have hbij : Function.Bijective (H0.pullHom W (toSpecGlobalSections X)) :=
-    ⟨fun c c' hcc ↦ Subtype.ext (congrArg Subtype.val (h2.1 (a₁ := ⟨c.1, c.2⟩) (a₂ := ⟨c'.1, c'.2⟩)
-      (Subtype.ext (congrArg Subtype.val hcc)))),
+    ⟨fun c c' hcc ↦ Subtype.ext (congrArg Subtype.val (h2.1 (a₁ := ⟨c.val, c.property⟩)
+      (a₂ := ⟨c'.val, c'.property⟩) (Subtype.ext (congrArg Subtype.val hcc)))),
       fun a ↦ by
-        obtain ⟨c, hc⟩ := h2.2 ⟨a.1, a.2⟩
-        exact ⟨⟨c.1, c.2⟩, Subtype.ext (congrArg Subtype.val hc)⟩⟩
+        obtain ⟨c, hc⟩ := h2.2 ⟨a.val, a.property⟩
+        exact ⟨⟨c.val, c.property⟩, Subtype.ext (congrArg Subtype.val hc)⟩⟩
   let e := AlgEquiv.ofBijective (H0.pullHom W (toSpecGlobalSections X)) hbij
   have := finiteDimensional_H0_of_dimension_zero hA hB hC hS
   have := isSeparable_H0_of_dimension_zero hA hB hC hS

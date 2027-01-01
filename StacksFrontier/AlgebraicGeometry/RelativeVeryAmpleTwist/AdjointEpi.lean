@@ -96,7 +96,7 @@ theorem exists_mem_nonvanishingLocusOn_of_epi_adjoint [Stacks.Ample.IsInvertible
     obtain ⟨V, s, hx⟩ := H
     have hxV : f x ∈ V := hx.1
     obtain ⟨_, ⟨V', hV', rfl⟩, hxV', hV'V⟩ :=
-      S.isBasis_affineOpens.exists_subset_of_mem_open hxV V.2
+      S.isBasis_affineOpens.exists_subset_of_mem_open hxV V.is_open'
     have hle : V' ≤ V := hV'V
     have hxV'' : x ∈ f ⁻¹ᵁ V' := hxV'
     refine ⟨V', hV', F.presheaf.map (homOfLE hle).op s, hxV'', ?_⟩

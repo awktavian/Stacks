@@ -78,7 +78,7 @@ theorem Γgerm_mem_maximalSmul_of_mem_vanishingSections (k : Type u) [CommRing k
         Γ(tensorPowModule X L n, ⊤))) z).mp hmem
   have h0 : pullbackGlobalSections I.subschemeι (tensorPowModule X L n)
       ((v : Stacks.Bertini.globalSections k f (tensorPowModule X L n)) :
-        Γ(tensorPowModule X L n, ⊤)) = 0 := v.2
+        Γ(tensorPowModule X L n, ⊤)) = 0 := v.property
   rw [h0, nonvanishingLocus_zero] at hpb
   exact hpb
 

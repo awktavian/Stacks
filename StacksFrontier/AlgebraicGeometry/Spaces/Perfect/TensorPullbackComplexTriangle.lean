@@ -17,6 +17,8 @@ proof of Stacks 0A1M).
 * `AlgebraicGeometry.Space.tensorPullbackComplexNatTrans_triangleOfSESδ`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -28,7 +30,6 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleRingedTopos
 
@@ -53,10 +54,12 @@ instance tensorPullbackComplexComp_additive : (tensorPullbackComplexComp f G).Ad
 
 /-- The comparison `𝒢^• ⊗^L Lf^*(-) ⟶ 𝒢^• ⊗ f^*(-)` commutes with the shifts, read with the
 composite form of `𝒢^• ⊗ f^*(-)`. -/
-instance tensorPullbackComplexNatTrans_commShift_comp :
+theorem tensorPullbackComplexNatTrans_commShift_comp :
     NatTrans.CommShift (F₂ := tensorPullbackComplexComp f G ⋙ DerivedCategory.Q)
       (tensorPullbackComplexNatTrans f G) ℤ :=
   (inferInstance : NatTrans.CommShift (tensorPullbackComplexNatTrans f G) ℤ)
+
+attribute [local instance] AlgebraicGeometry.Space.tensorPullbackComplexNatTrans_commShift_comp
 
 variable {f G} in
 /-- If every term of `𝒢^•` is flat over `Y`, then for a short exact sequence

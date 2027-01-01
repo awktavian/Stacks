@@ -178,7 +178,8 @@ theorem nonvanishingOpen_psiSection_eq_of_sectionsEquiv {L L' : Y.Modules}
       nonvanishingOpen Y L (psiSection (A.grading U) ψ f) := by
   obtain ⟨β, hβ⟩ := hψ
   rw [nonvanishingOpen_psiSection, nonvanishingOpen_psiSection]
-  have e : ψ'.pow f.2 1 = (natTensorPowCongr β 1).hom.app ⊤ (ψ.pow f.2 1) := (hβ 1 _).symm
+  have e : ψ'.pow f.property 1 = (natTensorPowCongr β 1).hom.app ⊤ (ψ.pow f.property 1) := (hβ
+      1 _).symm
   rw [e]
   exact Opens.ext (Stacks.Ample.nonvanishingLocus_congr (natTensorPowCongr β 1) _)
 

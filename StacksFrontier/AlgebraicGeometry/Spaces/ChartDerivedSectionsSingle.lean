@@ -20,13 +20,21 @@ the derived sections over the affine represented space `h_U` of the restriction 
 * `AlgebraicGeometry.Space.isZero_homology_derivedSections_single`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_etaleModulePullback_representedChartToSpace
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_representedChartToSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_representedChartToSpace
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 universe u
@@ -36,20 +44,21 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] hasRightDerivedFunctor_chartSections
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
-  (U : SmallEtale B S hS X.1)
-  [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U))]
+  (U : SmallEtale B S hS X.obj)
+  [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U))]
 
 /-- **`Hⁱ(RΓ(U, M[0])) = 0` for `i ≠ 0`**, for a quasi-coherent `𝒪_X`-module `M` and an affine
 étale chart `U` of `X`. -/
-theorem isZero_homology_derivedSections_single (M : Modules.{u, u} B S hS X.1 X.2)
+theorem isZero_homology_derivedSections_single (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (i : ℤ) (hi : i ≠ 0) :
     IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U).obj
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj M))) := by
-  let T := (SmallEtale.toOver B S hS X.1).obj U
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O) U).obj
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj M))) := by
+  let T := (SmallEtale.toOver B S hS X.obj).obj U
   have hsingle : IsZero ((DerivedCategory.homologyFunctor _ i).obj
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj M)) := by
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj M)) := by
     rcases lt_or_gt_of_ne hi with h | h
     · exact DerivedCategory.isZero_of_isGE ((DerivedCategory.singleFunctor _ 0).obj M) 0 i h
     · exact DerivedCategory.isZero_of_isLE ((DerivedCategory.singleFunctor _ 0).obj M) 0 i h

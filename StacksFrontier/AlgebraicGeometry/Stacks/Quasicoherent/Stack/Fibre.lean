@@ -70,7 +70,7 @@ private lemma toPseudofunctor_comp_mapComp' {X₀ X₁ X₂ : C} (f : X₁ ⟶ X
   apply Iso.ext
   -- The two structure 2-morphisms of `G.op.toPseudofunctor` are `eqToHom`s of the locally discrete
   -- bicategory `LocallyDiscrete Dᵒᵖ`, where any two parallel 2-morphisms agree.
-  show F.map₂ (eqToHom h₁) ≫ F.map₂ (eqToHom h₂) ≫
+  change F.map₂ (eqToHom h₁) ≫ F.map₂ (eqToHom h₂) ≫
       (F.mapComp (G.map f).op.toLoc (G.map g).op.toLoc).hom =
     F.map₂ (eqToHom hB) ≫ (F.mapComp (G.map f).op.toLoc (G.map g).op.toLoc).hom
   rw [F.map₂_eqToHom, F.map₂_eqToHom, F.map₂_eqToHom, ← Category.assoc, eqToHom_trans]
@@ -89,7 +89,7 @@ private lemma toPseudofunctor_comp_pullHom
       Pseudofunctor.LocallyDiscreteOpToCat.pullHom (F := F) (M₁ := M₁) (M₂ := M₂) φ
         (G.map g) (G.map gf₁) (G.map gf₂)
         (by rw [← G.map_comp, h₁]) (by rw [← G.map_comp, h₂]) := by
-  show ((G.op.toPseudofunctor.comp F).mapComp' f₁.op.toLoc g.op.toLoc gf₁.op.toLoc
+  change ((G.op.toPseudofunctor.comp F).mapComp' f₁.op.toLoc g.op.toLoc gf₁.op.toLoc
         (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, h₁])).hom.toNatTrans.app M₁ ≫
       (F.map (G.map g).op.toLoc).toFunctor.map φ ≫
       ((G.op.toPseudofunctor.comp F).mapComp' f₂.op.toLoc g.op.toLoc gf₂.op.toLoc
@@ -187,17 +187,21 @@ private noncomputable def imageChosenPullback₃ {X₁ X₂ X₃ T : C}
 
 omit [Category.{v₂} D] in
 /-- The compatibility condition of `CategoryTheory.Pseudofunctor.DescentData.isoMk` for the
-identifications of two descent data with equal components and equal gluing morphisms. -/
+identifications of two descent data with equal components and equal gluing morphisms.
+
+The gluing morphisms `φ` and `ψ` have types that agree only once `e₁` and `e₂` are substituted, so
+their equation is stated in the arrow category, as an equation in one type; where the components
+agree definitionally, it is `congrArg Arrow.mk` of an equation of the gluing morphisms. -/
 private lemma descentData_comm_of_eq {F' : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat.{v₃, uu₃}}
     {X₁ X₂ Y : C} {M₁ M₁' : F'.obj (.mk (op X₁))} {M₂ M₂' : F'.obj (.mk (op X₂))}
     (e₁ : M₁ = M₁') (e₂ : M₂ = M₂') {a : Y ⟶ X₁} {b : Y ⟶ X₂}
     (φ : (F'.map a.op.toLoc).toFunctor.obj M₁' ⟶ (F'.map b.op.toLoc).toFunctor.obj M₂')
     (ψ : (F'.map a.op.toLoc).toFunctor.obj M₁ ⟶ (F'.map b.op.toLoc).toFunctor.obj M₂)
-    (h : ψ ≍ φ) :
+    (h : Arrow.mk ψ = Arrow.mk φ) :
     (F'.map a.op.toLoc).toFunctor.map (eqToIso e₁).hom ≫ φ =
       ψ ≫ (F'.map b.op.toLoc).toFunctor.map (eqToIso e₂).hom := by
   subst e₁ e₂
-  obtain rfl := eq_of_heq h
+  obtain rfl := (Arrow.mk_inj _ _).mp h
   simp
 
 variable {ι : Type w₀} {U : C} {X : ι → C} {f : ∀ i, X i ⟶ U}
@@ -255,9 +259,9 @@ private lemma imageHom_self_of_eq (i : ι) {a' : G.obj (X i) ⟶ G.obj (X i)}
 family, read at any morphisms equal to those images. -/
 private lemma imageHom_comp_of_eq {Y : C} (q : Y ⟶ U) {i j k : ι} (a : Y ⟶ X i) (b : Y ⟶ X j)
     (c : Y ⟶ X k) (ha : a ≫ f i = q) (hb : b ≫ f j = q) (hc : c ≫ f k = q)
-    {Z : D} (hZ : G.obj Y = Z) {q' : Z ⟶ G.obj U} {a' : Z ⟶ G.obj (X i)}
-    {b' : Z ⟶ G.obj (X j)} {c' : Z ⟶ G.obj (X k)}
-    (hq : G.map q ≍ q') (ha' : G.map a ≍ a') (hb' : G.map b ≍ b') (hc' : G.map c ≍ c')
+    {q' : G.obj Y ⟶ G.obj U} {a' : G.obj Y ⟶ G.obj (X i)}
+    {b' : G.obj Y ⟶ G.obj (X j)} {c' : G.obj Y ⟶ G.obj (X k)}
+    (hq : G.map q = q') (ha' : G.map a = a') (hb' : G.map b = b') (hc' : G.map c = c')
     (h₁ : a' ≫ G.map (f i) = q') (h₂ : b' ≫ G.map (f j) = q') (h₃ : c' ≫ G.map (f k) = q') :
     Pseudofunctor.DescentData'.pullHom' (F := F)
         (sq := fun i j => imageChosenPullback G (sq i j) (hsq i j))
@@ -271,11 +275,7 @@ private lemma imageHom_comp_of_eq {Y : C} (q : Y ⟶ U) {i j k : ι} (a : Y ⟶ 
         (sq := fun i j => imageChosenPullback G (sq i j) (hsq i j))
         (obj := fun i => Dd.obj i) (obj' := fun i => Dd.obj i)
         (imageHom G F sq hsq Dd) q' a' c' h₁ h₃ := by
-  subst hZ
-  obtain rfl := eq_of_heq hq
-  obtain rfl := eq_of_heq ha'
-  obtain rfl := eq_of_heq hb'
-  obtain rfl := eq_of_heq hc'
+  subst hq ha' hb' hc'
   exact toPseudofunctor_comp_comp G F _ _ _ _ _ _
     (pullHom'_imageHom G F sq hsq Dd q a b ha hb)
     (pullHom'_imageHom G F sq hsq Dd q b c hb hc)
@@ -310,8 +310,7 @@ private lemma imageHom_comp (i j k : ι) :
     (by rw [← (sq₂ i j k).hp₁, Category.assoc, (sq i j).hp₂])
     (by rw [Category.assoc, (sq j k).hp₂, ← (sq j k).hp₁, ← Category.assoc, ← (sq₂ i j k).condition,
       Category.assoc, (sq i j).hp₂])
-    rfl (heq_of_eq (G.map_comp _ _)) (heq_of_eq (G.map_comp _ _)) HEq.rfl
-    (heq_of_eq (G.map_comp _ _)) _ _ _
+    (G.map_comp _ _) (G.map_comp _ _) rfl (G.map_comp _ _) _ _ _
 
 /-- A descent datum of the restriction of `F` along `G` for the family `f`, read as a descent datum
 of `F` for the image family: its gluing morphisms are the pullback maps of `imageHom`. -/
@@ -352,17 +351,8 @@ variable {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contai
 
 /-! ### The fibre of the projection over an object of the site -/
 
-/-- The category data of Stacks 04U2 underlying `AlgebraicGeometry.qcohProjection`, chosen once. -/
-private noncomputable abbrev catData : AlgebraicGeometry.QCohCategoryData B S hS :=
-  Classical.choice AlgebraicGeometry.exists_qcohCategoryData
-
-/-- The identification of a hom-set of `AlgebraicGeometry.QCohObject` with the `Σ`-type of
-Stacks 04U2. -/
-private noncomputable abbrev rawHom (A C : AlgebraicGeometry.QCohObject B S hS) :=
-  Equiv.cast (catData.hom_type A C)
-
 /-- The projection from quasi-coherent modules on the big fppf site over `S` to that site, written
-directly in terms of the `f`-map description of its hom-sets.
+directly in terms of the `f`-map description `Stacks.QCoh.homEquivFMap` of its hom-sets.
 
 The `IsHomLift` instance arguments of the fibre API are found by unfolding this definition, which
 is why it is `instance_reducible`. -/
@@ -370,25 +360,30 @@ is why it is `instance_reducible`. -/
 private noncomputable def rawProjection :
     AlgebraicGeometry.QCohObject B S hS ⥤ AlgebraicGeometry.BigFppfOver B S hS where
   obj A := A.base
-  map {A C} m := (rawHom A C m).1
-  map_id A := by
-    change (Equiv.cast (catData.hom_type A A) (𝟙 A)).1 = _
-    rw [catData.identity]
-    rfl
-  map_comp {A C D} m n := by
-    change (Equiv.cast (catData.hom_type A D) (m ≫ n)).1 = _
-    rw [catData.composition]
-    rfl
+  map m := (homEquivFMap m).1
+  map_id A := congrArg Sigma.fst (homEquivFMap_id A)
+  map_comp m n := congrArg Sigma.fst (homEquivFMap_comp m n)
 
 /-- `rawProjection` is `Stacks.QCoh.projection`.
 
-(`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/Fibred.lean` carries a private functor of the
-same name and description for its own argument; the two files do not import one another's private
-declarations, and the one here is stated over `AlgebraicGeometry.QCohObject`.) -/
+(`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/Fibred.lean` carries a private functor of
+the same name and description for its own argument; the two files do not import one another's
+private declarations, and the one here is stated over `AlgebraicGeometry.QCohObject`.) -/
 private lemma rawProjection_eq_projection :
     rawProjection = projection (B := B) (S := S) (hS := hS) := by
   symm
-  exact CategoryTheory.Functor.ext catData.projection_obj (fun A C m => catData.projection_map m)
+  exact CategoryTheory.Functor.ext projection_obj (fun _ _ m => projection_map m)
+
+/-- The `f`-map of an identity of a fibre of `rawProjection` is the identity `f`-map. -/
+private lemma homEquivFMap_id_val {U : AlgebraicGeometry.BigFppfOver B S hS}
+    (a : rawProjection.Fiber U) : homEquivFMap (𝟙 a : a ⟶ a).val = FMap.id a.val :=
+  homEquivFMap_id a.val
+
+/-- The `f`-map of a composite in a fibre of `rawProjection` is the composite of the `f`-maps. -/
+private lemma homEquivFMap_comp_val {U : AlgebraicGeometry.BigFppfOver B S hS}
+    {a b c : rawProjection.Fiber U} (k : a ⟶ b) (l : b ⟶ c) :
+    homEquivFMap (k ≫ l).val = FMap.comp (homEquivFMap k.val) (homEquivFMap l.val) :=
+  homEquivFMap_comp k.val l.val
 
 /-- Quasi-coherence, as a property of the objects of `AlgebraicGeometry.Scheme.Modules`.
 
@@ -414,33 +409,30 @@ private abbrev ofModule {U : AlgebraicGeometry.BigFppfOver B S hS} (M : modulesO
 over `U`; the direction is reversed, the fibre being the opposite category. -/
 private noncomputable def ofModuleMap {U : AlgebraicGeometry.BigFppfOver B S hS}
     {M N : modulesOn U} (φ : N ⟶ M) : ofModule M ⟶ ofModule N := by
-  let k : (ofModule M).1 ⟶ (ofModule N).1 := (rawHom _ _).symm
-    ⟨𝟙 U, φ.hom ≫ (FMap.id (ofModule M).1).2⟩
+  let k : (ofModule M).val ⟶ (ofModule N).val := homEquivFMap.symm
+    ⟨𝟙 U, φ.hom ≫ (FMap.id (ofModule M).val).2⟩
   refine ⟨k, ?_⟩
-  have hk : rawProjection.map k = 𝟙 U := by
-    change (rawHom _ _ ((rawHom _ _).symm _)).1 = _
-    simp only [Equiv.apply_symm_apply]
+  have hk : rawProjection.map k = 𝟙 U :=
+    congrArg Sigma.fst (Equiv.apply_symm_apply homEquivFMap _)
   rw [← hk]
   infer_instance
 
 /-- Two morphisms of the fibre between modules are equal when their `f`-map descriptions are. -/
 private lemma ofModule_hom_ext {U : AlgebraicGeometry.BigFppfOver B S hS} {M N : modulesOn U}
-    {k l : ofModule M ⟶ ofModule N} (h : rawHom _ _ k.val = rawHom _ _ l.val) : k = l :=
-  Subtype.ext ((rawHom _ _).injective h)
+    {k l : ofModule M ⟶ ofModule N} (h : homEquivFMap k.val = homEquivFMap l.val) : k = l :=
+  Subtype.ext (homEquivFMap.injective h)
 
 /-- The `f`-map description of `ofModuleMap φ`. -/
-private lemma rawHom_ofModuleMap {U : AlgebraicGeometry.BigFppfOver B S hS} {M N : modulesOn U}
-    (φ : N ⟶ M) :
-    rawHom _ _ (ofModuleMap φ).val = ⟨𝟙 U, φ.hom ≫ (FMap.id (ofModule M).1).2⟩ :=
+private lemma homEquivFMap_ofModuleMap {U : AlgebraicGeometry.BigFppfOver B S hS}
+    {M N : modulesOn U} (φ : N ⟶ M) :
+    homEquivFMap (ofModuleMap φ).val = ⟨𝟙 U, φ.hom ≫ (FMap.id (ofModule M).val).2⟩ :=
   Equiv.apply_symm_apply _ _
 
 private lemma ofModuleMap_id {U : AlgebraicGeometry.BigFppfOver B S hS} (M : modulesOn U) :
     ofModuleMap (𝟙 M) = 𝟙 (ofModule M) := by
   apply ofModule_hom_ext
-  rw [rawHom_ofModuleMap]
-  show _ = Equiv.cast (catData.hom_type _ _) (𝟙 _)
-  rw [catData.identity]
-  exact Sigma.ext rfl (heq_of_eq (Category.id_comp _))
+  rw [homEquivFMap_ofModuleMap, homEquivFMap_id_val]
+  exact congrArg (Sigma.mk _) (Category.id_comp _)
 
 /-- Pushing a module forward along the identity returns it. -/
 private noncomputable def identityIso {U : AlgebraicGeometry.BigFppfOver B S hS}
@@ -453,12 +445,11 @@ private lemma ofModuleMap_comp {U : AlgebraicGeometry.BigFppfOver B S hS}
     {M N P : modulesOn U} (φ : N ⟶ M) (ψ : P ⟶ N) :
     ofModuleMap (ψ ≫ φ) = ofModuleMap φ ≫ ofModuleMap ψ := by
   apply ofModule_hom_ext
-  rw [rawHom_ofModuleMap]
-  show _ = Equiv.cast (catData.hom_type _ _) (_ ≫ _)
-  rw [catData.composition]
-  show _ = FMap.comp (rawHom _ _ (ofModuleMap φ).val) (rawHom _ _ (ofModuleMap ψ).val)
-  rw [rawHom_ofModuleMap φ, rawHom_ofModuleMap ψ]
-  refine Sigma.ext (Category.id_comp _).symm (heq_of_eq ?_)
+  rw [homEquivFMap_ofModuleMap, homEquivFMap_comp_val, homEquivFMap_ofModuleMap φ,
+    homEquivFMap_ofModuleMap ψ]
+  -- The first components, `𝟙 U` and `𝟙 U ≫ 𝟙 U`, agree definitionally, so the two pairs are
+  -- compared through their second components.
+  refine congrArg (Sigma.mk _) ?_
   dsimp only [FMap.comp, FMap.id]
   -- The three coherence maps of `QCohHom.comp` and `QCohHom.id` are each an `eqToHom`, so the
   -- whole computation collapses by `eqToHom_trans`; what is left over is the transport of the
@@ -474,25 +465,25 @@ private lemma ofModuleMap_bijective {U : AlgebraicGeometry.BigFppfOver B S hS}
     (M N : modulesOn U) : Function.Bijective (ofModuleMap (M := M) (N := N)) := by
   constructor
   · intro φ ψ h
-    have h' := congrArg (fun m : ofModule M ⟶ ofModule N => rawHom _ _ m.val) h
-    rw [rawHom_ofModuleMap φ, rawHom_ofModuleMap ψ, Sigma.mk.inj_iff] at h'
-    simp only [heq_eq_eq, true_and] at h'
-    have h'' : φ.hom ≫ (identityIso M).hom = ψ.hom ≫ (identityIso M).hom := h'
+    have h' := congrArg (fun m : ofModule M ⟶ ofModule N => homEquivFMap m.val) h
+    rw [homEquivFMap_ofModuleMap φ, homEquivFMap_ofModuleMap ψ] at h'
+    have h'' : φ.hom ≫ (identityIso M).hom = ψ.hom ≫ (identityIso M).hom :=
+      (sigma_mk_injective h' :)
     exact ObjectProperty.hom_ext _ ((cancel_mono (identityIso M).hom).mp h'')
   · intro m
-    let := m.2
-    have hm : (rawHom _ _ m.val).1 = 𝟙 U :=
+    let := m.property
+    have hm : (homEquivFMap m.val).1 = 𝟙 U :=
       (IsHomLift.eq_of_isHomLift rawProjection (a := (ofModule M).val)
         (b := (ofModule N).val) (𝟙 U) m.val).symm
-    generalize he : rawHom _ _ m.val = q at hm
+    generalize he : homEquivFMap m.val = q at hm
     obtain ⟨g, k⟩ := q
     dsimp at hm
     subst g
     refine ⟨ObjectProperty.homMk (k ≫ (identityIso M).inv), ?_⟩
     apply ofModule_hom_ext
-    rw [rawHom_ofModuleMap, he]
+    rw [homEquivFMap_ofModuleMap, he]
     congr 1
-    show (k ≫ (identityIso M).inv) ≫ (identityIso M).hom = k
+    change (k ≫ (identityIso M).inv) ≫ (identityIso M).hom = k
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-- **Stacks 04U3** in the form needed here: the comparison of the opposite of the category of
@@ -544,7 +535,7 @@ and hence as a morphism of `AlgebraicGeometry.QCohObject`. -/
 private noncomputable def moduleCartesianMap {U V : AlgebraicGeometry.BigFppfOver B S hS}
     (f : V ⟶ U) (M : modulesOn U) :
     (ofModule ((modulePullback f).obj M)).val ⟶ (ofModule M).val :=
-  (rawHom _ _).symm ⟨f, (Scheme.Modules.pullbackPushforwardAdjunction
+  homEquivFMap.symm ⟨f, (Scheme.Modules.pullbackPushforwardAdjunction
     (schemeFunctor.map f)).unit.app M.obj⟩
 
 private lemma moduleCartesianMap_isStronglyCartesian
@@ -556,16 +547,9 @@ private lemma moduleCartesianMap_isStronglyCartesian
     rw [AlgebraicGeometry.qcohHom_isStronglyCartesian_iff]
     have hm : AlgebraicGeometry.qcohHomEquivPullbackHom _ _ m =
         ⟨f, 𝟙 ((Scheme.Modules.pullback (schemeFunctor.map f)).obj M.obj)⟩ := by
-      show (Equiv.sigmaCongrRight (fun g : V ⟶ U =>
-        (Scheme.Modules.pullbackPushforwardAdjunction (schemeFunctor.map g)).homEquiv
-          M.obj ((modulePullback f).obj M).obj |>.symm)
-        (rawHom (ofModule ((modulePullback f).obj M)).val (ofModule M).val m)) = _
+      rw [AlgebraicGeometry.qcohHomEquivPullbackHom, homEquivPullbackHom, Equiv.trans_apply]
       dsimp only [m, moduleCartesianMap]
       rw [Equiv.apply_symm_apply]
-      show (⟨f, (Scheme.Modules.pullbackPushforwardAdjunction (schemeFunctor.map f)).homEquiv _ _
-        |>.symm
-          ((Scheme.Modules.pullbackPushforwardAdjunction (schemeFunctor.map f)).unit.app M.obj)⟩ :
-        Σ g : V ⟶ U, (Scheme.Modules.pullback (schemeFunctor.map g)).obj M.obj ⟶ _) = _
       -- `Adjunction.homEquiv_symm_unit` is instantiated at the spelling the goal uses before being
       -- rewritten with: its statement is `dsimp%`-normalised, so the functor in the second
       -- argument of `homEquiv` is a separate variable there and a keyed rewrite would have to
@@ -577,7 +561,7 @@ private lemma moduleCartesianMap_isStronglyCartesian
               (schemeFunctor.map f)).unit.app M.obj) =
           𝟙 ((Scheme.Modules.pullback (schemeFunctor.map f)).obj M.obj) :=
         Adjunction.homEquiv_symm_unit _ M.obj
-      exact Sigma.ext rfl (heq_of_eq hunit)
+      exact congrArg (Sigma.mk f) hunit
     rw [hm]
     -- The goal is `IsIso ⟨f, 𝟙 _⟩.snd`; instance search does not reduce the projection of an
     -- explicit pair, so the identity instance is supplied directly.

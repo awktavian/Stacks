@@ -30,6 +30,10 @@ map of modules identified with it, which is the form the body of the proof of
 * [Stacks Project, Tag 0D3X](https://stacks.math.columbia.edu/tag/0D3X)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -60,11 +64,8 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
@@ -77,7 +78,7 @@ perfect objects. If `φ : 𝒢 ⟶ 𝒩` is, up to isomorphisms `𝒢 ≅ 𝒪_X
 `lim 𝒪_X ⊗ M_n ≅ 𝒩`, the canonical map `𝒪_X ⊗ lim M_n ⟶ lim 𝒪_X ⊗ M_n`, then `DQ_X` applied to
 `φ` in degree zero is an isomorphism. -/
 theorem isIso_coherator_map_single_of_eq_limitComparison (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXc : IsQuasiCompactSpace B S hS X.1) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXc : IsQuasiCompactSpace B S hS X.obj) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
@@ -86,20 +87,20 @@ theorem isIso_coherator_map_single_of_eq_limitComparison (hZ : B.Contains (⊤_ 
     [HasProduct fun n : ℕ =>
       (baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (Msys.obj ⟨n⟩)]
     [HasLimit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f))]
-    (hpush : ∀ K, (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect K →
-      (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+    (hpush : ∀ K, (spacesEtaleModelRingedTopos B S hS X).IsPerfect K →
+      (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
         ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj K))
-    {G N : Modules.{u, u} B S hS X.1 X.2} (φ : G ⟶ N)
+    {G N : Modules.{u, u} B S hS X.obj X.property} (φ : G ⟶ N)
     (α : G ≅ (baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (limit Msys))
     (β : limit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f)) ≅ N)
     (hφ : φ = α.hom ≫ limit.post Msys (baseRingTensorModule B S hS X (baseRingHomOfMap f)) ≫
       β.hom) :
-    letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2 hXc hXs
+    letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj X.property hXc hXs
     IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ)) := by
-  let := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2 hXc hXs
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ)) := by
+  let := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj X.property hXc hXs
   have : IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map
         (limit.post Msys (baseRingTensorModule B S hS X (baseRingHomOfMap f))))) :=
     (Adjunction.ofIsLeftAdjoint (qcohDerivedProp B S hS X).ι).isIso_map_of_bijective_comp_obj _
       fun E =>

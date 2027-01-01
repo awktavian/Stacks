@@ -69,7 +69,7 @@ theorem isQuasicoherentOnSite_iff_of_isTerminal (M : SheafOfModules.{m} R)
   refine ⟨fun hM ↦ hM.locally_hasGlobalPresentation S, ?_⟩
   rintro ⟨I, V, f, hV, hP⟩
   refine (isQuasicoherentOnSite_iff_coversTop_hasGlobalPresentation M).mpr
-    ⟨{W : C | (M.over W).HasGlobalPresentation}, fun i ↦ i.1, ?_, fun i ↦ i.2⟩
+    ⟨{W : C | (M.over W).HasGlobalPresentation}, fun i ↦ i.val, ?_, fun i ↦ i.property⟩
   rw [J.coversTop_iff_of_isTerminal S hS]
   refine J.superset_covering ((Sieve.ofArrows_le_ofObjects V f).trans
     (Sieve.ofObjects_mono ?_)) hV

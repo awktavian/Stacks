@@ -25,6 +25,10 @@ composition laws of derived extensions of scalars and of derived pullbacks.
 * `AlgebraicGeometry.Space.affineBaseDerivedSectionsBaseChangeMap_comp`: the general case.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -89,8 +93,6 @@ theorem comp_assemble {C D E : Type*} [Category* C] [Category* D] [Category* E] 
 end Stacks.CategoryTheory.BaseChange
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

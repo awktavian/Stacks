@@ -52,7 +52,7 @@ namespace AlgebraicGeometry
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -160,7 +160,7 @@ def isTerminal_smallModelBaseChange_obj_terminal :
 /-- A morphism to the terminal object `X` of the spaces-étale site of `X` is, on algebraic
 spaces, the structure morphism of its source. -/
 theorem toSpaces_map_to_idObj {U : SpacesEtale B S hS X} (m : U ⟶ SpacesEtale.idObj B S hS X) :
-    (SpacesEtale.toSpaces B S hS X).map m = U.1.hom :=
+    (SpacesEtale.toSpaces B S hS X).map m = U.obj.hom :=
   (Category.comp_id _).symm.trans (Over.w m.hom)
 
 variable {A A' : Type u} [CommRing A] [CommRing A']
@@ -184,7 +184,7 @@ theorem fSharp_spacesEtaleModelGlobalHom_apply (r : A) :
   let eX' := equivSmallModel.{u} (SpacesEtale B S hS X')
   let W := eX.inverse.obj (spacesEtaleModelTerminal B S hS X)
   let Z := eX'.inverse.obj (eX'.functor.obj ((spacesBaseChange B S hS g).functor.obj W))
-  let σ : globalFunctions' B S hS X.1 := ψ r
+  let σ : globalFunctions' B S hS X.obj := ψ r
   let t₁ := (SpacesEtale.toSpaces B S hS X').map (eX'.unitIso.inv.app
     ((spacesBaseChange B S hS g).functor.obj W))
   let pr := (spacesBaseChange B S hS g).projection.app W
@@ -193,12 +193,12 @@ theorem fSharp_spacesEtaleModelGlobalHom_apply (r : A) :
     ((isTerminal_spacesEtaleModelTerminal B S hS X').from
       ((smallModelBaseChange B S hS g).obj (spacesEtaleModelTerminal B S hS X))))
   let t₂ := (SpacesEtale.toSpaces B S hS X').map (eX'.unitIso.inv.app (SpacesEtale.idObj B S hS X'))
-  have hL : t₁ ≫ pr ≫ t₀ = Z.1.hom ≫ g := by
+  have hL : t₁ ≫ pr ≫ t₀ = Z.obj.hom ≫ g := by
     refine (congrArg (fun k => t₁ ≫ pr ≫ k) (toSpaces_map_to_idObj B S hS _)).trans ?_
     refine (congrArg (fun k => t₁ ≫ k) ((spacesBaseChange B S hS g).isPullback W).w).trans ?_
     exact (Category.assoc _ _ _).symm.trans
       (congrArg (· ≫ g) (Over.w (eX'.unitIso.inv.app _).hom))
-  have hR : t₃ ≫ t₂ ≫ g = Z.1.hom ≫ g :=
+  have hR : t₃ ≫ t₂ ≫ g = Z.obj.hom ≫ g :=
     (Category.assoc _ _ _).symm.trans (congrArg (· ≫ g)
       (((SpacesEtale.toSpaces B S hS X').map_comp _ _).symm.trans
         (toSpaces_map_to_idObj B S hS _)))

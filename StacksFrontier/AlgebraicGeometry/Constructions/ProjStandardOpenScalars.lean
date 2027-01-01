@@ -44,8 +44,6 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 universe u v w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The grading action used for a naturally graded ring acting on an integer-graded module. -/
 local instance : VAdd ℕ ℤ where
@@ -119,8 +117,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f : A} {k : ℕ}

@@ -91,6 +91,13 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high) hasPullback_presheaf_relativeDimensionDenseOpen
+    {P Q R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : P ⟶ R) (g : Q ⟶ R) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Transporting the open subspace to a chart -/
 
 /-- The points of an open subspace form an open subset of the points of the ambient algebraic
@@ -99,7 +106,7 @@ theorem isOpen_range_pointsMap_ι_of_isOpenSubspace (hY : IsAlgebraicSpace B S h
     (V : Subfunctor Y) (hV : IsOpenSubspace B S hS V) :
     IsOpen (Set.range (pointsMap B S hS V.toFunctor V.ι)) :=
   openSubspacesOrderIso_apply B S hS Y hY ⟨V, hV⟩ ▸
-    (openSubspacesOrderIso B S hS Y hY ⟨V, hV⟩).2
+    (openSubspacesOrderIso B S hS Y hY ⟨V, hV⟩).is_open'
 
 /-- The preimage of an open subspace of the target under a chart of it is cut out by an open
 subset of the representing scheme: the preimage is open in the points of the chart, and on a
@@ -144,7 +151,7 @@ theorem exists_chartOpen_dense_of_isOpenSubspace (hY : IsAlgebraicSpace B S hS Y
   have hEne : (pointsToScheme B S hS U ⁻¹' C).Nonempty := by
     obtain ⟨x, hx⟩ := hCne
     refine ⟨(schemePointRepresentative B S hS U x).class B S hS (yoneda.obj U), ?_⟩
-    show schemePoint B S hS U (schemePointRepresentative B S hS U x) ∈ C
+    change schemePoint B S hS U (schemePointRepresentative B S hS U x) ∈ C
     rwa [schemePointRepresentative_point]
   obtain ⟨z, hzE, hzA⟩ := (dense_iff_inter_open.mp hA) _ hEopen hEne
   obtain ⟨p, rfl⟩ := Quot.exists_rep z
@@ -272,7 +279,7 @@ theorem isRetrocompact_chartOpen_of_isQuasiCompact (hY : IsAlgebraicSpace B S hS
           ((schemePointRepresentative B S hS (openSiteObject B S hS U ⟨K, hKopen⟩)
             y).class B S hS _) = y :=
         schemePointRepresentative_point B S hS _ y
-      show (BigFppfOver.toScheme B S hS).map (openSiteObjectHom B S hS U ⟨K, hKopen⟩)
+      change (BigFppfOver.toScheme B S hS).map (openSiteObjectHom B S hS U ⟨K, hKopen⟩)
         (pointsToScheme B S hS (openSiteObject B S hS U ⟨K, hKopen⟩)
           (pointsMap B S hS _ (pullback.fst
             (yoneda.map (openSiteObjectHom B S hS U ⟨K, hKopen⟩) ≫ b) V.ι) w)) = x
@@ -326,7 +333,7 @@ private theorem exists_chart_fiberDimension_le (hX : IsAlgebraicSpace B S hS X)
         (BigFppfOver.toScheme B S hS).obj Z ↦ k q)
       (pullback.condition (f := (BigFppfOver.toScheme B S hS).map h) (g := W.ι))
   obtain ⟨yV, hyV⟩ := exists_pointsMap_eq_of_map_mem_chartOpen B S hS hW h _
-    (by rw [hq']; exact (pullback.snd ((BigFppfOver.toScheme B S hS).map h) W.ι q).2)
+    (by rw [hq']; exact (pullback.snd ((BigFppfOver.toScheme B S hS).map h) W.ι q).property)
   have hcompat : pointsMap B S hS X f
       (pointsMap B S hS (yoneda.obj U) a
         ((schemePointRepresentative B S hS U

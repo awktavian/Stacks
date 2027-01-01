@@ -26,8 +26,8 @@ universe u
 namespace AlgebraicGeometry.Space.Presentation.IsAtlasMapComp
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X : AlgebraicSpaces B S hS} {P : Presentation B S hS X.1 X.2}
-  {M N : Modules.{u, u} B S hS X.1 X.2}
+  {X : AlgebraicSpaces B S hS} {P : Presentation B S hS X.obj X.property}
+  {M N : Modules.{u, u} B S hS X.obj X.property}
   {C D : Modules.{u, u} B S hS (yoneda.obj P.U) (isAlgebraicSpace_yoneda B S hS P.U)}
   {eN : Iso.{u + 1} ((modulePullback B S hS
       (X := ⟨yoneda.obj P.U, isAlgebraicSpace_yoneda B S hS P.U⟩) P.atlas).obj N) D}

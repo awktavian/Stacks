@@ -98,7 +98,7 @@ theorem exists_cechToDerivedComparison_and_cechSpectralSequence
           Nonempty ((E.page 2).X (p, q) ≅
             ((cechTotalComplexFunctor U).obj
               ((((underlyingPresheafFunctor X R).rightDerivedPlus q).mapHomologicalComplex
-                (up ℤ)).obj K.1)).homology p)) ∧
+                (up ℤ)).obj K.obj)).homology p)) ∧
           SpectralSequence.AbutsTo E (fun n =>
             (DerivedCategory.homologyFunctor AddCommGrpCat.{u} n).obj
               ((derivedGlobalSectionsFunctor X R).obj K)) :=

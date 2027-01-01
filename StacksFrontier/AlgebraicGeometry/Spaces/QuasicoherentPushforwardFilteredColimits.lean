@@ -62,6 +62,10 @@ automatic, by the representability of the diagonal of an algebraic space.
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -80,10 +84,10 @@ part (3), is restriction along base change of étale scheme charts.  Both have t
 direct image of sheaves of sets, by Stacks 03G2, part (4). -/
 private def abelianPushforwardSmallEtaleIso (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    abelianPushforward (SmallEtale.topology B S hS X.1) (smallToposMorphism B S hS f) ≅
+    abelianPushforward (SmallEtale.topology B S hS X.obj) (smallToposMorphism B S hS f) ≅
       smallEtaleAbelianPushforward.{u + 1} B S hS f hf :=
   letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
-  Stacks.Cohomology.abelianSheafNatIsoOfUnderlying (SmallEtale.topology B S hS Y.1) _ _
+  Stacks.Cohomology.abelianSheafNatIsoOfUnderlying (SmallEtale.topology B S hS Y.obj) _ _
     (abelianPushforward_forgetIso _ _ ≪≫
       Functor.isoWhiskerLeft _ (smallBaseChange_topos B S hS f hf))
 
@@ -97,14 +101,14 @@ private theorem preservesColimit_smallEtaleAbelianPushforward_uliftCoefficients
     (hf : yoneda.relativelyRepresentable f.hom)
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     {I : Type u} [SmallCategory I] [IsFiltered I]
-    (F : I ⥤ Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) :
+    (F : I ⥤ Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}) :
     PreservesColimit F (smallEtaleAbelianPushforward.{u + 1} B S hS f hf) := by
   have h := isIso_colimit_post_rightDerived_smallEtaleAbelianPushforward B S hS hZ f hqc hqs 0 F
   have h1 : PreservesColimit F
-      ((abelianPushforward (SmallEtale.topology B S hS X.1)
+      ((abelianPushforward (SmallEtale.topology B S hS X.obj)
         (smallToposMorphism B S hS f)).rightDerived 0) := preservesColimit_of_isIso_post _ _
   have h2 : PreservesColimit F
-      (abelianPushforward (SmallEtale.topology B S hS X.1) (smallToposMorphism B S hS f)) :=
+      (abelianPushforward (SmallEtale.topology B S hS X.obj) (smallToposMorphism B S hS f)) :=
     preservesColimit_of_natIso F (Functor.rightDerivedZeroIsoSelf _)
   exact preservesColimit_of_natIso F (abelianPushforwardSmallEtaleIso B S hS f hf)
 
@@ -121,41 +125,41 @@ theorem preservesColimit_smallEtaleAbelianPushforward_of_qcqs
     (hf : yoneda.relativelyRepresentable f.hom)
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     {I : Type u} [SmallCategory I] [IsFiltered I]
-    (A : I ⥤ Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :
+    (A : I ⥤ Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}) :
     PreservesColimit A (smallEtaleAbelianPushforward.{u} B S hS f hf) := by
   let := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
   have hLX : PreservesColimitsOfSize.{u, u}
-      (uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS X.1)) :=
+      (uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS X.obj)) :=
     sheafCompose_uliftFunctor_preservesColimits.{_, _, u, u + 1}
   have hLY : PreservesColimitsOfSize.{u, u}
-      (uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS Y.1)) :=
+      (uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS Y.obj)) :=
     sheafCompose_uliftFunctor_preservesColimits.{_, _, u, u + 1}
   let : PreservesColimit A
-      (uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS X.1) ⋙
+      (uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS X.obj) ⋙
         smallEtaleAbelianPushforward.{u + 1} B S hS f hf) := by
     refine ⟨fun {c} hc => ⟨?_⟩⟩
     let := preservesColimit_smallEtaleAbelianPushforward_uliftCoefficients B S hS hZ f hf hqc hqs
-      (A ⋙ uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS X.1))
+      (A ⋙ uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS X.obj))
     exact isColimitOfPreserves (smallEtaleAbelianPushforward.{u + 1} B S hS f hf)
       (isColimitOfPreserves (uliftSheafFunctor.{u + 1, u}
-        (SmallEtale.topology B S hS X.1)) hc)
+        (SmallEtale.topology B S hS X.obj)) hc)
   let : PreservesColimit A
       (smallEtaleAbelianPushforward.{u} B S hS f hf ⋙
-        uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS Y.1)) :=
+        uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS Y.obj)) :=
     preservesColimit_of_natIso A
-      (sheafPushforwardContinuousULiftIso (SmallEtale.topology B S hS Y.1)
-        (SmallEtale.topology B S hS X.1) (smallBaseChange B S hS f hf)).symm
+      (sheafPushforwardContinuousULiftIso (SmallEtale.topology B S hS Y.obj)
+        (SmallEtale.topology B S hS X.obj) (smallBaseChange B S hS f hf)).symm
   let : (uliftSheafFunctor.{u + 1, u}
-      (SmallEtale.topology B S hS Y.1)).ReflectsIsomorphisms :=
-    (fullyFaithfulUliftSheafFunctor (SmallEtale.topology B S hS Y.1)).reflectsIsomorphisms
+      (SmallEtale.topology B S hS Y.obj)).ReflectsIsomorphisms :=
+    (fullyFaithfulUliftSheafFunctor (SmallEtale.topology B S hS Y.obj)).reflectsIsomorphisms
   let : ReflectsColimitsOfShape I
-      (uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS Y.1)) :=
+      (uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS Y.obj)) :=
     reflectsColimitsOfShape_of_reflectsIsomorphisms
   refine ⟨fun {c} hc => ?_⟩
   exact (show ReflectsColimitsOfShape I (uliftSheafFunctor.{u + 1, u}
-      (SmallEtale.topology B S hS Y.1)) from inferInstance).reflectsColimit.reflects
+      (SmallEtale.topology B S hS Y.obj)) from inferInstance).reflectsColimit.reflects
     (isColimitOfPreserves (smallEtaleAbelianPushforward.{u} B S hS f hf ⋙
-      uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS Y.1)) hc)
+      uliftSheafFunctor.{u + 1, u} (SmallEtale.topology B S hS Y.obj)) hc)
 
 /-- **The direct image of `𝒪_X`-modules along a quasi-compact and quasi-separated morphism with
 representable underlying morphism preserves filtered colimits.**  This is Stacks 07U6 in degree
@@ -207,7 +211,7 @@ theorem preservesFilteredColimitsOfSize_chartQuasicoherentPushforward
     (hZ : B.Contains (⊤_ Scheme.{u})) (j : Y ⟶ X)
     (hj : yoneda.relativelyRepresentable j.hom)
     (hqc : IsQuasiCompact B S hS j.hom) (hqs : IsQuasiSeparated B S hS j.hom)
-    (hqcoh : ∀ M : QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2,
+    (hqcoh : ∀ M : QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property,
       ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite) :
     PreservesFilteredColimitsOfSize.{u, u}
       (chartQuasicoherentPushforward B S hS j hqcoh) := by
@@ -215,27 +219,27 @@ theorem preservesFilteredColimitsOfSize_chartQuasicoherentPushforward
   let : PreservesColimitsOfShape I (modulePushforward B S hS j) :=
     (preservesFilteredColimitsOfSize_modulePushforward_of_qcqs B S hS hZ j hj hqc
       hqs).preserves_filtered_colimits I
-  let := isClosedUnderColimitsOfShape_quasicoherentSheaves_schemeUniverse B S hS Y.1 Y.2 I
-  let := isClosedUnderColimitsOfShape_quasicoherentSheaves_schemeUniverse B S hS X.1 X.2 I
+  let := isClosedUnderColimitsOfShape_quasicoherentSheaves_schemeUniverse B S hS Y.obj Y.property I
+  let := isClosedUnderColimitsOfShape_quasicoherentSheaves_schemeUniverse B S hS X.obj X.property I
   let : PreservesColimitsOfShape I (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).ι :=
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).ι :=
     preservesColimitOfShape_of_createsColimitsOfShape_and_hasColimitsOfShape _
   let : PreservesColimitsOfShape I (chartQuasicoherentPushforward B S hS j hqcoh ⋙
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).ι) :=
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).ι) :=
     (preservesColimitsOfShape_iff_of_natIso
       (ObjectProperty.liftCompιIso _ _ hqcoh)).mpr inferInstance
   refine ⟨fun {D} => ⟨fun {c} hc => ?_⟩⟩
   exact (show ReflectsColimitsOfShape I (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).ι from
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).ι from
     inferInstance).reflectsColimit.reflects
       (isColimitOfPreserves (chartQuasicoherentPushforward B S hS j hqcoh ⋙
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O)).ι) hc)
+            (smallEtaleRingedSite B S hS X.obj X.property).O)).ι) hc)
 
 /-- **Stacks 07U6 in degree zero, read in `QCoh` along a morphism whose source is a scheme.**
 For a quasi-compact and quasi-separated morphism `j : U ⟶ X` from the algebraic space of a
@@ -247,12 +251,12 @@ theorem preservesFilteredColimitsOfSize_chartQuasicoherentPushforward_schemeSpac
     (hZ : B.Contains (⊤_ Scheme.{u})) (U : BigFppfOver B S hS) (j : schemeSpace U ⟶ X)
     (hqc : IsQuasiCompact B S hS j.hom) (hqs : IsQuasiSeparated B S hS j.hom)
     (hqcoh : ∀ M : QuasicoherentSheaves.{u, u} B S hS
-        (schemeSpace U).1 (schemeSpace U).2,
+        (schemeSpace U).obj (schemeSpace U).property,
       ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite) :
     PreservesFilteredColimitsOfSize.{u, u}
       (chartQuasicoherentPushforward B S hS j hqcoh) :=
   preservesFilteredColimitsOfSize_chartQuasicoherentPushforward B S hS hZ j
-    (X.2.diagonal_representable.of_diag j.hom) hqc hqs hqcoh
+    (X.property.diagonal_representable.of_diag j.hom) hqc hqs hqcoh
 
 end AlgebraicGeometry.Space
 

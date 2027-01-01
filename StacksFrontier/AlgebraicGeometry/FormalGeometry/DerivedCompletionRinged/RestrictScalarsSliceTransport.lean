@@ -47,6 +47,10 @@ slice because restriction is exact and commutes with extension of scalars
 * [Stacks Project, Tag 0GLY](https://stacks.math.columbia.edu/tag/0GLY)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
@@ -79,7 +83,7 @@ is the canonical map for `α|_V`. Both are compared on sections, where each is t
 theorem tensorUnitMap_over (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O)) :
     (SheafOfModules.overFunctor _ V).map (tensorUnitMap α M).val ≫
         (Stacks.SheafOfModules.TensorPower.overTensorSheafIso O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf O).cond V M
+          (Stacks.SheafOfModules.Tensor.ringSheaf O).property V M
           (RestrictedRingModule α)).hom =
       (tensorUnitMap (overRingHom α V) (M.over V)).val := by
   apply (SheafOfModules.fullyFaithfulForget _).map_injective
@@ -91,11 +95,12 @@ theorem tensorUnitMap_over (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor
   let x' : M.val.obj (op W.unop.left) := x
   have k1 := key (x' ⊗ₜ[O.obj.obj (op W.unop.left)]
     Stacks.Sheaves.FlatNeighbourhood.restrictedOne α (op W.unop.left))
-  refine Eq.trans ?_ (((tensorUnitMap (overRingHom α V) (M.over V)).2 W x).symm)
+  refine Eq.trans ?_ (((tensorUnitMap (overRingHom α V) (M.over V)).property W x).symm)
   refine Eq.trans ?_ k1
   exact congrArg (fun z => ((Stacks.SheafOfModules.TensorPower.overTensorSheafIso O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf O).property V M
-      (RestrictedRingModule α)).hom.val.app W).hom z) ((tensorUnitMap α M).2 (op W.unop.left) x)
+      (RestrictedRingModule α)).hom.val.app W).hom z) ((tensorUnitMap α M).property
+          (op W.unop.left) x)
 
 section Quotient
 
@@ -198,6 +203,10 @@ instance preservesFiniteColimits_sheafTensorRight_overRingHom :
         (RestrictedRingModule (overRingHom α V)))) :=
   ((exactFunctor_iff _).mp (isFlatMap_overRingHom α V)).2
 
+omit [PreservesFiniteLimits (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O).flip.obj
+    (RestrictedRingModule α)))]
+  [PreservesFiniteColimits (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O).flip.obj
+    (RestrictedRingModule α)))] in
 /-- An invertible canonical map `M ⟶ M ⊗_𝒪 𝒪'` stays invertible on a slice, by
 `tensorUnitMap_over`. -/
 theorem isIso_tensorUnitMap_over (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O))
@@ -215,6 +224,10 @@ theorem isIso_tensorUnitMap_over (M : SheafOfModules.{u} (Stacks.SheafOfModules.
 variable {I : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O)}
   (i : I ⟶ RingModule O)
 
+omit [PreservesFiniteLimits (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O).flip.obj
+    (RestrictedRingModule α)))]
+  [PreservesFiniteColimits (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O).flip.obj
+    (RestrictedRingModule α)))] in
 /-- **"`𝒪/ℐ ≅ 𝒪'/ℐ𝒪'`" restricts to a slice.** If `𝒪/ℐ ⟶ (𝒪/ℐ) ⊗_𝒪 𝒪'` is invertible then so
 is the corresponding map for `ℐ|_V ⊂ 𝒪|_V` and `α|_V`: restriction to a slice is exact, so it
 carries `𝒪/ℐ` to `𝒪|_V/ℐ|_V`, and it commutes with extension of scalars. -/
@@ -230,6 +243,8 @@ end Slice
 
 section Restriction
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] [HasSheafify J AddCommGrpCat.{u}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The restriction of `η = α` to a slice is `η` for `α|_V`, on the nose. -/
 theorem overModules_map_ringModuleMap :
     (SheafOfModules.overFunctor.{u}
@@ -262,23 +277,21 @@ def overRingModuleMapArrowIso₀ :
     Arrow.mk (RingedSite.ringModuleMap ((ringedSite J O).over V) (overRingHom α V)) :=
   Arrow.isoMk (overUnitIso V) (overRestrictedRingModuleIso α V) (by
     simp only [overUnitIso, overRestrictedRingModuleIso, Iso.symm_hom,
-      Stacks.SheafOfModules.FiniteTypeKernel.unitOverIso_inv, Iso.refl_hom, Category.id_comp,
-      Category.comp_id, Arrow.mk_hom]
+      Stacks.SheafOfModules.FiniteTypeKernel.unitOverIso_inv, Iso.refl_hom,
+      Arrow.mk_hom]
     exact (overModules_map_ringModuleMap α V).symm)
 
 attribute [local instance] HasDerivedCategory.standard
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- Restriction to a slice is right exact. -/
-instance : PreservesFiniteColimits
+theorem preservesFiniteColimits_overFunctor_ringedSite : PreservesFiniteColimits
     (SheafOfModules.overFunctor.{u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} (ringedSite J O).O)) V) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits V
 
-/-- Restriction to a slice is left exact. -/
-instance : PreservesFiniteLimits
-    (SheafOfModules.overFunctor.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} (ringedSite J O).O)) V) :=
-  Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits V
+attribute [local instance]
+  Stacks.SheafOfModules.DerivedRestrictScalars.preservesFiniteColimits_overFunctor_ringedSite
 
 /-- **The restriction of `η[0]` to a slice, in `D(𝒪|_V)`**, is the image of the restricted map
 `η|_V` in degree zero: derived restriction is computed degreewise
@@ -307,8 +320,13 @@ def overRingModuleMapArrowIso :
 
 end Restriction
 
+attribute [local instance]
+  Stacks.SheafOfModules.DerivedRestrictScalars.preservesFiniteColimits_overFunctor_ringedSite
+
 section Generation
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] [HasSheafify J AddCommGrpCat.{u}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **Local generators of `ℐ` generate `ℐ|_U` on the slice, in the sense of [Stacks, Tag 099H].**
 If finitely many sections `s_j` of `ℐ` over `U` generate `ℐ` sectionwise
 (`PresheafOfModules.Generates`), then every section of `ℐ|_U` is, locally on `C/U`, an

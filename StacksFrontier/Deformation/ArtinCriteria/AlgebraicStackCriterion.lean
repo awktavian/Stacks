@@ -47,8 +47,6 @@ import all StacksFrontier.Deformation.Artin.Versality.FormalObjectApproximation.
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits IsLocalRing
 
 attribute [local implicit_reducible] CategoryTheory.BasedCategory.ofFunctor
-attribute [local implicit_reducible] CategoryTheory.Over.post
-attribute [local implicit_reducible] CategoryTheory.Functor.Elements
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber.fiberInclusion
 attribute [local implicit_reducible] Deformation.Artin.baseOver
@@ -321,7 +319,7 @@ private theorem colimit_obj_represented {I : Type uI} [Category.{w} I] [IsFilter
   obtain ⟨i, a, ha⟩ := Concrete.colimit_exists_rep G (e.hom.hom x)
   refine ⟨i, a, ?_⟩
   have hi : Cat.objects.map (colimit.ι F i) ≫ e.hom = colimit.ι G i := by
-    show Cat.objects.map (colimit.ι F i) ≫ hc.desc (colimit.cocone G) = _
+    change Cat.objects.map (colimit.ι F i) ≫ hc.desc (colimit.cocone G) = _
     exact hc.fac (colimit.cocone G) i
   exact (isIso_iff_bijective e.hom).1 inferInstance |>.1 <|
     (congrArg (fun f : TypeCat.Hom _ _ => f.hom a) hi).trans ha
@@ -353,52 +351,52 @@ private theorem isLimitPreservingOnObjects_of_object_descends
   intro I instCat instCof D c hc i y x gamma hgamma
   obtain ⟨i', j, x', ⟨eβ⟩⟩ := hdesc I D c hc i x
   let xU := Functor.pullbackFiber p x' (inc.map (c.π.app i'))
-  let δ : xU.1 ⟶ x'.1 := Functor.IsPreFibered.pullbackMap x'.2
+  let δ : xU.val ⟶ x'.val := Functor.IsPreFibered.pullbackMap x'.property
     (inc.map (c.π.app i'))
-  let β : xU.1 ⟶ x.1 := Functor.Fiber.fiberInclusion.map eβ.hom
-  let γ' : p.obj x'.1 ⟶ y.1 :=
-    eqToHom x'.2 ≫ inc.map (D.map j) ≫ eqToHom y.2.symm
+  let β : xU.val ⟶ x.val := Functor.Fiber.fiberInclusion.map eβ.hom
+  let γ' : p.obj x'.val ⟶ y.val :=
+    eqToHom x'.property ≫ inc.map (D.map j) ≫ eqToHom y.property.symm
   have hdelta : p.IsStronglyCartesian (inc.map (c.π.app i')) δ := by
     let : p.IsCartesian (inc.map (c.π.app i')) δ :=
-      Functor.IsPreFibered.pullbackMap.IsCartesian x'.2 (inc.map (c.π.app i'))
+      Functor.IsPreFibered.pullbackMap.IsCartesian x'.property (inc.map (c.π.app i'))
     infer_instance
-  have hbeta : p.IsHomLift (𝟙 (inc.obj c.pt)) β := eβ.hom.2
+  have hbeta : p.IsHomLift (𝟙 (inc.obj c.pt)) β := eβ.hom.property
   have hbetaIso : IsIso β := Functor.map_isIso _ eβ.hom
   have hgamma' : (𝟭 C).IsStronglyCartesian (inc.map (D.map j)) γ' := by
     let : (𝟭 C).IsHomLift (inc.map (D.map j)) γ' :=
-      IsHomLift.of_fac' (𝟭 C) (inc.map (D.map j)) γ' x'.2 y.2 rfl
+      IsHomLift.of_fac' (𝟭 C) (inc.map (D.map j)) γ' x'.property y.property rfl
     exact Functor.isFiberedInGroupoids_id.isStronglyCartesian_homLift
       (inc.map (D.map j)) γ'
   refine ⟨i', j, x', xU, δ, β, γ', hdelta, hbeta, hbetaIso, hgamma', ?_⟩
-  show p.map δ ≫ γ' = p.map β ≫ gamma
+  change p.map δ ≫ γ' = p.map β ≫ gamma
   have hδfac : p.map δ =
-      eqToHom xU.2 ≫ inc.map (c.π.app i') ≫ eqToHom x'.2.symm := by
+      eqToHom xU.property ≫ inc.map (c.π.app i') ≫ eqToHom x'.property.symm := by
     simpa using IsHomLift.fac' p (inc.map (c.π.app i')) δ
   have hβfac : p.map β =
-      eqToHom xU.2 ≫ 𝟙 (inc.obj c.pt) ≫ eqToHom x.2.symm := by
+      eqToHom xU.property ≫ 𝟙 (inc.obj c.pt) ≫ eqToHom x.property.symm := by
     simpa using IsHomLift.fac' p (𝟙 (inc.obj c.pt)) β
   have hγ : gamma =
-      eqToHom x.2 ≫ inc.map (c.π.app i) ≫ eqToHom y.2.symm := by
+      eqToHom x.property ≫ inc.map (c.π.app i) ≫ eqToHom y.property.symm := by
     let : (𝟭 C).IsHomLift (inc.map (c.π.app i)) gamma := hgamma.toIsHomLift
     exact IsHomLift.fac' (𝟭 C) (inc.map (c.π.app i)) gamma
-  have hδcomp : p.map δ ≫ eqToHom x'.2 =
-      eqToHom xU.2 ≫ inc.map (c.π.app i') := by
+  have hδcomp : p.map δ ≫ eqToHom x'.property =
+      eqToHom xU.property ≫ inc.map (c.π.app i') := by
     rw [hδfac]
     simp [Category.assoc]
-  have hβcomp : p.map β ≫ eqToHom x.2 = eqToHom xU.2 := by
+  have hβcomp : p.map β ≫ eqToHom x.property = eqToHom xU.property := by
     rw [hβfac]
     simp
   have hcone : inc.map (c.π.app i') ≫ inc.map (D.map j) =
       inc.map (c.π.app i) := by
     rw [← Functor.map_comp, c.w j]
   have hconeWhisker :
-      (eqToHom xU.2 ≫ inc.map (c.π.app i')) ≫
-          (inc.map (D.map j) ≫ eqToHom y.2.symm) =
-        eqToHom xU.2 ≫ inc.map (c.π.app i) ≫ eqToHom y.2.symm := by
+      (eqToHom xU.property ≫ inc.map (c.π.app i')) ≫
+          (inc.map (D.map j) ≫ eqToHom y.property.symm) =
+        eqToHom xU.property ≫ inc.map (c.π.app i) ≫ eqToHom y.property.symm := by
     simpa [Category.assoc] using
-      congrArg (fun f => eqToHom xU.2 ≫ f ≫ eqToHom y.2.symm) hcone
+      congrArg (fun f => eqToHom xU.property ≫ f ≫ eqToHom y.property.symm) hcone
   have hsplit : p.map δ ≫ γ' =
-      (p.map δ ≫ eqToHom x'.2) ≫ (inc.map (D.map j) ≫ eqToHom y.2.symm) :=
+      (p.map δ ≫ eqToHom x'.property) ≫ (inc.map (D.map j) ≫ eqToHom y.property.symm) :=
     (Category.assoc _ _ _).symm
   rw [hγ, hsplit, hδcomp, hconeWhisker, ← hβcomp]
   exact Category.assoc _ _ _
@@ -654,12 +652,12 @@ private theorem formalObjectOfPredeformation_closedPointArrow
   intro η n
   induction n with
   | zero =>
-      show (D.objects (η.level 0)).arrow ≫
+      change (D.objects (η.level 0)).arrow ≫
         𝟙 (D.objects (η.level 0)).point = _
       simp
   | succ n ih =>
       rw [FormalObject.closedPointArrow, ← Category.assoc, ih]
-      show (D.objects (η.level n)).arrow ≫
+      change (D.objects (η.level n)).arrow ≫
         (D.morphisms _ _ (η.transition n)).arrow = _
       exact (D.morphisms _ _ (η.transition n)).triangle
 
@@ -731,7 +729,7 @@ private theorem bigFppf_eqToHom_leftHom {B : AlgebraicGeometry.BigFppfSite.{u}} 
     {hS : B.Contains S} {X Y : AlgebraicGeometry.BigFppfOver B S hS} (h : X = Y) :
     (eqToHom h).left.hom =
       eqToHom (congrArg (fun Z : AlgebraicGeometry.BigFppfOver B S hS ↦
-        (Z.left.1 : Scheme.{u})) h) := by
+        (Z.left.obj : Scheme.{u})) h) := by
   subst h
   simp
 
@@ -768,7 +766,7 @@ private theorem approximation_level_zero_base
     (hA : FormalObject.Hom.IsBaseMap f A)
     (y : CompleteLocalObjectsFull B S hS p)
     (hYbase : Y.base = chosenBase B S hS p y)
-    (rApp : Y.level 0 ⟶ y.1)
+    (rApp : Y.level 0 ⟶ y.obj)
     (hι : (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
         (eqToHom (Y.level_eq 0).symm ≫ p.map rApp ≫
           eqToHom (chosenBase_eq B S hS p y)) =
@@ -844,7 +842,7 @@ public theorem exists_versal_finiteTypePoint
           letI : Fact (Deformation.IsPredeformationCategory 𝓕.p) :=
             ⟨hD.predeformation⟩
           letI : Fact (Deformation.SchlessingerConditionS2
-            (CategoryOfElements.π
+            (Functor.Elements.π
               (Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
             ⟨hS2⟩
           let F := Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered
@@ -900,7 +898,7 @@ public theorem exists_versal_finiteTypePoint
   let hS2 := schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD
   let : Fact (Deformation.IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
   let : Fact (Deformation.SchlessingerConditionS2
-    (CategoryOfElements.π
+    (Functor.Elements.π
       (Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
   let F := Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered
   let T := @Deformation.artinianTangentSpace _ k _ _ hAlg F
@@ -930,7 +928,7 @@ public theorem exists_versal_finiteTypePoint
     exact η.base.residueEquiv.commutes r
   have hΛkLocal : IsLocalHom (algebraMap (S.presheaf.stalk s) k) := by
     cases hs
-    show IsLocalHom (Scheme.stalkClosedPointTo i₀).hom
+    change IsLocalHom (Scheme.stalkClosedPointTo i₀).hom
     infer_instance
   have : IsLocalHom (algebraMap (S.presheaf.stalk s) η.base) := by
     have : IsLocalHom (gη.comp (algebraMap (S.presheaf.stalk s) η.base)) :=
@@ -1054,13 +1052,13 @@ public theorem exists_versal_finiteTypePoint
       hlimitObjects iΛ rfl hξbase hversalC
   subst hxU
   obtain ⟨rApp, hbaseG, _hcartApp, _htransApp, _hnatApp, hιApp⟩ :=
-    (approximationFunctorData B S hS 𝒳.val.p 𝒳.property).2
+    (approximationFunctorData B S hS 𝒳.val.p 𝒳.property).property
   have : IsLocallyNoetherian (B.inclusion.obj (B.obj hS)) :=
     inferInstanceAs (IsLocallyNoetherian S)
   have : IsLocallyNoetherian
-      ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left :=
+      ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left :=
     LocallyOfFiniteType.isLocallyNoetherian
-      ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).hom
+      ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).hom
   have hbmIso : IsIso (FormalObject.Hom.baseMap eiso.hom) :=
     ⟨FormalObject.Hom.baseMap eiso.inv,
       by rw [← formalBaseMap_comp, eiso.hom_inv_id, formalBaseMap_id],
@@ -1072,38 +1070,38 @@ public theorem exists_versal_finiteTypePoint
         𝒳.val.p.map rA).left.hom =
       Spec.map (CommRingCat.ofHom eR.toRingHom) ≫
         Spec.map (CommRingCat.ofHom (algebraMap
-          (((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left.presheaf.stalk u₀)
+          (((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left.presheaf.stalk u₀)
           (AlgebraicGeometry.Scheme.completedLocalRing
-            ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left u₀))) ≫
-        ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left.fromSpecStalk u₀ :=
+            ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left u₀))) ≫
+        ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left.fromSpecStalk u₀ :=
     (Category.comp_id _).symm.trans hbaseeq
   obtain ⟨α, hα⟩ := exists_ringEquiv_of_specIso
     (asIso (FormalObject.Hom.baseMap eiso.hom ≫
       eqToHom (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hbaseG xR))))
   rw [asIso_hom] at hα
   obtain ⟨ε, hε⟩ :
-      ∃ ε : ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left.residueField u₀
+      ∃ ε : ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left.residueField u₀
           ≃+* k,
         (ε.toRingHom.comp (IsLocalRing.residue
-            (((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left.presheaf.stalk
+            (((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left.presheaf.stalk
               u₀))) =
           e.toRingHom.comp
             ((IsLocalRing.residue ξ.base.R).comp
               (α.toRingHom.comp
                 (eR.toRingHom.comp
                   (algebraMap
-                    (((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left.presheaf.stalk
+                    (((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left.presheaf.stalk
                       u₀)
                     (AlgebraicGeometry.Scheme.completedLocalRing
-                      ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left u₀))))) := by
+                      ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left u₀))))) := by
     refine ⟨(RingEquiv.ofBijective _
         (AlgebraicGeometry.Scheme.completedLocalRing_residueFieldMap_bijective
-          ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left u₀)).trans
+          ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left u₀)).trans
         ((IsLocalRing.ResidueField.mapEquiv eR).trans
           ((IsLocalRing.ResidueField.mapEquiv α).trans e.toRingEquiv)), ?_⟩
     ext a
     rfl
-  refine ⟨xA.1, u₀, ε, rη ≫ eiso.hom.app 0 ≫ rApp xR 0 ≫ rA,
+  refine ⟨xA.val, u₀, ε, rη ≫ eiso.hom.app 0 ≫ rApp xR 0 ≫ rA,
     hfinU, hqcU, hftp, ?_, hversalAt⟩
   have hconv : Spec (CommRingCat.of (IsLocalRing.ResidueField ξ.base.R)) =
       AlgebraicGeometry.adicThickening ξ.base.R (maximalIdeal ξ.base.R) 0 :=
@@ -1146,10 +1144,10 @@ public theorem exists_versal_finiteTypePoint
         Spec.map (CommRingCat.ofHom α.toRingHom) ≫
         Spec.map (CommRingCat.ofHom eR.toRingHom) ≫
         Spec.map (CommRingCat.ofHom (algebraMap
-          (((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left.presheaf.stalk u₀)
+          (((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left.presheaf.stalk u₀)
           (AlgebraicGeometry.Scheme.completedLocalRing
-            ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left u₀))) ≫
-        ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.1).left.fromSpecStalk u₀ := by
+            ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left u₀))) ≫
+        ((𝒳.val.p ⋙ Over.post B.inclusion).obj xA.val).left.fromSpecStalk u₀ := by
     have hL : (eqToHom (ξ.level_eq 0).symm).left.hom ≫
         ((𝒳.val.p ⋙ Over.post B.inclusion).map (eiso.hom.app 0)).left ≫
         ((𝒳.val.p ⋙ Over.post B.inclusion).map (rApp xR 0)).left ≫

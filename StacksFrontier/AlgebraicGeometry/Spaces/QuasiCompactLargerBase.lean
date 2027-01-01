@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactFpqcLocalAtTarget
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSmallerBase
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Quasi-compactness and quasi-separatedness pass to a *larger* base (Stacks 03HE, 03HL, 04SG)
@@ -193,8 +194,8 @@ private theorem spacesOverSmallerBaseFunctor_of_relocalizeToYoneda
     (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W hW F)
     (hcomp : P (OverShriek.relocalizeToYoneda h F) →
       P' (OverShriek.relocalizeToYoneda (h ≫ g) F))
-    (hP : P ((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom) :
-    P' ((spacesOverSmallerBaseFunctor B W S' hW hS' (h ≫ g)).obj ⟨F, hF⟩).1.hom := by
+    (hP : P ((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom) :
+    P' ((spacesOverSmallerBaseFunctor B W S' hW hS' (h ≫ g)).obj ⟨F, hF⟩).obj.hom := by
   refine (MorphismProperty.cancel_left_of_respectsIso P'
     ((spacesOverSmallerBaseFunctorForgetIso B W S' hW hS' (h ≫ g)).inv.app ⟨F, hF⟩) _).1 ?_
   rw [Space.relocalizeToYoneda_eq B W S' hW hS' (h ≫ g) ⟨F, hF⟩]
@@ -240,9 +241,9 @@ theorem Space.isQuasiCompact_spacesOverSmallerBaseFunctor
     (u : B.obj hW ⟶ B.obj hS') (hu : h ≫ g = u)
     (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W hW F)
     (hqc : Space.IsQuasiCompact B S hS
-      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom)) :
+      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom)) :
     Space.IsQuasiCompact B S' hS'
-      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).1.hom) := by
+      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).obj.hom) := by
   subst hu
   have : (Space.quasiCompactPresheafProperty B S hS).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
@@ -258,9 +259,9 @@ theorem Space.isQuasiSeparated_spacesOverSmallerBaseFunctor
     (u : B.obj hW ⟶ B.obj hS') (hu : h ≫ g = u)
     (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W hW F)
     (hqs : Space.IsQuasiSeparated B S hS
-      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom)) :
+      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom)) :
     Space.IsQuasiSeparated B S' hS'
-      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).1.hom) := by
+      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).obj.hom) := by
   subst hu
   have : MorphismProperty.RespectsIso (@Space.IsQuasiSeparated B S hS) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso

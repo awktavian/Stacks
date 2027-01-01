@@ -175,7 +175,7 @@ lemma exists_iso_spec_sections_punctured_spectrum
     have hsingletonClosed : IsClosed ({⟨y, hmap⟩} : Set (π ⁻¹' ({x₀} : Set X))) :=
       isClosed_singleton
     have hyclosed : IsClosed ({y} : Set Y) := by
-      convert hfiberClosed.isClosedMap_subtype_val _ hsingletonClosed using 1
+      convert hfiberClosed.isClosedMap_subtypeVal _ hsingletonClosed using 1
       ext z
       simp
     let M := TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y

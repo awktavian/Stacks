@@ -123,13 +123,13 @@ instance preservesHomology_restrictModuleToSmallEtaleFunctor (x : 𝒳) :
   apply Functor.preservesHomology_of_map_exact
   intro T hT
   apply (PresheafOfModules.toPresheaf
-    (SmallEtale.structureSheaf E (p.obj x).left.1
+    (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)).obj).reflects_exact_of_faithful
   let := isEquivalence_overPost B S hS p hp x
   exact hT.map (PresheafOfModules.toPresheaf
       (ringStructureSheafCore B S hS p hp τ hτ).obj ⋙
     (Functor.whiskeringLeft _ _ AddCommGrpCat.{m}).obj
-      (smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+      (smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
         (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x).op)
 
 /-- Restriction to the small étale site of the scheme below an object of `𝒳` is left exact. -/

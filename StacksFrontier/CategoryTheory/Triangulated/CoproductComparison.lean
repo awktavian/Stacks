@@ -101,21 +101,10 @@ theorem sigmaComparison_naturality {X Y : J → C} (φ : ∀ j, X j ⟶ Y j)
   simp only [Sigma.ι_map_assoc, ι_comp_sigmaComparison, ι_comp_sigmaComparison_assoc]
   rw [← R.map_comp, ← R.map_comp, Limits.Sigma.ι_map]
 
-/-- An invertible direct-sum comparison morphism at a family `X` says that the functor preserves
-the colimit of the discrete diagram on `X`; this is Mathlib's
-`CategoryTheory.Limits.PreservesCoproduct.of_iso_comparison` with the invertibility taken as an
-argument rather than as an instance. -/
-theorem preservesColimit_discreteFunctor_of_isIso_sigmaComparison
-    (X : J → C) [HasCoproduct X] [HasCoproduct fun j ↦ R.obj (X j)]
-    (h : IsIso (sigmaComparison R X)) :
-    PreservesColimit (Discrete.functor X) R :=
-  have := h
-  PreservesCoproduct.of_iso_comparison R X
-
 /-- A functor preserving the colimit of a discrete diagram has an invertible direct-sum
 comparison morphism at that family; this is the converse of
-`CategoryTheory.Limits.preservesColimit_discreteFunctor_of_isIso_sigmaComparison`, with the
-preservation taken as an argument rather than as an instance. -/
+`CategoryTheory.Limits.PreservesCoproduct.of_iso_comparison`, with the preservation taken as an
+argument rather than as an instance. -/
 theorem isIso_sigmaComparison_of_preservesColimit
     (X : J → C) [HasCoproduct X] [HasCoproduct fun j ↦ R.obj (X j)]
     (h : PreservesColimit (Discrete.functor X) R) :
@@ -132,8 +121,8 @@ theorem preservesColimitsOfShape_discrete_of_isIso_sigmaComparison
     (h : ∀ X : J → C, IsIso (sigmaComparison R X)) :
     PreservesColimitsOfShape (Discrete J) R where
   preservesColimit {K} :=
-    have := preservesColimit_discreteFunctor_of_isIso_sigmaComparison R
-      (K.obj ∘ Discrete.mk) (h _)
+    have := PreservesCoproduct.of_iso_comparison R
+      (K.obj ∘ Discrete.mk) (i := h _)
     preservesColimit_of_iso_diagram R (Discrete.natIsoFunctor (F := K)).symm
 
 /-! ### The comparison morphism of a composite -/

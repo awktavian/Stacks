@@ -94,27 +94,28 @@ theorem exists_slicePresentation (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.va
     subst hgdef
     exact E₀
   obtain ⟨i⟩ := (PresheafOfCategories.nonempty_equivalenceOver_iff _ F₀).1 ⟨E.symm.trans E₀'⟩
-  have hpres : IsAlgebraicSpace B V.left.1 V.left.2
+  have hpres : IsAlgebraicSpace B V.left.obj V.left.property
       (SliceSourceFibre.presheaf hp hy hg) :=
-    isAlgebraicSpace_of_iso B V.left.1 V.left.2
+    isAlgebraicSpace_of_iso B V.left.obj V.left.property
       (((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso i) hF₀
   obtain ⟨hsurj, hsmooth⟩ := hsm V _ hy _ hpres (by
     subst hgdef
     exact ⟨E⟩)
-  let L := (spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj
+  let L := (spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj
     ⟨SliceSourceFibre.presheaf hp hy hg, hpres⟩
-  let J : L.1.left ≅ OverShriek.presheaf (slicePresentationPresheaf 𝒳 hg hX) :=
+  let J : L.obj.left ≅ OverShriek.presheaf (slicePresentationPresheaf 𝒳 hg hX) :=
     (OverShriek.presheafFunctorToOver ⋙ Over.forget _).mapIso
       (Functor.isoWhiskerLeft (Over.iteratedSliceForward (Over.mk V.hom)).op
         (slicePresentationBackwardIso 𝒳 hg hX)) ≪≫
       overShriekRoundTripIso V (slicePresentationPresheaf 𝒳 hg hX)
-  have hJ : J.hom ≫ OverShriek.presheafToYoneda (slicePresentationPresheaf 𝒳 hg hX) = L.1.hom := by
+  have hJ : J.hom ≫ OverShriek.presheafToYoneda (slicePresentationPresheaf 𝒳 hg hX) =
+      L.obj.hom := by
     refine (Category.assoc _ _ _).trans ?_
     refine (congrArg (_ ≫ ·) (overShriekRoundTripIso_hom_comp V _)).trans ?_
     exact Over.w ((OverShriek.presheafFunctorToOver).map
       (Functor.isoWhiskerLeft (Over.iteratedSliceForward (Over.mk V.hom)).op
         (slicePresentationBackwardIso 𝒳 hg hX)).hom)
-  have hLsp : IsAlgebraicSpace B S hS L.1.left := L.property
+  have hLsp : IsAlgebraicSpace B S hS L.obj.left := L.property
   have hAsp : IsAlgebraicSpace B S hS (OverShriek.presheaf (slicePresentationPresheaf 𝒳 hg hX)) :=
     isAlgebraicSpace_of_iso B S hS J.symm hLsp
   rw [(Iso.eq_inv_comp J).2 hJ]

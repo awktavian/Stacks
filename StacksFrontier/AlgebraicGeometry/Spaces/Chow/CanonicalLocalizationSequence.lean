@@ -61,12 +61,12 @@ theorem canonicalPrincipalDivisorCycleAt_apply_closureImage
     (hk : deltaDimensionClosed D sX hX Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt))
     (hk' : deltaDimensionClosed D sU hU Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt))
     (V : IntegralClosedSubspace D.site D.base D.base_mem U) :
-    (canonicalPrincipalDivisorCycleAt D sX hX hXint f hk).1
+    (canonicalPrincipalDivisorCycleAt D sX hX hXint f hk).val
         (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXint.2.1 j V) =
       (canonicalPrincipalDivisorCycleAt D sU hU hUint
         (Units.map (rationalFunctionMap D.site D.base D.base_mem hU.1 hX.1 hUint hXint j
           (pointsMap_genericPoint_of_isOpenImmersion D.site D.base D.base_mem hU.1 hX.1 hUint
-            hXint hj)).toMonoidHom f) hk').1 V := by
+            hXint hj)).toMonoidHom f) hk').val V := by
   have hgen := pointsMap_genericPoint_of_isOpenImmersion D.site D.base D.base_mem hU.1 hX.1 hUint
     hXint hj
   let EX := genericFractionEmbedding D.site D.base D.base_mem hX.1 hXint.isDecentSpace hXint
@@ -117,9 +117,9 @@ theorem exists_mem_canonicalPrincipalDivisors_closureImage (k : ℤ)
     (hmopen : IsOpenImmersion D.site D.base D.base_mem m) :
     ∃ c' ∈ canonicalPrincipalDivisors D sX hX k (closureSubspace D sX hX j W),
       ∀ V : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
-        c'.1 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
+        c'.val (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
           (closureSubspace D sX hX j W).isClosedSubspace.1
-          (closureSubspace D sX hX j W).isIntegralSpace.2.1 m V) = c.1 V := by
+          (closureSubspace D sX hX j W).isIntegralSpace.2.1 m V) = c.val V := by
   obtain ⟨hk, f, rfl⟩ := hc
   have hWg := isGood_integralClosedSubspace D sU hU W
   have hW'g := isGood_integralClosedSubspace D sX hX (closureSubspace D sX hX j W)

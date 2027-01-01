@@ -125,7 +125,7 @@ private lemma isTransitionInvariant_preimage_base {X Y : Scheme.{u}} {f : X ⟶ 
   have h2 : (D.over.hom ≫ f) (pullback.fst (D.over.hom ≫ f) f w) =
       f (pullback.snd (D.over.hom ≫ f) f w) := by
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, pullback.condition]
-  show (D.over.hom ≫ f)
+  change (D.over.hom ≫ f)
       (pullback.snd f (D.over.hom ≫ f) (D.transitionPullbackIso.hom w)) ∈ Y₀
   rw [Scheme.Hom.comp_apply, h1, ← h2]
   exact hw
@@ -142,7 +142,7 @@ private lemma mem_target_image_source_preimage_self {S : Scheme.{u}} (G : Groupo
   have ht : G.identity.left ≫ G.target.left = 𝟙 G.objects.left := by
     rw [← Over.comp_left, G.target_identity, Over.id_left]
   refine ⟨G.identity.left.base u, ?_, ?_⟩
-  · show G.source.left.base (G.identity.left.base u) = u
+  · change G.source.left.base (G.identity.left.base u) = u
     rw [← Scheme.Hom.comp_apply, hs]
     rfl
   · rw [← Scheme.Hom.comp_apply, ht]
@@ -207,7 +207,7 @@ private lemma groupoidClass_subset_range (v : E.over.left) :
     groupoidClass E v ⊆
       Set.range (fun w : {w : (pullback f (E.over.hom ≫ f) : Scheme.{u}) //
           (pullback.snd f (E.over.hom ≫ f)) w = v} =>
-        pullback.fst (E.over.hom ≫ f) f (E.transitionPullbackIso.inv w.1)) := by
+        pullback.fst (E.over.hom ≫ f) f (E.transitionPullbackIso.inv w.val)) := by
   rintro x ⟨r, hr, rfl⟩
   have hsrc := descentDatumGroupoid_source_left_apply E r
   have htgt := descentDatumGroupoid_target_left_apply E r
@@ -219,7 +219,7 @@ private lemma groupoidClass_subset_range (v : E.over.left) :
       (E.transitionPullbackIso.hom ((descentDatumGroupoidArrowsIso E).hom r)) =
       (descentDatumGroupoidArrowsIso E).hom r :=
     (Scheme.homeoOfIso E.transitionPullbackIso).symm_apply_apply _
-  show pullback.fst (E.over.hom ≫ f) f
+  change pullback.fst (E.over.hom ≫ f) f
       (E.transitionPullbackIso.inv
         (E.transitionPullbackIso.hom ((descentDatumGroupoidArrowsIso E).hom r))) = _
   rw [hinv, ← htgt]
@@ -278,8 +278,8 @@ private lemma exists_isTransitionInvariant_isAffineOpen_mem {d : ℕ} [IsFiniteL
       ∃ g : Fin d → E.over.left, (∀ i, g i ∈ groupoidClass E v) ∧
         ∀ t ∈ groupoidClass E v, ∃ i, g i = t := by
     refine ⟨fun i => ((Function.invFun emb (ULift.up i) : groupoidClass E v) : E.over.left),
-      fun i => (Function.invFun emb (ULift.up i)).2, fun t ht => ⟨(emb ⟨t, ht⟩).down, ?_⟩⟩
-    show ((Function.invFun emb (emb ⟨t, ht⟩) : groupoidClass E v) : E.over.left) = t
+      fun i => (Function.invFun emb (ULift.up i)).property, fun t ht => ⟨(emb ⟨t, ht⟩).down, ?_⟩⟩
+    change ((Function.invFun emb (emb ⟨t, ht⟩) : groupoidClass E v) : E.over.left) = t
     rw [Function.leftInverse_invFun emb.injective ⟨t, ht⟩]
   obtain ⟨U, hUaff, hUmem⟩ :=
     hU ((E.over.hom ≫ f) v) g fun i => comp_eq_of_mem_groupoidClass E v (g i) (hgT i)
@@ -346,7 +346,7 @@ theorem exists_isTransitionInvariant_isAffineOpen_mem_le_preimage
     intro y w hw
     obtain ⟨U, hUaff, hUmem⟩ := hV y (fun i => V₀.ι.base (w i)) hw
     obtain ⟨r, hr1, hr2⟩ := hUaff.exists_basicOpen_subset_of_finite (Set.finite_range _)
-      (Set.range_subset_iff.2 hUmem) V₀ (Set.range_subset_iff.2 fun i => (w i).2)
+      (Set.range_subset_iff.2 hUmem) V₀ (Set.range_subset_iff.2 fun i => (w i).property)
     refine ⟨V₀.ι ⁻¹ᵁ D.over.left.basicOpen r,
       (hUaff.basicOpen r).preimage_of_isOpenImmersion V₀.ι ?_, fun i => hr1 ⟨i, rfl⟩⟩
     rwa [Scheme.Opens.opensRange_ι]
@@ -529,7 +529,7 @@ theorem isEffective_of_cardinalMk_geometricFibre_le
   have : IsAffine (D.restrictOpen W hW).over.left := hWaff
   refine isEffective_of_isAffine_of_le_preimage ‹Surjective f› hflat
     (D.restrictOpen W hW) Y₀ hY₀ ?_
-  exact top_le_iff.mp fun z _ => hWle z.2
+  exact top_le_iff.mp fun z _ => hWle z.property
 
 /-! ### Removing the bound on the fibres -/
 
@@ -613,7 +613,7 @@ theorem isEffective_of_forall_exists_isAffineOpen
   set E : DescentDatum f := D.restrictOpen V₀ hV₀
   have : IsClosedImmersion V₀.ι := isClosedImmersion_ι_preimage (D.over.hom ≫ f) (Z d) (hZclosed d)
   refine isEffective_of_le_preimage_of_isFiniteLocallyFreeOfRank E (Z d) d (hZclosed d)
-    (hZrank d) (top_le_iff.mp fun t _ => t.2) fun y w hw => ?_
+    (hZrank d) (top_le_iff.mp fun t _ => t.property) fun y w hw => ?_
   obtain ⟨U, hU, hUmem⟩ := hV d y (fun i => V₀.ι.base (w i)) hw
   exact ⟨V₀.ι ⁻¹ᵁ U, hU.preimage V₀.ι, hUmem⟩
 

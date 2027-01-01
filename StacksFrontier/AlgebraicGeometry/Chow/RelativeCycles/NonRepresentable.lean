@@ -73,7 +73,7 @@ theorem effectiveRelativeCyclesMap_injective {T₁ T₂ : LocallyOfFiniteTypeOve
     Function.Injective (effectiveRelativeCyclesMap f r h) := by
   intro α β hαβ
   have h1 := congrArg (fun γ : ↥(effectiveRelativeCycles (pullback.snd f T₂.obj.hom) r) =>
-    γ.1.1) hαβ
+    γ.val.val) hαβ
   simp only [effectiveRelativeCyclesMap_coe] at h1
   rw [baseChangeFamilyOfIsPullback_eq_iff] at h1
   refine Subtype.ext (Subtype.ext (funext fun s => ?_))
@@ -263,7 +263,7 @@ theorem not_isRepresentable_effectiveRelativeCyclesFunctor_specFieldExt
   set c := R.homEquiv ψ
   have hc : F.map (extToBase k K).op c = ξ := by
     rw [← R.homEquiv_comp, hψ, Equiv.apply_symm_apply]
-  have hcfam := congrArg (fun γ : F.obj (op (extObj k K)) => γ.1.1) hc
+  have hcfam := congrArg (fun γ : F.obj (op (extObj k K)) => γ.val.val) hc
   simp only [F, effectiveRelativeCyclesFunctor_map_coe] at hcfam
   -- the point of `Spec K` and the point of the diagonal over it
   let t : Spec (.of K) := Nonempty.some inferInstance
@@ -281,7 +281,7 @@ theorem not_isRepresentable_effectiveRelativeCyclesFunctor_specFieldExt
   have hpos : 0 < Module.finrank k K := Module.finrank_pos
   have hdvd := finrank_dvd_of_baseChangeFamilyOfIsPullback_eq_single
     (pullback.snd (specFieldExt k K) (baseObj k).obj.hom)
-    (isPullback_overBaseChange (specFieldExt k K) (extToBase k K).hom) t c.1.1 Q 1
+    (isPullback_overBaseChange (specFieldExt k K) (extToBase k K).hom) t c.val.val Q 1
     (hfin := by
       let := ((extToBase k K).hom.left.residueFieldMap t).hom.toAlgebra
       exact Module.finite_of_finrank_pos (hfinrank ▸ hpos))

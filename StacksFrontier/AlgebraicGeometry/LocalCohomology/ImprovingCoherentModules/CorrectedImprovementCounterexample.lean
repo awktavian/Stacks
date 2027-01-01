@@ -86,7 +86,7 @@ theorem not_generalizesReached_cexOpenPt :
       rw [hbot, Ideal.mem_bot] at hmem
       exact MvPolynomial.X_ne_zero 0 hmem
     · exact span_image_X_lt (i := (1 : Fin 3)) (by decide) (by decide) (by decide)
-  · have hx'U : (cexOpen k).ι x' ∈ (cexOpen k : Set (cexScheme k)) := x'.2
+  · have hx'U : (cexOpen k).ι x' ∈ (cexOpen k : Set (cexScheme k)) := x'.property
     exact hx'U (h ▸ Ideal.subset_span (Set.mem_image_of_mem _ (by decide)))
 
 /-- The depth of a stalk of the pullback along the inclusion of an open subscheme is the depth of

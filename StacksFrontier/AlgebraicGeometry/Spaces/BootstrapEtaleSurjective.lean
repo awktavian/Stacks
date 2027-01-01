@@ -74,9 +74,9 @@ quotient `U/R` and appealing to Stacks 02WW. In this library Stacks 02WW itself 
 same effective-descent hypothesis, so that route would prove no more than the direct argument
 above; the direct argument is taken instead because it needs neither the étale
 equivalence-relation structure on `R` nor the universal property of the quotient sheaf. The
-source's other route, through Stacks 046K, is unavailable: the library's Stacks 046K carries
-Stacks 0AMP as a hypothesis, and in the source Stacks 0AMP is a corollary of the bootstrap
-theorem Stacks 04S6, which is downstream of the theorem proved here.
+source's other route, through Stacks 046K, is not taken: it ends in the bootstrap theorem
+Stacks 04S6 (or its corollary Stacks 0AMP), which in the source is downstream of the theorem
+proved here.
 
 ## References
 
@@ -101,6 +101,23 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_BootstrapEtaleSurjective :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Fibre products of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_BootstrapEtaleSurjective
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Small discrete limits of presheaves on the big fppf site over `S` (instance search times
+out without this shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_BootstrapEtaleSurjective
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
 
 /-! ### Transport of surjectivity and étaleness across an isomorphism of the source -/
 

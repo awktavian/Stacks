@@ -689,7 +689,7 @@ variable (c t) in
 the pullback of the `a`-th pair of homogeneous coordinates. -/
 def otherRootChartTuple (a : Fin 2) : GeneratingTuple (otherRootChart c t a) 1 :=
   familyPullbackTuple (otherRootChart c t a).ι (otherRootPair c t a) fun y =>
-    TopologicalSpace.Opens.mem_iSup.1 y.2
+    TopologicalSpace.Opens.mem_iSup.1 y.property
 
 /-- **The chartwise descriptions of the other root agree on the overlaps.** -/
 theorem crossMultiplies_otherRootChartTuple (h : IsRoot c t) (a b : Fin 2) :
@@ -702,11 +702,11 @@ theorem crossMultiplies_otherRootChartTuple (h : IsRoot c t) (a b : Fin 2) :
     (otherRootChart c t a).ι
   have hja : ∀ y, ∃ i, j y ∈ Stacks.Ample.nonvanishingLocus _ (otherRootPair c t a i) :=
     fun y => TopologicalSpace.Opens.mem_iSup.1
-      ((pullback.fst (otherRootChart c t a).ι (otherRootChart c t b).ι) y).2
+      ((pullback.fst (otherRootChart c t a).ι (otherRootChart c t b).ι) y).property
   have hjb' : ∀ y, ∃ i, (pullback.snd (otherRootChart c t a).ι (otherRootChart c t b).ι ≫
       (otherRootChart c t b).ι) y ∈ Stacks.Ample.nonvanishingLocus _ (otherRootPair c t b i) :=
     fun y => TopologicalSpace.Opens.mem_iSup.1
-      ((pullback.snd (otherRootChart c t a).ι (otherRootChart c t b).ι) y).2
+      ((pullback.snd (otherRootChart c t a).ι (otherRootChart c t b).ι) y).property
   have hjb : ∀ y, ∃ i, j y ∈ Stacks.Ample.nonvanishingLocus _ (otherRootPair c t b i) := by
     intro y
     rw [show j = _ from pullback.condition]
@@ -912,7 +912,7 @@ theorem exists_tupleCoord_eq_of_isomorphic {n : ℕ} {s s' : GeneratingTuple T n
     rw [← hβ j]
     exact hj''
   refine ⟨hj', funext fun i => ?_⟩
-  show stalkCoord _ hj' (s'.coord i) = stalkCoord _ hj (s.coord i)
+  change stalkCoord _ hj' (s'.coord i) = stalkCoord _ hj (s.coord i)
   rw [← stalkCoord_app_hom β hj hj'' (s.coord i)]
   simp only [hβ]
 

@@ -5,6 +5,9 @@ public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.BaseChangeContinuous
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.LocallyQuasiCompact.ZariskiSite
+-- Imported for the instance `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`: see the
+-- implementation notes.
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 
 /-!
 # Inverse image on abelian étale sheaves, and restriction on étale cohomology
@@ -46,6 +49,19 @@ at the final object, so they agree up to a unique isomorphism.
   abelian étale sheaves is left exact.
 * `Stacks.EtaleCohomology.etaleCohomologyRestrictionMap_apply` — the defining formula for
   restriction.
+
+## Implementation notes
+
+The `HasSheafify` hypotheses of this file are found, in the files built on it, by instance search,
+and so are those of every statement there about abelian étale sheaves (through `Sheaf.H`, the
+`Abelian` instance in a `HasExt` binder, `etaleAbelianInverseImage`). This file imports
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian` so that all of
+them find the same instance, `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`, as do the
+other root files of the étale core that import it. A statement elaborated without it carries a
+different `HasSheafify` instance, and applying it where this one is found makes Lean compare the
+two spellings by unfolding them, `HasExt` and `Sheaf.H` being abbreviations. That instance
+restates `Stacks.SheafOfModules.coefficientSheafification` on the small étale site with a term
+that definition values keep as it is (see the implementation notes of its file).
 
 ## References
 

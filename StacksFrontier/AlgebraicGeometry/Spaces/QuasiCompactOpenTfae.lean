@@ -54,9 +54,9 @@ let `U ⊆ X` be an open subspace.  The following are equivalent:
    `|X| ∖ |U| = |V(ℐ)|`. -/
 @[stacks 0855]
 theorem tfae_isQuasiCompact_openSubspace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U) :
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U) :
     List.TFAE [IsQuasiCompact B S hS U.ι, IsQuasiCompactSpace B S hS U.toFunctor,
       HasFiniteTypeQuasicoherentIdealZeroLocus B S hS X U] := by
   tfae_have 1 ↔ 2 :=

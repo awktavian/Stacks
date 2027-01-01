@@ -44,9 +44,9 @@ theorem inverseImageHomChartRingHom_chartBaseChangeArrow {Z T : AlgebraicSpaces 
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf u.hom)
-    (A : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u})
+    (A : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u})
     (φ : (smallEtaleInverseImageRing B S hS u).obj (smallEtaleRingedTopos B S hS T).O ⟶ A)
-    (V : SmallEtale B S hS T.1) (x : (smallEtaleRingedTopos B S hS T).O.obj.obj (op V)) :
+    (V : SmallEtale B S hS T.obj) (x : (smallEtaleRingedTopos B S hS T).O.obj.obj (op V)) :
     inverseImageHomChartRingHom B S hS u A φ V (chartBaseChangeArrow B S hS u hci.rep V) x =
       φ.hom.app (op ((smallBaseChange B S hS u hci.rep).obj V))
         ((inverseImageRingChartIso B S hS u hci hsurj (smallEtaleRingedTopos B S hS T).O).hom.app
@@ -63,16 +63,16 @@ of `T₁` along `u` and `t`, and along `u' = u ≫ t`. -/
 def smallBaseChangeCompHom {Z T₀ T₁ : AlgebraicSpaces B S hS} {u : Z ⟶ T₀} {t : T₀ ⟶ T₁}
     {u' : Z ⟶ T₁} (hu : yoneda.relativelyRepresentable u.hom)
     (rt : yoneda.relativelyRepresentable t.hom) (hu' : yoneda.relativelyRepresentable u'.hom)
-    (e : u ≫ t = u') (W : SmallEtale B S hS T₁.1) :
+    (e : u ≫ t = u') (W : SmallEtale B S hS T₁.obj) :
     (smallBaseChange B S hS u hu).obj ((smallBaseChange B S hS t rt).obj W) ⟶
       (smallBaseChange B S hS u' hu').obj W :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (hu'.lift (hu.fst (rt.fst W.1.hom)) (hu.snd (rt.fst W.1.hom) ≫ rt.snd W.1.hom) (by
+    (hu'.lift (hu.fst (rt.fst W.obj.hom)) (hu.snd (rt.fst W.obj.hom) ≫ rt.snd W.obj.hom) (by
       rw [← e]
-      change hu.fst (rt.fst W.1.hom) ≫ u.hom ≫ t.hom = _
+      change hu.fst (rt.fst W.obj.hom) ≫ u.hom ≫ t.hom = _
       rw [← Category.assoc, hu.w, Category.assoc, rt.w]
       exact (Category.assoc _ _ _).symm.trans
-        (congrArg (· ≫ W.1.hom) (Functor.map_comp yoneda _ _).symm)))
+        (congrArg (· ≫ W.obj.hom) (Functor.map_comp yoneda _ _).symm)))
     (hu'.lift_fst _ _ _))
 
 /-- The second projection of `Z ×_{T₁} W` precomposed with `smallBaseChangeCompHom` is the
@@ -80,9 +80,9 @@ composite `Z ×_{T₀} (T₀ ×_{T₁} W) ⟶ T₀ ×_{T₁} W ⟶ W` of second 
 theorem smallBaseChangeCompHom_snd {Z T₀ T₁ : AlgebraicSpaces B S hS} {u : Z ⟶ T₀}
     {t : T₀ ⟶ T₁} {u' : Z ⟶ T₁} (hu : yoneda.relativelyRepresentable u.hom)
     (rt : yoneda.relativelyRepresentable t.hom) (hu' : yoneda.relativelyRepresentable u'.hom)
-    (e : u ≫ t = u') (W : SmallEtale B S hS T₁.1) :
-    (SmallEtale.toOver B S hS Z.1).map (smallBaseChangeCompHom B S hS hu rt hu' e W) ≫
-        hu'.snd W.1.hom = hu.snd (rt.fst W.1.hom) ≫ rt.snd W.1.hom := by
+    (e : u ≫ t = u') (W : SmallEtale B S hS T₁.obj) :
+    (SmallEtale.toOver B S hS Z.obj).map (smallBaseChangeCompHom B S hS hu rt hu' e W) ≫
+        hu'.snd W.obj.hom = hu.snd (rt.fst W.obj.hom) ≫ rt.snd W.obj.hom := by
   unfold smallBaseChangeCompHom
   exact hu'.lift_snd _ _ _
 
@@ -92,13 +92,13 @@ and restricting along `Z ×_{T₀} (T₀ ×_{T₁} W) ⟶ Z ×_{T₁} W`. -/
 theorem inverseImageRingChartIso_hom_app_smallBaseChange_snd {Z T₀ T₁ : AlgebraicSpaces B S hS}
     {u : Z ⟶ T₀} {u' : Z ⟶ T₁} (hu : IsThickeningHom B S hS u) (hu' : IsThickeningHom B S hS u')
     (t : T₀ ⟶ T₁) (rt : yoneda.relativelyRepresentable t.hom) (e : u ≫ t = u')
-    (W : SmallEtale B S hS T₁.1) (z : (smallEtaleRingedTopos B S hS T₁).O.obj.obj (op W))
+    (W : SmallEtale B S hS T₁.obj) (z : (smallEtaleRingedTopos B S hS T₁).O.obj.obj (op W))
     (ψ : (smallEtaleInverseImageRing B S hS u').obj (smallEtaleRingedTopos B S hS T₁).O ⟶
       (smallEtaleInverseImageRing B S hS u).obj (smallEtaleRingedTopos B S hS T₀).O)
     (hψ : ψ = inverseImageStructureSheafMapOfEq B S hS u t e) :
     (inverseImageRingChartIso B S hS u hu.isClosedImmersion hu.surjective
         (smallEtaleRingedTopos B S hS T₀).O).hom.app (op ((smallBaseChange B S hS t rt).obj W))
-        (((BigFppfOver.toScheme B S hS).map (rt.snd W.1.hom)).appTop z) =
+        (((BigFppfOver.toScheme B S hS).map (rt.snd W.obj.hom)).appTop z) =
       ψ.hom.app
         (op ((smallBaseChange B S hS u hu.isClosedImmersion.rep).obj
           ((smallBaseChange B S hS t rt).obj W)))
@@ -114,8 +114,9 @@ theorem inverseImageRingChartIso_hom_app_smallBaseChange_snd {Z T₀ T₁ : Alge
     unfold inverseImageStructureSheafMapOfEq
     exact (Category.id_comp _).trans ((congrArg (· ≫ _) (eqToHom_refl _ _)).trans
       (Category.id_comp _))
-  let d : ChartDiagram B S hS T₀.1 T₁.1 t.hom :=
-    { U := (smallBaseChange B S hS t rt).obj W, V := W, g := rt.snd W.1.hom, comm := rt.w W.1.hom }
+  let d : ChartDiagram B S hS T₀.obj T₁.obj t.hom :=
+    { U := (smallBaseChange B S hS t
+        rt).obj W, V := W, g := rt.snd W.obj.hom, comm := rt.w W.obj.hom }
   let q := smallBaseChangeCompHom B S hS hu.isClosedImmersion.rep rt hu'.isClosedImmersion.rep
     rfl W
   let j₂ := StructuredArrow.mk (T := (comparisonFunctor B S hS Z).op)
@@ -152,7 +153,7 @@ theorem inverseImageRingChartIso_hom_app_smallBaseChange_snd {Z T₀ T₁ : Alge
           (chartBaseChangeArrow B S hS u hu.isClosedImmersion.rep
             ((smallBaseChange B S hS t rt).obj W)) ≫
         chartBaseChangeMap B S hS t W (indexOfChartDiagram B S hS t d) =
-          hu.isClosedImmersion.rep.snd (rt.fst W.1.hom) ≫ rt.snd W.1.hom :=
+          hu.isClosedImmersion.rep.snd (rt.fst W.obj.hom) ≫ rt.snd W.obj.hom :=
       congrArg₂ (· ≫ ·) (chartBaseChangeMap_chartBaseChangeArrow B S hS u
         hu.isClosedImmersion.rep _) (chartBaseChangeMap_indexOfChartDiagram B S hS t _)
     exact hL.trans ((smallBaseChangeCompHom_snd B S hS _ rt _ rfl W).trans (hRt.trans hR').symm)
@@ -188,7 +189,7 @@ theorem transport_app_map_apply {A₀ A₁ A₂ Zc : Type*} {_ : Category A₀} 
       P₀.map e₀.op = ι₂.hom.app (op (Φ₁.obj W)) ≫ φ.app (op (b₂.obj (Φ₁.obj W))) ≫
         P₁.map e₁.op ≫ P₁.map f.op ≫ ψ.app (op X₀) := by
     rw [NatTrans.comp_app, ι₂.hom.naturality_assoc]
-    show ι₂.hom.app (op (Φ₁.obj W)) ≫ P₂.map (b₂.map ε).op ≫ φ.app _ ≫ ψ.app _ ≫
+    change ι₂.hom.app (op (Φ₁.obj W)) ≫ P₂.map (b₂.map ε).op ≫ φ.app _ ≫ ψ.app _ ≫
       P₀.map e₀.op = _
     rw [φ.naturality_assoc, ψ.naturality_assoc, key, ψ.naturality, ψ.naturality_assoc]
     rfl
@@ -202,7 +203,7 @@ variable {Z T₀ T₁ T₂ : AlgebraicSpaces B S hS} {i₀ : Z ⟶ T₀} {i₁ :
 /-- **The partner chart of `T₀ ×_{T₁} W` maps to the partner chart of `W`**: the morphism of
 étale charts of `T₂` whose base change along `i₂` is
 `Z ×_{T₀} (T₀ ×_{T₁} W) ⟶ Z ×_{T₁} W` (Stacks 05ZS). -/
-def thickeningChartPrecompHom (W : SmallEtale B S hS T₁.1) :
+def thickeningChartPrecompHom (W : SmallEtale B S hS T₁.obj) :
     (thickeningChartTransfer B S hS hi₀ hi₂).obj ((smallBaseChange B S hS t htc.rep).obj W) ⟶
       (thickeningChartTransfer B S hS hi₁ hi₂).obj W :=
   letI := isEquivalence_smallBaseChange_of_isThickeningHom B S hS i₂ hi₂
@@ -216,7 +217,7 @@ def thickeningChartPrecompHom (W : SmallEtale B S hS T₁.1) :
 `i₂` of `thickeningChartPrecompHom` is `smallBaseChangeCompHom` followed by the inverse of
 `thickeningChartTransferIso` at `W`. -/
 theorem thickeningChartTransferIso_inv_app_comp_smallBaseChange_map_thickeningChartPrecompHom
-    (W : SmallEtale B S hS T₁.1) :
+    (W : SmallEtale B S hS T₁.obj) :
     (thickeningChartTransferIso B S hS hi₀ hi₂).inv.app ((smallBaseChange B S hS t htc.rep).obj W) ≫
         (smallBaseChange B S hS i₂ hi₂.isClosedImmersion.rep).map
           (thickeningChartPrecompHom B S hS hi₀ hi₁ hi₂ htc ht W) =
@@ -231,18 +232,18 @@ variable (φ : (smallEtaleInverseImageRing B S hS i₂).obj (smallEtaleRingedTop
   (φ₀ : (smallEtaleInverseImageRing B S hS i₂).obj (smallEtaleRingedTopos B S hS T₂).O ⟶
     (smallEtaleInverseImageRing B S hS i₀).obj (smallEtaleRingedTopos B S hS T₀).O)
   {D : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj D)]
-  (p₀ : T₀.1 ⟶ yoneda.obj D) (p₁ : T₁.1 ⟶ yoneda.obj D) (p₂ : T₂.1 ⟶ yoneda.obj D)
-  (hbase₁ : ∀ V : SmallEtale B S hS T₁.1,
+  (p₀ : T₀.obj ⟶ yoneda.obj D) (p₁ : T₁.obj ⟶ yoneda.obj D) (p₂ : T₂.obj ⟶ yoneda.obj D)
+  (hbase₁ : ∀ V : SmallEtale B S hS T₁.obj,
     ((BigFppfOver.toScheme B S hS).map (yoneda.preimage
-        (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom ≫ p₂))).appTop ≫
+        (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom ≫ p₂))).appTop ≫
       (thickeningChartRingHom B S hS hi₁ hi₂ φ).app (op V) =
-    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.1.hom ≫ p₁))).appTop)
-  (hbase₀ : ∀ V : SmallEtale B S hS T₀.1,
+    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.obj.hom ≫ p₁))).appTop)
+  (hbase₀ : ∀ V : SmallEtale B S hS T₀.obj,
     ((BigFppfOver.toScheme B S hS).map (yoneda.preimage
-        (((thickeningChartTransfer B S hS hi₀ hi₂).obj V).1.hom ≫ p₂))).appTop ≫
+        (((thickeningChartTransfer B S hS hi₀ hi₂).obj V).obj.hom ≫ p₂))).appTop ≫
       (thickeningChartRingHom B S hS hi₀ hi₂
         φ₀).app (op V) =
-    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.1.hom ≫ p₀))).appTop)
+    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.obj.hom ≫ p₀))).appTop)
 
 include hbase₀ hbase₁ htc in
 /-- **Precomposing the glued morphism with a closed immersion of thickenings.** If `g : T₁ ⟶ T₂`
@@ -251,30 +252,31 @@ is glued from the partner charts of `φ` and `g₀ : T₀ ⟶ T₂` from those o
 `T₀ ×_{T₁} W ⟶ W ⟶ W' ⟶ T₂`, the two morphisms of affine schemes into `W'` having the same map
 of global regular functions. -/
 theorem comp_eq_of_thickeningChartSiteHom_of_precomp (g : T₁ ⟶ T₂)
-    (hg : ∀ (V : SmallEtale B S hS T₁.1)
-      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))],
-      V.1.hom ≫ g.hom = yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase₁ V) ≫
-        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom)
+    (hg : ∀ (V : SmallEtale B S hS T₁.obj)
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))],
+      V.obj.hom ≫ g.hom = yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase₁ V) ≫
+        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom)
     (g₀ : T₀ ⟶ T₂)
-    (hg₀ : ∀ (V : SmallEtale B S hS T₀.1)
-      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₀.1).obj V))],
-      V.1.hom ≫ g₀.hom = yoneda.map (thickeningChartSiteHom B S hS hi₀ hi₂
+    (hg₀ : ∀ (V : SmallEtale B S hS T₀.obj)
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₀.obj).obj V))],
+      V.obj.hom ≫ g₀.hom = yoneda.map (thickeningChartSiteHom B S hS hi₀ hi₂
           φ₀ p₀ p₂ hbase₀ V) ≫
-        ((thickeningChartTransfer B S hS hi₀ hi₂).obj V).1.hom)
+        ((thickeningChartTransfer B S hS hi₀ hi₂).obj V).obj.hom)
     (ψ : (smallEtaleInverseImageRing B S hS i₁).obj (smallEtaleRingedTopos B S hS T₁).O ⟶
       (smallEtaleInverseImageRing B S hS i₀).obj (smallEtaleRingedTopos B S hS T₀).O)
     (hψ : ψ = inverseImageStructureSheafMapOfEq B S hS i₀ t ht) (hφ : φ₀ = φ ≫ ψ) :
     t ≫ g = g₀ := by
   refine ObjectProperty.hom_ext _ ?_
-  refine hom_ext_of_affineChartBaseChange B S hS (Over.mk t) htc.rep T₂.2.isSheaf fun W hW => ?_
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj W)) :=
+  refine hom_ext_of_affineChartBaseChange B S hS (Over.mk
+      t) htc.rep T₂.property.isSheaf fun W hW => ?_
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj W)) :=
     hW
   have := isAffine_smallBaseChange_of_isClosedImmersion B S hS t htc W
   have := isAffine_thickeningChartTransfer B S hS hi₁ hi₂ W
-  have key : htc.rep.snd W.1.hom ≫ thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase₁ W =
+  have key : htc.rep.snd W.obj.hom ≫ thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase₁ W =
       thickeningChartSiteHom B S hS hi₀ hi₂ φ₀
           p₀ p₂ hbase₀ ((smallBaseChange B S hS t htc.rep).obj W) ≫
-        (SmallEtale.toOver B S hS T₂.1).map
+        (SmallEtale.toOver B S hS T₂.obj).map
           (thickeningChartPrecompHom B S hS hi₀ hi₁ hi₂ htc ht W) := by
     refine (BigFppfOver.toScheme B S hS).map_injective (ext_of_isAffine ?_)
     refine (congrArg Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map_comp _ _)).trans
@@ -286,13 +288,13 @@ theorem comp_eq_of_thickeningChartSiteHom_of_precomp (g : T₁ ⟶ T₂)
       φ₀ p₀ p₂ hbase₀
       ((smallBaseChange B S hS t htc.rep).obj W))).trans (thickeningChartHom_appTop B S hS hi₀ hi₂
         φ₀ ((smallBaseChange B S hS t htc.rep).obj W))
-    refine (congrArg (· ≫ ((BigFppfOver.toScheme B S hS).map (htc.rep.snd W.1.hom)).appTop)
+    refine (congrArg (· ≫ ((BigFppfOver.toScheme B S hS).map (htc.rep.snd W.obj.hom)).appTop)
       r₁).trans (Eq.trans ?_ (congrArg (((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS T₂.1).map
+        ((SmallEtale.toOver B S hS T₂.obj).map
           (thickeningChartPrecompHom B S hS hi₀ hi₁ hi₂ htc ht W))).appTop ≫ ·) r₀).symm)
-    refine (cancel_mono ((inverseImageRingChartIso B S hS i₀ hi₀.isClosedImmersion hi₀.surjective
-      (smallEtaleRingedTopos B S hS T₀).O).hom.app
-        (op ((smallBaseChange B S hS t htc.rep).obj W)))).1 ?_
+    refine (@cancel_mono _ _ _ _ _ ((inverseImageRingChartIso B S hS i₀ hi₀.isClosedImmersion
+      hi₀.surjective (smallEtaleRingedTopos B S hS T₀).O).hom.app
+        (op ((smallBaseChange B S hS t htc.rep).obj W))) (IsIso.mono_of_iso _) _ _).1 ?_
     ext x
     have sK := inverseImageRingChartIso_hom_app_smallBaseChange_snd B S hS hi₀ hi₁ t htc.rep ht W
       ((thickeningChartRingHom B S hS hi₁ hi₂ φ).app (op W) x) ψ hψ
@@ -305,12 +307,12 @@ theorem comp_eq_of_thickeningChartSiteHom_of_precomp (g : T₁ ⟶ T₂)
           ht W).op y)) (sT.trans (congrArg _ sL)))
     have tT := inverseImageRingChartIso_hom_app_thickeningChartRingHom B S hS hi₀ hi₂
       φ₀ ((smallBaseChange B S hS t htc.rep).obj W)
-      (((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS T₂.1).map
+      (((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS T₂.obj).map
         (thickeningChartPrecompHom B S hS hi₀ hi₁ hi₂ htc ht W))).appTop x)
     have tL := inverseImageHomChartRingHom_chartBaseChangeArrow B S hS i₂ hi₂.isClosedImmersion
       hi₂.surjective _ φ₀
       ((thickeningChartTransfer B S hS hi₀ hi₂).obj ((smallBaseChange B S hS t htc.rep).obj W))
-      (((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS T₂.1).map
+      (((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS T₂.obj).map
         (thickeningChartPrecompHom B S hS hi₀ hi₁ hi₂ htc ht W))).appTop x)
     have hpre :=
       thickeningChartTransferIso_inv_app_comp_smallBaseChange_map_thickeningChartPrecompHom
@@ -330,7 +332,7 @@ theorem comp_eq_of_thickeningChartSiteHom_of_precomp (g : T₁ ⟶ T₂)
       (smallBaseChangeCompHom B S hS hi₀.isClosedImmersion.rep htc.rep hi₁.isClosedImmersion.rep
         ht W)
       ((thickeningChartTransferIso B S hS hi₁ hi₂).inv.app W) hpre x
-    have hx : ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS T₂.1).map
+    have hx : ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS T₂.obj).map
         (thickeningChartPrecompHom B S hS hi₀ hi₁ hi₂ htc ht W))).appTop x =
         (smallEtaleRingedTopos B S hS T₂).O.obj.map
           (thickeningChartPrecompHom B S hS hi₀ hi₁ hi₂ htc ht W).op x := rfl
@@ -341,17 +343,17 @@ theorem comp_eq_of_thickeningChartSiteHom_of_precomp (g : T₁ ⟶ T₂)
           ((smallBaseChange B S hS t htc.rep).obj W)).op) tL)
     exact side₁.trans (side₂a.trans tA).symm
   have hε := CostructuredArrow.w (thickeningChartPrecompHom B S hS hi₀ hi₁ hi₂ htc ht W).hom
-  have key' : yoneda.map (htc.rep.snd W.1.hom) ≫
+  have key' : yoneda.map (htc.rep.snd W.obj.hom) ≫
       yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase₁ W) =
         yoneda.map (thickeningChartSiteHom B S hS hi₀ hi₂ φ₀ p₀ p₂ hbase₀
           ((smallBaseChange B S hS t htc.rep).obj W)) ≫
-        yoneda.map ((SmallEtale.toOver B S hS T₂.1).map
+        yoneda.map ((SmallEtale.toOver B S hS T₂.obj).map
           (thickeningChartPrecompHom B S hS hi₀ hi₁ hi₂ htc ht W)) :=
     (yoneda.map_comp _ _).symm.trans ((congrArg yoneda.map key).trans (yoneda.map_comp _ _))
-  show htc.rep.fst W.1.hom ≫ t.hom ≫ g.hom = htc.rep.fst W.1.hom ≫ g₀.hom
-  refine ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ g.hom) (htc.rep.w W.1.hom)).trans
+  change htc.rep.fst W.obj.hom ≫ t.hom ≫ g.hom = htc.rep.fst W.obj.hom ≫ g₀.hom
+  refine ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ g.hom) (htc.rep.w W.obj.hom)).trans
     (Category.assoc _ _ _))).trans ?_
-  refine (congrArg (yoneda.map (htc.rep.snd W.1.hom) ≫ ·) (hg W)).trans ?_
+  refine (congrArg (yoneda.map (htc.rep.snd W.obj.hom) ≫ ·) (hg W)).trans ?_
   refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) key').trans ?_)
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hε).trans ?_)
   exact (hg₀ ((smallBaseChange B S hS t htc.rep).obj W)).symm

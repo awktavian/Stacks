@@ -22,7 +22,8 @@ section `σ` whose vanishing locus `i : Q = Z(σ) → P` is a relative effective
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.PrivateChern.ProjectiveBundleDatum.vanishingLocusDatum`
+* `AlgebraicGeometry.Space.PrivateChern.ProjectiveBundleDatum.ofVanishingLocus`,
+  `AlgebraicGeometry.Space.PrivateChern.ProjectiveBundleDatum.vanishingLocusDatum`
 
 ## Main results
 
@@ -47,7 +48,34 @@ namespace AlgebraicGeometry.Space.PrivateChern
 namespace ProjectiveBundleDatum
 
 variable {D : BaseSpaceDimensionSituation.{u}} {X : D.Ambient} {sX : X ⟶ D.space}
-  {hX : D.IsGood sX} {d : ℕ} (P : ProjectiveBundleDatum D sX hX (d + 1))
+  {hX : D.IsGood sX} {d : ℕ}
+
+/-- **The vanishing locus of a section as a projective bundle datum**, for a datum `P` of any fibre
+dimension: the closed subspace `Q = Z(σ) ⊆ P` with the restriction of the projection and of the
+twist, when `Q` is a relative effective Cartier divisor over `X` whose projection to `X` has
+relative dimension `d`. -/
+def ofVanishingLocus {e : ℕ} (P : ProjectiveBundleDatum D sX hX e)
+    (N : Modules.{u, u} D.site D.base D.base_mem P.space P.isGood.1) (σ : N.sections)
+    (hE : IsRelativeEffectiveCartierDivisor D.site D.base D.base_mem
+      (ObjectProperty.homMk P.proj : (⟨P.space, P.isGood.1⟩ : AlgebraicSpaces D.site D.base
+        D.base_mem) ⟶ ⟨X, hX.1⟩) (vanishingLocus D P.toBase P.isGood N σ))
+    (hd : HasRelativeDimension d D.site D.base D.base_mem
+      ((vanishingLocus D P.toBase P.isGood N σ).val.ι ≫ P.proj)) :
+    ProjectiveBundleDatum D sX hX d where
+  space := (vanishingLocus D P.toBase P.isGood N σ).val.toFunctor
+  toBase := (vanishingLocus D P.toBase P.isGood N σ).val.ι ≫ P.toBase
+  isGood := isGood_closedSubspace D P.toBase P.isGood _
+  proj := (vanishingLocus D P.toBase P.isGood N σ).val.ι ≫ P.proj
+  proj_comp := by rw [Category.assoc, P.proj_comp]
+  isProper := isProper_comp' D.site D.base D.base_mem _ _ P.isGood.1 hX.1
+    (isProper_closedSubspace_ι D P.toBase P.isGood _) P.isProper
+  isFlat := hE.2
+  hasRelativeDimension := hd
+  twist := closedSubspaceModuleRestrict D P.toBase P.isGood P.twist _
+  isInvertible_twist := modulePullbackInvertible
+    (closedSubspaceHom D.site D.base D.base_mem P.isGood.1 _ _) P.twist P.isInvertible_twist
+
+variable (P : ProjectiveBundleDatum D sX hX (d + 1))
   (N : Modules.{u, u} D.site D.base D.base_mem P.space P.isGood.1)
   (σ : N.sections)
   (hE : IsRelativeEffectiveCartierDivisor D.site D.base D.base_mem
@@ -57,21 +85,9 @@ variable {D : BaseSpaceDimensionSituation.{u}} {X : D.Ambient} {sX : X ⟶ D.spa
 /-- **The vanishing locus of a section as a projective bundle datum** of one dimension less: the
 closed subspace `Q = Z(σ) ⊆ P` with the restriction of the projection and of the twist, when `Q`
 is a relative effective Cartier divisor over `X`. -/
-def vanishingLocusDatum : ProjectiveBundleDatum D sX hX d where
-  space := (vanishingLocus D P.toBase P.isGood N σ).1.toFunctor
-  toBase := (vanishingLocus D P.toBase P.isGood N σ).1.ι ≫ P.toBase
-  isGood := isGood_closedSubspace D P.toBase P.isGood _
-  proj := (vanishingLocus D P.toBase P.isGood N σ).1.ι ≫ P.proj
-  proj_comp := by rw [Category.assoc, P.proj_comp]
-  isProper := isProper_comp' D.site D.base D.base_mem _ _ P.isGood.1 hX.1
-    (isProper_closedSubspace_ι D P.toBase P.isGood _) P.isProper
-  isFlat := hE.2
-  hasRelativeDimension :=
-    hasRelativeDimension_ι_comp D P.toBase P.isGood sX hX P.proj P.proj_comp d
-      P.hasRelativeDimension _ hE
-  twist := closedSubspaceModuleRestrict D P.toBase P.isGood P.twist _
-  isInvertible_twist := modulePullbackInvertible
-    (closedSubspaceHom D.site D.base D.base_mem P.isGood.1 _ _) P.twist P.isInvertible_twist
+def vanishingLocusDatum : ProjectiveBundleDatum D sX hX d :=
+  P.ofVanishingLocus N σ hE (hasRelativeDimension_ι_comp D P.toBase P.isGood sX hX P.proj
+    P.proj_comp d P.hasRelativeDimension _ hE)
 
 variable (L : Modules.{u, u} D.site D.base D.base_mem X hX.1)
   (hL : IsInvertibleModule (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) L)

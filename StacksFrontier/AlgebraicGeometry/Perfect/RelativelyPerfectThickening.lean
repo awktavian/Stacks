@@ -225,19 +225,19 @@ public theorem hasTorAmplitudeCanonical_of_derivedExtensionScalars
     (algebraMap R' A') (algebraMap R' R) (algebraMap A' A) (algebraMap R A)
     sq Dbase.functor Dtop.functor Dbase.comparison Dtop.comparison
     Dbase.isLeftDerived Dtop.isLeftDerived
-  have hcmp : IsIso cmp.2.1 :=
+  have hcmp : IsIso cmp.2.val :=
     @RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent.{u, u, u, u,
       u, u + 1, u + 1, u + 1, u + 1}
     R' A' R A _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     torIndependent_of_flat_left Dbase.functor Dtop.functor Dbase.comparison Dtop.comparison
     Dbase.isLeftDerived Dtop.isLeftDerived
-  have hcmpK : IsIso (cmp.2.1.app K') := by
-    have : IsIso cmp.2.1 := hcmp
+  have hcmpK : IsIso (cmp.2.val.app K') := by
+    have : IsIso cmp.2.val := hcmp
     infer_instance
   have hbase : StacksDraft.TorAmplitude.HasTorAmplitudeCanonical R
       (Dbase.functor.obj (Res.obj K')) a b :=
     AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
-      (asIso (cmp.2.1.app K') ≪≫
+      (asIso (cmp.2.val.app K') ≪≫
         (ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.mapIso eK).symm a b hK
   exact (StacksDraft.TorAmplitude.hasTorAmplitudeIn_canonical_iff R' (Res.obj K') a b).mp
     ((@StacksDraft.TorAmplitude.hasTorAmplitudeIn_derivedExtensionScalars_iff_sameUniverse.{u}
@@ -319,7 +319,7 @@ public theorem surjective_and_isNilpotent_ker_stalkMap {X X' : Scheme.{u}} {i : 
   set p := hUa.primeIdealOf ⟨i.base x, hxV⟩
   set q := hV.primeIdealOf ⟨x, hxV⟩
   have hcomap : p.asIdeal = Ideal.comap g q.asIdeal :=
-    congr($(IsAffineOpen.comap_primeIdealOf_appLE U hUa (i ⁻¹ᵁ U) hV le_rfl hxV).1).symm
+    congr($(IsAffineOpen.comap_primeIdealOf_appLE U hUa (i ⁻¹ᵁ U) hV le_rfl hxV).asIdeal).symm
   have hT : Submonoid.map g p.asIdeal.primeCompl = q.asIdeal.primeCompl := by
     simpa only [hcomap] using Ideal.map_primeCompl_comap_of_surjective g hgsurj q.asIdeal
   set loc := Localization.localRingHom p.asIdeal q.asIdeal g hcomap with hloc
@@ -503,9 +503,9 @@ public theorem hasTorAmplitude_restrictModules_iff_forall_stalk (W : RingedSpace
     have hbij : Function.Bijective (RingedSpace.restrictModulesStalkRingIso W U hy).hom.hom :=
       (ConcreteCategory.isIso_iff_bijective
         (RingedSpace.restrictModulesStalkRingIso W U hy).hom).mp inferInstance
-    have eobj := ((Functor.mapDerivedCategoryCompIso
+    have eobj := ((Functor.mapDerivedCategoryCompIsoOfCompIso
         (RingedSpace.restrictModulesStalkNatIso W U hy) ≪≫
-      (Functor.mapDerivedCategoryCompIso (Iso.refl
+      (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl
         (AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafOfRings.{u} W) y ⋙
           ModuleCat.restrictScalars.{u}
             (RingedSpace.restrictModulesStalkRingIso W U hy).hom.hom))).symm).app G)
@@ -513,7 +513,8 @@ public theorem hasTorAmplitude_restrictModules_iff_forall_stalk (W : RingedSpace
       (hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff' (RingEquiv.ofBijective _ hbij) _ a b)
   exact (Stacks.SheafOfModules.DerivedTensorStalk.hasTorAmplitudeCanonical_forall_stalk_iff
       (W.restrict U.isOpenEmbedding).sheaf _ a b).trans
-    ⟨fun h y hy => (per y hy).1 (h ⟨y, hy⟩), fun h z => (per z.1 z.2).2 (h z.1 z.2)⟩
+    ⟨fun h y hy => (per y hy).1 (h ⟨y, hy⟩),
+        fun h z => (per z.val z.property).2 (h z.val z.property)⟩
 
 /-! ### The pseudo-coherence conjunct of Stacks 0DJY -/
 

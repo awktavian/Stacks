@@ -60,7 +60,7 @@ theorem IsLocalization.AtPrime.surjective_algebraMap_of_field {R : Type*} [Field
     [IsLocalization.AtPrime S p] : Function.Surjective (algebraMap R S) := by
   intro y
   obtain ⟨⟨a, b⟩, hb⟩ := IsLocalization.surj p.primeCompl y
-  have hb0 : (b : R) ≠ 0 := fun h => b.2 (h ▸ p.zero_mem)
+  have hb0 : (b : R) ≠ 0 := fun h => b.property (h ▸ p.zero_mem)
   refine ⟨a * (b : R)⁻¹, ?_⟩
   have h1 : algebraMap R S (a * (b : R)⁻¹) * algebraMap R S (b : R) =
       y * algebraMap R S (b : R) := by
@@ -124,7 +124,7 @@ theorem exists_sub_baseGerm_mem_maximalIdeal [LocallyOfFiniteType f] {x : X}
   obtain ⟨c, hc⟩ := surjective_residue_baseGerm f hx (X.residue x a)
   refine ⟨c, ?_⟩
   rw [← IsLocalRing.residue_eq_zero_iff]
-  show X.residue x (a - baseGerm f x c) = 0
+  change X.residue x (a - baseGerm f x c) = 0
   rw [map_sub]
   exact sub_eq_zero_of_eq hc.symm
 

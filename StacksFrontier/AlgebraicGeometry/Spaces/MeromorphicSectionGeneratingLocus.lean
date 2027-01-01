@@ -91,6 +91,10 @@ being a section of the module itself rather than a meromorphic one.
 * [Stacks Project, Tag 0AD4](https://stacks.math.columbia.edu/tag/0AD4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.regularSectionsLocalizationAlgebra
+attribute [local instance] AlgebraicGeometry.Space.regularSectionsLocalizationIsLocalization
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TensorProduct
@@ -219,7 +223,7 @@ theorem exists_chart_isUnit_eq_algebraMap_of_isUnit
     exact map_mul _ _ _
   have hdunit : IsUnit (((toMeromorphicFunctionSheaf B S hS X hX).hom.app (op W₁)).hom
       (d : (structurePresheaf B S hS X).obj (op W₁))) :=
-    isUnit_toMeromorphicFunctionSheaf B S hS X hX W₁ _ d.2
+    isUnit_toMeromorphicFunctionSheaf B S hS X hX W₁ _ d.property
   have hbunit : IsUnit (((toMeromorphicFunctionSheaf B S hS X hX).hom.app (op W₁)).hom b) := by
     rw [hkey]
     exact (hc.map ((meromorphicFunctionSheaf B S hS X hX).obj.map k₁.op).hom).mul hdunit
@@ -244,7 +248,7 @@ theorem exists_chart_isUnit_eq_algebraMap_of_isUnit
     (b : (structureSheaf B S hS X hX).obj.obj (op W₁)) *
       (d : (structurePresheaf B S hS X).obj (op W₁)) with hg
   have hgreg : IsRegularSection B S hS X W₁ g :=
-    isRegularSection_mul B S hS X W₁ b _ hbreg d.2
+    isRegularSection_mul B S hS X W₁ b _ hbreg d.property
   obtain ⟨pt, hpt⟩ := nonempty_basicOpen_of_ne_zero (chartScheme W₁)
     (ne_zero_of_isRegularSection B S hS X W₁ g hgreg x₁)
   set O : (chartScheme W₁).Opens := (chartScheme W₁).basicOpen g with hO
@@ -292,7 +296,7 @@ theorem exists_chart_isUnit_eq_algebraMap_of_isUnit
         (op (openChart B S hS X W₁ O)) ↦
       w * (↑hdu.unit⁻¹ : (structureSheaf B S hS X hX).obj.obj
         (op (openChart B S hS X W₁ O)))) hdu.unit_spec.symm).trans hdu.unit.mul_inv
-  show ((Stacks.SheafOfModules.Tensor.ringSheaf
+  change ((Stacks.SheafOfModules.Tensor.ringSheaf
       (meromorphicRingedSite B S hS X hX).O).obj.map (k' ≫ k₁).op).hom c =
       ((toMeromorphicFunctionSheaf B S hS X hX).hom.app
           (op (openChart B S hS X W₁ O))).hom
@@ -375,7 +379,7 @@ theorem exists_generatesOnChart_of_isRegularMeromorphicSection
     exists_chart_isUnit_eq_algebraMap_of_isUnit B S hS hX hred W c hcunit xW
   refine ⟨W', hW'ne, fun Z j ↦ chartRestrict (hF := hX) j y • e Z (j ≫ k), ?_, ?_, ?_⟩
   · intro Z Z' j g
-    show (L.val.map g.op).hom (chartRestrict (hF := hX) j y • e Z (j ≫ k)) =
+    change (L.val.map g.op).hom (chartRestrict (hF := hX) j y • e Z (j ≫ k)) =
       chartRestrict (hF := hX) (g ≫ j) y • e Z' ((g ≫ j) ≫ k)
     refine Eq.trans
       (L.val.map_smul g.op (chartRestrict (hF := hX) j y) (e Z (j ≫ k))) ?_
@@ -383,13 +387,13 @@ theorem exists_generatesOnChart_of_isRegularMeromorphicSection
     exact congrArg (fun v : chartRing B S hS X hX Z' ↦ v • e Z' (g ≫ j ≫ k))
       (DFunLike.congr_fun (chartRestrict_comp (hF := hX) j g) y).symm
   · intro Z j
-    show Function.Bijective fun r : chartRing B S hS X hX Z ↦
+    change Function.Bijective fun r : chartRing B S hS X hX Z ↦
       r • (chartRestrict (hF := hX) j y • e Z (j ≫ k))
     have huZ : IsUnit (chartRestrict (hF := hX) j y) := hyu.map (chartRestrict (hF := hX) j)
     have hmul : Function.Bijective
         fun r : chartRing B S hS X hX Z ↦ r * chartRestrict (hF := hX) j y := by
       refine ⟨huZ.mul_left_injective, fun w ↦ ⟨w * ↑huZ.unit⁻¹, ?_⟩⟩
-      show w * ↑huZ.unit⁻¹ * chartRestrict (hF := hX) j y = w
+      change w * ↑huZ.unit⁻¹ * chartRestrict (hF := hX) j y = w
       have hinv : (↑huZ.unit⁻¹ : chartRing B S hS X hX Z) *
           chartRestrict (hF := hX) j y = 1 :=
         (congrArg (fun v : chartRing B S hS X hX Z ↦
@@ -403,7 +407,7 @@ theorem exists_generatesOnChart_of_isRegularMeromorphicSection
       funext fun r ↦ smul_smul r (chartRestrict (hF := hX) j y) (e Z (j ≫ k))
     rw [heq]
     exact (hebij Z (j ≫ k)).comp hmul
-  · show s.eval (op W') = toMeromorphicSectionSheaf B S hS X hX L W'
+  · change s.eval (op W') = toMeromorphicSectionSheaf B S hS X hX L W'
       ((1 : (Stacks.SheafOfModules.Tensor.ringSheaf
           (meromorphicRingedSite B S hS X hX).O).obj.obj (op W')) ⊗ₜ[
         chartRing B S hS X hX W'] (chartRestrict (hF := hX) (𝟙 W') y • e W' (𝟙 W' ≫ k)) :

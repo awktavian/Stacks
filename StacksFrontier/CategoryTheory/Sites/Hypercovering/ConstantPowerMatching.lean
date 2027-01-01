@@ -248,7 +248,7 @@ private noncomputable def recoverProperCoordinates {k m : ℕ} {A : Type*}
     (f : Fin (m + 3) → (⦋k⦌ ⟶ ⦋m + 1⦌) → A)
     (_hf : FaceCoordinateMatching f) : ProperSimplexCoordinate k m → A :=
   fun α =>
-    let p := face_factor α.1 α.2
+    let p := face_factor α.val α.property
     f p.1 p.2
 
 private lemma recover_restrictProperCoordinates {k m : ℕ} {A : Type*}
@@ -256,7 +256,7 @@ private lemma recover_restrictProperCoordinates {k m : ℕ} {A : Type*}
     recoverProperCoordinates (restrictProperCoordinates g)
       (restrictProperCoordinates_matching g) = g := by
   funext α
-  exact congrArg g (Subtype.ext (face_factor_spec α.1 α.2).symm)
+  exact congrArg g (Subtype.ext (face_factor_spec α.val α.property).symm)
 
 private lemma restrict_recoverProperCoordinates {k m : ℕ} {A : Type*}
     (f : Fin (m + 3) → (⦋k⦌ ⟶ ⦋m + 1⦌) → A)
@@ -388,14 +388,14 @@ private lemma properFaceProjection_isUniversal {D : Type u} [Category.{v} D]
     apply Limits.Pi.hom_ext
     intro α
     dsimp [g, recoverProperCoordinates]
-    let p := face_factor α.1 α.2
+    let p := face_factor α.val α.property
     have hcoord := congrArg (fun q => q ≫ Limits.Pi.π
       (fun _ : (simplexPowerIndex k).obj ⦋m + 1⦌ =>
         T) (coord p.2)) (hh p.1)
     simp only [Category.assoc, properFaceProjection, Limits.Pi.map'_comp_π,
       Category.comp_id] at hcoord
     have hp : properFaceIndex (k := k) (m := m) p.1 (coord p.2) = α :=
-      Subtype.ext (face_factor_spec α.1 α.2).symm
+      Subtype.ext (face_factor_spec α.val α.property).symm
     calc
       h ≫ Limits.Pi.π (fun _ : ProperSimplexCoordinate k m => T) α =
           h ≫ Limits.Pi.π (fun _ : ProperSimplexCoordinate k m => T)
@@ -650,8 +650,8 @@ public theorem power_cosk_unit_isProjection
     let S : Finset A := Finset.univ.filter fun a =>
       ¬ Function.Surjective a.down.toOrderHom
     let indexEquiv : ↥S ≃ ProperSimplexCoordinate k m :=
-      { toFun := fun a => ⟨a.1.down, (Finset.mem_filter.mp a.2).2⟩
-        invFun := fun a => ⟨coord a.1, Finset.mem_filter.mpr ⟨Finset.mem_univ _, a.2⟩⟩
+      { toFun := fun a => ⟨a.val.down, (Finset.mem_filter.mp a.property).2⟩
+        invFun := fun a => ⟨coord a.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, a.property⟩⟩
         left_inv _ := Subtype.ext rfl
         right_inv _ := Subtype.ext rfl }
     let productIso (T : D) :
@@ -669,12 +669,12 @@ public theorem power_cosk_unit_isProjection
     let e (T : D) :
         (((SimplicialObject.cosk (m + 1)).obj (X T)).obj (op ⦋m + 2⦌)) ≅
           ∏ᶜ fun _ : ↥S => T := ciso T ≪≫ (productIso T).symm
-    have ha (a : ↥S) : ¬ Function.Surjective a.1.down.toOrderHom :=
-      (Finset.mem_filter.mp a.2).2
+    have ha (a : ↥S) : ¬ Function.Surjective a.val.down.toOrderHom :=
+      (Finset.mem_filter.mp a.property).2
     have hpidx (a : ↥S) : properFaceIndex.{w} (k := k) (m := m)
-        (face_factor a.1.down (ha a)).1 (coord (face_factor a.1.down (ha a)).2) =
+        (face_factor a.val.down (ha a)).1 (coord (face_factor a.val.down (ha a)).2) =
           indexEquiv a :=
-      Subtype.ext (face_factor_spec a.1.down (ha a)).symm
+      Subtype.ext (face_factor_spec a.val.down (ha a)).symm
     have hci (U : D) (a : ↥S) (i : Fin (m + 3)) (β : ⦋k⦌ ⟶ ⦋m + 1⦌)
         (h : properFaceIndex.{w} (k := k) (m := m) i (coord β) = indexEquiv a) :
         (ciso U).hom ≫ Limits.Pi.π (fun _ : ProperSimplexCoordinate k m => U) (indexEquiv a) =
@@ -697,7 +697,7 @@ public theorem power_cosk_unit_isProjection
     · intro T
       apply Limits.Pi.hom_ext
       intro a
-      let p := face_factor (a.1.down) (ha a)
+      let p := face_factor (a.val.down) (ha a)
       have htriangle := L.ranCounit_app_app_ranAdjunction_unit_app_app (X T)
         (op (⟨⦋m + 1⦌, le_rfl⟩ : SimplexCategory.Truncated (m + 1)))
       have htriangle' :
@@ -777,11 +777,11 @@ public theorem power_cosk_unit_isProjection
             simpa [X, constantSimplexPower] using
               (constantSimplexPower_face_π (D := D) k (m + 1) T p.1 (coord p.2))
           _ = Limits.Pi.π (fun _ : (simplexPowerIndex k).obj ⦋m + 2⦌ => T)
-              (coord a.1.down) := by
+              (coord a.val.down) := by
             congr 1
             apply ULift.ext
-            change p.2 ≫ SimplexCategory.δ p.1 = a.1.down
-            exact (face_factor_spec a.1.down (ha a)).symm
+            change p.2 ≫ SimplexCategory.δ p.1 = a.val.down
+            exact (face_factor_spec a.val.down (ha a)).symm
           _ = (eqToHom (SimplicialObject.power_obj
                 ((SimplicialObject.const D).obj T) (simplexPowerIndex k)
                 (op ⦋m + 2⦌)) ≫
@@ -799,7 +799,7 @@ public theorem power_cosk_unit_isProjection
         (SimplicialObject.truncation (m + 1)).map g
       apply Limits.Pi.hom_ext
       intro a
-      let p := face_factor (a.1.down) (ha a)
+      let p := face_factor (a.val.down) (ha a)
       have hΦ : φ.app (properFaceObj p.1).right ≫
             Limits.Pi.π (fun _ : (simplexPowerIndex k).obj ⦋m + 1⦌ => T') (coord p.2) =
           Limits.Pi.π (fun _ : (simplexPowerIndex k).obj ⦋m + 1⦌ => T) (coord p.2) ≫ f := by

@@ -65,7 +65,7 @@ theorem symbol_ne_zero_of_span_eq_top (hM : IsFiniteLength R M)
 /-- An admissible sequence that spans has nonzero symbol. -/
 theorem symbol_ne_zero_of_span_top (hM : IsFiniteLength R M)
     (e : AdmissibleSequence R M)
-    (he : Submodule.span R (Set.range e.1) = ⊤) : symbol e ≠ 0 :=
+    (he : Submodule.span R (Set.range e.val) = ⊤) : symbol e ≠ 0 :=
   symbol_ne_zero_of_span_eq_top hM e (span_symbol_eq_top hM e he)
 
 /-- A finite-length module has an admissible sequence with nonzero symbol. -/
@@ -88,7 +88,7 @@ theorem exists_nonzero_symbol (hM : IsFiniteLength R M) :
 /-- A finite-length module has an admissible sequence that spans and has nonzero symbol. -/
 theorem exists_spanning_symbol (hM : IsFiniteLength R M) :
     ∃ e : AdmissibleSequence R M,
-      symbol e ≠ 0 ∧ Submodule.span R (Set.range e.1) = ⊤ := by
+      symbol e ≠ 0 ∧ Submodule.span R (Set.range e.val) = ⊤ := by
   obtain ⟨e, he⟩ := exists_nonzero_symbol hM
   exact ⟨e, he, span_eq_top_of_symbol_ne_zero hM e he⟩
 

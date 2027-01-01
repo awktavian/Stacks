@@ -255,7 +255,7 @@ theorem module_finitePresentation_sections_of_isCartesian_of_isFinitePresentatio
       exact LinearMap.mem_ker.mp (hg ▸ Submodule.subset_span ⟨p, rfl⟩ :
         g p ∈ LinearMap.ker (bW i))
     choose cnt co el hel using fun p => Submodule.mem_span_set'.mp (hgp p)
-    choose xx hxxmem hxxeq using fun (p : Fin mi) (q : Fin (cnt p)) => (el p q).2
+    choose xx hxxmem hxxeq using fun (p : Fin mi) (q : Fin (cnt p)) => (el p q).property
     refine ⟨Σ p : Fin mi, Fin (cnt p), inferInstance, fun w => xx w.1 w.2,
       fun w => hxxmem _ _, ?_⟩
     rw [← hg]

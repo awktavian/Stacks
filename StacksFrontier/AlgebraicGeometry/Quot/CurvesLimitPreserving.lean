@@ -131,8 +131,8 @@ theorem descentImage_curvesToCartesianProperFlat
       (curvesToCartesianProperFlatOver B hZ) := by
   intro i x zi ε hε
   obtain ⟨k, s, Zk, d, hd, hdim⟩ :=
-    hdesc I D c hc i zi.1 ((curvesToCartesianProperFlat B hZ).obj x.1) ε hε
-      x.1.relativeDimensionLE
+    hdesc I D c hc i zi.val ((curvesToCartesianProperFlat B hZ).obj x.val) ε hε
+      x.val.relativeDimensionLE
   refine ⟨k, s, ⟨{ base := Zk.obj.obj.right
                    total := Zk.obj.obj.left
                    toBase := ObjectProperty.homMk Zk.obj.obj.hom

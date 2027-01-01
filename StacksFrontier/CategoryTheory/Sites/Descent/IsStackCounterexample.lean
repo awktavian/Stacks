@@ -163,7 +163,7 @@ lemma closedUnderStronglyCartesianUpToIso :
 lemma locallyClosedUpToIso (J : GrothendieckTopology Pt) :
     Functor.LocallyClosedUpToIso proj tagFalse J := by
   intro _ _ _ _ _ x _
-  exact ⟨⟨false⟩, rfl, ⟨obIso x.1 ⟨false⟩⟩⟩
+  exact ⟨⟨false⟩, rfl, ⟨obIso x.val ⟨false⟩⟩⟩
 
 /-! ### `proj` is a stack for the trivial topology -/
 
@@ -192,24 +192,24 @@ lemma bool_cancel_of_eq (a b f : Bool) (h : a = xor f b) : xor a b = f := by rev
 
 /-- The tag of a chosen pullback of `a` along `f` differs from the tag of `a` by `f`. -/
 private lemma tag_pullbackFiber {R S : Pt} (a : proj.Fiber S) (f : R ⟶ S) :
-    xor (Functor.pullbackFiber proj a f).1.tag a.1.tag = f :=
-  tag_eq_of_isCartesian f (Functor.IsPreFibered.pullbackMap a.2 f)
-    (Functor.IsPreFibered.pullbackMap.IsCartesian a.2 f)
+    xor (Functor.pullbackFiber proj a f).val.tag a.val.tag = f :=
+  tag_eq_of_isCartesian f (Functor.IsPreFibered.pullbackMap a.property f)
+    (Functor.IsPreFibered.pullbackMap.IsCartesian a.property f)
 
 /-- The tag of the object a descent datum attaches to an arrow `f` is determined by the tag of the
 object it attaches to the identity: the chosen pullbacks of the two along `f` and the identity are
 glued by a vertical isomorphism, and a vertical morphism of `Ob` forces the tags to agree. -/
 lemma tag_obj_eq {R : Sieve Pt.pt} (D : Functor.SieveDescentDatum proj R)
     (hid : R.arrows (𝟙 Pt.pt)) {V : Pt} (f : V ⟶ Pt.pt) (hf : R.arrows f) :
-    (D.obj f hf).1.tag = xor f (D.obj (𝟙 Pt.pt) hid).1.tag := by
+    (D.obj f hf).val.tag = xor f (D.obj (𝟙 Pt.pt) hid).val.tag := by
   obtain ⟨⟩ := V
   have heq : 𝟙 Pt.pt ≫ f = f ≫ 𝟙 Pt.pt := by rw [Category.id_comp, Category.comp_id]
   refine bool_glue _ _ f
-    (Functor.pullbackFiber proj (D.obj f hf) (𝟙 Pt.pt)).1.tag
-    (Functor.pullbackFiber proj (D.obj (𝟙 Pt.pt) hid) f).1.tag ?_ ?_ ?_
+    (Functor.pullbackFiber proj (D.obj f hf) (𝟙 Pt.pt)).val.tag
+    (Functor.pullbackFiber proj (D.obj (𝟙 Pt.pt) hid) f).val.tag ?_ ?_ ?_
   · exact tag_pullbackFiber (D.obj f hf) (𝟙 Pt.pt)
   · exact tag_pullbackFiber (D.obj (𝟙 Pt.pt) hid) f
-  · exact (isHomLift_iff _ _).1 (D.iso hf hid (𝟙 Pt.pt) f heq).hom.2
+  · exact (isHomLift_iff _ _).1 (D.iso hf hid (𝟙 Pt.pt) f heq).hom.property
 
 /-- Condition (3) of Stacks 026F: every descent datum relative to a covering sieve of the trivial
 topology — that is, relative to the maximal sieve — is effective, the object it descends to
@@ -223,9 +223,9 @@ lemma hasEffectiveDescent_trivial :
   have hid : (⊤ : Sieve Pt.pt).arrows (𝟙 Pt.pt) := trivial
   refine ⟨D.obj (𝟙 Pt.pt) hid, fun _ _ _ => ⟨⟩, fun V f hf => ?_, fun V W Z f hf g hg ε ε' heq =>
     rfl⟩
-  have : proj.IsStronglyCartesian f (⟨⟩ : (D.obj f hf).1 ⟶ (D.obj (𝟙 Pt.pt) hid).1) :=
+  have : proj.IsStronglyCartesian f (⟨⟩ : (D.obj f hf).val ⟶ (D.obj (𝟙 Pt.pt) hid).val) :=
     isStronglyCartesian_of_tag f ⟨⟩ (bool_cancel_of_eq _ _ _ (tag_obj_eq D hid f hf))
-  exact inferInstanceAs (proj.IsCartesian f (⟨⟩ : (D.obj f hf).1 ⟶ (D.obj (𝟙 Pt.pt) hid).1))
+  exact inferInstanceAs (proj.IsCartesian f (⟨⟩ : (D.obj f hf).val ⟶ (D.obj (𝟙 Pt.pt) hid).val))
 
 /-- `proj` is a stack for the trivial topology. -/
 theorem isStack : Functor.IsStack proj (GrothendieckTopology.trivial Pt) where
@@ -247,8 +247,8 @@ lemma not_isPreFibered_restrict : ¬ (Functor.restrict proj tagFalse).IsPreFiber
     hφ.toIsHomLift
   have h2 : proj.IsHomLift (R := Pt.pt) (S := Pt.pt) true (tagFalse.ι.map φ) :=
     (Functor.isHomLift_restrict_iff proj tagFalse (V := Pt.pt) (U := Pt.pt) true φ).1 h1
-  have h3 : xor b.1.tag (⟨false⟩ : Ob).tag = true := (isHomLift_iff _ _).1 h2
-  rw [show b.1.tag = false from b.2] at h3
+  have h3 : xor b.obj.tag (⟨false⟩ : Ob).tag = true := (isHomLift_iff _ _).1 h2
+  rw [show b.obj.tag = false from b.property] at h3
   exact absurd h3 (by decide)
 
 /-- The restriction of `proj` to `tagFalse` is not a stack: a stack is in particular a fibred

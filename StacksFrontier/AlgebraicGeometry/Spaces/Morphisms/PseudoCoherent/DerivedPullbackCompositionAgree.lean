@@ -47,6 +47,9 @@ pullbacks.
 * [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_smallEtaleRingedToposHomComp
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

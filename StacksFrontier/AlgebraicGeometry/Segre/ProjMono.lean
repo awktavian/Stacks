@@ -89,7 +89,7 @@ theorem surjective_awayMap_algebraMap {R : Type u} [CommRing R] (f : A →+* R)
     rw [show (⟨f (t ^ n), _⟩ : Submonoid.powers (1 : R)) = 1 from hsub, IsLocalization.mk'_one]
   intro y
   obtain ⟨⟨g, m⟩, hgm⟩ := IsLocalization.surj (Submonoid.powers (1 : R)) y
-  obtain ⟨k, hk⟩ := m.2
+  obtain ⟨k, hk⟩ := m.property
   have hm1 : (m : R) = 1 := by simp [← hk]
   have hy : y = algebraMap R (Localization.Away (1 : R)) g := by simpa [hm1] using hgm
   obtain ⟨a, rfl⟩ := hf g

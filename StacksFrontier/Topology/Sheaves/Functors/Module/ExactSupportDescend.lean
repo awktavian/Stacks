@@ -190,8 +190,8 @@ lemma eq_of_locally_eq_of_mem (V : Opens S.X) (t t' : F.val.obj (op V))
       F.val.map (homOfLE hle).op t = F.val.map (homOfLE hle).op t') : t = t' := by
   choose! V' hle hx heq using h
   exact TopCat.Sheaf.eq_of_locally_eq' (⟨F.val.presheaf, F.isSheaf⟩ : TopCat.Sheaf _ _)
-    (fun x : {x : S.X.carrier // x ∈ V} => V' x.1) V (fun x => homOfLE (hle x.1 x.2))
-    (fun x hx' => Opens.mem_iSup.2 ⟨⟨x, hx'⟩, hx x hx'⟩) t t' fun x => heq x.1 x.2
+    (fun x : {x : S.X.carrier // x ∈ V} => V' x.val) V (fun x => homOfLE (hle x.val x.property))
+    (fun x hx' => Opens.mem_iSup.2 ⟨⟨x, hx'⟩, hx x hx'⟩) t t' fun x => heq x.val x.property
 
 /-- Unique gluing in a sheaf of modules, in terms of sections over open subsets and the
 restriction maps `PresheafOfModules.map`. -/

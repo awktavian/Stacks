@@ -66,19 +66,19 @@ theorem relativeSpectrumMapOfAlgebraHom_eq :
     ((relativeSpectrumMapOfAlgebraHom_homEquiv s B hB ψ).trans ?_)
   refine (pullback_universalRelativeSpecPair_eq _ _
     (Over.w (relativeSpecMapOfAlgebraHom s.algebra B ψ)) fun U h => ?_).symm
-  have key := pushforwardAlgebraMap_app (relativeSpecMapOfAlgebraHom s.algebra B ψ) U.1 h
+  have key := pushforwardAlgebraMap_app (relativeSpecMapOfAlgebraHom s.algebra B ψ) U.val h
   rw [pushforwardAlgebraMap_relativeSpecMapOfAlgebraHom] at key
-  have hA : (universalAlgebraMap s).right.app (op U.1) ≫
-      (pushforwardAlgebraIso s.algebra).hom.right.hom.app (op U.1) = 𝟙 _ :=
-    congrArg (fun f : s.algebra ⟶ s.algebra => f.right.hom.app (op U.1))
+  have hA : (universalAlgebraMap s).right.app (op U.val) ≫
+      (pushforwardAlgebraIso s.algebra).hom.right.hom.app (op U.val) = 𝟙 _ :=
+    congrArg (fun f : s.algebra ⟶ s.algebra => f.right.hom.app (op U.val))
       (pushforwardAlgebraIso s.algebra).inv_hom_id
-  refine (congrArg ((universalAlgebraMap s).right.app (op U.1) ≫ ·) key.symm).trans ?_
-  change (universalAlgebraMap s).right.app (op U.1) ≫
-      (pushforwardAlgebraIso s.algebra).hom.right.hom.app (op U.1) ≫
-        ψ.right.hom.app (op U.1) ≫ (pushforwardAlgebraIso B).inv.right.hom.app (op U.1) = _
+  refine (congrArg ((universalAlgebraMap s).right.app (op U.val) ≫ ·) key.symm).trans ?_
+  change (universalAlgebraMap s).right.app (op U.val) ≫
+      (pushforwardAlgebraIso s.algebra).hom.right.hom.app (op U.val) ≫
+        ψ.right.hom.app (op U.val) ≫ (pushforwardAlgebraIso B).inv.right.hom.app (op U.val) = _
   exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ ψ.right.hom.app (op U.1) ≫
-      (pushforwardAlgebraIso B).inv.right.hom.app (op U.1)) hA).trans (Category.id_comp _))
+    ((congrArg (· ≫ ψ.right.hom.app (op U.val) ≫
+      (pushforwardAlgebraIso B).inv.right.hom.app (op U.val)) hA).trans (Category.id_comp _))
 
 end Stacks.RelativeSpec
 

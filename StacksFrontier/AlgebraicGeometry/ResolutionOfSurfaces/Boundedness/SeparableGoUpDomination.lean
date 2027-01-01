@@ -108,14 +108,14 @@ theorem isFinite_fromNormalization_of_isNagataRing [IsNagataRing A] [LocallyOfFi
     (fun U _ => have : Finite U := Subtype.finite
       TopologicalSpace.NoetherianSpace.finite_irreducibleComponents) fun x => ?_
   let φ := liftToFibreProduct B A hg
-  let := (φ.residueFieldMap x.1).hom.toAlgebra
-  have hsurj : Function.Surjective (φ.residueFieldMap x.1).hom := by
-    have h := surjective_residueFieldMap_of_surjectiveOnStalks (genericPointToBase A) x.1
+  let := (φ.residueFieldMap x.val).hom.toAlgebra
+  have hsurj : Function.Surjective (φ.residueFieldMap x.val).hom := by
+    have h := surjective_residueFieldMap_of_surjectiveOnStalks (genericPointToBase A) x.val
     rw [Scheme.Hom.residueFieldMap_congr (liftToFibreProduct_snd hg).symm,
       Scheme.residueFieldMap_comp] at h
     exact fun z => ⟨_, (h z).choose_spec⟩
-  have : Algebra.EssFiniteType (pullback g (baseMap B A) |>.residueField (φ x.1))
-      ((Spec (fieldK A)).residueField x.1) := by
+  have : Algebra.EssFiniteType (pullback g (baseMap B A) |>.residueField (φ x.val))
+      ((Spec (fieldK A)).residueField x.val) := by
     rw [← RingHom.essFiniteType_algebraMap, RingHom.algebraMap_toAlgebra]
     exact (RingHom.FiniteType.of_surjective _ hsurj).essFiniteType
   exact IntermediateField.fg_top _ _

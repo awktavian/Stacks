@@ -143,9 +143,9 @@ public theorem nonempty_transfer (c : NodalChartAt f x n) {Y X' : Scheme.{u}} (�
     pt_mem := ?_
     pt_origin := ?_ }⟩
   · rw [Category.assoc, ← h, ← pullback.condition_assoc, c.comm, Category.assoc]
-  · show φ.base ((pullback.snd c.toX ψ).base p) = φ.base y
+  · change φ.base ((pullback.snd c.toX ψ).base p) = φ.base y
     rw [hp₂]
-  · show (c.toModel.base ((pullback.fst c.toX ψ).base p)).asIdeal = _
+  · change (c.toModel.base ((pullback.fst c.toX ψ).base p)).asIdeal = _
     rw [hp₁]
     exact c.pt_origin
 
@@ -166,10 +166,10 @@ public theorem exists_preimage_eq_singleton (c : NodalChartAt f x n) :
   have hpt₂ : c.pt ∈ O₂ := (hO₂s.symm ▸ Set.mem_singleton c.pt : c.pt ∈ O₂ ∩ _).1
   have key {Z : Type u} {g : c.U → Z} {a : Z} {O W : Set c.U} (hO : O ∩ g ⁻¹' {a} = {c.pt})
       (hW : W ⊆ O) (hpt : c.pt ∈ W) (ha : g c.pt = a) :
-      (fun z : W ↦ g z.1) ⁻¹' {a} = {⟨c.pt, hpt⟩} := by
+      (fun z : W ↦ g z.val) ⁻¹' {a} = {⟨c.pt, hpt⟩} := by
     ext z
     refine ⟨fun hz ↦ Subtype.ext ?_, fun hz ↦ ?_⟩
-    · have : z.1 ∈ O ∩ g ⁻¹' {a} := ⟨hW z.2, hz⟩
+    · have : z.val ∈ O ∩ g ⁻¹' {a} := ⟨hW z.property, hz⟩
       rwa [hO] at this
     · rw [Set.mem_singleton_iff] at hz
       subst hz
@@ -231,7 +231,7 @@ private theorem isIso_blowUpToBase_restrict_complOpen :
 points. -/
 private theorem complOpen_ι_base_morphismRestrict {Y : Scheme.{u}} (b : Y ⟶ X)
     (q : (b ⁻¹ᵁ complOpen hx).toScheme) :
-    (complOpen hx).ι.base ((b ∣_ complOpen hx).base q) = b.base q.1 := by
+    (complOpen hx).ι.base ((b ∣_ complOpen hx).base q) = b.base q.val := by
   rw [← Scheme.Hom.comp_apply, morphismRestrict_ι]
   rfl
 
@@ -259,7 +259,7 @@ public theorem exists_blowUpToBase_eq_of_ne {t : X} (ht : t ≠ x) :
   set b := blowUpToBase (vanishingIdeal (⟨{x}, hx⟩ : Closeds X))
   have := isIso_blowUpToBase_restrict_complOpen hx
   obtain ⟨z, hz⟩ := (b ∣_ complOpen hx).surjective (⟨t, ht⟩ : (complOpen hx).toScheme)
-  refine ⟨z.1, ?_⟩
+  refine ⟨z.val, ?_⟩
   rw [← complOpen_ι_base_morphismRestrict hx b z, hz]
   rfl
 
@@ -343,7 +343,7 @@ public theorem blowUp_nodalChartAt (hf : IsAtWorstNodalOfRelativeDimensionOne f)
         rfl]
     congr 1
     ext1
-    show c.toX.base ⁻¹' {x} = c.toModel.base ⁻¹' {nodalModelOriginPoint hmax h1}
+    change c.toX.base ⁻¹' {x} = c.toModel.base ⁻¹' {nodalModelOriginPoint hmax h1}
     rw [hcX, ← hwo, hcM]
   set I := M.comap c.toX with hI
   obtain ⟨h₁, sq₁⟩ := exists_isPullback_blowUpToBase_comap c.toX M
@@ -396,7 +396,7 @@ public theorem blowUp_nodalChartAt (hf : IsAtWorstNodalOfRelativeDimensionOne f)
         · exact he₁
     refine (isAtWorstNodalOfRelativeDimensionOne_iff_of_etaleCovering _ g hcov).mpr fun i ↦ ?_
     rcases i with ⟨_ | _⟩
-    · show IsAtWorstNodalOfRelativeDimensionOne ((b ⁻¹ᵁ complOpen hx).ι ≫ b ≫ f)
+    · change IsAtWorstNodalOfRelativeDimensionOne ((b ⁻¹ᵁ complOpen hx).ι ≫ b ≫ f)
       rw [← morphismRestrict_ι_assoc]
       exact isAtWorstNodalOfRelativeDimensionOne_comp_etale _ _
         (isAtWorstNodalOfRelativeDimensionOne_comp_etale f (complOpen hx).ι hf)
@@ -426,7 +426,7 @@ public theorem blowUp_nodalChartAt (hf : IsAtWorstNodalOfRelativeDimensionOne f)
       pt_mem := ?_
       pt_origin := ?_ }⟩
     · rw [Category.assoc, ← hτ, pullback.condition_assoc, reassoc_of% hjcw]
-    · show h₁.base ((pullback.fst τ jc).base p) = y
+    · change h₁.base ((pullback.fst τ jc).base p) = y
       rw [hp₁, hy']
     · rw [hp₂, hz₂]
 

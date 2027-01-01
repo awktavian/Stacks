@@ -47,6 +47,9 @@ through by Stacks 04CE is not the inclusion of a bundled closed subspace.
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8), the structure map.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -83,7 +86,7 @@ noncomputable def kernelIdealStructureProjection (f : X ⟶ Y) :
 /-- The projection acts on sections as the structure map of `f`. -/
 @[simp]
 theorem kernelIdealStructureProjection_val_app_apply (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ) (a : (structureRingSheaf B S hS Y).obj.obj U) :
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (a : (structureRingSheaf B S hS Y).obj.obj U) :
     (kernelIdealStructureProjection B S hS f).val.app U a =
       (structureSharp B S hS f).hom.app U a :=
   rfl
@@ -102,7 +105,7 @@ theorem ker_kernelIdealStructureProjection (f : X ⟶ Y) :
 /-- The sequence `𝓘_f ⟶ 𝒪_Y ⟶ f_*𝒪_X`, with the kernel ideal sheaf of `f` in the left-hand
 spot.  It is a complex because the ideal is the kernel of the projection. -/
 noncomputable def kernelIdealShortComplex (f : X ⟶ Y) :
-    ShortComplex (Modules.{u, u} B S hS Y.1 Y.2) :=
+    ShortComplex (Modules.{u, u} B S hS Y.obj Y.property) :=
   ShortComplex.mk (kernelIdealSheaf B S hS f).ι (kernelIdealStructureProjection B S hS f)
     (SheafOfModules.Submodule.ker_ι_comp (kernelIdealStructureProjection B S hS f))
 
@@ -133,7 +136,7 @@ structure map for its map on sections. -/
 theorem epi_kernelIdealStructureProjection (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom) :
     Epi (kernelIdealStructureProjection B S hS f) := by
-  have h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.1)
+  have h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.obj)
       (structureSharp B S hS f).hom :=
     isLocallySurjective_structureSharp B S hS f hf
   rw [Presheaf.isLocallySurjective_iff_whisker_forget] at h

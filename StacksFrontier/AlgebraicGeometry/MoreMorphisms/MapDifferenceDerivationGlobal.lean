@@ -326,37 +326,37 @@ theorem existsUnique_descendAlongIdeal (hj : AlgebraicGeometry.IsClosedImmersion
     exact sub_eq_zero.mp h0
   -- Over an affine open of `V` a lift of `s` exists; choose one.
   have hlift : ∀ W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W},
-      ∃ x : Γ(Y', W.1), (j.app W.1).hom x = resOpen (j.preimage_mono W.2.1) s :=
-    fun W => Scheme.Hom.app_surjective j W.1 W.2.2 _
+      ∃ x : Γ(Y', W.val), (j.app W.val).hom x = resOpen (j.preimage_mono W.property.1) s :=
+    fun W => Scheme.Hom.app_surjective j W.val W.property.2 _
   choose lift hlift using hlift
   -- The values on the chosen lifts are compatible, so they glue.
   have hcompat : TopCat.Presheaf.IsCompatible X'.presheaf
-      (fun W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W} => a' ⁻¹ᵁ W.1)
-      (fun W => F W.1 W.2.1 (lift W)) := by
+      (fun W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W} => a' ⁻¹ᵁ W.val)
+      (fun W => F W.val W.property.1 (lift W)) := by
     intro W₁ W₂
-    have e₁ := hnat W₁.1 (W₁.1 ⊓ W₂.1) W₁.2.1 inf_le_left (lift W₁)
-    have e₂ := hnat W₂.1 (W₁.1 ⊓ W₂.1) W₂.2.1 inf_le_right (lift W₂)
-    have hval : F (W₁.1 ⊓ W₂.1) (inf_le_left.trans W₁.2.1)
-          (resOpen (inf_le_left : W₁.1 ⊓ W₂.1 ≤ W₁.1) (lift W₁))
-        = F (W₁.1 ⊓ W₂.1) (inf_le_left.trans W₁.2.1)
-          (resOpen (inf_le_right : W₁.1 ⊓ W₂.1 ≤ W₂.1) (lift W₂)) := by
+    have e₁ := hnat W₁.val (W₁.val ⊓ W₂.val) W₁.property.1 inf_le_left (lift W₁)
+    have e₂ := hnat W₂.val (W₁.val ⊓ W₂.val) W₂.property.1 inf_le_right (lift W₂)
+    have hval : F (W₁.val ⊓ W₂.val) (inf_le_left.trans W₁.property.1)
+          (resOpen (inf_le_left : W₁.val ⊓ W₂.val ≤ W₁.val) (lift W₁))
+        = F (W₁.val ⊓ W₂.val) (inf_le_left.trans W₁.property.1)
+          (resOpen (inf_le_right : W₁.val ⊓ W₂.val ≤ W₂.val) (lift W₂)) := by
       refine hcongr _ _ _ _ ?_
       rw [app_resOpen j inf_le_left (lift W₁), app_resOpen j inf_le_right (lift W₂),
         hlift W₁, hlift W₂, resOpen_resOpen, resOpen_resOpen]
     exact e₁.trans (hval.trans e₂.symm)
   have hcover : a' ⁻¹ᵁ V ≤
-      ⨆ W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W}, a' ⁻¹ᵁ (W.1 : Y'.Opens) := by
-    have h1 : V ≤ ⨆ W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W}, (W.1 : Y'.Opens) := by
+      ⨆ W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W}, a' ⁻¹ᵁ (W.val : Y'.Opens) := by
+    have h1 : V ≤ ⨆ W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W}, (W.val : Y'.Opens) := by
       intro z hz
       obtain ⟨W, haff, hzW, hWV⟩ := exists_isAffineOpen_mem_and_subset hz
       exact Opens.mem_iSup.mpr ⟨⟨W, hWV, haff⟩, hzW⟩
-    calc a' ⁻¹ᵁ V ≤ a' ⁻¹ᵁ (⨆ W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W}, (W.1 : Y'.Opens)) :=
+    calc a' ⁻¹ᵁ V ≤ a' ⁻¹ᵁ (⨆ W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W}, (W.val : Y'.Opens)) :=
           a'.preimage_mono h1
       _ = _ := Scheme.Hom.preimage_iSup _ _
   obtain ⟨t, ht⟩ := TopCat.Sheaf.existsUnique_gluing' X'.sheaf
-    (fun W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W} => a' ⁻¹ᵁ W.1) (a' ⁻¹ᵁ V)
-    (fun W => CategoryTheory.homOfLE (a'.preimage_mono W.2.1)) hcover
-    (fun W => F W.1 W.2.1 (lift W)) hcompat
+    (fun W : {W : Y'.Opens // W ≤ V ∧ IsAffineOpen W} => a' ⁻¹ᵁ W.val) (a' ⁻¹ᵁ V)
+    (fun W => CategoryTheory.homOfLE (a'.preimage_mono W.property.1)) hcover
+    (fun W => F W.val W.property.1 (lift W)) hcompat
   -- The glued section has the stated property on every open, not only on the affine ones.
   have hgen : ∀ (W : Y'.Opens) (hW : W ≤ V) (x : Γ(Y', W)),
       (j.app W).hom x = resOpen (j.preimage_mono hW) s →
@@ -628,7 +628,7 @@ theorem app_app_eq_zero_of_comm (comm_a : i ≫ a' = a ≫ j) {W : Y'.Opens} {x 
     le_of_eq (congrArg (fun f : X ⟶ Y' => f ⁻¹ᵁ W) comm_a)
   have h := resOpen_app_congr comm_a hg hg' x
   have h0 : ((a ≫ j).app W).hom x = 0 := by
-    show (a.app (j ⁻¹ᵁ W)).hom ((j.app W).hom x) = 0
+    change (a.app (j ⁻¹ᵁ W)).hom ((j.app W).hom x) = 0
     rw [hx, map_zero]
   rw [h0, resOpen_zero, resOpen_self] at h
   exact h

@@ -210,7 +210,7 @@ public theorem exists_isAffineOpen_hasQcqsModel_mem (hc : IsLimit c) {X : Scheme
   -- `U` is produced at `TopologicalSpace.Opens`, so the projections are named explicitly
   have : IsAffine (Scheme.Opens.toScheme U) := hUa
   exact ⟨U, hUa, hxU, hasQcqsModel_of_preimage_isAffineOpen D c hc (Scheme.Opens.ι U ≫ f)
-    inferInstance i A hA B hBe fun y => hUle y.2⟩
+    inferInstance i A hA B hBe fun y => hUle y.property⟩
 
 /-- **A quasi-compact scheme locally of finite presentation over a cofiltered limit of schemes
 with affine transition morphisms has a finite affine open cover each member of which has a model
@@ -228,7 +228,7 @@ public theorem exists_finite_hasQcqsModel_cover (hc : IsLimit c) {X : Scheme.{u}
   choose U hUaff hxU hUm using exists_isAffineOpen_hasQcqsModel_mem D c hc f hf
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : X => (U x : Set X))
     (fun x => (U x).isOpen) fun x _ => Set.mem_iUnion.2 ⟨x, hxU x⟩
-  refine ⟨{x // x ∈ t}, inferInstance, fun k => U k.1, ?_, fun k => ⟨hUaff _, hUm _⟩⟩
+  refine ⟨{x // x ∈ t}, inferInstance, fun k => U k.val, ?_, fun k => ⟨hUaff _, hUm _⟩⟩
   refine TopologicalSpace.Opens.ext (Set.eq_univ_of_univ_subset (ht.trans ?_))
   rw [TopologicalSpace.Opens.coe_iSup]
   exact Set.iUnion₂_subset fun y hy => Set.subset_iUnion_of_subset ⟨y, hy⟩ subset_rfl
@@ -305,7 +305,7 @@ public theorem hasQcqsModel'_of_finallySmall {I : Type v} [Preorder I] [Nonempty
     exact ⟨⟨j, hj⟩⟩
   have hdir : IsDirected {x : I // x ∈ s} (· ≤ ·) := by
     refine ⟨fun a b => ?_⟩
-    obtain ⟨k, hak, hbk⟩ := directed_of (· ≤ ·) a.1 b.1
+    obtain ⟨k, hak, hbk⟩ := directed_of (· ≤ ·) a.val b.val
     obtain ⟨l, hl, hkl⟩ := hsle k
     exact ⟨⟨l, hl⟩, hak.trans hkl, hbk.trans hkl⟩
   have hsm : Small.{u} {x : I // x ∈ s} := hs

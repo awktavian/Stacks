@@ -39,6 +39,13 @@ notions of lift and their isomorphism classes.
 * [Stacks Project, Tag 08W7](https://stacks.math.columbia.edu/tag/08W7)
 -/
 
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseBottom_hasSheafCompose_forget
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseBottom_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -47,7 +54,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe u
@@ -158,7 +164,7 @@ theorem isIso_flatLiftFibre (M : ThickeningFlatLift ξ h hh) : IsIso (flatLiftFi
 
 /-- The lifted module of a flat lift, read as an `𝒪_{X_{T'}}`-module. -/
 abbrev flatLiftModule (M : ThickeningFlatLift ξ h hh) :
-    Modules.{u, u} B S hS (D.space T').1 (D.space T').2 :=
+    Modules.{u, u} B S hS (D.space T').obj (D.space T').property :=
   M.module'
 
 /-- The comparison of a flat lift, read through the inverse image of `𝒪`-modules along `X_h`
@@ -169,10 +175,12 @@ def flatLiftSpaceFibre (M : ThickeningFlatLift ξ h hh) :
 
 /-- The comparison of a flat lift, read through the inverse image along `X_h`, is an
 isomorphism. -/
-instance isIso_flatLiftSpaceFibre (M : ThickeningFlatLift ξ h hh) :
+theorem isIso_flatLiftSpaceFibre (M : ThickeningFlatLift ξ h hh) :
     IsIso (flatLiftSpaceFibre h hh M) :=
   IsIso.comp_isIso' (Iso.isIso_hom ((D.relativeMapPullbackIso h).app _))
     (isIso_flatLiftFibre h hh M)
+
+attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.isIso_flatLiftSpaceFibre
 
 /-- Stacks 08VU for the lifted module of a flat lift: it is flat over the base of the strict
 relative square, so it is of finite presentation exactly when its inverse image along `X_h` is. -/
@@ -220,7 +228,7 @@ theorem isQuasicoherentOnSite_flatLiftModule (M : ThickeningFlatLift ξ h hh) :
 /-- The lifted module of a flat lift is flat over `T'`: flatness over the base
 `(X_{T'}, f'⁻¹𝒪_{T'})` of the relative square is flatness over `T'` (Stacks 05VV). -/
 theorem isFlatOver_flatLiftModule (M : ThickeningFlatLift ξ h hh) :
-    IsFlatOver B S hS (D.space T').2 (D.projection T').hom (flatLiftModule h hh M) := by
+    IsFlatOver B S hS (D.space T').property (D.projection T').hom (flatLiftModule h hh M) := by
   have := isQuasicoherentOnSite_flatLiftModule h hh M
   exact (isFlatOver_iff_isFlat_restrictScalars B S hS (D.relativeSquareSituation.projection T')
     (flatLiftModule h hh M)).2 ((isFlat_restrictScalars_relBaseRight_iff
@@ -234,15 +242,16 @@ the thickening `T ⊂ T'`
 theorem properSupport_flatLiftModule (M : ThickeningFlatLift ξ h hh) :
     ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T').hom)
       (hU : IsClosed (D.support T' (flatLiftModule h hh M))),
-      IsProperOver B S hS (D.space T').2
-        ((schemeSpaceFunctor B S hS).obj T'.left).2 (D.projection T').hom hp
+      IsProperOver B S hS (D.space T').property
+        ((schemeSpaceFunctor B S hS).obj T'.left).property (D.projection T').hom hp
         (D.support T' (flatLiftModule h hh M)) hU := by
   obtain ⟨hp, hU, hpr⟩ := ξ.properSupport
   have hsupp :
       D.support ξ.T ((modulePullback B S hS (D.relativeMap h)).obj (flatLiftModule h hh M)) =
         D.support ξ.T ξ.F :=
     supportOfSheaf_eq_of_iso B S hS (D.space ξ.T) (asIso (flatLiftSpaceFibre h hh M))
-  have hF' : HasProperSupport B S hS (D.space ξ.T).2 ((schemeSpaceFunctor B S hS).obj ξ.T.left).2
+  have hF' : HasProperSupport B S hS (D.space ξ.T).property ((schemeSpaceFunctor B S hS).obj
+      ξ.T.left).property
       (D.projection ξ.T).hom hp
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS (D.relativeMap h)).obj
         (flatLiftModule h hh M))) := by

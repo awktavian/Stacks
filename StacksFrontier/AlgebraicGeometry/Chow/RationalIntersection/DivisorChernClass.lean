@@ -123,7 +123,7 @@ theorem exists_isRegular_ker_stalkMap_comap_dimPart (d : ℕ)
     have h := congrArg e.symm hab
     simp only [smul_eq_mul, map_mul] at h
     rw [show e.symm g = f from e.symm_apply_apply f] at h
-    exact e.symm.injective (hf.1 h)
+    exact e.symm.injective (hf.left h)
   refine ⟨[g], rfl, ⟨(RingTheory.Sequence.isWeaklyRegular_singleton_iff _ g).mpr hg, ?_⟩, ?_⟩
   · rw [Ideal.smul_eq_mul, Ideal.mul_top, Ideal.ofList_singleton, ← hker]
     exact (RingHom.ker_ne_top _).symm
@@ -143,7 +143,7 @@ theorem isRegularSequenceOnZeroScheme_dimPartCanonicalSection (d : ℕ) (m : ℤ
     rintro I rfl ξ
     exact exists_isRegular_ker_stalkMap_comap_dimPart sX D d ξ
   intro ξ _
-  exact key _ (zeroScheme_dimPartCanonicalSection sX D d) ξ.1
+  exact key _ (zeroScheme_dimPartCanonicalSection sX D d) ξ.val
 
 /-- The part `X_d` has delta-dimension at most `d`. -/
 theorem schemeDeltaDimension_partBase_le (d : ℕ) :
@@ -188,8 +188,8 @@ theorem schemeDeltaDimension_comap_dimPart_le (d : ℕ) :
   rw [deltaDimension, relativeDimension_comp_closedImmersion]
   refine key _ ⟨V, ?_⟩
   change closure _ = _
-  exact (V.2.1.isGenericPoint_genericPoint_closure).trans
-    (isClosed_of_mem_irreducibleComponents _ V.2).closure_eq
+  exact (V.property.1.isGenericPoint_genericPoint_closure).trans
+    (isClosed_of_mem_irreducibleComponents _ V.property).closure_eq
 
 omit [Divisors.IsEffectiveCartierDivisor D] in
 /-- The restriction to `X_d` of the cycle of `D` is the cycle of `D ∩ X_d`. -/

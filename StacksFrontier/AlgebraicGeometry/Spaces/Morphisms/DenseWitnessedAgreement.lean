@@ -116,8 +116,8 @@ theorem eq_of_eq_on_dense_witnessed (hT : IsAlgebraicSpace B S hS T)
     hXred (𝟙 X)).2 (by rw [hfull]; exact Set.subset_univ _)
   refine (eqSubfunctor_eq_top_iff B S hS q f g hfg).1 (le_antisymm le_top ?_)
   intro V x _
-  have hval : (l.app V x).1 = x := congrArg (fun j : X ⟶ X => j.app V x) hl
-  exact hval ▸ (l.app V x).2
+  have hval : (l.app V x).val = x := congrArg (fun j : X ⟶ X => j.app V x) hl
+  exact hval ▸ (l.app V x).property
 
 /-- **The same with the target separated over the base.**  The base is terminal among presheaves
 on the site, so the hypothesis that the two morphisms agree after the structure morphism of the

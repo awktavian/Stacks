@@ -87,7 +87,7 @@ variable [LocallyOfFinitePresentation i] (c)
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (conormal i) c]
 
 /-- Every point of the closed subset `zeroLocus i` lies in the open of some chart. -/
-theorem charts_cover : ∀ x ∈ zeroLocus i, ∃ a : ChartIndex i c, x ∈ a.1.1 := by
+theorem charts_cover : ∀ x ∈ zeroLocus i, ∃ a : ChartIndex i c, x ∈ a.val.1 := by
   rintro _ ⟨z, rfl⟩
   exact exists_chart i c z
 

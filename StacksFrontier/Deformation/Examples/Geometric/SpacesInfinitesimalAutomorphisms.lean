@@ -52,8 +52,6 @@ open scoped IsMulCommutative
 
 universe w u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace Deformation.Examples
 
 variable {Λ : Type u} {k : Type u} [CommRing Λ] [Field k] [Algebra Λ k]
@@ -102,7 +100,7 @@ def spaceInfinitesimalAutomorphismGroupChain
     {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.1 ⟶ xε.1)
+    (i : x₀.val ⟶ xε.val)
     (hi : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift g i) :
     letI := naiveCotangentModulesLinear B (Spec (.of Λ)) hΛ (X := spaceOf B hΛ X hX)
       (spaceResidueFieldRingHom B hΛ hSpec X hX toK)

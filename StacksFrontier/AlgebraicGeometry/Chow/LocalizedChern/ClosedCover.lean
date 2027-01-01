@@ -932,9 +932,9 @@ classes vanishing over `X₁ ×_X X₂ ⟶ X₂` to `A^p(X₂ ⟶ X)`. -/
 def closedCoverExtensionAddHom :
     vanishesOverAddSubgroup C (gysinSystemOfInvertible C) sX₂ p (pullback.snd i₁ i₂) →+
       BivariantClass C (gysinSystemOfInvertible C) sX₂ sX i₂ hi₂ p where
-  toFun a := closedCoverExtension C sX i₁ i₂ sX₂ hi₂ a.1 hcover a.2
+  toFun a := closedCoverExtension C sX i₁ i₂ sX₂ hi₂ a.val hcover a.property
   map_zero' := closedCoverExtension_zero hcover
-  map_add' a b := closedCoverExtension_add hcover a.2 b.2
+  map_add' a b := closedCoverExtension_add hcover a.property b.property
 
 end Characterization
 

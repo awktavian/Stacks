@@ -56,7 +56,7 @@ sieve. -/
 theorem exists_finite_ofArrows_mem_smallModelTopology
     (W : SmallModel.{u} (SpacesEtale B S hS X))
     (hW : CompactSpace (points B S hS ((SpacesEtale.toSpaces B S hS X).obj
-      ((equivSmallModel.{u} (SpacesEtale B S hS X)).inverse.obj W)).1))
+      ((equivSmallModel.{u} (SpacesEtale B S hS X)).inverse.obj W)).obj))
     (R : Sieve W) (hR : R ∈ smallModelTopology B S hS X W) :
     ∃ (ι : Type u) (_ : Finite ι) (V : ι → SmallModel.{u} (SpacesEtale B S hS X))
       (f : ∀ i, V i ⟶ W), (∀ i, R (f i)) ∧ Sieve.ofArrows V f ∈ smallModelTopology B S hS X W := by
@@ -66,8 +66,8 @@ theorem exists_finite_ofArrows_mem_smallModelTopology
   rw [Functor.mem_inducedTopology_iff_of_isCoverDense,
     SpacesEtale.mem_topology_iff_sievePointwiseCover] at hR
   -- For each point, an arrow of `R` whose image contains it.
-  have hx : ∀ x : points B S hS (F.obj (e.inverse.obj W)).1, ∃ (Z : SmallModel.{u} _)
-      (g : Z ⟶ W), R g ∧ x ∈ Set.range (pointsMap B S hS (F.obj (e.inverse.obj Z)).1
+  have hx : ∀ x : points B S hS (F.obj (e.inverse.obj W)).obj, ∃ (Z : SmallModel.{u} _)
+      (g : Z ⟶ W), R g ∧ x ∈ Set.range (pointsMap B S hS (F.obj (e.inverse.obj Z)).obj
         (F.map (e.inverse.map g)).hom) := by
     intro x
     obtain ⟨V, f, ⟨Z, g, h, hg, rfl⟩, y, rfl⟩ := hR x
@@ -75,14 +75,14 @@ theorem exists_finite_ofArrows_mem_smallModelTopology
     rw [F.map_comp]
     exact (pointsMap_comp_apply B S hS (F.map h).hom (F.map (e.inverse.map g)).hom y).symm
   choose Z g hg hmem using hx
-  have hopen : ∀ x, IsOpen (Set.range (pointsMap B S hS (F.obj (e.inverse.obj (Z x))).1
+  have hopen : ∀ x, IsOpen (Set.range (pointsMap B S hS (F.obj (e.inverse.obj (Z x))).obj
       (F.map (e.inverse.map (g x))).hom)) := fun x =>
-    isOpen_range_pointsMap_of_isEtale B S hS _ (F.obj (e.inverse.obj (Z x))).2
-      (F.obj (e.inverse.obj W)).2 (SpacesEtale.isEtale_toSpaces_map B S hS X _)
+    isOpen_range_pointsMap_of_isEtale B S hS _ (F.obj (e.inverse.obj (Z x))).property
+      (F.obj (e.inverse.obj W)).property (SpacesEtale.isEtale_toSpaces_map B S hS X _)
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover _ hopen
     (fun x _ => Set.mem_iUnion.2 ⟨x, hmem x⟩)
-  let k : ULift.{u} (Fin t.card) → points B S hS (F.obj (e.inverse.obj W)).1 :=
-    fun j => (t.equivFin.symm j.down).1
+  let k : ULift.{u} (Fin t.card) → points B S hS (F.obj (e.inverse.obj W)).obj :=
+    fun j => (t.equivFin.symm j.down).val
   refine ⟨ULift.{u} (Fin t.card), inferInstance, fun j => Z (k j), fun j => g (k j),
     fun j => hg (k j), ?_⟩
   rw [Functor.mem_inducedTopology_iff_of_isCoverDense,
@@ -99,7 +99,7 @@ theorem exists_finite_ofArrows_mem_smallModelTopology
 theorem isQuasiCompactObject_smallModelTopology
     (W : SmallModel.{u} (SpacesEtale B S hS X))
     (hW : CompactSpace (points B S hS ((SpacesEtale.toSpaces B S hS X).obj
-      ((equivSmallModel.{u} (SpacesEtale B S hS X)).inverse.obj W)).1)) :
+      ((equivSmallModel.{u} (SpacesEtale B S hS X)).inverse.obj W)).obj)) :
     (smallModelTopology B S hS X).IsQuasiCompactObject W := by
   intro 𝒰 h𝒰
   obtain ⟨ι, hι, V, f, hf, hcov⟩ :=
@@ -109,15 +109,15 @@ theorem isQuasiCompactObject_smallModelTopology
 
 /-- **The terminal object of the spaces-étale model of a quasi-compact algebraic space is
 quasi-compact** ([Stacks, Tag 090H], [Stacks, Tag 03E4]). -/
-theorem isQuasiCompactObject_spacesEtaleModelTerminal (hX : IsQuasiCompactSpace B S hS X.1) :
+theorem isQuasiCompactObject_spacesEtaleModelTerminal (hX : IsQuasiCompactSpace B S hS X.obj) :
     (smallModelTopology B S hS X).IsQuasiCompactObject (spacesEtaleModelTerminal B S hS X) := by
   let e := equivSmallModel.{u} (SpacesEtale B S hS X)
   let F := SpacesEtale.toSpaces B S hS X
-  have : CompactSpace (points B S hS (F.obj (SpacesEtale.idObj B S hS X)).1) :=
-    compactSpace_points_of_isQuasiCompactSpace B S hS X.2 hX
+  have : CompactSpace (points B S hS (F.obj (SpacesEtale.idObj B S hS X)).obj) :=
+    compactSpace_points_of_isQuasiCompactSpace B S hS X.property hX
   refine isQuasiCompactObject_smallModelTopology B S hS X _ ?_
   let i := e.unitIso.app (SpacesEtale.idObj B S hS X)
-  have hsurj : Function.Surjective (pointsMap B S hS (F.obj (SpacesEtale.idObj B S hS X)).1
+  have hsurj : Function.Surjective (pointsMap B S hS (F.obj (SpacesEtale.idObj B S hS X)).obj
       (F.map i.hom).hom) := fun y => ⟨pointsMap B S hS _ (F.map i.inv).hom y, by
     rw [← pointsMap_comp_apply, ← ObjectProperty.FullSubcategory.comp_hom, ← F.map_comp,
       i.inv_hom_id, F.map_id]

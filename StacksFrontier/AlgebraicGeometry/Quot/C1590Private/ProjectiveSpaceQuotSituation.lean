@@ -30,8 +30,6 @@ projective frame `ℙⁿ_U = U × ℙⁿ_ℤ` and shows that the reading of `�
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.C1590Private
 
 open ProjectiveQuot ProjectiveQuotOverSpace

@@ -91,7 +91,7 @@ public theorem exists_isOpen_restrict_isClosedImmersion_of_unramifiedAt {k : Typ
   have hfib' : (g ∣_ R₀).base ⁻¹' {(⟨g.base x, hx0⟩ : R₀)} = {(⟨x, hxW⟩ : g ⁻¹ᵁ R₀)} := by
     ext y
     simp only [Set.mem_preimage]
-    refine ⟨fun hy => Subtype.ext (hfib.subset (?_ : g.base y.1 = g.base x)), fun hy => ?_⟩
+    refine ⟨fun hy => Subtype.ext (hfib.subset (?_ : g.base y.val = g.base x)), fun hy => ?_⟩
     · simpa only [morphismRestrict_base_coe] using congrArg (fun z : R₀ => (z : Y)) hy
     · subst hy
       exact Subtype.ext (morphismRestrict_base_coe g R₀ _)
@@ -104,7 +104,7 @@ public theorem exists_isOpen_restrict_isClosedImmersion_of_unramifiedAt {k : Typ
       ext y
       exact ⟨fun hy => congrArg Subtype.val hy, fun hy => Subtype.ext hy⟩
     rw [he]
-    exact hxc.preimage continuous_subtype_val
+    exact hxc.preimage continuous_subtypeVal
   -- Tag 04DG applies to the restriction.
   obtain ⟨U, hsU, hci⟩ :=
     exists_open_restrict_isClosedImmersion_of_finite_unramified_fiber_eq_singleton

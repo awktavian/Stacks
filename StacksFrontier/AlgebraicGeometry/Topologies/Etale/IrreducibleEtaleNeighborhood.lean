@@ -73,12 +73,12 @@ public theorem isGenericPoint_univ_subtype {α : Type*} [TopologicalSpace α] {U
   have hmap : (Subtype.val : U → α) ⁻¹' closure {x} =
       closure ((Subtype.val : U → α) ⁻¹' {x}) :=
     hU.isOpenEmbedding_subtypeVal.isOpenMap.preimage_closure_eq_closure_preimage
-      continuous_subtype_val _
+      continuous_subtypeVal _
   have hpre : (Subtype.val : U → α) ⁻¹' {x} = {(⟨x, hxU⟩ : U)} := by
     ext z
     simp [Subtype.ext_iff]
   rw [isGenericPoint_def, ← hpre, ← hmap, Set.eq_univ_iff_forall]
-  exact fun z => hUx z.2
+  exact fun z => hUx z.property
 
 /-- **A point with no proper generalisation in a Noetherian quasi-sober space has an open
 neighbourhood contained in its closure.** Such a point is the generic point of every irreducible
@@ -118,13 +118,13 @@ public theorem exists_isOpen_subset_closure_singleton_of_noetherian_nhds {α : T
     ∃ U : Set α, IsOpen U ∧ x ∈ U ∧ U ⊆ closure {x} := by
   have : QuasiSober V := hV.isOpenEmbedding_subtypeVal.quasiSober
   have hx' : ∀ y : V, y ⤳ (⟨x, hxV⟩ : V) → y = ⟨x, hxV⟩ := fun y hy =>
-    Subtype.ext (hx y.1 ((subtype_specializes_iff _ _).1 hy))
+    Subtype.ext (hx y.val ((subtype_specializes_iff _ _).1 hy))
   obtain ⟨U, hUopen, hxU, hUsub⟩ :=
     exists_isOpen_subset_closure_singleton_of_noetherianSpace hx'
   refine ⟨Subtype.val '' U, hV.isOpenEmbedding_subtypeVal.isOpenMap _ hUopen, ⟨_, hxU, rfl⟩, ?_⟩
   calc Subtype.val '' U ⊆ Subtype.val '' closure {(⟨x, hxV⟩ : V)} := Set.image_mono hUsub
     _ ⊆ closure (Subtype.val '' {(⟨x, hxV⟩ : V)}) :=
-        image_closure_subset_closure_image continuous_subtype_val
+        image_closure_subset_closure_image continuous_subtypeVal
     _ = closure {x} := by rw [Set.image_singleton]
 
 end Topology
@@ -158,7 +158,7 @@ public theorem exists_opens_isGenericPoint_of_etale {W Z : Scheme.{u}} (f : W �
   have hVnoeth : NoetherianSpace (V : Set W) := noetherianSpace_of_isAffineOpen V hV
   obtain ⟨U, hUopen, hwU, hUsub⟩ :=
     Topology.exists_isOpen_subset_closure_singleton_of_noetherian_nhds
-      (fun v hv => eq_of_specializes_of_etale_of_genericPoint f hw v hv) V.2 hwV
+      (fun v hv => eq_of_specializes_of_etale_of_genericPoint f hw v hv) V.is_open' hwV
   have hgen := Topology.isGenericPoint_univ_subtype hUopen hwU hUsub
   exact ⟨⟨U, hUopen⟩, hwU, (irreducibleSpace_def _).2 (Set.top_eq_univ ▸ hgen.isIrreducible), hgen⟩
 

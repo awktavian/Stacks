@@ -119,7 +119,8 @@ of the étale restrictions is split off the composite by
 `AlgebraicGeometry.Space.chartModProj_etaleModulePullbackComp_comp`.  What is left under the
 projection is a threefold composite, in the spelling the unit carries. -/
 theorem chartModProj_etaleModulePullbackCompAdjunction_unit_peel_four
-    (M : Modules.{u, u} B S hS C.1 C.2) (V : SmallEtale B S hS C.1) (x : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS C.obj C.property) (V : SmallEtale B S hS C.obj) (x : M.val.obj
+        (op V)) :
     chartModProj B S hS (h ≫ g) hrephg
         ((etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M) V
         (((etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit.app M).val.app
@@ -161,7 +162,8 @@ other, which is the spelling the chart projections of the two units carry, while
 the comparison at the composite-functor spelling the unit records; this is the one place where
 the two are reconciled. -/
 theorem chartModProj_etaleModulePullbackCompAdjunction_unit_peel_three
-    (M : Modules.{u, u} B S hS C.1 C.2) (V : SmallEtale B S hS C.1) (x : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS C.obj C.property) (V : SmallEtale B S hS C.obj) (x : M.val.obj
+        (op V)) :
     chartModProj B S hS (h ≫ g) hrephg
         ((etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M) V
         (((etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit.app M).val.app
@@ -199,7 +201,8 @@ theorem chartModProj_etaleModulePullbackCompAdjunction_unit_peel_three
 (`AlgebraicGeometry.Space.chartModProj_modulePushforward_etaleModulePullbackAdjunction_unit`) and
 the unit at `g` becomes restriction along the cartesian projection of `g`. -/
 theorem chartModProj_unit_comp_unit
-    (M : Modules.{u, u} B S hS C.1 C.2) (V : SmallEtale B S hS C.1) (x : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS C.obj C.property) (V : SmallEtale B S hS C.obj) (x : M.val.obj
+        (op V)) :
     chartModProj B S hS g hrepg
         ((modulePushforward B S hS h).obj
           ((etaleModulePullback.{u, u} B S hS h hh).obj
@@ -230,7 +233,8 @@ theorem chartModProj_unit_comp_unit
 `h` is restriction along the cartesian projection of `h`, so the two units become the two
 cartesian restrictions, one after the other. -/
 theorem chartModProj_chartModProj_unit_comp_unit
-    (M : Modules.{u, u} B S hS C.1 C.2) (V : SmallEtale B S hS C.1) (x : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS C.obj C.property) (V : SmallEtale B S hS C.obj) (x : M.val.obj
+        (op V)) :
     chartModProj B S hS h hreph
         ((etaleModulePullback.{u, u} B S hS h hh).obj
           ((etaleModulePullback.{u, u} B S hS g hg).obj M))
@@ -267,7 +271,8 @@ along `g`.  This is
 iterated chart projection computed and
 `AlgebraicGeometry.Space.etaleRestriction_counit_val_map_comp` applied. -/
 theorem chartModProj_etaleModulePullbackCompAdjunction_unit_val_map
-    (M : Modules.{u, u} B S hS C.1 C.2) (V : SmallEtale B S hS C.1) (x : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS C.obj C.property) (V : SmallEtale B S hS C.obj) (x : M.val.obj
+        (op V)) :
     chartModProj B S hS (h ≫ g) hrephg
         ((etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M) V
         (((etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit.app M).val.app
@@ -293,7 +298,8 @@ projection of `h ≫ g`**, read on `M` itself: the outer two are moved onto `M` 
 `AlgebraicGeometry.Space.etaleRestriction_val_map_apply`, and what is left is the reindexing
 identity `AlgebraicGeometry.Space.postcomp_counit_val_map`. -/
 theorem etaleRestriction_chartBaseChangeCompComparison_counit_val_map
-    (M : Modules.{u, u} B S hS C.1 C.2) (V : SmallEtale B S hS C.1) (x : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS C.obj C.property) (V : SmallEtale B S hS C.obj) (x : M.val.obj
+        (op V)) :
     ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.map
           ((smallEtalePostcomp B S hS h hh).map
               (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V) ≫
@@ -317,7 +323,8 @@ cartesian projection of `h ≫ g`** — the same answer
 `AlgebraicGeometry.Space.chartModProj_etaleModulePullbackAdjunction_unit` gives for the unit of
 Stacks 03LU at the composite. -/
 theorem chartModProj_etaleModulePullbackCompAdjunction_unit
-    (M : Modules.{u, u} B S hS C.1 C.2) (V : SmallEtale B S hS C.1) (x : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS C.obj C.property) (V : SmallEtale B S hS C.obj) (x : M.val.obj
+        (op V)) :
     chartModProj B S hS (h ≫ g) hrephg
         ((etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M) V
         (((etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit.app M).val.app

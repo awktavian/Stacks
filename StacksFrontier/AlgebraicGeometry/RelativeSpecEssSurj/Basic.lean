@@ -243,7 +243,7 @@ public theorem structureMap_comp_sectionsIso (U : S.directedAffineCover.I₀) :
   Eq.trans
     (toBase_app_comp_ι_appLE_assoc (relativeSpecGluingData A) U
       (Scheme.ΓSpecIso (A.right.obj.obj (op (coverOpen U : S.Opens)))).hom)
-    (ιTopIso_comp_specMap_isoSpec_inv_appTop (coverOpen U).2
+    (ιTopIso_comp_specMap_isoSpec_inv_appTop (coverOpen U).property
       (A.hom.hom.app (op (coverOpen U : S.Opens))))
 
 /-- The pushforward to the base of the structure sheaf of the relative spectrum. -/

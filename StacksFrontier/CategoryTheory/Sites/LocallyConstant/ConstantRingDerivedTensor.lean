@@ -85,8 +85,6 @@ open Stacks.PresheafOfModules Stacks.DerivedTensor.RingedSite
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance 2000] SheafOfModules.instAbelian
-
 variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   (Λ : Type u) [CommRing Λ] (R : Sheaf J CommRingCat.{u})
   (α : constRing (C := C) Λ ⟶ (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj)

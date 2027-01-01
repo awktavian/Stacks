@@ -225,7 +225,7 @@ theorem isVersalAt_of_specializes_of_hasLocalRetractions (hp : p.IsFiberedInGrou
   -- the open neighbourhood of `u` in `T` lying over `O'`
   let Wsch : (V.obj (p.obj y)).Opens := (V.map (p.map e)) ⁻¹ᵁ O'
   have hWc : B.Contains Wsch :=
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion Wsch.ι) (p.obj y).left.2
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion Wsch.ι) (p.obj y).left.property
   let W := AlgebraicGeometry.BigFppfOver.siteObjectOver B S hS (p.obj y) hWc Wsch.ι
   let j : W ⟶ p.obj y := AlgebraicGeometry.BigFppfOver.siteMapOver B S hS (p.obj y) hWc Wsch.ι
   have hu_mem : (V.map i).base u ∈ Wsch := by
@@ -241,7 +241,7 @@ theorem isVersalAt_of_specializes_of_hasLocalRetractions (hp : p.IsFiberedInGrou
     rintro _ ⟨t, rfl⟩
     rw [Functor.map_comp, Functor.map_comp, hsV, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
     exact (show ((Wsch : Scheme.{u}) : Type u) from
-      (eqToHom (congrArg V.obj hz)).base t).2
+      (eqToHom (congrArg V.obj hz)).base t).property
   obtain ⟨β, hβ⟩ := hO' z s hrange
   have hsc : p.IsCartesian (p.map s) s :=
     (hp.isStronglyCartesian s).isCartesian_of_isStronglyCartesian
@@ -250,7 +250,7 @@ theorem isVersalAt_of_specializes_of_hasLocalRetractions (hp : p.IsFiberedInGrou
   -- the pullback of the neighbourhood to `U`
   let Pop : (V.obj (p.obj x)).Opens := (V.map i) ⁻¹ᵁ Wsch
   have hPc : B.Contains Pop :=
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion Pop.ι) (p.obj x).left.2
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion Pop.ι) (p.obj x).left.property
   let P := AlgebraicGeometry.BigFppfOver.siteObjectOver B S hS (p.obj x) hPc Pop.ι
   let ta : P ⟶ p.obj x :=
     AlgebraicGeometry.BigFppfOver.siteMapOver B S hS (p.obj x) hPc Pop.ι
@@ -419,8 +419,8 @@ theorem isOpenVersality_of_hasLocalRetractions (hp : p.IsFiberedInGroupoids)
       ∀ (x : F) (hx : (p ⋙ Over.post B.inclusion).obj x = U) (u₀ : U.left),
         IsFiniteTypePoint u₀ →
         IsVersalAt U (p ⋙ Over.post B.inclusion) u₀ x hx →
-        ∃ W : U.left.Opens, u₀ ∈ W.1 ∧
-          ∀ u ∈ W.1, IsFiniteTypePoint u →
+        ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧
+          ∀ u ∈ W.carrier, IsFiniteTypePoint u →
             IsVersalAt U (p ⋙ Over.post B.inclusion) u x hx := by
   classical
   intro U hU x hx u₀ hu₀ hvers
@@ -432,7 +432,7 @@ theorem isOpenVersality_of_hasLocalRetractions (hp : p.IsFiberedInGroupoids)
   obtain ⟨U₁, hU₁aff, hu₀U₁, hU₁G⟩ :=
     exists_isAffineOpen_mem_and_subset (X := V.obj (p.obj x)) (U := fS ⁻¹ᵁ G) (x := u₀) hu₀G
   have hU₁c : B.Contains U₁ :=
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion U₁.ι) (p.obj x).left.2
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion U₁.ι) (p.obj x).left.property
   let T₁ := AlgebraicGeometry.BigFppfOver.siteObjectOver B S hS (p.obj x) hU₁c U₁.ι
   let j₁ : T₁ ⟶ p.obj x := AlgebraicGeometry.BigFppfOver.siteMapOver B S hS (p.obj x) hU₁c U₁.ι
   obtain ⟨x₁, ρ, hρ⟩ := hp.exists_lift j₁ x rfl
@@ -569,14 +569,14 @@ theorem hasThickeningDescent_of_isLimitPreserving
     lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion W.ι) hS
   have hΛc : B.Contains (Spec Λ) :=
     lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion (W : Scheme.{u}).isoSpec.inv) hWc
-  have hAc (A : J) : B.Contains (Spec (CommRingCat.of A.1)) := by
-    have : Algebra.FiniteType Λ A.1 := (Subalgebra.fg_iff_finiteType A.1).mp A.2.1
-    exact Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit Λ A.1
+  have hAc (A : J) : B.Contains (Spec (CommRingCat.of A.val)) := by
+    have : Algebra.FiniteType Λ A.val := (Subalgebra.fg_iff_finiteType A.val).mp A.property.1
+    exact Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit Λ A.val
       hΛc
   let toS : Spec Λ ⟶ S := (W : Scheme.{u}).isoSpec.inv ≫ W.ι
   let stage (A : J) : AlgebraicGeometry.BigFppfOver B S hS :=
     Over.mk (ObjectProperty.homMk (X := B.obj (hAc A)) (Y := B.obj hS)
-      (Spec.map (CommRingCat.ofHom (algebraMap Λ A.1)) ≫ toS))
+      (Spec.map (CommRingCat.ofHom (algebraMap Λ A.val)) ≫ toS))
   let stageMap {A A' : J} (h : A ≤ A') : stage A' ⟶ stage A :=
     Over.homMk (ObjectProperty.homMk
       (Spec.map (CommRingCat.ofHom (Subalgebra.inclusion h).toRingHom))) (by
@@ -591,7 +591,7 @@ theorem hasThickeningDescent_of_isLimitPreserving
         apply Over.OverMorphism.ext
         apply ObjectProperty.hom_ext
         change Spec.map _ = 𝟙 _
-        rw [show CommRingCat.ofHom (Subalgebra.inclusion (le_refl A.unop.1)).toRingHom =
+        rw [show CommRingCat.ofHom (Subalgebra.inclusion (le_refl A.unop.val)).toRingHom =
           𝟙 _ from rfl, Spec.map_id]
       map_comp := fun h h' => by
         apply Over.OverMorphism.ext
@@ -600,7 +600,7 @@ theorem hasThickeningDescent_of_isLimitPreserving
         rw [← Spec.map_comp]
         rfl }
   have hRc : B.Contains (Spec R) :=
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion (VV.obj T).isoSpec.inv) T.left.2
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion (VV.obj T).isoSpec.inv) T.left.property
   let T₁ : AlgebraicGeometry.BigFppfOver B S hS :=
     Over.mk (ObjectProperty.homMk (X := B.obj hRc) (Y := B.obj hS)
       (Spec.map τ.appTop ≫ toS))
@@ -608,7 +608,7 @@ theorem hasThickeningDescent_of_isLimitPreserving
     { pt := T₁
       π :=
         { app := fun A => Over.homMk (ObjectProperty.homMk
-            (Spec.map (CommRingCat.ofHom A.unop.1.val.toRingHom))) (by
+            (Spec.map (CommRingCat.ofHom A.unop.val.val.toRingHom))) (by
               apply ObjectProperty.hom_ext
               change Spec.map _ ≫ Spec.map _ ≫ toS = Spec.map _ ≫ toS
               rw [← Category.assoc, ← Spec.map_comp]
@@ -623,7 +623,7 @@ theorem hasThickeningDescent_of_isLimitPreserving
     convert isLimitOfPreserves Scheme.Spec (fgSubalgebraAboveRingCoconeIsColimit Λ R A₀).op
       using 1 <;> rfl
   have haff : ∀ A, IsAffineOver B S hS (D.obj A) := fun A =>
-    (inferInstance : IsAffine (Spec (CommRingCat.of A.unop.1)))
+    (inferInstance : IsAffine (Spec (CommRingCat.of A.unop.val)))
   have hcaff : IsAffineOver B S hS c.pt := (inferInstance : IsAffine (Spec R))
   let D' : Jᵒᵖ ⥤ BigAffineFppf B S hS := (IsAffineOver B S hS).lift D haff
   let c' : Cone D' :=
@@ -654,10 +654,11 @@ theorem hasThickeningDescent_of_isLimitPreserving
   have : 𝒳.val.p.IsStronglyCartesian isoT φ := hp.isStronglyCartesian_homLift isoT φ
   have : IsIso φ := Functor.IsStronglyCartesian.isIso_of_base_isIso 𝒳.val.p isoT φ
   obtain ⟨k, xk, δ, hδ⟩ := hdesc ⟨ξ₁, hξ₁⟩
-  let ξ' := xk.1
+  let ξ' := xk.val
   let e : ξ ⟶ ξ' := inv φ ≫ δ
-  have : Algebra.FiniteType Λ k.unop.1 := (Subalgebra.fg_iff_finiteType k.unop.1).mp k.unop.2.1
-  have hξ' : 𝒳.val.p.obj ξ' = D.obj k := xk.2
+  have : Algebra.FiniteType Λ k.unop.val :=
+    (Subalgebra.fg_iff_finiteType k.unop.val).mp k.unop.property.1
+  have hξ' : 𝒳.val.p.obj ξ' = D.obj k := xk.property
   have h₁ : 𝒳.val.p.map φ = eqToHom hξ₁ ≫ isoT := by
     rw [IsHomLift.fac' 𝒳.val.p isoT φ]
     simp
@@ -671,29 +672,29 @@ theorem hasThickeningDescent_of_isLimitPreserving
       eqToHom_refl, Category.id_comp]
   refine ⟨ξ', e, ?_, ?_, ?_⟩
   · rw [hξ']
-    exact (inferInstance : IsAffine (Spec (CommRingCat.of k.unop.1)))
+    exact (inferInstance : IsAffine (Spec (CommRingCat.of k.unop.val)))
   · rw [hξ']
-    change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Λ k.unop.1)) ≫ toS)
-    have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Λ k.unop.1))) :=
+    change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Λ k.unop.val)) ≫ toS)
+    have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Λ k.unop.val))) :=
       HasRingHomProperty.Spec_iff.mpr (RingHom.finiteType_algebraMap.mpr inferInstance)
     have : LocallyOfFiniteType toS := by
       simp only [toS]
       infer_instance
     infer_instance
   · -- `U ⟶ Spec R'` is the spectrum of `R' ⟶ R ⟶ Γ(U)`
-    have hsq := surjective_ker_sq_of_le_subalgebra q hqker (G : Set R) hG k.unop.1
-      ((Algebra.subset_adjoin).trans k.unop.2.2)
+    have hsq := surjective_ker_sq_of_le_subalgebra q hqker (G : Set R) hG k.unop.val
+      ((Algebra.subset_adjoin).trans k.unop.property.2)
     have key : VV.map i ≫ (VV.obj T).isoSpec.hom ≫
-        Spec.map (CommRingCat.ofHom k.unop.1.val.toRingHom) = (VV.obj U).isoSpec.hom ≫
-        Spec.map (CommRingCat.ofHom k.unop.1.val.toRingHom ≫ (VV.map i).appTop) := by
+        Spec.map (CommRingCat.ofHom k.unop.val.val.toRingHom) = (VV.obj U).isoSpec.hom ≫
+        Spec.map (CommRingCat.ofHom k.unop.val.val.toRingHom ≫ (VV.map i).appTop) := by
       rw [Spec.map_comp]
       exact (Scheme.isoSpec_hom_naturality_assoc (VV.map i) _).symm
     have h := isFirstOrderThickening_iso_comp (VV.obj U).isoSpec.hom _
       (Stacks.Smooth.isFirstOrderThickening_specMap
-        (CommRingCat.ofHom k.unop.1.val.toRingHom ≫ (VV.map i).appTop) hsq.1 hsq.2)
+        (CommRingCat.ofHom k.unop.val.val.toRingHom ≫ (VV.map i).appTop) hsq.1 hsq.2)
     rw [← key] at h
     have hVe : VV.map (𝒳.val.p.map e) = (VV.obj T).isoSpec.hom ≫
-        Spec.map (CommRingCat.ofHom k.unop.1.val.toRingHom) ≫
+        Spec.map (CommRingCat.ofHom k.unop.val.val.toRingHom) ≫
           eqToHom (congrArg VV.obj hξ'.symm) := by
       rw [hea, Functor.map_comp, Functor.map_comp, Functor.map_inv, eqToHom_map]
       congr 1
@@ -714,14 +715,14 @@ theorem hasLocalRetractions_of_hasRepresentableDiagonal [IsLocallyNoetherian S]
       letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
       ∀ (T : AlgebraicGeometry.BigFppfOver B S hS)
         (a b : 𝒳.val.p.Fiber T)
-        (G : (AlgebraicGeometry.BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u),
-        AlgebraicGeometry.IsAlgebraicSpace B T.left.1 T.left.2 G →
+        (G : (AlgebraicGeometry.BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u),
+        AlgebraicGeometry.IsAlgebraicSpace B T.left.obj T.left.property G →
         Nonempty (G ⋙ uliftFunctor.{v, u} ≅
           ((Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf a b) ⋙
             uliftFunctor.{u, v}) →
-        AlgebraicGeometry.Space.IsLocallyOfFiniteType B T.left.1 T.left.2
+        AlgebraicGeometry.Space.IsLocallyOfFiniteType B T.left.obj T.left.property
           (terminal.from G : G ⟶
-            ⊤_ ((AlgebraicGeometry.BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)))
+            ⊤_ ((AlgebraicGeometry.BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)))
     (hRS : SatisfiesRS B S hS 𝒳.val.p 𝒳.isFiberedInGroupoids) :
     HasLocalRetractions B S hS 𝒳.val.p := by
   intro x ξ r hx hξ hr u₀ hu₀ hvers

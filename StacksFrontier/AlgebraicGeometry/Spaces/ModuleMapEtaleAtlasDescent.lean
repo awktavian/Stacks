@@ -41,11 +41,11 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {Z Z' : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS Z.1 Z.2}
+    {Z Z' : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS Z.obj Z.property}
 
 /-- Every set of points lies in the image of a surjective morphism. -/
 theorem subset_range_pointsMap_of_isSurjective (φ : Z' ⟶ Z) (hs : IsSurjective B S hS φ.hom)
-    (T : Set (points B S hS Z.1)) : T ⊆ Set.range (pointsMap B S hS Z'.1 φ.hom) := by
+    (T : Set (points B S hS Z.obj)) : T ⊆ Set.range (pointsMap B S hS Z'.obj φ.hom) := by
   rw [Set.range_eq_univ.2 hs]
   exact Set.subset_univ T
 
@@ -93,8 +93,8 @@ theorem isIso_modulePullback_map_iff_of_isEtale_of_isSurjective (φ : Z' ⟶ Z)
 
 namespace Presentation
 
-variable {B S hS} {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.1 X.2)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+variable {B S hS} {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.obj X.property)
+    {M N : Modules.{u, u} B S hS X.obj X.property}
 
 /-- The atlas of a presentation, as a morphism of algebraic spaces. -/
 abbrev atlas : schemeSpace P.U ⟶ X := ObjectProperty.homMk P.toSpace

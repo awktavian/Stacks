@@ -97,7 +97,7 @@ coefficients `ε⁻¹f⁻¹𝒪_Y` do not see.
 
 *Spelling of the sheaf of rings.*  The Tor-amplitude vocabulary reads the sheaf of rings of a
 ringed site through `Stacks.SheafOfModules.Tensor.ringSheaf`, while
-`AlgebraicGeometry.RingedTopos.ringSheaf` builds it with `CategoryTheory.sheafCompose` and
+`AlgebraicGeometry.RingedSite.ringSheaf` builds it with `CategoryTheory.sheafCompose` and
 an instance argument.  The two are definitionally equal, but not at instance transparency,
 so a statement mixing them makes every instance for the modules of one side fail to fire
 for the other.  `relativeRingSheafMap` is the structure map of the comparison retyped once
@@ -138,13 +138,6 @@ variable (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X) {Y : Scheme
 
 /-! ### `ε^*` with coefficients in `f⁻¹𝒪_Y` -/
 
-/-- The inclusion of the small Zariski site of `X` into its small étale site is continuous for
-the topologies of the two ringed sites `(X_Zar, f⁻¹𝒪_Y)` and `(X_étale, ε⁻¹f⁻¹𝒪_Y)`. -/
-instance isContinuous_opensToSmallEtale_inverseImage :
-    (opensToSmallEtale B X hX).IsContinuous (Scheme.Hom.inverseImageRingedSite f).J
-      (relativeRingedTopos B X hX f).toRingedSite.J :=
-  isContinuous_opensToSmallEtale B X hX
-
 /-- **The structure map of the comparison `(X_étale, ε⁻¹f⁻¹𝒪_Y) ⟶ (X_Zar, f⁻¹𝒪_Y)`**, on
 sheaves of not necessarily commutative rings: the unit `f⁻¹𝒪_Y ⟶ ε_*(ε⁻¹f⁻¹𝒪_Y)` of the
 inverse-image/direct-image adjunction, with commutativity forgotten.
@@ -156,30 +149,17 @@ def relativeRingSheafMap :
     Stacks.SheafOfModules.Tensor.ringSheaf (Scheme.Hom.inverseImageRingedSite f).O ⟶
       ((opensToSmallEtale B X hX).sheafPushforwardContinuous RingCat.{u}
           (Scheme.Hom.inverseImageRingedSite f).J
-          (relativeRingedTopos B X hX f).toRingedSite.J).obj
+          (relativeRingedTopos B X hX f).J).obj
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (relativeRingedTopos B X hX f).toRingedSite.O) :=
+          (relativeRingedTopos B X hX f).O) :=
   (toZariskiRelativeRingedToposHom B X hX f).fSharpRing
-
-/-- The pushforward of presheaves of modules along the comparison has a left adjoint: the small
-Zariski site of `X` is small, and the morphisms of the small étale site live in the universe of
-its objects. -/
-instance presheafPushforward_isRightAdjoint_relative :
-    (PresheafOfModules.pushforward.{u} (relativeRingSheafMap B X hX f).hom).IsRightAdjoint :=
-  Stacks.ModulePullback.isRightAdjoint_pushforward _
-
-/-- The pushforward of sheaves of modules along the comparison has a left adjoint. -/
-instance sheafPushforward_isRightAdjoint_relative :
-    (SheafOfModules.pushforward.{u} (relativeRingSheafMap B X hX f)).IsRightAdjoint :=
-  (SheafOfModules.PullbackConstruction.adjunction.{u}
-    (relativeRingSheafMap B X hX f)).isRightAdjoint
 
 /-- **`ε^*` with coefficients in `f⁻¹𝒪_Y`**, `Mod(f⁻¹𝒪_Y) ⥤ Mod(ε⁻¹f⁻¹𝒪_Y)`: the pullback of
 sheaves of modules along the comparison of ringed topoi
 `(X_étale, ε⁻¹f⁻¹𝒪_Y) ⟶ (X_Zar, f⁻¹𝒪_Y)`. -/
 abbrev relativeAssociatedModule :
     RingedSite.Modules.{u, u, u} (Scheme.Hom.inverseImageRingedSite f) ⥤
-      RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f).toRingedSite :=
+      RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f) :=
   SheafOfModules.pullback.{u} (relativeRingSheafMap B X hX f)
 
 /-- `ε^*` is left adjoint to the pushforward of sheaves of modules along the comparison. -/
@@ -187,17 +167,6 @@ def relativeAssociatedModuleAdjunction :
     relativeAssociatedModule B X hX f ⊣
       SheafOfModules.pushforward.{u} (relativeRingSheafMap B X hX f) :=
   SheafOfModules.pullbackPushforwardAdjunction.{u} (relativeRingSheafMap B X hX f)
-
-/-- `ε^*` is additive, being the pullback of sheaves of modules along a morphism of ringed
-sites. -/
-instance additive_relativeAssociatedModule : (relativeAssociatedModule B X hX f).Additive :=
-  inferInstance
-
-/-- `ε^*` is right exact, being a left adjoint. -/
-instance preservesFiniteColimits_relativeAssociatedModule :
-    PreservesFiniteColimits (relativeAssociatedModule B X hX f) := by
-  have := (relativeAssociatedModuleAdjunction B X hX f).leftAdjoint_preservesColimits
-  infer_instance
 
 /-! ### `ε` with coefficients in `f⁻¹𝒪_Y` as a morphism of ringed sites, and exactness of `ε^*` -/
 
@@ -207,7 +176,7 @@ a morphism of sites (`AlgebraicGeometry.SmallEtale.opensToSmallEtale_isMorphismO
 structure map the unit `f⁻¹𝒪_Y ⟶ ε_*(ε⁻¹f⁻¹𝒪_Y)`.  It carries the morphism of topoi underlying
 `ε`, which `AlgebraicGeometry.SmallEtale.toZariskiRelativeRingedToposHom` does not. -/
 def toZariskiRelativeRingedSiteHom :
-    RingedSite.HomGeneral (relativeRingedTopos B X hX f).toRingedSite
+    RingedSite.HomGeneral (relativeRingedTopos B X hX f)
       (Scheme.Hom.inverseImageRingedSite f) where
   u := opensToSmallEtale B X hX
   isMorphismOfSites := opensToSmallEtale_isMorphismOfSites B X hX
@@ -277,8 +246,8 @@ abbrev relativeEtalePoint (x : X) : (topology B X hX).Point.{u} :=
 theorem mem_of_relativeEtalePoint_fiber {x : X} {V : X.Opens}
     (p : (relativeEtalePoint B X hX x).fiber.obj ((opensToSmallEtale B X hX).obj V)) :
     x ∈ V := by
-  let q : (GeometricPoint.ofPoint X x).source ⟶ (V : Scheme.{u}) := p.1
-  have hp : q ≫ V.ι = (GeometricPoint.ofPoint X x).hom := p.2
+  let q : (GeometricPoint.ofPoint X x).source ⟶ (V : Scheme.{u}) := p.val
+  have hp : q ≫ V.ι = (GeometricPoint.ofPoint X x).hom := p.property
   have h1 : V.ι (q default) = x := by
     rw [← Scheme.Hom.comp_apply, hp]
     exact GeometricPoint.ofPoint_liesOver X x
@@ -291,10 +260,10 @@ theorem relativeEtalePoint_fiber_ext {x : X} {V : X.Opens}
     (p q : (relativeEtalePoint B X hX x).fiber.obj ((opensToSmallEtale B X hX).obj V)) :
     p = q := by
   apply Subtype.ext
-  let p' : (GeometricPoint.ofPoint X x).source ⟶ (V : Scheme.{u}) := p.1
-  let q' : (GeometricPoint.ofPoint X x).source ⟶ (V : Scheme.{u}) := q.1
-  have hp : p' ≫ V.ι = (GeometricPoint.ofPoint X x).hom := p.2
-  have hq : q' ≫ V.ι = (GeometricPoint.ofPoint X x).hom := q.2
+  let p' : (GeometricPoint.ofPoint X x).source ⟶ (V : Scheme.{u}) := p.val
+  let q' : (GeometricPoint.ofPoint X x).source ⟶ (V : Scheme.{u}) := q.val
+  have hp : p' ≫ V.ι = (GeometricPoint.ofPoint X x).hom := p.property
+  have hq : q' ≫ V.ι = (GeometricPoint.ofPoint X x).hom := q.property
   exact (cancel_mono V.ι).1 (hp.trans hq.symm)
 
 /-- The lift of the geometric point of `X` at `x` into an open containing `x`. -/
@@ -347,7 +316,7 @@ point of `X` at `x` is the extension of scalars of the stalk `M_x` along the hom
 def relativeStalkFunctorIso (x : X) :
     relativeAssociatedModule B X hX f ⋙
         Stacks.sheafModuleFiberOfCommRing (relativeEtalePoint B X hX x)
-          (relativeRingedTopos B X hX f).toRingedSite.O ≅
+          (relativeRingedTopos B X hX f).O ≅
       Stacks.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology x)
           (Scheme.Hom.inverseImageRingedSite f).O ⋙
         ModuleCat.extendScalars (relativeStalkRingMap B X hX f x) :=
@@ -384,7 +353,7 @@ section Derived
 variable [PreservesFiniteLimits (relativeAssociatedModule B X hX f)]
   [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} (Scheme.Hom.inverseImageRingedSite f))]
   [HasDerivedCategory.{e}
-    (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f).toRingedSite)]
+    (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f))]
 
 /-- **`ε^*` on derived categories**, `D(f⁻¹𝒪_Y) ⥤ D(ε⁻¹f⁻¹𝒪_Y)`.
 
@@ -394,7 +363,7 @@ so a consumer should transport along an isomorphism rather than rebuild it.  Exa
 instance `preservesFiniteLimits_relativeAssociatedModule`. -/
 def relativeDerivedAssociatedModule :
     RingedSite.DerivedModules.{u, u, u, d} (Scheme.Hom.inverseImageRingedSite f) ⥤
-      RingedSite.DerivedModules.{u + 1, u, u, e} (relativeRingedTopos B X hX f).toRingedSite :=
+      RingedSite.DerivedModules.{u + 1, u, u, e} (relativeRingedTopos B X hX f) :=
   (relativeAssociatedModule B X hX f).mapDerivedCategory
 
 end Derived
@@ -408,7 +377,7 @@ attribute [local instance] HasDerivedCategory.standard
 variable
   [hd : HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} (Scheme.Hom.inverseImageRingedSite f))]
   [he : HasDerivedCategory.{e}
-    (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f).toRingedSite)]
+    (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f))]
 
 /-- Canonical Tor amplitude depends only on the isomorphism class of an object of `D(R)`. -/
 private theorem hasTorAmplitudeCanonical_iff_of_iso {R : Type u} [CommRing R]
@@ -431,12 +400,12 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_relativeDerivedAssociatedMod
         (Stacks.commRingSheafToRingSheaf.{u, u, u} (Scheme.Hom.inverseImageRingedSite f).O)) := hd
     letI : HasDerivedCategory.{e} (SheafOfModules.{u}
         (Stacks.commRingSheafToRingSheaf.{u, u + 1, u}
-          (relativeRingedTopos B X hX f).toRingedSite.O)) := he
+          (relativeRingedTopos B X hX f).O)) := he
     HasTorAmplitudeCanonical
         (((relativeEtalePoint B X hX x).presheafFiber (A := CommRingCat.{u})).obj
-          (relativeRingedTopos B X hX f).toRingedSite.O.obj)
+          (relativeRingedTopos B X hX f).O.obj)
         ((Stacks.derivedModuleFiber (relativeEtalePoint B X hX x)
-          (relativeRingedTopos B X hX f).toRingedSite.O).obj
+          (relativeRingedTopos B X hX f).O).obj
           ((relativeDerivedAssociatedModule B X hX f).obj E)) a b ↔
       HasTorAmplitudeCanonical
         (((Opens.pointGrothendieckTopology x).presheafFiber (A := CommRingCat.{u})).obj
@@ -447,7 +416,7 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_relativeDerivedAssociatedMod
       (Stacks.commRingSheafToRingSheaf.{u, u, u} (Scheme.Hom.inverseImageRingedSite f).O)) := hd
   let : HasDerivedCategory.{e} (SheafOfModules.{u}
       (Stacks.commRingSheafToRingSheaf.{u, u + 1, u}
-        (relativeRingedTopos B X hX f).toRingedSite.O)) := he
+        (relativeRingedTopos B X hX f).O)) := he
   let K := DerivedCategory.Q.objPreimage E
   let eK : DerivedCategory.Q.obj K ≅ E := DerivedCategory.Q.objObjPreimageIso E
   let ψ := RingEquiv.ofBijective (relativeStalkRingMap B X hX f x)
@@ -455,7 +424,7 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_relativeDerivedAssociatedMod
   let Fx := Stacks.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology x)
     (Scheme.Hom.inverseImageRingedSite f).O
   let Fe := Stacks.sheafModuleFiberOfCommRing (relativeEtalePoint B X hX x)
-    (relativeRingedTopos B X hX f).toRingedSite.O
+    (relativeRingedTopos B X hX f).O
   let N : relativeAssociatedModule B X hX f ⋙ Fe ≅
       Fx ⋙ ModuleCat.restrictScalars ψ.symm.toRingHom :=
     relativeStalkFunctorIso B X hX f x ≪≫
@@ -468,12 +437,12 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_relativeDerivedAssociatedMod
     HomologicalComplex.Hom.isoOfComponents (fun i => N.app (K.X i))
       (fun i j _ => (N.hom.naturality (K.d i j)).symm)
   let e₁ : (Stacks.derivedModuleFiber (relativeEtalePoint B X hX x)
-        (relativeRingedTopos B X hX f).toRingedSite.O).obj
+        (relativeRingedTopos B X hX f).O).obj
         ((relativeDerivedAssociatedModule B X hX f).obj E) ≅
       DerivedCategory.Q.obj (((ModuleCat.restrictScalars ψ.symm.toRingHom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj C) :=
     (Stacks.derivedModuleFiber (relativeEtalePoint B X hX x)
-        (relativeRingedTopos B X hX f).toRingedSite.O).mapIso
+        (relativeRingedTopos B X hX f).O).mapIso
         ((relativeDerivedAssociatedModule B X hX f).mapIso eK.symm ≪≫
           (relativeAssociatedModule B X hX f).mapDerivedCategoryFactors.app K) ≪≫
       Fe.mapDerivedCategoryFactors.app _ ≪≫
@@ -494,7 +463,7 @@ section TorAmplitude
 variable
   [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} (Scheme.Hom.inverseImageRingedSite f))]
   [HasDerivedCategory.{e}
-    (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f).toRingedSite)]
+    (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f))]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
     (Scheme.Hom.inverseImageRingedSite f).O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -505,20 +474,20 @@ variable
       (Stacks.SheafOfModules.Tensor.sheafTensor (Scheme.Hom.inverseImageRingedSite f).O)
       (ComplexShape.up ℤ)]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (relativeRingedTopos B X hX f).toRingedSite.O).Additive]
+    (relativeRingedTopos B X hX f).O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (relativeRingedTopos B X hX f).toRingedSite.O).obj M).Additive]
+    (relativeRingedTopos B X hX f).O).obj M).Additive]
   [∀ (K L : CochainComplex
-      (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f).toRingedSite) ℤ),
+      (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f)) ℤ),
     HomologicalComplex.HasMapBifunctor K L
-      (Stacks.SheafOfModules.Tensor.sheafTensor (relativeRingedTopos B X hX f).toRingedSite.O)
+      (Stacks.SheafOfModules.Tensor.sheafTensor (relativeRingedTopos B X hX f).O)
       (ComplexShape.up ℤ)]
 
 variable
   (T : Stacks.SheafOfModules.DerivedTensorProduct.{u, u, u, d}
     (Scheme.Hom.inverseImageRingedSite f))
   (T' : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
-    (relativeRingedTopos B X hX f).toRingedSite)
+    (relativeRingedTopos B X hX f))
 
 /-- **Stacks 0DK7, part (1).**  Let `f : X ⟶ Y` be a morphism of schemes and let `E` be an
 object of `D(f⁻¹𝒪_Y)`.  Then `E` has Tor amplitude in `[a, b]` if and only if `ε^*E` has Tor

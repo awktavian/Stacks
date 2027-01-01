@@ -47,6 +47,9 @@ model), an equivalence, so its left adjoint `- ⊗^L 𝒪[0]⟦n⟧` is one too.
 * [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -79,7 +82,7 @@ theorem isEquivalence_smallEtaleDerivedSheafHom_obj_of_iso (X : AlgebraicSpaces 
     (e : P ≅ smallEtaleShiftedUnit B S hS X n) :
     ((smallEtaleDerivedSheafHom B S hS X).obj (op P)).IsEquivalence := by
   let E := smallEtaleModelDerivedEquivalence B S hS X
-  let M := smallEtaleModelRingedSite B S hS X.1 X.2
+  let M := smallEtaleModelRingedSite B S hS X.obj X.property
   have e' : E.functor.obj P ≅ (RingedSite.derivedStructureSheaf M)⟦n⟧ :=
     E.functor.mapIso e ≪≫
       ((smallEtaleModelModulesEquivalence B S hS X).functor.mapDerivedCategory.commShiftIso

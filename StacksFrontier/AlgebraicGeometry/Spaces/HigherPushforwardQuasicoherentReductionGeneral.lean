@@ -29,11 +29,13 @@ the proof of Stacks 0720, here for every `𝒪_X`-module `F` and with Stacks 03F
 * [Stacks Project, Tag 03F3](https://stacks.math.columbia.edu/tag/03F3)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -58,12 +60,12 @@ Those three properties of the base change are supplied here from those of `f` by
 Stacks 03KL, part (3), and Stacks 03HE. -/
 theorem pushforward_isQuasicoherentOnSite_of_forall_affine_chart_general (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2)
-    (hchart : ∀ V : SmallEtale B S hS Y.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
+    (F : Modules.{u, u} B S hS X.obj X.property)
+    (hchart : ∀ V : SmallEtale B S hS Y.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) →
       IsQuasiCompact B S hS (chartBaseChangeProjection B S hS f V).hom →
       IsQuasiSeparated B S hS (chartBaseChangeProjection B S hS f V).hom →
-      IsQuasiCompactSpace B S hS (chartBaseChangeSpace B S hS f V).1 →
+      IsQuasiCompactSpace B S hS (chartBaseChangeSpace B S hS f V).obj →
       ((modulePushforward B S hS (chartBaseChangeProjection B S hS f V)).obj
         ((chartBaseChangeModulePullback B S hS f V).obj F)).IsQuasicoherentOnSite) :
     ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite :=
@@ -84,14 +86,14 @@ hypothesis is Stacks 03F3, part (1), for the étale structure morphism `U ⟶ X`
 `AlgebraicGeometry.Space.preservesInjectiveObjects_etaleModulePullback`; quasi-coherence is then
 tested on the affine étale charts by Stacks 03M0, condition (4). -/
 theorem isQuasicoherentOnSite_rightDerived_of_chartwise_general (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ)
     (hchart : ChartwiseIsQuasicoherentHigherDirectImage B S hS f F n) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     (((modulePushforward B S hS f).rightDerived n).obj F).IsQuasicoherentOnSite := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   refine isQuasicoherentOnSite_of_forall_affine_chart B S hS _ fun V hV ↦ ?_
-  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).1
-    (chartBaseChangeSpace B S hS f V).2
+  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).obj
+    (chartBaseChangeSpace B S hS f V).property
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((moduleHigherPushforwardEtaleBaseChangeIso_of_preservesInjectives B S hS
       (chartBaseChangeInclusion B S hS f V)
@@ -111,17 +113,17 @@ As in degree zero those three properties of `f'` are supplied from those of `f`,
 Stacks 03HF, Stacks 03KL, part (3), and Stacks 03HE. -/
 theorem isQuasicoherentOnSite_rightDerived_of_forall_affine_chart_general (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ)
-    (hchart : ∀ V : SmallEtale B S hS Y.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
+    (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ)
+    (hchart : ∀ V : SmallEtale B S hS Y.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) →
       IsQuasiCompact B S hS (chartBaseChangeProjection B S hS f V).hom →
       IsQuasiSeparated B S hS (chartBaseChangeProjection B S hS f V).hom →
-      IsQuasiCompactSpace B S hS (chartBaseChangeSpace B S hS f V).1 →
-      have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).1
-        (chartBaseChangeSpace B S hS f V).2
+      IsQuasiCompactSpace B S hS (chartBaseChangeSpace B S hS f V).obj →
+      have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).obj
+        (chartBaseChangeSpace B S hS f V).property
       (((modulePushforward B S hS (chartBaseChangeProjection B S hS f V)).rightDerived n).obj
         ((chartBaseChangeModulePullback B S hS f V).obj F)).IsQuasicoherentOnSite) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     (((modulePushforward B S hS f).rightDerived n).obj F).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_rightDerived_of_chartwise_general B S hS f F n
     fun V hV ↦ hchart V hV (isQuasiCompact_chartBaseChangeProjection B S hS f V hfqc)

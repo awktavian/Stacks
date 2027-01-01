@@ -132,7 +132,7 @@ theorem forgetRing_map_pushforwardCompIso_hom (a : A₁ ⟶ A₂) (y : A₂ ⟶ 
           (smallEtaleRingedTopos B S hS A₁).O) =
       (smallToposMorphismTypeU_comp B S hS a y).hom.app (structureSetSheaf B S hS A₁) :=
     underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS X.1) _ (smallToposMorphismTypeU_comp B S hS a y)
+      (SmallEtale.topology B S hS X.obj) _ (smallToposMorphismTypeU_comp B S hS a y)
   rw [pushforwardCompIso_hom]
   refine ((smallEtaleRingedTopos B S hS X).forgetRing.map_comp _ _).trans ?_
   refine (congrArg₂ (fun p q => p ≫ q) hcomp hiso).trans ?_
@@ -177,7 +177,7 @@ theorem forgetRing_map_map_pushforwardAlgMap_comp (a : A₁ ⟶ A₂) (b : A₂ 
       ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS y).toToposHom).map
         (pushforwardAlgMap B S hS a b)) =
         (smallToposMorphismTypeU B S hS y).pushforward.map (pushforwardSetMap B S hS a b) :=
-    (underlyingRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS X.1)
+    (underlyingRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS X.obj)
       (Φ := (smallEtaleRingedToposHom B S hS y).toToposHom.pushforward)
       (pushforwardAlgMap B S hS a b)).trans
       (congrArg (smallToposMorphismTypeU B S hS y).pushforward.map

@@ -139,7 +139,7 @@ public theorem chartRingMap_comp_awayMap {j k m : ℕ} (g : powSections L j) (h 
   have hw : DirectSum.of (powSections L) k h ^ (n + 1) ∈ grading L (k * (n + 1)) := by
     rw [← Stacks.SectionRingChartMap.of_powSec_eq_pow]
     exact Stacks.ExternalGrading.of_mem_summand _ _
-  show Stacks.SectionRingChartMap.chartRingMap L c hVc
+  change Stacks.SectionRingChartMap.chartRingMap L c hVc
       (HomogeneousLocalization.awayMap (grading L)
         (Stacks.ExternalGrading.of_mem_summand k h) hc _) = _
   rw [HomogeneousLocalization.awayMap_mk, chartRingMap_mk' L c hVc hm.symm,
@@ -164,7 +164,7 @@ private theorem chartHomOn_eq_awayι_of_mul {j k m : ℕ} (g : powSections L j) 
     (hVh : V ≤ nvOpen L h) (hVc : V ≤ nvOpen L c)
     (hc : DirectSum.of (powSections L) m c
       = DirectSum.of (powSections L) j g * DirectSum.of (powSections L) k h) :
-    (chartHomOn L g hj hVg).1
+    (chartHomOn L g hj hVg).val
       = V.toSpecΓ ≫ Spec.map (CommRingCat.ofHom
             (Stacks.SectionRingChartMap.chartRingMap L c hVc)) ≫
           Proj.awayι (grading L) (DirectSum.of (powSections L) m c)
@@ -181,7 +181,7 @@ at the product `ab` with Mathlib's open immersion `Spec (Γ_*(X, L)_{ab})₀ ⟶
 public theorem chartHomOn_eq_awayι {d e : ℕ} (a : powSections L d) (b : powSections L e)
     (hd : 0 < d) (hVa : V ≤ nvOpen L a) (hVb : V ≤ nvOpen L b)
     (hV : V ≤ nvOpen L (mul a b)) (hde : 0 < d + e) :
-    (chartHomOn L a hd hVa).1
+    (chartHomOn L a hd hVa).val
       = V.toSpecΓ ≫ Spec.map (CommRingCat.ofHom
             (Stacks.SectionRingChartMap.chartRingMap L (mul a b) hV)) ≫
           Proj.awayι (grading L) (DirectSum.of (powSections L) (d + e) (mul a b))
@@ -197,7 +197,7 @@ open is `X_a ∩ X_b`.
 This is the compatibility the gluing of Stacks Tag 01PZ runs on. -/
 public theorem chartHomOn_eq {d e : ℕ} (a : powSections L d) (b : powSections L e) (hd : 0 < d)
     (he : 0 < e) (hVa : V ≤ nvOpen L a) (hVb : V ≤ nvOpen L b) :
-    (chartHomOn L a hd hVa).1 = (chartHomOn L b he hVb).1 := by
+    (chartHomOn L a hd hVa).val = (chartHomOn L b he hVb).val := by
   have hV : V ≤ nvOpen L (mul a b) := Stacks.SectionRingChartMap.le_nvOpen_mul L hVa hVb
   have hde : 0 < d + e := by omega
   refine (chartHomOn_eq_awayι L a b hd hVa hVb hV hde).trans ?_

@@ -5,7 +5,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.ResidueField
 public import StacksCore.Tactic.StacksAttribute
-public import StacksFrontier.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup
+public import StacksFrontier.AlgebraicGeometry.Divisors.PrimeDivisor
 public import StacksFrontier.RingTheory.DiscreteValuationRing.Unramified
 
 /-!
@@ -78,20 +78,19 @@ public structure CodimensionOnePullbackSetup where
   /-- The inverse image of the open subscheme is dense. -/
   dense_U' : DenseRange (pullback.fst g U.ι).base
   /-- Every boundary prime divisor of the ambient scheme has a discrete valuation local ring. -/
-  dvr_X : ∀ Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor X,
+  dvr_X : ∀ Z : PrimeDivisor X,
     Z.genericPoint ∉ U →
     ∃ _ : IsDomain (X.presheaf.stalk Z.genericPoint),
       IsDiscreteValuationRing (X.presheaf.stalk Z.genericPoint)
   /-- Every boundary prime divisor of the source has a discrete valuation local ring. -/
-  dvr_X' : ∀ Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor X',
+  dvr_X' : ∀ Z : PrimeDivisor X',
     Z.genericPoint ∉ Set.range (pullback.fst g U.ι).base →
     ∃ _ : IsDomain (X'.presheaf.stalk Z.genericPoint),
       IsDiscreteValuationRing (X'.presheaf.stalk Z.genericPoint)
   /-- The morphism carries boundary prime divisors to boundary prime divisors. -/
-  maps_boundary : ∀ Z' : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor
-    X',
+  maps_boundary : ∀ Z' : PrimeDivisor X',
     Z'.genericPoint ∉ Set.range (pullback.fst g U.ι).base →
-    ∃ Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor X,
+    ∃ Z : PrimeDivisor X,
       Z.genericPoint ∉ U ∧ g Z'.genericPoint = Z.genericPoint
 
 /-- The inverse-image open scheme. -/
@@ -128,7 +127,7 @@ public def IsFieldFactorAt {X U Y : Scheme.{u}} (j : U ⟶ X) (f : Y ⟶ U)
 its discrete valuation local ring. -/
 public def IsUnramifiedInCodimensionOne {X U Y : Scheme.{u}}
     (j : U ⟶ X) (f : Y ⟶ U) : Prop :=
-  ∀ (Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor X),
+  ∀ (Z : PrimeDivisor X),
     Z.genericPoint ∉ Set.range j.base →
     ∀ (hD : IsDomain (X.presheaf.stalk Z.genericPoint))
       (hV : IsDiscreteValuationRing (X.presheaf.stalk Z.genericPoint)),
@@ -148,7 +147,7 @@ public def IsUnramifiedInCodimensionOne {X U Y : Scheme.{u}}
 its discrete valuation local ring. -/
 public def IsTamelyRamifiedInCodimensionOne {X U Y : Scheme.{u}}
     (j : U ⟶ X) (f : Y ⟶ U) : Prop :=
-  ∀ (Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor X),
+  ∀ (Z : PrimeDivisor X),
     Z.genericPoint ∉ Set.range j.base →
     ∀ (hD : IsDomain (X.presheaf.stalk Z.genericPoint))
       (hV : IsDiscreteValuationRing (X.presheaf.stalk Z.genericPoint)),

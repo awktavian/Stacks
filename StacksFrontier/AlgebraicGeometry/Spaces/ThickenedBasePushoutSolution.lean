@@ -28,6 +28,9 @@ as the source's proof of 0D3Q does.
 * [Stacks Project, Tag 0D3X](https://stacks.math.columbia.edu/tag/0D3X)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Deformation Deformation.AlgebraExtension
@@ -37,8 +40,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -48,7 +49,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 post-composition with `φ` is injective on the maps out of the base ideal. -/
 theorem exists_kernelChangeHom_of_injective
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXc : IsQuasiCompactSpace B S hS X.1) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXc : IsQuasiCompactSpace B S hS X.obj) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (f : X ⟶ D) (i : D ⟶ D')
     (P : RingedToposExtensionProblem (smallEtaleRingedTopos B S hS X)
       (smallEtaleRingedTopos B S hS D))
@@ -57,18 +58,19 @@ theorem exists_kernelChangeHom_of_injective
       (smallEtaleInverseImageRing B S hS i).obj (smallEtaleRingedTopos B S hS D').O)
     (heBase : eBase.hom ≫ (smallEtaleRingedToposHom B S hS i).fSharpInverseImage =
       P.baseReduction)
-    {N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
+    {N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
     (φ : P.G ⟶ N)
-    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2 hXc hXs
+    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj
+             X.property hXc hXs
       IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ)))
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ)))
     (hinj : ∀ d₁ d₂ : P.I ⟶ (SheafOfModules.restrictScalars ((sheafCompose
-        (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+        (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
           P.f.fSharpInverseImage)).obj P.G,
-      d₁ ≫ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.1)
+      d₁ ≫ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map P.f.fSharpInverseImage)).map φ =
-        d₂ ≫ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.1)
+        d₂ ≫ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map P.f.fSharpInverseImage)).map φ →
         d₁ = d₂)
     (R : (RingedToposExtensionProblem.changeKernel P φ).CompatibleFirstOrderThickening) :
@@ -79,19 +81,19 @@ theorem exists_kernelChangeHom_of_injective
   | mk Pf baseExt red hred hsq I G incl c hzero huniv =>
   subst hPf
   let a₁ := inverseImageBaseMap B S hS (f ≫ i)
-  let hF := isPushoutFunctor_sitePushoutFunctor (smallEtaleModelTopology B S hS X.1)
+  let hF := isPushoutFunctor_sitePushoutFunctor (smallEtaleModelTopology B S hS X.obj)
     (modelEquiv B S hS X) a₁ φ
-  have : (sitePushoutFunctor (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X) a₁
+  have : (sitePushoutFunctor (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X) a₁
       φ).IsEquivalence :=
     isEquivalence_of_isPushoutFunctor_of_isIso_coherator_map_of_qcqs B S hS (f ≫ i) hZ hXc hXs
       φ hF hDQ
   have := isLocallySurjective_inverseImage_map B S hS f red hred
-  have : (SmallEtale.topology B S hS X.1).HasSheafCompose (forget CommRingCat.{u}) :=
+  have : (SmallEtale.topology B S hS X.obj).HasSheafCompose (forget CommRingCat.{u}) :=
     inferInstance
   exact RingedToposExtensionProblem.exists_kernelChangeHom_of_isPushoutFunctor.{u, u + 1, u, u,
       u + 1, u}
     (A := inverseImageBase B S hS (f ≫ i)) (a := a₁) (N := N)
-    (F := sitePushoutFunctor (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X) a₁ φ)
+    (F := sitePushoutFunctor (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X) a₁ φ)
     (X := smallEtaleRingedTopos B S hS X) (B := smallEtaleRingedTopos B S hS D)
     ⟨smallEtaleRingedToposHom B S hS f, baseExt, red, hred, hsq, I, G, incl, c, hzero, huniv⟩
     (thickenedBaseIso B S hS f i eBase) (thickenedBaseIso_hom_comp B S hS f i eBase red heBase)
@@ -107,7 +109,7 @@ isomorphism. Then every solution `𝒪''` of the problem with ideal module `𝒢
 over the change of ideal module along `φ` from a solution `𝒪'` of `P`. -/
 theorem exists_kernelChangeHom_of_isIso_coherator_map_of_qcqs
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXc : IsQuasiCompactSpace B S hS X.1) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXc : IsQuasiCompactSpace B S hS X.obj) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (f : X ⟶ D) (i : D ⟶ D') (hi : IsClosedImmersion B S hS i.hom)
     (P : RingedToposExtensionProblem (smallEtaleRingedTopos B S hS X)
       (smallEtaleRingedTopos B S hS D))
@@ -116,12 +118,13 @@ theorem exists_kernelChangeHom_of_isIso_coherator_map_of_qcqs
       (smallEtaleInverseImageRing B S hS i).obj (smallEtaleRingedTopos B S hS D').O)
     (heBase : eBase.hom ≫ (smallEtaleRingedToposHom B S hS i).fSharpInverseImage =
       P.baseReduction)
-    {N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
+    {N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
     (φ : P.G ⟶ N)
-    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2 hXc hXs
+    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj
+             X.property hXc hXs
       IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ)))
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ)))
     (R : (RingedToposExtensionProblem.changeKernel P φ).CompatibleFirstOrderThickening) :
     ∃ P' : P.CompatibleFirstOrderThickening,
       Nonempty (RingedToposExtensionProblem.KernelChangeHom.{u, u + 1, u, u, u + 1, u} (S := P) φ

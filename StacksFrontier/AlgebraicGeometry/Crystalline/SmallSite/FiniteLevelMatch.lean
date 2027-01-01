@@ -109,6 +109,13 @@ that one.  What remains, and is deliberately not stated here under any weaker fo
 * [Stacks Project, Tag 07KH](https://stacks.math.columbia.edu/tag/07KH)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial AlgebraicGeometry
@@ -147,7 +154,7 @@ levels are closed immersions of affine schemes, which is what hypothesis (2) of
 theorem surjective_levelThickeningMap_id {B : CompletedCrystallineThickening.{u, v, w} s}
     {k k' : ℕ} (h : IsPAdicLevel B.ring.ideal B.ring.dividedPowers s.p k)
     (h' : IsPAdicLevel B.ring.ideal B.ring.dividedPowers s.p k') (hk : k' ≤ k) :
-    Function.Surjective (levelThickeningMap h h' (𝟙 B) hk).1.hom.toRingHom := by
+    Function.Surjective (levelThickeningMap h h' (𝟙 B) hk).hom.hom.toRingHom := by
   intro y
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective y
   exact ⟨Ideal.Quotient.mk _ a, rfl⟩
@@ -157,7 +164,7 @@ special case of `Crystalline.surjective_levelThickeningMap_id` that
 `Crystalline.uniformLevelSystem` is built from. -/
 theorem surjective_uniformLevelSystem_transition
     (B : CompletedCrystallineThickening.{u, v, w} s) {e e' : ℕ} (h : e ≤ e') :
-    Function.Surjective ((uniformLevelSystem B).transition h).1.hom.toRingHom :=
+    Function.Surjective ((uniformLevelSystem B).transition h).hom.hom.toRingHom :=
   surjective_levelThickeningMap_id _ _ _
 
 end UniformSystem

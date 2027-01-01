@@ -144,7 +144,7 @@ theorem orderOfVanishingSection_canonical_eq_ord (Z : PrimeDivisor D.site D.base
       L hL hint (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX) s hs).trans hf.symm),
     Z.ord_mul D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX) f _ hfu hvu,
     Z.ord_algebraMap D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX) v
-      (hv.mem_nonZeroDivisors), Stacks.Chow.ord_eq_zero_of_isUnit hv]
+      (hv.mem_nonZeroDivisors), Ring.ord_of_isUnit hv]
   simp
 
 /-! ### Claim (1): `div_ℒ(s)` is carried by the family -/
@@ -156,7 +156,7 @@ variable {n : ℤ} (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (
 /-- The coefficient of `div_ℒ(s)` at a prime divisor is the order of vanishing of Stacks 0EPR
 at the canonical ratio. -/
 theorem canonicalDivisorCycle_apply_primeDivisor (Z : PrimeDivisor D.site D.base D.base_mem X) :
-    (canonicalDivisorCycle D sX hX hint L hL s hs hn).1
+    (canonicalDivisorCycle D sX hX hint L hL s hs hn).val
         (Z.toIntegralClosedSubspace D.site D.base D.base_mem) =
       haveI := fun W : PrimeDivisor D.site D.base D.base_mem X =>
         W.nontrivial_genericHenselianLocalRing D.site D.base D.base_mem hX.1
@@ -188,7 +188,7 @@ theorem canonicalDivisorCycle_apply_eq_zero_of_notMem {I : Type v}
       W.SectionGenerates D sX hX hint L hL s)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hW : ∀ i, (Zf i).toIntegralClosedSubspace D.site D.base D.base_mem ≠ W) :
-    (canonicalDivisorCycle D sX hX hint L hL s hs hn).1 W = 0 := by
+    (canonicalDivisorCycle D sX hX hint L hL s hs hn).val W = 0 := by
   obtain ⟨_, _, _⟩ := genericHenselianLocalRing_instances D sX hX hint
   by_cases hcod : codimension
       (integralClosedSubspaceSupport D.site D.base D.base_mem hX.1 W) = 1
@@ -254,22 +254,22 @@ theorem isPrincipalDivisorCycle_zsmul_canonicalDivisorCycleAt_sub
     D.site D.base D.base_mem hY.1 (isDecentSpace_of_isGood D sY hY) hintY hNY M hM τ τ' hτ hτ'
   refine ⟨hY, hintY, g ^ a, ?_⟩
   funext W
-  show a • ((canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).1 W -
-      (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).1 W) = _
+  change a • ((canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).val W -
+      (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).val W) = _
   by_cases hcod : codimension
       (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 W) = 1
-  · rw [show (canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).1 W = _ from
+  · rw [show (canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).val W = _ from
         divisorCycleCoefficients_of_codimension_eq_one D sY hY _ M τ _ hcod,
-      show (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).1 W = _ from
+      show (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).val W = _ from
         divisorCycleCoefficients_of_codimension_eq_one D sY hY _ M τ' _ hcod]
     unfold divisorCoefficients
     rw [hg, add_sub_cancel_left]
     simp only [principalDivisorCycleCoefficients, dite_eq_left hcod]
     have hz := congrFun (E.ord_zpow g a) (W.toPrimeDivisor D.site D.base D.base_mem hY.1 hcod)
     exact hz.symm
-  · rw [show (canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).1 W = 0 from
+  · rw [show (canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).val W = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY _ M τ _ hcod,
-      show (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).1 W = 0 from
+      show (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).val W = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY _ M τ' _ hcod]
     simp only [principalDivisorCycleCoefficients, dite_eq_right hcod, sub_self, smul_zero]
 
@@ -304,7 +304,8 @@ c_1(N) ∩ div_L(s) = ∑ ord_{B_i}(f_i) (Z_i → X)_* div_{N|Z_i}(t_i|Z_i), wit
 canonical choices (the cap product, the divisors and the ratios s = f_i s_i are constructed, not \
 carried) and for an arbitrary regular meromorphic section of N|Z_i in place of t_i|Z_i; the \
 second identity is the same statement with (L, s) and (N, t) exchanged. Claims (1)-(2) of the \
-section are canonicalDivisorCycle_apply_eq_zero_of_notMem, canonicalDivisorCycle_apply_primeDivisor \
+section are canonicalDivisorCycle_apply_eq_zero_of_notMem, \
+canonicalDivisorCycle_apply_primeDivisor \
 and orderOfVanishingSection_canonical_eq_ord"]
 theorem canonicalFirstChernCap_canonicalDivisorCycleAt
     (N : Modules.{u, u} D.site D.base D.base_mem X hX.1)
@@ -369,7 +370,7 @@ theorem canonicalFirstChernCap_canonicalDivisorCycleAt
       fun i => (Zf i).toIntegralClosedSubspace D.site D.base D.base_mem :=
     (PrimeDivisor.injective_toIntegralClosedSubspace D.site D.base D.base_mem).comp hinj
   have hcover : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-      (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).1 W ≠ 0 →
+      (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).val W ≠ 0 →
         ∃ i, (Zf i).toIntegralClosedSubspace D.site D.base D.base_mem = W := by
     intro W hW
     by_contra h
@@ -381,7 +382,7 @@ theorem canonicalFirstChernCap_canonicalDivisorCycleAt
     ← sub_eq_zero, ← map_sub, ← cycleFamilySum_sub]
   refine chowClass_cycleFamilySum_eq_zero.{v} D sX hX k
     (fun i => (Zf i).toIntegralClosedSubspace D.site D.base D.base_mem) hfin _ hdim fun i => ?_
-  have hα : (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).1
+  have hα : (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).val
       ((Zf i).toIntegralClosedSubspace D.site D.base D.base_mem) =
       (Zf i).ord D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX)
         (f i : (Zf i).genericTotalFractionRing D.site D.base D.base_mem hX.1
@@ -436,7 +437,7 @@ fails to generate form a locally finite family (by 0EPS)"]
 theorem locallyFinite_primeDivisor_not_sectionGenerates :
     LocallyFinite fun W : {W : PrimeDivisor D.site D.base D.base_mem X //
         ¬ (W.SectionGenerates D sX hX hint L hL s ∧ W.SectionGenerates D sX hX hint N hN t)} =>
-      W.1.support D.site D.base D.base_mem X := by
+      W.val.support D.site D.base D.base_mem X := by
   classical
   have hirr := hint.irreducibleSpace
   have hUs := nonempty_generatingLocus_of_isRegularMeromorphicSection D.site D.base D.base_mem
@@ -455,7 +456,7 @@ theorem locallyFinite_primeDivisor_not_sectionGenerates :
     (fun W hW hmem => hW ⟨W.sectionGenerates_of_mem_generatingLocus D sX hX hint L hL s hmem.1,
       W.sectionGenerates_of_mem_generatingLocus D sX hX hint N hN t hmem.2⟩)
   refine (h.comp_injective Subtype.val_injective).subset fun W => ?_
-  simp only [Function.comp_apply, ite_eq_left W.2, subset_refl]
+  simp only [Function.comp_apply, ite_eq_left W.property, subset_refl]
 
 end Existence
 

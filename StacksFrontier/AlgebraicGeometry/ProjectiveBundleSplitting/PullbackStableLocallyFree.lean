@@ -94,7 +94,7 @@ theorem isSplitEpi_stalkFunctor_map_of_isLocallyFree
     (X : AlgebraicGeometry.RingedSpace.{u, u})
     {E F G : SheafOfModules.{u} (structureSheafRing X)} {f : E ⟶ F} {g : F ⟶ G}
     (hfg : f ≫ g = 0) (hSE : (ShortComplex.mk f g hfg).ShortExact)
-    (hG : SheafOfModules.IsLocallyFree G) (x : X.carrier) :
+    (hG : SheafOfModules.IsLocallyFree (R := structureSheafRing X) G) (x : X.carrier) :
     IsSplitEpi ((AlgebraicGeometry.SheafOfModules.stalkFunctor
       (structureSheafRing X) x).map g) :=
   let S := @Stacks.AlgebraicGeometry.ProjEulerSequence.stalkSplittingOfShortExactLocallyFree
@@ -111,7 +111,7 @@ is projective, and a module pullback keeps the kernel inclusion of a stalkwise-s
 injective. -/
 theorem mono_pullback_map_kernel_ι_of_isLocallyFree {X X' : Scheme.{u}} (g : X' ⟶ X)
     {S : ShortComplex X.Modules} (hS : S.ShortExact)
-    (h₃ : SheafOfModules.IsLocallyFree S.X₃) :
+    (h₃ : SheafOfModules.IsLocallyFree (R := X.ringCatSheaf) S.X₃) :
     Mono ((Scheme.Modules.pullback g).map (kernel.ι S.g)) :=
   Stacks.RingedSpace.mono_modulePullback_map_kernel_ι_of_isSplitEpi_stalk
     g.toLRSHom.toShHom S.g
@@ -124,7 +124,7 @@ cokernel half is free, pullback being a left adjoint; monicity on the left comes
 splitting of the sequence at every stalk. -/
 theorem shortExact_map_pullback_of_isLocallyFree {X X' : Scheme.{u}} (g : X' ⟶ X)
     {S : ShortComplex X.Modules} (hS : S.ShortExact)
-    (h₃ : SheafOfModules.IsLocallyFree S.X₃) :
+    (h₃ : SheafOfModules.IsLocallyFree (R := X.ringCatSheaf) S.X₃) :
     (S.map (Scheme.Modules.pullback g)).ShortExact := by
   have hmk := hS.mono_f
   refine AlgebraicGeometry.shortExact_map_pullback_of_mono g hS ?_
@@ -148,7 +148,8 @@ theorem shortExact_map_pullback_of_isLocallyFree {X X' : Scheme.{u}} (g : X' ⟶
 `Stacks.ProjectiveBundleSplitting.shortExact_map_pullback_kernelSequence` is stated in, with the
 invertibility of the quotient weakened to local freeness. -/
 theorem shortExact_map_pullback_kernelSequence_of_isLocallyFree {X X' : Scheme.{u}} (g : X' ⟶ X)
-    {E L : X.Modules} (q : E ⟶ L) (hq : Epi q) (hL : SheafOfModules.IsLocallyFree L) :
+    {E L : X.Modules} (q : E ⟶ L) (hq : Epi q)
+    (hL : SheafOfModules.IsLocallyFree (R := X.ringCatSheaf) L) :
     ((ShortComplex.mk (kernel.ι q) q (kernel.condition q)).map
       (Scheme.Modules.pullback g)).ShortExact :=
   have := hq

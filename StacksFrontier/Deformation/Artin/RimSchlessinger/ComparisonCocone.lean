@@ -51,7 +51,7 @@ variable (h : f ≫ i = g ≫ j)
 
 /-- In a category fibred in groupoids, a morphism between objects of one fibre lying over the
 identity is an isomorphism of the fibre. -/
-noncomputable def fiberIsoOfIsHomLift {S : C} {a b : q.Fiber S} (φ : a.1 ⟶ b.1)
+noncomputable def fiberIsoOfIsHomLift {S : C} {a b : q.Fiber S} (φ : a.val ⟶ b.val)
     [q.IsHomLift (𝟙 S) φ] : a ≅ b :=
   haveI := hq.isIso_of_isHomLift_isIso (𝟙 S) φ
   { hom := ⟨φ, inferInstance⟩
@@ -61,12 +61,12 @@ noncomputable def fiberIsoOfIsHomLift {S : C} {a b : q.Fiber S} (φ : a.1 ⟶ b.
 
 /-- The underlying morphism of `(fiberIsoOfIsHomLift hq φ).hom` is `φ`. -/
 @[simp]
-lemma fiberInclusion_map_fiberIsoOfIsHomLift_hom {S : C} {a b : q.Fiber S} (φ : a.1 ⟶ b.1)
+lemma fiberInclusion_map_fiberIsoOfIsHomLift_hom {S : C} {a b : q.Fiber S} (φ : a.val ⟶ b.val)
     [q.IsHomLift (𝟙 S) φ] : Fiber.fiberInclusion.map (fiberIsoOfIsHomLift hq φ).hom = φ := rfl
 
 /-- The underlying morphism of `(fiberIsoOfIsHomLift hq φ).inv` is the inverse of `φ`. -/
 @[simp]
-lemma fiberInclusion_map_fiberIsoOfIsHomLift_inv {S : C} {a b : q.Fiber S} (φ : a.1 ⟶ b.1)
+lemma fiberInclusion_map_fiberIsoOfIsHomLift_inv {S : C} {a b : q.Fiber S} (φ : a.val ⟶ b.val)
     [q.IsHomLift (𝟙 S) φ] :
     Fiber.fiberInclusion.map (fiberIsoOfIsHomLift hq φ).inv =
       (haveI := hq.isIso_of_isHomLift_isIso (𝟙 S) φ; CategoryTheory.inv φ) := rfl
@@ -83,13 +83,13 @@ public theorem essSurj_fiberSquareComparison_of_nonempty_cocone
       inferInstance
     obtain ⟨K⟩ := hcoc ⟨_, _, _, _, _, hα, hβ⟩
     let zF : q.Fiber Z := Fiber.mk (IsHomLift.codomain_eq q i K.ξ)
-    let ξ : T.fst.1 ⟶ zF.1 := K.ξ
-    let η : T.snd.1 ⟶ zF.1 := K.η
+    let ξ : T.fst.val ⟶ zF.val := K.ξ
+    let η : T.snd.val ⟶ zF.val := K.η
     have : q.IsHomLift i ξ := K.isHomLift_ξ
     have : q.IsHomLift j η := K.isHomLift_η
-    let φx : T.fst.1 ⟶ (c.obj i zF).1 :=
+    let φx : T.fst.val ⟶ (c.obj i zF).val :=
       hq.fill (f := i) (g := 𝟙 V) (f' := i) (by simp) (c.map i zF) ξ
-    let φy : T.snd.1 ⟶ (c.obj j zF).1 :=
+    let φy : T.snd.val ⟶ (c.obj j zF).val :=
       hq.fill (f := j) (g := 𝟙 W) (f' := j) (by simp) (c.map j zF) η
     have : q.IsHomLift (𝟙 V) φx := hq.fill_isHomLift _ _ _
     have : q.IsHomLift (𝟙 W) φy := hq.fill_isHomLift _ _ _
@@ -134,12 +134,14 @@ public theorem hasUniqueSquareCocones_of_fullyFaithful
   let xF : q.Fiber V := Fiber.mk (IsHomLift.codomain_eq q f s.α)
   let yF : q.Fiber W := Fiber.mk (IsHomLift.codomain_eq q g s.β)
   let uF : q.Fiber U := Fiber.mk (IsHomLift.domain_eq q f s.α)
-  let α : uF.1 ⟶ xF.1 := s.α
-  let β : uF.1 ⟶ yF.1 := s.β
+  let α : uF.val ⟶ xF.val := s.α
+  let β : uF.val ⟶ yF.val := s.β
   have : q.IsHomLift f α := s.isHomLift_α
   have : q.IsHomLift g β := s.isHomLift_β
-  let a : uF.1 ⟶ (c.obj f xF).1 := hq.fill (f := f) (g := 𝟙 U) (f' := f) (by simp) (c.map f xF) α
-  let b : uF.1 ⟶ (c.obj g yF).1 := hq.fill (f := g) (g := 𝟙 U) (f' := g) (by simp) (c.map g yF) β
+  let a : uF.val ⟶ (c.obj f xF).val := hq.fill (f := f) (g := 𝟙 U) (f' :=
+      f) (by simp) (c.map f xF) α
+  let b : uF.val ⟶ (c.obj g yF).val := hq.fill (f := g) (g := 𝟙 U) (f' :=
+      g) (by simp) (c.map g yF) β
   have : q.IsHomLift (𝟙 U) a := hq.fill_isHomLift _ _ _
   have : q.IsHomLift (𝟙 U) b := hq.fill_isHomLift _ _ _
   have ea : a ≫ c.map f xF = α := hq.fill_fac _ _ _
@@ -153,15 +155,15 @@ public theorem hasUniqueSquareCocones_of_fullyFaithful
       Fiber.fiberInclusion.map ι.hom.fst ≫ c.map i (zOf L) = L.ξ ∧
       Fiber.fiberInclusion.map ι.hom.snd ≫ c.map j (zOf L) = L.η := by
     intro L
-    let ξ : xF.1 ⟶ (zOf L).1 := L.ξ
-    let η : yF.1 ⟶ (zOf L).1 := L.η
+    let ξ : xF.val ⟶ (zOf L).val := L.ξ
+    let η : yF.val ⟶ (zOf L).val := L.η
     have : q.IsHomLift i ξ := L.isHomLift_ξ
     have : q.IsHomLift j η := L.isHomLift_η
     have : q.IsHomLift i (c.map i (zOf L)) := inferInstance
     have : q.IsHomLift j (c.map j (zOf L)) := inferInstance
-    let φx : xF.1 ⟶ (c.obj i (zOf L)).1 :=
+    let φx : xF.val ⟶ (c.obj i (zOf L)).val :=
       hq.fill (f := i) (g := 𝟙 V) (f' := i) (by simp) (c.map i (zOf L)) ξ
-    let φy : yF.1 ⟶ (c.obj j (zOf L)).1 :=
+    let φy : yF.val ⟶ (c.obj j (zOf L)).val :=
       hq.fill (f := j) (g := 𝟙 W) (f' := j) (by simp) (c.map j (zOf L)) η
     have : q.IsHomLift (𝟙 V) φx := hq.fill_isHomLift _ _ _
     have : q.IsHomLift (𝟙 W) φy := hq.fill_isHomLift _ _ _
@@ -202,10 +204,10 @@ public theorem hasUniqueSquareCocones_of_fullyFaithful
     · exact eφy
   obtain ⟨ιK, hKξ, hKη⟩ := key K
   obtain ⟨ιK', hK'ξ, hK'η⟩ := key K'
-  let ξK : xF.1 ⟶ (zOf K).1 := K.ξ
-  let ηK : yF.1 ⟶ (zOf K).1 := K.η
-  let ξK' : xF.1 ⟶ (zOf K').1 := K'.ξ
-  let ηK' : yF.1 ⟶ (zOf K').1 := K'.η
+  let ξK : xF.val ⟶ (zOf K).val := K.ξ
+  let ηK : yF.val ⟶ (zOf K).val := K.η
+  let ξK' : xF.val ⟶ (zOf K').val := K'.ξ
+  let ηK' : yF.val ⟶ (zOf K').val := K'.η
   replace hKξ : Fiber.fiberInclusion.map ιK.hom.fst ≫ c.map i (zOf K) = ξK := hKξ
   replace hKη : Fiber.fiberInclusion.map ιK.hom.snd ≫ c.map j (zOf K) = ηK := hKη
   replace hK'ξ : Fiber.fiberInclusion.map ιK'.hom.fst ≫ c.map i (zOf K') = ξK' := hK'ξ
@@ -248,8 +250,8 @@ public theorem hasUniqueSquareCocones_of_fullyFaithful
     let t₂ : zOf K ⟶ zOf K' := ⟨θ₂.θ, θ₂.isHomLift_θ⟩
     have hιx : IsIso (Fiber.fiberInclusion.map ιK.hom.fst) := inferInstance
     have hιy : IsIso (Fiber.fiberInclusion.map ιK.hom.snd) := inferInstance
-    let u₁ : (zOf K).1 ⟶ (zOf K').1 := θ₁.θ
-    let u₂ : (zOf K).1 ⟶ (zOf K').1 := θ₂.θ
+    let u₁ : (zOf K).val ⟶ (zOf K').val := θ₁.θ
+    let u₂ : (zOf K).val ⟶ (zOf K').val := θ₂.θ
     have c₁ : ξK ≫ u₁ = ξK ≫ u₂ := θ₁.comm_ξ.trans θ₂.comm_ξ.symm
     have c₂ : ηK ≫ u₁ = ηK ≫ u₂ := θ₁.comm_η.trans θ₂.comm_η.symm
     have ex : c.map i (zOf K) ≫ u₁ = c.map i (zOf K) ≫ u₂ := by

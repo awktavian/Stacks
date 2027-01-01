@@ -142,17 +142,17 @@ theorem surjective_flat_lfp_smallQuotientStackProjection
     (hslfp : Space.IsLocallyOfFinitePresentation C S hS G.source.hom)
     (htlfp : Space.IsLocallyOfFinitePresentation C S hS G.target.hom)
     (V : BigFppfOver C S hS)
-    (y : BigFppfOver C V.left.1 V.left.2 ⥤ (smallQuotientStackCFG G).val.obj)
+    (y : BigFppfOver C V.left.obj V.left.property ⥤ (smallQuotientStackCFG G).val.obj)
     (hy : y ⋙ (smallQuotientStackCFG G).val.p = Over.map V.hom)
-    (F : (BigFppfOver C V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace C V.left.1 V.left.2 F)
+    (F : (BigFppfOver C V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace C V.left.obj V.left.property F)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom) (fibredCategory C S hS G.objects.obj).val.p
         (smallQuotientStackCFG G).val.p y
         (CatFiberedInGroupoids.homFunctor (smallQuotientStackProjection G)))
       (presheafOfCategories (F ⋙ typeToCat)).p)) :
     let g := (algebraicSpaceMap C S hS V
-      ((spacesOverSmallerBaseFunctor C V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+      ((spacesOverSmallerBaseFunctor C V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
     Space.IsSurjective C S hS g ∧ Space.IsFlat C S hS g ∧
       Space.IsLocallyOfFinitePresentation C S hS g := by
   obtain ⟨hsurj, hflat, hlfp⟩ :=

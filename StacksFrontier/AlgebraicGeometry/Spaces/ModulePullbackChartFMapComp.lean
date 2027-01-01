@@ -74,7 +74,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The morphism of modules of the chart sections is the unit.**  The morphism
 `M ⟶ f_*f^*M` which the chart correspondence of Stacks 03G4 attaches to the chart sections
 `AlgebraicGeometry.Space.modulePullbackChartFMap` is the unit of `f^* ⊣ f_*` at `M`. -/
-theorem moduleFMapHom_modulePullbackChartFMap (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem moduleFMapHom_modulePullbackChartFMap (f : X ⟶
+    Y) (M : Modules.{u, u} B S hS Y.obj Y.property) :
     moduleFMapHom B S hS f ((modulePullback B S hS f).obj M) M
         (modulePullbackChartFMap B S hS f M) =
       (modulePullbackAdjunction B S hS f).unit.app M :=
@@ -85,8 +86,9 @@ theorem moduleFMapHom_modulePullbackChartFMap (f : X ⟶ Y) (M : Modules.{u, u} 
 
 /-- Two morphisms of modules whose composite is a third act on sections as the third does.
 Stated for arbitrary morphisms so that the composite is never unfolded. -/
-theorem val_app_val_app_of_comp_eq {M₁ M₂ M₃ : Modules.{u, u} B S hS Z.1 Z.2} (φ₁ : M₁ ⟶ M₂)
-    (φ₂ : M₂ ⟶ M₃) (ψ : M₁ ⟶ M₃) (h : φ₁ ≫ φ₂ = ψ) (T : (SmallEtale B S hS Z.1)ᵒᵖ)
+theorem val_app_val_app_of_comp_eq {M₁ M₂ M₃ : Modules.{u, u} B S hS Z.obj Z.property}
+    (φ₁ : M₁ ⟶ M₂)
+    (φ₂ : M₂ ⟶ M₃) (ψ : M₁ ⟶ M₃) (h : φ₁ ≫ φ₂ = ψ) (T : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (s : M₁.val.obj T) : φ₂.val.app T (φ₁.val.app T s) = ψ.val.app T s :=
   (comp_val_app_apply B S hS φ₁ φ₂ T s).symm.trans
     (congrArg (fun φ : M₁ ⟶ M₃ ↦ φ.val.app T s) h)
@@ -96,12 +98,13 @@ if `C : N ⟶ h_*P` followed by `h_*φ` is `D : N ⟶ h_*Q`, then `φ` applied t
 of a value of `C` is the chart component of the corresponding value of `D`.  Stated for
 arbitrary morphisms so that nothing is unfolded. -/
 theorem val_app_modulePushforwardCounitApp_of_comp_eq {X' : AlgebraicSpaces B S hS} (h : X' ⟶ Z)
-    {N : Modules.{u, u} B S hS Z.1 Z.2} {P Q : Modules.{u, u} B S hS X'.1 X'.2} (φ : P ⟶ Q)
+    {N : Modules.{u, u} B S hS Z.obj Z.property} {P Q : Modules.{u, u} B S hS X'.obj X'.property}
+    (φ : P ⟶ Q)
     (C : N ⟶ (modulePushforward B S hS h).obj P) (D : N ⟶ (modulePushforward B S hS h).obj Q)
-    (hCD : C ≫ (modulePushforward B S hS h).map φ = D) {U' : SmallEtale B S hS X'.1}
-    {W' : SmallEtale B S hS Z.1}
-    (e : (SmallEtale.toOver B S hS X'.1).obj U' ⟶ (SmallEtale.toOver B S hS Z.1).obj W')
-    (he : U'.1.hom ≫ h.hom = yoneda.map e ≫ W'.1.hom) (s : N.val.obj (op W')) :
+    (hCD : C ≫ (modulePushforward B S hS h).map φ = D) {U' : SmallEtale B S hS X'.obj}
+    {W' : SmallEtale B S hS Z.obj}
+    (e : (SmallEtale.toOver B S hS X'.obj).obj U' ⟶ (SmallEtale.toOver B S hS Z.obj).obj W')
+    (he : U'.obj.hom ≫ h.hom = yoneda.map e ≫ W'.obj.hom) (s : N.val.obj (op W')) :
     φ.val.app (op U') (modulePushforwardCounitApp B S hS h P ⟨U', W', e, he⟩
         (C.val.app (op W') s)) =
       modulePushforwardCounitApp B S hS h Q ⟨U', W', e, he⟩ (D.val.app (op W') s) :=
@@ -112,7 +115,7 @@ theorem val_app_modulePushforwardCounitApp_of_comp_eq {X' : AlgebraicSpaces B S 
 
 section Comp
 
-variable (f : X ⟶ Y) (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2)
+variable (f : X ⟶ Y) (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- The composite morphism of modules attached to the chart sections along `g` and the chart
 sections along `f` is the composite of the two units and the comparison of direct images. -/
@@ -167,12 +170,12 @@ end Comp
 
 section Chart
 
-variable (f : X ⟶ Y) (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2)
-    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
+variable (f : X ⟶ Y) (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property)
+    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
 
 /-- The chart section along `f` of the chart section along `g` is the value of the composite
 linear map of sections at the composed chart diagram. -/

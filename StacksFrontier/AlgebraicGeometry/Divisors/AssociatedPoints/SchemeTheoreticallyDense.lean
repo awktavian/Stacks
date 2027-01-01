@@ -93,20 +93,20 @@ private lemma appTop_injective_of_associatedPoints_subset {X : Scheme.{u}}
   let aA : Γ(X, W) := W.topIso.hom a
   have hzero : assMap Γ(X, W) Γ(X, W) aA = 0 := by
     funext p
-    let qspec : PrimeSpectrum Γ(X, W) := ⟨p.1, p.2.1⟩
+    let qspec : PrimeSpectrum Γ(X, W) := ⟨p.val, p.property.toIsPrime⟩
     let z : S := hW.isoSpec.inv qspec
-    let x : X := z.1
-    have hxW : x ∈ W := z.2
+    let x : X := z.val
+    have hxW : x ∈ W := z.property
     let y : W := z
     have hpEq : hW.primeIdealOf ⟨x, hxW⟩ = qspec := by
       change (hW.isoSpec.inv ≫ hW.isoSpec.hom) qspec = qspec
       rw [hW.isoSpec.inv_hom_id]
       rfl
-    have hpStacks0 : (⊥ : Submodule Γ(X, W) Γ(X, W)).IsAssociatedPrime p.1 :=
-      AssociatedPrimes.mem_iff.mp p.2
+    have hpStacks0 : (⊥ : Submodule Γ(X, W) Γ(X, W)).IsAssociatedPrime p.val :=
+      AssociatedPrimes.mem_iff.mp p.property
     obtain ⟨hp, m, hm⟩ := (Submodule.isAssociatedPrime_iff).mp hpStacks0
     let mM : M := cast (unit_sections_carrier_eq W).symm m
-    have hpStacks : IsAssociatedPrimeStacks Γ(X, W) M p.1 := by
+    have hpStacks : IsAssociatedPrimeStacks Γ(X, W) M p.val := by
       refine ⟨hp, mM, ?_⟩
       ext r
       rw [hm, Submodule.mem_colon_span_singleton, Submodule.mem_colon_singleton]
@@ -117,10 +117,10 @@ private lemma appTop_injective_of_associatedPoints_subset {X : Scheme.{u}}
       germ_eq_zero_of_open_restriction_eq_zero V z (hall hpoint) a hqa
     let : Algebra Γ(X, W) (X.presheaf.stalk x) :=
       TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hxW⟩
-    let : IsLocalization.AtPrime (X.presheaf.stalk x) p.1 := by
+    let : IsLocalization.AtPrime (X.presheaf.stalk x) p.val := by
       simpa [hpEq] using hW.isLocalization_stalk ⟨x, hxW⟩
     obtain ⟨s, hs⟩ :=
-      (IsLocalization.map_eq_zero_iff p.1.primeCompl (X.presheaf.stalk x) aA).mp
+      (IsLocalization.map_eq_zero_iff p.val.primeCompl (X.presheaf.stalk x) aA).mp
         (by
           have hGerm : S.presheaf.germ ⊤ z (by simp) ≫ (W.stalkIso y).hom =
               X.presheaf.germ (W.ι ''ᵁ ⊤) x ⟨y, by trivial, rfl⟩ :=
@@ -140,7 +140,7 @@ private lemma appTop_injective_of_associatedPoints_subset {X : Scheme.{u}}
           rw [htopIsoGerm]
           exact htransport')
     change LocalizedModule.mk aA 1 = 0
-    rw [← LocalizedModule.zero_mk (S := p.1.primeCompl) 1, LocalizedModule.mk_eq]
+    rw [← LocalizedModule.zero_mk (S := p.val.primeCompl) 1, LocalizedModule.mk_eq]
     exact ⟨s, by simpa [Submonoid.smul_def, mul_comm, smul_eq_mul] using hs⟩
   have haA : aA = 0 := (zero_at_ass_zero Γ(X, W) Γ(X, W)) (by simpa using hzero)
   have hinj : Function.Injective W.topIso.hom :=
@@ -154,7 +154,7 @@ private lemma genericPoint_mem_of_dense_open {X : Scheme.{u}} [IsLocallyNoetheri
     {x : X} (hx : IsGenericPoint x Z) : x ∈ U := by
   by_contra hxU
   have hZoutside : Z ⊆ (U : Set X)ᶜ := fun y hyZ hyU =>
-    hxU ((hx.specializes hyZ).mem_open U.2 hyU)
+    hxU ((hx.specializes hyZ).mem_open U.is_open' hyU)
   obtain ⟨W, hWaff, hxW, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := x) (by simp)
   let Y : Scheme := W
   let C : Set Y := W.ι.base ⁻¹' Z
@@ -200,7 +200,7 @@ theorem isSchemeTheoreticallyDense_tfae (X : Scheme.{u}) [IsLocallyNoetherian X]
         exact genericPoint_mem_of_dense_open hdense hZ hgen
       · exact hemb x ((isEmbeddedPoint_iff_not_genericPoint X x).2 ⟨hx, hgen⟩)
     · exact fun hall => ⟨dense_of_genericPoints_mem fun C =>
-        hall (mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent X C.2
+        hall (mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent X C.property
           (genericPoints.isGenericPoint_ofComponent C)), fun x hx => hall hx.1⟩
   tfae_have 1 ↔ 3 := by
     constructor
@@ -239,7 +239,7 @@ theorem isSchemeTheoreticallyDense_tfae (X : Scheme.{u}) [IsLocallyNoetherian X]
         apply V.toScheme.IsSheaf.section_ext
         intro y hy
         let z : S := q y
-        let zW : W := ⟨z.1, z.2⟩
+        let zW : W := ⟨z.val, z.property⟩
         let p := hW.primeIdealOf xW
         let qy := hW.primeIdealOf zW
         have hnot : ¬ p.asIdeal ≤ qy.asIdeal := by
@@ -256,37 +256,37 @@ theorem isSchemeTheoreticallyDense_tfae (X : Scheme.{u}) [IsLocallyNoetherian X]
               hW.isoSpec.inv (hW.isoSpec.hom z) at hmapped
             rwa [hid z, hid xW] at hmapped
           have hxV : (xW : S) ∈ V :=
-            (specializes_iff_forall_open.mp hspec') (V : Set S) V.2 y.2
+            (specializes_iff_forall_open.mp hspec') (V : Set S) V.is_open' y.property
           have hxU' : x ∈ U := by
             change (W.ι xW) ∈ U at hxV
             simpa [xW] using hxV
           exact hxU hxU'
         obtain ⟨r, hrp, hrq⟩ := Set.not_subset.mp hnot
         let : qy.asIdeal.IsPrime := qy.isPrime
-        let : Algebra A (X.presheaf.stalk z.1) := X.presheaf.algebra_section_stalk zW
-        let : IsLocalization.AtPrime (X.presheaf.stalk z.1) qy.asIdeal := by
+        let : Algebra A (X.presheaf.stalk z.val) := X.presheaf.algebra_section_stalk zW
+        let : IsLocalization.AtPrime (X.presheaf.stalk z.val) qy.asIdeal := by
           simpa [qy] using hW.isLocalization_stalk zW
         have hrq' : r ∈ qy.asIdeal.primeCompl := hrq
-        have hrun : IsUnit (algebraMap A (X.presheaf.stalk z.1) r) :=
-          IsLocalization.map_units (S := X.presheaf.stalk z.1)
+        have hrun : IsUnit (algebraMap A (X.presheaf.stalk z.val) r) :=
+          IsLocalization.map_units (S := X.presheaf.stalk z.val)
             (M := qy.asIdeal.primeCompl) ⟨r, hrq'⟩
         let aA : A := W.topIso.hom.hom a
-        have hzeroA : algebraMap A (X.presheaf.stalk z.1) aA = 0 := by
+        have hzeroA : algebraMap A (X.presheaf.stalk z.val) aA = 0 := by
           apply hrun.mul_left_cancel
           rw [← map_mul, show r * aA = 0 by simpa [aA, a] using hkill r hrp, map_zero, mul_zero]
-        have htopIsoGerm : X.presheaf.germ W z.1 z.2 (W.topIso.hom a) =
-            X.presheaf.germ (W.ι ''ᵁ ⊤) z.1 ⟨z, by trivial, rfl⟩ a := by
+        have htopIsoGerm : X.presheaf.germ W z.val z.property (W.topIso.hom a) =
+            X.presheaf.germ (W.ι ''ᵁ ⊤) z.val ⟨z, by trivial, rfl⟩ a := by
           rw [Scheme.Opens.topIso_hom]
-          exact X.presheaf.germ_res_apply (i := eqToHom W.ι_image_top.symm) z.1 z.2 a
+          exact X.presheaf.germ_res_apply (i := eqToHom W.ι_image_top.symm) z.val z.property a
         have hzeroImage :
-            (X.presheaf.germ (W.ι ''ᵁ ⊤) z.1 ⟨z, by trivial, rfl⟩).hom a = 0 := by
+            (X.presheaf.germ (W.ι ''ᵁ ⊤) z.val ⟨z, by trivial, rfl⟩).hom a = 0 := by
           rw [← htopIsoGerm]
-          have hzeroW : (X.presheaf.germ W zW.1 zW.2).hom (W.topIso.hom a) = 0 := by
+          have hzeroW : (X.presheaf.germ W zW.val zW.property).hom (W.topIso.hom a) = 0 := by
             rw [← X.presheaf.stalk_open_algebraMap zW]
             exact hzeroA
           simpa [zW] using hzeroW
         have hGerm : S.presheaf.germ ⊤ z (by simp) ≫ (W.stalkIso z).hom =
-            X.presheaf.germ (W.ι ''ᵁ ⊤) z.1 ⟨z, by trivial, rfl⟩ :=
+            X.presheaf.germ (W.ι ''ᵁ ⊤) z.val ⟨z, by trivial, rfl⟩ :=
           Scheme.Opens.germ_stalkIso_hom (X := X) (U := W) (V := ⊤) z (by trivial)
         have hzeroSource : (S.presheaf.germ ⊤ z (by simp)).hom a = 0 := by
           have hzeroComp :
@@ -328,7 +328,7 @@ theorem isSchemeTheoreticallyDense_tfae (X : Scheme.{u}) [IsLocallyNoetherian X]
       have hmono : Mono U.ι.c := (mono_c_iff_app_injective U.ι).2 fun V =>
         app_injective_of_app_injective_affine U.ι (fun W => by
           rw [app_injective_iff_appTop_inter]
-          exact appTop_injective_of_associatedPoints_subset (W : X.Opens) W.2 U hall) V
+          exact appTop_injective_of_associatedPoints_subset (W : X.Opens) W.property U hall) V
       simpa [Scheme.Opens.opensRange_ι] using
         (isSchemeTheoreticallyDense_opensRange_iff_mono U.ι).2 hmono
   tfae_finish

@@ -49,15 +49,15 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {X : B.Scheme} [IsNoetherian X.1] {k : Type u} [Field k] [Fintype k]
-  (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+  {X : B.Scheme} [IsNoetherian X.obj] {k : Type u} [Field k] [Fintype k]
+  (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   {j l : CompactificationOf (Over.mk f)} (g : j ⟶ l) (kbar : Type u) [Field kbar]
   [Algebra k kbar]
 
@@ -67,6 +67,7 @@ public theorem map_comp_map_eq_of_comp_eq {C D : Type*} [Category* C] [Category*
     F.map a ≫ F.map b = F.map c ≫ F.map d := by
   rw [← F.map_comp, ← F.map_comp, h]
 
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The isomorphism of the inverse systems `n ↦ Hⁱ_c(X_k̄, Fₙ)` through `j` and through `l` is
 natural in the ℓ-adic sheaf.** -/
 public theorem LAdicSheaf.geometricCompactlySupportedCohomologySystemHomIso_hom_naturality
@@ -80,7 +81,7 @@ public theorem LAdicSheaf.geometricCompactlySupportedCohomologySystemHomIso_hom_
     (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} ℤ_[ℓ]) i) _ _ _ _
     (compactSupportFrobeniusCohomologyHomIso_hom_naturality ℤ_[ℓ] f g kbar
       ((sheafSingleComplex ℤ_[ℓ]).map
-        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
           (LAdicSheaf.padicLevelMap φ n.unop)))
       (LAdicSheaf.exists_nsmul_id_sheafSingleComplex_padicTower B ℓ F n)
       (LAdicSheaf.exists_nsmul_id_sheafSingleComplex_padicTower B ℓ G n))
@@ -90,6 +91,7 @@ public theorem LAdicSheaf.geometricCompactlySupportedCohomologySystemHomIso_hom_
       y ≫ x = (𝟙 a ≫ y ≫ 𝟙 b) ≫ x := fun x y => by simp
   exact (e₁ _ _).trans (h.trans (e₂ _ _))
 
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The isomorphism `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` through `j` `≅` through `l` is natural in the ℓ-adic
 sheaf.** -/
 public theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyHomIso_hom_naturality
@@ -109,9 +111,12 @@ public theorem iso_conj_apply {R : Type*} [Ring R] {M N : ModuleCat.{u + 1} R} (
     e.hom (a (e.inv w)) = b w := by
   simpa using congrArg (fun t => t.hom (e.inv w)) h
 
+namespace LAdicSheaf.CoefficientSheaf
+
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The isomorphism `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` through `j` `≅` through `l` is `E`-linear** for an
 ℓ-adic sheaf with coefficients in `O` and `E = O[1/ℓ]`. -/
-public theorem LAdicSheaf.CoefficientSheaf.rationalGeometricCompactlySupportedCohomologyHomIso_hom_rationalRingHom
+public theorem rationalGeometricCompactlySupportedCohomologyHomIso_hom_rationalRingHom
     {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] (F : LAdicSheaf.CoefficientSheaf B X ℓ O) (i : ℤ)
     (E : Type) [CommRing E] [Algebra ℚ_[ℓ] E] [Algebra O E]
     [IsLocalization (Submonoid.powers (ℓ : O)) E] (e : E)
@@ -127,15 +132,21 @@ public theorem LAdicSheaf.CoefficientSheaf.rationalGeometricCompactlySupportedCo
         (algebraMap O E) = (F.rationalRingHom f l kbar i E).comp (algebraMap O E) := by
     refine RingHom.ext fun o => ?_
     simp only [RingHom.comp_apply, LAdicSheaf.CoefficientSheaf.rationalRingHom_algebraMap_apply]
-    exact LinearMap.ext fun w => iso_conj_apply _ _ _
+    refine LinearMap.ext fun w => ?_
+    change c (F.rationalIntegralRingHom f j kbar i o (c.symm w)) = _
+    exact iso_conj_apply
+      (LAdicSheaf.rationalGeometricCompactlySupportedCohomologyHomIso B ℓ f g kbar
+        F.toLAdicSheaf i) _ _
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomologyHomIso_hom_naturality B ℓ f g kbar
-        (F.act o) i) w
+        (F.act o).asHom i) w
   refine Eq.trans ?_ (LinearMap.congr_fun
     (RingHom.congr_fun (IsLocalization.ringHom_ext (Submonoid.powers (ℓ : O)) hO) e)
     ((LAdicSheaf.rationalGeometricCompactlySupportedCohomologyHomIso B ℓ f g kbar
       F.toLAdicSheaf i).hom v))
-  show _ = c (F.rationalRingHom f j kbar i E e (c.symm (c v)))
+  change _ = c (F.rationalRingHom f j kbar i E e (c.symm (c v)))
   rw [LinearEquiv.symm_apply_apply]
   rfl
+
+end LAdicSheaf.CoefficientSheaf
 
 end Stacks.EtaleCohomology

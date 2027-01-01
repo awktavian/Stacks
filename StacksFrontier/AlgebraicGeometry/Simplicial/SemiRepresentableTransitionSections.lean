@@ -38,6 +38,11 @@ All in the namespace `CategoryTheory.SimplicialSemiRepresentable`.
 * [Stacks Project, Tag 0D9W](https://stacks.math.columbia.edu/tag/0D9W)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isCocontinuous
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

@@ -84,7 +84,7 @@ public theorem isZero_restrict_iff_forall_isZero_stalk {X : Scheme.{u}} (U : X.O
     (M : X.Modules) :
     IsZero ((restrictFunctor U.ι).obj M) ↔ ∀ x ∈ U, IsZero (M.presheaf.stalk x) := by
   refine ⟨fun h x hx => ?_, fun h => isZero_of_forall_isZero_stalk _ fun y =>
-    (h (U.ι.base y) y.2).of_iso ((restrictStalkNatIso U.ι y).app M)⟩
+    (h (U.ι.base y) y.property).of_iso ((restrictStalkNatIso U.ι y).app M)⟩
   have h₁ := (Functor.map_isZero (TopCat.Presheaf.stalkFunctor Ab.{u} (⟨x, hx⟩ : U.toScheme))
     (Functor.map_isZero (toPresheaf U.toScheme) h)).of_iso
       ((restrictStalkNatIso U.ι (⟨x, hx⟩ : U.toScheme)).app M).symm
@@ -109,7 +109,7 @@ public theorem exists_isZero_restrict_of_isCompact {X : Scheme.{u}} (M : ℤ →
       IsZero ((Scheme.Modules.restrictFunctor U.ι).obj (M i)) := by
   classical
   have hM' : ∀ x : (U : Set X), ∃ O : X.Opens, (x : X) ∈ O ∧ ∃ b : ℤ, ∀ i : ℤ, b < i →
-      IsZero ((Scheme.Modules.restrictFunctor O.ι).obj (M i)) := fun x => hM x x.2
+      IsZero ((Scheme.Modules.restrictFunctor O.ι).obj (M i)) := fun x => hM x x.property
   choose O hO b hb using hM'
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover (fun x : (U : Set X) => (O x : Set X))
     (fun x => (O x).isOpen) fun y hy => Set.mem_iUnion.2 ⟨⟨y, hy⟩, hO ⟨y, hy⟩⟩
@@ -150,14 +150,14 @@ public theorem isPseudoCoherentFrom_Q_of_locally_boundedAbove [LocallyOfFiniteTy
   refine isPseudoCoherentFrom_of_forall_affinePair f _ m fun U V hUV => ?_
   obtain ⟨n, i, hi, hio⟩ := exists_isClosedImmersion_affineSpace_resLE f V U hUV
   refine ⟨n, i, hi, hio, (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).2 ?_⟩
-  obtain ⟨B, hB⟩ := exists_isZero_restrict_of_isCompact F.X U.1 U.2.isCompact
+  obtain ⟨B, hB⟩ := exists_isZero_restrict_of_isCompact F.X U.val U.property.isCompact
     fun x _ => hbdd x
-  set R := Scheme.Modules.restrictFunctor U.1.ι
+  set R := Scheme.Modules.restrictFunctor U.val.ι
   set P := Scheme.Modules.pushforward i
   set C := (P.mapHomologicalComplex (ComplexShape.up ℤ)).obj
     ((R.mapHomologicalComplex (ComplexShape.up ℤ)).obj F)
   have hterm : ∀ j : ℤ, RingedSpace.IsPseudoCoherentFrom
-      (X := (AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).toRingedSpace)
+      (X := (AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})).toRingedSpace)
       ((DerivedCategory.singleFunctor _ j).obj (C.X j)) m := by
     intro j
     refine RingedSpace.isPseudoCoherentFrom_singleFunctor_of_singleFunctor_zero.{u + 1, u}
@@ -170,7 +170,7 @@ public theorem isPseudoCoherentFrom_Q_of_locally_boundedAbove [LocallyOfFiniteTy
         ((Functor.mapDerivedCategorySingleFunctor R 0).app (F.X j)))).of_iso
       ((Functor.mapDerivedCategorySingleFunctor P 0).app (R.obj (F.X j)))
   have hmain : RingedSpace.IsPseudoCoherentFrom
-      (X := (AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).toRingedSpace)
+      (X := (AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})).toRingedSpace)
       (DerivedCategory.Q.obj C) m :=
     RingedSpace.isPseudoCoherentFrom_Q_of_boundedAbove m C B
       (fun p hp => Functor.map_isZero P (hB p hp)) hterm

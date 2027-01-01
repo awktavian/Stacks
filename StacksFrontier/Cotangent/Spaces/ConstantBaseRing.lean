@@ -92,6 +92,9 @@ model.
 * [Stacks Project, Tag 08R2](https://stacks.math.columbia.edu/tag/08R2)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -116,10 +119,10 @@ theorem bijective_toPresheafFiber_const (M : CommRingCat.{u}) (T : C) (t : Φ.fi
   · obtain ⟨X, x, z, rfl⟩ := Φ.toPresheafFiber_jointly_surjective p
     obtain ⟨E, f, g, -⟩ :=
       IsCofilteredOrEmpty.cone_objs (Φ.fiber.elementsMk X x) (Φ.fiber.elementsMk T t)
-    have hl := Φ.toPresheafFiber_w_apply f.1 E.2 ((Functor.const Cᵒᵖ).obj M) z
-    have hr := Φ.toPresheafFiber_w_apply g.1 E.2 ((Functor.const Cᵒᵖ).obj M) z
-    rw [f.2] at hl
-    rw [g.2] at hr
+    have hl := Φ.toPresheafFiber_w_apply f.hom E.val ((Functor.const Cᵒᵖ).obj M) z
+    have hr := Φ.toPresheafFiber_w_apply g.hom E.val ((Functor.const Cᵒᵖ).obj M) z
+    rw [f.map_val] at hl
+    rw [g.map_val] at hr
     exact ⟨z, hr.symm.trans hl⟩
 
 end CategoryTheory.GrothendieckTopology.Point
@@ -251,7 +254,7 @@ the big fppf site of `Spec Λ`. -/
 abbrev specSpace : AlgebraicSpaces B (Spec (CommRingCat.of Λ)) hS :=
   schemeSpace (BigFppfOver.terminalObj B (Spec (CommRingCat.of Λ)) hS)
 
-variable (x : GeometricPoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1)
+variable (x : GeometricPoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj)
 
 /-- The identity chart of `Spec Λ`, with the geometric point itself as the lift: a small étale
 neighbourhood of every geometric point of `Spec Λ`. -/
@@ -263,8 +266,8 @@ def specNeighborhood : SmallEtaleNeighborhood x where
 
 /-- The point of the small étale site of `Spec Λ` attached to a geometric point. -/
 abbrev specEtalePoint :
-    (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1).Point.{u} :=
-  etaleSitePoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x (specSpace Λ B hS).2
+    (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj).Point.{u} :=
+  etaleSitePoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x (specSpace Λ B hS).property
 
 /-- The lift of the geometric point to the identity chart. -/
 abbrev specLift : (specEtalePoint Λ B hS x).fiber.obj (specNeighborhood Λ B hS x).chart :=
@@ -274,12 +277,12 @@ abbrev specLift : (specEtalePoint Λ B hS x).fiber.obj (specNeighborhood Λ B hS
 chart. -/
 def etaleConstantGerm : CommRingCat.of Λ ⟶
     ((specEtalePoint Λ B hS x).presheafFiber (A := CommRingCat.{u})).obj
-      (etaleConstantRing Λ B hS (specSpace Λ B hS).1).obj :=
-  (toSheafify (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1)
-      ((Functor.const (SmallEtale B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1)ᵒᵖ).obj
+      (etaleConstantRing Λ B hS (specSpace Λ B hS).obj).obj :=
+  (toSheafify (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj)
+      ((Functor.const (SmallEtale B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj)ᵒᵖ).obj
         (CommRingCat.of Λ))).app (op (specNeighborhood Λ B hS x).chart) ≫
     (specEtalePoint Λ B hS x).toPresheafFiber (specNeighborhood Λ B hS x).chart (specLift Λ B hS x)
-      (etaleConstantRing Λ B hS (specSpace Λ B hS).1).obj
+      (etaleConstantRing Λ B hS (specSpace Λ B hS).obj).obj
 
 /-- **The stalk of the constant sheaf `Λ̲` at a geometric point is `Λ`**: the germ map is
 bijective, the germ map of the constant presheaf being bijective and sheafification not changing
@@ -287,12 +290,12 @@ fibres. -/
 theorem bijective_etaleConstantGerm : Function.Bijective (etaleConstantGerm Λ B hS x) := by
   have h : etaleConstantGerm Λ B hS x = (specEtalePoint Λ B hS x).toPresheafFiber
       (specNeighborhood Λ B hS x).chart (specLift Λ B hS x)
-        ((Functor.const (SmallEtale B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1)ᵒᵖ).obj
+        ((Functor.const (SmallEtale B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj)ᵒᵖ).obj
           (CommRingCat.of Λ)) ≫
       ((specEtalePoint Λ B hS x).presheafFiber (A := CommRingCat.{u})).map
-        (toSheafify (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1)
+        (toSheafify (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj)
           ((Functor.const (SmallEtale B (Spec (CommRingCat.of Λ)) hS
-            (specSpace Λ B hS).1)ᵒᵖ).obj (CommRingCat.of Λ))) :=
+            (specSpace Λ B hS).obj)ᵒᵖ).obj (CommRingCat.of Λ))) :=
     ((specEtalePoint Λ B hS x).toPresheafFiber_naturality _ _ _).symm
   rw [h, ConcreteCategory.coe_comp]
   exact (ConcreteCategory.bijective_of_isIso _).comp
@@ -302,16 +305,16 @@ theorem bijective_etaleConstantGerm : Function.Bijective (etaleConstantGerm Λ B
 /-- The stalk of the constant sheaf `Λ̲` at a geometric point of `Spec Λ`, identified with `Λ`. -/
 def etaleConstantFiberEquiv :
     ((specEtalePoint Λ B hS x).presheafFiber (A := CommRingCat.{u})).obj
-      (etaleConstantRing Λ B hS (specSpace Λ B hS).1).obj ≃+* Λ :=
+      (etaleConstantRing Λ B hS (specSpace Λ B hS).obj).obj ≃+* Λ :=
   (RingEquiv.ofBijective (etaleConstantGerm Λ B hS x).hom
     (bijective_etaleConstantGerm Λ B hS x)).symm
 
 /-- The ring map `Λ → 𝒪_{Spec Λ, x̄}` to the étale local ring at a geometric point: the germ, at
 the identity chart, of the image of `Λ` in the global regular functions. -/
-def specStalkMap : Λ →+* etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x :=
-  (etaleLocalRingGerm B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x
+def specStalkMap : Λ →+* etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x :=
+  (etaleLocalRingGerm B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x
       (op (specNeighborhood Λ B hS x))).comp
-    ((etaleConstantStructurePresheafMap Λ B hS (specSpace Λ B hS).1).app
+    ((etaleConstantStructurePresheafMap Λ B hS (specSpace Λ B hS).obj).app
       (op (specNeighborhood Λ B hS x).chart)).hom
 
 /-- **The stalk of the structure map `Λ̲ ⟶ 𝒪` at a geometric point of `Spec Λ` is the germ map**
@@ -320,17 +323,18 @@ of `𝒪` with the étale local ring. -/
 theorem pointStalkRingEquiv_etaleConstantStructureMap (a : Λ) :
     pointStalkRingEquiv B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS) x
         (((specEtalePoint Λ B hS x).presheafFiber (A := CommRingCat.{u})).map
-          (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).1 (specSpace Λ B hS).2).hom
+          (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).obj (specSpace Λ B hS).property).hom
           (etaleConstantGerm Λ B hS x a)) =
       specStalkMap Λ B hS x a := by
   have hκ := congrArg (fun φ => φ.app (op (specNeighborhood Λ B hS x).chart) a)
-    (toSheafify_comp_etaleConstantStructureMap Λ B hS (specSpace Λ B hS).1 (specSpace Λ B hS).2)
+    (toSheafify_comp_etaleConstantStructureMap Λ B hS (specSpace Λ B hS).obj
+        (specSpace Λ B hS).property)
   simp only [NatTrans.comp_app] at hκ
   have hn := (specEtalePoint Λ B hS x).toPresheafFiber_naturality_apply
-    (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).1 (specSpace Λ B hS).2).hom
+    (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).obj (specSpace Λ B hS).property).hom
     (specNeighborhood Λ B hS x).chart (specLift Λ B hS x)
-    ((toSheafify (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1)
-      ((Functor.const (SmallEtale B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1)ᵒᵖ).obj
+    ((toSheafify (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj)
+      ((Functor.const (SmallEtale B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj)ᵒᵖ).obj
         (CommRingCat.of Λ))).app (op (specNeighborhood Λ B hS x).chart) a)
   refine (congrArg (pointStalkRingEquiv B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS) x)
     hn).trans ?_
@@ -342,11 +346,11 @@ theorem pointStalkRingEquiv_etaleConstantStructureMap (a : Λ) :
 /-- On the identity chart of `Spec Λ`, the `Λ`-algebra structure is the inverse of the
 identification `Γ(Spec Λ) = Λ`. -/
 theorem etaleConstantStructurePresheafMap_app_specNeighborhood (a : Λ) :
-    (etaleConstantStructurePresheafMap Λ B hS (specSpace Λ B hS).1).app
+    (etaleConstantStructurePresheafMap Λ B hS (specSpace Λ B hS).obj).app
       (op (specNeighborhood Λ B hS x).chart) a = (Scheme.ΓSpecIso (CommRingCat.of Λ)).inv a := by
-  show Scheme.Γ.map (openPartToBase Λ B hS (specSpace Λ B hS).1
+  change Scheme.Γ.map (openPartToBase Λ B hS (specSpace Λ B hS).obj
     (specNeighborhood Λ B hS x).chart).op ((Scheme.ΓSpecIso (CommRingCat.of Λ)).inv a) = _
-  rw [show openPartToBase Λ B hS (specSpace Λ B hS).1 (specNeighborhood Λ B hS x).chart = 𝟙 _
+  rw [show openPartToBase Λ B hS (specSpace Λ B hS).obj (specNeighborhood Λ B hS x).chart = 𝟙 _
     from B.inclusion.map_id _]
   rfl
 
@@ -357,59 +361,59 @@ attribute [local instance] HasDerivedCategory.standard in
 (8) of Stacks 08R2 apply to the tower `Λ → Λ_𝔭 → 𝒪_{Spec Λ, x̄}`. -/
 theorem isZero_cotangentComplexDerived_specStalkMap :
     letI : Algebra (ULift.{u + 1} Λ)
-        (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x) :=
+        (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x) :=
       ((specStalkMap Λ B hS x).comp ULift.ringEquiv.toRingHom).toAlgebra
     IsZero (CommAlgCat.cotangentComplexDerived.{u + 1, u + 1} (ULift.{u + 1} Λ)
       (CommAlgCat.of (ULift.{u + 1} Λ)
-        (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x))) := by
+        (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x))) := by
   let V := specNeighborhood Λ B hS x
-  let p : PrimeSpectrum Λ := chartPoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 V
-  let : IsLocalRing (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x) :=
-    isLocalRing_etaleLocalRing B _ hS _ (specSpace Λ B hS).2 x
-  let algE : Algebra ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 V)
-      (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x) :=
-    (chartLocalRingToEtaleLocalRing B _ hS _ (specSpace Λ B hS).2 V).toAlgebra
+  let p : PrimeSpectrum Λ := chartPoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj V
+  let : IsLocalRing (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x) :=
+    isLocalRing_etaleLocalRing B _ hS _ (specSpace Λ B hS).property x
+  let algE : Algebra ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj V)
+      (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x) :=
+    (chartLocalRingToEtaleLocalRing B _ hS _ (specSpace Λ B hS).property V).toAlgebra
   have : IsLocalRing.IsHenselization
-      ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 V)
+      ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj V)
       (separableClosure (IsLocalRing.ResidueField
-        ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 V))
+        ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj V))
         (chartGeometricPoint V).residueField)
-      (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x) :=
+      (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x) :=
     IsLocalRing.IsHenselization.of_ringEquiv
-      (chartStrictHenselizationEquiv B _ hS _ (specSpace Λ B hS).2 V) fun _ ↦ rfl
+      (chartStrictHenselizationEquiv B _ hS _ (specSpace Λ B hS).property V) fun _ ↦ rfl
   have hmor : (Scheme.ΓSpecIso (CommRingCat.of Λ)).inv ≫
       (Spec (CommRingCat.of Λ)).presheaf.germ ⊤ p trivial =
       CommRingCat.ofHom (algebraMap (CommRingCat.of Λ) (Localization.AtPrime p.asIdeal)) ≫
         (Spec.stalkIso (CommRingCat.of Λ) p).inv :=
     (Spec.algebraMap_stalkIso_inv (R := CommRingCat.of Λ) p).symm
   let algL : Algebra Λ
-      ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 V) :=
+      ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj V) :=
     (CommRingCat.ofHom (algebraMap (CommRingCat.of Λ) (Localization.AtPrime p.asIdeal)) ≫
       (Spec.stalkIso (CommRingCat.of Λ) p).inv).hom.toAlgebra
   have : IsLocalization p.asIdeal.primeCompl
-      ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 V) :=
+      ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj V) :=
     (IsLocalization.isLocalization_iff_of_ringEquiv (R := Λ) p.asIdeal.primeCompl
       (S := Localization.AtPrime p.asIdeal)
       (Spec.stalkIso (CommRingCat.of Λ) p).symm.commRingCatIsoToRingEquiv).1 inferInstance
   have key := CommAlgCat.isZero_cotangentComplexDerived_ulift_henselization_localization Λ
     p.asIdeal.primeCompl
-    ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 V)
+    ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj V)
     (separableClosure (IsLocalRing.ResidueField
-      ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 V))
+      ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj V))
       (chartGeometricPoint V).residueField)
-    (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x)
-  have hEq : (algebraMap ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 V)
-        (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 x)).comp
+    (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x)
+  have hEq : (algebraMap ↥(chartLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj V)
+        (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj x)).comp
         ((algebraMap Λ _).comp ULift.ringEquiv.toRingHom) =
       (specStalkMap Λ B hS x).comp ULift.ringEquiv.toRingHom := by
     refine RingHom.ext fun a => ?_
-    show chartLocalRingToEtaleLocalRing B _ hS _ (specSpace Λ B hS).2 V
+    change chartLocalRingToEtaleLocalRing B _ hS _ (specSpace Λ B hS).property V
         ((CommRingCat.ofHom (algebraMap (CommRingCat.of Λ) (Localization.AtPrime p.asIdeal)) ≫
           (Spec.stalkIso (CommRingCat.of Λ) p).inv) a.down) =
       etaleLocalRingGerm B _ hS _ x (op V)
-        ((etaleConstantStructurePresheafMap Λ B hS (specSpace Λ B hS).1).app (op V.chart) a.down)
+        ((etaleConstantStructurePresheafMap Λ B hS (specSpace Λ B hS).obj).app (op V.chart) a.down)
     rw [etaleConstantStructurePresheafMap_app_specNeighborhood, ← hmor, CommRingCat.comp_apply]
-    exact chartLocalRingToEtaleLocalRing_germ B _ hS _ (specSpace Λ B hS).2 V
+    exact chartLocalRingToEtaleLocalRing_germ B _ hS _ (specSpace Λ B hS).property V
       ((Scheme.ΓSpecIso (CommRingCat.of Λ)).inv a.down)
   rwa [← hEq]
 
@@ -440,7 +444,7 @@ abbrev towerBase : Sheaf (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS 
   (SheafOfModules.sheafULift.{u, u + 1, u}
     (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).J).obj
     ((structureToSpecRingedTopos Λ B hS X).toToposHom.inverseImageRing.obj
-      (etaleConstantRing Λ B hS (specSpace Λ B hS).1))
+      (etaleConstantRing Λ B hS (specSpace Λ B hS).obj))
 
 /-- The middle term `p⁻¹𝒪_{Spec Λ}` of the tower, with its sections lifted. -/
 abbrev towerMiddle : Sheaf (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).J
@@ -456,7 +460,7 @@ abbrev towerLower : towerBase Λ B hS X ⟶ towerMiddle Λ B hS X :=
   (SheafOfModules.sheafULift.{u, u + 1, u}
     (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).J).map
     ((structureToSpecRingedTopos Λ B hS X).toToposHom.inverseImageRing.map
-      (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).1 (specSpace Λ B hS).2))
+      (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).obj (specSpace Λ B hS).property))
 
 /-- The upper map `p⁻¹𝒪_{Spec Λ} ⟶ 𝒪_X` of the tower: the structure map of `p`, whose cotangent
 complex is `L_{X/Spec Λ}` (Tag 08VD). -/
@@ -465,30 +469,30 @@ abbrev towerUpper : towerMiddle Λ B hS X ⟶ smallEtaleStructureSheafULift B _ 
     (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).J).map
     (structureToSpecRingedTopos Λ B hS X).fSharpInverseImage
 
-variable (x : GeometricPoint B (Spec (CommRingCat.of Λ)) hS X.1)
+variable (x : GeometricPoint B (Spec (CommRingCat.of Λ)) hS X.obj)
 
 /-- The image in `Spec Λ` of a geometric point of `X`. -/
-abbrev overRingImagePoint : GeometricPoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1 :=
+abbrev overRingImagePoint : GeometricPoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj :=
   geometricPointMap (structureToSpec Λ B hS X).hom x
 
 /-- The point of the small étale site of `X` attached to a geometric point, with its fibres
 lifted into the universe of the site. -/
 abbrev overRingLiftedPoint :
     (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).J.Point.{u + 1} :=
-  (etaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.1 x X.2).ulift.{u + 1}
+  (etaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.obj x X.property).ulift.{u + 1}
 
 /-- The stalk of the base `p⁻¹Λ̲` of the tower at a geometric point of `X` is `Λ`: the stalk of
 an inverse image is the stalk at the image point (Stacks 04K2), and the stalk of `Λ̲` is `Λ`. -/
 def towerBaseFiberEquiv :
     ((overRingLiftedPoint Λ B hS X x).presheafFiber (A := CommRingCat.{u + 1})).obj
       (towerBase Λ B hS X).obj ≃+* ULift.{u + 1} Λ :=
-  (Stacks.uliftRingFiberIso' (etaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.1 x X.2)
+  (Stacks.uliftRingFiberIso' (etaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.obj x X.property)
       ((structureToSpecRingedTopos Λ B hS X).toToposHom.inverseImageRing.obj
-        (etaleConstantRing Λ B hS (specSpace Λ B hS).1)).obj).commRingCatIsoToRingEquiv.trans
+        (etaleConstantRing Λ B hS (specSpace Λ B hS).obj)).obj).commRingCatIsoToRingEquiv.trans
     (ULift.ringEquiv.trans
       ((((smallEtaleInverseImageFiberRingIso B (Spec (CommRingCat.of Λ)) hS
           (structureToSpec Λ B hS X) x).app
-          (etaleConstantRing Λ B hS (specSpace Λ B hS).1)).symm.commRingCatIsoToRingEquiv).trans
+          (etaleConstantRing Λ B hS (specSpace Λ B hS).obj)).symm.commRingCatIsoToRingEquiv).trans
         ((etaleConstantFiberEquiv Λ B hS (overRingImagePoint Λ B hS X x)).trans
           ULift.ringEquiv.symm)))
 
@@ -497,9 +501,9 @@ the étale local ring of `Spec Λ` at the image point. -/
 def towerMiddleFiberEquiv :
     ((overRingLiftedPoint Λ B hS X x).presheafFiber (A := CommRingCat.{u + 1})).obj
       (towerMiddle Λ B hS X).obj ≃+*
-      etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1
+      etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj
         (overRingImagePoint Λ B hS X x) :=
-  (Stacks.uliftRingFiberIso' (etaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.1 x X.2)
+  (Stacks.uliftRingFiberIso' (etaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.obj x X.property)
       ((structureToSpecRingedTopos Λ B hS X).toToposHom.inverseImageRing.obj
         (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS
           (specSpace Λ B hS)).O).obj).commRingCatIsoToRingEquiv.trans
@@ -522,18 +526,18 @@ theorem towerMiddleFiberEquiv_map_towerLower
       specStalkMap Λ B hS (overRingImagePoint Λ B hS X x)
         (towerBaseFiberEquiv Λ B hS X x y).down := by
   let F := (structureToSpecRingedTopos Λ B hS X).toToposHom.inverseImageRing
-  let β := etaleConstantStructureMap Λ B hS (specSpace Λ B hS).1 (specSpace Λ B hS).2
-  let Φ₀ := etaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.1 x X.2
+  let β := etaleConstantStructureMap Λ B hS (specSpace Λ B hS).obj (specSpace Λ B hS).property
+  let Φ₀ := etaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.obj x X.property
   let θ := smallEtaleInverseImageFiberRingIso B (Spec (CommRingCat.of Λ)) hS
     (structureToSpec Λ B hS X) x
   have h1 := ConcreteCategory.congr_hom
     (Stacks.uliftRingFiberIso'_naturality Φ₀ (F.map β).hom) y
   have h2 := ConcreteCategory.congr_hom (θ.inv.naturality β)
     ((Stacks.uliftRingFiberIso' Φ₀ (F.obj (etaleConstantRing Λ B hS
-      (specSpace Λ B hS).1)).obj).hom y).down
-  set w := θ.inv.app (etaleConstantRing Λ B hS (specSpace Λ B hS).1)
+      (specSpace Λ B hS).obj)).obj).hom y).down
+  set w := θ.inv.app (etaleConstantRing Λ B hS (specSpace Λ B hS).obj)
     ((Stacks.uliftRingFiberIso' Φ₀ (F.obj (etaleConstantRing Λ B hS
-      (specSpace Λ B hS).1)).obj).hom y).down with hw
+      (specSpace Λ B hS).obj)).obj).hom y).down with hw
   have h3 : w = etaleConstantGerm Λ B hS (overRingImagePoint Λ B hS X x)
       (etaleConstantFiberEquiv Λ B hS (overRingImagePoint Λ B hS X x) w) :=
     ((RingEquiv.ofBijective (etaleConstantGerm Λ B hS (overRingImagePoint Λ B hS X x)).hom
@@ -549,14 +553,14 @@ theorem towerMiddleFiberEquiv_map_towerLower
             (towerLower Λ B hS X).hom y)).down)) := rfl
     _ = G (θ.inv.app O ((F ⋙ Φ₀.sheafFiber).map β
           ((Stacks.uliftRingFiberIso' Φ₀ (F.obj (etaleConstantRing Λ B hS
-            (specSpace Λ B hS).1)).obj).hom y).down)) :=
+            (specSpace Λ B hS).obj)).obj).hom y).down)) :=
         congrArg (fun z => G (θ.inv.app O (ULift.down z))) h1
-    _ = G (((etaleSitePoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1
-          (overRingImagePoint Λ B hS X x) (specSpace Λ B hS).2).sheafFiber
+    _ = G (((etaleSitePoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj
+          (overRingImagePoint Λ B hS X x) (specSpace Λ B hS).property).sheafFiber
             (A := CommRingCat.{u})).map
             β w) := congrArg G h2
-    _ = G (((etaleSitePoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1
-          (overRingImagePoint Λ B hS X x) (specSpace Λ B hS).2).sheafFiber
+    _ = G (((etaleSitePoint B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj
+          (overRingImagePoint Λ B hS X x) (specSpace Λ B hS).property).sheafFiber
             (A := CommRingCat.{u})).map
             β (etaleConstantGerm Λ B hS (overRingImagePoint Λ B hS X x)
               (etaleConstantFiberEquiv Λ B hS (overRingImagePoint Λ B hS X x) w))) := by rw [← h3]
@@ -568,9 +572,9 @@ theorem isCotangentAcyclicAt_towerLower :
     CategoryTheory.Sheaf.IsCotangentAcyclicAt.{u + 1, u, u} (towerLower Λ B hS X)
       (overRingLiftedPoint Λ B hS X x) := by
   let : Algebra (ULift.{u + 1} Λ) (etaleLocalRing B (Spec (CommRingCat.of Λ)) hS
-      (specSpace Λ B hS).1 (overRingImagePoint Λ B hS X x)) :=
+      (specSpace Λ B hS).obj (overRingImagePoint Λ B hS X x)) :=
     ((specStalkMap Λ B hS (overRingImagePoint Λ B hS X x)).comp ULift.ringEquiv.toRingHom).toAlgebra
-  exact ⟨ULift.{u + 1} Λ, etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).1
+  exact ⟨ULift.{u + 1} Λ, etaleLocalRing B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS).obj
       (overRingImagePoint Λ B hS X x), inferInstance, inferInstance, inferInstance,
     towerBaseFiberEquiv Λ B hS X x, towerMiddleFiberEquiv Λ B hS X x,
     towerMiddleFiberEquiv_map_towerLower Λ B hS X x,
@@ -587,7 +591,7 @@ variable (X : AlgebraicSpaces B (Spec (CommRingCat.of Λ)) hS)
 def specGlobalStructureMap : CommRingCat.of Λ ⟶ (ringGlobalSections (specSpace Λ B hS)).obj
     (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS (specSpace Λ B hS)).O :=
   (constantSheafGlobalSectionsAdj (specSpace Λ B hS)).homEquiv _ _
-    (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).1 (specSpace Λ B hS).2)
+    (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).obj (specSpace Λ B hS).property)
 
 /-- **The structure map of `X` over `Λ` on global sections**, `Λ → Γ(X, 𝒪_X)`: the map
 `Λ → Γ(Spec Λ, 𝒪)` followed by the map on global sections induced by the structure morphism
@@ -603,7 +607,7 @@ def globalStructureMap : CommRingCat.of Λ ⟶
 the constant sheaf with value `Λ`: the map adjoint, under the adjunction between the constant
 sheaf and global sections, to the structure map `Λ → Γ(X, 𝒪_X)` of `X` over `Λ`. -/
 def constantStructureMapOfSpace :
-    (constantSheaf (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.1) CommRingCat.{u}).obj
+    (constantSheaf (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.obj) CommRingCat.{u}).obj
         (CommRingCat.of Λ) ⟶ (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).O :=
   ((constantSheafGlobalSectionsAdj X).homEquiv _ _).symm (globalStructureMap Λ B hS X)
 
@@ -616,7 +620,7 @@ sections. -/
 theorem constantSheafInverseImageIso_hom_comp :
     (constantSheafInverseImageIso (structureToSpec Λ B hS X)).hom.app (CommRingCat.of Λ) ≫
         (structureToSpecRingedTopos Λ B hS X).toToposHom.inverseImageRing.map
-          (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).1 (specSpace Λ B hS).2) ≫
+          (etaleConstantStructureMap Λ B hS (specSpace Λ B hS).obj (specSpace Λ B hS).property) ≫
         (structureToSpecRingedTopos Λ B hS X).fSharpInverseImage =
       constantStructureMapOfSpace Λ B hS X := by
   let adj1 := constantSheafGlobalSectionsAdj X
@@ -624,7 +628,7 @@ theorem constantSheafInverseImageIso_hom_comp :
       (structureToSpecRingedTopos Λ B hS X).toToposHom.ringAdjunction).ofNatIsoRight
     (globalSectionsPushforwardIso (structureToSpec Λ B hS X))
   have key : ∀ {O} (h : (constantSheaf (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS
-      (specSpace Λ B hS).1) CommRingCat.{u} ⋙
+      (specSpace Λ B hS).obj) CommRingCat.{u} ⋙
         (structureToSpecRingedTopos Λ B hS X).toToposHom.inverseImageRing).obj
           (CommRingCat.of Λ) ⟶ O),
       adj1.homEquiv _ _ ((adj1.leftAdjointUniq adj2).hom.app _ ≫ h) = adj2.homEquiv _ _ h := by
@@ -634,7 +638,7 @@ theorem constantSheafInverseImageIso_hom_comp :
   refine (adj1.homEquiv _ _).injective (((key _).trans ?_).trans (Equiv.apply_symm_apply _ _).symm)
   let adjY := constantSheafGlobalSectionsAdj (specSpace Λ B hS)
   let ra := (structureToSpecRingedTopos Λ B hS X).toToposHom.ringAdjunction
-  let st := etaleConstantStructureMap Λ B hS (specSpace Λ B hS).1 (specSpace Λ B hS).2
+  let st := etaleConstantStructureMap Λ B hS (specSpace Λ B hS).obj (specSpace Λ B hS).property
   have hs : ra.homEquiv _ _ (structureToSpecRingedTopos Λ B hS X).fSharpInverseImage =
       (structureToSpecRingedTopos Λ B hS X).fSharp :=
     Equiv.apply_symm_apply _ _
@@ -660,13 +664,6 @@ section Main
 
 variable (X : AlgebraicSpaces B (Spec (CommRingCat.of Λ)) hS)
 
-/-- The abelian structure of the modules over the lifted structure sheaf of `X`, named at this
-spelling: instance search otherwise tries an instance for `CategoryTheory.Sheaf.targetModules`
-whose universe of sections it cannot determine. -/
-instance (priority := high) abelian_smallEtaleModulesULift :
-    Abelian (smallEtaleModulesULift B (Spec (CommRingCat.of Λ)) hS X) :=
-  SheafOfModules.instAbelian _
-
 open CategoryTheory.Pretriangulated in
 /-- **The cotangent complex over a base whose stalks have vanishing cotangent complex.** Let
 `g : R₀ ⟶ p⁻¹𝒪_{Spec Λ}` be a homomorphism of sheaves of rings on the small étale site of `X`
@@ -677,7 +674,7 @@ change-of-base map of the tower `R₀ ⟶ p⁻¹𝒪_{Spec Λ} ⟶ 𝒪_X` is an
 def cotangentComplexIsoOfIsCotangentAcyclicAt
     {R₀ : Sheaf (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).J CommRingCat.{u + 1}}
     (g : R₀ ⟶ towerMiddle Λ B hS X)
-    (hg : ∀ x : GeometricPoint B (Spec (CommRingCat.of Λ)) hS X.1,
+    (hg : ∀ x : GeometricPoint B (Spec (CommRingCat.of Λ)) hS X.obj,
       CategoryTheory.Sheaf.IsCotangentAcyclicAt.{u + 1, u, u} g (overRingLiftedPoint Λ B hS X x))
     [HasDerivedCategory.{t} (smallEtaleModulesULift B (Spec (CommRingCat.of Λ)) hS X)] :
     DerivedCategory.Q.obj (CategoryTheory.Sheaf.cotangentComplex.{u + 1, u, u}
@@ -685,7 +682,8 @@ def cotangentComplexIsoOfIsCotangentAcyclicAt
         (g ≫ towerUpper Λ B hS X)) ≅
       cotangentComplexDerived B (Spec (CommRingCat.of Λ)) hS (structureToSpec Λ B hS X) :=
   have hz := CategoryTheory.Sheaf.isZero_Q_obj_baseChangedCotangentComplex_of_isCotangentAcyclicAt
-    g (isConservativeFamilyOfPoints_uliftEtaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.1 X.2)
+    g (isConservativeFamilyOfPoints_uliftEtaleSitePoint B (Spec (CommRingCat.of Λ)) hS X.obj
+        X.property)
     (fun Φ hΦ => by
       obtain ⟨x⟩ := hΦ
       exact hg x)
@@ -719,7 +717,7 @@ def cotangentComplexInverseImageConstantIso
 structure map of `Spec Λ`, with sections lifted. -/
 abbrev towerConstantLower : (SheafOfModules.sheafULift.{u, u + 1, u}
       (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).J).obj
-      ((constantSheaf (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.1)
+      ((constantSheaf (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.obj)
         CommRingCat.{u}).obj (CommRingCat.of Λ)) ⟶ towerMiddle Λ B hS X :=
   (SheafOfModules.sheafULift.{u, u + 1, u}
       (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).J).map

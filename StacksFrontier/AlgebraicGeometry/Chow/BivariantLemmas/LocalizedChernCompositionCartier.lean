@@ -350,7 +350,7 @@ theorem heq_of_flatPullbackChow_eq_normalConeEmbedding_pushforward (n n' m m' : 
   have h1 := (gysinBivariantClass C (normalConeToX j ≫ sX)
     (Stacks.Divisors.divisorSheaf (normalConeZeroSectionIdeal j))
     (Stacks.Divisors.divisorSheafGlobalSection
-      (normalConeZeroSectionIdeal j))).1.proper_naturality_of_test_eq
+      (normalConeZeroSectionIdeal j))).val.proper_naturality_of_test_eq
     Ψ 𝒩₁.normalConeEmbedding (normalConeChangeOfCentreMap (i ≫ j) j hle) hΨ h' sq hfst n
     (by rw [← Category.assoc, hΨ]) (properPushforwardDescends C _ _ _ _ _)
     (properPushforwardDescends C _ _ _ _ _)
@@ -428,7 +428,7 @@ theorem heq_of_flatPullbackChow_eq_normalConeEmbedding_pushforward (n n' m m' : 
         (fundamentalChowClass_heq_of_hom_eq C hC.symm n)
     · exact flatPullbackChow_heq_congr_base C hΨs.symm rfl rfl _ _ rfl _ _ rfl _ _ γ γ HEq.rfl
   -- the Gysin map of the pulled-back section on `p₁^* γ` (Stacks 02TR)
-  have hG := (gysinBivariantClass C (normalConeToX j ≫ sX) L σ).2 Ψ n x
+  have hG := (gysinBivariantClass C (normalConeToX j ≫ sX) L σ).property Ψ n x
   rw [gysinBivariantCap_apply] at hG
   have h02 :=
     gysinSystemOfInvertible_onChow_heq_flatPullbackChow_of_isRelativeEffectiveCartierDivisor C

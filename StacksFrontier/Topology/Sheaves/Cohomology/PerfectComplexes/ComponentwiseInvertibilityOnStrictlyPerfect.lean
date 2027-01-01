@@ -7,6 +7,7 @@ public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedComplexIndu
 public import StacksFrontier.CategoryTheory.Triangulated.ComponentwiseInvertibility
 public import StacksFrontier.Topology.Sheaves.Cohomology.StrictlyPerfect.FiniteFreeSummands
 public import StacksFrontier.Topology.Sheaves.RingedSpace.SheafifyOpens
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # A natural transformation invertible on the shifts of the structure sheaf
@@ -66,8 +67,9 @@ universe u
 namespace Stacks.Cohomology.StrictlyPerfectInvertibility
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
-  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 /-- **Invertibility on the shifts of the structure sheaf spreads to strictly perfect
 complexes.**  A natural transformation between exact functors out of `D(𝒪_X)` which is

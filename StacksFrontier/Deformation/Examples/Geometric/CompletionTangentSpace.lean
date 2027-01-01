@@ -119,7 +119,6 @@ public theorem extClass_eq_towerMap_of_middleRingHom
       g (firstOrderConormalHom π hπ m) = firstOrderConormalHom π' hπ' (c m) := by
     intro m
     induction m with
-    | zero => simp only [map_zero]
     | add m₁ m₂ h₁ h₂ => simp only [map_add, h₁, h₂]
     | tmul p v =>
       obtain ⟨q, hq⟩ := hπ p
@@ -197,20 +196,20 @@ public def completionFiberPoint
     (F : AdicCompletionFunctorData (Λ := Λ) (k := k) P J)
     (x : (ringDeformationProjection Λ k P).Fiber A) :
     (ringDeformationProjection Λ k (AdicCompletion J P)).Fiber A :=
-  ⟨F.functor.obj x.1, (F.functor.w_obj x.1).trans x.2⟩
+  ⟨F.functor.obj x.val, (F.functor.w_obj x.val).trans x.property⟩
 
 /-- The two canonical presentations of the base of a point of a fibre over `k ⊕ V` and of its
 completion agree through the identification of the two bases. -/
 public theorem fiberSquareZeroEquiv_completionFiberPoint (W : FGModuleCat.{w} k)
     (F : AdicCompletionFunctorData (Λ := Λ) (k := k) P J)
     (x : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W))
-    (a : (((F.functor.obj x.1).left.base) : Type w)) :
-    fiberSquareZeroEquiv W x ((eqToHom (F.functor.w_obj x.1)).hom a)
+    (a : (((F.functor.obj x.val).left.base) : Type w)) :
+    fiberSquareZeroEquiv W x ((eqToHom (F.functor.w_obj x.val)).hom a)
       = fiberSquareZeroEquiv W (completionFiberPoint F x) a := by
-  have h₁ : (eqToHom (F.functor.w_obj x.1)).hom a
-      = ringEquivOfEq (F.functor.w_obj x.1) a := hom_eqToHom_apply _ a
+  have h₁ : (eqToHom (F.functor.w_obj x.val)).hom a
+      = ringEquivOfEq (F.functor.w_obj x.val) a := hom_eqToHom_apply _ a
   exact (congrArg (fun z => fiberSquareZeroEquiv W x z) h₁).trans
-    (ringEquivOfEq_trans_apply (F.functor.w_obj x.1) x.2 a)
+    (ringEquivOfEq_trans_apply (F.functor.w_obj x.val) x.property a)
 
 /-- The canonical presentations of the two bases carry the same element of `k ⊕ V` to elements
 matched by the identification of the bases. -/
@@ -218,7 +217,7 @@ public theorem eqToHom_fiberSquareZeroEquiv_symm (W : FGModuleCat.{w} k)
     (F : AdicCompletionFunctorData (Λ := Λ) (k := k) P J)
     (x : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W))
     (a : TrivSqZeroExt k W.obj) :
-    (eqToHom (F.functor.w_obj x.1)).hom
+    (eqToHom (F.functor.w_obj x.val)).hom
         ((fiberSquareZeroEquiv W (completionFiberPoint F x)).symm a)
       = (fiberSquareZeroEquiv W x).symm a := by
   refine (fiberSquareZeroEquiv W x).injective ?_
@@ -264,48 +263,48 @@ public theorem squareZeroFiberExtClass_completion [IsNoetherianRing P] (W : FGMo
   let _ := fiber_isScalarTower_aug x
   let _ := fiber_isScalarTower_red x
   let _ := fiber_isPushout x
-  let _ := algebraOfBaseEquiv x.1.left.fiber eX
-  let _ := baseAlgebraOfBaseEquiv x.1.left.fiber eX
-  let _ := isScalarTower_baseAlgebraOfBaseEquiv x.1.left.fiber eX
-  let _ := flat_algebraOfBaseEquiv x.1.left.fiber eX
-    (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX)
+  let _ := algebraOfBaseEquiv x.val.left.fiber eX
+  let _ := baseAlgebraOfBaseEquiv x.val.left.fiber eX
+  let _ := isScalarTower_baseAlgebraOfBaseEquiv x.val.left.fiber eX
+  let _ := flat_algebraOfBaseEquiv x.val.left.fiber eX
+    (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX)
   let _ := fiberAugAlgebra y
   let _ := fiberRedAlgebra y
   let _ := fiberBaseAlgebra y
   let _ := fiber_isScalarTower_aug y
   let _ := fiber_isScalarTower_red y
   let _ := fiber_isPushout y
-  let _ := algebraOfBaseEquiv y.1.left.fiber eY
-  let _ := baseAlgebraOfBaseEquiv y.1.left.fiber eY
-  let _ := isScalarTower_baseAlgebraOfBaseEquiv y.1.left.fiber eY
-  let _ := flat_algebraOfBaseEquiv y.1.left.fiber eY
-    (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY)
+  let _ := algebraOfBaseEquiv y.val.left.fiber eY
+  let _ := baseAlgebraOfBaseEquiv y.val.left.fiber eY
+  let _ := isScalarTower_baseAlgebraOfBaseEquiv y.val.left.fiber eY
+  let _ := flat_algebraOfBaseEquiv y.val.left.fiber eY
+    (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY)
   have hρX := fiberAug_fiberSquareZeroEquiv W x
   have hρY := fiberAug_fiberSquareZeroEquiv W y
   have hgbase : ∀ a : TrivSqZeroExt k W.obj,
-      completionFiberHom F x.1 (algebraMap (TrivSqZeroExt k W.obj) x.1.left.fiber a)
-        = algebraMap (TrivSqZeroExt k W.obj) y.1.left.fiber a := by
+      completionFiberHom F x.val (algebraMap (TrivSqZeroExt k W.obj) x.val.left.fiber a)
+        = algebraMap (TrivSqZeroExt k W.obj) y.val.left.fiber a := by
     intro a
-    rw [algebraMap_eq_algebraMap_symm eX (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX),
-      algebraMap_eq_algebraMap_symm eY (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY),
+    rw [algebraMap_eq_algebraMap_symm eX (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX),
+      algebraMap_eq_algebraMap_symm eY (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY),
       ← eqToHom_fiberSquareZeroEquiv_symm W F x a]
-    exact completionFiberHom_algebraMap F hF x.1 (eY.symm a)
+    exact completionFiberHom_algebraMap F hF x.val (eY.symm a)
   exact extClass_eq_towerMap_of_middleRingHom (V := W.obj)
-    (reductionOfBaseEquiv (P := P) x.1.left.fiber eX
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX) hρX)
-    (surjective_algebraMap_of_isPushout x.1.left.fiber (fiberAug_surjective x))
-    (isFirstOrderReduction_reductionOfBaseEquiv x.1.left.fiber eX
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX) hρX)
-    (mem_kerIdeal_smul_of_algebraMap_eq_zero x.1.left.fiber eX
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber eX) hρX (fiberAug_surjective x))
-    (reductionOfBaseEquiv (P := AdicCompletion J P) y.1.left.fiber eY
-      (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY) hρY)
-    (surjective_algebraMap_of_isPushout y.1.left.fiber (fiberAug_surjective y))
-    (isFirstOrderReduction_reductionOfBaseEquiv y.1.left.fiber eY
-      (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY) hρY)
-    (mem_kerIdeal_smul_of_algebraMap_eq_zero y.1.left.fiber eY
-      (algebraMap_algebraOfBaseEquiv y.1.left.fiber eY) hρY (fiberAug_surjective y))
-    c hc (completionFiberHom F x.1) hgbase (completionFiberHom_reduction F x.1)
+    (reductionOfBaseEquiv (P := P) x.val.left.fiber eX
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX) hρX)
+    (surjective_algebraMap_of_isPushout x.val.left.fiber (fiberAug_surjective x))
+    (isFirstOrderReduction_reductionOfBaseEquiv x.val.left.fiber eX
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX) hρX)
+    (mem_kerIdeal_smul_of_algebraMap_eq_zero x.val.left.fiber eX
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber eX) hρX (fiberAug_surjective x))
+    (reductionOfBaseEquiv (P := AdicCompletion J P) y.val.left.fiber eY
+      (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY) hρY)
+    (surjective_algebraMap_of_isPushout y.val.left.fiber (fiberAug_surjective y))
+    (isFirstOrderReduction_reductionOfBaseEquiv y.val.left.fiber eY
+      (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY) hρY)
+    (mem_kerIdeal_smul_of_algebraMap_eq_zero y.val.left.fiber eY
+      (algebraMap_algebraOfBaseEquiv y.val.left.fiber eY) hρY (fiberAug_surjective y))
+    c hc (completionFiberHom F x.val) hgbase (completionFiberHom_reduction F x.val)
 
 end Fibre
 
@@ -349,15 +348,6 @@ each tangent space with a first Ext group of the naive cotangent complex, by
 through the two comparison maps of **Stacks 0GPV**, by
 `Deformation.Examples.squareZeroFiberExtClass_completion`; and both comparison maps are
 bijective by **Stacks 0DZ4**. -/
-@[stacks 0DZ5 "the second conclusion only: the functor induces an isomorphism on tangent \
-spaces. The first conclusion, smoothness, is not proved here; granted the correspondence of \
-liftability it is \
-`Deformation.Examples.isSmooth_adicCompletionFunctorData_of_lifts`. RESTRICTED: the statement \
-is for any completion functor datum of Stacks 0DYV which in addition satisfies \
-`Deformation.Examples.AdicCompletionFunctorData.IsBaseCompatible`, and such data exist by \
-`Deformation.Examples.nonempty_isBaseCompatible_adicCompletionFunctorData`; it is not for the \
-arbitrary choice `Deformation.Examples.adicCompletionFunctor`, which satisfies only the \
-clauses recorded in Stacks 0DYV. See the implementation notes"]
 public theorem bijective_differential_adicCompletionFunctorData
     [Algebra.FiniteType k P]
     (F : AdicCompletionFunctorData (Λ := Λ) (k := k) P J) (hF : F.IsBaseCompatible)
@@ -425,14 +415,6 @@ liftability of its completion.
 That implication is the deformation-category reading of **Stacks 0DZ3** and is the only input
 missing: the other half of the criterion of **Stacks 0DYP**, surjectivity of the differential,
 is `Deformation.Examples.bijective_differential_adicCompletionFunctorData`. -/
-@[stacks 0DZ5 "the first conclusion, smoothness, GRANTED the hypothesis `hlifts`: that a \
-deformation lifts along a small extension of its Artinian base whenever its completion does. \
-That correspondence of liftability is the deformation-category reading of Stacks 0DZ3 and is \
-NOT proved here, so this declaration is not the conclusion of the tag. The tag's other input, \
-surjectivity of the differential, is supplied in full from \
-`Deformation.Examples.bijective_differential_adicCompletionFunctorData`, and the reduction to \
-the two inputs is Stacks 0DYP. RESTRICTED in the same way as that declaration, to a \
-base-compatible completion functor datum. See the implementation notes"]
 public theorem isSmooth_adicCompletionFunctorData_of_lifts
     [Algebra.FiniteType k P]
     (F : AdicCompletionFunctorData (Λ := Λ) (k := k) P J) (hF : F.IsBaseCompatible)
@@ -441,9 +423,9 @@ public theorem isSmooth_adicCompletionFunctorData_of_lifts
       InfinitesimalLifting.IsSmallExtension (CommRingCat.ofHom f.hom.toRingHom) →
         ∀ x : (ringDeformationBasedCategory Λ k P).p.Fiber A,
           (∃ (y' : (ringDeformationBasedCategory Λ k (AdicCompletion J P)).obj)
-              (g : y' ⟶ F.functor.obj x.1),
+              (g : y' ⟶ F.functor.obj x.val),
             (ringDeformationBasedCategory Λ k (AdicCompletion J P)).p.IsHomLift f g) →
-            ∃ (x' : (ringDeformationBasedCategory Λ k P).obj) (h : x' ⟶ x.1),
+            ∃ (x' : (ringDeformationBasedCategory Λ k P).obj) (h : x' ⟶ x.val),
               (ringDeformationBasedCategory Λ k P).p.IsHomLift f h) :
     IsSmooth F.functor :=
   (isSmooth_iff_differential_surjective_and_lifts

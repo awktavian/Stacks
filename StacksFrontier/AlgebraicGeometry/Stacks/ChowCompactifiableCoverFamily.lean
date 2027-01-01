@@ -77,7 +77,7 @@ variable {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hY : IsAlgebraicSpace B S 
   {𝒳 : AlgebraicStacks.{u, w} B S hS} {f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS Y hY}
 
 /-- The image of a proper compactifiable cover: the image of `|Z| ⟶ |Y|`. -/
-def image (c : CompactifiableCover hY f) : Set (Space.points B S hS Y) :=
+noncomputable def image (c : CompactifiableCover hY f) : Set (Space.points B S hS Y) :=
   Set.range (Space.pointsMap B S hS c.Z (c.j ≫ c.gbar))
 
 /-- **The initial remark of the proof of [Stacks, Tag 0CQ7], for one cover.** A proper

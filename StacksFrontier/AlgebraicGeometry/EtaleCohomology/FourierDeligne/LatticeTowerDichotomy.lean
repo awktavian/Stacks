@@ -173,9 +173,9 @@ theorem exists_compatible_of_forall_exists_ne_zero [Finite ι]
         Ideal.Quotient.factor (span_pow_succ_le_span_pow_succ ℓ (Nat.le_add_right n₀ k.unop)) ∘ a ≠
           0}
       map := fun {k k'} f => TypeCat.ofHom fun a => ⟨Ideal.Quotient.factor
-          (span_pow_succ_le_span_pow_succ ℓ (Nat.add_le_add_left (leOfHom f.unop) n₀)) ∘ a.1,
-        reduce_mem_of_le ℓ A hA (Nat.add_le_add_left (leOfHom f.unop) n₀) a.2.1, by
-          convert a.2.2 using 1
+          (span_pow_succ_le_span_pow_succ ℓ (Nat.add_le_add_left (leOfHom f.unop) n₀)) ∘ a.val,
+        reduce_mem_of_le ℓ A hA (Nat.add_le_add_left (leOfHom f.unop) n₀) a.property.1, by
+          convert a.property.2 using 1
           ext i
           simp⟩
       map_id := fun k => by
@@ -195,7 +195,7 @@ theorem exists_compatible_of_forall_exists_ne_zero [Finite ι]
     obtain ⟨v, hv⟩ := hn₀ k.unop
     exact ⟨⟨v, hv⟩⟩
   obtain ⟨s, hs⟩ := nonempty_sections_of_finite_inverse_system F
-  exact ⟨fun k => (s (op k)).1, fun k => (s (op k)).2,
+  exact ⟨fun k => (s (op k)).val, fun k => (s (op k)).property,
     fun h => congrArg Subtype.val (hs (homOfLE h).op)⟩
 
 omit [Fintype ι] in

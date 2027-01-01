@@ -53,8 +53,9 @@ theorem exists_covering_rename_eq_polynomialPresheaf_map [Presheaf.IsLocallySurj
   refine ⟨s.inf fun e ↦ Presheaf.imageSieve h e,
     Stacks.SheafOfModules.FiniteTypeKernel.finsetInf_mem J _ _
       (fun e _ ↦ Presheaf.imageSieve_mem J h e), fun Z g hg ↦ ?_⟩
-  have hlift : ∀ e : s, ∃ e' : E₁.obj (op Z), h.app (op Z) e' = E₂.map g.op e.1 := fun e ↦
-    (Finset.inf_le e.2 : s.inf (fun e ↦ Presheaf.imageSieve h e) ≤ Presheaf.imageSieve h e.1) _ hg
+  have hlift : ∀ e : s, ∃ e' : E₁.obj (op Z), h.app (op Z) e' = E₂.map g.op e.val := fun e ↦
+    (Finset.inf_le e.property : s.inf (fun e ↦ Presheaf.imageSieve h e) ≤
+        Presheaf.imageSieve h e.val) _ hg
   choose ℓ hℓ using hlift
   refine ⟨MvPolynomial.rename ℓ (MvPolynomial.map (A.obj.map g.op).hom p₀), ?_⟩
   have hfun : h.app (op Z) ∘ ℓ = E₂.map g.op ∘ ((↑) : s → E₂.obj (op X)) := funext hℓ

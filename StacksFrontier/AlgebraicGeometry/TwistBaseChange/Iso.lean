@@ -76,9 +76,8 @@ open Stacks.AlgebraicGeometry.RelativeProj
 
 namespace Stacks.AlgebraicGeometry.TwistBaseChange
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -155,9 +154,9 @@ public theorem restrictTwistMap_app (n : ℤ) (V : (mapDomain 𝒜 ℬ ψ).toSch
 public theorem restrictTwistMap_app_val (n : ℤ) (V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens)
     (s : (twistingSheaf 𝒜 n).val.obj (.op (mapHom 𝒜 ℬ ψ ''ᵁ V)))
     (w : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ V)) :
-    (((restrictTwistMap 𝒜 ℬ ψ n).app V) s).1 w =
+    (((restrictTwistMap 𝒜 ℬ ψ n).app V) s).val w =
       twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ w)
-        (s.1 ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ w),
+        (s.val ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ w),
           ⟨liftPt 𝒜 ℬ ψ w, liftPt_mem 𝒜 ℬ ψ w, rfl⟩⟩) := by
   rw [restrictTwistMap_app]
   rfl
@@ -170,11 +169,11 @@ public theorem surjective_imageIndex (V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens
         ⟨liftPt 𝒜 ℬ ψ w, liftPt_mem 𝒜 ℬ ψ w, rfl⟩⟩ : ↥(mapHom 𝒜 ℬ ψ ''ᵁ V))) := by
   rintro ⟨x, hx⟩
   obtain ⟨y, hyV, hyx⟩ := hx
-  refine ⟨⟨(y.1 : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyV⟩, Subtype.ext ?_⟩
+  refine ⟨⟨(y.val : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyV⟩, Subtype.ext ?_⟩
   have hlift : liftPt 𝒜 ℬ ψ
-      (⟨(y.1 : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyV⟩ :
+      (⟨(y.val : AlgebraicGeometry.Proj ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyV⟩ :
         ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ V)) = y := Subtype.ext rfl
-  show basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ _) = x
+  change basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ _) = x
   rwa [hlift]
 
 end

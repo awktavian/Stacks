@@ -221,7 +221,7 @@ def resH : Homotopy (γ⟦(-1 : ℤ)⟧' ≫ resφ hS α hI₁ γ) (resCMap hS �
 /-- The corrected degree `0` component of the comparison into the mapping cone. -/
 def resβ : Cochain S.X₂ I₁ 0 :=
   resβ₀ hS α + (Cochain.ofHom S.g).comp
-    ((Cochain.equivHomotopy _ _ (resH hS α hI₁ γ)).1.leftUnshift 0 (by omega)) (zero_add 0)
+    ((Cochain.equivHomotopy _ _ (resH hS α hI₁ γ)).val.leftUnshift 0 (by omega)) (zero_add 0)
 
 /-- The degree `1` component of the comparison into the mapping cone. -/
 def resα : Cocycle S.X₂ (I₃⟦(-1 : ℤ)⟧) 1 :=
@@ -230,11 +230,11 @@ def resα : Cocycle S.X₂ (I₃⟦(-1 : ℤ)⟧) 1 :=
 /-- The relation `δ resβ + resα ≫ resφ = 0` between the components of a morphism into the
 mapping cone of `resφ hS α hI₁ γ`. -/
 lemma resEq : δ 0 1 (resβ hS α hI₁ γ) +
-    (resα γ).1.comp (Cochain.ofHom (resφ hS α hI₁ γ)) (add_zero 1) = 0 := by
-  set z := (Cochain.equivHomotopy _ _ (resH hS α hI₁ γ)).1 with hz
+    (resα γ).val.comp (Cochain.ofHom (resφ hS α hI₁ γ)) (add_zero 1) = 0 := by
+  set z := (Cochain.equivHomotopy _ _ (resH hS α hI₁ γ)).val with hz
   have h : δ (-1) 0 z = Cochain.ofHom (γ⟦(-1 : ℤ)⟧' ≫ resφ hS α hI₁ γ) -
       Cochain.ofHom (resCMap hS α) :=
-    eq_sub_of_add_eq (Cochain.equivHomotopy _ _ (resH hS α hI₁ γ)).2.symm
+    eq_sub_of_add_eq (Cochain.equivHomotopy _ _ (resH hS α hI₁ γ)).property.symm
   have hη : δ 0 1 (z.leftUnshift 0 (by omega)) =
       -((Cochain.ofHom (γ⟦(-1 : ℤ)⟧' ≫ resφ hS α hI₁ γ)).leftUnshift 1 (by omega)) -
         resC hS α := by
@@ -296,7 +296,7 @@ lemma resΨ_comp_g :
       (resΨ hS α hI₁ γ).f p ≫ (mappingCone.triangle (resφ hS α hI₁ γ)).mor₃.f p := rfl
   have k1 := mappingCone.inl_v_triangle_mor₃_f (resφ hS α hI₁ γ) (p + 1) p (by omega)
   have k2 := mappingCone.inr_f_triangle_mor₃_f (resφ hS α hI₁ γ) p
-  have hf : (resΨ hS α hI₁ γ).f p = (resα γ).1.v p (p + 1) rfl ≫
+  have hf : (resΨ hS α hI₁ γ).f p = (resα γ).val.v p (p + 1) rfl ≫
       (mappingCone.inl (resφ hS α hI₁ γ)).v (p + 1) p (by omega) +
       (resβ hS α hI₁ γ).v p p (add_zero p) ≫ (mappingCone.inr (resφ hS α hI₁ γ)).f p :=
     mappingCone.lift_f _ _ _ _ p (p + 1) rfl

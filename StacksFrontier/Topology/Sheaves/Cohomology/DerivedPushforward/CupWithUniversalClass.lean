@@ -115,9 +115,8 @@ namespace Stacks.Cohomology.DerivedGlobalCupProduct
 open Stacks.Cohomology.GlobalKunneth
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
-  Stacks.SheafOfModules.Tensor.ringSheaf CategoryTheory.sheafCompose
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable (S : RingedSpace.{u, u})
 
@@ -150,7 +149,7 @@ theorem cupUniversalClass_comp_eq (i : ℤ)
         (DerivedCategory.homologyFunctor (ModuleCat.{u} (baseRing S)) i).map
           ((baseSections S).map g) =
       (classAdjunctEquiv (onePointComparisonCanonical S) Z i).symm g := by
-  show _ = DerivedCategory.homologyFromSingleLinearEquiv (ModuleCat.of (baseRing S) (baseRing S))
+  change _ = DerivedCategory.homologyFromSingleLinearEquiv (ModuleCat.of (baseRing S) (baseRing S))
     ((baseSections S).obj Z) i (baseRing S)
       ((onePointComparisonCanonical S).adjunction.homEquiv _ _ g)
   rw [Adjunction.homEquiv_unit, DerivedCategory.homologyFromSingleLinearEquiv_comp]

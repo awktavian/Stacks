@@ -27,7 +27,8 @@ assume `g : Y' → Y` is a morphism of affine schemes").
   `Y'` for any covering family of étale charts, and
   `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_of_coversTop'` the same with the
   horizontal morphisms of each chart square given up to equality.
-* `AlgebraicGeometry.Space.isPullback_chartBaseChangeSquareMap`: the square of charts is cartesian when the
+* `AlgebraicGeometry.Space.isPullback_chartBaseChangeSquareMap`:
+  the square of charts is cartesian when the
   original square is.
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_of_affineCharts`: the reduction
   to squares of affine charts, through its chart step
@@ -67,7 +68,7 @@ section Cover
 
 /-- The base change map along an étale chart `V` of the base is invertible. -/
 private theorem isIso_smallEtaleDerivedModuleBaseChangeMap_chart {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) (K : _) :
+    (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) (K : _) :
     IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f (chartToSpace B S hS Y V)
       (chartBaseChangeProjection B S hS f V) (chartBaseChangeInclusion B S hS f V)
       (isPullback_chartBaseChangeInclusion B S hS f V).w K) :=
@@ -84,8 +85,8 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' :
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_coversTop (w : g' ≫ f = f' ≫ g)
     (K : _) (K' : _)
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')
-    {ι : Type*} {V : ι → SmallEtale B S hS Y'.1}
-    (hV : (SmallEtale.topology B S hS Y'.1).CoversTop V)
+    {ι : Type*} {V : ι → SmallEtale B S hS Y'.obj}
+    (hV : (SmallEtale.topology B S hS Y'.obj).CoversTop V)
     (h : ∀ i, IsIso (smallEtaleDerivedBaseChangeComp B S hS f (chartToSpace B S hS Y' (V i) ≫ g)
         (chartBaseChangeProjection B S hS f' (V i))
         (chartBaseChangeInclusion B S hS f' (V i) ≫ g')
@@ -113,8 +114,8 @@ chart square given up to equality. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_coversTop' (w : g' ≫ f = f' ≫ g)
     (K : _) (K' : _)
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')
-    {ι : Type*} {V : ι → SmallEtale B S hS Y'.1}
-    (hV : (SmallEtale.topology B S hS Y'.1).CoversTop V)
+    {ι : Type*} {V : ι → SmallEtale B S hS Y'.obj}
+    (hV : (SmallEtale.topology B S hS Y'.obj).CoversTop V)
     (h : ∀ i, ∃ (b : chartSpace B S hS Y' (V i) ⟶ Y) (_ : b = chartToSpace B S hS Y' (V i) ≫ g)
       (t : chartBaseChangeSpace B S hS f' (V i) ⟶ X)
       (ht : t = chartBaseChangeInclusion B S hS f' (V i) ≫ g')
@@ -142,9 +143,9 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' :
 
 /-- The morphism `X'_W = W ×_{Y'} X' ⟶ X_V = V ×_Y X` attached to étale charts `W` of `Y'` and
 `V` of `Y` and a morphism `q : W ⟶ V` over `g`. -/
-def chartBaseChangeSquareMap (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'.1)
-    (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom) :
+def chartBaseChangeSquareMap (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'.obj)
+    (V : SmallEtale B S hS Y.obj) (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ g.hom) :
     chartBaseChangeSpace B S hS f' W ⟶ chartBaseChangeSpace B S hS f V :=
   (isPullback_chartBaseChangeInclusion B S hS f V).lift
     (chartBaseChangeInclusion B S hS f' W ≫ g')
@@ -156,24 +157,25 @@ def chartBaseChangeSquareMap (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'
         ((congrArg (fun k => chartBaseChangeProjection B S hS f' W ≫ k) h₁).trans
           (Category.assoc (obj := AlgebraicSpaces B S hS) _ _ _).symm))
 
-theorem chartBaseChangeSquareMap_inclusion (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'.1)
-    (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom) :
+theorem chartBaseChangeSquareMap_inclusion (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'.obj)
+    (V : SmallEtale B S hS Y.obj) (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ g.hom) :
     chartBaseChangeSquareMap B S hS f g f' g' w W V q hq ≫ chartBaseChangeInclusion B S hS f V =
       chartBaseChangeInclusion B S hS f' W ≫ g' :=
   (isPullback_chartBaseChangeInclusion B S hS f V).lift_fst _ _ _
 
-theorem chartBaseChangeSquareMap_projection (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'.1)
-    (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom) :
+theorem chartBaseChangeSquareMap_projection (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'.obj)
+    (V : SmallEtale B S hS Y.obj) (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ g.hom) :
     chartBaseChangeSquareMap B S hS f g f' g' w W V q hq ≫ chartBaseChangeProjection B S hS f V =
       chartBaseChangeProjection B S hS f' W ≫ chartSpaceMapOver B S hS q :=
   (isPullback_chartBaseChangeInclusion B S hS f V).lift_snd _ _ _
 
 /-- **The square of charts is cartesian** when the original square is: `X'_W = W ×_V X_V`. -/
-theorem isPullback_chartBaseChangeSquareMap (sq : IsPullback g' f' f g) (W : SmallEtale B S hS Y'.1)
-    (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom) :
+theorem isPullback_chartBaseChangeSquareMap (sq : IsPullback g' f' f g) (W : SmallEtale B S
+    hS Y'.obj)
+    (V : SmallEtale B S hS Y.obj) (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ g.hom) :
     IsPullback (chartBaseChangeSquareMap B S hS f g f' g' sq.w W V q hq)
       (chartBaseChangeProjection B S hS f' W) (chartBaseChangeProjection B S hS f V)
       (chartSpaceMapOver B S hS q) := by
@@ -190,17 +192,19 @@ theorem isPullback_chartBaseChangeSquareMap (sq : IsPullback g' f' f g) (W : Sma
     rw [chartBaseChangeSquareMap_inclusion]
     convert hout using 1
     exact chartSpaceMapOver_comp_chartToSpace B S hS g q hq
-  exact IsPullback.of_right hout' (chartBaseChangeSquareMap_projection B S hS f g f' g' sq.w W V q hq) hV
+  exact IsPullback.of_right hout'
+    (chartBaseChangeSquareMap_projection B S hS f g f' g' sq.w W V q hq) hV
 
 /-- The chart step of `isIso_smallEtaleDerivedBaseChangeComp_of_affineCharts`, at one chart of
 `Y'` carrying an affine chart diagram over `g`. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_chart_of_affineCharts (sq : IsPullback g' f' f g)
     (K : _) (K' : _)
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')
-    (h : ∀ (W : SmallEtale B S hS Y'.1) (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left)
-      (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) →
-      IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) →
+    (h : ∀ (W : SmallEtale B S hS Y'.obj) (V : SmallEtale B S hS Y.obj)
+        (q : W.obj.left ⟶ V.obj.left)
+      (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ g.hom),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) →
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) →
       IsIso (smallEtaleDerivedBaseChangeComp B S hS (chartBaseChangeProjection B S hS f V)
         (chartSpaceMapOver B S hS q) (chartBaseChangeProjection B S hS f' W)
         (chartBaseChangeSquareMap B S hS f g f' g' sq.w W V q hq)
@@ -216,7 +220,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_chart_of_affineCharts (sq : IsPull
             (chartBaseChangeInclusion B S hS f' W) g').inv.app K ≫
           (smallEtaleDerivedModulePullback B S hS (chartBaseChangeInclusion B S hS f' W)).map
             φ)))
-    (W : SmallEtale B S hS Y'.1) (hW : HasAffineChartDiagram B S hS g W) :
+    (W : SmallEtale B S hS Y'.obj) (hW : HasAffineChartDiagram B S hS g W) :
     ∃ (b : chartSpace B S hS Y' W ⟶ Y) (_ : b = chartToSpace B S hS Y' W ≫ g)
       (t : chartBaseChangeSpace B S hS f' W ⟶ X)
       (ht : t = chartBaseChangeInclusion B S hS f' W ≫ g')
@@ -258,10 +262,11 @@ composite for the square of charts `X'_W ⟶ X_V` over `q` is invertible at the 
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineCharts (sq : IsPullback g' f' f g)
     (K : _) (K' : _)
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')
-    (h : ∀ (W : SmallEtale B S hS Y'.1) (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left)
-      (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) →
-      IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) →
+    (h : ∀ (W : SmallEtale B S hS Y'.obj) (V : SmallEtale B S hS Y.obj)
+        (q : W.obj.left ⟶ V.obj.left)
+      (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ g.hom),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) →
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) →
       IsIso (smallEtaleDerivedBaseChangeComp B S hS (chartBaseChangeProjection B S hS f V)
         (chartSpaceMapOver B S hS q) (chartBaseChangeProjection B S hS f' W)
         (chartBaseChangeSquareMap B S hS f g f' g' sq.w W V q hq)
@@ -282,7 +287,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineCharts (sq : IsPullback g
     (V := affineChartDiagramCharts B S hS g)
     (coversTop_affineChartDiagramCharts B S hS g) fun i =>
     isIso_smallEtaleDerivedBaseChangeComp_chart_of_affineCharts B S hS f g f' g' sq K K' φ h
-      (affineChartDiagramCharts B S hS g i) i.2
+      (affineChartDiagramCharts B S hS g i) i.property
 end Charts
 
 end AlgebraicGeometry.Space

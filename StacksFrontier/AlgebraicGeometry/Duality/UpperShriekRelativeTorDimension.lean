@@ -10,6 +10,7 @@ public import StacksFrontier.AlgebraicGeometry.RelativeTorAmplitudeAffine
 public import StacksFrontier.Homology.TorAmplitude.Local
 public import StacksFrontier.RingTheory.Dualizing.UpperShriek.RelativeDualizingFiniteTorDimension
 import all StacksFrontier.Homology.TorAmplitude.Local
+import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.AffineLocal
 
 /-!
 # Finite Tor dimension of the relative dualizing complex
@@ -38,7 +39,7 @@ assertion of [Stacks, Tag 0E9T] read on the chart description.
 ## Implementation notes
 
 The ring-level input is [Stacks, Tag 0BZW] (1)(b), in the namespace `Dualizing`,
-`PolynomialPresentation.relativeDualizingComplex_hasFiniteTorDimension_of_isPerfectRingMap`,
+`PolynomialPresentation.relativeDualizingComplex_hasFiniteTorDimension_of_perfect`,
 applied to each chart ring map `f.appLE V U`. At a point `y` of a chart the derived stalk of `ω` is
 the localization of the chart model
 (`Stacks.Duality.nonempty_derivedStalkOfComplex_iso_extendScalars_anyModel`), the Tor bound
@@ -106,18 +107,18 @@ theorem affineGermRingHom_eq_germ {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineO
     refine (TopCat.Presheaf.germ_res_apply U.toScheme.presheaf (homOfLE hle) xU hx
       (U.topIso.inv.hom a)).symm.trans (congrArg _ ?_)
     simp only [Scheme.Opens.topIso, Scheme.Opens.ι_app_self]
-    show (X.presheaf.map _ ≫ X.presheaf.map _).hom a = (X.presheaf.map _).hom a
+    change (X.presheaf.map _ ≫ X.presheaf.map _).hom a = (X.presheaf.map _).hom a
     have hm : ∀ {V W W' : (X.Opens)ᵒᵖ} (f : V ⟶ W) (g : W ⟶ W') (h : V ⟶ W'),
         X.presheaf.map f ≫ X.presheaf.map g = X.presheaf.map h := fun f g h =>
       (X.presheaf.map_comp f g).symm.trans (congrArg X.presheaf.map (Subsingleton.elim _ _))
     exact ConcreteCategory.congr_hom (hm _ _ _) a
   ext a
-  show (affineStalkRingEquiv hU x hx).symm _ = _
+  change (affineStalkRingEquiv hU x hx).symm _ = _
   rw [RingEquiv.symm_apply_eq]
   have := isIso_stalkMap_of_isOpenImmersion hU.isoSpec.hom xU
   apply (ConcreteCategory.bijective_of_isIso (hU.isoSpec.hom.stalkMap xU)).1
   refine (key a).trans ?_
-  show _ = (hU.isoSpec.hom.stalkMap xU).hom ((inv (hU.isoSpec.hom.stalkMap xU)).hom
+  change _ = (hU.isoSpec.hom.stalkMap xU).hom ((inv (hU.isoSpec.hom.stalkMap xU)).hom
     ((U.ι.stalkMap xU).hom _))
   exact (ConcreteCategory.congr_hom (IsIso.inv_hom_id (hU.isoSpec.hom.stalkMap xU)) _).symm
 
@@ -286,12 +287,10 @@ theorem exists_hasTorAmplitudeCanonical_stalk_of_chart [Perfect f.left]
   let φ := (f.left.appLE V U hUV).hom
   let : Algebra Γ(Y.left, V) Γ(X.left, U) := φ.toAlgebra
   let ω := p.upperShriekFunctor.{u, u}.obj (structureModel (Y := Y) V)
-  let D : CertifiedDerivedTensoring.{u, u} Γ(Y.left, V) :=
-    canonicalCertifiedDerivedTensoring Γ(Y.left, V)
-  have htor :=
-    p.relativeDualizingComplex_hasFiniteTorDimension_of_isPerfectRingMap
-      (R := Γ(Y.left, V)) (A := Γ(X.left, U)) D.tensor D.comparison D.isLeftDerived
-      (AlgebraicGeometry.Perfect.perfect_appLE f.left U hU V hV hUV D)
+  have : Algebra.Perfect Γ(Y.left, V) Γ(X.left, U) := RingHom.perfect_algebraMap.mp
+    (HasRingHomProperty.appLE @Perfect f.left ‹_› ⟨V, hV⟩ ⟨U, hU⟩ hUV)
+  have htor := p.relativeDualizingComplex_hasFiniteTorDimension_of_perfect
+    (R := Γ(Y.left, V)) (A := Γ(X.left, U))
   let M := DerivedCategory.Q.objPreimage ω
   obtain ⟨a, b, hab⟩ : ∃ a b : ℤ, FaithfullyFlat.HasTorAmplitude
       ((CochainComplex.restrictScalars φ).obj M) a b := by
@@ -362,7 +361,8 @@ theorem locallyHasFiniteTorDimension_of_isShriekOfStructureSheafOnCharts [Perfec
     (hw : IsShriekOfStructureSheafOnCharts f ω.obj) :
     RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage Y.left.toRingedSpace f.left.base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage Y.left.toRingedSpace f.left.base))
       ((Scheme.Hom.derivedScalarRestriction f.left).obj ω.obj) := by
   refine
     Scheme.Hom.locallyHasFiniteTorDimension_derivedScalarRestriction_of_exists_uniform_base_bound
@@ -394,7 +394,8 @@ theorem isPerfectRelativeTo_of_isShriekOfStructureSheafOnCharts [Flat f.left]
     (ω : quasiCoherentDerivedCategory.{u + 1, u} X.left)
     (hw : IsShriekOfStructureSheafOnCharts f ω.obj) :
     letI := locallyOfFinitePresentation_left f
-    f.left.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    f.left.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage Y.left.toRingedSpace f.left.base))
       ω.obj :=
   let := locallyOfFinitePresentation_left f
   ⟨isPseudoCoherent_of_isShriekOfStructureSheafOnCharts f ω hw,

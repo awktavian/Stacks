@@ -116,10 +116,10 @@ affine opens `A` of `W₀` already have images `h₀ '' (σ ⁻¹' A)` covering 
 lemma exists_finset_affineOpens_image_preimage_cover {Z W₀ U : Scheme.{u}} [CompactSpace U]
     (h₀ : Z ⟶ U) [Surjective h₀] (hopen : IsOpenMap h₀.base) (σ : Z ⟶ W₀) :
     ∃ t : Finset W₀.affineOpens,
-      (Set.univ : Set U) ⊆ ⋃ A ∈ t, h₀.base '' (σ.base ⁻¹' (A.1 : Set W₀)) := by
+      (Set.univ : Set U) ⊆ ⋃ A ∈ t, h₀.base '' (σ.base ⁻¹' (A.val : Set W₀)) := by
   refine (isCompact_univ (X := U)).elim_finite_subcover
-    (fun A : W₀.affineOpens ↦ h₀.base '' (σ.base ⁻¹' (A.1 : Set W₀)))
-    (fun A ↦ hopen _ (A.1.2.preimage σ.base.hom.continuous)) fun x _ ↦ ?_
+    (fun A : W₀.affineOpens ↦ h₀.base '' (σ.base ⁻¹' (A.val : Set W₀)))
+    (fun A ↦ hopen _ (A.val.is_open'.preimage σ.base.hom.continuous)) fun x _ ↦ ?_
   obtain ⟨m, rfl⟩ := h₀.surjective x
   obtain ⟨A, hA, hmA, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := W₀) (x := σ.base m) (U := ⊤)
@@ -154,9 +154,9 @@ theorem exists_isAffine_etale_domination (f : X ⟶ Y) [UniversalHomeomorphism f
   have _ : Etale h₀ := Etale.of_comp h₀ p
   obtain ⟨t, ht⟩ :=
     exists_finset_affineOpens_image_preimage_cover h₀ h₀.isOpenMap (pullback.snd f v)
-  set Ws : {A : W₀.affineOpens // A ∈ t} → Scheme.{u} := fun i ↦ (i.1.1).toScheme
-  set qs : ∀ i, Ws i ⟶ Y := fun i ↦ (i.1.1).ι ≫ v
-  have _ : ∀ i, IsAffine (Ws i) := fun i ↦ i.1.2
+  set Ws : {A : W₀.affineOpens // A ∈ t} → Scheme.{u} := fun i ↦ (i.val.val).toScheme
+  set qs : ∀ i, Ws i ⟶ Y := fun i ↦ (i.val.val).ι ≫ v
+  have _ : ∀ i, IsAffine (Ws i) := fun i ↦ i.val.property
   have hwetale : Etale (Sigma.desc qs) :=
     have : IsZariskiLocalAtSource (@Etale : MorphismProperty Scheme.{u}) :=
       HasRingHomProperty.instIsZariskiLocalAtSource (Q := @RingHom.Etale)
@@ -166,17 +166,17 @@ theorem exists_isAffine_etale_domination (f : X ⟶ Y) [UniversalHomeomorphism f
     isPullback_sigmaDesc_sigmaMap qs (Over.mk f)
   set ec := hpb.isoPullback
   set dom : (∐ fun i ↦ pullback f (qs i)) ⟶ U :=
-    Sigma.desc (fun i ↦ opensFactorMap f v i.1.1 ≫ h₀) with hdom
+    Sigma.desc (fun i ↦ opensFactorMap f v i.val.val ≫ h₀) with hdom
   have domp : dom ≫ p = Sigma.desc fun i ↦ pullback.fst f (qs i) := by
     refine Sigma.hom_ext _ _ fun i ↦ ?_
-    rw [hdom, ← Category.assoc, Sigma.ι_desc, Sigma.ι_desc, Category.assoc, hh₀,
+    rw [hdom, ← Category.assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc, Category.assoc, hh₀,
       opensFactorMap_fst]
   refine ⟨∐ Ws, Sigma.desc qs, hwetale, inferInstance, ec.inv ≫ dom, ⟨fun x ↦ ?_⟩, ?_⟩
   · obtain ⟨A, hAt, m, hmA, hmx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
-    obtain ⟨z, hz⟩ := (range_opensFactorMap f v A.1).ge hmA
+    obtain ⟨z, hz⟩ := (range_opensFactorMap f v A.val).ge hmA
     refine ⟨ec.hom.base ((Sigma.ι (fun i ↦ pullback f (qs i)) ⟨A, hAt⟩).base z), ?_⟩
     rw [← Scheme.Hom.comp_apply, Iso.hom_inv_id_assoc, ← Scheme.Hom.comp_apply, hdom,
-      Sigma.ι_desc, Scheme.Hom.comp_apply, hz, hmx]
+      Sigma.ι_comp_desc, Scheme.Hom.comp_apply, hz, hmx]
   · rw [Category.assoc, domp, ← hpb.isoPullback_hom_fst, Iso.inv_hom_id_assoc]
 
 end Stacks.Etale

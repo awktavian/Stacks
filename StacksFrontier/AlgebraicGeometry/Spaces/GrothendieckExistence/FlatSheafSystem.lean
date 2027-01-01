@@ -80,9 +80,8 @@ transition maps whose kernels are locally nilpotent; an algebraic space `X` sepa
 presentation over `A = lim Aₙ`; and a system `(Fₙ, φₙ)` of finitely presented `𝒪_{Xₙ}`-modules on
 the infinitesimal base changes `Xₙ = X ×_{Spec A} Spec Aₙ`, each flat over `Aₙ` with support proper
 over `Aₙ`, together with isomorphisms `φₙ` from the restriction of `Fₙ₊₁` to `Xₙ` to `Fₙ`. -/
-@[stacks 0CX4 "the situation as stated: nothing is granted or assumed beyond the source's data \
-and hypotheses; the two containment fields only say that Spec A and Spec Aₙ are schemes of the \
-chosen big fppf site"]
+@[stacks 0CX4 "the situation as stated, with exactly the source's data and hypotheses; the two \
+containment fields say that Spec A and Spec Aₙ are schemes of the chosen big fppf site"]
 structure FlatSheafExistenceSituation where
   /-- The inverse system of rings `(Aₙ)`. -/
   system : ℕᵒᵖ ⥤ CommRingCat.{u}
@@ -106,18 +105,18 @@ structure FlatSheafExistenceSituation where
   finitePresentation : IsFinitePresentation B (limitBase system) containsLimitBase X.hom.hom
   /-- The module `Fₙ` on `Xₙ`. -/
   F (n : ℕ) : Modules.{u, u} B (limitBase system) containsLimitBase
-    (spaceAt system B containsLimitBase containsBaseAt X n).1
-    (spaceAt system B containsLimitBase containsBaseAt X n).2
+    (spaceAt system B containsLimitBase containsBaseAt X n).obj
+    (spaceAt system B containsLimitBase containsBaseAt X n).property
   /-- `Fₙ` is a finitely presented `𝒪_{Xₙ}`-module. -/
   finitelyPresented (n : ℕ) : (F n).IsFinitePresentationOnSite
   /-- `Fₙ` is flat over `Aₙ`. -/
   flat (n : ℕ) : IsFlatOver B (limitBase system) containsLimitBase
-    (spaceAt system B containsLimitBase containsBaseAt X n).2
+    (spaceAt system B containsLimitBase containsBaseAt X n).property
     (spaceBaseProjection system B containsLimitBase containsBaseAt X n).hom (F n)
   /-- `Fₙ` has support proper over `Aₙ`. -/
   properSupport (n : ℕ) : HasProperSupport B (limitBase system) containsLimitBase
-    (spaceAt system B containsLimitBase containsBaseAt X n).2
-    (schemeSpace (baseObjectAt system B containsLimitBase containsBaseAt n)).2
+    (spaceAt system B containsLimitBase containsBaseAt X n).property
+    (schemeSpace (baseObjectAt system B containsLimitBase containsBaseAt n)).property
     (spaceBaseProjection system B containsLimitBase containsBaseAt X n).hom
     (isLocallyOfFiniteType_spaceBaseProjection_of_isFinitePresentation system B
       containsLimitBase containsBaseAt X finitePresentation n)
@@ -130,7 +129,7 @@ structure FlatSheafExistenceSituation where
 right exact. -/
 theorem epi_modulePushforward_map_of_isClosedImmersion {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS Z.1 Z.2} (f : M ⟶ N)
+    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS Z.obj Z.property} (f : M ⟶ N)
     [Epi f] : Epi ((modulePushforward B S hS i).map f) := by
   have := preservesFiniteColimits_modulePushforward_of_isClosedImmersion B S hS i hi
   exact preserves_epi_of_preservesColimit _ f
@@ -185,7 +184,7 @@ theorem isAffineHom_closedImmersion (n : ℕ) :
 /-- The direct image `iₙ,* Fₙ` of `Fₙ` along the closed immersion `iₙ : Xₙ → X`; the source
 writes it simply `Fₙ`. -/
 abbrev pushforwardModule (n : ℕ) :
-    Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 :=
+    Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property :=
   (modulePushforward D.B D.S D.containsLimitBase (D.closedImmersion n)).obj (D.F n)
 
 /-- The map `Fₙ₊₁ ⟶ tₙ,* Fₙ` adjoint to `φₙ`. -/
@@ -211,7 +210,8 @@ def pushforwardTransition (n : ℕ) : D.pushforwardModule (n + 1) ⟶ D.pushforw
 
 /-- **The inverse system `(iₙ,* Fₙ)` of `𝒪_X`-modules of Situation [Stacks, Tag 0CX4]**, whose
 derived limit is the object `K` of [Stacks, Tag 0CX5]. -/
-def pushforwardSystem : ℕᵒᵖ ⥤ Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 :=
+def pushforwardSystem :
+    ℕᵒᵖ ⥤ Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property :=
   Functor.ofOpSequence (X := D.pushforwardModule) D.pushforwardTransition
 
 /-- The `n`-th term of the inverse system is `iₙ,* Fₙ`. -/
@@ -246,7 +246,7 @@ theorem epi_transitionAdjoint (n : ℕ) : Epi (D.transitionAdjoint n) := by
     epi_modulePullbackAdjunction_unit_of_essImage_of_annihilated _ _ _ _ hi
       (fun M hM => (essImage_modulePushforward_iff _ _ _ _ hi M).2 hM) _
   unfold transitionAdjoint
-  infer_instance
+  exact epi_comp' this (IsIso.epi_of_iso _)
 
 /-- The direct image along `iₙ₊₁` of the map `Fₙ₊₁ ⟶ tₙ,* Fₙ` adjoint to `φₙ` is an epimorphism. -/
 theorem epi_map_transitionAdjoint (n : ℕ) :
@@ -258,7 +258,7 @@ theorem epi_map_transitionAdjoint (n : ℕ) :
 /-- **The transition maps of the system are surjective.** -/
 theorem epi_pushforwardTransition (n : ℕ) : Epi (D.pushforwardTransition n) := by
   have h := D.epi_map_transitionAdjoint n
-  exact epi_comp' h inferInstance
+  exact epi_comp' h (IsIso.epi_of_iso _)
 
 end FlatSheafExistenceSituation
 

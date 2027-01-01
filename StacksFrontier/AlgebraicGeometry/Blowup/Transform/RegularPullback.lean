@@ -87,19 +87,19 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- Every point of the blowup over an affine open `U` of the base lies on one of the standard
 charts of Stacks tag 0804 attached to a section of `I(U)`. -/
 private theorem exists_affineBlowupChart_point (V : X.affineOpens) (x : blowUp I)
-    (hx : x ∈ (blowUpToBase I ⁻¹ᵁ V.1)) :
-    letI := (reesSituation I).sectionRingGradedRing V.1
-    letI := (reesSituation I).sectionRingGradingGradedRing V.1
-    ∃ (a : I.ideal V) (q : (Proj.basicOpen ((reesSituation I).sectionRingGrading V.1)
-        (reesDegreeOne I V a).1).toScheme),
-      ((Proj.basicOpen ((reesSituation I).sectionRingGrading V.1)
-        (reesDegreeOne I V a).1).ι ≫
+    (hx : x ∈ (blowUpToBase I ⁻¹ᵁ V.val)) :
+    letI := (reesSituation I).sectionRingGradedRing V.val
+    letI := (reesSituation I).sectionRingGradingGradedRing V.val
+    ∃ (a : I.ideal V) (q : (Proj.basicOpen ((reesSituation I).sectionRingGrading V.val)
+        (reesDegreeOne I V a).val).toScheme),
+      ((Proj.basicOpen ((reesSituation I).sectionRingGrading V.val)
+        (reesDegreeOne I V a).val).ι ≫
         Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) V) q = x := by
-  let := (reesSituation I).sectionRingGradedRing V.1
-  let := (reesSituation I).sectionRingGradingGradedRing V.1
+  let := (reesSituation I).sectionRingGradedRing V.val
+  let := (reesSituation I).sectionRingGradingGradedRing V.val
   have hx' : x ∈ (⋃ a : I.ideal V,
-      Set.range ((Proj.basicOpen ((reesSituation I).sectionRingGrading V.1)
-        (reesDegreeOne I V a).1).ι ≫
+      Set.range ((Proj.basicOpen ((reesSituation I).sectionRingGrading V.val)
+        (reesDegreeOne I V a).val).ι ≫
         Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) V)) := by
     rw [blownUpAffine_chart_cover]
     exact hx
@@ -110,21 +110,21 @@ private theorem exists_affineBlowupChart_point (V : X.affineOpens) (x : blowUp I
 of the canonical map from `Γ(X, U)` into the affine blowup algebra, followed by the inclusion
 of the affine open. -/
 private theorem affineBlowupChart_comp_blowUpToBase (V : X.affineOpens) (a : I.ideal V) :
-    letI := (reesSituation I).sectionRingGradedRing V.1
-    letI := (reesSituation I).sectionRingGradingGradedRing V.1
+    letI := (reesSituation I).sectionRingGradedRing V.val
+    letI := (reesSituation I).sectionRingGradingGradedRing V.val
     (affineBlowupStandardOpenIso I V a).hom ≫
-        (Proj.basicOpen ((reesSituation I).sectionRingGrading V.1)
-          (reesDegreeOne I V a).1).ι ≫
+        (Proj.basicOpen ((reesSituation I).sectionRingGrading V.val)
+          (reesDegreeOne I V a).val).ι ≫
         Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) V ≫
         blowUpToBase I =
-      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (.op V.1))
-        (affineBlowupAlgebra (I.ideal V) (a : X.presheaf.obj (.op V.1))
-          (Localization.Away (a : X.presheaf.obj (.op V.1)))))) ≫
-        V.2.isoSpec.inv ≫ V.1.ι := by
-  let := (reesSituation I).sectionRingGradedRing V.1
-  let := (reesSituation I).sectionRingGradingGradedRing V.1
+      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (.op V.val))
+        (affineBlowupAlgebra (I.ideal V) (a : X.presheaf.obj (.op V.val))
+          (Localization.Away (a : X.presheaf.obj (.op V.val)))))) ≫
+        V.property.isoSpec.inv ≫ V.val.ι := by
+  let := (reesSituation I).sectionRingGradedRing V.val
+  let := (reesSituation I).sectionRingGradingGradedRing V.val
   rw [(Stacks.RelativeProj.Situation.relativeProjChart_isPullback (reesSituation I) V).w]
-  exact congrArg (fun k ↦ k ≫ V.1.ι) (affineBlowupStandardOpenIso_over I V a)
+  exact congrArg (fun k ↦ k ≫ V.val.ι) (affineBlowupStandardOpenIso_over I V a)
 
 end AlgebraicGeometry
 
@@ -136,17 +136,17 @@ namespace AlgebraicGeometry
 private theorem appTop_specMap_comp_isoSpec_inv {X : Scheme.{u}} {U : X.Opens}
     (hU : IsAffineOpen U) {B : CommRingCat.{u}} (φ : CommRingCat.of Γ(X, U) ⟶ B) (s : Γ(X, U)) :
     (Spec.map φ ≫ hU.isoSpec.inv).appTop (U.topIso.inv s) = (Scheme.ΓSpecIso B).inv (φ s) := by
-  show ((Spec.map φ ≫ hU.isoSpec.inv).app ⊤) (U.topIso.inv s) = _
+  change ((Spec.map φ ≫ hU.isoSpec.inv).app ⊤) (U.topIso.inv s) = _
   rw [Scheme.Hom.comp_app]
-  show (hU.isoSpec.inv.appTop ≫ (Spec.map φ).appTop) (U.topIso.inv s) = _
+  change (hU.isoSpec.inv.appTop ≫ (Spec.map φ).appTop) (U.topIso.inv s) = _
   rw [hU.isoSpec_inv_appTop]
   have hnat : φ ≫ (Scheme.ΓSpecIso B).inv =
       (Scheme.ΓSpecIso (CommRingCat.of Γ(X, U))).inv ≫ (Spec.map φ).appTop :=
     Scheme.SpecΓIdentity.inv.naturality φ
-  show (U.topIso.hom ≫ ((Scheme.ΓSpecIso (CommRingCat.of Γ(X, U))).inv ≫
+  change (U.topIso.hom ≫ ((Scheme.ΓSpecIso (CommRingCat.of Γ(X, U))).inv ≫
     (Spec.map φ).appTop)) (U.topIso.inv s) = (Scheme.ΓSpecIso B).inv (φ s)
   rw [← hnat]
-  show (Scheme.ΓSpecIso B).inv (φ (U.topIso.hom (U.topIso.inv s))) =
+  change (Scheme.ΓSpecIso B).inv (φ (U.topIso.hom (U.topIso.inv s))) =
     (Scheme.ΓSpecIso B).inv (φ s)
   rw [U.topIso.inv_hom_id_apply]
 
@@ -170,103 +170,103 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- The germs of the pullback along a blowup morphism of a nonzerodivisor on an affine open of
 the base are nonzerodivisors. -/
-theorem isSMulRegular_germ_blowUpToBase_app (V : X.affineOpens) (r : Γ(X, V.1))
-    (hr : IsSMulRegular Γ(X, V.1) r) (x : blowUp I) (hx : x ∈ (blowUpToBase I ⁻¹ᵁ V.1)) :
+theorem isSMulRegular_germ_blowUpToBase_app (V : X.affineOpens) (r : Γ(X, V.val))
+    (hr : IsSMulRegular Γ(X, V.val) r) (x : blowUp I) (hx : x ∈ (blowUpToBase I ⁻¹ᵁ V.val)) :
     IsSMulRegular ((blowUp I).presheaf.stalk x)
-      ((blowUp I).presheaf.germ (blowUpToBase I ⁻¹ᵁ V.1) x hx
-        ((blowUpToBase I).app V.1 r)) := by
-  let := (reesSituation I).sectionRingGradedRing V.1
-  let := (reesSituation I).sectionRingGradingGradedRing V.1
+      ((blowUp I).presheaf.germ (blowUpToBase I ⁻¹ᵁ V.val) x hx
+        ((blowUpToBase I).app V.val r)) := by
+  let := (reesSituation I).sectionRingGradedRing V.val
+  let := (reesSituation I).sectionRingGradingGradedRing V.val
   obtain ⟨a, q, hq⟩ := exists_affineBlowupChart_point I V x hx
-  let B := affineBlowupAlgebra (I.ideal V) (a : X.presheaf.obj (.op V.1))
-    (Localization.Away (a : X.presheaf.obj (.op V.1)))
-  let φ := algebraMap (X.presheaf.obj (.op V.1)) B
+  let B := affineBlowupAlgebra (I.ideal V) (a : X.presheaf.obj (.op V.val))
+    (Localization.Away (a : X.presheaf.obj (.op V.val)))
+  let φ := algebraMap (X.presheaf.obj (.op V.val)) B
   let e := affineBlowupStandardOpenIso I V a
-  let Q := Proj.basicOpen ((reesSituation I).sectionRingGrading V.1) (reesDegreeOne I V a).1
+  let Q := Proj.basicOpen ((reesSituation I).sectionRingGrading V.val) (reesDegreeOne I V a).val
   let Z := Spec (.of B)
   let b : blowUp I ⟶ X := blowUpToBase I
-  let gV : Z ⟶ V.1.toScheme := Spec.map (CommRingCat.ofHom φ) ≫ V.2.isoSpec.inv
+  let gV : Z ⟶ V.val.toScheme := Spec.map (CommRingCat.ofHom φ) ≫ V.property.isoSpec.inv
   let g : Z ⟶ blowUp I :=
     e.hom ≫ (Q.ι ≫ Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) V)
   let qZ : Z := e.inv q
-  let t₀ := V.1.topIso.inv r
+  let t₀ := V.val.topIso.inv r
   let t := gV.appTop t₀
   have hgpoint : g qZ = x := by
     dsimp only [g, qZ]
-    show (Q.ι ≫ Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) V)
+    change (Q.ι ≫ Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) V)
       (e.hom (e.inv q)) = x
     rw [show e.hom (e.inv q) = q from congrArg (fun f ↦ f q) e.inv_hom_id]
     exact hq
-  have hbase' : g ≫ b = gV ≫ V.1.ι := by
+  have hbase' : g ≫ b = gV ≫ V.val.ι := by
     dsimp only [g, b, e, Q, gV]
     simpa only [Category.assoc] using affineBlowupChart_comp_blowUpToBase I V a
   have htq : IsSMulRegular (Z.presheaf.stalk qZ) (Z.presheaf.germ ⊤ qZ trivial t) :=
     isSMulRegular_germ_of_isAffineOpen Z (isAffineOpen_top Z)
-      (isSMulRegular_appTop_specMap_comp_isoSpec_inv V.2 (CommRingCat.ofHom φ) r
+      (isSMulRegular_appTop_specMap_comp_isoSpec_inv V.property (CommRingCat.ofHom φ) r
         (isSMulRegular_algebraMap_affineBlowupAlgebra _ _ hr)) ⟨qZ, trivial⟩
-  have hι : V.1.ι.appLE V.1 ⊤ V.1.ι_preimage_self.ge r = t₀ := by
-    have hm : V.1.ι.appLE V.1 ⊤ V.1.ι_preimage_self.ge = V.1.topIso.inv := by
+  have hι : V.val.ι.appLE V.val ⊤ V.val.ι_preimage_self.ge r = t₀ := by
+    have hm : V.val.ι.appLE V.val ⊤ V.val.ι_preimage_self.ge = V.val.topIso.inv := by
       ext z
       rw [Scheme.Opens.ι_appLE]
-      show X.presheaf.map _ z = X.presheaf.map _ z
+      change X.presheaf.map _ z = X.presheaf.map _ z
       exact congrArg (fun i ↦ (X.presheaf.map i) z) (Subsingleton.elim _ _)
     exact congrArg (fun f ↦ f r) hm
   cases hgpoint
-  have hxchart : b (g qZ) ∈ V.1 := hx
-  have hpoint : b (g qZ) = (gV ≫ V.1.ι) qZ := by
+  have hxchart : b (g qZ) ∈ V.val := hx
+  have hpoint : b (g qZ) = (gV ≫ V.val.ι) qZ := by
     simpa only [Scheme.Hom.comp_apply] using congrArg (fun f : Z ⟶ X ↦ f qZ) hbase'
-  let heq : Inseparable (b (g qZ)) ((gV ≫ V.1.ι) qZ) := Inseparable.of_eq hpoint
-  let ξ := X.presheaf.germ V.1 (b (g qZ)) hxchart r
-  let ξ' : X.presheaf.stalk ((gV ≫ V.1.ι) qZ) := X.presheaf.stalkSpecializes heq.ge ξ
-  have hinc : (gV ≫ V.1.ι).stalkMap qZ ξ' = Z.presheaf.germ ⊤ qZ (by simp) t := by
-    have hv' : (gV ≫ V.1.ι) qZ ∈ V.1 := by
+  let heq : Inseparable (b (g qZ)) ((gV ≫ V.val.ι) qZ) := Inseparable.of_eq hpoint
+  let ξ := X.presheaf.germ V.val (b (g qZ)) hxchart r
+  let ξ' : X.presheaf.stalk ((gV ≫ V.val.ι) qZ) := X.presheaf.stalkSpecializes heq.ge ξ
+  have hinc : (gV ≫ V.val.ι).stalkMap qZ ξ' = Z.presheaf.germ ⊤ qZ (by simp) t := by
+    have hv' : (gV ≫ V.val.ι) qZ ∈ V.val := by
       rw [Scheme.Hom.comp_apply]
       exact (gV qZ).property
-    have hvpre : qZ ∈ (gV ≫ V.1.ι) ⁻¹ᵁ V.1 := hv'
-    have hxi : ξ' = X.presheaf.germ V.1 ((gV ≫ V.1.ι) qZ) hv' r := by
+    have hvpre : qZ ∈ (gV ≫ V.val.ι) ⁻¹ᵁ V.val := hv'
+    have hxi : ξ' = X.presheaf.germ V.val ((gV ≫ V.val.ι) qZ) hv' r := by
       dsimp only [ξ', ξ]
       simpa only [CommRingCat.comp_apply] using congrArg (fun f ↦ f r)
-        (X.presheaf.germ_stalkSpecializes (U := V.1) (y := b (g qZ)) hxchart
-          (x := (gV ≫ V.1.ι) qZ) heq.ge)
-    rw [hxi, Scheme.Hom.germ_stalkMap_apply (f := gV ≫ V.1.ι) V.1 qZ hv' r]
-    have hpre : (Opens.map (gV ≫ V.1.ι).base).obj V.1 = ⊤ := by
-      show gV ⁻¹ᵁ (V.1.ι ⁻¹ᵁ V.1) = ⊤
-      simp [V.1.ι_preimage_self]
-    let O := (Opens.map (gV ≫ V.1.ι).base).obj V.1
+        (X.presheaf.germ_stalkSpecializes (U := V.val) (y := b (g qZ)) hxchart
+          (x := (gV ≫ V.val.ι) qZ) heq.ge)
+    rw [hxi, Scheme.Hom.germ_stalkMap_apply (f := gV ≫ V.val.ι) V.val qZ hv' r]
+    have hpre : (Opens.map (gV ≫ V.val.ι).base).obj V.val = ⊤ := by
+      change gV ⁻¹ᵁ (V.val.ι ⁻¹ᵁ V.val) = ⊤
+      simp [V.val.ι_preimage_self]
+    let O := (Opens.map (gV ≫ V.val.ι).base).obj V.val
     let tpre : Γ(Z, O) := Z.presheaf.map (homOfLE le_top).op t
     have htop : (⊤ : Z.Opens) ≤ O := by
       dsimp only [O]
       rw [← hpre]
-    have hleft : (V.1.ι.appLE V.1 ⊤ V.1.ι_preimage_self.ge ≫ gV.appLE ⊤ ⊤ le_top) r = t := by
+    have hleft : (V.val.ι.appLE V.val ⊤ V.val.ι_preimage_self.ge ≫ gV.appLE ⊤ ⊤ le_top) r = t := by
       rw [CommRingCat.comp_apply, hι]
       rfl
-    have hfinal : ((gV ≫ V.1.ι).appLE V.1 ⊤ htop) r = t :=
-      (congrArg (fun f ↦ f r) (Scheme.Hom.appLE_comp_appLE gV V.1.ι V.1 ⊤ ⊤
-        V.1.ι_preimage_self.ge le_top)).symm.trans hleft
+    have hfinal : ((gV ≫ V.val.ι).appLE V.val ⊤ htop) r = t :=
+      (congrArg (fun f ↦ f r) (Scheme.Hom.appLE_comp_appLE gV V.val.ι V.val ⊤ ⊤
+        V.val.ι_preimage_self.ge le_top)).symm.trans hleft
     let idZ : Z ⟶ Z := 𝟙 Z
-    have happ : (gV ≫ V.1.ι).app V.1 r = tpre := by
-      have hcompVal' : ((gV ≫ V.1.ι).appLE V.1 ⊤ htop ≫ idZ.appLE ⊤ O le_top) r =
-          ((gV ≫ V.1.ι).appLE V.1 O le_rfl) r := by
+    have happ : (gV ≫ V.val.ι).app V.val r = tpre := by
+      have hcompVal' : ((gV ≫ V.val.ι).appLE V.val ⊤ htop ≫ idZ.appLE ⊤ O le_top) r =
+          ((gV ≫ V.val.ι).appLE V.val O le_rfl) r := by
         simpa only [idZ, Category.id_comp] using congrArg (fun f ↦ f r)
-          (Scheme.Hom.appLE_comp_appLE idZ (gV ≫ V.1.ι) V.1 ⊤ O htop le_top)
+          (Scheme.Hom.appLE_comp_appLE idZ (gV ≫ V.val.ι) V.val ⊤ O htop le_top)
       rw [← Scheme.Hom.appLE_eq_app, ← hcompVal', CommRingCat.comp_apply, hfinal]
       rfl
     rw [happ]
-    show Z.presheaf.germ O qZ hvpre tpre = Z.presheaf.germ ⊤ qZ (by simp) t
+    change Z.presheaf.germ O qZ hvpre tpre = Z.presheaf.germ ⊤ qZ (by simp) t
     exact Z.presheaf.germ_res_apply (homOfLE le_top) qZ hvpre t
   have hmap : g.stalkMap qZ
-      ((blowUp I).presheaf.germ (b ⁻¹ᵁ V.1) (g qZ) hx (b.app V.1 r)) =
+      ((blowUp I).presheaf.germ (b ⁻¹ᵁ V.val) (g qZ) hx (b.app V.val r)) =
       Z.presheaf.germ ⊤ qZ (by simp) t := by
     have hcomp₁ : (g ≫ b).stalkMap qZ ξ = g.stalkMap qZ (b.stalkMap (g qZ) ξ) :=
       congrArg (fun k ↦ k.hom ξ) (Scheme.Hom.stalkMap_comp g b qZ)
     calc
-      g.stalkMap qZ ((blowUp I).presheaf.germ (b ⁻¹ᵁ V.1) (g qZ) hx (b.app V.1 r)) =
+      g.stalkMap qZ ((blowUp I).presheaf.germ (b ⁻¹ᵁ V.val) (g qZ) hx (b.app V.val r)) =
           g.stalkMap qZ (b.stalkMap (g qZ) ξ) := by
-        rw [Scheme.Hom.germ_stalkMap_apply (f := b) V.1 (g qZ) hxchart r]
+        rw [Scheme.Hom.germ_stalkMap_apply (f := b) V.val (g qZ) hxchart r]
       _ = (g ≫ b).stalkMap qZ ξ := hcomp₁.symm
-      _ = (gV ≫ V.1.ι).stalkMap qZ ξ' :=
+      _ = (gV ≫ V.val.ι).stalkMap qZ ξ' :=
             congrArg (fun k ↦ k.hom ξ)
-              (Scheme.Hom.stalkMap_congr_hom (g ≫ b) (gV ≫ V.1.ι) hbase' qZ)
+              (Scheme.Hom.stalkMap_congr_hom (g ≫ b) (gV ≫ V.val.ι) hbase' qZ)
       _ = Z.presheaf.germ ⊤ qZ (by simp) t := hinc
   have hgOI : IsOpenImmersion g := by
     have : IsOpenImmersion
@@ -278,7 +278,7 @@ theorem isSMulRegular_germ_blowUpToBase_app (V : X.affineOpens) (r : Γ(X, V.1))
     infer_instance
   refine IsSMulRegular.of_right_eq_zero_of_smul fun z hz ↦ ?_
   have hmul : (g.stalkMap qZ).hom
-        ((blowUp I).presheaf.germ (b ⁻¹ᵁ V.1) (g qZ) hx (b.app V.1 r)) *
+        ((blowUp I).presheaf.germ (b ⁻¹ᵁ V.val) (g qZ) hx (b.app V.val r)) *
       (g.stalkMap qZ).hom z = 0 := by
     simpa [Algebra.smul_def, b] using congrArg (fun w ↦ (g.stalkMap qZ).hom w) hz
   have hz0 : (g.stalkMap qZ).hom z = 0 := by
@@ -293,7 +293,7 @@ pullback along the blowup of the scheme in any quasi-coherent ideal. -/
 theorem isPullbackDefined_blowUpToBase (D : X.IdealSheafData)
     (hD : Stacks.Divisors.IsEffectiveCartierDivisor D) :
     Stacks.Divisors.IsPullbackDefined (blowUpToBase I) D := by
-  show Stacks.Divisors.IsEffectiveCartierDivisor (D.comap (blowUpToBase I))
+  change Stacks.Divisors.IsEffectiveCartierDivisor (D.comap (blowUpToBase I))
   refine (Stacks.Divisors.isEffectiveCartierDivisor_iff_affineLocal
     (D.comap (blowUpToBase I))).2 fun x hx ↦ ?_
   set b : blowUp I ⟶ X := blowUpToBase I

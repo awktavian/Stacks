@@ -56,7 +56,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **Reindexing a transition morphism is functorial.** Reindexing along `f` and then along
 `k` is reindexing along `k ≫ f`. -/
-theorem transitionReindex_comp (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem transitionReindex_comp (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
     (k : W' ⟶ W) (f : W ⟶ V) :
     transitionReindex B S hS F (transitionReindex B S hS F α f) k =
@@ -65,7 +65,8 @@ theorem transitionReindex_comp (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ 
 
 /-- Reindexing the identification of the inverse images along two equal morphisms is the
 identification along the two composites. -/
-theorem transitionReindex_pullbackTransport (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem transitionReindex_pullbackTransport (F : Modules.{u, u} B S hS U.obj
+    U.property) {a b : V ⟶ U}
     (h : a = b) (f : W ⟶ V) :
     transitionReindex B S hS F (pullbackTransport F h) f =
       pullbackTransport F (congrArg (f ≫ ·) h) := by
@@ -73,7 +74,7 @@ theorem transitionReindex_pullbackTransport (F : Modules.{u, u} B S hS U.1 U.2) 
   simp [transitionReindex, pullbackTransport]
 
 /-- Reindexing a composite of transition morphisms is the composite of the reindexings. -/
-theorem transitionReindex_comp_morphism (F : Modules.{u, u} B S hS U.1 U.2) {a b c : V ⟶ U}
+theorem transitionReindex_comp_morphism (F : Modules.{u, u} B S hS U.obj U.property) {a b c : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
     (β : (modulePullback B S hS b).obj F ⟶ (modulePullback B S hS c).obj F) (f : W ⟶ V) :
     transitionReindex B S hS F (α ≫ β) f =
@@ -82,7 +83,7 @@ theorem transitionReindex_comp_morphism (F : Modules.{u, u} B S hS U.1 U.2) {a b
 
 /-- Reindexing a row `CategoryTheory.comp₃` of three morphisms is the row of the three
 reindexings. -/
-theorem transitionReindex_comp₃ (F : Modules.{u, u} B S hS U.1 U.2) {a₁ a₂ a₃ a₄ : V ⟶ U}
+theorem transitionReindex_comp₃ (F : Modules.{u, u} B S hS U.obj U.property) {a₁ a₂ a₃ a₄ : V ⟶ U}
     (x : (modulePullback B S hS a₁).obj F ⟶ (modulePullback B S hS a₂).obj F)
     (y : (modulePullback B S hS a₂).obj F ⟶ (modulePullback B S hS a₃).obj F)
     (z : (modulePullback B S hS a₃).obj F ⟶ (modulePullback B S hS a₄).obj F) (f : W ⟶ V) :
@@ -93,7 +94,7 @@ theorem transitionReindex_comp₃ (F : Modules.{u, u} B S hS U.1 U.2) {a₁ a₂
 
 /-- Reindexing the two-step composite of reindexings along a matching pair is the two-step
 composite along the precomposed pair. -/
-theorem transitionReindex_transitionPair (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem transitionReindex_transitionPair (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (p q : W ⟶ V)
     (hm : p ≫ b = q ≫ a) (k : W' ⟶ W) (hm' : (k ≫ p) ≫ b = (k ≫ q) ≫ a) :
     transitionReindex B S hS F (transitionPair B S hS F α p q hm) k =
@@ -103,7 +104,7 @@ theorem transitionReindex_transitionPair (F : Modules.{u, u} B S hS U.1 U.2) {a 
 
 /-- Reindexing the right-hand side of a cocycle law is the right-hand side of the cocycle law
 at the precomposed triple. -/
-theorem transitionReindex_transitionComposite (F : Modules.{u, u} B S hS U.1 U.2)
+theorem transitionReindex_transitionComposite (F : Modules.{u, u} B S hS U.obj U.property)
     {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (p q r : W ⟶ V)
     (ht : r ≫ a = p ≫ a) (hm : p ≫ b = q ≫ a) (hs : r ≫ b = q ≫ b) (k : W' ⟶ W)
@@ -118,7 +119,7 @@ theorem transitionReindex_transitionComposite (F : Modules.{u, u} B S hS U.1 U.2
 /-- **The cocycle law is stable under precomposition.** If a transition morphism satisfies the
 cocycle law at a triple `p`, `q`, `r` of morphisms into the common source of the two morphisms
 it compares, then it satisfies it at any precomposition of that triple. -/
-theorem TransitionCocycle.comp (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem TransitionCocycle.comp (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) {p q r : W ⟶ V}
     (ht : r ≫ a = p ≫ a) (hm : p ≫ b = q ≫ a) (hs : r ≫ b = q ≫ b)
     (h : TransitionCocycle B S hS F α p q r) (k : W' ⟶ W) {p' q' r' : W' ⟶ V}
@@ -132,7 +133,7 @@ theorem TransitionCocycle.comp (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ 
 /-- **The unit law is stable under precomposition.** If a transition morphism satisfies the
 unit law at a morphism `f` into the common source of the two morphisms it compares, then it
 satisfies it at any precomposition of `f`. -/
-theorem TransitionUnit.comp (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem TransitionUnit.comp (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) {f : W ⟶ V}
     (hf : f ≫ a = f ≫ b) (h : TransitionUnit B S hS F α f) (k : W' ⟶ W) {f' : W' ⟶ V}
     (hk : k ≫ f = f') : TransitionUnit B S hS F α f' := by

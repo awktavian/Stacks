@@ -161,7 +161,7 @@ noncomputable def constantRingSheaf (C : Type u) [Category.{v} C] (B : CommRingC
 /-- The ringed topos `(Sh(C), B̲)` of a category with its chaotic topology and a constant
 coefficient ring. It depends only on `C` and `B`, not on any functor out of or into `C`. -/
 noncomputable def constantRingedTopos (C : Type u) [Category.{v} C] (B : CommRingCat.{w}) :
-    AlgebraicGeometry.RingedTopos.{v, u, w} where
+    AlgebraicGeometry.RingedSite.{u, v, w} where
   C := C
   J := GrothendieckTopology.trivial C
   O := constantRingSheaf C B
@@ -170,7 +170,7 @@ noncomputable def constantRingedTopos (C : Type u) [Category.{v} C] (B : CommRin
 one transported along that proof is the constant-coefficient ringed topos. -/
 theorem constantRingedTopos_mk_eq (C : Type u) [Category.{v} C] (B : CommRingCat.{w})
     (J : GrothendieckTopology C) (h : J = GrothendieckTopology.trivial C) :
-    (AlgebraicGeometry.RingedTopos.mk C J
+    (AlgebraicGeometry.RingedSite.mk C J
       (Eq.mp (congrArg (fun K => Sheaf K CommRingCat.{w}) h.symm) (constantRingSheaf C B))) =
       constantRingedTopos C B := by
   subst J

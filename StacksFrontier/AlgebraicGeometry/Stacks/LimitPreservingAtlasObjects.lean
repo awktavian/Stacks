@@ -59,7 +59,7 @@ theorem exists_atlas_isLimitPreservingOnObjects_comp
       (∀ (U : BigFppfOver B S hS) (y : 𝒳.val.val.p.Fiber U),
         ∃ (T : B.Schemes) (m : T ⟶ U.left), Flat (B.inclusion.map m) ∧
           LocallyOfFinitePresentation (B.inclusion.map m) ∧ Surjective (B.inclusion.map m) ∧
-          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ y.1),
+          ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ y.val),
             𝒳.val.val.p.IsHomLift
               (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) φ) ∧
       BigFppfOver.IsLimitPreservingOnObjects.{u, u, u} B S hS 𝒲 𝒴.val (a ≫ f.hom) := by

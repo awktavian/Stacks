@@ -44,7 +44,7 @@ variable (E : X.Modules) [E.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U)
 theorem iSup_basicOpen_eq_top (hU : IsAffineOpen U) :
     ⨆ a : (alg E).grading U 1, Proj.basicOpen ((alg E).grading U) (a : (alg E).sectionRing U) =
       ⊤ := by
-  refine Proj.iSup_basicOpen_eq_top' _ _ (fun a => ⟨1, a.2⟩) ?_
+  refine Proj.iSup_basicOpen_eq_top' _ _ (fun a => ⟨1, a.property⟩) ?_
   rw [Subtype.range_coe_subtype]
   exact Stacks.SymGraded.adjoin_grading_one_eq_top E U
     (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent E) hU
@@ -61,7 +61,7 @@ theorem exists_mem_range_chartι (p : (bun E).scheme) (hp : (bun E).toBase p ∈
     rw [iSup_basicOpen_eq_top E hU]
     trivial
   obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.mp hq
-  rw [← Proj.opensRange_awayι _ _ a.2 Nat.one_pos] at ha
+  rw [← Proj.opensRange_awayι _ _ a.property Nat.one_pos] at ha
   obtain ⟨y, rfl⟩ := ha
   exact ⟨a, y, rfl⟩
 

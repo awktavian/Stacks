@@ -71,22 +71,22 @@ namespace AlgebraicGeometry.Scheme
 generic points of the irreducible components of `X`. -/
 @[stacks 035M "the source scheme"]
 noncomputable def genericPointResidueSpectrum (X : Scheme.{u}) : Scheme.{u} :=
-  ∐ fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))
+  ∐ fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))
 
 /-- **Stacks Project, Tag 035M.** The canonical morphism from the spectra of the residue fields
 at the generic points of `X` to `X`. -/
 @[stacks 035M "the morphism"]
 noncomputable def fromGenericPointResidueFields (X : Scheme.{u}) :
     genericPointResidueSpectrum X ⟶ X :=
-  Sigma.desc fun η : genericPoints X ↦ X.fromSpecResidueField η.1
+  Sigma.desc fun η : genericPoints X ↦ X.fromSpecResidueField η.val
 
 /-- The canonical morphism from the generic-point residue fields restricts on each summand to
 the corresponding residue-field morphism. -/
 @[simp, reassoc]
 theorem genericPointResidueSpectrum_ι_fromGenericPointResidueFields (X : Scheme.{u})
     (η : genericPoints X) :
-    Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))) η ≫
-      fromGenericPointResidueFields X = X.fromSpecResidueField η.1 := Sigma.ι_comp_desc _ _
+    Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))) η ≫
+      fromGenericPointResidueFields X = X.fromSpecResidueField η.val := Sigma.ι_comp_desc _ _
 
 /-- A morphism out of the coproduct of the generic-point residue spectra is the canonical one
 exactly when its restriction to every summand is the corresponding residue-field morphism. -/
@@ -94,8 +94,8 @@ theorem eq_fromGenericPointResidueFields_iff (X : Scheme.{u})
     (f : genericPointResidueSpectrum X ⟶ X) :
     f = fromGenericPointResidueFields X ↔
       ∀ η : genericPoints X,
-        Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))) η ≫ f =
-          X.fromSpecResidueField η.1 :=
+        Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))) η ≫ f =
+          X.fromSpecResidueField η.val :=
   ⟨fun h η ↦ h ▸ genericPointResidueSpectrum_ι_fromGenericPointResidueFields X η,
     fun h ↦ Sigma.hom_ext _ _ fun η ↦ (h η).trans
       (genericPointResidueSpectrum_ι_fromGenericPointResidueFields X η).symm⟩
@@ -104,42 +104,42 @@ theorem eq_fromGenericPointResidueFields_iff (X : Scheme.{u})
 of `U`: an irreducible component of `U` is the part lying in `U` of a unique irreducible
 component of `X` meeting `U`. -/
 noncomputable def genericPointsInOpenEquiv (X : Scheme.{u}) (U : X.Opens) :
-    {η : genericPoints X // η.1 ∈ U} ≃ genericPoints (U : Set X) := by
+    {η : genericPoints X // η.val ∈ U} ≃ genericPoints (U : Set X) := by
   classical
-  let toOpen (η : {η : genericPoints X // η.1 ∈ U}) : genericPoints (U : Set X) :=
-    ⟨⟨η.1.1, η.2⟩, by
+  let toOpen (η : {η : genericPoints X // η.val ∈ U}) : genericPoints (U : Set X) :=
+    ⟨⟨η.val.val, η.property⟩, by
       rw [genericPoints, Set.mem_ofPred_eq,
         Topology.IsEmbedding.subtypeVal.closure_eq_preimage_closure_image, Set.image_singleton]
-      exact preimage_mem_irreducibleComponents η.1.2
+      exact preimage_mem_irreducibleComponents η.val.property
         U.isOpen.isOpenEmbedding_subtypeVal
-        ⟨η.1.1, subset_closure (Set.mem_singleton _), ⟨⟨η.1.1, η.2⟩, rfl⟩⟩⟩
+        ⟨η.val.val, subset_closure (Set.mem_singleton _), ⟨⟨η.val.val, η.property⟩, rfl⟩⟩⟩
   have hinj : Function.Injective toOpen := fun η ξ h ↦
-    Subtype.ext <| Subtype.ext <| congrArg (fun z : genericPoints (U : Set X) => z.1.1) h
+    Subtype.ext <| Subtype.ext <| congrArg (fun z : genericPoints (U : Set X) => z.val.val) h
   have hsurj : Function.Surjective toOpen := by
     intro η
     let C := genericPoints.component η
-    let j : U → X := fun x => x.1
+    let j : U → X := fun x => x.val
     obtain ⟨D, hD, hsub⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
-      (closure (j '' C.1)) (C.2.1.image j continuous_subtype_val.continuousOn).closure
-    have hCsub : C.1 ⊆ j ⁻¹' D := fun x hx ↦ hsub (subset_closure ⟨x, hx, rfl⟩)
+      (closure (j '' C.val)) (C.property.1.image j continuous_subtypeVal.continuousOn).closure
+    have hCsub : C.val ⊆ j ⁻¹' D := fun x hx ↦ hsub (subset_closure ⟨x, hx, rfl⟩)
     have hmeet : (D ∩ Set.range (fun x : U => (x : X))).Nonempty := by
-      obtain ⟨x, hx⟩ := C.2.1.nonempty
-      exact ⟨x.1, hCsub hx, x, rfl⟩
+      obtain ⟨x, hx⟩ := C.property.1.nonempty
+      exact ⟨x.val, hCsub hx, x, rfl⟩
     have hpre := preimage_mem_irreducibleComponents hD
       U.isOpen.isOpenEmbedding_subtypeVal hmeet
-    have hCeq : j ⁻¹' D = C.1 :=
-      Set.Subset.antisymm (C.2.2 hpre.1 hCsub) hCsub
+    have hCeq : j ⁻¹' D = C.val :=
+      Set.Subset.antisymm (C.property.2 hpre.1 hCsub) hCsub
     let ξ : genericPoints X := genericPoints.ofComponent ⟨D, hD⟩
-    have hξU : ξ.1 ∈ U := by
-      change (ξ.1 : X) ∈ (U : Set X)
+    have hξU : ξ.val ∈ U := by
+      change (ξ.val : X) ∈ (U : Set X)
       rw [(genericPoints.isGenericPoint_ofComponent ⟨D, hD⟩).mem_open_set_iff U.isOpen]
       simpa using hmeet
     refine ⟨⟨ξ, hξU⟩, ?_⟩
     apply genericPoints.component_injective
     apply Subtype.ext
-    change closure {⟨ξ.1, hξU⟩} = C.1
+    change closure {⟨ξ.val, hξU⟩} = C.val
     rw [Topology.IsEmbedding.subtypeVal.closure_eq_preimage_closure_image, Set.image_singleton]
-    change j ⁻¹' (genericPoints.component ξ).1 = C.1
+    change j ⁻¹' (genericPoints.component ξ).val = C.val
     rw [genericPoints.component_ofComponent, hCeq]
   exact Equiv.ofBijective toOpen ⟨hinj, hsurj⟩
 
@@ -147,16 +147,16 @@ noncomputable def genericPointsInOpenEquiv (X : Scheme.{u}) (U : X.Opens) :
 itself, viewed as a point of `U`. -/
 @[simp]
 theorem genericPointsInOpenEquiv_val (X : Scheme.{u}) (U : X.Opens)
-    (η : {η : genericPoints X // η.1 ∈ U}) :
-    ((genericPointsInOpenEquiv X U) η).1.1 = η.1.1 := rfl
+    (η : {η : genericPoints X // η.val ∈ U}) :
+    ((genericPointsInOpenEquiv X U) η).val.val = η.val.val := rfl
 
 /-- The generic point of `X` corresponding to a generic point `η` of `U` is the image of `η` in
 `X`. -/
 theorem genericPointsInOpenEquiv_symm_val (X : Scheme.{u}) (U : X.Opens)
     (η : genericPoints (U : Set X)) :
-    ((genericPointsInOpenEquiv X U).symm η).1.1 = η.1.1 := by
+    ((genericPointsInOpenEquiv X U).symm η).val.val = η.val.val := by
   simpa only [genericPointsInOpenEquiv_val] using
-    congrArg (fun z : genericPoints (U : Set X) => z.1.1)
+    congrArg (fun z : genericPoints (U : Set X) => z.val.val)
       ((genericPointsInOpenEquiv X U).apply_symm_apply η)
 
 /-- Every quasi-compact open in the coproduct of the generic-point residue spectra has finitely
@@ -165,7 +165,7 @@ theorem genericPointResidueSpectrum_finite_irreducibleComponents (X : Scheme.{u}
     (U : (genericPointResidueSpectrum X).Opens)
     (hU : IsCompact (U : Set (genericPointResidueSpectrum X))) :
     (irreducibleComponents U).Finite := by
-  let e := sigmaMk (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1)))
+  let e := sigmaMk (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val)))
   obtain ⟨s, t, hs, _, heq⟩ := (e.isCompact_preimage.mpr hU).sigma_exists_finite_sigma_eq
   have hfin : (U : Set (genericPointResidueSpectrum X)).Finite := by
     rw [← e.image_preimage (U : Set (genericPointResidueSpectrum X)), ← heq]
@@ -182,10 +182,10 @@ instance fromGenericPointResidueFields_isDominant (X : Scheme.{u}) :
   have hsub : genericPoints X ⊆ Set.range (fromGenericPointResidueFields X) := by
     intro η hη
     let η' : genericPoints X := ⟨η, hη⟩
-    refine ⟨sigmaMk (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1)))
-      ⟨η', (default : Spec (.of (X.residueField η'.1)))⟩, ?_⟩
+    refine ⟨sigmaMk (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val)))
+      ⟨η', (default : Spec (.of (X.residueField η'.val)))⟩, ?_⟩
     rw [sigmaMk_mk]
-    change (Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))) η' ≫
+    change (Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))) η' ≫
       fromGenericPointResidueFields X) default = η
     rw [genericPointResidueSpectrum_ι_fromGenericPointResidueFields,
       X.fromSpecResidueField_apply]

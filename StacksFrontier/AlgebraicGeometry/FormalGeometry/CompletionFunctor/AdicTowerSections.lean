@@ -111,10 +111,10 @@ public noncomputable def adicQuotientSectionsEquiv (X : Scheme.{u})
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (n : ℕ)
     (U : X.affineOpens) :
     (Γ(F.obj, U) ⧸ I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U) Γ(F.obj, U))) ≃ₗ[Γ(X, U)]
-      ((adicQuotientSystem I F.obj).obj (op (n + 1))).val.obj (op U.1) :=
+      ((adicQuotientSystem I F.obj).obj (op (n + 1))).val.obj (op U.val) :=
   (completionQuotientSectionsEquiv X I F n U).trans
     (AlgebraicGeometry.sectionsLinearEquivOfIso
-      (eqToIso (completionFunctor_obj X I F n)) U.1)
+      (eqToIso (completionFunctor_obj X I F n)) U.val)
 
 /-- The identification of affine sections of the tower of ideal-power quotients sends the class of
 a section to its image under the quotient projection. -/
@@ -124,15 +124,15 @@ public theorem adicQuotientSectionsEquiv_mk (X : Scheme.{u})
     (U : X.affineOpens) (x : Γ(F.obj, U)) :
     adicQuotientSectionsEquiv X I F n U (Submodule.Quotient.mk x) =
       (cokernel.π (C := X.Modules)
-        (idealPowerMultiple I (n + 1) F.obj).ι).val.app (op U.1) x := by
+        (idealPowerMultiple I (n + 1) F.obj).ι).val.app (op U.val) x := by
   have h1 : adicQuotientSectionsEquiv X I F n U (Submodule.Quotient.mk x) =
-      (eqToHom (completionFunctor_obj X I F n)).val.app (op U.1)
-        ((completionProjection X I F n).val.app (op U.1) x) := by
+      (eqToHom (completionFunctor_obj X I F n)).val.app (op U.val)
+        ((completionProjection X I F n).val.app (op U.val) x) := by
     simp only [adicQuotientSectionsEquiv]
     rfl
   exact h1.trans
     (congrArg (fun g : F.obj ⟶ (adicQuotientSystem I F.obj).obj (op (n + 1)) =>
-        g.val.app (op U.1) x)
+        g.val.app (op U.val) x)
       (completionProjection_comp_eqToHom X I F n))
 
 end Stacks.Algebraization

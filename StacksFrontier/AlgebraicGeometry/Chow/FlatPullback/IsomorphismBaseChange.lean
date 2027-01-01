@@ -65,7 +65,7 @@ open TopologicalSpace
 theorem exists_base_eq_of_isIso {A B : Scheme.{u}} (f : A ⟶ B) [IsIso f] (b : B) :
     ∃ a : A, f.base a = b := by
   refine ⟨(inv f).base b, ?_⟩
-  show ((inv f ≫ f) b) = b
+  change ((inv f ≫ f) b) = b
   rw [IsIso.inv_hom_id]
   rfl
 
@@ -140,7 +140,7 @@ the coefficient at the preimage point. -/
 theorem properPushforward_apply_of_isIso (C : ChowSituation.{u}) {A B : Scheme.{u}}
     (sA : A ⟶ C.S) [LocallyOfFiniteType sA] (sB : B ⟶ C.S) [LocallyOfFiniteType sB]
     (f : A ⟶ B) [IsIso f] (hf : f ≫ sB = sA) (k : ℤ) (c : CycleGroup C sA k) (a : A) :
-    (properPushforward C sA sB f hf k c).1 (f.base a) = c.1 a := by
+    (properPushforward C sA sB f hf k c).val (f.base a) = c.val a := by
   have hpre : f.base ⁻¹' ({f.base a} : Set B) = {a} := by
     ext w
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
@@ -161,9 +161,9 @@ theorem closedSubschemeCycleCoeff_of_isIso_ambient (C : ChowSituation.{u}) {A B 
     closedSubschemeCycleCoeff C sA i k a =
       closedSubschemeCycleCoeff C sB (i ≫ f) k (f.base a) := by
   have h2 : (properPushforward C sA sB f hf k
-        (cycleAssociatedToClosedSubscheme C sA i k)).1 (f.base a) =
-      (cycleAssociatedToClosedSubscheme C sB (i ≫ f) k).1 (f.base a) :=
-    congrArg (fun c : CycleGroup C sB k ↦ c.1 (f.base a))
+        (cycleAssociatedToClosedSubscheme C sA i k)).val (f.base a) =
+      (cycleAssociatedToClosedSubscheme C sB (i ≫ f) k).val (f.base a) :=
+    congrArg (fun c : CycleGroup C sB k ↦ c.val (f.base a))
       (properPushforward_cycleAssociatedToClosedSubscheme_of_isIso C sA sB (asIso f) hf i k)
   rwa [properPushforward_apply_of_isIso] at h2
 
@@ -212,7 +212,6 @@ square
 
 over the base, with `u₀` and `u₁` isomorphisms and `d`, `v` flat of relative dimension `r`, flat
 pullback commutes with pushforward along the isomorphisms. -/
-@[stacks 02RG "the case of two isomorphism legs, on cycles"]
 theorem flatPullback_properPushforward_of_isIso (C : ChowSituation.{u})
     {A₀ A₁ B₀ B₁ : Scheme.{u}} (sA₀ : A₀ ⟶ C.S) [LocallyOfFiniteType sA₀]
     (sA₁ : A₁ ⟶ C.S) [LocallyOfFiniteType sA₁] (sB₀ : B₀ ⟶ C.S) [LocallyOfFiniteType sB₀]
@@ -238,7 +237,6 @@ theorem flatPullback_properPushforward_of_isIso (C : ChowSituation.{u})
 /-- **Flat pullback commutes with pushforward along two isomorphism legs, on Chow groups.** In a
 square over the base whose two horizontal legs are isomorphisms — hence automatically cartesian —
 flat pullback commutes with pushforward along the isomorphisms, on Chow groups. -/
-@[stacks 02RG "the case of two isomorphism legs"]
 theorem flatPullbackChow_chowPushforwardOfIso (C : ChowSituation.{u})
     {A₀ A₁ B₀ B₁ : Scheme.{u}} (sA₀ : A₀ ⟶ C.S) [LocallyOfFiniteType sA₀]
     (sA₁ : A₁ ⟶ C.S) [LocallyOfFiniteType sA₁] (sB₀ : B₀ ⟶ C.S) [LocallyOfFiniteType sB₀]
@@ -259,7 +257,7 @@ theorem flatPullbackChow_chowPushforwardOfIso (C : ChowSituation.{u})
         (flatPullbackChow C sA₁ sA₀ d hd r hdr k hfacd α) := by
   induction α using QuotientAddGroup.induction_on with
   | H z =>
-    show flatPullbackChow C sB₁ sB₀ v hv r hvr k hfacv
+    change flatPullbackChow C sB₁ sB₀ v hv r hvr k hfacv
         (chowPushforwardOfIso C sA₀ sB₀ u₀ hu₀ k
           (QuotientAddGroup.mk' (rationalEquivalences C sA₀ k) z)) =
       chowPushforwardOfIso C sA₁ sB₁ u₁ hu₁ (k + (r : ℤ))

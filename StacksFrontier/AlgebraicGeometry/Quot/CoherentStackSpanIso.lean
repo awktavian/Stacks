@@ -64,7 +64,7 @@ variable (D : CoherentSituation B S hS)
 /-- The comparison of inverse images of the composition of `Coh_{X/Y}`, at one module, is the
 comparison of Stacks 03LU at the factorization `X_h ≫ X_{h'} = X_{h ≫ h'}`. -/
 theorem compComparison_app {T T' T'' : SchemesOver D.Y} (h : T ⟶ T') (h' : T' ⟶ T'')
-    (M : Modules.{u, u} B S hS (D.space T'').1 (D.space T'').2) :
+    (M : Modules.{u, u} B S hS (D.space T'').obj (D.space T'').property) :
     (D.compComparison h h').app M =
       pullbackComparison B S hS (D.relativeMap h) (D.relativeMap h') (D.relativeMap (h ≫ h'))
         (baseChangeMap_comp D.f h h').symm M :=
@@ -130,7 +130,7 @@ theorem spanIso_refl (m₁ : CoherentHom A A₁) {Z : AlgebraicSpaces B S hS}
 /-- The comparison of Stacks 03LU at a factorization is natural in the module, as an equation of
 isomorphisms. -/
 theorem pullbackComparison_mapIso {A₀ P T : AlgebraicSpaces B S hS} (w : T ⟶ P) (p : P ⟶ A₀)
-    (x : T ⟶ A₀) (hx : w ≫ p = x) {M N : Modules.{u, u} B S hS A₀.1 A₀.2} (e : M ≅ N) :
+    (x : T ⟶ A₀) (hx : w ≫ p = x) {M N : Modules.{u, u} B S hS A₀.obj A₀.property} (e : M ≅ N) :
     pullbackComparison B S hS w p x hx M ≪≫
         (modulePullback B S hS w).mapIso ((modulePullback B S hS p).mapIso e) =
       (modulePullback B S hS x).mapIso e ≪≫ pullbackComparison B S hS w p x hx N := by
@@ -141,7 +141,7 @@ theorem pullbackComparison_mapIso {A₀ P T : AlgebraicSpaces B S hS} (w : T ⟶
 isomorphism `e`, is the comparison at the two-step factorization, composed with the inverse image
 of `e` along the composite. -/
 private theorem pullbackComparison_comp_mapIso {X' X₀ X₁ Z : AlgebraicSpaces B S hS}
-    {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2} {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2}
+    {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property} {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property}
     (r : Z ⟶ X') (n : X' ⟶ X₀) (k : X₀ ⟶ X₁) (k' : X' ⟶ X₁) (hk : n ≫ k = k') (rx : Z ⟶ X₁)
     (h : r ≫ k' = rx) (h' : (r ≫ n) ≫ k = rx) (e : (modulePullback B S hS k).obj F₁ ≅ F₀) :
     pullbackComparison B S hS r k' rx h F₁ ≪≫
@@ -189,8 +189,8 @@ end CoherentHom
 `AlgebraicGeometry.Space.CoherentHom.spanIso` with the induced morphisms of base changes and the
 module comparisons as arguments, which is what lets a law about precomposition be stated with no
 projection out of a composite of morphisms of `Coh_{X/Y}`. -/
-def spanIsoOf {X₀ X₁ X₂ Z : AlgebraicSpaces B S hS} {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2}
-    {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} {F₂ : Modules.{u, u} B S hS X₂.1 X₂.2}
+def spanIsoOf {X₀ X₁ X₂ Z : AlgebraicSpaces B S hS} {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property}
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} {F₂ : Modules.{u, u} B S hS X₂.obj X₂.property}
     (k₁ : X₀ ⟶ X₁) (k₂ : X₀ ⟶ X₂) (e₁ : (modulePullback B S hS k₁).obj F₁ ≅ F₀)
     (e₂ : (modulePullback B S hS k₂).obj F₂ ≅ F₀) (r : Z ⟶ X₀) (r₁ : Z ⟶ X₁) (r₂ : Z ⟶ X₂)
     (h₁ : r ≫ k₁ = r₁) (h₂ : r ≫ k₂ = r₂) :
@@ -216,8 +216,8 @@ composites of the comparisons of Stacks 03LU, the inverse images along `n` of `e
 common isomorphism `e`, then the span isomorphism of `e₁'`, `e₂'` along `r'` is the span
 isomorphism of `e₁`, `e₂` along `r' ≫ n`. -/
 theorem spanIsoOf_comp {X' X₀ X₁ X₂ Z : AlgebraicSpaces B S hS}
-    {F' : Modules.{u, u} B S hS X'.1 X'.2} {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2}
-    {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} {F₂ : Modules.{u, u} B S hS X₂.1 X₂.2}
+    {F' : Modules.{u, u} B S hS X'.obj X'.property} {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property}
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} {F₂ : Modules.{u, u} B S hS X₂.obj X₂.property}
     (n : X' ⟶ X₀) (e : (modulePullback B S hS n).obj F₀ ≅ F')
     (k₁ : X₀ ⟶ X₁) (k₂ : X₀ ⟶ X₂) (e₁ : (modulePullback B S hS k₁).obj F₁ ≅ F₀)
     (e₂ : (modulePullback B S hS k₂).obj F₂ ≅ F₀) (k₁' : X' ⟶ X₁) (k₂' : X' ⟶ X₂)
@@ -240,16 +240,16 @@ theorem spanIsoOf_comp {X' X₀ X₁ X₂ Z : AlgebraicSpaces B S hS}
 isomorphism `e : k^*F₁ ≅ F₀` and `r : Z ⟶ X₀` with composite `r'`, the isomorphism
 `r'^*F₁ ≅ r^*F₀` of the comparison of Stacks 03LU at `r ≫ k = r'` followed by the inverse image of
 `e`. -/
-def readOf {X₀ X₁ Z : AlgebraicSpaces B S hS} {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2}
-    {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} (k : X₀ ⟶ X₁)
+def readOf {X₀ X₁ Z : AlgebraicSpaces B S hS} {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property}
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} (k : X₀ ⟶ X₁)
     (e : (modulePullback B S hS k).obj F₁ ≅ F₀) (r : Z ⟶ X₀) (r' : Z ⟶ X₁) (h : r ≫ k = r') :
     (modulePullback B S hS r').obj F₁ ≅ (modulePullback B S hS r).obj F₀ :=
   pullbackComparison B S hS r k r' h F₁ ≪≫ (modulePullback B S hS r).mapIso e
 
 /-- A span isomorphism is a reading followed by the inverse of a reading. -/
 theorem spanIsoOf_eq_readOf {X₀ X₁ X₂ Z : AlgebraicSpaces B S hS}
-    {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2} {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2}
-    {F₂ : Modules.{u, u} B S hS X₂.1 X₂.2} (k₁ : X₀ ⟶ X₁) (k₂ : X₀ ⟶ X₂)
+    {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property} {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property}
+    {F₂ : Modules.{u, u} B S hS X₂.obj X₂.property} (k₁ : X₀ ⟶ X₁) (k₂ : X₀ ⟶ X₂)
     (e₁ : (modulePullback B S hS k₁).obj F₁ ≅ F₀) (e₂ : (modulePullback B S hS k₂).obj F₂ ≅ F₀)
     (r : Z ⟶ X₀) (r₁ : Z ⟶ X₁) (r₂ : Z ⟶ X₂) (h₁ : r ≫ k₁ = r₁) (h₂ : r ≫ k₂ = r₂) :
     spanIsoOf k₁ k₂ e₁ e₂ r r₁ r₂ h₁ h₂ = readOf k₁ e₁ r r₁ h₁ ≪≫ (readOf k₂ e₂ r r₂ h₂).symm := by
@@ -257,8 +257,9 @@ theorem spanIsoOf_eq_readOf {X₀ X₁ X₂ Z : AlgebraicSpaces B S hS}
 
 /-- **The reading of a composite comparison is the composite of the readings.** -/
 theorem readOf_comp {X' X₀ X₁ Z : AlgebraicSpaces B S hS}
-    {F' : Modules.{u, u} B S hS X'.1 X'.2} {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2}
-    {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} (n : X' ⟶ X₀) (e : (modulePullback B S hS n).obj F₀ ≅ F')
+    {F' : Modules.{u, u} B S hS X'.obj X'.property} {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property}
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} (n : X' ⟶
+        X₀) (e : (modulePullback B S hS n).obj F₀ ≅ F')
     (k : X₀ ⟶ X₁) (e₁ : (modulePullback B S hS k).obj F₁ ≅ F₀) (k' : X' ⟶ X₁)
     (hk : n ≫ k = k') (e' : (modulePullback B S hS k').obj F₁ ≅ F')
     (he : e' = pullbackComparison B S hS n k k' hk F₁ ≪≫ (modulePullback B S hS n).mapIso e₁ ≪≫ e)
@@ -280,8 +281,9 @@ the inverse images of `ζ₁`, `ζ₂` with the canonical comparison of the two 
 then the span isomorphism along `r` of the two composite comparisons
 `(c' ≫ a₁)^*M ≅ F_Q` and `(e' ≫ a₂)^*M ≅ F_Q` is the identity. -/
 theorem spanIsoOf_comp_eq_refl {Z X_Q X₁ X₂ X₀ : AlgebraicSpaces B S hS}
-    {F_Q : Modules.{u, u} B S hS X_Q.1 X_Q.2} {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2}
-    {F₂ : Modules.{u, u} B S hS X₂.1 X₂.2} {M : Modules.{u, u} B S hS X₀.1 X₀.2}
+    {F_Q : Modules.{u, u} B S hS X_Q.obj X_Q.property}
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property}
+    {F₂ : Modules.{u, u} B S hS X₂.obj X₂.property} {M : Modules.{u, u} B S hS X₀.obj X₀.property}
     (c' : X_Q ⟶ X₁) (e' : X_Q ⟶ X₂) (εc : (modulePullback B S hS c').obj F₁ ≅ F_Q)
     (εe : (modulePullback B S hS e').obj F₂ ≅ F_Q) (a₁ : X₁ ⟶ X₀) (a₂ : X₂ ⟶ X₀)
     (ζ₁ : (modulePullback B S hS a₁).obj M ≅ F₁) (ζ₂ : (modulePullback B S hS a₂).obj M ≅ F₂)

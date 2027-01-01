@@ -261,7 +261,7 @@ public theorem norm_pow_mul_le_of_le {m m' : ℕ} (hm : m ≤ m') (x : ℚ_[ℓ]
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hm
   have hℓ : (1 : ℝ) ≤ ℓ := by exact_mod_cast (Fact.out : ℓ.Prime).one_lt.le
   have hc1 : ‖(ℓ : ℚ_[ℓ]) ^ c‖ ≤ 1 := by
-    rw [Padic.norm_p_pow, zpow_neg, zpow_natCast]
+    rw [Padic.norm_p_pow, _root_.zpow_neg, zpow_natCast]
     exact inv_le_one_of_one_le₀ (one_le_pow₀ hℓ)
   rw [pow_add, mul_comm ((ℓ : ℚ_[ℓ]) ^ m), mul_assoc, norm_mul]
   exact mul_le_of_le_one_left (norm_nonneg _) hc1
@@ -282,7 +282,7 @@ public theorem exists_pow_mul_norm_le_one_of_continuous {X : Type*} [Topological
     refine ⟨m, fun x => ?_⟩
     have hx := hB x (Set.mem_univ x)
     simp only [Function.comp_apply] at hx
-    rw [norm_mul, Padic.norm_p_pow, zpow_neg, zpow_natCast]
+    rw [norm_mul, Padic.norm_p_pow, _root_.zpow_neg, zpow_natCast]
     have hpos : (0 : ℝ) < (ℓ : ℝ) ^ m := pow_pos (by linarith) m
     rw [inv_mul_le_iff₀ hpos, mul_one]
     exact hx.trans hm.le

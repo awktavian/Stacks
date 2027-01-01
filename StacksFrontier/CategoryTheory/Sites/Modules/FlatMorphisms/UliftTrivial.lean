@@ -15,7 +15,7 @@ is isomorphic to `R` as a ring, naturally in `R`, so the lifting functor is isom
 identity and so is the induced functor on sheaves. This file records those two isomorphisms.
 
 They are what reduces the lifted flatness predicate to the unlifted one on a site whose objects,
-morphisms and sections share a universe — the `AlgebraicGeometry.RingedTopos.{u, u, u}` size at
+morphisms and sections share a universe — the `AlgebraicGeometry.RingedSite.{u, u, u}` size at
 which the inverse-image and change-of-rings results about flatness are stated.
 
 ## Main definitions

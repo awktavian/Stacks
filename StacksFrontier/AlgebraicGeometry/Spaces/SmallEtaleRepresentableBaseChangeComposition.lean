@@ -197,10 +197,10 @@ big fppf category over `S`. -/
 theorem smallBaseChange_factoredComp_inv_app_hom_left (f : X ⟶ Y) (g : Y ⟶ Z) (fg : X ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
     (hfg : yoneda.relativelyRepresentable fg.hom) (w : f ≫ g = fg)
-    (V : SmallEtale B S hS Z.1) :
+    (V : SmallEtale B S hS Z.obj) :
     ((smallBaseChange_factoredComp B S hS f g fg hf hg hfg w).inv.app V).hom.left =
       Functor.relativelyRepresentable.pullbackCompInv hf hg hfg
-        (congrArg (fun m : X ⟶ Z => m.hom) w) V.1.hom := by
+        (congrArg (fun m : X ⟶ Z => m.hom) w) V.obj.hom := by
   subst w
   exact smallBaseChange_comp_inv_app_hom_left B S hS f g hf hg hfg V
 
@@ -210,13 +210,13 @@ along the composite, read on the underlying morphisms of the bounded category of
 theorem smallBaseChange_factoredComp_inv_left_snd (f : X ⟶ Y) (g : Y ⟶ Z) (fg : X ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
     (hfg : yoneda.relativelyRepresentable fg.hom) (w : f ≫ g = fg)
-    (V : SmallEtale B S hS Z.1) :
+    (V : SmallEtale B S hS Z.obj) :
     ((smallBaseChange_factoredComp B S hS f g fg hf hg hfg w).inv.app V).hom.left.left ≫
-        (hf.snd ((smallBaseChange B S hS g hg).obj V).1.hom).left ≫ (hg.snd V.1.hom).left =
-      (hfg.snd V.1.hom).left := by
+        (hf.snd ((smallBaseChange B S hS g hg).obj V).obj.hom).left ≫ (hg.snd V.obj.hom).left =
+      (hfg.snd V.obj.hom).left := by
   subst w
-  exact congrArg (fun m : hfg.pullback V.1.hom ⟶ V.1.left => m.left)
-    (Functor.relativelyRepresentable.pullbackCompInv_snd hf hg hfg rfl V.1.hom)
+  exact congrArg (fun m : hfg.pullback V.obj.hom ⟶ V.obj.left => m.left)
+    (Functor.relativelyRepresentable.pullbackCompInv_snd hf hg hfg rfl V.obj.hom)
 
 end FactoredComp
 
@@ -258,9 +258,9 @@ theorem representedSmallBaseChange_factoredComp_inv_left_snd (h : T'' ⟶ T') (g
             ((smallBaseChange_factoredComp B S hS (representedSpaceMap B S hS h)
               (representedSpaceMap B S hS g) (representedSpaceMap B S hS hgc) hh hg hc
               (representedSpaceMap_comp_eq B S hS h g hgc w)).inv.app V)).hom.left ≫
-        (hh.snd ((smallBaseChange B S hS (representedSpaceMap B S hS g) hg).obj V).1.hom).left ≫
-          (hg.snd V.1.hom).left =
-      (hc.snd V.1.hom).left :=
+        (hh.snd ((smallBaseChange B S hS (representedSpaceMap B S hS g) hg).obj V).obj.hom).left ≫
+          (hg.snd V.obj.hom).left =
+      (hc.snd V.obj.hom).left :=
   smallBaseChange_factoredComp_inv_left_snd B S hS (representedSpaceMap B S hS h)
     (representedSpaceMap B S hS g) (representedSpaceMap B S hS hgc) hh hg hc
     (representedSpaceMap_comp_eq B S hS h g hgc w) V

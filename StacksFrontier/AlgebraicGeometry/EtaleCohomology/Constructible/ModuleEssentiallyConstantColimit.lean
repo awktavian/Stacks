@@ -42,15 +42,15 @@ constant with value `F`. -/
 @[stacks 095P "part (3), with 095N discharged"]
 public theorem exists_isEssentiallyConstantWith_of_isConstructibleModuleSheaf_colimit
     (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type (u + 1)) [CommRing R] [IsNoetherianRing R]
-    [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+    [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{u + 1} R)]
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} R)]
     {I : Type v} [Category.{v'} I] [IsFiltered I] [EssentiallySmall.{u + 1} I]
-    (F : I ⥤ Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    (F : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (t : Cocone F) (ht : IsColimit t)
     (hF : ∀ i, IsConstructibleModuleSheaf B X R (F.obj i))
     (hcolim : IsConstructibleModuleSheaf B X R t.pt) :

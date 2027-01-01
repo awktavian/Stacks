@@ -95,7 +95,7 @@ covering of `U` in `X_étale`. -/
 @[stacks 03LP "cocontinuity"]
 instance smallEtalePostcomp_isCocontinuous (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (smallEtalePostcomp B S hS f hf).IsCocontinuous
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) where
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) where
   cover_lift hSv := SmallEtale.smallEtalePostcomp_cover_lift B S hS f hf _ _ hSv
 
 /-- **Sites 00XO and 00XR for the functor `j` of Stacks 03LP.** Restriction along
@@ -106,14 +106,14 @@ The coefficient category is arbitrary, as is the pointwise right Kan extension h
 which the cocontinuous pushforward exists. -/
 noncomputable def smallEtalePostcompAdjunction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (A : Type*) [Category A]
-    [∀ F : (SmallEtale B S hS X.1)ᵒᵖ ⥤ A,
+    [∀ F : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ A,
       (smallEtalePostcomp B S hS f hf).op.HasPointwiseRightKanExtension F] :
     (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) ⊣
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) ⊣
       (smallEtalePostcomp B S hS f hf).sheafPushforwardCocontinuous A
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
   (smallEtalePostcomp B S hS f hf).sheafAdjunctionCocontinuous A
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
 
 /-- **Stacks 03LP, the displayed formula for the inverse image**, for the morphism of topoi
 attached to `j` by Sites 00XO: the sections of the restriction of `G` over an étale chart `U` of
@@ -121,10 +121,10 @@ attached to `j` by Sites 00XO: the sections of the restriction of `G` over an é
 presheaves", and here it is an equality of objects, by definition of restriction. -/
 theorem smallEtalePostcomp_sheafPushforwardContinuous_obj_val_obj (f : X ⟶ Y)
     (hf : IsEtale B S hS f.hom) (A : Type*) [Category A]
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) A) (U : SmallEtale B S hS X.1) :
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) A) (U : SmallEtale B S hS X.obj) :
     (((smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous A
-          (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).obj G).obj.obj (.op U) =
+          (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).obj G).obj.obj (.op U) =
       G.obj.obj (.op ((smallEtalePostcomp B S hS f hf).obj U)) :=
   rfl
 

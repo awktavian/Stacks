@@ -26,6 +26,10 @@ the source proves enter as named arguments: the proper base change theorem, [Sta
 * [Stacks Project, Tag 03SC](https://stacks.math.columbia.edu/tag/03SC)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

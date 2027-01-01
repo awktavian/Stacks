@@ -55,6 +55,9 @@ an object `V` of the site whose underlying scheme is affine, together with a rin
 * [Stacks Project, Tag 058K](https://stacks.math.columbia.edu/tag/058K)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.CohomologyVanishingSituation.instCommRingGlobalFunctions
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -78,7 +81,7 @@ action on global functions is that isomorphism. -/
 def toSpecGlobalFunctionsOverIntegers :
     T.spaceOverIntegers ⟶ _root_.AlgebraicGeometry.schemeSpace V :=
   (morphismToAffineEquiv T.site (⊤_ Scheme.{u}) T.containsTerminal T.spaceOverIntegers V
-    terminalIsTerminal).1.symm
+    terminalIsTerminal).val.symm
       (T.spaceOverIntegersGlobalFunctionsEquiv.symm.toRingHom.comp e.toRingHom)
 
 /-- The canonical morphism to `Spec A` pulls global functions back along the given
@@ -88,7 +91,7 @@ theorem pullbackToGlobalFunctions_toSpecGlobalFunctionsOverIntegers :
         (toSpecGlobalFunctionsOverIntegers T V e) =
       T.spaceOverIntegersGlobalFunctionsEquiv.symm.toRingHom.comp e.toRingHom :=
   (morphismToAffineEquiv T.site (⊤_ Scheme.{u}) T.containsTerminal T.spaceOverIntegers V
-    terminalIsTerminal).1.apply_symm_apply _
+    terminalIsTerminal).val.apply_symm_apply _
 
 /-- Every global function on `X` is the pullback along the canonical morphism of a function on
 `Spec A`. -/
@@ -138,17 +141,17 @@ variable (T : CohomologyVanishingSituation.{u, u})
 /-- **In Situation 07UY global sections of `X` viewed over `Spec ℤ` are right exact on
 quasi-coherent modules.** -/
 theorem surjective_sectionsMap_spaceOverIntegers :
-    ∀ ⦃M N : Modules.{u, u} T.site (⊤_ Scheme.{u}) T.containsTerminal T.spaceOverIntegers.1
-      T.spaceOverIntegers.2⦄ (g : M ⟶ N), Epi g →
+    ∀ ⦃M N : Modules.{u, u} T.site (⊤_ Scheme.{u}) T.containsTerminal T.spaceOverIntegers.obj
+      T.spaceOverIntegers.property⦄ (g : M ⟶ N), Epi g →
       M.IsQuasicoherentOnSite → N.IsQuasicoherentOnSite →
         Function.Surjective (SheafOfModules.sectionsMap g) :=
   surjective_sectionsMap_relocalize T.site T.base (⊤_ Scheme.{u}) T.containsBase
-    T.containsTerminal ⟨terminal.from T.base⟩ T.space.2 T.spaceOverIntegers.2
+    T.containsTerminal ⟨terminal.from T.base⟩ T.space.property T.spaceOverIntegers.property
     (fun _ _ g hg hM hN => T.surjective_sectionsMap_of_epi_of_isQuasicoherentOnSite g hg hM hN)
 
 /-- `X` viewed over `Spec ℤ` is quasi-compact. -/
 theorem isQuasiCompactSpace_spaceOverIntegers :
-    IsQuasiCompactSpace T.site (⊤_ Scheme.{u}) T.containsTerminal T.spaceOverIntegers.1 :=
+    IsQuasiCompactSpace T.site (⊤_ Scheme.{u}) T.containsTerminal T.spaceOverIntegers.obj :=
   isQuasiCompactSpace_relocalize T.site T.base T.containsBase T.containsTerminal
     ⟨terminal.from T.base⟩ T.quasiCompact
 

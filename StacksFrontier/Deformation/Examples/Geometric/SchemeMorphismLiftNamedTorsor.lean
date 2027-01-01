@@ -118,17 +118,17 @@ def globalLiftsOverBaseDerivationEquiv (ℓ₀ : globalLiftsOverBase f P Q e) :
         Stacks.Thickenings.conormalModules P.specialMap) ≃ globalLiftsOverBase f P Q e :=
   Stacks.Thickenings.derivationActionGlobalEquivOfBase (ker_specialMap_pow_two_eq_bot P hm)
     Q.specialCartesian (specialMap_comp_deformationAmbientToBase (X := Over.mk pX)
-      (Y := Over.mk pY) f hf P e) ℓ₀.2.2 ℓ₀.2.1
+      (Y := Over.mk pY) f hf P e) ℓ₀.property.2 ℓ₀.property.1
 
 /-- The bijection is the modified-lift construction of [Stacks Project, Tag 0CK1], read through
 the comparison of the differentials relative to `Spec k` and relative to `baseSpec Q.base`. -/
 theorem globalLiftsOverBaseDerivationEquiv_val (ℓ₀ : globalLiftsOverBase f P Q e)
     (θ : Stacks.Smooth.pullbackCotangentSheaf pY f ⟶
       Stacks.Thickenings.conormalModules P.specialMap) :
-    (globalLiftsOverBaseDerivationEquiv f pX pY hf hm ℓ₀ θ).1 =
+    (globalLiftsOverBaseDerivationEquiv f pX pY hf hm ℓ₀ θ).val =
       Stacks.Thickenings.derivationActionGlobal (ker_specialMap_pow_two_eq_bot P hm)
         ((Stacks.Thickenings.pullbackCotangentSheafIsoOfBase Q.specialCartesian f).hom ≫ θ)
-        ℓ₀.2.2 :=
+        ℓ₀.property.2 :=
   Stacks.Thickenings.derivationActionGlobalEquivOfBase_apply _ _ _ _ _ θ
 
 /-- **The bijection is based at the lift it is built from**: the zero derivation goes to `ℓ₀`.
@@ -139,7 +139,7 @@ theorem globalLiftsOverBaseDerivationEquiv_zero (ℓ₀ : globalLiftsOverBase f 
   refine Subtype.ext ?_
   rw [globalLiftsOverBaseDerivationEquiv_val, comp_zero]
   exact Stacks.Thickenings.derivationActionGlobal_zero (ker_specialMap_pow_two_eq_bot P hm)
-    ℓ₀.1 ℓ₀.2.2
+    ℓ₀.val ℓ₀.property.2
 
 /-- The inverse bijection takes the base lift to the zero derivation. -/
 theorem globalLiftsOverBaseDerivationEquiv_symm_base (ℓ₀ : globalLiftsOverBase f P Q e) :

@@ -50,21 +50,22 @@ makes its relative Isom functor an algebraic space over `E`, which is the input 
 theorem coherentCFG_hasRepresentableDiagonal_of_finitePresentationHom
     (h08K6 : ∀ (s' : HomSituation B S hS) (hfp' : IsFinitePresentation B S hS s'.f.hom),
       s'.F.IsFinitePresentationOnSite → s'.G.IsFinitePresentationOnSite →
-      IsFlatOver B S hS s'.X.2 s'.f.hom s'.G →
-      HasProperSupport B S hS s'.X.2 s'.base.2 s'.f.hom
+      IsFlatOver B S hS s'.X.property s'.f.hom s'.G →
+      HasProperSupport B S hS s'.X.property s'.base.property s'.f.hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp'.1)
         ((SheafOfModules.toSheaf _).obj s'.G) →
       s'.IsAffineFinitePresentationAlgebraicSpaceOverBase (modulePushforwardCoherence B S hS)) :
     Stack.HasRepresentableDiagonal B S hS D.coherentCFG := by
   let hst := modulePullbackStabilityOfFinitePresentation B S hS
   refine D.coherentCFG_hasRepresentableDiagonal hst fun U x y => ?_
-  let A := coherentEqualizerObjectFst D x.1 y.1 x.2 y.2 hst
-  let A' := coherentEqualizerObjectSnd D x.1 y.1 x.2 y.2 hst
+  let A := coherentEqualizerObjectFst D x.val y.val x.property y.property hst
+  let A' := coherentEqualizerObjectSnd D x.val y.val x.property y.property hst
   obtain ⟨_, hU, hP⟩ := A.properSupport
   obtain ⟨_, hU', hP'⟩ := A'.properSupport
   obtain ⟨H, p, -, -, hθ⟩ :=
     HomSituation.isAffineFinitePresentationAlgebraicSpaceOver_isomFunctor_of_finitePresentation
-      (coherentEqualizerHomSituation D x.1 y.1 x.2 y.2 hst) (D.isFinitePresentation_projection _)
+      (coherentEqualizerHomSituation D x.val y.val x.property y.property
+          hst) (D.isFinitePresentation_projection _)
       A.finitePresentation A'.finitePresentation A.flat A'.flat ⟨hU, hP⟩ ⟨hU', hP'⟩ h08K6
   exact ⟨H, p, hθ⟩
 

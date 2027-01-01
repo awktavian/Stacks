@@ -230,7 +230,7 @@ theorem derivationActionGlobalLift_bijective (hsq : i.ker ^ 2 = ⊥) (q : Y' ⟶
     Function.Bijective (derivationActionGlobalLift hsq q comm_a) := by
   refine ⟨fun θ η h => derivationActionGlobal_injective hsq q comm_a
     (congrArg Subtype.val h), fun b => ?_⟩
-  obtain ⟨cb, hq, hC⟩ := b.2
+  obtain ⟨cb, hq, hC⟩ := b.property
   obtain ⟨θ, hθ⟩ := exists_eq_derivationActionGlobal hsq q comm_a hq cb hC
   exact ⟨θ, Subtype.ext hθ⟩
 
@@ -250,7 +250,7 @@ def derivationActionGlobalEquiv (hsq : i.ker ^ 2 = ⊥) (q : Y' ⟶ S)
 theorem derivationActionGlobalEquiv_apply (hsq : i.ker ^ 2 = ⊥) (q : Y' ⟶ S)
     (comm_a : i ≫ a' = a ≫ j)
     (θ : Stacks.Smooth.pullbackCotangentSheaf (j ≫ q) a ⟶ conormalModules i) :
-    (derivationActionGlobalEquiv hsq q comm_a θ).1 = derivationActionGlobal hsq θ comm_a :=
+    (derivationActionGlobalEquiv hsq q comm_a θ).val = derivationActionGlobal hsq θ comm_a :=
   rfl
 
 end Bijective

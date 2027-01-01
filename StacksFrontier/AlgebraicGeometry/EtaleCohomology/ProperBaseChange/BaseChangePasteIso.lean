@@ -26,9 +26,22 @@ private theorem isIso_app_etaleAbelianBaseChange_iff_of_paste {S T W X Y Z : Sch
     (hb : b = k ≫ e) (hyp : b ≫ g = j ≫ a)
     (h₂ : IsIso (etaleAbelianBaseChange.{u, v} h i k j sq₂))
     (K : Sheaf T.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} W
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     IsIso ((etaleAbelianBaseChange.{u, v} g a b j hyp).app K) ↔
       IsIso ((etaleAbelianInverseImage.{u, v} i).map
-        ((etaleAbelianBaseChange.{u, v} g f e h sq₁).app K)) := by
+        ((etaleAbelianBaseChange.{u, v} g f e h sq₁).app K)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} W
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+  by
   have i₂ : IsIso ((etaleAbelianBaseChange.{u, v} h i k j sq₂).app
       ((etaleAbelianInverseImage.{u, v} e).obj K)) := NatIso.isIso_app_of_isIso _ _
   have i₃ : IsIso ((etaleAbelianDirectImage.{u, v} j).map
@@ -46,6 +59,12 @@ theorem isIso_etaleAbelianBaseChange_of_paste {S T W X Y Z : Scheme.{u}} (f : X 
     (h₁ : IsIso (etaleAbelianBaseChange.{u, v} g f e h sq₁))
     (h₂ : IsIso (etaleAbelianBaseChange.{u, v} h i k j sq₂)) :
     IsIso (etaleAbelianBaseChange.{u, v} g a b j hyp) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} W
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
   (NatTrans.isIso_iff_isIso_app _).2 fun K ↦
     (isIso_app_etaleAbelianBaseChange_iff_of_paste.{u, v} f g h e i j k sq₁ sq₂ a ha b hb hyp
       h₂ K).2 (Functor.map_isIso _ _)
@@ -61,8 +80,20 @@ theorem isIso_inverseImage_map_etaleAbelianBaseChange_app_of_paste {S T W X Y Z 
     (hO : IsIso (etaleAbelianBaseChange.{u, v} g a b j hyp))
     (h₂ : IsIso (etaleAbelianBaseChange.{u, v} h i k j sq₂))
     (K : Sheaf T.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} W
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     IsIso ((etaleAbelianInverseImage.{u, v} i).map
       ((etaleAbelianBaseChange.{u, v} g f e h sq₁).app K)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} W
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
   (isIso_app_etaleAbelianBaseChange_iff_of_paste.{u, v} f g h e i j k sq₁ sq₂ a ha b hb hyp
     h₂ K).1 inferInstance
 
@@ -76,10 +107,23 @@ theorem isIso_etaleAbelianBaseChange_of_paste_of_isIso_inverseImage {S T W X Y Z
     (sq₁ : e ≫ g = h ≫ f) (sq₂ : k ≫ h = j ≫ i) (a : W ⟶ S) (ha : a = i ≫ f) (b : Z ⟶ T)
     (hb : b = k ≫ e) (hyp : b ≫ g = j ≫ a)
     (h₁ : ∀ K : Sheaf T.smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} W
       IsIso ((etaleAbelianInverseImage.{u, v} i).map
         ((etaleAbelianBaseChange.{u, v} g f e h sq₁).app K)))
     (h₂ : IsIso (etaleAbelianBaseChange.{u, v} h i k j sq₂)) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} W
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     IsIso (etaleAbelianBaseChange.{u, v} g a b j hyp) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} W
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
   (NatTrans.isIso_iff_isIso_app _).2 fun K ↦
     (isIso_app_etaleAbelianBaseChange_iff_of_paste.{u, v} f g h e i j k sq₁ sq₂ a ha b hb hyp
       h₂ K).2 (h₁ K)

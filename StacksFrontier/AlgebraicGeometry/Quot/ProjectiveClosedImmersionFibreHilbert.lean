@@ -75,12 +75,12 @@ theorem fibreHilbert_pushforward_unitModule_eq_eulerSum (k : Type u) [Field k]
   have hcohF : ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)).IsCoherent :=
     isCoherent_pushforward_of_isClosedImmersion i _
   have hinvE : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (projectiveSpaceOver n T).presheaf (projectiveSpaceOver n T).ringCatSheaf.2
+      (projectiveSpaceOver n T).presheaf (projectiveSpaceOver n T).ringCatSheaf.property
       (twistingSheaf n T d) :=
     (isInvertibleModule_twistOver n T d).toAlgebraicGeometry
   have hcohE : (twistingSheaf n T d).IsCoherent :=
     Stacks.AlgebraicGeometry.CoherentKernel.isCoherent_of_isInvertible _ _
-  have hinvpE : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+  have hinvpE : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
       ((Scheme.Modules.pullback i).obj (twistingSheaf n T d)) :=
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback i.toLRSHom.toShHom _
   have hcohpE : ((Scheme.Modules.pullback i).obj (twistingSheaf n T d)).IsCoherent :=

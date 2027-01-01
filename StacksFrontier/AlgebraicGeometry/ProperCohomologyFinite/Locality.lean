@@ -174,7 +174,7 @@ theorem isCoherent_rightDerivedPlus_of_affineBase {X S : Scheme.{u}} (f : X ⟶ 
   have hXN : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have := isQuasicoherent_of_isCoherent F
   refine isCoherent_rightDerivedPlus_of_forall_isAffineOpen f F i fun V => ?_
-  exact haff _ _ (f ∣_ (V : S.Opens)) inferInstance V.2 inferInstance _
+  exact haff _ _ (f ∣_ (V : S.Opens)) inferInstance V.property inferInstance _
     (ReflexiveModules.isCoherent_restrict_of_isOpenImmersion (f ⁻¹ᵁ (V : S.Opens)).ι F
       inferInstance) i
 

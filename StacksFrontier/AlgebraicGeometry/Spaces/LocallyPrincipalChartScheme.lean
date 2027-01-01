@@ -87,7 +87,7 @@ end AlgebraicGeometry
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-variable (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+variable (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **Every point of an affine étale chart has an affine étale chart over it on which the
 defining ideal of `Z` is principal.**  The covering sieve which Stacks 083B(1) provides at the
@@ -96,16 +96,16 @@ shrunk to an affine open, which is again a chart and still carries a singleton f
 generating sections; and on an affine chart such a family generates the defining ideal on the
 nose. -/
 theorem exists_affine_chart_definingIdealAt_eq_span (hZ : IsLocallyPrincipal B S hS X Z)
-    (T : SmallEtale B S hS X.1) (x : (BigFppfOver.toScheme B S hS).obj T.1.left) :
-    ∃ (W : SmallEtale B S hS X.1) (m : W ⟶ T),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
-      ∃ y : (BigFppfOver.toScheme B S hS).obj W.1.left,
+    (T : SmallEtale B S hS X.obj) (x : (BigFppfOver.toScheme B S hS).obj T.obj.left) :
+    ∃ (W : SmallEtale B S hS X.obj) (m : W ⟶ T),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧
+      ∃ y : (BigFppfOver.toScheme B S hS).obj W.obj.left,
         ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map m)) y = x ∧
+          ((SmallEtale.toOver B S hS X.obj).map m)) y = x ∧
         ∃ a, definingIdealAt B S hS X Z (op W) = Ideal.span {a} := by
   obtain ⟨SU, hSU⟩ := hZ T
-  obtain ⟨W₁, m₁, hm₁, x₁, hx₁⟩ := exists_mem_sieve_scheme_point B S hS X.1 T SU.2 x
-  obtain ⟨W, ι, hWaff, y, hy⟩ := exists_affine_chart_at B S hS X.1 W₁ x₁
+  obtain ⟨W₁, m₁, hm₁, x₁, hx₁⟩ := exists_mem_sieve_scheme_point B S hS X.obj T SU.property x
+  obtain ⟨W, ι, hWaff, y, hy⟩ := exists_affine_chart_at B S hS X.obj W₁ x₁
   obtain ⟨σ, ⟨e⟩⟩ := hSU W₁ m₁ hm₁
   obtain ⟨a, -, ha⟩ :=
     exists_eq_span_definingIdealAt_of_generatingSections B S hS X Z W hWaff
@@ -119,42 +119,42 @@ locally on the small étale site of `X`, then the closed subscheme which `Z` cut
 affine étale scheme chart of `X` is locally principal in the sense of Stacks 01WR. -/
 theorem isLocallyPrincipal_ker_rep_snd_of_isLocallyPrincipal
     (hZ : IsLocallyPrincipal B S hS X Z) (V : BigFppfOver B S hS)
-    (g : yoneda.obj V ⟶ X.1) (hg : IsEtale B S hS g)
+    (g : yoneda.obj V ⟶ X.obj) (hg : IsEtale B S hS g)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V)) :
     Stacks.Divisors.IsLocallyPrincipal
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd g)).ker := by
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd g)).ker := by
   classical
   have _ := hV
-  let T : SmallEtale B S hS X.1 :=
+  let T : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk g, presheaf_etale_of_isEtale B S hS hg⟩
-  let J := ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd g)).ker
+  let J := ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd g)).ker
   let Mod := J.unitSubmodule.toSheafOfModules
   choose W m hWaff y hy a ha using
     exists_affine_chart_definingIdealAt_eq_span B S hS X Z hZ T
   -- the chart morphisms on the underlying schemes
   let q : ∀ x : (BigFppfOver.toScheme B S hS).obj V,
-      (BigFppfOver.toScheme B S hS).obj (W x).1.left ⟶
+      (BigFppfOver.toScheme B S hS).obj (W x).obj.left ⟶
         (BigFppfOver.toScheme B S hS).obj V :=
-    fun x => (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map (m x))
-  have hEt : ∀ x, Etale (q x) := fun x => etale_toScheme_toOver_map B S hS X.1 (m x)
+    fun x => (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map (m x))
+  have hEt : ∀ x, Etale (q x) := fun x => etale_toScheme_toOver_map B S hS X.obj (m x)
   -- the inverse-image ideal sheaf on a chart is cut out by a principal ideal
   have hspan : ∀ x, (J.comap (q x)).ideal
-      ⟨⊤, isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj (W x).1.left)⟩ =
+      ⟨⊤, isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj (W x).obj.left)⟩ =
       Ideal.span {a x} := by
     intro x
     have _ := hWaff x
-    have hw : yoneda.map ((SmallEtale.toOver B S hS X.1).map (m x)) ≫ g = (W x).1.hom :=
+    have hw : yoneda.map ((SmallEtale.toOver B S hS X.obj).map (m x)) ≫ g = (W x).obj.hom :=
       CostructuredArrow.w (m x).hom
     have hker : J.comap (q x) =
         Scheme.IdealSheafData.ofIdealTop (definingIdealAt B S hS X Z (op (W x))) := by
-      rw [show J = ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd g)).ker from rfl,
-        ← schemeKer_snd_comp B S hS Z g ((SmallEtale.toOver B S hS X.1).map (m x)), hw]
+      rw [show J = ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd g)).ker from rfl,
+        ← schemeKer_snd_comp B S hS Z g ((SmallEtale.toOver B S hS X.obj).map (m x)), hw]
       exact ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS X Z (W x)
     rw [hker, ← ha x]
     exact ideal_top_ofIdealTop _
   -- generation by one section on the charts
   have hgen : ∀ (x : (BigFppfOver.toScheme B S hS).obj V)
-      (w : (BigFppfOver.toScheme B S hS).obj (W x).1.left),
+      (w : (BigFppfOver.toScheme B S hS).obj (W x).obj.left),
       IsGeneratedByNear ((Scheme.Modules.pullback (q x)).obj Mod) 1 w := by
     intro x w
     have _ := hWaff x
@@ -170,7 +170,7 @@ theorem isLocallyPrincipal_ker_rep_snd_of_isLocallyPrincipal
   -- the charts form an fpqc covering family of the chart scheme
   have hetale : Presieve.ofArrows
       (fun x : (BigFppfOver.toScheme B S hS).obj V =>
-        (BigFppfOver.toScheme B S hS).obj (W x).1.left) q ∈
+        (BigFppfOver.toScheme B S hS).obj (W x).obj.left) q ∈
       Scheme.etalePrecoverage ((BigFppfOver.toScheme B S hS).obj V) :=
     (Scheme.ofArrows_mem_precoverage_iff (P := @Etale)).2 ⟨fun x => ⟨x, y x, hy x⟩, hEt⟩
   have hfpqc := Scheme.fppfPrecoverage_le_fpqcPrecoverage _

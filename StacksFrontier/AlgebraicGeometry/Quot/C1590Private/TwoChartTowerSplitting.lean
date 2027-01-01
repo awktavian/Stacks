@@ -151,27 +151,27 @@ theorem exists_compatible_splitting (hf : ∀ n, Function.Surjective (f n))
   have hstep : ∀ n (σn : {σ : M n →ₗ[R n] (Fin m → R n) // φ n ∘ₗ σ = LinearMap.id}),
       ∃ σ' : {σ : M (n + 1) →ₗ[R (n + 1)] (Fin m → R (n + 1)) //
         φ (n + 1) ∘ₗ σ = LinearMap.id},
-        ∀ x, reduceCoords f m n (σ'.1 x) = σn.1 (g n x) := by
+        ∀ x, reduceCoords f m n (σ'.val x) = σn.val (g n x) := by
     intro n σn
     obtain ⟨σ₀, hσ₀⟩ := Module.projective_lifting_property (φ (n + 1)) LinearMap.id
       (hspan (n + 1))
     have h1 : ∀ x, φ (n + 1) (σ₀ x) = x := fun x => congrArg (fun F => F x) hσ₀
     let K : ∀ k, Submodule (R k) (Fin m → R k) := fun k => LinearMap.ker (φ k)
     let redK : K (n + 1) →ₛₗ[f n] K n :=
-      { toFun := fun w => ⟨reduceCoords f m n w.1, by
-          show φ n _ = 0
-          rw [← hgφ, LinearMap.mem_ker.mp w.2, map_zero]⟩
+      { toFun := fun w => ⟨reduceCoords f m n w.val, by
+          change φ n _ = 0
+          rw [← hgφ, LinearMap.mem_ker.mp w.property, map_zero]⟩
         map_add' := fun _ _ => Subtype.ext (map_add _ _ _)
         map_smul' := fun _ _ => Subtype.ext (LinearMap.map_smulₛₗ _ _ _) }
     have hredK' : Function.Surjective redK := by
       intro w
-      obtain ⟨w', hw', hred⟩ := hredK n w.1 w.2
+      obtain ⟨w', hw', hred⟩ := hredK n w.val w.property
       exact ⟨⟨w', hw'⟩, Subtype.ext hred⟩
     let δ : M (n + 1) →ₛₗ[f n] K n :=
-      { toFun := fun x => ⟨reduceCoords f m n (σ₀ x) - σn.1 (g n x), by
-          show φ n _ = 0
+      { toFun := fun x => ⟨reduceCoords f m n (σ₀ x) - σn.val (g n x), by
+          change φ n _ = 0
           rw [map_sub, ← hgφ]
-          have h2 : φ n (σn.1 (g n x)) = g n x := congrArg (fun F => F (g n x)) σn.2
+          have h2 : φ n (σn.val (g n x)) = g n x := congrArg (fun F => F (g n x)) σn.property
           rw [h1, h2, sub_self]⟩
         map_add' := fun x y => Subtype.ext (by
           simp only [map_add, Submodule.coe_add]; abel)
@@ -181,11 +181,11 @@ theorem exists_compatible_splitting (hf : ∀ n, Function.Surjective (f n))
     refine ⟨⟨σ₀ - (K (n + 1)).subtype ∘ₗ ε, ?_⟩, fun x => ?_⟩
     · apply LinearMap.ext
       intro x
-      have h2 : φ (n + 1) (ε x : Fin m → R (n + 1)) = 0 := (ε x).2
+      have h2 : φ (n + 1) (ε x : Fin m → R (n + 1)) = 0 := (ε x).property
       simp only [LinearMap.comp_apply, LinearMap.sub_apply, map_sub, Submodule.subtype_apply,
         h1 x, h2, sub_zero, LinearMap.id_apply]
     · have h3 : reduceCoords f m n (ε x : Fin m → R (n + 1)) =
-          reduceCoords f m n (σ₀ x) - σn.1 (g n x) := congrArg Subtype.val (hε x)
+          reduceCoords f m n (σ₀ x) - σn.val (g n x) := congrArg Subtype.val (hε x)
       simp only [LinearMap.sub_apply, LinearMap.comp_apply, Submodule.subtype_apply, map_sub, h3,
         sub_sub_cancel]
   choose step hstep' using hstep
@@ -193,9 +193,9 @@ theorem exists_compatible_splitting (hf : ∀ n, Function.Surjective (f n))
   let σseq : ∀ n, {σ : M n →ₗ[R n] (Fin m → R n) // φ n ∘ₗ σ = LinearMap.id} := fun n =>
     Nat.rec (motive := fun n => {σ : M n →ₗ[R n] (Fin m → R n) // φ n ∘ₗ σ = LinearMap.id})
       ⟨σ0, hσ0⟩ (fun n σn => step n σn) n
-  refine ⟨m, fun i n => lift n i, fun n => (σseq n).1, fun i n => hlift n i, fun n x => ?_,
+  refine ⟨m, fun i n => lift n i, fun n => (σseq n).val, fun i n => hlift n i, fun n x => ?_,
     fun n x i => ?_⟩
-  · have := congrArg (fun F => F x) (σseq n).2
+  · have := congrArg (fun F => F x) (σseq n).property
     simpa [hφ] using this
   · exact congrFun (hstep' n (σseq n) x) i
 

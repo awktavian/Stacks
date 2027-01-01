@@ -91,7 +91,7 @@ noncomputable abbrev restrictTop (f : Γ(X, ⊤)) (V : X.Opens) : Γ(X, V) :=
 of `𝒪_X`. -/
 noncomputable def smulPowHom (G : X.Modules) (f : Γ(X, ⊤)) (k : ℕ) : G ⟶ G :=
   ((Stacks.SheafOfModules.terminalSectionToEnd X.ringCatSheaf (⊤ : X.Opens)
-    isTerminalTop f) ^ k).app G
+    isTerminalTop f) ^ k).asHom.app G
 
 /-- Multiplication by `fᵏ` reads on sections as multiplication by the restriction of `fᵏ`. -/
 theorem smulPowHom_app (G : X.Modules) (f : Γ(X, ⊤)) (k : ℕ) (V : X.Opens) (g : Γ(G, V)) :
@@ -112,13 +112,13 @@ makes the precomposition `G ⟶ (f)ᵏ G` below available. -/
 theorem support_compl_principalIdealSheaf (f : Γ(X, ⊤)) :
     (principalIdealSheaf f).support.compl = X.basicOpen f := by
   apply Opens.ext
-  show ((principalIdealSheaf f).support : Set X)ᶜ = _
+  change ((principalIdealSheaf f).support : Set X)ᶜ = _
   rw [principalIdealSheaf, Scheme.IdealSheafData.coe_support_ofIdealTop, Scheme.zeroLocus_span,
     Scheme.zeroLocus_singleton, compl_compl]
 
 /-- The restriction of `f` to an affine open is a section of `(f)` there. -/
 theorem restrictTop_mem_ideal_principalIdealSheaf (f : Γ(X, ⊤)) (V : X.affineOpens) :
-    restrictTop f V.1 ∈ (principalIdealSheaf f).ideal V := by
+    restrictTop f V.val ∈ (principalIdealSheaf f).ideal V := by
   rw [principalIdealSheaf, Scheme.IdealSheafData.ofIdealTop_ideal]
   exact Ideal.mem_map_of_mem _ (Ideal.subset_span rfl)
 
@@ -127,9 +127,9 @@ theorem restrictTop_mem_ideal_principalIdealSheaf (f : Γ(X, ⊤)) (V : X.affine
 /-- Over an affine open, `fᵏ g` is a section of `(f)ᵏ G`: the restriction of `fᵏ` lies in the
 `k`-th power of the ideal of sections of `(f)`. -/
 theorem smulPow_mem_idealPowerMultiple (G : X.Modules) (f : Γ(X, ⊤)) (k : ℕ)
-    (V : X.affineOpens) (g : Γ(G, V.1)) :
-    (smulPowHom G f k).app V.1 g ∈
-      (idealPowerMultiple (principalIdealSheaf f) k G).toSubmodule.obj (op V.1) := by
+    (V : X.affineOpens) (g : Γ(G, V.val)) :
+    (smulPowHom G f k).app V.val g ∈
+      (idealPowerMultiple (principalIdealSheaf f) k G).toSubmodule.obj (op V.val) := by
   rw [smulPowHom_app]
   exact le_idealPowerMultiple_obj _ k G V
     (Submodule.smul_mem_smul (Ideal.pow_mem_pow
@@ -149,7 +149,7 @@ noncomputable def smulPowToIdealPowSmul (G : X.Modules) (f : Γ(X, ⊤)) (k : �
 it is `fᵏ g`. -/
 theorem val_smulPowToIdealPowSmul_app (G : X.Modules) (f : Γ(X, ⊤)) (k : ℕ) (V : X.Opens)
     (g : Γ(G, V)) :
-    (((smulPowToIdealPowSmul G f k).app V g).1 : Γ(G, V)) = restrictTop f V ^ k • g :=
+    (((smulPowToIdealPowSmul G f k).app V g).val : Γ(G, V)) = restrictTop f V ^ k • g :=
   (val_factorThruOfForallAffineOpens_app _ _ _ V g).trans (smulPowHom_app G f k V g)
 
 /-- The precomposition `G ⟶ (f)ᵏ G` followed by the inclusion of `(f)ᵏ G` into `G` is
@@ -190,7 +190,7 @@ theorem exists_hom_app_eq_overApp_smul_pow [AlgebraicGeometry.IsNoetherian X]
     (op (Over.mk (homOfLE hV))) (restrictTop f V ^ k • g)
   rw [hφ] at h
   refine Eq.trans ?_ h.symm
-  show φ.app V ((smulPowToIdealPowSmul G f k).app V g) = _
+  change φ.app V ((smulPowToIdealPowSmul G f k).app V g) = _
   exact congrArg (φ.app V) (Subtype.ext (val_smulPowToIdealPowSmul_app G f k V g))
 
 /-- **A morphism defined on `D(f)` extends to `X` after multiplication by a power of `f`**, in

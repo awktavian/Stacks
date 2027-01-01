@@ -34,8 +34,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The structure sheaf of an algebraic space as a module over itself, as an object of the
@@ -60,12 +58,12 @@ abbrev modulePullbackUnitIsoS {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
 
 /-- **The value of an endomorphism of `𝒪_X` over an étale chart**: its value on the unit
 function. -/
-abbrev unitEndValue {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) (s : UnitEnd X) :
+abbrev unitEndValue {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.obj) (s : UnitEnd X) :
     (structureRingSheaf B S hS X).obj.obj (op U) :=
   s.val.app (op U) (1 : (structureRingSheaf B S hS X).obj.obj (op U))
 
 /-- An endomorphism of `𝒪_X` is multiplication by its value. -/
-theorem unitEnd_val_app {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) (s : UnitEnd X)
+theorem unitEnd_val_app {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.obj) (s : UnitEnd X)
     (x : (structureRingSheaf B S hS X).obj.obj (op U)) :
     s.val.app (op U) x = x * unitEndValue U s := by
   let one : (SheafOfModules.unit (structureRingSheaf B S hS X)).val.obj (op U) :=
@@ -75,27 +73,27 @@ theorem unitEnd_val_app {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1)
   exact (s.val.app (op U)).hom.map_smul x one
 
 /-- **Evaluation at the unit function is multiplicative.** -/
-theorem unitEndValue_comp {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1)
+theorem unitEndValue_comp {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.obj)
     (s t : UnitEnd X) : unitEndValue U (s ≫ t) = unitEndValue U s * unitEndValue U t :=
   unitEnd_val_app U t (unitEndValue U s)
 
 /-- Evaluation at the unit function carries the identity to `1`. -/
-theorem unitEndValue_id {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) :
+theorem unitEndValue_id {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.obj) :
     unitEndValue U (𝟙 (unitS X)) = 1 :=
   rfl
 
 /-- Evaluation at the unit function is additive. -/
-theorem unitEndValue_add {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1)
+theorem unitEndValue_add {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.obj)
     (s t : UnitEnd X) : unitEndValue U (s + t) = unitEndValue U s + unitEndValue U t :=
   rfl
 
 /-- Evaluation at the unit function carries `0` to `0`. -/
-theorem unitEndValue_zero {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) :
+theorem unitEndValue_zero {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.obj) :
     unitEndValue U (0 : UnitEnd X) = 0 :=
   rfl
 
 /-- The value over a smaller chart is the restriction of the value. -/
-theorem unitEndValue_map {X : AlgebraicSpaces B S hS} {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
+theorem unitEndValue_map {X : AlgebraicSpaces B S hS} {U V : SmallEtale B S hS X.obj} (g : V ⟶ U)
     (s : UnitEnd X) :
     unitEndValue V s =
       ((structureRingSheaf B S hS X).obj.map g.op).hom (unitEndValue U s) := by
@@ -114,7 +112,7 @@ def pullEnd {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (s : UnitEnd Y) : UnitE
 commutative diagram `d` of étale charts, the value of the inverse image at the chart of `X` is the
 pullback along the vertical morphism of schemes of the value at the chart of `Y`. -/
 theorem unitEndValue_pullEnd {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (s : UnitEnd Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     unitEndValue d.U (pullEnd f s) = chartDiagramRestrict B S hS f d (unitEndValue d.V s) := by
   let r : (structureRingSheaf B S hS Y).obj.obj (op d.V) := unitEndValue d.V s
   let x1 : (SheafOfModules.unit (structureRingSheaf B S hS Y)).val.obj (op d.V) :=
@@ -139,7 +137,7 @@ chart. -/
 def toYonedaEtaleChart (T : BigFppfOver B S hS) (V : SmallEtale B S hS (yoneda.obj T)) :
     V ⟶ yonedaEtaleChart B S hS T :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (yoneda.preimage (V.1.hom : yoneda.obj V.1.left ⟶ yoneda.obj T))
+    (yoneda.preimage (V.obj.hom : yoneda.obj V.obj.left ⟶ yoneda.obj T))
     ((congrArg (· ≫ 𝟙 (yoneda.obj T)) (Functor.map_preimage yoneda _)).trans
       (Category.comp_id _)))
 
@@ -152,13 +150,13 @@ theorem unitEndValue_bijective (T : BigFppfOver B S hS) :
   · intro s t h
     refine (SheafOfModules.unitHomEquiv (SheafOfModules.unit
       (structureRingSheaf B S hS (schemeSpace T)))).injective (Subtype.ext (funext fun V => ?_))
-    show unitEndValue V.unop s = unitEndValue V.unop t
+    change unitEndValue V.unop s = unitEndValue V.unop t
     rw [unitEndValue_map (toYonedaEtaleChart T V.unop) s,
       unitEndValue_map (toYonedaEtaleChart T V.unop) t, h]
   · intro a
     let σ := yonedaGlobalFunctions B S hS T a
     let sec : (SheafOfModules.unit (structureRingSheaf B S hS (schemeSpace T))).sections :=
-      ⟨σ.1, σ.2⟩
+      ⟨σ.val, σ.property⟩
     refine ⟨(SheafOfModules.unitHomEquiv (SheafOfModules.unit
       (structureRingSheaf B S hS (schemeSpace T)))).symm sec, ?_⟩
     exact (CategoryTheory.Sheaf.unitHomEquiv_symm_val_app_one _ sec _).trans

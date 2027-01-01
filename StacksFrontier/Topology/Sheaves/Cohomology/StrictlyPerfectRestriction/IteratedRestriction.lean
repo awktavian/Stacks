@@ -66,15 +66,15 @@ theorem dblIncl_mem (p : ((X.restrict U.isOpenEmbedding).restrict V.isOpenEmbedd
   exact ⟨⟨y, hy⟩, hp, rfl⟩
 
 /-- A point of the image of `V` in `X` lies in `U`. -/
-theorem mem_of_mem_image (q : ↥(U.isOpenEmbedding.functor.obj V)) : (q.1 : X.carrier) ∈ U := by
-  obtain ⟨a, -, ha⟩ := q.2
-  exact ha ▸ a.2
+theorem mem_of_mem_image (q : ↥(U.isOpenEmbedding.functor.obj V)) : (q.val : X.carrier) ∈ U := by
+  obtain ⟨a, -, ha⟩ := q.property
+  exact ha ▸ a.property
 
 /-- A point of the image of `V` in `X`, viewed in `U`, lies in `V`. -/
 theorem mem_of_mem_image' (q : ↥(U.isOpenEmbedding.functor.obj V)) :
-    (⟨q.1, mem_of_mem_image q⟩ : ↥U) ∈ V := by
-  obtain ⟨a, haV, ha⟩ := q.2
-  have h : (⟨q.1, mem_of_mem_image q⟩ : ↥U) = a := Subtype.ext ha.symm
+    (⟨q.val, mem_of_mem_image q⟩ : ↥U) ∈ V := by
+  obtain ⟨a, haV, ha⟩ := q.property
+  have h : (⟨q.val, mem_of_mem_image q⟩ : ↥U) = a := Subtype.ext ha.symm
   rwa [h]
 
 /-- **The twice-restricted carrier is the carrier of the restriction to the image.** -/
@@ -84,7 +84,7 @@ def carrierIso (X : RingedSpace.{u, u}) (U : Opens X.carrier)
       (X.restrict (U.isOpenEmbedding.functor.obj V).isOpenEmbedding).carrier where
   hom := TopCat.ofHom ⟨fun p => ⟨dblIncl X U V p, dblIncl_mem p⟩,
     Continuous.subtype_mk (map_continuous _) _⟩
-  inv := TopCat.ofHom ⟨fun q => ⟨⟨q.1, mem_of_mem_image q⟩, mem_of_mem_image' q⟩, by fun_prop⟩
+  inv := TopCat.ofHom ⟨fun q => ⟨⟨q.val, mem_of_mem_image q⟩, mem_of_mem_image' q⟩, by fun_prop⟩
   hom_inv_id := by ext p; rfl
   inv_hom_id := by ext q; rfl
 
@@ -301,7 +301,7 @@ free modules by
 theorem isStrictlyPerfect_restrictComplex (X : RingedSpace.{u, u}) (U : Opens X.carrier)
     {P : CochainComplex (OXMod.{u} X) ℤ} (hP : IsStrictlyPerfect P) :
     IsStrictlyPerfect (restrictComplex P U) :=
-  ⟨hP.bounded.subset fun i hi h => hi ((restrictModules.{u} X U).map_isZero h),
+  ⟨hP.bounded.subset fun _ hi h => hi ((restrictModules.{u} X U).map_isZero h),
     fun i => isDirectSummandOfFiniteFree_restrictModules X U _ (hP.directSummand i)⟩
 
 end StrictlyPerfect

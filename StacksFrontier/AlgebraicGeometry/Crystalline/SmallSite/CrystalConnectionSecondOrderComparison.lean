@@ -43,6 +43,13 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 * [Stacks Project, Tag 0FZE](https://stacks.math.columbia.edu/tag/0FZE)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory Opposite
@@ -135,7 +142,7 @@ theorem isSplitMono_secondOrderTensorComparison
   have := isIso_secondOrderTensorToAmbient M A (isIso_ambientSchemeCrystalComparisonQ₀ M A hM)
   have := isSplitMono_secondOrderThickeningTensorTopInr A.obj.thickening.target S.S.scheme
     A.obj.toBase.hom (crysAmbientSchemeModules M A)
-  show IsSplitMono (secondOrderThickeningTensorTopInr A.obj.thickening.target S.S.scheme
+  change IsSplitMono (secondOrderThickeningTensorTopInr A.obj.thickening.target S.S.scheme
     A.obj.toBase.hom (crysAmbientSchemeModules M A) ≫ secondOrderTensorToAmbient M A)
   infer_instance
 

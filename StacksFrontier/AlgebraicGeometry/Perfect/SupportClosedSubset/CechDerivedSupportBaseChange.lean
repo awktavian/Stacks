@@ -150,6 +150,10 @@ complexes it rests on is not available.
 * [Stacks Project, Tag 0G7I](https://stacks.math.columbia.edu/tag/0G7I)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -393,7 +397,7 @@ theorem restrictCplxIso_hom_comp_augmentationComplex :
     HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
     augmentationComplex_f_zero, augmentationComplex_f_zero, restrictCplxIso_hom_f_zero,
     Category.assoc, Iso.inv_hom_id_assoc, Functor.map_comp, Category.assoc,
-    Iso.map_inv_hom_id_assoc]
+    Iso.inv_hom_id_map_assoc]
 
 /-- **The augmentation of [Stacks, Tag 0G7L] is carried across the identification of the two
 Čech complexes, after extending the grading from `ℕ` to `ℤ`.** -/

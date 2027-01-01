@@ -77,11 +77,11 @@ theorem exists_le_of_isFiniteType_of_finiteRefinement
   let q : ∀ t, V t ⟶ W (b t) := fun t => (hq t).some
   -- the restricted generators, as sections of `M`
   let σ : ∀ t (j : Fin (n (b t))), M.val.obj (op (V t)) := fun t j =>
-    (G.toSheafOfModules.val.restrictₛₗ (q t).op (s (b t) j)).1
+    (G.toSheafOfModules.val.restrictₛₗ (q t).op (s (b t) j)).val
   have hσ : ∀ p : (Σ t : κ, Fin (n (b t))), ∃ i, σ p.1 p.2 ∈ (N i).obj (op (V p.1)) := by
     intro p
     obtain ⟨T, hT, hTN⟩ := hloc (V p.1) (σ p.1 p.2)
-      (G.toSheafOfModules.val.restrictₛₗ (q p.1).op (s (b p.1) p.2)).2
+      (G.toSheafOfModules.val.restrictₛₗ (q p.1).op (s (b p.1) p.2)).property
     exact exists_mem_of_isQuasiCompactObject N hN (hVqc p.1) _ T hT hTN
   choose i hi using hσ
   have := Fintype.ofFinite κ
@@ -102,7 +102,7 @@ theorem exists_le_of_isFiniteType_of_finiteRefinement
   have hval := congrArg Subtype.val hcoef
   change M.val.map (a ≫ g).op x ∈ (N i₀).obj (op Y'')
   rw [op_comp, M.val.map_comp_apply]
-  change (G.toSheafOfModules.val.restrictₛₗ a.op (G.toSheafOfModules.val.map g.op x')).1 ∈ _
+  change (G.toSheafOfModules.val.restrictₛₗ a.op (G.toSheafOfModules.val.map g.op x')).val ∈ _
   rw [← hval]
   have hP : (∑ j, coef j • G.toSheafOfModules.val.restrictₛₗ (a ≫ h).op
       (G.toSheafOfModules.val.restrictₛₗ (q t).op (s (b t) j))) ∈
@@ -136,8 +136,8 @@ theorem exists_finite_compact_refinement [CompactSpace X]
   choose V₀ hV₀le hxV₀ hV₀c using fun x => hB x (W (b₀ x)) (hb₀ x)
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover (fun x => (V₀ x : Set X))
     (fun x => (V₀ x).isOpen) fun x _ => Set.mem_iUnion.2 ⟨x, hxV₀ x⟩
-  refine ⟨F, inferInstance, fun t => V₀ t.1, fun t => b₀ t.1, fun t => ⟨homOfLE (hV₀le t.1)⟩,
-    fun t => Stacks.Cohomology.Sections.isQuasiCompactObject_of_isCompact _ (hV₀c t.1), ?_⟩
+  refine ⟨F, inferInstance, fun t => V₀ t.val, fun t => b₀ t.val, fun t => ⟨homOfLE (hV₀le t.val)⟩,
+    fun t => Stacks.Cohomology.Sections.isQuasiCompactObject_of_isCompact _ (hV₀c t.val), ?_⟩
   refine (Opens.coversTop_iff X _).2 (TopologicalSpace.IsOpenCover.mk ?_)
   refine eq_top_iff.2 fun x _ => ?_
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (hF (Set.mem_univ x))
@@ -175,7 +175,8 @@ theorem exists_le_of_isFiniteType_of_compactSpace_scheme {T : AlgebraicGeometry.
       ∀ ⦃Y : T.Opens⦄ (f : Y ⟶ V), S f → ∃ i, M.val.map f.op x ∈ (N i).obj (op Y)) :
     ∃ i, G ≤ N i := by
   refine exists_le_of_isFiniteType_of_compactSpace (fun x U hx => ?_) N hN G hG hloc
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := T.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV,
+      hVU⟩ := T.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   exact ⟨V, hVU, hxV, hV.isCompact⟩
 
 end Stacks.SheafOfModules

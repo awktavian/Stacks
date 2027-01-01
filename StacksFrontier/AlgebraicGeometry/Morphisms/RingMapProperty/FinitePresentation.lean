@@ -84,12 +84,12 @@ coverings of target and preimages, or on affine such coverings. -/
 theorem locallyOfFinitePresentation_tfae (f : X ⟶ S) :
     List.TFAE [
       LocallyOfFinitePresentation f,
-      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
+      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
         (f.appLE V U e).hom.FinitePresentation,
       ∃ 𝒱 : Set S.Opens, sSup 𝒱 = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.Opens, sSup 𝒰 = f ⁻¹ᵁ V ∧
         ∀ U ∈ 𝒰, ∃ e : U ≤ f ⁻¹ᵁ V, LocallyOfFinitePresentation (f.resLE V U e),
-      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.1) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
-        (⨆ U ∈ 𝒰, U.1) = f ⁻¹ᵁ V.1 ∧ ∀ U ∈ 𝒰, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1,
+      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.val) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
+        (⨆ U ∈ 𝒰, U.val) = f ⁻¹ᵁ V.val ∧ ∀ U ∈ 𝒰, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
           (f.appLE V U e).hom.FinitePresentation] := by
   simp only [locallyOfFinitePresentation_iff_locallyOfType]
   exact locallyOfType_tfae RingHom.FinitePresentation.stacksPropertyIsLocal f
@@ -100,12 +100,12 @@ agree, and being locally of finite presentation passes to restrictions to open s
 theorem locallyOfFinitePresentation_tfae_and_resLE (f : X ⟶ S) :
     List.TFAE [
       LocallyOfFinitePresentation f,
-      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
+      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
         (f.appLE V U e).hom.FinitePresentation,
       ∃ 𝒱 : Set S.Opens, sSup 𝒱 = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.Opens, sSup 𝒰 = f ⁻¹ᵁ V ∧
         ∀ U ∈ 𝒰, ∃ e : U ≤ f ⁻¹ᵁ V, LocallyOfFinitePresentation (f.resLE V U e),
-      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.1) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
-        (⨆ U ∈ 𝒰, U.1) = f ⁻¹ᵁ V.1 ∧ ∀ U ∈ 𝒰, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1,
+      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.val) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
+        (⨆ U ∈ 𝒰, U.val) = f ⁻¹ᵁ V.val ∧ ∀ U ∈ 𝒰, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
           (f.appLE V U e).hom.FinitePresentation] ∧
     (LocallyOfFinitePresentation f → ∀ (U : X.Opens) (V : S.Opens) (e : U ≤ f ⁻¹ᵁ V),
       LocallyOfFinitePresentation (f.resLE V U e)) :=

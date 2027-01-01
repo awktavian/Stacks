@@ -121,39 +121,40 @@ structure StageData (n : ℕ) where
   /-- The modification of `Y`. -/
   Y' : AlgebraicSpaces B S hS
   /-- `Y'` is quasi-compact. -/
-  qc : Space.IsQuasiCompactSpace B S hS Y'.1
+  qc : Space.IsQuasiCompactSpace B S hS Y'.obj
   /-- `Y'` is quasi-separated. -/
-  qs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y'.1
+  qs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y'.obj
   /-- The proper morphism to `Y`. -/
-  p : Y'.1 ⟶ Y
+  p : Y'.obj ⟶ Y
   /-- `p` is proper. -/
   hp : Space.IsProper B S hS p
   /-- The open replacing `V`. -/
-  V' : Space.OpenSubspaces B S hS Y'.1
+  V' : Space.OpenSubspaces B S hS Y'.obj
   /-- `V'` is quasi-compact. -/
-  hV'qc : Space.IsQuasiCompactSpace B S hS V'.1.toFunctor
+  hV'qc : Space.IsQuasiCompactSpace B S hS V'.val.toFunctor
   /-- `V'` lies in `p⁻¹(V)`. -/
-  hV'V : V'.1 ≤ V.preimage p
+  hV'V : V'.val ≤ V.preimage p
   /-- `V'` lies in `p⁻¹(W)`. -/
-  hV'W : V'.1 ≤ W.preimage p
+  hV'W : V'.val ≤ W.preimage p
   /-- The opens carrying sections. -/
-  Wi : ℕ → Space.OpenSubspaces B S hS Y'.1
+  Wi : ℕ → Space.OpenSubspaces B S hS Y'.obj
   /-- Each `W_k` is quasi-compact. -/
-  hWiqc : ∀ k, Space.IsQuasiCompactSpace B S hS (Wi k).1.toFunctor
+  hWiqc : ∀ k, Space.IsQuasiCompactSpace B S hS (Wi k).val.toFunctor
   /-- The points of `p⁻¹(W)` are covered by those of `W_0, …, W_{n-1}`. -/
   hcov : Set.range (Space.pointsMap B S hS (W.preimage p).toFunctor (W.preimage p).ι) ⊆
-    ⋃ k : Fin n, Set.range (Space.pointsMap B S hS (Wi k).1.toFunctor (Wi k).1.ι)
+    ⋃ k : Fin n, Set.range (Space.pointsMap B S hS (Wi k).val.toFunctor (Wi k).val.ι)
   /-- The sections. -/
-  x : ∀ k, algebraicSpaceStack.{u, w} B S hS (Wi k).1.toFunctor (Wi k).2.1 ⟶ 𝒳
+  x : ∀ k, algebraicSpaceStack.{u, w} B S hS (Wi k).val.toFunctor (Wi k).property.1 ⟶ 𝒳
   /-- Each `x_k` is a section of `f` over `p`: `x_k ≫ f` is isomorphic to `W_k ⟶ Y' ⟶ Y`. -/
   hx : ∀ k, Nonempty (x k ≫ f ≅
-    algebraicSpaceStackMap.{u, w} B S hS (Wi k).2.1 hY ((Wi k).1.ι ≫ p))
+    algebraicSpaceStackMap.{u, w} B S hS (Wi k).property.1 hY ((Wi k).val.ι ≫ p))
 
 variable {hY f W V}
 
 /-- The points of `Y` reached by `V'`. -/
-abbrev StageData.image {n : ℕ} (D : StageData hY f W V n) : Set (Space.points B S hS Y) :=
-  Set.range (Space.pointsMap B S hS D.V'.1.toFunctor (D.V'.1.ι ≫ D.p))
+noncomputable abbrev StageData.image {n : ℕ} (D : StageData hY f W V n) :
+    Set (Space.points B S hS Y) :=
+  Set.range (Space.pointsMap B S hS D.V'.val.toFunctor (D.V'.val.ι ≫ D.p))
 
 /-- With no opens left, `V'` has no points. -/
 theorem StageData.sectionCover_zero (hW : Space.IsOpenSubspace B S hS W)
@@ -161,7 +162,7 @@ theorem StageData.sectionCover_zero (hW : Space.IsOpenSubspace B S hS W)
   refine (SectionCover.iUnion hW (K := PEmpty.{u + 1}) (fun _ => ∅) (fun k => k.elim)).mono ?_
   rintro _ ⟨v, rfl⟩
   exfalso
-  have hv : Space.pointsMap B S hS _ D.V'.1.ι v ∈
+  have hv : Space.pointsMap B S hS _ D.V'.val.ι v ∈
       Set.range (Space.pointsMap B S hS (W.preimage D.p).toFunctor (W.preimage D.p).ι) :=
     range_pointsMap_subset_of_comp_eq _ (Subfunctor.homOfLe_ι D.hV'W) ⟨v, rfl⟩
   obtain ⟨k, -⟩ := Set.mem_iUnion.1 (D.hcov hv)
@@ -189,46 +190,46 @@ lemma clampIdx_of_lt {m k : ℕ} (hk : k < m + 1) : clampIdx m k = k := by
 point of `V'` has a quasi-compact open neighbourhood in `V'` over which all of them are
 isomorphic. -/
 private theorem StageData.exists_isQuasiCompact_nbhd_iso {m : ℕ}
-    (D : StageData hY f W V (m + 1)) (hVW : ∀ k, D.V'.1 ≤ (D.Wi k).1)
-    (hloc : ∀ k < m + 1, ∀ v ∈ Set.range (Space.pointsMap B S hS D.V'.1.toFunctor D.V'.1.ι),
-      ∃ (O : Subfunctor D.Y'.1) (hO : Space.IsOpenSubspace B S hS O) (hOV : O ≤ D.V'.1),
+    (D : StageData hY f W V (m + 1)) (hVW : ∀ k, D.V'.val ≤ (D.Wi k).val)
+    (hloc : ∀ k < m + 1, ∀ v ∈ Set.range (Space.pointsMap B S hS D.V'.val.toFunctor D.V'.val.ι),
+      ∃ (O : Subfunctor D.Y'.obj) (hO : Space.IsOpenSubspace B S hS O) (hOV : O ≤ D.V'.val),
         v ∈ Set.range (Space.pointsMap B S hS O.toFunctor O.ι) ∧
-        Nonempty (algebraicSpaceStackMap.{u, w} B S hS hO.1 (D.Wi 0).2.1
+        Nonempty (algebraicSpaceStackMap.{u, w} B S hS hO.1 (D.Wi 0).property.1
             (Subfunctor.homOfLe (hOV.trans (hVW 0))) ≫ D.x 0 ≅
-          algebraicSpaceStackMap.{u, w} B S hS hO.1 (D.Wi k).2.1
+          algebraicSpaceStackMap.{u, w} B S hS hO.1 (D.Wi k).property.1
             (Subfunctor.homOfLe (hOV.trans (hVW k))) ≫ D.x k))
-    (v : Space.points B S hS D.V'.1.toFunctor) :
-    ∃ (N : Subfunctor D.Y'.1) (hN : Space.IsOpenSubspace B S hS N),
+    (v : Space.points B S hS D.V'.val.toFunctor) :
+    ∃ (N : Subfunctor D.Y'.obj) (hN : Space.IsOpenSubspace B S hS N),
       Space.IsQuasiCompactSpace B S hS N.toFunctor ∧
-      Space.pointsMap B S hS _ D.V'.1.ι v ∈ Set.range (Space.pointsMap B S hS N.toFunctor N.ι) ∧
-      ∃ hNV : N ≤ D.V'.1, ∀ k < m + 1, Nonempty
-        (algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi 0).2.1
+      Space.pointsMap B S hS _ D.V'.val.ι v ∈ Set.range (Space.pointsMap B S hS N.toFunctor N.ι) ∧
+      ∃ hNV : N ≤ D.V'.val, ∀ k < m + 1, Nonempty
+        (algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi 0).property.1
             (Subfunctor.homOfLe (hNV.trans (hVW 0))) ≫ D.x 0 ≅
-          algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi k).2.1
+          algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi k).property.1
             (Subfunctor.homOfLe (hNV.trans (hVW k))) ≫ D.x k) := by
-  choose O hO hOV hvO hiso using fun k : Fin (m + 1) => hloc k k.2 _ ⟨v, rfl⟩
-  let U : Set (Space.points B S hS D.Y'.1) :=
+  choose O hO hOV hvO hiso using fun k : Fin (m + 1) => hloc k k.isLt _ ⟨v, rfl⟩
+  let U : Set (Space.points B S hS D.Y'.obj) :=
     ⋂ k, Set.range (Space.pointsMap B S hS (O k).toFunctor (O k).ι)
   have hUo : _root_.IsOpen U := isOpen_iInter_of_finite fun k =>
     Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS (O k).ι (hO k).2
   obtain ⟨N, hN, hNqc, hvN, hNU⟩ :=
-    Space.exists_isQuasiCompactSpace_isOpenSubspace_range_subset B S hS D.Y'.2 U hUo _
+    Space.exists_isQuasiCompactSpace_isOpenSubspace_range_subset B S hS D.Y'.property U hUo _
       (Set.mem_iInter.2 hvO)
   have hNO : ∀ k, N ≤ O k := fun k =>
     Space.le_of_range_pointsMap_ι_subset B S hS (hO k) (hNU.trans (Set.iInter_subset _ k))
-  have hNV : N ≤ D.V'.1 := (hNO 0).trans (hOV 0)
+  have hNV : N ≤ D.V'.val := (hNO 0).trans (hOV 0)
   refine ⟨N, hN, hNqc, hvN, hNV, fun k hk => ?_⟩
   let k' : Fin (m + 1) := ⟨k, hk⟩
   obtain ⟨e⟩ := hiso k'
   let r := algebraicSpaceStackMap.{u, w} B S hS hN.1 (hO k').1 (Subfunctor.homOfLe (hNO k'))
-  have e₀ : algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi 0).2.1
+  have e₀ : algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi 0).property.1
         (Subfunctor.homOfLe (hNV.trans (hVW 0))) ≫ D.x 0 =
-      r ≫ (algebraicSpaceStackMap.{u, w} B S hS (hO k').1 (D.Wi 0).2.1
+      r ≫ (algebraicSpaceStackMap.{u, w} B S hS (hO k').1 (D.Wi 0).property.1
         (Subfunctor.homOfLe ((hOV k').trans (hVW 0))) ≫ D.x 0) := by
     rw [← stackMap_comp_assoc, ← homOfLe_trans]
-  have e₁ : r ≫ (algebraicSpaceStackMap.{u, w} B S hS (hO k').1 (D.Wi k).2.1
+  have e₁ : r ≫ (algebraicSpaceStackMap.{u, w} B S hS (hO k').1 (D.Wi k).property.1
         (Subfunctor.homOfLe ((hOV k').trans (hVW k))) ≫ D.x k) =
-      algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi k).2.1
+      algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi k).property.1
         (Subfunctor.homOfLe (hNV.trans (hVW k))) ≫ D.x k := by
     rw [← stackMap_comp_assoc, ← homOfLe_trans]
   exact ⟨eqToIso e₀ ≪≫ Bicategory.whiskerLeftIso r e ≪≫ eqToIso e₁⟩
@@ -237,12 +238,13 @@ private theorem StageData.exists_isQuasiCompact_nbhd_iso {m : ℕ}
 isomorphic: the image of `N` has a section cover. -/
 private theorem StageData.sectionCover_range_of_forall_iso (hf : IsSeparated B S hS f)
     (hW : Space.IsOpenSubspace B S hS W) {m : ℕ} (D : StageData hY f W V (m + 1))
-    (hVW : ∀ k, D.V'.1 ≤ (D.Wi k).1) {N : Subfunctor D.Y'.1} (hN : Space.IsOpenSubspace B S hS N)
-    (hNqc : Space.IsQuasiCompactSpace B S hS N.toFunctor) (hNV : N ≤ D.V'.1)
+    (hVW : ∀ k,
+        D.V'.val ≤ (D.Wi k).val) {N : Subfunctor D.Y'.obj} (hN : Space.IsOpenSubspace B S hS N)
+    (hNqc : Space.IsQuasiCompactSpace B S hS N.toFunctor) (hNV : N ≤ D.V'.val)
     (hNiso : ∀ k < m + 1, Nonempty
-      (algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi 0).2.1
+      (algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi 0).property.1
           (Subfunctor.homOfLe (hNV.trans (hVW 0))) ≫ D.x 0 ≅
-        algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi k).2.1
+        algebraicSpaceStackMap.{u, w} B S hS hN.1 (D.Wi k).property.1
           (Subfunctor.homOfLe (hNV.trans (hVW k))) ≫ D.x k)) :
     SectionCover hY f W (Set.range (Space.pointsMap B S hS N.toFunctor (N.ι ≫ D.p))) := by
   have h := sectionCover_of_mergeData (n := m) (V := Subfunctor.range (N.ι ≫ D.p)) hf hW
@@ -257,9 +259,10 @@ private theorem StageData.sectionCover_range_of_forall_iso (hf : IsSeparated B S
       hV'W := hNV.trans D.hV'W
       Wi := fun j => D.Wi (clampIdx m j)
       hWiqc := fun j => D.hWiqc _
-      hcov := le_sheafify_iSup_of_range_subset D.Y'.2 _ _ (fun j => (D.Wi _).2) (fun y hy => by
-        obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (D.hcov hy)
-        exact Set.mem_iUnion.2 ⟨j, by rwa [clampIdx_of_lt j.2]⟩)
+      hcov := le_sheafify_iSup_of_range_subset D.Y'.property _ _ (fun j => (D.Wi _).property)
+        (fun y hy => by
+          obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (D.hcov hy)
+          exact Set.mem_iUnion.2 ⟨j, by rwa [clampIdx_of_lt j.isLt]⟩)
       hVW := fun j => hNV.trans (hVW _)
       x := fun j => D.x (clampIdx m j)
       hx := fun j => D.hx _
@@ -273,13 +276,13 @@ which all of them are isomorphic; finitely many of these cover `V'`; the section
 each, and the finite union of the results covers the image of `V'`. -/
 theorem StageData.sectionCover_of_locallyIso (hf : IsSeparated B S hS f)
     (hW : Space.IsOpenSubspace B S hS W) {n : ℕ} (D : StageData hY f W V n)
-    (hVW : ∀ k, D.V'.1 ≤ (D.Wi k).1)
-    (hloc : ∀ k < n, ∀ v ∈ Set.range (Space.pointsMap B S hS D.V'.1.toFunctor D.V'.1.ι),
-      ∃ (O : Subfunctor D.Y'.1) (hO : Space.IsOpenSubspace B S hS O) (hOV : O ≤ D.V'.1),
+    (hVW : ∀ k, D.V'.val ≤ (D.Wi k).val)
+    (hloc : ∀ k < n, ∀ v ∈ Set.range (Space.pointsMap B S hS D.V'.val.toFunctor D.V'.val.ι),
+      ∃ (O : Subfunctor D.Y'.obj) (hO : Space.IsOpenSubspace B S hS O) (hOV : O ≤ D.V'.val),
         v ∈ Set.range (Space.pointsMap B S hS O.toFunctor O.ι) ∧
-        Nonempty (algebraicSpaceStackMap.{u, w} B S hS hO.1 (D.Wi 0).2.1
+        Nonempty (algebraicSpaceStackMap.{u, w} B S hS hO.1 (D.Wi 0).property.1
             (Subfunctor.homOfLe (hOV.trans (hVW 0))) ≫ D.x 0 ≅
-          algebraicSpaceStackMap.{u, w} B S hS hO.1 (D.Wi k).2.1
+          algebraicSpaceStackMap.{u, w} B S hS hO.1 (D.Wi k).property.1
             (Subfunctor.homOfLe (hOV.trans (hVW k))) ≫ D.x k)) :
     SectionCover hY f W D.image := by
   classical
@@ -287,17 +290,17 @@ theorem StageData.sectionCover_of_locallyIso (hf : IsSeparated B S hS f)
   · exact D.sectionCover_zero hW
   -- a quasi-compact open neighbourhood of every point over which all the `x_k` agree
   choose N hN hNqc hvN hNV hNiso using D.exists_isQuasiCompact_nbhd_iso hVW hloc
-  have hcpt : CompactSpace (Space.points B S hS D.V'.1.toFunctor) :=
-    (Space.isQuasiCompactSpace_iff_compactSpace_points B S hS _ D.V'.2.1).1 D.hV'qc
+  have hcpt : CompactSpace (Space.points B S hS D.V'.val.toFunctor) :=
+    (Space.isQuasiCompactSpace_iff_compactSpace_points B S hS _ D.V'.property.1).1 D.hV'qc
   -- finitely many of them cover `V'`
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun v => Space.pointsMap B S hS _ D.V'.1.ι ⁻¹'
+    (fun v => Space.pointsMap B S hS _ D.V'.val.ι ⁻¹'
       Set.range (Space.pointsMap B S hS (N v).toFunctor (N v).ι))
     (fun v => (Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS (N v).ι (hN v).2).preimage
       (Space.continuous_pointsMap B S hS _))
     (fun v _ => Set.mem_iUnion.2 ⟨v, hvN v⟩)
-  let vs : ULift.{u} (Fin t.card) → Space.points B S hS D.V'.1.toFunctor :=
-    fun k => (t.equivFin.symm k.down).1
+  let vs : ULift.{u} (Fin t.card) → Space.points B S hS D.V'.val.toFunctor :=
+    fun k => (t.equivFin.symm k.down).val
   -- the section step on each of them
   refine (SectionCover.iUnion hW _ fun k => D.sectionCover_range_of_forall_iso hf hW hVW
     (hN (vs k)) (hNqc _) (hNV _) (hNiso _)).mono ?_

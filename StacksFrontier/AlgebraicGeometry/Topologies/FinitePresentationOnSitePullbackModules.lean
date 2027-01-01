@@ -43,7 +43,7 @@ the sense of Mathlib is of finite presentation on the site, Stacks 03DL(7): the 
 produces a covering of each object of the source site on whose members `f⁻¹F` has a finite
 presentation, and extension of scalars carries those presentations across `f⁻¹O_D ⟶ O_C`. -/
 theorem pullbackModules_isFinitePresentationOnSite_of_isFinitePresentation
-    {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+    {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -64,10 +64,10 @@ theorem pullbackModules_isFinitePresentationOnSite_of_isFinitePresentation
   obtain ⟨T, hT⟩ := exists_cover_isFinite_presentation_inverseImage f.toToposHom
     (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
     (pullbackModule X.J Y.J f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) F V
-  refine ⟨Σ W : X.C, {g : W ⟶ V // T.1 g}, fun i => i.1, fun i => i.2.1, ?_, fun i => ?_⟩
-  · refine X.J.superset_covering (fun Z g hg => ?_) T.2
+  refine ⟨Σ W : X.C, {g : W ⟶ V // T.val g}, fun i => i.1, fun i => i.2.val, ?_, fun i => ?_⟩
+  · refine X.J.superset_covering (fun Z g hg => ?_) T.property
     exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨Z, g, hg⟩, 𝟙 Z, (Category.id_comp g).symm⟩
-  · obtain ⟨P, hP⟩ := hT i.1 i.2.1 i.2.2
+  · obtain ⟨P, hP⟩ := hT i.1 i.2.val i.2.property
     exact SheafOfModules.HasFiniteGlobalPresentation.of_presentation'
       (presentationExtendScalarsOver (fSharpCommRing f)
         (ToposPushforward.inverseImageRingSheaf f.toToposHom

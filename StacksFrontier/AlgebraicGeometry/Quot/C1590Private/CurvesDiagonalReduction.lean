@@ -141,12 +141,13 @@ over their common base `U`, as soon as the `Isom` functors of families of curves
 (`AlgebraicGeometry.curvesSmall.nonempty_arrowIso_isomFunctorProjection`). -/
 theorem isAlgebraicSpace_isomSpace_curvesSmall (hI : CurveIsomFunctorsAlgebraic B hZ)
     {U : BigFppfOver B integerBase hZ} (y₁ y₂ : (curvesSmall B hZ).val.p.Fiber U) :
-    IsAlgebraicSpace B U.left.1 U.left.2
+    IsAlgebraicSpace B U.left.obj U.left.property
       (Stack.isomSpace B integerBase hZ (curvesSmall B hZ) U y₁ y₂) := by
   obtain ⟨e⟩ := curvesSmall.nonempty_arrowIso_isomFunctorProjection y₁ y₂
-  have hG := hI (ShrinkHoms.fromShrinkHoms y₁.1 : CurveFamily B hZ)
-    (ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ) (y₂.2.trans y₁.2.symm)
-  refine isAlgebraicSpace_of_isAlgebraicSpace_relocalizePresheaf B U.left.1 U.left.2 U.hom _ ?_
+  have hG := hI (ShrinkHoms.fromShrinkHoms y₁.val : CurveFamily B hZ)
+    (ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ) (y₂.property.trans y₁.property.symm)
+  refine isAlgebraicSpace_of_isAlgebraicSpace_relocalizePresheaf B U.left.obj U.left.property U.hom
+    _ ?_
   exact isAlgebraicSpace_of_iso B integerBase hZ (Arrow.leftFunc.mapIso e) hG
 
 /-- **Stacks 0D53 from the algebraicity of the `Isom` functors.** If `Isom_U(F, G)` is an

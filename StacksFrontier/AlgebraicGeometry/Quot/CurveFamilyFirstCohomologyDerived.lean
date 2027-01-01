@@ -24,6 +24,10 @@ of the standard model `HasDerivedCategory.standard`.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -31,11 +35,6 @@ open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -46,21 +45,22 @@ derived direct image of the structure sheaf, placed in degree `0`, is the first 
 image of the structure sheaf. -/
 def homologyDerivedPushforwardIsoFirstHigherDirectImage (X : CurveFamily B hZ) :
     letI := HasDerivedCategory.standard
-      (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+      (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     letI := HasDerivedCategory.standard
-      (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
+      (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj (schemeSpace X.base).property)
     (DerivedCategory.homologyFunctor
-        (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
+        (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj
+            (schemeSpace X.base).property)
         1).obj
       ((Space.smallEtaleDerivedModulePushforward B integerBase hZ X.toBase).obj
         ((DerivedCategory.singleFunctor
-          (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2) 0).obj
+          (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property) 0).obj
           (Space.structureSheafModule B integerBase hZ X.total))) ≅
       (X.firstDirectImage B hZ) :=
   letI := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
   letI := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
+    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj (schemeSpace X.base).property)
   (DerivedCategory.homologyFunctor _ 1).mapIso
       ((Space.smallEtaleDerivedModulePushforwardIso B integerBase hZ X.toBase).app _) ≪≫
     Space.homologyDerivedModulePushforwardSingleIso B integerBase hZ X.toBase

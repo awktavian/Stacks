@@ -218,7 +218,7 @@ end AlgebraicGeometry.PolarizedFamily
 /- The goals below mention fibres of structure functors and the induced functor on under
 categories, built from definitions that the `implicit` transparency level does not unfold. -/
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
-  CategoryTheory.Functor.Fiber.fiberInclusion CategoryTheory.Under.post
+  CategoryTheory.Functor.Fiber.fiberInclusion
 
 namespace AlgebraicGeometry.PolarizedDeformation
 
@@ -245,7 +245,7 @@ theorem compactSpace₀ : CompactSpace (B.inclusion.obj x₀.base) := by
 /-- The identity of the polarized family over the field is a thickening of its base. -/
 theorem isThickening_id_baseMap :
     Stacks.Thickenings.IsThickening (B.inclusion.map (𝟙 x₀ : x₀ ⟶ x₀).baseMap) := by
-  show Stacks.Thickenings.IsThickening (𝟙 (B.inclusion.obj x₀.base))
+  change Stacks.Thickenings.IsThickening (𝟙 (B.inclusion.obj x₀.base))
   exact ⟨inferInstance, Function.surjective_id⟩
 
 /-- The polarized family over the field as its own (trivial) admissible deformation. -/
@@ -270,18 +270,18 @@ abbrev LiftFiber :=
 
 /-- The base of a lift, identified with `Spec k[V]`. -/
 theorem liftBaseEq (y : LiftFiber B hS hT toS hk x₀ hx V) :
-    B.inclusion.obj y.1.right.base = Spec (squareZeroRing k ((fgSiteModule B hk).obj V).obj) :=
-  congrArg (fun W => B.inclusion.obj W.left) (congrArg Under.right y.2)
+    B.inclusion.obj y.val.right.base = Spec (squareZeroRing k ((fgSiteModule B hk).obj V).obj) :=
+  congrArg (fun W => B.inclusion.obj W.left) (congrArg Under.right y.property)
 
 /-- The base map of a lift is the closed immersion `Spec k ⟶ Spec k[V]`. -/
 theorem liftBaseMap_eq (y : LiftFiber B hS hT toS hk x₀ hx V) :
-    B.inclusion.map y.1.hom.baseMap ≫ eqToHom (liftBaseEq B hS hT toS hk x₀ hx V y) =
+    B.inclusion.map y.val.hom.baseMap ≫ eqToHom (liftBaseEq B hS hT toS hk x₀ hx V y) =
       eqToHom (baseEq₀ B hS hT toS hk x₀ hx) ≫
         Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k
           ((fgSiteModule B hk).obj V).obj).toRingHom) := by
-  have hw := Under.w (eqToHom y.2)
+  have hw := Under.w (eqToHom y.property)
   rw [Under.eqToHom_right] at hw
-  change (polarizedSliceProjection B hS hT).map y.1.hom ≫ eqToHom _ =
+  change (polarizedSliceProjection B hS hT).map y.val.hom ≫ eqToHom _ =
     eqToHom hx ≫ squareZeroArrow k B S hS toS hk ((fgSiteModule B hk).obj V) at hw
   have e1 : ∀ {W₁ W₂ : BigFppfOver B S hS} (h : W₁ = W₂),
       B.inclusion.map (eqToHom h).left =
@@ -294,7 +294,7 @@ theorem liftBaseMap_eq (y : LiftFiber B hS hT toS hk x₀ hx V) :
 
 /-- The base map of a lift is a thickening. -/
 theorem isThickening_liftBaseMap (y : LiftFiber B hS hT toS hk x₀ hx V) :
-    Stacks.Thickenings.IsThickening (B.inclusion.map y.1.hom.baseMap) := by
+    Stacks.Thickenings.IsThickening (B.inclusion.map y.val.hom.baseMap) := by
   have h := liftBaseMap_eq B hS hT toS hk x₀ hx V y
   have hsurj : Function.Surjective (TrivSqZeroExt.fstHom k k ((fgSiteModule B hk).obj V).obj) :=
     fun a => ⟨TrivSqZeroExt.inl a, rfl⟩
@@ -315,7 +315,7 @@ theorem isThickening_liftBaseMap (y : LiftFiber B hS hT toS hk x₀ hx V) :
 /-- A lift, as an admissible deformation of the polarized family over the field. -/
 abbrev liftDef (y : LiftFiber B hS hT toS hk x₀ hx V) :
     (toDeformationDatum x₀ (compactSpace₀ B hS hT toS hk x₀ hx)).AdmissibleDeformation :=
-  liftDeformation (compactSpace₀ B hS hT toS hk x₀ hx) y.1.hom
+  liftDeformation (compactSpace₀ B hS hT toS hk x₀ hx) y.val.hom
     (isThickening_liftBaseMap B hS hT toS hk x₀ hx V y)
 
 /-- The trivial square-zero extension `k[V]` is local. -/
@@ -352,7 +352,7 @@ def liftHom₀ (y : LiftFiber B hS hT toS hk x₀ hx V) :
     AdmissibleDeformation.Hom (deformation₀ B hS hT toS hk x₀ hx)
       (liftDef B hS hT toS hk x₀ hx V y) :=
   liftHom (compactSpace₀ B hS hT toS hk x₀ hx) (isThickening_id_baseMap B x₀)
-    (isThickening_liftBaseMap B hS hT toS hk x₀ hx V y) y.1.hom (Category.id_comp _)
+    (isThickening_liftBaseMap B hS hT toS hk x₀ hx V y) y.val.hom (Category.id_comp _)
 
 /-- **The reduction of the graded algebra of a lift to the special fibre**, as a morphism of the
 category of Stacks 0D3L over `k[V] ⟶ k`. -/
@@ -414,20 +414,20 @@ def liftObject (y : LiftFiber B hS hT toS hk x₀ hx V) :
 
 /-- The base of a lift lies over `Spec k[V]`. -/
 theorem liftRightEq (y : LiftFiber B hS hT toS hk x₀ hx V) :
-    (polarizedSliceProjection B hS hT).obj y.1.right =
+    (polarizedSliceProjection B hS hT).obj y.val.right =
       squareZeroOver k B S hS toS ((fgSiteModule B hk).obj V) :=
-  congrArg Under.right y.2
+  congrArg Under.right y.property
 
 variable {V} {W : FGModuleCat.{u} k}
 
 /-- **The morphism of graded algebras attached to a morphism of lifts over `k[V] ⟶ k[W]`.** -/
 def liftAlgebraHom (f : V ⟶ W) (yV : LiftFiber B hS hT toS hk x₀ hx V)
-    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.1.right ⟶ yV.1.right)
+    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.val.right ⟶ yV.val.right)
     (hφ : (polarizedSliceProjection B hS hT).map φ =
       eqToHom (liftRightEq B hS hT toS hk x₀ hx W yW) ≫
         squareZeroOverMap k B S hS toS ((fgSiteModule B hk).map f) ≫
           eqToHom (liftRightEq B hS hT toS hk x₀ hx V yV).symm)
-    (hcomm : yW.1.hom ≫ φ = yV.1.hom) :
+    (hcomm : yW.val.hom ≫ φ = yV.val.hom) :
     liftAlgebra B hS hT toS hk x₀ hx V yV ⟶ liftAlgebra B hS hT toS hk x₀ hx W yW :=
   haveI : IsAffine (liftDef B hS hT toS hk x₀ hx V yV).S' :=
     isAffine_of_baseEq (liftBaseEq B hS hT toS hk x₀ hx V yV)
@@ -449,17 +449,17 @@ def liftAlgebraHom (f : V ⟶ W) (yV : LiftFiber B hS hT toS hk x₀ hx V)
 /-- **The morphism of graded algebras of a morphism of lifts is compatible with the reductions to
 the special fibre.** -/
 theorem liftAlgebraHom_comp_toSpecialFiber (f : V ⟶ W) (yV : LiftFiber B hS hT toS hk x₀ hx V)
-    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.1.right ⟶ yV.1.right)
+    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.val.right ⟶ yV.val.right)
     (hφ : (polarizedSliceProjection B hS hT).map φ =
       eqToHom (liftRightEq B hS hT toS hk x₀ hx W yW) ≫
         squareZeroOverMap k B S hS toS ((fgSiteModule B hk).map f) ≫
           eqToHom (liftRightEq B hS hT toS hk x₀ hx V yV).symm)
-    (hcomm : yW.1.hom ≫ φ = yV.1.hom) :
+    (hcomm : yW.val.hom ≫ φ = yV.val.hom) :
     liftAlgebraHom B hS hT toS hk x₀ hx f yV yW φ hφ hcomm ≫
         toSpecialFiber B hS hT toS hk x₀ hx W yW = toSpecialFiber B hS hT toS hk x₀ hx V yV := by
   apply Deformation.Examples.ProjectiveGradedAlgebra.Hom.ext
   · exact (Deformation.Examples.isTerminal_residueFieldBase (Λ := k) (k := k)).hom_ext _ _
-  · show (AdmissibleDeformation.sectionRingHom (liftHom₀ B hS hT toS hk x₀ hx W yW)).comp
+  · change (AdmissibleDeformation.sectionRingHom (liftHom₀ B hS hT toS hk x₀ hx W yW)).comp
         (AdmissibleDeformation.sectionRingHom (liftHom (compactSpace₀ B hS hT toS hk x₀ hx)
           (isThickening_liftBaseMap B hS hT toS hk x₀ hx W yW)
           (isThickening_liftBaseMap B hS hT toS hk x₀ hx V yV) φ hcomm)) =

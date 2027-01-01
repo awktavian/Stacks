@@ -216,9 +216,10 @@ theorem curvesGorensteinDimOne_isOpenSubstack :
 through `Curves^{Gorenstein, 1}` exactly when `X ⟶ S` is Gorenstein and has relative dimension
 one. This takes the statement of Tag 0E1M as `h0E1M` and so is unregistered. -/
 theorem factors_curvesGorensteinDimOne_iff (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ (IsGorensteinDimOneFamily B hZ).FullSubcategory,
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+        (IsGorensteinDimOneFamily B hZ).FullSubcategory,
         z ⋙ (IsGorensteinDimOneFamily B hZ).ι = y) ↔
       Space.IsGorenstein B integerBase hZ (y.obj (Over.mk (𝟙 U.left))).toBase.hom ∧
         Space.HasRelativeDimension 1 B integerBase hZ (y.obj (Over.mk (𝟙 U.left))).toBase.hom :=
@@ -233,10 +234,11 @@ theorem factors_curvesGorensteinDimOne_over_field_iff
     (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
     (X : Over (Spec (.of k))) [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1)
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ (IsGorensteinDimOneFamily B hZ).FullSubcategory,
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+        (IsGorensteinDimOneFamily B hZ).FullSubcategory,
         z ⋙ (IsGorensteinDimOneFamily B hZ).ι = y) ↔
       (IsGorenstein X.left ∧ TopologicalSpace.Equidimensional X.left ∧
         ∀ W ∈ irreducibleComponents X.left, topologicalKrullDim W = (1 : WithBot ℕ∞)) :=
@@ -262,9 +264,10 @@ theorem curvesGorensteinDimOne_isOpenSubstack_and_factors_iff :
         (curvesSubstackInclusion B hZ _
           (isOpenCurvesLocus_isGorensteinDimOneFamily B hZ h0E1M).prop_of_hom)) ∧
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ (IsGorensteinDimOneFamily B hZ).FullSubcategory,
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+          (IsGorensteinDimOneFamily B hZ).FullSubcategory,
           z ⋙ (IsGorensteinDimOneFamily B hZ).ι = y) ↔
         Space.IsGorenstein B integerBase hZ (y.obj (Over.mk (𝟙 U.left))).toBase.hom ∧
           Space.HasRelativeDimension 1 B integerBase hZ
@@ -272,10 +275,11 @@ theorem curvesGorensteinDimOne_isOpenSubstack_and_factors_iff :
     (∀ (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
       (X : Over (Spec (.of k))) [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ (IsGorensteinDimOneFamily B hZ).FullSubcategory,
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+          (IsGorensteinDimOneFamily B hZ).FullSubcategory,
           z ⋙ (IsGorensteinDimOneFamily B hZ).ι = y) ↔
         (IsGorenstein X.left ∧ TopologicalSpace.Equidimensional X.left ∧
           ∀ W ∈ irreducibleComponents X.left, topologicalKrullDim W = (1 : WithBot ℕ∞)))) :=

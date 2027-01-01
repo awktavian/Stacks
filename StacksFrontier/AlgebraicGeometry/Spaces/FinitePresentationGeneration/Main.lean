@@ -65,6 +65,9 @@ by the source's proof of that lemma; see
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -90,10 +93,10 @@ theorem isLocallyFpGenerated_of_isQuasiCompactSpace
     (fun Y _ => ∀ (hY : IsAlgebraicSpace B S hS Y) (K : Modules.{u, u} B S hS Y hY),
       K.IsQuasicoherentOnSite → IsLocallyFpGenerated B S hS hY K) ?_ ?_ hX F hF
   · intro V hVaff hY K hK
-    exact isLocallyFpGenerated_of_isAffineSpace B S hS (V := ⟨V.1.left.1, hY⟩) hVaff K hK
+    exact isLocallyFpGenerated_of_isAffineSpace B S hS (V := ⟨V.obj.left.obj, hY⟩) hVaff K hK
   · intro W V U f _ hsq _ hWqs hUqc hVaff hPU _ _ hY K hK
     exact isLocallyFpGenerated_of_isElementaryDistinguishedSquare B S hS hZ hsq hVaff hUqc hWqs
-      (fun K' hK' => hPU (edsOpen B S hS hsq).2 K' hK') K hK
+      (fun K' hK' => hPU (edsOpen B S hS hsq).property K' hK') K hK
 
 /-- **Stacks 07V9.**  Let `X` be a quasi-compact and quasi-separated algebraic space over a scheme
 `S`.  Then every quasi-coherent `𝒪_X`-module `F` is a filtered colimit of `𝒪_X`-modules of

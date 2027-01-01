@@ -570,8 +570,8 @@ private lemma epi_supportedSectionsObjMap_of_universally_shortExact {X S : Schem
       Stacks.Divisors.exists_affineOpen_basicOpen_eq_inf_compl_support I hI ⊤ (f.base x)
         (Set.mem_univ _)
     obtain ⟨V, hV, hxV, hVW⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
-      (show x ∈ W ⊓ f ⁻¹ᵁ U.1 from ⟨hxW, hxU⟩)
-    exact ⟨V, ⟨hV, U.1, U.2, hVW.trans inf_le_right, a, ha⟩, hxV, hVW.trans inf_le_left⟩
+      (show x ∈ W ⊓ f ⁻¹ᵁ U.val from ⟨hxW, hxU⟩)
+    exact ⟨V, ⟨hV, U.val, U.property, hVW.trans inf_le_right, a, ha⟩, hxV, hVW.trans inf_le_left⟩
   · rintro V ⟨hV, U, hU, hVU, a, ha⟩
     obtain ⟨hex, hsurj⟩ := exact_and_surjective_app_of_shortExact C hC₀ V hV
     refine ⟨hV, f.appLE U V hVU a, ?_, hex, hsurj,

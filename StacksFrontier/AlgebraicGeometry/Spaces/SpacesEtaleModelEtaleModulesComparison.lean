@@ -38,6 +38,12 @@ the Comparison Lemma intertwines the two restrictions along postcomposition (Ste
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallModelPostcomp_ringedTopos_left
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_smallModelPostcomp_ringedTopos_topology
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_smallEtalePostcomp
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.DenseSubsiteModules
@@ -51,7 +57,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Postcomposition with an étale morphism, on the models of the small étale sites. -/
 abbrev smallEtaleModelPostcomp :
-    SmallModel.{u} (SmallEtale B S hS X.1) ⥤ SmallModel.{u} (SmallEtale B S hS Y.1) :=
+    SmallModel.{u} (SmallEtale B S hS X.obj) ⥤ SmallModel.{u} (SmallEtale B S hS Y.obj) :=
   (smallEtaleModelEquiv B S hS X).inverse ⋙ smallEtalePostcomp B S hS j hj ⋙
     (smallEtaleModelEquiv B S hS Y).functor
 
@@ -78,12 +84,12 @@ def smallEtaleModelInversePostcompIso :
 
 /-- Postcomposition with an étale morphism on the small étale models is continuous. -/
 instance isContinuous_smallEtaleModelPostcomp :
-    (smallEtaleModelPostcomp B S hS j hj).IsContinuous (smallEtaleModelTopology B S hS X.1)
-      (smallEtaleModelTopology B S hS Y.1) :=
+    (smallEtaleModelPostcomp B S hS j hj).IsContinuous (smallEtaleModelTopology B S hS X.obj)
+      (smallEtaleModelTopology B S hS Y.obj) :=
   have : (smallEtalePostcomp B S hS j hj ⋙ (smallEtaleModelEquiv B S hS Y).functor).IsContinuous
-      (SmallEtale.topology B S hS X.1) (smallEtaleModelTopology B S hS Y.1) :=
-    Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS Y.1) _
-  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.1) _
+      (SmallEtale.topology B S hS X.obj) (smallEtaleModelTopology B S hS Y.obj) :=
+    Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS Y.obj) _
+  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.obj) _
 
 /-! ### Restriction of modules along the comparisons and postcomposition -/
 
@@ -140,65 +146,74 @@ end RestrictScalars
 /-- The comparison of Stacks 03G1 from the small étale model to the spaces-étale model is
 continuous. -/
 instance isContinuous_spacesEtaleModelComparison :
-    (spacesEtaleModelComparison B S hS X).IsContinuous (smallEtaleModelTopology B S hS X.1)
+    (spacesEtaleModelComparison B S hS X).IsContinuous (smallEtaleModelTopology B S hS X.obj)
       (smallModelTopology B S hS X) :=
   inferInstance
 
 /-- The comparison of Stacks 03G1 is continuous for the topology of the ringed topos of the
 spaces-étale model. -/
-instance isContinuous_spacesEtaleModelComparison_ringedTopos :
-    (spacesEtaleModelComparison B S hS X).IsContinuous (smallEtaleModelTopology B S hS X.1)
+theorem isContinuous_spacesEtaleModelComparison_ringedTopos :
+    (spacesEtaleModelComparison B S hS X).IsContinuous (smallEtaleModelTopology B S hS X.obj)
       (spacesEtaleModelRingedTopos B S hS X).J :=
   isContinuous_spacesEtaleModelComparison B S hS
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_spacesEtaleModelComparison_ringedTopos
 
 /-- The comparison of Stacks 03G1 is continuous for the category and topology of the ringed topos
 of the spaces-étale model. -/
-instance isContinuous_spacesEtaleModelComparison_ringedTopos_category :
+theorem isContinuous_spacesEtaleModelComparison_ringedTopos_category :
     @Functor.IsContinuous _ _ _ (spacesEtaleModelRingedTopos B S hS X).category
-      (spacesEtaleModelComparison B S hS X) (smallEtaleModelTopology B S hS X.1)
+      (spacesEtaleModelComparison B S hS X) (smallEtaleModelTopology B S hS X.obj)
       (spacesEtaleModelRingedTopos B S hS X).J :=
   isContinuous_spacesEtaleModelComparison B S hS
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_spacesEtaleModelComparison_ringedTopos_category
+
 /-- The comparison of Stacks 03G1 followed by postcomposition on the spaces-étale models is
 continuous, with the category structure of the ringed topos. -/
-instance isContinuous_spacesEtaleModelComparison_comp_smallModelPostcomp_ringedTopos :
+theorem isContinuous_spacesEtaleModelComparison_comp_smallModelPostcomp_ringedTopos :
     (@Functor.comp _ _ _ (spacesEtaleModelRingedTopos B S hS X).category _ _
       (spacesEtaleModelComparison B S hS X) (smallModelPostcomp B S hS j hj)).IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS Y) :=
+      (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS Y) :=
   Functor.isContinuous_comp _ _ _ (smallModelTopology B S hS X) _
+
+attribute [local instance]
+  isContinuous_spacesEtaleModelComparison_comp_smallModelPostcomp_ringedTopos
 
 /-- The comparison of Stacks 03G1 followed by postcomposition on the spaces-étale models is
 continuous. -/
 instance isContinuous_spacesEtaleModelComparison_comp_smallModelPostcomp :
     (spacesEtaleModelComparison B S hS X ⋙ smallModelPostcomp B S hS j hj).IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS Y) :=
+      (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS Y) :=
   Functor.isContinuous_comp _ _ _ (smallModelTopology B S hS X) _
 
 /-- Postcomposition on the small étale models followed by the comparison of Stacks 03G1 is
 continuous. -/
 instance isContinuous_smallEtaleModelPostcomp_comp_spacesEtaleModelComparison :
     (smallEtaleModelPostcomp B S hS j hj ⋙ spacesEtaleModelComparison B S hS Y).IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS Y) :=
-  Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.1) _
+      (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS Y) :=
+  Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.obj) _
 
 /-- The structure map of postcomposition on the spaces-étale models, restricted to the small étale
 models: a map from the restricted structure sheaf of `X` to the direct image along postcomposition
 of the restricted structure sheaf of `Y`. -/
 def spacesEtaleModelRestrictedPostcompSharp :
-    ringRestriction (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)
+    ringRestriction (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)
         (spacesEtaleModelComparison B S hS X)
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X)) ⟶
       ((smallEtaleModelPostcomp B S hS j hj).sheafPushforwardContinuous RingCat.{u}
-        (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Y.1)).obj
-        (ringRestriction (smallEtaleModelTopology B S hS Y.1) (smallModelTopology B S hS Y)
+        (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Y.obj)).obj
+        (ringRestriction (smallEtaleModelTopology B S hS Y.obj) (smallModelTopology B S hS Y)
           (spacesEtaleModelComparison B S hS Y)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Y))) :=
   ((spacesEtaleModelComparison B S hS X).sheafPushforwardContinuous RingCat.{u}
-      (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)).map
+      (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)).map
       (smallModelPostcompSharp B S hS j hj) ≫
     (Functor.sheafPushforwardContinuousNatTrans
       (spacesEtaleModelComparisonPostcompIso B S hS j hj).inv RingCat.{u}
-      (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS Y)).app
+      (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS Y)).app
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Y))
 
 /-- **Step A.** Restricting to the small étale model after restricting along postcomposition on the
@@ -206,10 +221,10 @@ spaces-étale models is restricting along postcomposition on the small étale mo
 restricting to the small étale model of `Y`. -/
 def moduleRestrictionPostcompIso :
     SheafOfModules.pushforward.{u} (smallModelPostcompSharp B S hS j hj) ⋙
-        moduleRestriction (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)
+        moduleRestriction (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)
           (spacesEtaleModelComparison B S hS X)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X)) ≅
-      moduleRestriction (smallEtaleModelTopology B S hS Y.1) (smallModelTopology B S hS Y)
+      moduleRestriction (smallEtaleModelTopology B S hS Y.obj) (smallModelTopology B S hS Y)
           (spacesEtaleModelComparison B S hS Y)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Y)) ⋙
         SheafOfModules.pushforward.{u} (spacesEtaleModelRestrictedPostcompSharp B S hS j hj) :=
@@ -227,69 +242,84 @@ def moduleRestrictionPostcompIso :
 postcomposition on the small étale sites, is continuous. -/
 instance isContinuous_smallEtaleModelEquiv_inverse_comp_smallEtalePostcomp :
     ((smallEtaleModelEquiv B S hS X).inverse ⋙ smallEtalePostcomp B S hS j hj).IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
-  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.1) _
+      (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
+  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.obj) _
 
 /-- Postcomposition on the small étale models followed by the inverse of the equivalence of the
 small étale site with its model is continuous. -/
 instance isContinuous_smallEtaleModelPostcomp_comp_smallEtaleModelEquiv_inverse :
     (smallEtaleModelPostcomp B S hS j hj ⋙ (smallEtaleModelEquiv B S hS Y).inverse).IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
-  Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.1) _
+      (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
+  Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.obj) _
 
 /-- The inverse of the equivalence of the small étale site with its model is continuous for the
 category and topology of the small étale ringed site. -/
-instance isContinuous_smallEtaleModelEquiv_inverse_smallEtaleRingedSite :
-    @Functor.IsContinuous _ _ _ (smallEtaleRingedSite B S hS X.1 X.2).category
-      (smallEtaleModelEquiv B S hS X).inverse (smallEtaleModelTopology B S hS X.1)
-      (smallEtaleRingedSite B S hS X.1 X.2).J :=
+theorem isContinuous_smallEtaleModelEquiv_inverse_smallEtaleRingedSite :
+    @Functor.IsContinuous _ _ _ (smallEtaleRingedSite B S hS X.obj X.property).category
+      (smallEtaleModelEquiv B S hS X).inverse (smallEtaleModelTopology B S hS X.obj)
+      (smallEtaleRingedSite B S hS X.obj X.property).J :=
   inferInstanceAs ((smallEtaleModelEquiv B S hS X).inverse.IsContinuous
-    (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1))
+    (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj))
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_smallEtaleModelEquiv_inverse_smallEtaleRingedSite
 
 /-- Postcomposition on the small étale models followed by the inverse of the equivalence with the
 model is continuous for the category and topology of the small étale ringed site of `Y`. -/
-instance isContinuous_smallEtaleModelPostcomp_comp_inverse_smallEtaleRingedSite :
-    @Functor.IsContinuous _ _ _ (smallEtaleRingedSite B S hS Y.1 Y.2).category
+theorem isContinuous_smallEtaleModelPostcomp_comp_inverse_smallEtaleRingedSite :
+    @Functor.IsContinuous _ _ _ (smallEtaleRingedSite B S hS Y.obj Y.property).category
       (smallEtaleModelPostcomp B S hS j hj ⋙ (smallEtaleModelEquiv B S hS Y).inverse)
-      (smallEtaleModelTopology B S hS X.1) (smallEtaleRingedSite B S hS Y.1 Y.2).J :=
+      (smallEtaleModelTopology B S hS X.obj) (smallEtaleRingedSite B S hS Y.obj Y.property).J :=
   isContinuous_smallEtaleModelPostcomp_comp_smallEtaleModelEquiv_inverse B S hS j hj
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_smallEtaleModelPostcomp_comp_inverse_smallEtaleRingedSite
 
 /-- The inverse of the equivalence of the small étale site with its model is continuous for the
 topology of the small étale ringed site. -/
-instance isContinuous_smallEtaleModelEquiv_inverse_smallEtaleRingedSite_topology :
-    (smallEtaleModelEquiv B S hS X).inverse.IsContinuous (smallEtaleModelTopology B S hS X.1)
-      (smallEtaleRingedSite B S hS X.1 X.2).J :=
+theorem isContinuous_smallEtaleModelEquiv_inverse_smallEtaleRingedSite_topology :
+    (smallEtaleModelEquiv B S hS X).inverse.IsContinuous (smallEtaleModelTopology B S hS X.obj)
+      (smallEtaleRingedSite B S hS X.obj X.property).J :=
   inferInstanceAs ((smallEtaleModelEquiv B S hS X).inverse.IsContinuous
-    (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1))
+    (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj))
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_smallEtaleModelEquiv_inverse_smallEtaleRingedSite_topology
 
 /-- Postcomposition on the small étale models followed by the inverse of the equivalence with the
 model is continuous for the topology of the small étale ringed site of `Y`. -/
-instance isContinuous_smallEtaleModelPostcomp_comp_inverse_smallEtaleRingedSite_topology :
+theorem isContinuous_smallEtaleModelPostcomp_comp_inverse_smallEtaleRingedSite_topology :
     (smallEtaleModelPostcomp B S hS j hj ⋙ (smallEtaleModelEquiv B S hS Y).inverse).IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (smallEtaleRingedSite B S hS Y.1 Y.2).J :=
+      (smallEtaleModelTopology B S hS X.obj) (smallEtaleRingedSite B S hS Y.obj Y.property).J :=
   isContinuous_smallEtaleModelPostcomp_comp_smallEtaleModelEquiv_inverse B S hS j hj
+
+attribute [local instance]
+  isContinuous_smallEtaleModelPostcomp_comp_inverse_smallEtaleRingedSite_topology
 
 /-- The inverse of the equivalence of the small étale site with its model, followed by
 postcomposition on the small étale sites, is continuous for the topology of the small étale ringed
 site of `Y`. -/
-instance isContinuous_smallEtaleModelEquiv_inverse_comp_smallEtalePostcomp_ringedSite :
+theorem isContinuous_smallEtaleModelEquiv_inverse_comp_smallEtalePostcomp_ringedSite :
     ((smallEtaleModelEquiv B S hS X).inverse ⋙ smallEtalePostcomp B S hS j hj).IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (smallEtaleRingedSite B S hS Y.1 Y.2).J :=
+      (smallEtaleModelTopology B S hS X.obj) (smallEtaleRingedSite B S hS Y.obj Y.property).J :=
   isContinuous_smallEtaleModelEquiv_inverse_comp_smallEtalePostcomp B S hS j hj
+
+attribute [local instance]
+  isContinuous_smallEtaleModelEquiv_inverse_comp_smallEtalePostcomp_ringedSite
 
 /-- The identification of the restricted structure sheaf of `X` with the direct image along
 postcomposition of the restricted structure sheaf of `Y`, on the small étale models: a chart and
 its postcomposite with `j` have the same underlying scheme. -/
 def smallEtaleModelPostcompSharp :
-    ringRestriction (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)
+    ringRestriction (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)
         (smallEtaleModelEquiv B S hS X).inverse (structureRingSheaf B S hS X) ⟶
       ((smallEtaleModelPostcomp B S hS j hj).sheafPushforwardContinuous RingCat.{u}
-        (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Y.1)).obj
-        (ringRestriction (smallEtaleModelTopology B S hS Y.1) (SmallEtale.topology B S hS Y.1)
+        (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Y.obj)).obj
+        (ringRestriction (smallEtaleModelTopology B S hS Y.obj) (SmallEtale.topology B S hS Y.obj)
           (smallEtaleModelEquiv B S hS Y).inverse (structureRingSheaf B S hS Y)) :=
   (Functor.sheafPushforwardContinuousNatTrans
     (smallEtaleModelInversePostcompIso B S hS j hj).inv RingCat.{u}
-    (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS Y.1)).app
+    (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)).app
     (structureRingSheaf B S hS Y)
 
 /-- **Step B.** Restricting to the small étale model after the étale pullback is restricting along
@@ -302,7 +332,7 @@ def smallEtaleModelModuleRestrictionPostcompIso :
     SheafOfModules.pushforwardCongr₂ _ (smallEtaleModelInversePostcompIso B S hS j hj).symm
       (Sheaf.hom_ext (NatTrans.ext (funext fun _ => RingCat.hom_ext (RingHom.ext fun _ => rfl)))) ≪≫
     (SheafOfModules.pushforwardComp (smallEtaleModelPostcompSharp B S hS j hj)
-      (𝟙 (ringRestriction (smallEtaleModelTopology B S hS Y.1) (SmallEtale.topology B S hS Y.1)
+      (𝟙 (ringRestriction (smallEtaleModelTopology B S hS Y.obj) (SmallEtale.topology B S hS Y.obj)
         (smallEtaleModelEquiv B S hS Y).inverse (structureRingSheaf B S hS Y)))).symm
 
 /-- The comparison `AlgebraicGeometry.Space.spacesEtaleModelComparisonPostcompIso`, read back on
@@ -310,7 +340,7 @@ the spaces-étale site of `Y` between the unit isomorphisms of the small model: 
 unit isomorphism of the small étale model of `Y` followed by the unit of the small spaces-étale
 model of `X`. -/
 theorem spacesEtaleModelComparisonPostcompIso_inv_inverse
-    (W : SmallModel.{u} (SmallEtale B S hS X.1)) :
+    (W : SmallModel.{u} (SmallEtale B S hS X.obj)) :
     (equivSmallModel.{u} (SpacesEtale B S hS Y)).unit.app
         ((comparisonFunctor B S hS Y).obj ((smallEtaleModelEquiv B S hS Y).inverse.obj
           ((smallEtaleModelPostcomp B S hS j hj).obj W))) ≫
@@ -349,21 +379,21 @@ theorem spacesEtaleModelComparisonPostcompIso_inv_inverse
 /-- Pulling back a global function along the comparison of an étale morphism of charts is pulling
 back the regular function on the chart along the underlying morphism of schemes. -/
 theorem globalFunctionsYonedaEquiv_globalFunctionsMap_comparisonFunctor_map
-    {V W : SmallEtale B S hS Y.1} (g : W ⟶ V)
+    {V W : SmallEtale B S hS Y.obj} (g : W ⟶ V)
     (σ : globalFunctions' B S hS ((SpacesEtale.toSpaces B S hS Y).obj
-      ((comparisonFunctor B S hS Y).obj V)).1) :
-    globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.1).obj W)
+      ((comparisonFunctor B S hS Y).obj V)).obj) :
+    globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.obj).obj W)
         (globalFunctionsMap B S hS
           ((SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map g)) σ) =
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map g)).appTop.hom
-        (globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.1).obj V) σ) :=
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map g)).appTop.hom
+        (globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.obj).obj V) σ) :=
   globalFunctionsMap_val_of_yoneda_map_comp B S hS
     ((SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map g)) σ
-    (idChart B S hS ((SmallEtale.toOver B S hS Y.1).obj W))
-    (idChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V))
-    ((SmallEtale.toOver B S hS Y.1).map g) (by
-      show yoneda.map ((SmallEtale.toOver B S hS Y.1).map g) ≫ 𝟙 _ =
-        𝟙 _ ≫ yoneda.map ((SmallEtale.toOver B S hS Y.1).map g)
+    (idChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj W))
+    (idChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))
+    ((SmallEtale.toOver B S hS Y.obj).map g) (by
+      change yoneda.map ((SmallEtale.toOver B S hS Y.obj).map g) ≫ 𝟙 _ =
+        𝟙 _ ≫ yoneda.map ((SmallEtale.toOver B S hS Y.obj).map g)
       rw [Category.comp_id, Category.id_comp])
 
 /-- **The structure maps of postcomposition agree** under the identification of the structure
@@ -372,7 +402,7 @@ a regular function on a chart of `X` as one on the same scheme, a chart of `Y`. 
 theorem spacesEtaleModelRestrictedPostcompSharp_comp_ringRestrictionIso :
     spacesEtaleModelRestrictedPostcompSharp B S hS j hj ≫
         ((smallEtaleModelPostcomp B S hS j hj).sheafPushforwardContinuous RingCat.{u}
-          (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Y.1)).map
+          (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Y.obj)).map
           (spacesEtaleModelRingRestrictionIso B S hS Y).hom =
       (spacesEtaleModelRingRestrictionIso B S hS X).hom ≫
         smallEtaleModelPostcompSharp B S hS j hj := by
@@ -429,7 +459,7 @@ theorem spacesEtaleModelRestrictedPostcompSharp_comp_ringRestrictionIso :
       ((SpacesEtale.toSpaces B S hS Y).map_comp f₁ f₂)).trans
       (globalFunctionsMap_comp B S hS ((SpacesEtale.toSpaces B S hS Y).map f₁)
         ((SpacesEtale.toSpaces B S hS Y).map f₂))) σ
-  show globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.1).obj
+  change globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.obj).obj
       ((smallEtaleModelEquiv B S hS Y).inverse.obj
           ((smallEtaleModelPostcomp B S hS j hj).obj W.unop)))
       (Shrink.ringEquiv ((SpacesEtale.structurePresheaf B S hS Y).obj (op
@@ -443,10 +473,10 @@ theorem spacesEtaleModelRestrictedPostcompSharp_comp_ringRestrictionIso :
             ((spacesEtaleModelComparisonPostcompIso B S hS j hj).inv.app W.unop).op).hom
             (((smallModelPostcompSharpComm B S hS j hj).app (op
                 ((spacesEtaleModelComparison B S hS X).obj W.unop))).hom s)))) =
-    ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map
+    ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map
       ((smallEtaleModelEquiv B S hS Y).unitIso.inv.app ((smallEtalePostcomp B S hS j hj).obj
           ((smallEtaleModelEquiv B S hS X).inverse.obj W.unop))))).appTop.hom
-      (globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS X.1).obj
+      (globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS X.obj).obj
           ((smallEtaleModelEquiv B S hS X).inverse.obj W.unop))
         (Shrink.ringEquiv ((SpacesEtale.structurePresheaf B S hS X).obj (op
             ((comparisonFunctor B S hS X).obj
@@ -460,7 +490,7 @@ theorem spacesEtaleModelRestrictedPostcompSharp_comp_ringRestrictionIso :
       (h2.trans (congrArg ((SpacesEtale.structurePresheaf B S hS Y).map _).hom h1))))).trans
     (congrArg (globalFunctionsYonedaEquiv B S hS _) (hL _))).trans
     ((globalFunctionsYonedaEquiv_globalFunctionsMap_comparisonFunctor_map B S hS _ _).trans ?_)
-  exact congrArg (fun t => ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map
+  exact congrArg (fun t => ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map
       ((smallEtaleModelEquiv B S hS Y).unitIso.inv.app ((smallEtalePostcomp B S hS j hj).obj
         ((smallEtaleModelEquiv B S hS X).inverse.obj W.unop))))).appTop.hom
     (globalFunctionsYonedaEquiv B S hS _ t)) h4.symm
@@ -498,7 +528,7 @@ followed by restriction of scalars along the identification of the structure she
 inverse of the Comparison Lemma. -/
 theorem spacesEtaleModelModulesEquiv_functor_eq (Z : AlgebraicSpaces B S hS) :
     (spacesEtaleModelModulesEquiv B S hS Z).functor =
-      moduleRestriction (smallEtaleModelTopology B S hS Z.1) (smallModelTopology B S hS Z)
+      moduleRestriction (smallEtaleModelTopology B S hS Z.obj) (smallModelTopology B S hS Z)
           (spacesEtaleModelComparison B S hS Z)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Z)) ⋙
         SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS Z).inv ⋙
@@ -509,12 +539,12 @@ theorem spacesEtaleModelModulesEquiv_functor_eq (Z : AlgebraicSpaces B S hS) :
 equivalences written out as composites. -/
 def spacesEtaleModelModulesEquivPostcompIsoAux :
     (SheafOfModules.pushforward.{u} (smallModelPostcompSharp B S hS j hj) ⋙ (moduleRestriction
-        (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)
+        (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)
           (spacesEtaleModelComparison B S hS X)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X)))) ⋙
         ((SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS X).inv) ⋙
             (smallEtaleModelModulesEquiv B S hS X).inverse) ≅
-      (moduleRestriction (smallEtaleModelTopology B S hS Y.1) (smallModelTopology B S hS Y)
+      (moduleRestriction (smallEtaleModelTopology B S hS Y.obj) (smallModelTopology B S hS Y)
           (spacesEtaleModelComparison B S hS Y)
           (Stacks.SheafOfModules.Tensor.ringSheaf
               (spacesEtaleModelStructureSheaf B S hS
@@ -526,7 +556,7 @@ def spacesEtaleModelModulesEquivPostcompIsoAux :
       ((SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS X).inv) ⋙
           (smallEtaleModelModulesEquiv B S hS X).inverse) ≪≫
     Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft (moduleRestriction (smallEtaleModelTopology B S hS Y.1)
+    Functor.isoWhiskerLeft (moduleRestriction (smallEtaleModelTopology B S hS Y.obj)
         (smallModelTopology B S hS Y)
           (spacesEtaleModelComparison B S hS Y)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Y)))

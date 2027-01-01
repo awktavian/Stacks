@@ -52,8 +52,8 @@ noncomputable def smallEtaleRingedToposHomEqTwoIso {X Y : AlgebraicSpaces B S hS
   subst h
   exact RingedToposHom.TwoIso.refl (smallEtaleRingedToposHom B S hS a)
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (U : SmallEtale B S hS X.1)
-  (V : SmallEtale B S hS Y.1) (g : chartSpace B S hS X U ⟶ chartSpace B S hS Y V)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (U : SmallEtale B S hS X.obj)
+  (V : SmallEtale B S hS Y.obj) (g : chartSpace B S hS X U ⟶ chartSpace B S hS Y V)
   (hg : g ≫ chartToSpace B S hS Y V = chartToSpace B S hS X U ≫ f)
 
 /-- **The commutative square of charts, on small étale ringed topoi.** The composites
@@ -78,16 +78,16 @@ the site of elements of `h_U` through the identification of Stacks 04M1. This is
 noncomputable def chartRelocalizationSection :
     (smallEtaleRingedToposHom B S hS g).toToposHom.inverseImage.obj
         ((chartLocalizationHom B S hS Y V).toToposHom.inverseImage.obj
-          (CategoryTheory.Stacks.Topos.Localized.terminalFiber (SmallEtale.topology B S hS Y.1)
+          (CategoryTheory.Stacks.Topos.Localized.terminalFiber (SmallEtale.topology B S hS Y.obj)
             (chartSheaf B S hS Y V))) ⟶
       (chartLocalizationHom B S hS X U).toToposHom.inverseImage.obj
-        (((smallEtaleRingedTopos B S hS X).localizationMorphism
+        (((smallEtaleRingedTopos B S hS X).sheafLocalizationMorphism
           (chartSheaf B S hS X U)).toToposHom.inverseImage.obj
             ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.obj
               (chartSheaf B S hS Y V))) :=
   (smallEtaleRingedToposHom B S hS g).toToposHom.inverseImage.map
       ((chartLocalizationHom B S hS Y V).toToposHom.inverseImage.map
-          (RingedTopos.tautologicalSection (smallEtaleRingedTopos B S hS Y)
+          (RingedSite.tautologicalSection (smallEtaleRingedTopos B S hS Y)
             (chartSheaf B S hS Y V)) ≫
         (chartLocalizationInverseImageIso B S hS Y V).inv.app (chartSheaf B S hS Y V)) ≫
     (chartSquareTwoIso B S hS f U V g hg).inverseImageIso.hom.app (chartSheaf B S hS Y V) ≫
@@ -102,12 +102,12 @@ noncomputable def chartRelocalizationSheafMap :
     chartSheaf B S hS X U ⟶
       (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.obj (chartSheaf B S hS Y V) :=
   (CategoryTheory.Stacks.Topos.Localized.homEquivFiberSheaf (chartSheaf B S hS X U).obj
-      (SmallEtale.topology B S hS X.1) (chartSheaf B S hS X U).property
+      (SmallEtale.topology B S hS X.obj) (chartSheaf B S hS X U).property
       (Over.mk (𝟙 (chartSheaf B S hS X U)))
       ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.obj
         (chartSheaf B S hS Y V))).symm
     ((chartLocalizationHom_fullyFaithful B S hS X U).preimage
-      ((((RingedTopos.isTerminalTautologicalSource (smallEtaleRingedTopos B S hS Y)
+      ((((RingedSite.isTerminalTautologicalSource (smallEtaleRingedTopos B S hS Y)
           (chartSheaf B S hS Y V)).isTerminalObj
           ((RingedToposHom.comp (chartLocalizationHom B S hS Y V)
             (smallEtaleRingedToposHom B S hS g)).toToposHom.inverseImage)).from _) ≫
@@ -117,22 +117,22 @@ noncomputable def chartRelocalizationSheafMap :
 section `τ ≫ j_U⁻¹(s)` of `j_U⁻¹ f_small⁻¹ h_V` is the section that `g` determines. -/
 theorem chartRelocalizationSheafMap_spec :
     (chartLocalizationHom B S hS X U).toToposHom.inverseImage.map
-        (RingedTopos.tautologicalSection (smallEtaleRingedTopos B S hS X) (chartSheaf B S hS X U) ≫
-          ((smallEtaleRingedTopos B S hS X).localizationMorphism
+        (RingedSite.tautologicalSection (smallEtaleRingedTopos B S hS X) (chartSheaf B S hS X U) ≫
+          ((smallEtaleRingedTopos B S hS X).sheafLocalizationMorphism
             (chartSheaf B S hS X U)).toToposHom.inverseImage.map
               (chartRelocalizationSheafMap B S hS f U V g hg)) =
-      (((RingedTopos.isTerminalTautologicalSource (smallEtaleRingedTopos B S hS Y)
+      (((RingedSite.isTerminalTautologicalSource (smallEtaleRingedTopos B S hS Y)
           (chartSheaf B S hS Y V)).isTerminalObj
           ((RingedToposHom.comp (chartLocalizationHom B S hS Y V)
             (smallEtaleRingedToposHom B S hS g)).toToposHom.inverseImage)).from _) ≫
         chartRelocalizationSection B S hS f U V g hg := by
   have h := (CategoryTheory.Stacks.Topos.Localized.homEquivFiberSheaf (chartSheaf B S hS X U).obj
-      (SmallEtale.topology B S hS X.1) (chartSheaf B S hS X U).property
+      (SmallEtale.topology B S hS X.obj) (chartSheaf B S hS X U).property
       (Over.mk (𝟙 (chartSheaf B S hS X U)))
       ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.obj
         (chartSheaf B S hS Y V))).apply_symm_apply
     ((chartLocalizationHom_fullyFaithful B S hS X U).preimage
-      ((((RingedTopos.isTerminalTautologicalSource (smallEtaleRingedTopos B S hS Y)
+      ((((RingedSite.isTerminalTautologicalSource (smallEtaleRingedTopos B S hS Y)
           (chartSheaf B S hS Y V)).isTerminalObj
           ((RingedToposHom.comp (chartLocalizationHom B S hS Y V)
             (smallEtaleRingedToposHom B S hS g)).toToposHom.inverseImage)).from _) ≫
@@ -145,9 +145,9 @@ local notation "𝒰" => smallEtaleRingedTopos B S hS (chartSpace B S hS X U)
 local notation "𝒱" => smallEtaleRingedTopos B S hS (chartSpace B S hS Y V)
 local notation "𝒳" => smallEtaleRingedTopos B S hS X
 local notation "𝒴" => smallEtaleRingedTopos B S hS Y
-local notation "𝒳ᵤ" => RingedTopos.localizedRingedTopos (smallEtaleRingedTopos B S hS X)
+local notation "𝒳ᵤ" => RingedSite.localizedRingedTopos (smallEtaleRingedTopos B S hS X)
   (chartSheaf B S hS X U)
-local notation "𝒴ᵥ" => RingedTopos.localizedRingedTopos (smallEtaleRingedTopos B S hS Y)
+local notation "𝒴ᵥ" => RingedSite.localizedRingedTopos (smallEtaleRingedTopos B S hS Y)
   (chartSheaf B S hS Y V)
 
 /-- The morphism of ringed topoi `(f_{small,s}, f_s♯) ∘ ι_U` from the small étale ringed topos of
@@ -172,23 +172,23 @@ commutative square of charts. -/
 noncomputable def chartRelocalizationLocalizationTwoIso :
     RingedToposHom.TwoIso (A := 𝒰) (B := 𝒴)
       (RingedToposHom.comp (X := 𝒰) (Y := 𝒴ᵥ) (Z := 𝒴)
-        (RingedTopos.localizationMorphism 𝒴 (chartSheaf B S hS Y V))
+        (RingedSite.sheafLocalizationMorphism 𝒴 (chartSheaf B S hS Y V))
         (chartRelocalizedHom B S hS f U V g hg))
       (RingedToposHom.comp (X := 𝒰) (Y := 𝒴ᵥ) (Z := 𝒴)
-        (RingedTopos.localizationMorphism 𝒴 (chartSheaf B S hS Y V))
+        (RingedSite.sheafLocalizationMorphism 𝒴 (chartSheaf B S hS Y V))
         (chartMorphismHom B S hS U V g)) :=
   (RingedToposHom.TwoIso.associator (A := 𝒰) (B := 𝒳ᵤ) (C := 𝒴ᵥ) (D := 𝒴)
     (chartLocalizationHom B S hS X U)
     ((smallEtaleRingedToposHom B S hS f).relocalized
       (chartRelocalizationSheafMap B S hS f U V g hg))
-    (RingedTopos.localizationMorphism 𝒴 (chartSheaf B S hS Y V))).trans <|
+    (RingedSite.sheafLocalizationMorphism 𝒴 (chartSheaf B S hS Y V))).trans <|
   (RingedToposHom.TwoIso.whiskerLeft (A := 𝒰) (B := 𝒳ᵤ) (C := 𝒴)
     (chartLocalizationHom B S hS X U)
     ((smallEtaleRingedToposHom B S hS f).relocalizedRingedSquare
       (chartRelocalizationSheafMap B S hS f U V g hg))).trans <|
   (RingedToposHom.TwoIso.associator (A := 𝒰) (B := 𝒳ᵤ) (C := 𝒳) (D := 𝒴)
     (chartLocalizationHom B S hS X U)
-    (RingedTopos.localizationMorphism 𝒳 (chartSheaf B S hS X U))
+    (RingedSite.sheafLocalizationMorphism 𝒳 (chartSheaf B S hS X U))
     (smallEtaleRingedToposHom B S hS f)).symm.trans <|
   (RingedToposHom.TwoIso.whiskerRight (A := 𝒰) (B := 𝒳) (C := 𝒴)
     (chartLocalizationTwoIso B S hS X U) (smallEtaleRingedToposHom B S hS f)).trans <|
@@ -198,7 +198,7 @@ noncomputable def chartRelocalizationLocalizationTwoIso :
     (chartLocalizationTwoIso B S hS Y V).symm).trans <|
   (RingedToposHom.TwoIso.associator (A := 𝒰) (B := 𝒱) (C := 𝒴ᵥ) (D := 𝒴)
     (smallEtaleRingedToposHom B S hS g) (chartLocalizationHom B S hS Y V)
-    (RingedTopos.localizationMorphism 𝒴 (chartSheaf B S hS Y V))).symm
+    (RingedSite.sheafLocalizationMorphism 𝒴 (chartSheaf B S hS Y V))).symm
 
 attribute [local implicit_reducible] AlgebraicGeometry.RingedToposHom.comp MorphismOfTopoi.comp
 
@@ -213,7 +213,7 @@ theorem chartRelocalizationLocalizationTwoIso_inverseImageIso_hom_app :
           ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.obj
             (chartSheaf B S hS Y V)) ≫
         (chartLocalizationHom B S hS X U).toToposHom.inverseImage.map
-          ((RingedTopos.relocalizationMorphismOfTopoi 𝒳
+          ((RingedSite.relocalizationMorphismOfTopoi 𝒳
             (chartRelocalizationSheafMap B S hS f U V g hg)).inverseImage.map
             (((smallEtaleRingedToposHom B S hS f).inverseImageCompLocalizationIso
               (chartSheaf B S hS Y V)).hom.app (chartSheaf B S hS Y V))) := by
@@ -221,7 +221,7 @@ theorem chartRelocalizationLocalizationTwoIso_inverseImageIso_hom_app :
     RingedToposHom.TwoIso.inverseImageIso_symm, RingedToposHom.TwoIso.inverseImageIso_associator,
     RingedToposHom.TwoIso.inverseImageIso_whiskerLeft,
     RingedToposHom.TwoIso.inverseImageIso_whiskerRight, chartLocalizationTwoIso,
-    RingedTopos.compLocalizationMorphismTwoIsoOfInverseImageIso_inverseImageIso,
+    RingedSite.compSheafLocalizationMorphismTwoIsoOfInverseImageIso_inverseImageIso,
     RingedToposHom.relocalizedRingedSquare, RingedToposHom.TwoIso.inverseImageIso_ofInverseImageIso]
   simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.isoWhiskerRight_hom,
     Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
@@ -236,7 +236,7 @@ commutative square of charts, is the section
 `AlgebraicGeometry.Space.chartRelocalizationSection`. -/
 theorem chartMorphismHom_map_tautologicalSection_comp :
     (chartMorphismHom B S hS U V g).toToposHom.inverseImage.map
-        (RingedTopos.tautologicalSection 𝒴 (chartSheaf B S hS Y V)) ≫
+        (RingedSite.tautologicalSection 𝒴 (chartSheaf B S hS Y V)) ≫
       (smallEtaleRingedToposHom B S hS g).toToposHom.inverseImage.map
           ((chartLocalizationInverseImageIso B S hS Y V).inv.app (chartSheaf B S hS Y V)) ≫
         (chartSquareTwoIso B S hS f U V g hg).inverseImageIso.hom.app (chartSheaf B S hS Y V) ≫
@@ -261,10 +261,10 @@ the choice of `s` enters: Stacks 04IF's localized morphism and Stacks 04J4's rel
 the tautological section of `h_V` back to `τ_U ≫ j_U⁻¹(s)`, and `s` was defined so that this is
 the section that `g` determines. -/
 theorem chartRelocalization_carriesTautologicalSection :
-    RingedTopos.CarriesTautologicalSection (chartRelocalizedHom B S hS f U V g hg)
+    RingedSite.CarriesTautologicalSection (chartRelocalizedHom B S hS f U V g hg)
       (chartMorphismHom B S hS U V g)
       (chartRelocalizationLocalizationTwoIso B S hS f U V g hg) := by
-  unfold RingedTopos.CarriesTautologicalSection
+  unfold RingedSite.CarriesTautologicalSection
   rw [chartRelocalizationLocalizationTwoIso_inverseImageIso_hom_app]
   have spec := chartRelocalizationSheafMap_spec B S hS f U V g hg
   have hR := congrArg (chartLocalizationHom B S hS X U).toToposHom.inverseImage.map
@@ -276,7 +276,7 @@ theorem chartRelocalization_carriesTautologicalSection :
         (chartMorphismHom_map_tautologicalSection_comp B S hS f U V g hg).symm))))))
   refine Eq.trans ?_ (congrArg (_ ≫ ·) hR).symm
   exact terminal_reassoc
-    ((RingedTopos.isTerminalTautologicalSource 𝒴 (chartSheaf B S hS Y V)).isTerminalObj
+    ((RingedSite.isTerminalTautologicalSource 𝒴 (chartSheaf B S hS Y V)).isTerminalObj
     (chartMorphismHom B S hS U V g).toToposHom.inverseImage) _ _ _ _ _ _ _ _
 
 /-- **Stacks 04M5.** Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S`, let `U ⟶ X` and
@@ -294,7 +294,8 @@ morphism of small étale ringed topoi `(g_small, g♯)` is 2-isomorphic to the m
 noncomputable def chartRelocalizedTwoIso :
     RingedToposHom.TwoIso (A := 𝒰) (B := 𝒴ᵥ) (chartRelocalizedHom B S hS f U V g hg)
       (chartMorphismHom B S hS U V g) :=
-  RingedTopos.localizationTwoIso (chartRelocalization_carriesTautologicalSection B S hS f U V g hg)
+  RingedSite.sheafLocalizationTwoIso
+    (chartRelocalization_carriesTautologicalSection B S hS f U V g hg)
 
 end AlgebraicGeometry.Space
 

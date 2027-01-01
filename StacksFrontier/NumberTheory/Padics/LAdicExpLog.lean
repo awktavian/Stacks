@@ -347,7 +347,7 @@ theorem factorial_cast_ne_zero (n : ℕ) : ((n.factorial : ℕ) : ℚ_[ℓ]) ≠
 
 /-- `‖1 / n!‖ = ℓ ^ v_ℓ(n!)` in `ℚ_ℓ`. -/
 theorem norm_inv_factorial (n : ℕ) :
-    ‖((n.factorial : ℕ) : ℚ_[ℓ])⁻¹‖ = (ℓ : ℝ) ^ padicValNat ℓ n.factorial := by
+    ‖((n.factorial : ℕ) : ℚ_[ℓ])⁻¹‖ = (ℓ : ℝ) ^ multiplicity ℓ n.factorial := by
   rw [norm_inv, Padic.norm_eq_zpow_neg_valuation (factorial_cast_ne_zero n),
     Padic.valuation_natCast, zpow_neg, inv_inv, zpow_natCast]
 
@@ -356,14 +356,14 @@ theorem norm_inv_factorial_le_pow_pred {n : ℕ} (hn : n ≠ 0) :
     ‖((n.factorial : ℕ) : ℚ_[ℓ])⁻¹‖ ≤ (ℓ : ℝ) ^ (n - 1) := by
   have hℓ : (1 : ℝ) ≤ ℓ := by exact_mod_cast (Fact.out : ℓ.Prime).one_lt.le
   rw [norm_inv_factorial]
-  exact pow_le_pow_right₀ hℓ (Nat.le_sub_one_of_lt (padicValNat_factorial_lt_of_ne_zero ℓ hn))
+  exact pow_le_pow_right₀ hℓ (Nat.le_sub_one_of_lt (multiplicity_factorial_lt_of_ne_zero ℓ hn))
 
 /-- `‖1 / n!‖ ≤ ℓ ^ n` in `ℚ_ℓ`. -/
 theorem norm_inv_factorial_le (n : ℕ) :
     ‖((n.factorial : ℕ) : ℚ_[ℓ])⁻¹‖ ≤ (ℓ : ℝ) ^ n := by
   have hℓ : (1 : ℝ) ≤ ℓ := by exact_mod_cast (Fact.out : ℓ.Prime).one_lt.le
   rw [norm_inv_factorial]
-  exact pow_le_pow_right₀ hℓ (padicValNat_factorial_le ℓ n)
+  exact pow_le_pow_right₀ hℓ (multiplicity_factorial_le ℓ n)
 
 omit [IsUltrametricDist 𝔸] [CompleteSpace 𝔸] in
 /-- The exponential series of a normed `ℚ_ℓ`-algebra has radius of convergence at least
@@ -393,9 +393,9 @@ theorem mem_eball_expSeries {x : 𝔸} (hx : ‖x‖ < (ℓ : ℝ)⁻¹) :
     x ∈ Metric.eball (0 : 𝔸) (expSeries ℚ_[ℓ] 𝔸).radius := by
   refine lt_of_lt_of_le ?_ le_radius_expSeries
   have h : ‖x‖₊ < (ℓ : NNReal)⁻¹ := by
-    rw [← NNReal.coe_lt_coe, coe_nnnorm, NNReal.coe_inv, NNReal.coe_natCast]
+    rw [← NNReal.coe_lt_coe, coe_nnNorm, NNReal.coe_inv, NNReal.coe_natCast]
     exact hx
-  rw [edist_zero_right, enorm_eq_nnnorm]
+  rw [edist_zero_right, eNorm_eq_nnNorm]
   exact ENNReal.coe_lt_coe.mpr h
 
 omit [IsUltrametricDist 𝔸] [CompleteSpace 𝔸] in

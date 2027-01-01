@@ -184,9 +184,9 @@ theorem isPerfect_single_of_isCoherent_of_isRegular {X : Scheme.{u}} (hX : IsReg
   have : F.IsFiniteType := hqft.2
   refine RingedSpace.isPerfect_of_strictlyPerfect_local_models X.toRingedSpace _
     ⟨(CochainComplex.singleFunctor (OXMod.{u, u} X.toRingedSpace) 0).obj F, ⟨Iso.refl _⟩,
-      (X : Type u), (fun x => ((hX x).choose.1 : X.Opens)), ?_, ?_⟩
+      (X : Type u), (fun x => ((hX x).choose.val : X.Opens)), ?_, ?_⟩
   · exact top_unique fun y _ => Opens.mem_iSup.mpr ⟨y, (hX y).choose_spec.1⟩
-  · exact fun x => exists_isStrictlyPerfect_restrictComplex_single F _ (hX x).choose.2
+  · exact fun x => exists_isStrictlyPerfect_restrictComplex_single F _ (hX x).choose.property
       (hX x).choose_spec.2
 
 end AlgebraicGeometry

@@ -71,12 +71,12 @@ theorem isLocallySurjective_toPlus
     Presheaf.IsLocallySurjective J (J.toPlus P) where
   imageSieve_mem x := by
     obtain ⟨R, x, rfl⟩ := exists_rep x
-    refine J.superset_covering (fun Y f hf ↦ ⟨x.1 ⟨Y, f, hf⟩, ?_⟩) R.2
+    refine J.superset_covering (fun Y f hf ↦ ⟨x.val ⟨Y, f, hf⟩, ?_⟩) R.property
     rw [toPlus_eq_mk, res_mk_eq_mk_pullback, eq_mk_iff_exists]
     refine ⟨R.pullback f, homOfLE le_top, 𝟙 _, ?_⟩
     ext ⟨Z, g, hg⟩
     simpa using!
-      x.2 { fst.hf := hf, snd.hf := R.1.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
+      x.property { fst.hf := hf, snd.hf := R.val.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
 
 end Plus
 

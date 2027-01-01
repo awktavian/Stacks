@@ -49,11 +49,6 @@ namespace Stacks.Cohomology
 
 section AnySite
 
--- As in `Stacks.Cohomology.ObjectSections`: with module-universe-polymorphic `Abelian`
--- instances on sheaves of modules in the import closure, instance search for the abelian
--- structure at module universe `u` commits to one of those and fails on the universe constraint.
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {C : Type u'} [Category.{u} C] (J : GrothendieckTopology C)
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (R : Sheaf J RingCat.{u})
@@ -137,7 +132,7 @@ lemma subsingleton_ext_unit (M : SheafOfModules.{u} R) (n : ℕ)
   have htf : ∀ U, Module.IsTorsionFree ℤ
       (((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj).obj.obj U) :=
     ModuleSheafCohomology.isTorsionFree_sheafify J _ (fun V => by
-      change Module.IsTorsionFree ℤ (FreeAbelianGroup PUnit)
+      change Module.IsTorsionFree ℤ (FreeAddCommGroup PUnit)
       exact Module.Flat.isTorsionFree)
   let c := (ModuleSheafCohomology.extComparisonIso (SheafOfModules.toSheaf R)
     ((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj) (SheafOfModules.unit R)

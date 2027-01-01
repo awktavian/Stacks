@@ -133,25 +133,25 @@ isomorphic, compatibly with the inclusions and with the structure morphisms to `
 Each universal property lifts the other thickening's ambient across it, and the two lifts are
 mutually inverse by the uniqueness of lifts along the identity. -/
 theorem IsUniversalFirstOrderThickening.exists_ambientIso
-    {X Y' Z' : AlgebraicSpaces B S hS} {Y : Subfunctor Y'.1} {Z : Subfunctor Z'.1}
+    {X Y' Z' : AlgebraicSpaces B S hS} {Y : Subfunctor Y'.obj} {Z : Subfunctor Z'.obj}
     {p : Y' ⟶ X} {q : Z' ⟶ X}
     (hY : IsUniversalFirstOrderThickening B S hS Y p)
     (hZ : IsUniversalFirstOrderThickening B S hS Z q)
     (e : Z.toFunctor ≅ Y.toFunctor) (he : Z.ι ≫ q.hom = e.hom ≫ Y.ι ≫ p.hom) :
-    ∃ e' : Z'.1 ≅ Y'.1, Z.ι ≫ e'.hom = e.hom ≫ Y.ι ∧ e'.hom ≫ p.hom = q.hom := by
+    ∃ e' : Z'.obj ≅ Y'.obj, Z.ι ≫ e'.hom = e.hom ≫ Y.ι ∧ e'.hom ≫ p.hom = q.hom := by
   obtain ⟨f, hf, _⟩ := hY.existsUnique_lift Z hZ.firstOrder e.hom q.hom he
   have he' : Y.ι ≫ p.hom = e.inv ≫ Z.ι ≫ q.hom := by
     rw [he]
     simp
   obtain ⟨g, hg, _⟩ := hZ.existsUnique_lift Y hY.firstOrder e.inv p.hom he'
-  have hfg : f ≫ g = 𝟙 Z'.1 := by
+  have hfg : f ≫ g = 𝟙 Z'.obj := by
     apply (hZ.existsUnique_lift Z hZ.firstOrder (𝟙 _) q.hom (by simp)).unique
     · constructor
       · simp only [← Category.assoc, hf.1]
         simp only [Category.assoc, hg.1, Iso.hom_inv_id_assoc, Category.id_comp]
       · simp only [Category.assoc, hg.2, hf.2]
     · simp
-  have hgf : g ≫ f = 𝟙 Y'.1 := by
+  have hgf : g ≫ f = 𝟙 Y'.obj := by
     apply (hY.existsUnique_lift Y hY.firstOrder (𝟙 _) p.hom (by simp)).unique
     · constructor
       · simp only [← Category.assoc, hg.1]

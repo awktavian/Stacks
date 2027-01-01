@@ -89,8 +89,8 @@ theorem spaceIso_baseChange_hom (T : Space.SchemesOver Y') :
 along `X'_T ≅ X_T` of a module on `X_T` is its reading. -/
 def readingBaseChangeIso (T : Space.SchemesOver Y')
     (M : Space.Modules.{u, u} B integerBase B.contains_integerBase
-      (D.space ((CostructuredArrow.map p).obj T)).1
-      (D.space ((CostructuredArrow.map p).obj T)).2) :
+      (D.space ((CostructuredArrow.map p).obj T)).obj
+      (D.space ((CostructuredArrow.map p).obj T)).property) :
     (reading (E.baseChange p) T).obj ((Space.modulePullback B integerBase B.contains_integerBase
         (D.canonicalBaseChangeFiberIso p T).hom).obj M) ≅
       (reading E ((CostructuredArrow.map p).obj T)).obj M :=

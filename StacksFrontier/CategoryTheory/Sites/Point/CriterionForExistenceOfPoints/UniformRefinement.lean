@@ -293,9 +293,9 @@ private lemma exists_common_refinement {T : Set (Σ c : CovData J p, Fin c.n)}
       (fun t => nodeHom (g₂ t) fun _ hi => notMem_empty_elim hi)
   exact
     ⟨zz.j, zz.S.filter fun i => (⟨i.c, i.k⟩ : Σ c : CovData J p, Fin c.n) ∈ T, fun t =>
-      (vv t).down.1, ff₁.down.1, ff₂.down.1, fun _ hi => (Finset.mem_filter.1 hi).2,
+      (vv t).down.val, ff₁.down.val, ff₂.down.val, fun _ hi => (Finset.mem_filter.1 hi).2,
       fun i hi i' hi' h => zz.inj i (Finset.mem_filter.1 hi).1 i' (Finset.mem_filter.1 hi').1 h,
-      fun t i hi => Finset.mem_filter.2 ⟨(vv t).down.2 i hi, hmem t i hi⟩, fun t =>
+      fun t i hi => Finset.mem_filter.2 ⟨(vv t).down.property i hi, hmem t i hi⟩, fun t =>
       (nodeComp_down (vv t) _).symm.trans (nodeHom_down_congr (h₁ t)), fun t =>
       (nodeComp_down (vv t) _).symm.trans (nodeHom_down_congr (h₂ t))⟩
 
@@ -628,7 +628,7 @@ private lemma key {C : Type u} [Category.{v} C] [Small.{w'} C] [LocallySmall.{w'
       refIncl J p κ, refIncl_full, refIncl_faithful, refIso hpb κ, ?_, ?_⟩
   · intro x m
     rw [refSystem_map_comp_refIso_hom_app]
-    exact hκ x m.down.1
+    exact hκ x m.down.val
   · intro c
     refine
       ⟨κ c, singletonNode κ c, toRefIncl (singletonNode κ c),

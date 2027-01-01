@@ -99,12 +99,12 @@ theorem hasAffineFinitePointsInFibres_of_iSup_eq_top {ι : Type*} (f : X ⟶ S) 
   have hs : s ∈ (⨆ i, V i) := by rw [hV]; trivial
   obtain ⟨i, hsi⟩ := Opens.mem_iSup.mp hs
   have hEV : ∀ x ∈ E, x ∈ f ⁻¹ᵁ V i := fun x hx => by
-    show f.base x ∈ V i
+    change f.base x ∈ V i
     rw [hEs x hx]
     exact hsi
   obtain ⟨U, hU, hEU⟩ := h i ⟨s, hsi⟩ (Subtype.val ⁻¹' E)
     (hE.preimage Subtype.val_injective.injOn)
-    (fun y hy => Subtype.ext ((morphismRestrict_base_coe f (V i) y).trans (hEs y.1 hy)))
+    (fun y hy => Subtype.ext ((morphismRestrict_base_coe f (V i) y).trans (hEs y.val hy)))
   refine ⟨(f ⁻¹ᵁ V i).ι ''ᵁ U, hU.image_of_isOpenImmersion _, fun x hx => ?_⟩
   exact (Scheme.Opens.mem_ι_image_iff _).mpr (hEU (show (⟨x, hEV x hx⟩ : _) ∈ _ from hx))
 
@@ -193,7 +193,7 @@ condition. -/
 @[stacks 0B9B
   "case (6), an f-ample invertible sheaf, at `Stacks.RelativeAmple.IsRelativelyAmple`"]
 theorem hasAffineFinitePointsInFibres_of_modulesIsRelativelyAmple {f : X ⟶ S} (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Stacks.RelativeAmple.IsRelativelyAmple f L) :
     HasAffineFinitePointsInFibres f :=
   hasAffineFinitePointsInFibres_of_isRelativelyAmple L hL

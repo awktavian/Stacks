@@ -72,8 +72,6 @@ and `S/X` are filtered and cofiltered. The categories `X/S` and `S/X` are presen
 @[expose] public section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-set_option backward.defeqAttrib.useBackward true
 
 open CategoryTheory CategoryTheory.Limits
 

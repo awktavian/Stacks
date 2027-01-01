@@ -70,7 +70,7 @@ namespace Stacks.ProjectiveSpace.PicardChart
 Tag 0BDA, part (1), at the open `⊤`, transported along `AlgebraicGeometry.Scheme.topIso`. -/
 theorem subsingleton_picardGroup_spectrum (A : Type u) [CommRing A] [IsDomain A]
     [UniqueFactorizationMonoid A] :
-    Subsingleton (PicardGroup (Spec (.of A)).presheaf (Spec (.of A)).ringCatSheaf.2) :=
+    Subsingleton (PicardGroup (Spec (.of A)).presheaf (Spec (.of A)).ringCatSheaf.property) :=
   Stacks.PicardGroup.subsingleton_of_iso (Scheme.topIso _)
     (Stacks.PicardUFD.subsingleton_picardGroup_open_spectrum A ⊤)
 
@@ -95,7 +95,7 @@ factorization domain, so this is Tag 0BDA. It is the opening step of Tag 0BXJ. -
 theorem subsingleton_picardGroup_basicOpen_X [IsDomain R] [UniqueFactorizationMonoid R] :
     Subsingleton (PicardGroup
       (Proj.basicOpen (homogeneousSubmodule σ R) (X i)).toScheme.presheaf
-      (Proj.basicOpen (homogeneousSubmodule σ R) (X i)).toScheme.ringCatSheaf.2) :=
+      (Proj.basicOpen (homogeneousSubmodule σ R) (X i)).toScheme.ringCatSheaf.property) :=
   Stacks.PicardGroup.subsingleton_of_iso
     (Proj.basicOpenIsoSpec (homogeneousSubmodule σ R) (X i)
       (Stacks.SymmetricAway.X_mem_homogeneousSubmodule_one i) Nat.one_pos).symm

@@ -49,14 +49,14 @@ open CategoryTheory CategoryTheory.Limits
 
 section GenericKernel
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe v u w v' u' w'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedTopos.{v, u, w}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -114,7 +114,7 @@ open Deformation Deformation.ToposThickening AlgebraicGeometry
 
 universe v₁ u₁ w₁ v₂ u₂ w₂
 
-variable {X : RingedTopos.{v₁, u₁, w₁}} {D : RingedTopos.{v₂, u₂, w₂}}
+variable {X : RingedSite.{u₁, v₁, w₁}} {D : RingedSite.{u₂, v₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w₁})] [D.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
   [D.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
@@ -210,9 +210,9 @@ open _root_.Deformation.ToposThickening.RingedToposExtensionProblem
 open Stacks.Sheaves.ToposPushforward
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  {hZ : IsFirstOrderThickening B S hS Y' Z.1} {X : AlgebraicSpaces B S hS}
-  {f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)}
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  {hZ : IsFirstOrderThickening B S hS Y' Z.val} {X : AlgebraicSpaces B S hS}
+  {f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)}
   {P : (problem f hZ).CompatibleFirstOrderThickening}
   (r : SquareZeroExtension.Realization B S hS (solutionSquareZeroExtension P))
 

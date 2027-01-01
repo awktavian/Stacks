@@ -659,7 +659,7 @@ theorem isAffineHom_pairsTail_map {j j' : {j : I // Δ.index ≤ j}ᵒᵖ} (a : 
     Space.IsAffineHom B S hS (Δ.pairsTail.map a) :=
   isAffineHom_pullback_map_of_isClosedImmersion B S hS _ _ _ _
     (Δ.objectsToBaseTail.naturality a) (D.transition_affine _)
-    (isClosedImmersion_lift_imageSystem_map Δ.objects (Δ.le_objects.trans j'.unop.2)
+    (isClosedImmersion_lift_imageSystem_map Δ.objects (Δ.le_objects.trans j'.unop.property)
       (leOfHom a.unop))
 
 /-- The limit `U ×_Y U` of `(U_i ×_{Y_i} U_i)_{i ≥ k}` is an algebraic space. -/
@@ -862,7 +862,7 @@ theorem eventually_isProper_relationTail
     isProper_of_isPullback B S hS (hXalg k hk)
       (hXalg j hj) (hWalg _) (hWalg _) sqk hfj
   -- `R_k` is a closed subspace of that base change
-  let a : op k ⟶ op Δ.tailInitial := (homOfLE (show Δ.tailInitial ≤ k from k.2)).op
+  let a : op k ⟶ op Δ.tailInitial := (homOfLE (show Δ.tailInitial ≤ k from k.property)).op
   let bU := Δ.objectsToBaseTail.app (op k)
   let bU₀ := Δ.objectsToBaseTail.app (op Δ.tailInitial)
   let c₀ := Δ.relationTail.app (op Δ.tailInitial)
@@ -873,8 +873,8 @@ theorem eventually_isProper_relationTail
     pullback.lift (Δ.relationTail.app (op k)) (Δ.arrowsTail.map a)
       (Δ.relationTail.naturality a).symm
   have hlam : lam ≫ pullback.fst _ _ = Δ.relationTail.app (op k) := pullback.lift_fst _ _ _
-  have hκU := isClosedImmersion_lift_imageSystem_map Δ.objects Δ.le_objects k.2
-  have hκR := isClosedImmersion_lift_imageSystem_map Δ.arrows Δ.le_arrows k.2
+  have hκU := isClosedImmersion_lift_imageSystem_map Δ.objects Δ.le_objects k.property
+  have hκR := isClosedImmersion_lift_imageSystem_map Δ.arrows Δ.le_arrows k.property
   have hν := mono_lift_pullback_map bU bU₀ (Δ.objectsTail.map a) (Δ.baseTail.map a)
     (Δ.objectsToBaseTail.naturality a) (mono_of_isClosedImmersion B S hS _ hκU)
   have hμ := mono_lift_pullback_fst bU bU₀ (Δ.objectsTail.map a) (Δ.baseTail.map a)
@@ -882,7 +882,7 @@ theorem eventually_isProper_relationTail
   have hlamc : Space.IsClosedImmersion B S hS lam := by
     refine @isClosedImmersion_of_comp_mono B S hS _ _ _ lam _ hμ ?_
     convert hκR using 1
-    all_goals first | rfl | skip
+    all_goals try rfl
     apply heq_of_eq
     apply pullback.hom_ext
     · erw [Category.assoc, pullback.lift_fst, pullback.lift_fst, ← Category.assoc, hlam]
@@ -913,7 +913,7 @@ theorem eventually_isProper_relationMap_stageGroupoid
     ∃ (i₃ : I) (hi₃ : Δ.index ≤ i₃), ∀ (i : I) (h : i₃ ≤ i),
       Space.IsProper B S hS (relationMap (Δ.stageGroupoid i (hi₃.trans h))) := by
   obtain ⟨j, hj⟩ := eventually_isProper_relationTail (Δ := Δ) hUqs hRqs hst hconv
-  exact ⟨j.1, j.2, fun i h => hj ⟨i, j.2.trans h⟩ h⟩
+  exact ⟨j.val, j.property, fun i h => hj ⟨i, j.property.trans h⟩ h⟩
 
 end LimitDescent
 

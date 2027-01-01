@@ -115,10 +115,10 @@ and a smooth morphism is versal at every finite type point. -/
 theorem exists_isVersalAt_of_not_mem (x : (contractionFunctor c).Elementsᵒᵖ)
     (hU : LocallyOfFiniteType
       ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x).hom)
-    (v₀ : (BigFppfOver.toScheme B S hS).obj x.unop.1.unop.obj)
+    (v₀ : (BigFppfOver.toScheme B S hS).obj x.unop.obj.unop.obj)
     (hv₀ : IsFiniteTypePoint v₀)
-    (hZ : (Space.pointsEquivScheme B S hS x.unop.1.unop.obj).symm v₀ ∉
-      (x.unop.2 : Triple c x.unop.1.unop.obj).Z)
+    (hZ : (Space.pointsEquivScheme B S hS x.unop.obj.unop.obj).symm v₀ ∉
+      (x.unop.val : Triple c x.unop.obj.unop.obj).Z)
     (hver : Deformation.Artin.IsVersalAt
       ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x)
       (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)) v₀ x rfl) :
@@ -127,7 +127,7 @@ theorem exists_isVersalAt_of_not_mem (x : (contractionFunctor c).Elementsᵒᵖ)
         Deformation.Artin.IsVersalAt
           ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x)
           (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)) v x rfl := by
-  let t : Triple c x.unop.1.unop.obj := x.unop.2
+  let t : Triple c x.unop.obj.unop.obj := x.unop.val
   let D := c.versalSituationX'
   let U := (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x
   let U' := ((D.𝒳.val.val.p ⋙ Over.post B.inclusion).obj t.openObject)
@@ -141,7 +141,7 @@ theorem exists_isVersalAt_of_not_mem (x : (contractionFunctor c).Elementsᵒᵖ)
     rw [← hjU]; exact @locallyOfFiniteType_comp _ _ _ j U.hom hj' hU
   have : LocallyOfFiniteType ((D.𝒳.val.val.p ⋙ Over.post D.B.inclusion).obj t.openObject).hom :=
     hU'
-  have hjrange : Set.range j = (t.openPart : Set x.unop.1.unop.obj.left.obj) :=
+  have hjrange : Set.range j = (t.openPart : Set x.unop.obj.unop.obj.left.obj) :=
     Scheme.Opens.range_ι t.openPart
   obtain ⟨v₀', hv₀'⟩ : v₀ ∈ Set.range j := by
     rw [hjrange]; exact t.mem_openPart_of_not_mem c v₀ hZ
@@ -155,7 +155,7 @@ theorem exists_isVersalAt_of_not_mem (x : (contractionFunctor c).Elementsᵒᵖ)
     (isVersalAt_openObject_iff c x v₀').2 (hv₀' ▸ hver)
   obtain ⟨W, hW, hsm⟩ := Stack.exists_isRelativelySmooth_restrict_of_isVersalAt D t.openObject v₀'
     (Deformation.Artin.isFiniteTypePoint_of_isOpenImmersion j v₀' (hv₀' ▸ hv₀)) hver'
-  refine ⟨⟨j '' (show Set U'.left from W.1), j.isOpenEmbedding.isOpenMap _ W.2⟩,
+  refine ⟨⟨j '' (show Set U'.left from W.carrier), j.isOpenEmbedding.isOpenMap _ W.is_open'⟩,
     ⟨v₀', hW, hv₀'⟩, ?_⟩
   rintro _ ⟨v', hv'W, rfl⟩ hft
   exact (isVersalAt_openObject_iff c x v').1

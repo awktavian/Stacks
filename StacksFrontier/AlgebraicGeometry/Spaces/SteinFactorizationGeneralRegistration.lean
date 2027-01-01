@@ -79,16 +79,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 descend, when `f_*𝒪_X = 𝒪_Y` and `t : h_W ⟶ Y` is étale. -/
 theorem forall_isClopen_eq_preimage_pullback_snd (f : X ⟶ Y)
     (hf : IsIso (smallEtaleRingedToposHom B S hS f).fSharp) {W : BigFppfOver B S hS}
-    (t : yoneda.obj W ⟶ Y.1) (ht : IsEtale B S hS t) (T : BigFppfOver B S hS) (τ : T ⟶ W)
+    (t : yoneda.obj W ⟶ Y.obj) (ht : IsEtale B S hS t) (T : BigFppfOver B S hS) (τ : T ⟶ W)
     (hτ : Etale ((BigFppfOver.toScheme B S hS).map τ))
     (A : Set (points B S hS (pullback (pullback.snd f.hom t) (yoneda.map τ))))
     (hA : IsClopen A) :
     ∃ D : Set ((BigFppfOver.toScheme B S hS).obj T), ∀ x, x ∈ A ↔
       pointsToScheme B S hS T (pointsMap B S hS _
         (pullback.snd (pullback.snd f.hom t) (yoneda.map τ)) x) ∈ D := by
-  let V : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk (yoneda.map τ ≫ t),
+  let V : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk (yoneda.map τ ≫ t),
     presheaf_etale_of_isEtale B S hS (isEtale_comp B S hS (etale_yoneda B S hS τ hτ) ht)⟩
-  have sq : IsPullback (chartBaseChange B S hS f V).1.hom.hom
+  have sq : IsPullback (chartBaseChange B S hS f V).obj.hom.hom
       (chartBaseChangeProjection B S hS f V).hom f.hom (yoneda.map τ ≫ t) :=
     (isPullback_chartBaseChangeProjection B S hS f V).flip
   let Φ : pullback (pullback.snd f.hom t) (yoneda.map τ) ≅
@@ -120,18 +120,20 @@ point of `Y` is connected. -/
 theorem connectedPullback_of_isProper_of_isIso_fSharp_unconditional (f : X ⟶ Y)
     (hfP : IsProper B S hS f.hom) (hfS : IsSurjective B S hS f.hom)
     (hf : IsIso (smallEtaleRingedToposHom B S hS f).fSharp)
-    (y : GeometricPoint B S hS Y.1) :
+    (y : GeometricPoint B S hS Y.obj) :
     ConnectedPullback B S hS f.hom (yonedaEquiv.symm y.val.value) := by
-  refine (connectedSpace_geometricFiber_iff_forall_scheme_etaleNeighborhood B S hS X.2 Y.2
+  refine (connectedSpace_geometricFiber_iff_forall_scheme_etaleNeighborhood B S hS X.property
+      Y.property
     f.hom y).2 fun U W e => ?_
-  set t : yoneda.obj W ⟶ Y.1 := e.inv ≫ U.toBase
+  set t : yoneda.obj W ⟶ Y.obj := e.inv ≫ U.toBase
   have ht : IsEtale B S hS t := isEtale_comp B S hS (isEtale_of_isIso B S hS e.inv) U.etale_toBase
   have hYW := isAlgebraicSpace_yoneda B S hS W
   set XW := pullback f.hom t
   set g := pullback.snd f.hom t
   have sqW : IsPullback (pullback.fst f.hom t) g f.hom t := IsPullback.of_hasPullback _ _
-  have hXW : IsAlgebraicSpace B S hS XW := isAlgebraicSpace_pullback B S hS f.hom t X.2 hYW Y.2
-  have hg : IsProper B S hS g := isProper_of_isPullback B S hS hXW X.2 hYW Y.2 sqW hfP
+  have hXW : IsAlgebraicSpace B S hS XW :=
+    isAlgebraicSpace_pullback B S hS f.hom t X.property hYW Y.property
+  have hg : IsProper B S hS g := isProper_of_isPullback B S hS hXW X.property hYW Y.property sqW hfP
   set w := schemePoint B S hS W (FieldValuedPoint.map B S hS U.space e.hom (liftedPoint U))
   set p := schemeResidueFieldPoint B S hS W w
   -- the set-theoretic fibre over `w`
@@ -141,9 +143,9 @@ theorem connectedPullback_of_isProper_of_isIso_fSharp_unconditional (f : X ⟶ Y
   have hZ : setFibre B S hS g p =
       {x | pointsToScheme B S hS W (pointsMap B S hS XW g x) = w} := by
     ext x
-    show pointsMap B S hS XW g x = p.class B S hS (yoneda.obj W) ↔ _
+    change pointsMap B S hS XW g x = p.class B S hS (yoneda.obj W) ↔ _
     refine ⟨fun h => ?_, fun h => injective_pointsToScheme B S hS W (h.trans hpw.symm)⟩
-    show pointsToScheme B S hS W (pointsMap B S hS XW g x) = w
+    change pointsToScheme B S hS W (pointsMap B S hS XW g x) = w
     rw [h]
     exact hpw
   have hpre := isPreconnected_fibre_of_forall_isClopen_eq_preimage hXW g hg
@@ -189,11 +191,11 @@ of Y in X (0822): f' proper with connected geometric fibres, π integral, f'_*O_
 invertibility of the structure map, Y' = Spec_Y(f_*O_X) as π affine with π_*O_{Y'} ≅ f_*O_X, \
 and the 0823 characterization of the normalization"]
 theorem steinFactorization_general_complete (f : X ⟶ Y) (hf : IsProper B S hS f.hom) :
-    let hfqc := isQuasiCompact_of_universallyClosed B S hS X.2 Y.2 f.hom hf.2.2
+    let hfqc := isQuasiCompact_of_universallyClosed B S hS X.property Y.property f.hom hf.2.2
     let hfqs := isQuasiSeparated_of_isSeparated B S hS hf.1
     toNormalizationInQcqs f hfqc hfqs ≫ normalizationInQcqsHom B S hS f hfqc hfqs = f ∧
       (IsProper B S hS (toNormalizationInQcqs f hfqc hfqs).hom ∧
-        ∀ y : GeometricPoint B S hS (normalizationInQcqs B S hS f hfqc hfqs).1,
+        ∀ y : GeometricPoint B S hS (normalizationInQcqs B S hS f hfqc hfqs).obj,
           ConnectedPullback B S hS (toNormalizationInQcqs f hfqc hfqs).hom
             (yonedaEquiv.symm y.val.value)) ∧
       IsIntegralHom B S hS (normalizationInQcqsHom B S hS f hfqc hfqs).hom ∧
@@ -207,8 +209,8 @@ theorem steinFactorization_general_complete (f : X ⟶ Y) (hf : IsProper B S hS 
   have hsharp := isIso_fSharp_toNormalizationInQcqs f hfqc hfqs hf.2.2
   have hP := isProper_toNormalizationInQcqs B S hS f hfqc hfqs hf
   have hsurj : IsSurjective B S hS (toNormalizationInQcqs f hfqc hfqs).hom :=
-    isSurjective_of_isRelativeNormalization B S hS hrel X.2
-      (normalizationInQcqs B S hS f hfqc hfqs).2
+    isSurjective_of_isRelativeNormalization B S hS hrel X.property
+      (normalizationInQcqs B S hS f hfqc hfqs).property
       (isQuasiCompact_toNormalizationInQcqs B S hS f hfqc hfqs)
       (universallyClosed_toNormalizationInQcqs B S hS f hfqc hfqs hf.2.2)
   exact ⟨toNormalizationInQcqs_comp f hfqc hfqs,

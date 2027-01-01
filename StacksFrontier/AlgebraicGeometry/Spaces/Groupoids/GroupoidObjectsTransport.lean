@@ -91,8 +91,8 @@ variable {U R : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
 off the first arrow of the pair along the first projection. -/
 theorem composableToPullback_app_fst (s t : R ⟶ U) (T : (BigFppfOver C S hS)ᵒᵖ)
     (q : (Deformation.composableArrows U R s t).obj T) :
-    (pullback.fst s t).app T ((composableToPullback s t).app T q) = q.1.1 := by
-  change (composableToPullback s t ≫ pullback.fst s t).app T q = q.1.1
+    (pullback.fst s t).app T ((composableToPullback s t).app T q) = q.val.1 := by
+  change (composableToPullback s t ≫ pullback.fst s t).app T q = q.val.1
   rw [composableToPullback, pullback.lift_fst]
   rfl
 
@@ -100,8 +100,8 @@ theorem composableToPullback_app_fst (s t : R ⟶ U) (T : (BigFppfOver C S hS)�
 off the second arrow of the pair along the second projection. -/
 theorem composableToPullback_app_snd (s t : R ⟶ U) (T : (BigFppfOver C S hS)ᵒᵖ)
     (q : (Deformation.composableArrows U R s t).obj T) :
-    (pullback.snd s t).app T ((composableToPullback s t).app T q) = q.1.2 := by
-  change (composableToPullback s t ≫ pullback.snd s t).app T q = q.1.2
+    (pullback.snd s t).app T ((composableToPullback s t).app T q) = q.val.2 := by
+  change (composableToPullback s t ≫ pullback.snd s t).app T q = q.val.2
   rw [composableToPullback, pullback.lift_snd]
   rfl
 
@@ -202,23 +202,23 @@ theorem composablePairsObjectsIso_hom_app_composableToPullback
     (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows U'.obj G.arrows.obj
       (G.source ≫ e.hom).hom (G.target ≫ e.hom).hom).obj T)
-    (h : G.source.hom.app T p.1.1 = G.target.hom.app T p.1.2) :
+    (h : G.source.hom.app T p.val.1 = G.target.hom.app T p.val.2) :
     (composablePairsObjectsIso G e).hom.hom.app T
         ((composableToPullback (G.source ≫ e.hom).hom (G.target ≫ e.hom).hom).app T p) =
-      (composableToPullback G.source.hom G.target.hom).app T ⟨p.1, h⟩ := by
+      (composableToPullback G.source.hom G.target.hom).app T ⟨p.val, h⟩ := by
   refine (pullbackAppEquiv G.source.hom G.target.hom T).injective (Subtype.ext (Prod.ext ?_ ?_))
   · exact ((pullbackAppEquiv_fst G.source.hom G.target.hom T _).trans
       ((composablePairsObjectsIso_hom_app_fst G e T _).trans
         (composableToPullback_app_fst (G.source ≫ e.hom).hom
           (G.target ≫ e.hom).hom T p))).trans
       ((pullbackAppEquiv_fst G.source.hom G.target.hom T _).trans
-        (composableToPullback_app_fst G.source.hom G.target.hom T ⟨p.1, h⟩)).symm
+        (composableToPullback_app_fst G.source.hom G.target.hom T ⟨p.val, h⟩)).symm
   · exact ((pullbackAppEquiv_snd G.source.hom G.target.hom T _).trans
       ((composablePairsObjectsIso_hom_app_snd G e T _).trans
         (composableToPullback_app_snd (G.source ≫ e.hom).hom
           (G.target ≫ e.hom).hom T p))).trans
       ((pullbackAppEquiv_snd G.source.hom G.target.hom T _).trans
-        (composableToPullback_app_snd G.source.hom G.target.hom T ⟨p.1, h⟩)).symm
+        (composableToPullback_app_snd G.source.hom G.target.hom T ⟨p.val, h⟩)).symm
 
 /-! ### The transported groupoid -/
 
@@ -268,9 +268,9 @@ noncomputable def transportObjects : GroupoidInAlgebraicSpaces C S hS B where
     · intro a
       exact hinv _
     · intro p
-      have hcond : G.source.hom.app T p.1.1 = G.target.hom.app T p.1.2 := by
-        have h2 : e.hom.hom.app T (G.source.hom.app T p.1.1) =
-            e.hom.hom.app T (G.target.hom.app T p.1.2) := p.2
+      have hcond : G.source.hom.app T p.val.1 = G.target.hom.app T p.val.2 := by
+        have h2 : e.hom.hom.app T (G.source.hom.app T p.val.1) =
+            e.hom.hom.app T (G.target.hom.app T p.val.2) := p.property
         exact (hinv _).symm.trans ((congrArg (e.inv.hom.app T) h2).trans (hinv _))
       exact congrArg (G.comp.hom.app T)
         (composablePairsObjectsIso_hom_app_composableToPullback G e T p hcond)

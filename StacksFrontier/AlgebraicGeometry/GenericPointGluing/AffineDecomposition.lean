@@ -60,10 +60,11 @@ variable (X : Scheme.{u}) {U : X.Opens}
 /-- Finitely many generic points of `X` lie in an open set with finitely many irreducible
 components. -/
 theorem finite_genericPoints_subtype (hfin : (irreducibleComponents (U : Set X)).Finite) :
-    Finite {η : genericPoints X // η.1 ∈ U} := by
+    Finite {η : genericPoints X // η.val ∈ U} := by
   have := (finite_genericPoints_mem (Y := X) U hfin).to_subtype
   refine Finite.of_injective
-    (fun η ↦ (⟨η.1.1, η.1.2, η.2⟩ : {y | y ∈ genericPoints (X : Type u) ∧ y ∈ U})) ?_
+    (fun η ↦
+        (⟨η.val.val, η.val.property, η.property⟩ : {y | y ∈ genericPoints (X : Type u) ∧ y ∈ U})) ?_
   intro a b h
   exact Subtype.ext (Subtype.ext (congrArg
     (fun z : {y | y ∈ genericPoints (X : Type u) ∧ y ∈ U} ↦ (z : X)) h))
@@ -73,15 +74,16 @@ variable {X}
 /-- The prime of `Γ(X, U)` at a generic point of `X` lying in the affine open `U` is a minimal
 prime. -/
 theorem primeIdealOf_mem_minimalPrimes (hU : IsAffineOpen U)
-    (η : {η : genericPoints X // η.1 ∈ U}) :
-    (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal ∈ minimalPrimes Γ(X, U) := by
+    (η : {η : genericPoints X // η.val ∈ U}) :
+    (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal ∈ minimalPrimes Γ(X, U) := by
   rw [← genericPointsInOpenEquivMinimalPrimes_asIdeal hU η]
-  exact (genericPointsInOpenEquivMinimalPrimes hU η).2
+  exact (genericPointsInOpenEquivMinimalPrimes hU η).property
 
 /-- Distinct generic points in an affine open give distinct primes. -/
 theorem primeIdealOf_injective (hU : IsAffineOpen U) :
     Function.Injective
-      (fun η : {η : genericPoints X // η.1 ∈ U} ↦ (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal) := by
+      (fun η : {η : genericPoints X // η.val ∈ U} ↦
+          (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal) := by
   intro a b hab
   refine (genericPointsInOpenEquivMinimalPrimes hU).injective (Subtype.ext ?_)
   rwa [genericPointsInOpenEquivMinimalPrimes_asIdeal hU a,
@@ -90,8 +92,8 @@ theorem primeIdealOf_injective (hU : IsAffineOpen U) :
 /-- Every minimal prime of `Γ(X, U)` comes from a generic point of `X` lying in `U`. -/
 theorem exists_primeIdealOf_eq (hU : IsAffineOpen U) (q : Ideal Γ(X, U))
     (hq : q ∈ minimalPrimes Γ(X, U)) :
-    ∃ η : {η : genericPoints X // η.1 ∈ U},
-      (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal = q := by
+    ∃ η : {η : genericPoints X // η.val ∈ U},
+      (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal = q := by
   obtain ⟨η, hη⟩ := (genericPointsInOpenEquivMinimalPrimes hU).surjective ⟨q, hq⟩
   exact ⟨η, by rw [← genericPointsInOpenEquivMinimalPrimes_asIdeal hU η, hη]⟩
 
@@ -103,19 +105,19 @@ its ring of sections at the nonzerodivisors, that is, a total quotient ring. -/
 @[ega "IV 20.1.3.1" "special case"]
 theorem isLocalization_nonZeroDivisors_pi_stalk (hU : IsAffineOpen U)
     (hfin : (irreducibleComponents (U : Set X)).Finite) :
-    letI : ∀ η : {η : genericPoints X // η.1 ∈ U},
-        Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+    letI : ∀ η : {η : genericPoints X // η.val ∈ U},
+        Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
     IsLocalization (nonZeroDivisors Γ(X, U))
-      (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) :=
+      (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) :=
   @isLocalization_nonZeroDivisors_pi_of_isReduced Γ(X, U) _
-    {η : genericPoints X // η.1 ∈ U} (finite_genericPoints_subtype X hfin)
-    (fun η ↦ (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal)
-    (fun η ↦ (hU.primeIdealOf ⟨η.1.1, η.2⟩).2)
-    (fun η ↦ X.presheaf.stalk η.1.1)
+    {η : genericPoints X // η.val ∈ U} (finite_genericPoints_subtype X hfin)
+    (fun η ↦ (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal)
+    (fun η ↦ (hU.primeIdealOf ⟨η.val.val, η.property⟩).isPrime)
+    (fun η ↦ X.presheaf.stalk η.val.val)
     (fun _ ↦ inferInstance)
-    (fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩)
-    (fun η ↦ hU.isLocalization_stalk ⟨η.1.1, η.2⟩)
+    (fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩)
+    (fun η ↦ hU.isLocalization_stalk ⟨η.val.val, η.property⟩)
     inferInstance (primeIdealOf_mem_minimalPrimes hU) (primeIdealOf_injective hU)
     (exists_primeIdealOf_eq hU)
 
@@ -128,20 +130,20 @@ noncomputable def totalQuotientObjAlgEquivPiStalk (hU : IsAffineOpen U)
     (hfin : (irreducibleComponents (U : Set X)).Finite) :
     letI : Algebra Γ(X, U) (X.presheaf.totalQuotientPresheaf.obj (Opposite.op U)) :=
       (X.presheaf.toTotalQuotientPresheaf.app (Opposite.op U)).hom.toAlgebra
-    letI : ∀ η : {η : genericPoints X // η.1 ∈ U},
-        Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+    letI : ∀ η : {η : genericPoints X // η.val ∈ U},
+        Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
     (X.presheaf.totalQuotientPresheaf.obj (Opposite.op U)) ≃ₐ[Γ(X, U)]
-      (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) :=
+      (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) :=
   @IsLocalization.algEquiv Γ(X, U) _ (nonZeroDivisors Γ(X, U))
     (X.presheaf.totalQuotientPresheaf.obj (Opposite.op U)) _
     ((X.presheaf.toTotalQuotientPresheaf.app (Opposite.op U)).hom.toAlgebra)
     (AlgebraicGeometry.isLocalization_totalQuotientPresheaf_obj_of_isAffineOpen X U hU)
-    (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) _
-    (@Pi.algebra {η : genericPoints X // η.1 ∈ U} Γ(X, U)
-      (fun η : {η : genericPoints X // η.1 ∈ U} ↦ (X.presheaf.stalk η.1.1 : Type u)) _ _
-      (fun η : {η : genericPoints X // η.1 ∈ U} ↦
-        X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩))
+    (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) _
+    (@Pi.algebra {η : genericPoints X // η.val ∈ U} Γ(X, U)
+      (fun η : {η : genericPoints X // η.val ∈ U} ↦ (X.presheaf.stalk η.val.val : Type u)) _ _
+      (fun η : {η : genericPoints X // η.val ∈ U} ↦
+        X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩))
     (isLocalization_nonZeroDivisors_pi_stalk hU hfin)
 
 end Stacks.AlgebraicGeometry.GenericPointGluing

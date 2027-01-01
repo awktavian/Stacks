@@ -69,9 +69,6 @@ of 0778 and 0779 as hypotheses, over the presheaf-level `LQCoh^fbc`; they are le
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u w
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks

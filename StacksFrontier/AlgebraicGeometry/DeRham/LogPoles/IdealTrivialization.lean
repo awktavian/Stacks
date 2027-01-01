@@ -105,7 +105,7 @@ theorem negativeTwistSection_eq_mul {W : X.Opens} (h : W ≤ U)
 /-- The basis elements are compatible with restriction. -/
 theorem basisLE_res {W W' : X.Opens} (h : W ≤ U) (h' : W' ≤ W) :
     (negativeTwist I).val.map (homOfLE h').op (e.basisLE h) = e.basisLE (h'.trans h) := by
-  show (negativeTwist I).val.map (homOfLE h').op
+  change (negativeTwist I).val.map (homOfLE h').op
       ((negativeTwist I).val.map (homOfLE h).op e.basis) =
     (negativeTwist I).val.map (homOfLE (h'.trans h)).op e.basis
   rw [← PresheafOfModules.map_comp_apply]
@@ -139,8 +139,8 @@ theorem ideal_eq_span_equationAt (V : X.affineOpens) (h : (V : X.Opens) ≤ U) :
   · rintro ⟨a, rfl⟩
     exact ⟨_, e.negativeTwistSection_eq_mul h a⟩
   · rintro ⟨c, rfl⟩
-    exact ⟨(e.θ V.1 (homOfLE h)).symm c, (e.negativeTwistSection_eq_mul h _).trans
-      (congrArg (· * e.equationAt h) ((e.θ V.1 (homOfLE h)).apply_symm_apply c))⟩
+    exact ⟨(e.θ V.val (homOfLE h)).symm c, (e.negativeTwistSection_eq_mul h _).trans
+      (congrArg (· * e.equationAt h) ((e.θ V.val (homOfLE h)).apply_symm_apply c))⟩
 
 /-- The germ at `x ∈ V ≤ W` of the local equation over `V` is that of the one over `W`. -/
 private theorem germ_equationAt_of_le {W V : X.Opens} (h : W ≤ U) (hVW : V ≤ W) {x : X}
@@ -161,8 +161,9 @@ theorem ker_stalkMap_eq_span_germ_equation {W : X.Opens} (h : W ≤ U) (y : I.su
   have hsurj : Function.Surjective
       (I.subschemeι.appLE (V : X.Opens) (I.subschemeι ⁻¹ᵁ (V : X.Opens)) le_rfl).hom := by
     rw [Scheme.Hom.appLE_eq_app]
-    exact Scheme.Hom.app_surjective _ (V : X.Opens) V.2
-  rw [Stacks.Flatness.ker_stalkMap_eq_map_germ I.subschemeι V.2 (V.2.preimage I.subschemeι)
+    exact Scheme.Hom.app_surjective _ (V : X.Opens) V.property
+  rw [Stacks.Flatness.ker_stalkMap_eq_map_germ I.subschemeι V.property
+      (V.property.preimage I.subschemeι)
       le_rfl hxV hxV hsurj,
     Scheme.Hom.appLE_eq_app, I.ker_subschemeι_app V, e.ideal_eq_span_equationAt V (hVW.trans h),
     Ideal.map_span, Set.image_singleton, e.germ_equationAt_of_le h hVW hxV]

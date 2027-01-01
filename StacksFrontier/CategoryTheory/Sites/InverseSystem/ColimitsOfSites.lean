@@ -390,10 +390,11 @@ private lemma mem_colimitPrecoverage_iff_ofArrows {X : C} {R : Presieve X} :
     obtain ⟨α, hα, B, g, rfl⟩ :
       ∃ (α : Type u₃) (_ : Finite α) (B : α → D.C i) (g : ∀ p, B p ⟶ A),
         Presieve.ofArrows B g = S :=
-      ⟨S.uncurry, (show S.uncurry.Finite from hfin).to_subtype, fun p => p.1.1, fun p => p.1.2, by
+      ⟨S.uncurry, (show S.uncurry.Finite from hfin).to_subtype, fun p => p.val.1,
+          fun p => p.val.2, by
         refine le_antisymm ?_ ?_
         · rintro Z k ⟨p⟩
-          exact p.2
+          exact p.property
         · exact fun Z k hk => Presieve.ofArrows.mk' (⟨⟨Z, k⟩, hk⟩ : S.uncurry) rfl (by simp)⟩
     exact ⟨i, A, h, α, hα, B, g, hS, by rw [Presieve.map_ofArrows, cast_ofArrows]⟩
   · rintro ⟨i, A, h, α, hα, B, g, hS, rfl⟩

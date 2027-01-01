@@ -60,7 +60,6 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
@@ -75,7 +74,7 @@ private theorem one_eq_mk_one {R : Type*} [CommRing R] {s : Submonoid R} (t : s)
 theorem moduleToFiber_one (f : S) (x : ProjectiveSpectrum.basicOpen 𝒜 f) :
     moduleToFiber (M := S) 𝒜 f x 1 = 1 := by
   rw [one_eq_mk_one (1 : Submonoid.powers f) rfl, moduleToFiber_mk,
-    one_eq_mk_one (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) rfl]
+    one_eq_mk_one (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) rfl]
   rfl
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj
@@ -85,9 +84,6 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f : A}
@@ -181,8 +177,8 @@ theorem coneIota_one (U : Opens (ProjectiveSpectrum.top 𝒜)) :
   refine Stacks.BasisRestriction.moduleSheafSection_ext_onBasis
     (Stacks.Morphisms.pushforwardStructureSheaf (pi 𝒜)) (positiveBasicOpen 𝒜)
     (isBasis_positiveBasicOpen 𝒜) _ _ fun p hle => ?_
-  have hd : 0 < Classical.choose p.2 := (Classical.choose_spec p.2).1
-  have hf : p.1 ∈ 𝒜 (Classical.choose p.2) := (Classical.choose_spec p.2).2
+  have hd : 0 < Classical.choose p.property := (Classical.choose_spec p.property).1
+  have hf : p.val ∈ 𝒜 (Classical.choose p.property) := (Classical.choose_spec p.property).2
   have hL := PresheafOfModules.naturality_apply (coneTwistHom 𝒜 0).val (homOfLE hle).op
     ((twistOne 𝒜).eval (op U))
   have hres : (twistingSheaf 𝒜 0).val.map (homOfLE hle).op ((twistOne 𝒜).eval (op U)) =

@@ -62,20 +62,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the underlying abelian sheaves**: the two stalks differ by the forgetful functor from modules
 to abelian groups, which preserves isomorphisms. -/
 theorem isIso_sheafFiber_of_isIso_edsModuleStalk {Z : AlgebraicSpaces B S hS}
-    [HasSheafify (smallEtaleRingedSite B S hS Z.1 Z.2).J AddCommGrpCat.{u}]
-    [(smallEtaleRingedSite B S hS Z.1 Z.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (g : M ⟶ N) (x : GeometricPoint B S hS Z.1)
+    [HasSheafify (smallEtaleRingedSite B S hS Z.obj Z.property).J AddCommGrpCat.{u}]
+    [(smallEtaleRingedSite B S hS Z.obj Z.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (g : M ⟶ N) (x : GeometricPoint B S hS Z.obj)
     (h : IsIso ((edsModuleStalk B S hS x).map g)) :
-    IsIso ((etaleSitePoint B S hS Z.1 x Z.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS Z.obj x Z.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Z)).map g)) := by
   have h' : IsIso ((edsModuleStalk B S hS x ⋙
-      forget₂ (ModuleCat.{u} (((etaleSitePoint B S hS Z.1 x Z.2).presheafFiber
+      forget₂ (ModuleCat.{u} (((etaleSitePoint B S hS Z.obj x Z.property).presheafFiber
         (A := RingCat.{u})).obj (etaleRingSheaf B S hS Z).obj)) AddCommGrpCat.{u}).map g) :=
-    Functor.map_isIso (forget₂ (ModuleCat.{u} (((etaleSitePoint B S hS Z.1 x Z.2).presheafFiber
+    Functor.map_isIso (forget₂
+        (ModuleCat.{u} (((etaleSitePoint B S hS Z.obj x Z.property).presheafFiber
         (A := RingCat.{u})).obj (etaleRingSheaf B S hS Z).obj)) AddCommGrpCat.{u})
       ((edsModuleStalk B S hS x).map g)
   exact (NatIso.isIso_map_iff (Stacks.sheafModuleFiberCompForget₂
-    (etaleSitePoint B S hS Z.1 x Z.2) (etaleRingSheaf B S hS Z)) g).1 h'
+    (etaleSitePoint B S hS Z.obj x Z.property) (etaleRingSheaf B S hS Z)) g).1 h'
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 
@@ -90,13 +91,13 @@ def etaleModulePullbackToSheafIso :
 /-- **Equation 08GT on maps.**  At a lift `t` of a geometric point `x̄` of `Y` along an étale
 `f : X ⟶ Y`, the restriction along `f` of a map of sheaves of `𝒪_Y`-modules is invertible on
 the stalk at `t` exactly when the map is invertible on the stalk at `x̄`. -/
-theorem isIso_sheafFiber_etaleModulePullback_map_iff {x : GeometricPoint B S hS Y.1}
-    (t : GeometricPointLift B S hS f.hom x) {M N : Modules.{u, u} B S hS Y.1 Y.2}
+theorem isIso_sheafFiber_etaleModulePullback_map_iff {x : GeometricPoint B S hS Y.obj}
+    (t : GeometricPointLift B S hS f.hom x) {M N : Modules.{u, u} B S hS Y.obj Y.property}
     (g : M ⟶ N) :
     IsIso ((liftSitePoint B S hS f t).sheafFiber.map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map
           ((etaleModulePullback.{u, u} B S hS f hf).map g))) ↔
-      IsIso ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+      IsIso ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map g)) :=
   NatIso.isIso_map_iff (Functor.isoWhiskerRight (etaleModulePullbackToSheafIso B S hS f hf) _ ≪≫
     Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft
@@ -108,19 +109,19 @@ whose extension by zero is invertible on the stalk at `x̄` is invertible on the
 the stalk of the extension by zero is the direct sum over the lifts, which has the single
 summand at `t`. -/
 theorem isIso_sheafFiber_of_isIso_sheafFiber_etaleModuleShriek_map
-    (x : GeometricPoint B S hS Y.1) [Unique (GeometricPointLift B S hS f.hom x)]
-    (t : GeometricPointLift B S hS f.hom x) {M N : Modules.{u, u} B S hS X.1 X.2}
+    (x : GeometricPoint B S hS Y.obj) [Unique (GeometricPointLift B S hS f.hom x)]
+    (t : GeometricPointLift B S hS f.hom x) {M N : Modules.{u, u} B S hS X.obj X.property}
     (α : M ⟶ N)
-    (h : IsIso ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+    (h : IsIso ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map
         ((etaleModuleLowerShriek B S hS f hf).map α)))) :
     IsIso ((liftSitePoint B S hS f t).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map α)) := by
-  have h₁ : IsIso ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+  have h₁ : IsIso ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
       ((abelianEtaleExtensionByZero B S hS f hf).map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map α))) :=
     (NatIso.isIso_map_iff (Functor.isoWhiskerRight (etaleModuleShriekForgetIso B S hS f hf)
-      ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber (A := AddCommGrpCat.{u}))) α).2 h
+      ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber (A := AddCommGrpCat.{u}))) α).2 h
   have h₂ : IsIso ((EtaleShriekStalk.stalkFamily B S hS f x ⋙
       Sigma.functor (GeometricPointLift B S hS f.hom x)).map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map α)) :=
@@ -150,49 +151,49 @@ unique lift.**  The counit at `f_!M` is invertible on the stalk at such a point,
 triangle identity `f_!(η_M) ≫ ε_{f_!M} = 𝟙` so is `f_!(η_M)`, and Equation 08GU carries this
 back to `η_M` at the lift. -/
 theorem isIso_sheafFiber_etaleModuleUnit_of_unique
-    (x : GeometricPoint B S hS Y.1) [Unique (GeometricPointLift B S hS f.hom x)]
-    (t : GeometricPointLift B S hS f.hom x) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (x : GeometricPoint B S hS Y.obj) [Unique (GeometricPointLift B S hS f.hom x)]
+    (t : GeometricPointLift B S hS f.hom x) (M : Modules.{u, u} B S hS X.obj X.property) :
     IsIso ((liftSitePoint B S hS f t).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map
         ((etaleModuleLowerShriekAdjunction B S hS f hf).unit.app M))) := by
   refine isIso_sheafFiber_of_isIso_sheafFiber_etaleModuleShriek_map B S hS f hf x t _ ?_
-  have hε : IsIso ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+  have hε : IsIso ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map
         ((etaleModuleLowerShriekAdjunction B S hS f hf).counit.app
           ((etaleModuleLowerShriek B S hS f hf).obj M)))) :=
     isIso_sheafFiber_toSheaf_etaleModuleCounit B S hS f hf x _
       (EtaleShriekStalk.isIso_sheafFiber_counit_of_unique B S hS f hf x _)
-  have htri : (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+  have htri : (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map
           ((etaleModuleLowerShriek B S hS f hf).map
             ((etaleModuleLowerShriekAdjunction B S hS f hf).unit.app M))) ≫
-      (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+      (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map
           ((etaleModuleLowerShriekAdjunction B S hS f hf).counit.app
             ((etaleModuleLowerShriek B S hS f hf).obj M))) = 𝟙 _ := by
     exact ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y) ⋙
-        (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber (A := AddCommGrpCat.{u})).map_comp
+        (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber (A := AddCommGrpCat.{u})).map_comp
           ((etaleModuleLowerShriek B S hS f hf).map
             ((etaleModuleLowerShriekAdjunction B S hS f hf).unit.app M))
           ((etaleModuleLowerShriekAdjunction B S hS f hf).counit.app
             ((etaleModuleLowerShriek B S hS f hf).obj M))).symm.trans
       ((congrArg (SheafOfModules.toSheaf (etaleRingSheaf B S hS Y) ⋙
-        (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber (A := AddCommGrpCat.{u})).map
+        (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber (A := AddCommGrpCat.{u})).map
         ((etaleModuleLowerShriekAdjunction B S hS f hf).left_triangle_components M)).trans
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y) ⋙
-          (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber (A := AddCommGrpCat.{u})).map_id _))
-  have hc : IsIso ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+          (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber (A := AddCommGrpCat.{u})).map_id _))
+  have hc : IsIso ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map
           ((etaleModuleLowerShriek B S hS f hf).map
             ((etaleModuleLowerShriekAdjunction B S hS f hf).unit.app M))) ≫
-      (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+      (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map
           ((etaleModuleLowerShriekAdjunction B S hS f hf).counit.app
             ((etaleModuleLowerShriek B S hS f hf).obj M)))) := by
     rw [htri]
     infer_instance
   exact IsIso.of_isIso_comp_right _
-    ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+    ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map
         ((etaleModuleLowerShriekAdjunction B S hS f hf).counit.app
           ((etaleModuleLowerShriek B S hS f hf).obj M))))
@@ -201,9 +202,9 @@ theorem isIso_sheafFiber_etaleModuleUnit_of_unique
 stalks, for an arbitrary sheaf of modules**: the module form of
 `AlgebraicGeometry.Space.EtaleShriekStalk.isIso_sheafFiber_counit_of_unique`. -/
 theorem isIso_sheafFiber_etaleModuleCounit_of_unique
-    (x : GeometricPoint B S hS Y.1) [Unique (GeometricPointLift B S hS f.hom x)]
-    (N : Modules.{u, u} B S hS Y.1 Y.2) :
-    IsIso ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+    (x : GeometricPoint B S hS Y.obj) [Unique (GeometricPointLift B S hS f.hom x)]
+    (N : Modules.{u, u} B S hS Y.obj Y.property) :
+    IsIso ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map
         ((etaleModuleLowerShriekAdjunction B S hS f hf).counit.app N))) :=
   isIso_sheafFiber_toSheaf_etaleModuleCounit B S hS f hf x N
@@ -212,9 +213,9 @@ theorem isIso_sheafFiber_etaleModuleCounit_of_unique
 /-- **At a point with no lift the extension by zero of an arbitrary sheaf of modules has
 vanishing stalk.** -/
 theorem isZero_sheafFiber_etaleModuleShriek_of_isEmpty
-    (x : GeometricPoint B S hS Y.1) [IsEmpty (GeometricPointLift B S hS f.hom x)]
-    (M : Modules.{u, u} B S hS X.1 X.2) :
-    IsZero ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.obj
+    (x : GeometricPoint B S hS Y.obj) [IsEmpty (GeometricPointLift B S hS f.hom x)]
+    (M : Modules.{u, u} B S hS X.obj X.property) :
+    IsZero ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.obj
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).obj
         ((etaleModuleLowerShriek B S hS f hf).obj M))) :=
   isZero_sheafFiber_toSheaf_etaleModuleShriek B S hS f hf x M

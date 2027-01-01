@@ -150,7 +150,7 @@ public theorem exists_isClosed_smoothAt_mem_nonvanishingLocus [PerfectField k] [
     (s : Γ(L, ⊤)) (hs : s ≠ 0) :
     ∃ x : X, IsClosed ({x} : Set X) ∧ InfinitesimalLifting.SmoothAt f x ∧
       x ∈ Stacks.Ample.nonvanishingLocus L s := by
-  have _ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have _ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
   have _ := isInvertible_presheaf_of_isInvertible hL
   have hbridge : Stacks.SheafOfModules.nonvanishingLocus (X := X.toRingedSpace) L
       (Stacks.SheafOfModules.sectionsOfTop L s) = Stacks.Ample.nonvanishingLocus L s :=

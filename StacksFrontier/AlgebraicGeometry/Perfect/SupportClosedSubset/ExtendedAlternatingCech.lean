@@ -92,7 +92,7 @@ public def equationsClosedSubscheme : Scheme.{u} :=
 /-- The intersection of the principal opens belonging to an increasing tuple. -/
 @[stacks 0G7I "principal-open intersections"]
 public def equationsOpen (p : ℕ) (s : CechCochains.OrdIndex (I := Fin c) p) : X.Opens :=
-  ⨅ k, X.basicOpen (f (s.1 k))
+  ⨅ k, X.basicOpen (f (s.val k))
 
 /-- The direct image to `X` of a module restricted to a principal intersection. -/
 @[reducible, stacks 0G7I "direct images of restrictions"]
@@ -106,16 +106,16 @@ section on the intersection of the ambient open and the principal opens. -/
 public def restrictedModuleSection (F : X.Modules) (p : ℕ)
     (s : CechCochains.OrdIndex (I := Fin c) p) (V : X.Opens) :
     Γ(restrictedModule f F p s, V) →+
-      Γ(F, CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1) := by
+      Γ(F, CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val) := by
   let U := equationsOpen f p s
   let i := U.ι
   have h : i ''ᵁ (i ⁻¹ᵁ V) =
-      CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) s.1 := by
+      CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) s.val := by
     rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
     simp only [U, equationsOpen, CechCochains.inter,
-      inf_comm (⨅ k, X.basicOpen (f (s.1 k))) V, inf_iInf]
+      inf_comm (⨅ k, X.basicOpen (f (s.val k))) V, inf_iInf]
   let e : Γ(F, i ''ᵁ (i ⁻¹ᵁ V)) ≃+
-      Γ(F, CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) s.1) := by
+      Γ(F, CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) s.val) := by
     rw [← h]
   exact e.toAddMonoidHom.comp ((F.restrictAppIso i (i ⁻¹ᵁ V)).hom.hom.comp
     (((Scheme.Modules.restrictFunctorIsoPullback i).inv.app F).app (i ⁻¹ᵁ V)).hom)
@@ -127,18 +127,18 @@ private lemma image_preimage_ι_eq_inf (U V : X.Opens) : U.ι ''ᵁ U.ι ⁻¹�
 /-- The intersection of `V` with the principal opens is `equationsOpen ⊓ V`. -/
 private lemma inter_basicOpen_eq (p : ℕ) (s : CechCochains.OrdIndex (I := Fin c) p)
     (V : X.Opens) :
-    CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1 = equationsOpen f p s ⊓ V := by
-  simp only [equationsOpen, CechCochains.inter, inf_comm (⨅ k, X.basicOpen (f (s.1 k))) V,
+    CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val = equationsOpen f p s ⊓ V := by
+  simp only [equationsOpen, CechCochains.inter, inf_comm (⨅ k, X.basicOpen (f (s.val k))) V,
     inf_iInf]
 
 private noncomputable def restrictedModuleSectionEquiv
     (F : X.Modules) (p : ℕ) (s : CechCochains.OrdIndex (I := Fin c) p)
     (V : X.Opens) :
     Γ(restrictedModule f F p s, V) ≃+
-      Γ(F, CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1) := by
+      Γ(F, CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val) := by
   let i := (equationsOpen f p s).ι
   have h : i ''ᵁ (i ⁻¹ᵁ V) =
-      CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) s.1 :=
+      CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) s.val :=
     (image_preimage_ι_eq_inf _ V).trans (inter_basicOpen_eq f p s V).symm
   exact ((((asIso (((Scheme.Modules.restrictFunctorIsoPullback i).inv.app F).app
       (i ⁻¹ᵁ V))).addCommGroupIsoToAddEquiv).trans
@@ -188,7 +188,7 @@ public structure Data (F : X.Modules) where
     sectionsIso 0 V ((complex.d 0 1).app V x) s =
       (Scheme.Modules.presheaf F).map
         (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1 ≤ V from
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val ≤ V from
             (iInf_le _ (0 : Fin 1)).trans inf_le_left)).op
           ((zeroIso.hom).app V x)
   differential_succ (p : ℕ) (V : X.Opens)
@@ -213,7 +213,7 @@ public structure FunctorData where
       (V : X.Opens) (x : Γ((obj F).complex.X (p + 1), V))
       (s : CechCochains.OrdIndex (I := Fin c) p) :
     (obj G).sectionsIso p V (((map φ).f (p + 1)).app V x) s =
-      φ.app (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1)
+      φ.app (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val)
         ((obj F).sectionsIso p V x s)
 
 private noncomputable def openDirectImageSectionImageEquiv
@@ -263,7 +263,7 @@ private lemma restrictedModuleSectionEquiv_openDirectImageSection
       F.presheaf.map (eqToHom (inter_basicOpen_eq f p s V)).op
         (openDirectImageSection (equationsOpen f p s) F V x) := by
   have h₁ : (equationsOpen f p s).ι ''ᵁ ((equationsOpen f p s).ι ⁻¹ᵁ V) =
-      CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) s.1 :=
+      CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) s.val :=
     (image_preimage_ι_eq_inf _ V).trans (inter_basicOpen_eq f p s V).symm
   let y : Γ((Scheme.Modules.pullback (equationsOpen f p s).ι).obj F,
       (equationsOpen f p s).ι ⁻¹ᵁ V) := by
@@ -622,7 +622,7 @@ private lemma positiveTermSectionsEquiv_apply (F : X.Modules) (p : ℕ)
 private lemma equationsOpen_face_le (p : ℕ)
     (s : CechCochains.OrdIndex (I := Fin c) (p + 1)) (j : Fin (p + 2)) :
     equationsOpen f (p + 1) s ≤
-      equationsOpen f p ⟨s.1 ∘ j.succAbove, CechCochains.strictMono_omit s.2 j⟩ := by
+      equationsOpen f p ⟨s.val ∘ j.succAbove, CechCochains.strictMono_omit s.property j⟩ := by
   unfold equationsOpen
   exact le_iInf fun k => iInf_le _ (j.succAbove k)
 
@@ -632,7 +632,7 @@ private noncomputable def positiveDifferential (F : X.Modules)
     ∑ j : Fin (p + 2),
       ((-1 : ℤ) ^ (j : ℕ)) •
         (Pi.π (fun t : CechCochains.OrdIndex (I := Fin c) p => restrictedModule f F p t)
-            ⟨s.1 ∘ j.succAbove, CechCochains.strictMono_omit s.2 j⟩ ≫
+            ⟨s.val ∘ j.succAbove, CechCochains.strictMono_omit s.property j⟩ ≫
           openDirectImageRestriction (equationsOpen_face_le f p s j) F)
 
 private noncomputable def differential (F : X.Modules) (p : ℕ) :
@@ -735,9 +735,9 @@ private lemma differential_succ_sections_apply (F : X.Modules) (p : ℕ) (V : X.
         ((differential f F (p + 1)).app V x) s =
       ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         CechCochains.restr (Scheme.Modules.presheaf F)
-          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) s.1 j)
+          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) s.val j)
           (positiveTermSectionsEquiv f F p V x
-            ⟨s.1 ∘ j.succAbove, CechCochains.strictMono_omit s.2 j⟩) :=
+            ⟨s.val ∘ j.succAbove, CechCochains.strictMono_omit s.property j⟩) :=
   congrFun (differential_succ_sections f F p V x) s
 
 private noncomputable def augmentedOrdCochain (F : X.Modules) (V : X.Opens)
@@ -745,7 +745,7 @@ private noncomputable def augmentedOrdCochain (F : X.Modules) (V : X.Opens)
     CechCochains.OrdCochain (fun i => V ⊓ X.basicOpen (f i))
       (Scheme.Modules.presheaf F) 0 :=
   fun s => (Scheme.Modules.presheaf F).map
-    (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1 ≤ V from
+    (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val ≤ V from
       (iInf_le _ (0 : Fin 1)).trans inf_le_left)).op x
 
 private lemma augmentedOrdCochain_ordD_zero (F : X.Modules) (V : X.Opens)
@@ -753,13 +753,13 @@ private lemma augmentedOrdCochain_ordD_zero (F : X.Modules) (V : X.Opens)
     CechCochains.ordD (fun i => V ⊓ X.basicOpen (f i))
       (Scheme.Modules.presheaf F) 0 (augmentedOrdCochain f F V x) = 0 := by
   funext s
-  let W := CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1
+  let W := CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val
   have hWV : W ≤ V := (iInf_le _ (0 : Fin (0 + 2))).trans inf_le_left
   have hface (j : Fin 2) :
       CechCochains.restr (Scheme.Modules.presheaf F)
-          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) s.1 j)
+          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) s.val j)
           (augmentedOrdCochain f F V x
-            ⟨s.1 ∘ j.succAbove, CechCochains.strictMono_omit s.2 j⟩) =
+            ⟨s.val ∘ j.succAbove, CechCochains.strictMono_omit s.property j⟩) =
         (Scheme.Modules.presheaf F).map (homOfLE hWV).op x := by
     simp only [restr_apply, augmentedOrdCochain]
     rw [← F.presheaf.map_comp_apply]
@@ -767,9 +767,9 @@ private lemma augmentedOrdCochain_ordD_zero (F : X.Modules) (V : X.Opens)
   change (∑ j : Fin 2,
       ((-1 : ℤ) ^ (j : ℕ)) •
         CechCochains.restr (Scheme.Modules.presheaf F)
-          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) s.1 j)
+          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) s.val j)
           (augmentedOrdCochain f F V x
-            ⟨s.1 ∘ j.succAbove, CechCochains.strictMono_omit s.2 j⟩)) = 0
+            ⟨s.val ∘ j.succAbove, CechCochains.strictMono_omit s.property j⟩)) = 0
   rw [Fin.sum_univ_two]
   rw [hface 0, hface 1]
   simp
@@ -875,7 +875,7 @@ private lemma restrictedModuleSectionEquiv_moduleMap
     (x : Γ(restrictedModule f F p s, V)) :
     restrictedModuleSectionEquiv f G p s V
         (((restrictedModuleMap f φ p s).app V) x) =
-    φ.app (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1)
+    φ.app (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val)
         (restrictedModuleSectionEquiv f F p s V x) := by
   let U := equationsOpen f p s
   let xD : Γ((Scheme.Modules.pushforward U.ι).obj
@@ -954,7 +954,7 @@ private lemma termMap_sections {F G : X.Modules}
     (s : CechCochains.OrdIndex (I := Fin c) p) :
     positiveTermSectionsEquiv f G p V
         ((termMap f φ (p + 1)).app V x) s =
-      φ.app (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1)
+      φ.app (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val)
         (positiveTermSectionsEquiv f F p V x s) := by
   rw [positiveTermSectionsEquiv_apply]
   change restrictedModuleSectionEquiv f G p s V

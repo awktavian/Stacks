@@ -55,6 +55,10 @@ and the transport of K-flatness and of total complexes is
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.hasWeakSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_denseRestrict
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

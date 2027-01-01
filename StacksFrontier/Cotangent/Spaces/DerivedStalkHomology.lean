@@ -42,6 +42,9 @@ This is the form in which the proof of [Stacks, Tag 09DM] reads the vanishing `H
 * [Stacks Project, Tag 04EQ](https://stacks.math.columbia.edu/tag/04EQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -92,15 +95,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (W : Algebra
 
 /-- The point of the small étale site of `W`, with fibres in the universe of the coefficients,
 attached to a geometric point `x̄` of `W`. -/
-abbrev geometricSitePoint (x : GeometricPoint B S hS W.1) :
+abbrev geometricSitePoint (x : GeometricPoint B S hS W.obj) :
     (smallEtaleRingedTopos B S hS W).J.Point.{u + 1} :=
-  (etaleSitePoint B S hS W.1 x W.2).ulift.{u + 1}
+  (etaleSitePoint B S hS W.obj x W.property).ulift.{u + 1}
 
 /-- **The derived stalk at a geometric point.** The functor `D(𝒪_W) ⥤ D(𝒪_{W, x̄})`, `E ↦ E_x̄`,
 induced by the exact stalk functor at the geometric point `x̄`; the ring is the stalk of the lifted
 structure sheaf, which is the étale local ring by
 `AlgebraicGeometry.Space.smallEtaleStructureSheafULiftStalkEquiv`. -/
-noncomputable abbrev derivedStalk (x : GeometricPoint B S hS W.1) :
+noncomputable abbrev derivedStalk (x : GeometricPoint B S hS W.obj) :
     DerivedCategory (smallEtaleModulesULift B S hS W) ⥤
       DerivedCategory (ModuleCat.{u + 1} (((geometricSitePoint B S hS W x).presheafFiber
         (A := CommRingCat.{u + 1})).obj (smallEtaleStructureSheafULift B S hS W).obj)) :=
@@ -108,7 +111,7 @@ noncomputable abbrev derivedStalk (x : GeometricPoint B S hS W.1) :
 
 /-- **The stalk of a cohomology sheaf is the cohomology of the derived stalk**:
 `H^i(E)_x̄ ≅ H^i(E_x̄)`, the stalk functor being exact. -/
-noncomputable def homologyDerivedStalkIso (x : GeometricPoint B S hS W.1)
+noncomputable def homologyDerivedStalkIso (x : GeometricPoint B S hS W.obj)
     (E : DerivedCategory (smallEtaleModulesULift B S hS W)) (i : ℤ) :
     (Stacks.sheafModuleFiberOfCommRing (geometricSitePoint B S hS W x)
         (smallEtaleStructureSheafULift B S hS W)).obj
@@ -121,12 +124,12 @@ noncomputable def homologyDerivedStalkIso (x : GeometricPoint B S hS W.1)
 the geometric points.** -/
 theorem isZero_homology_of_forall_derivedStalk
     (E : DerivedCategory (smallEtaleModulesULift B S hS W)) (i : ℤ)
-    (h : ∀ x : GeometricPoint B S hS W.1,
+    (h : ∀ x : GeometricPoint B S hS W.obj,
       IsZero ((DerivedCategory.homologyFunctor _ i).obj ((derivedStalk B S hS W x).obj E))) :
     IsZero ((DerivedCategory.homologyFunctor (smallEtaleModulesULift B S hS W) i).obj E) :=
   Stacks.isZero_homology_of_forall_isZero_homology_derivedModuleFiber
     (smallEtaleStructureSheafULift B S hS W) E (geometricSitePoint B S hS W)
-    (isConservativeFamilyOfPoints_uliftEtaleSitePoint B S hS W.1 W.2) i h
+    (isConservativeFamilyOfPoints_uliftEtaleSitePoint B S hS W.obj W.property) i h
 
 end AlgebraicGeometry.Space
 

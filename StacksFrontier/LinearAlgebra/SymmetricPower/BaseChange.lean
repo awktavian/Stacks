@@ -297,7 +297,7 @@ noncomputable def symmetricPowerProj (n : ℕ) :
 theorem symmetricPowerProj_coe (n : ℕ) (x : SymPow.symmetricPower n R M) :
     symmetricPowerProj R M n (x : SymmetricAlgebra R M) = x :=
   Subtype.ext
-    (DirectSum.decompose_of_mem_same (fun k : ℕ => SymPow.symmetricPower k R M) x.2)
+    (DirectSum.decompose_of_mem_same (fun k : ℕ => SymPow.symmetricPower k R M) x.property)
 
 /-- The degree-`n` piece is a split summand of the symmetric algebra. -/
 theorem symmetricPowerProj_comp_subtype (n : ℕ) :
@@ -435,7 +435,7 @@ theorem symmetricAlgebraBaseChange_symm_incl_mem (n : ℕ)
   | tmul a x =>
       rw [symmetricPowerBaseChangeIncl_tmul, TensorProduct.tmul_eq_smul_one_tmul, map_smul]
       exact Submodule.smul_mem _ a
-        (symmetricAlgebraBaseChange_symm_one_tmul_mem R A M n _ x.2)
+        (symmetricAlgebraBaseChange_symm_one_tmul_mem R A M n _ x.property)
 
 /-- Every element of `Symⁿ_A(A ⊗_R M)` comes from `A ⊗_R Symⁿ_R(M)`. -/
 theorem exists_eq_symmetricAlgebraBaseChange_symm_incl :
@@ -480,7 +480,7 @@ noncomputable def symmetricPowerBaseChange (n : ℕ) :
       (symmetricAlgebraBaseChange_symm_incl_mem R A M n))
     ⟨fun _ _ h => injective_symmetricPowerBaseChangeIncl R A M n
       ((symmetricAlgebraBaseChange R A M).symm.injective (Subtype.ext_iff.1 h)),
-      fun w => (exists_eq_symmetricAlgebraBaseChange_symm_incl R A M n w w.2).imp
+      fun w => (exists_eq_symmetricAlgebraBaseChange_symm_incl R A M n w w.property).imp
         fun _ => Subtype.ext⟩
 
 /-- As an element of `Sym_A(A ⊗_R M)`, `symmetricPowerBaseChange R A M n y` is the image of

@@ -97,22 +97,18 @@ maximal ideal of `A`. -/
 public theorem dvd_ramificationIdx_of_pow_eq_algebraMap
     {A : Type u} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
     {C : Type v} [CommRing C] [IsDedekindDomain C] [Algebra A C] [FaithfulSMul A C]
-    {π : A} (hπ : Irreducible π) {n : ℕ} (hn : 0 < n) {a : C}
+    {π : A} (hπ : Irreducible π) {n : ℕ} {a : C}
     (ha : a ^ n = algebraMap A C π) (q : Ideal C) [hq : q.IsPrime]
     [q.LiesOver (IsLocalRing.maximalIdeal A)] :
     n ∣ q.ramificationIdx A := by
   have hpAne : IsLocalRing.maximalIdeal A ≠ ⊥ := IsDiscreteValuationRing.not_a_field A
   have hqprime := Ideal.prime_of_isPrime (Ideal.ne_bot_of_liesOver_of_ne_bot hpAne q) hq
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    exact hπ.ne_zero (FaithfulSMul.algebraMap_injective A C (by simpa [hn.ne'] using ha.symm))
   have hmap : (IsLocalRing.maximalIdeal A).map (algebraMap A C) = Ideal.span {a} ^ n := by
     rw [hπ.maximalIdeal_eq, Ideal.map_span, Set.image_singleton, ← ha,
       ← Ideal.span_singleton_pow]
   rw [Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity _ q
       (Ideal.map_ne_bot_of_ne_bot hpAne), hmap,
-    FiniteMultiplicity.multiplicity_pow hqprime (FiniteMultiplicity.of_prime_left hqprime
-      (by simpa [Ideal.span_singleton_eq_bot] using ha0))]
+    multiplicity_pow hqprime]
   exact dvd_mul_right _ _
 
 /-- If `n` is prime to `p` and `w` is a power of `p` (or `w = 1` when `p = 0`), then `n ∣ w * t`
@@ -162,7 +158,7 @@ public theorem primeToChar_divides_tameRamificationIndex
     (Set.mem_singleton_iff.mpr rfl)⟩
   have hαFpow : (αF : F) ^ n = algebraMap A F π := by
     apply Subtype.ext
-    show α ^ n = algebraMap F L (algebraMap A F π)
+    change α ^ n = algebraMap F L (algebraMap A F π)
     rw [← IsScalarTower.algebraMap_apply A F L]
     exact hαpow
   have hαFint : IsIntegral A αF := by
@@ -186,8 +182,8 @@ public theorem primeToChar_divides_tameRamificationIndex
     ⟨fun x : integralClosure A L ↦
       (Algebra.IsIntegral.isIntegral (R := A) (A := integralClosure A L) x).tower_top⟩
   have hq : q.IsMaximal := by
-    show (Ideal.comap (algebraMap C (integralClosure A L)) P).IsMaximal
-    exact Ideal.isMaximal_comap_of_isIntegral_of_isMaximal P
+    change (Ideal.comap (algebraMap C (integralClosure A L)) P).IsMaximal
+    exact Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := C) P
   refine ⟨hq, ?_⟩
   let : IsDedekindDomain C := IsIntegralClosure.isDedekindDomain A K F C
   let : P.LiesOver (IsLocalRing.maximalIdeal A) :=
@@ -200,7 +196,7 @@ public theorem primeToChar_divides_tameRamificationIndex
     simpa [← IsScalarTower.algebraMap_apply A K F] using congrArg Subtype.val h
   have hspec := IsDiscreteValuationRing.canonicalInertiaCharacter_spec.{u, v, w, w} A K F q
   exact dvd_of_dvd_primePow_mul hspec.1 hspec.2.1 hspec.2.2.1 hcoprime
-    (dvd_ramificationIdx_of_pow_eq_algebraMap hπ hn hpowC q)
+    (dvd_ramificationIdx_of_pow_eq_algebraMap hπ hpowC q)
 
 /-- Division telescopes along a divisibility chain `c ∣ a ∣ b`. -/
 private lemma nat_div_mul_div {a b c : ℕ} (hab : a ∣ b) (hca : c ∣ a) :
@@ -253,7 +249,7 @@ private lemma reindexed_character_spec
     simp only [map_pow, h (lev n)]
   refine ⟨horder, hcompat, ?_, ?_, hequiv⟩
   · intro g
-    show (∃ σ : G, θ σ = g) ↔ _
+    change (∃ σ : G, θ σ = g) ↔ _
     constructor
     · rintro ⟨σ, rfl⟩
       exact ⟨horder σ, hcompat σ⟩
@@ -272,7 +268,7 @@ private lemma reindexed_character_spec
             have h := hcompatN n (asN (lev n)) (by rw [hasN (lev n)]; exact hlev n)
             rwa [hasN (lev n)] at h
   · ext σ
-    show (θ σ = 1) ↔ (θS σ = 1)
+    change (θ σ = 1) ↔ (θS σ = 1)
     constructor
     · intro h
       funext t
@@ -335,13 +331,13 @@ public theorem exists_primeToChar_tameInertiaCharacter
     let p := ringChar (IsLocalRing.ResidueField A)
     let N := {n : ℕ // 0 < n ∧ (p = 0 ∨ Nat.Coprime n p)}
     ∃ θ : I →* (∀ _ : N, (B ⧸ P)ˣ),
-      (∀ σ : I, ∀ n : N, (θ σ n) ^ n.1 = 1) ∧
-      (∀ σ : I, ∀ n m : N, n.1 ∣ m.1 →
-        (θ σ m) ^ (m.1 / n.1) = θ σ n) ∧
+      (∀ σ : I, ∀ n : N, (θ σ n) ^ n.val = 1) ∧
+      (∀ σ : I, ∀ n m : N, n.val ∣ m.val →
+        (θ σ m) ^ (m.val / n.val) = θ σ n) ∧
       (∀ f : ∀ _ : N, (B ⧸ P)ˣ,
         (f ∈ θ.range ↔
-          ((∀ n : N, (f n) ^ n.1 = 1) ∧
-           (∀ n m : N, n.1 ∣ m.1 → (f m) ^ (m.1 / n.1) = f n)))) ∧
+          ((∀ n : N, (f n) ^ n.val = 1) ∧
+           (∀ n m : N, n.val ∣ m.val → (f m) ^ (m.val / n.val) = f n)))) ∧
       (∀ τ : D, ∀ σ : I,
         ∃ ρ : I,
           (ρ : Gal(L/K)) = (τ : Gal(L/K)) * (σ : Gal(L/K)) *
@@ -364,7 +360,7 @@ public theorem exists_primeToChar_tameInertiaCharacter
           (IsScalarTower.toAlgHom A F L).mapIntegralClosure
         let q := P.comap f.toRingHom
         ∀ [q.IsMaximal], ∀ n : N,
-          n.1 ∣ IsDiscreteValuationRing.tameRamificationIndex A F q →
+          n.val ∣ IsDiscreteValuationRing.tameRamificationIndex A F q →
           ∀ σ : I,
             ∃ σF : q.inertia Gal(F/K),
               (σF : Gal(F/K)) =
@@ -372,8 +368,8 @@ public theorem exists_primeToChar_tameInertiaCharacter
                   (F : IntermediateField K L) ∧
               ((θ σ n : (B ⧸ P)ˣ) : B ⧸ P) =
                 (Ideal.quotientMap P f.toRingHom le_rfl)
-                  (((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).1.1) ^
-                    (IsDiscreteValuationRing.tameRamificationIndex A F q / n.1))) ∧
+                  (((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).val.val) ^
+                    (IsDiscreteValuationRing.tameRamificationIndex A F q / n.val))) ∧
       (p = 0 → θ.ker = ⊥) ∧
       (0 < p →
         ∀ (H : Type*) [Group H] [Finite H] (f : θ.ker →* H),
@@ -385,8 +381,9 @@ public theorem exists_primeToChar_tameInertiaCharacter
     exists_tameInertiaCharacter.{u, v, w, u_1} A K L P
   intro B I D p N
   let := IsIntegralClosure.MulSemiringAction A K L B
-  have hcofinal (n : N) : ∃ m : S, n.1 ∣ m.1 := by
-    obtain ⟨F, hq, hdiv⟩ := primeToChar_divides_tameRamificationIndex A K L P n.1 n.2.1 n.2.2
+  have hcofinal (n : N) : ∃ m : S, n.val ∣ m.val := by
+    obtain ⟨F, hq, hdiv⟩ :=
+      primeToChar_divides_tameRamificationIndex A K L P n.val n.property.1 n.property.2
     let C := integralClosure A F
     let : IsScalarTower A F L := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
     let f : C →ₐ[A] integralClosure A L := (IsScalarTower.toAlgHom A F L).mapIntegralClosure
@@ -394,18 +391,19 @@ public theorem exists_primeToChar_tameInertiaCharacter
     let : q.IsMaximal := hq
     exact ⟨⟨_, (hSfinite F).choose⟩, hdiv⟩
   let lev (n : N) : S := Classical.choose (hcofinal n)
-  have hlev (n : N) : n.1 ∣ (lev n).1 := Classical.choose_spec (hcofinal n)
-  have hSdir' (t s : S) : ∃ k : S, t.1 ∣ k.1 ∧ s.1 ∣ k.1 := by
-    obtain ⟨k, hk, htk, hsk⟩ := hSdir t.1 t.2 s.1 s.2
+  have hlev (n : N) : n.val ∣ (lev n).val := Classical.choose_spec (hcofinal n)
+  have hSdir' (t s : S) : ∃ k : S, t.val ∣ k.val ∧ s.val ∣ k.val := by
+    obtain ⟨k, hk, htk, hsk⟩ := hSdir t.val t.property s.val s.property
     exact ⟨⟨k, hk⟩, htk, hsk⟩
-  let θ : I →* (∀ _ : N, (B ⧸ P)ˣ) := reindexCharacter (fun t : S => t.1) (fun n : N => n.1) θS lev
-  have hcoord (σ : I) (n : N) (t : S) (hnt : n.1 ∣ t.1) : θ σ n = θS σ t ^ (t.1 / n.1) :=
-    pow_div_eq_of_compatible (fun t : S => t.1) (θS σ) hSdir' (hScompat σ) (hlev n) hnt
+  let θ : I →* (∀ _ : N,
+      (B ⧸ P)ˣ) := reindexCharacter (fun t : S => t.val) (fun n : N => n.val) θS lev
+  have hcoord (σ : I) (n : N) (t : S) (hnt : n.val ∣ t.val) : θ σ n = θS σ t ^ (t.val / n.val) :=
+    pow_div_eq_of_compatible (fun t : S => t.val) (θS σ) hSdir' (hScompat σ) (hlev n) hnt
   let asN (t : S) : N :=
-    ⟨t.1, hSpos t.1 t.2, or_iff_not_imp_left.mpr fun hp => hScoprime hp t.1 t.2⟩
+    ⟨t.val, hSpos t.val t.property, or_iff_not_imp_left.mpr fun hp => hScoprime hp t.val t.property⟩
   obtain ⟨horder, hcompat, hrange, hkerEq, hequiv⟩ :=
     reindexed_character_spec (G := I) (U := (B ⧸ P)ˣ) (V := B ⧸ P)
-      (fun t : S => t.1) (fun n : N => n.1) (fun t => hSpos t.1 t.2) hSdir'
+      (fun t : S => t.val) (fun n : N => n.val) (fun t => hSpos t.val t.property) hSdir'
       θS hSorder hSsurj θ asN (fun _ => rfl) lev hlev hcoord
   refine ⟨θ, horder, hcompat, hrange, fun τ σ => ?_, fun τ σ hσ => ?_, fun F => ?_,
     fun hp => hkerEq.trans (hSzero hp), fun hp => isPGroup_of_subgroup_eq hkerEq p (hSpro hp)⟩
@@ -427,12 +425,12 @@ public theorem exists_primeToChar_tameInertiaCharacter
     let t : S := ⟨IsDiscreteValuationRing.tameRamificationIndex A F q, hL.choose⟩
     refine ⟨σF, (hL.choose_spec σ).choose_spec.1, ?_⟩
     calc
-      ↑(θ σ n) = ↑(θS σ t ^ (t.1 / n.1)) := congrArg Units.val (hcoord σ n t hdiv)
+      ↑(θ σ n) = ↑(θS σ t ^ (t.val / n.val)) := congrArg Units.val (hcoord σ n t hdiv)
       _ = ((Ideal.quotientMap P f.toRingHom le_rfl)
-          (((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).1.1)) ^
-            (t.1 / n.1)) := by
+          (((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).val.val)) ^
+            (t.val / n.val)) := by
         rw [Units.val_pow_eq_pow_val]
-        exact congrArg (fun z : B ⧸ P => z ^ (t.1 / n.1)) (hL.choose_spec σ).choose_spec.2
+        exact congrArg (fun z : B ⧸ P => z ^ (t.val / n.val)) (hL.choose_spec σ).choose_spec.2
       _ = _ := (map_pow _ _ _).symm
 
 end Stacks.FundamentalGroup

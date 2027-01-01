@@ -107,12 +107,15 @@ public theorem fiberSquareComparison_chosenPullbacks_obj_iso_hom [p.IsFibered] {
       (pullbackFiberCompIso' z i f (f ≫ i) rfl).hom ≫
         (pullbackFiberCompIso' z j g (f ≫ i) h.symm).inv := by
   refine fiber_hom_ext_of_cartesian (g ≫ j)
-    (IsPreFibered.pullbackMap (pullbackFiber p z j).2 g ≫ IsPreFibered.pullbackMap z.2 j)
+    (IsPreFibered.pullbackMap (pullbackFiber p z j).property g ≫
+        IsPreFibered.pullbackMap z.property j)
     (isCartesian_pullbackMap_comp_pullbackMap z j g (g ≫ j) rfl) _ _ ?_
   have hcontract : Fiber.fiberInclusion.map ((pullbackFiberCompIso' z i f (f ≫ i) rfl).hom ≫
         (pullbackFiberCompIso' z j g (f ≫ i) h.symm).inv) ≫
-        IsPreFibered.pullbackMap (pullbackFiber p z j).2 g ≫ IsPreFibered.pullbackMap z.2 j =
-      IsPreFibered.pullbackMap (pullbackFiber p z i).2 f ≫ IsPreFibered.pullbackMap z.2 i := by
+        IsPreFibered.pullbackMap (pullbackFiber p z
+            j).property g ≫ IsPreFibered.pullbackMap z.property j =
+      IsPreFibered.pullbackMap (pullbackFiber p z
+          i).property f ≫ IsPreFibered.pullbackMap z.property i := by
     simp
   exact (fiberSquareComparison_obj_iso_hom_fac p (chosenPullbacks p) f g i j h z).trans
     hcontract.symm

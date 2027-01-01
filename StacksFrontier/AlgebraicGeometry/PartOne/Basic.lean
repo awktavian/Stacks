@@ -98,24 +98,24 @@ theorem exists_finite_affine_trivializing_cover [CompactSpace X] (M : X.Modules)
         ∀ i, Nonempty (Stacks.SheafDescent.Trivialization X.presheaf M.val (W i)) := by
   classical
   obtain ⟨V, hV, htriv⟩ := Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-    (X := X.toRingedSpace) X.ringCatSheaf.2 M
+    (X := X.toRingedSpace) X.ringCatSheaf.property M
   have hcov : (Set.univ : Set X) ⊆
-      ⋃ A : {A : X.affineOpens // ∃ z : X, (A.1 : X.Opens) ≤ V z},
-        ((A.1.1 : X.Opens) : Set X) := by
+      ⋃ A : {A : X.affineOpens // ∃ z : X, (A.val : X.Opens) ≤ V z},
+        ((A.val.val : X.Opens) : Set X) := by
     intro x _
     obtain ⟨z, hz⟩ : ∃ z : X, x ∈ V z := Opens.mem_iSup.mp (hV ▸ Opens.mem_top x)
     obtain ⟨-, ⟨A, hA, rfl⟩, hxA, hAV⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hz (V z).2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hz (V z).is_open'
     exact Set.mem_iUnion.mpr ⟨⟨⟨A, hA⟩, ⟨z, hAV⟩⟩, hxA⟩
   obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover
-    (fun A : {A : X.affineOpens // ∃ z : X, (A.1 : X.Opens) ≤ V z} =>
-      ((A.1.1 : X.Opens) : Set X))
-    (fun A => A.1.1.2) hcov
-  refine ⟨{i : {A : X.affineOpens // ∃ z : X, (A.1 : X.Opens) ≤ V z} // i ∈ T}, inferInstance,
-    fun i => (i.1.1.1 : X.Opens), fun i => i.1.1.2, fun x hx => ?_, fun i => ?_⟩
+    (fun A : {A : X.affineOpens // ∃ z : X, (A.val : X.Opens) ≤ V z} =>
+      ((A.val.val : X.Opens) : Set X))
+    (fun A => A.val.val.is_open') hcov
+  refine ⟨{i : {A : X.affineOpens // ∃ z : X, (A.val : X.Opens) ≤ V z} // i ∈ T}, inferInstance,
+    fun i => (i.val.val.val : X.Opens), fun i => i.val.val.property, fun x hx => ?_, fun i => ?_⟩
   · obtain ⟨A, hAT, hxA⟩ := Set.mem_iUnion₂.mp (hT (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨A, hAT⟩, hxA⟩
-  · obtain ⟨z, hz⟩ := i.1.2
+  · obtain ⟨z, hz⟩ := i.val.property
     exact ⟨(htriv z).some.comp (homOfLE hz)⟩
 
 /-- **`X_s ∩ Uⱼ = D(fⱼ)`, the displayed step of the proof of [Stacks, Tag 01PW].** Over the cover

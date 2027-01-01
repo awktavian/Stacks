@@ -85,9 +85,9 @@ image of a morphism, the map `Mor(a, b) ⟶ Mor(F a, F b)` of Stacks 042V is sur
 sections over `g`. -/
 theorem surjective_liftedMorPresheafMap_app (hF : p.IsFibredOneMorphism r F) {U : 𝒞}
     (a b : p.Fiber U) (g : (Over U)ᵒᵖ)
-    (hfull : ∀ t : F.obj (Functor.pullbackFiber p a g.unop.hom).1 ⟶
-        F.obj (Functor.pullbackFiber p b g.unop.hom).1,
-      ∃ m : (Functor.pullbackFiber p a g.unop.hom).1 ⟶ (Functor.pullbackFiber p b g.unop.hom).1,
+    (hfull : ∀ t : F.obj (Functor.pullbackFiber p a g.unop.hom).val ⟶
+        F.obj (Functor.pullbackFiber p b g.unop.hom).val,
+      ∃ m : (Functor.pullbackFiber p a g.unop.hom).val ⟶ (Functor.pullbackFiber p b g.unop.hom).val,
         F.map m = t) :
     Function.Surjective ((liftedMorPresheafMap.{_, _, _, _, _, v'} hF a b).app g) := by
   intro n
@@ -95,7 +95,7 @@ theorem surjective_liftedMorPresheafMap_app (hF : p.IsFibredOneMorphism r F) {U 
     (hF.mapPullbackFiberIso b g.unop.hom).hom
   obtain ⟨m, hm⟩ := hfull (Functor.Fiber.fiberInclusion.map t)
   have hmv : p.IsHomLift (𝟙 g.unop.left) m :=
-    Functor.isHomLift_of_isHomLift_map_of_comp_eq hF.comp_eq _ m (by rw [hm]; exact t.2)
+    Functor.isHomLift_of_isHomLift_map_of_comp_eq hF.comp_eq _ m (by rw [hm]; exact t.property)
   let m' : Functor.pullbackFiber p a g.unop.hom ⟶ Functor.pullbackFiber p b g.unop.hom :=
     Functor.Fiber.homMk p _ m
   have ht : (Functor.fiberFunctorOfCompEq hF.comp_eq g.unop.left).map m' = t := by

@@ -123,7 +123,7 @@ private theorem exists_isOpen_nonempty_subset_of_topologicalKrullDim_le
   by_contra hcon
   have hint : interior Z = ∅ := by
     by_contra h
-    exact hcon ⟨interior Z, isOpen_interior, Set.nonempty_iff_ne_empty.mpr h, interior_subset⟩
+    exact hcon ⟨interior Z, isOpen_interior, Set.ne_empty_iff_nonempty.mp h, interior_subset⟩
   have hnd : IsNowhereDense Z := by rw [IsNowhereDense, hZ.closure_eq]; exact hint
   exact absurd (hnd.topologicalKrullDim_lt hZ ‹Nonempty T› hfin) (not_lt.mpr hdim)
 
@@ -161,10 +161,10 @@ private theorem exists_opens_isOpenImmersion_comp_of_closedImmersion_square
       N ⊆ (N₀ : Set V) ∧ NoetherianSpace ↥N ∧
       topologicalKrullDim ↥N = topologicalKrullDimAt V (c z) := by
     obtain ⟨⟨D, hDmem, hDopen, hDdim⟩, hDleast⟩ := topologicalKrullDimAt_isLeast V (c z)
-    refine ⟨(N₀ : Set V) ∩ D, N₀.2.inter hDopen, ⟨hN₀mem, hDmem⟩, Set.inter_subset_left,
+    refine ⟨(N₀ : Set V) ∩ D, N₀.is_open'.inter hDopen, ⟨hN₀mem, hDmem⟩, Set.inter_subset_left,
       NoetherianSpace.of_subset (W := (N₀ : Set V)) Set.inter_subset_left, le_antisymm ?_ ?_⟩
     · rw [hDdim]; exact topologicalKrullDim_le_of_subset Set.inter_subset_right
-    · exact hDleast ⟨(N₀ : Set V) ∩ D, ⟨hN₀mem, hDmem⟩, N₀.2.inter hDopen, rfl⟩
+    · exact hDleast ⟨(N₀ : Set V) ∩ D, ⟨hN₀mem, hDmem⟩, N₀.is_open'.inter hDopen, rfl⟩
   have : NoetherianSpace ↥N := hNnoeth
   have : Nonempty ↥N := ⟨⟨c z, hNmem⟩⟩
   -- The range of the closed immersion `c`, a closed subset of `V` of full local dimension.
@@ -174,9 +174,9 @@ private theorem exists_opens_isOpenImmersion_comp_of_closedImmersion_square
     have hpre : ((Subtype.val : ↥N → V) ⁻¹' Set.range c) =
         ((Subtype.val : ↥N → V) ⁻¹' (Set.range c ∩ N)) := by
       ext t
-      exact ⟨fun h => ⟨h, t.2⟩, fun h => h.1⟩
+      exact ⟨fun h => ⟨h, t.property⟩, fun h => h.1⟩
     have hind : Topology.IsInducing
-        (fun t : ↥(⇑c ⁻¹' N) => (⟨c t.1, ⟨t.1, rfl⟩, t.2⟩ : ↥(Set.range c ∩ N))) :=
+        (fun t : ↥(⇑c ⁻¹' N) => (⟨c t.val, ⟨t.val, rfl⟩, t.property⟩ : ↥(Set.range c ∩ N))) :=
       Topology.IsInducing.subtypeVal.of_comp_iff.mp
         (c.isClosedEmbedding.isEmbedding.isInducing.comp Topology.IsInducing.subtypeVal)
     calc topologicalKrullDim ↥N
@@ -194,12 +194,12 @@ private theorem exists_opens_isOpenImmersion_comp_of_closedImmersion_square
       (O : Set V) ⊆ (N₀ : Set V) ∧ (O : Set V).Nonempty := by
     obtain ⟨O', hO'open, hO'ne, hO'sub⟩ :=
       exists_isOpen_nonempty_subset_of_topologicalKrullDim_le
-        (T := ↥N) (hZclosed.preimage continuous_subtype_val)
+        (T := ↥N) (hZclosed.preimage continuous_subtypeVal)
         (by rw [hNdim]; exact hfin) hSdim
     refine ⟨⟨Subtype.val '' O', hNopen.isOpenEmbedding_subtypeVal.isOpenMap _ hO'open⟩,
       ?_, ?_, hO'ne.image _⟩
     · rintro _ ⟨t, ht, rfl⟩; exact hO'sub ht
-    · rintro _ ⟨t, -, rfl⟩; exact hNsub t.2
+    · rintro _ ⟨t, -, rfl⟩; exact hNsub t.property
   -- `O` is reduced, being an open subscheme of a scheme smooth over a reduced affine scheme.
   have hOle : O ≤ p ⁻¹ᵁ Y₀ := fun _ h => hN₀sub (hOsubN h)
   have : IsReduced O.toScheme := isReduced_of_isOpenImmersion (V.homOfLE hOle)
@@ -207,12 +207,12 @@ private theorem exists_opens_isOpenImmersion_comp_of_closedImmersion_square
   have : IsClosedImmersion (c ∣_ O) :=
     IsZariskiLocalAtTarget.restrict (P := @IsClosedImmersion) inferInstance O
   -- Every point of `O` lifts to a point of `c ⁻¹ᵁ O`, since `O` lies in the range of `c`.
-  have hlift : ∀ o ∈ (O : Set V), ∃ w : (c ⁻¹ᵁ O).toScheme, c w.1 = o := fun o ho => by
+  have hlift : ∀ o ∈ (O : Set V), ∃ w : (c ⁻¹ᵁ O).toScheme, c w.val = o := fun o ho => by
     obtain ⟨w, hw⟩ := hOsubZ ho
     exact ⟨⟨w, show c w ∈ O by rw [hw]; exact ho⟩, hw⟩
   have : Surjective (c ∣_ O) := by
     refine ⟨fun t => ?_⟩
-    obtain ⟨w, hw⟩ := hlift t.1 t.2
+    obtain ⟨w, hw⟩ := hlift t.val t.property
     exact ⟨w, Subtype.ext (by rw [morphismRestrict_base_coe]; exact hw)⟩
   have : IsIso (c ∣_ O) := isIso_of_isClosedImmersion_of_surjective _
   -- `W` is the image of `c ⁻¹ᵁ O` under the étale morphism `e`.
@@ -225,7 +225,7 @@ private theorem exists_opens_isOpenImmersion_comp_of_closedImmersion_square
       (c ⁻¹ᵁ O).ι ≫ e := IsOpenImmersion.lift_fac _ _ _
   have : Surjective (IsOpenImmersion.lift W.ι ((c ⁻¹ᵁ O).ι ≫ e) hqsub) := by
     refine ⟨fun t => ?_⟩
-    obtain ⟨w, hw⟩ : t.1 ∈ Set.range ((c ⁻¹ᵁ O).ι ≫ e) := hWrange ▸ t.2
+    obtain ⟨w, hw⟩ : t.val ∈ Set.range ((c ⁻¹ᵁ O).ι ≫ e) := hWrange ▸ t.property
     refine ⟨w, W.ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, hqfac]
     exact hw.trans (W.ι_apply t).symm

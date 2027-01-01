@@ -22,6 +22,14 @@ approximated above `m` by a bounded complex, and finitely many such charts cover
   on a quasi-compact algebraic space.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.sliceToChartModules_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -35,7 +43,7 @@ a retract of a finite free module on the chart space, in the spelling of
 `AlgebraicGeometry.Space.HasStrictlyPerfectModel`. -/
 private theorem isRetractOfFiniteFree_sliceToChartModules_aux {B : BigFppfSite.{u'}}
     {S : Scheme.{u'}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (V : SmallEtale B S hS X.1) (M : SheafOfModules.{u'} ((structureRingSheaf B S hS X).over V))
+    (V : SmallEtale B S hS X.obj) (M : SheafOfModules.{u'} ((structureRingSheaf B S hS X).over V))
     (hM : IsDirectSummandOfFiniteFree ((structureRingSheaf B S hS X).over V) M) :
     IsRetractOfFiniteFree (SheafOfModules.unit
       (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X V)))
@@ -58,8 +66,6 @@ private theorem isRetractOfFiniteFree_sliceToChartModules_aux {B : BigFppfSite.{
         (SheafOfModules.unit (structureRingSheaf B S hS X)) ≪≫
       modulePullbackUnitIso B S hS (chartToSpace B S hS X V)) hret
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **An `m`-pseudo-coherent object has strictly perfect approximations on an étale covering of
@@ -68,10 +74,10 @@ every chart**, read on the chart spaces: the converse of
 private theorem exists_chart_approximation_of_isPseudoCoherentFrom_aux {B : BigFppfSite.{u'}}
     {S : Scheme.{u'}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
     (E : DerivedCategory (SheafOfModules.{u'} (ringedToposStructureRingSheaf B S hS X))) (m : ℤ)
-    (hE : RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.1 X.2) E m)
-    (U : SmallEtale B S hS X.1) :
-    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.1 U ∧
-      ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), R g →
+    (hE : RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.obj X.property) E m)
+    (U : SmallEtale B S hS X.obj) :
+    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.obj U ∧
+      ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), R g →
         ∃ P : CochainComplex (SheafOfModules.{u'}
             (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X V))) ℤ,
           (∀ j, IsRetractOfFiniteFree (SheafOfModules.unit
@@ -85,13 +91,13 @@ private theorem exists_chart_approximation_of_isPseudoCoherentFrom_aux {B : BigF
   obtain ⟨R, hR, hP⟩ := hE' U
   refine ⟨R, hR, fun V g hg ↦ ?_⟩
   obtain ⟨P, ⟨hbd, hterm⟩, α, hαi, hαe⟩ := hP g hg
-  have : HasSheafify ((SmallEtale.topology B S hS X.1).over V) AddCommGrpCat.{u'} :=
-    SmallEtale.instHasSheafifyOver B S hS X.1 _ V
-  have : ((SmallEtale.topology B S hS X.1).over V).WEqualsLocallyBijective AddCommGrpCat.{u'} :=
-    SmallEtale.instWEqualsLocallyBijectiveOver B S hS X.1 _ V
-  have : HasSheafify (SmallEtale.topology B S hS (chartSpace B S hS X V).1) AddCommGrpCat.{u'} :=
+  have : HasSheafify ((SmallEtale.topology B S hS X.obj).over V) AddCommGrpCat.{u'} :=
+    SmallEtale.instHasSheafifyOver B S hS X.obj _ V
+  have : ((SmallEtale.topology B S hS X.obj).over V).WEqualsLocallyBijective AddCommGrpCat.{u'} :=
+    SmallEtale.instWEqualsLocallyBijectiveOver B S hS X.obj _ V
+  have : HasSheafify (SmallEtale.topology B S hS (chartSpace B S hS X V).obj) AddCommGrpCat.{u'} :=
     SmallEtale.instHasSheafify B S hS _ _
-  have : (SmallEtale.topology B S hS (chartSpace B S hS X V).1).WEqualsLocallyBijective
+  have : (SmallEtale.topology B S hS (chartSpace B S hS X V).obj).WEqualsLocallyBijective
       AddCommGrpCat.{u'} :=
     SmallEtale.instWEqualsLocallyBijective B S hS _ _
   let E₀ : CochainComplex (SheafOfModules.{u'} (ringedToposStructureRingSheaf B S hS X)) ℤ := E'
@@ -159,8 +165,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] etaleModulePullback_additive
@@ -171,9 +175,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A sheaf of modules restricting to zero on the slice at a chart `V` has empty support over the
 image of `V`. -/
 theorem supportOfSheaf_inter_range_eq_empty_of_isZero_over (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
-    (hM : IsZero (M.over (V : (smallEtaleRingedSite B S hS X.1 X.2).C))) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ∩
+    (M : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
+    (hM : IsZero (M.over (V : (smallEtaleRingedSite B S hS X.obj X.property).C))) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ∩
       Set.range (pointsMap B S hS _ (chartToSpace B S hS X V).hom) = ∅ := by
   have h0 : IsZero ((etaleModulePullback B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj M) := by
@@ -189,54 +193,57 @@ theorem supportOfSheaf_inter_range_eq_empty_of_isZero_over (X : AlgebraicSpaces 
 /-- **An `m`-pseudo-coherent object on a quasi-compact algebraic space is bounded above**: its
 cohomology sheaves vanish in all sufficiently large degrees. -/
 theorem exists_isZero_homology_of_isPseudoCoherentFrom (X : AlgebraicSpaces B S hS)
-    (hX : IsQuasiCompactSpace B S hS X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (m : ℤ)
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m) :
+    (hX : IsQuasiCompactSpace B S hS X.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (m : ℤ)
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m) :
     ∃ b : ℤ, ∀ j : ℤ, b < j →
-      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) j).obj E) := by
+      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+          j).obj E) := by
   classical
-  let := pointTopology B S hS X.1
-  have := compactSpace_points_of_isQuasiCompactSpace B S hS X.2 hX
-  obtain ⟨U₀, a, ha_surj, ha_et⟩ := X.2.exists_atlas
-  let C₀ : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk a, ha_et⟩
+  let := pointTopology B S hS X.obj
+  have := compactSpace_points_of_isQuasiCompactSpace B S hS X.property hX
+  obtain ⟨U₀, a, ha_surj, ha_et⟩ := X.property.exists_atlas
+  let C₀ : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk a, ha_et⟩
   obtain ⟨R, hR, hbd⟩ := RingedSite.exists_local_isZero_homology_gt_general
-    (smallEtaleRingedSite B S hS X.1 X.2) E m hE (C₀ : (smallEtaleRingedSite B S hS X.1 X.2).C)
-  let I := Σ V : SmallEtale B S hS X.1, {h : V ⟶ C₀ // R h}
-  let O : I → Set (points B S hS X.1) := fun i =>
+    (smallEtaleRingedSite B S hS X.obj
+        X.property) E m hE (C₀ : (smallEtaleRingedSite B S hS X.obj X.property).C)
+  let I := Σ V : SmallEtale B S hS X.obj, {h : V ⟶ C₀ // R h}
+  let O : I → Set (points B S hS X.obj) := fun i =>
     Set.range (pointsMap B S hS _ (chartToSpace B S hS X i.1).hom)
   have hO : ∀ i, IsOpen (O i) := fun i =>
-    let := pointTopology B S hS (yoneda.obj i.1.1.left)
-    (isOpenMap_pointsMap_of_isEtale B S hS _ (isAlgebraicSpace_yoneda B S hS _) X.2
-      ((isEtale_iff_presheaf_of_yoneda B S hS _).2 i.1.2)).isOpen_range
+    let := pointTopology B S hS (yoneda.obj i.1.obj.left)
+    (isOpenMap_pointsMap_of_isEtale B S hS _ (isAlgebraicSpace_yoneda B S hS _) X.property
+      ((isEtale_iff_presheaf_of_yoneda B S hS _).2 i.1.property)).isOpen_range
   have hcov : Set.univ ⊆ ⋃ i, O i := by
     intro x _
-    obtain ⟨u, rfl⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U₀ a).1 ha_surj x
-    obtain ⟨V, g, hg, w, hw⟩ := (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.1 _).1 hR
+    obtain ⟨u, rfl⟩ := (surjective_iff_surjective_pointsMap B S hS X.obj X.property U₀
+        a).1 ha_surj x
+    obtain ⟨V, g, hg, w, hw⟩ := (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.obj _).1 hR
       (pointsToScheme B S hS U₀ u)
     obtain ⟨V', k, h, hh, rfl⟩ := hg
-    let V'' : SmallEtale B S hS X.1 := V'
+    let V'' : SmallEtale B S hS X.obj := V'
     let h' : V'' ⟶ C₀ := h
     let k' : V ⟶ V'' := k
     obtain ⟨w', rfl⟩ := surjective_pointsToScheme B S hS _ w
     refine Set.mem_iUnion.2 ⟨⟨V'', h', hh⟩, pointsMap B S hS _ (yoneda.map
-      ((SmallEtale.toOver B S hS X.1).map k')) w', ?_⟩
-    have hu : pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS X.1).map (k' ≫ h'))) w' =
+      ((SmallEtale.toOver B S hS X.obj).map k')) w', ?_⟩
+    have hu : pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS X.obj).map (k' ≫ h'))) w' =
         u := by
       refine injective_pointsToScheme B S hS U₀ ?_
       rw [pointsToScheme_pointsMap_yoneda]
       exact hw
-    have hV : V''.1.hom = yoneda.map ((SmallEtale.toOver B S hS X.1).map h') ≫ a :=
+    have hV : V''.obj.hom = yoneda.map ((SmallEtale.toOver B S hS X.obj).map h') ≫ a :=
       (CostructuredArrow.w h'.hom).symm
     rw [← hu]
     have e1 := congrFun (pointsMap_comp B S hS _ (yoneda.map
-      ((SmallEtale.toOver B S hS X.1).map k')) V''.1.hom) w'
+      ((SmallEtale.toOver B S hS X.obj).map k')) V''.obj.hom) w'
     have e2 := congrFun (pointsMap_comp B S hS _ (yoneda.map
-      ((SmallEtale.toOver B S hS X.1).map (k' ≫ h'))) a) w'
-    show pointsMap B S hS _ V''.1.hom _ = _
+      ((SmallEtale.toOver B S hS X.obj).map (k' ≫ h'))) a) w'
+    change pointsMap B S hS _ V''.obj.hom _ = _
     refine e1.symm.trans (Eq.trans ?_ e2)
     rw [hV, Functor.map_comp, Functor.map_comp, Category.assoc]
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover O hO hcov
-  choose b hb using fun i : I => hbd i.2.1 i.2.2
+  choose b hb using fun i : I => hbd i.2.val i.2.property
   refine ⟨∑ i ∈ F, |b i|, fun j hj => ?_⟩
   refine isZero_of_supportOfSheaf_eq_empty B S hS X _ ?_
   refine Set.eq_empty_of_forall_notMem fun x hx => ?_
@@ -257,10 +264,10 @@ every chart**, read on the chart spaces: the converse of
 `AlgebraicGeometry.Space.isPseudoCoherentFrom_of_chart_approximation`. -/
 theorem exists_chart_approximation_of_isPseudoCoherentFrom {X : AlgebraicSpaces B S hS}
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (m : ℤ)
-    (hE : RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.1 X.2) E m)
-    (U : SmallEtale B S hS X.1) :
-    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.1 U ∧
-      ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), R g →
+    (hE : RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.obj X.property) E m)
+    (U : SmallEtale B S hS X.obj) :
+    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.obj U ∧
+      ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), R g →
         ∃ P : CochainComplex (SheafOfModules.{u}
             (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X V))) ℤ,
           (∀ j, IsRetractOfFiniteFree (SheafOfModules.unit
@@ -285,9 +292,10 @@ theorem _root_.DerivedCategory.ApproximatesFrom.comp_iso {C : Type*} [Category* 
 is a chart of `Y`, and the strictly perfect approximations of `E` on a covering of that chart of
 `Y` are approximations of `E|_X` on the corresponding covering of the chart of `X`. -/
 theorem isPseudoCoherentFrom_etaleRestrict {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) (m : ℤ)
-    (hE : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherentFrom E m) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom
+    (hf : IsEtale B S hS f.hom) (E : DerivedCategory
+        (Modules.{u, u} B S hS Y.obj Y.property)) (m : ℤ)
+    (hE : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherentFrom E m) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom
       ((etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategory.obj E) m := by
   refine RingedSite.isPseudoCoherentFrom_of_iso _ m ?_
     ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).app E).symm
@@ -306,17 +314,17 @@ theorem isPseudoCoherentFrom_etaleRestrict {X Y : AlgebraicSpaces B S hS} (f : X
   rw [SmallEtale.mem_topology_iff_exists_mem_range]
   intro z
   obtain ⟨W', m₁, ⟨W'', m', m'', hm'', rfl⟩, w', hw'⟩ :=
-    (SmallEtale.mem_topology_iff_exists_mem_range B S hS Y.1 _).1 hR' z
-  have hm''w : yoneda.map ((SmallEtale.toOver B S hS Y.1).map m'') ≫ U.1.hom ≫ f.hom =
-      W''.1.hom := CostructuredArrow.w m''.hom
-  let q : W''.1.left ⟶ U.1.left := (SmallEtale.toOver B S hS Y.1).map m''
-  have hWx : IsEtaleChart B S hS X.1 (CostructuredArrow.mk (yoneda.map q ≫ U.1.hom)) :=
-    etale_comp_of_scheme B S hS q U.1.hom (etale_toScheme_toOver_map B S hS Y.1 m'') U.2
-  let Wx : SmallEtale B S hS X.1 := ⟨_, hWx⟩
+    (SmallEtale.mem_topology_iff_exists_mem_range B S hS Y.obj _).1 hR' z
+  have hm''w : yoneda.map ((SmallEtale.toOver B S hS Y.obj).map m'') ≫ U.obj.hom ≫ f.hom =
+      W''.obj.hom := CostructuredArrow.w m''.hom
+  let q : W''.obj.left ⟶ U.obj.left := (SmallEtale.toOver B S hS Y.obj).map m''
+  have hWx : IsEtaleChart B S hS X.obj (CostructuredArrow.mk (yoneda.map q ≫ U.obj.hom)) :=
+    etale_comp_of_scheme B S hS q U.obj.hom (etale_toScheme_toOver_map B S hS Y.obj m'') U.property
+  let Wx : SmallEtale B S hS X.obj := ⟨_, hWx⟩
   let gx : Wx ⟶ U := ObjectProperty.homMk (CostructuredArrow.homMk q rfl)
   have hc : chartToSpace B S hS X Wx ≫ f = chartToSpace B S hS Y W'' := by
     refine ObjectProperty.hom_ext _ ?_
-    show (yoneda.map q ≫ U.1.hom) ≫ f.hom = W''.1.hom
+    change (yoneda.map q ≫ U.obj.hom) ≫ f.hom = W''.obj.hom
     rw [Category.assoc]
     exact hm''w
   refine ⟨Wx, gx, Sieve.le_generate _ _ _ ?_, ?_⟩
@@ -328,7 +336,7 @@ theorem isPseudoCoherentFrom_etaleRestrict {X Y : AlgebraicSpaces B S hS} (f : X
         ((smallEtaleDerivedModulePullbackCompIso B S hS (chartToSpace B S hS X Wx) f).app E).symm
     obtain ⟨h1, h2⟩ := DerivedCategory.ApproximatesFrom.comp_iso φ e m ⟨hiso, hepi⟩
     exact ⟨P, hP, hb, φ ≫ e.hom, h1, h2⟩
-  · refine ⟨(BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map m') w', ?_⟩
+  · refine ⟨(BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map m') w', ?_⟩
     rw [← hw', Functor.map_comp, Functor.map_comp, Scheme.Hom.comp_apply]
     rfl
 

@@ -273,7 +273,7 @@ theorem mvPolynomialSystemMap_eventually_eq
   obtain ⟨s, p', q', hp, hq⟩ := MvPolynomial.exists_finset_rename₂ p q
   let S := {x // x ∈ s}
   let rel : Setoid S := {
-    r := fun x y => gX i x.1 = gX i y.1
+    r := fun x y => gX i x.val = gX i y.val
     iseqv := by
       constructor
       · intro x
@@ -285,10 +285,10 @@ theorem mvPolynomialSystemMap_eventually_eq
   let Q := Quotient rel
   have hpair : ∀ x y : S,
       ∃ j, ∃ hij : i ≤ j,
-        (gX i x.1 = gX i y.1 → fX i j hij x.1 = fX i j hij y.1) := by
+        (gX i x.val = gX i y.val → fX i j hij x.val = fX i j hij y.val) := by
     intro x y
-    by_cases hxy : gX i x.1 = gX i y.1
-    · obtain ⟨j, hij, h⟩ := hX.exists_eq i x.1 y.1 hxy
+    by_cases hxy : gX i x.val = gX i y.val
+    · obtain ⟨j, hij, h⟩ := hX.exists_eq i x.val y.val hxy
       exact ⟨j, hij, fun _ => h⟩
     · exact ⟨i, le_rfl, fun heq => False.elim (hxy heq)⟩
   choose j hjle hjEq using hpair
@@ -297,12 +297,12 @@ theorem mvPolynomialSystemMap_eventually_eq
   have hil : i ≤ l := hl i (Finset.mem_insert_self i js)
   have hjl (x y : S) : j x y ≤ l :=
     hl (j x y) (Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨(x, y), Finset.mem_univ _, rfl⟩))
-  have realize (x y : S) (hxy : gX i x.1 = gX i y.1) :
-      fX i l hil x.1 = fX i l hil y.1 :=
+  have realize (x y : S) (hxy : gX i x.val = gX i y.val) :
+      fX i l hil x.val = fX i l hil y.val :=
     hX.map_eq_map_of_le (hjle x y) (hjl x y) (hjEq x y hxy)
-  let xbar : Q → X l := Quotient.lift (fun x : S => fX i l hil x.1)
+  let xbar : Q → X l := Quotient.lift (fun x : S => fX i l hil x.val)
     (by intro x y h; exact realize x y h)
-  let gbar : Q → Xinf := Quotient.lift (fun x : S => gX i x.1)
+  let gbar : Q → Xinf := Quotient.lift (fun x : S => gX i x.val)
     (by intro x y h; exact h)
   have hgbar_inj : Function.Injective gbar := by
     intro a b hab
@@ -358,7 +358,7 @@ theorem mvPolynomialSystemMap_eventually_eq
       rw [MvPolynomial.coeff_map, MvPolynomial.coeff_map, hp0, hq0]
   let xbarM : Q → X m := fun z => fX l m hml (xbar z)
   have hfun : (mvPolynomialSystemMap fR fX (le_trans hil hml)).comp
-      (MvPolynomial.rename (fun x : S => x.1)).toRingHom =
+      (MvPolynomial.rename (fun x : S => x.val)).toRingHom =
       (MvPolynomial.rename xbarM).toRingHom.comp
         ((MvPolynomial.map (fR i m (le_trans hil hml))).comp
           (MvPolynomial.rename (fun x : S => Quotient.mk rel x)).toRingHom) := by
@@ -368,17 +368,17 @@ theorem mvPolynomialSystemMap_eventually_eq
     · intro x
       change MvPolynomial.rename (fX i m (le_trans hil hml))
           (MvPolynomial.map (fR i m (le_trans hil hml))
-            (MvPolynomial.rename (fun y : S => y.1) (MvPolynomial.X x))) =
+            (MvPolynomial.rename (fun y : S => y.val) (MvPolynomial.X x))) =
         MvPolynomial.rename xbarM
           (MvPolynomial.map (fR i m (le_trans hil hml))
             (MvPolynomial.rename (fun y : S => Quotient.mk rel y) (MvPolynomial.X x)))
       simp only [MvPolynomial.rename_X, MvPolynomial.map_X]
-      change MvPolynomial.X (R := R m) (fX i m (le_trans hil hml) x.1) =
-        MvPolynomial.X (R := R m) (fX l m hml (fX i l hil x.1))
+      change MvPolynomial.X (R := R m) (fX i m (le_trans hil hml) x.val) =
+        MvPolynomial.X (R := R m) (fX l m hml (fX i l hil x.val))
       exact congrArg (fun z : X m => MvPolynomial.X (R := R m) z)
-        (hX.map_comp i l m hil hml x.1).symm
+        (hX.map_comp i l m hil hml x.val).symm
   have hleft (r : MvPolynomial S (R i)) :
-      mvPolynomialSystemMap fR fX (le_trans hil hml) (MvPolynomial.rename (fun x : S => x.1) r) =
+      mvPolynomialSystemMap fR fX (le_trans hil hml) (MvPolynomial.rename (fun x : S => x.val) r) =
         MvPolynomial.rename xbarM (MvPolynomial.map (fR i m (le_trans hil hml))
           (MvPolynomial.rename (fun x : S => Quotient.mk rel x) r)) :=
     DFunLike.congr_fun hfun r
@@ -1090,7 +1090,7 @@ by
       (fX := fun i j h => CommAlgCat.standardResolutionVariableMap (sq h) k)
       (gX := fun i => CommAlgCat.standardResolutionVariableMap (cocone i) k) hB hX
     apply IsDirectedColimitOfTypes.of_equiv _ _ _ _
-      (fun i => (CommAlgCat.cotangentComplexBasis.{u, max w v} (A i) (B i) k).repr.toEquiv)
+      (fun i => (CommAlgCat.cotangentComplexBasis.{u, max u v w} (A i) (B i) k).repr.toEquiv)
       (CommAlgCat.cotangentComplexBasis.{w, max u v} Ainf Binf k).repr.toEquiv hF
     · intro i j h x
       exact CommAlgCat.cotangentComplexBasis_repr_map (sq h) k x

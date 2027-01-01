@@ -227,7 +227,7 @@ singleton, so the projection onto its unique factor is an isomorphism, and inver
 `f_∅ = 1` changes nothing. -/
 theorem isIso_cechAugmentationZero : IsIso (cechAugmentationZero X f) := by
   have hπ : IsIso (Pi.π
-      (fun S : AlternatingCech.Idx r 0 ↦ awayModule X (prodGlobalSection f S.1)) default) :=
+      (fun S : AlternatingCech.Idx r 0 ↦ awayModule X (prodGlobalSection f S.val)) default) :=
     isIso_fan_proj_of_isZero (productIsProduct _) default
       fun a ha ↦ absurd (Subsingleton.elim a default) ha
   rw [cechAugmentationZero]
@@ -304,11 +304,11 @@ theorem isZero_derivedSheafHom_stupidTruncGE_one
     (PreservesProduct.iso
       (DerivedCategory.singleFunctor
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) i)
-      (fun S : AlternatingCech.Idx r i ↦ awayModule X (prodGlobalSection f S.1))).symm ?_
+      (fun S : AlternatingCech.Idx r i ↦ awayModule X (prodGlobalSection f S.val))).symm ?_
   refine isZero_derivedSheafHom_pi X K _ fun S ↦ ?_
   refine isZero_derivedSheafHom_singleFunctor_awayModule X K _ (by omega) ?_
-  refine hv S.1 (Finset.card_pos.1 ?_)
-  have := S.2
+  refine hv S.val (Finset.card_pos.1 ?_)
+  have := S.property
   omega
 
 /-- **The augmentation induces an isomorphism on derived internal Hom into `K`.** The derived

@@ -96,12 +96,15 @@ variable {S : Scheme.{u}} (T : BigEtaleSpaceSite S) {X Y : T.Spaces} (f : Y ⟶ 
 
 /-- The pullback of complexes of modules along `i_f` on homotopy categories has a total left
 derived functor. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_smallToBig :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_smallToBig :
     (pullbackOnHomotopy (X := Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem Y)
       (Y := bigEtaleRingedTopos T X)
       (smallToBigEtaleRingedMorphism T f)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := bigEtaleRingedTopos T X)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy (smallToBigEtaleRingedMorphism T f)
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_pullbackOnHomotopy_smallToBig
 
 /-- The structure map of `i_f`, in inverse-image form, is an isomorphism. -/
 instance isIso_fSharpInverseImage_smallToBigEtaleRingedMorphism :
@@ -111,9 +114,11 @@ instance isIso_fSharpInverseImage_smallToBigEtaleRingedMorphism :
 
 /-- The structure map of the morphism of ringed topoi underlying `i_f`, in inverse-image form,
 is an isomorphism. -/
-instance isIso_toModulesHom_fSharpInverseImage :
+theorem isIso_toModulesHom_fSharpInverseImage :
     IsIso (smallToBigEtaleRingedMorphism T f).toModulesHom.fSharpInverseImage :=
   RingedToposHom.isIso_fSharpInverseImageRing (smallToBigEtaleRingedMorphism T f)
+
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.isIso_toModulesHom_fSharpInverseImage
 
 /-- The forward map of `smallToBigRestrictionStructureIso T f` is the identity. -/
 theorem smallToBigRestrictionStructureIso_hom_eq_id :
@@ -179,9 +184,11 @@ noncomputable def pullbackModulesIsoRestrictModulesAlong :
 
 
 /-- The pullback of sheaves of modules along `i_f` is additive. -/
-instance pullbackModules_additive_smallToBig :
+theorem pullbackModules_additive_smallToBig :
     (smallToBigEtaleRingedMorphism T f).toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive (smallToBigEtaleRingedMorphism T f)
+
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.pullbackModules_additive_smallToBig
 
 /-- The functor induced on derived categories by restriction of modules along `i_f` is a total
 left derived functor of restriction of modules on homotopy categories. -/
@@ -213,12 +220,15 @@ noncomputable def derivedPullbackIsoRestrictModulesAlong :
 
 /-- The pullback of complexes of modules along `π_X` on homotopy categories has a total left
 derived functor. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_bigToSmall (X : T.Spaces) :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_bigToSmall (X : T.Spaces) :
     (pullbackOnHomotopy (X := bigEtaleRingedTopos T X)
       (Y := Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem X)
       (bigToSmallEtaleRingedMorphism T X)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem X)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy (bigToSmallEtaleRingedMorphism T X)
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_pullbackOnHomotopy_bigToSmall
 
 /-- `π_X ∘ i_f` as a morphism of ringed topoi. -/
 noncomputable abbrev smallEtaleRingedToposComposite :=
@@ -230,12 +240,15 @@ noncomputable abbrev smallEtaleRingedToposComposite :=
 
 /-- The pullback of complexes of modules along `π_X ∘ i_f` on homotopy categories has a total
 left derived functor. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_composite :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_composite :
     (pullbackOnHomotopy (X := Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem Y)
       (Y := Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem X)
       (smallEtaleRingedToposComposite T f)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem X)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy (smallEtaleRingedToposComposite T f)
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_pullbackOnHomotopy_composite
 
 /-- The derived pullback `Lπ_X^*` of sheaves of modules along `π_X`. -/
 noncomputable abbrev derivedModulePullbackPi (X : T.Spaces) :=

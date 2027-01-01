@@ -218,7 +218,7 @@ def complementaryModuleEquivDualizingModule
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
     (setup : DedekindDifferentSetup A B) :
     setup.complementaryModule ≃ₗ[B] Module.Dual A B :=
-  (complementaryModuleEquivDualizingModuleWithFormula setup).1
+  (complementaryModuleEquivDualizingModuleWithFormula setup).val
 
 /-- The canonical equivalence sends `x` to the trace pairing against `x`. -/
 theorem complementaryModuleEquivDualizingModule_apply
@@ -228,7 +228,7 @@ theorem complementaryModuleEquivDualizingModule_apply
     algebraMap A (FractionRing A) (complementaryModuleEquivDualizingModule setup x b) =
       setup.trace
         (algebraMap B (B ⊗[A] FractionRing A) b * (x : B ⊗[A] FractionRing A)) :=
-  (complementaryModuleEquivDualizingModuleWithFormula setup).2 x b
+  (complementaryModuleEquivDualizingModuleWithFormula setup).property x b
 
 end Stacks.Discriminant
 

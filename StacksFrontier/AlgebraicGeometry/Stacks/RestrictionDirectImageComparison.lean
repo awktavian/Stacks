@@ -355,10 +355,10 @@ variable {X Y : AlgebraicSpaces B S hS}
 presheaves on the small étale site of `Y`. This is the target-side counterpart of
 `AlgebraicGeometry.Space.FMap.compSource`. -/
 def FMap.compTarget (fSp : X ⟶ Y)
-    {P : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u}
-    {Q Q' : (SmallEtale B S hS Y.1)ᵒᵖ ⥤ Type u}
-    (ξ : FMap B S hS X.1 Y.1 fSp.hom P Q) (γ : Q' ⟶ Q) :
-    FMap B S hS X.1 Y.1 fSp.hom P Q' where
+    {P : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u}
+    {Q Q' : (SmallEtale B S hS Y.obj)ᵒᵖ ⥤ Type u}
+    (ξ : FMap B S hS X.obj Y.obj fSp.hom P Q) (γ : Q' ⟶ Q) :
+    FMap B S hS X.obj Y.obj fSp.hom P Q' where
   app d s := ξ.app d (γ.app (op d.V) s)
   naturality d d' i j hij s := by
     rw [NatTrans.naturality_apply γ j.op s]
@@ -372,10 +372,10 @@ The chart correspondence attaches to a homomorphism `β` into the direct image t
 of its sections along the arrow into the cartesian base change, and `γ` is applied before that
 restriction; so this holds by definitional unfolding. -/
 theorem fMapEquivPushforwardHom_ringUniverse_symm_target_map (fSp : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q Q' : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) (γ : Q' ⟶ Q)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q Q' : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) (γ : Q' ⟶ Q)
     (β : Q ⟶ (smallEtaleRingedToposHom B S hS fSp).toToposHom.pushforward.obj P)
-    (d : ChartDiagram B S hS X.1 Y.1 fSp.hom) (s : Q'.obj.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj fSp.hom) (s : Q'.obj.obj (op d.V)) :
     ((fMapEquivPushforwardHom_ringUniverse B S hS fSp P Q').symm (γ ≫ β)).app d s =
       ((fMapEquivPushforwardHom_ringUniverse B S hS fSp P Q).symm β).app d
         (γ.hom.app (op d.V) s) :=
@@ -386,9 +386,9 @@ homomorphism into the direct image attached to an `fSp`-map, precomposed with a 
 sheaves on the small étale site of `Y`, is the homomorphism attached to that `fSp`-map
 precomposed on sections. -/
 theorem fMapEquivPushforwardHom_ringUniverse_target_map (fSp : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q Q' : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) (γ : Q' ⟶ Q)
-    (ξ : FMap B S hS X.1 Y.1 fSp.hom P.obj Q.obj) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q Q' : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) (γ : Q' ⟶ Q)
+    (ξ : FMap B S hS X.obj Y.obj fSp.hom P.obj Q.obj) :
     γ ≫ fMapEquivPushforwardHom_ringUniverse B S hS fSp P Q ξ =
       fMapEquivPushforwardHom_ringUniverse B S hS fSp P Q'
         (FMap.compTarget B S hS fSp ξ γ.hom) := by
@@ -1175,10 +1175,10 @@ theorem isHomLift_comparisonChartHom
   have : q.IsHomLift d.g ((schemeChartFunctor B S hS G q eG).map
       (chartDiagramChartHom B S hS fSpace d)) :=
     Functor.isHomLift_map_of_comp_eq (schemeChartFunctor_comp B S hS G q eG) d.g _
-  have := hab d.U.1
+  have := hab d.U.obj
   exact IsHomLift.comp_lift_id_left' q
-    (q.obj (f.obj ((schemeChartFunctor B S hS F p eF).obj d.U.1)))
-    (ha.hom.app d.U.1) d.g
+    (q.obj (f.obj ((schemeChartFunctor B S hS F p eF).obj d.U.obj)))
+    (ha.hom.app d.U.obj) d.g
     ((schemeChartFunctor B S hS G q eG).map (chartDiagramChartHom B S hS fSpace d))
 
 omit [∀ P : 𝒳ᵒᵖ ⥤ Type u, f.op.HasPointwiseRightKanExtension P] in

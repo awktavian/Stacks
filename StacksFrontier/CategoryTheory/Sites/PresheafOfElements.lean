@@ -2,7 +2,8 @@ module
 
 public import Mathlib.Algebra.Category.Grp.Adjunctions
 public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
-public import Mathlib.CategoryTheory.Limits.Presheaf
+public import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtCoyoneda
+public import Mathlib.CategoryTheory.Functor.KanExtension.Yoneda
 
 /-! # Maps out of a presheaf of sets, read on its site of elements
 

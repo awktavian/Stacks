@@ -43,6 +43,8 @@ agree with the spelling of a theorem statement up to beta-reduction and proof ir
 * [Stacks Project, Tag 08WA](https://stacks.math.columbia.edu/tag/08WA)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -51,7 +53,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe u
@@ -82,10 +83,11 @@ theorem tangentLiftDifference_eq_trans (M : Deformation.Artin.SiteModule A B) :
         (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space
           (D.thickeningTestScheme hY
             (Deformation.Artin.squareZeroModuleThickening (toS := toS) (hA := hA) M)))).O))
-      haveI := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)
+      haveI := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)
       letI : HasExt.{u + 1} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O)) :=
-        inferInstanceAs (HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2))
+        inferInstanceAs (HasExt.{u + 1}
+            (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property))
       (thickeningLiftDifference _ (thickeningTestRetraction hY hx M)
         (thickeningTestMap_comp_thickeningTestRetraction hY hx M)
         (D.isFirstOrderThickening_thickeningTestMap hY x hx
@@ -116,7 +118,7 @@ variable {M N : Deformation.Artin.SiteModule A B} (f : M ⟶ N)
         (Deformation.Artin.squareZeroModuleThickening (toS := toS) (hA := hA) N)))).O))}
   {heX : HasExt.{u + 1} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O))}
-  {heMod : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)}
+  {heMod : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)}
 
 /-- **The transported difference is natural along `Spec A[N] ⟶ Spec A[M]`**, for any `Ext`
 structures, as soon as the difference from the trivial lift is: the coefficient map of
@@ -197,10 +199,11 @@ def TangentLiftDifferencePullback {M N : Deformation.Artin.SiteModule A B} (f : 
     (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space
       (D.thickeningTestScheme hY
         (Deformation.Artin.squareZeroModuleThickening (toS := toS) (hA := hA) N)))).O))
-  haveI := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)
+  haveI := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)
   letI : HasExt.{u + 1} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O)) :=
-    inferInstanceAs (HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2))
+    inferInstanceAs (HasExt.{u + 1}
+        (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property))
   ∀ c : D.ThickeningLiftClass x (D.thickeningTestMap hY x hx
       (Deformation.Artin.squareZeroModuleThickening (toS := toS) (hA := hA) M)),
     thickeningLiftDifference _ (thickeningTestRetraction hY hx N)
@@ -249,11 +252,12 @@ theorem tangentLiftDifference_pullback {M N : Deformation.Artin.SiteModule A B} 
     Equiv.trans_apply]
   delta TangentLiftDifferencePullback at hdiff
   have h := tangentExtTransport_thickeningLiftDifference_pullback hY hx hflat f
-    (heMod := (HasExt.standard _ : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).1
-      (D.space x.T).2))) c (by with_reducible exact hdiff c)
+    (heMod := (HasExt.standard _ : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).obj
+      (D.space x.T).property))) c (by with_reducible exact hdiff c)
   with_reducible exact h
 
-variable (hRS : Deformation.Artin.SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).2)
+variable (hRS : Deformation.Artin.SatisfiesRSStar B S hS (coherentCFG D).val.p
+    (coherentCFG D).property)
 
 /-- **The tangent identification is natural along a map of modules**, given the naturality of the
 difference from the trivial lift along `Spec A[N] ⟶ Spec A[M]`: the image of a tangent vector
@@ -262,13 +266,13 @@ theorem chartTangentEquiv_map_of_tangentLiftDifferencePullback
     {M N : Deformation.Artin.SiteModule A B}
     (f : M ⟶ N) (hdiff : TangentLiftDifferencePullback hY hx hflat f)
     (t : (Deformation.Artin.tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx
-      (coherentCFG D).2 hRS).functor.obj M) :
+      (coherentCFG D).property hRS).functor.obj M) :
     chartTangentEquiv hY hx N hflat hRS
         ((Deformation.Artin.tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx
-          (coherentCFG D).2 hRS).functor.map f t) =
+          (coherentCFG D).property hRS).functor.map f t) =
       D.extGroupMap x (D.chartRingEquiv x hx) f.hom 1 (chartTangentEquiv hY hx M hflat hRS t) := by
   obtain ⟨a', b', ha, hb, φ, hφ, hw⟩ := (Deformation.Artin.tangentFunctor A B S hS toS hA
-    (coherentCFG D).val.p x hx (coherentCFG D).2 hRS).liftEquiv_natural f t
+    (coherentCFG D).val.p x hx (coherentCFG D).property hRS).liftEquiv_natural f t
   have hg : (eqToHom hx ≫ Deformation.Artin.squareZeroArrow A B S hS toS hA N) ≫
       Deformation.Artin.squareZeroOverMap A B S hS toS f =
         eqToHom hx ≫ Deformation.Artin.squareZeroArrow A B S hS toS hA M := by
@@ -278,7 +282,7 @@ theorem chartTangentEquiv_map_of_tangentLiftDifferencePullback
   rw [chartTangentEquiv, chartTangentEquiv]
   simp only [Equiv.trans_apply]
   rw [← ha, ← hb]
-  show tangentLiftDifference hY hx N hflat (D.fiberLiftClass hY (Quotient.mk _ b')) =
+  change tangentLiftDifference hY hx N hflat (D.fiberLiftClass hY (Quotient.mk _ b')) =
     D.extGroupMap x (D.chartRingEquiv x hx) f.hom 1
       (tangentLiftDifference hY hx M hflat (D.fiberLiftClass hY (Quotient.mk _ a')))
   exact (congrArg (tangentLiftDifference hY hx N hflat) hnat).trans

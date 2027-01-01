@@ -79,7 +79,7 @@ instance isClosedUnderLimitsOfShape_pempty_isFiniteLocallyConstant :
     rintro X ⟨p⟩
     exact isFiniteLocallyConstant_of_isTerminal J X
       ((IsLimit.equivOfNatIsoOfIso p.diag.uniqueFromEmpty _ _
-        (by exact Cone.ext (Iso.refl _) (by rintro ⟨⟨⟩⟩))).1 p.isLimit : IsTerminal X)
+        (by exact Cone.ext (Iso.refl _) (by rintro ⟨⟨⟩⟩))).toFun p.isLimit : IsTerminal X)
 
 end Stacks.ConstantSheaf
 

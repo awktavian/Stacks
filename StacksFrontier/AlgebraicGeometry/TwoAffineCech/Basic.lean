@@ -6,6 +6,7 @@ public import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.Sectio
 public import StacksFrontier.Topology.Sheaves.Cohomology.Locality.DegreeZeroSections
 public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 public import Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.PreservesLimits
+public import Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.ExactColimits
 
 /-!
 # Cohomology of a scheme covered by two affine opens with affine intersection
@@ -54,9 +55,9 @@ abbrev Γmod : SheafOfModules.{u} X.ringCatSheaf ⥤ ModuleCat.{u} (X.ringCatShe
   SheafOfModules.evaluation X.ringCatSheaf (op ⊤)
 
 /-- The global sections functor `Γmod X` is additive. -/
-instance : (Γmod X).Additive := by
-  dsimp [Γmod, SheafOfModules.evaluation]
-  infer_instance
+instance : (Γmod X).Additive :=
+  inferInstanceAs (SheafOfModules.forget X.ringCatSheaf ⋙
+    PresheafOfModules.evaluation X.ringCatSheaf.obj (op ⊤)).Additive
 
 /-- The sections over an open `W`, read as a `Γ(X, 𝒪_X)`-module through restriction. -/
 abbrev sectionsOver (W : X.Opens) :

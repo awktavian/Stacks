@@ -27,8 +27,11 @@ implementation notes of that statement name as available for scheme stages — a
 schemes induces an order isomorphism of the lattices of opens, so an affine open of one stage
 has a canonical affine open counterpart in every later stage, and those counterparts assemble
 into a chart diagram by `AlgebraicGeometry.FormalSpace.transportedOpenDiagram`. Only the
-set-theoretic condition is left as data, exactly as in Stacks 0GVM
-(`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit`).
+set-theoretic condition is left as data, exactly as in
+`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit`, the version of the colimit
+step of Stacks 0GVM that assumes it (Stacks 0GVM itself is
+`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit_iff` and
+`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit_of_cofinal`).
 
 ## Main results
 
@@ -105,7 +108,7 @@ theorem isAffineFormalAlgebraicSpace_sheafifiedYoneda (U : BigFppfOver B S hS)
     (Functor.const PUnit.{u + 2}).obj
       (⟨U, hU⟩ : BigAffineFppf B S hS), ?_, ⟨?_⟩⟩
   · intro i j f
-    show IsThickening ((BigAffineFppf.toScheme B S hS).map (𝟙 _))
+    change IsThickening ((BigAffineFppf.toScheme B S hS).map (𝟙 _))
     rw [CategoryTheory.Functor.map_id]
     exact ⟨inferInstance, fun x ↦ ⟨x, rfl⟩⟩
   · refine ?_ ≪≫ (HasColimit.isoOfNatIso
@@ -158,7 +161,7 @@ theorem isFormalAlgebraicSpace_of_colimit_siteThickenings
   have hD'thick : ∀ ⦃i j : Λ'⦄ (f : i ⟶ j),
       IsThickening ((BigFppfOver.toScheme B S hS).map (D'.map f)) := fun _ _ f ↦ hD _
   set o' : Λ' := ⟨o, le_refl o⟩
-  have ho' : ∀ i : Λ', o' ≤ i := fun i ↦ i.2
+  have ho' : ∀ i : Λ', o' ≤ i := fun i ↦ i.property
   set E : Λ' ⥤ FppfSheaf B S hS := D' ⋙ Sheaf.sheafifiedYoneda J
   -- the colimit over the up-set is the colimit over `Λ`
   have hcolim : Nonempty (Z ≅ colimit E) := by
@@ -167,8 +170,8 @@ theorem isFormalAlgebraicSpace_of_colimit_siteThickenings
     exact ⟨eZ.trans (hc.coconePointUniqueUpToIso (colimit.isColimit E))⟩
   -- the chart index: the affine opens of the least stage
   set W : Scheme.{u} := (BigFppfOver.toScheme B S hS).obj (D'.obj o')
-  set V : ULift.{u + 1, u} W.affineOpens → W.Opens := fun k ↦ (k.down.1 : W.Opens)
-  have hVaff : ∀ k, IsAffineOpen (V k) := fun k ↦ k.down.2
+  set V : ULift.{u + 1, u} W.affineOpens → W.Opens := fun k ↦ (k.down.val : W.Opens)
+  have hVaff : ∀ k, IsAffineOpen (V k) := fun k ↦ k.down.property
   have hVtop : (⨆ k, V k) = ⊤ := by
     refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨A, hA⟩ := exists_mem_of_iSup_eq_top (iSup_affineOpens_eq_top W) x
@@ -187,7 +190,7 @@ theorem isFormalAlgebraicSpace_of_colimit_siteThickenings
     have : Mono ((BigFppfOver.toScheme B S hS).map (D'.map f)) := inferInstance
     have : Mono (D'.map f) :=
       (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
-    show Mono ((Sheaf.sheafifiedYoneda J).map (D'.map f))
+    change Mono ((Sheaf.sheafifiedYoneda J).map (D'.map f))
     exact CategoryTheory.preserves_mono_of_preservesLimit _ (D'.map f)
   · -- the stages of each chart diagram are affine formal algebraic spaces
     intro k i

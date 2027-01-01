@@ -101,6 +101,11 @@ puts `K` there too.
 * [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -236,7 +241,7 @@ theorem isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom
     rw [Stacks.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_isQuasicoherentOnSite
       (K.homology i)]
     refine ⟨A, Z, hcover, fun a ↦ ?_⟩
-    obtain ⟨P, hP, α, hα, _⟩ := happrox a.1 a.2.2.1 a.2.2.2
+    obtain ⟨P, hP, α, hα, _⟩ := happrox a.1 a.2.2.val a.2.2.property
     have hiso := hα i hi
     have hhom : (SheafOfModules.overFunctor
         ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) (Z a)).PreservesHomology := by

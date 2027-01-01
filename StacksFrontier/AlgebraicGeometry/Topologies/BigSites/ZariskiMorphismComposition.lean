@@ -78,14 +78,14 @@ public noncomputable def bigZariskiMorphism_comp_pushforwardIso :
       (bigZariskiMorphism B Y Z g).pushforward ≪≫
     Functor.isoWhiskerLeft
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (BigZariskiOver.topology B Y.1 Y.property)
-        (BigZariskiOver.topology B X.1 X.property))
+        (BigZariskiOver.topology B Y.obj Y.property)
+        (BigZariskiOver.topology B X.obj X.property))
       ((Over.mapPullbackAdj g).sheafPushforwardCocontinuousIso (Type (u + 1))) ≪≫
     Functor.sheafPushforwardContinuousComp'
       (Over.pullbackComp f g).symm (Type (u + 1))
-      (BigZariskiOver.topology B Z.1 Z.property)
-      (BigZariskiOver.topology B Y.1 Y.property)
-      (BigZariskiOver.topology B X.1 X.property) ≪≫
+      (BigZariskiOver.topology B Z.obj Z.property)
+      (BigZariskiOver.topology B Y.obj Y.property)
+      (BigZariskiOver.topology B X.obj X.property) ≪≫
     ((Over.mapPullbackAdj (f ≫ g)).sheafPushforwardCocontinuousIso (Type (u + 1))).symm
 
 /-- **Stacks 0212.** The inverse image of `g_big ∘ f_big` agrees naturally with that of
@@ -110,9 +110,9 @@ public noncomputable def smallZariskiMorphism_comp_pushforwardIso :
       (smallZariskiMorphism B X Z (f ≫ g)).pushforward :=
   Functor.sheafPushforwardContinuousComp'
     (smallZariskiBaseChange_compIso B f g)
-    (Type (u + 1)) (SmallZariski.topology B Z.1 Z.property)
-    (SmallZariski.topology B Y.1 Y.property)
-    (SmallZariski.topology B X.1 X.property)
+    (Type (u + 1)) (SmallZariski.topology B Z.obj Z.property)
+    (SmallZariski.topology B Y.obj Y.property)
+    (SmallZariski.topology B X.obj X.property)
 
 /-- **Stacks 0212.** The inverse image of `g_small ∘ f_small` agrees naturally with that of
 `(g ∘ f)_small`; the isomorphism is the mate of the direct-image comparison under the three

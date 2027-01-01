@@ -49,15 +49,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1] [Fact ℓ.Prime]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p]
@@ -108,7 +108,7 @@ theorem LAdicSheaf.exists_addEquiv_level_frobenius (F : LAdicSheaf B X ℓ) (i n
   have h₁ : e₁.hom.hom ((canonicalCompactSupportFrobeniusGroup.{u, 0} ℤ_[ℓ] f j kbar p q hcard
       ((padicCoefficientComplex B X ℓ).obj (LAdicSheaf.padicLevel B X ℓ F n)) i).hom x) =
       (canonicalCompactSupportFrobeniusGroup.{u, 0} ℤ_[ℓ] f j kbar p q hcard
-        ((etaleModuleRestrictScalars ρ X.1).mapCochainComplexPlus.obj
+        ((etaleModuleRestrictScalars ρ X.obj).mapCochainComplexPlus.obj
           (LAdicSheaf.levelComplex B X ℓ F n)) i).hom (e₁.hom.hom x) := by
     have := congrArg H.map
       ((canonicalCompactSupportFrobeniusNatTrans.{u, 0} ℤ_[ℓ] f j kbar p q hcard).naturality lv.hom)
@@ -120,7 +120,7 @@ theorem LAdicSheaf.exists_addEquiv_level_frobenius (F : LAdicSheaf B X ℓ) (i n
         (canonicalCompactSupportFrobeniusGroup.{u, 0} (ZMod (ℓ ^ (n + 1))) f j kbar p q hcard
           (LAdicSheaf.levelComplex B X ℓ F n) i) =
       canonicalCompactSupportFrobeniusGroup.{u, 0} ℤ_[ℓ] f j kbar p q hcard
-        ((etaleModuleRestrictScalars ρ X.1).mapCochainComplexPlus.obj
+        ((etaleModuleRestrictScalars ρ X.obj).mapCochainComplexPlus.obj
           (LAdicSheaf.levelComplex B X ℓ F n)) i ≫
       (compactSupportFrobeniusCohomologyGroupRestrictScalarsIso ρ f j kbar
         (LAdicSheaf.levelComplex B X ℓ F n) (i : ℤ)).inv := by
@@ -129,7 +129,7 @@ theorem LAdicSheaf.exists_addEquiv_level_frobenius (F : LAdicSheaf B X ℓ) (i n
         (LAdicSheaf.levelComplex B X ℓ F n) (i : ℤ), Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
   have h₂' : ∀ z, e₂.hom.hom ((canonicalCompactSupportFrobeniusGroup.{u, 0} ℤ_[ℓ] f j kbar p q hcard
-      ((etaleModuleRestrictScalars ρ X.1).mapCochainComplexPlus.obj
+      ((etaleModuleRestrictScalars ρ X.obj).mapCochainComplexPlus.obj
         (LAdicSheaf.levelComplex B X ℓ F n)) i).hom z) =
       (canonicalCompactSupportFrobeniusGroup.{u, 0} (ZMod (ℓ ^ (n + 1))) f j kbar p q hcard
         (LAdicSheaf.levelComplex B X ℓ F n) i).hom (e₂.hom.hom z) := fun z =>
@@ -140,7 +140,7 @@ theorem LAdicSheaf.exists_addEquiv_level_frobenius (F : LAdicSheaf B X ℓ) (i n
   have hB : ((compactSupportFrobeniusSingleIsoExt (ZMod (ℓ ^ (n + 1))) f j kbar K i).inv).hom
       (e₃ y) = y := e₃.symm_apply_apply y
   rw [hB] at h₃
-  show e₃ (e₂.hom.hom (e₁.hom.hom _)) = _
+  change e₃ (e₂.hom.hom (e₁.hom.hom _)) = _
   rw [h₁]
   exact (congrArg (fun z => e₃ z) (h₂' (e₁.hom.hom x))).trans h₃
 

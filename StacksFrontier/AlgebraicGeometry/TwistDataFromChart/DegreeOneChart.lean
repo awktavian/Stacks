@@ -68,9 +68,7 @@ namespace Stacks.AlgebraicGeometry.TwistDataFromChart
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
   {algebra : SchemeGradedAlgebra (relativeProj A).scheme}

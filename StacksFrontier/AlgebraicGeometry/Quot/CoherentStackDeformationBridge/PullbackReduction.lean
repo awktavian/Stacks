@@ -35,7 +35,6 @@ open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -48,7 +47,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : Coheren
 
 /-- The comparison `topos pullback ⟶ modulePullback` along `X_h` is the identity. -/
 theorem relativeMapPullbackIso_inv_app (h : ξ.T ⟶ T')
-    (M : Modules.{u, u} B S hS (D.space T').1 (D.space T').2) :
+    (M : Modules.{u, u} B S hS (D.space T').obj (D.space T').property) :
     (D.relativeMapPullbackIso h).inv.app M = 𝟙 _ :=
   rfl
 

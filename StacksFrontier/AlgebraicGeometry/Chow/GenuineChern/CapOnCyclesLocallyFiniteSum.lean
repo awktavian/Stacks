@@ -57,7 +57,7 @@ theorem finite_support_properPushforward_apply {J : Type u} (W : J → X.IdealSh
     (hLocal : LocallyFinite fun t ↦ ((W t).support : Set X)) {d : ℤ}
     (c : ∀ t, CycleGroup C ((W t).subschemeι ≫ sX) d) (n : J → ℤ) (x : X) :
     (Function.support fun t ↦
-      n t * (properPushforward C _ sX (W t).subschemeι rfl d (c t)).1 x).Finite := by
+      n t * (properPushforward C _ sX (W t).subschemeι rfl d (c t)).val x).Finite := by
   refine (hLocal.point_finite x).subset fun t ht ↦ ?_
   have h := support_properPushforward_subset C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl d
     (c t) (right_ne_zero_of_mul ht)
@@ -67,8 +67,8 @@ theorem finite_support_properPushforward_apply {J : Type u} (W : J → X.IdealSh
 multiplication, pointwise. -/
 private theorem properPushforward_zsmul_apply (W : X.IdealSheafData) (d : ℤ) (m : ℤ)
     (c : CycleGroup C (W.subschemeι ≫ sX) d) (x : X) :
-    (properPushforward C (W.subschemeι ≫ sX) sX W.subschemeι rfl d (m • c)).1 x =
-      m * (properPushforward C (W.subschemeι ≫ sX) sX W.subschemeι rfl d c).1 x := by
+    (properPushforward C (W.subschemeι ≫ sX) sX W.subschemeι rfl d (m • c)).val x =
+      m * (properPushforward C (W.subschemeι ≫ sX) sX W.subschemeι rfl d c).val x := by
   have h := map_zsmul (properPushforwardHom C (W.subschemeι ≫ sX) sX W.subschemeι rfl d) m c
   simp only [properPushforwardHom_apply] at h
   rw [h]
@@ -80,30 +80,30 @@ private theorem properPushforward_zsmul_apply (W : X.IdealSheafData) (d : ℤ) (
 theorem exists_cycle_finsum_properPushforward {J : Type u} (W : J → X.IdealSheafData)
     (hLocal : LocallyFinite fun t ↦ ((W t).support : Set X)) {d : ℤ}
     (γ : ∀ t, CycleGroup C ((W t).subschemeι ≫ sX) d) (n : J → ℤ) :
-    ∃ β : CycleGroup C sX d, ∀ x : X, β.1 x = ∑ᶠ t : J, n t *
-      (properPushforward C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl d (γ t)).1 x := by
+    ∃ β : CycleGroup C sX d, ∀ x : X, β.val x = ∑ᶠ t : J, n t *
+      (properPushforward C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl d (γ t)).val x := by
   set P : J → CycleGroup C sX d := fun t ↦
     properPushforward C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl d (n t • γ t) with hP
-  have hPx (t : J) (x : X) : (P t).1 x = n t *
-      (properPushforward C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl d (γ t)).1 x :=
+  have hPx (t : J) (x : X) : (P t).val x = n t *
+      (properPushforward C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl d (γ t)).val x :=
     properPushforward_zsmul_apply C sX (W t) d (n t) (γ t) x
-  have hloc : LocallyFiniteSupport fun x ↦ ∑ᶠ t : J, (P t).1 x :=
+  have hloc : LocallyFiniteSupport fun x ↦ ∑ᶠ t : J, (P t).val x :=
     locallyFiniteSupport_finsum (fun t ↦ ((W t).support : Set X)) hLocal
-      (fun t x ↦ (P t).1 x) (fun t ↦ (P t).1.locallyFiniteSupport) fun t x hx ↦ by
+      (fun t x ↦ (P t).val x) (fun t ↦ (P t).val.locallyFiniteSupport) fun t x hx ↦ by
         have h := support_properPushforward_subset C ((W t).subschemeι ≫ sX) sX
           (W t).subschemeι rfl d (n t • γ t) hx
         rwa [(W t).range_subschemeι] at h
-  refine ⟨⟨{ toFun := fun x ↦ ∑ᶠ t : J, (P t).1 x,
+  refine ⟨⟨{ toFun := fun x ↦ ∑ᶠ t : J, (P t).val x,
               supportWithinDomain' := by simp,
               supportLocallyFiniteWithinDomain' := fun x _ ↦ hloc x }, ?_⟩,
     fun x ↦ finsum_congr fun t ↦ hPx t x⟩
   rw [mem_cyclesOfDimension_iff_forall_point]
   intro x hx
-  obtain ⟨t, ht⟩ : ∃ t : J, (P t).1 x ≠ 0 := by
+  obtain ⟨t, ht⟩ : ∃ t : J, (P t).val x ≠ 0 := by
     by_contra h
     push Not at h
     exact hx (finsum_eq_zero_of_forall_eq_zero h)
-  exact (mem_cyclesOfDimension_iff_forall_point C sX d _).1 (P t).2 x ht
+  exact (mem_cyclesOfDimension_iff_forall_point C sX d _).1 (P t).property x ht
 
 variable (E : X.Modules) (r : ℕ)
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E r]
@@ -139,8 +139,8 @@ theorem chernCapOnCycles_locallyFiniteSum (k : ℤ) (j : Fin (r + 1)) {J : Type 
     (hDim : ∀ t, schemeDeltaDimension C ((W t).subschemeι ≫ sX) = (k : EInt))
     (hLocal : LocallyFinite fun t ↦ ((W t).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C sX k)
-    (hα : ∀ x : X, α.1 x = ∑ᶠ t : J, n t *
-      (cycleAssociatedToClosedSubscheme C sX (W t).subschemeι k).1 x)
+    (hα : ∀ x : X, α.val x = ∑ᶠ t : J, n t *
+      (cycleAssociatedToClosedSubscheme C sX (W t).subschemeι k).val x)
     (γ : ∀ t, CycleGroup C ((W t).subschemeι ≫ sX) (k - (j : ℤ)))
     (hγ : ∀ t, haveI := AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback (W t).subschemeι E r
       QuotientAddGroup.mk' (rationalEquivalences C ((W t).subschemeι ≫ sX) (k - (j : ℤ))) (γ t) =
@@ -150,12 +150,12 @@ theorem chernCapOnCycles_locallyFiniteSum (k : ℤ) (j : Fin (r + 1)) {J : Type 
         (properPushforward C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl (k - (j : ℤ))
           (γ t)) =
       chernCapOnCycles C sX E r k j (cycleAssociatedToClosedSubscheme C sX (W t).subschemeι k)) ∧
-    (∃ β : CycleGroup C sX (k - (j : ℤ)), ∀ x : X, β.1 x = ∑ᶠ t : J, n t *
+    (∃ β : CycleGroup C sX (k - (j : ℤ)), ∀ x : X, β.val x = ∑ᶠ t : J, n t *
       (properPushforward C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl (k - (j : ℤ))
-        (γ t)).1 x) ∧
-    ∀ β : CycleGroup C sX (k - (j : ℤ)), (∀ x : X, β.1 x = ∑ᶠ t : J, n t *
+        (γ t)).val x) ∧
+    ∀ β : CycleGroup C sX (k - (j : ℤ)), (∀ x : X, β.val x = ∑ᶠ t : J, n t *
       (properPushforward C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl (k - (j : ℤ))
-        (γ t)).1 x) →
+        (γ t)).val x) →
       chernCapOnCycles C sX E r k j α = QuotientAddGroup.mk β := by
   refine ⟨fun t ↦ mk_properPushforward_eq_chernCapOnCycles C sX E r k j (W t) (hW t) (hDim t)
     (γ t) (hγ t), exists_cycle_finsum_properPushforward C sX W hLocal γ n, fun β hβ ↦ ?_⟩
@@ -182,10 +182,10 @@ theorem chernCapOnCycles_locallyFiniteSum (k : ℤ) (j : Fin (r + 1)) {J : Type 
   have hfγ := finite_support_properPushforward_apply C sX W hLocal γ n x
   have hfρ := finite_support_properPushforward_apply C sX W hLocal ρ n x
   have hsum := finsum_sub_distrib hfγ hfρ
-  have hρx : ∀ x : X, β₀.1 x = ∑ᶠ t : J, n t *
+  have hρx : ∀ x : X, β₀.val x = ∑ᶠ t : J, n t *
       (properPushforward C ((W t).subschemeι ≫ sX) sX (W t).subschemeι rfl (k - (j : ℤ))
-        (ρ t)).1 x := hβ₀x
-  have hlhs : (-β₀ + β).1 x = β.1 x - β₀.1 x := by
+        (ρ t)).val x := hβ₀x
+  have hlhs : (-β₀ + β).val x = β.val x - β₀.val x := by
     rw [neg_add_eq_sub]
     rfl
   rw [hlhs, hβ x, hρx x, ← hsum]

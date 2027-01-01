@@ -41,6 +41,10 @@ canonical map `M ⊗^L_A A_n ⟶ RΓ(X_n, K_n ⊗^L E|_{X_n})` is an isomorphism
 * [Stacks Project, Tag 0DIC](https://stacks.math.columbia.edu/tag/0DIC)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.

@@ -91,15 +91,15 @@ theorem DescentSituation.exists_isAffineSpace_system_obj_of_isTerminal_of_charts
   set Vlim := A.limitEtaleChart C L hf₀ with hVlim
   have hWaff : IsAffine ((BigFppfOver.toScheme B S hS).obj L.cone.pt) :=
     AffineChartSystem.LimitBridge.isAffine_pt L
-  have hVetale : IsEtale B S hS Vlim.1.hom :=
-    (isEtale_iff_presheaf_of_yoneda B S hS Vlim.1.hom).2 Vlim.2
-  have hVsurj : IsSurjective B S hS Vlim.1.hom :=
+  have hVetale : IsEtale B S hS Vlim.obj.hom :=
+    (isEtale_iff_presheaf_of_yoneda B S hS Vlim.obj.hom).2 Vlim.property
+  have hVsurj : IsSurjective B S hS Vlim.obj.hom :=
     A.isSurjective_limitEtaleChart C L hf₀ hsurjf₀
-  have hcsurj := presheafSurjective_of_isSurjective B S hS Vlim.1.hom
-    (hXalg.diagonal_representable.of_diag Vlim.1.hom) hVsurj
+  have hcsurj := presheafSurjective_of_isSurjective B S hS Vlim.obj.hom
+    (hXalg.diagonal_representable.of_diag Vlim.obj.hom) hVsurj
   obtain ⟨T, hT, ⟨eT⟩⟩ := hXc
-  set φ : L.cone.pt ⟶ T := yoneda.preimage (Vlim.1.hom ≫ eT.hom) with hφ
-  have hφmap : yoneda.map φ = Vlim.1.hom ≫ eT.hom := Functor.map_preimage _ _
+  set φ : L.cone.pt ⟶ T := yoneda.preimage (Vlim.obj.hom ≫ eT.hom) with hφ
+  have hφmap : yoneda.map φ = Vlim.obj.hom ≫ eT.hom := Functor.map_preimage _ _
   have hφetale : IsEtale B S hS (yoneda.map φ) := by
     rw [hφmap]
     exact isEtale_comp B S hS hVetale (isEtale_of_isIso B S hS eT.hom)
@@ -108,7 +108,7 @@ theorem DescentSituation.exists_isAffineSpace_system_obj_of_isTerminal_of_charts
   have hsurjSpec : Function.Surjective (PrimeSpectrum.comap
       ((BigFppfOver.toScheme B S hS).map φ).appTop.hom) :=
     surjective_primeSpectrum_comap_appTop_of_isSurjective_of_iso B S hS hWaff hT
-      Vlim.1.hom eT hVsurj
+      Vlim.obj.hom eT hVsurj
   set eA := (globalFunctionsAffineEquiv B S hS (A.limitSpace hXalg) T eT).symm with heA
   have hψl : (globalFunctionsChartRestriction B S hS (A.limitSpace hXalg) Vlim).comp
       eA.toRingHom = ((BigFppfOver.toScheme B S hS).map φ).appTop.hom :=
@@ -119,20 +119,20 @@ theorem DescentSituation.exists_isAffineSpace_system_obj_of_isTerminal_of_charts
       (fun l => by rw [hψl]; exact hrell l) hΔ (by rw [hψl]; exact hsurjSpec)
       ⟨A.base, le_refl _⟩
   set Vj := A.stagesEtaleChart C hf₀ j with hVj
-  have hVjsurj : IsSurjective B S hS Vj.1.hom :=
+  have hVjsurj : IsSurjective B S hS Vj.obj.hom :=
     A.isSurjective_stagesEtaleChart C hf₀ hsurjf₀ j
-  obtain ⟨pj, hpj⟩ := exists_specMap_of_globalHom B S hS (A.stage j.1) (A.stageModel j)
+  obtain ⟨pj, hpj⟩ := exists_specMap_of_globalHom B S hS (A.stage j.val) (A.stageModel j)
     (A.stageModelEquiv j).toRingHom
-  have hUjaff : IsAffine ((BigFppfOver.toScheme B S hS).obj Vj.1.left) := C.isAffine_obj _
-  have ha : IsEtale B S hS Vj.1.hom :=
-    (isEtale_iff_presheaf_of_yoneda B S hS Vj.1.hom).2 Vj.2
-  have hcommSq := commSq_chart_specOfGlobalFunctions B S hS (A.stage j.1) Vj
+  have hUjaff : IsAffine ((BigFppfOver.toScheme B S hS).obj Vj.obj.left) := C.isAffine_obj _
+  have ha : IsEtale B S hS Vj.obj.hom :=
+    (isEtale_iff_presheaf_of_yoneda B S hS Vj.obj.hom).2 Vj.property
+  have hcommSq := commSq_chart_specOfGlobalFunctions B S hS (A.stage j.val) Vj
     (A.stageModel j) (A.stageModelEquiv j) g hh hrelj pj (hpj Vj)
   have hcA : B.Contains (Spec (CommRingCat.of (A.stageModel j))) :=
-    contains_spec_of_globalFunctionsEquiv B S hS (A.stage j.1) Vj hVjsurj _
+    contains_spec_of_globalFunctionsEquiv B S hS (A.stage j.val) Vj hVjsurj _
       (A.stageModelEquiv j)
   have hcB : B.Contains (Spec (CommRingCat.of (presentationAlgebra g))) :=
-    contains_spec_presentationAlgebra B S hS (A.stage j.1) Vj hVjsurj _
+    contains_spec_presentationAlgebra B S hS (A.stage j.val) Vj hVjsurj _
       (A.stageModelEquiv j) g
   have hstage := A.isPullback_limitChartToSpace_stage C L hf₀ j
   have hmp := A.comp_modelProjection_eq_of_eq hf₀ hsurjf₀ hpbR hXalg hIA eA hψl j
@@ -140,10 +140,11 @@ theorem DescentSituation.exists_isAffineSpace_system_obj_of_isTerminal_of_charts
     funext hgmap
   subst hgl
   obtain ⟨k, hk, hkaff⟩ :=
-    (D.atCanonicalLimit.rebase j.1).exists_isAffineSpace_system_obj_of_presentation_of_chartsBounded
+    (D.atCanonicalLimit.rebase
+        j.val).exists_isAffineSpace_system_obj_of_presentation_of_chartsBounded
       hterminal hI g hUjaff ha
-      (Over.homMk (pullback.lift Vj.1.hom _ hcommSq) (pullback.lift_fst _ _ _))
-      (pullback.lift_snd _ _ _) hWaff hstage Vlim.2 hcsurj hT eT
+      (Over.homMk (pullback.lift Vj.obj.hom _ hcommSq) (pullback.lift_fst _ _ _))
+      (pullback.lift_snd _ _ _) hWaff hstage Vlim.property hcsurj hT eT
       (A.modelProjection hXalg eA j) hψl.symm (fun k => (hhmap k).symm) hmp hbij
       hcA hcB inferInstance (flat_Spec_map_presentationStructureHom g hΔj)
       (surjective_Spec_map_presentationStructureHom g hsurjSpecj)

@@ -114,7 +114,7 @@ private theorem ideal_pow_eq_bot {X : Scheme.{u}} {I : X.IdealSheafData} {n : �
 /-- Every point of a scheme `A` has, under an open immersion `g : A ⟶ B`, its image contained in
 the image of some affine open of `A`. -/
 private theorem exists_affineOpen_image {A B : Scheme.{u}} (g : A ⟶ B) [IsOpenImmersion g]
-    (a : A) : ∃ W : A.affineOpens, g a ∈ g ''ᵁ W.1 := by
+    (a : A) : ∃ W : A.affineOpens, g a ∈ g ''ᵁ W.val := by
   obtain ⟨W, hW⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top A).ge (Set.mem_univ a))
   exact ⟨W, a, hW, rfl⟩
@@ -143,7 +143,7 @@ private theorem kerPow_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f
     (f ∣_ U).ker ^ n = (⊥ : U.toScheme.IdealSheafData) := by
   apply Scheme.IdealSheafData.ext
   funext V
-  let W : Y.affineOpens := ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion U.ι⟩
+  let W : Y.affineOpens := ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion U.ι⟩
   have h := ideal_pow_eq_bot hf W
   change (f ∣_ U).ker.ideal V ^ n = ⊥
   rwa [Scheme.ker_morphismRestrict_ideal f U V]
@@ -154,8 +154,8 @@ private theorem kerPow_of_target_openCover {X Y : Scheme.{u}} (f : X ⟶ Y)
     (H : ∀ i, (f ∣_ U i).ker ^ n = (⊥ : (U i).toScheme.IdealSheafData)) :
     f.ker ^ n = (⊥ : Y.IdealSheafData) := by
   let V (p : Σ i, (U i).toScheme.affineOpens) : Y.affineOpens :=
-    ⟨(U p.1).ι ''ᵁ p.2.1, p.2.2.image_of_isOpenImmersion _⟩
-  have hV : (⨆ p, (V p).1) = ⊤ := by
+    ⟨(U p.1).ι ''ᵁ p.2.val, p.2.property.image_of_isOpenImmersion _⟩
+  have hV : (⨆ p, (V p).val) = ⊤ := by
     ext x
     simp only [TopologicalSpace.Opens.coe_iSup, Set.mem_iUnion]
     refine ⟨fun _ => trivial, fun _ => ?_⟩
@@ -188,10 +188,10 @@ private theorem thickeningPowProperty_respectsIso (n : ℕ) :
     refine ⟨inferInstance, ?_⟩
     apply Scheme.IdealSheafData.ext_of_iSup_eq_top
       (fun U : Y.affineOpens =>
-        (⟨e.hom ''ᵁ U.1, U.2.image_of_isOpenImmersion e.hom⟩ : Z.affineOpens)) ?_
+        (⟨e.hom ''ᵁ U.val, U.property.image_of_isOpenImmersion e.hom⟩ : Z.affineOpens)) ?_
     · intro U
       let W : Z.affineOpens :=
-        ⟨e.hom ''ᵁ U.1, U.2.image_of_isOpenImmersion e.hom⟩
+        ⟨e.hom ''ᵁ U.val, U.property.image_of_isOpenImmersion e.hom⟩
       have hker : f.ker.ideal U =
           ((f ≫ e.hom).ker.ideal W).comap (e.hom.appIso U).inv.hom :=
         Scheme.ker_ideal_of_isPullback_of_isOpenImmersion (f ≫ e.hom) f (𝟙 X) e.hom

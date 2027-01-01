@@ -107,8 +107,8 @@ uniformly in `n`, it is available as an isomorphism rather than a family of bije
 cosimplicial naturality is the naturality of the adjunction unit.  The cosimplicial naturality
 of `Crystalline.tensorFormsCompletionLevelEquiv`, the other comparison that note lists, is
 untouched here; it is
-`Crystalline.tensorFormsCompletionLevelEquivAt_naturality` of
-`StacksFrontier/AlgebraicGeometry/Crystalline/ModuleDifferentials/CompletionLevelFormsNaturality.lean`.
+`Crystalline.tensorFormsCompletionLevelEquivAt_naturality` of the module
+`StacksFrontier.AlgebraicGeometry.Crystalline.ModuleDifferentials.CompletionLevelFormsNaturality`.
 
 ## References
 
@@ -116,6 +116,13 @@ untouched here; it is
 * [Stacks Project, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 * [Stacks Project, Tag 07JK](https://stacks.math.columbia.edu/tag/07JK)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 

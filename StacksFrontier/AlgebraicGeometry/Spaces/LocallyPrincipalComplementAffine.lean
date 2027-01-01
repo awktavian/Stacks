@@ -194,27 +194,29 @@ than discharged, so that the statement applies to any chartwise condition;
 `AlgebraicGeometry.Space.isAffineHom_ι_openComplement` discharges it from Stacks 083B(1) and is
 the tag itself. -/
 theorem isAffineHom_openComplement_of_isLocallyPrincipal_charts
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
-    (hprin : ∀ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ X.1),
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+    (hprin : ∀ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ X.obj),
       IsEtale B S hS g → IsAffine ((BigFppfOver.toScheme B S hS).obj V) →
       Stacks.Divisors.IsLocallyPrincipal
-        ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd g)).ker) :
-    IsAffineHom B S hS (openComplement B S hS Z.1).ι := by
-  refine ((isAffineHom_tfae_of_isAlgebraicSpace B S hS (openComplement B S hS Z.1).ι
-    (isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2).1 X.2).out 3 2).mp ?_
+        ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd g)).ker) :
+    IsAffineHom B S hS (openComplement B S hS Z.val).ι := by
+  refine ((isAffineHom_tfae_of_isAlgebraicSpace B S hS (openComplement B S hS Z.val).ι
+    (isOpenSubspace_openComplement B S hS X.property Z.val Z.property).1 X.property).out 3 2).mp ?_
   intro V g hg
   have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((BigAffineFppf.inclusion B S hS).obj V)) := V.2
-  have haff := isAffineHom_rep_snd_openComplement_of_isLocallyPrincipal B S hS X.2 Z.1 Z.2 g
-    (hprin _ g hg V.2)
+      ((BigAffineFppf.inclusion B S hS).obj V)) := V.property
+  have haff := isAffineHom_rep_snd_openComplement_of_isLocallyPrincipal B S hS X.property Z.val
+    Z.property g
+    (hprin _ g hg V.property)
   have hPaff : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2).2.rep.pullback g)) :=
+      ((isOpenSubspace_openComplement B S hS X.property Z.val Z.property).2.rep.pullback g)) :=
     isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map
-      ((isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2).2.rep.snd g))
-  exact ⟨⟨(isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2).2.rep.pullback g, hPaff⟩,
-    (isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2).2.rep.fst g,
-    (isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2).2.rep.snd g,
-    (isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2).2.rep.isPullback g⟩
+      ((isOpenSubspace_openComplement B S hS X.property Z.val Z.property).2.rep.snd g))
+  exact ⟨⟨(isOpenSubspace_openComplement B S hS X.property Z.val Z.property).2.rep.pullback
+      g, hPaff⟩,
+    (isOpenSubspace_openComplement B S hS X.property Z.val Z.property).2.rep.fst g,
+    (isOpenSubspace_openComplement B S hS X.property Z.val Z.property).2.rep.snd g,
+    (isOpenSubspace_openComplement B S hS X.property Z.val Z.property).2.rep.isPullback g⟩
 
 end AlgebraicGeometry.Space
 

@@ -32,6 +32,9 @@ variable `β` before anything is instantiated: with it written out, the kernel u
 comparing the two spellings of the zero morphisms of sheaves of `Λ`-modules, and times out.
 -/
 
+attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
+attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

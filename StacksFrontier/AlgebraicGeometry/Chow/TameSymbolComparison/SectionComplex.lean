@@ -13,11 +13,16 @@ Stacks 0EAY at `i = 1`,
 
 `⨁_{δ(x) = j + 2} K^M_2(κ(x)) ⟶ ⨁_{δ(x) = j + 1} K^M_1(κ(x)) ⟶ ⨁_{δ(x) = j} K^M_0(κ(x))`,
 
-are `Stacks.Chow.sectionTameArrow` (the tame symbol of Section 42.5 of the one-dimensional local
-rings `𝒪_{closure {x}, x'}`) and `Stacks.Chow.sectionOrdArrow` (their order of vanishing). The
-remark says: "When `i = 1` and `j` arbitrary, this [that the composition is zero] follows from
-Lemma 0EAX." This file proves it:
+are, in this file, `Stacks.Chow.sectionTameArrow` (built from the symbol `d_A` of Stacks 02Q1 of
+the one-dimensional local rings `𝒪_{closure {x}, x'}`) and `Stacks.Chow.sectionOrdArrow` (their
+order of vanishing). The remark says: "When `i = 1` and `j` arbitrary, this [that the composition
+is zero] follows from Lemma 0EAX." This file proves it for these arrows:
 `Stacks.Chow.sectionOrdArrow_comp_sectionTameArrow_eq_zero`.
+
+The tame symbol of Section 42.5 is the recipe of Stacks 0EAQ, not `d_A`; the two agree
+(`Stacks.Chow.regularModuleSymbol_eq_tameSymbolValue`), and the statement for the first arrow built
+from the recipe itself is `Stacks.Chow.sectionOrdArrow_comp_sectionFormulaTameArrow_eq_zero`, in
+`StacksFrontier.AlgebraicGeometry.Chow.TameSymbolComparison.FormulaArrows`.
 
 ## The argument
 
@@ -95,8 +100,8 @@ arrows: `ord_{𝒪_{closure {x'}, y}}` of the tame symbol of `𝒪_{closure {x},
 `ξ` at `x`. -/
 def sectionOrdTameTerm (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1 + 1) (1 + 1))
     (y : {x : X | δ x = j}) (x : {x : X | δ x = j + 1 + 1}) (x' : {x : X | δ x = j + 1}) : ℤ :=
-  if h : (x'.1 : X) ⤳ (y.1 : X) then
-    sectionOrdHom δ x'.1 y.1 h (by rw [x'.2, y.2])
+  if h : (x'.val : X) ⤳ (y.val : X) then
+    sectionOrdHom δ x'.val y.val h (by rw [x'.property, y.property])
       (chainArrowTerm (⇑δ) 1 (sectionTameComponent δ) (j + 1) ξ x x')
   else 0
 
@@ -104,15 +109,16 @@ def sectionOrdTameTerm (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1 + 1) (1 +
 `sectionOrdHom` of the tame-symbol term `chainArrowTerm` from `x` to `x'`. -/
 theorem sectionOrdTameTerm_of_specializes (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1 + 1) (1 + 1))
     (y : {x : X | δ x = j}) (x : {x : X | δ x = j + 1 + 1}) (x' : {x : X | δ x = j + 1})
-    (h : (x'.1 : X) ⤳ (y.1 : X)) :
-    sectionOrdTameTerm δ j ξ y x x' = sectionOrdHom δ x'.1 y.1 h (by rw [x'.2, y.2])
+    (h : (x'.val : X) ⤳ (y.val : X)) :
+    sectionOrdTameTerm δ j ξ y x x' =
+        sectionOrdHom δ x'.val y.val h (by rw [x'.property, y.property])
       (chainArrowTerm (⇑δ) 1 (sectionTameComponent δ) (j + 1) ξ x x') := by
   rw [sectionOrdTameTerm, dite_eq_left h]
 
 /-- If `x'` does not specialize to `y`, the term `sectionOrdTameTerm` vanishes. -/
 theorem sectionOrdTameTerm_of_not_specializes (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1 + 1) (1 + 1)) (y : {x : X | δ x = j})
-    (x : {x : X | δ x = j + 1 + 1}) (x' : {x : X | δ x = j + 1}) (h : ¬(x'.1 : X) ⤳ (y.1 : X)) :
+    (x : {x : X | δ x = j + 1 + 1}) (x' : {x : X | δ x = j + 1}) (h : ¬(x'.val : X) ⤳ (y.val : X)) :
     sectionOrdTameTerm δ j ξ y x x' = 0 := by
   rw [sectionOrdTameTerm, dite_eq_right h]
 
@@ -131,18 +137,18 @@ theorem sectionOrdTameTerm_of_chainArrowTerm_eq_zero (j : ℤ)
 /-- **The coefficient of the composite is a double sum.** -/
 theorem milnorKTheoryZeroAddEquiv_sectionOrdArrow_sectionTameArrow (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1 + 1) (1 + 1)) (y : {x : X | δ x = j}) :
-    milnorKTheoryZeroAddEquiv ↥(X.residueField y.1)
-        ((sectionOrdArrow δ j (sectionTameArrow δ (j + 1) ξ)).1 y) =
+    milnorKTheoryZeroAddEquiv ↥(X.residueField y.val)
+        ((sectionOrdArrow δ j (sectionTameArrow δ (j + 1) ξ)).val y) =
       ∑ᶠ x' : {x : X | δ x = j + 1}, ∑ᶠ x : {x : X | δ x = j + 1 + 1},
         sectionOrdTameTerm δ j ξ y x x' := by
   rw [sectionOrdArrow, chainArrow_apply, chainArrowCoeff, AddEquiv.map_finsum]
   refine finsum_congr fun x' ↦ ?_
-  by_cases h : (x'.1 : X) ⤳ (y.1 : X)
+  by_cases h : (x'.val : X) ⤳ (y.val : X)
   · rw [chainArrowTerm_of_specializes j _ x' y h]
-    show milnorKTheoryZeroAddEquiv _ ((milnorKTheoryZeroAddEquiv _).symm
-      (sectionOrdHom δ x'.1 y.1 h _ ((sectionTameArrow δ (j + 1) ξ).1 x'))) = _
+    change milnorKTheoryZeroAddEquiv _ ((milnorKTheoryZeroAddEquiv _).symm
+      (sectionOrdHom δ x'.val y.val h _ ((sectionTameArrow δ (j + 1) ξ).val x'))) = _
     rw [AddEquiv.apply_symm_apply, sectionTameArrow, chainArrow_apply, chainArrowCoeff,
-      (sectionOrdHom δ x'.1 y.1 h _).map_finsum (finite_support_chainArrowTerm (j + 1) ξ x')]
+      (sectionOrdHom δ x'.val y.val h _).map_finsum (finite_support_chainArrowTerm (j + 1) ξ x')]
     exact finsum_congr fun x ↦ (sectionOrdTameTerm_of_specializes δ j ξ y x x' h).symm
   · rw [chainArrowTerm_of_not_specializes j _ x' y h, map_zero,
       finsum_congr fun x ↦ sectionOrdTameTerm_of_not_specializes δ j ξ y x x' h, finsum_zero]
@@ -152,7 +158,7 @@ private theorem specializes_of_sectionOrdTameTerm_ne_zero (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1 + 1) (1 + 1)) (y : {x : X | δ x = j})
     (x : {x : X | δ x = j + 1 + 1}) (x' : {x : X | δ x = j + 1})
     (hne : sectionOrdTameTerm δ j ξ y x x' ≠ 0) :
-    (x.1 : X) ⤳ (x'.1 : X) ∧ (x'.1 : X) ⤳ (y.1 : X) :=
+    (x.val : X) ⤳ (x'.val : X) ∧ (x'.val : X) ⤳ (y.val : X) :=
   ⟨by
     by_contra hnot
     exact hne (sectionOrdTameTerm_of_chainArrowTerm_eq_zero δ j ξ y x x'
@@ -176,10 +182,10 @@ theorem finite_support_sectionOrdTameTerm (j : ℤ)
       sectionOrdTameTerm δ j ξ y z.1 z.2).Finite := by
   classical
   obtain ⟨_, ⟨U, hUaff, rfl⟩, hyU, -⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y.1) isOpen_univ
+    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y.val) isOpen_univ
   have hU : IsCompact (U : Set X) := hUaff.isCompact
-  have hF : {x : {x : X | δ x = j + 1 + 1} | (x.1 : X) ∈ (U : Set X) ∧ ξ.1 x ≠ 0}.Finite :=
-    ξ.2 U hU
+  have hF : {x : {x : X | δ x = j + 1 + 1} | (x.val : X) ∈ (U : Set X) ∧ ξ.val x ≠ 0}.Finite :=
+    ξ.property U hU
   refine (hF.biUnion (fun x _ ↦ (finite_chainArrowTerm_ne_zero
     (sectionTameComponent_locallyFinite δ) (j + 1) ξ x U hU).image
     (fun x' ↦ ((x, x') : {x : X | δ x = j + 1 + 1} × {x : X | δ x = j + 1})))).subset ?_
@@ -187,10 +193,10 @@ theorem finite_support_sectionOrdTameTerm (j : ℤ)
   have hne : sectionOrdTameTerm δ j ξ y x x' ≠ 0 := hz
   have hterm : chainArrowTerm (⇑δ) 1 (sectionTameComponent δ) (j + 1) ξ x x' ≠ 0 := fun h ↦
     hne (sectionOrdTameTerm_of_chainArrowTerm_eq_zero δ j ξ y x x' h)
-  have hax : ξ.1 x ≠ 0 := fun h ↦ hterm (chainArrowTerm_of_eq_zero (j + 1) ξ h x')
+  have hax : ξ.val x ≠ 0 := fun h ↦ hterm (chainArrowTerm_of_eq_zero (j + 1) ξ h x')
   obtain ⟨hspec, hspec'⟩ := specializes_of_sectionOrdTameTerm_ne_zero δ j ξ y x x' hne
-  have hx'U : (x'.1 : X) ∈ (U : Set X) := hspec'.mem_open U.2 hyU
-  have hxU : (x.1 : X) ∈ (U : Set X) := hspec.mem_open U.2 hx'U
+  have hx'U : (x'.val : X) ∈ (U : Set X) := hspec'.mem_open U.is_open' hyU
+  have hxU : (x.val : X) ∈ (U : Set X) := hspec.mem_open U.is_open' hx'U
   exact Set.mem_biUnion ⟨hxU, hax⟩ ⟨x', ⟨hx'U, hterm⟩, rfl⟩
 
 /-- **The two sums may be interchanged.** -/
@@ -261,8 +267,8 @@ theorem dimensionFunction_intermediatePointValue {x y : X} (hy : y ∈ closure (
     (z : PointClosureIntermediatePoint x hy) : δ (intermediatePointValue hy z) + 1 = δ x := by
   have h := ringKrullDim_pointClosureStalk_eq_dimensionFunction_sub δ x
     (intermediatePointValue_mem_closure hy z)
-  rw [show pointClosurePoint x (intermediatePointValue_mem_closure hy z) = z.1 from rfl,
-    ringKrullDim_stalk_intermediatePoint_eq_one z.2.1] at h
+  rw [show pointClosurePoint x (intermediatePointValue_mem_closure hy z) = z.val from rfl,
+    ringKrullDim_stalk_intermediatePoint_eq_one z.property.1] at h
   have h' : (δ x - δ (intermediatePointValue hy z)).toNat = 1 := by exact_mod_cast h.symm
   omega
 
@@ -281,19 +287,19 @@ injective. -/
 theorem injective_dimIntermediatePoint (j : ℤ) {x : X} (hx : δ x = j + 1 + 1) {y : X}
     (hy : y ∈ closure ({x} : Set X)) : Function.Injective (dimIntermediatePoint δ j hx hy) := by
   intro z z' h
-  have h' : (integralComponentAt x).subschemeι z.1 = (integralComponentAt x).subschemeι z'.1 :=
+  have h' : (integralComponentAt x).subschemeι z.val = (integralComponentAt x).subschemeι z'.val :=
     congrArg (fun w : {x : X | δ x = j + 1} ↦ (w : X)) h
   exact Subtype.ext ((integralComponentAt x).subschemeι.isClosedEmbedding.injective h')
 
 /-- A point between `x` and `y`, one step below `x`, is an intermediate point of `closure {x}`. -/
 theorem exists_dimIntermediatePoint_eq (j : ℤ) {x : X} (hx : δ x = j + 1 + 1) {y : X}
     (hy : y ∈ closure ({x} : Set X)) (hyd : δ y = j) (x' : {x : X | δ x = j + 1})
-    (hxx' : x ⤳ (x'.1 : X)) (hx'y : (x'.1 : X) ⤳ y) :
+    (hxx' : x ⤳ (x'.val : X)) (hx'y : (x'.val : X) ⤳ y) :
     ∃ z : PointClosureIntermediatePoint x hy, dimIntermediatePoint δ j hx hy z = x' := by
   let : IsLocallyNoetherian (integralComponentAt x).subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (integralComponentAt x).subschemeι
-  have hx'd : δ x'.1 = j + 1 := x'.2
-  have hmem : (x'.1 : X) ∈ closure ({x} : Set X) := specializes_iff_mem_closure.mp hxx'
+  have hx'd : δ x'.val = j + 1 := x'.property
+  have hmem : (x'.val : X) ∈ closure ({x} : Set X) := specializes_iff_mem_closure.mp hxx'
   have hone : Order.coheight (pointClosurePoint x hmem) = 1 :=
     coheight_eq_one_of_oneDimPoint ⟨pointClosurePoint x hmem,
       ringKrullDim_pointClosureStalk_eq_one_of_dimensionFunction δ hxx' (by omega)⟩
@@ -326,7 +332,7 @@ theorem sectionOrdHom_milnorKOneTransport_eq (x : X)
     [IsLocallyNoetherian (integralComponentAt x).subscheme]
     (x'' : (integralComponentAt x).subscheme)
     (q : {q : Ideal ↥((integralComponentAt x).subscheme.presheaf.stalk x'') //
-      q.IsPrime ∧ q.height = 1}) [q.1.IsPrime]
+      q.IsPrime ∧ q.height = 1}) [q.val.IsPrime]
     (hmem : (integralComponentAt x).subschemeι (intermediatePointOfHeightOnePrime x'' q) ∈
       closure ({x} : Set X))
     (hsp : (integralComponentAt x).subschemeι (intermediatePointOfHeightOnePrime x'' q) ⤳
@@ -370,65 +376,67 @@ cut out by `𝔮` to the composite is the contribution `ord_{A/𝔮}(∂_{A_𝔮
 reciprocity of Stacks 0EAX. -/
 theorem sectionOrdTameTerm_dimIntermediatePoint (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1 + 1) (1 + 1)) (y : {x : X | δ x = j})
-    (x : {x : X | δ x = j + 1 + 1}) (hxy : (x.1 : X) ⤳ (y.1 : X))
-    [IsLocallyNoetherian (integralComponentAt (x.1 : X)).subscheme]
-    (hdim2 : ringKrullDim ↥((integralComponentAt (x.1 : X)).subscheme.presheaf.stalk
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy))) = 2)
-    (q : {q : Ideal ↥((integralComponentAt (x.1 : X)).subscheme.presheaf.stalk
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy))) //
+    (x : {x : X | δ x = j + 1 + 1}) (hxy : (x.val : X) ⤳ (y.val : X))
+    [IsLocallyNoetherian (integralComponentAt (x.val : X)).subscheme]
+    (hdim2 : ringKrullDim ↥((integralComponentAt (x.val : X)).subscheme.presheaf.stalk
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy))) = 2)
+    (q : {q : Ideal ↥((integralComponentAt (x.val : X)).subscheme.presheaf.stalk
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy))) //
         q.IsPrime ∧ q.height = 1}) :
     sectionOrdTameTerm δ j ξ y x
-        (dimIntermediatePoint δ j x.2 (specializes_iff_mem_closure.mp hxy)
+        (dimIntermediatePoint δ j x.property (specializes_iff_mem_closure.mp hxy)
           (heightOnePrimeEquivIntermediatePoint hdim2 q)) =
       localMilnorBoundaryOrder hdim2 q
-        ((milnorKTwoRingEquiv (pointClosureFractionRingEquiv (x.1 : X)
-          (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)))).symm (ξ.1 x)) := by
-  let _ : q.1.IsPrime := q.2.1
-  have hmem := subschemeι_mem_closure (x.1 : X) (intermediatePointOfHeightOnePrime
-    (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)
-  have hsp : (integralComponentAt (x.1 : X)).subschemeι (intermediatePointOfHeightOnePrime
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q) ⤳ (y.1 : X) :=
+        ((milnorKTwoRingEquiv (pointClosureFractionRingEquiv (x.val : X)
+          (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)))).symm
+              (ξ.val x)) := by
+  let _ : q.val.IsPrime := q.property.1
+  have hmem := subschemeι_mem_closure (x.val : X) (intermediatePointOfHeightOnePrime
+    (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)
+  have hsp : (integralComponentAt (x.val : X)).subschemeι (intermediatePointOfHeightOnePrime
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q) ⤳ (y.val : X) :=
     (specializes_intermediatePointOfHeightOnePrime _ q).map
-      (integralComponentAt (x.1 : X)).subschemeι.continuous
-  have hB : ringKrullDim ↥((integralComponentAt (x.1 : X)).subscheme.presheaf.stalk
+      (integralComponentAt (x.val : X)).subschemeι.continuous
+  have hB : ringKrullDim ↥((integralComponentAt (x.val : X)).subscheme.presheaf.stalk
       (intermediatePointOfHeightOnePrime
-        (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)) = 1 :=
+        (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)) = 1 :=
     ringKrullDim_stalk_intermediatePoint_eq_one
       (isImmediateSpecialization_genericPoint_intermediatePointOfHeightOnePrime _ q)
-  let _ : IsLocallyNoetherian (integralComponentAt ((integralComponentAt (x.1 : X)).subschemeι
+  let _ : IsLocallyNoetherian (integralComponentAt ((integralComponentAt (x.val : X)).subschemeι
       (intermediatePointOfHeightOnePrime
-        (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q))).subscheme :=
+        (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q))).subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (integralComponentAt _).subschemeι
-  have hw := pointClosureInnerIso_pointClosurePoint (x.1 : X) (intermediatePointOfHeightOnePrime
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)
+  have hw := pointClosureInnerIso_pointClosurePoint (x.val : X) (intermediatePointOfHeightOnePrime
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)
     (specializes_intermediatePointOfHeightOnePrime _ q).mem_closure
     (specializes_iff_mem_closure.mp hsp)
-  have hδ : δ ((integralComponentAt (x.1 : X)).subschemeι (intermediatePointOfHeightOnePrime
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)) = j + 1 :=
-    (dimIntermediatePoint δ j x.2 (specializes_iff_mem_closure.mp hxy)
-      (heightOnePrimeEquivIntermediatePoint hdim2 q)).2
-  have hyd : δ y.1 = j := y.2
-  have hd : δ ((integralComponentAt (x.1 : X)).subschemeι (intermediatePointOfHeightOnePrime
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)) = δ y.1 + 1 := by
+  have hδ : δ ((integralComponentAt (x.val : X)).subschemeι (intermediatePointOfHeightOnePrime
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)) = j + 1 :=
+    (dimIntermediatePoint δ j x.property (specializes_iff_mem_closure.mp hxy)
+      (heightOnePrimeEquivIntermediatePoint hdim2 q)).property
+  have hyd : δ y.val = j := y.property
+  have hd : δ ((integralComponentAt (x.val : X)).subschemeι (intermediatePointOfHeightOnePrime
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)) = δ y.val + 1 := by
     omega
-  have hdimV : Order.coheight ((pointClosureInnerIso (x.1 : X) (intermediatePointOfHeightOnePrime
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)).hom.base
+  have hdimV : Order.coheight ((pointClosureInnerIso (x.val : X) (intermediatePointOfHeightOnePrime
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)).hom.base
         (pointClosurePoint (intermediatePointOfHeightOnePrime
-          (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)
+          (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)
           (specializes_intermediatePointOfHeightOnePrime _ q).mem_closure)) = 1 := by
     rw [hw]
     exact coheight_eq_one_of_oneDimPoint ⟨_,
       ringKrullDim_pointClosureStalk_eq_one_of_dimensionFunction δ hsp hd⟩
-  rw [show dimIntermediatePoint δ j x.2 (specializes_iff_mem_closure.mp hxy)
+  rw [show dimIntermediatePoint δ j x.property (specializes_iff_mem_closure.mp hxy)
       (heightOnePrimeEquivIntermediatePoint hdim2 q) =
-        (⟨(integralComponentAt (x.1 : X)).subschemeι (intermediatePointOfHeightOnePrime
-          (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q), hδ⟩ :
+        (⟨(integralComponentAt (x.val : X)).subschemeι (intermediatePointOfHeightOnePrime
+          (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q), hδ⟩ :
           {x : X | δ x = j + 1}) from Subtype.ext rfl,
     sectionOrdTameTerm_of_specializes δ j ξ y x _ hsp,
     chainArrowTerm_of_specializes (j + 1) ξ x _ (specializes_iff_mem_closure.mpr hmem)]
-  exact sectionOrdHom_milnorKOneTransport_eq δ (x.1 : X)
-    (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q hmem hsp hdimV hw hdim2 hB
-    hd (ξ.1 x)
+  exact sectionOrdHom_milnorKOneTransport_eq δ (x.val : X)
+    (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q hmem hsp hdimV
+        hw hdim2 hB
+    hd (ξ.val x)
 
 /-! ### The vanishing of the composite -/
 
@@ -439,15 +447,15 @@ theorem finsum_sectionOrdTameTerm_eq_zero (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1 + 1) (1 + 1)) (y : {x : X | δ x = j})
     (x : {x : X | δ x = j + 1 + 1}) :
     (∑ᶠ x' : {x : X | δ x = j + 1}, sectionOrdTameTerm δ j ξ y x x') = 0 := by
-  by_cases hxy : (x.1 : X) ⤳ (y.1 : X)
+  by_cases hxy : (x.val : X) ⤳ (y.val : X)
   swap
   · exact finsum_eq_zero_of_forall_eq_zero fun x' ↦ not_not.mp fun hne ↦
       hxy ((specializes_of_sectionOrdTameTerm_ne_zero δ j ξ y x x' hne).elim .trans)
   have hy := specializes_iff_mem_closure.mp hxy
-  have hxd : δ x.1 = j + 1 + 1 := x.2
-  have hyd : δ y.1 = j := y.2
-  let _ : IsLocallyNoetherian (integralComponentAt (x.1 : X)).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian (integralComponentAt (x.1 : X)).subschemeι
+  have hxd : δ x.val = j + 1 + 1 := x.property
+  have hyd : δ y.val = j := y.property
+  let _ : IsLocallyNoetherian (integralComponentAt (x.val : X)).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian (integralComponentAt (x.val : X)).subschemeι
   have hdim2 := ringKrullDim_pointClosureStalk_eq_two δ hy (by omega)
   have hsub : Function.support (fun x' : {x : X | δ x = j + 1} ↦
       sectionOrdTameTerm δ j ξ y x x') ⊆ Set.range (dimIntermediatePoint δ j hxd hy) := by
@@ -464,24 +472,30 @@ theorem finsum_sectionOrdTameTerm_eq_zero (j : ℤ)
 
 /-- **Stacks 0EAY: at `i = 1` the composition of the two displayed arrows is zero.** For a
 locally Noetherian scheme `X` with a dimension function `δ` and every `j`, the arrow
-`⨁_{δ(x) = j + 2} K^M_2(κ(x)) → ⨁_{δ(x) = j + 1} K^M_1(κ(x))` built from the tame symbols of
-Section 42.5 of the one-dimensional local rings `𝒪_{closure {x}, x'}`, followed by the arrow
+`⨁_{δ(x) = j + 2} K^M_2(κ(x)) → ⨁_{δ(x) = j + 1} K^M_1(κ(x))` built from the symbols `d_A` of
+Stacks 02Q1 of the one-dimensional local rings `𝒪_{closure {x}, x'}`, followed by the arrow
 `⨁_{δ(x) = j + 1} K^M_1(κ(x)) → ⨁_{δ(x) = j} K^M_0(κ(x))` built from their orders of vanishing, is
 zero. As the remark says, this follows from Lemma 0EAX
-(`AlgebraicGeometry.sum_localMilnorBoundaryOrder_eq_zero`). -/
+(`AlgebraicGeometry.sum_localMilnorBoundaryOrder_eq_zero`). Since `d_A` is the tame symbol of
+Section 42.5 (`Stacks.Chow.regularModuleSymbol_eq_tameSymbolValue`), this gives the remark's claim
+for the arrows built from the recipe of Stacks 0EAQ,
+`Stacks.Chow.sectionOrdArrow_comp_sectionFormulaTameArrow_eq_zero`. -/
 @[stacks 0EAY "the remark's closing sentence for the arrows of a Noetherian (here: locally \
 Noetherian) scheme X with a dimension function δ: when i = 1 and j is arbitrary the composition \
 ⊕_{δ(x) = j + 2} K^M_2(κ(x)) ⟶ ⊕_{δ(x) = j + 1} K^M_1(κ(x)) ⟶ ⊕_{δ(x) = j} K^M_0(κ(x)) of the \
-two displayed arrows, built from the tame symbols ∂_A of Section 42.5 of the one-dimensional local \
-rings A = 𝒪_{closure {x}, x'}, is zero; the proof runs through Lemma 0EAX at the two-dimensional \
+two displayed arrows, the first built from the symbols d_A of Stacks 02Q1 (Appendix A) of the \
+one-dimensional local rings A = 𝒪_{closure {x}, x'}, is zero (d_A is the tame symbol of Section \
+42.5 by Stacks.Chow.regularModuleSymbol_eq_tameSymbolValue; the statement for the arrow built from \
+the recipe of Stacks 0EAQ is Stacks.Chow.sectionOrdArrow_comp_sectionFormulaTameArrow_eq_zero); \
+the proof runs through Lemma 0EAX at the two-dimensional \
 local rings 𝒪_{closure {x}, y}. The remark's statement that it is not clear the composition is \
 zero in general is not a claim, and the citation [Kato-Milnor-K] for excellent X is not \
 formalized"]
 theorem sectionOrdArrow_comp_sectionTameArrow_eq_zero (j : ℤ) :
     (sectionOrdArrow δ j).comp (sectionTameArrow δ (j + 1)) = 0 := by
   refine AddMonoidHom.ext fun ξ ↦ Subtype.ext (funext fun y ↦ ?_)
-  refine (milnorKTheoryZeroAddEquiv ↥(X.residueField y.1)).injective ?_
-  show milnorKTheoryZeroAddEquiv _ ((sectionOrdArrow δ j (sectionTameArrow δ (j + 1) ξ)).1 y) =
+  refine (milnorKTheoryZeroAddEquiv ↥(X.residueField y.val)).injective ?_
+  change milnorKTheoryZeroAddEquiv _ ((sectionOrdArrow δ j (sectionTameArrow δ (j + 1) ξ)).val y) =
     milnorKTheoryZeroAddEquiv _ 0
   rw [milnorKTheoryZeroAddEquiv_sectionOrdArrow_sectionTameArrow,
     finsum_sectionOrdTameTerm_comm,

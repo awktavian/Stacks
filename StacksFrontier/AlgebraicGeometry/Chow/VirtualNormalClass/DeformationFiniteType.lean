@@ -31,58 +31,60 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- **The functions on the chart `π⁻¹W` are generated over `Γ(X, W)` by `t⁻¹` and `a t` for `a`
 ranging over a generating set of `ℐ(W)`.** -/
-theorem adjoin_param_gens_eq_top (W : X.affineOpens) (T : Set Γ(X, W.1))
+theorem adjoin_param_gens_eq_top (W : X.affineOpens) (T : Set Γ(X, W.val))
     (hspan : I.ideal W = Ideal.span T) :
-    letI : Algebra Γ(X, W.1) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) :=
-      ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom.toAlgebra
-    Algebra.adjoin Γ(X, W.1) (insert (paramChartOf I W.1)
-      ((fun a : T => chartIncl I 1 W.1 (extReesOfMem I W 1 a
-        (by rw [pow_one, hspan]; exact Ideal.subset_span a.2))) '' Set.univ)) = ⊤ := by
-  let : Algebra Γ(X, W.1) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) :=
-    ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom.toAlgebra
-  set S := Algebra.adjoin Γ(X, W.1) (insert (paramChartOf I W.1)
-      ((fun a : T => chartIncl I 1 W.1 (extReesOfMem I W 1 a
-        (by rw [pow_one, hspan]; exact Ideal.subset_span a.2))) '' Set.univ))
-  have hs : paramChartOf I W.1 ∈ S := Algebra.subset_adjoin (Set.mem_insert _ _)
-  have halg : ∀ r : Γ(X, W.1), chartIncl I 0 W.1 (extReesOfMem I W 0 r (by simp)) ∈ S :=
+    letI : Algebra Γ(X, W.val) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) :=
+      ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val)
+          le_rfl).hom.toAlgebra
+    Algebra.adjoin Γ(X, W.val) (insert (paramChartOf I W.val)
+      ((fun a : T => chartIncl I 1 W.val (extReesOfMem I W 1 a
+        (by rw [pow_one, hspan]; exact Ideal.subset_span a.property))) '' Set.univ)) = ⊤ := by
+  let : Algebra Γ(X, W.val) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) :=
+    ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val)
+        le_rfl).hom.toAlgebra
+  set S := Algebra.adjoin Γ(X, W.val) (insert (paramChartOf I W.val)
+      ((fun a : T => chartIncl I 1 W.val (extReesOfMem I W 1 a
+        (by rw [pow_one, hspan]; exact Ideal.subset_span a.property))) '' Set.univ))
+  have hs : paramChartOf I W.val ∈ S := Algebra.subset_adjoin (Set.mem_insert _ _)
+  have halg : ∀ r : Γ(X, W.val), chartIncl I 0 W.val (extReesOfMem I W 0 r (by simp)) ∈ S :=
     fun r => (toBase_appLE_eq_chartIncl I W r) ▸ S.algebraMap_mem r
   -- closure of the generated subalgebra under sums and products of homogeneous sections
-  have hadd : ∀ (n : ℕ) (a b : Γ(X, W.1)) (ha : a ∈ I.ideal W ^ n) (hb : b ∈ I.ideal W ^ n)
-      (hab : a + b ∈ I.ideal W ^ n), chartIncl I n W.1 (extReesOfMem I W n a ha) ∈ S →
-      chartIncl I n W.1 (extReesOfMem I W n b hb) ∈ S →
-      chartIncl I n W.1 (extReesOfMem I W n (a + b) hab) ∈ S := by
+  have hadd : ∀ (n : ℕ) (a b : Γ(X, W.val)) (ha : a ∈ I.ideal W ^ n) (hb : b ∈ I.ideal W ^ n)
+      (hab : a + b ∈ I.ideal W ^ n), chartIncl I n W.val (extReesOfMem I W n a ha) ∈ S →
+      chartIncl I n W.val (extReesOfMem I W n b hb) ∈ S →
+      chartIncl I n W.val (extReesOfMem I W n (a + b) hab) ∈ S := by
     intro n a b ha hb hab h₁ h₂
-    have hsplit : chartIncl I n W.1 (extReesOfMem I W n (a + b) hab) =
-        chartIncl I n W.1 (extReesOfMem I W n a ha) +
-          chartIncl I n W.1 (extReesOfMem I W n b hb) := by
+    have hsplit : chartIncl I n W.val (extReesOfMem I W n (a + b) hab) =
+        chartIncl I n W.val (extReesOfMem I W n a ha) +
+          chartIncl I n W.val (extReesOfMem I W n b hb) := by
       rw [← chartRingHom_incl, ← chartRingHom_incl, ← chartRingHom_incl, ← map_add,
         ← Stacks.GradedAlgebra.incl_add]
       congr 2
-      exact extReesAmbient_injective I _ W.1 ((extReesAmbient_extReesOfMem I W n _ hab).trans
+      exact extReesAmbient_injective I _ W.val ((extReesAmbient_extReesOfMem I W n _ hab).trans
         ((congrArg₂ (· + ·) (extReesAmbient_extReesOfMem I W n a ha).symm
           (extReesAmbient_extReesOfMem I W n b hb).symm).trans
-          (extReesAmbient_add I _ W.1 _ _).symm))
+          (extReesAmbient_add I _ W.val _ _).symm))
     rw [hsplit]
     exact S.add_mem h₁ h₂
-  have hmul : ∀ (m n : ℕ) (x y : Γ(X, W.1)) (hx : x ∈ I.ideal W ^ m) (hy : y ∈ I.ideal W ^ n)
-      (hxy : x * y ∈ I.ideal W ^ (m + n)), chartIncl I m W.1 (extReesOfMem I W m x hx) ∈ S →
-      chartIncl I n W.1 (extReesOfMem I W n y hy) ∈ S →
-      chartIncl I ((m + n : ℕ) : ℤ) W.1 (extReesOfMem I W (m + n) (x * y) hxy) ∈ S := by
+  have hmul : ∀ (m n : ℕ) (x y : Γ(X, W.val)) (hx : x ∈ I.ideal W ^ m) (hy : y ∈ I.ideal W ^ n)
+      (hxy : x * y ∈ I.ideal W ^ (m + n)), chartIncl I m W.val (extReesOfMem I W m x hx) ∈ S →
+      chartIncl I n W.val (extReesOfMem I W n y hy) ∈ S →
+      chartIncl I ((m + n : ℕ) : ℤ) W.val (extReesOfMem I W (m + n) (x * y) hxy) ∈ S := by
     intro m n x y hx hy hxy h₁ h₂
-    have hprod : chartIncl I ((m + n : ℕ) : ℤ) W.1 (extReesOfMem I W (m + n) (x * y) hxy) =
-        chartIncl I m W.1 (extReesOfMem I W m x hx) *
-          chartIncl I n W.1 (extReesOfMem I W n y hy) := by
+    have hprod : chartIncl I ((m + n : ℕ) : ℤ) W.val (extReesOfMem I W (m + n) (x * y) hxy) =
+        chartIncl I m W.val (extReesOfMem I W m x hx) *
+          chartIncl I n W.val (extReesOfMem I W n y hy) := by
       rw [chartIncl_mul]
-      refine chartIncl_congr I (Nat.cast_add m n) W.1 _ _ ?_
+      refine chartIncl_congr I (Nat.cast_add m n) W.val _ _ ?_
       exact (extReesAmbient_extReesOfMem I W (m + n) _ hxy).trans
         ((congrArg₂ (· * ·) (extReesAmbient_extReesOfMem I W m x hx).symm
           (extReesAmbient_extReesOfMem I W n y hy).symm).trans
-          (extReesAmbient_extReesMul I m n W.1 _ _).symm)
+          (extReesAmbient_extReesMul I m n W.val _ _).symm)
     rw [hprod]
     exact S.mul_mem h₁ h₂
   -- degree one
-  have hone : ∀ (g : Γ(X, W.1)) (hg : g ∈ I.ideal W ^ 1),
-      chartIncl I 1 W.1 (extReesOfMem I W 1 g hg) ∈ S := by
+  have hone : ∀ (g : Γ(X, W.val)) (hg : g ∈ I.ideal W ^ 1),
+      chartIncl I 1 W.val (extReesOfMem I W 1 g hg) ∈ S := by
     intro g hg
     have hpow : ∀ c ∈ Ideal.span T, c ∈ I.ideal W ^ 1 := fun c hc => by
       rw [pow_one, hspan]; exact hc
@@ -91,8 +93,8 @@ theorem adjoin_param_gens_eq_top (W : X.affineOpens) (T : Set Γ(X, W.1))
     | mem a ha =>
       exact Algebra.subset_adjoin (Set.mem_insert_of_mem _ ⟨⟨a, ha⟩, Set.mem_univ _, rfl⟩)
     | zero =>
-      have : extReesOfMem I W 1 0 hg = 0 := extReesAmbient_injective I 1 W.1
-        ((extReesAmbient_extReesOfMem I W 1 0 hg).trans (extReesAmbient_zero I 1 W.1).symm)
+      have : extReesOfMem I W 1 0 hg = 0 := extReesAmbient_injective I 1 W.val
+        ((extReesAmbient_extReesOfMem I W 1 0 hg).trans (extReesAmbient_zero I 1 W.val).symm)
       rw [this, ← chartRingHom_incl, Stacks.GradedAlgebra.incl_zero, map_zero]
       exact S.zero_mem
     | add a b ha hb iha ihb =>
@@ -100,8 +102,8 @@ theorem adjoin_param_gens_eq_top (W : X.affineOpens) (T : Set Γ(X, W.1))
     | smul r a ha iha =>
       exact hmul 0 1 r a (by simp) (hpow a ha) hg (halg r) (iha _)
   -- all nonnegative degrees
-  have hpos : ∀ (n : ℕ) (g : Γ(X, W.1)) (hg : g ∈ I.ideal W ^ n),
-      chartIncl I n W.1 (extReesOfMem I W n g hg) ∈ S := by
+  have hpos : ∀ (n : ℕ) (g : Γ(X, W.val)) (hg : g ∈ I.ideal W ^ n),
+      chartIncl I n W.val (extReesOfMem I W n g hg) ∈ S := by
     intro n
     induction n with
     | zero => intro g hg; exact halg g
@@ -109,10 +111,10 @@ theorem adjoin_param_gens_eq_top (W : X.affineOpens) (T : Set Γ(X, W.1))
       intro g hg
       have hg' : g ∈ I.ideal W ^ n * I.ideal W := by rw [← pow_succ]; exact hg
       suffices key : g ∈ I.ideal W ^ (n + 1) ∧ ∀ hr : g ∈ I.ideal W ^ (n + 1),
-          chartIncl I ((n + 1 : ℕ) : ℤ) W.1 (extReesOfMem I W (n + 1) g hr) ∈ S from key.2 hg
+          chartIncl I ((n + 1 : ℕ) : ℤ) W.val (extReesOfMem I W (n + 1) g hr) ∈ S from key.2 hg
       refine Submodule.mul_induction_on (C := fun r => r ∈ I.ideal W ^ (n + 1) ∧
         ∀ hr : r ∈ I.ideal W ^ (n + 1),
-          chartIncl I ((n + 1 : ℕ) : ℤ) W.1 (extReesOfMem I W (n + 1) r hr) ∈ S) hg' ?_ ?_
+          chartIncl I ((n + 1 : ℕ) : ℤ) W.val (extReesOfMem I W (n + 1) r hr) ∈ S) hg' ?_ ?_
       · intro x hx y hy
         have hxy : x * y ∈ I.ideal W ^ (n + 1) := by
           rw [pow_succ]; exact Submodule.mul_mem_mul hx hy
@@ -127,14 +129,14 @@ theorem adjoin_param_gens_eq_top (W : X.affineOpens) (T : Set Γ(X, W.1))
   | hadd a b ha hb => exact S.add_mem ha hb
   | hincl k x =>
     rcases lt_or_ge k 0 with hk | hk
-    · obtain ⟨z, hz, hza⟩ := pow_chartIncl_eq I W (-1) (paramPiece I W.1) (-k).toNat
-      have : chartIncl I k W.1 x = algebraMap Γ(X, W.1) _ (extReesAmbient I k W.1 x) *
-          paramChartOf I W.1 ^ (-k).toNat := by
+    · obtain ⟨z, hz, hza⟩ := pow_chartIncl_eq I W (-1) (paramPiece I W.val) (-k).toNat
+      have : chartIncl I k W.val x = algebraMap Γ(X, W.val) _ (extReesAmbient I k W.val x) *
+          paramChartOf I W.val ^ (-k).toNat := by
         rw [paramChartOf_eq_chartIncl, hz]
-        change _ = ((deformationSpaceToBase I).appLE W.1 _ le_rfl).hom _ * _
+        change _ = ((deformationSpaceToBase I).appLE W.val _ le_rfl).hom _ * _
         rw [toBase_appLE_eq_chartIncl, chartIncl_mul]
-        refine chartIncl_congr I (by omega) W.1 _ _ ?_
-        refine Eq.trans ?_ (extReesAmbient_extReesMul I 0 _ W.1 _ z).symm
+        refine chartIncl_congr I (by omega) W.val _ _ ?_
+        refine Eq.trans ?_ (extReesAmbient_extReesMul I 0 _ W.val _ z).symm
         refine Eq.trans ?_ (congrArg₂ (· * ·) (extReesAmbient_extReesOfMem I W 0 _ _).symm hza.symm)
         rw [extReesAmbient_paramPiece, one_pow, mul_one]
       rw [this]
@@ -143,7 +145,7 @@ theorem adjoin_param_gens_eq_top (W : X.affineOpens) (T : Set Γ(X, W.1))
       have hmem := Stacks.Blowup.reesPieceAmbient_mem_affine I (n : ℤ) (Int.natCast_nonneg n) W x
       rw [Int.toNat_natCast] at hmem
       have hx : x = extReesOfMem I W n _ hmem :=
-        extReesAmbient_injective I n W.1 (extReesAmbient_extReesOfMem I W n _ hmem).symm
+        extReesAmbient_injective I n W.val (extReesAmbient_extReesOfMem I W n _ hmem).symm
       rw [hx]
       exact hpos n _ hmem
 
@@ -159,14 +161,15 @@ theorem locallyOfFiniteType_deformationSpaceToBase_of_fg
       RingHom.finiteType_holdsForLocalizationAway).left).2 fun x => ?_
   obtain ⟨W, hW⟩ := Stacks.Divisors.exists_affineOpens_mem (deformationSpaceToBase I x)
   obtain ⟨T, hT⟩ := hI W
-  refine ⟨W, ⟨deformationSpaceToBase I ⁻¹ᵁ W.1,
+  refine ⟨W, ⟨deformationSpaceToBase I ⁻¹ᵁ W.val,
     Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation I) W⟩, hW, le_rfl, ?_⟩
-  let : Algebra Γ(X, W.1) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) :=
-    ((deformationSpaceToBase I).appLE W.1 (deformationSpaceToBase I ⁻¹ᵁ W.1) le_rfl).hom.toAlgebra
-  have hspan : I.ideal W = Ideal.span (T : Set Γ(X, W.1)) := hT.symm
-  have hfin : (insert (paramChartOf I W.1)
-      ((fun a : (T : Set Γ(X, W.1)) => chartIncl I 1 W.1 (extReesOfMem I W 1 a
-        (by rw [pow_one, hspan]; exact Ideal.subset_span a.2))) '' Set.univ)).Finite :=
+  let : Algebra Γ(X, W.val) Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) :=
+    ((deformationSpaceToBase I).appLE W.val (deformationSpaceToBase I ⁻¹ᵁ W.val)
+        le_rfl).hom.toAlgebra
+  have hspan : I.ideal W = Ideal.span (T : Set Γ(X, W.val)) := hT.symm
+  have hfin : (insert (paramChartOf I W.val)
+      ((fun a : (T : Set Γ(X, W.val)) => chartIncl I 1 W.val (extReesOfMem I W 1 a
+        (by rw [pow_one, hspan]; exact Ideal.subset_span a.property))) '' Set.univ)).Finite :=
     (Set.finite_univ.image _).insert _
   exact ⟨⟨hfin.toFinset, by
     rw [Set.Finite.coe_toFinset]; exact adjoin_param_gens_eq_top I W _ hspan⟩⟩

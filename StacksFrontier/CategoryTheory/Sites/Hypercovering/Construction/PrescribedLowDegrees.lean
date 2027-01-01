@@ -3,6 +3,7 @@ module
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Construction.PresheafObjects
 import all StacksFrontier.CategoryTheory.Sites.Hypercovering.Construction.ObjectsInCollection
 import all StacksFrontier.CategoryTheory.Sites.Hypercovering.Construction.PresheafObjects
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Hypercoverings with prescribed terms in degrees zero and one
@@ -144,12 +145,12 @@ private lemma exists_hypercovering_of_attachment (J : Pretopology C) (B : Set C)
       Nonempty (L ⟶ K) := by
   let Good : ℕ → SimplicialObject (FormalCoproduct.{w} (Over X)) → Prop :=
     fun n K ↦ (∀ a i, ((K.obj a).obj i).left ∈ B) ∧ Nonempty K.Splitting ∧ DegenerateAbove K n
-  have hs : ∀ n (Q : {K // Good n K}), ∃ R : {L // Good (n + 1) L}, ∃ f : Q.1 ⟶ R.1,
+  have hs : ∀ n (Q : {K // Good n K}), ∃ R : {L // Good (n + 1) L}, ∃ f : Q.val ⟶ R.val,
       IsIso ((SimplicialObject.truncation n).map f) ∧
-        IsCoveringOver J (((SimplicialObject.coskAdj n).unit.app R.1).app (op ⦋n + 1⦌)) := by
+        IsCoveringOver J (((SimplicialObject.coskAdj n).unit.app R.val).app (op ⦋n + 1⦌)) := by
     intro n Q
     obtain ⟨R, hR, f, hf⟩ :=
-      exists_attachment_step J B hcover hadjoin n Q.1 Q.2.1 Q.2.2.1 Q.2.2.2
+      exists_attachment_step J B hcover hadjoin n Q.val Q.property.1 Q.property.2.1 Q.property.2.2
     exact ⟨⟨R, hR⟩, f, hf⟩
   choose next incl htr hcov using hs
   let seq : (n : ℕ) → {K // Good (n + 1) K} :=
@@ -157,7 +158,7 @@ private lemma exists_hypercovering_of_attachment (J : Pretopology C) (B : Set C)
   let Xs : ℕ → SimplicialObject (FormalCoproduct.{w} (Over X)) := fun n ↦
     match n with
     | 0 => (SimplicialObject.const _).obj T
-    | m + 1 => (seq m).1
+    | m + 1 => (seq m).val
   let maps : ∀ n, Xs n ⟶ Xs (n + 1) := fun n ↦
     match n with
     | 0 => ι
@@ -179,7 +180,7 @@ private lemma exists_hypercovering_of_attachment (J : Pretopology C) (B : Set C)
     | m + 1 => hcov (m + 1) (seq m)
   have hXs : ∀ n a i, (((F.obj n).obj a).obj i).left ∈ B := fun
     | 0 => fun _ i ↦ hT i
-    | m + 1 => (seq m).2.1
+    | m + 1 => (seq m).property.1
   obtain ⟨K, hK, hKB, hι'⟩ := exists_hypercovering_of_sequence J B F hF hcovF hXs hTcover
   exact ⟨K, hK, hKB, hι' 1⟩
 

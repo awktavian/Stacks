@@ -45,14 +45,22 @@ perfect object on an affine has perfect derived sections, so every `K ⊗_R R_i`
 * [Stacks Project, Tag 068T](https://stacks.math.columbia.edu/tag/068T)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -83,8 +91,6 @@ def representedAffineAssociatedModulePullbackIso (B : BigFppfSite.{u}) (S : Sche
 
 section Model
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
@@ -100,22 +106,23 @@ def etaleModulePullbackUnitIso {X' : AlgebraicSpaces B S hS} (f : X' ⟶ X)
     (hf : IsEtale B S hS f.hom) :
     (etaleModulePullback.{u, u} B S hS f hf).obj
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)) ≅
+          (smallEtaleRingedSite B S hS X.obj X.property).O)) ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.1 X'.2).O) :=
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O) :=
   Iso.refl _
 
 /-- The comparison equivalence of Stacks 04M0 carries the unit of the slice of `X_étale` at a
 chart `W` to the structure sheaf of the algebraic space represented by `W`. -/
-def chartLocalizationModuleEquivalenceUnitIso (W : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+def chartLocalizationModuleEquivalenceUnitIso (W : (smallEtaleRingedSite B S hS X.obj
+    X.property).C) :
     (chartLocalizationModuleEquivalence B S hS X W).functor.obj
         (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O).over W)) ≅
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over W)) ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).O) :=
+        (chartSpace B S hS X W).obj (chartSpace B S hS X W).property).O) :=
   ((etaleModulePullbackChartToSpaceNatIso B S hS X W).app
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))).symm ≪≫
+        (smallEtaleRingedSite B S hS X.obj X.property).O))).symm ≪≫
     etaleModulePullbackUnitIso B S hS X (chartToSpace B S hS X W) (isEtale_chartToSpace B S hS X W)
 
 /-- **A strictly perfect local model over a chart is a strictly perfect model of the pullback to
@@ -124,13 +131,13 @@ quasi-isomorphism from a strictly perfect complex, then the pullback of `K` to t
 space represented by `W` is isomorphic in the derived category to a strictly perfect complex: the
 comparison equivalence of Stacks 04M0 carries the one to the other. -/
 theorem exists_isStrictlyPerfect_iso_of_hasStrictlyPerfectQuasiIso
-    (W : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
-    (h : (smallEtaleRingedSite B S hS X.1 X.2).HasStrictlyPerfectQuasiIso K W) :
-    ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS X W).1
-        (chartSpace B S hS X W).2) ℤ,
+    (W : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
+    (h : (smallEtaleRingedSite B S hS X.obj X.property).HasStrictlyPerfectQuasiIso K W) :
+    ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS X W).obj
+        (chartSpace B S hS X W).property) ℤ,
       IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).O) P ∧
+        (chartSpace B S hS X W).obj (chartSpace B S hS X W).property).O) P ∧
       Nonempty ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X W)
         (isEtale_chartToSpace B S hS X W)).mapDerivedCategory.obj (DerivedCategory.Q.obj K) ≅
           DerivedCategory.Q.obj P) := by
@@ -143,12 +150,12 @@ theorem exists_isStrictlyPerfect_iso_of_hasStrictlyPerfectQuasiIso
   have : QuasiIso ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map q) := inferInstance
   let e₁ : (L.mapHomologicalComplex (ComplexShape.up ℤ)).obj K ≅
       (G.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K W) :=
+        ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K W) :=
     (NatIso.mapHomologicalComplex (etaleModulePullbackChartToSpaceNatIso B S hS X W)
         (ComplexShape.up ℤ)).app K ≪≫
       ((Functor.mapHomologicalComplexCompIso
         (Iso.refl (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O) W ⋙ G)) (ComplexShape.up ℤ)).app K).symm
+          (smallEtaleRingedSite B S hS X.obj X.property).O) W ⋙ G)) (ComplexShape.up ℤ)).app K).symm
   exact (L.mapDerivedCategoryFactors.app K) ≪≫ DerivedCategory.Q.mapIso e₁ ≪≫
     (asIso (DerivedCategory.Q.map ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map q))).symm
 
@@ -157,8 +164,6 @@ end Model
 /-! ### The sections of a perfect object on an affine represented space -/
 
 section Sections
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -174,9 +179,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppf
 /-- **A perfect object of `D(𝒪_{yoneda.obj U})` lies in `D_QCoh`**, being pseudo-coherent
 (Stacks 08JL). -/
 theorem qcohDerived_of_isPerfect (X : AlgebraicSpaces B S hS)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) : QcohDerived B S hS X E :=
-  derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E) : QcohDerived B S hS X E :=
+  derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E
     (RingedSite.isPseudoCoherent_of_isPerfect_general _ hE)
 
 /-- **The derived sections of a perfect object on an affine represented algebraic space are
@@ -206,7 +211,8 @@ theorem isPerfect_representedAffineDerivedSections_obj
   let T := representedAffineFinalChart B S hS U
   obtain ⟨Sv, hSv, hmod⟩ := hE₀ T
   let Sm : Sieve T :=
-    { arrows := fun V _ => (smallEtaleRingedSite B S hS Z.1 Z.2).HasStrictlyPerfectQuasiIso E₀ V
+    { arrows := fun V _ => (smallEtaleRingedSite B S hS Z.obj
+        Z.property).HasStrictlyPerfectQuasiIso E₀ V
       downward_closed := fun h g =>
         RingedSite.hasStrictlyPerfectQuasiIso_of_hom _ E₀ g h }
   have hSm : Sm ∈ SmallEtale.topology B S hS (yoneda.obj U) T := by

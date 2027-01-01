@@ -42,7 +42,7 @@ public theorem isGeometricallyUnibranchRing_of_isIntegrallyClosed_quotient_nilra
   let C := integralClosure (R ⧸ nilradical R) (FractionRing (R ⧸ nilradical R))
   have hCsurj : Function.Surjective (algebraMap (R ⧸ nilradical R) C) := by
     intro z
-    obtain ⟨r, hr⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral z.2
+    obtain ⟨r, hr⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral z.property
     exact ⟨r, Subtype.ext hr⟩
   have : IsLocalRing C :=
     IsLocalRing.of_surjective' (algebraMap (R ⧸ nilradical R) C) hCsurj

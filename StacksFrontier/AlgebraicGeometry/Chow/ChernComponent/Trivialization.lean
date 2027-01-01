@@ -66,7 +66,7 @@ No Stacks attribute is attached: Tag 0B8M is the equivalence of invertibility wi
 freeness of rank one together with the failure of its converse for general ringed spaces, and
 this is a consequence of one direction of it, not the tag. -/
 theorem isTrivializedNear_of_isInvertible
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (x : X) :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (x : X) :
     IsTrivializedNear L x := by
   have hinv : Stacks.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property L :=
@@ -102,7 +102,7 @@ theorem exists_ne_zero_genericStalk [IsIntegral X] (hL : IsTrivializedNear L (ge
 
 /-- An invertible module on an integral scheme has a nonzero generic stalk. -/
 theorem exists_ne_zero_genericStalk_of_isInvertible [IsIntegral X] (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     ∃ s : L.presheaf.stalk (genericPoint X), s ≠ 0 :=
   exists_ne_zero_genericStalk (isTrivializedNear_of_isInvertible L _)
 

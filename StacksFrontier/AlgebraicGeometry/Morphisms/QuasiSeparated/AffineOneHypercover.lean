@@ -61,8 +61,8 @@ theorem exists_finite_affine_oneHypercover_opens (S : Scheme.{u}) [CompactSpace 
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : S => (U0 x : Set S))
     (fun x => (U0 x).isOpen) fun x _ => Set.mem_iUnion.2 ⟨x, hU0mem x⟩
   set K := {x : S // x ∈ t}
-  set U : K → S.Opens := fun k => U0 k.1
-  have hUaff : ∀ k, IsAffineOpen (U k) := fun k => hU0aff k.1
+  set U : K → S.Opens := fun k => U0 k.val
+  have hUaff : ∀ k, IsAffineOpen (U k) := fun k => hU0aff k.val
   have hUtop : (⨆ k, U k) = ⊤ := by
     refine TopologicalSpace.Opens.ext (Set.eq_univ_of_univ_subset ?_)
     intro x hx
@@ -87,8 +87,8 @@ theorem exists_finite_affine_oneHypercover_opens (S : Scheme.{u}) [CompactSpace 
   choose tt htt using hfin
   set T : Finset S := Finset.univ.biUnion fun p : K × K => tt p.1 p.2
   refine ⟨K, {y : S // y ∈ T}, inferInstance, inferInstance,
-    U, fun k l m => V0 k l m.1, hUaff, fun k l m => hV0aff k l m.1, hUtop,
-    fun k l m => hV0le k l m.1, fun k l => le_antisymm (iSup_le fun m => hV0le k l m.1) ?_⟩
+    U, fun k l m => V0 k l m.val, hUaff, fun k l m => hV0aff k l m.val, hUtop,
+    fun k l m => hV0le k l m.val, fun k l => le_antisymm (iSup_le fun m => hV0le k l m.val) ?_⟩
   intro x hx
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (htt k l hx)
   have hyT : y ∈ T := Finset.mem_biUnion.2 ⟨(k, l), Finset.mem_univ _, hy⟩

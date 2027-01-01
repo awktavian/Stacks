@@ -46,7 +46,7 @@ theorem exists_elementaryEtaleNeighborhood_avoiding_of_isDecentSpace
     (hdec : IsDecentSpace B S hS X) (x : points B S hS X) (T : Set (points B S hS X))
     (hT : T.Finite) (hTc : ∀ t ∈ T, IsClosed ({t} : Set (points B S hS X))) (hxT : x ∉ T) :
     ∃ E : ElementaryEtaleNeighborhood B S hS X hX x,
-      IsAffine E.scheme.left.1 ∧
+      IsAffine E.scheme.left.obj ∧
       (∀ y : points B S hS (yoneda.obj E.scheme),
         pointsMap B S hS (yoneda.obj E.scheme) E.toSpace y = x →
           y = presheafPoint B S hS E.scheme E.point E.residueField_contained) ∧
@@ -54,7 +54,7 @@ theorem exists_elementaryEtaleNeighborhood_avoiding_of_isDecentSpace
         pointsMap B S hS (yoneda.obj E.scheme) E.toSpace y ∉ T) := by
   classical
   obtain ⟨E, hEaff, huniq, -⟩ := exists_affine_elementaryEtaleNeighborhood' B S hS hX hdec x
-  let Es := E.scheme.left.1
+  let Es := E.scheme.left.obj
   let e := schemePointsHomeomorph B S hS E.scheme
   let π : Es → points B S hS X := fun w => pointsMap B S hS _ E.toSpace (e.symm w)
   have hπc : Continuous π := (continuous_pointsMap B S hS E.toSpace).comp e.symm.continuous

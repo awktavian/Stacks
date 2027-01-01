@@ -95,7 +95,7 @@ theorem isRelativelySmooth_restrictSquare_fst
     refine hasRelativeProperty_schemeFibredCategoryMap B S hS
       (Space.smoothMorphismProperty B S hS) _ ?_
     apply Space.isSmooth_yoneda_map
-    show Smooth (B.inclusion.map U.hom)
+    change Smooth (B.inclusion.map U.hom)
     infer_instance
   exact ⟨_, hasRelativeProperty_baseChange.{u, u, u} B S hS
     (Space.smoothMorphismProperty B S hS) _ _ _ j (toTopOver B S hS 𝒳)
@@ -156,7 +156,7 @@ theorem isAlgebraicStack_of_restrictSquare_openCover
           c hc) ∧
       LocallyOfFiniteType (B.inclusion.map W.hom))
     (hsize : ∃ κ : Cardinal.{u}, κ < B.cutoff ∧
-      ∀ (V : BigFppfOver B S hS) (k : Type u) [Field k], V.left.1 = Spec (.of k) →
+      ∀ (V : BigFppfOver B S hS) (k : Type u) [Field k], V.left.obj = Spec (.of k) →
         Cardinal.mk k ≤ S.size →
         Cardinal.lift.{u, u + 1} (Cardinal.mk (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber V)))) ≤
           Cardinal.lift.{u + 1, u} κ) :

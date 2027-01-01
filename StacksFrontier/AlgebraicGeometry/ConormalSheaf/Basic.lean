@@ -143,7 +143,7 @@ theorem kernelSubmodule_ι_comp {C : Type u} [Category.{u} C] {J : GrothendieckT
     (kernelSubmodule f).ι ≫ f = 0 := by
   ext1
   ext U s
-  exact s.2
+  exact s.property
 
 /-! ### The defining ideal sheaf on sections -/
 
@@ -162,7 +162,7 @@ the structure sheaf module, in Mathlib a family of ideals indexed by the affine 
 quasi-compactness hypothesis is the one `Scheme.Hom.ker_apply` needs and is automatic for a
 closed immersion. -/
 theorem definingIdealOfHom_obj_eq_ker {Z U : Scheme.{u}} (j : Z ⟶ U) [QuasiCompact j]
-    (V : U.affineOpens) : (definingIdealOfHom j).obj (op V.1) = j.ker.ideal V := by
+    (V : U.affineOpens) : (definingIdealOfHom j).obj (op V.val) = j.ker.ideal V := by
   have h := j.ker_apply V
   refine Submodule.ext fun s => ?_
   rw [h]
@@ -177,7 +177,7 @@ the sheaf-of-modules ideal used here and the `IdealSheafData` one agree, which i
 statement phrased with `IdealSheafData` be read on the defining-ideal layer. -/
 theorem definingIdealOfHom_subschemeι_obj {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) :
-    (definingIdealOfHom I.subschemeι).obj (op U.1) = I.ideal U :=
+    (definingIdealOfHom I.subschemeι).obj (op U.val) = I.ideal U :=
   (definingIdealOfHom_obj_eq_ker I.subschemeι U).trans (by rw [I.ker_subschemeι])
 
 /-! ### The conormal sheaf -/

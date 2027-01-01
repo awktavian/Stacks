@@ -92,7 +92,7 @@ private theorem torsionBy_finrank_mono_of_injective
     (f.comp (AddSubgroup.subtype _)).codRestrict _ fun x =>
       AddSubgroup.torsionBy.nsmul_iff.mpr <| by
         rw [AddMonoidHom.comp_apply, AddSubgroup.subtype_apply, ← map_nsmul,
-          AddSubgroup.torsionBy.nsmul_iff.mp x.2, map_zero]
+          AddSubgroup.torsionBy.nsmul_iff.mp x.property, map_zero]
   exact LinearMap.finrank_le_finrank_of_injective (f := AddMonoidHom.toZModLinearMap n F)
     fun x y hxy =>
       Subtype.ext (hf (congrArg (fun z : AddSubgroup.torsionBy H (n : ℤ) => (z : H)) hxy))
@@ -270,7 +270,7 @@ private theorem picard_torsion_bound_by_component_count (n : ℕ) :
       let : Module (ZMod ℓ) P := AddSubgroup.torsionBy.zmodModule
       (Module.finrank (ZMod ℓ) P : ℤ) ≤ g := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro T g hg hcount hgenus ℓ inst hℓ
     let : Module (ZMod ℓ) (AddSubgroup.torsionBy (picardGroup T) (ℓ : ℤ)) :=
       AddSubgroup.torsionBy.zmodModule

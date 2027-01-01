@@ -68,6 +68,13 @@ by `Module.ext'` but not definitionally, hence `IsLocalizedModule.congr_module`.
 * [Stacks Project, Tag 00DL](https://stacks.math.columbia.edu/tag/00DL)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace

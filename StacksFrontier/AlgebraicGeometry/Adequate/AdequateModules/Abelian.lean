@@ -74,6 +74,10 @@ sheafification of the colimit formed in the presheaves of modules, up to the cou
 * [Stacks Project, Tag 06V8](https://stacks.math.columbia.edu/tag/06V8)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.enoughInjectives_sheaf_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits

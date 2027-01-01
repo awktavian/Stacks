@@ -67,17 +67,17 @@ theorem boxDiffOpEquiv_apply_coe_apply (M M' : (pullback a b).Modules) [M.IsQuas
       DiffOp.IsDiffOpOfOrder (pullback.snd a b).relativeStructureSheafMap k D})
     (x : Γ((Scheme.Modules.pullback ((c.specIso hl hr).inv ≫ c.ι)).obj M, ⊤))
     (hV : ((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤ ≤ c.ι.opensRange) :
-    (c.boxDiffOpEquiv hl hr M M' k D).1 x =
+    (c.boxDiffOpEquiv hl hr M M' k D).val x =
       Scheme.Modules.Hom.app
         ((Scheme.Modules.restrictFunctorIsoPullback
           ((c.specIso hl hr).inv ≫ c.ι)).app M').hom ⊤
-        (D.1 (Over.mk (homOfLE hV))
+        (D.val (Over.mk (homOfLE hV))
           (Scheme.Modules.Hom.app
             ((Scheme.Modules.restrictFunctorIsoPullback
               ((c.specIso hl hr).inv ≫ c.ι)).app M).inv ⊤ x)) :=
   ((AffineDiffOp.globalDiffOpEquiv (R := Γ(Y, c.right))
       ((Scheme.Modules.pullback ((c.specIso hl hr).inv ≫ c.ι)).obj M)
-      ((Scheme.Modules.pullback ((c.specIso hl hr).inv ≫ c.ι)).obj M') k).2
+      ((Scheme.Modules.pullback ((c.specIso hl hr).inv ≫ c.ι)).obj M') k).property
     (Equiv.subtypeEquivRight (c.boxOrder_iff hl hr M M' k)
       (diffOpEquivGlobalDiffOpPullback ((c.specIso hl hr).inv ≫ c.ι) (pullback.snd a b)
         M M' k
@@ -97,7 +97,7 @@ theorem boxDiffOpEquiv_apply_coe_apply (M M' : (pullback a b).Modules) [M.IsQuas
               ((Scheme.Modules.restrictFunctorIsoPullback
                 ((c.specIso hl hr).inv ≫ c.ι)).app M).inv ⊤ x)))
         (DiffOp.RawOp.congrBase_apply
-          (Scheme.Hom.opensRange_comp_of_isIso (c.specIso hl hr).inv c.ι).symm D.1
+          (Scheme.Hom.opensRange_comp_of_isIso (c.specIso hl hr).inv c.ι).symm D.val
           (imageOver ((c.specIso hl hr).inv ≫ c.ι) ⊤) hV)))
 
 end Chart

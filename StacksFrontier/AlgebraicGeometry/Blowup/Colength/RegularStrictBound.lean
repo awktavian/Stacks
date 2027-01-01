@@ -191,7 +191,7 @@ theorem exists_injective_globalSections_negativeTwist_restrict {A : Type u} [Com
   have := finite_maximalSpectrum_subscheme_of_support_eq_finset J' T hT hclosed
   have := hD
   have := Stacks.Divisors.stacksIsInvertible_negativeTwist D
-  have : Stacks.SheafOfModules.IsInvertible J'.subscheme.presheaf J'.subscheme.ringCatSheaf.2
+  have : Stacks.SheafOfModules.IsInvertible J'.subscheme.presheaf J'.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback J'.subschemeι).obj (Stacks.Divisors.negativeTwist D)) :=
     RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme J'.subschemeι _
   obtain ⟨e⟩ := Stacks.PicardUFD.nonempty_linearEquiv_appTop_of_isInvertible_of_isAffine

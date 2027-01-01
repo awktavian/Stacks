@@ -58,7 +58,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The restriction of an isomorphism of inverse images along a further morphism.**  For
 `γ : u^*M ≅ v^*N` and `t : Z₂ ⟶ Z` with `t ≫ u = u₂` and `t ≫ v = v₂`, the inverse image of `γ`
 along `t`, read through the comparisons of Stacks 03LU, as an isomorphism `u₂^*M ≅ v₂^*N`. -/
-def restrictPullbackIso {M : Modules.{u, u} B S hS A.1 A.2} {N : Modules.{u, u} B S hS A'.1 A'.2}
+def restrictPullbackIso {M : Modules.{u, u} B S hS A.obj A.property}
+    {N : Modules.{u, u} B S hS A'.obj A'.property}
     {u : Z ⟶ A} {v : Z ⟶ A'} (t : Z₂ ⟶ Z) {u₂ : Z₂ ⟶ A} {v₂ : Z₂ ⟶ A'} (hu : t ≫ u = u₂)
     (hv : t ≫ v = v₂)
     (γ : (modulePullback B S hS u).obj M ≅ (modulePullback B S hS v).obj N) :
@@ -68,8 +69,8 @@ def restrictPullbackIso {M : Modules.{u, u} B S hS A.1 A.2} {N : Modules.{u, u} 
 
 /-- The forward map of `restrictPullbackIso t hu hv γ` is the comparison `u₂^*M ≅ t^*(u^*M)`,
 followed by `t^*γ`, followed by the inverse comparison `t^*(v^*N) ≅ v₂^*N`. -/
-theorem restrictPullbackIso_hom {M : Modules.{u, u} B S hS A.1 A.2}
-    {N : Modules.{u, u} B S hS A'.1 A'.2} {u : Z ⟶ A} {v : Z ⟶ A'} (t : Z₂ ⟶ Z)
+theorem restrictPullbackIso_hom {M : Modules.{u, u} B S hS A.obj A.property}
+    {N : Modules.{u, u} B S hS A'.obj A'.property} {u : Z ⟶ A} {v : Z ⟶ A'} (t : Z₂ ⟶ Z)
     {u₂ : Z₂ ⟶ A} {v₂ : Z₂ ⟶ A'} (hu : t ≫ u = u₂) (hv : t ≫ v = v₂)
     (γ : (modulePullback B S hS u).obj M ≅ (modulePullback B S hS v).obj N) :
     (restrictPullbackIso t hu hv γ).hom =
@@ -78,8 +79,8 @@ theorem restrictPullbackIso_hom {M : Modules.{u, u} B S hS A.1 A.2}
   rfl
 
 /-- **Restriction is compatible with composition of isomorphisms.** -/
-theorem restrictPullbackIso_trans {M : Modules.{u, u} B S hS A.1 A.2}
-    {N : Modules.{u, u} B S hS A'.1 A'.2} {P : Modules.{u, u} B S hS A''.1 A''.2}
+theorem restrictPullbackIso_trans {M : Modules.{u, u} B S hS A.obj A.property}
+    {N : Modules.{u, u} B S hS A'.obj A'.property} {P : Modules.{u, u} B S hS A''.obj A''.property}
     {u : Z ⟶ A} {v : Z ⟶ A'} {w : Z ⟶ A''} (t : Z₂ ⟶ Z) {u₂ : Z₂ ⟶ A} {v₂ : Z₂ ⟶ A'}
     {w₂ : Z₂ ⟶ A''} (hu : t ≫ u = u₂) (hv : t ≫ v = v₂) (hw : t ≫ w = w₂)
     (γ : (modulePullback B S hS u).obj M ≅ (modulePullback B S hS v).obj N)
@@ -89,8 +90,8 @@ theorem restrictPullbackIso_trans {M : Modules.{u, u} B S hS A.1 A.2}
   simp only [restrictPullbackIso, Functor.mapIso_trans, Iso.trans_assoc, Iso.symm_self_id_assoc]
 
 /-- **Restriction is compatible with inversion of isomorphisms.** -/
-theorem restrictPullbackIso_symm {M : Modules.{u, u} B S hS A.1 A.2}
-    {N : Modules.{u, u} B S hS A'.1 A'.2} {u : Z ⟶ A} {v : Z ⟶ A'} (t : Z₂ ⟶ Z)
+theorem restrictPullbackIso_symm {M : Modules.{u, u} B S hS A.obj A.property}
+    {N : Modules.{u, u} B S hS A'.obj A'.property} {u : Z ⟶ A} {v : Z ⟶ A'} (t : Z₂ ⟶ Z)
     {u₂ : Z₂ ⟶ A} {v₂ : Z₂ ⟶ A'} (hu : t ≫ u = u₂) (hv : t ≫ v = v₂)
     (γ : (modulePullback B S hS u).obj M ≅ (modulePullback B S hS v).obj N) :
     restrictPullbackIso t hv hu γ.symm = (restrictPullbackIso t hu hv γ).symm := by
@@ -99,7 +100,7 @@ theorem restrictPullbackIso_symm {M : Modules.{u, u} B S hS A.1 A.2}
 
 /-- The restriction of the identity is the identity. -/
 @[simp]
-theorem restrictPullbackIso_refl {M : Modules.{u, u} B S hS A.1 A.2} {u : Z ⟶ A}
+theorem restrictPullbackIso_refl {M : Modules.{u, u} B S hS A.obj A.property} {u : Z ⟶ A}
     (t : Z₂ ⟶ Z) {u₂ : Z₂ ⟶ A} (hu : t ≫ u = u₂) :
     restrictPullbackIso t hu hu (Iso.refl ((modulePullback B S hS u).obj M)) = Iso.refl _ := by
   ext
@@ -107,8 +108,8 @@ theorem restrictPullbackIso_refl {M : Modules.{u, u} B S hS A.1 A.2} {u : Z ⟶ 
 
 /-- The restriction does not depend on the proofs of the two equations, nor on the
 presentation of the restricting morphism. -/
-theorem restrictPullbackIso_congr {M : Modules.{u, u} B S hS A.1 A.2}
-    {N : Modules.{u, u} B S hS A'.1 A'.2} {u : Z ⟶ A} {v : Z ⟶ A'} {t t' : Z₂ ⟶ Z}
+theorem restrictPullbackIso_congr {M : Modules.{u, u} B S hS A.obj A.property}
+    {N : Modules.{u, u} B S hS A'.obj A'.property} {u : Z ⟶ A} {v : Z ⟶ A'} {t t' : Z₂ ⟶ Z}
     (htt : t = t') {u₂ : Z₂ ⟶ A} {v₂ : Z₂ ⟶ A'} (hu : t ≫ u = u₂) (hv : t ≫ v = v₂)
     (hu' : t' ≫ u = u₂) (hv' : t' ≫ v = v₂)
     (γ : (modulePullback B S hS u).obj M ≅ (modulePullback B S hS v).obj N) :
@@ -119,7 +120,7 @@ theorem restrictPullbackIso_congr {M : Modules.{u, u} B S hS A.1 A.2}
 /-- The associativity coherence of the comparisons of Stacks 03LU, as an equation of isomorphisms
 of modules. -/
 private theorem modulePullbackTriangle_app_trans_mapIso {Y : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A.1 A.2} {b : Y ⟶ A} {a : Z ⟶ Y} {c : Z ⟶ A} (h : a ≫ b = c)
+    {M : Modules.{u, u} B S hS A.obj A.property} {b : Y ⟶ A} {a : Z ⟶ Y} {c : Z ⟶ A} (h : a ≫ b = c)
     (t : Z₂ ⟶ Z) {c₂ : Z₂ ⟶ A} {a₂ : Z₂ ⟶ Y} (hc : t ≫ c = c₂) (ha : t ≫ a = a₂)
     (h₂ : a₂ ≫ b = c₂) :
     (modulePullbackTriangle B S hS hc).app M ≪≫
@@ -131,8 +132,8 @@ private theorem modulePullbackTriangle_app_trans_mapIso {Y : AlgebraicSpaces B S
 
 /-- **Restricting twice is restricting along the composite.**  This is the associativity
 coherence of the comparisons of Stacks 03LU. -/
-theorem restrictPullbackIso_restrictPullbackIso {M : Modules.{u, u} B S hS A.1 A.2}
-    {N : Modules.{u, u} B S hS A'.1 A'.2} {u : Z ⟶ A} {v : Z ⟶ A'} (t : Z₂ ⟶ Z)
+theorem restrictPullbackIso_restrictPullbackIso {M : Modules.{u, u} B S hS A.obj A.property}
+    {N : Modules.{u, u} B S hS A'.obj A'.property} {u : Z ⟶ A} {v : Z ⟶ A'} (t : Z₂ ⟶ Z)
     {u₂ : Z₂ ⟶ A} {v₂ : Z₂ ⟶ A'} (hu : t ≫ u = u₂) (hv : t ≫ v = v₂) (t₂ : Z₃ ⟶ Z₂)
     {u₃ : Z₃ ⟶ A} {v₃ : Z₃ ⟶ A'} (hu₂ : t₂ ≫ u₂ = u₃) (hv₂ : t₂ ≫ v₂ = v₃)
     (γ : (modulePullback B S hS u).obj M ≅ (modulePullback B S hS v).obj N) :
@@ -165,7 +166,7 @@ theorem restrictPullbackIso_restrictPullbackIso {M : Modules.{u, u} B S hS A.1 A
 /-- **Restrictions along two factorisations of one morphism agree.**  If `t ≫ o = w ≫ k`, then
 restricting along `o` and then `t` is restricting along `k` and then `w`. -/
 theorem restrictPullbackIso_restrictPullbackIso_eq {Q W : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A.1 A.2} {N : Modules.{u, u} B S hS A'.1 A'.2}
+    {M : Modules.{u, u} B S hS A.obj A.property} {N : Modules.{u, u} B S hS A'.obj A'.property}
     {u : Q ⟶ A} {v : Q ⟶ A'} (o : Z ⟶ Q) {u₂ : Z ⟶ A} {v₂ : Z ⟶ A'} (ho₀ : o ≫ u = u₂)
     (ho₁ : o ≫ v = v₂) (t : Z₂ ⟶ Z) {u₃ : Z₂ ⟶ A} {v₃ : Z₂ ⟶ A'} (ht₀ : t ≫ u₂ = u₃)
     (ht₁ : t ≫ v₂ = v₃) (w : Z₂ ⟶ W) (k : W ⟶ Q) (e : t ≫ o = w ≫ k) {u₄ : W ⟶ A}
@@ -179,7 +180,7 @@ theorem restrictPullbackIso_restrictPullbackIso_eq {Q W : AlgebraicSpaces B S hS
 
 /-- The restriction of the identification of the inverse images of one module along two equal
 morphisms is the identification of the inverse images along their restrictions. -/
-theorem restrictPullbackIso_eqToIso {M : Modules.{u, u} B S hS A.1 A.2} {u v : Z ⟶ A}
+theorem restrictPullbackIso_eqToIso {M : Modules.{u, u} B S hS A.obj A.property} {u v : Z ⟶ A}
     (e : u = v) (t : Z₂ ⟶ Z) {u₂ v₂ : Z₂ ⟶ A} (hu : t ≫ u = u₂) (hv : t ≫ v = v₂) :
     restrictPullbackIso t hu hv
         (eqToIso (congrArg (fun w : Z ⟶ A ↦ (modulePullback B S hS w).obj M) e)) =
@@ -191,7 +192,7 @@ theorem restrictPullbackIso_eqToIso {M : Modules.{u, u} B S hS A.1 A.2} {u v : Z
 
 /-- Restricting the inverse image of an isomorphism of modules is taking its inverse image along
 the composite. -/
-theorem restrictPullbackIso_mapIso {M N : Modules.{u, u} B S hS A.1 A.2} {u : Z ⟶ A}
+theorem restrictPullbackIso_mapIso {M N : Modules.{u, u} B S hS A.obj A.property} {u : Z ⟶ A}
     (t : Z₂ ⟶ Z) {u₂ : Z₂ ⟶ A} (hu : t ≫ u = u₂) (ε : M ≅ N) :
     restrictPullbackIso t hu hu ((modulePullback B S hS u).mapIso ε) =
       (modulePullback B S hS u₂).mapIso ε :=
@@ -201,7 +202,7 @@ theorem restrictPullbackIso_mapIso {M N : Modules.{u, u} B S hS A.1 A.2} {u : Z 
 comparison `c^*M ≅ a^*(b^*M)`, restricted along `t`, is the comparison for `(t ≫ a) ≫ b = t ≫ c`.
 This is the associativity coherence of Stacks 03LU. -/
 theorem restrictPullbackIso_triangle {Y : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A.1 A.2} {b : Y ⟶ A} {a : Z ⟶ Y} {c : Z ⟶ A} (h : a ≫ b = c)
+    {M : Modules.{u, u} B S hS A.obj A.property} {b : Y ⟶ A} {a : Z ⟶ Y} {c : Z ⟶ A} (h : a ≫ b = c)
     (t : Z₂ ⟶ Z) {c₂ : Z₂ ⟶ A} {a₂ : Z₂ ⟶ Y} (hc : t ≫ c = c₂) (ha : t ≫ a = a₂) :
     restrictPullbackIso t hc ha ((modulePullbackTriangle B S hS h).app M) =
       (modulePullbackTriangle B S hS
@@ -212,8 +213,8 @@ theorem restrictPullbackIso_triangle {Y : AlgebraicSpaces B S hS}
 
 /-- Restriction is injective as soon as the inverse image along the restricting morphism is
 faithful on the homomorphisms concerned. -/
-theorem restrictPullbackIso_injective {M : Modules.{u, u} B S hS A.1 A.2}
-    {N : Modules.{u, u} B S hS A'.1 A'.2} {u : Z ⟶ A} {v : Z ⟶ A'} (t : Z₂ ⟶ Z)
+theorem restrictPullbackIso_injective {M : Modules.{u, u} B S hS A.obj A.property}
+    {N : Modules.{u, u} B S hS A'.obj A'.property} {u : Z ⟶ A} {v : Z ⟶ A'} (t : Z₂ ⟶ Z)
     {u₂ : Z₂ ⟶ A} {v₂ : Z₂ ⟶ A'} (hu : t ≫ u = u₂) (hv : t ≫ v = v₂)
     (ht : Function.Injective (fun φ : (modulePullback B S hS u).obj M ⟶
       (modulePullback B S hS v).obj N ↦ (modulePullback B S hS t).map φ))

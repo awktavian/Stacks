@@ -226,6 +226,8 @@ theorem isFlat_cokernel_of_hasTorAmplitude
       ((ComplexShape.up ℤ).next_eq' (show a - 1 + 1 = a by omega))).1
       (exactAt_rowComplex_of_hasTorAmplitude K a b (a - 1) hKflat hamp M (by omega))
   let _ := preservesMonomorphisms_tensor_cokernel T S hS
+  let _ : ∀ {M N : Modules X} (f : M ⟶ N),
+      PreservesColimit (parallelPair f 0) (T.obj (cokernel S.g)) := fun _ => inferInstance
   let _ := Functor.preservesHomology_of_preservesMonos_and_cokernels (T.obj (cokernel S.g))
   let _ : ∀ {M N : Modules X} (f : M ⟶ N),
       PreservesLimit (parallelPair f 0) (T.obj (cokernel S.g)) :=

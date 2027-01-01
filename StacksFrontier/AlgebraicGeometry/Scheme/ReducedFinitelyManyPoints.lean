@@ -101,7 +101,7 @@ theorem isIso_opensι_comp_of_isOpen_singleton [IsReduced G] {x : G} (hx : IsClo
     rw [← Category.assoc, IsOpenImmersion.lift_fac, pointOfClosedPoint_comp]
   have : Subsingleton U := by
     refine ⟨fun a b ↦ Subtype.ext ?_⟩
-    rw [a.2, b.2]
+    rw [a.property, b.property]
   have : IsReduced U := isReduced_of_isOpenImmersion U.ι
   have : IsClosedImmersion p := isClosedImmersion_of_comp_eq_id _ p hp
   have : Surjective p := ⟨fun a ↦ ⟨IsLocalRing.closedPoint k, Subsingleton.elim _ _⟩⟩

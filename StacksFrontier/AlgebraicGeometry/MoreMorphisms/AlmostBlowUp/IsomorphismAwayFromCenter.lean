@@ -72,18 +72,19 @@ public theorem supportedSectionsIdeal_eq_complementKernel {X : Scheme.{u}} (Z : 
   let j : U.toScheme ⟶ X := U.ι
   let F := SheafOfModules.unit X.ringCatSheaf
   let N := Scheme.Modules.supportedSectionsSubmodule Z F
-  have hN (V : X.affineOpens) : N.toSubmodule.obj (op V.1) =
-      RingHom.ker (j.app V.1).hom := by
+  have hN (V : X.affineOpens) : N.toSubmodule.obj (op V.val) =
+      RingHom.ker (j.app V.val).hom := by
     ext s
-    show s ∈ (Scheme.Modules.supportedSectionsSubmodule Z
-      (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op V.1) ↔
-        (j.app V.1).hom s = 0
+    change s ∈ (Scheme.Modules.supportedSectionsSubmodule Z
+      (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op V.val) ↔
+        (j.app V.val).hom s = 0
     convert supported_iff_restrict_eq_zero Z hZ
-      (SheafOfModules.unit X.ringCatSheaf) V.1 s using 1 <;> rfl
-  show Scheme.IdealSheafData.ofIdeals
-      (fun V : X.affineOpens => N.toSubmodule.obj (op V.1)) =
+      (SheafOfModules.unit X.ringCatSheaf) V.val s using 1
+    rfl
+  change Scheme.IdealSheafData.ofIdeals
+      (fun V : X.affineOpens => N.toSubmodule.obj (op V.val)) =
     Scheme.IdealSheafData.ofIdeals
-      (fun V : X.affineOpens => RingHom.ker (j.app V.1).hom)
+      (fun V : X.affineOpens => RingHom.ker (j.app V.val).hom)
   exact congrArg _ (funext hN)
 
 /-- The closed immersion cut out by an ideal sheaf restricts to an isomorphism over an open

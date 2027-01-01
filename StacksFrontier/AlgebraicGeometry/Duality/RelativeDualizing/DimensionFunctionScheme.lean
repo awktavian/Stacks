@@ -171,12 +171,13 @@ def IsNormalizedShiftAt {U : X.Opens} (hU : IsAffineOpen U)
     (ω : DerivedCategory (ModuleCat.{u} Γ(X, U))) (y : U) (n : ℤ) : Prop :=
   letI : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   letI := hU.isLocalization_stalk y
-  letI : IsNoetherianRing ↥(X.presheaf.stalk y.1) :=
+  letI : IsNoetherianRing ↥(X.presheaf.stalk y.val) :=
     IsLocalization.isNoetherianRing (hU.primeIdealOf y).asIdeal.primeCompl _ inferInstance
   Dualizing.IsNormalizedDualizingComplex.{u, u}
     (((StacksDraft.PseudoCoherence.derivedExtensionScalars
-      (algebraMap Γ(X, U) ↥(X.presheaf.stalk y.1))).obj ω)⟦-n⟧)
+      (algebraMap Γ(X, U) ↥(X.presheaf.stalk y.val))).obj ω)⟦-n⟧)
 
+omit [HasDerivedCategory X.Modules] in
 /-- **The two readings of the condition on `δ` agree.** The shift normalizing `ω^•_{X,y}` is the
 value at the prime of `y` of the dimension function of the model, [Stacks, Tag 0A7W]. -/
 theorem isNormalizedShiftAt_iff_eq_dualizingDimension {U : X.Opens} (hU : IsAffineOpen U)
@@ -190,7 +191,7 @@ theorem isNormalizedShiftAt_iff_eq_dualizingDimension {U : X.Opens} (hU : IsAffi
   let : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   let := hU.isLocalization_stalk y
   Dualizing.isNormalizedDualizingComplex_derivedExtensionScalars_iff_eq_dualizingDimension
-    ω hω (hU.primeIdealOf y) ↥(X.presheaf.stalk y.1) n
+    ω hω (hU.primeIdealOf y) ↥(X.presheaf.stalk y.val) n
 
 /-- **The condition characterising the function `δ` of [Stacks, Tag 0AWF], in the source's
 shape.** At every point of `X` some affine open neighbourhood carries a dualizing model `ω` of

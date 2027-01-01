@@ -276,7 +276,7 @@ differential operator itself. -/
 theorem toInverseImageModules_map_val_app {Z S' : Scheme.{u}} {c : Z ⟶ S'}
     {A B : FiniteOrderDifferentialOperatorCategory c} (D : A ⟶ B) (V : Z.Opensᵒᵖ)
     (z : ((toInverseImageModules c).obj A).val.obj V) :
-    (((toInverseImageModules c).map D).val.app V).hom z = D.1 V z :=
+    (((toInverseImageModules c).map D).val.app V).hom z = D.val V z :=
   rfl
 
 /-- **The box product of two operators, read over `f^{-1}𝒪_S`, acts on local sections by the
@@ -287,7 +287,7 @@ theorem toInverseImageModules_boxHom_val_app
     (V : (Opens (inverseImageBase (pullback.fst a b ≫ a)).carrier)ᵒᵖ)
     (z : ((boxProductRelative a b).obj (F, G)).val.obj V) :
     (((toInverseImageModules (pullback.fst a b ≫ a)).map (boxHom D E)).val.app V).hom z =
-      (boxHom D E).1 V z :=
+      (boxHom D E).val V z :=
   rfl
 
 /-- **The box bifunctor read over `f^{-1}𝒪_S` sends a pair of operators to their box product**,

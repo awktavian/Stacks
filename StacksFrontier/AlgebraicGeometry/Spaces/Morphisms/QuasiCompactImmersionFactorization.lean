@@ -386,14 +386,14 @@ private theorem eq_top_of_isClosedSubspace_of_range_le (f : Z ⟶ X) {C : Subfun
   have hle := hCmin _ hD'closed (by rw [hfeq]; exact Subfunctor.range_comp_le _ _)
   have hge : Subfunctor.range (D.ι ≫ C.ι) ≤ C := by
     rintro T x ⟨y, rfl⟩
-    exact (D.ι.app T y).2
+    exact (D.ι.app T y).property
   have heq := le_antisymm hle hge
   -- Every section of the image therefore lies in the closed subspace.
   refine le_antisymm le_top fun T x _ => ?_
-  obtain ⟨y, hy⟩ := heq.le T x.2
+  obtain ⟨y, hy⟩ := heq.le T x.property
   have hxy : D.ι.app T y = x := Subtype.ext hy
   rw [← hxy]
-  exact y.2
+  exact y.property
 
 /-- The scheme-theoretic image of the morphism from an algebraic space onto its scheme-theoretic
 image is the whole of that image.

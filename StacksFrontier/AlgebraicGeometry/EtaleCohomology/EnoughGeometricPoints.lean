@@ -121,8 +121,8 @@ public theorem isConservativeFamilyOfPoints_geometricSitePoints :
     (by rw [hs]; exact (GeometricPoint.ofPoint_liesOver ..).symm)
   obtain ⟨Y, g, hg, y, hy⟩ := hR
     ⟨geometricPointSitePoint B S hS s, ObjectProperty.ofObj_apply _ _⟩ ⟨l, hl⟩
-  refine ⟨Y, g, hg, y.1 default, ?_⟩
-  have hfac : y.1 ≫ (SmallEtale.toScheme B S hS).map g = l := congrArg Subtype.val hy
+  refine ⟨Y, g, hg, y.val default, ?_⟩
+  have hfac : y.val ≫ (SmallEtale.toScheme B S hS).map g = l := congrArg Subtype.val hy
   rw [← hlt, ← hfac]
   rfl
 

@@ -47,6 +47,9 @@ forgotten. The bifunctor is stated in the second spelling, so that it composes w
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -64,10 +67,11 @@ at the universe of the site's modules; instance search otherwise reaches them th
 assignment of the coefficient universes that the kernel rejects. -/
 local instance hasMapBifunctor_sheafTensor_smallEtale (X : AlgebraicSpaces B S hS)
     (K₁ K₂ : CochainComplex (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) ℤ) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)) ℤ) :
     HomologicalComplex.HasMapBifunctor K₁ K₂
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B S hS X.1 X.2).O) (ComplexShape.up ℤ) :=
+        (smallEtaleRingedSite B S hS X.obj X.property).O) (ComplexShape.up ℤ) :=
   Stacks.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor.{u + 1, u, u, u, u} _ K₁ K₂
 
 /-- The total tensor complexes of sheaves of `𝒪_X`-modules on the small étale ringed topos of
@@ -85,7 +89,7 @@ theorem hasMapBifunctor_sheafTensor_smallEtaleRingedTopos (X : AlgebraicSpaces B
 site of `X`: the canonical derived tensor product with its K-flat comparisons, its natural map to
 the ordinary total tensor complex, and exactness in each variable. -/
 abbrev smallEtaleDerivedTensorProduct (X : AlgebraicSpaces B S hS) :
-    Stacks.SheafOfModules.DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2) :=
+    Stacks.SheafOfModules.DerivedTensorProduct (smallEtaleRingedSite B S hS X.obj X.property) :=
   Stacks.SheafOfModules.canonicalDerivedTensorProduct _
 
 /-- The derived tensor bifunctor `- ⊗^L_{𝒪_X} -` on `D(𝒪_X)` for an algebraic space `X`. -/

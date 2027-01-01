@@ -98,7 +98,7 @@ hypotheses on `W₀` are that it is an algebraic space, quasi-compact and quasi-
 affine algebraic space is all three
 (`AlgebraicGeometry.Space.IsAffineSpace.isQuasiCompactSpace` and
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_isAffineSpace`). -/
-abbrev baseChangeSituation (hW₀ : IsAffineSpace B S hS W₀.1) :
+abbrev baseChangeSituation (hW₀ : IsAffineSpace B S hS W₀.obj) :
     DescentSituation B S hS hZ D.Stages :=
   DescentSituation.stagesBaseChangeAlong (D := D) W₀.property
     (IsAffineSpace.isQuasiCompactSpace hW₀)
@@ -110,10 +110,10 @@ instance in this form because `AlgebraicGeometry.Space.DescentSituation.baseChan
 reducible: instance search unfolds it to a `CategoryTheory.Limits.pullback` and then cannot
 solve `?X.obj =?= pullback …` for the general instance. -/
 instance small_globalFunctions_baseChangeStage (j : D.Stages) :
-    Small.{u} (globalFunctions' B S hS (baseChangeStage g j).1) :=
+    Small.{u} (globalFunctions' B S hS (baseChangeStage g j).obj) :=
   small_globalFunctions B S hS (baseChangeStage g j)
 
-variable (hW₀ : IsAffineSpace B S hS W₀.1)
+variable (hW₀ : IsAffineSpace B S hS W₀.obj)
 
 /-- Each stage of the base-changed situation is the corresponding stage of the base-changed
 system. -/
@@ -163,8 +163,8 @@ and its companions.  The size hypothesis is inherited: the stages of a situation
 numerous than its indices. -/
 theorem isStagesColimit_baseChangeGlobalFunctions (hI : #I < B.cutoff.ord.cof) :
     Stacks.IsStagesColimit
-      (G := fun i : D.Stages => globalFunctions' B S hS (baseChangeStage g i).1)
-      (T := globalFunctions' B S hS (baseChangeLimit g).1)
+      (G := fun i : D.Stages => globalFunctions' B S hS (baseChangeStage g i).obj)
+      (T := globalFunctions' B S hS (baseChangeLimit g).obj)
       (fun (_ _ : D.Stages) (h : _ ≤ _) s =>
         globalFunctionsMap B S hS (baseChangeTransition g h) s)
       (fun (i : D.Stages) s => globalFunctionsMap B S hS (baseChangeProjection g i) s) :=
@@ -178,14 +178,14 @@ It is the base change of the transition morphism of Situation 09RH attached to `
 the identity. -/
 theorem baseChangeTransition_refl (i : D.Stages) :
     baseChangeTransition g (le_refl i) = 𝟙 (baseChangeStage g i) := by
-  have h0 : ∀ h : i.1 ≤ i.1, D.transition h = 𝟙 (D.stage i.1) := fun _ =>
-    D.toLimitSituation.transition_self i.1
+  have h0 : ∀ h : i.val ≤ i.val, D.transition h = 𝟙 (D.stage i.val) := fun _ =>
+    D.toLimitSituation.transition_self i.val
   refine baseChange_hom_ext g ?_ ?_
   · rw [baseChangeTransition_comp_toStage, Category.id_comp, h0, Category.comp_id]
   · rw [baseChangeTransition_comp_toBase, Category.id_comp]
 
-variable {A₀ : Type u} [CommRing A₀] (ψ₀ : A₀ →+* globalFunctions' B S hS W₀.1)
-  {A : Type u} [CommRing A] (σ : A ≃+* globalFunctions' B S hS (baseChangeLimit g).1)
+variable {A₀ : Type u} [CommRing A₀] (ψ₀ : A₀ →+* globalFunctions' B S hS W₀.obj)
+  {A : Type u} [CommRing A] (σ : A ≃+* globalFunctions' B S hS (baseChangeLimit g).obj)
 
 /-- **The rings of global functions of the stages `W_i = X_i ×_{X₀} W₀` as algebras over a ring
 `A₀ ⟶ Γ(W₀)`**, with vertex a ring `A ≅ Γ(W)`: the stage rings are the shrunk rings `Γ(W_i)`,
@@ -196,7 +196,7 @@ This is the shape in which Stacks 09RE — `Stacks.LimitHomDescent.Affine.RingSy
 statements about it — consumes the affine leaf of the dévissage of Stacks 09RI. -/
 def baseChangeRingSystem :
     Stacks.LimitHomDescent.Affine.RingSystem.{u, u} (CommRingCat.of A₀) D.Stages where
-  A j := CommRingCat.of (Shrink.{u} (globalFunctions' B S hS (baseChangeStage g j).1))
+  A j := CommRingCat.of (Shrink.{u} (globalFunctions' B S hS (baseChangeStage g j).obj))
   φ j := CommRingCat.ofHom ((Shrink.ringEquiv _).symm.toRingHom.comp
     ((globalFunctionsMap B S hS (baseChangeToBase g j)).comp ψ₀))
   β h := CommRingCat.ofHom ((Shrink.ringEquiv _).symm.toRingHom.comp
@@ -251,15 +251,15 @@ def baseChangeRingSystem :
 /-- The ring of a stage of `AlgebraicGeometry.Space.DescentSituation.baseChangeRingSystem` is
 the ring of global functions of that stage of the base-changed system. -/
 def baseChangeRingEquiv (j : D.Stages) :
-    (baseChangeRingSystem g ψ₀ σ).A j ≃+* globalFunctions' B S hS (baseChangeStage g j).1 :=
-  Shrink.ringEquiv (globalFunctions' B S hS (baseChangeStage g j).1)
+    (baseChangeRingSystem g ψ₀ σ).A j ≃+* globalFunctions' B S hS (baseChangeStage g j).obj :=
+  Shrink.ringEquiv (globalFunctions' B S hS (baseChangeStage g j).obj)
 
 /-- The structure map of `AlgebraicGeometry.Space.DescentSituation.baseChangeRingSystem` at a
 stage is the pullback of global functions along the projection `W_i ⟶ W₀`. -/
 theorem globalFunctionsMap_baseChangeToBase_apply (j : D.Stages) (a : A₀) :
     globalFunctionsMap B S hS (baseChangeToBase g j) (ψ₀ a) =
       baseChangeRingEquiv g ψ₀ σ j (((baseChangeRingSystem g ψ₀ σ).φ j).hom a) :=
-  ((Shrink.ringEquiv (globalFunctions' B S hS (baseChangeStage g j).1)).apply_symm_apply _).symm
+  ((Shrink.ringEquiv (globalFunctions' B S hS (baseChangeStage g j).obj)).apply_symm_apply _).symm
 
 /-- The structure map of `AlgebraicGeometry.Space.DescentSituation.baseChangeRingSystem` at the
 vertex is the pullback of global functions along the projection `W ⟶ W₀`. -/

@@ -226,7 +226,7 @@ public theorem CoherentTriple.forall_irreducibleComponents_notSubset_of_notMem_a
       (isClosed_of_mem_irreducibleComponents Z hZ)
   have hirr : IsIrreducible ((Subtype.val : ↥(SheafOfModules.supp T.F) →
       (Stacks.Divisors.puncturedSpectrum A).toScheme) '' Z) :=
-    hZ.1.image _ continuous_subtype_val.continuousOn
+    hZ.1.image _ continuous_subtypeVal.continuousOn
   obtain ⟨x, hx⟩ := QuasiSober.sober hirr himg
   refine hS x (mem_associatedPoints_of_isGenericPoint_irreducibleComponent_supp
     (Stacks.Divisors.puncturedSpectrum A).toScheme T.F hZ hx) (hsub ?_)

@@ -97,7 +97,7 @@ theorem exists_mem_flat_subschemeι_comap (f : X ⟶ S) [LocallyOfFinitePresenta
         = U.ι ((T.comap U.ι).subschemeι z) := by
       have h := congrArg (fun m : (T.comap U.ι).subscheme ⟶ X => m.base z) hkcomp
       simpa only [Scheme.Hom.comp_apply] using h
-    exact hpre.subset (show T.subschemeι _ ∈ V from hpt ▸ hU ((T.comap U.ι).subschemeι z).2)
+    exact hpre.subset (show T.subschemeι _ ∈ V from hpt ▸ hU ((T.comap U.ι).subschemeι z).property)
 
 end Stacks.AlgebraicGeometry
 

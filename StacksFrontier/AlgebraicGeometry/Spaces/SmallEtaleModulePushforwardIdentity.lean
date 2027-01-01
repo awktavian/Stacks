@@ -72,18 +72,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The chart diagram over `𝟙 X` at a single étale chart of `X`, with the identity as its
 vertical morphism. -/
-def idChartDiagram (U : SmallEtale B S hS X.1) :
-    ChartDiagram B S hS X.1 X.1 (𝟙 X.1) :=
+def idChartDiagram (U : SmallEtale B S hS X.obj) :
+    ChartDiagram B S hS X.obj X.obj (𝟙 X.obj) :=
   ⟨U, U, 𝟙 _, by simp⟩
 
 /-- A chart diagram over `𝟙 X` is a morphism of étale charts of `X`: its vertical morphism
 commutes with the two structure morphisms to `X`. -/
-def chartMapOfIdChartDiagram (d : ChartDiagram B S hS X.1 X.1 (𝟙 X.1)) : d.U ⟶ d.V :=
+def chartMapOfIdChartDiagram (d : ChartDiagram B S hS X.obj X.obj (𝟙 X.obj)) : d.U ⟶ d.V :=
   ObjectProperty.homMk (CostructuredArrow.homMk d.g (by simpa using d.comm.symm))
 
 /-- The coefficient map of the chart diagram at a single chart is the identity: its vertical
 morphism is the identity, and pullback of regular functions along it is the identity. -/
-theorem chartDiagramPullback_idChartDiagram (U : SmallEtale B S hS X.1) :
+theorem chartDiagramPullback_idChartDiagram (U : SmallEtale B S hS X.obj) :
     chartDiagramPullback B S hS (𝟙 X) (idChartDiagram B S hS X U) = 𝟙 _ := by
   have h : ((BigFppfOver.toScheme B S hS).map (idChartDiagram B S hS X U).g).op = 𝟙 _ := by
     simp [idChartDiagram]
@@ -94,9 +94,9 @@ theorem chartDiagramPullback_idChartDiagram (U : SmallEtale B S hS X.1) :
   exact (forget₂ CommRingCat.{u} RingCat.{u}).map_id _
 
 /-- `AlgebraicGeometry.Space.chartDiagramPullback_idChartDiagram` on a section. -/
-theorem chartDiagramPullback_idChartDiagram_apply (U : SmallEtale B S hS X.1)
+theorem chartDiagramPullback_idChartDiagram_apply (U : SmallEtale B S hS X.obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj (op U)) :
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj (op U)) :
     chartDiagramPullback B S hS (𝟙 X) (idChartDiagram B S hS X U) r = r := by
   rw [chartDiagramPullback_idChartDiagram]
   rfl
@@ -107,7 +107,7 @@ variable {X}
 
 /-- The linear map of sections along `𝟙 X` attached to a morphism of `𝒪_X`-modules: on a chart
 diagram, restrict along the morphism of charts the diagram is and apply the morphism. -/
-def moduleFMapOfHomId {F G : Modules.{u, u} B S hS X.1 X.2} (a : G ⟶ F) :
+def moduleFMapOfHomId {F G : Modules.{u, u} B S hS X.obj X.property} (a : G ⟶ F) :
     ModuleFMap B S hS (𝟙 X) F G where
   app d s := F.val.map (chartMapOfIdChartDiagram B S hS X d).op (a.val.app _ s)
   naturality d d' i j h s := by
@@ -136,15 +136,15 @@ def moduleFMapOfHomId {F G : Modules.{u, u} B S hS X.1 X.2} (a : G ⟶ F) :
 /-- `AlgebraicGeometry.Space.moduleFMapOfHomId` on a section: restrict the image of the section
 along the morphism of charts of the diagram. -/
 @[simp]
-theorem moduleFMapOfHomId_app {F G : Modules.{u, u} B S hS X.1 X.2} (a : G ⟶ F)
-    (d : ChartDiagram B S hS X.1 X.1 (𝟙 X.1)) (s : G.val.obj (op d.V)) :
+theorem moduleFMapOfHomId_app {F G : Modules.{u, u} B S hS X.obj X.property} (a : G ⟶ F)
+    (d : ChartDiagram B S hS X.obj X.obj (𝟙 X.obj)) (s : G.val.obj (op d.V)) :
     (moduleFMapOfHomId B S hS a).app d s =
       F.val.map (chartMapOfIdChartDiagram B S hS X d).op (a.val.app (op d.V) s) :=
   rfl
 
 /-- The morphism of `𝒪_X`-modules attached to a linear map of sections along `𝟙 X`: evaluate it
 on the chart diagram at each chart with the identity as its vertical morphism. -/
-def moduleHomOfModuleFMapId {F G : Modules.{u, u} B S hS X.1 X.2}
+def moduleHomOfModuleFMapId {F G : Modules.{u, u} B S hS X.obj X.property}
     (a : ModuleFMap B S hS (𝟙 X) F G) : G ⟶ F where
   val :=
     { app U := ModuleCat.ofHom
@@ -162,15 +162,15 @@ def moduleHomOfModuleFMapId {F G : Modules.{u, u} B S hS X.1 X.2}
 /-- `AlgebraicGeometry.Space.moduleHomOfModuleFMapId` on a section: the linear map evaluated on
 the identity-vertical diagram at the chart. -/
 @[simp]
-theorem moduleHomOfModuleFMapId_app {F G : Modules.{u, u} B S hS X.1 X.2}
-    (a : ModuleFMap B S hS (𝟙 X) F G) (U : (SmallEtale B S hS X.1)ᵒᵖ) (s : G.val.obj U) :
+theorem moduleHomOfModuleFMapId_app {F G : Modules.{u, u} B S hS X.obj X.property}
+    (a : ModuleFMap B S hS (𝟙 X) F G) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (s : G.val.obj U) :
     (moduleHomOfModuleFMapId B S hS a).val.app U s = a.app (idChartDiagram B S hS X U.unop) s :=
   rfl
 
 /-- **Morphisms of `𝒪_X`-modules into a module are the linear maps of sections along `𝟙 X` out
 of it.**  This is the chartwise universal property of the direct image, for the identity functor
 and the identity morphism. -/
-def moduleFMapIdEquiv (F G : Modules.{u, u} B S hS X.1 X.2) :
+def moduleFMapIdEquiv (F G : Modules.{u, u} B S hS X.obj X.property) :
     (G ⟶ F) ≃ ModuleFMap B S hS (𝟙 X) F G where
   toFun := moduleFMapOfHomId B S hS
   invFun := moduleHomOfModuleFMapId B S hS
@@ -204,7 +204,7 @@ variable (X)
 `AlgebraicGeometry.Space.moduleFMapOfHomId` as its counit. -/
 def modulePushforwardIdPresentation :
     ModulePushforwardPresentation B S hS (𝟙 X)
-      (𝟭 (Modules.{u, u} B S hS X.1 X.2)) where
+      (𝟭 (Modules.{u, u} B S hS X.obj X.property)) where
   counit F := moduleFMapOfHomId B S hS (𝟙 F)
   homEquiv F G := moduleFMapIdEquiv B S hS F G
   homEquiv_apply _ _ _ _ _ := rfl
@@ -218,7 +218,7 @@ the identity law of Stacks 03LU for the direct image.
 Both functors satisfy the chartwise universal property of the direct image along `𝟙 X`, so they
 are isomorphic by the isomorphism matching the two counits. -/
 def modulePushforwardIdentityIso :
-    modulePushforward B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+    modulePushforward B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
   ModulePushforwardPresentation.natIso B S hS (modulePushforwardPresentation B S hS (𝟙 X))
     (modulePushforwardIdPresentation B S hS X)
 
@@ -227,7 +227,7 @@ the identity law of Stacks 03LU for the inverse image.
 
 It is the identity law for the direct image read through uniqueness of a left adjoint. -/
 def modulePullbackIdentityIso :
-    modulePullback B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+    modulePullback B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
   Adjunction.leftAdjointIdIso (modulePullbackAdjunction B S hS (𝟙 X))
     (modulePushforwardIdentityIso B S hS X)
 

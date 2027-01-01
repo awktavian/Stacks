@@ -95,7 +95,8 @@ public theorem natCard_addChar_le [Finite G] : Nat.card (AddChar G Λ) ≤ Nat.c
 
 /-- The characters of `G` trivial on `H` inject into the characters of `G ⧸ H`. -/
 public theorem liftChar_injective (H : AddSubgroup G) :
-    Function.Injective fun θ : {θ : AddChar G Λ // ∀ a ∈ H, θ a = 1} => liftChar H θ.1 θ.2 := by
+    Function.Injective fun θ : {θ : AddChar G Λ // ∀ a ∈ H, θ a = 1} =>
+      liftChar H θ.val θ.property := by
   intro θ θ' h
   apply Subtype.ext
   ext a
@@ -280,8 +281,8 @@ public theorem ell_mul_ell_le_hOne {ψ χ : AddChar (AdeleRing K) Λ}
   let Φ : ↥(principal k K ⊓ adeleLattice K (Dψ + B)) × ↥(principal k K ⊓ adeleLattice K (Dχ + B)) →
       {θ : AddChar (AdeleRing K) Λ // ∀ a ∈ H, θ a = 1} := fun p =>
     ⟨ψ.mulShift p.1 * χ.mulShift p.2, fun a ha => by
-      rw [AddChar.mul_apply, mulShift_apply_eq_one k hψK hDψ p.1.2 ha,
-        mulShift_apply_eq_one k hχK hDχ p.2.2 ha, one_mul]⟩
+      rw [mul_apply, mulShift_apply_eq_one k hψK hDψ p.1.property ha,
+        mulShift_apply_eq_one k hχK hDχ p.2.property ha, one_mul]⟩
   have hΦ : Function.Injective Φ := by
     rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ ⟨⟨x', hx'⟩, ⟨y', hy'⟩⟩ h
     have h0 : ψ.mulShift x * χ.mulShift y = ψ.mulShift x' * χ.mulShift y' :=
@@ -443,9 +444,9 @@ public theorem exists_isAdelicChar_ne_one [HasEnoughRootsOfUnity Λ (ringChar k)
       linarith
     exact_mod_cast this
   have hne : H ≠ ⊤ := fun h => by simp [h] at hidx
-  obtain ⟨a, -, ha⟩ := SetLike.exists_of_lt hne.lt_top
+  obtain ⟨a, -, ha⟩ := IsConcreteLE.exists_of_lt hne.lt_top
   obtain ⟨φ, hφ, ha'⟩ := exists_charOfHom_apply_ne_one k (Λ := Λ) ha
-  exact ⟨charOfHom _ φ, hφ, fun h => ha' (by rw [h, AddChar.one_apply])⟩
+  exact ⟨charOfHom _ φ, hφ, fun h => ha' (by rw [h, one_apply])⟩
 
 /-- **Characters of `A / (K + A(D))` separate points.** If `ψ` is a nontrivial adelic character
 and `b ∉ K + A(D)`, some shift `ψ(ξ ·)` trivial on `A(D)` is nontrivial at `b`. -/

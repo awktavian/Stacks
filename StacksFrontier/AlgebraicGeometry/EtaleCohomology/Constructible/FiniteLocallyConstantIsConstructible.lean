@@ -93,7 +93,7 @@ public theorem isConstructibleFiniteSheaf_of_isFiniteLocallyConstant
       (SmallEtale.topology B X.obj X.property) F] :
     IsConstructibleFiniteSheaf B X F := by
   intro U
-  exact ⟨oneStratum B X U.1, fun i => isFiniteLocallyConstant_smallEtaleSheafPullback' B D _ F⟩
+  exact ⟨oneStratum B X U.val, fun i => isFiniteLocallyConstant_smallEtaleSheafPullback' B D _ F⟩
 
 end Concrete
 
@@ -154,7 +154,7 @@ public theorem isConstructibleModuleSheaf_of_isFiniteTypeLocallyConstant
       (SmallEtale.topology B X.obj X.property) F) :
     IsConstructibleModuleSheaf B X R F := by
   intro U
-  exact ⟨oneStratum B X U.1,
+  exact ⟨oneStratum B X U.val,
     fun i => isFiniteTypeLocallyConstant_smallEtaleSheafPullback B R _ F hF⟩
 
 end Modules

@@ -209,20 +209,20 @@ variable (X : AlgebraicSpaces B S hS)
 /-- Sheaves of modules over the structure sheaf of rings of an algebraic space, read as its
 `𝒪`-modules: the identity on objects and morphisms between two spellings of one category. -/
 noncomputable def structureModulesToModules :
-    SheafOfModules.{u} (structureRingSheaf B S hS X) ⥤ Modules.{u, u} B S hS X.1 X.2 where
+    SheafOfModules.{u} (structureRingSheaf B S hS X) ⥤ Modules.{u, u} B S hS X.obj X.property where
   obj M := M
   map f := f
 
 /-- The inverse of `AlgebraicGeometry.Space.structureModulesToModules`. -/
 noncomputable def modulesToStructureModules :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ SheafOfModules.{u} (structureRingSheaf B S hS X) where
+    Modules.{u, u} B S hS X.obj X.property ⥤ SheafOfModules.{u} (structureRingSheaf B S hS X) where
   obj M := M
   map f := f
 
 /-- The two spellings of the `𝒪`-modules of an algebraic space are equivalent, by the
 identity. -/
 noncomputable def structureModulesEquivalence :
-    SheafOfModules.{u} (structureRingSheaf B S hS X) ≌ Modules.{u, u} B S hS X.1 X.2 where
+    SheafOfModules.{u} (structureRingSheaf B S hS X) ≌ Modules.{u, u} B S hS X.obj X.property where
   functor := structureModulesToModules B S hS X
   inverse := modulesToStructureModules B S hS X
   unitIso := Iso.refl _
@@ -232,10 +232,10 @@ end Spelling
 
 section IdealMap
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
   (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
 
 /-- `AlgebraicGeometry.Space.idealSheafMap`, between the defining ideal sheaves read as
@@ -277,9 +277,9 @@ noncomputable abbrev zariskiModel :
     SheafOfModules.{u} (chartScheme (idEtaleChart B S hS T)).ringCatSheaf ⥤
       Modules.{u, u} B S hS
         (⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ :
-            AlgebraicSpaces B S hS).1
+            AlgebraicSpaces B S hS).obj
         (⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ :
-            AlgebraicSpaces B S hS).2 :=
+            AlgebraicSpaces B S hS).property :=
   (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙
     (representedSmallEtaleModuleEquivalence B S hS T).functor) ⋙
@@ -311,9 +311,9 @@ of the scheme underlying `T`, read as étale charts of `yoneda.obj T`. -/
 noncomputable abbrev zariskiRestriction :
     Modules.{u, u} B S hS
         (⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ :
-            AlgebraicSpaces B S hS).1
+            AlgebraicSpaces B S hS).obj
         (⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ :
-            AlgebraicSpaces B S hS).2 ⥤
+            AlgebraicSpaces B S hS).property ⥤
       SheafOfModules.{u} (chartScheme (idEtaleChart B S hS T)).ringCatSheaf :=
   modulesToStructureModules B S hS ⟨yoneda.obj T,
       AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ ⋙ zariskiRestriction₀ B S hS T
@@ -345,7 +345,7 @@ theorem selfOpensStructureMap_comp_selfOpensFunctorIso :
           (J' := SmallEtale.topology B S hS (yoneda.obj T))
           (representedSmallEtaleEquivalence B S hS T)
           (representedSchemeStructureSheaf B S hS T))).hom.app O) = 𝟙 _ := by
-    show (representedSchemeStructureSheaf B S hS T).obj.map
+    change (representedSchemeStructureSheaf B S hS T).obj.map
         ((representedSmallEtaleEquivalence B S hS T).counit.app
           (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
             ((BigFppfOver.toScheme B S hS).obj T) T.left.property O.unop)).op = 𝟙 _
@@ -357,11 +357,11 @@ theorem selfOpensStructureMap_comp_selfOpensFunctorIso :
         RingCat.{u} (Opens.grothendieckTopology ↥(chartScheme (idEtaleChart B S hS T)))
         (SmallEtale.topology B S hS (yoneda.obj T))).app
         (representedStructureRingSheaf B S hS T)).hom.app O = 𝟙 _ := by
-    show (representedStructureRingSheaf B S hS T).obj.map
+    change (representedStructureRingSheaf B S hS T).obj.map
       (eqToHom (selfOpensFunctor_obj B S hS T O.unop).symm).op = 𝟙 _
     exact (congrArg (representedStructureRingSheaf B S hS T).obj.map (eqToHom_op _)).trans
       ((eqToHom_map (representedStructureRingSheaf B S hS T).obj _).trans rfl)
-  show (_ ≫ _) ≫ _ = _
+  change (_ ≫ _) ≫ _ = _
   rw [h2, h3]
   exact (Category.comp_id _).trans (Category.comp_id _)
 
@@ -401,9 +401,9 @@ noncomputable def zariskiModelAdjunction :
 theorem isIso_zariskiModelAdjunction_counit_app
     (N : Modules.{u, u} B S hS
         (⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ :
-            AlgebraicSpaces B S hS).1
+            AlgebraicSpaces B S hS).obj
         (⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ :
-            AlgebraicSpaces B S hS).2)
+            AlgebraicSpaces B S hS).property)
     (hN : N.IsQuasicoherentOnSite) :
     IsIso ((zariskiModelAdjunction B S hS T).counit.app N) := by
   let E := representedSmallEtaleModuleEquivalence B S hS T
@@ -462,7 +462,7 @@ variable (T : BigFppfOver B S hS) (Z : ClosedSubspaces B S hS (yoneda.obj T))
 /-- The closed immersion of schemes cut out of the scheme underlying `T` by a closed subspace of
 `yoneda.obj T`. -/
 noncomputable abbrev zariskiClosedImmersion :
-    (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback (idEtaleChart B S hS T).1.hom) ⟶
+    (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback (idEtaleChart B S hS T).obj.hom) ⟶
       chartScheme (idEtaleChart B S hS T) :=
   chartBaseChangeHom B S hS ⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩
       Z (idEtaleChart B S hS T)
@@ -482,7 +482,7 @@ theorem chartSchemePushforwardDefiningIdealIso_hom_comp_ι :
       SheafOfModules.kerIota (SheafOfModules.unitToPushforwardObjUnit
         (zariskiClosedImmersion B S hS T Z).toRingCatSheafHom) :=
     (Iso.inv_comp_eq _).2 h.symm
-  show (chartIdealToKer B S hS ⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩
+  change (chartIdealToKer B S hS ⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩
       (idEtaleChart B S hS T) Z ≫
     (Stacks.Conormal.idealSheafKerObjIso (zariskiClosedImmersion B S hS T Z)).inv) ≫ _ = _
   refine (Category.assoc _ _ _).trans ?_
@@ -494,9 +494,9 @@ theorem chartSchemePushforwardDefiningIdealIso_hom_comp_ι :
 noncomputable abbrev representedDefiningIdealModule :
     Modules.{u, u} B S hS
       (⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ :
-          AlgebraicSpaces B S hS).1
+          AlgebraicSpaces B S hS).obj
       (⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ :
-          AlgebraicSpaces B S hS).2 :=
+          AlgebraicSpaces B S hS).property :=
   (structureModulesToModules B S hS ⟨yoneda.obj T,
       AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩).obj
     (definingIdealSheaf B S hS ⟨yoneda.obj T,
@@ -633,7 +633,7 @@ theorem openChartFunctorBaseChangeIso_hom_app_comp
         ((openChartFunctorBaseChangeIso B S hS g hg).hom.app V).hom.left ≫
       Scheme.Opens.ι (idChartSchemeHom B S hS g ⁻¹ᵁ V) ≫ idChartSchemeHom B S hS g =
     (BigFppfOver.toScheme B S hS).map
-      (hg.snd ((openChartFunctor B S hS (yoneda.obj T) (idEtaleChart B S hS T)).obj V).1.hom) ≫
+      (hg.snd ((openChartFunctor B S hS (yoneda.obj T) (idEtaleChart B S hS T)).obj V).obj.hom) ≫
       Scheme.Opens.ι V := by
   let g₀ := idChartSchemeHom B S hS g
   let k := (openChartFunctorBaseChangeIso B S hS g hg).hom.app V
@@ -646,21 +646,21 @@ theorem openChartFunctorBaseChangeIso_hom_app_comp
         𝟙 _ := rfl
   have e₂ : ((openChartFunctor B S hS (yoneda.obj T) (idEtaleChart B S hS T) ⋙
       smallBaseChange B S hS (representedSpaceMap B S hS g) hg).obj V).obj.hom =
-      hg.fst X.1.hom := rfl
-  have e₃ : X.1.hom = yoneda.map (openSubHom
+      hg.fst X.obj.hom := rfl
+  have e₃ : X.obj.hom = yoneda.map (openSubHom
       ((SmallEtale.toOver B S hS (yoneda.obj T)).obj (idEtaleChart B S hS T)) V) ≫ 𝟙 _ := rfl
   rw [e₁, e₂, Category.comp_id] at hw
   have w₁ : yoneda.map k.hom.left ≫ yoneda.map (openSubHom
       ((SmallEtale.toOver B S hS (yoneda.obj T')).obj (idEtaleChart B S hS T')) (g₀ ⁻¹ᵁ V)) =
-        hg.fst X.1.hom := hw
-  have w₂ : hg.fst X.1.hom ≫ yoneda.map g = yoneda.map (hg.snd X.1.hom) ≫ yoneda.map (openSubHom
+        hg.fst X.obj.hom := hw
+  have w₂ : hg.fst X.obj.hom ≫ yoneda.map g = yoneda.map (hg.snd X.obj.hom) ≫ yoneda.map (openSubHom
       ((SmallEtale.toOver B S hS (yoneda.obj T)).obj (idEtaleChart B S hS T)) V) := by
-    have := hg.w X.1.hom
+    have := hg.w X.obj.hom
     rw [e₃, Category.comp_id] at this
     exact this
   have w₃ : k.hom.left ≫ openSubHom
       ((SmallEtale.toOver B S hS (yoneda.obj T')).obj (idEtaleChart B S hS T')) (g₀ ⁻¹ᵁ V) ≫ g =
-      hg.snd X.1.hom ≫ openSubHom
+      hg.snd X.obj.hom ≫ openSubHom
         ((SmallEtale.toOver B S hS (yoneda.obj T)).obj (idEtaleChart B S hS T)) V :=
     yoneda.map_injective (((yoneda.map_comp _ _).trans
       (congrArg (yoneda.map k.hom.left ≫ ·) (yoneda.map_comp _ _))).trans
@@ -704,7 +704,7 @@ theorem structureMap_comp_openChartBaseChangeIso :
       (forget₂ CommRingCat RingCat).map ((Scheme.Opens.topIso V).inv ≫
         Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map
           (hg.snd ((openChartFunctor B S hS (yoneda.obj T)
-              (idEtaleChart B S hS T)).obj V).1.hom))) := by
+              (idEtaleChart B S hS T)).obj V).obj.hom))) := by
     rfl
   have hL : (SheafOfModules.comparisonComp (idChartSchemeHom B S hS g).toRingCatSheafHom
           (zariskiRestrictionSharp B S hS T') ≫
@@ -988,15 +988,16 @@ attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
   (hg : yoneda.relativelyRepresentable (yoneda.map g))
   (Z : ClosedSubspaces B S hS (yoneda.obj T')) (Z' : ClosedSubspaces B S hS (yoneda.obj T))
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
   (hsq : subspaceInclusion B S hS
       ⟨yoneda.obj T', AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T'⟩ Z ≫
         representedSpaceMap B S hS g =
       f ≫ subspaceInclusion B S hS
         ⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ Z')
-  (f₀ : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback (idEtaleChart B S hS T').1.hom) ⟶
-    (BigFppfOver.toScheme B S hS).obj (Z'.2.2.rep.pullback (idEtaleChart B S hS T).1.hom))
+  (f₀ : (BigFppfOver.toScheme B S hS).obj
+      (Z.property.2.rep.pullback (idEtaleChart B S hS T').obj.hom) ⟶
+    (BigFppfOver.toScheme B S hS).obj (Z'.property.2.rep.pullback (idEtaleChart B S hS T).obj.hom))
   (comm : zariskiClosedImmersion B S hS T' Z ≫ idChartSchemeHom B S hS g =
     f₀ ≫ zariskiClosedImmersion B S hS T Z')
 

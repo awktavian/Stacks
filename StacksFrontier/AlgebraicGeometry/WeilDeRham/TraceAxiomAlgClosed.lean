@@ -140,7 +140,7 @@ private theorem irreducibleSpace_clopen_connectedComponentOpens
     obtain ⟨z, rfl⟩ := ConnectedComponents.surjective_coe i
     have hz : (X.obj.left.connectedComponentOpens (ConnectedComponents.mk z) : Set X.obj.left) =
         connectedComponent z := by
-      show ConnectedComponents.mk ⁻¹' {ConnectedComponents.mk z} = _
+      change ConnectedComponents.mk ⁻¹' {ConnectedComponents.mk z} = _
       rw [connectedComponents_preimage_singleton]
     exact isConnected_iff_connectedSpace.1 (hz ▸ isConnected_connectedComponent)
   have h := irreducibleSpace_of_smooth_of_connectedSpace_of_compactSpace
@@ -168,7 +168,7 @@ theorem pointEval_traceContract_diagonalClass {d : ℕ} (hd : RelativeDimension 
       l (h.cycleClassGrade hA1 hA3 X d (pointChowClass x hx d)) := by
   have hjp := prodLift_fst (toPoint X ≫ pointHom x hx) (𝟙 X)
   have hjq := prodLift_snd (toPoint X ≫ pointHom x hx) (𝟙 X)
-  show pointEval hA5 (pointHom x hx) (contractRight (𝔇.untwistTrace X d l)
+  change pointEval hA5 (pointHom x hx) (contractRight (𝔇.untwistTrace X d l)
     ((𝔇.kunnethEquiv hA5 X X).symm
       (𝔇.untwistClass X d (h.codimensionCycleClass (prod X X) d (diagonalClass X d))))) = _
   rw [pointEval_contractRight_eq hA5 (pointHom x hx) hjp hjq,
@@ -278,7 +278,7 @@ theorem cycleClass_pointChowClass_ne_zero_of_irreducible [IsAlgClosed k]
   apply cycleClass_pointChowClass_projectiveSpace_ne_zero h hA1 hA2 hA3 hA5 d y hy
   have h2 := congrArg (fun v => ((tateTwistCoordinates 𝔇.coord (d : ℤ) v :
     𝔇.grade X (2 * (d : ℤ))) : 𝔇.H X)) hG
-  simp only [map_zero, ZeroMemClass.coe_zero] at h2
+  simp only [LinearEquiv.map_zero, ZeroMemClass.coe_zero] at h2
   rw [tateTwistCoordinates_map] at h2
   have h3 := hf _ (SetLike.coe_mem _) h2.symm
   rw [coe_tateTwistCoordinates_cycleClassGrade h hA1 hA3] at h3
@@ -348,7 +348,7 @@ private theorem exists_dual_cycleClassGrade_pointChowClass_components_eq_one [Is
     fun i j hji => by
       rw [hres, codimensionGysin_clopen_pointChowClass_of_not_mem X hd (U j) (hU j) _ (hx₁ i)
         (fun z hz => ?_), map_zero]
-      have h1 : ((x i ≫ (toScheme k).map (ι i)).base z : S) ∈ U i := ((x i).base z).2
+      have h1 : ((x i ≫ (toScheme k).map (ι i)).base z : S) ∈ U i := ((x i).base z).property
       exact hji ((S.mem_connectedComponentOpens.1 hz).symm.trans
         (S.mem_connectedComponentOpens.1 h1))
   refine ⟨∑ i, μ i ∘ₗ restr i, fun i => ?_⟩

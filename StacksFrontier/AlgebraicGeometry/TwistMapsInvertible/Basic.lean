@@ -114,8 +114,6 @@ namespace Stacks.AlgebraicGeometry.TwistMapsInvertible
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
@@ -137,29 +135,29 @@ theorem isInvertibleModule_piece
   obtain ⟨U, hxU⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)).ge
       (TopologicalSpace.Opens.mem_top x))
-  have := D.chart_isOpenImmersion U.1 U.2
-  have hrange : x ∈ ((relativeProj A).chart U.1 U.2).opensRange := by
-    rw [← Scheme.Hom.image_top_eq_opensRange, D.chart_range U.1 U.2]
+  have := D.chart_isOpenImmersion U.val U.property
+  have hrange : x ∈ ((relativeProj A).chart U.val U.property).opensRange := by
+    rw [← Scheme.Hom.image_top_eq_opensRange, D.chart_range U.val U.property]
     exact hxU
   obtain ⟨y, hy⟩ := hrange
   obtain ⟨V, hyV, ⟨eV⟩⟩ := exists_mem_restrict_isoUnit_twistingSheaf_of_adjoin
-    (A.grading U.1) (hgen U.1 U.2) n y
-  refine ⟨V.toScheme, V.ι ≫ (relativeProj A).chart U.1 U.2, inferInstance,
+    (A.grading U.val) (hgen U.val U.property) n y
+  refine ⟨V.toScheme, V.ι ≫ (relativeProj A).chart U.val U.property, inferInstance,
     ⟨⟨y, hyV⟩, hy⟩, ⟨?_⟩⟩
-  exact (Scheme.Modules.restrictFunctorComp V.ι ((relativeProj A).chart U.1 U.2)).app
+  exact (Scheme.Modules.restrictFunctorComp V.ι ((relativeProj A).chart U.val U.property)).app
       (algebra.piece n) ≪≫
-    (Scheme.Modules.restrictFunctor V.ι).mapIso (D.chartIso U.1 U.2 n) ≪≫ eV
+    (Scheme.Modules.restrictFunctor V.ι).mapIso (D.chartIso U.val U.property n) ≪≫ eV
 
-/-- **Tag 01O4**, at the spelling of the tag's statement: the invertibility class of Tag 01CS applied to
-the structure presheaf of the relative homogeneous spectrum and the sheaf condition of its
-`ringCatSheaf`, for the homogeneous pieces of the twist data of Tag 01NR, with the generation
+/-- **Tag 01O4**, at the spelling of the tag's statement: the invertibility class of Tag 01CS
+applied to the structure presheaf of the relative homogeneous spectrum and the sheaf condition of
+its `ringCatSheaf`, for the homogeneous pieces of the twist data of Tag 01NR, with the generation
 hypothesis as an ordinary argument. -/
 theorem twistData_isInvertible (D : RelativeProjTwists.TwistData A)
     (hgen : ∀ U : S.Opens, IsAffineOpen U →
       Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)
     (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-      (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
+      (relativeProj A).scheme.ringCatSheaf.property (D.algebra.piece n) :=
   isInvertibleModule_piece D.chartData hgen n
 
 /-- **Tag 01O4.** Every integral twist on the relative homogeneous spectrum of a quasi-coherent
@@ -195,7 +193,7 @@ instance relativeProjTwists_isInvertible (D : RelativeProjTwists.TwistData A)
       Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)]
     (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-      (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
+      (relativeProj A).scheme.ringCatSheaf.property (D.algebra.piece n) :=
   twistData_isInvertible D hgen.out n
 
 /-- **Tag 01O4 for the repository's other class realising Tag 01CS.** The repository carries two
@@ -209,9 +207,9 @@ theorem twistData_stacksIsInvertible (D : RelativeProjTwists.TwistData A)
       Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)
     (n : ℤ) :
     Stacks.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-      (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
+      (relativeProj A).scheme.ringCatSheaf.property (D.algebra.piece n) :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-    (relativeProj A).scheme.presheaf (relativeProj A).scheme.ringCatSheaf.2
+    (relativeProj A).scheme.presheaf (relativeProj A).scheme.ringCatSheaf.property
     (D.algebra.piece n)).mpr (twistData_isInvertible D hgen n)
 
 end Stacks.AlgebraicGeometry.TwistMapsInvertible

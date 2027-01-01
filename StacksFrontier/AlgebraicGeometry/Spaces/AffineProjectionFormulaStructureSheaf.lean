@@ -41,6 +41,9 @@ affine `f` and a quasi-coherent module over `f_*𝒪_X` the unit of `L ⊣ f_*` 
 * [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory
@@ -63,7 +66,7 @@ extension of scalars of `𝒢` along `f♯ : 𝒪_Y ⟶ f_*𝒪_X`, read back as
 The pullback is extension of scalars followed by the quasi-inverse of Stacks 08AI, and the unit
 of that quasi-inverse is invertible at the quasi-coherent extension of scalars of `𝒢`. -/
 def modulePushforwardPullbackIsoRestrictExtendScalars (hf : IsAffineHom B S hS f.hom)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : G.IsQuasicoherentOnSite) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : G.IsQuasicoherentOnSite) :
     (modulePushforward B S hS f).obj ((modulePullback B S hS f).obj G) ≅
       (directImageAlgebraRestrictScalars B S hS f).obj
         ((directImageAlgebraExtendScalars B S hS f).obj G) :=
@@ -86,13 +89,14 @@ the tensor product being the tensor product sheaf of Stacks 01CA on the small é
 `Y`. -/
 @[sga "3 VIB 11.1" "more general"]
 def modulePushforwardPullbackIsoSheafTensor (hf : IsAffineHom B S hS f.hom)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : G.IsQuasicoherentOnSite) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : G.IsQuasicoherentOnSite) :
     (modulePushforward B S hS f).obj ((modulePullback B S hS f).obj G) ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (structureSheaf B S hS Y.1 Y.2)).obj (pushforwardStructureModule B S hS f)).obj G :=
+        (structureSheaf B S hS Y.obj Y.property)).obj
+            (pushforwardStructureModule B S hS f)).obj G :=
   modulePushforwardPullbackIsoRestrictExtendScalars B S hS f hf G hG ≪≫
     restrictScalarsExtendScalarsIsoTensorModule B S hS f G ≪≫
-    tensorModuleIso B S hS Y.1 Y.2 _ G ≪≫
-    modulesTensorObjIso B S hS Y.1 Y.2 _ G
+    tensorModuleIso B S hS Y.obj Y.property _ G ≪≫
+    modulesTensorObjIso B S hS Y.obj Y.property _ G
 
 end AlgebraicGeometry.Space

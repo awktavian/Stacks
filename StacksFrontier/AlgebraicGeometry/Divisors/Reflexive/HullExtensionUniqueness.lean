@@ -110,7 +110,7 @@ theorem existsUnique_lift_toReflexiveHull_of_codimension_one (X : Scheme.{u}) [I
           (Scheme.Modules.Hom.mapPresheaf (X := X) e)) m =
           ((TopCat.Presheaf.stalkFunctor Ab (genericPoint X)).map
             (Scheme.Modules.Hom.mapPresheaf (X := X)
-              (toReflexiveHull F).1)) (T m) := by
+              (toReflexiveHull F).val)) (T m) := by
   have hcoh : _root_.SheafOfModules.IsCoherent (reflexiveHull F) := isCoherent_doubleDual F
   have : (reflexiveHull F).IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent _
   obtain ⟨e, he⟩ :=

@@ -67,7 +67,7 @@ theorem mem_genericPoints_subtype (U : Opens Y) (y : U) (hy : (y : Y) ∈ generi
   rw [U.isOpen.isOpenEmbedding_subtypeVal.isEmbedding.isInducing.closure_eq_preimage_closure_image,
     Set.image_singleton]
   exact preimage_mem_irreducibleComponents hy U.isOpen.isOpenEmbedding_subtypeVal
-    ⟨y.1, subset_closure (Set.mem_singleton y.1), ⟨y, rfl⟩⟩
+    ⟨y.val, subset_closure (Set.mem_singleton y.val), ⟨y, rfl⟩⟩
 
 /-- If an open set has finitely many irreducible components then it contains only finitely
 many generic points of the ambient space. -/
@@ -170,7 +170,7 @@ theorem exists_open_generic_specializes_scheme (X : Scheme.{u})
   refine ⟨⟨Subtype.val '' (V : Set W), W.isOpenEmbedding.isOpenMap _ V.isOpen⟩,
     ⟨⟨x, hxW⟩, hxV, rfl⟩, ?_⟩
   rintro y ⟨z, hz, rfl⟩ hyg
-  exact (hV z hz (mem_genericPoints_subtype W z hyg)).map continuous_subtype_val
+  exact (hV z hz (mem_genericPoints_subtype W z hyg)).map continuous_subtypeVal
 
 /-- Local constancy of the family: between the neighbourhood supplied by
 `exists_open_generic_specializes_scheme` and the point itself, the set of generic points

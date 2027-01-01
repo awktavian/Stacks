@@ -91,7 +91,8 @@ theorem exists_hom_curveFamilyOfScheme_of_fieldValuedPoint {g : ℕ} (hg : 2 ≤
       IsStableCurveOfGenusOverField p.carrier X.hom g ∧
         Nonempty ((ShrinkHoms.fromShrinkHoms p.obj).obj ⟶ curveFamilyOfScheme X B hZ hK hdim) := by
   have hK : B.Contains (Spec (.of p.carrier)) := by
-    have hb : ((BigFppfOver.toScheme B integerBase hZ).obj p.base).size < B.cutoff := p.base.left.2
+    have hb : ((BigFppfOver.toScheme B integerBase hZ).obj p.base).size < B.cutoff :=
+      p.base.left.property
     rwa [Scheme.size_congr p.isSpec] at hb
   let F₀ := (ShrinkHoms.fromShrinkHoms p.obj).obj
   have hF₀ : IsStableCurveFamilyOfFibreGenus B hZ g F₀ := (ShrinkHoms.fromShrinkHoms p.obj).property
@@ -100,7 +101,7 @@ theorem exists_hom_curveFamilyOfScheme_of_fieldValuedPoint {g : ℕ} (hg : 2 ≤
   let θ : integerSiteObject B hZ hK ≅ p.base :=
     Over.isoMk e₀ (ObjectProperty.hom_ext _ (specULiftZIsTerminal.hom_ext _ _))
   let θ' : integerSiteObject B hZ hK ⟶ F₀.base := θ.hom ≫ eqToHom hb.symm
-  obtain ⟨F₁, φ, hφ⟩ := (curvesFiberedCategory B hZ).2.exists_lift θ' F₀ rfl
+  obtain ⟨F₁, φ, hφ⟩ := (curvesFiberedCategory B hZ).property.exists_lift θ' F₀ rfl
   have := hφ
   have hF₁base : F₁.base = integerSiteObject B hZ hK :=
     IsHomLift.domain_eq (curvesFiberedCategory B hZ).val.p θ' φ
@@ -109,7 +110,7 @@ theorem exists_hom_curveFamilyOfScheme_of_fieldValuedPoint {g : ℕ} (hg : 2 ≤
   have hiso : IsIso ((curvesFiberedCategory B hZ).val.p.map φ) := by
     rw [IsHomLift.fac' (curvesFiberedCategory B hZ).val.p θ' φ]
     infer_instance
-  obtain ⟨χ, -, -⟩ := (curvesFiberedCategory B hZ).2.unique_lift φ (𝟙 F₀)
+  obtain ⟨χ, -, -⟩ := (curvesFiberedCategory B hZ).property.unique_lift φ (𝟙 F₀)
     (inv ((curvesFiberedCategory B hZ).val.p.map φ)) (by simp)
   have hXst := CurveFamily.isStableCurveFamilyOfFibreGenus_of_hom B hZ e.inv hF₁
   have hbb := (isStableCurveFamilyOfFibreGenus_curveFamilyOfScheme_iff hg hK X hdim).mp hXst
@@ -158,7 +159,7 @@ theorem compactSpace_points_moduliStableCurvesOfGenusSmall (g : ℕ) (hg : 2 ≤
       fun K _ V y q fV _ sq => ?_
     have hpaste := sq.paste_horiz (isPullback_morphismRestrict (π i) (W i)).flip
     exact (hW i K V (y ≫ (W i).ι) (q ≫ (π i ⁻¹ᵁ W i).ι) fV hpaste).mp
-      (y (IsLocalRing.closedPoint K)).2
+      (y (IsLocalRing.closedPoint K)).property
   choose hflatW hproperW hlfpW hfibW hPW using hst
   let G : ∀ i, CurveFamily B hZ := fun i => curveFamilyOfFiberDimensionLE B hZ
     (integerSiteMap B hZ (Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (π i ∣_ W i)
@@ -170,7 +171,7 @@ theorem compactSpace_points_moduliStableCurvesOfGenusSmall (g : ℕ) (hg : 2 ≤
   have hcpt : ∀ i, CompactSpace ((BigFppfOver.toScheme B integerBase hZ).obj
       (integerSiteObject B hZ (hWc i))) := fun i => by
     have := hT i
-    show CompactSpace (W i).toScheme
+    change CompactSpace (W i).toScheme
     exact isCompact_iff_compactSpace.mp (TopologicalSpace.NoetherianSpace.isCompact _)
   refine Stack.compactSpace_points_of_forall_exists_hom B integerBase hZ
     (moduliStableCurvesOfGenusSmall B hZ g) (fun i => integerSiteObject B hZ (hWc i)) x

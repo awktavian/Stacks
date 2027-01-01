@@ -90,7 +90,7 @@ theorem exteriorProductWeight_dedekindPointFibre (k : ℤ) (x : X) (y : Y)
       (exteriorProductIdeal f g x y).subschemeι =
       ((exteriorProductIdeal f g x y).comap (dedekindPointFibre f g x).subschemeι).subschemeι ≫
         (dedekindPointFibre f g x).subschemeι := by
-    show (((exteriorProductIdeal f g x y).comapIso (dedekindPointFibre f g x).subschemeι).hom ≫
+    change (((exteriorProductIdeal f g x y).comapIso (dedekindPointFibre f g x).subschemeι).hom ≫
       pullback.snd _ _) ≫ _ = _
     rw [Category.assoc, ← pullback.condition, ← Category.assoc,
       Scheme.IdealSheafData.comapIso_hom_fst]
@@ -115,12 +115,12 @@ theorem properPushforward_flatPullback_dedekindPointFibre (α : CycleGroup C f n
       ((dedekindPointFibre f g x).subschemeι ≫ pullback.snd f g) r)
     (hdeg : m + (r : ℤ) = n + m)
     (a : CycleGroup C ((dedekindPointFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f)) (n + m))
-    (ha : a.1 = (flatPullback C ((dedekindPointFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f))
+    (ha : a.val = (flatPullback C ((dedekindPointFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f))
       g ((dedekindPointFibre f g x).subschemeι ≫ pullback.snd f g)
-      (by rw [Category.assoc, ← pullback.condition]) r hr m (α.1 x • β)).1)
+      (by rw [Category.assoc, ← pullback.condition]) r hr m (α.val x • β)).val)
     (z : (pullback f g : Scheme.{u})) :
     (properPushforward C ((dedekindPointFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f))
-        (pullback.fst f g ≫ f) (dedekindPointFibre f g x).subschemeι rfl (n + m) a).1 z =
+        (pullback.fst f g ≫ f) (dedekindPointFibre f g x).subschemeι rfl (n + m) a).val z =
       if (pullback.fst f g).base z = x then exteriorProductCoeff C f g n m α β z else 0 := by
   by_cases hz : z ∈ Set.range (dedekindPointFibre f g x).subschemeι.base
   · obtain ⟨w, rfl⟩ := hz
@@ -128,9 +128,9 @@ theorem properPushforward_flatPullback_dedekindPointFibre (α : CycleGroup C f n
         ((dedekindPointFibre f g x).subschemeι ≫ pullback.snd f g).base w :=
       (Scheme.Hom.comp_apply _ _ w).symm
     rw [properPushforward_apply_image_of_isClosedImmersion, ha, flatPullback_apply]
-    have hsmul : ((α.1 x • β : CycleGroup C g m)).1
+    have hsmul : ((α.val x • β : CycleGroup C g m)).val
         (((dedekindPointFibre f g x).subschemeι ≫ pullback.snd f g).base w) =
-        α.1 x * β.1 (((dedekindPointFibre f g x).subschemeι ≫ pullback.snd f g).base w) := by
+        α.val x * β.val (((dedekindPointFibre f g x).subschemeι ≫ pullback.snd f g).base w) := by
       simp
     have hwt : flatPullbackWeight C
           ((dedekindPointFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f))
@@ -141,10 +141,10 @@ theorem properPushforward_flatPullback_dedekindPointFibre (α : CycleGroup C f n
       rw [hdeg, exteriorProductWeight_dedekindPointFibre, flatPullbackWeight]
     rw [hsmul, hwt]
     by_cases hw : (pullback.fst f g).base ((dedekindPointFibre f g x).subschemeι.base w) = x
-    · rw [if_pos hw, exteriorProductCoeff, hw, hpt]
-    · rw [if_neg hw, exteriorProductWeight_eq_zero_of_ne C f g (n + m) x _ _ hw, mul_zero]
+    · rw [ite_eq_left hw, exteriorProductCoeff, hw, hpt]
+    · rw [ite_eq_right hw, exteriorProductWeight_eq_zero_of_ne C f g (n + m) x _ _ hw, mul_zero]
   · rw [properPushforward_apply_of_notMem_range C _ _ _ rfl _ _ hz]
-    refine (if_neg ?_).symm
+    refine (ite_eq_right ?_).symm
     intro hzx
     refine hz ?_
     rw [(dedekindPointFibre f g x).range_subschemeι]
@@ -161,33 +161,34 @@ support of the first factor.** If for each point `x` of the support of `α` the 
 `closure {x} ×_S Y` pushes forward to the part of `α × β` lying over `x`, then `α × β` is the
 locally finite sum of these pushforwards. -/
 theorem exteriorProduct_apply_eq_finsum (α : CycleGroup C f n) (β : CycleGroup C g m)
-    (a : ∀ x : α.1.support,
-      CycleGroup C ((dedekindPointFibre f g x.1).subschemeι ≫ (pullback.fst f g ≫ f)) (n + m))
-    (ha : ∀ (x : α.1.support) (z : (pullback f g : Scheme.{u})),
-      (properPushforward C ((dedekindPointFibre f g x.1).subschemeι ≫ (pullback.fst f g ≫ f))
-        (pullback.fst f g ≫ f) (dedekindPointFibre f g x.1).subschemeι rfl (n + m) (a x)).1 z =
-        if (pullback.fst f g).base z = x.1 then exteriorProductCoeff C f g n m α β z else 0)
+    (a : ∀ x : α.val.support,
+      CycleGroup C ((dedekindPointFibre f g x.val).subschemeι ≫ (pullback.fst f g ≫ f)) (n + m))
+    (ha : ∀ (x : α.val.support) (z : (pullback f g : Scheme.{u})),
+      (properPushforward C ((dedekindPointFibre f g x.val).subschemeι ≫ (pullback.fst f g ≫ f))
+        (pullback.fst f g ≫ f) (dedekindPointFibre f g x.val).subschemeι rfl (n + m) (a x)).val z =
+        if (pullback.fst f g).base z = x.val then exteriorProductCoeff C f g n m α β z else 0)
     (z : (pullback f g : Scheme.{u})) :
-    (exteriorProduct C f g n m α β).1 z = ∑ᶠ x : α.1.support,
-      (properPushforward C ((dedekindPointFibre f g x.1).subschemeι ≫ (pullback.fst f g ≫ f))
-        (pullback.fst f g ≫ f) (dedekindPointFibre f g x.1).subschemeι rfl (n + m) (a x)).1 z := by
+    (exteriorProduct C f g n m α β).val z = ∑ᶠ x : α.val.support,
+      (properPushforward C ((dedekindPointFibre f g x.val).subschemeι ≫ (pullback.fst f g ≫ f))
+        (pullback.fst f g ≫ f) (dedekindPointFibre f g x.val).subschemeι rfl (n + m)
+            (a x)).val z := by
   simp_rw [ha]
-  by_cases hz : α.1 ((pullback.fst f g).base z) = 0
-  · have hterm : ∀ x : α.1.support,
-        (if (pullback.fst f g).base z = x.1 then exteriorProductCoeff C f g n m α β z
+  by_cases hz : α.val ((pullback.fst f g).base z) = 0
+  · have hterm : ∀ x : α.val.support,
+        (if (pullback.fst f g).base z = x.val then exteriorProductCoeff C f g n m α β z
           else 0) = 0 := by
       intro x
-      by_cases hx : (pullback.fst f g).base z = x.1
-      · rw [if_pos hx, exteriorProductCoeff, hz, zero_mul, zero_mul]
-      · rw [if_neg hx]
+      by_cases hx : (pullback.fst f g).base z = x.val
+      · rw [ite_eq_left hx, exteriorProductCoeff, hz, zero_mul, zero_mul]
+      · rw [ite_eq_right hx]
     rw [finsum_eq_zero_of_forall_eq_zero hterm]
-    show exteriorProductCoeff C f g n m α β z = 0
+    change exteriorProductCoeff C f g n m α β z = 0
     rw [exteriorProductCoeff, hz, zero_mul, zero_mul]
-  · rw [finsum_eq_single _ (⟨(pullback.fst f g).base z, hz⟩ : α.1.support)]
-    · rw [if_pos rfl]
+  · rw [finsum_eq_single _ (⟨(pullback.fst f g).base z, hz⟩ : α.val.support)]
+    · rw [ite_eq_left rfl]
       rfl
     · intro x hx
-      exact if_neg fun hxx ↦ hx (Subtype.ext hxx.symm)
+      exact ite_eq_right fun hxx ↦ hx (Subtype.ext hxx.symm)
 
 end Decomposition
 
@@ -276,7 +277,7 @@ theorem exists_cap_flatPullback_dedekindPointFibre (b₀ : CycleGroup C sZ m)
           (pullback.fst u (pullback.snd sX sZ) ≫ (u ≫ sZ))
           (testBaseChangeMapOfEq u (pullback.snd sX sZ) (dedekindPointFibre sX sZ x).subschemeι
             _ (Category.comp_id _).symm)
-          (testBaseChangeMapOfEq_fst_assoc _ _ _ _ _ _) (n + m - p) b).1 z =
+          (testBaseChangeMapOfEq_fst_assoc _ _ _ _ _ _) (n + m - p) b).val z =
         (properPushforward C ((dedekindPointFibre sX (u ≫ sZ) x).subschemeι ≫
             (pullback.fst sX (u ≫ sZ) ≫ sX))
           (pullback.fst u (pullback.snd sX sZ) ≫ (u ≫ sZ))
@@ -286,7 +287,7 @@ theorem exists_cap_flatPullback_dedekindPointFibre (b₀ : CycleGroup C sZ m)
           (flatPullback C ((dedekindPointFibre sX (u ≫ sZ) x).subschemeι ≫
               (pullback.fst sX (u ≫ sZ) ≫ sX)) (u ≫ sZ)
             ((dedekindPointFibre sX (u ≫ sZ) x).subschemeι ≫ pullback.snd sX (u ≫ sZ))
-            (by rw [Category.assoc, ← pullback.condition]) r hr' (m - p) (e • γ₀))).1 z := by
+            (by rw [Category.assoc, ← pullback.condition]) r hr' (m - p) (e • γ₀))).val z := by
   -- the identification `closure {x} ×_S Y ≅ Y ×_Z (closure {x} ×_S Z)`
   have hpb : IsPullback
       ((dedekindPointFibre sX (u ≫ sZ) x).subschemeι ≫ pullback.snd sX (u ≫ sZ))
@@ -437,60 +438,60 @@ theorem commutesExteriorProductCap_of_subsingleton (c : BivariantClass C G sY sZ
     (c.capTarget C G (u ≫ sZ) sZ u rfl p m
       (QuotientAddGroup.mk' (rationalEquivalences C sZ m) b₀))
   -- the relative dimension of the points of the support of `α`
-  have hrel : ∀ x : a₀.1.support, relativeDimension C.dimensionFunction sX x.1 = n :=
-    fun x ↦ (mem_cyclesOfDimension_iff_forall_point C sX n a₀.1).1 a₀.2 x.1 x.2
-  have hdeg : ∀ x : a₀.1.support, m + (n.toNat : ℤ) = n + m := fun x ↦ by
-    have h := relativeDimension_nonneg C hδ sX x.1
+  have hrel : ∀ x : a₀.val.support, relativeDimension C.dimensionFunction sX x.val = n :=
+    fun x ↦ (mem_cyclesOfDimension_iff_forall_point C sX n a₀.val).1 a₀.property x.val x.property
+  have hdeg : ∀ x : a₀.val.support, m + (n.toNat : ℤ) = n + m := fun x ↦ by
+    have h := relativeDimension_nonneg C hδ sX x.val
     rw [hrel x] at h
     omega
-  have hdegY : ∀ x : a₀.1.support, m - p + (n.toNat : ℤ) = n + (m - p) := fun x ↦ by
+  have hdegY : ∀ x : a₀.val.support, m - p + (n.toNat : ℤ) = n + (m - p) := fun x ↦ by
     have := hdeg x
     omega
   have : ∀ {W : Scheme.{u}} (g : W ⟶ C.S) (x : X),
       Flat ((dedekindPointFibre sX g x).subschemeι ≫ pullback.snd sX g) :=
     fun g x ↦ flat_pointClosurePullback_snd sX g x
-  have hrW : ∀ {W : Scheme.{u}} (g : W ⟶ C.S) [LocallyOfFiniteType g] (x : a₀.1.support),
+  have hrW : ∀ {W : Scheme.{u}} (g : W ⟶ C.S) [LocallyOfFiniteType g] (x : a₀.val.support),
       AlgebraicGeometry.RelativeDimension
-        ((dedekindPointFibre sX g x.1).subschemeι ≫ pullback.snd sX g) n.toNat :=
-    fun g _ x ↦ relativeDimension_pointClosureFibreSnd C hδ sX g n x.1 (hrel x)
+        ((dedekindPointFibre sX g x.val).subschemeι ≫ pullback.snd sX g) n.toNat :=
+    fun g _ x ↦ relativeDimension_pointClosureFibreSnd C hδ sX g n x.val (hrel x)
   -- the summands of `α × β` and of `α × (c ∩ β)`
-  set a : ∀ x : a₀.1.support, CycleGroup C ((dedekindPointFibre sX sZ x.1).subschemeι ≫
+  set a : ∀ x : a₀.val.support, CycleGroup C ((dedekindPointFibre sX sZ x.val).subschemeι ≫
       (pullback.fst sX sZ ≫ sX)) (n + m) := fun x ↦
-    hdeg x ▸ flatPullback C ((dedekindPointFibre sX sZ x.1).subschemeι ≫
-      (pullback.fst sX sZ ≫ sX)) sZ ((dedekindPointFibre sX sZ x.1).subschemeι ≫
+    hdeg x ▸ flatPullback C ((dedekindPointFibre sX sZ x.val).subschemeι ≫
+      (pullback.fst sX sZ ≫ sX)) sZ ((dedekindPointFibre sX sZ x.val).subschemeι ≫
         pullback.snd sX sZ) (by rw [Category.assoc, ← pullback.condition]) n.toNat (hrW sZ x) m
-      (a₀.1 x.1 • b₀) with ha
-  set a' : ∀ x : a₀.1.support, CycleGroup C ((dedekindPointFibre sX (u ≫ sZ) x.1).subschemeι ≫
+      (a₀.val x.val • b₀) with ha
+  set a' : ∀ x : a₀.val.support, CycleGroup C ((dedekindPointFibre sX (u ≫ sZ) x.val).subschemeι ≫
       (pullback.fst sX (u ≫ sZ) ≫ sX)) (n + (m - p)) := fun x ↦
-    hdegY x ▸ flatPullback C ((dedekindPointFibre sX (u ≫ sZ) x.1).subschemeι ≫
+    hdegY x ▸ flatPullback C ((dedekindPointFibre sX (u ≫ sZ) x.val).subschemeι ≫
       (pullback.fst sX (u ≫ sZ) ≫ sX)) (u ≫ sZ)
-      ((dedekindPointFibre sX (u ≫ sZ) x.1).subschemeι ≫ pullback.snd sX (u ≫ sZ))
+      ((dedekindPointFibre sX (u ≫ sZ) x.val).subschemeι ≫ pullback.snd sX (u ≫ sZ))
       (by rw [Category.assoc, ← pullback.condition]) n.toNat (hrW (u ≫ sZ) x) (m - p)
-      (a₀.1 x.1 • γ₀) with ha'
-  have hP1 : ∀ (x : a₀.1.support) (z : (pullback sX sZ : Scheme.{u})),
-      (properPushforward C ((dedekindPointFibre sX sZ x.1).subschemeι ≫
+      (a₀.val x.val • γ₀) with ha'
+  have hP1 : ∀ (x : a₀.val.support) (z : (pullback sX sZ : Scheme.{u})),
+      (properPushforward C ((dedekindPointFibre sX sZ x.val).subschemeι ≫
         (pullback.fst sX sZ ≫ sX)) (pullback.fst sX sZ ≫ sX)
-        (dedekindPointFibre sX sZ x.1).subschemeι rfl (n + m) (a x)).1 z =
-        if (pullback.fst sX sZ).base z = x.1 then exteriorProductCoeff C sX sZ n m a₀ b₀ z
+        (dedekindPointFibre sX sZ x.val).subschemeι rfl (n + m) (a x)).val z =
+        if (pullback.fst sX sZ).base z = x.val then exteriorProductCoeff C sX sZ n m a₀ b₀ z
         else 0 := fun x z ↦
-    properPushforward_flatPullback_dedekindPointFibre C sX sZ n m a₀ b₀ x.1 n.toNat (hrW sZ x)
+    properPushforward_flatPullback_dedekindPointFibre C sX sZ n m a₀ b₀ x.val n.toNat (hrW sZ x)
       (hdeg x) (a x) (val_cycleGroup_cast C _ (hdeg x) _) z
-  have hP2 : ∀ (x : a₀.1.support) (z : (pullback sX (u ≫ sZ) : Scheme.{u})),
-      (properPushforward C ((dedekindPointFibre sX (u ≫ sZ) x.1).subschemeι ≫
+  have hP2 : ∀ (x : a₀.val.support) (z : (pullback sX (u ≫ sZ) : Scheme.{u})),
+      (properPushforward C ((dedekindPointFibre sX (u ≫ sZ) x.val).subschemeι ≫
         (pullback.fst sX (u ≫ sZ) ≫ sX)) (pullback.fst sX (u ≫ sZ) ≫ sX)
-        (dedekindPointFibre sX (u ≫ sZ) x.1).subschemeι rfl (n + (m - p)) (a' x)).1 z =
-        if (pullback.fst sX (u ≫ sZ)).base z = x.1 then
+        (dedekindPointFibre sX (u ≫ sZ) x.val).subschemeι rfl (n + (m - p)) (a' x)).val z =
+        if (pullback.fst sX (u ≫ sZ)).base z = x.val then
           exteriorProductCoeff C sX (u ≫ sZ) n (m - p) a₀ γ₀ z
         else 0 := fun x z ↦
-    properPushforward_flatPullback_dedekindPointFibre C sX (u ≫ sZ) n (m - p) a₀ γ₀ x.1 n.toNat
+    properPushforward_flatPullback_dedekindPointFibre C sX (u ≫ sZ) n (m - p) a₀ γ₀ x.val n.toNat
       (hrW (u ≫ sZ) x) (hdegY x) (a' x) (val_cycleGroup_cast C _ (hdegY x) _) z
-  have hcap := fun x : a₀.1.support ↦ exists_cap_flatPullback_dedekindPointFibre sX sZ u p c n m
-    b₀ γ₀ hγ₀ (a₀.1 x.1) x.1 n.toNat (hrW sZ x) (hrW (u ≫ sZ) x) (hdeg x)
+  have hcap := fun x : a₀.val.support ↦ exists_cap_flatPullback_dedekindPointFibre sX sZ u p c n m
+    b₀ γ₀ hγ₀ (a₀.val x.val) x.val n.toNat (hrW sZ x) (hrW (u ≫ sZ) x) (hdeg x)
   choose b hP3 hP4 using hcap
   -- the two locally finite families
   have hfin : ∀ {W : Scheme.{u}} (g : W ⟶ C.S) [LocallyOfFiniteType g],
-      LocallyFinite fun x : a₀.1.support ↦ Set.range (dedekindPointFibre sX g x.1).subschemeι :=
-    fun g _ ↦ (locallyFinite_dedekindPointFibre sX g a₀.1).subset fun x ↦ by
+      LocallyFinite fun x : a₀.val.support ↦ Set.range (dedekindPointFibre sX g x.val).subschemeι :=
+    fun g _ ↦ (locallyFinite_dedekindPointFibre sX g a₀.val).subset fun x ↦ by
       rw [Scheme.IdealSheafData.range_subschemeι]
   have hinvbase : (exteriorCapIso sX sZ u rfl).inv ≫
       (pullback.fst u (pullback.snd sX sZ) ≫ (u ≫ sZ)) = pullback.fst sX (u ≫ sZ) ≫ sX := by
@@ -500,10 +501,10 @@ theorem commutesExteriorProductCap_of_subsingleton (c : BivariantClass C G sY sZ
   -- capping commutes with the locally finite sum
   have key := c.cap_chowGroupCongr_mk_eq_mk_of_locallyFinite (pullback.snd sX sZ)
     (pullback.fst sX sZ ≫ sX) (pullback.condition (f := sX) (g := sZ)).symm (n + m)
-    (fun x : a₀.1.support ↦ (dedekindPointFibre sX sZ x.1).subschemeι) (hfin sZ)
-    (fun x ↦ ((dedekindPointFibre sX sZ x.1).subschemeι ≫ pullback.snd sX sZ) ≫ 𝟙 Z)
+    (fun x : a₀.val.support ↦ (dedekindPointFibre sX sZ x.val).subschemeι) (hfin sZ)
+    (fun x ↦ ((dedekindPointFibre sX sZ x.val).subschemeι ≫ pullback.snd sX sZ) ≫ 𝟙 Z)
     (fun x ↦ (Category.comp_id _).symm)
-    (fun x ↦ (dedekindPointFibre sX sZ x.1).subschemeι ≫ (pullback.fst sX sZ ≫ sX))
+    (fun x ↦ (dedekindPointFibre sX sZ x.val).subschemeι ≫ (pullback.fst sX sZ ≫ sX))
     (fun _ ↦ rfl) a (exteriorProduct C sX sZ n m a₀ b₀)
     (exteriorProduct_apply_eq_finsum C sX sZ n m a₀ b₀ a hP1) b hP3
     (cycleOfDegreeEq _ hdq (properPushforward C (pullback.fst sX (u ≫ sZ) ≫ sX)
@@ -511,8 +512,8 @@ theorem commutesExteriorProductCap_of_subsingleton (c : BivariantClass C G sY sZ
       hinvbase (n + (m - p)) E)) (fun z ↦ ?_)
   · simp only [exteriorProductCap, capExteriorProduct, exteriorProductOnTarget]
     rw [← hγ₀]
-    show QuotientAddGroup.mk' _ E = _
-    show _ = chowPushforwardOfIso C _ _ _ _ _ (chowGroupDegreeEquiv C _ _ (c.cap _ _
+    change QuotientAddGroup.mk' _ E = _
+    change _ = chowPushforwardOfIso C _ _ _ _ _ (chowGroupDegreeEquiv C _ _ (c.cap _ _
       (chowGroupCongr C _ (n + m) (QuotientAddGroup.mk' _ (exteriorProduct C sX sZ n m a₀ b₀)))))
     have hD : chowGroupDegreeEquiv C (pullback.fst u (pullback.snd sX sZ) ≫ (u ≫ sZ))
         hdq.symm (QuotientAddGroup.mk' _ (cycleOfDegreeEq _ hdq
@@ -529,21 +530,21 @@ theorem commutesExteriorProductCap_of_subsingleton (c : BivariantClass C G sY sZ
   · -- the right hand side is the locally finite sum of the transported summands
     rw [show (cycleOfDegreeEq _ hdq (properPushforward C (pullback.fst sX (u ≫ sZ) ≫ sX)
         (pullback.fst u (pullback.snd sX sZ) ≫ (u ≫ sZ)) (exteriorCapIso sX sZ u rfl).inv
-        hinvbase (n + (m - p)) E)).1 z =
+        hinvbase (n + (m - p)) E)).val z =
       AlgebraicCycle.map (exteriorCapIso sX sZ u rfl).inv
         (relativeDimension C.dimensionFunction (pullback.fst sX (u ≫ sZ) ≫ sX))
         (relativeDimension C.dimensionFunction
-          (pullback.fst u (pullback.snd sX sZ) ≫ (u ≫ sZ))) E.1 z from rfl]
+          (pullback.fst u (pullback.snd sX sZ) ≫ (u ≫ sZ))) E.val z from rfl]
     rw [algebraicCycle_map_finsum_apply (exteriorCapIso sX sZ u rfl).inv _ _
-      (fun x : a₀.1.support ↦ Set.range (dedekindPointFibre sX (u ≫ sZ) x.1).subschemeι)
+      (fun x : a₀.val.support ↦ Set.range (dedekindPointFibre sX (u ≫ sZ) x.val).subschemeι)
       (hfin (u ≫ sZ))
-      (fun x ↦ (properPushforward C _ _ (dedekindPointFibre sX (u ≫ sZ) x.1).subschemeι rfl
-        (n + (m - p)) (a' x)).1)
+      (fun x ↦ (properPushforward C _ _ (dedekindPointFibre sX (u ≫ sZ) x.val).subschemeι rfl
+        (n + (m - p)) (a' x)).val)
       (fun x ↦ support_properPushforward_subset C _ _ _ _ _ _) _
       (exteriorProduct_apply_eq_finsum C sX (u ≫ sZ) n (m - p) a₀ γ₀ a' hP2) z]
     refine finsum_congr fun x ↦ ?_
     rw [hP4 x z]
-    refine (congrArg (fun c : CycleGroup C _ _ ↦ c.1 z)
+    refine (congrArg (fun c : CycleGroup C _ _ ↦ c.val z)
       (properPushforward_properPushforward C _ _ _ _ _ rfl hinvbase _ _)).trans ?_
     rw [ha', properPushforward_val_cast]
 

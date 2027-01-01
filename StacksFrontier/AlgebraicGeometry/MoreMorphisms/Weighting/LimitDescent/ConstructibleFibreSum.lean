@@ -144,7 +144,7 @@ private lemma separableDegreeWeightedFiberSum_one_eq_components
   rw [hvalue, ← enatCard_connectedComponents_fiberBaseChange f y K]
   congr 1
   rw [← natCard_connectedComponents_eq_of_discrete Z]
-  simp [ENat.card, Nat.card, Z]
+  exact (ENat.toNat_card _).symm
 
 private lemma finSepDegree_comp_openImmersion
     {U X Y : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] (f : X ⟶ Y) (x : U) :
@@ -159,7 +159,7 @@ private lemma finSepDegree_comp_openImmersion
   let : Algebra B C := (j.residueFieldMap x).hom.toAlgebra
   let : Algebra A C := ((j ≫ f).residueFieldMap x).hom.toAlgebra
   let : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq fun a ↦ by
-    show ((j ≫ f).residueFieldMap x).hom a =
+    change ((j ≫ f).residueFieldMap x).hom a =
       (j.residueFieldMap x).hom ((f.residueFieldMap (j x)).hom a)
     rw [Scheme.residueFieldMap_comp]
     rfl
@@ -181,17 +181,17 @@ private lemma separableDegreeWeightedFiberSum_indicator_open
   have hdegree (x : U) :
       (let := ((U.ι ≫ f).residueFieldMap x).hom.toAlgebra;
         (Field.finSepDegree (Y.residueField ((U.ι ≫ f) x))
-          (U.toScheme.residueField x) : ℤ)) = d x.1 :=
+          (U.toScheme.residueField x) : ℤ)) = d x.val :=
     congrArg (fun n : ℕ ↦ (n : ℤ)) (finSepDegree_comp_openImmersion U.ι f x)
   unfold separableDegreeWeightedFiberSum
   simp only [Pi.one_apply, one_mul]
-  show (∑ᶠ x : X, if f x = y then (U : Set X).indicator (1 : X → ℤ) x * d x else 0) =
+  change (∑ᶠ x : X, if f x = y then (U : Set X).indicator (1 : X → ℤ) x * d x else 0) =
     ∑ᶠ x : U, if (U.ι ≫ f) x = y then
       (let := ((U.ι ≫ f).residueFieldMap x).hom.toAlgebra;
         (Field.finSepDegree (Y.residueField ((U.ι ≫ f) x))
           (U.toScheme.residueField x) : ℤ)) else 0
   simp_rw [hdegree]
-  show _ = ∑ᶠ x : U, if f x.1 = y then d x.1 else 0
+  change _ = ∑ᶠ x : U, if f x.val = y then d x.val else 0
   rw [finsum_subtype_eq_finsum_cond (f := fun x : X ↦ if f x = y then d x else 0)
     (fun x ↦ x ∈ U)]
   simp only
@@ -218,7 +218,7 @@ private lemma separableDegreeWeightedFiberSum_add
     by_contra hxy
     simp only [Set.mem_preimage, Set.mem_singleton_iff] at hxy
     simp [hxy] at hx
-  show (∑ᶠ x, if f x = y then (w x + w' x) * d x else 0) =
+  change (∑ᶠ x, if f x = y then (w x + w' x) * d x else 0) =
     (∑ᶠ x, if f x = y then w x * d x else 0) +
       ∑ᶠ x, if f x = y then w' x * d x else 0
   have heq (x : X) : (if f x = y then (w x + w' x) * d x else 0) =
@@ -240,7 +240,7 @@ private lemma finite_of_constructible_partition
   have hO : ∀ j, IsOpen (O j) := by
     intro j
     apply WithConstructibleTopology.isOpen_iff.mpr
-    show @IsOpen Y (constructibleTopology Y) (E j)
+    change @IsOpen Y (constructibleTopology Y) (E j)
     rw [constructibleTopology_eq_generateFrom_isConstructible]
     exact TopologicalSpace.isOpen_generateFrom_of_mem (hE j)
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover O hO (by
@@ -258,24 +258,24 @@ private lemma finite_range_of_locallyConstructible_level_sets
     (hlevels : ∀ n, Topology.IsLocallyConstructible {x | w x = n}) :
     (Set.range w).Finite := by
   classical
-  let U : X.affineOpens → Set X := fun U ↦ U.1
+  let U : X.affineOpens → Set X := fun U ↦ U.val
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover U
-      (fun U : X.affineOpens ↦ U.1.2) (by
+      (fun U : X.affineOpens ↦ U.val.is_open') (by
     intro x _
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.mpr ⟨⟨V, hV⟩, hxV⟩)
   have hfinite (U : X.affineOpens) :
-      {n : A | ({x : U.1 | w x.1 = n}).Nonempty}.Finite := by
-    let E : A → Set (U.1 : Set X) := fun n ↦ {x | w x.1 = n}
-    let : SpectralSpace (U.1 : Set X) := spectralSpace_affineOpen U
+      {n : A | ({x : U.val | w x.val = n}).Nonempty}.Finite := by
+    let E : A → Set (U.val : Set X) := fun n ↦ {x | w x.val = n}
+    let : SpectralSpace (U.val : Set X) := spectralSpace_affineOpen U
     have hE : ∀ n, Topology.IsConstructible (E n) := fun n ↦ by
       simpa [E, Set.inter_comm] using
         (isLocallyConstructible_iff_forall_affineOpens {x : X | w x = n}).mp (hlevels n) U
-    exact finite_of_constructible_partition E hE (fun x ↦ ⟨w x.1, rfl⟩)
+    exact finite_of_constructible_partition E hE (fun x ↦ ⟨w x.val, rfl⟩)
       fun _ _ _ hn hm ↦ hn.symm.trans hm
   let V : X.affineOpens → Set A := fun U ↦
-    {n | ({x : U.1 | w x.1 = n}).Nonempty}
+    {n | ({x : U.val | w x.val = n}).Nonempty}
   have hcoverValues : Set.range w ⊆ ⋃ U ∈ s, V U := by
     rintro n ⟨x, rfl⟩
     obtain ⟨U, hUs, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
@@ -306,26 +306,26 @@ private lemma finite_range_isConstructible_of_finite_family
   classical
   let (a : A) : Finite (Set.range (f a)) := (hfinite a).to_subtype
   let P := ∀ a, Set.range (f a)
-  let q : P → C := fun p ↦ g (fun a ↦ (p a).1)
+  let q : P → C := fun p ↦ g (fun a ↦ (p a).val)
   constructor
   · apply (Set.finite_range q).subset
     rintro c ⟨x, rfl⟩
     exact ⟨fun a ↦ ⟨f a x, Set.mem_range_self x⟩, rfl⟩
   · intro c
     have heq : {x | g (fun a ↦ f a x) = c} =
-        ⋃ p : {p : P // q p = c}, ⋂ a, {x | f a x = (p.1 a).1} := by
+        ⋃ p : {p : P // q p = c}, ⋂ a, {x | f a x = (p.val a).val} := by
       ext x
       simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_iInter]
       constructor
       · intro hx
         exact ⟨⟨fun a ↦ ⟨f a x, Set.mem_range_self x⟩, hx⟩, fun a ↦ rfl⟩
       · rintro ⟨p, hp⟩
-        have h : (fun a ↦ f a x) = (fun a ↦ (p.1 a).1) := funext hp
+        have h : (fun a ↦ f a x) = (fun a ↦ (p.val a).val) := funext hp
         rw [h]
-        exact p.2
+        exact p.property
     rw [heq]
     exact Topology.IsConstructible.iUnion fun p ↦
-      Topology.IsConstructible.iInter fun a ↦ hlevels a (p.1 a).1
+      Topology.IsConstructible.iInter fun a ↦ hlevels a (p.val a).val
 
 lemma isConstructible_levelSet_membershipFunction
     {X A B : Type*} [TopologicalSpace X] [Finite A]
@@ -378,7 +378,7 @@ private lemma indicator_mem_span_open_retrocompact
   have hOne : (1 : X → ℤ) ∈ M := by
     apply Submodule.subset_span
     exact ⟨Set.univ, isOpen_univ, IsRetrocompact.univ, by simp⟩
-  show E.indicator 1 ∈ M
+  change E.indicator 1 ∈ M
   induction hE using Topology.IsConstructible.empty_union_induction with
   | open_retrocompact U hU hUc =>
     exact Submodule.subset_span ⟨U, hU, hUc, rfl⟩
@@ -473,7 +473,7 @@ private lemma constructible_integral_of_constructible_levels
       (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp hUc)
     have hV : FinitePresentation (V.ι ≫ f) :=
       ⟨inferInstance, inferInstance, inferInstance⟩
-    show H (separableDegreeWeightedFiberSum f ((V : Set X).indicator 1))
+    change H (separableDegreeWeightedFiberSum f ((V : Set X).indicator 1))
     rw [separableDegreeWeightedFiberSum_indicator_open f V]
     have h := hmap (numGeometricConnectedComponents (V.ι ≫ f))
       (finite_range_numGeometricConnectedComponents _ hV)
@@ -483,7 +483,7 @@ private lemma constructible_integral_of_constructible_levels
     funext y
     exact separableDegreeWeightedFiberSum_one_eq_components _ y
   have hspan := mem_span_open_retrocompact_of_constructible_levels w hfinite hlevels
-  show H (separableDegreeWeightedFiberSum f w)
+  change H (separableDegreeWeightedFiberSum f w)
   clear hfinite hlevels
   induction hspan using Submodule.span_induction with
   | mem v hv =>

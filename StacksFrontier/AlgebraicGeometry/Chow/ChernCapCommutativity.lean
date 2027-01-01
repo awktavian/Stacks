@@ -180,23 +180,23 @@ theorem firstChernCapRule_extendCycleGroup_comm
   have key : ∀ (chernOut : FirstChernComponentCycleRule C p k)
       (chernIn : FirstChernComponentCycleRule C p (k + 1)),
       ((firstChernCapRule C p k chernOut).extendCycleGroup
-          ((firstChernCapRule C p (k + 1) chernIn).extendCycleGroup α)).1 y =
-        ∑ᶠ x : X, α.1 x *
+          ((firstChernCapRule C p (k + 1) chernIn).extendCycleGroup α)).val y =
+        ∑ᶠ x : X, α.val x *
           ((firstChernCapRule C p k chernOut).extendCycleGroup
-            (firstChernComponentCycleAt C p (k + 1) chernIn x)).1 y := by
+            (firstChernComponentCycleAt C p (k + 1) chernIn x)).val y := by
     intro chernOut chernIn
     rw [show ((firstChernCapRule C p k chernOut).extendCycleGroup
-        ((firstChernCapRule C p (k + 1) chernIn).extendCycleGroup α)).1 y =
+        ((firstChernCapRule C p (k + 1) chernIn).extendCycleGroup α)).val y =
       (firstChernCapRule C p k chernOut).toComponentRule.extendCoeff
         ((firstChernCapRule C p (k + 1) chernIn).toComponentRule.extendCycle
-          (𝟙 X : X ⟶ X).continuous α.1) y from rfl,
-      ComponentRule.extendCoeff_extendCycle_apply _ _ _ α.1 y]
+          (𝟙 X : X ⟶ X).continuous α.val) y from rfl,
+      ComponentRule.extendCoeff_extendCycle_apply _ _ _ α.val y]
     exact finsum_congr fun _ ↦ rfl
   rw [key chernL chernNUp, key chernN chernLUp]
   refine finsum_congr fun x ↦ ?_
-  by_cases hx : α.1 x = 0
+  by_cases hx : α.val x = 0
   · rw [hx, zero_mul, zero_mul]
-  · rw [hcomp x ((mem_cyclesOfDimension_iff_forall_point C p (k + 1 + 1) α.1).1 α.2 x hx)]
+  · rw [hcomp x ((mem_cyclesOfDimension_iff_forall_point C p (k + 1 + 1) α.val).1 α.property x hx)]
 
 /-- **Stacks 02TJ.** Intersecting successively with two first Chern classes is independent of the
 order: `c₁(L) ∩ c₁(N) ∩ α = c₁(N) ∩ c₁(L) ∩ α` in `A_k(X)` for every `α ∈ A_{k+1+1}(X)`.
@@ -218,7 +218,7 @@ theorem firstChernClassCapOnChow_comm
         (firstChernClassCapOnChow C p (k + 1) chernLUp hchernLUp α) := by
   induction α using QuotientAddGroup.induction_on with
   | H β =>
-    show QuotientAddGroup.mk ((firstChernCapRule C p k chernL).extendCycleGroup
+    change QuotientAddGroup.mk ((firstChernCapRule C p k chernL).extendCycleGroup
       ((firstChernCapRule C p (k + 1) chernNUp).extendCycleGroup β)) = _
     rw [firstChernCapRule_extendCycleGroup_comm C p k chernL chernN chernLUp chernNUp hcomp β]
     rfl

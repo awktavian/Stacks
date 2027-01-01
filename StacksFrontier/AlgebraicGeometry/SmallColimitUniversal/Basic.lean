@@ -93,7 +93,7 @@ theorem exists_eq_of_isSmallColimit [IsDirectedOrder I] [Nonempty I] {L : Type u
   have hid : (⨆ i, (ιL i).range).subtype.comp G = RingHom.id L :=
     huniq L _ _ fun i x ↦ congrArg (fun y : ↥(⨆ i, (ιL i).range) ↦ (y : L)) (hG i x)
   have h : (G z : L) = z := by simpa using congrArg (fun φ : L →+* L ↦ φ z) hid
-  have hz : z ∈ ⨆ i, (ιL i).range := h ▸ (G z).2
+  have hz : z ∈ ⨆ i, (ιL i).range := h ▸ (G z).property
   obtain ⟨i, hi⟩ := (Subring.mem_iSup_of_directed hdir).mp hz
   exact ⟨i, RingHom.mem_range.mp hi⟩
 

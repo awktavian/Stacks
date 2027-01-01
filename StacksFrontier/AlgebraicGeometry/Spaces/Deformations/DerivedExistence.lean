@@ -57,8 +57,10 @@ structural morphisms between those bases are imported from that module rather th
   theorem live; `AlgebraicGeometry.Space.IsPseudoCoherentOn` is pseudo-coherence there and
   `AlgebraicGeometry.Space.DerivedPullbackAt` is the derived pullback along the transition
   morphism.
-* `AlgebraicGeometry.Space.DerivedExistenceSituation`: **Stacks 0DIK**, the rings, the algebraic
-  space and the compatible family of pseudo-coherent derived objects.
+* `AlgebraicGeometry.Space.DerivedExistenceSituation`: the rings, the algebraic space and the
+  compatible family of pseudo-coherent derived objects of Stacks 0DIK, compared through a derived
+  pullback carried as a field; Situation 0DIK itself, with the derived pullback constructed, is
+  `AlgebraicGeometry.Space.DerivedExistenceSystem`, which maps to it.
 * `AlgebraicGeometry.Space.DerivedExistenceSituation.stageProjection`: the structure morphism
   `Xₙ → Spec Aₙ` of the base change at level `n`, the morphism over which the objects `Kₙ` of
   the situation are studied.
@@ -134,20 +136,19 @@ Membership of the affine bases in the chosen big fppf site is recorded as the fi
 a size condition that no geometric hypothesis supplies; it is not a restriction on the inverse
 system.
 
-`ringedSiteAt` is phrased as `AlgebraicGeometry.RingedTopos.toRingedSite` of the small étale
-ringed *topos*, and not directly as `AlgebraicGeometry.Space.smallEtaleRingedSite`, although
+`ringedSiteAt` is the small étale ringed *topos* itself, a ringed topos being the ringed site
+presenting it, and not `AlgebraicGeometry.Space.smallEtaleRingedSite`, although
 `ringedSiteAt_eq_smallEtaleRingedSite` says the two are the same site. Both spellings are
 needed and only this one makes the sheafification instances of the slices of the small étale
 site available: `smallEtaleRingedSite` is a `def`, so instance search does not unfold its
-projections, whereas the two abbreviations composed here are reducible. The ringed *topos* is
-what the derived pullback of the comparison maps is taken along, so the reducible spelling is
-also the one that keeps the two sides of `φ` on the same site.
+projections, whereas `AlgebraicGeometry.Space.smallEtaleRingedTopos` is an abbreviation. The
+ringed *topos* is what the derived pullback of the comparison maps is taken along, so the
+reducible spelling is also the one that keeps the two sides of `φ` on the same site.
 
 The derived objects live over the structure sheaf of the ringed site, since
 `AlgebraicGeometry.RingedSite.IsPseudoCoherent` is stated for a ringed site, while the derived
 pullback along the transition morphism is taken for the corresponding morphism of ringed topoi;
-the two carry the same data and `AlgebraicGeometry.RingedTopos.toRingedSite` is the
-reassociation between them.
+the two are the same, a ringed topos being the ringed site presenting it.
 
 The comparison `φₙ` is stated in its adjoint form, as for Tag 0DIB: the source gives a map
 `Kₙ₊₁ ⟶ Riₙ,* Kₙ` and asks that the adjoint `Liₙ^* Kₙ₊₁ ⟶ Kₙ` be an isomorphism, so recording
@@ -188,10 +189,12 @@ situation of Tag 0DIK the morphism `X → Spec A` is proper, hence separated, an
 presentation, so the two conditions the generalization places on `X` hold, and each
 `Xₙ → Spec Aₙ` is proper, flat and of finite presentation by the base-change results above, so
 every closed subset of `Xₙ` is proper over `Aₙ` and the support condition the generalization
-places on `Kₙ` holds for every `Kₙ`. The rest of the comparison is out of reach: relative
-pseudo-coherence for a morphism of algebraic spaces (Tag 0CSY) is not available, and the
-identification of pseudo-coherence on `Xₙ` with pseudo-coherence relative to `Aₙ` for a flat
-morphism of finite presentation (Tag 0DII) is available only in the case of schemes.
+places on `Kₙ` holds for every `Kₙ`. The comparison of the pseudo-coherence conditions is not
+carried out here; its two ingredients are in the library: relative pseudo-coherence for a
+morphism of algebraic spaces (Tag 0CSY) is `AlgebraicGeometry.Space.IsRelativelyPseudoCoherent`,
+and its identification with pseudo-coherence on the source for a flat morphism locally of finite
+presentation (Tag 0DII) is
+`AlgebraicGeometry.Space.isRelativelyPseudoCoherent_iff_isPseudoCoherent`.
 
 ## References
 
@@ -442,13 +445,13 @@ theorem isClosedImmersion_transitionSpace
 
 /-- The small étale ringed site of the base change at level `n`. -/
 abbrev ringedSiteAt (n : ℕ) : RingedSite.{u + 1, u, u} :=
-  RingedTopos.toRingedSite (smallEtaleRingedTopos B (limitBase F) hS (spaceAt F B hS hSn X n))
+  (smallEtaleRingedTopos B (limitBase F) hS (spaceAt F B hS hSn X n))
 
 /-- The ringed site of the base change at level `n` is its small étale ringed site. -/
 lemma ringedSiteAt_eq_smallEtaleRingedSite (n : ℕ) :
     ringedSiteAt F B hS hSn X n =
-      smallEtaleRingedSite B (limitBase F) hS (spaceAt F B hS hSn X n).1
-        (spaceAt F B hS hSn X n).2 :=
+      smallEtaleRingedSite B (limitBase F) hS (spaceAt F B hS hSn X n).obj
+        (spaceAt F B hS hSn X n).property :=
   rfl
 
 /-- The derived category of `𝒪`-modules on the base change at level `n`. -/
@@ -470,11 +473,15 @@ abbrev DerivedPullbackAt (n : ℕ) :=
 
 /-! ### The standing situation -/
 
-/-- **Stacks 0DIK.** The standing data of Grothendieck's existence theorem for algebraic spaces
-in its derived form: an inverse system of rings with surjective, locally nilpotent transitions,
-a proper flat algebraic space of finite presentation over the inverse-limit ring, and a
-compatible system of pseudo-coherent objects on its infinitesimal base changes. -/
-@[stacks 0DIK]
+/-- The standing data of Grothendieck's existence theorem for algebraic spaces in its derived
+form: an inverse system of rings with surjective, locally nilpotent transitions, a proper flat
+algebraic space of finite presentation over the inverse-limit ring, and a compatible system of
+pseudo-coherent objects on its infinitesimal base changes, compared through a total left derived
+pullback `derivedPullback n` along each transition morphism carried as a field. Situation 0DIK of
+the Stacks project, in which that derived pullback is the one constructed by Stacks 06YY, is
+`AlgebraicGeometry.Space.DerivedExistenceSystem`; its
+`AlgebraicGeometry.Space.DerivedExistenceSystem.toDerivedExistenceSituation` gives an object of
+this structure. -/
 structure DerivedExistenceSituation where
   /-- The inverse system of rings. -/
   system : ℕᵒᵖ ⥤ CommRingCat.{u}

@@ -53,15 +53,15 @@ an integral scheme `X` and a nonempty open `V`, an element of the function field
 image of a unit of the local ring at every point of `V` is the image of a unit of `Γ(X, V)`. -/
 theorem exists_units_germToFunctionField_eq_of_forall_isUnit (X : Scheme.{u}) [IsIntegral X]
     (V : X.Opens) [Nonempty V] (z : X.functionField)
-    (hz : ∀ x : V, ∃ a : X.presheaf.stalk x.1, IsUnit a ∧
-      algebraMap (X.presheaf.stalk x.1) X.functionField a = z) :
+    (hz : ∀ x : V, ∃ a : X.presheaf.stalk x.val, IsUnit a ∧
+      algebraMap (X.presheaf.stalk x.val) X.functionField a = z) :
     ∃ w : (Γ(X, V))ˣ, X.germToFunctionField V w.val = z := by
   have hz0 : z ≠ 0 := by
     obtain ⟨x⟩ : Nonempty V := inferInstance
     obtain ⟨a, hau, hae⟩ := hz x
-    exact hae ▸ (hau.map (algebraMap (X.presheaf.stalk x.1) X.functionField)).ne_zero
-  have hinv : ∀ x : V, ∃ a : X.presheaf.stalk x.1,
-      algebraMap (X.presheaf.stalk x.1) X.functionField a = z⁻¹ := by
+    exact hae ▸ (hau.map (algebraMap (X.presheaf.stalk x.val) X.functionField)).ne_zero
+  have hinv : ∀ x : V, ∃ a : X.presheaf.stalk x.val,
+      algebraMap (X.presheaf.stalk x.val) X.functionField a = z⁻¹ := by
     intro x
     obtain ⟨a, hau, hae⟩ := hz x
     refine ⟨↑hau.unit⁻¹, eq_inv_of_mul_eq_one_left ?_⟩
@@ -81,8 +81,8 @@ an integral scheme by a unit of the local ring there are related over `V` by a u
 meromorphic multipliers are not sections, but their ratio is an invertible one. -/
 theorem exists_units_germToFunctionField_mul_eq_of_forall_isUnit (X : Scheme.{u}) [IsIntegral X]
     (V : X.Opens) [Nonempty V] (z₁ z₂ : X.functionField) (hz₂ : z₂ ≠ 0)
-    (h : ∀ x : V, ∃ a : X.presheaf.stalk x.1, IsUnit a ∧
-      algebraMap (X.presheaf.stalk x.1) X.functionField a * z₂ = z₁) :
+    (h : ∀ x : V, ∃ a : X.presheaf.stalk x.val, IsUnit a ∧
+      algebraMap (X.presheaf.stalk x.val) X.functionField a * z₂ = z₁) :
     ∃ w : (Γ(X, V))ˣ, X.germToFunctionField V w.val * z₂ = z₁ := by
   obtain ⟨w, hw⟩ := exists_units_germToFunctionField_eq_of_forall_isUnit X V (z₁ / z₂)
     fun x => by

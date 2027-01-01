@@ -23,6 +23,11 @@ finite type.
 * [Stacks Project, Tag 01BB](https://stacks.math.columbia.edu/tag/01BB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules
@@ -38,22 +43,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 type.  Then `𝒢` is contained in the restriction to `T` of a quasi-coherent submodule of `ℱ` of
 finite type. -/
 theorem exists_le_etaleSubmoduleRestrict_of_isAffineSpace (W : AlgebraicSpaces B S hS)
-    (hWa : IsAffineSpace B S hS W.1) (F : Modules.{u, u} B S hS W.1 W.2)
+    (hWa : IsAffineSpace B S hS W.obj) (F : Modules.{u, u} B S hS W.obj W.property)
     (hF : F.IsQuasicoherentOnSite) {T : AlgebraicSpaces B S hS} (g : T ⟶ W)
-    (hg : IsEtale B S hS g.hom) (hTqc : IsQuasiCompactSpace B S hS T.1)
+    (hg : IsEtale B S hS g.hom) (hTqc : IsQuasiCompactSpace B S hS T.obj)
     (G : ((etaleModulePullback.{u, u} B S hS g hg).obj F).Submodule)
     (hGf : G.toSheafOfModules.IsFiniteType) :
     ∃ K : F.Submodule, K.toSheafOfModules.IsQuasicoherentOnSite ∧
       K.toSheafOfModules.IsFiniteType ∧ G ≤ etaleSubmoduleRestrict B S hS g hg K := by
   classical
   have : F.IsQuasicoherentOnSite := hF
-  have hesW : EssentiallySmall.{u} (smallEtaleRingedSite B S hS W.1 W.2).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS W.1)
+  have hesW : EssentiallySmall.{u} (smallEtaleRingedSite B S hS W.obj W.property).C := by
+    change EssentiallySmall.{u} (SmallEtale B S hS W.obj)
     infer_instance
-  let habW : Abelian (Modules.{u, u} B S hS W.1 W.2) :=
+  let habW : Abelian (Modules.{u, u} B S hS W.obj W.property) :=
     SheafOfModules.instAbelian.{u, u, u, u + 1}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
-  have hgrW : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS W.1 W.2) :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))
+  have hgrW : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS W.obj W.property) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
   have hLlim : PreservesFiniteLimits (etaleModulePullback.{u, u} B S hS g hg) :=
     preservesFiniteLimits_etaleModulePullback B S hS g hg
@@ -61,34 +66,37 @@ theorem exists_le_etaleSubmoduleRestrict_of_isAffineSpace (W : AlgebraicSpaces B
     hLlim.preservesFiniteLimits WalkingCospan
   have hLcol : PreservesColimitsOfSize.{u, u} (etaleModulePullback.{u, u} B S hS g hg) :=
     preservesColimitsOfSize_etaleModulePullback B S hS g hg
-  have hcol : IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS W.1 W.2 F) :=
-    (nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpace B S hS W.2
+  have hcol : IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS W.obj W.property F) :=
+    (nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpace B S hS W.property
       hWa F).some
-  have hfil : IsFiltered (FiniteTypeQuasicoherentSubobject B S hS W.1 W.2 F) :=
-    isFiltered_finiteTypeQuasicoherentSubobject B S hS W.1 W.2 F
-  have hsmall : Small.{u} (FiniteTypeQuasicoherentSubobject B S hS W.1 W.2 F) :=
+  have hfil : IsFiltered (FiniteTypeQuasicoherentSubobject B S hS W.obj W.property F) :=
+    isFiltered_finiteTypeQuasicoherentSubobject B S hS W.obj W.property F
+  have hsmall : Small.{u} (FiniteTypeQuasicoherentSubobject B S hS W.obj W.property F) :=
     small_of_injective (f := fun T => T.obj)
       (fun a b h => by cases a; cases b; subst h; rfl)
-  have hess : EssentiallySmall.{u} (FiniteTypeQuasicoherentSubobject B S hS W.1 W.2 F) :=
+  have hess : EssentiallySmall.{u} (FiniteTypeQuasicoherentSubobject B S hS W.obj W.property F) :=
     inferInstance
-  set eqv := (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS W.1 W.2 F)).symm
+  set eqv := (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS W.obj W.property F)).symm
     with heqv
-  have hfil' : IsFiltered (SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS W.1 W.2 F)) :=
+  have hfil' : IsFiltered (SmallModel.{u}
+      (FiniteTypeQuasicoherentSubobject B S hS W.obj W.property F)) :=
     IsFiltered.of_equivalence
-      (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS W.1 W.2 F))
-  set D' := eqv.functor ⋙ finiteTypeQuasicoherentSubobjectFunctor B S hS W.1 W.2 F with hD'
-  set c' := (finiteTypeQuasicoherentSubobjectCocone B S hS W.1 W.2 F).whisker eqv.functor
+      (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS W.obj W.property F))
+  set D' := eqv.functor ⋙ finiteTypeQuasicoherentSubobjectFunctor B S hS W.obj W.property F with hD'
+  set c' := (finiteTypeQuasicoherentSubobjectCocone B S hS W.obj W.property F).whisker eqv.functor
     with hc'
   have hc'col : IsColimit c' := hcol.whiskerEquivalence eqv
   have hιmono : ∀ i, Mono (c'.ι.app i) := by
     intro i
-    show Mono (eqv.functor.obj i).obj.arrow
+    change Mono (eqv.functor.obj i).obj.arrow
     infer_instance
-  have hDmono : ∀ {i i' : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS W.1 W.2 F)}
+  have hDmono : ∀ {i i' : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS W.obj
+      W.property F)}
       (f : i ⟶ i'), Mono (D'.map f) := fun {i _} f ↦
     have := hιmono i
     mono_of_mono_fac (c'.w f)
-  have hLDmono : ∀ {i i' : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS W.1 W.2 F)}
+  have hLDmono : ∀ {i i' : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS W.obj
+      W.property F)}
       (f : i ⟶ i'), Mono ((D' ⋙ etaleModulePullback.{u, u} B S hS g hg).map f) := fun f ↦
     have := hDmono f
     preserves_mono_of_preservesLimit (etaleModulePullback.{u, u} B S hS g hg) (D'.map f)

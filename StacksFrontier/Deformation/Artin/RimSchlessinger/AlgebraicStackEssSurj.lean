@@ -131,7 +131,7 @@ theorem exists_etale_section_of_smooth_of_closedPoint_site {Z T T₀ : BigFppfOv
   have hr' : r' ≫ toS.map m = pullback.fst (toS.map t) (toS.map τ) := hr
   let rs : toS.obj (pullback t τ) ⟶ toS.obj T₀ := e.hom ≫ r'
   have hrs : rs ≫ toS.map m = toS.map (pullback.fst t τ) := by
-    show e.hom ≫ r' ≫ toS.map m = _
+    change e.hom ≫ r' ≫ toS.map m = _
     rw [hr']
     exact PreservesPullback.iso_hom_fst toS t τ
   let rl : (pullback t τ).left ⟶ T₀.left := ObjectProperty.homMk rs
@@ -206,16 +206,16 @@ theorem isFiniteOrderThickening_of_isClosedImmersion {T T' : Scheme.{u}} [IsAffi
     intro htop
     have : (1 : Γ(T', ⊤)) ∈ RingHom.ker p.appTop.hom := htop ▸ Submodule.mem_top
     exact one_ne_zero ((RingHom.mem_ker).1 this |>.symm ▸ (map_one p.appTop.hom).symm)
-  have hle : RingHom.ker p.appTop.hom ≤ (⊥ : Ideal Γ(T', ⊤)).jacobson := by
-    rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+  have hle : RingHom.ker p.appTop.hom ≤ Ring.jacobson Γ(T', ⊤) := by
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
     exact IsLocalRing.le_maximalIdeal hne
-  obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := Γ(T', ⊤))
+  obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson Γ(T', ⊤)
   refine ⟨inferInstance, n, ?_⟩
   rw [Stacks.Smooth.ker_pow_eq_bot_iff_of_isAffine]
   refine le_bot_iff.mp ?_
   calc RingHom.ker p.appTop.hom ^ (n + 1) ≤ RingHom.ker p.appTop.hom ^ n :=
         Ideal.pow_le_pow_right (Nat.le_succ n)
-    _ ≤ (⊥ : Ideal Γ(T', ⊤)).jacobson ^ n := Ideal.pow_right_mono hle n
+    _ ≤ Ring.jacobson Γ(T', ⊤) ^ n := Ideal.pow_right_mono hle n
     _ = ⊥ := by rw [hn, Ideal.zero_eq_bot]
 
 /-- Global sections of `Spec φ` followed by the inverse of the canonical isomorphism of an
@@ -226,7 +226,7 @@ theorem appTop_specMap_comp_isoSpec_inv {X : Scheme.{u}} [IsAffine X] {R : CommR
   have h₁ : X.isoSpec.inv.appTop = (Scheme.ΓSpecIso Γ(X, ⊤)).inv := by
     rw [← cancel_mono (Scheme.ΓSpecIso Γ(X, ⊤)).hom, Iso.inv_hom_id]
     rw [← Scheme.toSpecΓ_appTop, ← Scheme.Hom.comp_appTop]
-    show (X.isoSpec.hom ≫ X.isoSpec.inv).appTop = _
+    change (X.isoSpec.hom ≫ X.isoSpec.inv).appTop = _
     simp
   rw [Scheme.Hom.comp_appTop, h₁, ← cancel_mono (Scheme.ΓSpecIso R).hom, Category.assoc,
     Scheme.ΓSpecIso_naturality, Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id,
@@ -475,7 +475,7 @@ theorem nonempty_cocone_of_extension (𝒳 : Stack.AlgebraicStacks.{u, w} B S hS
   · refine hom_ext_explicit hp Q₂.f χx hχx
       (isHomLift_comp_id_right_explicit _ _ _ s₂.isHomLift_α hmxl)
       (isHomLift_comp_id_left_explicit _ _ _ hmul hFα) ?_
-    show (s₂.α ≫ mx) ≫ χx = (mu ≫ F.map αU) ≫ χx
+    change (s₂.α ≫ mx) ≫ χx = (mu ≫ F.map αU) ≫ χx
     calc (s₂.α ≫ mx) ≫ χx = s₂.α ≫ m₂.mx := by rw [Category.assoc, hmx]
       _ = m₂.mu ≫ s₁.α := m₂.comm_α
       _ = mu ≫ F.map ν ≫ θ ≫ s₁.α := by rw [← hmu]; simp only [χu, Category.assoc]
@@ -490,7 +490,7 @@ theorem nonempty_cocone_of_extension (𝒳 : Stack.AlgebraicStacks.{u, w} B S hS
   · refine hom_ext_explicit hp Q₂.g ψ hψ
       (isHomLift_comp_id_right_explicit _ _ _ s₂.isHomLift_β hmyl)
       (isHomLift_comp_id_left_explicit _ _ _ hmul hFμ) ?_
-    show (s₂.β ≫ my) ≫ ψ = (mu ≫ F.map μ) ≫ ψ
+    change (s₂.β ≫ my) ≫ ψ = (mu ≫ F.map μ) ≫ ψ
     calc (s₂.β ≫ my) ≫ ψ = s₂.β ≫ m₂.my := by rw [Category.assoc, hmy]
       _ = m₂.mu ≫ s₁.β := m₂.comm_β
       _ = mu ≫ F.map ν ≫ θ ≫ s₁.β := by rw [← hmu]; simp only [χu, Category.assoc]
@@ -766,7 +766,7 @@ theorem essSurj_fiberSquareComparison_of_residueField (𝒳 : Stack.AlgebraicSta
       (Over.mk (Q₁.f ≫ yv)) (θ ≫ s₁.β) hα₁
   obtain ⟨p₁, hp₁FO, hp₁snd, -⟩ := exists_closedPoint_pullback B S hS (Q.f ≫ Q.i) τ₁ _ c₁ e₁
     hpb₁ pX hpXFO (by
-      show pX ≫ toS.map (j ≫ j') = (pX ≫ toS.map j) ≫ toS.map j'
+      change pX ≫ toS.map (j ≫ j') = (pX ≫ toS.map j) ≫ toS.map j'
       rw [toS.map_comp, ← Category.assoc])
   have hpt₁ : p₁ ≫ toS.map (Q₁.f ≫ Q₁.i) = c₁ := by
     have : Q₁.f ≫ Q₁.i = pullback.snd (Q.f ≫ Q.i) τ₁ := pullback.lift_snd _ _ _

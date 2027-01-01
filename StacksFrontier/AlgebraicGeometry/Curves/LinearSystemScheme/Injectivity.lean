@@ -51,7 +51,7 @@ theorem coordMor_eq_of_coordDivisor_eq {V : Scheme.{u}} [IsAffine V] (h : V ⟶ 
     (hc' : Ideal.span (Set.range c') = ⊤)
     (hZ : coordDivisor k f L w h c = coordDivisor k f L w h c') :
     coordMor h c hc = coordMor h c' hc' := by
-  have := isQuasicoherent_of_curve k f L
+  have := isQuasicoherent_of_curve L
   have := compactSpace_of_curve k f
   have := quasiSeparatedSpace_of_curve k f
   obtain ⟨u, hu, hs⟩ := exists_isUnit_smul_eq_of_zeroScheme_eq _ hZ
@@ -109,7 +109,7 @@ theorem eq_of_familyOf_eq {T : Over (Spec (.of k))} (g g' : T ⟶ projOver k (n 
     TopologicalSpace.Opens.mem_iSup.mpr ⟨t, htV t⟩)).hom_ext _ _ fun t => ?_
   have : IsAffine (restrictOver (k := k) (T := T) (V t).ι).left := hV t
   have hpre : ∀ (W : T.left.Opens), V t ≤ W → (V t).ι ⁻¹ᵁ W = ⊤ := fun W hW =>
-    eq_top_iff.mpr fun x _ => hW x.2
+    eq_top_iff.mpr fun x _ => hW x.property
   exact eq_of_familyOf_eq_of_isAffine k f L w (T := restrictOver (V t).ι)
     (restrictHom (V t).ι ≫ g) (restrictHom (V t).ι ≫ g') (i t) (l t)
     (by rw [Over.comp_left, Scheme.Hom.comp_preimage]; exact hpre _ (hVi t))

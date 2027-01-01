@@ -36,6 +36,9 @@ are `Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat` and
 * [Stacks Project, Tag 01DU](https://stacks.math.columbia.edu/tag/01DU)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -52,12 +55,6 @@ public instance BigSite.isGrothendieckAbelian_sheafOfModules (B : BigSite τ S) 
     IsGrothendieckAbelian.{u} (SheafOfModules.{u} B.structureSheaf) :=
   have := B.essentiallySmall_category
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall (R := B.structureSheaf)
-
-/-- **Sheaves of `𝒪`-modules on a chosen big site have enough injectives.** This is
-[Stacks, Tag 01DU] on the site. -/
-public instance BigSite.enoughInjectives_sheafOfModules (B : BigSite τ S) :
-    EnoughInjectives (SheafOfModules.{u} B.structureSheaf) :=
-  IsGrothendieckAbelian.enoughInjectives.{u}
 
 end Stacks.Adequate
 

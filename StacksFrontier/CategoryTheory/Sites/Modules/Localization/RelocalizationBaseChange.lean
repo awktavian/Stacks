@@ -42,26 +42,26 @@ object `(U, t)`, which is how it is proved below.
 * `CategoryTheory.forget_map_toOverCompPullbackIso_hom_app`: the counit of the identification
   `toOver K ⋙ Over.pullback a ≅ toOver H`, needed to read a comparison with base change through
   the projections `G × H ⟶ G` and `G × K ⟶ G`.
-* `AlgebraicGeometry.RingedTopos.relocalizationFibreIso`: **Stacks 04J4** in the form the fibre
+* `AlgebraicGeometry.RingedSite.relocalizationFibreIso`: **Stacks 04J4** in the form the fibre
   description gives it: the inverse of Stacks 04IE's identification at `K`, followed by the
   inverse image of the relocalization, is base change along `a` followed by the inverse of the
   identification at `H`.
-* `AlgebraicGeometry.RingedTopos.relocalizationInverseImageSliceIso`: **Stacks 04J4**, the
+* `AlgebraicGeometry.RingedSite.relocalizationInverseImageSliceIso`: **Stacks 04J4**, the
   inverse image of the relocalization morphism along `a : H ⟶ K`, read through Stacks 04IE's
   identifications of the two localizations with their slice topoi, is base change along `a`.
-* `AlgebraicGeometry.RingedTopos.forget_map_relocalizationInverseImageSliceIso_hom_app`:
+* `AlgebraicGeometry.RingedSite.forget_map_relocalizationInverseImageSliceIso_hom_app`:
   **Stacks 04J4** on the objects pulled back from `Sh(C)`. Read through `Over.forget H` and
   followed by the projection to `G`, the comparison composes with the lower shriek counit at `K`
   to give the lower shriek counit at `H`. This is what connects a comparison built from the fibre
   description with the characterisation of Stacks 04IE's inverse-image identification by the
   lower shriek counit.
-* `AlgebraicGeometry.RingedTopos.fst_app_val_fibrePullbackComparison`: the fibre comparison of a
+* `AlgebraicGeometry.RingedSite.fst_app_val_fibrePullbackComparison`: the fibre comparison of a
   base change is the first projection.
-* `AlgebraicGeometry.RingedTopos.relocalizationFibreIso_hom_app_map` and
-  `AlgebraicGeometry.RingedTopos.relocalizationInverseImageSliceIso_hom_app`: the components of
+* `AlgebraicGeometry.RingedSite.relocalizationFibreIso_hom_app_map` and
+  `AlgebraicGeometry.RingedSite.relocalizationInverseImageSliceIso_hom_app`: the components of
   the two comparisons, the first on underlying presheaves. Together they evaluate every
   component of the comparison, the fibre computation
-  `AlgebraicGeometry.RingedTopos.relocalizationFibrePresheafIso` being the only non-formal
+  `AlgebraicGeometry.RingedSite.relocalizationFibrePresheafIso` being the only non-formal
   ingredient.
 
 ## Implementation notes
@@ -73,7 +73,7 @@ in the implementation notes of
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RelocalizationSliceComparison.lean`), so the
 comparison cannot be obtained from its restriction to the objects pulled back from `Sh(C)`. It
 has to be built from the actual description of the identifications, which is
-`AlgebraicGeometry.RingedTopos.localizationEquivalence_fibers`.
+`AlgebraicGeometry.RingedSite.localizationEquivalence_fibers`.
 
 **Why the computation happens on presheaves.** The fibre description of Stacks 0791 is a
 statement about underlying presheaves, and `sheafToPresheaf` is fully faithful, so an
@@ -270,11 +270,11 @@ end ToOverPullback
 
 end CategoryTheory
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 open Stacks.Sheaves.LocalizedRingedTopos
 
-variable (X : RingedTopos.{v, u, v}) [EssentiallySmall.{v} X.C] {H K : X.Topos}
+variable (X : RingedSite.{u, v, v}) [EssentiallySmall.{v} X.C] {H K : X.Topos}
 
 /-- **Stacks 04J4** in fibre form, on underlying presheaves: the fibre presheaf of an object of
 `Sh(C)/K` on the site of elements of `K`, restricted along postcomposition with `a : H ⟶ K`, is
@@ -388,12 +388,12 @@ of `X` at `H` and at `K` with the slice topoi `Sh(C)/H` and `Sh(C)/K`, is base c
 This is `relocalizationFibreIso` transported across the two equivalences. -/
 @[stacks 04J4 "the inverse image of the relocalization is base change on slice topoi"]
 noncomputable def relocalizationInverseImageSliceIso (a : H ⟶ K) :
-    (X.relocalizationMorphism a).toToposHom.inverseImage ⋙
+    (X.sheafRelocalizationMorphism a).toToposHom.inverseImage ⋙
         (localizationEquivalence X H).functor ≅
       (localizationEquivalence X K).functor ⋙ Over.pullback a :=
   (Functor.leftUnitor _).symm ≪≫
     Functor.isoWhiskerRight (localizationEquivalence X K).unitIso
-      ((X.relocalizationMorphism a).toToposHom.inverseImage ⋙
+      ((X.sheafRelocalizationMorphism a).toToposHom.inverseImage ⋙
         (localizationEquivalence X H).functor) ≪≫
     Functor.isoWhiskerLeft (localizationEquivalence X K).functor
       (Functor.isoWhiskerRight (X.relocalizationFibreIso a)
@@ -429,17 +429,17 @@ theorem relocalizationInverseImageSliceIso_hom_app (a : H ⟶ K)
 private theorem key_relocalizationFibre (a : H ⟶ K) (G : X.Topos) :
     (X.relocalizationMorphismOfTopoi a).inverseImage.map
           ((localizationEquivalence X K).unit.app
-            ((X.localizationMorphism K).toToposHom.inverseImage.obj G)) ≫
+            ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)) ≫
         (X.relocalizationFibreIso a).hom.app
             ((localizationEquivalence X K).functor.obj
-              ((X.localizationMorphism K).toToposHom.inverseImage.obj G)) ≫
+              ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)) ≫
           fibreTranspose X H ((Over.pullback a).obj
               ((localizationEquivalence X K).functor.obj
-                ((X.localizationMorphism K).toToposHom.inverseImage.obj G))) G
+                ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G))) G
             (pullback.fst ((localizationEquivalence X K).functor.obj
-              ((X.localizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
+              ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
                 (X.localizationShriekAdjunction K).counit.app G) =
-      𝟙 ((X.localizationMorphism H).toToposHom.inverseImage.obj G) := by
+      𝟙 ((X.sheafLocalizationMorphism H).toToposHom.inverseImage.obj G) := by
   refine Sheaf.homEquiv.injective ?_
   change _ ≫ (sheafToPresheaf (elementTopology X H) (Type v)).map
       ((X.relocalizationFibreIso a).hom.app _) ≫ _ = _
@@ -448,9 +448,9 @@ private theorem key_relocalizationFibre (a : H ⟶ K) (G : X.Topos) :
   obtain ⟨Z⟩ := Z
   refine Eq.trans (app_fibreTranspose X H ((Over.pullback a).obj
         ((localizationEquivalence X K).functor.obj
-          ((X.localizationMorphism K).toToposHom.inverseImage.obj G))) G
+          ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G))) G
       (pullback.fst ((localizationEquivalence X K).functor.obj
-        ((X.localizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
+        ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
           (X.localizationShriekAdjunction K).counit.app G) Z
       ((((Functor.isoWhiskerLeft (Over.post (X := K) (sheafToPresheaf X.J (Type v)))
                 (restrictedYonedaCompPullbackIso ((sheafToPresheaf X.J (Type v)).map a)).symm ≪≫
@@ -458,13 +458,13 @@ private theorem key_relocalizationFibre (a : H ⟶ K) (G : X.Topos) :
                 (Over.postPullbackIso (sheafToPresheaf X.J (Type v)) a).symm
                 (overEquivPresheafCostructuredArrow H.obj).functor).hom.app
             ((localizationEquivalence X K).functor.obj
-              ((X.localizationMorphism K).toToposHom.inverseImage.obj G))).app (op Z)
+              ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G))).app (op Z)
         (((localizationEquivalence_fibers X K).hom.app
               ((localizationEquivalence X K).functor.obj
-                ((X.localizationMorphism K).toToposHom.inverseImage.obj G))).app
+                ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G))).app
             (op ((CostructuredArrow.map ((sheafToPresheaf X.J (Type v)).map a)).obj Z))
           (((localizationEquivalence X K).unit.app
-              ((X.localizationMorphism K).toToposHom.inverseImage.obj G)).hom.app
+              ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)).hom.app
             (op ((CostructuredArrow.map ((sheafToPresheaf X.J (Type v)).map a)).obj Z)) y))))) ?_
   refine Eq.trans (congrArg (fun v => ((X.localizationShriekAdjunction K).counit.app G).hom.app
       (op Z.left) v) (X.fst_app_val_fibrePullbackComparison a _ Z _)) ?_
@@ -479,43 +479,43 @@ at `H`.
 This is the whole content of the base lemma: the comparison is built from the *fibre*
 description of the two identifications, while the identification of the inverse image of a
 localization with a product is characterised by the *counit* of the lower shriek, so the two have
-to be connected once. `AlgebraicGeometry.RingedTopos.fibreTranspose_shriek_counit` does the
+to be connected once. `AlgebraicGeometry.RingedSite.fibreTranspose_shriek_counit` does the
 formal half and `key_relocalizationFibre` the fibre computation. -/
 theorem forget_map_relocalizationInverseImageSliceIso_hom_app (a : H ⟶ K) (G : X.Topos) :
     (Over.forget H).map ((X.relocalizationInverseImageSliceIso a).hom.app
-          ((X.localizationMorphism K).toToposHom.inverseImage.obj G)) ≫
+          ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)) ≫
         (pullback.fst ((localizationEquivalence X K).functor.obj
-          ((X.localizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
+          ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
           (X.localizationShriekAdjunction K).counit.app G) =
       (X.localizationShriekAdjunction H).counit.app G := by
   refine fibreTranspose_injective X H ((localizationEquivalence X H).functor.obj
     ((X.relocalizationMorphismOfTopoi a).inverseImage.obj
-      ((X.localizationMorphism K).toToposHom.inverseImage.obj G))) G ?_
+      ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G))) G ?_
   refine Eq.trans (fibreTranspose_forget_map_comp X H G
     ((X.relocalizationInverseImageSliceIso a).hom.app
-      ((X.localizationMorphism K).toToposHom.inverseImage.obj G))
+      ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G))
     (pullback.fst ((localizationEquivalence X K).functor.obj
-      ((X.localizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
+      ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
         (X.localizationShriekAdjunction K).counit.app G)) ?_
   refine Eq.trans ?_ (fibreTranspose_shriek_counit X H G).symm
   rw [show (localizationEquivalence X H).inverse.map
         ((X.relocalizationInverseImageSliceIso a).hom.app
-          ((X.localizationMorphism K).toToposHom.inverseImage.obj G)) =
+          ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)) =
       (localizationEquivalence X H).unitInv.app
           ((X.relocalizationMorphismOfTopoi a).inverseImage.obj
-            ((X.localizationMorphism K).toToposHom.inverseImage.obj G)) ≫
+            ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)) ≫
         ((X.relocalizationMorphismOfTopoi a).inverseImage.map
             ((localizationEquivalence X K).unit.app
-              ((X.localizationMorphism K).toToposHom.inverseImage.obj G)) ≫
+              ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)) ≫
           (X.relocalizationFibreIso a).hom.app
             ((localizationEquivalence X K).functor.obj
-              ((X.localizationMorphism K).toToposHom.inverseImage.obj G))) from by
+              ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G))) from by
     rw [X.relocalizationInverseImageSliceIso_hom_app a, ← Category.assoc, ← Functor.map_comp]
     exact Equivalence.inverse_map_functor_map_comp_counit _ _]
   exact (Category.assoc _ _ _).trans
     ((congrArg (fun z => (localizationEquivalence X H).unitInv.app
         ((X.relocalizationMorphismOfTopoi a).inverseImage.obj
-          ((X.localizationMorphism K).toToposHom.inverseImage.obj G)) ≫ z)
+          ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)) ≫ z)
       ((Category.assoc _ _ _).trans (X.key_relocalizationFibre a G))).trans (Category.comp_id _))
 
 
@@ -537,7 +537,7 @@ fed with `forget_map_relocalizationInverseImageSliceIso_hom_app` for the relocal
   prescribe"]
 theorem localizationInverseImageIso_eq_relocalization (a : H ⟶ K) :
     localizationInverseImageIso X H =
-      Functor.isoWhiskerLeft (X.localizationMorphism K).toToposHom.inverseImage
+      Functor.isoWhiskerLeft (X.sheafLocalizationMorphism K).toToposHom.inverseImage
           (X.relocalizationInverseImageSliceIso a) ≪≫
         Functor.isoWhiskerRight (localizationInverseImageIso X K) (Over.pullback a) ≪≫
           toOverCompPullbackIso a := by
@@ -548,14 +548,14 @@ theorem localizationInverseImageIso_eq_relocalization (a : H ⟶ K) :
         (Over.forget H).map ((toOverCompPullbackIso a).hom.app G) ≫
           (forgetAdjToOver H).counit.app G =
       pullback.fst ((localizationEquivalence X K).functor.obj
-          ((X.localizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
+          ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
         (X.localizationShriekAdjunction K).counit.app G := by
     rw [forget_map_toOverCompPullbackIso_hom_app, ← Category.assoc,
       show (Over.forget H).map ((Over.pullback a).map
               ((localizationInverseImageIso X K).hom.app G)) ≫
             pullback.fst ((toOver K).obj G).hom a =
           pullback.fst ((localizationEquivalence X K).functor.obj
-              ((X.localizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
+              ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)).hom a ≫
             (Over.forget K).map ((localizationInverseImageIso X K).hom.app G) from
         pullback.lift_fst _ _ _,
       Category.assoc, forget_localizationInverseImageIso_hom_app]
@@ -563,8 +563,8 @@ theorem localizationInverseImageIso_eq_relocalization (a : H ⟶ K) :
   simp only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom,
     Functor.whiskerLeft_app, Functor.isoWhiskerRight_hom, Functor.whiskerRight_app]
   exact congrArg (fun z => (Over.forget H).map ((X.relocalizationInverseImageSliceIso a).hom.app
-      ((X.localizationMorphism K).toToposHom.inverseImage.obj G)) ≫ z) hglue
+      ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G)) ≫ z) hglue
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

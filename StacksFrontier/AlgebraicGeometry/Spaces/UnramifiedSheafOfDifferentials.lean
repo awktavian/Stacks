@@ -81,7 +81,8 @@ theorem isLocallyOfFiniteType_and_isZero_sheafOfDifferentials_of_isUnramified (f
     (h : IsUnramified B S hS f.hom) :
     IsLocallyOfFiniteType B S hS f.hom ∧ IsZero (sheafOfDifferentials B S hS f) :=
   isLocallyOfFiniteType_and_isZero_sheafOfDifferentials_of_formallyUnramified B S hS f
-    ((isUnramified_iff_isLocallyOfFiniteType_and_formallyUnramified B S hS X.2 Y.2 f.hom).mp h)
+    ((isUnramified_iff_isLocallyOfFiniteType_and_formallyUnramified B S hS X.property Y.property
+        f.hom).mp h)
 
 /-- **The equivalence of conditions (1) and (2) of Stacks 04GA.**  A morphism `f : X ⟶ Y` of
 algebraic spaces over `S` is unramified exactly when it is locally of finite type and
@@ -92,7 +93,8 @@ formal unramifiedness is `Ω_{X/Y} = 0` by Stacks 04G9,
 theorem isUnramified_iff_isLocallyOfFiniteType_and_isZero_sheafOfDifferentials (f : X ⟶ Y) :
     IsUnramified B S hS f.hom ↔
       (IsLocallyOfFiniteType B S hS f.hom ∧ IsZero (sheafOfDifferentials B S hS f)) := by
-  rw [isUnramified_iff_isLocallyOfFiniteType_and_formallyUnramified B S hS X.2 Y.2 f.hom]
+  rw [isUnramified_iff_isLocallyOfFiniteType_and_formallyUnramified B S hS X.property
+      Y.property f.hom]
   exact and_congr_right fun _ => formallyUnramified_iff_isZero_sheafOfDifferentials' B S hS f
 
 /-- **Stacks 04GA.**  For a morphism `f : X ⟶ Y` of algebraic spaces over a scheme `S` the
@@ -115,7 +117,7 @@ theorem isUnramified_tfae_sheafOfDifferentials (f : X ⟶ Y) :
   tfae_have 1 ↔ 2 :=
     isUnramified_iff_isLocallyOfFiniteType_and_isZero_sheafOfDifferentials B S hS f
   tfae_have 1 ↔ 3 :=
-    isUnramified_iff_isLocallyOfFiniteType_and_formallyUnramified B S hS X.2 Y.2 f.hom
+    isUnramified_iff_isLocallyOfFiniteType_and_formallyUnramified B S hS X.property Y.property f.hom
   tfae_finish
 
 end AlgebraicGeometry.Space

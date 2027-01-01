@@ -154,7 +154,7 @@ theorem isFormalAlgebraicSpace_pullback_of_isAffineFormal_of_representableDiagon
   set E : {j : CategoryTheory.ProdPreorder I₁ I₂ // o ≤ j} ⥤ FppfSheaf B S hS :=
     CategoryTheory.upSetInclusion o ⋙ E₀ with hE
   set o' : {j : CategoryTheory.ProdPreorder I₁ I₂ // o ≤ j} := ⟨o, le_refl o⟩
-  have ho : ∀ n : {j : CategoryTheory.ProdPreorder I₁ I₂ // o ≤ j}, o' ≤ n := fun n ↦ n.2
+  have ho : ∀ n : {j : CategoryTheory.ProdPreorder I₁ I₂ // o ≤ j}, o' ≤ n := fun n ↦ n.property
   obtain ⟨hc⟩ := CategoryTheory.nonempty_isColimit_whiskerLeft_upSetInclusion o hE₀colim
   have hsq : IsPullback (pullback.fst a b ≫ eX'.inv) (pullback.snd a b ≫ eY'.inv) p q := by
     refine (IsPullback.of_hasPullback a b).of_iso (Iso.refl _) eX'.symm eY'.symm (Iso.refl _)
@@ -186,16 +186,16 @@ theorem isFormalAlgebraicSpace_pullback_of_isAffineFormal_of_representableDiagon
         Nonempty ((BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj A ≅
           DependentProduct.liftAlong B S hS (E.map (homOfLE (ho n))) c) := by
     intro W c hW hc n
-    have hn₁ : o₁ ≤ n.1.1 := n.2.1
-    have hn₂ : o₂ ≤ n.1.2 := n.2.2
+    have hn₁ : o₁ ≤ n.val.1 := n.property.1
+    have hn₂ : o₂ ≤ n.val.2 := n.property.2
     exact DependentProduct.exists_iso_uliftYoneda_liftAlong_comp
       (relativeBaseTransition c₁ c₂ a b (homOfLE hn₁) o₂)
-      (relativeStageTransition c₁ c₂ a b n.1.1 (homOfLE hn₂))
-      (D₁.obj n.1.1).property (D₂.obj n.1.2).property
+      (relativeStageTransition c₁ c₂ a b n.val.1 (homOfLE hn₂))
+      (D₁.obj n.val.1).property (D₂.obj n.val.2).property
       ((BigAffineFppf.inclusion B S hS).map (D₁.map (homOfLE hn₁))) (hD₁ _)
       ((BigAffineFppf.inclusion B S hS).map (D₂.map (homOfLE hn₂))) (hD₂ _)
       _ _ (isPullback_relativeBaseTransition c₁ c₂ a b (homOfLE hn₁) o₂)
-      _ _ (equifibered_relativeStageSnd c₁ c₂ a b n.1.1 (homOfLE hn₂))
+      _ _ (equifibered_relativeStageSnd c₁ c₂ a b n.val.1 (homOfLE hn₂))
       (halg _ _) (halg _ _) hW c hc
   have hsetE : SatisfiesSetTheoreticCondition B S hS (colimit E) :=
     satisfiesSetTheoreticCondition_of_iso B S hS eP hset

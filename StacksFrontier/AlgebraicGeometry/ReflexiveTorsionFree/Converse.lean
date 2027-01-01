@@ -155,7 +155,7 @@ public theorem mono_toReflexiveHull_iff_isTorsionFree [IsIntegral X] (F : X.Modu
       ∀ (U : X.Opens) (f : Γ(F, U)) (lam : Γ(dualSheaf F, U)),
         (((j.val.app (op U)).hom f).app (op (Over.mk (𝟙 U)))).hom lam =
           (lam.app (op (Over.mk (𝟙 U)))).hom f }) :
-    Mono j.1 ↔ IsTorsionFree F := by
+    Mono j.val ↔ IsTorsionFree F := by
   rw [ReflexiveHull.toReflexiveHull_eq X F j]
   exact mono_toDoubleDual_iff_isTorsionFree F
 

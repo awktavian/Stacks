@@ -135,7 +135,7 @@ of the limit of the sections over the charts above the base-changed chart to its
 read through the comparison of the direct image with its right Kan extension form; both are
 isomorphisms. -/
 theorem chartSetProj_injective
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Y.obj) :
     Function.Injective (chartSetProj B S hS f hrep F V) :=
   Function.Injective.comp
     ((CategoryTheory.isIso_iff_bijective (chartRanApp B S hS f hrep F.obj V)).mp
@@ -150,7 +150,7 @@ include hrep in
 of the small étale site of `Y`, both send a section of `M` over `V` to the same section of the
 pullback over `V`. -/
 theorem etaleModulePullbackAdjunction_unit_val_app_eq
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (x : M.val.obj (op V)) :
     (((etaleModulePullbackAdjunction B S hS f hf).unit.app M).val.app (op V) x : _) =
       ((smallEtaleSetRestrictionAdjunction B S hS f hf).unit.app
@@ -166,7 +166,7 @@ include hrep in
 side read on the underlying sheaf of sets, which is the spelling
 `Stacks.ChartUnitComp.moduleSheafFunctor_map_eq` consumes. -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_hom_app
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (x : M.val.obj V) :
     ((Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS Y)).map
           ((etaleModulePullbackAdjunction B S hS f hf).unit.app M)).hom.app V x =
@@ -180,7 +180,7 @@ include hrep in
 /-- **The underlying morphism of sheaves of sets of the unit of Stacks 03LU is the unit of étale
 restriction of sheaves of sets.** -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (show moduleSetSheaf B S hS Y M ⟶
         (smallEtaleDirectImage B S hS f).obj
           (moduleSetSheaf B S hS X ((etaleModulePullback.{u, u} B S hS f hf).obj M)) from
@@ -235,7 +235,7 @@ theorem ofNatIsoRight_comp_unit_eq :
 
 /-- The third: the unit of a composite of adjunctions is the unit of the outer one followed by
 the direct image of the unit of the inner one. -/
-theorem comp_unit_app_eq (M : Modules.{u, u} B S hS C.1 C.2) :
+theorem comp_unit_app_eq (M : Modules.{u, u} B S hS C.obj C.property) :
     ((etaleModulePullbackAdjunction B S hS g hg).comp
         (etaleModulePullbackAdjunction B S hS h hh)).unit.app M =
       (etaleModulePullbackAdjunction B S hS g hg).unit.app M ≫
@@ -246,7 +246,7 @@ theorem comp_unit_app_eq (M : Modules.{u, u} B S hS C.1 C.2) :
 
 /-- The unit of the composite adjunction read through the composition comparison, written
 out. -/
-theorem ofNatIsoRight_comp_unit_app_eq (M : Modules.{u, u} B S hS C.1 C.2) :
+theorem ofNatIsoRight_comp_unit_app_eq (M : Modules.{u, u} B S hS C.obj C.property) :
     (((etaleModulePullbackAdjunction B S hS g hg).comp
         (etaleModulePullbackAdjunction B S hS h hh)).ofNatIsoRight
           (modulePushforwardCompIso B S hS h g)).unit.app M =
@@ -267,7 +267,7 @@ theorem ofNatIsoRight_comp_unit_app_eq (M : Modules.{u, u} B S hS C.1 C.2) :
 /-- **The unit of étale restriction along a composite, written out**: the unit at `g`, the direct
 image along `g` of the unit at `h`, the composition comparison of the direct images, and the
 strict composition of the étale restrictions. -/
-theorem etaleModulePullbackCompAdjunction_unit_app (M : Modules.{u, u} B S hS C.1 C.2) :
+theorem etaleModulePullbackCompAdjunction_unit_app (M : Modules.{u, u} B S hS C.obj C.property) :
     (etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit.app M =
       (((etaleModulePullbackAdjunction B S hS g hg).unit.app M ≫
             (modulePushforward B S hS g).map
@@ -287,8 +287,8 @@ theorem etaleModulePullbackCompAdjunction_unit_app (M : Modules.{u, u} B S hS C.
 
 /-- The direct image of modules acts on sections as the direct image of the underlying sheaves
 of sets.  Stated at a variable morphism, where the two spellings reduce to one another. -/
-theorem modulePushforward_map_val_app_setSheaf {N N' : Modules.{u, u} B S hS A.1 A.2}
-    (al : N ⟶ N') (W : (SmallEtale B S hS C.1)ᵒᵖ)
+theorem modulePushforward_map_val_app_setSheaf {N N' : Modules.{u, u} B S hS A.obj A.property}
+    (al : N ⟶ N') (W : (SmallEtale B S hS C.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS g).obj N).val.obj W) :
     ((((modulePushforward B S hS g).map al).val.app W z : _) : _) =
       ((smallEtaleDirectImage B S hS g).map
@@ -299,12 +299,12 @@ theorem modulePushforward_map_val_app_setSheaf {N N' : Modules.{u, u} B S hS A.1
 any morphism of sheaves of sets that the morphism underlies.**  Everything is a variable, so the
 reconciliation of the sections of a direct image of modules with those of the direct image of
 the underlying sheaf of sets is decided here and never again. -/
-theorem modulePushforward_map_eq_directImage_map {N N' : Modules.{u, u} B S hS A.1 A.2}
+theorem modulePushforward_map_eq_directImage_map {N N' : Modules.{u, u} B S hS A.obj A.property}
     (al : N ⟶ N')
     {chi : (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS A)).obj N ⟶
       (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS A)).obj N'}
     (e : (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS A)).map al = chi)
-    (W : (SmallEtale B S hS C.1)ᵒᵖ)
+    (W : (SmallEtale B S hS C.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS g).obj N).val.obj W) :
     ((((modulePushforward B S hS g).map al).val.app W z : _) : _) =
       ((smallEtaleDirectImage B S hS g).map chi).hom.app W z := by

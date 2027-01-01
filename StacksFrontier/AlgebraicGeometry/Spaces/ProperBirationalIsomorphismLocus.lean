@@ -160,11 +160,11 @@ theorem exists_isGreatest_isIso_pullback_snd (B : BigFppfSite.{u}) (S : Scheme.{
   have : P.IsLocalAtTarget (Topology.precoverage.{u, u + 1} .etale B S hS) :=
     isomorphisms_isLocalAtTarget_etale B S hS
   let V := largestOpenSubspace B S hS .etale etale_ne_fpqc P f'
-  refine ⟨V.1.1, ⟨V.1.2,
-    (isIso_pullback_snd_iff_hom B S hS f' (openInclusion B S hS V.1)).mp V.2.1⟩, ?_⟩
+  refine ⟨V.val.val, ⟨V.val.property,
+    (isIso_pullback_snd_iff_hom B S hS f' (openInclusion B S hS V.val)).mp V.property.1⟩, ?_⟩
   intro W hW
   let W' : {W' : Subfunctor X'.obj // IsOpenSubspace B S hS W'} := ⟨W, hW.1⟩
-  exact V.2.2 W' ((isIso_pullback_snd_iff_hom B S hS f' (openInclusion B S hS W')).mpr hW.2)
+  exact V.property.2 W' ((isIso_pullback_snd_iff_hom B S hS f' (openInclusion B S hS W')).mpr hW.2)
 
 /-- **The étale descent step.** If `f` becomes an isomorphism after base change along an étale
 morphism `a : T ⟶ X`, then the image in `|X|` of every point of `|T|` lies in the point set of
@@ -190,13 +190,13 @@ private theorem mem_isomorphismLocus_of_isEtale_isIso_pullback
   have : P.IsLocalAtTarget (Topology.precoverage.{u, u + 1} .etale B S hS) :=
     isomorphisms_isLocalAtTarget_etale B S hS
   let V := largestOpenSubspace B S hS .etale etale_ne_fpqc P f'
-  have hV : IsIso (pullback.snd f V.1.1.ι) :=
-    (isIso_pullback_snd_iff_hom B S hS f' (openInclusion B S hS V.1)).mp V.2.1
-  have hVU : V.1.1 ≤ U := hU.2 ⟨V.1.2, hV⟩
+  have hV : IsIso (pullback.snd f V.val.val.ι) :=
+    (isIso_pullback_snd_iff_hom B S hS f' (openInclusion B S hS V.val)).mp V.property.1
+  have hVU : V.val.val ≤ U := hU.2 ⟨V.val.property, hV⟩
   obtain ⟨b, hb⟩ := factorsThrough_largestOpenSubspace B S hS .etale etale_ne_fpqc P f' a' ha
     ((isIso_pullback_snd_iff_hom B S hS f' a').mpr hfa)
-  let b' : T ⟶ V.1.1.toFunctor := b.hom
-  have hb' : b' ≫ V.1.1.ι = a := congrArg (fun k => k.hom) hb
+  let b' : T ⟶ V.val.val.toFunctor := b.hom
+  have hb' : b' ≫ V.val.val.ι = a := congrArg (fun k => k.hom) hb
   refine range_pointsMap_le B S hS hVU ⟨pointsMap B S hS T b' t, ?_⟩
   rw [← pointsMap_comp_apply, hb']
 
@@ -293,13 +293,13 @@ private theorem bijOn_genericPoints_map_of_isBirational
         pointsMap B S hS (yoneda.obj A) (yoneda.map q)
           ((schemePointsHomeomorph B S hS A).symm y) :=
       schemePointsHomeomorph_symm_map B S hS q y
-    show pointsMap B S hS (yoneda.obj C) eC.hom
+    change pointsMap B S hS (yoneda.obj C) eC.hom
         ((schemePointsHomeomorph B S hS C).symm (qS y)) =
       pointsMap B S hS F f
         (pointsMap B S hS (yoneda.obj A) eA.hom ((schemePointsHomeomorph B S hS A).symm y))
     rw [hmap, ← pointsMap_comp_apply, ← pointsMap_comp_apply, hq]
   have hb := hf.bijOn B S hS hF hG hDF hDG hCF hCG
-  show Set.BijOn qS (genericPoints (T.obj A)) (genericPoints (T.obj C))
+  change Set.BijOn qS (genericPoints (T.obj A)) (genericPoints (T.obj C))
   refine ⟨fun y hy => ?_, fun y hy z hz hyz => ?_, fun z hz => ?_⟩
   · have hh := c.symm.mem_genericPoints (hb.mapsTo (a.mem_genericPoints hy))
     rwa [← hcompat, c.symm_apply_apply] at hh
@@ -354,7 +354,7 @@ private theorem isBirational_map_of_isBirational
       isOpen := isOpenImmersion_of_isIso B S hS eC.hom
       point := r
       mapsTo := by
-        show pointsMap B S hS (yoneda.obj C) eC.hom
+        change pointsMap B S hS (yoneda.obj C) eC.hom
             (pointsMap B S hS (yoneda.obj A) (yoneda.map q) (p.class B S hS (yoneda.obj A))) = _
         rw [← pointsMap_comp_apply, ← hq, pointsMap_comp_apply, ← hclass]
         rfl }
@@ -581,7 +581,7 @@ private theorem mem_isomorphismLocus_of_isFinite_over_neighbourhood
         Set.range (pointsMap B S hS V.toFunctor V.ι),
       hvopen.preimage ((continuous_pointsMap B S hS a).comp e.continuous)⟩
   have htD : t ∈ D := by
-    show pointsMap B S hS (yoneda.obj T) a (e t) ∈
+    change pointsMap B S hS (yoneda.obj T) a (e t) ∈
       Set.range (pointsMap B S hS V.toFunctor V.ι)
     rwa [het, hp]
   obtain ⟨W, hWaff, htW, hWD⟩ := exists_isAffineOpen_mem_and_subset htD
@@ -595,7 +595,7 @@ private theorem mem_isomorphismLocus_of_isFinite_over_neighbourhood
       rintro _ ⟨z, rfl⟩
       rw [pointsMap_comp_apply, ← Homeomorph.symm_apply_apply (schemePointsHomeomorph B S hS A) z,
         ← schemePointsHomeomorph_symm_map]
-      show K.map j (schemePointsHomeomorph B S hS A z) ∈ D
+      change K.map j (schemePointsHomeomorph B S hS A z) ∈ D
       rw [hjK]
       exact hWD (schemePointsHomeomorph B S hS A z).property)
   obtain ⟨C, q, i, -, hq, hs⟩ := hfin A inferInstance d

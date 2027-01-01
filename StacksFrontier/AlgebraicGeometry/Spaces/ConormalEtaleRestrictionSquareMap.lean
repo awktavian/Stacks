@@ -146,7 +146,7 @@ inclusion of submodules. -/
 theorem etaleRestrictionIdealSheafZPowSheaf_ι (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
     (𝓘 : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (𝓙 : (SheafOfModules.unit (structureRingSheaf B S hS U)).Submodule)
-    (h : ∀ W : SmallEtale B S hS U.1,
+    (h : ∀ W : SmallEtale B S hS U.obj,
       SheafOfModules.idealAt 𝓙 (Opposite.op W) =
         SheafOfModules.idealAt 𝓘 (Opposite.op ((smallEtalePostcomp B S hS φ hφ).obj W)))
     (n : ℤ) :
@@ -168,7 +168,7 @@ theorem etaleModulePullback_idealSheafZPow_eqToHom_comp_ι (φ : U ⟶ X)
     (hφ : IsEtale B S hS φ.hom)
     (𝓘 : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (𝓙 : (SheafOfModules.unit (structureRingSheaf B S hS U)).Submodule)
-    (h : ∀ W : SmallEtale B S hS U.1,
+    (h : ∀ W : SmallEtale B S hS U.obj,
       SheafOfModules.idealAt 𝓙 (Opposite.op W) =
         SheafOfModules.idealAt 𝓘 (Opposite.op ((smallEtalePostcomp B S hS φ hφ).obj W)))
     (n : ℤ) :

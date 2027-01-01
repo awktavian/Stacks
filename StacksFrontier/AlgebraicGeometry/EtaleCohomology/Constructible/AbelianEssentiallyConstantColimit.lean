@@ -64,23 +64,23 @@ equivalent. -/
 public theorem isRightAdjoint_sheafPushforwardContinuous_uliftInt (B : BigEtaleSite.{u})
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
     (S T : B.Scheme) (f : T ⟶ S) :
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint :=
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint :=
   Sheaf.isRightAdjoint_sheafPushforwardContinuous_of_coefficientEquivalence _ _ _
     AddCommGrpCat.moduleCatUliftIntEquivalence.{u + 1, u + 1}
 
 /-- Presheaves of `ULift ℤ`-modules over a slice of the small étale site have a sheafification as
 soon as presheaves of abelian groups do. -/
 public theorem hasWeakSheafify_over_uliftInt (B : BigEtaleSite.{u})
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) AddCommGrpCat.{u + 1}]
-    (T : B.Scheme) (V : SmallEtale B T.1 T.property) :
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) AddCommGrpCat.{u + 1}]
+    (T : B.Scheme) (V : SmallEtale B T.obj T.property) :
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ULift.{u + 1} ℤ)) :=
   Sheaf.hasWeakSheafify_of_coefficientEquivalence _
     AddCommGrpCat.moduleCatUliftIntEquivalence.{u + 1, u + 1}
@@ -91,10 +91,10 @@ attribute [local instance 2000] isRightAdjoint_sheafPushforwardContinuous_uliftI
 variable (B : BigEtaleSite.{u})
   [∀ (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) AddCommGrpCat.{u + 1}]
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) AddCommGrpCat.{u + 1}]
 
 /-- **Stacks 095P, part (2).** Let `X` be a quasi-compact quasi-separated scheme and let
 `F = colim_{i ∈ I} F_i` be a filtered colimit of abelian sheaves on `X_étale`. If `F` and all the
@@ -107,15 +107,15 @@ it with nothing assumed, and the witness is brought back along the equivalence o
 categories, which preserves the colimit and is fully faithful. -/
 @[stacks 095P "part (2), sheaves of abelian groups"]
 public theorem exists_isEssentiallyConstantWith_of_isConstructibleAbelianSheaf_colimit
-    (X : B.Scheme) [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+    (X : B.Scheme) [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     {I : Type v} [Category.{v'} I] [IsFiltered I] [EssentiallySmall.{u + 1} I]
-    (F : I ⥤ Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1})
+    (F : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
     (t : Cocone F) (ht : IsColimit t)
     (hF : ∀ i, IsConstructibleAbelianSheaf B X (F.obj i))
     (hcolim : IsConstructibleAbelianSheaf B X t.pt) :
     ∃ (i : I) (r : t.pt ⟶ F.obj i),
       EssentiallyConstantInd.IsEssentiallyConstantWith F t i r := by
-  let E := Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
+  let E := Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
     AddCommGrpCat.moduleCatUliftIntEquivalence.{u + 1, u + 1}
   let _ : PreservesColimit F E.functor :=
     E.toAdjunction.leftAdjoint_preservesColimits.preservesColimitsOfShape.preservesColimit

@@ -65,7 +65,7 @@ private lemma isRetrocompact_preimage_val_of_basis
   obtain ⟨ι, K, rfl, hKbasis⟩ := hbasis.open_eq_iUnion hW'o
   rw [Set.preimage_iUnion] at hWc ⊢
   obtain ⟨s, hs⟩ := hWc.elim_finite_subcover _
-    (fun i => ((hKbasis i).1).preimage continuous_subtype_val) Set.Subset.rfl
+    (fun i => ((hKbasis i).1).preimage continuous_subtypeVal) Set.Subset.rfl
   have hWeq : (⋃ i, Subtype.val ⁻¹' K i : Set T) = ⋃ i ∈ s, Subtype.val ⁻¹' K i :=
     subset_antisymm hs (Set.iUnion₂_subset fun i _ => Set.subset_iUnion (Subtype.val ⁻¹' K ·) i)
   rw [hWeq, Set.inter_iUnion₂]
@@ -89,6 +89,6 @@ theorem isConstructible_subtype_preimage_of_isRetrocompact
     (hbasis : TopologicalSpace.IsTopologicalBasis {U : Set X | IsOpen U ∧ IsCompact U})
     (hE : Topology.IsConstructible E) :
     Topology.IsConstructible (X := T) (Subtype.val ⁻¹' E) :=
-  Topology.IsConstructible.preimage continuous_subtype_val
+  Topology.IsConstructible.preimage continuous_subtypeVal
     (isRetrocompact_preimage_val_of_basis T hT hbasis) hE
 

@@ -140,9 +140,9 @@ This is the form in which a cartesian square from
 `AlgebraicGeometry.Space.exists_affine_etale_cover_hasResolutionProperty_of_isRelativelyAmple`
 produces — enters the chart machinery of Stacks 03G3. -/
 def chartDiagramOfIsPullback (f : X ⟶ Y) {U V : BigFppfOver B S hS} (q : U ⟶ V)
-    (p : yoneda.obj U ⟶ X.1) (gV : yoneda.obj V ⟶ Y.1) (hgV : IsEtale B S hS gV)
+    (p : yoneda.obj U ⟶ X.obj) (gV : yoneda.obj V ⟶ Y.obj) (hgV : IsEtale B S hS gV)
     (hsq : IsPullback p (yoneda.map q) f.hom gV) :
-    ChartDiagram B S hS X.1 Y.1 f.hom where
+    ChartDiagram B S hS X.obj Y.obj f.hom where
   U := ⟨CostructuredArrow.mk p,
     presheaf_etale_of_isEtale B S hS (isEtale_of_isPullback_yoneda B S hS hsq.flip hgV)⟩
   V := ⟨CostructuredArrow.mk gV, presheaf_etale_of_isEtale B S hS hgV⟩
@@ -155,8 +155,8 @@ over the scheme a cartesian square presents as the fibre product.**  This is
 `AlgebraicGeometry.Space.chartDiagramOfIsPullback`; the cartesian square of the chart diagram is
 the given one. -/
 theorem bijective_modulePushforwardCounitApp_chartDiagramOfIsPullback (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) {U V : BigFppfOver B S hS} (q : U ⟶ V)
-    (p : yoneda.obj U ⟶ X.1) (gV : yoneda.obj V ⟶ Y.1) (hgV : IsEtale B S hS gV)
+    (F : Modules.{u, u} B S hS X.obj X.property) {U V : BigFppfOver B S hS} (q : U ⟶ V)
+    (p : yoneda.obj U ⟶ X.obj) (gV : yoneda.obj V ⟶ Y.obj) (hgV : IsEtale B S hS gV)
     (hsq : IsPullback p (yoneda.map q) f.hom gV) :
     Function.Bijective (modulePushforwardCounitApp B S hS f F
       (chartDiagramOfIsPullback B S hS f q p gV hgV hsq)) :=
@@ -181,8 +181,8 @@ Stacks 03G1 is fully faithful, so the composite comes from a unique isomorphism 
 charts.  The clause pins that isomorphism down: nothing else is compatible with the two
 morphisms to `V ×_Y X`. -/
 theorem exists_iso_smallBaseChange_obj_of_isPullback (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) f.hom d.V.1.hom) :
+    (hf : yoneda.relativelyRepresentable f.hom) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) f.hom d.V.obj.hom) :
     ∃ i : d.U ≅ (smallBaseChange B S hS f hf).obj d.V,
       (comparisonFunctor B S hS X).map i.hom ≫
         (smallBaseChangeComparisonIso B S hS f hf d.V).hom = chartLift B S hS f d := by
@@ -204,8 +204,8 @@ the unit section of `ε`.
 This is `AlgebraicGeometry.Space.modulePullbackHomFMap_app`, whose left-hand side is this chart
 component by definition of `AlgebraicGeometry.Space.modulePullbackHomFMap`. -/
 theorem modulePushforwardCounitApp_homEquiv_app (f : X ⟶ Y)
-    (E : Modules.{u, u} B S hS Y.1 Y.2) (F : Modules.{u, u} B S hS X.1 X.2)
-    (ψ : (modulePullback B S hS f).obj E ⟶ F) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (E : Modules.{u, u} B S hS Y.obj Y.property) (F : Modules.{u, u} B S hS X.obj X.property)
+    (ψ : (modulePullback B S hS f).obj E ⟶ F) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (ε : E.val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS f F d
         (((modulePullbackAdjunction B S hS f).homEquiv E F ψ).val.app (op d.V) ε) =
@@ -217,8 +217,8 @@ component of the direct image applied to the value at `ε` of the transpose of `
 `f^* ⊣ f_*`.  This is the definition of `AlgebraicGeometry.Space.modulePullbackHomFMap`, stated
 so that the adjunction equation characterising `ψ` can be rewritten with. -/
 theorem modulePullbackHomFMap_app_eq_counitApp (f : X ⟶ Y)
-    (E : Modules.{u, u} B S hS Y.1 Y.2) (F : Modules.{u, u} B S hS X.1 X.2)
-    (ψ : (modulePullback B S hS f).obj E ⟶ F) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (E : Modules.{u, u} B S hS Y.obj Y.property) (F : Modules.{u, u} B S hS X.obj X.property)
+    (ψ : (modulePullback B S hS f).obj E ⟶ F) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (ε : E.val.obj (op d.V)) :
     (modulePullbackHomFMap B S hS f E F ψ).app d ε =
       modulePushforwardCounitApp B S hS f F d
@@ -227,7 +227,8 @@ theorem modulePullbackHomFMap_app_eq_counitApp (f : X ⟶ Y)
 
 section Image
 
-variable (f : X ⟶ Y) {E : Modules.{u, u} B S hS Y.1 Y.2} {F : Modules.{u, u} B S hS X.1 X.2}
+variable (f : X ⟶
+    Y) {E : Modules.{u, u} B S hS Y.obj Y.property} {F : Modules.{u, u} B S hS X.obj X.property}
   (G : ((modulePushforward B S hS f).obj F).Submodule) (φ : E ⟶ G.toSheafOfModules)
   (ψ : (modulePullback B S hS f).obj E ⟶ F)
 
@@ -238,7 +239,7 @@ Surjectivity of `φ` on the sections over an affine chart is Descent, Propositio
 form `AlgebraicGeometry.Space.surjective_val_app_of_epi_of_isQuasicoherentOnSite`; see the
 implementation notes on the quasi-coherence hypotheses. -/
 theorem exists_comp_ι_val_app_eq_of_mem (hφ : Epi φ) (hE : E.IsQuasicoherentOnSite)
-    (hG : G.toSheafOfModules.IsQuasicoherentOnSite) (V : SmallEtale B S hS Y.1)
+    (hG : G.toSheafOfModules.IsQuasicoherentOnSite) (V : SmallEtale B S hS Y.obj)
     (hV : IsAffine (chartScheme V))
     (σ : ((modulePushforward B S hS f).obj F).val.obj (op V)) (hσ : σ ∈ G.obj (op V)) :
     ∃ ε : E.val.obj (op V), (φ ≫ G.ι).val.app (op V) ε = σ := by
@@ -260,7 +261,7 @@ of `ℰ` it is applied to comes from surjectivity of `φ` on the sections over t
 theorem exists_modulePullbackUnitSection_eq_of_homEquiv_eq (hφ : Epi φ)
     (hE : E.IsQuasicoherentOnSite) (hG : G.toSheafOfModules.IsQuasicoherentOnSite)
     (hψ : (modulePullbackAdjunction B S hS f).homEquiv E F ψ = φ ≫ G.ι)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (hV : IsAffine (chartScheme d.V))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (hV : IsAffine (chartScheme d.V))
     (σ : ((modulePushforward B S hS f).obj F).val.obj (op d.V)) (hσ : σ ∈ G.obj (op d.V)) :
     ∃ ε : E.val.obj (op d.V),
       ψ.val.app (op d.U) (modulePullbackUnitSection B S hS f E d ε) =
@@ -277,7 +278,7 @@ own restriction along the identity of the chart. -/
 theorem mem_moduleFMapSpanningSet_modulePushforwardCounitApp (hφ : Epi φ)
     (hE : E.IsQuasicoherentOnSite) (hG : G.toSheafOfModules.IsQuasicoherentOnSite)
     (hψ : (modulePullbackAdjunction B S hS f).homEquiv E F ψ = φ ≫ G.ι)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (hV : IsAffine (chartScheme d.V))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (hV : IsAffine (chartScheme d.V))
     (σ : ((modulePushforward B S hS f).obj F).val.obj (op d.V)) (hσ : σ ∈ G.obj (op d.V)) :
     modulePushforwardCounitApp B S hS f F d σ ∈
       moduleFMapSpanningSet B S hS f E F (modulePullbackHomFMap B S hS f E F ψ) (op d.U) := by
@@ -300,8 +301,8 @@ image of `ψ` by `AlgebraicGeometry.Space.exists_modulePullbackUnitSection_eq_of
 theorem exists_modulePullbackUnitSection_eq_of_isPullback (hφ : Epi φ)
     (hE : E.IsQuasicoherentOnSite) (hG : G.toSheafOfModules.IsQuasicoherentOnSite)
     (hψ : (modulePullbackAdjunction B S hS f).homEquiv E F ψ = φ ≫ G.ι)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hsq : IsPullback d.U.1.hom (yoneda.map d.g) f.hom d.V.1.hom)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hsq : IsPullback d.U.obj.hom (yoneda.map d.g) f.hom d.V.obj.hom)
     (hV : IsAffine (chartScheme d.V)) (τ : F.val.obj (op d.U))
     (hτ : ∀ σ : ((modulePushforward B S hS f).obj F).val.obj (op d.V),
       modulePushforwardCounitApp B S hS f F d σ = τ → σ ∈ G.obj (op d.V)) :

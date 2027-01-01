@@ -90,7 +90,8 @@ its inverse is `Function.surjInv` of a surjectivity proof that amalgamates chart
 through the bare existential `Fd.exists_amalgamation_opens`, and no declaration names the
 resulting `ℒ` or `ψ`.
 
-**The triangle is not carried everywhere, though.** Over an *affine* base the representation of `F_d` is honest computable data —
+**The triangle is not carried everywhere, though.** Over an *affine* base the representation of
+`F_d` is honest computable data —
 `...RelativeProjQcohSheaf.Fd.representableByDegreeOpen`, whose bijections
 `...RelativeProjQcohSheaf.Quadruple.fdEquiv` have `...AffineTripleSections.fdOfHom` for their
 inverse — and there the whole `θ`-assertion is proved with nothing carried, as
@@ -126,15 +127,13 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.TwistMapsInvertible
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra.{u} S}
   {algebra : RelativeProjTwists.SchemeGradedAlgebra (relativeProj A).scheme}
 
 /-- Every point of the relative homogeneous spectrum lies over some affine open of the base. -/
 private theorem exists_mem_toBase_preimage_affineOpens (x : (relativeProj A).scheme) :
-    ∃ U : S.affineOpens, x ∈ (relativeProj A).toBase ⁻¹ᵁ (U.1 : S.Opens) :=
+    ∃ U : S.affineOpens, x ∈ (relativeProj A).toBase ⁻¹ᵁ (U.val : S.Opens) :=
   TopologicalSpace.Opens.mem_iSup.mp
     ((RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)).ge
       (TopologicalSpace.Opens.mem_top x))
@@ -154,19 +153,19 @@ theorem isInvertibleModule_piece_eq_zero (D : RelativeProjTwists.ChartData A alg
   subst hk
   refine isInvertibleModule_of_forall_exists_isoUnit_openImmersion (algebra.piece 0) fun x => ?_
   obtain ⟨U, hxU⟩ := exists_mem_toBase_preimage_affineOpens (A := A) x
-  have := D.chart_isOpenImmersion U.1 U.2
-  have hrange : x ∈ ((relativeProj A).chart U.1 U.2).opensRange := by
-    rw [← Scheme.Hom.image_top_eq_opensRange, D.chart_range U.1 U.2]
+  have := D.chart_isOpenImmersion U.val U.property
+  have hrange : x ∈ ((relativeProj A).chart U.val U.property).opensRange := by
+    rw [← Scheme.Hom.image_top_eq_opensRange, D.chart_range U.val U.property]
     exact hxU
   obtain ⟨y, hy⟩ := hrange
-  obtain ⟨V, hyV, ⟨eV⟩⟩ := exists_mem_restrict_isoUnit_twistingSheaf (A.grading U.1)
+  obtain ⟨V, hyV, ⟨eV⟩⟩ := exists_mem_restrict_isoUnit_twistingSheaf (A.grading U.val)
     (d := 0) (n := 0) (c := 0) (by simp) (x := y)
     (by rw [Stacks.AlgebraicGeometry.ProjShared.ratioLocus_zero]; trivial)
-  refine ⟨V.toScheme, V.ι ≫ (relativeProj A).chart U.1 U.2, inferInstance,
+  refine ⟨V.toScheme, V.ι ≫ (relativeProj A).chart U.val U.property, inferInstance,
     ⟨⟨y, hyV⟩, hy⟩, ⟨?_⟩⟩
-  exact (Scheme.Modules.restrictFunctorComp V.ι ((relativeProj A).chart U.1 U.2)).app
+  exact (Scheme.Modules.restrictFunctorComp V.ι ((relativeProj A).chart U.val U.property)).app
       (algebra.piece 0) ≪≫
-    (Scheme.Modules.restrictFunctor V.ι).mapIso (D.chartIso U.1 U.2 0) ≪≫ eV
+    (Scheme.Modules.restrictFunctor V.ι).mapIso (D.chartIso U.val U.property 0) ≪≫ eV
 
 /-- Transport `IsIso` of a functor image along an equality of morphisms. -/
 private theorem isIso_map_of_eq {C₁ C₂ : Type*} [Category C₁] [Category C₂] (F : C₁ ⥤ C₂)
@@ -263,29 +262,30 @@ theorem isIso_pullback_mulSheaf_of_mem_degreeOpen (D : RelativeProjTwists.ChartD
   subst hi
   subst hj
   have hcov : IsOpenCover
-      (fun U : S.affineOpens => g ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ (U.1 : S.Opens))) := by
+      (fun U : S.affineOpens => g ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ (U.val : S.Opens))) := by
     refine TopologicalSpace.IsOpenCover.mk ?_
     refine top_le_iff.mp fun t _ => ?_
     obtain ⟨U, hU⟩ := exists_mem_toBase_preimage_affineOpens (A := A) (g.base t)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨U, hU⟩
   refine AffineBaseChange.isIso_of_isIso_restrict _ _ hcov ?_
   intro U
-  have := D.chart_isOpenImmersion U.1 U.2
-  set W := g ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ (U.1 : S.Opens))
-  set c := (AlgebraicGeometry.Proj.degreeOpen (A.grading U.1) d).ι ≫ (relativeProj A).chart U.1 U.2
+  have := D.chart_isOpenImmersion U.val U.property
+  set W := g ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ (U.val : S.Opens))
+  set c := (AlgebraicGeometry.Proj.degreeOpen (A.grading U.val) d).ι ≫ (relativeProj
+      A).chart U.val U.property
   have hrange : Set.range (W.ι ≫ g).base ⊆ Set.range c.base := by
     rintro z ⟨x, rfl⟩
     have hz : (W.ι ≫ g).base x ∈
-        (relativeProj A).toBase ⁻¹ᵁ (U.1 : S.Opens) ⊓ (relativeProj A).degreeOpen d :=
-      ⟨x.2, hg _⟩
-    rwa [← (relativeProj A).opensRange_ι_comp_chart U.1 U.2 d] at hz
+        (relativeProj A).toBase ⁻¹ᵁ (U.val : S.Opens) ⊓ (relativeProj A).degreeOpen d :=
+      ⟨x.property, hg _⟩
+    rwa [← (relativeProj A).opensRange_ι_comp_chart U.val U.property d] at hz
   refine (NatIso.isIso_map_iff (Scheme.Modules.restrictFunctorIsoPullback W.ι) _).mpr ?_
   have hfac := AlgebraicGeometry.IsOpenImmersion.lift_fac c (W.ι ≫ g) hrange
   refine (NatIso.isIso_map_iff
     (Scheme.Modules.pullbackComp W.ι g ≪≫ eqToIso (congrArg Scheme.Modules.pullback hfac.symm) ≪≫
       (Scheme.Modules.pullbackComp _ c).symm)
     (SheafOfModules.GradedAlgebra.mulSheaf algebra ((d : ℤ) * n) ((d : ℤ) * m))).mpr ?_
-  have := isIso_pullback_chart_degreeOpen_mulSheaf D hD U.1 U.2 d n m
+  have := isIso_pullback_chart_degreeOpen_mulSheaf D hD U.val U.property d n m
   exact Functor.map_isIso (Scheme.Modules.pullback _) _
 
 end Stacks.AlgebraicGeometry.TwistMapsInvertible
@@ -328,7 +328,7 @@ theorem isInvertible_twistVeronese_piece_zero (e : ℤ) :
     Stacks.SheafOfModules.IsInvertible (relativeProj A).scheme.toRingedSpace.presheaf
       (isSheafStruct (relativeProj A).scheme) ((twistVeronese D e).piece 0) :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-    (relativeProj A).scheme.presheaf (relativeProj A).scheme.ringCatSheaf.2
+    (relativeProj A).scheme.presheaf (relativeProj A).scheme.ringCatSheaf.property
     (D.algebra.piece (0 * e))).mpr
     (isInvertibleModule_piece_eq_zero D.chartData (zero_mul e))
 

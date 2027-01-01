@@ -115,7 +115,7 @@ theorem generate_singleton_mem_baseOverTopology_fppf {U : BigFppfOver B S hS} {W
   have := hsurj
   refine GrothendieckTopology.superset_covering _ ?_
     (mem_topology_of_family B S hS (I := PUnit.{u + 2}) (fun _ => W) (fun _ => m)
-      (fun _ => inferInstance) (fun _ => inferInstance) (fun x => ⟨PUnit.unit, hsurj.1 x⟩))
+      (fun _ => inferInstance) (fun _ => inferInstance) (fun x => ⟨PUnit.unit, hsurj.surj x⟩))
   rintro V u ⟨V', b, -, ⟨i⟩, rfl⟩
   exact ⟨(Over.mk (m ≫ U.hom) : BigFppfOver B S hS), b, _, Presieve.singleton_self _, rfl⟩
 

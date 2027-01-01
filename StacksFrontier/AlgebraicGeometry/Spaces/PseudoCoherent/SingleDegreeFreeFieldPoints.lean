@@ -42,6 +42,14 @@ Let `Y` be a quasi-compact algebraic space and `E ∈ D(𝒪_Y)` pseudo-coherent
 * [Stacks Project, Tag 0BCD](https://stacks.math.columbia.edu/tag/0BCD)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -49,9 +57,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 open scoped Stacks.StandardDerivedModel
 
@@ -65,7 +70,7 @@ theorem isZero_homology_extendScalars_residueField_of_forall_fieldValuedPoint {A
     [CommRing A] (hA : B.Contains (Spec (CommRingCat.of A))) (g : B.obj hA ⟶ B.obj hS)
     (φ : (schemeSpace (specFppfOver B S hS hA g) :
       AlgebraicSpaces B S hS) ⟶ Y) (hφ : IsEtale B S hS φ.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (P : CochainComplex (ModuleCat.{u} A) ℤ)
     (hP : StacksDraft.PseudoCoherence.IsBoundedAboveFiniteFree P)
     (eP : letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
@@ -78,7 +83,7 @@ theorem isZero_homology_extendScalars_residueField_of_forall_fieldValuedPoint {A
               (specFppfOver B S hS hA g))).hom).mapDerivedCategory.obj
             (DerivedCategory.Q.obj P)))
     (i : ℤ)
-    (h : ∀ p : FieldValuedPoint B S hS Y.1,
+    (h : ∀ p : FieldValuedPoint B S hS Y.obj,
       IsZero ((DerivedCategory.homologyFunctor _ i).obj
         ((smallEtaleDerivedModulePullback B S hS p.toSpace).obj E)))
     (p : PrimeSpectrum A) :
@@ -123,13 +128,13 @@ theorem isZero_homology_extendScalars_residueField_of_forall_fieldValuedPoint {A
 derived fibres `Ly^*E` at all field-valued points `y` have no cohomology outside `[a, b]` is
 perfect. -/
 theorem isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology
-    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hE : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent E) (a b : ℤ)
-    (h : ∀ (p : FieldValuedPoint B S hS Y.1) (i : ℤ), i < a ∨ b < i →
+    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hE : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent E) (a b : ℤ)
+    (h : ∀ (p : FieldValuedPoint B S hS Y.obj) (i : ℤ), i < a ∨ b < i →
       IsZero ((DerivedCategory.homologyFunctor _ i).obj
         ((smallEtaleDerivedModulePullback B S hS p.toSpace).obj E))) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect E := by
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect E := by
   obtain ⟨A, _, hA, g, φ, hφ, hφs⟩ := exists_specFppfOver_surjective_etale_chart B S hS Y hqc
   let := etaleModulePullback_additive.{u, u} B S hS φ hφ
   let := preservesFiniteLimits_etaleModulePullback B S hS φ hφ
@@ -174,13 +179,13 @@ theorem isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology
 point is a finite locally free module of rank `r` placed in degree `n`**, on a quasi-compact
 algebraic space. -/
 theorem isFiniteLocallyFreeOfIntRankInDegree_of_forall_fieldValuedPoint
-    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hE : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent E) (n r : ℤ)
-    (h : ∀ p : FieldValuedPoint B S hS Y.1,
+    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hE : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent E) (n r : ℤ)
+    (h : ∀ p : FieldValuedPoint B S hS Y.obj,
       IsFreeOfRankInDegree ((smallEtaleDerivedModulePullback B S hS p.toSpace).obj E) n r) :
     IsFiniteLocallyFreeOfIntRankInDegree B S hS Y E n r := by
-  have hperf : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect E := by
+  have hperf : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect E := by
     refine isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology Y hqc E hE n n
       fun p i hi => ?_
     obtain ⟨m, -, ⟨e⟩⟩ := h p
@@ -189,7 +194,7 @@ theorem isFiniteLocallyFreeOfIntRankInDegree_of_forall_fieldValuedPoint
     · exact DerivedCategory.isZero_of_isGE _ n i hlt
     · exact DerivedCategory.isZero_of_isLE _ n i hlt
   refine (isFiniteLocallyFreeOfIntRankInDegree_iff B S hS Y E n r).2 fun y => ?_
-  obtain ⟨t, rfl⟩ := (geometricPoints_large_enough B S hS _ _ Y.2 Y.2).1 y
+  obtain ⟨t, rfl⟩ := (geometricPoints_large_enough B S hS _ _ Y.property Y.property).1 y
   obtain ⟨V, hV, hfree⟩ :=
     pointsMap_mem_singleDegreeFreePoints B S hS E hperf n r t t.val.toSpace (h t.val)
   have htaut := pointsMap_yonedaEquiv_symm_comp_tautological t (𝟙 _)

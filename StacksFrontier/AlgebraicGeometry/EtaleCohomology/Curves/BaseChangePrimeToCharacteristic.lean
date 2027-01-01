@@ -63,20 +63,26 @@ characteristic zero it is the torsion condition the situation already carries. -
 def TorsionSheafSituation.BaseChangePrimeToCharacteristic
     (S : TorsionSheafSituation.{u, v}) : Prop :=
   Stacks.Torsion.IsPrimeToCharacteristicTorsion S.X.smallEtaleTopology (ringExpChar S.k) S.F →
-    ∀ (k' : Type u) [Field k'] [Algebra S.k k'] [IsAlgClosed k']
-      [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-      [HasExt.{w} (Sheaf (scalarExtension S.k k' S.structureMorphism).smallEtaleTopology
-        AddCommGrpCat.{max (u + 1) v})] (q : ℕ),
+    ∀ (k' : Type u) [Field k'] [Algebra S.k k'] [IsAlgClosed k'],
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+        (scalarExtension S.k k' S.structureMorphism)
+      ∀ [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+        [HasExt.{w} (Sheaf (scalarExtension S.k k' S.structureMorphism).smallEtaleTopology
+          AddCommGrpCat.{max (u + 1) v})] (q : ℕ),
       Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w}
         (scalarExtensionFst S.k k' S.structureMorphism) S.F q)
 
 /-- Statement (6) follows from its conclusion alone. -/
 theorem TorsionSheafSituation.baseChangePrimeToCharacteristic_of_forall
     {S : TorsionSheafSituation.{u, v}}
-    (h : ∀ (k' : Type u) [Field k'] [Algebra S.k k'] [IsAlgClosed k']
-      [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-      [HasExt.{w} (Sheaf (scalarExtension S.k k' S.structureMorphism).smallEtaleTopology
-        AddCommGrpCat.{max (u + 1) v})] (q : ℕ),
+    (h : ∀ (k' : Type u) [Field k'] [Algebra S.k k'] [IsAlgClosed k'],
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+        (scalarExtension S.k k' S.structureMorphism)
+      ∀ [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+        [HasExt.{w} (Sheaf (scalarExtension S.k k' S.structureMorphism).smallEtaleTopology
+          AddCommGrpCat.{max (u + 1) v})] (q : ℕ),
       Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w}
         (scalarExtensionFst S.k k' S.structureMorphism) S.F q)) :
     S.BaseChangePrimeToCharacteristic.{u, v, w} :=
@@ -88,10 +94,13 @@ its unconditional conclusion. -/
 theorem TorsionSheafSituation.baseChangePrimeToCharacteristic_iff_of_ringExpChar_eq_one
     {S : TorsionSheafSituation.{u, v}} (hchar : ringExpChar S.k = 1) :
     S.BaseChangePrimeToCharacteristic.{u, v, w} ↔
-      ∀ (k' : Type u) [Field k'] [Algebra S.k k'] [IsAlgClosed k']
-        [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-        [HasExt.{w} (Sheaf (scalarExtension S.k k' S.structureMorphism).smallEtaleTopology
-          AddCommGrpCat.{max (u + 1) v})] (q : ℕ),
+      ∀ (k' : Type u) [Field k'] [Algebra S.k k'] [IsAlgClosed k'],
+        haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
+        haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+          (scalarExtension S.k k' S.structureMorphism)
+        ∀ [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+          [HasExt.{w} (Sheaf (scalarExtension S.k k' S.structureMorphism).smallEtaleTopology
+            AddCommGrpCat.{max (u + 1) v})] (q : ℕ),
         Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w}
           (scalarExtensionFst S.k k' S.structureMorphism) S.F q) :=
   ⟨fun h ↦ h (S.isPrimeToCharacteristicTorsion_of_ringExpChar_eq_one hchar),

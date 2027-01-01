@@ -68,7 +68,6 @@ namespace Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 universe u v w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -134,10 +133,10 @@ noncomputable def associatedModuleSheafStalkEvalCocone
     pt := AddCommGrpCat.of (degreeZeroModuleAt 𝒮 𝒨 x)
     ι := {
       app := fun U => AddCommGrpCat.ofHom {
-        toFun := fun a => ⟨a.1 ⟨x, U.unop.2⟩, by
-          have ha : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred a.1 := a.property
-          obtain ⟨V, hxV, iV, d, m, s, hm, hs, hn, hval⟩ := ha ⟨x, U.unop.2⟩
-          have heval : a.1 ⟨x, U.unop.2⟩ =
+        toFun := fun a => ⟨a.val ⟨x, U.unop.property⟩, by
+          have ha : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred a.val := a.property
+          obtain ⟨V, hxV, iV, d, m, s, hm, hs, hn, hval⟩ := ha ⟨x, U.unop.property⟩
+          have heval : a.val ⟨x, U.unop.property⟩ =
               LocalizedModule.mk m ⟨s, hn ⟨x, hxV⟩⟩ := by
             simpa using hval ⟨x, hxV⟩
           rw [heval]
@@ -168,7 +167,7 @@ theorem associatedModuleSheafStalkEval_germ
     ((associatedModuleSheafStalkEval 𝒮 𝒨 x
       (associatedModuleSheafGerm 𝒮 𝒨 x U hx s) : degreeZeroModuleAt 𝒮 𝒨 x) :
       ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) =
-      ((ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮 𝒨 U).toFun s).1 ⟨x, hx⟩ := by
+      ((ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮 𝒨 U).toFun s).val ⟨x, hx⟩ := by
   have h := congrArg (fun f => f s)
     (Limits.colimit.ι_desc (associatedModuleSheafStalkEvalCocone 𝒮 𝒨 x) (op ⟨U, hx⟩))
   change associatedModuleSheafStalkEval 𝒮 𝒨 x
@@ -208,7 +207,7 @@ theorem associatedModuleSheafStalk_exists_germ
     apply hleft.injective
     calc
       eHom (Limits.colimit.ι F i s) = c.ι.app i s := by
-        show (Limits.colimit.ι F i ≫ eHom) s = c.ι.app i s
+        change (Limits.colimit.ι F i ≫ eHom) s = c.ι.app i s
         rw [Limits.colimit.ι_desc]
       _ = eHom z := hs
   cases i with
@@ -236,23 +235,23 @@ theorem associatedModuleSheafGerm_eq_of_apply_eq (x : ProjectiveSpectrum.top �
     {U V : Opens (ProjectiveSpectrum.top 𝒮)} (hxU : x ∈ U) (hxV : x ∈ V)
     (s : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op U))
     (t : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op V))
-    (hpoint : s.1 ⟨x, hxU⟩ = t.1 ⟨x, hxV⟩) :
+    (hpoint : s.val ⟨x, hxU⟩ = t.val ⟨x, hxV⟩) :
     associatedModuleSheafGerm 𝒮 𝒨 x U hxU s = associatedModuleSheafGerm 𝒮 𝒨 x V hxV t := by
   let F := (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.presheaf
-  have Hs : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred s.1 := s.property
-  have Ht : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred t.1 := t.property
+  have Hs : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred s.val := s.property
+  have Ht : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred t.val := t.property
   obtain ⟨Us, hxs, is, ds, ms, ss, hms, hss, hns, hvs⟩ := Hs ⟨x, hxU⟩
   obtain ⟨Ut, hxt, it, dt, mt, st, hmt, hst, hnt, hvt⟩ := Ht ⟨x, hxV⟩
-  have hvsx : s.1 ⟨x, hxU⟩ = LocalizedModule.mk ms ⟨ss, hns ⟨x, hxs⟩⟩ := by
+  have hvsx : s.val ⟨x, hxU⟩ = LocalizedModule.mk ms ⟨ss, hns ⟨x, hxs⟩⟩ := by
     simpa using hvs ⟨x, hxs⟩
   have hvtpoint := hvt ⟨x, hxt⟩
-  have hp : t.1 (it ⟨x, hxt⟩) = t.1 ⟨x, hxV⟩ := rfl
+  have hp : t.val (it ⟨x, hxt⟩) = t.val ⟨x, hxV⟩ := rfl
   have hfrac := by
     simpa only [hvsx, ← hp, hvtpoint] using hpoint
   obtain ⟨q, hcross⟩ := LocalizedModule.mk_eq.mp hfrac
   let W := Us ⊓ Ut ⊓ ProjectiveSpectrum.basicOpen 𝒮 (q : S)
   have hxW : x ∈ W :=
-    ⟨⟨hxs, hxt⟩, (ProjectiveSpectrum.mem_basicOpen 𝒮 (q : S) x).2 q.2⟩
+    ⟨⟨hxs, hxt⟩, (ProjectiveSpectrum.mem_basicOpen 𝒮 (q : S) x).2 q.property⟩
   let iWs : W ⟶ Us := homOfLE (show W ≤ Us from inf_le_left.trans inf_le_left)
   let iWt : W ⟶ Ut := homOfLE (show W ≤ Ut from inf_le_left.trans inf_le_right)
   let iWU : W ⟶ U := iWs ≫ is
@@ -260,14 +259,14 @@ theorem associatedModuleSheafGerm_eq_of_apply_eq (x : ProjectiveSpectrum.top �
   have hrestr : F.map iWU.op s = F.map iWV.op t := by
     apply Subtype.ext
     funext y
-    show s.1 (iWU y) = t.1 (iWV y)
-    have hvsy : s.1 (iWU y) = LocalizedModule.mk ms ⟨ss, hns (iWs y)⟩ := by
+    change s.val (iWU y) = t.val (iWV y)
+    have hvsy : s.val (iWU y) = LocalizedModule.mk ms ⟨ss, hns (iWs y)⟩ := by
       simpa [iWU, iWs] using hvs (iWs y)
-    have hvty : t.1 (iWV y) = LocalizedModule.mk mt ⟨st, hnt (iWt y)⟩ := by
+    have hvty : t.val (iWV y) = LocalizedModule.mk mt ⟨st, hnt (iWt y)⟩ := by
       simpa [iWV, iWt] using hvt (iWt y)
     rw [hvsy, hvty]
     exact LocalizedModule.mk_eq.mpr
-      ⟨⟨(q : S), (ProjectiveSpectrum.mem_basicOpen 𝒮 (q : S) y.1).1 y.2.2⟩, hcross⟩
+      ⟨⟨(q : S), (ProjectiveSpectrum.mem_basicOpen 𝒮 (q : S) y.val).1 y.property.2⟩, hcross⟩
   calc
     associatedModuleSheafGerm 𝒮 𝒨 x U hxU s =
         associatedModuleSheafGerm 𝒮 𝒨 x W hxW (F.map iWU.op s) :=
@@ -333,21 +332,21 @@ theorem smul_mem_closure_homogeneousFractions (x : ProjectiveSpectrum.top 𝒮)
   | mem z hz =>
     obtain ⟨d, m, s, hm, hs, rfl⟩ := hz
     obtain ⟨c, rfl⟩ := HomogeneousLocalization.mk_surjective r
-    have hnum := smul_mem_graded_natCast c.num.2 hm
+    have hnum := smul_mem_graded_natCast c.num.property hm
     have hden : (c.den : S) * (s : S) ∈ 𝒮 (c.deg + d) :=
-      SetLike.mul_mem_graded c.den.2 hs
+      SetLike.mul_mem_graded c.den.property hs
     have hcden : (c.den : S) ∈ x.asHomogeneousIdeal.toIdeal.primeCompl := c.den_mem
     have hmul : HomogeneousLocalization.mk c • LocalizedModule.mk m s =
         LocalizedModule.mk ((c.num : S) • m)
           ⟨(c.den : S) * (s : S),
-            x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hcden s.2⟩ := by
-      show HomogeneousLocalization.val (HomogeneousLocalization.mk c) •
+            x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hcden s.property⟩ := by
+      change HomogeneousLocalization.val (HomogeneousLocalization.mk c) •
           LocalizedModule.mk m s = _
       rw [HomogeneousLocalization.val_mk]
       exact LocalizedModule.mk_smul_mk _ _ _ _
     exact AddSubgroup.subset_closure ⟨c.deg + d, (c.num : S) • m,
       ⟨(c.den : S) * (s : S),
-        x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hcden s.2⟩,
+        x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hcden s.property⟩,
       hnum, hden, hmul⟩
   | zero => simp
   | add z₁ z₂ hz₁ hz₂ ih₁ ih₂ =>
@@ -373,12 +372,13 @@ theorem exists_associatedModuleSheafStalkEval_eq_mk (x : ProjectiveSpectrum.top 
     simpa only [add_comm] using smul_mem_graded_natCast hf hm
   have hxg : x ∈ ProjectiveSpectrum.basicOpen 𝒮 g :=
     (ProjectiveSpectrum.mem_basicOpen 𝒮 g x).2
-      (x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem s.2 hfx)
+      (x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem s.property hfx)
   let aFun : ∀ y : ProjectiveSpectrum.basicOpen 𝒮 g,
-      ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 y.1 :=
-    fun y => LocalizedModule.mk (f • m) ⟨g, y.2⟩
+      ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 y.val :=
+    fun y => LocalizedModule.mk (f • m) ⟨g, y.property⟩
   have haFun : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred aFun := fun y =>
-    ⟨ProjectiveSpectrum.basicOpen 𝒮 g, y.2, 𝟙 _, d + e, f • m, g, hgm, hg, fun z => z.2,
+    ⟨ProjectiveSpectrum.basicOpen 𝒮 g, y.property, 𝟙 _, d + e, f • m, g, hgm, hg,
+        fun z => z.property,
       fun _ => rfl⟩
   let a : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj
       (.op (ProjectiveSpectrum.basicOpen 𝒮 g)) :=
@@ -386,7 +386,7 @@ theorem exists_associatedModuleSheafStalkEval_eq_mk (x : ProjectiveSpectrum.top 
   refine ⟨associatedModuleSheafGerm 𝒮 𝒨 x (ProjectiveSpectrum.basicOpen 𝒮 g) hxg a, ?_⟩
   rw [associatedModuleSheafStalkEval_germ 𝒮 𝒨 x
     (ProjectiveSpectrum.basicOpen 𝒮 g) hxg a]
-  show aFun ⟨x, hxg⟩ = _
+  change aFun ⟨x, hxg⟩ = _
   exact LocalizedModule.mk_eq.mpr ⟨1, by simp only [smul_smul, Submonoid.smul_def, g]⟩
 
 omit [Decomposition 𝒨] in
@@ -485,7 +485,7 @@ theorem associatedModuleSheafStalkEquiv_germ
     (((associatedModuleSheafStalkEquiv 𝒮 𝒨 x).toFun
       (associatedModuleSheafGerm 𝒮 𝒨 x U hx s) :
         degreeZeroModuleAt 𝒮 𝒨 x) : ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) =
-      ((ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮 𝒨 U).toFun s).1 ⟨x, hx⟩ :=
+      ((ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮 𝒨 U).toFun s).val ⟨x, hx⟩ :=
   associatedModuleSheafStalkEval_germ 𝒮 𝒨 x U hx s
 
 omit [Decomposition 𝒨] in
@@ -508,7 +508,7 @@ theorem associatedModuleSheafStalkEquiv_germ_smul
       (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
       (Localization x.asHomogeneousIdeal.toIdeal.primeCompl))
   apply Subtype.ext
-  show (((associatedModuleSheafStalkEquiv 𝒮 𝒨 x).toFun
+  change (((associatedModuleSheafStalkEquiv 𝒮 𝒨 x).toFun
       (associatedModuleSheafGerm 𝒮 𝒨 x U hx (r • s)) :
         degreeZeroModuleAt 𝒮 𝒨 x) : ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) =
     ((Proj.stalkIso' 𝒮 x

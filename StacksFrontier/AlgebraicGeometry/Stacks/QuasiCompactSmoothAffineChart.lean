@@ -54,19 +54,19 @@ theorem exists_affine_smooth_refinement_of_isOpenMap_surjective
   classical
   let T := BigFppfOver.toScheme B S hS
   let X := T.obj U
-  have hv (i : X.affineOpens) : B.Contains i.1.toScheme :=
-    Scheme.size_lt_of_isOpenImmersion i.1.ι U.left.property
-  have hcover : (Set.univ : Set Z) ⊆ ⋃ i : X.affineOpens, m '' (i.1 : Set X) := by
+  have hv (i : X.affineOpens) : B.Contains i.val.toScheme :=
+    Scheme.size_lt_of_isOpenImmersion i.val.ι U.left.property
+  have hcover : (Set.univ : Set Z) ⊆ ⋃ i : X.affineOpens, m '' (i.val : Set X) := by
     intro z _
     obtain ⟨x, rfl⟩ := hmSurj z
     obtain ⟨-, ⟨V₀, hV₀, rfl⟩, hxV₀, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.mpr ⟨⟨V₀, hV₀⟩, x, hxV₀, rfl⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun i : X.affineOpens => m '' (i.1 : Set X)) (fun i => hmOpen _ i.1.isOpen) hcover
+    (fun i : X.affineOpens => m '' (i.val : Set X)) (fun i => hmOpen _ i.val.isOpen) hcover
   let _ : Finite { i : X.affineOpens // i ∈ s } := s.finite_toSet
-  let Y (i : s) : Scheme.{u} := i.val.1.toScheme
-  let d : (∐ Y) ⟶ X := Limits.Sigma.desc (fun i : s => i.val.1.ι)
+  let Y (i : s) : Scheme.{u} := i.val.val.toScheme
+  let d : (∐ Y) ⟶ X := Limits.Sigma.desc (fun i : s => i.val.val.ι)
   have hY : B.Contains (∐ Y) := Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff
     B.aleph0_lt_cutoff_cof Cardinal.mk_le_aleph0 Y (fun i => hv i.val)
   let A : BigFppfOver B S hS :=
@@ -74,14 +74,14 @@ theorem exists_affine_smooth_refinement_of_isOpenMap_surjective
   let k : A ⟶ U := Over.homMk ⟨d⟩ (by rfl)
   refine ⟨A, k, ?_, ?_, ?_⟩
   · change IsAffine (∐ Y)
-    let instAff (i : s) : IsAffine (Y i) := i.val.2
+    let instAff (i : s) : IsAffine (Y i) := i.val.property
     infer_instance
   · change Smooth d
     let : IsZariskiLocalAtSource @Smooth := HasRingHomProperty.instIsZariskiLocalAtSource
     exact IsZariskiLocalAtSource.sigmaDesc (fun i => inferInstance)
   · intro z
     obtain ⟨i, hi, x, hx, hmx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ z))
-    have hdesc : Limits.Sigma.ι Y (⟨i, hi⟩ : s) ≫ d = i.1.ι := Limits.Sigma.ι_desc _ _
+    have hdesc : Limits.Sigma.ι Y (⟨i, hi⟩ : s) ≫ d = i.val.ι := Limits.Sigma.ι_comp_desc _ _
     refine ⟨(Limits.Sigma.ι Y (⟨i, hi⟩ : s)).base ⟨x, hx⟩, ?_⟩
     have hbase : d.base ((Limits.Sigma.ι Y (⟨i, hi⟩ : s)).base ⟨x, hx⟩) = x :=
       congrArg (fun φ : Y (⟨i, hi⟩ : s) ⟶ X => φ.base ⟨x, hx⟩) hdesc

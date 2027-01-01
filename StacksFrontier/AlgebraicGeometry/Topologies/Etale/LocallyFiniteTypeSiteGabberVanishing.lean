@@ -71,8 +71,6 @@ open Stacks.Cohomology.CohomologicalDescent
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.Scheme.LocallyFiniteTypeEtale
 
 attribute [local instance high]
@@ -129,7 +127,7 @@ theorem localSerre_of_gabberVanishing (Λ : Type u) [CommRing Λ] [Finite Λ]
         (∀ V hV, ∃ d : ℕ, b.degreeBound V hV = d ∧
           ((liftedEquiv S).inverse.obj V).obj.hom.etaleCohomologyBound = d) ∧
         ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V),
-          (b.coverings V hV).cov 𝒰 ↔ IsQuasiCompactEtaleCovering 𝒰 :=
+          𝒰 ∈ (b.coverings V hV).cov ↔ IsQuasiCompactEtaleCovering 𝒰 :=
   have : IsLocallyNoetherian S := hS.isLocallyNoetherian_and_nonempty_and_ne_top.1
   localSerre_of_etaleVanishingAboveBound Λ hS (etaleVanishingAboveBound_of_gabberVanishing h)
 
@@ -175,7 +173,7 @@ theorem localSerre_of_ringKrullDim_eq_zero (A : Type u) [CommRing A] [HenselianL
           (∀ V hV, ∃ d : ℕ, b.degreeBound V hV = d ∧
             ((liftedEquiv S).inverse.obj V).obj.hom.etaleCohomologyBound = d) ∧
           ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V),
-            (b.coverings V hV).cov 𝒰 ↔ IsQuasiCompactEtaleCovering 𝒰 := by
+            𝒰 ∈ (b.coverings V hV).cov ↔ IsQuasiCompactEtaleCovering 𝒰 := by
   intro Λ _ _ _
   have hS : IsUnboundedDescentEtaleBase S := by
     rcases hk with hk | hk

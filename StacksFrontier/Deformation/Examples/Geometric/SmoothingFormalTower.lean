@@ -316,7 +316,7 @@ theorem exists_formalSmoothingTower (k : Type u) [Field k] {X : Scheme.{u}}
           Spec.map (CommRingCat.ofHom (algebraMap k (PowerSeries k ⧸ discIdeal k ^ (0 + 1)))) =
         f) ∧
       ∃ n, ∀ U : (Xn n).affineOpens,
-        (q n).appLE ⊤ U.1 (SmoothingCriterion.le_preimage_top (q n) U.1)
+        (q n).appLE ⊤ U.val (SmoothingCriterion.le_preimage_top (q n) U.val)
             ((Scheme.ΓSpecIso (.of (PowerSeries k ⧸ discIdeal k ^ (n + 1)))).inv
               (Ideal.Quotient.mk (discIdeal k ^ (n + 1)) (PowerSeries.X ^ n))) ∈
           (fittingIdeal (Scheme.Hom.relativeDifferentials (q n)) (1 : ℤ)).ideal U := by
@@ -332,7 +332,7 @@ theorem exists_formalSmoothingTower (k : Type u) [Field k] {X : Scheme.{u}}
   let p : ι → X'.left := Subtype.val
   have hinj : Function.Injective p := Subtype.val_injective
   have hclosed : ∀ i, IsClosed ({p i} : Set X'.left) := fun i =>
-    isClosed_singleton_of_notMem_smoothLocus k f hfin i.2
+    isClosed_singleton_of_notMem_smoothLocus k f hfin i.property
   have hsm : ∀ x : X'.left, x ∉ Set.range p → x ∈ X'.hom.smoothLocus := fun x hx =>
     of_not_not fun h => hx ⟨⟨x, h⟩, rfl⟩
   -- The local smoothings at the singular points (Stacks 0E7X).

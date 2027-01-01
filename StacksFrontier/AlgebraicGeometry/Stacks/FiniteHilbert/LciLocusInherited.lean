@@ -173,8 +173,8 @@ theorem locallyClosedUpToIso_lciLocus (hopen : HasOpenLciLocus B S hS 𝒳 𝒴 
     isClosedUnderIsomorphisms_lciLocus
   intro U κ Uᵢ fᵢ hcov x hx
   simp only [ObjectProperty.isoClosure_eq_self] at hx ⊢
-  exact lciLocus_of_cover_aux hopen Uᵢ fᵢ hcov x.1 x.2 _
-    (fun i => Functor.IsPreFibered.pullbackMap x.2 (fᵢ i)) (fun i => inferInstance) hx
+  exact lciLocus_of_cover_aux hopen Uᵢ fᵢ hcov x.val x.property _
+    (fun i => Functor.IsPreFibered.pullbackMap x.property (fᵢ i)) (fun i => inferInstance) hx
 
 /-- **Condition (3) of Stacks 04TU for the local complete intersection locus, relative to a
 covering family.** If an object `x₀` of `ℋ_d(𝒳/𝒴)` over `U` receives morphisms over the members

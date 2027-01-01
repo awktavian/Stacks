@@ -61,7 +61,7 @@ short complexes by `ShortComplex.mapNatIso`.  Additivity of `Tot(F ⊗ -)` is th
 
 **Universes.**  The object, morphism and module universes of the site are independent, the one
 surviving relation being that the module universe equals the ring universe.  In particular the
-three implications apply to a `AlgebraicGeometry.RingedTopos.{u, u + 1, u}` — the shape of
+three implications apply to a `AlgebraicGeometry.RingedSite.{u + 1, u, u}` — the shape of
 `AlgebraicGeometry.Space.smallEtaleRingedTopos`, whose site is a `Type (u + 1)` while its
 structure sheaf has sections in `Type u`.
 

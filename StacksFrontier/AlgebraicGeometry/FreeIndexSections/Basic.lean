@@ -137,7 +137,7 @@ theorem sectionsSubring_eq_top [∀ i, IsAffine (D.obj i)] (hc : IsLimit c) :
   simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
     CommRingCat.hom_id, RingHom.id_apply] at hx
   rw [← hx]
-  exact (β.hom x).2
+  exact (β.hom x).property
 
 /-- For a limit cone `c` of affine schemes indexed by the opposite of a nonempty directed preorder
 in an arbitrary universe, every global section of `c.pt` is the image of a global section of some

@@ -234,8 +234,10 @@ the comparison map `Stacks.Cohomology.BaseChange.abelianBaseChange` all leave th
 by [Stacks, Tag 072W] the hypothesis *is* the vanishing `R^p f_{Zar,*}(π_X^{-1} J) = 0`, with no
 comparison map to construct and no naturality in `W` to check. -/
 theorem isIso_properDerivedImageComparison_of_isZero_sheafifyCohomologyPresheaf
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (hsh : ∀ J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v},
       Injective J → ∀ p : ℕ, 0 < p →
         IsZero ((presheafToSheaf (S.zariskiTopology.over Y)
@@ -268,8 +270,10 @@ sheafification hypothesis traded for the per-section criterion
 hypothesis speaks of one object `W` and one class `ξ` at a time, so no step of it has to be
 natural in `W`. -/
 theorem isIso_properDerivedImageComparison_of_locallyZero_cohomologyPresheaf
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (hloc : ∀ J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v},
       Injective J → ∀ p : ℕ, 0 < p → ∀ (W : Over Y)
         (ξ : ToType ((((Over.pullback f).op ⋙

@@ -170,22 +170,22 @@ theorem heightOnePrime_isLocalizationMap_henselian_eq
 
 /-- The map `Q(A_𝔮) → Q(𝒪_{X, x̄})` of the hub comparison is the map induced by Stacks 05VP. -/
 theorem heightOnePrime_isLocalizationMap_heightOne_eq
-    (x : FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)) :
-    letI : Algebra (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+    (x : FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)) :
+    letI : Algebra (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
         (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
           (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)) :=
       (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮).toAlgebra
-    haveI : Module.Flat (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+    haveI : Module.Flat (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
         (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
           (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)) :=
       flat_heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮
     IsLocalization.map (FractionRing (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
           (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)))
-        (algebraMap (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+        (algebraMap (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
           (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
             (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)))
         (nonZeroDivisors_le_comap_of_flat
-          (A := Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+          (A := Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
           (A' := (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
             (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)))) x =
       heightOnePrimeToEtaleFractionRing B S hS hX V w 𝔮 x :=
@@ -201,7 +201,7 @@ theorem heightOnePrime_hub_instances :
       (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮))
     letI := (Z.henselianToEtaleLocalRing B S hS hX hdec
       (heightOnePrime_liesOver B S hS hX Z V w 𝔮 hq)).toAlgebra
-    letI : Algebra (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+    letI : Algebra (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
         (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
           (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)) :=
       (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮).toAlgebra
@@ -211,11 +211,11 @@ theorem heightOnePrime_hub_instances :
       IsLocalHom (algebraMap ↥(Z.genericHenselianLocalRing B S hS hX hdec)
         (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
           (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1))) ∧
-      Module.Flat (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+      Module.Flat (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
         (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
           (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)) ∧
       IsLocalHom (algebraMap
-        (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+        (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
         (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
           (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1))) :=
   ⟨Z.flat_henselianToEtaleLocalRing B S hS hX hdec (heightOnePrime_liesOver B S hS hX Z V w 𝔮 hq),
@@ -257,11 +257,11 @@ private theorem heightOnePrime_hub_comparison
       (Z.ringKrullDim_genericHenselianLocalRing_eq_one B S hS hX hdec hInt hN)
     Ring.ordTotalFracInt ↥(Z.genericHenselianLocalRing B S hS hX hdec)
         (f : Z.genericTotalFractionRing B S hS hX hdec) f.isUnit =
-      Ring.ordTotalFracInt (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+      Ring.ordTotalFracInt (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
         ((Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom a :
           (FractionRing (Localization.AtPrime
-            (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))ˣ) :
-          FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))
+            (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))ˣ) :
+          FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))
         (Units.isUnit _) ∧
     Units.map (ResidueField.map (Z.henselianToEtaleLocalRing B S hS hX hdec
           (heightOnePrime_liesOver B S hS hX Z V w 𝔮 hq))).toMonoidHom
@@ -271,28 +271,28 @@ private theorem heightOnePrime_hub_comparison
         Units.map (ResidueField.map (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮)).toMonoidHom
             (tameSymbolOfKrullDimOne
               (ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V w 𝔮))
-              (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))
+              (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))
               (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom a)
               (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom
                 b)) *
           (Units.map (residue _).toMonoidHom m ^
             Ring.ordTotalFracInt (Localization.AtPrime
-              (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+              (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
               ((Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom
                 a :
                 (FractionRing (Localization.AtPrime
-                  (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))ˣ) :
+                  (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))ˣ) :
                 FractionRing (Localization.AtPrime
-                  (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)) (Units.isUnit _))⁻¹ *
+                  (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)) (Units.isUnit _))⁻¹ *
           Units.map (residue _).toMonoidHom l ^
             Ring.ordTotalFracInt (Localization.AtPrime
-              (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+              (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
               ((Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom
                 b :
                 (FractionRing (Localization.AtPrime
-                  (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))ˣ) :
+                  (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))ˣ) :
                 FractionRing (Localization.AtPrime
-                  (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)) (Units.isUnit _) := by
+                  (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)) (Units.isUnit _) := by
   have hxbar := heightOnePrime_liesOver B S hS hX Z V w 𝔮 hq
   let := henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
   let := Z.isNoetherianRing_genericHenselianLocalRing B S hS hX hdec hInt hN
@@ -304,13 +304,13 @@ private theorem heightOnePrime_hub_comparison
       (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
         (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)) :=
     (Z.henselianToEtaleLocalRing B S hS hX hdec hxbar).toAlgebra
-  let : Algebra (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+  let : Algebra (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
       (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
         (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)) :=
     (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮).toAlgebra
   obtain ⟨i1, i2, i3, i4⟩ := heightOnePrime_hub_instances B S hS hX hdec Z V w 𝔮 hq
-  let : IsNoetherianRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal) :=
-    IsLocalization.isNoetherianRing (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal.primeCompl _
+  let : IsNoetherianRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal) :=
+    IsLocalization.isNoetherianRing (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal.primeCompl _
       inferInstance
   have hf' := (heightOnePrime_isLocalizationMap_henselian_eq B S hS hX hdec Z V w 𝔮 hq
     (f : Z.genericTotalFractionRing B S hS hX hdec)).trans
@@ -322,7 +322,7 @@ private theorem heightOnePrime_hub_comparison
     (hg.trans (congrArg (· * _)
       (heightOnePrime_isLocalizationMap_heightOne_eq B S hS hX V w 𝔮
         (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮) b)).symm))
-  rw [← MonoidHom.coe_coe (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)),
+  rw [← MonoidHom.coe_ofClass (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)),
     ← Units.coe_map] at hf' hg'
   have hmB : Ideal.map (algebraMap ↥(Z.genericHenselianLocalRing B S hS hX hdec)
       (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
@@ -332,10 +332,10 @@ private theorem heightOnePrime_hub_comparison
         (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)) :=
     Z.map_maximalIdeal_henselianToEtaleLocalRing B S hS hX hdec hxbar
   have hmC : Ideal.map (algebraMap
-      (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+      (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
       (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
         (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)))
-      (maximalIdeal (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)) =
+      (maximalIdeal (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)) =
       maximalIdeal (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
         (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1)) :=
     map_maximalIdeal_heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮
@@ -344,7 +344,7 @@ private theorem heightOnePrime_hub_comparison
     (ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V w 𝔮))
     (Z.ringKrullDim_etaleLocalRing_eq_one B S hS hX hdec hxbar)
     (Z.genericTotalFractionRing B S hS hX hdec)
-    (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))
+    (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))
     (FractionRing (etaleLocalRing B S hS X (chartGeometricPointAt B S hS hX V
       (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)) : Type (u + 1))) f g
     (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom a)
@@ -374,11 +374,11 @@ theorem heightOnePrime_ord_hub
       (ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V w 𝔮))
     Ring.ordTotalFracInt ↥(Z.genericHenselianLocalRing B S hS hX hdec)
         (f : Z.genericTotalFractionRing B S hS hX hdec) f.isUnit =
-      Ring.ordTotalFracInt (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+      Ring.ordTotalFracInt (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
         ((Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom a :
           (FractionRing (Localization.AtPrime
-            (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))ˣ) :
-          FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))
+            (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))ˣ) :
+          FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))
         (Units.isUnit _) :=
   (heightOnePrime_hub_comparison B S hS hX hdec hInt hN Z V w 𝔮 hq f f a a l l hf hf).1
 
@@ -422,28 +422,28 @@ theorem heightOnePrime_tameSymbol_hub
         Units.map (ResidueField.map (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮)).toMonoidHom
             (tameSymbolOfKrullDimOne
               (ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V w 𝔮))
-              (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))
+              (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))
               (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom a)
               (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom
                 b)) *
           (Units.map (residue _).toMonoidHom m ^
             Ring.ordTotalFracInt (Localization.AtPrime
-              (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+              (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
               ((Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom
                 a :
                 (FractionRing (Localization.AtPrime
-                  (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))ˣ) :
+                  (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))ˣ) :
                 FractionRing (Localization.AtPrime
-                  (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)) (Units.isUnit _))⁻¹ *
+                  (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)) (Units.isUnit _))⁻¹ *
           Units.map (residue _).toMonoidHom l ^
             Ring.ordTotalFracInt (Localization.AtPrime
-              (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)
+              (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)
               ((Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom
                 b :
                 (FractionRing (Localization.AtPrime
-                  (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))ˣ) :
+                  (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))ˣ) :
                 FractionRing (Localization.AtPrime
-                  (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)) (Units.isUnit _) :=
+                  (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)) (Units.isUnit _) :=
   (heightOnePrime_hub_comparison B S hS hX hdec hInt hN Z V w 𝔮 hq f g a b l m hf hg).2
 
 include hInt hN in
@@ -517,7 +517,7 @@ theorem heightOnePrime_keyFormula_identity
           (v₂ : ↥(Z.genericHenselianLocalRing B S hS hX hdec)) =
       Z.canonicalGenericRatio B S hS hX hdec N hN' hInt hN t)
     (x y z : (ResidueField
-      (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))ˣ)
+      (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))ˣ)
     (hx : haveI := isLocalRing_etaleLocalRing B S hS X hX (chartGeometricPointAt B S hS hX V
           (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮))
       haveI := isLocalHom_heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮
@@ -559,7 +559,7 @@ theorem heightOnePrime_keyFormula_identity
       -heightOneOrd hdim (heightOnePrimeOfIdeal B S hS V w 𝔮)
         (tameSymbolOfKrullDimOne
           (ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V w 𝔮))
-          (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))
+          (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))
           (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom a)
           (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom
             b)) := by
@@ -623,7 +623,7 @@ theorem heightOnePrime_tameSymbolOrd_eq_zero_of_generates
     heightOneOrd hdim (heightOnePrimeOfIdeal B S hS V w 𝔮)
       (tameSymbolOfKrullDimOne (ringKrullDim_localization_heightOnePrime
           (heightOnePrimeOfIdeal B S hS V w 𝔮))
-        (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))
+        (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))
         (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom a)
         (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom b)) =
       0 := by
@@ -645,9 +645,9 @@ theorem heightOnePrime_tameSymbolOrd_eq_zero_of_generates
       (_ : ∃ c : ↥(Z.genericHenselianLocalRing B S hS hX hdec), IsUnit c ∧
         Z.canonicalGenericRatio B S hS hX hdec M hM hInt hN u =
           algebraMap _ (Z.genericTotalFractionRing B S hS hX hdec) c),
-      ∃ c : (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)ˣ,
+      ∃ c : (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)ˣ,
         heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮) x = algebraMap _ _
-          (c : Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal) := by
+          (c : Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal) := by
     intro M hM eM hcM hbM u x hx hu
     obtain ⟨c, hc, hρ⟩ := hu
     obtain ⟨μ, hμ⟩ := Z.exists_unit_canonicalGenericRatio_eq B S hS hX hdec hInt hN M hM

@@ -121,40 +121,40 @@ variable (V : X.affineOpens)
 /-- The affine chart of `I.subscheme` at `V` has as range the preimage of `V` under the closed
 immersion `I.subschemeι`. -/
 theorem range_subschemeCover_map :
-    Set.range (I.subschemeCover.f V) = Set.range (I.subschemeι ⁻¹ᵁ V.1).ι :=
+    Set.range (I.subschemeCover.f V) = Set.range (I.subschemeι ⁻¹ᵁ V.val).ι :=
   (congrArg (fun W : I.subscheme.Opens => (W : Set I.subscheme))
     (I.opensRange_subschemeCover_map V)).trans (Scheme.Opens.range_ι _).symm
 
 /-- The closed immersion `Spec (Γ(X, V) ⧸ I(V)) ⟶ V`. -/
 def quotientImmersion :
-    Spec (.of (Γ(X, V.1) ⧸ I.ideal V)) ⟶ V.1.toScheme :=
-  Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal V))) ≫ V.2.isoSpec.inv
+    Spec (.of (Γ(X, V.val) ⧸ I.ideal V)) ⟶ V.val.toScheme :=
+  Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal V))) ≫ V.property.isoSpec.inv
 
 /-- The closed immersion `Spec (Γ(X, V) ⧸ I(V)) ⟶ V ⟶ X` factors as the affine chart of
 `I.subscheme` at `V` followed by `I.subschemeι`. -/
 theorem quotientImmersion_ι :
-    quotientImmersion I V ≫ V.1.ι = I.subschemeCover.f V ≫ I.subschemeι :=
+    quotientImmersion I V ≫ V.val.ι = I.subschemeCover.f V ≫ I.subschemeι :=
   (I.subschemeCover_map_subschemeι V).symm
 
 /-- **The chart of [Stacks, Tag 01WS]: `D ×_X V ≅ Spec (Γ(X, V) / I(V))`**, for every ideal
 sheaf `I` and every affine open `V`. -/
 def quotientChart :
-    pullback I.subschemeι V.1.ι ≅ Spec (.of (Γ(X, V.1) ⧸ I.ideal V)) :=
-  @chartOfCover X I V.1 _ (I.subschemeCover.f V) (I.subschemeCover.map_prop V)
+    pullback I.subschemeι V.val.ι ≅ Spec (.of (Γ(X, V.val) ⧸ I.ideal V)) :=
+  @chartOfCover X I V.val _ (I.subschemeCover.f V) (I.subschemeCover.map_prop V)
     (range_subschemeCover_map I V)
 
 /-- The chart is compatible with the closed immersion into `V`: it carries the projection
 `D ×_X V ⟶ V` to `Spec (Γ(X, V) / I(V)) ⟶ V`. -/
 @[reassoc]
 theorem quotientChart_hom_quotientImmersion :
-    (quotientChart I V).hom ≫ quotientImmersion I V = pullback.snd I.subschemeι V.1.ι :=
-  @chartOfCover_hom_comp X I V.1 _ (I.subschemeCover.f V) (I.subschemeCover.map_prop V)
+    (quotientChart I V).hom ≫ quotientImmersion I V = pullback.snd I.subschemeι V.val.ι :=
+  @chartOfCover_hom_comp X I V.val _ (I.subschemeCover.f V) (I.subschemeCover.map_prop V)
     (range_subschemeCover_map I V) (quotientImmersion I V) (quotientImmersion_ι I V)
 
 /-- **The compatibility square of [Stacks, Tag 01WS].** The chart `D ×_X V ≅ Spec (A / I(V))`
 identifies the closed immersion `D ×_X V ⟶ V ≅ Spec A` with `Spec (A / I(V)) ⟶ Spec A`. -/
 theorem quotientChart_hom_comp :
-    pullback.snd I.subschemeι V.1.ι ≫ V.2.isoSpec.hom =
+    pullback.snd I.subschemeι V.val.ι ≫ V.property.isoSpec.hom =
       (quotientChart I V).hom ≫
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal V))) := by
   rw [← quotientChart_hom_quotientImmersion I V, Category.assoc, quotientImmersion,
@@ -164,18 +164,18 @@ theorem quotientChart_hom_comp :
 
 /-- An ideal equation `I.ideal V = K` produces the scheme-level chart
 `D ×_X V ≅ Spec (A ⧸ K)` with its compatibility square. -/
-theorem exists_quotientChart_of_ideal_eq {K : Ideal Γ(X, V.1)} (hK : I.ideal V = K) :
-    ∃ e : pullback I.subschemeι V.1.ι ≅ Spec (.of (Γ(X, V.1) ⧸ K)),
-      pullback.snd I.subschemeι V.1.ι ≫ V.2.isoSpec.hom =
+theorem exists_quotientChart_of_ideal_eq {K : Ideal Γ(X, V.val)} (hK : I.ideal V = K) :
+    ∃ e : pullback I.subschemeι V.val.ι ≅ Spec (.of (Γ(X, V.val) ⧸ K)),
+      pullback.snd I.subschemeι V.val.ι ≫ V.property.isoSpec.hom =
         e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K)) := by
   subst hK
   exact ⟨quotientChart I V, quotientChart_hom_comp I V⟩
 
 /-- The chart determines the ideal: any isomorphism `D ×_X V ≅ Spec (A ⧸ K)` making the square
 commute has `K = I.ideal V`. -/
-theorem ideal_eq_of_quotientChart {K : Ideal Γ(X, V.1)}
-    (e : pullback I.subschemeι V.1.ι ≅ Spec (.of (Γ(X, V.1) ⧸ K)))
-    (he : pullback.snd I.subschemeι V.1.ι ≫ V.2.isoSpec.hom =
+theorem ideal_eq_of_quotientChart {K : Ideal Γ(X, V.val)}
+    (e : pullback I.subschemeι V.val.ι ≅ Spec (.of (Γ(X, V.val) ⧸ K)))
+    (he : pullback.snd I.subschemeι V.val.ι ≫ V.property.isoSpec.hom =
       e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) :
     I.ideal V = K := by
   refine ideal_eq_of_spec_quotient_iso ((quotientChart I V).symm ≪≫ e) ?_
@@ -184,19 +184,19 @@ theorem ideal_eq_of_quotientChart {K : Ideal Γ(X, V.1)}
 
 /-- **The ideal-equation form and the `Spec`-quotient form of the local description of a closed
 subscheme are equivalent.** -/
-theorem ideal_eq_iff_exists_quotientChart (K : Ideal Γ(X, V.1)) :
+theorem ideal_eq_iff_exists_quotientChart (K : Ideal Γ(X, V.val)) :
     I.ideal V = K ↔
-      ∃ e : pullback I.subschemeι V.1.ι ≅ Spec (.of (Γ(X, V.1) ⧸ K)),
-        pullback.snd I.subschemeι V.1.ι ≫ V.2.isoSpec.hom =
+      ∃ e : pullback I.subschemeι V.val.ι ≅ Spec (.of (Γ(X, V.val) ⧸ K)),
+        pullback.snd I.subschemeι V.val.ι ≫ V.property.isoSpec.hom =
           e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K)) :=
   ⟨exists_quotientChart_of_ideal_eq I V, fun ⟨e, he⟩ => ideal_eq_of_quotientChart I V e he⟩
 
 /-- `D ∩ V` is `Spec (A / fA)`, compatibly with the closed immersions, exactly when `f` generates
 `I.ideal V`. -/
-theorem ideal_eq_span_iff_exists_quotientChart (f : Γ(X, V.1)) :
+theorem ideal_eq_span_iff_exists_quotientChart (f : Γ(X, V.val)) :
     I.ideal V = Ideal.span {f} ↔
-      ∃ e : pullback I.subschemeι V.1.ι ≅ Spec (.of (Γ(X, V.1) ⧸ Ideal.span {f})),
-        pullback.snd I.subschemeι V.1.ι ≫ V.2.isoSpec.hom =
+      ∃ e : pullback I.subschemeι V.val.ι ≅ Spec (.of (Γ(X, V.val) ⧸ Ideal.span {f})),
+        pullback.snd I.subschemeι V.val.ι ≫ V.property.isoSpec.hom =
           e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {f}))) :=
   ideal_eq_iff_exists_quotientChart I V _
 
@@ -220,7 +220,7 @@ theorem isEffectiveCartierDivisor_iff_affineLocal (I : X.IdealSheafData) :
   rw [Stacks.CartierAffineLocalConverse.isEffectiveCartierDivisor_iff_isRegular]
   refine ⟨fun h x hx => ?_, fun h x hx => ?_⟩
   · obtain ⟨W, hxW, f, hf, hgen⟩ := h x hx
-    exact ⟨W.1, W.2, hxW, f, hf,
+    exact ⟨W.val, W.property, hxW, f, hf,
       (ideal_eq_span_iff_exists_quotientChart I W f).1 hgen⟩
   · obtain ⟨W, hW, hxW, f, hf, e, he⟩ := h x hx
     exact ⟨⟨W, hW⟩, hxW, f, hf,

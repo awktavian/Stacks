@@ -89,6 +89,9 @@ isomorphism `L` are arguments, with the equations identifying them, for that rea
 * [Stacks Project, Tag 03M3](https://stacks.math.columbia.edu/tag/03M3)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_smallEtalePostcomp
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -107,7 +110,8 @@ monomorphisms.**  It is étale restriction
 pushforward of sheaves of modules, which reindexes sections and so preserves injectivity on
 sections. -/
 theorem mono_modulePullback_map_of_isEtale {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) {M N : Modules.{u, u} B S hS Y.1 Y.2} (g : M ⟶ N) (hg : Mono g) :
+    (hf : IsEtale B S hS f.hom) {M N : Modules.{u, u} B S hS Y.obj Y.property} (g : M ⟶
+        N) (hg : Mono g) :
     Mono ((modulePullback B S hS f).map g) := by
   have : (etaleModulePullback.{u, u} B S hS f hf).PreservesMonomorphisms :=
     SheafOfModules.pushforward_preservesMonomorphisms (F := smallEtalePostcomp B S hS f hf) _
@@ -135,8 +139,8 @@ theorem transportedQuasicoherentModule_alpha (Y : QuasicoherentModule B S hS G)
 /-- The canonical transition of a pulled-back module, conjugated by an isomorphism `e`, is
 compatible with the pullbacks of `e ≫ φ^*ψ` for every `ψ : ℳ ⟶ 𝒩`. -/
 theorem spaceBaseDescent_conj_comp {X : AlgebraicSpaces B S hS} (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) {M N : Modules.{u, u} B S hS X.1 X.2} (ψ : M ⟶ N)
-    {E : Modules.{u, u} B S hS G.objects.1 G.objects.2}
+    (hφ : G.target ≫ φ = G.source ≫ φ) {M N : Modules.{u, u} B S hS X.obj X.property} (ψ : M ⟶ N)
+    {E : Modules.{u, u} B S hS G.objects.obj G.objects.property}
     (e : E ≅ (modulePullback B S hS φ).obj M) :
     ((modulePullback B S hS G.target).map e.hom ≫ spaceBaseDescent B S hS G φ hφ M ≫
         (modulePullback B S hS G.source).map e.inv) ≫
@@ -144,7 +148,7 @@ theorem spaceBaseDescent_conj_comp {X : AlgebraicSpaces B S hS} (φ : G.objects 
       (modulePullback B S hS G.target).map (e.hom ≫ (modulePullback B S hS φ).map ψ) ≫
         spaceBaseDescent B S hS G φ hφ N := by
   rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
-    Iso.map_inv_hom_id_assoc, spaceBaseDescent_naturality, Category.assoc]
+    Iso.inv_hom_id_map_assoc, spaceBaseDescent_naturality, Category.assoc]
 
 /-- The transition of `ℰ` transported from the module on the groupoid attached to `ℳ`
 (Stacks 03M3) along `e : ℰ ≅ φ^*ℳ` is `t^*e ≫ α_ℳ ≫ s^*e⁻¹`, with `α_ℳ` the canonical
@@ -332,7 +336,7 @@ end SchemeTransport
 section Chart
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-  (A : SmallEtale B S hS X.1)
+  (A : SmallEtale B S hS X.obj)
 
 /-- The first factor of `AlgebraicGeometry.Space.representedAssociatedChartSchemeModuleIso` is
 natural in the module. -/
@@ -361,25 +365,25 @@ theorem representedSmallEtaleChartSchemeEtaleModuleIso_naturality
     {M N : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (ψ : M ⟶ N) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.1).obj A))).ι.map
+      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.obj).obj A))).ι.map
         ((representedQuasicoherentEquivalence B S hS
-            ((SmallEtale.toOver B S hS X.1).obj A)).functor.map
+            ((SmallEtale.toOver B S hS X.obj).obj A)).functor.map
           ((representedQuasicoherentEquivalence B S hS
-              ((SmallEtale.toOver B S hS X.1).obj A)).inverse.map
+              ((SmallEtale.toOver B S hS X.obj).obj A)).inverse.map
             ((chartSmallEtaleQcohFunctor B S hS X A).map ψ))) ≫
       (representedSmallEtaleChartSchemeEtaleModuleIso B S hS X N.obj N.property A).hom =
     (representedSmallEtaleChartSchemeEtaleModuleIso B S hS X M.obj M.property A).hom ≫
       (chartSchemeRestrictionFunctor B S hS X A).map ψ.hom :=
   have h := congrArg (fun k => (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.1).obj A))).ι.map k)
+      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.obj).obj A))).ι.map k)
     ((representedQuasicoherentEquivalence B S hS
-        ((SmallEtale.toOver B S hS X.1).obj A)).counitIso.hom.naturality
+        ((SmallEtale.toOver B S hS X.obj).obj A)).counitIso.hom.naturality
       ((chartSmallEtaleQcohFunctor B S hS X A).map ψ))
   ((SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.1).obj A))).ι.map_comp
+      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.obj).obj A))).ι.map_comp
         _ _).symm.trans
     (h.trans ((SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.1).obj A))).ι.map_comp
+      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.obj).obj A))).ι.map_comp
         _ _))
 
 /-- The two readings of the chart restriction of a morphism on the small étale site of the chart
@@ -390,11 +394,11 @@ theorem representedSmallEtaleModuleEquivalence_map_chartSchemeEtaleModuleFunctor
     (representedSmallEtaleModuleEquivalence B S hS (chartFppfObject B S hS X A)).functor.map
         ((chartSchemeEtaleModuleFunctor B S hS X A).map ψ) =
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.1).obj A))).ι.map
+      (representedStructureRingSheaf B S hS ((SmallEtale.toOver B S hS X.obj).obj A))).ι.map
         ((representedQuasicoherentEquivalence B S hS
-            ((SmallEtale.toOver B S hS X.1).obj A)).functor.map
+            ((SmallEtale.toOver B S hS X.obj).obj A)).functor.map
           ((representedQuasicoherentEquivalence B S hS
-              ((SmallEtale.toOver B S hS X.1).obj A)).inverse.map
+              ((SmallEtale.toOver B S hS X.obj).obj A)).inverse.map
             ((chartSmallEtaleQcohFunctor B S hS X A).map ψ))) :=
   rfl
 
@@ -402,7 +406,7 @@ theorem representedSmallEtaleModuleEquivalence_map_chartSchemeEtaleModuleFunctor
 restriction to an étale chart with étale restriction is natural in the module: both sides are
 the module itself on sections. -/
 theorem chartSmallEtaleRestrictionFunctorObjIso_naturality
-    {M N : Modules.{u, u} B S hS X.1 X.2} (ψ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (ψ : M ⟶ N) :
     (chartSchemeRestrictionFunctor B S hS X A).map ψ ≫
         (chartSmallEtaleRestrictionFunctorObjIso X N A).hom =
       (chartSmallEtaleRestrictionFunctorObjIso X M A).hom ≫
@@ -447,7 +451,7 @@ def modulePullbackChartToSpaceUnitIso :
       (chartSchemeModuleIsoChartPush B S hS X _ (SheafOfModules.isQuasicoherentOnSite_unit _) A ≪≫
         (chartPushUnitIso B S hS X A).symm)
 
-variable (Z : ClosedSubspaces B S hS X.1)
+variable (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The identification `AlgebraicGeometry.Space.chartPushDefiningIdealIso` of the chart
 restriction of `𝓘_Z` with the ideal sheaf of `Z ×_X A ⟶ A` commutes with the inclusions into
@@ -456,7 +460,7 @@ theorem chartPushDefiningIdealIso_hom_comp_kernelι :
     (chartPushDefiningIdealIso B S hS X A Z).hom ≫
         kernel.ι (C := (chartScheme A).Modules) (SheafOfModules.unitToPushforwardObjUnit
           (RingedSpaceModuleAdjunction.structureSheafHom ((BigFppfOver.toScheme B S hS).map
-            (Z.2.2.rep.snd A.1.hom)).toLRSHom.toShHom)) =
+            (Z.property.2.rep.snd A.obj.hom)).toLRSHom.toShHom)) =
       chartPushDefiningIdealι B S hS X A Z :=
   (Category.assoc _ _ _).trans
     ((congrArg (fun g => chartPushDefiningIdealFactor B S hS X A Z ≫ g)
@@ -474,7 +478,7 @@ theorem modulePullbackChartToSpaceDefiningIdealIso_hom_comp :
         (representedAssociatedModuleFunctor B S hS (chartFppfObject B S hS X A)).map
           (kernel.ι (C := (chartScheme A).Modules) (SheafOfModules.unitToPushforwardObjUnit
             (RingedSpaceModuleAdjunction.structureSheafHom ((BigFppfOver.toScheme B S hS).map
-              (Z.2.2.rep.snd A.1.hom)).toLRSHom.toShHom))) =
+              (Z.property.2.rep.snd A.obj.hom)).toLRSHom.toShHom))) =
       (modulePullback B S hS (chartToSpace B S hS X A)).map (definingIdealSheaf B S hS X Z).ι ≫
         (modulePullbackChartToSpaceUnitIso B S hS X A).hom :=
   iso_chain_comp_map _ _ _ _ _ _ _ _ _ _ _
@@ -502,8 +506,8 @@ canonical transition of `φ^*𝒩` (`AlgebraicGeometry.Space.spaceBaseDescent`).
 `e ≫ φ^*ψ`.  It is a structure for the reason given there. -/
 structure TransitionCompatible {A : AlgebraicSpaces B S hS}
     {G : GroupoidInAlgebraicSpaces B S hS A} {X : AlgebraicSpaces B S hS} (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) (N : Modules.{u, u} B S hS X.1 X.2)
-    {E : Modules.{u, u} B S hS G.objects.1 G.objects.2}
+    (hφ : G.target ≫ φ = G.source ≫ φ) (N : Modules.{u, u} B S hS X.obj X.property)
+    {E : Modules.{u, u} B S hS G.objects.obj G.objects.property}
     (c : E ⟶ (modulePullback B S hS φ).obj N)
     (β : (modulePullback B S hS G.target).obj E ⟶ (modulePullback B S hS G.source).obj E) :
     Prop where
@@ -530,7 +534,7 @@ variable {X : AlgebraicSpaces B S hS} [HasSheafify (BigFppfOver.topology B S hS)
 
 /-- `AlgebraicGeometry.Space.modulePullbackChartToSpaceUnitIso` at the atlas of a presentation:
 the pullback of `𝒪_X` along the atlas `U ⟶ X` is the module associated with `𝒪_U`. -/
-def modulePullbackPresentationAtlasUnitIso (P : Presentation B S hS X.1 X.2) :
+def modulePullbackPresentationAtlasUnitIso (P : Presentation B S hS X.obj X.property) :
     (modulePullback B S hS (presentationAtlas P)).obj
         (SheafOfModules.unit (structureRingSheaf B S hS X)) ≅
       (presentationObjectsFunctor P).obj
@@ -540,7 +544,7 @@ def modulePullbackPresentationAtlasUnitIso (P : Presentation B S hS X.1 X.2) :
 omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
 /-- Pullback along the atlas of a presentation is pullback along the chart
 `AlgebraicGeometry.Space.presentationChart`. -/
-theorem modulePullback_presentationAtlas_eq (P : Presentation B S hS X.1 X.2) :
+theorem modulePullback_presentationAtlas_eq (P : Presentation B S hS X.obj X.property) :
     modulePullback B S hS (presentationAtlas P) =
       modulePullback B S hS (chartToSpace B S hS X (presentationChart P)) :=
   rfl
@@ -548,8 +552,8 @@ theorem modulePullback_presentationAtlas_eq (P : Presentation B S hS X.1 X.2) :
 omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
 /-- The pullback of a morphism along the atlas of a presentation is its pullback along the chart
 `AlgebraicGeometry.Space.presentationChart`. -/
-theorem modulePullback_presentationAtlas_map (P : Presentation B S hS X.1 X.2)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (f : M ⟶ N) :
+theorem modulePullback_presentationAtlas_map (P : Presentation B S hS X.obj X.property)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (f : M ⟶ N) :
     (modulePullback B S hS (presentationAtlas P)).map f =
       (modulePullback B S hS (chartToSpace B S hS X (presentationChart P))).map f :=
   eq_of_heq (Functor.hcongr_hom (modulePullback_presentationAtlas_eq P) f)
@@ -559,14 +563,14 @@ omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
 of a presentation**: the isomorphism `φ^*𝓘_Z ≅ (𝓘_{Z ×_X U})^a` of
 `AlgebraicGeometry.Space.modulePullbackPresentationAtlasDefiningIdealIso` commutes with the
 inclusions into `𝒪`. -/
-theorem modulePullbackPresentationAtlasDefiningIdealIso_hom_comp (Z : ClosedSubspaces B S hS X.1)
-    (P : Presentation B S hS X.1 X.2) :
+theorem modulePullbackPresentationAtlasDefiningIdealIso_hom_comp (Z : ClosedSubspaces B S hS X.obj)
+    (P : Presentation B S hS X.obj X.property) :
     (modulePullbackPresentationAtlasDefiningIdealIso B S hS X Z P).hom ≫
         (presentationObjectsFunctor P).map
           (kernel.ι (C := ((BigFppfOver.toScheme B S hS).obj P.U).Modules)
             (SheafOfModules.unitToPushforwardObjUnit
               (RingedSpaceModuleAdjunction.structureSheafHom ((BigFppfOver.toScheme B S hS).map
-                (Z.2.2.rep.snd P.toSpace)).toLRSHom.toShHom))) =
+                (Z.property.2.rep.snd P.toSpace)).toLRSHom.toShHom))) =
       (modulePullback B S hS (presentationAtlas P)).map (definingIdealSheaf B S hS X Z).ι ≫
         (modulePullbackPresentationAtlasUnitIso P).hom :=
   (modulePullbackChartToSpaceDefiningIdealIso_hom_comp B S hS X (presentationChart P) Z).trans
@@ -576,7 +580,7 @@ theorem modulePullbackPresentationAtlasDefiningIdealIso_hom_comp (Z : ClosedSubs
 /-- **The map `ℰ^a ⟶ φ^*𝒪_X` attached to a map `γ : ℰ ⟶ 𝒪_U` on the presenting scheme** of a
 presentation `X = U/R` with atlas `φ`: `γ^a` followed by the inverse of
 `AlgebraicGeometry.Space.modulePullbackPresentationAtlasUnitIso`. -/
-def presentationUnitMap (P : Presentation B S hS X.1 X.2)
+def presentationUnitMap (P : Presentation B S hS X.obj X.property)
     {E : ((BigFppfOver.toScheme B S hS).obj P.U).Modules}
     (γ : E ⟶ SheafOfModules.unit
       (structureSheafRing ((BigFppfOver.toScheme B S hS).obj P.U).toSheafedSpace)) :
@@ -592,8 +596,9 @@ on `U` and `e : ℰ^a ≅ φ^*ℳ`, a morphism `γ : ℰ ⟶ 𝒪_U` *computes* 
 from `𝒪` alone.
 
 It is a structure, for the reason given at `AlgebraicGeometry.Space.SpaceBaseCompatible`. -/
-structure AtlasMapComputes (P : Presentation B S hS X.1 X.2)
-    {M : Modules.{u, u} B S hS X.1 X.2} (ψ : M ⟶ SheafOfModules.unit (structureRingSheaf B S hS X))
+structure AtlasMapComputes (P : Presentation B S hS X.obj X.property)
+    {M : Modules.{u, u} B S hS X.obj X.property} (ψ : M ⟶
+        SheafOfModules.unit (structureRingSheaf B S hS X))
     {E : ((BigFppfOver.toScheme B S hS).obj P.U).Modules}
     (e : (presentationObjectsFunctor P).obj E ≅ (modulePullback B S hS (presentationAtlas P)).obj M)
     (γ : E ⟶ SheafOfModules.unit
@@ -604,8 +609,9 @@ structure AtlasMapComputes (P : Presentation B S hS X.1 X.2)
 omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
 /-- `AlgebraicGeometry.Space.AtlasMapComputes` is invariant under replacing `γ` by an equal
 morphism. -/
-theorem AtlasMapComputes.of_eq {P : Presentation B S hS X.1 X.2}
-    {M : Modules.{u, u} B S hS X.1 X.2} {ψ : M ⟶ SheafOfModules.unit (structureRingSheaf B S hS X)}
+theorem AtlasMapComputes.of_eq {P : Presentation B S hS X.obj X.property}
+    {M : Modules.{u, u} B S hS X.obj X.property} {ψ : M ⟶ SheafOfModules.unit (structureRingSheaf
+        B S hS X)}
     {E : ((BigFppfOver.toScheme B S hS).obj P.U).Modules}
     {e : (presentationObjectsFunctor P).obj E ≅ (modulePullback B S hS (presentationAtlas P)).obj M}
     {γ γ' : E ⟶ SheafOfModules.unit
@@ -624,11 +630,11 @@ followed by `φ^*` of the inclusion `𝓘_Z ⟶ 𝒪_X`, is computed on `U` by `
 inclusion of `𝓘(g)` into `𝒪_U`.  This is
 `AlgebraicGeometry.Space.modulePullbackChartToSpaceDefiningIdealIso_hom_comp` at the chart
 `AlgebraicGeometry.Space.presentationChart`. -/
-theorem atlasMapComputes_definingIdealSheaf (Z : ClosedSubspaces B S hS X.1)
-    (P : Presentation B S hS X.1 X.2)
-    (g : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback P.toSpace) ⟶
+theorem atlasMapComputes_definingIdealSheaf (Z : ClosedSubspaces B S hS X.obj)
+    (P : Presentation B S hS X.obj X.property)
+    (g : (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback P.toSpace) ⟶
       (BigFppfOver.toScheme B S hS).obj P.U)
-    (hg : g = (BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd P.toSpace))
+    (hg : g = (BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd P.toSpace))
     {E : ((BigFppfOver.toScheme B S hS).obj P.U).Modules}
     (h : E ≅ Stacks.ClosedImmersion.idealSheaf g.toLRSHom.toShHom)
     (L : (modulePullback B S hS (presentationAtlas P)).obj
@@ -742,7 +748,7 @@ inclusion of the ideal sheaf of `E ×_{X'} P_U ⟶ P_U` into `𝒪_{P_U}` is
 inclusion into `𝒪`. -/
 theorem blowUpChartTwistOneIsoIdealSheaf_hom_comp_ι :
     isoIdealSheafToUnit ((BigFppfOver.toScheme B S hS).map
-          ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd
+          ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd
             (reesGlueingData (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z)
               P hcU hcR heq).chart)) (blowUpChartTwistOneIsoIdealSheaf Z P hcU hcR heq) =
       blowUpChartTwistOneToUnit Z P hcU hcR heq :=
@@ -765,13 +771,13 @@ theorem blowUpAtlasMapComputes_idealSheaf :
         (exceptionalDivisor Z P hcU hcR heq)).ι
       (blowUpChartTwistOneAssociatedIso Z P hcU hcR heq)
       (isoIdealSheafToUnit ((BigFppfOver.toScheme B S hS).map
-          ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd
+          ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd
             (reesGlueingData (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z)
               P hcU hcR heq).chart)) (blowUpChartTwistOneIsoIdealSheaf Z P hcU hcR heq)) :=
   atlasMapComputes_definingIdealSheaf (X := blowUpAlong Z P hcU hcR heq)
     (exceptionalDivisor Z P hcU hcR heq) (blowUpPresentation Z P hcU hcR heq)
     ((BigFppfOver.toScheme B S hS).map
-          ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd
+          ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd
             (reesGlueingData (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z)
               P hcU hcR heq).chart)) rfl
     (blowUpChartTwistOneIsoIdealSheaf Z P hcU hcR heq)

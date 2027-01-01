@@ -46,34 +46,34 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The composite chart readings of a solution of the lifting problem and of the comorphism of a
 morphism agreeing with `c` on the thickening agree, at every index of `Z` above `Z ×_X P` composed
 with an index `j` of `X` above `X ×_W Q`, as soon as the morphism of charts the solution attaches
 over `Q` and `j` is a chart morphism of `c'`. -/
 theorem directImageChartProjection_comp_eq_of_thickeningLiftChartSiteHom
-    (hZ : IsThickening B S hS X Z.1) (c c' : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c c' : X ⟶ W)
     (hcc : subspaceInclusion B S hS X Z ≫ c' = subspaceInclusion B S hS X Z ≫ c)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       structureSharp B S hS (subspaceInclusion B S hS X Z ≫ c))
-    (Q : SmallEtale B S hS W.1)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj Q))]
+    (Q : SmallEtale B S hS W.obj)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj Q))]
     (j : StructuredArrow (op (chartBaseChange B S hS c Q)) (comparisonFunctor B S hS X).op)
-    (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj Q)
+    (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj Q)
     (hψ : (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a Q j)
-    (hψ' : j.right.unop.1.hom ≫ c'.hom = yoneda.map ψ ≫ Q.1.hom)
+    (hψ' : j.right.unop.obj.hom ≫ c'.hom = yoneda.map ψ ≫ Q.obj.hom)
     (k : StructuredArrow
       (op (chartBaseChange B S hS (subspaceInclusion B S hS X Z) j.right.unop))
-      (comparisonFunctor B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).op)
+      (comparisonFunctor B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op Q))) :
     (directImageChartProjection B S hS (subspaceInclusion B S hS X Z ≫ c) Q
           (StructuredArrow.mk ((chartBaseChangeComp B S hS
             (subspaceInclusion B S hS X Z) c Q j).op ≫ k.hom))).app
         ((sheafCompose (SmallEtale.topology B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (CategoryTheory.forget RingCat.{u})).obj
           (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
         ((structureSharpThroughThickeningAt B S hS Z c'
@@ -82,13 +82,13 @@ theorem directImageChartProjection_comp_eq_of_thickeningLiftChartSiteHom
           (StructuredArrow.mk ((chartBaseChangeComp B S hS
             (subspaceInclusion B S hS X Z) c Q j).op ≫ k.hom))).app
         ((sheafCompose (SmallEtale.topology B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (CategoryTheory.forget RingCat.{u})).obj
           (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
         (a.hom.app (op Q) b) := by
-  have hab : (Z.1.preimage j.right.unop.1.hom).ι ≫
+  have hab : (Z.val.preimage j.right.unop.obj.hom).ι ≫
         yoneda.map (chartBaseChangeMap B S hS c Q j) =
-      (Z.1.preimage j.right.unop.1.hom).ι ≫ yoneda.map ψ :=
+      (Z.val.preimage j.right.unop.obj.hom).ι ≫ yoneda.map ψ :=
     (comp_preimage_ι_eq_chartBaseChangeMap B S hS Z hZ c a hred Q j ψ hψ).symm
   have hθ : chartBaseChangeMap B S hS (subspaceInclusion B S hS X Z ≫ c) Q
         (StructuredArrow.mk ((chartBaseChangeComp B S hS
@@ -100,11 +100,11 @@ theorem directImageChartProjection_comp_eq_of_thickeningLiftChartSiteHom
   have happ : thickeningLiftChartAppTop B S hS Z hZ c a Q j =
       chartPullbackRingHom B S hS c' Q
         (indexOfChartDiagram B S hS c' (⟨j.right.unop, Q, ψ, hψ'⟩ :
-          ChartDiagram B S hS X.1 W.1 c'.hom)) :=
+          ChartDiagram B S hS X.obj W.obj c'.hom)) :=
     congrArg (·.hom) ((thickeningLiftChartHom_appTop B S hS Z hZ c a Q j).symm.trans
       (congrArg (·.appTop) (hψ.symm.trans (congrArg (BigFppfOver.toScheme B S hS).map
         (chartBaseChangeMap_indexOfChartDiagram B S hS c' (⟨j.right.unop, Q, ψ, hψ'⟩ :
-          ChartDiagram B S hS X.1 W.1 c'.hom)).symm))))
+          ChartDiagram B S hS X.obj W.obj c'.hom)).symm))))
   refine Eq.trans (directImageChartProjection_structureSharpThroughThickeningAt_common
     B S hS Z c' (subspaceInclusion B S hS X Z ≫ c) hcc Q j.right.unop ψ hψ' k
     ((chartBaseChangeComp B S hS (subspaceInclusion B S hS X Z) c Q j).op ≫ k.hom) hθ b) ?_
@@ -115,7 +115,7 @@ theorem directImageChartProjection_comp_eq_of_thickeningLiftChartSiteHom
   refine congrArg
     ((directImageChartProjection B S hS (subspaceInclusion B S hS X Z) j.right.unop k).app
       ((sheafCompose (SmallEtale.topology B S hS
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
         (CategoryTheory.forget RingCat.{u})).obj
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))) ?_
   refine Eq.trans ?_ (thickeningRingUnit_thickeningLiftChartAppTop B S hS Z hZ c a Q j b)

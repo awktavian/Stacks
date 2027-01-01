@@ -163,7 +163,7 @@ a height-one prime of `𝒪_{W, x''}`. -/
 def intermediatePointClosurePoint (x'' : W)
     (q : {q : Ideal (W.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1}) :
     (integralComponentAt (intermediatePointOfHeightOnePrime x'' q)).subscheme :=
-  fromSpecStalkClosurePoint x'' ⟨q.1, q.2.1⟩
+  fromSpecStalkClosurePoint x'' ⟨q.val, q.property.1⟩
 
 /-- **The quotient-stalk identification at a height-one prime.** For a height-one prime `𝔮` of
 `A = 𝒪_{W, x''}` with attached intermediate point `x'`, the quotient `A ⧸ 𝔮` is the local ring at
@@ -174,17 +174,17 @@ the summand of the displayed sum of Stacks 0GU9 at `𝔮` takes its order of van
 ring `𝒪_{closure {x'}, x''}` in which the source takes it. -/
 def quotStalkEquivIntermediatePointStalk (x'' : W)
     (q : {q : Ideal (W.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1}) :
-    (W.presheaf.stalk x'' ⧸ q.1) ≃+*
+    (W.presheaf.stalk x'' ⧸ q.val) ≃+*
       (integralComponentAt (intermediatePointOfHeightOnePrime x'' q)).subscheme.presheaf.stalk
         (intermediatePointClosurePoint x'' q) :=
-  quotStalkEquivClosureStalk x'' ⟨q.1, q.2.1⟩
+  quotStalkEquivClosureStalk x'' ⟨q.val, q.property.1⟩
 
 /-- The order of vanishing of a germ in `A ⧸ 𝔮` is its order of vanishing in the local ring of
 the closure of the intermediate point attached to `𝔮`. -/
 theorem ord_quot_eq_ord_intermediatePointStalk (x'' : W)
     (q : {q : Ideal (W.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1})
     (r : W.presheaf.stalk x'') :
-    Ring.ord (W.presheaf.stalk x'' ⧸ q.1) (Ideal.Quotient.mk q.1 r) =
+    Ring.ord (W.presheaf.stalk x'' ⧸ q.val) (Ideal.Quotient.mk q.val r) =
       Ring.ord ((integralComponentAt
             (intermediatePointOfHeightOnePrime x'' q)).subscheme.presheaf.stalk
           (intermediatePointClosurePoint x'' q))

@@ -110,7 +110,7 @@ theorem eulerCharacteristic_eq_curveDegree_add_genus [IsProper f]
 [Stacks, Tag 0BY7]. -/
 theorem eulerCharacteristic_eq_invertibleCurveDegree_add_genus [IsProper f]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (hdim : topologicalKrullDim X ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     letI := isCoherent_of_isFiniteLocallyFreeOfRank k f L 1
     eulerCharacteristic k f L = invertibleCurveDegree k f hdim L + 1 - (genus f : ℤ) := by
   rw [invertibleCurveDegree_eq_curveDegree,
@@ -122,7 +122,7 @@ theorem eulerCharacteristic_eq_invertibleCurveDegree_add_genus [IsProper f]
 invertible module `ℒ`, `dim_k H⁰(X, ℒ) - dim_k H¹(X, ℒ) = deg(ℒ) + 1 - g`. -/
 theorem finrank_sub_finrank_eq_invertibleCurveDegree_add_genus [IsProper f]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (hdim : topologicalKrullDim X ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     (Module.finrank k (cohomologyOverField k f L 0) : ℤ) -
         (Module.finrank k (cohomologyOverField k f L 1) : ℤ) =
       invertibleCurveDegree k f hdim L + 1 - (genus f : ℤ) := by

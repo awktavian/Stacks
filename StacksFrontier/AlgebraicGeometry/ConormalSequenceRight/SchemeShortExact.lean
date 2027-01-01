@@ -108,7 +108,7 @@ theorem exists_germ_eq_of_mem_ker {Z X : Scheme.{u}} (j : Z ⟶ X) [IsImmersion 
     (a : ToType (X.presheaf.stalk (j.base z))) (ha : a ∈ RingHom.ker (j.stalkMap z).hom) :
     ∃ (V : Opens X) (hz : j.base z ∈ V)
       (s : (idealPresheaf (definingIdealOfHom j)).obj (op V)),
-      X.presheaf.germ V (j.base z) hz s.1 = a := by
+      X.presheaf.germ V (j.base z) hz s.val = a := by
   have hmem : a ∈ Stacks.RingedSpace.stalkIdeal (X := X.toLocallyRingedSpace)
       (definingIdealOfHom j) (j.base z) := by
     rw [stalkIdeal_definingIdealOfHom_eq_ker]
@@ -132,7 +132,7 @@ theorem exists_germ_unit_eq {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i] (z 
   let := (i.liftCoborder.stalkMap z).hom.toAlgebra
   obtain ⟨e, he⟩ := exists_conormalSheafStalkCotangentEquiv i z
   obtain ⟨a, ha⟩ := Ideal.toCotangent_surjective (RingHom.ker (i.liftCoborder.stalkMap z).hom) (e x)
-  obtain ⟨V, hz, s, hgerm⟩ := exists_germ_eq_of_mem_ker i.liftCoborder z a.1 a.2
+  obtain ⟨V, hz, s, hgerm⟩ := exists_germ_eq_of_mem_ker i.liftCoborder z a.val a.property
   refine ⟨V, hz, s, e.injective ?_⟩
   rw [he V hz s, ← ha]
   exact congrArg (Ideal.toCotangent _) (Subtype.ext hgerm.symm)
@@ -183,7 +183,7 @@ theorem exact_of_closedFactorModel
         (e.hom.val.app (op (i.liftCoborder ⁻¹ᵁ V))).hom
           (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
             (Scheme.Hom.relativeDifferentials q)).val.app (op V)
-            ((Scheme.Hom.universalRelativeDerivation q).d s.1)))
+            ((Scheme.Hom.universalRelativeDerivation q).d s.val)))
     (hzero : c ≫ g = 0) :
     (ShortComplex.mk c g hzero).Exact := by
   classical
@@ -219,7 +219,7 @@ theorem exact_of_closedFactorModel
               (Scheme.Hom.relativeDifferentials q)).val.presheaf (i.liftCoborder ⁻¹ᵁ V) z hz
             (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
               (Scheme.Hom.relativeDifferentials q)).val.app (op V)
-              ((Scheme.Hom.universalRelativeDerivation q).d s.1))) := by
+              ((Scheme.Hom.universalRelativeDerivation q).d s.val))) := by
       intro V hz s
       refine Eq.trans (stalkAb_map_germ c z (i.liftCoborder ⁻¹ᵁ V) hz _) ?_
       refine Eq.trans (congrArg (TopCat.Presheaf.germ (C := Ab.{u}) M.val.presheaf
@@ -244,13 +244,13 @@ theorem exact_of_closedFactorModel
       (KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange R A C hsurj _).mp hzeroM
     obtain ⟨w, rfl⟩ := Ideal.toCotangent_surjective (RingHom.ker (algebraMap A C)) u
     rw [KaehlerDifferential.kerCotangentToTensor_toCotangent] at hu
-    obtain ⟨V, hz, s, hgerm⟩ := exists_germ_eq_of_mem_ker i.liftCoborder z w.1 w.2
+    obtain ⟨V, hz, s, hgerm⟩ := exists_germ_eq_of_mem_ker i.liftCoborder z w.val w.property
     refine ⟨TopCat.Presheaf.germ (C := Ab.{u}) (conormalRetyped i).presheaf
       (i.liftCoborder ⁻¹ᵁ V) z hz
       (((modulePullbackPushforwardAdjunction i.liftCoborder.toLRSHom.toShHom).unit.app
         ((definingIdeal i).toSheafOfModules)).val.app (op V) s), ?_⟩
     refine Eq.trans (hcgerm V hz s) (congrArg ((stalkAb Z z).map e.hom) (eM.injective ?_))
-    refine (heMgerm V hz s.1).trans (Eq.trans ?_ hu)
+    refine (heMgerm V hz s.val).trans (Eq.trans ?_ hu)
     exact congrArg (fun y => (1 : C) ⊗ₜ[A] KaehlerDifferential.D R A y) hgerm
   refine (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact Z.ringCatSheaf
     (ShortComplex.mk c g hzero)).2 fun z => ?_
@@ -281,7 +281,7 @@ private theorem shortExact_of_closedFactorModel
         (e.hom.val.app (op (i.liftCoborder ⁻¹ᵁ V))).hom
           (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
             (Scheme.Hom.relativeDifferentials q)).val.app (op V)
-            ((Scheme.Hom.universalRelativeDerivation q).d s.1)))
+            ((Scheme.Hom.universalRelativeDerivation q).d s.val)))
     (hzero : c ≫ g = 0) :
     (ShortComplex.mk c g hzero).ShortExact := by
   classical
@@ -320,7 +320,7 @@ private theorem shortExact_of_closedFactorModel
               (Scheme.Hom.relativeDifferentials q)).val.presheaf (i.liftCoborder ⁻¹ᵁ V) z hz
             (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
               (Scheme.Hom.relativeDifferentials q)).val.app (op V)
-              ((Scheme.Hom.universalRelativeDerivation q).d s.1))) := by
+              ((Scheme.Hom.universalRelativeDerivation q).d s.val))) := by
       intro V hz s
       refine Eq.trans (stalkAb_map_germ c z (i.liftCoborder ⁻¹ᵁ V) hz _) ?_
       refine Eq.trans (congrArg (TopCat.Presheaf.germ (C := Ab.{u}) M.val.presheaf
@@ -336,7 +336,7 @@ private theorem shortExact_of_closedFactorModel
     refine eL.injective (Eq.trans (heL V₁ hz₁ s₁) (Eq.trans (hinj ?_) (heL V₂ hz₂ s₂).symm))
     refine Eq.trans (KaehlerDifferential.kerCotangentToTensor_toCotangent R A C _)
       (Eq.trans ?_ (KaehlerDifferential.kerCotangentToTensor_toCotangent R A C _).symm)
-    exact (heMgerm V₁ hz₁ s₁.1).symm.trans (h2.trans (heMgerm V₂ hz₂ s₂.1))
+    exact (heMgerm V₁ hz₁ s₁.val).symm.trans (h2.trans (heMgerm V₂ hz₂ s₂.val))
   refine ShortComplex.ShortExact.mk' (exact_of_closedFactorModel i rfl e g hg c hc hzero)
     ?_ hepi
   -- a morphism of sheaves of modules injective on every stalk is a monomorphism

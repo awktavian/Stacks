@@ -166,7 +166,7 @@ theorem isCardinalGenerated_of_pullback_fpqc {X : Scheme.{u}} (M : X.Modules)
     { I := X
       X := Ux
       coversTop := (Opens.coversTop_iff (X : Type u) Ux).mpr (by
-        apply IsOpenCover.of_sets (fun x => (Ux x).2)
+        apply IsOpenCover.of_sets (fun x => (Ux x).is_open')
         ext x
         simp only [Set.mem_iUnion, Set.mem_univ]
         exact ⟨fun _ => trivial, fun _ => ⟨x, hmem x⟩⟩)

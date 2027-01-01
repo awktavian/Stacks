@@ -59,7 +59,7 @@ theorem exists_isCofinal_of_isOneAffineOpenStep (hstep : IsOneAffineOpenStep.{u}
   obtain ⟨n, A, hA⟩ := Scheme.exists_finite_affineOpens_sup_eq_top S U
   exact exists_aux hstep S ‹_› ‹_› n D (fun f ↦ inferInstance)
     (fun i ↦ inferInstance) (fun i ↦ inferInstance) U ‹_›
-    (fun l ↦ ((A l : S.affineOpens) : S.Opens)) (fun l ↦ (A l).2) hA p hp
+    (fun l ↦ ((A l : S.affineOpens) : S.Opens)) (fun l ↦ (A l).property) hA p hp
 
 end AlgebraicGeometry.Scheme.FiniteTypeApproximation
 

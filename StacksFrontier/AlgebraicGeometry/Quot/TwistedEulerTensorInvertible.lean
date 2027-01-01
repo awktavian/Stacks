@@ -33,6 +33,10 @@ because `𝓖_t ⊗ L_t^{⊗ n} ≅ 𝓕_t ⊗ L_t ⊗ L_t^{⊗ n} ≅ 𝓕_t �
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -46,50 +50,61 @@ section Tensor
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (Z : AlgebraicSpaces B S hS)
 
 /-- The tensor product of two `𝒪_Z`-modules, `M ⊗_{𝒪_Z} N`. -/
-abbrev moduleTensor (M N : Modules.{u, u} B S hS Z.1 Z.2) : Modules.{u, u} B S hS Z.1 Z.2 :=
+abbrev moduleTensor (M N : Modules.{u, u} B S hS Z.obj
+    Z.property) : Modules.{u, u} B S hS Z.obj Z.property :=
   ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj M).obj N
+    (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj M).obj N
 
 /-- The associativity constraint `(M ⊗ N) ⊗ P ≅ M ⊗ (N ⊗ P)`. -/
-def moduleTensorAssocIso (M N P : Modules.{u, u} B S hS Z.1 Z.2) :
+def moduleTensorAssocIso (M N P : Modules.{u, u} B S hS Z.obj Z.property) :
     moduleTensor B S hS Z (moduleTensor B S hS Z M N) P ≅
       moduleTensor B S hS Z M (moduleTensor B S hS Z N P) :=
   @Stacks.SheafOfModules.Invertible.tensorProductAssociator.{u, u + 1, u}
-    (smallEtaleRingedSite B S hS Z.1 Z.2).C _ (smallEtaleRingedSite B S hS Z.1 Z.2).J
-    (structurePresheaf B S hS Z.1)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property _ _
+    (smallEtaleRingedSite B S hS Z.obj Z.property).C _ (smallEtaleRingedSite B S hS Z.obj
+        Z.property).J
+    (structurePresheaf B S hS Z.obj)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O).property _ _
     M N P
 
 /-- The symmetry constraint `M ⊗ N ≅ N ⊗ M`. -/
-def moduleTensorBraidIso (M N : Modules.{u, u} B S hS Z.1 Z.2) :
+def moduleTensorBraidIso (M N : Modules.{u, u} B S hS Z.obj Z.property) :
     moduleTensor B S hS Z M N ≅ moduleTensor B S hS Z N M :=
   @Stacks.SheafOfModules.Invertible.tensorProductBraiding.{u, u + 1, u}
-    (smallEtaleRingedSite B S hS Z.1 Z.2).C _ (smallEtaleRingedSite B S hS Z.1 Z.2).J
-    (structurePresheaf B S hS Z.1)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property _ _
+    (smallEtaleRingedSite B S hS Z.obj Z.property).C _ (smallEtaleRingedSite B S hS Z.obj
+        Z.property).J
+    (structurePresheaf B S hS Z.obj)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O).property _ _
     M N
 
 /-- The tensor product of two isomorphisms. -/
-def moduleTensorMapIso {M M' N N' : Modules.{u, u} B S hS Z.1 Z.2} (e : M ≅ M') (e' : N ≅ N') :
+def moduleTensorMapIso {M M' N N' : Modules.{u, u} B S hS Z.obj Z.property} (e : M ≅
+    M') (e' : N ≅ N') :
     moduleTensor B S hS Z M N ≅ moduleTensor B S hS Z M' N' :=
   @Stacks.SheafOfModules.Invertible.tensorProductIso.{u, u + 1, u}
-    (smallEtaleRingedSite B S hS Z.1 Z.2).C _ (smallEtaleRingedSite B S hS Z.1 Z.2).J
-    (structurePresheaf B S hS Z.1)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property _ _
+    (smallEtaleRingedSite B S hS Z.obj Z.property).C _ (smallEtaleRingedSite B S hS Z.obj
+        Z.property).J
+    (structurePresheaf B S hS Z.obj)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O).property _ _
     _ _ _ _ e e'
 
 /-- The successor step of the integer tensor powers, `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}`
 (Stacks 01CU). -/
-def invertibleTensorPowerSuccIso (L : Modules.{u, u} B S hS Z.1 Z.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).property L]
+def invertibleTensorPowerSuccIso (L : Modules.{u, u} B S hS Z.obj Z.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Z.obj Z.property).O)).property L]
     (n : ℤ) :
-    moduleTensor B S hS Z (invertibleTensorPower B S hS Z.1 Z.2 L n) L ≅
-      invertibleTensorPower B S hS Z.1 Z.2 L (n + 1) :=
+    moduleTensor B S hS Z (invertibleTensorPower B S hS Z.obj Z.property L n) L ≅
+      invertibleTensorPower B S hS Z.obj Z.property L (n + 1) :=
   @Stacks.SheafOfModules.Invertible.tensorPowerSuccIso.{u, u + 1, u}
-    (smallEtaleRingedSite B S hS Z.1 Z.2).C _ (smallEtaleRingedSite B S hS Z.1 Z.2).J
-    (structurePresheaf B S hS Z.1)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property _ _
+    (smallEtaleRingedSite B S hS Z.obj Z.property).C _ (smallEtaleRingedSite B S hS Z.obj
+        Z.property).J
+    (structurePresheaf B S hS Z.obj)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O).property _ _
     L (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL) n
 
 end Tensor
@@ -99,9 +114,10 @@ namespace CoherentObject
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : CoherentSituation B S hS}
-  (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property
+  (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property
       L]
 
 include hL in
@@ -109,18 +125,18 @@ include hL in
 `Coh_{X/B}` over the same test scheme with `𝓖 ≅ 𝓕 ⊗ L_T`.  Then at every point `t ∈ T`,
 `χ(X_t, 𝓖_t ⊗ L_t^{⊗ n}) = χ(X_t, 𝓕_t ⊗ L_t^{⊗ (n + 1)})`. -/
 theorem twistedEuler_mk_tensor (T : SchemesOver D.Y)
-    (F F' : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (F F' : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
     (h₁ : F.IsQuasicoherentOnSite) (h₂ : F.IsFinitePresentationOnSite)
-    (h₃ : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F)
+    (h₃ : IsFlatOver B S hS (D.space T).property (D.projection T).hom F)
     (h₄ : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
       (hU : IsClosed (D.support T F)),
-      IsProperOver B S hS (D.space T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+      IsProperOver B S hS (D.space T).property ((schemeSpaceFunctor B S hS).obj T.left).property
         (D.projection T).hom hp (D.support T F) hU)
     (h₁' : F'.IsQuasicoherentOnSite) (h₂' : F'.IsFinitePresentationOnSite)
-    (h₃' : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F')
+    (h₃' : IsFlatOver B S hS (D.space T).property (D.projection T).hom F')
     (h₄' : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
       (hU : IsClosed (D.support T F')),
-      IsProperOver B S hS (D.space T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+      IsProperOver B S hS (D.space T).property ((schemeSpaceFunctor B S hS).obj T.left).property
         (D.projection T).hom hp (D.support T F') hU)
     (e : F' ≅ moduleTensor B S hS (D.space T) F
       ((modulePullback B S hS (baseChangeProjection D.f T)).obj L))
@@ -135,7 +151,8 @@ theorem twistedEuler_mk_tensor (T : SchemesOver D.Y)
     ((modulePullback B S hS g).mapIso e ≪≫ modulePullbackSheafTensorIso B S hS g F _ ≪≫
       moduleTensorMapIso B S hS (c.fibreSpace t) (Iso.refl _)
         ((modulePullbackTriangle B S hS hk).app L).symm)
-    (Iso.refl ((modulePullback B S hS q).obj (invertibleTensorPower B S hS D.X.1 D.X.2 L n)))
+    (Iso.refl
+        ((modulePullback B S hS q).obj (invertibleTensorPower B S hS D.X.obj D.X.property L n)))
   exact eulerCharacteristicAlong_congr _ _ _ _ _ _ _ (e₁ ≪≫
     moduleTensorAssocIso B S hS (c.fibreSpace t) _ _ _ ≪≫
       moduleTensorMapIso B S hS (c.fibreSpace t) (Iso.refl _)

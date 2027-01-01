@@ -43,7 +43,8 @@ variable (A : Type u) [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
 /-- The inclusion of the ideals of definition among the weak ideals of definition. -/
 abbrev idealsOfDefinitionToWeak : IdealsOfDefinition A ⥤ WeakIdealsOfDefinition A :=
   (show Monotone (fun I : IdealsOfDefinition A =>
-      (⟨I.1, isWeakIdealOfDefinition_of_isIdealOfDefinition I.2⟩ : WeakIdealsOfDefinition A))
+      (⟨I.val,
+          isWeakIdealOfDefinition_of_isIdealOfDefinition I.property⟩ : WeakIdealsOfDefinition A))
     from fun _ _ h => h).functor
 
 /-- Over a pre-admissible ring the ideals of definition are initial among the weak ideals of
@@ -53,12 +54,12 @@ instance initial_idealsOfDefinitionToWeak [Fact (IsPreAdmissible A)] :
     (idealsOfDefinitionToWeak A).Initial := by
   obtain ⟨I, hI⟩ := (Fact.out : IsPreAdmissible A)
   have : IsCodirectedOrder (IdealsOfDefinition A) :=
-    ⟨fun J K => ⟨spfIndexMeet A J K, (show J.1 ⊓ K.1 ≤ J.1 from inf_le_left),
-      (show J.1 ⊓ K.1 ≤ K.1 from inf_le_right)⟩⟩
+    ⟨fun J K => ⟨spfIndexMeet A J K, (show J.val ⊓ K.val ≤ J.val from inf_le_left),
+      (show J.val ⊓ K.val ≤ K.val from inf_le_right)⟩⟩
   have : Nonempty (IdealsOfDefinition A) := ⟨⟨I, hI⟩⟩
   refine (Monotone.initial_functor_iff _).mpr fun J => ?_
-  exact ⟨⟨I ⊓ J.1, isIdealOfDefinition_of_le_of_isOpen hI (hI.1.inter J.2.1) inf_le_left⟩,
-    (show I ⊓ J.1 ≤ J.1 from inf_le_right)⟩
+  exact ⟨⟨I ⊓ J.val, isIdealOfDefinition_of_le_of_isOpen hI (hI.1.inter J.property.1) inf_le_left⟩,
+    (show I ⊓ J.val ≤ J.val from inf_le_right)⟩
 
 /-- **The formal spectrum of an admissible ring is its McQuillan formal spectrum.** Over a
 pre-admissible ring, the limit of the pseudo-discretised structure sheaves of the `Spec (A/I)`

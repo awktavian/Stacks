@@ -79,10 +79,10 @@ the sections of a sheaf of modules over the empty open set form a subsingleton. 
 theorem subsingleton_genericPointStalkModuleOf_sections (F : X.Modules)
     {η : genericPoints X} {U : X.Opens} (hη : (η : X) ∉ U) :
     Subsingleton Γ(genericPointStalkModuleOf X F η, U) := by
-  have h : (X.fromSpecStalk η.1) ⁻¹ᵁ U = ⊥ :=
-    GenericPointGluing.fromSpecStalk_preimage_eq_bot η.2 hη
-  show Subsingleton
-    Γ((Scheme.Modules.pullback (X.fromSpecStalk η.1)).obj F, (X.fromSpecStalk η.1) ⁻¹ᵁ U)
+  have h : (X.fromSpecStalk η.val) ⁻¹ᵁ U = ⊥ :=
+    GenericPointGluing.fromSpecStalk_preimage_eq_bot η.property hη
+  change Subsingleton
+    Γ((Scheme.Modules.pullback (X.fromSpecStalk η.val)).obj F, (X.fromSpecStalk η.val) ⁻¹ᵁ U)
   exact Stacks.Tag0B5PClopenLift.subsingleton_sections_bot _ h
 
 /-! ### The generic-point product -/
@@ -106,12 +106,12 @@ theorem isQuasicoherent_piGenericPointStalkModuleOf (F : X.Modules) [F.IsQuasico
       fun η ↦ (η : X) ∈ (V : X.Opens)) :=
     isIso_restrictPiLift _ _ _ hsub
   have hfinite : Finite {η : genericPoints X // (η : X) ∈ (V : X.Opens)} :=
-    finite_genericPoints_subtype X (hfin (V : X.Opens) V.2.isCompact)
+    finite_genericPoints_subtype X (hfin (V : X.Opens) V.property.isCompact)
   exact (SheafOfModules.isQuasicoherent (V : X.Opens).toScheme.ringCatSheaf).prop_of_iso
     (@asIso _ _ _ _ _ hiso).symm
     (@isQuasicoherent_pi _ _ hfinite _ fun i ↦
       Scheme.Modules.isQuasicoherent_restrictFunctor (V : X.Opens).ι
-        (genericPointStalkModuleOf X F i.1))
+        (genericPointStalkModuleOf X F i.val))
 
 /-- Any module isomorphic to the generic-point product of a quasi-coherent module is
 quasi-coherent. Parts (2) of Stacks Tags 02OW and 0EMH assert such an isomorphism for the sheaf

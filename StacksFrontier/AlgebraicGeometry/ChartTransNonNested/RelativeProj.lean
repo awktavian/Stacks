@@ -260,8 +260,7 @@ open Stacks.AlgebraicGeometry.RelativeProj
 
 namespace Stacks.AlgebraicGeometry.ChartTransRelativeProj
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 
@@ -640,7 +639,10 @@ affine open. The inclusion of opens is a free argument.
 The proof instantiates
 `Stacks.AlgebraicGeometry.ChartTransRelativeProj.tailIso_hom_val_app_eq`, whose subject is a
 variable, at `pushNestedTail`. No conversion is requested underneath the `val.app`: the
-identification is discharged one level up, where it is a single delta step. -/
+identification is discharged one level up, where it is a single delta step. The restricted twist
+is supplied as `restrictedTwist`, the spelling of the statement: inferred from
+`restrictTwistIso` it would be the unfolded restriction, and the kernel would then evaluate the
+comparison on `y` to identify the two spellings underneath the application. -/
 public theorem pushNestedTail_hom_val_app (n : ℤ) (V : (relativeProj A).scheme.Opens)
     (i : (relativeProj A).chart W hW ⁻¹ᵁ V ⟶
       projInclusionMap A W U h hW hU ⁻¹ᵁ ((relativeProj A).chart U hU ⁻¹ᵁ V))
@@ -651,7 +653,8 @@ public theorem pushNestedTail_hom_val_app (n : ℤ) (V : (relativeProj A).scheme
       (restrictTwistIso A W U h hW hU n).hom.val.app
           (op ((relativeProj A).chart W hW ⁻¹ᵁ V))
         ((restrictedTwist A W U h hW hU n).val.map i.op y) :=
-  tailIso_hom_val_app_eq (projInclusionMap A W U h hW hU) ((relativeProj A).chart U hU)
+  tailIso_hom_val_app_eq (R := restrictedTwist A W U h hW hU n)
+    (projInclusionMap A W U h hW hU) ((relativeProj A).chart U hU)
     ((relativeProj A).chart W hW) ((relativeProj A).chart_transition W U h hW hU)
     (restrictTwistIso A W U h hW hU n) (pushNestedTail A W U h hW hU n) rfl V i y
 
@@ -795,8 +798,8 @@ about the affine opens of the *base*: the inverse images of the affine opens are
 the topology of the relative Proj. -/
 public theorem le_iSup_preimage_affine_le (T : S.Opens) :
     (relativeProj A).toBase ⁻¹ᵁ T
-      ≤ ⨆ m : {m : S.affineOpens // (m.1 : S.Opens) ≤ T},
-          (relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens) := by
+      ≤ ⨆ m : {m : S.affineOpens // (m.val : S.Opens) ≤ T},
+          (relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens) := by
   intro x hx
   obtain ⟨m, hmmem, hxm, hmT⟩ :=
     Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens
@@ -809,7 +812,7 @@ variable (W U : S.Opens) (hW : IsAffineOpen W) (hU : IsAffineOpen U) (n : ℤ)
 
 /-- The affine opens of the base contained in both of two opens: the index of the family the
 comparison for a pair with nested inverse images is glued over. -/
-public abbrev meetIndex : Type u := {m : S.affineOpens // (m.1 : S.Opens) ≤ W ⊓ U}
+public abbrev meetIndex : Type u := {m : S.affineOpens // (m.val : S.Opens) ≤ W ⊓ U}
 
 /-- The comparison over the inverse image of a member of that family: both charts are compared
 with the member's own chart, which is a **nested** comparison on each side. -/
@@ -817,16 +820,17 @@ public def meetLoc (m : meetIndex W U) :
     TopCat.Sheaf.LocalModuleEquiv
       (pushforwardVal ((relativeProj A).chart U hU) (twistingSheaf (A.grading U) n))
       (pushforwardVal ((relativeProj A).chart W hW) (twistingSheaf (A.grading W) n))
-      ((relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens)) :=
-  modelPair (cmpNested A (m.1.1 : S.Opens) U (m.2.trans inf_le_right) m.1.2 hU n)
-    (cmpNested A (m.1.1 : S.Opens) W (m.2.trans inf_le_left) m.1.2 hW n)
+      ((relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens)) :=
+  modelPair
+      (cmpNested A (m.val.val : S.Opens) U (m.property.trans inf_le_right) m.val.property hU n)
+    (cmpNested A (m.val.val : S.Opens) W (m.property.trans inf_le_left) m.val.property hW n)
 
 /-- The members of the family cover the inverse image of the smaller open. This is where the
 hypothesis that the two inverse images are nested is used — and the only place. -/
 public theorem le_iSup_preimage_meetIndex
     (hpre : (relativeProj A).toBase ⁻¹ᵁ W ≤ (relativeProj A).toBase ⁻¹ᵁ U) :
     (relativeProj A).toBase ⁻¹ᵁ W
-      ≤ ⨆ m : meetIndex W U, (relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens) := by
+      ≤ ⨆ m : meetIndex W U, (relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens) := by
   refine le_trans (fun x hx => ?_) (le_iSup_preimage_affine_le A (W ⊓ U))
   exact ⟨hx, hpre hx⟩
 
@@ -834,8 +838,8 @@ public theorem le_iSup_preimage_meetIndex
 images.** -/
 public theorem le_iSup_preimage_inf (P Q : S.Opens) (V : (relativeProj A).scheme.Opens)
     (hP : V ≤ (relativeProj A).toBase ⁻¹ᵁ P) (hQ : V ≤ (relativeProj A).toBase ⁻¹ᵁ Q) :
-    V ≤ ⨆ r : {r : S.affineOpens // (r.1 : S.Opens) ≤ P ⊓ Q},
-        (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens) := by
+    V ≤ ⨆ r : {r : S.affineOpens // (r.val : S.Opens) ≤ P ⊓ Q},
+        (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens) := by
   refine le_trans (fun x hx => ?_) (le_iSup_preimage_affine_le A (P ⊓ Q))
   exact ⟨hP hx, hQ hx⟩
 
@@ -844,8 +848,8 @@ needs. -/
 public theorem le_iSup_preimage_inf₃ (P Q R : S.Opens) (V : (relativeProj A).scheme.Opens)
     (hP : V ≤ (relativeProj A).toBase ⁻¹ᵁ P) (hQ : V ≤ (relativeProj A).toBase ⁻¹ᵁ Q)
     (hR : V ≤ (relativeProj A).toBase ⁻¹ᵁ R) :
-    V ≤ ⨆ r : {r : S.affineOpens // (r.1 : S.Opens) ≤ P ⊓ Q ⊓ R},
-        (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens) := by
+    V ≤ ⨆ r : {r : S.affineOpens // (r.val : S.Opens) ≤ P ⊓ Q ⊓ R},
+        (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens) := by
   refine le_trans (fun x hx => ?_) (le_iSup_preimage_affine_le A (P ⊓ Q ⊓ R))
   exact ⟨⟨hP hx, hQ hx⟩, hR hx⟩
 
@@ -854,52 +858,57 @@ base supplied freely. This is the only statement in the file that identifies `me
 `modelPair`, and it is stated at the level of the local isomorphisms, never on sections: at the
 level of the isomorphisms the identification is one delta step, while underneath an `app` it
 drives the elaborator into the pushforward of the twist. -/
-public theorem meetLoc_eq (m : meetIndex W U) (hmW : (m.1.1 : S.Opens) ≤ W)
-    (hmU : (m.1.1 : S.Opens) ≤ U) :
+public theorem meetLoc_eq (m : meetIndex W U) (hmW : (m.val.val : S.Opens) ≤ W)
+    (hmU : (m.val.val : S.Opens) ≤ U) :
     meetLoc A W U hW hU n m
-      = modelPair (cmpNested A (m.1.1 : S.Opens) U hmU m.1.2 hU n)
-          (cmpNested A (m.1.1 : S.Opens) W hmW m.1.2 hW n) :=
+      = modelPair (cmpNested A (m.val.val : S.Opens) U hmU m.val.property hU n)
+          (cmpNested A (m.val.val : S.Opens) W hmW m.val.property hW n) :=
   rfl
 
 /-- **The defining property of `meetLoc`:** following it with the member's comparison of the chart
 of the smaller open recovers the member's comparison of the chart of the larger one, the member's
 own chart cancelling. The equation of local isomorphisms is transported under `app` by `congrArg`,
 which is why `meetLoc_eq` is stated where it is. -/
-public theorem isComposite_meetLoc (m : meetIndex W U) (hmW : (m.1.1 : S.Opens) ≤ W)
-    (hmU : (m.1.1 : S.Opens) ≤ U) (V : (relativeProj A).scheme.Opens)
-    (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens)) :
-    IsComposite (meetLoc A W U hW hU n m) (cmpNested A (m.1.1 : S.Opens) W hmW m.1.2 hW n)
-      (cmpNested A (m.1.1 : S.Opens) U hmU m.1.2 hU n) V hV hV :=
+public theorem isComposite_meetLoc (m : meetIndex W U) (hmW : (m.val.val : S.Opens) ≤ W)
+    (hmU : (m.val.val : S.Opens) ≤ U) (V : (relativeProj A).scheme.Opens)
+    (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens)) :
+    IsComposite (meetLoc A W U hW hU n m)
+        (cmpNested A (m.val.val : S.Opens) W hmW m.val.property hW n)
+      (cmpNested A (m.val.val : S.Opens) U hmU m.val.property hU n) V hV hV :=
   cast (congrArg (fun e : TopCat.Sheaf.LocalModuleEquiv
           (pushforwardVal ((relativeProj A).chart U hU) (twistingSheaf (A.grading U) n))
           (pushforwardVal ((relativeProj A).chart W hW) (twistingSheaf (A.grading W) n))
-          ((relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens)) =>
-        IsComposite e (cmpNested A (m.1.1 : S.Opens) W hmW m.1.2 hW n)
-          (cmpNested A (m.1.1 : S.Opens) U hmU m.1.2 hU n) V hV hV)
+          ((relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens)) =>
+        IsComposite e (cmpNested A (m.val.val : S.Opens) W hmW m.val.property hW n)
+          (cmpNested A (m.val.val : S.Opens) U hmU m.val.property hU n) V hV hV)
       (meetLoc_eq A W U hW hU n m hmW hmU)).symm
-    (isComposite_modelPair (cmpNested A (m.1.1 : S.Opens) U hmU m.1.2 hU n)
-      (cmpNested A (m.1.1 : S.Opens) W hmW m.1.2 hW n) V hV)
+    (isComposite_modelPair (cmpNested A (m.val.val : S.Opens) U hmU m.val.property hU n)
+      (cmpNested A (m.val.val : S.Opens) W hmW m.val.property hW n) V hV)
 
 /-- **Shrinking the member does not change the comparison**, over an open inside the inverse image
 of the smaller member. This is the one place the nested cocycle is consumed, and it is consumed
 twice: once along the chain `k ⊆ m ⊆ U` and once along `k ⊆ m ⊆ W`. -/
 public theorem meetLoc_agreeOn_of_le (hcoc : IsNestedCocycle A n) (m k : meetIndex W U)
-    (hmW : (m.1.1 : S.Opens) ≤ W) (hmU : (m.1.1 : S.Opens) ≤ U) (hkW : (k.1.1 : S.Opens) ≤ W)
-    (hkU : (k.1.1 : S.Opens) ≤ U) (hkm : (k.1.1 : S.Opens) ≤ (m.1.1 : S.Opens))
+    (hmW : (m.val.val : S.Opens) ≤ W) (hmU : (m.val.val : S.Opens) ≤ U)
+        (hkW : (k.val.val : S.Opens) ≤ W)
+    (hkU : (k.val.val : S.Opens) ≤ U) (hkm : (k.val.val : S.Opens) ≤ (m.val.val : S.Opens))
     (V : (relativeProj A).scheme.Opens)
-    (hVm : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens))
-    (hVk : V ≤ (relativeProj A).toBase ⁻¹ᵁ (k.1.1 : S.Opens)) :
+    (hVm : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens))
+    (hVk : V ≤ (relativeProj A).toBase ⁻¹ᵁ (k.val.val : S.Opens)) :
     AgreeOn (meetLoc A W U hW hU n m) (meetLoc A W U hW hU n k) V hVm hVk :=
   agreeOn_of_model (meetLoc A W U hW hU n k) (meetLoc A W U hW hU n m)
-    (cmpNested A (k.1.1 : S.Opens) U hkU k.1.2 hU n)
-    (cmpNested A (k.1.1 : S.Opens) W hkW k.1.2 hW n)
-    (cmpNested A (m.1.1 : S.Opens) U hmU m.1.2 hU n)
-    (cmpNested A (m.1.1 : S.Opens) W hmW m.1.2 hW n)
-    (cmpNested A (k.1.1 : S.Opens) (m.1.1 : S.Opens) hkm k.1.2 m.1.2 n) V hVk hVm
+    (cmpNested A (k.val.val : S.Opens) U hkU k.val.property hU n)
+    (cmpNested A (k.val.val : S.Opens) W hkW k.val.property hW n)
+    (cmpNested A (m.val.val : S.Opens) U hmU m.val.property hU n)
+    (cmpNested A (m.val.val : S.Opens) W hmW m.val.property hW n)
+    (cmpNested A (k.val.val : S.Opens) (m.val.val : S.Opens) hkm k.val.property m.val.property n)
+        V hVk hVm
     (isComposite_meetLoc A W U hW hU n k hkW hkU V hVk)
     (isComposite_meetLoc A W U hW hU n m hmW hmU V hVm)
-    (hcoc (k.1.1 : S.Opens) (m.1.1 : S.Opens) U hkm hmU hkU k.1.2 m.1.2 hU V hVk hVm)
-    (hcoc (k.1.1 : S.Opens) (m.1.1 : S.Opens) W hkm hmW hkW k.1.2 m.1.2 hW V hVk hVm)
+    (hcoc (k.val.val : S.Opens) (m.val.val : S.Opens) U hkm hmU hkU k.val.property m.val.property hU
+        V hVk hVm)
+    (hcoc (k.val.val : S.Opens) (m.val.val : S.Opens) W hkm hmW hkW k.val.property m.val.property hW
+        V hVk hVm)
 
 /-- **The comparisons over two members of the family agree on any open inside both inverse
 images.** The two members need not be nested, and their meet need not be affine; what is used is
@@ -907,27 +916,30 @@ that the affine opens of the base below the meet cover it, and that over the inv
 an affine open both comparisons are that open's own comparison. -/
 public theorem meetLoc_agreeOn (hcoc : IsNestedCocycle A n) (m m' : meetIndex W U)
     (V : (relativeProj A).scheme.Opens)
-    (hVm : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens))
-    (hVm' : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m'.1.1 : S.Opens)) :
+    (hVm : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens))
+    (hVm' : V ≤ (relativeProj A).toBase ⁻¹ᵁ (m'.val.val : S.Opens)) :
     AgreeOn (meetLoc A W U hW hU n m) (meetLoc A W U hW hU n m') V hVm hVm' := by
-  have key : ∀ (q : meetIndex W U) (r : meetIndex W U) (hrq : (r.1.1 : S.Opens) ≤ q.1.1)
+  have key : ∀ (q : meetIndex W U) (r : meetIndex W U) (hrq : (r.val.val : S.Opens) ≤ q.val.val)
       (V' : (relativeProj A).scheme.Opens)
-      (hV'q : V' ≤ (relativeProj A).toBase ⁻¹ᵁ (q.1.1 : S.Opens))
-      (hV'r : V' ≤ (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens)),
+      (hV'q : V' ≤ (relativeProj A).toBase ⁻¹ᵁ (q.val.val : S.Opens))
+      (hV'r : V' ≤ (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens)),
       AgreeOn (meetLoc A W U hW hU n q) (meetLoc A W U hW hU n r) V' hV'q hV'r :=
     fun q r hrq V' hV'q hV'r =>
-      meetLoc_agreeOn_of_le A W U hW hU n hcoc q r (q.2.trans inf_le_left)
-        (q.2.trans inf_le_right) (hrq.trans (q.2.trans inf_le_left))
-        (hrq.trans (q.2.trans inf_le_right)) hrq V' hV'q hV'r
+      meetLoc_agreeOn_of_le A W U hW hU n hcoc q r (q.property.trans inf_le_left)
+        (q.property.trans inf_le_right) (hrq.trans (q.property.trans inf_le_left))
+        (hrq.trans (q.property.trans inf_le_right)) hrq V' hV'q hV'r
   exact agreeOn_of_cover (isSheaf_pushChart A W hW n) (meetLoc A W U hW hU n m)
     (meetLoc A W U hW hU n m')
-    (fun r : {r : S.affineOpens // (r.1 : S.Opens) ≤ (m.1.1 : S.Opens) ⊓ (m'.1.1 : S.Opens)} =>
-      (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens))
+    (fun r : {r : S.affineOpens // (r.val : S.Opens) ≤ (m.val.val : S.Opens) ⊓
+        (m'.val.val : S.Opens)} =>
+      (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens))
     (fun r V' hV'm hV'm' hV'r s' =>
-      (key m ⟨r.1, (r.2.trans inf_le_left).trans m.2⟩ (r.2.trans inf_le_left) V' hV'm hV'r s').trans
-        (key m' ⟨r.1, (r.2.trans inf_le_left).trans m.2⟩ (r.2.trans inf_le_right) V' hV'm' hV'r
+      (key m ⟨r.val, (r.property.trans inf_le_left).trans m.property⟩ (r.property.trans inf_le_left)
+          V' hV'm hV'r s').trans
+        (key m' ⟨r.val, (r.property.trans inf_le_left).trans m.property⟩
+            (r.property.trans inf_le_right) V' hV'm' hV'r
           s').symm)
-    V hVm hVm' (le_iSup_preimage_inf A (m.1.1 : S.Opens) (m'.1.1 : S.Opens) V hVm hVm')
+    V hVm hVm' (le_iSup_preimage_inf A (m.val.val : S.Opens) (m'.val.val : S.Opens) V hVm hVm')
 
 /-- **Tag 01NO's twist comparison for a pair of affine opens of the base whose inverse images are
 nested, on sections.** This, and not `cmpNested`, is the field
@@ -951,10 +963,10 @@ public def cmpGen (hpre : (relativeProj A).toBase ⁻¹ᵁ W ≤ (relativeProj A
 comparison is that open's own comparison. This is the only computational handle on `cmpGen`. -/
 public theorem cmpGen_agreeOn_meetLoc
     (hpre : (relativeProj A).toBase ⁻¹ᵁ W ≤ (relativeProj A).toBase ⁻¹ᵁ U)
-    (hcoc : IsNestedCocycle A n) (p : S.affineOpens) (hpW : (p.1 : S.Opens) ≤ W)
-    (hpU : (p.1 : S.Opens) ≤ U) (V : (relativeProj A).scheme.Opens)
+    (hcoc : IsNestedCocycle A n) (p : S.affineOpens) (hpW : (p.val : S.Opens) ≤ W)
+    (hpU : (p.val : S.Opens) ≤ U) (V : (relativeProj A).scheme.Opens)
     (hVW : V ≤ (relativeProj A).toBase ⁻¹ᵁ W)
-    (hVp : V ≤ (relativeProj A).toBase ⁻¹ᵁ (p.1 : S.Opens)) :
+    (hVp : V ≤ (relativeProj A).toBase ⁻¹ᵁ (p.val : S.Opens)) :
     AgreeOn (cmpGen A W U hW hU n hpre hcoc) (meetLoc A W U hW hU n ⟨p, le_inf hpW hpU⟩)
       V hVW hVp :=
   fun s => TopCat.Sheaf.LocalModuleEquiv.glueLE_app_of_le (isSheaf_pushChart A U hU n)
@@ -971,12 +983,13 @@ comparison followed by the comparison of `p`'s chart with the target is the comp
 chart with the source. -/
 private theorem isComposite_cmpGen (W U : S.Opens) (hW : IsAffineOpen W) (hU : IsAffineOpen U)
     (n : ℤ) (hpre : (relativeProj A).toBase ⁻¹ᵁ W ≤ (relativeProj A).toBase ⁻¹ᵁ U)
-    (hcoc : IsNestedCocycle A n) (p : S.affineOpens) (hpW : (p.1 : S.Opens) ≤ W)
-    (hpU : (p.1 : S.Opens) ≤ U) (V : (relativeProj A).scheme.Opens)
+    (hcoc : IsNestedCocycle A n) (p : S.affineOpens) (hpW : (p.val : S.Opens) ≤ W)
+    (hpU : (p.val : S.Opens) ≤ U) (V : (relativeProj A).scheme.Opens)
     (hVW : V ≤ (relativeProj A).toBase ⁻¹ᵁ W)
-    (hVp : V ≤ (relativeProj A).toBase ⁻¹ᵁ (p.1 : S.Opens)) :
-    IsComposite (cmpGen A W U hW hU n hpre hcoc) (cmpNested A (p.1 : S.Opens) W hpW p.2 hW n)
-      (cmpNested A (p.1 : S.Opens) U hpU p.2 hU n) V hVp hVW :=
+    (hVp : V ≤ (relativeProj A).toBase ⁻¹ᵁ (p.val : S.Opens)) :
+    IsComposite (cmpGen A W U hW hU n hpre hcoc)
+        (cmpNested A (p.val : S.Opens) W hpW p.property hW n)
+      (cmpNested A (p.val : S.Opens) U hpU p.property hU n) V hVp hVW :=
   isComposite_of_agreeOn _ (meetLoc A W U hW hU n ⟨p, le_inf hpW hpU⟩) _ _ V hVp hVW hVp
     (cmpGen_agreeOn_meetLoc A W U hW hU n hpre hcoc p hpW hpU V hVW hVp)
     (isComposite_meetLoc A W U hW hU n ⟨p, le_inf hpW hpU⟩ hpW hpU V hVp)
@@ -1001,21 +1014,21 @@ public theorem cmpGen_comp (n : ℤ) (hcoc : IsNestedCocycle A n) (W W' U : S.Op
       (cmpGen A W U hW hU n hWU hcoc) V hV hV' := by
   refine isComposite_of_cover (isSheaf_pushChart A W hW n) (cmpGen A W' U hW' hU n hW'U hcoc)
     (cmpGen A W W' hW hW' n hWW' hcoc) (cmpGen A W U hW hU n hWU hcoc)
-    (fun r : {r : S.affineOpens // (r.1 : S.Opens) ≤ W ⊓ W' ⊓ U} =>
-      (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens))
+    (fun r : {r : S.affineOpens // (r.val : S.Opens) ≤ W ⊓ W' ⊓ U} =>
+      (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens))
     (fun r V₀ hV₀ hV₁ hV₀r => ?_) V hV hV'
     (le_iSup_preimage_inf₃ A W W' U V hV hV' (hV'.trans hW'U))
-  have hrW : (r.1.1 : S.Opens) ≤ W := r.2.trans (inf_le_left.trans inf_le_left)
-  have hrW' : (r.1.1 : S.Opens) ≤ W' := r.2.trans (inf_le_left.trans inf_le_right)
-  have hrU : (r.1.1 : S.Opens) ≤ U := r.2.trans inf_le_right
+  have hrW : (r.val.val : S.Opens) ≤ W := r.property.trans (inf_le_left.trans inf_le_left)
+  have hrW' : (r.val.val : S.Opens) ≤ W' := r.property.trans (inf_le_left.trans inf_le_right)
+  have hrU : (r.val.val : S.Opens) ≤ U := r.property.trans inf_le_right
   exact isComposite_of_model (cmpGen A W' U hW' hU n hW'U hcoc)
     (cmpGen A W W' hW hW' n hWW' hcoc) (cmpGen A W U hW hU n hWU hcoc)
-    (cmpNested A (r.1.1 : S.Opens) U hrU r.1.2 hU n)
-    (cmpNested A (r.1.1 : S.Opens) W' hrW' r.1.2 hW' n)
-    (cmpNested A (r.1.1 : S.Opens) W hrW r.1.2 hW n) V₀ hV₀ hV₁ hV₀r
-    (isComposite_cmpGen A W' U hW' hU n hW'U hcoc r.1 hrW' hrU V₀ hV₁ hV₀r)
-    (isComposite_cmpGen A W W' hW hW' n hWW' hcoc r.1 hrW hrW' V₀ hV₀ hV₀r)
-    (isComposite_cmpGen A W U hW hU n hWU hcoc r.1 hrW hrU V₀ hV₀ hV₀r)
+    (cmpNested A (r.val.val : S.Opens) U hrU r.val.property hU n)
+    (cmpNested A (r.val.val : S.Opens) W' hrW' r.val.property hW' n)
+    (cmpNested A (r.val.val : S.Opens) W hrW r.val.property hW n) V₀ hV₀ hV₁ hV₀r
+    (isComposite_cmpGen A W' U hW' hU n hW'U hcoc r.val hrW' hrU V₀ hV₁ hV₀r)
+    (isComposite_cmpGen A W W' hW hW' n hWW' hcoc r.val hrW hrW' V₀ hV₀ hV₀r)
+    (isComposite_cmpGen A W U hW hU n hWU hcoc r.val hrW hrU V₀ hV₀ hV₀r)
 
 
 /-- **The chart data of a relative projective spectrum, presented by local models**, in a fixed
@@ -1034,21 +1047,23 @@ datum, so the glued sheaf of modules and the chart identification exist as soon 
 `IsNestedCocycle` does. -/
 public def modelData (n : ℤ) (hcoc : IsNestedCocycle A n) :
     ModelData (relativeProj A).scheme
-      (fun i : S.affineOpens => (relativeProj A).toBase ⁻¹ᵁ (i.1 : S.Opens)) where
-  chart i := AlgebraicGeometry.Proj (A.grading (i.1 : S.Opens))
-  hom i := (relativeProj A).chart (i.1 : S.Opens) i.2
-  sheaf i := twistingSheaf (A.grading (i.1 : S.Opens)) n
+      (fun i : S.affineOpens => (relativeProj A).toBase ⁻¹ᵁ (i.val : S.Opens)) where
+  chart i := AlgebraicGeometry.Proj (A.grading (i.val : S.Opens))
+  hom i := (relativeProj A).chart (i.val : S.Opens) i.property
+  sheaf i := twistingSheaf (A.grading (i.val : S.Opens)) n
   κ := S.affineOpens
-  L k := (relativeProj A).toBase ⁻¹ᵁ (k.1 : S.Opens)
+  L k := (relativeProj A).toBase ⁻¹ᵁ (k.val : S.Opens)
   isRefinedBy_chartOpen i :=
-    isRefinedBy_preimage_affineOpens (relativeProj A).toBase (i.1 : S.Opens)
+    isRefinedBy_preimage_affineOpens (relativeProj A).toBase (i.val : S.Opens)
   isRefinedBy_inf k k' := isRefinedBy_inf_preimage_affineOpens (relativeProj A).toBase k k'
-  model k := pushforwardVal ((relativeProj A).chart (k.1 : S.Opens) k.2)
-    (twistingSheaf (A.grading (k.1 : S.Opens)) n)
-  cmp k i hi := cmpGen A (k.1 : S.Opens) (i.1 : S.Opens) k.2 i.2 n hi hcoc
-  modelTrans k k' hkk' := cmpGen A (k.1 : S.Opens) (k'.1 : S.Opens) k.2 k'.2 n hkk' hcoc
+  model k := pushforwardVal ((relativeProj A).chart (k.val : S.Opens) k.property)
+    (twistingSheaf (A.grading (k.val : S.Opens)) n)
+  cmp k i hi := cmpGen A (k.val : S.Opens) (i.val : S.Opens) k.property i.property n hi hcoc
+  modelTrans k k' hkk' :=
+      cmpGen A (k.val : S.Opens) (k'.val : S.Opens) k.property k'.property n hkk' hcoc
   cmp_modelTrans k k' hkk' i hi V hV :=
-    cmpGen_comp A n hcoc (k.1 : S.Opens) (k'.1 : S.Opens) (i.1 : S.Opens) k.2 k'.2 i.2 hkk' hi
+    cmpGen_comp A n hcoc (k.val : S.Opens) (k'.val : S.Opens) (i.val : S.Opens) k.property
+        k'.property i.property hkk' hi
       (hkk'.trans hi) V hV (hV.trans hkk')
 
 /-- **The glued twist on the relative projective spectrum**, in a fixed integer degree,
@@ -1073,7 +1088,7 @@ public def chartIso (n : ℤ) (hcoc : IsNestedCocycle A n) (i : S.affineOpens)
     Scheme.Modules.restrict (modelData A n hcoc).glued ((modelData A n hcoc).hom i)
       ≅ (modelData A n hcoc).sheaf i :=
   ModelData.chartIso (modelData A n hcoc) i (hom_isOpenImmersion := hchart)
-    (RelativeProjTwistGlue.chart_image_top (relativeProj A) (i.1 : S.Opens) i.2).le
+    (RelativeProjTwistGlue.chart_image_top (relativeProj A) (i.val : S.Opens) i.property).le
 
 end Stacks.AlgebraicGeometry.ChartTransRelativeProj
 

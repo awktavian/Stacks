@@ -52,8 +52,8 @@ over the base. -/
 theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_finitePresentation
     (s : HomSituation B S hS) (hfp : IsFinitePresentation B S hS s.f.hom)
     (hF : s.F.IsFinitePresentationOnSite) (hG : s.G.IsFinitePresentationOnSite)
-    (hGflat : IsFlatOver B S hS s.X.2 s.f.hom s.G)
-    (hGsupp : HasProperSupport B S hS s.X.2 s.base.2 s.f.hom
+    (hGflat : IsFlatOver B S hS s.X.property s.f.hom s.G)
+    (hGsupp : HasProperSupport B S hS s.X.property s.base.property s.f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp.1)
       ((SheafOfModules.toSheaf _).obj s.G)) :
     s.IsAffineFinitePresentationAlgebraicSpaceOverBase (modulePushforwardCoherence B S hS) :=
@@ -69,8 +69,8 @@ base. Without the bound on `𝓕` the assertion is false on the size-bounded sit
 theorem isAffineAlgebraicSpaceOverBase_of_finitePresentation
     (s : HomSituation B S hS) (hc : ModulePushforwardCoherence B S hS)
     (hfp : IsFinitePresentation B S hS s.f.hom)
-    (hG : s.G.IsFinitePresentationOnSite) (hGflat : IsFlatOver B S hS s.X.2 s.f.hom s.G)
-    (hGsupp : HasProperSupport B S hS s.X.2 s.base.2 s.f.hom
+    (hG : s.G.IsFinitePresentationOnSite) (hGflat : IsFlatOver B S hS s.X.property s.f.hom s.G)
+    (hGsupp : HasProperSupport B S hS s.X.property s.base.property s.f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp.1)
       ((SheafOfModules.toSheaf _).obj s.G))
     (hF : ∃ μ < B.cutoff, IsEtaleLocallyGeneratedBelow B S hS μ s.F) :

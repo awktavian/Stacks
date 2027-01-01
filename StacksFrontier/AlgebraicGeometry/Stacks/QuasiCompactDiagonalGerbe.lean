@@ -264,7 +264,7 @@ lying over `v : V ⟶ A`, factors the 1-morphism named by the first through `v` 
 named by the second. -/
 noncomputable def fibreObjectStackMapFactorIso (f : 𝒳 ⟶ 𝒴) {A V : BigFppfOver B S hS}
     (v : V ⟶ A) (x : 𝒳.val.val.p.Fiber V) (y : 𝒴.val.val.p.Fiber A)
-    (ψ : (CatFiberedInGroupoids.homFunctor f.hom).obj x.1 ⟶ y.1)
+    (ψ : (CatFiberedInGroupoids.homFunctor f.hom).obj x.val ⟶ y.val)
     (hψ : 𝒴.val.val.p.IsHomLift v ψ) :
     Stack.fibreObjectStackMap B S hS 𝒳 V x ≫ f ≅
       Stack.schemeStackMap B S hS v ≫ Stack.fibreObjectStackMap B S hS 𝒴 A y := by
@@ -278,7 +278,7 @@ noncomputable def fibreObjectStackMapFactorIso (f : 𝒳 ⟶ 𝒴) {A V : BigFpp
         (Functor.Fiber.fiberInclusion.map ex.hom)) :=
     PresheafOfCategories.isHomLift_map_of_comp hw (𝟙 V) _ inferInstance
   have i0 : 𝒴.val.val.p.IsHomLift (𝟙 A) (Functor.Fiber.fiberInclusion.map ey.inv) :=
-    ey.inv.2
+    ey.inv.property
   have i2 : 𝒴.val.val.p.IsHomLift v (ψ ≫ Functor.Fiber.fiberInclusion.map ey.inv) :=
     @IsHomLift.comp_lift_id_right' _ _ _ _ 𝒴.val.val.p _ _ _ _ _ v ψ hψ A
       (Functor.Fiber.fiberInclusion.map ey.inv) i0
@@ -333,7 +333,7 @@ private theorem exists_fibreObjectStackMap_comp_iso {𝒲 : Stack.AlgebraicStack
     (f : 𝒳 ⟶ 𝒴) {A V : BigFppfOver B S hS} (v : V ⟶ A)
     (u : Stack.schemeStack.{u, w} B S hS A ⟶ 𝒲) (π : 𝒲 ⟶ 𝒴) {x}
     (ψ : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶
-      (stackMapFibreObject B S hS A (u ≫ π)).1)
+      (stackMapFibreObject B S hS A (u ≫ π)).val)
     (hψ : 𝒴.val.val.p.IsHomLift v ψ) :
     ∃ y : 𝒳.val.val.p.Fiber V, Nonempty (Stack.fibreObjectStackMap B S hS 𝒳 V y ≫ f ≅
       (Stack.schemeStackMap B S hS v ≫ u) ≫ π) :=
@@ -501,11 +501,11 @@ theorem isQuasiCompactMorphism_diagonal_of_isGerbeOver (f : 𝒳 ⟶ 𝒴)
   intro _
   set u := α ≫ q with hu
   obtain ⟨R₁, hR₁, hcov₁⟩ := hf.locally_essSurj
-    (stackMapFibreObject B S hS A (u ≫ (productSquare B S hS 𝒴 𝒴).fst)).1
-    (stackMapFibreObject B S hS A (u ≫ (productSquare B S hS 𝒴 𝒴).fst)).2
+    (stackMapFibreObject B S hS A (u ≫ (productSquare B S hS 𝒴 𝒴).fst)).val
+    (stackMapFibreObject B S hS A (u ≫ (productSquare B S hS 𝒴 𝒴).fst)).property
   obtain ⟨R₂, hR₂, hcov₂⟩ := hf.locally_essSurj
-    (stackMapFibreObject B S hS A (u ≫ (productSquare B S hS 𝒴 𝒴).snd)).1
-    (stackMapFibreObject B S hS A (u ≫ (productSquare B S hS 𝒴 𝒴).snd)).2
+    (stackMapFibreObject B S hS A (u ≫ (productSquare B S hS 𝒴 𝒴).snd)).val
+    (stackMapFibreObject B S hS A (u ≫ (productSquare B S hS 𝒴 𝒴).snd)).property
   obtain ⟨I, hI, V, v, hVaff, hVR, hVcov⟩ :=
     Stack.exists_finite_affine_family_of_mem_topology B S hS hAaff
       ((BigFppfOver.topology B S hS).intersection_covering hR₁ hR₂)

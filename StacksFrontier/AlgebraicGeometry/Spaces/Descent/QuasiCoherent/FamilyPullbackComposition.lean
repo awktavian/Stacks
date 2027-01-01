@@ -78,7 +78,7 @@ since the proof obligations of
 `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionOn` depend on it. -/
 theorem transitionOn_congr_map {I : Type v} {X : AlgebraicSpaces B S hS}
     (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
-    (F : ∀ i, Modules.{u, u} B S hS (Y i).1 (Y i).2)
+    (F : ∀ i, Modules.{u, u} B S hS (Y i).obj (Y i).property)
     (φ : ∀ i j, (modulePullback B S hS (pairFst B S hS Y f i j)).obj (F i) ≅
       (modulePullback B S hS (pairSnd B S hS Y f i j)).obj (F j))
     {T : AlgebraicSpaces B S hS} (i j : I) {v v' : T ⟶ pair B S hS Y f i j} (hv : v = v')
@@ -103,7 +103,7 @@ reduction in it; a consumer whose middle isomorphism is a pairwise isomorphism o
 datum read on a test space instantiates it with nothing to compute. -/
 theorem compIso_trans_cancel {A A' P T T' T₂ T₂' : AlgebraicSpaces B S hS}
     (q : P ⟶ T) (f : T ⟶ T') (e : T' ⟶ A) (q' : P ⟶ T₂) (f' : T₂ ⟶ T₂') (e' : T₂' ⟶ A')
-    (N : Modules.{u, u} B S hS A.1 A.2) (N' : Modules.{u, u} B S hS A'.1 A'.2)
+    (N : Modules.{u, u} B S hS A.obj A.property) (N' : Modules.{u, u} B S hS A'.obj A'.property)
     (Tm : (modulePullback B S hS (q ≫ f ≫ e)).obj N ≅
       (modulePullback B S hS (q' ≫ f' ≫ e')).obj N') :
     (modulePullback B S hS q).mapIso ((modulePullbackCompIso B S hS f e).app N) ≪≫

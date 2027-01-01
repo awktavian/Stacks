@@ -158,47 +158,47 @@ theorem IsUniversalFirstOrderThickening.exists_etaleLocalization
   -- Stacks 05ZH at the first-order thickening `Z ⊂ Z'` extends it across the thickening.
   have := essSurj_spacesBaseChange_of_isFirstOrderThickening B S hS jZ hthick
   obtain ⟨D, ⟨iso⟩⟩ := Functor.EssSurj.mem_essImage (spacesBaseChange B S hS jZ).functor C
-  have hg : IsEtale B S hS D.1.hom.hom := D.2
+  have hg : IsEtale B S hS D.obj.hom.hom := D.property
   let FD := (spacesBaseChange B S hS jZ).functor.obj D
   -- The base-change square of the extension along the inclusion of `Z`, read in presheaves.
-  have hDpb : IsPullback ((spacesBaseChange B S hS jZ).projection.app D).hom FD.1.hom.hom
-      D.1.hom.hom Z.ι :=
+  have hDpb : IsPullback ((spacesBaseChange B S hS jZ).projection.app D).hom FD.obj.hom.hom
+      D.obj.hom.hom Z.ι :=
     AlgebraicSpaces.isPullback_hom B S hS ((spacesBaseChange B S hS jZ).isPullback D)
   -- The inverse image of `Z` along the extension is cartesian over the inclusion of `Z` too.
-  have hpre := Subfunctor.isPullback_preimage D.1.hom.hom Z
+  have hpre := Subfunctor.isPullback_preimage D.obj.hom.hom Z
   let hk := hDpb.isoIsPullback _ _ hpre.flip
-  have hksnd : hk.hom ≫ Z.fromPreimage D.1.hom.hom = FD.1.hom.hom :=
+  have hksnd : hk.hom ≫ Z.fromPreimage D.obj.hom.hom = FD.obj.hom.hom :=
     hDpb.isoIsPullback_hom_snd _ _ hpre.flip
   -- The isomorphism of objects of the site, read in presheaves.
   let I := (SpacesEtale.toSpaces B S hS Zsp).mapIso iso
-  let eP : FD.1.left.obj ≅ V₀.obj :=
+  let eP : FD.obj.left.obj ≅ V₀.obj :=
     { hom := I.hom.hom, inv := I.inv.hom
       hom_inv_id := congrArg (fun k ↦ k.hom) I.hom_inv_id
       inv_hom_id := congrArg (fun k ↦ k.hom) I.inv_hom_id }
-  have hov : eP.hom ≫ v = FD.1.hom.hom :=
-    congrArg (fun k : FD.1.left ⟶ Zsp ↦ k.hom) (Over.w iso.hom.hom)
+  have hov : eP.hom ≫ v = FD.obj.hom.hom :=
+    congrArg (fun k : FD.obj.left ⟶ Zsp ↦ k.hom) (Over.w iso.hom.hom)
   -- Composing the two gives the identification of `g⁻¹(Z)` with the given `V` over `Z`.
-  let e : (Z.preimage D.1.hom.hom).toFunctor ≅ V₀.obj := hk.symm ≪≫ eP
-  have hev : e.hom ≫ v = Z.fromPreimage D.1.hom.hom := by
-    show (hk.inv ≫ eP.hom) ≫ v = Z.fromPreimage D.1.hom.hom
+  let e : (Z.preimage D.obj.hom.hom).toFunctor ≅ V₀.obj := hk.symm ≪≫ eP
+  have hev : e.hom ≫ v = Z.fromPreimage D.obj.hom.hom := by
+    change (hk.inv ≫ eP.hom) ≫ v = Z.fromPreimage D.obj.hom.hom
     rw [Category.assoc, hov, ← hksnd, ← Category.assoc, hk.inv_hom_id, Category.id_comp]
   -- `g⁻¹(Z) ⊂ V'` is a first-order thickening, the extension being étale.
-  have hVfo : IsFirstOrderThickening B S hS D.1.left (Z.preimage D.1.hom.hom) :=
-    isNthOrderThickening_preimage_of_isEtale B S hS Z D.1.hom hg hZ.firstOrder
+  have hVfo : IsFirstOrderThickening B S hS D.obj.left (Z.preimage D.obj.hom.hom) :=
+    isNthOrderThickening_preimage_of_isEtale B S hS Z D.obj.hom hg hZ.firstOrder
   have hφFE : FormallyEtale φ.hom :=
     ((isEtale_iff_isLocallyOfFinitePresentation_and_formallyEtale B S hS
       U.property X.property φ.hom).mp hφ).2
   have hsolid : (e.hom ≫ u.hom) ≫ φ.hom =
-      (Z.preimage D.1.hom.hom).ι ≫ D.1.hom.hom ≫ p.hom := by
+      (Z.preimage D.obj.hom.hom).ι ≫ D.obj.hom.hom ≫ p.hom := by
     rw [Category.assoc, hcomm, reassoc_of% hev, reassoc_of% Subfunctor.fromPreimage_ι]
   -- Stacks 0611 for the formally étale `φ` extends `V ⟶ U` to `V' ⟶ U`.
   obtain ⟨rho, hrho, -⟩ := FormallyEtale.existsUnique_lift_of_firstOrderThickening B S hS φ hφFE
-    (Z.preimage D.1.hom.hom) hVfo (e.hom ≫ u.hom) (D.1.hom.hom ≫ p.hom) hsolid
-  have hr : ObjectProperty.homMk rho ≫ φ = D.1.hom ≫ p := ObjectProperty.hom_ext _ hrho.2
-  exact ⟨D.1.left, D.1.hom, ObjectProperty.homMk rho, Z.preimage D.1.hom.hom,
-    Z.fromPreimage D.1.hom.hom, e, hg, hpre, hr, hev, hrho.1,
-    IsUniversalFirstOrderThickening.etaleLocalization B S hS Z p hZ φ hφ D.1.hom hg
-      (ObjectProperty.homMk rho) hr (Z.preimage D.1.hom.hom) (Z.fromPreimage D.1.hom.hom) hpre⟩
+    (Z.preimage D.obj.hom.hom) hVfo (e.hom ≫ u.hom) (D.obj.hom.hom ≫ p.hom) hsolid
+  have hr : ObjectProperty.homMk rho ≫ φ = D.obj.hom ≫ p := ObjectProperty.hom_ext _ hrho.2
+  exact ⟨D.obj.left, D.obj.hom, ObjectProperty.homMk rho, Z.preimage D.obj.hom.hom,
+    Z.fromPreimage D.obj.hom.hom, e, hg, hpre, hr, hev, hrho.1,
+    IsUniversalFirstOrderThickening.etaleLocalization B S hS Z p hZ φ hφ D.obj.hom hg
+      (ObjectProperty.homMk rho) hr (Z.preimage D.obj.hom.hom) (Z.fromPreimage D.obj.hom.hom) hpre⟩
 
 /-! ### The whole of Stacks 060D -/
 
@@ -289,7 +289,7 @@ theorem etaleLocalization_commutes_universalFirstOrderThickening
       W q hW (eW ≪≫ e.symm) he
   refine ⟨m, hmE, ?_, hmover⟩
   rw [hmres]
-  show (eW.hom ≫ e.inv) ≫ V.ι ≫ g.hom = eW.hom ≫ v ≫ Z.ι
+  change (eW.hom ≫ e.inv) ≫ V.ι ≫ g.hom = eW.hom ≫ v ≫ Z.ι
   simp only [Category.assoc]
   rw [← hsqV.w, ← hc]
   simp only [Category.assoc]

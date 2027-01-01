@@ -126,7 +126,7 @@ theorem length_self_eq_length_mul_of_tensor_flat {A R C R' : Type v} [CommRing A
       { toFun := φ
         map_add' := map_add φ
         map_smul' := fun a t => by
-          show φ (a • t) = a • φ t
+          change φ (a • t) = a • φ t
           rw [Algebra.smul_def, Algebra.smul_def, map_mul, ← hφ a]
           rfl } hbij
   rw [← Module.length_eq_of_surjective (S := R) (R := R') (M := R') hR', ← e.length_eq,
@@ -255,7 +255,7 @@ theorem IntegralClosedSubspace.genericPoint_mem_genericPoints
     W.genericPoint D.site D.base D.base_mem ∈
       genericPoints (points D.site D.base D.base_mem W.subspace.toFunctor) := by
   let := W.irreducibleSpace_points D.site D.base D.base_mem
-  show closure {W.genericPoint D.site D.base D.base_mem} ∈ irreducibleComponents _
+  change closure {W.genericPoint D.site D.base D.base_mem} ∈ irreducibleComponents _
   rw [W.closure_singleton_genericPoint D.site D.base D.base_mem]
   exact ⟨IrreducibleSpace.isIrreducible_univ _, fun _ _ _ => Set.subset_univ _⟩
 
@@ -276,7 +276,7 @@ theorem ambientGenericPoint_closedSetComponent (hY : IsAlgebraicSpace D.site D.b
     (hYdec : IsDecentSpace D.site D.base D.base_mem Y)
     (T : Set (points D.site D.base D.base_mem Y)) (hT : IsClosed T)
     (C : irreducibleComponents T) (η : points D.site D.base D.base_mem Y) (hη : η ∈ T)
-    (hC : IsGenericPoint (⟨η, hη⟩ : T) C.1) :
+    (hC : IsGenericPoint (⟨η, hη⟩ : T) C.val) :
     (closedSetComponent D.site D.base D.base_mem hY hYdec T hT C).ambientGenericPoint
       D.site D.base D.base_mem = η := by
   have hgen : IsGenericPoint η (subspacePointSet D.site D.base D.base_mem Y
@@ -294,7 +294,7 @@ theorem eq_closedSetComponent_of_mem (hY : IsAlgebraicSpace D.site D.base D.base
     (hYdec : IsDecentSpace D.site D.base D.base_mem Y)
     (T : Set (points D.site D.base D.base_mem Y)) (hT : IsClosed T)
     (C : irreducibleComponents T) (η : points D.site D.base D.base_mem Y) (hη : η ∈ T)
-    (hC : IsGenericPoint (⟨η, hη⟩ : T) C.1)
+    (hC : IsGenericPoint (⟨η, hη⟩ : T) C.val)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (C' : irreducibleComponents T)
     (hW : subspacePointSet D.site D.base D.base_mem Y W.subspace = Subtype.val '' (C' : Set T))
     (hηW : η ∈ subspacePointSet D.site D.base D.base_mem Y W.subspace) :
@@ -304,11 +304,11 @@ theorem eq_closedSetComponent_of_mem (hY : IsAlgebraicSpace D.site D.base D.base
     obtain ⟨p, hp, hpe⟩ := hηW
     have : p = ⟨η, hη⟩ := Subtype.ext hpe
     exact this ▸ hp
-  have hC'cl : IsClosed (C' : Set T) := isClosed_of_mem_irreducibleComponents _ C'.2
+  have hC'cl : IsClosed (C' : Set T) := isClosed_of_mem_irreducibleComponents _ C'.property
   have hle : (C : Set T) ⊆ (C' : Set T) := by
     rw [← hC.def]
     exact hC'cl.closure_subset_iff.2 (Set.singleton_subset_iff.2 hmem)
-  have hCC : (C : Set T) = (C' : Set T) := le_antisymm hle (C.2.2 C'.2.1 hle)
+  have hCC : (C : Set T) = (C' : Set T) := le_antisymm hle (C.property.2 C'.property.1 hle)
   refine (eq_closedSetComponent D.site D.base D.base_mem hY hYdec T hT C W ?_).symm
   rw [hW, hCC]
 
@@ -329,7 +329,7 @@ theorem exists_isGenericPoint_image (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY 
     inducedDimensionValue D.site D.base D.base_mem D.delta sY
         (pointsMap D.site D.base D.base_mem X f
           (W'.ambientGenericPoint D.site D.base D.base_mem)) = k ∧
-      ∃ C : irreducibleComponents T, IsGenericPoint (⟨_, hη⟩ : T) C.1 := by
+      ∃ C : irreducibleComponents T, IsGenericPoint (⟨_, hη⟩ : T) C.val := by
   have hupper := (deltaDimensionClosed_le_coe_iff D sY hY T hT k).1 hTk _ hη
   have hle := inducedDimensionValue_le_add_of_hasRelativeDimension D sX hX sY hY f hbase r hr
     (W'.ambientGenericPoint D.site D.base D.base_mem)
@@ -471,11 +471,11 @@ private theorem flatPullbackTerm_eq_zero_of_deltaDimension_ne (sX : X ⟶ D.spac
     (T : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hT : deltaDimension D sX T ≠ m + (r : ℤ))
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) :
-    α.1 W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T = 0 := by
+    α.val W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T = 0 := by
   by_contra hne
   obtain ⟨h1, h2⟩ := mul_ne_zero_iff.1 hne
   exact hT (by rw [deltaDimension_eq_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r hflat
-    hr W T h2, α.2.2 W h1])
+    hr W T h2, α.property.2 W h1])
 
 /-- The sum defining `f^*α` at `T` vanishes when the image of the generic point of `T` lies
 outside a set `S` containing the point set of every `W` with a nonzero coefficient. -/
@@ -509,7 +509,7 @@ private theorem finsum_flatPullbackMult_eq_single (sX : X ⟶ D.space)
     (C : irreducibleComponents S)
     (hη : pointsMap D.site D.base D.base_mem X f
       (T.ambientGenericPoint D.site D.base D.base_mem) ∈ S)
-    (hC : IsGenericPoint (⟨_, hη⟩ : S) C.1)
+    (hC : IsGenericPoint (⟨_, hη⟩ : S) C.val)
     (W₀ : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (hW₀ : W₀ = closedSetComponent D.site D.base D.base_mem hY.1
       (D.isDecentSpace_of_isGood sY hY) S hS C)
@@ -542,7 +542,7 @@ private theorem exists_closedSetComponent_preimage (sX : X ⟶ D.space)
     (hT : deltaDimension D sX T = k + (r : ℤ))
     (hη : pointsMap D.site D.base D.base_mem X f
       (T.ambientGenericPoint D.site D.base D.base_mem) ∈ S) :
-    ∃ C : irreducibleComponents S, IsGenericPoint (⟨_, hη⟩ : S) C.1 ∧
+    ∃ C : irreducibleComponents S, IsGenericPoint (⟨_, hη⟩ : S) C.val ∧
       ∃ W₀ : IntegralClosedSubspace D.site D.base D.base_mem Y,
         W₀ = closedSetComponent D.site D.base D.base_mem hY.1
           (D.isDecentSpace_of_isGood sY hY) S hS C ∧
@@ -608,9 +608,9 @@ theorem flatPullback_closedSubspaceCycle_preimage (sX : X ⟶ D.space) (hX : D.I
   have hYdec := D.isDecentSpace_of_isGood sY hY
   have hZcl := isClosed_subspacePointSet_of_isClosedSubspace D hY.1 Z hZ
   refine Subtype.ext (funext fun T => ?_)
-  show (closedSubspaceCycle D sX hX (Z.preimage f) hZ' (k + (r : ℤ)) _).1 T =
+  change (closedSubspaceCycle D sX hX (Z.preimage f) hZ' (k + (r : ℤ)) _).val T =
     ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      (closedSubspaceCycle D sY hY Z hZ k hZk).1 W *
+      (closedSubspaceCycle D sY hY Z hZ k hZk).val W *
         flatPullbackMult D sX hX sY hY f hbase r hflat hr W T
   -- off the δ-dimension `k + r` both sides vanish
   by_cases hTdim : deltaDimension D sX T ≠ k + (r : ℤ)
@@ -681,7 +681,7 @@ theorem flatPullback_closedSubspaceCycle_preimage (sX : X ⟶ D.space) (hX : D.I
     rw [e3, e4]
   -- the left-hand side
   have hL : (closedSubspaceCycle D sX hX (Z.preimage f) hZ' (k + (r : ℤ))
-      (deltaDimensionSubspace_preimage_le D sX hX sY hY f hbase r hflat hr k Z hZ hZk)).1 T =
+      (deltaDimensionSubspace_preimage_le D sX hX sY hY f hbase r hflat hr k Z hZ hZk)).val T =
       ((geometricLength D.site D.base D.base_mem ⟨(Z.preimage f).toFunctor, hZ'.1⟩ z
         (SheafOfModules.unit _)).toNat : ℤ) := by
     rw [← hT₁, closedSubspaceCycle_apply_closedSubspaceComponentImage,
@@ -689,14 +689,14 @@ theorem flatPullback_closedSubspaceCycle_preimage (sX : X ⟶ D.space) (hX : D.I
     exact closedSubspaceMultiplicity_eq_toNat_geometricLength D _ hZ' T₁ z hz₁
   -- the right-hand side has one term
   have hR : ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      (closedSubspaceCycle D sY hY Z hZ k hZk).1 W *
+      (closedSubspaceCycle D sY hY Z hZ k hZk).val W *
         flatPullbackMult D sX hX sY hY f hbase r hflat hr W T =
-      (closedSubspaceCycle D sY hY Z hZ k hZk).1 W₀ *
+      (closedSubspaceCycle D sY hY Z hZ k hZk).val W₀ *
         flatPullbackMult D sX hX sY hY f hbase r hflat hr W₀ T := by
     exact finsum_flatPullbackMult_eq_single D sX hX sY hY f hbase r hflat hr T _ hZcl C hηZ hC W₀
       hW₀ _ fun W h1 => exists_irreducibleComponents_of_cycleCoeffOfClosedSubspace_ne_zero D sY hY
         Z hZ k _ hZk W h1
-  have hZW₀ : (closedSubspaceCycle D sY hY Z hZ k hZk).1 W₀ =
+  have hZW₀ : (closedSubspaceCycle D sY hY Z hZ k hZk).val W₀ =
       ((geometricLength D.site D.base D.base_mem ⟨Z.toFunctor, hZ.1⟩
         (geometricPointMap (Z.fromPreimage f) z) (SheafOfModules.unit _)).toNat : ℤ) := by
     rw [← hV, closedSubspaceCycle_apply_closedSubspaceComponentImage,
@@ -774,8 +774,8 @@ theorem flatPullback_associatedCycle_modulePullback (sX : X ⟶ D.space) (hX : D
   have hYdec := D.isDecentSpace_of_isGood sY hY
   have hScl := isClosed_moduleSupport D.site D.base D.base_mem hY.1 F
   refine Subtype.ext (funext fun T => ?_)
-  show ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      (associatedCycle D sY hY F k γY hγY hFk).1 W *
+  change ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
+      (associatedCycle D sY hY F k γY hγY hFk).val W *
         flatPullbackMult D sX hX sY hY f hbase r hflat hr W T = _
   rw [associatedCycle_apply]
   by_cases hTdim : deltaDimension D sX T ≠ k + (r : ℤ)
@@ -834,14 +834,14 @@ theorem flatPullback_associatedCycle_modulePullback (sX : X ⟶ D.space) (hX : D
     rw [geometricPointMap_image, hz₀, canonicalGeometricPoint_image, hξ₀]
   -- the right-hand side has one term
   have hR : ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      (associatedCycle D sY hY F k γY hγY hFk).1 W *
+      (associatedCycle D sY hY F k γY hγY hFk).val W *
         flatPullbackMult D sX hX sY hY f hbase r hflat hr W T =
-      (associatedCycle D sY hY F k γY hγY hFk).1 W₀ *
+      (associatedCycle D sY hY F k γY hγY hFk).val W₀ *
         flatPullbackMult D sX hX sY hY f hbase r hflat hr W₀ T := by
     exact finsum_flatPullbackMult_eq_single D sX hX sY hY f hbase r hflat hr T _ hScl C hηS hC W₀
       hW₀ _ fun W h1 => exists_irreducibleComponents_of_cycleCoeffOfModule_ne_zero D sY hY F k γY
         hγY hFk W h1
-  have hFW₀ : (associatedCycle D sY hY F k γY hγY hFk).1 W₀ =
+  have hFW₀ : (associatedCycle D sY hY F k γY hγY hFk).val W₀ =
       ((geometricLength D.site D.base D.base_mem ⟨Y, hY.1⟩
         (geometricPointMap f (geometricPointMap (W₀.subspace.preimage f).ι z₀)) F).toNat :
           ℤ) := by

@@ -89,24 +89,25 @@ public theorem isOpen_setOf_isGorensteinLocalRing (K : DerivedCategory X.Modules
       Dualizing.IsGorensteinLocalRing (Localization.AtPrime p.asIdeal)} with hWdef
   have hWopen : IsOpen W := isOpen_gorensteinLocus_sections hK V hV
   -- Gorensteinness of the stalk at a point of `V` is a statement about the prime it defines.
-  have hstalk : ∀ y : V, Dualizing.IsGorensteinLocalRing (X.presheaf.stalk y.1) ↔
+  have hstalk : ∀ y : V, Dualizing.IsGorensteinLocalRing (X.presheaf.stalk y.val) ↔
       hV.primeIdealOf y ∈ W := by
     intro y
-    let : Algebra Γ(X, V) (X.presheaf.stalk y.1) :=
-      X.presheaf.algebra_section_stalk ⟨y.1, y.2⟩
+    let : Algebra Γ(X, V) (X.presheaf.stalk y.val) :=
+      X.presheaf.algebra_section_stalk ⟨y.val, y.property⟩
     let : (hV.primeIdealOf y).asIdeal.IsPrime := (hV.primeIdealOf y).isPrime
-    let : IsLocalization.AtPrime (X.presheaf.stalk y.1) (hV.primeIdealOf y).asIdeal :=
+    let : IsLocalization.AtPrime (X.presheaf.stalk y.val) (hV.primeIdealOf y).asIdeal :=
       hV.isLocalization_stalk y
     exact isGorensteinLocalRing_ringEquiv_iff
       (IsLocalization.algEquiv (hV.primeIdealOf y).asIdeal.primeCompl
-        (X.presheaf.stalk y.1)
+        (X.presheaf.stalk y.val)
         (Localization.AtPrime (hV.primeIdealOf y).asIdeal)).toRingEquiv
   -- Transport `W` back to an open subset of `V`, then to an open subset of `X`.
-  have hpre : IsOpen (hV.isoSpec.hom.base ⁻¹' W) := hWopen.preimage hV.isoSpec.hom.base.hom.2
+  have hpre : IsOpen (hV.isoSpec.hom.base ⁻¹'
+      W) := hWopen.preimage hV.isoSpec.hom.base.hom.continuous_toFun
   refine ⟨Subtype.val '' (hV.isoSpec.hom.base ⁻¹' W), ?_, ?_, ?_⟩
   · rintro z ⟨y, hy, rfl⟩
     exact (hstalk y).mpr hy
-  · exact V.2.isOpenMap_subtype_val _ hpre
+  · exact V.is_open'.isOpenMap_subtypeVal _ hpre
   · exact ⟨⟨x, hxV⟩, (hstalk ⟨x, hxV⟩).mp hx, rfl⟩
 
 /-- The Gorenstein locus of a locally Noetherian scheme carrying a dualizing complex, as an open
@@ -131,7 +132,7 @@ public theorem isGorenstein_gorensteinLocus (K : DerivedCategory X.Modules)
     AlgebraicGeometry.IsGorenstein (gorensteinLocus K hK).toScheme := by
   refine { toIsLocallyNoetherian := inferInstance, isGorensteinLocalRing := fun x => ?_ }
   exact (isGorensteinLocalRing_ringEquiv_iff
-    ((gorensteinLocus K hK).stalkIso x).commRingCatIsoToRingEquiv).mpr x.2
+    ((gorensteinLocus K hK).stalkIso x).commRingCatIsoToRingEquiv).mpr x.property
 
 /-- **Stacks Project, Tag 0BFQ, clause (1)(c).** On a locally Noetherian scheme carrying a
 dualizing complex, `U = {x ∈ X | 𝒪_{X,x} is Gorenstein}` is open and, as an open subscheme, is a

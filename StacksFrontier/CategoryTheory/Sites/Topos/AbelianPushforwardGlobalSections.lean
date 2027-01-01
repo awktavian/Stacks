@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 public import Mathlib.Algebra.Category.Grp.Preadditive
 public import StacksFrontier.CategoryTheory.Sites.LocallyConstant.ConstantSheafGlobalSections
 public import StacksFrontier.CategoryTheory.Sites.Topos.AbelianPushforwardExact
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Global sections of abelian sheaves along a morphism of topoi

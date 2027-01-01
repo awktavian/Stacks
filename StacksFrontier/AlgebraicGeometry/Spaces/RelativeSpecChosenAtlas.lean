@@ -46,23 +46,23 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (W : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS W.1 W.2)
+    (W : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS W.obj W.property)
 
 /-- **The sections of an algebra sheaf are bounded chart by chart**: for every étale chart `V` of
 `W` there is one cardinal below the cutoff bounding the sections of `A` over the étale charts cut
 out by all the affine opens of the scheme of `V`. -/
 def HasBoundedChartSections : Prop :=
-  ∀ V : SmallEtale B S hS W.1, ∃ c < B.cutoff, ∀ O : (chartScheme V).affineOpens,
-    #(A.right.obj.obj (op (openChart B S hS W.1 V (O : (chartScheme V).Opens)))) ≤ c
+  ∀ V : SmallEtale B S hS W.obj, ∃ c < B.cutoff, ∀ O : (chartScheme V).affineOpens,
+    #(A.right.obj.obj (op (openChart B S hS W.obj V (O : (chartScheme V).Opens)))) ≤ c
 
 variable {B S hS W A}
 
 /-- **Bounded chart sections put every chart object of the relative spectrum in the site.** -/
 theorem contains_chartRelativeSpec_of_hasBoundedChartSections (hA : A.IsQuasicoherent)
-    (hb : HasBoundedChartSections B S hS W A) (V : SmallEtale B S hS W.1) :
+    (hb : HasBoundedChartSections B S hS W A) (V : SmallEtale B S hS W.obj) :
     B.Contains (chartRelativeSpec B S hS W A hA V) := by
   obtain ⟨c, hc, hcO⟩ := hb V
-  have hV : (chartScheme V).size < B.cutoff := SmallEtale.contains_chartScheme B S hS W.1 V
+  have hV : (chartScheme V).size < B.cutoff := SmallEtale.contains_chartScheme B S hS W.obj V
   exact contains_chartRelativeSpec_of_lt_cutoff B S hS W A hA V (max_lt hV hc)
     (le_max_left _ _) fun O => (hcO O).trans (le_max_right _ _)
 

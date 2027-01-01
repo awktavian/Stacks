@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Divisors.OrderOfVanishing
+public import StacksFrontier.AlgebraicGeometry.Divisors.PrimeDivisor
 public import StacksFrontier.AlgebraicGeometry.NonvanishingTrivialization.Basic
 public import StacksFrontier.Topology.Dimension.Codimension
 public import StacksFrontier.Topology.Dimension.SpecializingSurjection
@@ -23,8 +24,9 @@ module is quasi-coherent.
 
 ## Main results
 
-* `AlgebraicGeometry.coheight_eq_codimension_closureSingleton`: for a point of a scheme the
-  coheight in the specialization order is the codimension of the closure of its singleton.
+* `AlgebraicGeometry.coheight_eq_one_iff_codimension_closureSingleton_eq_one`: a point of a
+  scheme has coheight one exactly when the closure of its singleton has codimension one, read off
+  `AlgebraicGeometry.coheight_eq_codimension_closureSingleton`.
 * `AlgebraicGeometry.nonempty_orderOfVanishingData_of_isInvertible`: **the content of Tag
   02SF for an invertible module.** A meromorphic section has a coordinate with respect to some
   generator of `L_ξ`, and one integer is the order of that coordinate for every generator;
@@ -86,13 +88,6 @@ universe u
 namespace AlgebraicGeometry
 
 /-! ### Coheight of a point and codimension of the closure of its singleton -/
-
-/-- For a point of a scheme, the coheight in the specialization order is the codimension of the
-closure of its singleton: `TopologicalSpace.irreducibleSetEquivPoints` is an order isomorphism
-and coheight is invariant under one. -/
-theorem coheight_eq_codimension_closureSingleton {X : Scheme.{u}} (ξ : X) :
-    Order.coheight ξ = codimension (IrreducibleCloseds.closureSingleton ξ) :=
-  (Order.coheight_orderIso (irreducibleSetEquivPoints (α := X)).symm ξ).symm
 
 /-- A point of a scheme has coheight one exactly when the closure of its singleton has
 codimension one. The right-hand side is the condition imposed on the generic point of a prime

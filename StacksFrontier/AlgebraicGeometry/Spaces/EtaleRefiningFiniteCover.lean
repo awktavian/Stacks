@@ -113,15 +113,15 @@ theorem exists_finite_affine_cover_factoring
     refine ⟨Z, q, hqoi, IsAffine.of_isIso
       ((BigFppfOver.toScheme B S hS).map q).isoOpensRange.hom, ?_, ?_,
       Subfunctor.lift (yoneda.map q) hle ≫ g₀, ?_⟩
-    · rw [hqrange]; exact V.2
+    · rw [hqrange]; exact V.is_open'
     · rwa [hqrange]
     · rw [Category.assoc, ← hg₀, ← Category.assoc, Subfunctor.lift_ι]
   choose Z q hqoi hqaff hqopen hqmem hqfac using key
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
     (fun y ↦ Set.range ((BigFppfOver.toScheme B S hS).map (q y))) hqopen
     fun y _ ↦ Set.mem_iUnion.2 ⟨y, hqmem y⟩
-  refine ⟨{y // y ∈ t}, inferInstance, fun i ↦ Z i.1, fun i ↦ q i.1,
-    fun i ↦ hqoi i.1, fun i ↦ hqaff i.1, fun y ↦ ?_, fun i ↦ hqfac i.1⟩
+  refine ⟨{y // y ∈ t}, inferInstance, fun i ↦ Z i.val, fun i ↦ q i.val,
+    fun i ↦ hqoi i.val, fun i ↦ hqaff i.val, fun y ↦ ?_, fun i ↦ hqfac i.val⟩
   obtain ⟨z, hz, hyz⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ y))
   exact ⟨⟨z, hz⟩, hyz⟩
 

@@ -48,6 +48,16 @@ Noetherian: it is of finite presentation over an affine scheme of finite type ov
 * [Stacks Project, Tag 04ZL](https://stacks.math.columbia.edu/tag/04ZL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.toposPullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -73,8 +83,6 @@ namespace AlgebraicGeometry.Space
 /- The derived pullbacks of algebraic spaces are stated on the standard model of the derived
 category, so the statements about them here must be too. -/
 attribute [local instance] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   Stacks.SheafOfModules.KFlatResolution.hasTotal_ofSize
@@ -193,10 +201,10 @@ cohomology in positive degrees; and for every morphism `h : X' ⟶ X` of algebra
 has no cohomology in positive degrees and `α` induces an isomorphism `H⁰(Lh^*P) ≅ h^*𝓕`. -/
 theorem exists_perfect_approximation_degreeZero_of_isNoetherian
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXN : IsNoetherian B S hS hZ X.1) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hXN : IsNoetherian B S hS hZ X.obj) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (hFt : SheafOfModules.IsFiniteTypeOnSite F) :
     ∃ (E : toposDerived B S hS X)
-      (_ : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
+      (_ : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
       (α : E ⟶ (DerivedCategory.singleFunctor (toposModules B S hS X) 0).obj F),
       (∀ i : ℤ, -1 < i →
         IsIso ((DerivedCategory.homologyFunctor (toposModules B S hS X) i).map α)) ∧
@@ -233,9 +241,10 @@ theorem exists_perfect_approximation_degreeZero_of_stage
       ((BigAffineFppf.inclusion _ _ _).obj T₀))
     (hfp : IsFinitePresentation B (⊤_ Scheme.{u}) B.contains_terminal v.f.hom)
     (hF : v.F.IsFinitePresentationOnSite) :
-    IsNoetherian B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal v.X.1 ∧
+    IsNoetherian B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal v.X.obj ∧
     ∃ (E : toposDerived B (⊤_ Scheme.{u}) B.contains_terminal v.X)
-      (_ : (smallEtaleRingedSite B (⊤_ Scheme.{u}) B.contains_terminal v.X.1 v.X.2).IsPerfect E)
+      (_ : (smallEtaleRingedSite B (⊤_ Scheme.{u}) B.contains_terminal v.X.obj
+          v.X.property).IsPerfect E)
       (α : E ⟶ (DerivedCategory.singleFunctor
         (toposModules B (⊤_ Scheme.{u}) B.contains_terminal v.X) 0).obj v.F),
       (∀ i : ℤ, -1 < i →
@@ -252,11 +261,12 @@ theorem exists_perfect_approximation_degreeZero_of_stage
               (fun f => smallEtaleDerivedModulePullback B (⊤_ Scheme.{u}) B.contains_terminal f)
               (fun f => smallEtaleDerivedModulePullbackComparison B (⊤_ Scheme.{u})
                 B.contains_terminal f) h v.F)) := by
-  have hbase : IsNoetherian B _ _ B.contains_terminal v.base.1 := by
+  have hbase : IsNoetherian B _ _ B.contains_terminal v.base.obj := by
     rw [hv]
     exact isNoetherian_schemeSpace_of_locallyOfFiniteType T₀ hT₀
-  have hXN : IsNoetherian B _ _ B.contains_terminal v.X.1 :=
-    isNoetherian_of_isFinitePresentation B _ _ B.contains_terminal v.f.hom v.X.2 v.base.2 hfp
+  have hXN : IsNoetherian B _ _ B.contains_terminal v.X.obj :=
+    isNoetherian_of_isFinitePresentation B _ _ B.contains_terminal v.f.hom v.X.property
+      v.base.property hfp
       hbase
   have := v.quasicoherent_F
   exact ⟨hXN, exists_perfect_approximation_degreeZero_of_isNoetherian B.contains_terminal v.X hXN

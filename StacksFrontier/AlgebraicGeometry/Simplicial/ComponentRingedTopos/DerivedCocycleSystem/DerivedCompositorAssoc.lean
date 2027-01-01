@@ -98,6 +98,11 @@ are differently spelled.
 * [Stacks Project, Tag 0GMF](https://stacks.math.columbia.edu/tag/0GMF)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.isLeftDerivedFunctor_derivedTransitionPullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

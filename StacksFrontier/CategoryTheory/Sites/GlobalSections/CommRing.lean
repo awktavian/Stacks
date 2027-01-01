@@ -73,7 +73,7 @@ noncomputable def globalSectionsCommRing (X : RingedSite.{u, v, w}) :
   letI inst : Ring ↥(RingCat.sectionsSubring (ringSheaf X.O).obj) := inferInstance
   { inst with
     mul_comm := fun a b => Subtype.ext (funext fun U =>
-      mul_comm (G := ToType (X.O.obj.obj U)) (a.1 U) (b.1 U)) }
+      mul_comm (G := ToType (X.O.obj.obj U)) (a.val U) (b.val U)) }
 
 end AlgebraicGeometry.RingedSite
 

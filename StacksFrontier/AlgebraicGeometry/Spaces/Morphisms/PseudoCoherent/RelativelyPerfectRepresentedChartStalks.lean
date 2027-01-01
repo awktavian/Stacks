@@ -48,6 +48,13 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DHY](https://stacks.math.columbia.edu/tag/0DHY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_additive
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteLimits
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -245,9 +252,9 @@ theorem exists_representedAffineChartPiece {T T' : BigFppfOver B S hS} (g : T �
   let : Algebra Γ((BigFppfOver.toScheme B S hS).obj T', V)
       Γ((BigFppfOver.toScheme B S hS).obj T, U) := (r.appLE V U e).hom.toAlgebra
   have hA : B.Contains (Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj T, U))) :=
-    Scheme.size_lt_of_isOpenImmersion hU.fromSpec T.left.2
+    Scheme.size_lt_of_isOpenImmersion hU.fromSpec T.left.property
   have hR : B.Contains (Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj T', V))) :=
-    Scheme.size_lt_of_isOpenImmersion hV.fromSpec T'.left.2
+    Scheme.size_lt_of_isOpenImmersion hV.fromSpec T'.left.property
   have hg : r ≫ B.inclusion.map T'.hom = B.inclusion.map T.hom :=
     (B.inclusion.map_comp g.left T'.hom).symm.trans (congrArg B.inclusion.map (Over.w g))
   let gA : B.obj hA ⟶ B.obj hS := ObjectProperty.homMk (hU.fromSpec ≫ B.inclusion.map T.hom)
@@ -258,7 +265,7 @@ theorem exists_representedAffineChartPiece {T T' : BigFppfOver B S hS} (g : T �
       Γ((BigFppfOver.toScheme B S hS).obj T', V) Γ((BigFppfOver.toScheme B S hS).obj T, U)))) :
       B.obj hA ⟶ B.obj hR) ≫ gR = gA := by
     apply ObjectProperty.hom_ext
-    show Spec.map (r.appLE V U e) ≫ hV.fromSpec ≫ B.inclusion.map T'.hom =
+    change Spec.map (r.appLE V U e) ≫ hV.fromSpec ≫ B.inclusion.map T'.hom =
       hU.fromSpec ≫ B.inclusion.map T.hom
     rw [← Category.assoc, hsq, Category.assoc, hg]
   let α : specFppfOver B S hS hA gA ⟶ T :=
@@ -276,9 +283,9 @@ theorem exists_representedAffineChartPiece {T T' : BigFppfOver B S hS} (g : T �
     apply ObjectProperty.hom_ext
     exact hsq.symm
   refine ⟨⟨_, _, hR, gR, hA, gA, w, α, κ, inferInstance, inferInstance, comm⟩, ?_, ?_⟩
-  · show x ∈ Set.range hU.fromSpec
+  · change x ∈ Set.range hU.fromSpec
     rwa [IsAffineOpen.range_fromSpec]
-  · show Set.range hU.fromSpec ⊆ N
+  · change Set.range hU.fromSpec ⊆ N
     rw [IsAffineOpen.range_fromSpec]
     exact fun z hz => (hUN hz).1
 
@@ -288,7 +295,6 @@ end ChartPiece
 
 section SpaceStalks
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
@@ -300,7 +306,7 @@ the geometric stalk of `E` at `x̄` has Tor amplitude in `[a, b]` over the stalk
 bijective (Stacks 05V5, 04NG). -/
 theorem geometricStalkTorAmplitude_comp_etale_iff {X Y Y' : AlgebraicSpaces B S hS}
     (f' : X ⟶ Y') (ψ : Y' ⟶ Y) (hψ : IsEtale B S hS ψ.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (x : GeometricPoint B S hS X.1)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (x : GeometricPoint B S hS X.obj)
     (a b : ℤ) :
     GeometricStalkTorAmplitude B S hS (f' ≫ ψ) E x a b ↔
       GeometricStalkTorAmplitude B S hS f' E x a b := by
@@ -312,7 +318,7 @@ theorem geometricStalkTorAmplitude_comp_etale_iff {X Y Y' : AlgebraicSpaces B S 
   refine (hasTorAmplitudeCanonical_restrictScalars_iff_of_ringEquiv (RingEquiv.ofBijective _ hb)
     (stalkStructureMap B S hS f' x).hom (stalkStructureMap B S hS (f' ≫ ψ) x).hom ?_ _ a b).symm
   refine RingHom.ext fun z => ?_
-  show (stalkStructureMap B S hS (f' ≫ ψ) x).hom z = (stalkStructureMap B S hS f' x).hom
+  change (stalkStructureMap B S hS (f' ≫ ψ) x).hom z = (stalkStructureMap B S hS f' x).hom
     ((stalkStructureMap B S hS ψ (geometricPointMap f'.hom x)).hom z)
   rw [stalkStructureMap_hom_eq_smallEtaleStalkPullbackRingMap,
     stalkStructureMap_hom_eq_smallEtaleStalkPullbackRingMap,
@@ -420,14 +426,14 @@ variable {T T' : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS} {g : T ⟶ T'}
   (c : RepresentedAffineChartPiece g)
 
 /-- The square of represented morphisms of an affine chart of `g`, followed by `b`. -/
-theorem representedAffineChartPiece_sq (b : yoneda.obj T' ⟶ Y.1) :
+theorem representedAffineChartPiece_sq (b : yoneda.obj T' ⟶ Y.obj) :
     representedSpaceMap B S hS c.α ≫
         (ObjectProperty.homMk (yoneda.map g ≫ b) :
           (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS) ⟶ Y) =
       representedSpaceMap B S hS (specFppfOverMap B S hS c.hR c.gR c.hA c.gA c.w) ≫
         (representedSpaceMap B S hS c.κ ≫ ObjectProperty.homMk b) := by
   apply ObjectProperty.hom_ext
-  show yoneda.map c.α ≫ yoneda.map g ≫ b =
+  change yoneda.map c.α ≫ yoneda.map g ≫ b =
     yoneda.map (specFppfOverMap B S hS c.hR c.gR c.hA c.gA c.w) ≫ yoneda.map c.κ ≫ b
   rw [← Category.assoc, ← Functor.map_comp, c.comm, Functor.map_comp, Category.assoc]
 
@@ -490,7 +496,7 @@ points of the chart `α` of `c`.  The chart is quasi-compact (Stacks 0DJJ (1)), 
 the geometric stalks over `h_{Spec R}` across the étale square of `c` (Stacks 05V5, 04NG), and
 there it is the Tor amplitude of the localisations of a tilde model of `Lα^*E₀` (Stacks 04KF,
 05VL, 06Z0), which is the relative stalk bound of `E₀` at the points of the chart. -/
-theorem exists_relStalkTorAmp_representedAffineChartPiece (b : yoneda.obj T' ⟶ Y.1)
+theorem exists_relStalkTorAmp_representedAffineChartPiece (b : yoneda.obj T' ⟶ Y.obj)
     (hb : IsEtale B S hS b)
     (E₀ : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace)))
@@ -551,8 +557,8 @@ theorem geometricStalkTorAmplitude_specFppfOverMap_representedAffineChartPiece
 
 /-- A geometric-stalk bound along a morphism is one along any morphism equal to it. -/
 theorem geometricStalkTorAmplitude_of_eq {X Y' : AlgebraicSpaces B S hS} {f₁ f₂ : X ⟶ Y'}
-    (hf : f₁ = f₂) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (x : GeometricPoint B S hS X.1) (a b : ℤ)
+    (hf : f₁ = f₂) (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (x : GeometricPoint B S hS X.obj) (a b : ℤ)
     (H : GeometricStalkTorAmplitude B S hS f₂ E x a b) :
     GeometricStalkTorAmplitude B S hS f₁ E x a b := by
   subst hf
@@ -565,7 +571,7 @@ of `T'` at the points of the chart `α` of `c`, then it bounds the Tor amplitude
 stalks of `Lα^*ε^*E₀` over `(α ≫ f)⁻¹𝒪_Y` at every geometric point of the chart, for
 `f = h_g ≫ b` with `b` étale: the base change along the étale `h_κ ≫ b` is invisible at the
 geometric stalks (Stacks 05V5, 04NG). -/
-theorem geometricStalkTorAmplitude_representedAffineChartPiece (b : yoneda.obj T' ⟶ Y.1)
+theorem geometricStalkTorAmplitude_representedAffineChartPiece (b : yoneda.obj T' ⟶ Y.obj)
     (hb : IsEtale B S hS b)
     (E₀ : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace)))

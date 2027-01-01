@@ -121,11 +121,16 @@ def HomGeneral.pushforwardModulesGeneral (f : HomGeneral X Y) :
       SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf (toRingedTopos Y).O) :=
   f.toRingedToposSiteHom.pushforwardTopos
 
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+    [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- The pushforward of sheaves of modules is additive: on underlying presheaves of modules it is
 precomposition with `u.op`, which is additive on the nose. -/
-instance HomGeneral.pushforwardModulesGeneral_additive (f : HomGeneral X Y) :
+theorem HomGeneral.pushforwardModulesGeneral_additive (f : HomGeneral X Y) :
     f.pushforwardModulesGeneral.Additive :=
   AlgebraicGeometry.RingedToposSiteHom.pushforwardTopos_additive f.toRingedToposSiteHom
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.HomGeneral.pushforwardModulesGeneral_additive
 
 variable [EssentiallySmall.{w} Y.C] [LocallySmall.{w} X.C]
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -143,13 +148,20 @@ def HomGeneral.pullbackAdjPushforwardModulesGeneral (f : HomGeneral X Y) :
     f.pullbackModulesGeneral ⊣ f.pushforwardModulesGeneral :=
   f.toRingedToposSiteHom.pullbackPushforwardAdjunctionToposGeneral
 
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+    [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- The pullback of sheaves of modules is additive, being a left adjoint of the additive functor
 `pushforwardModulesGeneral`. -/
-instance HomGeneral.pullbackModulesGeneral_additive (f : HomGeneral X Y) :
+theorem HomGeneral.pullbackModulesGeneral_additive (f : HomGeneral X Y) :
     f.pullbackModulesGeneral.Additive :=
   AlgebraicGeometry.RingedToposSiteHom.pullbackToposGeneral_additive f.toRingedToposSiteHom
 
 end Modules
+
+attribute [local instance] AlgebraicGeometry.RingedSite.HomGeneral.pullbackModulesGeneral_additive
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.HomGeneral.pushforwardModulesGeneral_additive
 
 /-- The passage of a morphism of ringed sites at independent universes to a site-presented
 morphism of ringed topoi extends `AlgebraicGeometry.RingedSite.Hom.toRingedToposSiteHom`: on a

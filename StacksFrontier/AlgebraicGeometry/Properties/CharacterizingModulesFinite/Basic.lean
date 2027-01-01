@@ -50,7 +50,8 @@ theorem Scheme.IdealSheafData.isFiniteType_of_fg_ideal_top {Z : Scheme.{u}} [IsA
     (I : Z.IdealSheafData) (h : (I.ideal ⟨⊤, isAffineOpen_top Z⟩).FG) : I.IsFiniteType := by
   refine Scheme.IdealSheafData.isFiniteType_of_forall_exists_basicOpen I fun U x hx => ?_
   obtain ⟨f, g, hfg, hxf⟩ :=
-    AlgebraicGeometry.exists_basicOpen_le_affine_inter U.2 (isAffineOpen_top Z) x ⟨hx, trivial⟩
+    AlgebraicGeometry.exists_basicOpen_le_affine_inter U.property (isAffineOpen_top
+        Z) x ⟨hx, trivial⟩
   refine ⟨f, hxf, ?_⟩
   have heq : Z.affineBasicOpen f =
       Z.affineBasicOpen (U := ⟨⊤, isAffineOpen_top Z⟩) g := Subtype.ext hfg

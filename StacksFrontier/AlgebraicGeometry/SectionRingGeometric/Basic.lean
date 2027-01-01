@@ -11,11 +11,11 @@ public import StacksFrontier.AlgebraicGeometry.SheafRankOne.Basic
 `StacksFrontier/AlgebraicGeometry/GradedSections/Monoidal.lean` makes
 `Γ_*(L) = ⨁_{n ≥ 0} (𝟙_ C ⟶ L ^⊗ n)` a graded ring in any monoidal category `C` with
 `[Preadditive C]` and `[(MonoidalCategory.tensorRight L).Additive]`, and
-`StacksFrontier/AlgebraicGeometry/GradedSections/Braided.lean` makes it **commutative** under the extra hypothesis
-`Stacks.GradedSections.HasTrivialSelfBraiding L`, namely `(β_ L L).hom = 𝟙 (L ⊗ L)`. Those files
-are abstract: no geometric statement can use them until the three hypotheses are discharged for an invertible
-sheaf of modules. This file discharges all three, and the last of them is the one with
-mathematical content.
+`StacksFrontier/AlgebraicGeometry/GradedSections/Braided.lean` makes it **commutative** under the
+extra hypothesis `Stacks.GradedSections.HasTrivialSelfBraiding L`, namely
+`(β_ L L).hom = 𝟙 (L ⊗ L)`. Those files are abstract: no geometric statement can use them until the
+three hypotheses are discharged for an invertible sheaf of modules. This file discharges all three,
+and the last of them is the one with mathematical content.
 
 **The self-braiding.** For a general object of a symmetric monoidal category the hypothesis is
 false — an invertible object may self-braid by `-1` — so something geometric must be used, and
@@ -27,7 +27,7 @@ what is used is local triviality. The argument has four steps, each a declaratio
    whole of the commutativity of the ring of sections, and it is why the structure sheaf being
    a sheaf of *commutative* rings is indispensable.
 2. `braiding_comp_toSheafify`: the braiding of a presheaf of modules is sectionwise that
-   transposition (Mathlib's `PresheafOfModules.braiding_hom_app`), so for a presheaf whose
+   transposition (Mathlib's `PresheafOfModulesOfCommRing.braiding_hom_app`), so for a presheaf whose
    sections are cyclic on a covering sieve of every object — the predicate `IsLocallyCyclic` —
    the braiding becomes the identity after the sheafification unit, by separatedness of a sheaf.
    The braiding itself is **not** the identity at the presheaf level: the sections of an
@@ -160,7 +160,7 @@ theorem braiding_eq_id_of_cyclic {R : Type u₁} [CommRing R] (M : ModuleCat.{u�
   refine ModuleCat.hom_ext (TensorProduct.ext' fun m n ↦ ?_)
   obtain ⟨r, hr⟩ := he m
   obtain ⟨s, hs⟩ := he n
-  show (β_ M M).hom (m ⊗ₜ n) = m ⊗ₜ n
+  change (β_ M M).hom (m ⊗ₜ n) = m ⊗ₜ n
   rw [ModuleCat.MonoidalCategory.braiding_hom_apply, hr, hs, tmul_comm_smul]
 
 /-! ### Two transport lemmas -/
@@ -221,8 +221,8 @@ is the identity: the braiding of presheaves of modules is sectionwise the braidi
 theorem braiding_app_eq_id (P : PresheafOfModulesOfCommRing.{w} 𝒪) (U : Cᵒᵖ)
     (e : P.obj U) (he : ∀ m : P.obj U, ∃ r : 𝒪.obj U, m = r • e) :
     (β_ P P).hom.app U = 𝟙 ((P ⊗ P).obj U) := by
-  rw [PresheafOfModules.braiding_hom_app]
-  exact braiding_eq_id_of_cyclic (R := 𝒪.obj U) (P.obj U) e he
+  exact (PresheafOfModulesOfCommRing.braiding_hom_app P P U).trans
+    (braiding_eq_id_of_cyclic (R := 𝒪.obj U) (P.obj U) e he)
 
 end
 
@@ -339,16 +339,20 @@ attribute [local instance] Stacks.SheafOfModules.symmetricCategoryPresheafOfModu
 
 /-- **Tensoring on the left in `SheafOfModules` is additive.** By
 `Stacks.SheafInternalHom.tensorLeftIso` it is the canonical tensor functor
-`Stacks.SheafOfModules.Tensor.sheafTensor` at `L`, the sheafification of the objectwise tensor
-product with `L`, and both the objectwise tensor product and sheafification are additive. -/
+`Stacks.SheafOfModules.Tensor.sheafTensor` at `L`, the sealed sheafification
+`Stacks.SheafOfModules.Tensor.sheafification` of the objectwise tensor product with `L`; the
+objectwise tensor product is additive, and so is the sealed sheafification, a left adjoint of the
+additive forgetful functor (`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`). -/
 local instance tensorLeftAdditive (L : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)) :
     (tensorLeft L).Additive := by
   refine @Functor.additive_of_iso _ _ _ _ _ _ _ ?_ _
     (Stacks.SheafInternalHom.tensorLeftIso 𝒪 h𝒪 L).symm
   refine ⟨fun {G G'} f g ↦ ?_⟩
-  exact (congrArg (sheafify 𝒪 h𝒪).map
-    (PresheafOfModules.tensorHom_add_right (𝟙 L.val) f.val g.val)).trans
-      ((sheafify 𝒪 h𝒪).map_add)
+  have := Adjunction.left_adjoint_additive
+    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+      ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩)
+  exact (congrArg (Stacks.SheafOfModules.Tensor.sheafification _).map
+    (PresheafOfModules.tensorHom_add_right (𝟙 L.val) f.val g.val)).trans (Functor.map_add _)
 
 /-- **Tensoring on the right in `SheafOfModules` is additive**, the two tensor functors being
 isomorphic through the braiding. This is the hypothesis `(tensorRight L).Additive` that the

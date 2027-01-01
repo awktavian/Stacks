@@ -95,26 +95,26 @@ def powEqOneEquivSections (d : ℤ) :
     {a : 𝟙_ (Over (Spec (.of k))) ⟶ A // a ^ d = 1} ≃
       {σ : Spec (CommRingCat.of k) ⟶ pullback ((𝟙 A : A ⟶ A) ^ d).left η[A].left //
         σ ≫ pullback.snd _ _ = 𝟙 _} where
-  toFun a := ⟨pullback.lift a.1.left (𝟙 _) (by
-      rw [← Over.comp_left, comp_zpow_id, a.2, one_eq_unit, Category.id_comp]),
+  toFun a := ⟨pullback.lift a.val.left (𝟙 _) (by
+      rw [← Over.comp_left, comp_zpow_id, a.property, one_eq_unit, Category.id_comp]),
     pullback.lift_snd _ _ _⟩
-  invFun σ := ⟨Over.homMk (σ.1 ≫ pullback.fst _ _) (by
+  invFun σ := ⟨Over.homMk (σ.val ≫ pullback.fst _ _) (by
       have h1 : pullback.fst ((𝟙 A : A ⟶ A) ^ d).left η[A].left ≫ A.hom =
           pullback.snd ((𝟙 A : A ⟶ A) ^ d).left η[A].left ≫ (𝟙_ (Over (Spec (.of k)))).hom := by
         rw [← zpow_id_left_comp_hom A d, ← Category.assoc, pullback.condition, Category.assoc,
           Over.w]
-      rw [Category.assoc, h1, ← Category.assoc, σ.2]
+      rw [Category.assoc, h1, ← Category.assoc, σ.property]
       exact Category.id_comp _), by
     rw [← comp_zpow_id, one_eq_unit]
     ext
     rw [Over.comp_left]
-    change (σ.1 ≫ pullback.fst _ _) ≫ _ = _
-    rw [Category.assoc, pullback.condition, ← Category.assoc, σ.2, Category.id_comp]⟩
+    change (σ.val ≫ pullback.fst _ _) ≫ _ = _
+    rw [Category.assoc, pullback.condition, ← Category.assoc, σ.property, Category.id_comp]⟩
   left_inv a := by
     ext
     exact pullback.lift_fst _ _ _
   right_inv σ := Subtype.ext <| pullback.hom_ext (pullback.lift_fst _ _ _)
-    ((pullback.lift_snd _ _ _).trans σ.2.symm)
+    ((pullback.lift_snd _ _ _).trans σ.property.symm)
 
 end
 

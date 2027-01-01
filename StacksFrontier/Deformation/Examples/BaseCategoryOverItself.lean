@@ -92,12 +92,12 @@ public theorem isCofiberedInGroupoids_id : IsCofiberedInGroupoids (𝟭 C) :=
 a morphism of the fibre over `A` is forced to be the canonical identification. -/
 public theorem unique_hom_fiber_id (A : C) (x y : (𝟭 C).Fiber A) :
     Nonempty (Unique (x ⟶ y)) := by
-  have hφ : (𝟭 C).IsHomLift (𝟙 A) (eqToHom x.2 ≫ eqToHom y.2.symm) :=
-    IsHomLift.of_fac' (𝟭 C) (𝟙 A) _ x.2 y.2 (by simp)
+  have hφ : (𝟭 C).IsHomLift (𝟙 A) (eqToHom x.property ≫ eqToHom y.property.symm) :=
+    IsHomLift.of_fac' (𝟭 C) (𝟙 A) _ x.property y.property (by simp)
   refine ⟨{ default := ⟨_, hφ⟩, uniq := fun ψ ↦ Subtype.ext ?_ }⟩
-  have := ψ.2
-  have h := IsHomLift.fac' (𝟭 C) (𝟙 A) ψ.1
-  change ψ.1 = _ at h
+  have := ψ.property
+  have h := IsHomLift.fac' (𝟭 C) (𝟙 A) ψ.val
+  change ψ.val = _ at h
   simp [h]
 
 /-- The fibres of the identity functor are connected: any two objects of a fibre are
@@ -386,7 +386,7 @@ public theorem hasBijectiveDifferentialOnDerivationOrbits_id_iff
     obtain ⟨δE, hδE⟩ := hD (derivationToStandard ξ E)
     refine ⟨δE - δD, fun r ↦ ?_⟩
     rw [(derivationToStandard_apply ξ D r).symm.trans (hδD r),
-      (derivationToStandard_apply ξ E r).symm.trans (hδE r), Derivation.sub_apply]
+      (derivationToStandard_apply ξ E r).symm.trans (hδE r), sub_apply]
     abel
 
 /-- The structure functor of `𝒞_Λ` over itself is smooth: `𝒞_Λ` is unobstructed. -/
@@ -494,7 +494,7 @@ public theorem isMinimalVersal_id_base_properties
     exact hker
   exact ⟨hfs, hmbc, h1Cotangent_map_bijective_of_formallySmoothNAdic
     (maximalIdeal ξ.base) hfs hkill hmbc,
-    (isomorphic_of_isMinimalVersal (isPredeformationCategory_id Λ k) ξ
+    (isomorphic_of_isMinimalVersal (isPredeformationCategory_id.{u, u, w} Λ k) ξ
       (selfFormalObject.{u, u, w} (smoothModel.{u, w} (Λ := Λ) (k := k))) hξ
       isMinimalVersal_selfFormalObject_smoothModel).map FormalObject.projection.mapIso⟩
 

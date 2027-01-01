@@ -116,26 +116,27 @@ theorem isBoundedAbove_of_isDualizingComplex {X : Scheme.{u}} [IsLocallyNoetheri
     [CompactSpace X] [HasDerivedCategory.{w} X.Modules] (K : DerivedCategory X.Modules)
     (hK : IsDualizingComplex K) : DerivedCategoryB.IsBoundedAbove K := by
   have hloc : ∀ U : X.affineOpens, ∃ b : ℤ, ∀ i : ℤ, b < i →
-      IsZero ((Scheme.Modules.restrictFunctor U.1.ι).obj
+      IsZero ((Scheme.Modules.restrictFunctor U.val.ι).obj
         ((DerivedCategory.homologyFunctor X.Modules i).obj K)) :=
-    fun U => exists_isZero_restrict_homology_above_of_hasDualizingModelOn U.2 (hK U.1 U.2)
+    fun U => exists_isZero_restrict_homology_above_of_hasDualizingModelOn U.property (hK U.val
+        U.property)
   choose N hN using hloc
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens => (U.1 : Set X))
-    (fun U => U.1.isOpen) (by
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens => (U.val : Set X))
+    (fun U => U.val.isOpen) (by
       intro x _
       have hx : x ∈ (⨆ U : X.affineOpens, (U : X.Opens)) := by
         rw [iSup_affineOpens_eq_top]; trivial
       obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
       exact Set.mem_iUnion.mpr ⟨U, hU⟩)
   refine ⟨∑ U ∈ t, |N U|, fun n hn => ?_⟩
-  refine Stacks.DerivedQCoh.isZero_schemeModules_of_cover _ (fun U : t => U.1.1) ?_
-    (fun U => hN U.1 n ?_)
+  refine Stacks.DerivedQCoh.isZero_schemeModules_of_cover _ (fun U : t => U.val.val) ?_
+    (fun U => hN U.val n ?_)
   · apply top_unique
     intro x _
     obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩
-  · have h := Finset.single_le_sum (f := fun U => |N U|) (fun U _ => abs_nonneg (N U)) U.2
-    have := le_abs_self (N U.1)
+  · have h := Finset.single_le_sum (f := fun U => |N U|) (fun U _ => abs_nonneg (N U)) U.property
+    have := le_abs_self (N U.val)
     omega
 
 end Stacks.Duality

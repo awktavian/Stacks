@@ -85,11 +85,11 @@ theorem flatChernDefect_eq_zero_of_finsum (k : ℤ) (chernY : FirstChernComponen
         (W.subspace.fromPreimage f) (fromPreimage_comp_ι_comp D sX sY f hbase W) r
         (isFlat_and_hasRelativeDimension_fromPreimage D sX hX sY hY f hbase r hflat hr W).1
         (isFlat_and_hasRelativeDimension_fromPreimage D sX hX sY hY f hbase r hflat hr W).2
-        k (k + (r : ℤ)) rfl (chernY W hW)).1 Z =
+        k (k + (r : ℤ)) rfl (chernY W hW)).val Z =
       ∑ᶠ j, n j *
         (integralClosedSubspacePushforward D ((W.subspace.preimage f).ι ≫ sX)
           (isGood_ι_preimage_integralClosedSubspace D sX hX sY hY f W) (V j) (k + (r : ℤ))
-          (d j)).1 Z)
+          (d j)).val Z)
     (hd : ∀ j, n j ≠ 0 →
       IntegralClosedSubspace.pushforwardCycleTransport D sX hX
           (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W).1
@@ -109,11 +109,11 @@ theorem flatChernDefect_eq_zero_of_finsum (k : ℤ) (chernY : FirstChernComponen
     locallyFinite_subspacePointSet_pushforward D.site D.base D.base_mem hX.1 hP.1 hdec hP.2 V hVfin
   refine Subtype.ext (funext fun T => ?_)
   have hA : (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ)) rfl
-      (firstChernComponentCycle D sY hY k chernY W)).1 T =
+      (firstChernComponentCycle D sY hY k chernY W)).val T =
       ∑ᶠ j, n j *
         (integralClosedSubspacePushforward D sX hX (V' j) (k + (r : ℤ))
           (IntegralClosedSubspace.pushforwardCycleTransport D sX hX hP.1 hP.2 (V j) (k + (r : ℤ))
-            (d j))).1 T := by
+            (d j))).val T := by
     rw [firstChernComponentCycle_of_deltaDimension_eq D sY hY k _ hW,
       flatPullbackMap_integralClosedSubspacePushforward_eq_closedPushforward D sX hX sY hY f hbase r
         hflat hr W k (k + (r : ℤ)) rfl]
@@ -121,13 +121,13 @@ theorem flatChernDefect_eq_zero_of_finsum (k : ℤ) (chernY : FirstChernComponen
     rw [cycleClosedPushforward_apply_of_eq_finsum D hX.1 hP.1 hdec hP.2 n
       (fun j => (integralClosedSubspacePushforward D _
         (isGood_ι_preimage_integralClosedSubspace D sX hX sY hY f W) (V j) (k + (r : ℤ))
-          (d j)).1) _ hsum T]
+          (d j)).val) _ hsum T]
     exact finsum_congr fun j => by
       rw [integralClosedSubspacePushforward_preimageComponentImage_coe]
   have hB : (firstChernCapCycleMap D sX hX (k + (r : ℤ)) chernX
       (flatPullbackMap D sX hX sY hY f hbase r hflat hr (k + 1) (k + (r : ℤ) + 1) (by ring)
-        (integralCycle D sY (k + 1) W hW))).1 T =
-      ∑ᶠ j, n j * (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX (V' j)).1 T := by
+        (integralCycle D sY (k + 1) W hW))).val T =
+      ∑ᶠ j, n j * (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX (V' j)).val T := by
     rw [firstChernCapCycleMap_apply]
     rw [finsum_congr fun T' => by
       rw [flatPullbackMap_integralCycle D sX hX sY hY f hbase r hflat hr (k + 1)
@@ -148,16 +148,16 @@ theorem flatChernDefect_eq_zero_of_finsum (k : ℤ) (chernY : FirstChernComponen
   have hfx : (Function.support fun j => n j *
       (integralClosedSubspacePushforward D sX hX (V' j) (k + (r : ℤ))
         (IntegralClosedSubspace.pushforwardCycleTransport D sX hX hP.1 hP.2 (V j) (k + (r : ℤ))
-          (d j))).1 T).Finite :=
+          (d j))).val T).Finite :=
     (hfin.point_finite (T.ambientGenericPoint D.site D.base D.base_mem)).subset fun j hj =>
       subspacePointSet_subset_of_pushforward_ne_zero D sX hX (V' j) (k + (r : ℤ)) _ T
         (right_ne_zero_of_mul hj) hξ
   have hfy : (Function.support fun j => n j *
-      (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX (V' j)).1 T).Finite :=
+      (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX (V' j)).val T).Finite :=
     (hfin.point_finite (T.ambientGenericPoint D.site D.base D.base_mem)).subset fun j hj =>
       subspacePointSet_subset_of_firstChernComponentCycle_ne_zero D sX hX (k + (r : ℤ)) _ (V' j) T
         (right_ne_zero_of_mul hj) hξ
-  change (flatChernDefect D sX hX sY hY f hbase r hflat hr k chernY chernX W hW).1 T = 0
+  change (flatChernDefect D sX hX sY hY f hbase r hflat hr k chernY chernX W hW).val T = 0
   rw [flatChernDefect, AddSubgroup.coe_sub, Pi.sub_apply, hA, hB, ← finsum_sub_distrib hfx hfy]
   refine finsum_eq_zero_of_forall_eq_zero fun j => ?_
   by_cases hj : n j = 0
@@ -193,7 +193,7 @@ private theorem isRegularMeromorphicSection_globalSectionMeromorphic_of_sections
 the pullback along the composite. -/
 theorem isRegularMeromorphicSection_globalSectionMeromorphic_modulePullbackSections_comp
     {Z Z' : AlgebraicSpaces D.site D.base D.base_mem} (a : (⟨Y, hY⟩ : AlgebraicSpaces _ _ _) ⟶ Z)
-    (b : Z ⟶ Z') (L : Modules.{u, u} D.site D.base D.base_mem Z'.1 Z'.2) (σ : L.sections)
+    (b : Z ⟶ Z') (L : Modules.{u, u} D.site D.base D.base_mem Z'.obj Z'.property) (σ : L.sections)
     (h : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem Y hY _
       (globalSectionMeromorphic D.site D.base D.base_mem hY _
         (modulePullbackSections D.site D.base D.base_mem a _
@@ -209,7 +209,7 @@ theorem isRegularMeromorphicSection_globalSectionMeromorphic_modulePullbackSecti
 passes to the iterated pullback. -/
 theorem isRegularMeromorphicSection_globalSectionMeromorphic_modulePullbackSections_of_comp
     {Z Z' : AlgebraicSpaces D.site D.base D.base_mem} (a : (⟨Y, hY⟩ : AlgebraicSpaces _ _ _) ⟶ Z)
-    (b : Z ⟶ Z') (L : Modules.{u, u} D.site D.base D.base_mem Z'.1 Z'.2) (σ : L.sections)
+    (b : Z ⟶ Z') (L : Modules.{u, u} D.site D.base D.base_mem Z'.obj Z'.property) (σ : L.sections)
     (h : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem Y hY _
       (globalSectionMeromorphic D.site D.base D.base_mem hY _
         (modulePullbackSections D.site D.base D.base_mem (a ≫ b) L σ))) :
@@ -238,7 +238,7 @@ theorem canonicalDivisorCycleAt_globalSectionMeromorphic_modulePullbackSections_
     {B B' C C' : AlgebraicSpaces D.site D.base D.base_mem}
     (a : (⟨Y, hY.1⟩ : AlgebraicSpaces _ _ _) ⟶ B) (b : B ⟶ C)
     (a' : (⟨Y, hY.1⟩ : AlgebraicSpaces _ _ _) ⟶ B') (b' : B' ⟶ C') (c : C' ⟶ C)
-    (w : a ≫ b = (a' ≫ b') ≫ c) (L : Modules.{u, u} D.site D.base D.base_mem C.1 C.2)
+    (w : a ≫ b = (a' ≫ b') ≫ c) (L : Modules.{u, u} D.site D.base D.base_mem C.obj C.property)
     (hL : IsInvertibleModule (B := D.site) C L) (σ : L.sections)
     (h1 : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem Y hY.1 _
       (globalSectionMeromorphic D.site D.base D.base_mem hY.1 _
@@ -455,13 +455,13 @@ include hfbase hflat in
 the pullback along `V ⟶ W` of `s|_W`, transported to `V'`, is the divisor of `(f^*s)|_{V'}`,
 which is the value of the Gysin rule of `(f^*ℒ, f^*s)` at `V'`. -/
 theorem pushforwardCycleTransport_canonicalDivisorCycleAt_componentSection
-    (_hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1)
+    (_hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val)
     (hVc : subspacePointSet D.site D.base D.base_mem (W.subspace.preimage f.hom).toFunctor
         V.subspace ∈ irreducibleComponents
           (points D.site D.base D.base_mem (W.subspace.preimage f.hom).toFunctor))
     (hVdim : deltaDimension D ((W.subspace.preimage f.hom).ι ≫ p') V = k + (r : ℤ) + 1)
     (hV'E : ¬ (preimageComponentImage p' hp' p hp f.hom W V).subspace ≤
-      (pullbackSectionVanishingLocus D p hp p' hp' f L s).1)
+      (pullbackSectionVanishingLocus D p hp p' hp' f L s).val)
     (hreg : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem V.subspace.toFunctor
       V.isClosedSubspace.1
       (componentModule D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
@@ -533,7 +533,7 @@ theorem pushforwardCycleTransport_canonicalDivisorCycleAt_componentSection
       (deltaDimension_preimageComponentImage D p' hp' p hp f.hom W V).trans hVdim]
   rw [canonicalDivisorCycleAt_componentSection_eq_pullback D p hp p' hp' f hfbase r hflat hr L s
     hL k W V hVc hreg hNm hτ hdeg, gysinPullbackChernRule, sectionGysinChernRule,
-    restrictedSectionChernRule, dif_neg hV'E]
+    restrictedSectionChernRule, dite_eq_right hV'E]
   exact canonicalDivisorCycleAt_pushforwardOfIso D _ _ _ hV'g V.isIntegralSpace
     (preimageComponentImage p' hp' p hp f.hom W V).isIntegralSpace
     (preimageComponentIso p' hp' p hp f.hom W V) _ hNm _ hτ hcomp hdeg hdeg'
@@ -556,27 +556,27 @@ include hfbase hr hL in
 `E' = f^{-1}(E)`: its generic point lies over the generic point of `W`. -/
 theorem not_le_pullbackVanishingLocus_of_flatPullbackMult_ne_zero
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1)
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X')
     (hT : flatPullbackMult D p' hp' p hp f.hom hfbase r hflat hr W T ≠ 0) :
-    ¬ T.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).1 := by
+    ¬ T.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).val := by
   intro hle
   have hgen := pointsMap_ambientGenericPoint_eq_of_flatPullbackMult_ne_zero D p' hp' p hp f.hom
     hfbase r hr hflat W T hT
   have hmem : T.ambientGenericPoint D.site D.base D.base_mem ∈
       subspacePointSet D.site D.base D.base_mem X'
-        (pullbackSectionVanishingLocus D p hp p' hp' f L s).1 :=
+        (pullbackSectionVanishingLocus D p hp p' hp' f L s).val :=
     subspacePointSet_mono_of_le D hle ⟨T.genericPoint D.site D.base D.base_mem, rfl⟩
   rw [pullbackVanishingLocus_eq_preimage D p hp p' hp' f L s hL, subspacePointSet_preimage,
     Set.mem_preimage, hgen] at hmem
   exact notMem_subspacePointSet_ambientGenericPoint_of_not_le D hp.1 _
-    (vanishingLocus D p hp L s).2 W hWE hmem
+    (vanishingLocus D p hp L s).property W hWE hmem
 
 include hfbase hr hL in
 /-- For `W ⊄ E` the pulled-back section `s_V = (V ⟶ W)^*(s|_W)` of Stacks 0EQQ is regular. -/
 theorem isRegularMeromorphicSection_gysinComponentSection
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1)
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val)
     (V : IntegralClosedSubspace D.site D.base D.base_mem (W.subspace.preimage f.hom).toFunctor)
     (hVc : subspacePointSet D.site D.base D.base_mem (W.subspace.preimage f.hom).toFunctor
         V.subspace ∈ irreducibleComponents
@@ -617,7 +617,7 @@ flat pullback along `h` of `i^*[W] = div_{ℒ|_W}(s|_W)` is the weighted sum ove
 `V` of `f^{-1}(W)` of the divisors of `s_V`. -/
 theorem flatPullbackMap_gysinChernRule_apply_of_not_le
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1)
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem (W.subspace.preimage f.hom).toFunctor) :
     (flatPullbackMap D ((W.subspace.preimage f.hom).ι ≫ p')
         (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W)
@@ -625,34 +625,34 @@ theorem flatPullbackMap_gysinChernRule_apply_of_not_le
         (W.subspace.fromPreimage f.hom) (fromPreimage_comp_ι_comp D p' p f.hom hfbase W) r
         (isFlat_and_hasRelativeDimension_fromPreimage D p' hp' p hp f.hom hfbase r hflat hr W).1
         (isFlat_and_hasRelativeDimension_fromPreimage D p' hp' p hp f.hom hfbase r hflat hr W).2
-        k (k + (r : ℤ)) rfl (sectionGysinChernRule D p hp L s hL k W hW)).1 Z =
+        k (k + (r : ℤ)) rfl (sectionGysinChernRule D p hp L s hL k W hW)).val Z =
       ∑ᶠ j : topDimensionalComponents D ((W.subspace.preimage f.hom).ι ≫ p') (k + 1 + r),
         spaceMultiplicity D (W.subspace.preimage f.hom).toFunctor
-            (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W).1 j.1 *
+            (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W).1 j.val *
           (integralClosedSubspacePushforward D ((W.subspace.preimage f.hom).ι ≫ p')
-            (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W) j.1 (k + (r : ℤ))
-            (canonicalDivisorCycleAt D (j.1.subspace.ι ≫ (W.subspace.preimage f.hom).ι ≫ p')
+            (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W) j.val (k + (r : ℤ))
+            (canonicalDivisorCycleAt D (j.val.subspace.ι ≫ (W.subspace.preimage f.hom).ι ≫ p')
               (isGood_integralClosedSubspace D _
-                (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W) j.1)
-              j.1.isIntegralSpace
+                (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W) j.val)
+              j.val.isIntegralSpace
               (componentModule D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
                 (W.subspace.fromPreimage f.hom)
-                (closedSubspaceRestrictSheaf D p hp L ⟨W.subspace, W.isClosedSubspace⟩) j.1)
+                (closedSubspaceRestrictSheaf D p hp L ⟨W.subspace, W.isClosedSubspace⟩) j.val)
               (modulePullbackInvertible
                 (componentMorphism D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
-                  (W.subspace.fromPreimage f.hom) j.1) _
+                  (W.subspace.fromPreimage f.hom) j.val) _
                 (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _
                   (isInvertible_closedSubspaceRestrictSheaf D p hp L
                     ⟨W.subspace, W.isClosedSubspace⟩ hL)))
               _ (isRegularMeromorphicSection_gysinComponentSection D p hp p' hp' f hfbase r hflat hr
-                L s hL W hWE j.1 j.2.1)
-              (deltaDimensionClosed_preimageComponent D p' hp' p hp f.hom W j.1
-                (by rw [j.2.2]; ring)))).1 Z := by
+                L s hL W hWE j.val j.property.1)
+              (deltaDimensionClosed_preimageComponent D p' hp' p hp f.hom W j.val
+                (by rw [j.property.2]; ring)))).val Z := by
   have hM := isInvertible_closedSubspaceRestrictSheaf D p hp L ⟨W.subspace, W.isClosedSubspace⟩ hL
   have hn : deltaDimensionClosed D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
       Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt) := by
     rw [deltaDimensionClosed_univ_integralClosedSubspace D p hp W, hW]
-  have h1 := congrArg (fun c => c.1 Z)
+  have h1 := congrArg (fun c => c.val Z)
     (flatPullbackMap_sectionWeilDivisor_eq_componentDivisorSum D
       ((W.subspace.preimage f.hom).ι ≫ p')
       (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W)
@@ -681,41 +681,41 @@ include hL in
 /-- The term of the expansion at one component `V` of `f^{-1}(W)` occurring in `f^*[W]`. -/
 theorem pushforwardCycleTransport_gysinComponentDivisor
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1)
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val)
     (j : topDimensionalComponents D ((W.subspace.preimage f.hom).ι ≫ p') (k + 1 + r))
     (hj : flatPullbackMult D p' hp' p hp f.hom hfbase r hflat hr W
-      (preimageComponentImage p' hp' p hp f.hom W j.1) ≠ 0)
-    (hVdim : deltaDimension D ((W.subspace.preimage f.hom).ι ≫ p') j.1 = k + (r : ℤ) + 1) :
+      (preimageComponentImage p' hp' p hp f.hom W j.val) ≠ 0)
+    (hVdim : deltaDimension D ((W.subspace.preimage f.hom).ι ≫ p') j.val = k + (r : ℤ) + 1) :
     IntegralClosedSubspace.pushforwardCycleTransport D p' hp'
         (isClosedSubspace_preimage_integralClosedSubspace D p' hp' p hp f.hom W).1
-        (isClosedSubspace_preimage_integralClosedSubspace D p' hp' p hp f.hom W).2 j.1
+        (isClosedSubspace_preimage_integralClosedSubspace D p' hp' p hp f.hom W).2 j.val
         (k + (r : ℤ))
-        (canonicalDivisorCycleAt D (j.1.subspace.ι ≫ (W.subspace.preimage f.hom).ι ≫ p')
+        (canonicalDivisorCycleAt D (j.val.subspace.ι ≫ (W.subspace.preimage f.hom).ι ≫ p')
           (isGood_integralClosedSubspace D _
-            (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W) j.1)
-          j.1.isIntegralSpace
+            (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W) j.val)
+          j.val.isIntegralSpace
           (componentModule D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
             (W.subspace.fromPreimage f.hom)
-            (closedSubspaceRestrictSheaf D p hp L ⟨W.subspace, W.isClosedSubspace⟩) j.1)
+            (closedSubspaceRestrictSheaf D p hp L ⟨W.subspace, W.isClosedSubspace⟩) j.val)
           (modulePullbackInvertible
             (componentMorphism D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
-              (W.subspace.fromPreimage f.hom) j.1) _
+              (W.subspace.fromPreimage f.hom) j.val) _
             (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _
               (isInvertible_closedSubspaceRestrictSheaf D p hp L
                 ⟨W.subspace, W.isClosedSubspace⟩ hL)))
           _ (isRegularMeromorphicSection_gysinComponentSection D p hp p' hp' f hfbase r hflat hr
-            L s hL W hWE j.1 j.2.1)
-          (deltaDimensionClosed_preimageComponent D p' hp' p hp f.hom W j.1 hVdim)) =
+            L s hL W hWE j.val j.property.1)
+          (deltaDimensionClosed_preimageComponent D p' hp' p hp f.hom W j.val hVdim)) =
       gysinPullbackChernRule D p hp p' hp' f r L s hL k
-        (preimageComponentImage p' hp' p hp f.hom W j.1)
-        ((deltaDimension_preimageComponentImage D p' hp' p hp f.hom W j.1).trans hVdim) :=
+        (preimageComponentImage p' hp' p hp f.hom W j.val)
+        ((deltaDimension_preimageComponentImage D p' hp' p hp f.hom W j.val).trans hVdim) :=
   pushforwardCycleTransport_canonicalDivisorCycleAt_componentSection D p hp p' hp' f
-    hfbase r hflat hr L s hL k W j.1 hWE j.2.1 hVdim
+    hfbase r hflat hr L s hL k W j.val hWE j.property.1 hVdim
     (not_le_pullbackVanishingLocus_of_flatPullbackMult_ne_zero D p hp p' hp' f hfbase r hflat hr L
-      s hL W hWE (preimageComponentImage p' hp' p hp f.hom W j.1) hj)
+      s hL W hWE (preimageComponentImage p' hp' p hp f.hom W j.val) hj)
     (isRegularMeromorphicSection_gysinComponentSection D p hp p' hp' f hfbase r hflat hr
-      L s hL W hWE j.1 j.2.1)
-    (deltaDimensionClosed_preimageComponent D p' hp' p hp f.hom W j.1 hVdim)
+      L s hL W hWE j.val j.property.1)
+    (deltaDimensionClosed_preimageComponent D p' hp' p hp f.hom W j.val hVdim)
 
 /-- Every integral closed subspace of `X'` occurring in `f^*[W]` is the image of a component of
 `f^{-1}(W)` of top dimension. -/
@@ -724,7 +724,7 @@ theorem exists_topDimensionalComponent_of_flatPullbackMult_ne_zero
     (T : IntegralClosedSubspace D.site D.base D.base_mem X')
     (hT : flatPullbackMult D p' hp' p hp f.hom hfbase r hflat hr W T ≠ 0) :
     ∃ j : topDimensionalComponents D ((W.subspace.preimage f.hom).ι ≫ p') (k + 1 + r),
-      preimageComponentImage p' hp' p hp f.hom W j.1 = T := by
+      preimageComponentImage p' hp' p hp f.hom W j.val = T := by
   by_cases hex : ∃ V, preimageComponentImage p' hp' p hp f.hom W V = T
   · obtain ⟨V, rfl⟩ := hex
     have hd := deltaDimension_eq_of_flatPullbackMult_ne_zero D p' hp' p hp f.hom hfbase r hflat
@@ -741,14 +741,14 @@ theorem flatPullbackMult_preimageComponentImage_eq_spaceMultiplicity
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hW : deltaDimension D p W = k + 1)
     (j : topDimensionalComponents D ((W.subspace.preimage f.hom).ι ≫ p') (k + 1 + r)) :
     flatPullbackMult D p' hp' p hp f.hom hfbase r hflat hr W
-        (preimageComponentImage p' hp' p hp f.hom W j.1) =
+        (preimageComponentImage p' hp' p hp f.hom W j.val) =
       spaceMultiplicity D (W.subspace.preimage f.hom).toFunctor
-        (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W).1 j.1 := by
-  have hV : deltaDimension D p' (preimageComponentImage p' hp' p hp f.hom W j.1) =
+        (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W).1 j.val := by
+  have hV : deltaDimension D p' (preimageComponentImage p' hp' p hp f.hom W j.val) =
       deltaDimension D p W + (r : ℤ) := by
-    rw [deltaDimension_preimageComponentImage D p' hp' p hp f.hom W j.1, j.2.2, hW]
+    rw [deltaDimension_preimageComponentImage D p' hp' p hp f.hom W j.val, j.property.2, hW]
   exact flatPullbackMult_preimageComponentImage_eq_geometricLength D p' hp' p hp f.hom hfbase r
-    hflat hr W j.1 hV
+    hflat hr W j.val hV
 
 include hL in
 /-- **Stacks 0ER6, the case `W ⊄ D`.**  For an integral closed subspace `W ⊄ E` of δ-dimension
@@ -757,25 +757,25 @@ include hL in
 restricted sections being the cycles `[E ∩ W]_k` and `[E' ∩ W']_{k+r}` of Stacks 0EQF. -/
 theorem flatChernDefect_gysinChernRule_eq_zero_of_not_le
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
     flatChernDefect D p' hp' p hp f.hom hfbase r hflat hr k (sectionGysinChernRule D p hp L s hL k)
       (gysinPullbackChernRule D p hp p' hp' f r L s hL k) W hW = 0 :=
   flatChernDefect_eq_zero_of_finsum D p' hp' p hp f.hom hfbase r hflat hr W k _ _ hW
     (J := topDimensionalComponents D ((W.subspace.preimage f.hom).ι ≫ p') (k + 1 + r))
-    (fun j => j.1) Subtype.val_injective _
+    (fun j => j.val) Subtype.val_injective _
     (flatPullbackMult_preimageComponentImage_eq_spaceMultiplicity D p hp p' hp' f hfbase r hflat
       hr k W hW)
     (exists_topDimensionalComponent_of_flatPullbackMult_ne_zero D p hp p' hp' f hfbase r hflat hr
       k W hW)
     (locallyFinite_topDimensionalComponents D _
       (isGood_ι_preimage_integralClosedSubspace D p' hp' p hp f.hom W) _)
-    (fun j => by rw [j.2.2]; ring) _
+    (fun j => by rw [j.property.2]; ring) _
     (flatPullbackMap_gysinChernRule_apply_of_not_le D p hp p' hp' f hfbase r hflat hr L s hL k W
       hW hWE)
     (fun j hj => pushforwardCycleTransport_gysinComponentDivisor D p hp p' hp' f hfbase r hflat hr
       L s hL k W hWE j
       ((flatPullbackMult_preimageComponentImage_eq_spaceMultiplicity D p hp p' hp' f hfbase r
-        hflat hr k W hW j).trans_ne hj) (by rw [j.2.2]; ring))
+        hflat hr k W hW j).trans_ne hj) (by rw [j.property.2]; ring))
 
 end NonContained
 

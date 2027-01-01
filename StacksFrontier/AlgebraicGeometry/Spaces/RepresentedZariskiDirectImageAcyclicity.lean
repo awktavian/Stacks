@@ -54,11 +54,12 @@ Both come from one criterion (Stacks 072W in the form
 * [Stacks Project, Tag 08H7](https://stacks.math.columbia.edu/tag/08H7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.enoughInjectives_sheaf_smallEtale
   AlgebraicGeometry.Space.hasExt_sheaf_smallEtale
@@ -117,11 +118,14 @@ abbrev representedZariskiDirectImageSchemeModules :
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property
 
 /-- The direct image `ε_*` to the Zariski site is additive. -/
-instance additive_representedZariskiDirectImageSchemeModules :
+theorem additive_representedZariskiDirectImageSchemeModules :
     (representedZariskiDirectImageSchemeModules B S hS U).Additive :=
   inferInstanceAs ((representedModuleRestriction B S hS U ⋙
     _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property).Additive)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedZariskiDirectImageSchemeModules
 
 /-- The étale chart of `h_U` attached to an open of the scheme underlying `U`. -/
 abbrev representedOpenToChart :
@@ -205,7 +209,7 @@ cohomology over any étale chart. -/
 theorem isZero_rightDerived_representedZariskiDirectImage_modulePushforward
     {X : AlgebraicSpaces B S hS}
     (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
-    (I : Modules.{u, u} B S hS X.1 X.2) (hI : Injective I) (p : ℕ) (hp : 0 < p) :
+    (I : Modules.{u, u} B S hS X.obj X.property) (hI : Injective I) (p : ℕ) (hp : 0 < p) :
     have := hasInjectiveResolutions_modules B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
     IsZero (((representedZariskiDirectImageSchemeModules B S hS U).rightDerived p).obj
       ((modulePushforward B S hS f).obj I)) := by

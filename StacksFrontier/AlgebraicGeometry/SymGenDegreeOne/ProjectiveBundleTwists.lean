@@ -83,7 +83,7 @@ Both hypotheses of Tag 01O4's invertibility assertion are discharged: degree-one
 public theorem isInvertible_projectiveBundleTwist [E.IsQuasicoherent] (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsInvertible
       (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.presheaf
-      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.2
+      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.property
       ((projectiveBundleTwistData E hqc).algebra.piece n) :=
   twistData_isInvertible_schemeSheafGradedAlgebra E hqc (projectiveBundleTwistData E hqc) n
 
@@ -92,7 +92,7 @@ and 0B8L are stated for. -/
 public theorem stacksIsInvertible_projectiveBundleTwist [E.IsQuasicoherent] (n : ℤ) :
     Stacks.SheafOfModules.IsInvertible
       (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.presheaf
-      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.2
+      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.property
       ((projectiveBundleTwistData E hqc).algebra.piece n) :=
   twistData_stacksIsInvertible_schemeSheafGradedAlgebra E hqc
     (projectiveBundleTwistData E hqc) n

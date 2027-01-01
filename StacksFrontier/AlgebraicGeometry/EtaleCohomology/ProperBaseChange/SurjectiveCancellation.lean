@@ -100,6 +100,14 @@ proper; properness is not used here and is therefore not assumed.
 * [Stacks Project, Tag 0A4B](https://stacks.math.columbia.edu/tag/0A4B)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -216,8 +224,10 @@ monomorphic there, so it factors, and the factorisation is the inverse. -/
 private lemma isIso_etaleAbelianBaseChange_app_of_mono_cokernel
     {A B : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (u : A ⟶ B) (hu : Mono u)
     (hB : IsIso ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app B))
-    (hC : Mono ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app (cokernel u))) :
-    IsIso ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app A) := by
+    (hC : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      Mono ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app (cokernel u))) :
+    IsIso ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app A) :=
+  by
   have := hu
   have := hB
   have := hC
@@ -260,7 +270,8 @@ public theorem isIso_etaleAbelianBaseChange_directImage_of_compDirectImage
     (h₁ : IsIso ((etaleAbelianBaseChange.{u, v} f d e f' sq₂).app F))
     (h₂ : IsIso ((etaleAbelianBaseChange.{u, v} gf c e q hyp).app F)) :
     IsIso ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app
-      ((etaleAbelianDirectImage.{u, v} f).obj F)) := by
+      ((etaleAbelianDirectImage.{u, v} f).obj F)) :=
+  by
   have := h₁
   refine isIso_of_comp_four_eq _ _ _ _ _
     (etaleAbelianBaseChange_compDirectImage_app.{u, v} f g gf hgf c d g' e f' q hq
@@ -299,14 +310,16 @@ public theorem isIso_etaleAbelianBaseChange_of_mono_unit
     (c : Z' ⟶ Z) (d : Y' ⟶ Y) (g' : Y' ⟶ Z') (e : X' ⟶ X) (f' : X' ⟶ Y')
     (q : X' ⟶ Z') (hq : q = f' ≫ g')
     (sq₁ : d ≫ g = g' ≫ c) (sq₂ : e ≫ f = f' ≫ d) (hyp : e ≫ gf = q ≫ c)
-    (hunit : ∀ A : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
+    (hunit : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      ∀ A : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
       Mono ((etaleAbelianInverseImageDirectImageAdj.{u, v} f).unit.app A))
     (h₁ : ∀ F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
       IsIso ((etaleAbelianBaseChange.{u, v} f d e f' sq₂).app F))
     (h₂ : ∀ F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
       IsIso ((etaleAbelianBaseChange.{u, v} gf c e q hyp).app F))
     (A : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    IsIso ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app A) := by
+    IsIso ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app A) :=
+  by
   have key : ∀ A' : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
       ∃ (B : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (w : A' ⟶ B), Mono w ∧
         IsIso ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app B) := by

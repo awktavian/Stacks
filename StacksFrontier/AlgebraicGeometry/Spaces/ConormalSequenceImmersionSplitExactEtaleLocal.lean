@@ -84,6 +84,8 @@ pinned by their composite with the inclusion into the structure sheaf, which is 
 * [Stacks Project, Tag 041E](https://stacks.math.columbia.edu/tag/041E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -182,7 +184,7 @@ the transpose along `a^* ⊣ a_*` of the comparison `a^*i^* ⟶ (a ≫ i)^*` of
 [Stacks Project, Tag 03LU], followed by the comparison of direct images.  Its own declaration, so
 that the kernel checks the two spellings of the composite separately. -/
 theorem unit_comp_modulePushforward_map_homEquiv_comp_eq_homEquiv (a : Z' ⟶ Z) (i : Z ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullbackAdjunction B S hS i).unit.app M ≫
         (modulePushforward B S hS i).map
           ((modulePullbackAdjunction B S hS a).homEquiv ((modulePullback B S hS i).obj M)
@@ -200,7 +202,7 @@ theorem unit_comp_modulePushforward_map_homEquiv_comp_eq_homEquiv (a : Z' ⟶ Z)
 followed by the comparison of direct images, is the unit of `(a ≫ i)^* ⊣ (a ≫ i)_*`: it is the
 transpose of the comparison composed with its inverse. -/
 theorem homEquiv_homEquiv_modulePullbackCompIso_hom_app_comp (a : Z' ⟶ Z) (i : Z ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullbackAdjunction B S hS i).homEquiv M _
           ((modulePullbackAdjunction B S hS a).homEquiv _ _
             ((modulePullbackCompIso B S hS a i).hom.app M)) ≫
@@ -224,7 +226,7 @@ The unit of `i^* ⊣ i_*`, followed by the direct image along `i` of the transpo
 `a^* ⊣ a_*` of the comparison `a^*i^* ⟶ (a ≫ i)^*` of [Stacks Project, Tag 03LU] and by the
 comparison of direct images, is the unit of `(a ≫ i)^* ⊣ (a ≫ i)_*`. -/
 theorem unit_comp_modulePushforward_map_homEquiv_modulePullbackCompIso_hom_app
-    (a : Z' ⟶ Z) (i : Z ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (a : Z' ⟶ Z) (i : Z ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullbackAdjunction B S hS i).unit.app M ≫
         (modulePushforward B S hS i).map
           ((modulePullbackAdjunction B S hS a).homEquiv ((modulePullback B S hS i).obj M)
@@ -243,7 +245,7 @@ theorem unit_comp_modulePushforward_map_homEquiv_modulePullbackCompIso_hom_app
 `w`. -/
 theorem modulePullbackCompIso_inv_app_comp_map_submoduleTranspose_comp (a : Z' ⟶ Z)
     (i : Z ⟶ X) (I J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (N : Modules.{u, u} B S hS Z'.1 Z'.2)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (N : Modules.{u, u} B S hS Z'.obj Z'.property)
     (u : I.toSheafOfModules ⟶ (modulePushforward B S hS i).obj M)
     (ψ : (modulePullback B S hS a).obj M ⟶ N)
     (incl : I.toSheafOfModules ⟶ J.toSheafOfModules)
@@ -273,7 +275,7 @@ theorem modulePullbackCompIso_inv_app_comp_map_submoduleTranspose_comp (a : Z' �
 
 /-- **A morphism of `𝒪_X`-modules is determined by its underlying morphism of sheaves of
 sets.**  Stated at plain variables. -/
-theorem eq_of_moduleSheafFunctor_map_eq {M N : Modules.{u, u} B S hS X.1 X.2} {f g : M ⟶ N}
+theorem eq_of_moduleSheafFunctor_map_eq {M N : Modules.{u, u} B S hS X.obj X.property} {f g : M ⟶ N}
     (h : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map f =
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map g) :
     f = g := by
@@ -377,7 +379,7 @@ theorem modulePullbackCompIso_hom_app_comp_eqToHom_comp_map_kernelConormalFirstM
     (incl : (kernelIdealSheaf B S hS i).toSheafOfModules ⟶
       (kernelIdealSheaf B S hS j).toSheafOfModules)
     (hincl : incl ≫ (kernelIdealSheaf B S hS j).ι = (kernelIdealSheaf B S hS i).ι)
-    {W : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {W : Modules.{u, u} B S hS Z'.obj Z'.property}
     (t : (modulePullback B S hS j).obj (sheafOfDifferentials B S hS b) ⟶ W) :
     (modulePullbackCompIso B S hS a i).hom.app (kernelIdealSheaf B S hS i).toSheafOfModules ≫
         eqToHom (congrArg (fun r : Z' ⟶ X =>
@@ -452,7 +454,7 @@ theorem kernelIdealSquarePullbackHom_comp_ι (i : Z ⟶ X) (i' : Z' ⟶ X') (a :
 read as an identification of inverse images. -/
 private theorem squarePullbackCompIso_hom_app_eq_congrArg (i : Z ⟶ X) (i' : Z' ⟶ X')
     (a : Z' ⟶ Z) (φ : X' ⟶ X) (hsq : i' ≫ φ = a ≫ i)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (squarePullbackCompIso B S hS i' i a φ hsq).hom.app M =
       (modulePullbackCompIso B S hS a i).hom.app M ≫
         eqToHom (congrArg (fun r : Z' ⟶ X => (modulePullback B S hS r).obj M) hsq.symm) ≫
@@ -684,7 +686,7 @@ theorem nonempty_map_conormalSequenceOfImmersion_splitting_of_isPullback (i : Z 
     (asIso (sheafOfDifferentialsMap B S hS a (i ≫ b) (i' ≫ φ ≫ b) (𝟙 Bb) hpath')) ?_ ?_
   · exact conormalMapOfImmersions_comp_conormalSequenceFirstMapOfImmersion B S hS i i' a φ hi
       hi' hsq b
-  · show ((squarePullbackCompIso B S hS i' i a φ hsq).hom.app (sheafOfDifferentials B S hS b) ≫
+  · change ((squarePullbackCompIso B S hS i' i a φ hsq).hom.app (sheafOfDifferentials B S hS b) ≫
         (modulePullback B S hS i').map (pullbackDifferentialsMap B S hS φ b)) ≫
           pullbackDifferentialsMap B S hS i' (φ ≫ b) =
       (modulePullback B S hS a).map (pullbackDifferentialsMap B S hS i b) ≫
@@ -723,7 +725,7 @@ conormal sequence of i is split exact"]
 theorem nonempty_map_conormalSequenceOfImmersion_splitting_of_isEtaleCovering (i : Z ⟶ X)
     (hi : IsImmersion B S hS i.hom) (b : X ⟶ Bb) {ι : Type*}
     {Xk Zk : ι → AlgebraicSpaces B S hS} (φ : ∀ k, Xk k ⟶ X)
-    (hφ : IsEtaleCovering B S hS (fun k ↦ (Xk k).1) (fun k ↦ (φ k).hom))
+    (hφ : IsEtaleCovering B S hS (fun k ↦ (Xk k).obj) (fun k ↦ (φ k).hom))
     (ik : ∀ k, Zk k ⟶ Xk k) (a : ∀ k, Zk k ⟶ Z) (hpb : ∀ k, IsPullback (ik k) (a k) (φ k) i)
     (g : ∀ k, Xk k ⟶ Zk k) (hg : ∀ k, ik k ≫ g k = 𝟙 (Zk k))
     (hgb : ∀ k, g k ≫ ik k ≫ φ k ≫ b = φ k ≫ b) (k : ι) :

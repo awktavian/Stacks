@@ -67,7 +67,7 @@ and of square-zero systems (Flatness on Spaces, Theorem 0CXB), `Coh_{X/V}` is an
 stack. -/
 theorem isAlgebraicStack_coherentCFG_overIntegers (V : BigFppfOver B (⊤_ Scheme.{u}) hZ)
     (hV : LocallyOfFinitePresentation (B.inclusion.map V.hom))
-    (eY : D.Y.1 ≅ yoneda.obj V)
+    (eY : D.Y.obj ≅ yoneda.obj V)
     (hdiag : Stack.HasRepresentableDiagonal B _ hZ D.coherentCFG)
     (hsize : Stack.IsSizeBounded B _ hZ D.coherentCFG)
     (htangent : Stack.HasFiniteDimensionalTangentSpaces B _ hZ D.coherentCFG)
@@ -77,8 +77,8 @@ theorem isAlgebraicStack_coherentCFG_overIntegers (V : BigFppfOver B (⊤_ Schem
     (hsq : Deformation.Artin.IsSquareZeroEffective B _ hZ D.coherentCFG.val.p
       D.coherentCFG.isFiberedInGroupoids) :
     Stack.IsAlgebraicStack.{u, z, u + 1, u + 1} B _ hZ D.coherentCFG.val := by
-  have hY : IsLocallyOfFinitePresentation B _ hZ (terminal.from D.Y.1) := by
-    have h : terminal.from D.Y.1 = eY.hom ≫ terminal.from (yoneda.obj V) := terminal.hom_ext _ _
+  have hY : IsLocallyOfFinitePresentation B _ hZ (terminal.from D.Y.obj) := by
+    have h : terminal.from D.Y.obj = eY.hom ≫ terminal.from (yoneda.obj V) := terminal.hom_ext _ _
     rw [h]
     exact (Space.holdsOnEveryEtaleChart_iso_comp_iff B _ hZ _ eY.hom _).2
       (isLocallyOfFinitePresentation_terminal_from_yoneda B _ _ V hV)

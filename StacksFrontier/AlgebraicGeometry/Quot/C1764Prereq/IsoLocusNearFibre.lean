@@ -47,19 +47,20 @@ triviality of `ω_{X/S}` from a fibre to a neighbourhood of it.
 * [Stacks Project, Tag 0E6Y](https://stacks.math.columbia.edu/tag/0E6Y)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] Space.pointTopology
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
@@ -76,16 +77,17 @@ the pullback `g^*σ` is surjective exactly when no point of `W` maps into `Supp(
 is right exact, so `Coker(g^*σ) = g^*Coker σ`, whose support is `g⁻¹(Supp(Coker σ))`
 (Stacks 07TZ), and a module vanishes exactly when its support is empty. -/
 theorem epi_modulePullback_map_iff_forall_not_mem {X W : AlgebraicSpaces B S hS}
-    {M L : Space.Modules.{u, u} B S hS X.1 X.2} (hMq : M.IsQuasicoherentOnSite)
+    {M L : Space.Modules.{u, u} B S hS X.obj X.property} (hMq : M.IsQuasicoherentOnSite)
     (hLq : L.IsQuasicoherentOnSite) (hLft : SheafOfModules.IsFiniteTypeOnSite L) (σ : M ⟶ L)
     (g : W ⟶ X) :
     Epi ((Space.modulePullback B S hS g).map σ) ↔
-      ∀ w, Space.pointsMap B S hS W.1 g.hom w ∉
-        Space.supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-          (cokernel σ : Space.Modules.{u, u} B S hS X.1 X.2)) := by
+      ∀ w, Space.pointsMap B S hS W.obj g.hom w ∉
+        Space.supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+          (cokernel σ : Space.Modules.{u, u} B S hS X.obj X.property)) := by
   have hCq : (cokernel σ).IsQuasicoherentOnSite :=
-    @Space.isQuasicoherentOnSite_cokernel_unconditional B S hS X.1 X.2 M L hMq hLq σ
-  have hCft := Space.isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.1 X.2 σ hLft
+    @Space.isQuasicoherentOnSite_cokernel_unconditional B S hS X.obj X.property M L hMq hLq σ
+  have hCft :=
+    Space.isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.obj X.property σ hLft
   have hadj := Space.modulePullbackAdjunction B S hS g
   have := hadj.isLeftAdjoint
   have hpc : PreservesColimitsOfSize.{0, 0} (Space.modulePullback B S hS g) :=
@@ -108,13 +110,13 @@ surjective, then there is an open `O ∋ t` of `T` over which `σ` is an isomorp
 `Coker σ` is closed with closed image in `T` (Stacks 0CZG) missing `t` (Stacks 07TZ), and a
 surjection of invertible modules is an isomorphism. -/
 theorem exists_opens_isIso_baseChange_of_epi_fibre (Y : CurveFamily B hZ)
-    {M L : Space.Modules.{u, u} B integerBase hZ Y.total.1 Y.total.2}
-    (hM : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Y.total.1)
+    {M L : Space.Modules.{u, u} B integerBase hZ Y.total.obj Y.total.property}
+    (hM : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Y.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Y.total.1 Y.total.2).O)).property M)
-    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Y.total.1)
+        (Space.smallEtaleRingedSite B integerBase hZ Y.total.obj Y.total.property).O)).property M)
+    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Y.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Y.total.1 Y.total.2).O)).property L)
+        (Space.smallEtaleRingedSite B integerBase hZ Y.total.obj Y.total.property).O)).property L)
     (σ : M ⟶ L) (t : (BigFppfOver.toScheme B integerBase hZ).obj Y.base)
     {V : BigFppfOver B integerBase hZ} {v : V ⟶ CurveFamily.residuePoint B hZ Y t}
     {q : yoneda.obj V ⟶ Y.total.obj} (hq : CurveFamily.IsFibrePresentation B hZ Y t v q)
@@ -143,7 +145,7 @@ theorem exists_opens_isIso_baseChange_of_epi_fibre (Y : CurveFamily B hZ)
   have hcl : IsClosed (Space.pointsToScheme B integerBase hZ Y.base '' D.cokernelSupportImage) :=
     (Space.isClosed_pointTopology_yoneda_iff_isClosed_image B integerBase hZ Y.base _).1 <|
       D.isClosed_cokernelSupportImage hlft hLft <| Space.hasProperSupport_toSheaf_of_isProper B
-        integerBase hZ Y.total.2 (schemeSpace Y.base).2 Y.toBase.hom hlft Y.proper L
+        integerBase hZ Y.total.property (schemeSpace Y.base).property Y.toBase.hom hlft Y.proper L
   let O : ((BigFppfOver.toScheme B integerBase hZ).obj Y.base).Opens := ⟨_, hcl.isOpen_compl⟩
   refine ⟨O, ?_, ?_⟩
   · rintro ⟨_, ⟨x, hx, rfl⟩, hxt⟩

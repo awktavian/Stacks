@@ -126,7 +126,7 @@ noncomputable def conormalTransport (X : Cᵒᵖ) :
 lemma conormalTransport_toCotangent (X : Cᵒᵖ) (x : kernelIdeal φ X) :
     conormalTransport φ φ' eP eB hφ X ((kernelIdeal φ X).toCotangent x) =
       (kernelIdeal φ' X).toCotangent
-        ⟨eP X x, kernelIdeal_le_comap_transport φ φ' eP eB hφ X x.2⟩ := rfl
+        ⟨eP X x, kernelIdeal_le_comap_transport φ φ' eP eB hφ X x.property⟩ := rfl
 
 include hP in
 /-- `conormalTransport` commutes with the restriction maps of the conormal presheaves. -/
@@ -359,25 +359,24 @@ theorem isLocallySurjective_whiskerRight_commRingCatULift {P Q : Cᵒᵖ ⥤ Com
     rintro Z g ⟨t, ht⟩
     exact ⟨ULift.up t, congrArg ULift.up ht⟩
 
-set_option linter.checkUnivs false in
 /-- The ring isomorphism `↑R[↑σ] ≃ R[σ]` between a polynomial ring with lifted coefficients and
 lifted variables and the polynomial ring it lifts. -/
 noncomputable def mvPolynomialULiftEquiv (σ : Type w) (R : Type w) [CommRing R] :
-    MvPolynomial (ULift.{max u v} σ) (ULift.{max u v} R) ≃+* MvPolynomial σ R :=
-  (MvPolynomial.renameEquiv (ULift.{max u v} R) Equiv.ulift).toRingEquiv.trans
+    MvPolynomial (ULift.{u} σ) (ULift.{u} R) ≃+* MvPolynomial σ R :=
+  (MvPolynomial.renameEquiv (ULift.{u} R) Equiv.ulift).toRingEquiv.trans
     (MvPolynomial.mapEquiv σ ULift.ringEquiv)
 
 /-- `mvPolynomialULiftEquiv` sends the constant `C r` to `C r.down`. -/
 @[simp]
-lemma mvPolynomialULiftEquiv_C (σ : Type w) (R : Type w) [CommRing R] (r : ULift.{max u v} R) :
-    mvPolynomialULiftEquiv.{v, u, w} σ R (MvPolynomial.C r) = MvPolynomial.C r.down := by
+lemma mvPolynomialULiftEquiv_C (σ : Type w) (R : Type w) [CommRing R] (r : ULift.{u} R) :
+    mvPolynomialULiftEquiv.{u, w} σ R (MvPolynomial.C r) = MvPolynomial.C r.down := by
   simp [mvPolynomialULiftEquiv]
   rfl
 
 /-- `mvPolynomialULiftEquiv` sends the variable `X x` to `X x.down`. -/
 @[simp]
-lemma mvPolynomialULiftEquiv_X (σ : Type w) (R : Type w) [CommRing R] (x : ULift.{max u v} σ) :
-    mvPolynomialULiftEquiv.{v, u, w} σ R (MvPolynomial.X x) = MvPolynomial.X x.down := by
+lemma mvPolynomialULiftEquiv_X (σ : Type w) (R : Type w) [CommRing R] (x : ULift.{u} σ) :
+    mvPolynomialULiftEquiv.{u, w} σ R (MvPolynomial.X x) = MvPolynomial.X x.down := by
   simp [mvPolynomialULiftEquiv]
 
 variable [HasWeakSheafify J CommRingCat.{w}] [J.WEqualsLocallyBijective CommRingCat.{w}]
@@ -469,7 +468,7 @@ lemma freeAlgebraSheafULiftEvaluationRingHom_apply_down (U : Cᵒᵖ)
     (p : MvPolynomial (ULift.{max u v} (ToType (B.obj.obj U)))
       (ULift.{max u v} (ToType (A.obj.obj U)))) :
     (freeAlgebraSheafULiftEvaluationRingHom J A B U p).down =
-      polynomialToFreeAlgebraRingHom J A B U (mvPolynomialULiftEquiv.{v, u, w} _ _ p) := by
+      polynomialToFreeAlgebraRingHom J A B U (mvPolynomialULiftEquiv.{max u v, w} _ _ p) := by
   induction p using MvPolynomial.induction_on with
   | C r =>
     rw [MvPolynomial.eval₂Hom_C, mvPolynomialULiftEquiv_C]
@@ -522,8 +521,8 @@ omit [HasWeakSheafify J CommRingCat.{w}] [J.WEqualsLocallyBijective CommRingCat.
 lemma mvPolynomialULiftEquiv_restrict {U V : Cᵒᵖ} (f : U ⟶ V)
     (p : MvPolynomial (ULift.{max u v} (ToType (B.obj.obj U)))
       (ULift.{max u v} (ToType (A.obj.obj U)))) :
-    mvPolynomialULiftEquiv.{v, u, w} _ _ (liftedPolynomialRestrictRingHom J A B f p) =
-      polynomialRestrictRingHom J A B f (mvPolynomialULiftEquiv.{v, u, w} _ _ p) := by
+    mvPolynomialULiftEquiv.{max u v, w} _ _ (liftedPolynomialRestrictRingHom J A B f p) =
+      polynomialRestrictRingHom J A B f (mvPolynomialULiftEquiv.{max u v, w} _ _ p) := by
   induction p using MvPolynomial.induction_on with
   | C r =>
     rw [liftedPolynomialRestrictRingHom_eq, polynomialRestrictRingHom_eq, MvPolynomial.eval₂Hom_C,
@@ -549,19 +548,19 @@ lemma equalizerSieve_freeAlgebraSheafULiftEvaluation_mem {U : Cᵒᵖ}
       ((sheafULift.{w, u, v} J).obj A)
       (underlyingPresheaf.{v, u, max w u v} J ((sheafULift.{w, u, v} J).obj B))) x y ∈
       J U.unop := by
-  have h₀ : polynomialToFreeAlgebraRingHom J A B U (mvPolynomialULiftEquiv.{v, u, w} _ _ x) =
-      polynomialToFreeAlgebraRingHom J A B U (mvPolynomialULiftEquiv.{v, u, w} _ _ y) := by
+  have h₀ : polynomialToFreeAlgebraRingHom J A B U (mvPolynomialULiftEquiv.{max u v, w} _ _ x) =
+      polynomialToFreeAlgebraRingHom J A B U (mvPolynomialULiftEquiv.{max u v, w} _ _ y) := by
     rw [← freeAlgebraSheafULiftEvaluationRingHom_apply_down,
       ← freeAlgebraSheafULiftEvaluationRingHom_apply_down]
     exact congrArg ULift.down hxy
   refine J.superset_covering ?_ (Presheaf.equalizerSieve_mem J
     (toSheafify J (polynomialPresheaf.{v, u, w} J A (underlyingPresheaf.{v, u, w} J B)))
-    (mvPolynomialULiftEquiv.{v, u, w} _ _ x) (mvPolynomialULiftEquiv.{v, u, w} _ _ y) h₀)
+    (mvPolynomialULiftEquiv.{max u v, w} _ _ x) (mvPolynomialULiftEquiv.{max u v, w} _ _ y) h₀)
   intro Z g hg
-  change polynomialRestrictRingHom J A B g.op (mvPolynomialULiftEquiv.{v, u, w} _ _ x) =
-    polynomialRestrictRingHom J A B g.op (mvPolynomialULiftEquiv.{v, u, w} _ _ y) at hg
+  change polynomialRestrictRingHom J A B g.op (mvPolynomialULiftEquiv.{max u v, w} _ _ x) =
+    polynomialRestrictRingHom J A B g.op (mvPolynomialULiftEquiv.{max u v, w} _ _ y) at hg
   change liftedPolynomialRestrictRingHom J A B g.op x = liftedPolynomialRestrictRingHom J A B g.op y
-  apply (mvPolynomialULiftEquiv.{v, u, w} _ _).injective
+  apply (mvPolynomialULiftEquiv.{max u v, w} _ _).injective
   rwa [mvPolynomialULiftEquiv_restrict, mvPolynomialULiftEquiv_restrict]
 
 /-- The polynomial evaluation underlying the comparison is locally injective. -/
@@ -581,11 +580,11 @@ lemma imageSieve_freeAlgebraSheafULiftEvaluation_mem {U : Cᵒᵖ}
   refine J.superset_covering ?_ (Presheaf.imageSieve_mem J
     (toSheafify J (polynomialPresheaf.{v, u, w} J A (underlyingPresheaf.{v, u, w} J B))) s.down)
   rintro Z g ⟨q, hq⟩
-  refine ⟨(mvPolynomialULiftEquiv.{v, u, w} _ _).symm q, ?_⟩
+  refine ⟨(mvPolynomialULiftEquiv.{max u v, w} _ _).symm q, ?_⟩
   apply ULift.ext
   refine (freeAlgebraSheafULiftEvaluationRingHom_apply_down J A B (op Z) _).trans ?_
   exact (congrArg (polynomialToFreeAlgebraRingHom J A B (op Z))
-    (RingEquiv.apply_symm_apply (mvPolynomialULiftEquiv.{v, u, w} _ _) q)).trans hq
+    (RingEquiv.apply_symm_apply (mvPolynomialULiftEquiv.{max u v, w} _ _) q)).trans hq
 
 /-- The polynomial evaluation underlying the comparison is locally surjective. -/
 instance isLocallySurjective_freeAlgebraSheafULiftEvaluation :

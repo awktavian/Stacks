@@ -42,35 +42,36 @@ subspace `Z` of an algebraic space `W` over `S` whose inclusion is surjective on
 image `Z'` of its view over `Spec ℤ` is a closed subspace of the view of `W`, its inclusion is
 surjective on points, and `Z'` is isomorphic to the view of `Z`. -/
 theorem exists_closedSubspace_viewOverIntegers_of_isSurjective (W : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS W.1) (hsurj : IsSurjective B S hS Z.1.ι) :
+    (Z : ClosedSubspaces B S hS W.obj) (hsurj : IsSurjective B S hS Z.val.ι) :
     ∃ Z' : ClosedSubspaces B (⊤_ Scheme.{u}) B.contains_terminal
-        (viewOverIntegers B S hS B.contains_terminal W.1),
-      IsSurjective B _ B.contains_terminal Z'.1.ι ∧
-        Nonempty (Z'.1.toFunctor ≅ viewOverIntegers B S hS B.contains_terminal Z.1.toFunctor) := by
+        (viewOverIntegers B S hS B.contains_terminal W.obj),
+      IsSurjective B _ B.contains_terminal Z'.val.ι ∧
+        Nonempty (Z'.val.toFunctor ≅
+            viewOverIntegers B S hS B.contains_terminal Z.val.toFunctor) := by
   let hZ := B.contains_terminal
   let k : B.obj hS ⟶ B.obj hZ := ⟨terminal.from S⟩
   let Λ := OverShriek.relocalizePresheafFunctor k
-  let Z' : ClosedSubspaces B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ W.1) :=
-    ⟨Subfunctor.range (Λ.map Z.1.ι),
+  let Z' : ClosedSubspaces B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ W.obj) :=
+    ⟨Subfunctor.range (Λ.map Z.val.ι),
       isClosedSubspace_range_of_isClosedImmersion B _ hZ _
-        (isAlgebraicSpace_relocalize B (B.obj hS) (B.obj hZ) k _ Z.2.1)
-        (isClosedImmersion_relocalize B S hS hZ k Z.2.2)⟩
+        (isAlgebraicSpace_relocalize B (B.obj hS) (B.obj hZ) k _ Z.property.1)
+        (isClosedImmersion_relocalize B S hS hZ k Z.property.2)⟩
   have : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B _ hZ)).RespectsIso :=
     MorphismProperty.RespectsIso.inverseImage _ _
-  have hpre := presheafSurjective_of_isSurjective B S hS Z.1.ι Z.2.2.rep hsurj
+  have hpre := presheafSurjective_of_isSurjective B S hS Z.val.ι Z.property.2.rep hsurj
   have hΛ : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B _ hZ)).presheaf (Λ.map Z.1.ι) :=
+      (BigFppfOver.toScheme B _ hZ)).presheaf (Λ.map Z.val.ι) :=
     OverShriek.presheaf_map_relocalize _ (fun _ hk => hk) hpre
-  have hfac : Subfunctor.toRange (Λ.map Z.1.ι) ≫ Z'.1.ι = Λ.map Z.1.ι :=
+  have hfac : Subfunctor.toRange (Λ.map Z.val.ι) ≫ Z'.val.ι = Λ.map Z.val.ι :=
     Subfunctor.toRange_ι _
   have hι : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B _ hZ)).presheaf Z'.1.ι := by
-    have hiso : IsIso (Subfunctor.toRange (Λ.map Z.1.ι)) := inferInstance
+      (BigFppfOver.toScheme B _ hZ)).presheaf Z'.val.ι := by
+    have hiso : IsIso (Subfunctor.toRange (Λ.map Z.val.ι)) := inferInstance
     rw [← hfac] at hΛ
     exact (MorphismProperty.cancel_left_of_respectsIso _ _ _).1 hΛ
   exact ⟨Z', isSurjective_of_presheafSurjective B _ hZ _ hι,
-    ⟨(asIso (Subfunctor.toRange (Λ.map Z.1.ι))).symm⟩⟩
+    ⟨(asIso (Subfunctor.toRange (Λ.map Z.val.ι))).symm⟩⟩
 
 end AlgebraicGeometry.Space
 

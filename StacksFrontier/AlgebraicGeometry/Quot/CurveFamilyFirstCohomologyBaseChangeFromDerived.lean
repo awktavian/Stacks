@@ -57,6 +57,9 @@ which is the model in which `AlgebraicGeometry.Space.smallEtaleDerivedModuleBase
 * [Stacks Project, Tag 07A7](https://stacks.math.columbia.edu/tag/07A7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,11 +67,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 

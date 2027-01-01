@@ -43,6 +43,10 @@ quasi-compact quasi-separated schemes.
   a constructible abelian sheaf along a finite étale morphism is constructible.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -116,7 +120,7 @@ constructible. -/
 public theorem isConstructibleSetSheaf_pushforward_of_compactSpace_unconditional
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
     (hSc : CompactSpace (B.inclusion.obj S)) (hSq : QuasiSeparatedSpace (B.inclusion.obj S))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1)))
     (hF : IsConstructibleSetSheaf B T F) :
     IsConstructibleSetSheaf B S ((B.smallPushforward p (Type (u + 1))).obj F) := by
   classical
@@ -141,14 +145,14 @@ public theorem isConstructibleSetSheaf_pushforward_of_compactSpace_unconditional
 /-- Let `p : T ⟶ S` be a finite étale morphism of a big étale site and let `ℱ` be a
 constructible sheaf of sets on `T_étale`. Then `p_*ℱ` is a constructible sheaf of sets on
 `S_étale`. -/
-@[stacks 095H "sheaves of sets; nothing granted, no hypothesis on S or T",
+@[stacks 095H "sheaves of sets; no hypothesis on S or T",
   sga "4 IX 2.14" "(i), special case",
   sga "4 XIV 1.1" "special case",
   sga "4 XIV 1.11" "partial",
   sga "4 XIV 1.5" "special case"]
 public theorem isConstructibleSetSheaf_pushforward_unconditional
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1)))
     (hF : IsConstructibleSetSheaf B T F) :
     IsConstructibleSetSheaf B S ((B.smallPushforward p (Type (u + 1))).obj F) := by
   classical
@@ -162,10 +166,10 @@ public theorem isConstructibleSetSheaf_pushforward_unconditional
     exact Scheme.size_lt_of_isOpenImmersion
       ((B.inclusion.obj S).affineOpenCover.openCover.f i) S.property
   let W : (B.inclusion.obj S).affineOpenCover.openCover.I₀ →
-      SmallEtale B S.1 S.property := fun i =>
+      SmallEtale B S.obj S.property := fun i =>
     ⟨Over.mk (ObjectProperty.homMk
       ((B.inclusion.obj S).affineOpenCover.openCover.f i) :
-        B.obj _ (hUc i) ⟶ B.obj S.1 S.property), by
+        B.obj _ (hUc i) ⟶ B.obj S.obj S.property), by
       have := hUopen i
       change Etale ((B.inclusion.obj S).affineOpenCover.openCover.f i)
       infer_instance⟩
@@ -195,7 +199,7 @@ constructible. -/
 public theorem isConstructibleAbelianSheaf_pushforward_of_compactSpace_unconditional
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
     (hSc : CompactSpace (B.inclusion.obj S)) (hSq : QuasiSeparatedSpace (B.inclusion.obj S))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) AddCommGrpCat.{u + 1})
     (hF : IsConstructibleAbelianSheaf B T F) :
     IsConstructibleAbelianSheaf B S
       ((B.smallPushforward p AddCommGrpCat.{u + 1}).obj F) := by
@@ -222,10 +226,10 @@ public theorem isConstructibleAbelianSheaf_pushforward_of_compactSpace_unconditi
 /-- Let `p : T ⟶ S` be a finite étale morphism of a big étale site and let `ℱ` be a
 constructible abelian sheaf on `T_étale`. Then `p_*ℱ` is a constructible abelian sheaf on
 `S_étale`. -/
-@[stacks 095H "sheaves of abelian groups; nothing granted, no hypothesis on S or T"]
+@[stacks 095H "sheaves of abelian groups; no hypothesis on S or T, no torsion hypothesis"]
 public theorem isConstructibleAbelianSheaf_pushforward_unconditional
     [IsFinite (B.inclusion.map p)] [Etale (B.inclusion.map p)]
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) AddCommGrpCat.{u + 1})
     (hF : IsConstructibleAbelianSheaf B T F) :
     IsConstructibleAbelianSheaf B S
       ((B.smallPushforward p AddCommGrpCat.{u + 1}).obj F) := by
@@ -240,10 +244,10 @@ public theorem isConstructibleAbelianSheaf_pushforward_unconditional
     exact Scheme.size_lt_of_isOpenImmersion
       ((B.inclusion.obj S).affineOpenCover.openCover.f i) S.property
   let W : (B.inclusion.obj S).affineOpenCover.openCover.I₀ →
-      SmallEtale B S.1 S.property := fun i =>
+      SmallEtale B S.obj S.property := fun i =>
     ⟨Over.mk (ObjectProperty.homMk
       ((B.inclusion.obj S).affineOpenCover.openCover.f i) :
-        B.obj _ (hUc i) ⟶ B.obj S.1 S.property), by
+        B.obj _ (hUc i) ⟶ B.obj S.obj S.property), by
       have := hUopen i
       change Etale ((B.inclusion.obj S).affineOpenCover.openCover.f i)
       infer_instance⟩

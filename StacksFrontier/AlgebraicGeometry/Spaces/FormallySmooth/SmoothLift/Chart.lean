@@ -223,15 +223,15 @@ abbrev Framing.Zeta : Type u :=
 /-- A tangent vector comes from a unique morphism `Spec (R ⧸ CR ⊕ CR) ⟶ W` extending the
 factorisation of `x`. -/
 theorem exists_tau (t : 𝔓.Tangents R) :
-    ∃! τ : Oₑ R ⟶ F.W, zeroSec R ≫ τ = Fr.red ∧ F.w.app (op (Oₑ R)) τ = t.1 :=
+    ∃! τ : Oₑ R ⟶ F.W, zeroSec R ≫ τ = Fr.red ∧ F.w.app (op (Oₑ R)) τ = t.val :=
   formallyEtale_w (F := F) _ _ inferInstance inferInstance (zeroSec R) (isSquareZero_zeroSec R)
-    Fr.red t.1 (Fr.hred.trans t.2.1.symm)
+    Fr.red t.val (Fr.hred.trans t.property.1.symm)
 
 /-- A lift comes from a unique morphism `Spec R ⟶ W` extending the factorisation of `x`. -/
 theorem exists_zeta (z : 𝔓.Lifts R) :
-    ∃! ζ : O R ⟶ F.W, incl R ≫ ζ = Fr.red ∧ F.w.app (op (O R)) ζ = z.1 :=
+    ∃! ζ : O R ⟶ F.W, incl R ≫ ζ = Fr.red ∧ F.w.app (op (O R)) ζ = z.val :=
   formallyEtale_w (F := F) _ _ inferInstance inferInstance (incl R) (isSquareZero_incl R)
-    Fr.red z.1 (Fr.hred.trans z.2.1.symm)
+    Fr.red z.val (Fr.hred.trans z.property.1.symm)
 
 /-- The chart morphism of a tangent vector. -/
 noncomputable def Framing.tau (t : 𝔓.Tangents R) : Oₑ R ⟶ F.W := (exists_tau Fr t).exists.choose
@@ -242,7 +242,7 @@ theorem Framing.zeroSec_tau (t : 𝔓.Tangents R) : zeroSec R ≫ Fr.tau t = Fr.
   (exists_tau Fr t).exists.choose_spec.1
 
 /-- The chart of the source sends the chart morphism of a tangent vector to the tangent vector. -/
-theorem Framing.w_tau (t : 𝔓.Tangents R) : F.w.app (op (Oₑ R)) (Fr.tau t) = t.1 :=
+theorem Framing.w_tau (t : 𝔓.Tangents R) : F.w.app (op (Oₑ R)) (Fr.tau t) = t.val :=
   (exists_tau Fr t).exists.choose_spec.2
 
 /-- The chart morphism of a lift. -/
@@ -253,7 +253,7 @@ theorem Framing.incl_zeta (z : 𝔓.Lifts R) : incl R ≫ Fr.zeta z = Fr.red :=
   (exists_zeta Fr z).exists.choose_spec.1
 
 /-- The chart of the source sends the chart morphism of a lift to the lift. -/
-theorem Framing.w_zeta (z : 𝔓.Lifts R) : F.w.app (op (O R)) (Fr.zeta z) = z.1 :=
+theorem Framing.w_zeta (z : 𝔓.Lifts R) : F.w.app (op (O R)) (Fr.zeta z) = z.val :=
   (exists_zeta Fr z).exists.choose_spec.2
 
 /-- The chart morphism of a tangent vector lies over the factorisation of `y` composed with the
@@ -266,7 +266,7 @@ theorem Framing.tau_k (t : 𝔓.Tangents R) : Fr.tau t ≫ F.k = retr R ≫ incl
   have h₁ := huniq (Fr.tau t ≫ F.k) ⟨by
     change zeroSec R ≫ Fr.tau t ≫ F.k = _
     rw [← Category.assoc, Fr.zeroSec_tau], by
-    rw [v_app_comp_k, Fr.w_tau]; exact t.2.2⟩
+    rw [v_app_comp_k, Fr.w_tau]; exact t.property.2⟩
   have h₂ := huniq (retr R ≫ incl R ≫ Fr.base) ⟨by
     change zeroSec R ≫ retr R ≫ incl R ≫ Fr.base = _
     rw [← Category.assoc, zeroSec_retr, Category.id_comp, Fr.comm], by
@@ -280,35 +280,36 @@ theorem Framing.zeta_k (z : 𝔓.Lifts R) : Fr.zeta z ≫ F.k = Fr.base := by
   have h₁ := huniq (Fr.zeta z ≫ F.k) ⟨by
     change incl R ≫ Fr.zeta z ≫ F.k = _
     rw [← Category.assoc, Fr.incl_zeta], by
-    rw [v_app_comp_k, Fr.w_zeta]; exact z.2.2⟩
+    rw [v_app_comp_k, Fr.w_zeta]; exact z.property.2⟩
   have h₂ := huniq Fr.base ⟨Fr.comm, Fr.hbase⟩
   exact h₁.trans h₂.symm
 
 /-- **Tangent vectors are chart morphisms**, by formal étaleness of the two charts. -/
 noncomputable def Framing.tauEquiv : 𝔓.Tangents R ≃ Fr.Tau where
   toFun t := ⟨Fr.tau t, Fr.zeroSec_tau t, Fr.tau_k t⟩
-  invFun τ := ⟨F.w.app _ τ.1, by
-    rw [← w_app_comp, τ.2.1, Fr.hred], by
-    rw [← v_app_comp_k, τ.2.2, ← Category.assoc, v_app_comp, Fr.hbase]⟩
+  invFun τ := ⟨F.w.app _ τ.val, by
+    rw [← w_app_comp, τ.property.1, Fr.hred], by
+    rw [← v_app_comp_k, τ.property.2, ← Category.assoc, v_app_comp, Fr.hbase]⟩
   left_inv t := Subtype.ext (Fr.w_tau t)
   right_inv τ := Subtype.ext ((exists_tau Fr _).unique
-    ⟨Fr.zeroSec_tau _, Fr.w_tau _⟩ ⟨τ.2.1, rfl⟩)
+    ⟨Fr.zeroSec_tau _, Fr.w_tau _⟩ ⟨τ.property.1, rfl⟩)
 
 /-- **Lifts are chart morphisms**, by formal étaleness of the two charts. -/
 noncomputable def Framing.zetaEquiv : 𝔓.Lifts R ≃ Fr.Zeta where
   toFun z := ⟨Fr.zeta z, Fr.incl_zeta z, Fr.zeta_k z⟩
-  invFun ζ := ⟨F.w.app _ ζ.1, by
-    rw [← w_app_comp, ζ.2.1, Fr.hred], by
-    rw [← v_app_comp_k, ζ.2.2, Fr.hbase]⟩
+  invFun ζ := ⟨F.w.app _ ζ.val, by
+    rw [← w_app_comp, ζ.property.1, Fr.hred], by
+    rw [← v_app_comp_k, ζ.property.2, Fr.hbase]⟩
   left_inv z := Subtype.ext (Fr.w_zeta z)
   right_inv ζ := Subtype.ext ((exists_zeta Fr _).unique
-    ⟨Fr.incl_zeta _, Fr.w_zeta _⟩ ⟨ζ.2.1, rfl⟩)
+    ⟨Fr.incl_zeta _, Fr.w_zeta _⟩ ⟨ζ.property.1, rfl⟩)
 
 /-- The tangent vector of a chart morphism is its image under the chart of the source. -/
-theorem Framing.tauEquiv_symm_val (τ : Fr.Tau) : (Fr.tauEquiv.symm τ).1 = F.w.app _ τ.1 := rfl
+theorem Framing.tauEquiv_symm_val (τ : Fr.Tau) : (Fr.tauEquiv.symm τ).val = F.w.app _ τ.val := rfl
 
 /-- The lift of a chart morphism is its image under the chart of the source. -/
-theorem Framing.zetaEquiv_symm_val (ζ : Fr.Zeta) : (Fr.zetaEquiv.symm ζ).1 = F.w.app _ ζ.1 := rfl
+theorem Framing.zetaEquiv_symm_val (ζ : Fr.Zeta) : (Fr.zetaEquiv.symm
+    ζ).val = F.w.app _ ζ.val := rfl
 
 /-! ### Ring coordinates -/
 
@@ -391,11 +392,11 @@ abbrev Framing.Der : Type u := Fr.DerSub
 /-- The Leibniz rule of a coordinate tangent vector. -/
 theorem Framing.Der.map_mul (δ : Fr.Der) (a b : F.PW) :
     (δ : F.PW →+ M D.C R.R) (a * b) = Fr.lS a • (δ : F.PW →+ M D.C R.R) b +
-      Fr.lS b • (δ : F.PW →+ M D.C R.R) a := δ.2.1 a b
+      Fr.lS b • (δ : F.PW →+ M D.C R.R) a := δ.property.1 a b
 
 /-- A coordinate tangent vector vanishes on `Γ(V)`. -/
 theorem Framing.Der.map_base (δ : Fr.Der) (v : F.PV) :
-    (δ : F.PW →+ M D.C R.R) (F.kS v) = 0 := δ.2.2 v
+    (δ : F.PW →+ M D.C R.R) (F.kS v) = 0 := δ.property.2 v
 
 /-- The ring map `Γ(W) → R ⧸ CR ⊕ CR` of a coordinate derivation. -/
 noncomputable def Framing.chi (δ : Fr.Der) : F.PW ⟶ CommRingCat.of (E D.C R.R) :=
@@ -477,13 +478,13 @@ noncomputable def Framing.tauOf (δ : Fr.Der) : Fr.Tau :=
 /-- A chart morphism of a tangent vector, as a morphism of schemes out of a spectrum. -/
 noncomputable abbrev Framing.tauS (τ : Fr.Tau) :
     Spec (CommRingCat.of (E D.C R.R)) ⟶ (BigFppfOver.toScheme B S hS).obj F.W :=
-  (BigFppfOver.toScheme B S hS).map τ.1
+  (BigFppfOver.toScheme B S hS).map τ.val
 
 /-- A chart morphism of a tangent vector restricts to the factorisation of `x` along the zero
 section, as morphisms of schemes. -/
 theorem Framing.tauS_zeroSec (τ : Fr.Tau) :
     Spec.map (CommRingCat.ofHom (fstE D.C R.R)) ≫ Fr.tauS τ = Fr.redS :=
-  (Functor.map_comp _ _ _).symm.trans (congrArg (BigFppfOver.toScheme B S hS).map τ.2.1)
+  (Functor.map_comp _ _ _).symm.trans (congrArg (BigFppfOver.toScheme B S hS).map τ.property.1)
 
 /-- A chart morphism of a tangent vector lies over the factorisation of `y`, as morphisms of
 schemes. -/
@@ -491,7 +492,7 @@ theorem Framing.tauS_k (τ : Fr.Tau) :
     Fr.tauS τ ≫ (BigFppfOver.toScheme B S hS).map F.k =
       Spec.map (CommRingCat.ofHom (inlE D.C R.R)) ≫
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (sqIdeal D.C R.R))) ≫ Fr.baseS := by
-  have := congrArg (BigFppfOver.toScheme B S hS).map τ.2.2
+  have := congrArg (BigFppfOver.toScheme B S hS).map τ.property.2
   simp only [Functor.map_comp] at this
   exact this
 
@@ -575,18 +576,18 @@ abbrev Framing.RingLift : Type u :=
 /-- A chart morphism of a lift, as a morphism of schemes out of a spectrum. -/
 noncomputable abbrev Framing.zetaS (ζ : Fr.Zeta) :
     Spec (CommRingCat.of R.R) ⟶ (BigFppfOver.toScheme B S hS).obj F.W :=
-  (BigFppfOver.toScheme B S hS).map ζ.1
+  (BigFppfOver.toScheme B S hS).map ζ.val
 
 /-- A chart morphism of a lift restricts to the factorisation of `x` on `Spec (R ⧸ CR)`, as
 morphisms of schemes. -/
 theorem Framing.zetaS_incl (ζ : Fr.Zeta) :
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (sqIdeal D.C R.R))) ≫ Fr.zetaS ζ = Fr.redS :=
-  (Functor.map_comp _ _ _).symm.trans (congrArg (BigFppfOver.toScheme B S hS).map ζ.2.1)
+  (Functor.map_comp _ _ _).symm.trans (congrArg (BigFppfOver.toScheme B S hS).map ζ.property.1)
 
 /-- A chart morphism of a lift lies over the factorisation of `y`, as morphisms of schemes. -/
 theorem Framing.zetaS_k (ζ : Fr.Zeta) :
     Fr.zetaS ζ ≫ (BigFppfOver.toScheme B S hS).map F.k = Fr.baseS :=
-  (Functor.map_comp _ _ _).symm.trans (congrArg (BigFppfOver.toScheme B S hS).map ζ.2.2)
+  (Functor.map_comp _ _ _).symm.trans (congrArg (BigFppfOver.toScheme B S hS).map ζ.property.2)
 
 /-- The ring map of a chart morphism of a lift. -/
 noncomputable def Framing.phiOf (ζ : Fr.Zeta) : Fr.RingLift :=
@@ -595,25 +596,25 @@ noncomputable def Framing.phiOf (ζ : Fr.Zeta) : Fr.RingLift :=
 
 /-- The morphism of schemes of a ring lift lies over the factorisation of `y`. -/
 theorem Framing.flat_ringLift_k (φ : Fr.RingLift) :
-    flat φ.1 ≫ (BigFppfOver.toScheme B S hS).map F.k =
+    flat φ.val ≫ (BigFppfOver.toScheme B S hS).map F.k =
       (BigFppfOver.toScheme B S hS).map Fr.base := by
-  rw [flat_comp_right, φ.2.2, Framing.bS, flat_sharp]
+  rw [flat_comp_right, φ.property.2, Framing.bS, flat_sharp]
 
 /-- The chart morphism of a ring lift, as a morphism of the site. -/
 noncomputable def Framing.zetaHom (φ : Fr.RingLift) : O R ⟶ F.W :=
-  siteHomVia (flat φ.1) Fr.base (Fr.flat_ringLift_k φ)
+  siteHomVia (flat φ.val) Fr.base (Fr.flat_ringLift_k φ)
 
 /-- The underlying morphism of schemes of `zetaHom φ` is `flat φ`. -/
 theorem Framing.toScheme_zetaHom (φ : Fr.RingLift) :
-    (BigFppfOver.toScheme B S hS).map (Fr.zetaHom φ) = flat φ.1 :=
+    (BigFppfOver.toScheme B S hS).map (Fr.zetaHom φ) = flat φ.val :=
   toScheme_map_siteHomVia _ _ _
 
 /-- `zetaHom φ` restricts to the factorisation of `x` on `Spec (R ⧸ CR)`. -/
 theorem Framing.incl_zetaHom (φ : Fr.RingLift) : incl R ≫ Fr.zetaHom φ = Fr.red := by
   apply ext_toScheme
   rw [Functor.map_comp, Fr.toScheme_zetaHom]
-  change Spec.map _ ≫ flat φ.1 = Fr.redS
-  rw [flat_comp, φ.2.1, Framing.lS, flat_sharp]
+  change Spec.map _ ≫ flat φ.val = Fr.redS
+  rw [flat_comp, φ.property.1, Framing.lS, flat_sharp]
 
 /-- The chart morphism of a ring lift. -/
 noncomputable def Framing.zetaOf (φ : Fr.RingLift) : Fr.Zeta :=
@@ -630,7 +631,7 @@ theorem Framing.zetaOf_phiOf (ζ : Fr.Zeta) : Fr.zetaOf (Fr.phiOf ζ) = ζ := by
 /-- `phiOf` is a left inverse of `zetaOf`. -/
 theorem Framing.phiOf_zetaOf (φ : Fr.RingLift) : Fr.phiOf (Fr.zetaOf φ) = φ := by
   apply Subtype.ext
-  change sharp ((BigFppfOver.toScheme B S hS).map (Fr.zetaHom φ)) = φ.1
+  change sharp ((BigFppfOver.toScheme B S hS).map (Fr.zetaHom φ)) = φ.val
   rw [Fr.toScheme_zetaHom, sharp_flat]
 
 /-- **Chart morphisms of lifts are ring lifts.** -/
@@ -648,50 +649,50 @@ noncomputable def Framing.liftEquiv : 𝔓.Lifts R ≃ Fr.RingLift :=
 
 /-- A ring lift reduces modulo `CR` to the ring map of the factorisation of `x`. -/
 theorem Framing.ringLift_mk (φ : Fr.RingLift) (a : F.PW) :
-    Ideal.Quotient.mk (sqIdeal D.C R.R) (φ.1 a) = Fr.lS a :=
-  ConcreteCategory.congr_hom φ.2.1 a
+    Ideal.Quotient.mk (sqIdeal D.C R.R) (φ.val a) = Fr.lS a :=
+  ConcreteCategory.congr_hom φ.property.1 a
 
 /-- The action of `R ⧸ CR` on `CR`, computed through a ring lift `φ`, is multiplication by the
 values of `φ` in `R`. -/
 theorem Framing.coe_lS_smul (φ : Fr.RingLift) (a : F.PW) (m : M D.C R.R) :
-    ((Fr.lS a • m : M D.C R.R) : R.R) = φ.1 a * m := by
+    ((Fr.lS a • m : M D.C R.R) : R.R) = φ.val a * m := by
   rw [← Fr.ringLift_mk φ a, mk_smul]
   rfl
 
 /-- **The translate `φ + δ`** of a ring lift by a coordinate derivation. -/
 noncomputable def Framing.translate (φ : Fr.RingLift) (δ : Fr.Der) : Fr.RingLift :=
   ⟨CommRingCat.ofHom
-    { toFun a := φ.1 a + ((δ : F.PW →+ M D.C R.R) a : R.R)
+    { toFun a := φ.val a + ((δ : F.PW →+ M D.C R.R) a : R.R)
       map_one' := by
         have h1 : (δ : F.PW →+ M D.C R.R) 1 = 0 := by
           simpa using Framing.Der.map_mul Fr δ 1 1
         simp [h1]
       map_mul' a b := by
         simp only [map_mul, Framing.Der.map_mul, Submodule.coe_add, Fr.coe_lS_smul φ]
-        linear_combination -mul_eq_zero_of_mem D.C R.R ((δ : F.PW →+ M D.C R.R) a).2
-          ((δ : F.PW →+ M D.C R.R) b).2
+        linear_combination -mul_eq_zero_of_mem D.C R.R ((δ : F.PW →+ M D.C R.R) a).property
+          ((δ : F.PW →+ M D.C R.R) b).property
       map_zero' := by simp
       map_add' a b := by simp only [map_add, Submodule.coe_add]; ring }, by
     ext a
-    change Ideal.Quotient.mk _ (φ.1 a + ((δ : F.PW →+ M D.C R.R) a : R.R)) = Fr.lS a
+    change Ideal.Quotient.mk _ (φ.val a + ((δ : F.PW →+ M D.C R.R) a : R.R)) = Fr.lS a
     rw [map_add, Fr.ringLift_mk, Ideal.Quotient.eq_zero_iff_mem.mpr
-      ((δ : F.PW →+ M D.C R.R) a).2, add_zero], by
+      ((δ : F.PW →+ M D.C R.R) a).property, add_zero], by
     ext v
-    change φ.1 (F.kS v) + ((δ : F.PW →+ M D.C R.R) (F.kS v) : R.R) = Fr.bS v
+    change φ.val (F.kS v) + ((δ : F.PW →+ M D.C R.R) (F.kS v) : R.R) = Fr.bS v
     rw [Framing.Der.map_base, Submodule.coe_zero, add_zero]
-    exact congrArg (fun g => g.hom v) φ.2.2⟩
+    exact congrArg (fun g => g.hom v) φ.property.2⟩
 
 /-- The translate `φ + δ` takes `a` to `φ a + δ a`. -/
 theorem Framing.translate_apply (φ : Fr.RingLift) (δ : Fr.Der) (a : F.PW) :
-    (Fr.translate φ δ).1 a = φ.1 a + ((δ : F.PW →+ M D.C R.R) a : R.R) := rfl
+    (Fr.translate φ δ).val a = φ.val a + ((δ : F.PW →+ M D.C R.R) a : R.R) := rfl
 
 /-- Translating by `δ + δ'` is translating by `δ'` and then by `δ`. -/
 theorem Framing.translate_add (φ : Fr.RingLift) (δ δ' : Fr.Der) :
     Fr.translate φ (δ + δ') = Fr.translate (Fr.translate φ δ') δ := by
   apply Subtype.ext
   ext a
-  change φ.1 a + (((δ + δ' : Fr.Der) : F.PW →+ M D.C R.R) a : R.R) =
-    (φ.1 a + ((δ' : F.PW →+ M D.C R.R) a : R.R)) + ((δ : F.PW →+ M D.C R.R) a : R.R)
+  change φ.val a + (((δ + δ' : Fr.Der) : F.PW →+ M D.C R.R) a : R.R) =
+    (φ.val a + ((δ' : F.PW →+ M D.C R.R) a : R.R)) + ((δ : F.PW →+ M D.C R.R) a : R.R)
   rw [Submodule.coe_add, AddMonoidHom.add_apply, Submodule.coe_add]
   ring
 
@@ -699,7 +700,7 @@ theorem Framing.translate_add (φ : Fr.RingLift) (δ δ' : Fr.Der) :
 theorem Framing.translate_zero (φ : Fr.RingLift) : Fr.translate φ 0 = φ := by
   apply Subtype.ext
   ext a
-  change φ.1 a + (((0 : Fr.Der) : F.PW →+ M D.C R.R) a : R.R) = φ.1 a
+  change φ.val a + (((0 : Fr.Der) : F.PW →+ M D.C R.R) a : R.R) = φ.val a
   simp
 
 /-- Translating a fixed ring lift is injective in the coordinate derivation. -/
@@ -708,16 +709,16 @@ theorem Framing.translate_injective (φ : Fr.RingLift) :
   intro δ δ' h
   apply Subtype.ext
   ext a
-  have h' : φ.1 a + ((δ : F.PW →+ M D.C R.R) a : R.R) =
-      φ.1 a + ((δ' : F.PW →+ M D.C R.R) a : R.R) := congrArg (fun ψ : Fr.RingLift => ψ.1 a) h
+  have h' : φ.val a + ((δ : F.PW →+ M D.C R.R) a : R.R) =
+      φ.val a + ((δ' : F.PW →+ M D.C R.R) a : R.R) := congrArg (fun ψ : Fr.RingLift => ψ.val a) h
   exact add_left_cancel h'
 
 /-- Any two ring lifts differ by translation by a coordinate derivation. -/
 theorem Framing.exists_translate (φ φ' : Fr.RingLift) : ∃ δ : Fr.Der, Fr.translate φ δ = φ' := by
-  have hmem : ∀ a, φ'.1 a - φ.1 a ∈ sqIdeal D.C R.R := fun a => by
+  have hmem : ∀ a, φ'.val a - φ.val a ∈ sqIdeal D.C R.R := fun a => by
     rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, Fr.ringLift_mk, Fr.ringLift_mk, sub_self]
   let δ₀ : F.PW →+ M D.C R.R :=
-    { toFun a := ⟨φ'.1 a - φ.1 a, hmem a⟩
+    { toFun a := ⟨φ'.val a - φ.val a, hmem a⟩
       map_zero' := Subtype.ext (by simp)
       map_add' a b := Subtype.ext (by simp only [map_add, Submodule.coe_add]; ring) }
   refine ⟨⟨δ₀, fun a b => Subtype.ext ?_, fun v => Subtype.ext ?_⟩, ?_⟩
@@ -726,10 +727,11 @@ theorem Framing.exists_translate (φ φ' : Fr.RingLift) : ∃ δ : Fr.Der, Fr.tr
     linear_combination mul_eq_zero_of_mem D.C R.R (hmem a) (hmem b)
   · simp only [δ₀, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Submodule.coe_zero]
     rw [sub_eq_zero]
-    exact (ConcreteCategory.congr_hom φ'.2.2 v).trans (ConcreteCategory.congr_hom φ.2.2 v).symm
+    exact (ConcreteCategory.congr_hom φ'.property.2 v).trans (ConcreteCategory.congr_hom
+        φ.property.2 v).symm
   · apply Subtype.ext
     ext a
-    change φ.1 a + (φ'.1 a - φ.1 a) = φ'.1 a
+    change φ.val a + (φ'.val a - φ.val a) = φ'.val a
     ring
 
 /-! ### The action in coordinates -/
@@ -738,8 +740,8 @@ theorem Framing.exists_translate (φ φ' : Fr.RingLift) : ∃ δ : Fr.Der, Fr.tr
 noncomputable def Framing.psi (φ : Fr.RingLift) (δ : Fr.Der) :
     F.PW ⟶ CommRingCat.of (P D.C R.R) :=
   CommRingCat.ofHom
-    { toFun a := ⟨((Fr.chi δ).hom a, φ.1 a), by
-        change ((Fr.chi δ).hom a).fst = Ideal.Quotient.mk _ (φ.1 a)
+    { toFun a := ⟨((Fr.chi δ).hom a, φ.val a), by
+        change ((Fr.chi δ).hom a).fst = Ideal.Quotient.mk _ (φ.val a)
         rw [Fr.ringLift_mk]
         simp [Framing.chi]⟩
       map_one' := by ext <;> simp
@@ -749,7 +751,7 @@ noncomputable def Framing.psi (φ : Fr.RingLift) (δ : Fr.Der) :
 
 /-- The second component of `psi φ δ` is `φ`. -/
 theorem Framing.psi_psnd (φ : Fr.RingLift) (δ : Fr.Der) :
-    Fr.psi φ δ ≫ CommRingCat.ofHom ((fstE D.C R.R).pullbackSnd (Ideal.Quotient.mk _)) = φ.1 := rfl
+    Fr.psi φ δ ≫ CommRingCat.ofHom ((fstE D.C R.R).pullbackSnd (Ideal.Quotient.mk _)) = φ.val := rfl
 
 /-- The first component of `psi φ δ` is `chi δ`. -/
 theorem Framing.psi_pfst (φ : Fr.RingLift) (δ : Fr.Der) :
@@ -758,9 +760,9 @@ theorem Framing.psi_pfst (φ : Fr.RingLift) (δ : Fr.Der) :
 
 /-- `psi φ δ` followed by `sigma` is the translate `φ + δ`. -/
 theorem Framing.psi_sigma (φ : Fr.RingLift) (δ : Fr.Der) :
-    Fr.psi φ δ ≫ CommRingCat.ofHom (sigma D.C R.R) = (Fr.translate φ δ).1 := by
+    Fr.psi φ δ ≫ CommRingCat.ofHom (sigma D.C R.R) = (Fr.translate φ δ).val := by
   ext a
-  change φ.1 a + ((((Fr.chi δ).hom a).snd : M D.C R.R) : R.R) = φ.1 a + _
+  change φ.val a + ((((Fr.chi δ).hom a).snd : M D.C R.R) : R.R) = φ.val a + _
   simp [Framing.chi]
 
 /-- On `Γ(V)`, `psi φ δ` is the ring map of the factorisation of `y` followed by
@@ -768,7 +770,7 @@ theorem Framing.psi_sigma (φ : Fr.RingLift) (δ : Fr.Der) :
 theorem Framing.kS_psi (φ : Fr.RingLift) (δ : Fr.Der) :
     F.kS ≫ Fr.psi φ δ = Fr.bS ≫ CommRingCat.ofHom (pDiag R) :=
   CommRingCat.hom_ext <| RingHom.ext fun v => Subtype.ext <| Prod.ext
-    (ConcreteCategory.congr_hom (Fr.kS_chi δ) v) (ConcreteCategory.congr_hom φ.2.2 v)
+    (ConcreteCategory.congr_hom (Fr.kS_chi δ) v) (ConcreteCategory.congr_hom φ.property.2 v)
 
 /-- The morphism of schemes of `psi φ δ` lies over `pProj R ≫ Fr.base`. -/
 theorem Framing.flat_psi_k (φ : Fr.RingLift) (δ : Fr.Der) :
@@ -811,11 +813,11 @@ theorem Framing.actHom_pHom (φ : Fr.RingLift) (δ : Fr.Der) :
 /-- The tangent vector of a coordinate derivation `δ` is the image of `tauHom δ` under the chart of
 the source. -/
 theorem Framing.tangentEquiv_symm_val (δ : Fr.Der) :
-    (Fr.tangentEquiv.symm δ).1 = F.w.app (op (Oₑ R)) (Fr.tauHom δ) := rfl
+    (Fr.tangentEquiv.symm δ).val = F.w.app (op (Oₑ R)) (Fr.tauHom δ) := rfl
 
 /-- The lift of a ring lift `φ` is the image of `zetaHom φ` under the chart of the source. -/
 theorem Framing.liftEquiv_symm_val (φ : Fr.RingLift) :
-    (Fr.liftEquiv.symm φ).1 = F.w.app (op (O R)) (Fr.zetaHom φ) := rfl
+    (Fr.liftEquiv.symm φ).val = F.w.app (op (O R)) (Fr.zetaHom φ) := rfl
 
 /-- **The action is translation in coordinates.** -/
 theorem Framing.act_symm (δ : Fr.Der) (φ : Fr.RingLift) :
@@ -921,8 +923,8 @@ theorem Framing.pushDer_apply (δ : Fr.Der) (a : F.PW) :
 theorem Framing.chi_eMap (δ : Fr.Der) :
     Fr.chi δ ≫ CommRingCat.ofHom (eMap D.C h) = (Fr.pull h).chi (Fr.pushDer h δ) := by
   ext x
-  · simp [Framing.chi, Fr.pull_lS]
-  · simp [Framing.chi, Framing.pushDer_apply]
+  · simp [Framing.chi, Fr.pull_lS, -map_add]
+  · simp [Framing.chi, Framing.pushDer_apply, -map_add]
 
 /-- `tauHom` of the pushforward of `δ` is `tauHom δ` precomposed with `mOₑ h`. -/
 theorem Framing.mOₑ_tauHom (δ : Fr.Der) :
@@ -947,10 +949,10 @@ theorem Framing.tangentEquiv_pull (t : 𝔓.Tangents R) :
 
 /-- The pushforward of a ring lift along an algebra map. -/
 noncomputable def Framing.pushLift (φ : Fr.RingLift) : (Fr.pull h).RingLift :=
-  ⟨φ.1 ≫ CommRingCat.ofHom h.toRingHom, by
+  ⟨φ.val ≫ CommRingCat.ofHom h.toRingHom, by
     rw [Category.assoc, ← CommRingCat.ofHom_comp, ← qMap_comp_mk, CommRingCat.ofHom_comp,
-      ← Category.assoc, φ.2.1, Fr.pull_lS], by
-    rw [← Category.assoc, φ.2.2, Fr.pull_bS]⟩
+      ← Category.assoc, φ.property.1, Fr.pull_lS], by
+    rw [← Category.assoc, φ.property.2, Fr.pull_bS]⟩
 
 /-- `zetaHom` of the pushforward of `φ` is `zetaHom φ` precomposed with `mO h`. -/
 theorem Framing.mO_zetaHom (φ : Fr.RingLift) :

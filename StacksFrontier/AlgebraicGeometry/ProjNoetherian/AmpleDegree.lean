@@ -209,10 +209,10 @@ theorem isAmple_twistingSheaf [IsNoetherianRing A] {d : ℕ} (hd : 0 < d)
   obtain ⟨g, hxg⟩ := TopologicalSpace.Opens.mem_iSup.mp
     (htop ▸ TopologicalSpace.Opens.mem_top x :
       x ∈ AlgebraicGeometry.Proj.degreeOpen 𝒜 d)
-  have key := nonvanishingOpen_homogeneousSection_eq_basicOpen 𝒜 htop (g : A) g.2
-  exact ⟨Stacks.ProjTwistSection.homogeneousSection 𝒜 (g : A) g.2, key.ge hxg,
+  have key := nonvanishingOpen_homogeneousSection_eq_basicOpen 𝒜 htop (g : A) g.property
+  exact ⟨Stacks.ProjTwistSection.homogeneousSection 𝒜 (g : A) g.property, key.ge hxg,
     Eq.mp (congrArg (IsAffineOpen (X := AlgebraicGeometry.Proj 𝒜)) key).symm
-      (AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒜 (g : A) g.2 hd)⟩
+      (AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒜 (g : A) g.property hd)⟩
 
 /-! ### The tensor powers `𝒪(d) ^⊗ n ≅ 𝒪(dn)` -/
 

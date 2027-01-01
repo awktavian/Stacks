@@ -207,27 +207,27 @@ theorem isIso_morphismRestrict_of_isSeminormal_of_universalHomeomorphism
   have : IsIntegralHom f :=
     (universalHomeomorphism_iff_integral_universallyInjective_surjective f).mp hU |>.1
   have : IsAffineHom f := inferInstance
-  let W : X.affineOpens := ⟨f ⁻¹ᵁ V.1, IsAffineOpen.preimage V.2 f⟩
-  let g : W.1.toScheme ⟶ V.1.toScheme := f ∣_ V.1
+  let W : X.affineOpens := ⟨f ⁻¹ᵁ V.val, IsAffineOpen.preimage V.property f⟩
+  let g : W.val.toScheme ⟶ V.val.toScheme := f ∣_ V.val
   have hgU : UniversalHomeomorphism g := by
     rw [universalHomeomorphism_iff] at hU ⊢
     exact MorphismProperty.of_isPullback
-      (AlgebraicGeometry.isPullback_morphismRestrict f V.1).flip hU
-  have hgres : ∀ z : W.1.toScheme, IsIso (g.residueFieldMap z) := fun z =>
-    isIso_residueFieldMap_of_isIso_comp_right g V.1.ι z (by
+      (AlgebraicGeometry.isPullback_morphismRestrict f V.val).flip hU
+  have hgres : ∀ z : W.val.toScheme, IsIso (g.residueFieldMap z) := fun z =>
+    isIso_residueFieldMap_of_isIso_comp_right g V.val.ι z (by
       rw [AlgebraicGeometry.morphismRestrict_ι, Scheme.residueFieldMap_comp]
-      have : IsIso (W.1.ι.residueFieldMap z) := inferInstance
-      exact IsIso.comp_isIso' (hres (W.1.ι z)) inferInstance)
-  have hR' : IsSeminormalRing Γ(Y, V.1) := (isSeminormal_iff_forall_affineOpens Y).mp hY V
-  have hR : IsSeminormalRing Γ(V.1.toScheme, ⊤) := by
+      have : IsIso (W.val.ι.residueFieldMap z) := inferInstance
+      exact IsIso.comp_isIso' (hres (W.val.ι z)) inferInstance)
+  have hR' : IsSeminormalRing Γ(Y, V.val) := (isSeminormal_iff_forall_affineOpens Y).mp hY V
+  have hR : IsSeminormalRing Γ(V.val.toScheme, ⊤) := by
     convert hR' using 1
-    rw [Scheme.Opens.toScheme_presheaf_obj, V.1.ι_image_top]
-  have : IsAffine V.1.toScheme := V.2
-  have : IsAffine W.1.toScheme := W.2
-  have : IsReduced W.1.toScheme := isReduced_of_isOpenImmersion W.1.ι
-  have : _root_.IsReduced Γ(W.1.toScheme, ⊤) := inferInstance
-  let q := W.1.toScheme.isoSpec.inv
-  let p := V.1.toScheme.isoSpec.hom
+    rw [Scheme.Opens.toScheme_presheaf_obj, V.val.ι_image_top]
+  have : IsAffine V.val.toScheme := V.property
+  have : IsAffine W.val.toScheme := W.property
+  have : IsReduced W.val.toScheme := isReduced_of_isOpenImmersion W.val.ι
+  have : _root_.IsReduced Γ(W.val.toScheme, ⊤) := inferInstance
+  let q := W.val.toScheme.isoSpec.inv
+  let p := V.val.toScheme.isoSpec.hom
   let c := q ≫ g ≫ p
   let φ := (Spec.fullyFaithful.preimage c).unop
   have hSpecEq : Scheme.Spec.map φ.op = c := Spec.fullyFaithful.map_preimage c
@@ -238,7 +238,7 @@ theorem isIso_morphismRestrict_of_isSeminormal_of_universalHomeomorphism
     exact (universalHomeomorphism_hasTwoOutOfThreeProperty).comp_mem (q ≫ g) p
       ((universalHomeomorphism_hasTwoOutOfThreeProperty).comp_mem q g inferInstance hgU)
       inferInstance
-  have hSpecRes : ∀ z : Spec (CommRingCat.of Γ(W.1.toScheme, ⊤)),
+  have hSpecRes : ∀ z : Spec (CommRingCat.of Γ(W.val.toScheme, ⊤)),
       IsIso ((Scheme.Spec.map φ.op).residueFieldMap z) := by
     intro z
     rw [hSpecEq]
@@ -291,7 +291,7 @@ theorem isIso_of_isSeminormal_target_of_universalHomeomorphism
   have hOpen : IsOpenImmersion f := by
     apply HasAffineProperty.of_iSup_eq_top (P := @IsOpenImmersion) V hcover
     intro i
-    show IsOpenImmersion (f ∣_ V i)
+    change IsOpenImmersion (f ∣_ V i)
     let : IsIso (f ∣_ V i) :=
       isIso_morphismRestrict_of_isSeminormal_of_universalHomeomorphism f hX hY hU hres (V i)
     infer_instance

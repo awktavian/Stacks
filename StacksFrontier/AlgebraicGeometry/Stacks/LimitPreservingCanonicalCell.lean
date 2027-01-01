@@ -62,16 +62,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 cocones of Stacks 004A.** Descending the stage fibres of `𝒳` to the cone point and then pushing
 them to `𝒴` is the same as pushing each stage to `𝒴` and then descending. -/
 lemma colimMap_fiberDiagramMap_desc (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS) (d : Cone E) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     colimit.desc (Deformation.Artin.fiberDiagram 𝒳.val.p E)
           (Deformation.Artin.fiberCocone 𝒳.val.p E d) ≫
         (AsSmall.down ⋙ splitFiberMap B S hS f d.pt ⋙ AsSmall.up).toCatHom =
       colimMap (fiberDiagramMap B S hS f E) ≫
         colimit.desc (Deformation.Artin.fiberDiagram 𝒴.val.p E)
           (Deformation.Artin.fiberCocone 𝒴.val.p E d) := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   refine colimit.hom_ext fun ⟨i⟩ => ?_
   rw [← Category.assoc, colimit.ι_desc, ← Category.assoc, ι_colimMap, Category.assoc,
     colimit.ι_desc, fiberDiagramMap_app]
@@ -83,15 +83,15 @@ the target of the stagewise 2-cell `AlgebraicGeometry.Stack.splitEvaluationIso` 
 colimit descent. -/
 lemma colimitComparison_comp_splitFiberMap (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS)
     (d : Cone E) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (colimit.desc (Deformation.Artin.fiberDiagram 𝒳.val.p E)
           (Deformation.Artin.fiberCocone 𝒳.val.p E d)).toFunctor ⋙ AsSmall.down ⋙
         splitFiberMap B S hS f d.pt ⋙ Deformation.Artin.evaluateSplitFiber 𝒴.val.p d.pt =
       (colimMap (fiberDiagramMap B S hS f E)).toFunctor ⋙
         Deformation.Artin.colimitComparison 𝒴.val.p E d :=
-  have : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  have : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  have : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  have : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   congrArg (fun F => F.toFunctor ⋙ AsSmall.down ⋙
       Deformation.Artin.evaluateSplitFiber 𝒴.val.p d.pt)
     (colimMap_fiberDiagramMap_desc B S hS f E d)
@@ -100,14 +100,14 @@ lemma colimitComparison_comp_splitFiberMap (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFpp
 `𝒳` with the fibre at the cone point and then pushing to `𝒴` is, up to the base-change comparison
 of the fibred 1-morphism, the same as pushing the colimit to `𝒴` and then comparing. -/
 noncomputable def canonicalTwoCell (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS) (d : Cone E) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     Deformation.Artin.colimitComparison 𝒳.val.p E d ⋙
         Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt ≅
       (colimMap (fiberDiagramMap B S hS f E)).toFunctor ⋙
         Deformation.Artin.colimitComparison 𝒴.val.p E d :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   Functor.isoWhiskerLeft
       ((colimit.desc (Deformation.Artin.fiberDiagram 𝒳.val.p E)
         (Deformation.Artin.fiberCocone 𝒳.val.p E d)).toFunctor ⋙ AsSmall.down)
@@ -128,8 +128,8 @@ lemma heq_whiskerLeft_app_comp_eqToHom {C D E : Type*} [Category C] [Category D]
 /-- **The 2-cell `η` of the square of Stacks 0CMR, in the lifted universe** in which the square
 of `AlgebraicGeometry.Stack.IsLimitPreserving` is stated. -/
 noncomputable def canonicalTwoCellUp (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS) (d : Cone E) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (Deformation.Artin.colimitComparison 𝒳.val.p E d ⋙
         AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}) ⋙
         AsSmall.down.{vX, uX, max v w vX (u + 1) uX u} ⋙
@@ -138,8 +138,8 @@ noncomputable def canonicalTwoCellUp (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver 
       (colimMap (fiberDiagramMap B S hS f E)).toFunctor ⋙
         Deformation.Artin.colimitComparison 𝒴.val.p E d ⋙
           AsSmall.up.{vX, uX, max v w vX (u + 1) uX u} :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   Functor.isoWhiskerRight (canonicalTwoCell B S hS f E d)
     AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}
 
@@ -147,8 +147,8 @@ noncomputable def canonicalTwoCellUp (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver 
 the canonical base-change comparison of the fibred 1-morphism underlying `f`. -/
 lemma canonicalTwoCellUp_app_ι (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (i : I)
     (x : 𝒳.val.p.SplitFiber (E.obj i)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     HEq
       (AsSmall.down.map
         (((canonicalTwoCellUp B S hS f E d).app
@@ -156,8 +156,8 @@ lemma canonicalTwoCellUp_app_ι (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S h
               (op i)).toFunctor.obj
             (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj x))).hom))
       ((isFibredOneMorphism B S hS f).mapPullbackFiberIso x.obj (d.π.app i ≫ x.hom)).inv := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   have hobj : AsSmall.down.{vX, max (u + 1) uX, max v w}.obj
       ((colimit.desc (Deformation.Artin.fiberDiagram 𝒳.val.p E)
           (Deformation.Artin.fiberCocone 𝒳.val.p E d)).toFunctor.obj
@@ -178,16 +178,16 @@ lemma canonicalTwoCellUp_app_ι (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S h
 /-- **The canonical square of Stacks 0CMR** attached to a 1-morphism and a cone, with all three
 pieces of data `T`, `H`, `η` the pinned ones. -/
 noncomputable def canonicalSquare (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS) (d : Cone E) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     Bicategory.TwoCommSq
       (AsSmall.down.{vX, uX, max v w vX (u + 1) uX u} ⋙
         Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt ⋙
         AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}).toCatHom
       (Deformation.Artin.colimitComparison 𝒴.val.p E d ⋙
         AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}).toCatHom :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   { pt := (colimit (Deformation.Artin.fiberDiagram 𝒳.val.p E) : Cat)
     fst := (Deformation.Artin.colimitComparison 𝒳.val.p E d ⋙
       AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}).toCatHom

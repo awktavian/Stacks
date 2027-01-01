@@ -56,12 +56,12 @@ finite presentation and F, G of finite presentation, flat over B, with support p
 theorem isAffineFinitePresentationAlgebraicSpaceOver_isomFunctor_of_hasProperSupport
     (s : HomSituation B S hS) (hfp : IsFinitePresentation B S hS s.f.hom)
     (hF : s.F.IsFinitePresentationOnSite) (hG : s.G.IsFinitePresentationOnSite)
-    (hFflat : IsFlatOver B S hS s.X.2 s.f.hom s.F)
-    (hGflat : IsFlatOver B S hS s.X.2 s.f.hom s.G)
-    (hFsupp : HasProperSupport B S hS s.X.2 s.base.2 s.f.hom
+    (hFflat : IsFlatOver B S hS s.X.property s.f.hom s.F)
+    (hGflat : IsFlatOver B S hS s.X.property s.f.hom s.G)
+    (hFsupp : HasProperSupport B S hS s.X.property s.base.property s.f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp.1)
       ((SheafOfModules.toSheaf _).obj s.F))
-    (hGsupp : HasProperSupport B S hS s.X.2 s.base.2 s.f.hom
+    (hGsupp : HasProperSupport B S hS s.X.property s.base.property s.f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp.1)
       ((SheafOfModules.toSheaf _).obj s.G)) :
     IsAffineFinitePresentationAlgebraicSpaceOver s.base s.isomFunctor :=

@@ -177,9 +177,9 @@ theorem firstChernCapCoeff_add_of_componentCycle_add
   refine finsum_congr fun W => ?_
   rw [firstChernComponentCycle_add_of_add D sX hX k chernL chernN chernM h W]
   have hcoe : (firstChernComponentCycle D sX hX k chernL W +
-      firstChernComponentCycle D sX hX k chernN W).1 Z =
-      (firstChernComponentCycle D sX hX k chernL W).1 Z +
-        (firstChernComponentCycle D sX hX k chernN W).1 Z := rfl
+      firstChernComponentCycle D sX hX k chernN W).val Z =
+      (firstChernComponentCycle D sX hX k chernL W).val Z +
+        (firstChernComponentCycle D sX hX k chernN W).val Z := rfl
   rw [hcoe, mul_add]
 
 /-- **Stacks 0EQJ, case (2), in the component rule.** The additive extension
@@ -376,24 +376,24 @@ structure IsDivisorPresentation
       (setup.isDecent W) L) : Prop where
   /-- At a prime divisor of `W` the coefficient is the order of vanishing of `s` there. -/
   coeff_primeDivisor : ∀ P : PrimeDivisor D.site D.base D.base_mem W.subspace.toFunctor,
-    c.1 (P.toIntegralClosedSubspace D.site D.base D.base_mem) =
+    c.val (P.toIntegralClosedSubspace D.site D.base D.base_mem) =
       setup.sectionOrder W L s ratio P
   /-- At an integral closed subspace of `W` underlying no prime divisor the coefficient is
   zero: a Weil divisor is carried by the prime divisors. -/
   coeff_eq_zero : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
     (∀ P : PrimeDivisor D.site D.base D.base_mem W.subspace.toFunctor,
-      P.toIntegralClosedSubspace D.site D.base D.base_mem ≠ Z) → c.1 Z = 0
+      P.toIntegralClosedSubspace D.site D.base D.base_mem ≠ Z) → c.val Z = 0
 
 /-- Two `k`-cycles on `W` are equal if they agree at every prime divisor and at every integral
 closed subspace of `W` underlying no prime divisor. -/
 private theorem cycle_eq_of_forall_primeDivisor
     {c c' : CycleGroup D (W.subspace.ι ≫ sX) k}
     (hP : ∀ P : PrimeDivisor D.site D.base D.base_mem W.subspace.toFunctor,
-      c.1 (P.toIntegralClosedSubspace D.site D.base D.base_mem) =
-        c'.1 (P.toIntegralClosedSubspace D.site D.base D.base_mem))
+      c.val (P.toIntegralClosedSubspace D.site D.base D.base_mem) =
+        c'.val (P.toIntegralClosedSubspace D.site D.base D.base_mem))
     (h0 : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
       (∀ P : PrimeDivisor D.site D.base D.base_mem W.subspace.toFunctor,
-        P.toIntegralClosedSubspace D.site D.base D.base_mem ≠ Z) → c.1 Z = c'.1 Z) :
+        P.toIntegralClosedSubspace D.site D.base D.base_mem ≠ Z) → c.val Z = c'.val Z) :
     c = c' := by
   refine Subtype.ext (funext fun Z => ?_)
   by_cases hex : ∃ P : PrimeDivisor D.site D.base D.base_mem W.subspace.toFunctor,
@@ -436,7 +436,7 @@ theorem cycle_add_of_isDivisorPresentation
           (ratioN P t : P.genericTotalFractionRing D.site D.base D.base_mem (setup.isSpace W)
             (setup.isDecent W))) :
     cM = cL + cN := by
-  have hcoe : ∀ Z, (cL + cN).1 Z = cL.1 Z + cN.1 Z := fun _ => rfl
+  have hcoe : ∀ Z, (cL + cN).val Z = cL.val Z + cN.val Z := fun _ => rfl
   refine cycle_eq_of_forall_primeDivisor sX k W (fun P => ?_) fun Z hex => ?_
   · rw [hM.coeff_primeDivisor P, hcoe, hL.coeff_primeDivisor P,
       hN.coeff_primeDivisor P]

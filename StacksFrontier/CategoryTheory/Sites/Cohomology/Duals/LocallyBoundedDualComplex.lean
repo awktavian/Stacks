@@ -105,19 +105,19 @@ theorem isLocallyBounded_of_exactPairing (K L : CochainComplex (Mod R) ℤ)
       ((((mapBifunctor (curriedTensor (Mod R)) ℤ ℤ).obj (CochainComplex.toGradedObject K)).obj
         (CochainComplex.toGradedObject L)).mapObjFun (fun x : ℤ × ℤ => x.1 + x.2) (0 : ℤ))
       (fun idx => GradedObject.Monoidal.πTensorObj (CochainComplex.toGradedObject K)
-        (CochainComplex.toGradedObject L) idx.1.1 idx.1.2 0 idx.2)
+        (CochainComplex.toGradedObject L) idx.val.1 idx.val.2 0 idx.property)
       (fun idx => GradedObject.Monoidal.ιTensorObj_πTensorObj_self
         (CochainComplex.toGradedObject K) (CochainComplex.toGradedObject L)
-        idx.1.1 idx.1.2 0 idx.2)
+        idx.val.1 idx.val.2 0 idx.property)
       (fun idx jdx hne => GradedObject.Monoidal.ιTensorObj_πTensorObj_ne
         (CochainComplex.toGradedObject K) (CochainComplex.toGradedObject L)
-        idx.1.1 idx.1.2 jdx.1.1 jdx.1.2 0 jdx.2 idx.2
+        idx.val.1 idx.val.2 jdx.val.1 jdx.val.2 0 jdx.property idx.property
         (fun hcon => hne (Subtype.ext (show (jdx : ℤ × ℤ) = (idx : ℤ × ℤ) from
           Prod.ext_iff.2 ⟨hcon.1, hcon.2⟩))))
       ((θ.val.app (op V)).hom (1 : (Stacks.SheafOfModules.Tensor.ringSheaf R).obj.obj (op V)))
   refine ⟨T, hT, fun {W} g hg => ?_⟩
   obtain ⟨S', hS'⟩ := hmem g hg
-  refine ⟨S'.image (fun idx => idx.1.1), fun n hn => ?_⟩
+  refine ⟨S'.image (fun idx => idx.val.1), fun n hn => ?_⟩
   have hfib : ((n, -n) : ℤ × ℤ) ∈ (fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {(0 : ℤ)} := by simp
   have hidx : (⟨(n, -n), hfib⟩ :
       ((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {(0 : ℤ)} : Set (ℤ × ℤ))) ∉ S' :=
@@ -177,14 +177,10 @@ theorem isLocallyBounded_of_exactPairing (K L : CochainComplex (Mod R) ℤ)
   have h2 : (Stacks.SheafOfModules.SliceRestriction.overFunctor R.obj
       (isSheaf_ringSheaf R) W).map
       (@ExactPairing.coevaluation _ _ instSrc (K.X n) (L.X (-n)) instPair) = 0 := by
+    refine (congrArg (Stacks.SheafOfModules.SliceRestriction.overFunctor R.obj
+      (isSheaf_ringSheaf R) W).map (CochainComplex.exactPairingXApply_coevaluation K L n)).trans ?_
     ext X
-    refine Eq.trans ?_ rfl
-    refine Eq.trans ?_ (hres X.unop.left X.unop.hom)
-    exact congrArg (fun f : SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf R) ⟶ _ =>
-      (f.val.app (op X.unop.left)).hom
-        (1 : (Stacks.SheafOfModules.Tensor.ringSheaf R).obj.obj (op X.unop.left)))
-      (CochainComplex.exactPairingXApply_coevaluation K L n)
+    exact hres X.unop.left X.unop.hom
   have h3 : @ExactPairing.coevaluation _ _ instTgt
       ((Stacks.SheafOfModules.SliceRestriction.overFunctor R.obj
         (isSheaf_ringSheaf R) W).obj (K.X n))

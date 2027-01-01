@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.ComparisonSituation
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.CohomologyViaSectionComplex
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The higher change-of-topology direct image as a sheafification

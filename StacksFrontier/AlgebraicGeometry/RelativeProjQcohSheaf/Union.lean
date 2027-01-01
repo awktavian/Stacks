@@ -144,7 +144,7 @@ variable {S T : Scheme.{u}}
 the datum: the disjoint union over `d ≥ 1` of the quadruples of degree `d` over `f`. -/
 def PositiveQuadruple (f : T ⟶ S)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)) :=
-  Σ d : {d : ℤ // 0 < d}, Quadruple f A d.1
+  Σ d : {d : ℤ // 0 < d}, Quadruple f A d.val
 
 /-- The identifications made by the union `⋃_{d} F_d(T)`: two quadruples of the **same** degree
 are identified when they are strictly equivalent, which is the identification already defining
@@ -154,10 +154,10 @@ inductive UnionRel {f : T ⟶ S}
     {A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)} :
     PositiveQuadruple f A → PositiveQuadruple f A → Prop
   /-- Strictly equivalent quadruples of one degree are identified. -/
-  | strict {d : {d : ℤ // 0 < d}} {P Q : Quadruple f A d.1} :
+  | strict {d : {d : ℤ // 0 < d}} {P Q : Quadruple f A d.val} :
       Quadruple.StrictlyEquivalent P Q → UnionRel ⟨d, P⟩ ⟨d, Q⟩
   /-- Equivalent quadruples of possibly different degrees are identified. -/
-  | equivalent {d d' : {d : ℤ // 0 < d}} {P : Quadruple f A d.1} {Q : Quadruple f A d'.1} :
+  | equivalent {d d' : {d : ℤ // 0 < d}} {P : Quadruple f A d.val} {Q : Quadruple f A d'.val} :
       Quadruple.Equivalent P Q → UnionRel ⟨d, P⟩ ⟨d', Q⟩
 
 /-- **Stacks Project, display 01NX.** The value `F(T)` of the functor `F : Sch^{opp} ⟶ Sets` of
@@ -222,7 +222,7 @@ theorem F.exists_quadruple
     ∃ (d : ℤ) (hd : 0 < d) (P : Quadruple ξ.1 A d), F.mk ξ.1 hd P = ξ := by
   obtain ⟨f, q⟩ := ξ
   induction q using Quot.ind with
-  | _ x => exact ⟨x.1.1, x.1.2, x.2, rfl⟩
+  | _ x => exact ⟨x.1.val, x.1.property, x.2, rfl⟩
 
 end Stacks.AlgebraicGeometry.RelativeProjQcohSheaf
 

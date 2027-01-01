@@ -56,7 +56,7 @@ attribute [local instance] modulesMonoidalCategory
 /-- **The tautological surjection `π^*ℒ ⟶ 𝒪_P(1)` of the projective bundle of an invertible
 module is an isomorphism**, a surjection of invertible modules. -/
 theorem isIso_projectiveBundleTautological {B : BigFppfSite.{u}} {S : Scheme.{u}}
-    {hS : B.Contains S} {Z : AlgebraicSpaces B S hS} (L : Modules.{u, u} B S hS Z.1 Z.2)
+    {hS : B.Contains S} {Z : AlgebraicSpaces B S hS} (L : Modules.{u, u} B S hS Z.obj Z.property)
     [L.IsQuasicoherentOnSite] (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite L)
     (hL : IsInvertibleModule Z L) : IsIso (projectiveBundleTautological L hfree).hom :=
   @isIso_of_epi_of_isInvertibleModule _ _ _ _ _ _
@@ -94,7 +94,7 @@ theorem chernCap_one_eq_firstChernCapChow (L : Modules.{u, u} D.site D.base D.ba
   have e1 : P.twistCap = firstChernCapChow.{u, u + 1} D P.toBase P.isGood
       (pullbackLine D P.toBase P.isGood sX hX P.proj L) hπL :=
     firstChernCapChow_congr_iso D P.toBase P.isGood _ _ _ hπL e
-  show P.segreCap 1 = _
+  change P.segreCap 1 = _
   refine AddMonoidHom.ext fun α => ?_
   calc P.pushforwardChow ((P.twistCap ^ (0 + 1)) (P.pullbackChow α))
       = P.pushforwardChow (P.twistCap (P.pullbackChow α)) := by rw [zero_add, pow_one]

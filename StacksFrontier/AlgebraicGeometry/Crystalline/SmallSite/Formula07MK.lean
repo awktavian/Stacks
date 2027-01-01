@@ -55,6 +55,16 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 -/
 
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -137,26 +147,33 @@ instance additive_abelianAmbientRestriction : (abelianAmbientRestriction A).Addi
 section Derived
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology A.obj.thickening.target.scheme)
+  [haveI := instHasSheafifyOpensSpaceAddCommGrpCat A.obj.thickening.target.scheme;
+    HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology A.obj.thickening.target.scheme)
     AddCommGrpCat.{u + 1})]
 
 /-- **The derived restriction `D⁺(Ab(Cris(X/S))) ⥤ D⁺(Ab(T_Zar))`**, the right derived functor of
 `G ↦ G_T`. -/
 def derivedAbelianAmbientRestrictionFunctor :
+    haveI := instHasSheafifyOpensSpaceAddCommGrpCat A.obj.thickening.target.scheme
     DerivedCategory.Plus (Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf
         (Opens.grothendieckTopology A.obj.thickening.target.scheme) AddCommGrpCat.{u + 1}) :=
+  haveI := instHasSheafifyOpensSpaceAddCommGrpCat A.obj.thickening.target.scheme
   (abelianAmbientRestriction A).rightDerivedFunctorPlus
 
 /-- **`R^j(G ↦ G_T) = 0` for `j ≠ 0` on an injective abelian sheaf.** -/
 theorem isZero_rightDerivedPlus_abelianAmbientRestriction_of_injective
     (G : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) [Injective G] (j : ℤ) (hj : j ≠ 0) :
+    haveI := instHasSheafifyOpensSpaceAddCommGrpCat A.obj.thickening.target.scheme
     IsZero (((abelianAmbientRestriction A).rightDerivedPlus j).obj G) :=
+  haveI := instHasSheafifyOpensSpaceAddCommGrpCat A.obj.thickening.target.scheme
   Functor.isZero_rightDerivedPlus_obj_injective (abelianAmbientRestriction A) j hj G
 
 /-- **`R^0(G ↦ G_T) ≅ (G ↦ G_T)`.** -/
 def rightDerivedPlusZeroIsoAbelianAmbientRestriction :
+    haveI := instHasSheafifyOpensSpaceAddCommGrpCat A.obj.thickening.target.scheme
     (abelianAmbientRestriction A).rightDerivedPlus 0 ≅ abelianAmbientRestriction A :=
+  haveI := instHasSheafifyOpensSpaceAddCommGrpCat A.obj.thickening.target.scheme
   haveI : PreservesFiniteLimits (abelianAmbientRestriction A) := inferInstance
   (Stacks.DerivedIndexing.rightDerivedIso (abelianAmbientRestriction A) 0).symm ≪≫
     (abelianAmbientRestriction A).rightDerivedZeroIsoSelf
@@ -183,6 +200,7 @@ the morphism of small crystalline topoi `(U/T)_cris ⟶ (X/S)_cris` whose set-va
 def pullbackAbelianSheaf (A' : CrystallineThickening S') :
     Sheaf (smallTopology S) AddCommGrpCat.{u + 1} ⥤
       Sheaf (smallTopology (pullbackSituation S S' fS fX hf A')) AddCommGrpCat.{u + 1} :=
+  haveI := instHasSheafifyOpensSpaceAddCommGrpCat (S.pullbackBase S' fS A').scheme
   crisInverseImage (pullbackSituation S S' fS fX hf A') S (pullback.fst fS A'.obj.toBase)
     (pullback.fst fX A'.obj.toX) (pullbackSituation_comm S S' fS fX hf A')
 
@@ -193,18 +211,22 @@ variable (A' : CrystallineThickening S')
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology (pullbackSituation S S' fS fX hf A'))
     AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology
+  [haveI := instHasSheafifyOpensSpaceAddCommGrpCat (pullbackBase S S' fS A').scheme.carrier;
+    HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology
     (pullbackBase S S' fS A').scheme.carrier) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology
+  [haveI := instHasSheafifyOpensSpaceAddCommGrpCat A'.obj.thickening.target.scheme.carrier;
+    HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology
     A'.obj.thickening.target.scheme.carrier) AddCommGrpCat.{u + 1})]
 
 /-- **The left-hand side of the displayed equation (07MK)**, `F ↦ (Rf_{cris, *}F)_{T'}`: the
 derived direct image along `f_cris` of [Stacks, Tag 07IK], followed by the derived restriction to
 the small Zariski site of the ambient scheme `T'` of `(U', T', δ')`. -/
 def leftSide07MK :
+    haveI := instHasSheafifyOpensSpaceAddCommGrpCat A'.obj.thickening.target.scheme
     Sheaf (smallTopology S) AddCommGrpCat.{u + 1} ⥤
       DerivedCategory.Plus (Sheaf
         (Opens.grothendieckTopology A'.obj.thickening.target.scheme) AddCommGrpCat.{u + 1}) :=
+  haveI := instHasSheafifyOpensSpaceAddCommGrpCat A'.obj.thickening.target.scheme
   derivedCrisDirectImage S S' fS fX hf ⋙
     CrystallineThickening.derivedAbelianAmbientRestrictionFunctor A'
 
@@ -212,6 +234,7 @@ def leftSide07MK :
 `F ↦ R(T ⟶ T')_*(Rτ_{U/T, *}F_U)`: pull `F` back to `Cris(U/T)`, push it down to `T_Zar` along the
 structure morphism `τ_{U/T}` of [Stacks, Tag 07MJ], and push that along `T = S ×_{S'} T' ⟶ T'`. -/
 def rightSide07MK :
+    haveI := instHasSheafifyOpensSpaceAddCommGrpCat A'.obj.thickening.target.scheme
     Sheaf (smallTopology S) AddCommGrpCat.{u + 1} ⥤
       DerivedCategory.Plus (Sheaf
         (Opens.grothendieckTopology A'.obj.thickening.target.scheme) AddCommGrpCat.{u + 1}) :=
@@ -237,9 +260,10 @@ def Computes07MK
     [HasDerivedCategory.{u + 2} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
     [HasDerivedCategory.{u + 2} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})] : Prop :=
   ∀ A' : CrystallineThickening S',
+    haveI := instHasSheafifyOpensSpaceAddCommGrpCat A'.obj.thickening.target.scheme
     haveI := hasDerivedCategorySheaf (pullbackSituation S S' fS fX hf A')
     haveI := instHasSheafifyOpensSpaceAddCommGrpCat
-      (pullbackBase S S' fS A').scheme.carrier
+        (pullbackBase S S' fS A').scheme.carrier
     haveI := hasDerivedCategorySpaceZariskiSheaf (pullbackBase S S' fS A').scheme.carrier
     haveI := hasDerivedCategorySpaceZariskiSheaf A'.obj.thickening.target.scheme.carrier
     Nonempty (Formula07MK.{u + 2, u + 2} S S' fS fX hf A')

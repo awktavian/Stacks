@@ -112,7 +112,7 @@ theorem isAffine_toScheme_quotientSystemStage (D : QuotientSystem B S hS R)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex R) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
       ((BigAffineFppf.inclusion B S hS).obj (D.stage J))) := by
-  show IsAffine (Spec (.of (R ⧸ J.1)))
+  change IsAffine (Spec (.of (R ⧸ J.val)))
   infer_instance
 
 namespace StageEtale
@@ -279,7 +279,7 @@ theorem toScheme_map_stage_transition {J K : WeakIdeals R} (g : J ⟶ K) :
     (BigFppfOver.toScheme B S hS).map
         ((BigAffineFppf.inclusion B S hS).map (D.diagram.map g)) =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor
-        (show ((OrderDual.ofDual K).1 : Ideal R) ≤ (OrderDual.ofDual J).1 from leOfHom g))) :=
+        (show ((OrderDual.ofDual K).val : Ideal R) ≤ (OrderDual.ofDual J).val from leOfHom g))) :=
   rfl
 
 /-! ### The inverse system of stage rings -/
@@ -403,7 +403,8 @@ theorem exists_etale_algebra_stageSystem
             (Ideal.Quotient.factor
               (Ideal.map_mono ((weakIdealsBasis R).antitone h))) := by
   have hmax : ∀ J : WeakIdeals R, OrderDual.toDual (TopologicalRing.nilIdx hR) ≤ J := fun J ↦
-    TopologicalRing.le_topologicalNilradical_of_isWeakIdealOfDefinition (OrderDual.ofDual J).2
+    TopologicalRing.le_topologicalNilradical_of_isWeakIdealOfDefinition (OrderDual.ofDual
+        J).property
   obtain ⟨A, _, _, hAet, θ, hθ1, hθ2⟩ :=
     exists_etale_algebra_of_etaleSystem (weakIdealsBasis R) (system D hX Y)
       (etale_system_algebraMap D hX Y) (OrderDual.toDual (TopologicalRing.nilIdx hR))

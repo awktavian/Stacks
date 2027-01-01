@@ -62,13 +62,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The reading on a scheme of a tensor product of invertible modules is the tensor product of the
 readings. -/
-def baseChangeModuleTensorIso {X : AlgebraicSpaces B S hS} (A A' : Modules.{u, u} B S hS X.1 X.2)
-    (hA : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property A)
-    (hA' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+def baseChangeModuleTensorIso {X : AlgebraicSpaces B S hS} (A A' : Modules.{u, u} B S hS X.obj
+    X.property)
+    (hA : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).property A')
-    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) :
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property A)
+    (hA' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property A')
+    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) :
     baseChangeModule B S hS (A ⊗ A') U p ≅
       Stacks.RelativeVeryAmple.tensorModules _ (baseChangeModule B S hS A U p)
         (baseChangeModule B S hS A' U p) :=
@@ -83,10 +85,11 @@ def baseChangeModuleTensorIso {X : AlgebraicSpaces B S hS} (A A' : Modules.{u, u
 /-- The reading on a scheme of the tensor power `L^{⊗ d}` of an invertible module is the `d`-th
 tensor power of the reading of `L`. -/
 theorem nonempty_baseChangeModule_tensorPow {X : AlgebraicSpaces B S hS}
-    (A : Modules.{u, u} B S hS X.1 X.2)
-    (hA : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property A)
-    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) :
+    (A : Modules.{u, u} B S hS X.obj X.property)
+    (hA : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property A)
+    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) :
     ∀ d : ℕ,
       haveI := isInvertibleModule_baseChangeModule A hA U p
       Nonempty (baseChangeModule B S hS (tensorPow B S hS A d) U p ≅
@@ -110,33 +113,35 @@ morphisms of algebraic spaces with `Z` quasi-compact, let `L` be an invertible `
 relative to `f` and `M` an invertible `𝒪_Y`-module ample relative to `g`. Then there is `n` such
 that `L ⊗ f^* M^{⊗ a}` is ample relative to `g ∘ f` for every `a ≥ n`. -/
 theorem exists_threshold_isRelativelyAmple_comp {X Y Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : Y ⟶ Z) (hZ : IsQuasiCompactSpace B S hS Z.1)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (hMinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).property M)
+    (f : X ⟶ Y) (g : Y ⟶ Z) (hZ : IsQuasiCompactSpace B S hS Z.obj)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (hMinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).property M)
     (hL : IsRelativelyAmple B S hS f L) (hM : IsRelativelyAmple B S hS g M) :
     ∃ n : ℕ, ∀ a : ℕ, n ≤ a →
       IsRelativelyAmple B S hS (f ≫ g)
         (L ⊗ (modulePullback B S hS f).obj (tensorPow B S hS M a)) := by
   obtain ⟨W, w, hWaff, hws, hwe⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Z.1 Z.2).mp hZ
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Z.obj Z.property).mp hZ
   have hwe' : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) w := by
-    have h := hwe W _ (idEtaleChart B S hS W).2
+    have h := hwe W _ (idEtaleChart B S hS W).property
     change (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) (𝟙 _ ≫ w) at h
     rwa [Category.id_comp] at h
   -- the base changes `Y_W ⟶ W` and `X_W ⟶ Y_W`, both schemes
   set UY := hM.1.pullback w
   set qY : UY ⟶ W := hM.1.snd w
-  set pY : yoneda.obj UY ⟶ Y.1 := hM.1.fst w
+  set pY : yoneda.obj UY ⟶ Y.obj := hM.1.fst w
   have sqY : IsPullback pY (yoneda.map qY) g.hom w := hM.1.isPullback w
   set UX := hL.1.pullback pY
   set qX : UX ⟶ UY := hL.1.snd pY
-  set pX : yoneda.obj UX ⟶ X.1 := hL.1.fst pY
+  set pX : yoneda.obj UX ⟶ X.obj := hL.1.fst pY
   have sqX : IsPullback pX (yoneda.map qX) f.hom pY := hL.1.isPullback pY
   have sq : IsPullback pX (yoneda.map (qX ≫ qY)) (f ≫ g).hom w := by
     rw [Functor.map_comp]; exact sqX.paste_vert sqY

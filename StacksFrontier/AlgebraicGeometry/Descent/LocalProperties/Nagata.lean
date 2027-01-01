@@ -48,8 +48,8 @@ theorem IsLocally.of_iso (hP : CommRing.PropertyIsLocal P) {X Y : Scheme.{u}} (e
     (hX : IsLocally P X) : IsLocally P Y := by
   rw [isLocally_iff_forall_affineOpens hP]
   intro V
-  exact hP.of_ringEquiv (e.inv.appIso V.1).commRingCatIsoToRingEquiv
-    (hX.forall_affineOpens hP ⟨e.inv ''ᵁ V.1, V.2.image_of_isOpenImmersion e.inv⟩)
+  exact hP.of_ringEquiv (e.inv.appIso V.val).commRingCatIsoToRingEquiv
+    (hX.forall_affineOpens hP ⟨e.inv ''ᵁ V.val, V.property.image_of_isOpenImmersion e.inv⟩)
 
 /-- Locally satisfying a local property of rings is a Zariski-local condition on
 schemes. -/

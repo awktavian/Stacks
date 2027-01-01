@@ -49,7 +49,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The comparison of `(Aff/S)` with its small model is a dense subsite inclusion for the Zariski
 topologies. -/
-instance asSmallUp_isDenseSubsite_zariskiAffineLiftedSite :
+theorem asSmallUp_isDenseSubsite_zariskiAffineLiftedSite :
     (AsSmall.equiv : AffineCategory B S hS p ≌
       (zariskiAffineLiftedSite.{u, u + 1, u, t} B S hS p hp).C).functor.IsDenseSubsite
       (associatedAffineTopology B S hS p
@@ -58,9 +58,12 @@ instance asSmallUp_isDenseSubsite_zariskiAffineLiftedSite :
   RingedSite.transport_functor_isDenseSubsite.{max (u + 1) u t}
     (AffineCategory.siteKindRingedSite B S hS p hp .zariski) AsSmall.equiv
 
+attribute [local instance]
+  AlgebraicGeometry.ZariskiCharts.asSmallUp_isDenseSubsite_zariskiAffineLiftedSite
+
 /-- The comparison of the small model of `(Aff/S)` with `(Aff/S)` is a dense subsite inclusion
 for the Zariski topologies. -/
-instance asSmallDown_isDenseSubsite_zariskiAffineLiftedSite :
+theorem asSmallDown_isDenseSubsite_zariskiAffineLiftedSite :
     (AsSmall.equiv : AffineCategory B S hS p ≌
       (zariskiAffineLiftedSite.{u, u + 1, u, t} B S hS p hp).C).inverse.IsDenseSubsite
       (zariskiAffineLiftedSite.{u, u + 1, u, t} B S hS p hp).J
@@ -68,6 +71,9 @@ instance asSmallDown_isDenseSubsite_zariskiAffineLiftedSite :
         (BigAffineZariski.topology B.toBigZariskiSite S hS)) :=
   RingedSite.transport_inverse_isDenseSubsite.{max (u + 1) u t}
     (AffineCategory.siteKindRingedSite B S hS p hp .zariski) AsSmall.equiv
+
+attribute [local instance]
+  AlgebraicGeometry.ZariskiCharts.asSmallDown_isDenseSubsite_zariskiAffineLiftedSite
 
 /-- **The functor underlying the morphism of lifted ringed sites**: the inclusion of the affine
 opens of `S` into `(Aff/S)`, read on the lifted sites. -/
@@ -81,15 +87,19 @@ noncomputable def liftedAffineOpensInclusion :
     affineOpensInclusion B S hS p hp1 ⋙ AsSmall.equiv.functor
 
 /-- The inclusion of the affine opens of `S` into the lifted `(Aff/S)` is full. -/
-instance liftedAffineOpensInclusion_full : (liftedAffineOpensInclusion B S hS p hp hp1).Full := by
+theorem liftedAffineOpensInclusion_full : (liftedAffineOpensInclusion B S hS p hp hp1).Full := by
   unfold liftedAffineOpensInclusion
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.ZariskiCharts.liftedAffineOpensInclusion_full
+
 /-- The inclusion of the affine opens of `S` into the lifted `(Aff/S)` is faithful. -/
-instance liftedAffineOpensInclusion_faithful :
+theorem liftedAffineOpensInclusion_faithful :
     (liftedAffineOpensInclusion B S hS p hp hp1).Faithful := by
   unfold liftedAffineOpensInclusion
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.ZariskiCharts.liftedAffineOpensInclusion_faithful
 
 /-- The inclusion of the affine opens of `S` into the lifted `(Aff/S)` is continuous for the
 Zariski topologies. -/
@@ -195,8 +205,10 @@ theorem liftedAffineOpensHom_u :
   rfl
 
 /-- The structure map of the morphism of ringed sites `liftedAffineOpensHom` is an isomorphism. -/
-instance liftedAffineOpensHom_fsharp_isIso : IsIso (liftedAffineOpensHom B S hS p hp hp1).fsharp :=
+theorem liftedAffineOpensHom_fsharp_isIso : IsIso (liftedAffineOpensHom B S hS p hp hp1).fsharp :=
   inferInstanceAs (IsIso (liftedAffineOpensStructureIso B S hS p hp hp1).hom)
+
+attribute [local instance] AlgebraicGeometry.ZariskiCharts.liftedAffineOpensHom_fsharp_isIso
 
 /-! ### Coverings by affine opens of `S` -/
 

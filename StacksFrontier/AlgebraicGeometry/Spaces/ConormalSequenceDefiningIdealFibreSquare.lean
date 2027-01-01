@@ -108,7 +108,7 @@ followed by the counit of `f^{-1} ⊣ f_*`.**
 adjunction bijection is `CategoryTheory.Adjunction.homEquiv_counit`. -/
 theorem structureSharpRingInverseImage_eq_comp_ringCounit (f : X ⟶ Y) :
     structureSharpRingInverseImage B S hS f =
-      pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+      pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
           (smallToposMorphismTypeU B S hS f).inverseImage (structureSharp B S hS f) ≫
         ringCounit (smallToposMorphismTypeU B S hS f) (structureRingSheaf B S hS X) :=
   Adjunction.homEquiv_counit (ringImageAdjunction (smallToposMorphismTypeU B S hS f))
@@ -121,7 +121,7 @@ The counit of sheaves of sets along a closed immersion is an isomorphism by
 `Stacks.Sheaves.ToposPushforward.ringCounit` is that counit on the nose
 (`Stacks.Sheaves.ToposPushforward.ringSheafMap_ringCounit`), so its sections are a bijection. -/
 theorem injective_app_ringCounit (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom)
-    (W : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (W : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Injective ((ringCounit (smallToposMorphismTypeU B S hS f)
       (structureRingSheaf B S hS X)).hom.app W) :=
   fun _ _ h ↦ injective_sections_of_iso
@@ -135,10 +135,10 @@ The two differ by the counit, by
 `AlgebraicGeometry.Space.structureSharpRingInverseImage_eq_comp_ringCounit`, and the counit is
 injective on sections and carries zero to zero, being a morphism of sheaves of rings. -/
 theorem app_pullbackRingSheafMap_structureSharp_eq_zero (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (W : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hf : IsClosedImmersion B S hS f.hom) (W : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : (structureRingSheafInverseImage B S hS f).obj.obj W)
     (ha : (structureSharpRingInverseImage B S hS f).hom.app W a = 0) :
-    (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+    (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
         (smallToposMorphismTypeU B S hS f).inverseImage
         (structureSharp B S hS f)).hom.app W a = 0 := by
   refine injective_app_ringCounit B S hS f hf W ?_
@@ -154,7 +154,7 @@ end Counit
 
 section Ideal
 
-variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The defining ideal sheaf of a closed subspace is the fibre of the structure map over the
 zero section**, as a pullback square of sheaves of sets on the small étale site of `X`.
@@ -182,28 +182,29 @@ counit of the closed immersion identifies the kernel of `i^♯` with the kernel 
 The section of `i^{-1}𝓘` is in fact unique, since the square is a pullback; only its existence
 is recorded, because that is what the vanishing of a derivation needs. -/
 theorem exists_inverseImage_definingIdealSheaf_eq
-    (W : (SmallEtale B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (W : (SmallEtale B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (a : (structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS X Z)).obj.obj W)
     (ha : (structureSharpRingInverseImage B S hS
       (subspaceInclusion B S hS X Z)).hom.app W a = 0) :
     ∃ m : (Sheaf.sectionsFunctor
-        (SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) W).obj
+        (SmallEtale.topology B S hS
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) W).obj
         ((smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).inverseImage.obj
           (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X)
             (definingIdealSheaf B S hS X Z).toSheafOfModules)),
       (Sheaf.sectionsFunctor
           (SmallEtale.topology B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) W).map
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) W).map
         ((smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).inverseImage.map
           (submoduleInclSheafSets (definingIdealSheaf B S hS X Z))) m = a :=
   (existsUnique_sections_of_isPullback
-      (SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+      (SmallEtale.topology B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).inverseImage
       (structureSharp B S hS (subspaceInclusion B S hS X Z)) _
       (isPullback_definingIdealSheaf B S hS Z) W a
       (app_pullbackRingSheafMap_structureSharp_eq_zero B S hS
-        (subspaceInclusion B S hS X Z) Z.2.2 W a ha)).exists
+        (subspaceInclusion B S hS X Z) Z.property.2 W a ha)).exists
 
 end Ideal
 

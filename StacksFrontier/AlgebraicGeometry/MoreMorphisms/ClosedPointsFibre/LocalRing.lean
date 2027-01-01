@@ -79,7 +79,7 @@ theorem exists_quotient_isLocalization_quasiFinite_of_isOpen
   have : IsNoetherianRing B := Algebra.EssFiniteType.isNoetherianRing A B
   let U : Set (PrimeSpectrum B) := ({IsLocalRing.closedPoint B} : Set (PrimeSpectrum B))ᶜ
   have : JacobsonSpace ↥U := PrimeSpectrum.jacobsonSpace_compl_closedPoint B
-  let W : Set U := {x | x.1 ∈ V ∧ x.1.asIdeal.comap f ≠ IsLocalRing.maximalIdeal A}
+  let W : Set U := {x | x.val ∈ V ∧ x.val.asIdeal.comap f ≠ IsLocalRing.maximalIdeal A}
   have hWopen : IsOpen W := by
     have hclosed : IsClosed {x : PrimeSpectrum B |
         x.asIdeal.comap f = IsLocalRing.maximalIdeal A} := by
@@ -88,9 +88,9 @@ theorem exists_quotient_isLocalization_quasiFinite_of_isOpen
           (PrimeSpectrum.continuous_comap f)) using 1
       ext x
       exact ⟨fun h ↦ PrimeSpectrum.ext h, fun h ↦ congrArg PrimeSpectrum.asIdeal h⟩
-    show IsOpen (Subtype.val ⁻¹' (V ∩ {x : PrimeSpectrum B |
+    change IsOpen (Subtype.val ⁻¹' (V ∩ {x : PrimeSpectrum B |
       x.asIdeal.comap f = IsLocalRing.maximalIdeal A}ᶜ))
-    exact (hV.inter hclosed.isOpen_compl).preimage continuous_subtype_val
+    exact (hV.inter hclosed.isOpen_compl).preimage continuous_subtypeVal
   have hWne : W.Nonempty := by
     obtain ⟨x, hxV, hxOver⟩ := hne
     have hxU : x ∈ U := by
@@ -100,8 +100,8 @@ theorem exists_quotient_isLocalization_quasiFinite_of_isOpen
     exact ⟨⟨x, hxU⟩, hxV, hxOver⟩
   obtain ⟨x, hxW, hxclosed⟩ :=
     nonempty_inter_closedPoints hWne hWopen.isLocallyClosed
-  let q : Ideal B := x.1.asIdeal
-  have hqprime : q.IsPrime := x.1.isPrime
+  let q : Ideal B := x.val.asIdeal
+  have hqprime : q.IsPrime := x.val.isPrime
   have hqnot : q.comap f ≠ IsLocalRing.maximalIdeal A := hxW.2
   let D := B ⧸ q
   let π : B →+* D := Ideal.Quotient.mk q
@@ -137,10 +137,11 @@ theorem exists_quotient_isLocalization_quasiFinite_of_isOpen
     have hrU : r ∈ U := by simp [U, hr]
     let y : U := ⟨r, hrU⟩
     have hspec : x ⤳ y := (subtype_specializes_iff _ _).mpr <|
-      (PrimeSpectrum.le_iff_specializes x.1 r).mp ((PrimeSpectrum.asIdeal_le_asIdeal x.1 r).mp hqr)
+      (PrimeSpectrum.le_iff_specializes x.val
+          r).mp ((PrimeSpectrum.asIdeal_le_asIdeal x.val r).mp hqr)
     have hyx : y = x := by
       simpa [hxclosed.closure_eq] using specializes_iff_mem_closure.mp hspec
-    simpa [q, y] using congrArg (fun z : U ↦ z.1.asIdeal) hyx
+    simpa [q, y] using congrArg (fun z : U ↦ z.val.asIdeal) hyx
   have hspecD : ∀ p : PrimeSpectrum D,
       p.asIdeal = ⊥ ∨ p.asIdeal = IsLocalRing.maximalIdeal D := by
     intro p
@@ -165,7 +166,7 @@ theorem exists_quotient_isLocalization_quasiFinite_of_isOpen
       Ideal.map_le_iff_le_comap.mp hmap
     have hcomp : Ideal.comap g (⊥ : Ideal D) = q.comap f := by
       ext a
-      show Ideal.Quotient.mk q (f a) = 0 ↔ f a ∈ q
+      change Ideal.Quotient.mk q (f a) = 0 ↔ f a ∈ q
       exact Ideal.Quotient.eq_zero_iff_mem
     have : (q.comap f).IsPrime := Ideal.IsPrime.comap f
     rw [hcomp] at hle
@@ -197,7 +198,7 @@ theorem exists_quotient_isLocalization_quasiFinite_of_isOpen
   let : Algebra A C := gC.toAlgebra
   have : Module.Finite A C := hfinite
   let : Algebra C D := hCD.toAlgebra
-  exact ⟨x.1, hxW.1, hqnot, C, inferInstance, inferInstance, inferInstance, inferInstance, N,
+  exact ⟨x.val, hxW.1, hqnot, C, inferInstance, inferInstance, inferInstance, inferInstance, N,
     hCD.toAlgebra, .of_algebraMap_eq' hcomp.symm, by simpa [D, q] using hlocD⟩
 
 end Stacks.ClosedPointsFibre

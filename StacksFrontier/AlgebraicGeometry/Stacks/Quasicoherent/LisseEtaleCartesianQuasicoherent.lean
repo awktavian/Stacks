@@ -55,9 +55,6 @@ cartesian between affine objects
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Stack.LisseEtale
 
 universe u t
@@ -69,7 +66,7 @@ attribute [local instance] isContinuous_inclusion' isCocontinuous_inclusion'
 
 /-- The smooth objects of an algebraic stack lying over affine schemes. -/
 abbrev affineObject : ObjectProperty (LisseEtale.{u, t} B S hS 𝒳) :=
-  fun y => IsAffine (𝒳.val.val.p.obj y.obj).left.1
+  fun y => IsAffine (𝒳.val.val.p.obj y.obj).left.obj
 
 /-- **The smooth objects over affine schemes are cover dense in the lisse-étale site**: every
 smooth object is étale-covered by smooth objects over affine schemes, the lifts of an affine open
@@ -107,7 +104,7 @@ theorem isQuasicoherentOnSite_of_isIso_restrictionBaseChange_affine
     (H : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos.{u, t} B S hS 𝒳
       (closedUnderSmoothMorphisms.{u, t} B S hS 𝒳)).O))
     (hH : ∀ ⦃y y' : LisseEtale.{u, t} B S hS 𝒳⦄ (f : y ⟶ y'),
-      IsAffine (𝒳.val.val.p.obj y.obj).left.1 → IsAffine (𝒳.val.val.p.obj y'.obj).left.1 →
+      IsAffine (𝒳.val.val.p.obj y.obj).left.obj → IsAffine (𝒳.val.val.p.obj y'.obj).left.obj →
       IsIso (Stacks.PresheafOfModules.restrictionBaseChange
         (R := (subsiteStructureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
           (etaleTopology B) (etaleTopology_le_topology B)

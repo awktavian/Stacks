@@ -177,9 +177,9 @@ public theorem grading_isInternal : DirectSum.IsInternal (grading R X Y) := by
             Finset.sum_eq_single_of_mem n₀ hmem ?_] at hc
           · exact hc
           · intro n _ hne
-            exact MvPolynomial.IsWeightedHomogeneous.coeff_eq_zero (z n).2.1 α
+            exact MvPolynomial.IsWeightedHomogeneous.coeff_eq_zero (z n).property.1 α
               (by rw [hα]; exact Ne.symm hne)
-        · exact MvPolynomial.IsWeightedHomogeneous.coeff_eq_zero (z n₀).2.1 α hα
+        · exact MvPolynomial.IsWeightedHomogeneous.coeff_eq_zero (z n₀).property.1 α hα
       exact Subtype.ext (Subtype.ext key)
     · simpa using DFinsupp.notMem_support_iff.mp hmem
   · intro y
@@ -187,7 +187,7 @@ public theorem grading_isInternal : DirectSum.IsInternal (grading R X Y) := by
         ∃ w : ⨁ n, grading R X Y n,
           ((DirectSum.coeAddMonoidHom (grading R X Y) w : segre R X Y) :
             MvPolynomial (X ⊕ Y) R) = a)
-        (gradePiece R X Y) ((mem_segre_iff R X Y).mp y.2)
+        (gradePiece R X Y) ((mem_segre_iff R X Y).mp y.property)
         (fun n a ha =>
           ⟨DirectSum.of _ n ⟨⟨a, mem_segre_of_mem_gradePiece R X Y ha⟩, ha⟩, by simp⟩)
         ⟨0, by simp⟩ (by rintro a b ⟨wa, rfl⟩ ⟨wb, rfl⟩; exact ⟨wa + wb, by simp⟩)

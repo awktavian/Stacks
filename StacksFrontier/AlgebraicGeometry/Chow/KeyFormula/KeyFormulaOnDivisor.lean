@@ -79,7 +79,7 @@ open Stacks.Divisors
 locus.** Over a neighbourhood on which the section pairs to the unit section against a section of
 a tensor inverse, multiplication by its germ is a bijection onto the stalk. -/
 theorem isStalkBasis_germ_top_of_mem_nonvanishingLocus {X : Scheme.{u}} (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (s : L.sections) {x : X}
     (hx : x ∈ Stacks.SheafOfModules.nonvanishingLocus (X := X.toRingedSpace) L s) :
     IsStalkBasis L x (L.presheaf.germ ⊤ x trivial (s.eval (op ⊤))) := by
@@ -264,9 +264,9 @@ theorem tameSymbolCoeff_eq_finsum_subtype (P : ℱ.Index → Prop)
     (hP : ∀ i, ¬ P i → ℱ.ratioL i = 1) (x : X) :
     (ℱ.toKeyFormulaData C p).tameSymbolCoeff C p x =
       ∑ᶠ j : {i : ℱ.Index // P i},
-        principalDivisorPushforward C p ((ℱ.toKeyFormulaData C p).component j.1)
-          ((ℱ.toKeyFormulaData C p).isIntegral_component j.1)
-          ((ℱ.toKeyFormulaData C p).tameSymbol j.1) x := by
+        principalDivisorPushforward C p ((ℱ.toKeyFormulaData C p).component j.val)
+          ((ℱ.toKeyFormulaData C p).isIntegral_component j.val)
+          ((ℱ.toKeyFormulaData C p).tameSymbol j.val) x := by
   refine finsum_eq_finsum_subtype _ fun i hi ↦ ?_
   rw [ℱ.principalDivisorPushforward_tameSymbol_eq_zero_of_ratioL_eq_one C p (hP i hi)]
   rfl
@@ -282,18 +282,18 @@ theorem isRationallyEquivalentToZeroWithin_leftCoeff {k : ℤ} (P : ℱ.Index �
       schemeDeltaDimension C (((ℱ.toKeyFormulaData C p).component i).subschemeι ≫ p) =
         ((k + 1 : ℤ) : EInt))
     (α : CycleGroup C p k)
-    (hα : ∀ x : X, α.1 x = (ℱ.toKeyFormulaData C p).leftCoeff C p x) :
+    (hα : ∀ x : X, α.val x = (ℱ.toKeyFormulaData C p).leftCoeff C p x) :
     IsRationallyEquivalentToZeroWithin C p k α
       (⋃ j : {i : ℱ.Index // P i},
-        (((ℱ.toKeyFormulaData C p).component j.1).support : Set X)) := by
+        (((ℱ.toKeyFormulaData C p).component j.val).support : Set X)) := by
   have hlocal : LocallyFinite fun j : {i : ℱ.Index // P i} ↦
-      (((ℱ.toKeyFormulaData C p).component j.1).support : Set X) :=
+      (((ℱ.toKeyFormulaData C p).component j.val).support : Set X) :=
     (ℱ.toKeyFormulaData C p).locallyFinite_support_component.comp_injective
       Subtype.val_injective
-  refine ⟨{i : ℱ.Index // P i}, fun j ↦ (ℱ.toKeyFormulaData C p).component j.1,
-    fun j ↦ (ℱ.toKeyFormulaData C p).isIntegral_component j.1, fun j ↦ hdim j.1, hlocal,
+  refine ⟨{i : ℱ.Index // P i}, fun j ↦ (ℱ.toKeyFormulaData C p).component j.val,
+    fun j ↦ (ℱ.toKeyFormulaData C p).isIntegral_component j.val, fun j ↦ hdim j.val, hlocal,
     fun j ↦ Set.subset_iUnion_of_subset j subset_rfl,
-    fun j ↦ (ℱ.toKeyFormulaData C p).tameSymbol j.1, fun x ↦ ?_⟩
+    fun j ↦ (ℱ.toKeyFormulaData C p).tameSymbol j.val, fun x ↦ ?_⟩
   rw [hα x, ((ℱ.toKeyFormulaData C p).keyFormula_iff_forall C p).1
     (ℱ.keyFormula_toKeyFormulaData C p) x]
   exact ℱ.tameSymbolCoeff_eq_finsum_subtype C p P hP x
@@ -328,7 +328,7 @@ theorem KeyFormulaSituation.isRationallyEquivalentToZeroWithin_leftCoeff_divisor
       schemeDeltaDimension C (((ℱ.normalizeL.toKeyFormulaData C p).component i).subschemeι ≫ p) =
         ((k + 1 : ℤ) : EInt))
     (α : CycleGroup C p k)
-    (hα : ∀ x : X, α.1 x = (ℱ.normalizeL.toKeyFormulaData C p).leftCoeff C p x) :
+    (hα : ∀ x : X, α.val x = (ℱ.normalizeL.toKeyFormulaData C p).leftCoeff C p x) :
     IsRationallyEquivalentToZeroWithin C p k α (E.support : Set X) := by
   refine (ℱ.normalizeL.isRationallyEquivalentToZeroWithin_leftCoeff C p
     (fun i ↦ ℱ.componentPoint i ∈ (E.support : Set X)) (fun i hi ↦ ?_) hdim α hα).mono ?_
@@ -337,7 +337,7 @@ theorem KeyFormulaSituation.isRationallyEquivalentToZeroWithin_leftCoeff_divisor
     exact isCoordinateAt_one_divisorSheafGlobalSection E hi
   · refine Set.iUnion_subset fun j ↦ ?_
     rw [coe_support_integralComponentAt]
-    exact (E.support.isClosed.closure_subset_iff).mpr (Set.singleton_subset_iff.mpr j.2)
+    exact (E.support.isClosed.closure_subset_iff).mpr (Set.singleton_subset_iff.mpr j.property)
 
 end Divisor
 

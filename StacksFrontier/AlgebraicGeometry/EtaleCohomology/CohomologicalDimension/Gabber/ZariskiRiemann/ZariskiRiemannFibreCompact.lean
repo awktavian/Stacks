@@ -65,7 +65,7 @@ theorem isLocalHom_of_forall_inv_notMem {K : Type*} [Field K] {V : ValuationSubr
   have h0 : ((w : V) : K) ≠ 0 := right_ne_zero_of_mul_eq_one hmul
   have hinv : ((w : V) : K)⁻¹ = ((↑w⁻¹ : V) : K) := inv_eq_of_mul_eq_one_left hmul
   rw [hw] at h0 hinv
-  exact h a ((mem_maximalIdeal a).2 hna) h0 (hinv ▸ (↑w⁻¹ : V).2)
+  exact h a ((mem_maximalIdeal a).2 hna) h0 (hinv ▸ (↑w⁻¹ : V).property)
 
 /-- Under a local ring map to a valuation subring, the nonzero images of the maximal ideal have
 their inverses outside the subring. -/
@@ -109,7 +109,7 @@ theorem stalkSpecializes_comp_mem_of_centerPoint_eq {y : ↥M.Y} (hc : M.centerP
   change (((M.centerStalkMap V hV).hom a : V) : FractionRing B) ∈ V ∧
     (a ∈ maximalIdeal _ → (((M.centerStalkMap V hV).hom a : V) : FractionRing B) ≠ 0 →
       (((M.centerStalkMap V hV).hom a : V) : FractionRing B)⁻¹ ∉ V)
-  exact ⟨((M.centerStalkMap V hV).hom a).2, fun ha h0 ↦
+  exact ⟨((M.centerStalkMap V hV).hom a).property, fun ha h0 ↦
     inv_notMem_of_isLocalHom (M.centerStalkMap V hV).hom ha h0⟩
 
 /-- **A valuation ring containing the stalk, with the maximal ideal in its non-units, is

@@ -56,7 +56,7 @@ algebraic spaces whose structure map `𝒪_Y ⟶ f_*𝒪_X` is an isomorphism, a
 scheme chart of `Y`.  Every open and closed set of points of `X ×_Y V` is the preimage, under the
 projection to `V`, of a set of points of the scheme `V`. -/
 theorem exists_eq_preimage_of_isClopen_of_isIso_fSharp (f : X ⟶ Y)
-    (hf : IsIso (smallEtaleRingedToposHom B S hS f).fSharp) (V : SmallEtale B S hS Y.1)
+    (hf : IsIso (smallEtaleRingedToposHom B S hS f).fSharp) (V : SmallEtale B S hS Y.obj)
     (A : Set (points B S hS (chartBaseChangeSpace B S hS f V).obj)) (hA : IsClopen A) :
     ∃ D : Set ((BigFppfOver.toScheme B S hS).obj V.obj.left),
       ∀ x, x ∈ A ↔ pointsToScheme B S hS V.obj.left

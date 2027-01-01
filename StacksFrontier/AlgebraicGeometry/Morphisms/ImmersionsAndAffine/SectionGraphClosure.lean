@@ -156,8 +156,8 @@ public theorem exists_base_eq_of_isIso_morphismRestrict {Y Z : Scheme.{u}} (p : 
     (V : Y.Opens) [IsIso (p ∣_ V)] {y : Y} (hy : y ∈ V) :
     ∃ z : Z, p.base z = y := by
   obtain ⟨w, hw⟩ := (p ∣_ V).surjective (⟨y, hy⟩ : V.toScheme)
-  refine ⟨w.1, ?_⟩
-  have h : ((p ∣_ V) w).1 = p.base w.1 := morphismRestrict_base_coe p V w
+  refine ⟨w.val, ?_⟩
+  have h : ((p ∣_ V) w).val = p.base w.val := morphismRestrict_base_coe p V w
   rw [hw] at h
   exact h.symm
 

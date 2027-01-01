@@ -193,10 +193,10 @@ public def isoFiberProdEquivalence (F : C ⥤ E) (G : D ⥤ E) (x : E) :
     (IsIsoCostructuredArrowPair F G x).FullSubcategory ≌
       (IsoFiber F x × IsoFiber G x) where
   functor :=
-    { obj y := (⟨y.1.1, y.2.1⟩, ⟨y.1.2, y.2.2⟩)
+    { obj y := (⟨y.obj.1, y.property.1⟩, ⟨y.obj.2, y.property.2⟩)
       map m := (ObjectProperty.homMk m.hom.1, ObjectProperty.homMk m.hom.2) }
   inverse :=
-    { obj y := ⟨(y.1.1, y.2.1), ⟨y.1.2, y.2.2⟩⟩
+    { obj y := ⟨(y.1.obj, y.2.obj), ⟨y.1.property, y.2.property⟩⟩
       map m := ObjectProperty.homMk (m.1.hom, m.2.hom) }
   unitIso := NatIso.ofComponents Iso.refl
   counitIso := NatIso.ofComponents Iso.refl

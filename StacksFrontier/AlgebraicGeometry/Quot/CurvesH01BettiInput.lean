@@ -119,9 +119,9 @@ theorem curvesH01_isOpenSubstack_and_factors_iff_and_over_field_iff_of_betti
         (curvesSubstackInclusion B hZ (IsH01CurveFamily B hZ)
           (CurveFamily.isOpenCurvesLocus_isH01CurveFamily_of_betti hbetti).prop_of_hom)) ∧
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsH01CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsH01CurveFamily B hZ) = y) ↔
         IsH01CurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))))) ∧
@@ -135,11 +135,11 @@ theorem curvesH01_isOpenSubstack_and_factors_iff_and_over_field_iff_of_betti
       (hqsep : Space.IsQuasiSeparated B integerBase hZ (schemeSpaceMap g).hom)
       (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅
         curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim) →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsH01CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsH01CurveFamily B hZ) = y) ↔
         Function.Bijective ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW).appTop ∧

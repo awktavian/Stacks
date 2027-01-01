@@ -34,6 +34,13 @@ not prove.
 * [Stacks Project, Tag 0A1P](https://stacks.math.columbia.edu/tag/0A1P)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 /- This reduction is deliberately not registered under 0DNC.
 Its one remaining input is perfectness of `K_i` (Stacks 0A1P); given that, this gives local
 constancy of `χ_i` unconditionally. -/
@@ -46,7 +53,6 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 /- The standard model is forced by the base
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`. -/
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -62,7 +68,7 @@ variable (N : NumericalSituation.{u, v, u} B S hS D) (A : CoherentObject D)
 `Coh_{X/B}` and `i ∈ I`, if `K_i = Rf_{T,*}(E_{i,T} ⊗^𝐋 𝓕)` is a perfect object of `D(𝒪_T)` then
 `χ_i : |T| → ℤ` is locally constant.  This is Stacks 0D1Z applied to `K_i`. -/
 theorem isLocallyConstant_numericalEuler_of_isPerfect (i : N.I)
-    (hK : (smallEtaleRingedSite B S hS (testSpace A).1 (testSpace A).2).IsPerfect
+    (hK : (smallEtaleRingedSite B S hS (testSpace A).obj (testSpace A).property).IsPerfect
       (N.numericalDirectImage A i)) :
     IsLocallyConstant (N.numericalEuler A i) :=
   isLocallyConstant_derivedFibreEuler B S hS (testSpace A) (N.numericalDirectImage A i) hK

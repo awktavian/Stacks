@@ -88,7 +88,7 @@ theorem exists_pow_smul_eq_zero_of_localizedModule_eq_zero (N : Type v) [AddComm
     obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff
       (⟨J, hJp⟩ : PrimeSpectrum B).asIdeal.primeCompl
       (LocalizedModule.mkLinearMap _ N)).mp (h ⟨J, hJp⟩ htJ)
-    exact Ideal.mem_primeCompl_iff.mp s.2
+    exact Ideal.mem_primeCompl_iff.mp s.property
       (hJle ((Submodule.mem_annihilator_span_singleton v _).mpr hs))
   obtain ⟨k, hk⟩ := Ideal.mem_radical_iff.mp ht
   exact ⟨k, (Submodule.mem_annihilator_span_singleton v _).mp hk⟩

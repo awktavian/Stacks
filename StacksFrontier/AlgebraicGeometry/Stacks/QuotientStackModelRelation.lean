@@ -107,8 +107,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `AlgebraicGeometry.Stack.quotientStackTwoArrow` is invertible, `[U/R]` being fibred in groupoids
 and its components lying over identities. -/
 noncomputable def quotientStackTwoArrowBasedIso :
-    BasedFunctor.comp (associatedMap B S hS G.source.hom).1.hom (quotientStackProjection G) ≅
-      BasedFunctor.comp (associatedMap B S hS G.target.hom).1.hom (quotientStackProjection G) :=
+    BasedFunctor.comp (associatedMap B S hS G.source.hom).val.hom (quotientStackProjection G) ≅
+      BasedFunctor.comp (associatedMap B S hS G.target.hom).val.hom (quotientStackProjection G) :=
   have hiso (x : (fibredCategory B S hS G.arrows.obj).val.obj) :
       IsIso ((quotientStackTwoArrow G).app x) := by
     have hcart := (isFiberedInGroupoids_quotientStack G).isStronglyCartesian_homLift
@@ -142,8 +142,8 @@ with its source and target maps, over the model atlas `U ⟶ [U/R] ≃ 𝒳` twi
 noncomputable def relationSquare :
     Bicategory.TwoCommSq M.projection.hom M.projection.hom where
   pt := fibredCategory B S hS G.arrows.obj
-  fst := (associatedMap B S hS G.source.hom).1
-  snd := (associatedMap B S hS G.target.hom).1
+  fst := (associatedMap B S hS G.source.hom).val
+  snd := (associatedMap B S hS G.target.hom).val
   iso := Bicategory.InducedBicategory.isoMk
     (BasedCategory.isoWhiskerRight (quotientStackTwoArrowBasedIso G) M.equivOver.equiv.functor)
 
@@ -260,10 +260,10 @@ noncomputable def relationLift :
 of `[U/R]` at `r`, conjugated by the components of `atlasUnitIso`. -/
 theorem relationLiftComparison_obj_iso (r : (fibredCategory B S hS G.arrows.obj).val.obj) :
     ((atlasComparison M).obj (M.relationLift.hom.obj r)).iso.hom =
-      ((atlasUnitIso M).inv.app ((associatedMap B S hS G.source.hom).1.hom.obj r) ≫
+      ((atlasUnitIso M).inv.app ((associatedMap B S hS G.source.hom).val.hom.obj r) ≫
         M.equivOver.equiv.inverse.map (M.equivOver.equiv.functor.map
           ((quotientStackTwoArrow G).app r))) ≫
-        (atlasUnitIso M).hom.app ((associatedMap B S hS G.target.hom).1.hom.obj r) :=
+        (atlasUnitIso M).hom.app ((associatedMap B S hS G.target.hom).val.hom.obj r) :=
   rfl
 
 /-- The second component of the image of a morphism `f` of the arrow space under `relationLift`
@@ -273,7 +273,7 @@ theorem relationLiftComparison_map_b {r r' : (fibredCategory B S hS G.arrows.obj
     ((atlasComparison M).map (M.relationLift.hom.toFunctor.map f)).b =
       (ULiftHom.up : (fibredCategory B S hS G.objects.obj).val.obj ⥤
         ULiftHom.{u + 1} (fibredCategory B S hS G.objects.obj).val.obj).map
-        ((associatedMap B S hS G.target.hom).1.hom.toFunctor.map f) :=
+        ((associatedMap B S hS G.target.hom).val.hom.toFunctor.map f) :=
   rfl
 
 /-- The first component of the image of a morphism `f` of the arrow space under `relationLift`
@@ -283,7 +283,7 @@ theorem relationLiftComparison_map_a {r r' : (fibredCategory B S hS G.arrows.obj
     ((atlasComparison M).map (M.relationLift.hom.toFunctor.map f)).a =
       (ULiftHom.up : (fibredCategory B S hS G.objects.obj).val.obj ⥤
         ULiftHom.{u + 1} (fibredCategory B S hS G.objects.obj).val.obj).map
-        ((associatedMap B S hS G.source.hom).1.hom.toFunctor.map f) :=
+        ((associatedMap B S hS G.source.hom).val.hom.toFunctor.map f) :=
   rfl
 
 /-- The first component of the image of a lifted morphism `f` of the arrow space under
@@ -294,7 +294,7 @@ theorem arrowToRelativeProduct_map_a {r r' : (fibredCategory B S hS G.arrows.obj
       (fibredCategory B S hS G.arrows.obj).val.obj ⥤ _).map f)).a =
       (ULiftHom.up : (fibredCategory B S hS G.objects.obj).val.obj ⥤
         ULiftHom.{u + 1} (fibredCategory B S hS G.objects.obj).val.obj).map
-        ((associatedMap B S hS G.source.hom).1.hom.toFunctor.map f) :=
+        ((associatedMap B S hS G.source.hom).val.hom.toFunctor.map f) :=
   rfl
 
 /-- The second component of the image of a lifted morphism `f` of the arrow space under
@@ -305,7 +305,7 @@ theorem arrowToRelativeProduct_map_b {r r' : (fibredCategory B S hS G.arrows.obj
       (fibredCategory B S hS G.arrows.obj).val.obj ⥤ _).map f)).b =
       (ULiftHom.up : (fibredCategory B S hS G.objects.obj).val.obj ⥤
         ULiftHom.{u + 1} (fibredCategory B S hS G.objects.obj).val.obj).map
-        ((associatedMap B S hS G.target.hom).1.hom.toFunctor.map f) :=
+        ((associatedMap B S hS G.target.hom).val.hom.toFunctor.map f) :=
   rfl
 
 /-- The component at `r` of `relationLiftComparisonIso`: the identity on both factors. -/
@@ -348,14 +348,14 @@ noncomputable def relationLiftComparisonIso :
       exact comp_eq_comp_of_heq _ _ _ _
         ((ULiftHom.up : (fibredCategory B S hS G.objects.obj).val.obj ⥤
         ULiftHom.{u + 1} (fibredCategory B S hS G.objects.obj).val.obj).map
-          ((associatedMap B S hS G.source.hom).1.hom.toFunctor.map f)) rfl rfl rfl rfl
+          ((associatedMap B S hS G.source.hom).val.hom.toFunctor.map f)) rfl rfl rfl rfl
         (heq_of_eq (relationLiftComparison_map_a M f))
         (heq_of_eq (arrowToRelativeProduct_map_a f)) HEq.rfl HEq.rfl
     · rw [TwoFibreProductOver.comp_b, TwoFibreProductOver.comp_b]
       exact comp_eq_comp_of_heq _ _ _ _
         ((ULiftHom.up : (fibredCategory B S hS G.objects.obj).val.obj ⥤
         ULiftHom.{u + 1} (fibredCategory B S hS G.objects.obj).val.obj).map
-          ((associatedMap B S hS G.target.hom).1.hom.toFunctor.map f)) rfl rfl rfl rfl
+          ((associatedMap B S hS G.target.hom).val.hom.toFunctor.map f)) rfl rfl rfl rfl
         (heq_of_eq (relationLiftComparison_map_b M f))
         (heq_of_eq (arrowToRelativeProduct_map_b f)) HEq.rfl HEq.rfl)
 
@@ -464,7 +464,7 @@ theorem isProper_relationMapBase_iff :
         (M.projection ≫ M.structureMorphism)).property hRrep M.relationMapBase
   have hleg (k : K₁.pt ⟶ fibredCategory B S hS G.objects.obj)
       (h : G.arrows ⟶ G.objects)
-      (e : M.relationMapBase ≫ k ≅ (associatedMap B S hS h.hom).1) :
+      (e : M.relationMapBase ≫ k ≅ (associatedMap B S hS h.hom).val) :
       representingMap B S hS (fibredCategory B S hS G.arrows.obj) K₁.pt G.arrows.obj V
           (StacksRepresentableCFG.EquivalenceOver.refl _) eV M.relationMapBase ≫
         representingMap B S hS K₁.pt (fibredCategory B S hS G.objects.obj) V G.objects.obj eV
@@ -493,7 +493,7 @@ theorem isProper_relationMapBase_iff :
       (Space.isProper_of_isIso B S hS _)
   · have hφ' : φ = relationMap G ≫ hpb.isoPullback.inv := by
       rw [← hφe, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    show Space.IsProper B S hS φ
+    change Space.IsProper B S hS φ
     rw [hφ']
     exact Space.isProper_comp B S hS G.arrows.property hPB hV _ _ h
       (Space.isProper_of_isIso B S hS _)

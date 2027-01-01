@@ -94,7 +94,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 functor.**  The transport along `hf` followed by the unit law
 `AlgebraicGeometry.Space.modulePushforwardIdIso` of [Stacks Project, Tag 03LU]. -/
 def modulePushforwardIdIsoOfEq :
-    modulePushforward B S hS f ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+    modulePushforward B S hS f ≅ 𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
   eqToIso (congrArg (modulePushforward B S hS) hf) ≪≫ modulePushforwardIdIso B S hS X
 
 /-- **The comparison of the inverse image along a morphism presented as an identity with the
@@ -120,7 +120,7 @@ unit law of [Stacks Project, Tag 03LU].
 This is the shape a consumer meets, derived from the equation of isomorphisms, which is where it
 is cheap — see the implementation notes. -/
 theorem leftAdjointIdIso_modulePullbackAdjunction_of_eq_hom_app
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (Adjunction.leftAdjointIdIso (modulePullbackAdjunction B S hS f)
           (modulePushforwardIdIsoOfEq B S hS f hf)).hom.app M =
       (eqToIso (congrArg (modulePullback B S hS) hf)).hom.app M ≫

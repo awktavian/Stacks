@@ -114,21 +114,22 @@ theorem holdsOnEveryEtaleChart_isomSpace_of_mem (Q : MorphismProperty Scheme.{u}
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     {U V : BigFppfOver B S hS} (x : 𝒳.val.p.Fiber U)
-    (W : Subfunctor (yoneda.obj (Over.mk (𝟙 U.left) : BigFppfOver B U.left.1 U.left.2)))
-    (hWsp : IsAlgebraicSpace B U.left.1 U.left.2 W.toFunctor)
+    (W : Subfunctor (yoneda.obj (Over.mk (𝟙 U.left) : BigFppfOver B U.left.obj U.left.property)))
+    (hWsp : IsAlgebraicSpace B U.left.obj U.left.property W.toFunctor)
     (hW : letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
-      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q
+      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q
         (pullback.snd (OverShriek.toYonedaMkId (isomSpace B S hS 𝒳 U x x)) W.ι))
     (e : V ⟶ U)
     (he : (Over.homMk e.left : (Over.mk e.left : Over U.left) ⟶ Over.mk (𝟙 U.left)) ∈
       W.obj (Opposite.op (Over.mk e.left)))
-    {x' : 𝒳.val.p.Fiber V} (m : x'.1 ⟶ x.1) (hm : 𝒳.val.p.IsStronglyCartesian e m) :
+    {x' : 𝒳.val.p.Fiber V} (m : x'.val ⟶ x.val) (hm : 𝒳.val.p.IsStronglyCartesian e m) :
     letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
-    Space.HoldsOnEveryEtaleChart B V.left.1 V.left.2 Q
+    Space.HoldsOnEveryEtaleChart B V.left.obj V.left.property Q
       (terminal.from (isomSpace B S hS 𝒳 V x' x')) := by
   let : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   let I := isomSpace B S hS 𝒳 U x x
-  have hI : IsAlgebraicSpace B U.left.1 U.left.2 I := isAlgebraicSpace_isomSpace B S hS 𝒳 h𝒳 U x x
+  have hI : IsAlgebraicSpace B U.left.obj U.left.property I :=
+    isAlgebraicSpace_isomSpace B S hS 𝒳 h𝒳 U x x
   let π : I ⟶ yoneda.obj (Over.mk (𝟙 U.left)) := OverShriek.toYonedaMkId I
   let k : (Over.mk e.left : Over U.left) ⟶ Over.mk (𝟙 U.left) := Over.homMk e.left
   refine (holdsOnEveryEtaleChart_isomSpace_iff_pullbackSnd B S hS Q 𝒳 e m hm
@@ -143,15 +144,17 @@ theorem holdsOnEveryEtaleChart_isomSpace_of_mem (Q : MorphismProperty Scheme.{u}
   have hbig := IsPullback.of_hasPullback π (τ₀ ≫ W.ι)
   have hright := IsPullback.of_hasPullback π W.ι
   have hleft := IsPullback.of_right' hbig hright
-  have hsnd : Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q (pullback.snd π W.ι) := hW
-  have := Space.holdsOnEveryEtaleChart_isStableUnderBaseChange B U.left.1 U.left.2 Q hQ
-  have hy := isAlgebraicSpace_yoneda B U.left.1 U.left.2
-  let Wa : AlgebraicSpaces B U.left.1 U.left.2 := ⟨W.toFunctor, hWsp⟩
-  let Ya : AlgebraicSpaces B U.left.1 U.left.2 := ⟨yoneda.obj (Over.mk e.left : Over U.left), hy _⟩
-  let P₁ : AlgebraicSpaces B U.left.1 U.left.2 :=
-    ⟨pullback π W.ι, isAlgebraicSpace_pullback B U.left.1 U.left.2 π W.ι hI hWsp (hy _)⟩
-  let P₂ : AlgebraicSpaces B U.left.1 U.left.2 :=
-    ⟨pullback π (τ₀ ≫ W.ι), isAlgebraicSpace_pullback B U.left.1 U.left.2 π _ hI (hy _) (hy _)⟩
+  have hsnd : Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q (pullback.snd π W.ι) := hW
+  have := Space.holdsOnEveryEtaleChart_isStableUnderBaseChange B U.left.obj U.left.property Q hQ
+  have hy := isAlgebraicSpace_yoneda B U.left.obj U.left.property
+  let Wa : AlgebraicSpaces B U.left.obj U.left.property := ⟨W.toFunctor, hWsp⟩
+  let Ya : AlgebraicSpaces B U.left.obj U.left.property :=
+    ⟨yoneda.obj (Over.mk e.left : Over U.left), hy _⟩
+  let P₁ : AlgebraicSpaces B U.left.obj U.left.property :=
+    ⟨pullback π W.ι, isAlgebraicSpace_pullback B U.left.obj U.left.property π W.ι hI hWsp (hy _)⟩
+  let P₂ : AlgebraicSpaces B U.left.obj U.left.property :=
+    ⟨pullback π (τ₀ ≫ W.ι),
+        isAlgebraicSpace_pullback B U.left.obj U.left.property π _ hI (hy _) (hy _)⟩
   let sA : P₁ ⟶ Wa := ObjectProperty.homMk (pullback.snd π W.ι)
   let tA : Ya ⟶ Wa := ObjectProperty.homMk τ₀
   let lA : P₂ ⟶ P₁ := ObjectProperty.homMk (hright.lift (pullback.fst π (τ₀ ≫ W.ι))
@@ -160,8 +163,8 @@ theorem holdsOnEveryEtaleChart_isomSpace_of_mem (Q : MorphismProperty Scheme.{u}
   have hsqA : IsPullback lA s'A sA tA :=
     IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ hleft.w) hleft
   exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
-    (P := fun ⦃F G : AlgebraicSpaces B U.left.1 U.left.2⦄ (k : F ⟶ G) =>
-      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q k.hom) hsqA hsnd
+    (P := fun ⦃F G : AlgebraicSpaces B U.left.obj U.left.property⦄ (k : F ⟶ G) =>
+      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q k.hom) hsqA hsnd
 
 /-- The base changes of a smooth surjective 1-morphism of algebraic stacks from an algebraic
 space are surjective, flat and locally of finite presentation. -/
@@ -169,16 +172,16 @@ theorem relative_surjective_flat_lfp_of_isSmooth {𝒲 𝒴 : AlgebraicStacks.{u
     (g : 𝒲 ⟶ 𝒴) (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom.hom)
     (hSurj : IsSurjective B S hS g) (hSm : AlgebraicStacks.IsSmooth B S hS g) :
     ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.val.obj)
       (_hyv : yv ⋙ 𝒴.val.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒲.val.val.p 𝒴.val.val.p yv
           (CatFiberedInGroupoids.homFunctor g.hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsFlat B S hS h ∧
          Space.IsLocallyOfFinitePresentation B S hS h) := by
   have hflatBC : (spaceProperty B S hS
@@ -217,29 +220,29 @@ property `Q` which is stable under base change and local on the target for the f
 Then every object of the open substack covered by `W ⟶ U ⟶ 𝒳` has automorphism space with `Q`. -/
 theorem holdsOnEveryEtaleChart_isomSpace_openImageSubstack (Q : MorphismProperty Scheme.{u})
     (hQ : IsEtaleLocalOnSourceAndTarget Q) [Q.IsStableUnderBaseChange]
-    (hQloc : ∀ (T : BigFppfOver B S hS), (spaceProperty B T.left.1 T.left.2
-      (fun _ _ h => Space.HoldsOnEveryEtaleChart B T.left.1 T.left.2 Q h)).IsLocalAtTarget
-        (Space.Topology.fppf.precoverage.{u, u} B T.left.1 T.left.2))
+    (hQloc : ∀ (T : BigFppfOver B S hS), (spaceProperty B T.left.obj T.left.property
+      (fun _ _ h => Space.HoldsOnEveryEtaleChart B T.left.obj T.left.property Q h)).IsLocalAtTarget
+        (Space.Topology.fppf.precoverage.{u, u} B T.left.obj T.left.property))
     (𝒳 : AlgebraicStacks.{u, w} B S hS) {U : BigFppfOver B S hS}
     (f : schemeStack.{u, w} B S hS U ⟶ 𝒳)
-    (W : Subfunctor (yoneda.obj (Over.mk (𝟙 U.left) : BigFppfOver B U.left.1 U.left.2)))
-    (hWo : Space.IsOpenSubspace B U.left.1 U.left.2 W)
-    (hWsp : IsAlgebraicSpace B U.left.1 U.left.2 W.toFunctor)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
+    (W : Subfunctor (yoneda.obj (Over.mk (𝟙 U.left) : BigFppfOver B U.left.obj U.left.property)))
+    (hWo : Space.IsOpenSubspace B U.left.obj U.left.property W)
+    (hWsp : IsAlgebraicSpace B U.left.obj U.left.property W.toFunctor)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom)
     (hyf : y = Over.iteratedSliceBackward U ⋙ CatFiberedInGroupoids.homFunctor f.hom)
     (hW : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q
+      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q
         (pullback.snd (OverShriek.toYonedaMkId (isomSpace B S hS 𝒳.val U
           (Functor.sliceValue 𝒳.val.val.p U y hy) (Functor.sliceValue 𝒳.val.val.p U y hy))) W.ι))
     (hg : AlgebraicStacks.IsSmooth B S hS
       (schemeStackMap.{u, w} B S hS (Space.openSiteObjectHom B S hS U
-        (Space.opensOfOpenSubspace B U.left.1 U.left.2 _ W hWo)) ≫ f))
+        (Space.opensOfOpenSubspace B U.left.obj U.left.property _ W hWo)) ≫ f))
     (T : BigFppfOver B S hS)
     (η : (openImageSubstack B S hS _ hg).toAlgebraicStack.val.val.p.Fiber T) :
     letI : (openImageSubstack B S hS _ hg).toAlgebraicStack.val.val.p.IsFibered :=
       (openImageSubstack B S hS _ hg).toAlgebraicStack.val.isFiberedInGroupoids.isFibered
-    Space.HoldsOnEveryEtaleChart B T.left.1 T.left.2 Q
+    Space.HoldsOnEveryEtaleChart B T.left.obj T.left.property Q
       (terminal.from (isomSpace B S hS (openImageSubstack B S hS _ hg).toAlgebraicStack.val T
         η η)) := by
   subst hyf
@@ -248,7 +251,7 @@ theorem holdsOnEveryEtaleChart_isomSpace_openImageSubstack (Q : MorphismProperty
   let : 𝒰.toAlgebraicStack.val.val.p.IsFibered :=
     𝒰.toAlgebraicStack.val.isFiberedInGroupoids.isFibered
   let p := 𝒳.val.val.p
-  let Wo := Space.opensOfOpenSubspace B U.left.1 U.left.2 _ W hWo
+  let Wo := Space.opensOfOpenSubspace B U.left.obj U.left.property _ W hWo
   let W' := Space.openSiteObject B S hS U Wo
   let ι := Space.openSiteObjectHom B S hS U Wo
   let g : schemeStack.{u, w} B S hS W' ⟶ 𝒳 := schemeStackMap.{u, w} B S hS ι ≫ f
@@ -265,9 +268,9 @@ theorem holdsOnEveryEtaleChart_isomSpace_openImageSubstack (Q : MorphismProperty
       (relative_surjective_flat_lfp_of_isSmooth B S hS b hbrep hbsurj hbsm) T η
   refine (holdsOnEveryEtaleChart_isomSpace_fullSubcategory_iff B S hS Q 𝒳 𝒰.property
     𝒰.isAlgebraic T η).2 ?_
-  let η' : p.Fiber T := ⟨η.1.obj, η.2⟩
+  let η' : p.Fiber T := ⟨η.val.obj, η.property⟩
   let F := isomSpace B S hS 𝒳.val T η' η'
-  have hF : IsAlgebraicSpace B T.left.1 T.left.2 F :=
+  have hF : IsAlgebraicSpace B T.left.obj T.left.property F :=
     isAlgebraicSpace_isomSpace B S hS 𝒳.val 𝒳.property T η' η'
   let V : BigFppfOver B S hS := Over.mk (m ≫ T.hom)
   let k : V ⟶ T := Over.homMk m rfl
@@ -278,12 +281,12 @@ theorem holdsOnEveryEtaleChart_isomSpace_openImageSubstack (Q : MorphismProperty
     IsHomLift.domain_eq p k φ.hom⟩
   have hmη : p.IsStronglyCartesian k φ.hom :=
     𝒳.val.isFiberedInGroupoids.isStronglyCartesian_homLift k φ.hom
-  let T₀ : BigFppfOver B T.left.1 T.left.2 := Over.mk m
+  let T₀ : BigFppfOver B T.left.obj T.left.property := Over.mk m
   let m₀ : T₀ ⟶ Over.mk (𝟙 T.left) := Over.homMk m
   have := hQloc T
-  have hdesc : Space.HoldsOnEveryEtaleChart B T.left.1 T.left.2 Q
+  have hdesc : Space.HoldsOnEveryEtaleChart B T.left.obj T.left.property Q
       (OverShriek.toYonedaMkId F) := by
-    refine Space.holdsOnEveryEtaleChart_of_pullback_yonedaMap B T.left.1 T.left.2 Q hF
+    refine Space.holdsOnEveryEtaleChart_of_pullback_yonedaMap B T.left.obj T.left.property Q hF
       (OverShriek.toYonedaMkId F) m₀ hmflat hmlfp hmsurj ?_
     refine (holdsOnEveryEtaleChart_isomSpace_iff_pullbackSnd B S hS Q 𝒳.val (x := η') (x' := x')
       k φ.hom hmη
@@ -298,7 +301,7 @@ theorem holdsOnEveryEtaleChart_isomSpace_openImageSubstack (Q : MorphismProperty
       apply Over.OverMorphism.ext
       dsimp [μ₀, A, Over.iteratedSliceBackward]
       rfl)
-    let m₁ : x'.1 ⟶ (Functor.sliceValue p U _ hy).1 :=
+    let m₁ : x'.val ⟶ (Functor.sliceValue p U _ hy).val :=
       (CatFiberedInGroupoids.homFunctor f.hom).map μ
     have hμ : (schemeStack.{u, w} B S hS U).val.val.p.IsHomLift μ₀ μ :=
       IsHomLift.map (p := (schemeStack.{u, w} B S hS U).val.val.p) μ
@@ -306,9 +309,9 @@ theorem holdsOnEveryEtaleChart_isomSpace_openImageSubstack (Q : MorphismProperty
       Functor.isHomLift_map_of_comp_eq (p := (schemeStack.{u, w} B S hS U).val.val.p)
         f.hom.hom.w μ₀ μ
     have h₁ : V = z.left :=
-      x'.2.symm.trans (Functor.congr_obj f.hom.hom.w ((Over.map ι).obj z))
+      x'.property.symm.trans (Functor.congr_obj f.hom.hom.w ((Over.map ι).obj z))
     have h₂ : A.left = U := (IsHomLift.codomain_eq p μ₀ m₁).symm.trans
-      (Functor.sliceValue p U _ hy).2
+      (Functor.sliceValue p U _ hy).property
     let e₁ : V ⟶ U := eqToHom h₁ ≫ μ₀ ≫ eqToHom h₂
     have he₁ : p.IsHomLift e₁ m₁ := by
       simp only [e₁]
@@ -317,17 +320,17 @@ theorem holdsOnEveryEtaleChart_isomSpace_openImageSubstack (Q : MorphismProperty
       𝒳.val.isFiberedInGroupoids.isStronglyCartesian_homLift e₁ m₁
     refine holdsOnEveryEtaleChart_isomSpace_of_mem B S hS Q hQ 𝒳.val 𝒳.property
       (Functor.sliceValue p U _ hy) W hWsp hW e₁ ?_ m₁ hm₁c
-    refine (Space.mem_iff_of_isOpenSubspace B U.left.1 U.left.2 _ W hWo _).2 fun t => ?_
+    refine (Space.mem_iff_of_isOpenSubspace B U.left.obj U.left.property _ W hWo _).2 fun t => ?_
     have hι : ∀ t', ((BigFppfOver.toScheme B S hS).map ι) t' ∈ Wo := by
       intro t'
       rw [Space.map_openSiteObjectHom]
-      exact t'.2
+      exact t'.property
     have hμl : μ₀.left = z.hom.left ≫ ι.left := rfl
     change (B.inclusion.map e₁.left) t ∈ Wo
     simp only [e₁, Over.comp_left, Functor.map_comp, hμl,
       Scheme.Hom.comp_apply]
     exact hι _
-  exact Space.holdsOnEveryEtaleChart_of_isTerminal B T.left.1 T.left.2
+  exact Space.holdsOnEveryEtaleChart_of_isTerminal B T.left.obj T.left.property
     (Over.mkIdTerminal.isTerminalObj yoneda _) terminalIsTerminal _ _ hdesc
 
 attribute [local instance] Space.pointTopology in
@@ -337,9 +340,9 @@ the automorphism spaces at the scheme-valued points. -/
 theorem exists_dense_openSubstack_isFlat_isLocallyOfFinitePresentation_inertia_of_isomSpace
     (𝒳 : AlgebraicStacks.{u, w} B S hS) (hred : IsReducedStack B S hS 𝒳)
     (hqc : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
+      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
         (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom),
-        Space.IsQuasiCompact B U.left.1 U.left.2
+        Space.IsQuasiCompact B U.left.obj U.left.property
           (terminal.from (isomSpace B S hS 𝒳.val U (Functor.sliceValue 𝒳.val.val.p U y hy)
             (Functor.sliceValue 𝒳.val.val.p U y hy)))) :
     ∃ 𝒰 : OpenSubstack 𝒳, @Dense _ (pointTopology B S hS 𝒳.val) (𝒰.pointSet B S hS) ∧
@@ -350,7 +353,7 @@ theorem exists_dense_openSubstack_isFlat_isLocallyOfFinitePresentation_inertia_o
   obtain ⟨U, f, hfsurj, hfsm, hUred⟩ := hred
   let : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   let p := 𝒳.val.val.p
-  let y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj :=
+  let y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj :=
     Over.iteratedSliceBackward U ⋙ CatFiberedInGroupoids.homFunctor f.hom
   have hy : y ⋙ p = Over.map U.hom := by
     calc
@@ -361,30 +364,31 @@ theorem exists_dense_openSubstack_isFlat_isLocallyOfFinitePresentation_inertia_o
       _ = Over.map U.hom := Over.iteratedSliceBackward_forget U
   let x₀ := Functor.sliceValue p U y hy
   let G := isomSpace B S hS 𝒳.val U x₀ x₀
-  have hG : IsAlgebraicSpace B U.left.1 U.left.2 G :=
+  have hG : IsAlgebraicSpace B U.left.obj U.left.property G :=
     isAlgebraicSpace_isomSpace B S hS 𝒳.val 𝒳.property U x₀ x₀
   let π : G ⟶ yoneda.obj (Over.mk (𝟙 U.left)) := OverShriek.toYonedaMkId G
-  have hπ : Space.IsFiniteType B U.left.1 U.left.2 π := by
-    refine ⟨Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.1 U.left.2 terminalIsTerminal
+  have hπ : Space.IsFiniteType B U.left.obj U.left.property π := by
+    refine ⟨Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.obj U.left.property
+        terminalIsTerminal
       (Over.mkIdTerminal.isTerminalObj yoneda _) _ _
       (isLocallyOfFiniteType_isomPresheaf B S hS 𝒳.val 𝒳.property U x₀ x₀), ?_⟩
-    have hisoU : (Space.quasiCompactPresheafProperty B U.left.1 U.left.2).RespectsIso :=
+    have hisoU : (Space.quasiCompactPresheafProperty B U.left.obj U.left.property).RespectsIso :=
       MorphismProperty.IsStableUnderBaseChange.respectsIso
     let t : ⊤_ _ ≅ yoneda.obj (Over.mk (𝟙 U.left)) :=
       terminalIsTerminal.uniqueUpToIso (Over.mkIdTerminal.isTerminalObj yoneda _)
     rw [show π = terminal.from G ≫ t.hom from
       (Over.mkIdTerminal.isTerminalObj yoneda _).hom_ext _ _]
     exact (MorphismProperty.cancel_right_of_respectsIso
-      (Space.quasiCompactPresheafProperty B U.left.1 U.left.2) _ t.hom).2 (hqc U y hy)
-  have : IsReduced ((BigFppfOver.toScheme B U.left.1 U.left.2).obj (Over.mk (𝟙 U.left))) :=
+      (Space.quasiCompactPresheafProperty B U.left.obj U.left.property) _ t.hom).2 (hqc U y hy)
+  have : IsReduced ((BigFppfOver.toScheme B U.left.obj U.left.property).obj (Over.mk (𝟙 U.left))) :=
     hUred
   obtain ⟨W, hWd, hWflat, hWlfp, -, -⟩ :=
-    Space.exists_dense_open_genericFlatness_of_isScheme B U.left.1 U.left.2 hG
-      (Over.mk (𝟙 U.left)) π hπ (Space.unitModule B U.left.1 U.left.2 hG)
-      (Space.isQuasicoherentOnCharts_unitModule B U.left.1 U.left.2 hG)
-      (Space.isFiniteTypeOnCharts_unitModule B U.left.1 U.left.2 hG)
-  have hWo : Space.IsOpenSubspace B U.left.1 U.left.2 W := hWd.1
-  let Wo := Space.opensOfOpenSubspace B U.left.1 U.left.2 _ W hWo
+    Space.exists_dense_open_genericFlatness_of_isScheme B U.left.obj U.left.property hG
+      (Over.mk (𝟙 U.left)) π hπ (Space.unitModule B U.left.obj U.left.property hG)
+      (Space.isQuasicoherentOnCharts_unitModule B U.left.obj U.left.property hG)
+      (Space.isFiniteTypeOnCharts_unitModule B U.left.obj U.left.property hG)
+  have hWo : Space.IsOpenSubspace B U.left.obj U.left.property W := hWd.1
+  let Wo := Space.opensOfOpenSubspace B U.left.obj U.left.property _ W hWo
   let ι := Space.openSiteObjectHom B S hS U Wo
   have hιsm : Smooth ((BigFppfOver.toScheme B S hS).map ι) := by
     rw [Space.map_openSiteObjectHom]
@@ -395,14 +399,15 @@ theorem exists_dense_openSubstack_isFlat_isLocallyOfFinitePresentation_inertia_o
   · let := pointTopology B S hS 𝒳.val
     let := pointTopology B S hS (schemeStack.{u, w} B S hS U).val
     rw [openImageSubstack_pointSet, AlgebraicStacks.pointsMap_comp, Set.range_comp]
-    have hWo_dense : Dense (Wo : Set ((BigFppfOver.toScheme B U.left.1 U.left.2).obj
+    have hWo_dense : Dense (Wo : Set ((BigFppfOver.toScheme B U.left.obj U.left.property).obj
         (Over.mk (𝟙 U.left)))) := by
-      change Dense (Space.pointsToScheme B U.left.1 U.left.2 (Over.mk (𝟙 U.left)) ''
-        Set.range (Space.pointsMap B U.left.1 U.left.2 W.toFunctor W.ι))
+      change Dense (Space.pointsToScheme B U.left.obj U.left.property (Over.mk (𝟙 U.left)) ''
+        Set.range (Space.pointsMap B U.left.obj U.left.property W.toFunctor W.ι))
       exact DenseRange.dense_image
-        (Space.schemePointsHomeomorph B U.left.1 U.left.2
+        (Space.schemePointsHomeomorph B U.left.obj U.left.property
           (Over.mk (𝟙 U.left))).surjective.denseRange
-        (Space.schemePointsHomeomorph B U.left.1 U.left.2 (Over.mk (𝟙 U.left))).continuous hWd.2
+        (Space.schemePointsHomeomorph B U.left.obj U.left.property
+            (Over.mk (𝟙 U.left))).continuous hWd.2
     have hι : DenseRange ((BigFppfOver.toScheme B S hS).map ι).base := by
       rw [Space.map_openSiteObjectHom]
       change Dense (Set.range Wo.ι)
@@ -414,12 +419,14 @@ theorem exists_dense_openSubstack_isFlat_isLocallyOfFinitePresentation_inertia_o
   · exact (isFlat_inertiaProjection_iff_isomSpace B S hS _).2 fun T η =>
       holdsOnEveryEtaleChart_isomSpace_openImageSubstack B S hS (@Flat.{u})
         Flat.isEtaleLocalOnSourceAndTarget
-        (fun T => Space.isFlat_isLocalAtTarget_fppf B T.left.1 T.left.2) 𝒳 f W hWo hWd.1.1 y hy
+        (fun T => Space.isFlat_isLocalAtTarget_fppf B T.left.obj T.left.property) 𝒳 f W hWo
+        hWd.1.1 y hy
         rfl hWflat hg T η
   · exact (isLocallyOfFinitePresentation_inertiaProjection_iff_isomSpace B S hS _).2
       fun T η => holdsOnEveryEtaleChart_isomSpace_openImageSubstack B S hS
         (@LocallyOfFinitePresentation.{u}) LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget
-        (fun T => Space.isLocallyOfFinitePresentation_isLocalAtTarget_fppf B T.left.1 T.left.2)
+        (fun T =>
+          Space.isLocallyOfFinitePresentation_isLocalAtTarget_fppf B T.left.obj T.left.property)
         𝒳 f W hWo hWd.1.1 y hy rfl hWlfp hg T η
 
 /-- **A reduced algebraic stack with quasi-compact inertia has a dense open substack with flat,

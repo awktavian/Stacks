@@ -81,14 +81,6 @@ variable {X Y : RingedSite.{u, u, u}}
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (f : RingedSite.Hom X Y)
 
-/-- **The inverse image of sheaves of modules preserves sequential colimits**, being a left
-adjoint. This is the colimit counterpart of
-`AlgebraicGeometry.RingedSite.preservesFiniteProducts_pullbackTopos`. -/
-instance preservesColimitsOfShape_nat_pullbackTopos :
-    PreservesColimitsOfShape ℕ f.toRingedToposSiteHom.pullbackTopos :=
-  f.toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos.leftAdjoint_preservesColimits
-    |>.preservesColimitsOfShape
-
 end Preserves
 
 section Cech
@@ -100,14 +92,6 @@ variable {X Y : RingedSite.{u, u, u}}
   (t : Fin r → Presheaf.globalSections (Y.O.obj ⋙ forget CommRingCat.{u}))
   (g : Fin r → Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}))
   (hg : PushGlobalSectionsCompatible f t g)
-
-/-- The inverse image, applied degreewise to complexes, preserves the sequential colimit of the
-Koszul tower: colimits of complexes are computed degreewise. -/
-instance preservesColimit_koszulPowerSystem_pullbackTopos :
-    PreservesColimit (koszulPowerSystem Y t)
-      (f.toRingedToposSiteHom.pullbackTopos.mapHomologicalComplex (ComplexShape.up ℤ)) :=
-  CochainComplex.KFlat.preservesColimit_mapHomologicalComplex (koszulPowerSystem Y t)
-    f.toRingedToposSiteHom.pullbackTopos
 
 include hg in
 /-- **`f^*Č(𝒪, t_1, …, t_r) ≅ Č(𝒪', g_1, …, g_r)`.** Both sides are colimits of the Koszul tower

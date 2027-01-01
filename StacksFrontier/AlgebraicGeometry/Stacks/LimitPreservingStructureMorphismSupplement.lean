@@ -51,7 +51,7 @@ theorem isLimitPreservingOverTerminal_of_isLimitPreserving
     (𝒳 : CatFiberedInGroupoids.{u, v2, u + 1, u2} (BigFppfOver B S hS))
     (h𝒳 : Deformation.Artin.IsLimitPreserving.{u, v, w, u2, v2} B S hS 𝒳) :
     IsLimitPreservingOverTerminal.{u, v, w} B S hS 𝒳 := by
-  have hfib : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+  have hfib : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
   intro I _ _ D c hc i y x γ hγ
   have hEq : (Deformation.Artin.colimitComparison 𝒳.val.p
       (D ⋙ BigAffineFppf.inclusion B S hS)

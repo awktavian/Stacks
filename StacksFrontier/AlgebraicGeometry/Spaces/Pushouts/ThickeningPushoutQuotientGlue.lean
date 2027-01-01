@@ -25,8 +25,6 @@ of Stacks 08KV. The coherence is proved abstractly for squares of adjunctions
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace CategoryTheory
@@ -98,7 +96,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 of two composites. -/
 theorem homEquiv_comp_eqToHom_modulePushforward {X Y Y' Z : AlgebraicSpaces B S hS}
     {f₁ : X ⟶ Y} {f₂ : Y ⟶ Z} {g₁ : X ⟶ Y'} {g₂ : Y' ⟶ Z} (hk : g₁ ≫ g₂ = f₁ ≫ f₂)
-    (N : Modules.{u, u} B S hS Z.1 Z.2) (M : Modules.{u, u} B S hS X.1 X.2)
+    (N : Modules.{u, u} B S hS Z.obj Z.property) (M : Modules.{u, u} B S hS X.obj X.property)
     (w : (modulePullback B S hS (g₁ ≫ g₂)).obj N ⟶ M) :
     (modulePullbackAdjunction B S hS (g₁ ≫ g₂)).homEquiv N M w ≫
         (eqToHom (congrArg (fun m => modulePushforward B S hS m) hk)).app M =
@@ -115,7 +113,7 @@ theorem homEquiv_comp_eqToHom_modulePushforward {X Y Y' Z : AlgebraicSpaces B S 
 direct images is the transpose along `g ≫ f` of `g^*u`, read through the comparison of inverse
 images. -/
 theorem homEquiv_comp_unit_comp_compIso {X Y Z : AlgebraicSpaces B S hS} (g : X ⟶ Y) (f : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (A : Modules.{u, u} B S hS Y.1 Y.2)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (A : Modules.{u, u} B S hS Y.obj Y.property)
     (u : (modulePullback B S hS f).obj M ⟶ A) :
     (modulePullbackAdjunction B S hS f).homEquiv M A u ≫
         (modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS g).unit.app A) ≫
@@ -135,8 +133,8 @@ identified over `U` by `θ`, the two ways of reading `(c ≫ a)^*(sP^*F)` into `
 theorem modulePullback_square_coherence {X₀ P V U' U : AlgebraicSpaces B S hS} (sP : P ⟶ X₀)
     {sV : V ⟶ X₀} {sU' : U' ⟶ X₀} {sU : U ⟶ X₀} (a : V ⟶ P) (b : U' ⟶ P) (c : U ⟶ V)
     (d : U ⟶ U') (comm : c ≫ a = d ≫ b) (ha : a ≫ sP = sV) (hb : b ≫ sP = sU')
-    (hc : c ≫ sV = sU) (hd : d ≫ sU' = sU) (F : Modules.{u, u} B S hS X₀.1 X₀.2)
-    {A : Modules.{u, u} B S hS V.1 V.2} {B' : Modules.{u, u} B S hS U'.1 U'.2}
+    (hc : c ≫ sV = sU) (hd : d ≫ sU' = sU) (F : Modules.{u, u} B S hS X₀.obj X₀.property)
+    {A : Modules.{u, u} B S hS V.obj V.property} {B' : Modules.{u, u} B S hS U'.obj U'.property}
     (πA : (modulePullback B S hS sV).obj F ⟶ A) (πB : (modulePullback B S hS sU').obj F ⟶ B')
     (θ : (modulePullback B S hS d).obj B' ⟶ (modulePullback B S hS c).obj A)
     (hθ : (modulePullbackTriangle B S hS hd).hom.app F ≫ (modulePullback B S hS d).map πB ≫ θ =
@@ -179,8 +177,8 @@ section Quotient
 
 variable {X₀ : AlgebraicSpaces B S hS} (sP : P ⟶ X₀) {sV : V ⟶ X₀} {sU' : U' ⟶ X₀}
   {sU : U ⟶ X₀} (ha : a ≫ sP = sV) (hb : b ≫ sP = sU') (hc : c ≫ sV = sU) (hd : d ≫ sU' = sU)
-  (F : Modules.{u, u} B S hS X₀.1 X₀.2) {A : Modules.{u, u} B S hS V.1 V.2}
-  {B' : Modules.{u, u} B S hS U'.1 U'.2} (πA : (modulePullback B S hS sV).obj F ⟶ A)
+  (F : Modules.{u, u} B S hS X₀.obj X₀.property) {A : Modules.{u, u} B S hS V.obj V.property}
+  {B' : Modules.{u, u} B S hS U'.obj U'.property} (πA : (modulePullback B S hS sV).obj F ⟶ A)
   (πB : (modulePullback B S hS sU').obj F ⟶ B')
   (θ : (modulePullback B S hS d).obj B' ⟶ (modulePullback B S hS c).obj A)
 

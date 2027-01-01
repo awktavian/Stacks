@@ -90,7 +90,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{c, u, u, u, u} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 /-- K-flatness as a property of cochain complexes of sheaves of modules. -/
@@ -155,8 +155,8 @@ theorem kFlatTensorToDerived_inverts :
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ))
       (kFlatTensorToDerived X) := by
   rintro ⟨A, L⟩ ⟨B, L'⟩ ⟨c, g⟩ ⟨hc, hg⟩
-  have hA := (kFlatComplexes_iff X _).1 A.2
-  have hB := (kFlatComplexes_iff X _).1 B.2
+  have hA := (kFlatComplexes_iff X _).1 A.property
+  have hB := (kFlatComplexes_iff X _).1 B.property
   have e1 : IsIso (((kFlatTensorToDerived X).map c).app L) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 <|
       quasiIso_tensorComplex_map_app_of_kFlat X c.hom

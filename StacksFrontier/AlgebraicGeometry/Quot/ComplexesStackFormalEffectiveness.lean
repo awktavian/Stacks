@@ -89,11 +89,17 @@ through the names `AlgebraicGeometry.Space.ComplexesSituation.levelOf` and
 * [Stacks Project, Tag 07X7](https://stacks.math.columbia.edu/tag/07X7)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -176,7 +182,7 @@ open subspace, `AlgebraicGeometry.Space.ExistsNegativeExtLocus`, by
 `AlgebraicGeometry.Space.ComplexesSituation.negativeExtLocusOpen_of_existsNegativeExtLocus`. -/
 def NegativeExtLocusOpen : Prop :=
   ∀ (T : SchemesOver D.Y) (K E : derivedModules B S hS (D.space T)),
-    (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).IsPseudoCoherent K →
+    (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).IsPseudoCoherent K →
     D.IsRelativelyPerfect T E →
     ∃ W : ((BigFppfOver.toScheme B S hS).obj T.left).Opens,
       ∀ (T₀ : SchemesOver D.Y), Stack.IsFieldObject B S hS T₀.left → ∀ y : T₀ ⟶ T,
@@ -197,8 +203,9 @@ theorem surjective_π_zero : Function.Surjective (L.cR.π.app (op 0)).hom :=
 /-- **Stacks 0CT7.** The kernel of `lim R_n ⟶ R_n` lies in the Jacobson radical of `lim R_n`. -/
 theorem ker_π_le_jacobson (n : ℕ) :
     RingHom.ker (L.cR.π.app (op n)).hom ≤ (⊥ : Ideal L.cR.pt).jacobson :=
-  (henselianRing_ker_limit_π_of_surjective_of_ker_le_nilradical L.R L.cR L.isLimit
-    (fun k => ⟨L.surjective k, fun x hx => (mem_nilradical).2 (L.locallyNilpotent k x hx)⟩) n).jac
+  Ideal.jacobson_bot (R := L.cR.pt) ▸
+    (henselianRing_ker_limit_π_of_surjective_of_ker_le_nilradical L.R L.cR L.isLimit
+      (fun k => ⟨L.surjective k, fun x hx => (mem_nilradical).2 (L.locallyNilpotent k x hx)⟩) n).jac
 
 end SpecLimitTower
 
@@ -208,13 +215,13 @@ end SpecLimitTower
 an object of the site over `S`, through `Spec κ(w) ⟶ U`. -/
 def fieldPointOver (U : BigFppfOver B S hS) (w : (BigFppfOver.toScheme B S hS).obj U) :
     BigFppfOver B S hS :=
-  Over.mk (ObjectProperty.homMk (X := B.obj (B.residueField_spec_contains U.left.2 w))
+  Over.mk (ObjectProperty.homMk (X := B.obj (B.residueField_spec_contains U.left.property w))
     (Y := U.left) (Scheme.fromSpecResidueField _ w) ≫ U.hom)
 
 /-- The morphism `Spec κ(w) ⟶ U`. -/
 def fieldPointOverHom (U : BigFppfOver B S hS) (w : (BigFppfOver.toScheme B S hS).obj U) :
     fieldPointOver U w ⟶ U :=
-  Over.homMk (ObjectProperty.homMk (X := B.obj (B.residueField_spec_contains U.left.2 w))
+  Over.homMk (ObjectProperty.homMk (X := B.obj (B.residueField_spec_contains U.left.property w))
     (Y := U.left) (Scheme.fromSpecResidueField _ w)) rfl
 
 /-- The test scheme `Spec κ(w)` over `Y` at a point `w` of a test scheme `T`. -/
@@ -238,7 +245,7 @@ theorem mem_range_fieldPointTestSchemeHom (T : SchemesOver D.Y)
     (w : (BigFppfOver.toScheme B S hS).obj T.left) :
     w ∈ Set.range ((BigFppfOver.toScheme B S hS).map
       (D.fieldPointTestSchemeHom T w).left).base := by
-  show w ∈ Set.range (Scheme.fromSpecResidueField _ w).base
+  change w ∈ Set.range (Scheme.fromSpecResidueField _ w).base
   rw [Scheme.range_fromSpecResidueField]
   rfl
 
@@ -265,7 +272,7 @@ theorem mem_of_range_toLimit_zero_subset
   let Z : Set (PrimeSpectrum L.cR.pt) := L.eLimit.inv.base ⁻¹' (W : Set _)ᶜ
   have hZ : IsClosed Z := W.isOpen.isClosed_compl.preimage L.eLimit.inv.continuous
   have hne : Z.Nonempty := ⟨L.eLimit.hom.base z, by
-    show L.eLimit.inv.base (L.eLimit.hom.base z) ∉ W
+    change L.eLimit.inv.base (L.eLimit.hom.base z) ∉ W
     rwa [show L.eLimit.inv.base (L.eLimit.hom.base z) = z from
       (Scheme.homeoOfIso L.eLimit).symm_apply_apply z]⟩
   obtain ⟨p, hpZ, hpI⟩ := exists_mem_inter_zeroLocus_of_isClosed hZ hne (L.ker_π_le_jacobson 0)
@@ -301,21 +308,22 @@ theorem negativeExtLocusOpen_of_existsNegativeExtLocus (h : ExistsNegativeExtLoc
     ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback
       (AlgebraicSpaces.isPullback_fiberProduct B S hS D.f T.hom) D.finitePresentation)
     K E hK hE
-  let P := pointsOpensOfOpenSubspace B S hS F.1 W
-  have hWP : W = ⟨openSubspaceOfPoints B S hS F.1 P,
-      isOpenSubspace_openSubspaceOfPoints B S hS F.2 _ P.2⟩ :=
-    (openSubspacesOrderIso B S hS F.1 F.2).injective (TopologicalSpace.Opens.ext
-      (range_pointsMap_ι_openSubspaceOfPoints B S hS (F := F.1) (P : Set _)).symm)
-  refine ⟨⟨pointsToScheme B S hS T.left '' P.1,
-    (isOpen_pointTopology_yoneda_iff_isOpen_image B S hS T.left P.1).1 P.2⟩, fun T₀ hT₀ y => ?_⟩
+  let P := pointsOpensOfOpenSubspace B S hS F.obj W
+  have hWP : W = ⟨openSubspaceOfPoints B S hS F.obj P,
+      isOpenSubspace_openSubspaceOfPoints B S hS F.property _ P.is_open'⟩ :=
+    (openSubspacesOrderIso B S hS F.obj F.property).injective (TopologicalSpace.Opens.ext
+      (range_pointsMap_ι_openSubspaceOfPoints B S hS (F := F.obj) (P : Set _)).symm)
+  refine ⟨⟨pointsToScheme B S hS T.left '' P.carrier,
+    (isOpen_pointTopology_yoneda_iff_isOpen_image B S hS T.left P.carrier).1 P.is_open'⟩,
+        fun T₀ hT₀ y => ?_⟩
   let T₀' : SchemesOver F := CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map y.left)
   have hpb := isPullback_baseChangeMap D.f y
   let φ := hpb.isoIsPullback _ _ (AlgebraicSpaces.isPullback_fiberProduct B S hS
     (D.projection T) T₀'.hom)
   have hφ : φ.hom ≫ baseChangeProjection (D.projection T) T₀' = D.relativeMap y :=
     hpb.isoIsPullback_hom_fst _ _ _
-  have hmem : testPoint T₀' ∈ W.1.obj (Opposite.op T₀'.left) ↔
-      Set.range (pointsMap B S hS (yoneda.obj T₀.left) (yoneda.map y.left)) ⊆ P.1 := by
+  have hmem : testPoint T₀' ∈ W.val.obj (Opposite.op T₀'.left) ↔
+      Set.range (pointsMap B S hS (yoneda.obj T₀.left) (yoneda.map y.left)) ⊆ P.carrier := by
     rw [hWP]
     exact (mem_openSubspaceOfPoints_iff B S hS (P : Set _) (testPoint T₀')).trans
       (by rw [yonedaEquiv_symm_testPoint])
@@ -323,7 +331,7 @@ theorem negativeExtLocusOpen_of_existsNegativeExtLocus (h : ExistsNegativeExtLoc
       Subsingleton (((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap y)).obj K ⟶
         (((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap y)).obj E)⟦i⟧) :=
     forall_congr' fun i => imp_congr_right fun _ => subsingleton_pull_iff_of_iso φ hφ K E i
-  exact (range_pointsMap_yoneda_subset_iff B S hS y.left P.1).symm.trans
+  exact (range_pointsMap_yoneda_subset_iff B S hS y.left P.carrier).symm.trans
     (hmem.symm.trans ((hW T₀' hT₀).trans hext))
 
 end NegativeExtLocus
@@ -337,7 +345,7 @@ variable {D} {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ 
 
 /-- `Spec (lim R_n)` belongs to the site, being isomorphic to `T`. -/
 theorem contains_spec_limit : B.Contains (Spec L.cR.pt) :=
-  lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact L.eLimit.inv) L.T.left.left.2
+  lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact L.eLimit.inv) L.T.left.left.property
 
 /-- `Spec (lim R_n / I)` belongs to the site, `I` being the kernel of `lim R_n ⟶ R_0`. -/
 theorem contains_spec_quotient :
@@ -476,14 +484,14 @@ of `E` along `X_{Spec R} ⟶ X_T`, with `I = Ker(R → R_0)`.  The restriction o
 theorem isRelativelyPerfect_of_specLimitTower
     {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
     (L : D.SpecLimitTower level transition) (E : derivedModules B S hS (D.space L.T))
-    (hE : (smallEtaleRingedSite B S hS (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E)
+    (hE : (smallEtaleRingedSite B S hS (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E)
     {E₀ : derivedModules B S hS (D.space (level 0))} (h₀ : D.IsRelativelyPerfect (level 0) E₀)
     (ψ : ((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap (L.toLimit 0))).obj E ≅ E₀) :
     D.IsRelativelyPerfect L.T E := by
   let P := smallEtaleDerivedPullbackData B S hS
   let E' := (P.pull (D.relativeMap L.limitSpecToT)).obj E
-  have hE' : (smallEtaleRingedSite B S hS (D.space L.limitSpec).1
-      (D.space L.limitSpec).2).IsPseudoCoherent E' :=
+  have hE' : (smallEtaleRingedSite B S hS (D.space L.limitSpec).obj
+      (D.space L.limitSpec).property).IsPseudoCoherent E' :=
     isPseudoCoherent_smallEtaleDerivedModulePullback_of_representable B S hS
       (D.relativeMap L.limitSpecToT) (relativelyRepresentable_baseChangeMap B S hS D.f _) E hE
   have hiso : ∀ (T : SchemesOver D.Y) {M M' : derivedModules B S hS (D.space T)} (e : M ≅ M'),
@@ -540,7 +548,7 @@ in the Jacobson radical (Stacks 0CT7), that open is everything. -/
 theorem hasNoNegativeFibreExt_of_specLimitTower (h0DLC : D.NegativeExtLocusOpen)
     {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
     (L : D.SpecLimitTower level transition) (E : derivedModules B S hS (D.space L.T))
-    (hE : (smallEtaleRingedSite B S hS (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E)
+    (hE : (smallEtaleRingedSite B S hS (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E)
     (h₁ : D.IsRelativelyPerfect L.T E)
     {E₀ : derivedModules B S hS (D.space (level 0))} (h₀ : D.HasNoNegativeFibreExt (level 0) E₀)
     (ψ : ((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap (L.toLimit 0))).obj E ≅ E₀) :
@@ -633,12 +641,12 @@ theorem exists_realization_of_specLimitTower
     (h0DIQ : ∀ {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
       (L : D.SpecLimitTower level transition)
       (K : ∀ n, derivedModules B S hS (D.space (level n))),
-      (∀ n, (smallEtaleRingedSite B S hS (D.space (level n)).1
-        (D.space (level n)).2).IsPseudoCoherent (K n)) →
+      (∀ n, (smallEtaleRingedSite B S hS (D.space (level n)).obj
+        (D.space (level n)).property).IsPseudoCoherent (K n)) →
       ∀ (φ : ∀ n, ((smallEtaleDerivedPullbackData B S hS).pull
         (D.relativeMap (transition n))).obj (K (n + 1)) ⟶ K n), (∀ n, IsIso (φ n)) →
       ∃ (E : derivedModules B S hS (D.space L.T)),
-        (smallEtaleRingedSite B S hS (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E ∧
+        (smallEtaleRingedSite B S hS (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E ∧
         ∃ ψ : ∀ n, ((smallEtaleDerivedPullbackData B S hS).pull
           (D.relativeMap (L.toLimit n))).obj E ⟶ K n, (∀ n, IsIso (ψ n)) ∧
           ∀ n, Functor.fibreComp (D.compComparison (transition n) (L.toLimit (n + 1))) (φ n)
@@ -739,12 +747,12 @@ theorem isEffective_formalObject_of
     (h0DIQ : ∀ {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
       (L : D.SpecLimitTower level transition)
       (K : ∀ n, derivedModules B S hS (D.space (level n))),
-      (∀ n, (smallEtaleRingedSite B S hS (D.space (level n)).1
-        (D.space (level n)).2).IsPseudoCoherent (K n)) →
+      (∀ n, (smallEtaleRingedSite B S hS (D.space (level n)).obj
+        (D.space (level n)).property).IsPseudoCoherent (K n)) →
       ∀ (φ : ∀ n, ((smallEtaleDerivedPullbackData B S hS).pull
         (D.relativeMap (transition n))).obj (K (n + 1)) ⟶ K n), (∀ n, IsIso (φ n)) →
       ∃ (E : derivedModules B S hS (D.space L.T)),
-        (smallEtaleRingedSite B S hS (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E ∧
+        (smallEtaleRingedSite B S hS (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E ∧
         ∃ ψ : ∀ n, ((smallEtaleDerivedPullbackData B S hS).pull
           (D.relativeMap (L.toLimit n))).obj E ⟶ K n, (∀ n, IsIso (ψ n)) ∧
           ∀ n, Functor.fibreComp (D.compComparison (transition n) (L.toLimit (n + 1))) (φ n)
@@ -760,7 +768,7 @@ theorem isEffective_formalObject_of
     (complexesFunctor_isFiberedInGroupoids D)
     (x := (⟨formalObjectTestScheme hY ξ, E, h₁, h₂⟩ : ComplexesObject D)) (hx := rfl)
     ⟨r, hrc, fun n => ?_⟩
-  show ((r n).base).left = _
+  change ((r n).base).left = _
   rw [hr n]
   rfl
 
@@ -839,12 +847,12 @@ theorem isStronglyFormallyEffective_complexes_of
     (h0DIQ : ∀ {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
       (L : D.SpecLimitTower level transition)
       (K : ∀ n, derivedModules B S hS (D.space (level n))),
-      (∀ n, (smallEtaleRingedSite B S hS (D.space (level n)).1
-        (D.space (level n)).2).IsPseudoCoherent (K n)) →
+      (∀ n, (smallEtaleRingedSite B S hS (D.space (level n)).obj
+        (D.space (level n)).property).IsPseudoCoherent (K n)) →
       ∀ (φ : ∀ n, ((smallEtaleDerivedPullbackData B S hS).pull
         (D.relativeMap (transition n))).obj (K (n + 1)) ⟶ K n), (∀ n, IsIso (φ n)) →
       ∃ (E : derivedModules B S hS (D.space L.T)),
-        (smallEtaleRingedSite B S hS (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E ∧
+        (smallEtaleRingedSite B S hS (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E ∧
         ∃ ψ : ∀ n, ((smallEtaleDerivedPullbackData B S hS).pull
           (D.relativeMap (L.toLimit n))).obj E ⟶ K n, (∀ n, IsIso (ψ n)) ∧
           ∀ n, Functor.fibreComp (D.compComparison (transition n) (L.toLimit (n + 1))) (φ n)

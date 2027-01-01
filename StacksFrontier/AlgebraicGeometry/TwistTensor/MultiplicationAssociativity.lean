@@ -119,7 +119,6 @@ universe u w
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### The monoidal structure, named at the spelling the twists use -/
 
@@ -190,14 +189,14 @@ theorem twistMul_eq (a b : ℤ) : twistMul 𝒮 a b = twistMultiplicationMap �
 `𝒪(d)` over `U` are a `Submodule` of the dependent functions on the points of `U`, so this is
 `Subtype.ext` together with `funext`. -/
 theorem twist_section_ext {d : ℤ} (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ)
-    (s t : (twist 𝒮 d).val.obj U) (h : ∀ x : U.unop, s.1 x = t.1 x) : s = t :=
+    (s t : (twist 𝒮 d).val.obj U) (h : ∀ x : U.unop, s.val x = t.val x) : s = t :=
   Subtype.ext (funext h)
 
 /-- Transport of the twists along an equality of degrees does not change the value of a section
 at a point. -/
 theorem eqToHom_twist_val_app_apply {d d' : ℤ} (h : d = d')
     (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ) (s : (twist 𝒮 d).val.obj U) (x : U.unop) :
-    ((eqToHom (congrArg (twist 𝒮) h)).val.app U s).1 x = s.1 x := by
+    ((eqToHom (congrArg (twist 𝒮) h)).val.app U s).val x = s.val x := by
   subst h; rfl
 
 /-- A composite of morphisms of sheaves of modules, on a local section. -/
@@ -219,7 +218,7 @@ homogeneous localization there. This is `twistMultiplicationMap_tmul`, read at t
 spelling of the tensor product. -/
 theorem mulSection_apply (a b : ℤ) (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ)
     (s : (twist 𝒮 a).val.obj U) (t : (twist 𝒮 b).val.obj U) (x : U.unop) :
-    (mulSection 𝒮 a b U s t).1 x = s.1 x * t.1 x :=
+    (mulSection 𝒮 a b U s t).val x = s.val x * t.val x :=
   twistMultiplicationMap_tmul 𝒮 a b U.unop s t x
 
 /-- **The product of local sections of twists is associative**, modulo the transport along

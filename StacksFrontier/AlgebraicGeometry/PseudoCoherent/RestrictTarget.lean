@@ -322,28 +322,28 @@ Stacks 09VD itself allows an arbitrary affine open of `X` in place of `X_g`. Its
 produces only the standard-open case, and passing from standard opens to an arbitrary affine open
 is Stacks 09VE, which is why no `stacks` attribute is placed here. -/
 public theorem exists_isPseudoCoherentFromAfterPushforward_basicOpen_of_affineOpen
-    {S X : Scheme.{u}} [IsAffine S] (V : S.affineOpens) (f : X ⟶ (V.1 : Scheme.{u}))
-    (hOV : ∀ (N : ℕ) (a : Γ(AffineSpace (ULift.{u} (Fin N)) (V.1 : Scheme.{u}), ⊤)),
-      PushforwardStructureSheafPseudoCoherent (V.1 : Scheme.{u})
-        ((AffineSpace (ULift.{u} (Fin N)) (V.1 : Scheme.{u})).basicOpen a).toScheme)
-    (hOS : ∀ (n N : ℕ) (p : AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u}) ⟶
+    {S X : Scheme.{u}} [IsAffine S] (V : S.affineOpens) (f : X ⟶ (V.val : Scheme.{u}))
+    (hOV : ∀ (N : ℕ) (a : Γ(AffineSpace (ULift.{u} (Fin N)) (V.val : Scheme.{u}), ⊤)),
+      PushforwardStructureSheafPseudoCoherent (V.val : Scheme.{u})
+        ((AffineSpace (ULift.{u} (Fin N)) (V.val : Scheme.{u})).basicOpen a).toScheme)
+    (hOS : ∀ (n N : ℕ) (p : AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u}) ⟶
         AffineSpace (ULift.{u} (Fin N)) S), IsClosedImmersion p →
       RingedSpace.IsPseudoCoherent (X := (AffineSpace (ULift.{u} (Fin N)) S).toRingedSpace)
         ((DerivedCategory.singleFunctor (AffineSpace (ULift.{u} (Fin N)) S).Modules 0).obj
           ((pushforward p).obj
             (SheafOfModules.unit
-              (AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).ringCatSheaf))))
+              (AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})).ringCatSheaf))))
     (E : DerivedCategory X.Modules) (m : ℤ) (g : Γ(X, ⊤))
-    (h : ∃ (n : ℕ) (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})),
+    (h : ∃ (n : ℕ) (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})),
       IsClosedImmersion i ∧
-        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom = f ∧
+        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom = f ∧
           IsPseudoCoherentFromAfterPushforward i E m) :
     ∃ (N : ℕ) (j : (X.basicOpen g).toScheme ⟶ AffineSpace (ULift.{u} (Fin N)) S),
       IsClosedImmersion j ∧
-        j ≫ (AffineSpace.over (ULift.{u} (Fin N)) S).hom = ((X.basicOpen g).ι ≫ f) ≫ V.1.ι ∧
+        j ≫ (AffineSpace.over (ULift.{u} (Fin N)) S).hom = ((X.basicOpen g).ι ≫ f) ≫ V.val.ι ∧
           IsPseudoCoherentFromAfterPushforward j
             ((restrictFunctor (X.basicOpen g).ι).mapDerivedCategory.obj E) m :=
-  let : IsAffine (V.1 : Scheme.{u}) := V.2
+  let : IsAffine (V.val : Scheme.{u}) := V.property
   exists_isPseudoCoherentFromAfterPushforward_of_affineOpen V ((X.basicOpen g).ι ≫ f) hOS _ m
     (exists_isPseudoCoherentFromAfterPushforward_basicOpen f hOV E m g h)
 

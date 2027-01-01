@@ -371,7 +371,7 @@ theorem shortExact_blowupFormsSquare (a : ℕ)
         ((centreComplement i).ι ≫ f) (isPullback_restrictCentre i _) (𝟙 S)
         (by rw [Category.comp_id]) a (isIso_blowupFormsDirectImage_of_isIso_blowUpToBase _ _ _)
       rwa [blowupFormsDirectImage_eq] at h
-    have : IsEmpty (i ⁻¹ᵁ centreComplement i).toScheme := ⟨fun y => y.2 ⟨y.1, rfl⟩⟩
+    have : IsEmpty (i ⁻¹ᵁ centreComplement i).toScheme := ⟨fun y => y.property ⟨y.val, rfl⟩⟩
     have h₁ := isZero_pullback_pushforward_of_isEmpty
       (isPullback_restrictCentre i (centreComplement i))
       (Scheme.Hom.relativeDifferentialForms (i ≫ f) a)

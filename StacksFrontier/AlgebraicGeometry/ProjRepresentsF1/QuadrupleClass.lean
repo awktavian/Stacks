@@ -77,15 +77,14 @@ namespace Stacks.AlgebraicGeometry.ProjRepresentsF1
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-! ### The induced comparison of Laurent algebras, as a unital homomorphism -/
 
 section Congr
 
 variable {T : Scheme.{u}} {L L' : T.Modules}
-  [hL : Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L]
-  [hL' : Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L']
+  [hL : Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L]
+  [hL' : Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L']
 
 /-- **The comparison of Laurent algebras induced by an isomorphism of invertible modules is
 unital.** The degree-zero piece of a Laurent algebra is the unit object, independently of the
@@ -115,7 +114,7 @@ left unitor read through the comparison of the localized tensor product with the
 sheaf; the comparison cancels because the strict unitor is that very composite. -/
 private theorem laurentGenerator_eq_leftUnitor_inv
     (M : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
-    [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 M] :
+    [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property M] :
     laurentGenerator M = (λ_ M).inv :=
   congrArg Iso.inv (Iso.ext
     (@Stacks.SheafOfModules.Invertible.tensorPowerOneIso_hom_eq _ _ _ _ _ _ _ M
@@ -192,8 +191,8 @@ invertible module.** An isomorphism of invertible modules, a unital homomorphism
 algebras extending it on the degree-one generators, and two degreewise families matched by that
 homomorphism give the same family into the two Laurent algebras, up to the induced comparison. -/
 public theorem laurentAppOf_comp_laurentCongrIso (L L' : T.Modules)
-    [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L]
-    [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L'] (e : L ≅ L')
+    [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L]
+    [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L'] (e : L ≅ L')
     (γ : SheafOfModules.GradedAlgebra.UnitalHom (TA T L).tensor (TA T L').tensor)
     (hγ : (TA T L).tensorGenerator ≫ γ.app 1 = e.hom ≫ (TA T L').tensorGenerator)
     (φ : ∀ n : ℤ, (Scheme.Modules.pullback f).obj (A.piece n) ⟶ (TA T L).tensor.piece n)
@@ -292,13 +291,13 @@ public def pairClassifyingHom (hgen : IsGeneratedInDegreeOne A) (c : F1 A TA f) 
 
 /-- The classified morphism lies over the given morphism to the base. -/
 public theorem pairClassifyingHom_comp_toBase (hgen : IsGeneratedInDegreeOne A) (c : F1 A TA f) :
-    (pairClassifyingHom A TA f X hgen c).1 ≫ X.toBase = f :=
-  (pairClassifyingHom A TA f X hgen c).2
+    (pairClassifyingHom A TA f X hgen c).val ≫ X.toBase = f :=
+  (pairClassifyingHom A TA f X hgen c).property
 
 /-- The morphism classified by the class of a pair is the morphism the class of the quadruple
 that pair determines classifies. -/
 public theorem pairClassifyingHom_mk (hgen : IsGeneratedInDegreeOne A) (P : F1Pair A TA f) :
-    (pairClassifyingHom A TA f X hgen (Quot.mk _ P)).1 =
+    (pairClassifyingHom A TA f X hgen (Quot.mk _ P)).val =
       classifyingHom A X ⟨f, Quotient.mk _ (P.quadruple A TA f)⟩ :=
   rfl
 

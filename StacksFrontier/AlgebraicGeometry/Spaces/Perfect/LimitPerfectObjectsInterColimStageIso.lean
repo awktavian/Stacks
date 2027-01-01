@@ -45,6 +45,8 @@ presentation over `X₀`.
 * [Stacks Project, Situation 0DKU](https://stacks.math.columbia.edu/tag/0DKU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -54,7 +56,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 namespace RelativeDescentSituation
@@ -65,8 +66,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
   (D : RelativeDescentSituation B S hS hZ I)
   {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
+  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
   (pb : D.initialSource ⟶ W₀)
 
 /-- **The comparison isomorphism over the intersection, with no colimit hypothesis left.**  Let

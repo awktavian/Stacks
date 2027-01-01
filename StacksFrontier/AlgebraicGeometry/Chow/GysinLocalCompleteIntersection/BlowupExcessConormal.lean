@@ -106,39 +106,59 @@ section ConormalMaps
 open Stacks.Immersion
 
 /-- The conormal map of a square changes by a transport when the morphisms of the square are
-replaced by equal ones. -/
+replaced by equal ones. The transport `h` is an argument, so that a caller writes it with its own
+proof. -/
 theorem immersionConormalSheafMap_eq_eqToHom_comp {Z Z' W W' : Scheme.{u}} (i : Z ⟶ Z')
     (k : W ⟶ W') [IsImmersion i] [IsImmersion k] {f f' : Z ⟶ W} {g g' : Z' ⟶ W'}
     (hf : f = f') (hg : g = g')
     (c : i.toLRSHom.toShHom ≫ g.toLRSHom.toShHom = f.toLRSHom.toShHom ≫ k.toLRSHom.toShHom)
-    (c' : i.toLRSHom.toShHom ≫ g'.toLRSHom.toShHom = f'.toLRSHom.toShHom ≫ k.toLRSHom.toShHom) :
-    immersionConormalSheafMap i k f g c =
-      eqToHom (by rw [hf]) ≫ immersionConormalSheafMap i k f' g' c' := by
+    (c' : i.toLRSHom.toShHom ≫ g'.toLRSHom.toShHom = f'.toLRSHom.toShHom ≫ k.toLRSHom.toShHom)
+    (h : (modulePullback f.toLRSHom.toShHom).obj
+        (Stacks.ClosedImmersion.conormalSheaf k.liftCoborder.toLRSHom.toShHom) =
+      (modulePullback f'.toLRSHom.toShHom).obj
+        (Stacks.ClosedImmersion.conormalSheaf k.liftCoborder.toLRSHom.toShHom)) :
+    immersionConormalSheafMap i k f g c = eqToHom h ≫ immersionConormalSheafMap i k f' g' c' := by
   subst hf hg
   simp
 
 /-- **The conormal sequence of `Z ⟶ Y ⟶ X`, read with any morphism `k` equal to the composite as
-middle term**, is short exact when `Z ⟶ Y` is `H₁`-regular (Stacks 063N). -/
+middle term**, is short exact when `Z ⟶ Y` is `H₁`-regular (Stacks 063N). The commutative squares
+`c₁` and `c₂` of ringed spaces defining its two maps are arguments, so that a caller writes both
+maps with its own proofs of them. -/
 @[sga "6 VII 1.7" "more general"]
 theorem shortExact_conormalSequence_of_eq {Z Y X : Scheme.{u}} (i : Z ⟶ Y) (j : Y ⟶ X)
     [IsImmersion i] [IsImmersion j] (k : Z ⟶ X) [IsImmersion k] (e : i ≫ j = k)
+    (c₁ : k.toLRSHom.toShHom ≫ (Scheme.Hom.toLRSHom (𝟙 X)).toShHom =
+      i.toLRSHom.toShHom ≫ j.toLRSHom.toShHom)
+    (c₂ : i.toLRSHom.toShHom ≫ j.toLRSHom.toShHom =
+      (Scheme.Hom.toLRSHom (𝟙 Z)).toShHom ≫ k.toLRSHom.toShHom)
     (hi : IsH1RegularImmersion i)
-    (w : immersionConormalSheafMap k j i (𝟙 X) (toShHom_square (by rw [Category.comp_id, e])) ≫
+    (w : immersionConormalSheafMap k j i (𝟙 X) c₁ ≫
       (modulePullbackId Z.toLocallyRingedSpace.toRingedSpace).inv.app _ ≫
-        immersionConormalSheafMap i k (𝟙 Z) j (toShHom_square (by rw [Category.id_comp, e])) = 0) :
+        immersionConormalSheafMap i k (𝟙 Z) j c₂ = 0) :
     (ShortComplex.mk _ _ w).ShortExact := by
   subst e
+  -- One instance of `IsImmersion (i ≫ j)` on both sides, so that the maps are compared
+  -- argument by argument instead of through the two `liftCoborder`s.
+  obtain rfl : ‹IsImmersion (i ≫ j)› = IsImmersion.comp i j := Subsingleton.elim _ _
   exact conormalSequence_shortExact i j hi
 
 /-- The conormal sequence of `Z ⟶ Y ⟶ X`, read with a morphism `k` equal to the composite, is a
-complex (Stacks 062S). -/
+complex (Stacks 062S). The squares `c₁` and `c₂` are arguments, as in
+`Stacks.Chow.shortExact_conormalSequence_of_eq`. -/
 theorem conormalSequence_comp_zero_of_eq {Z Y X : Scheme.{u}} (i : Z ⟶ Y) (j : Y ⟶ X)
-    [IsImmersion i] [IsImmersion j] (k : Z ⟶ X) [IsImmersion k] (e : i ≫ j = k) :
-    immersionConormalSheafMap k j i (𝟙 X) (toShHom_square (by rw [Category.comp_id, e])) ≫
+    [IsImmersion i] [IsImmersion j] (k : Z ⟶ X) [IsImmersion k] (e : i ≫ j = k)
+    (c₁ : k.toLRSHom.toShHom ≫ (Scheme.Hom.toLRSHom (𝟙 X)).toShHom =
+      i.toLRSHom.toShHom ≫ j.toLRSHom.toShHom)
+    (c₂ : i.toLRSHom.toShHom ≫ j.toLRSHom.toShHom =
+      (Scheme.Hom.toLRSHom (𝟙 Z)).toShHom ≫ k.toLRSHom.toShHom) :
+    immersionConormalSheafMap k j i (𝟙 X) c₁ ≫
       (modulePullbackId Z.toLocallyRingedSpace.toRingedSpace).inv.app _ ≫
-        immersionConormalSheafMap i k (𝟙 Z) j (toShHom_square (by rw [Category.id_comp, e])) =
-      0 := by
+        immersionConormalSheafMap i k (𝟙 Z) j c₂ = 0 := by
   subst e
+  -- One instance of `IsImmersion (i ≫ j)` on both sides, as in
+  -- `Stacks.Chow.shortExact_conormalSequence_of_eq`.
+  obtain rfl : ‹IsImmersion (i ≫ j)› = IsImmersion.comp i j := Subsingleton.elim _ _
   exact conormalSequence_comp_zero i j
 
 /-- A conormal map of a square whose top edge is an identity, after a conormal map, is the
@@ -166,18 +186,48 @@ theorem immersionConormalSheafMap_comp_id {Z₁ Z₂ X₁ X₂ X₃ : Scheme.{u}
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hn).trans (Category.assoc _ _ _))
 
 /-- `Stacks.Chow.immersionConormalSheafMap_comp_id` when the second square has an identity as its
-bottom edge. -/
+bottom edge. The squares `c₁`, `c₂` and `c` of ringed spaces of the three maps are arguments, so
+that a caller writes the maps with its own proofs of them. -/
 theorem immersionConormalSheafMap_comp_id_id {Z₁ Z₂ X₁ X₂ : Scheme.{u}} (i₁ : Z₁ ⟶ X₁)
     (i₂ : Z₁ ⟶ X₂) (i₃ : Z₂ ⟶ X₂) [IsImmersion i₁] [IsImmersion i₂] [IsImmersion i₃]
     (g₁ : X₁ ⟶ X₂) (comm₁ : i₁ ≫ g₁ = 𝟙 Z₁ ≫ i₂) (f₂ : Z₁ ⟶ Z₂)
-    (comm₂ : i₂ ≫ 𝟙 X₂ = f₂ ≫ i₃) (comm : i₁ ≫ g₁ = f₂ ≫ i₃) :
-    immersionConormalSheafMap i₂ i₃ f₂ (𝟙 X₂) (toShHom_square comm₂) ≫
+    (comm₂ : i₂ ≫ 𝟙 X₂ = f₂ ≫ i₃)
+    (c₁ : i₁.toLRSHom.toShHom ≫ g₁.toLRSHom.toShHom =
+      (Scheme.Hom.toLRSHom (𝟙 Z₁)).toShHom ≫ i₂.toLRSHom.toShHom)
+    (c₂ : i₂.toLRSHom.toShHom ≫ (Scheme.Hom.toLRSHom (𝟙 X₂)).toShHom =
+      f₂.toLRSHom.toShHom ≫ i₃.toLRSHom.toShHom)
+    (c : i₁.toLRSHom.toShHom ≫ g₁.toLRSHom.toShHom = f₂.toLRSHom.toShHom ≫ i₃.toLRSHom.toShHom) :
+    immersionConormalSheafMap i₂ i₃ f₂ (𝟙 X₂) c₂ ≫
         (modulePullbackId Z₁.toLocallyRingedSpace.toRingedSpace).inv.app _ ≫
-          immersionConormalSheafMap i₁ i₂ (𝟙 Z₁) g₁ (toShHom_square comm₁) =
-      immersionConormalSheafMap i₁ i₃ f₂ g₁ (toShHom_square comm) := by
+          immersionConormalSheafMap i₁ i₂ (𝟙 Z₁) g₁ c₁ =
+      immersionConormalSheafMap i₁ i₃ f₂ g₁ c := by
+  -- the statement of `Stacks.Chow.immersionConormalSheafMap_comp_id`, spelled with its proofs
+  obtain rfl : c₁ = toShHom_square comm₁ := rfl
+  obtain rfl : c₂ = toShHom_square comm₂ := rfl
   rw [immersionConormalSheafMap_comp_id i₁ i₂ i₃ g₁ comm₁ f₂ (𝟙 X₂) comm₂,
-    immersionConormalSheafMap_eq_eqToHom_comp i₁ i₃ (rfl : f₂ = f₂) (Category.comp_id g₁) _
-      (toShHom_square comm), eqToHom_refl, Category.id_comp]
+    immersionConormalSheafMap_eq_eqToHom_comp i₁ i₃ (rfl : f₂ = f₂) (Category.comp_id g₁) _ c rfl,
+    eqToHom_refl, Category.id_comp]
+
+/-- `Stacks.Immersion.immersionConormalSheafMap_comp` with the squares `c`, `c₁` and `c₂` of
+ringed spaces of the three maps as arguments, so that a caller writes the maps with its own proofs
+of them. -/
+theorem immersionConormalSheafMap_comp_of_squares {Z₁ Z₂ Z₃ X₁ X₂ X₃ : Scheme.{u}}
+    (i₁ : Z₁ ⟶ X₁) (i₂ : Z₂ ⟶ X₂) (i₃ : Z₃ ⟶ X₃) [IsImmersion i₁] [IsImmersion i₂]
+    [IsImmersion i₃] (f₁ : Z₁ ⟶ Z₂) (g₁ : X₁ ⟶ X₂) (comm₁ : i₁ ≫ g₁ = f₁ ≫ i₂)
+    (f₂ : Z₂ ⟶ Z₃) (g₂ : X₂ ⟶ X₃) (comm₂ : i₂ ≫ g₂ = f₂ ≫ i₃)
+    (c : i₁.toLRSHom.toShHom ≫ (g₁ ≫ g₂).toLRSHom.toShHom =
+      (f₁ ≫ f₂).toLRSHom.toShHom ≫ i₃.toLRSHom.toShHom)
+    (c₁ : i₁.toLRSHom.toShHom ≫ g₁.toLRSHom.toShHom = f₁.toLRSHom.toShHom ≫ i₂.toLRSHom.toShHom)
+    (c₂ : i₂.toLRSHom.toShHom ≫ g₂.toLRSHom.toShHom = f₂.toLRSHom.toShHom ≫ i₃.toLRSHom.toShHom) :
+    immersionConormalSheafMap i₁ i₃ (f₁ ≫ f₂) (g₁ ≫ g₂) c =
+      (modulePullbackComp f₁.toLRSHom.toShHom f₂.toLRSHom.toShHom).hom.app
+          (Stacks.ClosedImmersion.conormalSheaf i₃.liftCoborder.toLRSHom.toShHom) ≫
+        (modulePullback f₁.toLRSHom.toShHom).map (immersionConormalSheafMap i₂ i₃ f₂ g₂ c₂) ≫
+          immersionConormalSheafMap i₁ i₂ f₁ g₁ c₁ := by
+  -- the statement of `Stacks.Immersion.immersionConormalSheafMap_comp`, spelled with its proofs
+  obtain rfl : c₁ = toShHom_square comm₁ := rfl
+  obtain rfl : c₂ = toShHom_square comm₂ := rfl
+  exact immersionConormalSheafMap_comp i₁ i₂ i₃ f₁ g₁ comm₁ f₂ g₂ comm₂
 
 /-- **The excess conormal sheaf of a factorization, read on the target of the base change.**
 Let `j ≫ f = π ≫ i` be a cartesian square with `i : Z ⟶ X` a closed immersion, `j : E ⟶ X'` an
@@ -192,50 +242,90 @@ noncomputable def baseChangeExcessConormalIsoKernel {E X' Z X : Scheme.{u}} {j :
     (hπ : IsLocalCompleteIntersectionMorphism π) (Fb : SmoothFactorization f) :
     Fb.baseChangeExcessConormal hsq ≅
       kernel (immersionConormalSheafMap j i π f (toShHom_square hsq.w)) := by
-  haveI := Fb.isImmersion
-  haveI := Fb.isSmooth
-  haveI : IsImmersion (Fb.baseChangeImm hsq.w) := Fb.isImmersion_baseChangeImm hsq
-  have hi'p : Fb.baseChangeImm hsq.w ≫ pullback.fst Fb.proj i = j ≫ Fb.imm :=
-    Fb.baseChangeImm_fst hsq.w
-  have hi'h : Fb.baseChangeImm hsq.w ≫ pullback.snd Fb.proj i = π := Fb.baseChangeImm_snd hsq.w
-  have hi' : IsH1RegularImmersion (Fb.baseChangeImm hsq.w) :=
+  -- Every proof inside a map below is a named hypothesis, and the base change `E ⟶ P ×_X Z` of
+  -- `j ≫ Fb.imm` is the `pullback.lift` through `hw`, with the pullback through `hP`. A
+  -- definition has the proofs nested in its value abstracted into auxiliary lemmas, whose
+  -- statements keep those proofs as written: a proof left inside a map would spell the map in
+  -- two ways, and the kernel would evaluate both spellings to compare them.
+  have hP : HasPullback Fb.proj i := inferInstance
+  have hw : (j ≫ Fb.imm) ≫ Fb.proj = π ≫ i := by rw [Category.assoc, Fb.imm_proj, hsq.w]
+  have hl : IsImmersion (pullback.lift (j ≫ Fb.imm) π hw) := Fb.isImmersion_baseChangeImm hsq
+  have hk : IsImmersion (j ≫ Fb.imm) := inferInstance
+  have hpr : IsImmersion (pullback.fst Fb.proj i) := inferInstance
+  have hi'p : pullback.lift (j ≫ Fb.imm) π hw ≫ pullback.fst Fb.proj i = j ≫ Fb.imm :=
+    pullback.lift_fst _ _ _
+  have hi'h : pullback.lift (j ≫ Fb.imm) π hw ≫ pullback.snd Fb.proj i = π :=
+    pullback.lift_snd _ _ _
+  have hi' : IsH1RegularImmersion (pullback.lift (j ≫ Fb.imm) π hw) :=
     isH1RegularImmersion_of_isKoszulRegularImmersion _
       (Fb.isKoszulRegularImmersion_baseChange hsq hπ)
-  have w₁ := conormalSequence_comp_zero_of_eq j Fb.imm (j ≫ Fb.imm) rfl
-  have w₂ := conormalSequence_comp_zero_of_eq (Fb.baseChangeImm hsq.w) (pullback.fst Fb.proj i)
-    (j ≫ Fb.imm) hi'p
-  have ses₁ := shortExact_conormalSequence_of_eq j Fb.imm (j ≫ Fb.imm) rfl hj w₁
-  have ses₂ := shortExact_conormalSequence_of_eq _ _ (j ≫ Fb.imm) hi'p hi' w₂
-  haveI : Mono (immersionConormalSheafMap (j ≫ Fb.imm) Fb.imm j (𝟙 _)
-      (toShHom_square (by rw [Category.comp_id]))) := ses₁.mono_f
-  haveI : Mono (immersionConormalSheafMap (j ≫ Fb.imm) (pullback.fst Fb.proj i)
-      (Fb.baseChangeImm hsq.w) (𝟙 _) (toShHom_square (by rw [Category.comp_id, hi'p]))) :=
-    ses₂.mono_f
-  have e₁ := immersionConormalSheafMap_comp_id_id (Fb.baseChangeImm hsq.w) (j ≫ Fb.imm) Fb.imm
-    (pullback.fst Fb.proj i) (by rw [Category.id_comp, hi'p]) j (by rw [Category.comp_id])
-    (Fb.isPullback_baseChange hsq).flip.w
+  have sa : (j ≫ Fb.imm).toLRSHom.toShHom ≫ (Scheme.Hom.toLRSHom (𝟙 Fb.ambient)).toShHom =
+      j.toLRSHom.toShHom ≫ Fb.imm.toLRSHom.toShHom :=
+    toShHom_square (Category.comp_id _)
+  have sa' : j.toLRSHom.toShHom ≫ Fb.imm.toLRSHom.toShHom =
+      (Scheme.Hom.toLRSHom (𝟙 E)).toShHom ≫ (j ≫ Fb.imm).toLRSHom.toShHom :=
+    toShHom_square (Category.id_comp _).symm
+  have sb : (j ≫ Fb.imm).toLRSHom.toShHom ≫ (Scheme.Hom.toLRSHom (𝟙 Fb.ambient)).toShHom =
+      (pullback.lift (j ≫ Fb.imm) π hw).toLRSHom.toShHom ≫
+        (pullback.fst Fb.proj i).toLRSHom.toShHom :=
+    toShHom_square (by rw [Category.comp_id, hi'p])
+  have sb' : (pullback.lift (j ≫ Fb.imm) π hw).toLRSHom.toShHom ≫
+        (pullback.fst Fb.proj i).toLRSHom.toShHom =
+      (Scheme.Hom.toLRSHom (𝟙 E)).toShHom ≫ (j ≫ Fb.imm).toLRSHom.toShHom :=
+    toShHom_square (by rw [Category.id_comp, hi'p])
+  have sab : (pullback.lift (j ≫ Fb.imm) π hw).toLRSHom.toShHom ≫
+        (pullback.fst Fb.proj i).toLRSHom.toShHom =
+      j.toLRSHom.toShHom ≫ Fb.imm.toLRSHom.toShHom :=
+    toShHom_square hi'p
+  have sba : j.toLRSHom.toShHom ≫ Fb.imm.toLRSHom.toShHom =
+      (pullback.lift (j ≫ Fb.imm) π hw).toLRSHom.toShHom ≫
+        (pullback.fst Fb.proj i).toLRSHom.toShHom :=
+    toShHom_square hi'p.symm
+  have sp : (pullback.fst Fb.proj i).toLRSHom.toShHom ≫ Fb.proj.toLRSHom.toShHom =
+      (pullback.snd Fb.proj i).toLRSHom.toShHom ≫ i.toLRSHom.toShHom :=
+    toShHom_square pullback.condition
+  have st : j.toLRSHom.toShHom ≫ (Fb.imm ≫ Fb.proj).toLRSHom.toShHom =
+      (pullback.lift (j ≫ Fb.imm) π hw ≫ pullback.snd Fb.proj i).toLRSHom.toShHom ≫
+        i.toLRSHom.toShHom :=
+    toShHom_square (square_comp hi'p.symm pullback.condition)
+  have sπ : j.toLRSHom.toShHom ≫ f.toLRSHom.toShHom = π.toLRSHom.toShHom ≫ i.toLRSHom.toShHom :=
+    toShHom_square hsq.w
+  have hπM : (modulePullback π.toLRSHom.toShHom).obj
+        (Stacks.ClosedImmersion.conormalSheaf i.liftCoborder.toLRSHom.toShHom) =
+      (modulePullback (pullback.lift (j ≫ Fb.imm) π hw ≫
+          pullback.snd Fb.proj i).toLRSHom.toShHom).obj
+        (Stacks.ClosedImmersion.conormalSheaf i.liftCoborder.toLRSHom.toShHom) := by
+    rw [hi'h]
+  have w₁ := conormalSequence_comp_zero_of_eq j Fb.imm (j ≫ Fb.imm) rfl sa sa'
+  have w₂ := conormalSequence_comp_zero_of_eq (pullback.lift (j ≫ Fb.imm) π hw)
+    (pullback.fst Fb.proj i) (j ≫ Fb.imm) hi'p sb sb'
+  have ses₁ := shortExact_conormalSequence_of_eq j Fb.imm (j ≫ Fb.imm) rfl sa sa' hj w₁
+  have ses₂ := shortExact_conormalSequence_of_eq (pullback.lift (j ≫ Fb.imm) π hw)
+    (pullback.fst Fb.proj i) (j ≫ Fb.imm) hi'p sb sb' hi' w₂
+  have e₁ := immersionConormalSheafMap_comp_id_id (pullback.lift (j ≫ Fb.imm) π hw)
+    (j ≫ Fb.imm) Fb.imm (pullback.fst Fb.proj i) (by rw [Category.id_comp, hi'p]) j
+    (Category.comp_id _) sb' sa sab
   have e₂ := immersionConormalSheafMap_comp_id_id j (j ≫ Fb.imm) (pullback.fst Fb.proj i) Fb.imm
-    (by rw [Category.id_comp]) (Fb.baseChangeImm hsq.w) (by rw [Category.comp_id, hi'p])
-    hi'p.symm
-  have e₃ := immersionConormalSheafMap_comp j (pullback.fst Fb.proj i) i
-    (Fb.baseChangeImm hsq.w) Fb.imm hi'p.symm (pullback.snd Fb.proj i) Fb.proj pullback.condition
-  have e₄ := immersionConormalSheafMap_eq_eqToHom_comp j i hi'h.symm Fb.imm_proj.symm
-    (toShHom_square hsq.w) (toShHom_square (square_comp hi'p.symm pullback.condition))
-  haveI := isIso_immersionConormalSheafMap_of_flat (pullback.fst Fb.proj i) i
-    (pullback.snd Fb.proj i) Fb.proj (IsPullback.of_hasPullback Fb.proj i)
-  refine kernelIsoOfEq e₁.symm ≪≫ @kernelCompIsoKernelComp _ _ _ _ _ _ _ _ _ _ _ _ w₁ w₂
+    (Category.id_comp _).symm (pullback.lift (j ≫ Fb.imm) π hw) (by rw [Category.comp_id, hi'p])
+    sa' sb sba
+  have e₃ := immersionConormalSheafMap_comp_of_squares j (pullback.fst Fb.proj i) i
+    (pullback.lift (j ≫ Fb.imm) π hw) Fb.imm hi'p.symm (pullback.snd Fb.proj i) Fb.proj
+    pullback.condition st sba sp
+  have e₄ := immersionConormalSheafMap_eq_eqToHom_comp j i hi'h.symm Fb.imm_proj.symm sπ st hπM
+  have hfl : IsIso (immersionConormalSheafMap (pullback.fst Fb.proj i) i (pullback.snd Fb.proj i)
+      Fb.proj sp) :=
+    isIso_immersionConormalSheafMap_of_flat (pullback.fst Fb.proj i) i
+      (pullback.snd Fb.proj i) Fb.proj (IsPullback.of_hasPullback Fb.proj i)
+  -- The last isomorphisms take their maps from `e₄` and `e₃` by unification, read from the
+  -- target, where each map is known before its `IsIso` instance is needed. The instance for the
+  -- component of `modulePullbackComp` is given: `e₃` spells its target as
+  -- `(modulePullback _).obj ((modulePullback _).obj _)`, which instance search does not match
+  -- with the `Functor.comp` spelling of `NatIso.hom_app_isIso`.
+  exact (kernelIsoOfEq e₁.symm ≪≫ @kernelCompIsoKernelComp _ _ _ _ _ _ _ _ _ _ _ _ w₁ w₂
       ses₁.exact ses₂.exact ses₁.mono_f ses₂.mono_f ≪≫ kernelIsoOfEq e₂ ≪≫
-    (kernelIsIsoComp ((modulePullbackComp (Fb.baseChangeImm hsq.w).toLRSHom.toShHom
-        (pullback.snd Fb.proj i).toLRSHom.toShHom).hom.app _ ≫
-      (modulePullback (Fb.baseChangeImm hsq.w).toLRSHom.toShHom).map
-        (immersionConormalSheafMap (pullback.fst Fb.proj i) i (pullback.snd Fb.proj i) Fb.proj
-          (toShHom_square pullback.condition))) _).symm ≪≫
-    (kernelIsIsoComp (eqToHom (congrArg (fun t : E ⟶ Z => (modulePullback t.toLRSHom.toShHom).obj
-      (Stacks.ClosedImmersion.conormalSheaf i.liftCoborder.toLRSHom.toShHom)) hi'h.symm)) _).symm ≪≫
-    kernelIsoOfEq ?_
-  rw [e₄, e₃]
-  simp only [Category.assoc]
-  congr 1
+    (kernelIsoOfEq e₄ ≪≫ kernelIsIsoComp _ _ ≪≫ kernelIsoOfEq e₃ ≪≫
+      @kernelIsIsoComp _ _ _ _ _ _ _ _ (NatIso.hom_app_isIso _ _) _ ≪≫
+        kernelIsIsoComp _ _).symm :)
 
 end ConormalMaps
 

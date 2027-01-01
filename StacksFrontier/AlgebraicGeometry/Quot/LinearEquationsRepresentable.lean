@@ -104,16 +104,16 @@ the kernel of `c`. -/
 def fibre {P Q : C ⥤ Type v} (c : P ⟶ Q) (σ : (Functor.const C).obj PUnit.{v + 1} ⟶ Q) :
     C ⥤ Type v where
   obj X := {x : P.obj X // c.app X x = σ.app X PUnit.unit}
-  map {X Y} f := ↾fun x => ⟨P.map f x.1, by
-    rw [NatTrans.naturality_apply, x.2, ← NatTrans.naturality_apply]
+  map {X Y} f := ↾fun x => ⟨P.map f x.val, by
+    rw [NatTrans.naturality_apply, x.property, ← NatTrans.naturality_apply]
     rfl⟩
-  map_id X := congrArg TypeCat.ofHom (funext fun x => Subtype.ext (P.map_id_apply X x.1))
-  map_comp f g := congrArg TypeCat.ofHom (funext fun x => Subtype.ext (P.map_comp_apply f g x.1))
+  map_id X := congrArg TypeCat.ofHom (funext fun x => Subtype.ext (P.map_id_apply X x.val))
+  map_comp f g := congrArg TypeCat.ofHom (funext fun x => Subtype.ext (P.map_comp_apply f g x.val))
 
 /-- The inclusion of the fibre of `c` over `σ` into the source of `c`. -/
 def fibreι {P Q : C ⥤ Type v} (c : P ⟶ Q) (σ : (Functor.const C).obj PUnit.{v + 1} ⟶ Q) :
     fibre c σ ⟶ P where
-  app _ := ↾fun x => x.1
+  app _ := ↾fun x => x.val
 
 /-- The morphism from the fibre of `c` over `σ` to the terminal functor. -/
 def fibreToPUnit {P Q : C ⥤ Type v} (c : P ⟶ Q) (σ : (Functor.const C).obj PUnit.{v + 1} ⟶ Q) :
@@ -125,7 +125,7 @@ theorem isPullback_fibre {P Q : C ⥤ Type v} (c : P ⟶ Q)
     (σ : (Functor.const C).obj PUnit.{v + 1} ⟶ Q) :
     IsPullback (fibreι c σ) (fibreToPUnit c σ) c σ :=
   IsPullback.of_forall_isPullback_app fun _ => (Types.isPullback_iff _ _ _ _).2
-    ⟨congrArg TypeCat.ofHom (funext fun x => x.2),
+    ⟨congrArg TypeCat.ofHom (funext fun x => x.property),
       fun _ _ h => Subtype.ext h.1,
       fun x _ hx => ⟨⟨x, hx⟩, rfl, rfl⟩⟩
 
@@ -158,7 +158,7 @@ abbrev testHom (T : SchemesOver Y) : yoneda.obj T.left ⟶ Y.obj := T.hom.hom
 `T ⟶ a` of the site. -/
 def yonedaProdPointsEquiv (T : SchemesOver Y) :
     spacePointsOverObj (yonedaProdProjection (Y := Y) a) T ≃ (T.left ⟶ a) where
-  toFun x := (prod.fst : yoneda.obj a ⨯ Y.obj ⟶ _).app (Opposite.op T.left) x.1
+  toFun x := (prod.fst : yoneda.obj a ⨯ Y.obj ⟶ _).app (Opposite.op T.left) x.val
   invFun φ := ⟨yonedaEquiv (prod.lift (yoneda.map φ) (testHom T)), by
     change (prod.snd : yoneda.obj a ⨯ Y.obj ⟶ _).app _ (yonedaEquiv _) = yonedaEquiv (testHom T)
     rw [← yonedaEquiv_comp, prod.lift_snd]⟩
@@ -169,7 +169,7 @@ def yonedaProdPointsEquiv (T : SchemesOver Y) :
     · rw [prod.lift_fst, yonedaEquiv_symm_naturality_right]
       exact (yonedaEquiv.eq_symm_apply.2 (yonedaEquiv_yoneda_map _)).symm
     · rw [prod.lift_snd, yonedaEquiv_symm_naturality_right]
-      exact ((congrArg yonedaEquiv.symm x.2).trans (yonedaEquiv_symm_testPoint T)).symm
+      exact ((congrArg yonedaEquiv.symm x.property).trans (yonedaEquiv_symm_testPoint T)).symm
   right_inv φ := by
     change (prod.fst : yoneda.obj a ⨯ Y.obj ⟶ _).app _ (yonedaEquiv _) = φ
     rw [← yonedaEquiv_comp, prod.lift_fst]
@@ -183,7 +183,7 @@ def yonedaProdPointsIso :
   NatIso.ofComponents (fun T => (yonedaProdPointsEquiv a T.unop).toIso) (by
     intro T T' g
     ext x
-    exact NatTrans.naturality_apply (prod.fst : yoneda.obj a ⨯ Y.obj ⟶ _) g.unop.left.op x.1)
+    exact NatTrans.naturality_apply (prod.fst : yoneda.obj a ⨯ Y.obj ⟶ _) g.unop.left.op x.val)
 
 /-- The projection `h_a × Y ⟶ Y` is affine when the structure morphism of `a` is. -/
 theorem isAffineHom_yonedaProdProjection

@@ -75,10 +75,10 @@ public noncomputable def unitSubmodule (I : X.IdealSheafData) :
 is killed by the map to the structure sheaf of the subscheme cut out by `I` exactly when it lies
 in that ideal. -/
 public lemma unitSubmodule_obj_affine (I : X.IdealSheafData) (U : X.affineOpens) :
-    I.unitSubmodule.toSubmodule.obj (op U.1) = I.ideal U := by
+    I.unitSubmodule.toSubmodule.obj (op U.val) = I.ideal U := by
   ext x
-  have h : ((I.subschemeι.app U.1).hom (show Γ(X, U.1) from x) = 0) ↔
-      (show Γ(X, U.1) from x) ∈ I.ideal U := by
+  have h : ((I.subschemeι.app U.val).hom (show Γ(X, U.val) from x) = 0) ↔
+      (show Γ(X, U.val) from x) ∈ I.ideal U := by
     rw [← RingHom.mem_ker, I.ker_subschemeι_app]
   exact h
 

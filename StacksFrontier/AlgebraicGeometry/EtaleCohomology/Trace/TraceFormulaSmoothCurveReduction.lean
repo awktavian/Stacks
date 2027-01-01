@@ -167,7 +167,7 @@ theorem topologicalKrullDim_le_zero_of_finite_of_isClosed {X : Type*} [Topologic
     topologicalKrullDim S ≤ 0 := by
   have : Finite S := hS.to_subtype
   have : T1Space S := ⟨fun x => by
-    convert (hc x.1 x.2).preimage (continuous_subtype_val (p := (· ∈ S))) using 1
+    convert (hc x.val x.property).preimage (continuous_subtypeVal (p := (· ∈ S))) using 1
     ext y
     simp [Subtype.ext_iff]⟩
   exact topologicalKrullDim_zero_of_discreteTopology S
@@ -216,6 +216,8 @@ theorem canonicalTraceFormula_of_isOpenImmersion_of_dimLEZero (X : B.Scheme)
     CanonicalTraceFormula Λ kbar p q hcard f j K := by
   obtain ⟨Z, i, _, _, hrange⟩ := exists_isClosedImmersion_range_eq B X
     ⟨(Set.range jU.base)ᶜ, jU.isOpenEmbedding.isOpen_range.isClosed_compl⟩
+  have : LocallyOfFiniteType i := instLocallyOfFiniteTypeOfIsClosedImmersion i
+  have : LocallyOfFiniteType (i ≫ f) := locallyOfFiniteType_comp i f
   have hij : Set.range jU.base = (Set.range i.base)ᶜ := by
     rw [show Set.range i.base = (Set.range jU.base)ᶜ from hrange, compl_compl]
   have hZdim : topologicalKrullDim Z.obj ≤ ((0 : ℕ) : WithBot ℕ∞) :=
@@ -335,17 +337,18 @@ private theorem isLocallyNoetherian_and_isNoetherian_of_finiteType {k : Type u} 
 /-- Without rational points on `Y`, there are none on a scheme over `Y`. -/
 theorem isEmpty_rationalPoints_comp {k : Type u} [Field k] {U Y : Scheme.{u}} (i : U ⟶ Y)
     (g : Y ⟶ Spec (.of k)) [IsEmpty (rationalPoints g)] : IsEmpty (rationalPoints (i ≫ g)) :=
-  ⟨fun y => isEmptyElim (α := rationalPoints g) ⟨y.1 ≫ i, (Category.assoc _ _ _).trans y.2⟩⟩
+  ⟨fun y => isEmptyElim (α := rationalPoints g)
+    ⟨y.val ≫ i, (Category.assoc _ _ _).trans y.property⟩⟩
 
 /-- On a separated scheme over a field, the image of a rational point is closed. -/
 theorem isClosed_range_of_rationalPoints {k : Type u} [Field k] {Y : Scheme.{u}}
     {g : Y ⟶ Spec (.of k)} [IsSeparated g] (x : rationalPoints g) :
-    IsClosed (Set.range x.1.base) := by
-  have : IsClosedImmersion (x.1 ≫ g) := by
-    rw [x.2]
+    IsClosed (Set.range x.val.base) := by
+  have : IsClosedImmersion (x.val ≫ g) := by
+    rw [x.property]
     infer_instance
-  have : IsClosedImmersion x.1 := IsClosedImmersion.of_comp x.1 g
-  exact x.1.isClosedEmbedding.isClosed_range
+  have : IsClosedImmersion x.val := IsClosedImmersion.of_comp x.val g
+  exact x.val.isClosedEmbedding.isClosed_range
 
 end RationalPoints
 
@@ -563,7 +566,7 @@ theorem canonicalTraceFormula_of_smooth
   have : Subsingleton (Spec (.of k)) := inferInstanceAs (Subsingleton (PrimeSpectrum k))
   have : Nonempty (Spec (.of k)) := inferInstanceAs (Nonempty (PrimeSpectrum k))
   have : IsLocallyNoetherian Y.obj := LocallyOfFiniteType.isLocallyNoetherian g
-  let R : Set Y.obj := ⋃ x : rationalPoints g, Set.range x.1.base
+  let R : Set Y.obj := ⋃ x : rationalPoints g, Set.range x.val.base
   have hRc : ∀ y ∈ R, IsClosed ({y} : Set Y.obj) := by
     intro y hy
     obtain ⟨x, z, rfl⟩ := Set.mem_iUnion.1 hy
@@ -587,9 +590,9 @@ theorem canonicalTraceFormula_of_smooth
       (Set.finite_iUnion fun x => Set.finite_range _) hRc
   have : IsEmpty (rationalPoints (V.ι ≫ g)) := ⟨fun y => by
     obtain ⟨z⟩ := ‹Nonempty (Spec (.of k))›
-    have h1 : V.ι.base (y.1.base z) ∈ R := Set.mem_iUnion.2
-      ⟨⟨y.1 ≫ V.ι, (Category.assoc _ _ _).trans y.2⟩, z, Scheme.Hom.comp_apply y.1 V.ι z⟩
-    exact (Scheme.Opens.range_ι V).subset (Set.mem_range_self (y.1.base z)) h1⟩
+    have h1 : V.ι.base (y.val.base z) ∈ R := Set.mem_iUnion.2
+      ⟨⟨y.val ≫ V.ι, (Category.assoc _ _ _).trans y.property⟩, z, Scheme.Hom.comp_apply y.val V.ι z⟩
+    exact (Scheme.Opens.range_ι V).subset (Set.mem_range_self (y.val.base z)) h1⟩
   exact canonicalTraceFormula_of_smooth_of_isEmpty hcore ⟨V.toScheme, hVB⟩ (V.ι ≫ g)
     (V.ι.isOpenEmbedding.isInducing.topologicalKrullDim_le.trans hY) _ _
     (isCtf_restriction hVB V.ι hK)
@@ -633,6 +636,8 @@ theorem traceFormulaUpToDim_one_of_smoothCurve
     TraceFormulaUpToDim B Λ kbar p q hcard 1 := by
   intro X f _ _ _ hX j K hK
   obtain ⟨Z, i, _, _, hrange⟩ := exists_isClosedImmersion_range_eq B X ⊤
+  have : LocallyOfFiniteType i := instLocallyOfFiniteTypeOfIsClosedImmersion i
+  have : LocallyOfFiniteType (i ≫ f) := locallyOfFiniteType_comp i f
   replace hrange : Set.range i.base = Set.univ := hrange
   let jU : (∅ : Scheme.{u}) ⟶ X.obj := Scheme.emptyTo X.obj
   have hij : Set.range jU.base = (Set.range i.base)ᶜ := by

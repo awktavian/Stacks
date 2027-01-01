@@ -33,8 +33,6 @@ Hilbert polynomial `P` with respect to `L` is separated and of finite presentati
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation
@@ -52,11 +50,12 @@ theorem exists_model_isSeparated_isFinitePresentation_hilbertPolynomialQuot
     (D : QuotSituation B integerBase B.contains_integerBase)
     (hsep : IsSeparated B integerBase B.contains_integerBase D.f.hom)
     (hF : SheafOfModules.IsFinitePresentationOnSite D.F)
-    (L : Modules.{u, u} B integerBase B.contains_integerBase D.X.1 D.X.2)
+    (L : Modules.{u, u} B integerBase B.contains_integerBase D.X.obj D.X.property)
     [hL : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B integerBase B.contains_integerBase D.X.1)
+      (structurePresheaf B integerBase B.contains_integerBase D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B integerBase B.contains_integerBase D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B integerBase B.contains_integerBase D.X.obj
+            D.X.property).O)).property L]
     (hamp : IsRelativelyAmple B integerBase B.contains_integerBase D.f L)
     {P : ℤ → ℤ} {p : Polynomial ℚ} (hP : ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)) :
     ∃ M : D.SubfunctorModel (D.hilbertPolynomialQuot L P),

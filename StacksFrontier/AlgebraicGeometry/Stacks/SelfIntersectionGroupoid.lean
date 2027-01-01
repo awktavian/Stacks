@@ -217,7 +217,7 @@ noncomputable def composableMk
   hx := hγ
   hy := hϱ
   iso := Functor.Fiber.fiberInclusion.mapIso i
-  vertical := i.hom.2
+  vertical := i.hom.property
 
 /-- Two sections of `R` over `W` whose images under the source and the target morphisms agree
 are named by the two components of a composable pair of arrows of the relation over `W`. -/
@@ -256,8 +256,8 @@ theorem sectionOfObj_composition_congr
     (x.hy.trans hb) (x'.hy.trans hb') h2
   let i : x.x ≅ x'.x := Functor.Fiber.fiberInclusion.mapIso ia
   let j : x.y ≅ x'.y := Functor.Fiber.fiberInclusion.mapIso ib
-  have hi : (relation B S hS 𝒰 𝒳 f).val.p.IsHomLift (𝟙 W) i.hom := ia.hom.2
-  have hj : (relation B S hS 𝒰 𝒳 f).val.p.IsHomLift (𝟙 W) j.hom := ib.hom.2
+  have hi : (relation B S hS 𝒰 𝒳 f).val.p.IsHomLift (𝟙 W) i.hom := ia.hom.property
+  have hj : (relation B S hS 𝒰 𝒳 f).val.p.IsHomLift (𝟙 W) j.hom := ib.hom.property
   have hv : ∀ (y : composable B S hS 𝒰 𝒳 f), y.base = W →
       𝒰.val.p.IsHomLift (𝟙 W) y.iso.hom := fun y hy => by
     have := y.vertical; rwa [hy] at this
@@ -286,11 +286,11 @@ theorem exists_compositionValue
     (q : (Deformation.composableArrows U.obj R.obj
       (relationSourceMap eU eR) (relationTargetMap eU eR)).obj (op W)) :
     ∃ z : R.obj.obj (op W), ∀ (x : composable B S hS 𝒰 𝒳 f) (hb : x.base = W),
-      PresheafOfCategories.sectionOfObj eR x.x (x.hx.trans hb) = q.1.1 →
-      PresheafOfCategories.sectionOfObj eR x.y (x.hy.trans hb) = q.1.2 →
+      PresheafOfCategories.sectionOfObj eR x.x (x.hx.trans hb) = q.val.1 →
+      PresheafOfCategories.sectionOfObj eR x.y (x.hy.trans hb) = q.val.2 →
       PresheafOfCategories.sectionOfObj eR
         ((composition B S hS 𝒰 𝒳 f).toFunctor.obj x) (composition_obj_over hb) = z := by
-  obtain ⟨x₀, hb₀, h₁, h₂⟩ := exists_composable eU eR q.1.1 q.1.2 q.2
+  obtain ⟨x₀, hb₀, h₁, h₂⟩ := exists_composable eU eR q.val.1 q.val.2 q.property
   refine ⟨PresheafOfCategories.sectionOfObj eR _ (composition_obj_over hb₀), ?_⟩
   intro x hb e₁ e₂
   exact sectionOfObj_composition_congr eR hset hb hb₀ (e₁.trans h₁.symm) (e₂.trans h₂.symm)
@@ -310,8 +310,8 @@ theorem sectionOfObj_composition_eq_compositionValue
     (q : (Deformation.composableArrows U.obj R.obj
       (relationSourceMap eU eR) (relationTargetMap eU eR)).obj (op W))
     (x : composable B S hS 𝒰 𝒳 f) (hb : x.base = W)
-    (e₁ : PresheafOfCategories.sectionOfObj eR x.x (x.hx.trans hb) = q.1.1)
-    (e₂ : PresheafOfCategories.sectionOfObj eR x.y (x.hy.trans hb) = q.1.2) :
+    (e₁ : PresheafOfCategories.sectionOfObj eR x.x (x.hx.trans hb) = q.val.1)
+    (e₂ : PresheafOfCategories.sectionOfObj eR x.y (x.hy.trans hb) = q.val.2) :
     PresheafOfCategories.sectionOfObj eR
         ((composition B S hS 𝒰 𝒳 f).toFunctor.obj x) (composition_obj_over hb) =
       compositionValue eU eR hset q :=
@@ -328,7 +328,7 @@ noncomputable def compositionLaw (hset : 𝒰.val.p.IsFiberedInSetoids) :
     ext q
     change compositionValue eU eR hset (W := Y.unop) _ =
       R.obj.map g (compositionValue eU eR hset (W := X.unop) q)
-    obtain ⟨x, hb, h₁, h₂⟩ := exists_composable eU eR q.1.1 q.1.2 q.2
+    obtain ⟨x, hb, h₁, h₂⟩ := exists_composable eU eR q.val.1 q.val.2 q.property
     obtain ⟨x', φ, hφ⟩ :=
       (isFiberedInGroupoids_composableProjection (𝒰 := 𝒰) (𝒳 := 𝒳) (f := f)).exists_lift
         g.unop x hb
@@ -339,12 +339,12 @@ noncomputable def compositionLaw (hset : 𝒰.val.p.IsFiberedInSetoids) :
     have hφb : (relation B S hS 𝒰 𝒳 f).val.p.IsHomLift g.unop φ.b :=
       TwoFibreProductOver.isHomLift_b φ g.unop hφ
     have e₁ : PresheafOfCategories.sectionOfObj eR x'.x (x'.hx.trans hb') =
-        R.obj.map g q.1.1 := by
+        R.obj.map g q.val.1 := by
       rw [← h₁]
       exact PresheafOfCategories.sectionOfObj_map eR (x.hx.trans hb) (x'.hx.trans hb')
         g.unop φ.a hφa
     have e₂ : PresheafOfCategories.sectionOfObj eR x'.y (x'.hy.trans hb') =
-        R.obj.map g q.1.2 := by
+        R.obj.map g q.val.2 := by
       rw [← h₂]
       exact PresheafOfCategories.sectionOfObj_map eR (x.hy.trans hb) (x'.hy.trans hb')
         g.unop φ.b hφb
@@ -530,7 +530,7 @@ noncomputable def relationOfFiberHom {W : BigFppfOver B S hS} (a b : U.obj.obj (
   hx := representingObj_over eU b
   hy := representingObj_over eU a
   iso := fiberHomIso eU a b α
-  vertical := α.2
+  vertical := α.property
 
 /-- The section of the arrow space named by
 `AlgebraicGeometry.Stack.SelfIntersection.relationOfFiberHom`. -/
@@ -566,7 +566,7 @@ theorem arrowOfFiberHom_injective (hsetU : 𝒰.val.p.IsFiberedInSetoids)
   have i := PresheafOfCategories.fiberIsoOfSectionOfObj_eq eR
     (z := relationOfFiberHom eU a b α) (z' := relationOfFiberHom eU a b α') rfl rfl h
   have hlift : (relation B S hS 𝒰 𝒳 f).val.p.IsHomLift (𝟙 W)
-      (Functor.Fiber.fiberInclusion.map i.hom) := i.hom.2
+      (Functor.Fiber.fiberInclusion.map i.hom) := i.hom.property
   have ha : 𝒰.val.p.IsHomLift (𝟙 W)
       (Functor.Fiber.fiberInclusion.map i.hom).a :=
     TwoFibreProductOver.isHomLift_a _ (𝟙 W) hlift
@@ -609,10 +609,10 @@ theorem exists_fiberHom_of_arrow
     have := ρ.vertical; rwa [hρb] at this
   have h1 : 𝒳.val.p.IsHomLift (𝟙 W)
       (f.toFunctor.map (Functor.Fiber.fiberInclusion.map ix.inv)) :=
-    Functor.isHomLift_map_of_comp_eq' f.w (𝟙 W) _ ix.inv.2
+    Functor.isHomLift_map_of_comp_eq' f.w (𝟙 W) _ ix.inv.property
   have h2 : 𝒳.val.p.IsHomLift (𝟙 W)
       (f.toFunctor.map (Functor.Fiber.fiberInclusion.map iy.hom)) :=
-    Functor.isHomLift_map_of_comp_eq' f.w (𝟙 W) _ iy.hom.2
+    Functor.isHomLift_map_of_comp_eq' f.w (𝟙 W) _ iy.hom.property
   let αmor : f.toFunctor.obj (representingObj eU b) ⟶ f.toFunctor.obj (representingObj eU a) :=
     f.toFunctor.map (Functor.Fiber.fiberInclusion.map ix.inv) ≫ ρ.iso.hom ≫
       f.toFunctor.map (Functor.Fiber.fiberInclusion.map iy.hom)
@@ -642,9 +642,9 @@ theorem exists_fiberHom_of_arrow
   let e : relationOfFiberHom eU a b ⟨αmor, hαlift⟩ ≅ ρ :=
     TwoFibreProductOver.isoMkVertical (U := W)
       (Functor.Fiber.fiberInclusion.mapIso ix.symm)
-      (Functor.Fiber.fiberInclusion.mapIso iy.symm) ix.inv.2 iy.inv.2 hw
+      (Functor.Fiber.fiberInclusion.mapIso iy.symm) ix.inv.property iy.inv.property hw
   exact (PresheafOfCategories.sectionOfObj_eq_of_fiberIso eR rfl hρ (Functor.Fiber.isoMk e
-    (TwoFibreProductOver.structureFunctor_isHomLift e.hom (𝟙 W) ix.inv.2))).trans hρs
+    (TwoFibreProductOver.structureFunctor_isHomLift e.hom (𝟙 W) ix.inv.property))).trans hρs
 
 /-- The hom-set bijection of the pointwise groupoid: morphisms `f (j⁻¹ b) ⟶ f (j⁻¹ a)` of the
 fibre of `𝒳` over `W`, equivalently morphisms from the index of `a` to the index of `b` in the
@@ -661,7 +661,7 @@ noncomputable def arrowEquivOfSection (hsetU : 𝒰.val.p.IsFiberedInSetoids)
     relationSourceMap_arrowOfFiberHom eU eR a b g.unop,
     relationTargetMap_arrowOfFiberHom eU eR a b g.unop⟩
   invFun r :=
-    (Classical.choose (exists_fiberHom_of_arrow eU eR a b r.1 r.2.1 r.2.2)).op
+    (Classical.choose (exists_fiberHom_of_arrow eU eR a b r.val r.property.1 r.property.2)).op
   left_inv g := by
     refine Quiver.Hom.unop_inj ?_
     refine arrowOfFiberHom_injective eU eR hsetU a b _ _ ?_
@@ -671,7 +671,7 @@ noncomputable def arrowEquivOfSection (hsetU : 𝒰.val.p.IsFiberedInSetoids)
       (relationTargetMap_arrowOfFiberHom eU eR a b g.unop))
   right_inv r :=
     Subtype.ext (Classical.choose_spec
-      (exists_fiberHom_of_arrow eU eR a b r.1 r.2.1 r.2.2))
+      (exists_fiberHom_of_arrow eU eR a b r.val r.property.1 r.property.2))
 
 /-- The composable pair of arrows of the relation attached to two composable fibre morphisms: its
 comparison isomorphism is the identity of the chosen representative of the middle section. -/

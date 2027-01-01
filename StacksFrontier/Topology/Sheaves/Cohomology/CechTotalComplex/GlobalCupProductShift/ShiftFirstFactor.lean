@@ -43,7 +43,6 @@ variable {S : RingedSpace.{u, u}}
 
 section ShiftTwo
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 
 open Stacks.Cohomology.DerivedPullbackTensor (derivedToTensorNatTrans totalComplexPair)
 

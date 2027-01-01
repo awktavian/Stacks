@@ -59,7 +59,7 @@ generic point. -/
 private theorem exists_mem_genericPoints_fiber {X Y : Scheme.{u}} (f : X ⟶ Y) (y : Y)
     (ξ₀ : f.fiber y) : ∃ ξ : f.fiber y, ξ ∈ genericPoints (f.fiber y) :=
   ⟨_, (genericPoints.ofComponent
-    ⟨irreducibleComponent ξ₀, irreducibleComponent_mem_irreducibleComponents ξ₀⟩).2⟩
+    ⟨irreducibleComponent ξ₀, irreducibleComponent_mem_irreducibleComponents ξ₀⟩).property⟩
 
 /-- **A weakly associated point of a module has a weakly associated preimage under a flat
 surjective morphism.** Let `f : X ⟶ S` be flat and surjective and let `G` be an `𝒪_S`-module. If

@@ -99,7 +99,7 @@ public theorem hasTorAmplitudeCanonical_restrictScalars_comp_ringEquiv_iff
   have ei : (ModuleCat.restrictScalars ρ).mapDerivedCategory.obj N ≅
       (ModuleCat.restrictScalars e.toRingHom).mapDerivedCategory.obj
         ((ModuleCat.restrictScalars σ).mapDerivedCategory.obj N) :=
-    ((Functor.mapDerivedCategoryCompIso
+    ((Functor.mapDerivedCategoryCompIsoOfCompIso
       (ModuleCat.restrictScalarsComp'.{u} e.toRingHom σ ρ h).symm).app N).symm
   refine (hasTorAmplitudeCanonical_iff_of_iso ei a b).trans ?_
   exact Stacks.Thickenings.hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff' e _ a b
@@ -385,7 +385,7 @@ public theorem exists_hasTorAmplitudeOver_resLE_iff (E : DerivedCategory X.Modul
   exact ⟨fun h y hy => (relativeStalkHasTorAmplitude_restrictFunctor_iff f U.ι E a b
       ⟨y, hy⟩).1 (h ⟨y, hy⟩),
     fun h y => (relativeStalkHasTorAmplitude_restrictFunctor_iff f U.ι E a b y).2
-      (h y.1 y.2)⟩
+      (h y.val y.property)⟩
 
 /-- **The two sheaf-side readings of finite Tor dimension over the base agree on every chart.**
 This is `AlgebraicGeometry.Scheme.Hom.ChartTorSpellingsAgree`: on an open `U ⊆ f⁻¹(V)`, finite Tor

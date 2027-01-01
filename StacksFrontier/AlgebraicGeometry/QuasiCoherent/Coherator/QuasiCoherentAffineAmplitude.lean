@@ -135,8 +135,8 @@ theorem affineAmplitudeIn_zero_zero_single (M : X.Modules) [M.IsQuasicoherent] :
     AffineAmplitudeIn X 0 0 ((DerivedCategory.singleFunctor X.Modules 0).obj M) := by
   intro U i hi
   rcases hi with h | h
-  · exact isZero_homology_derivedSectionsLocallySmall_single_of_neg X U.1 M i h
-  · have := isLE_zero_derivedSectionsLocallySmall_single X U.1 U.2 M
+  · exact isZero_homology_derivedSectionsLocallySmall_single_of_neg X U.val M i h
+  · have := isLE_zero_derivedSectionsLocallySmall_single X U.val U.property M
     exact DerivedCategory.isZero_of_isLE _ 0 i h
 
 end Stacks.Duality.Coherator

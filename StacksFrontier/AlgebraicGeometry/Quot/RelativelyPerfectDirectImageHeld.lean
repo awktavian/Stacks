@@ -39,11 +39,17 @@ of base `S ⟶ Spec ℤ` of Stacks 04SG:
 * [Stacks Project, Tag 04SG](https://stacks.math.columbia.edu/tag/04SG)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -93,7 +99,6 @@ theorem perfectnessReducesToNoetherianDescent_of_held_properInSite :
     (@fun _ _ _ _ _ _ D hconv hf hf₀ =>
       D.exists_isProper_mapAt_of_siteContainsBaseChangeLimits hconv hf hf₀)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **Stacks 0DKX**, assuming Stacks 0A1K, 08IS and 0DKW at every base scheme and Stacks 08K1:
@@ -114,7 +119,8 @@ theorem isPerfect_and_isIso_baseChange_of_isPerfectRelativeTo_of_held
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
+    (smallEtaleRingedSite B S hS Y.obj
+        Y.property).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
         (hpb : IsPullback g' f' f g),
         IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' hpb.w E) :=
@@ -165,7 +171,8 @@ theorem isPerfect_and_isIso_baseChange_of_isPerfectRelativeTo_of_flatDerivedBase
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
+    (smallEtaleRingedSite B S hS Y.obj
+        Y.property).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
         (hpb : IsPullback g' f' f g),
         IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' hpb.w E) :=
@@ -198,7 +205,8 @@ theorem isPerfect_and_isIso_baseChange_of_isPerfectRelativeTo_of_flatDerivedBase
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
+    (smallEtaleRingedSite B S hS Y.obj
+        Y.property).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
         (hpb : IsPullback g' f' f g),
         IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' hpb.w E) :=
@@ -235,7 +243,8 @@ theorem isPerfect_and_isIso_baseChange_of_isPerfectRelativeTo_of_relativelyPerfe
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
+    (smallEtaleRingedSite B S hS Y.obj
+        Y.property).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
         (hpb : IsPullback g' f' f g),
         IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' hpb.w E) :=

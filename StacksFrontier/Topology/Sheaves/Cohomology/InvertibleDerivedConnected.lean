@@ -58,14 +58,14 @@ theorem exists_deg_eq_of_connected [ConnectedSpace X.carrier] {I : Type*}
   refine ⟨deg i₀, ?_⟩
   let S : Set X.carrier := ⋃ (i : I) (_ : deg i = deg i₀), (U i : Set X.carrier)
   let T : Set X.carrier := ⋃ (i : I) (_ : deg i ≠ deg i₀), (U i : Set X.carrier)
-  have hSo : IsOpen S := isOpen_biUnion fun i _ => (U i).isOpen
-  have hTo : IsOpen T := isOpen_biUnion fun i _ => (U i).isOpen
+  have hSo : IsOpen S := isOpen_iUnion fun i => isOpen_iUnion fun _ => (U i).isOpen
+  have hTo : IsOpen T := isOpen_iUnion fun i => isOpen_iUnion fun _ => (U i).isOpen
   have hST : S ∪ T = Set.univ := by
     refine Set.eq_univ_of_forall fun x => ?_
     obtain ⟨i, hi⟩ := hU x
     by_cases h : deg i = deg i₀
-    · exact Or.inl (Set.mem_biUnion (x := i) h hi)
-    · exact Or.inr (Set.mem_biUnion (x := i) h hi)
+    · exact Or.inl (Set.mem_iUnion₂_of_mem h hi)
+    · exact Or.inr (Set.mem_iUnion₂_of_mem h hi)
   have hdj : Disjoint S T := by
     refine Set.disjoint_left.mpr fun x hS hT => ?_
     obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp hS
@@ -80,7 +80,7 @@ theorem exists_deg_eq_of_connected [ConnectedSpace X.carrier] {I : Type*}
       · exact fun hT => Or.resolve_right ((Set.ext_iff.mp hST x).mpr trivial) hT
     rw [this]
     exact hTo.isClosed_compl
-  have hSu : S = Set.univ := hSc.eq_univ ⟨x₀, Set.mem_biUnion (x := i₀) rfl hi₀⟩
+  have hSu : S = Set.univ := hSc.eq_univ ⟨x₀, Set.mem_iUnion₂_of_mem (i := i₀) rfl hi₀⟩
   intro i x hx
   by_contra hne
   have hxS : x ∈ S := hSu ▸ Set.mem_univ x

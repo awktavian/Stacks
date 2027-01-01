@@ -322,7 +322,7 @@ theorem isUnit_quotientAway_of_mem (f : A) (I : Ideal A) (C : Type u) [CommRing 
     [Algebra (A ⧸ I) C] [IsLocalization.Away (Ideal.Quotient.mk I f) C]
     (s : nonvanishingSubmonoid (basicLocallyClosed f I)) :
     IsUnit (((algebraMap (A ⧸ I) C).comp (Ideal.Quotient.mk I)) (s : A)) :=
-  (mem_nonvanishingSubmonoid_iff_isUnit f I C (s : A)).mp s.2
+  (mem_nonvanishingSubmonoid_iff_isUnit f I C (s : A)).mp s.property
 
 /-- The canonical map from `A_Z^~` to the ring of functions `Γ(Z, 𝒪_Z) = (A/I)_f` of the
 stratum `Z = D(f) ∩ V(I)`, obtained from `A → A/I → (A/I)_f` by the universal property of the
@@ -343,7 +343,7 @@ theorem surjective_quotientAwayLift (f : A) (I : Ideal A) (B : Type u) [CommRing
   intro c
   obtain ⟨⟨x, y⟩, rfl⟩ :=
     IsLocalization.mk'_surjective (Submonoid.powers (Ideal.Quotient.mk I f)) c
-  obtain ⟨n, hn⟩ := y.2
+  obtain ⟨n, hn⟩ := y.property
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
   refine ⟨IsLocalization.mk' B a ⟨f ^ n, pow_mem_nonvanishingSubmonoid f I n⟩, ?_⟩
   rw [IsLocalization.eq_mk'_iff_mul_eq]
@@ -391,8 +391,9 @@ theorem isConstructible_basicStratum (E' E'' : Finset A) :
   have hD : ∀ g : A,
       Topology.IsConstructible ((PrimeSpectrum.basicOpen g : Set (PrimeSpectrum A))) := fun g ↦
     ((QuasiSeparatedSpace.isRetrocompact_iff_isCompact
-      (PrimeSpectrum.basicOpen g).2).mpr (PrimeSpectrum.isCompact_basicOpen g)).isConstructible
-        (PrimeSpectrum.basicOpen g).2
+      (PrimeSpectrum.basicOpen g).is_open').mpr
+          (PrimeSpectrum.isCompact_basicOpen g)).isConstructible
+        (PrimeSpectrum.basicOpen g).is_open'
   have heq : basicStratum E' E'' =
       (⋂ g ∈ E', (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum A))) ∩
         ⋂ g ∈ E'', ((PrimeSpectrum.basicOpen g : Set (PrimeSpectrum A)))ᶜ := by
@@ -526,9 +527,9 @@ stratum is determined by the pattern of any of its points on `E`. -/
 theorem finite_vanishingPatternStrata (E : Finset A) : (vanishingPatternStrata E).Finite := by
   classical
   refine Set.Finite.subset (Set.finite_range (fun σ : {g : A // g ∈ E} → Bool ↦
-    {q : PrimeSpectrum A | ∀ g : {g : A // g ∈ E}, (g.1 ∈ q.asIdeal ↔ σ g)})) ?_
+    {q : PrimeSpectrum A | ∀ g : {g : A // g ∈ E}, (g.val ∈ q.asIdeal ↔ σ g)})) ?_
   rintro T ⟨p, rfl⟩
-  refine ⟨fun g ↦ decide (g.1 ∈ p.asIdeal), Set.ext fun q ↦ ?_⟩
+  refine ⟨fun g ↦ decide (g.val ∈ p.asIdeal), Set.ext fun q ↦ ?_⟩
   simp only [decide_eq_true_eq, Subtype.forall]
   exact forall₂_congr fun g _ ↦ by tauto
 

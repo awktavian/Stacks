@@ -45,7 +45,7 @@ zero locus of its kernel) in terms of `AlgebraicGeometry.Space.definingIdealAt` 
 The statement is not derived from the order of vanishing:
 `AlgebraicGeometry.Space.PrimeDivisor.orderOfVanishingSection_globalSectionMeromorphic` computes
 `ord_{Z,ℒ}(σ)` as `(Ring.ord 𝒪_{U,u} a).toNat`, and `Ring.ord = 0 → IsUnit` is not available for
-a ring that is not assumed normal; only the converse `Stacks.Chow.ord_eq_zero_of_isUnit` is.
+a ring that is not assumed normal; only the converse `Ring.ord_of_isUnit` is.
 
 ## Main results
 
@@ -85,17 +85,17 @@ with `ξ ∉ |Y|`.  Then the extension along `Γ(U) ⟶ 𝒪_{U, u}` of the defi
 `U` is all of `𝒪_{U, u}`. -/
 theorem PrimeDivisor.map_germ_definingIdealAt_eq_top_of_notMem
     (Y : ClosedSubspaces B S hS X)
-    (h : Z.genericPoint B S hS X ∉ subspacePointSet B S hS X Y.1) :
-    Ideal.map ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.germ ⊤
+    (h : Z.genericPoint B S hS X ∉ subspacePointSet B S hS X Y.val) :
+    Ideal.map ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.germ ⊤
           (Z.genericChart B S hS hX hdec).point trivial).hom
         (definingIdealAt B S hS ⟨X, hX⟩ Y (op (Z.genericEtaleChart B S hS hX hdec))) = ⊤ := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      (Z.genericEtaleChart B S hS hX hdec).1.left) :=
+      (Z.genericEtaleChart B S hS hX hdec).obj.left) :=
     Z.isAffine_genericChart B S hS hX hdec
   by_contra hne
   have hzero : (Z.genericChart B S hS hX hdec).point ∈
       ((BigFppfOver.toScheme B S hS).obj
-        (Z.genericEtaleChart B S hS hX hdec).1.left).zeroLocus
+        (Z.genericEtaleChart B S hS hX hdec).obj.left).zeroLocus
           {k | k ∈ definingIdealAt B S hS ⟨X, hX⟩ Y
             (op (Z.genericEtaleChart B S hS hX hdec))} := by
     refine (Scheme.mem_zeroLocus_iff _ _ _).2 fun k hk hku => hne ?_
@@ -103,7 +103,7 @@ theorem PrimeDivisor.map_germ_definingIdealAt_eq_top_of_notMem
       ((Scheme.mem_basicOpen _ k (Z.genericChart B S hS hX hdec).point trivial).1 hku)
   have hz' : (Z.genericChart B S hS hX hdec).point ∈
       Set.range ((BigFppfOver.toScheme B S hS).map
-        (Y.2.2.rep.snd (Z.genericEtaleChart B S hS hX hdec).1.hom)) :=
+        (Y.property.2.rep.snd (Z.genericEtaleChart B S hS hX hdec).obj.hom)) :=
     (range_rep_snd_eq_zeroLocus_definingIdealAt B S hS ⟨X, hX⟩ Y
       (Z.genericEtaleChart B S hS hX hdec)) ▸ hzero
   refine h ?_
@@ -123,7 +123,7 @@ divisor whose generic point `ξ` does *not* lie on the zero scheme `Z(σ)` of St
 the coefficient of `σ` against the generator `s_ξ`, read as a germ in `𝒪_{U, u}`, is a unit. -/
 theorem PrimeDivisor.isUnit_globalSectionGerm_of_notMem_zeroScheme (σ : L.sections)
     (h : Z.genericPoint B S hS X ∉
-      subspacePointSet B S hS X (zeroScheme B S hS ⟨X, hX⟩ L σ).1) :
+      subspacePointSet B S hS X (zeroScheme B S hS ⟨X, hX⟩ L σ).val) :
     IsUnit (Z.globalSectionGerm B S hS hX hdec L hL σ) := by
   refine Ideal.span_singleton_eq_top.1 ?_
   rw [Z.span_globalSectionGerm_eq_map B S hS hX hdec L hL σ,

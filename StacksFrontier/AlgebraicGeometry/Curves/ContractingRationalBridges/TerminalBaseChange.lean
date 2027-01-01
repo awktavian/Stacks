@@ -60,7 +60,7 @@ positive otherwise, `L` being ample. -/
 theorem forall_not_isRationalTail_of_pullback_iso_of_isAmple
     (hdim : topologicalKrullDim X = 1) (hnodal : HasAtWorstNodalSingularities k X)
     {Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f] (L : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple Y L)
     (e : (Scheme.Modules.pullback f).obj L ≅
       Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k)))
@@ -76,7 +76,7 @@ theorem forall_not_isRationalTail_of_pullback_iso_of_isAmple
   let := Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback C.subschemeι
     (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) hωX
   let : AlgebraicGeometry.SheafOfModules.IsInvertible C.subscheme.presheaf
-      C.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback (C.subschemeι ≫ f)).obj L) :=
+      C.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback (C.subschemeι ≫ f)).obj L) :=
     Stacks.Modules.isInvertible_pullback _ _
   rw [invertibleCurveDegree_eq_of_iso k _ _
     ((Scheme.Modules.pullback C.subschemeι).mapIso e.symm ≪≫
@@ -123,7 +123,7 @@ theorem isInvertible_dualizingSheafOverField_of_isIso_globalSections {X : Scheme
     (hdim : topologicalKrullDim X = 1)
     (hnodal : letI : X.Over (Spec (.of k)) := ⟨f⟩
       HasAtWorstNodalSingularities k X) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f) := by
   let : X.Over (Spec (.of k)) := ⟨f⟩
   have : IsProper (X ↘ Spec (.of k)) := inferInstanceAs (IsProper f)
@@ -143,7 +143,7 @@ theorem isAmple_dualizingSheafOverField_of_isPullback {Y Y' : Scheme.{u}}
       (structureSheafRing Y'.toRingedSpace).property (Stacks.Duality.dualizingSheafOverField fY')]
     (hY : Scheme.Modules.IsAmple Y (Stacks.Duality.dualizingSheafOverField fY)) :
     Scheme.Modules.IsAmple Y' (Stacks.Duality.dualizingSheafOverField fY') := by
-  let : AlgebraicGeometry.SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.2
+  let : AlgebraicGeometry.SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.property
       ((Scheme.Modules.pullback pY).obj (Stacks.Duality.dualizingSheafOverField fY)) :=
     Stacks.Modules.isInvertible_pullback _ _
   have : IsAffineHom pY := MorphismProperty.of_isPullback h.flip inferInstance

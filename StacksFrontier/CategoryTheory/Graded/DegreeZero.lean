@@ -57,7 +57,7 @@ def identity (X : DegreeZero R C) : Hom R C X X :=
 
 /-- Composition of degree-zero homogeneous morphisms. -/
 def comp {X Y Z : DegreeZero R C} (f : Hom R C X Y) (g : Hom R C Y Z) : Hom R C X Z :=
-  ⟨f.1 ≫ g.1, by simpa using GradedCategory.comp_mem (R := R) g.2 f.2⟩
+  ⟨f.val ≫ g.val, by simpa using GradedCategory.comp_mem (R := R) g.property f.property⟩
 
 /-- Composition and identities of a graded category restrict to its degree-zero morphisms. -/
 @[stacks 09ML]

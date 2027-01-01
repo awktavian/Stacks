@@ -62,6 +62,13 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}}
 
+/-- Products of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_CoverDeformationThickening
+    {S : Scheme.{u}} {hS : B.Contains S} (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
 /-- **Formal unramifiedness along a monomorphism of the base.** Let `m : A ⟶ A'` be a monomorphism
 of the big fppf category, `F'` a presheaf on the big fppf site of `A'`, `P` an object of the big
 fppf site of `A` and `f : P ⟶ F'|_A` a morphism into the restriction of `F'`. If `f` is formally
@@ -100,7 +107,7 @@ theorem formallyUnramified_yonedaEquiv_symm_of_relocalizeRestrict {A A' : Scheme
       (yonedaEquiv f : ((OverShriek.relocalizeRestrict m).obj F').obj (op P))
     calc f.app (op T'A) w = F'.map ((Over.map m).map w).op u := (map_yonedaEquiv f w).symm
       _ = F'.map (e ≫ z).op u := by rw [hmapw w z h]
-      _ = F'.map e.op (F'.map z.op u) := by rw [op_comp, FunctorToTypes.map_comp_apply]
+      _ = F'.map e.op (F'.map z.op u) := by rw [op_comp, Functor.map_comp_apply]
       _ = F'.map e.op (xx.app (op T') z) := by rw [hxx]; rfl
   have h₁ : f.app (op T'A) w₁ = F'.map e.op y := by rw [happ w₁ z₁ rfl, hz₁.2]
   have h₂ : f.app (op T'A) w₂ = F'.map e.op y := by rw [happ w₂ z₂ rfl, hz₂.2]
@@ -128,10 +135,10 @@ theorem isFirstOrderThickening_scheme_of_range_yoneda_map {S : Scheme.{u}} {hS :
       (Subfunctor.range (yoneda.map j))) :
     Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map j) := by
   obtain ⟨hG, hsq⟩ := h
-  let Z : ClosedSubspaces B S hS (AlgebraicGeometry.schemeSpace W).1 :=
+  let Z : ClosedSubspaces B S hS (AlgebraicGeometry.schemeSpace W).obj :=
     ⟨Subfunctor.range (yoneda.map j), hG.1⟩
   let U := idChart B S hS W
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) :=
     inferInstanceAs (IsAffine ((BigFppfOver.toScheme B S hS).obj W))
   obtain ⟨P, s, t, hpb, hci, hker⟩ : ∃ (P : BigFppfOver B S hS) (s : P ⟶ W)
       (t : yoneda.obj P ⟶ (Subfunctor.range (yoneda.map j)).toFunctor),
@@ -139,7 +146,7 @@ theorem isFirstOrderThickening_scheme_of_range_yoneda_map {S : Scheme.{u}} {hS :
       AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map s) ∧
       ((BigFppfOver.toScheme B S hS).map s).ker = Scheme.IdealSheafData.ofIdealTop
         (definingIdealAt B S hS (AlgebraicGeometry.schemeSpace W) Z (op U)) :=
-    ⟨_, _, _, Z.2.2.rep.isPullback U.1.hom, Z.2.2.property_snd _,
+    ⟨_, _, _, Z.property.2.rep.isPullback U.obj.hom, Z.property.2.property_snd _,
       ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS (AlgebraicGeometry.schemeSpace W) Z U⟩
   have h2 : definingIdealAt B S hS (AlgebraicGeometry.schemeSpace W) Z (op U) ^ 2 = ⊥ := hsq U
   have : IsIso t := hpb.isIso_fst_of_isIso
@@ -173,11 +180,11 @@ to the algebraic space of an affine object `W`. Then there are `j : Z ⟶ W` and
 first-order thickening of `Z` over `X` with structure morphism `y`. -/
 theorem exists_universalThickening_range_yoneda_map_of_ambientIso {S : Scheme.{u}}
     {hS : B.Contains S} {Z₁ : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
-    {x : yoneda.obj Z₁ ⟶ X.1}
+    {x : yoneda.obj Z₁ ⟶ X.obj}
     (t : UniversalFirstOrderThickening B S hS (ObjectProperty.homMk x : schemeSpace Z₁ ⟶ X))
     {W : BigFppfOver B S hS} (eA : t.ambient.obj ≅ yoneda.obj W)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj W)] :
-    ∃ (j : Z₁ ⟶ W) (y : yoneda.obj W ⟶ X.1),
+    ∃ (j : Z₁ ⟶ W) (y : yoneda.obj W ⟶ X.obj),
       Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map j) ∧
         yoneda.map j ≫ y = x ∧
         IsUniversalFirstOrderThickening B S hS (Subfunctor.range (yoneda.map j))
@@ -187,9 +194,14 @@ theorem exists_universalThickening_range_yoneda_map_of_ambientIso {S : Scheme.{u
   obtain ⟨j, hj⟩ := yoneda.map_surjective (sI.hom ≫ t.sub.ι ≫ eA.hom)
   have : Mono (yoneda.map j) := by
     rw [hj]
+    have h₁ : Mono t.sub.ι := inferInstance
+    have h₂ : Mono eA.hom :=
+      ⟨fun _ _ w => by simpa using congrArg (· ≫ eA.inv) w⟩
+    have h₃ : Mono sI.hom :=
+      ⟨fun _ _ w => by simpa using congrArg (· ≫ sI.inv) w⟩
     have : Mono (t.sub.ι ≫ eA.hom) := mono_comp _ _
     exact mono_comp _ _
-  let y : yoneda.obj W ⟶ X.1 := eA.inv ≫ t.toBase.hom
+  let y : yoneda.obj W ⟶ X.obj := eA.inv ≫ t.toBase.hom
   have hjy : yoneda.map j ≫ y = x := by
     refine Eq.trans ?_ hsI
     rw [hj]
@@ -225,49 +237,52 @@ of `U'`: there are `j : Z ⟶ W` and `y : W ⟶ X'` with `j` a first-order thick
 with structure morphism `y`. -/
 theorem exists_universalThickening_scheme_of_coverDeformationData {B : BigFppfSite.{u}}
     {S : Scheme.{u}} {hS : B.Contains S} {U U' : BigFppfOver B S hS} (i : U ⟶ U')
-    {X' : (BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u}
-    (hX' : IsAlgebraicSpace B U'.left.1 U'.left.2 X') {Z : BigFppfOver B S hS} (q : Z ⟶ U)
-    (f : yoneda.obj (Over.mk q.left : BigFppfOver B U.left.1 U.left.2) ⟶
+    {X' : (BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u}
+    (hX' : IsAlgebraicSpace B U'.left.obj U'.left.property X') {Z : BigFppfOver B S hS} (q : Z ⟶ U)
+    (f : yoneda.obj (Over.mk q.left : BigFppfOver B U.left.obj U.left.property) ⟶
       (OverShriek.relocalizeRestrict i.left).obj X')
-    (hunr : Space.IsUnramified B U.left.1 U.left.2 f)
+    (hunr : Space.IsUnramified B U.left.obj U.left.property f)
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
     (hi : Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map i))
     {d : ℕ} (hq : Stacks.Morphisms.IsFiniteLocallyFreeOfRank
       ((BigFppfOver.toScheme B S hS).map q) d) :
-    ∃ (W : BigFppfOver B U'.left.1 U'.left.2)
-      (j : (Over.map i.left).obj (Over.mk q.left : BigFppfOver B U.left.1 U.left.2) ⟶ W)
+    ∃ (W : BigFppfOver B U'.left.obj U'.left.property)
+      (j : (Over.map i.left).obj (Over.mk q.left : BigFppfOver B U.left.obj U.left.property) ⟶ W)
       (y : yoneda.obj W ⟶ X'),
       Stacks.Thickenings.IsFirstOrderThickening
-          ((BigFppfOver.toScheme B U'.left.1 U'.left.2).map j) ∧
+          ((BigFppfOver.toScheme B U'.left.obj U'.left.property).map j) ∧
         yoneda.map j ≫ y = yonedaEquiv.symm
           (show X'.obj (op ((Over.map i.left).obj (Over.mk q.left))) from
             yonedaEquiv (F := (OverShriek.relocalizeRestrict i.left).obj X') f) ∧
-        IsAffine ((BigFppfOver.toScheme B U'.left.1 U'.left.2).obj W) ∧
-        Space.IsUniversalFirstOrderThickening B U'.left.1 U'.left.2
+        IsAffine ((BigFppfOver.toScheme B U'.left.obj U'.left.property).obj W) ∧
+        Space.IsUniversalFirstOrderThickening B U'.left.obj U'.left.property
           (Subfunctor.range (yoneda.map j))
           (ObjectProperty.homMk y : schemeSpace W ⟶ ⟨X', hX'⟩) := by
-  let P : BigFppfOver B U.left.1 U.left.2 := Over.mk q.left
-  let Z₁ : BigFppfOver B U'.left.1 U'.left.2 := (Over.map i.left).obj P
+  let P : BigFppfOver B U.left.obj U.left.property := Over.mk q.left
+  let Z₁ : BigFppfOver B U'.left.obj U'.left.property := (Over.map i.left).obj P
   let x : yoneda.obj Z₁ ⟶ X' := yonedaEquiv.symm (show X'.obj (op Z₁) from
     yonedaEquiv (F := (OverShriek.relocalizeRestrict i.left).obj X') f)
   have := hi.1
   have : Mono i.left := B.inclusion.mono_of_mono_map (inferInstanceAs
     (Mono ((BigFppfOver.toScheme B S hS).map i)))
   have hfFU : Space.FormallyUnramified f :=
-    ((Space.isUnramified_iff_isLocallyOfFiniteType_and_formallyUnramified B U.left.1 U.left.2
-      (isAlgebraicSpace_yoneda B U.left.1 U.left.2 P)
-      (isAlgebraicSpace_relocalizeRestrict B U.left.1 U'.left.1 U.left.2 U'.left.2 i.left X' hX')
+    ((Space.isUnramified_iff_isLocallyOfFiniteType_and_formallyUnramified B U.left.obj
+        U.left.property
+      (isAlgebraicSpace_yoneda B U.left.obj U.left.property P)
+      (isAlgebraicSpace_relocalizeRestrict B U.left.obj U'.left.obj U.left.property U'.left.property
+          i.left X' hX')
       f).1 hunr).2
   have hxFU : Space.FormallyUnramified x :=
     Space.formallyUnramified_yonedaEquiv_symm_of_relocalizeRestrict i.left X' P f hfFU
-  obtain ⟨t⟩ := Space.nonempty_universalFirstOrderThickening B U'.left.1 U'.left.2
+  obtain ⟨t⟩ := Space.nonempty_universalFirstOrderThickening B U'.left.obj U'.left.property
     (ObjectProperty.homMk x : schemeSpace Z₁ ⟶ ⟨X', hX'⟩) hxFU
-  have hZ : IsAffine ((BigFppfOver.toScheme B U'.left.1 U'.left.2).obj Z₁) := by
+  have hZ : IsAffine ((BigFppfOver.toScheme B U'.left.obj U'.left.property).obj Z₁) := by
     have : IsAffine ((BigFppfOver.toScheme B S hS).obj U) := hU
     have := hq.toIsAffineHom
     exact isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map q)
-  obtain ⟨W, hW, ⟨eA⟩⟩ := Space.isAffineSpace_of_isFirstOrderThickening B U'.left.1 U'.left.2
-    t.isUniversal.firstOrder ⟨Z₁, hZ, ⟨t.sourceIso.symm⟩⟩
+  obtain ⟨W, hW, ⟨eA⟩⟩ :=
+    Space.isAffineSpace_of_isFirstOrderThickening B U'.left.obj U'.left.property
+      t.isUniversal.firstOrder ⟨Z₁, hZ, ⟨t.sourceIso.symm⟩⟩
   have := hW
   obtain ⟨j, y, hj, hjy, huniv⟩ :=
     Space.exists_universalThickening_range_yoneda_map_of_ambientIso t eA

@@ -56,13 +56,14 @@ only in those proofs.  Statements in which every such term is elaborated afresh 
 * [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -73,15 +74,15 @@ section Splitting
 variable {V W W' : AlgebraicSpaces B S hS} (a : W ⟶ V) (a' : W' ⟶ V)
     (ha : IsEtale B S hS a.hom) (ha' : IsEtale B S hS a'.hom)
     (hca : IsClosedImmersion B S hS a.hom) (hca' : IsClosedImmersion B S hS a'.hom)
-    (hcov : Set.range (pointsMap B S hS W.1 a.hom) ∪
-      Set.range (pointsMap B S hS W'.1 a'.hom) = Set.univ)
-    (hdisj : Disjoint (Set.range (pointsMap B S hS W.1 a.hom))
-      (Set.range (pointsMap B S hS W'.1 a'.hom)))
+    (hcov : Set.range (pointsMap B S hS W.obj a.hom) ∪
+      Set.range (pointsMap B S hS W'.obj a'.hom) = Set.univ)
+    (hdisj : Disjoint (Set.range (pointsMap B S hS W.obj a.hom))
+      (Set.range (pointsMap B S hS W'.obj a'.hom)))
 
 /-- **The splitting `N ≅ a_*a^*N ⊞ a'_*a'^*N`** of a module along a decomposition into two open
 and closed pieces: the pair of units, invertible by
 `AlgebraicGeometry.Space.isIso_biprod_lift_unit_of_clopen`. -/
-def clopenSplitting (N : Modules.{u, u} B S hS V.1 V.2) :
+def clopenSplitting (N : Modules.{u, u} B S hS V.obj V.property) :
     N ≅ (modulePushforward B S hS a).obj ((modulePullback B S hS a).obj N) ⊞
       (modulePushforward B S hS a').obj ((modulePullback B S hS a').obj N) :=
   @asIso _ _ _ _ (biprod.lift ((modulePullbackAdjunction B S hS a).unit.app N)
@@ -89,18 +90,18 @@ def clopenSplitting (N : Modules.{u, u} B S hS V.1 V.2) :
     (isIso_biprod_lift_unit_of_clopen B S hS a a' ha ha' hca hca' hcov hdisj N)
 
 /-- The forward map of `AlgebraicGeometry.Space.clopenSplitting` is the pair of units. -/
-theorem clopenSplitting_hom (N : Modules.{u, u} B S hS V.1 V.2) :
+theorem clopenSplitting_hom (N : Modules.{u, u} B S hS V.obj V.property) :
     (clopenSplitting B S hS a a' ha ha' hca hca' hcov hdisj N).hom =
       biprod.lift ((modulePullbackAdjunction B S hS a).unit.app N)
         ((modulePullbackAdjunction B S hS a').unit.app N) := rfl
 
 /-- The inclusion `a_*a^*N ⟶ N` of the summand supported on `W`. -/
-def clopenInclusion (N : Modules.{u, u} B S hS V.1 V.2) :
+def clopenInclusion (N : Modules.{u, u} B S hS V.obj V.property) :
     (modulePushforward B S hS a).obj ((modulePullback B S hS a).obj N) ⟶ N :=
   biprod.inl ≫ (clopenSplitting B S hS a a' ha ha' hca hca' hcov hdisj N).inv
 
 /-- The inclusion `a_*a^*N ⟶ N` followed by the unit `N ⟶ a_*a^*N` is the identity. -/
-theorem clopenInclusion_unit (N : Modules.{u, u} B S hS V.1 V.2) :
+theorem clopenInclusion_unit (N : Modules.{u, u} B S hS V.obj V.property) :
     clopenInclusion B S hS a a' ha ha' hca hca' hcov hdisj N ≫
       (modulePullbackAdjunction B S hS a).unit.app N = 𝟙 _ := by
   have h : (modulePullbackAdjunction B S hS a).unit.app N =
@@ -110,7 +111,8 @@ theorem clopenInclusion_unit (N : Modules.{u, u} B S hS V.1 V.2) :
   rw [h, clopenInclusion, Category.assoc, Iso.inv_hom_id_assoc, biprod.inl_fst]
 
 /-- The splitting `N ≅ a_*a^*N ⊞ a'_*a'^*N` is natural in `N`. -/
-theorem clopenSplitting_hom_naturality {N N' : Modules.{u, u} B S hS V.1 V.2} (f : N ⟶ N') :
+theorem clopenSplitting_hom_naturality {N N' : Modules.{u, u} B S hS V.obj V.property}
+    (f : N ⟶ N') :
     f ≫ (clopenSplitting B S hS a a' ha ha' hca hca' hcov hdisj N').hom =
       (clopenSplitting B S hS a a' ha ha' hca hca' hcov hdisj N).hom ≫
         biprod.map ((modulePushforward B S hS a).map ((modulePullback B S hS a).map f))
@@ -121,7 +123,7 @@ theorem clopenSplitting_hom_naturality {N N' : Modules.{u, u} B S hS V.1 V.2} (f
   · exact (modulePullbackAdjunction B S hS a').unit.naturality f
 
 /-- **The inclusion of the summand is natural.** -/
-theorem clopenInclusion_naturality {N N' : Modules.{u, u} B S hS V.1 V.2} (f : N ⟶ N') :
+theorem clopenInclusion_naturality {N N' : Modules.{u, u} B S hS V.obj V.property} (f : N ⟶ N') :
     (modulePushforward B S hS a).map ((modulePullback B S hS a).map f) ≫
         clopenInclusion B S hS a a' ha ha' hca hca' hcov hdisj N' =
       clopenInclusion B S hS a a' ha ha' hca hca' hcov hdisj N ≫ f := by
@@ -132,7 +134,7 @@ theorem clopenInclusion_naturality {N N' : Modules.{u, u} B S hS V.1 V.2} (f : N
 
 /-- After `p_*`, the inclusion of the summand on `W` followed by the unit is the identity. -/
 private theorem clopenInclusion_map_comp_map_unit {U : AlgebraicSpaces B S hS}
-    (pV : V ⟶ U) (N : Modules.{u, u} B S hS V.1 V.2) :
+    (pV : V ⟶ U) (N : Modules.{u, u} B S hS V.obj V.property) :
     (modulePushforward B S hS pV).map (clopenInclusion B S hS a a' ha ha' hca hca' hcov hdisj N) ≫
       (modulePushforward B S hS pV).map ((modulePullbackAdjunction B S hS a).unit.app N) =
       𝟙 _ := by
@@ -147,20 +149,20 @@ variable {X Y U V W W' : AlgebraicSpaces B S hS} (π : Y ⟶ X) (u : U ⟶ X)
     (a : W ⟶ V) (a' : W' ⟶ V)
     (ha : IsEtale B S hS a.hom) (ha' : IsEtale B S hS a'.hom)
     (hca : IsClosedImmersion B S hS a.hom) (hca' : IsClosedImmersion B S hS a'.hom)
-    (hcov : Set.range (pointsMap B S hS W.1 a.hom) ∪
-      Set.range (pointsMap B S hS W'.1 a'.hom) = Set.univ)
-    (hdisj : Disjoint (Set.range (pointsMap B S hS W.1 a.hom))
-      (Set.range (pointsMap B S hS W'.1 a'.hom)))
+    (hcov : Set.range (pointsMap B S hS W.obj a.hom) ∪
+      Set.range (pointsMap B S hS W'.obj a'.hom) = Set.univ)
+    (hdisj : Disjoint (Set.range (pointsMap B S hS W.obj a.hom))
+      (Set.range (pointsMap B S hS W'.obj a'.hom)))
     [IsIso (a ≫ pV)]
 
 /-- The restriction of `𝒪_Y` to `V`. -/
-abbrev clopenBaseUnit : Modules.{u, u} B S hS V.1 V.2 :=
+abbrev clopenBaseUnit : Modules.{u, u} B S hS V.obj V.property :=
   (etaleModulePullback B S hS iV (isEtale_of_isPullback B S hS pV iV u π sqV.flip hu)).obj
     (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
 
 /-- The base change of Stacks 03LX, read from `(π_*𝒢)|_U` to `p_*(𝒢|_V)`. -/
-abbrev baseChangeDirectImageIso (G : Modules.{u, u} B S hS Y.1 Y.2) :
+abbrev baseChangeDirectImageIso (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (etaleModulePullback B S hS u hu).obj ((modulePushforward B S hS π).obj G) ≅
       (modulePushforward B S hS pV).obj ((etaleModulePullback B S hS iV
         (isEtale_of_isPullback B S hS pV iV u π sqV.flip hu)).obj G) :=
@@ -169,7 +171,7 @@ abbrev baseChangeDirectImageIso (G : Modules.{u, u} B S hS Y.1 Y.2) :
 /-- `𝒪_U ≅ p_*(a_*(a^*(𝒪_Y|_V)))`: the piece `W` maps isomorphically onto `U`. -/
 def clopenUnitIso :
     SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O) ≅
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.obj U.property).O) ≅
       (modulePushforward B S hS pV).obj ((modulePushforward B S hS a).obj
         ((modulePullback B S hS a).obj (clopenBaseUnit B S hS π u hu iV pV sqV))) :=
   @asIso _ _ _ _ (pushforwardStructureProjection B S hS (a ≫ pV))
@@ -180,27 +182,29 @@ def clopenUnitIso :
 /-- **The indicator `ε : 𝒪_U ⟶ (π_*𝒪_Y)|_U` of the piece `W`.** -/
 def clopenSplitSection :
     SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O) ⟶
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.obj U.property).O) ⟶
       (etaleModulePullback B S hS u hu).obj ((modulePushforward B S hS π).obj
         (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))) :=
   (clopenUnitIso B S hS π u hu iV pV sqV a).hom ≫
     (modulePushforward B S hS pV).map (clopenInclusion B S hS a a' ha ha' hca hca' hcov hdisj
       (clopenBaseUnit B S hS π u hu iV pV sqV)) ≫
     (baseChangeDirectImageIso B S hS π u hu iV pV sqV
       (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).inv
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).inv
 
 /-- **The restriction `(π_*𝒪_Y)|_U ⟶ 𝒪_U` to the piece `W`.** -/
 def clopenSplitRetraction :
     (etaleModulePullback B S hS u hu).obj ((modulePushforward B S hS π).obj
         (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) ⟶
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))) ⟶
       SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.obj U.property).O) :=
   (baseChangeDirectImageIso B S hS π u hu iV pV sqV
       (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom ≫
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom ≫
     (modulePushforward B S hS pV).map ((modulePullbackAdjunction B S hS a).unit.app
       (clopenBaseUnit B S hS π u hu iV pV sqV)) ≫
     (clopenUnitIso B S hS π u hu iV pV sqV a).inv
@@ -222,9 +226,11 @@ theorem clopenIndicator_comp_restriction :
       (modulePushforward B S hS pV).map (clopenInclusion B S hS a a' ha ha' hca hca' hcov hdisj
         (clopenBaseUnit B S hS π u hu iV pV sqV)) ≫
       (baseChangeDirectImageIso B S hS π u hu iV pV sqV (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).inv) ≫
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).inv) ≫
       (baseChangeDirectImageIso B S hS π u hu iV pV sqV (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).hom ≫
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).hom ≫
       (modulePushforward B S hS pV).map ((modulePullbackAdjunction B S hS a).unit.app
         (clopenBaseUnit B S hS π u hu iV pV sqV)) ≫
       (clopenUnitIso B S hS π u hu iV pV sqV a).inv = 𝟙 _ := by
@@ -233,7 +239,8 @@ theorem clopenIndicator_comp_restriction :
   simp only [Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% h2, Iso.hom_inv_id]
 
 variable (K : (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).Submodule)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).Submodule)
 
 /-- The base change isomorphism `p_*(𝒢|_V) ≅ (π_*𝒢)|_U` commutes with the inclusion `ℐ ⟶ 𝒪_Y`. -/
 theorem baseChangeDirectImageIso_inv_naturality_ι :
@@ -242,7 +249,8 @@ theorem baseChangeDirectImageIso_inv_naturality_ι :
       (modulePushforward B S hS pV).map ((etaleModulePullback B S hS iV
         (isEtale_of_isPullback B S hS pV iV u π sqV.flip hu)).map K.ι) ≫
       (baseChangeDirectImageIso B S hS π u hu iV pV sqV (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).inv := by
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).inv := by
   have hnat := (modulePushforwardEtaleBaseChangeIso B S hS iV pV π u sqV hu).hom.naturality K.ι
   simp only [Functor.comp_map] at hnat
   simp only [baseChangeDirectImageIso, Iso.symm_inv, Iso.app_hom]
@@ -280,13 +288,6 @@ abbrev clopenIdealComparison :
     ((modulePullback B S hS a).map ((etaleModulePullback B S hS iV
       (isEtale_of_isPullback B S hS pV iV u π sqV.flip hu)).map K.ι)))
 
-/-- The comparison `p_*(a_*(a^*(ℐ|_V))) ⟶ p_*(a_*(a^*(𝒪_Y|_V)))` is an isomorphism when
-`a^*((ℐ ⟶ 𝒪_Y)|_V)` is. -/
-instance isIso_clopenIdealComparison :
-    IsIso (clopenIdealComparison B S hS π u hu iV pV sqV a K) := by
-  dsimp only [clopenIdealComparison]
-  infer_instance
-
 omit [IsIso (a ≫ pV)]
   [IsIso ((modulePullback B S hS a).map ((etaleModulePullback B S hS iV
     (isEtale_of_isPullback B S hS pV iV u π sqV.flip hu)).map K.ι))] in
@@ -301,7 +302,8 @@ theorem clopenIndicatorIdeal_tail :
       (modulePushforward B S hS pV).map (clopenInclusion B S hS a a' ha ha' hca hca' hcov
         hdisj (clopenBaseUnit B S hS π u hu iV pV sqV)) ≫
       (baseChangeDirectImageIso B S hS π u hu iV pV sqV (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).inv := by
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).inv := by
   rw [baseChangeDirectImageIso_inv_naturality_ι, ← Category.assoc,
     clopenInclusion_map_ι B S hS π u hu iV pV sqV a a' ha ha' hca hca' hcov hdisj K,
     Category.assoc]
@@ -323,7 +325,8 @@ theorem clopenIndicatorIdeal_comp :
       (modulePushforward B S hS pV).map (clopenInclusion B S hS a a' ha ha' hca hca' hcov hdisj
         (clopenBaseUnit B S hS π u hu iV pV sqV)) ≫
       (baseChangeDirectImageIso B S hS π u hu iV pV sqV (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).inv := by
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).inv := by
   rw [clopenIndicatorIdeal_tail, IsIso.inv_hom_id_assoc]
 
 end Neighbourhood
@@ -333,7 +336,7 @@ along `a : W ⟶ V` of an étale restriction along `i : V ⟶ Y` is the étale r
 composite, by the comparisons of Stacks 03LW and of Stacks 03LU for a composition. -/
 theorem isIso_modulePullback_map_etaleModulePullback_map {W V Y : AlgebraicSpaces B S hS}
     (a : W ⟶ V) (i : V ⟶ Y) (hi : IsEtale B S hS i.hom) (hai : IsEtale B S hS (a ≫ i).hom)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (φ : M ⟶ N)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (φ : M ⟶ N)
     (h : IsIso ((etaleModulePullback B S hS (a ≫ i) hai).map φ)) :
     IsIso ((modulePullback B S hS a).map ((etaleModulePullback B S hS i hi).map φ)) := by
   have e1 : IsIso ((modulePullback B S hS (a ≫ i)).map φ) :=

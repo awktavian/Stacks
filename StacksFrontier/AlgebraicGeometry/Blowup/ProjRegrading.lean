@@ -70,7 +70,7 @@ theorem mem_congr {𝒜 : ι → σ} {ℬ : ι → τ} (h : ∀ i, (𝒜 i : Set
 /-- The identity of `A`, read degreewise between two families with the same carriers. -/
 def componentHom {𝒜 : ι → σ} {ℬ : ι → τ} (h : ∀ i, (𝒜 i : Set A) = ℬ i) (i : ι) :
     𝒜 i →+ ℬ i where
-  toFun x := ⟨x.1, (mem_congr h).mp x.2⟩
+  toFun x := ⟨x.val, (mem_congr h).mp x.property⟩
   map_zero' := Subtype.ext rfl
   map_add' _ _ := Subtype.ext rfl
 
@@ -104,7 +104,7 @@ def decomposition {𝒜 : ι → σ} {ℬ : ι → τ} [GradedRing 𝒜] (h : �
       simpa [DirectSum.decomposeAddEquiv] using
         congr($key (DirectSum.decompose 𝒜 x)).trans ((DirectSum.decompose 𝒜).left_inv x))
     (DirectSum.addHom_ext fun i x ↦ by
-      have hx : (x : A) ∈ 𝒜 i := (mem_congr h).mpr x.2
+      have hx : (x : A) ∈ 𝒜 i := (mem_congr h).mpr x.property
       simp only [AddMonoidHom.coe_comp, Function.comp_apply, DirectSum.coeAddMonoidHom_of,
         AddMonoidHom.id_apply, AddEquiv.coe_toAddMonoidHom, DirectSum.decomposeAddEquiv_apply,
         DirectSum.decompose_of_mem 𝒜 hx, DirectSum.map_of]

@@ -76,7 +76,7 @@ theorem IsSectionOver.mono {V W : Opens X} (h : W ≤ V) (hV : IsSectionOver L s
   obtain ⟨t, ht⟩ := hV
   refine ⟨L.val.map (homOfLE h).op t, ?_⟩
   rw [PresheafOfModules.naturality_apply (toK X L).val (homOfLE h).op t, ht]
-  exact s.2 (homOfLE h).op
+  exact s.property (homOfLE h).op
 
 /-- **The maximal open subscheme over which `s` corresponds to a section of `L`,** defined as the
 supremum of the open sets with that property.  By
@@ -110,7 +110,7 @@ theorem isSectionOver_iff_one_mem_range (V : Opens X) :
 
 /-- A point of an affine open on which the ideal of denominators is the unit ideal is not in the
 support of the ideal of denominators. -/
-theorem notMem_support_of_ideal_eq_top {W : X.affineOpens} {x : X} (hx : x ∈ W.1)
+theorem notMem_support_of_ideal_eq_top {W : X.affineOpens} {x : X} (hx : x ∈ W.val)
     (hW : (denominatorIdealData X L s).ideal W = ⊤) :
     x ∉ (denominatorIdealData X L s).support := by
   rw [Scheme.IdealSheafData.mem_support_iff_of_mem hx, Scheme.mem_zeroLocus_iff]
@@ -125,8 +125,8 @@ include hL
 /-- **On an affine open the ideal of denominators is the unit ideal exactly when `s` corresponds
 to a section of `L` there.** -/
 theorem ideal_denominatorIdealData_eq_top_iff (W : X.affineOpens) :
-    (denominatorIdealData X L s).ideal W = ⊤ ↔ IsSectionOver L s W.1 := by
-  rw [isSectionOver_iff_one_mem_range L s W.1, Ideal.eq_top_iff_one,
+    (denominatorIdealData X L s).ideal W = ⊤ ↔ IsSectionOver L s W.val := by
+  rw [isSectionOver_iff_one_mem_range L s W.val, Ideal.eq_top_iff_one,
     denominatorIdealData_ideal X L s hL W]
   exact Iff.rfl
 

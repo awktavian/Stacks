@@ -59,7 +59,7 @@ site, `G_y = Isom_𝒳(y, y) ⟶ U` is locally of finite type. -/
 theorem isLocallyOfFiniteType_automorphismGroupSpace (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (𝒳 : AlgebraicStacks.{u, w} B S hS) (U : BigFppfOver B S hS)
     (y : 𝒳.val.val.p.Fiber U) :
-    Space.IsLocallyOfFiniteType B U.left.1 U.left.2
+    Space.IsLocallyOfFiniteType B U.left.obj U.left.property
       (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U y).obj.X.hom :=
   (holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 _ U y y).mpr
     (isLocallyOfFiniteType_isomPresheaf B S hS 𝒳.val 𝒳.property U y y)

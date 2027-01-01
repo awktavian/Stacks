@@ -56,11 +56,6 @@ The comparison is defined with the body used by the level transition maps of
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open RingedSpaceModuleAdjunction
 
--- Sheafification on the opens of a space is the instance of the small site here, as in the files
--- of the derived functors this is compared with; the instance for enlarged coefficients would make
--- the derived categories built from it differ by unfolding.
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
-
 namespace CategoryTheory.Adjunction
 
 variable {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]

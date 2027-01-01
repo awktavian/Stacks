@@ -91,12 +91,12 @@ theorem chartSectionIdeal_sup_of_isAffine (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
 affine underlying scheme, the defining ideal of the scheme-theoretic intersection `Y ∩ Z` of two
 closed subspaces is the sum of the defining ideals of `Y` and `Z`. -/
 theorem definingIdealAt_inf_of_isAffine (X : AlgebraicSpaces B S hS)
-    (Y Z : ClosedSubspaces B S hS X.1) {A : SmallEtale B S hS X.1}
+    (Y Z : ClosedSubspaces B S hS X.obj) {A : SmallEtale B S hS X.obj}
     (hA : IsAffine (chartScheme A)) :
-    definingIdealAt B S hS X (schemeTheoreticIntersection B S hS X.1 X.2 Y Z) (op A) =
+    definingIdealAt B S hS X (schemeTheoreticIntersection B S hS X.obj X.property Y Z) (op A) =
       definingIdealAt B S hS X Y (op A) ⊔ definingIdealAt B S hS X Z (op A) := by
   rw [← definingIdealSheaf_obj B S hS X, definingIdealSheaf_schemeTheoreticIntersection]
-  exact chartSectionIdeal_sup_of_isAffine B S hS X.1 X.2 _ _
+  exact chartSectionIdeal_sup_of_isAffine B S hS X.obj X.property _ _
     (isQuasicoherentOnSite_definingIdealSheaf B S hS X Y)
     (isQuasicoherentOnSite_definingIdealSheaf B S hS X Z) hA
 

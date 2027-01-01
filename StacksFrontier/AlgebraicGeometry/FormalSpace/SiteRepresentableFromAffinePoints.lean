@@ -313,7 +313,7 @@ theorem exists_openImmersion_pullback_of_affineOpenPullback
   refine ⟨Os, oι, r2 ≫ pullback.snd ξ Φ, ?_, hoιopen⟩
   refine (IsPullback.of_iso_pullback ?_ (asIso r2) hr2π rfl).flip
   refine ⟨?_⟩
-  show J.uliftYoneda.{u + 1}.map oι ≫ ξ = (r2 ≫ pullback.snd ξ Φ) ≫ Φ
+  change J.uliftYoneda.{u + 1}.map oι ≫ ξ = (r2 ≫ pullback.snd ξ Φ) ≫ Φ
   rw [Category.assoc, ← pullback.condition, ← Category.assoc, hr2π]
 
 /-- **Relative representability by objects of the site, from the affine points of the target.**
@@ -435,8 +435,12 @@ spaces makes a directed colimit a formal algebraic space.**
 This is `AlgebraicGeometry.FormalSpace.isFormalAlgebraicSpace_of_openChartSystem` with its
 hypothesis `haff` — that each chart colimit be an affine formal algebraic space — *proved*
 rather than assumed: the stages of each chart diagram are affine formal algebraic spaces and its
-transition morphisms are representable thickenings, so **Stacks 0GVM**
-(`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit`) applies to it once its
+transition morphisms are representable thickenings, so
+`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit`, the version of
+**Stacks 0GVM** assuming the set-theoretic condition (Stacks 0GVM itself is
+`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit_iff` and
+`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit_of_cofinal`), applies to it
+once its
 set-theoretic condition of **Stacks 0AIS** is known, and that is
 `AlgebraicGeometry.FormalSpace.satisfiesSetTheoreticCondition_colimit_of_openChartSystem`. -/
 theorem isFormalAlgebraicSpace_of_openChartSystem_of_affineStages

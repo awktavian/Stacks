@@ -74,7 +74,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.obj)
 
 /-- **The two readings of a module on the small étale site of a chart's scheme agree.**  The
 direct image of a module on the slice at an étale scheme chart `W` along the single functor of
@@ -87,19 +87,21 @@ after Stacks 03ED is that composite, definitionally — and the structure maps a
 counit of the represented comparison acts as the identity on the structure sheaf. -/
 theorem chartSchemeSiteModule_eq_inverse_chartModuleReindex
     (M : SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over W).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS X.obj X.property).over W).O)) :
     chartSchemeSiteModule B S hS X W M =
       (representedSmallEtaleModuleEquivalence B S hS (chartOverObject B S hS X W)).inverse.obj
         ((chartModuleReindexEquivalence B S hS X W).functor.obj M) := by
   have hloc : (chartModuleReindexEquivalence B S hS X W).functor =
       @SheafOfModules.pushforward.{u}
-        (SmallEtale B S hS (chartSpace B S hS X W).1) _
-        ((smallEtaleRingedSite B S hS X.1 X.2).over W).C _
-        (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-        ((smallEtaleRingedSite B S hS X.1 X.2).over W).J
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor
+        (SmallEtale B S hS (chartSpace B S hS X W).obj) _
+        ((smallEtaleRingedSite B S hS X.obj X.property).over W).C _
+        (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+        ((smallEtaleRingedSite B S hS X.obj X.property).over W).J
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor
         (chartStructureRingSheaf B S hS X W)
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over W).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over W).O)
         (isContinuous_chartLocalization_chartSpace B S hS X W)
         (𝟙 _) := rfl
   have hrepr :
@@ -123,21 +125,23 @@ theorem chartSchemeSiteModule_eq_inverse_chartModuleReindex
           (J' := SmallEtale.topology B S hS (yoneda.obj (chartOverObject B S hS X W)))
           (representedSmallEtaleEquivalence B S hS (chartOverObject B S hS X W))
           (representedSchemeStructureSheaf B S hS (chartOverObject B S hS X W)))
-        ((smallEtaleRingedSite B S hS X.1 X.2).over W).C _
-        ((smallEtaleRingedSite B S hS X.1 X.2).over W).J
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor
+        ((smallEtaleRingedSite B S hS X.obj X.property).over W).C _
+        ((smallEtaleRingedSite B S hS X.obj X.property).over W).J
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor
         (isContinuous_chartLocalization_chartSpace B S hS X W)
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over W).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over W).O)
         (𝟙 _) M).trans
       (congrArg (fun χ => (@SheafOfModules.pushforward.{u}
           (chartSchemeSite B S hS X W) _
-          ((smallEtaleRingedSite B S hS X.1 X.2).over W).C _
+          ((smallEtaleRingedSite B S hS X.obj X.property).over W).C _
           (chartSchemeTopology B S hS X W)
-          ((smallEtaleRingedSite B S hS X.1 X.2).over W).J
+          ((smallEtaleRingedSite B S hS X.obj X.property).over W).J
           ((representedSmallEtaleEquivalence B S hS (chartOverObject B S hS X W)).inverse ⋙
-            (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor)
+            (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).functor)
           (chartSchemeSiteStructureSheaf B S hS X W)
-          (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over W).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              ((smallEtaleRingedSite B S hS X.obj X.property).over W).O)
           (isContinuous_chartSchemeIdentification_functor B S hS X W) χ).obj M)
         (show Stacks.SheafOfModules.reindexBackSharp
               (J' := SmallEtale.topology B S hS (yoneda.obj (chartOverObject B S hS X W)))

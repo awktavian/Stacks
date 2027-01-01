@@ -32,6 +32,13 @@ finitely many such charts suffice, so a locally bounded below object is bounded 
 * [Stacks Project, Tag 0GFK](https://stacks.math.columbia.edu/tag/0GFK)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -39,8 +46,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -50,21 +55,22 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 of `|X|` lies in the image of an étale chart `V` of `X` and an integer `N` such that the
 restrictions to `V` of the cohomology sheaves `H^i(E)` vanish for all `i < N`. -/
 def IsLocallyBoundedBelow (X : AlgebraicSpaces B S hS)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) : Prop :=
-  ∀ x : points B S hS X.1, ∃ V : SmallEtale B S hS X.1,
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) : Prop :=
+  ∀ x : points B S hS X.obj, ∃ V : SmallEtale B S hS X.obj,
     x ∈ Set.range (pointsMap B S hS _ (chartToSpace B S hS X V).hom) ∧ ∃ N : ℤ, ∀ i : ℤ, i < N →
-      IsZero (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E).over
-        (V : (smallEtaleRingedSite B S hS X.1 X.2).C))
+      IsZero (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+          i).obj E).over
+        (V : (smallEtaleRingedSite B S hS X.obj X.property).C))
 
 /-- A bounded below object is locally bounded below. -/
 theorem isLocallyBoundedBelow_of_isZero_homology (X : AlgebraicSpaces B S hS)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (N : ℤ)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (N : ℤ)
     (h : ∀ i : ℤ, i < N →
-      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E)) :
+      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E)) :
     IsLocallyBoundedBelow X E := by
   intro x
-  obtain ⟨U₀, a, ha_surj, ha_et⟩ := X.2.exists_atlas
-  obtain ⟨u, hu⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U₀ a).1 ha_surj x
+  obtain ⟨U₀, a, ha_surj, ha_et⟩ := X.property.exists_atlas
+  obtain ⟨u, hu⟩ := (surjective_iff_surjective_pointsMap B S hS X.obj X.property U₀ a).1 ha_surj x
   exact ⟨⟨CostructuredArrow.mk a, ha_et⟩, ⟨u, hu⟩, N, fun i hi =>
     @Functor.map_isZero _ _ _ _ _ _ (SheafOfModules.overFunctor _ _)
       ⟨fun _ _ ↦ by rfl⟩ _ (h i hi)⟩
@@ -73,20 +79,22 @@ theorem isLocallyBoundedBelow_of_isZero_homology (X : AlgebraicSpaces B S hS)
 finitely many charts carrying a bound cover `|X|`, and a module whose restrictions to the charts
 of a covering vanish is zero. -/
 theorem exists_isZero_homology_of_isLocallyBoundedBelow (X : AlgebraicSpaces B S hS)
-    (hX : IsQuasiCompactSpace B S hS X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : IsLocallyBoundedBelow X E) :
+    (hX : IsQuasiCompactSpace B S hS X.obj)
+    (E : DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property)) (hE : IsLocallyBoundedBelow X E) :
     ∃ N : ℤ, ∀ j : ℤ, j < N →
-      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) j).obj E) := by
+      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+          j).obj E) := by
   classical
-  let := pointTopology B S hS X.1
-  have := compactSpace_points_of_isQuasiCompactSpace B S hS X.2 hX
+  let := pointTopology B S hS X.obj
+  have := compactSpace_points_of_isQuasiCompactSpace B S hS X.property hX
   choose V hV N hN using hE
-  let O : points B S hS X.1 → Set (points B S hS X.1) := fun x =>
+  let O : points B S hS X.obj → Set (points B S hS X.obj) := fun x =>
     Set.range (pointsMap B S hS _ (chartToSpace B S hS X (V x)).hom)
   have hO : ∀ x, IsOpen (O x) := fun x =>
-    let := pointTopology B S hS (yoneda.obj (V x).1.left)
-    (isOpenMap_pointsMap_of_isEtale B S hS _ (isAlgebraicSpace_yoneda B S hS _) X.2
-      ((isEtale_iff_presheaf_of_yoneda B S hS _).2 (V x).2)).isOpen_range
+    let := pointTopology B S hS (yoneda.obj (V x).obj.left)
+    (isOpenMap_pointsMap_of_isEtale B S hS _ (isAlgebraicSpace_yoneda B S hS _) X.property
+      ((isEtale_iff_presheaf_of_yoneda B S hS _).2 (V x).property)).isOpen_range
   have hcov : Set.univ ⊆ ⋃ x, O x := fun x _ => Set.mem_iUnion.2 ⟨x, hV x⟩
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover O hO hcov
   refine ⟨-∑ x ∈ F, |N x|, fun j hj => ?_⟩
@@ -104,10 +112,10 @@ theorem exists_isZero_homology_of_isLocallyBoundedBelow (X : AlgebraicSpaces B S
 /-- A sheaf of modules whose support misses the image of an étale chart `V` restricts to zero on
 the slice at `V`. -/
 theorem isZero_over_of_supportOfSheaf_inter_range_eq_empty (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
-    (h : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ∩
+    (M : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
+    (h : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ∩
       Set.range (pointsMap B S hS _ (chartToSpace B S hS X V).hom) = ∅) :
-    IsZero (M.over (V : (smallEtaleRingedSite B S hS X.1 X.2).C)) := by
+    IsZero (M.over (V : (smallEtaleRingedSite B S hS X.obj X.property).C)) := by
   have h0 : IsZero ((etaleModulePullback B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj M) := by
     refine isZero_of_supportOfSheaf_eq_empty B S hS (chartSpace B S hS X V) _ ?_
@@ -115,35 +123,40 @@ theorem isZero_over_of_supportOfSheaf_inter_range_eq_empty (X : AlgebraicSpaces 
     exact h
   have hs := (isZero_etaleModulePullback_chartToSpace_iff B S hS X V M).1 h0
   exact Stacks.SheafOfModules.isZero_of_forall_subsingleton_sections
-    (C := Over (V : (smallEtaleRingedSite B S hS X.1 X.2).C)) _ fun W => hs W.unop.left W.unop.hom
+    (C := Over
+        (V : (smallEtaleRingedSite B S hS X.obj X.property).C)) _ fun W => hs W.unop.left W.unop.hom
 
 /-- **The support of a cohomology sheaf of an étale derived pullback is an inverse image**: for
 `a : X ⟶ Y` étale, `Supp Hⁱ(La^*E) = |a|⁻¹ Supp Hⁱ(E)`. -/
 theorem supportOfSheaf_homology_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B S hS}
     (a : X ⟶ Y) (ha : IsEtale B S hS a.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) (i : ℤ) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) (i : ℤ) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
           ((smallEtaleDerivedModulePullback B S hS a).obj E))) =
-      pointsMap B S hS X.1 a.hom ⁻¹' supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj E)) := by
+      pointsMap B S hS X.obj a.hom ⁻¹' supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj E)) := by
   rw [← supportOfSheaf_homology_etaleRestrict B S hS a ha E i]
-  have key : ∀ {F G : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}} (e : F ≅ G),
-      supportOfSheaf B S hS X.1 F = supportOfSheaf B S hS X.1 G := fun e =>
-    Set.eq_of_subset_of_subset (supportOfSheaf_subset_of_mono B S hS X.1 X.2 e.hom)
-      (supportOfSheaf_subset_of_mono B S hS X.1 X.2 e.inv)
+  have key : ∀ {F G : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}} (e : F ≅ G),
+      supportOfSheaf B S hS X.obj F = supportOfSheaf B S hS X.obj G := fun e =>
+    have : Mono e.hom := @IsIso.mono_of_iso _ _ _ _ e.hom (Iso.isIso_hom e)
+    have : Mono e.inv := @IsIso.mono_of_iso _ _ _ _ e.inv (Iso.isIso_inv e)
+    Set.eq_of_subset_of_subset (supportOfSheaf_subset_of_mono B S hS X.obj X.property e.hom)
+      (supportOfSheaf_subset_of_mono B S hS X.obj X.property e.inv)
   exact key ((SheafOfModules.toSheaf _).mapIso
-    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).mapIso
+    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).mapIso
       ((smallEtaleDerivedModulePullbackIsoEtale B S hS a ha).app E)))
 
 /-- On an étale chart `V`, the restriction of `Hⁱ(E)` to the slice at `V` vanishes exactly when
 `Hⁱ` of the derived pullback of `E` to the algebraic space represented by `V` does. -/
 theorem isZero_over_homology_iff (X : AlgebraicSpaces B S hS)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (V : SmallEtale B S hS X.1) (i : ℤ) :
-    IsZero (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E).over
-        (V : (smallEtaleRingedSite B S hS X.1 X.2).C)) ↔
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (V : SmallEtale B S hS
+        X.obj) (i : ℤ) :
+    IsZero (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+        i).obj E).over
+        (V : (smallEtaleRingedSite B S hS X.obj X.property).C)) ↔
       IsZero ((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2) i).obj
+        (Modules.{u, u} B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X V).property) i).obj
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E)) := by
   refine Iff.trans ?_ (supportOfSheaf_eq_empty_iff_isZero B S hS (chartSpace B S hS X V) _)
   rw [supportOfSheaf_homology_smallEtaleDerivedModulePullback _ (isEtale_chartToSpace B S hS X V)]
@@ -155,42 +168,44 @@ theorem isZero_over_homology_iff (X : AlgebraicSpaces B S hS)
 `U` a chart of `X` and `u` a point of `U` whose image in `|X|` is the image of a point `y` of `Y`.
 Then some chart `V` of `Y` through `y` maps to `U` over `X`. -/
 theorem exists_chart_lift_mem_range_of_isEtale {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (U : SmallEtale B S hS X.1)
-    (u : points B S hS (yoneda.obj U.1.left)) (y : points B S hS Y.1)
-    (hy : pointsMap B S hS _ U.1.hom u = pointsMap B S hS Y.1 f.hom y) :
-    ∃ (V : SmallEtale B S hS Y.1) (p : V.1.left ⟶ U.1.left),
-      yoneda.map p ≫ U.1.hom = V.1.hom ≫ f.hom ∧
-        y ∈ Set.range (pointsMap B S hS _ V.1.hom) := by
-  have sq := IsPullback.of_hasPullback U.1.hom f.hom
+    (hf : IsEtale B S hS f.hom) (U : SmallEtale B S hS X.obj)
+    (u : points B S hS (yoneda.obj U.obj.left)) (y : points B S hS Y.obj)
+    (hy : pointsMap B S hS _ U.obj.hom u = pointsMap B S hS Y.obj f.hom y) :
+    ∃ (V : SmallEtale B S hS Y.obj) (p : V.obj.left ⟶ U.obj.left),
+      yoneda.map p ≫ U.obj.hom = V.obj.hom ≫ f.hom ∧
+        y ∈ Set.range (pointsMap B S hS _ V.obj.hom) := by
+  have sq := IsPullback.of_hasPullback U.obj.hom f.hom
   obtain ⟨q, -, hq2⟩ := exists_point_of_isPullback_presheaf B S hS sq u y hy
-  have hQ : IsAlgebraicSpace B S hS (pullback U.1.hom f.hom) :=
-    isAlgebraicSpace_pullback B S hS _ _ (isAlgebraicSpace_yoneda B S hS _) Y.2 X.2
-  have hU : IsEtale B S hS U.1.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 U.2
-  have hfst : IsEtale B S hS (pullback.fst U.1.hom f.hom) := by
-    have h := isEtale_pullback_snd B S hS (isAlgebraicSpace_yoneda B S hS _) X.2 Y.2
-      f.hom U.1.hom hf
-    have e : pullback.fst U.1.hom f.hom =
-        (pullbackSymmetry U.1.hom f.hom).hom ≫ pullback.snd f.hom U.1.hom := by simp
+  have hQ : IsAlgebraicSpace B S hS (pullback U.obj.hom f.hom) :=
+    isAlgebraicSpace_pullback B S hS _ _ (isAlgebraicSpace_yoneda B S hS _) Y.property X.property
+  have hU : IsEtale B S hS U.obj.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 U.property
+  have hfst : IsEtale B S hS (pullback.fst U.obj.hom f.hom) := by
+    have h := isEtale_pullback_snd B S hS (isAlgebraicSpace_yoneda B S hS _) X.property Y.property
+      f.hom U.obj.hom hf
+    have e : pullback.fst U.obj.hom f.hom =
+        (pullbackSymmetry U.obj.hom f.hom).hom ≫ pullback.snd f.hom U.obj.hom := by simp
     rw [e]
     exact isEtale_comp B S hS (isEtale_of_isIso B S hS _) h
-  have hsnd : IsEtale B S hS (pullback.snd U.1.hom f.hom) :=
-    isEtale_pullback_snd B S hS Y.2 X.2 (isAlgebraicSpace_yoneda B S hS _) U.1.hom f.hom hU
+  have hsnd : IsEtale B S hS (pullback.snd U.obj.hom f.hom) :=
+    isEtale_pullback_snd B S hS Y.property X.property (isAlgebraicSpace_yoneda B S hS
+        _) U.obj.hom f.hom hU
   obtain ⟨A, a, w, ha, hw, -, -⟩ :=
-    exists_etale_scheme_chart_through_point B S hS hQ (pullback.fst U.1.hom f.hom) hfst q
-  have hV : IsEtaleChart B S hS Y.1 (CostructuredArrow.mk (a ≫ pullback.snd U.1.hom f.hom)) :=
+    exists_etale_scheme_chart_through_point B S hS hQ (pullback.fst U.obj.hom f.hom) hfst q
+  have hV : IsEtaleChart B S hS Y.obj (CostructuredArrow.mk (a ≫ pullback.snd U.obj.hom f.hom)) :=
     (isEtale_iff_presheaf_of_yoneda B S hS _).1 (isEtale_comp B S hS ha hsnd)
-  refine ⟨⟨CostructuredArrow.mk (a ≫ pullback.snd U.1.hom f.hom), hV⟩,
-    yoneda.preimage (a ≫ pullback.fst U.1.hom f.hom), ?_, w, ?_⟩
+  refine ⟨⟨CostructuredArrow.mk (a ≫ pullback.snd U.obj.hom f.hom), hV⟩,
+    yoneda.preimage (a ≫ pullback.fst U.obj.hom f.hom), ?_, w, ?_⟩
   · simp only [Functor.map_preimage, Category.assoc, pullback.condition]
     rfl
-  · show pointsMap B S hS _ (a ≫ pullback.snd U.1.hom f.hom) w = y
+  · change pointsMap B S hS _ (a ≫ pullback.snd U.obj.hom f.hom) w = y
     rw [pointsMap_comp, Function.comp_apply, hw, hq2]
 
 /-- **Étale pullback preserves local boundedness below**: if `E` is locally bounded below on `X`
 and `a : X' ⟶ X` is étale, then `La^*E` is locally bounded below on `X'`. -/
 theorem isLocallyBoundedBelow_smallEtaleDerivedModulePullback {X X' : AlgebraicSpaces B S hS}
     (a : X' ⟶ X) (ha : IsEtale B S hS a.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : IsLocallyBoundedBelow X E) :
+    (E : DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property)) (hE : IsLocallyBoundedBelow X E) :
     IsLocallyBoundedBelow X' ((smallEtaleDerivedModulePullback B S hS a).obj E) := by
   intro x'
   obtain ⟨V, ⟨v, hv⟩, N, hN⟩ := hE (pointsMap B S hS _ a.hom x')
@@ -201,21 +216,21 @@ theorem isLocallyBoundedBelow_smallEtaleDerivedModulePullback {X X' : AlgebraicS
   refine Set.eq_empty_of_forall_notMem fun y ⟨hy, w, hw⟩ => ?_
   subst hw
   refine (Set.eq_empty_iff_forall_notMem.mp h0) _ ⟨hy, pointsMap B S hS _ (yoneda.map p) w, ?_⟩
-  show (pointsMap B S hS _ V.1.hom ∘ pointsMap B S hS _ (yoneda.map p)) w =
-    (pointsMap B S hS _ a.hom ∘ pointsMap B S hS _ V'.1.hom) w
+  change (pointsMap B S hS _ V.obj.hom ∘ pointsMap B S hS _ (yoneda.map p)) w =
+    (pointsMap B S hS _ a.hom ∘ pointsMap B S hS _ V'.obj.hom) w
   rw [← pointsMap_comp, ← pointsMap_comp, hp]
 
 /-- The algebraic space represented by an étale chart with affine scheme is quasi-compact. -/
-theorem isQuasiCompactSpace_chartSpace (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.1)
-    (hW : IsAffine (chartScheme W)) : IsQuasiCompactSpace B S hS (chartSpace B S hS X W).1 :=
-  isQuasiCompactSpace_yoneda_of_isAffine B S hS W.1.left hW
+theorem isQuasiCompactSpace_chartSpace (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.obj)
+    (hW : IsAffine (chartScheme W)) : IsQuasiCompactSpace B S hS (chartSpace B S hS X W).obj :=
+  isQuasiCompactSpace_yoneda_of_isAffine B S hS W.obj.left hW
 
 /-- **A locally bounded below object is bounded below on an affine chart.** -/
 theorem exists_isZero_homology_chartToSpace_of_isLocallyBoundedBelow (X : AlgebraicSpaces B S hS)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : IsLocallyBoundedBelow X E)
-    (W : SmallEtale B S hS X.1) (hW : IsAffine (chartScheme W)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : IsLocallyBoundedBelow X E)
+    (W : SmallEtale B S hS X.obj) (hW : IsAffine (chartScheme W)) :
     ∃ N : ℤ, ∀ j : ℤ, j < N → IsZero ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2) j).obj
+      (Modules.{u, u} B S hS (chartSpace B S hS X W).obj (chartSpace B S hS X W).property) j).obj
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X W)).obj E)) :=
   exists_isZero_homology_of_isLocallyBoundedBelow _ (isQuasiCompactSpace_chartSpace X W hW) _
     (isLocallyBoundedBelow_smallEtaleDerivedModulePullback _ (isEtale_chartToSpace B S hS X W) E hE)

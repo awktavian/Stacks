@@ -199,7 +199,7 @@ theorem isRationallyEquivalentToZeroWithin_gysinRuleInter_cycle_sub_restricted
     (isRationallyEquivalentToZeroWithin_add C p k (ha.mono hcarr) (hb2.mono hmono))
     (hc2.mono hmono)
     fun y ↦ ?_
-  show (_ : ℤ) - _ = ((_ - _) + (_ - _)) - (_ - _)
+  change (_ : ℤ) - _ = ((_ - _) + (_ - _)) - (_ - _)
   ring
 
 end Member
@@ -223,7 +223,7 @@ theorem locallyFinite_image_of_isClosedEmbedding {A B I : Type*} [TopologicalSpa
   · refine ⟨(Set.range f)ᶜ, hf.isClosed_range.isOpen_compl.mem_nhds hb, ?_⟩
     have hzero : {i : I | ((fun i ↦ f '' F i) i ∩ (Set.range f)ᶜ).Nonempty} = ∅ := by
       ext i
-      simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       rintro ⟨-, ⟨x, -, rfl⟩, h⟩
       exact h ⟨x, rfl⟩
     rw [hzero]
@@ -239,9 +239,9 @@ theorem cycleAssociatedToClosedSubscheme_integralComponentAt_base (C : ChowSitua
       (k : EInt))
     (hDimX : schemeDeltaDimension C ((integralComponentAt (j.base v)).subschemeι ≫ p) =
       (k : EInt)) (w : V) :
-    (cycleAssociatedToClosedSubscheme C p (integralComponentAt (j.base v)).subschemeι k).1
+    (cycleAssociatedToClosedSubscheme C p (integralComponentAt (j.base v)).subschemeι k).val
         (j.base w) =
-      (cycleAssociatedToClosedSubscheme C sV (integralComponentAt v).subschemeι k).1 w := by
+      (cycleAssociatedToClosedSubscheme C sV (integralComponentAt v).subschemeι k).val w := by
   by_cases hw : w = v
   · subst hw
     have h1 := cycleAssociatedToClosedSubscheme_integral_apply C p
@@ -418,17 +418,17 @@ within `⋃ j, E j`. -/
 theorem isRationallyEquivalentToZeroWithin_sub_of_finsum_of_subset {J : Type u}
     (E F : J → Set X) (hE : LocallyFinite E) (hF : LocallyFinite F)
     (A B : CycleGroup C p k) (u v : J → CycleGroup C p k)
-    (hu : ∀ j, Function.support (u j).1 ⊆ F j) (hv : ∀ j, Function.support (v j).1 ⊆ F j)
-    (hA : ∀ x : X, A.1 x = ∑ᶠ j : J, (u j).1 x)
-    (hB : ∀ x : X, B.1 x = ∑ᶠ j : J, (v j).1 x)
+    (hu : ∀ j, Function.support (u j).val ⊆ F j) (hv : ∀ j, Function.support (v j).val ⊆ F j)
+    (hA : ∀ x : X, A.val x = ∑ᶠ j : J, (u j).val x)
+    (hB : ∀ x : X, B.val x = ∑ᶠ j : J, (v j).val x)
     (hD : ∀ j, IsRationallyEquivalentToZeroWithin C p k (u j - v j) (E j)) :
     IsRationallyEquivalentToZeroWithin C p k (A - B) (⋃ j, E j) := by
   refine rationallyEquivalentToZeroWithin_finsum C p k (fun j ↦ u j - v j) E hE hD fun x ↦ ?_
-  have hfu : Function.HasFiniteSupport fun j : J ↦ (u j).1 x :=
+  have hfu : Function.HasFiniteSupport fun j : J ↦ (u j).val x :=
     (hF.point_finite x).subset fun j hj ↦ hu j (by exact hj)
-  have hfv : Function.HasFiniteSupport fun j : J ↦ (v j).1 x :=
+  have hfv : Function.HasFiniteSupport fun j : J ↦ (v j).val x :=
     (hF.point_finite x).subset fun j hj ↦ hv j (by exact hj)
-  have hpt : (A - B).1 x = A.1 x - B.1 x := by simp
+  have hpt : (A - B).val x = A.val x - B.val x := by simp
   rw [hpt, hA x, hB x, ← finsum_sub_distrib hfu hfv]
   exact finsum_congr fun j ↦ by simp
 
@@ -444,7 +444,7 @@ theorem isRationallyEquivalentToZeroWithin_sub_add {a b c d : CycleGroup C p k} 
     (ha : IsRationallyEquivalentToZeroWithin C p k a T)
     (hb : IsRationallyEquivalentToZeroWithin C p k b T)
     (hc : IsRationallyEquivalentToZeroWithin C p k c T)
-    (hd : ∀ y : X, d.1 y = a.1 y - b.1 y + c.1 y) :
+    (hd : ∀ y : X, d.val y = a.val y - b.val y + c.val y) :
     IsRationallyEquivalentToZeroWithin C p k d T := by
   have hnb : IsRationallyEquivalentToZeroWithin C p k (-b) T :=
     isRationallyEquivalentToZeroWithin_of_eq_neg C p k hb fun y ↦ rfl
@@ -452,7 +452,7 @@ theorem isRationallyEquivalentToZeroWithin_sub_add {a b c d : CycleGroup C p k} 
     (isRationallyEquivalentToZeroWithin_add C p k
       (isRationallyEquivalentToZeroWithin_add C p k ha hnb) hc) 1 fun y ↦ ?_
   rw [hd y, one_mul]
-  show a.1 y - b.1 y + c.1 y = a.1 y + -b.1 y + c.1 y
+  change a.val y - b.val y + c.val y = a.val y + -b.val y + c.val y
   ring
 
 /-- If `α` and `β` are rationally equivalent to zero within `T` and `γ = α + β`
@@ -460,12 +460,12 @@ coefficientwise, then `γ` is rationally equivalent to zero within `T`. -/
 theorem isRationallyEquivalentToZeroWithin_add_of {α β γ : CycleGroup C p k} {T : Set X}
     (hα : IsRationallyEquivalentToZeroWithin C p k α T)
     (hβ : IsRationallyEquivalentToZeroWithin C p k β T)
-    (hγ : ∀ y : X, γ.1 y = α.1 y + β.1 y) :
+    (hγ : ∀ y : X, γ.val y = α.val y + β.val y) :
     IsRationallyEquivalentToZeroWithin C p k γ T := by
   refine isRationallyEquivalentToZeroWithin_zsmul C p k
     (isRationallyEquivalentToZeroWithin_add C p k hα hβ) 1 fun y ↦ ?_
   rw [hγ y, one_mul]
-  show _ = α.1 y + β.1 y
+  change _ = α.val y + β.val y
   rfl
 
 end Generic
@@ -542,7 +542,7 @@ theorem ratioL_eq_one_of_not_le
       (genericPoint (integralComponentAt ξ).subscheme) trivial
       (AlgebraicGeometry.pullbackGlobalSections (integralComponentAt ξ).subschemeι L s) := by
     rw [hsectionL]
-    show Stacks.Divisors.pullbackStalkAt (integralComponentAt ξ).subschemeι L
+    change Stacks.Divisors.pullbackStalkAt (integralComponentAt ξ).subschemeι L
       (genericPoint (integralComponentAt ξ).subscheme) (genericPointOf_integralComponentAt ξ)
       (componentGeneratorAt L s ξ) = _
     rw [componentGeneratorAt_of_not_le L s hPξ,
@@ -566,7 +566,7 @@ theorem orderL_eq_zero_of_not_le
   rw [ℱ.orderL_eq_ord_ratioL i, ratioL_eq_one_of_not_le L L' s ξ ℱ hsectionL hgenL i hP,
     ← map_one (algebraMap ((integralComponentAt ξ).subscheme.presheaf.stalk
       (ℱ.componentPoint i)) (integralComponentAt ξ).subscheme.functionField)]
-  exact Scheme.ord_algebraMap_of_isUnit (ℱ.coheight_componentPoint i) isUnit_one
+  exact Scheme.ord_algebraMap_eq_zero_of_isUnit isUnit_one
 
 omit [IsLocallyNoetherian (integralComponentAt ξ).subscheme] in
 /-- The family of members of the situation, read as integral closed subschemes of the ambient
@@ -594,19 +594,19 @@ theorem componentDivisorPushforward_apply_finsum
     (hDimW : schemeDeltaDimension C ((integralComponentAt ξ).subschemeι ≫ p) =
       ((k + 1 + 1 : ℤ) : EInt))
     (hsectionL : ℱ.sectionL = restrictedComponentSection L s ξ) (y : X) :
-    (componentDivisorPushforward C p k L ξ hDimW (componentGeneratorAt L s ξ)).1 y =
+    (componentDivisorPushforward C p k L ξ hDimW (componentGeneratorAt L s ξ)).val y =
       ∑ᶠ i : ℱ.Index, ℱ.orderL i *
         (cycleAssociatedToClosedSubscheme C p (integralComponentAt
           ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint i))).subschemeι
-          (k + 1)).1 y := by
+          (k + 1)).val y := by
   have hdimX := schemeDeltaDimension_base_componentPoint C p k L L' ξ ℱ hDimW
   have hsec : Stacks.Chow.restrictStalk (integralComponentAt ξ) L
       (genericPointOf_integralComponentAt ξ) (componentGeneratorAt L s ξ) = ℱ.sectionL :=
     hsectionL.symm
   have hval : (chernCycleOfRestrictedStalk C p (k + 1) L (integralComponentAt ξ)
         (isIntegral_integralComponentAt ξ) hDimW (genericPointOf_integralComponentAt ξ)
-        (componentGeneratorAt L s ξ)).1 = weilDivisorAlgebraicCycle ℱ.weilDivisorL := by
-    show weilDivisorAlgebraicCycle (Stacks.Divisors.weilDivisorOfMeromorphicSection
+        (componentGeneratorAt L s ξ)).val = weilDivisorAlgebraicCycle ℱ.weilDivisorL := by
+    change weilDivisorAlgebraicCycle (Stacks.Divisors.weilDivisorOfMeromorphicSection
       (isTrivializedNear_restrictModule (integralComponentAt ξ) L)
       (Stacks.Chow.restrictStalk (integralComponentAt ξ) L
         (genericPointOf_integralComponentAt ξ) (componentGeneratorAt L s ξ))) = _
@@ -622,7 +622,7 @@ theorem componentDivisorPushforward_apply_finsum
     rw [hdef, properPushforward_apply_image_of_isClosedImmersion,
       show (chernCycleOfRestrictedStalk C p (k + 1) L (integralComponentAt ξ)
             (isIntegral_integralComponentAt ξ) hDimW (genericPointOf_integralComponentAt ξ)
-            (componentGeneratorAt L s ξ)).1 w =
+            (componentGeneratorAt L s ξ)).val w =
           weilDivisorAlgebraicCycle ℱ.weilDivisorL w from by rw [hval],
       ℱ.weilDivisorAlgebraicCycle_weilDivisorL_apply C
         ((integralComponentAt ξ).subschemeι ≫ p) k
@@ -651,12 +651,12 @@ theorem componentDivisorPushforward_apply_finsum_subtype
       Stacks.Divisors.pullbackStalkAt (integralComponentAt ξ).subschemeι L
         (ℱ.componentPoint i) rfl (componentGeneratorAt L s
           ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint i)))) (y : X) :
-    (componentDivisorPushforward C p k L ξ hDimW (componentGeneratorAt L s ξ)).1 y =
+    (componentDivisorPushforward C p k L ξ hDimW (componentGeneratorAt L s ξ)).val y =
       ∑ᶠ j : {i : ℱ.Index // Stacks.Divisors.zeroScheme X L s ≤
           integralComponentAt ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint i))},
-        ℱ.orderL j.1 * (cycleAssociatedToClosedSubscheme C p (integralComponentAt
-          ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint j.1))).subschemeι
-          (k + 1)).1 y := by
+        ℱ.orderL j.val * (cycleAssociatedToClosedSubscheme C p (integralComponentAt
+          ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint j.val))).subschemeι
+          (k + 1)).val y := by
   rw [componentDivisorPushforward_apply_finsum C p k L L' s ξ ℱ hDimW hsectionL y]
   exact finsum_eq_finsum_subtype _ fun i hi ↦ by
     rw [orderL_eq_zero_of_not_le L L' s ξ ℱ hsectionL hgenL i hi, zero_mul]
@@ -667,10 +667,10 @@ theorem mem_range_subschemeι_componentPoint
     (j : {i : ℱ.Index // Stacks.Divisors.zeroScheme X L s ≤
       integralComponentAt ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint i))}) :
     genericPointOf (integralComponentAt ((integralComponentAt ξ).subschemeι.base
-        (ℱ.componentPoint j.1))) (isIntegral_integralComponentAt _) ∈
+        (ℱ.componentPoint j.val))) (isIntegral_integralComponentAt _) ∈
       Set.range (Stacks.Divisors.zeroScheme X L s).subschemeι.base := by
   rw [genericPointOf_integralComponentAt, Scheme.IdealSheafData.range_subschemeι]
-  exact (le_integralComponentAt_iff_mem_support _ _).1 j.2
+  exact (le_integralComponentAt_iff_mem_support _ _).1 j.property
 
 omit [IsLocallyNoetherian (integralComponentAt ξ).subscheme] in
 /-- The selected members form a locally finite family. -/
@@ -678,7 +678,7 @@ theorem locallyFinite_support_subtype_componentPoint :
     LocallyFinite fun j : {i : ℱ.Index // Stacks.Divisors.zeroScheme X L s ≤
         integralComponentAt ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint i))} ↦
       ((integralComponentAt ((integralComponentAt ξ).subschemeι.base
-        (ℱ.componentPoint j.1))).support : Set X) :=
+        (ℱ.componentPoint j.val))).support : Set X) :=
   (locallyFinite_support_base_componentPoint L L' ξ ℱ).comp_injective Subtype.val_injective
 
 omit [IsLocallyNoetherian (integralComponentAt ξ).subscheme] in
@@ -700,11 +700,11 @@ theorem extendCycleGroup_descendedComponentDivisorCycle_apply_finsum
       ((k + 1 : ℤ) : EInt))
     (hLocalV : LocallyFinite fun j ↦ ((integralComponentAt (V j)).support : Set X))
     (n : J → ℤ)
-    (hpres : ∀ y : X, (componentDivisorPushforward C p k L ξ hDimW m).1 y =
+    (hpres : ∀ y : X, (componentDivisorPushforward C p k L ξ hDimW m).val y =
       ∑ᶠ j : J, n j * (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (V j)).subschemeι (k + 1)).1 y) (y : Y) :
+        (integralComponentAt (V j)).subschemeι (k + 1)).val y) (y : Y) :
     (R.extendCycleGroup
-        (descendedComponentDivisorCycle C p k L s ξ hDimW m)).1 y =
+        (descendedComponentDivisorCycle C p k L s ξ hDimW m)).val y =
       ∑ᶠ j : J, n j * (R.cycle
         (integralComponentAbove (Stacks.Divisors.zeroScheme X L s).subschemeι
           (integralComponentAt (V j)) (isIntegral_integralComponentAt (V j)) (hmemV j))
@@ -712,7 +712,7 @@ theorem extendCycleGroup_descendedComponentDivisorCycle_apply_finsum
         (schemeDeltaDimension_integralComponentAbove C p
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
           (Stacks.Divisors.zeroScheme X L s).subschemeι rfl (integralComponentAt (V j))
-          (isIntegral_integralComponentAt (V j)) (hmemV j) (hDimV j))).1 y :=
+          (isIntegral_integralComponentAt (V j)) (hmemV j) (hDimV j))).val y :=
   extendCycleGroup_cyclePullbackAlongClosedImmersion_apply_of_presentation C p
     ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
     (Stacks.Divisors.zeroScheme X L s).subschemeι rfl R
@@ -752,7 +752,7 @@ def memberGysinCycle (j : SelectedIndex L L' s ξ ℱ) :
   (gysinRuleInter C p k L L' s s').cycle
     (integralComponentAbove (Stacks.Divisors.zeroScheme X L s).subschemeι
       (integralComponentAt ((integralComponentAt ξ).subschemeι.base
-        (ℱ.componentPoint j.1))) (isIntegral_integralComponentAt _)
+        (ℱ.componentPoint j.val))) (isIntegral_integralComponentAt _)
       (mem_range_subschemeι_componentPoint L L' s ξ ℱ j))
     (isIntegral_integralComponentAbove _ _ _ _)
     (schemeDeltaDimension_integralComponentAbove C p
@@ -760,7 +760,7 @@ def memberGysinCycle (j : SelectedIndex L L' s ξ ℱ) :
       (Stacks.Divisors.zeroScheme X L s).subschemeι rfl _
       (isIntegral_integralComponentAt _)
       (mem_range_subschemeι_componentPoint L L' s ξ ℱ j)
-      (schemeDeltaDimension_base_componentPoint C p k L L' ξ ℱ hDimW j.1))
+      (schemeDeltaDimension_base_componentPoint C p k L L' ξ ℱ hDimW j.val))
 
 /-- The outer Gysin cycle of a selected member, pushed forward to the ambient scheme. -/
 def memberGysinPushforward (j : SelectedIndex L L' s ξ ℱ) : CycleGroup C p k :=
@@ -789,11 +789,11 @@ def memberKeyFormulaDivisor (i : ℱ.Index) : CycleGroup C p k :=
 
 /-- The outer Gysin cycle of a selected member is supported on that member. -/
 theorem support_memberGysinPushforward_subset (j : SelectedIndex L L' s ξ ℱ) :
-    Function.support (ℱ.orderL j.1 • memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j).1 ⊆
+    Function.support (ℱ.orderL j.val • memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j).val ⊆
       ((integralComponentAt ((integralComponentAt ξ).subschemeι.base
-        (ℱ.componentPoint j.1))).support : Set X) := by
+        (ℱ.componentPoint j.val))).support : Set X) := by
   intro y hy
-  have hy' : (memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j).1 y ≠ 0 :=
+  have hy' : (memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j).val y ≠ 0 :=
     right_ne_zero_of_mul (by exact hy)
   by_cases hr : y ∈ Set.range ((zeroSchemeInter L L' s s').subschemeι ≫
       (Stacks.Divisors.zeroScheme X L s).subschemeι).base
@@ -802,7 +802,7 @@ theorem support_memberGysinPushforward_subset (j : SelectedIndex L L' s ξ ℱ) 
     exact coe_support_integralComponentAbove_subset
       (Stacks.Divisors.zeroScheme X L s).subschemeι
       (integralComponentAt ((integralComponentAt ξ).subschemeι.base
-        (ℱ.componentPoint j.1))) (isIntegral_integralComponentAt _)
+        (ℱ.componentPoint j.val))) (isIntegral_integralComponentAt _)
       (mem_range_subschemeι_componentPoint L L' s ξ ℱ j)
       ((gysinRuleInter C p k L L' s s').support_subset _ _ _ (by exact hy'))
   · rw [memberGysinPushforward] at hy'
@@ -814,11 +814,11 @@ theorem support_memberGysinPushforward_subset (j : SelectedIndex L L' s ξ ℱ) 
 
 /-- The divisor the key formula reads at a member is supported on that member. -/
 theorem support_memberKeyFormulaDivisor_subset (i : ℱ.Index) :
-    Function.support (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).1 ⊆
+    Function.support (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).val ⊆
       ((integralComponentAt ((integralComponentAt ξ).subschemeι.base
         (ℱ.componentPoint i))).support : Set X) := by
   intro y hy
-  have hy' : (memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).1 y ≠ 0 :=
+  have hy' : (memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).val y ≠ 0 :=
     right_ne_zero_of_mul (by exact hy)
   rw [memberKeyFormulaDivisor] at hy'
   rw [← range_subschemeι_comp_componentPoint L L' ξ ℱ i]
@@ -834,37 +834,37 @@ of the divisor the key formula reads there is rationally equivalent to zero with
 theorem isRationallyEquivalentToZeroWithin_memberGysinPushforward_sub
     (j : SelectedIndex L L' s ξ ℱ) :
     IsRationallyEquivalentToZeroWithin C p k
-      (ℱ.orderL j.1 • memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j -
-        ℱ.orderL j.1 • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW j.1)
+      (ℱ.orderL j.val • memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j -
+        ℱ.orderL j.val • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW j.val)
       (((integralComponentAt ((integralComponentAt ξ).subschemeι.base
-          (ℱ.componentPoint j.1))).support : Set X) ∩
+          (ℱ.componentPoint j.val))).support : Set X) ∩
         (((Stacks.Divisors.zeroScheme X L s).support : Set X) ∩
           ((Stacks.Divisors.zeroScheme X L' s').support : Set X))) := by
   have hC : IsRationallyEquivalentToZeroWithin C p k
       (memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j -
-        memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW j.1)
+        memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW j.val)
       (((integralComponentAt ((integralComponentAt ξ).subschemeι.base
-          (ℱ.componentPoint j.1))).support : Set X) ∩
+          (ℱ.componentPoint j.val))).support : Set X) ∩
         (((Stacks.Divisors.zeroScheme X L s).support : Set X) ∩
           ((Stacks.Divisors.zeroScheme X L' s').support : Set X))) :=
     isRationallyEquivalentToZeroWithin_gysinRuleInter_cycle_sub_restricted C p k L L' s s' ξ
-      j.2 (genericPointAbove (Stacks.Divisors.zeroScheme X L s).subschemeι
+      j.property (genericPointAbove (Stacks.Divisors.zeroScheme X L s).subschemeι
         (integralComponentAt ((integralComponentAt ξ).subschemeι.base
-          (ℱ.componentPoint j.1))) (isIntegral_integralComponentAt _)
+          (ℱ.componentPoint j.val))) (isIntegral_integralComponentAt _)
         (mem_range_subschemeι_componentPoint L L' s ξ ℱ j))
       ((base_genericPointAbove (Stacks.Divisors.zeroScheme X L s).subschemeι _ _ _).trans
         (genericPointOf_integralComponentAt _))
-      (ℱ.componentPoint j.1) rfl
-      (schemeDeltaDimension_base_componentPoint C p k L L' ξ ℱ hDimW j.1)
+      (ℱ.componentPoint j.val) rfl
+      (schemeDeltaDimension_base_componentPoint C p k L L' ξ ℱ hDimW j.val)
       (schemeDeltaDimension_integralComponentAbove C p
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
         (Stacks.Divisors.zeroScheme X L s).subschemeι rfl _
         (isIntegral_integralComponentAt _)
         (mem_range_subschemeι_componentPoint L L' s ξ ℱ j)
-        (schemeDeltaDimension_base_componentPoint C p k L L' ξ ℱ hDimW j.1))
-      (schemeDeltaDimension_componentPoint C p k L L' ξ ℱ hDimW j.1)
-  refine isRationallyEquivalentToZeroWithin_zsmul C p k hC (ℱ.orderL j.1) fun y ↦ ?_
-  show ℱ.orderL j.1 * _ - ℱ.orderL j.1 * _ = ℱ.orderL j.1 * (_ - _)
+        (schemeDeltaDimension_base_componentPoint C p k L L' ξ ℱ hDimW j.val))
+      (schemeDeltaDimension_componentPoint C p k L L' ξ ℱ hDimW j.val)
+  refine isRationallyEquivalentToZeroWithin_zsmul C p k hC (ℱ.orderL j.val) fun y ↦ ?_
+  change ℱ.orderL j.val * _ - ℱ.orderL j.val * _ = ℱ.orderL j.val * (_ - _)
   ring
 
 /-- The iterated Gysin cycle of `Z_ξ` taken through `D = Z(s)`, pushed forward to `X`, is the sum
@@ -882,22 +882,22 @@ theorem properPushforward_extendCycleGroup_descended_apply_finsum
           (Stacks.Divisors.zeroScheme X L s).subschemeι) (Category.assoc _ _ _) k
         ((gysinRuleInter C p k L L' s s').extendCycleGroup
           (descendedComponentDivisorCycle C p k L s ξ hDimW
-            (componentGeneratorAt L s ξ)))).1 y =
+            (componentGeneratorAt L s ξ)))).val y =
       ∑ᶠ j : SelectedIndex L L' s ξ ℱ,
-        (ℱ.orderL j.1 • memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j).1 y := by
+        (ℱ.orderL j.val • memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j).val y := by
   have hpresG : ∀ z : (zeroSchemeInter L L' s s').subscheme,
       ((gysinRuleInter C p k L L' s s').extendCycleGroup
-          (descendedComponentDivisorCycle C p k L s ξ hDimW (componentGeneratorAt L s ξ))).1 z =
+          (descendedComponentDivisorCycle C p k L s ξ hDimW (componentGeneratorAt L s ξ))).val z =
         ∑ᶠ j : SelectedIndex L L' s ξ ℱ,
-          (ℱ.orderL j.1 • memberGysinCycle C p k L L' s s' ξ ℱ hDimW j).1 z := by
+          (ℱ.orderL j.val • memberGysinCycle C p k L L' s s' ξ ℱ hDimW j).val z := by
     intro z
     rw [extendCycleGroup_descendedComponentDivisorCycle_apply_finsum C p k L s ξ
       (gysinRuleInter C p k L L' s s') hDimW (componentGeneratorAt L s ξ)
       (fun j : SelectedIndex L L' s ξ ℱ ↦
-        (integralComponentAt ξ).subschemeι.base (ℱ.componentPoint j.1))
+        (integralComponentAt ξ).subschemeι.base (ℱ.componentPoint j.val))
       (mem_range_subschemeι_componentPoint L L' s ξ ℱ)
-      (fun j ↦ schemeDeltaDimension_base_componentPoint C p k L L' ξ ℱ hDimW j.1)
-      (locallyFinite_support_subtype_componentPoint L L' s ξ ℱ) (fun j ↦ ℱ.orderL j.1)
+      (fun j ↦ schemeDeltaDimension_base_componentPoint C p k L L' ξ ℱ hDimW j.val)
+      (locallyFinite_support_subtype_componentPoint L L' s ξ ℱ) (fun j ↦ ℱ.orderL j.val)
       (componentDivisorPushforward_apply_finsum_subtype C p k L L' s ξ ℱ hDimW hsectionL hgenL) z]
     refine finsum_congr fun j ↦ ?_
     rw [memberGysinCycle]
@@ -908,7 +908,7 @@ theorem properPushforward_extendCycleGroup_descended_apply_finsum
     ((zeroSchemeInter L L' s s').subschemeι ≫
       (Stacks.Divisors.zeroScheme X L s).subschemeι) (Category.assoc _ _ _) k _
     (fun j : SelectedIndex L L' s ξ ℱ ↦
-      ℱ.orderL j.1 • memberGysinCycle C p k L L' s s' ξ ℱ hDimW j) hpresG y]
+      ℱ.orderL j.val • memberGysinCycle C p k L L' s s' ξ ℱ hDimW j) hpresG y]
   refine finsum_congr fun j ↦ ?_
   rw [memberGysinPushforward, properPushforward_zsmul]
 
@@ -922,8 +922,8 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinGysinComponent
         (ℱ.componentPoint i) rfl (componentGeneratorAt L s
           ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint i))))
     (β : CycleGroup C p k)
-    (hβ : ∀ y : X, β.1 y = ∑ᶠ i : ℱ.Index,
-      (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).1 y) :
+    (hβ : ∀ y : X, β.val y = ∑ᶠ i : ℱ.Index,
+      (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).val y) :
     IsRationallyEquivalentToZeroWithin C p k
       (properPushforward C ((zeroSchemeInter L L' s s').subschemeι ≫
             (Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
@@ -934,8 +934,8 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinGysinComponent
       (((integralComponentAt ξ).support : Set X) ∩
         (((Stacks.Divisors.zeroScheme X L s).support : Set X) ∩
           ((Stacks.Divisors.zeroScheme X L' s').support : Set X))) := by
-  have hBpres : ∀ y : X, β.1 y = ∑ᶠ j : SelectedIndex L L' s ξ ℱ,
-      (ℱ.orderL j.1 • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW j.1).1 y := by
+  have hBpres : ∀ y : X, β.val y = ∑ᶠ j : SelectedIndex L L' s ξ ℱ,
+      (ℱ.orderL j.val • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW j.val).val y := by
     intro y
     rw [hβ y]
     exact finsum_eq_finsum_subtype _ fun i hi ↦ by
@@ -943,18 +943,18 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinGysinComponent
       rfl
   have hsum := isRationallyEquivalentToZeroWithin_sub_of_finsum_of_subset C p k
     (fun j : SelectedIndex L L' s ξ ℱ ↦ ((integralComponentAt
-        ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint j.1))).support : Set X) ∩
+        ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint j.val))).support : Set X) ∩
       (((Stacks.Divisors.zeroScheme X L s).support : Set X) ∩
         ((Stacks.Divisors.zeroScheme X L' s').support : Set X)))
     (fun j : SelectedIndex L L' s ξ ℱ ↦ ((integralComponentAt
-        ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint j.1))).support : Set X))
+        ((integralComponentAt ξ).subschemeι.base (ℱ.componentPoint j.val))).support : Set X))
     ((locallyFinite_support_subtype_componentPoint L L' s ξ ℱ).subset
       fun j ↦ Set.inter_subset_left)
     (locallyFinite_support_subtype_componentPoint L L' s ξ ℱ) _ β
-    (fun j ↦ ℱ.orderL j.1 • memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j)
-    (fun j ↦ ℱ.orderL j.1 • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW j.1)
+    (fun j ↦ ℱ.orderL j.val • memberGysinPushforward C p k L L' s s' ξ ℱ hDimW j)
+    (fun j ↦ ℱ.orderL j.val • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW j.val)
     (support_memberGysinPushforward_subset C p k L L' s s' ξ ℱ hDimW)
-    (fun j ↦ support_memberKeyFormulaDivisor_subset C p k L L' s' ξ ℱ hDimW j.1)
+    (fun j ↦ support_memberKeyFormulaDivisor_subset C p k L L' s' ξ ℱ hDimW j.val)
     (properPushforward_extendCycleGroup_descended_apply_finsum C p k L L' s s' ξ ℱ hDimW
       hsectionL hgenL)
     hBpres (isRationallyEquivalentToZeroWithin_memberGysinPushforward_sub C p k L L' s s' ξ ℱ
@@ -965,8 +965,8 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinGysinComponent
       (componentGeneratorAt_of_not_le L s))
     (hsum.mono (Set.iUnion_subset fun j ↦ ?_)) fun y ↦ ?_
   · exact fun z hz ↦ ⟨coe_support_integralComponentAt_subset_of_mem _
-      (subschemeι_base_mem_support_integralComponentAt ξ (ℱ.componentPoint j.1)) hz.1, hz.2⟩
-  · show (_ : ℤ) - _ = (_ - _) + (_ - _)
+      (subschemeι_base_mem_support_integralComponentAt ξ (ℱ.componentPoint j.val)) hz.1, hz.2⟩
+  · change (_ : ℤ) - _ = (_ - _) + (_ - _)
     ring
 
 /-! ### The left hand side of the key formula as a cycle -/
@@ -984,7 +984,7 @@ def leftCycleGroup {Y : Scheme.{u}} [IsIntegral Y] (D : KeyFormulaData Y) (q : Y
 @[simp]
 theorem leftCycleGroup_apply {Y : Scheme.{u}} [IsIntegral Y] (D : KeyFormulaData Y) (q : Y ⟶ C.S)
     [LocallyOfFiniteType q] (hn : schemeDeltaDimension C q = ((k + 2 : ℤ) : EInt)) (w : Y) :
-    (leftCycleGroup C k D q hn).1 w = D.leftCoeff C q w := rfl
+    (leftCycleGroup C k D q hn).val w = D.leftCoeff C q w := rfl
 
 /-- The data of the key formula of a situation with the divisors of the generators of `L` set to
 zero. Its left hand side is the first half `∑_i ord_{Z_i}(s) div_{L'|Z_i}(t_i|Z_i)` of the left
@@ -1009,8 +1009,8 @@ theorem componentDifference_keyFormulaDataZeroL (hDimW : schemeDeltaDimension C
         (integralComponentAt (ℱ.componentPoint i))
         (isIntegral_integralComponentAt (ℱ.componentPoint i))
         (schemeDeltaDimension_componentPoint C p k L L' ξ ℱ hDimW i)
-        (genericPointOf_integralComponentAt (ℱ.componentPoint i)) (ℱ.localGeneratorN i)).1 := by
-  show (keyFormulaDataZeroL C p L L' ξ ℱ).orderL i •
+        (genericPointOf_integralComponentAt (ℱ.componentPoint i)) (ℱ.localGeneratorN i)).val := by
+  change (keyFormulaDataZeroL C p L L' ξ ℱ).orderL i •
       (keyFormulaDataZeroL C p L L' ξ ℱ).restrictedDivisorN i -
     (keyFormulaDataZeroL C p L L' ξ ℱ).orderN i • (0 : AlgebraicCycle _ ℤ) = _
   rw [smul_zero, sub_zero]
@@ -1030,9 +1030,9 @@ theorem properPushforward_leftCycleGroup_zeroL_apply
     (properPushforward C ((integralComponentAt ξ).subschemeι ≫ p) p
         (integralComponentAt ξ).subschemeι rfl k
         (leftCycleGroup C k (keyFormulaDataZeroL C p L L' ξ ℱ)
-          ((integralComponentAt ξ).subschemeι ≫ p) hn2)).1 y =
+          ((integralComponentAt ξ).subschemeι ≫ p) hn2)).val y =
       ∑ᶠ i : ℱ.Index,
-        (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).1 y := by
+        (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).val y := by
   rw [properPushforward_apply_finsum_of_isClosedImmersion C
     ((integralComponentAt ξ).subschemeι ≫ p) p (integralComponentAt ξ).subschemeι rfl k _
     (fun i : ℱ.Index ↦ properPushforward C
@@ -1053,7 +1053,7 @@ theorem properPushforward_leftCycleGroup_zeroL_apply
       rfl rfl k, memberKeyFormulaDivisor, hgenN i]
     rw [properPushforward_zsmul]
   · intro w
-    show ∑ᶠ i : ℱ.Index, closedSubschemeCyclePushforward C
+    change ∑ᶠ i : ℱ.Index, closedSubschemeCyclePushforward C
       ((integralComponentAt ξ).subschemeι ≫ p) (integralComponentAt (ℱ.componentPoint i))
       ((keyFormulaDataZeroL C p L L' ξ ℱ).componentDifference i) w = _
     refine finsum_congr fun i ↦ ?_
@@ -1079,9 +1079,9 @@ theorem properPushforward_leftCycleGroup_apply
     (properPushforward C ((integralComponentAt ξ).subschemeι ≫ p) p
         (integralComponentAt ξ).subschemeι rfl k
         (leftCycleGroup C k (ℱ.toKeyFormulaData C ((integralComponentAt ξ).subschemeι ≫ p))
-          ((integralComponentAt ξ).subschemeι ≫ p) hn2)).1 y =
+          ((integralComponentAt ξ).subschemeι ≫ p) hn2)).val y =
       ∑ᶠ i : ℱ.Index, ((ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i) -
-        (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i)).1 y := by
+        (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i)).val y := by
   rw [properPushforward_apply_finsum_of_isClosedImmersion C
     ((integralComponentAt ξ).subschemeι ≫ p) p (integralComponentAt ξ).subschemeι rfl k _
     (fun i : ℱ.Index ↦ properPushforward C
@@ -1109,7 +1109,7 @@ theorem properPushforward_leftCycleGroup_apply
     simp only [memberKeyFormulaDivisor, KeyFormulaSituation.swap_componentPoint, hgenN i,
       hgenL i]
   · intro w
-    show ∑ᶠ i : ℱ.Index, closedSubschemeCyclePushforward C
+    change ∑ᶠ i : ℱ.Index, closedSubschemeCyclePushforward C
       ((integralComponentAt ξ).subschemeι ≫ p) (integralComponentAt (ℱ.componentPoint i))
       ((ℱ.toKeyFormulaData C ((integralComponentAt ξ).subschemeι ≫ p)).componentDifference i)
       w = _
@@ -1238,15 +1238,15 @@ theorem isRationallyEquivalentToZeroWithin_gysinGysinComponentCycle_sub_of_situa
         (((Stacks.Divisors.zeroScheme X L s).support : Set X) ∩
           ((Stacks.Divisors.zeroScheme X L' s').support : Set X))) := by
   have hfinA : ∀ y : X, (Function.support fun i : ℱ.Index ↦
-      (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).1 y).Finite := fun y ↦
+      (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).val y).Finite := fun y ↦
     finite_support_of_locallyFinite _ (locallyFinite_support_base_componentPoint L L' ξ ℱ)
-      (fun i z ↦ (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).1 z)
+      (fun i z ↦ (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).val z)
       (fun i ↦ support_memberKeyFormulaDivisor_subset C p k L L' s' ξ ℱ hDimW i) y
   have hfinB : ∀ y : X, (Function.support fun i : ℱ.Index ↦
-      (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i).1 y).Finite :=
+      (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i).val y).Finite :=
     fun y ↦ finite_support_of_locallyFinite _
       (locallyFinite_support_base_componentPoint L L' ξ ℱ)
-      (fun i z ↦ (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i).1 z)
+      (fun i z ↦ (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i).val z)
       (fun i ↦ support_memberKeyFormulaDivisor_subset C p k L' L s ξ ℱ.swap hDimW i) y
   have hβ₂ : ∀ y : X,
       (properPushforward C ((integralComponentAt ξ).subschemeι ≫ p) p
@@ -1256,24 +1256,24 @@ theorem isRationallyEquivalentToZeroWithin_gysinGysinComponentCycle_sub_of_situa
         properPushforward C ((integralComponentAt ξ).subschemeι ≫ p) p
           (integralComponentAt ξ).subschemeι rfl k
           (leftCycleGroup C k (ℱ.toKeyFormulaData C ((integralComponentAt ξ).subschemeι ≫ p))
-            ((integralComponentAt ξ).subschemeι ≫ p) hn2)).1 y =
+            ((integralComponentAt ξ).subschemeι ≫ p) hn2)).val y =
       ∑ᶠ i : ℱ.Index,
-        (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i).1 y := by
+        (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i).val y := by
     intro y
     have hsplit : ∀ i : ℱ.Index,
         ((ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i) -
-            (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i)).1 y =
-          (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).1 y -
-            (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i).1 y :=
+            (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i)).val y =
+          (ℱ.orderL i • memberKeyFormulaDivisor C p k L L' s' ξ ℱ hDimW i).val y -
+            (ℱ.orderN i • memberKeyFormulaDivisor C p k L' L s ξ ℱ.swap hDimW i).val y :=
       fun _ ↦ rfl
-    show (properPushforward C ((integralComponentAt ξ).subschemeι ≫ p) p
+    change (properPushforward C ((integralComponentAt ξ).subschemeι ≫ p) p
         (integralComponentAt ξ).subschemeι rfl k
         (leftCycleGroup C k (keyFormulaDataZeroL C p L L' ξ ℱ)
-          ((integralComponentAt ξ).subschemeι ≫ p) hn2)).1 y -
+          ((integralComponentAt ξ).subschemeι ≫ p) hn2)).val y -
       (properPushforward C ((integralComponentAt ξ).subschemeι ≫ p) p
         (integralComponentAt ξ).subschemeι rfl k
         (leftCycleGroup C k (ℱ.toKeyFormulaData C ((integralComponentAt ξ).subschemeι ≫ p))
-          ((integralComponentAt ξ).subschemeι ≫ p) hn2)).1 y = _
+          ((integralComponentAt ξ).subschemeι ≫ p) hn2)).val y = _
     rw [properPushforward_leftCycleGroup_zeroL_apply C p k L L' s' ξ ℱ hDimW hn2 hgenN y,
       properPushforward_leftCycleGroup_apply C p k L L' s s' ξ ℱ hDimW hn2 hgenL hgenN y,
       finsum_congr hsplit, finsum_sub_distrib (hfinA y) (hfinB y)]
@@ -1287,7 +1287,7 @@ theorem isRationallyEquivalentToZeroWithin_gysinGysinComponentCycle_sub_of_situa
       fun z hz ↦ ⟨hz.1, hz.2.2, hz.2.1⟩)
     (isRationallyEquivalentToZeroWithin_properPushforward_leftCycleGroup C p k L L' s s' ξ ℱ
       hDimW hn2 hsectionL hsectionN hgenL hgenN) fun y ↦ ?_
-  show (_ : ℤ) - _ = (_ - _) - (_ - (_ - _)) + _
+  change (_ : ℤ) - _ = (_ - _) - (_ - (_ - _)) + _
   ring
 
 end Assembly

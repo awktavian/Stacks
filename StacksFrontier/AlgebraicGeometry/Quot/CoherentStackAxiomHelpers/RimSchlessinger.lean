@@ -39,7 +39,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Condition (RS*) of Stacks 07Y8 for `Coh_{X/Y}`**, from Stacks 08LQ. -/
 theorem satisfiesRSStar_coherentCFG :
-    Deformation.Artin.SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).2 :=
+    Deformation.Artin.SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).property :=
   Deformation.Artin.satisfiesRSStar_of_fiberSquareComparison_isEquivalence B S hS _ _
     fun i f a b _ hi hf hsq => by
       have := hf

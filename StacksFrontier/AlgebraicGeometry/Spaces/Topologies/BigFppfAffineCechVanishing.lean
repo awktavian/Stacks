@@ -128,7 +128,7 @@ variable (T X) in
 /-- **The finite affine fppf families** of `(Spaces/X)_fppf` with target `U`. -/
 def affineFppfCoverings (U : Over X) :
     Set {E : PreZeroHypercover.{u + 1} U // E.sieve₀ ∈ BigFppfSpaceOver.topology T X U} :=
-  {E | Finite E.1.I₀ ∧ Nonempty (AffineFppfPresentation E.1)}
+  {E | Finite E.val.I₀ ∧ Nonempty (AffineFppfPresentation E.val)}
 
 namespace AffineFppfPresentation
 
@@ -241,7 +241,7 @@ open AffineSchemesOver in
 theorem exists_affineFppfCoverings_le (U : Over X)
     (hU : BigFppfSpaceOver.IsAffineSchemeOver T X U) (R : Sieve U)
     (hR : R ∈ BigFppfSpaceOver.topology T X U) :
-    ∃ E ∈ affineFppfCoverings T X U, E.1.sieve₀ ≤ R := by
+    ∃ E ∈ affineFppfCoverings T X U, E.val.sieve₀ ≤ R := by
   obtain ⟨W, hW, ⟨eW⟩⟩ := hU
   let A₀ : AffineSchemesOver T U := ofIso W hW eW
   let ψ : (toOver T U).obj A₀ ⟶ U := Over.homMk eW.hom rfl
@@ -314,17 +314,17 @@ theorem isZero_H'_of_baseChange (B : Set (Over X))
     IsZero (Sheaf.H' G p U) := by
   have hProducts : ∀ {U : Over X}
       (E : {E : PreZeroHypercover.{u + 1} U // E.sieve₀ ∈ BigFppfSpaceOver.topology T X U}),
-      E ∈ {E | E ∈ affineFppfCoverings T X U ∧ U ∈ B} → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        HasProduct (fun a ↦ Over.mk (E.1.f (i a))) := fun E _ p i =>
-    Stacks.Sites.hasProduct_fibreProducts E.1 (fun _ _ _ => inferInstance) p i
+      E ∈ {E | E ∈ affineFppfCoverings T X U ∧ U ∈ B} → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        HasProduct (fun a ↦ Over.mk (E.val.f (i a))) := fun E _ p i =>
+    Stacks.Sites.hasProduct_fibreProducts E.val (fun _ _ _ => inferInstance) p i
   refine Stacks.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero.{u + 1, u + 1, u + 1}
     (BigFppfSpaceOver.topology T X) B (fun U => {E | E ∈ affineFppfCoverings T X U ∧ U ∈ B})
     hProducts ?_ ?_ G ?_ U hU p hp
   · rintro U E ⟨⟨hfin, ⟨P⟩⟩, hU⟩
-    refine ⟨hU, fun i => hBdown (E.1.f i) hU ⟨P.Y i, P.isAffine_Y i, ⟨P.eY i⟩⟩,
+    refine ⟨hU, fun i => hBdown (E.val.f i) hU ⟨P.Y i, P.isAffine_Y i, ⟨P.eY i⟩⟩,
       fun p i => ?_⟩
     have := hProducts E ⟨⟨hfin, ⟨P⟩⟩, hU⟩
-    exact hBdown (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).hom hU (P.isAffineSchemeOver_pi_left p i)
+    exact hBdown (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).hom hU (P.isAffineSchemeOver_pi_left p i)
   · intro U hU R hR
     obtain ⟨E, hE, hle⟩ := exists_affineFppfCoverings_le U (hB U hU) R hR
     exact ⟨E, ⟨hE, hU⟩, hle⟩
@@ -332,7 +332,7 @@ theorem isZero_H'_of_baseChange (B : Set (Over X))
     have := hProducts E ⟨⟨hfin, ⟨P⟩⟩, hU⟩
     obtain ⟨M, ⟨hM⟩⟩ := hG U hU P.W P.isAffine_W P.eW
     obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by lia⟩
-    have : Finite E.1.I₀ := hfin
+    have : Finite E.val.I₀ := hfin
     exact P.isZero_cechCohomology_succ G.obj M hM q
 
 end BigFppfSpaceSite

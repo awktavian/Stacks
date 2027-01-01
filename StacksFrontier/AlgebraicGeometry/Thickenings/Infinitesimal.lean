@@ -189,17 +189,17 @@ theorem nthOrderInclusion_isNthOrderThickening (n : ℕ) :
     exact congrArg Scheme.Hom.ker (nthOrderInclusion_nthOrderι i n)
   have hpow : K ^ (n + 1) = p.ker := (Scheme.IdealSheafData.ker_subschemeι _).symm
   let U : B.affineOpens → (nthOrderInfinitesimalNeighbourhood i n).affineOpens :=
-    fun V ↦ ⟨p ⁻¹ᵁ V.1, V.2.preimage p⟩
-  have hcover : ⨆ V, (U V).1 = ⊤ := by
+    fun V ↦ ⟨p ⁻¹ᵁ V.val, V.property.preimage p⟩
+  have hcover : ⨆ V, (U V).val = ⊤ := by
     simpa [U] using congrArg (fun V : B.Opens => p ⁻¹ᵁ V) (iSup_affineOpens_eq_top B)
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top U hcover fun V ↦ ?_
-  show ((nthOrderInclusion i n).ker ^ (n + 1)).ideal (U V) = ⊥
+  change ((nthOrderInclusion i n).ker ^ (n + 1)).ideal (U V) = ⊥
   let W := U V
   let φ := (p.app V).hom
   have hKloc : K.ideal V = ((nthOrderInclusion i n).ker.ideal W).comap φ := by
     rw [← hker]
     exact Scheme.IdealSheafData.ideal_map (I := (nthOrderInclusion i n).ker)
-      p V (V.2.preimage p)
+      p V (V.property.preimage p)
   have hpV : p.ker.ideal V = RingHom.ker φ := by
     simp [φ, Scheme.Hom.ker_apply]
   have hpowV : (K.ideal V) ^ (n + 1) = RingHom.ker φ := by
@@ -249,12 +249,12 @@ theorem ker_pow_le_ker_of_comm_square {Z X T T' : Scheme.{u}}
     l.ker ^ n ≤ f.ker := by
   apply (Scheme.IdealSheafData.le_ofIdeals_iff).2
   intro V
-  show (l.ker ^ n).ideal V ≤ RingHom.ker (f.app V).hom
+  change (l.ker ^ n).ideal V ≤ RingHom.ker (f.app V).hom
   intro x hx
-  let P := f ⁻¹ᵁ V.1
-  let q := f.resLE V.1 P le_rfl
+  let P := f ⁻¹ᵁ V.val
+  let q := f.resLE V.val P le_rfl
   let 𝒰 := P.toScheme.affineCover
-  have hqzero : q.appTop.hom (V.1.topIso.inv.hom x) = 0 := by
+  have hqzero : q.appTop.hom (V.val.topIso.inv.hom x) = 0 := by
     refine AlgebraicGeometry.Scheme.zero_of_zero_cover _ 𝒰 fun k ↦ ?_
     let c := 𝒰.f k
     let g := c ≫ q
@@ -266,7 +266,7 @@ theorem ker_pow_le_ker_of_comm_square {Z X T T' : Scheme.{u}}
     let G := r ≫ a ≫ l
     have : IsClosedImmersion p := by infer_instance
     have : IsOpenImmersion w := by infer_instance
-    have hFtop : F ⁻¹ᵁ V.1 = ⊤ := by
+    have hFtop : F ⁻¹ᵁ V.val = ⊤ := by
       simp [F, w, P]
     have hFG : F = G := by
       have hpb : p ≫ w = r ≫ j := Limits.pullback.condition
@@ -274,21 +274,21 @@ theorem ker_pow_le_ker_of_comm_square {Z X T T' : Scheme.{u}}
         F = (p ≫ w) ≫ f := rfl
         _ = (r ≫ j) ≫ f := congrArg (fun k => k ≫ f) hpb
         _ = G := by dsimp [G]; rw [Category.assoc, h]
-    have hFle : (⊤ : Q.Opens) ≤ F ⁻¹ᵁ V.1 := by rw [hFtop]
-    have hGle : (⊤ : Q.Opens) ≤ G ⁻¹ᵁ V.1 := hFG ▸ hFle
-    have hFGapp : F.appLE V.1 ⊤ hFle = G.appLE V.1 ⊤ hGle :=
+    have hFle : (⊤ : Q.Opens) ≤ F ⁻¹ᵁ V.val := by rw [hFtop]
+    have hGle : (⊤ : Q.Opens) ≤ G ⁻¹ᵁ V.val := hFG ▸ hFle
+    have hFGapp : F.appLE V.val ⊤ hFle = G.appLE V.val ⊤ hGle :=
       appLE_eq_of_eq hFG hFle hGle
     let Ctop : (𝒰.X k).affineOpens := ⟨⊤, isAffineOpen_top (𝒰.X k)⟩
     let W : T'.affineOpens :=
-      ⟨w ''ᵁ (Ctop : (𝒰.X k).Opens), Ctop.2.image_of_isOpenImmersion w⟩
-    let J : Ideal Γ(T', W.1) := j.ker.ideal W
+      ⟨w ''ᵁ (Ctop : (𝒰.X k).Opens), Ctop.property.image_of_isOpenImmersion w⟩
+    let J : Ideal Γ(T', W.val) := j.ker.ideal W
     have hJpow : J ^ n = ⊥ := by
       have h := congrArg (fun K : T'.IdealSheafData => K.ideal W) hj
       change (j.ker ^ n).ideal W = (⊥ : T'.IdealSheafData).ideal W at h
       change (j.ker.ideal W) ^ n = ⊥ at h
       simpa only [J] using h
     have hkerp : p.ker.ideal Ctop = J.comap (w.appIso Ctop).inv.hom := by
-      show (Limits.pullback.fst w j).ker.ideal Ctop = _
+      change (Limits.pullback.fst w j).ker.ideal Ctop = _
       rw [Scheme.IdealSheafData.ker_fst_of_isClosedImmersion,
         Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion]
     have hkerpow : p.ker.ideal Ctop ^ n = ⊥ := by
@@ -300,47 +300,47 @@ theorem ker_pow_le_ker_of_comm_square {Z X T T' : Scheme.{u}}
       have hka := Scheme.Hom.ker_apply p Ctop
       change p.ker.ideal Ctop = RingHom.ker p.appTop.hom at hka
       exact hka.symm
-    let φ : Γ(X, V.1) →+* Γ(𝒰.X k, ⊤) :=
-      g.appTop.hom.comp (V.1.ι.appLE V.1 ⊤ (by simp)).hom
-    have hι : V.1.ι.appLE V.1 ⊤ (by simp) = V.1.topIso.inv := by
+    let φ : Γ(X, V.val) →+* Γ(𝒰.X k, ⊤) :=
+      g.appTop.hom.comp (V.val.ι.appLE V.val ⊤ (by simp)).hom
+    have hι : V.val.ι.appLE V.val ⊤ (by simp) = V.val.topIso.inv := by
       symm
       simp only [Scheme.Opens.topIso_inv, Scheme.Opens.ι_appLE]
       congr 1
     have hmap : Ideal.map φ (l.ker.ideal V) ≤ RingHom.ker p.appTop.hom := by
       apply Ideal.map_le_iff_le_comap.mpr
       intro y hy
-      show φ y ∈ RingHom.ker p.appTop.hom
+      change φ y ∈ RingHom.ker p.appTop.hom
       rw [RingHom.mem_ker]
-      have hcompzero : (F.appLE V.1 ⊤ hFle).hom y = 0 := by
+      have hcompzero : (F.appLE V.val ⊤ hFle).hom y = 0 := by
         have hlzero : (l.app V).hom y = 0 := by
           apply RingHom.mem_ker.mp
           rw [← Scheme.Hom.ker_apply l V]
           exact hy
-        have hGzero : (G.appLE V.1 ⊤ hGle).hom y = 0 := by
+        have hGzero : (G.appLE V.val ⊤ hGle).hom y = 0 := by
           simp [G, hlzero]
         rw [hFGapp]
         exact hGzero
-      have hFfac : F = p ≫ g ≫ V.1.ι := by
+      have hFfac : F = p ≫ g ≫ V.val.ι := by
         dsimp [F, g, w, q]
         simp [Scheme.Hom.resLE_comp_ι, Category.assoc]
-      have hFle' : (⊤ : Q.Opens) ≤ (p ≫ g ≫ V.1.ι) ⁻¹ᵁ V.1 := hFfac ▸ hFle
-      have hFmap' : F.appLE V.1 ⊤ hFle =
-          V.1.ι.appLE V.1 ⊤ (by simp) ≫ g.appTop ≫ p.appTop := by
-        have houter := Scheme.Hom.appLE_comp_appLE (f := p ≫ g) (g := V.1.ι)
-          V.1 ⊤ ⊤ (by simp) (by simp)
+      have hFle' : (⊤ : Q.Opens) ≤ (p ≫ g ≫ V.val.ι) ⁻¹ᵁ V.val := hFfac ▸ hFle
+      have hFmap' : F.appLE V.val ⊤ hFle =
+          V.val.ι.appLE V.val ⊤ (by simp) ≫ g.appTop ≫ p.appTop := by
+        have houter := Scheme.Hom.appLE_comp_appLE (f := p ≫ g) (g := V.val.ι)
+          V.val ⊤ ⊤ (by simp) (by simp)
         have hinner := Scheme.Hom.appLE_comp_appLE (f := p) (g := g)
           ⊤ ⊤ ⊤ (by simp) (by simp)
         have happ : ∀ {A B : Scheme.{u}} (k : A ⟶ B), k.appLE ⊤ ⊤ (by simp) = k.appTop :=
           fun k ↦ by simpa [Scheme.Hom.appTop] using Scheme.Hom.appLE_eq_app (f := k) (U := ⊤)
         calc
-          F.appLE V.1 ⊤ hFle = (p ≫ g ≫ V.1.ι).appLE V.1 ⊤ hFle' :=
+          F.appLE V.val ⊤ hFle = (p ≫ g ≫ V.val.ι).appLE V.val ⊤ hFle' :=
             appLE_eq_of_eq hFfac hFle hFle'
-          _ = V.1.ι.appLE V.1 ⊤ (by simp) ≫ (p ≫ g).appLE ⊤ ⊤ (by simp) := by
+          _ = V.val.ι.appLE V.val ⊤ (by simp) ≫ (p ≫ g).appLE ⊤ ⊤ (by simp) := by
             simpa only [Category.assoc] using houter.symm
-          _ = V.1.ι.appLE V.1 ⊤ (by simp) ≫ g.appTop ≫ p.appTop := by
+          _ = V.val.ι.appLE V.val ⊤ (by simp) ≫ g.appTop ≫ p.appTop := by
             rw [← hinner, happ, happ]
-      have hFmap : (F.appLE V.1 ⊤ hFle).hom y = p.appTop.hom (φ y) := by
-        have h := congrArg (fun k : Γ(X, V.1) ⟶ Γ(Q, ⊤) => k.hom y) hFmap'
+      have hFmap : (F.appLE V.val ⊤ hFle).hom y = p.appTop.hom (φ y) := by
+        have h := congrArg (fun k : Γ(X, V.val) ⟶ Γ(Q, ⊤) => k.hom y) hFmap'
         simpa [φ, Scheme.Hom.appLE, CommRingCat.hom_comp,
           CommRingCat.comp_apply, RingHom.comp_apply] using h
       rw [hFmap] at hcompzero
@@ -354,13 +354,13 @@ theorem ker_pow_le_ker_of_comm_square {Z X T T' : Scheme.{u}}
     have hφzero : φ x = 0 := by
       rw [hkerApp, hkerpow] at hφx
       simpa using hφx
-    show g.appTop.hom (V.1.topIso.inv.hom x) = 0
+    change g.appTop.hom (V.val.topIso.inv.hom x) = 0
     rw [← hι]
     simpa [φ] using hφzero
-  have hfLE : (f.appLE V.1 P le_rfl).hom x = 0 := by
-    have hqval : q.appTop.hom (V.1.topIso.inv.hom x) =
-        P.topIso.inv.hom ((f.appLE V.1 P le_rfl).hom x) := by
-      show ((f.resLE V.1 P le_rfl).appTop).hom (V.1.topIso.inv.hom x) = _
+  have hfLE : (f.appLE V.val P le_rfl).hom x = 0 := by
+    have hqval : q.appTop.hom (V.val.topIso.inv.hom x) =
+        P.topIso.inv.hom ((f.appLE V.val P le_rfl).hom x) := by
+      change ((f.resLE V.val P le_rfl).appTop).hom (V.val.topIso.inv.hom x) = _
       simp only [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top, CommRingCat.comp_apply]
       rw [Iso.inv_hom_id_apply]
     rw [hqval] at hqzero
@@ -396,7 +396,7 @@ theorem existsUnique_nthOrderLift {T T' : Scheme.{u}}
     obtain ⟨x, hx⟩ := hj'.2 y'
     refine ⟨l.base (a.base x), ?_⟩
     have hpoint := congrArg (fun q : T ⟶ X => q.base x) h
-    show (l ≫ U.ι).base (a.base x) = b.base y'
+    change (l ≫ U.ι).base (a.base x) = b.base y'
     rw [← hx]
     simpa [l, U, i.liftCoborder_ι] using hpoint.symm
   let f : T' ⟶ U.toScheme := IsOpenImmersion.lift U.ι b hrange

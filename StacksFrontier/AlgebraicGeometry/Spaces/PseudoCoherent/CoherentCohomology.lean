@@ -149,6 +149,13 @@ synthesis.
 * [Stacks Project, Tag 03EA](https://stacks.math.columbia.edu/tag/03EA)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -292,7 +299,7 @@ theorem isFiniteType_homology_of_isPseudoCoherentFrom
     exact ⟨⟨W, V, f, hf⟩, ⟨h⟩⟩
   have hft : PresheafOfModules.IsFiniteType Y.J (K.homology i).val := by
     refine Stacks.SheafOfModules.isFiniteType_of_over (K.homology i) Z hcover fun a ↦ ?_
-    obtain ⟨P, hP, α, hiso, hepi⟩ := happrox a.1 a.2.2.1 a.2.2.2
+    obtain ⟨P, hP, α, hiso, hepi⟩ := happrox a.1 a.2.2.val a.2.2.property
     have hhom : (SheafOfModules.overFunctor
         ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) (Z a)).PreservesHomology := by
       have : PreservesFiniteLimits (SheafOfModules.overFunctor.{u}

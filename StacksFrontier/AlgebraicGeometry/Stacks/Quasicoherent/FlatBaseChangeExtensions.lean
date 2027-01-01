@@ -146,9 +146,9 @@ variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 the small étale inclusion of **Stacks 06W1**, the inverse of the localization equivalence of
 **Stacks 06W0**, and the forgetful functor of the slice at `z`. -/
 noncomputable def smallEtaleRestrictionSiteFunctor (z : 𝒳) :
-    SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z) ⥤ 𝒳 :=
+    SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z) ⥤ 𝒳 :=
   letI := isEquivalence_overPost B S hS p hp z
-  smallEtaleInclusion B E h (p.obj z).left.1 (contains_base B E h S hS p z) ⋙
+  smallEtaleInclusion B E h (p.obj z).left.obj (contains_base B E h S hS p z) ⋙
     (Over.post (X := z) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget z
 
 section
@@ -160,7 +160,7 @@ modules along the morphism of ringed sites below the restriction functor. -/
 noncomputable def restrictModulePushforwardSpelling (z : 𝒳) :
     PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp τ hτ).obj ⥤
       PresheafOfModules.{u}
-        (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj :=
+        (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj :=
   PresheafOfModules.pushforward.{u} (F := smallEtaleRestrictionSiteFunctor B E h S hS p hp z)
     (localStructurePresheafIso B E h S hS p hp z τ hτ).hom
 
@@ -177,7 +177,7 @@ noncomputable instance additive_restrictModuleToSmallEtaleFunctor' (z : 𝒳) :
     Stacks.AlgebraicGeometry.RestrictionExact.additive_presheafPushforward.{u}
       (F := smallEtaleRestrictionSiteFunctor B E h S hS p hp z)
       (R := (ringStructureSheafCore B S hS p hp τ hτ).obj)
-      (S := (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj)
+      (S := (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj)
       (localStructurePresheafIso B E h S hS p hp z τ hτ).hom
 
 /-- Restriction of presheaves of modules to the small étale site at `z` preserves finite limits. -/
@@ -189,7 +189,7 @@ noncomputable instance preservesFiniteLimits_restrictModuleToSmallEtaleFunctor' 
     (Stacks.AlgebraicGeometry.RestrictionExact.preservesFiniteLimits_presheafPushforward.{u}
       (F := smallEtaleRestrictionSiteFunctor B E h S hS p hp z)
       (R := (ringStructureSheafCore B S hS p hp τ hτ).obj)
-      (S := (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj)
+      (S := (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj)
       (localStructurePresheafIso B E h S hS p hp z τ hτ).hom)
 
 /-- Restriction of presheaves of modules to the small étale site at `z` preserves finite
@@ -232,7 +232,7 @@ of the presheaf of modules: restriction at `y` followed by `a_{small}^*`. -/
 noncomputable abbrev flatBaseChangeComparisonSource :
     PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp τ hτ).obj ⥤
       PresheafOfModules.{u}
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj :=
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj :=
   restrictModuleToSmallEtaleFunctor.{u, v, w, u} B E h S hS p hp τ hτ y ⋙
     PresheafOfModules.pullback.{u}
       (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ))

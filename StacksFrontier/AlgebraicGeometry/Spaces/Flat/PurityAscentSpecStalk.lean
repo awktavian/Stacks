@@ -192,6 +192,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out). -/
+local instance (priority := high) hasPullbacks_presheaf_PurityAscentSpecStalk :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site over `S`, supplied directly: instance search
+for them now times out. -/
+local instance (priority := high) hasLimit_cospan_presheaf_PurityAscentSpecStalk
+    {Z₁ Z₂ Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Z₁ ⟶ Z) (f : Z₂ ⟶ Z) :
+    HasLimit (cospan g f) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Stacks 0CVB, the implication (1) implies (4) -/
 
 /-- **Purity above `y` excludes every impurity whose test scheme is a cofiltered limit of
@@ -335,13 +346,13 @@ theorem EtaleOverSource.relativeWeaklyAssociatedPoints_subset_range_of_exists_sp
     (hinto : ∀ x ∈ relativeWeaklyAssociatedPoints B S hS P.structureSpaceMorphism P.F,
       ∃ θ : points B S hS P.X, x ⤳ θ ∧ pointsMap B S hS P.X P.f θ = P.y)
     (hfibre : pointsMap B S hS P.X P.f ⁻¹' {P.y} ⊆
-      Set.range (pointsMap B S hS c.X'.1 c.g.hom)) :
+      Set.range (pointsMap B S hS c.X'.obj c.g.hom)) :
     relativeWeaklyAssociatedPoints B S hS P.structureSpaceMorphism P.F ⊆
-      Set.range (pointsMap B S hS c.X'.1 c.g.hom) := by
+      Set.range (pointsMap B S hS c.X'.obj c.g.hom) := by
   intro x hx
   obtain ⟨θ, hspec, hθ⟩ := hinto x hx
   exact hspec.mem_open
-    (isOpen_range_pointsMap_of_isEtale B S hS c.g.hom c.X'.2 P.hX c.isEtale) (hfibre hθ)
+    (isOpen_range_pointsMap_of_isEtale B S hS c.g.hom c.X'.property P.hX c.isEtale) (hfibre hθ)
 
 /-- **The assassin containment over `Spec 𝒪_{V, v}`.** For an étale morphism `g : X'' ⟶ X_𝒪`
 over `Spec 𝒪_{V, v}` whose image on points contains the fibre over the closed point, purity of
@@ -361,11 +372,11 @@ theorem relativeWeaklyAssociatedPoints_subset_range_specStalkBaseChange
     (hfibre : pointsMap B S hS (P.specStalkPointedOver V a v hv).baseChange.X
           (P.specStalkPointedOver V a v hv).baseChange.f ⁻¹'
         {(P.specStalkPointedOver V a v hv).baseChange.y} ⊆
-      Set.range (pointsMap B S hS c.X'.1 c.g.hom)) :
+      Set.range (pointsMap B S hS c.X'.obj c.g.hom)) :
     relativeWeaklyAssociatedPoints B S hS
         (P.specStalkPointedOver V a v hv).baseChange.structureSpaceMorphism
         (P.specStalkPointedOver V a v hv).baseChange.F ⊆
-      Set.range (pointsMap B S hS c.X'.1 c.g.hom) :=
+      Set.range (pointsMap B S hS c.X'.obj c.g.hom) :=
   c.relativeWeaklyAssociatedPoints_subset_range_of_exists_specializes
     (exists_specializes_fibre_of_isPureAbove P V a v hv hpure hlim) hfibre
 

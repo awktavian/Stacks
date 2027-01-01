@@ -107,14 +107,14 @@ theorem topologicalKrullDimAt_eq_of_isOpenMap_of_specializes_injective
     (f : X → Y) (hcont : Continuous f) (hopen : IsOpenMap f)
     (hinj : ∀ ⦃x y⦄, x ⤳ y → f x = f y → x = y) (hgen : GeneralizingMap f) (x : X) :
     topologicalKrullDimAt X x = topologicalKrullDimAt Y (f x) := by
-  change (⨅ A : {A : Set X // x ∈ A ∧ IsOpen A}, topologicalKrullDim (↥A.1)) =
-    ⨅ B : {B : Set Y // f x ∈ B ∧ IsOpen B}, topologicalKrullDim (↥B.1)
+  change (⨅ A : {A : Set X // x ∈ A ∧ IsOpen A}, topologicalKrullDim (↥A.val)) =
+    ⨅ B : {B : Set Y // f x ∈ B ∧ IsOpen B}, topologicalKrullDim (↥B.val)
   apply le_antisymm
   · refine le_iInf fun B => ?_
     let A : {A : Set X // x ∈ A ∧ IsOpen A} :=
-      ⟨f ⁻¹' B.1, by simpa using B.2.1, B.2.2.preimage hcont⟩
-    let g : (↥A.1) → (↥B.1) := Subtype.map f fun z hz => hz
-    have : QuasiSober ↥A.1 := A.2.2.isOpenEmbedding_subtypeVal.quasiSober
+      ⟨f ⁻¹' B.val, by simpa using B.property.1, B.property.2.preimage hcont⟩
+    let g : (↥A.val) → (↥B.val) := Subtype.map f fun z hz => hz
+    have : QuasiSober ↥A.val := A.property.2.isOpenEmbedding_subtypeVal.quasiSober
     exact (iInf_le _ A).trans <|
       topologicalKrullDim_le_of_continuous_of_specializes_injective g
         (hcont.subtype_map _) (by
@@ -122,10 +122,10 @@ theorem topologicalKrullDimAt_eq_of_isOpenMap_of_specializes_injective
           exact Subtype.ext (hinj ((subtype_specializes_iff z w).mp hzw)
             (congrArg Subtype.val hEq)))
   · refine le_iInf fun A => ?_
-    have himage : IsOpen (f '' A.1) := hopen _ A.2.2
-    let B : {B : Set Y // f x ∈ B ∧ IsOpen B} := ⟨f '' A.1, ⟨x, A.2.1, rfl⟩, himage⟩
-    let g : (↥A.1) → (↥B.1) := Subtype.map f fun z hz => ⟨z, hz, rfl⟩
-    have : QuasiSober ↥B.1 := himage.isOpenEmbedding_subtypeVal.quasiSober
+    have himage : IsOpen (f '' A.val) := hopen _ A.property.2
+    let B : {B : Set Y // f x ∈ B ∧ IsOpen B} := ⟨f '' A.val, ⟨x, A.property.1, rfl⟩, himage⟩
+    let g : (↥A.val) → (↥B.val) := Subtype.map f fun z hz => ⟨z, hz, rfl⟩
+    have : QuasiSober ↥B.val := himage.isOpenEmbedding_subtypeVal.quasiSober
     have hsurj : Function.Surjective g := by
       rintro ⟨y, z, hz, rfl⟩
       exact ⟨⟨z, hz⟩, rfl⟩
@@ -133,7 +133,7 @@ theorem topologicalKrullDimAt_eq_of_isOpenMap_of_specializes_injective
       intro z w hzw
       rw [subtype_specializes_iff] at hzw
       obtain ⟨z', hspec, hfz⟩ := hgen hzw
-      exact ⟨⟨z', A.2.2.stableUnderGeneralization hspec z.2⟩,
+      exact ⟨⟨z', A.property.2.stableUnderGeneralization hspec z.property⟩,
         (subtype_specializes_iff _ _).2 hspec, Subtype.ext hfz⟩
     exact (iInf_le _ B).trans <|
       topologicalKrullDim_le_of_surjective_of_specializingMap_or_generalizingMap g

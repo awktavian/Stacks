@@ -71,17 +71,17 @@ abbrev IsDM {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) : Pr
   let Δ := relativeDiagonal.{u, u, u + 1} B S hS 𝒳.val 𝒴.val f.hom
   ∃ _hΔ : IsRepresentableByAlgebraicSpaces B S hS Δ.hom,
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ T.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ T.val.obj)
       (_hy : y ⋙ T.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p T.val.p y
           (CatFiberedInGroupoids.homFunctor Δ))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsUnramified B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 end AlgebraicGeometry.Stack
 

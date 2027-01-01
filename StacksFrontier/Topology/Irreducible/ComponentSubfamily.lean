@@ -51,10 +51,10 @@ theorem locallyFinite_component_subfamily
     {X : Type*} [TopologicalSpace X]
     (hcomponents : LocallyFinite (fun C : irreducibleComponents X => (C : Set X)))
     (P : Set X → Prop) :
-    LocallyFinite (fun C : {C : Set X // C ∈ irreducibleComponents X ∧ P C} => C.1) :=
+    LocallyFinite (fun C : {C : Set X // C ∈ irreducibleComponents X ∧ P C} => C.val) :=
   hcomponents.comp_injective
     (g := fun C : {C : Set X // C ∈ irreducibleComponents X ∧ P C} =>
-      (⟨C.1, C.2.1⟩ : irreducibleComponents X))
+      (⟨C.val, C.property.1⟩ : irreducibleComponents X))
     fun _ _ h => Subtype.ext (congrArg (fun Z : irreducibleComponents X => (Z : Set X)) h)
 
 end TopologicalSpace

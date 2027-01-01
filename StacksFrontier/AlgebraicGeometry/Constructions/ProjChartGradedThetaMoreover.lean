@@ -169,13 +169,13 @@ is `φ(g)`.** -/
 theorem psiSection_veroneseAt (φ : GradedSections 𝒜 M) {d : ℕ} (g : 𝒜 d) :
     psiSection 𝒜 (veroneseAt 𝒜 φ d) g = φ.toFun d g := by
   have hfn : ((g : A)) ^ 1 ∈ 𝒜 (d * 1) := by
-    rw [pow_one, Nat.mul_one]; exact g.2
-  have hfd : ((g : A)) ^ 1 ∈ 𝒜 d := by rw [pow_one]; exact g.2
+    rw [pow_one, Nat.mul_one]; exact g.property
+  have hfd : ((g : A)) ^ 1 ∈ 𝒜 d := by rw [pow_one]; exact g.property
   have hlam := congrArg (fun t => t.app ⊤ ((powVeroneseIso M d 1).inv.app ⊤
       (φ.toFun (d * 1) ⟨(g : A) ^ 1, hfn⟩))) (powVeroneseIso_one_hom_powCongr M d)
   simp only [Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply] at hlam
   refine (congrArg (fun z => (unitorPow (natTensorPow M d)).hom.app ⊤ z)
-    (veroneseAt_pow 𝒜 φ g.2 1 hfn)).trans ?_
+    (veroneseAt_pow 𝒜 φ g.property 1 hfn)).trans ?_
   refine hlam.symm.trans ?_
   refine (congrArg (fun z => (powCongr M (Nat.mul_one d)).app ⊤ z)
     (hom_app_inv_app (powVeroneseIso M d 1) _)).trans ?_
@@ -196,9 +196,9 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 family itself. -/
 theorem glued_congr {d : ℕ} (ψ : VeroneseSections 𝒜 d M) (hd : 0 < d) {W W' : 𝒜 d → Y.Opens}
     (h : W = W')
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow M 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow M 1) (ψ.pow g.property 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
-    (hWle' : ∀ g : 𝒜 d, W' g ≤ nonvanishingOpen Y (natTensorPow M 1) (ψ.pow g.2 1))
+    (hWle' : ∀ g : 𝒜 d, W' g ≤ nonvanishingOpen Y (natTensorPow M 1) (ψ.pow g.property 1))
     (hcover' : ⨆ g : 𝒜 d, W' g = ⊤) :
     Stacks.AlgebraicGeometry.ProjChartCocycle.glued 𝒜 ψ hd hWle hcover
       = Stacks.AlgebraicGeometry.ProjChartCocycle.glued 𝒜 ψ hd hWle' hcover' := by
@@ -399,7 +399,7 @@ theorem moreover {d : ℕ} (hd : 0 < d) {V : T.Opens}
     rfl
   rw [e0]
   set j := T.homOfLE (hVgen.trans (iSup_nonvanishingOpen_le_coveringOpen 𝒜 ψ hd))
-  have hθ := Stacks.AlgebraicGeometry.ProjChartGradedTriple.isClauseTwo_theta ψ d g.2
+  have hθ := Stacks.AlgebraicGeometry.ProjChartGradedTriple.isClauseTwo_theta ψ d g.property
   refine (comp_app_top_apply _ _ _ _
     (pullbackCongr_hom_app_top ha.symm _ _ _ (fun _ _ => trivial))).trans ?_
   refine (comp_app_top_apply _ _ _ _

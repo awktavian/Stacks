@@ -93,7 +93,7 @@ theorem isLocallyConstant_fiberDimensionAt_of_smooth [Smooth f] :
     IsLocallyConstant fun x : X => topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) := by
   refine (IsLocallyConstant.iff_exists_open _).2 fun x => ?_
   obtain ⟨V, hxV, n, hn⟩ := exists_fiberDimensionAt_eq_of_smooth f x
-  exact ⟨V, V.2, hxV, fun y hy => (hn y hy).trans (hn x hxV).symm⟩
+  exact ⟨V, V.is_open', hxV, fun y hy => (hn y hy).trans (hn x hxV).symm⟩
 
 /-- A morphism `g : P ⟶ Y'` sitting in a commuting square of open immersions over `f : X ⟶ Y`
 has relative dimension `d` as soon as the fibre of `f` through the image of every point of `P`
@@ -159,7 +159,7 @@ theorem relativeDimension_resConnectedComponent_of_smooth [Smooth f] [LocallyOfF
   relativeDimension_of_open_square (X.connectedComponentOpens i).ι f
     (f.resConnectedComponent i) (Y.connectedComponentOpens _).ι
     (f.resConnectedComponent_comp_ι i).symm
-    fun y => f.fiberDimensionAt_eq_smoothComponentDimension i _ y.2
+    fun y => f.fiberDimensionAt_eq_smoothComponentDimension i _ y.property
 
 end Scheme.Hom
 

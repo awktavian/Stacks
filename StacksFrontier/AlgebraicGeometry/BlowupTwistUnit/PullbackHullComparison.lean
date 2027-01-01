@@ -105,17 +105,17 @@ def reflexiveHullExteriorPowerPullbackIso {X' X : Scheme.{u}} (f : X' ⟶ X)
       (Scheme.Modules.pullback f).obj
         (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))) :=
   haveI : IsIso (toReflexiveHull ((Scheme.Modules.pullback f).obj
-      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).1 :=
+      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).val :=
     (isReflexive_iff_isIso_toReflexiveHull _).mp
       (isReflexive_pullback_reflexiveHull_exteriorPower f hX hXdim Ω r U hU)
-  haveI : IsIso (toReflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))).1 :=
+  haveI : IsIso (toReflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))).val :=
     (isReflexive_iff_isIso_toReflexiveHull _).mp hrefl
   (reflexiveHullFunctor X').mapIso
       ((Scheme.Modules.exteriorPowerPullbackIso f Ω (r : ℤ)).symm ≪≫
         (Scheme.Modules.pullback f).mapIso
-          (asIso (toReflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))).1)) ≪≫
+          (asIso (toReflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))).val)) ≪≫
     (asIso (toReflexiveHull ((Scheme.Modules.pullback f).obj
-      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).1).symm
+      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).val).symm
 
 /-! ### At a blowup in a closed point, in the spelling of the induction -/
 

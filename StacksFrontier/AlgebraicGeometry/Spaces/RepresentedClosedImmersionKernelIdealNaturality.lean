@@ -137,7 +137,8 @@ def kernelIdealSheafEtaleRestrictionHom (p : ZU ⟶ Z) (iU : ZU ⟶ U) (i : Z �
   (modulePullback B S hS φ).map (eqToHom (congrArg SheafOfModules.Submodule.toSheafOfModules
       (kernelIdealSheafZPow_one B S hS i).symm)) ≫
     (kernelIdealSheafZPowEtaleRestrictionIso B S hS p iU i φ sq hφ 1).hom ≫
-    eqToHom (C := Modules.{u, u} B S hS U.1 U.2) (congrArg SheafOfModules.Submodule.toSheafOfModules
+    eqToHom (C :=
+        Modules.{u, u} B S hS U.obj U.property) (congrArg SheafOfModules.Submodule.toSheafOfModules
       (kernelIdealSheafZPow_one B S hS iU))
 
 /-- `AlgebraicGeometry.Space.kernelIdealSheafEtaleRestrictionHom` is compatible with the
@@ -209,7 +210,8 @@ theorem yonedaSpaceMap_eq_representedSpaceMap {T T' : BigFppfOver B S hS} (b : T
 /-- The inverse images along the two spellings of the morphism of represented algebraic spaces
 agree on morphisms. -/
 theorem modulePullback_map_yonedaSpaceMap {T T' : BigFppfOver B S hS} (b : T' ⟶ T)
-    {M N : Modules.{u, u} B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2} (g : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS (yonedaSpace B S hS T).obj (yonedaSpace B S hS
+        T).property} (g : M ⟶ N) :
     (modulePullback B S hS (yonedaSpaceMap b)).map g =
       (modulePullback B S hS (representedSpaceMap B S hS b)).map g := by
   with_reducible rfl
@@ -225,7 +227,8 @@ theorem scheme_modules_pullback_map_eq_pullbackFunctor_map {X Y : Scheme.{u}} (f
 /-- Naturality of the base change of the Zariski reading, with the inverse image spelled along
 `AlgebraicGeometry.Space.yonedaSpaceMap`. -/
 theorem zariskiReadingPullbackHom_naturality_yonedaSpaceMap
-    {M N : Modules.{u, u} B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2} (g : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS (yonedaSpace B S hS T).obj (yonedaSpace B S hS
+        T).property} (g : M ⟶ N) :
     (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map b)).map
           ((zariskiReadingFunctor T).map g) ≫ (zariskiReadingPullbackHom b).app N =
       (zariskiReadingPullbackHom b).app M ≫

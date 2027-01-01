@@ -111,10 +111,10 @@ private lemma isGenericPoint_of_eq_genericPoint (R : IrreducibleComponentReducti
   let W' : (R.componentOpen i).toScheme.Opens := ⟨W, hW⟩
   have hWcomp : ((C.components i : Set C.X) ∩ (q ''ᵁ W' : Set C.X)).Nonempty := by
     refine ⟨q z, ?_, ⟨z, hzW, rfl⟩⟩
-    have hzD : z.1 ∈ (R.componentOpen i : Set R.denseOpen.toScheme) := z.2
+    have hzD : z.val ∈ (R.componentOpen i : Set R.denseOpen.toScheme) := z.property
     rw [R.componentOpen_carrier] at hzD
     exact hzD
-  obtain ⟨z', hz'W, hz'q⟩ := (C.isGenericPoint i).mem_open_set_iff (q ''ᵁ W').2 |>.2 hWcomp
+  obtain ⟨z', hz'W, hz'q⟩ := (C.isGenericPoint i).mem_open_set_iff (q ''ᵁ W').is_open' |>.2 hWcomp
   have hz'x : z' = x := q.isOpenEmbedding.injective (hz'q.trans hx.symm)
   exact ⟨x, by simpa [W'] using hz'x ▸ hz'W, rfl⟩
 
@@ -152,7 +152,7 @@ private lemma stalkMap_comp_baseTarget_eq (R : IrreducibleComponentReduction C)
     have hcancel : eHy (eY a) = a := by
       simpa [RingHom.comp_apply] using DFunLike.congr_fun he a
     rwa [hcancel] at h
-  show qmap (dmap (pYmap (eY a))) = _
+  change qmap (dmap (pYmap (eY a))) = _
   rw [hdi_a]
   have hpx : (pX.stalkMap x).hom.comp
       (eqToHom (congrArg (fun z ↦ C.S.presheaf.stalk z) hsX).symm).hom =
@@ -189,7 +189,7 @@ private lemma stalkMap_comp_stalkIso_eq (R : IrreducibleComponentReduction C)
           f.stalkMap ⟨x, hxV⟩ ≫ (V.stalkIso ⟨x, hxV⟩).hom =
         di.stalkMap ≫ q.stalkMap x := by
     apply CommRingCat.hom_ext
-    show ((V.stalkIso ⟨x, hxV⟩).hom.hom.comp
+    change ((V.stalkIso ⟨x, hxV⟩).hom.hom.comp
           ((f.stalkMap ⟨x, hxV⟩).hom.comp
             (eqToHom (congrArg (fun y ↦ C.Y.presheaf.stalk y) hfy.symm)).hom)) =
         (q.stalkMap x).hom.comp di.stalkMap.hom
@@ -242,24 +242,17 @@ private theorem component_map_exists
   have hVdense : Dense (V : Set D.toScheme) := dense_iff_inter_open.mpr fun W hW ⟨z, hz⟩ ↦
     ⟨x, (hxgeneric.mem_open_set_iff hW).2 ⟨z, Set.mem_univ _, hz⟩, hxV⟩
   let m : D.toScheme.PartialMap C.Y := ⟨V, hVdense, f⟩
-  let : D.toScheme.Over C.S := ⟨pX⟩
-  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
-  let : m.IsOver C.S := by
-    rw [Scheme.PartialMap.isOver_iff]
-    exact hf
-  have hmo : m.toRationalMap.IsOver C.S := inferInstance
-  have hrat : m.toRationalMap.compHom C.toBaseTarget = pX.toRationalMap := by
-    have hrat := (Scheme.RationalMap.isOver_iff).mp hmo
-    change m.toRationalMap.compHom C.toBaseTarget = pX.toRationalMap at hrat
-    simpa [pX, q] using hrat
+  have : m.IsOver pX C.toBaseTarget := Scheme.PartialMap.isOver_iff.mpr hf
+  have hrat : m.toRationalMap.compHom C.toBaseTarget = pX.toRationalMap :=
+    Scheme.RationalMap.isOver_iff.mp inferInstance
   let r : ComponentRationalMapsOver C R.denseOpen D := ⟨m.toRationalMap, hrat⟩
   refine ⟨r, ?_⟩
   let z : m.domain := ⟨x, hxV⟩
   have hover : m.hom ≫ C.toBaseTarget =
       m.domain.ι ≫ D.ι ≫ R.denseOpen.ι ≫ C.toBaseSource := by
-    show f ≫ C.toBaseTarget = V.ι ≫ D.ι ≫ R.denseOpen.ι ≫ C.toBaseSource
+    change f ≫ C.toBaseTarget = V.ι ≫ D.ι ≫ R.denseOpen.ι ≫ C.toBaseSource
     simpa [pX, q, Category.assoc] using hf
-  have hz : z.1.1.1 = C.genericPoint i := rfl
+  have hz : z.val.val.val = C.genericPoint i := rfl
   have hpoint := R.componentGenericPointMap_point i r m rfl hover z hz
   have hstalkR := R.componentGenericPointMap_stalk i r m rfl hover z hz
   have hlocalChainEq :

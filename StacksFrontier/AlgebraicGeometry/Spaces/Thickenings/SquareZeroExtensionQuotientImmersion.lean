@@ -77,25 +77,26 @@ variable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (E : SquareZeroExtension B
 
 /-- **The inclusion `U ⟶ U'` of an étale chart into its thickening**, as a morphism of the big
 fppf site of `S`, when the site contains `U'`. -/
-noncomputable def chartInclusionOver (U : SmallEtale B S hS X.1)
+noncomputable def chartInclusionOver (U : SmallEtale B S hS X.obj)
     (hU : B.Contains (E.chartRealizedScheme U)) :
     U.obj.left ⟶ E.chartRealizedSchemeOver hS U hU :=
   BigFppfOver.homMk B S hS hU _ (E.chartInclusion U)
     (E.chartInclusion_comp_chartRealizedSchemeToBaseScheme U)
 
 /-- The underlying morphism of schemes of `chartInclusionOver` is `chartInclusion`. -/
-theorem toScheme_map_chartInclusionOver (U : SmallEtale B S hS X.1)
+theorem toScheme_map_chartInclusionOver (U : SmallEtale B S hS X.obj)
     (hU : B.Contains (E.chartRealizedScheme U)) :
     (BigFppfOver.toScheme B S hS).map (E.chartInclusionOver U hU) = E.chartInclusion U :=
   BigFppfOver.toScheme_map_homMk B S hS hU _ _ _
 
 /-- `U ⟶ U'` is natural in the chart. -/
-theorem chartInclusionOver_comp_chartRealizedSchemeOverMap {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
+theorem chartInclusionOver_comp_chartRealizedSchemeOverMap {U V : SmallEtale B S hS X.obj}
+    (g : V ⟶ U)
     (hU : B.Contains (E.chartRealizedScheme U)) (hV : B.Contains (E.chartRealizedScheme V)) :
     E.chartInclusionOver V hV ≫ E.chartRealizedSchemeOverMap hS g hU hV =
-      (SmallEtale.toOver B S hS X.1).map g ≫ E.chartInclusionOver U hU :=
+      (SmallEtale.toOver B S hS X.obj).map g ≫ E.chartInclusionOver U hU :=
   BigFppfOver.map_toScheme_injective B S hS (by
-    show (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
+    change (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
     rw [Functor.map_comp, Functor.map_comp, toScheme_map_chartInclusionOver,
       toScheme_map_chartInclusionOver, toScheme_map_chartRealizedSchemeOverMap]
     exact E.chartInclusion_comp_chartRealizedSchemeMap g)
@@ -113,7 +114,7 @@ presentations, compatibly with the two maps from `U`. -/
 noncomputable def presentationQuotientIso :
     letI := hasSheafify_bigFppfOver B S hS
     (Stacks.Groupoids.quotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-      (relation B S hS P.source P.target)).obj ≅ X.1 :=
+      (relation B S hS P.source P.target)).obj ≅ X.obj :=
   letI _ := hasSheafify_bigFppfOver B S hS
   Classical.choose (exists_quotientSheaf_iso B S hS (hX := X.property) P.toSpace P.source
     P.target P.isPullback P.surjective P.etale)
@@ -164,7 +165,7 @@ noncomputable def thickeningImmersion : X ⟶ E.thickeningQuotient hS P hU hR :=
 /-- The quotient map `U' ⟶ X'`. -/
 noncomputable abbrev thickeningQuotientMap :
     yoneda.obj (E.chartRealizedSchemeOver hS (presentationChart P) hU) ⟶
-      (E.thickeningQuotient hS P hU hR).1 :=
+      (E.thickeningQuotient hS P hU hR).obj :=
   letI _ := hasSheafify_bigFppfOver B S hS
   Space.quotientMap B S hS (E.chartRealizedSchemeOverMap hS (presentationRelationSourceHom P) hU hR)
     (E.chartRealizedSchemeOverMap hS (presentationRelationTargetHom P) hU hR)
@@ -180,7 +181,8 @@ theorem isPullback_thickeningImmersion :
     (E.presentation_target_comp_chartInclusionOver P hU hR)
     (E.isPullback_presentation_chartInclusion P hU hR)
   refine sq.of_iso (Iso.refl _) (presentationQuotientIso P) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-  · simpa using quotientMap_comp_presentationQuotientIso_hom P
+  · simp only [Iso.refl_hom, Category.id_comp]
+    exact (quotientMap_comp_presentationQuotientIso_hom P)
   · simp
   · exact (Category.comp_id _).trans (Iso.hom_inv_id_assoc _ _).symm
   · exact (Category.comp_id _).trans (Category.id_comp _).symm
@@ -292,9 +294,9 @@ theorem isFirstOrderThickening_range_thickeningImmersion :
       (E.presheaf_isFirstOrderThickening_thickeningImmersion P hU hR)
   refine ⟨hth, fun W ↦ ?_⟩
   have hn : Stacks.Thickenings.IsFirstOrderThickening
-      ((BigFppfOver.toScheme B S hS).map (hth.1.2.rep.snd W.1.hom)) :=
+      ((BigFppfOver.toScheme B S hS).map (hth.1.2.rep.snd W.obj.hom)) :=
     hQ.property_snd _
-  have hqc : QuasiCompact ((BigFppfOver.toScheme B S hS).map (hth.1.2.rep.snd W.1.hom)) := by
+  have hqc : QuasiCompact ((BigFppfOver.toScheme B S hS).map (hth.1.2.rep.snd W.obj.hom)) := by
     have hci := hn.1
     infer_instance
   rw [definingIdealAt_eq_ker B S hS (E.thickeningQuotient hS P hU hR)

@@ -27,28 +27,28 @@ universe u
 namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1)
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val)
   {X X₀ : AlgebraicSpaces B S hS} (ρ : X ≅ X₀)
-  (g : X₀ ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+  (g : X₀ ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- `fibreRingIso` on the thickened base, as a map of sheaves of rings in the spelling of the
 two extension problems. -/
 def fibreAmbientMap :
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((inverseImageCommRingFunctor (problem (ρ.hom ≫ g) hZ).f.toToposHom).obj
           (problem (ρ.hom ≫ g) hZ).baseExtension) ⟶
       ((smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).sheafPushforwardContinuous
-        RingCat.{u} (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X₀.1)).obj
-        ((sheafCompose (SmallEtale.topology B S hS X₀.1)
+        RingCat.{u} (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X₀.obj)).obj
+        ((sheafCompose (SmallEtale.topology B S hS X₀.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).obj
           ((inverseImageCommRingFunctor (problem g hZ).f.toToposHom).obj
             (problem g hZ).baseExtension)) :=
-  (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+  (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
     (fibreRingIso ρ g (baseExtension hZ).extension).hom
 
 /-- On sections over `U`, `fibreAmbientMap ρ g` is the component of `fibreRingIso` at `U`. -/
-theorem fibreAmbientMap_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem fibreAmbientMap_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ((smallEtaleInverseImageRing B S hS (ρ.hom ≫ g)).obj (baseExtension hZ).extension).obj.obj
       U) :
     (fibreAmbientMap hZ ρ g).hom.app U a =
@@ -65,27 +65,27 @@ theorem isIdealLift_fibreIdealApp :
 
 /-- The inclusion of the base ideal of `problem g₁` is injective on sections over every `V`. -/
 theorem injective_fibreIdealInclusion {X₁ : AlgebraicSpaces B S hS}
-    (g₁ : X₁ ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (V : (SmallEtale B S hS X₁.1)ᵒᵖ) :
+    (g₁ : X₁ ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (V : (SmallEtale B S hS X₁.obj)ᵒᵖ) :
     Function.Injective ((problem g₁ hZ).idealInclusion.val.app V) :=
   fun _ _ h => fibreIdeal_ext hZ g₁ h
 
 /-- `fibreRingIso` commutes with the maps induced by the reduction `𝒪_{Y'} ⟶ 𝒪_Y` of the
 thickening, as maps of sheaves of rings. -/
 theorem fibreRingIso_reduction_comm :
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((smallEtaleInverseImageRing B S hS (ρ.hom ≫ g)).map (baseExtension hZ).reduction) ≫
-      (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         (fibreRingIso ρ g (smallEtaleRingedTopos B S hS _).O).hom =
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         (fibreRingIso ρ g (baseExtension hZ).extension).hom ≫
       ((smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).sheafPushforwardContinuous
-        RingCat.{u} (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X₀.1)).map
-        ((sheafCompose (SmallEtale.topology B S hS X₀.1)
+        RingCat.{u} (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X₀.obj)).map
+        ((sheafCompose (SmallEtale.topology B S hS X₀.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map
           ((smallEtaleInverseImageRing B S hS g).map (baseExtension hZ).reduction)) := by
   have h := congrArg
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
     (fibreRingIso_naturality ρ g (baseExtension hZ).reduction)
   rw [Functor.map_comp, Functor.map_comp] at h
   exact h
@@ -93,37 +93,37 @@ theorem fibreRingIso_reduction_comm :
 /-- The inverse image along `g₁` of the reduction `𝒪_{Y'} ⟶ 𝒪_Y`, as a map of sheaves of rings,
 is locally surjective. -/
 instance isLocallySurjective_forget_inverseImage_baseReduction {X₁ : AlgebraicSpaces B S hS}
-    (g₁ : X₁ ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X₁.1)
-      ((sheafCompose (SmallEtale.topology B S hS X₁.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (g₁ : X₁ ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X₁.obj)
+      ((sheafCompose (SmallEtale.topology B S hS X₁.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((smallEtaleInverseImageRing B S hS g₁).map (baseExtension hZ).reduction)).hom :=
   ⟨fun s => (isLocallySurjective_inverseImage_baseReduction hZ g₁).imageSieve_mem s⟩
 
 /-- `fibreRingIso` on the reduced base, as a map of sheaves of rings in the spelling of the
 two extension problems; pushing forward along it is `fibreScalarRes ρ g`. -/
 def fibreReducedMap :
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((inverseImageCommRingFunctor (problem (ρ.hom ≫ g) hZ).f.toToposHom).obj
           (smallEtaleRingedTopos B S hS _).O) ⟶
       ((smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).sheafPushforwardContinuous
-        RingCat.{u} (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X₀.1)).obj
-        ((sheafCompose (SmallEtale.topology B S hS X₀.1)
+        RingCat.{u} (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X₀.obj)).obj
+        ((sheafCompose (SmallEtale.topology B S hS X₀.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).obj
           ((inverseImageCommRingFunctor (problem g hZ).f.toToposHom).obj
             (smallEtaleRingedTopos B S hS _).O)) :=
-  (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+  (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
     (fibreRingIso ρ g (smallEtaleRingedTopos B S hS _).O).hom
 
 /-- `fibreAmbientMap ρ g` and `fibreReducedMap ρ g` commute with the base reductions of
 `problem (ρ ≫ g)` and `problem g`. -/
 theorem fibreMaps_comm :
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((inverseImageCommRingFunctor (problem (ρ.hom ≫ g) hZ).f.toToposHom).map
           (problem (ρ.hom ≫ g) hZ).baseReduction) ≫ fibreReducedMap hZ ρ g =
       fibreAmbientMap hZ ρ g ≫
         ((smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).sheafPushforwardContinuous
-          RingCat.{u} (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X₀.1)).map
-          ((sheafCompose (SmallEtale.topology B S hS X₀.1)
+          RingCat.{u} (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X₀.obj)).map
+          ((sheafCompose (SmallEtale.topology B S hS X₀.obj)
             (forget₂ CommRingCat.{u} RingCat.{u})).map
             ((inverseImageCommRingFunctor (problem g hZ).f.toToposHom).map
               (problem g hZ).baseReduction)) :=
@@ -131,11 +131,15 @@ theorem fibreMaps_comm :
 
 /-- The base reduction of `problem (ρ ≫ g)`, as a map of sheaves of rings, is locally
 surjective. -/
-instance : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+theorem isLocallySurjective_presheaf_smallEtale :
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((inverseImageCommRingFunctor (problem (ρ.hom ≫ g) hZ).f.toToposHom).map
           (problem (ρ.hom ≫ g) hZ).baseReduction)).hom :=
   isLocallySurjective_forget_inverseImage_baseReduction hZ (ρ.hom ≫ g)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatThickeningDeformation.isLocallySurjective_presheaf_smallEtale
 
 /-- `fibreAmbientMap ρ g` is an isomorphism. -/
 instance : IsIso (fibreAmbientMap hZ ρ g) := by
@@ -155,7 +159,7 @@ def fibreIdealLift :
 /-- The map of base ideals `fibreIdealLift ρ g` is an isomorphism. -/
 theorem isIso_fibreIdealLift : IsIso (fibreIdealLift hZ ρ g) :=
   SheafOfModules.isIso_idealLift _ _ _ _ fun U =>
-    ⟨(isIdealLift_fibreIdealApp hZ ρ g).injective (injective_fibreIdealInclusion hZ g)
+    ⟨(isIdealLift_fibreIdealApp hZ ρ g).injective
         (injective_fibreIdealInclusion hZ (ρ.hom ≫ g)) U,
       (isIdealLift_fibreIdealApp hZ ρ g).surjective (fibreReducedMap hZ ρ g)
         (injective_fibreIdealInclusion hZ g) (fibreMaps_comm hZ ρ g) (problem g hZ).idealZero

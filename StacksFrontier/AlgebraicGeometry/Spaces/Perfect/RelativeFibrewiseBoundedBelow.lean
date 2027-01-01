@@ -32,6 +32,15 @@ of Stacks 0GHJ.
 * [Stacks Project, Tag 0GHJ](https://stacks.math.columbia.edu/tag/0GHJ)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 attribute [local instance] AlgebraicGeometry.Space.sheafTensor_additive_inverseImageRingedSite_over
@@ -45,14 +54,9 @@ open CategoryTheory CategoryTheory.Limits StacksDraft.TorAmplitude
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Stacks 0GHJ along a flat ring map of finite presentation, at the canonical derived tensor
 product.** For `φ : R ⟶ A` flat and of finite presentation and `K ∈ D(A)` pseudo-coherent, `K` is
@@ -88,11 +92,12 @@ private theorem exists_isAffineOpen_mem_of_scheme {Y : Scheme} (t : Y) :
 /-- The derived sections of a pseudo-coherent `E` on the chart of an affine chart square are
 pseudo-coherent. -/
 private theorem isPseudoCoherent_representedAffineDerivedSections_chart {f : X ⟶ representedSpace T}
-    (c : OpenAffineChartSquare f) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) (hEq : QcohDerived B S hS X E) :
+    (c : OpenAffineChartSquare f) (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) (hEq : QcohDerived B S
+        hS X E) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((representedAffineDerivedSections B S hS
-        ((SmallEtale.toOver B S hS X.1).obj c.toChartDiagram.U)).obj
+        ((SmallEtale.toOver B S hS X.obj).obj c.toChartDiagram.U)).obj
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X c.toChartDiagram.U)).obj
           E)) :=
   (StacksDraft.PseudoCoherence.pseudoCoherent_iff_all _).2 fun m =>
@@ -105,8 +110,9 @@ of an affine chart square is perfect relative to the base chart exactly when its
 and all their derived fibres are bounded below. -/
 private theorem isPerfectRelativeToCanonical_chart_iff_isGE (f : X ⟶ representedSpace T)
     (hfl : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (c : OpenAffineChartSquare f) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) (hEq : QcohDerived B S hS X E) :
+    (c : OpenAffineChartSquare f) (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) (hEq : QcohDerived B S
+        hS X E) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS
         (representedSpaceMap B S hS c.toChartDiagram.g)
         (isFlat_yoneda_map B S hS c.toChartDiagram.g (flat_chartDiagram_g f hfl c.toChartDiagram))
@@ -115,7 +121,7 @@ private theorem isPerfectRelativeToCanonical_chart_iff_isGE (f : X ⟶ represent
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X c.toChartDiagram.U)).obj
           E) ↔
       (∃ a : ℤ, ((representedAffineDerivedSections B S hS
-          ((SmallEtale.toOver B S hS X.1).obj c.toChartDiagram.U)).obj
+          ((SmallEtale.toOver B S hS X.obj).obj c.toChartDiagram.U)).obj
           ((smallEtaleDerivedModulePullback B S hS
             (chartToSpace B S hS X c.toChartDiagram.U)).obj E)).IsGE a) ∧
         ∀ p : PrimeSpectrum Γ(chartScheme c.toChartDiagram.V, ⊤), ∃ a : ℤ,
@@ -125,7 +131,7 @@ private theorem isPerfectRelativeToCanonical_chart_iff_isGE (f : X ⟶ represent
                 ((BigFppfOver.toScheme B S hS).map
                   c.toChartDiagram.g).appTop.hom).mapDerivedCategory.obj
                 ((representedAffineDerivedSections B S hS
-                  ((SmallEtale.toOver B S hS X.1).obj c.toChartDiagram.U)).obj
+                  ((SmallEtale.toOver B S hS X.obj).obj c.toChartDiagram.U)).obj
                   ((smallEtaleDerivedModulePullback B S hS
                     (chartToSpace B S hS X c.toChartDiagram.U)).obj E)))).IsGE a :=
   (isPerfectRelativeToCanonical_chart_iff f hfl hlfp c.toChartDiagram E hEq).trans
@@ -140,14 +146,14 @@ private theorem isPerfectRelativeToCanonical_chart_iff_isGE (f : X ⟶ represent
 below, and so are its derived pullbacks to the fibres. -/
 private theorem isLocallyBoundedBelow_of_isPerfectRelativeToCanonical (f : X ⟶ representedSpace T)
     (hfl : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E)
     (hrel : IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hlfp E) :
     IsLocallyBoundedBelow X E ∧ ∀ s : (BigFppfOver.toScheme B S hS).obj T,
       IsLocallyBoundedBelow (residueFibre f s)
         ((smallEtaleDerivedModulePullback B S hS (residueFibreι f s)).obj E) := by
   have hEq : QcohDerived B S hS X E :=
-    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE
+    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE
   have hc := fun c : OpenAffineChartSquare f =>
     (isPerfectRelativeToCanonical_chart_iff_isGE f hfl hlfp c E hE hEq).1
       (isPerfectRelativeToCanonical_smallEtaleDerivedModulePullback_of_isEtale
@@ -164,7 +170,7 @@ private theorem isLocallyBoundedBelow_of_isPerfectRelativeToCanonical (f : X ⟶
     have := c.isAffine_U
     refine ⟨c.U, hx, a, fun i hi => (isZero_over_homology_iff X E c.U i).2 ?_⟩
     exact (isZero_homology_iff_representedAffineDerivedSections
-      ((SmallEtale.toOver B S hS X.1).obj c.toChartDiagram.U) _
+      ((SmallEtale.toOver B S hS X.obj).obj c.toChartDiagram.U) _
       (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
         (chartToSpace B S hS X c.U) E hEq)
       i).2 ((DerivedCategory.isGE_iff _ a).1 ha i hi)
@@ -187,14 +193,14 @@ private theorem isLocallyBoundedBelow_of_isPerfectRelativeToCanonical (f : X ⟶
 together with its derived pullbacks to the fibres, is `T`-perfect. -/
 private theorem isPerfectRelativeToCanonical_of_isLocallyBoundedBelow (f : X ⟶ representedSpace T)
     (hfl : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E)
     (hbdd : IsLocallyBoundedBelow X E)
     (hfib : ∀ s : (BigFppfOver.toScheme B S hS).obj T, IsLocallyBoundedBelow (residueFibre f s)
       ((smallEtaleDerivedModulePullback B S hS (residueFibreι f s)).obj E)) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hlfp E := by
   have hEq : QcohDerived B S hS X E :=
-    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE
+    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE
   refine isPerfectRelativeToCanonical_of_forall_isEtale f hfl hlfp (ι := OpenAffineChartSquare f)
     (fun c => chartToSpace B S hS X c.toChartDiagram.U)
     (fun c => representedSpaceMap B S hS c.toChartDiagram.g)
@@ -213,7 +219,7 @@ private theorem isPerfectRelativeToCanonical_of_isLocallyBoundedBelow (f : X ⟶
   · refine (isPerfectRelativeToCanonical_chart_iff_isGE f hfl hlfp c E hE hEq).2 ⟨?_, fun p => ?_⟩
     · have := c.isAffine_U
       exact (isLocallyBoundedBelow_iff_exists_isGE_representedAffineDerivedSections
-        ((SmallEtale.toOver B S hS X.1).obj c.toChartDiagram.U) _
+        ((SmallEtale.toOver B S hS X.obj).obj c.toChartDiagram.U) _
         (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
           (chartToSpace B S hS X c.toChartDiagram.U) E hEq)).1
         (isLocallyBoundedBelow_smallEtaleDerivedModulePullback _
@@ -241,8 +247,8 @@ pullback `L(X_s ⟶ X)^*E` to the fibre `X_s = X ×_T Spec κ(s)` is locally bou
 @[stacks 0GFK]
 theorem isPerfectRelativeToCanonical_iff_isLocallyBoundedBelow (f : X ⟶ representedSpace T)
     (hfl : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hlfp E ↔
       IsLocallyBoundedBelow X E ∧ ∀ s : (BigFppfOver.toScheme B S hS).obj T,
         IsLocallyBoundedBelow (residueFibre f s)

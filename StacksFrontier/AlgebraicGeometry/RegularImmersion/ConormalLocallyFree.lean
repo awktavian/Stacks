@@ -78,7 +78,7 @@ theorem finite_projective_of_ringEquiv {A B : Type u} [CommRing A] [CommRing B] 
   have _ := hproj
   have _ := RingHomInvPair.of_ringEquiv σ
   have _ := RingHomInvPair.of_ringEquiv_symm σ
-  obtain ⟨s, hsfin, hs⟩ := Submodule.fg_def.mp hfin.1
+  obtain ⟨s, hsfin, hs⟩ := Submodule.fg_def.mp hfin.fg_top
   refine ⟨⟨?_⟩, Module.Projective.of_equiv (σ := (σ : A →+* B)) (σ' := (σ.symm : B →+* A))
     { toFun := φ, invFun := φ.symm, map_add' := φ.map_add, map_smul' := hφ,
       left_inv := φ.left_inv, right_inv := φ.right_inv }⟩
@@ -132,12 +132,12 @@ theorem isFiniteLocallyFree_restrict_fromSpec (F : X.Modules) [F.IsQuasicoherent
 whose points lies in an affine open `U` with `Γ(F, U)` a finite locally free `Γ(X, U)`-module is
 a finite locally free `𝒪_X`-module. -/
 theorem isFiniteLocallyFree_of_module_affineOpens (F : X.Modules) [F.IsQuasicoherent]
-    (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
-      Module.IsFiniteLocallyFree Γ(X, U.1) Γ(F, U.1)) :
+    (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
+      Module.IsFiniteLocallyFree Γ(X, U.val) Γ(F, U.val)) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} F := by
   refine (Scheme.Modules.isFiniteLocallyFree_iff F).mp fun x => ?_
   obtain ⟨U, hxU, hmod⟩ := h x
-  have hU : IsAffineOpen U.1 := U.2
+  have hU : IsAffineOpen U.val := U.property
   have hx : x ∈ Set.range hU.fromSpec.base := by
     rw [← Scheme.Hom.coe_opensRange, hU.opensRange_fromSpec]
     exact hxU
@@ -163,36 +163,36 @@ with an equation `hC` identifying it with `Stacks.Conormal.conormalSheaf i`. -/
 theorem exists_affineOpen_isFiniteLocallyFree_sections_conormalSheaf (i : Z ⟶ X) [IsImmersion i]
     (h : IsQuasiRegularImmersion i) (C : Z.Modules)
     (hC : C = Stacks.Conormal.conormalSheaf i) (z : Z) :
-    ∃ U : Z.affineOpens, z ∈ U.1 ∧ Module.IsFiniteLocallyFree Γ(Z, U.1) Γ(C, U.1) := by
+    ∃ U : Z.affineOpens, z ∈ U.val ∧ Module.IsFiniteLocallyFree Γ(Z, U.val) Γ(C, U.val) := by
   have hgen := (_root_.AlgebraicGeometry.isQuasiRegularIdealSheaf_iff_kerGeneratedBy
     i.liftCoborder).mp h
   obtain ⟨V, hzV, r, f, hspan, hqseq⟩ := hgen (i.liftCoborder.base z) (subset_closure ⟨z, rfl⟩)
-  obtain ⟨I, e, he⟩ := Stacks.Conormal.exists_affineModel i.liftCoborder V.1 V.2
-  have hI : RingHom.ker (i.liftCoborder.app V.1).hom = I := by
-    have hk := Stacks.Conormal.ker_appLE_eq_of_affineModel i.liftCoborder V.1 V.2 I e he
+  obtain ⟨I, e, he⟩ := Stacks.Conormal.exists_affineModel i.liftCoborder V.val V.property
+  have hI : RingHom.ker (i.liftCoborder.app V.val).hom = I := by
+    have hk := Stacks.Conormal.ker_appLE_eq_of_affineModel i.liftCoborder V.val V.property I e he
     rwa [Scheme.Hom.appLE_eq_app] at hk
   subst hI
-  have hsurj : Function.Surjective (i.liftCoborder.app V.1).hom :=
-    i.liftCoborder.app_surjective V.1 V.2
+  have hsurj : Function.Surjective (i.liftCoborder.app V.val).hom :=
+    i.liftCoborder.app_surjective V.val V.property
   obtain ⟨hfin, hproj⟩ := Quasiregular.cotangent_finite_projective_of_quasiregular _
     (hspan ▸ Quasiregular.isQuasiregularIdeal_span_range f hqseq)
-  have hc : (ModuleCat.restrictScalars (i.liftCoborder.app V.1).hom).obj
-      (ModuleCat.of Γ(Z, i.liftCoborder ⁻¹ᵁ V.1) Γ(C, i.liftCoborder ⁻¹ᵁ V.1)) ≅
-        ModuleCat.of Γ(i.coborderRange.toScheme, V.1)
-          (RingHom.ker (i.liftCoborder.app V.1).hom).Cotangent := by
+  have hc : (ModuleCat.restrictScalars (i.liftCoborder.app V.val).hom).obj
+      (ModuleCat.of Γ(Z, i.liftCoborder ⁻¹ᵁ V.val) Γ(C, i.liftCoborder ⁻¹ᵁ V.val)) ≅
+        ModuleCat.of Γ(i.coborderRange.toScheme, V.val)
+          (RingHom.ker (i.liftCoborder.app V.val).hom).Cotangent := by
     subst hC
     exact Stacks.Conormal.pushforwardConormalIsoCotangent i i.coborderRange i.liftCoborder
-      i.liftCoborder_ι V.1 V.2 _ e he
-  refine ⟨⟨i.liftCoborder ⁻¹ᵁ V.1,
-    Stacks.Conormal.isAffineOpen_preimage_of_affineModel i.liftCoborder V.1 _ e⟩, hzV, ?_⟩
+      i.liftCoborder_ι V.val V.property _ e he
+  refine ⟨⟨i.liftCoborder ⁻¹ᵁ V.val,
+    Stacks.Conormal.isAffineOpen_preimage_of_affineModel i.liftCoborder V.val _ e⟩, hzV, ?_⟩
   refine (Module.isFiniteLocallyFree_iff_finite_projective _ _).mpr
     (finite_projective_of_ringEquiv
       (RingHom.quotientKerEquivOfSurjective hsurj) hc.toLinearEquiv.symm.toAddEquiv ?_ hfin hproj)
   intro a x
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
-  have hsmul : (Ideal.Quotient.mk (RingHom.ker (i.liftCoborder.app V.1).hom) a) • x = a • x :=
+  have hsmul : (Ideal.Quotient.mk (RingHom.ker (i.liftCoborder.app V.val).hom) a) • x = a • x :=
     (IsScalarTower.algebraMap_smul _ a x).symm
-  show hc.toLinearEquiv.symm _ = _
+  change hc.toLinearEquiv.symm _ = _
   rw [hsmul, hc.toLinearEquiv.symm.map_smul]
   rfl
 

@@ -52,12 +52,12 @@ public theorem isPushout_C_mapRingHom_C (k' : Type u) [CommRing k'] :
       (CommRingCat.ofHom (mapRingHom (C : k' →+* Polynomial k'))) := by
   let iA : Algebra (Polynomial k') (Polynomial (Polynomial k')) :=
     Polynomial.algebra k' (Polynomial k')
-  let iS : Algebra (Polynomial k') (Polynomial (Polynomial k')) := Polynomial.algebraOfAlgebra
+  let iS : Algebra (Polynomial k') (Polynomial (Polynomial k')) := AddMonoidAlgebra.algebra
   have hA : @IsScalarTower k' (Polynomial k') (Polynomial (Polynomial k')) _
       (@Algebra.toSMul _ _ _ _ iA) _ := by
     refine @IsScalarTower.of_algebraMap_eq k' (Polynomial k') (Polynomial (Polynomial k')) _ _ _ _
       iA _ fun r => ?_
-    show C (C r) = mapRingHom C (C r)
+    change C (C r) = mapRingHom C (C r)
     simp
   have hS : @IsScalarTower k' (Polynomial k') (Polynomial (Polynomial k')) _
       (@Algebra.toSMul _ _ _ _ iS) _ := by
@@ -78,7 +78,7 @@ public theorem isPushout_C_mapRingHom (k k' : Type u) [CommRing k] [CommRing k']
   let iA : Algebra (Polynomial k) (Polynomial k') := Polynomial.algebra k k'
   have hA : IsScalarTower k (Polynomial k) (Polynomial k') :=
     IsScalarTower.of_algebraMap_eq fun r => by
-      show C (algebraMap k k' r) = mapRingHom (algebraMap k k') (C r)
+      change C (algebraMap k k' r) = mapRingHom (algebraMap k k') (C r)
       simp
   exact CommRingCat.isPushout_of_isPushout k k' (Polynomial k) (Polynomial k')
 
@@ -120,19 +120,19 @@ variable {B : BigEtaleSite.{u}} {hL : schemeSizeBelow B.cutoff (Spec (.of (Polyn
 /-- **Evaluation at a point of the `t`-line**: `Spec κ(y) → Spec k'[t] → Spec A` is the spectrum
 of `A → k'[t] → κ(y)` (`Stacks.EtaleCohomology.laumonPointRingHom`). -/
 public theorem fromSpecResidueField_comp_SpecMap_laumonPointRingHom
-    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1) {A : CommRingCat.{u}}
+    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj) {A : CommRingCat.{u}}
     (ψ : A ⟶ CommRingCat.of (Polynomial k')) :
-    (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.fromSpecResidueField y ≫ Spec.map ψ =
+    (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.fromSpecResidueField y ≫ Spec.map ψ =
       Spec.map (ψ ≫ CommRingCat.ofHom (laumonPointRingHom (𝟙 _) y)) := by
   have h₁ := Scheme.fromSpecResidueField_toSpecΓ
-    (X := (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1) y
+    (X := (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj) y
   have h₂ := toSpecΓ_SpecMap_ΓSpecIso_inv (CommRingCat.of (Polynomial k'))
   have h₃ : ψ ≫ CommRingCat.ofHom (laumonPointRingHom (𝟙 _) y) =
       ψ ≫ (Scheme.ΓSpecIso (CommRingCat.of (Polynomial k'))).inv ≫
-        (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.Γevaluation y := by
+        (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.Γevaluation y := by
     ext a
     simp [laumonPointRingHom]
-  calc _ = (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.fromSpecResidueField y ≫
+  calc _ = (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.fromSpecResidueField y ≫
         ((Spec (CommRingCat.of (Polynomial k'))).toSpecΓ ≫
           Spec.map (Scheme.ΓSpecIso (CommRingCat.of (Polynomial k'))).inv) ≫ Spec.map ψ := by
         rw [h₂, Category.id_comp]
@@ -149,19 +149,19 @@ being the spectrum of `k → k'[t] → κ(y)`. -/
 public theorem isPullback_laumonFibre_curve {U : Scheme.{u}} (f : U ⟶ Spec (.of k))
     (e : U ⟶ Spec (.of (Polynomial k))) [IsIso e]
     (he : e ≫ Spec.map (CommRingCat.ofHom (algebraMap k (Polynomial k))) = f)
-    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1) {Y : B.Scheme}
+    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj) {Y : B.Scheme}
     (i : Y ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS)
-    (fY : Y.1 ⟶
-      Spec (.of ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.residueField y)))
+    (fY : Y.obj ⟶
+      Spec (.of ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.residueField y)))
     (hY : IsPullback (B.inclusion.map i) fY (B.inclusion.map (laumonFamilyProjection k' B hS hL))
-      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.fromSpecResidueField y)) :
+      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.fromSpecResidueField y)) :
     IsPullback (B.inclusion.map i ≫
         (Spec.map (CommRingCat.ofHom (C : Polynomial k' →+* Polynomial (Polynomial k'))) ≫
           Spec.map (CommRingCat.ofHom (mapRingHom (algebraMap k k')))) ≫ inv e) fY f
       (Spec.map (CommRingCat.ofHom
         ((laumonPointRingHom (𝟙 _) y).comp (algebraMap k (Polynomial k'))))) := by
   have h := hY.paste_horiz (isPullback_laumonPlane_curve k k' f e he)
-  have hb : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.fromSpecResidueField y ≫
+  have hb : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.fromSpecResidueField y ≫
       Spec.map (CommRingCat.ofHom (C : k' →+* Polynomial k')) ≫
         Spec.map (CommRingCat.ofHom (algebraMap k k')) =
       Spec.map (CommRingCat.ofHom

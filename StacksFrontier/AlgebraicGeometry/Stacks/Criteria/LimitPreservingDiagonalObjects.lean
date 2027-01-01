@@ -63,7 +63,6 @@ attribute [local implicit_reducible] Cat.category StrictBicategory.category
   Pseudofunctor.CoGrothendieck.forget BasedCategory.ofFunctor
   PresheafOfCategories.objEquiv Functor.Fiber Functor.Fiber.fiberInclusion
   Functor.ChoiceOfPullbacks.sliceFunctor TwoFibreProductOver.fst
-  Over.post
 
 namespace AlgebraicGeometry.Stack
 
@@ -76,11 +75,11 @@ algebraic space representing `F` is relatively limit preserving. -/
 theorem exists_stage_eq_of_relativelyLimitPreserving
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (X : SpacesOverSmallerBase B U.left.1 S U.left.2 hS U.hom)
-    (ι : X.1.left ≅ (OverShriek.relocalizePresheafFunctor U.hom).obj F)
-    (hι : ∀ W t, X.1.hom.app W (ι.inv.app W t) = Over.homMk t.1.1 t.2)
-    (hrel : RelativelyLimitPreserving.{u, u, u, u} B S hS X.1.hom)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (X : SpacesOverSmallerBase B U.left.obj S U.left.property hS U.hom)
+    (ι : X.obj.left ≅ (OverShriek.relocalizePresheafFunctor U.hom).obj F)
+    (hι : ∀ W t, X.obj.hom.app W (ι.inv.app W t) = Over.homMk t.val.1 t.property)
+    (hrel : RelativelyLimitPreserving.{u, u, u, u} B S hS X.obj.hom)
     {I : Type u} [Category.{u} I] [IsCofiltered I]
     (D : I ⥤ Over U.left) (c : Cone D)
     (hc : IsLimit ((Over.forget U.left ⋙ B.inclusion).mapCone c))
@@ -132,21 +131,21 @@ theorem isLimitPreservingOnObjects_twoFibreProductDiagonal
   let q := Over.map Ui.hom
   let cy := 𝒴.val.p.chosenPullbacks
   let E := nestedOverToOver Ui
-  have hwbase : w.1.base = Ui := w.2
-  have hy₀ : 𝒴.val.p.obj (Fh.obj w.1.y) = Ui :=
-    (Functor.congr_obj hFcp w.1.y).trans (w.1.hy.trans hwbase)
-  let y₀ : 𝒴.val.p.Fiber Ui := ⟨Fh.obj w.1.y, hy₀⟩
+  have hwbase : w.val.base = Ui := w.property
+  have hy₀ : 𝒴.val.p.obj (Fh.obj w.val.y) = Ui :=
+    (Functor.congr_obj hFcp w.val.y).trans (w.val.hy.trans hwbase)
+  let y₀ : 𝒴.val.p.Fiber Ui := ⟨Fh.obj w.val.y, hy₀⟩
   let ypt := E ⋙ cy.sliceFunctor y₀
   have hyq : ypt ⋙ 𝒴.val.p = q := by
-    show E ⋙ cy.sliceFunctor y₀ ⋙ 𝒴.val.p = q
+    change E ⋙ cy.sliceFunctor y₀ ⋙ 𝒴.val.p = q
     rw [Functor.ChoiceOfPullbacks.sliceFunctor_comp]
     rfl
   obtain ⟨Fsp, hFsp, ⟨e⟩⟩ := hp Ui ypt hyq
   let P := TwoFibreProductOver.fst q 𝒳.val.p 𝒴.val.p ypt Fh
-  let X := (spacesOverSmallerBaseFunctor B Ui.left.1 S Ui.left.2 hS Ui.hom).obj ⟨Fsp, hFsp⟩
+  let X := (spacesOverSmallerBaseFunctor B Ui.left.obj S Ui.left.property hS Ui.hom).obj ⟨Fsp, hFsp⟩
   have hfp := (isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation
     B S hS 𝒳 𝒴 f hp).1 hlim Ui ypt hyq Fsp hFsp ⟨e⟩
-  have hrel : RelativelyLimitPreserving.{u, u, u, u} B S hS X.1.hom :=
+  have hrel : RelativelyLimitPreserving.{u, u, u, u} B S hS X.obj.hom :=
     relativelyLimitPreserving_of_isLocallyOfFinitePresentation B S hS
       X.property (isAlgebraicSpace_yoneda B S hS (Over.mk Ui.hom)) hfp
   let D₀ : Over i ⥤ Over Ui.left :=
@@ -159,12 +158,12 @@ theorem isLimitPreservingOnObjects_twoFibreProductDiagonal
     fun j => (D.obj j.left).property
   have hpt₀ : IsAffine ((Over.forget Ui.left ⋙ B.inclusion).obj c₀.pt) := c.pt.property
   have hbase₀ : q.obj c₀.pt = cs.pt := by
-    show Over.mk ((cs.π.app i).left ≫ Ui.hom) = cs.pt
+    change Over.mk ((cs.π.app i).left ≫ Ui.hom) = cs.pt
     rw [(cs.π.app i).w]
     rfl
   have hbase₁ : ∀ j : Over i, q.obj (D₀.obj j) = Ds.obj j.left := by
     intro j
-    show Over.mk ((Ds.map j.hom).left ≫ Ui.hom) = Ds.obj j.left
+    change Over.mk ((Ds.map j.hom).left ≫ Ui.hom) = Ds.obj j.left
     rw [(Ds.map j.hom).w]
     rfl
   have hstage : ∀ j : Over i,
@@ -172,19 +171,18 @@ theorem isLimitPreservingOnObjects_twoFibreProductDiagonal
     intro j
     apply Over.OverMorphism.ext
     simp [E, nestedOverToOver, nestedOverObject, D₀]
-    rfl
-  have hγw : Fh.map γ.a ≫ w.1.iso.hom = Fh.map γ.b := by
-    have h : Fh.map γ.a ≫ w.1.iso.hom = (Iso.refl (Fh.obj x.1)).hom ≫ Fh.map γ.b := γ.w
+  have hγw : Fh.map γ.a ≫ w.val.iso.hom = Fh.map γ.b := by
+    have h : Fh.map γ.a ≫ w.val.iso.hom = (Iso.refl (Fh.obj x.val)).hom ≫ Fh.map γ.b := γ.w
     rwa [Iso.refl_hom, Category.id_comp] at h
-  have hγbase : γ.hbase = eqToHom x.2 ≫ T.map (c.π.app i) ≫ eqToHom hwbase.symm :=
+  have hγbase : γ.hbase = eqToHom x.property ≫ T.map (c.π.app i) ≫ eqToHom hwbase.symm :=
     IsHomLift.fac' (BigFppfOver.twoFibreProduct.{u, u, u} B S hS 𝒳 𝒴 𝒳 f f).val.p
       (T.map (c.π.app i)) γ
-  have hlift : ∀ {a b : type_of% x.1} (φ : a ⟶ b), 𝒳.val.p.IsHomLift γ.hbase φ →
+  have hlift : ∀ {a b : type_of% x.val} (φ : a ⟶ b), 𝒳.val.p.IsHomLift γ.hbase φ →
       𝒳.val.p.IsHomLift (T.map (c.π.app i)) φ := fun φ h => by
     rw [hγbase] at h
     exact (IsHomLift.lift_comp_eqToHom_iff 𝒳.val.p (T.map (c.π.app i)) φ hwbase.symm).1
       ((IsHomLift.lift_eqToHom_comp_iff 𝒳.val.p
-        (T.map (c.π.app i) ≫ eqToHom hwbase.symm) φ x.2).1 h)
+        (T.map (c.π.app i) ≫ eqToHom hwbase.symm) φ x.property).1 h)
   have ha₁ : 𝒳.val.p.IsHomLift (T.map (c.π.app i)) γ.a := hlift _ γ.ha
   have ha₂ : 𝒳.val.p.IsHomLift (T.map (c.π.app i)) γ.b := hlift _ γ.hb
   let k₀ := (E.obj c₀.pt).hom
@@ -192,55 +190,55 @@ theorem isLimitPreservingOnObjects_twoFibreProductDiagonal
     apply Over.OverMorphism.ext
     simp only [Over.comp_left, Over.eqToHom_left]
     simp [k₀, E, nestedOverToOver, nestedOverObject, c₀, stageCone]
-  have hFb : 𝒴.val.p.IsHomLift k₀ (Fh.map γ.b : Fh.obj x.1 ⟶ y₀.1) := by
+  have hFb : 𝒴.val.p.IsHomLift k₀ (Fh.map γ.b : Fh.obj x.val ⟶ y₀.val) := by
     rw [hk₀]
-    have : 𝒴.val.p.IsHomLift (cs.π.app i) (Fh.map γ.b : Fh.obj x.1 ⟶ y₀.1) := by
+    have : 𝒴.val.p.IsHomLift (cs.π.app i) (Fh.map γ.b : Fh.obj x.val ⟶ y₀.val) := by
       have : 𝒳.val.p.IsHomLift (cs.π.app i) γ.b := by simpa [cs, T] using ha₂
       exact Functor.isHomLift_map_of_comp_eq hFcp (cs.π.app i) γ.b
     infer_instance
-  obtain ⟨κ₂, _, hκ₂, hκ₂fac⟩ : ∃ θ : ypt.obj c₀.pt ⟶ Fh.obj x.1, IsIso θ ∧
+  obtain ⟨κ₂, _, hκ₂, hκ₂fac⟩ : ∃ θ : ypt.obj c₀.pt ⟶ Fh.obj x.val, IsIso θ ∧
       𝒴.val.p.IsHomLift (𝟙 (q.obj c₀.pt)) θ ∧ θ ≫ Fh.map γ.b = cy.map k₀ y₀ :=
     exists_vertical_iso_of_isStronglyCartesian 𝒴.val.p k₀
-      (Fh.map γ.b : Fh.obj x.1 ⟶ y₀.1) (cy.map k₀ y₀)
+      (Fh.map γ.b : Fh.obj x.val ⟶ y₀.val) (cy.map k₀ y₀)
       (𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift k₀ _) (cy.isStronglyCartesian k₀ y₀)
   let C : TwoFibreProductOver q 𝒳.val.p 𝒴.val.p ypt Fh :=
-    ⟨q.obj c₀.pt, c₀.pt, x.1, rfl, x.2.trans hbase₀.symm, asIso κ₂, hκ₂⟩
+    ⟨q.obj c₀.pt, c₀.pt, x.val, rfl, x.property.trans hbase₀.symm, asIso κ₂, hκ₂⟩
   let j₀ : Over i := Over.mk (𝟙 i)
   have hk₁ : (E.obj (D₀.obj j₀)).hom = eqToHom (hbase₁ j₀) := by
     have h := hstage j₀
     rw [show Ds.map j₀.hom = 𝟙 Ui from Ds.map_id i] at h
     exact h.trans (Category.comp_id _)
-  have hidlift : 𝒴.val.p.IsHomLift (E.obj (D₀.obj j₀)).hom (𝟙 y₀.1) := by
+  have hidlift : 𝒴.val.p.IsHomLift (E.obj (D₀.obj j₀)).hom (𝟙 y₀.val) := by
     rw [hk₁]
     exact IsHomLift.id_lift_eqToHom_domain (hbase₁ j₀) (hy₀.trans (hbase₁ j₀).symm)
-  have hwisolift : 𝒴.val.p.IsHomLift (E.obj (D₀.obj j₀)).hom w.1.iso.hom := by
+  have hwisolift : 𝒴.val.p.IsHomLift (E.obj (D₀.obj j₀)).hom w.val.iso.hom := by
     have hfe : eqToHom (hbase₁ j₀) =
-        eqToHom (hwbase.trans (hbase₁ j₀).symm).symm ≫ 𝟙 w.1.base ≫ eqToHom hwbase := by
+        eqToHom (hwbase.trans (hbase₁ j₀).symm).symm ≫ 𝟙 w.val.base ≫ eqToHom hwbase := by
       simp
     rw [hk₁, hfe]
-    have := w.1.vertical
+    have := w.val.vertical
     infer_instance
-  obtain ⟨κ, _, hκ, hκfac⟩ : ∃ θ : ypt.obj (D₀.obj j₀) ⟶ Fh.obj w.1.y, IsIso θ ∧
+  obtain ⟨κ, _, hκ, hκfac⟩ : ∃ θ : ypt.obj (D₀.obj j₀) ⟶ Fh.obj w.val.y, IsIso θ ∧
       𝒴.val.p.IsHomLift (𝟙 (q.obj (D₀.obj j₀))) θ ∧
-      θ ≫ 𝟙 (Fh.obj w.1.y) = cy.map (E.obj (D₀.obj j₀)).hom y₀ :=
+      θ ≫ 𝟙 (Fh.obj w.val.y) = cy.map (E.obj (D₀.obj j₀)).hom y₀ :=
     exists_vertical_iso_of_isStronglyCartesian 𝒴.val.p (E.obj (D₀.obj j₀)).hom
-      (𝟙 y₀.1) (cy.map (E.obj (D₀.obj j₀)).hom y₀)
+      (𝟙 y₀.val) (cy.map (E.obj (D₀.obj j₀)).hom y₀)
       (𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift _ _) (cy.isStronglyCartesian _ _)
   have hκeq : κ = cy.map (E.obj (D₀.obj j₀)).hom y₀ := by simpa using hκfac
-  obtain ⟨ι₁, _, hι₁, hι₁fac⟩ : ∃ θ : ypt.obj (D₀.obj j₀) ⟶ Fh.obj w.1.x, IsIso θ ∧
+  obtain ⟨ι₁, _, hι₁, hι₁fac⟩ : ∃ θ : ypt.obj (D₀.obj j₀) ⟶ Fh.obj w.val.x, IsIso θ ∧
       𝒴.val.p.IsHomLift (𝟙 (q.obj (D₀.obj j₀))) θ ∧
-      θ ≫ w.1.iso.hom = cy.map (E.obj (D₀.obj j₀)).hom y₀ :=
+      θ ≫ w.val.iso.hom = cy.map (E.obj (D₀.obj j₀)).hom y₀ :=
     exists_vertical_iso_of_isStronglyCartesian 𝒴.val.p (E.obj (D₀.obj j₀)).hom
-      w.1.iso.hom (cy.map (E.obj (D₀.obj j₀)).hom y₀)
+      w.val.iso.hom (cy.map (E.obj (D₀.obj j₀)).hom y₀)
       (𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift _ _) (cy.isStronglyCartesian _ _)
-  have h₁obj : 𝒳.val.p.obj w.1.x = q.obj (D₀.obj j₀) :=
-    w.1.hx.trans (hwbase.trans (hbase₁ j₀).symm)
-  have h₂obj : 𝒳.val.p.obj w.1.y = q.obj (D₀.obj j₀) :=
-    w.1.hy.trans (hwbase.trans (hbase₁ j₀).symm)
+  have h₁obj : 𝒳.val.p.obj w.val.x = q.obj (D₀.obj j₀) :=
+    w.val.hx.trans (hwbase.trans (hbase₁ j₀).symm)
+  have h₂obj : 𝒳.val.p.obj w.val.y = q.obj (D₀.obj j₀) :=
+    w.val.hy.trans (hwbase.trans (hbase₁ j₀).symm)
   let A₁ : TwoFibreProductOver q 𝒳.val.p 𝒴.val.p ypt Fh :=
-    ⟨q.obj (D₀.obj j₀), D₀.obj j₀, w.1.x, rfl, h₁obj, asIso ι₁, hι₁⟩
+    ⟨q.obj (D₀.obj j₀), D₀.obj j₀, w.val.x, rfl, h₁obj, asIso ι₁, hι₁⟩
   let A₂ : TwoFibreProductOver q 𝒳.val.p 𝒴.val.p ypt Fh :=
-    ⟨q.obj (D₀.obj j₀), D₀.obj j₀, w.1.y, rfl, h₂obj, asIso κ, hκ⟩
+    ⟨q.obj (D₀.obj j₀), D₀.obj j₀, w.val.y, rfl, h₂obj, asIso κ, hκ⟩
   have hqleg : ∀ j : Over i, q.map (c₀.π.app j) =
       eqToHom hbase₀ ≫ cs.π.app j.left ≫ eqToHom (hbase₁ j).symm := by
     intro j
@@ -258,11 +256,11 @@ theorem isLimitPreservingOnObjects_twoFibreProductDiagonal
       b := γ.b
       ha := inferInstance
       hb := by
-        show 𝒳.val.p.IsHomLift (q.map (c₀.π.app j₀)) γ.b
+        change 𝒳.val.p.IsHomLift (q.map (c₀.π.app j₀)) γ.b
         rw [hqleg₀]
         infer_instance
       w := by
-        show ypt.map (c₀.π.app j₀) ≫ κ = κ₂ ≫ Fh.map γ.b
+        change ypt.map (c₀.π.app j₀) ≫ κ = κ₂ ≫ Fh.map γ.b
         rw [hκeq, hκ₂fac]
         exact hsliceFac }
   let Φ₁ : C ⟶ A₁ :=
@@ -271,21 +269,22 @@ theorem isLimitPreservingOnObjects_twoFibreProductDiagonal
       b := γ.a
       ha := inferInstance
       hb := by
-        show 𝒳.val.p.IsHomLift (q.map (c₀.π.app j₀)) γ.a
+        change 𝒳.val.p.IsHomLift (q.map (c₀.π.app j₀)) γ.a
         rw [hqleg₀]
         infer_instance
       w := by
-        show ypt.map (c₀.π.app j₀) ≫ ι₁ = κ₂ ≫ Fh.map γ.a
-        rw [← cancel_mono w.1.iso.hom, Category.assoc, Category.assoc, hι₁fac, hsliceFac,
+        change ypt.map (c₀.π.app j₀) ≫ ι₁ = κ₂ ≫ Fh.map γ.a
+        rw [← cancel_mono w.val.iso.hom, Category.assoc, Category.assoc, hι₁fac, hsliceFac,
           ← hκ₂fac]
         exact congrArg (κ₂ ≫ ·) hγw.symm }
   let Cf : P.Fiber c₀.pt := ⟨C, rfl⟩
   let A₁f : P.Fiber (D₀.obj j₀) := ⟨A₁, rfl⟩
   let A₂f : P.Fiber (D₀.obj j₀) := ⟨A₂, rfl⟩
   obtain ⟨kk, aa, hkk⟩ := exists_stage_eq_of_relativelyLimitPreserving B S hS Ui Fsp X
-    ((spacesOverSmallerBaseFunctorForgetIso B Ui.left.1 S Ui.left.2 hS Ui.hom).app ⟨Fsp, hFsp⟩)
+    ((spacesOverSmallerBaseFunctorForgetIso B Ui.left.obj S Ui.left.property hS Ui.hom).app
+        ⟨Fsp, hFsp⟩)
     (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-      B Ui.left.1 S Ui.left.2 hS Ui.hom ⟨Fsp, hFsp⟩)
+      B Ui.left.obj S Ui.left.property hS Ui.hom ⟨Fsp, hFsp⟩)
     hrel D₀ c₀ hc₀ hD₀ hpt₀ j₀ (pointOfObj Fsp P e A₁f) (pointOfObj Fsp P e A₂f)
     ((pointOfObj_map_of_lift Fsp P e (x := Cf) (y := A₁f) (c₀.π.app j₀) Φ₁
       (Functor.IsHomLift.map (p := P) Φ₁)).symm.trans
@@ -294,21 +293,21 @@ theorem isLimitPreservingOnObjects_twoFibreProductDiagonal
   have hPfib : P.IsFiberedInGroupoids :=
     fst_isFiberedInGroupoids_overMap Ui.hom 𝒳.val.p 𝒴.val.p ypt Fh
       𝒳.isFiberedInGroupoids 𝒴.isFiberedInGroupoids hyq hFcp
-  obtain ⟨z₁, ρ₁, hρ₁⟩ := hPfib.exists_lift (D₀.map aa) A₁ A₁f.2
-  obtain ⟨z₂, ρ₂, hρ₂⟩ := hPfib.exists_lift (D₀.map aa) A₂ A₂f.2
+  obtain ⟨z₁, ρ₁, hρ₁⟩ := hPfib.exists_lift (D₀.map aa) A₁ A₁f.property
+  obtain ⟨z₂, ρ₂, hρ₂⟩ := hPfib.exists_lift (D₀.map aa) A₂ A₂f.property
   let R₁ : P.Fiber (D₀.obj kk) := ⟨z₁, IsHomLift.domain_eq P (D₀.map aa) ρ₁⟩
   let R₂ : P.Fiber (D₀.obj kk) := ⟨z₂, IsHomLift.domain_eq P (D₀.map aa) ρ₂⟩
   obtain ⟨ψ⟩ := fiberIso_of_point_eq Fsp P e R₁ R₂
     ((pointOfObj_map_of_lift Fsp P e (x := R₁) (y := A₁f) (D₀.map aa) ρ₁ hρ₁).trans
       (hkk.trans (pointOfObj_map_of_lift Fsp P e (x := R₂) (y := A₂f) (D₀.map aa) ρ₂ hρ₂).symm))
-  have hzb : ∀ {j : Over i} (R : P.Fiber (D₀.obj j)), R.1.base = Ds.obj j.left := fun R =>
-    R.1.hx.symm.trans ((congrArg q.obj R.2).trans (hbase₁ _))
+  have hzb : ∀ {j : Over i} (R : P.Fiber (D₀.obj j)), R.val.base = Ds.obj j.left := fun R =>
+    R.val.hx.symm.trans ((congrArg q.obj R.property).trans (hbase₁ _))
   have hlb : ∀ {j j' : Over i} {R : P.Fiber (D₀.obj j)} {R' : P.Fiber (D₀.obj j')}
-      (ρ : R.1 ⟶ R'.1) (g : j ⟶ j'), P.IsHomLift (D₀.map g) ρ →
-      ρ.a = eqToHom R.2 ≫ D₀.map g ≫ eqToHom R'.2.symm ∧
+      (ρ : R.val ⟶ R'.val) (g : j ⟶ j'), P.IsHomLift (D₀.map g) ρ →
+      ρ.a = eqToHom R.property ≫ D₀.map g ≫ eqToHom R'.property.symm ∧
         𝒳.val.p.IsHomLift (T.map (D.map g.left)) ρ.b := by
     intro j j' R R' ρ g hρ
-    have hρa : ρ.a = eqToHom R.2 ≫ D₀.map g ≫ eqToHom R'.2.symm :=
+    have hρa : ρ.a = eqToHom R.property ≫ D₀.map g ≫ eqToHom R'.property.symm :=
       IsHomLift.fac' P (D₀.map g) ρ
     refine ⟨hρa, ?_⟩
     have hbase : ρ.hbase = eqToHom (hzb R) ≫ Ds.map g.left ≫ eqToHom (hzb R').symm := by
@@ -323,64 +322,66 @@ theorem isLimitPreservingOnObjects_twoFibreProductDiagonal
     simpa [Ds] using hh
   obtain ⟨hρ₁a, hρ₁b⟩ := hlb (R := R₁) (R' := A₁f) ρ₁ aa hρ₁
   obtain ⟨hρ₂a, hρ₂b⟩ := hlb (R := R₂) (R' := A₂f) ρ₂ aa hρ₂
-  obtain ⟨hψa, hψb⟩ := hlb (R := R₁) (R' := R₂) ψ.hom.1 (𝟙 kk) (by simpa using ψ.hom.2)
-  have hacomp : ψ.hom.1.a ≫ ρ₂.a = ρ₁.a := by
+  obtain ⟨hψa, hψb⟩ := hlb (R := R₁) (R' := R₂) ψ.hom.val (𝟙 kk) (by simpa using ψ.hom.property)
+  have hacomp : ψ.hom.val.a ≫ ρ₂.a = ρ₁.a := by
     rw [hψa, hρ₂a, hρ₁a]
     simp
-  have hwsq : Fh.map ρ₁.b ≫ w.1.iso.hom = Fh.map (ψ.hom.1.b ≫ ρ₂.b) := by
+  have hwsq : Fh.map ρ₁.b ≫ w.val.iso.hom = Fh.map (ψ.hom.val.b ≫ ρ₂.b) := by
     have e1 : ypt.map ρ₁.a ≫ ι₁ = z₁.iso.hom ≫ Fh.map ρ₁.b := ρ₁.w
     have e2 : ypt.map ρ₂.a ≫ κ = z₂.iso.hom ≫ Fh.map ρ₂.b := ρ₂.w
-    have e3 : ypt.map ψ.hom.1.a ≫ z₂.iso.hom = z₁.iso.hom ≫ Fh.map ψ.hom.1.b := ψ.hom.1.w
+    have e3 : ypt.map ψ.hom.val.a ≫ z₂.iso.hom = z₁.iso.hom ≫ Fh.map ψ.hom.val.b := ψ.hom.val.w
     rw [← cancel_epi z₁.iso.hom, ← reassoc_of% e1, hι₁fac, ← hacomp]
     simp only [Functor.map_comp, Category.assoc]
     rw [← hκeq, e2, reassoc_of% e3]
   let x' : 𝒳.val.p.Fiber (T.obj (D.obj kk.left)) := ⟨z₁.y, z₁.hy.trans (hzb R₁)⟩
-  have hcompb : 𝒳.val.p.IsHomLift (T.map (D.map aa.left)) (ψ.hom.1.b ≫ ρ₂.b) := by
-    have : 𝒳.val.p.IsHomLift (𝟙 (T.obj (D.obj kk.left))) ψ.hom.1.b := by simpa using hψb
+  have hcompb : 𝒳.val.p.IsHomLift (T.map (D.map aa.left)) (ψ.hom.val.b ≫ ρ₂.b) := by
+    have : 𝒳.val.p.IsHomLift (𝟙 (T.obj (D.obj kk.left))) ψ.hom.val.b := by simpa using hψb
     simpa using (inferInstance : 𝒳.val.p.IsHomLift
-      (𝟙 (T.obj (D.obj kk.left)) ≫ T.map (D.map aa.left)) (ψ.hom.1.b ≫ ρ₂.b))
+      (𝟙 (T.obj (D.obj kk.left)) ≫ T.map (D.map aa.left)) (ψ.hom.val.b ≫ ρ₂.b))
   have hFaith : Fh.Faithful :=
     faithful_homFunctor_of_isRepresentableByAlgebraicSpaces B S hS f hp
-  let γ' : (TwoFibreProductOver.diagonal hFcp).obj x'.1 ⟶ w.1 :=
-    { hbase := eqToHom x'.2 ≫ T.map (D.map aa.left) ≫ eqToHom hwbase.symm
+  let γ' : (TwoFibreProductOver.diagonal hFcp).obj x'.val ⟶ w.val :=
+    { hbase := eqToHom x'.property ≫ T.map (D.map aa.left) ≫ eqToHom hwbase.symm
       a := ρ₁.b
-      b := ψ.hom.1.b ≫ ρ₂.b
+      b := ψ.hom.val.b ≫ ρ₂.b
       ha := by
-        show 𝒳.val.p.IsHomLift
-          (eqToHom x'.2 ≫ T.map (D.map aa.left) ≫ eqToHom hwbase.symm) ρ₁.b
+        change 𝒳.val.p.IsHomLift
+          (eqToHom x'.property ≫ T.map (D.map aa.left) ≫ eqToHom hwbase.symm) ρ₁.b
         infer_instance
       hb := by
-        show 𝒳.val.p.IsHomLift
-          (eqToHom x'.2 ≫ T.map (D.map aa.left) ≫ eqToHom hwbase.symm) (ψ.hom.1.b ≫ ρ₂.b)
+        change 𝒳.val.p.IsHomLift
+          (eqToHom x'.property ≫ T.map (D.map aa.left) ≫ eqToHom hwbase.symm) (ψ.hom.val.b ≫ ρ₂.b)
         infer_instance
       w := by
-        show Fh.map ρ₁.b ≫ w.1.iso.hom =
-          (Iso.refl (Fh.obj x'.1)).hom ≫ Fh.map (ψ.hom.1.b ≫ ρ₂.b)
+        change Fh.map ρ₁.b ≫ w.val.iso.hom =
+          (Iso.refl (Fh.obj x'.val)).hom ≫ Fh.map (ψ.hom.val.b ≫ ρ₂.b)
         rw [Iso.refl_hom, Category.id_comp]
         exact hwsq }
   have hγ'hl : (BigFppfOver.twoFibreProduct.{u, u, u} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsHomLift
       (T.map (D.map aa.left)) γ' :=
-    IsHomLift.of_fac' _ (T.map (D.map aa.left)) γ' x'.2 hwbase rfl
-  obtain ⟨xu, δ, hδ⟩ := 𝒳.isFiberedInGroupoids.exists_lift (T.map (c.π.app kk.left)) x'.1 x'.2
+    IsHomLift.of_fac' _ (T.map (D.map aa.left)) γ' x'.property hwbase rfl
+  obtain ⟨xu, δ, hδ⟩ := 𝒳.isFiberedInGroupoids.exists_lift (T.map
+      (c.π.app kk.left)) x'.val x'.property
   let xU : 𝒳.val.p.Fiber (T.obj c.pt) :=
     ⟨xu, IsHomLift.domain_eq 𝒳.val.p (T.map (c.π.app kk.left)) δ⟩
   have hcw : T.map (c.π.app kk.left) ≫ T.map (D.map aa.left) = T.map (c.π.app i) := by
     rw [← T.map_comp, c.w aa.left]
     rfl
-  have hδρ : 𝒳.val.p.IsHomLift (T.map (c.π.app i)) (δ ≫ ρ₁.b : xu ⟶ w.1.x) := by
+  have hδρ : 𝒳.val.p.IsHomLift (T.map (c.π.app i)) (δ ≫ ρ₁.b : xu ⟶ w.val.x) := by
     rw [← hcw]
     infer_instance
   obtain ⟨β, hβiso, hβlift, hβfac⟩ := exists_vertical_iso_of_isStronglyCartesian 𝒳.val.p
-    (T.map (c.π.app i)) γ.a (δ ≫ ρ₁.b : xu ⟶ w.1.x)
+    (T.map (c.π.app i)) γ.a (δ ≫ ρ₁.b : xu ⟶ w.val.x)
     (𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift _ _)
     (𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift _ _)
   refine ⟨kk.left, aa.left, x', xU, δ, β, γ',
     𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift _ δ, hβlift, hβiso, ?_, ?_⟩
-  · exact (BigFppfOver.twoFibreProduct.{u, u, u} B S hS 𝒳 𝒴 𝒳 f f).2.isStronglyCartesian_homLift
+  · exact (BigFppfOver.twoFibreProduct.{u, u, u} B S hS 𝒳 𝒴 𝒳 f
+      f).property.isStronglyCartesian_homLift
       _ γ'
   · refine TwoFibreProductOver.Hom.ext' ?_ ?_
     · exact hβfac.symm
-    · show δ ≫ (ψ.hom.1.b ≫ ρ₂.b) = β ≫ γ.b
+    · change δ ≫ (ψ.hom.val.b ≫ ρ₂.b) = β ≫ γ.b
       apply Fh.map_injective
       rw [Fh.map_comp, ← hwsq, ← Category.assoc, ← Fh.map_comp, ← hβfac, Fh.map_comp,
         Category.assoc, hγw]

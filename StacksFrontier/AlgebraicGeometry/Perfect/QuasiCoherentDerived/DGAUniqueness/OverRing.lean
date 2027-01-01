@@ -46,6 +46,11 @@ which is `R`-linear and, through the sign-twisted identity, exact.
 * [Stacks Project, Tag 0CS6](https://stacks.math.columbia.edu/tag/0CS6)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.isClosedUnderIsomorphisms_qcohDerivedProperty
+attribute [local instance] AlgebraicGeometry.isTriangulated_qcohDerivedProperty
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -200,7 +205,7 @@ instance dgaModelEquivalence_functor_isTriangulated (hK : IsPerfectGeneratorRepr
 end Triangulated
 
 /-- The functor of the equivalence of the construction is `R`-linear. -/
-instance dgaModelEquivalence_functor_linear (hK : IsPerfectGeneratorRepresentative X K) :
+theorem dgaModelEquivalence_functor_linear (hK : IsPerfectGeneratorRepresentative X K) :
     (dgaModelEquivalence R hK).functor.Linear R where
   map_smul g r := ObjectProperty.hom_ext _
     ((RingedSite.tensorWithComplexDerived.{u, u, u, u, u, u} (𝒮 X) R K).map_smul r g)

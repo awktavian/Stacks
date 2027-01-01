@@ -62,7 +62,7 @@ theorem exists_dense_open_isRegular
   let xU : (f ⁻¹ᵁ U).toScheme := ⟨x, by
     change f x ∈ U
     rw [hfx]
-    exact y.2⟩
+    exact y.property⟩
   have hflatStalk : (f.stalkMap x).hom.Flat :=
     (RingHom.Flat.respectsIso.arrow_mk_iso_iff
       (Scheme.Hom.resLEStalkMap f (U := U) (V := f ⁻¹ᵁ U) le_rfl xU)).mp
@@ -73,7 +73,7 @@ theorem exists_dense_open_isRegular
   have : IsRegularLocalRing S := (((isRegular_tfae X).out 1 2 rfl rfl).mp hX).2 x
   have : Module.Flat R S := RingHom.flat_algebraMap_iff.mpr hflatStalk
   have : IsLocalHom (algebraMap R S) := f.toLRSHom.prop x
-  have : IsRegularLocalRing (Y.presheaf.stalk y.1) := hfx.trans (U.ι_apply y) ▸
+  have : IsRegularLocalRing (Y.presheaf.stalk y.val) := hfx.trans (U.ι_apply y) ▸
     IsRegularLocalRing.of_flat_of_isLocalHom S
   exact IsRegularLocalRing.of_ringEquiv
     (U.stalkIso y).commRingCatIsoToRingEquiv.symm

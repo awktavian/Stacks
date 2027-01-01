@@ -56,53 +56,54 @@ public theorem separableDegreeWeightedFiberSum_eq_finsum_specPoints
     separableDegreeWeightedFiberSum π ω v =
       ∑ᶠ q : {q : Spec (CommRingCat.of K) ⟶ U //
                 q ≫ π = Spec.map ψ ≫ V.fromSpecResidueField v},
-        ω (q.1.base (IsLocalRing.closedPoint K)) := by
+        ω (q.val.base (IsLocalRing.closedPoint K)) := by
   classical
   let Fib := {x : U // π x = v}
   let L : Fib → Type u := fun x =>
-    {φ : U.residueField x.1 ⟶ CommRingCat.of K //
-      π.residueFieldMap x.1 ≫ φ = (V.residueFieldCongr x.2).hom ≫ ψ}
+    {φ : U.residueField x.val ⟶ CommRingCat.of K //
+      π.residueFieldMap x.val ≫ φ = (V.residueFieldCongr x.property).hom ≫ ψ}
   have : ∀ x : Fib, Finite (L x) := fun x =>
-    finite_residueField_extension_lifts π x.1 ((V.residueFieldCongr x.2).hom ≫ ψ)
+    finite_residueField_extension_lifts π x.val ((V.residueFieldCongr x.property).hom ≫ ψ)
   let : ∀ x : Fib, Fintype (L x) := fun x => Fintype.ofFinite (L x)
-  have hcard : ∀ x : Fib, (let := (π.residueFieldMap x.1).hom.toAlgebra
-      Field.finSepDegree (V.residueField (π x.1)) (U.residueField x.1)) = Fintype.card (L x) := by
+  have hcard : ∀ x : Fib, (let := (π.residueFieldMap x.val).hom.toAlgebra
+      Field.finSepDegree (V.residueField (π x.val))
+          (U.residueField x.val)) = Fintype.card (L x) := by
     intro x
-    let := (π.residueFieldMap x.1).hom.toAlgebra
+    let := (π.residueFieldMap x.val).hom.toAlgebra
     simpa [L, Nat.card_eq_fintype_card] using
-      residueField_extension_lifts_card π x.1 ((V.residueFieldCongr x.2).hom ≫ ψ)
-  have hsupp : {x : Fib | ω x.1 ≠ 0}.Finite :=
-    (hfin.preimage Subtype.val_injective.injOn).subset fun x hx => ⟨x.2, hx⟩
+      residueField_extension_lifts_card π x.val ((V.residueFieldCongr x.property).hom ≫ ψ)
+  have hsupp : {x : Fib | ω x.val ≠ 0}.Finite :=
+    (hfin.preimage Subtype.val_injective.injOn).subset fun x hx => ⟨x.property, hx⟩
   have hlhs : separableDegreeWeightedFiberSum π ω v =
-      ∑ x ∈ hsupp.toFinset, ω x.1 * (Fintype.card (L x) : ℤ) := by
+      ∑ x ∈ hsupp.toFinset, ω x.val * (Fintype.card (L x) : ℤ) := by
     calc separableDegreeWeightedFiberSum π ω v
-        = ∑ᶠ x : Fib, let := (π.residueFieldMap x.1).hom.toAlgebra
-            ω x.1 * (Field.finSepDegree (V.residueField (π x.1)) (U.residueField x.1) : ℤ) :=
+        = ∑ᶠ x : Fib, let := (π.residueFieldMap x.val).hom.toAlgebra
+            ω x.val * (Field.finSepDegree (V.residueField (π x.val)) (U.residueField x.val) : ℤ) :=
           separableDegreeWeightedFiberSum_eq_finsum_fiber π ω v
-      _ = ∑ᶠ x : Fib, ω x.1 * (Fintype.card (L x) : ℤ) :=
-          finsum_congr fun x => congrArg (fun n : ℕ => ω x.1 * (n : ℤ)) (hcard x)
-      _ = ∑ x ∈ hsupp.toFinset, ω x.1 * (Fintype.card (L x) : ℤ) := by
+      _ = ∑ᶠ x : Fib, ω x.val * (Fintype.card (L x) : ℤ) :=
+          finsum_congr fun x => congrArg (fun n : ℕ => ω x.val * (n : ℤ)) (hcard x)
+      _ = ∑ x ∈ hsupp.toFinset, ω x.val * (Fintype.card (L x) : ℤ) := by
           refine finsum_eq_sum_of_support_subset _ fun x hx => hsupp.mem_toFinset.mpr fun h0 => ?_
           simp [h0] at hx
   have hrhs : (∑ᶠ q : {q : Spec (CommRingCat.of K) ⟶ U //
         q ≫ π = Spec.map ψ ≫ V.fromSpecResidueField v},
-          ω (q.1.base (IsLocalRing.closedPoint K))) =
-      ∑ x ∈ hsupp.toFinset, ω x.1 * (Fintype.card (L x) : ℤ) := by
-    have he : (∑ᶠ d : Σ x : Fib, L x, ω d.1.1) =
+          ω (q.val.base (IsLocalRing.closedPoint K))) =
+      ∑ x ∈ hsupp.toFinset, ω x.val * (Fintype.card (L x) : ℤ) := by
+    have he : (∑ᶠ d : Σ x : Fib, L x, ω d.1.val) =
         ∑ᶠ q : {q : Spec (CommRingCat.of K) ⟶ U //
             q ≫ π = Spec.map ψ ≫ V.fromSpecResidueField v},
-          ω (q.1.base (IsLocalRing.closedPoint K)) :=
+          ω (q.val.base (IsLocalRing.closedPoint K)) :=
       (finsum_comp_equiv (specPointFiberFieldSigmaEquiv π v ψ)
-        (f := fun d : Σ x : Fib, L x => ω d.1.1)).symm.trans
+        (f := fun d : Σ x : Fib, L x => ω d.1.val)).symm.trans
         (finsum_congr fun q => by congr 1)
     rw [← he]
-    calc (∑ᶠ d : Σ x : Fib, L x, ω d.1.1)
-        = ∑ d ∈ hsupp.toFinset.sigma fun x : Fib => (Finset.univ : Finset (L x)), ω d.1.1 :=
+    calc (∑ᶠ d : Σ x : Fib, L x, ω d.1.val)
+        = ∑ d ∈ hsupp.toFinset.sigma fun x : Fib => (Finset.univ : Finset (L x)), ω d.1.val :=
           finsum_eq_sum_of_support_subset _ fun d hd =>
             Finset.mem_sigma.mpr ⟨hsupp.mem_toFinset.mpr hd, Finset.mem_univ _⟩
-      _ = ∑ x ∈ hsupp.toFinset, ∑ _φ ∈ (Finset.univ : Finset (L x)), ω x.1 :=
+      _ = ∑ x ∈ hsupp.toFinset, ∑ _φ ∈ (Finset.univ : Finset (L x)), ω x.val :=
           Finset.sum_sigma _ _ _
-      _ = ∑ x ∈ hsupp.toFinset, ω x.1 * (Fintype.card (L x) : ℤ) := by
+      _ = ∑ x ∈ hsupp.toFinset, ω x.val * (Fintype.card (L x) : ℤ) := by
           refine Finset.sum_congr rfl fun x _ => ?_
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
   exact hlhs.trans hrhs.symm
@@ -116,7 +117,7 @@ public theorem separableDegreeWeightedFiberSum_eq_finsum_specPoints_of_finite_fi
     separableDegreeWeightedFiberSum π ω v =
       ∑ᶠ q : {q : Spec (CommRingCat.of K) ⟶ U //
                 q ≫ π = Spec.map ψ ≫ V.fromSpecResidueField v},
-        ω (q.1.base (IsLocalRing.closedPoint K)) :=
+        ω (q.val.base (IsLocalRing.closedPoint K)) :=
   separableDegreeWeightedFiberSum_eq_finsum_specPoints π ω v ψ
     (hfibre.subset fun _ hx => hx.1)
 
@@ -128,7 +129,7 @@ public theorem separableDegreeWeightedFiberSum_eq_finsum_specPoints_of_isFinite
     separableDegreeWeightedFiberSum π ω v =
       ∑ᶠ q : {q : Spec (CommRingCat.of K) ⟶ U //
                 q ≫ π = Spec.map ψ ≫ V.fromSpecResidueField v},
-        ω (q.1.base (IsLocalRing.closedPoint K)) :=
+        ω (q.val.base (IsLocalRing.closedPoint K)) :=
   separableDegreeWeightedFiberSum_eq_finsum_specPoints_of_finite_fiber π ω v ψ
     (π.finite_preimage_singleton v)
 
@@ -142,7 +143,7 @@ public theorem separableDegreeWeightedFiberSum_eq_finsum_specPoints_of_eq
     (hfin : {x : U | π.base x = v ∧ ω x ≠ 0}.Finite) :
     separableDegreeWeightedFiberSum π ω v =
       ∑ᶠ q : {q : Spec (CommRingCat.of K) ⟶ U // q ≫ π = q₀},
-        ω (q.1.base (IsLocalRing.closedPoint K)) := by
+        ω (q.val.base (IsLocalRing.closedPoint K)) := by
   subst hq₀
   exact separableDegreeWeightedFiberSum_eq_finsum_specPoints π ω v ψ hfin
 
@@ -155,7 +156,7 @@ public theorem separableDegreeWeightedFiberSum_eq_finsum_specPoints_of_hom
     (hfin : {x : U | π.base x = q₀.base (IsLocalRing.closedPoint K) ∧ ω x ≠ 0}.Finite) :
     separableDegreeWeightedFiberSum π ω (q₀.base (IsLocalRing.closedPoint K)) =
       ∑ᶠ q : {q : Spec (CommRingCat.of K) ⟶ U // q ≫ π = q₀},
-        ω (q.1.base (IsLocalRing.closedPoint K)) :=
+        ω (q.val.base (IsLocalRing.closedPoint K)) :=
   separableDegreeWeightedFiberSum_eq_finsum_specPoints_of_eq π ω
     (q₀.base (IsLocalRing.closedPoint K)) (Scheme.SpecToEquivOfField K V q₀).2 q₀
     ((Scheme.SpecToEquivOfField K V).symm_apply_apply q₀) hfin

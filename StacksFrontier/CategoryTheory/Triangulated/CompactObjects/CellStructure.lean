@@ -452,17 +452,17 @@ private abbrev DeadCellIndex (E : ι → D) {Z X : D} (a : Z ⟶ X) : Type v :=
 
 /-- The shifted generator carried by a cell that dies in `X`. -/
 private abbrev deadCellObj (E : ι → D) {Z X : D} (a : Z ⟶ X) (t : DeadCellIndex E a) : D :=
-  cellObj E t.1
+  cellObj E t.val
 
 /-- The attaching map of the cells of `Z` that die in `X`. -/
 private noncomputable def deadCellAttach (E : ι → D) {Z X : D} (a : Z ⟶ X) :
     ∐ deadCellObj E a ⟶ Z :=
-  Limits.Sigma.desc fun t ↦ t.1.2.2
+  Limits.Sigma.desc fun t ↦ t.val.2.2
 
 omit [HasZeroObject D] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] in
 private lemma ι_comp_deadCellAttach (E : ι → D) {Z X : D} (a : Z ⟶ X)
     (t : DeadCellIndex E a) :
-    Limits.Sigma.ι (deadCellObj E a) t ≫ deadCellAttach E a = t.1.2.2 :=
+    Limits.Sigma.ι (deadCellObj E a) t ≫ deadCellAttach E a = t.val.2.2 :=
   Limits.Sigma.ι_comp_desc _ _
 
 omit [HasZeroObject D] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] in
@@ -470,7 +470,7 @@ private lemma deadCellAttach_comp (E : ι → D) {Z X : D} (a : Z ⟶ X) :
     deadCellAttach E a ≫ a = 0 := by
   refine Limits.Sigma.hom_ext _ _ (fun t ↦ ?_)
   rw [← Category.assoc, ι_comp_deadCellAttach, comp_zero]
-  exact t.2
+  exact t.property
 
 /-- A stage of the cell tower over `X`: an object of `D` with a morphism to `X`. -/
 private structure Stage (X : D) where
@@ -578,7 +578,7 @@ private lemma exists_cellTower (E : ι → D) (X : D) :
       deadCellAttach E ((tower E (baseStage E X) n).hom),
       (stepData E (tower E (baseStage E X) n)).shift, ?_⟩
     · exact prop_iSup_colimitsOfShape_sigmaObj E _
-        (fun t ↦ prop_shiftClosure_shift E t.1.1 t.1.2.1)
+        (fun t ↦ prop_shiftClosure_shift E t.val.1 t.val.2.1)
     · rw [cellTower_map_succ]
       exact (stepData E (tower E (baseStage E X) n)).triangle
 

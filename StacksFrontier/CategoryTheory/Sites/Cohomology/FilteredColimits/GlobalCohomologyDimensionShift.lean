@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparison
+public import Mathlib.CategoryTheory.Abelian.Exact
 
 /-!
 # The dimension-shift step for filtered colimits of global cohomology
@@ -100,8 +101,8 @@ public lemma shortComplex_isIso_τ₃_of_exact
     apply (cancel_epi S.g).1
     calc
       S.g ≫ e.hom = f.τ₂ ≫ T.g :=
-        CokernelCofork.π_mapOfIsColimit hS.gIsCokernel
-          (CokernelCofork.ofπ T.g T.zero) (Arrow.homMk f.τ₁ f.τ₂ f.comm₁₂)
+        CokernelCofork.π_mapOfIsColimit (CokernelCofork.ofπ T.g T.zero) hS.gIsCokernel
+          (Arrow.homMk f.τ₁ f.τ₂ f.comm₁₂)
       _ = S.g ≫ f.τ₃ := f.comm₂₃
   rw [← h]
   infer_instance

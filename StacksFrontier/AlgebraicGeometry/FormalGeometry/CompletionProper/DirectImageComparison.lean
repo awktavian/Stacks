@@ -84,7 +84,7 @@ public theorem isKernelCokernelAnnihilatedByPower_comp_iso_iff (K : Y.IdealSheaf
   have hker : ∀ k : ℕ, kernel ((α ≫ e.hom).app (op k)) ≅ kernel (α.app (op k)) := fun k ↦
     kernelCompMono (α.app (op k)) (e.hom.app (op k))
   have hcok : ∀ k : ℕ, cokernel ((α ≫ e.hom).app (op k)) ≅ cokernel (α.app (op k)) := fun k ↦
-    cokernelCompIsIso (α.app (op k)) (e.hom.app (op k))
+    cokernelCompIsIso (e.hom.app (op k)) (α.app (op k))
   have hiff : ∀ {M N : Y.Modules}, (M ≅ N) → ∀ t : ℕ,
       idealPowerMultiple K t M = ⊥ ↔ idealPowerMultiple K t N = ⊥ := fun e t ↦
     ⟨idealPowerMultiple_eq_bot_of_iso K e.symm t, idealPowerMultiple_eq_bot_of_iso K e t⟩
@@ -139,8 +139,8 @@ public def kernelDirectImageComparisonIso (n : ℕᵒᵖ) :
 public def cokernelDirectImageComparisonIso (n : ℕᵒᵖ) :
     cokernel ((directImageComparison f J G F β).app n) ≅
       cokernel ((pullbackPushforwardUnitSystem f G.obj).app n) :=
-  cokernelCompIsIso ((pullbackPushforwardUnitSystem f G.obj).app n)
-    ((directImagePushforwardIso f J G F β).hom.app n)
+  cokernelCompIsIso ((directImagePushforwardIso f J G F β).hom.app n)
+    ((pullbackPushforwardUnitSystem f G.obj).app n)
 
 /-- **The kernel–cokernel condition on `γ` is the kernel–cokernel condition on the adjunction
 maps.** Let `f : X ⟶ Y` be a morphism of Noetherian schemes, let `𝒥, 𝒦 ⊆ 𝒪_Y` be quasi-coherent

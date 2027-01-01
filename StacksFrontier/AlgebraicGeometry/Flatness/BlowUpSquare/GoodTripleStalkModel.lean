@@ -98,14 +98,14 @@ out of it is the image of a chain map (`StacksDraft.Perfect.exists_quasiIso_of_i
 quasi-isomorphism is a statement about the complexes alone, so the conclusion is available at
 every model of the derived category of `𝒪_{X,x}`-modules, not only at the standard one. -/
 theorem exists_quasiIso_baseChange_stalkComplex (C : AffineChart S) (x : S.X)
-    (hx : x ∈ (C.U.1 : Set S.X)) (E : CochainComplex S.X.Modules ℤ)
+    (hx : x ∈ (C.U.val : Set S.X)) (E : CochainComplex S.X.Modules ℤ)
     (hE : Nonempty ((@DerivedCategory.Q _ _ _ S.hasDerivedCategory).obj E ≅ S.M)) :
     ∃ ψ : (C.complex.baseChange
           (S.X.presheaf.germ (C.U : S.X.Opens) x hx).hom).toCochainComplex ⟶
         ((Stacks.Duality.schemeStalkModuleFunctor x).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj E,
       QuasiIso ψ := by
-  rw [← Stacks.Duality.affineGermRingHom_eq_germ C.U.2 x hx]
+  rw [← Stacks.Duality.affineGermRingHom_eq_germ C.U.property x hx]
   obtain ⟨e⟩ := C.nonempty_q_baseChange_iso_derivedStalk x hx E hE
   exact @StacksDraft.Perfect.exists_quasiIso_of_iso_Q _ _ (HasDerivedCategory.standard _) _ _ e
 
@@ -151,7 +151,7 @@ degreewise stalk computes the derived stalk because the stalk functor is exact. 
 theorem nonempty_q_baseChange_iso_derivedStalk (C₀ : AffineChart S)
     (hx : x ∈ (C₀.U : Set S.X)) :
     Nonempty (DerivedCategory.Q.obj
-        (C₀.complex.baseChange (S.X.presheaf.germ C₀.U.1 x hx).hom).toCochainComplex ≅
+        (C₀.complex.baseChange (S.X.presheaf.germ C₀.U.val x hx).hom).toCochainComplex ≅
       S.derivedStalk x) := by
   obtain ⟨E, hE, -⟩ := C₀.represents
   obtain ⟨ψ, hψ⟩ := C₀.exists_quasiIso_baseChange_stalkComplex x hx E hE
@@ -181,8 +181,8 @@ theorem exists_boundedComplex_generator_derivedStalk (hgood : S.IsGoodTriple) :
         Nonempty (DerivedCategory.Q.obj C.toCochainComplex ≅ S.derivedStalk x) := by
   by_cases hx : x ∈ S.D.supportSet
   · obtain ⟨C₀, hxC₀, hprin⟩ := hgood x hx
-    exact ⟨C₀.complex.baseChange (S.X.presheaf.germ C₀.U.1 x hxC₀).hom,
-      (S.X.presheaf.germ C₀.U.1 x hxC₀).hom C₀.f,
+    exact ⟨C₀.complex.baseChange (S.X.presheaf.germ C₀.U.val x hxC₀).hom,
+      (S.X.presheaf.germ C₀.U.val x hxC₀).hom C₀.f,
       IdealSheafData.stalk_eq_span_germ_of_ideal_eq_span hxC₀ C₀.divisor_ideal,
       (isRegular_germ C₀.U x hxC₀ C₀.regular).mem_nonZeroDivisors,
       fun i => C₀.isPrincipal_determinantalIdeal_baseChange _ i (hprin i),

@@ -147,7 +147,7 @@ source.** The data is a degreewise additive equivalence between the associated g
 the two kernel ideals on the two ambient charts, linear over any pair of ambient functions with
 the same image on the common source chart, multiplicative, and carrying the unit to the unit. -/
 structure ChartAssociatedGradedEquiv (i : Z ⟶ X) (i' : Z ⟶ X') [IsImmersion i] [IsImmersion i']
-    (V : X.affineOpens) (V' : X'.affineOpens) (hpre : i' ⁻¹ᵁ V'.1 = i ⁻¹ᵁ V.1) where
+    (V : X.affineOpens) (V' : X'.affineOpens) (hpre : i' ⁻¹ᵁ V'.val = i ⁻¹ᵁ V.val) where
   /-- The comparison in each nonnegative degree. -/
   equiv (n : ℕ) :
     AssociatedGraded.piece (M := Γ(X, V)) (chartIdeal i V) n ≃+
@@ -236,7 +236,7 @@ which is the compatibility
 `Stacks.Conormal.ChartAssociatedGradedEquiv.ofQuotientPresentation` asks for. -/
 def ChartQuotientPresentation.toSourceHom {i : Z ⟶ X} {V : X.affineOpens}
     {A : Type v} [CommRing A] {J R : Ideal A} (p : ChartQuotientPresentation i V J R) :
-    A →+* Γ(Z, i ⁻¹ᵁ V.1) :=
+    A →+* Γ(Z, i ⁻¹ᵁ V.val) :=
   (i.app V).hom.comp ((p.equiv.symm : (A ⧸ R) →+* Γ(X, V)).comp (Ideal.Quotient.mk R))
 
 /-- The map `ChartQuotientPresentation.toSourceHom` sends `a` to the pullback along `i` to the
@@ -347,7 +347,7 @@ identify with `Γ(X, V)`, restrict to the source; and the same with `R'`, `V'` �
 what makes a scalar on the one ambient chart and a scalar on the other, both lifted from a common
 element of `A`, act alike. -/
 noncomputable def ChartAssociatedGradedEquiv.ofQuotientPresentation
-    {hpre : i' ⁻¹ᵁ V'.1 = i ⁻¹ᵁ V.1}
+    {hpre : i' ⁻¹ᵁ V'.val = i ⁻¹ᵁ V.val}
     (hcompat : ∀ a : A,
       (AddEquiv.cast (M := fun T : Z.Opens => Γ(Z, T)) hpre) (pV'.toSourceHom a) =
         pV.toSourceHom a) :
@@ -394,17 +394,17 @@ section Comparison
 
 variable (i : Z ⟶ X) (i' : Z ⟶ X') [IsImmersion i] [IsImmersion i']
   (V : X.affineOpens) (V' : X'.affineOpens)
-  (hV : IsClosedImmersion (i.resLE V.1 (i ⁻¹ᵁ V.1) le_rfl))
-  (hV' : IsClosedImmersion (i'.resLE V'.1 (i' ⁻¹ᵁ V'.1) le_rfl))
-  {hpre : i' ⁻¹ᵁ V'.1 = i ⁻¹ᵁ V.1} (c : ChartAssociatedGradedEquiv i i' V V' hpre)
+  (hV : IsClosedImmersion (i.resLE V.val (i ⁻¹ᵁ V.val) le_rfl))
+  (hV' : IsClosedImmersion (i'.resLE V'.val (i' ⁻¹ᵁ V'.val) le_rfl))
+  {hpre : i' ⁻¹ᵁ V'.val = i ⁻¹ᵁ V.val} (c : ChartAssociatedGradedEquiv i i' V V' hpre)
 
 /-- **The comparison of the sections of the degree `n` pieces of the two conormal algebras on the
 chart**, for `n : ℕ`: the chart-local description of Stacks 0633 of the one, the given comparison
 of associated graded algebras, and the chart-local description of the other, transported along the
 equality of the two preimages. -/
 def chartSectionsAddEquiv (n : ℕ) :
-    ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) ≃+
-      ((conormalAlgebra i').algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) :=
+    ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) ≃+
+      ((conormalAlgebra i').algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) :=
   ((((affineSectionsEquiv i V hV).equiv n).symm.trans (c.equiv n)).trans
       ((affineSectionsEquiv i' V' hV').equiv n)).trans
     (AddEquiv.cast (M := fun T : Z.Opens =>
@@ -412,7 +412,7 @@ def chartSectionsAddEquiv (n : ℕ) :
 
 /-- The comparison of sections is the stated composite. -/
 theorem chartSectionsAddEquiv_apply (n : ℕ)
-    (z : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
+    (z : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
     chartSectionsAddEquiv i i' V V' hV hV' c n z =
       (AddEquiv.cast (M := fun T : Z.Opens =>
           ((conormalAlgebra i').algebra.piece (n : ℤ)).val.obj (op T)) hpre)
@@ -426,14 +426,14 @@ functions of a closed immersion is surjective, so a scalar on the chart is the i
 each ambient chart, and the hypothesis of `ChartAssociatedGradedEquiv.map_smul` applies to the
 resulting pair. -/
 theorem chartSectionsAddEquiv_smul (n : ℕ)
-    (s : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.1)))
-    (x : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
+    (s : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.val)))
+    (x : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
     chartSectionsAddEquiv i i' V V' hV hV' c n (s • x) =
       s • chartSectionsAddEquiv i i' V V' hV hV' c n x := by
   obtain ⟨r, hr⟩ := app_surjective_of_closedRestriction i V hV
-    (show Γ(Z, i ⁻¹ᵁ V.1) from s)
+    (show Γ(Z, i ⁻¹ᵁ V.val) from s)
   obtain ⟨r', hr'⟩ := app_surjective_of_closedRestriction i' V' hV'
-    ((AddEquiv.cast (M := fun T : Z.Opens => Γ(Z, T)) hpre).symm (show Γ(Z, i ⁻¹ᵁ V.1) from s))
+    ((AddEquiv.cast (M := fun T : Z.Opens => Γ(Z, T)) hpre).symm (show Γ(Z, i ⁻¹ᵁ V.val) from s))
   have hrr' : (AddEquiv.cast (M := fun T : Z.Opens => Γ(Z, T)) hpre) ((i'.app V').hom r') =
       (i.app V).hom r := by
     rw [hr', AddEquiv.apply_symm_apply, hr]
@@ -447,11 +447,11 @@ theorem chartSectionsAddEquiv_smul (n : ℕ)
 
 /-- **The comparison of sections is multiplicative.** -/
 theorem chartSectionsAddEquiv_mul (n m : ℕ)
-    (x : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)))
-    (y : ((conormalAlgebra i).algebra.piece (m : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
+    (x : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)))
+    (y : ((conormalAlgebra i).algebra.piece (m : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
     chartSectionsAddEquiv i i' V V' hV hV' c (n + m)
-        (((conormalAlgebra i).algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.1)) x y) =
-      ((conormalAlgebra i').algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.1))
+        (((conormalAlgebra i).algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.val)) x y) =
+      ((conormalAlgebra i').algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.val))
         (chartSectionsAddEquiv i i' V V' hV hV' c n x)
         (chartSectionsAddEquiv i i' V V' hV hV' c m y) := by
   obtain ⟨a, rfl⟩ := ((affineSectionsEquiv i V hV).equiv n).surjective x
@@ -467,8 +467,8 @@ theorem chartSectionsAddEquiv_mul (n m : ℕ)
 /-- **The comparison of sections carries the unit to the unit.** -/
 theorem chartSectionsAddEquiv_one :
     chartSectionsAddEquiv i i' V V' hV hV' c 0
-        ((conormalAlgebra i).algebra.one.eval (op (i ⁻¹ᵁ V.1))) =
-      (conormalAlgebra i').algebra.one.eval (op (i ⁻¹ᵁ V.1)) := by
+        ((conormalAlgebra i).algebra.one.eval (op (i ⁻¹ᵁ V.val))) =
+      (conormalAlgebra i').algebra.one.eval (op (i ⁻¹ᵁ V.val)) := by
   rw [← (affineSectionsEquiv i V hV).map_one, chartSectionsAddEquiv_apply,
     AddEquiv.symm_apply_apply]
   rw [show (AssociatedGraded.mk (chartIdeal i V) 0
@@ -486,15 +486,15 @@ theorem chartSectionsAddEquiv_one :
 /-- **The comparison of the sections of the degree `n` pieces, as an isomorphism of modules over
 the functions on the chart**, for `n : ℕ`. -/
 def chartSectionsIso (n : ℕ) :
-    ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) ≅
-      ((conormalAlgebra i').algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) :=
+    ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) ≅
+      ((conormalAlgebra i').algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) :=
   (AddEquiv.toLinearEquiv (chartSectionsAddEquiv i i' V V' hV hV' c n)
     (chartSectionsAddEquiv_smul i i' V V' hV hV' c n)).toModuleIso
 
 /-- The isomorphism `chartSectionsIso` acts on sections as `chartSectionsAddEquiv`. -/
 @[simp]
 theorem chartSectionsIso_hom_apply (n : ℕ)
-    (z : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
+    (z : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
     (chartSectionsIso i i' V V' hV hV' c n).hom z =
       chartSectionsAddEquiv i i' V V' hV hV' c n z :=
   rfl
@@ -503,17 +503,17 @@ theorem chartSectionsIso_hom_apply (n : ℕ)
 `Stacks.Conormal.chartSectionsIso`; in a negative degree both pieces of both conormal algebras are
 zero objects, so all their sections vanish. -/
 def chartSectionsIsoInt : ∀ n : ℤ,
-    ((conormalAlgebra i).algebra.piece n).val.obj (op (i ⁻¹ᵁ V.1)) ≅
-      ((conormalAlgebra i').algebra.piece n).val.obj (op (i ⁻¹ᵁ V.1))
+    ((conormalAlgebra i).algebra.piece n).val.obj (op (i ⁻¹ᵁ V.val)) ≅
+      ((conormalAlgebra i').algebra.piece n).val.obj (op (i ⁻¹ᵁ V.val))
   | (n : ℕ) => chartSectionsIso i i' V V' hV hV' c n
   | Int.negSucc n =>
       haveI hneg : (Int.negSucc n) < 0 := Int.negSucc_lt_zero n
       have hz : ∀ z : ((conormalAlgebra i).algebra.piece (Int.negSucc n)).val.obj
-          (op (i ⁻¹ᵁ V.1)), z = 0 := fun z =>
+          (op (i ⁻¹ᵁ V.val)), z = 0 := fun z =>
         Stacks.SheafOfModules.section_eq_zero_of_isZero
           ((conormalAlgebra i).negative_isZero _ hneg) _ z
       have hz' : ∀ z : ((conormalAlgebra i').algebra.piece (Int.negSucc n)).val.obj
-          (op (i ⁻¹ᵁ V.1)), z = 0 := fun z =>
+          (op (i ⁻¹ᵁ V.val)), z = 0 := fun z =>
         Stacks.SheafOfModules.section_eq_zero_of_isZero
           ((conormalAlgebra i').negative_isZero _ hneg) _ z
       (LinearEquiv.ofLinearMap 0 0 (LinearMap.ext fun z => (hz' z).symm)
@@ -529,11 +529,11 @@ theorem chartSectionsIsoInt_natCast (n : ℕ) :
 `Stacks.BasisRestriction.IsMultiplicativeOnBasis` takes at one member of a basis. In a negative
 degree the argument is zero, so both sides vanish. -/
 theorem chartSectionsIsoInt_mul : ∀ (p q : ℤ)
-    (x : ((conormalAlgebra i).algebra.piece p).val.obj (op (i ⁻¹ᵁ V.1)))
-    (y : ((conormalAlgebra i).algebra.piece q).val.obj (op (i ⁻¹ᵁ V.1))),
+    (x : ((conormalAlgebra i).algebra.piece p).val.obj (op (i ⁻¹ᵁ V.val)))
+    (y : ((conormalAlgebra i).algebra.piece q).val.obj (op (i ⁻¹ᵁ V.val))),
     (chartSectionsIsoInt i i' V V' hV hV' c (p + q)).hom
-        (((conormalAlgebra i).algebra.mul p q).app (op (i ⁻¹ᵁ V.1)) x y) =
-      ((conormalAlgebra i').algebra.mul p q).app (op (i ⁻¹ᵁ V.1))
+        (((conormalAlgebra i).algebra.mul p q).app (op (i ⁻¹ᵁ V.val)) x y) =
+      ((conormalAlgebra i').algebra.mul p q).app (op (i ⁻¹ᵁ V.val))
         ((chartSectionsIsoInt i i' V V' hV hV' c p).hom x)
         ((chartSectionsIsoInt i i' V V' hV hV' c q).hom y)
   | (n : ℕ), (m : ℕ), x, y => chartSectionsAddEquiv_mul i i' V V' hV hV' c n m x y
@@ -553,8 +553,8 @@ theorem chartSectionsIsoInt_mul : ∀ (p q : ℤ)
 /-- **The comparison of sections carries the unit to the unit**, in the integer-degree family. -/
 theorem chartSectionsIsoInt_one :
     (chartSectionsIsoInt i i' V V' hV hV' c 0).hom
-        ((conormalAlgebra i).algebra.one.eval (op (i ⁻¹ᵁ V.1))) =
-      (conormalAlgebra i').algebra.one.eval (op (i ⁻¹ᵁ V.1)) :=
+        ((conormalAlgebra i).algebra.one.eval (op (i ⁻¹ᵁ V.val))) =
+      (conormalAlgebra i').algebra.one.eval (op (i ⁻¹ᵁ V.val)) :=
   chartSectionsAddEquiv_one i i' V V' hV hV' c
 
 end Comparison
@@ -566,7 +566,7 @@ section Restriction
 /-- Restriction to a smaller affine chart, as a map on the degree-`n` term of the `I`-adic
 filtration of the chart ring: the restriction of a function in `I(V)ⁿ` lies in `I(W)ⁿ`, by
 `Stacks.Conormal.map_mem_chartIdeal_pow`. -/
-def chartPowerRestrict (i : Z ⟶ X) {V W : X.affineOpens} (hWV : W.1 ≤ V.1) (n : ℕ)
+def chartPowerRestrict (i : Z ⟶ X) {V W : X.affineOpens} (hWV : W.val ≤ V.val) (n : ℕ)
     (a : AssociatedGraded.power (M := Γ(X, V)) (chartIdeal i V) n) :
     AssociatedGraded.power (M := Γ(X, W)) (chartIdeal i W) n :=
   ⟨X.presheaf.map (homOfLE hWV).op (a : Γ(X, V)), by
@@ -577,7 +577,7 @@ def chartPowerRestrict (i : Z ⟶ X) {V W : X.affineOpens} (hWV : W.1 ≤ V.1) (
 /-- The underlying function of `chartPowerRestrict i hWV n a` is the restriction of `a` from `V`
 to `W`. -/
 @[simp]
-theorem chartPowerRestrict_coe (i : Z ⟶ X) {V W : X.affineOpens} (hWV : W.1 ≤ V.1) (n : ℕ)
+theorem chartPowerRestrict_coe (i : Z ⟶ X) {V W : X.affineOpens} (hWV : W.val ≤ V.val) (n : ℕ)
     (a : AssociatedGraded.power (M := Γ(X, V)) (chartIdeal i V) n) :
     (chartPowerRestrict i hWV n a : Γ(X, W)) =
       X.presheaf.map (homOfLE hWV).op (a : Γ(X, V)) :=
@@ -585,14 +585,14 @@ theorem chartPowerRestrict_coe (i : Z ⟶ X) {V W : X.affineOpens} (hWV : W.1 �
 
 variable (i : Z ⟶ X) (i' : Z ⟶ X') [IsImmersion i] [IsImmersion i']
   (V W : X.affineOpens) (V' W' : X'.affineOpens)
-  (hV : IsClosedImmersion (i.resLE V.1 (i ⁻¹ᵁ V.1) le_rfl))
-  (hW : IsClosedImmersion (i.resLE W.1 (i ⁻¹ᵁ W.1) le_rfl))
-  (hV' : IsClosedImmersion (i'.resLE V'.1 (i' ⁻¹ᵁ V'.1) le_rfl))
-  (hW' : IsClosedImmersion (i'.resLE W'.1 (i' ⁻¹ᵁ W'.1) le_rfl))
-  {hpreV : i' ⁻¹ᵁ V'.1 = i ⁻¹ᵁ V.1} {hpreW : i' ⁻¹ᵁ W'.1 = i ⁻¹ᵁ W.1}
+  (hV : IsClosedImmersion (i.resLE V.val (i ⁻¹ᵁ V.val) le_rfl))
+  (hW : IsClosedImmersion (i.resLE W.val (i ⁻¹ᵁ W.val) le_rfl))
+  (hV' : IsClosedImmersion (i'.resLE V'.val (i' ⁻¹ᵁ V'.val) le_rfl))
+  (hW' : IsClosedImmersion (i'.resLE W'.val (i' ⁻¹ᵁ W'.val) le_rfl))
+  {hpreV : i' ⁻¹ᵁ V'.val = i ⁻¹ᵁ V.val} {hpreW : i' ⁻¹ᵁ W'.val = i ⁻¹ᵁ W.val}
   (c : ChartAssociatedGradedEquiv i i' V V' hpreV)
   (d : ChartAssociatedGradedEquiv i i' W W' hpreW)
-  (hWV : W.1 ≤ V.1) (hWV' : W'.1 ≤ V'.1)
+  (hWV : W.val ≤ V.val) (hWV' : W'.val ≤ V'.val)
 
 /-- **The comparison on a smaller pair of charts is the restriction of the comparison on a larger
 pair.** This is stated on representatives, exactly as the naturality
@@ -622,7 +622,7 @@ private theorem mk_eq_mk_iff_sub_mem {A : Type*} [CommRing A] {M : Type*} [CommR
 /-- Restriction to a smaller affine chart carries the `n`-th term of the filtration of the chart
 ring by the kernel ideal into the `n`-th term for the smaller chart. -/
 private theorem restrict_mem_power_chartIdeal (i : Z ⟶ X) [IsImmersion i] {V W : X.affineOpens}
-    (hWV : W.1 ≤ V.1) (n : ℕ) {x : Γ(X, V)}
+    (hWV : W.val ≤ V.val) (n : ℕ) {x : Γ(X, V)}
     (hx : x ∈ AssociatedGraded.power (M := Γ(X, V)) (chartIdeal i V) n) :
     X.presheaf.map (homOfLE hWV).op x ∈
       AssociatedGraded.power (M := Γ(X, W)) (chartIdeal i W) n := by
@@ -652,8 +652,8 @@ along the equality of the two preimages is moved past the restriction maps by
 `Stacks.Conormal.moduleSectionMap_cast`. -/
 theorem chartSectionsAddEquiv_restrict
     (hres : IsChartRestriction i i' V W V' W' c d hWV hWV')
-    (hZ : i ⁻¹ᵁ W.1 ≤ i ⁻¹ᵁ V.1) (n : ℕ)
-    (z : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
+    (hZ : i ⁻¹ᵁ W.val ≤ i ⁻¹ᵁ V.val) (n : ℕ)
+    (z : ((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
     chartSectionsAddEquiv i i' W W' hW hW' d n
         (((conormalAlgebra i).algebra.piece (n : ℤ)).val.map (homOfLE hZ).op z) =
       ((conormalAlgebra i').algebra.piece (n : ℤ)).val.map (homOfLE hZ).op
@@ -696,8 +696,8 @@ charts, in every integer degree.** In a nonnegative degree this is
 object, so both sides vanish. -/
 theorem chartSectionsIsoInt_restrict
     (hres : IsChartRestriction i i' V W V' W' c d hWV hWV')
-    (hZ : i ⁻¹ᵁ W.1 ≤ i ⁻¹ᵁ V.1) : ∀ (p : ℤ)
-    (z : ((conormalAlgebra i).algebra.piece p).val.obj (op (i ⁻¹ᵁ V.1))),
+    (hZ : i ⁻¹ᵁ W.val ≤ i ⁻¹ᵁ V.val) : ∀ (p : ℤ)
+    (z : ((conormalAlgebra i).algebra.piece p).val.obj (op (i ⁻¹ᵁ V.val))),
     (chartSectionsIsoInt i i' W W' hW hW' d p).hom
         (((conormalAlgebra i).algebra.piece p).val.map (homOfLE hZ).op z) =
       ((conormalAlgebra i').algebra.piece p).val.map (homOfLE hZ).op
@@ -733,7 +733,7 @@ commutation laws are stated on classes of ambient elements, which is the only fo
 presentations are isomorphisms onto the two quotients, so a law stated on chart functions would
 force the restriction map itself to be an isomorphism. -/
 structure ChartQuotientPresentationHom {i : Z ⟶ X} {i' : Z ⟶ X'}
-    {V W : X.affineOpens} {V' W' : X'.affineOpens} (hWV : W.1 ≤ V.1) (hWV' : W'.1 ≤ V'.1)
+    {V W : X.affineOpens} {V' W' : X'.affineOpens} (hWV : W.val ≤ V.val) (hWV' : W'.val ≤ V'.val)
     {A : Type v} [CommRing A] {J R R' : Ideal A}
     (pV : ChartQuotientPresentation i V J R) (pV' : ChartQuotientPresentation i' V' J R')
     {B : Type w} [CommRing B] {K S S' : Ideal B}
@@ -758,15 +758,15 @@ restriction along `V ≤ V` is the identity. This is the check that the data of 
 def ChartQuotientPresentationHom.refl {i : Z ⟶ X} {i' : Z ⟶ X'} {V : X.affineOpens}
     {V' : X'.affineOpens} {A : Type v} [CommRing A] {J R R' : Ideal A}
     (pV : ChartQuotientPresentation i V J R) (pV' : ChartQuotientPresentation i' V' J R') :
-    ChartQuotientPresentationHom (le_refl V.1) (le_refl V'.1) pV pV' pV pV' where
+    ChartQuotientPresentationHom (le_refl V.val) (le_refl V'.val) pV pV' pV pV' where
   hom := RingHom.id A
   map_ideal := (Ideal.map_id J).le
   left_commutes a := by
-    rw [show (homOfLE (le_refl V.1)) = 𝟙 V.1 from Subsingleton.elim _ _, op_id,
+    rw [show (homOfLE (le_refl V.val)) = 𝟙 V.val from Subsingleton.elim _ _, op_id,
       CategoryTheory.Functor.map_id, CommRingCat.id_apply, RingEquiv.apply_symm_apply]
     rfl
   right_commutes a := by
-    rw [show (homOfLE (le_refl V'.1)) = 𝟙 V'.1 from Subsingleton.elim _ _, op_id,
+    rw [show (homOfLE (le_refl V'.val)) = 𝟙 V'.val from Subsingleton.elim _ _, op_id,
       CategoryTheory.Functor.map_id, CommRingCat.id_apply, RingEquiv.apply_symm_apply]
     rfl
 
@@ -780,7 +780,7 @@ classes agree because the difference of their representatives restricts into `I(
 `Stacks.Conormal.map_mem_chartIdeal_pow`. -/
 theorem isChartRestriction_ofQuotientPresentation
     {i : Z ⟶ X} {i' : Z ⟶ X'} [IsImmersion i] [IsImmersion i']
-    {V W : X.affineOpens} {V' W' : X'.affineOpens} {hWV : W.1 ≤ V.1} {hWV' : W'.1 ≤ V'.1}
+    {V W : X.affineOpens} {V' W' : X'.affineOpens} {hWV : W.val ≤ V.val} {hWV' : W'.val ≤ V'.val}
     {A : Type v} [CommRing A] {J R R' : Ideal A}
     {pV : ChartQuotientPresentation i V J R} {pV' : ChartQuotientPresentation i' V' J R'}
     {eV : AssociatedGraded.GradedAlgEquiv J (A ⧸ R) (A ⧸ R')}
@@ -789,7 +789,7 @@ theorem isChartRestriction_ofQuotientPresentation
     {eW : AssociatedGraded.GradedAlgEquiv K (B ⧸ S) (B ⧸ S')}
     (hindV : eV.IsInducedByIdentity) (hindW : eW.IsInducedByIdentity)
     (phi : ChartQuotientPresentationHom hWV hWV' pV pV' pW pW')
-    {hpreV : i' ⁻¹ᵁ V'.1 = i ⁻¹ᵁ V.1} {hpreW : i' ⁻¹ᵁ W'.1 = i ⁻¹ᵁ W.1}
+    {hpreV : i' ⁻¹ᵁ V'.val = i ⁻¹ᵁ V.val} {hpreW : i' ⁻¹ᵁ W'.val = i ⁻¹ᵁ W.val}
     (hcompatV : ∀ a : A,
       (AddEquiv.cast (M := fun T : Z.Opens => Γ(Z, T)) hpreV) (pV'.toSourceHom a) =
         pV.toSourceHom a)

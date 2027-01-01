@@ -138,7 +138,7 @@ namespace VertHom
 variable {p : X ⥤ 𝒞} {p𝒯 : 𝒯 ⥤ 𝒞} {Y₁ Y₂ : 𝒯 ⥤ X}
 
 /-- Two vertical morphisms are equal if their underlying morphisms are. -/
-@[ext] lemma ext {a : 𝒯} {φ ψ : VertHom p p𝒯 Y₁ Y₂ a} (h : φ.1 = ψ.1) : φ = ψ :=
+@[ext] lemma ext {a : 𝒯} {φ ψ : VertHom p p𝒯 Y₁ Y₂ a} (h : φ.val = ψ.val) : φ = ψ :=
   Subtype.ext h
 
 /-- If `Y₂ ⋙ p = p𝒯`, then `Y₂ h` lies over `p𝒯 h`. -/
@@ -151,10 +151,10 @@ lemma isHomLift_map (h₂ : Y₂ ⋙ p = p𝒯) {a' a : 𝒯} (h : a' ⟶ a) :
 
 /-- If `Y₁ ⋙ p = p𝒯`, then `Y₁ h ≫ φ` lies over `p𝒯 h` for every vertical morphism `φ`. -/
 lemma isHomLift_comp (h₁ : Y₁ ⋙ p = p𝒯) {a' a : 𝒯} (h : a' ⟶ a) (φ : VertHom p p𝒯 Y₁ Y₂ a) :
-    p.IsHomLift (p𝒯.map h) (Y₁.map h ≫ φ.1) := by
+    p.IsHomLift (p𝒯.map h) (Y₁.map h ≫ φ.val) := by
   have h1 : p.IsHomLift (p𝒯.map h) (Y₁.map h) := isHomLift_map h₁ h
-  have h2 := φ.2
-  have : p.IsHomLift (p𝒯.map h ≫ 𝟙 (p𝒯.obj a)) (Y₁.map h ≫ φ.1) := inferInstance
+  have h2 := φ.property
+  have : p.IsHomLift (p𝒯.map h ≫ 𝟙 (p𝒯.obj a)) (Y₁.map h ≫ φ.val) := inferInstance
   rwa [Category.comp_id] at this
 
 variable (hp : p.IsFiberedInGroupoids) (h₁ : Y₁ ⋙ p = p𝒯) (h₂ : Y₂ ⋙ p = p𝒯)
@@ -175,28 +175,28 @@ noncomputable def restrict {a' a : 𝒯} (h : a' ⟶ a) (φ : VertHom p p𝒯 Y�
   have _hsc : p.IsStronglyCartesian (p𝒯.map h) (Y₂.map h) :=
     hp.isStronglyCartesian_homLift _ _
   ⟨Functor.IsStronglyCartesian.map p (p𝒯.map h) (Y₂.map h) (Category.id_comp _).symm
-      (Y₁.map h ≫ φ.1),
+      (Y₁.map h ≫ φ.val),
     inferInstance⟩
 
 /-- The restriction of `φ` along `h`, composed with `Y₂ h`, is `Y₁ h ≫ φ`. -/
 lemma restrict_fac {a' a : 𝒯} (h : a' ⟶ a) (φ : VertHom p p𝒯 Y₁ Y₂ a) :
-    (restrict hp h₁ h₂ h φ).1 ≫ Y₂.map h = Y₁.map h ≫ φ.1 := by
+    (restrict hp h₁ h₂ h φ).val ≫ Y₂.map h = Y₁.map h ≫ φ.val := by
   have := isStronglyCartesian_map hp h₂ h
   have := isHomLift_comp h₁ h φ
   exact Functor.IsStronglyCartesian.fac p (p𝒯.map h) (Y₂.map h) (Category.id_comp _).symm
-    (Y₁.map h ≫ φ.1)
+    (Y₁.map h ≫ φ.val)
 
 /-- A vertical morphism whose composite with `Y₂ h` is `Y₁ h ≫ φ` is the restriction of `φ`
 along `h`. -/
 lemma restrict_uniq {a' a : 𝒯} (h : a' ⟶ a) (φ : VertHom p p𝒯 Y₁ Y₂ a)
-    (ψ : VertHom p p𝒯 Y₁ Y₂ a') (hψ : ψ.1 ≫ Y₂.map h = Y₁.map h ≫ φ.1) :
+    (ψ : VertHom p p𝒯 Y₁ Y₂ a') (hψ : ψ.val ≫ Y₂.map h = Y₁.map h ≫ φ.val) :
     ψ = restrict hp h₁ h₂ h φ := by
   have := isStronglyCartesian_map hp h₂ h
   have := isHomLift_comp h₁ h φ
-  have : p.IsHomLift (𝟙 (p𝒯.obj a')) ψ.1 := ψ.2
+  have : p.IsHomLift (𝟙 (p𝒯.obj a')) ψ.val := ψ.property
   ext
   exact Functor.IsStronglyCartesian.map_uniq p (p𝒯.map h) (Y₂.map h) (Category.id_comp _).symm
-    (Y₁.map h ≫ φ.1) ψ.1 hψ
+    (Y₁.map h ≫ φ.val) ψ.val hψ
 
 /-- Restriction along the identity is the identity. -/
 lemma restrict_id {a : 𝒯} (φ : VertHom p p𝒯 Y₁ Y₂ a) :
@@ -302,24 +302,24 @@ lemma iso_hom_eq :
 
 /-- The image under `p` of a vertical morphism `m : Y₁ a ⟶ Y₂ a` is a composite of `eqToHom`s. -/
 lemma map_sect_eq :
-    p.map m.1 = eqToHom (Functor.congr_obj (h1' hY) a) ≫
+    p.map m.val = eqToHom (Functor.congr_obj (h1' hY) a) ≫
       eqToHom (Functor.congr_obj (h2' hY) a).symm := by
-  rw [map_eq_eqToHom_of_isHomLift_id p m.1 (Functor.congr_obj (h1' hY) a)
-    (Functor.congr_obj (h2' hY) a) m.2]
+  rw [map_eq_eqToHom_of_isHomLift_id p m.val (Functor.congr_obj (h1' hY) a)
+    (Functor.congr_obj (h2' hY) a) m.property]
   simp
 
 
 /-- A vertical morphism is an isomorphism when `p` is fibred in groupoids. -/
-lemma isIso_vertHom (hp : p.IsFiberedInGroupoids) : IsIso m.1 := by
-  have hm := m.2
-  have := hp.isStronglyCartesian_homLift (𝟙 (p𝒯.obj a)) m.1
-  exact Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 (p𝒯.obj a)) m.1
+lemma isIso_vertHom (hp : p.IsFiberedInGroupoids) : IsIso m.val := by
+  have hm := m.property
+  have := hp.isStronglyCartesian_homLift (𝟙 (p𝒯.obj a)) m.val
+  exact Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 (p𝒯.obj a)) m.val
 
 /-- The image under `p` of the inverse of a vertical morphism `m : Y₁ a ⟶ Y₂ a` is a composite of
 `eqToHom`s. -/
 lemma map_inv_sect_eq (hp : p.IsFiberedInGroupoids) :
     letI := isIso_vertHom a m hp
-    p.map (CategoryTheory.inv m.1) = eqToHom (Functor.congr_obj (h2' hY) a) ≫
+    p.map (CategoryTheory.inv m.val) = eqToHom (Functor.congr_obj (h2' hY) a) ≫
       eqToHom (Functor.congr_obj (h1' hY) a).symm := by
   have := isIso_vertHom a m hp
   simp only [p.map_inv, map_sect_eq hY a m]
@@ -338,7 +338,7 @@ noncomputable def objOf (hp : p.IsFiberedInGroupoids) :
     { hom :=
         { hbase := eqToHom ((base_eq_of_obj hY a).trans
             (Functor.congr_obj (h2' hY) a).symm)
-          a := m.1
+          a := m.val
           b := 𝟙 _
           ha := by
             refine IsHomLift.of_fac' p _ _ (Y.obj a).hx rfl ?_
@@ -353,7 +353,7 @@ noncomputable def objOf (hp : p.IsFiberedInGroupoids) :
       inv :=
         { hbase := eqToHom (((base_eq_of_obj hY a).trans
             (Functor.congr_obj (h2' hY) a).symm).symm)
-          a := CategoryTheory.inv m.1
+          a := CategoryTheory.inv m.val
           b := 𝟙 _
           ha := by
             refine IsHomLift.of_fac' p _ _ rfl (Y.obj a).hx ?_
@@ -458,14 +458,14 @@ variable (hY : Y ⋙ ProdP p = p𝒯) (a : 𝒯) (m : VertHom p p𝒯 (Y₁' Y) 
 /-- The object of `𝒳` underlying `objOf`. -/
 @[simp] lemma objOf_y : (objOf hY a m hp).y = (Y₂' Y).obj a := rfl
 /-- The first component of the comparison isomorphism of `objOf`. -/
-@[simp] lemma objOf_iso_hom_a : (objOf hY a m hp).iso.hom.a = m.1 := rfl
+@[simp] lemma objOf_iso_hom_a : (objOf hY a m hp).iso.hom.a = m.val := rfl
 /-- The second component of the comparison isomorphism of `objOf`. -/
 @[simp] lemma objOf_iso_hom_b : (objOf hY a m hp).iso.hom.b = 𝟙 ((Y₂' Y).obj a) := rfl
 /-- The second component of the inverse comparison isomorphism of `objOf`. -/
 @[simp] lemma objOf_iso_inv_b : (objOf hY a m hp).iso.inv.b = 𝟙 ((Y₂' Y).obj a) := rfl
 
 /-- The section of the object attached to a vertical morphism `m` is `m`. -/
-@[simp] lemma sectOf_objOf : sectOf (objOf hY a m hp) = m.1 := by
+@[simp] lemma sectOf_objOf : sectOf (objOf hY a m hp) = m.val := by
   rw [sectOf_def]
   exact Category.comp_id _
 

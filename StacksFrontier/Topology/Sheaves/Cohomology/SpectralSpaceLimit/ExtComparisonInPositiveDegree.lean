@@ -119,6 +119,10 @@ instantiation above needs no edge morphism.
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite
@@ -191,7 +195,7 @@ theorem extCocycleComp_comp_i_of_corepresentation {Z : B} (I : InjectiveResoluti
       αA.inv.app (J.cocomplex.X (n + 1)) (u ≫ φ.f (n + 1)) =
         HA.map (φ.f (n + 1)) (αA.inv.app (F.obj (I.cocomplex.X (n + 1))) u) := fun u =>
     NatTrans.naturality_apply αA.inv (φ.f (n + 1)) u
-  show αA.inv.app (J.cocomplex.X (n + 1))
+  change αA.inv.app (J.cocomplex.X (n + 1))
       (b ≫ F.map (t.val : XB ⟶ I.cocomplex.X (n + 1)) ≫ φ.f (n + 1)) =
     HA.map (φ.f (n + 1)) (αA.inv.app (F.obj (I.cocomplex.X (n + 1)))
       (b ≫ F.map (αB.hom.app (I.cocomplex.X (n + 1))
@@ -454,8 +458,8 @@ theorem sectionsComplexMap_pushforwardAdjunctComplex
     Stacks.Cohomology.SpectralLimit.sectionsComplexMap.{u, u} f
         (pushforwardAdjunctComplex f I J χ) V U h =
       (NatTrans.mapHomologicalComplex
-          (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen U) (repU U)
-            (abSections V) (freeOfOpen V) (repV V) (freeOfOpenPullbackMap f V U h))
+          (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen.{u} U) (repU U)
+            (abSections V) (freeOfOpen.{u} V) (repV V) (freeOfOpenPullbackMap f V U h))
           (ComplexShape.up ℕ)).app I ≫
         ((abSections U).mapHomologicalComplex (ComplexShape.up ℕ)).map χ := by
   refine HomologicalComplex.hom_ext _ _ fun k => ?_
@@ -496,8 +500,8 @@ theorem homologyMap_sectionsComplexMap_pushforwardAdjunctComplex
     (g : P ⟶ J) (q : ℕ) :
     HomologicalComplex.homologyMap
         ((NatTrans.mapHomologicalComplex
-            (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen U) (repU U)
-              (abSections V) (freeOfOpen V) (repV V) (freeOfOpenPullbackMap f V U h))
+            (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen.{u} U) (repU U)
+              (abSections V) (freeOfOpen.{u} V) (repV V) (freeOfOpenPullbackMap f V U h))
             (ComplexShape.up ℕ)).app I ≫
           ((abSections U).mapHomologicalComplex (ComplexShape.up ℕ)).map χ) q ≫
         HomologicalComplex.homologyMap
@@ -506,8 +510,8 @@ theorem homologyMap_sectionsComplexMap_pushforwardAdjunctComplex
         (Stacks.Cohomology.SpectralLimit.sectionsComplexMap.{u, u} f
           (pushforwardAdjunctComplex f I J (χ ≫ g)) V U h) q := by
   have hchain : ((NatTrans.mapHomologicalComplex
-          (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen U) (repU U)
-            (abSections V) (freeOfOpen V) (repV V) (freeOfOpenPullbackMap f V U h))
+          (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen.{u} U) (repU U)
+            (abSections V) (freeOfOpen.{u} V) (repV V) (freeOfOpenPullbackMap f V U h))
           (ComplexShape.up ℕ)).app I ≫
         ((abSections U).mapHomologicalComplex (ComplexShape.up ℕ)).map χ) ≫
         ((abSections U).mapHomologicalComplex (ComplexShape.up ℕ)).map g =
@@ -526,14 +530,14 @@ the level of the isomorphism itself: inside a composite, at a literal `n + 1`, i
 unaffordable. -/
 theorem H'isoRightDerivedSections_eq_repU {W : TopCat.{u}} (O : Opens ↥W) (p : ℕ) :
     H'isoRightDerivedSections O p =
-      extFunctorObjIsoRightDerived (abSections O) (freeOfOpen O) (repU O) p :=
+      extFunctorObjIsoRightDerived (abSections O) (freeOfOpen.{u} O) (repU O) p :=
   rfl
 
 /-- `H'isoRightDerivedSections_eq_repU` at the spelling `repV` of the corepresentation, which is
 the one the target space carries. -/
 theorem H'isoRightDerivedSections_eq_repV {W : TopCat.{u}} (O : Opens ↥W) (p : ℕ) :
     H'isoRightDerivedSections O p =
-      extFunctorObjIsoRightDerived (abSections O) (freeOfOpen O) (repV O) p :=
+      extFunctorObjIsoRightDerived (abSections O) (freeOfOpen.{u} O) (repV O) p :=
   rfl
 
 /-- **The conjugated reading of the `Ext`-side comparison arrow in positive degree.**  Conjugated
@@ -571,8 +575,8 @@ theorem extSpacePullbackMap_succ_conj (n : ℕ)
   have hrd := Functor.rightDerived_map_eq (abSections U) (n + 1)
     (((Spaces.sheafAdjunction f).homEquiv G F).symm φ) g hg
   rw [hrd] at hnat
-  have key := extMapComp_conj_succ (sheafPullback f) (abSections U) (freeOfOpen U) (repU U)
-    (abSections V) (freeOfOpen V) (repV V) (freeOfOpenPullbackMap f V U h) G n χ₀ hχ₀
+  have key := extMapComp_conj_succ (sheafPullback f) (abSections U) (freeOfOpen.{u} U) (repU U)
+    (abSections V) (freeOfOpen.{u} V) (repV V) (freeOfOpenPullbackMap f V U h) G n χ₀ hχ₀
   rw [← H'isoRightDerivedSections_eq_repV V (n + 1),
     ← H'isoRightDerivedSections_eq_repU U (n + 1)] at key
   have huz := homologyMap_sectionsComplexMap_pushforwardAdjunctComplex f V U h

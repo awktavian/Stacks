@@ -65,28 +65,28 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1] [Fact ℓ.Prime] [ConnectedSpace X.1] (x : GeometricPoint X.1) {r : ℕ}
-  (ρ₀ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [IsNoetherian X.obj] [Fact ℓ.Prime] [ConnectedSpace X.obj] (x : GeometricPoint X.obj) {r : ℕ}
+  (ρ₀ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p]
   (hcard : Fintype.card k = p ^ q)
 
-omit [IsAlgClosed kbar] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
+omit [Fintype k] [IsAlgClosed kbar] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The cup product pairings of the levels are balanced for `ℱ_A` and `ℱ_{Aᵀ}`**, for an
 intertwiner `A` of `ρ₀`: `εₙ(ℱ_A x, y) = εₙ(x, ℱ_{Aᵀ} y)` for the pairing
 `Stacks.EtaleCohomology.LAdicSheaf.curveLevelPairing` of `ℱ_{ρ₀}` and `ℱ_{ρ₀^∨}` along the
 coefficient pairing `Stacks.EtaleCohomology.LAdicSheaf.representationCurveLevelPairing`, any traces
 `t`. -/
-theorem LAdicSheaf.representationCurveLevelPairing_balanced
+theorem LAdicSheaf.representationCurveLevelPairing_balanced [Finite k]
     (t : ∀ n : ℕ, Ext.{u + 1} (𝟙_ (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1)))
         (fieldBaseChange (Over.mk j.toBase) kbar)))
         (Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod (ℓ ^ (n + 1)))
@@ -146,7 +146,9 @@ theorem LAdicSheaf.representationCurveLevelPairing_balanced
     (fun n => LAdicSheaf.representationCurveLevelPairing B X x ρ₀ hρ₀ n f j) hflat hflat
     (fun n => LAdicSheaf.representationCurveLevelPairing_adjoint B X x ρ₀ hρ₀ n f j A hA) n a b
 
-omit [ConnectedSpace X.1] [IsAlgClosed kbar] [CharP kbar p] in
+omit [ConnectedSpace X.obj] [IsAlgClosed kbar] [CharP kbar p] [LocallyOfFiniteType
+    f] [QuasiCompact f]
+  [IsSeparated f] in
 /-- **Balanced Poincaré duality over `ℚ_ℓ` from finite levels**, for ℓ-adic sheaves `F`, `F'` with
 pow-exact levels and perfect `RΓ_c(X_k̄, Fₙ)`, `RΓ_c(X_k̄, F'ₙ)`: pairings `εₙ` of
 `Hⁱ_c(X_k̄, Fₙ)` and `H^{i'}_c(X_k̄, F'ₙ)` into `ℤ/ℓⁿ⁺¹` with left kernels killed by `ℓ^{K₁}`,
@@ -250,7 +252,7 @@ family of matrices `Aᵢ` commuting with `ρ₀`. -/
 theorem LAdicSheaf.exists_isPerfPair_representationCurve [Algebra.IsAlgebraic k kbar]
     [IsCurve kbar (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k kbar))]
     [Smooth (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k kbar))]
-    [Nonempty X.1] (hℓp : ℓ ≠ p) {K : ℕ}
+    [Nonempty X.obj] (hℓp : ℓ ≠ p) {K : ℕ}
     (hF : LAdicSheaf.LocalTermsKilledBy B X ℓ f j kbar (representationLAdicSheaf B X x
       (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ₀ hρ₀) K)
     {I : Type*} (A : I → Matrix (Fin r) (Fin r) ℤ_[ℓ])

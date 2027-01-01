@@ -97,12 +97,12 @@ lemma finiteType_localization_away_of_basicOpen_le {W : Scheme.{u}} (f : W ⟶ S
   let D : Scheme.{u} := Scheme.Opens.toScheme (X := Spec (.of R)) (PrimeSpectrum.basicOpen a)
   let inc : D ⟶ Spec (.of R) := Scheme.Opens.ι _
   have hincOpen : IsOpenImmersion inc := by
-    show IsOpenImmersion (Scheme.Opens.ι (X := Spec (.of R)) (PrimeSpectrum.basicOpen a))
+    change IsOpenImmersion (Scheme.Opens.ι (X := Spec (.of R)) (PrimeSpectrum.basicOpen a))
     rw [← basicOpenIsoSpecAway_hom_SpecMap (R := CommRingCat.of R)]
     infer_instance
   have hinc : Set.range inc ⊆ Set.range f := by
     rintro y ⟨z, rfl⟩
-    exact ha z.2
+    exact ha z.property
   let g : D ⟶ W := IsOpenImmersion.lift f inc hinc
   have : IsOpenImmersion (g ≫ f) := by rwa [IsOpenImmersion.lift_fac]
   have : IsOpenImmersion g := IsOpenImmersion.of_comp g f
@@ -143,7 +143,7 @@ lemma exists_hasAwayNumerators (a : R) (hft : Algebra.FiniteType ℤ (Localizati
   obtain ⟨s, hs⟩ := (hft.out : (⊤ : Subalgebra ℤ (Localization.Away a)).FG)
   have hnums := fun (x : Localization.Away a) (_ : x ∈ s) => IsLocalization.Away.surj a x
   let num : {x // x ∈ s} → R := fun x ↦
-    Classical.choose (Classical.choose_spec (hnums x.1 x.2))
+    Classical.choose (Classical.choose_spec (hnums x.val x.property))
   let t : Finset R := insert a (s.attach.image num)
   let A : Subalgebra ℤ R := Algebra.adjoin ℤ (t : Set R)
   refine ⟨A, Subalgebra.fg_adjoin_finset t,

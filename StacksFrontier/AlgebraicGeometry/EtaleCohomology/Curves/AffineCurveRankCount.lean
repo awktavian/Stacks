@@ -125,7 +125,7 @@ theorem nonempty_addEquiv_prod_of_surjective {G Q : Type*} [AddCommGroup G] [Add
   · rintro ⟨a, q⟩
     obtain ⟨g, rfl⟩ := hπ q
     refine ⟨g + (e.symm (a - r g) : G), ?_⟩
-    have hmem : π (e.symm (a - r g) : G) = 0 := (e.symm (a - r g)).2
+    have hmem : π (e.symm (a - r g) : G) = 0 := (e.symm (a - r g)).property
     simp only [AddMonoidHom.prod_apply, map_add, hmem, hr, AddEquiv.apply_symm_apply]
     ext <;> simp
 
@@ -287,8 +287,9 @@ private theorem mk_eq_zero_iff (x : pairs n c) :
     (QuotientAddGroup.mk x : triples n c) = 0 ↔
       ∃ e, sigma0 c e = (x : P × (Fin r' → ℤ)).1 ∧ n • e = (x : P × (Fin r' → ℤ)).2 := by
   rw [QuotientAddGroup.eq_zero_iff]
-  exact ⟨fun ⟨e, he⟩ => ⟨e, congrArg (fun x : pairs n c => x.1.1) he,
-    congrArg (fun x : pairs n c => x.1.2) he⟩, fun ⟨e, h1, h2⟩ => ⟨e, Subtype.ext (Prod.ext h1 h2)⟩⟩
+  exact ⟨fun ⟨e, he⟩ => ⟨e, congrArg (fun x : pairs n c => x.val.1) he,
+    congrArg (fun x : pairs n c => x.val.2) he⟩,
+        fun ⟨e, h1, h2⟩ => ⟨e, Subtype.ext (Prod.ext h1 h2)⟩⟩
 
 /-- The group of triples is killed by `n`. -/
 theorem triples_nsmul_eq_zero (x : triples n c) : n • x = 0 := by
@@ -381,7 +382,7 @@ def torsionToTriples : torsion n P →+ triples n c :=
         rw [mem_pairs]
         change n • (t : P) = sigma0 c 0
         rw [map_zero]
-        exact AddMonoidHom.mem_ker.1 t.2)
+        exact AddMonoidHom.mem_ker.1 t.property)
 
 omit hc in
 /-- `torsionToTriples` induces an isomorphism of `P[n]` onto the kernel of `triplesToDivisor`. -/
@@ -439,7 +440,7 @@ def triplesToTorsion : triples n c →+ torsion n Q :=
     ((ρ.comp ((AddMonoidHom.fst P _).comp (pairs n c).subtype)).codRestrict (torsion n Q)
       fun x => by
         rw [AddMonoidHom.mem_ker]
-        have h := (mem_pairs n c _).1 x.2
+        have h := (mem_pairs n c _).1 x.property
         simp only [AddMonoidHom.comp_apply, AddSubgroup.coe_subtype, AddMonoidHom.coe_fst,
           AddMonoidHom.smul_apply, AddMonoidHom.id_apply]
         rw [← map_nsmul, h, ← AddMonoidHom.mem_ker, hker]
@@ -482,7 +483,7 @@ theorem surjective_triplesToTorsion [NeZero n] (hρ : Surjective ρ) :
 def latticeToTriples : ↥(sigma0 c).ker →+ triples n c :=
   (QuotientAddGroup.mk' _).comp
     (((AddMonoidHom.inr P (Fin r' → ℤ)).comp (sigma0 c).ker.subtype).codRestrict (pairs n c)
-      fun κ => by rw [mem_pairs]; simpa using κ.2.symm)
+      fun κ => by rw [mem_pairs]; simpa using κ.property.symm)
 
 /-- `K/nK ≅ ker(triplesToTorsion)` for the lattice `K = ker σ₀`. -/
 theorem latticeQuotientEquivKer [NeZero n] :
@@ -517,7 +518,7 @@ theorem latticeQuotientEquivKer [NeZero n] :
       exact ⟨⟨e, h1⟩, Subtype.ext h2⟩
     · rintro ⟨e, rfl⟩
       apply Subtype.ext
-      exact (mk_eq_zero_iff _).2 ⟨e, AddMonoidHom.mem_ker.1 e.2, rfl⟩
+      exact (mk_eq_zero_iff _).2 ⟨e, AddMonoidHom.mem_ker.1 e.property, rfl⟩
   exact ⟨(QuotientAddGroup.quotientAddEquivOfEq hk.symm).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective φ hφ)⟩
 

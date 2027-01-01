@@ -110,6 +110,20 @@ theorem bigPHSmallEtale_inverseImageCommIso_conjugate {X Y : P.Spaces} (f : Y �
 
 /-! ### The small étale site of scheme charts -/
 
+/-- Restriction of sheaves along the chart functor `smallEtaleToPH` is a right adjoint: its left
+adjoint is the pullback of sheaves built by left Kan extension and sheafification. (Instance
+search no longer finds this unaided since Lean v4.35.0.) -/
+instance smallEtaleToPH_sheafPushforwardContinuous_isRightAdjoint (X : P.Spaces) :
+    ((smallEtaleToPH P X).sheafPushforwardContinuous (Type (u + 1))
+      (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.obj)
+      (BigPHSpaceOver.topology P X)).IsRightAdjoint :=
+  have : HasWeakSheafify (BigPHSpaceOver.topology P X) (Type (u + 1)) := inferInstance
+  have : ∀ F : (Space.SmallEtale P.fppfSite S P.fppf_mem X.obj)ᵒᵖ ⥤ Type (u + 1),
+      (smallEtaleToPH P X).op.HasLeftKanExtension F := fun _ => inferInstance
+  (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (smallEtaleToPH P X) (Type (u + 1))
+    (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.obj)
+    (BigPHSpaceOver.topology P X)).isRightAdjoint
+
 /-- The second diagram on inverse images, for the presentation of the small étale topos by the
 site of scheme charts. For a morphism `f : X ⟶ Y` of algebraic spaces of the ph site, with `a` the
 restriction along the chart functor `smallEtaleToPH` and `a⁻¹` its left adjoint,
@@ -119,19 +133,19 @@ restriction along the chart functor `smallEtaleToPH` and `a⁻¹` its left adjoi
   on inverse images"]
 def bigPHSmallEtaleCharts_inverseImageCommIso {X Y : P.Spaces} (f : X ⟶ Y) :
     (smallEtaleToPH P Y).sheafPullback (Type (u + 1))
-        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem Y.1)
+        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem Y.obj)
         (BigPHSpaceOver.topology P Y) ⋙ (bigPHMorphism P f).inverseImage ≅
       (Space.smallToposMorphism P.fppfSite S P.fppf_mem f).inverseImage ⋙
         (smallEtaleToPH P X).sheafPullback (Type (u + 1))
-          (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.1)
+          (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.obj)
           (BigPHSpaceOver.topology P X) :=
   (conjugateIsoEquiv
     ((Space.smallToposMorphism P.fppfSite S P.fppf_mem f).adj.comp
       ((smallEtaleToPH P X).sheafAdjunctionContinuous (Type (u + 1))
-        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.1)
+        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.obj)
         (BigPHSpaceOver.topology P X)))
     (((smallEtaleToPH P Y).sheafAdjunctionContinuous (Type (u + 1))
-        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem Y.1)
+        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem Y.obj)
         (BigPHSpaceOver.topology P Y)).comp (bigPHMorphism P f).adj)).symm
       (bigPHSmallEtaleCharts_pushforwardCommIso P f)
 
@@ -141,10 +155,10 @@ theorem bigPHSmallEtaleCharts_inverseImageCommIso_conjugate {X Y : P.Spaces} (f 
     conjugateIsoEquiv
         ((Space.smallToposMorphism P.fppfSite S P.fppf_mem f).adj.comp
           ((smallEtaleToPH P X).sheafAdjunctionContinuous (Type (u + 1))
-            (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.1)
+            (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.obj)
             (BigPHSpaceOver.topology P X)))
         (((smallEtaleToPH P Y).sheafAdjunctionContinuous (Type (u + 1))
-            (Space.SmallEtale.topology P.fppfSite S P.fppf_mem Y.1)
+            (Space.SmallEtale.topology P.fppfSite S P.fppf_mem Y.obj)
             (BigPHSpaceOver.topology P Y)).comp (bigPHMorphism P f).adj)
         (bigPHSmallEtaleCharts_inverseImageCommIso P f) =
       bigPHSmallEtaleCharts_pushforwardCommIso P f :=

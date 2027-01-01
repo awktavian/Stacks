@@ -96,8 +96,8 @@ theorem isSmoothFamily_le_lciPlus (F : CurveFamily B hZ) (hF : IsSmoothFamily B 
   refine ⟨(isLciFamily_iff_isSyntomicFamily B hZ F).mpr
     (Space.holdsOnEveryEtaleChart_mono B integerBase hZ
       (fun g hg => by have := hg; exact syntomic_of_smooth g) hF), ?_⟩
-  let X := F.total.1
-  have hX : IsAlgebraicSpace B integerBase hZ X := F.total.2
+  let X := F.total.obj
+  have hX : IsAlgebraicSpace B integerBase hZ X := F.total.property
   let f : X ⟶ yoneda.obj F.base := F.toBase.hom
   have hY : IsAlgebraicSpace B integerBase hZ (yoneda.obj F.base) :=
     isAlgebraicSpace_yoneda B integerBase hZ F.base

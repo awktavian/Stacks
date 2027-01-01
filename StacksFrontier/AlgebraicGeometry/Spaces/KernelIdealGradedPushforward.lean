@@ -158,7 +158,7 @@ spelling `j` of the composite `i ≫ g`.**  This is
 `AlgebraicGeometry.Space.mem_idealSheafZPow_kernelIdealSheaf_chartDiagramPullback` with the
 composite taken as a parameter. -/
 theorem mem_idealSheafZPow_kernelIdealSheaf_chartDiagramPullback_of_eq (i : Z ⟶ X)
-    (g : X ⟶ X') (j : Z ⟶ X') (hj : i ≫ g = j) (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (g : X ⟶ X') (j : Z ⟶ X') (hj : i ≫ g = j) (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (n : ℤ) {s : ToType ((structureRingSheaf B S hS X').obj.obj (op d.V))}
     (hs : s ∈ SheafOfModules.idealAt
       (SheafOfModules.idealSheafZPow (kernelIdealSheaf B S hS j) n) (op d.V)) :
@@ -179,20 +179,20 @@ noncomputable def kernelIdealSheafZPowFMapOfEq (i : Z ⟶ X) (g : X ⟶ X') (j :
     (hj : i ≫ g = j) (n : ℤ) :
     ModuleFMap B S hS g (kernelIdealSheafZPow B S hS i n).toSheafOfModules
       (kernelIdealSheafZPow B S hS j n).toSheafOfModules where
-  app d s := ⟨(chartDiagramPullback B S hS g d).hom s.1,
-    mem_idealSheafZPow_kernelIdealSheaf_chartDiagramPullback_of_eq B S hS i g j hj d n s.2⟩
+  app d s := ⟨(chartDiagramPullback B S hS g d).hom s.val,
+    mem_idealSheafZPow_kernelIdealSheaf_chartDiagramPullback_of_eq B S hS i g j hj d n s.property⟩
   naturality d d' k l hkl s := by
     have hcc : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X'.1).map l)).op ≫
+          ((SmallEtale.toOver B S hS X'.obj).map l)).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d'.g).op =
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS X.1).map k)).op := by
+            ((SmallEtale.toOver B S hS X.obj).map k)).op := by
       rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, ← Functor.map_comp,
         ← Functor.map_comp, hkl]
-    exact Subtype.ext (ConcreteCategory.congr_hom hcc s.1)
-  map_add d s t := Subtype.ext (map_add (chartDiagramPullback B S hS g d).hom s.1 t.1)
-  map_smul d r s := Subtype.ext (map_mul (chartDiagramPullback B S hS g d).hom r s.1)
+    exact Subtype.ext (ConcreteCategory.congr_hom hcc s.val)
+  map_add d s t := Subtype.ext (map_add (chartDiagramPullback B S hS g d).hom s.val t.val)
+  map_smul d r s := Subtype.ext (map_mul (chartDiagramPullback B S hS g d).hom r s.val)
 
 /-- At the composite spelled `i ≫ g` and the reflexivity proof, the chartwise map is
 `AlgebraicGeometry.Space.kernelIdealSheafZPowFMap`. -/
@@ -219,7 +219,7 @@ pullback of regular functions**: at the chart of `X` above `X ×_{X'} V` named b
 arrow, the image of a section of `𝓙ⁿ` over `V` projects to its pullback along the induced
 morphism of charts. -/
 theorem moduleChartProjection_kernelIdealSheafZPowPushforwardMap (i : Z ⟶ X) (g : X ⟶ X')
-    (j : Z ⟶ X') (hj : i ≫ g = j) (n : ℤ) (V : SmallEtale B S hS X'.1)
+    (j : Z ⟶ X') (hj : i ≫ g = j) (n : ℤ) (V : SmallEtale B S hS X'.obj)
     (a : StructuredArrow (op (chartBaseChange B S hS g V)) (comparisonFunctor B S hS X).op)
     (s : (kernelIdealSheafZPow B S hS j n).toSheafOfModules.val.obj (op V)) :
     (moduleChartProjection B S hS g V a).app
@@ -230,9 +230,9 @@ theorem moduleChartProjection_kernelIdealSheafZPowPushforwardMap (i : Z ⟶ X) (
   moduleChartProjection_app_moduleFMapSection B S hS g _ _ _ V a s
 
 /-- The chart projections of a direct image of sheaves of sets are natural in the sheaf. -/
-theorem moduleChartProjection_app_map (g : X ⟶ X') (V : SmallEtale B S hS X'.1)
+theorem moduleChartProjection_app_map (g : X ⟶ X') (V : SmallEtale B S hS X'.obj)
     (a : StructuredArrow (op (chartBaseChange B S hS g V)) (comparisonFunctor B S hS X).op)
-    {F F' : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (h : F ⟶ F')
+    {F F' : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (h : F ⟶ F')
     (x : ((smallEtaleDirectImage B S hS g).obj F).obj.obj (op V)) :
     (moduleChartProjection B S hS g V a).app F'
         (((smallEtaleDirectImage B S hS g).map h).hom.app (op V) x) =
@@ -243,7 +243,7 @@ theorem moduleChartProjection_app_map (g : X ⟶ X') (V : SmallEtale B S hS X'.1
 /-- A section of the direct image equals the image of a section of `𝓙ⁿ` as soon as the chart
 projections agree with the chartwise map. -/
 private theorem kernelIdealSheafZPowPushforwardMap_apply_eq (i : Z ⟶ X) (g : X ⟶ X')
-    (j : Z ⟶ X') (hj : i ≫ g = j) (n : ℤ) (U : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (j : Z ⟶ X') (hj : i ≫ g = j) (n : ℤ) (U : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (x : (kernelIdealSheafZPow B S hS j n).toSheafOfModules.val.obj U)
     (y : ((smallEtaleRingedToposHom B S hS g).pushforwardModules.obj
       (kernelIdealSheafZPow B S hS i n).toSheafOfModules).val.obj U)
@@ -268,7 +268,7 @@ of the direct image to the multiplication of `⨁ 𝓘ⁿ`, which is multiplicat
 `𝒪_X`; and on the chart projections the degreewise maps are pullback of regular functions, a
 homomorphism of rings. -/
 theorem kernelIdealSheafZPowPushforwardMap_map_mul (i : Z ⟶ X) (g : X ⟶ X') (j : Z ⟶ X')
-    (hj : i ≫ g = j) (a b : ℤ) (U : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (hj : i ≫ g = j) (a b : ℤ) (U : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (x : (kernelIdealGradedAlgebra B S hS j).piece a |>.val.obj U)
     (y : (kernelIdealGradedAlgebra B S hS j).piece b |>.val.obj U) :
     (kernelIdealSheafZPowPushforwardMap B S hS i g j hj (a + b)).val.app U
@@ -421,7 +421,7 @@ degree zero are pullback of regular functions, which carries `1` to `1`, and the
 projections of the unit of a direct-image graded algebra are the unit of the source algebra by
 `Stacks.Sheaves.GradedAlgebraEssentiallySmall.natural_family_one`. -/
 theorem kernelIdealGradedPushforwardHom_map_one (i : Z ⟶ X) (g : X ⟶ X') (j : Z ⟶ X')
-    (hj : i ≫ g = j) (U : (SmallEtale B S hS X'.1)ᵒᵖ) :
+    (hj : i ≫ g = j) (U : (SmallEtale B S hS X'.obj)ᵒᵖ) :
     ((kernelIdealGradedPushforwardHom B S hS i g j hj).app 0).val.app U
         ((kernelIdealGradedAlgebra B S hS j).one.eval U) =
       ((gradedPush (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS X')
@@ -441,7 +441,7 @@ theorem kernelIdealGradedPushforwardHom_map_one (i : Z ⟶ X) (g : X ⟶ X') (j 
 `AlgebraicGeometry.Space.kernelIdealGradedPushforwardHom`, which preserves the unit, followed by
 the counit of the adjunction of Stacks 0FQX, part (3), which does too. -/
 theorem kernelIdealGradedPullbackHom_map_one (i : Z ⟶ X) (g : X ⟶ X') (j : Z ⟶ X')
-    (hj : i ≫ g = j) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (hj : i ≫ g = j) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     ((kernelIdealGradedPullbackHom B S hS i g j hj).app 0).val.app U
         (((gradedPull (X := smallEtaleRingedTopos B S hS X)
           (Y := smallEtaleRingedTopos B S hS X') (smallEtaleRingedToposHom B S hS g)).obj
@@ -461,7 +461,7 @@ theorem kernelIdealGradedPullbackHom_map_one (i : Z ⟶ X) (g : X ⟶ X') (j : Z
 the composition comparison, an isomorphism, followed by the pullback of the inclusion
 `⨁ (𝓘')ⁿ ⟶ ⨁ 𝓙ⁿ`, which preserves the unit `1`. -/
 theorem conormalAlgebraPullbackCompMap_map_one (f : Z ⟶ Z') (i' : Z' ⟶ X')
-    (U : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     ((conormalAlgebraPullbackCompMap B S hS f i').app 0).val.app U
         (((gradedPull (X := smallEtaleRingedTopos B S hS Z) (Y := smallEtaleRingedTopos B S hS Z')
           (smallEtaleRingedToposHom B S hS f)).obj (conormalAlgebra B S hS i')).one.eval U) =
@@ -490,7 +490,7 @@ theorem gradedPullCompMapOfEq_map_one (i : Z ⟶ X) (g : X ⟶ X') (j : Z ⟶ X'
       (((gradedPull (X := smallEtaleRingedTopos B S hS X)
         (Y := smallEtaleRingedTopos B S hS X') (smallEtaleRingedToposHom B S hS g)).obj
           B').one.eval V) = A.one.eval V)
-    (U : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     ((gradedPullCompMapOfEq B S hS i g j hj B' A Ψ).app 0).val.app U
         (((gradedPull (X := smallEtaleRingedTopos B S hS Z)
           (Y := smallEtaleRingedTopos B S hS X') (smallEtaleRingedToposHom B S hS j)).obj
@@ -509,7 +509,7 @@ the ambient homomorphism `AlgebraicGeometry.Space.kernelIdealGradedPullbackHom` 
 `g^♯`.  The conormal algebras are spelled here as the inverse images of the graded algebras of
 the powers of the kernel ideal sheaves, which they are by definition. -/
 theorem gradedPullCompMapOfEq_kernelIdealGradedPullbackHom_map_one (i : Z ⟶ X) (i' : Z' ⟶ X')
-    (f : Z ⟶ Z') (g : X ⟶ X') (hsq : i ≫ g = f ≫ i') (U : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    (f : Z ⟶ Z') (g : X ⟶ X') (hsq : i ≫ g = f ≫ i') (U : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     ((gradedPullCompMapOfEq B S hS i g (f ≫ i') hsq.symm _ _
         (kernelIdealGradedPullbackHom B S hS i g (f ≫ i') hsq)).app 0).val.app U
         (((gradedPull (X := smallEtaleRingedTopos B S hS Z)
@@ -533,7 +533,7 @@ algebras preserves unital homomorphisms
 (`Stacks.Sheaves.GradedAlgebraPullback.toposPullbackGradedAlgebraFunctor_map_one`), and the
 composition comparisons are isomorphisms. -/
 theorem conormalAlgebraSquareMap_map_one (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
-    (hsq : i ≫ g = f ≫ i') (U : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    (hsq : i ≫ g = f ≫ i') (U : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     ((conormalAlgebraSquareMap B S hS i i' f g hsq).app 0).val.app U
         (((gradedPull (X := smallEtaleRingedTopos B S hS Z) (Y := smallEtaleRingedTopos B S hS Z')
           (smallEtaleRingedToposHom B S hS f)).obj (conormalAlgebra B S hS i')).one.eval U) =

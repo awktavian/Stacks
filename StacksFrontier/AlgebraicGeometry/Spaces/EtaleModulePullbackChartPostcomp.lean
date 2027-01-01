@@ -38,27 +38,27 @@ same.**  The sections of `j^*M` over the Zariski opens of a chart `W` of `X'` ar
 this is the collapse of two pushforwards into one,
 `Stacks.SheafOfModules.pushforward_ulift_pushforward_id`. -/
 theorem chartRestrictionPresheaf_etaleModulePullback_postcomp (j : X' ⟶ X)
-    (hj : IsEtale B S hS j.hom) (M : Modules.{u, m} B S hS X.1 X.2)
-    (W : SmallEtale B S hS X'.1) :
-    chartRestrictionPresheaf B S hS X'.2 ((etaleModulePullback B S hS j hj).obj M) W =
-      chartRestrictionPresheaf B S hS X.2 M ((smallEtalePostcomp B S hS j hj).obj W) :=
+    (hj : IsEtale B S hS j.hom) (M : Modules.{u, m} B S hS X.obj X.property)
+    (W : SmallEtale B S hS X'.obj) :
+    chartRestrictionPresheaf B S hS X'.property ((etaleModulePullback B S hS j hj).obj M) W =
+      chartRestrictionPresheaf B S hS X.property M ((smallEtalePostcomp B S hS j hj).obj W) :=
   Stacks.SheafOfModules.pushforward_ulift_pushforward_id
     (F := chartOpens B S hS W)
     (G := smallEtalePostcomp B S hS j hj)
-    (K := (smallEtaleRingedSite B S hS X'.1 X'.2).J)
-    (L := (smallEtaleRingedSite B S hS X.1 X.2).J)
-    (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (K := (smallEtaleRingedSite B S hS X'.obj X'.property).J)
+    (L := (smallEtaleRingedSite B S hS X.obj X.property).J)
+    (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
     (hcont := smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS j hj)
-    (chartRestrictionRingHom B S hS X.2 ((smallEtalePostcomp B S hS j hj).obj W)) M
+    (chartRestrictionRingHom B S hS X.property ((smallEtalePostcomp B S hS j hj).obj W)) M
 
 /-- **The restriction to a chart of an étale pullback is the restriction to the composite
 chart.**  For `j : X' ⟶ X` étale, `W` a chart of `X'` and `M` an `𝒪_X`-module,
 `(j^*M)|_W = M|_{j ∘ W}` as sheaves of modules on the scheme underlying `W`. -/
 theorem restrictToChart_etaleModulePullback_postcomp (j : X' ⟶ X)
-    (hj : IsEtale B S hS j.hom) (M : Modules.{u, m} B S hS X.1 X.2)
-    (W : SmallEtale B S hS X'.1) :
-    restrictToChart B S hS X'.2 ((etaleModulePullback B S hS j hj).obj M) W =
-      restrictToChart B S hS X.2 M ((smallEtalePostcomp B S hS j hj).obj W) := by
+    (hj : IsEtale B S hS j.hom) (M : Modules.{u, m} B S hS X.obj X.property)
+    (W : SmallEtale B S hS X'.obj) :
+    restrictToChart B S hS X'.property ((etaleModulePullback B S hS j hj).obj M) W =
+      restrictToChart B S hS X.property M ((smallEtalePostcomp B S hS j hj).obj W) := by
   let : HasSheafify (Opens.grothendieckTopology (etaleChartScheme B S hS W))
       AddCommGrpCat.{max u m} :=
     hasSheafifyEssentiallySmallSite _ _

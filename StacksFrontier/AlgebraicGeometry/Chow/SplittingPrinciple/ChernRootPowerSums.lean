@@ -148,8 +148,8 @@ theorem eval₂Hom_esymm_powerSumPolynomial (ι : Type*) [Fintype ι] :
   classical
   intro p
   induction p using Nat.case_strong_induction_on with
-  | hz => intro hk; omega
-  | hi k ih =>
+  | zero => intro hk; omega
+  | succ k ih =>
       intro _
       rw [coe_powerSumPolynomial_succ, map_add, map_sum]
       simp only [map_mul, eval₂Hom_C, eval₂Hom_X', map_pow]

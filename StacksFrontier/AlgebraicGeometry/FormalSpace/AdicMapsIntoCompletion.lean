@@ -171,7 +171,7 @@ private theorem range_pointsMap_stage_subset
     (D : QuotientSystem B S hS R)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     {P : formalSpectrum D ⟶ Space.completionSheaf B S hS X T}
@@ -233,8 +233,8 @@ private theorem exists_pointsMap_pointsToScheme_eq_closedPoint
     (D : QuotientSystem B S hS R)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
-    (hJ : Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
-    (hJm : J.1 ≤ IsLocalRing.maximalIdeal R) :
+    (hJ : Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+    (hJm : J.val ≤ IsLocalRing.maximalIdeal R) :
     ∃ y : Space.points B S hS
         (yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (D.stage J))),
       Space.pointsToScheme B S hS ((BigAffineFppf.inclusion B S hS).obj (specOver hRS q))
@@ -243,21 +243,21 @@ private theorem exists_pointsMap_pointsToScheme_eq_closedPoint
             (yoneda.map ((BigAffineFppf.inclusion B S hS).map
               (stageToSpec D hRS q J hJ))) y) =
         IsLocalRing.closedPoint R := by
-  have hprime : (Ideal.map (Ideal.Quotient.mk J.1) (IsLocalRing.maximalIdeal R)).IsPrime :=
+  have hprime : (Ideal.map (Ideal.Quotient.mk J.val) (IsLocalRing.maximalIdeal R)).IsPrime :=
     Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective
       (by rw [Ideal.mk_ker]; exact hJm)
   obtain ⟨y, hy⟩ := Space.surjective_pointsToScheme B S hS
     ((BigAffineFppf.inclusion B S hS).obj (D.stage J))
     (show (BigFppfOver.toScheme B S hS).obj
         ((BigAffineFppf.inclusion B S hS).obj (D.stage J)) from
-      (⟨Ideal.map (Ideal.Quotient.mk J.1) (IsLocalRing.maximalIdeal R), hprime⟩ :
-        PrimeSpectrum (R ⧸ J.1)))
+      (⟨Ideal.map (Ideal.Quotient.mk J.val) (IsLocalRing.maximalIdeal R), hprime⟩ :
+        PrimeSpectrum (R ⧸ J.val)))
   refine ⟨y, ?_⟩
   rw [Space.pointsToScheme_pointsMap_yoneda, hy]
   refine PrimeSpectrum.ext ?_
-  have hker : Ideal.comap (Ideal.Quotient.mk J.1) (⊥ : Ideal (R ⧸ J.1)) = J.1 := Ideal.mk_ker
-  change Ideal.comap (Ideal.Quotient.mk J.1)
-      (Ideal.map (Ideal.Quotient.mk J.1) (IsLocalRing.maximalIdeal R)) =
+  have hker : Ideal.comap (Ideal.Quotient.mk J.val) (⊥ : Ideal (R ⧸ J.val)) = J.val := Ideal.mk_ker
+  change Ideal.comap (Ideal.Quotient.mk J.val)
+      (Ideal.map (Ideal.Quotient.mk J.val) (IsLocalRing.maximalIdeal R)) =
     IsLocalRing.maximalIdeal R
   rw [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective, hker]
   exact sup_eq_left.2 hJm
@@ -276,10 +276,10 @@ public theorem pointsMap_mem_of_pointsToScheme_eq_closedPoint
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     {P : formalSpectrum D ⟶ Space.completionSheaf B S hS X T}
@@ -332,12 +332,12 @@ public theorem preimageSubsetClosedPoint_of_comp_eq
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (hT : @IsClosed _ (Space.pointTopology B S hS X) T)
@@ -371,18 +371,18 @@ public theorem existsUnique_algebraization_of_adic_into_completion
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (hT : @IsClosed _ (Space.pointTopology B S hS X) T)
     (_hTqc : letI : TopologicalSpace (Space.points B S hS X) := Space.pointTopology B S hS X
       Space.IsQuasiCompact B S hS
-        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
+        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι)
     (P : formalSpectrum D ⟶ Space.completionSheaf B S hS X T)
     (hPadic : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS P.hom) :
     ∃! g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj

@@ -321,9 +321,9 @@ sheaves of rings on the site of `G`-sets. -/
 def equivariantSubringEquivHom (X : Action (Type w) G) :
     (equivariantSubring G R X) ≃ (X ⟶ Action.ofMulAction G R) where
   toFun s :=
-    { hom := ↾s.1
+    { hom := ↾s.val
       comm := fun g => ConcreteCategory.hom_ext _ _ fun x =>
-        (mem_equivariantSubring G R).1 s.2 g x }
+        (mem_equivariantSubring G R).1 s.property g x }
   invFun φ :=
     ⟨ConcreteCategory.hom φ.hom, (mem_equivariantSubring G R).2 fun g x => hom_ρ_apply φ g x⟩
   left_inv _ := rfl
@@ -362,7 +362,7 @@ def sectionsAtRegularRingEquiv : (equivariantSubring G R (ι.obj u₀)) ≃+* R 
 /-- `sectionsAtRegularRingEquiv` evaluates a section at the point of `ι.obj u₀` corresponding
 to `1_G` under `α`. -/
 @[simp] lemma sectionsAtRegularRingEquiv_apply (s : equivariantSubring G R (ι.obj u₀)) :
-    sectionsAtRegularRingEquiv G R α s = s.1 (ConcreteCategory.hom α.inv.hom (1 : G)) := rfl
+    sectionsAtRegularRingEquiv G R α s = s.val (ConcreteCategory.hom α.inv.hom (1 : G)) := rfl
 
 end Structure
 

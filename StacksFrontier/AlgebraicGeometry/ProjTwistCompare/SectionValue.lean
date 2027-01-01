@@ -76,7 +76,6 @@ open Stacks.AlgebraicGeometry.ProjShared Stacks.AlgebraicGeometry.ProjTwistChain
 
 namespace Stacks.AlgebraicGeometry.ProjTwistCompare
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -95,7 +94,7 @@ public def basePoint (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toSch
 
 /-- The point of `Proj ℬ` underlying a point of `U(ψ)`. -/
 public def ambientPoint (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
-    ProjectiveSpectrum ℬ := y.1
+    ProjectiveSpectrum ℬ := y.val
 
 /-- The homogeneous ideal at `basePoint` is the `ψ`-preimage of the one at the point. -/
 public theorem basePoint_asHomogeneousIdeal (ψ : 𝒜 →+*ᵍ ℬ)
@@ -114,7 +113,7 @@ omit [AddSubgroupClass σ A] [GradedRing 𝒜] in
 /-- A point of an open `V ⊆ U(ψ)` gives a point of the image of `V`. -/
 public theorem mem_image_of_mem (ψ : 𝒜 →+*ᵍ ℬ) {V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens}
     (y : (mapDomain 𝒜 ℬ ψ).toScheme) (hy : y ∈ V) :
-    (y.1 : AlgebraicGeometry.Proj ℬ) ∈ (mapDomain 𝒜 ℬ ψ).ι ''ᵁ V :=
+    (y.val : AlgebraicGeometry.Proj ℬ) ∈ (mapDomain 𝒜 ℬ ψ).ι ''ᵁ V :=
   ⟨y, hy, rfl⟩
 
 /-! ### The algebraic square -/
@@ -140,8 +139,8 @@ degree-zero localization `𝒜_{(g)}`. This is how `AlgebraicGeometry.Proj.awayT
 defined. -/
 public theorem awayToSection_val_apply {g : A} (w : HomogeneousLocalization.Away 𝒜 g)
     (p : ↥(Proj.basicOpen 𝒜 g)) :
-    ((Proj.awayToSection 𝒜 g).hom' w).1 p =
-      HomogeneousLocalization.mapId 𝒜 (Submonoid.powers_le.mpr p.2) w := rfl
+    ((Proj.awayToSection 𝒜 g).hom' w).val p =
+      HomogeneousLocalization.mapId 𝒜 (Submonoid.powers_le.mpr p.property) w := rfl
 
 /-! ### The pointwise formula -/
 
@@ -152,14 +151,14 @@ public theorem val_app_basicOpen (ψ : 𝒜 →+*ᵍ ℬ) {d : ℕ} (hd : 0 < d)
     (w : HomogeneousLocalization.Away 𝒜 g) (y : (mapDomain 𝒜 ℬ ψ).toScheme)
     (hy : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ Proj.basicOpen 𝒜 g) :
     (((mapHom 𝒜 ℬ ψ).app (Proj.basicOpen 𝒜 g)).hom'
-        ((Proj.awayToSection 𝒜 g).hom' w)).1
-      ⟨y.1, mem_image_of_mem 𝒜 ℬ ψ y hy⟩ =
-    fibreHom 𝒜 ℬ ψ y (((Proj.awayToSection 𝒜 g).hom' w).1 ⟨basePoint 𝒜 ℬ ψ y, hy⟩) := by
+        ((Proj.awayToSection 𝒜 g).hom' w)).val
+      ⟨y.val, mem_image_of_mem 𝒜 ℬ ψ y hy⟩ =
+    fibreHom 𝒜 ℬ ψ y (((Proj.awayToSection 𝒜 g).hom' w).val ⟨basePoint 𝒜 ℬ ψ y, hy⟩) := by
   have hxg : g ∉ (basePoint 𝒜 ℬ ψ y).asHomogeneousIdeal := hy
   have hzg : ψ g ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal :=
     (notMem_mapHom_base_iff 𝒜 ℬ ψ y hg).mp hxg
   have hyV : y ∈ (mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ Proj.basicOpen ℬ (ψ g) := hzg
-  refine (congrArg (fun s => s.1 ⟨y.1, mem_image_of_mem 𝒜 ℬ ψ y hyV⟩)
+  refine (congrArg (fun s => s.val ⟨y.val, mem_image_of_mem 𝒜 ℬ ψ y hyV⟩)
     (ConcreteCategory.congr_hom (awayToSection_comp_appLE_mapHom 𝒜 ℬ ψ g d hg hd) w)).trans ?_
   exact (localRingHom_mapId 𝒜 ℬ ψ
     (congrArg HomogeneousIdeal.toIdeal (basePoint_asHomogeneousIdeal 𝒜 ℬ ψ y))
@@ -176,8 +175,8 @@ pointwise comparison of twisting sheaves into a morphism of sheaves of modules. 
 public theorem val_app (ψ : 𝒜 →+*ᵍ ℬ) (U : (AlgebraicGeometry.Proj 𝒜).Opens)
     (r : Γ(AlgebraicGeometry.Proj 𝒜, U)) (y : (mapDomain 𝒜 ℬ ψ).toScheme)
     (hy : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ U) :
-    (((mapHom 𝒜 ℬ ψ).app U).hom' r).1 ⟨y.1, mem_image_of_mem 𝒜 ℬ ψ y hy⟩ =
-      fibreHom 𝒜 ℬ ψ y (r.1 ⟨basePoint 𝒜 ℬ ψ y, hy⟩) := by
+    (((mapHom 𝒜 ℬ ψ).app U).hom' r).val ⟨y.val, mem_image_of_mem 𝒜 ℬ ψ y hy⟩ =
+      fibreHom 𝒜 ℬ ψ y (r.val ⟨basePoint 𝒜 ℬ ψ y, hy⟩) := by
   have hxU : basePoint 𝒜 ℬ ψ y ∈ U := hy
   obtain ⟨d, g, hd, hg, hxg, hgU⟩ := exists_basicOpen_homogeneous_le 𝒜 hxU
   have hyg : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ Proj.basicOpen 𝒜 g := hxg
@@ -194,7 +193,7 @@ public theorem val_app (ψ : 𝒜 →+*ᵍ ℬ) (U : (AlgebraicGeometry.Proj �
   have hmap := Scheme.Hom.map_appLE (mapHom 𝒜 ℬ ψ)
     (U := Proj.basicOpen 𝒜 g) (U' := U)
     (V := mapHom 𝒜 ℬ ψ ⁻¹ᵁ Proj.basicOpen 𝒜 g) le_rfl (homOfLE hgU).op
-  exact (congrArg (fun s => s.1 ⟨y.1, mem_image_of_mem 𝒜 ℬ ψ y hyg⟩)
+  exact (congrArg (fun s => s.val ⟨y.val, mem_image_of_mem 𝒜 ℬ ψ y hyg⟩)
     (ConcreteCategory.congr_hom hmap r)).symm.trans key
 
 end Stacks.AlgebraicGeometry.ProjTwistCompare

@@ -216,28 +216,28 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 `e ∈ 𝒜 d`. -/
 theorem preimage_basicOpen_eq_nonvanishingOpen (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
-    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd) (e : 𝒜 d) :
+    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.property (hWle g) hd) (e : 𝒜 d) :
     toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A) =
-      nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1) := by
+      nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.property 1) := by
   have key : ∀ (g : 𝒜 d) (y : Y), y ∈ W g →
       ((y ∈ toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A)) ↔
-        y ∈ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1)) := by
+        y ∈ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.property 1)) := by
     intro g y hyg
     have hc : (W g).ι ≫ toProj 𝒜 φ =
-        (ψ.homogeneousRatios g.2 (hWle g)).chartToProj hd := by
+        (ψ.homogeneousRatios g.property (hWle g)).chartToProj hd := by
       rw [show (W g).ι ≫ toProj 𝒜 φ = ((W g).ι ≫ φ) ≫ (degreeOpen 𝒜 d).ι from
         (Category.assoc _ _ _).symm, hglue g]
-      exact (ψ.homogeneousRatios g.2 (hWle g)).toProj_toDegreeOpen hd
+      exact (ψ.homogeneousRatios g.property (hWle g)).toProj_toDegreeOpen hd
     have hopen : (W g).ι ⁻¹ᵁ (toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A)) =
-        (W g).ι ⁻¹ᵁ (nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1) ⊓ W g) := by
+        (W g).ι ⁻¹ᵁ (nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.property 1) ⊓ W g) := by
       rw [← Scheme.Hom.comp_preimage, hc,
-        chartToProj_preimage_basicOpen_eq_inf ψ hd g.2 (hWle g) e.2]
+        chartToProj_preimage_basicOpen_eq_inf ψ hd g.property (hWle g) e.property]
     have h1 : (⟨y, hyg⟩ : (W g).toScheme) ∈
           (W g).ι ⁻¹ᵁ (toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A)) ↔
         (⟨y, hyg⟩ : (W g).toScheme) ∈
-          (W g).ι ⁻¹ᵁ (nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1) ⊓ W g) :=
+          (W g).ι ⁻¹ᵁ (nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.property 1) ⊓ W g) :=
       hopen ▸ Iff.rfl
     exact ⟨fun hy ↦ (h1.mp hy).1, fun hy ↦ h1.mpr ⟨hy, hyg⟩⟩
   refine Opens.ext (Set.ext fun y ↦ ?_)

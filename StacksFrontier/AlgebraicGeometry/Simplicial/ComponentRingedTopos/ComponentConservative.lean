@@ -195,14 +195,15 @@ theorem mono_iff_forall_mono_componentModuleRestriction {M N : SheafOfModules.{u
     Mono α ↔ ∀ n : SimplexCategory, Mono ((componentModuleRestriction S O n).map α) := by
   refine ⟨fun _ n ↦ Functor.map_mono _ α, fun h ↦ ?_⟩
   have htotal : HasWeakSheafify S.totalTopology AddCommGrpCat.{u} :=
-    (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).1
+    (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).isRightAdjoint
   rw [← (SheafOfModules.toSheaf O).mono_map_iff_mono, Sheaf.Hom.mono_iff_presheaf_mono,
     NatTrans.mono_iff_mono_app]
   intro U
   obtain ⟨W⟩ := U
   obtain ⟨m, V, rfl⟩ := exists_componentFunctor_obj S W
   have hcomp : HasWeakSheafify (S.componentTopology m) AddCommGrpCat.{u} :=
-    (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} (S.componentTopology m)).1
+    (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u}
+        (S.componentTopology m)).isRightAdjoint
   have hm := h m
   rw [← (SheafOfModules.toSheaf (componentRingSheaf S O m)).mono_map_iff_mono,
     Sheaf.Hom.mono_iff_presheaf_mono, NatTrans.mono_iff_mono_app] at hm

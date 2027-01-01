@@ -116,7 +116,7 @@ noncomputable def abelianPushforwardChartIso (f : X ⟶ Y)
     modulePushforward B S hS f ⋙ SheafOfModules.toSheaf (structureRingSheaf B S hS Y) ≅
       SheafOfModules.toSheaf (structureRingSheaf B S hS X) ⋙
         (smallBaseChange B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
+          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) :=
   Functor.isoWhiskerRight (modulePushforwardChartIso B S hS f hf) _ ≪≫
     Stacks.Cohomology.SiteModulePushforward.AnySite.pushforwardCompToSheafIso' _ _ _ _ _
       (smallBaseChangeSharp B S hS f hf)
@@ -132,7 +132,7 @@ whose implementation notes record that spelling it out does not fit the default 
 budget: the two sides here are compared in `Sheaf _ AddCommGrpCat`, where the underlying
 presheaf of the direct image of a module is the restricted presheaf on the nose. -/
 theorem abelianPushforwardChartIso_hom_app (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.obj X.property) :
     (abelianPushforwardChartIso B S hS f hf).hom.app M =
       (SheafOfModules.toSheaf (structureRingSheaf B S hS Y)).map
         ((modulePushforwardChartIso B S hS f hf).hom.app M) :=
@@ -143,7 +143,7 @@ theorem abelianPushforwardChartIso_hom_app (f : X ⟶ Y)
 section ClosedImmersion
 
 variable (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom)
-  (M N : Modules.{u, u} B S hS X.1 X.2)
+  (M N : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **Stacks 04E5, part (2), transported to `AlgebraicGeometry.Space.modulePushforward`.**  For a
 closed immersion `f : X ⟶ Y` of algebraic spaces, a morphism `f_*M ⟶ f_*N` of sheaves of abelian
@@ -174,7 +174,7 @@ theorem abelianPushforward_map_abelianPushforwardPreimage
         ((modulePushforward B S hS f).obj N)) :
     (abelianPushforwardChartIso B S hS f hf.rep).hom.app M ≫
         ((smallBaseChange B S hS f hf.rep).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).map
+          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).map
           (abelianPushforwardPreimage B S hS f hf M N g) =
       g ≫ (abelianPushforwardChartIso B S hS f hf.rep).hom.app N := by
   rw [abelianPushforwardPreimage,
@@ -192,7 +192,7 @@ theorem abelianPushforwardPreimage_unique
       (SheafOfModules.toSheaf (structureRingSheaf B S hS X)).obj N)
     (hχ : (abelianPushforwardChartIso B S hS f hf.rep).hom.app M ≫
         ((smallBaseChange B S hS f hf.rep).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).map χ =
+          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).map χ =
       g ≫ (abelianPushforwardChartIso B S hS f hf.rep).hom.app N) :
     χ = abelianPushforwardPreimage B S hS f hf M N g := by
   exact (fullyFaithfulSmallEtaleAbelianPushforwardOfIsClosedImmersion.{u}

@@ -86,7 +86,7 @@ cohomology is the Čech cohomology of the covering family.  Three things stand b
   (item 4 of the "What is and is not proved" section of `CechCoverComplex.lean`);
 * the remark's other inputs [Stacks, Tag 07JH] and [Stacks, Tag 07LG], which are proved elsewhere
   (`...SmallSite.crystalPairFunctor_isEquivalence`,
-  `...SmallSite.crystalPairDeRhamComplex_computesCohomology`) and not used here.  The vanishing
+  `...SmallSite.crystalPairDeRhamDerivedPlusIso`) and not used here.  The vanishing
   clause of [Stacks, Tag 07LM] is `...SmallSite.vanishing07LM` of
   `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Vanishing07LMProof.lean`, proved for every
   sheaf of `𝒪_{X/S}`-modules satisfying conditions (1) and (2) of [Stacks, Tag 07JN].  What the
@@ -109,6 +109,13 @@ remark's own system, for which see items 1--3 of the "What is and is not proved"
 * [Stacks Project, Tag 07MM](https://stacks.math.columbia.edu/tag/07MM)
 * [Stacks Project, Tag 07MN](https://stacks.math.columbia.edu/tag/07MN)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 
@@ -214,21 +221,21 @@ variable [LinearOrder Λ] (T : CechSystem S Λ)
 /-- The projection of the alternating Čech module `⨁_{λ_0 < ⋯ < λ_n} M_{λ_0 … λ_n}` onto the
 factor at a strictly increasing tuple. -/
 def ordCechπ (n : ℕ) (β : OrdCechTuple Λ n) :
-    ordCechModule T F n ⟶ T.tupleSections F β.1 :=
+    ordCechModule T F n ⟶ T.tupleSections F β.val :=
   Pi.π _ β
 
 /-- The map into the alternating Čech module determined by a family of maps into the modules
 `M_β`. -/
 def ordCechLift {Z : AddCommGrpCat.{u + 1}} {n : ℕ}
-    (f : ∀ β : OrdCechTuple Λ n, Z ⟶ T.tupleSections F β.1) : Z ⟶ ordCechModule T F n :=
+    (f : ∀ β : OrdCechTuple Λ n, Z ⟶ T.tupleSections F β.val) : Z ⟶ ordCechModule T F n :=
   Pi.lift f
 
 /-- The map `ordCechLift T F f` followed by the projection at `β` is `f β`. -/
 @[reassoc (attr := simp)]
 theorem ordCechLift_comp_ordCechπ {Z : AddCommGrpCat.{u + 1}} {n : ℕ}
-    (f : ∀ β : OrdCechTuple Λ n, Z ⟶ T.tupleSections F β.1) (β : OrdCechTuple Λ n) :
+    (f : ∀ β : OrdCechTuple Λ n, Z ⟶ T.tupleSections F β.val) (β : OrdCechTuple Λ n) :
     ordCechLift T F f ≫ ordCechπ T F n β = f β :=
-  Pi.lift_π f β
+  Pi.lift_comp_π f β
 
 /-- Two maps into the alternating Čech module agree as soon as they agree after composing with
 every projection. -/
@@ -241,8 +248,8 @@ theorem ordCechModule_hom_ext {Z : AddCommGrpCat.{u + 1}} {n : ℕ}
 of a strictly increasing tuple, with its source spelled by
 `...SmallSite.OrdCechTuple.omit`. -/
 def ordCechRestriction (n : ℕ) (β : OrdCechTuple Λ (n + 1)) (i : Fin (n + 2)) :
-    T.tupleSections F (β.omit i).1 ⟶ T.tupleSections F β.1 :=
-  T.restriction F (SimplexCategory.δ i) β.1
+    T.tupleSections F (β.omit i).val ⟶ T.tupleSections F β.val :=
+  T.restriction F (SimplexCategory.δ i) β.val
 
 /-- **The alternating Čech differential of the modules `M_{λ_0 … λ_n}` of a Čech system**, the
 usual alternating sum `∑_i (-1)^i` of the restriction maps along the inclusions obtained by
@@ -291,7 +298,7 @@ so that the structures built on it are not vacuous, and that the hypothesis `hle
 def ordDeRhamSystemSingle : OrdDeRhamSystem T F where
   complex n β :=
     (HomologicalComplex.single AddCommGrpCat.{u + 1} (ComplexShape.up ℕ) 0).obj
-      (T.tupleSections F β.1)
+      (T.tupleSections F β.val)
   zeroIso n β := HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 _
   face n β i :=
     (HomologicalComplex.single AddCommGrpCat.{u + 1} (ComplexShape.up ℕ) 0).map
@@ -305,7 +312,7 @@ This is the hypothesis `hlen` of
 `...SmallSite.isZero_cohomologyFunctor_of_computesOrdCechCohomology` read at `e = 0`. -/
 theorem isZero_ordDeRhamSystemSingle_complex_X (n : ℕ) (β : OrdCechTuple Λ n) (m : ℕ)
     (hm : 0 < m) : IsZero (((ordDeRhamSystemSingle T F).complex n β).X m) :=
-  HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℕ) 0 (T.tupleSections F β.1) m
+  HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℕ) 0 (T.tupleSections F β.val) m
     (by omega)
 
 /-- The projection of the term `M^{n, m}` of the double complex of [Stacks, Tag 07MN] onto the
@@ -398,12 +405,12 @@ omit [LinearOrder Λ] in
 which is the shape the Čech differential presents it in. -/
 theorem restrictTupleSectionsIso_inv_comp_restriction_omit [LinearOrder Λ] {n : ℕ}
     (β : OrdCechTuple Λ (n + 1)) (i : Fin (n + 2)) :
-    (restrictTupleSectionsIso A V F (β.omit i).1).inv ≫
+    (restrictTupleSectionsIso A V F (β.omit i).val).inv ≫
         ordCechRestriction (restrictCechSystem A V) F n β i =
       F.map ((restrictOpenFunctor A).map
-          (interMap V β.1 fun j => (SimplexCategory.δ i).toOrderHom j)).op ≫
-        (restrictTupleSectionsIso A V F β.1).inv :=
-  restrictTupleSectionsIso_inv_comp_restriction A V F (SimplexCategory.δ i) β.1
+          (interMap V β.val fun j => (SimplexCategory.δ i).toOrderHom j)).op ≫
+        (restrictTupleSectionsIso A V F β.val).inv :=
+  restrictTupleSectionsIso_inv_comp_restriction A V F (SimplexCategory.δ i) β.val
 
 /-- **Degreewise: the ordered Čech cochain group of a restriction cover is the alternating Čech
 module of the Čech system of that cover.**  Two steps: the modules of the system are the groups of
@@ -413,10 +420,10 @@ over the strictly increasing tuples is the group of functions on them,
 def restrictOrdCechModuleIso (n : ℕ) :
     AddCommGrpCat.of (Alternating.CechCochainOrd ((restrictOpenFunctor A).op ⋙ F) V n) ≅
       ordCechModule (restrictCechSystem A V) F n :=
-  ((Pi.mapIso fun β : OrdCechTuple Λ n => restrictTupleSectionsIso A V F β.1) ≪≫
+  ((Pi.mapIso fun β : OrdCechTuple Λ n => restrictTupleSectionsIso A V F β.val) ≪≫
     AddCommGrpCat.piIsoPi.{u, u + 1}
       fun β : OrdCechTuple Λ n =>
-        F.obj (op ((restrictOpenFunctor A).obj (inter V β.1)))).symm
+        F.obj (op ((restrictOpenFunctor A).obj (inter V β.val)))).symm
 
 /-- The component of `restrictOrdCechModuleIso A V F n` at a strictly increasing tuple `β` is
 evaluation at `β` followed by the inverse of `restrictTupleSectionsIso A V F β.1`. -/
@@ -424,10 +431,10 @@ evaluation at `β` followed by the inverse of `restrictTupleSectionsIso A V F β
 theorem restrictOrdCechModuleIso_hom_comp_ordCechπ (n : ℕ) (β : OrdCechTuple Λ n) :
     (restrictOrdCechModuleIso A V F n).hom ≫ ordCechπ (restrictCechSystem A V) F n β =
       AddCommGrpCat.ofHom (Pi.evalAddMonoidHom _ β) ≫
-        (restrictTupleSectionsIso A V F β.1).inv := by
-  show ((AddCommGrpCat.piIsoPi fun γ : OrdCechTuple Λ n =>
-        F.obj (op ((restrictOpenFunctor A).obj (inter V γ.1)))).inv ≫
-      (Pi.mapIso fun γ : OrdCechTuple Λ n => restrictTupleSectionsIso A V F γ.1).inv) ≫
+        (restrictTupleSectionsIso A V F β.val).inv := by
+  change ((AddCommGrpCat.piIsoPi fun γ : OrdCechTuple Λ n =>
+        F.obj (op ((restrictOpenFunctor A).obj (inter V γ.val)))).inv ≫
+      (Pi.mapIso fun γ : OrdCechTuple Λ n => restrictTupleSectionsIso A V F γ.val).inv) ≫
         Pi.π _ β = _
   rw [Category.assoc, Pi.mapIso_inv_π, ← Category.assoc,
     AddCommGrpCat.piIsoPi_inv_comp_π]
@@ -447,8 +454,8 @@ theorem cechDiffOrd_comp_restrictOrdCechModuleIso (n : ℕ) :
           ordCechRestriction (restrictCechSystem A V) F n β i =
         AddCommGrpCat.ofHom (Pi.evalAddMonoidHom _ (β.omit i)) ≫
           F.map ((restrictOpenFunctor A).map
-              (interMap V β.1 fun j => (SimplexCategory.δ i).toOrderHom j)).op ≫
-            (restrictTupleSectionsIso A V F β.1).inv := fun i => by
+              (interMap V β.val fun j => (SimplexCategory.δ i).toOrderHom j)).op ≫
+            (restrictTupleSectionsIso A V F β.val).inv := fun i => by
     rw [← Category.assoc, restrictOrdCechModuleIso_hom_comp_ordCechπ, Category.assoc,
       restrictTupleSectionsIso_inv_comp_restriction_omit]
     rfl
@@ -458,9 +465,9 @@ theorem cechDiffOrd_comp_restrictOrdCechModuleIso (n : ℕ) :
   apply AddMonoidHom.ext
   intro s
   refine Eq.trans ?_ (Stacks.CechSite.hom_sum_apply Finset.univ _ s).symm
-  show ((restrictTupleSectionsIso A V F β.1).inv).hom
+  change ((restrictTupleSectionsIso A V F β.val).inv).hom
       (∑ i : Fin (n + 2), ((-1 : ℤ) ^ (i : ℕ)) •
-        Alternating.tres ((restrictOpenFunctor A).op ⋙ F) V (Fin.succAbove i) β.1
+        Alternating.tres ((restrictOpenFunctor A).op ⋙ F) V (Fin.succAbove i) β.val
           (s (β.omit i))) = _
   rw [map_sum]
   exact Finset.sum_congr rfl fun i _ => by rw [map_zsmul]; rfl

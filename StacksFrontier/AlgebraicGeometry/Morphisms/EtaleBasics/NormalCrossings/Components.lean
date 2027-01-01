@@ -101,12 +101,12 @@ private lemma componentIdeal_support_eq_image {X : Scheme.{u}}
     (componentIdeal D C).support =
       ⟨D.subschemeι '' (C : Set D.subscheme), by
         exact D.subschemeι.isClosedEmbedding.isClosedMap _
-          (isClosed_of_mem_irreducibleComponents _ C.2)⟩ := by
+          (isClosed_of_mem_irreducibleComponents _ C.property)⟩ := by
   ext x
   change x ∈ closure (D.subschemeι '' (C : Set D.subscheme)) ↔
     x ∈ D.subschemeι '' (C : Set D.subscheme)
   rw [(D.subschemeι.isClosedEmbedding.isClosedMap _
-    (isClosed_of_mem_irreducibleComponents _ C.2)).closure_eq]
+    (isClosed_of_mem_irreducibleComponents _ C.property)).closure_eq]
 
 private lemma componentIdeal_support_covers {X : Scheme.{u}}
     (D : X.IdealSheafData) (y : D.subscheme) :
@@ -129,7 +129,7 @@ private lemma componentIdeal_isIntegral {X : Scheme.{u}}
   let : IrreducibleSpace I.subscheme :=
     Scheme.IdealSheafData.irreducibleSpace_subscheme X I (by
       rw [I.range_subschemeι, componentIdeal_support_eq_image]
-      exact C.2.1.image D.subschemeι.base D.subschemeι.continuous.continuousOn)
+      exact C.property.1.image D.subschemeι.base D.subschemeι.continuous.continuousOn)
   exact isIntegral_of_irreducibleSpace_of_isReduced I.subscheme
 
 attribute [local instance] componentIdeal_isIntegral
@@ -144,7 +144,7 @@ private lemma componentIdeal_genericPoint_closure {X : Scheme.{u}}
     (D : X.IdealSheafData) (C : irreducibleComponents D.subscheme)
     [IsIntegral (componentIdeal D C).subscheme] :
     closure ({(componentIdeal D C).subschemeι
-      (_root_.genericPoint (componentIdeal D C).subscheme)} : Set X) =
+                (_root_.genericPoint (componentIdeal D C).subscheme)} : Set X) =
         D.subschemeι '' (C : Set D.subscheme) := by
   let I := componentIdeal D C
   rw [← Set.image_singleton, I.subschemeι.isClosedEmbedding.closure_image_eq,
@@ -153,19 +153,19 @@ private lemma componentIdeal_genericPoint_closure {X : Scheme.{u}}
 
 private lemma componentSupport_genericPoint_closure {X : Scheme.{u}}
     (D : X.IdealSheafData) (C : irreducibleComponents D.subscheme) :
-    closure ({D.subschemeι C.2.1.genericPoint} : Set X) =
+    closure ({D.subschemeι C.property.1.genericPoint} : Set X) =
       D.subschemeι '' (C : Set D.subscheme) := by
   rw [← Set.image_singleton, D.subschemeι.isClosedEmbedding.closure_image_eq]
   exact congrArg (fun s : Set D.subscheme => D.subschemeι '' s)
-    (C.2.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ C.2)).def
+    (C.property.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents _ C.property)).def
 
 private lemma componentIdeal_genericPoint_eq_componentGenericPoint {X : Scheme.{u}}
     (D : X.IdealSheafData) (C : irreducibleComponents D.subscheme)
     [IsIntegral (componentIdeal D C).subscheme] :
     (componentIdeal D C).subschemeι
         (_root_.genericPoint (componentIdeal D C).subscheme) =
-      D.subschemeι C.2.1.genericPoint :=
+      D.subschemeι C.property.1.genericPoint :=
   (isGenericPoint_def.mpr (componentIdeal_genericPoint_closure D C)).eq
     (isGenericPoint_def.mpr (componentSupport_genericPoint_closure D C))
 
@@ -177,13 +177,14 @@ private lemma component_genericPoint_codimension_one {X : Scheme.{u}}
     (hD : IsEffectiveCartierDivisor D)
     (C : irreducibleComponents D.subscheme) :
     codimension (IrreducibleCloseds.closureSingleton
-      (D.subschemeι C.2.1.genericPoint)) = 1 := by
+      (D.subschemeι C.property.1.genericPoint)) = 1 := by
   rw [codimension_closureSingleton_eq_coheight]
-  have hdim : (Order.coheight (D.subschemeι C.2.1.genericPoint) : WithBot ℕ∞) = 1 := by
+  have hdim : (Order.coheight (D.subschemeι C.property.1.genericPoint) : WithBot ℕ∞) = 1 := by
     rw [← AlgebraicGeometry.ringKrullDim_stalk_eq_coheight]
     exact_mod_cast ringKrullDim_stalk_eq_one_of_isEffectiveCartierDivisor D hD
-      C.2.1.genericPoint
-      ⟨C, C.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.2)⟩
+      C.property.1.genericPoint
+      ⟨C, C.property.1.isGenericPoint_genericPoint
+          (isClosed_of_mem_irreducibleComponents _ C.property)⟩
   exact_mod_cast hdim
 
 /-- Each irreducible component of a strict normal crossings divisor is an effective Cartier
@@ -225,7 +226,7 @@ private lemma componentIntersection_stalk_eq_iSup {X : Scheme.{u}}
     IdealSheafData.stalk (componentIntersection D J) x =
       ⨆ C ∈ J, IdealSheafData.stalk (componentIdeal D C) x := by
   have hsup : componentIntersection D J =
-      ⨆ C : {C // C ∈ J}, componentIdeal D C.1 :=
+      ⨆ C : {C // C ∈ J}, componentIdeal D C.val :=
     (iSup_subtype'' (s := (J : Set (irreducibleComponents D.subscheme)))
       (f := componentIdeal D)).symm
   rw [hsup, idealStalk_iSup]
@@ -292,9 +293,9 @@ private lemma regular_stalk_of_regular_subscheme
   obtain ⟨U, hyU, hU⟩ := hI y
   have : IsRegularRing Γ(I.subscheme, U) := hU
   let := I.subscheme.presheaf.algebra_section_stalk ⟨y, hyU⟩
-  have := U.2.isLocalization_stalk ⟨y, hyU⟩
+  have := U.property.isLocalization_stalk ⟨y, hyU⟩
   exact IsRegularRing.isRegularLocalRing_of_isLocalization
-    (U.2.primeIdealOf ⟨y, hyU⟩).asIdeal (I.subscheme.presheaf.stalk y)
+    (U.property.primeIdealOf ⟨y, hyU⟩).asIdeal (I.subscheme.presheaf.stalk y)
 
 private lemma regular_stalk_quotient_of_regular_subscheme
     {X : Scheme.{u}} (I : X.IdealSheafData)
@@ -520,18 +521,20 @@ private lemma finite_components_through_of_open_embedding
     {f : Y → X} (hf : Topology.IsOpenEmbedding f) {x : X} (hx : x ∈ Set.range f) :
     Finite {C : irreducibleComponents X // x ∈ (C : Set X)} := by
   let g : {C : irreducibleComponents X // x ∈ (C : Set X)} → irreducibleComponents Y :=
-    fun C => ⟨f ⁻¹' (C.1 : Set X),
-      preimage_mem_irreducibleComponents C.1.2 hf ⟨x, C.2, hx⟩⟩
+    fun C => ⟨f ⁻¹' (C.val : Set X),
+      preimage_mem_irreducibleComponents C.val.property hf ⟨x, C.property, hx⟩⟩
   have hclosed (C : irreducibleComponents X) (hC : x ∈ (C : Set X)) :
       closure (f '' (f ⁻¹' (C : Set X))) = (C : Set X) := by
     rw [Set.image_preimage_eq_inter_range]
     exact le_antisymm
-      (closure_minimal Set.inter_subset_left (isClosed_of_mem_irreducibleComponents _ C.2))
-      (subset_closure_inter_of_isPreirreducible_of_isOpen C.2.1.2 hf.isOpen_range ⟨x, hC, hx⟩)
+      (closure_minimal Set.inter_subset_left (isClosed_of_mem_irreducibleComponents _ C.property))
+      (subset_closure_inter_of_isPreirreducible_of_isOpen C.property.1.2 hf.isOpen_range
+          ⟨x, hC, hx⟩)
   have hg : Function.Injective g := by
     intro C E h
-    have hpre : f ⁻¹' (C.1 : Set X) = f ⁻¹' (E.1 : Set X) := congrArg Subtype.val h
-    rw [Subtype.ext_iff, Subtype.ext_iff, ← hclosed C.1 C.2, ← hclosed E.1 E.2, hpre]
+    have hpre : f ⁻¹' (C.val : Set X) = f ⁻¹' (E.val : Set X) := congrArg Subtype.val h
+    rw [Subtype.ext_iff, Subtype.ext_iff, ← hclosed C.val C.property,
+        ← hclosed E.val E.property, hpre]
   have : Finite (irreducibleComponents Y) :=
     (NoetherianSpace.finite_irreducibleComponents (α := Y)).to_subtype
   exact Finite.of_injective g hg
@@ -589,13 +592,13 @@ private lemma zeroLocus_stalk_eq_iUnion_component_stalks
     PrimeSpectrum.zeroLocus (IdealSheafData.stalk D x : Set (X.presheaf.stalk x)) =
       ⋃ C : {C : irreducibleComponents D.subscheme // x ∈ (componentIdeal D C).support},
         PrimeSpectrum.zeroLocus
-          (IdealSheafData.stalk (componentIdeal D C.1) x :
+          (IdealSheafData.stalk (componentIdeal D C.val) x :
             Set (X.presheaf.stalk x)) := by
   simp_rw [zeroLocus_idealStalk]
   ext p
   simp only [Set.mem_preimage]
   refine ⟨fun hp => ?_, fun hp => (Set.mem_iUnion.mp hp).elim fun C hp =>
-    componentIdeal_support_subset D C.1 hp⟩
+    componentIdeal_support_subset D C.val hp⟩
   obtain ⟨y, hy⟩ := D.range_subschemeι.symm.subset hp
   obtain ⟨C, hC⟩ := componentIdeal_support_covers D y
   rw [hy] at hC
@@ -610,7 +613,7 @@ private lemma idealStalk_eq_iInf_component_stalks
     IdealSheafData.stalk D (D.subschemeι y) =
       ⨅ C : {C : irreducibleComponents D.subscheme //
           D.subschemeι y ∈ (componentIdeal D C).support},
-        IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι y) := by
+        IdealSheafData.stalk (componentIdeal D C.val) (D.subschemeι y) := by
   have h := congrArg PrimeSpectrum.vanishingIdeal
     (zeroLocus_stalk_eq_iUnion_component_stalks D (D.subschemeι y))
   rw [PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical,
@@ -620,7 +623,7 @@ private lemma idealStalk_eq_iInf_component_stalks
   congr 1
   funext C
   rw [PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical,
-    (componentIdeal_stalk_isPrime_at_support D C.1 C.2).isRadical.radical]
+    (componentIdeal_stalk_isPrime_at_support D C.val C.property).isRadical.radical]
 
 private lemma finite_component_stalks_through
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData) (y : D.subscheme) :
@@ -632,8 +635,8 @@ private lemma finite_component_stalks_through
   let g : {C : irreducibleComponents D.subscheme //
       D.subschemeι y ∈ (componentIdeal D C).support} →
       {C : irreducibleComponents D.subscheme // y ∈ (C : Set D.subscheme)} :=
-    fun C => ⟨C.1, by
-      have hC := C.2
+    fun C => ⟨C.val, by
+      have hC := C.property
       rw [componentIdeal_support_eq_image] at hC
       obtain ⟨z, hz, he⟩ := hC
       exact D.subschemeι.isClosedEmbedding.injective he ▸ hz⟩
@@ -646,7 +649,7 @@ private lemma componentIdeal_stalk_le_iff
     IdealSheafData.stalk (componentIdeal D E) x ≤
         IdealSheafData.stalk (componentIdeal D C) x ↔ E = C := by
   refine ⟨fun hle => ?_, fun h => h ▸ le_rfl⟩
-  let η := D.subschemeι C.2.1.genericPoint
+  let η := D.subschemeι C.property.1.genericPoint
   have hclosure : closure ({η} : Set X) = (componentIdeal D C).support := by
     rw [componentIdeal_support_eq_image]
     exact componentSupport_genericPoint_closure D C
@@ -675,7 +678,7 @@ private lemma componentIdeal_stalk_le_iff
     intro z hz
     obtain ⟨w, hw, he⟩ := hCE ⟨z, hz, rfl⟩
     exact D.subschemeι.isClosedEmbedding.injective he ▸ hw
-  exact Subtype.ext (Set.Subset.antisymm (C.2.2 E.2.1 hsub) hsub)
+  exact Subtype.ext (Set.Subset.antisymm (C.property.2 E.property.1 hsub) hsub)
 
 private lemma inf_span_eq_mul_of_prime
     {R : Type*} [CommRing R] {I : Ideal R} (hI : I.IsPrime)
@@ -728,26 +731,26 @@ private lemma idealStalk_eq_prod_component_stalks
     let _ : Finite S := finite_component_stalks_through D y
     let _ : Fintype S := Fintype.ofFinite S
     IdealSheafData.stalk D (D.subschemeι y) =
-      ∏ C : S, IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι y) := by
+      ∏ C : S, IdealSheafData.stalk (componentIdeal D C.val) (D.subschemeι y) := by
   classical
   let S := {C : irreducibleComponents D.subscheme //
     D.subschemeι y ∈ (componentIdeal D C).support}
   have : Finite S := finite_component_stalks_through D y
   let : Fintype S := Fintype.ofFinite S
   let F : S → Ideal (X.presheaf.stalk (D.subschemeι y)) :=
-    fun C => IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι y)
+    fun C => IdealSheafData.stalk (componentIdeal D C.val) (D.subschemeι y)
   change IdealSheafData.stalk D (D.subschemeι y) = ∏ C : S, F C
   rw [idealStalk_eq_iInf_component_stalks]
   have hprime : ∀ C ∈ (Finset.univ : Finset S), (F C).IsPrime :=
-    fun C _ => componentIdeal_stalk_isPrime_at_support D C.1 C.2
+    fun C _ => componentIdeal_stalk_isPrime_at_support D C.val C.property
   have hprincipal : ∀ C ∈ (Finset.univ : Finset S), (F C).IsPrincipal := by
     intro C _
     obtain ⟨b, _, _, hb⟩ := exists_regular_generator_at_support
-      (componentIdeal D C.1) _ (hCartier C.1) C.2
+      (componentIdeal D C.val) _ (hCartier C.val) C.property
     exact ⟨⟨b, hb⟩⟩
   have hincomp : ∀ C ∈ (Finset.univ : Finset S), ∀ E ∈ (Finset.univ : Finset S),
       F C ≤ F E → C = E :=
-    fun C _ E _ hle => Subtype.ext ((componentIdeal_stalk_le_iff D E.1 C.1 E.2).mp hle)
+    fun C _ E _ hle => Subtype.ext ((componentIdeal_stalk_le_iff D E.val C.val E.property).mp hle)
   simpa only [Finset.inf_univ_eq_iInf] using
     (prod_eq_inf_of_prime_principal Finset.univ F hprime hprincipal hincomp).symm
 
@@ -794,7 +797,7 @@ private lemma component_stalk_eq_parameter_ideal
   have : Finite S := finite_component_stalks_through D y
   let : Fintype S := Fintype.ofFinite S
   let F : S → Ideal (X.presheaf.stalk (D.subschemeι y)) :=
-    fun C => IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι y)
+    fun C => IdealSheafData.stalk (componentIdeal D C.val) (D.subschemeι y)
   let G : Fin (rs.take r).length → Ideal (X.presheaf.stalk (D.subschemeι y)) :=
     fun j => Ideal.span {(rs.take r).get j}
   have hFG : (Finset.univ.prod F) = Finset.univ.prod G := by
@@ -808,10 +811,10 @@ private lemma component_stalk_eq_parameter_ideal
     rw [heq]
     exact prod_span_singleton_list _
   obtain ⟨j, _, hj⟩ := exists_eq_factor_of_prime_products Finset.univ Finset.univ F G
-    (fun C _ => componentIdeal_stalk_isPrime_at_support D C.1 C.2)
+    (fun C _ => componentIdeal_stalk_isPrime_at_support D C.val C.property)
     (fun j _ => regularSystemOfParameters_prime hgen hlen
       (List.mem_of_mem_take (List.get_mem _ _)))
-    (fun C _ E _ hle => Subtype.ext ((componentIdeal_stalk_le_iff D C.1 E.1 C.2).mp hle))
+    (fun C _ E _ hle => Subtype.ext ((componentIdeal_stalk_le_iff D C.val E.val C.property).mp hle))
     hFG (i := ⟨C, hC⟩) (Finset.mem_univ _)
   exact ⟨(rs.take r).get j, List.get_mem _ _, hj⟩
 
@@ -867,15 +870,15 @@ private lemma exists_parameters_of_mem_componentIntersection
   have hCartier := fun C => componentIdeal_effectiveCartier_of_strictNormalCrossings D h.1 h C
   obtain ⟨hR, rs, r, hp, hg, hr, hr', hk⟩ := h.2 z
   have heq (C : {C // C ∈ J}) : ∃ a ∈ rs,
-      IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι z) =
+      IdealSheafData.stalk (componentIdeal D C.val) (D.subschemeι z) =
         Ideal.span {a} := by
     rw [kernel_stalkMap_subscheme] at hk
     obtain ⟨a, ha, he⟩ := component_stalk_eq_parameter_ideal D hCartier z rs hg
-      (regularSystemOfParameters_length hp) r hk C.1 (hx C.1 C.2)
+      (regularSystemOfParameters_length hp) r hk C.val (hx C.val C.property)
     exact ⟨a, List.mem_of_mem_take ha, he⟩
   choose a ha he using heq
   have hinj : Function.Injective a := fun C E haeq => Subtype.ext <|
-    (componentIdeal_stalk_le_iff D E.1 C.1 (hx E.1 E.2)).mp (by rw [he C, he E, haeq])
+    (componentIdeal_stalk_le_iff D E.val C.val (hx E.val E.property)).mp (by rw [he C, he E, haeq])
   refine ⟨hR, rs, J.attach.toList.map a, hg, regularSystemOfParameters_length hp,
     List.Nodup.map hinj J.attach.nodup_toList, ?_, by simp,
     ofList_eq_stalk_componentIntersection D J _ _ ?_ ?_⟩
@@ -886,7 +889,7 @@ private lemma exists_parameters_of_mem_componentIntersection
     exact ⟨a ⟨C, hC⟩, List.mem_map_of_mem (by simp), he ⟨C, hC⟩⟩
   · intro b hb
     obtain ⟨C, _, rfl⟩ := List.mem_map.mp hb
-    exact ⟨C.1, C.2, he C⟩
+    exact ⟨C.val, C.property, he C⟩
 
 private lemma componentIntersection_local_equations
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData)
@@ -935,18 +938,19 @@ private lemma componentIntersection_regular_codimension
     AlgebraicGeometry.IsRegular (componentIntersection D J).subscheme ∧
       ∀ C : irreducibleComponents (componentIntersection D J).subscheme,
         codimension (IrreducibleCloseds.closureSingleton
-          ((componentIntersection D J).subschemeι C.2.1.genericPoint)) = (J.card : ℕ∞) := by
+          ((componentIntersection D J).subschemeι C.property.1.genericPoint)) = (J.card : ℕ∞) := by
   let I := componentIntersection D J
   have hreg : AlgebraicGeometry.IsRegular I.subscheme :=
     regular_subscheme_of_stalk_quotient_regular I
       (fun y => (componentIntersection_local_equations D h J hJ y).1)
   refine ⟨hreg, fun C => ?_⟩
   have : IsReduced I.subscheme := isReduced_of_regular_subscheme I hreg
-  let y := C.2.1.genericPoint
+  let y := C.property.1.genericPoint
   have hy : closure ({y} : Set I.subscheme) = C :=
-    (C.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.2)).def
+    (C.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents _ C.property)).def
   have hfield : IsField (I.subscheme.presheaf.stalk y) :=
-    isField_stalk_of_closure_mem_irreducibleComponents I.subscheme y (hy ▸ C.2)
+    isField_stalk_of_closure_mem_irreducibleComponents I.subscheme y (hy ▸ C.property)
   have hzero : ringKrullDim (I.subscheme.presheaf.stalk y) = 0 :=
     ringKrullDim_eq_zero_of_isField hfield
   have hdim := (componentIntersection_local_equations D h J hJ y).2
@@ -979,7 +983,7 @@ private lemma exists_component_genericPoint_of_prime_stalk
     {X : Scheme.{u}} (I : X.IdealSheafData) (x : X)
     (hp : (IdealSheafData.stalk I x).IsPrime) :
     ∃ C : irreducibleComponents I.subscheme,
-      I.subschemeι C.2.1.genericPoint =
+      I.subschemeι C.property.1.genericPoint =
         X.fromSpecStalk x ⟨IdealSheafData.stalk I x, hp⟩ := by
   let p : PrimeSpectrum (X.presheaf.stalk x) := ⟨_, hp⟩
   have hxI : X.fromSpecStalk x p ∈ (I.support : Set X) := by
@@ -989,8 +993,9 @@ private lemma exists_component_genericPoint_of_prime_stalk
   obtain ⟨t, ht⟩ := I.range_subschemeι.symm.subset hxI
   let C : irreducibleComponents I.subscheme :=
     ⟨irreducibleComponent t, irreducibleComponent_mem_irreducibleComponents t⟩
-  have hηt : C.2.1.genericPoint ⤳ t :=
-    (C.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.2)).specializes
+  have hηt : C.property.1.genericPoint ⤳ t :=
+    (C.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents _ C.property)).specializes
       mem_irreducibleComponent
   have hpx : X.fromSpecStalk x p ⤳ x := X.range_fromSpecStalk.subset ⟨p, rfl⟩
   obtain ⟨q, hq⟩ :=
@@ -1012,7 +1017,7 @@ private lemma height_idealStalk_of_regular_subscheme
     {X : Scheme.{u}} (I : X.IdealSheafData) (hI : AlgebraicGeometry.IsRegular I.subscheme)
     (n : ℕ) (hcodim : ∀ C : irreducibleComponents I.subscheme,
       codimension (IrreducibleCloseds.closureSingleton
-        (I.subschemeι C.2.1.genericPoint)) = n)
+        (I.subschemeι C.property.1.genericPoint)) = n)
     (y : I.subscheme) :
     (IdealSheafData.stalk I (I.subschemeι y)).height = n := by
   have := regular_stalk_quotient_of_regular_subscheme I hI y
@@ -1020,7 +1025,7 @@ private lemma height_idealStalk_of_regular_subscheme
     (Ideal.Quotient.isDomain_iff_prime _).mp (IsRegularLocalRing.isDomain _)
   obtain ⟨C, hC⟩ := exists_component_genericPoint_of_prime_stalk I (I.subschemeι y) hp
   let p : Spec (X.presheaf.stalk (I.subschemeι y)) := ⟨_, hp⟩
-  have hC' : I.subschemeι C.2.1.genericPoint = X.fromSpecStalk (I.subschemeι y) p := hC
+  have hC' : I.subschemeι C.property.1.genericPoint = X.fromSpecStalk (I.subschemeι y) p := hC
   calc
     (IdealSheafData.stalk I (I.subschemeι y)).height = p.asIdeal.height := rfl
     _ = Order.coheight (X.fromSpecStalk (I.subschemeι y) p) :=
@@ -1069,7 +1074,7 @@ private lemma strictNormalCrossings_parameters_of_intersections
       AlgebraicGeometry.IsRegular (componentIntersection D J).subscheme ∧
         ∀ C : irreducibleComponents (componentIntersection D J).subscheme,
           codimension (IrreducibleCloseds.closureSingleton
-            ((componentIntersection D J).subschemeι C.2.1.genericPoint)) = (J.card : ℕ∞))
+            ((componentIntersection D J).subschemeι C.property.1.genericPoint)) = (J.card : ℕ∞))
     (y : D.subscheme) [IsRegularLocalRing (X.presheaf.stalk (D.subschemeι y))] :
     ∃ (rs : List (X.presheaf.stalk (D.subschemeι y))) (r : ℕ),
       IsLocalRing.IsSystemOfParameters rs ∧
@@ -1092,12 +1097,12 @@ private lemma strictNormalCrossings_parameters_of_intersections
     simp only [Closeds.mem_iInf]
     intro C hC
     obtain ⟨C, _, rfl⟩ := Finset.mem_map.mp hC
-    exact C.2
+    exact C.property
   obtain ⟨hreg, hcodim⟩ := hInter J hJ
   have hex (C : S) : ∃ a : X.presheaf.stalk x,
-      IdealSheafData.stalk (componentIdeal D C.1) x = Ideal.span {a} := by
+      IdealSheafData.stalk (componentIdeal D C.val) x = Ideal.span {a} := by
     obtain ⟨a, _, _, ha⟩ := exists_regular_generator_at_support
-      (componentIdeal D C.1) x (hCartier C.1) C.2
+      (componentIdeal D C.val) x (hCartier C.val) C.property
     exact ⟨a, ha⟩
   choose a ha using hex
   let xs := (Finset.univ : Finset S).toList.map a
@@ -1107,7 +1112,7 @@ private lemma strictNormalCrossings_parameters_of_intersections
     · obtain ⟨C, _, rfl⟩ := Finset.mem_map.mp hC
       exact ⟨a C, List.mem_map.mpr ⟨C, by simp, rfl⟩, ha C⟩
     · obtain ⟨C, _, rfl⟩ := List.mem_map.mp hb
-      exact ⟨C.1, Finset.mem_map.mpr ⟨C, Finset.mem_univ _, rfl⟩, ha C⟩
+      exact ⟨C.val, Finset.mem_map.mpr ⟨C, Finset.mem_univ _, rfl⟩, ha C⟩
   have hquot : IsRegularLocalRing (X.presheaf.stalk x ⧸ Ideal.ofList xs) := by
     rw [hI]
     exact componentIntersection_stalk_quotient_regular D J hreg hxJ
@@ -1126,7 +1131,7 @@ private lemma strictNormalCrossings_parameters_of_intersections
   · exact hlength ▸ hJ.card_pos
   · rw [kernel_stalkMap_subscheme, htake, idealStalk_eq_prod_component_stalks D hCartier y]
     calc
-      (∏ C : S, IdealSheafData.stalk (componentIdeal D C.1) x) =
+      (∏ C : S, IdealSheafData.stalk (componentIdeal D C.val) x) =
           ∏ C : S, Ideal.span {a C} := Finset.prod_congr rfl (fun C _ => ha C)
       _ = (xs.map (fun b => Ideal.span {b})).prod := by
         simp [xs, List.map_map]
@@ -1148,7 +1153,7 @@ public theorem isStrictNormalCrossingsDivisor_iff {X : Scheme.{u}}
           AlgebraicGeometry.IsRegular (componentIntersection D J).subscheme ∧
             ∀ C : irreducibleComponents (componentIntersection D J).subscheme,
               codimension (IrreducibleCloseds.closureSingleton
-                ((componentIntersection D J).subschemeι C.2.1.genericPoint)) =
+                ((componentIntersection D J).subschemeι C.property.1.genericPoint)) =
                   (J.card : ℕ∞))) := by
   refine ⟨fun h => ⟨isReduced_of_strictNormalCrossings D h,
     componentIdeal_effectiveCartier_of_strictNormalCrossings D hD h,

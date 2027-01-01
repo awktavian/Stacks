@@ -85,16 +85,17 @@ def adicQuotientNat (n : ℕ) : 𝟭 (CompleteLocalAlgCat.{u, v, w} Λ k) ⟶
 transport of the arrow it represents. -/
 theorem evaluationArrowEquiv_evaluationMap {C : Type*} [Category C]
     (G : GroupoidInFunctors C) {T S : C} (f : T ⟶ S) {x y : G.Evaluation T} (a : x ⟶ y) :
-    (G.evaluationArrowEquiv S _ _ ((evaluationMap G f).map a)).1 =
-      G.arrows.map f (G.evaluationArrowEquiv T x y a).1 := by
-  change (G.evaluationArrowEquiv S _ _ ((G.evaluationArrowEquiv S _ _).symm _)).1 = _
+    (G.evaluationArrowEquiv S _ _ ((evaluationMap G f).map a)).val =
+      G.arrows.map f (G.evaluationArrowEquiv T x y a).val := by
+  change (G.evaluationArrowEquiv S _ _ ((G.evaluationArrowEquiv S _ _).symm _)).val = _
   rw [Equiv.apply_symm_apply]
 
 /-- `evaluationArrowEquiv_eqToHom_comp`, for morphisms of the fibre categories of the quotient. -/
 theorem evaluationArrowEquiv_eqToHom_comp' {C : Type*} [Category C]
     (G : GroupoidInFunctors C) (T : C) {x x' y : (evaluationFunctor G).obj T} (hx : x' = x)
     (a : x ⟶ y) :
-    (G.evaluationArrowEquiv T x' y (eqToHom hx ≫ a)).1 = (G.evaluationArrowEquiv T x y a).1 := by
+    (G.evaluationArrowEquiv T x' y (eqToHom hx ≫ a)).val = (G.evaluationArrowEquiv T x y
+        a).val := by
   cases hx
   simp
 
@@ -103,8 +104,8 @@ unchanged by a trailing `eqToHom`. -/
 theorem evaluationArrowEquiv_comp_comp_eqToHom' {C : Type*} [Category C]
     (G : GroupoidInFunctors C) (T : C) {x y z z' : (evaluationFunctor G).obj T} (a : x ⟶ y)
     (b : y ⟶ z) (hz : z = z') :
-    (G.evaluationArrowEquiv T x z' (a ≫ b ≫ eqToHom hz)).1 =
-      (G.evaluationArrowEquiv T x z (a ≫ b)).1 := by
+    (G.evaluationArrowEquiv T x z' (a ≫ b ≫ eqToHom hz)).val =
+      (G.evaluationArrowEquiv T x z (a ≫ b)).val := by
   cases hz
   simp
 
@@ -115,8 +116,8 @@ theorem evaluationArrowEquiv_map_comp_eqToHom_comp_eqToHom {C : Type*} [Category
     (a : x ⟶ y) (h : y = y') {z : (evaluationFunctor G).obj S}
     (h' : ((evaluationFunctor G).map f).toFunctor.obj y' = z) :
     (G.evaluationArrowEquiv S _ z
-        (((evaluationFunctor G).map f).toFunctor.map (a ≫ eqToHom h) ≫ eqToHom h')).1 =
-      G.arrows.map f (G.evaluationArrowEquiv T x y a).1 := by
+        (((evaluationFunctor G).map f).toFunctor.map (a ≫ eqToHom h) ≫ eqToHom h')).val =
+      G.arrows.map f (G.evaluationArrowEquiv T x y a).val := by
   subst h h'
   simp only [eqToHom_refl, Category.comp_id]
   exact evaluationArrowEquiv_evaluationMap G f a
@@ -125,8 +126,8 @@ theorem evaluationArrowEquiv_map_comp_eqToHom_comp_eqToHom {C : Type*} [Category
 theorem evaluationArrowEquiv_map' {C : Type*} [Category C]
     (G : GroupoidInFunctors C) {T S : C} (f : T ⟶ S) {x y : (evaluationFunctor G).obj T}
     (a : x ⟶ y) :
-    (G.evaluationArrowEquiv S _ _ (((evaluationFunctor G).map f).toFunctor.map a)).1 =
-      G.arrows.map f (G.evaluationArrowEquiv T x y a).1 :=
+    (G.evaluationArrowEquiv S _ _ (((evaluationFunctor G).map f).toFunctor.map a)).val =
+      G.arrows.map f (G.evaluationArrowEquiv T x y a).val :=
   evaluationArrowEquiv_evaluationMap G f a
 
 /-- The arrow represented by a transported morphism between two `eqToHom`s. -/
@@ -135,8 +136,8 @@ theorem evaluationArrowEquiv_eqToHom_comp_map_comp_eqToHom {C : Type*} [Category
     {z z' : G.Evaluation S} (h : z = ((evaluationFunctor G).map f).toFunctor.obj x)
     (h' : ((evaluationFunctor G).map f).toFunctor.obj y = z') :
     (G.evaluationArrowEquiv S z z'
-        (eqToHom h ≫ ((evaluationFunctor G).map f).toFunctor.map a ≫ eqToHom h')).1 =
-      G.arrows.map f (G.evaluationArrowEquiv T x y a).1 := by
+        (eqToHom h ≫ ((evaluationFunctor G).map f).toFunctor.map a ≫ eqToHom h')).val =
+      G.arrows.map f (G.evaluationArrowEquiv T x y a).val := by
   subst h h'
   rw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   exact evaluationArrowEquiv_evaluationMap G f a
@@ -269,7 +270,7 @@ arrows representing their fibre components agree. -/
 theorem _root_.Deformation.grothendieck_hom_ext_of_arrow {C : Type*} [Category C]
     {G : GroupoidInFunctors C} {X Y : Grothendieck (evaluationFunctor G)} (f g : X ⟶ Y)
     (hb : f.base = g.base)
-    (he : (G.evaluationArrowEquiv _ _ _ f.fiber).1 = (G.evaluationArrowEquiv _ _ _ g.fiber).1) :
+    (he : (G.evaluationArrowEquiv _ _ _ f.fiber).val = (G.evaluationArrowEquiv _ _ _ g.fiber).val) :
     f = g := by
   refine Grothendieck.ext f g hb ((G.evaluationArrowEquiv _ _ _).injective (Subtype.ext ?_))
   rwa [evaluationArrowEquiv_eqToHom_comp']
@@ -279,9 +280,9 @@ truncation of the arrow represented by its fibre component. -/
 theorem truncationFunctor_map_fiber_arrow (n : ℕ)
     {X Y : Grothendieck (evaluationFunctor P.groupoidInFunctors)} (f : X ⟶ Y) :
     ((GroupoidInFunctors.restrict P.groupoidInFunctors artinianToComplete).evaluationArrowEquiv
-        _ _ _ ((P.truncationFunctor n).map f).fiber).1 =
+        _ _ _ ((P.truncationFunctor n).map f).fiber).val =
       P.groupoidInFunctors.arrows.map (quotientProjection Y.base n)
-        (P.groupoidInFunctors.evaluationArrowEquiv _ _ _ f.fiber).1 := by
+        (P.groupoidInFunctors.evaluationArrowEquiv _ _ _ f.fiber).val := by
   obtain ⟨h, hf⟩ := P.truncationFunctor_map_fiber n f
   rw [hf]
   exact (evaluationArrowEquiv_eqToHom_comp' P.groupoidInFunctors
@@ -327,7 +328,7 @@ theorem _root_.Deformation.grothendieck_base_eq_of_isHomLift {C : Type*} [Catego
 functors. -/
 def _root_.Deformation.fiberArrow {C : Type*} [Category C] {G : GroupoidInFunctors C}
     {X Y : Grothendieck (evaluationFunctor G)} (φ : X ⟶ Y) : G.arrows.obj Y.base :=
-  (G.evaluationArrowEquiv _ _ _ φ.fiber).1
+  (G.evaluationArrowEquiv _ _ _ φ.fiber).val
 
 /-- Precomposing with a morphism whose fibre component is an `eqToHom` does not change the
 represented arrow. -/
@@ -394,7 +395,7 @@ theorem truncationTransition_naturality (n : ℕ)
   change fiberArrow _ = fiberArrow _
   rw [fiberArrow_truncationTransition_comp, fiberArrow_comp_truncationTransition,
     fiberArrow_truncationFunctor_map, fiberArrow_truncationFunctor_map]
-  exact ULift.ext _ _ ((Category.assoc _ _ _).trans
+  exact ULift.ext ((Category.assoc _ _ _).trans
     (congrArg _ (quotientProjection_transition Y.base n))).symm
 
 /-- The comparison functor `[A/B] → [A|_{𝒞_Λ}/B|_{𝒞_Λ}]^` over `𝒞^_Λ`: a point `x : A ⟶ R` goes
@@ -429,7 +430,7 @@ instance : P.completionComparison.Faithful where
   map_injective {X Y} f g hfg := by
     refine grothendieck_hom_ext_of_arrow f g (congrArg FormalObject.Hom.base hfg) ?_
     change fiberArrow f = fiberArrow g
-    refine ULift.ext _ _ (CompleteLocalAlgCat.hom_ext_of_quotientProjection fun n => ?_)
+    refine ULift.ext (CompleteLocalAlgCat.hom_ext_of_quotientProjection fun n => ?_)
     have h := congrArg fiberArrow (congrArg (fun h => FormalObject.Hom.app h n) hfg)
     change fiberArrow ((P.truncationFunctor n).map f) = fiberArrow ((P.truncationFunctor n).map g)
       at h
@@ -456,7 +457,7 @@ instance : P.completionComparison.Full where
     have hsrc : P.source ≫ βc = X.fiber.down ≫ b := by
       refine CompleteLocalAlgCat.hom_ext_of_quotientProjection fun n => ?_
       have h1 := congrArg ULift.down
-        (P.groupoidInFunctors.evaluationArrowEquiv _ _ _ (h.app n).fiber).2.1
+        (P.groupoidInFunctors.evaluationArrowEquiv _ _ _ (h.app n).fiber).property.1
       change P.source ≫ β n = (X.fiber.down ≫ quotientProjection X.base n) ≫
         artinianToComplete.map (h.app n).base at h1
       rw [Category.assoc, hβc, h1, hbase n, Category.assoc, Category.assoc]
@@ -465,7 +466,7 @@ instance : P.completionComparison.Full where
       CompleteLocalAlgCat.hom_ext_of_quotientProjection fun n => by
         rw [Category.assoc, hβc]
         exact congrArg ULift.down
-          (P.groupoidInFunctors.evaluationArrowEquiv _ _ _ (h.app n).fiber).2.2
+          (P.groupoidInFunctors.evaluationArrowEquiv _ _ _ (h.app n).fiber).property.2
     let φ : ((evaluationFunctor P.groupoidInFunctors).map b).toFunctor.obj X.fiber ⟶ Y.fiber :=
       (P.groupoidInFunctors.evaluationArrowEquiv _ _ _).symm
         ⟨ULift.up βc, congrArg ULift.up hsrc, congrArg ULift.up htgt⟩
@@ -475,7 +476,7 @@ instance : P.completionComparison.Full where
     rw [fiberArrow_truncationFunctor_map]
     apply ULift.ext
     change ((P.groupoidInFunctors.evaluationArrowEquiv _ _ _
-      ((P.groupoidInFunctors.evaluationArrowEquiv _ _ _).symm _)).1.down ≫ _) = _
+      ((P.groupoidInFunctors.evaluationArrowEquiv _ _ _).symm _)).val.down ≫ _) = _
     rw [Equiv.apply_symm_apply]
     exact hβc n
 
@@ -537,12 +538,12 @@ theorem exists_rectifyLift (n : ℕ)
       (levelTransport ξ n).fiber ⟶ x) :
     ∃ e : (𝒦).arrows.obj (AdicTruncation.obj ξ.base (n + 1)),
       (𝒦).arrows.map (AdicTruncation.transition ξ.base n) e =
-          ((𝒦).evaluationArrowEquiv _ _ _ (levelTransitionFiber ξ n ≫ θ.2)).1 ∧
+          ((𝒦).evaluationArrowEquiv _ _ _ (levelTransitionFiber ξ n ≫ θ.2)).val ∧
         (𝒦).source.app _ e = (levelTransport ξ (n + 1)).fiber :=
   (isSmooth_elementsBasedFunctor_iff (𝒦).source).1 hK.1
     (AdicTruncation.transition ξ.base n)
     (surjective_adicTruncation_transition_hom ξ.base n) _ (levelTransport ξ (n + 1)).fiber
-    ((𝒦).evaluationArrowEquiv _ _ _ (levelTransitionFiber ξ n ≫ θ.2)).2.1
+    ((𝒦).evaluationArrowEquiv _ _ _ (levelTransitionFiber ξ n ≫ θ.2)).property.1
 
 /-- One step of the rectification of a formal object: from an isomorphism `θ : z_n ⟶ x` out of
 the transported `n`-th level, smoothness of the source projection lifts
@@ -574,18 +575,18 @@ theorem rectify_compatible (n : ℕ) :
   rw [rectify_succ]
   change (𝒦).objects.map _ ((𝒦).target.app _ (Classical.choose (exists_rectifyLift hK ξ n _))) = _
   rw [← NatTrans.naturality_apply, (Classical.choose_spec (exists_rectifyLift hK ξ n _)).1]
-  exact ((𝒦).evaluationArrowEquiv _ _ _ _).2.2
+  exact ((𝒦).evaluationArrowEquiv _ _ _ _).property.2
 
 /-- The restriction of the arrow of the `(n+1)`-st rectified morphism is the arrow of the
 transported transition followed by the `n`-th rectified morphism. -/
 theorem rectify_arrow (n : ℕ) :
     (𝒦).arrows.map (AdicTruncation.transition ξ.base n)
-        ((𝒦).evaluationArrowEquiv _ _ _ (rectify hK ξ (n + 1)).2).1 =
-      ((𝒦).evaluationArrowEquiv _ _ _ (levelTransitionFiber ξ n ≫ (rectify hK ξ n).2)).1 := by
+        ((𝒦).evaluationArrowEquiv _ _ _ (rectify hK ξ (n + 1)).2).val =
+      ((𝒦).evaluationArrowEquiv _ _ _ (levelTransitionFiber ξ n ≫ (rectify hK ξ n).2)).val := by
   rw [rectify_succ]
   have h := Classical.choose_spec (exists_rectifyLift hK ξ n (rectify hK ξ n))
   change (𝒦).arrows.map _ ((𝒦).evaluationArrowEquiv _ _ _ (((𝒦).evaluationArrowEquiv _ _ _).symm
-    ⟨Classical.choose (exists_rectifyLift hK ξ n (rectify hK ξ n)), h.2, rfl⟩)).1 = _
+    ⟨Classical.choose (exists_rectifyLift hK ξ n (rectify hK ξ n)), h.2, rfl⟩)).val = _
   rw [Equiv.apply_symm_apply]
   exact h.1
 
@@ -602,7 +603,7 @@ def rectifiedObject : Grothendieck (evaluationFunctor P.groupoidInFunctors) :=
 /-- The `n`-th target of the rectified tower is the `n`-th truncation of the rectified object. -/
 theorem rectify_fst_eq (n : ℕ) :
     (rectify hK ξ n).1 = ((P.truncationFunctor n).obj (rectifiedObject hK ξ)).fiber :=
-  ULift.ext _ _ (Classical.choose_spec (exists_rectifiedPoint hK ξ) n).symm
+  ULift.ext (Classical.choose_spec (exists_rectifiedPoint hK ξ) n).symm
 
 /-- The comparison of the transported `n`-th level with the `n`-th truncation of the rectified
 object. -/

@@ -62,16 +62,16 @@ locally Noetherian object of `Sch/S` is again a locally Noetherian object of `Sc
 theorem hasAffineOpens_isLocallyNoetherianOver :
     HasAffineOpens (IsLocallyNoetherianOver (S := S)) := fun X hX V =>
   have : IsLocallyNoetherian X.left := hX
-  ⟨overOpen X V.1, isLocallyNoetherian_of_isOpenImmersion V.1.ι, ⟨Iso.refl _⟩⟩
+  ⟨overOpen X V.val, isLocallyNoetherian_of_isOpenImmersion V.val.ι, ⟨Iso.refl _⟩⟩
 
 /-- **Condition (2) of Stacks 0EUW for the locally Noetherian subcategory.** Over a locally
 Noetherian base, an affine scheme of finite presentation over an affine open of the base is a
 locally Noetherian object of `Sch/S`. -/
 theorem hasFinitePresentationAffines_isLocallyNoetherianOver [IsLocallyNoetherian S] :
     HasFinitePresentationAffines (IsLocallyNoetherianOver (S := S)) := fun U _V g _ hg =>
-  have : IsLocallyNoetherian U.1.toScheme := isLocallyNoetherian_of_isOpenImmersion U.1.ι
+  have : IsLocallyNoetherian U.val.toScheme := isLocallyNoetherian_of_isOpenImmersion U.val.ι
   have : LocallyOfFinitePresentation g := hg.1
-  ⟨Over.mk (g ≫ U.1.ι), LocallyOfFiniteType.isLocallyNoetherian g, ⟨Iso.refl _⟩⟩
+  ⟨Over.mk (g ≫ U.val.ι), LocallyOfFiniteType.isLocallyNoetherian g, ⟨Iso.refl _⟩⟩
 
 end AlgebraicGeometry.ExtendingFunctors
 

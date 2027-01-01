@@ -101,25 +101,27 @@ variable (X : RingedSite.{u, v, w})
 site. -/
 noncomputable local instance ringedSiteModulesMonoidal :
     MonoidalCategory (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
-  Stacks.SheafOfModules.sheafTensorMonoidal X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+  Stacks.SheafOfModules.sheafTensorMonoidal X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
+      X.O).property
 
 /-- The symmetry constraint of Tag 01CA as a symmetric structure on the modules of a ringed
 site. -/
 noncomputable local instance ringedSiteModulesSymmetric :
     SymmetricCategory (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
-  Stacks.SheafOfModules.sheafTensorSymmetric X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+  Stacks.SheafOfModules.sheafTensorSymmetric X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
+      X.O).property
 
 /-- The tensor product of two invertible modules is invertible. This is
 `Stacks.SheafOfModules.isInvertible_tensorSheaf` as an instance, so that a tensor power of a
 tensor product can be written down without supplying it by hand. -/
 instance isInvertible_tensorSheafOfModules
     (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] :
-    IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] :
+    IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
       (tensorSheafOfModules X L M) :=
   Stacks.SheafOfModules.isInvertible_tensorSheaf X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L M
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L M
 
 /-- The monoidal tensor product of the modules of a ringed site is the tensor product sheaf. -/
 theorem tensorObj_eq (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
@@ -129,17 +131,20 @@ theorem tensorObj_eq (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.rin
 the tensor product sheaf. -/
 theorem associator_eq (L M N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     α_ L M N =
-      tensorProductAssociator X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L M N := rfl
+      tensorProductAssociator X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
+          X.O).property L M N := rfl
 
 /-- The monoidal braiding of the modules of a ringed site is the symmetry constraint of the
 tensor product sheaf. -/
 theorem braiding_eq (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
-    β_ L M = tensorProductBraiding X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L M := rfl
+    β_ L M = tensorProductBraiding X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
+        X.O).property L M := rfl
 
 /-- The monoidal right unitor of the modules of a ringed site is the right unit constraint of
 the tensor product sheaf. -/
 theorem rightUnitor_eq (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
-    ρ_ L = tensorProductRightUnitor X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L := rfl
+    ρ_ L = tensorProductRightUnitor X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
+        X.O).property L := rfl
 
 /-- The tensor product sheaf of two isomorphisms of modules of a ringed site, with its source
 and target written as tensor product sheaves. It is
@@ -174,7 +179,7 @@ theorem tensorIsoOfModules_eq
     {L L' M M' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
     (e : L ≅ L') (f : M ≅ M') :
     tensorIsoOfModules X e f =
-      tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 e f := rfl
+      tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property e f := rfl
 
 /-- The tensor product of two sections is the one of the section calculus of Tag 01CV. -/
 theorem tensorSection_eq (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -182,7 +187,7 @@ theorem tensorSection_eq (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor
     (s : L.val.obj (op U)) (t : M.val.obj (op U)) :
     tensorSection X L M U s t =
       Stacks.SheafOfModules.tensorSectionsAt X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (op U) L M s t := rfl
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property (op U) L M s t := rfl
 
 /-- The tensor product of two morphisms carries a tensor product of sections to the tensor
 product of their images. -/
@@ -192,7 +197,7 @@ theorem tensorHom_tensorSection
     ((f ⊗ₘ g).val.app (op U)).hom (tensorSection X A B U a b) =
       tensorSection X A' B' U ((f.val.app (op U)).hom a) ((g.val.app (op U)).hom b) :=
   Stacks.SheafOfModules.tensorSections_tensorMapAt X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (op U) A A' B B' f g a b
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property (op U) A A' B B' f g a b
 
 /-- Left whiskering carries a tensor product of sections to the tensor product of the first
 section with the image of the second. -/
@@ -203,7 +208,7 @@ theorem whiskerLeft_tensorSection
     ((A ◁ g).val.app (op U)).hom (tensorSection X A B U a b) =
       tensorSection X A B' U a ((g.val.app (op U)).hom b) :=
   Stacks.SheafOfModules.tensorSections_tensorMapAt X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (op U) A A B B'
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property (op U) A A B B'
     (𝟙 A) g a b
 
 /-- Right whiskering carries a tensor product of sections to the tensor product of the image of
@@ -215,7 +220,7 @@ theorem whiskerRight_tensorSection
     ((f ▷ B).val.app (op U)).hom (tensorSection X A B U a b) =
       tensorSection X A' B U ((f.val.app (op U)).hom a) b :=
   Stacks.SheafOfModules.tensorSections_tensorMapAt X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (op U) A A' B B
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property (op U) A A' B B
     f (𝟙 B) a b
 
 /-- The associator reassociates a tensor product of three sections. -/
@@ -226,7 +231,7 @@ theorem associator_tensorSection
         (tensorSection X (A ⊗ B) D U (tensorSection X A B U a b) d) =
       tensorSection X A (B ⊗ D) U a (tensorSection X B D U b d) :=
   Stacks.SheafOfModules.tensorSections_associatorAt X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (op U) A B D a b d
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property (op U) A B D a b d
 
 /-- The braiding exchanges the two factors of a tensor product of sections. -/
 theorem braiding_tensorSection
@@ -235,7 +240,7 @@ theorem braiding_tensorSection
     ((β_ A B).hom.val.app (op U)).hom (tensorSection X A B U a b) =
       tensorSection X B A U b a :=
   Stacks.SheafOfModules.tensorSections_braidingAt X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (op U) A B a b
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property (op U) A B a b
 
 /-- The right unitor cancels the unit section of the structure sheaf. -/
 theorem rightUnitor_tensorSection
@@ -245,8 +250,9 @@ theorem rightUnitor_tensorSection
         (tensorSection X A (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) U a
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))) = a :=
   Stacks.SheafOfModules.tensorSections_rightUnitorAt X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (op U) A a
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property (op U) A a
 
+omit [X.J.WEqualsLocallyBijective AddCommGrpCat] [HasWeakSheafify X.J AddCommGrpCat] in
 /-- The inverse of an isomorphism of sheaves of modules, read on a section whose image under
 the isomorphism is known. -/
 theorem inv_app_apply_of_hom_app_apply
@@ -284,7 +290,7 @@ theorem tensorInterchangeIso_tensorSection
           (tensorSection X A B U a b) (tensorSection X D E U d c)) =
       tensorSection X (tensorSheafOfModules X A D) (tensorSheafOfModules X B E) U
         (tensorSection X A D U a d) (tensorSection X B E U b c) := by
-  show ((tensorInterchangeIso X A B D E).hom.val.app (op U)).hom
+  change ((tensorInterchangeIso X A B D E).hom.val.app (op U)).hom
       (tensorSection X (A ⊗ B) (D ⊗ E) U
         (tensorSection X A B U a b) (tensorSection X D E U d c)) =
     tensorSection X (A ⊗ D) (B ⊗ E) U
@@ -330,8 +336,8 @@ theorem tensorInterchangeIso_naturality
 isomorphisms written through `tensorIsoOfModules`. -/
 theorem powerMap_succ_tensorIsoOfModules
     {L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (e : L ≅ M)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (e : L ≅ M)
     (k : ℕ) :
     powerMap X e (k + 1) =
       ((tpowSuccIso X L k).symm ≪≫ tensorIsoOfModules X (powerMap X e k) e) ≪≫
@@ -342,8 +348,8 @@ theorem powerMap_succ_tensorIsoOfModules
 powers**: `(L ⊗ M)^{⊗ k} ≅ L^{⊗ k} ⊗ M^{⊗ k}`. -/
 noncomputable def tpowTensorIso
     (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] :
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] :
     (k : ℕ) → tpow X (tensorSheafOfModules X L M) k ≅
         tensorSheafOfModules X (tpow X L k) (tpow X M k)
   | 0 => (ρ_ (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))).symm
@@ -356,8 +362,8 @@ noncomputable def tpowTensorIso
 
 /-- The comparison at a successor exponent. -/
 theorem tpowTensorIso_succ (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (k : ℕ) :
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (k : ℕ) :
     tpowTensorIso X L M (k + 1) =
       (((tpowSuccIso X (tensorSheafOfModules X L M) k).symm ≪≫
             tensorIsoOfModules X (tpowTensorIso X L M k)
@@ -369,8 +375,8 @@ theorem tpowTensorIso_succ (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tens
 product of their `k`-th tensor powers. -/
 theorem tpowTensorIso_powerSection
     (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (U : X.C)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (U : X.C)
     (s : L.val.obj (op U)) (t : M.val.obj (op U)) :
     (k : ℕ) →
       ((tpowTensorIso X L M k).hom.val.app (op U)).hom
@@ -427,10 +433,10 @@ theorem tensorMu_naturality_step {D : Type*} [Category D] [MonoidalCategory D]
 /-- **The comparison is natural in both arguments.** -/
 theorem tpowTensorIso_naturality
     {L L' M M' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L']
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M']
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L']
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M']
     (e : L ≅ L') (f : M ≅ M') (k : ℕ) :
     (powerMap X (tensorIsoOfModules X e f) k).hom ≫
         (tpowTensorIso X L' M' k).hom =
@@ -443,7 +449,7 @@ theorem tpowTensorIso_naturality
       exact congrArg (fun z => (tpowTensorIso X L M 0).hom ≫ z)
         (MonoidalCategory.id_tensorHom_id (tpow X L 0) (tpow X M 0)).symm
   | succ k ih =>
-      show (powerMap X (tensorIsoOfModules X e f) (k + 1)).hom ≫
+      change (powerMap X (tensorIsoOfModules X e f) (k + 1)).hom ≫
           (tpowTensorIso X L' M' (k + 1)).hom =
         (tpowTensorIso X L M (k + 1)).hom ≫
           (tensorIsoOfModules X (powerMap X e (k + 1)) (powerMap X f (k + 1))).hom

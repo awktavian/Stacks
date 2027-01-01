@@ -43,12 +43,13 @@ theorem modulePullbackUnitCompIso_hom :
 
 /-- `AlgebraicGeometry.Space.modulePullbackUnitCompIso` carries the unit section of `ι^*𝒪_P` to
 the unit section of `(π ∘ ι)^*𝒪_X`, at a chart with chart diagrams over `ι` and `π`. -/
-theorem modulePullbackUnitCompIso_hom_unit {Uc : SmallEtale B S hS U.1} {W : SmallEtale B S hS P.1}
-    {V : SmallEtale B S hS X.1}
-    (a : (SmallEtale.toOver B S hS U.1).obj Uc ⟶ (SmallEtale.toOver B S hS P.1).obj W)
-    (b : (SmallEtale.toOver B S hS P.1).obj W ⟶ (SmallEtale.toOver B S hS X.1).obj V)
-    (ha : Uc.1.hom ≫ ι.hom = yoneda.map a ≫ W.1.hom)
-    (hb : W.1.hom ≫ π.hom = yoneda.map b ≫ V.1.hom) :
+theorem modulePullbackUnitCompIso_hom_unit {Uc : SmallEtale B S hS U.obj}
+    {W : SmallEtale B S hS P.obj}
+    {V : SmallEtale B S hS X.obj}
+    (a : (SmallEtale.toOver B S hS U.obj).obj Uc ⟶ (SmallEtale.toOver B S hS P.obj).obj W)
+    (b : (SmallEtale.toOver B S hS P.obj).obj W ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
+    (ha : Uc.obj.hom ≫ ι.hom = yoneda.map a ≫ W.obj.hom)
+    (hb : W.obj.hom ≫ π.hom = yoneda.map b ≫ V.obj.hom) :
     (modulePullbackUnitCompIso ι π).hom.val.app (op Uc)
         ((modulePullbackUnitIso B S hS ι).inv.val.app (op Uc)
           (1 : (structureRingSheaf B S hS U).obj.obj (op Uc))) =
@@ -72,12 +73,12 @@ theorem modulePullbackUnitCompIso_hom_unit {Uc : SmallEtale B S hS U.1} {W : Sma
 
 /-- **The identification `(π ∘ ι)^*𝒪_X ≅ 𝒪_U` through `ι^*𝒪_P` sends the unit section to `1`**, at
 a chart with chart diagrams over `ι` and `π`. -/
-theorem modulePullbackUnitCompIso_inv_comp_unitIso_unit {Uc : SmallEtale B S hS U.1}
-    {W : SmallEtale B S hS P.1} {V : SmallEtale B S hS X.1}
-    (a : (SmallEtale.toOver B S hS U.1).obj Uc ⟶ (SmallEtale.toOver B S hS P.1).obj W)
-    (b : (SmallEtale.toOver B S hS P.1).obj W ⟶ (SmallEtale.toOver B S hS X.1).obj V)
-    (ha : Uc.1.hom ≫ ι.hom = yoneda.map a ≫ W.1.hom)
-    (hb : W.1.hom ≫ π.hom = yoneda.map b ≫ V.1.hom) :
+theorem modulePullbackUnitCompIso_inv_comp_unitIso_unit {Uc : SmallEtale B S hS U.obj}
+    {W : SmallEtale B S hS P.obj} {V : SmallEtale B S hS X.obj}
+    (a : (SmallEtale.toOver B S hS U.obj).obj Uc ⟶ (SmallEtale.toOver B S hS P.obj).obj W)
+    (b : (SmallEtale.toOver B S hS P.obj).obj W ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
+    (ha : Uc.obj.hom ≫ ι.hom = yoneda.map a ≫ W.obj.hom)
+    (hb : W.obj.hom ≫ π.hom = yoneda.map b ≫ V.obj.hom) :
     ((modulePullbackUnitCompIso ι π).inv ≫ (modulePullbackUnitIso B S hS ι).hom).val.app (op Uc)
         ((modulePullbackUnitIso B S hS (ι ≫ π)).inv.val.app (op Uc)
           (1 : (structureRingSheaf B S hS U).obj.obj (op Uc))) =

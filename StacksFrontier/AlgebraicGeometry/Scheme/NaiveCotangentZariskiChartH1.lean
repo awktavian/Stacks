@@ -352,7 +352,7 @@ theorem liftSieve_mem (hW : IsAffineOpen W) (hZ : IsAffineOpen Z) (U : Over Z)
     (chartSquare f hZW) (point hx) (baseGerm f hZW hx) (baseGerm_eq f hZW hx)
     (structureGerm hx) (structureGerm_eq hx) U y z (baseStalk_ind_etale f hZW hx hW)
     (structureStalk_ind_etale hx hZ)
-  refine ⟨Y₂.left, g.left, ?_, y₂.1.down.down⟩
+  refine ⟨Y₂.left, g.left, ?_, y₂.val.down.down⟩
   rw [Sieve.overEquiv_iff]
   have e : (Over.homMk g.left : Over.mk (g.left ≫ U.hom) ⟶ U) =
       (Over.homMk (𝟙 _) (Subsingleton.elim _ _) : Over.mk (g.left ≫ U.hom) ⟶ Y₂) ≫ g := by

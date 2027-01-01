@@ -128,6 +128,16 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y W' : AlgebraicSpaces B S hS}
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_UniversalThickeningBaseChange :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_UniversalThickeningBaseChange
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The base-changed thickening -/
 
 /-- The fibre product `X ×_Y W'` of algebraic spaces over `S`. -/
@@ -190,8 +200,8 @@ theorem formallyUnramified_baseChangeSub (closedW : IsClosedSubspace B S hS W)
     FormallyUnramified ((baseChangeSub B S hS W q g).ι ≫
       (baseChangeThickeningFst B S hS q g).hom) := by
   have hZ : IsClosedSubspace B S hS (baseChangeSub B S hS W q g) :=
-    isClosedSubspace_preimage B S hS (baseChangeThickeningSnd B S hS q g).hom W W'.2
-      (baseChangeThickening B S hS q g).2 closedW
+    isClosedSubspace_preimage B S hS (baseChangeThickeningSnd B S hS q g).hom W W'.property
+      (baseChangeThickening B S hS q g).property closedW
   let Ws : AlgebraicSpaces B S hS := ⟨W.toFunctor, closedW.1⟩
   let Zs : AlgebraicSpaces B S hS := ⟨(baseChangeSub B S hS W q g).toFunctor, hZ.1⟩
   have hleft : IsPullback

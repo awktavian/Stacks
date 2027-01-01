@@ -121,6 +121,10 @@ theorem exists_coordinateProjection_ne_univ_of_not_forall_finite (m : ℕ)
       (projectiveLinePower K B hK (Fin m))
       (isAlgebraicSpace_projectiveLinePowerFin K B hK m) C hCclosed hCirr.2)
     ⟨lx, hlx⟩ hy M
+  let : DecidablePred fun i : Fin m =>
+      x ≫ Pi.π (fun _ : Fin m => projectiveLineFunctor K B hK) i =
+        y ≫ Pi.π (fun _ : Fin m => projectiveLineFunctor K B hK) i :=
+    fun _ => Classical.propDecidable _
   refine ⟨Finset.univ.filter fun i =>
       x ≫ Pi.π (fun _ : Fin m => projectiveLineFunctor K B hK) i =
         y ≫ Pi.π (fun _ : Fin m => projectiveLineFunctor K B hK) i, ?_, ?_⟩
@@ -205,7 +209,7 @@ theorem exists_subsetProjection_ne_of_not_forall_finite {n : ℕ} (I : Finset (F
       refine ⟨pointsMap B (Spec (CommRingCat.of K)) hK (projectiveLinePower K B hK I)
         (Pi.map' (fun i : Fin m => e.symm i)
           (fun _ => 𝟙 (projectiveLineFunctor K B hK))) p, ?_, ?_⟩
-      · show pointsMap B (Spec (CommRingCat.of K)) hK _ _ _ = w
+      · change pointsMap B (Spec (CommRingCat.of K)) hK _ _ _ = w
         rw [pointsMap_comp B (Spec (CommRingCat.of K)) hK _ _ g, Function.comp_apply,
           ← Function.comp_apply (f := pointsMap B (Spec (CommRingCat.of K)) hK
             (projectiveLinePower K B hK (Fin m))
@@ -224,7 +228,7 @@ theorem exists_subsetProjection_ne_of_not_forall_finite {n : ℕ} (I : Finset (F
   refine ⟨S.image fun t : Fin m => ((e.symm t : I) : Fin n), ?_, ?_, ?_⟩
   · intro j hj
     obtain ⟨t, -, rfl⟩ := Finset.mem_image.1 hj
-    exact (e.symm t).2
+    exact (e.symm t).property
   · have hinj : Function.Injective fun t : Fin m => ((e.symm t : I) : Fin n) :=
       fun a b h => e.symm.injective (Subtype.ext h)
     have hcard : (S.image fun t : Fin m => ((e.symm t : I) : Fin n)).card < I.card := by
@@ -237,7 +241,7 @@ theorem exists_subsetProjection_ne_of_not_forall_finite {n : ℕ} (I : Finset (F
         _ = m := Finset.card_univ.trans (Fintype.card_fin m)
     exact fun hcon => absurd (hcon ▸ hcard) (lt_irrefl _)
   · refine ⟨Pi.map' (fun s : S =>
-      (⟨((e.symm (s : Fin m) : I) : Fin n), Finset.mem_image_of_mem _ s.2⟩ :
+      (⟨((e.symm (s : Fin m) : I) : Fin n), Finset.mem_image_of_mem _ s.property⟩ :
         (S.image fun t : Fin m => ((e.symm t : I) : Fin n)))) (fun _ => 𝟙 _) ≫ g', ?_⟩
     have hkey : Pi.map' (fun i : Fin m => e.symm i)
             (fun _ => 𝟙 (projectiveLineFunctor K B hK)) ≫
@@ -245,9 +249,9 @@ theorem exists_subsetProjection_ne_of_not_forall_finite {n : ℕ} (I : Finset (F
         subsetProjection K B hK
             (show (S.image fun t : Fin m => ((e.symm t : I) : Fin n)) ⊆ I from fun j hj => by
               obtain ⟨t, -, rfl⟩ := Finset.mem_image.1 hj
-              exact (e.symm t).2) ≫
+              exact (e.symm t).property) ≫
           Pi.map' (fun s : S =>
-            (⟨((e.symm (s : Fin m) : I) : Fin n), Finset.mem_image_of_mem _ s.2⟩ :
+            (⟨((e.symm (s : Fin m) : I) : Fin n), Finset.mem_image_of_mem _ s.property⟩ :
               (S.image fun t : Fin m => ((e.symm t : I) : Fin n)))) (fun _ => 𝟙 _) := by
       refine Pi.hom_ext _ _ fun s => ?_
       rw [Category.assoc, Pi.map'_comp_π, Category.comp_id, Pi.map'_comp_π, Category.comp_id,

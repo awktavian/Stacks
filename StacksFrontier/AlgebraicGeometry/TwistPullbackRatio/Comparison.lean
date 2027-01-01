@@ -193,7 +193,7 @@ theorem mem_nonvanishingLocus_pullbackGlobalSections {X Y : Scheme.{u}} (f : X �
       (pullbackGlobalSections f M s) := by
   have hsec : pullbackGlobalSections f M s =
       Stacks.NonvanishingPullback.pullbackGlobalSection f M s := by
-    show ((Scheme.Modules.pullback f).obj M).presheaf.map
+    change ((Scheme.Modules.pullback f).obj M).presheaf.map
         (eqToHom (show f ⁻¹ᵁ (⊤ : Y.Opens) = ⊤ from rfl)).op
         (Stacks.NonvanishingPullback.pullbackGlobalSection f M s) = _
     exact Functor.map_id_apply _ _ _
@@ -313,7 +313,7 @@ theorem appLE_top_coordFrac (t : Fin (n + 1) → Γ(V, ⊤)) (ht : Ideal.span (S
   rw [← hz]
   rw [CategoryTheory.ConcreteCategory.comp_apply, appLE_awayToSection' t ht i,
     projAwayHom_coordFrac t i j hti]
-  show V.presheaf.map (homOfLE hb.ge).op
+  change V.presheaf.map (homOfLE hb.ge).op
       (V.presheaf.map (homOfLE (le_top (a := V.basicOpen (sectionsHom t (MvPolynomial.X i))))).op
         (t j)) = t j
   rw [← CategoryTheory.Functor.map_comp_apply]
@@ -353,7 +353,7 @@ theorem pullbackSectionOn_res {T T' : Y.Opens} (h : T' ≤ T) (t : Γ(F, T)) :
 theorem pullbackSectionOn_top (t : Γ(F, ⊤)) :
     pullbackSectionOn f F ⊤ t = pullbackGlobalSections f F t := by
   refine Eq.symm ?_
-  show ((Scheme.Modules.pullback f).obj F).presheaf.map
+  change ((Scheme.Modules.pullback f).obj F).presheaf.map
       (eqToHom (show f ⁻¹ᵁ (⊤ : Y.Opens) = ⊤ from rfl)).op (pullbackSectionOn f F ⊤ t) = _
   exact Functor.map_id_apply _ _ _
 
@@ -371,10 +371,6 @@ end PullbackSections
 
 section Res
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 /-- **On the standard chart `D₊(Tᵢ)` the coordinate section `Tⱼ` of `𝒪(1)` is the degree-zero
 fraction `Tⱼ/Tᵢ` times the coordinate section `Tᵢ`.**
 
@@ -391,26 +387,26 @@ theorem coordGlobalSection_res_eq (n : ℕ) (i j : Fin (n + 1)) :
           (homOfLE (le_top (a := AlgebraicGeometry.Proj.basicOpen (coordGrading.{u} n)
             (MvPolynomial.X i)))).op (coordGlobalSection.{u} n i) := by
   refine Subtype.ext (funext fun x => ?_)
-  have hx := x.1.isPrime
+  have hx := x.val.isPrime
   have hk : ∀ k : Fin (n + 1), ((twistingSheafAtUniverse.{u} n).presheaf.map
         (homOfLE (le_top (a := AlgebraicGeometry.Proj.basicOpen (coordGrading.{u} n)
-          (MvPolynomial.X i)))).op (coordGlobalSection.{u} n k)).1 x =
+          (MvPolynomial.X i)))).op (coordGlobalSection.{u} n k)).val x =
       Localization.mk (MvPolynomial.X k : coordRing.{u} n) 1 := fun k =>
     degreeSection_apply (coordGrading.{u} n) 1 ⟨MvPolynomial.X k, X_mem_coordGrading_one k⟩ _
   have hR : ((AlgebraicGeometry.Proj.awayToSection (coordGrading.{u} n)
             (MvPolynomial.X i)).hom (coordFrac.{u} i j) •
         (twistingSheafAtUniverse.{u} n).presheaf.map
           (homOfLE (le_top (a := AlgebraicGeometry.Proj.basicOpen (coordGrading.{u} n)
-            (MvPolynomial.X i)))).op (coordGlobalSection.{u} n i)).1 x =
+            (MvPolynomial.X i)))).op (coordGlobalSection.{u} n i)).val x =
       HomogeneousLocalization.val
           (((AlgebraicGeometry.Proj.awayToSection (coordGrading.{u} n)
-            (MvPolynomial.X i)).hom (coordFrac.{u} i j)).1 x) *
+            (MvPolynomial.X i)).hom (coordFrac.{u} i j)).val x) *
         ((twistingSheafAtUniverse.{u} n).presheaf.map
           (homOfLE (le_top (a := AlgebraicGeometry.Proj.basicOpen (coordGrading.{u} n)
-            (MvPolynomial.X i)))).op (coordGlobalSection.{u} n i)).1 x := rfl
+            (MvPolynomial.X i)))).op (coordGlobalSection.{u} n i)).val x := rfl
   have hval : HomogeneousLocalization.val
       (((AlgebraicGeometry.Proj.awayToSection (coordGrading.{u} n)
-        (MvPolynomial.X i)).hom (coordFrac.{u} i j)).1 x) =
+        (MvPolynomial.X i)).hom (coordFrac.{u} i j)).val x) =
       Localization.mk (MvPolynomial.X j : coordRing.{u} n)
         ⟨(MvPolynomial.X i : coordRing.{u} n) ^ 1, _⟩ := rfl
   rw [hk j, hR, hval, hk i, Localization.mk_mul]
@@ -427,14 +423,14 @@ theorem appLE_comp_topIso_inv {X Z : Scheme.{u}} (g : X ⟶ Z) (U : X.Opens) (D 
     (e : U ≤ g ⁻¹ᵁ D) :
     g.appLE D U e ≫ U.topIso.inv =
       (U.ι ≫ g).appLE D ⊤
-        (le_trans (Stacks.AlgebraicGeometry.ProjTwistMono.preimage_self_eq_top U).ge
+        (le_trans U.ι_preimage_self.ge
           ((Opens.map U.ι.base).map (homOfLE e)).le) := by
-  have hι : U.ι.appLE U ⊤ (Stacks.AlgebraicGeometry.ProjTwistMono.preimage_self_eq_top U).ge =
+  have hι : U.ι.appLE U ⊤ U.ι_preimage_self.ge =
       U.topIso.inv := by
     rw [Scheme.Opens.ι_appLE]; rfl
   rw [← hι]
   exact Scheme.Hom.appLE_comp_appLE U.ι g D U ⊤ e
-    (Stacks.AlgebraicGeometry.ProjTwistMono.preimage_self_eq_top U).ge
+    U.ι_preimage_self.ge
 
 /-- Two morphisms that are equal have the same effect on sections over an open. -/
 theorem appLE_congr_hom {X Z : Scheme.{u}} {f f' : X ⟶ Z} (h : f = f') (D : Z.Opens)
@@ -709,7 +705,7 @@ theorem exists_iso_pullback_twistingSheafAtUniverse (hcov : IsOpenCover (nvCover
     (PresheafOfModules.app_resLE α.val le_top _).symm
   have happ := CategoryTheory.ConcreteCategory.congr_hom (hα k (nvCover s k.down) le_rfl)
     (resT (nvCover s k.down) (pullbackCoordSection.{u} g i))
-  show resM (le_top : nvCover s k.down ≤ ⊤) (α.app ⊤ (pullbackCoordSection.{u} g i)) =
+  change resM (le_top : nvCover s k.down ≤ ⊤) (α.app ⊤ (pullbackCoordSection.{u} g i)) =
     resT (nvCover s k.down) (s i)
   rw [hnat, happ, chartApp_apply, resT_pullbackCoordSection s g k.down i (hpin k.down),
     div_smul_self, ratio_smul]

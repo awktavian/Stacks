@@ -390,7 +390,8 @@ theorem IntegralClosedSubspace.isGenericPoint_closureImage
         (IntegralClosedSubspace.closureImage B S hS hX hXdec j W).subspace) := by
   have hgen := isGenericPoint_pointsMap_genericPoint B S hS hU W
   have hstep : closure ({pointsMap B S hS U j
-        (pointsMap B S hS W.subspace.toFunctor W.subspace.ι (W.genericPoint B S hS))} :
+                            (pointsMap B S hS W.subspace.toFunctor W.subspace.ι
+                              (W.genericPoint B S hS))} :
           Set (points B S hS X)) =
       closure (pointsMap B S hS U j '' subspacePointSet B S hS U W.subspace) := by
     rw [← hgen, closure_image_closure (continuous_pointsMap B S hS j), Set.image_singleton]
@@ -429,7 +430,7 @@ theorem IntegralClosedSubspace.pushforward_closureImage
         pointsMap B S hS W.subspace.toFunctor W.subspace.ι := by
     rw [← pointsMap_comp, ← pointsMap_comp, hm]
   refine injective_integralClosedSubspaceSupport B S hS hX (IrreducibleCloseds.ext ?_)
-  show subspacePointSet B S hS X _ = subspacePointSet B S hS X _
+  change subspacePointSet B S hS X _ = subspacePointSet B S hS X _
   rw [IntegralClosedSubspace.subspacePointSet_pushforward,
     IntegralClosedSubspace.subspacePointSet_closureImage,
     IntegralClosedSubspace.subspacePointSet_closureImage,
@@ -450,7 +451,7 @@ noncomputable def IntegralClosedSubspace.rationalFunctionsRingEquivClosureImage
   set ξ : points B S hS U :=
     pointsMap B S hS W.subspace.toFunctor W.subspace.ι (W.genericPoint B S hS) with hξdef
   have hmono0 : Mono (residueFieldMorphism B S hS U hUdec ξ) :=
-    (residueFieldRepresentative B S hS U hUdec ξ).2.2
+    (residueFieldRepresentative B S hS U hUdec ξ).property.2
   have hmono : Mono (residueFieldMorphism B S hS U hUdec ξ ≫ j) := mono_comp _ _
   have hbij : Function.Bijective (residueFieldHom B S hS U X hX hUdec hXdec j ξ) := by
     have hiso := (isIso_residueFieldHom_iff_mono B S hS U X hX hUdec hXdec j ξ).2 hmono
@@ -505,7 +506,7 @@ theorem PrimeDivisor.pointsMap_genericPoint_closureImage (hX : IsAlgebraicSpace 
   have : T0Space (points B S hS X) := t0Space_points_of_isDecentSpace B S hS hX hXdec
   refine IsGenericPoint.eq ?_
     ((Z.closureImage B S hS hX hU hXdec hj).isGenericPoint_genericPoint B S hS X)
-  show closure {pointsMap B S hS U j (Z.genericPoint B S hS U)} =
+  change closure {pointsMap B S hS U j (Z.genericPoint B S hS U)} =
     subspacePointSet B S hS X (Z.closureImage B S hS hX hU hXdec hj).subspace
   have hgen : closure {Z.genericPoint B S hS U} =
       subspacePointSet B S hS U Z.subspace :=
@@ -703,7 +704,7 @@ theorem exists_rationallyEquivalent_add_cycleGroupClosedPushforward (sX : X ⟶ 
       (D.isDecentSpace_of_isGood sX hX) hi sX hX.2.2 sY hic k γ) = δ := by
     rw [hγ]
     abel
-  show IsRationallyEquivalentToZero.{v} D sX hX k (α - (β + _))
+  change IsRationallyEquivalentToZero.{v} D sX hX k (α - (β + _))
   rw [hkey]
   exact hδ
 
@@ -713,9 +714,9 @@ private theorem integralClosedSubspacePushforward_coe (sX : X ⟶ D.space) (hX :
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) (k : ℤ)
     (c : CycleGroup D (W.subspace.ι ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (integralClosedSubspacePushforward D sX hX W k c).1 Z =
+    (integralClosedSubspacePushforward D sX hX W k c).val Z =
       cycleClosedPushforward D hX.1 W.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX)
-        W.isClosedSubspace.2 c.1 Z :=
+        W.isClosedSubspace.2 c.val Z :=
   rfl
 
 /-- Let `j : U ⟶ X` be an open immersion over the base, let `W ⊆ U` be an integral closed subspace,
@@ -735,8 +736,8 @@ theorem cycleGroupRestrict_integralClosedSubspacePushforward_closureImage
     (k : ℤ) (c : CycleGroup D (W.subspace.ι ≫ sU) k)
     (c' : CycleGroup D (W'.subspace.ι ≫ sX) k)
     (hcc : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
-      c'.1 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
-        W'.isClosedSubspace.1 W'.isIntegralSpace.2.1 m V) = c.1 V) :
+      c'.val (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
+        W'.isClosedSubspace.1 W'.isIntegralSpace.2.1 m V) = c.val V) :
     cycleGroupRestrict D sX hX sU hU hj hjc k
         (integralClosedSubspacePushforward D sX hX W' k c') =
       integralClosedSubspacePushforward D sU hU W k c := by
@@ -757,8 +758,8 @@ theorem cycleGroupRestrict_integralClosedSubspacePushforward_closureImage
       cycleClosedPushforward_apply_pushforward, cycleClosedPushforward_apply_pushforward]
     exact hcc V
   · rw [cycleClosedPushforward_apply_of_forall_ne D hU.1 W.isClosedSubspace.1
-      (D.isDecentSpace_of_isGood sU hU) W.isClosedSubspace.2 c.1 A fun V hV => hex ⟨V, hV⟩]
-    refine cycleClosedPushforward_apply_of_forall_ne D hX.1 _ _ _ c'.1 _ fun V hV => hex ?_
+      (D.isDecentSpace_of_isGood sU hU) W.isClosedSubspace.2 c.val A fun V hV => hex ⟨V, hV⟩]
+    refine cycleClosedPushforward_apply_of_forall_ne D hX.1 _ _ _ c'.val _ fun V hV => hex ?_
     have h1 : closure (pointsMap D.site D.base D.base_mem U j ''
           subspacePointSet D.site D.base D.base_mem U A.subspace) ⊆
         closure (pointsMap D.site D.base D.base_mem U j ''
@@ -805,14 +806,14 @@ theorem cycleGroupRestrict_cycleFamilySum_closureImage
     (c' : ∀ n, CycleGroup D ((W' n).subspace.ι ≫ sX) k)
     (hcc : ∀ (n : J) (V : IntegralClosedSubspace D.site D.base D.base_mem
         (W n).subspace.toFunctor),
-      (c' n).1 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
-        (W' n).isClosedSubspace.1 (W' n).isIntegralSpace.2.1 (m n) V) = (c n).1 V) :
+      (c' n).val (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
+        (W' n).isClosedSubspace.1 (W' n).isIntegralSpace.2.1 (m n) V) = (c n).val V) :
     cycleGroupRestrict D sX hX sU hU hj hjc k (cycleFamilySum D sX hX W' hW'fin k c') =
       cycleFamilySum D sU hU W hWfin k c := by
   refine Subtype.ext (funext fun A => ?_)
   rw [cycleGroupRestrict_apply, cycleFamilySum_apply, cycleFamilySum_apply]
   refine finsum_congr fun n => ?_
-  have h := congrArg (fun e : CycleGroup D sU k => e.1 A)
+  have h := congrArg (fun e : CycleGroup D sU k => e.val A)
     (cycleGroupRestrict_integralClosedSubspacePushforward_closureImage D sX hX sU hU hj hjc
       (W n) (W' n) (hW' n) (hm n) k (c n) (c' n) (hcc n))
   simpa only [cycleGroupRestrict_apply] using h
@@ -843,11 +844,11 @@ theorem exists_rationallyEquivalent_of_restrict_of_lift (sX : X ⟶ D.space) (hX
         IsPrincipalDivisorCycle D ((IntegralClosedSubspace.closureImage D.site D.base D.base_mem
             hX.1 (D.isDecentSpace_of_isGood sX hX) j W).subspace.ι ≫ sX) k c' ∧
           ∀ V : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
-            c'.1 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
+            c'.val (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
               (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1
                 (D.isDecentSpace_of_isGood sX hX) j W).isClosedSubspace.1
               (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1
-                (D.isDecentSpace_of_isGood sX hX) j W).isIntegralSpace.2.1 m V) = c.1 V)
+                (D.isDecentSpace_of_isGood sX hX) j W).isIntegralSpace.2.1 m V) = c.val V)
     (α β : CycleGroup D sX k)
     (h : RationallyEquivalent.{v} D sU hU k
       (cycleGroupRestrict D sX hX sU hU hj hjc k α)

@@ -44,7 +44,7 @@ namespace QuasiCoherentDescent
 comparison.**  This is the associativity coherence of Stacks 03LU. -/
 theorem readIso_pullbackComparison {Z T P A : AlgebraicSpaces B S hS} (c : Z ⟶ T) (g : T ⟶ P)
     (p : P ⟶ A) (v : T ⟶ A) (hv : g ≫ p = v) (u₁ : Z ⟶ A) (u₂ : Z ⟶ P) (h₁ : c ≫ v = u₁)
-    (h₂ : c ≫ g = u₂) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (h₂ : c ≫ g = u₂) (M : Modules.{u, u} B S hS A.obj A.property) :
     readIso c h₁ h₂ (pullbackComparison B S hS g p v hv M) =
       pullbackComparison B S hS u₂ p u₁ (by rw [← h₁, ← h₂, Category.assoc, hv]) M := by
   rw [readIso, ← Iso.trans_assoc,
@@ -54,7 +54,8 @@ theorem readIso_pullbackComparison {Z T P A : AlgebraicSpaces B S hS} (c : Z ⟶
 /-- Two comparisons of an inverse image with one and the same iterated inverse image differ by
 the transport along the equality of the two morphisms they start from. -/
 theorem pullbackComparison_trans_symm {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
-    (v v' : T ⟶ A) (hv : g ≫ p = v) (hv' : g ≫ p = v') (M : Modules.{u, u} B S hS A.1 A.2) :
+    (v v' : T ⟶ A) (hv : g ≫ p = v) (hv' : g ≫ p =
+        v') (M : Modules.{u, u} B S hS A.obj A.property) :
     pullbackComparison B S hS g p v hv M ≪≫ (pullbackComparison B S hS g p v' hv' M).symm =
       eqToIso (congrArg (fun q : T ⟶ A => (modulePullback B S hS q).obj M)
         (hv.symm.trans hv')) := by

@@ -285,11 +285,11 @@ theorem isWeakSerre_imageOfLE [HasSheafify J' AddCommGrpCat.{m}]
     [J'.WEqualsLocallyBijective AddCommGrpCat.{m}]
     [EnoughInjectives (_root_.SheafOfModules.{m} R)]
     (hA : WeakSerre.IsWeakSerre A) (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
       IsZero (Stacks.Cohomology.moduleCohomology R U p F))
-    (hdev : (∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i)) →
-      (∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
+    (hdev : (∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B) →
+      (∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
         IsZero (Stacks.Cohomology.moduleCohomology R U p F)) →
       ∀ S : ShortComplex (_root_.SheafOfModules.{m} R), S.Exact →
         A S.X₁ → A S.X₂ → A S.X₃ → (S.map (pushforward.{u, v, r, m} h R)).Exact) :
@@ -374,11 +374,11 @@ theorem isWeakSerreClass_imageOfLE [HasSheafify J' AddCommGrpCat.{m}]
     [J'.WEqualsLocallyBijective AddCommGrpCat.{m}]
     [EnoughInjectives (_root_.SheafOfModules.{m} R)]
     (hA : WeakSerre.IsWeakSerre A) (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
       IsZero (Stacks.Cohomology.moduleCohomology R U p F))
-    (hdev : (∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i)) →
-      (∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
+    (hdev : (∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B) →
+      (∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
         IsZero (Stacks.Cohomology.moduleCohomology R U p F)) →
       ∀ S : ShortComplex (_root_.SheafOfModules.{m} R), S.Exact →
         A S.X₁ → A S.X₂ → A S.X₃ → (S.map (pushforward.{u, v, r, m} h R)).Exact) :

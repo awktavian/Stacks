@@ -178,7 +178,7 @@ theorem isFinitelyPresentedRelative_iff_isFinitePresentation
   have hAff := (isFinitelyPresentedRelative_iff_affine f M).mp hrel
   let I : Type u :=
     { p : X.affineOpens × S.affineOpens // (p.1 : X.Opens) ≤ f ⁻¹ᵁ (p.2 : S.Opens) }
-  let W : I → X.Opens := fun i => affineOpenRange i.1.1
+  let W : I → X.Opens := fun i => affineOpenRange i.val.1
   have hWopen : IsOpenCover W := by
     refine eq_top_iff.mpr fun x _ => ?_
     obtain ⟨V, hV, hfxV, _⟩ :=
@@ -189,9 +189,9 @@ theorem isFinitelyPresentedRelative_iff_isFinitePresentation
     change x ∈ affineOpenRange ⟨U, hU⟩
     simp [affineOpenRange, hU.opensRange_fromSpec, hxU]
   have hlocal (i : I) : (M.over (W i)).IsFinitePresentation :=
-    finitePresentation_of_affineSections M i.1.1.property
-      ((key _ _ i.1.1.property i.1.2.property i.2).mp
-        (hAff _ i.1.1.property _ i.1.2.property i.2))
+    finitePresentation_of_affineSections M i.val.1.property
+      ((key _ _ i.val.1.property i.val.2.property i.property).mp
+        (hAff _ i.val.1.property _ i.val.2.property i.property))
   exact isFinitePresentation_of_coversTop M W ((Opens.coversTop_iff X W).2 hWopen)
 
 end AlgebraicGeometry

@@ -49,7 +49,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- **The kernel of the structure map is stable under étale restriction.** A regular function on
 an étale chart of `Y` killed by `f♯` restricts to a function killed by `f♯` on any smaller
 chart. -/
-theorem mem_ker_structureSharp_app_map (f : X ⟶ Y) {U V : (SmallEtale B S hS Y.1)ᵒᵖ} (g : U ⟶ V)
+theorem mem_ker_structureSharp_app_map (f : X ⟶ Y) {U V : (SmallEtale B S hS Y.obj)ᵒᵖ} (g : U ⟶ V)
     (a : ToType ((structureRingSheaf B S hS Y).obj.obj U))
     (ha : a ∈ RingHom.ker ((structureSharp B S hS f).hom.app U).hom) :
     ((structureRingSheaf B S hS Y).obj.map g).hom a ∈
@@ -59,10 +59,10 @@ theorem mem_ker_structureSharp_app_map (f : X ⟶ Y) {U V : (SmallEtale B S hS Y
 /-- **Membership in the kernel of the structure map is local on the small étale site.** A regular
 function on an étale chart of `Y` whose restriction along every arrow of a covering sieve is
 killed by `f♯` is itself killed by `f♯`. -/
-theorem mem_ker_structureSharp_app_of_sieve (f : X ⟶ Y) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem mem_ker_structureSharp_app_of_sieve (f : X ⟶ Y) (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (s : ToType ((structureRingSheaf B S hS Y).obj.obj U))
-    (T : Sieve U.unop) (hT : T ∈ SmallEtale.topology B S hS Y.1 U.unop)
-    (h : ∀ (V : SmallEtale B S hS Y.1) (m : V ⟶ U.unop), T m →
+    (T : Sieve U.unop) (hT : T ∈ SmallEtale.topology B S hS Y.obj U.unop)
+    (h : ∀ (V : SmallEtale B S hS Y.obj) (m : V ⟶ U.unop), T m →
       ((structureRingSheaf B S hS Y).obj.map m.op).hom s ∈
         RingHom.ker ((structureSharp B S hS f).hom.app (op V)).hom) :
     s ∈ RingHom.ker ((structureSharp B S hS f).hom.app U).hom := by
@@ -84,16 +84,16 @@ noncomputable def kernelIdealSheaf (f : X ⟶ Y) :
 
 /-- The sections of the kernel ideal sheaf over an étale chart are the kernel of the structure
 map on that chart. -/
-theorem kernelIdealSheaf_obj (f : X ⟶ Y) (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+theorem kernelIdealSheaf_obj (f : X ⟶ Y) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     (kernelIdealSheaf B S hS f).obj U = RingHom.ker ((structureSharp B S hS f).hom.app U).hom :=
   rfl
 
 /-- **The defining ideal sheaf of a closed subspace is the kernel ideal sheaf of its
 inclusion.** -/
 theorem kernelIdealSheaf_eq_definingIdealSheaf (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
-    kernelIdealSheaf B S hS (ObjectProperty.homMk Z.1.ι :
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) =
+    (Z : ClosedSubspaces B S hS X.obj) :
+    kernelIdealSheaf B S hS (ObjectProperty.homMk Z.val.ι :
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) =
       definingIdealSheaf B S hS X Z :=
   rfl
 

@@ -33,7 +33,6 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace Stacks.SheafOfModules.Tensor.Reduction
 
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
 
 variable {A B D : Type*} [Category A] [Category B] [Category D]
   [Abelian A] [Abelian B] [Abelian D]

@@ -312,11 +312,11 @@ noncomputable def chiIso :
         (isAlgebraicSpace_yoneda B (Spec (.of T)) hU' _) ≅
       spaceOfSite B (Spec (.of T)) hU' (AlgebraicGeometry.Space.specSite B hU' hC₂)
         (isAlgebraicSpace_yoneda B (Spec (.of T)) hU' _) :=
-  haveI : IsIso Z.1.left.hom := Z.2.1
-  haveI : IsIso Z.1.hom := Z.2.2
+  haveI : IsIso Z.obj.left.hom := Z.property.1
+  haveI : IsIso Z.obj.hom := Z.property.2
   (kappaOne (B := B) (hU := hU) (hX' := hX') (hU' := hU') (hA₁ := hA₁) (hC₁ := hC₁)
       (hp₂ := hp₂) (Z := Z) (eV := eV)).symm ≪≫
-    (asIso Z.1.left.hom).symm ≪≫ asIso Z.1.hom ≪≫
+    (asIso Z.obj.left.hom).symm ≪≫ asIso Z.obj.hom ≪≫
       kappaTwo (B := B) (hU := hU) (hX' := hX') (hU' := hU') (hA' := hA') (hC₂ := hC₂)
         (hp₄ := hp₄) (Z := Z) (eW := eW)
 
@@ -701,8 +701,8 @@ theorem compare_functor_obj_comp :
           (G.overUIso.hom.app (specSpace B hX hA)) ≫
         eqToHom (baseChange_square_obj_eq B (Spec (.of T)) (Spec (.of S₁)) (Spec (.of S₂))
           (Spec (.of R)) hU' hU hX' hX _ _ _ _ hcomm (specSpace B hX hA)) := by
-  have : IsIso (G.functor.obj (specSpace B hX hA)).1.left.hom :=
-    (G.functor.obj (specSpace B hX hA)).2.1
+  have : IsIso (G.functor.obj (specSpace B hX hA)).obj.left.hom :=
+    (G.functor.obj (specSpace B hX hA)).property.1
   simp only [glueingDataCompare, Iso.trans_hom, Iso.symm_hom, asIso_hom, asIso_inv,
     Category.assoc, IsIso.inv_comp_eq]
   exact (functor_obj_toU_comp_eq_toX'_comp B (Spec (.of T)) (Spec (.of S₁)) (Spec (.of S₂))

@@ -253,7 +253,7 @@ theorem isSurjective_left_iff {W V : Over Z} (g : W ⟶ V) :
 the slice object of that point. -/
 private noncomputable def overHomOfTestPoint {b : FieldValuedPoint B S hS Z} {W : Over Z}
     (x : TestPoint (b.siteObject B S hS Z) (yonedaEquiv.symm b.value) W) :
-    b.overObject ⟶ W := Over.homMk x.1 x.2
+    b.overObject ⟶ W := Over.homMk x.val x.property
 
 /-- A morphism of the slice out of the slice object of a field-valued point of `Z`, read as a
 point of its target over that point. -/
@@ -281,8 +281,8 @@ noncomputable def restrictTestPoint {b b' : FieldValuedPoint B S hS Z}
     (hf : Z.map f.op b.value = b'.value) {W : Over Z}
     (x : TestPoint (b.siteObject B S hS Z) (yonedaEquiv.symm b.value) W) :
     TestPoint (b'.siteObject B S hS Z) (yonedaEquiv.symm b'.value) W :=
-  ⟨yoneda.map f ≫ x.1, by
-    rw [Category.assoc, x.2, yonedaEquiv_symm_naturality_left, hf]⟩
+  ⟨yoneda.map f ≫ x.val, by
+    rw [Category.assoc, x.property, yonedaEquiv_symm_naturality_left, hf]⟩
 
 /-- The underlying morphism of `restrictTestPoint f hf x` is `yoneda.map f ≫ x.1`. -/
 @[simp]
@@ -290,11 +290,31 @@ theorem restrictTestPoint_val {b b' : FieldValuedPoint B S hS Z}
     (f : b'.siteObject B S hS Z ⟶ b.siteObject B S hS Z)
     (hf : Z.map f.op b.value = b'.value) {W : Over Z}
     (x : TestPoint (b.siteObject B S hS Z) (yonedaEquiv.symm b.value) W) :
-    (restrictTestPoint f hf x).1 = yoneda.map f ≫ x.1 := rfl
+    (restrictTestPoint f hf x).val = yoneda.map f ≫ x.val := rfl
 
 /-! ### The square of the lemma -/
 
 variable {R U X : Over Z}
+
+/-- The pullbacks of `Over Z`, found once (the default search runs out of heartbeats) and
+cached as a local instance. -/
+noncomputable local instance (priority := high) hasPullbacksOverPresheaf :
+    HasPullbacks (Over Z) := inferInstance
+
+/-- The binary products of `Over Z`, found once (the default search runs out of heartbeats)
+and cached as a local instance. -/
+noncomputable local instance (priority := high) hasBinaryProductsOverPresheaf :
+    HasBinaryProducts (Over Z) := inferInstance
+
+/-- The pullback of two morphisms of `Over Z`, from `hasPullbacksOverPresheaf`. -/
+noncomputable local instance (priority := high) hasPullbackOverPresheaf {A B C : Over Z}
+    (f : A ⟶ C) (g : B ⟶ C) : HasPullback f g :=
+  hasPullbacksOverPresheaf.has_limit _
+
+/-- The binary product of two objects of `Over Z`, from `hasBinaryProductsOverPresheaf`. -/
+noncomputable local instance (priority := high) hasBinaryProductOverPresheaf (A B : Over Z) :
+    HasBinaryProduct A B :=
+  hasBinaryProductsOverPresheaf.has_limit _
 
 /-- The fibre product `U ×_X U` of a morphism out of `U` with itself. -/
 noncomputable abbrev selfFibreProduct (φ : U ⟶ X) : Over Z := pullback φ φ
@@ -411,8 +431,8 @@ private def EndpointsAgreeAfterExtension (j : PreRelation R U) (φ : U ⟶ X)
   ∃ (b' : FieldValuedPoint B S hS Z)
     (f : b'.siteObject B S hS Z ⟶ b.siteObject B S hS Z)
     (_ : Z.map f.op b.value = b'.value),
-    ((yoneda.map f ≫ r.1) ≫ j.target.left) ≫ φ.left =
-      ((yoneda.map f ≫ r.1) ≫ j.source.left) ≫ φ.left
+    ((yoneda.map f ≫ r.val) ≫ j.target.left) ≫ φ.left =
+      ((yoneda.map f ≫ r.val) ≫ j.source.left) ≫ φ.left
 
 private theorem relAfterExtension_of_rel (j : PreRelation R U)
     {b : FieldValuedPoint B S hS Z}
@@ -484,8 +504,8 @@ private noncomputable def fibreOfTestPoint {b : FieldValuedPoint B S hS Z}
     (x : TestPoint (b.siteObject B S hS Z) (yonedaEquiv.symm b.value) U) :
     {v : U.left.obj (op (b.siteObject B S hS Z)) //
       U.hom.app (op (b.siteObject B S hS Z)) v = b.value} :=
-  ⟨yonedaEquiv x.1, by
-    rw [← yonedaEquiv_comp, x.2]
+  ⟨yonedaEquiv x.val, by
+    rw [← yonedaEquiv_comp, x.property]
     exact yonedaEquiv.apply_symm_apply b.value⟩
 
 /-- A section of `U` in the fibre of a field-valued point of `Z`, read as a point of `U` over
@@ -494,13 +514,13 @@ private noncomputable def testPointOfFibre {b : FieldValuedPoint B S hS Z}
     (v : {v : U.left.obj (op (b.siteObject B S hS Z)) //
       U.hom.app (op (b.siteObject B S hS Z)) v = b.value}) :
     TestPoint (b.siteObject B S hS Z) (yonedaEquiv.symm b.value) U :=
-  ⟨yonedaEquiv.symm v.1, by rw [yonedaEquiv_symm_naturality_right, v.2]⟩
+  ⟨yonedaEquiv.symm v.val, by rw [yonedaEquiv_symm_naturality_right, v.property]⟩
 
 private theorem fibreOfTestPoint_testPointOfFibre {b : FieldValuedPoint B S hS Z}
     (v : {v : U.left.obj (op (b.siteObject B S hS Z)) //
       U.hom.app (op (b.siteObject B S hS Z)) v = b.value}) :
     fibreOfTestPoint (U := U) (testPointOfFibre v) = v :=
-  Subtype.ext (yonedaEquiv.apply_symm_apply v.1)
+  Subtype.ext (yonedaEquiv.apply_symm_apply v.val)
 
 /-- Over a field-valued point of `Z`, the relation of **Stacks 0490** on the sections of `U`
 in the fibre of the point is the relation of being the endpoints of an arrow of the
@@ -513,7 +533,7 @@ private theorem setTheoreticRel_iff_relAfterExtension (j : PreRelation R U)
   constructor
   · rintro ⟨r, f, hs, ht⟩
     have hfy : U.hom.app (op (fieldObject (hS := hS) b.carrier b.contained b.toBase))
-      (fibreOfTestPoint (U := U) y).1 = b.value := (fibreOfTestPoint (U := U) y).2
+      (fibreOfTestPoint (U := U) y).val = b.value := (fibreOfTestPoint (U := U) y).property
     have hRhom : j.source.left ≫ U.hom = R.hom := Over.w j.source
     have hsplit : R.hom.app (op (r.siteObject B S hS R.left)) r.value =
         U.hom.app (op (r.siteObject B S hS R.left))
@@ -536,13 +556,13 @@ private theorem setTheoreticRel_iff_relAfterExtension (j : PreRelation R U)
         ← yonedaEquiv_naturality]
       exact hs
   · rintro ⟨b', f, hf, ρ, hρt, hρs⟩
-    refine ⟨⟨b'.carrier, b'.contained, b'.toBase, yonedaEquiv ρ.1⟩, f, ?_, ?_⟩
-    · change j.source.left.app _ (yonedaEquiv ρ.1) =
-        U.left.map f.op (fibreOfTestPoint (U := U) y).1
+    refine ⟨⟨b'.carrier, b'.contained, b'.toBase, yonedaEquiv ρ.val⟩, f, ?_, ?_⟩
+    · change j.source.left.app _ (yonedaEquiv ρ.val) =
+        U.left.map f.op (fibreOfTestPoint (U := U) y).val
       rw [← yonedaEquiv_comp, hρs, restrictTestPoint_val, ← yonedaEquiv_naturality]
       rfl
-    · change j.target.left.app _ (yonedaEquiv ρ.1) =
-        U.left.map f.op (fibreOfTestPoint (U := U) x).1
+    · change j.target.left.app _ (yonedaEquiv ρ.val) =
+        U.left.map f.op (fibreOfTestPoint (U := U) x).val
       rw [← yonedaEquiv_comp, hρt, restrictTestPoint_val, ← yonedaEquiv_naturality]
       rfl
 
@@ -645,7 +665,7 @@ private theorem isSurjective_invarianceToSelfFibreProduct_iff (j : PreRelation R
     IsSurjective B S hS (j.invarianceToSelfFibreProduct φ).left ↔
       ∀ (b : FieldValuedPoint B S hS Z)
         (x y : TestPoint (b.siteObject B S hS Z) (yonedaEquiv.symm b.value) U),
-        x.1 ≫ φ.left = y.1 ≫ φ.left → RelAfterExtension j b x y := by
+        x.val ≫ φ.left = y.val ≫ φ.left → RelAfterExtension j b x y := by
   rw [isSurjective_left_iff]
   constructor
   · intro h b x y hxy
@@ -661,24 +681,24 @@ private theorem isSurjective_invarianceToSelfFibreProduct_iff (j : PreRelation R
       congrArg (fun k : b'.overObject ⟶ U ↦ k.left) ht,
       congrArg (fun k : b'.overObject ⟶ U ↦ k.left) hs⟩
   · intro h b a
-    have hcond : (testPointOfOverHom (a ≫ pullback.fst φ φ)).1 ≫ φ.left =
-        (testPointOfOverHom (a ≫ pullback.snd φ φ)).1 ≫ φ.left := by
+    have hcond : (testPointOfOverHom (a ≫ pullback.fst φ φ)).val ≫ φ.left =
+        (testPointOfOverHom (a ≫ pullback.snd φ φ)).val ≫ φ.left := by
       have := congrArg (fun k : b.overObject ⟶ X ↦ k.left)
         (show a ≫ pullback.fst φ φ ≫ φ = a ≫ pullback.snd φ φ ≫ φ by
           rw [pullback.condition])
       change (a ≫ pullback.fst φ φ).left ≫ φ.left = (a ≫ pullback.snd φ φ).left ≫ φ.left
-      simpa [Over.comp_left, Category.assoc] using this
+      simpa only [Over.comp_left, Category.assoc] using this
     obtain ⟨b', f, hf, ρ, ht, hs⟩ := h b _ _ hcond
     refine ⟨b', f, hf, ?_⟩
     refine (exists_lift_invarianceToSelfFibreProduct_iff j φ
       (FieldValuedPoint.overObjectHom f hf ≫ a)).mpr ⟨overHomOfTestPoint ρ, ?_, ?_⟩
     · refine Over.OverMorphism.ext ?_
-      change ρ.1 ≫ j.target.left =
+      change ρ.val ≫ j.target.left =
         (FieldValuedPoint.overObjectHom f hf ≫ a).left ≫ (pullback.fst φ φ).left
       rw [ht, restrictTestPoint_val]
       rfl
     · refine Over.OverMorphism.ext ?_
-      change ρ.1 ≫ j.source.left =
+      change ρ.val ≫ j.source.left =
         (FieldValuedPoint.overObjectHom f hf ≫ a).left ≫ (pullback.snd φ φ).left
       rw [hs, restrictTestPoint_val]
       rfl
@@ -731,10 +751,10 @@ private theorem relAfterExtension_iff_eq_comp (hX : IsAlgebraicSpace B S hS X.le
       EndpointsAgreeAfterExtension j φ b r)
     (hq : ∀ (b : FieldValuedPoint B S hS Z)
       (x y : TestPoint (b.siteObject B S hS Z) (yonedaEquiv.symm b.value) U),
-      x.1 ≫ φ.left = y.1 ≫ φ.left → RelAfterExtension j b x y)
+      x.val ≫ φ.left = y.val ≫ φ.left → RelAfterExtension j b x y)
     (b : FieldValuedPoint B S hS Z)
     (x y : TestPoint (b.siteObject B S hS Z) (yonedaEquiv.symm b.value) U) :
-    RelAfterExtension j b x y ↔ x.1 ≫ φ.left = y.1 ≫ φ.left := by
+    RelAfterExtension j b x y ↔ x.val ≫ φ.left = y.val ≫ φ.left := by
   refine ⟨?_, hq b x y⟩
   rintro ⟨b', f, hf, r, h₁, h₂⟩
   obtain ⟨b'', f', hf', hagree⟩ := hp b' r

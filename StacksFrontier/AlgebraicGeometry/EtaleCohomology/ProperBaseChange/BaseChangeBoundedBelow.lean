@@ -74,10 +74,17 @@ be a cartesian square. For every object `E` of the derived category of abelian s
 public theorem isIso_etaleAbelianDerivedBaseChange_of_cohomologyCommutesWithBaseChange
     {X X' Y Y' : Scheme.{u}} {f : X ⟶ Y} (hf : CohomologyCommutesWithBaseChange.{u, v} f)
     {g : Y' ⟶ Y} {g' : X' ⟶ X} {f' : X' ⟶ Y'} (sq : IsPullback g' f' f g)
-    (E : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) (n : ℤ)
-    (hE : E.IsGE n)
-    (hT : Stacks.Torsion.torsionCohomologyProperty.{max (u + 1) v} X.smallEtaleTopology E) :
+    (E : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) (n : ℤ)
+    (hE : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      E.IsGE n)
+    (hT : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Stacks.Torsion.torsionCohomologyProperty.{max (u + 1) v} X.smallEtaleTopology E) :
     IsIso ((etaleAbelianDerivedBaseChange.{u, v} f g g' f' sq.w).app E) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
   NatTrans.isIso_app_of_isGE (etaleAbelianDerivedBaseChange.{u, v} f g g' f' sq.w)
     (fun L m hL ↦ by
       have := hL

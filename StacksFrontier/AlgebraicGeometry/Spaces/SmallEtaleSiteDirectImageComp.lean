@@ -143,7 +143,7 @@ theorem ringedDirectImageComp'_rfl (f : X ⟶ Y) (g : Y ⟶ Z) :
 pentagon `AlgebraicGeometry.Space.pushforwardModulesCompAt_assoc` at the morphisms of ringed
 topoi of **Stacks 03G8**, conjugated by `AlgebraicGeometry.Space.ringedDirectImageIso`. -/
 theorem ringedDirectImageComp_assoc_app (f : T ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS T.1 T.2) :
+    (M : Modules.{u, u} B S hS T.obj T.property) :
     (ringedDirectImage h).map ((ringedDirectImageComp f g).hom.app M) ≫
         (ringedDirectImageComp (f ≫ g) h).hom.app M =
       (ringedDirectImageComp g h).hom.app ((ringedDirectImage f).obj M) ≫

@@ -32,11 +32,12 @@ type on a quasi-compact algebraic space are boundedly many.
 * [Stacks Project, Tag 0CZW](https://stacks.math.columbia.edu/tag/0CZW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -48,17 +49,17 @@ variable {Z : AlgebraicSpaces B S hS}
 
 /-- A morphism of modules on the small étale site of an algebraic space vanishes as soon as it
 vanishes on the sections over every member of a dense family of étale charts. -/
-theorem eq_zero_of_app_eq_zero_of_isCoverDense {ι : Type u} (c : ι → SmallEtale B S hS Z.1)
-    [(inducedFunctor c).IsCoverDense (SmallEtale.topology B S hS Z.1)]
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N)
+theorem eq_zero_of_app_eq_zero_of_isCoverDense {ι : Type u} (c : ι → SmallEtale B S hS Z.obj)
+    [(inducedFunctor c).IsCoverDense (SmallEtale.topology B S hS Z.obj)]
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N)
     (h : ∀ (i : ι) (x : M.val.obj (op (c i))), φ.val.app (op (c i)) x = 0) : φ = 0 := by
-  let P : (SmallEtale B S hS Z.1)ᵒᵖ ⥤ AddCommGrpCat.{u} := N.val.presheaf
-  let Q : (SmallEtale B S hS Z.1)ᵒᵖ ⥤ AddCommGrpCat.{u} := M.val.presheaf
+  let P : (SmallEtale B S hS Z.obj)ᵒᵖ ⥤ AddCommGrpCat.{u} := N.val.presheaf
+  let Q : (SmallEtale B S hS Z.obj)ᵒᵖ ⥤ AddCommGrpCat.{u} := M.val.presheaf
   let ψ : Q ⟶ P := (PresheafOfModules.toPresheaf _).map φ.val
-  have hN : Presieve.IsSheaf (SmallEtale.topology B S hS Z.1) (P ⋙ forget AddCommGrpCat) := by
+  have hN : Presieve.IsSheaf (SmallEtale.topology B S hS Z.obj) (P ⋙ forget AddCommGrpCat) := by
     rw [← isSheaf_iff_isSheaf_of_type]
     exact GrothendieckTopology.HasSheafCompose.isSheaf _ N.isSheaf
-  have main : ∀ (U : SmallEtale B S hS Z.1) (x : Q.obj (op U)), ψ.app (op U) x = 0 := by
+  have main : ∀ (U : SmallEtale B S hS Z.obj) (x : Q.obj (op U)), ψ.app (op U) x = 0 := by
     intro U x
     apply (hN _ ((inducedFunctor c).is_cover_of_isCoverDense _ U)).isSeparatedFor.ext
     rintro Y _ ⟨W, f₁, f₂, ⟨rfl⟩⟩
@@ -68,7 +69,7 @@ theorem eq_zero_of_app_eq_zero_of_isCoverDense {ι : Type u} (c : ι → SmallEt
         P.map f₁.op (P.map f₂.op (ψ.app (op U) x)) :=
       ConcreteCategory.congr_hom (P.map_comp f₂.op f₁.op) _
     have hzero : ψ.app _ (Q.map f₂.op x) = 0 := h W _
-    show P.map (f₂.op ≫ f₁.op) (ψ.app (op U) x) = P.map (f₂.op ≫ f₁.op) 0
+    change P.map (f₂.op ≫ f₁.op) (ψ.app (op U) x) = P.map (f₂.op ≫ f₁.op) 0
     rw [map_zero, hcomp, hnat, hzero, map_zero]
   apply SheafOfModules.hom_ext
   ext U x
@@ -77,17 +78,17 @@ theorem eq_zero_of_app_eq_zero_of_isCoverDense {ι : Type u} (c : ι → SmallEt
 /-- A submodule of a module on the small étale site is contained in another as soon as, over every
 member of a dense family of étale charts, the sections of the first lie among those of the
 second. -/
-theorem subobject_le_of_range_subset {ι : Type u} (c : ι → SmallEtale B S hS Z.1)
-    [(inducedFunctor c).IsCoverDense (SmallEtale.topology B S hS Z.1)]
-    {M : Modules.{u, u} B S hS Z.1 Z.2} (K K' : Subobject M)
+theorem subobject_le_of_range_subset {ι : Type u} (c : ι → SmallEtale B S hS Z.obj)
+    [(inducedFunctor c).IsCoverDense (SmallEtale.topology B S hS Z.obj)]
+    {M : Modules.{u, u} B S hS Z.obj Z.property} (K K' : Subobject M)
     (h : ∀ i, Set.range (K.arrow.val.app (op (c i))) ⊆ Set.range (K'.arrow.val.app (op (c i)))) :
     K ≤ K' := by
   have hz : K.arrow ≫ cokernel.π K'.arrow = 0 := by
     refine eq_zero_of_app_eq_zero_of_isCoverDense c _ fun i x => ?_
     obtain ⟨y, hy⟩ := h i ⟨x, rfl⟩
-    show (cokernel.π K'.arrow).val.app (op (c i)) (K.arrow.val.app (op (c i)) x) = 0
+    change (cokernel.π K'.arrow).val.app (op (c i)) (K.arrow.val.app (op (c i)) x) = 0
     rw [← hy]
-    show (K'.arrow ≫ cokernel.π K'.arrow).val.app (op (c i)) y = 0
+    change (K'.arrow ≫ cokernel.π K'.arrow).val.app (op (c i)) y = 0
     rw [cokernel.condition]
     rfl
   apply Subobject.le_of_factors
@@ -96,9 +97,9 @@ theorem subobject_le_of_range_subset {ι : Type u} (c : ι → SmallEtale B S hS
 
 /-- **A submodule of a module on the small étale site is determined by its sections over a dense
 family of étale charts.** -/
-theorem injective_subobject_range {ι : Type u} (c : ι → SmallEtale B S hS Z.1)
-    [(inducedFunctor c).IsCoverDense (SmallEtale.topology B S hS Z.1)]
-    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+theorem injective_subobject_range {ι : Type u} (c : ι → SmallEtale B S hS Z.obj)
+    [(inducedFunctor c).IsCoverDense (SmallEtale.topology B S hS Z.obj)]
+    (M : Modules.{u, u} B S hS Z.obj Z.property) :
     Function.Injective fun (K : Subobject M) (i : ι) =>
       Set.range (K.arrow.val.app (op (c i))) := by
   intro K K' h
@@ -108,9 +109,9 @@ theorem injective_subobject_range {ι : Type u} (c : ι → SmallEtale B S hS Z.
 /-- **The submodules of a module on the small étale site are boundedly many**: if the sections
 over every member of a dense family of étale charts number at most `μ`, there are at most
 `(2 ^ μ) ^ #ι` submodules. -/
-theorem mk_subobject_le {ι : Type u} (c : ι → SmallEtale B S hS Z.1)
-    [(inducedFunctor c).IsCoverDense (SmallEtale.topology B S hS Z.1)]
-    (M : Modules.{u, u} B S hS Z.1 Z.2) {μ : Cardinal.{u}}
+theorem mk_subobject_le {ι : Type u} (c : ι → SmallEtale B S hS Z.obj)
+    [(inducedFunctor c).IsCoverDense (SmallEtale.topology B S hS Z.obj)]
+    (M : Modules.{u, u} B S hS Z.obj Z.property) {μ : Cardinal.{u}}
     (hμ : ∀ i, #(M.val.obj (op (c i))) ≤ μ) :
     Cardinal.lift.{u} #(Subobject M) ≤ Cardinal.lift.{u + 1} (((2 : Cardinal.{u}) ^ μ) ^ #ι) := by
   refine (Cardinal.lift_mk_le_lift_mk_of_injective (injective_subobject_range c M)).trans
@@ -155,11 +156,13 @@ theorem mk_subobject_baseChangeModule_le (hFt : SheafOfModules.IsFiniteTypeOnSit
     Cardinal.lift.{u} #(Subobject (D.baseChangeModule T)) ≤
       Cardinal.lift.{u + 1} ((2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^
         ((BigFppfOver.toScheme B S hS).obj T.left).size) := by
-  have hqc : IsQuasiCompactSpace B S hS (D.space T).1 :=
-    isQuasiCompactSpace_pullback_of_isQuasiCompact_pullback_snd B S hS D.f.hom D.X.2 D.Y.2
+  have hqc : IsQuasiCompactSpace B S hS (D.space T).obj :=
+    isQuasiCompactSpace_pullback_of_isQuasiCompact_pullback_snd B S hS D.f.hom D.X.property
+      D.Y.property
       (fun Z g => isQuasiCompact_pullback_snd_of_isQuasiCompact B S hS D.finitePresentation.2.1
         Z g) T.left T.hom.hom inferInstance
-  obtain ⟨U₀, hU₀, hcov⟩ := SmallEtale.exists_affineObject_coversTop B S hS _ (D.space T).2 hqc
+  obtain ⟨U₀, hU₀, hcov⟩ := SmallEtale.exists_affineObject_coversTop B S hS _ (D.space
+      T).property hqc
   have : IsAffine (chartScheme U₀) := hU₀
   set σ := ((BigFppfOver.toScheme B S hS).obj T.left).size
   have hσ : ℵ₀ ≤ σ := Scheme.aleph0_le_size _
@@ -205,7 +208,7 @@ end QuotSituation
 section OverBase
 
 variable (X : AlgebraicSpaces B S hS) (f : X ⟶ schemeSpace (BigFppfOver.terminalObj B S hS))
-  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
   (hF : F.IsQuasicoherentOnSite)
 
 /-- **Axiom [-1] for `Quot_{F/X/S}`**, the set-theoretic input of Stacks 07Y1 which Remark 0CZW
@@ -220,8 +223,8 @@ implicit, as the source does in the proof of Stacks 08WC. -/
 theorem exists_sizeBound_quotOverBase (hFt : SheafOfModules.IsFiniteTypeOnSite F) :
     ∃ T : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
-          Cardinal.mk ((quotOverBasePresheaf X f hf F hF).obj (op U)) ≤ T.left.1.size := by
+        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+          Cardinal.mk ((quotOverBasePresheaf X f hf F hF).obj (op U)) ≤ T.left.obj.size := by
   let D := quotOverBase X f hf F hF
   let ι : ∀ T : BigFppfOver B S hS, (schemeSpaceFunctor B S hS).obj T ⟶ D.Y :=
     fun T => ObjectProperty.homMk (yoneda.map (Over.homMk T.hom (by simp)))
@@ -231,11 +234,11 @@ theorem exists_sizeBound_quotOverBase (hFt : SheafOfModules.IsFiniteTypeOnSite F
   obtain ⟨T₀, hT₀⟩ := exists_le_size_of_le_of_lt (hS := hS) ν hSν hν
   refine ⟨T₀, fun U k _ hU hft => ?_⟩
   have haffU : IsAffine ((BigFppfOver.toScheme B S hS).obj U) := by
-    show IsAffine U.left.1
+    change IsAffine U.left.obj
     rw [hU]
     infer_instance
   have hne : Nonempty ((BigFppfOver.toScheme B S hS).obj U) := by
-    show Nonempty U.left.1
+    change Nonempty U.left.obj
     rw [hU]
     infer_instance
   have : LocallyOfFiniteType (B.inclusion.map U.hom) := hft.1

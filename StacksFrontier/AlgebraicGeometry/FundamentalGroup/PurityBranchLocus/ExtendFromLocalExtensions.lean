@@ -61,9 +61,9 @@ theorem isRetrocompact_of_isLocallyNoetherian {X : Scheme.{u}} [IsLocallyNoether
   have : TopologicalSpace.NoetherianSpace V.toScheme := inferInstance
   have hc : IsCompact ((Subtype.val : V → X) ⁻¹' s) :=
     TopologicalSpace.NoetherianSpace.isCompact (α := V.toScheme) _
-  have himage := hc.image continuous_subtype_val
+  have himage := hc.image continuous_subtypeVal
   have heq : (Subtype.val : V → X) '' ((Subtype.val : V → X) ⁻¹' s) = s ∩ K :=
-    Set.ext fun y ↦ ⟨fun ⟨z, hz, hzy⟩ ↦ hzy ▸ ⟨hz, z.2⟩,
+    Set.ext fun y ↦ ⟨fun ⟨z, hz, hzy⟩ ↦ hzy ▸ ⟨hz, z.property⟩,
       fun ⟨hs, hk⟩ ↦ ⟨⟨y, hk⟩, hs, rfl⟩⟩
   rwa [heq] at himage
 
@@ -138,7 +138,7 @@ theorem preimage_fromSpecStalk_eq_puncturedSpectrum_of_coheight_le
       apply hy
       apply (X.fromSpecStalk x).isEmbedding.injective
       rw [heq, Scheme.fromSpecStalk_closedPoint]
-    have hyW : X.fromSpecStalk x y ∈ W := hspec.mem_open W.2 hxW
+    have hyW : X.fromSpecStalk x y ∈ W := hspec.mem_open W.is_open' hxW
     have hlt : x < X.fromSpecStalk x y :=
       lt_of_le_not_ge hspec fun h ↦ hne (hspec.antisymm h).eq
     have hfin : Order.coheight (X.fromSpecStalk x y) < ⊤ := by
@@ -170,18 +170,18 @@ theorem exists_finiteEtale_extension_of_forall_extends
   classical
   have : CompactSpace W := isCompact_iff_compactSpace.mp hW
   have : IsNoetherian W.toScheme := {}
-  let φ : {V : X.Opens // V ≤ W} → W.toScheme.Opens := fun V ↦ W.ι ⁻¹ᵁ V.1
+  let φ : {V : X.Opens // V ≤ W} → W.toScheme.Opens := fun V ↦ W.ι ⁻¹ᵁ V.val
   have hφ : StrictMono φ := by
     intro V₁ V₂ hlt
     refine lt_of_le_of_ne (Scheme.Hom.preimage_mono _ hlt.le) fun heq ↦ hlt.ne ?_
     apply Subtype.ext
-    have key (V : {V : X.Opens // V ≤ W}) : W.ι ''ᵁ φ V = V.1 := by
+    have key (V : {V : X.Opens // V ≤ W}) : W.ι ''ᵁ φ V = V.val := by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
-      exact inf_eq_right.mpr V.2
+      exact inf_eq_right.mpr V.property
     rw [← key V₁, ← key V₂, heq]
   have : WellFoundedGT {V : X.Opens // V ≤ W} := hφ.wellFoundedGT
   let Ext (V : {V : X.Opens // V ≤ W}) : Prop :=
-    ∃ (hUV : U ≤ V.1) (F : FiniteEtaleOver V.1.toScheme),
+    ∃ (hUV : U ≤ V.val) (F : FiniteEtaleOver V.val.toScheme),
       Nonempty ((finiteEtaleBaseChange (X.homOfLE hUV)).obj F ≅ E)
   have hExt₀ : Ext ⟨U, hUW⟩ :=
     ⟨le_rfl, E, ⟨eqToIso (congrArg (fun f ↦ (finiteEtaleBaseChange f).obj E)

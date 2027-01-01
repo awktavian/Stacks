@@ -72,20 +72,20 @@ variable (B : Type u) [CommRing B] [TopologicalSpace B] (σ : Type v)
 theorem restrictedPolynomialRingSubgroupsBasis :
     RingSubgroupsBasis
       (fun I : { I : Ideal B // IsOpen (I : Set B) } ↦
-        (I.1.map (MvPolynomial.C : B →+* MvPolynomial σ B)).toAddSubgroup) := by
+        (I.val.map (MvPolynomial.C : B →+* MvPolynomial σ B)).toAddSubgroup) := by
   apply RingSubgroupsBasis.of_comm
   · intro I J
-    refine ⟨⟨I.1 ⊓ J.1, I.2.inter J.2⟩, ?_⟩
+    refine ⟨⟨I.val ⊓ J.val, I.property.inter J.property⟩, ?_⟩
     exact le_inf (Ideal.map_mono inf_le_left) (Ideal.map_mono inf_le_right)
   · intro I
     refine ⟨I, ?_⟩
     rintro _ ⟨x, hx, y, hy, rfl⟩
     exact Ideal.mul_mem_left
-      (I := I.1.map (MvPolynomial.C : B →+* MvPolynomial σ B)) x hy
+      (I := I.val.map (MvPolynomial.C : B →+* MvPolynomial σ B)) x hy
   · intro x I
     refine ⟨I, ?_⟩
     intro y hy
-    exact (I.1.map (MvPolynomial.C : B →+* MvPolynomial σ B)).mul_mem_left x hy
+    exact (I.val.map (MvPolynomial.C : B →+* MvPolynomial σ B)).mul_mem_left x hy
 
 /-- The ring filter basis on `B[σ]` consisting of ideals extended from open ideals of `B`. -/
 @[instance_reducible]
@@ -93,20 +93,20 @@ public noncomputable def restrictedPolynomialRingFilterBasis :
     RingFilterBasis (MvPolynomial σ B) :=
   let h : RingSubgroupsBasis
       (fun I : { I : Ideal B // IsOpen (I : Set B) } ↦
-        (I.1.map (MvPolynomial.C : B →+* MvPolynomial σ B)).toAddSubgroup) := by
+        (I.val.map (MvPolynomial.C : B →+* MvPolynomial σ B)).toAddSubgroup) := by
     apply RingSubgroupsBasis.of_comm
     · intro I J
-      refine ⟨⟨I.1 ⊓ J.1, I.2.inter J.2⟩, ?_⟩
+      refine ⟨⟨I.val ⊓ J.val, I.property.inter J.property⟩, ?_⟩
       exact le_inf (Ideal.map_mono inf_le_left) (Ideal.map_mono inf_le_right)
     · intro I
       refine ⟨I, ?_⟩
       rintro _ ⟨x, hx, y, hy, rfl⟩
       exact Ideal.mul_mem_left
-        (I := I.1.map (MvPolynomial.C : B →+* MvPolynomial σ B)) x hy
+        (I := I.val.map (MvPolynomial.C : B →+* MvPolynomial σ B)) x hy
     · intro x I
       refine ⟨I, ?_⟩
       intro y hy
-      exact (I.1.map (MvPolynomial.C : B →+* MvPolynomial σ B)).mul_mem_left x hy
+      exact (I.val.map (MvPolynomial.C : B →+* MvPolynomial σ B)).mul_mem_left x hy
   letI : Nonempty { I : Ideal B // IsOpen (I : Set B) } := ⟨⟨⊤, isOpen_univ⟩⟩
   h.toRingFilterBasis
 
@@ -199,8 +199,8 @@ theorem restrictedPowerSeries_nhds_hasBasis
     letI : TopologicalSpace P := restrictedPolynomialTopology B σ
     let p : P →+* R := polynomialToRestrictedPowerSeries B σ
     (nhds (0 : R)).HasBasis
-      (fun J : { J : Ideal B // IsOpen (J : Set B) } => True)
-      (fun J => closure ((p : P → R) '' (J.1.map (MvPolynomial.C : B →+* P) : Set P))) := by
+      (Function.const { J : Ideal B // IsOpen (J : Set B) } True)
+      (fun J => closure ((p : P → R) '' (J.val.map (MvPolynomial.C : B →+* P) : Set P))) := by
   dsimp
   let : UniformSpace (MvPolynomial σ B) := restrictedPolynomialUniformSpace B σ
   let : TopologicalSpace (MvPolynomial σ B) := restrictedPolynomialTopology B σ
@@ -237,7 +237,7 @@ theorem idealClosure_map_eq_closure_image_of_denseRange
             (closure (f '' (I : Set P))) := by
           rintro y ⟨z, hz, rfl⟩
           exact hgen r hz
-        show r * x ∈ closure (f '' (I : Set P))
+        change r * x ∈ closure (f '' (I : Set P))
         simpa only [closure_closure] using
           (map_mem_closure (continuous_const_mul r) hx hmap) }
   have hmap : Ideal.map f I ≤ V :=

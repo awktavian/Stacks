@@ -229,44 +229,44 @@ product of the two pullbacks.** On the `(p, q)` summand it carries the section o
 to `pr₁^*ω ∧ pr₂^*η`, the product being taken in the exterior algebra `Ω^•_{X ×_S Y/S}`. -/
 theorem prodWedgeHom_deRhamBoxSummandIso_inv_externalTensorSection (n : ℕ)
     (j : deRhamBoxIndex n) {U : X.Opens} {V : Y.Opens}
-    (ω : Γ(relativeDifferentialForms a (j.1.1 : ℤ), U))
-    (η : Γ(relativeDifferentialForms b (j.1.2 : ℤ), V))
+    (ω : Γ(relativeDifferentialForms a (j.val.1 : ℤ), U))
+    (η : Γ(relativeDifferentialForms b (j.val.2 : ℤ), V))
     (W : (pullback a b).Opens) (hW₁ : W ≤ pullback.fst a b ⁻¹ᵁ U)
     (hW₂ : W ≤ pullback.snd a b ⁻¹ᵁ V) :
     (SheafOfModules.prodWedgeHom (deRhamBoxAlgebrasLeft a b) (deRhamBoxAlgebrasRight a b)
           (deRhamAlgebras (pullback.fst a b ≫ a)) (deRhamBoxLeftMap a b)
-          (deRhamBoxRightMap a b) j.1.1 j.1.2).val.app (op W)
+          (deRhamBoxRightMap a b) j.val.1 j.val.2).val.app (op W)
         ((deRhamBoxSummandIso a b n j).inv.val.app (op W)
-          (externalTensorSection a b (relativeDifferentialForms a (j.1.1 : ℤ))
-            (relativeDifferentialForms b (j.1.2 : ℤ)) ω η W hW₁ hW₂)) =
-      SheafOfModules.formProduct (deRhamAlgebras (pullback.fst a b ≫ a)) j.1.1 j.1.2 (op W)
-        ((relativeDifferentialForms (pullback.fst a b ≫ a) (j.1.1 : ℤ)).presheaf.map
-          (homOfLE hW₁).op (deRhamBoxLeftPullback a b (j.1.1 : ℤ) U ω))
-        ((relativeDifferentialForms (pullback.fst a b ≫ a) (j.1.2 : ℤ)).presheaf.map
-          (homOfLE hW₂).op (deRhamBoxRightPullback a b (j.1.2 : ℤ) V η)) := by
+          (externalTensorSection a b (relativeDifferentialForms a (j.val.1 : ℤ))
+            (relativeDifferentialForms b (j.val.2 : ℤ)) ω η W hW₁ hW₂)) =
+      SheafOfModules.formProduct (deRhamAlgebras (pullback.fst a b ≫ a)) j.val.1 j.val.2 (op W)
+        ((relativeDifferentialForms (pullback.fst a b ≫ a) (j.val.1 : ℤ)).presheaf.map
+          (homOfLE hW₁).op (deRhamBoxLeftPullback a b (j.val.1 : ℤ) U ω))
+        ((relativeDifferentialForms (pullback.fst a b ≫ a) (j.val.2 : ℤ)).presheaf.map
+          (homOfLE hW₂).op (deRhamBoxRightPullback a b (j.val.2 : ℤ) V η)) := by
   refine Eq.trans (congrArg (fun z =>
     (SheafOfModules.prodWedgeHom (deRhamBoxAlgebrasLeft a b) (deRhamBoxAlgebrasRight a b)
         (deRhamAlgebras (pullback.fst a b ≫ a)) (deRhamBoxLeftMap a b)
-        (deRhamBoxRightMap a b) j.1.1 j.1.2).val.app (op W)
+        (deRhamBoxRightMap a b) j.val.1 j.val.2).val.app (op W)
       ((deRhamBoxSummandIso a b n j).inv.val.app (op W) z))
-    (externalTensorSection_eq_tensorSheafUnit a b (relativeDifferentialForms a (j.1.1 : ℤ))
-      (relativeDifferentialForms b (j.1.2 : ℤ)) ω η W hW₁ hW₂)) ?_
+    (externalTensorSection_eq_tensorSheafUnit a b (relativeDifferentialForms a (j.val.1 : ℤ))
+      (relativeDifferentialForms b (j.val.2 : ℤ)) ω η W hW₁ hW₂)) ?_
   refine Eq.trans (congrArg (fun z =>
     (SheafOfModules.prodWedgeHom (deRhamBoxAlgebrasLeft a b) (deRhamBoxAlgebrasRight a b)
         (deRhamAlgebras (pullback.fst a b ≫ a)) (deRhamBoxLeftMap a b)
-        (deRhamBoxRightMap a b) j.1.1 j.1.2).val.app (op W) z)
+        (deRhamBoxRightMap a b) j.val.1 j.val.2).val.app (op W) z)
     (tensorSheafMapIso_inv_val_app_tensorSheafUnit
       (Scheme.Modules.exteriorPowerPullbackIso (pullback.fst a b)
-        (relativeDifferentials a) (j.1.1 : ℤ)).symm
+        (relativeDifferentials a) (j.val.1 : ℤ)).symm
       (Scheme.Modules.exteriorPowerPullbackIso (pullback.snd a b)
-        (relativeDifferentials b) (j.1.2 : ℤ)).symm (op W) _ _)) ?_
+        (relativeDifferentials b) (j.val.2 : ℤ)).symm (op W) _ _)) ?_
   refine Eq.trans (SheafOfModules.prodWedgeHom_unit (deRhamBoxAlgebrasLeft a b)
     (deRhamBoxAlgebrasRight a b) (deRhamAlgebras (pullback.fst a b ≫ a))
-    (deRhamBoxLeftMap a b) (deRhamBoxRightMap a b) j.1.1 j.1.2 (op W) _ _) ?_
+    (deRhamBoxLeftMap a b) (deRhamBoxRightMap a b) j.val.1 j.val.2 (op W) _ _) ?_
   exact congrArg₂ (fun u v => ((deRhamAlgebras (pullback.fst a b ≫ a)).exterior.mul
-      (j.1.1 : ℤ) (j.1.2 : ℤ)).app (op W) u v)
-    (pieceMap_deRhamBoxLeftMap_restrict a b j.1.1 ω W hW₁)
-    (pieceMap_deRhamBoxRightMap_restrict a b j.1.2 η W hW₂)
+      (j.val.1 : ℤ) (j.val.2 : ℤ)).app (op W) u v)
+    (pieceMap_deRhamBoxLeftMap_restrict a b j.val.1 ω W hW₁)
+    (pieceMap_deRhamBoxRightMap_restrict a b j.val.2 η W hW₂)
 
 end Scheme.Hom
 

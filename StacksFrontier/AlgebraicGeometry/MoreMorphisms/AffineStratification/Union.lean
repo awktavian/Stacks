@@ -211,7 +211,7 @@ noncomputable def AffineStratification.ofSup {X : Scheme.{u}} (U V : X.Opens)
   have hUcover : U' ⊔ V' = ⊤ := by
     ext x
     refine ⟨fun _ => Set.mem_univ x, fun _ => ?_⟩
-    change x.1 ∈ U ∨ x.1 ∈ V
+    change x.val ∈ U ∨ x.val ∈ V
     simpa [W] using x.property
   have hOsubU : O' ≤ U' := fun x hx => hx.1
   have hOsubV : O' ≤ V' := fun x hx => hx.2
@@ -303,13 +303,13 @@ noncomputable def AffineStratification.ofSup {X : Scheme.{u}} (U V : X.Opens)
     refine ⟨⟨⟨?_, ?_, ?_⟩, ?_⟩, locallyFinite_of_finite strata⟩
     · intro a
       cases a with
-      | bot => exact U'.2.isClosed_compl.isLocallyClosed
+      | bot => exact U'.is_open'.isClosed_compl.isLocallyClosed
       | coe p =>
         obtain ⟨i, j⟩ := p
         cases j with
         | bot =>
           change IsLocallyClosed (Ui i ∩ (V' : Set W.toScheme)ᶜ)
-          exact (hUiLC i).inter V'.2.isClosed_compl.isLocallyClosed
+          exact (hUiLC i).inter V'.is_open'.isClosed_compl.isLocallyClosed
         | coe j => exact (hUiLC i).inter (hWjLC j)
     · intro a b hab
       apply Set.disjoint_left.mpr
@@ -372,24 +372,24 @@ noncomputable def AffineStratification.ofSup {X : Scheme.{u}} (U V : X.Opens)
     · intro a x hx
       cases a with
       | bot =>
-        have hclosed : IsClosed (strata (⊥ : WithBot (I × WithBot J))) := U'.2.isClosed_compl
+        have hclosed : IsClosed (strata (⊥ : WithBot (I × WithBot J))) := U'.is_open'.isClosed_compl
         rw [hclosed.closure_eq] at hx
         exact Set.mem_iUnion₂.mpr ⟨⊥, by simp, hx⟩
       | coe p =>
         obtain ⟨i, j⟩ := p
         cases j with
         | bot =>
-          have hxUi : x ∈ closure (Ui i) := closure_mono (fun y hy => hy.1) hx
+          have hxUi : x ∈ closure (Ui i) := closure_mono Set.sdiff_subset hx
           have hxNotV : x ∉ (V' : Set W.toScheme) :=
-            closure_minimal (fun y hy => hy.2) V'.2.isClosed_compl hx
+            closure_minimal (Set.sdiff_subset_compl _ _) V'.is_open'.isClosed_compl hx
           by_cases hxU : x ∈ (U' : Set W.toScheme)
           · obtain ⟨k, hki, hxk⟩ := hUiLower i hxU hxUi
             exact Set.mem_iUnion₂.mpr ⟨.some (k, ⊥),
               WithBot.coe_le_coe.mpr ⟨hki, le_rfl⟩, ⟨hxk, hxNotV⟩⟩
           · exact Set.mem_iUnion₂.mpr ⟨⊥, by simp, hxU⟩
         | coe j =>
-          have hxUi : x ∈ closure (Ui i) := closure_mono (fun y hy => hy.1) hx
-          have hxWj : x ∈ closure (Wj j) := closure_mono (fun y hy => hy.2) hx
+          have hxUi : x ∈ closure (Ui i) := closure_mono Set.inter_subset_left hx
+          have hxWj : x ∈ closure (Wj j) := closure_mono Set.inter_subset_right hx
           by_cases hxU : x ∈ (U' : Set W.toScheme)
           · obtain ⟨k, hki, hxk⟩ := hUiLower i hxU hxUi
             by_cases hxV : x ∈ (V' : Set W.toScheme)
@@ -410,7 +410,7 @@ noncomputable def AffineStratification.ofSup {X : Scheme.{u}} (U V : X.Opens)
     let f := reducedInducedInclusion (sU'.strata i) hLC
     let m : A ⟶ W.toScheme := f ≫ U'.ι
     let C : Closeds A :=
-      ⟨m.base ⁻¹' (V' : Set W.toScheme)ᶜ, V'.2.isClosed_compl.preimage m.continuous⟩
+      ⟨m.base ⁻¹' (V' : Set W.toScheme)ᶜ, V'.is_open'.isClosed_compl.preimage m.continuous⟩
     let K := Scheme.IdealSheafData.vanishingIdeal C
     let g : K.subscheme ⟶ W.toScheme := K.subschemeι ≫ m
     have hfRange : Set.range f.base = sU'.strata i := range_reducedInducedInclusion _ _
@@ -443,7 +443,7 @@ noncomputable def AffineStratification.ofSup {X : Scheme.{u}} (U V : X.Opens)
   have hbot : IsAffine (reducedInducedScheme (strata ⊥) hbotLC) ∧
       IsAffineHom (reducedInducedInclusion (strata ⊥) hbotLC) := by
     let C : Closeds V'.toScheme :=
-      ⟨V'.ι.base ⁻¹' (U' : Set W.toScheme)ᶜ, U'.2.isClosed_compl.preimage V'.ι.continuous⟩
+      ⟨V'.ι.base ⁻¹' (U' : Set W.toScheme)ᶜ, U'.is_open'.isClosed_compl.preimage V'.ι.continuous⟩
     let K := Scheme.IdealSheafData.vanishingIdeal C
     let g : K.subscheme ⟶ W.toScheme := K.subschemeι ≫ V'.ι
     have hCimage : V'.ι.base '' (C : Set V'.toScheme) = (U' : Set W.toScheme)ᶜ := by

@@ -84,8 +84,8 @@ lemma isIntersectionOfClopens_of_isClosed_of_isUnionOfConnectedComponents
     IsIntersectionOfClopens T := by
   choose W hWcl hWsup hWmem using fun x (hx : x ∉ T) =>
     exists_isClopen_superset_notMem_of_isUnionOfConnectedComponents hTcl hT hx
-  refine ⟨↑(Tᶜ), fun x : ↑(Tᶜ) => W x.1 x.2, fun x => hWcl x.1 x.2,
-    Subset.antisymm (subset_iInter fun x => hWsup x.1 x.2) fun y hy => ?_⟩
+  refine ⟨↑(Tᶜ), fun x : ↑(Tᶜ) => W x.val x.property, fun x => hWcl x.val x.property,
+    Subset.antisymm (subset_iInter fun x => hWsup x.val x.property) fun y hy => ?_⟩
   by_contra hyT
   exact hWmem y hyT (mem_iInter.mp hy ⟨y, hyT⟩)
 

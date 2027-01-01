@@ -27,8 +27,10 @@ over `X` the pair `(U(ψ) ×_X W, r_ψ|)` is the pair the case of schemes attach
 
 `U(ψ ∘ φ) = r_ψ^{-1}(U(φ))` and `r_{ψ ∘ φ} = r_φ ∘ r_ψ|_{U(ψ ∘ φ)}`.
 
-These are Stacks 085F and 085G, the étale-local analogues of the scheme-level Stacks 07ZG and
-07ZH.
+These are Stacks 085F and the first two assertions of Stacks 085G, the étale-local analogues of
+the scheme-level Stacks 07ZG and 07ZH.  The third assertion of Stacks 085G,
+`θ_ψ ∘ r_ψ^*θ_φ = θ_{ψ ∘ φ}`, is in
+`StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjFunctorialityComp`.
 
 ## Main definitions
 
@@ -198,10 +200,14 @@ Second, descent of a morphism of quasi-coherent modules along the étale cover o
 fibres — the module-coefficient half of Stacks 03M3, which is available here only for a scheme
 target.
 
-**The third assertion of Stacks 085G**, the compatibility `θ_ψ ∘ r_ψ^*θ_φ = θ_{ψ ∘ φ}`, is not
-stated.  Its scheme-level input is
-`Stacks.AlgebraicGeometry.Tag07ZGTwist.relativeTwistMap_comp`, the third assertion of
-Stacks 07ZH.
+**The third assertion of Stacks 085G**, the compatibility `θ_ψ ∘ r_ψ^*θ_φ = θ_{ψ ∘ φ}`, is
+stated and proved in `StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjFunctorialityComp`, as
+`AlgebraicGeometry.Space.RelativeProjHomPoints.relativeTwistSpaceMap_comp`, for the `θ` of this
+file: over every scheme point `(T, f)` of the base and in every degree, the inverse image of `θ_φ`
+along the restriction of `r_ψ` to `U(ψ ∘ φ)`, followed by `θ_ψ` restricted to `U(ψ ∘ φ)`, is
+`θ_{ψ ∘ φ}`.  It lives in that module because its scheme-level input,
+`Stacks.AlgebraicGeometry.Tag07ZGTwist.relativeTwistMap_comp` (the third assertion of
+Stacks 07ZH), needs an import this file does not have.
 
 ## References
 
@@ -298,7 +304,7 @@ of the relative Proj lying over a point `f` of the base along `r : T' ⟶ T`. -/
 def sectionOfPoint (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) {T' : BigFppfOver B S hS}
     (r : T' ⟶ T) (u : yoneda.obj T' ⟶ Q) (hu : u ≫ πQ = yoneda.map r ≫ f) :
     (BigFppfOver.toScheme B S hS).obj T' ⟶ (relativeProj (d.algebra T f)).scheme :=
-  (d.pointEquivProjOver T f r ⟨u, hu⟩).1
+  (d.pointEquivProjOver T f r ⟨u, hu⟩).val
 
 /-- The section attached to a point is a section of the structure morphism of the relative
 Proj. -/
@@ -308,7 +314,7 @@ theorem sectionOfPoint_comp_toBase (T : BigFppfOver B S hS) (f : yoneda.obj T �
     (hu : u ≫ πQ = yoneda.map r ≫ f) :
     d.sectionOfPoint T f r u hu ≫ (relativeProj (d.algebra T f)).toBase =
       (BigFppfOver.toScheme B S hS).map r :=
-  (d.pointEquivProjOver T f r ⟨u, hu⟩).2
+  (d.pointEquivProjOver T f r ⟨u, hu⟩).property
 
 /-- Restricting a point along `r' : T'' ⟶ T'` precomposes its section with `r'`. -/
 theorem sectionOfPoint_restrict (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
@@ -407,14 +413,14 @@ def pointSection (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) {T' : BigFppf
 def pointHomOn (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) {T' : BigFppfOver B S hS}
     (r : T' ⟶ T) (u : yoneda.obj T' ⟶ Q) (hu : u ≫ πQ = yoneda.map r ≫ f)
     (h : IsDefinedOn dP dQ ψ T f r u hu) : yoneda.obj T' ⟶ P :=
-  ((dP.pointEquivProjOver T f r).symm (pointSection dP dQ ψ T f r u hu h)).1
+  ((dP.pointEquivProjOver T f r).symm (pointSection dP dQ ψ T f r u hu h)).val
 
 /-- The induced point of `P` lies over the same point of the base. -/
 theorem pointHomOn_comp (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' : BigFppfOver B S hS} (r : T' ⟶ T) (u : yoneda.obj T' ⟶ Q)
     (hu : u ≫ πQ = yoneda.map r ≫ f) (h : IsDefinedOn dP dQ ψ T f r u hu) :
     pointHomOn dP dQ ψ T f r u hu h ≫ πP = yoneda.map r ≫ f :=
-  ((dP.pointEquivProjOver T f r).symm (pointSection dP dQ ψ T f r u hu h)).2
+  ((dP.pointEquivProjOver T f r).symm (pointSection dP dQ ψ T f r u hu h)).property
 
 /-- **The induced point of `P`, read through its section of the scheme-level relative Proj.**
 This is the étale-local description of the morphism `r_ψ` of Tag 085F: at a scheme point of the
@@ -609,14 +615,15 @@ it is the point of `P = Proj_X(𝒜)` whose section of the scheme-level relative
 obtained from the section of `ℬ|_T` by the morphism `r_{ψ|_T}` of Tag 07ZG. -/
 @[stacks 085F "the morphism r_ψ : U(ψ) ⟶ P"]
 def relativeMapSpaceHom : hψ.relativeMapSubfunctor.toFunctor ⟶ P where
-  app Y := ↾fun x => yonedaEquiv (pointHomAt dP dQ hψ.hom Y.unop (yonedaEquiv.symm x.1) x.2)
+  app Y := ↾fun x =>
+    yonedaEquiv (pointHomAt dP dQ hψ.hom Y.unop (yonedaEquiv.symm x.val) x.property)
   naturality Y Z i := by
     ext x
     refine Eq.trans ?_ (yonedaEquiv_naturality'
-      (pointHomAt dP dQ hψ.hom Y.unop (yonedaEquiv.symm x.1) x.2) i).symm
+      (pointHomAt dP dQ hψ.hom Y.unop (yonedaEquiv.symm x.val) x.property) i).symm
     exact congrArg yonedaEquiv (hψ.pointHomAt_restrict' Y.unop Z.unop i.unop
-      (yonedaEquiv.symm x.1) (yonedaEquiv.symm (Q.map i x.1)) (yonedaEquiv_symm_map i x.1)
-      x.2 _)
+      (yonedaEquiv.symm x.val) (yonedaEquiv.symm (Q.map i x.val)) (yonedaEquiv_symm_map i x.val)
+      x.property _)
 
 /-- **Tag 085F: the morphism `r_ψ` is a morphism over `X`.** -/
 @[stacks 085F "the morphism r_ψ is a morphism over X"]

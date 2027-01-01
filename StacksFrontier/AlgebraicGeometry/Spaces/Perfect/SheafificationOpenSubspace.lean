@@ -93,16 +93,16 @@ theorem smallEtalePostcomp_isLeftAdjoint {X Y : AlgebraicSpaces B S hS} (f : X �
   apply isLeftAdjoint_iff_hasTerminal_costructuredArrow.mpr
   intro V
   -- The fibre product `V ×_Y X`, a chart of `X` by stability of étaleness under base change.
-  let W : SmallEtale B S hS X.1 :=
-    ⟨CostructuredArrow.mk (hr.fst V.1.hom),
-      MorphismProperty.of_isPullback (hr.isPullback V.1.hom).flip V.2⟩
+  let W : SmallEtale B S hS X.obj :=
+    ⟨CostructuredArrow.mk (hr.fst V.obj.hom),
+      MorphismProperty.of_isPullback (hr.isPullback V.obj.hom).flip V.property⟩
   let p : I.obj W ⟶ V :=
-    ObjectProperty.homMk (CostructuredArrow.homMk (hr.snd V.1.hom) (hr.w V.1.hom).symm)
+    ObjectProperty.homMk (CostructuredArrow.homMk (hr.snd V.obj.hom) (hr.w V.obj.hom).symm)
   apply IsTerminal.hasTerminal (X := CostructuredArrow.mk p)
   refine IsTerminal.ofUniqueHom (fun Z => ?_) (fun Z m => ?_)
   · let l : Z.left ⟶ W := ObjectProperty.homMk
       (CostructuredArrow.homMk
-        (hr.lift Z.left.1.hom Z.hom.hom.left Z.hom.hom.w.symm) (hr.lift_fst _ _ _))
+        (hr.lift Z.left.obj.hom Z.hom.hom.left Z.hom.hom.w.symm) (hr.lift_fst _ _ _))
     exact CostructuredArrow.homMk l
       (ObjectProperty.hom_ext _ (CostructuredArrow.ext _ _ (hr.lift_snd _ _ _)))
   · exact CostructuredArrow.ext _ _ (ObjectProperty.hom_ext _ (CostructuredArrow.ext _ _
@@ -160,7 +160,7 @@ theorem sheafification_smallEtale_openSubspace
         (J.over V).WEqualsLocallyBijective AddCommGrpCat.{v} := by
     obtain ⟨eU, heU, _⟩ := smallEtaleEquivalenceOverChart B S hS U.toFunctor hU.1 V
     obtain ⟨eX, heX, _⟩ := smallEtaleEquivalenceOverChart B S hS X hX (I.obj V)
-    let L := SmallEtale.topology B S hS (yoneda.obj V.1.left)
+    let L := SmallEtale.topology B S hS (yoneda.obj V.obj.left)
     let : eX.functor.IsDenseSubsite L (K.over (I.obj V)) := by
       change eX.functor.IsDenseSubsite
         (SmallEtale.topology B S hS

@@ -120,13 +120,13 @@ private noncomputable def extendTestPoint (q : FieldValuedPoint B S hS Z)
     (x : TestPoint (q.siteObject B S hS Z) (yonedaEquiv.symm q.value) U) :
     TestPoint ((algClosurePoint q).siteObject B S hS Z)
       (yonedaEquiv.symm (algClosurePoint q).value) U :=
-  ⟨yoneda.map (algClosureArrow q) ≫ x.1, by
-    rw [Category.assoc, x.2]
+  ⟨yoneda.map (algClosureArrow q) ≫ x.val, by
+    rw [Category.assoc, x.property]
     exact yonedaEquiv_symm_naturality_left (algClosureArrow q) Z q.value⟩
 
 private theorem extendTestPoint_val (q : FieldValuedPoint B S hS Z)
     (x : TestPoint (q.siteObject B S hS Z) (yonedaEquiv.symm q.value) U) :
-    (extendTestPoint q x).1 = yoneda.map (algClosureArrow q) ≫ x.1 := rfl
+    (extendTestPoint q x).val = yoneda.map (algClosureArrow q) ≫ x.val := rfl
 
 /-- An arrow of a pre-relation between two points over a field-valued point restricts to an
 arrow between their restrictions to the algebraic closure of that field. -/
@@ -136,8 +136,8 @@ private theorem rel_algClosure (j : PreRelation R U) (q : FieldValuedPoint B S h
     j.Rel (yonedaEquiv.symm (algClosurePoint q).value)
       (extendTestPoint q x) (extendTestPoint q y) := by
   obtain ⟨r, hrt, hrs⟩ := h
-  refine ⟨⟨yoneda.map (algClosureArrow q) ≫ r.1, ?_⟩, ?_, ?_⟩
-  · rw [Category.assoc, r.2]
+  refine ⟨⟨yoneda.map (algClosureArrow q) ≫ r.val, ?_⟩, ?_, ?_⟩
+  · rw [Category.assoc, r.property]
     exact yonedaEquiv_symm_naturality_left (algClosureArrow q) Z q.value
   · rw [extendTestPoint_val, Category.assoc, hrt]
   · rw [extendTestPoint_val, Category.assoc, hrs]
@@ -175,7 +175,7 @@ field of that geometric point. -/
 theorem eq_comp_of_weaklyEquivalent (j : PreRelation R U) (φ : U.left ⟶ X)
     (hφ : IsSetTheoreticallyInvariant j φ) (p : GeometricPoint B S hS Z)
     {x y : TestPoint (p.val.siteObject B S hS Z) (yonedaEquiv.symm p.val.value) U}
-    (h : j.WeaklyEquivalent p.val x y) : x.1 ≫ φ = y.1 ≫ φ := by
+    (h : j.WeaklyEquivalent p.val x y) : x.val ≫ φ = y.val ≫ φ := by
   change Relation.EqvGen (j.Rel (yonedaEquiv.symm p.val.value)) x y at h
   induction h with
   | rel a b hab => exact hφ p a b hab
@@ -192,19 +192,19 @@ theorem isSetTheoreticallyInvariant_iff_eq_of_mem_orbit (hX : IsAlgebraicSpace B
     IsSetTheoreticallyInvariant j φ ↔
       ∀ (p : GeometricPoint B S hS Z)
         (x y : TestPoint (p.val.siteObject B S hS Z) (yonedaEquiv.symm p.val.value) U),
-        y ∈ j.orbit p x → x.1 ≫ φ = y.1 ≫ φ := by
+        y ∈ j.orbit p x → x.val ≫ φ = y.val ≫ φ := by
   constructor
   · intro hφ p x y hy
     obtain ⟨q, f, -, x', y', hx, hy', hweak⟩ := hy
-    have heq : (extendTestPoint q x').1 ≫ φ = (extendTestPoint q y').1 ≫ φ :=
+    have heq : (extendTestPoint q x').val ≫ φ = (extendTestPoint q y').val ≫ φ :=
       eq_comp_of_weaklyEquivalent j φ hφ (algClosureGeometricPoint q)
         (weaklyEquivalent_algClosure j q hweak)
-    have hxα : yoneda.map (algClosureArrow q ≫ f) ≫ x.1 = (extendTestPoint q x').1 := by
+    have hxα : yoneda.map (algClosureArrow q ≫ f) ≫ x.val = (extendTestPoint q x').val := by
       rw [extendTestPoint_val, hx, Functor.map_comp, Category.assoc]
-    have hyα : yoneda.map (algClosureArrow q ≫ f) ≫ y.1 = (extendTestPoint q y').1 := by
+    have hyα : yoneda.map (algClosureArrow q ≫ f) ≫ y.val = (extendTestPoint q y').val := by
       rw [extendTestPoint_val, hy', Functor.map_comp, Category.assoc]
-    have hres : yoneda.map (algClosureArrow q ≫ f) ≫ x.1 ≫ φ =
-        yoneda.map (algClosureArrow q ≫ f) ≫ y.1 ≫ φ := by
+    have hres : yoneda.map (algClosureArrow q ≫ f) ≫ x.val ≫ φ =
+        yoneda.map (algClosureArrow q ≫ f) ≫ y.val ≫ φ := by
       rw [← Category.assoc, ← Category.assoc, hxα, hyα]
       exact heq
     apply yonedaEquiv.injective

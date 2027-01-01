@@ -58,8 +58,7 @@ private theorem restrictionBaseChange_lTensor_app
     ∀ z, θN (φX.lTensor (R.obj Y) z) = φ.app Y (θM z) := by
   let : Algebra (R.obj X) (R.obj Y) := (R.map f).hom.toAlgebra
   intro z
-  induction z using TensorProduct.induction_on with
-  | zero => erw [map_zero, map_zero]
+  induction z using TensorProduct.inductionOn with
   | add z z' hz hz' => erw [map_add, map_add, map_add, map_add, hz, hz']
   | tmul b k =>
     rw [LinearMap.lTensor_tmul]
@@ -102,8 +101,7 @@ theorem isIso_restrictionBaseChange_of_split
       ∃ (zK : TensorProduct (R.obj X) (R.obj Y) (K.obj X)) (b : R.obj Y),
         z = ιX.lTensor (R.obj Y) zK + b ⊗ₜ ε := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => exact ⟨0, 0, by simp⟩
+    induction z using TensorProduct.inductionOn with
     | add z z' hz hz' =>
       obtain ⟨zK, b, rfl⟩ := hz
       obtain ⟨zK', b', rfl⟩ := hz'
@@ -119,7 +117,7 @@ theorem isIso_restrictionBaseChange_of_split
     intro zK b
     rw [map_add, nι, hθε, map_add, hπι, map_smul, hεY', smul_eq_mul, mul_one, zero_add]
   rw [ConcreteCategory.isIso_iff_bijective]
-  show Function.Bijective θ
+  change Function.Bijective θ
   constructor
   · rw [injective_iff_map_eq_zero]
     intro z hz0
@@ -166,7 +164,7 @@ theorem isIso_restrictionBaseChange_of_shortExact
   have hlsurj : Function.Surjective (φX.lTensor (R.obj Y)) :=
     LinearMap.lTensor_surjective (R.obj Y) (hφ X)
   rw [ConcreteCategory.isIso_iff_bijective]
-  show Function.Bijective θ
+  change Function.Bijective θ
   constructor
   · rw [injective_iff_map_eq_zero]
     intro z hz0
@@ -194,21 +192,21 @@ sections over `Z` of the pullback of `g` along the map `𝒪 ⟶ G` given by the
 def liftSubmodule (Z : Dᵒᵖ) : Submodule (R.obj Z) (E.obj Z × R.obj Z) where
   carrier := {p | g.app Z p.1 = p.2 • σ Z}
   add_mem' {p q} hp hq := by
-    simp only [Set.mem_setOf_eq] at hp hq ⊢
+    simp only [Set.mem_ofPred_eq] at hp hq ⊢
     rw [Prod.fst_add, Prod.snd_add, map_add, hp, hq, add_smul]
   zero_mem' := by
-    simp only [Set.mem_setOf_eq, Prod.fst_zero, Prod.snd_zero, map_zero, zero_smul]
+    simp only [Set.mem_ofPred_eq, Prod.fst_zero, Prod.snd_zero, map_zero, zero_smul]
   smul_mem' c p hp := by
-    simp only [Set.mem_setOf_eq] at hp ⊢
+    simp only [Set.mem_ofPred_eq] at hp ⊢
     rw [Prod.smul_fst, Prod.smul_snd, map_smul, hp, smul_smul, smul_eq_mul]
 
 include hσ in
 /-- The restriction along `f : Z ⟶ Z'` of an element of `liftSubmodule g σ Z` lies in
 `liftSubmodule g σ Z'`. -/
 theorem liftSubmodule_map {Z Z' : Dᵒᵖ} (f : Z ⟶ Z') (p : liftSubmodule g σ Z) :
-    (E.map f p.1.1, R.map f p.1.2) ∈ liftSubmodule g σ Z' := by
-  show g.app Z' (E.map f p.1.1) = (R.map f p.1.2) • σ Z'
-  rw [PresheafOfModules.naturality_apply, show g.app Z p.1.1 = p.1.2 • σ Z from p.2,
+    (E.map f p.val.1, R.map f p.val.2) ∈ liftSubmodule g σ Z' := by
+  change g.app Z' (E.map f p.val.1) = (R.map f p.val.2) • σ Z'
+  rw [PresheafOfModules.naturality_apply, show g.app Z p.val.1 = p.val.2 • σ Z from p.property,
     PresheafOfModules.map_smul, hσ]
   rfl
 
@@ -216,7 +214,7 @@ theorem liftSubmodule_map {Z Z' : Dᵒᵖ} (f : Z ⟶ Z') (p : liftSubmodule g �
 noncomputable def liftAb : Dᵒᵖ ⥤ AddCommGrpCat.{max m r} where
   obj Z := AddCommGrpCat.of (liftSubmodule g σ Z)
   map {Z Z'} f := AddCommGrpCat.ofHom
-    { toFun := fun p => ⟨(E.map f p.1.1, R.map f p.1.2), liftSubmodule_map g σ hσ f p⟩
+    { toFun := fun p => ⟨(E.map f p.val.1, R.map f p.val.2), liftSubmodule_map g σ hσ f p⟩
       map_zero' := Subtype.ext (Prod.ext (map_zero _) (map_zero _))
       map_add' := fun p q => Subtype.ext (Prod.ext (map_add _ _ _) (map_add _ _ _)) }
   map_id Z := AddCommGrpCat.ext fun p => Subtype.ext (Prod.ext (by simp; rfl) (by simp))
@@ -230,11 +228,11 @@ noncomputable instance (Z : Dᵒᵖ) :
 /-- **The pullback of `g` along `σ`**, as a presheaf of modules. -/
 noncomputable def liftPresheaf : PresheafOfModules.{max m r} (R ⋙ forget₂ CommRingCat RingCat) :=
   PresheafOfModules.ofPresheaf (liftAb g σ hσ) (fun _ _ f c p =>
-    Subtype.ext (Prod.ext (PresheafOfModules.map_smul E f c p.1.1) (map_mul _ _ _)))
+    Subtype.ext (Prod.ext (PresheafOfModules.map_smul E f c p.val.1) (map_mul _ _ _)))
 
 /-- The projection of the pullback to `𝒪`. -/
 def liftProj (Z : Dᵒᵖ) : (liftPresheaf g σ hσ).obj Z →ₗ[R.obj Z] R.obj Z where
-  toFun p := (p : liftSubmodule g σ Z).1.2
+  toFun p := (p : liftSubmodule g σ Z).val.2
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 

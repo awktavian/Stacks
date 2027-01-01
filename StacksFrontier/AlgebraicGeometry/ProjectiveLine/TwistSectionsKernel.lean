@@ -37,9 +37,6 @@ open Stacks.ProjectiveCohomology
 open Stacks.SheafOfModules
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjectiveLine
 
@@ -94,7 +91,7 @@ theorem exists_dvd_of_generatorSections {dF : ℕ} {f : MvPolynomial (Fin 2) k}
     associatedModuleSheafStandardOpenEquiv (grading k)
       (twistGrading (S := MvPolynomial (Fin 2) k) (grading k) t) hf hdF
   obtain ⟨n, h, hh, hgen⟩ := (mem_awayGrading (grading k)).mp
-    ((mem_degreeZeroLocalization_twistGrading_iff (grading k) hf t _).mp (E s.val).2)
+    ((mem_degreeZeroLocalization_twistGrading_iff (grading k) hf t _).mp (E s.val).property)
   refine ⟨n, h, hh, fun j x hx => ?_⟩
   have hz : (LocalizedModule.mk x ⟨f ^ j, ⟨j, rfl⟩⟩ :
         LocalizedModule.Away f (MvPolynomial (Fin 2) k)) ∈

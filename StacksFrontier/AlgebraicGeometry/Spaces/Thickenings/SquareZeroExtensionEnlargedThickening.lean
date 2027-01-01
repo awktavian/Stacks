@@ -79,9 +79,9 @@ theorem openSubTransportIso_hom_comp (A : BigFppfOver B S hS)
 
 /-- The transport of the chart of a Zariski open of an étale chart is the chart of the same open
 of the transported chart. -/
-def chartTransportOpenChartIso (V : Space.SmallEtale B S hS X.1) (O : (chartScheme V).Opens) :
-    (chartTransport B B' h S hS X).obj (openChart B S hS X.1 V O) ≅
-      openChart B' S (largerContains h hS) ((changeBigSite B B' h S hS).obj X).1
+def chartTransportOpenChartIso (V : Space.SmallEtale B S hS X.obj) (O : (chartScheme V).Opens) :
+    (chartTransport B B' h S hS X).obj (openChart B S hS X.obj V O) ≅
+      openChart B' S (largerContains h hS) ((changeBigSite B B' h S hS).obj X).obj
         ((chartTransport B B' h S hS X).obj V) O :=
   ObjectProperty.isoMk _ (CostructuredArrow.isoMk (openSubTransportIso h _ O) (by
     change yoneda.map _ ≫ yoneda.map _ ≫ chartHom B B' h S hS X V.obj.hom =
@@ -92,9 +92,9 @@ def chartTransportOpenChartIso (V : Space.SmallEtale B S hS X.1) (O : (chartSche
       (openSubTransportIso_hom_comp h _ O)))
 
 /-- The comparison of open charts, natural in the open. -/
-def chartTransportOpenChartFunctorIso (V : Space.SmallEtale B S hS X.1) :
-    openChartFunctor B S hS X.1 V ⋙ chartTransport B B' h S hS X ≅
-      openChartFunctor B' S (largerContains h hS) ((changeBigSite B B' h S hS).obj X).1
+def chartTransportOpenChartFunctorIso (V : Space.SmallEtale B S hS X.obj) :
+    openChartFunctor B S hS X.obj V ⋙ chartTransport B B' h S hS X ≅
+      openChartFunctor B' S (largerContains h hS) ((changeBigSite B B' h S hS).obj X).obj
         ((chartTransport B B' h S hS X).obj V) :=
   NatIso.ofComponents (chartTransportOpenChartIso h V) fun _ => by
     ext
@@ -103,18 +103,18 @@ def chartTransportOpenChartFunctorIso (V : Space.SmallEtale B S hS X.1) :
 /-- **The restricted extension sheaves of a chart and of its transport agree**: the Zariski
 restriction of the transported extension to the transported chart is that of the given extension
 to the chart, on the same scheme. -/
-def chartZariskiSheafTransportIso (V : Space.SmallEtale B S hS X.1) :
+def chartZariskiSheafTransportIso (V : Space.SmallEtale B S hS X.obj) :
     chartZariskiSheaf B' S hS' (transportExtension h hS' E) ((chartTransport B B' h S hS X).obj V) ≅
       chartZariskiSheaf B S hS E V :=
   (fullyFaithfulSheafToPresheaf _ _).preimageIso
     (isoWhiskerRight (NatIso.op (chartTransportOpenChartFunctorIso h V))
         (transportExtension h hS' E).A.obj ≪≫
-      isoWhiskerLeft (openChartFunctor B S hS X.1 V).op
+      isoWhiskerLeft (openChartFunctor B S hS X.obj V).op
         ((sheafToPresheaf _ _).mapIso (transportAIso h hS' E)))
 
 /-- **The thickened chart of a transported chart is the thickened chart**, for the transported
 extension: the two schemes have the same points and isomorphic structure sheaves. -/
-def chartThickeningTransportIso (V : Space.SmallEtale B S hS X.1) :
+def chartThickeningTransportIso (V : Space.SmallEtale B S hS X.obj) :
     chartThickening B' S hS' (transportExtension h hS' E) ((chartTransport B B' h S hS X).obj V) ≅
       chartThickening B S hS E V :=
   Scheme.fullyFaithfulForgetToLocallyRingedSpace.preimageIso
@@ -123,7 +123,7 @@ def chartThickeningTransportIso (V : Space.SmallEtale B S hS X.1) :
         ((sheafToPresheaf _ _).mapIso (chartZariskiSheafTransportIso h hS' E V)))))
 
 /-- **A site containing a thickened chart contains the thickened transported chart.** -/
-theorem contains_chartThickening_transport (V : Space.SmallEtale B S hS X.1)
+theorem contains_chartThickening_transport (V : Space.SmallEtale B S hS X.obj)
     (hc : B'.Contains (chartThickening B S hS E V)) :
     B'.Contains (chartThickening B' S hS' (transportExtension h hS' E)
       ((chartTransport B B' h S hS X).obj V)) :=

@@ -56,19 +56,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A chart diagram over `f` restricted along a morphism `i : U' ⟶ e.U` of étale charts of the
 source: the same target chart, with vertical morphism `i` followed by that of `e`. -/
-def ChartDiagram.restrictSource {f : X ⟶ Y} (e : ChartDiagram B S hS X.1 Y.1 f.hom)
-    {U' : SmallEtale B S hS X.1} (i : U' ⟶ e.U) : ChartDiagram B S hS X.1 Y.1 f.hom where
+def ChartDiagram.restrictSource {f : X ⟶ Y} (e : ChartDiagram B S hS X.obj Y.obj f.hom)
+    {U' : SmallEtale B S hS X.obj} (i : U' ⟶ e.U) : ChartDiagram B S hS X.obj Y.obj f.hom where
   U := U'
   V := e.V
-  g := (SmallEtale.toOver B S hS X.1).map i ≫ e.g
+  g := (SmallEtale.toOver B S hS X.obj).map i ≫ e.g
   comm := by
-    have hw : yoneda.map ((SmallEtale.toOver B S hS X.1).map i) ≫ e.U.1.hom = U'.1.hom :=
+    have hw : yoneda.map ((SmallEtale.toOver B S hS X.obj).map i) ≫ e.U.obj.hom = U'.obj.hom :=
       CostructuredArrow.w i.hom
     rw [Functor.map_comp, Category.assoc, ← e.comm, ← Category.assoc, hw]
 
 /-- **Chart sections are compatible with restriction of the source chart.** -/
-theorem modulePullbackChartSection_restrictSource (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (e : ChartDiagram B S hS X.1 Y.1 f.hom) {U' : SmallEtale B S hS X.1} (i : U' ⟶ e.U)
+theorem modulePullbackChartSection_restrictSource (f : X ⟶
+    Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (e : ChartDiagram B S hS X.obj Y.obj f.hom) {U' : SmallEtale B S hS X.obj} (i : U' ⟶ e.U)
     (s : M.val.obj (op e.V)) :
     ((modulePullback B S hS f).obj M).val.map i.op (modulePullbackChartSection B S hS f M e s) =
       modulePullbackChartSection B S hS f M (e.restrictSource B S hS i) s := by
@@ -83,11 +84,11 @@ theorem modulePullbackChartSection_restrictSource (f : X ⟶ Y) (M : Modules.{u,
 
 /-- Chart sections over two chart diagrams with the same charts and equal vertical morphisms
 agree. -/
-theorem modulePullbackChartSection_congr (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
-    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    {g₁ g₂ : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V}
-    (h₁ : U.1.hom ≫ f.hom = yoneda.map g₁ ≫ V.1.hom)
-    (h₂ : U.1.hom ≫ f.hom = yoneda.map g₂ ≫ V.1.hom) (hg : g₁ = g₂) (s : M.val.obj (op V)) :
+theorem modulePullbackChartSection_congr (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    {g₁ g₂ : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V}
+    (h₁ : U.obj.hom ≫ f.hom = yoneda.map g₁ ≫ V.obj.hom)
+    (h₂ : U.obj.hom ≫ f.hom = yoneda.map g₂ ≫ V.obj.hom) (hg : g₁ = g₂) (s : M.val.obj (op V)) :
     modulePullbackChartSection B S hS f M ⟨U, V, g₁, h₁⟩ s =
       modulePullbackChartSection B S hS f M ⟨U, V, g₂, h₂⟩ s := by
   subst hg
@@ -105,22 +106,22 @@ variable (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- A chart diagram over `f ≫ g` *factors* when it is the composite of a chart diagram over `f`
 and a chart diagram over `g`. -/
-def ChartDiagram.Factors (e : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom) : Prop :=
-  ∃ (V : SmallEtale B S hS Y.1)
-    (a : (SmallEtale.toOver B S hS X.1).obj e.U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj e.V)
-    (_ : e.U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (_ : V.1.hom ≫ g.hom = yoneda.map b ≫ e.V.1.hom), e.g = a ≫ b
+def ChartDiagram.Factors (e : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom) : Prop :=
+  ∃ (V : SmallEtale B S hS Y.obj)
+    (a : (SmallEtale.toOver B S hS X.obj).obj e.U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj e.V)
+    (_ : e.U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (_ : V.obj.hom ≫ g.hom = yoneda.map b ≫ e.V.obj.hom), e.g = a ≫ b
 
 /-- **Every chart diagram over `f ≫ g` factors on a covering of its source.**  The sieve of
 morphisms into the source chart along which the restricted diagram factors is a covering sieve
 of the small étale site of `X`. -/
-theorem restrictSource_mem_topology (e : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom) :
-    Sieve.generate (fun (U' : SmallEtale B S hS X.1) (i : U' ⟶ e.U) ↦
+theorem restrictSource_mem_topology (e : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom) :
+    Sieve.generate (fun (U' : SmallEtale B S hS X.obj) (i : U' ⟶ e.U) ↦
         ChartDiagram.Factors B S hS f g (e.restrictSource B S hS i)) ∈
-      SmallEtale.topology B S hS X.1 e.U := by
-  obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := Y.2.exists_atlas
-  refine smallEtale_sieve_of_pointwise_covering B S hS X.1 e.U _ fun z ↦ ?_
+      SmallEtale.topology B S hS X.obj e.U := by
+  obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := Y.property.exists_atlas
+  refine smallEtale_sieve_of_pointwise_covering B S hS X.obj e.U _ fun z ↦ ?_
   obtain ⟨U₁, π, q, hq, z₁, hz₁⟩ :=
     exists_chart_over B S hS f e.U ⟨CostructuredArrow.mk g₀, hg₀E⟩ hg₀S z
   have hW := e.V.property
@@ -128,20 +129,20 @@ theorem restrictSource_mem_topology (e : ChartDiagram B S hS X.1 Z.1 (f ≫ g).h
   have hsnd : Etale ((BigFppfOver.toScheme B S hS).map (hW.rep.snd (g₀ ≫ g.hom))) :=
     hW.property (g₀ ≫ g.hom) (hW.rep.fst (g₀ ≫ g.hom)) (hW.rep.snd (g₀ ≫ g.hom))
       (hW.rep.isPullback (g₀ ≫ g.hom))
-  let VP : SmallEtale B S hS Y.1 :=
+  let VP : SmallEtale B S hS Y.obj :=
     ⟨CostructuredArrow.mk (yoneda.map (hW.rep.snd (g₀ ≫ g.hom)) ≫ g₀),
       etale_comp_of_scheme B S hS _ _ hsnd hg₀E⟩
-  have hsq : yoneda.map ((SmallEtale.toOver B S hS X.1).map π ≫ e.g) ≫ e.V.1.hom =
+  have hsq : yoneda.map ((SmallEtale.toOver B S hS X.obj).map π ≫ e.g) ≫ e.V.obj.hom =
       yoneda.map q ≫ (g₀ ≫ g.hom) := by
     refine (e.restrictSource B S hS π).comm.symm.trans ?_
-    change U₁.1.hom ≫ f.hom ≫ g.hom = _
+    change U₁.obj.hom ≫ f.hom ≫ g.hom = _
     rw [← Category.assoc, ← hq, Category.assoc]
     rfl
-  let ℓ : (SmallEtale.toOver B S hS X.1).obj U₁ ⟶ P :=
-    hW.rep.lift' ((SmallEtale.toOver B S hS X.1).map π ≫ e.g) q hsq
+  let ℓ : (SmallEtale.toOver B S hS X.obj).obj U₁ ⟶ P :=
+    hW.rep.lift' ((SmallEtale.toOver B S hS X.obj).map π ≫ e.g) q hsq
   have hmem : ChartDiagram.Factors B S hS f g (e.restrictSource B S hS π) := by
     refine ⟨VP, ℓ, hW.rep.fst' (g₀ ≫ g.hom), ?_, ?_, ?_⟩
-    · change U₁.1.hom ≫ f.hom = yoneda.map ℓ ≫ yoneda.map (hW.rep.snd (g₀ ≫ g.hom)) ≫ g₀
+    · change U₁.obj.hom ≫ f.hom = yoneda.map ℓ ≫ yoneda.map (hW.rep.snd (g₀ ≫ g.hom)) ≫ g₀
       rw [← Category.assoc, ← Functor.map_comp, hW.rep.lift'_snd]
       exact hq.symm
     · change (yoneda.map (hW.rep.snd (g₀ ≫ g.hom)) ≫ g₀) ≫ g.hom = _
@@ -153,14 +154,14 @@ theorem restrictSource_mem_topology (e : ChartDiagram B S hS X.1 Z.1 (f ≫ g).h
 /-- **Morphisms out of an iterated inverse image are determined on iterated chart sections.**
 Two morphisms `f^*g^*M ⟶ N` which agree on every section `f^*(g^*s)` attached to a chart
 diagram over `f` followed by a chart diagram over `g` are equal. -/
-theorem modulePullback_comp_hom_ext (M : Modules.{u, u} B S hS Z.1 Z.2)
-    (N : Modules.{u, u} B S hS X.1 X.2)
+theorem modulePullback_comp_hom_ext (M : Modules.{u, u} B S hS Z.obj Z.property)
+    (N : Modules.{u, u} B S hS X.obj X.property)
     (P Q : (modulePullback B S hS f).obj ((modulePullback B S hS g).obj M) ⟶ N)
-    (h : ∀ {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
-      (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-      (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-      (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-      (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom) (s : M.val.obj (op W)),
+    (h : ∀ {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
+      (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+      (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+      (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+      (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom) (s : M.val.obj (op W)),
       P.val.app (op U) (modulePullbackChartSection B S hS f ((modulePullback B S hS g).obj M)
           ⟨U, V, a, ha⟩ (modulePullbackChartSection B S hS g M ⟨V, W, b, hb⟩ s)) =
         Q.val.app (op U) (modulePullbackChartSection B S hS f ((modulePullback B S hS g).obj M)

@@ -94,7 +94,7 @@ variable {R R₀ : Type*} [CommRing R] [CommRing R₀] {π : R →+* R₀} (hπ 
 
 /-- The action of `R₀` on the kernel of `π : R → R₀` through a chosen lift. -/
 abbrev kerSMul : SMul R₀ (RingHom.ker π) :=
-  ⟨fun r m => ⟨Function.surjInv hπ r * m, Ideal.mul_mem_left _ _ m.2⟩⟩
+  ⟨fun r m => ⟨Function.surjInv hπ r * m, Ideal.mul_mem_left _ _ m.property⟩⟩
 
 variable (hsq : ∀ x ∈ RingHom.ker π, ∀ y ∈ RingHom.ker π, x * y = 0)
 include hsq
@@ -103,7 +103,7 @@ include hsq
 theorem mul_eq_mul_of_eq {x x' : R} (h : π x = π x') (m : RingHom.ker π) :
     x * (m : R) = x' * m := by
   have hk : x - x' ∈ RingHom.ker π := by rw [RingHom.mem_ker, map_sub, h, sub_self]
-  have := hsq _ hk _ m.2
+  have := hsq _ hk _ m.property
   rwa [sub_mul, sub_eq_zero] at this
 
 /-- The action of `R₀` on the kernel is multiplication by any lift. -/
@@ -236,16 +236,16 @@ instance : Module C X.KD := kerModuleOver X.surj_πD X.sq_zero C
 instance : Module C X.KE := kerModuleOver X.surj_πE X.sq_zero_E C
 
 /-- The element of `D` underlying an element of the kernel. -/
-def KD.val (m : X.KD) : D := m.1
+def KD.val (m : X.KD) : D := Subtype.val m
 
 /-- The element of `E` underlying an element of the kernel. -/
-def KE.val (n : X.KE) : E := n.1
+def KE.val (n : X.KE) : E := Subtype.val n
 
 /-- The element underlying an element of `KD` lies in the kernel of `D → D₀`. -/
-theorem KD.mem (m : X.KD) : KD.val X m ∈ RingHom.ker X.πD := m.2
+theorem KD.mem (m : X.KD) : KD.val X m ∈ RingHom.ker X.πD := m.property
 
 /-- The element underlying an element of `KE` lies in the kernel of `E → E₀`. -/
-theorem KE.mem (n : X.KE) : KE.val X n ∈ RingHom.ker X.πE := n.2
+theorem KE.mem (n : X.KE) : KE.val X n ∈ RingHom.ker X.πE := n.property
 
 /-- An element of the kernel of `D → D₀`. -/
 def KD.mk (k : D) (hk : k ∈ RingHom.ker X.πD) : X.KD := ⟨k, hk⟩
@@ -471,7 +471,7 @@ theorem injective_ι₁ : Function.Injective X.ι₁ := by
     | mem x hx =>
       obtain ⟨k, hk, rfl⟩ := hx
       have h1 : X.d₀ k = k • (1 : E₂) := by rw [Algebra.smul_def, mul_one]; rfl
-      have hkn : (k • n : X.KE) = 0 := Subtype.ext (X.sq_zero_E k hk n n.2)
+      have hkn : (k • n : X.KE) = 0 := Subtype.ext (X.sq_zero_E k hk n n.property)
       rw [h1, TensorProduct.smul_tmul, hkn, TensorProduct.tmul_zero]
     | zero => rw [TensorProduct.zero_tmul]
     | add a b _ _ ha hb => rw [TensorProduct.add_tmul, ha, hb, add_zero]

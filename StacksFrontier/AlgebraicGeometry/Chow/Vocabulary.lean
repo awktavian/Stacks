@@ -3,7 +3,7 @@ module
 public import Mathlib.AlgebraicGeometry.AlgebraicCycle.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.Data.Int.ConditionallyCompleteOrder
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
 public import Mathlib.Order.WithBotTop
 public import Mathlib.RingTheory.AlgebraicIndependent.Basic
 public import StacksFrontier.AlgebraicGeometry.Chow.RationalEquivalence
@@ -136,7 +136,8 @@ of every closed subscheme of such a scheme. -/
 def schemeDeltaDimension (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] : EInt :=
   ⨆ Z : irreducibleComponents X,
-    (deltaDimension C f ⟨Z, Z.2.1, isClosed_of_mem_irreducibleComponents (Z : Set X) Z.2⟩ : EInt)
+    (deltaDimension C f
+        ⟨Z, Z.property.1, isClosed_of_mem_irreducibleComponents (Z : Set X) Z.property⟩ : EInt)
 
 /-- The delta-dimension of a scheme is the supremum of the values on its irreducible
 components. -/
@@ -145,7 +146,7 @@ theorem schemeDeltaDimension_eq_iSup (C : ChowSituation.{u}) {X : Scheme.{u}} (f
     schemeDeltaDimension C f =
       ⨆ Z : irreducibleComponents X,
         (deltaDimension C f
-          ⟨Z, Z.2.1, isClosed_of_mem_irreducibleComponents (Z : Set X) Z.2⟩ : EInt) :=
+          ⟨Z, Z.property.1, isClosed_of_mem_irreducibleComponents (Z : Set X) Z.property⟩ : EInt) :=
   rfl
 
 /-! ### Cycles of a fixed delta-dimension -/
@@ -267,14 +268,15 @@ theorem map_mem_cyclesOfDimension (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX
     [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (f : X ⟶ Y) [IsProper f]
     (_hf : f ≫ sY = sX) (k : ℤ) (c : CycleGroup C sX k) :
     AlgebraicCycle.map f (relativeDimension C.dimensionFunction sX)
-        (relativeDimension C.dimensionFunction sY) c.1 ∈ cyclesOfDimension C sY k := by
+        (relativeDimension C.dimensionFunction sY) c.val ∈ cyclesOfDimension C sY k := by
   rw [mem_cyclesOfDimension_iff_forall_point]
   intro y hy
   simp only [AlgebraicCycle.map, Function.locallyFinsupp.map_apply] at hy
   obtain ⟨x, hxy, hterm⟩ := exists_ne_zero_of_finsum_mem_ne_zero hy
   simp only [AlgebraicCycle.mapCoeff] at hterm
   have hdimX : relativeDimension C.dimensionFunction sX x = k :=
-    (mem_cyclesOfDimension_iff_forall_point C sX k c.1).mp c.2 x (mul_ne_zero_iff.mp hterm).1
+    (mem_cyclesOfDimension_iff_forall_point C sX k c.val).mp c.property x
+        (mul_ne_zero_iff.mp hterm).1
   have hdimXY : relativeDimension C.dimensionFunction sX x =
       relativeDimension C.dimensionFunction sY (f.base x) := by
     by_contra h
@@ -287,7 +289,7 @@ def properPushforward (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX : X ⟶ C.S
     [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (f : X ⟶ Y) [IsProper f]
     (hf : f ≫ sY = sX) (k : ℤ) : CycleGroup C sX k → CycleGroup C sY k :=
   fun c ↦ ⟨AlgebraicCycle.map f (relativeDimension C.dimensionFunction sX)
-    (relativeDimension C.dimensionFunction sY) c.1,
+    (relativeDimension C.dimensionFunction sY) c.val,
     map_mem_cyclesOfDimension C sX sY f hf k c⟩
 
 /-- The coefficient of the proper pushforward at a point is the locally finite sum of the
@@ -297,13 +299,13 @@ preserved. -/
 theorem properPushforward_apply (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (f : X ⟶ Y) [IsProper f]
     (hf : f ≫ sY = sX) (k : ℤ) (c : CycleGroup C sX k) (y : Y) :
-    (properPushforward C sX sY f hf k c).1 y =
-      ∑ᶠ x ∈ f.base ⁻¹' {y}, c.1 x *
+    (properPushforward C sX sY f hf k c).val y =
+      ∑ᶠ x ∈ f.base ⁻¹' {y}, c.val x *
         (if relativeDimension C.dimensionFunction sX x =
             relativeDimension C.dimensionFunction sY (f.base x)
           then (f.residueDegree x : ℤ) else 0) := by
-  show AlgebraicCycle.map f (relativeDimension C.dimensionFunction sX)
-      (relativeDimension C.dimensionFunction sY) c.1 y = _
+  change AlgebraicCycle.map f (relativeDimension C.dimensionFunction sX)
+      (relativeDimension C.dimensionFunction sY) c.val y = _
   simp [AlgebraicCycle.map, AlgebraicCycle.mapCoeff]
 
 /-- Proper pushforward respects sums of cycles. -/
@@ -320,8 +322,8 @@ theorem properPushforward_add (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX : X
       (f.isProperMap.isCompact_preimage isCompact_singleton)
   simp only [AddSubgroup.coe_add, Function.locallyFinsuppWithin.coe_add, Pi.add_apply,
     properPushforward_apply, add_mul]
-  exact finsum_mem_add_distrib' ((hfin a.1).subset fun x hx ↦ ⟨hx.1, (mul_ne_zero_iff.mp hx.2).1⟩)
-    ((hfin b.1).subset fun x hx ↦ ⟨hx.1, (mul_ne_zero_iff.mp hx.2).1⟩)
+  exact finsum_mem_add_distrib' ((hfin a.val).subset fun x hx ↦ ⟨hx.1, (mul_ne_zero_iff.mp hx.2).1⟩)
+    ((hfin b.val).subset fun x hx ↦ ⟨hx.1, (mul_ne_zero_iff.mp hx.2).1⟩)
 
 /-- The zero cycle pushes forward to zero. -/
 @[simp]
@@ -340,15 +342,15 @@ function-field extension if its delta-dimension is preserved, and to zero otherw
 theorem properPushforward_single (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (f : X ⟶ Y) [IsProper f]
     (hf : f ≫ sY = sX) (k : ℤ) (x : X) (c : CycleGroup C sX k)
-    (hc : c.1 = @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _ x (1 : ℤ)) :
-    (properPushforward C sX sY f hf k c).1 =
+    (hc : c.val = @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _ x (1 : ℤ)) :
+    (properPushforward C sX sY f hf k c).val =
       if relativeDimension C.dimensionFunction sY (f.base x) = k then
         @Function.locallyFinsuppWithin.single Y _ ℤ (Classical.decEq Y) _
           (f.base x) (f.residueDegree x : ℤ)
       else 0 := by
   classical
   have hx : relativeDimension C.dimensionFunction sX x = k := by
-    refine (mem_cyclesOfDimension_iff_forall_point C sX k c.1).mp c.2 x ?_
+    refine (mem_cyclesOfDimension_iff_forall_point C sX k c.val).mp c.property x ?_
     rw [hc]
     simp
   apply Function.locallyFinsuppWithin.ext
@@ -374,7 +376,7 @@ theorem properPushforward_single (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX 
       · simp [hd, hxy.symm, Function.locallyFinsuppWithin.single_apply]
       · simp [hd]
     · intro z
-      have hzx : (z : X) ≠ x := fun he ↦ hxy (by simpa [he] using z.2)
+      have hzx : (z : X) ≠ x := fun he ↦ hxy (by simpa [he] using z.property)
       simp [hzx]
 
 /-- Proper pushforward along equal morphisms agrees. -/

@@ -99,11 +99,11 @@ lemma isOpen_germAgree_comap {X Y Z : TopCat.{u}} {𝒢 : X.Presheaf (Type (max 
     (he : Continuous e) (hq' : Continuous q') (hcomp : ∀ z, q' z = q (e z))
     {B : Opens Y} (t : (sheaf q 𝒢).presheaf.obj (op B))
     (σ : (sheaf q' 𝒢).presheaf.obj (op ⊤)) :
-    IsOpen {z : Z | ∃ hz : e z ∈ B, σ.1 ⟨z, trivial⟩ = t.1 ⟨e z, hz⟩} :=
+    IsOpen {z : Z | ∃ hz : e z ∈ B, σ.val ⟨z, trivial⟩ = t.val ⟨e z, hz⟩} :=
   isOpen_agreeSet hq'
     ((sheaf q' 𝒢).presheaf.map
       (homOfLE le_top : (⟨e ⁻¹' (B : Set Y), B.isOpen.preimage he⟩ : Opens Z) ⟶ ⊤).op σ)
-    (comap he hcomp (fun z => z.2) t)
+    (comap he hcomp (fun z => z.property) t)
 
 /-- Let `q : Y → X` be a continuous map with `Y` Hausdorff, let `e i : Z i → Y` be a
 quasi-compact covering by continuous maps, and let `q' i : Z i → X` agree pointwise with
@@ -116,29 +116,29 @@ lemma exists_germSections_of_isQcCovering {X Y : TopCat.{u}} {𝒢 : X.Presheaf 
     (hcomp : ∀ (i : ι) (z : Z i), q' i z = q (e i z))
     (hcov : _root_.IsQcCovering e) (ρ : Y → Germs 𝒢)
     (σ : ∀ i, (sheaf (q' i) 𝒢).presheaf.obj (op ⊤))
-    (hσ : ∀ (i : ι) (z : Z i), (σ i).1 ⟨z, trivial⟩ = ρ (e i z)) :
-    ∃ τ : (sheaf q 𝒢).presheaf.obj (op ⊤), ∀ y : Y, τ.1 ⟨y, trivial⟩ = ρ y := by
+    (hσ : ∀ (i : ι) (z : Z i), (σ i).val ⟨z, trivial⟩ = ρ (e i z)) :
+    ∃ τ : (sheaf q 𝒢).presheaf.obj (op ⊤), ∀ y : Y, τ.val ⟨y, trivial⟩ = ρ y := by
   classical
-  refine ⟨⟨fun y => ρ y.1, fun y₀ => ?_⟩, fun _ => rfl⟩
-  obtain ⟨i₀, z₀, hz₀⟩ := Stacks.Topology.exists_apply_eq_of_isQcCovering hcov y₀.1
+  refine ⟨⟨fun y => ρ y.val, fun y₀ => ?_⟩, fun _ => rfl⟩
+  obtain ⟨i₀, z₀, hz₀⟩ := Stacks.Topology.exists_apply_eq_of_isQcCovering hcov y₀.val
   obtain ⟨A₀, hA₀, incl, V₀, hV₀, s₀, hs₀⟩ :=
     exists_repr (σ i₀) (show z₀ ∈ (⊤ : Opens (Z i₀)) from trivial)
-  have hy₀V : q y₀.1 ∈ V₀ := by
+  have hy₀V : q y₀.val ∈ V₀ := by
     have h := hV₀ ⟨z₀, hA₀⟩
     rwa [hcomp i₀ z₀, hz₀] at h
   set B : Opens Y := ⟨q ⁻¹' (V₀ : Set X), V₀.isOpen.preimage hq⟩ with hB
-  have hy₀B : y₀.1 ∈ B := hy₀V
-  set t : (sheaf q 𝒢).presheaf.obj (op B) := ofSection (fun z => z.2) s₀ with ht
-  have hy₀ : ρ y₀.1 = t.1 ⟨y₀.1, hy₀B⟩ :=
+  have hy₀B : y₀.val ∈ B := hy₀V
+  set t : (sheaf q 𝒢).presheaf.obj (op B) := ofSection (fun z => z.property) s₀ with ht
+  have hy₀ : ρ y₀.val = t.val ⟨y₀.val, hy₀B⟩ :=
     (congrArg ρ hz₀.symm).trans
       ((((hσ i₀ z₀).symm.trans
-        (congrArg (fun v => (σ i₀).1 v) (Subtype.ext rfl))).trans
+        (congrArg (fun v => (σ i₀).val v) (Subtype.ext rfl))).trans
           (hs₀ ⟨z₀, hA₀⟩)).trans
         (Germs.mk_eq_mk s₀ ((hcomp i₀ z₀).trans (congrArg q hz₀)) _ _))
-  have hDopen : ∀ i, IsOpen (e i ⁻¹' {y : Y | ∃ hy : y ∈ B, ρ y = t.1 ⟨y, hy⟩}) := by
+  have hDopen : ∀ i, IsOpen (e i ⁻¹' {y : Y | ∃ hy : y ∈ B, ρ y = t.val ⟨y, hy⟩}) := by
     intro i
-    have hset : e i ⁻¹' {y : Y | ∃ hy : y ∈ B, ρ y = t.1 ⟨y, hy⟩} =
-        {z : Z i | ∃ hz : e i z ∈ B, (σ i).1 ⟨z, trivial⟩ = t.1 ⟨e i z, hz⟩} :=
+    have hset : e i ⁻¹' {y : Y | ∃ hy : y ∈ B, ρ y = t.val ⟨y, hy⟩} =
+        {z : Z i | ∃ hz : e i z ∈ B, (σ i).val ⟨z, trivial⟩ = t.val ⟨e i z, hz⟩} :=
       Set.ext fun z => ⟨fun ⟨hz, hh⟩ => ⟨hz, (hσ i z).trans hh⟩,
         fun ⟨hz, hh⟩ => ⟨hz, (hσ i z).symm.trans hh⟩⟩
     rw [hset]
@@ -146,8 +146,8 @@ lemma exists_germSections_of_isQcCovering {X Y : TopCat.{u}} {𝒢 : X.Presheaf 
   obtain ⟨A, hAD, hAopen, hy₀A⟩ := mem_nhds_iff.mp
     (Stacks.Topology.mem_nhds_of_isQcCovering he hcov hDopen ⟨hy₀B, hy₀⟩)
   exact ⟨⟨A, hAopen⟩, hy₀A, homOfLE le_top, V₀,
-    fun z => (hAD z.2).elim fun hb _ => hb, s₀,
-    fun z => (hAD z.2).elim fun _ hh => hh⟩
+    fun z => (hAD z.property).elim fun hb _ => hb, s₀,
+    fun z => (hAD z.property).elim fun _ hh => hh⟩
 
 end GermPullback
 
@@ -175,7 +175,7 @@ lemma germSections_eq_of_map_eq
     {W₁ W₂ : Over X'} (k₁ : W₁ ⟶ W) (k₂ : W₂ ⟶ W) (h₁ : R k₁) (h₂ : R k₂)
     (z₁ : (siteToTop S).obj W₁.left) (z₂ : (siteToTop S).obj W₂.left)
     (hz : ((siteToTop S).map k₁.left) z₁ = ((siteToTop S).map k₂.left) z₂) :
-    (x k₁ h₁).1 ⟨z₁, trivial⟩ = (x k₂ h₂).1 ⟨z₂, trivial⟩ := by
+    (x k₁ h₁).val ⟨z₁, trivial⟩ = (x k₂ h₂).val ⟨z₂, trivial⟩ := by
   have hz' : (k₁.left : W₁.left.obj → W.left.obj) z₁ =
       (k₂.left : W₂.left.obj → W.left.obj) z₂ := hz
   set p : (pullback k₁.left k₂.left).obj :=
@@ -192,7 +192,7 @@ lemma germSections_eq_of_map_eq
       pullback.fst k₁.left k₂.left ≫ W₁.hom := by
     rw [← Over.w k₂, ← Over.w k₁, ← Category.assoc, ← Category.assoc, pullback.condition]
   have h1 := congrArg (fun σ : (germSectionsPresheaf S X' F).obj
-      (op (Over.mk (pullback.fst k₁.left k₂.left ≫ W₁.hom))) => σ.1 ⟨p, trivial⟩)
+      (op (Over.mk (pullback.fst k₁.left k₂.left ≫ W₁.hom))) => σ.val ⟨p, trivial⟩)
     (hx (Over.homMk (pullback.fst k₁.left k₂.left) :
         Over.mk (pullback.fst k₁.left k₂.left ≫ W₁.hom) ⟶ W₁)
       (Over.homMk (pullback.snd k₁.left k₂.left) hw :
@@ -233,30 +233,31 @@ theorem isSheaf_qc_germSectionsPresheaf
   choose idx pt hpt using fun y => exists_apply_eq_of_isQcCovering hqc y
   have key : ∀ (W₁ : Over X') (k : W₁ ⟶ W) (hk : R k) (z : (siteToTop S).obj W₁.left),
       (x (kk (idx (((siteToTop S).map k.left) z)))
-            (hRg (idx (((siteToTop S).map k.left) z)))).1
+            (hRg (idx (((siteToTop S).map k.left) z)))).val
           ⟨pt (((siteToTop S).map k.left) z), trivial⟩ =
-        (x k hk).1 ⟨z, trivial⟩ := fun W₁ k hk z =>
+        (x k hk).val ⟨z, trivial⟩ := fun W₁ k hk z =>
     germSections_eq_of_map_eq S X' F hx _ k (hRg _) hk _ z
       (hpt (((siteToTop S).map k.left) z))
-  obtain ⟨ρ, hρval⟩ := GermPullback.exists_germSections_of_isQcCovering (𝒢 := F.1)
+  obtain ⟨ρ, hρval⟩ := GermPullback.exists_germSections_of_isQcCovering (𝒢 := F.obj)
     (hc W.hom) (fun i => hc (gg i)) (fun i => hc (Over.mk (gg i ≫ W.hom)).hom)
     hcompat hqc
-    (fun y => (x (kk (idx y)) (hRg (idx y))).1 ⟨pt y, trivial⟩)
+    (fun y => (x (kk (idx y)) (hRg (idx y))).val ⟨pt y, trivial⟩)
     (fun i => x (kk i) (hRg i))
     (fun i z => (key _ (kk i) (hRg i) z).symm)
   have hamalg : x.IsAmalgamation (ρ : (germSectionsPresheaf S X' F).obj (op W)) :=
     fun W'' k hk => GermPullback.ext fun z =>
-      (hρval (((siteToTop S).map k.left) z.1)).trans (key W'' k hk z.1)
+      (hρval (((siteToTop S).map k.left) z.val)).trans (key W'' k hk z.val)
   refine ⟨ρ, hamalg, fun ρ' hρ' => ?_⟩
   refine GermPullback.ext fun z => ?_
   have hgen : ∀ ρ₀ : (germSectionsPresheaf S X' F).obj (op W),
-      (germSectionsPresheaf S X' F).map (kk (idx z.1)).op ρ₀ = x (kk (idx z.1)) (hRg (idx z.1)) →
-      ρ₀.1 z = (x (kk (idx z.1)) (hRg (idx z.1))).1 ⟨pt z.1, trivial⟩ := by
+      (germSectionsPresheaf S X' F).map (kk (idx z.val)).op ρ₀ = x (kk (idx z.val)) (hRg
+          (idx z.val)) →
+      ρ₀.val z = (x (kk (idx z.val)) (hRg (idx z.val))).val ⟨pt z.val, trivial⟩ := by
     intro ρ₀ h
     refine Eq.trans ?_ (congrArg (fun σ : (germSectionsPresheaf S X' F).obj
-      (op (Over.mk (gg (idx z.1) ≫ W.hom))) => σ.1 ⟨pt z.1, trivial⟩) h)
-    exact congrArg (fun v => ρ₀.1 v) (Subtype.ext (hpt z.1).symm)
-  exact (hgen ρ' (hρ' _ (hRg (idx z.1)))).trans (hgen ρ (hamalg _ (hRg (idx z.1)))).symm
+      (op (Over.mk (gg (idx z.val) ≫ W.hom))) => σ.val ⟨pt z.val, trivial⟩) h)
+    exact congrArg (fun v => ρ₀.val v) (Subtype.ext (hpt z.val).symm)
+  exact (hgen ρ' (hρ' _ (hRg (idx z.val)))).trans (hgen ρ (hamalg _ (hRg (idx z.val)))).symm
 
 /-- For a sheaf of sets `F` on the space of an object `X'` of the site, the presheaf
 `(h : W ⟶ X') ↦ Γ(W, h^{-1}F)` on the localized quasi-compact site `LC_qc/X'`, as a sheaf. -/
@@ -271,7 +272,7 @@ def qcGermSectionsSheaf
 lemma qcGermSectionsSheaf_obj
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X' : S.category)
     (F : Sheaf (Opens.grothendieckTopology X'.obj) (Type (max u t))) :
-    (qcGermSectionsSheaf S X' F).1 = germSectionsPresheaf S X' F := rfl
+    (qcGermSectionsSheaf S X' F).obj = germSectionsPresheaf S X' F := rfl
 
 /-- Presheaves of types on the localized quasi-compact site can be sheafified, for coefficients in
 any universe containing the universe of the spaces. -/

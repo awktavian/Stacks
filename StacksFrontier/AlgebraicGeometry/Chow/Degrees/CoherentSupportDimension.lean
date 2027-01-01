@@ -83,9 +83,9 @@ theorem schemeDeltaDimension_reducedSupport_le (C : ChowSituation.{u}) (f : X �
     schemeDeltaDimension C ((reducedSupport F).subschemeι ≫ f) ≤ (k : EInt) := by
   refine iSup_le fun W => WithBotTop.coe_le_coe.mpr ?_
   set i := (reducedSupport F).subschemeι with hi
-  have hgen : IsGenericPoint W.2.1.genericPoint (W : Set (reducedSupport F).subscheme) :=
-    W.2.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents (W : Set (reducedSupport F).subscheme) W.2)
+  have hgen : IsGenericPoint W.property.1.genericPoint (W : Set (reducedSupport F).subscheme) :=
+    W.property.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents (W : Set (reducedSupport F).subscheme) W.property)
   rw [deltaDimension_eq_of_isGenericPoint C (i ≫ f) _ _ hgen,
     relativeDimension_comp_closedImmersion C.dimensionFunction i f]
   exact hF _ (by rw [← range_subschemeι_reducedSupport F]; exact ⟨_, rfl⟩)

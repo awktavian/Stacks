@@ -105,12 +105,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The image of an object of a stage under the colimit of the diagonal's fibre maps is its image
 under the fibre map of that stage, pushed into the colimit. -/
 private lemma colimMap_diagonal_obj_eq (E : I ⥤ BigFppfOver B S hS) (j : Iᵒᵖ)
-    (y₀ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (y₀ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.SplitFiber (E.obj j.unop)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     (colimMap (fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS
           (BigFppfOver.twoFibreProductDiagonal.{u, v, w} B S hS 𝒳 𝒴 f) E)).toFunctor.obj
@@ -132,12 +132,12 @@ Stacks 02XI) and the first component of `ib` are inverse chosen-pullback compari
 the same object of the fibre at the cone point, so the composite is the identity -- which is the
 first component of the filler of the diagonal square. -/
 lemma diagonalFillerCoherence_ι_fst (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j : Iᵒᵖ)
-    (y₀ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (y₀ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.SplitFiber (E.obj j.unop)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     ((CategoricalPullback.diagonalSquareFiller
           (Deformation.Artin.colimitComparison 𝒳.val.p E d ⋙ AsSmall.up)
@@ -176,10 +176,10 @@ lemma diagonalFillerCoherence_ι_fst (E : I ⥤ BigFppfOver B S hS) (d : Cone E)
               B S hS 𝒳 𝒴 f E)).hom.app
               ((colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E) j).toFunctor.obj
                 (AsSmall.up.{max u v, max (u + 1) v w, max v w}.obj y₀)))).fst := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   simp only [natTrans_app_eq_of_obj_eq (diagonalLegIso B S hS 𝒳 𝒴 f E d).inv
       (colimMap_diagonal_obj_eq B S hS 𝒳 𝒴 f E j y₀),
@@ -199,12 +199,12 @@ lemma diagonalFillerCoherence_ι_fst (E : I ⥤ BigFppfOver B S hS) (d : Cone E)
 `AlgebraicGeometry.Stack.diagonalFillerCoherence_ι_fst`, with the second factor of the 2-fibre
 product. -/
 lemma diagonalFillerCoherence_ι_snd (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j : Iᵒᵖ)
-    (y₀ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (y₀ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.SplitFiber (E.obj j.unop)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     ((CategoricalPullback.diagonalSquareFiller
           (Deformation.Artin.colimitComparison 𝒳.val.p E d ⋙ AsSmall.up)
@@ -243,10 +243,10 @@ lemma diagonalFillerCoherence_ι_snd (E : I ⥤ BigFppfOver B S hS) (d : Cone E)
               B S hS 𝒳 𝒴 f E)).hom.app
               ((colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E) j).toFunctor.obj
                 (AsSmall.up.{max u v, max (u + 1) v w, max v w}.obj y₀)))).snd := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   simp only [natTrans_app_eq_of_obj_eq (diagonalLegIso B S hS 𝒳 𝒴 f E d).inv
       (colimMap_diagonal_obj_eq B S hS 𝒳 𝒴 f E j y₀),
@@ -266,12 +266,12 @@ lemma diagonalFillerCoherence_ι_snd (E : I ⥤ BigFppfOver B S hS) (d : Cone E)
 `AlgebraicGeometry.Stack.diagonalFillerCoherence_ι_fst` and `…_snd` assembled by
 `CategoryTheory.Limits.CategoricalPullback.hom_ext`. -/
 lemma diagonalFillerCoherence_ι (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j : Iᵒᵖ)
-    (y₀ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (y₀ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.SplitFiber (E.obj j.unop)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     (CategoricalPullback.diagonalSquareFiller
           (Deformation.Artin.colimitComparison 𝒳.val.p E d ⋙ AsSmall.up)
@@ -322,10 +322,10 @@ comparison `iu` of the left legs.
 It is checked at an object of a stage of the colimit, every object of the colimit being of that
 form by `CategoryTheory.Cat.exists_stage_obj_of_colimit`; no filteredness is needed. -/
 lemma diagonalFillerCoherence (E : I ⥤ BigFppfOver B S hS) (d : Cone E) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     ∀ x : ↑(colimit (Deformation.Artin.fiberDiagram 𝒳.val.p E)),
       (CategoricalPullback.diagonalSquareFiller

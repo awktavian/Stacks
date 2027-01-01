@@ -28,6 +28,10 @@ library, consumed by Stacks 0D23.
 * [Stacks Project, Tag 0D23](https://stacks.math.columbia.edu/tag/0D23)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -40,21 +44,21 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **A finite locally free module on an algebraic space is of finite presentation.** -/
 theorem isFinitePresentation_modules_of_isFiniteLocallyFree {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E) :
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E) :
     E.IsFinitePresentation :=
   Stacks.SheafOfModules.isFinitePresentation_of_isFiniteLocallyFree E (h := hE)
 
 /-- **A finite locally free module on an algebraic space is of finite presentation on the
 site.** -/
 theorem isFinitePresentationOnSite_of_isFiniteLocallyFree {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E) :
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E) :
     E.IsFinitePresentationOnSite :=
   SheafOfModules.isFinitePresentationOnSite_of_isFiniteLocallyFreeOnSite
     (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_of_isFiniteLocallyFree E hE)
 
 /-- **A finite locally free module on an algebraic space is quasi-coherent.** -/
 theorem isQuasicoherentOnSite_of_isFiniteLocallyFree {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E) :
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E) :
     E.IsQuasicoherentOnSite :=
   @SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite _ _ _ _ E
     (isFinitePresentationOnSite_of_isFiniteLocallyFree E hE)

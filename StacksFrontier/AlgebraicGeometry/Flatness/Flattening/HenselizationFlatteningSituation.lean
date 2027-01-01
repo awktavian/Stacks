@@ -65,7 +65,7 @@ instance isLocalHom_algebraMap_localizationTensorPrime_left :
     IsLocalHom
       (algebraMap Ah (Localization.AtPrime (tensorPrime (A := A) (B := B) Ah))) := by
   have : (tensorPrime (A := A) (B := B) Ah).IsPrime := (tensorPrime_isMaximal Ah).isPrime
-  refine ((local_hom_TFAE
+  refine ((local_hom_tfae
     (algebraMap Ah (Localization.AtPrime (tensorPrime (A := A) (B := B) Ah)))).out 5 1).mp ?_
   have hB' : (maximalIdeal (Localization.AtPrime (tensorPrime (A := A) (B := B) Ah))).comap
       (algebraMap (Ah ⊗[A] B) (Localization.AtPrime (tensorPrime (A := A) (B := B) Ah))) =
@@ -79,7 +79,7 @@ instance isLocalHom_algebraMap_localizationTensorPrime_right :
     IsLocalHom
       (algebraMap B (Localization.AtPrime (tensorPrime (A := A) (B := B) Ah))) := by
   have : (tensorPrime (A := A) (B := B) Ah).IsPrime := (tensorPrime_isMaximal Ah).isPrime
-  refine ((local_hom_TFAE
+  refine ((local_hom_tfae
     (algebraMap B (Localization.AtPrime (tensorPrime (A := A) (B := B) Ah)))).out 5 1).mp ?_
   have hB' : (maximalIdeal (Localization.AtPrime (tensorPrime (A := A) (B := B) Ah))).comap
       (algebraMap (Ah ⊗[A] B) (Localization.AtPrime (tensorPrime (A := A) (B := B) Ah))) =

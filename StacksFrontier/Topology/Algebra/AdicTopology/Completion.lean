@@ -147,7 +147,7 @@ public lemma completionSubtype_injective (N : Submodule R M) :
 /-- The completed inclusion sends the image of `n` to the image of `n`. -/
 private lemma completionSubtype_coe {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [TopologicalSpace M] [IsTopologicalAddGroup M] (N : Submodule R M) (n : N) :
-    completionSubtype N (n : TopologicalCompletion N) = (n.1 : TopologicalCompletion M) := by
+    completionSubtype N (n : TopologicalCompletion N) = (n.val : TopologicalCompletion M) := by
   let : UniformSpace N := IsTopologicalAddGroup.rightUniformSpace N
   let : UniformSpace M := IsTopologicalAddGroup.rightUniformSpace M
   exact Completion.map_coe (isUniformInducing_subtype N).uniformContinuous n
@@ -166,7 +166,7 @@ private lemma completionQuotient_coe {R M : Type*} [CommRing R] [AddCommGroup M]
 omit [TopologicalSpace R] [IsTopologicalRing R] in
 private lemma kernel_completionQuotient_subset_closure (N : Submodule R M) :
     {x | completionQuotient N x = (0 : M ⧸ N)} ⊆
-      closure (range fun n : N ↦ (n.1 : TopologicalCompletion M)) := by
+      closure (range fun n : N ↦ (n.val : TopologicalCompletion M)) := by
   let : UniformSpace M := IsTopologicalAddGroup.rightUniformSpace M
   let : UniformSpace (M ⧸ N) :=
     IsTopologicalAddGroup.rightUniformSpace (M ⧸ N)
@@ -227,7 +227,7 @@ private lemma isClosed_range_completionSubtype (N : Submodule R M) :
 private lemma range_completionSubtype_eq_closure_aux {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] [TopologicalSpace M] [IsTopologicalAddGroup M] (N : Submodule R M) :
     range (completionSubtype N) =
-      closure (range fun x : N ↦ (x.1 : TopologicalCompletion M)) := by
+      closure (range fun x : N ↦ (x.val : TopologicalCompletion M)) := by
   let : UniformSpace N := IsTopologicalAddGroup.rightUniformSpace N
   let : UniformSpace M := IsTopologicalAddGroup.rightUniformSpace M
   refine Subset.antisymm ?_ (closure_minimal ?_ (isClosed_range_completionSubtype N))
@@ -254,15 +254,15 @@ public lemma exact_completionSubtype_completionQuotient (N : Submodule R M) :
   apply Set.Subset.antisymm
   · rintro _ ⟨z, rfl⟩
     refine Completion.induction_on z ?_ ?_
-    · show IsClosed ((completionQuotient N ∘ completionSubtype N) ⁻¹'
+    · change IsClosed ((completionQuotient N ∘ completionSubtype N) ⁻¹'
         {(0 : TopologicalCompletion (M ⧸ N))})
       exact isClosed_singleton.preimage
         (Completion.continuous_map.comp Completion.continuous_map)
     · intro n
-      show completionQuotient N (completionSubtype N
+      change completionQuotient N (completionSubtype N
         (n : TopologicalCompletion N)) = (0 : TopologicalCompletion (M ⧸ N))
       rw [completionSubtype_coe, completionQuotient_coe,
-        Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero N).mpr n.2, Completion.coe_zero]
+        Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero N).mpr n.property, Completion.coe_zero]
   · intro x hx
     rw [range_completionSubtype_eq_closure_aux]
     exact kernel_completionQuotient_subset_closure N hx
@@ -274,7 +274,7 @@ closure of the image of that submodule. -/
 @[stacks 0ARZ "part (2)"]
 public lemma range_completionSubtype_eq_closure (N : Submodule R M) :
     range (completionSubtype N) =
-      closure (range fun x : N ↦ (x.1 : TopologicalCompletion M)) :=
+      closure (range fun x : N ↦ (x.val : TopologicalCompletion M)) :=
   range_completionSubtype_eq_closure_aux N
 
 end
@@ -303,7 +303,7 @@ private lemma topologicalCompletion_firstCountable
     obtain ⟨s, hs⟩ := (uniformity M).exists_antitone_basis
     exact (CauchyFilter.basis_uniformity hs.toHasBasis).isCountablyGenerated
   have : IsCountablyGenerated (uniformity (TopologicalRing.TopologicalCompletion M)) := by
-    show IsCountablyGenerated ((uniformity (CauchyFilter M)).map
+    change IsCountablyGenerated ((uniformity (CauchyFilter M)).map
       (Prod.map SeparationQuotient.mk SeparationQuotient.mk))
     infer_instance
   exact UniformSpace.firstCountableTopology _
@@ -334,7 +334,7 @@ private lemma completionQuotient_surjective_and_open
       rw [hf_coe, completionQuotient_coe]
   let K : AddSubgroup A := f.ker
   have hKclosed : IsClosed (K : Set A) := by
-    show IsClosed (f ⁻¹' ({0} : Set B))
+    change IsClosed (f ⁻¹' ({0} : Set B))
     exact isClosed_singleton.preimage hfcont
   have : IsClosed (K : Set A) := hKclosed
   let Q := A ⧸ K
@@ -344,18 +344,18 @@ private lemma completionQuotient_surjective_and_open
     intro m hm
     rw [AddMonoidHom.mem_ker]
     dsimp [u]
-    show (Completion.toCompl (α := M) m : A ⧸ K) = 0
+    change (Completion.toCompl (α := M) m : A ⧸ K) = 0
     rw [QuotientAddGroup.eq_zero_iff]
-    show f (m : A) = 0
+    change f (m : A) = 0
     rw [hf_coe]
-    show (N.mkQ m : B) = 0
+    change (N.mkQ m : B) = 0
     rw [← Completion.coe_zero]
     congr 1
     exact (Submodule.Quotient.mk_eq_zero N).2 hm
   let g : M ⧸ N →+ Q := QuotientAddGroup.lift N.toAddSubgroup u hN
   have hgcont : Continuous g := by
     apply (N.isQuotientMap_mkQ).continuous_iff.mpr
-    show Continuous u
+    change Continuous u
     dsimp [u]
     exact (QuotientAddGroup.continuous_mk.comp Completion.continuous_toCompl)
   have : FirstCountableTopology A := topologicalCompletion_firstCountable hM
@@ -483,7 +483,7 @@ private lemma recurrence_bijective (A : Type*) [CommRing A] [TopologicalSpace A]
       rw [Nat.cofinite_eq_atTop]
       exact IsLinearTopology.tendsto_mul_zero_of_left _ _ hf
     refine ⟨a, funext fun n ↦ ?_⟩
-    show a n - f * a (n + 1) = b n
+    change a n - f * a (n + 1) = b n
     dsimp only [a]
     have htail := (hs n).sum_add_tsum_nat_add 1
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero,

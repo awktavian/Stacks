@@ -43,6 +43,11 @@ immersions of 1-morphisms are `AlgebraicGeometry.Stack.IsFlat`,
 * [Stacks Project, Tag 03E2](https://stacks.math.columbia.edu/tag/03E2)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -94,7 +99,7 @@ a closed immersion. -/
 @[stacks 0DND "the case B locally Noetherian: Coh^P_{X/B} is an open and closed substack of \
 Coh_{X/B}"]
 theorem numericalSubstackι_isOpenAndClosedImmersion_of_isLocallyNoetherian
-    (hB : IsLocallyNoetherian B S hS D.Y.1) :
+    (hB : IsLocallyNoetherian B S hS D.Y.obj) :
     Stack.IsRepresentableByAlgebraicSpaces B S hS
         (D.conditionι N.HasNumericalInvariants N.hasNumericalInvariants_inherited).hom ∧
       Stack.IsOpenImmersion B S hS

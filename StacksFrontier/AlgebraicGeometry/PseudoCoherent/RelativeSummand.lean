@@ -93,10 +93,10 @@ public theorem isPseudoCoherentFrom_of_biprod {X S : Scheme.{u}} (f : X ⟶ S)
     obtain ⟨hle, n, g, hg, hcomm, hpc⟩ := hUloc k
     have := hg
     have hsplit := Scheme.Modules.isPseudoCoherentFromAfterPushforward_of_biprod g
-      ((Scheme.Modules.restrictFunctor (U k).1.ι).mapDerivedCategory.obj E)
-      ((Scheme.Modules.restrictFunctor (U k).1.ι).mapDerivedCategory.obj K) m
+      ((Scheme.Modules.restrictFunctor (U k).val.ι).mapDerivedCategory.obj E)
+      ((Scheme.Modules.restrictFunctor (U k).val.ι).mapDerivedCategory.obj K) m
       (hpc.of_iso g
-        ((Scheme.Modules.restrictFunctor (U k).1.ι).mapDerivedCategory.mapBiprod E K))
+        ((Scheme.Modules.restrictFunctor (U k).val.ι).mapDerivedCategory.mapBiprod E K))
     first
       | exact ⟨hle, n, g, hg, hcomm, hsplit.1⟩
       | exact ⟨hle, n, g, hg, hcomm, hsplit.2⟩

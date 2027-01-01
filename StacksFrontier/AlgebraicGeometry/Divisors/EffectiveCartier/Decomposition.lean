@@ -61,11 +61,11 @@ private theorem basicOpen_ne_bot_of_isRegular {X : Scheme.{u}} {U : X.Opens}
 nonzerodivisor. -/
 private theorem isRegular_restrict_basicOpen {X : Scheme.{u}} {U W : X.affineOpens}
     (hUW : (W : X.Opens) ≤ (U : X.Opens)) (g f : Γ(X, U))
-    (e : W.1 = X.basicOpen g) (hf : _root_.IsRegular f) :
+    (e : W.val = X.basicOpen g) (hf : _root_.IsRegular f) :
     _root_.IsRegular ((X.presheaf.map (homOfLE hUW).op).hom f) := by
   let : Algebra (Γ(X, U)) (Γ(X, W)) := (X.presheaf.map (homOfLE hUW).op).hom.toAlgebra
   let : IsLocalization.Away g (Γ(X, W)) :=
-    U.2.isLocalization_of_eq_basicOpen g (homOfLE hUW) e
+    U.property.isLocalization_of_eq_basicOpen g (homOfLE hUW) e
   have hsmul : IsSMulRegular (Γ(X, W)) ((X.presheaf.map (homOfLE hUW).op).hom f) :=
     hf.isSMulRegular.of_isLocalization (Γ(X, W)) (.powers g)
   exact ⟨fun a b hab => hsmul (by simpa [Algebra.smul_def] using hab),
@@ -85,7 +85,8 @@ theorem isNowhereDense_supportSet_of_isEffectiveCartierDivisor
     intro z hzU hz
     have hzero := (I.mem_supportSet_iff_of_mem (U := ⟨U, hU⟩) hzU).mp hz
     rwa [hideal, X.zeroLocus_span, X.zeroLocus_singleton] at hzero
-  let V : X.Opens := ⟨interior (I.supportSet : Set X) ∩ (U : Set X), isOpen_interior.inter U.2⟩
+  let V : X.Opens := ⟨interior (I.supportSet : Set X) ∩ (U : Set X),
+      isOpen_interior.inter U.is_open'⟩
   obtain ⟨g, hgV, hxg⟩ := hU.exists_basicOpen_le (V := V) ⟨x, ⟨hxInt, hxU⟩⟩ hxU
   have hWU : X.basicOpen g ≤ U := X.basicOpen_le g
   have hle : X.basicOpen ((X.presheaf.map (homOfLE hWU).op).hom f) ≤
@@ -112,11 +113,11 @@ private theorem codimension_closureSingleton_eq_ringKrullDim_stalk
 any smaller affine open it is cut out by the restriction of `f`. -/
 private theorem ideal_eq_span_restrict_of_chart {X : Scheme.{u}} (I : X.IdealSheafData)
     {U W : X.affineOpens} (hWU : W ≤ U) (f : Γ(X, U))
-    (e : pullback I.subschemeι U.1.ι ≅ Spec (.of (Γ(X, U.1) ⧸ Ideal.span {f})))
-    (he : pullback.snd I.subschemeι U.1.ι ≫ U.2.isoSpec.hom =
+    (e : pullback I.subschemeι U.val.ι ≅ Spec (.of (Γ(X, U.val) ⧸ Ideal.span {f})))
+    (he : pullback.snd I.subschemeι U.val.ι ≫ U.property.isoSpec.hom =
       e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {f})))) :
     I.ideal W = Ideal.span {(X.presheaf.map (homOfLE hWU).op).hom f} := by
-  rw [← I.map_ideal hWU, ideal_eq_quotient_of_chart I U.1 U.2 (Ideal.span {f}) e he,
+  rw [← I.map_ideal hWU, ideal_eq_quotient_of_chart I U.val U.property (Ideal.span {f}) e he,
     Ideal.map_span]
   simp
 
@@ -142,7 +143,7 @@ private theorem notMem_supportSet_of_comap_eq {X : Scheme.{u}} (E I J : X.IdealS
   obtain ⟨V₀, hV₀, hxV₀, f, hf, e, he⟩ :=
     (isEffectiveCartierDivisor_iff_affineLocal E).mp hE x hxE
   obtain ⟨_, ⟨W₀, hW₀, rfl⟩, hxW₀, hW₀V⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxV V.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxV V.is_open'
   obtain ⟨f₀, g₀, hfg, hxW⟩ :=
     AlgebraicGeometry.exists_basicOpen_le_affine_inter hV₀ hW₀ x ⟨hxV₀, hxW₀⟩
   let W : X.affineOpens := X.affineBasicOpen (U := ⟨V₀, hV₀⟩) f₀
@@ -155,13 +156,13 @@ private theorem notMem_supportSet_of_comap_eq {X : Scheme.{u}} (E I J : X.IdealS
   have hfW : _root_.IsRegular fW := isRegular_restrict_basicOpen hWV₀ f₀ f rfl hf
   have hEspan : E.ideal W = Ideal.span {fW} :=
     ideal_eq_span_restrict_of_chart E hWV₀ f e he
-  have hWcomp : E.comap W.1.ι = I.comap W.1.ι := by
+  have hWcomp : E.comap W.val.ι = I.comap W.val.ι := by
     simpa only [← Scheme.homOfLE_ι X hWV, Scheme.IdealSheafData.comap_comp] using
       congrArg (fun K => K.comap (X.homOfLE hWV)) hIE
   have hWideal : E.ideal W = I.ideal W :=
     eq_of_heq ((ideal_comap_top_heq E W).symm.trans
       ((heq_of_eq (congrArg
-        (fun K : W.1.toScheme.IdealSheafData => K.ideal ⟨⊤, isAffineOpen_top W.1⟩)
+        (fun K : W.val.toScheme.IdealSheafData => K.ideal ⟨⊤, isAffineOpen_top W.val⟩)
         hWcomp)).trans (ideal_comap_top_heq I W)))
   have hprincipal : Ideal.span {fW} = Ideal.span {fW} * J.ideal W := by
     calc Ideal.span {fW} = E.ideal W := hEspan.symm

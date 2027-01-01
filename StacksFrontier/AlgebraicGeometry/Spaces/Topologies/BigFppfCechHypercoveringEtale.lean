@@ -46,7 +46,7 @@ instance : (etaleRepresentable T).IsStableUnderBaseChange where
 
 /-- Identities are étale and relatively representable, and so are composites of such morphisms. -/
 instance : (etaleRepresentable T).IsMultiplicative where
-  id_mem X := ⟨isEtale_id T.schemeSite S T.scheme_mem X.1,
+  id_mem X := ⟨isEtale_id T.schemeSite S T.scheme_mem X.obj,
     Functor.relativelyRepresentable.of_isIso _ _⟩
   comp_mem _ _ hg hh := ⟨isEtale_comp T.schemeSite S T.scheme_mem hg.1 hh.1,
     yoneda.relativelyRepresentable.comp_mem _ _ hg.2 hh.2⟩

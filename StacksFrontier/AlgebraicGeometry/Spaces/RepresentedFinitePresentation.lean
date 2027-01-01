@@ -37,6 +37,9 @@ elsewhere in this directory, so both are supplied by hand.
 * [Stacks Project, Tag 03DM](https://stacks.math.columbia.edu/tag/03DM)
 -/
 
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory

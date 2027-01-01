@@ -57,8 +57,8 @@ theorem IsCofinalChartFamily.and {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 variable (X : AlgebraicSpaces B S hS)
 
 /-- **Factoring through a fixed chart is stable under refinement.** -/
-theorem factorsThrough_comp {A T R : BigFppfOver B S hS} (b : yoneda.obj A ⟶ X.1)
-    (r : T ⟶ R) (c : yoneda.obj R ⟶ X.1) (h : ∃ q : R ⟶ A, yoneda.map q ≫ b = c) :
+theorem factorsThrough_comp {A T R : BigFppfOver B S hS} (b : yoneda.obj A ⟶ X.obj)
+    (r : T ⟶ R) (c : yoneda.obj R ⟶ X.obj) (h : ∃ q : R ⟶ A, yoneda.map q ≫ b = c) :
     ∃ q : T ⟶ A, yoneda.map q ≫ b = yoneda.map r ≫ c := by
   obtain ⟨q, hq⟩ := h
   exact ⟨r ≫ q, by rw [← hq, Functor.map_comp, Category.assoc]⟩
@@ -66,17 +66,17 @@ theorem factorsThrough_comp {A T R : BigFppfOver B S hS} (b : yoneda.obj A ⟶ X
 /-- **The charts of `X` factoring through a surjective étale scheme chart `b : h_A ⟶ X` are
 cofinal among the affine étale charts of `X`.** -/
 theorem isCofinalChartFamily_factorsThrough (A : BigFppfOver B S hS)
-    (b : yoneda.obj A ⟶ X.1) (hb : IsEtale B S hS b)
+    (b : yoneda.obj A ⟶ X.obj) (hb : IsEtale B S hS b)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b) :
-    IsCofinalChartFamily B S hS (F := X.1)
+    IsCofinalChartFamily B S hS (F := X.obj)
       fun T c => ∃ r : T ⟶ A, yoneda.map r ≫ b = c := by
-  have hcov : (SmallEtale.topology B S hS X.1).CoversTop
+  have hcov : (SmallEtale.topology B S hS X.obj).CoversTop
       (fun _ : PUnit.{u + 2} => etaleChartObj B S hS b hb) :=
-    SmallEtale.coversTop_of_isSurjective B S hS X.1 X.property _
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.property A b).1 hsurj)
-  have h := isCofinalChartFamily_hasSomeChartSection B S hS X.1
+    SmallEtale.coversTop_of_isSurjective B S hS X.obj X.property _
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property A b).1 hsurj)
+  have h := isCofinalChartFamily_hasSomeChartSection B S hS X.obj
     (fun _ : PUnit.{u + 2} => smallEtaleChartSheaf B S hS X (etaleChartObj B S hS b hb))
     fun W => ⟨_, jointlyLocallyInhabited_smallEtaleChartSheaf B S hS
       (fun _ : PUnit.{u + 2} => etaleChartObj B S hS b hb) hcov W, fun _ _ hh => hh⟩
@@ -84,8 +84,8 @@ theorem isCofinalChartFamily_factorsThrough (A : BigFppfOver B S hS)
   obtain ⟨I, V, π, hVaff, hπ, hcover, hP⟩ := h R hR c hc
   refine ⟨I, V, π, hVaff, hπ, hcover, fun i => ?_⟩
   obtain ⟨_hch, _j, ⟨f⟩⟩ := hP i
-  exact ⟨((SmallEtale.inclusion B S hS X.1).map f).left,
-    CostructuredArrow.w ((SmallEtale.inclusion B S hS X.1).map f)⟩
+  exact ⟨((SmallEtale.inclusion B S hS X.obj).map f).left,
+    CostructuredArrow.w ((SmallEtale.inclusion B S hS X.obj).map f)⟩
 
 end AlgebraicGeometry.Space
 

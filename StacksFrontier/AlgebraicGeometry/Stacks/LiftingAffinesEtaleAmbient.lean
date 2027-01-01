@@ -57,7 +57,8 @@ coherence `i^*γ ∘ α = f^*β` of the morphism of smooth lifts, inverted. The 
 flatness conditions on `x'` and `y'` come from their smoothness.
 
 This supersedes `AlgebraicGeometry.Stack.EtaleSmoothLift.isEtale_ambient`, which carries the
-étale clause of Stacks 0CJC as its hypothesis `hCJC`.
+étale clause of Stacks 0CJC as its hypothesis `hCJC` and is kept, untagged, as that conditional
+form; `isEtale_of_isTwoFibreProduct_of_isThickening` proves `hCJC`.
 
 **Inherited caveat.** Thickenings of algebraic stacks are
 `AlgebraicGeometry.Stack.IsThickening` (**Stacks 0BPP**, part (1)), which omits the
@@ -108,7 +109,7 @@ theorem isEtale_algebraicSpaceStackFunctor_map_iff {X Y : AlgebraicSpaces B S hS
       Space.IsEtale B S hS (representingMap B S hS (fibredCategory B S hS X.obj)
         (fibredCategory B S hS Y.obj) X.obj Y.obj
         (StacksRepresentableCFG.EquivalenceOver.refl _)
-        (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS f.hom).1) :=
+        (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS f.hom).val) :=
     isRelativelyEtale_iff_isEtale_representingMap B S hS
       ((algebraicSpaceStackFunctor.{u, w} B S hS).map f).hom hrep X.obj Y.obj X.property
       Y.property (StacksRepresentableCFG.EquivalenceOver.refl _)

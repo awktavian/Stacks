@@ -256,7 +256,7 @@ public theorem limitTopology_eq_adicModuleTopology_of_gradedSplitting
         (z : H.obj (idealPowerMultiple S.I (n * d) S.limitModule).asModules),
       (H.map (idealPowerMultiple S.I (n * d) S.limitModule).ιModules).hom z =
         ∑ σ : {σ : Fin r →₀ ℕ // σ.degree = n},
-          (f.appTop.hom.comp (Scheme.ΓSpecIso (.of A)).inv.hom) (∏ j, gen j ^ σ.1 j) •
+          (f.appTop.hom.comp (Scheme.ΓSpecIso (.of A)).inv.hom) (∏ j, gen j ^ σ.val j) •
             (H.map (Ψ n σ)).hom z) :
     (⨅ n : ℕ, TopologicalSpace.induced
         (fun x : cohomologyLimit S H => (limit.π (cohomologySystem S H) (op n)).hom x) ⊥) =
@@ -267,14 +267,14 @@ public theorem limitTopology_eq_adicModuleTopology_of_gradedSplitting
   set J : Ideal Γ(S.X, ⊤) := I.map β with hJ
   -- A monomial of degree `n` in the generators of `I` lies in `J ^ n`.
   have hmonomial (n : ℕ) (σ : {σ : Fin r →₀ ℕ // σ.degree = n}) :
-      β (∏ j, gen j ^ σ.1 j) ∈ J ^ n := by
+      β (∏ j, gen j ^ σ.val j) ∈ J ^ n := by
     rw [hJ, show (I.map β) ^ n = (I ^ n).map β from (Ideal.map_pow β I n).symm]
     refine Ideal.mem_map_of_mem _ ?_
-    have hprod : (∏ j, gen j ^ σ.1 j) ∈ ∏ j, I ^ σ.1 j := by
+    have hprod : (∏ j, gen j ^ σ.val j) ∈ ∏ j, I ^ σ.val j := by
       refine Ideal.prod_mem_prod fun j _ => Ideal.pow_mem_pow ?_ _
       rw [hgen]
       exact Ideal.subset_span (Set.mem_range_self j)
-    simpa only [Finset.prod_pow_eq_pow_sum, ← Finsupp.degree_eq_sum, σ.2] using hprod
+    simpa only [Finset.prod_pow_eq_pow_sum, ← Finsupp.degree_eq_sum, σ.property] using hprod
   refine Stacks.AdicLimit.iInf_induced_eq_adicModuleTopology J
     (fun n => (limit.π (cohomologySystem S H) (op n)).hom) ?_ ?_ ?_
   · exact fun i j hij => ker_limitProjection_antitone (cohomologySystem S H) hij

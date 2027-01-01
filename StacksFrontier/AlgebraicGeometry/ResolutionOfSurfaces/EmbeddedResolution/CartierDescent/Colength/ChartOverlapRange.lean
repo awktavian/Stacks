@@ -145,7 +145,7 @@ end Ring
 
 section Scheme
 
-variable {S : Scheme.{u}} {ℐ : S.IdealSheafData} {U : S.affineOpens} {a b : Γ(S, U.1)}
+variable {S : Scheme.{u}} {ℐ : S.IdealSheafData} {U : S.affineOpens} {a b : Γ(S, U.val)}
 
 /-- **The locus of the chart of `b` on which `a/b` is invertible lies in the chart of `a`.** Let
 `S` be a scheme, `ℐ` a quasi-coherent sheaf of ideals, `U` an affine open of `S` and

@@ -73,10 +73,10 @@ theorem isAlgebraicSpace_iteratedSliceFiber
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (V : BigFppfOver B S hS)
     {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (q : P ⟶ yoneda.obj V)
     (hP : IsAlgebraicSpace B S hS P) :
-    IsAlgebraicSpace B V.left.1 V.left.2
+    IsAlgebraicSpace B V.left.obj V.left.property
       ((Over.iteratedSliceBackward V).op ⋙ OverShriek.fiber (𝟙 (yoneda.obj V)) q) := by
   let R := OverShriek.relocalizeRestrict V.hom
-  let T : BigFppfOver B V.left.1 V.left.2 := Over.mk (𝟙 _)
+  let T : BigFppfOver B V.left.obj V.left.property := Over.mk (𝟙 _)
   let F := (Over.iteratedSliceBackward V).op ⋙ OverShriek.fiber (𝟙 (yoneda.obj V)) q
   let a : yoneda.obj T ⟶ R.obj (yoneda.obj V) :=
     { app := fun W => ↾fun _ => Over.homMk W.unop.hom
@@ -88,11 +88,11 @@ theorem isAlgebraicSpace_iteratedSliceFiber
   let hT : IsTerminal (yoneda.obj T) := IsTerminal.isTerminalObj yoneda T Over.mkIdTerminal
   let b : F ⟶ yoneda.obj T := hT.from F
   let i : F ⟶ R.obj P :=
-    { app := fun _ => ↾fun z => z.1
+    { app := fun _ => ↾fun z => z.val
       naturality := by intros; rfl }
   have hi : i ≫ R.map q = b ≫ a := by
     ext W z
-    exact z.2
+    exact z.property
   have hp : IsPullback i b (R.map q) a := by
     apply IsPullback.of_isLimit (c := PullbackCone.mk i b hi)
     refine PullbackCone.IsLimit.mk hi
@@ -111,8 +111,8 @@ theorem isAlgebraicSpace_iteratedSliceFiber
       apply Subtype.ext
       exact congrArg (fun k => k.app W z) hm₁
   exact isAlgebraicSpace_of_isPullback_isTerminal
-    (isAlgebraicSpace_relocalizeRestrict B V.left.1 S V.left.2 hS V.hom P hP)
-    (isAlgebraicSpace_relocalizeRestrict B V.left.1 S V.left.2 hS V.hom (yoneda.obj V)
+    (isAlgebraicSpace_relocalizeRestrict B V.left.obj S V.left.property hS V.hom P hP)
+    (isAlgebraicSpace_relocalizeRestrict B V.left.obj S V.left.property hS V.hom (yoneda.obj V)
       (isAlgebraicSpace_yoneda B S hS V))
     Over.mkIdTerminal hp
 

@@ -33,6 +33,9 @@ This is a formal statement about mates, proved first for abstract adjunctions.
 * [Stacks Project, Tag 0E6Y](https://stacks.math.columbia.edu/tag/0E6Y)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -104,7 +107,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The pullback of the counit `f^*f_*K ⟶ K` along a commutative square of algebraic spaces**
 is the comparison `(g')^*f^* ≅ (f')^*g^*`, followed by `(f')^*` of the base change map
 `g^*f_*K ⟶ f'_*(g')^*K`, followed by the counit of `f'` at `(g')^*K`. -/
-theorem modulePullback_map_counit_eq (K : Space.Modules.{u, u} B S hS X.1 X.2) :
+theorem modulePullback_map_counit_eq (K : Space.Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS g').map ((modulePullbackAdjunction B S hS f).counit.app K) =
       (modulePullbackSquareComparison f g f' g' comm).hom.app
           ((modulePushforward B S hS f).obj K) ≫
@@ -123,7 +126,7 @@ theorem modulePullback_map_counit_eq (K : Space.Modules.{u, u} B S hS X.1 X.2) :
 /-- **Surjectivity of the pulled back counit from surjectivity of the base change map.** If the
 base change map `g^*f_*K ⟶ f'_*(g')^*K` and the counit of `f'` at `(g')^*K` are surjective, then
 so is the pullback along `g'` of the counit `f^*f_*K ⟶ K`. -/
-theorem epi_modulePullback_map_counit (K : Space.Modules.{u, u} B S hS X.1 X.2)
+theorem epi_modulePullback_map_counit (K : Space.Modules.{u, u} B S hS X.obj X.property)
     (hβ : Epi ((moduleBaseChangeMap f g f' g' comm).app K))
     (hε : Epi ((modulePullbackAdjunction B S hS f').counit.app
       ((modulePullback B S hS g').obj K))) :

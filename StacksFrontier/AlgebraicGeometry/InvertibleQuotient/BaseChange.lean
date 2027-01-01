@@ -75,18 +75,19 @@ by `Stacks.RingedSpace.tensorIsoUnitPullback`, whose Tag 01CD input is
 This is the hypothesis `hpair` of `Stacks.Divisors.inverseQuotientBaseChangeIso`. -/
 noncomputable def inverseQuotientBaseChangePairing
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf X.presheaf
-      X.ringCatSheaf.2))
-    [IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+      X.ringCatSheaf.property))
+    [IsInvertible X.presheaf X.ringCatSheaf.property L] :
     (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X'.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X'.presheaf) (forget₂ CommRingCat RingCat)
-          (X'.ringCatSheaf.2)⟩).obj (((Scheme.Modules.pullback g).obj
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1))))).obj
+          (X'.ringCatSheaf.property)⟩).obj (((Scheme.Modules.pullback g).obj
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L
+              (-1))))).obj
           (((Scheme.Modules.pullback g).obj L))) ≅
       SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf X'.presheaf
-        X'.ringCatSheaf.2) :=
+        X'.ringCatSheaf.property) :=
   Stacks.RingedSpace.tensorIsoUnitPullback g.toLRSHom.toShHom
-    (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L
-    (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso X.presheaf X.ringCatSheaf.2 L (-1))
+    (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L
+    (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso X.presheaf X.ringCatSheaf.property L (-1))
     (Stacks.RingedSpace.isIso_comparison _ _ _)
 
 /-- **Tag 0B3V's inverse-line comparison, with no hypothesis beyond the identification of the
@@ -101,9 +102,10 @@ noncomputable def inverseQuotientBaseChange
     (hL : Q'.L ≅ (Scheme.Modules.pullback g).obj Q.L) :
     (Scheme.Modules.pullback g).obj
       (letI := Q.invertible
-       Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)) ≅
+       Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)) ≅
       (letI := Q'.invertible
-       Stacks.SheafOfModules.Invertible.tensorPower X'.presheaf X'.ringCatSheaf.2 Q'.L (-1)) :=
+       Stacks.SheafOfModules.Invertible.tensorPower X'.presheaf X'.ringCatSheaf.property
+           Q'.L (-1)) :=
   letI := Q.invertible
   inverseQuotientBaseChangeIso g E E' Q Q' hL (inverseQuotientBaseChangePairing g Q.L)
 

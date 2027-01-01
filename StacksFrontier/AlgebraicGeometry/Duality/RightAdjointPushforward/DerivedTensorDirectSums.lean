@@ -92,6 +92,10 @@ Remark 15.60.11 and [Stacks, Tag 0A9T]) none is the tensor side.
 * [Stacks Project, Tag 0A9U](https://stacks.math.columbia.edu/tag/0A9U)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -259,7 +263,7 @@ private theorem ι_map_quasiCoherentDerivedTensor_map_app
       ((derivedTensor X).map
         ((DerivedCategoryB.derivedCategoryB (A := X.Modules)
           (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι.map f)).app L.obj := by
-  show ((derivedTensor X).map
+  change ((derivedTensor X).map
       ((DerivedCategoryB.derivedCategoryB (A := X.Modules)
         (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι.map f)).app L.obj ≫
     ((derivedTensor X).obj

@@ -75,9 +75,9 @@ private lemma exists_covering_refinement_in_B (J : Pretopology C) (B : Set C)
     exact hB _ i
   · intro j
     have hEq : Presieve.ofArrows
-        (fun i : { i : K.I // g.f i = j } ↦ (K.obj i.1).left)
-        (fun i ↦ (g.φ i.1).left ≫
-          eqToHom (congrArg (fun k ↦ (T.obj k).left) i.2)) =
+        (fun i : { i : K.I // g.f i = j } ↦ (K.obj i.val).left)
+        (fun i ↦ (g.φ i.val).left ≫
+          eqToHom (congrArg (fun k ↦ (T.obj k).left) i.property)) =
         Presieve.ofArrows (V (T.obj j).left) (f (T.obj j).left) := by
       apply le_antisymm
       · rintro Y a ⟨⟨j', i⟩, hj⟩
@@ -89,9 +89,9 @@ private lemma exists_covering_refinement_in_B (J : Pretopology C) (B : Set C)
         let k : { i : K.I // g.f i = j } := ⟨⟨j, i⟩, rfl⟩
         simpa [K, g] using (Presieve.ofArrows.mk k :
           Presieve.ofArrows
-            (fun i : { i : K.I // g.f i = j } ↦ (K.obj i.1).left)
-            (fun i ↦ (g.φ i.1).left ≫
-              eqToHom (congrArg (fun k ↦ (T.obj k).left) i.2)) _)
+            (fun i : { i : K.I // g.f i = j } ↦ (K.obj i.val).left)
+            (fun i ↦ (g.φ i.val).left ≫
+              eqToHom (congrArg (fun k ↦ (T.obj k).left) i.property)) _)
     rw [hEq]
     exact hJ (T.obj j).left
 
@@ -219,12 +219,12 @@ private lemma covering_of_finite_complement (J : Pretopology C) (B : Set C)
     {ι : Type w} {U : C} (V : ι → C) (f : ∀ i, V i ⟶ U)
     (S : Set ι) [Finite {i : ι // i ∉ S}]
     (hV : ∀ i, V i ∈ B)
-    (hJ : Presieve.ofArrows (fun i : {i : ι // i ∈ S} ↦ V i.1)
-      (fun i ↦ f i.1) ∈ J U) : Presieve.ofArrows V f ∈ J U := by
+    (hJ : Presieve.ofArrows (fun i : {i : ι // i ∈ S} ↦ V i.val)
+      (fun i ↦ f i.val) ∈ J U) : Presieve.ofArrows V f ∈ J U := by
   have h := covering_of_finite_adjoin J B hadjoin
-    (fun i : {i : ι // i ∈ S} ↦ V i.1) (fun i ↦ f i.1)
-    (fun i : {i : ι // i ∉ S} ↦ V i.1) (fun i ↦ f i.1)
-    (fun i ↦ hV i.1) (fun i ↦ hV i.1) hJ
+    (fun i : {i : ι // i ∈ S} ↦ V i.val) (fun i ↦ f i.val)
+    (fun i : {i : ι // i ∉ S} ↦ V i.val) (fun i ↦ f i.val)
+    (fun i ↦ hV i.val) (fun i ↦ hV i.val) hJ
   convert h using 1
   funext T
   ext q
@@ -233,7 +233,7 @@ private lemma covering_of_finite_complement (J : Pretopology C) (B : Set C)
     by_cases hi : i ∈ S
     · exact Presieve.ofArrows.mk (Sum.inl (⟨i, hi⟩ : {i : ι // i ∈ S}))
     · exact Presieve.ofArrows.mk (Sum.inr (⟨i, hi⟩ : {i : ι // i ∉ S}))
-  · rintro ⟨i | i⟩ <;> exact Presieve.ofArrows.mk i.1
+  · rintro ⟨i | i⟩ <;> exact Presieve.ofArrows.mk i.val
 
 /-- A family which becomes covering after reindexing along a map whose image omits only finitely
 many indices is covering. -/
@@ -250,13 +250,13 @@ private lemma covering_of_subfamily_with_finite_complement
     (hJ : Presieve.ofArrows (V ∘ r) (fun i ↦ f (r i)) ∈ J U) :
     Presieve.ofArrows V f ∈ J U := by
   let S : Set κ := Set.range r
-  have hS : Presieve.ofArrows (fun k : {k : κ // k ∈ S} ↦ V k.1)
-      (fun k ↦ f k.1) ∈ J U := by
+  have hS : Presieve.ofArrows (fun k : {k : κ // k ∈ S} ↦ V k.val)
+      (fun k ↦ f k.val) ∈ J U := by
     have hsurj : Function.Surjective (fun i : ι ↦ (⟨r i, ⟨i, rfl⟩⟩ : {k // k ∈ S})) := by
       rintro ⟨k, i, hi⟩
       exact ⟨i, Subtype.ext hi⟩
     rwa [← Presieve.ofArrows_comp_eq_of_surjective
-      (fun k : {k : κ // k ∈ S} ↦ f k.1) hsurj]
+      (fun k : {k : κ // k ∈ S} ↦ f k.val) hsurj]
   exact covering_of_finite_complement J B hadjoin V f S hV hS
 
 /-- Attaching, to a covering of a semi-representable object, a further family whose fibres over
@@ -279,7 +279,7 @@ private lemma covering_of_option_cofan_with_finite_old_fibres
   let p : L ⟶ Z := (FormalCoproduct.cofanHomEquiv (Option S) F Z).symm m
   intro j
   let r : {i : (F (some s)).I // (m (some s)).f i = j} → {i : L.I // p.f i = j} :=
-    fun i ↦ ⟨⟨some s, i.1⟩, i.2⟩
+    fun i ↦ ⟨⟨some s, i.val⟩, i.property⟩
   have hcompl : Finite {k : {i : L.I // p.f i = j} // k ∉ Set.range r} := by
     let g : {k : {i : L.I // p.f i = j} // k ∉ Set.range r} →
         {i : (F none).I // (m none).f i = j} := fun k ↦ by
@@ -306,10 +306,10 @@ private lemma covering_of_option_cofan_with_finite_old_fibres
       obtain rfl : a = s := Subsingleton.elim _ _
       exact (hk ⟨⟨i, hi⟩, rfl⟩).elim
   exact covering_of_subfamily_with_finite_complement J B hadjoin
-    (fun i : {i : L.I // p.f i = j} ↦ (L.obj i.1).left)
-    (fun i ↦ (p.φ i.1).left ≫
-      eqToHom (congrArg (fun k ↦ (Z.obj k).left) i.2))
-    r (fun i ↦ hB i.1.1 i.1.2) (hq j)
+    (fun i : {i : L.I // p.f i = j} ↦ (L.obj i.val).left)
+    (fun i ↦ (p.φ i.val).left ≫
+      eqToHom (congrArg (fun k ↦ (Z.obj k).left) i.property))
+    r (fun i ↦ hB i.val.1 i.val.2) (hq j)
 
 end Adjoin
 
@@ -354,7 +354,7 @@ private noncomputable def attachmentMap {i j : SimplexCategoryᵒᵖ} (f : i ⟶
   (FormalCoproduct.cofanHomEquiv _ _ _).symm
     (fun a ↦ match a with
       | none => K.map f ≫ attachmentInclusion K A N j
-      | some a => attachmentCell K A N d j (U.map f a.1))
+      | some a => attachmentCell K A N d j (U.map f a.val))
 
 private lemma attachmentInclusion_map {i j : SimplexCategoryᵒᵖ} (f : i ⟶ j) :
     attachmentInclusion K A N i ≫ attachmentMap K A N d f =
@@ -362,7 +362,7 @@ private lemma attachmentInclusion_map {i j : SimplexCategoryᵒᵖ} (f : i ⟶ j
   congrFun ((FormalCoproduct.cofanHomEquiv _ _ _).apply_symm_apply _) none
 
 variable (hd : ∀ {i j} (f : i ⟶ j) (a : {a : U.obj i // a ∈ A.obj i}),
-  d i a ≫ K.map f = d j ⟨U.map f a.1, A.map f a.2⟩)
+  d i a ≫ K.map f = d j ⟨U.map f a.val, A.map f a.property⟩)
 
 include hd in
 private lemma attachmentCell_map {i j : SimplexCategoryᵒᵖ} (f : i ⟶ j) (a : U.obj i) :
@@ -391,7 +391,7 @@ private lemma attachment_hom_ext (j : SimplexCategoryᵒᵖ) {T : FormalCoproduc
   | some a =>
     change (FormalCoproduct.cofan _ (attachmentFamily K A N j)).inj (some a) ≫ f =
       (FormalCoproduct.cofan _ (attachmentFamily K A N j)).inj (some a) ≫ g
-    simpa only [attachmentCell, dite_eq_right a.2] using hN a.1
+    simpa only [attachmentCell, dite_eq_right a.property] using hN a.val
 
 /- Unrelated to the cell attachment of the polynomial simplicial resolutions
 (`CommAlgCat.attachCells`), which adjoins polynomial generators in a single degree to a simplicial
@@ -434,7 +434,7 @@ private lemma isIso_attachmentInclusion (j : SimplexCategoryᵒᵖ)
   let r : attachmentLevel K A N j ⟶ K.obj j :=
     (FormalCoproduct.cofanHomEquiv _ _ _).symm (fun a ↦ match a with
       | none => 𝟙 _
-      | some a => False.elim (a.2 (h a.1)))
+      | some a => False.elim (a.property (h a.val)))
   have hr : attachmentInclusion K A N j ≫ r = 𝟙 _ :=
     congrFun ((FormalCoproduct.cofanHomEquiv _ _ _).apply_symm_apply _) none
   refine ⟨⟨r, hr, ?_⟩⟩
@@ -445,7 +445,7 @@ private lemma isIso_attachmentInclusion (j : SimplexCategoryᵒᵖ)
     change attachmentInclusion K A N j ≫ r ≫ attachmentInclusion K A N j = _
     rw [← Category.assoc, hr, Category.id_comp]
     simp [FormalCoproduct.cofanHomEquiv]
-  | some a => exact (a.2 (h a.1)).elim
+  | some a => exact (a.property (h a.val)).elim
 
 private lemma subcomplex_map_notMem_of_epi {i j : SimplexCategoryᵒᵖ}
     (f : i ⟶ j) [Epi f.unop] {a : U.obj i} (ha : a ∉ A.obj i) :
@@ -472,8 +472,8 @@ private lemma attachmentMap_components_of_epi
     change IsIso ((K.map f).φ b ≫ 𝟙 _)
     simpa only [Category.comp_id] using hK f b
   | some a =>
-    have ha : U.map f a.1 ∉ A.obj j := subcomplex_map_notMem_of_epi A f a.2
-    change IsIso ((attachmentCell K A N d j (U.map f a.1)).φ b)
+    have ha : U.map f a.val ∉ A.obj j := subcomplex_map_notMem_of_epi A f a.property
+    change IsIso ((attachmentCell K A N d j (U.map f a.val)).φ b)
     rw [attachmentCell, dite_eq_right ha]
     change IsIso (𝟙 (N.obj b))
     infer_instance
@@ -489,14 +489,14 @@ variable {L : SimplicialObject (FormalCoproduct.{w} C)} (t : K ⟶ L)
     (e : ∀ j, U.obj j → (N ⟶ L.obj j))
     (he : ∀ {i j} (f : i ⟶ j) (a : U.obj i),
       e i a ≫ L.map f = e j (U.map f a))
-    (hde : ∀ j (a : {a : U.obj j // a ∈ A.obj j}), d j a ≫ t.app j = e j a.1)
+    (hde : ∀ j (a : {a : U.obj j // a ∈ A.obj j}), d j a ≫ t.app j = e j a.val)
 
 /-- One degree of the map out of an attachment determined by a map out of `K` and a compatible
 family of maps out of the attached copies of `N`. -/
 private noncomputable def attachmentDescApp (j : SimplexCategoryᵒᵖ) :
     attachmentLevel K A N j ⟶ L.obj j :=
   (FormalCoproduct.cofanHomEquiv _ _ _).symm
-    (fun a ↦ match a with | none => t.app j | some a => e j a.1)
+    (fun a ↦ match a with | none => t.app j | some a => e j a.val)
 
 private lemma attachmentInclusion_desc (j : SimplexCategoryᵒᵖ) :
     attachmentInclusion K A N j ≫ attachmentDescApp K A N t e j = t.app j :=
@@ -622,8 +622,8 @@ private lemma stdSimplex_top_not_boundary_eq_id (n : ℕ)
 private instance boundary_top_complement_subsingleton (n : ℕ) :
     Subsingleton {a : (Δ[n] : SSet.{w}).obj (op ⦋n⦌) //
       a ∉ (SSet.boundary n).obj (op ⦋n⦌)} :=
-  ⟨fun a b ↦ Subtype.ext ((stdSimplex_top_not_boundary_eq_id n a.1 a.2).trans
-    (stdSimplex_top_not_boundary_eq_id n b.1 b.2).symm)⟩
+  ⟨fun a b ↦ Subtype.ext ((stdSimplex_top_not_boundary_eq_id n a.val a.property).trans
+    (stdSimplex_top_not_boundary_eq_id n b.val b.property).symm)⟩
 
 private lemma isIso_boundaryAttachment_app_of_lt
     (K : SimplicialObject (FormalCoproduct.{w} C)) (n : ℕ) (N : FormalCoproduct.{w} C)
@@ -631,7 +631,7 @@ private lemma isIso_boundaryAttachment_app_of_lt
       (N ⟶ K.obj j))
     (hd : ∀ {i j} (f : i ⟶ j)
       (a : {a : (Δ[n] : SSet.{w}).obj i // a ∈ (SSet.boundary n).obj i}),
-      d i a ≫ K.map f = d j ⟨(Δ[n] : SSet.{w}).map f a.1, (SSet.boundary n).map f a.2⟩)
+      d i a ≫ K.map f = d j ⟨(Δ[n] : SSet.{w}).map f a.val, (SSet.boundary n).map f a.property⟩)
     {m : ℕ} (hm : m < n) :
     IsIso ((attachmentι K (SSet.boundary n) N d hd).app (op ⦋m⦌)) := by
   apply isIso_attachmentInclusion
@@ -660,7 +660,7 @@ private theorem isIso_truncation_map_of_isIso_app {D : Type u} [Category.{v} D]
     IsIso ((SimplicialObject.truncation n).map f) := by
   have (a : (SimplexCategory.Truncated n)ᵒᵖ) :
       IsIso (((SimplicialObject.truncation n).map f).app a) :=
-    h a.unop.1.len a.unop.property
+    h a.unop.obj.len a.unop.property
   apply NatIso.isIso_of_isIso_app
 
 /-- A functor `F : ℕ ⥤ D` is eventually constant from `n` if every transition map
@@ -751,8 +751,8 @@ simplicial operator, the map to the matching object has finite fibres. -/
 private lemma finite_matching_fibre_of_degenerate
     {X : C} (K : SimplicialObject (FormalCoproduct.{w} (Over X))) (n : ℕ)
     (hdeg : ∀ i : (K.obj (op ⦋n + 1⦌)).I,
-      ∃ (m : Fin (n + 1)) (f : ⦋n + 1⦌ ⟶ ⦋m.1⦌),
-        Epi f ∧ ∃ y : (K.obj (op ⦋m.1⦌)).I,
+      ∃ (m : Fin (n + 1)) (f : ⦋n + 1⦌ ⟶ ⦋m.val⦌),
+        Epi f ∧ ∃ y : (K.obj (op ⦋m.val⦌)).I,
           i = (K.map f.op).f y) :
     ∀ j, Finite {i : (K.obj (op ⦋n + 1⦌)).I //
       (((SimplicialObject.coskAdj n).unit.app K).app (op ⦋n + 1⦌)).f i = j} := by
@@ -760,30 +760,30 @@ private lemma finite_matching_fibre_of_degenerate
   let c := (SimplicialObject.coskAdj n).unit.app K
   intro j
   let choosePair (i : (K.obj (op ⦋n + 1⦌)).I) :
-      Σ m : Fin (n + 1), {f : ⦋n + 1⦌ ⟶ ⦋m.1⦌ // Epi f} :=
+      Σ m : Fin (n + 1), {f : ⦋n + 1⦌ ⟶ ⦋m.val⦌ // Epi f} :=
     ⟨Classical.choose (hdeg i),
       ⟨Classical.choose (Classical.choose_spec (hdeg i)),
         (Classical.choose_spec (Classical.choose_spec (hdeg i))).1⟩⟩
   have hinj : Function.Injective
       (fun i : {i : (K.obj (op ⦋n + 1⦌)).I // (c.app _).f i = j} ↦
-        choosePair i.1) := by
+        choosePair i.val) := by
     intro i i' hh
     rcases i with ⟨i, hi⟩
     rcases i' with ⟨i', hi'⟩
     have hrepr (k : (K.obj (op ⦋n + 1⦌)).I) :
-        ∃ y : (K.obj (op ⦋(choosePair k).1.1⦌)).I,
-          k = (K.map (choosePair k).2.1.op).f y :=
+        ∃ y : (K.obj (op ⦋(choosePair k).1.val⦌)).I,
+          k = (K.map (choosePair k).2.val.op).f y :=
       (Classical.choose_spec (Classical.choose_spec (hdeg k))).2
     change choosePair i = choosePair i' at hh
     generalize hp : choosePair i = p at hh
     generalize hp' : choosePair i' = p' at hh
     change p = p' at hh
     cases hh
-    let f := p.2.1
-    have : Epi f := p.2.2
+    let f := p.2.val
+    have : Epi f := p.2.property
     have : IsSplitEpi f := isSplitEpi_of_epi f
-    obtain ⟨y, hy⟩ : ∃ y : (K.obj (op ⦋p.1.1⦌)).I, i = (K.map p.2.1.op).f y := hp ▸ hrepr i
-    obtain ⟨y', hy'⟩ : ∃ y : (K.obj (op ⦋p.1.1⦌)).I, i' = (K.map p.2.1.op).f y :=
+    obtain ⟨y, hy⟩ : ∃ y : (K.obj (op ⦋p.1.val⦌)).I, i = (K.map p.2.val.op).f y := hp ▸ hrepr i
+    obtain ⟨y', hy'⟩ : ∃ y : (K.obj (op ⦋p.1.val⦌)).I, i' = (K.map p.2.val.op).f y :=
       hp' ▸ hrepr i'
     let s := section_ f
     have hs : s ≫ f = 𝟙 _ := IsSplitEpi.id f
@@ -793,7 +793,8 @@ private lemma finite_matching_fibre_of_degenerate
       _ = (K.map f.op).f ((K.map s.op).f i) := by
         rw [hy, map_f_map_f_of_comp_eq_id K hs]
       _ = (K.map f.op).f ((K.map s.op).f i') :=
-        congrArg _ (map_f_eq_of_coskUnit_f_eq K n (Nat.lt_succ_iff.mp p.1.2) s (hi.trans hi'.symm))
+        congrArg _ (map_f_eq_of_coskUnit_f_eq K n (Nat.lt_succ_iff.mp p.1.isLt) s
+            (hi.trans hi'.symm))
       _ = (K.map f.op).f y' := by
         rw [hy', map_f_map_f_of_comp_eq_id K hs]
       _ = i' := hy'.symm
@@ -804,8 +805,8 @@ simplicial operator. -/
 private def DegenerateAbove
     {X : C} (K : SimplicialObject (FormalCoproduct.{w} (Over X))) (n : ℕ) : Prop :=
   ∀ (m : ℕ), n < m → ∀ i : (K.obj (op ⦋m⦌)).I,
-    ∃ (k : Fin (n + 1)) (f : ⦋m⦌ ⟶ ⦋k.1⦌), Epi f ∧
-      ∃ y : (K.obj (op ⦋k.1⦌)).I, i = (K.map f.op).f y
+    ∃ (k : Fin (n + 1)) (f : ⦋m⦌ ⟶ ⦋k.val⦌), Epi f ∧
+      ∃ y : (K.obj (op ⦋k.val⦌)).I, i = (K.map f.op).f y
 
 private lemma finite_matching_fibre_of_degenerateAbove
     {X : C} (K : SimplicialObject (FormalCoproduct.{w} (Over X))) (n : ℕ)
@@ -823,8 +824,8 @@ private lemma degenerateAbove_attachment
     (hd : ∀ {i j} (f : i ⟶ j)
       (a : {a : (Δ[n + 1] : SSet.{w}).obj i //
         a ∈ (SSet.boundary (n + 1)).obj i}),
-      d i a ≫ K.map f = d j ⟨(Δ[n + 1] : SSet.{w}).map f a.1,
-        (SSet.boundary (n + 1)).map f a.2⟩)
+      d i a ≫ K.map f = d j ⟨(Δ[n + 1] : SSet.{w}).map f a.val,
+        (SSet.boundary (n + 1)).map f a.property⟩)
     (hK : DegenerateAbove K n) :
     DegenerateAbove (attachCells K (SSet.boundary (n + 1)) N d hd) (n + 1) := by
   classical
@@ -833,7 +834,7 @@ private lemma degenerateAbove_attachment
   cases o with
   | none =>
     obtain ⟨k, f, hf, y, hy⟩ := hK m (by omega) b
-    refine ⟨⟨k.1, by omega⟩, f, hf, ⟨none, y⟩, ?_⟩
+    refine ⟨⟨k.val, by omega⟩, f, hf, ⟨none, y⟩, ?_⟩
     change (⟨none, b⟩ : (attachmentLevel K (SSet.boundary (n + 1)) N
       (op ⦋m⦌)).I) =
       (attachmentInclusion K (SSet.boundary (n + 1)) N _).f
@@ -843,21 +844,21 @@ private lemma degenerateAbove_attachment
         (attachmentLevel K (SSet.boundary (n + 1)) N
           (op ⦋m⦌)).I)) hy
   | some a =>
-    let f : ⦋m⦌ ⟶ ⦋n + 1⦌ := SSet.stdSimplex.objEquiv a.1
-    have hf : Epi f := epi_objEquiv_of_notMem_boundary a.1 a.2
+    let f : ⦋m⦌ ⟶ ⦋n + 1⦌ := SSet.stdSimplex.objEquiv a.val
+    have hf : Epi f := epi_objEquiv_of_notMem_boundary a.val a.property
     let a₀ : (Δ[n + 1] : SSet.{w}).obj (op ⦋n + 1⦌) :=
       SSet.stdSimplex.objEquiv.symm (𝟙 _)
     have ha₀ : a₀ ∉ (SSet.boundary (n + 1)).obj (op ⦋n + 1⦌) :=
       SSet.stdSimplex.notMem_boundary (n + 1)
     refine ⟨⟨n + 1, by omega⟩, f, hf, ⟨some ⟨a₀, ha₀⟩, b⟩, ?_⟩
-    have hmap : (Δ[n + 1] : SSet.{w}).map f.op a₀ = a.1 := by
-      change SSet.stdSimplex.objEquiv.symm (f ≫ 𝟙 _) = a.1
+    have hmap : (Δ[n + 1] : SSet.{w}).map f.op a₀ = a.val := by
+      change SSet.stdSimplex.objEquiv.symm (f ≫ 𝟙 _) = a.val
       simp [f]
     change (⟨some a, b⟩ : (attachmentLevel K (SSet.boundary (n + 1)) N
       (op ⦋m⦌)).I) =
       (attachmentCell K (SSet.boundary (n + 1)) N d _
         ((Δ[n + 1] : SSet.{w}).map f.op a₀)).f b
-    rw [hmap, attachmentCell, dite_eq_right a.2]
+    rw [hmap, attachmentCell, dite_eq_right a.property]
     rfl
 
 end Degeneracy
@@ -891,41 +892,41 @@ private lemma exists_boundary_cells
       (∀ {i j} (f : i ⟶ j)
         (a : {a : (Δ[n + 1] : SSet.{w}).obj i // a ∈ (SSet.boundary (n + 1)).obj i}),
         d i a ≫ K.map f =
-          d j ⟨(Δ[n + 1] : SSet.{w}).map f a.1, (SSet.boundary (n + 1)).map f a.2⟩) ∧
+          d j ⟨(Δ[n + 1] : SSet.{w}).map f a.val, (SSet.boundary (n + 1)).map f a.property⟩) ∧
       ∃ (e : ∀ j, (Δ[n + 1] : SSet.{w}).obj j →
         (N ⟶ ((SimplicialObject.cosk n).obj K).obj j)),
       (∀ {i j} (f : i ⟶ j) (a : (Δ[n + 1] : SSet.{w}).obj i),
         e i a ≫ ((SimplicialObject.cosk n).obj K).map f =
           e j ((Δ[n + 1] : SSet.{w}).map f a)) ∧
-      (∀ j a, d j a ≫ ((SimplicialObject.coskAdj n).unit.app K).app j = e j a.1) ∧
+      (∀ j a, d j a ≫ ((SimplicialObject.coskAdj n).unit.app K).app j = e j a.val) ∧
       e (op ⦋n + 1⦌) (SSet.stdSimplex.objEquiv.symm (𝟙 ⦋n + 1⦌)) = q := by
   obtain ⟨b, hb⟩ := exists_matching_boundary K n N q
   let d : ∀ j, {a : (Δ[n + 1] : SSet.{max v w}).obj j //
       a ∈ (SSet.boundary (n + 1)).obj j} → (N ⟶ K.obj j) :=
-    fun j a ↦ b.app j ⟨a.1, (boundary_le_skeleton n) j a.2⟩
+    fun j a ↦ b.app j ⟨a.val, (boundary_le_skeleton n) j a.property⟩
   have hd : ∀ {i j} (f : i ⟶ j)
       (a : {a : (Δ[n + 1] : SSet.{max v w}).obj i //
         a ∈ (SSet.boundary (n + 1)).obj i}),
       d i a ≫ K.map f =
-        d j ⟨(Δ[n + 1] : SSet.{max v w}).map f a.1,
-          (SSet.boundary (n + 1)).map f a.2⟩ := fun {i _} f a ↦
-    (NatTrans.naturality_apply b f ⟨a.1, (boundary_le_skeleton n) i a.2⟩).symm
+        d j ⟨(Δ[n + 1] : SSet.{max v w}).map f a.val,
+          (SSet.boundary (n + 1)).map f a.property⟩ := fun {i _} f a ↦
+    (NatTrans.naturality_apply b f ⟨a.val, (boundary_le_skeleton n) i a.property⟩).symm
   let τ : (Δ[n + 1] : SSet.{max v w}) ⟶
       ((SimplicialObject.cosk n).obj K) ⋙ coyoneda.obj (op N) :=
     SSet.yonedaEquiv.symm q
-  refine ⟨fun j a ↦ d j ⟨stdSimplexUniverseMap (n + 1) j a.1,
-      stdSimplexUniverseMap_boundary (n + 1) j a.1 a.2⟩, ?_,
+  refine ⟨fun j a ↦ d j ⟨stdSimplexUniverseMap (n + 1) j a.val,
+      stdSimplexUniverseMap_boundary (n + 1) j a.val a.property⟩, ?_,
     fun j a ↦ τ.app j (stdSimplexUniverseMap (n + 1) j a), ?_, ?_, ?_⟩
   · intro i j f a
     simpa only [stdSimplexUniverseMap_map] using
-      hd f ⟨stdSimplexUniverseMap (n + 1) i a.1,
-        stdSimplexUniverseMap_boundary (n + 1) i a.1 a.2⟩
+      hd f ⟨stdSimplexUniverseMap (n + 1) i a.val,
+        stdSimplexUniverseMap_boundary (n + 1) i a.val a.property⟩
   · intro i j f a
     simp [stdSimplexUniverseMap_map, Functor.comp_map, coyoneda]
   · exact fun j a ↦
-      congrArg (fun f ↦ f ⟨stdSimplexUniverseMap (n + 1) j a.1,
+      congrArg (fun f ↦ f ⟨stdSimplexUniverseMap (n + 1) j a.val,
         (boundary_le_skeleton n) j
-          (stdSimplexUniverseMap_boundary (n + 1) j a.1 a.2)⟩)
+          (stdSimplexUniverseMap_boundary (n + 1) j a.val a.property)⟩)
         (NatTrans.congr_app hb j)
   · change q ≫ ((SimplicialObject.cosk n).obj K).map (𝟙 _) = q
     simp
@@ -946,13 +947,13 @@ private lemma isCoveringOver_attachmentDesc_top
     (hd : ∀ {i j} (f : i ⟶ j)
       (a : {a : (Δ[n + 1] : SSet.{w}).obj i // a ∈ (SSet.boundary (n + 1)).obj i}),
       d i a ≫ K.map f =
-        d j ⟨(Δ[n + 1] : SSet.{w}).map f a.1, (SSet.boundary (n + 1)).map f a.2⟩)
+        d j ⟨(Δ[n + 1] : SSet.{w}).map f a.val, (SSet.boundary (n + 1)).map f a.property⟩)
     (e : ∀ j, (Δ[n + 1] : SSet.{w}).obj j →
       (N ⟶ ((SimplicialObject.cosk n).obj K).obj j))
     (he : ∀ {i j} (f : i ⟶ j) (a : (Δ[n + 1] : SSet.{w}).obj i),
       e i a ≫ ((SimplicialObject.cosk n).obj K).map f =
         e j ((Δ[n + 1] : SSet.{w}).map f a))
-    (hde : ∀ j a, d j a ≫ ((SimplicialObject.coskAdj n).unit.app K).app j = e j a.1)
+    (hde : ∀ j a, d j a ≫ ((SimplicialObject.coskAdj n).unit.app K).app j = e j a.val)
     (heq : e (op ⦋n + 1⦌) (SSet.stdSimplex.objEquiv.symm (𝟙 ⦋n + 1⦌)) = q)
     (hB : ∀ i, ((K.obj (op ⦋n + 1⦌)).obj i).left ∈ B) (hN : ∀ i, (N.obj i).left ∈ B)
     (hq : IsCoveringOver J q)
@@ -1181,13 +1182,13 @@ theorem exists_hypercovering_with_objects_in
     change IsIso (𝟙 (T.obj i))
     infer_instance
   have hs : ∀ n (Q : {K // Good n K}),
-      ∃ R : {L // Good (n + 1) L}, ∃ f : Q.1 ⟶ R.1,
+      ∃ R : {L // Good (n + 1) L}, ∃ f : Q.val ⟶ R.val,
         IsIso ((SimplicialObject.truncation n).map f) ∧
         IsCoveringOver J
-          (((SimplicialObject.coskAdj n).unit.app R.1).app (op ⦋n + 1⦌)) := by
+          (((SimplicialObject.coskAdj n).unit.app R.val).app (op ⦋n + 1⦌)) := by
     intro n Q
     obtain ⟨L, hL, f, hf, hc⟩ :=
-      exists_next_attachment J B hcover hadjoin n Q.1 Q.2.1 Q.2.2.1 Q.2.2.2
+      exists_next_attachment J B hcover hadjoin n Q.val Q.property.1 Q.property.2.1 Q.property.2.2
     exact ⟨⟨L, hL⟩, f, hf, hc⟩
   choose next incl htr hcov using hs
   let seq : (n : ℕ) → {K // Good n K} :=
@@ -1204,7 +1205,7 @@ theorem exists_hypercovering_with_objects_in
   have hKB : ∀ a i, ((K.obj a).obj i).left ∈ B := by
     intro a
     rw [hobj a]
-    exact (seq a.unop.len).2.1 a
+    exact (seq a.unop.len).property.1 a
   refine ⟨K, ⟨?_, ?_⟩, fun n i ↦ hKB (op ⦋n⦌) i⟩
   · have hc : IsCoveringOver J
         ((ι 0).app (op ⦋0⦌) ≫ terminal.from (K.obj (op ⦋0⦌))) := by

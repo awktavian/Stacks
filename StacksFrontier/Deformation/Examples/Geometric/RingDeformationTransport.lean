@@ -315,12 +315,12 @@ public theorem bijective_mapIsomorphismClasses_ringDeformationTransport
     · exact Subtype.ext (Over.OverMorphism.ext
         (congrArg (fun m => (Subtype.val m).left) i.inv_hom_id))
   · intro z
-    refine ⟨⟨Over.mapIsoSection (transportIso (Λ := Λ) e he) z.1, z.2⟩, ⟨?_⟩⟩
-    have hz := isHomLift_id_mapIsoSectionIso e he z.1 z.2
-    refine ⟨⟨(Over.mapIsoSectionIso (transportIso (Λ := Λ) e he) z.1).hom, hz.1⟩,
-      ⟨(Over.mapIsoSectionIso (transportIso (Λ := Λ) e he) z.1).inv, hz.2⟩, ?_, ?_⟩
-    · exact Subtype.ext (Over.mapIsoSectionIso (transportIso (Λ := Λ) e he) z.1).hom_inv_id
-    · exact Subtype.ext (Over.mapIsoSectionIso (transportIso (Λ := Λ) e he) z.1).inv_hom_id
+    refine ⟨⟨Over.mapIsoSection (transportIso (Λ := Λ) e he) z.val, z.property⟩, ⟨?_⟩⟩
+    have hz := isHomLift_id_mapIsoSectionIso e he z.val z.property
+    refine ⟨⟨(Over.mapIsoSectionIso (transportIso (Λ := Λ) e he) z.val).hom, hz.1⟩,
+      ⟨(Over.mapIsoSectionIso (transportIso (Λ := Λ) e he) z.val).inv, hz.2⟩, ?_, ?_⟩
+    · exact Subtype.ext (Over.mapIsoSectionIso (transportIso (Λ := Λ) e he) z.val).hom_inv_id
+    · exact Subtype.ext (Over.mapIsoSectionIso (transportIso (Λ := Λ) e he) z.val).inv_hom_id
 
 /-- **The transport of deformations along an isomorphism of algebras is an isomorphism on tangent
 spaces.** This is `Deformation.Examples.bijective_mapIsomorphismClasses_ringDeformationTransport`
@@ -361,7 +361,7 @@ public theorem bijective_differential_comp_ringDeformationTransport
     (isCofiberedInGroupoids_ringDeformationProjection (Λ := Λ) (k := k) (P := R))
     (isCofiberedInGroupoids_ringDeformationProjection (Λ := Λ) (k := k) (P := S))
     φ (ringDeformationTransport (Λ := Λ) e he) (augmentedDualNumbers (Λ := Λ) (k := k))
-  show Function.Bijective (mapIsomorphismClasses h𝓕
+  change Function.Bijective (mapIsomorphismClasses h𝓕
     (isCofiberedInGroupoids_ringDeformationProjection (Λ := Λ) (k := k) (P := S))
     (BasedFunctor.comp φ (ringDeformationTransport (Λ := Λ) e he))
     (augmentedDualNumbers (Λ := Λ) (k := k)))

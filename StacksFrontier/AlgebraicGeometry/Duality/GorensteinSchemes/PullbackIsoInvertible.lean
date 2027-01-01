@@ -49,6 +49,10 @@ Mathlib attaches to `f`:
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
@@ -83,11 +87,6 @@ abbrev modTensor (X : Scheme.{u}) :
     _root_.SheafOfModules.{u} (modRingSheaf X) ⥤ _root_.SheafOfModules.{u} (modRingSheaf X) ⥤
       _root_.SheafOfModules.{u} (modRingSheaf X) :=
   Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (schemeRingSheaf X)
-
-/-- **`Mod(𝒪_X)` is abelian.** -/
-instance abelianModules (X : Scheme.{u}) :
-    Abelian (_root_.SheafOfModules.{u} (modRingSheaf X)) :=
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian (schemeRingSheaf X)
 
 /-! ### The pullback of an isomorphism of schemes, as an equivalence -/
 

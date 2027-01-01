@@ -102,12 +102,12 @@ theorem exists_invariantAffineOpen_iSup_eq_top (G : GroupoidScheme S)
         (∀ i, (i : G.objects.left) ∈ V i) ∧ ⨆ i, V i = ⊤ := by
   classical
   choose V hVaff hVmem hVinv using fun i : {x : G.objects.left // HasAffineOrbit G x} =>
-    exists_invariant_affine_open_of_orbit_subset_affine G i.1 i.2
+    exists_invariant_affine_open_of_orbit_subset_affine G i.val i.property
   refine ⟨V, hVaff, hVinv, hVmem, ?_⟩
   by_contra hne
   obtain ⟨x, hx⟩ : ((⨆ i, V i : G.objects.left.Opens) : Set G.objects.left)ᶜ.Nonempty := by
     rwa [Set.nonempty_compl, ne_eq, Opens.coe_eq_univ]
-  obtain ⟨y, hyZ, hy⟩ := h3 _ (isClosed_compl_iff.2 (⨆ i, V i).2) ⟨x, hx⟩
+  obtain ⟨y, hyZ, hy⟩ := h3 _ (isClosed_compl_iff.2 (⨆ i, V i).is_open') ⟨x, hx⟩
   exact hyZ (Opens.mem_iSup.2 ⟨⟨y, hy⟩, hVmem ⟨y, hy⟩⟩)
 
 /-! ### The restriction to an invariant affine open is an affine groupoid -/

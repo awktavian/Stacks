@@ -37,7 +37,7 @@ theorem isZero_restrict_pushforward_of_disjoint {U V : X.Opens} (h : U ⊓ V = �
   ext x
   simp only [Opens.coe_bot, Set.mem_empty_iff_false, iff_false]
   intro hx
-  have : (V.ι x : X) ∈ (U ⊓ V : X.Opens) := ⟨Scheme.Opens.ι_image_le U W hx, x.2⟩
+  have : (V.ι x : X) ∈ (U ⊓ V : X.Opens) := ⟨Scheme.Opens.ι_image_le U W hx, x.property⟩
   rwa [h] at this
 
 variable (U V : X.Opens)

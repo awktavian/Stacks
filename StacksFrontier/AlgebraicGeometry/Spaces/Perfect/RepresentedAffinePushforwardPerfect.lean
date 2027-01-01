@@ -45,18 +45,25 @@ All in the namespace `AlgebraicGeometry.Space`.
 * [Stacks Project, Tag 06BZ](https://stacks.math.columbia.edu/tag/06BZ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -76,19 +83,19 @@ local instance additive_modulePushforward' {X Y : AlgebraicSpaces B S hS} (f : X
 section RightDerived
 
 variable {W Y : AlgebraicSpaces B S hS} (g : W ⟶ Y)
-  (RF : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+  (RF : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
   (α : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
   [RF.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
 
 include α in
 /-- **A bounded below complex of acyclic modules computes the derived direct image**: if every
 term of a complex `K` in degrees `≥ n` is right acyclic for the direct image `g_*`, then
 `Rg_*(K) ≅ g_*K`, for every right derived functor `Rg_*` of the direct image (Stacks 015E). -/
 theorem nonempty_rightDerived_obj_iso_of_rightAcyclic
-    (K : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) (n : ℤ) [K.IsStrictlyGE n]
+    (K : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ) (n : ℤ) [K.IsStrictlyGE n]
     (hK : ∀ i, (modulePushforward B S hS g).rightAcyclic (K.X i)) :
     Nonempty (RF.obj (DerivedCategory.Q.obj K) ≅
       DerivedCategory.Q.obj (((modulePushforward B S hS g).mapHomologicalComplex
@@ -265,6 +272,8 @@ theorem exists_iso_representedAffineDerivedSections_derivedPushforward
         DerivedCategory.Q.mapIso e₃ ≪≫ (Φ.mapDerivedCategoryFactors.app _).symm) ≪≫
     (asIso ((representedAffineDerivedAdjunction B S hS U).unit.app _)).symm⟩
 
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
+  [IsAffine ((BigFppfOver.toScheme B S hS).obj U')] in
 /-- A perfect morphism of representable algebraic spaces has perfect underlying morphism of
 schemes: the identity charts of the two representables form a commuting square of étale charts. -/
 theorem perfect_toScheme_map_of_isPerfect

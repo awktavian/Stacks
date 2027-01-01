@@ -45,10 +45,9 @@ isomorphisms assembled here and the canonical map has to be proved.
 Three instances are restated in the shape the replacement sites present — the finite type of the
 ideal, [Stacks, Tag 099F]'s reflector along it, and the additivity of the direct image along `g`.
 All three are the same discrimination-tree gap that `PushforwardTopoi.lean` documents for the
-additivity of the direct image, and that `PushforwardCompletionTopos.lean` documents for the
-reflector: `AlgebraicGeometry.RingedTopos.toRingedSite` and `denseReplacement` are reducible
-abbreviations for structure literals, whose fields reduce away under the reducible transparency of
-the discrimination tree. In each case the explicit term elaborates and only the search fails.
+additivity of the direct image: `denseReplacement` is a reducible abbreviation for a structure
+literal, whose fields reduce away under the reducible transparency of the discrimination tree.
+In each case the explicit term elaborates and only the search fails.
 
 *The derived category must be the standard one, at high priority.* `HasDerivedCategory.standard`
 is declared a local instance at priority `100000`, as in
@@ -85,6 +84,10 @@ registrations stay where they are.
 * [Stacks Project, Tag 0A0G](https://stacks.math.columbia.edu/tag/0A0G)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Cohomology
@@ -95,10 +98,10 @@ namespace AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-variable (X : RingedTopos.{u, u, u}) {C' : Type u} [SmallCategory C']
+variable (X : RingedSite.{u, u, u}) {C' : Type u} [SmallCategory C']
   (J' : GrothendieckTopology C') (v : X.C ⥤ C') [v.IsDenseSubsite X.J J']
   (I : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O))))
+    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
   [I.toSheafOfModules.IsFiniteType]
   [∀ U : C', HasWeakSheafify (J'.over U) AddCommGrpCat.{u}]
   [∀ U : C', (J'.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -134,25 +137,32 @@ with `ℐ` at that morphism, and therefore the one along which the completions o
 taken. -/
 abbrev denseReplacementIdeal : SheafOfModules.Submodule
     (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).toRingedSite.O)) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).O)) :=
   RingedSite.inverseImageIdealSheaf.{u} (denseRestrictSite X J' v) I
 
 /-- `v^{-1}ℐ · 𝒪_{X'}` is of finite type, because `ℐ` is. This is
 `AlgebraicGeometry.RingedSite.isFiniteType_inverseImageIdealSheaf`, restated at the replacement
 site, whose presentation as a structure literal keeps instance search from finding it. -/
-instance isFiniteType_denseReplacementIdeal :
+theorem isFiniteType_denseReplacementIdeal :
     (denseReplacementIdeal X J' v I).toSheafOfModules.IsFiniteType :=
   RingedSite.isFiniteType_inverseImageIdealSheaf.{u}
     (denseRestrictSite X J' v) I inferInstance
 
+attribute [local instance] AlgebraicGeometry.RingedToposHom.isFiniteType_denseReplacementIdeal
+
+omit [∀ U : C', HasWeakSheafify (J'.over U) AddCommGrpCat.{u}]
+    [∀ U : C', (J'.over U).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- [Stacks, Tag 099F] at the replacement site and `v^{-1}ℐ · 𝒪_{X'}`: the inclusion of the
 derived-complete objects has a left adjoint, so the derived completion functor along that ideal
 exists. Restated for the same reason as `isFiniteType_denseReplacementIdeal`. -/
-instance isRightAdjoint_ι_isDerivedComplete_denseReplacementIdeal :
+theorem isRightAdjoint_ι_isDerivedComplete_denseReplacementIdeal :
     (ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u}
-      (denseReplacement X J' v).toRingedSite (denseReplacementIdeal X J' v I))).IsRightAdjoint :=
+      (denseReplacement X J' v) (denseReplacementIdeal X J' v I))).IsRightAdjoint :=
   RingedSite.isRightAdjoint_ι_isDerivedComplete.{u}
-    (denseReplacement X J' v).toRingedSite (denseReplacementIdeal X J' v I)
+    (denseReplacement X J' v) (denseReplacementIdeal X J' v I)
+
+attribute [local instance]
+  AlgebraicGeometry.RingedToposHom.isRightAdjoint_ι_isDerivedComplete_denseReplacementIdeal
 
 /-- **The ringed-sites case of [Stacks, Tag 0A0G] at the dense-subsite restriction `X' ⟶ X`.**
 The canonical comparison map `(Rr_*E)^∧ ⟶ Rr_*(E^∧)` is invertible at every `E`, the completion
@@ -164,7 +174,7 @@ the inverse of the replacement equivalence is a morphism of ringed *sites*, so t
 case applies to it with nothing to transport. -/
 theorem isIso_derivedCompletionPushforwardComparison_denseRestrict
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).toRingedSite.O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).O))) :
     IsIso ((RingedSite.derivedCompletionPushforwardComparison.{u}
       (denseRestrictSite X J' v) I (denseReplacementIdeal X J' v I)
       (RingedSite.pushforwardIdealCompatible_inverseImageIdealSheaf.{u}
@@ -178,12 +188,12 @@ objects: `Rr_*(E^∧) ≅ (Rr_*E)^∧` for every `E`. This is
 inverted. -/
 theorem nonempty_iso_derivedPushforward_derivedCompletion_denseRestrict
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).toRingedSite.O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).O))) :
     Nonempty ((Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.derivedPushforward.{u}
           (denseRestrictSite X J' v).toRingedToposSiteHom).obj
-        ((RingedSite.derivedCompletion (denseReplacement X J' v).toRingedSite
+        ((RingedSite.derivedCompletion (denseReplacement X J' v)
           (denseReplacementIdeal X J' v I)).obj E) ≅
-      (RingedSite.derivedCompletion X.toRingedSite I).obj
+      (RingedSite.derivedCompletion X I).obj
         ((Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.derivedPushforward.{u}
           (denseRestrictSite X J' v).toRingedToposSiteHom).obj E)) :=
   have := isIso_derivedCompletionPushforwardComparison_denseRestrict X J' v I E
@@ -209,10 +219,10 @@ Only existence is asserted, and only existence is needed: see "Only existence is
 module documentation. -/
 theorem nonempty_iso_mapDerivedCategory_derivedCompletion_denseReplacement
     (K : DerivedCategory
-      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O)))) :
+      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
     Nonempty ((denseReplacementMapDerived X J' v).obj
-        ((RingedSite.derivedCompletion X.toRingedSite I).obj K) ≅
-      (RingedSite.derivedCompletion (denseReplacement X J' v).toRingedSite
+        ((RingedSite.derivedCompletion X I).obj K) ≅
+      (RingedSite.derivedCompletion (denseReplacement X J' v)
           (denseReplacementIdeal X J' v I)).obj
         ((denseReplacementMapDerived X J' v).obj K)) := by
   -- `R(g⁻¹)_* ⋙ D(g_*) ≅ 𝟭`, the round trip of `PushforwardTopoi.lean`
@@ -223,7 +233,7 @@ theorem nonempty_iso_mapDerivedCategory_derivedCompletion_denseReplacement
   obtain ⟨d⟩ := nonempty_iso_derivedPushforward_derivedCompletion_denseRestrict X J' v I
     ((denseReplacementMapDerived X J' v).obj K)
   refine ⟨(denseReplacementMapDerived X J' v).mapIso
-    ((d ≪≫ (RingedSite.derivedCompletion X.toRingedSite I).mapIso
+    ((d ≪≫ (RingedSite.derivedCompletion X I).mapIso
       (derivedPushforwardDenseRestrictMapIso X J' v K)).symm ≪≫
       ((derivedPushforwardDenseReplacementInvIso X J' v).app _).symm) ≪≫ i.app _⟩
 

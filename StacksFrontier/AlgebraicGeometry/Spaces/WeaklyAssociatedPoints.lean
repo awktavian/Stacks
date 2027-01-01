@@ -70,47 +70,48 @@ an `𝒪_X`-module `F` when, at some geometric point above `x`, the maximal idea
 local ring is a weakly associated prime of the geometric stalk of `F`, that is, when it is
 minimal among the primes containing the annihilator of some element of that stalk. -/
 @[stacks 0CTX "weakly associated point"]
-noncomputable def IsWeaklyAssociatedPoint (F : Modules.{u, m} B S hS X.1 X.2)
-    (x : points B S hS X.1) : Prop :=
-  ∃ xbar : GeometricPoint B S hS X.1,
+noncomputable def IsWeaklyAssociatedPoint (F : Modules.{u, m} B S hS X.obj X.property)
+    (x : points B S hS X.obj) : Prop :=
+  ∃ xbar : GeometricPoint B S hS X.obj,
     xbar.LiesOver x ∧
-      let R := etaleLocalRing B S hS X.1 xbar
+      let R := etaleLocalRing B S hS X.obj xbar
       let M := geometricModuleStalk B S hS X xbar F
-      letI : IsLocalRing R := isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+      letI : IsLocalRing R := isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
       letI : Module R M := M.isModule
       IsWeaklyAssociatedPrime R M (IsLocalRing.maximalIdeal R)
 
 /-- **Stacks 0CTX, part (2).** The set `WeakAss(F)` of points of an algebraic space weakly
 associated to an `𝒪_X`-module `F`. -/
 @[stacks 0CTX "set of weakly associated points"]
-noncomputable abbrev weaklyAssociatedPoints (F : Modules.{u, m} B S hS X.1 X.2) :
-    Set (points B S hS X.1) :=
+noncomputable abbrev weaklyAssociatedPoints (F : Modules.{u, m} B S hS X.obj X.property) :
+    Set (points B S hS X.obj) :=
   {x | IsWeaklyAssociatedPoint B S hS X F x}
 
 /-- Membership in the weakly associated points of a module is the weakly associated point
 predicate. -/
 @[simp]
-theorem mem_weaklyAssociatedPoints_iff (F : Modules.{u, m} B S hS X.1 X.2)
-    (x : points B S hS X.1) :
+theorem mem_weaklyAssociatedPoints_iff (F : Modules.{u, m} B S hS X.obj X.property)
+    (x : points B S hS X.obj) :
     x ∈ weaklyAssociatedPoints B S hS X F ↔ IsWeaklyAssociatedPoint B S hS X F x :=
   Iff.rfl
 
 /-- **Stacks 0CTX, part (3).** The weakly associated points `WeakAss(X)` of an algebraic space
 `X` are the weakly associated points of its structure sheaf. -/
 @[stacks 0CTX "weakly associated points of the space"]
-noncomputable abbrev weaklyAssociatedPointsOfSpace : Set (points B S hS X.1) :=
+noncomputable abbrev weaklyAssociatedPointsOfSpace : Set (points B S hS X.obj) :=
   weaklyAssociatedPoints B S hS X
     (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
 
 /-- A point is weakly associated to an algebraic space exactly when it is weakly associated to
 its structure sheaf. -/
 @[simp]
-theorem mem_weaklyAssociatedPointsOfSpace_iff (x : points B S hS X.1) :
+theorem mem_weaklyAssociatedPointsOfSpace_iff (x : points B S hS X.obj) :
     x ∈ weaklyAssociatedPointsOfSpace B S hS X ↔
       IsWeaklyAssociatedPoint B S hS X
         (SheafOfModules.unit
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) x :=
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O))) x :=
   Iff.rfl
 
 end AlgebraicGeometry.Space

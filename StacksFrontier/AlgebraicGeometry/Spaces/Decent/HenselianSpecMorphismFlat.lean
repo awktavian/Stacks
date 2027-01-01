@@ -70,22 +70,22 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Henselian
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra (U.scheme.left.1.presheaf.stalk U.point) R]
-  [IsLocalRing.IsHenselization (U.scheme.left.1.presheaf.stalk U.point)
-    (IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point)) R]
+  [Algebra (U.scheme.left.obj.presheaf.stalk U.point) R]
+  [IsLocalRing.IsHenselization (U.scheme.left.obj.presheaf.stalk U.point)
+    (IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point)) R]
   (hR : B.Contains (Spec (.of R)))
 
 /-- **The morphism of schemes `Spec(𝒪^h_{X, x}) ⟶ W` is flat.**  It is the spectrum of the
 structure map of the henselization followed by `Spec(𝒪_{W, w}) ⟶ W`; a henselization is flat
 over its base ring and the morphism from the spectrum of a local ring of a scheme is flat. -/
 theorem flat_specToScheme : Flat (U.specToScheme R) := by
-  have hmod : Module.Flat (U.scheme.left.1.presheaf.stalk U.point) R :=
+  have hmod : Module.Flat (U.scheme.left.obj.presheaf.stalk U.point) R :=
     IsLocalRing.IsHenselization.flat
-      (L := IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point))
+      (L := IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
   have h1 : Flat (Spec.map (CommRingCat.ofHom
-      (algebraMap (U.scheme.left.1.presheaf.stalk U.point) R))) :=
+      (algebraMap (U.scheme.left.obj.presheaf.stalk U.point) R))) :=
     Flat.SpecMap_iff.mpr (RingHom.flat_algebraMap_iff.mpr hmod)
-  have h2 : Flat (U.scheme.left.1.fromSpecStalk U.point) :=
+  have h2 : Flat (U.scheme.left.obj.fromSpecStalk U.point) :=
     _root_.AlgebraicGeometry.flat_fromSpecStalk _ _
   exact MorphismProperty.comp_mem @Flat _ _ h1 h2
 
@@ -123,13 +123,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Generic
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
     (Z.genericChart B S hS hX hdec).point) R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R]
   (hR : B.Contains (Spec (.of R)))
 

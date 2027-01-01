@@ -68,6 +68,11 @@ base change (Stacks 0CW6). This file gives forms of the base-change half in whic
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -85,7 +90,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A map of modules vanishes exactly when its inverse image along `g` does, as soon as the
 canonical map `𝒩 ⟶ g_*g^*𝒩` is a monomorphism.** -/
 theorem modulePullback_map_eq_zero_iff_of_mono_unit {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (hmono : Mono ((modulePullbackAdjunction B S hS g).unit.app N)) (v : M ⟶ N) :
     (modulePullback B S hS g).map v = 0 ↔ v = 0 := by
   have := (modulePullbackAdjunction B S hS g).isLeftAdjoint
@@ -100,7 +105,7 @@ theorem modulePullback_map_eq_zero_iff_of_mono_unit {X' X : AlgebraicSpaces B S 
 /-- The inverse image of a module of finite type, in the sense of `SheafOfModules.IsFiniteType`,
 is of finite type. -/
 theorem isFiniteType_modulePullback {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : SheafOfModules.IsFiniteType F) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : SheafOfModules.IsFiniteType F) :
     SheafOfModules.IsFiniteType ((modulePullback B S hS g).obj F) :=
   Stacks.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite _
     (isFiniteTypeOnSite_modulePullback B S hS g F
@@ -127,8 +132,8 @@ Stacks 03DX(2), `AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_isCartesianOn
 `K` is not quasi-coherent. -/
 abbrev UnitKernelQuasicoherentInput : Prop :=
   ∀ (W' W : AlgebraicSpaces B S hS) (φ : W' ⟶ W), IsFlat B S hS φ.hom →
-    ∀ N : Modules.{u, u} B S hS W.1 W.2, N.IsQuasicoherentOnSite →
-      ∃ (K : Modules.{u, u} B S hS W.1 W.2) (ι : K ⟶ N)
+    ∀ N : Modules.{u, u} B S hS W.obj W.property, N.IsQuasicoherentOnSite →
+      ∃ (K : Modules.{u, u} B S hS W.obj W.property) (ι : K ⟶ N)
         (hι : ι ≫ (modulePullbackAdjunction B S hS φ).unit.app N = 0),
         K.IsQuasicoherentOnSite ∧ Nonempty (IsLimit (KernelFork.ofι ι hι))
 
@@ -138,14 +143,14 @@ abbrev UnitKernelQuasicoherentInput : Prop :=
 quasi-compact and quasi-separated and `𝒩` is quasi-coherent.** -/
 theorem isQuasicoherentOnSite_kernel_unit_of_qcqs {W' W : AlgebraicSpaces B S hS} (φ : W' ⟶ W)
     (hqc : IsQuasiCompact B S hS φ.hom) (hqs : IsQuasiSeparated B S hS φ.hom)
-    (N : Modules.{u, u} B S hS W.1 W.2) [N.IsQuasicoherentOnSite] :
+    (N : Modules.{u, u} B S hS W.obj W.property) [N.IsQuasicoherentOnSite] :
     (kernel ((modulePullbackAdjunction B S hS φ).unit.app N)).IsQuasicoherentOnSite := by
   have : ((modulePullback B S hS φ).obj N).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS φ N inferInstance
   have : ((modulePullback B S hS φ ⋙ modulePushforward B S hS φ).obj
       N).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS φ hqc hqs _ inferInstance
-  exact isQuasicoherentOnSite_kernel_of_quasicoherent B S hS W.1 W.2 (M := N) _
+  exact isQuasicoherentOnSite_kernel_of_quasicoherent B S hS W.obj W.property (M := N) _
 
 /-- `AlgebraicGeometry.Space.UnitKernelQuasicoherentInput` restricted to quasi-compact and
 quasi-separated morphisms: along every flat, quasi-compact and quasi-separated morphism
@@ -154,8 +159,8 @@ quasi-separated morphisms: along every flat, quasi-compact and quasi-separated m
 abbrev UnitKernelQuasicoherentQcqsInput : Prop :=
   ∀ (W' W : AlgebraicSpaces B S hS) (φ : W' ⟶ W), IsFlat B S hS φ.hom →
     IsQuasiCompact B S hS φ.hom → IsQuasiSeparated B S hS φ.hom →
-    ∀ N : Modules.{u, u} B S hS W.1 W.2, N.IsQuasicoherentOnSite →
-      ∃ (K : Modules.{u, u} B S hS W.1 W.2) (ι : K ⟶ N)
+    ∀ N : Modules.{u, u} B S hS W.obj W.property, N.IsQuasicoherentOnSite →
+      ∃ (K : Modules.{u, u} B S hS W.obj W.property) (ι : K ⟶ N)
         (hι : ι ≫ (modulePullbackAdjunction B S hS φ).unit.app N = 0),
         K.IsQuasicoherentOnSite ∧ Nonempty (IsLimit (KernelFork.ofι ι hι))
 
@@ -168,7 +173,7 @@ theorem unitKernelQuasicoherentQcqsInput : UnitKernelQuasicoherentQcqsInput B S 
 /-- The assertion that a quasi-coherent module on an algebraic space with no weakly associated
 point vanishes, the substantive direction of Stacks 0CU0. -/
 abbrev WeaklyAssociatedVanishingInput : Prop :=
-  ∀ (W : AlgebraicSpaces B S hS) (K : Modules.{u, u} B S hS W.1 W.2),
+  ∀ (W : AlgebraicSpaces B S hS) (K : Modules.{u, u} B S hS W.obj W.property),
     K.IsQuasicoherentOnSite → weaklyAssociatedPoints B S hS W K = ∅ → IsZero K
 
 /-- **`AlgebraicGeometry.Space.WeaklyAssociatedVanishingInput` holds.** -/
@@ -179,9 +184,9 @@ theorem weaklyAssociatedVanishingInput : WeaklyAssociatedVanishingInput B S hS :
 quasi-coherent module on `W` flat over `V`, every weakly associated point of the module is a
 relative weakly associated point: Stacks 0CVL at `𝒢 = 𝒪_V`. -/
 abbrev WeaklyAssociatedSubsetRelativeInput : Prop :=
-  ∀ (W V : AlgebraicSpaces B S hS) (φ : W ⟶ V) (M : Modules.{u, u} B S hS W.1 W.2),
+  ∀ (W V : AlgebraicSpaces B S hS) (φ : W ⟶ V) (M : Modules.{u, u} B S hS W.obj W.property),
     M.IsQuasicoherentOnSite → SheafOfModules.IsFiniteType M →
-    IsLocallyOfFiniteType B S hS φ.hom → IsFlatOver B S hS W.2 φ.hom M →
+    IsLocallyOfFiniteType B S hS φ.hom → IsFlatOver B S hS W.property φ.hom M →
     weaklyAssociatedPoints B S hS W M ⊆ relativeWeaklyAssociatedPoints B S hS φ M
 
 /-- **Every weakly associated point is a relative weakly associated point.** Let `f : X ⟶ Y` be a
@@ -192,14 +197,14 @@ which, the fibres of `f` being locally Noetherian by Stacks 0CUY, is the set the
 `Ass_{X/Y}(𝓕)`. -/
 theorem weaklyAssociatedPoints_subset_relativeWeaklyAssociatedPoints_of_isFiniteTypeOnSite
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
     (hft : SheafOfModules.IsFiniteTypeOnSite F)
-    (hF : IsFlatOver B S hS X.2 f.hom F) :
+    (hF : IsFlatOver B S hS X.property f.hom F) :
     weaklyAssociatedPoints B S hS X F ⊆ relativeWeaklyAssociatedPoints B S hS f F := by
   intro x hx
   obtain ⟨d, w, rfl⟩ := exists_chartDiagram_chartSchemeToPoints_eq B S hS f x
   have hflat := isFlatOverAt_chartDiagram_of_mem_flatLocus B S hS f F d w
-    ⟨d, w, (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.1 d.U w).symm,
+    ⟨d, w, (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.obj d.U w).symm,
       hF d w⟩
   have hw : Stacks.Divisors.IsWeaklyAssociatedPoint
       (chartDiagramRestrictSource B S hS f F d) w :=
@@ -232,20 +237,20 @@ theorem mono_unit_baseChange_of_relativeWeaklyAssociatedPoints_subset_range_of_k
     {pZ : XZ ⟶ X} {qZ : XZ ⟶ Z} {gZ : X'Z ⟶ XZ} {rZ : X'Z ⟶ X'}
     (sq : IsPullback pZ qZ f h) (sq' : IsPullback gZ rZ pZ g)
     (hf : IsLocallyOfFiniteType B S hS f.hom) (hg : IsFlat B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
-    (hF : IsFlatOver B S hS X.2 f.hom F)
-    {KZ : Modules.{u, u} B S hS XZ.1 XZ.2} [KZ.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
+    (hF : IsFlatOver B S hS X.property f.hom F)
+    {KZ : Modules.{u, u} B S hS XZ.obj XZ.property} [KZ.IsQuasicoherentOnSite]
     (ιZ : KZ ⟶ (modulePullback B S hS pZ).obj F)
     (hιZ : ιZ ≫ (modulePullbackAdjunction B S hS gZ).unit.app
       ((modulePullback B S hS pZ).obj F) = 0)
     (_hKZ : IsLimit (KernelFork.ofι ιZ hιZ))
     (_h0CU0 : weaklyAssociatedPoints B S hS XZ KZ = ∅ → IsZero KZ)
     (_h0CVL : IsLocallyOfFiniteType B S hS qZ.hom →
-      IsFlatOver B S hS XZ.2 qZ.hom ((modulePullback B S hS pZ).obj F) →
+      IsFlatOver B S hS XZ.property qZ.hom ((modulePullback B S hS pZ).obj F) →
       weaklyAssociatedPoints B S hS XZ ((modulePullback B S hS pZ).obj F) ⊆
         relativeWeaklyAssociatedPoints B S hS qZ ((modulePullback B S hS pZ).obj F))
     (hass : relativeWeaklyAssociatedPoints B S hS f F ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     Mono ((modulePullbackAdjunction B S hS gZ).unit.app ((modulePullback B S hS pZ).obj F)) := by
   exact mono_unit_baseChange_of_relativeWeaklyAssociatedPoints_subset_range B S hS f g h pZ qZ
     rZ gZ sq sq'.flip hf hg F hF hass
@@ -254,9 +259,9 @@ theorem mono_unit_baseChange_of_relativeWeaklyAssociatedPoints_subset_range_of_k
 private theorem weaklyAssociatedSubsetRelative_modulePullback
     (h0CVL : WeaklyAssociatedSubsetRelativeInput B S hS)
     {X Z XZ : AlgebraicSpaces B S hS} (pZ : XZ ⟶ X) (qZ : XZ ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
     (hq : IsLocallyOfFiniteType B S hS qZ.hom)
-    (hfl : IsFlatOver B S hS XZ.2 qZ.hom ((modulePullback B S hS pZ).obj F)) :
+    (hfl : IsFlatOver B S hS XZ.property qZ.hom ((modulePullback B S hS pZ).obj F)) :
     weaklyAssociatedPoints B S hS XZ ((modulePullback B S hS pZ).obj F) ⊆
       relativeWeaklyAssociatedPoints B S hS qZ ((modulePullback B S hS pZ).obj F) :=
   h0CVL XZ Z qZ _
@@ -277,10 +282,10 @@ theorem mono_unit_baseChange_of_relativeWeaklyAssociatedPoints_subset_range'
     {pZ : XZ ⟶ X} {qZ : XZ ⟶ Z} {gZ : X'Z ⟶ XZ} {rZ : X'Z ⟶ X'}
     (sq : IsPullback pZ qZ f h) (sq' : IsPullback gZ rZ pZ g)
     (hf : IsLocallyOfFiniteType B S hS f.hom) (hg : IsFlat B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
-    (hF : IsFlatOver B S hS X.2 f.hom F)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
+    (hF : IsFlatOver B S hS X.property f.hom F)
     (hass : relativeWeaklyAssociatedPoints B S hS f F ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     Mono ((modulePullbackAdjunction B S hS gZ).unit.app ((modulePullback B S hS pZ).obj F)) := by
   obtain ⟨KZ, ιZ, hιZ, hqcK, ⟨hKZ⟩⟩ := h03M1 X'Z XZ gZ
     ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq'.flip hg)
@@ -300,10 +305,10 @@ theorem mono_unit_baseChange_of_relativeWeaklyAssociatedPoints_subset_range_of_q
     (sq : IsPullback pZ qZ f h) (sq' : IsPullback gZ rZ pZ g)
     (hf : IsLocallyOfFiniteType B S hS f.hom) (hg : IsFlat B S hS g.hom)
     (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
-    (hF : IsFlatOver B S hS X.2 f.hom F)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
+    (hF : IsFlatOver B S hS X.property f.hom F)
     (hass : relativeWeaklyAssociatedPoints B S hS f F ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     Mono ((modulePullbackAdjunction B S hS gZ).unit.app ((modulePullback B S hS pZ).obj F)) := by
   obtain ⟨KZ, ιZ, hιZ, hqcK, ⟨hKZ⟩⟩ := unitKernelQuasicoherentQcqsInput B S hS X'Z XZ gZ
     ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq'.flip hg)

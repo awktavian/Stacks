@@ -17,7 +17,7 @@ the inverse image of the relocalization of the ringed site along `f`.
   `representableRelocalizationObjectPullbackIso_inv_app`: the components of
   `representableRelocalizationObjectPullbackIso` are the images under
   `CategoryTheory.OverShriek.sheafEquivalence` of those of
-  `AlgebraicGeometry.RingedTopos.localizationAtRelocalizationObjectInverseImageIso`.
+  `AlgebraicGeometry.RingedSite.localizationAtRelocalizationObjectInverseImageIso`.
 * `starIteratedSlice_relocalizeToposInverseImageIso_cancel`: the inverse of
   `CategoryTheory.starIteratedSliceForwardIsoPullback` followed by the inverse of
   `CategoryTheory.OverShriek.relocalizeToposInverseImageIso` is the inverse of
@@ -28,7 +28,7 @@ the inverse image of the relocalization of the ringed site along `f`.
   `representableRelocalizationSheafMapCompInverseImageIso`, split into five factors.
 * `representableRelocalizationSheafMapCompInverseImageIso_hom_app`: the same components, as the
   image under `CategoryTheory.OverShriek.sheafEquivalence` of a composite of
-  `AlgebraicGeometry.RingedTopos.relocalizationInverseImageSliceIso`, two counits and
+  `AlgebraicGeometry.RingedSite.relocalizationInverseImageSliceIso`, two counits and
   `CategoryTheory.OverShriek.inverseImageCompSheafFunctorToOverIso`.
 
 ## References
@@ -60,7 +60,7 @@ private theorem objPullback_split (C : (representableLocalizedRingedTopos X U).T
         (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map (𝟙 _) ≫
           (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map
               ((representableRelocalizationSliceEquivalence X f).functor.map
-                ((RingedTopos.localizationInverseImageIso
+                ((RingedSite.localizationInverseImageIso
                   (representableLocalizedRingedTopos X U)
                   (representableRelocalizationObject X f)).hom.app C)) ≫
             (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map
@@ -74,7 +74,7 @@ private theorem objPullback_inv_split (C : (representableLocalizedRingedTopos X 
                 ((representableRelocalizationStarIso X f).inv.app C) ≫
               (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map
                 ((representableRelocalizationSliceEquivalence X f).functor.map
-                  ((RingedTopos.localizationInverseImageIso
+                  ((RingedSite.localizationInverseImageIso
                     (representableLocalizedRingedTopos X U)
                     (representableRelocalizationObject X f)).inv.app C))) ≫
             (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map (𝟙 _)) ≫
@@ -87,7 +87,7 @@ private theorem atObj_split (C : (representableLocalizedRingedTopos X U).Topos) 
           (X.representableSheafMap f)).hom.app C =
       𝟙 _ ≫
         (representableRelocalizationSliceEquivalence X f).functor.map
-            ((RingedTopos.localizationInverseImageIso
+            ((RingedSite.localizationInverseImageIso
               (representableLocalizedRingedTopos X U)
               (representableRelocalizationObject X f)).hom.app C) ≫
           (representableRelocalizationStarIso X f).hom.app C :=
@@ -99,7 +99,7 @@ private theorem atObj_inv_split (C : (representableLocalizedRingedTopos X U).Top
           (X.representableSheafMap f)).inv.app C =
       ((representableRelocalizationStarIso X f).inv.app C ≫
           (representableRelocalizationSliceEquivalence X f).functor.map
-            ((RingedTopos.localizationInverseImageIso
+            ((RingedSite.localizationInverseImageIso
               (representableLocalizedRingedTopos X U)
               (representableRelocalizationObject X f)).inv.app C)) ≫ 𝟙 _ :=
   rfl
@@ -108,7 +108,7 @@ private theorem atObj_inv_split (C : (representableLocalizedRingedTopos X U).Top
 `representableRelocalizationObjectPullbackIso` of the inverse image of the localization at
 `h_V^#/h_U^#` with base change along `h_f^#` is the identification
 `CategoryTheory.OverShriek.sheafEquivalence` of `Sh(C)/h_V^#` with `Sh(C/V)` applied to
-`AlgebraicGeometry.RingedTopos.localizationAtRelocalizationObjectInverseImageIso`. -/
+`AlgebraicGeometry.RingedSite.localizationAtRelocalizationObjectInverseImageIso`. -/
 theorem representableRelocalizationObjectPullbackIso_hom_app
     (C : (representableLocalizedRingedTopos X U).Topos) :
     (representableRelocalizationObjectPullbackIso X f).hom.app C =
@@ -175,7 +175,7 @@ private theorem sliceISI_split (D : Sheaf (X.J.over U) (Type u)) :
   rfl
 
 /-- The component of `representableRelocalizationSliceInverseImageIso` at a sheaf on `C/U` is
-`AlgebraicGeometry.RingedTopos.localizationAtRelocalizationObjectInverseImageIso` at the
+`AlgebraicGeometry.RingedSite.localizationAtRelocalizationObjectInverseImageIso` at the
 corresponding object of the localization at `h_U^#`, followed by base change along `h_f^#`
 applied to the counit of `representableSliceEquivalence X U`, followed by
 `CategoryTheory.OverShriek.inverseImageCompSheafFunctorToOverIso`. -/
@@ -195,7 +195,7 @@ theorem representableRelocalizationSliceInverseImageIso_hom_app
 
 /-- The component of `representableRelocalizationSheafMapCompInverseImageIso` at an object of the
 localization at `h_U^#` is the composite of the base-change comparison
-`AlgebraicGeometry.RingedTopos.relocalizationInverseImageSliceIso`, the inverse of
+`AlgebraicGeometry.RingedSite.relocalizationInverseImageSliceIso`, the inverse of
 `representableRelocalizationObjectPullbackIso`, the counit of
 `representableLocalizationEquivalence U`, `representableRelocalizationSliceInverseImageIso`, and
 the inverse unit of `CategoryTheory.OverShriek.sheafEquivalence` at `V`. -/
@@ -203,12 +203,12 @@ theorem representableRelocalizationSheafMapCompInverseImageIso_hom_app_split
     (C : (representableLocalizedRingedTopos X U).Topos) :
     (representableRelocalizationSheafMapCompInverseImageIso X f).hom.app C =
       (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map
-          ((RingedTopos.relocalizationInverseImageSliceIso X.ringedTopos
+          ((RingedSite.relocalizationInverseImageSliceIso X.ringedTopos
             (representableSheafMap X f)).hom.app C) ≫
         (representableRelocalizationObjectPullbackIso X f).inv.app C ≫
           (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map
               (((representableRelocalizationToposLocalization X f).inverseImage ⋙
-                  ((RingedTopos.localizationEquivalence (representableLocalizedRingedTopos X U)
+                  ((RingedSite.localizationEquivalence (representableLocalizedRingedTopos X U)
                       (representableRelocalizationObject X f)).functor ⋙
                     (representableRelocalizationSliceEquivalence X f).functor)).map
                 ((X.representableLocalizationEquivalence U).counitIso.inv.app C)) ≫
@@ -220,27 +220,25 @@ theorem representableRelocalizationSheafMapCompInverseImageIso_hom_app_split
                   ((X.representableLocalizationEquivalence U).inverse.obj C)) :=
   rfl
 
-set_option maxHeartbeats 1000000 in
--- elaborating and unfolding the long composite of sheaf-equivalence and relocalization isos
 /-- `representableRelocalizationSheafMapCompInverseImageIso_hom_app_split` with every factor
 written through `CategoryTheory.OverShriek.sheafEquivalence`, and in the spelling of
-`AlgebraicGeometry.RingedTopos.localizationAtRelocalizationObjectInverseImageIso`. -/
+`AlgebraicGeometry.RingedSite.localizationAtRelocalizationObjectInverseImageIso`. -/
 private theorem hom_app_split_uniform (C : (representableLocalizedRingedTopos X U).Topos) :
     (representableRelocalizationSheafMapCompInverseImageIso X f).hom.app C =
       ((CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map
-            ((RingedTopos.relocalizationInverseImageSliceIso X.ringedTopos
+            ((RingedSite.relocalizationInverseImageSliceIso X.ringedTopos
               (representableSheafMap X f)).hom.app C) ≫
           (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map
               ((X.ringedTopos.localizationAtRelocalizationObjectInverseImageIso
                 (X.representableSheafMap f)).inv.app C) ≫
             (((CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map
-                (((RingedTopos.localizationMorphism
-                        (RingedTopos.localizedRingedTopos X.ringedTopos
+                (((RingedSite.sheafLocalizationMorphism
+                        (RingedSite.localizedRingedTopos X.ringedTopos
                           (representableSheaf X U))
                         (X.ringedTopos.relocalizationObject
                           (representableSheafMap X f))).toToposHom.inverseImage ⋙
-                    (RingedTopos.localizationEquivalence
-                        (RingedTopos.localizedRingedTopos X.ringedTopos
+                    (RingedSite.localizationEquivalence
+                        (RingedSite.localizedRingedTopos X.ringedTopos
                           (representableSheaf X U))
                         (X.ringedTopos.relocalizationObject
                           (representableSheafMap X f))).functor ⋙
@@ -253,7 +251,7 @@ private theorem hom_app_split_uniform (C : (representableLocalizedRingedTopos X 
                     (((X.representableLocalizationEquivalence U).inverse ⋙
                       (X.representableLocalizationEquivalence U).functor).obj C) ≫
                   (Over.pullback (representableSheafMap X f)).map
-                      ((RingedTopos.localizationEquivalence X.ringedTopos
+                      ((RingedSite.localizationEquivalence X.ringedTopos
                           (representableSheaf X U)).counitIso.hom.app
                         ((CategoryTheory.OverShriek.sheafFunctorToOver (U := U) X.J).obj
                           ((X.representableLocalizationEquivalence U).inverse.obj C))) ≫
@@ -271,7 +269,7 @@ private theorem hom_app_split_uniform (C : (representableLocalizedRingedTopos X 
 /-- The component of `representableRelocalizationSheafMapCompInverseImageIso` at an object `C` of
 the localization at `h_U^#` is the identification `CategoryTheory.OverShriek.sheafEquivalence` of
 `Sh(C)/h_V^#` with `Sh(C/V)` applied to: the base-change comparison
-`AlgebraicGeometry.RingedTopos.relocalizationInverseImageSliceIso` at `C`, then base change along
+`AlgebraicGeometry.RingedSite.relocalizationInverseImageSliceIso` at `C`, then base change along
 `h_f^#` applied to the counit of `representableLocalizationEquivalence U` followed by the counit
 of the localization equivalence at `h_U^#`, then
 `CategoryTheory.OverShriek.inverseImageCompSheafFunctorToOverIso`; followed by the inverse unit
@@ -280,13 +278,13 @@ theorem representableRelocalizationSheafMapCompInverseImageIso_hom_app
     (C : (representableLocalizedRingedTopos X U).Topos) :
     (representableRelocalizationSheafMapCompInverseImageIso X f).hom.app C =
       (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).inverse.map
-          ((RingedTopos.relocalizationInverseImageSliceIso X.ringedTopos
+          ((RingedSite.relocalizationInverseImageSliceIso X.ringedTopos
                 (representableSheafMap X f)).hom.app C ≫
             (Over.pullback (representableSheafMap X f)).map
-                ((RingedTopos.localizationEquivalence X.ringedTopos
+                ((RingedSite.localizationEquivalence X.ringedTopos
                       (representableSheaf X U)).functor.map
                     ((X.representableLocalizationEquivalence U).counitIso.inv.app C) ≫
-                  (RingedTopos.localizationEquivalence X.ringedTopos
+                  (RingedSite.localizationEquivalence X.ringedTopos
                       (representableSheaf X U)).counitIso.hom.app
                     ((CategoryTheory.OverShriek.sheafFunctorToOver (U := U) X.J).obj
                       ((X.representableLocalizationEquivalence U).inverse.obj C))) ≫

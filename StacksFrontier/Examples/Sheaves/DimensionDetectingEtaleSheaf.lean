@@ -142,7 +142,7 @@ private theorem chainFunctionGroup_subsingleton_of_dim_lt (X : Scheme.{u}) (n : 
   refine ⟨fun a b => Subtype.ext <| funext fun c => ?_⟩
   by_cases hc : IsStrictSpecializationChain n c
   · exact False.elim ((not_lt_of_ge (dimension_ge_of_strictSpecializationChain X n c hc)) hX)
-  · rw [a.2 c hc, b.2 c hc]
+  · rw [a.property c hc, b.property c hc]
 
 /-- In dimension at least `n` the generic points of a chain of irreducible closed subsets form
 a strict specialization chain of length `n`. -/
@@ -189,7 +189,7 @@ private theorem locallyQuasiFinite_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y) [Et
   rw [HasRingHomProperty.iff_appLE (P := @LocallyQuasiFinite)]
   intro U V e
   let g : Γ(Y, U) →+* Γ(X, V) := (f.appLE U V e).hom
-  have hg : RingHom.Etale g := f.etale_appLE U.2 V.2 e
+  have hg : RingHom.Etale g := f.etale_appLE U.property V.property e
   let : Algebra Γ(Y, U) Γ(X, V) := g.toAlgebra
   let : Algebra.Etale Γ(Y, U) Γ(X, V) := RingHom.Etale.toAlgebra hg
   change @Algebra.QuasiFinite Γ(Y, U) Γ(X, V) _ _ g.toAlgebra
@@ -319,7 +319,7 @@ private noncomputable def dimensionChainPresheaf (B : BigEtaleSite.{u}) (n : ℕ
     ext a c
     by_cases hc : IsStrictSpecializationChain n c
     · simp [chainRestriction, hc]
-    · simp [chainRestriction, hc, a.2 c hc]
+    · simp [chainRestriction, hc, a.property c hc]
   map_comp f g := by
     classical
     change AddCommGrpCat.ofHom
@@ -344,9 +344,9 @@ private noncomputable def dimensionChainPresheaf (B : BigEtaleSite.{u}) (n : ℕ
         have hcomp' : ¬ IsStrictSpecializationChain n
             (⇑f.unop.hom ∘ ⇑g.unop.hom ∘ c) := by
           simpa [Functor.map_comp, Function.comp_assoc] using hcomp
-        have hz : a.1 ((⇑f.unop.hom ∘ ⇑g.unop.hom) ∘ c) = 0 :=
-          a.2 _ (by simpa [Function.comp_assoc] using hcomp')
-        have hz' : a.1
+        have hz : a.val ((⇑f.unop.hom ∘ ⇑g.unop.hom) ∘ c) = 0 :=
+          a.property _ (by simpa [Function.comp_assoc] using hcomp')
+        have hz' : a.val
             ((⇑(TopCat.Hom.hom f.unop.hom.base) ∘
               ⇑(TopCat.Hom.hom g.unop.hom.base)) ∘ c) = 0 := by
           simpa [Function.comp_assoc] using hz
@@ -387,7 +387,7 @@ private theorem chainFunctionGroup_eq_of_etale_cover (B : BigEtaleSite.{u}) (n :
         b.val ((E.f i).hom ∘ d) else 0) at hval
     simp only [hdc, ite_true] at hval
     rwa [hcomp'] at hval
-  · rw [a.2 c hc, b.2 c hc]
+  · rw [a.property c hc, b.property c hc]
 
 /-- The chain presheaf is separated for the topology of a big étale site. -/
 private theorem dimensionChainPresheaf_separated (B : BigEtaleSite.{u}) (n : ℕ)
@@ -429,7 +429,7 @@ private theorem chainRestriction_homeomorph_left {X Y : Scheme.{u}} (n : ℕ)
       a.val (e ∘ (e.symm ∘ c)) else 0) = a.val c
     simp only [hc', ite_true]
     rw [show e ∘ (e.symm ∘ c) = c from funext fun i => by simp]
-  · simp [chainRestriction, hc, a.2 c hc]
+  · simp [chainRestriction, hc, a.property c hc]
 
 /-- Restriction of chain functions along the inverse of a homeomorphism is inverted by
 restriction along the homeomorphism. -/
@@ -729,11 +729,11 @@ private noncomputable def affineEtaleLiftHypercover (B : BigEtaleSite.{u})
   let V := affineEtaleLiftFamily B i hi E hE
   let T : ∀ k : E.I₀, Scheme.{u} := fun k => (V k).left
   let I := Σ k : E.I₀, (T k).affineOpens
-  have hsize (j : I) : (↑j.2.1 : Scheme.{u}).size < B.cutoff :=
+  have hsize (j : I) : (↑j.2.val : Scheme.{u}).size < B.cutoff :=
     (Scheme.size_le_of_locallyOfFiniteType
-      (j.2.1.ι ≫ (V j.1).hom)).trans_lt X'.property
-  exact ⟨I, fun j => ⟨(↑j.2.1 : Scheme.{u}), hsize j⟩,
-    fun j => ObjectProperty.homMk (j.2.1.ι ≫ (V j.1).hom)⟩
+      (j.2.val.ι ≫ (V j.1).hom)).trans_lt X'.property
+  exact ⟨I, fun j => ⟨(↑j.2.val : Scheme.{u}), hsize j⟩,
+    fun j => ObjectProperty.homMk (j.2.val.ι ≫ (V j.1).hom)⟩
 
 /-- The lifted family is an étale covering of the ambient scheme: it is étale because the lifts
 are and affine opens are, and jointly surjective because a thickening is surjective on points
@@ -767,7 +767,7 @@ private theorem affineEtaleLiftHypercover_isEtaleCovering (B : BigEtaleSite.{u})
       rw [← iSup_affineOpens_eq_top (T k)] at hmem
       exact Opens.mem_iSup.mp hmem
     refine ⟨⟨k, U⟩, ⟨⟨z, hzU⟩, ?_⟩⟩
-    change (V k).hom.base (U.1.ι.base ⟨z, hzU⟩) = x'
+    change (V k).hom.base (U.val.ι.base ⟨z, hzU⟩) = x'
     have hpoint : e.hom.left.base.hom (e.inv.left.base.hom y) = y := by
       have hcomp : e.inv.left ≫ e.hom.left = 𝟙 _ := congrArg (fun g => g.left) e.inv_hom_id
       have hcompBase : e.inv.left.base ≫ e.hom.left.base = 𝟙 _ := by
@@ -787,7 +787,7 @@ private theorem affineEtaleLiftHypercover_isEtaleCovering (B : BigEtaleSite.{u})
         simpa only [Scheme.Hom.comp_base] using
           congrArg (fun f : Scheme.Hom _ _ => f.base) hpull
       exact congrArg (fun f => f.hom yP) hbase
-    rw [show U.1.ι.base ⟨z, hzU⟩ = z by rfl]
+    rw [show U.val.ι.base ⟨z, hzU⟩ = z by rfl]
     change (V k).hom.base ((pullback.fst (V k).hom
       ((B.inclusion).map i)).base yP) = x'
     rw [hcomm]
@@ -805,8 +805,8 @@ private theorem affineEtaleLiftHypercover_isEtaleCovering (B : BigEtaleSite.{u})
             rw [hpoint', hy]
       _ = x' := hx
   · intro j
-    change Etale (j.2.1.ι ≫ (V j.1).hom)
-    let : Etale j.2.1.ι := by infer_instance
+    change Etale (j.2.val.ι ≫ (V j.1).hom)
+    let : Etale j.2.val.ι := by infer_instance
     infer_instance
 
 /-- Restriction along a thickening is surjective on sections of the sheafification: a section
@@ -849,7 +849,7 @@ private theorem dimensionSheafData_map_surjective_of_isThickening
   have hPiso (j : A.I₀) : IsIso (P.map (q₁ j).op) :=
     dimensionSheafData_presheaf_map_isIso_of_isThickening B n (q₁ j) (hthick j)
   let m : ∀ j : A.I₀, (B.inclusion).obj (A.X j) ⟶ (V j.1).left :=
-    fun j => j.2.1.ι
+    fun j => j.2.val.ι
   have hm (j : A.I₀) : (B.inclusion).map (A.f j) = m j ≫ (V j.1).hom := rfl
   let Qk : ∀ k : E.I₀, ((B.inclusion).obj X).Etale := fun k => by
     let : Etale ((B.inclusion).map (E.f k)) := (etaleCover_properties B E hE).1 k

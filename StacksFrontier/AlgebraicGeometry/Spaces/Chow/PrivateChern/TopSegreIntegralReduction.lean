@@ -59,9 +59,9 @@ variable {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (sX : X �
 theorem locallyFiniteCycleSum_congr (k : ℤ) (T T' : I → Set (points D.site D.base D.base_mem X))
     (hT : LocallyFinite T) (hT' : LocallyFinite T') (α : I → CycleGroup D sX k)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
+      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
     (hαT' : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T' i) :
+      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T' i) :
     locallyFiniteCycleSum D sX k T hT α hαT = locallyFiniteCycleSum D sX k T' hT' α hαT' :=
   rfl
 
@@ -71,7 +71,7 @@ theorem cycleGroupCast_locallyFiniteCycleSum {a b : ℤ} (h : a = b)
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (α : I → CycleGroup D sX a)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
+      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
     cycleGroupCast D sX h (locallyFiniteCycleSum D sX a T hT α hαT) =
       locallyFiniteCycleSum D sX b T hT (fun i => cycleGroupCast D sX h (α i))
         (fun i Z hZ => hαT i Z hZ) :=
@@ -93,9 +93,9 @@ theorem subspacePointSet_subset_of_iteratedFirstChernCapCycle_ne_zero
       (hL : ∀ j, IsInvertibleModule (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)
         (L j)) (k : ℤ) (α : CycleGroup D sX (k + d)),
       (∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-        α.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T) →
+        α.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T) →
       ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-        (iteratedFirstChernCapCycle D sX hX d L hL k α).1 Z ≠ 0 →
+        (iteratedFirstChernCapCycle D sX hX d L hL k α).val Z ≠ 0 →
           subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T
   | 0, L, hL, k, α, hα => fun Z hZ => hα Z hZ
   | d + 1, L, hL, k, α, hα => by
@@ -112,11 +112,11 @@ theorem iteratedFirstChernCapCycle_locallyFiniteCycleSum_apply
       (hL : ∀ j, IsInvertibleModule (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)
         (L j)) (k : ℤ) (α : I → CycleGroup D sX (k + d))
       (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-        (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
+        (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
       (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
       (iteratedFirstChernCapCycle D sX hX d L hL k
-          (locallyFiniteCycleSum D sX (k + d) T hT α hαT)).1 Z =
-        ∑ᶠ i, (iteratedFirstChernCapCycle D sX hX d L hL k (α i)).1 Z
+          (locallyFiniteCycleSum D sX (k + d) T hT α hαT)).val Z =
+        ∑ᶠ i, (iteratedFirstChernCapCycle D sX hX d L hL k (α i)).val Z
   | 0, L, hL, k, α, hαT, Z => rfl
   | d + 1, L, hL, k, α, hαT, Z => by
     have h1 := firstChernCapCycleMap_locallyFiniteCycleSum D sX hX (k + d)
@@ -135,7 +135,7 @@ theorem iteratedFirstChernCapCycle_locallyFiniteCycleSum_apply
         (canonicalFirstChernRule D sX hX (L (Fin.last d)) (hL _) (k + d))
         (locallyFiniteCycleSum D sX (k + d + 1) T hT
           (fun i => cycleGroupCast D sX (by push_cast; ring) (α i))
-          (fun i Z hZ => hαT i Z hZ)))).1 Z = _
+          (fun i Z hZ => hαT i Z hZ)))).val Z = _
     rw [h1, h2]
     rfl
 
@@ -150,7 +150,7 @@ variable {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (sX : X �
 
 /-- The integral closed subspaces at which a cycle has a nonzero coefficient. -/
 abbrev CycleSupport :=
-  {Z : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 Z ≠ 0}
+  {Z : IntegralClosedSubspace D.site D.base D.base_mem X // α.val Z ≠ 0}
 
 variable [Small.{v} (CycleSupport D sX k α)]
 
@@ -159,23 +159,24 @@ abbrev SmallCycleSupport := Shrink.{v} (CycleSupport D sX k α)
 
 /-- The term `α_Z [Z]` of a cycle at a member of its support. -/
 def cycleTerm (i : SmallCycleSupport.{v} D sX k α) : CycleGroup D sX k :=
-  α.1 ((equivShrink _).symm i).1 •
-    integralCycle D sX k ((equivShrink _).symm i).1 (α.2.2 _ ((equivShrink _).symm i).2)
+  α.val ((equivShrink _).symm i).val •
+    integralCycle D sX k ((equivShrink _).symm i).val (α.property.2 _
+        ((equivShrink _).symm i).property)
 
 /-- The coefficient of the term `α_Z [Z]` at `Z'` is `α_Z` times the coefficient of `[Z]` at
 `Z'`. -/
 theorem cycleTerm_apply (i : SmallCycleSupport.{v} D sX k α)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (cycleTerm.{v} D sX k α i).1 Z =
-      α.1 ((equivShrink _).symm i).1 * integralCycleCoeff D ((equivShrink _).symm i).1 Z :=
+    (cycleTerm.{v} D sX k α i).val Z =
+      α.val ((equivShrink _).symm i).val * integralCycleCoeff D ((equivShrink _).symm i).val Z :=
   rfl
 
 /-- The term `α_Z [Z]` is supported on `|Z|`. -/
 theorem subspacePointSet_subset_of_cycleTerm_ne_zero (i : SmallCycleSupport.{v} D sX k α)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : (cycleTerm.{v} D sX k α i).1 Z ≠ 0) :
+    (hZ : (cycleTerm.{v} D sX k α i).val Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
-      subspacePointSet D.site D.base D.base_mem X ((equivShrink _).symm i).1.subspace := by
+      subspacePointSet D.site D.base D.base_mem X ((equivShrink _).symm i).val.subspace := by
   rw [cycleTerm_apply] at hZ
   rw [eq_of_integralCycleCoeff_ne_zero D _ (right_ne_zero_of_mul hZ)]
 
@@ -183,7 +184,7 @@ theorem subspacePointSet_subset_of_cycleTerm_ne_zero (i : SmallCycleSupport.{v} 
 family. -/
 theorem locallyFinite_smallCycleSupport :
     LocallyFinite fun i : SmallCycleSupport.{v} D sX k α =>
-      subspacePointSet D.site D.base D.base_mem X ((equivShrink _).symm i).1.subspace :=
+      subspacePointSet D.site D.base D.base_mem X ((equivShrink _).symm i).val.subspace :=
   (AlgebraicGeometry.Space.locallyFinite_cycleSupport α).comp_injective
     (equivShrink _).symm.injective
 
@@ -192,17 +193,17 @@ subspaces in its support, each term supported on the point set of its subspace. 
 theorem eq_locallyFiniteCycleSum_integralCycle :
     α = locallyFiniteCycleSum D sX k
       (fun i : SmallCycleSupport.{v} D sX k α =>
-        subspacePointSet D.site D.base D.base_mem X ((equivShrink _).symm i).1.subspace)
+        subspacePointSet D.site D.base D.base_mem X ((equivShrink _).symm i).val.subspace)
       (locallyFinite_smallCycleSupport.{v} D sX k α) (cycleTerm.{v} D sX k α)
       (subspacePointSet_subset_of_cycleTerm_ne_zero.{v} D sX k α) := by
   classical
   refine Subtype.ext (funext fun Z => ?_)
   rw [locallyFiniteCycleSum_apply]
-  by_cases hZ : α.1 Z = 0
+  by_cases hZ : α.val Z = 0
   · rw [hZ]
     refine (finsum_eq_zero_of_forall_eq_zero fun i => ?_).symm
     rw [cycleTerm_apply]
-    by_cases h : Z = ((equivShrink _).symm i).1
+    by_cases h : Z = ((equivShrink _).symm i).val
     · rw [← h, hZ, zero_mul]
     · rw [integralCycleCoeff_eq_zero D _ h, mul_zero]
   · rw [finsum_eq_single _ (equivShrink _ ⟨Z, hZ⟩) fun i hi => ?_]
@@ -232,10 +233,10 @@ theorem subspacePointSet_subset_of_topSegreCycle_flatPullbackMap_ne_zero (k n : 
     (hkn : k + (d : ℤ) = n) (T : Set (points D.site D.base D.base_mem Y)) (hT : IsClosed T)
     (α : CycleGroup D sY k)
     (hαT : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      α.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T)
+      α.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (hZ : (topSegreCycle D sQ hQ sY hY hq hqc L hL d k n hkn
-      (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn α)).1 Z ≠ 0) :
+      (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn α)).val Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T := by
   have h1 := subspacePointSet_subset_of_flatPullbackMap_ne_zero D sQ hQ sY hY q hq d hflat hd k n
     hkn T α hαT
@@ -252,7 +253,7 @@ theorem topSegreCycle_flatPullbackMap_locallyFiniteCycleSum {I : Type v} (k n : 
     (hkn : k + (d : ℤ) = n) (T : I → Set (points D.site D.base D.base_mem Y))
     (hTc : ∀ i, IsClosed (T i)) (hT : LocallyFinite T) (α : I → CycleGroup D sY k)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem Y),
-      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T i) :
+      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T i) :
     topSegreCycle D sQ hQ sY hY hq hqc L hL d k n hkn
         (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn
           (locallyFiniteCycleSum D sY k T hT α hαT)) =
@@ -269,14 +270,14 @@ theorem topSegreCycle_flatPullbackMap_locallyFiniteCycleSum {I : Type v} (k n : 
   have h1 := flatPullbackMap_locallyFiniteCycleSum D sQ hQ sY hY q hq d hflat hd k n hkn T hT α
     hαT
   have hβT : ∀ (i : I) (W : IntegralClosedSubspace D.site D.base D.base_mem Q),
-      (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn (α i)).1 W ≠ 0 →
+      (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn (α i)).val W ≠ 0 →
         subspacePointSet D.site D.base D.base_mem Q W.subspace ⊆ T' i :=
     fun i => subspacePointSet_subset_of_flatPullbackMap_ne_zero D sQ hQ sY hY q hq d hflat hd k
       n hkn (T i) (α i) (hαT i)
   have hγT : ∀ (i : I) (W : IntegralClosedSubspace D.site D.base D.base_mem Q),
       (iteratedFirstChernCapCycle D sQ hQ d (fun _ => L) (fun _ => hL) k
         (cycleGroupCast D sQ hkn.symm
-          (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn (α i)))).1 W ≠ 0 →
+          (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn (α i)))).val W ≠ 0 →
         subspacePointSet D.site D.base D.base_mem Q W.subspace ⊆ T' i :=
     fun i => subspacePointSet_subset_of_iteratedFirstChernCapCycle_ne_zero D sQ hQ (T' i) d _ _ k
       (cycleGroupCast D sQ hkn.symm
@@ -312,29 +313,31 @@ private theorem rationallyEquivalentOn_topSegreCycle_flatPullbackMap_of_hint (k 
           (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn (integralCycle D sY k Z hZ)))
         (integralCycle D sY k Z hZ))
     (hαT : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      α.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) :
+      α.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) :
     RationallyEquivalentOn.{v} D sY hY k T
       (topSegreCycle D sQ hQ sY hY hq hqc L hL d k n hkn
         (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn α)) α := by
   have hTi : ∀ i : SmallCycleSupport.{v} D sY k α,
-      IsClosed (subspacePointSet D.site D.base D.base_mem Y ((equivShrink _).symm i).1.subspace) :=
+      IsClosed (subspacePointSet D.site D.base D.base_mem Y
+          ((equivShrink _).symm i).val.subspace) :=
     fun i => isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hY.1 _
   have hsum := eq_locallyFiniteCycleSum_integralCycle.{v} D sY k α
   have hre := rationallyEquivalentOn_locallyFiniteCycleSum.{v} D sY hY k T _
     (locallyFinite_smallCycleSupport.{v} D sY k α)
-    (fun i => hαT _ ((equivShrink _).symm i).2)
+    (fun i => hαT _ ((equivShrink _).symm i).property)
     (fun i => topSegreCycle D sQ hQ sY hY hq hqc L hL d k n hkn
       (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn (cycleTerm.{v} D sY k α i)))
     (cycleTerm.{v} D sY k α)
     (fun i => subspacePointSet_subset_of_topSegreCycle_flatPullbackMap_ne_zero D sQ hQ sY hY
       hq hqc d hflat hd L hL k n hkn
-      (subspacePointSet D.site D.base D.base_mem Y ((equivShrink _).symm i).1.subspace) (hTi i)
+      (subspacePointSet D.site D.base D.base_mem Y ((equivShrink _).symm i).val.subspace) (hTi i)
       (cycleTerm.{v} D sY k α i)
       (subspacePointSet_subset_of_cycleTerm_ne_zero.{v} D sY k α i))
     (subspacePointSet_subset_of_cycleTerm_ne_zero.{v} D sY k α) fun i => by
       simpa only [cycleTerm, map_zsmul] using RationallyEquivalentOn.zsmul
-        (hint _ (α.2.2 _ ((equivShrink _).symm i).2) (hαT _ ((equivShrink _).symm i).2))
-        (α.1 ((equivShrink _).symm i).1)
+        (hint _ (α.property.2 _ ((equivShrink _).symm i).property)
+            (hαT _ ((equivShrink _).symm i).property))
+        (α.val ((equivShrink _).symm i).val)
   rwa [← topSegreCycle_flatPullbackMap_locallyFiniteCycleSum D sQ hQ sY hY hq hqc d hflat hd L hL
     k n hkn _ hTi _ _ (subspacePointSet_subset_of_cycleTerm_ne_zero.{v} D sY k α), ← hsum] at hre
 
@@ -372,7 +375,7 @@ theorem rationallyEquivalentOn_topSegreCycle_flatPullbackMap (k n : ℤ)
         (integralCycle D sY k Z hZ))
     (α : CycleGroup D sY k)
     (hαT : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      α.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) :
+      α.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) :
     RationallyEquivalentOn.{v} D sY hY k T
       (topSegreCycle D sQ hQ sY hY hq hqc L hL d k n hkn
         (flatPullbackMap D sQ hQ sY hY q hq d hflat hd k n hkn α)) α := by

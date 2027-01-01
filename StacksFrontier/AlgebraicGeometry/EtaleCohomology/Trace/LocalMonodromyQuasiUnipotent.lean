@@ -447,13 +447,13 @@ public theorem unipotentLog_apply_eq_zero_iff {W : Type*} [AddCommGroup W] [Modu
     have he : u - 1 = nilEvalHom hk (PowerSeries.exp ℚ - 1) := by
       rw [map_sub, map_one, ← exp_eq_nilEvalHom hk, exp_unipotentLog hu]
     have := congrArg (fun φ : Module.End K W => φ v) (he.trans hw)
-    simp only [LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply, hv,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, mul_apply_eq_comp, hv,
       map_zero] at this
     exact sub_eq_zero.1 this
   · obtain ⟨D, hD⟩ := hu
     obtain ⟨w, hw⟩ := exists_nilEvalHom_eq_mul hD PowerSeries.constantCoeff_log
-    rw [unipotentLog_eq hD, hw, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hv, sub_self, map_zero]
+    rw [unipotentLog_eq hD, hw, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, hv, sub_self, map_zero]
 
 /-- `f ↦ f ⊗ 1` as a ring homomorphism. -/
 public def rTensorRingHom (W : Type*) [AddCommGroup W] [Module K W] :
@@ -602,7 +602,7 @@ public theorem exists_norm_sq_mul_pow_eq_of_tame_monodromy (ι : K →+* ℂ)
   have hpow : ∀ n : ℕ, (T ^ n) v = v := fun n => by
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ, Module.End.mul_apply, hTv, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hTv, ih]
   have hNv : N v = 0 := (unipotentLog_apply_eq_zero_iff hnil v).2 (hpow m)
   have hSm : S ^ m * T ^ m = 1 := by
     have hc : Commute S T := hST.trans hTS.symm

@@ -97,6 +97,8 @@ theorem compatibleAt_baseChangeUp_iff {P : Quadruple f' (baseAlgebra g A) d}
   refine ⟨fun hc => ?_, fun hc => hc.baseChangeUp g f' A⟩
   obtain ⟨hm, γ, hmul, hone, hψ⟩ := hc
   refine ⟨hm, γ, hmul, hone, fun p q hpq => ?_⟩
+  have hiso : IsIso (compComparison f' g (A.piece (p * d))) := isIso_compComparison f' g _
+  have : Epi (compComparison f' g (A.piece (p * d))) := IsIso.epi_of_iso _
   exact comp_app_comp_cancel (compComparison f' g (A.piece (p * d))) (P.twisting.app p)
     (Q.twisting.app q) (γ p q hpq).hom
     ((pullbackFunctor (ringedSpaceHom f')).map
@@ -161,7 +163,7 @@ def F.baseChangeUp {T : Scheme.{u}} (ξ : F (baseAlgebra g A) T) : F A T :=
   ⟨ξ.1 ≫ g,
     Quot.lift
       (fun P : PositiveQuadruple ξ.1 (baseAlgebra g A) =>
-        Quot.mk (UnionRel (f := ξ.1 ≫ g) (A := A)) ⟨P.1, P.2.baseChangeUp g ξ.1 A P.1.1⟩)
+        Quot.mk (UnionRel (f := ξ.1 ≫ g) (A := A)) ⟨P.1, P.2.baseChangeUp g ξ.1 A P.1.val⟩)
       (fun _ _ hrel => by
         cases hrel with
         | strict hs =>
@@ -193,7 +195,7 @@ def F.baseChangeDownQ {T : Scheme.{u}} (f' : T ⟶ S')
     Quot.lift
       (fun P : PositiveQuadruple (f' ≫ g) A =>
         Quot.mk (UnionRel (f := f') (A := baseAlgebra g A))
-          ⟨P.1, P.2.baseChangeDown g f' A P.1.1⟩)
+          ⟨P.1, P.2.baseChangeDown g f' A P.1.val⟩)
       (fun _ _ hrel => by
         cases hrel with
         | strict hs =>
@@ -216,9 +218,9 @@ theorem F.baseChangeUp_baseChangeDownQ {T : Scheme.{u}} (f' : T ⟶ S')
   induction q using Quot.ind with
   | _ P =>
       exact congrArg
-        (fun R : Quadruple (f' ≫ g) A P.1.1 =>
+        (fun R : Quadruple (f' ≫ g) A P.1.val =>
           (⟨f' ≫ g, Quot.mk (UnionRel (f := f' ≫ g) (A := A)) ⟨P.1, R⟩⟩ : F A T))
-        (Quadruple.baseChangeUp_baseChangeDown g f' A P.1.1 P.2)
+        (Quadruple.baseChangeUp_baseChangeDown g f' A P.1.val P.2)
 
 /-- The two maps on the union are inverse, in the other direction. -/
 theorem F.baseChangeDownQ_baseChangeUp {T : Scheme.{u}} (ξ : F (baseAlgebra g A) T) :
@@ -227,10 +229,10 @@ theorem F.baseChangeDownQ_baseChangeUp {T : Scheme.{u}} (ξ : F (baseAlgebra g A
   induction q using Quot.ind with
   | _ P =>
       exact congrArg
-        (fun R : Quadruple f' (baseAlgebra g A) P.1.1 =>
+        (fun R : Quadruple f' (baseAlgebra g A) P.1.val =>
           (⟨f', Quot.mk (UnionRel (f := f') (A := baseAlgebra g A)) ⟨P.1, R⟩⟩ :
             F (baseAlgebra g A) T))
-        (Quadruple.baseChangeDown_baseChangeUp g f' A P.1.1 P.2)
+        (Quadruple.baseChangeDown_baseChangeUp g f' A P.1.val P.2)
 
 /-- **The map `F'(T) → F(T)` commutes with the pullback along a morphism of test schemes.**
 This is `...RelativeProjQcohSheaf.Quadruple.baseChangeUp_pullback` descended to the union. -/
@@ -241,9 +243,9 @@ theorem F.baseChangeUp_pullback {T T₃ : Scheme.{u}} (k : T₃ ⟶ T)
   induction q using Quot.ind with
   | _ P =>
       exact (congrArg
-        (fun R : Quadruple ((k ≫ f') ≫ g) A P.1.1 =>
+        (fun R : Quadruple ((k ≫ f') ≫ g) A P.1.val =>
           (⟨(k ≫ f') ≫ g, Quot.mk (UnionRel (f := (k ≫ f') ≫ g) (A := A)) ⟨P.1, R⟩⟩ : F A T₃))
-        (Quadruple.baseChangeUp_pullback g f' A P.1.1 P.2 k)).symm
+        (Quadruple.baseChangeUp_pullback g f' A P.1.val P.2 k)).symm
 
 /-- **The canonical natural transformation `F' ⟹ F` of the union**, the map of functors over
 `g`: on a test scheme it is `...RelativeProjQcohSheaf.F.baseChangeUp`, and naturality is
@@ -270,31 +272,31 @@ a point of the union. -/
 def F.baseFibre : Scheme.{u}ᵒᵖ ⥤ Type (u + 1) where
   obj T := {p : ULift.{u + 1, u} (T.unop ⟶ S') × F A T.unop // p.1.down ≫ g = p.2.1}
   map {_X _Y} φ := TypeCat.ofHom fun p =>
-    ⟨(ULift.up (φ.unop ≫ p.1.1.down), F.pullback φ.unop p.1.2), by
-      rw [F.pullback_fst, Category.assoc, p.2]⟩
+    ⟨(ULift.up (φ.unop ≫ p.val.1.down), F.pullback φ.unop p.val.2), by
+      rw [F.pullback_fst, Category.assoc, p.property]⟩
   map_id _ := TypeCat.homEquiv.injective (funext fun p =>
-    Subtype.ext (Prod.ext (congrArg ULift.up (Category.id_comp p.1.1.down))
-      (F.pullback_id p.1.2)))
+    Subtype.ext (Prod.ext (congrArg ULift.up (Category.id_comp p.val.1.down))
+      (F.pullback_id p.val.2)))
   map_comp φ χ := TypeCat.homEquiv.injective (funext fun p =>
-    Subtype.ext (Prod.ext (congrArg ULift.up (Category.assoc χ.unop φ.unop p.1.1.down))
-      (F.pullback_comp φ.unop χ.unop p.1.2)))
+    Subtype.ext (Prod.ext (congrArg ULift.up (Category.assoc χ.unop φ.unop p.val.1.down))
+      (F.pullback_comp φ.unop χ.unop p.val.2)))
 
 /-- The projection of the fibre product to the functor of points of the new base. -/
 def F.baseFibreFst :
     F.baseFibre g A ⟶ yoneda.obj S' ⋙ uliftFunctor.{u + 1, u} where
-  app _T := TypeCat.ofHom fun p => p.1.1
+  app _T := TypeCat.ofHom fun p => p.val.1
   naturality _ _ _ := TypeCat.homEquiv.injective (funext fun _p => rfl)
 
 /-- The projection of the fibre product to `F`. -/
 def F.baseFibreSnd : F.baseFibre g A ⟶ F.functor A where
-  app _T := TypeCat.ofHom fun p => p.1.2
+  app _T := TypeCat.ofHom fun p => p.val.2
   naturality _ _ _ := TypeCat.homEquiv.injective (funext fun _p => rfl)
 
 /-- The two projections of the fibre product agree over `h_S`. -/
 theorem F.baseFibre_condition :
     F.baseFibreFst g A ≫ yonedaBaseMap g = F.baseFibreSnd g A ≫ F.toBase A :=
   NatTrans.ext (funext fun _T => TypeCat.homEquiv.injective (funext fun p =>
-    congrArg ULift.up p.2))
+    congrArg ULift.up p.property))
 
 /-- The commutativity condition of a cone over the cospan `h_{S'} ⟶ h_S ⟵ F`, read on an
 element of the vertex. -/
@@ -355,11 +357,11 @@ def F.baseFibreEquiv (T : Scheme.{u}) :
     F (baseAlgebra g A) T ≃
       {p : ULift.{u + 1, u} (T ⟶ S') × F A T // p.1.down ≫ g = p.2.1} where
   toFun ξ := ⟨(ULift.up ξ.1, F.baseChangeUp g A ξ), rfl⟩
-  invFun p := F.baseChangeDownQ g A p.1.1.down
-    (cast (congrArg (fun f => Quot (UnionRel (f := f) (A := A))) p.2.symm) p.1.2.2)
+  invFun p := F.baseChangeDownQ g A p.val.1.down
+    (cast (congrArg (fun f => Quot (UnionRel (f := f) (A := A))) p.property.symm) p.val.2.2)
   left_inv ξ := F.baseChangeDownQ_baseChangeUp g A ξ
   right_inv p := Subtype.ext (Prod.ext rfl
-    (F.baseChangeUp_baseChangeDownQ_cast g A p.1.1.down p.1.2 p.2))
+    (F.baseChangeUp_baseChangeDownQ_cast g A p.val.1.down p.val.2 p.property))
 
 /-- The comparison `F' ⟹ h_{S'} ×_{h_S} F`, assembled from the bijections
 `...RelativeProjQcohSheaf.F.baseFibreEquiv` on the test schemes. -/

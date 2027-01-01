@@ -93,10 +93,10 @@ theorem exists_opens_factorsThrough_iff_of_baseChange (h0B91 : PerfectDerivedPus
 /-- An invertible module on a scheme flat over `T` is of finite presentation and flat over `T`. -/
 theorem isFinitePresentation_and_isFlatOver_of_isInvertible {Y T : Scheme.{u}} (π : Y ⟶ T)
     [Flat π] (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
     L.IsFinitePresentation ∧ IsFlatOver π.toLRSHom.toShHom L := by
   have : L.IsQuasicoherent := Stacks.Picard.isQuasicoherent_of_isInvertible L hL
-  have h0 : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L :=
+  have h0 : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L :=
     (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
       Y.presheaf _ _).mp hL
   have h1 : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
@@ -115,7 +115,7 @@ on `Y`, there is an open `U ⊆ T` through which a morphism `h : T' ⟶ T` facto
 theorem exists_opens_factorsThrough_iff_invertible_of_baseChange
     (h0B91 : PerfectDerivedPushforward.{u}) (hbc : BaseChangeDerivedPushforward.{u})
     {Y T : Scheme.{u}} (π : Y ⟶ T) [Flat π] (hfp : FinitePresentation π) [IsProper π]
-    (L : Y.Modules) (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
+    (L : Y.Modules) (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
     ∃ U : T.Opens, ∀ {Y' T' : Scheme.{u}} (h : T' ⟶ T) (π' : Y' ⟶ T') (h' : Y' ⟶ Y),
       IsPullback h' π' π h →
       ((∃ g : T' ⟶ U.toScheme, g ≫ U.ι = h) ↔

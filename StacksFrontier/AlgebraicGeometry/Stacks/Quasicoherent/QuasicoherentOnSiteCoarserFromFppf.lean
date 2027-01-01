@@ -197,7 +197,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type (u + 1)} [Category.{u} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
 
 /-- **The hypothesis `hres` of Stacks 0GQD, with no hypothesis**, at the module universe `u` of
 the schemes: restriction to the small étale site of the algebraic space `X` representing `𝒳`

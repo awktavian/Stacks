@@ -347,7 +347,7 @@ noncomputable def degreeZeroEquivalence :
             (fun n ↦ Cochain
               (zeroDifferentialComplex B X)
               (zeroDifferentialComplex B Y) n) 0)
-            ((gradedCategoryData B).homEquiv X Y f.1)).v
+            ((gradedCategoryData B).homEquiv X Y f.val)).v
               i i (add_zero i))) } := by
   let G := gradedCategoryData B
   letI : Category.{v} (GradedObject ℤ B) := G.category
@@ -368,17 +368,17 @@ noncomputable def degreeZeroEquivalence :
   let rep {X Y : GradedObject ℤ B}
       (f : @Quiver.Hom _ (degreeZeroCategory B).toQuiver X Y) :
       Cochain (zeroC X) (zeroC Y) 0 :=
-    Classical.choose ((G.mem_grade_iff X Y 0 f.1).mp f.2)
+    Classical.choose ((G.mem_grade_iff X Y 0 f.val).mp f.property)
   let repSpec {X Y : GradedObject ℤ B}
       (f : @Quiver.Hom _ (degreeZeroCategory B).toQuiver X Y) :
-      DirectSum.of _ 0 (rep f) = G.homEquiv X Y f.1 :=
-    Classical.choose_spec ((G.mem_grade_iff X Y 0 f.1).mp f.2)
+      DirectSum.of _ 0 (rep f) = G.homEquiv X Y f.val :=
+    Classical.choose_spec ((G.mem_grade_iff X Y 0 f.val).mp f.property)
   let componentMap {X Y : GradedObject ℤ B}
       (f : @Quiver.Hom _ (degreeZeroCategory B).toQuiver X Y) :
       @Quiver.Hom _ (GradedObject.categoryOfGradedObjects ℤ).toQuiver X Y :=
     fun i => ((DirectSum.component ℤ ℤ
       (fun n ↦ Cochain (zeroC X) (zeroC Y) n) 0)
-      (G.homEquiv X Y f.1)).v i i (add_zero i)
+      (G.homEquiv X Y f.val)).v i i (add_zero i)
   let componentMapId : ∀ X : GradedObject ℤ B,
       componentMap (@CategoryStruct.id _
         (degreeZeroCategory B).toCategoryStruct X) =
@@ -399,20 +399,20 @@ noncomputable def degreeZeroEquivalence :
           (componentMap f) (componentMap g) := by
     intro X Y Z f g
     funext i
-    have hf : (G.homEquiv X Y).symm (DirectSum.of _ 0 (rep f)) = f.1 := by
+    have hf : (G.homEquiv X Y).symm (DirectSum.of _ 0 (rep f)) = f.val := by
       simpa using congrArg (G.homEquiv X Y).symm (repSpec f)
-    have hg : (G.homEquiv Y Z).symm (DirectSum.of _ 0 (rep g)) = g.1 := by
+    have hg : (G.homEquiv Y Z).symm (DirectSum.of _ 0 (rep g)) = g.val := by
       simpa using congrArg (G.homEquiv Y Z).symm (repSpec g)
     change ((DirectSum.component ℤ ℤ
       (fun n ↦ Cochain (zeroC X) (zeroC Z) n) 0)
-      (G.homEquiv X Z (G.category.toCategoryStruct.comp f.1 g.1))).v i i
+      (G.homEquiv X Z (G.category.toCategoryStruct.comp f.val g.val))).v i i
       (add_zero i) =
         (((DirectSum.component ℤ ℤ
           (fun n ↦ Cochain (zeroC X) (zeroC Y) n) 0)
-          (G.homEquiv X Y f.1)).v i i (add_zero i)) ≫
+          (G.homEquiv X Y f.val)).v i i (add_zero i)) ≫
         (((DirectSum.component ℤ ℤ
           (fun n ↦ Cochain (zeroC Y) (zeroC Z) n) 0)
-          (G.homEquiv Y Z g.1)).v i i (add_zero i))
+          (G.homEquiv Y Z g.val)).v i i (add_zero i))
     rw [← hf, ← hg, G.comp_homogeneous 0 0 (rep g) (rep f)]
     simp only [← DirectSum.lof_eq_of (R := ℤ)]
     simp [zeroC, zeroDifferentialComplex]
@@ -462,14 +462,14 @@ noncomputable def degreeZeroEquivalence :
     intro X Y f
     apply Subtype.ext
     apply (G.homEquiv X Y).injective
-    change DirectSum.of _ 0 (compFamily (componentMap f)) = G.homEquiv X Y f.1
+    change DirectSum.of _ 0 (compFamily (componentMap f)) = G.homEquiv X Y f.val
     rw [← repSpec f]
     congr 1
     ext i
     simp only [compFamily, Cochain.ofHom_v]
     change ((DirectSum.component ℤ ℤ
       (fun n ↦ Cochain (zeroC X) (zeroC Y) n) 0)
-      (G.homEquiv X Y f.1)).v i i (add_zero i) = (rep f).v i i (add_zero i)
+      (G.homEquiv X Y f.val)).v i i (add_zero i) = (rep f).v i i (add_zero i)
     rw [← repSpec f]
     simp [← DirectSum.lof_eq_of (R := ℤ)]
   letI : Category.{v} (GradedObject ℤ B) := GradedObject.categoryOfGradedObjects ℤ

@@ -53,9 +53,9 @@ namespace AlgebraicGeometry
 
 attribute [local instance] compactSpace_etaleFundamentalGroup
 
-variable (B : BigEtaleSite.{u}) {X V : B.Scheme} (φ : V ⟶ X) [ConnectedSpace X.1]
-  [ConnectedSpace V.1] (Λ : Type) [Ring Λ] [Finite Λ] (v : GeometricPoint V.1)
-  (H : OpenSubgroup (EtaleFundamentalGroup X.1 (v.map φ.hom)))
+variable (B : BigEtaleSite.{u}) {X V : B.Scheme} (φ : V ⟶ X) [ConnectedSpace X.obj]
+  [ConnectedSpace V.obj] (Λ : Type) [Ring Λ] [Finite Λ] (v : GeometricPoint V.obj)
+  (H : OpenSubgroup (EtaleFundamentalGroup X.obj (v.map φ.hom)))
   (hφ : ∀ g, etaleFundamentalGroupMap φ.hom v g ∈ H)
 
 /-- **Evaluation at the trivial coset**, `res (Coind_H M) ⟶ res M`, as a natural transformation
@@ -106,7 +106,8 @@ def representationSheafCoindComparison :
 /-- The component of `AlgebraicGeometry.representationSheafCoindComparison` at `M` is the adjoint
 under `φ^* ⊣ φ_*` of the component of `AlgebraicGeometry.representationSheafCoindEval`. -/
 lemma representationSheafCoindComparison_app
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (v.map φ.hom))) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
+        (EtaleFundamentalGroup X.obj (v.map φ.hom))) :
     (representationSheafCoindComparison B φ Λ v H hφ).app M =
       (etaleModuleInverseImageAdj.{u, 0} Λ φ.hom).homEquiv _ _
         ((representationSheafCoindEval B φ Λ v H hφ).app M) :=
@@ -115,7 +116,8 @@ lemma representationSheafCoindComparison_app
 /-- Under the adjunction, `ℱ_a` followed by the comparison is `φ^* ℱ_a` followed by the
 evaluation. -/
 lemma homEquiv_symm_map_comp_representationSheafCoindComparison
-    {Q M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (v.map φ.hom))}
+    {Q M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+        (v.map φ.hom))}
     (a : Q ⟶ (finiteTypeContinuousModuleCoind Λ H).obj M) :
     ((etaleModuleInverseImageAdj.{u, 0} Λ φ.hom).homEquiv _ _).symm
         ((representationSheaf B X (v.map φ.hom) Λ).map a ≫
@@ -136,7 +138,8 @@ lemma homEquiv_symm_map_comp_representationSheafCoindComparison
 /-- **The unit of `φ^* ⊣ φ_*` is `ℱ` of the constant functions followed by the comparison**:
 `ℱ_M ⟶ ℱ_{Coind_H M} ⟶ φ_* φ^* ℱ_M` is the unit. -/
 theorem representationSheafCoindUnit_comp_comparison
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (v.map φ.hom))) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
+        (EtaleFundamentalGroup X.obj (v.map φ.hom))) :
     (representationSheaf B X (v.map φ.hom) Λ).map (finiteTypeContinuousModuleCoindUnit Λ H M) ≫
         (representationSheafCoindComparison B φ Λ v H hφ).app M =
       (etaleModuleInverseImageAdj.{u, 0} Λ φ.hom).unit.app
@@ -153,7 +156,8 @@ include hH in
 /-- **The comparison `ℱ_{Coind_H M} ⟶ φ_* φ^* ℱ_M` is an isomorphism** when `H` is the image of
 `π₁(V, v)`, for `φ` finite étale. -/
 theorem isIso_representationSheafCoindComparison_app [IsFinite φ.hom] [Etale φ.hom]
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (v.map φ.hom))) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
+        (EtaleFundamentalGroup X.obj (v.map φ.hom))) :
     IsIso ((representationSheafCoindComparison B φ Λ v H hφ).app M) := by
   let x := v.map φ.hom
   let F := representationSheaf B X x Λ
@@ -165,13 +169,13 @@ theorem isIso_representationSheafCoindComparison_app [IsFinite φ.hom] [Etale φ
   let hFF := representationSheafFullyFaithful B X x Λ
   let hFFV := representationSheafFullyFaithful B V v Λ
   let FM := F.obj M
-  have hFM : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology FM :=
+  have hFM : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology FM :=
     ObjectProperty.prop_of_iso
-      (P := fun G : EtaleModules.{u, 0} Λ X.1 ↦
-        Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology G)
+      (P := fun G : EtaleModules.{u, 0} Λ X.obj ↦
+        Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology G)
       (β.app M).symm (E.inverse.obj M).property
-  let T' : ObjectProperty.FullSubcategory (fun G : EtaleModules.{u, 0} Λ X.1 ↦
-      Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology G) :=
+  let T' : ObjectProperty.FullSubcategory (fun G : EtaleModules.{u, 0} Λ X.obj ↦
+      Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology G) :=
     ⟨(etaleModuleDirectImage.{u, 0} Λ φ.hom).obj ((etaleModuleInverseImage.{u, 0} Λ φ.hom).obj FM),
       isFiniteTypeLocallyConstant_directImage_inverseImage Λ φ.hom FM hFM⟩
   let N := E.functor.obj T'
@@ -183,7 +187,7 @@ theorem isIso_representationSheafCoindComparison_app [IsFinite φ.hom] [Etale φ
   let res := finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap φ.hom v)
   let ev := finiteTypeContinuousModuleCoindEval Λ H (etaleFundamentalGroupMap φ.hom v) hφ M
   suffices hgi : IsIso g by
-    show IsIso c
+    change IsIso c
     rw [← hc]
     infer_instance
   refine isIso_of_yoneda_map_bijective g fun Q ↦ ?_

@@ -124,7 +124,7 @@ public theorem existsUnique_equiv_specHom_formalSpectrumHom_maximalAdic
             (@QuotientSystem.stage B S hS R _ (maximalAdicTopology hR)
               (@quotientSystemOfSpec B S hS R _ (maximalAdicTopology hR) hRS p) J) ⟶ Xo,
           B.inclusion.map g.left =
-              Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f.left ∧
+              Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f.left ∧
             @formalSpectrumInclusion B S hS R _ (maximalAdicTopology hR)
                 (@quotientSystemOfSpec B S hS R _ (maximalAdicTopology hR) hRS p)
                 (OrderDual.toDual J) ≫ e f =

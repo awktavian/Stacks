@@ -72,7 +72,7 @@ variable {A B : Type u} {σ τ : Type u} [CommRing A] [CommRing B]
 
 /-- `σ f · ψ f` is homogeneous of the same degree as `f`, the element `σ f` having degree zero. -/
 theorem sigmaMulPsi_mem (hf : f ∈ 𝒜 d) : (c.sigma f : B) * c.psi f ∈ ℬ d := by
-  simpa using SetLike.mul_mem_graded (c.sigma f).2 (c.psi.map_mem hf)
+  simpa using SetLike.mul_mem_graded (c.sigma f).property (c.psi.map_mem hf)
 
 /-- The part of `U` over `D₊(f)` sits inside the part of `L` over `D₊(f)`: the standard open
 `D₊(σ f · ψ f)` is contained in `D₊(ψ f)`. -/

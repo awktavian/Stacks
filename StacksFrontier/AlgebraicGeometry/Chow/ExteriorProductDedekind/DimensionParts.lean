@@ -81,8 +81,8 @@ theorem eq_of_isZeroDimensionalBasePoint_of_mem {s : C.S} (hs : IsZeroDimensiona
       hU.isoSpec.inv.homeomorph.surjective
   set ξ : U := genericPoint U
   have hξ : ∀ y : U, ξ ⤳ y := fun y ↦ (genericPoint_spec U).specializes (Set.mem_univ y)
-  have hξs : ξ.1 = s := hgen _ ((hξ ⟨s, hsU⟩).map continuous_subtype_val)
-  have hst : s ⤳ t := hξs ▸ (hξ ⟨t, htU⟩).map continuous_subtype_val
+  have hξs : ξ.val = s := hgen _ ((hξ ⟨s, hsU⟩).map continuous_subtypeVal)
+  have hst : s ⤳ t := hξs ▸ (hξ ⟨t, htU⟩).map continuous_subtypeVal
   have hmem : t ∈ closure ({s} : Set C.S) := specializes_iff_mem_closure.mp hst
   rwa [hs.1.closure_eq, Set.mem_singleton_iff] at hmem
 
@@ -94,7 +94,7 @@ theorem isOpen_setOf_isZeroDimensionalBasePoint :
   obtain ⟨U, hsU, hU, hded⟩ := hS.1 s
   have : IsDomain Γ(C.S, U) := hded.toIsDomain
   refine ⟨U, fun t htU ↦ ?_, U.isOpen, hsU⟩
-  rwa [Set.mem_setOf_eq, eq_of_isZeroDimensionalBasePoint_of_mem hs hU hsU htU]
+  rwa [Set.mem_ofPred_eq, eq_of_isZeroDimensionalBasePoint_of_mem hs hU hsU htU]
 
 include hS in
 /-- On a base as in section 42.63 the points which are not zero-dimensional form an open set. -/
@@ -179,30 +179,30 @@ theorem relativeDimension_of_forall_mem_genericPoints [Smooth f] (n : ℕ)
     set Z : irreducibleComponents X := ⟨irreducibleComponent x,
       irreducibleComponent_mem_irreducibleComponents x⟩
     set η : genericPoints X := genericPoints.ofComponent Z
-    have hηx : η.1 ⤳ x := specializes_iff_mem_closure.mpr
+    have hηx : η.val ⤳ x := specializes_iff_mem_closure.mpr
       ((genericPoints.isGenericPoint_ofComponent Z).symm ▸ mem_irreducibleComponent)
-    have hηU : η.1 ∈ U m := hηx.mem_open (U m).isOpen hx
-    set η' : (U m : Scheme.{u}) := ⟨η.1, hηU⟩
+    have hηU : η.val ∈ U m := hηx.mem_open (U m).isOpen hx
+    set η' : (U m : Scheme.{u}) := ⟨η.val, hηU⟩
     have hη'gen : η' ∈ genericPoints (U m : Scheme.{u}) := by
       rw [mem_genericPoints_iff_forall_specializes_eq]
       intro y hy
-      have hy' : y.1 ⤳ η.1 := hy.map continuous_subtype_val
-      exact Subtype.ext ((mem_genericPoints_iff_forall_specializes_eq η.1).1 η.2 y.1 hy')
+      have hy' : y.val ⤳ η.val := hy.map continuous_subtypeVal
+      exact Subtype.ext ((mem_genericPoints_iff_forall_specializes_eq η.val).1 η.property y.val hy')
     set W := genericPoints.component (⟨η', hη'gen⟩ : genericPoints (U m : Scheme.{u}))
-    have hW : W.2.1.genericPoint = η' :=
-      (W.2.1.isGenericPoint_genericPoint
-        (isClosed_of_mem_irreducibleComponents W.1 W.2)).eq
+    have hW : W.property.1.genericPoint = η' :=
+      (W.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents W.val W.property)).eq
         (genericPoints.isGenericPoint ⟨η', hη'gen⟩)
     have htr := toNat_residueTrdeg_genericPoint ((U m).ι ≫ f) W m (hrel m)
     rw [hW] at htr
     have hδ := relativeDimension_opensι_comp C.dimensionFunction f (U m) η'
-    have hη := h η.1 η.2
+    have hη := h η.val η.property
     change C.dimensionFunction (((U m).ι ≫ f).base η') +
         (Cardinal.toNat (residueTrdeg ((U m).ι ≫ f) η') : ℤ) = _ at hδ
     rw [htr] at hδ
-    change _ = relativeDimension C.dimensionFunction f η.1 at hδ
+    change _ = relativeDimension C.dimensionFunction f η.val at hδ
     rw [hη] at hδ
-    have hfη : ((U m).ι ≫ f).base η' = f.base η.1 := rfl
+    have hfη : ((U m).ι ≫ f).base η' = f.base η.val := rfl
     rw [hfη] at hδ
     exact_mod_cast (add_left_cancel hδ : ((m : ℕ) : ℤ) = n)
   have htop : U n = ⊤ := by
@@ -257,7 +257,7 @@ theorem relativeDimension_of_forall_not_isZeroDimensionalBasePoint [Smooth f] (d
     hS.2.2 _ fun hcl ↦ hX η ⟨hcl, mem_genericPoints_of_flat f hη⟩
   refine relativeDimension_of_forall_mem_genericPoints f (d - 1) fun η hη ↦ ?_
   have hge : C.dimensionFunction (f.base η) ≤ relativeDimension C.dimensionFunction f η := by
-    show _ ≤ C.dimensionFunction (f.base η) + (Cardinal.toNat (residueTrdeg f η) : ℤ)
+    change _ ≤ C.dimensionFunction (f.base η) + (Cardinal.toNat (residueTrdeg f η) : ℤ)
     lia
   rw [hd η hη, hδ η hη] at hge ⊢
   lia

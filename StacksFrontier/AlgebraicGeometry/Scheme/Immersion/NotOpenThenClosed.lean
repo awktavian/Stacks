@@ -136,7 +136,7 @@ private noncomputable def chartQuotientMap (k : Type u) [Field k] (n : ℕ) :
 private lemma chartQuotientMap_mem_coordinateOpen (k : Type u) [Field k] (n : ℕ)
     (z : Spec (.of (polynomialRing k ⧸ chartIdeal k n))) :
     chartQuotientMap k n z ∈ coordinateOpen k n := by
-  change (Ideal.Quotient.mk (chartIdeal k n) (MvPolynomial.X n : polynomialRing k)) ∉ z.1
+  change (Ideal.Quotient.mk (chartIdeal k n) (MvPolynomial.X n : polynomialRing k)) ∉ z.asIdeal
   rw [chartQuotient_X_eq_one]
   exact (Ideal.ne_top_iff_one _).mp z.isPrime.ne_top
 
@@ -264,11 +264,11 @@ private lemma chartQuotientToPunctured_mem_coordinateOpenRange (k : Type u) [Fie
 private lemma chartQuotientCoproductMap_range_locallyFinite (k : Type u) [Field k] :
     LocallyFinite (fun n => Set.range (chartQuotientToPunctured k n)) := by
   intro x
-  obtain ⟨m, hm⟩ := (TopologicalSpace.Opens.mem_iSup.mp x.2)
+  obtain ⟨m, hm⟩ := (TopologicalSpace.Opens.mem_iSup.mp x.property)
   have : IsOpenImmersion (coordinateOpenToPunctured k m) :=
     coordinateOpenToPunctured_isOpenImmersion k m
   refine ⟨((coordinateOpenToPunctured k m).opensRange : Set _),
-    (coordinateOpenToPunctured k m).opensRange.2.mem_nhds
+    (coordinateOpenToPunctured k m).opensRange.is_open'.mem_nhds
       ((mem_opensRange_coordinateOpenToPunctured_iff k m x).mpr hm), ?_⟩
   refine Set.Finite.subset (Set.finite_singleton m) ?_
   rintro n ⟨y, ⟨z, rfl⟩, hy⟩
@@ -296,7 +296,7 @@ private lemma chartQuotientCoproductMap_closedEmbedding (k : Type u) [Field k] :
     · refine (hnm ((chartQuotientToPunctured_mem_coordinateOpenRange k n m w).mp ?_).symm).elim
       exact hxy ▸ (chartQuotientToPunctured_mem_coordinateOpenRange k n n z).mpr rfl
   · intro s hs
-    let sn : (n : ℕ) → Set (Xs n) := fun n z => 𝒰.f n z ∈ s
+    let sn : (n : ℕ) → Set (Xs n) := fun n => 𝒰.f n ⁻¹' s
     have hsn (n : ℕ) : IsClosed (sn n) := hs.preimage (𝒰.f n).continuous
     have hclosed (n : ℕ) : IsClosed (chartQuotientToPunctured k n '' sn n) :=
       (chartQuotientToPunctured k n).isClosedEmbedding.isClosedMap _ (hsn n)
@@ -522,8 +522,8 @@ public noncomputable def nonextendableIdealSheaf (k : Type u) [Field k] :
 scheme. -/
 @[stacks 01QW "associated morphism"]
 public noncomputable def counterexampleImmersion (k : Type u) [Field k] :
-    (nonextendableIdealSheaf k).1.subscheme ⟶ ambientSpectrum k :=
-  (nonextendableIdealSheaf k).1.subschemeι ≫ (puncturedSpectrum k).ι
+    (nonextendableIdealSheaf k).val.subscheme ⟶ ambientSpectrum k :=
+  (nonextendableIdealSheaf k).val.subschemeι ≫ (puncturedSpectrum k).ι
 
 /-- Away from two distinct variables, the indicated chart ideal is the unit ideal. -/
 @[stacks 01QW "unit ideal on distinct chart overlaps"]
@@ -623,18 +623,18 @@ public theorem iInf_chartIdeal_eq_bot (k : Type u) [Field k] :
 public theorem counterexampleImmersion_isImmersion (k : Type u) [Field k] :
     IsImmersion (counterexampleImmersion k) := by
   rw [AlgebraicGeometry.IsImmersion.isImmersion_iff_exists]
-  exact ⟨_, (nonextendableIdealSheaf k).1.subschemeι,
+  exact ⟨_, (nonextendableIdealSheaf k).val.subschemeι,
     (puncturedSpectrum k).ι, inferInstance, inferInstance, rfl⟩
 
 private lemma exists_chart_lift (k : Type u) [Field k] (n : ℕ) :
     ∃ d : Spec (.of (polynomialRing k ⧸ chartIdeal k n)) ⟶
-        (nonextendableIdealSheaf k).1.subscheme,
+        (nonextendableIdealSheaf k).val.subscheme,
       IsOpenImmersion d ∧ d ≫ counterexampleImmersion k = chartQuotientMap k n := by
   let f := counterexampleImmersion k
   let p := pullback.snd f (coordinateOpen k n).ι
-  have hp : IsClosedImmersion p := (nonextendableIdealSheaf k).2 n |>.1
+  have hp : IsClosedImmersion p := (nonextendableIdealSheaf k).property n |>.1
   have hker : p.ker = (chartQuotientToCoordinateOpen k n).ker :=
-    ((nonextendableIdealSheaf k).2 n).2.trans
+    ((nonextendableIdealSheaf k).property n).2.trans
       (chartQuotientToCoordinateOpen_ker k n).symm
   have : IsClosedImmersion (chartQuotientMap k n) :=
     IsClosedImmersion.spec_of_surjective _ Ideal.Quotient.mk_surjective
@@ -721,7 +721,7 @@ private lemma not_isOpenImmersion_spec_quotient {R : Type u} [CommRing R] [IsDom
 public theorem counterexampleImmersion_no_open_closed_factorization
     (k : Type u) [Field k] :
     ¬ ∃ (T : Scheme.{u})
-        (g : (nonextendableIdealSheaf k).1.subscheme ⟶ T)
+        (g : (nonextendableIdealSheaf k).val.subscheme ⟶ T)
         (h : T ⟶ ambientSpectrum k),
         IsOpenImmersion g ∧ IsClosedImmersion h ∧
           g ≫ h = counterexampleImmersion k := by

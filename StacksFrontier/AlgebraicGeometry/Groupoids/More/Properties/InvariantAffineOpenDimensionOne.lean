@@ -103,13 +103,13 @@ theorem exists_isInvariantOpen_mem_le_isAffineOpen_of_krullDimLE_one
       G.objects.left (_root_.AlgebraicGeometry.finite_irreducibleComponents_of_isCompact
         G.objects.left)
       (fun z : Orb => (z : G.objects.left)) (fun _ => inferInstance)
-      (fun z => hdim (z : G.objects.left) z.2)
+      (fun z => hdim (z : G.objects.left) z.property)
   have hOrbU' : Orb ⊆ (U' : Set G.objects.left) := fun x hx => hU'mem ⟨x, hx⟩
   set Csat : Set G.objects.left :=
     G.target.left.base '' (G.source.left.base ⁻¹' ((U' : Set G.objects.left)ᶜ))
   have hCclosed : IsClosed Csat :=
     G.target.left.isClosedMap _
-      (((U'.2.isClosed_compl).preimage G.source.left.continuous))
+      (((U'.is_open'.isClosed_compl).preimage G.source.left.continuous))
   refine ⟨⟨Csatᶜ, hCclosed.isOpen_compl⟩, U',
     isInvariantSet_compl G (isInvariantSet_target_image_source_preimage G _), hU'aff, ?_, ?_⟩
   · rintro ⟨r, hrs, hrt⟩

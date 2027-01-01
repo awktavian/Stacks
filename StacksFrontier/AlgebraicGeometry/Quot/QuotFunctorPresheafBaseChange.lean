@@ -54,13 +54,13 @@ fibre product of the Quot presheaf of `F/X/B` and of `B'` over `B`.
 * [Stacks Project, Tag 0CZJ](https://stacks.math.columbia.edu/tag/0CZJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
--- The `𝒪_{X_T}`-modules here have their sections in the universe `u` of the schemes, which the
--- ambient-universe abelian structure of the cohomology of modules on a site cannot describe.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -78,15 +78,15 @@ by the inverse of the comparison. -/
 theorem transportEquiv_modulePullbackSquare_eq_conjSubobject
     (hc : ModulePushforwardCoherence B S hS) {V W X Z : AlgebraicSpaces B S hS} (ε : V ≅ W)
     {l : W ⟶ Z} {r : V ⟶ X} {q : X ⟶ Z} {k : V ⟶ Z} (hk : ε.hom ≫ l = k)
-    (hk' : r ≫ q = k) (F : Modules.{u, u} B S hS Z.1 Z.2)
+    (hk' : r ≫ q = k) (F : Modules.{u, u} B S hS Z.obj Z.property)
     (K : Subobject ((modulePullback B S hS l).obj F)) :
     Subobject.transportEquiv (hc.modulePullbackEquivalence ε)
         ((modulePullbackSquare B S hS hk hk').app F) K =
       Functor.conjSubobject (modulePullbackSquare B S hS hk hk').symm K := by
   have : PreservesColimitsOfSize.{0, 0} (modulePullback B S hS ε.hom) :=
     (modulePullbackAdjunction B S hS ε.hom).leftAdjoint_preservesColimits
-  have := Functor.preservesMonomorphisms_of_adjunction
-    (hc.modulePullbackEquivalence ε).symm.toAdjunction
+  have : (hc.modulePullbackEquivalence ε).functor.PreservesMonomorphisms :=
+    Functor.preservesMonomorphisms_of_adjunction (hc.modulePullbackEquivalence ε).symm.toAdjunction
   have hm : Mono ((modulePullback B S hS ε.hom).map K.arrow ≫
       ((modulePullbackSquare B S hS hk hk').app F).hom) :=
     mono_comp' (Functor.map_mono (hc.modulePullbackEquivalence ε).functor K.arrow)
@@ -111,7 +111,8 @@ theorem conjSubobject_modulePullbackTriangle_conjSubobject_modulePullbackSquare
     {ρ' : AU' ⟶ AT'} {kT : AT' ⟶ X} {kU : AU' ⟶ X}
     (h1T : eT ≫ sT = kT) (h2T : sT' ≫ q = kT) (h1U : eU ≫ sU = kU) (h2U : sU' ≫ q = kU)
     (hρ : ρ ≫ sT = sU) (hρ' : ρ' ≫ sT' = sU') (hsq : eU ≫ ρ = ρ' ≫ eT)
-    (F : Modules.{u, u} B S hS X.1 X.2) (K : Subobject ((modulePullback B S hS sT).obj F)) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (K : Subobject
+        ((modulePullback B S hS sT).obj F)) :
     Functor.conjSubobject (modulePullbackTriangle B S hS hρ')
         (M := (modulePullback B S hS q).obj F)
         (Functor.conjSubobject (modulePullbackSquare B S hS h1T h2T).symm K) =
@@ -287,10 +288,11 @@ For an isomorphism `e : A' ≅ A` over `Z`, if a finite type quasi-coherent modu
 support proper over `Z`, then so does its inverse image on `A'`. -/
 theorem hasProperSupport_modulePullback_of_iso {A A' Z : AlgebraicSpaces B S hS} (e : A' ≅ A)
     {π : A ⟶ Z} {π' : A' ⟶ Z} (hπ : e.hom ≫ π = π') (hlft : IsLocallyOfFiniteType B S hS π.hom)
-    (hlft' : IsLocallyOfFiniteType B S hS π'.hom) (G : Modules.{u, u} B S hS A.1 A.2)
+    (hlft' : IsLocallyOfFiniteType B S hS π'.hom) (G : Modules.{u, u} B S hS A.obj A.property)
     (hqc : SheafOfModules.IsQuasicoherentOnSite G) (hft : SheafOfModules.IsFiniteTypeOnSite G)
-    (h : HasProperSupport B S hS A.2 Z.2 π.hom hlft ((SheafOfModules.toSheaf _).obj G)) :
-    HasProperSupport B S hS A'.2 Z.2 π'.hom hlft'
+    (h : HasProperSupport B S hS A.property Z.property π.hom hlft
+        ((SheafOfModules.toSheaf _).obj G)) :
+    HasProperSupport B S hS A'.property Z.property π'.hom hlft'
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS e.hom).obj G)) := by
   obtain ⟨_, hproper⟩ := h
   have sq : IsPullback e.hom π' π (𝟙 Z) :=
@@ -657,7 +659,7 @@ def canonicalBaseChangedQuotSitePresheafObjEquiv (T : (BigFppfOver B S hS)ᵒᵖ
         bx.2.toBase = bx.1 ≫ p} :=
   Equiv.ofBijective (fun y ↦ ⟨(y.toBase, y.ofCanonicalBaseChanged), rfl⟩)
     ⟨fun y₁ y₂ h ↦ D.canonicalBaseChangedQuotSitePresheafHom_injective p
-        (congrArg (fun bx ↦ bx.1.2) h) (congrArg (fun bx ↦ bx.1.1) h),
+        (congrArg (fun bx ↦ bx.val.2) h) (congrArg (fun bx ↦ bx.val.1) h),
       fun ⟨⟨b', x⟩, hx⟩ ↦ by
         obtain ⟨y, hy, hyb⟩ := D.exists_ofCanonicalBaseChanged_eq p b' x hx
         exact ⟨y, Subtype.ext (Prod.ext hyb hy)⟩⟩
@@ -667,7 +669,7 @@ together with `y` read as a quotient of `F/X/B`. -/
 @[simp]
 theorem canonicalBaseChangedQuotSitePresheafObjEquiv_apply (T : (BigFppfOver B S hS)ᵒᵖ)
     (y : (D.canonicalBaseChanged p).quotSitePresheaf.obj T) :
-    (D.canonicalBaseChangedQuotSitePresheafObjEquiv p T y).1 =
+    (D.canonicalBaseChangedQuotSitePresheafObjEquiv p T y).val =
       (y.toBase, y.ofCanonicalBaseChanged) :=
   rfl
 
@@ -695,7 +697,7 @@ of `F/X/B`. -/
 theorem canonicalBaseChangedQuotSitePullbackObjEquiv_fst (T : (BigFppfOver B S hS)ᵒᵖ)
     (w : (Limits.pullback D.quotSitePresheafToBase
         (Functor.whiskerRight p.hom uliftFunctor.{u + 1, u})).obj T) :
-    (D.canonicalBaseChangedQuotSitePullbackObjEquiv p T w).1.2 =
+    (D.canonicalBaseChangedQuotSitePullbackObjEquiv p T w).val.2 =
       (Limits.pullback.fst D.quotSitePresheafToBase
         (Functor.whiskerRight p.hom uliftFunctor.{u + 1, u})).app T w := by
   exact iso_inv_app_apply_comp _ (D.canonicalBaseChangedQuotSitePresheafIso_hom_fst p) T w
@@ -705,7 +707,7 @@ theorem canonicalBaseChangedQuotSitePullbackObjEquiv_fst (T : (BigFppfOver B S h
 theorem canonicalBaseChangedQuotSitePullbackObjEquiv_snd (T : (BigFppfOver B S hS)ᵒᵖ)
     (w : (Limits.pullback D.quotSitePresheafToBase
         (Functor.whiskerRight p.hom uliftFunctor.{u + 1, u})).obj T) :
-    ULift.up (yonedaEquiv (D.canonicalBaseChangedQuotSitePullbackObjEquiv p T w).1.1.hom) =
+    ULift.up (yonedaEquiv (D.canonicalBaseChangedQuotSitePullbackObjEquiv p T w).val.1.hom) =
       (Limits.pullback.snd D.quotSitePresheafToBase
         (Functor.whiskerRight p.hom uliftFunctor.{u + 1, u})).app T w := by
   exact iso_inv_app_apply_comp _ (D.canonicalBaseChangedQuotSitePresheafIso_hom_snd p) T w

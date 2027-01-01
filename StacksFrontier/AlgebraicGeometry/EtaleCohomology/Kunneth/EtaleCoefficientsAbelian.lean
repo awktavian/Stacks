@@ -60,6 +60,10 @@ used in the derived sections.
 * [Stacks Project, Tag 0DD8](https://stacks.math.columbia.edu/tag/0DD8)
 -/
 
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.additive_ringedToposHom_pushforwardTopos
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.enoughInjectives_ringedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -80,24 +84,8 @@ section Forget
 variable (X : Scheme.{u})
 
 /-- The underlying abelian sheaf functor on sheaves of `Λ̲`-modules is additive. -/
-instance etaleToSheaf_additive : (etaleToSheaf Λ X).Additive :=
+theorem etaleToSheaf_additive : (etaleToSheaf Λ X).Additive :=
   Functor.additive_of_preserves_binary_products _
-
-/-- The underlying abelian sheaf functor preserves finite limits. -/
-instance etaleToSheaf_preservesFiniteLimits : PreservesFiniteLimits (etaleToSheaf Λ X) :=
-  comp_preservesFiniteLimits _ _
-
-/-- The underlying abelian sheaf functor preserves finite colimits. -/
-instance etaleToSheaf_preservesFiniteColimits : PreservesFiniteColimits (etaleToSheaf Λ X) :=
-  comp_preservesFiniteColimits _ _
-
-/-- The underlying abelian sheaf functor is faithful. -/
-instance etaleToSheaf_faithful : (etaleToSheaf Λ X).Faithful :=
-  Functor.Faithful.comp _ _
-
-/-- The underlying abelian sheaf functor reflects isomorphisms. -/
-instance etaleToSheaf_reflectsIsomorphisms : (etaleToSheaf Λ X).ReflectsIsomorphisms :=
-  inferInstance
 
 variable {X} {Y : Scheme.{u}} (f : X ⟶ Y)
 
@@ -228,8 +216,10 @@ def etaleToSheafZModFullyFaithful :
     (siteSheafEquiv X).fullyFaithfulFunctor
 
 /-- For `ℤ/mℤ`-coefficients the underlying abelian sheaf functor is full. -/
-instance etaleToSheaf_zmod_full : (etaleToSheaf (ULift.{u + 1} (ZMod m)) X).Full :=
+theorem etaleToSheaf_zmod_full : (etaleToSheaf (ULift.{u + 1} (ZMod m)) X).Full :=
   (etaleToSheafZModFullyFaithful m X).full
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.etaleToSheaf_zmod_full
 
 /-- An abelian sheaf is annihilated by `m` as an object exactly when all its sections are. -/
 theorem nsmul_id_eq_zero_iff {C : Type*} [Category* C] {J : GrothendieckTopology C}
@@ -280,9 +270,11 @@ theorem mem_essImage_etaleToSheaf_iff (F : Sheaf X.smallEtaleTopology AddCommGrp
 
 /-- For `ℤ`-coefficients, every abelian sheaf is the underlying abelian sheaf of a sheaf of
 `ℤ̲`-modules. -/
-instance etaleToSheaf_zmod_zero_essSurj :
+theorem etaleToSheaf_zmod_zero_essSurj :
     (etaleToSheaf (ULift.{u + 1} (ZMod 0)) X).EssSurj :=
   ⟨fun F => (mem_essImage_etaleToSheaf_iff 0 X F).2 (zero_smul _ _)⟩
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.etaleToSheaf_zmod_zero_essSurj
 
 /-- For `ℤ`-coefficients the underlying abelian sheaf functor is an equivalence. -/
 instance etaleToSheaf_zmod_zero_isEquivalence :

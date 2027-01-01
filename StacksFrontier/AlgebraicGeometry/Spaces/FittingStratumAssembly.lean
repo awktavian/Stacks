@@ -106,7 +106,7 @@ theorem existsUnique_hom_comp_iff_existsUnique_section {C : Type u} [Category.{v
     exact (Equiv.apply_eq_iff_eq yonedaEquiv).symm
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
 
 /-! ### Lifting a test object of constant rank -/
 
@@ -116,12 +116,12 @@ through the rank-`r` stratum, and composing with the `r`-th leg of the coproduct
 `X' = ∐_{k ≥ 0} X_k`. -/
 theorem exists_hom_lift_fittingRankStratification_of_isFiniteLocallyFreeOfRank
     (hGqc : G.IsQuasicoherentOnSite) (hGft : SheafOfModules.IsFiniteTypeOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
+    (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
     {V : AlgebraicSpaces B S hS} (f : V ⟶ X) (r : ℕ)
-    (hrank : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS V.1 V.2)
+    (hrank : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS V.obj V.property)
       ((modulePullback B S hS f).obj G) r) :
-    ∃ h : V.1 ⟶ (fittingRankStratification B S hS X Z).1,
+    ∃ h : V.obj ⟶ (fittingRankStratification B S hS X Z).obj,
       h ≫ (fittingRankStratificationHom B S hS X Z).hom = f.hom := by
   obtain ⟨g, hg, -⟩ :=
     (existsUnique_lift_fittingRankStratum_iff B S hS G hGqc hGft Z hZ r f).1 hrank
@@ -132,7 +132,7 @@ theorem exists_hom_lift_fittingRankStratification_of_isFiniteLocallyFreeOfRank
     congrArg (fun k : fittingRankStratumSpace B S hS X Z r ⟶ X ↦ k.hom)
       ((isAlgebraicSpace_fittingRankStratification B S hS X Z).2 r)
   exact (Category.assoc _ _ _).trans
-    ((congrArg (fun t : (fittingRankStratum B S hS X Z r).toFunctor ⟶ X.1 ↦ g ≫ t) hres).trans hg)
+    ((congrArg (fun t : (fittingRankStratum B S hS X Z r).toFunctor ⟶ X.obj ↦ g ≫ t) hres).trans hg)
 
 /-! ### The comparison of a pullback along a composite -/
 
@@ -154,9 +154,9 @@ theorem isPullback_id_id {V W : AlgebraicSpaces B S hS} (m : V ⟶ W) :
 algebraic space.**  This is Stacks 05VW read at the cartesian square of
 `AlgebraicGeometry.Space.isPullback_id_id`. -/
 theorem isFlatOver_id_modulePullback {V W : AlgebraicSpaces B S hS} (m : V ⟶ W)
-    (H : Modules.{u, u} B S hS W.1 W.2) [H.IsQuasicoherentOnSite]
-    (hH : IsFlatOver B S hS W.2 (𝟙 W : W ⟶ W).hom H) :
-    IsFlatOver B S hS V.2 (𝟙 V : V ⟶ V).hom ((modulePullback B S hS m).obj H) :=
+    (H : Modules.{u, u} B S hS W.obj W.property) [H.IsQuasicoherentOnSite]
+    (hH : IsFlatOver B S hS W.property (𝟙 W : W ⟶ W).hom H) :
+    IsFlatOver B S hS V.property (𝟙 V : V ⟶ V).hom ((modulePullback B S hS m).obj H) :=
   have := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS m H ‹_›
   isFlatOver_modulePullback B S hS (isPullback_id_id B S hS m) H hH
 
@@ -166,34 +166,34 @@ soon as the inverse image along `g` is: pull back along `m` by
 Stacks 03LU. -/
 theorem isFlatOver_id_modulePullback_comp (hGqc : G.IsQuasicoherentOnSite)
     {V W : AlgebraicSpaces B S hS} (m : V ⟶ W) (g : W ⟶ X)
-    (hflat : IsFlatOver B S hS W.2 (𝟙 W : W ⟶ W).hom ((modulePullback B S hS g).obj G)) :
-    IsFlatOver B S hS V.2 (𝟙 V : V ⟶ V).hom ((modulePullback B S hS (m ≫ g)).obj G) := by
+    (hflat : IsFlatOver B S hS W.property (𝟙 W : W ⟶ W).hom ((modulePullback B S hS g).obj G)) :
+    IsFlatOver B S hS V.property (𝟙 V : V ⟶ V).hom ((modulePullback B S hS (m ≫ g)).obj G) := by
   have : ((modulePullback B S hS g).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g G hGqc
-  exact (isFlatOver_iff_of_iso B S hS V.2 (𝟙 V : V ⟶ V).hom
+  exact (isFlatOver_iff_of_iso B S hS V.property (𝟙 V : V ⟶ V).hom
     (modulePullbackCompIsoApp B S hS X G m g)).1
     (isFlatOver_id_modulePullback B S hS m ((modulePullback B S hS g).obj G) hflat)
 
 /-- The section corresponding to a local factorisation through `X'`, in the form the gluing
 statements of `StacksFrontier/AlgebraicGeometry/Spaces/FittingStratumMono.lean` consume. -/
-theorem app_yonedaEquiv_eq_of_hom_lift (Z : ℕ → ClosedSubspaces B S hS X.1)
-    {T Y : BigFppfOver B S hS} (q : Y ⟶ T) (a : yoneda.obj T ⟶ X.1)
-    (h : yoneda.obj Y ⟶ (fittingRankStratification B S hS X Z).1)
+theorem app_yonedaEquiv_eq_of_hom_lift (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    {T Y : BigFppfOver B S hS} (q : Y ⟶ T) (a : yoneda.obj T ⟶ X.obj)
+    (h : yoneda.obj Y ⟶ (fittingRankStratification B S hS X Z).obj)
     (hh : h ≫ (fittingRankStratificationHom B S hS X Z).hom = yoneda.map q ≫ a) :
     (fittingRankStratificationHom B S hS X Z).hom.app (op Y) (yonedaEquiv h) =
-      X.1.map q.op (yonedaEquiv a) :=
-  (congrArg (fun k : yoneda.obj Y ⟶ X.1 ↦ yonedaEquiv k) hh).trans
+      X.obj.map q.op (yonedaEquiv a) :=
+  (congrArg (fun k : yoneda.obj Y ⟶ X.obj ↦ yonedaEquiv k) hh).trans
     (yonedaEquiv_naturality a q).symm
 
 /-- Local lifts of a test morphism over a family of open subobjects covering `T` glue to a unique
 lift over `T`. -/
 private theorem existsUnique_hom_lift_fittingRankStratification_of_openCover
-    (Z : ℕ → ClosedSubspaces B S hS X.1) (hanti : Antitone fun r ↦ (Z r).1)
+    (Z : ℕ → ClosedSubspaces B S hS X.obj) (hanti : Antitone fun r ↦ (Z r).val)
     (T : BigFppfOver B S hS) {κ : Type u} (O : κ → ((BigFppfOver.toScheme B S hS).obj T).Opens)
-    (a : yoneda.obj T ⟶ X.1) (hcov : ∀ t, ∃ k, t ∈ O k)
-    (hlocal : ∀ k, ∃ h : yoneda.obj (openSub T (O k)) ⟶ (fittingRankStratification B S hS X Z).1,
+    (a : yoneda.obj T ⟶ X.obj) (hcov : ∀ t, ∃ k, t ∈ O k)
+    (hlocal : ∀ k, ∃ h : yoneda.obj (openSub T (O k)) ⟶ (fittingRankStratification B S hS X Z).obj,
       h ≫ (fittingRankStratificationHom B S hS X Z).hom = yoneda.map (openSubHom T (O k)) ≫ a) :
-    ∃! h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).1,
+    ∃! h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).obj,
       h ≫ (fittingRankStratificationHom B S hS X Z).hom = a := by
   have hrange : ∀ k, Set.range ((BigFppfOver.toScheme B S hS).map (openSubHom T (O k))) =
       (O k : Set ((BigFppfOver.toScheme B S hS).obj T)) := fun k ↦ by
@@ -225,19 +225,19 @@ are not disjoint and the local factorisations are not compatible by construction
 have to be, because `π` is a monomorphism. -/
 theorem existsUnique_hom_lift_fittingRankStratification_of_isAffine
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
+    (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
     (W : BigFppfOver B S hS) (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
     (f : schemeSpace W ⟶ X)
-    (hflat : IsFlatOver B S hS (schemeSpace W).2
+    (hflat : IsFlatOver B S hS (schemeSpace W).property
       (𝟙 (schemeSpace W) : schemeSpace W ⟶ schemeSpace W).hom
       ((modulePullback B S hS f).obj G)) :
-    ∃! h : yoneda.obj W ⟶ (fittingRankStratification B S hS X Z).1,
+    ∃! h : yoneda.obj W ⟶ (fittingRankStratification B S hS X Z).obj,
       h ≫ (fittingRankStratificationHom B S hS X Z).hom = f.hom := by
   have hGft : SheafOfModules.IsFiniteTypeOnSite G := by
     have := hGfp
     infer_instance
-  have hanti : Antitone fun r ↦ (Z r).1 :=
+  have hanti : Antitone fun r ↦ (Z r).val :=
     antitone_of_definingIdealSheaf_eq_fittingIdeal B S hS X G Z hZ
   have hHqc : ((modulePullback B S hS f).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hGqc
@@ -267,30 +267,30 @@ glue by `AlgebraicGeometry.Space.existsUnique_lift_fittingRankStratification_of_
 which needs no compatibility because `π` is a monomorphism. -/
 theorem existsUnique_hom_lift_fittingRankStratification_of_isFlatOver
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
+    (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
     (T : BigFppfOver B S hS) (f : schemeSpace T ⟶ X)
-    (hflat : IsFlatOver B S hS (schemeSpace T).2
+    (hflat : IsFlatOver B S hS (schemeSpace T).property
       (𝟙 (schemeSpace T) : schemeSpace T ⟶ schemeSpace T).hom
       ((modulePullback B S hS f).obj G)) :
-    ∃! h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).1,
+    ∃! h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).obj,
       h ≫ (fittingRankStratificationHom B S hS X Z).hom = f.hom := by
-  have hanti : Antitone fun r ↦ (Z r).1 :=
+  have hanti : Antitone fun r ↦ (Z r).val :=
     antitone_of_definingIdealSheaf_eq_fittingIdeal B S hS X G Z hZ
   refine existsUnique_hom_lift_fittingRankStratification_of_openCover B S hS X Z hanti T
-    (fun V : ((BigFppfOver.toScheme B S hS).obj T).affineOpens ↦ V.1) f.hom
+    (fun V : ((BigFppfOver.toScheme B S hS).obj T).affineOpens ↦ V.val) f.hom
     (fun t ↦ ?_) fun V ↦ ?_
   · obtain ⟨V, hV, htV, -⟩ :=
       AlgebraicGeometry.exists_isAffineOpen_mem_and_subset
         (X := (BigFppfOver.toScheme B S hS).obj T) (x := t) (U := ⊤) trivial
     exact ⟨⟨V, hV⟩, htV⟩
-  · have haff : IsAffine ((BigFppfOver.toScheme B S hS).obj (openSub T V.1)) := by
-      have : IsAffine (V.1 : Scheme.{u}) := V.2
+  · have haff : IsAffine ((BigFppfOver.toScheme B S hS).obj (openSub T V.val)) := by
+      have : IsAffine (V.val : Scheme.{u}) := V.property
       exact this
     obtain ⟨h₀, hh₀, -⟩ := existsUnique_hom_lift_fittingRankStratification_of_isAffine B S hS X G
-      hGqc hGfp Z hZ (openSub T V.1) haff (schemeSpaceMap (openSubHom T V.1) ≫ f)
+      hGqc hGfp Z hZ (openSub T V.val) haff (schemeSpaceMap (openSubHom T V.val) ≫ f)
       (isFlatOver_id_modulePullback_comp B S hS X G hGqc
-        (schemeSpaceMap (openSubHom T V.1)) f hflat)
+        (schemeSpaceMap (openSubHom T V.val)) f hflat)
     exact ⟨h₀, hh₀⟩
 
 /-! ### The backward half of the flatness clause -/
@@ -305,12 +305,12 @@ Stacks 0CZ9 makes `G` finite locally free of rank `r` there, hence flat over the
 flatness over the own space is étale local on the source. -/
 theorem isFlatOver_of_hom_lift_fittingRankStratification
     (hGqc : G.IsQuasicoherentOnSite) (hGft : SheafOfModules.IsFiniteTypeOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
+    (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
     (T : BigFppfOver B S hS) (f : schemeSpace T ⟶ X)
-    (h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).1)
+    (h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).obj)
     (hh : h ≫ (fittingRankStratificationHom B S hS X Z).hom = f.hom) :
-    IsFlatOver B S hS (schemeSpace T).2
+    IsFlatOver B S hS (schemeSpace T).property
       (𝟙 (schemeSpace T) : schemeSpace T ⟶ schemeSpace T).hom
       ((modulePullback B S hS f).obj G) := by
   have : ((modulePullback B S hS f).obj G).IsQuasicoherentOnSite :=
@@ -329,7 +329,7 @@ theorem isFlatOver_of_hom_lift_fittingRankStratification
       ((algebraicSpacesToSheaf B S hS).map
             (Sigma.ι (fun k : ℕ ↦ fittingRankStratumSpace B S hS X Z k) r)).hom.app
           (op (W r)) z =
-        (fittingRankStratification B S hS X Z).1.map (p r).op (yonedaEquiv h) := hpiece
+        (fittingRankStratification B S hS X Z).obj.map (p r).op (yonedaEquiv h) := hpiece
   refine isFlatOver_id_of_etale_cover_of_representable B S hS p
     (fun r ↦ have := hoi r; inferInstance) hcov _ fun r ↦ ?_
   obtain ⟨z, hz⟩ := hpiece' r
@@ -345,17 +345,17 @@ theorem isFlatOver_of_hom_lift_fittingRankStratification
       yoneda.map (p r) ≫ h :=
     ((yonedaEquiv_symm_naturality_right (W r) ((algebraicSpacesToSheaf B S hS).map
           (Sigma.ι (fun k : ℕ ↦ fittingRankStratumSpace B S hS X Z k) r)).hom z).trans
-        (congrArg (fun t : (fittingRankStratification B S hS X Z).1.obj (op (W r)) ↦
+        (congrArg (fun t : (fittingRankStratification B S hS X Z).obj.obj (op (W r)) ↦
           yonedaEquiv.symm t) hz)).trans
       ((yonedaEquiv_symm_map (p r).op (yonedaEquiv h)).trans
-        (congrArg (fun k : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).1 ↦
+        (congrArg (fun k : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).obj ↦
           yoneda.map (p r) ≫ k) (yonedaEquiv.symm_apply_apply h)))
   have hstep : (yonedaEquiv.symm z ≫ ((algebraicSpacesToSheaf B S hS).map
         (Sigma.ι (fun k : ℕ ↦ fittingRankStratumSpace B S hS X Z k) r)).hom) ≫
       (fittingRankStratificationHom B S hS X Z).hom = yoneda.map (p r) ≫ f.hom := by
     rw [hfac0]
     exact (Category.assoc _ _ _).trans
-      (congrArg (fun k : yoneda.obj T ⟶ X.1 ↦ yoneda.map (p r) ≫ k) hh)
+      (congrArg (fun k : yoneda.obj T ⟶ X.obj ↦ yoneda.map (p r) ≫ k) hh)
   have hfac : yonedaEquiv.symm z ≫ (fittingRankStratum B S hS X Z r).ι =
       (schemeSpaceMap (p r) ≫ f).hom := by
     rw [← hres]
@@ -365,7 +365,7 @@ theorem isFlatOver_of_hom_lift_fittingRankStratification
     (schemeSpaceMap (p r) ≫ f)).2
       ⟨yonedaEquiv.symm z, hfac, fun y hy ↦
         (cancel_mono (fittingRankStratum B S hS X Z r).ι).1 (hy.trans hfac.symm)⟩
-  exact (isFlatOver_iff_of_iso B S hS (schemeSpace (W r)).2
+  exact (isFlatOver_iff_of_iso B S hS (schemeSpace (W r)).property
     (𝟙 (schemeSpace (W r)) : schemeSpace (W r) ⟶ schemeSpace (W r)).hom
     (modulePullbackCompIsoApp B S hS X G (schemeSpaceMap (p r)) f)).2
     (isFlatOver_id_of_isFiniteLocallyFreeOfRank B S hS (schemeSpace (W r))
@@ -386,13 +386,13 @@ when `G_T` is flat over `T`, and — since a factorisation is automatically uniq
 monomorphism — empty otherwise. -/
 theorem isFlatOver_modulePullback_iff_existsUnique_hom_lift
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
+    (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
     (T : BigFppfOver B S hS) (f : schemeSpace T ⟶ X) :
-    IsFlatOver B S hS (schemeSpace T).2
+    IsFlatOver B S hS (schemeSpace T).property
         (𝟙 (schemeSpace T) : schemeSpace T ⟶ schemeSpace T).hom
         ((modulePullback B S hS f).obj G) ↔
-      ∃! h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).1,
+      ∃! h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).obj,
         h ≫ (fittingRankStratificationHom B S hS X Z).hom = f.hom := by
   have hGft : SheafOfModules.IsFiniteTypeOnSite G := by
     have := hGfp
@@ -407,13 +407,13 @@ theorem isFlatOver_modulePullback_iff_existsUnique_hom_lift
 functor of Stacks 0CZA at a test object really is empty when `G_T` is not flat over `T`. -/
 theorem isFlatOver_modulePullback_iff_exists_hom_lift
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
+    (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
     (T : BigFppfOver B S hS) (f : schemeSpace T ⟶ X) :
-    IsFlatOver B S hS (schemeSpace T).2
+    IsFlatOver B S hS (schemeSpace T).property
         (𝟙 (schemeSpace T) : schemeSpace T ⟶ schemeSpace T).hom
         ((modulePullback B S hS f).obj G) ↔
-      ∃ h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).1,
+      ∃ h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).obj,
         h ≫ (fittingRankStratificationHom B S hS X Z).hom = f.hom := by
   have hGft : SheafOfModules.IsFiniteTypeOnSite G := by
     have := hGfp
@@ -442,29 +442,29 @@ The hypotheses are exactly the ones Stacks 0CZA makes. -/
 @[stacks 0CZA]
 theorem exists_fittingRankStratification_flat_spec (hGqc : G.IsQuasicoherentOnSite)
     (hGfp : SheafOfModules.IsFinitePresentationOnSite G) :
-    ∃ Z : ℕ → ClosedSubspaces B S hS X.1,
-      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) ∧
-      (Antitone fun r ↦ (Z r).1) ∧
-      (⨅ r : ℕ, (Z r).1) = (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS) ∧
+    ∃ Z : ℕ → ClosedSubspaces B S hS X.obj,
+      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) ∧
+      (Antitone fun r ↦ (Z r).val) ∧
+      (⨅ r : ℕ, (Z r).val) = (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS) ∧
       (∀ r : ℕ, IsLocallyClosedSubspace B S hS (fittingRankStratum B S hS X Z r)) ∧
       (∀ r s : ℕ, r ≠ s →
         fittingRankStratum B S hS X Z r ⊓ fittingRankStratum B S hS X Z s ≤
-          (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS)) ∧
-      (∀ x : points B S hS X.1, ∃! r : ℕ,
-        x ∉ Set.range (pointsMap B S hS (Z r).1.toFunctor (Z r).1.ι) ∧
-          ∀ k < r, x ∈ Set.range (pointsMap B S hS (Z k).1.toFunctor (Z k).1.ι)) ∧
+          (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS)) ∧
+      (∀ x : points B S hS X.obj, ∃! r : ℕ,
+        x ∉ Set.range (pointsMap B S hS (Z r).val.toFunctor (Z r).val.ι) ∧
+          ∀ k < r, x ∈ Set.range (pointsMap B S hS (Z k).val.toFunctor (Z k).val.ι)) ∧
       IsAlgebraicSpace B S hS (fittingRankStratification B S hS X Z).obj ∧
       (∀ r : ℕ, Sigma.ι (fun k : ℕ ↦ fittingRankStratumSpace B S hS X Z k) r ≫
           fittingRankStratificationHom B S hS X Z = fittingRankStratumHom B S hS X Z r) ∧
       (∀ (T : BigFppfOver B S hS) (f : schemeSpace T ⟶ X),
-        IsFlatOver B S hS (schemeSpace T).2
+        IsFlatOver B S hS (schemeSpace T).property
             (𝟙 (schemeSpace T) : schemeSpace T ⟶ schemeSpace T).hom
             ((modulePullback B S hS f).obj G) ↔
-          ∃! h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).1,
+          ∃! h : yoneda.obj T ⟶ (fittingRankStratification B S hS X Z).obj,
             h ≫ (fittingRankStratificationHom B S hS X Z).hom = f.hom) ∧
       (∀ r : ℕ, RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite B S hS (fittingRankStratumSpace B S hS X Z r).1
-          (fittingRankStratumSpace B S hS X Z r).2)
+        (smallEtaleRingedSite B S hS (fittingRankStratumSpace B S hS X Z r).obj
+          (fittingRankStratumSpace B S hS X Z r).property)
         ((modulePullback B S hS (fittingRankStratumHom B S hS X Z r)).obj G) r) ∧
       (∀ r : ℕ, IsFinitePresentation B S hS (fittingRankStratum B S hS X Z r).ι) ∧
       IsFinitePresentation B S hS (fittingRankStratificationHom B S hS X Z).hom := by

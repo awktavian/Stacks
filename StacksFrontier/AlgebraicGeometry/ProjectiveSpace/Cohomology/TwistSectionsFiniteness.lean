@@ -112,8 +112,7 @@ universe u w
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 

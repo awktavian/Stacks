@@ -69,7 +69,7 @@ end Stacks.RelativeProj
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- **The chart presentation of the projection of the projective bundle**, at the presenting
@@ -80,7 +80,7 @@ def projectiveBundleRelativeProjChart :
       (Stacks.RelativeProj.symmetricSituationOfQuasicoherent
         (chartScheme (presentationChart (projectiveBundlePresentation X)))
         (chartBundleModule E (presentationChart (projectiveBundlePresentation X)))) where
-  chart := (SmallEtale.toOver B S hS X.1).obj (presentationChart (projectiveBundlePresentation X))
+  chart := (SmallEtale.toOver B S hS X.obj).obj (presentationChart (projectiveBundlePresentation X))
   chartHom := (presentationChart (projectiveBundlePresentation X)).obj.hom
   chartHom_etale := (presentationChart (projectiveBundlePresentation X)).property
   chartHom_surjective := surjective_projectiveBundlePresentation X
@@ -102,7 +102,7 @@ theorem isProper_projectiveBundleProj :
     (presentationChart (projectiveBundlePresentation X))
   have : (chartBundleModule E (presentationChart (projectiveBundlePresentation X))).IsFiniteType :=
     Stacks.AlgebraicGeometry.CoherenceCriteria.isFiniteType_of_isFiniteLocallyFree _
-  exact isProper_relativeProj B S hS (projectiveBundle E hfree).2 X.2 _
+  exact isProper_relativeProj B S hS (projectiveBundle E hfree).property X.property _
     (projectiveBundleRelativeProjChart E hfree)
     (Stacks.RelativeProj.isDegreeZeroFiniteType_symmetricSituationOfQuasicoherent _ _)
     (Stacks.RelativeProj.isFiniteTypeOverDegreeZero_symmetricSituationOfQuasicoherent _ _)

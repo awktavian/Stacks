@@ -28,21 +28,20 @@ Unregistered helper towards Stacks 0E6P for at-worst-nodal families.
 * [Stacks Project, Tag 0BS3](https://stacks.math.columbia.edu/tag/0BS3)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.CurveFamily
 
 -- The same choice of models as `AlgebraicGeometry.CurveFamily.affineDualizingComplex`.
 attribute [local instance low] HasDerivedCategory.standard
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -62,7 +61,8 @@ theorem isZero_homology_derivedPullback_affineDualizingComplex (G : CurveFamily 
     IsZero (Space.restrictToChartScheme B integerBase hZ (yoneda.obj V)
         (isAlgebraicSpace_yoneda B integerBase hZ V)
         ((DerivedCategory.homologyFunctor
-          (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).1 (schemeSpace V).2) n).obj
+          (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).obj
+              (schemeSpace V).property) n).obj
           ((Space.smallEtaleDerivedModulePullback B integerBase hZ
             (ObjectProperty.homMk q : schemeSpace V ⟶ G.total)).obj
               (affineDualizingComplex G hA).obj))

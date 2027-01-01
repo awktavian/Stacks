@@ -72,38 +72,38 @@ square making `(U, W, gm)` a diagram of étale charts over `i`, such that the sc
 `U` is affine and the induced map of chart rings `𝒪_X(W) ⟶ 𝒪_{Zs}(U)` is surjective with kernel
 the defining ideal of `Zc` at `W`. -/
 theorem exists_affine_chartDiagram_of_closedSubspace
-    (X : AlgebraicSpaces B S hS) (Zc : ClosedSubspaces B S hS X.1)
-    (W : SmallEtale B S hS X.1)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left)) :
-    ∃ (U : SmallEtale B S hS (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS).1)
-      (gm : (SmallEtale.toOver B S hS (⟨Zc.1.toFunctor, Zc.2.1⟩ :
-            AlgebraicSpaces B S hS).1).obj U ⟶
-          (SmallEtale.toOver B S hS X.1).obj W)
-      (hcomm : U.1.hom ≫ (ObjectProperty.homMk Zc.1.ι :
-            (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X).hom =
-          yoneda.map gm ≫ W.1.hom),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) ∧
+    (X : AlgebraicSpaces B S hS) (Zc : ClosedSubspaces B S hS X.obj)
+    (W : SmallEtale B S hS X.obj)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left)) :
+    ∃ (U : SmallEtale B S hS (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS).obj)
+      (gm : (SmallEtale.toOver B S hS (⟨Zc.val.toFunctor, Zc.property.1⟩ :
+            AlgebraicSpaces B S hS).obj).obj U ⟶
+          (SmallEtale.toOver B S hS X.obj).obj W)
+      (hcomm : U.obj.hom ≫ (ObjectProperty.homMk Zc.val.ι :
+            (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X).hom =
+          yoneda.map gm ≫ W.obj.hom),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) ∧
       Function.Surjective (chartDiagramRestrict B S hS
-        (ObjectProperty.homMk Zc.1.ι :
-          (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
+        (ObjectProperty.homMk Zc.val.ι :
+          (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
         { U := U, V := W, g := gm, comm := hcomm }) ∧
       RingHom.ker (chartDiagramRestrict B S hS
-        (ObjectProperty.homMk Zc.1.ι :
-          (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
+        (ObjectProperty.homMk Zc.val.ι :
+          (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
         { U := U, V := W, g := gm, comm := hcomm }) =
         definingIdealAt B S hS X Zc (op W) := by
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Zc.2.2.rep.snd W.1.hom)) :=
-    Zc.2.2.property_snd W.1.hom
-  refine ⟨⟨CostructuredArrow.mk (Zc.2.2.rep.fst W.1.hom),
+      ((BigFppfOver.toScheme B S hS).map (Zc.property.2.rep.snd W.obj.hom)) :=
+    Zc.property.2.property_snd W.obj.hom
+  refine ⟨⟨CostructuredArrow.mk (Zc.property.2.rep.fst W.obj.hom),
       isEtaleChart_representablePullback B S hS
-        (ObjectProperty.homMk Zc.1.ι :
-          (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Zc.2.2.rep W⟩,
-    Zc.2.2.rep.snd W.1.hom, Zc.2.2.rep.w W.1.hom, ?_, ?_, ?_⟩
+        (ObjectProperty.homMk Zc.val.ι :
+          (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Zc.property.2.rep W⟩,
+    Zc.property.2.rep.snd W.obj.hom, Zc.property.2.rep.w W.obj.hom, ?_, ?_, ?_⟩
   · exact isAffine_of_isAffineHom
-      ((BigFppfOver.toScheme B S hS).map (Zc.2.2.rep.snd W.1.hom))
+      ((BigFppfOver.toScheme B S hS).map (Zc.property.2.rep.snd W.obj.hom))
   · exact Scheme.Hom.app_surjective
-      ((BigFppfOver.toScheme B S hS).map (Zc.2.2.rep.snd W.1.hom)) ⊤ (isAffineOpen_top _)
+      ((BigFppfOver.toScheme B S hS).map (Zc.property.2.rep.snd W.obj.hom)) ⊤ (isAffineOpen_top _)
   · rw [definingIdealAt_eq_ker]
     rfl
 

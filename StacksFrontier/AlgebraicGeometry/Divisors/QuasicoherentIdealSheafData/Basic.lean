@@ -102,26 +102,26 @@ theorem map_ideal_basicOpen_of_isQuasicoherent {U : X.Opens} (hU : IsAffineOpen 
   · obtain ⟨⟨x, s⟩, hxs⟩ := IsLocalizedModule.surj (Submonoid.powers f)
       (restrictₗ M (X.basicOpen_le f)) (⟨y, hy⟩ : Γ(M, X.basicOpen f))
     have key : res (s : Γ(X, U)) * y = res x.val := congrArg Subtype.val hxs
-    rw [← Ideal.unit_mul_mem_iff_mem _ (hpow s.2), key]
-    exact Ideal.mem_map_of_mem _ x.2
+    rw [← Ideal.unit_mul_mem_iff_mem _ (hpow s.property), key]
+    exact Ideal.mem_map_of_mem _ x.property
 
 /-- **The ideal sheaf datum of a quasi-coherent ideal subsheaf of `𝒪_X`.** Its ideal on an affine
 open `U` is the ideal `J(U)` of sections of `J` over `U`; the compatibility on basic opens is
 `Stacks.Divisors.map_ideal_basicOpen_of_isQuasicoherent`. -/
 def idealSheafDataOfSubmodule : X.IdealSheafData where
-  ideal U := J.obj (op U.1)
-  map_ideal_basicOpen U f := map_ideal_basicOpen_of_isQuasicoherent J U.2 f
+  ideal U := J.obj (op U.val)
+  map_ideal_basicOpen U f := map_ideal_basicOpen_of_isQuasicoherent J U.property f
 
 /-- The ideal of `idealSheafDataOfSubmodule J` on an affine open `U` is `J(U)`. -/
 @[simp]
 lemma ideal_idealSheafDataOfSubmodule (U : X.affineOpens) :
-    (idealSheafDataOfSubmodule J).ideal U = J.obj (op U.1) :=
+    (idealSheafDataOfSubmodule J).ideal U = J.obj (op U.val) :=
   rfl
 
 /-- **Over an affine open, the closed subscheme cut out by `J` kills exactly the sections of
 `J`.** -/
-theorem subschemeι_app_eq_zero_iff_mem (U : X.affineOpens) (s : Γ(X, U.1)) :
-    (idealSheafDataOfSubmodule J).subschemeι.app U.1 s = 0 ↔ s ∈ J.obj (op U.1) := by
+theorem subschemeι_app_eq_zero_iff_mem (U : X.affineOpens) (s : Γ(X, U.val)) :
+    (idealSheafDataOfSubmodule J).subschemeι.app U.val s = 0 ↔ s ∈ J.obj (op U.val) := by
   rw [← RingHom.mem_ker, (idealSheafDataOfSubmodule J).ker_subschemeι_app U]
   rfl
 
@@ -133,7 +133,7 @@ theorem subschemeι_app_eq_zero_of_mem (V : X.Opens) (s : Γ(X, V)) (hs : s ∈ 
   set I : X.IdealSheafData := idealSheafDataOfSubmodule J
   set i := I.subschemeι
   choose W hW hxW hWV using fun x : V =>
-    Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := V) (x := x.1) x.2
+    Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := V) (x := x.val) x.property
   refine TopCat.Sheaf.eq_of_locally_eq' I.subscheme.sheaf
     (fun x : V => i ⁻¹ᵁ W x) (i ⁻¹ᵁ V)
     (fun x => (Opens.map i.base).map (homOfLE (hWV x))) (fun z hz => ?_) (i.app V s) 0 fun x => ?_
@@ -164,7 +164,7 @@ which is what the statement `Ker(i^♯) = 𝓘` of the tag asks for. -/
 @[stacks 01QQ "(2) implies (3), with the equality Ker(i^♯) = J recorded over affine opens only"]
 theorem exists_isClosedImmersion_ker_eq :
     ∃ (Z : Scheme.{u}) (i : Z ⟶ X), IsClosedImmersion i ∧
-      ∀ U : X.affineOpens, RingHom.ker (i.app U.1).hom = J.obj (op U.1) :=
+      ∀ U : X.affineOpens, RingHom.ker (i.app U.val).hom = J.obj (op U.val) :=
   ⟨(idealSheafDataOfSubmodule J).subscheme, (idealSheafDataOfSubmodule J).subschemeι,
     inferInstance, (idealSheafDataOfSubmodule J).ker_subschemeι_app⟩
 

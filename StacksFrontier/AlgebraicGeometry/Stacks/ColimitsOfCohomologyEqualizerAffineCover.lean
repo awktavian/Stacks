@@ -184,7 +184,7 @@ not see `CategoryTheory.IsHomLift.map` as an answer to that question. Restating 
 spelling that occurs is what lets every statement below elaborate. -/
 instance isHomLift_map_fibreObj (a : x ⟶ x') :
     𝒳.val.val.p.IsHomLift (𝒳.val.val.p.map a)
-      (show (fibreObj B S hS 𝒳.val x).1 ⟶ (fibreObj B S hS 𝒳.val x').1 from a) :=
+      (show (fibreObj B S hS 𝒳.val x).val ⟶ (fibreObj B S hS 𝒳.val x').val from a) :=
   IsHomLift.map 𝒳.val.val.p a
 
 /-- **The graph of a morphism `a : x ⟶ x'` of the fppf site, as a based functor** from the slice
@@ -393,7 +393,7 @@ theorem exists_graph_dominating_associatedTopology (τ : GrothendieckTopology B.
         ∃ R ∈ τ.over (B.obj hS) U,
           ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
             ∃ (c : 𝒵.val.val.obj)
-              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.1),
+              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.val),
               𝒲.val.val.p.IsHomLift k α) :
     ∃ Q : equalizerObjects B S hS 𝒳 a b,
       IsAffineObject B S hS 𝒳.val.val.p (equalizerObj B S hS 𝒳 a b Q) ∧
@@ -416,7 +416,7 @@ theorem exists_graph_dominating_associatedTopology (τ : GrothendieckTopology B.
   · have hproj : 𝒳.val.val.p.obj (equalizerObj B S hS 𝒳 a b (F.obj (Over.mk (𝟙 U₀)))) = U₀ :=
       (obj_equalizerObj B S hS 𝒳 a b (F.obj (Over.mk (𝟙 U₀)))).trans
         (Functor.congr_obj hw (Over.mk (𝟙 U₀)))
-    show IsAffine ((BigFppfOver.toScheme B S hS).obj
+    change IsAffine ((BigFppfOver.toScheme B S hS).obj
       (𝒳.val.val.p.obj (equalizerObj B S hS 𝒳 a b (F.obj (Over.mk (𝟙 U₀))))))
     rw [hproj]
     exact hU₀
@@ -496,7 +496,7 @@ theorem exists_affine_dominating (τ : GrothendieckTopology B.Schemes)
         ∃ R ∈ τ.over (B.obj hS) U,
           ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
             ∃ (c : 𝒵.val.val.obj)
-              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.1),
+              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.val),
               𝒲.val.val.p.IsHomLift k α) :
     ∀ {x x' : 𝒳.val.val.obj} (a b : x ⟶ x'),
       x ∈ affineObjects B S hS 𝒳.val → x' ∈ affineObjects B S hS 𝒳.val →
@@ -556,7 +556,7 @@ theorem exists_fin_affineObjects_isLocallySurjective_equalizerLift_associatedTop
         ∃ R ∈ τ.over (B.obj hS) U,
           ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
             ∃ (c : 𝒵.val.val.obj)
-              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.1),
+              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.val),
               𝒲.val.val.p.IsHomLift k α) :
     ∀ {x x' : 𝒳.val.val.obj} (a b : x ⟶ x'),
       x ∈ affineObjects B S hS 𝒳.val → x' ∈ affineObjects B S hS 𝒳.val →

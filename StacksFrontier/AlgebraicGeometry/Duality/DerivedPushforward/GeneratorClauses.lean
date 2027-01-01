@@ -188,17 +188,17 @@ theorem exists_compactSpace_opens_range_subset {X Y : Scheme.{u}} (f : X ⟶ Y) 
     rintro y ⟨x, rfl⟩
     exact Set.mem_iUnion.mpr ⟨x, (hW x).2.1⟩
   obtain ⟨t, ht⟩ := (isCompact_range f.continuous).elim_finite_subcover
-    (fun x => (W x : Set Y)) (fun x => (W x).2) hcover
-  let V : Y.Opens := ⨆ x : t, W x.1
+    (fun x => (W x : Set Y)) (fun x => (W x).is_open') hcover
+  let V : Y.Opens := ⨆ x : t, W x.val
   have hrange : Set.range f ⊆ V := by
     intro y hy
     obtain ⟨x, hxt, hx⟩ := Set.mem_iUnion₂.mp (ht hy)
     simpa [V, TopologicalSpace.Opens.coe_iSup] using
-      (Set.mem_iUnion.mpr ⟨⟨x, hxt⟩, hx⟩ : y ∈ ⋃ j : t, (W j.1 : Set Y))
+      (Set.mem_iUnion.mpr ⟨⟨x, hxt⟩, hx⟩ : y ∈ ⋃ j : t, (W j.val : Set Y))
   have hVcompact : IsCompact (V : Set Y) := by
     simpa [V, TopologicalSpace.Opens.coe_iSup] using
-      (isCompact_iUnion fun x : t => (hW x.1).1.isCompact)
-  have hVU : V ≤ U := iSup_le fun x => (hW x.1).2.2
+      (isCompact_iUnion fun x : t => (hW x.val).1.isCompact)
+  have hVU : V ≤ U := iSup_le fun x => (hW x.val).2.2
   exact ⟨V, isCompact_iff_compactSpace.mp hVcompact, hrange, hVU⟩
 
 /-- Condition (3) of [Stacks, Tag 0BQT] for `f_W : X ⟶ W`, where `f = f_W ≫ i` is affine or an
@@ -287,9 +287,9 @@ private theorem exists_opens_factorization_of_isOpenImmersion {X Y Z W : Scheme.
     (apply_mem_preimage_opensRange f g i fW hfac)
   have hRangeVG : Set.range (V.ι ≫ g) ⊆ Set.range i := by
     rintro z ⟨v, rfl⟩
-    refine ⟨i.isoOpensRange.inv ⟨g v.1, hVU v.2⟩, ?_⟩
-    show i (i.isoOpensRange.inv ⟨g v.1, hVU v.2⟩) = O.ι ⟨g v.1, hVU v.2⟩
-    exact congrArg (fun q => q ⟨g v.1, hVU v.2⟩) i.isoOpensRange_inv_comp
+    refine ⟨i.isoOpensRange.inv ⟨g v.val, hVU v.property⟩, ?_⟩
+    change i (i.isoOpensRange.inv ⟨g v.val, hVU v.property⟩) = O.ι ⟨g v.val, hVU v.property⟩
+    exact congrArg (fun q => q ⟨g v.val, hVU v.property⟩) i.isoOpensRange_inv_comp
   let gV : V.toScheme ⟶ W := IsOpenImmersion.lift i (V.ι ≫ g) hRangeVG
   have hgfac : V.ι ≫ g = gV ≫ i := (IsOpenImmersion.lift_fac i (V.ι ≫ g) hRangeVG).symm
   have : IsOpenImmersion gV := by

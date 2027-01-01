@@ -72,10 +72,11 @@ theorem isClosed_image_of_iso {A B : Scheme.{u}} (e : A ≅ B) {Z : Set A} (hZ :
 ideal of the image. -/
 theorem Scheme.IdealSheafData.map_vanishingIdeal_of_iso {A B : Scheme.{u}} (e : A ≅ B)
     (Z : Closeds A) :
-    (vanishingIdeal Z).map e.hom = vanishingIdeal ⟨⇑e.hom '' Z, isClosed_image_of_iso e Z.2⟩ := by
+    (vanishingIdeal Z).map e.hom = vanishingIdeal ⟨⇑e.hom '' Z,
+        isClosed_image_of_iso e Z.isClosed'⟩ := by
   rw [map_vanishingIdeal]
   congr 1
-  exact Closeds.ext (isClosed_image_of_iso e Z.2).closure_eq
+  exact Closeds.ext (isClosed_image_of_iso e Z.isClosed').closure_eq
 
 /-- The inverse of an isomorphism of schemes undoes it on subsets. -/
 theorem image_image_inv_of_iso {A B : Scheme.{u}} (e : A ≅ B) (Z : Set A) :
@@ -87,11 +88,12 @@ theorem image_image_inv_of_iso {A B : Scheme.{u}} (e : A ≅ B) (Z : Set A) :
 closed set with the one on its image. -/
 def Scheme.IdealSheafData.subschemeIsoOfIso {A B : Scheme.{u}} (e : A ≅ B) (Z : Closeds A) :
     (vanishingIdeal Z).subscheme ≅
-      (vanishingIdeal (⟨⇑e.hom '' Z, isClosed_image_of_iso e Z.2⟩ : Closeds B)).subscheme where
+      (vanishingIdeal
+          (⟨⇑e.hom '' Z, isClosed_image_of_iso e Z.isClosed'⟩ : Closeds B)).subscheme where
   hom := subschemeMap _ _ e.hom (le_of_eq (map_vanishingIdeal_of_iso e Z).symm)
   inv := subschemeMap _ _ e.inv (le_of_eq (by
     rw [show e.inv = e.symm.hom from rfl,
-      map_vanishingIdeal_of_iso e.symm ⟨⇑e.hom '' Z, isClosed_image_of_iso e Z.2⟩]
+      map_vanishingIdeal_of_iso e.symm ⟨⇑e.hom '' Z, isClosed_image_of_iso e Z.isClosed'⟩]
     congr 1
     exact Closeds.ext (image_image_inv_of_iso e Z).symm))
   hom_inv_id := by
@@ -99,7 +101,7 @@ def Scheme.IdealSheafData.subschemeIsoOfIso {A B : Scheme.{u}} (e : A ≅ B) (Z 
     simp [Category.assoc]
   inv_hom_id := by
     rw [← cancel_mono
-      (vanishingIdeal (⟨⇑e.hom '' Z, isClosed_image_of_iso e Z.2⟩ : Closeds B)).subschemeι]
+      (vanishingIdeal (⟨⇑e.hom '' Z, isClosed_image_of_iso e Z.isClosed'⟩ : Closeds B)).subschemeι]
     simp [Category.assoc]
 
 /-- `GeometricallyIrreducibleComponents a` says that every irreducible component of the source of
@@ -109,7 +111,7 @@ def GeometricallyIrreducibleComponents {A S : Scheme.{u}} (a : A ⟶ S) : Prop :
   ∀ Z : irreducibleComponents A,
     GeometricallyIrreducible
       ((vanishingIdeal (X := A)
-        ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩).subschemeι ≫ a)
+        ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩).subschemeι ≫ a)
 
 /-- If isomorphisms of the sources and of the targets identify `a` with `b`, and the image of the
 closed set `Zc`, with its reduced induced closed subscheme structure, is geometrically irreducible
@@ -118,17 +120,18 @@ theorem geometricallyIrreducible_subschemeι_of_iso {A B S T : Scheme.{u}} {a : 
     (eA : A ≅ B) (eS : S ≅ T) (w : a ≫ eS.hom = eA.hom ≫ b) (Zc : Closeds A)
     (key : GeometricallyIrreducible
       ((vanishingIdeal
-        (⟨⇑eA.hom '' Zc, isClosed_image_of_iso eA Zc.2⟩ : Closeds B)).subschemeι ≫ b)) :
+        (⟨⇑eA.hom '' Zc, isClosed_image_of_iso eA Zc.isClosed'⟩ : Closeds B)).subschemeι ≫ b)) :
     GeometricallyIrreducible ((vanishingIdeal Zc).subschemeι ≫ a) := by
   have ha : a = eA.hom ≫ b ≫ eS.inv := by rw [← Category.assoc, ← w]; simp
   have h1 : (subschemeIsoOfIso eA Zc).hom ≫
-      (vanishingIdeal (⟨⇑eA.hom '' Zc, isClosed_image_of_iso eA Zc.2⟩ : Closeds B)).subschemeι =
+      (vanishingIdeal
+          (⟨⇑eA.hom '' Zc, isClosed_image_of_iso eA Zc.isClosed'⟩ : Closeds B)).subschemeι =
       (vanishingIdeal Zc).subschemeι ≫ eA.hom :=
     subschemeMap_subschemeι _ _ eA.hom (le_of_eq (map_vanishingIdeal_of_iso eA Zc).symm)
   have hcomp : (vanishingIdeal Zc).subschemeι ≫ a =
       (subschemeIsoOfIso eA Zc).hom ≫
         ((vanishingIdeal
-          (⟨⇑eA.hom '' Zc, isClosed_image_of_iso eA Zc.2⟩ : Closeds B)).subschemeι ≫ b)
+          (⟨⇑eA.hom '' Zc, isClosed_image_of_iso eA Zc.isClosed'⟩ : Closeds B)).subschemeι ≫ b)
           ≫ eS.inv := by
     simp only [ha, Category.assoc, reassoc_of% h1]
   rw [hcomp, MorphismProperty.cancel_left_of_respectsIso (P := @GeometricallyIrreducible.{u}),
@@ -142,8 +145,8 @@ theorem GeometricallyIrreducibleComponents.of_iso {A B S T : Scheme.{u}} {a : A 
     (eA : A ≅ B) (eS : S ≅ T) (w : a ≫ eS.hom = eA.hom ≫ b)
     (hB : GeometricallyIrreducibleComponents b) : GeometricallyIrreducibleComponents a := fun Z =>
   geometricallyIrreducible_subschemeι_of_iso eA eS w
-    ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩
-    (hB ⟨⇑eA.hom '' Z.1, image_mem_irreducibleComponents_of_iso eA Z.2⟩)
+    ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩
+    (hB ⟨⇑eA.hom '' Z.val, image_mem_irreducibleComponents_of_iso eA Z.property⟩)
 
 /-- If `φ : k ⟶ K₁` and `ψ : k ⟶ K₂` differ by an isomorphism `ε : K₁ ≅ K₂`, and the base change
 of `F` along `Spec.map ψ` has geometrically irreducible components, so does its base change along
@@ -194,7 +197,7 @@ def SpreadsOutFiniteSeparableResidueExtension (Y : Scheme.{u}) [IrreducibleSpace
     (_ : Algebra (Y.residueField (genericPoint Y)) K)
     (_ : Module.Finite (Y.residueField (genericPoint Y)) K)
     (_ : Algebra.IsSeparable (Y.residueField (genericPoint Y)) K),
-    ∃ (V : Y.Opens) (_ : V.1.Nonempty) (Y' : Scheme.{u}) (g : Y' ⟶ V.toScheme)
+    ∃ (V : Y.Opens) (_ : V.carrier.Nonempty) (Y' : Scheme.{u}) (g : Y' ⟶ V.toScheme)
       (_ : Surjective g) (_ : IsFinite g) (_ : Etale g) (_ : IrreducibleSpace Y')
       (_ : IsAffine Y') (η' : Y') (_ : IsGenericPoint η' Set.univ)
       (hη' : (g ≫ V.ι) η' = genericPoint Y)
@@ -210,7 +213,7 @@ theorem exists_finiteEtale_cover_geometricallyIrreducible_genericFiber_component
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IrreducibleSpace Y]
     [LocallyOfFiniteType f] [QuasiCompact f]
     (hY : SpreadsOutFiniteSeparableResidueExtension Y) :
-    ∃ (V : Y.Opens) (_ : V.1.Nonempty)
+    ∃ (V : Y.Opens) (_ : V.carrier.Nonempty)
       (Y' : Scheme.{u}) (g : Y' ⟶ V.toScheme)
       (_ : Surjective g) (_ : IsFinite g) (_ : Etale g)
       (_ : IrreducibleSpace Y') (_ : IsAffine Y'),
@@ -229,7 +232,7 @@ theorem exists_finiteEtale_cover_geometricallyIrreducible_genericFiber_component
           ∀ Z : irreducibleComponents (f'.fiber η),
             GeometricallyIrreducible
               ((Scheme.IdealSheafData.vanishingIdeal (X := f'.fiber η)
-                  ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩).subschemeι ≫
+                  ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩).subschemeι ≫
                 f'.fiberToSpecResidueField η) := by
   classical
   have hlft : LocallyOfFiniteType (f.fiberToSpecResidueField (genericPoint Y)) :=

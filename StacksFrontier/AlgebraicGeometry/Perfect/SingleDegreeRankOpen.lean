@@ -241,7 +241,7 @@ theorem nonempty_iso_singleFunctor_restrict_of_comp {Y Z : Scheme.{u}} (g : Y �
   refine ⟨(restrictFunctor h).obj M,
     (isFiniteLocallyFreeOfRank_iff _ r).1 (((isFiniteLocallyFreeOfRank_iff M r).2 hM).restrict h),
     ⟨?_⟩⟩
-  refine ((Functor.mapDerivedCategoryCompIso (restrictFunctorComp h g).symm ≪≫
+  refine ((Functor.mapDerivedCategoryCompIsoOfCompIso (restrictFunctorComp h g).symm ≪≫
       Functor.mapDerivedCategoryCongr (restrictFunctorCongr hk)).app E).symm ≪≫ ?_
   exact (restrictFunctor h).mapDerivedCategory.mapIso e ≪≫
     ((restrictFunctor h).mapDerivedCategorySingleFunctor i).app M
@@ -267,7 +267,7 @@ theorem iSup_preimage_singleDegreeRankOpen :
   refine top_le_iff.1 fun y _ => ?_
   rw [TopologicalSpace.Opens.mem_iSup]
   have hy : (y.val : X) ∈
-      (⨆ V : {V : X.Opens // IsSingleDegreeRank E i r V}, (V : X.Opens)) := y.2
+      (⨆ V : {V : X.Opens // IsSingleDegreeRank E i r V}, (V : X.Opens)) := y.property
   rw [TopologicalSpace.Opens.mem_iSup] at hy
   exact hy
 
@@ -281,14 +281,15 @@ theorem isSingleDegreeRank_singleDegreeRankOpen :
       (fun V : {V : X.Opens // IsSingleDegreeRank E i r V} =>
         (singleDegreeRankOpen E i r).ι ⁻¹ᵁ (V : X.Opens))
       (iSup_preimage_singleDegreeRankOpen E i r) _ fun V => ?_
-    exact (isZero_restrict_preimage_iff (le_singleDegreeRankOpen E i r V.2) _).2 (V.2.1 j hj)
+    exact (isZero_restrict_preimage_iff (le_singleDegreeRankOpen E i r V.property)
+        _).2 (V.property.1 j hj)
   · refine (isFiniteLocallyFreeOfRank_iff _ r).1
       (isFiniteLocallyFreeOfRank_of_iSup_eq_top
         (fun V : {V : X.Opens // IsSingleDegreeRank E i r V} =>
           (singleDegreeRankOpen E i r).ι ⁻¹ᵁ (V : X.Opens))
         (iSup_preimage_singleDegreeRankOpen E i r) fun V => ?_)
     exact (isFiniteLocallyFreeOfRank_restrict_preimage_iff
-      (le_singleDegreeRankOpen E i r V.2) _ r).2 V.2.2
+      (le_singleDegreeRankOpen E i r V.property) _ r).2 V.property.2
 
 /-- An open of `X` carries the derived module `E` in degree `i` with rank `r` exactly when it is
 contained in `singleDegreeRankOpen`. -/

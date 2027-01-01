@@ -143,15 +143,16 @@ theorem section_ext_of_sSup_covered {B : Set (Opens T)} {W : Opens T}
   classical
   let F : TopCat.Sheaf AddCommGrpCat.{u} T := ⟨P, hP⟩
   let ι := { V : Opens T // V ∈ B ∧ V ≤ W }
-  let U : ι → Opens T := fun i => i.1
+  let U : ι → Opens T := fun i => i.val
   have hcover : W ≤ iSup U := hW.le.trans (sSup_le fun V hV => le_iSup U ⟨V, hV⟩)
-  let sf : ∀ i : ι, P.obj (op (U i)) := fun i => P.map (i.2.2).hom.op s
+  let sf : ∀ i : ι, P.obj (op (U i)) := fun i => P.map (i.property.2).hom.op s
   have hcompat : TopCat.Presheaf.IsCompatible P U sf := by
     intro i j
     simp only [sf, ← CategoryTheory.comp_apply, ← P.map_comp]
     congr 1
-  obtain ⟨g, -, huniq⟩ := F.existsUnique_gluing' U W (fun i => (i.2.2).hom) hcover sf hcompat
-  exact (huniq s fun _ => rfl).trans (huniq t fun i => (h i.1 i.2.1 i.2.2).symm).symm
+  obtain ⟨g, -, huniq⟩ := F.existsUnique_gluing' U W (fun i => (i.property.2).hom) hcover sf hcompat
+  exact (huniq s
+      fun _ => rfl).trans (huniq t fun i => (h i.val i.property.1 i.property.2).symm).symm
 
 include hP in
 /-- **Glueing sections of a sheaf over a family of opens that need not be a basis.** A family of
@@ -178,25 +179,27 @@ theorem exists_unique_gluing_of_sSup_covered {B : Set (Opens T)}
   classical
   let F : TopCat.Sheaf AddCommGrpCat.{u} T := ⟨P, hP⟩
   let ι := { V : Opens T // V ∈ B ∧ V ≤ W }
-  let U : ι → Opens T := fun i => i.1
+  let U : ι → Opens T := fun i => i.val
   have hcover : W ≤ iSup U := hW.le.trans (sSup_le fun V hV => le_iSup U ⟨V, hV⟩)
-  let sfι : ∀ i : ι, P.obj (op (U i)) := fun i => sf i.1 i.2.1 i.2.2
+  let sfι : ∀ i : ι, P.obj (op (U i)) := fun i => sf i.val i.property.1 i.property.2
   have key : ∀ (i : ι) (V : Opens T) (hV : V ∈ B) (hVi : V ≤ U i),
-      P.map hVi.hom.op (sfι i) = sf V hV (hVi.trans i.2.2) := fun i V hV hVi =>
-    hcompat (U i) V i.2.1 hV hVi i.2.2
+      P.map hVi.hom.op (sfι i) = sf V hV (hVi.trans i.property.2) := fun i V hV hVi =>
+    hcompat (U i) V i.property.1 hV hVi i.property.2
   have hcompatι : TopCat.Presheaf.IsCompatible P U sfι := by
     intro i j
-    refine section_ext_of_sSup_covered P hP (hinter (U i) i.2.1 (U j) j.2.1) _ _
+    refine section_ext_of_sSup_covered P hP (hinter (U i) i.property.1 (U j) j.property.1) _ _
       fun V hV hVij => ?_
     have h : ∀ (k : ι) (m : U i ⊓ U j ≤ U k),
-        P.map hVij.hom.op (P.map m.hom.op (sfι k)) = sf V hV (hVij.trans (m.trans k.2.2)) := by
+        P.map hVij.hom.op (P.map m.hom.op (sfι k)) = sf V hV (hVij.trans
+            (m.trans k.property.2)) := by
       intro k m
       rw [← CategoryTheory.comp_apply, ← P.map_comp]
       exact key k V hV (hVij.trans m)
     exact (h i inf_le_left).trans (h j inf_le_right).symm
-  obtain ⟨g, hg, huniq⟩ := F.existsUnique_gluing' U W (fun i => (i.2.2).hom) hcover sfι hcompatι
+  obtain ⟨g, hg, huniq⟩ :=
+    F.existsUnique_gluing' U W (fun i => (i.property.2).hom) hcover sfι hcompatι
   exact ⟨g, fun V hV hVW => hg ⟨V, hV, hVW⟩,
-    fun g' hg' => huniq g' fun i => hg' i.1 i.2.1 i.2.2⟩
+    fun g' hg' => huniq g' fun i => hg' i.val i.property.1 i.property.2⟩
 
 include hP in
 /-- **Glueing over such a family, transported along a family of equivalences.** This is
@@ -305,12 +308,12 @@ Nothing about the ambient collection is involved: the only input is that the inv
 open attached to a member of `𝒟` is that member. -/
 theorem exists_preimage_eq_of_sSup_covered_subfamily {T Z : TopCat.{u}} (f : T ⟶ Z)
     (𝒟 : Set (Opens T)) (gD : 𝒟 → Opens Z)
-    (himageD : ∀ S : 𝒟, (Opens.map f).obj (gD S) = S.1)
+    (himageD : ∀ S : 𝒟, (Opens.map f).obj (gD S) = S.val)
     (O : Opens T) (hO : O = sSup {W | W ∈ 𝒟 ∧ W ≤ O}) :
     ∃ V : Opens Z, (Opens.map f).obj V = O ∧
-      V = sSup {V' | V' ∈ Set.range gD ∧ V' ≤ V} ∧ ∀ S : 𝒟, S.1 ≤ O → gD S ≤ V := by
+      V = sSup {V' | V' ∈ Set.range gD ∧ V' ≤ V} ∧ ∀ S : 𝒟, S.val ≤ O → gD S ≤ V := by
   classical
-  refine ⟨sSup {V' | ∃ S : 𝒟, S.1 ≤ O ∧ gD S = V'}, ?_, ?_,
+  refine ⟨sSup {V' | ∃ S : 𝒟, S.val ≤ O ∧ gD S = V'}, ?_, ?_,
     fun S hSO => le_sSup ⟨S, hSO, rfl⟩⟩
   · refine Opens.ext (Set.ext fun x => ⟨?_, ?_⟩)
     · intro hx
@@ -336,19 +339,19 @@ intersection of two coarse opens is approximated from inside only by *basic* ope
 the coarse opens of members of `ℬ`.  The inverse image of such a basic open is a member of `ℬ`
 contained in a member of `𝒟`. -/
 theorem inf_eq_sSup_range_of_isBasis {T Z : TopCat.{u}} (f : T ⟶ Z) (ℬ : Set (Opens T))
-    (g : ℬ → Opens Z) (himage : ∀ W : ℬ, (Opens.map f).obj (g W) = W.1)
+    (g : ℬ → Opens Z) (himage : ∀ W : ℬ, (Opens.map f).obj (g W) = W.val)
     (hbasis : Opens.IsBasis (Set.range g)) (𝒟 : Set (Opens T)) (gD : 𝒟 → Opens Z)
-    (himageD : ∀ S : 𝒟, (Opens.map f).obj (gD S) = S.1)
-    (hdown : ∀ (R : ℬ) (S : 𝒟), R.1 ≤ S.1 → g R ∈ Set.range gD) :
+    (himageD : ∀ S : 𝒟, (Opens.map f).obj (gD S) = S.val)
+    (hdown : ∀ (R : ℬ) (S : 𝒟), R.val ≤ S.val → g R ∈ Set.range gD) :
     ∀ V ∈ Set.range gD, ∀ V' ∈ Set.range gD,
       V ⊓ V' = sSup {W | W ∈ Set.range gD ∧ W ≤ V ⊓ V'} := by
   rintro V ⟨S, rfl⟩ V' hV'
   refine le_antisymm (fun q hq => ?_) (sSup_le fun W hW => hW.2)
-  have hq_nhds : ((gD S ⊓ V' : Opens Z) : Set Z) ∈ nhds q := (gD S ⊓ V').2.mem_nhds hq
+  have hq_nhds : ((gD S ⊓ V' : Opens Z) : Set Z) ∈ nhds q := (gD S ⊓ V').is_open'.mem_nhds hq
   rw [hbasis.mem_nhds_iff] at hq_nhds
   obtain ⟨-, ⟨W₀, ⟨R, rfl⟩, rfl⟩, hqW₀, hW₀le⟩ := hq_nhds
   have hW₀le' : g R ≤ gD S ⊓ V' := hW₀le
-  have hRS : R.1 ≤ S.1 := (himage R).symm.trans_le
+  have hRS : R.val ≤ S.val := (himage R).symm.trans_le
     (((Opens.map f).monotone (hW₀le'.trans inf_le_left)).trans_eq (himageD S))
   exact Opens.mem_sSup.mpr ⟨g R, ⟨hdown R S hRS, hW₀le'⟩, hqW₀⟩
 
@@ -403,53 +406,55 @@ theorem exists_unique_restrictDerivedHom_on_subcollection
   classical
   obtain ⟨Z, base, imageOpen, himage, hbasis⟩ := exists_coarsening ℬ hcover hinter
   obtain ⟨gD, himageD, hdownD⟩ : ∃ gD : 𝒟 → Opens Z,
-      (∀ S : 𝒟, (opensMap (pushforwardRingedMap base)).obj (gD S) = S.1) ∧
-        ∀ (R : ℬ) (S : 𝒟), R.1 ≤ S.1 → imageOpen R ∈ Set.range gD :=
-    ⟨fun S => imageOpen ⟨S.1, h𝒟 S.2⟩, fun S => himage ⟨S.1, h𝒟 S.2⟩,
-      fun R S hRS => ⟨⟨R.1, hdown R.1 R.2 S.1 S.2 hRS⟩, rfl⟩⟩
+      (∀ S : 𝒟, (opensMap (pushforwardRingedMap base)).obj (gD S) = S.val) ∧
+        ∀ (R : ℬ) (S : 𝒟), R.val ≤ S.val → imageOpen R ∈ Set.range gD :=
+    ⟨fun S => imageOpen ⟨S.val, h𝒟 S.property⟩, fun S => himage ⟨S.val, h𝒟 S.property⟩,
+      fun R S hRS => ⟨⟨R.val, hdown R.val R.property S.val S.property hRS⟩, rfl⟩⟩
   obtain ⟨V₀, hV₀, hV₀cov, hgDV₀⟩ :=
     exists_preimage_eq_of_sSup_covered_subfamily base 𝒟 gD himageD O hO
   have hmono : ∀ {V V' : Opens Z}, V' ≤ V →
       (opensMap (pushforwardRingedMap base)).obj V' ≤
         (opensMap (pushforwardRingedMap base)).obj V := fun h => (Opens.map _).monotone h
   have heqG : ∀ {𝒞 : Set (Opens X.carrier)} (g : 𝒞 → Opens Z),
-      (∀ S : 𝒞, (opensMap (pushforwardRingedMap base)).obj (g S) = S.1) →
+      (∀ S : 𝒞, (opensMap (pushforwardRingedMap base)).obj (g S) = S.val) →
       ∀ (V : Opens Z) (hV : V ∈ Set.range g),
-        (opensMap (pushforwardRingedMap base)).obj V = (hV.choose).1 := fun g hg V hV =>
+        (opensMap (pushforwardRingedMap base)).obj V = (hV.choose).val := fun g hg V hV =>
     (congrArg (opensMap (pushforwardRingedMap base)).obj hV.choose_spec.symm).trans
       (hg hV.choose)
   have heq := heqG gD himageD
   have heqB := heqG imageOpen himage
-  have hleO : ∀ (V : Opens Z) (hV : V ∈ Set.range gD), V ≤ V₀ → (hV.choose).1 ≤ O :=
+  have hleO : ∀ (V : Opens Z) (hV : V ∈ Set.range gD), V ≤ V₀ → (hV.choose).val ≤ O :=
     fun V hV hVV₀ => (heq V hV).symm.trans_le (hV₀ ▸ hmono hVV₀)
   have hpickle : ∀ (V V' : Opens Z) (hV : V ∈ Set.range gD) (hV' : V' ∈ Set.range gD),
-      V' ≤ V → (hV'.choose).1 ≤ (hV.choose).1 :=
+      V' ≤ V → (hV'.choose).val ≤ (hV.choose).val :=
     fun V V' hV hV' hle => (heq V' hV').symm.trans_le ((hmono hle).trans_eq (heq V hV))
   have hExtB : ∀ V ∈ Set.range imageOpen, ∀ i : ℤ, i < 0 → Subsingleton (ShiftedHom
       ((preimageRestrict (pushforwardRingedMap base) V).obj K)
       ((preimageRestrict (pushforwardRingedMap base) V).obj L) i) := by
     intro V hV i hi
-    have h := hExt (hV.choose).1 (hV.choose).2 i hi
+    have h := hExt (hV.choose).val (hV.choose).property i hi
     rwa [← heqB V hV] at h
   have hφB : ∀ (V V' : Opens Z) (hV : V ∈ Set.range gD) (hV' : V' ∈ Set.range gD) (hle : V' ≤ V)
       (hVV₀ : V ≤ V₀),
       RingedSite.restrictDerivedHom (ringedSite X.sheaf)
           ((opensMap (pushforwardRingedMap base)).map hle.hom) K L
-          (homCastOpen K L (heq V hV).symm (φ (hV.choose).1 (hV.choose).2 (hleO V hV hVV₀))) =
+          (homCastOpen K L (heq V hV).symm
+              (φ (hV.choose).val (hV.choose).property (hleO V hV hVV₀))) =
         homCastOpen K L (heq V' hV').symm
-          (φ (hV'.choose).1 (hV'.choose).2 (hleO V' hV' (hle.trans hVV₀))) := by
+          (φ (hV'.choose).val (hV'.choose).property (hleO V' hV' (hle.trans hVV₀))) := by
     intro V V' hV hV' hle hVV₀
     rw [restrictDerivedHom_homCastOpen K L (heq V hV).symm (heq V' hV').symm
       (hpickle V V' hV hV' hle).hom ((opensMap (pushforwardRingedMap base)).map hle.hom)]
     exact congrArg (homCastOpen K L (heq V' hV').symm)
-      (hφ (hV.choose).1 (hV'.choose).1 (hV.choose).2 (hV'.choose).2
+      (hφ (hV.choose).val (hV'.choose).val (hV.choose).property (hV'.choose).property
         (hpickle V V' hV hV' hle) (hleO V hV hVV₀))
   obtain ⟨ψ, hψ, huniq⟩ :=
     Stacks.Cohomology.UnboundedHigherDirectImage.exists_unique_restrictDerivedHom_on_subfamily
       (pushforwardRingedMap base) hbasis K L hExtB (Set.range gD)
       (inf_eq_sSup_range_of_isBasis base ℬ imageOpen himage hbasis 𝒟 gD himageD hdownD) V₀ hV₀cov
       (fun V hV hVV₀ =>
-        homCastOpen K L (heq V hV).symm (φ (hV.choose).1 (hV.choose).2 (hleO V hV hVV₀))) hφB
+        homCastOpen K L (heq V hV).symm
+          (φ (hV.choose).val (hV.choose).property (hleO V hV hVV₀))) hφB
   refine ⟨homCastOpen K L hV₀ ψ, fun U hU hUO => ?_, fun ψ' hψ' => ?_⟩
   · have hVmem : gD ⟨U, hU⟩ ∈ Set.range gD := ⟨⟨U, hU⟩, rfl⟩
     have hVV₀ : gD ⟨U, hU⟩ ≤ V₀ := hgDV₀ ⟨U, hU⟩ hUO
@@ -463,7 +468,7 @@ theorem exists_unique_restrictDerivedHom_on_subcollection
       (restrictDerivedHom_homCastOpen K L hV₀.symm (heq V hV).symm
           (hleO V hV hVV₀).hom ((opensMap (pushforwardRingedMap base)).map hVV₀.hom) ψ').trans
         (congrArg (homCastOpen K L (heq V hV).symm)
-          (hψ' (hV.choose).1 (hV.choose).2 (hleO V hV hVV₀)))
+          (hψ' (hV.choose).val (hV.choose).property (hleO V hV hVV₀)))
     exact (homCastOpen_rfl K L ψ').symm.trans
       ((homCastOpen_trans K L hV₀.symm hV₀ ψ').symm.trans (congrArg (homCastOpen K L hV₀) hkey))
 

@@ -136,7 +136,7 @@ along the comparison functor to the spaces-étale site, by the counit of the com
 adjunction, which is bijective; there a morphism surjective on points is a covering by
 Stacks 03H7, so restriction along it is injective. -/
 theorem injective_smallEtale_map_of_isSurjective {X : AlgebraicSpaces B S hS}
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) {R R' : SmallEtale B S hS X.1}
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) {R R' : SmallEtale B S hS X.obj}
     (k : R' ⟶ R)
     (hk : IsSurjective B S hS
       ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map k)).hom) :
@@ -163,13 +163,13 @@ The restrictions to the self fibre product agree because restriction along the s
 injective (`AlgebraicGeometry.Space.injective_smallEtale_map_of_isSurjective`), and the section
 then glues by `AlgebraicGeometry.Space.moduleSectionsEquivEqualizer`. -/
 theorem exists_sections_eq_of_relationCover {Y : AlgebraicSpaces B S hS}
-    (N : Modules.{u, u} B S hS Y.1 Y.2) {U W : SmallEtale B S hS Y.1}
-    (hU : IsSurjective B S hS U.1.hom) (a b : W ⟶ U)
-    (hcov : ∀ {R : SmallEtale B S hS Y.1} {p q : R ⟶ U} (k : W ⟶ R),
-      IsPullback (yoneda.map ((SmallEtale.toOver B S hS Y.1).map p))
-        (yoneda.map ((SmallEtale.toOver B S hS Y.1).map q)) U.1.hom U.1.hom →
+    (N : Modules.{u, u} B S hS Y.obj Y.property) {U W : SmallEtale B S hS Y.obj}
+    (hU : IsSurjective B S hS U.obj.hom) (a b : W ⟶ U)
+    (hcov : ∀ {R : SmallEtale B S hS Y.obj} {p q : R ⟶ U} (k : W ⟶ R),
+      IsPullback (yoneda.map ((SmallEtale.toOver B S hS Y.obj).map p))
+        (yoneda.map ((SmallEtale.toOver B S hS Y.obj).map q)) U.obj.hom U.obj.hom →
       k ≫ p = a → k ≫ q = b →
-      IsSurjective B S hS (yoneda.map ((SmallEtale.toOver B S hS Y.1).map k)))
+      IsSurjective B S hS (yoneda.map ((SmallEtale.toOver B S hS Y.obj).map k)))
     (x : (moduleSetSheaf B S hS Y N).obj.obj (op U))
     (hx : (moduleSetSheaf B S hS Y N).obj.map a.op x = (moduleSetSheaf B S hS Y N).obj.map b.op x) :
     ∃ σ : N.sections, σ.val (op U) = x := by
@@ -182,8 +182,8 @@ theorem exists_sections_eq_of_relationCover {Y : AlgebraicSpaces B S hS}
       ((SpacesEtale.isTerminal_idObj B S hS Y).hom_ext _ _))
   have hkp : k ≫ p = a := (comparisonFunctor B S hS Y).map_injective (by simp [k])
   have hkq : k ≫ q = b := (comparisonFunctor B S hS Y).map_injective (by simp [k])
-  have K : IsPullback (yoneda.map ((SmallEtale.toOver B S hS Y.1).map p))
-      (yoneda.map ((SmallEtale.toOver B S hS Y.1).map q)) U.1.hom U.1.hom := by
+  have K : IsPullback (yoneda.map ((SmallEtale.toOver B S hS Y.obj).map p))
+      (yoneda.map ((SmallEtale.toOver B S hS Y.obj).map q)) U.obj.hom U.obj.hom := by
     have h₀ := AlgebraicSpaces.isPullback_hom B S hS (hR.map (SpacesEtale.toSpaces B S hS Y))
     rwa [toSpaces_comparisonFunctor_map_hom, toSpaces_comparisonFunctor_map_hom,
       SpacesEtale.toSpaces_map_from_idObj] at h₀
@@ -202,10 +202,10 @@ theorem exists_sections_eq_of_relationCover {Y : AlgebraicSpaces B S hS}
 
 /-- Composing the images in presheaves over `Y` of `k` and `p` gives the image of `a = k ≫ p`. -/
 private theorem yoneda_map_toOver_comp_eq {Y : AlgebraicSpaces B S hS}
-    {W R U : SmallEtale B S hS Y.1} (k : W ⟶ R) (p : R ⟶ U) {a : W ⟶ U} (h : k ≫ p = a) :
-    yoneda.map ((SmallEtale.toOver B S hS Y.1).map k) ≫
-      yoneda.map ((SmallEtale.toOver B S hS Y.1).map p) =
-    yoneda.map ((SmallEtale.toOver B S hS Y.1).map a) := by
+    {W R U : SmallEtale B S hS Y.obj} (k : W ⟶ R) (p : R ⟶ U) {a : W ⟶ U} (h : k ≫ p = a) :
+    yoneda.map ((SmallEtale.toOver B S hS Y.obj).map k) ≫
+      yoneda.map ((SmallEtale.toOver B S hS Y.obj).map p) =
+    yoneda.map ((SmallEtale.toOver B S hS Y.obj).map a) := by
   rw [← yoneda.map_comp, ← Functor.map_comp, h]
 
 /-! ### The cover of the relation of an affine chart of a limit situation -/
@@ -242,12 +242,12 @@ theorem exists_relationCover_stages_limit (A : LimitSituation B S hS hZ X)
       (t v : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W₀) ⟶
         yoneda.obj ((BigAffineFppf.inclusion B S hS).obj U₀))
       (ht : t ≫ f₀ = g₀) (hv : v ≫ f₀ = g₀),
-      (∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.1).obj (A.stage i.1).property)
-        (x : (moduleSetSheaf B S hS (A.stage i.1) N).obj.obj
+      (∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.val).obj (A.stage i.val).property)
+        (x : (moduleSetSheaf B S hS (A.stage i.val) N).obj.obj
           (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i))),
-        (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+        (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
             (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ ht i).op x =
-          (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+          (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
             (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ hv i).op x →
         ∃ σ : N.sections, σ.val (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) = x) ∧
       (∀ (hX : IsAlgebraicSpace B S hS X) (hI : #A.I < B.cutoff.ord.cof)
@@ -295,7 +295,7 @@ theorem exists_relationCover_stages_limit (A : LimitSituation B S hS hZ X)
       (E.isPullback j) hT c' ht (C.inducedPresheafMap_comp_stageMap E ht j)
       ((C.inducedPresheafMap_comp_baseMap E ht j).trans (Category.assoc _ _ _))
       ((C.inducedPresheafMap_comp_baseMap E hv j).trans (Category.assoc _ _ _)) K
-      (yoneda.map ((SmallEtale.toOver B S hS (A.stage i.1).1).map k))
+      (yoneda.map ((SmallEtale.toOver B S hS (A.stage i.val).obj).map k))
       ((yoneda_map_toOver_comp_eq k p hkp).trans (C.yoneda_map_inducedMap E ht j))
       ((yoneda_map_toOver_comp_eq k q hkq).trans (C.yoneda_map_inducedMap E hv j))
     exact surjective_pointsMap_of_isPullback B S hS hsq hc'
@@ -314,7 +314,7 @@ theorem exists_relationCover_stages_limit (A : LimitSituation B S hS hZ X)
       (A.isPullback_limitChartToSpace C LC) (A.isPullback_limitChartToSpace E LE) hT c' ht
       (A.yoneda_map_inducedMap_comp_limitChartToSpace C LC E LE ht)
       ((hia ht).trans (Category.assoc _ _ _)) ((hia hv).trans (Category.assoc _ _ _)) K
-      (yoneda.map ((SmallEtale.toOver B S hS (A.limitSpace hX).1).map k))
+      (yoneda.map ((SmallEtale.toOver B S hS (A.limitSpace hX).obj).map k))
       (yoneda_map_toOver_comp_eq k p hkp) (yoneda_map_toOver_comp_eq k q hkq)
     exact surjective_pointsMap_of_isPullback B S hS hsq hc'
 
@@ -334,12 +334,12 @@ theorem exists_relationCover (A : LimitSituation B S hS hZ X) {U₀ : BigAffineF
       (t v : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W₀) ⟶
         yoneda.obj ((BigAffineFppf.inclusion B S hS).obj U₀))
       (ht : t ≫ f₀ = g₀) (hv : v ≫ f₀ = g₀),
-      ∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.1).obj (A.stage i.1).property)
-        (x : (moduleSetSheaf B S hS (A.stage i.1) N).obj.obj
+      ∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.val).obj (A.stage i.val).property)
+        (x : (moduleSetSheaf B S hS (A.stage i.val) N).obj.obj
           (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i))),
-        (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+        (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
             (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ ht i).op x =
-          (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+          (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
             (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ hv i).op x →
         ∃ σ : N.sections, σ.val (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) = x :=
   let ⟨W₀, g₀, hg₀, t, v, ht, hv, h, _⟩ := A.exists_relationCover_stages_limit hf₀ hsurj

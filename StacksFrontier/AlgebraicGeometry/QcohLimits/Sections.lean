@@ -81,7 +81,7 @@ theorem kernelSectionsIso_hom_comp :
 /-- The underlying section of `M` of the image of `x` under `kernelSectionsIso` is
 `(kernel.ι φ).app W x`. -/
 theorem kernelSectionsIso_val (x : Γ(kernel φ, W)) :
-    (((kernelSectionsIso φ W).hom x).1 : Γ(M, W)) = (kernel.ι φ).app W x :=
+    (((kernelSectionsIso φ W).hom x).val : Γ(M, W)) = (kernel.ι φ).app W x :=
   congrFun (congrArg (fun f ↦ (ConcreteCategory.hom f : _ → _))
     (kernelSectionsIso_hom_comp φ W)) x
 
@@ -104,7 +104,7 @@ theorem exact_app_kernel : Function.Exact ((kernel.ι φ).app W) (φ.app W) := f
       (kernelSectionsIso_val φ W y).symm.trans (congrArg Subtype.val hy)
   · rintro ⟨x, rfl⟩
     rw [← kernelSectionsIso_val]
-    exact ((kernelSectionsIso φ W).hom x).2
+    exact ((kernelSectionsIso φ W).hom x).property
 
 /-! ### Naturality and linearity of the maps on sections -/
 
@@ -141,7 +141,8 @@ def kerEquivOfExact {R A B C : Type u} [CommRing R] [AddCommGroup A] [AddCommGro
     [AddCommGroup C] [Module R A] [Module R B] [Module R C] (ι : A →ₗ[R] B) (g : B →ₗ[R] C)
     (hinj : Function.Injective ι) (hex : Function.Exact ι g) : A ≃ₗ[R] ↥(LinearMap.ker g) :=
   LinearEquiv.ofBijective (ι.codRestrict (LinearMap.ker g) fun c ↦ (hex (ι c)).mpr ⟨c, rfl⟩)
-    ⟨fun _ _ h ↦ hinj (congrArg Subtype.val h), fun b ↦ ((hex b.1).mp b.2).imp fun _ ↦ Subtype.ext⟩
+    ⟨fun _ _ h ↦ hinj (congrArg Subtype.val h),
+        fun b ↦ ((hex b.val).mp b.property).imp fun _ ↦ Subtype.ext⟩
 
 end Stacks.AlgebraicGeometry.QcohLimits
 

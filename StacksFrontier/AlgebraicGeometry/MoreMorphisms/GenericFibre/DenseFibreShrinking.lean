@@ -48,9 +48,9 @@ public theorem exists_open_dense_fiber_preimage {X Y : Scheme.{u}} (f : X ⟶ Y)
   have key (y : Y) : IsNowhereDense (f.fiberι y ⁻¹' (U : Set X)ᶜ) ↔
       Dense ((f.fiberι y ⁻¹ᵁ U : (f.fiber y).Opens) : Set ↥(f.fiber y)) := by
     rw [Set.preimage_compl]
-    exact isNowhereDense_compl_iff (U.2.preimage (f.fiberι y).continuous)
+    exact isNowhereDense_compl_iff (U.is_open'.preimage (f.fiberι y).continuous)
   obtain ⟨V, hVopen, hVne, hV⟩ := exists_open_isNowhereDense_fiber f (U : Set X)ᶜ
-    U.2.isClosed_compl η hη ((key η).mpr hηU)
+    U.is_open'.isClosed_compl η hη ((key η).mpr hηU)
   exact ⟨V, hVopen, hVne, fun y hy ↦ (key y).mp (hV y hy)⟩
 
 end AlgebraicGeometry

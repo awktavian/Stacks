@@ -66,7 +66,7 @@ dimensions a nodal quadratic relation forces.
 Separability of `κ(x)/k` is a hypothesis of the two base-change steps, and it is no
 restriction: each of the six conditions implies it, conditions (2), (4), (5) and (6) outright
 and conditions (1) and (3) by
-`Stacks.Curves.isSeparableExtension_residueField_of_isNode`. The six are therefore joined by a
+`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`. The six are therefore joined by a
 cycle of implications, each run with the separability of its source clause in hand.
 
 ## References
@@ -136,7 +136,7 @@ private lemma ringKrullDim_stalk_baseChange_eq_of_isClosed
 whose residue field is separable over the base field. This is Tag 0C50, whose two hypotheses are
 the equality of dimensions — automatic at a closed point — and the reducedness of
 `κ(x) ⊗_k K`, which is separability of `κ(x)/k`. -/
-theorem map_maximalIdeal_stalkMap_baseChange_eq_of_isSeparableExtension
+theorem map_maximalIdeal_stalkMap_baseChange_eq_of_isTranscendentalSeparable
     (k K : Type u) [Field k] [Field K] [Algebra k K]
     (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f]
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
@@ -147,7 +147,7 @@ theorem map_maximalIdeal_stalkMap_baseChange_eq_of_isSeparableExtension
           (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y)) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation ((pullback.fst f
           (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y)).hom.toAlgebra
-      Algebra.IsSeparableExtension k (X.residueField ((pullback.fst f
+      Algebra.IsTranscendentalSeparable k (X.residueField ((pullback.fst f
         (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y))) :
     Ideal.map ((pullback.fst f
           (Spec.map (CommRingCat.ofHom (algebraMap k K)))).stalkMap y).hom
@@ -167,7 +167,7 @@ theorem map_maximalIdeal_stalkMap_baseChange_eq_of_isSeparableExtension
         ((CommRingCat.ofHom (algebraMap k (f (p.base y)).asIdeal.ResidueField)) ≫
           (Scheme.Spec.residueFieldIso (.of k) (f (p.base y))).inv ≫
           f.residueFieldMap (p.base y)).hom.toAlgebra
-      apply Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated
+      apply Algebra.isReduced_tensorProduct_of_isTranscendentalSeparable_or_isSeparablyGenerated
       left
       have hcat :
           CommRingCat.ofHom (algebraMap k (f (p.base y)).asIdeal.ResidueField) ≫
@@ -234,7 +234,7 @@ private lemma stalk_fittingIdeal_eq_maximalIdeal_baseChange_iff
           (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y)) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation ((pullback.fst f
           (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y)).hom.toAlgebra
-      Algebra.IsSeparableExtension k (X.residueField ((pullback.fst f
+      Algebra.IsTranscendentalSeparable k (X.residueField ((pullback.fst f
         (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y))) :
     (IdealSheafData.stalk (fittingIdeal (Scheme.Hom.relativeDifferentials f) (1 : ℤ))
           ((pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y) =
@@ -249,7 +249,8 @@ private lemma stalk_fittingIdeal_eq_maximalIdeal_baseChange_iff
   have hsq : IsPullback p (pullback.snd f g) f g := IsPullback.of_hasPullback f g
   have : LocallyOfFiniteType (pullback.snd f g) := inferInstance
   -- the maximal ideal upstairs is the extension of the maximal ideal downstairs
-  have hmax := map_maximalIdeal_stalkMap_baseChange_eq_of_isSeparableExtension k K X f y hx hsep
+  have hmax :=
+    map_maximalIdeal_stalkMap_baseChange_eq_of_isTranscendentalSeparable k K X f y hx hsep
   -- the Fitting ideal upstairs is the extension of the Fitting ideal downstairs
   have hfit : IdealSheafData.stalk (fittingIdeal
         (Scheme.Hom.relativeDifferentials (pullback.snd f g)) (1 : ℤ)) y =
@@ -316,7 +317,7 @@ invariant under extension of the base field (Tag 0C56), the Fitting-ideal condit
 by `Stacks.Curves.stalk_fittingIdeal_eq_maximalIdeal_baseChange_iff`, reducedness descends along
 the faithfully flat stalk map, and depth one ascends because a regular element of the maximal
 ideal downstairs stays regular upstairs by flatness, the dimension upstairs being one. -/
-private lemma isNode_iff_and_isNode_of_depth_of_isSeparableExtension
+private lemma isNode_iff_and_isNode_of_depth_of_isTranscendentalSeparable
     (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (Spec (.of k))]
     [LocallyOfFiniteType (X ↘ Spec (.of k))]
     (hX : topologicalKrullDim X = 1) (x : X) (hx : IsClosed ({x} : Set X))
@@ -324,16 +325,16 @@ private lemma isNode_iff_and_isNode_of_depth_of_isSeparableExtension
       letI : Algebra k (X.residueField x) :=
         ((X.residue x).hom.comp ((Scheme.ΓSpecIso (.of k)).inv ≫
           (X ↘ Spec (.of k)).appTop ≫ X.presheaf.germ ⊤ x (by simp)).hom).toAlgebra
-      Algebra.IsSeparableExtension k (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable k (X.residueField x)) :
     letI : Algebra k (X.residueField x) :=
       ((X.residue x).hom.comp ((Scheme.ΓSpecIso (.of k)).inv ≫
         (X ↘ Spec (.of k)).appTop ≫ X.presheaf.germ ⊤ x (by simp)).hom).toAlgebra
-    (IsNode k X x ↔ (Algebra.IsSeparableExtension k (X.residueField x) ∧
+    (IsNode k X x ↔ (Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧
           IdealSheafData.stalk (fittingIdeal
             (Scheme.Hom.relativeDifferentials (X ↘ Spec (.of k))) (1 : ℤ)) x =
               maximalIdeal (X.presheaf.stalk x))) ∧
-      ((Algebra.IsSeparableExtension k (X.residueField x) ∧
+      ((Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
           Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
               (X.presheaf.stalk x) = 1 ∧
             IdealSheafData.stalk (fittingIdeal
@@ -369,10 +370,11 @@ private lemma isNode_iff_and_isNode_of_depth_of_isSeparableExtension
       let : Algebra k (X.residueField ((pullback.fst f g).base y)) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
           X.Γevaluation ((pullback.fst f g).base y)).hom.toAlgebra
-      Algebra.IsSeparableExtension k (X.residueField ((pullback.fst f g).base y)) := by
+      Algebra.IsTranscendentalSeparable k (X.residueField ((pullback.fst f g).base y)) := by
     rw [← residue_comp_germ_appTop_eq f ((pullback.fst f g).base y)]
     exact hsep
-  have hmax := map_maximalIdeal_stalkMap_baseChange_eq_of_isSeparableExtension k K X f y hx hsepΓ
+  have hmax :=
+    map_maximalIdeal_stalkMap_baseChange_eq_of_isTranscendentalSeparable k K X f y hx hsepΓ
   have hfitiff := stalk_fittingIdeal_eq_maximalIdeal_baseChange_iff k K X f y hx hsepΓ
   let : Algebra (X.presheaf.stalk ((pullback.fst f g).base y))
       ((pullback f g : Scheme.{u}).presheaf.stalk y) :=
@@ -403,12 +405,12 @@ private lemma isNode_iff_and_isNode_of_depth_of_isSeparableExtension
           IsNode k X ((pullback.fst f g).base y) := by
     intro hfitB t ht htreg
     refine hnode.mpr ((hTFAE.out 5 1).mp ?_)
-    exact ⟨Algebra.isSeparableExtension_of_perfectField K _,
+    exact ⟨Algebra.isTranscendentalSeparable_of_perfectField K _,
       depth_eq_one_of_isSMulRegular_of_flat ht htreg hdimB, hfitB⟩
   refine ⟨⟨fun h => ?_, fun h => ?_⟩, fun h => ?_⟩
   · obtain ⟨-, hredB, hfitB⟩ := (hTFAE.out 1 4).mp (hnode.mp h)
     have := hredB
-    refine ⟨isSeparableExtension_residueField_of_isNode k X hX _ h, ?_, hfitiff.mpr hfitB⟩
+    refine ⟨isTranscendentalSeparable_residueField_of_isNode k X hX _ h, ?_, hfitiff.mpr hfitB⟩
     exact isReduced_of_injective (algebraMap (X.presheaf.stalk ((pullback.fst f g).base y))
       ((pullback f g : Scheme.{u}).presheaf.stalk y))
       (FaithfulSMul.algebraMap_injective _ _)
@@ -470,9 +472,9 @@ equivalent.
 
 Each of the six conditions implies that `κ(x)/k` is separable: conditions (2), (4), (5) and (6)
 say so outright, and conditions (1) and (3) by
-`Stacks.Curves.isSeparableExtension_residueField_of_isNode`. Under that separability the six are
-equivalent by
-`Stacks.Curves.isNode_iff_and_isNode_of_depth_of_isSeparableExtension`, which supplies the two
+`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`. Under that separability the six
+are equivalent by
+`Stacks.Curves.isNode_iff_and_isNode_of_depth_of_isTranscendentalSeparable`, which supplies the two
 Fitting-ideal equivalences that
 `Stacks.Curves.isNode_tfae_of_fittingIdeal_equivalence` leaves open; so the cycle of
 implications `1 → 2 → 3 → 4 → 5 → 6 → 1` may be run with the separability of its source clause
@@ -501,15 +503,15 @@ theorem isNode_tfae_of_isClosed
        letI : Y.Over (Spec (.of K)) := ⟨q⟩
        ∀ xbar : Y, p.base xbar = x → IsOrdinaryDoublePoint K Y xbar)
     let c₄ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧ fittingCondition
     let c₅ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
             (X.presheaf.stalk x) = 1 ∧
           fittingCondition
     let c₆ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             AlgebraicGeometry.numberOfGeometricBranches X x = 2
@@ -517,17 +519,17 @@ theorem isNode_tfae_of_isClosed
   intro f kToStalk fittingCondition c₁ c₂ c₃ c₄ c₅ c₆
   let : Algebra k (X.presheaf.stalk x) := kToStalk.toAlgebra
   let : Algebra k (X.residueField x) := ((X.residue x).hom.comp kToStalk).toAlgebra
-  have hfull : Algebra.IsSeparableExtension k (X.residueField x) →
+  have hfull : Algebra.IsTranscendentalSeparable k (X.residueField x) →
       List.TFAE [c₁, c₂, c₃, c₄, c₅, c₆] := by
     intro hsep
-    have hkey := isNode_iff_and_isNode_of_depth_of_isSeparableExtension k X hX x hx hsep
+    have hkey := isNode_iff_and_isNode_of_depth_of_isTranscendentalSeparable k X hX x hx hsep
     exact isNode_tfae_of_fittingIdeal_equivalence k X hX x hx hkey.1
       fun h₅ => hkey.1.mp (hkey.2 h₅)
-  have hsep₁ : c₁ → Algebra.IsSeparableExtension k (X.residueField x) :=
-    isSeparableExtension_residueField_of_isNode k X hX x
-  have hsep₂ : c₂ → Algebra.IsSeparableExtension k (X.residueField x) :=
+  have hsep₁ : c₁ → Algebra.IsTranscendentalSeparable k (X.residueField x) :=
+    isTranscendentalSeparable_residueField_of_isNode k X hX x
+  have hsep₂ : c₂ → Algebra.IsTranscendentalSeparable k (X.residueField x) :=
     fun h => hsep₁ (isNode_of_isNodalAlgebra_stalk k X hX x h)
-  have hsep₃ : c₃ → Algebra.IsSeparableExtension k (X.residueField x) :=
+  have hsep₃ : c₃ → Algebra.IsTranscendentalSeparable k (X.residueField x) :=
     fun h => hsep₁ (isNode_of_forall_isOrdinaryDoublePoint k X x hx h)
   tfae_have 1 → 2 := fun h => ((hfull (hsep₁ h)).out 1 2).mp h
   tfae_have 2 → 3 := fun h => ((hfull (hsep₂ h)).out 2 3).mp h

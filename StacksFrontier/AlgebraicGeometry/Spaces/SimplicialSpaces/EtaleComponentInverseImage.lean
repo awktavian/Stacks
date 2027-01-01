@@ -155,7 +155,7 @@ def realizeCohomologyIso (n : SimplexCategory) (q : ℕ) :
               q x) =
           Sheaf.H.map.{u + 1} f q ((realizeHAddEquiv n q G).symm x)
         refine (realizeHAddEquiv n q G').injective ?_
-        rw [AddEquiv.apply_symm_apply, realizeHAddEquiv_map]
+        simp only [AddEquiv.apply_symm_apply, realizeHAddEquiv_map]
         exact congrArg _ ((realizeHAddEquiv n q G).apply_symm_apply x).symm)
 
 end AlgebraicGeometry.Space.EtaleComponent

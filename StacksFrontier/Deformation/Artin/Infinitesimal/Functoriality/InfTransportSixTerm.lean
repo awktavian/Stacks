@@ -23,7 +23,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
-  CategoryTheory.Under.post
 
 namespace Deformation.Artin
 
@@ -53,7 +52,7 @@ is the arrow down to `y₁` exhibiting it as such: the retraction of the trivial
 `y₂` followed by the inverse of the comparison isomorphism.  It lives entirely in `Y`, which
 is what keeps the whole transport free of `Under`-level `eqToHom`. -/
 public def transportRetract (M : SiteModule A B) :
-    (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).1.right ⟶ y₁ :=
+    (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).val.right ⟶ y₁ :=
   trivialRetract A B S hS toS hA p y₂ hy₂ hp M ≫ ι.inv
 
 include hι in
@@ -75,7 +74,7 @@ public theorem transportRetract_isStronglyCartesian (M : SiteModule A B) :
 /-- The structure arrow of the trivial deformation of `y₂` is a section of that arrow, up to
 the comparison isomorphism. -/
 public theorem trivialDeformation_comp_transportRetract (M : SiteModule A B) :
-    (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).1.hom ≫
+    (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).val.hom ≫
         transportRetract A B S hS toS hA p y₁ y₂ hy₂ ι hp M = ι.inv := by
   rw [transportRetract, ← Category.assoc, trivialRetract_fac, Category.id_comp]
 
@@ -83,9 +82,9 @@ public theorem trivialDeformation_comp_transportRetract (M : SiteModule A B) :
 section of `Deformation.Artin.transportRetract`. -/
 public theorem transportRetract_fac (M : SiteModule A B) :
     ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).obj
-          (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M)).1.hom ≫
+          (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M)).val.hom ≫
         transportRetract A B S hS toS hA p y₁ y₂ hy₂ ι hp M = 𝟙 y₁ := by
-  show (ι.hom ≫ (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).1.hom) ≫
+  change (ι.hom ≫ (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).val.hom) ≫
     transportRetract A B S hS toS hA p y₁ y₂ hy₂ ι hp M = 𝟙 y₁
   rw [Category.assoc, trivialDeformation_comp_transportRetract, Iso.hom_inv_id]
 
@@ -95,8 +94,8 @@ with the two properties that determine it.  The trivial deformation of `y₁` an
 of the trivial deformation of `y₂` are both pullbacks of `y₁` along the retraction
 `Spec A[M] ⟶ Spec A`; this is the arrow from the first to the second. -/
 public def trivialTransportComparisonData (M : SiteModule A B) :
-    { c : (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).1.right ⟶
-          (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).1.right //
+    { c : (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).val.right ⟶
+          (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).val.right //
       p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) c ∧
         c ≫ transportRetract A B S hS toS hA p y₁ y₂ hy₂ ι hp M =
           trivialRetract A B S hS toS hA p y₁ hy₁ hp M } := by
@@ -117,28 +116,28 @@ public def trivialTransportComparisonData (M : SiteModule A B) :
 
 /-- The comparison arrow of the two trivial deformations across a vertical isomorphism. -/
 public def trivialTransportComparison (M : SiteModule A B) :
-    (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).1.right ⟶
-      (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).1.right :=
-  (trivialTransportComparisonData A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).1
+    (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).val.right ⟶
+      (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).val.right :=
+  (trivialTransportComparisonData A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).val
 
 public theorem trivialTransportComparison_isHomLift (M : SiteModule A B) :
     p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M))
       (trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M) :=
-  (trivialTransportComparisonData A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).2.1
+  (trivialTransportComparisonData A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).property.1
 
 public theorem trivialTransportComparison_fac (M : SiteModule A B) :
     trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M ≫
         transportRetract A B S hS toS hA p y₁ y₂ hy₂ ι hp M =
       trivialRetract A B S hS toS hA p y₁ hy₁ hp M :=
-  (trivialTransportComparisonData A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).2.2
+  (trivialTransportComparisonData A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).property.2
 
 /-- The comparison arrow is compatible with the structure arrows, so it is a morphism of
 lifts of `y₁`. -/
 public theorem trivialTransportComparison_comp (M : SiteModule A B) :
-    (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).1.hom ≫
+    (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).val.hom ≫
         trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M =
       ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).obj
-        (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M)).1.hom := by
+        (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M)).val.hom := by
   have h1 := transportRetract_isStronglyCartesian A B S hS toS hA p y₁ y₂ hy₂ ι hι hp M
   have hcm := trivialTransportComparison_isHomLift A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M
   have hy₁h := underFiber_isHomLift p hy₁ (squareZeroArrow A B S hS toS hA M)
@@ -147,17 +146,17 @@ public theorem trivialTransportComparison_comp (M : SiteModule A B) :
     (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M)
   have := hι
   have hlhs : p.IsHomLift (squareZeroArrow A B S hS toS hA M)
-      ((trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).1.hom ≫
+      ((trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).val.hom ≫
         trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M) :=
     IsHomLift.comp_lift_id_right' p (squareZeroArrow A B S hS toS hA M) _
       (squareZeroOver A B S hS toS M) _
   have hrhs : p.IsHomLift (squareZeroArrow A B S hS toS hA M)
-      (ι.hom ≫ (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).1.hom) :=
+      (ι.hom ≫ (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).val.hom) :=
     IsHomLift.comp_lift_id_left' p (algebraOver A B S hS toS hA) ι.hom
       (squareZeroArrow A B S hS toS hA M) _
-  show (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).1.hom ≫
+  change (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).val.hom ≫
       trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M =
-    ι.hom ≫ (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).1.hom
+    ι.hom ≫ (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).val.hom
   refine IsStronglyCartesian.ext p (squareZeroRetraction A B S hS toS hA M)
     (transportRetract A B S hS toS hA p y₁ y₂ hy₂ ι hp M)
     (squareZeroArrow A B S hS toS hA M) ?_
@@ -179,7 +178,7 @@ public def trivialTransportComparisonHom (M : SiteModule A B) :
 
 @[simp]
 public theorem trivialTransportComparisonHom_right (M : SiteModule A B) :
-    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).1.right =
+    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).val.right =
       trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M := rfl
 
 /-- **The map on infinitesimal automorphisms induced by a vertical isomorphism**: an
@@ -191,8 +190,8 @@ public def infMapOfTransport (M : SiteModule A B)
     trivialDeformation A B S hS toS hA p y₁ hy₁ hp M ⟶
       trivialDeformation A B S hS toS hA p y₁ hy₁ hp M :=
   fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp y₁)
-    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).1
-    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).2
+    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).val
+    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).property
     ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).map θ)
 
 
@@ -205,9 +204,9 @@ public def squareZeroLiftTransportArrow {M N : SiteModule A B}
       (Under.mk (eqToHom hy₂ ≫ squareZeroArrow A B S hS toS hA M) : Under (p.obj y₂))}
     {t : (Under.post p).Fiber
       (Under.mk (eqToHom hy₂ ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj y₂))}
-    (ρ : t.1 ⟶ s.1) :
-    ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι N).obj t).1 ⟶
-      ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).obj s).1 :=
+    (ρ : t.val ⟶ s.val) :
+    ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι N).obj t).val ⟶
+      ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).obj s).val :=
   (Under.map ι.hom).map ρ
 
 @[simp]
@@ -216,7 +215,7 @@ public theorem squareZeroLiftTransportArrow_eq {M N : SiteModule A B}
       (Under.mk (eqToHom hy₂ ≫ squareZeroArrow A B S hS toS hA M) : Under (p.obj y₂))}
     {t : (Under.post p).Fiber
       (Under.mk (eqToHom hy₂ ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj y₂))}
-    (ρ : t.1 ⟶ s.1) :
+    (ρ : t.val ⟶ s.val) :
     squareZeroLiftTransportArrow A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι (M := M) (N := N) ρ =
       (Under.map ι.hom).map ρ := rfl
 
@@ -229,7 +228,7 @@ public theorem squareZeroLiftTransport_map_fiberEndRestrict {M N : SiteModule A 
       (Under.mk (eqToHom hy₂ ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj y₂))}
     {gb : (Under.mk (eqToHom hy₂ ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj y₂)) ⟶
       Under.mk (eqToHom hy₂ ≫ squareZeroArrow A B S hS toS hA M)}
-    (ρ : t.1 ⟶ s.1) (hρ : (Under.post p).IsHomLift gb ρ)
+    (ρ : t.val ⟶ s.val) (hρ : (Under.post p).IsHomLift gb ρ)
     {gb' : (Under.mk (eqToHom hy₁ ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj y₁)) ⟶
         Under.mk (eqToHom hy₁ ≫ squareZeroArrow A B S hS toS hA M)}
     (hρ' : (Under.post p).IsHomLift gb'
@@ -304,8 +303,8 @@ public theorem trivialTransportComparison_naturality {M N : SiteModule A B} (f :
 /-- The comparison arrows are compatible with the transition arrows, read in the lifts. -/
 public theorem trivialTransportComparisonHom_naturality {M N : SiteModule A B} (f : M ⟶ N) :
     (trivialTransitionUnder A B S hS toS hA p y₁ hy₁ hp f) ≫
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).1 =
-      (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).1 ≫
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).val =
+      (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).val ≫
         (Under.map ι.hom).map (trivialTransitionUnder A B S hS toS hA p y₂ hy₂ hp f) :=
   Under.UnderMorphism.ext
     (trivialTransportComparison_naturality A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp f)
@@ -329,27 +328,27 @@ public theorem infMapOfTransport_natural {M N : SiteModule A B} (f : M ⟶ N)
   have h1 : (Under.post p).IsHomLift
       (𝟙 (Under.mk (eqToHom hy₁ ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj y₁)) ≫
         liftBaseThickeningMap A B S hS toS hA p y₁ hy₁ f)
-      ((trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).1 ≫
+      ((trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).val ≫
         squareZeroLiftTransportArrow A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι
           (trivialTransitionUnder A B S hS toS hA p y₂ hy₂ hp f)) := by
     rw [Category.id_comp]
-    have := (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).2
+    have := (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).property
     have := hρ'
     infer_instance
   have h2 : (Under.post p).IsHomLift
       (liftBaseThickeningMap A B S hS toS hA p y₁ hy₁ f ≫
         𝟙 (Under.mk (eqToHom hy₁ ≫ squareZeroArrow A B S hS toS hA M) : Under (p.obj y₁)))
       ((trivialTransitionUnder A B S hS toS hA p y₁ hy₁ hp f) ≫
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).1) := by
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).val) := by
     rw [Category.comp_id]
     have := hσ
-    have := (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).2
+    have := (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).property
     infer_instance
-  have hnat : (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).1 ≫
+  have hnat : (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).val ≫
         squareZeroLiftTransportArrow A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι
           (trivialTransitionUnder A B S hS toS hA p y₂ hy₂ hp f) =
       (trivialTransitionUnder A B S hS toS hA p y₁ hy₁ hp f) ≫
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).1 := by
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).val := by
     symm
     apply trivialTransportComparisonHom_naturality
   have hstep : (infinitesimalAutomorphismSetFunctor A B S hS toS hA p y₂ hy₂ hp).map f θ =
@@ -368,16 +367,16 @@ public theorem infMapOfTransport_natural {M N : SiteModule A B} (f : M ⟶ N)
           (trivialTransitionUnder A B S hS toS hA p y₂ hy₂ hp f)
           (trivialTransitionUnder_isHomLift A B S hS toS hA p y₂ hy₂ hp f) θ) =
       fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp y₁)
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).1
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).2
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).val
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).property
         (fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp y₁)
           (squareZeroLiftTransportArrow A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι
             (trivialTransitionUnder A B S hS toS hA p y₂ hy₂ hp f)) hρ'
           ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).map θ)) :=
     congrArg (fun z => fiberEndRestrict (Under.post p)
         (underPost_isFiberedInGroupoids p hp y₁)
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).1
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).2 z)
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).val
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).property z)
       (squareZeroLiftTransport_map_fiberEndRestrict A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp
         (trivialTransitionUnder A B S hS toS hA p y₂ hy₂ hp f)
         (trivialTransitionUnder_isHomLift A B S hS toS hA p y₂ hy₂ hp f) hρ' θ)
@@ -387,15 +386,15 @@ public theorem infMapOfTransport_natural {M N : SiteModule A B} (f : M ⟶ N)
   exact (fiberEndRestrict_comp (Under.post p) (underPost_isFiberedInGroupoids p hp y₁)
         (squareZeroLiftTransportArrow A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι
           (trivialTransitionUnder A B S hS toS hA p y₂ hy₂ hp f)) hρ'
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).1
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).2 h1
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).val
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp N).property h1
         ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).map θ)).symm.trans
     ((fiberEndRestrict_congr (Under.post p) (underPost_isFiberedInGroupoids p hp y₁)
         _ _ h1 h2 hnat
         ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).map θ)).trans
       (fiberEndRestrict_comp (Under.post p) (underPost_isFiberedInGroupoids p hp y₁)
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).1
-        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).2
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).val
+        (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).property
         (trivialTransitionUnder A B S hS toS hA p y₁ hy₁ hp f) hσ h2
         ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).map θ)))
 
@@ -557,8 +556,8 @@ private theorem map_squareZeroLiftPost_eq_of_infFunctorMapOfOneMorphism_eq
     IsGroupoid.all_isIso _
   exact fiberEndRestrict_injective_of_isIso (Under.post q)
     (underPost_isFiberedInGroupoids q hq (F.obj x))
-    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).1
-    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).2
+    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).val
+    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).property
     (Functor.map_isIso Functor.Fiber.fiberInclusion
       (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M)) e
 
@@ -609,10 +608,12 @@ public theorem injective_twoFibreInfProj (A : Type u) [CommRing A] (B : BigFppfS
   apply (InfW.autEquiv M).injective
   refine Functor.Fiber.hom_ext (Under.UnderMorphism.ext
     (TwoFibreProductOver.Hom.ext' ?_ ?_))
-  · exact congrArg (fun m => m.1.right) (map_squareZeroLiftPost_eq_of_infFunctorMapOfOneMorphism_eq
+  · exact congrArg (fun m =>
+      m.val.right) (map_squareZeroLiftPost_eq_of_infFunctorMapOfOneMorphism_eq
       A B S hS toS hA _ _ (fst p𝒳 p𝒵 p𝒴 P Q) _ _ _ _ _ InfW InfX M z z'
       (congrArg Prod.fst h))
-  · exact congrArg (fun m => m.1.right) (map_squareZeroLiftPost_eq_of_infFunctorMapOfOneMorphism_eq
+  · exact congrArg (fun m =>
+      m.val.right) (map_squareZeroLiftPost_eq_of_infFunctorMapOfOneMorphism_eq
       A B S hS toS hA _ _ (snd p𝒳 p𝒵 p𝒴 P Q) _ _ _ _ _ InfW InfZ M z z'
       (congrArg Prod.snd h))
 

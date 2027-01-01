@@ -45,7 +45,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 section Proj
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} [CommRing S] {σ : Type u} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]

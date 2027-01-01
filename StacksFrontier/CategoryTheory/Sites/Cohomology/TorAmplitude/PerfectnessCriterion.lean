@@ -53,8 +53,8 @@ cohomology above `a - 1`
 Replacing `P` by its brutal truncation `σ^{≥a-1}P` makes it concentrated in `[a-1, b]` without
 losing either strict perfection (`Stacks.SheafOfModules.isStrictlyPerfect_stupidTrunc`) or the
 approximation property above `a - 1`
-(`StacksDraft.StupidTruncation.isIso_homologyMap_ιStupidTruncGE`). Tor amplitude restricts to the
-slice (`Stacks.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_derivedRestriction`), so
+(`HomologicalComplex.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE`). Tor amplitude restricts
+to the slice (`Stacks.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_derivedRestriction`), so
 `Stacks.SheafOfModules.DerivedTensorProduct.exists_iso_truncGE_and_isFlat_opcycles` applies: the
 canonical truncation `τ^{≥a}σ^{≥a-1}P` represents `E|_V` and its lowest term, the opcycles
 `Coker(P^{a-1} ⟶ P^a)`, is flat. That term is of finite presentation
@@ -338,7 +338,7 @@ theorem torAmplitudePerfectnessCriterion
           (ComplexShape.embeddingUpIntGE (a - 1)) ≫ α) i) := by
       intro i hi
       rw [HomologicalComplex.homologyMap_comp]
-      have h1 := StacksDraft.StupidTruncation.isIso_homologyMap_ιStupidTruncGE P (a - 1) i
+      have h1 := P.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE (a - 1) i
         (by omega)
       have h2 := hαiso i (by omega)
       infer_instance

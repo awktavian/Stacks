@@ -86,7 +86,7 @@ theorem preservesCokernel {X Y : C} (f : X ⟶ Y) [HasCokernel f] :
   have := preservesEpimorphisms L W
   have : Epi (L.map (cokernel.π f)) := L.map_epi _
   preservesColimit_of_preserves_colimit_cocone (cokernelIsCokernel f)
-    ((CokernelCofork.isColimitMapCoconeEquiv _ L).2
+    ((CokernelCofork.isColimitMapCoconeEquiv _ L).invFun
       (Cofork.IsColimit.ofExistsUnique
         (fun s ↦ existsUnique_of_exists_of_unique
           (exists_desc_of_map_comp_eq_zero L W f _ _ (CokernelCofork.condition s))
@@ -101,7 +101,7 @@ theorem hasCokernels [HasCokernels C] : HasCokernels D where
     obtain ⟨g, ⟨e⟩⟩ := (Localization.essSurj_mapArrow L W).mem_essImage (Arrow.mk f)
     have := preservesCokernel L W g.hom
     have : HasColimit (parallelPair (L.map g.hom) 0) :=
-      ⟨_, (CokernelCofork.isColimitMapCoconeEquiv _ L).1
+      ⟨_, (CokernelCofork.isColimitMapCoconeEquiv _ L).toFun
         (isColimitOfPreserves L (cokernelIsCokernel g.hom))⟩
     exact hasColimit_of_iso
       ((parallelPair.ext (Arrow.leftFunc.mapIso e.symm) (Arrow.rightFunc.mapIso e.symm)
@@ -165,7 +165,8 @@ lemma preservesKernel {X Y : C} (f : X ⟶ Y) [HasKernel f] :
     PreservesLimit (parallelPair f 0) L :=
   have := preservesMonomorphisms L W
   have : Mono (L.map (kernel.ι f)) := L.map_mono _
-  preservesLimit_of_preserves_limit_cone (kernelIsKernel f) ((KernelFork.isLimitMapConeEquiv _ L).2
+  preservesLimit_of_preserves_limit_cone (kernelIsKernel f)
+      ((KernelFork.isLimitMapConeEquiv _ L).invFun
     (Fork.IsLimit.ofExistsUnique (fun s ↦ existsUnique_of_exists_of_unique
       (exists_lift_of_comp_map_eq_zero L W f _ _ (KernelFork.condition s))
       (fun _ _ h₁ h₂ ↦ (cancel_mono (L.map (kernel.ι f))).1 (h₁.trans h₂.symm)))))
@@ -179,7 +180,7 @@ theorem hasKernels [HasKernels C] : HasKernels D where
     have ⟨g, ⟨e⟩⟩ := (essSurj_mapArrow_of_hasRightCalculusOfFractions L W).mem_essImage f
     have := preservesKernel L W g.hom
     have : HasLimit (parallelPair (L.map g.hom) 0) :=
-      ⟨_, (KernelFork.isLimitMapConeEquiv _ L).1
+      ⟨_, (KernelFork.isLimitMapConeEquiv _ L).toFun
         (isLimitOfPreserves L (kernelIsKernel g.hom))⟩
     hasLimit_of_iso ((parallelPair.ext (Arrow.leftFunc.mapIso e) (Arrow.rightFunc.mapIso e)
         (show L.map g.hom ≫ e.hom.right = e.hom.left ≫ f from (Arrow.w_mk e.hom).symm)

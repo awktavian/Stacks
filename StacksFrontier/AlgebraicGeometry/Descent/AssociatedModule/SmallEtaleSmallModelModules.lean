@@ -61,7 +61,7 @@ equivalence — is what both transport statements assume, and Mathlib derives it
 existence of the limits indexing the right Kan extension along the comparison.  Those limits
 exist because the indexing comma categories are essentially small at `u`, the model being small
 and the small étale site locally small; that is
-`AlgebraicGeometry.RingedTopos.hasLimitsOfShape_structuredArrow_equivSmallModel_inverse_op`,
+`AlgebraicGeometry.RingedSite.hasLimitsOfShape_structuredArrow_equivSmallModel_inverse_op`,
 stated there for an arbitrary site essentially small at the universe of the sections and an
 arbitrary complete category whose morphisms lie in that universe, so that the same instance
 serves for sheaves of abelian groups and of rings.
@@ -145,8 +145,8 @@ This is `Stacks.DenseSubsiteModules.isFlat_moduleRestriction_iff`, Stacks 03DG m
 flatness, which has all four site universes free.  It is the missing link between Stacks 05VD on
 the model and Stacks 05VD on the small étale site: the library's Stacks 05VD
 (`Stacks.Sheaves.RingedToposModules.isFlat_pullbackModules`) pins the source ringed topos to
-`RingedTopos.{v, max u v, max u v}`, which `AlgebraicGeometry.SmallEtale.ringedTopos` — a
-`RingedTopos.{u, u + 1, u}` — is not, while the model is a `RingedTopos.{u, u, u}` and so is. -/
+`RingedSite.{max u v, v, max u v}`, which `AlgebraicGeometry.SmallEtale.ringedTopos` — a
+`RingedSite.{u + 1, u, u}` — is not, while the model is a `RingedSite.{u, u, u}` and so is. -/
 public theorem isFlat_iff_smallModelModuleRestriction
     (N : _root_.SheafOfModules.{u} (structureSheaf B S hS)) :
     Stacks.SheafOfModules.IsFlat (O := commRingStructureSheaf B S hS) N ↔

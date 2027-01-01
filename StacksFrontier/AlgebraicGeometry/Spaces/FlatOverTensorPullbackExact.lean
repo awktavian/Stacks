@@ -38,6 +38,8 @@ Exactness is checked at the geometric points `x̄` of `X`. There the functor is 
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -52,13 +54,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The functor `𝒩 ↦ 𝒢 ⊗_{𝒪_X} f^*𝒩` from `𝒪_Y`-modules to `𝒪_X`-modules. -/
 def tensorPullbackFunctor :
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property :=
   Stacks.Cohomology.DerivedPullbackOfToposHom.tensorPullback (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f) G
 
 /-- The stalk functor at a geometric point `x̄` of `X` after `𝒩 ↦ 𝒢 ⊗ f^*𝒩` is the stalk functor
 at `f ∘ x̄` followed by `N ↦ 𝒢_{x̄} ⊗ (𝒪_{X,x̄} ⊗ N)`. -/
-def tensorPullbackStalkIso (x : GeometricPoint B S hS X.1) :
+def tensorPullbackStalkIso (x : GeometricPoint B S hS X.obj) :
     tensorPullbackFunctor f G ⋙ structureModuleStalkFunctorAtPoint B S hS X x ≅
       structureModuleStalkFunctorAtPoint B S hS Y (geometricPointMap f.hom x) ⋙
         (ModuleCat.extendScalars.{u, u, u} (smallEtaleStalkPullbackRingMap B S hS f x) ⋙
@@ -66,41 +68,43 @@ def tensorPullbackStalkIso (x : GeometricPoint B S hS X.1) :
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules
       (Stacks.SheafOfModules.SitePointStalkSheafify.LocallySmall.stalkSheafTensorNatIso
-        (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O G) ≪≫
+        (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O G) ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (pullbackStalkFunctorIso f x) _ ≪≫
     Functor.associator _ _ _
 
 /-- **The stalk of a module flat over `Y` at `x̄` is flat over the stalk of `𝒪_Y` at `f ∘ x̄`**,
 through the homomorphism of structure-sheaf stalks along which Stacks 05V5 extends scalars. -/
-theorem flat_geometricStalk_of_isFlatOverAtGeometricPoint (x : GeometricPoint B S hS X.1)
+theorem flat_geometricStalk_of_isFlatOverAtGeometricPoint (x : GeometricPoint B S hS X.obj)
     (hG : IsFlatOverAtGeometricPoint B S hS f G x) :
-    letI : Module (Stacks.ringFiber (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+    letI : Module (Stacks.ringFiber
+        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleRingedTopos B S hS Y).O.obj)
         ((structureModuleStalkFunctorAtPoint B S hS X x).obj G) :=
       Module.compHom _ (smallEtaleStalkPullbackRingMap B S hS f x)
-    Module.Flat (Stacks.ringFiber (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+    Module.Flat (Stacks.ringFiber
+        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
         (smallEtaleRingedTopos B S hS Y).O.obj)
         ((structureModuleStalkFunctorAtPoint B S hS X x).obj G) := by
-  let R₀ := Stacks.ringFiber (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+  let R₀ := Stacks.ringFiber (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
     (smallEtaleRingedTopos B S hS Y).O.obj
   let φ := smallEtaleStalkPullbackRingMap B S hS f x
   let N := geometricModuleStalk B S hS X x G
-  let Ret := etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x)
+  let Ret := etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x)
   let eR := pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)
-  let γ := etaleLocalRingMap X.2 f.hom x
+  let γ := etaleLocalRingMap X.property f.hom x
   let : Module Ret N := Module.compHom N γ
   have : Module.Flat Ret N := hG
   let : Algebra R₀ Ret := eR.toRingHom.toAlgebra
   let : Module R₀ N := Module.compHom N (γ.comp eR.toRingHom)
   have : IsScalarTower R₀ Ret N :=
     ⟨fun r s n => by
-      show (γ (eR r * s)) • n = (γ (eR r)) • ((γ s) • n)
+      change (γ (eR r * s)) • n = (γ (eR r)) • ((γ s) • n)
       rw [map_mul, mul_smul]⟩
   have : Module.Flat R₀ Ret := RingHom.Flat.of_bijective (f := eR.toRingHom) eR.bijective
   have : Module.Flat R₀ N := Module.Flat.trans _ Ret N
   let : Module R₀ ((structureModuleStalkFunctorAtPoint B S hS X x).obj G) := Module.compHom _ φ
-  let L := Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+  let L := Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O G
   let ε := geometricModuleStalkAddEquiv B S hS X x G
   let e : ((structureModuleStalkFunctorAtPoint B S hS X x).obj G : Type u) ≃+ N :=
@@ -118,14 +122,14 @@ theorem flat_geometricStalk_of_isFlatOverAtGeometricPoint (x : GeometricPoint B 
 
 /-- `𝒩 ↦ 𝒢 ⊗ f^*𝒩` followed by the stalk at a geometric point of `X` preserves finite limits when
 `𝒢` is flat over `Y` at that point. -/
-theorem preservesFiniteLimits_tensorPullbackFunctor_comp_stalk (x : GeometricPoint B S hS X.1)
+theorem preservesFiniteLimits_tensorPullbackFunctor_comp_stalk (x : GeometricPoint B S hS X.obj)
     (hG : IsFlatOverAtGeometricPoint B S hS f G x) :
     PreservesFiniteLimits
       (tensorPullbackFunctor f G ⋙ structureModuleStalkFunctorAtPoint B S hS X x) := by
   have : PreservesFiniteLimits
       (structureModuleStalkFunctorAtPoint B S hS Y (geometricPointMap f.hom x)) :=
     Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
       (smallEtaleRingedTopos B S hS Y).O
   have := ModuleCat.preservesFiniteLimits_extendScalars_comp_tensorLeft
     (smallEtaleStalkPullbackRingMap B S hS f x)
@@ -135,13 +139,13 @@ theorem preservesFiniteLimits_tensorPullbackFunctor_comp_stalk (x : GeometricPoi
 
 /-- `𝒩 ↦ 𝒢 ⊗ f^*𝒩` followed by the stalk at a geometric point of `X` preserves finite
 colimits. -/
-theorem preservesFiniteColimits_tensorPullbackFunctor_comp_stalk (x : GeometricPoint B S hS X.1) :
+theorem preservesFiniteColimits_tensorPullbackFunctor_comp_stalk (x : GeometricPoint B S hS X.obj) :
     PreservesFiniteColimits
       (tensorPullbackFunctor f G ⋙ structureModuleStalkFunctorAtPoint B S hS X x) := by
   have : PreservesFiniteColimits
       (structureModuleStalkFunctorAtPoint B S hS Y (geometricPointMap f.hom x)) :=
     ((exactFunctor_iff _).mp (Stacks.exactFunctor_sheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
       (smallEtaleRingedTopos B S hS Y).O)).2
   have := ModuleCat.preservesFiniteColimits_extendScalars_comp_tensorLeft
     (smallEtaleStalkPullbackRingMap B S hS f x)
@@ -171,27 +175,27 @@ theorem preservesFiniteLimits_tensorPullbackFunctor
     fun σ hσ => ⟨?_, ?_⟩
   · refine (Stacks.shortComplex_exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
       (smallEtaleRingedTopos B S hS X).O
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2)).2 ?_
+      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj X.property)).2 ?_
     rintro ⟨Φ, hΦ⟩
     obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
     have h₁ := preservesFiniteLimits_tensorPullbackFunctor_comp_stalk f G x (hG x)
     have h₂ := preservesFiniteColimits_tensorPullbackFunctor_comp_stalk f G x
     exact hσ.exact.map (tensorPullbackFunctor f G ⋙ structureModuleStalkFunctorAtPoint B S hS X x)
   · have := hσ.mono_f
-    let T : ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
+    let T : ShortComplex (Modules.{u, u} B S hS X.obj X.property) :=
       ShortComplex.mk (0 : (tensorPullbackFunctor f G).obj σ.X₁ ⟶
           (tensorPullbackFunctor f G).obj σ.X₁)
         ((tensorPullbackFunctor f G).map σ.f) zero_comp
     refine (T.exact_iff_mono rfl).1 ?_
     refine (Stacks.shortComplex_exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
       (smallEtaleRingedTopos B S hS X).O
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2)).2 ?_
+      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj X.property)).2 ?_
     rintro ⟨Φ, hΦ⟩
     obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
     have h₁ := preservesFiniteLimits_tensorPullbackFunctor_comp_stalk f G x (hG x)
     have hz : (structureModuleStalkFunctorAtPoint B S hS X x).PreservesZeroMorphisms :=
       Stacks.preservesZeroMorphisms_sheafModuleFiberOfCommRing
-        (smallEtaleRingedTopos B S hS X).O (etaleSitePoint B S hS X.1 x X.2)
+        (smallEtaleRingedTopos B S hS X).O (etaleSitePoint B S hS X.obj x X.property)
     refine ((T.map (structureModuleStalkFunctorAtPoint B S hS X x)).exact_iff_mono
       ((structureModuleStalkFunctorAtPoint B S hS X x).map_zero _ _)).2 ?_
     exact inferInstanceAs (Mono

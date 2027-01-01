@@ -10,7 +10,8 @@ The proof of [Stacks, Proposition 60.21.3, Tag 07LG] runs over the double comple
 
 `K^{a,b} = M(b) ⊗̂_{D(b)} Ω^a_{D(b)}`,
 
-which `StacksFrontier/AlgebraicGeometry/Crystalline/Cosimplicial/CosimplicialDeRhamDoubleComplex.lean`
+which
+`StacksFrontier/AlgebraicGeometry/Crystalline/Cosimplicial/CosimplicialDeRhamDoubleComplex.lean`
 builds as `Crystalline.CosimplicialCompletedPair.doubleComplex` out of a
 `Crystalline.CosimplicialCompletedModule` — a cosimplicial module over the completed cosimplicial
 rings `D̂(*)` — together with a connection in each cosimplicial degree.  Its two edges are read in
@@ -87,8 +88,8 @@ cosimplicial direction, and it needs both halves of the following.
 ## What is and is not proved
 
 **No `@[stacks …]` attribute is placed.**  [Stacks, Tag 07LG] is
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`SmallSite/CrystalDeRhamComputesCohomology.lean`.  Towards the earlier reduction
+`...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`SmallSite/CrystalDeRhamDerived07LG.lean`.  Towards the earlier reduction
 `...SmallSite.computes07LG_of_doubleComplex`, this module discharges the first half of one of its
 five hypotheses, and the other four — the acyclicity of the columns, the rowwise comparison, the
 identification of the row `b = 0`, and the kernel clause of the crystal property — are untouched.
@@ -103,6 +104,13 @@ is `...SmallSite.crystalCosimplicialPair` of `SmallSite/CrystalCosimplicialPair.
 * [Stacks Project, Tag 07JB](https://stacks.math.columbia.edu/tag/07JB)
 * [Stacks Project, Tag 019I](https://stacks.math.columbia.edu/tag/019I)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public noncomputable section
 
@@ -205,8 +213,7 @@ theorem comparisonValues_unitEquiv
   have hcompose : ∀ y : M ⊗[D] Om,
       (mu.comp (unitMap D M Om e)) y = unitMap D' M' Om' e' (TensorProduct.map mu psi y) := by
     intro y
-    induction y using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction y using TensorProduct.inductionOn with
     | tmul m omega =>
       change mu (unitMap D M Om e (m ⊗ₜ[D] omega)) = _
       rw [unitMap_tmul, TensorProduct.map_tmul, unitMap_tmul, mu.map_smulₛₗ, hpsi]
@@ -337,7 +344,7 @@ def columnZeroIso : W.column 0 ≅ W.carrierCosimplicial :=
   NatIso.ofComponents
     (fun n => AddEquiv.toAddCommGrpIso ((W.columnZeroEquiv n.len).trans AddEquiv.ulift.symm))
     (fun {_ _} phi => AddCommGrpCat.ext fun x =>
-      ULift.ext _ _ (W.columnZeroEquiv_tensorMap phi x))
+      ULift.ext (W.columnZeroEquiv_tensorMap phi x))
 
 /-- **The cohomology of the Moore complex of the column `a = 0` of the double complex is the
 cohomology of the Moore complex of `M(•)`.**

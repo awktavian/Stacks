@@ -127,58 +127,64 @@ theorem hasProperCompactifiableCover_of_yoneda (T : BigFppfOver B S hS)
     exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation_of_yoneda
       T hY hYqc hYqs f hft (isQuasiSeparated_of_isSeparated B S hS hfs) V hV hVqc hfl hlfp
   have hb : Space.IsProper B S hS b.hom := Space.IsAdmissibleBlowup.isProper B S hS hadm
-  let Q₂ := twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f
+  let Q₂ :=
+    twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f
   have hQ₂ : Bicategory.IsTwoFibreProduct Q₂ := isTwoFibreProduct_twoFibreProductSquare B S hS _ f
   obtain ⟨hPiso, hPalg, hci⟩ := hPc
   let i := fullSubcategoryInclusion Q₂.pt Pp hPalg
   obtain ⟨hf'fl, hf'fp⟩ := hPfl hPalg
   -- `Y'` is quasi-compact and quasi-separated, and `𝒳' ⟶ Y'` is separated
   obtain ⟨hY'qc, hY'qs⟩ :=
-    isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isProper Y'.2 hY hb hYqc hYqs
+    isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isProper Y'.property hY hb hYqc hYqs
   have hf'sep : IsSeparated B S hS (i ≫ Q₂.fst) :=
     isSeparated_comp B S hS i Q₂.fst (isSeparated_of_isClosedImmersion B S hS i hci)
       (isSeparated_baseChange_of_isTwoFibreProduct B S hS f _ Q₂.swap
         (Bicategory.isTwoFibreProduct_swap hQ₂) hfs)
   -- the open `V' = b⁻¹V`
-  have hV' := Space.isOpenSubspace_preimage B S hS b.hom V hY Y'.2 hV
+  have hV' := Space.isOpenSubspace_preimage B S hS b.hom V hY Y'.property hV
   have hV'qc : Space.IsQuasiCompactSpace B S hS (V.preimage b.hom).toFunctor :=
-    Space.isQuasiCompactSpace_preimage_toFunctor B S hS B.contains_terminal hY hYqs Y'.2 hY'qc V
+    Space.isQuasiCompactSpace_preimage_toFunctor B S hS B.contains_terminal hY hYqs
+      Y'.property hY'qc V
       hVqc b.hom
   -- `𝒳_{Y'}` is a gerbe over `V'`, and so is `𝒳'`, which contains every object over `V'`
-  have hG₂ := isGerbeOver_baseChange_preimage hY Y'.2 f b.hom V hV hG
+  have hG₂ := isGerbeOver_baseChange_preimage hY Y'.property f b.hom V hV hG
   have hfac : FactorsThroughSubstack (twoFibreProductSquareAlgebraicStacks B S hS
-      (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 (V.preimage b.hom).ι) Q₂.fst).snd Pp := by
+      (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property (V.preimage b.hom).ι)
+      Q₂.fst).snd Pp := by
     have := hPiso
     rw [factorsThroughSubstack_iff_forall]
     intro X
     let R₂ := twoFibreProductSquareAlgebraicStacks B S hS
-      (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 (V.preimage b.hom).ι) Q₂.fst
-    have hEq : R₂.fst ≫ algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 (V.preimage b.hom).ι =
+      (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property (V.preimage b.hom).ι) Q₂.fst
+    have hEq : R₂.fst ≫
+        algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property (V.preimage b.hom).ι =
         R₂.snd ≫ Q₂.fst :=
       Bicategory.InducedBicategory.hom_ext (hom_eq_of_hom₂ B S hS R₂.iso.hom.hom)
     have hz : Q₂.fst.hom.hom.obj (R₂.snd.hom.hom.obj X) =
-        (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.2 (V.preimage b.hom).ι).hom.hom.obj
+        (algebraicSpaceStackMap.{u, w} B S hS hV'.1 Y'.property (V.preimage b.hom).ι).hom.hom.obj
           (R₂.fst.hom.hom.obj X) :=
       (congrArg (fun F => F.hom.hom.obj X) hEq).symm
     refine hPV _ ?_
     rw [hz]
-    exact (R₂.fst.hom.hom.obj X).fiber.as.2
+    exact (R₂.fst.hom.hom.obj X).fiber.as.property
   have hi : IsMonomorphism B S hS i := by
     obtain ⟨h1, h2⟩ := full_and_faithful_homFunctor_of_isClosedImmersion B S hS i hci
     exact isMonomorphism_of_full_and_faithful B S hS i h1 h2
   have hG' := isGerbeOver_fst_comp_of_factorsThrough _ Q₂.fst i hi
     (factorsThroughSubstackHom _ hPalg hfac) (factorsThroughSubstackIso _ hPalg hfac) hG₂
   -- the flat case for `𝒳' ⟶ Y'`
-  have h' : HasProperCompactifiableCover.{u, w} B S hS Y'.2 (i ≫ Q₂.fst) (V.preimage b.hom) :=
+  have h' : HasProperCompactifiableCover.{u, w} B S hS Y'.property (i ≫ Q₂.fst)
+      (V.preimage b.hom) :=
     ChowGerbeOpenImage.hasProperCompactifiableCover_of_isFlat hY'qc hY'qs hf'sep hf'fp.2.1 hf'fl
       hf'fp.1 hV' hV'qc hG'
   -- the initial remark of the proof
   have ha : IsProper B S hS (i ≫ Q₂.snd) :=
     isProper_comp B S hS _ _ (isProper_of_isClosedImmersion B S hS i hci)
-      (isProper_baseChange B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f Q₂.swap
+      (isProper_baseChange B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom)
+          f Q₂.swap
         (Bicategory.isTwoFibreProduct_swap hQ₂)
-        ((isProper_algebraicSpaceStackMap_iff.{u, w} B S hS Y'.2 hY b.hom).2 hb))
-  refine HasProperCompactifiableCover.of_proper B S hS hY Y'.2 f (i ≫ Q₂.fst) b.hom hb
+        ((isProper_algebraicSpaceStackMap_iff.{u, w} B S hS Y'.property hY b.hom).2 hb))
+  refine HasProperCompactifiableCover.of_proper B S hS hY Y'.property f (i ≫ Q₂.fst) b.hom hb
     (i ≫ Q₂.snd) ha (Bicategory.associator _ _ _ ≪≫ Bicategory.whiskerLeftIso i Q₂.iso.symm ≪≫
       (Bicategory.associator _ _ _).symm) V (V.preimage b.hom) ?_ h'
   intro v hv

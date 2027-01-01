@@ -71,12 +71,12 @@ def symbolicDefectTransition (p : Ideal A) [p.IsPrime] {n m : ℕ} (hnm : n ≤ 
   let f : A ⧸ p ^ m →+* A ⧸ p ^ n :=
     Ideal.Quotient.factor (Ideal.pow_le_pow_right hnm)
   refine
-    { toFun := fun x ↦ ⟨f x.1, ?_⟩
+    { toFun := fun x ↦ ⟨f x.val, ?_⟩
       map_add' := ?_
       map_smul' := ?_ }
   · obtain ⟨a, ha, hax⟩ :=
       (Ideal.mem_map_iff_of_surjective (Ideal.Quotient.mk (p ^ m))
-        Ideal.Quotient.mk_surjective).mp x.2
+        Ideal.Quotient.mk_surjective).mp x.property
     rw [← hax, Ideal.Quotient.factor_mk]
     exact Ideal.mem_map_of_mem _ (symbolicPower_antitone p hnm ha)
   · exact fun x y ↦ Subtype.ext (by simp [f])
@@ -116,7 +116,7 @@ theorem symbolicDefect_exists_smul_eq_zero (p : Ideal A) [p.IsPrime] (n : ℕ)
     ∃ s : A, s ∉ p ∧ s • (x : A ⧸ p ^ n) = 0 := by
   obtain ⟨y, hy, hxy⟩ :=
     (Ideal.mem_map_iff_of_surjective (Ideal.Quotient.mk (p ^ n))
-      Ideal.Quotient.mk_surjective).mp x.2
+      Ideal.Quotient.mk_surjective).mp x.property
   obtain ⟨s, hs, hsy⟩ := (mem_symbolicPower_iff p n y).mp hy
   refine ⟨s, hs, ?_⟩
   rwa [← hxy, Algebra.smul_def, Ideal.Quotient.algebraMap_eq, ← map_mul,
@@ -169,8 +169,8 @@ theorem symbolicDefect_isArtinian [IsNoetherianRing A] [IsLocalRing A]
     refine ⟨fun q r ↦ ?_⟩
     apply Subtype.ext
     apply PrimeSpectrum.ext
-    rw [symbolicDefect_support_eq_maximal p n hn hp q.1 q.2,
-      symbolicDefect_support_eq_maximal p n hn hp r.1 r.2]
+    rw [symbolicDefect_support_eq_maximal p n hn hp q.val q.property,
+      symbolicDefect_support_eq_maximal p n hn hp r.val r.property]
   have hdim : Module.supportDim A M ≤ 0 := by
     change Order.krullDim (Module.support A M) ≤ 0
     rw [Order.krullDim_nonpos_iff_forall_isMax]

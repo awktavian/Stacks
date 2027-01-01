@@ -115,8 +115,8 @@ theorem affineSpaceHomDescent : AffineSpaceHomDescent B S hS :=
 
 /-- **The affine case of Stacks 08K4.** -/
 theorem limitPreserving_affineSituation {U T₀ : BigFppfOver B S hS} (f₀ : U ⟶ T₀)
-    (F G : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-      ((schemeSpaceFunctor B S hS).obj U).2)
+    (F G : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+      ((schemeSpaceFunctor B S hS).obj U).property)
     (hFq : F.IsQuasicoherentOnSite) (hGq : G.IsQuasicoherentOnSite)
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))

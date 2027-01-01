@@ -82,13 +82,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Generic
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
     (Z.genericChart B S hS hX hdec).point) R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R]
   (hR : B.Contains (Spec (.of R)))
 
@@ -135,7 +135,7 @@ theorem PrimeDivisor.honestFreeSieve_genericHenselianChart_mem (L : Modules.{u, 
       Function.Bijective fun r : chartRing B S hS X hX W' ↦ r • chartRestrictLinear L κ e)
     (hmem : Z.genericPoint B S hS X ∈
       Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.1.hom)) :
+        (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.obj.hom)) :
     honestFreeSieve B S hS (Z.genericHenselianSpace B S hS hX hdec R hR)
         (Z.genericHenselianPullback B S hS hX hdec R hR L)
         (pullbackMeromorphicSection B S hS (Z.genericHenselianMorphism B S hS hX hdec R hR) L
@@ -162,15 +162,15 @@ theorem PrimeDivisor.honestFreeSieve_genericHenselianChart_mem (L : Modules.{u, 
           (Z.genericHenselianMorphism B S hS hX hdec R hR).hom) →
         ∃ V : SmallEtale B S hS X, P V ∧
           x ∈ Set.range (pointsMap B S hS
-            (yoneda.obj ((SmallEtale.toOver B S hS X).obj V)) V.1.hom) := by
+            (yoneda.obj ((SmallEtale.toOver B S hS X).obj V)) V.obj.hom) := by
     intro x hx
     refine ⟨W, ⟨e, he, hfree⟩, ?_⟩
     refine Z.range_pointsMap_genericHenselianMorphism_subset B S hS hX hdec R hR
       (Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.1.hom)) ?_ hmem hx
-    exact isOpen_range_pointsMap_of_isEtale B S hS W.1.hom
+        (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.obj.hom)) ?_ hmem hx
+    exact isOpen_range_pointsMap_of_isEtale B S hS W.obj.hom
       (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X).obj W)) hX
-      ((isEtale_iff_presheaf_of_yoneda B S hS W.1.hom).mpr W.property)
+      ((isEtale_iff_presheaf_of_yoneda B S hS W.obj.hom).mpr W.property)
   -- The first covering: charts of `Spec(𝒪^h_{X, ξ})` with an affine chart diagram over `c_ξ`
   -- whose chart of `X` carries `P`.
   obtain ⟨I, Yc, π, hcov, hdiag⟩ := exists_ofArrows_hasAffineChartDiagramWith_onRange B S hS P
@@ -240,7 +240,7 @@ theorem PrimeDivisor.generatesGenericModuleStalk_of_eval_eq_of_mem_range
       Function.Bijective fun r : chartRing B S hS X hX W' ↦ r • chartRestrictLinear L κ e)
     (hmem : Z.genericPoint B S hS X ∈
       Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.1.hom)) :
+        (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.obj.hom)) :
     Z.GeneratesGenericModuleStalk B S hS hX hdec R hR L s := by
   obtain ⟨n, hn, hnfree⟩ := exists_bijective_smul_eval_eq_of_honestFreeSieve_mem B S hS
     (Z.genericHenselianSpace B S hS hX hdec R hR)

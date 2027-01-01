@@ -127,14 +127,14 @@ theorem overTotalToValue_overTotalMap {U T : SchemesOver Y} (g : U ⟶ T) (a : O
   obtain ⟨b, r⟩ := a
   dsimp only at ha
   subst ha
-  show R.map (CostructuredArrow.homMk (f := U)
+  change R.map (CostructuredArrow.homMk (f := U)
       (f' := CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g.left ≫ T.hom)) (𝟙 _) _).op
       (R.map (CostructuredArrow.homMk
         (f := CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g.left ≫ T.hom))
         (f' := CostructuredArrow.mk T.hom) g.left rfl).op r) =
     R.map g.op (R.map (CostructuredArrow.homMk (f := T) (f' := CostructuredArrow.mk T.hom)
       (𝟙 _) _).op r)
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply, ← op_comp, ← op_comp]
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp]
   exact congrArg (fun k ↦ R.map (Quiver.Hom.op k) r)
     (CostructuredArrow.hom_ext _ _ ((Category.id_comp _).trans (Category.comp_id _).symm))
 
@@ -147,12 +147,12 @@ variable {R} (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (e : ∀ U, F.obj (op U
 include he in
 /-- The morphism of presheaves from a model of the total presheaf of `R` to `Y`, remembering the
 morphism to `Y`. -/
-def modelToBase : F ⟶ Y.1 where
+def modelToBase : F ⟶ Y.obj where
   app U := ↾fun x ↦ testPoint (CostructuredArrow.mk (e U.unop x).1)
   naturality {U V} g := by
     ext x
     change testPoint (CostructuredArrow.mk (e V.unop (F.map g.unop.op x)).1) =
-      Y.1.map g (testPoint (CostructuredArrow.mk (e U.unop x).1))
+      Y.obj.map g (testPoint (CostructuredArrow.mk (e U.unop x).1))
     rw [he]
     exact (testPoint_naturality (CostructuredArrow.homMk
       (f := CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g.unop ≫ (e U.unop x).1))
@@ -176,15 +176,15 @@ variable {F e he} in
 theorem model_fst_eq (hF : IsAlgebraicSpace B S hS F) (T : SchemesOver Y)
     (x : spacePointsOverObj (ObjectProperty.homMk (P := fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
       IsAlgebraicSpace B S hS F) (X := ⟨F, hF⟩) (modelToBase F e he)) T) :
-    (e T.left x.1).1 = T.hom :=
-  eq_hom_of_testPoint_mk_eq _ x.2
+    (e T.left x.val).1 = T.hom :=
+  eq_hom_of_testPoint_mk_eq _ x.property
 
 variable {F e he} in
 /-- The comparison from the points over `Y` of a model of the total presheaf of `R` to `R`. -/
 def modelPointsToValue (hF : IsAlgebraicSpace B S hS F) (T : SchemesOver Y)
     (x : spacePointsOverObj (ObjectProperty.homMk (P := fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
       IsAlgebraicSpace B S hS F) (X := ⟨F, hF⟩) (modelToBase F e he)) T) : R.obj (op T) :=
-  overTotalToValue R T (e T.left x.1) (model_fst_eq hF T x)
+  overTotalToValue R T (e T.left x.val) (model_fst_eq hF T x)
 
 variable {F e he} in
 /-- The comparison from the points of the model over `Y` to the values of `R` is bijective. -/
@@ -195,15 +195,15 @@ theorem bijective_modelPointsToValue (hF : IsAlgebraicSpace B S hS F) (T : Schem
   let a : OverTotal R T.left := ⟨T.hom, R.map (CostructuredArrow.homMk
     (f := CostructuredArrow.mk T.hom) (f' := T) (𝟙 T.left) (by simp)).op r⟩
   refine ⟨⟨(e T.left).symm a, ?_⟩, ?_⟩
-  · show testPoint (CostructuredArrow.mk (e T.left ((e T.left).symm a)).1) = testPoint T
+  · change testPoint (CostructuredArrow.mk (e T.left ((e T.left).symm a)).1) = testPoint T
     rw [Equiv.apply_symm_apply]
     rfl
   · rw [modelPointsToValue, overTotalToValue_congr R T (Equiv.apply_symm_apply _ a)]
-    simp only [overTotalToValue, a, ← FunctorToTypes.map_comp_apply, ← op_comp]
+    simp only [overTotalToValue, a, ← Functor.map_comp_apply, ← op_comp]
     rw [show CostructuredArrow.homMk (f := T) (f' := CostructuredArrow.mk T.hom) (𝟙 T.left)
         (by simp) ≫ CostructuredArrow.homMk (f := CostructuredArrow.mk T.hom) (f' := T) (𝟙 T.left)
         (by simp) = 𝟙 T from CostructuredArrow.hom_ext _ _ (Category.id_comp _), op_id,
-      FunctorToTypes.map_id_apply]
+      Functor.map_id_apply]
 
 variable {F e he} in
 /-- The comparison from the points of the model over `Y` to the values of `R` is natural. -/
@@ -213,7 +213,7 @@ theorem modelPointsToValue_naturality (hF : IsAlgebraicSpace B S hS F) {U T : Sc
       (modelToBase F e he)) T) :
     modelPointsToValue hF U ((spacePointsOver _).map g.op x) =
       R.map g.op (modelPointsToValue hF T x) :=
-  (overTotalToValue_congr R U (he g.left x.1) _).trans (overTotalToValue_overTotalMap R g _ _ _)
+  (overTotalToValue_congr R U (he g.left x.val) _).trans (overTotalToValue_overTotalMap R g _ _ _)
 
 variable {F} in
 include he in
@@ -251,18 +251,18 @@ def kernelCoproductMap {U V : BigFppfOver B S hS} (g : V ⟶ U)
   ⟨(schemeSpaceFunctor B S hS).map g ≫ a.1,
     ⟨s.picardMap (CostructuredArrow.homMk
       (f := CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g ≫ a.1))
-      (f' := CostructuredArrow.mk a.1) g rfl) a.2.1, by
-      rw [sectionPicardPullback_picardMap, a.2.2, picardPullback_zero]⟩⟩
+      (f' := CostructuredArrow.mk a.1) g rfl) a.2.val, by
+      rw [sectionPicardPullback_picardMap, a.2.property, picardPullback_zero]⟩⟩
 
 /-- **The map from `∐ Ker(σ_U^*)` to the isomorphism classes of `Picardstack_{X/B, σ}` is
 natural in `U`.** -/
 theorem kernelCoproductToIsoClass_kernelCoproductMap (hstr : s.StructureSheafMapIso)
     {U V : BigFppfOver B S hS} (g : V ⟶ U) (a : SectionKernelCoproduct σ hσ U) :
-    letI := (sectionedPicardCFG hc ht).2.isFibered
+    letI := (sectionedPicardCFG hc ht).property.isFibered
     kernelCoproductToIsoClass hc ht V (kernelCoproductMap g a) =
       (sectionedPicardCFG hc ht).val.p.isoClassPresheaf.map g.op
         (kernelCoproductToIsoClass hc ht U a) := by
-  let := (sectionedPicardCFG hc ht).2.isFibered
+  let := (sectionedPicardCFG hc ht).property.isFibered
   obtain ⟨h, x⟩ := a
   let b : CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g ≫ h) ⟶ CostructuredArrow.mk h :=
     CostructuredArrow.homMk g rfl
@@ -275,14 +275,14 @@ theorem kernelCoproductToIsoClass_kernelCoproductMap (hstr : s.StructureSheafMap
     have h1 := picardClass_kernelObject (σ := σ) (hσ := hσ) _ (kernelCoproductMap g ⟨h, x⟩).2
     have h2 := picardClass_kernelObject (σ := σ) (hσ := hσ) h x
     refine h1.trans ?_
-    show s.picardMap b x.1 = _
+    change s.picardMap b x.val = _
     conv_lhs => rw [← h2]
     exact picardPullback_picardClass (baseChangeMap s.f b) A.toPicardObject.lineBundle
       A.toPicardObject.invertible
   obtain ⟨e⟩ := (picardClass_eq_picardClass_iff _ _ _ _ _).1 hcl
   obtain ⟨m, hm⟩ := exists_sectionedPicardHom (A := A') (C := A) (hstr _) b e.symm
   have hpm : (sectionedPicardCFG hc ht).val.p.map m = g := congrArg CommaMorphism.left hm
-  have key := Functor.isoClassPresheaf_map_isoClassMk_of_hom (sectionedPicardCFG hc ht).2
+  have key := Functor.isoClassPresheaf_map_isoClassMk_of_hom (sectionedPicardCFG hc ht).property
     (y := A) (x := A') m
   rw [hpm] at key
   exact key.symm
@@ -301,7 +301,7 @@ def kernelCoproductEquivOverTotal (hstr : s.StructureSheafMapIso) (U : BigFppfOv
 `Pic_{X/B}`. -/
 theorem kernelCoproductEquivOverTotal_apply (hstr : s.StructureSheafMapIso) {U : BigFppfOver B S hS}
     (a : SectionKernelCoproduct σ hσ U) :
-    kernelCoproductEquivOverTotal hstr U a = ⟨a.1, s.picardClassMap _ a.2.1⟩ :=
+    kernelCoproductEquivOverTotal hstr U a = ⟨a.1, s.picardClassMap _ a.2.val⟩ :=
   rfl
 
 /-- The bijection of Stacks 0D28 on the coproduct is natural in the scheme. -/
@@ -323,11 +323,11 @@ presheaf of `Pic_{X/B}` is natural in the scheme. -/
 theorem sectionedPicardIsoClassEquivOverTotal_naturality (hstr : s.StructureSheafMapIso)
     {U V : BigFppfOver B S hS} (g : V ⟶ U)
     (c : Quotient (isIsomorphicSetoid ((sectionedPicardCFG hc ht).val.p.Fiber U))) :
-    letI := (sectionedPicardCFG hc ht).2.isFibered
+    letI := (sectionedPicardCFG hc ht).property.isFibered
     sectionedPicardIsoClassEquivOverTotal hc ht hstr V
         ((sectionedPicardCFG hc ht).val.p.isoClassPresheaf.map g.op c) =
       overTotalMap s.picardFunctor g (sectionedPicardIsoClassEquivOverTotal hc ht hstr U c) := by
-  let := (sectionedPicardCFG hc ht).2.isFibered
+  let := (sectionedPicardCFG hc ht).property.isFibered
   obtain ⟨a, rfl⟩ := (sectionedPicardIsoClassEquiv hc ht hstr U).symm.surjective c
   have hsymm : ∀ (W : BigFppfOver B S hS) (b : SectionKernelCoproduct σ hσ W),
       (sectionedPicardIsoClassEquiv hc ht hstr W).symm b = kernelCoproductToIsoClass hc ht W b :=
@@ -347,7 +347,7 @@ theorem isAlgebraicSpaceOver_picardFunctor_of_isRepresentableByAlgebraicSpace
     (hstr : s.StructureSheafMapIso)
     (hrep : IsRepresentableByAlgebraicSpace B S hS (sectionedPicardCFG hc ht)) :
     IsAlgebraicSpaceOver s.picardFunctor := by
-  let := (sectionedPicardCFG hc ht).2.isFibered
+  let := (sectionedPicardCFG hc ht).property.isFibered
   obtain ⟨-, F, hF, e', he'⟩ := (isRepresentableByAlgebraicSpace_iff B S hS _).1 hrep
   refine isAlgebraicSpaceOver_of_model (F := F)
     (fun U ↦ (e' (op U)).symm.trans (sectionedPicardIsoClassEquivOverTotal hc ht hstr U))

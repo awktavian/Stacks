@@ -248,9 +248,9 @@ namespace Stacks.Divisors
 /-- The tensor product of the identity of `M` with `e`, as the action of `M ⊗ -` on `e`. -/
 theorem tensorProductIso_refl_hom {X : Scheme.{u}} (M : X.Modules) {N N' : X.Modules}
     (e : N ≅ N') :
-    (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl M) e).hom =
+    (tensorProductIso X.presheaf X.ringCatSheaf.property (Iso.refl M) e).hom =
       ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-        (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj M).map e.hom :=
+        (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.property)⟩).obj M).map e.hom :=
   rfl
 
 /-- **The evaluation of the inverse-line base change of Stacks 0B3V**: tensored with `Q'.L` and
@@ -262,15 +262,15 @@ theorem inverseQuotientBaseChange_hom_tensor {X X' : Scheme.{u}} (g : X' ⟶ X)
     letI := Q.invertible
     letI := Q'.invertible
     ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X'.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-        (X'.presheaf) (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.2)⟩).map
+        (X'.presheaf) (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.property)⟩).map
         (inverseQuotientBaseChange g E E' Q Q' hL).hom).app Q'.L ≫
-      (tensorPowerSuccIso X'.presheaf X'.ringCatSheaf.2 Q'.L (-1)).hom =
-    (tensorProductIso X'.presheaf X'.ringCatSheaf.2 (Iso.refl _) hL).hom ≫
+      (tensorPowerSuccIso X'.presheaf X'.ringCatSheaf.property Q'.L (-1)).hom =
+    (tensorProductIso X'.presheaf X'.ringCatSheaf.property (Iso.refl _) hL).hom ≫
       (inverseQuotientBaseChangePairing g Q.L).hom := by
   let := Q.invertible
   let := Q'.invertible
-  exact congrArg Iso.hom (isoTensorPowerNegOne_mapIso_app_trans X'.presheaf X'.ringCatSheaf.2
-    Q'.L _ (tensorProductIso X'.presheaf X'.ringCatSheaf.2 (Iso.refl _) hL ≪≫
+  exact congrArg Iso.hom (isoTensorPowerNegOne_mapIso_app_trans X'.presheaf X'.ringCatSheaf.property
+    Q'.L _ (tensorProductIso X'.presheaf X'.ringCatSheaf.property (Iso.refl _) hL ≪≫
       inverseQuotientBaseChangePairing g Q.L))
 
 end Stacks.Divisors
@@ -287,11 +287,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The inverse image of tensor inverses is normalised by the evaluation**, along any morphism
 of algebraic spaces: `(f^*(ℒ^{⊗ -1}) ⊗ 1) ≫ ev = 03EL⁻¹ ≫ f^*(ev) ≫ (f^*𝒪 ≅ 𝒪)`. -/
 theorem modulePullbackTensorPowerIso_neg_one_evaluation {Y Y' : AlgebraicSpaces B S hS}
-    (f : Y' ⟶ Y) (L : Modules.{u, u} B S hS Y.1 Y.2)
+    (f : Y' ⟶ Y) (L : Modules.{u, u} B S hS Y.obj Y.property)
     [hL : IsInvertible (structureCommRings B S hS Y) (structureRingSheaf B S hS Y).property L] :
     haveI := isInvertible_modulePullback_obj B S hS f L hL
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (structureSheaf B S hS Y'.1 Y'.2)).map
+        (structureSheaf B S hS Y'.obj Y'.property)).map
         (modulePullbackTensorPowerIso f L (-1)).hom).app ((modulePullback B S hS f).obj L) ≫
       (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso (structureCommRings B S hS Y')
         (structureRingSheaf B S hS Y').property ((modulePullback B S hS f).obj L) (-1)).hom =
@@ -328,8 +328,8 @@ theorem modulePullbackTensorPowerIso_neg_one_evaluation {Y Y' : AlgebraicSpaces 
 
 section Evaluation
 
-variable (Y : AlgebraicSpaces B S hS) (T₁ : BigFppfOver B S hS) (y : yoneda.obj T₁ ⟶ Y.1)
-  (L : Modules.{u, u} B S hS Y.1 Y.2)
+variable (Y : AlgebraicSpaces B S hS) (T₁ : BigFppfOver B S hS) (y : yoneda.obj T₁ ⟶ Y.obj)
+  (L : Modules.{u, u} B S hS Y.obj Y.property)
   [hL : IsInvertible (structureCommRings B S hS Y) (structureRingSheaf B S hS Y).property L]
 
 /-- **The evaluation of the inverse-line factor at a scheme point**: the Zariski reading of the
@@ -338,14 +338,15 @@ reading tensor isomorphism and the identifications of the structure sheaves. -/
 def inversePointEvaluation :
     ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T₁).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2⟩).obj
+          (forget₂ CommRingCat RingCat)
+              ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property⟩).obj
         ((zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom y)).obj
           (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS Y)
             (structureRingSheaf B S hS Y).property L (-1))))).obj
         ((zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom y)).obj L)) ⟶
       SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2) :=
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property) :=
   haveI hyL := isInvertible_modulePullback_obj B S hS (pointHom y) L hL
   ((zariskiReadingFunctor T₁).mapIso (modulePullbackTensorComparison (pointHom y) L
       (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS Y)
@@ -369,15 +370,16 @@ theorem inversePointReadingIso_evaluationEq :
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T₁).Modules) (iℬ := Scheme.Modules.instCategory)
       (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T₁).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2⟩)
+          (forget₂ CommRingCat RingCat)
+              ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property⟩)
       (L₀ := (zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom y)).obj L))
       (U := SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2))
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property))
       (inversePointReadingIso Y T₁ y L).hom
       (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property
         ((zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom y)).obj L)) (-1)).hom
       (inversePointEvaluation Y T₁ y L) :=
   CategoryTheory.Functor.mapIso_app_trans_hom_eq _ _ _ _ _ _ _ _ _ _
@@ -387,10 +389,10 @@ theorem inversePointReadingIso_evaluationEq :
 identity of the space-level evaluations holds after `1 ⊗ φ` and `d ⊗ 1`, then the Zariski
 readings of `φ` and `d` intertwine `inversePointEvaluation` at `x` and at `y`. -/
 theorem inversePointEvaluation_comp_eq_of_space (Y₀ Y₁ : AlgebraicSpaces B S hS)
-    (T₁ : BigFppfOver B S hS) (x : yoneda.obj T₁ ⟶ Y₀.1) (y : yoneda.obj T₁ ⟶ Y₁.1)
-    (L : Modules.{u, u} B S hS Y₀.1 Y₀.2)
+    (T₁ : BigFppfOver B S hS) (x : yoneda.obj T₁ ⟶ Y₀.obj) (y : yoneda.obj T₁ ⟶ Y₁.obj)
+    (L : Modules.{u, u} B S hS Y₀.obj Y₀.property)
     [hL : IsInvertible (structureCommRings B S hS Y₀) (structureRingSheaf B S hS Y₀).property L]
-    (L' : Modules.{u, u} B S hS Y₁.1 Y₁.2)
+    (L' : Modules.{u, u} B S hS Y₁.obj Y₁.property)
     [hL' : IsInvertible (structureCommRings B S hS Y₁) (structureRingSheaf B S hS Y₁).property L']
     (φs : (modulePullback B S hS (pointHom y)).obj L' ⟶ (modulePullback B S hS (pointHom x)).obj L)
     (ds : (modulePullback B S hS (pointHom x)).obj
@@ -404,7 +406,7 @@ theorem inversePointEvaluation_comp_eq_of_space (Y₀ Y₁ : AlgebraicSpaces B S
           (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS Y₀)
             (structureRingSheaf B S hS Y₀).property L (-1)))) φs ≫
         ((modulePullback B S hS (pointHom x)).mapIso
-          (modulesTensorObjIso B S hS Y₀.1 Y₀.2
+          (modulesTensorObjIso B S hS Y₀.obj Y₀.property
             (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS Y₀)
               (structureRingSheaf B S hS Y₀).property L (-1)) L).symm ≪≫
           modulePullbackTensorIso B S hS (pointHom x)
@@ -416,7 +418,7 @@ theorem inversePointEvaluation_comp_eq_of_space (Y₀ Y₁ : AlgebraicSpaces B S
         (modulePullbackUnitIso B S hS (pointHom x)).hom =
       MonoidalCategory.tensorHom ds (𝟙 ((modulePullback B S hS (pointHom y)).obj L')) ≫
         ((modulePullback B S hS (pointHom y)).mapIso
-          (modulesTensorObjIso B S hS Y₁.1 Y₁.2
+          (modulesTensorObjIso B S hS Y₁.obj Y₁.property
             (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS Y₁)
               (structureRingSheaf B S hS Y₁).property L' (-1)) L').symm ≪≫
           modulePullbackTensorIso B S hS (pointHom y)
@@ -430,10 +432,11 @@ theorem inversePointEvaluation_comp_eq_of_space (Y₀ Y₁ : AlgebraicSpaces B S
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T₁).Modules) (iℬ := Scheme.Modules.instCategory)
       (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T₁).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2⟩)
+          (forget₂ CommRingCat RingCat)
+              ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property⟩)
       (U := SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2))
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property))
       ((zariskiReadingFunctor T₁).map φs) ((zariskiReadingFunctor T₁).map ds)
       (inversePointEvaluation Y₀ T₁ x L) (inversePointEvaluation Y₁ T₁ y L') := by
   unfold inversePointEvaluation
@@ -441,16 +444,16 @@ theorem inversePointEvaluation_comp_eq_of_space (Y₀ Y₁ : AlgebraicSpaces B S
     (iℬ := Scheme.Modules.instCategory)
     (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T₁).presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2⟩)
+        (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property⟩)
     (zariskiReadingFunctor T₁) (modulePullback B S hS (pointHom x))
     (modulePullback B S hS (pointHom y)) _ _ _ _ _ _ _ _ _ φs ds
-    (modulesTensorObjIso B S hS Y₀.1 Y₀.2
+    (modulesTensorObjIso B S hS Y₀.obj Y₀.property
       (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS Y₀)
         (structureRingSheaf B S hS Y₀).property L (-1)) L)
     (modulePullbackTensorIso B S hS (pointHom x)
       (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS Y₀)
         (structureRingSheaf B S hS Y₀).property L (-1)) L)
-    (modulesTensorObjIso B S hS Y₁.1 Y₁.2
+    (modulesTensorObjIso B S hS Y₁.obj Y₁.property
       (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS Y₁)
         (structureRingSheaf B S hS Y₁).property L' (-1)) L')
     (modulePullbackTensorIso B S hS (pointHom y)
@@ -522,7 +525,7 @@ end Evaluation
 variable (X : AlgebraicSpaces B S hS) (E : SheafOfModules.{u} (structureRingSheaf B S hS X))
   (hE : E.IsQuasicoherentOnSite)
   {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
-  {T T' : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.1) (v : yoneda.obj T' ⟶ X'.1) (h : T' ⟶ T)
+  {T T' : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.obj) (v : yoneda.obj T' ⟶ X'.obj) (h : T' ⟶ T)
   (hvh : v ≫ g.hom = yoneda.map h ≫ u)
 
 /-- **`v^*g^* ≅ (u ∘ h)^*` is compatible with the identifications of the structure sheaves**
@@ -553,7 +556,7 @@ theorem inverseQuotientBaseChange_sectionPointQuotient_hom_tensor
     (Q : InvertibleQuotient X E) {T₀ T₁ : BigFppfOver B S hS} (k : T₁ ⟶ T₀)
     {E₀ : ((BigFppfOver.toScheme B S hS).obj T₀).Modules}
     (Q₀ : Stacks.Divisors.InvertibleQuotient ((BigFppfOver.toScheme B S hS).obj T₀) E₀)
-    (x : yoneda.obj T₁ ⟶ X.1)
+    (x : yoneda.obj T₁ ⟶ X.obj)
     (hL : (sectionPointQuotient X E hE Q T₁ x).L ≅
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map k)).obj Q₀.L) :
     haveI : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property Q.L :=
@@ -565,21 +568,23 @@ theorem inverseQuotientBaseChange_sectionPointQuotient_hom_tensor
     letI := Q₀.invertible
     ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T₁).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2⟩).map
+          (forget₂ CommRingCat RingCat)
+              ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property⟩).map
         (Stacks.Divisors.inverseQuotientBaseChange ((BigFppfOver.toScheme B S hS).map k) E₀
           (pointZariskiModule X E T₁ x) Q₀ (sectionPointQuotient X E hE Q T₁ x) hL).hom).app
         (sectionPointQuotient X E hE Q T₁ x).L ≫
       (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property
         ((zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom x)).obj Q.L)) (-1)).hom =
     ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T₁).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2⟩).obj
+          (forget₂ CommRingCat RingCat)
+              ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property⟩).obj
         ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map k)).obj
           (Stacks.SheafOfModules.Invertible.tensorPower
             ((BigFppfOver.toScheme B S hS).obj T₀).presheaf
-            ((BigFppfOver.toScheme B S hS).obj T₀).ringCatSheaf.2 Q₀.L (-1)))).map hL.hom ≫
+            ((BigFppfOver.toScheme B S hS).obj T₀).ringCatSheaf.property Q₀.L (-1)))).map hL.hom ≫
       (Stacks.Divisors.inverseQuotientBaseChangePairing ((BigFppfOver.toScheme B S hS).map k)
         Q₀.L).hom :=
   (Stacks.Divisors.inverseQuotientBaseChange_hom_tensor ((BigFppfOver.toScheme B S hS).map k)
@@ -594,7 +599,7 @@ theorem inverseQuotientBaseChange_inv_comp_hom_evaluation
     (QY : InvertibleQuotient Y EY) {T₀ T₁ : BigFppfOver B S hS} (k : T₁ ⟶ T₀)
     {E₀ : ((BigFppfOver.toScheme B S hS).obj T₀).Modules}
     (Q₀ : Stacks.Divisors.InvertibleQuotient ((BigFppfOver.toScheme B S hS).obj T₀) E₀)
-    (x : yoneda.obj T₁ ⟶ X.1) (y : yoneda.obj T₁ ⟶ Y.1)
+    (x : yoneda.obj T₁ ⟶ X.obj) (y : yoneda.obj T₁ ⟶ Y.obj)
     (hL₀ : (sectionPointQuotient X E hE Q T₁ x).L ≅
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map k)).obj Q₀.L)
     (hL₁ : (sectionPointQuotient Y EY hEY QY T₁ y).L ≅
@@ -614,20 +619,21 @@ theorem inverseQuotientBaseChange_inv_comp_hom_evaluation
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T₁).Modules) (iℬ := Scheme.Modules.instCategory)
       (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T₁).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2⟩)
+          (forget₂ CommRingCat RingCat)
+              ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property⟩)
       (Λ₀ := Stacks.SheafOfModules.Invertible.tensorPower
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property
         ((zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom x)).obj Q.L)) (-1))
       (Λ₁ := Stacks.SheafOfModules.Invertible.tensorPower
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property
         ((zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom y)).obj QY.L)) (-1))
       (L₀ := (zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom x)).obj Q.L))
       (L₁ := (zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom y)).obj QY.L))
       (U := SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2))
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property))
       ((Stacks.Divisors.inverseQuotientBaseChange ((BigFppfOver.toScheme B S hS).map k) E₀
           (pointZariskiModule X E T₁ x) Q₀ (sectionPointQuotient X E hE Q T₁ x) hL₀).inv ≫
         (Stacks.Divisors.inverseQuotientBaseChange ((BigFppfOver.toScheme B S hS).map k) E₀
@@ -635,11 +641,11 @@ theorem inverseQuotientBaseChange_inv_comp_hom_evaluation
       φ
       (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property
         ((zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom x)).obj Q.L)) (-1)).hom
       (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
         ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property
         ((zariskiReadingFunctor T₁).obj ((modulePullback B S hS (pointHom y)).obj QY.L))
         (-1)).hom := by
   let := Q₀.invertible
@@ -647,7 +653,7 @@ theorem inverseQuotientBaseChange_inv_comp_hom_evaluation
     (ℬ := ((BigFppfOver.toScheme B S hS).obj T₁).Modules) (iℬ := Scheme.Modules.instCategory)
     (U := SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
       ((BigFppfOver.toScheme B S hS).obj T₁).presheaf
-      ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.2))
+      ((BigFppfOver.toScheme B S hS).obj T₁).ringCatSheaf.property))
     _ _ _ hL₀ hL₁
     (Stacks.Divisors.inverseQuotientBaseChangePairing ((BigFppfOver.toScheme B S hS).map k)
       Q₀.L).hom _ _
@@ -659,10 +665,10 @@ theorem inverseQuotientBaseChange_inv_comp_hom_evaluation
 after `1 ⊗ η` and `(η⁻¹ ≫ y^*(g^*(ℒ^{⊗ -1}) ≅ (g^*ℒ)^{⊗ -1})) ⊗ 1`. -/
 theorem inversePointEvaluation_twoSpace_space {X X' : AlgebraicSpaces B S hS}
     {E : SheafOfModules.{u} (structureRingSheaf B S hS X)} (Q : InvertibleQuotient X E)
-    (g : X' ⟶ X) {T₁ : BigFppfOver B S hS} (x : yoneda.obj T₁ ⟶ X.1) (y : yoneda.obj T₁ ⟶ X'.1)
+    (g : X' ⟶ X) {T₁ : BigFppfOver B S hS} (x : yoneda.obj T₁ ⟶ X.obj) (y : yoneda.obj T₁ ⟶ X'.obj)
     (η : modulePullback B S hS g ⋙ modulePullback B S hS (pointHom y) ≅
       modulePullback B S hS (pointHom x))
-    (hmono : ∀ K₁ K₂ : Modules.{u, u} B S hS X.1 X.2,
+    (hmono : ∀ K₁ K₂ : Modules.{u, u} B S hS X.obj X.property,
       η.hom.app (K₁ ⊗ K₂) ≫ (modulePullbackTensorIso B S hS (pointHom x) K₁ K₂).hom =
         (modulePullback B S hS (pointHom y)).map (modulePullbackTensorIso B S hS g K₁ K₂).hom ≫
           (modulePullbackTensorIso B S hS (pointHom y) _ _).hom ≫
@@ -681,7 +687,7 @@ theorem inversePointEvaluation_twoSpace_space {X X' : AlgebraicSpaces B S hS}
           (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
             (structureRingSheaf B S hS X).property Q.L (-1)))) (η.hom.app Q.L) ≫
         ((modulePullback B S hS (pointHom x)).mapIso
-          (modulesTensorObjIso B S hS X.1 X.2
+          (modulesTensorObjIso B S hS X.obj X.property
             (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
               (structureRingSheaf B S hS X).property Q.L (-1)) Q.L).symm ≪≫
           modulePullbackTensorIso B S hS (pointHom x)
@@ -697,7 +703,7 @@ theorem inversePointEvaluation_twoSpace_space {X X' : AlgebraicSpaces B S hS}
           (modulePullback B S hS (pointHom y)).map (modulePullbackTensorPowerIso g Q.L (-1)).hom)
         (𝟙 ((modulePullback B S hS (pointHom y)).obj (Q.baseChange g (Iso.refl _)).L)) ≫
         ((modulePullback B S hS (pointHom y)).mapIso
-          (modulesTensorObjIso B S hS X'.1 X'.2
+          (modulesTensorObjIso B S hS X'.obj X'.property
             (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X')
               (structureRingSheaf B S hS X').property (Q.baseChange g (Iso.refl _)).L (-1))
             (Q.baseChange g (Iso.refl _)).L).symm ≪≫
@@ -713,9 +719,10 @@ theorem inversePointEvaluation_twoSpace_space {X X' : AlgebraicSpaces B S hS}
     Q.invertible.toAlgebraicGeometry
   exact CategoryTheory.Functor.inverseEvaluation_twoSpace _ _ _ η
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X'.1 X'.2))
-    (modulesTensorObjIso B S hS X.1 X.2 _ _) _ (modulesTensorObjIso B S hS X'.1 X'.2 _ _) _
-    (modulesTensorObjIso B S hS X'.1 X'.2 _ _)
+      (structureSheaf B S hS X'.obj X'.property))
+    (modulesTensorObjIso B S hS X.obj X.property _ _) _ (modulesTensorObjIso B S hS X'.obj
+        X'.property _ _) _
+    (modulesTensorObjIso B S hS X'.obj X'.property _ _)
     (modulePullbackTensorComparison g Q.L _) _
     (modulePullbackTensorIso B S hS g _ _) (modulePullbackTensorIso B S hS (pointHom y) _ _)
     (modulePullbackTensorIso B S hS (pointHom y) _ _) _
@@ -753,58 +760,60 @@ theorem inversePointReadingHom_twoSpace :
           (structureRingSheaf B S hS X).property Q.L (-1)) ≫
         (modulePullback B S hS (pointHom v)).map (modulePullbackTensorPowerIso g Q.L (-1)).hom) ≫
       (inversePointReadingIso X' T' v (Q.baseChange g (Iso.refl _)).L).hom := by
-  haveI hQ : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
-      Q.L :=
-    Q.invertible.toAlgebraicGeometry
   have hQ' : IsInvertible (structureCommRings B S hS X') (structureRingSheaf B S hS X').property
       (Q.baseChange g (Iso.refl _)).L :=
       (Q.baseChange g (Iso.refl _)).invertible.toAlgebraicGeometry
-  haveI := isInvertible_zariskiReading T'
-    ((modulePullback B S hS (pointHom (yoneda.map h ≫ u))).obj Q.L)
-    ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
-      (isInvertible_modulePullback_obj B S hS (pointHom (yoneda.map h ≫ u)) Q.L hQ))
   have := isInvertible_zariskiReading T' ((modulePullback B S hS (pointHom v)).obj
       (Q.baseChange g (Iso.refl _)).L)
     ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
       (isInvertible_modulePullback_obj B S hS (pointHom v) _ hQ'))
-  refine CategoryTheory.Functor.comp_eq_comp_of_evaluation
-    (ℬ := ((BigFppfOver.toScheme B S hS).obj T').Modules) (iℬ := Scheme.Modules.instCategory)
-    (U := SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      ((BigFppfOver.toScheme B S hS).obj T').presheaf
-      ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2))
-    (Λ₀ := Stacks.SheafOfModules.Invertible.tensorPower
+  -- The instance on `X` is inlined (term-mode `haveI`): bound as a local hypothesis
+  -- it makes the kernel check of this proof time out.
+  refine
+    haveI := isInvertible_zariskiReading T'
+        ((modulePullback B S hS (pointHom (yoneda.map h ≫ u))).obj Q.L)
+        ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
+          (isInvertible_modulePullback_obj B S hS (pointHom (yoneda.map h ≫ u)) Q.L
+            Q.invertible.toAlgebraicGeometry))
+    CategoryTheory.Functor.comp_eq_comp_of_evaluation
+      (ℬ := ((BigFppfOver.toScheme B S hS).obj T').Modules) (iℬ := Scheme.Modules.instCategory)
+      (U := SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
         ((BigFppfOver.toScheme B S hS).obj T').presheaf
-        ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property))
+      (Λ₀ := Stacks.SheafOfModules.Invertible.tensorPower
+          ((BigFppfOver.toScheme B S hS).obj T').presheaf
+          ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property
+          ((zariskiReadingFunctor T').obj
+            ((modulePullback B S hS (pointHom (yoneda.map h ≫ u))).obj Q.L)) (-1))
+      (Λ₁ := Stacks.SheafOfModules.Invertible.tensorPower
+          ((BigFppfOver.toScheme B S hS).obj T').presheaf
+          ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property
+          ((zariskiReadingFunctor T').obj ((modulePullback B S hS (pointHom v)).obj
+            (Q.baseChange g (Iso.refl _)).L)) (-1))
+      (L₀ := (zariskiReadingFunctor T').obj
+        ((modulePullback B S hS (pointHom (yoneda.map h ≫ u))).obj Q.L))
+      (L₁ := (zariskiReadingFunctor T').obj ((modulePullback B S hS (pointHom v)).obj
+            (Q.baseChange g (Iso.refl _)).L))
+      (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T').presheaf,
+        Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T').presheaf
+          (forget₂ CommRingCat RingCat)
+              ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property⟩)
+      _ _ _ _
+      ((zariskiReadingFunctor T').map ((pointPullbackCompIso X g u v h hvh).hom.app Q.L))
+      (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
+        ((BigFppfOver.toScheme B S hS).obj T').presheaf
+        ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property
         ((zariskiReadingFunctor T').obj
-          ((modulePullback B S hS (pointHom (yoneda.map h ≫ u))).obj Q.L)) (-1))
-    (Λ₁ := Stacks.SheafOfModules.Invertible.tensorPower
+          ((modulePullback B S hS (pointHom (yoneda.map h ≫ u))).obj Q.L)) (-1)).hom
+      (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
         ((BigFppfOver.toScheme B S hS).obj T').presheaf
-        ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property
         ((zariskiReadingFunctor T').obj ((modulePullback B S hS (pointHom v)).obj
-          (Q.baseChange g (Iso.refl _)).L)) (-1))
-    (L₀ := (zariskiReadingFunctor T').obj
-      ((modulePullback B S hS (pointHom (yoneda.map h ≫ u))).obj Q.L))
-    (L₁ := (zariskiReadingFunctor T').obj ((modulePullback B S hS (pointHom v)).obj
-          (Q.baseChange g (Iso.refl _)).L))
-    (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T').presheaf,
-      Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T').presheaf
-        (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2⟩)
-    _ _ _ _
-    ((zariskiReadingFunctor T').map ((pointPullbackCompIso X g u v h hvh).hom.app Q.L))
-    (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
-      ((BigFppfOver.toScheme B S hS).obj T').presheaf
-      ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2
-      ((zariskiReadingFunctor T').obj
-        ((modulePullback B S hS (pointHom (yoneda.map h ≫ u))).obj Q.L)) (-1)).hom
-    (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso
-      ((BigFppfOver.toScheme B S hS).obj T').presheaf
-      ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2
-      ((zariskiReadingFunctor T').obj ((modulePullback B S hS (pointHom v)).obj
-        (Q.baseChange g (Iso.refl _)).L)) (-1)).hom
-    (inversePointEvaluation X T' (yoneda.map h ≫ u) Q.L (hL := Q.invertible.toAlgebraicGeometry))
-    (inversePointEvaluation X' T' v (Q.baseChange g (Iso.refl _)).L
-      (hL := (Q.baseChange g (Iso.refl _)).invertible.toAlgebraicGeometry)) ?hδ
-    ?hi ?hi' ?hm ?huniq
+          (Q.baseChange g (Iso.refl _)).L)) (-1)).hom
+      (inversePointEvaluation X T' (yoneda.map h ≫ u) Q.L (hL := Q.invertible.toAlgebraicGeometry))
+      (inversePointEvaluation X' T' v (Q.baseChange g (Iso.refl _)).L
+        (hL := (Q.baseChange g (Iso.refl _)).invertible.toAlgebraicGeometry)) ?hδ
+      ?hi ?hi' ?hm ?huniq
   case hi =>
     exact inversePointReadingIso_evaluationEq X T' (yoneda.map h ≫ u) Q.L
       (hL := Q.invertible.toAlgebraicGeometry)

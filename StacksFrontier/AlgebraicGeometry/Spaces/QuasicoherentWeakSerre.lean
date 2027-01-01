@@ -25,10 +25,7 @@ a triangulated subcategory of `D(𝒪_F)`.
 ## Implementation notes
 
 The module universe is `u`, the universe of the structure rings, where the two sheafification
-binders of `AlgebraicGeometry.Space.QuasicoherentDerivedCategory` are instances. The local
-instance `SheafOfModules.instAbelian` at priority 5000 makes instance search find the abelian
-structure directly: through `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` it stalls on a
-universe constraint.
+binders of `AlgebraicGeometry.Space.QuasicoherentDerivedCategory` are instances.
 
 ## References
 
@@ -36,6 +33,9 @@ universe constraint.
 * [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 * [Stacks Project, Tag 06UQ](https://stacks.math.columbia.edu/tag/06UQ)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public section
 
@@ -46,37 +46,44 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
 /-- The quasi-coherent modules on the small étale site of `F`, with sections in the universe of
 the schemes, are closed under extensions (Stacks 03M1). -/
-instance instIsClosedUnderExtensionsQuasicoherentSheavesSchemeUniverse :
+theorem instIsClosedUnderExtensionsQuasicoherentSheavesSchemeUniverse :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B S hS F hF).O))).IsClosedUnderExtensions :=
   isClosedUnderExtensions_quasicoherentSheaves B S hS ⟨F, hF⟩
 
+attribute [local instance]
+  AlgebraicGeometry.Space.instIsClosedUnderExtensionsQuasicoherentSheavesSchemeUniverse
+
 /-- The quasi-coherent modules on the small étale site of `F`, with sections in the universe of
 the schemes, are closed under kernels (Stacks 03M1). -/
-instance isClosedUnderKernels_quasicoherentSheaves_schemeUniverse' :
+theorem isClosedUnderKernels_quasicoherentSheaves_schemeUniverse' :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B S hS F hF).O))).IsClosedUnderKernels :=
   isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS F hF
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_schemeUniverse'
+
 /-- The quasi-coherent modules on the small étale site of `F`, with sections in the universe of
 the schemes, are closed under cokernels (Stacks 03M1). -/
-instance isClosedUnderCokernels_quasicoherentSheaves' :
+theorem isClosedUnderCokernels_quasicoherentSheaves' :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B S hS F hF).O))).IsClosedUnderCokernels :=
   isClosedUnderCokernels_quasicoherentSheaves B S hS F hF
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
+
 /-- `D_QCoh(𝒪_F)` is a triangulated subcategory of `D(𝒪_F)` (Stacks 06UQ). -/
-instance isTriangulated_quasicoherentDerivedCategory :
+theorem isTriangulated_quasicoherentDerivedCategory :
     (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf

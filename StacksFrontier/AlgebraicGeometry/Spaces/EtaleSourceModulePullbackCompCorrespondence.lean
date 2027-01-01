@@ -148,8 +148,10 @@ section Source
 
 /-- The chartwise transpose of `u` at a chart diagram, read through the chart section. -/
 private theorem modulePullbackHomFMap_app_chartSection {A A' : AlgebraicSpaces B S hS}
-    (g : A ⟶ A') (M : Modules.{u, u} B S hS A'.1 A'.2) (N : Modules.{u, u} B S hS A.1 A.2)
-    (u : (modulePullback B S hS g).obj M ⟶ N) (d : ChartDiagram B S hS A.1 A'.1 g.hom)
+    (g : A ⟶
+        A') (M : Modules.{u, u} B S hS A'.obj A'.property) (N : Modules.{u, u} B S hS A.obj
+        A.property)
+    (u : (modulePullback B S hS g).obj M ⟶ N) (d : ChartDiagram B S hS A.obj A'.obj g.hom)
     (s : M.val.obj (op d.V)) :
     (modulePullbackHomFMap B S hS g M N u).app d s =
       u.val.app (op d.U) (modulePullbackChartSection B S hS g M d s) :=
@@ -174,19 +176,19 @@ because the composite of the three bijections cannot at present be identified wi
 the implementation notes of this file. -/
 structure ModuleFMapEtaleSourceCompCorrespondence : Prop where
   /-- Composition with the counit is a bijection with the stated values on chart diagrams. -/
-  exists_bijective : ∀ (N : Modules.{u, u} B S hS X'.1 X'.2)
-      (M : Modules.{u, u} B S hS Y.1 Y.2),
+  exists_bijective : ∀ (N : Modules.{u, u} B S hS X'.obj X'.property)
+      (M : Modules.{u, u} B S hS Y.obj Y.property),
     ∃ Ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M →
         ModuleFMap B S hS (pU ≫ f) N M,
       Function.Bijective Ξ ∧
         ∀ (ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M)
-          (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)),
+          (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)),
           (Ξ ξ).app e s =
             (modulePushforwardCounit B S hS pU N).app
               (ChartDiagram.etaleUnit B S hS pU hU e.U)
               (ξ.app (ChartDiagram.postcompSource B S hS pU f hU (pU ≫ f) rfl e) s)
 
-variable (M : Modules.{u, u} B S hS Y.1 Y.2) (N : Modules.{u, u} B S hS X'.1 X'.2)
+variable (M : Modules.{u, u} B S hS Y.obj Y.property) (N : Modules.{u, u} B S hS X'.obj X'.property)
 
 /-- The linear map of sections along `f` attached to a morphism out of the étale restriction of
 `f^*M`: read the morphism as a linear map of sections along `p_U`, transpose it to a morphism of
@@ -213,7 +215,7 @@ the counit of the direct image along `p_U`: the counit at the identity-vertical 
 the two transposes and leaves the morphism itself. -/
 theorem modulePushforwardCounit_app_moduleFMapOfEtaleSourceHom
     (u : (etaleModulePullback B S hS pU hU).obj ((modulePullback B S hS f).obj M) ⟶ N)
-    (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
+    (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
     (modulePushforwardCounit B S hS pU N).app (ChartDiagram.etaleUnit B S hS pU hU e.U)
         ((moduleFMapOfEtaleSourceHom B S hS pU f hU M N u).app
           (ChartDiagram.postcompSource B S hS pU f hU (pU ≫ f) rfl e) s) =
@@ -250,7 +252,7 @@ theorem modulePullbackFMapEquiv_comp_modulePullbackEtaleSourceComparison
     (Ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M →
       ModuleFMap B S hS (pU ≫ f) N M)
     (happ : ∀ (ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M)
-        (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)),
+        (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)),
       (Ξ ξ).app e s =
         (modulePushforwardCounit B S hS pU N).app
           (ChartDiagram.etaleUnit B S hS pU hU e.U)
@@ -295,7 +297,7 @@ end Source
 section Iso
 
 variable {X' : AlgebraicSpaces B S hS} (pU : X' ⟶ X) (f : X ⟶ Y)
-    (hU : IsEtale B S hS pU.hom) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (hU : IsEtale B S hS pU.hom) (M : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- **Granted the chart formula, the mixed comparison is an isomorphism.**  Composition with it
 is bijective on morphisms out of it, so it has a right inverse, and that right inverse is a left
@@ -311,7 +313,7 @@ theorem isIso_modulePullbackEtaleSourceComparison
   refine ⟨v, hv', ?_⟩
   refine (bijective_comp_modulePullbackEtaleSourceComparison B S hS pU f hU M
     ((etaleModulePullback B S hS pU hU).obj ((modulePullback B S hS f).obj M)) hco).1 ?_
-  show modulePullbackEtaleSourceComparison B S hS pU f hU (pU ≫ f) rfl M ≫ v ≫
+  change modulePullbackEtaleSourceComparison B S hS pU f hU (pU ≫ f) rfl M ≫ v ≫
       modulePullbackEtaleSourceComparison B S hS pU f hU (pU ≫ f) rfl M =
     modulePullbackEtaleSourceComparison B S hS pU f hU (pU ≫ f) rfl M ≫ 𝟙 _
   rw [← Category.assoc, hv', Category.id_comp, Category.comp_id]
@@ -320,7 +322,7 @@ theorem isIso_modulePullbackEtaleSourceComparison
 chart.** -/
 theorem bijective_modulePullbackEtaleSourceComparison_val_app
     (hco : ModuleFMapEtaleSourceCompCorrespondence B S hS pU f hU) (k : X' ⟶ Y)
-    (hk : pU ≫ f = k) (W : SmallEtale B S hS X'.1) :
+    (hk : pU ≫ f = k) (W : SmallEtale B S hS X'.obj) :
     Function.Bijective
       ((modulePullbackEtaleSourceComparison B S hS pU f hU k hk M).val.app (op W)) :=
   have := isIso_modulePullbackEtaleSourceComparison B S hS pU f hU M hco k hk
@@ -338,10 +340,10 @@ assumed, no square appears, and the identification of Stacks 03LW has left the c
 what remains is one statement about the direct image along `p_U` and the direct image along
 `f`. -/
 theorem bijective_modulePullbackChartBaseChange_of_compCorrespondence (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (hco : ModuleFMapEtaleSourceCompCorrespondence B S hS (chartToSpace B S hS X d.U) f
       (isEtale_chartToSpace B S hS X d.U)) :
     letI := chartDiagramAlgebra B S hS f d

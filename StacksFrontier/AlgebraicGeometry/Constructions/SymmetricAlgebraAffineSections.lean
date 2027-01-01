@@ -338,7 +338,7 @@ private theorem decompose_algebraMap (r : Γ(X, V)) :
       DirectSum.of (fun m : ℕ => (SymPow.symmetricPower m Γ(X, V) Γ(E, V) : Type u)) 0
         (symOne E r) :=
   DirectSum.decompose_of_mem (fun n : ℕ => SymPow.symmetricPower n Γ(X, V) Γ(E, V))
-    (symOne E r).2
+    (symOne E r).property
 
 /-- The structure map of the ungraded realization is the degree-zero part of the structure map of
 the symmetric algebra of the sections. -/

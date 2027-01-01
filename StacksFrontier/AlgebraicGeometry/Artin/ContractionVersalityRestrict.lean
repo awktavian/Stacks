@@ -42,44 +42,45 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The restriction `ξ|_O ∈ F(O)` of an element `ξ ∈ F(V)` to an open `O ⊆ V`. -/
 def restrictElement (x : (contractionFunctor c).Elementsᵒᵖ)
-    (O : x.unop.1.unop.obj.left.obj.Opens) : (contractionFunctor c).Elementsᵒᵖ :=
-  haveI : IsLocallyNoetherian x.unop.1.unop.obj.left.obj := x.unop.1.unop.property
-  op ⟨op ⟨BigFppfOver.openSubObj B S hS x.unop.1.unop.obj O,
-      inferInstanceAs (IsLocallyNoetherian (O : Scheme.{u}))⟩,
-    mapTriple c (BigFppfOver.openSubHom B S hS x.unop.1.unop.obj O) x.unop.2⟩
+    (O : x.unop.obj.unop.obj.left.obj.Opens) : (contractionFunctor c).Elementsᵒᵖ :=
+  haveI : IsLocallyNoetherian x.unop.obj.unop.obj.left.obj := x.unop.obj.unop.property
+  op ((contractionFunctor c).elementsMk (op ⟨BigFppfOver.openSubObj B S hS x.unop.obj.unop.obj O,
+      inferInstanceAs (IsLocallyNoetherian (O : Scheme.{u}))⟩)
+    (mapTriple c (BigFppfOver.openSubHom B S hS x.unop.obj.unop.obj O) x.unop.val))
 
 /-- The arrow `ξ|_O ⟶ ξ` of the category over schemes attached to `F`. -/
 def restrictElementHom (x : (contractionFunctor c).Elementsᵒᵖ)
-    (O : x.unop.1.unop.obj.left.obj.Opens) : restrictElement c x O ⟶ x :=
-  Quiver.Hom.op ⟨(ObjectProperty.homMk (BigFppfOver.openSubHom B S hS x.unop.1.unop.obj O) :
-    (restrictElement c x O).unop.1.unop ⟶ x.unop.1.unop).op, rfl⟩
+    (O : x.unop.obj.unop.obj.left.obj.Opens) : restrictElement c x O ⟶ x :=
+  Quiver.Hom.op ⟨(ObjectProperty.homMk (BigFppfOver.openSubHom B S hS x.unop.obj.unop.obj O) :
+    (restrictElement c x O).unop.obj.unop ⟶ x.unop.obj.unop).op, rfl⟩
 
 /-- Arrows into `ξ|_O` are determined by their composites with `ξ|_O ⟶ ξ`. -/
 private theorem eq_of_comp_restrictElementHom_eq (x : (contractionFunctor c).Elementsᵒᵖ)
-    (O : x.unop.1.unop.obj.left.obj.Opens) {y : (contractionFunctor c).Elementsᵒᵖ}
+    (O : x.unop.obj.unop.obj.left.obj.Opens) {y : (contractionFunctor c).Elementsᵒᵖ}
     {f g : y ⟶ restrictElement c x O}
     (h : f ≫ restrictElementHom c x O = g ≫ restrictElementHom c x O) : f = g := by
   apply Quiver.Hom.unop_inj
-  apply CategoryOfElements.ext
+  apply Functor.Elements.hom_ext
   apply Quiver.Hom.unop_inj
   apply ObjectProperty.hom_ext
   apply BigFppfOver.eq_of_comp_openSubHom_eq O
-  exact congrArg (fun m : y ⟶ x => m.unop.1.unop.hom) h
+  exact congrArg (fun m : y ⟶ x => m.unop.hom.unop.hom) h
 
 /-- An arrow `y ⟶ ξ` whose image lies in `O` factors through `ξ|_O ⟶ ξ`. -/
 private theorem exists_comp_restrictElementHom_eq (x : (contractionFunctor c).Elementsᵒᵖ)
-    (O : x.unop.1.unop.obj.left.obj.Opens) {y : (contractionFunctor c).Elementsᵒᵖ} (a : y ⟶ x)
-    (h : Set.range ((BigFppfOver.toScheme B S hS).map a.unop.1.unop.hom) ⊆
-      (O : Set x.unop.1.unop.obj.left.obj)) :
+    (O : x.unop.obj.unop.obj.left.obj.Opens) {y : (contractionFunctor c).Elementsᵒᵖ} (a : y ⟶ x)
+    (h : Set.range ((BigFppfOver.toScheme B S hS).map a.unop.hom.unop.hom) ⊆
+      (O : Set x.unop.obj.unop.obj.left.obj)) :
     ∃ a₁ : y ⟶ restrictElement c x O, a₁ ≫ restrictElementHom c x O = a := by
-  obtain ⟨φ₁, hφ₁⟩ := BigFppfOver.exists_comp_openSubHom_eq O a.unop.1.unop.hom h
-  have hy₁ : mapTriple c φ₁ (restrictElement c x O).unop.2 = y.unop.2 :=
-    (mapTriple_comp c φ₁ _ x.unop.2).symm.trans
-      ((congrArg (fun m => mapTriple c m x.unop.2) hφ₁).trans a.unop.2)
+  obtain ⟨φ₁, hφ₁⟩ := BigFppfOver.exists_comp_openSubHom_eq O a.unop.hom.unop.hom h
+  have hy₁ : mapTriple c φ₁ (restrictElement c x O).unop.val = y.unop.val :=
+    (mapTriple_comp c φ₁ _ x.unop.val).symm.trans
+      ((congrArg (fun m => mapTriple c m x.unop.val) hφ₁).trans a.unop.map_val)
   refine ⟨Quiver.Hom.op
-    ⟨(ObjectProperty.homMk φ₁ : y.unop.1.unop ⟶ (restrictElement c x O).unop.1.unop).op, hy₁⟩, ?_⟩
+    ⟨(ObjectProperty.homMk φ₁ : y.unop.obj.unop ⟶ (restrictElement c x O).unop.obj.unop).op,
+        hy₁⟩, ?_⟩
   apply Quiver.Hom.unop_inj
-  apply CategoryOfElements.ext
+  apply Functor.Elements.hom_ext
   apply Quiver.Hom.unop_inj
   apply ObjectProperty.hom_ext
   exact hφ₁
@@ -89,7 +90,7 @@ private theorem exists_comp_restrictElementHom_eq (x : (contractionFunctor c).El
 followed by the inclusion `O ⟶ V`. -/
 theorem liftsAtResiduePoint_restrictElement_iff {Λ k : Type u} [CommRing Λ] [Field k]
     [Algebra Λ k] (iΛ : Spec (.of Λ) ⟶ S) (x : (contractionFunctor c).Elementsᵒᵖ)
-    (O : x.unop.1.unop.obj.left.obj.Opens)
+    (O : x.unop.obj.unop.obj.left.obj.Opens)
     (κ : Spec (.of k) ⟶
       ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj
         (restrictElement c x O)).left) :
@@ -101,33 +102,33 @@ theorem liftsAtResiduePoint_restrictElement_iff {Λ k : Type u} [CommRing Λ] [F
         (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c))
         ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x) x rfl
         (κ ≫ ((Over.post B.inclusion).map
-          (BigFppfOver.openSubHom B S hS x.unop.1.unop.obj O)).left) := by
-  let ξ : Triple c x.unop.1.unop.obj := x.unop.2
-  let ι₁ := BigFppfOver.openSubHom B S hS x.unop.1.unop.obj O
+          (BigFppfOver.openSubHom B S hS x.unop.obj.unop.obj O)).left) := by
+  let ξ : Triple c x.unop.obj.unop.obj := x.unop.val
+  let ι₁ := BigFppfOver.openSubHom B S hS x.unop.obj.unop.obj O
   let j := ((Over.post B.inclusion).map ι₁).left
   have : Mono j := inferInstanceAs (Mono O.ι)
-  have hjrange : ∀ w, j w ∈ (O : Set x.unop.1.unop.obj.left.obj) := fun w => by
+  have hjrange : ∀ w, j w ∈ (O : Set x.unop.obj.unop.obj.left.obj) := fun w => by
     rw [← Scheme.Opens.range_ι O]
     exact ⟨w, rfl⟩
   constructor
   · intro hU A A' f hf y z hy hz i hi a ha
-    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj y.unop.1.unop.obj) :=
+    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj y.unop.obj.unop.obj) :=
       subsingleton_of_over_spec hy
-    let φ := a.unop.1.unop.hom
+    let φ := a.unop.hom.unop.hom
     have ha' := ha
     simp only [Deformation.Artin.schemeMap, eqToHom_refl, Category.comp_id] at ha'
-    obtain ⟨t₀, ht₀⟩ := exists_map_eq_of_comp_eq (T := y.unop.1.unop.obj)
-      (V := x.unop.1.unop.obj) (congrArg Over.left hy).symm _ φ _ ha'
+    obtain ⟨t₀, ht₀⟩ := exists_map_eq_of_comp_eq (T := y.unop.obj.unop.obj)
+      (V := x.unop.obj.unop.obj) (congrArg Over.left hy).symm _ φ _ ha'
       (IsLocalRing.closedPoint k)
     have hrange : Set.range ((BigFppfOver.toScheme B S hS).map φ) ⊆
-        (O : Set x.unop.1.unop.obj.left.obj) := by
+        (O : Set x.unop.obj.unop.obj.left.obj) := by
       rintro _ ⟨t₁, rfl⟩
       rw [Subsingleton.elim t₁ t₀, ht₀]
       exact hjrange _
     obtain ⟨a₁, ha₁x⟩ := exists_comp_restrictElementHom_eq c x O a hrange
-    let φ₁ : y.unop.1.unop.obj ⟶ BigFppfOver.openSubObj B S hS x.unop.1.unop.obj O :=
-      a₁.unop.1.unop.hom
-    have hφ₁ : φ₁ ≫ ι₁ = φ := congrArg (fun m : y ⟶ x => m.unop.1.unop.hom) ha₁x
+    let φ₁ : y.unop.obj.unop.obj ⟶ BigFppfOver.openSubObj B S hS x.unop.obj.unop.obj O :=
+      a₁.unop.hom.unop.hom
+    have hφ₁ : φ₁ ≫ ι₁ = φ := congrArg (fun m : y ⟶ x => m.unop.hom.unop.hom) ha₁x
     have ha₁ : Spec.map (CommRingCat.ofHom (Deformation.Artin.residueMap A)) ≫
         Deformation.Artin.schemeMap
           (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)) hy rfl a₁ = κ := by
@@ -135,28 +136,28 @@ theorem liftsAtResiduePoint_restrictElement_iff {Λ k : Type u} [CommRing Λ] [F
           Deformation.Artin.schemeMap
             (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)) hy rfl a₁ :
             Spec (.of k) ⟶ ((Over.post B.inclusion).obj
-              (BigFppfOver.openSubObj B S hS x.unop.1.unop.obj O)).left) ≫ j =
+              (BigFppfOver.openSubObj B S hS x.unop.obj.unop.obj O)).left) ≫ j =
             κ ≫ ((Over.post B.inclusion).map
-              (BigFppfOver.openSubHom B S hS x.unop.1.unop.obj O)).left := by
-        rw [← ha']
+              (BigFppfOver.openSubHom B S hS x.unop.obj.unop.obj O)).left := by
+        refine Eq.trans ?_ ha'
         simp only [Deformation.Artin.schemeMap, Category.assoc]
         congr 2
-        show ((Over.post B.inclusion).map φ₁ ≫ (Over.post B.inclusion).map ι₁).left =
+        change ((Over.post B.inclusion).map φ₁ ≫ (Over.post B.inclusion).map ι₁).left =
           ((Over.post B.inclusion).map φ).left
         rw [← Functor.map_comp, hφ₁]
       exact (cancel_mono j).1 key
     obtain ⟨b₁, hb₁⟩ := hU A A' f hf y z hy hz i hi a₁ ha₁
     exact ⟨b₁ ≫ restrictElementHom c x O, by rw [← Category.assoc, hb₁, ha₁x]⟩
   · intro hU A A' f hf y z hy hz i hi a₁ ha₁
-    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj y.unop.1.unop.obj) :=
+    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj y.unop.obj.unop.obj) :=
       subsingleton_of_over_spec hy
-    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj z.unop.1.unop.obj) :=
+    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj z.unop.obj.unop.obj) :=
       subsingleton_of_over_spec hz
-    let φ₁ := a₁.unop.1.unop.hom
-    have hy₁ : mapTriple c φ₁ (mapTriple c ι₁ ξ) = y.unop.2 := a₁.unop.2
-    have hya : mapTriple c (φ₁ ≫ ι₁) ξ = y.unop.2 := (mapTriple_comp c φ₁ ι₁ ξ).trans hy₁
+    let φ₁ := a₁.unop.hom.unop.hom
+    have hy₁ : mapTriple c φ₁ (mapTriple c ι₁ ξ) = y.unop.val := a₁.unop.map_val
+    have hya : mapTriple c (φ₁ ≫ ι₁) ξ = y.unop.val := (mapTriple_comp c φ₁ ι₁ ξ).trans hy₁
     let a : y ⟶ x := Quiver.Hom.op
-      ⟨(ObjectProperty.homMk (φ₁ ≫ ι₁) : y.unop.1.unop ⟶ x.unop.1.unop).op, hya⟩
+      ⟨(ObjectProperty.homMk (φ₁ ≫ ι₁) : y.unop.obj.unop ⟶ x.unop.obj.unop).op, hya⟩
     have ha : Spec.map (CommRingCat.ofHom (Deformation.Artin.residueMap A)) ≫
         Deformation.Artin.schemeMap
           (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)) hy rfl a =
@@ -165,18 +166,18 @@ theorem liftsAtResiduePoint_restrictElement_iff {Λ k : Type u} [CommRing Λ] [F
       simp only [Deformation.Artin.schemeMap, eqToHom_refl, Category.comp_id]
       rfl
     obtain ⟨b, hb⟩ := hU A A' f hf y z hy hz i hi a ha
-    let φ' := b.unop.1.unop.hom
-    have hcomp : i.unop.1.unop.hom ≫ φ' = φ₁ ≫ ι₁ :=
-      congrArg (fun m : y ⟶ x => m.unop.1.unop.hom) hb
+    let φ' := b.unop.hom.unop.hom
+    have hcomp : i.unop.hom.unop.hom ≫ φ' = φ₁ ≫ ι₁ :=
+      congrArg (fun m : y ⟶ x => m.unop.hom.unop.hom) hb
     have ha₁' := ha₁
     simp only [Deformation.Artin.schemeMap, eqToHom_refl, Category.comp_id] at ha₁'
-    obtain ⟨t₀, -⟩ := exists_map_eq_of_comp_eq (T := y.unop.1.unop.obj)
-      (V := (restrictElement c x O).unop.1.unop.obj) (congrArg Over.left hy).symm _ φ₁ _ ha₁'
+    obtain ⟨t₀, -⟩ := exists_map_eq_of_comp_eq (T := y.unop.obj.unop.obj)
+      (V := (restrictElement c x O).unop.obj.unop.obj) (congrArg Over.left hy).symm _ φ₁ _ ha₁'
       (IsLocalRing.closedPoint k)
     have hrange : Set.range ((BigFppfOver.toScheme B S hS).map φ') ⊆
-        (O : Set x.unop.1.unop.obj.left.obj) := by
+        (O : Set x.unop.obj.unop.obj.left.obj) := by
       rintro _ ⟨t₁, rfl⟩
-      have ht : t₁ = (BigFppfOver.toScheme B S hS).map i.unop.1.unop.hom t₀ :=
+      have ht : t₁ = (BigFppfOver.toScheme B S hS).map i.unop.hom.unop.hom t₀ :=
         Subsingleton.elim _ _
       rw [ht]
       have h3 := congrArg (fun m => (BigFppfOver.toScheme B S hS).map m) hcomp
@@ -194,7 +195,7 @@ at the image of `u` in `V`. Both sides are read as the lifting property over an 
 residue fields are identified by the open immersion, as in
 `Deformation.Artin.isVersalAt_iff_restrict`. -/
 theorem isVersalAt_restrictElement_iff (x : (contractionFunctor c).Elementsᵒᵖ)
-    (O : x.unop.1.unop.obj.left.obj.Opens)
+    (O : x.unop.obj.unop.obj.left.obj.Opens)
     (u : ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj
       (restrictElement c x O)).left) :
     Deformation.Artin.IsVersalAt
@@ -206,17 +207,17 @@ theorem isVersalAt_restrictElement_iff (x : (contractionFunctor c).Elementsᵒ�
         ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x)
         (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c))
         (((Over.post B.inclusion).map
-          (BigFppfOver.openSubHom B S hS x.unop.1.unop.obj O)).left u) x rfl := by
+          (BigFppfOver.openSubHom B S hS x.unop.obj.unop.obj O)).left u) x rfl := by
   let qF := LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)
   let U : Over S := qF.obj x
   let U' : Over S := qF.obj (restrictElement c x O)
   let j : U'.left ⟶ U.left :=
-    ((Over.post B.inclusion).map (BigFppfOver.openSubHom B S hS x.unop.1.unop.obj O)).left
+    ((Over.post B.inclusion).map (BigFppfOver.openSubHom B S hS x.unop.obj.unop.obj O)).left
   have : _root_.AlgebraicGeometry.IsOpenImmersion j :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion O.ι)
   let u' : U'.left := u
   have hjU : j ≫ U.hom = U'.hom :=
-    Over.w ((Over.post B.inclusion).map (BigFppfOver.openSubHom B S hS x.unop.1.unop.obj O))
+    Over.w ((Over.post B.inclusion).map (BigFppfOver.openSubHom B S hS x.unop.obj.unop.obj O))
   -- an affine open `Spec Λ ⊆ S` through which the residue point of `j u'` factors
   let i := S.affineOpenCover.idx (Deformation.Artin.basePoint U (j u'))
   let Λ := (S.affineOpenCover.X i : Type u)

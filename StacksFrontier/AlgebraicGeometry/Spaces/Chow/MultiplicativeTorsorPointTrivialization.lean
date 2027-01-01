@@ -80,14 +80,15 @@ theorem modules_eq_of_forall_point {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   have hcomp : ∀ w : M.val.obj (op V),
       (M.val.map (p ≫ a i).op).hom w = (M.val.map p.op).hom ((M.val.map (a i).op).hom w) :=
     fun w ↦ congrArg (fun φ => φ.hom w) (M.val.map_comp (a i).op p.op)
-  show (M.val.map (p ≫ a i).op).hom x = (M.val.map (p ≫ a i).op).hom y
+  change (M.val.map (p ≫ a i).op).hom x = (M.val.map (p ≫ a i).op).hom y
   rw [hcomp, hcomp]
   exact congrArg _ (hxy i)
 
 /-- **`h^*𝒪 ≅ 𝒪` on chart sections**: the chart section of a function `r` goes to its pullback
 along the vertical morphism of the chart diagram. -/
 theorem modulePullbackUnitIso_hom_chartSection {A A' : AlgebraicSpaces B S hS} (h : A ⟶ A')
-    (d : ChartDiagram B S hS A.1 A'.1 h.hom) (r : (structureRingSheaf B S hS A').obj.obj (op d.V)) :
+    (d : ChartDiagram B S hS A.obj A'.obj h.hom) (r : (structureRingSheaf B S hS A').obj.obj
+        (op d.V)) :
     (modulePullbackUnitIso B S hS h).hom.val.app (op d.U)
         (modulePullbackChartSection B S hS h (SheafOfModules.unit (structureRingSheaf B S hS A'))
           d r) = chartDiagramPullback B S hS h d r := by
@@ -113,8 +114,8 @@ theorem modulePullbackUnitIso_hom_chartSection {A A' : AlgebraicSpaces B S hS} (
 
 /-- The chartwise transpose of a morphism out of a module pullback, on chart sections. -/
 theorem modulePullbackHomFMap_app_chartSection {A A' : AlgebraicSpaces B S hS} (g : A ⟶ A')
-    (M : Modules.{u, u} B S hS A'.1 A'.2) (N : Modules.{u, u} B S hS A.1 A.2)
-    (u : (modulePullback B S hS g).obj M ⟶ N) (d : ChartDiagram B S hS A.1 A'.1 g.hom)
+    (M : Modules.{u, u} B S hS A'.obj A'.property) (N : Modules.{u, u} B S hS A.obj A.property)
+    (u : (modulePullback B S hS g).obj M ⟶ N) (d : ChartDiagram B S hS A.obj A'.obj g.hom)
     (s : M.val.obj (op d.V)) :
     (modulePullbackHomFMap B S hS g M N u).app d s =
       u.val.app (op d.U) (modulePullbackChartSection B S hS g M d s) :=
@@ -125,41 +126,41 @@ theorem modulePullbackHomFMap_app_chartSection {A A' : AlgebraicSpaces B S hS} (
 /-- **Two linear maps of sections agreeing on the chart diagrams with affine chart of the target
 agree everywhere.** -/
 theorem moduleFMap_app_eq_of_isAffine {A A' : AlgebraicSpaces B S hS} (g : A ⟶ A')
-    {N : Modules.{u, u} B S hS A.1 A.2} {M M' : Modules.{u, u} B S hS A'.1 A'.2}
+    {N : Modules.{u, u} B S hS A.obj A.property} {M M' : Modules.{u, u} B S hS A'.obj A'.property}
     (φ : ModuleFMap B S hS g N M) (ψ : ModuleFMap B S hS g N M') (τ : M ⟶ M')
-    (h : ∀ (d : ChartDiagram B S hS A.1 A'.1 g.hom), IsAffine (chartScheme d.V) →
+    (h : ∀ (d : ChartDiagram B S hS A.obj A'.obj g.hom), IsAffine (chartScheme d.V) →
       ∀ s : M.val.obj (op d.V), φ.app d s = ψ.app d (τ.val.app (op d.V) s))
-    (d : ChartDiagram B S hS A.1 A'.1 g.hom) (s : M.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS A.obj A'.obj g.hom) (s : M.val.obj (op d.V)) :
     φ.app d s = ψ.app d (τ.val.app (op d.V) s) := by
   refine modules_eq_of_forall_point B S hS _ d.U _ _ fun z => ?_
   obtain ⟨P, hP, hzP, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
     (Scheme.isBasis_affineOpens ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS A'.1).obj d.V)))
+      ((SmallEtale.toOver B S hS A'.obj).obj d.V)))
     (show (BigFppfOver.toScheme B S hS).map d.g z ∈ (⊤ : _) from trivial)
   let O := (BigFppfOver.toScheme B S hS).map d.g ⁻¹ᵁ P
   let d₁ := d.restrictOpens O P le_rfl
-  have hij : (SmallEtale.toOver B S hS A.1).map (openChartInclusion B S hS A.1 d.U O) ≫ d.g =
-      d₁.g ≫ (SmallEtale.toOver B S hS A'.1).map (openChartInclusion B S hS A'.1 d.V P) :=
+  have hij : (SmallEtale.toOver B S hS A.obj).map (openChartInclusion B S hS A.obj d.U O) ≫ d.g =
+      d₁.g ≫ (SmallEtale.toOver B S hS A'.obj).map (openChartInclusion B S hS A'.obj d.V P) :=
     (openSubMap_comp_openSubHom d.g O P le_rfl).symm
-  refine ⟨_, openChartInclusion B S hS A.1 d.U O, ?_, ?_⟩
+  refine ⟨_, openChartInclusion B S hS A.obj d.U O, ?_, ?_⟩
   · refine ⟨⟨z, hzP⟩, ?_⟩
     rw [toScheme_map_toOver_map_openChartInclusion]
     rfl
-  · have e3 : τ.val.app (op d₁.V) (M.val.map (openChartInclusion B S hS A'.1 d.V P).op s) =
-        M'.val.map (openChartInclusion B S hS A'.1 d.V P).op (τ.val.app (op d.V) s) :=
+  · have e3 : τ.val.app (op d₁.V) (M.val.map (openChartInclusion B S hS A'.obj d.V P).op s) =
+        M'.val.map (openChartInclusion B S hS A'.obj d.V P).op (τ.val.app (op d.V) s) :=
       congrArg (fun φ => (ConcreteCategory.hom φ : _ → _) s)
-        (τ.val.naturality (openChartInclusion B S hS A'.1 d.V P).op)
+        (τ.val.naturality (openChartInclusion B S hS A'.obj d.V P).op)
     exact (φ.naturality d d₁ _ _ hij s).symm.trans ((h d₁ hP _).trans
       ((congrArg (ψ.app d₁) e3).trans (ψ.naturality d d₁ _ _ hij (τ.val.app (op d.V) s))))
 
 /-- A linear map of sections takes the same values on two chart diagrams with the same charts and
 the same vertical morphism. -/
 theorem moduleFMap_app_eq_of_g_eq {A A' : AlgebraicSpaces B S hS} {g : A ⟶ A'}
-    {N : Modules.{u, u} B S hS A.1 A.2} {M : Modules.{u, u} B S hS A'.1 A'.2}
-    (φ : ModuleFMap B S hS g N M) {U : SmallEtale B S hS A.1} {V : SmallEtale B S hS A'.1}
-    (g₁ g₂ : (SmallEtale.toOver B S hS A.1).obj U ⟶ (SmallEtale.toOver B S hS A'.1).obj V)
-    (h₁ : U.1.hom ≫ g.hom = yoneda.map g₁ ≫ V.1.hom)
-    (h₂ : U.1.hom ≫ g.hom = yoneda.map g₂ ≫ V.1.hom) (hg : g₁ = g₂) (s : M.val.obj (op V)) :
+    {N : Modules.{u, u} B S hS A.obj A.property} {M : Modules.{u, u} B S hS A'.obj A'.property}
+    (φ : ModuleFMap B S hS g N M) {U : SmallEtale B S hS A.obj} {V : SmallEtale B S hS A'.obj}
+    (g₁ g₂ : (SmallEtale.toOver B S hS A.obj).obj U ⟶ (SmallEtale.toOver B S hS A'.obj).obj V)
+    (h₁ : U.obj.hom ≫ g.hom = yoneda.map g₁ ≫ V.obj.hom)
+    (h₂ : U.obj.hom ≫ g.hom = yoneda.map g₂ ≫ V.obj.hom) (hg : g₁ = g₂) (s : M.val.obj (op V)) :
     φ.app ⟨U, V, g₁, h₁⟩ s = φ.app ⟨U, V, g₂, h₂⟩ s := by
   subst hg
   rfl
@@ -169,9 +170,10 @@ theorem moduleFMap_app_eq_of_g_eq {A A' : AlgebraicSpaces B S hS} {g : A ⟶ A'}
 `p^*u`, then `p^*𝒪_Z ≅ 𝒪_{X'}`, has as chartwise transpose at a chart diagram over `p ≫ f` the
 chartwise transpose of `u` at the same diagram with its chart of `X'` read as a chart of `Z`. -/
 theorem modulePullbackHomFMap_etaleRestriction {X' Z₀ X₀ : AlgebraicSpaces B S hS}
-    (pU : X' ⟶ Z₀) (f : Z₀ ⟶ X₀) (hU : IsEtale B S hS pU.hom) (M : Modules.{u, u} B S hS X₀.1 X₀.2)
+    (pU : X' ⟶ Z₀) (f : Z₀ ⟶
+        X₀) (hU : IsEtale B S hS pU.hom) (M : Modules.{u, u} B S hS X₀.obj X₀.property)
     (u : (modulePullback B S hS f).obj M ⟶ SheafOfModules.unit (structureRingSheaf B S hS Z₀))
-    (e : ChartDiagram B S hS X'.1 X₀.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
+    (e : ChartDiagram B S hS X'.obj X₀.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
     (modulePullbackHomFMap B S hS (pU ≫ f) M _
       ((modulePullbackCompIso B S hS pU f).inv.app M ≫
         ((modulePullback B S hS pU).map u ≫ (modulePullbackUnitIso B S hS pU).hom))).app e s =
@@ -229,7 +231,7 @@ theorem modulePullbackHomFMap_etaleRestriction {X' Z₀ X₀ : AlgebraicSpaces B
 03LU.**  For `α₀ : q₀^*M ⟶ 𝒪`, the trivialization of `x'^*M` obtained from `α₀` along `g ≫ t`
 is the pullback along `g` of the one obtained along `t`. -/
 theorem modulePullbackTriangle_comp_unitIso {Z' Z₀ T₀ X₀ : AlgebraicSpaces B S hS}
-    (g : Z' ⟶ Z₀) (t : Z₀ ⟶ T₀) (q₀ : T₀ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.1 X₀.2)
+    (g : Z' ⟶ Z₀) (t : Z₀ ⟶ T₀) (q₀ : T₀ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.obj X₀.property)
     (α₀ : (modulePullback B S hS q₀).obj M ⟶ SheafOfModules.unit (structureRingSheaf B S hS T₀))
     {x : Z₀ ⟶ X₀} (h : t ≫ q₀ = x) {x' : Z' ⟶ X₀} (h' : g ≫ x = x') (hh : (g ≫ t) ≫ q₀ = x') :
     (modulePullbackTriangle B S hS hh).hom.app M ≫
@@ -306,8 +308,8 @@ def torsorAffineChart :
 projection `T ⟶ X` equals the morphism `Spec 𝒜(V) ⟶ V` followed by the structure morphism of
 `V`. -/
 theorem torsorAffineChart_comm :
-    (torsorAffineChart D p hp L hL V).1.hom ≫ (torsorOfInvertibleProjection D p hp L hL).hom =
-      yoneda.map (torsorOfInvertibleChartHom D p hp L hL V) ≫ V.1.hom :=
+    (torsorAffineChart D p hp L hL V).obj.hom ≫ (torsorOfInvertibleProjection D p hp L hL).hom =
+      yoneda.map (torsorOfInvertibleChartHom D p hp L hL V) ≫ V.obj.hom :=
   (isPullback_torsorOfInvertible_chart D p hp L hL V).w
 
 end AffineChart
@@ -318,14 +320,14 @@ variable {Z : AlgebraicSpaces D.site D.base D.base_mem}
     (t : Z ⟶ torsorOfInvertibleSpace D p hp L hL)
 
 /-- The point of `T` with values in an étale chart `U` of `Z` given by `t`. -/
-def torsorPointAt (U : SmallEtale D.site D.base D.base_mem Z.1) :
+def torsorPointAt (U : SmallEtale D.site D.base D.base_mem Z.obj) :
     RelativeSpecPoint D.site D.base D.base_mem (X := ⟨X, hp.1⟩) (laurentAlgebraSheaf D p hp L hL)
       U.obj.left :=
   relativeSpecPointsEquiv D.site D.base D.base_mem _ U.obj.left (yonedaEquiv (U.obj.hom ≫ t.hom))
 
 /-- For a chart diagram `d` of `t ≫ q` with `q : T ⟶ X` the projection, the underlying morphism of
 the point `torsorPointAt t d.U` is `d.g` followed by the structure morphism of `d.V`. -/
-theorem torsorPointAt_pt (d : ChartDiagram D.site D.base D.base_mem Z.1 X
+theorem torsorPointAt_pt (d : ChartDiagram D.site D.base D.base_mem Z.obj X
     (t ≫ torsorOfInvertibleProjection D p hp L hL).hom) :
     yonedaEquiv.symm (torsorPointAt D p hp L hL t d.U).pt = yoneda.map d.g ≫ d.V.obj.hom := by
   rw [← d.comm]
@@ -347,7 +349,7 @@ private theorem relativeSpecPointsEquiv_yonedaEquiv_of_comp_eq
     (relativeSpecPointsEquiv_map D.site D.base D.base_mem _ _ _)
 
 /-- The points attached to `t` are compatible with morphisms of charts. -/
-theorem torsorPointAt_map {U U' : SmallEtale D.site D.base D.base_mem Z.1} (i : U' ⟶ U) :
+theorem torsorPointAt_map {U U' : SmallEtale D.site D.base D.base_mem Z.obj} (i : U' ⟶ U) :
     torsorPointAt D p hp L hL t U' =
       (torsorPointAt D p hp L hL t U).map D.site D.base D.base_mem
         ((SmallEtale.toOver D.site D.base D.base_mem _).map i) := by
@@ -431,15 +433,15 @@ theorem torsorOfInvertibleTrivialization_hom :
 
 section Comp
 
-variable {U : SmallEtale D.site D.base D.base_mem Z.1}
+variable {U : SmallEtale D.site D.base D.base_mem Z.obj}
     {W : SmallEtale D.site D.base D.base_mem (torsorOfInvertibleSpace D p hp L hL).obj}
     {V : SmallEtale D.site D.base D.base_mem X}
-    (a : (SmallEtale.toOver D.site D.base D.base_mem Z.1).obj U ⟶
+    (a : (SmallEtale.toOver D.site D.base D.base_mem Z.obj).obj U ⟶
       (SmallEtale.toOver D.site D.base D.base_mem _).obj W)
     (b : (SmallEtale.toOver D.site D.base D.base_mem _).obj W ⟶
       (SmallEtale.toOver D.site D.base D.base_mem X).obj V)
-    (ha : U.1.hom ≫ t.hom = yoneda.map a ≫ W.1.hom)
-    (hb : W.1.hom ≫ (torsorOfInvertibleProjection D p hp L hL).hom = yoneda.map b ≫ V.1.hom)
+    (ha : U.obj.hom ≫ t.hom = yoneda.map a ≫ W.obj.hom)
+    (hb : W.obj.hom ≫ (torsorOfInvertibleProjection D p hp L hL).hom = yoneda.map b ≫ V.obj.hom)
 
 /-- The pullback along `U ⟶ W` of the tautological map of sections on `W ⟶ V` is the map of
 sections given by `t` on the composite square. -/
@@ -520,17 +522,17 @@ end Comp
 
 /-- **Every chart diagram over `t ≫ q` with affine chart of `X` factors through the chart of `T`
 over that chart.** -/
-theorem exists_eq_comp_torsorAffineChart (d : ChartDiagram D.site D.base D.base_mem Z.1 X
+theorem exists_eq_comp_torsorAffineChart (d : ChartDiagram D.site D.base D.base_mem Z.obj X
     (t ≫ torsorOfInvertibleProjection D p hp L hL).hom) [IsAffine (chartScheme d.V)] :
-    ∃ (a : (SmallEtale.toOver D.site D.base D.base_mem Z.1).obj d.U ⟶
+    ∃ (a : (SmallEtale.toOver D.site D.base D.base_mem Z.obj).obj d.U ⟶
         (SmallEtale.toOver D.site D.base D.base_mem _).obj (torsorAffineChart D p hp L hL d.V))
-      (_ : d.U.1.hom ≫ t.hom = yoneda.map a ≫ (torsorAffineChart D p hp L hL d.V).1.hom),
+      (_ : d.U.obj.hom ≫ t.hom = yoneda.map a ≫ (torsorAffineChart D p hp L hL d.V).obj.hom),
       d.g = a ≫ torsorOfInvertibleChartHom D p hp L hL d.V := by
   have sq := isPullback_torsorOfInvertible_chart D p hp L hL d.V
-  have hc : (d.U.1.hom ≫ t.hom) ≫ (torsorOfInvertibleProjection D p hp L hL).hom =
-      yoneda.map d.g ≫ d.V.1.hom := (Category.assoc _ _ _).trans d.comm
-  let l := sq.lift (d.U.1.hom ≫ t.hom) (yoneda.map d.g) hc
-  let a : (SmallEtale.toOver D.site D.base D.base_mem Z.1).obj d.U ⟶
+  have hc : (d.U.obj.hom ≫ t.hom) ≫ (torsorOfInvertibleProjection D p hp L hL).hom =
+      yoneda.map d.g ≫ d.V.obj.hom := (Category.assoc _ _ _).trans d.comm
+  let l := sq.lift (d.U.obj.hom ≫ t.hom) (yoneda.map d.g) hc
+  let a : (SmallEtale.toOver D.site D.base D.base_mem Z.obj).obj d.U ⟶
       (SmallEtale.toOver D.site D.base D.base_mem _).obj (torsorAffineChart D p hp L hL d.V) :=
     yoneda.preimage l
   have hl : yoneda.map a = l := Functor.map_preimage _ _
@@ -546,7 +548,7 @@ theorem exists_eq_comp_torsorAffineChart (d : ChartDiagram D.site D.base D.base_
 
 /-- The pullback of `α` along `t` on chart sections, over a chart diagram whose chart of `X` is
 affine. -/
-theorem torsorTrivialization_fmap_of_isAffine (d : ChartDiagram D.site D.base D.base_mem Z.1 X
+theorem torsorTrivialization_fmap_of_isAffine (d : ChartDiagram D.site D.base D.base_mem Z.obj X
     (t ≫ torsorOfInvertibleProjection D p hp L hL).hom) [IsAffine (chartScheme d.V)]
     (s : L.val.obj (op d.V)) :
     (modulePullbackHomFMap D.site D.base D.base_mem
@@ -593,7 +595,7 @@ theorem torsorTrivialization_fmap_of_isAffine (d : ChartDiagram D.site D.base D.
 transpose.  Over every commuting square of étale charts `U ⟶ V` over `t ≫ q`, the comparison
 `(t ≫ q)^*ℒ ≅ t^*q^*ℒ`, then `t^*α`, then `t^*𝒪_T ≅ 𝒪_Z`, carries the chart section of `s` to
 the value of the map of sections given by `t` on the degree-one part of `s`. -/
-theorem torsorTrivialization_fmap (d : ChartDiagram D.site D.base D.base_mem Z.1 X
+theorem torsorTrivialization_fmap (d : ChartDiagram D.site D.base D.base_mem Z.obj X
     (t ≫ torsorOfInvertibleProjection D p hp L hL).hom) (s : L.val.obj (op d.V)) :
     (modulePullbackHomFMap D.site D.base D.base_mem
       (t ≫ torsorOfInvertibleProjection D p hp L hL) L _
@@ -613,7 +615,7 @@ theorem torsorTrivialization_fmap (d : ChartDiagram D.site D.base D.base_mem Z.1
 point `torsorPointAt t d.U` is `d.g` followed by the structure morphism of `d.V`. -/
 theorem torsorPointAt_pt_of_eq {x : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
     (h : t ≫ torsorOfInvertibleProjection D p hp L hL = x)
-    (d : ChartDiagram D.site D.base D.base_mem Z.1 X x.hom) :
+    (d : ChartDiagram D.site D.base D.base_mem Z.obj X x.hom) :
     yonedaEquiv.symm (torsorPointAt D p hp L hL t d.U).pt = yoneda.map d.g ≫ d.V.obj.hom := by
   subst h
   exact torsorPointAt_pt D p hp L hL t d
@@ -622,7 +624,7 @@ theorem torsorPointAt_pt_of_eq {x : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.sit
 theorem torsorTrivialization_fmap_of_eq
     {x : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
     (h : t ≫ torsorOfInvertibleProjection D p hp L hL = x)
-    (d : ChartDiagram D.site D.base D.base_mem Z.1 X x.hom) (s : L.val.obj (op d.V)) :
+    (d : ChartDiagram D.site D.base D.base_mem Z.obj X x.hom) (s : L.val.obj (op d.V)) :
     (modulePullbackHomFMap D.site D.base D.base_mem x L _
       ((modulePullbackTriangle D.site D.base D.base_mem h).hom.app L ≫
       (((modulePullback D.site D.base D.base_mem t).map

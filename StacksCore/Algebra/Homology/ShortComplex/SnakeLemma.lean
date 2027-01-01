@@ -77,7 +77,7 @@ T.X₁ ⟶ T.X₂ ⟶ T.X₃
 in an abelian category, the induced short complex `cokernel α ⟶ cokernel β ⟶ cokernel γ` on
 the cokernels of the vertical maps. The first row is not assumed to be a complex. -/
 noncomputable abbrev cokernelShortComplex : ShortComplex C :=
-  ShortComplex.mk (cokernel.map α β f T.f comm₁) (cokernel.map β γ g T.g comm₂)
+  ShortComplex.mk (cokernel.map α β f T.f comm₁.symm) (cokernel.map β γ g T.g comm₂.symm)
     (by simp [← cancel_epi (cokernel.π α)])
 
 /-- The short complex of kernels induced by the opposite of a commutative ladder identifies
@@ -86,14 +86,14 @@ each component. -/
 noncomputable def kernelShortComplexOpIso
     (w₁ : γ.op ≫ g.op = T.op.f ≫ β.op) (w₂ : β.op ≫ f.op = T.op.g ≫ α.op) :
     T.op.kernelShortComplex w₁ w₂ ≅ (T.cokernelShortComplex comm₁ comm₂).op :=
-  have sq₁ :  kernel.map γ.op β.op T.op.f g.op w₁ ≫ (kernelOpOp β).hom =
-      (kernelOpOp γ).hom ≫ (cokernel.map β γ g T.g comm₂).op  := by
+  have sq₁ : kernel.map γ.op β.op T.op.f g.op w₁ ≫ (kernelOpOp β).hom =
+      (kernelOpOp γ).hom ≫ (cokernel.map β γ g T.g comm₂.symm).op := by
     simp only [← cancel_mono (cokernel.π β).op, op_f, kernelOpOp, op_unop, kernelOpUnop,
       Iso.symm_hom, Iso.op_inv, Category.assoc, ← op_comp, cokernel.π_desc, Quiver.Hom.op_unop,
       kernel.lift_ι, cokernel.π_desc_assoc]
     simp
   have sq₂ : kernel.map β.op α.op T.op.g f.op w₂ ≫ (kernelOpOp α).hom =
-      (kernelOpOp β).hom ≫ (cokernel.map α β f T.f comm₁).op := by
+      (kernelOpOp β).hom ≫ (cokernel.map α β f T.f comm₁.symm).op := by
     simp only [← cancel_mono (cokernel.π α).op, op_g, kernelOpOp, op_unop, kernelOpUnop,
       Iso.symm_hom, Iso.op_inv, Category.assoc, ← op_comp, cokernel.π_desc, Quiver.Hom.op_unop,
       kernel.lift_ι, cokernel.π_desc_assoc]

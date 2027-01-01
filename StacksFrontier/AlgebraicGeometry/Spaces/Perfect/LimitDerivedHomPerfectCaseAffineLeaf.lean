@@ -53,6 +53,10 @@ the tag's two universe restrictions live; nothing in this file supplies it.
 * [Stacks Project, Situation 75.24.1 (Tag 09RH)](https://stacks.math.columbia.edu/tag/09RH)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -85,7 +89,7 @@ hypothesis there is `∀ n : ℤ, _.IsColim _ (X⟦n⟧) Y`, which is the defini
 theorem isColim_of_shiftedIsColim_affineBaseChange
     (E₀ K₀ : derivedModules B S hS (D.stage D.base))
     (hleaf : ∀ {V : AlgebraicSpaces B S hS} (u : V ⟶ D.stage D.base)
-      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS V.1 →
+      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS V.obj →
         PullbackData.LimitSystem.ShiftedIsColim (baseChangeSystem u)
           (smallEtaleDerivedPullbackData B S hS)
           ((etaleModulePullback.{u, u} B S hS u hu).mapDerivedCategory.obj E₀)

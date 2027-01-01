@@ -83,7 +83,7 @@ variable {Z X : RingedSpace.{u, u}} (i : Z ⟶ X) (U : Opens X.carrier)
 public def restrictHomBase :
     (Z.restrict ((Opens.map i.hom.base).obj U).isOpenEmbedding).carrier ⟶
       (X.restrict U.isOpenEmbedding).carrier :=
-  TopCat.ofHom ⟨fun x => ⟨i.hom.base x.1, x.2⟩, by fun_prop⟩
+  TopCat.ofHom ⟨fun x => ⟨i.hom.base x.val, x.property⟩, by fun_prop⟩
 
 /-- For an open `W` of `U`, the open `ι_{i⁻¹U}((i|_{i⁻¹U})⁻¹W)` of `Z` is the open `i⁻¹(ι_U W)`.
 
@@ -145,7 +145,7 @@ public theorem restrictHom_hom : (restrictHom i U).hom = restrictPresheafedSpace
 @[simp]
 public theorem restrictHom_base_coe
     (x : (Z.restrict ((Opens.map i.hom.base).obj U).isOpenEmbedding).carrier) :
-    ((restrictHom i U).hom.base x).1 = i.hom.base x.1 := rfl
+    ((restrictHom i U).hom.base x).val = i.hom.base x.val := rfl
 
 /-- Taking preimages of opens along `i|_V` is taking preimages along `restrictHomBase`. -/
 public theorem opensMap_restrictHom :

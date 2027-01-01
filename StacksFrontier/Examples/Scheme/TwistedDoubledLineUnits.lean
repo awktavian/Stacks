@@ -194,7 +194,7 @@ def coeffDeriv (p : Chart) : Chart :=
 @[simp] theorem coeffDeriv_coeff (p : Chart) (j : ℕ) :
     (coeffDeriv p).coeff j = gradeDeriv (p.coeff j) := by
   classical
-  rw [coeffDeriv, Polynomial.finset_sum_coeff]
+  rw [coeffDeriv, Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single j (fun i _ hij => ?_) (fun hj => ?_)]
   · simp [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
   · simp [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, Ne.symm hij]
@@ -211,7 +211,7 @@ theorem coeffDeriv_add (p q : Chart) : coeffDeriv (p + q) = coeffDeriv p + coeff
 theorem coeffDeriv_mul (p q : Chart) :
     coeffDeriv (p * q) = p * coeffDeriv q + q * coeffDeriv p := by
   rw [mul_comm q (coeffDeriv p)]
-  refine Polynomial.ext fun j => ?_
+  refine AddMonoidAlgebra.ext <| Finsupp.ext fun j => ?_
   rw [coeffDeriv_coeff, Polynomial.coeff_mul, Polynomial.coeff_add, Polynomial.coeff_mul,
     Polynomial.coeff_mul, ← Finset.sum_add_distrib, ← gradeDerivHom_apply,
     map_sum gradeDerivHom]
@@ -229,8 +229,8 @@ theorem eq_C_of_gradeDeriv_eq_zero {P : Coeff} (hP : gradeDeriv P = 0) :
   rw [← single_eq_C (P.coeff 0)]
   simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
   rcases eq_or_ne (0 : ℤ) m with rfl | hm
-  · rw [if_pos rfl]
-  · rw [if_neg hm]
+  · rw [ite_eq_left rfl]
+  · rw [ite_eq_right hm]
     rcases mul_eq_zero.1 h with h' | h'
     · exact absurd (Int.cast_injective (α := ℚ) (by rw [h', Int.cast_zero])) (Ne.symm hm)
     · exact h'
@@ -260,7 +260,7 @@ theorem not_exists_sq_mul_dvd_coeffDeriv :
     exact WithBot.coe_ne_bot hbot
   have hc0 : c ≠ 0 := by
     rintro rfl
-    rw [hc, map_zero, mul_zero] at hcoeff
+    rw [hc, show (LaurentPolynomial.C (0 : ℚ) : Coeff) = 0 from map_zero _, mul_zero] at hcoeff
     exact hT hcoeff.symm
   -- Clear denominators: `α = f / tⁿ` for a polynomial `f`, and the identity becomes an identity
   -- of polynomials in which a square equals an odd power of `X`.
@@ -328,7 +328,7 @@ theorem lcoeffDeriv_mul (b c : Overlap) :
 theorem coeffDeriv_C_mul_X_pow (a : Coeff) (n : ℕ) :
     coeffDeriv (Polynomial.C a * Polynomial.X ^ n) =
       Polynomial.C (gradeDeriv a) * Polynomial.X ^ n := by
-  refine Polynomial.ext fun k => ?_
+  refine AddMonoidAlgebra.ext <| Finsupp.ext fun k => ?_
   rw [coeffDeriv_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
   split_ifs with h
   · rw [mul_one, mul_one]

@@ -71,39 +71,41 @@ The ratio kills no meromorphic function, by regularity of `t`
 ring of fractions of `𝒪_X(V)` by Stacks 0EN6(2), in which every nonzerodivisor is a unit. -/
 theorem isUnit_chartRatio_of_isRegularMeromorphicSection
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (L : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (L : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
     (hV : IsAffine (chartScheme V))
-    (e : (W : SmallEtale B S hS X.1) → (W ⟶ V) → L.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V) (g : W' ⟶ W),
+    (e : (W : SmallEtale B S hS X.obj) → (W ⟶ V) → L.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V) (g : W' ⟶ W),
       (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hfree : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V),
-      Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e W k)
-    (t : MeromorphicSection.{u, u} B S hS X.1 X.2 L)
-    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L t) :
-    IsUnit (chartRatio B S hS X.1 X.2 L V e hcompat hfree t) := by
-  have hz := eq_zero_of_mul_eq_zero_of_eval_eq_tmul B S hS X.1 X.2 L t ht V (e V (𝟙 V))
-    (chartRatio B S hS X.1 X.2 L V e hcompat hfree t)
-    (eval_eq_toMeromorphicSectionSheaf_tmul_chartRatio B S hS X.1 X.2 L V e hcompat hfree t)
-  let : Algebra ((structurePresheaf B S hS X.1).obj (op V))
-      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op V)) :=
-    ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op V)).hom.toAlgebra
+    (hfree : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V),
+      Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e W k)
+    (t : MeromorphicSection.{u, u} B S hS X.obj X.property L)
+    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L t) :
+    IsUnit (chartRatio B S hS X.obj X.property L V e hcompat hfree t) := by
+  have hz := eq_zero_of_mul_eq_zero_of_eval_eq_tmul B S hS X.obj X.property L t ht V (e V (𝟙 V))
+    (chartRatio B S hS X.obj X.property L V e hcompat hfree t)
+    (eval_eq_toMeromorphicSectionSheaf_tmul_chartRatio B S hS X.obj X.property L V e
+        hcompat hfree t)
+  let : Algebra ((structurePresheaf B S hS X.obj).obj (op V))
+      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op V)) :=
+    ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op V)).hom.toAlgebra
   have := isFractionRing_meromorphicFunctionSheaf_obj B S hS X hwa hfin V hV
-  have hmem : meromorphicChartRingEquiv B S hS X.1 X.2 V
-      (chartRatio B S hS X.1 X.2 L V e hcompat hfree t) ∈
-        nonZeroDivisors ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op V)) :=
+  have hmem : meromorphicChartRingEquiv B S hS X.obj X.property V
+      (chartRatio B S hS X.obj X.property L V e hcompat hfree t) ∈
+        nonZeroDivisors ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op V)) :=
     mem_nonZeroDivisors_iff_right.mpr fun y hy => hz _ hy
-  rw [IsFractionRing.nonZeroDivisors_eq_isUnit ((structurePresheaf B S hS X.1).obj (op V))] at hmem
-  exact (IsUnit.map (meromorphicChartRingEquiv B S hS X.1 X.2 V).symm hmem :)
+  rw [IsFractionRing.nonZeroDivisors_eq_isUnit
+      ((structurePresheaf B S hS X.obj).obj (op V))] at hmem
+  exact (IsUnit.map (meromorphicChartRingEquiv B S hS X.obj X.property V).symm hmem :)
 
 /-- A compatible family of generators over `W` restricts to a compatible family over any chart
 `V ⟶ W`. -/
-private theorem restrict_generator_family_compat (L : Modules.{u, u} B S hS X.1 X.2)
-    {W V : SmallEtale B S hS X.1} (c : V ⟶ W)
-    (e : (W' : SmallEtale B S hS X.1) → (W' ⟶ W) → L.val.obj (op W'))
-    (hcompat : ∀ (W₁ W₂ : SmallEtale B S hS X.1) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
+private theorem restrict_generator_family_compat (L : Modules.{u, u} B S hS X.obj X.property)
+    {W V : SmallEtale B S hS X.obj} (c : V ⟶ W)
+    (e : (W' : SmallEtale B S hS X.obj) → (W' ⟶ W) → L.val.obj (op W'))
+    (hcompat : ∀ (W₁ W₂ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
       (L.val.map g.op).hom (e W₁ k) = e W₂ (g ≫ k))
-    (W₁ W₂ : SmallEtale B S hS X.1) (k : W₁ ⟶ V) (g : W₂ ⟶ W₁) :
+    (W₁ W₂ : SmallEtale B S hS X.obj) (k : W₁ ⟶ V) (g : W₂ ⟶ W₁) :
     (L.val.map g.op).hom (e W₁ (k ≫ c)) = e W₂ (g ≫ k ≫ c) :=
   (hcompat W₁ W₂ (k ≫ c) g).trans (congrArg (e W₂) (Category.assoc g k c).symm)
 
@@ -116,20 +118,20 @@ Stacks 0B8Q on the small étale site gives a covering family of `C` over each me
 is free; a covering sieve has an affine member through every point
 (`AlgebraicGeometry.Space.SmallEtale.exists_affine_mem_range_of_mem_topology`), and the family of
 the member it factors through restricts to it. -/
-theorem exists_affine_chart_free_of_chart (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : IsInvertibleModule X L) (C : SmallEtale B S hS X.1) (x : chartScheme C) :
-    ∃ (W : SmallEtale B S hS X.1) (κ : W ⟶ C) (_ : IsAffine (chartScheme W))
+theorem exists_affine_chart_free_of_chart (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : IsInvertibleModule X L) (C : SmallEtale B S hS X.obj) (x : chartScheme C) :
+    ∃ (W : SmallEtale B S hS X.obj) (κ : W ⟶ C) (_ : IsAffine (chartScheme W))
       (w : chartScheme W)
-      (e : (W' : SmallEtale B S hS X.1) → (W' ⟶ W) → L.val.obj (op W'))
-      (_ : ∀ (W₁ W₂ : SmallEtale B S hS X.1) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
+      (e : (W' : SmallEtale B S hS X.obj) → (W' ⟶ W) → L.val.obj (op W'))
+      (_ : ∀ (W₁ W₂ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
         (L.val.map g.op).hom (e W₁ k) = e W₂ (g ≫ k))
-      (_ : ∀ (W₁ : SmallEtale B S hS X.1) (k : W₁ ⟶ W),
-        Function.Bijective fun r : chartRing B S hS X.1 X.2 W₁ ↦ r • e W₁ k),
-      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map κ) w = x := by
+      (_ : ∀ (W₁ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W),
+        Function.Bijective fun r : chartRing B S hS X.obj X.property W₁ ↦ r • e W₁ k),
+      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map κ) w = x := by
   obtain ⟨I, V, a, hcov, hgen⟩ := exists_generator_cover_smul_of_isInvertible B S hS X L
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL) C
   obtain ⟨Q, φ, hφ, hQaff, w, hw⟩ :=
-    SmallEtale.exists_affine_mem_range_of_mem_topology B S hS X.1 (x := C)
+    SmallEtale.exists_affine_mem_range_of_mem_topology B S hS X.obj (x := C)
       (T := Sieve.ofArrows V a) hcov x
   obtain ⟨i, c, rfl⟩ := (Sieve.mem_ofArrows_iff V a φ).1 hφ
   obtain ⟨e, hcompat, hfree⟩ := hgen i
@@ -142,22 +144,22 @@ modules are free.** For an étale chart `C` of `X` and a point `x` of its scheme
 of free generators of `ℒ` and of `𝒩` over the charts over `W`. This is
 `AlgebraicGeometry.Space.exists_affine_chart_free_of_chart` applied twice; the family of the
 first module restricts along the second refinement. -/
-theorem exists_affine_chart_free_free_of_chart (L N : Modules.{u, u} B S hS X.1 X.2)
+theorem exists_affine_chart_free_free_of_chart (L N : Modules.{u, u} B S hS X.obj X.property)
     (hL : IsInvertibleModule X L) (hN : IsInvertibleModule X N)
-    (C : SmallEtale B S hS X.1) (x : chartScheme C) :
-    ∃ (W : SmallEtale B S hS X.1) (κ : W ⟶ C) (_ : IsAffine (chartScheme W))
+    (C : SmallEtale B S hS X.obj) (x : chartScheme C) :
+    ∃ (W : SmallEtale B S hS X.obj) (κ : W ⟶ C) (_ : IsAffine (chartScheme W))
       (w : chartScheme W)
-      (eL : (W' : SmallEtale B S hS X.1) → (W' ⟶ W) → L.val.obj (op W'))
-      (_ : ∀ (W₁ W₂ : SmallEtale B S hS X.1) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
+      (eL : (W' : SmallEtale B S hS X.obj) → (W' ⟶ W) → L.val.obj (op W'))
+      (_ : ∀ (W₁ W₂ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
         (L.val.map g.op).hom (eL W₁ k) = eL W₂ (g ≫ k))
-      (_ : ∀ (W₁ : SmallEtale B S hS X.1) (k : W₁ ⟶ W),
-        Function.Bijective fun r : chartRing B S hS X.1 X.2 W₁ ↦ r • eL W₁ k)
-      (eN : (W' : SmallEtale B S hS X.1) → (W' ⟶ W) → N.val.obj (op W'))
-      (_ : ∀ (W₁ W₂ : SmallEtale B S hS X.1) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
+      (_ : ∀ (W₁ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W),
+        Function.Bijective fun r : chartRing B S hS X.obj X.property W₁ ↦ r • eL W₁ k)
+      (eN : (W' : SmallEtale B S hS X.obj) → (W' ⟶ W) → N.val.obj (op W'))
+      (_ : ∀ (W₁ W₂ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
         (N.val.map g.op).hom (eN W₁ k) = eN W₂ (g ≫ k))
-      (_ : ∀ (W₁ : SmallEtale B S hS X.1) (k : W₁ ⟶ W),
-        Function.Bijective fun r : chartRing B S hS X.1 X.2 W₁ ↦ r • eN W₁ k),
-      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map κ) w = x := by
+      (_ : ∀ (W₁ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W),
+        Function.Bijective fun r : chartRing B S hS X.obj X.property W₁ ↦ r • eN W₁ k),
+      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map κ) w = x := by
   obtain ⟨V₁, κ₁, -, x₁, eL, hcL, hfL, hx₁⟩ := exists_affine_chart_free_of_chart B S hS X L hL C x
   obtain ⟨Q, κ₂, hQ, w, eN, hcN, hfN, hw⟩ := exists_affine_chart_free_of_chart B S hS X N hN V₁ x₁
   refine ⟨Q, κ₂ ≫ κ₁, hQ, w, fun W' k ↦ eL W' (k ≫ κ₂),
@@ -174,35 +176,35 @@ charts over `W`, such that the ratios `s / e_ℒ` and `t / e_𝒩` are units of 
 fractions `𝒦_X(W) = Q(𝒪_X(W))`. -/
 theorem exists_affine_chart_isUnit_chartRatio
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (L N : Modules.{u, u} B S hS X.1 X.2)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (L N : Modules.{u, u} B S hS X.obj X.property)
     (hL : IsInvertibleModule X L) (hN : IsInvertibleModule X N)
-    (s : MeromorphicSection.{u, u} B S hS X.1 X.2 L)
-    (hs : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L s)
-    (t : MeromorphicSection.{u, u} B S hS X.1 X.2 N)
-    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 N t)
-    (ζ : points B S hS X.1) :
-    ∃ (W : SmallEtale B S hS X.1) (_ : IsAffine (chartScheme W)) (w : chartScheme W)
-      (eL : (W' : SmallEtale B S hS X.1) → (W' ⟶ W) → L.val.obj (op W'))
-      (hcL : ∀ (W₁ W₂ : SmallEtale B S hS X.1) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
+    (s : MeromorphicSection.{u, u} B S hS X.obj X.property L)
+    (hs : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L s)
+    (t : MeromorphicSection.{u, u} B S hS X.obj X.property N)
+    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property N t)
+    (ζ : points B S hS X.obj) :
+    ∃ (W : SmallEtale B S hS X.obj) (_ : IsAffine (chartScheme W)) (w : chartScheme W)
+      (eL : (W' : SmallEtale B S hS X.obj) → (W' ⟶ W) → L.val.obj (op W'))
+      (hcL : ∀ (W₁ W₂ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
         (L.val.map g.op).hom (eL W₁ k) = eL W₂ (g ≫ k))
-      (hfL : ∀ (W₁ : SmallEtale B S hS X.1) (k : W₁ ⟶ W),
-        Function.Bijective fun r : chartRing B S hS X.1 X.2 W₁ ↦ r • eL W₁ k)
-      (eN : (W' : SmallEtale B S hS X.1) → (W' ⟶ W) → N.val.obj (op W'))
-      (hcN : ∀ (W₁ W₂ : SmallEtale B S hS X.1) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
+      (hfL : ∀ (W₁ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W),
+        Function.Bijective fun r : chartRing B S hS X.obj X.property W₁ ↦ r • eL W₁ k)
+      (eN : (W' : SmallEtale B S hS X.obj) → (W' ⟶ W) → N.val.obj (op W'))
+      (hcN : ∀ (W₁ W₂ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W) (g : W₂ ⟶ W₁),
         (N.val.map g.op).hom (eN W₁ k) = eN W₂ (g ≫ k))
-      (hfN : ∀ (W₁ : SmallEtale B S hS X.1) (k : W₁ ⟶ W),
-        Function.Bijective fun r : chartRing B S hS X.1 X.2 W₁ ↦ r • eN W₁ k),
-      chartSchemeToPoints B S hS X.1 W w = ζ ∧
-        IsUnit (chartRatio B S hS X.1 X.2 L W eL hcL hfL s) ∧
-        IsUnit (chartRatio B S hS X.1 X.2 N W eN hcN hfN t) := by
+      (hfN : ∀ (W₁ : SmallEtale B S hS X.obj) (k : W₁ ⟶ W),
+        Function.Bijective fun r : chartRing B S hS X.obj X.property W₁ ↦ r • eN W₁ k),
+      chartSchemeToPoints B S hS X.obj W w = ζ ∧
+        IsUnit (chartRatio B S hS X.obj X.property L W eL hcL hfL s) ∧
+        IsUnit (chartRatio B S hS X.obj X.property N W eN hcN hfN t) := by
   obtain ⟨C, x, hx⟩ := exists_chartSchemeToPoints_eq B S hS X ζ
   obtain ⟨W, κ, hW, w, eL, hcL, hfL, eN, hcN, hfN, hw⟩ :=
     exists_affine_chart_free_free_of_chart B S hS X L N hL hN C x
   refine ⟨W, hW, w, eL, hcL, hfL, eN, hcN, hfN, ?_,
     isUnit_chartRatio_of_isRegularMeromorphicSection B S hS X hwa hfin L W hW eL hcL hfL s hs,
     isUnit_chartRatio_of_isRegularMeromorphicSection B S hS X hwa hfin N W hW eN hcN hfN t ht⟩
-  rw [← chartSchemeToPoints_map B S hS X.1 κ w, hw, hx]
+  rw [← chartSchemeToPoints_map B S hS X.obj κ w, hw, hx]
 
 end AlgebraicGeometry.Space
 

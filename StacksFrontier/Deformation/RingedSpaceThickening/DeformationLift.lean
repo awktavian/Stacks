@@ -81,7 +81,7 @@ the canonical first order ideal map `g^*𝒢₁ ⟶ 𝒢₂` of the square of th
 `(i₂, i₁, g, φ)`, read through the identifications of the ideals with `𝒢₁` and `𝒢₂` — is `ν`. -/
 def IsLift (φ : D.cube.X₂' ⟶ D.cube.X₁') : Prop :=
   ∃ h : D.cube.IsCompatibleLift φ,
-    ((D.liftSquare φ h.1).firstOrderIdealMap D.i₂_firstOrder D.i₁_firstOrder).1 ≫
+    ((D.liftSquare φ h.1).firstOrderIdealMap D.i₂_firstOrder D.i₁_firstOrder).val ≫
         D.kernelIso₂.hom =
       (modulePushforward D.cube.i₂).map
         ((modulePullback D.cube.g).map D.frontIdealToModule ≫ D.nu)

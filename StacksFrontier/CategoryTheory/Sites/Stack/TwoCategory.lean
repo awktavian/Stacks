@@ -239,7 +239,7 @@ def homEquivBasedFunctor (𝒳 𝒴 : BasedStack.{v₁, v₂, u₁, u₂} 𝒞 J
     (𝒳 ⟶ 𝒴) ≃ { G : 𝒳.toBasedCategory ⥤ᵇ 𝒴.toBasedCategory //
       Functor.IsFibredOneMorphism 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p G.toFunctor } where
   toFun f := ⟨f.hom, f.isFibredOneMorphism⟩
-  invFun G := ⟨G.1, G.2⟩
+  invFun G := ⟨G.val, G.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

@@ -53,15 +53,18 @@ theorem isFlat_isProper_isFinitePresentation_iso_comp_comp_iso {A A' C C' : Alge
   have : IsIso e.hom.hom := Iso.isIso_hom ((ObjectProperty.ι _).mapIso e)
   have : IsIso e'.hom.hom := Iso.isIso_hom ((ObjectProperty.ι _).mapIso e')
   have hfp : IsFinitePresentation B S hS (t.hom ≫ e'.hom.hom) :=
-    isFinitePresentation_comp_iso A'.2 C.2 C'.2 t.hom ((ObjectProperty.ι _).mapIso e') ht.2.2
+    isFinitePresentation_comp_iso A'.property C.property C'.property t.hom ((ObjectProperty.ι
+        _).mapIso e') ht.2.2
   refine ⟨?_, ?_, ?_⟩
-  · exact isFlat_comp B S hS A.2 A'.2 C'.2 e.hom.hom (t.hom ≫ e'.hom.hom)
-      (isFlat_of_isIso e.hom.hom A'.2)
-      (isFlat_comp B S hS A'.2 C.2 C'.2 t.hom e'.hom.hom ht.1 (isFlat_of_isIso e'.hom.hom C'.2))
-  · exact isProper_comp' B S hS e.hom.hom (t.hom ≫ e'.hom.hom) A'.2 C'.2
+  · exact isFlat_comp B S hS A.property A'.property C'.property e.hom.hom (t.hom ≫ e'.hom.hom)
+      (isFlat_of_isIso e.hom.hom A'.property)
+      (isFlat_comp B S hS A'.property C.property C'.property t.hom e'.hom.hom ht.1
+          (isFlat_of_isIso e'.hom.hom C'.property))
+  · exact isProper_comp' B S hS e.hom.hom (t.hom ≫ e'.hom.hom) A'.property C'.property
       (isProper_of_isIso B S hS e.hom.hom)
-      (isProper_comp' B S hS t.hom e'.hom.hom C.2 C'.2 ht.2.1 (isProper_of_isIso B S hS _))
-  · exact isFinitePresentation_of_isPullback B S hS A.2 A'.2 C'.2 C'.2
+      (isProper_comp' B S hS t.hom e'.hom.hom C.property C'.property ht.2.1
+          (isProper_of_isIso B S hS _))
+  · exact isFinitePresentation_of_isPullback B S hS A.property A'.property C'.property C'.property
       (IsPullback.of_horiz_isIso (fst := e.hom.hom) (snd := e.hom.hom ≫ t.hom ≫ e'.hom.hom)
         (f := t.hom ≫ e'.hom.hom) (g := 𝟙 _) ⟨by simp⟩) hfp
 
@@ -71,14 +74,14 @@ of finite presentation. If the map `g^*𝓘_Y ⟶ 𝓘_X` of defining ideals, pu
 on a space `A ≅ X`, is an isomorphism, then `g` is flat, proper and of finite presentation and
 `X = Y ×_{Y'} X'`. -/
 theorem isFlat_isProper_isFinitePresentation_of_isIso_modulePullback_map_idealSheafMap
-    {X' Y' A : AlgebraicSpaces B S hS} (X : ClosedSubspaces B S hS X'.1)
-    (Y : ClosedSubspaces B S hS Y'.1) (g : X' ⟶ Y')
-    (f : (⟨X.1.toFunctor, X.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+    {X' Y' A : AlgebraicSpaces B S hS} (X : ClosedSubspaces B S hS X'.obj)
+    (Y : ClosedSubspaces B S hS Y'.obj) (g : X' ⟶ Y')
+    (f : (⟨X.val.toFunctor, X.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X' X ≫ g = f ≫ subspaceInclusion B S hS Y' Y)
-    (hX : IsFirstOrderThickening B S hS X' X.1) (hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (hX : IsFirstOrderThickening B S hS X' X.val) (hY : IsFirstOrderThickening B S hS Y' Y.val)
     (hf : IsFlat B S hS f.hom ∧ IsProper B S hS f.hom ∧ IsFinitePresentation B S hS f.hom)
-    (ρ : A ≅ (⟨X.1.toFunctor, X.2.1⟩ : AlgebraicSpaces B S hS))
+    (ρ : A ≅ (⟨X.val.toFunctor, X.property.1⟩ : AlgebraicSpaces B S hS))
     (h : IsIso ((modulePullback B S hS ρ.hom).map
       ((modulePullback B S hS (subspaceInclusion B S hS X' X)).map
         (idealSheafMap B S hS X Y g f hsq)))) :

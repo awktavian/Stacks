@@ -34,6 +34,11 @@ local part of the proof of Stacks 08JX, part (1).
 * [Stacks Project, Tag 08JX](https://stacks.math.columbia.edu/tag/08JX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.toposPullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -44,9 +49,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -64,13 +66,14 @@ def _root_.CategoryTheory.CostructuredArrow.mapCompIso {C D : Type*} [Category* 
 theorem isKFlat_quotient_of_isStrictlyPerfect (Y : AlgebraicSpaces B S hS)
     (P : CochainComplex (toposModules B S hS Y) ℤ)
     (hP : IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O) P) :
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O) P) :
     IsKFlat (Y := smallEtaleRingedTopos B S hS Y)
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj P) :=
-  ⟨Stacks.SheafOfModules.isKFlat_of_isStrictlyPerfect (Y := smallEtaleRingedSite B S hS Y.1 Y.2)
+  ⟨Stacks.SheafOfModules.isKFlat_of_isStrictlyPerfect
+      (Y := smallEtaleRingedSite B S hS Y.obj Y.property)
       P hP,
     fun i => Stacks.SheafOfModules.isFlat_of_isDirectSummandOfFiniteFree'
-      (Y := smallEtaleRingedSite B S hS Y.1 Y.2) (P.X i) (hP.termDirectSummand i)⟩
+      (Y := smallEtaleRingedSite B S hS Y.obj Y.property) (P.X i) (hP.termDirectSummand i)⟩
 
 /-- **The pullback of a K-flat complex with flat terms is K-flat with flat terms**, for the
 inverse image of `𝒪`-modules of Stacks 03LU (Stacks 0G7E). -/
@@ -142,9 +145,9 @@ def pullCompIsoComplex {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶
 theorem isStrictlyPerfect_pull {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     {P : CochainComplex (toposModules B S hS Y) ℤ}
     (hP : IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O) P) :
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O) P) :
     IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (smallEtaleRingedSite B S hS X.obj X.property).O)
       ((((toposModulePullbackData B S hS).pull f).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P) :=
   SheafOfModules.isStrictlyPerfect_map ((toposModulePullbackData B S hS).pull f)
@@ -157,8 +160,8 @@ section Chart
 /-- The étale chart `V` of `X` as a morphism of algebraic spaces out of the algebraic space of
 its scheme, `AlgebraicGeometry.Space.chartToSpace` with its source spelled through
 `AlgebraicGeometry.Space.schemeSpaceFunctor`. -/
-abbrev chartMorphism {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.1) :
-    (schemeSpaceFunctor B S hS).obj V.1.left ⟶ X :=
+abbrev chartMorphism {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.obj) :
+    (schemeSpaceFunctor B S hS).obj V.obj.left ⟶ X :=
   chartToSpace B S hS X V
 
 variable {X : AlgebraicSpaces B S hS} (P₀ : CochainComplex (toposModules B S hS X) ℤ)
@@ -167,8 +170,8 @@ variable {X : AlgebraicSpaces B S hS} (P₀ : CochainComplex (toposModules B S h
   {Y₀ : BigFppfOver B S hS} (g : (schemeSpaceFunctor B S hS).obj Y₀ ⟶ X)
   (P : CochainComplex (toposModules B S hS ((schemeSpaceFunctor B S hS).obj Y₀)) ℤ)
   (hP : IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS ((schemeSpaceFunctor B S hS).obj Y₀).1
-      ((schemeSpaceFunctor B S hS).obj Y₀).2).O) P)
+    (smallEtaleRingedSite B S hS ((schemeSpaceFunctor B S hS).obj Y₀).obj
+      ((schemeSpaceFunctor B S hS).obj Y₀).property).O) P)
   (γ : P ⟶ (((toposModulePullbackData B S hS).pull (g)).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj P₀)
   (hiso : ∀ j : ℤ, -2 < j → IsIso (HomologicalComplex.homologyMap γ j))
@@ -302,8 +305,8 @@ include hP₀ hP hiso hepi in
 approximation**, of the pullback of `P₀` along the composite. -/
 theorem exists_approximation_pull {c : BigFppfOver B S hS} (a : c ⟶ Y₀) :
     IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS ((schemeSpaceFunctor B S hS).obj c).1
-        ((schemeSpaceFunctor B S hS).obj c).2).O)
+      (smallEtaleRingedSite B S hS ((schemeSpaceFunctor B S hS).obj c).obj
+        ((schemeSpaceFunctor B S hS).obj c).property).O)
       ((((toposModulePullbackData B S hS).pull
         ((schemeSpaceFunctor B S hS).map a)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ∧
     ∃ φ : (((toposModulePullbackData B S hS).pull

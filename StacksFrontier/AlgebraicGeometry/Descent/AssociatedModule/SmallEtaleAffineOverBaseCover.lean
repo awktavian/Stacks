@@ -85,7 +85,7 @@ affine. -/
 public instance isAffine_toScheme_affineOpensHypercoverFinal (V : S.affineOpens) :
     AlgebraicGeometry.IsAffine
       ((toScheme B S hS).obj ((affineOpensHypercoverFinal B S hS).X V)) :=
-  V.2
+  V.property
 
 end Family
 

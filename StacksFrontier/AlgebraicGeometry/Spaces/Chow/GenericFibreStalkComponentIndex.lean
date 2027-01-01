@@ -99,7 +99,7 @@ def minimalPrimesStalkEquiv :
 
 /-- The bijection of `Stacks.GenericFibre.minimalPrimesStalkEquiv` is contraction of ideals. -/
 theorem under_minimalPrimesStalkEquiv (𝔭 : ↥(minimalPrimes S)) :
-    ((minimalPrimesStalkEquiv C 𝔮 S 𝔭).1 : Ideal C) = (𝔭 : Ideal S).under C :=
+    ((minimalPrimesStalkEquiv C 𝔮 S 𝔭).val : Ideal C) = (𝔭 : Ideal S).under C :=
   rfl
 
 end Branches
@@ -150,10 +150,10 @@ contained in `𝔮` are the primes of `C` with these two properties. -/
 def minimalPrimesDominatingEquivPrimeSpectrum [IsArtinianRing T] (𝔮 : Ideal C) :
     {P : ↥(minimalPrimes C) // (P : Ideal C).under O = ⊥ ∧ (P : Ideal C) ≤ 𝔮} ≃
       {P : PrimeSpectrum C // P.asIdeal.under O = ⊥ ∧ P.asIdeal ≤ 𝔮} where
-  toFun P := ⟨⟨(P.1 : Ideal C), P.1.2.1.1⟩, P.2⟩
+  toFun P := ⟨⟨(P.val : Ideal C), P.val.property.1.1⟩, P.property⟩
   invFun P :=
-    ⟨⟨P.1.asIdeal, haveI := P.1.isPrime
-        mem_minimalPrimes_of_under_eq_bot O C T P.1.asIdeal P.2.1⟩, P.2⟩
+    ⟨⟨P.val.asIdeal, haveI := P.val.isPrime
+        mem_minimalPrimes_of_under_eq_bot O C T P.val.asIdeal P.property.1⟩, P.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -186,7 +186,7 @@ def minimalPrimesStalkDominatingEquivDominatingComponents [IsArtinianRing T] :
 theorem asIdeal_minimalPrimesStalkDominatingEquivDominatingComponents [IsArtinianRing T]
     (𝔭 : {𝔭 : ↥(minimalPrimes S) // ((𝔭 : Ideal S).under C).under O = ⊥}) :
     (minimalPrimesStalkDominatingEquivDominatingComponents O C T 𝔮 S 𝔭 :
-      PrimeSpectrum C).asIdeal = (𝔭.1 : Ideal S).under C :=
+      PrimeSpectrum C).asIdeal = (𝔭.val : Ideal S).under C :=
   rfl
 
 /-- **The primes of the generic fibre whose component passes through `u`, as dominating
@@ -206,7 +206,7 @@ contraction. -/
 theorem asIdeal_primeSpectrumFibreThroughEquivDominatingComponents
     (p : {p : PrimeSpectrum T // p.asIdeal.under C ≤ 𝔮}) :
     (primeSpectrumFibreThroughEquivDominatingComponents O C T 𝔮 p :
-      PrimeSpectrum C).asIdeal = (p.1 : PrimeSpectrum T).asIdeal.under C :=
+      PrimeSpectrum C).asIdeal = (p.val : PrimeSpectrum T).asIdeal.under C :=
   rfl
 
 /-- **The branches of `U` at `u` which dominate `V`, as primes of the generic fibre.** Let `O` be
@@ -237,7 +237,7 @@ prime of the generic fibre it names contracts to the contraction of the branch. 
 theorem under_minimalPrimesStalkDominatingEquivPrimeSpectrumFibre [IsArtinianRing T]
     (𝔭 : {𝔭 : ↥(minimalPrimes S) // ((𝔭 : Ideal S).under C).under O = ⊥}) :
     ((minimalPrimesStalkDominatingEquivPrimeSpectrumFibre O C T 𝔮 S 𝔭 : PrimeSpectrum T).asIdeal
-      ).under C = (𝔭.1 : Ideal S).under C := by
+      ).under C = (𝔭.val : Ideal S).under C := by
   have h : primeSpectrumFibreThroughEquivDominatingComponents O C T 𝔮
       (minimalPrimesStalkDominatingEquivPrimeSpectrumFibre O C T 𝔮 S 𝔭) =
       minimalPrimesStalkDominatingEquivDominatingComponents O C T 𝔮 S 𝔭 :=

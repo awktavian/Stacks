@@ -354,12 +354,12 @@ notation resolves to.  The two are distinct constants with identical fields, and
 search crosses neither direction. -/
 theorem isCoherent_of_isCoherent_stacks {M : _root_.SheafOfModules.{u} R}
     (h : _root_.Stacks.SheafOfModules.IsCoherent M) : M.IsCoherent :=
-  ⟨h.1, h.2⟩
+  ⟨h.isFiniteType, h.kernel_isFiniteType⟩
 
 /-- The converse crossing of `isCoherent_of_isCoherent_stacks`. -/
 theorem isCoherent_stacks_of_isCoherent {M : _root_.SheafOfModules.{u} R}
     (h : M.IsCoherent) : _root_.Stacks.SheafOfModules.IsCoherent M :=
-  ⟨h.1, h.2⟩
+  ⟨h.isFiniteType, h.kernel_isFiniteType⟩
 
 end CoherenceCrossing
 
@@ -457,7 +457,7 @@ noncomputable def reflexiveHullAdjunction (X : Scheme.{u})
       ∀ F : ReflexiveHull.CoherentModules X,
         ∃ e : (p.1.obj F).obj.obj = ReflexiveModules.reflexiveHull F.obj,
           (p.2.unit.app F).hom ≫ eqToHom e =
-            (ReflexiveModules.toReflexiveHull F.obj).1 } :=
+            (ReflexiveModules.toReflexiveHull F.obj).val } :=
   reflexiveHullAdjunction_of_isLocallyStructureKernel X
     fun G hG => isLocallyStructureKernel_dualSheaf_of_isCoherent G hG
 

@@ -43,6 +43,17 @@ derived restriction to `X₀` is `𝒮₀`-perfect is `𝒮`-perfect. This is St
 * [Stacks Project, Lemma 76.54.5 (Tag 0DL5)](https://stacks.math.columbia.edu/tag/0DL5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_additive
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteLimits
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -54,6 +65,17 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_relativelyPerfectClosedFibre :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_relativelyPerfectClosedFibre
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_relativelyPerfectClosedFibre B S hS).has_limit _
+
 /-! ### Base change and fibre products of algebraic spaces -/
 
 /-- A pullback square of algebraic spaces is a pullback square of the underlying presheaves: the
@@ -62,7 +84,8 @@ theorem isPullback_hom_of_isPullback {W X Y Z : AlgebraicSpaces B S hS} {fst : W
     {snd : W ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} (h : IsPullback fst snd f g) :
     IsPullback fst.hom snd.hom f.hom g.hom := by
   let P : AlgebraicSpaces B S hS :=
-    ⟨pullback f.hom g.hom, isAlgebraicSpace_pullback B S hS f.hom g.hom X.2 Y.2 Z.2⟩
+    ⟨pullback f.hom g.hom,
+        isAlgebraicSpace_pullback B S hS f.hom g.hom X.property Y.property Z.property⟩
   have hP : IsPullback (ObjectProperty.homMk (pullback.fst f.hom g.hom) : P ⟶ X)
       (ObjectProperty.homMk (pullback.snd f.hom g.hom)) f g :=
     IsPullback.of_map (ObjectProperty.ι _) ((ObjectProperty.ι _).map_injective pullback.condition)
@@ -101,17 +124,17 @@ theorem isLocallyOfFinitePresentation_snd_of_isPullback {W X Y Z : AlgebraicSpac
 /-- **An affine étale chart by a spectrum.** A quasi-compact algebraic space has a surjective
 étale chart `h_{Spec A} ⟶ X` by the spectrum of a ring, as an object of the big fppf site. -/
 theorem exists_specFppfOver_surjective_etale_chart (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1) :
+    (hqc : IsQuasiCompactSpace B S hS X.obj) :
     ∃ (A : Type u) (_ : CommRing A) (hA : B.Contains (Spec (CommRingCat.of A)))
       (gA : B.obj hA ⟶ B.obj hS)
       (φ : (⟨yoneda.obj (specFppfOver B S hS hA gA), isAlgebraicSpace_yoneda B S hS _⟩ :
         AlgebraicSpaces B S hS) ⟶ X),
       IsEtale B S hS φ.hom ∧ Function.Surjective (pointsMap B S hS _ φ.hom) := by
   obtain ⟨U, a, hUaff, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hqc
   let e := ((BigFppfOver.toScheme B S hS).obj U).isoSpec
   have hA : B.Contains (Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) :=
-    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) U.left.2
+    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) U.left.property
   let gA : B.obj hA ⟶ B.obj hS := ObjectProperty.homMk e.inv ≫ U.hom
   let eV : specFppfOver B S hS hA gA ≅ U :=
     Over.isoMk (B.inclusion.preimageIso e.symm) (B.inclusion.map_injective (by
@@ -126,7 +149,7 @@ theorem exists_specFppfOver_surjective_etale_chart (X : AlgebraicSpaces B S hS)
     have := isMultiplicative_presheaf_etale B S hS
     have h₂ := MorphismProperty.comp_mem _ ψ _ hψ h₁
     simpa [Category.assoc] using het U' (ψ ≫ yoneda.map eV.hom) h₂
-  · have ha := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U a).1 hsurj
+  · have ha := (surjective_iff_surjective_pointsMap B S hS X.obj X.property U a).1 hsurj
     intro x
     obtain ⟨y, rfl⟩ := ha x
     refine ⟨pointsMap B S hS _ (yoneda.map eV.inv) y, ?_⟩
@@ -274,7 +297,7 @@ theorem exists_closedFibre_chart :
   have hB : IsPullback π₀.left ψ.left jT.left gU.left := IsPullback.of_map B.inclusion hleft hSch
   have hO : IsPullback π₀ ψ jT gU := IsPullback.of_map (Over.forget _) hsqO hB
   have hY := yoneda.map_isPullback hO
-  let φ₀' : yoneda.obj (specFppfOver B S hS hA₀ gA₀) ⟶ X₀.1 :=
+  let φ₀' : yoneda.obj (specFppfOver B S hS hA₀ gA₀) ⟶ X₀.obj :=
     hpb.lift (yoneda.map ψ ≫ φ.hom) (yoneda.map π₀) (by
       rw [Category.assoc, ← hφf, ← Functor.map_comp, ← hsqO, Functor.map_comp])
   have h₁ : φ₀' ≫ i.hom = yoneda.map ψ ≫ φ.hom := hpb.lift_fst _ _ _
@@ -297,7 +320,7 @@ theorem exists_closedFibre_geometricPoint
     (hsq : IsPullback (yoneda.map (specFppfOverMap B S hS hA gA hA₀
         (closedFibreStructureMap B S hS I hA gA hA₀) rfl)) φ₀.hom φ.hom i.hom)
     (u₀ : points B S hS (yoneda.obj (specFppfOver B S hS hA gA)))
-    (hu₀ : pointsMap B S hS X.1 f.hom (pointsMap B S hS _ φ.hom u₀) ∈
+    (hu₀ : pointsMap B S hS X.obj f.hom (pointsMap B S hS _ φ.hom u₀) ∈
       Set.range (pointsMap B S hS _ (yoneda.map (quotientSpecMap B S hS hR gR I hR₀)))) :
     ∃ ū₀ : GeometricPoint B S hS
         (yoneda.obj (specFppfOver B S hS hA₀ (closedFibreStructureMap B S hS I hA gA hA₀))),
@@ -355,7 +378,6 @@ end ClosedFibreChart
 section Main
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra pointTopology
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- `AlgebraicGeometry.Space.exists_isBoundedAboveFiniteFree_etaleModulePullback_iso` and the stalk
 -- computations it feeds are stated at the standard model of `D(𝒪_X)`.
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -402,10 +424,9 @@ theorem hasTorAmplitudeAt_of_le_of_closedFibre
       B.obj hA ⟶ B.obj hR) ≫ gR = gA)
     (φ : (⟨yoneda.obj (specFppfOver B S hS hA gA), isAlgebraicSpace_yoneda B S hS _⟩ :
       AlgebraicSpaces B S hS) ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (hφf : yoneda.map (specFppfOverMap B S hS hR gR hA gA w) = φ.hom ≫ f.hom)
     (d : ℕ) (presentation : MvPolynomial (Fin d) R →ₐ[R] A)
     (hpres : Function.Surjective presentation)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (P : CochainComplex (ModuleCat.{u} A) ℤ)
     (hP : StacksDraft.PseudoCoherence.IsBoundedAboveFiniteFree P)
     (eP : letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
@@ -429,9 +450,9 @@ theorem hasTorAmplitudeAt_of_le_of_closedFibre
           (closedFibreStructureMap B S hS I hA gA hA₀)
           (closedFibre_structureMap_comp B S hS hR gR I hR₀ hA gA hA₀ w)) = φ₀.hom ≫ f₀.hom)
     (a b : ℤ)
-    (hab : ∀ x₀ : GeometricPoint B S hS X₀.1,
+    (hab : ∀ x₀ : GeometricPoint B S hS X₀.obj,
       StacksDraft.TorAmplitude.HasTorAmplitudeCanonical
-        (((etaleSitePoint B S hS X₀.1 x₀ X₀.2).presheafFiber (A := CommRingCat.{u})).obj
+        (((etaleSitePoint B S hS X₀.obj x₀ X₀.property).presheafFiber (A := CommRingCat.{u})).obj
           (inverseImageRingedSite B S hS f₀).O.obj)
         ((ModuleCat.restrictScalars.{u}
           (inverseImageStalkRingHom B S hS f₀ x₀)).mapDerivedCategory.obj
@@ -439,7 +460,7 @@ theorem hasTorAmplitudeAt_of_le_of_closedFibre
             (haveI := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS i;
               (smallEtaleDerivedModulePullback B S hS i).obj E))) a b)
     (u₀ : points B S hS (yoneda.obj (specFppfOver B S hS hA gA)))
-    (hu₀ : pointsMap B S hS X.1 f.hom (pointsMap B S hS _ φ.hom u₀) ∈
+    (hu₀ : pointsMap B S hS X.obj f.hom (pointsMap B S hS _ φ.hom u₀) ∈
       Set.range (pointsMap B S hS _ (yoneda.map (quotientSpecMap B S hS hR gR I hR₀))))
     (q : Ideal A) [q.IsPrime]
     (hq : q ≤ (pointsToScheme B S hS (specFppfOver B S hS hA gA) u₀).asIdeal) :
@@ -471,7 +492,7 @@ omit [HasDerivedCategory.{u + 1}
 of `E_x̄` over the stalk of `f⁻¹𝒪_𝒮` is that of `P` at the corresponding prime over `R`. -/
 theorem hasTorAmplitudeCanonical_geometricStalk_of_closedFibre
     (hI : I ≤ (⊥ : Ideal R).jacobson) (hclosed : IsClosedMorphism B S hS f.hom)
-    (hdec : IsDecentSpace B S hS X.1)
+    (hdec : IsDecentSpace B S hS X.obj)
     (i : X₀ ⟶ X)
     (hpb : IsPullback i.hom f₀.hom f.hom (yoneda.map (quotientSpecMap B S hS hR gR I hR₀)))
     {A : Type u} [CommRing A] [Algebra R A] [Module.Flat R A] [Algebra.FinitePresentation R A]
@@ -483,7 +504,7 @@ theorem hasTorAmplitudeCanonical_geometricStalk_of_closedFibre
     (hφf : yoneda.map (specFppfOverMap B S hS hR gR hA gA w) = φ.hom ≫ f.hom)
     (d : ℕ) (presentation : MvPolynomial (Fin d) R →ₐ[R] A)
     (hpres : Function.Surjective presentation)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (P : CochainComplex (ModuleCat.{u} A) ℤ)
     (hP : StacksDraft.PseudoCoherence.IsBoundedAboveFiniteFree P)
     (eP : letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
@@ -507,9 +528,9 @@ theorem hasTorAmplitudeCanonical_geometricStalk_of_closedFibre
           (closedFibreStructureMap B S hS I hA gA hA₀)
           (closedFibre_structureMap_comp B S hS hR gR I hR₀ hA gA hA₀ w)) = φ₀.hom ≫ f₀.hom)
     (a b : ℤ)
-    (hab : ∀ x₀ : GeometricPoint B S hS X₀.1,
+    (hab : ∀ x₀ : GeometricPoint B S hS X₀.obj,
       StacksDraft.TorAmplitude.HasTorAmplitudeCanonical
-        (((etaleSitePoint B S hS X₀.1 x₀ X₀.2).presheafFiber (A := CommRingCat.{u})).obj
+        (((etaleSitePoint B S hS X₀.obj x₀ X₀.property).presheafFiber (A := CommRingCat.{u})).obj
           (inverseImageRingedSite B S hS f₀).O.obj)
         ((ModuleCat.restrictScalars.{u}
           (inverseImageStalkRingHom B S hS f₀ x₀)).mapDerivedCategory.obj
@@ -517,9 +538,9 @@ theorem hasTorAmplitudeCanonical_geometricStalk_of_closedFibre
             (haveI := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS i;
               (smallEtaleDerivedModulePullback B S hS i).obj E))) a b)
     (hφsurj : Function.Surjective (pointsMap B S hS _ φ.hom))
-    (x : GeometricPoint B S hS X.1) :
+    (x : GeometricPoint B S hS X.obj) :
     StacksDraft.TorAmplitude.HasTorAmplitudeCanonical
-        (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+        (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
           (inverseImageRingedSite B S hS f).O.obj)
         ((ModuleCat.restrictScalars.{u}
           (inverseImageStalkRingHom B S hS f x)).mapDerivedCategory.obj
@@ -530,17 +551,18 @@ theorem hasTorAmplitudeCanonical_geometricStalk_of_closedFibre
       (schemePointsHomeomorph B S hS (specFppfOver B S hS hR gR))
       (range_pointsMap_quotientSpecMap B S hS hR gR I hR₀)) x.image
   obtain ⟨u₀, hu₀⟩ := hφsurj x₀
-  obtain ⟨u, huu₀, hu⟩ := exists_specialization_lift_of_isDecentSpace B S hS X.1 X.2 hdec x₀
-    x.image hxx₀ _ φ.hom ((isEtale_iff_presheaf_of_yoneda B S hS φ.hom).1 hφ) u₀ hu₀
+  obtain ⟨u, huu₀, hu⟩ :=
+    exists_specialization_lift_of_isDecentSpace B S hS X.obj X.property hdec x₀
+      x.image hxx₀ _ φ.hom ((isEtale_iff_presheaf_of_yoneda B S hS φ.hom).1 hφ) u₀ hu₀
   obtain ⟨ū, hū, hval⟩ := exists_geometricPoint_lift_of_isEtale B S hS
-    (isAlgebraicSpace_yoneda B S hS _) X.2 φ.hom hφ x u hu
+    (isAlgebraicSpace_yoneda B S hS _) X.property φ.hom hφ x u hu
   have hx : geometricPointMap φ.hom ū = x := Subtype.ext hval
   subst hx
   rw [hasTorAmplitudeCanonical_geometricStalk_iff_hasTorAmplitudeAt B S hS hR gR hA gA f φ w hφf ū
     hφ E P eP]
   have hspec := huu₀.map (schemePointsHomeomorph B S hS (specFppfOver B S hS hA gA)).continuous
   rw [← hū] at hspec
-  exact hasTorAmplitudeAt_of_le_of_closedFibre B S hS f f₀ i hpb w φ hφ hφf d presentation hpres E
+  exact hasTorAmplitudeAt_of_le_of_closedFibre B S hS f f₀ i hpb w φ hφ d presentation hpres E
     P hP eP hA₀ φ₀ hφ₀ hsq hcomm hφf₀ a b hab u₀ (by rw [hu₀]; exact hx₀) _
     ((PrimeSpectrum.le_iff_specializes _ _).2 hspec)
 
@@ -548,7 +570,7 @@ theorem hasTorAmplitudeCanonical_geometricStalk_of_closedFibre
 chart `Spec A ⟶ X` presented by `d` variables over `R`, and `Li^*E` locally of finite Tor
 dimension over `f₀⁻¹𝒪_{𝒮₀}`, the object `E` locally has finite Tor dimension over `f⁻¹𝒪_𝒮`. -/
 theorem locallyHasFiniteTorDimension_of_chart (hI : I ≤ (⊥ : Ideal R).jacobson)
-    (hclosed : IsClosedMorphism B S hS f.hom) (hdec : IsDecentSpace B S hS X.1) (i : X₀ ⟶ X)
+    (hclosed : IsClosedMorphism B S hS f.hom) (hdec : IsDecentSpace B S hS X.obj) (i : X₀ ⟶ X)
     (hpb : IsPullback i.hom f₀.hom f.hom (yoneda.map (quotientSpecMap B S hS hR gR I hR₀)))
     {A : Type u} [CommRing A] [Algebra R A] (hAflat : Module.Flat R A)
     (hAfp : Algebra.FinitePresentation R A) {hA : B.Contains (Spec (CommRingCat.of A))}
@@ -561,7 +583,7 @@ theorem locallyHasFiniteTorDimension_of_chart (hI : I ≤ (⊥ : Ideal R).jacobs
     (hφf : yoneda.map (specFppfOverMap B S hS hR gR hA gA w) = φ.hom ≫ f.hom)
     (d : ℕ) (presentation : MvPolynomial (Fin d) R →ₐ[R] A)
     (hpres : Function.Surjective presentation)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (P : CochainComplex (ModuleCat.{u} A) ℤ)
     (hP : StacksDraft.PseudoCoherence.IsBoundedAboveFiniteFree P)
     (eP : letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
@@ -596,10 +618,10 @@ theorem locallyHasFiniteTorDimension_of_chart (hI : I ≤ (⊥ : Ideal R).jacobs
   have := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS i
   have := hAflat
   have := hAfp
-  have hqc₀ : IsQuasiCompactSpace B S hS X₀.1 :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X₀.1 X₀.2).2
+  have hqc₀ : IsQuasiCompactSpace B S hS X₀.obj :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X₀.obj X₀.property).2
       ⟨_, φ₀.hom, inferInstanceAs (IsAffine (Spec _)),
-        (surjective_iff_surjective_pointsMap B S hS X₀.1 X₀.2 _ φ₀.hom).2
+        (surjective_iff_surjective_pointsMap B S hS X₀.obj X₀.property _ φ₀.hom).2
           (surjective_pointsMap_of_isPullback B S hS hsq hφsurj), hφ₀⟩
   obtain ⟨a, b, hab⟩ := exists_stalkBound_of_locallyHasFiniteTorDimension B S hS f₀ hqc₀ _ _ hE₀
   exact locallyHasFiniteTorDimension_derivedScalarRestriction_of_stalkBound B S hS f _ E
@@ -629,8 +651,8 @@ theorem isRelativelyPerfect_of_isRelativelyPerfect_closedFibre
     (hpb : IsPullback i f₀ f (representedSpaceMap B S hS (quotientSpecMap B S hS hR gR I hR₀)))
     (hproper : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E)
     (hE₀ : haveI := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS i
       IsRelativelyPerfect B S hS f₀ (isFlat_snd_of_isPullback B S hS hpb hflat)
         (isLocallyOfFinitePresentation_snd_of_isPullback B S hS hpb hlfp)
@@ -641,15 +663,15 @@ theorem isRelativelyPerfect_of_isRelativelyPerfect_closedFibre
     isPullback_hom_of_isPullback B S hS hpb
   let 𝒮 : AlgebraicSpaces B S hS :=
     ⟨yoneda.obj (specFppfOver B S hS hR gR), isAlgebraicSpace_yoneda B S hS _⟩
-  have hqc : IsQuasiCompactSpace B S hS X.1 :=
+  have hqc : IsQuasiCompactSpace B S hS X.obj :=
     isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS f.hom
       ⟨specFppfOver B S hS hR gR, inferInstanceAs (IsAffine (Spec (CommRingCat.of R))),
         ⟨Iso.refl _⟩⟩ hproper.2.1.2
-  have hdec : IsDecentSpace B S hS X.1 :=
-    isDecentSpace_of_isDecent B S hS X.2 𝒮.2 f.hom (isDecentSpace_yoneda B S hS _)
-      (isDecent_of_isReasonable B S hS X.2 𝒮.2 f.hom
-        (isReasonable_of_isVeryReasonable B S hS X.2 𝒮.2
-          (isVeryReasonable_of_isQuasiSeparated B S hS X.2 𝒮.2
+  have hdec : IsDecentSpace B S hS X.obj :=
+    isDecentSpace_of_isDecent B S hS X.property 𝒮.property f.hom (isDecentSpace_yoneda B S hS _)
+      (isDecent_of_isReasonable B S hS X.property 𝒮.property f.hom
+        (isReasonable_of_isVeryReasonable B S hS X.property 𝒮.property
+          (isVeryReasonable_of_isQuasiSeparated B S hS X.property 𝒮.property
             (isQuasiSeparated_of_isSeparated B S hS hproper.1))))
   obtain ⟨A, _, hA, gA, φ, hφ, hφsurj⟩ := exists_specFppfOver_surjective_etale_chart B S hS X hqc
   obtain ⟨_, w, hφf, hAflat, hAfp⟩ := exists_algebra_of_chart B S hS hR gR hA gA f hflat hlfp φ hφ
@@ -657,7 +679,8 @@ theorem isRelativelyPerfect_of_isRelativelyPerfect_closedFibre
   obtain ⟨P, hP, ⟨eP⟩⟩ := exists_isBoundedAboveFiniteFree_etaleModulePullback_iso B S hS hA gA φ hφ
     E hE
   exact ⟨hE, locallyHasFiniteTorDimension_of_chart B S hS f f₀ hI
-    (isClosed_of_universallyClosed B S hS 𝒮.2 f.hom hproper.2.2) hdec i hpb' hAflat hAfp w φ hφ
+    (isClosed_of_universallyClosed B S hS 𝒮.property f.hom hproper.2.2) hdec i hpb' hAflat
+        hAfp w φ hφ
     hφsurj hφf d presentation hpres E P hP eP hE₀.2⟩
 
 end Main

@@ -77,14 +77,14 @@ variable (k : Type u) [Field k]
 /-- The nodal equation `xy` is a nonunit of `k[x, y]`. -/
 theorem not_isUnit_X_zero_mul_X_one :
     ¬ IsUnit ((MvPolynomial.X 0 : MvPolynomial (Fin 2) k) * MvPolynomial.X 1) := fun h =>
-  (MvPolynomial.X_prime (i := (0 : Fin 2)) (R := k)).not_isUnit (isUnit_of_mul_isUnit_left h)
+  (MvPolynomial.prime_X (i := (0 : Fin 2)) (R := k)).not_isUnit (isUnit_of_mul_isUnit_left h)
 
 /-- A product `X i * X j` of two variables does not divide `X i`. -/
 private theorem not_X_mul_X_dvd_left (i j : Fin 2) :
     ¬ ((MvPolynomial.X i : MvPolynomial (Fin 2) k) * MvPolynomial.X j ∣ MvPolynomial.X i) := by
   rintro ⟨c, hc⟩
   rw [mul_assoc] at hc
-  exact (MvPolynomial.X_prime (i := j) (R := k)).not_isUnit
+  exact (MvPolynomial.prime_X (i := j) (R := k)).not_isUnit
     (isUnit_of_dvd_one ⟨c, mul_left_cancel₀ (MvPolynomial.X_ne_zero i)
       (by rwa [mul_one])⟩)
 
@@ -151,7 +151,8 @@ branches.**
 
 This is where the dimension hypothesis enters.  The equivalence of conditions (2) and (6) of
 Tag 0C4D requires `topologicalKrullDim X = 1`, which `topologicalKrullDim_nodalPlaneScheme`
-supplies for the witness; with it, the known nodality of the stalk yields both numerical invariants of the node outright. -/
+supplies for the witness; with it, the known nodality of the stalk yields both numerical invariants
+of the node outright. -/
 @[sga "7 X 2.24" "partial"]
 theorem deltaInvariant_eq_one_and_numberOfGeometricBranches_eq_two_nodalPlaneScheme
     [IsAlgClosed k] :
@@ -172,7 +173,7 @@ theorem deltaInvariant_eq_one_and_numberOfGeometricBranches_eq_two_nodalPlaneSch
 theorem not_isUnit_X_zero_sq :
     ¬ IsUnit ((MvPolynomial.X 0 : MvPolynomial (Fin 2) k) ^ 2) := by
   rw [pow_two]
-  exact fun h => (MvPolynomial.X_prime (i := (0 : Fin 2)) (R := k)).not_isUnit
+  exact fun h => (MvPolynomial.prime_X (i := (0 : Fin 2)) (R := k)).not_isUnit
     (isUnit_of_mul_isUnit_left h)
 
 /-- **The coordinate ring of the double line is not a domain either**, so the control is outside

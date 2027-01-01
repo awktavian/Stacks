@@ -28,6 +28,9 @@ second construction (which agrees with that of the first,
   `Λ H^p(Lg_! H) ≅ H^p(Lg_!(Λ H))`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Stack.LisseEtale.hasPointwiseLeftDerivedFunctor_moduleLowerShriek_standard
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -36,9 +39,6 @@ open Stacks.Cohomology.DerivedLowerShriek
 namespace AlgebraicGeometry.Stack.LisseEtale
 
 universe u w
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] isContinuous_inclusion' isCocontinuous_inclusion'
   isContinuous_inclusion_topology' isCocontinuous_inclusion_topology'

@@ -67,8 +67,8 @@ as points of the prime spectrum. The second indexing is the one
 Stacks 02QG in this repository use. -/
 def minimalPrimesEquivPrimeSpectrum (R : Type*) [CommRing R] :
     ↥(minimalPrimes R) ≃ {q : PrimeSpectrum R // q.asIdeal ∈ minimalPrimes R} where
-  toFun p := ⟨⟨p.1, p.2.1.1⟩, p.2⟩
-  invFun q := ⟨q.1.asIdeal, q.2⟩
+  toFun p := ⟨⟨p.val, p.property.1.1⟩, p.property⟩
+  invFun q := ⟨q.val.asIdeal, q.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -86,7 +86,7 @@ the irreducible components of `X` as integral closed subspaces, Remark 0EE8 in t
 `|X|`. -/
 def irreducibleComponentSubspaceEquiv :
     IrreducibleComponentSubspace B S hS hX ≃ irreducibleComponents (points B S hS X) where
-  toFun V := ⟨subspacePointSet B S hS X V.1.subspace, V.2.2.2⟩
+  toFun V := ⟨subspacePointSet B S hS X V.val.subspace, V.property.2.2⟩
   invFun V := ⟨integralClosedSubspaceOfComponent B S hS hX hdec V,
     (integralClosedSubspaceOfComponent B S hS hX hdec V).isClosedSubspace,
     (integralClosedSubspaceOfComponent B S hS hX hdec V).isIntegralSpace, by
@@ -95,7 +95,7 @@ def irreducibleComponentSubspaceEquiv :
             (integralClosedSubspaceOfComponent B S hS hX hdec V).subspace.ι) =
           (V : Set (points B S hS X)) from
         subspacePointSet_integralClosedSubspaceOfComponent B S hS hX hdec V]
-      exact V.2⟩
+      exact V.property⟩
   left_inv V := by
     refine Subtype.ext (injective_integralClosedSubspaceSupport B S hS hX
       (IrreducibleCloseds.ext ?_))
@@ -108,7 +108,7 @@ def irreducibleComponentSubspaceEquiv :
 fixed point of `|X|`. -/
 def irreducibleComponentSubspaceThroughEquiv (x : points B S hS X) :
     {V : IrreducibleComponentSubspace B S hS hX //
-        x ∈ subspacePointSet B S hS X V.1.subspace} ≃
+        x ∈ subspacePointSet B S hS X V.val.subspace} ≃
       {V : irreducibleComponents (points B S hS X) // x ∈ (V : Set (points B S hS X))} :=
   (irreducibleComponentSubspaceEquiv B S hS hX hdec).subtypeEquiv fun _ => Iff.rfl
 
@@ -134,13 +134,13 @@ theorem finsum_minimalPrimes_eq_finsum_componentSubspace {M : Type v} [AddCommMo
     (F : ↥(minimalPrimes ((chartScheme W).presheaf.stalk u)) → M) :
     ∑ᶠ p : ↥(minimalPrimes ((chartScheme W).presheaf.stalk u)), F p =
       ∑ᶠ V : {V : IrreducibleComponentSubspace B S hS hX //
-          chartSchemeToPoints B S hS X W u ∈ subspacePointSet B S hS X V.1.subspace},
+          chartSchemeToPoints B S hS X W u ∈ subspacePointSet B S hS X V.val.subspace},
         ∑ᶠ p : {p : ↥(minimalPrimes ((chartScheme W).presheaf.stalk u)) //
             ((componentOfBranch B S hS hX hdec W u
-                (minimalPrimesEquivPrimeSpectrum _ p)).1 :
-              irreducibleComponents (points B S hS X)).1 =
-              subspacePointSet B S hS X V.1.1.subspace},
-          F p.1 := by
+                (minimalPrimesEquivPrimeSpectrum _ p)).val :
+              irreducibleComponents (points B S hS X)).val =
+              subspacePointSet B S hS X V.val.val.subspace},
+          F p.val := by
   classical
   set e := minimalPrimesEquivPrimeSpectrum ((chartScheme W).presheaf.stalk u) with he
   set ec := irreducibleComponentSubspaceThroughEquiv B S hS hX hdec
@@ -151,10 +151,10 @@ theorem finsum_minimalPrimes_eq_finsum_componentSubspace {M : Type v} [AddCommMo
     Finite.of_equiv _ e
   -- the condition on a branch of lying on a given component, in the two indexings
   have hiff : ∀ (V : {V : IrreducibleComponentSubspace B S hS hX //
-        chartSchemeToPoints B S hS X W u ∈ subspacePointSet B S hS X V.1.subspace})
+        chartSchemeToPoints B S hS X W u ∈ subspacePointSet B S hS X V.val.subspace})
       (p : ↥(minimalPrimes ((chartScheme W).presheaf.stalk u))),
-      ((cob (e p)).1 : irreducibleComponents (points B S hS X)).1 =
-          subspacePointSet B S hS X V.1.1.subspace ↔ cob (e p) = ec V := by
+      ((cob (e p)).val : irreducibleComponents (points B S hS X)).val =
+          subspacePointSet B S hS X V.val.val.subspace ↔ cob (e p) = ec V := by
     refine fun V p => ⟨fun h => Subtype.ext (Subtype.ext h), fun h => ?_⟩
     exact congrArg (fun T : irreducibleComponents (points B S hS X) =>
       (T : Set (points B S hS X))) (congrArg Subtype.val h)
@@ -163,20 +163,20 @@ theorem finsum_minimalPrimes_eq_finsum_componentSubspace {M : Type v} [AddCommMo
     (fun q => F (e.symm q))
   have h3 : ∑ᶠ V' : {V' : irreducibleComponents (points B S hS X) //
         chartSchemeToPoints B S hS X W u ∈ (V' : Set (points B S hS X))},
-        ∑ᶠ q : {q // cob q = V'}, F (e.symm q.1) =
+        ∑ᶠ q : {q // cob q = V'}, F (e.symm q.val) =
       ∑ᶠ V : {V : IrreducibleComponentSubspace B S hS hX //
-        chartSchemeToPoints B S hS X W u ∈ subspacePointSet B S hS X V.1.subspace},
-        ∑ᶠ q : {q // cob q = ec V}, F (e.symm q.1) :=
+        chartSchemeToPoints B S hS X W u ∈ subspacePointSet B S hS X V.val.subspace},
+        ∑ᶠ q : {q // cob q = ec V}, F (e.symm q.val) :=
     (finsum_comp_equiv ec
-      (f := fun V' => ∑ᶠ q : {q // cob q = V'}, F (e.symm q.1))).symm
+      (f := fun V' => ∑ᶠ q : {q // cob q = V'}, F (e.symm q.val))).symm
   rw [h1, h2, h3]
   refine finsum_congr fun V => ?_
   have hstep : ∑ᶠ p : {p : ↥(minimalPrimes ((chartScheme W).presheaf.stalk u)) //
-        ((cob (e p)).1 : irreducibleComponents (points B S hS X)).1 =
-          subspacePointSet B S hS X V.1.1.subspace}, F p.1 =
-      ∑ᶠ q : {q // cob q = ec V}, F (e.symm q.1) := by
+        ((cob (e p)).val : irreducibleComponents (points B S hS X)).val =
+          subspacePointSet B S hS X V.val.val.subspace}, F p.val =
+      ∑ᶠ q : {q // cob q = ec V}, F (e.symm q.val) := by
     exact (finsum_comp_equiv (Equiv.subtypeEquiv e (hiff V)).symm
-      (f := fun p => F p.1)).symm
+      (f := fun p => F p.val)).symm
   exact hstep.symm
 
 end ComponentSubspaces

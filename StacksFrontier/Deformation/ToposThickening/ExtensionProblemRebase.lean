@@ -37,15 +37,15 @@ base ring `f⁻¹𝒪_{Spec A}` is the same for every thickening (the `07YZ` rou
 @[expose] public noncomputable section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe v u w v₁ u₁ w₁ v₂ u₂ w₂
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedTopos.{v, u, w}} {B₁ : RingedTopos.{v₁, u₁, w₁}}
-  {B₂ : RingedTopos.{v₂, u₂, w₂}}
+variable {X : RingedSite.{u, v, w}} {B₁ : RingedSite.{u₁, v₁, w₁}}
+  {B₂ : RingedSite.{u₂, v₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B₁.J.HasSheafCompose (forget RingCat.{w₁})]
   [B₂.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

@@ -116,7 +116,7 @@ lemma endoConj_map_map {E E' : C} {a b : ℕ}
       F'.map (endoConj G e (G.map φ)) := by
   have h : G.map (F.map φ) ≫ e.hom.app ((F.endoIter b).obj E') =
       e.hom.app ((F.endoIter a).obj E) ≫ F'.map (G.map φ) := e.hom.naturality φ
-  show (F'.map (endoIterCommIso G e a E).inv ≫ e.inv.app ((F.endoIter a).obj E)) ≫
+  change (F'.map (endoIterCommIso G e a E).inv ≫ e.inv.app ((F.endoIter a).obj E)) ≫
       G.map (F.map φ) ≫ e.hom.app ((F.endoIter b).obj E') ≫
         F'.map (endoIterCommIso G e b E').hom = _
   rw [Category.assoc, reassoc_of% h, Iso.inv_hom_id_app_assoc]
@@ -215,7 +215,7 @@ namespace AlgebraicGeometry
 /-- Pullback of finite locally free modules along a morphism of schemes. -/
 noncomputable def Scheme.Vect.pullback {X Y : Scheme.{u}} (f : X ⟶ Y) : Y.Vect ⥤ X.Vect :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ Scheme.Modules.pullback f)
-    (fun M ↦ SheafOfModules.IsFiniteLocallyFree.pullback_scheme f M.1 M.2)
+    (fun M ↦ SheafOfModules.IsFiniteLocallyFree.pullback_scheme f M.obj M.property)
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (p : ℕ) [Fact p.Prime]
   (hX : IsInCharacteristic X p) (hY : IsInCharacteristic Y p)
@@ -235,7 +235,7 @@ noncomputable def frobeniusVectPullbackIso :
     frobeniusPullback Y p hY ⋙ Scheme.Vect.pullback f ≅
       Scheme.Vect.pullback f ⋙ frobeniusPullback X p hX :=
   NatIso.ofComponents
-    (fun M ↦ ObjectProperty.isoMk _ ((frobeniusModulesPullbackIso f p hX hY).app M.1))
+    (fun M ↦ ObjectProperty.isoMk _ ((frobeniusModulesPullbackIso f p hX hY).app M.obj))
     (fun g ↦ (ObjectProperty.ι _).map_injective
       ((frobeniusModulesPullbackIso f p hX hY).hom.naturality g.hom))
 

@@ -34,6 +34,8 @@ homomorphism on `V` agree on the overlap, the target vanishing there.
 * [Stacks Project, Tag 08JY](https://stacks.math.columbia.edu/tag/08JY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -52,7 +54,7 @@ open QuasiCoherentDescent
 with the inverse images of a morphism of modules. -/
 theorem modulePullback_map_comp_canonicalComparison_of_eq {A P Q : AlgebraicSpaces B S hS}
     {a b : P ⟶ Q} (hab : a = b) (fi : Q ⟶ A) (h : a ≫ fi = b ≫ fi)
-    {M N : Modules.{u, u} B S hS Q.1 Q.2} {M' N' : Modules.{u, u} B S hS A.1 A.2}
+    {M N : Modules.{u, u} B S hS Q.obj Q.property} {M' N' : Modules.{u, u} B S hS A.obj A.property}
     (_eM : M = (modulePullback B S hS fi).obj M') (_eN : N = (modulePullback B S hS fi).obj N')
     (γ : (modulePullback B S hS fi).obj M' ⟶ (modulePullback B S hS fi).obj N') :
     (modulePullback B S hS a).map γ ≫ (canonicalComparison a b fi fi h N').hom =
@@ -67,7 +69,7 @@ theorem modulePullback_map_comp_canonicalComparison_of_eq {A P Q : AlgebraicSpac
 theorem bijective_modulePullback_map_of_isFpqcCovering_of_isZero
     {W : AlgebraicSpaces B S hS} (Zi : Bool → AlgebraicSpaces B S hS) (c : ∀ i, Zi i ⟶ W)
     (hcov : IsFpqcCovering B S hS fun i => (c i).hom) (hmono : Mono (c true))
-    (A Bb : Modules.{u, u} B S hS W.1 W.2)
+    (A Bb : Modules.{u, u} B S hS W.obj W.property)
     (hA : A.IsQuasicoherentOnSite) (hB : Bb.IsQuasicoherentOnSite)
     (hzero : IsZero ((modulePullback B S hS (c false)).obj Bb)) :
     Function.Bijective (fun α : A ⟶ Bb ↦ (modulePullback B S hS (c true)).map α) := by
@@ -105,16 +107,16 @@ a bijection `Hom(A, Bb) ≃ Hom(k^*A, k^*Bb)`. -/
 theorem bijective_modulePullback_map_of_isOpenImmersion_of_isZero
     {W W' V : AlgebraicSpaces B S hS} (k : W' ⟶ W) (v : V ⟶ W)
     (hk : IsOpenImmersion B S hS k.hom) (hv : IsOpenImmersion B S hS v.hom)
-    (hjs : ∀ x : points B S hS W.1, x ∈ Set.range (pointsMap B S hS W'.1 k.hom) ∨
-      x ∈ Set.range (pointsMap B S hS V.1 v.hom))
-    (A Bb : Modules.{u, u} B S hS W.1 W.2)
+    (hjs : ∀ x : points B S hS W.obj, x ∈ Set.range (pointsMap B S hS W'.obj k.hom) ∨
+      x ∈ Set.range (pointsMap B S hS V.obj v.hom))
+    (A Bb : Modules.{u, u} B S hS W.obj W.property)
     (hA : A.IsQuasicoherentOnSite) (hB : Bb.IsQuasicoherentOnSite)
     (hzero : IsZero ((modulePullback B S hS v).obj Bb)) :
     Function.Bijective (fun α : A ⟶ Bb ↦ (modulePullback B S hS k).map α) := by
   have hcov : IsFpqcCovering B S hS fun b =>
       (Bool.casesOn (motive := fun b => Bool.casesOn b V W' ⟶ W) b v k).hom := by
     refine isFpqcCovering_of_isZariskiCovering B S hS (fun b => (Bool.casesOn b V W' :
-        AlgebraicSpaces B S hS).1) _ W.property (fun b => (Bool.casesOn b V W' :
+        AlgebraicSpaces B S hS).obj) _ W.property (fun b => (Bool.casesOn b V W' :
         AlgebraicSpaces B S hS).property) ⟨fun b => ?_, fun x => ?_⟩
     · cases b
       · exact hv
@@ -136,18 +138,18 @@ bijection.**  For an open immersion `k : W' ⟶ W` and quasi-coherent `𝒪_W`-m
 `Bb` of finite type with support in the image of `|W'|`, the map `α ↦ k^*α` is a bijection
 `Hom(A, Bb) ≃ Hom(k^*A, k^*Bb)`. -/
 theorem bijective_modulePullback_map_of_supportOfSheaf_subset_range {W W' : AlgebraicSpaces B S hS}
-    (k : W' ⟶ W) (hk : IsOpenImmersion B S hS k.hom) (A Bb : Modules.{u, u} B S hS W.1 W.2)
+    (k : W' ⟶ W) (hk : IsOpenImmersion B S hS k.hom) (A Bb : Modules.{u, u} B S hS W.obj W.property)
     (hA : A.IsQuasicoherentOnSite) (hB : Bb.IsQuasicoherentOnSite)
     (hBft : SheafOfModules.IsFiniteTypeOnSite Bb)
-    (hsupp : supportOfSheaf B S hS W.1 ((SheafOfModules.toSheaf _).obj Bb) ⊆
-      Set.range (pointsMap B S hS W'.1 k.hom)) :
+    (hsupp : supportOfSheaf B S hS W.obj ((SheafOfModules.toSheaf _).obj Bb) ⊆
+      Set.range (pointsMap B S hS W'.obj k.hom)) :
     Function.Bijective (fun α : A ⟶ Bb ↦ (modulePullback B S hS k).map α) := by
-  have hZ : IsClosed (supportOfSheaf B S hS W.1 ((SheafOfModules.toSheaf _).obj Bb)) :=
+  have hZ : IsClosed (supportOfSheaf B S hS W.obj ((SheafOfModules.toSheaf _).obj Bb)) :=
     have := hBft
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS W.1 W.property Bb
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS W.obj W.property Bb
   obtain ⟨V, v, hv, hvrange⟩ : ∃ (V : AlgebraicSpaces B S hS) (v : V ⟶ W),
-      IsOpenImmersion B S hS v.hom ∧ Set.range (pointsMap B S hS V.1 v.hom) =
-        (supportOfSheaf B S hS W.1 ((SheafOfModules.toSheaf _).obj Bb))ᶜ := by
+      IsOpenImmersion B S hS v.hom ∧ Set.range (pointsMap B S hS V.obj v.hom) =
+        (supportOfSheaf B S hS W.obj ((SheafOfModules.toSheaf _).obj Bb))ᶜ := by
     have hVos := isOpenSubspace_openSubspaceOfPoints B S hS W.property _ hZ.isOpen_compl
     exact ⟨⟨_, hVos.1⟩, ObjectProperty.homMk _, hVos.2,
       range_pointsMap_ι_openSubspaceOfPoints B S hS _⟩
@@ -157,11 +159,11 @@ theorem bijective_modulePullback_map_of_supportOfSheaf_subset_range {W W' : Alge
       Bb, Set.eq_empty_iff_forall_notMem]
     intro y hy
     exact (hvrange ▸ Set.mem_range_self y :
-      pointsMap B S hS V.1 v.hom y ∈ (supportOfSheaf B S hS W.1
+      pointsMap B S hS V.obj v.hom y ∈ (supportOfSheaf B S hS W.obj
         ((SheafOfModules.toSheaf _).obj Bb))ᶜ) hy
   refine bijective_modulePullback_map_of_isOpenImmersion_of_isZero k v hk hv (fun x => ?_)
     A Bb hA hB hvzero
-  by_cases hx : x ∈ supportOfSheaf B S hS W.1 ((SheafOfModules.toSheaf _).obj Bb)
+  by_cases hx : x ∈ supportOfSheaf B S hS W.obj ((SheafOfModules.toSheaf _).obj Bb)
   · exact Or.inl (hsupp hx)
   · exact Or.inr (hvrange ▸ hx)
 

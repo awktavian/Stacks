@@ -70,9 +70,9 @@ section
 variable (p : X ⥤ C) (x : X) {V : C} (a : p.obj x ⟶ V)
 
 /-- The target of a lift of `x` along `a : p(x) ⟶ V` lies over `V`. -/
-public lemma liftAlong_base_obj (t : LiftAlong p x a) : p.obj t.1.right = V := by
-  have ht := t.2
-  change (Under.post (X := x) p).obj t.1 = Under.mk a at ht
+public lemma liftAlong_base_obj (t : LiftAlong p x a) : p.obj t.val.right = V := by
+  have ht := t.property
+  change (Under.post (X := x) p).obj t.val = Under.mk a at ht
   exact congrArg (fun o : Under (p.obj x) => o.right) ht
 
 /-- The right component of a transport along an equality of objects of `Under` is a transport. -/
@@ -82,27 +82,27 @@ private lemma eqToHom_right_eq {Y : C} {o o' : Under Y} (h : o = o') (h' : o.rig
   rfl
 
 /-- The structure arrow of a lift of `x` along `a` lies over `a`. -/
-public lemma liftAlong_isHomLift (t : LiftAlong p x a) : p.IsHomLift a t.1.hom := by
-  apply IsHomLift.of_fac' p a t.1.hom rfl (liftAlong_base_obj p x a t)
-  have h := Under.w (eqToHom t.2)
+public lemma liftAlong_isHomLift (t : LiftAlong p x a) : p.IsHomLift a t.val.hom := by
+  apply IsHomLift.of_fac' p a t.val.hom rfl (liftAlong_base_obj p x a t)
+  have h := Under.w (eqToHom t.property)
   rw [eqToHom_right_eq _ (liftAlong_base_obj p x a t)] at h
-  have h2 : p.map t.1.hom ≫ eqToHom (liftAlong_base_obj p x a t) = a := h
+  have h2 : p.map t.val.hom ≫ eqToHom (liftAlong_base_obj p x a t) = a := h
   simp [← h2]
 
 /-- A morphism of lifts of `x` along `a` lies over the identity of `V`. -/
 public lemma liftAlong_morphism_isHomLift {s t : LiftAlong p x a} (m : s ⟶ t) :
-    p.IsHomLift (𝟙 V) m.1.right := by
-  have hm : (Under.post (X := x) p).IsHomLift (𝟙 (Under.mk a)) m.1 := m.2
-  have hfac := IsHomLift.fac' (Under.post (X := x) p) (𝟙 (Under.mk a)) m.1
+    p.IsHomLift (𝟙 V) m.val.right := by
+  have hm : (Under.post (X := x) p).IsHomLift (𝟙 (Under.mk a)) m.val := m.property
+  have hfac := IsHomLift.fac' (Under.post (X := x) p) (𝟙 (Under.mk a)) m.val
   have hforget := congrArg ((Under.forget (p.obj x)).map) hfac
-  apply IsHomLift.of_fac' p (𝟙 V) m.1.right
+  apply IsHomLift.of_fac' p (𝟙 V) m.val.right
     (liftAlong_base_obj p x a s) (liftAlong_base_obj p x a t)
-  have hforget' : p.map m.1.right =
-      (eqToHom s.2).right ≫ 𝟙 V ≫ (eqToHom t.2.symm).right := by
+  have hforget' : p.map m.val.right =
+      (eqToHom s.property).right ≫ 𝟙 V ≫ (eqToHom t.property.symm).right := by
     simpa [← Under.post_forget_eq_forget_comp, Functor.comp_map, Under.post]
       using hforget
-  rwa [eqToHom_right_eq s.2 (liftAlong_base_obj p x a s),
-    eqToHom_right_eq t.2.symm (liftAlong_base_obj p x a t).symm] at hforget'
+  rwa [eqToHom_right_eq s.property (liftAlong_base_obj p x a s),
+    eqToHom_right_eq t.property.symm (liftAlong_base_obj p x a t).symm] at hforget'
 
 /-- An arrow out of `x` lying over `a` is a lift of `x` along `a`. -/
 public def liftAlongMk {z : X} (hz : p.obj z = V) (g : x ⟶ z) (hg : p.IsHomLift a g) :
@@ -116,20 +116,20 @@ public def liftAlongMk {z : X} (hz : p.obj z = V) (g : x ⟶ z) (hg : p.IsHomLif
 /-- The target of the lift attached to an arrow out of `x` is the target of that arrow. -/
 @[simp]
 public lemma liftAlongMk_right {z : X} (hz : p.obj z = V) (g : x ⟶ z)
-    (hg : p.IsHomLift a g) : (liftAlongMk p x a hz g hg).1.right = z := rfl
+    (hg : p.IsHomLift a g) : (liftAlongMk p x a hz g hg).val.right = z := rfl
 
 /-- The structure arrow of the lift attached to an arrow out of `x` is that arrow. -/
 @[simp]
 public lemma liftAlongMk_hom {z : X} (hz : p.obj z = V) (g : x ⟶ z)
-    (hg : p.IsHomLift a g) : (liftAlongMk p x a hz g hg).1.hom = g := rfl
+    (hg : p.IsHomLift a g) : (liftAlongMk p x a hz g hg).val.hom = g := rfl
 
 /-- An isomorphism over the identity of `V` commuting with the structure arrows is an
 isomorphism of lifts. -/
-public def liftAlongIsoMk {s t : LiftAlong p x a} (e : s.1.right ≅ t.1.right)
-    (he : p.IsHomLift (𝟙 V) e.hom) (hw : s.1.hom ≫ e.hom = t.1.hom) : s ≅ t := by
+public def liftAlongIsoMk {s t : LiftAlong p x a} (e : s.val.right ≅ t.val.right)
+    (he : p.IsHomLift (𝟙 V) e.hom) (hw : s.val.hom ≫ e.hom = t.val.hom) : s ≅ t := by
   refine Functor.Fiber.isoMk (Under.isoMk e hw) ?_
   apply IsHomLift.of_fac' (Under.post (X := x) p) (𝟙 (Under.mk a))
-    (Under.isoMk e hw).hom s.2 t.2
+    (Under.isoMk e hw).hom s.property t.property
   apply Under.UnderMorphism.ext
   change p.map e.hom = _
   rw [IsHomLift.fac' p (𝟙 V) e.hom]
@@ -146,24 +146,24 @@ variable {p : X ⥤ C} {x x' : X} {V V' : C} {a : p.obj x ⟶ V} {a' : p.obj x' 
 `g : V' ⟶ V` into one and the same object of `X`, compatibly with their structure arrows, are
 isomorphic as lifts, hence have the same class. -/
 public lemma liftAlongClassMk_eq_of_cartesian {g : V' ⟶ V} {w : X}
-    (s t : LiftAlong p x' a') (χ : s.1.right ⟶ w) (χ' : t.1.right ⟶ w)
+    (s t : LiftAlong p x' a') (χ : s.val.right ⟶ w) (χ' : t.val.right ⟶ w)
     (hχ : p.IsStronglyCartesian g χ) (hχ' : p.IsStronglyCartesian g χ')
-    (h : s.1.hom ≫ χ = t.1.hom ≫ χ') :
+    (h : s.val.hom ≫ χ = t.val.hom ≫ χ') :
     liftAlongClassMk s = liftAlongClassMk t := by
   have hsc : p.IsCartesian g χ := inferInstance
   have hsc' : p.IsCartesian g χ' := inferInstance
-  have hs : p.IsHomLift a' s.1.hom := liftAlong_isHomLift p x' a' s
-  have ht : p.IsHomLift a' t.1.hom := liftAlong_isHomLift p x' a' t
-  let sF : p.Fiber V' := ⟨s.1.right, liftAlong_base_obj p x' a' s⟩
-  let tF : p.Fiber V' := ⟨t.1.right, liftAlong_base_obj p x' a' t⟩
+  have hs : p.IsHomLift a' s.val.hom := liftAlong_isHomLift p x' a' s
+  have ht : p.IsHomLift a' t.val.hom := liftAlong_isHomLift p x' a' t
+  let sF : p.Fiber V' := ⟨s.val.right, liftAlong_base_obj p x' a' s⟩
+  let tF : p.Fiber V' := ⟨t.val.right, liftAlong_base_obj p x' a' t⟩
   let e : sF ≅ tF := Functor.fiberIsoOfCartesian g χ χ' hsc hsc'
-  let E : s.1.right ≅ t.1.right := Functor.Fiber.fiberInclusion.mapIso e
-  have hE : p.IsHomLift (𝟙 V') E.hom := e.hom.2
+  let E : s.val.right ≅ t.val.right := Functor.Fiber.fiberInclusion.mapIso e
+  have hE : p.IsHomLift (𝟙 V') E.hom := e.hom.property
   have hEfac : E.hom ≫ χ' = χ :=
     Functor.fiberIsoOfCartesian_hom_fac (z := sF) (z' := tF) g χ χ' hsc hsc'
-  have hcomp : p.IsHomLift a' (s.1.hom ≫ E.hom) :=
-    IsHomLift.comp_lift_id_right' p a' s.1.hom V' E.hom
-  have hw : s.1.hom ≫ E.hom = t.1.hom := by
+  have hcomp : p.IsHomLift a' (s.val.hom ≫ E.hom) :=
+    IsHomLift.comp_lift_id_right' p a' s.val.hom V' E.hom
+  have hw : s.val.hom ≫ E.hom = t.val.hom := by
     refine Functor.IsStronglyCartesian.ext p g χ' a' ?_
     rw [Category.assoc, hEfac, h]
   exact Quotient.sound ⟨liftAlongIsoMk p x' a' E hE hw⟩
@@ -174,44 +174,44 @@ arrow `χ : w ⟶ t.right` lying over `g`, the lift of `x'` along `a'` whose str
 the factorization of `ξ` followed by the structure arrow of `t` through `χ`. -/
 public noncomputable def liftAlongBaseChange {u : p.obj x' ⟶ p.obj x} {g : V' ⟶ V} {w : X}
     (hw : p.obj w = V') (t : LiftAlong p x a) (ξ : x' ⟶ x) (hξ : p.IsHomLift u ξ)
-    (χ : w ⟶ t.1.right) (hχ : p.IsStronglyCartesian g χ) (hsq : u ≫ a = a' ≫ g) :
+    (χ : w ⟶ t.val.right) (hχ : p.IsStronglyCartesian g χ) (hsq : u ≫ a = a' ≫ g) :
     LiftAlong p x' a' := by
-  have ht : p.IsHomLift a t.1.hom := liftAlong_isHomLift p x a t
-  have hcomp : p.IsHomLift (u ≫ a) (ξ ≫ t.1.hom) := inferInstance
+  have ht : p.IsHomLift a t.val.hom := liftAlong_isHomLift p x a t
+  have hcomp : p.IsHomLift (u ≫ a) (ξ ≫ t.val.hom) := inferInstance
   exact liftAlongMk p x' a' hw
-    (Functor.IsStronglyCartesian.map p g χ hsq (ξ ≫ t.1.hom))
-    (Functor.IsStronglyCartesian.map_isHomLift p g χ hsq (ξ ≫ t.1.hom))
+    (Functor.IsStronglyCartesian.map p g χ hsq (ξ ≫ t.val.hom))
+    (Functor.IsStronglyCartesian.map_isHomLift p g χ hsq (ξ ≫ t.val.hom))
 
 /-- The target of the base change of a lift is the source of the cartesian arrow. -/
 @[simp]
 public lemma liftAlongBaseChange_right {u : p.obj x' ⟶ p.obj x} {g : V' ⟶ V} {w : X}
     (hw : p.obj w = V') (t : LiftAlong p x a) (ξ : x' ⟶ x) (hξ : p.IsHomLift u ξ)
-    (χ : w ⟶ t.1.right) (hχ : p.IsStronglyCartesian g χ) (hsq : u ≫ a = a' ≫ g) :
-    (liftAlongBaseChange (a' := a') hw t ξ hξ χ hχ hsq).1.right = w := rfl
+    (χ : w ⟶ t.val.right) (hχ : p.IsStronglyCartesian g χ) (hsq : u ≫ a = a' ≫ g) :
+    (liftAlongBaseChange (a' := a') hw t ξ hξ χ hχ hsq).val.right = w := rfl
 
 /-- The structure arrow of the base change of a lift factors `ξ` followed by the structure
 arrow of the lift through the cartesian arrow `χ`. -/
 public lemma liftAlongBaseChange_fac {u : p.obj x' ⟶ p.obj x} {g : V' ⟶ V} {w : X}
     (hw : p.obj w = V') (t : LiftAlong p x a) (ξ : x' ⟶ x) (hξ : p.IsHomLift u ξ)
-    (χ : w ⟶ t.1.right) (hχ : p.IsStronglyCartesian g χ) (hsq : u ≫ a = a' ≫ g) :
-    (liftAlongBaseChange (a' := a') hw t ξ hξ χ hχ hsq).1.hom ≫ χ = ξ ≫ t.1.hom := by
-  have ht : p.IsHomLift a t.1.hom := liftAlong_isHomLift p x a t
-  have hcomp : p.IsHomLift (u ≫ a) (ξ ≫ t.1.hom) := inferInstance
-  exact Functor.IsStronglyCartesian.fac p g χ hsq (ξ ≫ t.1.hom)
+    (χ : w ⟶ t.val.right) (hχ : p.IsStronglyCartesian g χ) (hsq : u ≫ a = a' ≫ g) :
+    (liftAlongBaseChange (a' := a') hw t ξ hξ χ hχ hsq).val.hom ≫ χ = ξ ≫ t.val.hom := by
+  have ht : p.IsHomLift a t.val.hom := liftAlong_isHomLift p x a t
+  have hcomp : p.IsHomLift (u ≫ a) (ξ ≫ t.val.hom) := inferInstance
+  exact Functor.IsStronglyCartesian.fac p g χ hsq (ξ ≫ t.val.hom)
 
 /-- A lift carrying a strongly cartesian arrow over the identity of `V'` to a second lift,
 compatibly with the structure arrows, has the class of that second lift. -/
 public lemma liftAlongClassMk_eq_of_cartesian_id (s t : LiftAlong p x' a')
-    (χ : s.1.right ⟶ t.1.right) (hχ : p.IsStronglyCartesian (𝟙 V') χ)
-    (h : s.1.hom ≫ χ = t.1.hom) : liftAlongClassMk s = liftAlongClassMk t := by
-  have hid : p.IsHomLift (𝟙 V') (𝟙 t.1.right) :=
+    (χ : s.val.right ⟶ t.val.right) (hχ : p.IsStronglyCartesian (𝟙 V') χ)
+    (h : s.val.hom ≫ χ = t.val.hom) : liftAlongClassMk s = liftAlongClassMk t := by
+  have hid : p.IsHomLift (𝟙 V') (𝟙 t.val.right) :=
     IsHomLift.id (liftAlong_base_obj p x' a' t)
-  refine liftAlongClassMk_eq_of_cartesian s t χ (𝟙 t.1.right) hχ inferInstance ?_
+  refine liftAlongClassMk_eq_of_cartesian s t χ (𝟙 t.val.right) hχ inferInstance ?_
   simpa using h
 
 /-- Base change along an identity square recovers the class of the lift. -/
 public lemma liftAlongClassMk_baseChange_id {w : X} (hw : p.obj w = V) (t : LiftAlong p x a)
-    (χ : w ⟶ t.1.right) (hχ : p.IsStronglyCartesian (𝟙 V) χ) :
+    (χ : w ⟶ t.val.right) (hχ : p.IsStronglyCartesian (𝟙 V) χ) :
     liftAlongClassMk
         (liftAlongBaseChange (a' := a) hw t (𝟙 x) (IsHomLift.id rfl) χ hχ (by simp)) =
       liftAlongClassMk t := by
@@ -228,11 +228,11 @@ public lemma liftAlongClassMk_baseChange_comp {x₁ x₂ : X} {V₁ V₂ : C}
     {g₁ : V₁ ⟶ V} {g₂ : V₂ ⟶ V₁} {w₁ w₂ : X}
     (hw₁ : p.obj w₁ = V₁) (hw₂ : p.obj w₂ = V₂) (t : LiftAlong p x a)
     (ξ₁ : x₁ ⟶ x) (hξ₁ : p.IsHomLift u₁ ξ₁) (ξ₂ : x₂ ⟶ x₁) (hξ₂ : p.IsHomLift u₂ ξ₂)
-    (χ₁ : w₁ ⟶ t.1.right) (hχ₁ : p.IsStronglyCartesian g₁ χ₁) (hsq₁ : u₁ ≫ a = a₁ ≫ g₁)
+    (χ₁ : w₁ ⟶ t.val.right) (hχ₁ : p.IsStronglyCartesian g₁ χ₁) (hsq₁ : u₁ ≫ a = a₁ ≫ g₁)
     (χ₂ : w₂ ⟶ w₁) (hχ₂ : p.IsStronglyCartesian g₂ χ₂) (hsq₂ : u₂ ≫ a₁ = a₂ ≫ g₂)
-    (s : LiftAlong p x₂ a₂) (χ : s.1.right ⟶ t.1.right)
+    (s : LiftAlong p x₂ a₂) (χ : s.val.right ⟶ t.val.right)
     (hχ : p.IsStronglyCartesian (g₂ ≫ g₁) χ)
-    (hs : s.1.hom ≫ χ = (ξ₂ ≫ ξ₁) ≫ t.1.hom) :
+    (hs : s.val.hom ≫ χ = (ξ₂ ≫ ξ₁) ≫ t.val.hom) :
     liftAlongClassMk
         (liftAlongBaseChange (a' := a₂) hw₂
           (liftAlongBaseChange (a' := a₁) hw₁ t ξ₁ hξ₁ χ₁ hχ₁ hsq₁) ξ₂ hξ₂ χ₂ hχ₂ hsq₂) =
@@ -242,8 +242,8 @@ public lemma liftAlongClassMk_baseChange_comp {x₁ x₂ : X} {V₁ V₂ : C}
   have e₁ := liftAlongBaseChange_fac (a' := a₂) hw₂
     (liftAlongBaseChange (a' := a₁) hw₁ t ξ₁ hξ₁ χ₁ hχ₁ hsq₁) ξ₂ hξ₂ χ₂ hχ₂ hsq₂
   have e₂ := liftAlongBaseChange_fac (a' := a₁) hw₁ t ξ₁ hξ₁ χ₁ hχ₁ hsq₁
-  have key : ∀ (ζ : x₂ ⟶ w₂) (η : x₁ ⟶ w₁), ζ ≫ χ₂ = ξ₂ ≫ η → η ≫ χ₁ = ξ₁ ≫ t.1.hom →
-      ζ ≫ χ₂ ≫ χ₁ = (ξ₂ ≫ ξ₁) ≫ t.1.hom := by
+  have key : ∀ (ζ : x₂ ⟶ w₂) (η : x₁ ⟶ w₁), ζ ≫ χ₂ = ξ₂ ≫ η → η ≫ χ₁ = ξ₁ ≫ t.val.hom →
+      ζ ≫ χ₂ ≫ χ₁ = (ξ₂ ≫ ξ₁) ≫ t.val.hom := by
     intro ζ η hζ hη
     rw [← Category.assoc, hζ, Category.assoc, hη, Category.assoc]
   exact liftAlongClassMk_eq_of_cartesian (g := g₂ ≫ g₁) _ s (χ₂ ≫ χ₁) χ i₃ hχ

@@ -61,10 +61,10 @@ theorem exists_disjoint_isIrreducible_opens_isFiniteTypeLocallyConstant {X : Sch
     (Finite.equivFin _).symm
   set n := Nat.card (irreducibleComponents X)
   let C : Fin n → Set X := fun a => (e a : Set X)
-  have hCirr : ∀ a, IsIrreducible (C a) := fun a => (e a).2.1
-  have hCcl : ∀ a, IsClosed (C a) := fun a => isClosed_of_mem_irreducibleComponents _ (e a).2
+  have hCirr : ∀ a, IsIrreducible (C a) := fun a => (e a).property.1
+  have hCcl : ∀ a, IsClosed (C a) := fun a => isClosed_of_mem_irreducibleComponents _ (e a).property
   have hCmax : ∀ a b, C a ⊆ C b → a = b := fun a b h =>
-    e.injective (Subtype.ext (h.antisymm ((e a).2.2 (hCirr b) h)))
+    e.injective (Subtype.ext (h.antisymm ((e a).property.2 (hCirr b) h)))
   have hCcov : ∀ x : X, ∃ a, x ∈ C a := fun x => by
     obtain ⟨Z, hZ, hxZ⟩ := Set.mem_sUnion.1
       ((sUnion_irreducibleComponents (X := X)).symm ▸ Set.mem_univ x)

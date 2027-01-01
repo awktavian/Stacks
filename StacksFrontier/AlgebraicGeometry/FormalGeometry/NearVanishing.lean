@@ -68,7 +68,7 @@ structure OpensNearVanishing (A : Type u) [CommRing A] (I a : Ideal A) where
   openSet : (complementZeroLocus A a : Scheme).Opens
   /-- The open contains every point of `U` lying in `V(I)`. -/
   contains_vanishing : ∀ x : (complementZeroLocus A a : Scheme),
-    I ≤ x.1.asIdeal → x ∈ openSet
+    I ≤ x.val.asIdeal → x ∈ openSet
 
 /-- `OpensNearVanishing` is ordered by **reverse** inclusion: a morphism `V ⟶ W` is the
 assertion `W ≤ V`. With this convention shrinking the neighbourhood moves forward, so the
@@ -153,9 +153,9 @@ def ofIdealOfLeRadical (I a J : Ideal A) (_hJa : J ≤ a.radical) (haIJ : a ≤ 
     OpensNearVanishing A I a where
   openSet := (complementZeroLocus A a).ι ⁻¹ᵁ complementZeroLocus A J
   contains_vanishing x hx := by
-    refine (mem_complementZeroLocus_iff_not_le J x.1).2 fun hJx ↦ ?_
-    refine (mem_complementZeroLocus_iff_not_le a x.1).1 x.2 ?_
-    exact haIJ.trans (x.1.isPrime.radical_le_iff.2 (sup_le hx hJx))
+    refine (mem_complementZeroLocus_iff_not_le J x.val).2 fun hJx ↦ ?_
+    refine (mem_complementZeroLocus_iff_not_le a x.val).1 x.property ?_
+    exact haIJ.trans (x.val.isPrime.radical_le_iff.2 (sup_le hx hJx))
 
 /-- **The image in `Spec(A)` of the neighbourhood cut out by `J` is `Spec(A) ∖ V(J)`.** This is
 the bridge between the two vocabularies: a statement about the sections of a module on the
@@ -184,7 +184,7 @@ theorem exists_ideal_ι_image_openSet_eq (I a : Ideal A) (V : OpensNearVanishing
   set W : (Spec (CommRingCat.of A)).Opens := (complementZeroLocus A a).ι ''ᵁ V.openSet
   -- The complement of the image is closed, so it is the zero locus of the ideal of functions
   -- vanishing on it.
-  have hWopen : IsOpen {p : PrimeSpectrum A | p ∈ W} := W.2
+  have hWopen : IsOpen {p : PrimeSpectrum A | p ∈ W} := W.is_open'
   have hTclosed : IsClosed {p : PrimeSpectrum A | p ∉ W} := hWopen.isClosed_compl
   have hJzero : PrimeSpectrum.zeroLocus
       ((PrimeSpectrum.vanishingIdeal {p : PrimeSpectrum A | p ∉ W} : Ideal A) : Set A) =

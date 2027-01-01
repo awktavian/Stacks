@@ -55,18 +55,18 @@ variable {S : Scheme.{u}}
 def coverNonempty (𝒰 : Scheme.Cover.{u} Scheme.etalePrecoverage S) :
     Scheme.Cover.{u} Scheme.etalePrecoverage S :=
   haveI (i : 𝒰.I₀) : AlgebraicGeometry.Etale (𝒰.f i) := (etaleCover_spec 𝒰).2 i
-  Scheme.Cover.mkOfCovers {i : 𝒰.I₀ // Nonempty (𝒰.X i)} (fun i ↦ 𝒰.X i.1)
-    (fun i ↦ 𝒰.f i.1)
+  Scheme.Cover.mkOfCovers {i : 𝒰.I₀ // Nonempty (𝒰.X i)} (fun i ↦ 𝒰.X i.val)
+    (fun i ↦ 𝒰.f i.val)
     (fun x ↦ by
       obtain ⟨i, y, hy⟩ := (etaleCover_spec 𝒰).1 x
       exact ⟨⟨i, ⟨y⟩⟩, y, hy⟩)
-    (fun i ↦ (etaleCover_spec 𝒰).2 i.1)
+    (fun i ↦ (etaleCover_spec 𝒰).2 i.val)
 
 /-- The member of `coverNonempty 𝒰` indexed by an inhabited index `i` of `𝒰` is the member
 `𝒰.f i` of `𝒰`. -/
 @[simp]
 lemma coverNonempty_f (𝒰 : Scheme.Cover.{u} Scheme.etalePrecoverage S)
-    (i : {i : 𝒰.I₀ // Nonempty (𝒰.X i)}) : (coverNonempty 𝒰).f i = 𝒰.f i.1 :=
+    (i : {i : 𝒰.I₀ // Nonempty (𝒰.X i)}) : (coverNonempty 𝒰).f i = 𝒰.f i.val :=
   rfl
 
 /-- **An Azumaya `𝒪_S`-algebra whose underlying sheaf of modules is finite locally free of rank
@@ -79,10 +79,10 @@ theorem exists_etaleCover_matrixAlgebra_of_rank {A : AlgebraSheaf S} (hA : IsAzu
       ∀ i, Nonempty ((algebraPullback (𝒰.f i)).obj A ≅ matrixAlgebra (𝒰.X i) d) := by
   obtain ⟨𝒰, e, _, hiso⟩ := hA
   refine ⟨coverNonempty 𝒰, fun i ↦ ?_⟩
-  obtain ⟨m⟩ := hiso i.1
-  obtain ⟨x⟩ := i.2
-  have hed : e i.1 = d := eq_of_pullback_matrixAlgebra_iso (𝒰.f i.1) x hrank m
-  exact ⟨m ≪≫ eqToIso (congrArg (matrixAlgebra (𝒰.X i.1)) hed)⟩
+  obtain ⟨m⟩ := hiso i.val
+  obtain ⟨x⟩ := i.property
+  have hed : e i.val = d := eq_of_pullback_matrixAlgebra_iso (𝒰.f i.val) x hrank m
+  exact ⟨m ≪≫ eqToIso (congrArg (matrixAlgebra (𝒰.X i.val)) hed)⟩
 
 /-- **The underlying sheaf of modules of a tensor power of a sheaf of algebras of rank `r` is
 finite locally free of rank `r ^ n`.** -/

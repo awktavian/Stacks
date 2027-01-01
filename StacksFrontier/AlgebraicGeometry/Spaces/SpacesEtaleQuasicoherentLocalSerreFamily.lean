@@ -68,8 +68,6 @@ open Stacks.Cohomology.CohomologicalDescent
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
@@ -95,7 +93,7 @@ def spacesEtaleQuasicoherentBound :
   vanishing V _ 𝒰 h𝒰 := by
     intro i p hp F hF
     exact SpacesEtale.isZero_moduleCohomology_of_isAffineSpace V F hF (Over.mk (𝒰.f i))
-      (h𝒰.2 i) p (by exact_mod_cast hp)
+      ((SpacesEtale.mem_affineCoverings_cov B S hS X).1 h𝒰 |>.2 i) p (by exact_mod_cast hp)
 
 /-- The family of quasi-coherent modules on the slices of the spaces-étale site, as a family of
 weak Serre subcategories subject to the three conditions of Stacks 0DC1. -/
@@ -125,9 +123,9 @@ theorem spacesEtaleQuasicoherent_localSerre :
       ∃ b : LocalCohomologicalBound (spacesEtaleRingedSite B S hS X)
           (spacesEtaleQuasicoherentSlices B S hS X),
         b.B = Set.univ ∧ (∀ V hV, b.degreeBound V hV = 0) ∧
-          ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V), (b.coverings V hV).cov 𝒰 ↔
+          ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V), 𝒰 ∈ (b.coverings V hV).cov ↔
             𝒰.sieve₀ ∈ (spacesEtaleRingedSite B S hS X).J V ∧
-              ∀ i, IsAffineSpace B S hS (𝒰.X i).obj.left.1 :=
+              ∀ i, IsAffineSpace B S hS (𝒰.X i).obj.left.obj :=
   ⟨isWeakSerreClass_spacesEtaleQuasicoherentSlices B S hS X,
     isStableUnderRestriction_spacesEtaleQuasicoherentSlices B S hS X,
     isLocalOnCoverings_spacesEtaleQuasicoherentSlices B S hS X,

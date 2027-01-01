@@ -145,7 +145,7 @@ variable {X : Scheme.{u}} {r : ℕ}
 isomorphism is produced by `AlgebraicGeometry.twistListCongrIso` rather than by `eqToIso` so that
 it is the same comparison the rest of the twisting development uses. -/
 public def twistedSheafCongrIso (F : X.Modules) (L : Fin r → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L t)] {n₁ n₂ : Fin r → ℤ}
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L t)] {n₁ n₂ : Fin r → ℤ}
     (h : n₁ = n₂) : twistedSheaf F L n₁ ≅ twistedSheaf F L n₂ :=
   twistListCongrIso L (List.finRange r) (fun t _ => by rw [h]) F
 
@@ -154,7 +154,7 @@ exponent vector `Fin.cons a e` over the image of a list of indices under `Fin.su
 the twist of `𝓜_1, …, 𝓜_r` at `e` over that list: the two step functions agree at every index
 of the list, so the folds are equal, not merely isomorphic. -/
 public theorem twistList_map_succ (M : Fin (r + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M t)] (a : ℤ)
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M t)] (a : ℤ)
     (e : Fin r → ℤ) :
     ∀ (l : List (Fin r)) (G : X.Modules),
       twistList M (Fin.cons a e) (l.map Fin.succ) G = twistList (fun t => M t.succ) e l G := by
@@ -172,7 +172,7 @@ The fold over `List.finRange (r + 1)` splits off its head by `List.finRange_succ
 contributes the factor `𝓜_0^{⊗ 0}` which `AlgebraicGeometry.twistListZeroIso` removes, and
 `AlgebraicGeometry.twistList_map_succ` reindexes the remaining fold. -/
 public def twistedSheafConsZeroIso (F : X.Modules) (M : Fin (r + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M t)] (e : Fin r → ℤ) :
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M t)] (e : Fin r → ℤ) :
     twistedSheaf F M (Fin.cons 0 e) ≅ twistedSheaf F (fun t => M t.succ) e :=
   have key : twistedSheaf F M (Fin.cons 0 e) =
       twistedSheaf (twistList M (Fin.cons (0 : ℤ) e) [(0 : Fin (r + 1))] F)
@@ -195,7 +195,7 @@ tensor product with an invertible sheaf is coherent by
 product is the invertible sheaf itself. -/
 public theorem SheafOfModules.isCoherent_of_isInvertible (k : Type u) [Field k]
     (f : X ⟶ Spec (.of k)) [IsProper f] (A : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 A] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property A] :
     _root_.SheafOfModules.IsCoherent A :=
   have h1 : _root_.SheafOfModules.IsCoherent (SheafOfModules.unit X.ringCatSheaf : X.Modules) :=
     Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k f
@@ -226,7 +226,7 @@ the right-hand side by `AlgebraicGeometry.twistedSheafTensorIso`, which carries 
 @[ega "IV 21.2.8" "21.2.8.3, special case"]
 public def twistedSheafNegativeTwistConsZeroIso {Z : Scheme.{u}} {d : ℕ} (Dv : Z.IdealSheafData)
     [hDv : IsEffectiveCartierDivisor Dv] (L : Fin (d + 1) → Z.Modules)
-    [∀ t, SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 (L t)]
+    [∀ t, SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property (L t)]
     (hL : L 0 ≅ (invertibleSheaf Dv : Z.Modules)) (e : Fin d → ℤ) :
     twistedSheaf (negativeTwist Dv : Z.Modules) L (Fin.cons 0 e) ≅
       twistedSheaf (SheafOfModules.unit Z.ringCatSheaf) L (Fin.cons (-1) e) :=
@@ -238,9 +238,10 @@ public def twistedSheafNegativeTwistConsZeroIso {Z : Scheme.{u}} {d : ℕ} (Dv :
     · simp
   have hNL : ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨Z.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ (Z.presheaf) (forget₂ CommRingCat RingCat)
-        (Z.ringCatSheaf.2)⟩).obj ((negativeTwist Dv))).obj ((L 0))) : Z.Modules) ≅
+        (Z.ringCatSheaf.property)⟩).obj ((negativeTwist Dv))).obj ((L 0))) : Z.Modules) ≅
       (SheafOfModules.unit Z.ringCatSheaf : Z.Modules) :=
-    tensorProductIso Z.presheaf Z.ringCatSheaf.2 (Iso.refl _) hL ≪≫ invertibleSheafPairing' Dv
+    tensorProductIso Z.presheaf Z.ringCatSheaf.property (Iso.refl
+        _) hL ≪≫ invertibleSheafPairing' Dv
   twistedSheafCongrIso _ L hupd.symm ≪≫
     twistedSheafUpdateIso (negativeTwist Dv : Z.Modules) L (Fin.cons (-1) e) 0 ≪≫
     (twistedSheafTensorIso L (negativeTwist Dv : Z.Modules) (Fin.cons (-1) e) 0).symm ≪≫
@@ -276,7 +277,7 @@ data, so no attribute is attached. -/
 public theorem eulerCharacteristic_twistedSheaf_unit_sub_eq_of_isEffectiveCartierDivisor
     (k : Type u) [Field k] {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ) (L : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L t)]
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L t)]
     (Dv : Z.IdealSheafData) [hDv : IsEffectiveCartierDivisor Dv]
     (hL : (Scheme.Modules.pullback i).obj (L 0) ≅ (invertibleSheaf Dv : Z.Modules))
     (hfin : ∀ G : X.Modules, _root_.SheafOfModules.IsCoherent G →
@@ -302,11 +303,11 @@ public theorem eulerCharacteristic_twistedSheaf_unit_sub_eq_of_isEffectiveCartie
         (fun t : Fin d => L t.succ) fun t => if t ∈ S then 1 else 0) : ℤ) := by
   classical
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have hinvZ : ∀ t, SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+  have hinvZ : ∀ t, SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
       ((Scheme.Modules.pullback i).obj (L t)) :=
     fun t => SheafOfModules.isInvertible_pullback i (L t)
   have hinvW : ∀ t, SheafOfModules.IsInvertible Dv.subscheme.presheaf
-      Dv.subscheme.ringCatSheaf.2
+      Dv.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (Dv.subschemeι ≫ i)).obj (L t)) :=
     fun t => SheafOfModules.isInvertible_pullback _ (L t)
   -- the divisor short exact sequence on `Z`, pushed forward to `X`
@@ -479,7 +480,7 @@ public theorem intersectionNumber_eq_intersectionNumber_of_isEffectiveCartierDiv
     (k : Type u) [Field k] {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d + 1 : ℕ)) (L : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L t)]
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L t)]
     (Dv : Z.IdealSheafData) [hDv : IsEffectiveCartierDivisor Dv]
     (hdD : topologicalKrullDim Dv.subscheme ≤ d)
     (hL : (Scheme.Modules.pullback i).obj (L 0) ≅ (invertibleSheaf Dv : Z.Modules))

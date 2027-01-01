@@ -40,19 +40,19 @@ Cartier divisor if every point of `Z(s)` has an affine étale neighbourhood `U` 
 with generator `t` and coordinate functional `l₀`, and `l₀(s|_U)` is a nonzerodivisor of
 `Γ(U, 𝒪_U)`. -/
 theorem isEffectiveCartierDivisor_zeroScheme_of_affineCharts (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
     (s : L.sections)
-    (h : ∀ x : points B S hS (zeroScheme B S hS X L s).1.toFunctor,
-      ∃ (U : SmallEtale B S hS X.1) (_ : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1)
+    (h : ∀ x : points B S hS (zeroScheme B S hS X L s).val.toFunctor,
+      ∃ (U : SmallEtale B S hS X.obj) (_ : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj)
         (v : points B S hS (yoneda.obj U.obj.left))
         (_ : pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom v =
-          pointsMap B S hS (zeroScheme B S hS X L s).1.toFunctor
-            (zeroScheme B S hS X L s).1.ι x)
+          pointsMap B S hS (zeroScheme B S hS X L s).val.toFunctor
+            (zeroScheme B S hS X L s).val.ι x)
         (t : ToType (L.val.obj (op U)))
         (l₀ : Module.Dual ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj (op U)) (L.val.obj (op U)))
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj (op U)) (L.val.obj (op U)))
         (_ : ∀ y, l₀ y • t = y), IsRegular (l₀ (s.eval (op U)))) :
     IsEffectiveCartierDivisor B S hS X (zeroScheme B S hS X L s) := by
   refine isEffectiveCartierDivisor_of_hasAffinePrincipalEtaleNeighborhoods B S hS X _

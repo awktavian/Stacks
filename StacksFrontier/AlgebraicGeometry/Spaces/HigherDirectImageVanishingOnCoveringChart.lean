@@ -37,13 +37,15 @@ the cohomology `H^q(X ×_Y U, M)` of the base change over the single chart `U` v
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -56,9 +58,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A sheaf of modules on the small étale site is zero if every section restricts to zero along
 every arrow of some covering sieve. -/
 private theorem isZero_of_forall_locally_restrict_eq_zero (Y : AlgebraicSpaces B S hS)
-    (K : Modules.{u, u} B S hS Y.1 Y.2)
-    (h : ∀ V : SmallEtale B S hS Y.1, ∃ T ∈ (SmallEtale.topology B S hS Y.1) V,
-      ∀ ⦃W : SmallEtale B S hS Y.1⦄ (g : W ⟶ V), T g → ∀ x : K.val.obj (op V),
+    (K : Modules.{u, u} B S hS Y.obj Y.property)
+    (h : ∀ V : SmallEtale B S hS Y.obj, ∃ T ∈ (SmallEtale.topology B S hS Y.obj) V,
+      ∀ ⦃W : SmallEtale B S hS Y.obj⦄ (g : W ⟶ V), T g → ∀ x : K.val.obj (op V),
         K.val.map g.op x = 0) :
     IsZero K := by
   rw [SheafOfModules.isZero_iff_forall_isZero_obj]
@@ -71,9 +73,9 @@ private theorem isZero_of_forall_locally_restrict_eq_zero (Y : AlgebraicSpaces B
 /-- A sheaf of modules `K` on the small étale site of `Y` is zero if its sections vanish over every
 chart mapping to a chart `U` which covers the final object. -/
 theorem isZero_of_isZero_sections_of_coversTop (Y : AlgebraicSpaces B S hS)
-    (K : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS Y.1)
-    (hU : (SmallEtale.topology B S hS Y.1).CoversTop (fun _ : Unit => U))
-    (h : ∀ W : SmallEtale B S hS Y.1, Nonempty (W ⟶ U) → IsZero (K.val.obj (op W))) :
+    (K : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S hS Y.obj)
+    (hU : (SmallEtale.topology B S hS Y.obj).CoversTop (fun _ : Unit => U))
+    (h : ∀ W : SmallEtale B S hS Y.obj, Nonempty (W ⟶ U) → IsZero (K.val.obj (op W))) :
     IsZero K := by
   refine isZero_of_forall_locally_restrict_eq_zero B S hS Y K fun V ↦ ⟨_, hU V, fun {W} g hg x ↦ ?_⟩
   obtain ⟨_, hφ⟩ := hg
@@ -81,19 +83,20 @@ theorem isZero_of_isZero_sections_of_coversTop (Y : AlgebraicSpaces B S hS)
 
 /-- A quasi-coherent module on an affine algebraic space with no global sections is zero. -/
 theorem isZero_of_isAffineSpace_of_isZero_globalSections (Y : AlgebraicSpaces B S hS)
-    (hY : IsAffineSpace B S hS Y.1) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (hY : IsAffineSpace B S hS Y.obj) (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hM : M.IsQuasicoherentOnSite)
     (h : IsZero ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj M)) :
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj M)) :
     IsZero M := by
   obtain ⟨V, ⟨hV⟩, hVaff⟩ := exists_isTerminal_isAffine_chart B S hS Y hY
   have hzV : IsZero (M.val.obj (op V)) := by
     have hz := h.of_iso ((globalSectionsIsoEvaluation
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) hV).app M).symm
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) hV).app M).symm
     rw [ModuleCat.isZero_iff_subsingleton] at hz ⊢
     exact ⟨fun a b ↦ congrArg ULift.down (@Subsingleton.elim _ hz (ULift.up a) (ULift.up b))⟩
-  have hcart := SmallEtale.isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 M hM
-  have hzaff : ∀ W : SmallEtale B S hS Y.1, IsAffineChart B S hS Y.1 W →
+  have hcart :=
+    SmallEtale.isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property M hM
+  have hzaff : ∀ W : SmallEtale B S hS Y.obj, IsAffineChart B S hS Y.obj W →
       IsZero (M.val.obj (op W)) := by
     intro W hW
     have hsurj := (hcart V W hVaff hW (hV.from W)).2
@@ -102,9 +105,9 @@ theorem isZero_of_isAffineSpace_of_isZero_globalSections (Y : AlgebraicSpaces B 
     refine ⟨fun a b ↦ ?_⟩
     obtain ⟨x, rfl⟩ := hsurj a
     obtain ⟨y, rfl⟩ := hsurj b
-    let := chartAlgebra (hF := Y.2) (hV.from W)
-    have hsub : Subsingleton (TensorProduct (chartRing B S hS Y.1 Y.2 V)
-        (chartRing B S hS Y.1 Y.2 W) (M.val.obj (op V))) := inferInstance
+    let := chartAlgebra (hF := Y.property) (hV.from W)
+    have hsub : Subsingleton (TensorProduct (chartRing B S hS Y.obj Y.property V)
+        (chartRing B S hS Y.obj Y.property W) (M.val.obj (op V))) := inferInstance
     rw [@Subsingleton.elim _ hsub x y]
   refine isZero_of_forall_locally_restrict_eq_zero B S hS Y M fun V' ↦
     ⟨_, generate_isAffineChart_mem_topology B S hS Y V', fun {W} g hg x ↦ ?_⟩
@@ -121,33 +124,34 @@ change over `U` vanishes, then `R^q p_* M = 0`. -/
 theorem isZero_rightDerived_modulePushforward_of_coveringChart {X Y : AlgebraicSpaces B S hS}
     (p : X ⟶ Y) (hp : yoneda.relativelyRepresentable p.hom)
     (hpqc : IsQuasiCompact B S hS p.hom) (hpqs : IsQuasiSeparated B S hS p.hom)
-    (U : SmallEtale B S hS Y.1) (hUaff : IsAffineChart B S hS Y.1 U)
-    (hU : (SmallEtale.topology B S hS Y.1).CoversTop (fun _ : Unit => U))
-    (M : Modules.{u, u} B S hS X.1 X.2) [hM : M.IsQuasicoherentOnSite] (q : ℕ)
+    (U : SmallEtale B S hS Y.obj) (hUaff : IsAffineChart B S hS Y.obj U)
+    (hU : (SmallEtale.topology B S hS Y.obj).CoversTop (fun _ : Unit => U))
+    (M : Modules.{u, u} B S hS X.obj X.property) [hM : M.IsQuasicoherentOnSite] (q : ℕ)
     (h :
       have := hasInjectiveResolutions_modules B S hS
-          (chartSpace B S hS X ((smallBaseChange B S hS p hp).obj U)).1
-          (chartSpace B S hS X ((smallBaseChange B S hS p hp).obj U)).2
+          (chartSpace B S hS X ((smallBaseChange B S hS p hp).obj U)).obj
+          (chartSpace B S hS X ((smallBaseChange B S hS p hp).obj U)).property
       IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
         (ringSheaf (smallEtaleRingedSite B S hS
-          (chartSpace B S hS X ((smallBaseChange B S hS p hp).obj U)).1
-          (chartSpace B S hS X ((smallBaseChange B S hS p hp).obj U)).2).O)).rightDerived q).obj
+          (chartSpace B S hS X ((smallBaseChange B S hS p hp).obj U)).obj
+          (chartSpace B S hS X
+              ((smallBaseChange B S hS p hp).obj U)).property).O)).rightDerived q).obj
         ((etaleModulePullback B S hS
           (chartToSpace B S hS X ((smallBaseChange B S hS p hp).obj U))
           (isEtale_chartToSpace B S hS X ((smallBaseChange B S hS p hp).obj U))).obj M))) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     IsZero (((modulePushforward B S hS p).rightDerived q).obj M) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   set XU := chartSpace B S hS X ((smallBaseChange B S hS p hp).obj U)
   set YU := chartSpace B S hS Y U
-  have := hasInjectiveResolutions_modules B S hS XU.1 XU.2
-  have := enoughInjectives_modules B S hS YU.1 YU.2
+  have := hasInjectiveResolutions_modules B S hS XU.obj XU.property
+  have := enoughInjectives_modules B S hS YU.obj YU.property
   set pU := smallBaseChangeChartMap B S hS p hp U
   set MU := (etaleModulePullback B S hS
     (chartToSpace B S hS X ((smallBaseChange B S hS p hp).obj U))
     (isEtale_chartToSpace B S hS X ((smallBaseChange B S hS p hp).obj U))).obj M
-  have hYU : IsAffineSpace B S hS YU.1 :=
-    isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj U) hUaff
+  have hYU : IsAffineSpace B S hS YU.obj :=
+    isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj U) hUaff
   have hqcK : ∀ j : ℕ,
       (((modulePushforward B S hS p).rightDerived j).obj M).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS p hpqc hpqs M
@@ -159,11 +163,11 @@ theorem isZero_rightDerived_modulePushforward_of_coveringChart {X Y : AlgebraicS
     intro j n hn
     have e := (moduleHigherPushforwardChartBaseChangeIso B S hS p hp U j).app M
     exact IsZero.of_iso (isZero_rightDerived_globalSectionsFunctor_of_isAffine B S hS
-      ((SmallEtale.toOver B S hS Y.1).obj U) hUaff _ (hqcKU j) n hn)
+      ((SmallEtale.toOver B S hS Y.obj).obj U) hUaff _ (hqcKU j) n hn)
       (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS YU.1 YU.2).O)).rightDerived n).mapIso e)
+        (ringSheaf (smallEtaleRingedSite B S hS YU.obj YU.property).O)).rightDerived n).mapIso e)
   have hΓ : IsZero ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS YU.1 YU.2).O)).obj
+      (ringSheaf (smallEtaleRingedSite B S hS YU.obj YU.property).O)).obj
         ((etaleModulePullback B S hS (chartToSpace B S hS Y U)
           (isEtale_chartToSpace B S hS Y U)).obj
           (((modulePushforward B S hS p).rightDerived q).obj M))) := by
@@ -195,7 +199,7 @@ theorem isZero_rightDerived_modulePushforward_of_coveringChart {X Y : AlgebraicS
     exact hz
   exact (SheafOfModules.isZero_iff_forall_isZero_obj _ _).mp
     (key _ _ (chartMap_comp_chartToSpace B S hS Y φ) hzW)
-    (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj W))
+    (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj W))
 
 end AlgebraicGeometry.Space
 

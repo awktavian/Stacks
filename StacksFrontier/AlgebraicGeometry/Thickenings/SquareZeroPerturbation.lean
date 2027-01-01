@@ -178,7 +178,7 @@ for every `a` and `φ` reflects units, then so does `ψ`: a nilpotent added to a
 `ψ a + (φ a - ψ a) = φ a`. -/
 theorem isLocalHom_of_isNilpotent_sub {A B : Type u} [CommRing A] [CommRing B] (φ ψ : A →+* B)
     (hnil : ∀ a, IsNilpotent (φ a - ψ a)) (h : IsLocalHom φ) : IsLocalHom ψ :=
-  ⟨fun a ha ↦ h.1 a (by
+  ⟨fun a ha ↦ h.map_nonunit a (by
     have hu := (hnil a).isUnit_add_right_of_commute ha (Commute.all _ _)
     convert hu using 1
     abel)⟩

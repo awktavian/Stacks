@@ -70,7 +70,8 @@ public def canonicalDualNumbersConnectingArrow (θ : Ω[A⁄Λ] →ₗ[A] k) (y 
     letI : p.IsFibered := hp.isFibered
     (((Functor.chosenPullbacks p).pullbackFunctor
       (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
-        (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).1 ⟶ y := by
+        (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
+            ⟨x, hx⟩).val ⟶ y := by
   haveI : p.IsFibered := hp.isFibered
   haveI := hφ
   haveI : p.IsStronglyCartesian

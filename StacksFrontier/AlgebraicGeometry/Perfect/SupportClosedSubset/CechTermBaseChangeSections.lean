@@ -80,8 +80,8 @@ intersection of the equations. -/
 public theorem inter_image (V : X'.Opens) (p : ℕ)
     (s : CechCochains.OrdIndex (I := Fin c) p) :
     g ''ᵁ (CechCochains.inter
-        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.1) =
-      CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) s.1 :=
+        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.val) =
+      CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) s.val :=
   ((congrArg (fun B : X'.Opens => g ''ᵁ B)
         (himage (fun j => g.appTop (f j)) p s V).symm).trans
       (restrictImage_eq (equationsOpen f p s) g

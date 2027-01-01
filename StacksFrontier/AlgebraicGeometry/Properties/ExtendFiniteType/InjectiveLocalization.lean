@@ -68,7 +68,7 @@ public theorem surjective_of_isLocalizedModule_powers_of_injective
     Function.Surjective g := by
   intro y
   obtain ⟨⟨m, s⟩, hs⟩ := IsLocalizedModule.surj (Submonoid.powers f) g y
-  obtain ⟨n, hn⟩ := s.2
+  obtain ⟨n, hn⟩ := s.property
   have hsy : f ^ n • y = g m := by
     have h0 : (s : R) • y = g m := hs
     rw [← hn] at h0

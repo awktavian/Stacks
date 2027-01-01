@@ -46,7 +46,7 @@ the map `ℐ₁ ⟶ j_*ℐ₂` of square-zero ideals induced by `j^♯`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor
   pushforwardRingSheaf)
 open Stacks.Sheaves.ToposPullback (pullbackModuleFunctor pullbackRingSheafMap
@@ -56,7 +56,7 @@ universe v u v₁ u₁ v₂ u₂ w
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y₁ : RingedTopos.{v₁, u₁, w}} {Y₂ : RingedTopos.{v₂, u₂, w}}
+variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w}} {Y₂ : RingedSite.{u₂, v₂, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -363,9 +363,7 @@ noncomputable def idealTensorMap :
 theorem idealTensorMap_val_app_unit (U : Y₁.Cᵒᵖ) (a : hi₁.I.val.obj U)
     (y : (D.basePushforward.obj F).val.obj U) :
     (D.idealTensorMap hi₁ hi₂ F).val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i₁))
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i₁)).obj)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction (baseRing i₁)).unit.app
             (PresheafOfModules.tensorObj hi₁.I.val (D.basePushforward.obj F).val)).app U
           (a ⊗ₜ[(baseRing i₁).obj.obj U] y)) =
       (D.j.toToposHom.pushforward ⋙ Sheaf.sectionsFunctor Y₁.J U).map
@@ -487,7 +485,7 @@ theorem actionMap_sheafSets :
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y₂.O)).map E.g) ≫
         Stacks.SheafOfModules.tensorSectionPairing hi₂.I F ≫
           (Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i₂))).map
-            (extensionActionMap hi₂ E).1 ≫
+            (extensionActionMap hi₂ E).val ≫
             (Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y₂.O)).map E.f :
       Sheaf.moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y₂.O)
           ((structureRestrict i₂).obj hi₂.I) ⨯
@@ -501,11 +499,11 @@ theorem actionMap_sheafSets :
   refine (Functor.map_prodMap_comp_prodObjMk (Sheaf.sectionsFunctor.{w} Y₂.J U) _ _ _ _ _).trans ?_
   refine Eq.trans ?_
     (Functor.map_prodMap_comp_prodObjMk (Sheaf.sectionsFunctor.{w} Y₂.J U) _ _ _ _ _).symm
-  refine Eq.trans ?_ (((extensionActionMap hi₂ E).2 U _ _).trans
+  refine Eq.trans ?_ (((extensionActionMap hi₂ E).property U _ _).trans
     (Sheaf.sectionsFunctor_map_moduleSMulHom _ _ U _ _).symm)
   exact ((Sheaf.sectionsFunctor.{w} Y₂.J U).map_comp_apply _ _ _).trans
     (((Sheaf.sectionsFunctor.{w} Y₂.J U).map_comp_apply _ _ _).trans
-      (congrArg (fun t => (E.f.val.app U) ((extensionActionMap hi₂ E).1.val.app U t))
+      (congrArg (fun t => (E.f.val.app U) ((extensionActionMap hi₂ E).val.val.app U t))
         (Stacks.SheafOfModules.pairingApp_tensorSectionPairing hi₂.I F U _ _)))
 
 omit [HasWeakSheafify Y₁.J AddCommGrpCat.{w}] [HasWeakSheafify Y₂.J AddCommGrpCat.{w}] in
@@ -544,8 +542,8 @@ theorem pushedExtension_comparison
 thickening, the action map of `j_*E` over the first thickening is the comparison
 `ℐ₁ ⊗ Ψ₀F ⟶ Ψ₀(ℐ₂ ⊗ F)` followed by `Ψ₀` of the action map of `E`. -/
 theorem pushedExtension_actionMap :
-    (extensionActionMap hi₁ (D.pushedExtension hj E)).1 =
-      D.idealTensorMap hi₁ hi₂ F ≫ D.basePushforward.map (extensionActionMap hi₂ E).1 := by
+    (extensionActionMap hi₁ (D.pushedExtension hj E)).val =
+      D.idealTensorMap hi₁ hi₂ F ≫ D.basePushforward.map (extensionActionMap hi₂ E).val := by
   refine extensionActionMap_unique hi₁ (D.pushedExtension hj E) _ fun U a x => ?_
   let P := D.j.toToposHom.pushforward ⋙ Sheaf.sectionsFunctor.{w} Y₁.J U
   have hθ := D.idealTensorMap_val_app_unit hi₁ hi₂ F U a
@@ -556,7 +554,7 @@ theorem pushedExtension_actionMap :
       (D.idealSection hi₁ hi₂ U a) x)) (actionMap_sheafSets hi₂ E)
   refine (D.pushedExtension_f_val_app hj E U _).trans ?_
   let G := fun t => P.map ((Sheaf.moduleSheafFunctor _).map E.f)
-    (P.map ((Sheaf.moduleSheafFunctor _).map (extensionActionMap hi₂ E).1) t)
+    (P.map ((Sheaf.moduleSheafFunctor _).map (extensionActionMap hi₂ E).val) t)
   refine (congrArg G hθ).trans ?_
   refine Eq.trans ?_ (hS.trans ?_)
   · refine Eq.trans ?_ (Functor.map_prodMap_comp_prodObjMk P _ _ _ _ _).symm

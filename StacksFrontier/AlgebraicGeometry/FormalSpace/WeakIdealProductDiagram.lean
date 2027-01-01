@@ -109,8 +109,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 factor is monotone. -/
 theorem monotone_weakIdealOfDefinitionPiProj (k : K) :
     Monotone fun J : TopologicalRing.WeakIdealOfDefinitionIndex (∀ k, A k) ↦
-      (⟨J.1.map (Pi.evalRingHom A k),
-        TopologicalRing.isWeakIdealOfDefinition_map_evalRingHom A hA J.2 k⟩ :
+      (⟨J.val.map (Pi.evalRingHom A k),
+        TopologicalRing.isWeakIdealOfDefinition_map_evalRingHom A hA J.property k⟩ :
           TopologicalRing.WeakIdealOfDefinitionIndex (A k)) :=
   fun _ _ hJ ↦ Ideal.map_mono hJ
 
@@ -125,7 +125,7 @@ def weakIdealsPiProj (k : K) : WeakIdeals (∀ k, A k) ⥤ WeakIdeals (A k) :=
 the `k`-th evaluation. -/
 @[simp]
 theorem weakIdealsPiProj_obj_coe (k : K) (J : WeakIdeals (∀ k, A k)) :
-    ((weakIdealsPiProj A hA k).obj J).1 = J.1.map (Pi.evalRingHom A k) :=
+    ((weakIdealsPiProj A hA k).obj J).val = J.val.map (Pi.evalRingHom A k) :=
   rfl
 
 /-- **The weak-ideal diagram of a finite product of weakly admissible rings**: the pointwise
@@ -156,7 +156,7 @@ theorem sigmaWeakIdealDiagram_map (D : ∀ k, WeakIdeals (A k) ⥤ BigAffineFppf
 
 variable (D : ∀ k, WeakIdeals (A k) ⥤ BigAffineFppf B S hS)
   (q : ∀ (k : K) (J : WeakIdeals (A k)),
-    (BigAffineFppf.toScheme B S hS).obj ((D k).obj J) ≅ Spec (.of (A k ⧸ J.1)))
+    (BigAffineFppf.toScheme B S hS).obj ((D k).obj J) ≅ Spec (.of (A k ⧸ J.val)))
 
 /-- **The stages of the weak-ideal diagram of a finite product are the spectra of the quotients of
 the product ring.** It is the identification `AlgebraicGeometry.BigAffineFppf.sigmaObjIsoSpecPi` of
@@ -165,11 +165,11 @@ presenting the summands, followed by the spectrum of
 `AlgebraicGeometry.FormalSpace.quotPiEvalEquiv`. -/
 noncomputable def sigmaWeakIdealQuotientIso (J : WeakIdeals (∀ k, A k)) :
     (BigAffineFppf.toScheme B S hS).obj ((sigmaWeakIdealDiagram B S hS A hA D).obj J) ≅
-      Spec (.of ((∀ k, A k) ⧸ J.1)) :=
+      Spec (.of ((∀ k, A k) ⧸ J.val)) :=
   BigAffineFppf.sigmaObjIsoSpecPi B S hS (Equiv.refl K)
-      (fun k ↦ .of (A k ⧸ J.1.map (Pi.evalRingHom A k)))
+      (fun k ↦ .of (A k ⧸ J.val.map (Pi.evalRingHom A k)))
       (fun k ↦ q k ((weakIdealsPiProj A hA k).obj J)) ≪≫
-    Scheme.Spec.mapIso (quotPiEvalEquiv A J.1).toCommRingCatIso.op
+    Scheme.Spec.mapIso (quotPiEvalEquiv A J.val).toCommRingCatIso.op
 
 /-- The forward morphism of `AlgebraicGeometry.FormalSpace.sigmaWeakIdealQuotientIso` is that of
 `AlgebraicGeometry.BigAffineFppf.sigmaObjIsoSpecPi` followed by the spectrum of
@@ -178,9 +178,9 @@ noncomputable def sigmaWeakIdealQuotientIso (J : WeakIdeals (∀ k, A k)) :
 theorem sigmaWeakIdealQuotientIso_hom (J : WeakIdeals (∀ k, A k)) :
     (sigmaWeakIdealQuotientIso B S hS A hA D q J).hom =
       (BigAffineFppf.sigmaObjIsoSpecPi B S hS (Equiv.refl K)
-          (fun k ↦ .of (A k ⧸ J.1.map (Pi.evalRingHom A k)))
+          (fun k ↦ .of (A k ⧸ J.val.map (Pi.evalRingHom A k)))
           (fun k ↦ q k ((weakIdealsPiProj A hA k).obj J))).hom ≫
-        Spec.map (CommRingCat.ofHom (quotPiEvalEquiv A J.1)) :=
+        Spec.map (CommRingCat.ofHom (quotPiEvalEquiv A J.val)) :=
   rfl
 
 /-- **The transition morphisms of the weak-ideal diagram of a finite product are induced by the
@@ -189,29 +189,29 @@ theorem sigmaWeakIdealQuotientIso_natural
     (hq : ∀ (k : K) ⦃J J' : WeakIdeals (A k)⦄ (f : J ⟶ J'),
       (BigAffineFppf.toScheme B S hS).map ((D k).map f) ≫ (q k J').hom =
         (q k J).hom ≫ Spec.map (CommRingCat.ofHom
-          (Ideal.Quotient.factor (show J'.1 ≤ J.1 from leOfHom f))))
+          (Ideal.Quotient.factor (show J'.val ≤ J.val from leOfHom f))))
     ⦃J J' : WeakIdeals (∀ k, A k)⦄ (f : J ⟶ J') :
     (BigAffineFppf.toScheme B S hS).map ((sigmaWeakIdealDiagram B S hS A hA D).map f) ≫
         (sigmaWeakIdealQuotientIso B S hS A hA D q J').hom =
       (sigmaWeakIdealQuotientIso B S hS A hA D q J).hom ≫
         Spec.map (CommRingCat.ofHom
-          (Ideal.Quotient.factor (show J'.1 ≤ J.1 from leOfHom f))) := by
-  have hle : ∀ k, J'.1.map (Pi.evalRingHom A k) ≤ J.1.map (Pi.evalRingHom A k) := fun _ ↦
+          (Ideal.Quotient.factor (show J'.val ≤ J.val from leOfHom f))) := by
+  have hle : ∀ k, J'.val.map (Pi.evalRingHom A k) ≤ J.val.map (Pi.evalRingHom A k) := fun _ ↦
     Ideal.map_mono (leOfHom f)
   have hnat := BigAffineFppf.sigmaObjIsoSpecPi_hom_naturality B S hS (Equiv.refl K)
     (A := fun k ↦ (D k).obj ((weakIdealsPiProj A hA k).obj J))
     (A' := fun k ↦ (D k).obj ((weakIdealsPiProj A hA k).obj J'))
-    (fun k ↦ .of (A k ⧸ J.1.map (Pi.evalRingHom A k)))
-    (fun k ↦ .of (A k ⧸ J'.1.map (Pi.evalRingHom A k)))
+    (fun k ↦ .of (A k ⧸ J.val.map (Pi.evalRingHom A k)))
+    (fun k ↦ .of (A k ⧸ J'.val.map (Pi.evalRingHom A k)))
     (fun k ↦ q k ((weakIdealsPiProj A hA k).obj J))
     (fun k ↦ q k ((weakIdealsPiProj A hA k).obj J'))
     (fun k ↦ (D k).map ((weakIdealsPiProj A hA k).map f))
     (fun k ↦ CommRingCat.ofHom (Ideal.Quotient.factor (hle k)))
     (fun k ↦ hq k ((weakIdealsPiProj A hA k).map f))
   rw [sigmaWeakIdealDiagram_map, sigmaWeakIdealQuotientIso_hom, sigmaWeakIdealQuotientIso_hom]
-  refine (Category.assoc' _ _ _).trans
+  refine (Category.assoc _ _ _).symm.trans
     (((eq_whisker hnat _).trans ((Category.assoc _ _ _).trans ?_)).trans
-      (Category.assoc' _ _ _))
+      (Category.assoc _ _ _).symm)
   refine whisker_eq _ ?_
   refine (Spec.map_comp _ _).symm.trans ((congrArg Spec.map ?_).trans (Spec.map_comp _ _))
   exact (CommRingCat.ofHom_comp _ _).symm.trans

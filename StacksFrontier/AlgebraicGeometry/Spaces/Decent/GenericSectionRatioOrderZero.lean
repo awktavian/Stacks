@@ -101,13 +101,13 @@ section OneDivisor
 variable (Z : PrimeDivisor B S hS X)
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
     (Z.genericChart B S hS hX hdec).point) R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R]
   (hR : B.Contains (Spec (.of R)))
 
@@ -169,13 +169,13 @@ section Family
 
 variable (RR : PrimeDivisor B S hS X → Type u) [∀ Z, CommRing (RR Z)] [∀ Z, IsLocalRing (RR Z)]
     [∀ Z : PrimeDivisor B S hS X,
-      Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point) (RR Z)]
     [∀ Z : PrimeDivisor B S hS X, IsLocalRing.IsHenselization
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)
       (IsLocalRing.ResidueField
-        ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+        ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
           (Z.genericChart B S hS hX hdec).point)) (RR Z)]
     (hRR : ∀ Z : PrimeDivisor B S hS X, B.Contains (Spec (.of (RR Z))))
 

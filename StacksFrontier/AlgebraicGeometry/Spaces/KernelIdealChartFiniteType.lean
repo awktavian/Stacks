@@ -54,7 +54,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The hypothesis `hchart` of Stacks 084Q, proved for the inclusion of a closed subspace.**
 On a surjective étale scheme chart `b : V ⟶ X`, finite type of the ideal sheaf
@@ -65,7 +65,7 @@ This is `isFiniteTypeOnSite_definingIdealSheaf_iff_fg_ideal_ker_rep_snd_of_isSur
 at the chart `⟨CostructuredArrow.mk b, hbEtale⟩`, with surjectivity on points obtained from
 `hbSurj` by `AlgebraicGeometry.Space.isSurjective_of_presheafSurjective`. -/
 theorem isFiniteTypeOnSite_kernelIdealSheaf_iff_fg_ideal_ker_rep_snd
-    (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.1)
+    (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.obj)
     (hbEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b)
@@ -75,7 +75,7 @@ theorem isFiniteTypeOnSite_kernelIdealSheaf_iff_fg_ideal_ker_rep_snd
     SheafOfModules.IsFiniteTypeOnSite
         (kernelIdealSheaf B S hS (subspaceInclusion B S hS X Z)).toSheafOfModules ↔
       ∀ A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens,
-        (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd b)).ker.ideal A).FG := by
+        (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd b)).ker.ideal A).FG := by
   rw [kernelIdealSheaf_eq_definingIdealSheaf B S hS X Z]
   exact isFiniteTypeOnSite_definingIdealSheaf_iff_fg_ideal_ker_rep_snd_of_isSurjective
     B S hS X Z ⟨CostructuredArrow.mk b, hbEtale⟩

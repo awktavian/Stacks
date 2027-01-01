@@ -26,13 +26,11 @@ bounds the tangent space of `𝓕_{Coh_{X/Y}, k, x₀}`.
 * `AlgebraicGeometry.Space.CoherentSituation.finiteDimensional_tangentModuleAt_cohDef_uLift`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation Deformation.Artin
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -62,21 +60,22 @@ variable {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k] (iΛ : Spec (.of
 include hx₀ in
 /-- **`X₀ = X ×_Y Spec k` is locally Noetherian.** -/
 theorem hasEtaleLocalProperty_isLocallyNoetherian_basePoint :
-    HasEtaleLocalProperty B S hS (D.space x₀.T).1 (fun V : Scheme.{u} => IsLocallyNoetherian V) :=
+    HasEtaleLocalProperty B S hS (D.space x₀.T).obj (fun V : Scheme.{u} => IsLocallyNoetherian V) :=
   hasEtaleLocalProperty_isLocallyNoetherian_of_toScheme_eq (D.space x₀.T) (D.projection x₀.T)
     x₀.properSupport.choose (D.toScheme_basePoint (k := k) iΛ x₀ hx₀)
 
 include hx₀ in
 /-- **`𝒢₀` is coherent.** -/
-theorem isCoherent_basePoint : IsCoherent B S hS (D.space x₀.T).1 (D.space x₀.T).2 x₀.F := by
-  have : Fact (HasEtaleLocalProperty B S hS (D.space x₀.T).1
+theorem isCoherent_basePoint : IsCoherent B S hS (D.space x₀.T).obj (D.space
+    x₀.T).property x₀.F := by
+  have : Fact (HasEtaleLocalProperty B S hS (D.space x₀.T).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨D.hasEtaleLocalProperty_isLocallyNoetherian_basePoint iΛ x₀ hx₀⟩
   exact (isCoherent_iff_isFinitePresentationOnSite B S hS _ _ x₀.F).2 x₀.finitePresentation
 
 /-- **`Ext¹(𝒢₀, 𝒢₀)` and `Hom(𝒢₀, 𝒢₀)` are finite-dimensional over `k`.** -/
 theorem finiteDimensional_ext_one_and_hom_basePoint :
-    letI : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2) :=
+    letI : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property) :=
       HasExt.standard _
     letI := D.residueLinear iΛ x₀ hx₀
     FiniteDimensional k (Abelian.Ext x₀.F x₀.F 1) ∧ FiniteDimensional k (x₀.F ⟶ x₀.F) := by
@@ -89,7 +88,7 @@ theorem finiteDimensional_ext_one_and_hom_basePoint :
 /-- **Stacks 08W8, the tangent space.** The tangent module of `𝓕_{Coh_{X/Y}, k, x₀}` at the
 rank-one module is finite-dimensional. -/
 theorem finiteDimensional_tangentModuleAt_cohDef_uLift [IsLocallyNoetherian S]
-    (hlfp : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1)) [Module.Finite Λ k]
+    (hlfp : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj)) [Module.Finite Λ k]
     (hiΛ : AlgebraicGeometry.IsOpenImmersion iΛ)
     (hfinite : AlgebraicGeometry.LocallyOfFiniteType
         (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) ∧
@@ -99,13 +98,14 @@ theorem finiteDimensional_tangentModuleAt_cohDef_uLift [IsLocallyNoetherian S]
       (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection) h𝓕
         (FGModuleCat.of k (ULift.{u} k))) := by
   obtain ⟨h𝓖, hT, -⟩ := isFiniteDimensionalDeformationCategory_algebraicSpaceStack.{u, u}
-    D.Y.1 D.Y.2 hlfp iΛ hiΛ (D.toBaseElements.obj x₀) (D.baseQ_obj_toBaseElements iΛ x₀ hx₀)
+    D.Y.obj D.Y.property hlfp iΛ hiΛ (D.toBaseElements.obj x₀) (D.baseQ_obj_toBaseElements
+        iΛ x₀ hx₀)
     hfinite
   have : FiniteDimensional k ↥(tangentModuleAt.{u, u, u}
       (BasedCategory.ofFunctor (D.baseDef iΛ x₀ hx₀).projection) h𝓖
         (FGModuleCat.of k (ULift.{u} k))) :=
     finiteDimensional_tangentModuleAt_of_tangentSpaceArtinian h𝓖 hT
-  let : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2) :=
+  let : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property) :=
     HasExt.standard _
   let := D.residueLinear iΛ x₀ hx₀
   obtain ⟨h₁, -⟩ := D.finiteDimensional_ext_one_and_hom_basePoint iΛ x₀ hx₀

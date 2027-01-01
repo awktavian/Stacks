@@ -56,47 +56,47 @@ functor between the small étale sites.  Its underlying scheme and scheme morphi
 unchanged. -/
 @[stacks 03LP "the postcomposition functor"]
 def smallEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    SmallEtale B S hS X.1 ⥤ SmallEtale B S hS Y.1 :=
-  (IsEtaleChart B S hS Y.1).lift
-    (SmallEtale.inclusion B S hS X.1 ⋙ CostructuredArrow.map f.hom)
-    (fun U ↦ hf _ U.1.hom U.2)
+    SmallEtale B S hS X.obj ⥤ SmallEtale B S hS Y.obj :=
+  (IsEtaleChart B S hS Y.obj).lift
+    (SmallEtale.inclusion B S hS X.obj ⋙ CostructuredArrow.map f.hom)
+    (fun U ↦ hf _ U.obj.hom U.property)
 
 /-- On charts, postcomposition replaces `U ⟶ X` by its composite with `f`. -/
 @[stacks 03LP "action on charts"]
 theorem smallEtalePostcomp_obj_hom (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (U : SmallEtale B S hS X.1) :
-    ((smallEtalePostcomp B S hS f hf).obj U).1.hom = U.1.hom ≫ f.hom := rfl
+    (U : SmallEtale B S hS X.obj) :
+    ((smallEtalePostcomp B S hS f hf).obj U).obj.hom = U.obj.hom ≫ f.hom := rfl
 
 /-- On chart morphisms, postcomposition leaves the underlying scheme map unchanged. -/
 @[stacks 03LP "action on chart morphisms"]
 theorem smallEtalePostcomp_map_left (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    {U V : SmallEtale B S hS X.1} (g : U ⟶ V) :
+    {U V : SmallEtale B S hS X.obj} (g : U ⟶ V) :
     ((smallEtalePostcomp B S hS f hf).map g).hom.left = g.hom.left := rfl
 
 /-- Postcomposition leaves the underlying object of the big fppf site of `S` unchanged, on
 charts and on morphisms of charts at once. -/
 theorem smallEtalePostcomp_comp_toOver (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    smallEtalePostcomp B S hS f hf ⋙ SmallEtale.toOver B S hS Y.1 =
-      SmallEtale.toOver B S hS X.1 := rfl
+    smallEtalePostcomp B S hS f hf ⋙ SmallEtale.toOver B S hS Y.obj =
+      SmallEtale.toOver B S hS X.obj := rfl
 
 /-- Postcomposition preserves fibre products of étale charts: the fibre product of charts is
 detected on the underlying objects of the big fppf site of `S`, which postcomposition leaves
 unchanged. -/
 instance smallEtalePostcomp_preservesPullbacks (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     PreservesLimitsOfShape WalkingCospan (smallEtalePostcomp B S hS f hf) :=
-  have : ReflectsLimitsOfShape WalkingCospan (SmallEtale.toOver B S hS Y.1) := inferInstance
+  have : ReflectsLimitsOfShape WalkingCospan (SmallEtale.toOver B S hS Y.obj) := inferInstance
   have : PreservesLimitsOfShape WalkingCospan
-      (smallEtalePostcomp B S hS f hf ⋙ SmallEtale.toOver B S hS Y.1) := by
-    change PreservesLimitsOfShape WalkingCospan (SmallEtale.toOver B S hS X.1)
+      (smallEtalePostcomp B S hS f hf ⋙ SmallEtale.toOver B S hS Y.obj) := by
+    change PreservesLimitsOfShape WalkingCospan (SmallEtale.toOver B S hS X.obj)
     infer_instance
-  preservesLimitsOfShape_of_reflects_of_preserves _ (SmallEtale.toOver B S hS Y.1)
+  preservesLimitsOfShape_of_reflects_of_preserves _ (SmallEtale.toOver B S hS Y.obj)
 
 /-- A covering family of étale charts of `X` is carried by postcomposition to a covering family
 of étale charts of `Y`: the covering condition only sees the underlying objects of `Sch_κ`,
 which postcomposition leaves unchanged. -/
 theorem precoverage_le_comap_smallEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    SmallEtale.precoverage B S hS X.1 ≤
-      (SmallEtale.topology B S hS Y.1).toPrecoverage.comap
+    SmallEtale.precoverage B S hS X.obj ≤
+      (SmallEtale.topology B S hS Y.obj).toPrecoverage.comap
         (smallEtalePostcomp B S hS f hf) := by
   intro U R hR
   obtain ⟨E, rfl, hE⟩ := hR
@@ -110,7 +110,7 @@ to sheaves on that of `X`. -/
 @[stacks 03LP "continuity"]
 instance smallEtalePostcomp_isContinuous (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (smallEtalePostcomp B S hS f hf).IsContinuous
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
   Stacks.Sites.isContinuous_toGrothendieck_of_le_comap _ _ _
     (precoverage_le_comap_smallEtalePostcomp B S hS f hf)
 

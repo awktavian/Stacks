@@ -66,8 +66,6 @@ namespace Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 universe u v w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 section Ring
 
@@ -83,8 +81,8 @@ private lemma fromZero_mapId {P Q : Submonoid S} (h : P ≤ Q) (a : 𝒮 0) :
 
 /-- Transporting a section along an equality of opens does not change its values. -/
 private lemma castSection_apply {U V : Opens (ProjectiveSpectrum.top 𝒮)} (h : U = V)
-    (s : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).1.obj (op U)) (x : V) :
-    (h ▸ s).1 x = s.1 ⟨x.1, by simpa only [h] using x.2⟩ := by
+    (s : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op U)) (x : V) :
+    (h ▸ s).val x = s.val ⟨x.val, by simpa only [h] using x.property⟩ := by
   cases h
   rfl
 
@@ -92,7 +90,7 @@ private lemma castSection_apply {U V : Opens (ProjectiveSpectrum.top 𝒮)} (h :
 values. -/
 private lemma castRingHom_apply {U V : Opens (ProjectiveSpectrum.top 𝒮)} (h : U = V)
     (φ : HomogeneousLocalization.Away 𝒮 1 →+*
-      (ProjectiveSpectrum.Proj.structureSheaf 𝒮).1.obj (op U))
+      (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op U))
     (a : HomogeneousLocalization.Away 𝒮 1) :
     (h ▸ φ) a = h ▸ φ a := by
   cases h
@@ -101,16 +99,16 @@ private lemma castRingHom_apply {U V : Opens (ProjectiveSpectrum.top 𝒮)} (h :
 /-- A degree-zero element of `S` gives the corresponding global section of the structure
 sheaf of `Proj(S)`, namely the one whose value at every point is `a / 1`. -/
 noncomputable def degreeZeroRingToGlobalSections :
-    𝒮 0 →+* (ProjectiveSpectrum.Proj.structureSheaf 𝒮).1.obj (op ⊤) :=
+    𝒮 0 →+* (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op ⊤) :=
   (show HomogeneousLocalization.Away 𝒮 1 →+*
-      (ProjectiveSpectrum.Proj.structureSheaf 𝒮).1.obj (op ⊤) from
+      (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op ⊤) from
     (ProjectiveSpectrum.basicOpen_one 𝒮 ▸
       (ProjectiveSpectrum.Proj.awayToSection 𝒮 1).hom)).comp
     (HomogeneousLocalization.fromZeroRingHom 𝒮 (Submonoid.powers 1))
 
 /-- The value of the global section attached to `a` at a point is `a / 1`. -/
 private lemma degreeZeroRingToGlobalSections_apply (x : ProjectiveSpectrum.top 𝒮) (a : 𝒮 0) :
-    (degreeZeroRingToGlobalSections 𝒮 a).1 ⟨x, trivial⟩ =
+    (degreeZeroRingToGlobalSections 𝒮 a).val ⟨x, trivial⟩ =
       HomogeneousLocalization.fromZeroRingHom 𝒮 x.asHomogeneousIdeal.toIdeal.primeCompl a := by
   unfold degreeZeroRingToGlobalSections
   dsimp
@@ -121,7 +119,7 @@ private lemma degreeZeroRingToGlobalSections_apply (x : ProjectiveSpectrum.top �
 
 /-- Restricting the global section attached to `a` to `D₊(f)` gives `a / 1` in `S₍f₎`. -/
 theorem degreeZeroRingToGlobalSections_basicOpen (f : S) (a : 𝒮 0) :
-    (ProjectiveSpectrum.Proj.structureSheaf 𝒮).1.map
+    (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.map
       (homOfLE le_top).op (degreeZeroRingToGlobalSections 𝒮 a) =
       (ProjectiveSpectrum.Proj.awayToSection 𝒮 f).hom
         (HomogeneousLocalization.fromZeroRingHom 𝒮 (Submonoid.powers f) a) := by
@@ -129,7 +127,7 @@ theorem degreeZeroRingToGlobalSections_basicOpen (f : S) (a : 𝒮 0) :
   rw [Proj.res_apply, degreeZeroRingToGlobalSections_apply]
   apply congrArg HomogeneousLocalization.val
   exact (fromZero_mapId (𝒮 := 𝒮) (Submonoid.powers_le.mpr (show f ∈
-      x.1.asHomogeneousIdeal.toIdeal.primeCompl from x.2)) a).symm
+      x.val.asHomogeneousIdeal.toIdeal.primeCompl from x.property)) a).symm
 
 /-- The germ at `x` of the global section attached to `a` is `a / 1` in `S₍p₎`. -/
 theorem degreeZeroRingToGlobalSections_stalk
@@ -171,13 +169,13 @@ module fiber as the image of that element under the localization map. -/
 private theorem degreeZeroGlobalScalar_apply (a : 𝒮 0) (x : ProjectiveSpectrum.top 𝒮) :
     ProjectiveSpectrum.Proj.moduleScalarMap 𝒮 ⊤ (degreeZeroRingToGlobalSections 𝒮 a)
       ⟨x, trivial⟩ =
-      algebraMap S (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) a.1 := by
+      algebraMap S (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) a.val := by
   change HomogeneousLocalization.val
-    ((degreeZeroRingToGlobalSections 𝒮 a).1 ⟨x, trivial⟩) = _
+    ((degreeZeroRingToGlobalSections 𝒮 a).val ⟨x, trivial⟩) = _
   rw [← Proj.stalkIso'_germ 𝒮 ⊤ x trivial (degreeZeroRingToGlobalSections 𝒮 a),
     degreeZeroRingToGlobalSections_stalk]
-  change Localization.mk a.1 (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) = _
-  exact Localization.mk_algebraMap (A := S) a.1
+  change Localization.mk a.val (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) = _
+  exact Localization.mk_algebraMap (A := S) a.val
 
 /-- The canonical `𝒮 0`-linear map from `𝒨 0` to the global sections of `M̃`, sending `m` to
 the global homogeneous fraction `m / 1`. -/
@@ -190,11 +188,11 @@ noncomputable def degreeZeroToGlobalSections :
       ((ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op ⊤)) :=
     Module.compHom _ (degreeZeroRingToGlobalSections 𝒮)
   let toSections := fun (m : 𝒨 0) =>
-    (⟨(fun x => LocalizedModule.mk m.1
-        (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)), by
+    (⟨(fun x => LocalizedModule.mk m.val
+        (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)), by
       intro x
-      exact ⟨⊤, x.2, 𝟙 _, 0, m.1, 1, m.2, SetLike.one_mem_graded 𝒮,
-        (fun y => y.1.isPrime.one_notMem), fun y => rfl⟩⟩ :
+      exact ⟨⊤, x.property, 𝟙 _, 0, m.val, 1, m.property, SetLike.one_mem_graded 𝒮,
+        (fun y => y.val.isPrime.one_notMem), fun y => rfl⟩⟩ :
       ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 ⊤)
   exact {
     toFun := fun m => toSections m
@@ -202,22 +200,22 @@ noncomputable def degreeZeroToGlobalSections :
       intro m n
       apply Subtype.ext
       funext x
-      change LocalizedModule.mk (m.1 + n.1)
-          (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) =
-        LocalizedModule.mk m.1 (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) +
-          LocalizedModule.mk n.1 (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
+      change LocalizedModule.mk (m.val + n.val)
+          (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) =
+        LocalizedModule.mk m.val (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) +
+          LocalizedModule.mk n.val (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
       rw [LocalizedModule.mk_add_mk]
       simp
     map_smul' := by
       intro a m
       apply Subtype.ext
       funext x
-      change LocalizedModule.mk (a.1 • m.1)
-          (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) =
+      change LocalizedModule.mk (a.val • m.val)
+          (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) =
         (ProjectiveSpectrum.Proj.moduleScalarMap 𝒮 ⊤
           (degreeZeroRingToGlobalSections 𝒮 a) x) •
-          LocalizedModule.mk m.1 (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
-      rw [degreeZeroGlobalScalar_apply 𝒮 a x.1, ← Localization.mk_algebraMap (A := S) a.1,
+          LocalizedModule.mk m.val (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
+      rw [degreeZeroGlobalScalar_apply 𝒮 a x.val, ← Localization.mk_algebraMap (A := S) a.val,
         LocalizedModule.mk_smul_mk]
       simp
   }
@@ -227,8 +225,8 @@ omit [Decomposition 𝒨] in
 point. -/
 theorem degreeZeroToGlobalSections_apply (m : 𝒨 0)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
-    (degreeZeroToGlobalSections 𝒮 𝒨 m).1 x =
-      LocalizedModule.mk m.1 (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) := rfl
+    (degreeZeroToGlobalSections 𝒮 𝒨 m).val x =
+      LocalizedModule.mk m.val (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) := rfl
 
 /-- Restricting the global section defined by a degree-zero element `m` to a positive-degree
 standard open `D₊(f)` gives the degree-zero fraction `m / f ^ 0`. -/
@@ -237,21 +235,21 @@ theorem degreeZeroToGlobalSections_basicOpen {f : S} {d : ℕ}
     ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒨 hf hd
       ((ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.map (homOfLE le_top).op
         (degreeZeroToGlobalSections 𝒮 𝒨 m)) =
-      ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf 0 m.1
-        (by simpa only [zero_smul] using m.2) := by
+      ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf 0 m.val
+        (by simpa only [zero_smul] using m.property) := by
   let e := ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒨 hf hd
   have hden (x : ProjectiveSpectrum.basicOpen 𝒮 f) :
-      (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) =
-        ⟨f ^ 0, x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.2 0⟩ :=
+      (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) =
+        ⟨f ^ 0, x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.property 0⟩ :=
     Subtype.ext (pow_zero f).symm
   refine e.eq_symm_apply.mp (Subtype.ext (funext fun x => ?_))
   change ((ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.map
-      (homOfLE le_top).op (degreeZeroToGlobalSections 𝒮 𝒨 m)).1 x =
+      (homOfLE le_top).op (degreeZeroToGlobalSections 𝒮 𝒨 m)).val x =
     (ProjectiveSpectrum.Proj.degreeZeroToSection 𝒮 𝒨 f
-      (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf 0 m.1
-        (by simpa only [zero_smul] using m.2))).1 x
+      (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf 0 m.val
+        (by simpa only [zero_smul] using m.property))).val x
   rw [ProjectiveSpectrum.Proj.degreeZeroToSection_fraction]
-  change LocalizedModule.mk m.1 (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) = _
+  change LocalizedModule.mk m.val (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) = _
   rw [hden x]
 
 omit [Decomposition 𝒨] in
@@ -264,7 +262,7 @@ theorem degreeZeroToGlobalSections_stalk
         (show x ∈ (⊤ : Opens (ProjectiveSpectrum.top 𝒮)) from trivial)
         (degreeZeroToGlobalSections 𝒮 𝒨 m)) : degreeZeroModuleAt 𝒮 𝒨 x) :
       ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) =
-        LocalizedModule.mk m.1 (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) :=
+        LocalizedModule.mk m.val (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) :=
   associatedModuleSheafStalkEquiv_germ 𝒮 𝒨 x ⊤ trivial
     (degreeZeroToGlobalSections 𝒮 𝒨 m)
 

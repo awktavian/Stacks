@@ -39,7 +39,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 `Y`, restriction of `𝒪_X`-modules to the algebraic space `U = V ×_Y X` carries injective modules
 to injective modules. -/
 theorem preservesInjectiveObjects_chartBaseChangeModulePullback (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     (chartBaseChangeModulePullback B S hS f V).PreservesInjectiveObjects :=
   preservesInjectiveObjects_etaleModulePullback B S hS (chartBaseChangeInclusion B S hS f V)
     (isEtale_chartBaseChangeInclusion B S hS f V)

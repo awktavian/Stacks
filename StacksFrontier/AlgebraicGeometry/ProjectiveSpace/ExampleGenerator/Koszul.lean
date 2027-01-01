@@ -90,8 +90,6 @@ namespace Stacks.AlgebraicGeometry.ExampleGenerator
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (A : Type u) [CommRing A] (n : ℕ)
 
@@ -124,8 +122,8 @@ subset of the `n + 1` coordinates has between `0` and `n + 1` elements. -/
 theorem isEmpty_koszulIndex (j : ℤ) (hj : j < 0 ∨ (n : ℤ) + 1 < j) :
     IsEmpty (koszulIndex (n + 1) j) :=
   ⟨fun s => by
-    have h1 := s.2
-    have h2 : s.1.card ≤ n + 1 := by simpa using Finset.card_le_univ s.1
+    have h1 := s.property
+    have h2 : s.val.card ≤ n + 1 := by simpa using Finset.card_le_univ s.val
     omega⟩
 
 /-- Outside the range `0 ≤ j ≤ n + 1` the `j`-th Koszul term is a direct sum over an empty index
@@ -154,7 +152,7 @@ instance isStrictlyLE_koszulComplex (a : ℤ) :
 /-- The degree-zero index type of the Koszul complex has exactly one element, the empty subset. -/
 instance uniqueKoszulIndexZero : Unique (koszulIndex (n + 1) (0 : ℤ)) where
   default := ⟨∅, by simp⟩
-  uniq := fun s => Subtype.ext (Finset.card_eq_zero.1 (by have := s.2; omega))
+  uniq := fun s => Subtype.ext (Finset.card_eq_zero.1 (by have := s.property; omega))
 
 /-- **The bottom of the stupid filtration of the Koszul complex is `𝒪_X(a)`.** The complex is
 concentrated in degrees `≥ 0`, so `σ^{≤0}` of it is its degree-zero term placed in degree zero,

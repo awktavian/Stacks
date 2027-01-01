@@ -91,7 +91,7 @@ noncomputable def copowerCoeff {V W : FGModuleCat.{v} k} (f : V ⟶ W)
 theorem copowerCoeff_id (V : FGModuleCat.{v} k) (i j : Fin (Module.finrank k V)) :
     copowerCoeff (𝟙 V) i j = if i = j then 1 else 0 := by
   rw [copowerCoeff]
-  show (stdBasis V).repr (stdBasis V i) j = _
+  change (stdBasis V).repr (stdBasis V i) j = _
   rw [Module.Basis.repr_self, Finsupp.single_apply]
 
 /-- The matrix of a composite is the product of the matrices. -/
@@ -99,7 +99,7 @@ theorem copowerCoeff_comp {U V W : FGModuleCat.{v} k} (f : U ⟶ V) (g : V ⟶ W
     (i : Fin (Module.finrank k U)) (l : Fin (Module.finrank k W)) :
     copowerCoeff (f ≫ g) i l = ∑ j, copowerCoeff f i j * copowerCoeff g j l := by
   simp only [copowerCoeff]
-  show (stdBasis W).repr (g.hom.hom (f.hom.hom (stdBasis U i))) l = _
+  change (stdBasis W).repr (g.hom.hom (f.hom.hom (stdBasis U i))) l = _
   conv_lhs => rw [← (stdBasis V).sum_repr (f.hom.hom (stdBasis U i))]
   rw [map_sum]
   simp only [map_smul, map_sum, Finsupp.coe_finsetSum, Finsupp.coe_smul, Finset.sum_apply,
@@ -109,14 +109,14 @@ theorem copowerCoeff_comp {U V W : FGModuleCat.{v} k} (f : U ⟶ V) (g : V ⟶ W
 theorem copowerCoeff_add {V W : FGModuleCat.{v} k} (f g : V ⟶ W) (i j) :
     copowerCoeff (f + g) i j = copowerCoeff f i j + copowerCoeff g i j := by
   simp only [copowerCoeff]
-  show (stdBasis W).repr (f.hom.hom (stdBasis V i) + g.hom.hom (stdBasis V i)) j = _
+  change (stdBasis W).repr (f.hom.hom (stdBasis V i) + g.hom.hom (stdBasis V i)) j = _
   rw [map_add, Finsupp.add_apply]
 
 /-- The matrix of a scalar multiple of a linear map is the scalar multiple of its matrix. -/
 theorem copowerCoeff_smul {V W : FGModuleCat.{v} k} (c : k) (f : V ⟶ W) (i j) :
     copowerCoeff (c • f) i j = c * copowerCoeff f i j := by
   simp only [copowerCoeff]
-  show (stdBasis W).repr (c • f.hom.hom (stdBasis V i)) j = _
+  change (stdBasis W).repr (c • f.hom.hom (stdBasis V i)) j = _
   rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
 
 /-- The map of copowers attached to a linear map: its matrix acting by scalars. -/
@@ -286,7 +286,7 @@ theorem extPostcomp_apply (X : 𝒜) {Y Y' : 𝒜} (g : Y ⟶ Y') (n : ℕ) (e :
 theorem extPostcomp_add (X : 𝒜) {Y Y' : 𝒜} (g g' : Y ⟶ Y') (n : ℕ) :
     extPostcomp (k := k) X (g + g') n = extPostcomp X g n + extPostcomp X g' n := by
   ext e
-  show e.comp (Ext.mk₀ (g + g')) (add_zero n) =
+  change e.comp (Ext.mk₀ (g + g')) (add_zero n) =
     e.comp (Ext.mk₀ g) (add_zero n) + e.comp (Ext.mk₀ g') (add_zero n)
   rw [Ext.mk₀_add, Ext.comp_add]
 
@@ -295,7 +295,7 @@ postcomposition. -/
 theorem extPostcomp_smul (X : 𝒜) {Y Y' : 𝒜} (c : k) (g : Y ⟶ Y') (n : ℕ) :
     extPostcomp (k := k) X (c • g) n = c • extPostcomp X g n := by
   ext e
-  show e.comp (Ext.mk₀ (c • g)) (add_zero n) = c • e.comp (Ext.mk₀ g) (add_zero n)
+  change e.comp (Ext.mk₀ (c • g)) (add_zero n) = c • e.comp (Ext.mk₀ g) (add_zero n)
   rw [Ext.mk₀_smul, Ext.comp_smul]
 
 /-- **The functor `V ↦ Ext^n(X, C V)`** for an additive `k`-linear functor `C`, acting by
@@ -391,7 +391,7 @@ theorem extensionClass_comp_mk₀_map {V W : FGModuleCat.{v} k} (A : CopowerExte
       τ₃ := 𝟙 G
       comm₁₂ := (copowerDesc_comp G A.μ A'.μ f φ hμ).symm
       comm₂₃ := by simpa using hp }
-  show A.shortExact.extClass.comp (Ext.mk₀ m.τ₁) (add_zero 1) = _
+  change A.shortExact.extClass.comp (Ext.mk₀ m.τ₁) (add_zero 1) = _
   rw [ShortComplex.ShortExact.extClass_naturality A.shortExact A'.shortExact m]
   exact Ext.mk₀_id_comp _
 
@@ -469,13 +469,14 @@ theorem extensionEndomorphismCoordinates_spec {S : ShortComplex 𝒜} (hS : S.Sh
 from a monoid to the additive group `Hom(X₃, X₁)` read multiplicatively: composition of
 automorphisms is addition of coordinates. -/
 noncomputable def extensionAutomorphismCoordinates {S : ShortComplex 𝒜} (hS : S.ShortExact)
-    {M : Type*} [Monoid M] (ρ : M →* Aut S.X₂) (hi : ∀ a, S.f ≫ (ρ a).hom = S.f)
-    (hp : ∀ a, (ρ a).hom ≫ S.g = S.g) : M →* Multiplicative (S.X₃ ⟶ S.X₁) where
-  toFun a := Multiplicative.ofAdd (extensionEndomorphismCoordinates hS (ρ a).hom (hi a) (hp a))
+    {M : Type*} [Monoid M] (ρ : M →* Aut S.X₂) (hi : ∀ a, S.f ≫ (ρ a).asIso.hom = S.f)
+    (hp : ∀ a, (ρ a).asIso.hom ≫ S.g = S.g) : M →* Multiplicative (S.X₃ ⟶ S.X₁) where
+  toFun a :=
+    Multiplicative.ofAdd (extensionEndomorphismCoordinates hS (ρ a).asIso.hom (hi a) (hp a))
   map_one' := by
     have := hS.mono_f
     have := hS.epi_g
-    change extensionEndomorphismCoordinates hS (ρ 1).hom (hi 1) (hp 1) = 0
+    change extensionEndomorphismCoordinates hS (ρ 1).asIso.hom (hi 1) (hp 1) = 0
     apply (cancel_epi S.g).1
     apply (cancel_mono S.f).1
     rw [Category.assoc, extensionEndomorphismCoordinates_spec]
@@ -484,18 +485,18 @@ noncomputable def extensionAutomorphismCoordinates {S : ShortComplex 𝒜} (hS :
   map_mul' a b := by
     have := hS.mono_f
     have := hS.epi_g
-    change extensionEndomorphismCoordinates hS (ρ (a * b)).hom (hi (a * b)) (hp (a * b)) =
-      extensionEndomorphismCoordinates hS (ρ a).hom (hi a) (hp a) +
-        extensionEndomorphismCoordinates hS (ρ b).hom (hi b) (hp b)
+    change extensionEndomorphismCoordinates hS (ρ (a * b)).asIso.hom (hi (a * b)) (hp (a * b)) =
+      extensionEndomorphismCoordinates hS (ρ a).asIso.hom (hi a) (hp a) +
+        extensionEndomorphismCoordinates hS (ρ b).asIso.hom (hi b) (hp b)
     apply (cancel_epi S.g).1
     apply (cancel_mono S.f).1
     simp only [Category.assoc, Preadditive.comp_add, Preadditive.add_comp,
       extensionEndomorphismCoordinates_spec]
     rw [map_mul]
-    change (ρ b).hom ≫ (ρ a).hom - 𝟙 S.X₂ =
-      ((ρ a).hom - 𝟙 S.X₂) + ((ρ b).hom - 𝟙 S.X₂)
-    have h : (ρ b).hom ≫ ((ρ a).hom - 𝟙 S.X₂) = (ρ a).hom - 𝟙 S.X₂ := by
-      rw [← extensionEndomorphismCoordinates_spec hS (ρ a).hom (hi a) (hp a),
+    change (ρ b).asIso.hom ≫ (ρ a).asIso.hom - 𝟙 S.X₂ =
+      ((ρ a).asIso.hom - 𝟙 S.X₂) + ((ρ b).asIso.hom - 𝟙 S.X₂)
+    have h : (ρ b).asIso.hom ≫ ((ρ a).asIso.hom - 𝟙 S.X₂) = (ρ a).asIso.hom - 𝟙 S.X₂ := by
+      rw [← extensionEndomorphismCoordinates_spec hS (ρ a).asIso.hom (hi a) (hp a),
         ← Category.assoc, hp b]
     rw [Preadditive.comp_sub, Category.comp_id] at h
     rw [← h]
@@ -503,19 +504,19 @@ noncomputable def extensionAutomorphismCoordinates {S : ShortComplex 𝒜} (hS :
 
 /-- The coordinate `t` of `ρ a` satisfies `g ≫ t ≫ f = ρ a - 𝟙`. -/
 theorem extensionAutomorphismCoordinates_spec {S : ShortComplex 𝒜} (hS : S.ShortExact)
-    {M : Type*} [Monoid M] (ρ : M →* Aut S.X₂) (hi : ∀ a, S.f ≫ (ρ a).hom = S.f)
-    (hp : ∀ a, (ρ a).hom ≫ S.g = S.g) (a : M) :
+    {M : Type*} [Monoid M] (ρ : M →* Aut S.X₂) (hi : ∀ a, S.f ≫ (ρ a).asIso.hom = S.f)
+    (hp : ∀ a, (ρ a).asIso.hom ≫ S.g = S.g) (a : M) :
     S.g ≫ Multiplicative.toAdd (extensionAutomorphismCoordinates hS ρ hi hp a) ≫ S.f =
-      (ρ a).hom - 𝟙 S.X₂ :=
-  extensionEndomorphismCoordinates_spec hS (ρ a).hom (hi a) (hp a)
+      (ρ a).asIso.hom - 𝟙 S.X₂ :=
+  extensionEndomorphismCoordinates_spec hS (ρ a).asIso.hom (hi a) (hp a)
 
 /-- The coordinates are injective on a monoid acting faithfully. -/
 theorem extensionAutomorphismCoordinates_injective {S : ShortComplex 𝒜} (hS : S.ShortExact)
-    {M : Type*} [Monoid M] (ρ : M →* Aut S.X₂) (hi : ∀ a, S.f ≫ (ρ a).hom = S.f)
-    (hp : ∀ a, (ρ a).hom ≫ S.g = S.g) (hρ : Function.Injective ρ) :
+    {M : Type*} [Monoid M] (ρ : M →* Aut S.X₂) (hi : ∀ a, S.f ≫ (ρ a).asIso.hom = S.f)
+    (hp : ∀ a, (ρ a).asIso.hom ≫ S.g = S.g) (hρ : Function.Injective ρ) :
     Function.Injective (extensionAutomorphismCoordinates hS ρ hi hp) := by
   intro a b hab
-  refine hρ <| Aut.ext <| sub_left_injective (b := 𝟙 S.X₂) ?_
+  refine hρ <| Aut.ext <| Iso.ext <| sub_left_injective (b := 𝟙 S.X₂) ?_
   exact (extensionAutomorphismCoordinates_spec hS ρ hi hp a).symm.trans
     ((congrArg (fun t => S.g ≫ Multiplicative.toAdd t ≫ S.f) hab).trans
       (extensionAutomorphismCoordinates_spec hS ρ hi hp b))
@@ -524,8 +525,9 @@ theorem extensionAutomorphismCoordinates_injective {S : ShortComplex 𝒜} (hS :
 identity. -/
 theorem extensionAutomorphismCoordinates_smul {R : Type*} [Semiring R] [Linear R 𝒜]
     {S : ShortComplex 𝒜} (hS : S.ShortExact) {M : Type*} [Monoid M] (ρ : M →* Aut S.X₂)
-    (hi : ∀ a, S.f ≫ (ρ a).hom = S.f) (hp : ∀ a, (ρ a).hom ≫ S.g = S.g) (c : R) (a b : M)
-    (h : (ρ b).hom - 𝟙 S.X₂ = c • ((ρ a).hom - 𝟙 S.X₂)) :
+    (hi : ∀ a, S.f ≫ (ρ a).asIso.hom = S.f) (hp : ∀ a, (ρ a).asIso.hom ≫ S.g = S.g)
+    (c : R) (a b : M)
+    (h : (ρ b).asIso.hom - 𝟙 S.X₂ = c • ((ρ a).asIso.hom - 𝟙 S.X₂)) :
     Multiplicative.toAdd (extensionAutomorphismCoordinates hS ρ hi hp b) =
       c • Multiplicative.toAdd (extensionAutomorphismCoordinates hS ρ hi hp a) := by
   apply eq_of_comp_comp_eq hS

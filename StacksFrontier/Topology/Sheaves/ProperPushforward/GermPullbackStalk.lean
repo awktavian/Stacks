@@ -71,10 +71,10 @@ variable {Y Z : TopCat.{u}} {g : Z → Y} {𝒢 : Y.Presheaf (Type u)}
 /-- The first component of the value of a section of `g⁻¹𝒢` at a point `z` is `g z`: the value
 is a germ of `𝒢` at `g z` (Stacks 0D90). -/
 lemma fst_val {W : Opens Z} (σ : (sheaf g 𝒢).presheaf.obj (op W)) (z : W) :
-    (σ.1 z).1 = g z.1 := by
-  obtain ⟨W₀, hz₀, i, V, hV, s, hs⟩ := exists_repr σ z.2
-  have hz : i ⟨z.1, hz₀⟩ = z := Subtype.ext rfl
-  have h := hs ⟨z.1, hz₀⟩
+    (σ.val z).1 = g z.val := by
+  obtain ⟨W₀, hz₀, i, V, hV, s, hs⟩ := exists_repr σ z.property
+  have hz : i ⟨z.val, hz₀⟩ = z := Subtype.ext rfl
+  have h := hs ⟨z.val, hz₀⟩
   rw [hz] at h
   rw [h]
 
@@ -84,17 +84,17 @@ smaller open (Stacks 0D90).
 This is the form at an arbitrary continuous `g` and an arbitrary presheaf of types, of which
 `GermPullback.map_ofSection` is the instance for the underlying presheaf of types of a presheaf
 of abelian groups along a morphism of topological spaces. -/
-lemma map_ofSection' {W W' : Opens Z} (i : W' ⟶ W) {V : Opens Y} (hV : ∀ z : W, g z.1 ∈ V)
+lemma map_ofSection' {W W' : Opens Z} (i : W' ⟶ W) {V : Opens Y} (hV : ∀ z : W, g z.val ∈ V)
     (s : 𝒢.obj (op V)) :
     (sheaf g 𝒢).presheaf.map i.op (ofSection hV s) = ofSection (fun z ↦ hV (i z)) s := rfl
 
 /-- The germwise pullback of a restricted section is the germwise pullback of the section
 (Stacks 0D90). -/
-lemma ofSection_map {W : Opens Z} {V V' : Opens Y} (j : V ⟶ V') (hV : ∀ z : W, g z.1 ∈ V)
+lemma ofSection_map {W : Opens Z} {V V' : Opens Y} (j : V ⟶ V') (hV : ∀ z : W, g z.val ∈ V)
     (s : 𝒢.obj (op V')) :
     ofSection hV (𝒢.map j.op s) = ofSection (fun z ↦ j.le (hV z)) s := by
   refine ext fun z ↦ ?_
-  rw [ofSection_val, ofSection_val, 𝒢.germOfSize_res_apply j (g z.1) (hV z) s]
+  rw [ofSection_val, ofSection_val, 𝒢.germOfSize_res_apply j (g z.val) (hV z) s]
 
 /-- The preimage of an open subset of `Y` under a continuous map `g : Z → Y`, as an open subset
 of `Z`.  It is the largest open on which the germwise pullback of a section of `𝒢` over `V` is
@@ -111,7 +111,7 @@ lemma mem_preimageOpens {hg : Continuous g} {V : Opens Y} {z : Z} :
 /-- Every germ of `g⁻¹𝒢` at `z` is the germ of the germwise pullback of a section of `𝒢`: this
 is `GermPullback.exists_repr` read in the stalk (Stacks 0D90). -/
 lemma exists_ofSection_germ_eq {z : Z} (a : (sheaf g 𝒢).presheaf.stalk z) :
-    ∃ (V : Opens Y) (W : Opens Z) (hzW : z ∈ W) (hV : ∀ x : W, g x.1 ∈ V) (s : 𝒢.obj (op V)),
+    ∃ (V : Opens Y) (W : Opens Z) (hzW : z ∈ W) (hV : ∀ x : W, g x.val ∈ V) (s : 𝒢.obj (op V)),
       (sheaf g 𝒢).presheaf.germ W z hzW (ofSection hV s) = a := by
   obtain ⟨W, hzW, σ, rfl⟩ := (sheaf g 𝒢).presheaf.exists_germ_eq a
   obtain ⟨W₀, hz₀, i, V, hV, s, hs⟩ := exists_repr σ hzW
@@ -125,14 +125,14 @@ lemma exists_ofSection_germ_eq {z : Z} (a : (sheaf g 𝒢).presheaf.stalk z) :
 /-- Two germwise pullbacks have the same germ at `z` exactly when the two sections of `𝒢` have
 the same germ at `g z` (Stacks 0D90). -/
 lemma germ_ofSection_eq_iff (hg : Continuous g) {z : Z} {V V' : Opens Y} {W W' : Opens Z}
-    (hzW : z ∈ W) (hzW' : z ∈ W') (hV : ∀ x : W, g x.1 ∈ V) (hV' : ∀ x : W', g x.1 ∈ V')
+    (hzW : z ∈ W) (hzW' : z ∈ W') (hV : ∀ x : W, g x.val ∈ V) (hV' : ∀ x : W', g x.val ∈ V')
     (s : 𝒢.obj (op V)) (s' : 𝒢.obj (op V')) :
     (sheaf g 𝒢).presheaf.germ W z hzW (ofSection hV s) =
         (sheaf g 𝒢).presheaf.germ W' z hzW' (ofSection hV' s') ↔
       𝒢.germOfSize V (g z) (hV ⟨z, hzW⟩) s = 𝒢.germOfSize V' (g z) (hV' ⟨z, hzW'⟩) s' := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · obtain ⟨W₀, hz₀, i, i', he⟩ := (sheaf g 𝒢).presheaf.germ_eq z hzW hzW' _ _ h
-    have hval := congrArg (fun σ ↦ σ.1 ⟨z, hz₀⟩) he
+    have hval := congrArg (fun σ ↦ σ.val ⟨z, hz₀⟩) he
     simp only [val_map_apply, ofSection_val, Opens.val_apply] at hval
     exact eq_of_heq ((Sigma.mk.injEq _ _ _ _).mp hval).2
   · obtain ⟨V₀, hz₀, j, j', hj⟩ := 𝒢.germOfSize_eq (g z) (hV ⟨z, hzW⟩) (hV' ⟨z, hzW'⟩) s s' h
@@ -140,7 +140,7 @@ lemma germ_ofSection_eq_iff (hg : Continuous g) {z : Z} {V V' : Opens Y} {W W' :
     have hle : A ≤ W := inf_le_left.trans inf_le_left
     have hle' : A ≤ W' := inf_le_left.trans inf_le_right
     have hmem : z ∈ A := ⟨⟨hzW, hzW'⟩, hz₀⟩
-    have h₀ : ∀ x : A, g x.1 ∈ V₀ := fun x ↦ x.2.2
+    have h₀ : ∀ x : A, g x.val ∈ V₀ := fun x ↦ x.property.2
     have key : ofSection (fun x : A ↦ hV (homOfLE hle x)) s
         = ofSection (fun x : A ↦ hV' (homOfLE hle' x)) s' :=
       (ofSection_map j h₀ s).symm.trans
@@ -157,7 +157,7 @@ neighbourhood `A` of `g z`.  These germs assemble into the cocone defining
 def germOfSection (hg : Continuous g) (𝒢 : Y.Presheaf (Type u)) {z : Z} (A : Opens Y)
     (hA : g z ∈ A) (s : 𝒢.obj (op A)) : (sheaf g 𝒢).presheaf.stalk z :=
   (sheaf g 𝒢).presheaf.germ (preimageOpens hg A) z hA
-    (ofSection (fun x ↦ mem_preimageOpens.mp x.2) s)
+    (ofSection (fun x ↦ mem_preimageOpens.mp x.property) s)
 
 /-- The germ of the germwise pullback of a section does not change when the section is first
 restricted to a smaller open neighbourhood of `g z` (Stacks 0D90). -/
@@ -174,11 +174,11 @@ def stalkCocone (hg : Continuous g) (𝒢 : Y.Presheaf (Type u)) (z : Z) :
     Cocone ((OpenNhds.inclusion (g z)).op ⋙ 𝒢) where
   pt := (sheaf g 𝒢).presheaf.stalk z
   ι :=
-    { app := fun V ↦ TypeCat.ofHom (germOfSection hg 𝒢 (unop V).1 (unop V).2)
+    { app := fun V ↦ TypeCat.ofHom (germOfSection hg 𝒢 (unop V).val (unop V).property)
       naturality := by
         intro V V' i
         ext s
-        exact germOfSection_map hg 𝒢 (unop V).2 (unop V').2
+        exact germOfSection_map hg 𝒢 (unop V).property (unop V').property
           ((OpenNhds.inclusion (g z)).map i.unop) s }
 
 /-- The canonical map `𝒢_{g z} ⟶ (g⁻¹𝒢)_z` from the stalk of `𝒢` at `g z` to the stalk of the
@@ -202,7 +202,7 @@ lemma stalkMap_germ_preimageOpens (hg : Continuous g) (𝒢 : Y.Presheaf (Type u
 germwise pullback of `s`, computed over any open `W` containing `z` which `g` maps into `V`
 (Stacks 0D90). -/
 lemma stalkMap_germ (hg : Continuous g) (𝒢 : Y.Presheaf (Type u)) (z : Z) {V : Opens Y}
-    (hz : g z ∈ V) {W : Opens Z} (hzW : z ∈ W) (hV : ∀ x : W, g x.1 ∈ V) (s : 𝒢.obj (op V)) :
+    (hz : g z ∈ V) {W : Opens Z} (hzW : z ∈ W) (hV : ∀ x : W, g x.val ∈ V) (s : 𝒢.obj (op V)) :
     stalkMap hg 𝒢 z (𝒢.germOfSize V (g z) hz s) =
       (sheaf g 𝒢).presheaf.germ W z hzW (ofSection hV s) := by
   rw [stalkMap_germ_preimageOpens hg 𝒢 z hz s]
@@ -222,8 +222,8 @@ theorem bijective_stalkMap (hg : Continuous g) (𝒢 : Y.Presheaf (Type u)) (z :
       stalkMap_germ_preimageOpens hg 𝒢 z hz' s'] at h
     unfold germOfSection at h
     exact (germ_ofSection_eq_iff hg hz hz'
-      (fun x : preimageOpens hg V ↦ mem_preimageOpens.mp x.2)
-      (fun x : preimageOpens hg V' ↦ mem_preimageOpens.mp x.2) s s').1 h
+      (fun x : preimageOpens hg V ↦ mem_preimageOpens.mp x.property)
+      (fun x : preimageOpens hg V' ↦ mem_preimageOpens.mp x.property) s s').1 h
   · obtain ⟨V, W, hzW, hV, s, h⟩ := exists_ofSection_germ_eq a
     exact ⟨𝒢.germOfSize V (g z) (hV ⟨z, hzW⟩) s,
       (stalkMap_germ hg 𝒢 z (hV ⟨z, hzW⟩) hzW hV s).trans h⟩

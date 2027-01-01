@@ -71,7 +71,7 @@ public theorem cardinal_power_aleph0_le_two_pow (R : Type u) :
     _ = 2 ^ max Cardinal.aleph0 (Cardinal.mk R) := by
       refine congrArg (fun c => (2 : Cardinal.{u}) ^ c) ?_
       exact Cardinal.mul_eq_left (le_max_left _ _) (le_max_left _ _)
-        (by simpa using (Cardinal.aleph0_pos).ne')
+        (by simp)
 
 namespace BigFppfSite
 

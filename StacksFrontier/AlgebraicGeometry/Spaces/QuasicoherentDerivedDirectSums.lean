@@ -75,6 +75,9 @@ hypothesis is `SheafOfModules.isGrothendieckAbelian_of_essentiallySmall` applied
 * [Stacks Project, Tag 07D9](https://stacks.math.columbia.edu/tag/07D9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -95,7 +98,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Having quasi-coherent cohomology in every degree is closed under isomorphism in `D(𝒪_F)`:
 quasi-coherence itself is, and an isomorphism of derived objects induces isomorphisms of the
 cohomology sheaves. -/
-instance derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms :
+theorem derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms :
     (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -104,7 +107,16 @@ instance derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms :
     SheafOfModules.IsQuasicoherentOnSite.of_iso
       ((DerivedCategory.homologyFunctor (Modules.{u, m} B S hS F hF) n).mapIso e) (h n)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms
+
 variable [IsGrothendieckAbelian.{m} (Modules.{u, m} B S hS F hF)]
+
+/-- Coproducts of `𝒪_F`-modules, from the Grothendieck hypothesis; supplied directly because
+instance search for them times out. -/
+local instance hasColimitsOfShape_discrete_modules (I : Type m) :
+    HasColimitsOfShape (Discrete I) (Modules.{u, m} B S hS F hF) :=
+  (IsGrothendieckAbelian.hasColimits (C := Modules.{u, m} B S hS F hF)).has_colimits_of_shape _
 
 /-- **Stacks 08F3, closure under direct sums.**  Having quasi-coherent cohomology in every
 degree is closed under `I`-indexed direct sums in `D(𝒪_F)`, as soon as an `I`-indexed direct
@@ -140,13 +152,13 @@ statement with `hsum` supplied. -/
 theorem hasCoproducts_quasicoherentDerivedCategory
     (hsum : ∀ (I : Type m) (M : I → Modules.{u, m} B S hS F hF),
       (∀ i, (M i).IsQuasicoherentOnSite) → (∐ M).IsQuasicoherentOnSite) :
-    HasCoproducts.{m} (QuasicoherentDerivedCategory.{u, m} B S hS F hF) := fun I =>
+    HasCoproducts.{m} (QuasicoherentDerivedCategory.{u, m} B S hS F hF) := ⟨fun I =>
   have := isClosedUnderCoproducts_quasicoherentDerivedCategory B S hS F hF I (hsum I)
   inferInstanceAs (HasColimitsOfShape (Discrete I)
     (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS F hF).O)))).FullSubcategory)
+          (smallEtaleRingedSite B S hS F hF).O)))).FullSubcategory)⟩
 
 omit [HasSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{m}]
   [(smallEtaleRingedSite B S hS F hF).J.WEqualsLocallyBijective AddCommGrpCat.{m}]
@@ -167,7 +179,7 @@ discharged by `AlgebraicGeometry.Space.isQuasicoherentOnSite_sigma_of_h03DX`, fe
 theorem hasCoproducts_quasicoherentDerivedCategory_ringUniverse :
     HasCoproducts.{u} (QuasicoherentDerivedCategory.{u, u} B S hS F hF) := by
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS F)
+    change EssentiallySmall.{u} (SmallEtale B S hS F)
     infer_instance
   have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS F hF) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _

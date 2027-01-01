@@ -35,9 +35,7 @@ an affine étale cover `g : U ⟶ X` when `g` is affine (Stacks 073H then suppli
 
 The module universe is the universe `u` of the structure rings, where
 `AlgebraicGeometry.Space.modulePushforward` lives; enough injectives there is supplied by name,
-`AlgebraicGeometry.Space.enoughInjectives_modules`, and `SheafOfModules.instAbelian` is a local
-instance of raised priority, since instance search for `CategoryTheory.Abelian` on these modules
-otherwise fails on the module universe.
+`AlgebraicGeometry.Space.enoughInjectives_modules`.
 
 ## References
 
@@ -46,11 +44,13 @@ otherwise fails on the module universe.
 * [Stacks Project, Tag 0720](https://stacks.math.columbia.edu/tag/0720)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -64,20 +64,21 @@ of algebraic spaces and let `𝓗` be an `𝒪_U`-module with `R^q g_*𝓗 = 0` 
 Then `R^n (f ∘ g)_*𝓗 ≅ R^n f_*(g_*𝓗)` for every `n`. -/
 noncomputable def rightDerivedModulePushforwardCompIsoOfIsEtale
     {U X Y : AlgebraicSpaces B S hS} (g : U ⟶ X) (hg : IsEtale B S hS g.hom) (f : X ⟶ Y)
-    (H : Modules.{u, u} B S hS U.1 U.2)
-    (hH : have := hasInjectiveResolutions_modules B S hS U.1 U.2
+    (H : Modules.{u, u} B S hS U.obj U.property)
+    (hH : have := hasInjectiveResolutions_modules B S hS U.obj U.property
       ∀ q, 0 < q → IsZero (((modulePushforward B S hS g).rightDerived q).obj H)) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS U.1 U.2
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS U.obj U.property
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     ((modulePushforward B S hS (g ≫ f)).rightDerived n).obj H ≅
       ((modulePushforward B S hS f).rightDerived n).obj ((modulePushforward B S hS g).obj H) :=
-  have := hasInjectiveResolutions_modules B S hS U.1 U.2
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := enoughInjectives_modules B S hS U.1 U.2
-  have := enoughInjectives_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS U.obj U.property
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := enoughInjectives_modules B S hS U.obj U.property
+  have := enoughInjectives_modules B S hS X.obj X.property
   have := preservesInjectiveObjects_modulePushforward_of_isEtale B S hS g hg
-  (@Functor.rightDerivedIsoOfNatIso (Modules.{u, u} B S hS U.1 U.2) _ _
-      (hasInjectiveResolutions_modules B S hS U.1 U.2) (Modules.{u, u} B S hS Y.1 Y.2) _ _ _ _
+  (@Functor.rightDerivedIsoOfNatIso (Modules.{u, u} B S hS U.obj U.property) _ _
+      (hasInjectiveResolutions_modules B S hS U.obj U.property)
+          (Modules.{u, u} B S hS Y.obj Y.property) _ _ _ _
       (modulePushforward_additive B S hS (g ≫ f)) inferInstance
       (modulePushforwardCompIso B S hS g f).symm n).app H ≪≫
     Stacks.RightDerivedComp.objIso (modulePushforward B S hS g) (injectiveResolution H) hH

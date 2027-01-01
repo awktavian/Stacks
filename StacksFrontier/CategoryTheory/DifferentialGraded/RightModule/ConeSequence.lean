@@ -132,10 +132,10 @@ def coneSequenceOf :
   a_π_add_s_b := prodInl_prodFst_add_prodInr_prodSnd N (shift M 1)
 
 /-- The inclusion of the cone sequence. -/
-@[simp] theorem coneSequenceOf_a : (coneSequenceOf f hf).a.1 = coneInl f hf := rfl
+@[simp] theorem coneSequenceOf_a : (coneSequenceOf f hf).a.val = coneInl f hf := rfl
 
 /-- The projection of the cone sequence. -/
-@[simp] theorem coneSequenceOf_b : (coneSequenceOf f hf).b.1 = coneSnd f hf := rfl
+@[simp] theorem coneSequenceOf_b : (coneSequenceOf f hf).b.val = coneSnd f hf := rfl
 
 /-- The splitting of the projection of the cone sequence. -/
 @[simp] theorem coneSequenceOf_π : (coneSequenceOf f hf).π = coneFst f hf := rfl

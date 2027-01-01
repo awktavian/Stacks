@@ -35,9 +35,7 @@ variable {R : Type u} [Ring R] (S : ShortComplex (ModuleCat.{v} R)) (N : ModuleC
 
 -- The `map_homLeft`/`map_homRight` equations hold by `rfl`, but the stricter isDefEq
 -- transparency means their patterns are no longer found by `rw`; the definitional
--- equalities are supplied by type ascription instead, and `set_option` lets the
--- elaborator unfold the hom-group carriers when checking them.
-set_option backward.isDefEq.respectTransparency.types false in
+-- equalities are supplied by type ascription instead.
 lemma moduleCat_mono_map_preadditiveCoyoneda_iff :
     Mono (S.map (preadditiveCoyoneda.obj (Opposite.op N))).f ↔
       Function.Injective (LinearMap.compRight (M := N) ℕ S.f.hom) := by
@@ -50,7 +48,6 @@ lemma moduleCat_mono_map_preadditiveCoyoneda_iff :
     have hφ' : φ₁ ≫ S.f = φ₂ ≫ S.f := hφ
     exact ModuleCat.hom_ext (h (ModuleCat.hom_ext_iff.1 hφ'))
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma moduleCat_exact_map_preadditiveCoyoneda_iff :
     (S.map (preadditiveCoyoneda.obj (Opposite.op N))).Exact ↔
       Function.Exact (LinearMap.compRight (M := N) ℕ S.f.hom)
@@ -65,7 +62,6 @@ lemma moduleCat_exact_map_preadditiveCoyoneda_iff :
     obtain ⟨φ, hφ⟩ := (h ψ.hom).1 (ModuleCat.hom_ext_iff.1 hψ')
     exact ⟨ModuleCat.ofHom φ, show ModuleCat.ofHom φ ≫ S.f = ψ from ModuleCat.hom_ext hφ⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma moduleCat_mono_op_map_preadditiveYoneda_iff :
     Mono (S.op.map (preadditiveYoneda.obj N)).f ↔
       Function.Injective (LinearMap.lcomp ℕ N S.g.hom) := by
@@ -75,7 +71,6 @@ lemma moduleCat_mono_op_map_preadditiveYoneda_iff :
   · have hφ' : S.g ≫ φ₁ = S.g ≫ φ₂ := hφ
     exact ModuleCat.hom_ext (h (ModuleCat.hom_ext_iff.1 hφ'))
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma moduleCat_exact_op_map_preadditiveYoneda_iff :
     (S.op.map (preadditiveYoneda.obj N)).Exact ↔
       Function.Exact (LinearMap.lcomp ℕ N S.g.hom) (LinearMap.lcomp ℕ N S.f.hom) := by

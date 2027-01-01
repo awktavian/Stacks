@@ -58,6 +58,10 @@ compared with the right derived functors of global sections by
 * [Stacks Project, Tag 03RW](https://stacks.math.columbia.edu/tag/03RW)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -69,13 +73,29 @@ namespace Stacks.EtaleCohomology
 
 attribute [local instance] Stacks.Cohomology.SiteModules.site_hasExt_addCommGrp
 
+/-- The direct image along a morphism of the canonical big étale site containing `X`, for
+sheaves of abelian groups, is a right adjoint. Stated pointwise so that instance search finds it
+for the quantified instance argument of `AlgebraicGeometry.IsConstructibleAbelianSheaf`, which
+it does not find from Mathlib's general instance directly. -/
+instance isRightAdjoint_sheafPushforwardContinuous_addCommGrpCat_containing (X : Scheme.{u})
+    (S T : (BigEtaleSite.containing X).Scheme) (f : T ⟶ S) :
+    (Functor.sheafPushforwardContinuous
+      (AlgebraicGeometry.smallEtaleBaseChange (BigEtaleSite.containing X) f)
+      AddCommGrpCat.{max (u + 1) r}
+      (AlgebraicGeometry.SmallEtale.topology (BigEtaleSite.containing X) S.obj S.property)
+      (AlgebraicGeometry.SmallEtale.topology (BigEtaleSite.containing X) T.obj
+        T.property)).IsRightAdjoint :=
+  SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, r} (BigEtaleSite.containing X)
+    S T f
+
 /-- **Constructible abelian sheaves** (Tag 03RW part (2)) on Mathlib's small étale site: the
 transport of the sheaf to the small étale site of Tag 021B of the canonical big étale site
 `AlgebraicGeometry.BigEtaleSite.containing X` is constructible in the sense of
 `AlgebraicGeometry.IsConstructibleAbelianSheaf`. -/
 abbrev IsConstructibleSmallEtaleAbelianSheaf {X : Scheme.{u}}
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}) : Prop :=
-  IsConstructibleAbelianSheaf (BigEtaleSite.containing X)
+  haveI := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, r} (BigEtaleSite.containing X)
+  IsConstructibleAbelianSheaf.{u, max (u + 1) r} (BigEtaleSite.containing X)
     ((BigEtaleSite.containing X).obj X (BigEtaleSite.contains_containing X))
     ((SmallEtale.sheafEquiv (BigEtaleSite.containing X) X (BigEtaleSite.contains_containing X)
       AddCommGrpCat.{max (u + 1) r}).inverse.obj F)
@@ -91,6 +111,13 @@ theorem isConstructibleEtaleAbelianSheaf_constantSheaf (X : Scheme.{u})
   let B := BigEtaleSite.containing X
   let hX := BigEtaleSite.contains_containing X
   let J := SmallEtale.topology B X hX
+  have : HasSheafify J AddCommGrpCat.{max (u + 1) r} :=
+    Stacks.SheafOfModules.coefficientSheafification.{u + 1, u, max (u + 1) r} J
+  have := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, r} B
+  have : ∀ U : SmallEtale B X hX, HasWeakSheafify (J.over U) AddCommGrpCat.{max (u + 1) r} :=
+    fun U =>
+      have := Stacks.SheafOfModules.coefficientSheafification.{u + 1, u, max (u + 1) r} (J.over U)
+      inferInstance
   have hlim : ∀ T : (X.Etale)ᵒᵖ, HasLimitsOfShape
       (StructuredArrow T (SmallEtale.toEtaleSite B X hX).op) AddCommGrpCat.{max (u + 1) r} :=
     fun _ => hasLimitsOfShape_of_essentiallySmall.{u} _ _
@@ -234,7 +261,7 @@ theorem module_finite_etaleCohomology_constantSheaf
   have hA : ((ℓ : ℤ) • 𝟙 A) = 0 := by
     refine AddCommGrpCat.ext fun x => ?_
     apply ULift.ext
-    show (ℓ : ℤ) • x.down = 0
+    change (ℓ : ℤ) • x.down = 0
     rw [zsmul_eq_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul]
   have hF : ((ℓ : ℤ) • 𝟙 F) = 0 := by
     rw [← CategoryTheory.Functor.map_id, ← Functor.map_zsmul, hA, Functor.map_zero]

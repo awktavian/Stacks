@@ -172,28 +172,29 @@ pullback and derived pushforward along `f` act on them and are adjoint, and deri
 compatible with the two tensor products. -/
 structure PullbackComparisonData (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
-    [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [HasSheafify (smallEtaleRingedSite B S hS Y.1 Y.2).J AddCommGrpCat.{u}]
-    [(smallEtaleRingedSite B S hS Y.1 Y.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}] where
+    [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
+    [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify (smallEtaleRingedSite B S hS Y.obj Y.property).J AddCommGrpCat.{u}]
+    [(smallEtaleRingedSite B S hS Y.obj Y.property).J.WEqualsLocallyBijective
+        AddCommGrpCat.{u}] where
   /-- The morphism is quasi-compact. -/
   isQuasiCompact : IsQuasiCompact B S hS f.hom
   /-- The morphism is quasi-separated. -/
   isQuasiSeparated : IsQuasiSeparated B S hS f.hom
   /-- The derived tensor product of `D_QCoh(𝒪_X)`, curried. -/
-  tensorX : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2
+  tensorX : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property
   /-- The derived tensor product of `D_QCoh(𝒪_Y)`, curried. -/
-  tensorY : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2
+  tensorY : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property
   /-- Derived pullback `Lf^*`. -/
-  pullback : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2
+  pullback : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property
   /-- Derived pushforward `Rf_*`. -/
-  pushforward : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2
+  pushforward : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property
   /-- The adjunction `Lf^* ⊣ Rf_*`. -/
   adj : pullback ⊣ pushforward
   /-- The compatibility of derived pullback with the two tensor products: at `(K₁, K₂)` it is
@@ -217,10 +218,10 @@ namespace PullbackComparisonData
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-  [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS Y.1 Y.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS Y.1 Y.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS Y.obj Y.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS Y.obj Y.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (D : PullbackComparisonData B S hS f)
 
 /-! ### The projection-formula map -/
@@ -229,8 +230,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 transpose, for the adjunction `Lf^* ⊣ Rf_*`, of the compatibility of derived pullback with the
 two tensor products followed by the counit of that adjunction in the pushforward factor. Its
 invertibility is [Stacks, Tag 08IN]. -/
-def projectionFormulaMap (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+def projectionFormulaMap (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     (D.tensorY.obj K).obj (D.pushforward.obj E) ⟶
       D.pushforward.obj ((D.tensorX.obj (D.pullback.obj K)).obj E) :=
   CategoryTheory.adjunctionTensorMap D.adj
@@ -240,8 +241,8 @@ def projectionFormulaMap (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2
 
 /-- The projection-formula map is natural in both arguments. -/
 theorem projectionFormulaMap_naturality
-    {E E' : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
-    {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (φ : E ⟶ E') (h : K ⟶ K') :
+    {E E' : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property}
+    {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property} (φ : E ⟶ E') (h : K ⟶ K') :
     ((D.tensorY.map h).app (D.pushforward.obj E) ≫
         (D.tensorY.obj K').map (D.pushforward.map φ)) ≫ D.projectionFormulaMap E' K' =
       D.projectionFormulaMap E K ≫
@@ -254,8 +255,8 @@ theorem projectionFormulaMap_naturality
 
 /-- Naturality of the projection-formula map in the pulled-back argument. -/
 theorem projectionFormulaMap_naturality_left
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (h : K ⟶ K') :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property} (h : K ⟶ K') :
     (D.tensorY.map h).app (D.pushforward.obj E) ≫ D.projectionFormulaMap E K' =
       D.projectionFormulaMap E K ≫
         D.pushforward.map ((D.tensorX.map (D.pullback.map h)).app E) := by
@@ -263,8 +264,8 @@ theorem projectionFormulaMap_naturality_left
 
 /-- Naturality of the projection-formula map in the pushed-forward argument. -/
 theorem projectionFormulaMap_naturality_right
-    {E E' : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2} (φ : E ⟶ E')
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    {E E' : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property} (φ : E ⟶ E')
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     (D.tensorY.obj K).map (D.pushforward.map φ) ≫ D.projectionFormulaMap E' K =
       D.projectionFormulaMap E K ≫
         D.pushforward.map ((D.tensorX.obj (D.pullback.obj K)).map φ) := by
@@ -274,11 +275,11 @@ theorem projectionFormulaMap_naturality_right
 
 section Comparison
 
-variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2),
+variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property),
     IsIso (D.projectionFormulaMap E K)]
-  {a : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
+  {a : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property}
   (adja : D.pushforward ⊣ a)
 
 /-- **The two-variable comparison map of [Stacks, Tag 0E5P]**:
@@ -287,7 +288,7 @@ variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
 formula `Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} a(L)) ≅ K ⊗ᴸ_{𝒪_Y} Rf_*(a(L))` followed by the identity of `K`
 tensored with the trace map `adja.counit.app L : Rf_*(a(L)) ⟶ L`. -/
 @[stacks 0E5P "two-variable construction"]
-def compareWithPullbackTensor (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+def compareWithPullbackTensor (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     (D.tensorX.obj (D.pullback.obj K)).obj (a.obj L) ⟶ a.obj ((D.tensorY.obj K).obj L) :=
   adja.homEquiv _ _ (inv (D.projectionFormulaMap (a.obj L) K) ≫
     (D.tensorY.obj K).map (adja.counit.app L))
@@ -296,7 +297,7 @@ def compareWithPullbackTensor (K L : QuasicoherentDerivedCategory.{u, u} B S hS 
 followed by the identity of `K` tensored with the trace map. -/
 @[stacks 0E5P "two-variable adjunction characterization"]
 theorem homEquiv_symm_compareWithPullbackTensor
-    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     (adja.homEquiv _ _).symm (D.compareWithPullbackTensor adja K L) =
       inv (D.projectionFormulaMap (a.obj L) K) ≫
         (D.tensorY.obj K).map (adja.counit.app L) :=
@@ -305,7 +306,7 @@ theorem homEquiv_symm_compareWithPullbackTensor
 /-- `Rf_*` of the two-variable comparison map followed by the trace map is the inverse
 projection formula followed by the identity of `K` tensored with the trace map. -/
 theorem map_compareWithPullbackTensor_comp_counit
-    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     D.pushforward.map (D.compareWithPullbackTensor adja K L) ≫
         adja.counit.app ((D.tensorY.obj K).obj L) =
       inv (D.projectionFormulaMap (a.obj L) K) ≫
@@ -317,7 +318,7 @@ followed by `Rf_*` of the comparison map and the trace map, is the identity of `
 the trace map. This is the characterization with no inverse in it. -/
 @[stacks 0E5P "two-variable characterization without the inverse"]
 theorem projectionFormulaMap_comp_map_compareWithPullbackTensor_comp_counit
-    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     D.projectionFormulaMap (a.obj L) K ≫
         D.pushforward.map (D.compareWithPullbackTensor adja K L) ≫
           adja.counit.app ((D.tensorY.obj K).obj L) =
@@ -327,7 +328,7 @@ theorem projectionFormulaMap_comp_map_compareWithPullbackTensor_comp_counit
 /-- That characterization determines the two-variable comparison map: a morphism satisfying it
 is the comparison map. -/
 theorem compareWithPullbackTensor_eq_of_counit
-    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
+    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
     (c : (D.tensorX.obj (D.pullback.obj K)).obj (a.obj L) ⟶ a.obj ((D.tensorY.obj K).obj L))
     (hc : D.projectionFormulaMap (a.obj L) K ≫
         D.pushforward.map c ≫ adja.counit.app ((D.tensorY.obj K).obj L) =
@@ -340,8 +341,8 @@ theorem compareWithPullbackTensor_eq_of_counit
 
 /-- The two-variable comparison map is natural in `K`. -/
 theorem compareWithPullbackTensor_naturality_left
-    {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (h : K ⟶ K')
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property} (h : K ⟶ K')
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     (D.tensorX.map (D.pullback.map h)).app (a.obj L) ≫
         D.compareWithPullbackTensor adja K' L =
       D.compareWithPullbackTensor adja K L ≫ a.map ((D.tensorY.map h).app L) := by
@@ -359,8 +360,8 @@ theorem compareWithPullbackTensor_naturality_left
 
 /-- The two-variable comparison map is natural in `L`. -/
 theorem compareWithPullbackTensor_naturality_right
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    {L L' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (g : L ⟶ L') :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    {L L' : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property} (g : L ⟶ L') :
     (D.tensorX.obj (D.pullback.obj K)).map (a.map g) ≫
         D.compareWithPullbackTensor adja K L' =
       D.compareWithPullbackTensor adja K L ≫ a.map ((D.tensorY.obj K).map g) := by
@@ -381,7 +382,8 @@ theorem compareWithPullbackTensor_naturality_right
 /-- The two-variable comparison map is natural in `K` and `L` jointly. -/
 @[stacks 0E5P "two-variable naturality"]
 theorem compareWithPullbackTensor_naturality
-    {K K' L L' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (h : K ⟶ K') (g : L ⟶ L') :
+    {K K' L L' : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property} (h : K ⟶
+        K') (g : L ⟶ L') :
     (D.tensorX.map (D.pullback.map h)).app (a.obj L) ≫
         (D.tensorX.obj (D.pullback.obj K')).map (a.map g) ≫
           D.compareWithPullbackTensor adja K' L' =
@@ -392,30 +394,30 @@ theorem compareWithPullbackTensor_naturality
 
 /-! ### The displayed comparison map -/
 
-variable (ρ : D.tensorY.flip.obj (derivedStructureSheaf B S hS Y.1 Y.2) ≅ 𝟭 _)
+variable (ρ : D.tensorY.flip.obj (derivedStructureSheaf B S hS Y.obj Y.property) ≅ 𝟭 _)
 
 /-- **Equation 86.7.0.1 of [Stacks, Tag 0E5P]**: the comparison map
 `Lf^*K ⊗ᴸ_{𝒪_X} a(𝒪_Y) ⟶ a(K)`, the two-variable comparison map at `L = 𝒪_Y` followed by `a`
 applied to the right unitor `K ⊗ᴸ_{𝒪_Y} 𝒪_Y ≅ K`. -/
 @[stacks 0E5P]
-def compareWithPullback (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+def compareWithPullback (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     (D.tensorX.obj (D.pullback.obj K)).obj
-        (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) ⟶ a.obj K :=
-  D.compareWithPullbackTensor adja K (derivedStructureSheaf B S hS Y.1 Y.2) ≫
+        (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) ⟶ a.obj K :=
+  D.compareWithPullbackTensor adja K (derivedStructureSheaf B S hS Y.obj Y.property) ≫
     a.map (ρ.hom.app K)
 
 /-- `Rf_*` of Equation 86.7.0.1 followed by the trace map is the inverse projection formula
 followed by the identity of `K` tensored with the trace map at `𝒪_Y` and the right unitor. -/
 theorem map_compareWithPullback_comp_counit
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     D.pushforward.map (D.compareWithPullback adja ρ K) ≫ adja.counit.app K =
-      inv (D.projectionFormulaMap (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) K) ≫
-        (D.tensorY.obj K).map (adja.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)) ≫
+      inv (D.projectionFormulaMap (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) K) ≫
+        (D.tensorY.obj K).map (adja.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)) ≫
           ρ.hom.app K := by
   have e : D.compareWithPullback adja ρ K =
       adja.homEquiv _ _
-        (inv (D.projectionFormulaMap (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) K) ≫
-          (D.tensorY.obj K).map (adja.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)) ≫
+        (inv (D.projectionFormulaMap (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) K) ≫
+          (D.tensorY.obj K).map (adja.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)) ≫
             ρ.hom.app K) := by
     rw [← Category.assoc, Adjunction.homEquiv_naturality_right]
     rfl
@@ -427,22 +429,22 @@ of the displayed comparison map and the trace map, is the identity of `K` tensor
 map at `𝒪_Y`, followed by the right unitor. -/
 @[stacks 0E5P "characterization without the inverse"]
 theorem projectionFormulaMap_comp_map_compareWithPullback_comp_counit
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
-    D.projectionFormulaMap (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) K ≫
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    D.projectionFormulaMap (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) K ≫
         D.pushforward.map (D.compareWithPullback adja ρ K) ≫ adja.counit.app K =
-      (D.tensorY.obj K).map (adja.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)) ≫
+      (D.tensorY.obj K).map (adja.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)) ≫
         ρ.hom.app K := by
   rw [D.map_compareWithPullback_comp_counit adja ρ, IsIso.hom_inv_id_assoc]
 
 /-- That characterization determines Equation 86.7.0.1: a morphism satisfying it is the
 displayed comparison map. -/
 theorem compareWithPullback_eq_of_counit
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
     (c : (D.tensorX.obj (D.pullback.obj K)).obj
-      (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) ⟶ a.obj K)
-    (hc : D.projectionFormulaMap (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) K ≫
+      (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) ⟶ a.obj K)
+    (hc : D.projectionFormulaMap (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) K ≫
         D.pushforward.map c ≫ adja.counit.app K =
-      (D.tensorY.obj K).map (adja.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)) ≫
+      (D.tensorY.obj K).map (adja.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)) ≫
         ρ.hom.app K) :
     c = D.compareWithPullback adja ρ K := by
   apply (adja.homEquiv _ _).symm.injective
@@ -453,20 +455,20 @@ theorem compareWithPullback_eq_of_counit
 /-- Equation 86.7.0.1 is functorial in `K`. -/
 @[stacks 0E5P "functoriality in K"]
 theorem compareWithPullback_naturality
-    {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (h : K ⟶ K') :
+    {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property} (h : K ⟶ K') :
     (D.tensorX.map (D.pullback.map h)).app
-          (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) ≫
+          (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) ≫
         D.compareWithPullback adja ρ K' =
       D.compareWithPullback adja ρ K ≫ a.map h := by
-  have hρ : (D.tensorY.map h).app (derivedStructureSheaf B S hS Y.1 Y.2) ≫ ρ.hom.app K' =
+  have hρ : (D.tensorY.map h).app (derivedStructureSheaf B S hS Y.obj Y.property) ≫ ρ.hom.app K' =
       ρ.hom.app K ≫ h := ρ.hom.naturality h
   have hnat := D.compareWithPullbackTensor_naturality_left adja h
-    (derivedStructureSheaf B S hS Y.1 Y.2)
-  show (D.tensorX.map (D.pullback.map h)).app
-        (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) ≫
-      (D.compareWithPullbackTensor adja K' (derivedStructureSheaf B S hS Y.1 Y.2) ≫
+    (derivedStructureSheaf B S hS Y.obj Y.property)
+  change (D.tensorX.map (D.pullback.map h)).app
+        (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) ≫
+      (D.compareWithPullbackTensor adja K' (derivedStructureSheaf B S hS Y.obj Y.property) ≫
         a.map (ρ.hom.app K')) =
-    (D.compareWithPullbackTensor adja K (derivedStructureSheaf B S hS Y.1 Y.2) ≫
+    (D.compareWithPullbackTensor adja K (derivedStructureSheaf B S hS Y.obj Y.property) ≫
       a.map (ρ.hom.app K)) ≫ a.map h
   rw [← Category.assoc, hnat, Category.assoc, ← Functor.map_comp, hρ, Functor.map_comp,
     Category.assoc]
@@ -475,26 +477,26 @@ end Comparison
 
 /-- The source of Equation 86.7.0.1 as a functor of `K`: derived pullback followed by tensoring
 with a fixed object, which for the displayed map is `a(𝒪_Y)`. -/
-def compareWithPullbackSource (T : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+def compareWithPullbackSource (T : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
+    QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
   D.pullback ⋙ D.tensorX.flip.obj T
 
 section NatTrans
 
-variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2),
+variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property),
     IsIso (D.projectionFormulaMap E K)]
-  {a : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
+  {a : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property}
   (adja : D.pushforward ⊣ a)
-  (ρ : D.tensorY.flip.obj (derivedStructureSheaf B S hS Y.1 Y.2) ≅ 𝟭 _)
+  (ρ : D.tensorY.flip.obj (derivedStructureSheaf B S hS Y.obj Y.property) ≅ 𝟭 _)
 
 /-- Equation 86.7.0.1 as a natural transformation of functors of `K`, which is its
 functoriality in `K`. -/
 @[stacks 0E5P "functoriality in K, as a natural transformation"]
 def compareWithPullbackNatTrans :
-    D.compareWithPullbackSource (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) ⟶ a where
+    D.compareWithPullbackSource (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) ⟶ a where
   app K := D.compareWithPullback adja ρ K
   naturality _ _ h := D.compareWithPullback_naturality adja ρ h
 
@@ -514,7 +516,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Quasi-coherence of every cohomology sheaf is stable under translation: the cohomology
 sheaves of `K⟦a⟧` are those of `K`, renumbered. So `D_QCoh(𝒪_F)` carries the shift of the
 derived category of `𝒪_F`-modules. -/
-instance derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift :
+theorem derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift :
     (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -529,21 +531,24 @@ instance derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift :
 
 end Shift
 
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
+
 namespace PullbackComparisonData
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-  [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS Y.1 Y.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS Y.1 Y.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS Y.obj Y.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS Y.obj Y.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (D : PullbackComparisonData B S hS f)
 
 /-! ### Compatibility with distinguished triangles -/
 
 /-- The projection-formula map as a natural transformation of functors of `K`, the pushed-forward
 argument being fixed: at `K` it is `K ⊗ᴸ_{𝒪_Y} Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} E)`. -/
-def projectionFormulaNatTrans (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+def projectionFormulaNatTrans (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     D.tensorY.flip.obj (D.pushforward.obj E) ⟶
       D.compareWithPullbackSource E ⋙ D.pushforward where
   app K := D.projectionFormulaMap E K
@@ -552,29 +557,33 @@ def projectionFormulaNatTrans (E : QuasicoherentDerivedCategory.{u, u} B S hS X.
 
 /-- The source of Equation 86.7.0.1 commutes with translation when derived pullback and the
 derived tensor product of `D_QCoh(𝒪_X)` do. -/
-instance compareWithPullbackSource_commShift
-    (T : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+@[instance_reducible]
+def compareWithPullbackSource_commShift
+    (T : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
     [D.pullback.CommShift ℤ] [D.tensorX.CommShift₂Int] :
     (D.compareWithPullbackSource T).CommShift ℤ := by
   unfold compareWithPullbackSource
   infer_instance
 
+attribute [local instance]
+  AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullbackSource_commShift
+
 section Triangles
 
-variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2),
+variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property),
     IsIso (D.projectionFormulaMap E K)]
-  {a : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
+  {a : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property}
   (adja : D.pushforward ⊣ a)
-  (ρ : D.tensorY.flip.obj (derivedStructureSheaf B S hS Y.1 Y.2) ≅ 𝟭 _)
+  (ρ : D.tensorY.flip.obj (derivedStructureSheaf B S hS Y.obj Y.property) ≅ 𝟭 _)
 
 /-- The projection formula is an isomorphism of functors of `K`, each of its components being
 invertible. -/
 instance isIso_projectionFormulaNatTrans
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     IsIso (D.projectionFormulaNatTrans E) := by
-  have : ∀ (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2),
+  have : ∀ (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property),
       IsIso ((D.projectionFormulaNatTrans E).app K) := fun K =>
     inferInstanceAs (IsIso (D.projectionFormulaMap E K))
   exact NatIso.isIso_of_isIso_app _
@@ -582,17 +591,17 @@ instance isIso_projectionFormulaNatTrans
 /-- The adjoint transpose of Equation 86.7.0.1 as a natural transformation of functors of `K`:
 the inverse projection formula, the trace map at `𝒪_Y`, and the right unitor. -/
 def compareWithPullbackTranspose :
-    D.compareWithPullbackSource (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) ⋙
+    D.compareWithPullbackSource (a.obj (derivedStructureSheaf B S hS Y.obj Y.property)) ⋙
         D.pushforward ⟶ 𝟭 _ :=
-  inv (D.projectionFormulaNatTrans (a.obj (derivedStructureSheaf B S hS Y.1 Y.2))) ≫
-    D.tensorY.flip.map (adja.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)) ≫ ρ.hom
+  inv (D.projectionFormulaNatTrans (a.obj (derivedStructureSheaf B S hS Y.obj Y.property))) ≫
+    D.tensorY.flip.map (adja.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)) ≫ ρ.hom
 
 /-- Equation 86.7.0.1 is the adjunct of its transpose: the unit of `Rf_* ⊣ a`, followed by `a`
 applied to the transpose. -/
 theorem compareWithPullbackNatTrans_eq :
     D.compareWithPullbackNatTrans adja ρ =
       (D.compareWithPullbackSource
-            (a.obj (derivedStructureSheaf B S hS Y.1 Y.2))).rightUnitor.inv ≫
+            (a.obj (derivedStructureSheaf B S hS Y.obj Y.property))).rightUnitor.inv ≫
         Functor.whiskerLeft _ adja.unit ≫
           (Functor.associator _ D.pushforward a).inv ≫
             Functor.whiskerRight (D.compareWithPullbackTranspose adja ρ) a ≫
@@ -605,16 +614,21 @@ theorem compareWithPullbackNatTrans_eq :
 variable [D.pullback.CommShift ℤ] [D.pushforward.CommShift ℤ] [D.tensorX.CommShift₂Int]
   [D.tensorY.CommShift₂Int] [a.CommShift ℤ] [adja.CommShift ℤ]
   [NatTrans.CommShift (D.projectionFormulaNatTrans
-    (a.obj (derivedStructureSheaf B S hS Y.1 Y.2))) ℤ]
+    (a.obj (derivedStructureSheaf B S hS Y.obj Y.property))) ℤ]
   [NatTrans.CommShift ρ.hom ℤ]
 
+omit [a.CommShift ℤ] [adja.CommShift ℤ] in
 /-- The adjoint transpose of Equation 86.7.0.1 commutes with translation. -/
-instance compareWithPullbackTranspose_commShift :
+theorem compareWithPullbackTranspose_commShift :
     NatTrans.CommShift (D.compareWithPullbackTranspose adja ρ) ℤ := by
   have := NatTrans.CommShift.of_isIso
-    (τ := D.projectionFormulaNatTrans (a.obj (derivedStructureSheaf B S hS Y.1 Y.2))) (A := ℤ)
+    (τ := D.projectionFormulaNatTrans
+        (a.obj (derivedStructureSheaf B S hS Y.obj Y.property))) (A := ℤ)
   unfold compareWithPullbackTranspose
   infer_instance
+
+attribute [local instance]
+  AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullbackTranspose_commShift
 
 /-- **Compatibility of Equation 86.7.0.1 with distinguished triangles**: the displayed comparison
 map commutes with translation, so it carries the third morphism of a distinguished triangle of
@@ -628,10 +642,10 @@ theorem compareWithPullbackNatTrans_commShift :
 /-- Equation 86.7.0.1 at a translate of `K`, which is that compatibility componentwise. -/
 @[stacks 0E5P "compatibility with distinguished triangles, componentwise"]
 theorem compareWithPullback_shift (n : ℤ)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     D.compareWithPullback adja ρ ((shiftFunctor _ n).obj K) =
       ((D.compareWithPullbackSource
-          (a.obj (derivedStructureSheaf B S hS Y.1 Y.2))).commShiftIso n).hom.app K ≫
+          (a.obj (derivedStructureSheaf B S hS Y.obj Y.property))).commShiftIso n).hom.app K ≫
         (shiftFunctor _ n).map (D.compareWithPullback adja ρ K) ≫
           (a.commShiftIso n).inv.app K := by
   have := D.compareWithPullbackNatTrans_commShift adja ρ

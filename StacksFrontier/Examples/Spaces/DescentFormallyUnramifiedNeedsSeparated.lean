@@ -126,12 +126,12 @@ public abbrev Doubled (V : BigFppfOver B S hS) : Type u :=
 requirement that the restricted section still factor through neither `X` nor `T`. -/
 public def Doubled.restrict {V W : BigFppfOver B S hS} (u : W ⟶ V) (p : Doubled i π V) :
     Doubled i π W :=
-  ⟨(u ≫ p.1.1, p.1.2 ∧ u ≫ p.1.1 ∉ Factored i π W), fun h => h.2⟩
+  ⟨(u ≫ p.val.1, p.val.2 ∧ u ≫ p.val.1 ∉ Factored i π W), fun h => h.2⟩
 
 /-- The underlying morphism of a restricted section is the composite with the restriction map. -/
 @[simp]
 public theorem Doubled.restrict_fst {V W : BigFppfOver B S hS} (u : W ⟶ V)
-    (p : Doubled i π V) : (Doubled.restrict i π u p).1.1 = u ≫ p.1.1 := rfl
+    (p : Doubled i π V) : (Doubled.restrict i π u p).val.1 = u ≫ p.val.1 := rfl
 
 /-- Restriction along the identity is the identity. -/
 public theorem Doubled.restrict_id {V : BigFppfOver B S hS} (p : Doubled i π V) :
@@ -139,16 +139,16 @@ public theorem Doubled.restrict_id {V : BigFppfOver B S hS} (p : Doubled i π V)
   refine Subtype.ext (Prod.ext (Category.id_comp _) ?_)
   refine propext ⟨And.left, fun h => ⟨h, ?_⟩⟩
   rw [Category.id_comp]
-  exact p.2 h
+  exact p.property h
 
 /-- Restriction along a composite is the composite of the restrictions. -/
 public theorem Doubled.restrict_comp {V W Z : BigFppfOver B S hS} (u : W ⟶ V) (v : Z ⟶ W)
     (p : Doubled i π V) :
     Doubled.restrict i π v (Doubled.restrict i π u p) = Doubled.restrict i π (v ≫ u) p := by
-  have hassoc : (v ≫ u) ≫ p.1.1 = v ≫ u ≫ p.1.1 := Category.assoc _ _ _
+  have hassoc : (v ≫ u) ≫ p.val.1 = v ≫ u ≫ p.val.1 := Category.assoc _ _ _
   refine Subtype.ext (Prod.ext hassoc.symm ?_)
-  change ((p.1.2 ∧ u ≫ p.1.1 ∉ Factored i π W) ∧ v ≫ u ≫ p.1.1 ∉ Factored i π Z) =
-      (p.1.2 ∧ (v ≫ u) ≫ p.1.1 ∉ Factored i π Z)
+  change ((p.val.2 ∧ u ≫ p.val.1 ∉ Factored i π W) ∧ v ≫ u ≫ p.val.1 ∉ Factored i π Z) =
+      (p.val.2 ∧ (v ≫ u) ≫ p.val.1 ∉ Factored i π Z)
   rw [hassoc]
   refine propext ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, ?_⟩, h.2⟩⟩
   exact fun hmem => h.2 (factored_comp i π v hmem)
@@ -173,7 +173,7 @@ public theorem doubled_map {V W : BigFppfOver B S hS} (u : W ⟶ V)
 /-- The underlying section of `T'` of a restricted section of `doubled`. -/
 public theorem doubled_map_fst {V W : BigFppfOver B S hS} (u : W ⟶ V)
     (p : (doubled i π).obj (op V)) :
-    ((doubled i π).map u.op p).1.1 = u ≫ p.1.1 := rfl
+    ((doubled i π).map u.op p).val.1 = u ≫ p.val.1 := rfl
 
 /-- The transformation from the functor of points of `X`, carrying a morphism to `X` to its
 composite with `π`, labelled false. -/
@@ -187,7 +187,7 @@ public def fromSource : yoneda.obj X ⟶ doubled i π where
 
 /-- The transformation to the functor of points of `T'`, forgetting the label. -/
 public def toTarget : doubled i π ⟶ yoneda.obj T' where
-  app V := ↾fun p : Doubled i π V.unop => p.1.1
+  app V := ↾fun p : Doubled i π V.unop => p.val.1
   naturality {V W} u := by
     refine TypeCat.homEquiv.injective (funext fun p => ?_)
     rfl
@@ -201,7 +201,7 @@ public theorem fromSource_app {V : BigFppfOver B S hS} (ξ : V ⟶ X) :
 /-- `toTarget` forgets the label of a section of `doubled`. -/
 @[simp]
 public theorem toTarget_app {V : BigFppfOver B S hS} (p : (doubled i π).obj (op V)) :
-    (toTarget i π).app (op V) p = p.1.1 := rfl
+    (toTarget i π).app (op V) p = p.val.1 := rfl
 
 /-- The composite of the two transformations is the morphism of functors of points
 induced by `π`. -/
@@ -212,12 +212,12 @@ public theorem fromSource_comp_toTarget :
 
 /-- The section of `T'` underlying a section of `doubled` over `V`. -/
 public def baseSection {V : BigFppfOver B S hS} (g : yoneda.obj V ⟶ doubled i π) : V ⟶ T' :=
-  (g.app (op V) (𝟙 V)).1.1
+  (g.app (op V) (𝟙 V)).val.1
 
 /-- A section of `doubled` over `V` has, over any `W ⟶ V`, the restriction of its underlying
 section of `T'`. -/
 public theorem app_fst {V W : BigFppfOver B S hS} (g : yoneda.obj V ⟶ doubled i π)
-    (u : W ⟶ V) : (g.app (op W) u).1.1 = u ≫ baseSection i π g := by
+    (u : W ⟶ V) : (g.app (op W) u).val.1 = u ≫ baseSection i π g := by
   have h := g.naturality_apply u.op (𝟙 V)
   have hid : (yoneda.obj V).map u.op (𝟙 V) = u := by simp
   rw [hid] at h
@@ -242,7 +242,7 @@ variable [HasPullbacks (BigFppfOver B S hS)]
 a pair whose two components agree over `T'` already lies in `Factored`. -/
 public theorem isPullback_fromSource_of_baseSection {V : BigFppfOver B S hS}
     (g : yoneda.obj V ⟶ doubled i π) (f : V ⟶ T')
-    (hf : ∀ {W : BigFppfOver B S hS} (u : W ⟶ V), (g.app (op W) u).1.1 = u ≫ f) :
+    (hf : ∀ {W : BigFppfOver B S hS} (u : W ⟶ V), (g.app (op W) u).val.1 = u ≫ f) :
     IsPullback (yoneda.map (pullback.fst π f)) (yoneda.map (pullback.snd π f))
       (fromSource i π) g := by
   refine IsPullback.of_forall_isPullback_app fun W => ?_
@@ -255,18 +255,18 @@ public theorem isPullback_fromSource_of_baseSection {V : BigFppfOver B S hS}
     change (fromSource i π).app (op W) (w ≫ pullback.fst π f) =
       g.app (op W) (w ≫ pullback.snd π f)
     refine Subtype.ext (Prod.ext ?_ ?_)
-    · change (w ≫ pullback.fst π f) ≫ π = (g.app (op W) (w ≫ pullback.snd π f)).1.1
+    · change (w ≫ pullback.fst π f) ≫ π = (g.app (op W) (w ≫ pullback.snd π f)).val.1
       rw [hf]
       exact hcomm
-    · change (False : Prop) = (g.app (op W) (w ≫ pullback.snd π f)).1.2
+    · change (False : Prop) = (g.app (op W) (w ≫ pullback.snd π f)).val.2
       refine propext ⟨fun h => h.elim, fun h => ?_⟩
-      refine absurd ?_ ((g.app (op W) (w ≫ pullback.snd π f)).2 h)
+      refine absurd ?_ ((g.app (op W) (w ≫ pullback.snd π f)).property h)
       rw [hf, ← hcomm]
       exact factored_of_comp_pi i π _
   · intro w₁ w₂ h
     exact pullback.hom_ext h.1 h.2
   · intro ξ u h
-    have h1 : ((fromSource i π).app (op W) ξ).1.1 = (g.app (op W) u).1.1 := by rw [h]
+    have h1 : ((fromSource i π).app (op W) ξ).val.1 = (g.app (op W) u).val.1 := by rw [h]
     have hcomm : ξ ≫ π = u ≫ f := by rw [hf] at h1; exact h1
     exact ⟨pullback.lift ξ u hcomm, pullback.lift_fst ξ u hcomm, pullback.lift_snd ξ u hcomm⟩
 
@@ -411,7 +411,7 @@ public theorem not_formallyUnramified_toTarget
     (⟨(𝟙 T', False), fun hh => hh.elim⟩ : Doubled i π T')
     (⟨(𝟙 T', True), fun _ => hid⟩ : Doubled i π T')
     ⟨rfl, rfl⟩ ⟨hrestr, rfl⟩
-  have hFT : (False : Prop) = True := congrArg (fun q => q.1.2) heq
+  have hFT : (False : Prop) = True := congrArg (fun q => q.val.2) heq
   exact (hFT ▸ trivial : False)
 
 /-- **Parts (5) and (6) of Stacks 04CY are false for arbitrary set-valued functors.** In a big

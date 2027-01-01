@@ -43,7 +43,7 @@ a point.** -/
 theorem nonempty_points_baseChangeSpace_of_isIso_structureSharp (f : X ⟶ Y) (T : SchemesOver Y)
     (hT : Nonempty ((BigFppfOver.toScheme B S hS).obj T.left))
     (h : IsIso (structureSharp B S hS (baseChangeInclusion f T))) :
-    Nonempty (points B S hS (baseChangeSpace f T).1) := by
+    Nonempty (points B S hS (baseChangeSpace f T).obj) := by
   let V := idEtaleChart B S hS T.left
   have hV : Nontrivial ((structureRingSheaf B S hS
       ((schemeSpaceFunctor B S hS).obj T.left)).obj.obj (op V)) :=
@@ -67,7 +67,7 @@ theorem isSurjective_of_isIso_structureSharp (f : X ⟶ Y)
     IsSurjective B S hS f.hom := by
   intro y
   obtain ⟨p, rfl⟩ := Quot.exists_rep y
-  let h : (schemeSpaceFunctor B S hS).obj (p.siteObject B S hS Y.1) ⟶ Y :=
+  let h : (schemeSpaceFunctor B S hS).obj (p.siteObject B S hS Y.obj) ⟶ Y :=
     ObjectProperty.homMk (yonedaEquiv.symm p.value)
   let T : SchemesOver Y := CostructuredArrow.mk h
   have hT : Nonempty ((BigFppfOver.toScheme B S hS).obj T.left) :=

@@ -80,8 +80,8 @@ variable {X : Scheme.{u}}
 the values of that morphism over each affine open are exactly its sections there. -/
 theorem idealSheafDataOfHom_eq_of_range (I : X.IdealSheafData) {A : X.Modules}
     [A.IsQuasicoherent] (φ : A ⟶ structureModule X)
-    (h : ∀ (V : X.affineOpens) (y : Γ(X, V.1)),
-      (∃ z : Γ(A, V.1), structureAppₗ φ V.1 z = y) ↔ y ∈ (I.ideal V : Ideal Γ(X, V.1))) :
+    (h : ∀ (V : X.affineOpens) (y : Γ(X, V.val)),
+      (∃ z : Γ(A, V.val), structureAppₗ φ V.val z = y) ↔ y ∈ (I.ideal V : Ideal Γ(X, V.val))) :
     idealSheafDataOfHom A φ = I :=
   Scheme.IdealSheafData.ext (funext fun V => by ext y; exact h V y)
 
@@ -94,7 +94,7 @@ theorem idealSheafDataOfHom_idealPow_one (I : X.IdealSheafData) :
   idealSheafDataOfHom_eq_of_range I _ fun V y => by
     constructor
     · rintro ⟨z, rfl⟩
-      have hz := (obj_idealPow_affineOpen I 1 V).le z.2
+      have hz := (obj_idealPow_affineOpen I 1 V).le z.property
       rwa [pow_one] at hz
     · exact fun hy => ⟨⟨y, (obj_idealPow_affineOpen I 1 V).ge (by rwa [pow_one])⟩, rfl⟩
 
@@ -167,7 +167,7 @@ theorem exists_fin_isAffineOpen_iSup_eq_top (X : Scheme.{u}) [CompactSpace X] :
   choose W hWaff hWmem using hbasis
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : X => (W x : Set X))
     (fun x => (W x).isOpen) (fun x _ => Set.mem_iUnion.mpr ⟨x, hWmem x⟩)
-  refine ⟨t.card, fun j => W (t.equivFin.symm j).1, fun j => hWaff _,
+  refine ⟨t.card, fun j => W (t.equivFin.symm j).val, fun j => hWaff _,
     le_antisymm (iSup_le fun _ => le_top) fun x _ => ?_⟩
   obtain ⟨y, hy, hxy⟩ : ∃ y ∈ t, x ∈ (W y : Set X) := by
     simpa only [Set.mem_iUnion, Finset.mem_coe, exists_prop] using ht (Set.mem_univ x)

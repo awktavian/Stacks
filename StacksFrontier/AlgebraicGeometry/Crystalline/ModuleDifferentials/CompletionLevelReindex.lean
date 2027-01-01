@@ -115,7 +115,7 @@ public theorem completedDifferentialsLevelEquivAt_d
     (hk : cmp.quotientSystem.cutoff + e = k) (b : B) :
     completedDifferentialsLevelEquivAt (A := A) J delta p hp cmp e k hk
         (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).1
+          (DividedPowers.completedDividedPowers J delta p hp).val
           (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b))) =
       Submodule.Quotient.mk
         (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) _
@@ -181,7 +181,7 @@ public theorem completionDifferentialsModPowMap_completedDifferentialsLevelEquiv
     completionDifferentialsModPowMap J delta L epsilon p f hf k
         (completedDifferentialsLevelEquivAt (A := A) J delta p hp cmp e k hk
           (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-            (DividedPowers.completedDividedPowers J delta p hp).1
+            (DividedPowers.completedDividedPowers J delta p hp).val
             (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b)))) =
       Submodule.Quotient.mk (AdicCompletion.of (DividedPowers.pAdicIdeal (A := C) p) _
         (dividedPowerDifferential (A := A) epsilon (f b))) := by
@@ -198,7 +198,7 @@ public theorem completedDifferentialsLevelEquivAt_completedDifferentialsModPowMa
     completedDifferentialsLevelEquivAt (A := A) L epsilon p hq cmp' e' k hk'
         (completedDifferentialsModPowMap J delta L epsilon p hp hq f hf k
           (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-            (DividedPowers.completedDividedPowers J delta p hp).1
+            (DividedPowers.completedDividedPowers J delta p hp).val
             (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b)))) =
       Submodule.Quotient.mk (AdicCompletion.of (DividedPowers.pAdicIdeal (A := C) p) _
         (dividedPowerDifferential (A := A) epsilon (f b))) := by

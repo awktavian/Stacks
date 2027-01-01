@@ -199,7 +199,7 @@ noncomputable def midHomologyEquiv (d₀ : M₀ →ₗ[R] M₁) (d₁ : M₁ →
     simp [eK]
   · rintro ⟨x, hx⟩
     refine ⟨e₀.symm x, e₁.injective ?_⟩
-    change (e₁.toLinearMap ∘ₗ d₀) (e₀.symm x) = e₁ (eK.symm ⟨y, hy⟩).1
+    change (e₁.toLinearMap ∘ₗ d₀) (e₀.symm x) = e₁ (eK.symm ⟨y, hy⟩).val
     rw [h₀, LinearMap.comp_apply]
     simp [eK, hx, LinearEquiv.ofSubmodules_symm_apply]
 

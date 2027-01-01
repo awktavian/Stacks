@@ -61,11 +61,11 @@ private theorem exists_isAffineOpen_inter_range_of_stalk_krullDimLE_one
     ∃ V : Y.Opens, IsAffineOpen V ∧
       Set.range y ∩ Set.range f ⊆ Set.range (V.ι ≫ f) := by
   have : Y.IsSeparated := Scheme.IsSeparated.of_isSeparated f
-  choose z hz using fun j : {i : ι // y i ∈ Set.range f} => Set.mem_range.mp j.2
+  choose z hz using fun j : {i : ι // y i ∈ Set.range f} => Set.mem_range.mp j.property
   have h (j : {i : ι // y i ∈ Set.range f}) :
       IsNoetherianRing (Y.presheaf.stalk (z j)) ∧ Ring.KrullDimLE 1 (Y.presheaf.stalk (z j)) := by
-    have : IsNoetherianRing (S.presheaf.stalk (f (z j))) := hz j ▸ h_noetherian j.1
-    have : Ring.KrullDimLE 1 (S.presheaf.stalk (f (z j))) := hz j ▸ h_dimension j.1
+    have : IsNoetherianRing (S.presheaf.stalk (f (z j))) := hz j ▸ h_noetherian j.val
+    have : Ring.KrullDimLE 1 (S.presheaf.stalk (f (z j))) := hz j ▸ h_dimension j.val
     exact isNoetherianRing_and_krullDimLE_one_of_surjective _ (f.stalkMap_surjective (z j))
   obtain ⟨V, hV, hzV⟩ := exists_isAffineOpen_containing_of_stalk_krullDimLE_one Y z
     (fun j => (h j).1) fun j => (h j).2

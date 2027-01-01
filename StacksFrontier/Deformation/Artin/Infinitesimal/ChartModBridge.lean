@@ -100,8 +100,8 @@ theorem isHomLift_eqToHom {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] {p
 
 /-- The structure arrow of a morphism of lifts lies over the identity. -/
 private theorem isHomLift_id_right {s t : Lifts a ι e w} (φ : s ⟶ t) :
-    𝒳.val.p.IsHomLift (𝟙 (specOver C')) φ.1.right :=
-  underPost_isHomLift_right 𝒳.val.p _ φ.1 φ.2
+    𝒳.val.p.IsHomLift (𝟙 (specOver C')) φ.val.right :=
+  underPost_isHomLift_right 𝒳.val.p _ φ.val φ.property
 
 /-- An arrow `χ` is compatible with the arrows of the chart lifts `ℓ₁`, `ℓ₂` exactly when it
 makes the square of `trans` commute up to the identification of the reductions. -/
@@ -119,14 +119,14 @@ the identity. -/
 theorem rel_of_hom {ℓ₁ ℓ₂ : P.obj →ₐ[ringOf B S hS T'] C'.obj} (h₁ : e.q.hom.hom.comp ℓ₁ = w)
     (h₂ : e.q.hom.hom.comp ℓ₂ = w) (φ : lift (a := a) (ι := ι) ℓ₁ h₁ ⟶ lift ℓ₂ h₂) :
     Rel (stackGroupoid a ι) e w ℓ₁ ℓ₂ := by
-  have hw : liftArrow (a := a) (ι := ι) ℓ₁ h₁ ≫ φ.1.right = liftArrow ℓ₂ h₂ := Under.w φ.1
-  let g : Arr a ι C' := ⟨ℓ₁, ℓ₂, φ.1.right, isHomLift_id_right φ⟩
+  have hw : liftArrow (a := a) (ι := ι) ℓ₁ h₁ ≫ φ.val.right = liftArrow ℓ₂ h₂ := Under.w φ.val
+  let g : Arr a ι C' := ⟨ℓ₁, ℓ₂, φ.val.right, isHomLift_id_right φ⟩
   refine ⟨g, ?_, rfl, rfl⟩
   have hl : 𝒳.val.p.IsHomLift (𝟙 (specOver C))
       (eqToHom (congrArg (ξ a ι) (h₁.trans h₂.symm)) :
         ξ a ι (e.q.hom.hom.comp ℓ₁) ⟶ ξ a ι (e.q.hom.hom.comp ℓ₂)) :=
     isHomLift_eqToHom _ (ξ_obj a ι _)
-  show Arr.map a ι e.q g = Arr.idt w
+  change Arr.map a ι e.q g = Arr.idt w
   rw [Arr.map_eq_mk e.q g _ hl ((liftArrow_comp_eq_iff h₁ h₂ _).mp hw)]
   exact Arr.ext_heq h₁ h₂ (eqToHom_heq_id (congrArg (ξ a ι) h₁) (congrArg (ξ a ι) h₂)
     (congrArg (ξ a ι) (h₁.trans h₂.symm)))
@@ -158,16 +158,16 @@ theorem nonempty_hom_of_rel {ℓ₁ ℓ₂ : P.obj →ₐ[ringOf B S hS T'] C'.o
 /-- A morphism of lifts of a category fibred in groupoids is an isomorphism. -/
 theorem nonempty_iso_of_hom {s t : Lifts a ι e w} (φ : s ⟶ t) : Nonempty (s ≅ t) := by
   have hχ := isHomLift_id_right φ
-  have : IsIso φ.1.right := 𝒳.isFiberedInGroupoids.isIso_of_isHomLift_id φ.1.right hχ
-  have hinv : 𝒳.val.p.IsHomLift (𝟙 (specOver C')) (CategoryTheory.inv φ.1.right) := by
-    have := IsHomLift.inv 𝒳.val.p (𝟙 (specOver C')) φ.1.right
+  have : IsIso φ.val.right := 𝒳.isFiberedInGroupoids.isIso_of_isHomLift_id φ.val.right hχ
+  have hinv : 𝒳.val.p.IsHomLift (𝟙 (specOver C')) (CategoryTheory.inv φ.val.right) := by
+    have := IsHomLift.inv 𝒳.val.p (𝟙 (specOver C')) φ.val.right
     simpa using this
-  have hw : t.1.hom ≫ CategoryTheory.inv φ.1.right = s.1.hom := by
+  have hw : t.val.hom ≫ CategoryTheory.inv φ.val.right = s.val.hom := by
     rw [IsIso.comp_inv_eq]
-    exact (Under.w φ.1).symm
+    exact (Under.w φ.val).symm
   let ψ : t ⟶ s := underFiberHomMk 𝒳.val.p (ξ_obj a ι w) (specOverMap e.q) _ hinv hw
-  exact ⟨⟨φ, ψ, Functor.Fiber.hom_ext (Under.UnderMorphism.ext (IsIso.hom_inv_id φ.1.right)),
-    Functor.Fiber.hom_ext (Under.UnderMorphism.ext (IsIso.inv_hom_id φ.1.right))⟩⟩
+  exact ⟨⟨φ, ψ, Functor.Fiber.hom_ext (Under.UnderMorphism.ext (IsIso.hom_inv_id φ.val.right)),
+    Functor.Fiber.hom_ext (Under.UnderMorphism.ext (IsIso.inv_hom_id φ.val.right))⟩⟩
 
 /-- **Two chart lifts have the same class exactly when they are related in the groupoid of the
 chart.** -/
@@ -202,12 +202,12 @@ theorem exists_mk_lift_eq
   have hthk : Stacks.Thickenings.IsFirstOrderThickening
       ((BigFppfOver.toScheme B S hS).map (specOverMap e.q)) :=
     Stacks.Smooth.isFirstOrderThickening_specMap _ e.surj e.sq
-  have hty : 𝒳.val.p.obj t.1.right = specOver C' :=
+  have hty : 𝒳.val.p.obj t.val.right = specOver C' :=
     underFiber_right_obj 𝒳.val.p (ξ_obj a ι w) (specOverMap e.q) t
-  have ht : 𝒳.val.p.IsHomLift (specOverMap e.q) t.1.hom :=
+  have ht : 𝒳.val.p.IsHomLift (specOverMap e.q) t.val.hom :=
     underFiber_isHomLift 𝒳.val.p (ξ_obj a ι w) (specOverMap e.q) t
   obtain ⟨x', hx', β, hβ, γ', hγ', hfac⟩ := ha.exists_lift_of_obj_eq (specOverMap e.q) inferInstance
-    inferInstance hthk (x := pt ι w) rfl hty t.1.hom
+    inferInstance hthk (x := pt ι w) rfl hty t.val.hom
   obtain ⟨L, ⟨⟨⟩⟩, m⟩ := x'
   change L = specOver C' at hx'
   subst hx'
@@ -222,7 +222,7 @@ theorem exists_mk_lift_eq
   have hβeq : β = Over.homMk (specOverMap e.q) (specOverMap_comp_pt ι e.q ℓ) :=
     Over.OverMorphism.ext fβ
   subst hβeq
-  have hlift : liftArrow (a := a) (ι := ι) ℓ rfl ≫ γ' = t.1.hom := by
+  have hlift : liftArrow (a := a) (ι := ι) ℓ rfl ≫ γ' = t.val.hom := by
     rw [← hfac]
     exact congrArg (· ≫ γ') (Category.id_comp _)
   refine ⟨ℓ, rfl, Quotient.sound ?_⟩
@@ -251,9 +251,11 @@ include hrel in
 /-- The lift class of `ℓ₀ + D`, as a function of the class of `D` in `Mod w`. -/
 def modToLiftClasses : Mod (stackGroupoid a ι) e w → liftClasses a ι e w :=
   Quotient.lift (fun D : Der e w => Quotient.mk _
-      (lift (a := a) (ι := ι) (addLift D.1 D.2 ℓ₀ h₀) (addLift_reduce D.1 D.2 ℓ₀ h₀)))
+      (lift (a := a) (ι := ι) (addLift D.val D.property ℓ₀ h₀)
+          (addLift_reduce D.val D.property ℓ₀ h₀)))
     (fun D₁ D₂ hD => by
-      have hmem : D₁.1 - D₂.1 ∈ AlgebraicGeometry.Stack.GroupoidLift.S (stackGroupoid a ι) e w :=
+      have hmem : D₁.val - D₂.val ∈ AlgebraicGeometry.Stack.GroupoidLift.S (stackGroupoid a
+          ι) e w :=
         ((Submodule.quotientRel_def _).mp hD : D₁ - D₂ ∈ _)
       refine ((mk_lift_eq_mk_lift_iff _ _).mpr ((hrel (addLift_reduce _ _ _ _)
         (addLift_reduce _ _ _ _)).mpr ?_)).symm

@@ -128,7 +128,7 @@ This is the sketch of [Stacks, Tag 0AWC] observing that `X'` has only the two po
 `z`. -/
 @[ega "I 3.7.2" "partial", ega "II 7.1.5" "{b} is open"]
 theorem basicOpen_eq_singleton_bot {f : A} (hf : f ∈ IsLocalRing.maximalIdeal A) (hf0 : f ≠ 0) :
-    (PrimeSpectrum.basicOpen f).1 = {(⊥ : PrimeSpectrum A)} := by
+    (PrimeSpectrum.basicOpen f).carrier = {(⊥ : PrimeSpectrum A)} := by
   refine Set.ext fun x => ?_
   change f ∉ x.asIdeal ↔ x = ⊥
   refine ⟨fun hx => ?_, fun hx => ?_⟩

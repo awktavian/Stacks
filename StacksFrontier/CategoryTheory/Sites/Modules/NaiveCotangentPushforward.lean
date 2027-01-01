@@ -256,36 +256,38 @@ def conormalPushforwardTensorMap :
     (canonicalPresentation J₀ ((F.sheafPushforwardContinuous CommRingCat.{w} J₀ J).obj A)
       ((F.sheafPushforwardContinuous CommRingCat.{w} J₀ J).obj B)
       ((F.sheafPushforwardContinuous CommRingCat.{w} J₀ J).map a))
-    (tensorPresheaf (canonicalPresentation J₀ _ _
+    (Sites.Conormal.tensorPresheaf (canonicalPresentation J₀ _ _
       ((F.sheafPushforwardContinuous CommRingCat.{w} J₀ J).map a)).hom
       (freeAlgebraSheafCoefficientMap J₀ _ _).hom) _
     (fun X t ↦ toAssociatedModule.{v, u, w, max u₀ v₀ z} J _ B (canonicalPresentation J A B a)
-      (tensorPresheaf (canonicalPresentation J A B a).hom
+      (Sites.Conormal.tensorPresheaf (canonicalPresentation J A B a).hom
         (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B)).hom) (F.op.obj X)
       (tensorMapOfSquareₛₗ _ _ _ _ (pushforwardPresentationSquare J₀ J F A B a) _ _ _
         (pushforwardCoefficientSquare J₀ J F A B) X t)) ?_ ?_ ?_
   · intro X t t'
     exact (congrArg (toAssociatedModule.{v, u, w, max u₀ v₀ z} J _ B
-        (canonicalPresentation J A B a) (tensorPresheaf (canonicalPresentation J A B a).hom
+        (canonicalPresentation J A B a)
+        (Sites.Conormal.tensorPresheaf (canonicalPresentation J A B a).hom
           (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B)).hom) (F.op.obj X))
       (map_add (tensorMapOfSquareₛₗ _ _ _ _ (pushforwardPresentationSquare J₀ J F A B a) _ _ _
         (pushforwardCoefficientSquare J₀ J F A B) X) t t')).trans
       (toAssociatedModule_add.{v, u, w, max u₀ v₀ z} J _ B (canonicalPresentation J A B a)
-        (tensorPresheaf (canonicalPresentation J A B a).hom
+        (Sites.Conormal.tensorPresheaf (canonicalPresentation J A B a).hom
           (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B)).hom) (F.op.obj X) _ _)
   · intro X r t
     refine (congrArg (toAssociatedModule.{v, u, w, max u₀ v₀ z} J _ B
-        (canonicalPresentation J A B a) (tensorPresheaf (canonicalPresentation J A B a).hom
+        (canonicalPresentation J A B a)
+        (Sites.Conormal.tensorPresheaf (canonicalPresentation J A B a).hom
           (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B)).hom) (F.op.obj X))
       (tensorMapOfSquareₛₗ_smul _ _ _ _ (pushforwardPresentationSquare J₀ J F A B a) _ _ _
         (pushforwardCoefficientSquare J₀ J F A B) X r t)).trans ?_
     refine (toAssociatedModule_smul.{v, u, w, max u₀ v₀ z} J _ B (canonicalPresentation J A B a)
-        (tensorPresheaf (canonicalPresentation J A B a).hom
+        (Sites.Conormal.tensorPresheaf (canonicalPresentation J A B a).hom
           (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B)).hom)
         (F.op.obj X) _ _).trans ?_
     exact congrArg (fun s : (Stacks.SheafOfModules.Tensor.ringSheaf B).obj.obj (F.op.obj X) ↦
       s • toAssociatedModule.{v, u, w, max u₀ v₀ z} J _ B (canonicalPresentation J A B a)
-        (tensorPresheaf (canonicalPresentation J A B a).hom
+        (Sites.Conormal.tensorPresheaf (canonicalPresentation J A B a).hom
           (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B)).hom) (F.op.obj X)
         (tensorMapOfSquareₛₗ _ _ _ _ (pushforwardPresentationSquare J₀ J F A B a) _ _ _
           (pushforwardCoefficientSquare J₀ J F A B) X t))
@@ -293,14 +295,17 @@ def conormalPushforwardTensorMap :
         (pushforwardPresentationSquare J₀ J F A B a) X r)
   · intro X Y f t
     exact (congrArg (toAssociatedModule.{v, u, w, max u₀ v₀ z} J _ B
-        (canonicalPresentation J A B a) (tensorPresheaf (canonicalPresentation J A B a).hom
+        (canonicalPresentation J A B a)
+        (Sites.Conormal.tensorPresheaf (canonicalPresentation J A B a).hom
           (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B)).hom) (F.op.obj Y))
       (tensorMapOfSquareₛₗ_naturality _ _ _ _ (pushforwardPresentationSquare J₀ J F A B a) _ _ _
         (pushforwardCoefficientSquare J₀ J F A B) f t)).trans
       (toAssociatedModule_map.{v, u, w, max u₀ v₀ z} J _ B (canonicalPresentation J A B a)
-        (tensorPresheaf (canonicalPresentation J A B a).hom
+        (Sites.Conormal.tensorPresheaf (canonicalPresentation J A B a).hom
           (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B)).hom) (F.op.map f) _)
 
+omit [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- On the class of a local section `f` of the kernel, the degree `-1` map is the class of the
 image of `f` in `A[B]`. -/
 theorem pushforwardConormalMap_conormalClass (X : C₀ᵒᵖ)
@@ -316,9 +321,11 @@ theorem pushforwardConormalMap_conormalClass (X : C₀ᵒᵖ)
         (canonicalPresentation J A B a) (F.op.obj X)
         ⟨(pushforwardFreeAlgebraMap J₀ J F A B).hom.app X x,
           kernelIdeal_le_comap_square _ _ _ _ (pushforwardPresentationSquare J₀ J F A B a) X
-            x.2⟩ := by
+            x.property⟩ := by
   apply sheafifyLiftDesc_toAssociatedModule.{v₀, u₀, w, max u v z}
 
+omit [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- On `1 ⊗ d f`, the degree `0` map is `1 ⊗ d f'` for the image `f'` of `f` in `A[B]`. -/
 theorem conormalPushforwardTensorMap_tensorDifferential (X : C₀ᵒᵖ)
     (x : (freeAlgebraSheaf J₀ ((F.sheafPushforwardContinuous CommRingCat.{w} J₀ J).obj A)
@@ -334,7 +341,8 @@ theorem conormalPushforwardTensorMap_tensorDifferential (X : C₀ᵒᵖ)
   refine (sheafifyLiftDesc_toAssociatedModule.{v₀, u₀, w, max u v z} J₀ _ _ _ _ _ _ _ _ _
     X _).trans ?_
   refine congrArg (toAssociatedModule.{v, u, w, max u₀ v₀ z} J _ B
-    (canonicalPresentation J A B a) (tensorPresheaf (canonicalPresentation J A B a).hom
+    (canonicalPresentation J A B a)
+    (Sites.Conormal.tensorPresheaf (canonicalPresentation J A B a).hom
       (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B)).hom) (F.op.obj X)) ?_
   refine (TensorProduct.map_tmul _ _ _ _).trans ?_
   exact congrArg₂ (fun (b : (freeAlgebraSheaf J A (underlyingPresheaf J B)).obj.obj (F.op.obj X) ⧸
@@ -344,6 +352,8 @@ theorem conormalPushforwardTensorMap_tensorDifferential (X : C₀ᵒᵖ)
     (map_one (quotientMapOfSquare _ _ _ _ (pushforwardPresentationSquare J₀ J F A B a) X).hom)
     (differentialsMapOfSquare_d _ _ _ _ (pushforwardCoefficientSquare J₀ J F A B) X x)
 
+omit [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- **The maps on the two terms commute with the differentials** `I₀/I₀² ⟶ F_*B ⊗ Ω` and
 `F_*(I/I² ⟶ B ⊗ Ω)`. -/
 theorem pushforwardConormalMap_comm :

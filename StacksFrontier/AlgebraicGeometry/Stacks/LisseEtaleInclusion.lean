@@ -344,8 +344,8 @@ include h
 closure property**: restriction of an abelian sheaf on the étale site of `𝒳` to the smooth
 objects. -/
 noncomputable abbrev abelianInverseImage :
-    Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) AbCat.{u, u + 1} ⥤
-      Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1} :=
+    Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) Ab.{u + 1} ⥤
+      Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1} :=
   haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 h
   haveI := isCocontinuous_inclusion.{u, w} B S hS 𝒳 h
   gInv (smoothObject.{u, w} B S hS 𝒳).ι _ _
@@ -353,8 +353,8 @@ noncomputable abbrev abelianInverseImage :
 /-- **The direct image `g_*` of Stacks 0788 (1)(a) on abelian sheaves, conditional on the
 closure property.** -/
 noncomputable abbrev abelianPushforward :
-    Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1} ⥤
-      Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) AbCat.{u, u + 1} :=
+    Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1} ⥤
+      Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) Ab.{u + 1} :=
   haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 h
   haveI := isCocontinuous_inclusion.{u, w} B S hS 𝒳 h
   gStar (smoothObject.{u, w} B S hS 𝒳).ι _ _
@@ -363,8 +363,8 @@ noncomputable abbrev abelianPushforward :
 closure property**: the left adjoint of restriction, obtained from the continuous inclusion as a
 left Kan extension followed by sheafification. -/
 noncomputable abbrev abelianLowerShriek :
-    Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1} ⥤
-      Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) AbCat.{u, u + 1} :=
+    Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1} ⥤
+      Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) Ab.{u + 1} :=
   haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 h
   haveI := isCocontinuous_inclusion.{u, w} B S hS 𝒳 h
   gShriek (smoothObject.{u, w} B S hS 𝒳).ι _ _
@@ -387,7 +387,7 @@ noncomputable abbrev abelianPushforwardAdjunction :
 defining the lower shriek on abelian sheaves is an isomorphism: the inclusion is continuous,
 cocontinuous and fully faithful, which is exactly the hypothesis of Stacks 077I. -/
 theorem isIso_abelianLowerShriek_unit
-    (F : Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) :
+    (F : Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) :
     IsIso ((abelianLowerShriekAdjunction.{u, w} B S hS 𝒳 h).unit.app F) := by
   have := isContinuous_inclusion.{u, w} B S hS 𝒳 h
   have := isCocontinuous_inclusion.{u, w} B S hS 𝒳 h
@@ -396,7 +396,7 @@ theorem isIso_abelianLowerShriek_unit
 /-- **Stacks 077I for the lisse-étale inclusion**, counit half: the counit
 `g⁻¹ (g_* F) ⟶ F` of the adjunction of the morphism of topoi is an isomorphism. -/
 theorem isIso_abelianPushforward_counit
-    (F : Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) :
+    (F : Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) :
     IsIso ((abelianPushforwardAdjunction.{u, w} B S hS 𝒳 h).counit.app F) := by
   have := isContinuous_inclusion.{u, w} B S hS 𝒳 h
   have := isCocontinuous_inclusion.{u, w} B S hS 𝒳 h
@@ -412,7 +412,7 @@ variable [EssentiallySmall.{u} 𝒳.val.val.obj]
 
 /-- **The étale site of an algebraic stack as a ringed topos**, with the structure sheaf of
 **Stacks 06TV**. This is the target of the morphism of ringed topoi of **Stacks 0788** (1). -/
-noncomputable abbrev etaleRingedTopos : RingedTopos.{u, u + 1, u} :=
+noncomputable abbrev etaleRingedTopos : RingedSite.{u + 1, u, u} :=
   associatedRingedTopos B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (etaleTopology B)
     (etaleTopology_le_topology B)
 
@@ -422,7 +422,7 @@ include h
 
 /-- **The lisse-étale site as a ringed topos**, conditional on the closure property: the smooth
 objects with the restriction of the étale structure sheaf. -/
-noncomputable abbrev ringedTopos : RingedTopos.{u, u + 1, u} :=
+noncomputable abbrev ringedTopos : RingedSite.{u + 1, u, u} :=
   haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 h
   subsiteRingedTopos B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (etaleTopology B)
     (etaleTopology_le_topology B) (smoothObject.{u, w} B S hS 𝒳)

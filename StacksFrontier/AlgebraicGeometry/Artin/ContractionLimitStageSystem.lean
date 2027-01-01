@@ -50,13 +50,14 @@ instance isLocallyNoetherian_obj (X : LocallyNoetherianOver B S hS) :
 theorem isQuasiCompactSpace_fibreSpace (V : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
     (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
-    {X : AlgebraicSpaces B S hS} (g : X.1 ⟶ yoneda.obj V) (hg : Space.IsProper B S hS g) (n : ℕ) :
-    IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).1 :=
+    {X : AlgebraicSpaces B S hS} (g : X.obj ⟶ yoneda.obj V) (hg : Space.IsProper B S hS g) (n : ℕ) :
+    IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).obj :=
   isQuasiCompactSpace_of_universallyClosed_of_isAffine B S hS V inferInstance
-    (fibreSpace V I (spaceHom V g) n).2 (isAlgebraicSpace_yoneda B S hS V) _
-    (universallyClosed_comp B S hS X.2 (isAlgebraicSpace_yoneda B S hS V) _ _
-      (universallyClosed_of_isClosedImmersion B S hS (fibreSpace V I (spaceHom V g) n).2 X.2 _
-        (fibreThickening V I (spaceHom V g) n).2.2) hg.2.2)
+    (fibreSpace V I (spaceHom V g) n).property (isAlgebraicSpace_yoneda B S hS V) _
+    (universallyClosed_comp B S hS X.property (isAlgebraicSpace_yoneda B S hS V) _ _
+      (universallyClosed_of_isClosedImmersion B S hS (fibreSpace V I (spaceHom V g) n).property
+          X.property _
+        (fibreThickening V I (spaceHom V g) n).property.2) hg.2.2)
 
 /-- **The zero locus of an extended ideal is the inverse image of the zero locus.** -/
 theorem mem_preimage_iff_mem_zeroLocus_map {V V' : BigFppfOver B S hS} (v : V' ⟶ V)
@@ -146,7 +147,7 @@ abbrev stageSpace (k : Over k₀) : AlgebraicSpaces B S hS :=
   ⟨pullback (yoneda.map (D.map k.hom).hom) W.q, (W.baseChange k.hom).isAlgebraicSpace_Y⟩
 
 /-- `q_k : V'_k ⟶ V_k`. -/
-abbrev stageQ (k : Over k₀) : (stageSpace W k).1 ⟶ yoneda.obj (D.obj k.left).obj :=
+abbrev stageQ (k : Over k₀) : (stageSpace W k).obj ⟶ yoneda.obj (D.obj k.left).obj :=
   pullback.fst _ _
 
 /-- `q_k : V'_k ⟶ V_k` is proper. -/
@@ -154,7 +155,7 @@ theorem isProper_stageQ (k : Over k₀) : Space.IsProper B S hS (stageQ W k) :=
   (W.baseChange k.hom).isProper_q
 
 /-- The transition `V'_{k'} ⟶ V'_k` of the system. -/
-def stageHom {k k' : Over k₀} (f : k' ⟶ k) : (stageSpace W k').1 ⟶ (stageSpace W k).1 :=
+def stageHom {k k' : Over k₀} (f : k' ⟶ k) : (stageSpace W k').obj ⟶ (stageSpace W k).obj :=
   pullback.lift (pullback.fst _ _ ≫ yoneda.map (D.map f.left).hom) (pullback.snd _ _) (by
     rw [Category.assoc, ← Functor.map_comp, map_left_hom_comp, pullback.condition])
 
@@ -185,7 +186,7 @@ theorem stageHom_comp {k k' k'' : Over k₀} (f : k' ⟶ k) (f' : k'' ⟶ k') :
   · rw [Category.assoc, stageHom_snd, stageHom_snd, stageHom_snd]
 
 /-- `a_k : V' ⟶ V'_k`. -/
-def stageA (k : Over k₀) : w.V' ⟶ (stageSpace W k).1 :=
+def stageA (k : Over k₀) : w.V' ⟶ (stageSpace W k).obj :=
   pullback.lift (w.p ≫ yoneda.map (κ.π.app k.left).hom) W.a (by
     rw [Category.assoc, ← Functor.map_comp, cone_π_hom_comp]
     exact W.isPullback_a.w)
@@ -316,7 +317,7 @@ abbrev limitSpace (w : CompatibilityWitness c κ.pt.obj ξ.Z ξ.u ξ.xhat) : Alg
 
 /-- `p : V' ⟶ V`. -/
 abbrev limitP (w : CompatibilityWitness c κ.pt.obj ξ.Z ξ.u ξ.xhat) :
-    (limitSpace w).1 ⟶ yoneda.obj κ.pt.obj :=
+    (limitSpace w).obj ⟶ yoneda.obj κ.pt.obj :=
   w.p
 
 /-- `V ⟶ V_k`. -/
@@ -332,7 +333,8 @@ def stageAlpha (k : Over k₀) :
 
 /-- **The natural transformation `α : A_k^∧ ⟶ C_k^∧`.** -/
 def alphaSystem : completionSystem (D := D) I₀ ⟶ towerSystem W I₀ where
-  app k := CommRingCat.ofHom ((stageAlpha W hZI₀ k.unop).comp ULift.ringEquiv.toRingHom)
+  app k := CommRingCat.ofHom (S := towerRing (stageIdeal I₀ k.unop) (stageQ W k.unop))
+    ((stageAlpha W hZI₀ k.unop).comp ULift.ringEquiv.toRingHom)
   naturality X Y f := by
     refine CommRingCat.hom_ext (RingHom.ext fun x => ?_)
     have h := congrArg (fun φ => φ x.down) (towerRingMap_comp_alpha (stageQ W X.unop)
@@ -375,7 +377,7 @@ def completionToLimit (k : Over k₀) :
 variable (I₀) in
 /-- `C_k^∧ ⟶ C^∧`. -/
 def towerToLimit (k : Over k₀) : (towerSystem W I₀).obj (op k) ⟶ limitTower (w := w) I₀ :=
-  CommRingCat.ofHom (towerRingMap (limitMap κ k)
+  CommRingCat.ofHom (R := towerRing (stageIdeal I₀ k) (stageQ W k)) (towerRingMap (limitMap κ k)
     (stageIdeal_map_limit I₀ k).le (stageQ W k) (limitP w) (stageA W k) (stageA_q W k))
 
 omit hD hpt in

@@ -48,8 +48,6 @@ open scoped TensorProduct
 
 namespace Stacks.Veronese
 
-attribute [local instance_reducible] TopCat.Sheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 universe u v w
@@ -549,18 +547,19 @@ public theorem veroneseModuleTwistCompatibility (d : ℕ) (hd : 0 < d) (n : ℤ)
     veroneseModuleTwistLeft 𝒮 𝒨 d hd n = veroneseModuleTwistRight 𝒮 𝒨 d hd n := by
   let ι := { a : S × ℕ // 0 < a.2 ∧ a.1 ∈ 𝒮 a.2 }
   let W : ι → Opens (ProjectiveSpectrum.top 𝒮) :=
-    fun a => ProjectiveSpectrum.basicOpen 𝒮 a.1.1
+    fun a => ProjectiveSpectrum.basicOpen 𝒮 a.val.1
   have heq : Set.range W = positiveBasicOpenSet (𝒮 := 𝒮) := by
     ext V
     constructor
     · rintro ⟨a, rfl⟩
-      exact ⟨a.1.1, a.1.2, a.2.1, a.2.2, rfl⟩
+      exact ⟨a.val.1, a.val.2, a.property.1, a.property.2, rfl⟩
     · rintro ⟨g, k, hk, hg, rfl⟩
       exact ⟨⟨(g, k), hk, hg⟩, rfl⟩
   have hW : Opens.IsBasis (Set.range W) := heq ▸ positiveBasicOpenSet_isBasis 𝒮
   exact tensorSheaf_hom_ext_onBasis_tmul (_root_.AlgebraicGeometry.Proj 𝒮).toRingedSpace
     _ _ _ _ _ W hW
-    (fun a x y => veroneseModuleTwistCompatibility_chart 𝒮 𝒨 d hd n a.1.1 a.2.1 a.2.2 x y)
+    (fun a x y =>
+        veroneseModuleTwistCompatibility_chart 𝒮 𝒨 d hd n a.val.1 a.property.1 a.property.2 x y)
 
 end Stacks.Veronese
 

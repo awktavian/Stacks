@@ -234,7 +234,7 @@ theorem nonempty_isColimit_affineExtension {P : ObjectProperty (Over S)}
             ((lfpRestriction P F).map k.op z) := by
       intro z
       rw [affineExtensionι_naturality, hfac, affineExtensionι_map]
-    show (affineExtension P F).map (D.map (γ ≫ α)).op x
+    change (affineExtension P F).map (D.map (γ ≫ α)).op x
       = (affineExtension P F).map (D.map (γ ≫ α)).op y
     rw [← hx₁, ← hy₁, hrw, hrw, hk]
 
@@ -255,17 +255,17 @@ lemma exists_isAffineOverAffineOpen_nbhd (X : Over S) (z : X.left) (O : X.left.O
       IsAffineOverAffineOpen (overOpen X V) := by
   obtain ⟨U, V₀, hzV₀, g, hg⟩ :=
     Stacks.AlgebraicGeometry.Tag05JXGeneral.exists_affine_neighborhood_lift X.hom z
-  have hmem : z ∈ V₀.1 ⊓ O := ⟨hzV₀, hz⟩
+  have hmem : z ∈ V₀.val ⊓ O := ⟨hzV₀, hz⟩
   obtain ⟨V, hVmem, hzV, hVle⟩ :=
     (TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.left.isBasis_affineOpens) hmem
-  have hVle₀ : V ≤ V₀.1 := le_trans hVle inf_le_left
+  have hVle₀ : V ≤ V₀.val := le_trans hVle inf_le_left
   have hVleO : V ≤ O := le_trans hVle inf_le_right
-  have hrange : Set.range (⇑(Scheme.Opens.ι V ≫ X.hom)) ⊆ Set.range (⇑U.1.ι) := by
+  have hrange : Set.range (⇑(Scheme.Opens.ι V ≫ X.hom)) ⊆ Set.range (⇑U.val.ι) := by
     rintro _ ⟨y, rfl⟩
-    refine ⟨g ⟨y.1, hVle₀ y.2⟩, ?_⟩
-    exact congrArg (fun k : V₀.1.toScheme ⟶ S => k.base ⟨y.1, hVle₀ y.2⟩) hg
+    refine ⟨g ⟨y.val, hVle₀ y.property⟩, ?_⟩
+    exact congrArg (fun k : V₀.val.toScheme ⟶ S => k.base ⟨y.val, hVle₀ y.property⟩) hg
   refine ⟨V, hVmem, hzV, hVleO, hVmem, U,
-    IsOpenImmersion.lift U.1.ι (Scheme.Opens.ι V ≫ X.hom) hrange, ?_⟩
+    IsOpenImmersion.lift U.val.ι (Scheme.Opens.ι V ≫ X.hom) hrange, ?_⟩
   exact IsOpenImmersion.lift_fac _ _ _
 
 /-- A quasi-compact object of `Sch/S` has a finite covering by affine opens which, as objects of
@@ -279,8 +279,8 @@ lemma exists_finite_isAffineOverAffineOpen_cover (X : Over S) [CompactSpace X.le
     exists_isAffineOverAffineOpen_nbhd X z ⊤ (Set.mem_univ z)
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun z : X.left => (V z : Set X.left))
     (fun z => (V z).isOpen) (fun z _ => Set.mem_iUnion.mpr ⟨z, hzV z⟩)
-  refine ⟨(t : Type u), inferInstance, fun a => V a.1, ?_, fun a => hVaff a.1,
-    fun a => hVover a.1⟩
+  refine ⟨(t : Type u), inferInstance, fun a => V a.val, ?_, fun a => hVaff a.val,
+    fun a => hVover a.val⟩
   refine le_antisymm le_top fun z _ => ?_
   obtain ⟨a, ha, hza⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ z))
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨a, ha⟩, hza⟩
@@ -461,7 +461,7 @@ lemma overOpenCone_w (D : Λᵒᵖ ⥤ Over S) (W : (D.obj (op (⊥ : Λ))).left
       = Scheme.Hom.resLE (c.π.app l).left (overOpenAt D W l.unop)
         ((c.π.app (op (⊥ : Λ))).left ⁻¹ᵁ W) (le_of_eq (preimage_overOpenAt D c W l).symm) := rfl
   rw [key]
-  show _ ≫ (overOpenAt D W l.unop).ι ≫ (D.obj l).hom = _
+  change _ ≫ (overOpenAt D W l.unop).ι ≫ (D.obj l).hom = _
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (fun k => k ≫ (D.obj l).hom) h1).trans ?_
   refine (Category.assoc _ _ _).trans ?_

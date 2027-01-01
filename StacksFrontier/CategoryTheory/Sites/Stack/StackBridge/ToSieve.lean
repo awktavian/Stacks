@@ -216,7 +216,7 @@ theorem DescentDatum.isEffective_of_hasEffectiveDescent {J : GrothendieckTopolog
     intro i
     have h0 : p.IsHomLift (𝟙 (V i))
         (Fiber.fiberInclusion.mapIso (D.kappa idx arr harr i)).hom :=
-      (D.kappa idx arr harr i).hom.2
+      (D.kappa idx arr harr i).hom.property
     have h1 : p.IsStronglyCartesian (𝟙 (V i))
         (Fiber.fiberInclusion.map (D.kappa idx arr harr i).hom) :=
       IsStronglyCartesian.of_iso p (𝟙 (V i))
@@ -236,7 +236,7 @@ theorem DescentDatum.isEffective_of_hasEffectiveDescent {J : GrothendieckTopolog
     have hA : Fiber.fiberInclusion.map ((D.xrij i j).fiberIso.symm ≪≫
           pullbackFiberIso (D.kappa idx arr harr i) (pr₁ i j)).hom ≫
         IsPreFibered.pullbackMap
-          ((D.toSieve idx arr harr).obj (f i) (Sieve.ofArrows_mk V f i)).2 (pr₁ i j) =
+          ((D.toSieve idx arr harr).obj (f i) (Sieve.ofArrows_mk V f i)).property (pr₁ i j) =
         (D.xrij i j).hom ≫ Fiber.fiberInclusion.map (D.kappa idx arr harr i).hom := by
       simp [Iso.trans_hom, Iso.symm_hom, pullbackFiberIso_hom, Functor.map_comp,
         Category.assoc, pullbackFiberHom_fac, Restriction.fiberIso_inv_fac_assoc]
@@ -244,7 +244,7 @@ theorem DescentDatum.isEffective_of_hasEffectiveDescent {J : GrothendieckTopolog
           (D.xrji i j).fiberIso.symm ≪≫
           pullbackFiberIso (D.kappa idx arr harr j) (pr₂ i j)).hom ≫
         IsPreFibered.pullbackMap
-          ((D.toSieve idx arr harr).obj (f j) (Sieve.ofArrows_mk V f j)).2 (pr₂ i j) =
+          ((D.toSieve idx arr harr).obj (f j) (Sieve.ofArrows_mk V f j)).property (pr₂ i j) =
         D.φ i j ≫ (D.xrji i j).hom ≫
           Fiber.fiberInclusion.map (D.kappa idx arr harr j).hom := by
       simp [Iso.trans_hom, Iso.symm_hom, pullbackFiberIso_hom, Functor.map_comp,
@@ -273,7 +273,7 @@ theorem DescentDatum.isEffective_of_hasEffectiveDescent {J : GrothendieckTopolog
       rw [hcompat]
     simpa only [Category.assoc] using step
   -- assemble the effectiveness data
-  refine ⟨x₀.1, x₀.2, fun i => Restriction.ofCartesian (D.hx i) x₀.2 _ (hν i),
+  refine ⟨x₀.val, x₀.property, fun i => Restriction.ofCartesian (D.hx i) x₀.property _ (hν i),
     fun i => 𝟙 (D.x i), fun i => fibreHom_of_isHomLift_id _ _ (IsHomLift.id (D.hx i)),
     fun i => IsIso.id (D.x i), fun i j => ?_⟩
   have hcart : p.IsStronglyCartesian (pr₁ i j ≫ f i) ((D.xrij i j).hom ≫
@@ -286,32 +286,32 @@ theorem DescentDatum.isEffective_of_hasEffectiveDescent {J : GrothendieckTopolog
       r.hom = Restriction.compTo p g (𝟙 (V k)) (by simp) (Restriction.id p (D.x k) (D.hx k)) r :=
     fun r => Restriction.eq_compTo _ (𝟙 _) (by simp) (Restriction.id p _ _) r r.hom
       r.isHomLift_hom (Category.comp_id _)
-  refine ⟨Restriction.ofCartesian (D.xrij i j).hpt x₀.2 _ hcart,
+  refine ⟨Restriction.ofCartesian (D.xrij i j).hpt x₀.property _ hcart,
     𝟙 (D.xrij i j).pt, D.φ i j,
     fibreHom_of_isHomLift_id _ _ (IsHomLift.id (D.xrij i j).hpt), D.φ_fibreHom i j,
     IsIso.id (D.xrij i j).pt, D.φ_iso i j, ?_, ?_, Category.id_comp _⟩
   · have c1 := hid (D.xrij i j)
     have c2 : (D.xrij i j).hom = Restriction.compTo p (pr₁ i j) (f i) rfl
-        (Restriction.ofCartesian (D.hx i) x₀.2 _ (hν i))
-        (Restriction.ofCartesian (D.xrij i j).hpt x₀.2 _ hcart) :=
+        (Restriction.ofCartesian (D.hx i) x₀.property _ (hν i))
+        (Restriction.ofCartesian (D.xrij i j).hpt x₀.property _ hcart) :=
       Restriction.eq_compTo (pr₁ i j) (f i) rfl
-        (Restriction.ofCartesian (D.hx i) x₀.2 _ (hν i))
-        (Restriction.ofCartesian (D.xrij i j).hpt x₀.2 _ hcart) (D.xrij i j).hom
+        (Restriction.ofCartesian (D.hx i) x₀.property _ (hν i))
+        (Restriction.ofCartesian (D.xrij i j).hpt x₀.property _ hcart) (D.xrij i j).hom
         (D.xrij i j).isHomLift_hom rfl
     unfold IsRestrictionOf
     rw [← c1, ← c2]
     exact (Category.id_comp _).trans (Category.comp_id _).symm
   · have hφlift : p.IsHomLift (pr₂ i j) (D.φ i j ≫ (D.xrji i j).hom) := by
-      have h1 : p.IsHomLift (𝟙 (Vij i j)) (D.φ i j) := (fibreHomMk (D.φ_fibreHom i j)).2
+      have h1 : p.IsHomLift (𝟙 (Vij i j)) (D.φ i j) := (fibreHomMk (D.φ_fibreHom i j)).property
       have h2 : p.IsHomLift (pr₂ i j) ((D.xrji i j).hom) := (D.xrji i j).isHomLift_hom
       exact isHomLift_of_eq (n := 𝟙 (Vij i j) ≫ pr₂ i j) inferInstance (by simp)
     have c3 := hid (D.xrji i j)
     have c4 : D.φ i j ≫ (D.xrji i j).hom = Restriction.compTo p (pr₂ i j) (f j) (hVij i j).w
-        (Restriction.ofCartesian (D.hx j) x₀.2 _ (hν j))
-        (Restriction.ofCartesian (D.xrij i j).hpt x₀.2 _ hcart) :=
+        (Restriction.ofCartesian (D.hx j) x₀.property _ (hν j))
+        (Restriction.ofCartesian (D.xrij i j).hpt x₀.property _ hcart) :=
       Restriction.eq_compTo (pr₂ i j) (f j) (hVij i j).w
-        (Restriction.ofCartesian (D.hx j) x₀.2 _ (hν j))
-        (Restriction.ofCartesian (D.xrij i j).hpt x₀.2 _ hcart) (D.φ i j ≫ (D.xrji i j).hom)
+        (Restriction.ofCartesian (D.hx j) x₀.property _ (hν j))
+        (Restriction.ofCartesian (D.xrij i j).hpt x₀.property _ hcart) (D.φ i j ≫ (D.xrji i j).hom)
         hφlift (by rw [Category.assoc]; exact hkey i j)
     unfold IsRestrictionOf
     rw [← c3, ← c4]

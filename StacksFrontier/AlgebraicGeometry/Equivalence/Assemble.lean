@@ -112,7 +112,7 @@ theorem gluingData_square_of_jointly_cartesian (G : glueingData s hs) {X : Schem
       pullback.fst G.obj.left.obj.hom
         (S.fromSpecStalk (s i) ∣_ complementOfClosedPoints s hs) ≫ jA) :
     (restrictOpenToPuncturedLocals s hs).map lo.hom ≫ G.obj.hom =
-      (canonicalRestrictionComparison s hs).1.hom.app ⟨Over.mk q, hq⟩ ≫
+      (canonicalRestrictionComparison s hs).val.hom.app ⟨Over.mk q, hq⟩ ≫
         (restrictLocalsToPuncturedLocals s hs).map ro.hom := by
   funext i
   refine (ObjectProperty.ι _).map_injective (Over.OverMorphism.ext (pullback.hom_ext ?_ ?_))
@@ -133,7 +133,7 @@ theorem gluingData_square_of_jointly_cartesian (G : glueingData s hs) {X : Schem
       (_ ≫= (Over.pullback_map_left_comp_fst _ (ro.hom i).hom =≫ jB i)) ?_
     refine Eq.trans (_ ≫= Category.assoc _ _ _) ?_
     refine Eq.trans (_ ≫= (_ ≫= hro i)) ?_
-    exact (canonicalRestrictionComparison s hs).2 ⟨Over.mk q, hq⟩ i
+    exact (canonicalRestrictionComparison s hs).property ⟨Over.mk q, hq⟩ i
   · exact (Over.w _).trans (Over.w _).symm
 
 include hs in

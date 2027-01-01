@@ -46,6 +46,10 @@ is `AlgebraicGeometry.ProEtale.toCoefficientModuleSheaf_additive` and
 * [Stacks Project, Tag 093T](https://stacks.math.columbia.edu/tag/093T)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.ProEtale.moduleSheafOverConstantCoefficientsFunctor_additive
+attribute [local instance] AlgebraicGeometry.ProEtale.toCoefficientModuleSheaf_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

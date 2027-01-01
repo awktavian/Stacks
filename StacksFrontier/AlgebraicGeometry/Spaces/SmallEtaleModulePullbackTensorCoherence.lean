@@ -76,7 +76,7 @@ include hμ
 private theorem conj_delta (A B : C) :
     (δ A B).hom = F.map (tC A B).inv ≫ (μ A B).hom ≫ (tD (F.obj A) (F.obj B)).hom := by
   simp only [hμ, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Category.assoc,
-    Iso.inv_hom_id, Category.comp_id, Iso.map_inv_hom_id_assoc]
+    Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_map_assoc]
 
 /-- **Associativity transports along conjugation.** -/
 private theorem conj_associativity
@@ -107,11 +107,11 @@ private theorem conj_associativity
   subst haY hwl hwr haX
   rw [conj_delta F tC tD δ μ hμ A (TC B E), conj_delta F tC tD δ μ hμ B E,
     conj_delta F tC tD δ μ hμ (TC A B) E, conj_delta F tC tD δ μ hμ A B] at h
-  simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_assoc, Iso.map_hom_inv_id_assoc,
+  simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_assoc, Iso.hom_inv_id_map_assoc,
     tensorHom_id, id_tensorHom, MonoidalCategory.whiskerLeft_comp,
     MonoidalCategory.comp_whiskerRight, MonoidalCategory.hom_inv_whiskerRight_assoc] at h
   rw [reassoc_of% (hR A (tC B E).hom), ← reassoc_of% (hL (tC A B).inv E)] at h
-  simp only [← MonoidalCategory.whiskerLeft_comp_assoc, Iso.map_hom_inv_id_assoc] at h
+  simp only [← MonoidalCategory.whiskerLeft_comp_assoc, Iso.hom_inv_id_map_assoc] at h
   rw [← cancel_epi (F.map ((tC (TC A B) E).inv ≫ (tC A B).inv ▷ E)),
     ← cancel_mono ((F.obj A ◁ (tD (F.obj B) (F.obj E)).hom) ≫
       (tD (F.obj A) (TD (F.obj B) (F.obj E))).hom)]
@@ -126,7 +126,7 @@ private theorem conj_braiding [BraidedCategory C] [BraidedCategory D] (A B : C)
       (μ A B).hom ≫ (β_ (F.obj A) (F.obj B)).hom := by
   rw [conj_delta F tC tD δ μ hμ B A, conj_delta F tC tD δ μ hμ A B] at h
   simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_assoc,
-    Iso.map_hom_inv_id_assoc] at h
+    Iso.hom_inv_id_map_assoc] at h
   rw [← cancel_epi (F.map (tC A B).inv), ← cancel_mono (tD (F.obj B) (F.obj A)).hom]
   simpa only [Category.assoc] using h
 
@@ -164,7 +164,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The comparison of Stacks 03EL for algebraic spaces is natural in its second variable, in
 whiskered form. -/
 theorem modulePullbackTensorIso_whiskerLeft_naturality (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) {G' G'' : Modules.{u, u} B S hS Y.1 Y.2} (b : G' ⟶ G'') :
+    (G : Modules.{u, u} B S hS Y.obj
+        Y.property) {G' G'' : Modules.{u, u} B S hS Y.obj Y.property} (b : G' ⟶ G'') :
     (modulePullback B S hS f).map (G ◁ b) ≫ (modulePullbackTensorIso B S hS f G G'').hom =
       (modulePullbackTensorIso B S hS f G G').hom ≫
         ((modulePullback B S hS f).obj G ◁ (modulePullback B S hS f).map b) := by
@@ -175,7 +176,8 @@ theorem modulePullbackTensorIso_whiskerLeft_naturality (f : X ⟶ Y)
 /-- The comparison of Stacks 03EL for algebraic spaces is natural in its first variable, in
 whiskered form. -/
 theorem modulePullbackTensorIso_whiskerRight_naturality (f : X ⟶ Y)
-    {G G' : Modules.{u, u} B S hS Y.1 Y.2} (a : G ⟶ G') (G'' : Modules.{u, u} B S hS Y.1 Y.2) :
+    {G G' : Modules.{u, u} B S hS Y.obj Y.property} (a : G ⟶
+        G') (G'' : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).map (a ▷ G'') ≫ (modulePullbackTensorIso B S hS f G' G'').hom =
       (modulePullbackTensorIso B S hS f G G'').hom ≫
         ((modulePullback B S hS f).map a ▷ (modulePullback B S hS f).obj G'') := by
@@ -183,71 +185,90 @@ theorem modulePullbackTensorIso_whiskerRight_naturality (f : X ⟶ Y)
   rw [(modulePullback B S hS f).map_id G''] at h
   simpa only [tensorHom_id] using h
 
-private theorem associator_strict_source (_f : X ⟶ Y) (G G' G'' : Modules.{u, u} B S hS Y.1 Y.2) :
+private theorem associator_strict_source (_f : X ⟶
+    Y) (G G' G'' : Modules.{u, u} B S hS Y.obj Y.property) :
     (MonoidalCategoryStruct.associator (self :=
         (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS
         Y).O).toMonoidalCategoryStruct) G G' G'').hom =
-      (((modulesTensorObjIso B S hS Y.1 Y.2 (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u,
-          u, u, u} (structureSheaf B S hS Y.1 Y.2)).obj G).obj G') G'').inv ≫ ((modulesTensorObjIso
-          B S hS Y.1 Y.2 G G').inv ⊗ₘ 𝟙 G'')) ≫ ((α_ G G' G'').hom ≫ ((𝟙 G ⊗ₘ (modulesTensorObjIso B
-          S hS Y.1 Y.2 G' G'').hom) ≫ (modulesTensorObjIso B S hS Y.1 Y.2 G
-          (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} (structureSheaf B S hS Y.1
-          Y.2)).obj G').obj G'')).hom))) :=
+      (((modulesTensorObjIso B S hS Y.obj Y.property
+          (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u,
+          u, u, u} (structureSheaf B S hS Y.obj Y.property)).obj G).obj G') G'').inv ≫
+              ((modulesTensorObjIso
+          B S hS Y.obj Y.property G G').inv ⊗ₘ 𝟙 G'')) ≫
+              ((α_ G G' G'').hom ≫ ((𝟙 G ⊗ₘ (modulesTensorObjIso B
+          S hS Y.obj Y.property G' G'').hom) ≫ (modulesTensorObjIso B S hS Y.obj Y.property G
+          (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
+              (structureSheaf B S hS Y.obj
+          Y.property)).obj G').obj G'')).hom))) :=
   rfl
 
-private theorem whiskerLeft_strict_target (f : X ⟶ Y) (G G' G'' : Modules.{u, u} B S hS Y.1 Y.2) :
+private theorem whiskerLeft_strict_target (f : X ⟶
+    Y) (G G' G'' : Modules.{u, u} B S hS Y.obj Y.property) :
     MonoidalCategoryStruct.whiskerLeft (self :=
         (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS
         X).O).toMonoidalCategoryStruct) ((smallEtaleRingedToposModulesHom B S hS
         f).pullbackModules.obj G)
         (Stacks.SheafOfModules.RingedToposPullback.pullbackTensorComparison
         (smallEtaleRingedToposModulesHom B S hS f) G' G'') =
-      (modulesTensorObjIso B S hS X.1 X.2 ((modulePullback B S hS f).obj G) ((modulePullback B S hS
+      (modulesTensorObjIso B S hS X.obj X.property ((modulePullback B S hS f).obj G)
+          ((modulePullback B S hS
           f).obj (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} (structureSheaf B S
-          hS Y.1 Y.2)).obj G').obj G''))).inv ≫ (MonoidalCategoryStruct.whiskerLeft (C :=
-          Modules.{u, u} B S hS X.1 X.2) ((modulePullback B S hS f).obj G)
+          hS Y.obj Y.property)).obj G').obj G''))).inv ≫ (MonoidalCategoryStruct.whiskerLeft (C :=
+          Modules.{u, u} B S hS X.obj X.property) ((modulePullback B S hS f).obj G)
           (Stacks.SheafOfModules.RingedToposPullback.pullbackTensorComparisonIso
-          (smallEtaleRingedToposModulesHom B S hS f) G' G'').hom) ≫ (modulesTensorObjIso B S hS X.1
-          X.2 ((modulePullback B S hS f).obj G) (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1,
-          u, u, u, u} (structureSheaf B S hS X.1 X.2)).obj ((modulePullback B S hS f).obj G')).obj
+          (smallEtaleRingedToposModulesHom B S hS f) G' G'').hom) ≫ (modulesTensorObjIso B
+              S hS X.obj
+          X.property ((modulePullback B S hS f).obj G)
+              (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1,
+          u, u, u, u} (structureSheaf B S hS X.obj X.property)).obj
+              ((modulePullback B S hS f).obj G')).obj
           ((modulePullback B S hS f).obj G''))).hom :=
   rfl
 
-private theorem whiskerRight_strict_target (f : X ⟶ Y) (G G' G'' : Modules.{u, u} B S hS Y.1 Y.2) :
+private theorem whiskerRight_strict_target (f : X ⟶
+    Y) (G G' G'' : Modules.{u, u} B S hS Y.obj Y.property) :
     MonoidalCategoryStruct.whiskerRight (self :=
         (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS
         X).O).toMonoidalCategoryStruct)
         (Stacks.SheafOfModules.RingedToposPullback.pullbackTensorComparison
         (smallEtaleRingedToposModulesHom B S hS f) G G') ((smallEtaleRingedToposModulesHom B S hS
         f).pullbackModules.obj G'') =
-      (modulesTensorObjIso B S hS X.1 X.2 ((modulePullback B S hS f).obj
-          (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} (structureSheaf B S hS Y.1
-          Y.2)).obj G).obj G')) ((modulePullback B S hS f).obj G'')).inv ≫
-          (MonoidalCategoryStruct.whiskerRight (C := Modules.{u, u} B S hS X.1 X.2)
+      (modulesTensorObjIso B S hS X.obj X.property ((modulePullback B S hS f).obj
+          (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
+              (structureSheaf B S hS Y.obj
+          Y.property)).obj G).obj G')) ((modulePullback B S hS f).obj G'')).inv ≫
+          (MonoidalCategoryStruct.whiskerRight (C := Modules.{u, u} B S hS X.obj X.property)
           (Stacks.SheafOfModules.RingedToposPullback.pullbackTensorComparisonIso
           (smallEtaleRingedToposModulesHom B S hS f) G G').hom ((modulePullback B S hS f).obj G''))
-          ≫ (modulesTensorObjIso B S hS X.1 X.2 (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1,
-          u, u, u, u} (structureSheaf B S hS X.1 X.2)).obj ((modulePullback B S hS f).obj G)).obj
+          ≫ (modulesTensorObjIso B S hS X.obj X.property
+              (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1,
+          u, u, u, u} (structureSheaf B S hS X.obj X.property)).obj
+              ((modulePullback B S hS f).obj G)).obj
           ((modulePullback B S hS f).obj G')) ((modulePullback B S hS f).obj G'')).hom :=
   rfl
 
-private theorem associator_strict_target (f : X ⟶ Y) (G G' G'' : Modules.{u, u} B S hS Y.1 Y.2) :
+private theorem associator_strict_target (f : X ⟶
+    Y) (G G' G'' : Modules.{u, u} B S hS Y.obj Y.property) :
     (MonoidalCategoryStruct.associator (self :=
         (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS
         X).O).toMonoidalCategoryStruct) ((smallEtaleRingedToposModulesHom B S hS
         f).pullbackModules.obj G) ((smallEtaleRingedToposModulesHom B S hS f).pullbackModules.obj
         G') ((smallEtaleRingedToposModulesHom B S hS f).pullbackModules.obj G'')).hom =
-      (((modulesTensorObjIso B S hS X.1 X.2 (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u,
-          u, u, u} (structureSheaf B S hS X.1 X.2)).obj ((modulePullback B S hS f).obj G)).obj
+      (((modulesTensorObjIso B S hS X.obj X.property
+          (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u,
+          u, u, u} (structureSheaf B S hS X.obj X.property)).obj
+              ((modulePullback B S hS f).obj G)).obj
           ((modulePullback B S hS f).obj G')) ((modulePullback B S hS f).obj G'')).inv ≫
-          ((modulesTensorObjIso B S hS X.1 X.2 ((modulePullback B S hS f).obj G) ((modulePullback B
+          ((modulesTensorObjIso B S hS X.obj X.property ((modulePullback B S hS f).obj G)
+              ((modulePullback B
           S hS f).obj G')).inv ⊗ₘ 𝟙 ((modulePullback B S hS f).obj G''))) ≫ ((α_ ((modulePullback B
           S hS f).obj G) ((modulePullback B S hS f).obj G') ((modulePullback B S hS f).obj G'')).hom
-          ≫ ((𝟙 ((modulePullback B S hS f).obj G) ⊗ₘ (modulesTensorObjIso B S hS X.1 X.2
+          ≫ ((𝟙 ((modulePullback B S hS f).obj G) ⊗ₘ (modulesTensorObjIso B S hS X.obj X.property
           ((modulePullback B S hS f).obj G') ((modulePullback B S hS f).obj G'')).hom) ≫
-          (modulesTensorObjIso B S hS X.1 X.2 ((modulePullback B S hS f).obj G)
-          (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} (structureSheaf B S hS X.1
-          X.2)).obj ((modulePullback B S hS f).obj G')).obj ((modulePullback B S hS f).obj
+          (modulesTensorObjIso B S hS X.obj X.property ((modulePullback B S hS f).obj G)
+          (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
+              (structureSheaf B S hS X.obj
+          X.property)).obj ((modulePullback B S hS f).obj G')).obj ((modulePullback B S hS f).obj
           G''))).hom))) :=
   rfl
 
@@ -258,7 +279,8 @@ attribute [local irreducible] Stacks.SheafOfModules.Tensor.sheafTensor
 
 /-- `Stacks.SheafOfModules.RingedToposPullback.associativity` at the morphism of small étale
 ringed topoi of `f`, with the source functor spelled `AlgebraicGeometry.Space.modulePullback`. -/
-private theorem associativity_strict (f : X ⟶ Y) (G G' G'' : Modules.{u, u} B S hS Y.1 Y.2) :
+private theorem associativity_strict (f : X ⟶
+    Y) (G G' G'' : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).map (MonoidalCategoryStruct.associator (self :=
         (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS
         Y).O).toMonoidalCategoryStruct) G G' G'').hom ≫
@@ -295,7 +317,7 @@ private theorem associativity_strict (f : X ⟶ Y) (G G' G'' : Modules.{u, u} B 
 For `f : X ⟶ Y` and `𝒪_Y`-modules `G`, `G'`, `G''`, the two ways of comparing
 `f^*((G ⊗ G') ⊗ G'')` with `f^*G ⊗ (f^*G' ⊗ f^*G'')` agree. -/
 theorem modulePullbackTensorIso_associativity (f : X ⟶ Y)
-    (G G' G'' : Modules.{u, u} B S hS Y.1 Y.2) :
+    (G G' G'' : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).map (α_ G G' G'').hom ≫
         (modulePullbackTensorIso B S hS f G (G' ⊗ G'')).hom ≫
           ((modulePullback B S hS f).obj G ◁ (modulePullbackTensorIso B S hS f G' G'').hom) =
@@ -307,11 +329,11 @@ theorem modulePullbackTensorIso_associativity (f : X ⟶ Y)
     (TC := fun A A' => MonoidalCategoryStruct.tensorObj (self :=
         (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS
         Y).O).toMonoidalCategoryStruct) A A')
-    (modulesTensorObjIso B S hS Y.1 Y.2)
+    (modulesTensorObjIso B S hS Y.obj Y.property)
     (TD := fun A A' => MonoidalCategoryStruct.tensorObj (self :=
         (Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf (smallEtaleRingedTopos B S hS
         X).O).toMonoidalCategoryStruct) A A')
-    (modulesTensorObjIso B S hS X.1 X.2)
+    (modulesTensorObjIso B S hS X.obj X.property)
     (fun A A' => Stacks.SheafOfModules.RingedToposPullback.pullbackTensorComparisonIso
       (smallEtaleRingedToposModulesHom B S hS f) A A')
     (modulePullbackTensorIso B S hS f) (fun _ _ => rfl)
@@ -324,12 +346,13 @@ theorem modulePullbackTensorIso_associativity (f : X ⟶ Y)
 end Irreducible
 
 /-- **The comparison of Stacks 03EL for algebraic spaces is compatible with the braiding.** -/
-theorem modulePullbackTensorIso_braiding (f : X ⟶ Y) (G G' : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem modulePullbackTensorIso_braiding (f : X ⟶
+    Y) (G G' : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).map (β_ G G').hom ≫ (modulePullbackTensorIso B S hS f G' G).hom =
       (modulePullbackTensorIso B S hS f G G').hom ≫
         (β_ ((modulePullback B S hS f).obj G) ((modulePullback B S hS f).obj G')).hom :=
-  conj_braiding (modulePullback B S hS f) (modulesTensorObjIso B S hS Y.1 Y.2)
-    (modulesTensorObjIso B S hS X.1 X.2)
+  conj_braiding (modulePullback B S hS f) (modulesTensorObjIso B S hS Y.obj Y.property)
+    (modulesTensorObjIso B S hS X.obj X.property)
     (fun A A' => (Stacks.SheafOfModules.pullbackTensorIso
       (smallEtaleRingedToposModulesHom B S hS f)).app (A, A'))
     (modulePullbackTensorIso B S hS f) (fun _ _ => rfl) G G'
@@ -338,13 +361,14 @@ theorem modulePullbackTensorIso_braiding (f : X ⟶ Y) (G G' : Modules.{u, u} B 
 
 /-- **The comparison of Stacks 03EL for algebraic spaces is compatible with the left unitor**,
 the units being matched by `AlgebraicGeometry.Space.modulePullbackUnitIso`. -/
-theorem modulePullbackTensorIso_leftUnitality (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem modulePullbackTensorIso_leftUnitality (f : X ⟶
+    Y) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).map (λ_ G).hom =
       (modulePullbackTensorIso B S hS f (𝟙_ _) G).hom ≫
         ((modulePullbackUnitIso B S hS f).hom ▷ (modulePullback B S hS f).obj G) ≫
           (λ_ ((modulePullback B S hS f).obj G)).hom :=
-  conj_leftUnitality (modulePullback B S hS f) (modulesTensorObjIso B S hS Y.1 Y.2)
-    (modulesTensorObjIso B S hS X.1 X.2)
+  conj_leftUnitality (modulePullback B S hS f) (modulesTensorObjIso B S hS Y.obj Y.property)
+    (modulesTensorObjIso B S hS X.obj X.property)
     (fun A A' => (Stacks.SheafOfModules.pullbackTensorIso
       (smallEtaleRingedToposModulesHom B S hS f)).app (A, A'))
     (modulePullbackTensorIso B S hS f) (fun _ _ => rfl)
@@ -354,13 +378,14 @@ theorem modulePullbackTensorIso_leftUnitality (f : X ⟶ Y) (G : Modules.{u, u} 
 
 /-- **The comparison of Stacks 03EL for algebraic spaces is compatible with the right
 unitor**, the units being matched by `AlgebraicGeometry.Space.modulePullbackUnitIso`. -/
-theorem modulePullbackTensorIso_rightUnitality (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem modulePullbackTensorIso_rightUnitality (f : X ⟶
+    Y) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).map (ρ_ G).hom =
       (modulePullbackTensorIso B S hS f G (𝟙_ _)).hom ≫
         ((modulePullback B S hS f).obj G ◁ (modulePullbackUnitIso B S hS f).hom) ≫
           (ρ_ ((modulePullback B S hS f).obj G)).hom :=
-  conj_rightUnitality (modulePullback B S hS f) (modulesTensorObjIso B S hS Y.1 Y.2)
-    (modulesTensorObjIso B S hS X.1 X.2)
+  conj_rightUnitality (modulePullback B S hS f) (modulesTensorObjIso B S hS Y.obj Y.property)
+    (modulesTensorObjIso B S hS X.obj X.property)
     (fun A A' => (Stacks.SheafOfModules.pullbackTensorIso
       (smallEtaleRingedToposModulesHom B S hS f)).app (A, A'))
     (modulePullbackTensorIso B S hS f) (fun _ _ => rfl)

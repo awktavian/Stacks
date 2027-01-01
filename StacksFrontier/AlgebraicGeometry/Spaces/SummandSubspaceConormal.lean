@@ -137,16 +137,8 @@ respelling is then handed to the abstract lemma verbatim.
 `StacksFrontier/AlgebraicGeometry/Spaces/IdealSheafSequenceExact.lean` records the same obstruction
 on `AlgebraicGeometry.Space.conormalMap_comp_conormalMap_eq_zero_chain`.
 
-**The abelian structure is given a raised priority, and the exactness clause is imported without
-`public`.**  With the closure of
-`StacksFrontier/AlgebraicGeometry/Spaces/IdealSheafSequenceExact.lean` in scope, instance search for
-the abelian structure of the module categories meets the generic form of
-`SheafOfModules.instAbelian` on a site first, whose module universe is a join that is never the
-universe of the schemes, and ends in an unsolvable universe constraint rather than in a recoverable
-failure.  Raising the priority of that instance locally is the device of
-`StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionModulePushforwardRightExact.lean`.  The
-exactness clause is used only in the proofs here, so its import is not `public` and importers of
-this file do not inherit the search order it imposes.
+**The exactness clause is imported without `public`.**  It is used only in the proofs here, so
+its import is not `public` and importers of this file do not inherit the search order it imposes.
 
 ## What is not proved
 
@@ -164,6 +156,8 @@ this file do not inherit the search order it imposes.
 * [Stacks Project, Tag 083Q](https://stacks.math.columbia.edu/tag/083Q)
 * [Stacks Project, Tag 02YX](https://stacks.math.columbia.edu/tag/02YX)
 -/
+
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
 
 @[expose] public section
 
@@ -287,16 +281,8 @@ end CategoryTheory.ShortComplex
 
 namespace AlgebraicGeometry.Space
 
--- The abelian structure of the module categories is reached through
--- `SheafOfModules.instAbelian`, whose generic form on a site leaves the module universe a
--- join that is never the universe of the schemes; a search that meets that form first ends in an
--- unsolvable universe constraint rather than in a recoverable failure.  Raising its priority is
--- the device of
--- `StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionModulePushforwardRightExact.lean`.
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.1) (hZY : Z.1 ≤ Y.1)
+    {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.obj) (hZY : Z.val ≤ Y.val)
 
 /-! ### Exactness in the middle, at the spelling of the projection -/
 
@@ -341,13 +327,13 @@ end Respelling
 
 section General
 
-variable {A D : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1}
+variable {A D : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1}
     (α : A ⟶ conormalModule B S hS X Z) (γ : conormalModule B S hS X Z ⟶ D)
     (hz : α ≫ γ = 0) (σ : (CategoryTheory.ShortComplex.mk α γ hz).Splitting)
     (ρ : (modulePullback B S hS
             (ObjectProperty.homMk (Subfunctor.homOfLe hZY) :
-              (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-                (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))).obj
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+                (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))).obj
           (conormalModule B S hS X Y) ≅ D)
     (hρ : ρ.hom ≫ σ.s =
       conormalMap B S hS Z Y (𝟙 X) (ObjectProperty.homMk (Subfunctor.homOfLe hZY))
@@ -434,7 +420,7 @@ end General
 
 section IdealSheafSummand
 
-variable {A : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1}
+variable {A : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1}
     (α : A ⟶ conormalModule B S hS X Z)
     (γ : conormalModule B S hS X Z ⟶
       (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj

@@ -130,7 +130,7 @@ affine basic open of a global function around the given point. -/
 theorem exists_chart [X.IsQuasiAffine] (L : X.Modules) [IsInvertibleModule X L] (x : X) :
     ∃ c : Chart X L, x ∈ c.dom := by
   obtain ⟨V, hV, htriv⟩ := Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-    (X := X.toRingedSpace) X.ringCatSheaf.2 L
+    (X := X.toRingedSpace) X.ringCatSheaf.property L
   obtain ⟨z, hz⟩ : ∃ z : X, x ∈ V z := Opens.mem_iSup.mp (hV ▸ Opens.mem_top x)
   obtain ⟨t⟩ := htriv z
   obtain ⟨g, haff, hxg, hgV⟩ :=
@@ -306,7 +306,7 @@ theorem exists_pow_smul_res_eq (L : X.Modules) (f : Γ(X, ⊤)) {V₀ : X.Opens}
   obtain ⟨u, hu⟩ := (IsLocalization.map_eq_zero_iff
     (Submonoid.powers (resO (le_top : c₁.dom ⊓ c₂.dom ≤ ⊤) f))
     Γ(X, ov f (c₁.dom ⊓ c₂.dom)) _).mp hg'
-  obtain ⟨k, hk⟩ := u.2
+  obtain ⟨k, hk⟩ := u.property
   rw [← hk] at hu
   refine ⟨k, fun m hm => ?_⟩
   have hzero : resO (le_top : c₁.dom ⊓ c₂.dom ≤ ⊤) f ^ m •
@@ -360,33 +360,33 @@ theorem exists_nonvanishing [X.IsQuasiAffine] (L : X.Modules) [IsInvertibleModul
   classical
   choose c hc using exists_chart L
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : X => ((c x).dom : Set X))
-    (fun x => (c x).dom.2) fun x _ => Set.mem_iUnion.mpr ⟨x, hc x⟩
-  have hcov : (⊤ : X.Opens) ≤ ⨆ i : {x // x ∈ insert y t}, (c i.1).dom := by
+    (fun x => (c x).dom.is_open') fun x _ => Set.mem_iUnion.mpr ⟨x, hc x⟩
+  have hcov : (⊤ : X.Opens) ≤ ⨆ i : {x // x ∈ insert y t}, (c i.val).dom := by
     intro x _
     obtain ⟨x', hx', hxx'⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     exact Opens.mem_iSup.mpr ⟨⟨x', Finset.mem_insert_of_mem hx'⟩, hxx'⟩
   choose n hn using fun i : {x // x ∈ insert y t} =>
-    exists_pow_smul_res L (c y).fn (c y).le (NonvanishingOpen.basis (c y).tv) (c i.1)
+    exists_pow_smul_res L (c y).fn (c y).le (NonvanishingOpen.basis (c y).tv) (c i.val)
   set N := Finset.univ.sup n with hNdef
   choose a ha using fun i => hn i N (Finset.le_sup (Finset.mem_univ i))
   choose k hk using fun p : {x // x ∈ insert y t} × {x // x ∈ insert y t} =>
     exists_pow_smul_res_eq L (c y).fn (c y).le (NonvanishingOpen.basis (c y).tv)
-      (c p.1.1) (c p.2.1) (ha p.1) (ha p.2)
+      (c p.1.val) (c p.2.val) (ha p.1) (ha p.2)
   set K := Finset.univ.sup k with hKdef
   have hcompat : ∀ i j : {x // x ∈ insert y t},
-      PresheafOfModules.resLE L.val (inf_le_left : (c i.1).dom ⊓ (c j.1).dom ≤ (c i.1).dom)
-          (resO (le_top : (c i.1).dom ≤ ⊤) (c y).fn ^ K • a i) =
-        PresheafOfModules.resLE L.val (inf_le_right : (c i.1).dom ⊓ (c j.1).dom ≤ (c j.1).dom)
-          (resO (le_top : (c j.1).dom ≤ ⊤) (c y).fn ^ K • a j) := by
+      PresheafOfModules.resLE L.val (inf_le_left : (c i.val).dom ⊓ (c j.val).dom ≤ (c i.val).dom)
+          (resO (le_top : (c i.val).dom ≤ ⊤) (c y).fn ^ K • a i) =
+        PresheafOfModules.resLE L.val (inf_le_right : (c i.val).dom ⊓ (c j.val).dom ≤ (c j.val).dom)
+          (resO (le_top : (c j.val).dom ≤ ⊤) (c y).fn ^ K • a j) := by
     intro i j
     rw [resLE_eq, resLE_eq, resL_smul, resL_smul, resO_pow, resO_pow, resO_resO, resO_resO]
     exact hk (i, j) K (Finset.le_sup (Finset.mem_univ (i, j)))
   obtain ⟨σ₀, hσ₀, -⟩ := TopCat.Sheaf.existsUnique_gluing_of_isSheafPresheaf L.isSheaf
-    (fun i : {x // x ∈ insert y t} => (c i.1).dom) (fun _ => le_top) hcov
-    (fun i => resO (le_top : (c i.1).dom ≤ ⊤) (c y).fn ^ K • a i) hcompat
+    (fun i : {x // x ∈ insert y t} => (c i.val).dom) (fun _ => le_top) hcov
+    (fun i => resO (le_top : (c i.val).dom ≤ ⊤) (c y).fn ^ K • a i) hcompat
   obtain ⟨σ, hσ⟩ : ∃ σ : Γ(L, ⊤), ∀ i : {x // x ∈ insert y t},
-      resL (le_top : (c i.1).dom ≤ ⊤) σ =
-        resO (le_top : (c i.1).dom ≤ ⊤) (c y).fn ^ K • a i := ⟨σ₀, hσ₀⟩
+      resL (le_top : (c i.val).dom ≤ ⊤) σ =
+        resO (le_top : (c i.val).dom ≤ ⊤) (c y).fn ^ K • a i := ⟨σ₀, hσ₀⟩
   have hyP : y ∈ ov (c y).fn (c y).dom := by rw [ov_eq]; exact ⟨hc y, hc y⟩
   refine ⟨σ, mem_nonvanishingLocus_of_res L (c y).fn (c y).le (c y).tv hyP (K + N) σ ?_⟩
   rw [← resL_resL (le_top : (c y).dom ≤ ⊤) (ov_le (c y).fn (c y).dom),

@@ -51,21 +51,21 @@ the product of the residue fields at the generic points lying in that open, as a
 the ring of sections of the open. -/
 public noncomputable def genericPreimageSectionsAlgEquivPiResidueField
     {X : Scheme.{u}} (U : X.Opens)
-    [Finite {η : genericPoints X // η.1 ∈ U}] :
+    [Finite {η : genericPoints X // η.val ∈ U}] :
     letI := (Scheme.fromGenericPointResidueFields X).app U |>.hom.toAlgebra
-    letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-      (X.evaluation U η.1.1 η.2).hom.toAlgebra
+    letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+      (X.evaluation U η.val.val η.property).hom.toAlgebra
     Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) ≃ₐ[Γ(X, U)]
-        (∀ η : {η : genericPoints X // η.1 ∈ U}, X.residueField η.1.1) :=
+        (∀ η : {η : genericPoints X // η.val ∈ U}, X.residueField η.val.val) :=
   letI : Algebra Γ(X, U) Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) :=
     (Scheme.fromGenericPointResidueFields X).app U |>.hom.toAlgebra
-  letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-    (X.evaluation U η.1.1 η.2).hom.toAlgebra
+  letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+    (X.evaluation U η.val.val η.property).hom.toAlgebra
   AlgEquiv.ofRingEquiv (f := genericPreimageSectionsRingEquiv X U) (fun r => by
     funext η
-    exact congrArg (fun k : Γ(X, U) ⟶ X.residueField η.1.1 => k r)
+    exact congrArg (fun k : Γ(X, U) ⟶ X.residueField η.val.val => k r)
       (genericPreimageSectionsRingEquiv_comp_app X U η))
 
 /-- The sections of the normalization over the preimage of an affine open are the integral
@@ -75,25 +75,25 @@ public noncomputable def normalizationSectionsRingEquivIntegralClosurePiResidueF
     {X : Scheme.{u}}
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     (U : X.Opens) (hU : IsAffineOpen U) :
-    letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-      (X.evaluation U η.1.1 η.2).hom.toAlgebra
+    letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+      (X.evaluation U η.val.val η.property).hom.toAlgebra
     Γ(Scheme.normalizationScheme X hX, Scheme.normalization X hX ⁻¹ᵁ U) ≃+*
       integralClosure Γ(X, U)
-        (∀ η : {η : genericPoints X // η.1 ∈ U}, X.residueField η.1.1) := by
+        (∀ η : {η : genericPoints X // η.val ∈ U}, X.residueField η.val.val) := by
   letI : QuasiCompact (Scheme.fromGenericPointResidueFields X) :=
     Scheme.quasiCompactFromGenericPointResidueFields X hX
   letI : QuasiSeparated (Scheme.fromGenericPointResidueFields X) :=
     Scheme.quasiSeparatedFromGenericPointResidueFields X
   haveI : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hX U hU.isCompact)).to_subtype
-  letI : Finite {η : genericPoints X // η.1 ∈ U} :=
+  letI : Finite {η : genericPoints X // η.val ∈ U} :=
     Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
       (Scheme.genericPointsInOpenEquiv X U).injective
   letI : Algebra Γ(X, U) Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) :=
     (Scheme.fromGenericPointResidueFields X).app U |>.hom.toAlgebra
-  letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-    (X.evaluation U η.1.1 η.2).hom.toAlgebra
+  letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+    (X.evaluation U η.val.val η.property).hom.toAlgebra
   exact ((Scheme.Hom.normalizationObjIso (Scheme.fromGenericPointResidueFields X)
       hU).commRingCatIsoToRingEquiv).trans
     (genericPreimageSectionsAlgEquivPiResidueField U).mapIntegralClosure.toRingEquiv

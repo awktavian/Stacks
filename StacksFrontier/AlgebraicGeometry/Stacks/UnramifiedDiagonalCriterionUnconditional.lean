@@ -177,7 +177,7 @@ theorem isEtale_diagonal_of_etaleSmoothDiagram (f : 𝒳 ⟶ 𝒴)
     (hV : IsAlgebraicSpace B S hS V)
     (a : algebraicSpaceStack.{u, w} B S hS U hU ⟶ 𝒳)
     (b : algebraicSpaceStack.{u, w} B S hS V hV ⟶ 𝒴) (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b.hom ≅ a.hom ≫ f.hom)
+    (η : (associatedMap B S hS h).val ≫ b.hom ≅ a.hom ≫ f.hom)
     (hk : ∀ (Q : Bicategory.TwoCommSq b.hom f.hom) (_hQ : Bicategory.IsTwoFibreProduct Q)
       (k : Bicategory.TwoCommSq.PreHom (diagramCone B S hS f.hom a.hom b.hom h η) Q),
         IsRelativelyEtale B S hS k.hom) :
@@ -226,7 +226,7 @@ private theorem exists_isRelativelyEtale_fibredCategory_yoneda_of_isDeligneMumfo
   let aInv : fibredCategory B S hS (yoneda.obj W) ⟶ schemeFibredCategory B S hS W :=
     equivalenceOverInvMap B S hS (yoneda.obj W) eU
   have haInv : Functor.IsEquivalence aInv.hom.toFunctor := by
-    show Functor.IsEquivalence eU.inv.functor
+    change Functor.IsEquivalence eU.inv.functor
     exact eU.toEquivalence.symm.isEquivalence_functor
   exact ⟨W, aInv ≫ pres, isRelativelyEtale_of_isEquivalence_comp B S hS aInv pres haInv hpreset,
     isSurjectiveOnObjects_comp_hom B S hS aInv pres
@@ -354,11 +354,11 @@ theorem isLocallyOfFiniteType_and_isEtale_relativeDiagonal_of_isUnramified_of_et
     (yoneda.obj W) V (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (Stack.representingMap_associatedMap B S hS (yoneda.obj W) V h)
-  let e : (Stack.associatedMap B S hS h).1 ≅ cc ≫ J₀.snd :=
+  let e : (Stack.associatedMap B S hS h).val ≅ cc ≫ J₀.snd :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso e₀ hee)
   let a : Stack.algebraicSpaceStack.{u, w} B S hS (yoneda.obj W) hU ⟶ 𝒳 :=
     Bicategory.InducedBicategory.mkHom (cc ≫ J₀.fst)
-  let η : (Stack.associatedMap B S hS h).1 ≫ b.hom ≅ a.hom ≫ f.hom :=
+  let η : (Stack.associatedMap B S hS h).val ≫ b.hom ≅ a.hom ≫ f.hom :=
     Bicategory.whiskerRightIso e b.hom ≪≫ Bicategory.whiskerLeftIso cc J₀.swap.iso
   have hcomp : ∀ (Q : Bicategory.TwoCommSq b.hom f.hom) (_hQ : Bicategory.IsTwoFibreProduct Q)
       (k : Bicategory.TwoCommSq.PreHom

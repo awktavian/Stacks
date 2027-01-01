@@ -85,8 +85,8 @@ variable (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X) (U : SmallE
 object `W ⟶ U`: a section of `G` over `W` is sent to its image in the left Kan extension
 `j_{p!}G`, read in the sheafification `j_!G`, over `W` viewed as étale over `X`. -/
 public theorem abelianExtensionByZeroAdjunction_unit_hom_app
-    (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
-    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
     ((abelianExtensionByZeroAdjunction B X hX U).unit.app G).hom.app (op W) =
       ((smallEtalePostcompose B X hX U).op.lanUnit.app G.obj).app (op W) ≫
         (toSheafify (SmallEtale.topology B X hX)
@@ -108,14 +108,14 @@ public theorem etaleStalkSheafificationMap_etaleGerm
         ((toSheafify (SmallEtale.topology B X hX) P).app (op V) a) :=
   (ConcreteCategory.comp_apply _ _ a).symm.trans
     ((ConcreteCategory.congr_hom (colimit_ι_comp_etaleStalkSheafificationMap B X hX s P
-        (op (⟨V, q⟩ : (geometricPointFiber B X hX s).Elements))) a).trans
+        (op ((geometricPointFiber B X hX s).elementsMk V q))) a).trans
       (ConcreteCategory.comp_apply _ _ a))
 
 end Sheafification
 
 section Summand
 
-variable (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+variable (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
   AddCommGrpCat.{u + 1}) (x : SmallEtale.GeometricFiberPoint B U.obj.hom s)
 
 /-- The unit map on stalks is the germ map of the proof of Stacks 0F6Q followed by the
@@ -128,7 +128,7 @@ public theorem extensionUnitStalkMap_eq_liftedStalkToExtension :
         etaleStalkSheafificationMap B X hX s
           ((abelianPresheafExtensionByZero B X hX U).obj G) := by
   refine ConcreteCategory.hom_ext _ _ fun g => ?_
-  obtain ⟨W, w, a, rfl⟩ := SmallEtale.exists_etaleGerm_eq B U.obj.left.1 U.obj.left.property
+  obtain ⟨W, w, a, rfl⟩ := SmallEtale.exists_etaleGerm_eq B U.obj.left.obj U.obj.left.property
     (x.toGeometricPoint B U.obj.hom s) G.obj g
   refine (pushStalkMap_etaleGerm B X hX U s x ((abelianExtensionByZero B X hX U).obj G) G
     ((abelianExtensionByZeroAdjunction B X hX U).unit.app G) W w a).trans ?_
@@ -149,8 +149,8 @@ public theorem etaleStalkSheafificationMap_comp_abelianExtensionByZeroIsoFShriek
     etaleStalkSheafificationMap B X hX s
           ((abelianPresheafExtensionByZero B X hX U).obj G) ≫
         colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B X hX s)).op
-          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).1) =
+          (Functor.Elements.π (geometricPointFiber B X hX s)).op
+          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).hom) =
       SmallEtale.comparisonStalkMap B X hX U s G ≫
         etaleStalkSheafificationMap B X hX s
           ((SmallEtale.etaleFiniteSupportPresheaf B X hX U).obj G) :=
@@ -174,8 +174,8 @@ public theorem etaleStalkSheafificationMap_comp_fShriekStalkIso :
     etaleStalkSheafificationMap B X hX s
           ((abelianPresheafExtensionByZero B X hX U).obj G) ≫
         colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B X hX s)).op
-          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).1) ≫
+          (Functor.Elements.π (geometricPointFiber B X hX s)).op
+          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).hom) ≫
         (SmallEtale.fShriekStalkIso.{u, u + 1} B U.obj.hom s G).hom =
       SmallEtale.comparisonStalkMap B X hX U s G ≫
         SmallEtale.etaleFiniteSupportStalkMap B X hX U s G :=
@@ -200,7 +200,7 @@ public theorem liftedStalkToExtension_comp_etaleFiniteSupportStalkMap :
   rw [ConcreteCategory.comp_apply] at hz
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hz]
   exact directSum_of_congr (fun y : SmallEtale.GeometricFiberPoint B U.obj.hom s =>
-    ↑(etaleStalk B U.obj.left.1 U.obj.left.property
+    ↑(etaleStalk B U.obj.left.obj U.obj.left.property
       (y.toGeometricPoint B U.obj.hom s) G.obj)) _ (Classical.decEq _) x z
 
 /-- **The unit of `j_! ⊣ j^{-1}` is the inclusion of a summand of the stalk decomposition.**
@@ -211,13 +211,13 @@ the summand indexed by `x`. -/
 public theorem extensionUnitStalkMap_comp_fShriekStalkIso :
     extensionUnitStalkMap B X hX U s x G ≫
         colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B X hX s)).op
-          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).1) ≫
+          (Functor.Elements.π (geometricPointFiber B X hX s)).op
+          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).hom) ≫
         (SmallEtale.fShriekStalkIso.{u, u + 1} B U.obj.hom s G).hom =
       SmallEtale.fiberStalkOf.{u, u + 1} B U.obj.hom s G x :=
   (congrArg (fun z => z ≫ colim.map (Functor.whiskerLeft
-        (CategoryOfElements.π (geometricPointFiber B X hX s)).op
-        ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).1) ≫
+        (Functor.Elements.π (geometricPointFiber B X hX s)).op
+        ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).hom) ≫
       (SmallEtale.fShriekStalkIso.{u, u + 1} B U.obj.hom s G).hom)
     (extensionUnitStalkMap_eq_liftedStalkToExtension B X hX U s G x)).trans
     ((Category.assoc _ _ _).trans

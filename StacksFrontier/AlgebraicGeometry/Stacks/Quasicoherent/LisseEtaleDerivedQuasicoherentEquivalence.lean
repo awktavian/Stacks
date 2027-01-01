@@ -52,11 +52,6 @@ namespace AlgebraicGeometry.Stack.LisseEtale
 attribute [local instance] isContinuous_inclusion' isCocontinuous_inclusion'
   Stacks.hasSheafCompose_forget₂_commRingCat Stacks.essentiallySmall_over
 
--- the abelian structure of the library on sheaves of modules whose sections contain the site
--- would be met first by instance search here, with a universe constraint it cannot solve
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
   (S : Scheme.{u}) (hS : B.Contains S) (𝒳 : AlgebraicStacks.{u, w} B S hS)
 

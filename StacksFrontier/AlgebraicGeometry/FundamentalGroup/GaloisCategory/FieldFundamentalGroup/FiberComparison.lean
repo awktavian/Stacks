@@ -65,19 +65,19 @@ public def finiteEtaleSiteGSetEquivalence
   functor := finiteEtaleSiteToFiniteGSet K L E pointIso
   inverse := finiteGSetToFiniteEtaleSite K L E pointIso
   unitIso := NatIso.ofComponents (fun Y =>
-    ObjectProperty.isoMk _ (E.unitIso.app Y.1)) (by
+    ObjectProperty.isoMk _ (E.unitIso.app Y.obj)) (by
       intro Y Z f
       apply ObjectProperty.hom_ext
       exact E.unitIso.hom.naturality f.hom)
   counitIso := NatIso.ofComponents (fun X =>
-    ObjectProperty.isoMk _ (E.counitIso.app X.1)) (by
+    ObjectProperty.isoMk _ (E.counitIso.app X.obj)) (by
       intro X Y f
       apply ObjectProperty.hom_ext
       exact E.counitIso.hom.naturality f.hom)
   functor_unitIso_comp := by
     intro Y
     apply ObjectProperty.hom_ext
-    exact E.functor_unitIso_comp Y.1
+    exact E.functor_unitIso_comp Y.obj
 
 /-- Finite étale schemes over `Spec K` are equivalent to continuous actions of `Gal(L/K)` on
 finite sets, given an equivalence of the étale site with continuous `Gal(L/K)`-sets compatible
@@ -125,7 +125,7 @@ private theorem fieldEtalePointIso_smul
     (x : ((fieldEtaleEquivalence K L).functor.obj X).obj.obj.V) :
     (fieldEtalePointIso K L X
         (ConcreteCategory.hom
-          (((fieldEtaleEquivalence K L).functor.obj X).obj.obj.ρ σ) x)).left =
+          (((fieldEtaleEquivalence K L).functor.obj X).obj.obj.ρ σ).asHom x)).left =
       Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫
         (fieldEtalePointIso K L X x).left :=
   (Classical.choose_spec (Classical.choose_spec
@@ -204,8 +204,8 @@ theorem finiteEtalePointEquiv_map
     (y : ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.obj Y).obj.V.obj) :
     (finiteEtalePointEquiv K L Z
       (ConcreteCategory.hom
-        ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.map f) y)).1 =
-      (finiteEtalePointEquiv K L Y y).1 ≫ f.left := by
+        ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.map f) y)).val =
+      (finiteEtalePointEquiv K L Y y).val ≫ f.left := by
   classical
   let : Etale Y.hom := Y.prop.2
   let : Etale Z.hom := Z.prop.2
@@ -237,20 +237,20 @@ theorem algebraicPointExtensionEquiv_map
     (p : {g : Spec (.of L) ⟶ Y.left //
       g ≫ Y.hom = Spec.map (CommRingCat.ofHom (algebraMap K L))}) :
     algebraicPointExtensionEquiv K L Ω Z
-        ⟨p.1 ≫ f.left, by
-          have hcomp : f.left ≫ Z.hom = Y.hom := by simpa using f.hom.w
+        ⟨p.val ≫ f.left, by
+          have hcomp : f.left ≫ Z.hom = Y.hom := by simp
           calc
-            p.1 ≫ f.left ≫ Z.hom = p.1 ≫ (f.left ≫ Z.hom) := by cat_disch
-            _ = p.1 ≫ Y.hom := by rw [hcomp]
-            _ = _ := p.2⟩ =
-      ⟨(algebraicPointExtensionEquiv K L Ω Y p).1 ≫ f.left, by
-        have hcomp : f.left ≫ Z.hom = Y.hom := by simpa using f.hom.w
+            p.val ≫ f.left ≫ Z.hom = p.val ≫ (f.left ≫ Z.hom) := by cat_disch
+            _ = p.val ≫ Y.hom := by rw [hcomp]
+            _ = _ := p.property⟩ =
+      ⟨(algebraicPointExtensionEquiv K L Ω Y p).val ≫ f.left, by
+        have hcomp : f.left ≫ Z.hom = Y.hom := by simp
         calc
-          ((algebraicPointExtensionEquiv K L Ω Y p).1 ≫ f.left) ≫ Z.hom =
-              (algebraicPointExtensionEquiv K L Ω Y p).1 ≫
+          ((algebraicPointExtensionEquiv K L Ω Y p).val ≫ f.left) ≫ Z.hom =
+              (algebraicPointExtensionEquiv K L Ω Y p).val ≫
                 (f.left ≫ Z.hom) := by cat_disch
-          _ = (algebraicPointExtensionEquiv K L Ω Y p).1 ≫ Y.hom := by rw [hcomp]
-          _ = _ := (algebraicPointExtensionEquiv K L Ω Y p).2⟩ :=
+          _ = (algebraicPointExtensionEquiv K L Ω Y p).val ≫ Y.hom := by rw [hcomp]
+          _ = _ := (algebraicPointExtensionEquiv K L Ω Y p).property⟩ :=
   Subtype.ext rfl
 
 /-- The underlying finite Galois set of a cover is naturally its geometric
@@ -296,9 +296,9 @@ public noncomputable def finiteEtaleFiberIso
       finiteEtalePointEquiv K L Z
           (ConcreteCategory.hom
             ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.map f) y) =
-        ⟨(finiteEtalePointEquiv K L Y y).1 ≫ f.left, by
-          rw [Category.assoc, show f.left ≫ Z.hom = Y.hom by simpa using f.hom.w]
-          exact (finiteEtalePointEquiv K L Y y).2⟩ :=
+        ⟨(finiteEtalePointEquiv K L Y y).val ≫ f.left, by
+          rw [Category.assoc, show f.left ≫ Z.hom = Y.hom by simp]
+          exact (finiteEtalePointEquiv K L Y y).property⟩ :=
     Subtype.ext (finiteEtalePointEquiv_map K L Ω f y)
   rw [hp]
   exact algebraicPointExtensionEquiv_map K L Ω f
@@ -373,10 +373,10 @@ private theorem separableFiberEquiv_apply_eq_pointEquiv
     [Algebra.IsAlgebraic K Ω]
     (Y : FiniteEtaleOver (Spec (.of K))) [Etale Y.hom]
     (y : ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.obj Y).obj.V) :
-    (separableFiberEquiv K L Ω Y y).1 =
+    (separableFiberEquiv K L Ω Y y).val =
       (finiteEtalePointEquiv K L Y
         (show ((fieldEtaleEquivalence K L).functor.obj
-          (Scheme.Etale.mk Y.hom)).obj.obj.V from y)).1 := by
+          (Scheme.Etale.mk Y.hom)).obj.obj.V from y)).val := by
   classical
   rfl
 
@@ -390,13 +390,13 @@ public theorem finiteEtaleFiberIso_apply
     [Algebra.IsAlgebraic K Ω]
     (Y : FiniteEtaleOver (Spec (.of K)))
     (y : ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.obj Y).obj.V) :
-    (((finiteEtaleFiberIso K L Ω).hom.app Y) y).1 =
+    (((finiteEtaleFiberIso K L Ω).hom.app Y) y).val =
       Spec.map (CommRingCat.ofHom (algebraMap L Ω)) ≫
-        (separableFiberEquiv K L Ω Y y).1 := by
+        (separableFiberEquiv K L Ω Y y).val := by
   classical
   let : Etale Y.hom := Y.prop.2
-  show (algebraicPointExtensionEquiv K L Ω Y
-      (finiteEtalePointEquiv K L Y y)).1 = _
+  change (algebraicPointExtensionEquiv K L Ω Y
+      (finiteEtalePointEquiv K L Y y)).val = _
   rw [separableFiberEquiv_apply_eq_pointEquiv K L Ω Y]
   rfl
 
@@ -411,8 +411,8 @@ public theorem separableFiberEquiv_map
     (y : ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.obj Y).obj.V) :
     (separableFiberEquiv K L Ω Z
       (ConcreteCategory.hom
-        ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.map f) y)).1 =
-      (separableFiberEquiv K L Ω Y y).1 ≫ f.left := by
+        ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.map f) y)).val =
+      (separableFiberEquiv K L Ω Y y).val ≫ f.left := by
   let : Etale Y.hom := Y.prop.2
   let : Etale Z.hom := Z.prop.2
   rw [separableFiberEquiv_apply_eq_pointEquiv K L Ω Z,
@@ -432,9 +432,9 @@ public theorem separableFiberEquiv_smul
     (y : ((finiteEtaleEquivalenceGaloisSets K L Ω).functor.obj Y).obj.V) :
     (separableFiberEquiv K L Ω Y
       (ConcreteCategory.hom
-        (((finiteEtaleEquivalenceGaloisSets K L Ω).functor.obj Y).obj.ρ σ) y)).1 =
+        (((finiteEtaleEquivalenceGaloisSets K L Ω).functor.obj Y).obj.ρ σ).asHom y)).val =
       Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫
-        (separableFiberEquiv K L Ω Y y).1 := by
+        (separableFiberEquiv K L Ω Y y).val := by
   classical
   let : Etale Y.hom := Y.prop.2
   let Y' : (Spec (.of K)).Etale := Scheme.Etale.mk Y.hom
@@ -445,9 +445,9 @@ public theorem separableFiberEquiv_smul
   have h := fieldEtalePointIso_smul K L Y' σ y'
   have hsmul :
       ConcreteCategory.hom
-          (((finiteEtaleEquivalenceGaloisSets K L Ω).functor.obj Y).obj.ρ σ) y =
+          (((finiteEtaleEquivalenceGaloisSets K L Ω).functor.obj Y).obj.ρ σ).asHom y =
         ConcreteCategory.hom
-          (((fieldEtaleEquivalence K L).functor.obj Y').obj.obj.ρ σ) y' := rfl
+          (((fieldEtaleEquivalence K L).functor.obj Y').obj.obj.ρ σ).asHom y' := rfl
   rw [separableFiberEquiv_apply_eq_pointEquiv K L Ω Y, hsmul,
     separableFiberEquiv_apply_eq_pointEquiv K L Ω Y]
   exact h

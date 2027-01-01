@@ -60,6 +60,10 @@ carried back to `D(𝒪_X)` by `Φ`.
 * [Stacks Project, Tag 0D0Y](https://stacks.math.columbia.edu/tag/0D0Y)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.qcohDerivedProp_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -87,7 +91,7 @@ theorem CategoryTheory.Functor.FullyFaithful.bijective_comp_of_arrowIso {𝒞 �
   have key : (fun η : K ⟶ N => Φ.map η ≫ w.hom.right) ∘ (fun ξ : K ⟶ M => ξ ≫ g) =
       (fun ξ : Φ.obj K ⟶ M' => ξ ≫ g') ∘ (fun ξ : K ⟶ M => Φ.map ξ ≫ w.hom.left) := by
     funext ξ
-    show Φ.map (ξ ≫ g) ≫ w.hom.right = (Φ.map ξ ≫ w.hom.left) ≫ g'
+    change Φ.map (ξ ≫ g) ≫ w.hom.right = (Φ.map ξ ≫ w.hom.left) ≫ g'
     rw [Φ.map_comp, Category.assoc, Category.assoc]
     congr 1
     exact w.hom.w.symm
@@ -95,20 +99,18 @@ theorem CategoryTheory.Functor.FullyFaithful.bijective_comp_of_arrowIso {𝒞 �
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
   (f : X ⟶ Y)
 
 /-- The base ring `f⁻¹𝒪_Y` of the extensions of the situation of [Stacks Project, Tag 0D3P]. -/
-abbrev inverseImageBase : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} :=
+abbrev inverseImageBase : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} :=
   (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImageRing.obj
     (smallEtaleRingedTopos B S hS Y).O
 
 /-- The structure map `f⁻¹𝒪_Y ⟶ 𝒪_X`. -/
-abbrev inverseImageBaseMap : inverseImageBase B S hS f ⟶ structureSheaf B S hS X.1 X.2 :=
+abbrev inverseImageBaseMap : inverseImageBase B S hS f ⟶ structureSheaf B S hS X.obj X.property :=
   (smallEtaleRingedToposHom B S hS f).fSharpInverseImage
 
 /-- The comparison of the small étale site of `X` with its model, as an equivalence. -/
@@ -116,13 +118,14 @@ abbrev modelEquiv (X : AlgebraicSpaces B S hS) := smallEtaleModelEquiv B S hS X
 
 /-- `f⁻¹𝒪_Y ⟶ 𝒪_X` restricted to the model of the small étale site of `X`. -/
 abbrev modelBaseMap :=
-  (ringRes (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X).inverse).map
+  (ringRes (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X).inverse).map
     (inverseImageBaseMap B S hS f)
 
 /-- **The naive cotangent complex `NL_{X/Y}` on the model** of the small étale site of `X`: the
 naive cotangent complex of the restriction of `f⁻¹𝒪_Y ⟶ 𝒪_X` to the model. -/
 abbrev modelNaiveCotangentComplex :=
-  Stacks.SheafOfModules.naiveCotangentComplex.{u, u, u, u} (smallEtaleModelTopology B S hS X.1) _ _
+  Stacks.SheafOfModules.naiveCotangentComplex.{u, u, u, u} (smallEtaleModelTopology B S hS
+      X.obj) _ _
     (modelBaseMap B S hS f)
 
 variable (X) in
@@ -130,19 +133,22 @@ variable (X) in
 `X`. -/
 abbrev RestrictedModelModules :=
   SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    ((ringRes (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X).inverse).obj
-      (structureSheaf B S hS X.1 X.2)))
+    ((ringRes (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X).inverse).obj
+      (structureSheaf B S hS X.obj X.property)))
 
 variable (X) in
 /-- The Comparison Lemma `AlgebraicGeometry.Space.smallEtaleModelModulesEquiv`, with its target
 written as the modules over the restricted structure sheaf. -/
-abbrev modelModulesEquiv : Modules.{u, u} B S hS X.1 X.2 ≌ RestrictedModelModules B S hS X :=
+abbrev modelModulesEquiv :
+    Modules.{u, u} B S hS X.obj X.property ≌ RestrictedModelModules B S hS X :=
   smallEtaleModelModulesEquiv B S hS X
 
 /-- The functor of the Comparison Lemma `AlgebraicGeometry.Space.modelModulesEquiv` is additive,
 being a pushforward of sheaves of modules. -/
-instance modelModulesEquiv_functor_additive : (modelModulesEquiv B S hS X).functor.Additive :=
+theorem modelModulesEquiv_functor_additive : (modelModulesEquiv B S hS X).functor.Additive :=
   Stacks.SheafOfModules.pushforward_additive _
+
+attribute [local instance] AlgebraicGeometry.Space.modelModulesEquiv_functor_additive
 
 variable (X) in
 /-- The equivalence `D(𝒪_model) ⥤ D(𝒪_X)` induced by the Comparison Lemma. -/
@@ -154,18 +160,18 @@ complexes concentrated in degree `0`. -/
 def modelDerivedFunctorSingleIso :
     (modelModulesEquiv B S hS X).functor ⋙
         DerivedCategory.singleFunctor _ 0 ⋙ modelDerivedFunctor B S hS X ≅
-      DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0 :=
+      DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0 :=
   Functor.isoWhiskerLeft (modelModulesEquiv B S hS X).functor
       ((modelModulesEquiv B S hS X).inverse.mapDerivedCategorySingleFunctor 0) ≪≫
     Functor.isoWhiskerRight (modelModulesEquiv B S hS X).unitIso.symm
-      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0) ≪≫
+      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0) ≪≫
     Functor.leftUnitor _
 
 /-- The shifted form of `AlgebraicGeometry.Space.modelDerivedFunctorSingleIso`. -/
 def modelDerivedFunctorSingleShiftIso (i : ℤ) :
     (modelModulesEquiv B S hS X).functor ⋙ DerivedCategory.singleFunctor _ 0 ⋙
         shiftFunctor _ i ⋙ modelDerivedFunctor B S hS X ≅
-      DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0 ⋙ shiftFunctor _ i :=
+      DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0 ⋙ shiftFunctor _ i :=
   Functor.isoWhiskerLeft ((modelModulesEquiv B S hS X).functor ⋙
       DerivedCategory.singleFunctor _ 0) ((modelDerivedFunctor B S hS X).commShiftIso i) ≪≫
     Functor.isoWhiskerRight (modelDerivedFunctorSingleIso B S hS) (shiftFunctor _ i)
@@ -191,41 +197,42 @@ small étale site of `X` and carried to `D(𝒪_X)` by the Comparison Lemma; its
 and which is the one input taken here. -/
 theorem isEquivalence_of_isPushoutFunctor_of_isIso_coherator_map
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXc : IsQuasiCompactSpace B S hS X.1) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
+    (hXc : IsQuasiCompactSpace B S hS X.obj) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
     (φ : M ⟶ N)
-    {F : AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) M ⥤
-      AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) N}
+    {F : AlgebraExtension (J := SmallEtale.topology B S hS X.obj) (inverseImageBaseMap B S hS f) M ⥤
+      AlgebraExtension (J := SmallEtale.topology B S hS X.obj) (inverseImageBaseMap B S hS f) N}
     (hF : IsPushoutFunctor.{u, u + 1, u} (a := inverseImageBaseMap B S hS f) φ F)
-    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2 hXc hXs
+    (hDQ : letI :=
+        quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj X.property hXc hXs
       IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ)))
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ)))
     (hNL : qcohDerivedProp B S hS X ((modelDerivedFunctor B S hS X).obj
       (DerivedCategory.Q.obj (modelNaiveCotangentComplex B S hS f)))) :
     F.IsEquivalence := by
-  have := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2 hXc hXs
+  have := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj X.property hXc hXs
   obtain ⟨hΦ⟩ := modelDerivedFunctor_fullyFaithful B S hS (X := X)
-  let K := smallEtaleModelTopology B S hS X.1
+  let K := smallEtaleModelTopology B S hS X.obj
   let e := modelEquiv B S hS X
   let a' := modelBaseMap B S hS f
-  let φ' := (moduleRes K e.inverse (structureSheaf B S hS X.1 X.2)).map φ
+  let φ' := (moduleRes K e.inverse (structureSheaf B S hS X.obj X.property)).map φ
   have h0 : Function.Bijective
       (fun ξ : DerivedCategory.Q.obj (modelNaiveCotangentComplex B S hS f) ⟶
       (DerivedCategory.singleFunctor (RestrictedModelModules B S hS X) 0).obj
-        ((moduleRes K e.inverse (structureSheaf B S hS X.1 X.2)).obj M) =>
+        ((moduleRes K e.inverse (structureSheaf B S hS X.obj X.property)).obj M) =>
       ξ ≫ (DerivedCategory.singleFunctor (RestrictedModelModules B S hS X) 0).map φ') :=
     hΦ.bijective_comp_of_arrowIso _
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ)
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ)
       (Arrow.isoOfNatIso (modelDerivedFunctorSingleIso B S hS) (Arrow.mk φ))
       ((qcohDerivedProp B S hS X).bijective_comp_of_isIso_rightAdjoint_map hNL _)
   have h1 : Function.Bijective
       (fun ξ : DerivedCategory.Q.obj (modelNaiveCotangentComplex B S hS f) ⟶
       ((DerivedCategory.singleFunctor (RestrictedModelModules B S hS X) 0).obj
-        ((moduleRes K e.inverse (structureSheaf B S hS X.1 X.2)).obj M))⟦(1 : ℤ)⟧ =>
+        ((moduleRes K e.inverse (structureSheaf B S hS X.obj X.property)).obj M))⟦(1 : ℤ)⟧ =>
       ξ ≫ ((DerivedCategory.singleFunctor (RestrictedModelModules B S hS X) 0).map φ')⟦(1 : ℤ)⟧') :=
     hΦ.bijective_comp_of_arrowIso _
-      (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ)⟦(1 : ℤ)⟧')
+      (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ)⟦(1 : ℤ)⟧')
       (Arrow.isoOfNatIso (modelDerivedFunctorSingleShiftIso B S hS 1) (Arrow.mk φ))
       ((qcohDerivedProp B S hS X).bijective_comp_shift_map_of_isIso_rightAdjoint_map hNL _ 1)
   have hP := isPushoutFunctor_pushoutFunctor a' φ'

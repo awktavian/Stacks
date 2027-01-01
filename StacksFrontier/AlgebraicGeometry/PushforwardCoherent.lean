@@ -134,7 +134,7 @@ theorem isFiniteType_pushforward_of_isFinite (f : X ⟶ Y) [IsFinite f] (F : X.M
     ((Scheme.Modules.pushforward f).obj F).IsFiniteType := by
   refine CoherentTFAE.isFiniteType_of_cover_isFiniteTildeOn _
     (fun V : Y.affineOpens ↦ (V : Y.Opens)) (IsOpenCover.mk (iSup_affineOpens_eq_top Y))
-    (fun V ↦ V.2) fun V ↦ ?_
+    (fun V ↦ V.property) fun V ↦ ?_
   obtain ⟨V, hV⟩ := V
   have hW : IsAffineOpen (f ⁻¹ᵁ V) := IsAffineHom.isAffine_preimage V hV
   have : IsAffine (f ⁻¹ᵁ V).toScheme := hW

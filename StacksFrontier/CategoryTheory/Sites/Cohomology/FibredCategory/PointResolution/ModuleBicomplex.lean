@@ -16,6 +16,11 @@ the rows make `Tot(Z)` invariant under quasi-isomorphisms of bounded above compl
 being exact.
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.modulePointEvaluation_additive
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.modulePointLevel_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicTopology Simplicial
@@ -276,14 +281,6 @@ private lemma isZero_modulePointBicomplex_X_X_of_pos_or_pos [P.IsStrictlyLE 0] (
       (isZero_modulePointBicomplex_X_of_pos s hA O P p hp)
   · exact isZero_modulePointBicomplex_X_X s hA O P p q hq
 
-/-- The double complex of a bounded above complex has a total complex. -/
-instance hasTotal_modulePointBicomplex [P.IsStrictlyLE 0] :
-    (modulePointBicomplex s hA O P).HasTotal (ComplexShape.up ℤ) :=
-  hasTotal_of_upperBound _ 0 0
-    (fun p hp => isZero_modulePointBicomplex_X s hA O P p
-      (CochainComplex.isZero_of_isStrictlyLE P 0 p hp))
-    (fun p q hq => isZero_modulePointBicomplex_X_X s hA O P p q hq)
-
 /-- The presheaf of `O`-modules `V ↦ G(A_{n,V})` is exact in `G`. -/
 instance preservesHomology_modulePointLevel (n : SimplexCategory) :
     (modulePointLevel s hA O n).PreservesHomology := by
@@ -329,16 +326,6 @@ private lemma isZero_singleRowZero_modulePointZero_X_X (p q : ℤ) (hq : 0 < q) 
     IsZero (((singleRowZero (((modulePointZero s hA O).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj P)).X p).X q) :=
   HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ q (by omega)
-
-/-- The single-row double complex of `H_0` of a bounded above complex has a total complex. -/
-instance hasTotal_singleRowZero_modulePointZero [P.IsStrictlyLE 0] :
-    (singleRowZero (((modulePointZero s hA O).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj P)).HasTotal (ComplexShape.up ℤ) :=
-  hasTotal_of_upperBound _ 0 0
-    (fun p hp => Functor.map_isZero (HomologicalComplex.single _ (ComplexShape.up ℤ) 0)
-      (Functor.map_isZero (modulePointZero s hA O)
-        (CochainComplex.isZero_of_isStrictlyLE P 0 p hp)))
-    (fun p q hq => HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ q (by omega))
 
 /-- **The first filtration**: a columnwise quasi-isomorphic augmentation gives
 `Tot(Z) ≃ H_0(P^•(A_{•,•}))`. -/

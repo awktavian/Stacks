@@ -73,9 +73,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 section Bridge
 
-attribute [local implicit_reducible]
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
-  TopCat.Sheaf TopCat.Presheaf.IsSheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable (Z : RingedSpace.{u, u})
 
@@ -204,9 +203,6 @@ theorem map_kflatBraiding_comp_derivedPullbackTensorIso {X Y : RingedSpace.{u, u
   Stacks.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_braiding h A B
 
 end Bridge
-
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 section OneSpace
 

@@ -30,7 +30,7 @@ coefficients above its own universe.  So the statement is restated here at free 
 pinned one is an instance of it.
 
 The second is four lines: the sections of the free abelian presheaf on `U` are
-`FreeAbelianGroup (ULift (V ⟶ U))`, which is torsion free because free modules are flat, and
+`FreeAddCommGroup (ULift (V ⟶ U))`, which is torsion free because free modules are flat, and
 sheafification preserves sectionwise torsion-freeness.
 
 **Where to look when a site-level result does not fit.**  The collapse is in the *specialisation*,
@@ -84,7 +84,7 @@ theorem isTorsionFree_freeYoneda {C : Type u} [Category.{v} C] (J : Grothendieck
     [HasSheafify J AddCommGrpCat.{max v t}] (U : C) (V : Cᵒᵖ) :
     Module.IsTorsionFree ℤ (((FreeYonedaUnivLE.freeYoneda.{t} J).obj U).obj.obj V) :=
   ModuleSheafCohomology.isTorsionFree_sheafify J _ (fun W => by
-    change Module.IsTorsionFree ℤ (FreeAbelianGroup (ULift.{t} (W.unop ⟶ U)))
+    change Module.IsTorsionFree ℤ (FreeAddCommGroup (ULift.{t} (W.unop ⟶ U)))
     exact Module.Flat.isTorsionFree) V
 
 end Stacks.Cohomology

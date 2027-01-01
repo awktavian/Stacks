@@ -130,7 +130,7 @@ lemma IsFibredOneMorphism.pullbackFiberCompIso_mapPullbackFiberIso (hN : IsFibre
         (hN.mapPullbackFiberIso (pullbackFiber q a ε) γ).hom ≫
         (fiberFunctorOfCompEq hN.comp_eq Z).map (pullbackFiberCompIso a ε γ).hom := by
   refine
-    fiber_hom_ext_of_cartesian (γ ≫ ε) (N.map (IsPreFibered.pullbackMap a.2 (γ ≫ ε)))
+    fiber_hom_ext_of_cartesian (γ ≫ ε) (N.map (IsPreFibered.pullbackMap a.property (γ ≫ ε)))
       (hN.isCartesian_map_pullbackMap a (γ ≫ ε)) _ _ ?_
   simp only [Functor.map_comp, Category.assoc, fiberInclusion_map_fiberFunctorOfCompEq_map]
   rw [← Functor.map_comp N (Fiber.fiberInclusion.map (pullbackFiberCompIso a ε γ).hom),
@@ -494,15 +494,15 @@ theorem exists_fiberIso_of_toDescentPair_iso
   have hdet :
     ∀ ⦃W : 𝒞⦄ (b : W ⟶ U) (hb : R.arrows b) (s : pullbackFiber q x b ⟶ pullbackFiber q y b),
       (toDescentPair q J).map (Fiber.fiberInclusion.map s) ≫
-            (toDescentPair q J).map (IsPreFibered.pullbackMap y.2 b) =
-          (toDescentPair q J).map (IsPreFibered.pullbackMap x.2 b) ≫
+            (toDescentPair q J).map (IsPreFibered.pullbackMap y.property b) =
+          (toDescentPair q J).map (IsPreFibered.pullbackMap x.property b) ≫
             Fiber.fiberInclusion.map e.hom →
         s = (t b hb).hom := by
     intro W b hb s hs
     refine Fiber.hom_ext (hsep (locallyEqual_of_toDescentPair_map_eq _ _ ?_))
     have hcart := (isFibredOneMorphism_toDescentPair q J).isCartesian_map_pullbackMap y b
-    have hs1 : q.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map s) := s.2
-    have hs2 : q.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map (t b hb).hom) := (t b hb).hom.2
+    have hs1 : q.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map s) := s.property
+    have hs2 : q.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map (t b hb).hom) := (t b hb).hom.property
     have hl1 :
       (q.descentPairProj J).IsHomLift (𝟙 W)
         ((toDescentPair q J).map (Fiber.fiberInclusion.map s)) :=
@@ -516,7 +516,7 @@ theorem exists_fiberIso_of_toDescentPair_iso
     have := hl2
     exact
       IsCartesian.ext (q.descentPairProj J) b
-        ((toDescentPair q J).map (IsPreFibered.pullbackMap y.2 b)) _ _ (by rw [hs, ht b hb])
+        ((toDescentPair q J).map (IsPreFibered.pullbackMap y.property b)) _ _ (by rw [hs, ht b hb])
   have hθ :
     ∀ ⦃V W : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f) (γ : W ⟶ V) (b : W ⟶ U) (hb : γ ≫ f = b)
       (hb' : R.arrows b),
@@ -529,10 +529,10 @@ theorem exists_fiberIso_of_toDescentPair_iso
       Fiber.fiberInclusion.map
             ((pullbackFiberCompIso' x f γ b hb).inv ≫
               pullbackFiberHom (t f hf).hom γ ≫ (pullbackFiberCompIso' y f γ b hb).hom) ≫
-          IsPreFibered.pullbackMap y.2 b =
+          IsPreFibered.pullbackMap y.property b =
         (Fiber.fiberInclusion.map (pullbackFiberCompIso' x f γ b hb).inv ≫
-            IsPreFibered.pullbackMap (pullbackFiber q x f).2 γ) ≫
-          Fiber.fiberInclusion.map (t f hf).hom ≫ IsPreFibered.pullbackMap y.2 f := by
+            IsPreFibered.pullbackMap (pullbackFiber q x f).property γ) ≫
+          Fiber.fiberInclusion.map (t f hf).hom ≫ IsPreFibered.pullbackMap y.property f := by
       simp [Functor.map_comp, Category.assoc, pullbackFiberCompIso'_hom_fac,
         pullbackFiberHom_fac_assoc]
     have step :
@@ -540,8 +540,8 @@ theorem exists_fiberIso_of_toDescentPair_iso
           (Fiber.fiberInclusion.map
               ((pullbackFiberCompIso' x f γ b hb).inv ≫
                 pullbackFiberHom (t f hf).hom γ ≫ (pullbackFiberCompIso' y f γ b hb).hom) ≫
-            IsPreFibered.pullbackMap y.2 b) =
-        (toDescentPair q J).map (IsPreFibered.pullbackMap x.2 b) ≫
+            IsPreFibered.pullbackMap y.property b) =
+        (toDescentPair q J).map (IsPreFibered.pullbackMap x.property b) ≫
           Fiber.fiberInclusion.map e.hom := by
       rw [hfac]
       simp only [Functor.map_comp, Category.assoc]
@@ -559,7 +559,7 @@ theorem exists_fiberIso_of_toDescentPair_iso
   refine
     fiber_hom_ext_of_cartesian b
       (IsPreFibered.pullbackMap
-        ((fiberFunctorOfCompEq (isFibredOneMorphism_toDescentPair q J).comp_eq U).obj y).2 b)
+        ((fiberFunctorOfCompEq (isFibredOneMorphism_toDescentPair q J).comp_eq U).obj y).property b)
       (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp only [Functor.map_comp, Category.assoc, fiberInclusion_map_fiberFunctorOfCompEq_map,
     IsFibredOneMorphism.mapPullbackFiberIso_inv_fac, pullbackFiberHom_fac]
@@ -618,13 +618,13 @@ sources, is the contraction onto the object at their common composite followed b
 the other contraction, so compatibility with the contractions is compatibility with all the gluing
 isomorphisms. -/
 theorem SieveDescentDatum.descends_of_isoAlong (D : SieveDescentDatum p R) (a : p.Fiber U)
-    (ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a.1)
+    (ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a.val)
     (hcart : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), p.IsCartesian f (ζ f hf))
     (hglue :
       ∀ ⦃V W : 𝒮⦄ {f : V ⟶ U} (hf : R.arrows f) (γ : W ⟶ V) {b : W ⟶ U} (hb : γ ≫ f = b)
         (hb' : R.arrows b),
         Fiber.fiberInclusion.map (D.contract hf γ hb' hb).hom ≫ ζ b hb' =
-          IsPreFibered.pullbackMap (D.obj f hf).2 γ ≫ ζ f hf) :
+          IsPreFibered.pullbackMap (D.obj f hf).property γ ≫ ζ f hf) :
     D.Descends p a ζ := by
   refine ⟨hcart, ?_⟩
   intro V W Z f hf g hg ε ε' heq
@@ -652,12 +652,13 @@ theorem SieveDescentDatum.isEffective_of_fiberIso (D : SieveDescentDatum p R) (a
   have hcart :
     ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f),
       p.IsCartesian f
-        (Fiber.fiberInclusion.map (θ f hf).inv ≫ IsPreFibered.pullbackMap a.2 f) := by
+        (Fiber.fiberInclusion.map (θ f hf).inv ≫ IsPreFibered.pullbackMap a.property f) := by
     intro V f hf
     exact isCartesian_iso_comp_of_isHomLift (Fiber.fiberInclusion.mapIso (θ f hf)).symm
-      (θ f hf).inv.2 (IsPreFibered.pullbackMap.IsCartesian _ _)
+      (θ f hf).inv.property (IsPreFibered.pullbackMap.IsCartesian _ _)
   refine
-    ⟨a, fun {_V} f hf ↦ Fiber.fiberInclusion.map (θ f hf).inv ≫ IsPreFibered.pullbackMap a.2 f,
+    ⟨a, fun {_V} f hf ↦ Fiber.fiberInclusion.map (θ f hf).inv ≫
+        IsPreFibered.pullbackMap a.property f,
       D.descends_of_isoAlong a _ hcart ?_⟩
   intro V W f hf γ b hb hb'
   have hinv :
@@ -684,7 +685,7 @@ variable {J : GrothendieckTopology 𝒮}
 /-- The comparison of the chosen pullback of an object a datum descends to with the object of the
 datum at a composite, factored through the comparison at the arrow itself. -/
 theorem SieveDescentDatum.descendsIso_factor {D : SieveDescentDatum p R} {a : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a.1} (hζ : D.Descends p a ζ)
+    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a.val} (hζ : D.Descends p a ζ)
     ⦃V W : 𝒮⦄ {f : V ⟶ U} (hf : R.arrows f) (γ : W ⟶ V) {b : W ⟶ U} (hb : γ ≫ f = b)
     (hb' : R.arrows b) :
     SieveDescentDatum.descendsIso hζ b hb' =
@@ -701,7 +702,7 @@ variable {T : Sieve U}
 pullback of the descended object along `f` with the object of the datum at `f`. -/
 noncomputable def SieveDescentDatum.restrictIsoAt {D : SieveDescentDatum p R} (hT : T ≤ R)
     {a : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒮⦄ (t : V ⟶ U) (ht : T.arrows t), ((D.restrict hT).obj t ht).1 ⟶ a.1}
+    {ζ : ∀ ⦃V : 𝒮⦄ (t : V ⟶ U) (ht : T.arrows t), ((D.restrict hT).obj t ht).val ⟶ a.val}
     (hζ : (D.restrict hT).Descends p a ζ) ⦃V W : 𝒮⦄ {f : V ⟶ U} (hf : R.arrows f) (c : W ⟶ V)
     (hc : T.arrows (c ≫ f)) :
     pullbackFiber p (pullbackFiber p a f) c ≅ pullbackFiber p (D.obj f hf) c :=
@@ -710,7 +711,7 @@ noncomputable def SieveDescentDatum.restrictIsoAt {D : SieveDescentDatum p R} (h
 
 /-- The local comparison, read at a *named* arrow that the composite equals. -/
 theorem SieveDescentDatum.restrictIsoAt_eq {D : SieveDescentDatum p R} (hT : T ≤ R) {a : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒮⦄ (t : V ⟶ U) (ht : T.arrows t), ((D.restrict hT).obj t ht).1 ⟶ a.1}
+    {ζ : ∀ ⦃V : 𝒮⦄ (t : V ⟶ U) (ht : T.arrows t), ((D.restrict hT).obj t ht).val ⟶ a.val}
     (hζ : (D.restrict hT).Descends p a ζ) ⦃V W : 𝒮⦄ {f : V ⟶ U} (hf : R.arrows f) (c : W ⟶ V)
     (hc : T.arrows (c ≫ f)) {t : W ⟶ U} (hct : c ≫ f = t) (ht : T.arrows t) :
     (D.restrictIsoAt hT hζ hf c hc).hom =
@@ -722,7 +723,7 @@ theorem SieveDescentDatum.restrictIsoAt_eq {D : SieveDescentDatum p R} (hT : T �
 /-- The local comparisons are compatible with base change. -/
 theorem SieveDescentDatum.restrictIsoAt_compat {D : SieveDescentDatum p R} (hT : T ≤ R)
     {a : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒮⦄ (t : V ⟶ U) (ht : T.arrows t), ((D.restrict hT).obj t ht).1 ⟶ a.1}
+    {ζ : ∀ ⦃V : 𝒮⦄ (t : V ⟶ U) (ht : T.arrows t), ((D.restrict hT).obj t ht).val ⟶ a.val}
     (hζ : (D.restrict hT).Descends p a ζ) ⦃V : 𝒮⦄ {f : V ⟶ U} (hf : R.arrows f) ⦃W W' : 𝒮⦄
     (c : W ⟶ V) (hc : T.arrows (c ≫ f)) (δ : W' ⟶ W) {c' : W' ⟶ V} (hδ : δ ≫ c = c')
     (hc' : T.arrows (c' ≫ f)) :
@@ -869,37 +870,40 @@ variable {𝒮 : Type u₁} [Category.{v₁} 𝒮] {𝒳 : Type u₂} [Category.
 of `y` along an arrow `l` that `δ ≫ k` equals whose composite with the chosen cartesian lift of `l`
 is the chosen cartesian lift of `δ` followed by `φ`. -/
 noncomputable def pullbackFiberOfFiberHom {V V' : 𝒮} {x : p.Fiber V} {y : p.Fiber V'}
-    (φ : x.1 ⟶ y.1) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) {W : 𝒮} (δ : W ⟶ V) {l : W ⟶ V'}
+    (φ : x.val ⟶ y.val) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) {W : 𝒮} (δ : W ⟶ V) {l : W ⟶ V'}
     (h : δ ≫ k = l) : pullbackFiber p x δ ⟶ pullbackFiber p y l :=
   have := hφ
-  have hlift : p.IsHomLift l (IsPreFibered.pullbackMap x.2 δ ≫ φ) := by
-    have h0 : p.IsHomLift (δ ≫ k) (IsPreFibered.pullbackMap x.2 δ ≫ φ) := inferInstance
+  have hlift : p.IsHomLift l (IsPreFibered.pullbackMap x.property δ ≫ φ) := by
+    have h0 : p.IsHomLift (δ ≫ k) (IsPreFibered.pullbackMap x.property δ ≫ φ) := inferInstance
     rwa [h] at h0
   have := hlift
-  ⟨IsCartesian.map p l (IsPreFibered.pullbackMap y.2 l) (IsPreFibered.pullbackMap x.2 δ ≫ φ),
+  ⟨IsCartesian.map p l (IsPreFibered.pullbackMap y.property l)
+      (IsPreFibered.pullbackMap x.property δ ≫ φ),
     IsCartesian.map_isHomLift p l _ _⟩
 
 /-- The equation that determines `CategoryTheory.Functor.pullbackFiberOfFiberHom`. -/
 @[reassoc (attr := simp)]
-theorem pullbackFiberOfFiberHom_fac {V V' : 𝒮} {x : p.Fiber V} {y : p.Fiber V'} (φ : x.1 ⟶ y.1)
+theorem pullbackFiberOfFiberHom_fac {V V' : 𝒮} {x : p.Fiber V} {y : p.Fiber V'} (φ : x.val ⟶ y.val)
     {k : V ⟶ V'} (hφ : p.IsHomLift k φ) {W : 𝒮} (δ : W ⟶ V) {l : W ⟶ V'} (h : δ ≫ k = l) :
-    Fiber.fiberInclusion.map (pullbackFiberOfFiberHom φ hφ δ h) ≫ IsPreFibered.pullbackMap y.2 l =
-      IsPreFibered.pullbackMap x.2 δ ≫ φ :=
+    Fiber.fiberInclusion.map (pullbackFiberOfFiberHom φ hφ δ
+        h) ≫ IsPreFibered.pullbackMap y.property l =
+      IsPreFibered.pullbackMap x.property δ ≫ φ :=
   have := hφ
-  have hlift : p.IsHomLift l (IsPreFibered.pullbackMap x.2 δ ≫ φ) := by
-    have h0 : p.IsHomLift (δ ≫ k) (IsPreFibered.pullbackMap x.2 δ ≫ φ) := inferInstance
+  have hlift : p.IsHomLift l (IsPreFibered.pullbackMap x.property δ ≫ φ) := by
+    have h0 : p.IsHomLift (δ ≫ k) (IsPreFibered.pullbackMap x.property δ ≫ φ) := inferInstance
     rwa [h] at h0
   have := hlift
-  IsCartesian.fac p l (IsPreFibered.pullbackMap y.2 l) (IsPreFibered.pullbackMap x.2 δ ≫ φ)
+  IsCartesian.fac p l (IsPreFibered.pullbackMap y.property l) (IsPreFibered.pullbackMap
+      x.property δ ≫ φ)
 
 /-- For a morphism of the fibre, `CategoryTheory.Functor.pullbackFiberOfFiberHom` is base change,
 followed by the comparison of the chosen pullbacks along `δ` and `δ ≫ 𝟙`. -/
 theorem pullbackFiberOfFiberHom_eq_pullbackFiberHom {V : 𝒮} {x y : p.Fiber V} (m : x ⟶ y) {W : 𝒮}
     (δ : W ⟶ V) {l : W ⟶ V} (h : δ ≫ 𝟙 V = l) :
-    pullbackFiberOfFiberHom (Fiber.fiberInclusion.map m) m.2 δ h =
+    pullbackFiberOfFiberHom (Fiber.fiberInclusion.map m) m.property δ h =
       pullbackFiberHom m δ ≫ (pullbackFiberCongr y ((comp_id δ).symm.trans h)).hom := by
   refine
-    fiber_hom_ext_of_cartesian l (IsPreFibered.pullbackMap y.2 l)
+    fiber_hom_ext_of_cartesian l (IsPreFibered.pullbackMap y.property l)
       (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp [Functor.map_comp, Category.assoc, pullbackFiberCongr_hom_fac,
     pullbackFiberOfFiberHom_fac, pullbackFiberHom_fac]
@@ -908,10 +912,10 @@ theorem pullbackFiberOfFiberHom_eq_pullbackFiberHom {V : 𝒮} {x y : p.Fiber V}
 contraction of the iterated chosen pullback. -/
 theorem pullbackFiberOfFiberHom_pullbackMap {V V' : 𝒮} (y : p.Fiber V') (γ : V ⟶ V') {W : 𝒮}
     (δ : W ⟶ V) {l : W ⟶ V'} (h : δ ≫ γ = l) :
-    pullbackFiberOfFiberHom (IsPreFibered.pullbackMap y.2 γ) inferInstance δ h =
+    pullbackFiberOfFiberHom (IsPreFibered.pullbackMap y.property γ) inferInstance δ h =
       (pullbackFiberCompIso' y γ δ l h).hom := by
   refine
-    fiber_hom_ext_of_cartesian l (IsPreFibered.pullbackMap y.2 l)
+    fiber_hom_ext_of_cartesian l (IsPreFibered.pullbackMap y.property l)
       (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   rw [pullbackFiberOfFiberHom_fac, pullbackFiberCompIso'_hom_fac]
 
@@ -920,7 +924,7 @@ variable {J : GrothendieckTopology 𝒮}
 /-- A morphism of `𝒳` between the underlying objects of two objects of fibres, read as a morphism
 datum of their descent pairs. -/
 noncomputable def DescentPairData.ofFiberHom (J : GrothendieckTopology 𝒮) {V V' : 𝒮}
-    {x : p.Fiber V} {y : p.Fiber V'} (φ : x.1 ⟶ y.1) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
+    {x : p.Fiber V} {y : p.Fiber V'} (φ : x.val ⟶ y.val) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
     DescentPairData (DescentPair.ofFiber x J) (DescentPair.ofFiber y J)
     where
   base := k
@@ -935,8 +939,8 @@ noncomputable def DescentPairData.ofFiberHom (J : GrothendieckTopology 𝒮) {V 
         subst h'
         have hc :
           p.IsCartesian (ε' ≫ (δ' ≫ k))
-            (IsPreFibered.pullbackMap (pullbackFiber p y (δ' ≫ k)).2 ε' ≫
-              IsPreFibered.pullbackMap y.2 (δ' ≫ k)) :=
+            (IsPreFibered.pullbackMap (pullbackFiber p y (δ' ≫ k)).property ε' ≫
+              IsPreFibered.pullbackMap y.property (δ' ≫ k)) :=
           inferInstance
         refine fiber_hom_ext_of_cartesian (ε' ≫ (δ' ≫ k)) _ hc _ _ ?_
         simp [SieveDescentDatum.ofFiber_iso, Functor.map_comp, Category.assoc,
@@ -947,7 +951,7 @@ noncomputable def DescentPairData.ofFiberHom (J : GrothendieckTopology 𝒮) {V 
 that `φ` lies over. -/
 @[simp]
 theorem DescentPairData.ofFiberHom_base (J : GrothendieckTopology 𝒮) {V V' : 𝒮} {x : p.Fiber V}
-    {y : p.Fiber V'} (φ : x.1 ⟶ y.1) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
+    {y : p.Fiber V'} (φ : x.val ⟶ y.val) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
     (DescentPairData.ofFiberHom J φ hφ).base = k :=
   rfl
 
@@ -955,7 +959,7 @@ theorem DescentPairData.ofFiberHom_base (J : GrothendieckTopology 𝒮) {V V' : 
 arrow `δ` is the morphism of chosen pullbacks induced by `φ`. -/
 @[simp]
 theorem DescentPairData.ofFiberHom_hom_map (J : GrothendieckTopology 𝒮) {V V' : 𝒮} {x : p.Fiber V}
-    {y : p.Fiber V'} (φ : x.1 ⟶ y.1) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) {W : 𝒮} (δ : W ⟶ V)
+    {y : p.Fiber V'} (φ : x.val ⟶ y.val) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) {W : 𝒮} (δ : W ⟶ V)
     (hδ : (⊤ : Sieve V).arrows δ) {l : W ⟶ V'} (hl : (⊤ : Sieve V').arrows l) (h : δ ≫ k = l) :
     (DescentPairData.ofFiberHom J φ hφ).hom.map δ hδ hl h = pullbackFiberOfFiberHom φ hφ δ h :=
   rfl
@@ -963,13 +967,13 @@ theorem DescentPairData.ofFiberHom_hom_map (J : GrothendieckTopology 𝒮) {V V'
 /-- A morphism of `𝒳` between the underlying objects of two objects of fibres, read as a morphism
 of their descent pairs. -/
 noncomputable def ofFiberMor (J : GrothendieckTopology 𝒮) {V V' : 𝒮} {x : p.Fiber V}
-    {y : p.Fiber V'} (φ : x.1 ⟶ y.1) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
+    {y : p.Fiber V'} (φ : x.val ⟶ y.val) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
     DescentPair.ofFiber x J ⟶ DescentPair.ofFiber y J :=
   DescentMor.mk (DescentPairData.ofFiberHom J φ hφ)
 
 /-- `CategoryTheory.Functor.ofFiberMor J φ hφ` lies over the morphism `k` that `φ` lies over. -/
 theorem isHomLift_ofFiberMor (J : GrothendieckTopology 𝒮) {V V' : 𝒮} {x : p.Fiber V}
-    {y : p.Fiber V'} (φ : x.1 ⟶ y.1) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
+    {y : p.Fiber V'} (φ : x.val ⟶ y.val) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
     (p.descentPairProj J).IsHomLift k (ofFiberMor J φ hφ) :=
   DescentMor.isHomLift_mk (DescentPairData.ofFiberHom J φ hφ)
 
@@ -1033,7 +1037,7 @@ theorem DescentPair.datumHomData_hom_map (A : DescentPair p J) {V : 𝒮} (g : V
 with `CategoryTheory.Functor.DescentPair.datumHomData A g hg` attaches to an arrow `δ` is the
 morphism of chosen pullbacks induced by `φ`, followed by the contraction of the datum of `A`. -/
 theorem DescentPair.ofFiberHom_comp_datumHomData_hom_map (A : DescentPair p J) {V V₀ : 𝒮}
-    {x : p.Fiber V₀} {g : V ⟶ A.pt} (hg : A.sieve.arrows g) (φ : x.1 ⟶ (A.datum.obj g hg).1)
+    {x : p.Fiber V₀} {g : V ⟶ A.pt} (hg : A.sieve.arrows g) (φ : x.val ⟶ (A.datum.obj g hg).val)
     {c : V₀ ⟶ V} (hφ : p.IsHomLift c φ) {W₀ : 𝒮} (δ : W₀ ⟶ V₀)
     (hδ : ((DescentPairData.ofFiberHom J φ hφ).comp (A.datumHomData g hg)).hom.sieve.arrows δ)
     {k : W₀ ⟶ A.pt} (hk : A.sieve.arrows k)
@@ -1060,9 +1064,9 @@ theorem DescentPair.ofFiberMor_contract_comp_datumHom (A : DescentPair p J) {V W
     {g : V ⟶ A.pt} (hg : A.sieve.arrows g) (γ : W ⟶ V) {b : W ⟶ A.pt} (hb : A.sieve.arrows b)
     (hγ : γ ≫ g = b) :
     ofFiberMor J (Fiber.fiberInclusion.map (A.datum.contract hg γ hb hγ).hom)
-          (A.datum.contract hg γ hb hγ).hom.2 ≫
+          (A.datum.contract hg γ hb hγ).hom.property ≫
         A.datumHom b hb =
-      ofFiberMor J (IsPreFibered.pullbackMap (A.datum.obj g hg).2 γ) (k := γ) inferInstance ≫
+      ofFiberMor J (IsPreFibered.pullbackMap (A.datum.obj g hg).property γ) (k := γ) inferInstance ≫
         A.datumHom g hg := by
   rw [DescentPair.datumHom_eq_mk, DescentPair.datumHom_eq_mk, ofFiberMor, ofFiberMor]
   refine (DescentMor.mk_eq_iff _ _).mpr (DescentPairData.rel_of_agree (by simpa using hγ.symm) ?_)
@@ -1098,7 +1102,7 @@ the identity. -/
 theorem isHomLift_eqToHom_ofFiber (J : GrothendieckTopology 𝒮) {V : 𝒮} (x : p.Fiber V) :
     (p.descentPairProj J).IsHomLift (𝟙 V)
       (eqToHom (DescentPair.ofFiber_eq_ofObj x J).symm :
-        DescentPair.ofObj p J x.1 ⟶ DescentPair.ofFiber x J) := by
+        DescentPair.ofObj p J x.val ⟶ DescentPair.ofFiber x J) := by
   obtain ⟨x₀, rfl⟩ := x
   exact IsHomLift.id rfl
 
@@ -1106,7 +1110,7 @@ theorem isHomLift_eqToHom_ofFiber (J : GrothendieckTopology 𝒮) {V : 𝒮} (x 
 `CategoryTheory.Functor.toDescentPair`**, read through the transport between the two spellings of
 the descent pair of an object of a fibre. -/
 theorem eqToHom_comp_ofFiberMor (J : GrothendieckTopology 𝒮) {V V' : 𝒮} {x : p.Fiber V}
-    {y : p.Fiber V'} (φ : x.1 ⟶ y.1) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
+    {y : p.Fiber V'} (φ : x.val ⟶ y.val) {k : V ⟶ V'} (hφ : p.IsHomLift k φ) :
     eqToHom (DescentPair.ofFiber_eq_ofObj x J).symm ≫ ofFiberMor J φ hφ =
       (toDescentPair p J).map φ ≫ eqToHom (DescentPair.ofFiber_eq_ofObj y J).symm := by
   obtain ⟨x₀, rfl⟩ := x
@@ -1118,7 +1122,7 @@ theorem eqToHom_comp_ofFiberMor (J : GrothendieckTopology 𝒮) {V V' : 𝒮} {x
   refine (DescentMor.mk_eq_iff _ _).mpr (DescentPairData.rel_of_agree rfl ?_)
   intro W₀ δ hδ hδ' l hl h h'
   refine
-    fiber_hom_ext_of_cartesian l (IsPreFibered.pullbackMap (fiberSelf p y₀).2 l)
+    fiber_hom_ext_of_cartesian l (IsPreFibered.pullbackMap (fiberSelf p y₀).property l)
       (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   rw [show (DescentPairData.ofFiberHom J φ hφ).hom.map δ hδ hl h = pullbackFiberOfFiberHom φ hφ δ h
       from rfl,
@@ -1131,7 +1135,7 @@ theorem eqToHom_comp_ofFiberMor (J : GrothendieckTopology 𝒮) {V V' : 𝒮} {x
 covering sieve, read on `CategoryTheory.Functor.DescentPair.ofObj` of the underlying object of
 `𝒳`. -/
 noncomputable def DescentPair.datumHomObj (A : DescentPair p J) {V : 𝒮} (g : V ⟶ A.pt)
-    (hg : A.sieve.arrows g) : (toDescentPair p J).obj (A.datum.obj g hg).1 ⟶ A :=
+    (hg : A.sieve.arrows g) : (toDescentPair p J).obj (A.datum.obj g hg).val ⟶ A :=
   eqToHom (DescentPair.ofFiber_eq_ofObj (A.datum.obj g hg) J).symm ≫ A.datumHom g hg
 
 /-- `CategoryTheory.Functor.DescentPair.datumHomObj A g hg` is cartesian over `g`. -/
@@ -1147,7 +1151,7 @@ theorem DescentPair.map_contract_comp_datumHomObj (A : DescentPair p J) {V W : �
     (hg : A.sieve.arrows g) (γ : W ⟶ V) {b : W ⟶ A.pt} (hb : A.sieve.arrows b) (hγ : γ ≫ g = b) :
     (toDescentPair p J).map (Fiber.fiberInclusion.map (A.datum.contract hg γ hb hγ).hom) ≫
         A.datumHomObj b hb =
-      (toDescentPair p J).map (IsPreFibered.pullbackMap (A.datum.obj g hg).2 γ) ≫
+      (toDescentPair p J).map (IsPreFibered.pullbackMap (A.datum.obj g hg).property γ) ≫
         A.datumHomObj g hg := by
   have h :=
     congrArg
@@ -1182,23 +1186,25 @@ noncomputable def SieveDescentDatum.pairFiberAtIso (D : SieveDescentDatum (q.des
     {V : 𝒞} (f : V ⟶ U) (hf : R.arrows f) :
     Fiber.mk (show (q.descentPairProj J).obj (D.pairAt f hf) = V from rfl) ≅ D.obj f hf :=
   have hid :
-    (q.descentPairProj J).IsHomLift (eqToHom (show V = (D.obj f hf).1.pt from (D.obj f hf).2.symm))
-      (𝟙 (D.obj f hf).1) :=
-    IsHomLift.of_fac' _ _ _ (D.obj f hf).2 rfl (by simp)
+    (q.descentPairProj J).IsHomLift (eqToHom
+        (show V = (D.obj f hf).val.pt from (D.obj f hf).property.symm))
+      (𝟙 (D.obj f hf).val) :=
+    IsHomLift.of_fac' _ _ _ (D.obj f hf).property rfl (by simp)
   have := hid
   have hcart :
     (q.descentPairProj J).IsCartesian
-      (eqToHom (show V = (D.obj f hf).1.pt from (D.obj f hf).2.symm)) (𝟙 (D.obj f hf).1) :=
+      (eqToHom (show V = (D.obj f hf).val.pt from (D.obj f hf).property.symm)) (𝟙
+          (D.obj f hf).val) :=
     inferInstance
   have hpb :=
-    isStronglyCartesian_pullbackHom (D.obj f hf).1
-      (eqToHom (show V = (D.obj f hf).1.pt from (D.obj f hf).2.symm))
+    isStronglyCartesian_pullbackHom (D.obj f hf).val
+      (eqToHom (show V = (D.obj f hf).val.pt from (D.obj f hf).property.symm))
   have := hpb
-  fiberIsoOfCartesian (eqToHom (show V = (D.obj f hf).1.pt from (D.obj f hf).2.symm))
+  fiberIsoOfCartesian (eqToHom (show V = (D.obj f hf).val.pt from (D.obj f hf).property.symm))
     (DescentMor.mk
-      (DescentPairData.pullbackHom (D.obj f hf).1
-        (eqToHom (show V = (D.obj f hf).1.pt from (D.obj f hf).2.symm))))
-    (𝟙 (D.obj f hf).1) inferInstance hcart
+      (DescentPairData.pullbackHom (D.obj f hf).val
+        (eqToHom (show V = (D.obj f hf).val.pt from (D.obj f hf).property.symm))))
+    (𝟙 (D.obj f hf).val) inferInstance hcart
 
 /-- **The object of the source that the glued datum attaches to an arrow of the glued sieve is, in
 the third stage, the object the given datum attaches to it.** This is clause (2) of Stacks 02ZN,
@@ -1217,7 +1223,7 @@ noncomputable def SieveDescentDatum.glueObjIso (D : SieveDescentDatum (q.descent
       (IsPreFibered.pullbackMap
         (Fiber.mk
             (show (q.descentPairProj J).obj (D.pairAt (D.factor hh).arr (D.factor hh).mem) = _ from
-              rfl)).2
+              rfl)).property
         (D.factor hh).loc)
       inferInstance (IsPreFibered.pullbackMap.IsCartesian _ _) ≪≫
     pullbackFiberIso (D.pairFiberAtIso (D.factor hh).arr (D.factor hh).mem) (D.factor hh).loc ≪≫
@@ -1282,7 +1288,7 @@ theorem SieveDescentDatum.isEffective_restrict_glueSieve
     intro W h hh
     exact isCartesian_iso_comp_of_isHomLift
       (Fiber.fiberInclusion.mapIso (D.glueObjIso hh (D.glueSieve_le h hh))).symm
-      (D.glueObjIso hh (D.glueSieve_le h hh)).inv.2
+      (D.glueObjIso hh (D.glueSieve_le h hh)).inv.property
       (isCartesian_datumHomObj (D.gluePair hmor hsep hR) h hh)
   refine
     ⟨Fiber.mk (show (q.descentPairProj J).obj (D.gluePair hmor hsep hR) = U from rfl),
@@ -1314,7 +1320,7 @@ theorem SieveDescentDatum.isEffective_restrict_glueSieve
     (q.toDescentPair J).map
           (Fiber.fiberInclusion.map ((D.glueDatum hmor hsep).contract hh γ hb' hb).hom) ≫
         (D.gluePair hmor hsep hR).datumHomObj b hb' =
-      (q.toDescentPair J).map (IsPreFibered.pullbackMap (D.glueObj hh).2 γ) ≫
+      (q.toDescentPair J).map (IsPreFibered.pullbackMap (D.glueObj hh).property γ) ≫
         (D.gluePair hmor hsep hR).datumHomObj h hh :=
     (D.gluePair hmor hsep hR).map_contract_comp_datumHomObj hh γ hb' hb
   rw [← Category.assoc, ← Functor.map_comp, h1, h2, Functor.map_comp, Functor.map_comp,

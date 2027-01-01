@@ -131,7 +131,7 @@ public theorem isLocallySurjective_of_isSurjective_isFlat_isLocallyOfFinitePrese
   -- The one-member family generates a covering sieve whose arrows factor through `j`.
   obtain ⟨R, hR, hfac⟩ := exists_mem_topology_of_family B S hS (I := PUnit.{u + 2})
     (fun _ => V.left) (fun _ => j.left) (fun _ => hmflat) (fun _ => hmlfp)
-    (fun z => ⟨PUnit.unit, hmsurj.1 z⟩)
+    (fun z => ⟨PUnit.unit, hmsurj.surj z⟩)
   -- Every arrow factoring through `j` carries a section of `F` restricting `x`.
   have hgen : ∀ (W : BigFppfOver B S hS) (g : W ⟶ U) (β : W ⟶ V), β ≫ j = g →
       (Presheaf.imageSieve a x).arrows g := by

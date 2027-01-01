@@ -31,8 +31,6 @@ Nothing here is registered.
 
 @[expose] public noncomputable section
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
 
@@ -55,8 +53,8 @@ variable {k : Type u} [CommRing k] {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 
   {toS : Spec (.of k) ⟶ S} {hk : B.Contains (Spec (.of k))} {V : SiteModule k B}
   {X X' : AlgebraicSpaces B S hS} {i : X ⟶ X'} (hi : IsThickeningHom B S hS i)
   {q : X' ⟶ X} (h : i ≫ q = 𝟙 X) {hq : yoneda.relativelyRepresentable q.hom}
-  {p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
-  {p' : X'.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  {p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
+  {p' : X'.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τ : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
   (hip : i.hom ≫ p' = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
   (hpb : IsPullback q.hom p' p (yoneda.map τ))
@@ -69,10 +67,10 @@ def squareZeroPullbackRightAdjointIso :
     (smallEtaleRingedToposHom B S hS i).pushforwardModules ⋙
         (squareZeroModuleEquivalence (hq := hq) hi h hip hpb hβτ).inverse ≅
       SheafOfModules.restrictScalars
-        ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+        ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
           (sqZeroExtSheafAnySiteProj
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-              (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+              (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
               (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))) :=
   Functor.isoWhiskerRight (pushforwardModulesIsoModulePushforward B S hS i ≪≫
       modulePushforwardChartIso B S hS i hi.isClosedImmersion.rep ≪≫
@@ -88,8 +86,8 @@ theorem conjugateEquiv_squareZeroPullbackIso_inv :
         ((squareZeroModuleEquivalence (hq := hq) hi h hip hpb hβτ).toAdjunction.comp
           (RingedToposHom.pullbackAdjPushforwardModules (smallEtaleRingedToposHom B S hS i)))
         (extendRestrictAdjunction (sqZeroExtSheafAnySiteProj
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
         (squareZeroPullbackIso (hq := hq) hi h hip hpb hβτ).inv =
       (squareZeroPullbackRightAdjointIso (hq := hq) hi h hip hpb hβτ).hom :=
@@ -97,8 +95,8 @@ theorem conjugateEquiv_squareZeroPullbackIso_inv :
     ((squareZeroModuleEquivalence (hq := hq) hi h hip hpb hβτ).toAdjunction.comp
       (RingedToposHom.pullbackAdjPushforwardModules (smallEtaleRingedToposHom B S hS i)))
     (extendRestrictAdjunction (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
     (squareZeroPullbackRightAdjointIso (hq := hq) hi h hip hpb hβτ)
 
@@ -107,8 +105,8 @@ theorem conjugateEquiv_squareZeroPullbackIso_inv :
 theorem conjugateEquiv_squareZeroPullbackIso_hom :
     conjugateEquiv
         (extendRestrictAdjunction (sqZeroExtSheafAnySiteProj
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
         ((squareZeroModuleEquivalence (hq := hq) hi h hip hpb hβτ).toAdjunction.comp
           (RingedToposHom.pullbackAdjPushforwardModules (smallEtaleRingedToposHom B S hS i)))
@@ -119,8 +117,8 @@ theorem conjugateEquiv_squareZeroPullbackIso_hom :
       (RingedToposHom.pullbackAdjPushforwardModules (smallEtaleRingedToposHom B S hS i)))
     (squareZeroPullbackRightAdjointIso (hq := hq) hi h hip hpb hβτ)
     (extendRestrictAdjunction (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
 
 end Retraction
@@ -129,29 +127,29 @@ section Coherence
 
 variable {k : Type u} [CommRing k] {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {toS : Spec (.of k) ⟶ S} {hk : B.Contains (Spec (.of k))} {V W : SiteModule k B}
-  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
+  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
   {iW : X ⟶ X'W} (hiW : IsThickeningHom B S hS iW)
   {qW : X'W ⟶ X} (hW : iW ≫ qW = 𝟙 X) {hqW : yoneda.relativelyRepresentable qW.hom}
-  {p'W : X'W.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
+  {p'W : X'W.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
   {τW : squareZeroOver k B S hS toS W ⟶ algebraOver k B S hS toS hk}
   (hipW : iW.hom ≫ p'W = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk W))
   (hpbW : IsPullback qW.hom p'W p (yoneda.map τW))
   (hβτW : squareZeroArrow k B S hS toS hk W ≫ τW = 𝟙 _)
   {H : X'W ⟶ X'V} (hiV : IsThickeningHom B S hS (iW ≫ H))
   {qV : X'V ⟶ X} (hV : (iW ≫ H) ≫ qV = 𝟙 X) {hqV : yoneda.relativelyRepresentable qV.hom}
-  {p'V : X'V.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  {p'V : X'V.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τV : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
   (hipV : (iW ≫ H).hom ≫ p'V = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
   (hpbV : IsPullback qV.hom p'V p (yoneda.map τV))
   (hβτV : squareZeroArrow k B S hS toS hk V ≫ τV = 𝟙 _)
   (hH : yoneda.relativelyRepresentable H.hom)
-  {g : (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+  {g : (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)) ⟶
-    (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))}
 
 /-- The conjugate of the composition comparison of pullbacks of modules along `X ⟶ X_W ⟶ X_V`,
@@ -202,12 +200,12 @@ theorem extensionOfScalarsCompIso_hom_eq_of_rightAdjoint
       thickeningPushforwardRingMap (hqV := hqV) hiV hV hiW hW hH rfl
         (squareZeroStructureSheafIso (hq := hqW) hiW hW hipW hpbW hβτW).hom)
     (hgp : g ≫ (sqZeroExtSheafAnySiteProj
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)) =
       (sqZeroExtSheafAnySiteProj
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
     (hR : (squareZeroPullbackRightAdjointIso (hq := hqV) hiV hV hipV hpbV hβτV).inv ≫
         Functor.whiskerRight ((pushforwardModulesCompTransport B S hS iW H).inv ≫
@@ -220,7 +218,7 @@ theorem extensionOfScalarsCompIso_hom_eq_of_rightAdjoint
         Functor.whiskerRight
           (squareZeroPullbackRightAdjointIso (hq := hqW) hiW hW hipW hpbW hβτW).hom
           (SheafOfModules.restrictScalars
-            ((sheafCompose (SmallEtale.topology B S hS X.1)
+            ((sheafCompose (SmallEtale.topology B S hS X.obj)
               (forget₂ CommRingCat.{u} RingCat.{u})).map g)) =
       (restrictScalarsCompIsoOf g hgp).inv) :
     (extensionOfScalarsCompIso g hgp).hom =
@@ -236,12 +234,12 @@ theorem extensionOfScalarsCompIso_hom_eq_of_rightAdjoint
         (squareZeroPullbackIso (hq := hqV) hiV hV hipV hpbV hβτV).hom :=
   squareZeroLeftAdjoint_coherence_of_conjugateEquiv (extendRestrictAdjunction g)
     (extendRestrictAdjunction (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)))
     (extendRestrictAdjunction (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
     (squareZeroModuleEquivalence (hq := hqV) hiV hV hipV hpbV hβτV).toAdjunction
     (squareZeroModuleEquivalence (hq := hqW) hiW hW hipW hpbW hβτW).toAdjunction
@@ -251,13 +249,13 @@ theorem extensionOfScalarsCompIso_hom_eq_of_rightAdjoint
     _ _ _ _ _
     (Stacks.CategoryTheory.conjugateEquiv_leftAdjointUniq_ofNatIsoRight_hom
       ((extendRestrictAdjunction g).comp (extendRestrictAdjunction (sqZeroExtSheafAnySiteProj
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))))
       (restrictScalarsCompIsoOf g hgp)
       (extendRestrictAdjunction (sqZeroExtSheafAnySiteProj
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))))
     (conjugateEquiv_squareZeroPullbackIso_inv (hq := hqW) hiW hW hipW hpbW hβτW)
     (CategoryTheory.Adjunction.conjugateEquiv_leftAdjointUniq_ofNatIsoRight_inv

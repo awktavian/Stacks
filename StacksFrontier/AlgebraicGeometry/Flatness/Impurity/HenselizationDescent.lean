@@ -148,7 +148,7 @@ private theorem eq_closedPoint_of_specHenselizationToBase_eq
     change IsLocalRing.maximalIdeal R ≤ z.asIdeal
     rw [hz]
     exact le_rfl
-  exact PrimeSpectrum.ext (le_antisymm (IsLocalRing.le_maximalIdeal y.2.1) hmax)
+  exact PrimeSpectrum.ext (le_antisymm (IsLocalRing.le_maximalIdeal y.isPrime.ne_top') hmax)
 
 /-- A leg of the cocone of global sections, read as a morphism of schemes, carries the closed
 point of the henselization to the distinguished point of the neighbourhood. -/

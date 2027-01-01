@@ -71,39 +71,39 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 neighbourhood of `ξ(z̄)` are the germs at `z` of their restrictions to a chart of `F` over that
 neighbourhood: the comparison homomorphism of Stacks 04NG pulls germs back along the vertical
 morphism of a commuting diagram of pointed charts. -/
-private theorem germs_eq_map_chart {w : GeometricPoint B S hS Fs.1}
+private theorem germs_eq_map_chart {w : GeometricPoint B S hS Fs.obj}
     (U : SmallEtaleNeighborhood w) (N : SmallEtaleNeighborhood (geometricPointMap ξ.hom w))
     (g : U.chart.obj.left ⟶ N.chart.obj.left)
     (hcomm : U.chart.obj.hom ≫ ξ.hom = yoneda.map g ≫ N.chart.obj.hom)
     (hpt : U.point ≫ g = N.point) :
-    (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.2 ξ.hom w
-        (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom w) (op N)
+    (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.property ξ.hom w
+        (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom w) (op N)
           ((fs i).eval (op N.chart)))) =
       (List.ofFn fun i : Fin r =>
           (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map g).op).hom
             ((fs i).eval (op N.chart))).map
-        (etaleLocalRingGerm B S hS Fs.1 w (op U)) :=
+        (etaleLocalRingGerm B S hS Fs.obj w (op U)) :=
   Eq.trans
     (congrArg List.ofFn (funext fun i : Fin r =>
       RingHom.congr_fun
-        (etaleLocalRingMap_isEtaleLocalRingMap Fs.2 ξ.hom w U N g hcomm hpt).symm
+        (etaleLocalRingMap_isEtaleLocalRingMap Fs.property ξ.hom w U N g hcomm hpt).symm
         ((fs i).eval (op N.chart))))
     (List.map_ofFn (f := fun i : Fin r =>
         (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map g).op).hom ((fs i).eval (op N.chart)))
-      (g := ⇑(etaleLocalRingGerm B S hS Fs.1 w (op U)))).symm
+      (g := ⇑(etaleLocalRingGerm B S hS Fs.obj w (op U)))).symm
 
 /-- The images in `𝒪_{F, z̄}` of the germs of global functions on `X` do not depend on the chosen
 small étale neighbourhood of `ξ(z̄)`. -/
-private theorem germs_eq_of_neighborhood (w : GeometricPoint B S hS Fs.1)
+private theorem germs_eq_of_neighborhood (w : GeometricPoint B S hS Fs.obj)
     (N₁ N₂ : SmallEtaleNeighborhood (geometricPointMap ξ.hom w)) :
-    (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.2 ξ.hom w
-        (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom w) (op N₁)
+    (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.property ξ.hom w
+        (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom w) (op N₁)
           ((fs i).eval (op N₁.chart)))) =
-      (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.2 ξ.hom w
-        (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom w) (op N₂)
+      (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.property ξ.hom w
+        (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom w) (op N₂)
           ((fs i).eval (op N₂.chart)))) :=
-  congrArg List.ofFn (funext fun i => congrArg (etaleLocalRingMap Fs.2 ξ.hom w)
-    (etaleLocalRingGerm_chartValue_eq B S hS Xs.1 Xs.2 (fs i) N₁ N₂))
+  congrArg List.ofFn (funext fun i => congrArg (etaleLocalRingMap Fs.property ξ.hom w)
+    (etaleLocalRingGerm_chartValue_eq B S hS Xs.obj Xs.property (fs i) N₁ N₂))
 
 /-- **The fibre hypothesis of Stacks 06LW is unchanged by a domination of geometric points.**
 Let `ξ : F ⟶ X` be a morphism of algebraic spaces over `S`, let `f₁, …, f_r` be global regular
@@ -112,36 +112,36 @@ is with the section defining `y` the restriction of the section defining `x` alo
 `d` of the underlying field spectra.  Then the images of the `f_i` form a regular sequence in
 `𝒪_{F, x̄}` if and only if they do in `𝒪_{F, ȳ}`. -/
 theorem forall_isRegular_etaleLocalRingMap_germ_iff_of_dominates
-    {x y : GeometricPoint B S hS Fs.1} (d : y.val.siteObject ⟶ x.val.siteObject)
-    (hd : Fs.1.map d.op x.val.value = y.val.value) :
+    {x y : GeometricPoint B S hS Fs.obj} (d : y.val.siteObject ⟶ x.val.siteObject)
+    (hd : Fs.obj.map d.op x.val.value = y.val.value) :
     (∀ N : SmallEtaleNeighborhood (geometricPointMap ξ.hom x),
-        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 x)
-          (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.2 ξ.hom x
-            (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom x) (op N)
+        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj x)
+          (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.property ξ.hom x
+            (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom x) (op N)
               ((fs i).eval (op N.chart))))) ↔
       ∀ N : SmallEtaleNeighborhood (geometricPointMap ξ.hom y),
-        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 y)
-          (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.2 ξ.hom y
-            (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom y) (op N)
+        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj y)
+          (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.property ξ.hom y
+            (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom y) (op N)
               ((fs i).eval (op N.chart)))) := by
   constructor
   · intro hx Ny
-    obtain ⟨Nx⟩ := nonempty_smallEtaleNeighborhood Xs.2 (geometricPointMap ξ.hom x)
+    obtain ⟨Nx⟩ := nonempty_smallEtaleNeighborhood Xs.property (geometricPointMap ξ.hom x)
     obtain ⟨U, -, g, hcomm, hpt⟩ := exists_smallEtaleNeighborhood_lift ξ.hom
-      (nonempty_smallEtaleNeighborhood Fs.2 x).some Nx
+      (nonempty_smallEtaleNeighborhood Fs.property x).some Nx
     rw [← germs_eq_of_neighborhood B S hS ξ fs y
         (targetNeighborhood B S hS ((neighborhoodAlong d hd).obj U) Nx.chart g hcomm) Ny,
       germs_eq_map_chart B S hS ξ fs ((neighborhoodAlong d hd).obj U)
         (targetNeighborhood B S hS ((neighborhoodAlong d hd).obj U) Nx.chart g hcomm) g hcomm rfl]
-    refine (isRegular_etaleLocalRingGerm_along_iff Fs.2 d hd U _).1 ?_
-    exact (iff_of_eq (congrArg (RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 x))
+    refine (isRegular_etaleLocalRingGerm_along_iff Fs.property d hd U _).1 ?_
+    exact (iff_of_eq (congrArg (RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj x))
       (germs_eq_map_chart B S hS ξ fs U Nx g hcomm hpt))).1 (hx Nx)
   · intro hy Nx
     obtain ⟨U, -, g, hcomm, hpt⟩ := exists_smallEtaleNeighborhood_lift ξ.hom
-      (nonempty_smallEtaleNeighborhood Fs.2 x).some Nx
+      (nonempty_smallEtaleNeighborhood Fs.property x).some Nx
     rw [germs_eq_map_chart B S hS ξ fs U Nx g hcomm hpt]
-    refine (isRegular_etaleLocalRingGerm_along_iff Fs.2 d hd U _).2 ?_
-    exact (iff_of_eq (congrArg (RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 y))
+    refine (isRegular_etaleLocalRingGerm_along_iff Fs.property d hd U _).2 ?_
+    exact (iff_of_eq (congrArg (RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj y))
       (germs_eq_map_chart B S hS ξ fs ((neighborhoodAlong d hd).obj U)
         (targetNeighborhood B S hS ((neighborhoodAlong d hd).obj U) Nx.chart g hcomm) g hcomm
         rfl))).1 (hy _)

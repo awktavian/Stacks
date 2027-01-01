@@ -356,7 +356,7 @@ private theorem eq_of_mono_cospan (hfree : IsFreeOnNonemptyPoints B S hS G X) {g
     (hp : Mono p)
     (hpq : p ≫ (twistPre hnat φ hrep g).left = q ≫ (twistPre hnat φ hrep g').left) :
     g = g' := by
-  have hA' : B.Contains A := B.contains_of_mono p (twistObj hnat φ hrep g).left.2
+  have hA' : B.Contains A := B.contains_of_mono p (twistObj hnat φ hrep g).left.property
   have hstr (i : G) (r : A ⟶ postScheme (twistObj hnat φ hrep i)) :
       r ≫ (twistPre hnat φ hrep i).left ≫
           ((Over.post B.inclusion).obj U ⨯ (Over.post B.inclusion).obj U : Over S).hom =
@@ -458,7 +458,7 @@ own relation, because freeness keeps the relations disjoint. -/
 theorem mk_twistSupport_le (hfree : IsFreeOnNonemptyPoints B S hS G X) :
     Cardinal.mk (twistSupport hnat φ hrep) ≤ Cardinal.mk (twistProd U) :=
   mk_le_of_injective_nonempty hnat φ hrep hfree Subtype.val Subtype.val_injective
-    fun k => k.2
+    fun k => k.property
 
 include hnat hrep in
 /-- The twisted relations with a nonempty summand have a disjoint union inside the site: the
@@ -467,22 +467,23 @@ index set is bounded by `mk_twistSupport_le` and each summand by
 `U ×_S U`. -/
 theorem exists_twistRelation (hfree : IsFreeOnNonemptyPoints B S hS G X) :
     ∃ (R : BigFppfOver B S hS)
-      (c : ∀ k : twistSupport hnat φ hrep, twistObj hnat φ hrep k.1 ⟶ R),
+      (c : ∀ k : twistSupport hnat φ hrep, twistObj hnat φ hrep k.val ⟶ R),
       (∀ k, AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (c k))) ∧
       (∀ k k', k ≠ k' →
         Disjoint (Set.range ((BigFppfOver.toScheme B S hS).map (c k)))
           (Set.range ((BigFppfOver.toScheme B S hS).map (c k')))) ∧
       (∀ z : postScheme R, ∃ k,
         z ∈ Set.range ((BigFppfOver.toScheme B S hS).map (c k))) := by
-  have hP : (twistProd U).size < B.cutoff := B.contains_prod_left _ _ U.left.2 U.left.2
+  have hP : (twistProd
+      U).size < B.cutoff := B.contains_prod_left _ _ U.left.property U.left.property
   obtain ⟨R, c, hoi, hne, hcov⟩ := BigFppfOver.exists_coproduct_of_size_le B S hS
-    (fun k : twistSupport hnat φ hrep => twistObj hnat φ hrep k.1)
+    (fun k : twistSupport hnat φ hrep => twistObj hnat φ hrep k.val)
     (μ := max (2 ^ Cardinal.mk (twistProd U)) (twistProd U).size)
     (le_max_of_le_right (Scheme.aleph0_le_size _))
     (Scheme.max_two_pow_mk_size_lt_of_isStrongPrelimit B.cutoff_isStrongPrelimit hP)
     ((mk_twistSupport_le hnat φ hrep hfree).trans (le_max_of_le_left (Cardinal.cantor _).le))
-    (fun k => @Scheme.size_le_of_mono _ _ ((twistPre hnat φ hrep k.1).left)
-      (Over.mono_left_of_mono (twistPre hnat φ hrep k.1)))
+    (fun k => @Scheme.size_le_of_mono _ _ ((twistPre hnat φ hrep k.val).left)
+      (Over.mono_left_of_mono (twistPre hnat φ hrep k.val)))
   refine ⟨R, c, hoi, fun k k' hkk' => Set.disjoint_left.2 ?_, hcov⟩
   rintro z ⟨y, rfl⟩ ⟨y', hy'⟩
   exact hne k k' hkk' y y' hy'.symm
@@ -496,7 +497,7 @@ noncomputable def twistRelation : BigFppfOver B S hS :=
 
 /-- The inclusion of a twisted relation into the relation of Tag 071S. -/
 noncomputable def twistRelationIncl (k : twistSupport hnat φ hrep) :
-    twistObj hnat φ hrep k.1 ⟶ twistRelation hnat φ hrep hfree :=
+    twistObj hnat φ hrep k.val ⟶ twistRelation hnat φ hrep hfree :=
   (exists_twistRelation hnat φ hrep hfree).choose_spec.choose k
 
 /-- Each twisted relation is an open subobject of the relation of Tag 071S. -/
@@ -517,8 +518,8 @@ theorem disjoint_range_twistRelationIncl {k k' : twistSupport hnat φ hrep} (hkk
 /-- A point of a twisted relation and a point of another one have distinct images in the
 relation of Tag 071S. -/
 theorem twistRelationIncl_ne {k k' : twistSupport hnat φ hrep} (hkk' : k ≠ k')
-    (y : (BigFppfOver.toScheme B S hS).obj (twistObj hnat φ hrep k.1))
-    (y' : (BigFppfOver.toScheme B S hS).obj (twistObj hnat φ hrep k'.1)) :
+    (y : (BigFppfOver.toScheme B S hS).obj (twistObj hnat φ hrep k.val))
+    (y' : (BigFppfOver.toScheme B S hS).obj (twistObj hnat φ hrep k'.val)) :
     (BigFppfOver.toScheme B S hS).map (twistRelationIncl hnat φ hrep hfree k) y ≠
       (BigFppfOver.toScheme B S hS).map (twistRelationIncl hnat φ hrep hfree k') y' :=
   fun h => Set.disjoint_left.1 (disjoint_range_twistRelationIncl hnat φ hrep hfree hkk')
@@ -554,7 +555,7 @@ theorem ofArrows_twistRelationIncl_mem :
 /-- A family of morphisms out of the twisted relations glues to a morphism out of their
 disjoint union: the inclusions cover it and a representable presheaf is a sheaf. -/
 theorem exists_twistRelationHom {Y : BigFppfOver B S hS}
-    (σ : ∀ k : twistSupport hnat φ hrep, twistObj hnat φ hrep k.1 ⟶ Y) :
+    (σ : ∀ k : twistSupport hnat φ hrep, twistObj hnat φ hrep k.val ⟶ Y) :
     ∃ τ : twistRelation hnat φ hrep hfree ⟶ Y,
       ∀ k, twistRelationIncl hnat φ hrep hfree k ≫ τ = σ k :=
   BigFppfOver.exists_section_of_disjoint_openCover
@@ -568,37 +569,37 @@ theorem exists_twistRelationHom {Y : BigFppfOver B S hS}
 twisted relations. -/
 noncomputable def twistRelationTarget : twistRelation hnat φ hrep hfree ⟶ U :=
   (exists_twistRelationHom hnat φ hrep hfree
-    (fun k => twistTarget hnat φ hrep k.1)).choose
+    (fun k => twistTarget hnat φ hrep k.val)).choose
 
 /-- The target map of the relation restricts on each twisted relation to its first
 projection. -/
 @[simp]
 theorem twistRelationIncl_target (k : twistSupport hnat φ hrep) :
     twistRelationIncl hnat φ hrep hfree k ≫ twistRelationTarget hnat φ hrep hfree =
-      twistTarget hnat φ hrep k.1 :=
+      twistTarget hnat φ hrep k.val :=
   (exists_twistRelationHom hnat φ hrep hfree
-    (fun k => twistTarget hnat φ hrep k.1)).choose_spec k
+    (fun k => twistTarget hnat φ hrep k.val)).choose_spec k
 
 /-- The source map of the relation of Tag 071S, glued from the second projections of the
 twisted relations. -/
 noncomputable def twistRelationSource : twistRelation hnat φ hrep hfree ⟶ U :=
   (exists_twistRelationHom hnat φ hrep hfree
-    (fun k => twistSource hnat φ hrep k.1)).choose
+    (fun k => twistSource hnat φ hrep k.val)).choose
 
 /-- The source map of the relation restricts on each twisted relation to its second
 projection. -/
 @[simp]
 theorem twistRelationIncl_source (k : twistSupport hnat φ hrep) :
     twistRelationIncl hnat φ hrep hfree k ≫ twistRelationSource hnat φ hrep hfree =
-      twistSource hnat φ hrep k.1 :=
+      twistSource hnat φ hrep k.val :=
   (exists_twistRelationHom hnat φ hrep hfree
-    (fun k => twistSource hnat φ hrep k.1)).choose_spec k
+    (fun k => twistSource hnat φ hrep k.val)).choose_spec k
 
 /-- The twisted relations as an open cover of the relation of Tag 071S. -/
 noncomputable def twistRelationCover :
     Scheme.OpenCover ((BigFppfOver.toScheme B S hS).obj (twistRelation hnat φ hrep hfree)) :=
   Scheme.Cover.mkOfCovers (twistSupport hnat φ hrep)
-    (fun k => (BigFppfOver.toScheme B S hS).obj (twistObj hnat φ hrep k.1))
+    (fun k => (BigFppfOver.toScheme B S hS).obj (twistObj hnat φ hrep k.val))
     (fun k => (BigFppfOver.toScheme B S hS).map (twistRelationIncl hnat φ hrep hfree k))
     (fun z => by
       obtain ⟨k, y, hy⟩ := exists_mem_range_twistRelationIncl hnat φ hrep hfree z
@@ -623,7 +624,7 @@ theorem etale_twistRelationSource (hetale : IsChartEtale φ) :
       (BigFppfOver.toScheme B S hS)) (twistRelationSource hnat φ hrep hfree) :=
   etale_twistRelation_of_incl hnat φ hrep hfree _ fun k => by
     rw [← Functor.map_comp, twistRelationIncl_source]
-    exact etale_twistSource hnat φ hrep hetale k.1
+    exact etale_twistSource hnat φ hrep hetale k.val
 
 /-- The target map of the relation of Tag 071S is étale when the chart is. -/
 theorem etale_twistRelationTarget (hetale : IsChartEtale φ) :
@@ -631,7 +632,7 @@ theorem etale_twistRelationTarget (hetale : IsChartEtale φ) :
       (BigFppfOver.toScheme B S hS)) (twistRelationTarget hnat φ hrep hfree) :=
   etale_twistRelation_of_incl hnat φ hrep hfree _ fun k => by
     rw [← Functor.map_comp, twistRelationIncl_target]
-    exact etale_twistTarget hnat φ hrep hetale k.1
+    exact etale_twistTarget hnat φ hrep hetale k.val
 
 /-! ### Open subobjects and empty objects of the site -/
 
@@ -739,7 +740,7 @@ theorem twistRelation_eq_of_lifts {W T : BigFppfOver B S hS} (w : W ⟶ T)
     (hs : r ≫ twistRelationSource hnat φ hrep hfree =
       r' ≫ twistRelationSource hnat φ hrep hfree)
     {k k' : twistSupport hnat φ hrep}
-    (a : W ⟶ twistObj hnat φ hrep k.1) (b : W ⟶ twistObj hnat φ hrep k'.1)
+    (a : W ⟶ twistObj hnat φ hrep k.val) (b : W ⟶ twistObj hnat φ hrep k'.val)
     (ha : a ≫ twistRelationIncl hnat φ hrep hfree k = w ≫ r)
     (hb : b ≫ twistRelationIncl hnat φ hrep hfree k' = w ≫ r') :
     w ≫ r = w ≫ r' := by
@@ -747,7 +748,7 @@ theorem twistRelation_eq_of_lifts {W T : BigFppfOver B S hS} (w : W ⟶ T)
   · exact hom_ext_of_isEmpty hempty _ _
   · have hne : Nonempty ((BigFppfOver.toScheme B S hS).obj W) := not_isEmpty_iff.mp hempty
     have key (π : twistRelation hnat φ hrep hfree ⟶ U)
-        (f : ∀ k : twistSupport hnat φ hrep, twistObj hnat φ hrep k.1 ⟶ U)
+        (f : ∀ k : twistSupport hnat φ hrep, twistObj hnat φ hrep k.val ⟶ U)
         (hf : ∀ k, twistRelationIncl hnat φ hrep hfree k ≫ π = f k) (h : r ≫ π = r' ≫ π) :
         a ≫ f k = b ≫ f k' := by
       rw [← hf, ← hf, ← Category.assoc, ← Category.assoc, ha, hb, Category.assoc,
@@ -757,7 +758,7 @@ theorem twistRelation_eq_of_lifts {W T : BigFppfOver B S hS} (w : W ⟶ T)
     have hkk' : k = k' :=
       Subtype.ext (eq_of_common_twistPoint hnat φ hrep hfree W hne a b htgt hsrc)
     subst hkk'
-    rw [← ha, ← hb, twistObj_hom_ext hnat φ hrep k.1 htgt hsrc]
+    rw [← ha, ← hb, twistObj_hom_ext hnat φ hrep k.val htgt hsrc]
 
 /-- **A point of the relation of Tag 071S is determined by its source and its target.** This
 is the monomorphism `∐_{g ∈ G} R g ⟶ U ×_S U` of the source's proof, read on the test objects
@@ -804,7 +805,7 @@ theorem twistRelation_point_ext {T : BigFppfOver B S hS}
           (isOpenImmersion_twistRelationIncl hnat φ hrep hfree k') x).2 ⟨y', hy'⟩)
     refine ⟨(k, k'), v, ?_⟩
     rw [Functor.map_comp]
-    show ((BigFppfOver.toScheme B S hS).map
+    change ((BigFppfOver.toScheme B S hS).map
       (pullback.fst r (twistRelationIncl hnat φ hrep hfree k))).base
         (((BigFppfOver.toScheme B S hS).map (pullback.fst _ _)).base v) = x
     rw [hv, hz]
@@ -875,14 +876,14 @@ theorem twistRelation_comp_quotientChart :
   have hnat₂ := NatTrans.naturality_apply (twistQuotientChart hnat φ) e.op
     (twistRelationSource hnat φ hrep hfree)
   rw [← hnat₁, ← hnat₂]
-  show (toOrbitQuotient B S hS G X hnat).app (Opposite.op W)
+  change (toOrbitQuotient B S hS G X hnat).app (Opposite.op W)
       (φ.app (Opposite.op W) (e ≫ twistRelationTarget hnat φ hrep hfree)) =
     (toOrbitQuotient B S hS G X hnat).app (Opposite.op W)
       (φ.app (Opposite.op W) (e ≫ twistRelationSource hnat φ hrep hfree))
   have he : e = l ≫ twistRelationIncl hnat φ hrep hfree k := hcomp.symm
   rw [he, Category.assoc, Category.assoc, twistRelationIncl_target, twistRelationIncl_source,
-    twistObj_w hnat φ hrep k.1 W l]
-  exact toOrbitQuotient_smul B S hS G X hnat k.1 _
+    twistObj_w hnat φ hrep k.val W l]
+  exact toOrbitQuotient_smul B S hS G X hnat k.val _
 
 /-- **The relation of Tag 071S is the kernel pair of the quotient map.** Two points of the
 chart with the same image in `X/G` differ, locally on a covering sieve, by a group element,
@@ -924,7 +925,7 @@ theorem isPullback_twistRelation :
       (fun _ f hf => ρ f hf) := by
     intro W₁ W₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hcomm
     refine twistRelation_point_ext hnat φ hrep hfree ?_ ?_ <;>
-    · show (g₁ ≫ ρ f₁ h₁) ≫ _ = (g₂ ≫ ρ f₂ h₂) ≫ _
+    · change (g₁ ≫ ρ f₁ h₁) ≫ _ = (g₂ ≫ ρ f₂ h₂) ≫ _
       simp only [Category.assoc, hρt, hρs]
       rw [← Category.assoc, ← Category.assoc, hcomm]
   obtain ⟨σ, hσ, -⟩ := (isSheaf_iff_isSheaf_of_type _ _).1
@@ -937,10 +938,10 @@ theorem isPullback_twistRelation :
         (φ.app (Opposite.op T) y) hq)).isSeparatedFor
   refine ⟨σ, hsepU.ext ?_, hsepU.ext ?_⟩
   · intro W f hf
-    show f ≫ σ ≫ twistRelationTarget hnat φ hrep hfree = f ≫ x
+    change f ≫ σ ≫ twistRelationTarget hnat φ hrep hfree = f ≫ x
     rw [← Category.assoc, show f ≫ σ = ρ f hf from hσ f hf, hρt f hf]
   · intro W f hf
-    show f ≫ σ ≫ twistRelationSource hnat φ hrep hfree = f ≫ y
+    change f ≫ σ ≫ twistRelationSource hnat φ hrep hfree = f ≫ y
     rw [← Category.assoc, show f ≫ σ = ρ f hf from hσ f hf, hρs f hf]
 
 /-- **The relation of Tag 071S is an étale equivalence relation on the chart.** Its two
@@ -951,13 +952,11 @@ theorem isEtaleEquivalenceRelation_twistRelation (hetale : IsChartEtale φ) :
   have htgt : (relation B S hS (twistRelationSource hnat φ hrep hfree)
         (twistRelationTarget hnat φ hrep hfree)).target =
       (Over.post B.inclusion).map (twistRelationTarget hnat φ hrep hfree) := by
-    simp [Stacks.Groupoids.PreRelation.target]
-    rfl
+    simp only [Stacks.Groupoids.PreRelation.target, relation, prod.lift_fst]
   have hsrc : (relation B S hS (twistRelationSource hnat φ hrep hfree)
         (twistRelationTarget hnat φ hrep hfree)).source =
       (Over.post B.inclusion).map (twistRelationSource hnat φ hrep hfree) := by
-    simp [Stacks.Groupoids.PreRelation.source]
-    rfl
+    simp only [Stacks.Groupoids.PreRelation.source, relation, prod.lift_snd]
   have : IsEquivalenceRelation
       (relation B S hS (twistRelationSource hnat φ hrep hfree)
         (twistRelationTarget hnat φ hrep hfree)).target

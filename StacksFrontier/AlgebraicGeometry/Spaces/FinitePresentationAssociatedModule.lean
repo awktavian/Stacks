@@ -37,8 +37,8 @@ of the two index types, and `SheafOfModules.Presentation.ofIsIso` changes neithe
   of finite presentation on the small étale site of `S`**, in the rendering of Stacks 03DL(7) by
   universal properties: this is the base's
   `AlgebraicGeometry.SmallEtale.isFinitePresentationOnSite_associatedModule` of
-  `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallSiteSheafHomComparison.lean`, whose
-  hypothesis is finite presentation on the small Zariski site; Mathlib's rendering of the
+  `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallSiteSheafHomComparison.lean`,
+  whose hypothesis is finite presentation on the small Zariski site; Mathlib's rendering of the
   hypothesis is converted to it by
   `SheafOfModules.isFinitePresentationOnSite_of_isFinitePresentation`.
 * `AlgebraicGeometry.Space.isFinitePresentationOnSite_representedAssociatedModule`: **the
@@ -86,6 +86,9 @@ either tag.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0), the small étale site of
   a scheme and of the algebraic space it represents.
 -/
+
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 @[expose] public section
 

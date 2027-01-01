@@ -59,14 +59,14 @@ abbrev toScheme (k : Type u) [Field k] : (SmoothProjectiveScheme k).FullSubcateg
   (SmoothProjectiveScheme k).ι ⋙ Over.forget _
 
 /-- The structure morphism of a smooth projective scheme over `k` is smooth. -/
-theorem smooth (X : (SmoothProjectiveScheme k).FullSubcategory) : Smooth X.obj.hom := X.2.1
+theorem smooth (X : (SmoothProjectiveScheme k).FullSubcategory) : Smooth X.obj.hom := X.property.1
 
 /-- The structure morphism of a smooth projective scheme over `k` is projective. -/
 theorem isProjective (X : (SmoothProjectiveScheme k).FullSubcategory) :
-    IsProjective X.obj.hom := X.2.2
+    IsProjective X.obj.hom := X.property.2
 
 /-- Smoothness of the structure morphism, available to instance synthesis. -/
-instance (X : (SmoothProjectiveScheme k).FullSubcategory) : Smooth X.obj.hom := X.2.1
+instance (X : (SmoothProjectiveScheme k).FullSubcategory) : Smooth X.obj.hom := X.property.1
 
 /-- A smooth projective scheme over a field is quasi-compact. -/
 instance compactSpace (X : (SmoothProjectiveScheme k).FullSubcategory) :

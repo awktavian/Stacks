@@ -93,6 +93,11 @@ because the morphisms of `Coh_{X/Y}` lie in universe `u + 1`.
 * [Stacks Project, Tag 08KB](https://stacks.math.columbia.edu/tag/08KB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -169,17 +174,17 @@ of algebraic spaces over `S`.  This is the notion of Stacks 04XB for
 `AlgebraicGeometry.Space.IsFlat`. -/
 abbrev IsFlat (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsFlat B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 end FiberedInGroupoids
 
@@ -189,13 +194,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 morphism over `S`.**  This is the structural morphism of Stacks 04SG, the one the flatness
 condition of Stacks 04XB tests. -/
 theorem isFlat_algebraicSpaceMap_of_iso_yoneda (U : BigFppfOver B S hS)
-    (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hP : IsAlgebraicSpace B U.left.1 U.left.2 P)
-    (V : BigFppfOver B U.left.1 U.left.2) (e : P ≅ yoneda.obj V)
+    (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hP : IsAlgebraicSpace B U.left.obj U.left.property P)
+    (V : BigFppfOver B U.left.obj U.left.property) (e : P ≅ yoneda.obj V)
     (hV : Flat V.hom.hom) :
     Space.IsFlat B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨P, hP⟩)).hom := by
   have : (Space.flatProperty B S hS).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   refine (prop_algebraicSpaceMap_iff B S hS (Space.flatProperty B S hS) U P hP).mpr ?_
@@ -208,10 +214,11 @@ theorem isFlat_algebraicSpaceMap_of_iso_yoneda (U : BigFppfOver B S hS)
     dsimp only [j, Iso.trans_hom, Functor.mapIso_hom]
     rw [Category.assoc, relocalizeToYoneda_yoneda, relocalizeToYoneda_comp_map]
   let jA : (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj P,
-      isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom P hP⟩ : AlgebraicSpaces B S hS) ≅
+      isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom P hP⟩ : AlgebraicSpaces
+          B S hS) ≅
       ⟨yoneda.obj ((Over.map U.hom).obj V), isAlgebraicSpace_yoneda B S hS _⟩ :=
     ObjectProperty.isoMk _ j
-  show Space.IsFlat B S hS (OverShriek.relocalizeToYoneda U.hom P)
+  change Space.IsFlat B S hS (OverShriek.relocalizeToYoneda U.hom P)
   rw [← hj]
   exact ((Space.flatProperty B S hS).cancel_left_of_respectsIso jA.hom
     (ObjectProperty.homMk (yoneda.map k) :
@@ -230,13 +237,13 @@ subscheme of the base cutting out its image.**  Both presheaves take subsingleto
 the same support. -/
 theorem nonempty_iso_yoneda_of_equivalenceOver_of_locus (G : 𝒞 ⥤ᵇ 𝒟)
     (hfull : G.toFunctor.Full) (hfaithful : G.toFunctor.Faithful) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj) (hy : y ⋙ 𝒟.p = Over.map U.hom)
-    (V : BigFppfOver B U.left.1 U.left.2)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj) (hy : y ⋙ 𝒟.p = Over.map U.hom)
+    (V : BigFppfOver B U.left.obj U.left.property)
     (hV : _root_.AlgebraicGeometry.IsClosedImmersion V.hom.hom)
-    (hVlocus : ∀ T : BigFppfOver B U.left.1 U.left.2,
+    (hVlocus : ∀ T : BigFppfOver B U.left.obj U.left.property,
       Nonempty (T ⟶ V) ↔
         ∃ a, (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor).obj a = T)
-    (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor)
       (presheafOfCategories (P ⋙ typeToCat)).p) :
@@ -273,11 +280,11 @@ theorem isFlat_of_flatClosedLocus
     (f : 𝒳 ⟶ 𝒴)
     (hfull : (CatFiberedInGroupoids.homFunctor f).Full)
     (hfaithful : (CatFiberedInGroupoids.homFunctor f).Faithful)
-    (hlocus : ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj),
+    (hlocus : ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj),
       y ⋙ 𝒴.val.p = Over.map U.hom →
-      ∃ V : BigFppfOver B U.left.1 U.left.2,
+      ∃ V : BigFppfOver B U.left.obj U.left.property,
         _root_.AlgebraicGeometry.IsClosedImmersion V.hom.hom ∧ Flat V.hom.hom ∧
-        ∀ T : BigFppfOver B U.left.1 U.left.2,
+        ∀ T : BigFppfOver B U.left.obj U.left.property,
           Nonempty (T ⟶ V) ↔
             ∃ a, (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
               (CatFiberedInGroupoids.homFunctor f)).obj a = T) :
@@ -330,8 +337,9 @@ theorem conditionι_faithful : (CatFiberedInGroupoids.homFunctor (D.conditionι 
 `Coh_{X/Y}` over `U`, an object `T` of the big fppf site of `U` is in the image of the first
 projection of `(Sch/U)_{fppf} ×_{y, Coh_{X/Y}} Coh^Q_{X/Y}` exactly when `y(T)` satisfies `Q`. -/
 theorem exists_twoFibreProductFst_conditionι_iff (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (coherentCFG D).val.obj)
-    (hy : y ⋙ (coherentCFG D).val.p = Over.map U.hom) (T : BigFppfOver B U.left.1 U.left.2) :
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ (coherentCFG D).val.obj)
+    (hy : y ⋙ (coherentCFG D).val.p =
+        Over.map U.hom) (T : BigFppfOver B U.left.obj U.left.property) :
     (∃ a, (TwoFibreProductOver.fst (Over.map U.hom) (D.conditionCFG Q hQ).val.p
         (coherentCFG D).val.p y (CatFiberedInGroupoids.homFunctor (D.conditionι Q hQ))).obj a =
           T) ↔ Q (y.obj T) := by
@@ -354,16 +362,17 @@ object `T ⟶ U` of the big fppf site of `U` has `Q (y T)` exactly when `T ⟶ U
 theorem exists_locus_of_isCutOutOnTestSchemes
     {p : ∀ A : CoherentObject D, Set A.testScheme → Prop}
     (hcut : IsCutOutOnTestSchemes D Q p) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (coherentCFG D).val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ (coherentCFG D).val.obj)
     (hy : y ⋙ (coherentCFG D).val.p = Over.map U.hom) :
     ∃ (A : CoherentObject D) (hA : A.T.left = (Over.map U.hom).obj (Over.mk (𝟙 _)))
       (Z : Set A.testScheme), p A Z ∧
-      ∀ (T : BigFppfOver B U.left.1 U.left.2) (hT : (y.obj T).T.left = (Over.map U.hom).obj T),
+      ∀ (T : BigFppfOver B U.left.obj U.left.property) (hT : (y.obj T).T.left =
+          (Over.map U.hom).obj T),
         Q (y.obj T) ↔
           Set.range ((BigFppfOver.toScheme B S hS).map (eqToHom hT ≫
             (Over.map U.hom).map (Over.homMk T.hom (Category.comp_id _)) ≫ eqToHom hA.symm)) ⊆
             Z := by
-  let U₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 _)
+  let U₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 _)
   let A : CoherentObject D := y.obj U₀
   have hA : A.T.left = (Over.map U.hom).obj U₀ := Functor.congr_obj hy U₀
   obtain ⟨Z, hpZ, hZ⟩ := hcut A
@@ -373,7 +382,7 @@ theorem exists_locus_of_isCutOutOnTestSchemes
   have hm : m.base.left = eqToHom hT ≫ (Over.map U.hom).map t ≫ eqToHom hA.symm :=
     Functor.congr_hom hy t
   rw [hZ (y.obj T) m]
-  show Set.range ((BigFppfOver.toScheme B S hS).map m.base.left) ⊆ Z ↔ _
+  change Set.range ((BigFppfOver.toScheme B S hS).map m.base.left) ⊆ Z ↔ _
   rw [hm]
 
 /-- **The flat closed subscheme cutting out `Coh^Q_{X/Y}` on a scheme-valued point.**  If on the
@@ -382,20 +391,20 @@ subset `Z ⊆ |U|` stable under generalization, then the flat closed subscheme o
 `Z` (Stacks 04PW) is a locus of the inclusion of `Coh^Q_{X/Y}` over `y`; it is an open subscheme
 when `Z` is open. -/
 theorem exists_flatClosedLocus_conditionι (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (coherentCFG D).val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ (coherentCFG D).val.obj)
     (hy : y ⋙ (coherentCFG D).val.p = Over.map U.hom) (A : CoherentObject D)
     (hA : A.T.left = (Over.map U.hom).obj (Over.mk (𝟙 _))) (Z : Set A.testScheme)
     (hZ : IsClosed Z) (hgen : StableUnderGeneralization Z)
-    (hQZ : ∀ (T : BigFppfOver B U.left.1 U.left.2)
+    (hQZ : ∀ (T : BigFppfOver B U.left.obj U.left.property)
       (hT : (y.obj T).T.left = (Over.map U.hom).obj T),
       Q (y.obj T) ↔
         Set.range ((BigFppfOver.toScheme B S hS).map (eqToHom hT ≫
           (Over.map U.hom).map (Over.homMk T.hom (Category.comp_id _)) ≫ eqToHom hA.symm)) ⊆
           Z) :
-    ∃ V : BigFppfOver B U.left.1 U.left.2,
+    ∃ V : BigFppfOver B U.left.obj U.left.property,
       _root_.AlgebraicGeometry.IsClosedImmersion V.hom.hom ∧ Flat V.hom.hom ∧
       (IsOpen Z → _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom) ∧
-      ∀ T : BigFppfOver B U.left.1 U.left.2,
+      ∀ T : BigFppfOver B U.left.obj U.left.property,
         Nonempty (T ⟶ V) ↔
           ∃ a, (TwoFibreProductOver.fst (Over.map U.hom) (D.conditionCFG Q hQ).val.p
             (coherentCFG D).val.p y (CatFiberedInGroupoids.homFunctor (D.conditionι Q hQ))).obj a =
@@ -407,14 +416,14 @@ theorem exists_flatClosedLocus_conditionι (U : BigFppfOver B S hS)
       (BigFppfOver.toScheme B S hS).map s ≫ (BigFppfOver.toScheme B S hS).map (eqToHom hA) :=
     Functor.map_comp _ _ _
   refine ⟨Over.mk s'.left, ?_, ?_, fun hop => ?_, fun T => ?_⟩
-  · show _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map s')
+  · change _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map s')
     rw [hs']
     infer_instance
-  · show Flat ((BigFppfOver.toScheme B S hS).map s')
+  · change Flat ((BigFppfOver.toScheme B S hS).map s')
     rw [hs']
     infer_instance
   · have := hsop hop
-    show _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map s')
+    change _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map s')
     rw [hs']
     infer_instance
   · have hT : (y.obj T).T.left = (Over.map U.hom).obj T := Functor.congr_obj hy T
@@ -433,12 +442,12 @@ private theorem conditionι_isFlatClosedImmersion_of_isCutOutOnTestSchemes
       Stack.IsFlat B S hS (D.conditionι Q hQ) ∧
       ((∀ A Z, p A Z → IsOpen Z) → Stack.IsOpenImmersion B S hS (D.conditionι Q hQ)) := by
   have hlocus : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ (coherentCFG D).val.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ (coherentCFG D).val.obj),
       y ⋙ (coherentCFG D).val.p = Over.map U.hom →
-      ∃ V : BigFppfOver B U.left.1 U.left.2,
+      ∃ V : BigFppfOver B U.left.obj U.left.property,
         _root_.AlgebraicGeometry.IsClosedImmersion V.hom.hom ∧ Flat V.hom.hom ∧
         ((∀ A Z, p A Z → IsOpen Z) → _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom) ∧
-        ∀ T : BigFppfOver B U.left.1 U.left.2,
+        ∀ T : BigFppfOver B U.left.obj U.left.property,
           Nonempty (T ⟶ V) ↔
             ∃ a, (TwoFibreProductOver.fst (Over.map U.hom) (D.conditionCFG Q hQ).val.p
               (coherentCFG D).val.p y

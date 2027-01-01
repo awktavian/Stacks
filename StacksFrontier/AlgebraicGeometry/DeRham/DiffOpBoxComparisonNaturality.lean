@@ -62,7 +62,7 @@ private theorem pullback_toInverseImageModules_map_restrict_pullbackUnitSection
         ((((toInverseImageModules c ⋙ pullback g).obj F).val.map i).hom
           (pullbackUnitSection g ((toInverseImageModules c).obj F) (op U') s))) =
       (((toInverseImageModules c ⋙ pullback g).obj F').val.map i).hom
-        (pullbackUnitSection g ((toInverseImageModules c).obj F') (op U') (D.1 (op U') s)) :=
+        (pullbackUnitSection g ((toInverseImageModules c).obj F') (op U') (D.val (op U') s)) :=
   Eq.trans
     (app_map_apply ((toInverseImageModules c ⋙ pullback g).map D) i _)
     (congrArg (fun z ↦ (((toInverseImageModules c ⋙ pullback g).obj F').val.map i).hom z)
@@ -84,7 +84,7 @@ theorem leftRelativeInverseImage_map_restrict_pullbackUnitSection
             ((toInverseImageModules a).obj F) (op U') s)) =
       (((leftRelativeInverseImage a b).obj F').val.map i₁).hom
         (pullbackUnitSection (relativeInverseImageProjection (pullback.fst a b) a)
-          ((toInverseImageModules a).obj F') (op U') (D.1 (op U') s)) :=
+          ((toInverseImageModules a).obj F') (op U') (D.val (op U') s)) :=
   pullback_toInverseImageModules_map_restrict_pullbackUnitSection
     (relativeInverseImageProjection (pullback.fst a b) a) D U' s W₀ i₁
 
@@ -100,7 +100,7 @@ theorem rightRelativeInverseImage_map_restrict_pullbackUnitSection
             ((toInverseImageModules b).obj G) (op V') t)) =
       (((rightRelativeInverseImage a b).obj G').val.map i₂).hom
         (pullbackUnitSection (sndRelativeInverseImageProjection a b)
-          ((toInverseImageModules b).obj G') (op V') (E.1 (op V') t)) :=
+          ((toInverseImageModules b).obj G') (op V') (E.val (op V') t)) :=
   pullback_toInverseImageModules_map_restrict_pullbackUnitSection
     (sndRelativeInverseImageProjection a b) E V' t W₀ i₂
 
@@ -117,14 +117,14 @@ theorem boxProductRelative_map_externalTensorSection
     (w : ((boxProductRelative a b).obj (F, G)).val.obj (op W₀))
     (hw : HEq (externalTensorSection a b F.module G.module s t W₀ h₁ h₂) w)
     (w' : ((boxProductRelative a b).obj (F', G')).val.obj (op W₀))
-    (hw' : HEq (externalTensorSection a b F'.module G'.module (D.1 (op U') s) (E.1 (op V') t)
+    (hw' : HEq (externalTensorSection a b F'.module G'.module (D.val (op U') s) (E.val (op V') t)
       W₀ h₁ h₂) w') :
     (((boxProductRelative a b).map (X := (F, G)) (Y := (F', G')) (D, E)).val.app (op W₀)).hom w =
       w' :=
   Eq.trans
     (congrArg (fun m ↦ (m.val.app (op W₀)).hom w) (boxProductRelative_map a b D E))
     (Eq.trans (toInverseImageModules_boxHom_val_app a b D E (op W₀) w)
-      (Eq.trans (congrArg (fun z ↦ (boxHom D E).1 (op W₀) z) (eq_of_heq hw).symm)
+      (Eq.trans (congrArg (fun z ↦ (boxHom D E).val (op W₀) z) (eq_of_heq hw).symm)
         (Eq.trans (boxHom_externalTensorSection D E s t W₀ h₁ h₂) (eq_of_heq hw'))))
 
 /-! ### The two sides of the naturality square, on a pure tensor of unit sections -/
@@ -140,7 +140,7 @@ theorem relativeBoxComparison_map_tmul
     (h₂ : W₀ ≤ pullback.snd a b ⁻¹ᵁ V')
     (i₂ : (opensMap (sndRelativeInverseImageProjection a b)).op.obj (op V') ⟶ op W₀)
     (w' : ((boxProductRelative a b).obj (F', G')).val.obj (op W₀))
-    (hw' : HEq (externalTensorSection a b F'.module G'.module (D.1 (op U') s) (E.1 (op V') t)
+    (hw' : HEq (externalTensorSection a b F'.module G'.module (D.val (op U') s) (E.val (op V') t)
       W₀ h₁ h₂) w') :
     tensorEvalMap ((relativeInverseImageTensor a b).map (X := (F, G)) (Y := (F', G')) (D, E) ≫
           relativeBoxComparison a b F' G') (op W₀)
@@ -167,7 +167,7 @@ theorem relativeBoxComparison_map_tmul
           (z ⊗ₜ[(inverseImageBase (pullback.fst a b ≫ a)).presheaf.obj (op W₀)] z'))
         (leftRelativeInverseImage_map_restrict_pullbackUnitSection a b D U' s W₀ (homOfLE h₁).op)
         (rightRelativeInverseImage_map_restrict_pullbackUnitSection a b E V' t W₀ i₂))
-      (relativeBoxComparison_tmul a b F' G' U' (D.1 (op U') s) V' (E.1 (op V') t) W₀ h₁ h₂ i₂
+      (relativeBoxComparison_tmul a b F' G' U' (D.val (op U') s) V' (E.val (op V') t) W₀ h₁ h₂ i₂
         _ _ rfl rfl _ _ HEq.rfl HEq.rfl w' hw'))
 
 /-- **The right-hand side of the naturality square on a pure tensor of restricted pullback-unit
@@ -183,7 +183,7 @@ theorem relativeBoxComparison_tmul_map
     (w : ((boxProductRelative a b).obj (F, G)).val.obj (op W₀))
     (hw : HEq (externalTensorSection a b F.module G.module s t W₀ h₁ h₂) w)
     (w' : ((boxProductRelative a b).obj (F', G')).val.obj (op W₀))
-    (hw' : HEq (externalTensorSection a b F'.module G'.module (D.1 (op U') s) (E.1 (op V') t)
+    (hw' : HEq (externalTensorSection a b F'.module G'.module (D.val (op U') s) (E.val (op V') t)
       W₀ h₁ h₂) w') :
     tensorEvalMap (relativeBoxComparison a b F G ≫
           (boxProductRelative a b).map (X := (F, G)) (Y := (F', G')) (D, E)) (op W₀)
@@ -234,7 +234,7 @@ theorem relativeBoxComparison_naturality
   obtain ⟨w, hw⟩ : ∃ w : ((boxProductRelative a b).obj (F, G)).val.obj (op W₀),
       HEq (externalTensorSection a b F.module G.module s t W₀ h₁ h₂) w := ⟨_, HEq.rfl⟩
   obtain ⟨w', hw'⟩ : ∃ w' : ((boxProductRelative a b).obj (F', G')).val.obj (op W₀),
-      HEq (externalTensorSection a b F'.module G'.module (D.1 (op U') s) (E.1 (op V') t)
+      HEq (externalTensorSection a b F'.module G'.module (D.val (op U') s) (E.val (op V') t)
         W₀ h₁ h₂) w' := ⟨_, HEq.rfl⟩
   exact (relativeBoxComparison_map_tmul a b D E U' s V' t W₀ h₁ h₂ i₂ w' hw').trans
     (relativeBoxComparison_tmul_map a b D E U' s V' t W₀ h₁ h₂ i₂ w hw w' hw').symm

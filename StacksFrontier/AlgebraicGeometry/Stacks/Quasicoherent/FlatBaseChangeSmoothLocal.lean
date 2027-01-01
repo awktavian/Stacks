@@ -123,7 +123,7 @@ theorem isSheaf_modulePullback_restrictModuleToSmallEtale {𝒳 : Type v} [Categ
     (hfbc : HasFlatBaseChangeProperty B E h S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B) F)
     {x y : 𝒳} (φ : x ⟶ y) (hflat : Flat (B.inclusion.map (p.map φ).left)) :
-    Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+    Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       ((PresheafOfModules.pullback.{u}
           (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ))
           (smallEtaleStructureComparison B E h S hS p hp φ (etaleTopology B)

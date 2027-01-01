@@ -58,7 +58,7 @@ theorem holds_restrict_iff (p : ∀ {T : Scheme.{u}}, SheafGradedAlgebra T → P
       (ψ : SheafOfModules.GradedAlgebra.UnitalHom (situationAlgebra A) (situationAlgebra A')),
       (∀ n, IsIso (ψ.app n)) → (p A ↔ p A'))
     {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
-    (g : yoneda.obj T ⟶ s.space.1) :
+    (g : yoneda.obj T ⟶ s.space.obj) :
     p (s.relativeProjPoints.algebra T' (yoneda.map τ ≫ g)) ↔
       p ((s.relativeProjPoints.algebra T g).pullback
         ((BigFppfOver.toScheme s.site s.base s.containsBase).map τ)) := by
@@ -87,7 +87,7 @@ theorem HoldsAtEtalePoints.iff_exists_surjective
       (ψ : SheafOfModules.GradedAlgebra.UnitalHom (situationAlgebra A) (situationAlgebra A')),
       (∀ n, IsIso (ψ.app n)) → (p A ↔ p A')) :
     s.HoldsAtEtalePoints p ↔
-      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.1),
+      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.obj),
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty
           Scheme.{u}) (BigFppfOver.toScheme s.site s.base s.containsBase)).presheaf g ∧
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
@@ -95,7 +95,7 @@ theorem HoldsAtEtalePoints.iff_exists_surjective
             g ∧
         p (s.relativeProjPoints.algebra T g) := by
   refine ⟨fun h => ?_, fun ⟨T₀, g₀, hg₀Et, hg₀Surj, hp⟩ T g hgEt => ?_⟩
-  · obtain ⟨T, g, hgEt, hgSurj⟩ := s.relativeProjPoints.exists_etalePoint s.space.2
+  · obtain ⟨T, g, hgEt, hgSurj⟩ := RelativeProjPoints.exists_etalePoint s.space.property
     exact ⟨T, g, hgEt, hgSurj, h T g hgEt⟩
   let hrep := hg₀Et.rep
   let W := hrep.pullback g
@@ -115,7 +115,7 @@ theorem HoldsAtEtalePoints.iff_exists_surjective
 scheme point.** -/
 theorem holdsAtEtalePoints_onAffines_iff (c : SectionCondition.{u}) :
     s.HoldsAtEtalePoints c.OnAffines ↔
-      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.1),
+      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.obj),
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty
           Scheme.{u}) (BigFppfOver.toScheme s.site s.base s.containsBase)).presheaf g ∧
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
@@ -130,7 +130,7 @@ theorem holdsAtEtalePoints_onAffines_iff (c : SectionCondition.{u}) :
 /-- **`𝒜` of finite type over `𝒜₀`, read on one surjective étale scheme point.** -/
 theorem holdsAtEtalePoints_isFiniteTypeOverDegreeZero_iff :
     s.HoldsAtEtalePoints SheafGradedAlgebra.IsFiniteTypeOverDegreeZero ↔
-      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.1),
+      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.obj),
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty
           Scheme.{u}) (BigFppfOver.toScheme s.site s.base s.containsBase)).presheaf g ∧
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
@@ -142,7 +142,7 @@ theorem holdsAtEtalePoints_isFiniteTypeOverDegreeZero_iff :
 /-- **`𝒪_X ⟶ 𝒜₀` integral, read on one surjective étale scheme point.** -/
 theorem holdsAtEtalePoints_isIntegralInDegreeZero_iff :
     s.HoldsAtEtalePoints SheafGradedAlgebra.IsIntegralInDegreeZero ↔
-      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.1),
+      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.obj),
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty
           Scheme.{u}) (BigFppfOver.toScheme s.site s.base s.containsBase)).presheaf g ∧
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
@@ -155,7 +155,7 @@ theorem holdsAtEtalePoints_isIntegralInDegreeZero_iff :
 point.** -/
 theorem holdsAtEtalePoints_isFinitelyGeneratedInDegreeOne_iff :
     s.HoldsAtEtalePoints SheafGradedAlgebra.IsFinitelyGeneratedInDegreeOne ↔
-      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.1),
+      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.obj),
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty
           Scheme.{u}) (BigFppfOver.toScheme s.site s.base s.containsBase)).presheaf g ∧
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
@@ -168,7 +168,7 @@ theorem holdsAtEtalePoints_isFinitelyGeneratedInDegreeOne_iff :
 point.** -/
 theorem holdsAtEtalePoints_hasNilpotentPositiveQuotient_iff :
     s.HoldsAtEtalePoints SheafGradedAlgebra.HasNilpotentPositiveQuotient ↔
-      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.1),
+      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.obj),
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty
           Scheme.{u}) (BigFppfOver.toScheme s.site s.base s.containsBase)).presheaf g ∧
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
@@ -180,7 +180,7 @@ theorem holdsAtEtalePoints_hasNilpotentPositiveQuotient_iff :
 /-- **`𝒜` of finite type over `𝒪_X`, read on one surjective étale scheme point.** -/
 theorem holdsAtEtalePoints_isFiniteType_iff :
     s.HoldsAtEtalePoints Stacks.AlgebraicGeometry.RelativeProjFiniteType.IsFiniteType ↔
-      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.1),
+      ∃ (T : BigFppfOver s.site s.base s.containsBase) (g : yoneda.obj T ⟶ s.space.obj),
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty
           Scheme.{u}) (BigFppfOver.toScheme s.site s.base s.containsBase)).presheaf g ∧
         (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :

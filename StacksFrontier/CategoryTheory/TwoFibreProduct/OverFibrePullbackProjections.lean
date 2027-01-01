@@ -47,7 +47,7 @@ variable {𝒮 : Type u₁} [Category.{v₁} 𝒮] {𝒳 : Type u₂} [Category.
 `CategoryTheory.Functor.fiberIsoOfCartesian`.** Both the forward comparison of `(φ, φ')` and the
 inverse of the comparison of `(φ', φ)` factor `φ` through `φ'`, which is cartesian. -/
 lemma fiberIsoOfCartesian_symm {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳} {z z' : p.Fiber Z}
-    (φ : z.1 ⟶ a) (φ' : z'.1 ⟶ a) (hφ : p.IsCartesian b φ) (hφ' : p.IsCartesian b φ') :
+    (φ : z.val ⟶ a) (φ' : z'.val ⟶ a) (hφ : p.IsCartesian b φ) (hφ' : p.IsCartesian b φ') :
     fiberIsoOfCartesian b φ φ' hφ hφ' = (fiberIsoOfCartesian b φ' φ hφ' hφ).symm := by
   refine Iso.ext (fiber_hom_ext_of_cartesian b φ' hφ' _ _ ?_)
   rw [Iso.symm_hom, fiberIsoOfCartesian_hom_fac, fiberIsoOfCartesian_inv_fac]

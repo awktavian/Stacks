@@ -65,10 +65,6 @@ private theorem ker_comp_of_injective {X Y Z : Type*} [CommRing X] [CommRing Y] 
   simp only [RingHom.mem_ker, RingHom.comp_apply]
   exact ⟨fun h => hg (by rw [h, map_zero]), fun h => by rw [h, map_zero]⟩
 
-variable [TopologicalSpace B] [IsTopologicalRing B] [IsLinearTopology B B]
-  [TopologicalSpace R] [IsTopologicalRing R] [IsLinearTopology R R]
-  [TopologicalSpace C] [IsTopologicalRing C] [IsLinearTopology C C]
-
 /-- **The kernel of `id ⊗ π` is the extension of `ker π`, for an arbitrary surjection.**
 Tag 0AMZ's `TopologicalRing.ker_tensorProduct_map_quotientMk` is the case of a quotient map; a
 general surjective `π : R ↠ C` is its own quotient map followed by an isomorphism, and
@@ -92,7 +88,6 @@ public theorem ker_tensorProduct_map_of_surjective (π : R →ₐ[A] C)
         (Algebra.TensorProduct.map (AlgHom.id A B) (Ideal.Quotient.mkₐ A K)).toRingHom := by
     refine RingHom.ext fun z => ?_
     induction z with
-    | zero => rw [map_zero, RingHom.comp_apply, map_zero, map_zero]
     | tmul b r => exact congrArg (b ⊗ₜ[A] ·) (hεmk r).symm
     | add x y hx hy => rw [map_add, map_add, hx, hy]
   rw [hfac, ker_comp_of_injective _ _ hinj, ker_tensorProduct_map_quotientMk K]

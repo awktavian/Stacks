@@ -110,13 +110,13 @@ theorem preservesLimit_forgetToTop_of_isCofiltered_of_isAffineHom
       have hAff := isBasis_preimage_isAffineOpen D (limit.cone D) (limit.isLimit D)
       rw [TopologicalSpace.Opens.isBasis_iff_nbhd] at hAff
       obtain ⟨_, ⟨i, V, hV, rfl⟩, hxW, hWU⟩ := hAff (U := ⟨U, hU⟩) hx
-      refine ⟨c.π.app i ⁻¹' (V : Set (D.obj i)), ⟨i, (V : Set (D.obj i)), V.2, rfl⟩,
+      refine ⟨c.π.app i ⁻¹' (V : Set (D.obj i)), ⟨i, (V : Set (D.obj i)), V.is_open', rfl⟩,
         (Scheme.Hom.mem_preimage (f := (limit.cone D).π.app i)).mp hxW, fun y hy ↦ ?_⟩
       exact hWU ((Scheme.Hom.mem_preimage (f := (limit.cone D).π.app i)).mpr hy)
   have hSet : IsLimit (Scheme.forget.mapCone (limit.cone D)) := by
     have : T0Space c.pt := T0Space.of_open_cover fun x ↦ by
       let f := (limit D).affineCover.f ((limit D).affineCover.idx x)
-      exact ⟨_, (limit D).affineCover.covers x, f.opensRange.2,
+      exact ⟨_, (limit D).affineCover.covers x, f.opensRange.is_open',
         Topology.IsEmbedding.t0Space (Y := PrimeSpectrum _)
           ((isAffineOpen_opensRange f).isoSpec.schemeIsoToHomeo.isEmbedding)⟩
     choose liftPoint liftPoint_spec using fun (s : Cone (D ⋙ Scheme.forget)) (p : s.pt) ↦

@@ -88,14 +88,14 @@ point `x` of `X` only through the member indexed by `x` of the fibre above `τ x
 the whole fibres, so `x` belongs to `F (τ x)` and to no other member of the family. -/
 theorem ramifiedDirectImageDirectSum_apply (U : Y.Etale)
     (F : closedPoints Y → Finset ↥(closedPoints X))
-    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.1 = y.1)
-    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.1 = y.1 → x ∈ F y)
-    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.1 = (τ x).1)
+    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.val = y.val)
+    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.val = y.val → x ∈ F y)
+    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.val = (τ x).val)
     (f : DirectSum ↥(closedPoints Y)
       fun y : closedPoints Y ↦ (closedPointSkyscraper.{u, v} Y y).obj.obj (op U))
     (x : closedPoints X) :
     ramifiedDirectImageDirectSum.{u, v} π U F hF f x =
-      (π.ramificationLength x.1 : ℤ) •
+      (π.ramificationLength x.val : ℤ) •
         ramifiedSummandMap.{u, v} π U x (τ x) (hτ x) (f (τ x)) := by
   let : DecidableEq ↥(closedPoints X) := Classical.decEq _
   let : DecidableEq ↥(closedPoints Y) := Classical.decEq _
@@ -105,9 +105,9 @@ theorem ramifiedDirectImageDirectSum_apply (U : Y.Etale)
     rw [map_add, DFinsupp.add_apply, h₁, h₂, DFinsupp.add_apply, map_add, smul_add]
   | of y t =>
     have hofs : ramifiedDirectImageDirectSum.{u, v} π U F hF (DirectSum.of _ y t) =
-        ∑ z ∈ (F y).attach, DirectSum.of _ z.1
-          ((π.ramificationLength z.1.1 : ℤ) •
-            ramifiedSummandMap.{u, v} π U z.1 y (hF y z.1 z.2) t) := by
+        ∑ z ∈ (F y).attach, DirectSum.of _ z.val
+          ((π.ramificationLength z.val.val : ℤ) •
+            ramifiedSummandMap.{u, v} π U z.val y (hF y z.val z.property) t) := by
       rw [ramifiedDirectImageDirectSum, DirectSum.toAddMonoid_of, AddMonoidHom.finsetSum_apply]
       exact Finset.sum_congr rfl fun z _ => rfl
     rw [hofs, DirectSum.sum_apply]
@@ -115,16 +115,16 @@ theorem ramifiedDirectImageDirectSum_apply (U : Y.Etale)
     · subst hy
       have hx : x ∈ F (τ x) := hFfull (τ x) x (hτ x)
       refine (Finset.sum_eq_single_of_mem (⟨x, hx⟩ : ↥(F (τ x))) (Finset.mem_attach _ _)
-        (fun z _ hz => DirectSum.of_eq_of_ne z.1 x _ fun h =>
+        (fun z _ hz => DirectSum.of_eq_of_ne z.val x _ fun h =>
           hz (Subtype.ext h.symm))).trans ?_
       refine (DirectSum.of_eq_same x _).trans ?_
       rw [DirectSum.of_eq_same]
     · have hzero : (DirectSum.of (fun y : closedPoints Y ↦
           ToType ((closedPointSkyscraper.{u, v} Y y).obj.obj (op U))) y t) (τ x) = 0 :=
         DirectSum.of_eq_of_ne _ _ _ hy
-      rw [Finset.sum_eq_zero fun z _ => DirectSum.of_eq_of_ne z.1 x _ fun h => hy
-        (Subtype.ext ((hτ x).symm.trans ((congrArg (fun w : closedPoints X => π.base w.1)
-          h).trans (hF y z.1 z.2)))), hzero, map_zero, smul_zero]
+      rw [Finset.sum_eq_zero fun z _ => DirectSum.of_eq_of_ne z.val x _ fun h => hy
+        (Subtype.ext ((hτ x).symm.trans ((congrArg (fun w : closedPoints X => π.base w.val)
+          h).trans (hF y z.val z.property)))), hzero, map_zero, smul_zero]
 
 omit [AlgebraicGeometry.IsIntegral X] [AlgebraicGeometry.IsNormal X] [Flat π] in
 /-- **The weighted third component carries the divisor of an invertible function on the generic
@@ -139,13 +139,13 @@ divisor upstairs by
 -/
 theorem ramifiedSummandMap_integerSkyscraperDivisorOfPoint (U : Y.Etale)
     [IsLocallyNoetherian U.left] (x : closedPoints X) (y : closedPoints Y)
-    (hxy : π.base x.1 = y.1)
+    (hxy : π.base x.val = y.val)
     (a : Additive ((Γ(pullback U.hom (genericPointInclusion Y), ⊤))ˣ)) :
     ramifiedSummandMap.{u, v} π U x y hxy
-        (integerSkyscraperDivisorOfPoint.{u, v} U y.1 a) =
-      ((integerSkyscraperDirectImageMap.{u, v} π x.1).hom.app (op U)).hom
-        (integerSkyscraperDivisorOfPoint.{u, v} U (π.base x.1) a) :=
-  congrArg (fun s => ((integerSkyscraperDirectImageMap.{u, v} π x.1).hom.app (op U)).hom s)
+        (integerSkyscraperDivisorOfPoint.{u, v} U y.val a) =
+      ((integerSkyscraperDirectImageMap.{u, v} π x.val).hom.app (op U)).hom
+        (integerSkyscraperDivisorOfPoint.{u, v} U (π.base x.val) a) :=
+  congrArg (fun s => ((integerSkyscraperDirectImageMap.{u, v} π x.val).hom.app (op U)).hom s)
     (eqToHom_app_integerSkyscraperDivisorOfPoint (U := U) (h := hxy.symm) (E := _) (a := a))
 
 /-- **The weighted map carries the divisor of an invertible function on the generic fibre to the
@@ -160,9 +160,9 @@ theorem ramifiedDirectImageDirectSum_closedPointDivisorSections
     [IsLocallyNoetherian ((smallEtaleBaseChange π).obj U).left]
     [NoetherianSpace ((smallEtaleBaseChange π).obj U).left]
     (F : closedPoints Y → Finset ↥(closedPoints X))
-    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.1 = y.1)
-    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.1 = y.1 → x ∈ F y)
-    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.1 = (τ x).1)
+    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.val = y.val)
+    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.val = y.val → x ∈ F y)
+    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.val = (τ x).val)
     (a : (Γ(pullback U.hom (genericPointInclusion Y), ⊤))ˣ) :
     ramifiedDirectImageDirectSum.{u, v} π U F hF
         (closedPointDivisorSections.{u, v} U (Additive.ofMul a)) =
@@ -175,8 +175,9 @@ theorem ramifiedDirectImageDirectSum_closedPointDivisorSections
     ((smallEtaleBaseChange π).obj U) (Additive.ofMul
       (Units.map (genericFibreRamifiedMap π U).appTop.hom.toMonoidHom a)) x).symm
   refine Eq.trans ?_
-    (integerSkyscraperDirectImageMap_integerSkyscraperDivisorOfPoint_ramified.{u, v} π hcoh U x.1 a)
-  refine congrArg (fun s => (π.ramificationLength x.1 : ℤ) • s) ?_
+    (integerSkyscraperDirectImageMap_integerSkyscraperDivisorOfPoint_ramified.{u, v} π hcoh
+        U x.val a)
+  refine congrArg (fun s => (π.ramificationLength x.val : ℤ) • s) ?_
   refine Eq.trans ?_ (ramifiedSummandMap_integerSkyscraperDivisorOfPoint.{u, v} π U x (τ x) (hτ x)
     (Additive.ofMul a))
   exact congrArg (fun s => ramifiedSummandMap.{u, v} π U x (τ x) (hτ x) s)
@@ -215,9 +216,9 @@ ramification weights, is the divisor of its restriction to the generic fibre of 
 theorem ramifiedClosedPointDivisorDirectImageMap_divisorSequenceSecondMap_apply
     (hcoh : ∀ x : X, coheight (π.base x) = coheight x)
     (F : closedPoints Y → Finset ↥(closedPoints X))
-    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.1 = y.1)
-    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.1 = y.1 → x ∈ F y)
-    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.1 = (τ x).1)
+    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.val = y.val)
+    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.val = y.val → x ∈ F y)
+    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.val = (τ x).val)
     (U : Y.Etale) [NoetherianSpace U.left]
     [NoetherianSpace ((smallEtaleBaseChange π).obj U).left]
     (a : (Γ(pullback U.hom (genericPointInclusion Y), ⊤))ˣ) :
@@ -247,9 +248,9 @@ theorem ramifiedClosedPointDivisorDirectImageMap_divisorSequenceSecondMap_apply
 theorem divisorSequenceSecondMap_comp_ramifiedClosedPointDivisorDirectImageMap_app
     (hcoh : ∀ x : X, coheight (π.base x) = coheight x)
     (F : closedPoints Y → Finset ↥(closedPoints X))
-    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.1 = y.1)
-    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.1 = y.1 → x ∈ F y)
-    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.1 = (τ x).1)
+    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.val = y.val)
+    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.val = y.val → x ∈ F y)
+    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.val = (τ x).val)
     (W : Y.AffineEtale) :
     (divisorSequenceSecondMap.{u, v} Y ≫
         ramifiedClosedPointDivisorDirectImageMap.{u, v} π F hF).hom.app
@@ -295,9 +296,9 @@ are; they are cover-dense in the small étale site, so the two morphisms of shea
 theorem divisorSequenceSecondMap_comp_ramifiedClosedPointDivisorDirectImageMap
     (hcoh : ∀ x : X, coheight (π.base x) = coheight x)
     (F : closedPoints Y → Finset ↥(closedPoints X))
-    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.1 = y.1)
-    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.1 = y.1 → x ∈ F y)
-    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.1 = (τ x).1) :
+    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.val = y.val)
+    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.val = y.val → x ∈ F y)
+    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.val = (τ x).val) :
     divisorSequenceSecondMap.{u, v} Y ≫ ramifiedClosedPointDivisorDirectImageMap.{u, v} π F hF =
       multiplicativeDirectImageSquareMap.{u, v} (genericPointSquare_ramified π) ≫
         (etaleAbelianDirectImage.{u, v} π).map (divisorSequenceSecondMap.{u, v} X) :=
@@ -331,9 +332,9 @@ The first square is
 `divisorSequenceSecondMap_comp_ramifiedClosedPointDivisorDirectImageMap`. -/
 def divisorSequenceRamifiedHom (hcoh : ∀ x : X, coheight (π.base x) = coheight x)
     (F : closedPoints Y → Finset ↥(closedPoints X))
-    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.1 = y.1)
-    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.1 = y.1 → x ∈ F y)
-    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.1 = (τ x).1) :
+    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.val = y.val)
+    (hFfull : ∀ (y : closedPoints Y) (x : closedPoints X), π.base x.val = y.val → x ∈ F y)
+    (τ : closedPoints X → closedPoints Y) (hτ : ∀ x : closedPoints X, π.base x.val = (τ x).val) :
     divisorSequence gY ⟶ (divisorSequence gX).map (etaleAbelianDirectImage.{u, u + 1} π) :=
   haveI : IsNormal X := isNormal_of_isCurve_of_smooth gX
   haveI : IsLocallyNoetherian X := isLocallyNoetherian_of_isCurve gX

@@ -70,14 +70,14 @@ theorem isQuasiRegularImmersion_of_isQuasiRegularIdealSheaf {Z X : Scheme.{u}} (
   obtain ⟨U, hxU, r, s, hgen, hs⟩ :=
     (RegularIdealSheaf.isQuasiRegularIdealSheaf_iff_exists_affine_generators X _).mp h _ hz
   obtain ⟨V, hV, hxV, hVU⟩ := exists_isAffineOpen_mem_and_subset
-    (show i.liftCoborder z ∈ i.coborderRange.ι ⁻¹ᵁ U.1 from hxU)
-  refine ⟨⟨V, hV⟩, hxV, r, fun k => i.coborderRange.ι.appLE U.1 V hVU (s k), ?_, ?_⟩
+    (show i.liftCoborder z ∈ i.coborderRange.ι ⁻¹ᵁ U.val from hxU)
+  refine ⟨⟨V, hV⟩, hxV, r, fun k => i.coborderRange.ι.appLE U.val V hVU (s k), ?_, ?_⟩
   · have hg := isGeneratedByOn_mono _ hVU _
-      (isGeneratedByOn_restriction i.coborderRange.ι _ U.1 s hgen)
+      (isGeneratedByOn_restriction i.coborderRange.ι _ U.val s hgen)
     rwa [definingIdealOfHom_comp_open] at hg
   · have hflat := Koszul.isQuasiRegular_map_of_flat
-      (i.coborderRange.ι.appLE U.1 V hVU).hom
-      (i.coborderRange.ι.flat_appLE U.2 hV hVU) hs
+      (i.coborderRange.ι.appLE U.val V hVU).hom
+      (i.coborderRange.ι.flat_appLE U.property hV hVU) hs
     simpa only [List.map_ofFn, Function.comp_def] using hflat
 
 end Stacks.AlgebraicGeometry

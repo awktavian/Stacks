@@ -22,15 +22,16 @@ This is the computation in the proof of Stacks 0CTT, for `T = X ×_A ℙⁿ_A`.
 * `AlgebraicGeometry.Space.nonempty_derivedModulePushforward_projectionFormula_square_iso`
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry.Space
@@ -43,9 +44,9 @@ theorem nonempty_derivedModulePushforward_projectionFormula_square_iso
     (p : T ⟶ X) (q : T ⟶ P) (π : P ⟶ S') (t : X ⟶ S') (w : q ≫ π = p ≫ t)
     (hpqc : IsQuasiCompact B S hS p.hom) (hpqs : IsQuasiSeparated B S hS p.hom)
     (hqqc : IsQuasiCompact B S hS q.hom) (hqqs : IsQuasiSeparated B S hS q.hom)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hK : QcohDerived B S hS X K)
-    (E : DerivedCategory (Modules.{u, u} B S hS T.1 T.2)) (hE : QcohDerived B S hS T E)
-    (W : DerivedCategory (Modules.{u, u} B S hS P.1 P.2)) (hW : QcohDerived B S hS P W) :
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hK : QcohDerived B S hS X K)
+    (E : DerivedCategory (Modules.{u, u} B S hS T.obj T.property)) (hE : QcohDerived B S hS T E)
+    (W : DerivedCategory (Modules.{u, u} B S hS P.obj P.property)) (hW : QcohDerived B S hS P W) :
     Nonempty ((derivedModulePushforward B S hS π).obj
         (((smallEtaleDerivedTensor B S hS P).obj
           ((derivedModulePushforward B S hS q).obj

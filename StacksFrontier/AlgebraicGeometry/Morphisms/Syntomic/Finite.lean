@@ -102,12 +102,12 @@ there is an affine open `x ∈ U = Spec(A)` of the target, an integer `n` and
 `f_1, …, f_n ∈ A[x_1, …, x_n]` such that the whole preimage of `U` is the spectrum of
 `A[x_1, …, x_n]/(f_1, …, f_n)`, stated on rings of sections. -/
 def HasAffineSquarePresentation {Y X : Scheme.{u}} (f : Y ⟶ X) : Prop :=
-  ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
-    letI : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
-      (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
-    ∃ (n : ℕ) (p : Fin n → MvPolynomial (Fin n) Γ(X, U.1)),
-      Nonempty (Γ(Y, f ⁻¹ᵁ U.1) ≃ₐ[Γ(X, U.1)]
-        (MvPolynomial (Fin n) Γ(X, U.1) ⧸ Ideal.span (Set.range p)))
+  ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
+    letI : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
+      (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
+    ∃ (n : ℕ) (p : Fin n → MvPolynomial (Fin n) Γ(X, U.val)),
+      Nonempty (Γ(Y, f ⁻¹ᵁ U.val) ≃ₐ[Γ(X, U.val)]
+        (MvPolynomial (Fin n) Γ(X, U.val) ⧸ Ideal.span (Set.range p)))
 
 /-- A presentation of the preimage of an affine open by as many relations as variables is, read
 on that preimage as an affine neighbourhood of any of its points, a local presentation in the
@@ -117,17 +117,17 @@ private theorem hasLocalSquarePresentation_of_hasAffineSquarePresentation {Y X :
     HasLocalSquarePresentation f := by
   intro y
   obtain ⟨U, hxU, n, p, ⟨e⟩⟩ := h (f.base y)
-  let _ : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
-    (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
-  refine ⟨⟨f ⁻¹ᵁ U.1, U.2.preimage f⟩, U, hxU, le_rfl, n, 1, p, ⟨?_⟩⟩
-  have hH : Submonoid.powers (1 : MvPolynomial (Fin n) Γ(X, U.1)) ≤
-      IsUnit.submonoid (MvPolynomial (Fin n) Γ(X, U.1)) := by
+  let _ : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
+    (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
+  refine ⟨⟨f ⁻¹ᵁ U.val, U.property.preimage f⟩, U, hxU, le_rfl, n, 1, p, ⟨?_⟩⟩
+  have hH : Submonoid.powers (1 : MvPolynomial (Fin n) Γ(X, U.val)) ≤
+      IsUnit.submonoid (MvPolynomial (Fin n) Γ(X, U.val)) := by
     rintro x ⟨k, rfl⟩
     simp
-  let eloc : MvPolynomial (Fin n) Γ(X, U.1) ≃ₐ[Γ(X, U.1)]
-      Localization.Away (1 : MvPolynomial (Fin n) Γ(X, U.1)) :=
-    (IsLocalization.atUnits (MvPolynomial (Fin n) Γ(X, U.1)) (Submonoid.powers 1)
-      (S := Localization.Away (1 : MvPolynomial (Fin n) Γ(X, U.1))) hH).restrictScalars _
+  let eloc : MvPolynomial (Fin n) Γ(X, U.val) ≃ₐ[Γ(X, U.val)]
+      Localization.Away (1 : MvPolynomial (Fin n) Γ(X, U.val)) :=
+    (IsLocalization.atUnits (MvPolynomial (Fin n) Γ(X, U.val)) (Submonoid.powers 1)
+      (S := Localization.Away (1 : MvPolynomial (Fin n) Γ(X, U.val))) hH).restrictScalars _
   refine e.trans (Ideal.quotientEquivAlg _ _ eloc ?_)
   rw [Ideal.map_span]
   congr 1
@@ -206,9 +206,9 @@ theorem finite_syntomic_of_hasAffineSquarePresentation {Y X : Scheme.{u}} {f : Y
 
 /-- On affine opens, a syntomic morphism induces a syntomic algebra. -/
 theorem algebra_syntomic_appLE {Y X : Scheme.{u}} {f : Y ⟶ X} (hf : Syntomic f)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    Algebra.Syntomic Γ(X, U.1) Γ(Y, V.1) :=
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    Algebra.Syntomic Γ(X, U.val) Γ(Y, V.val) :=
   (HasRingHomProperty.iff_appLE (P := @Syntomic) (Q := RingHom.Syntomic)).mp hf U V hVU
 
 /-- For a finite morphism, the sections over the preimage of an affine open form a module-finite

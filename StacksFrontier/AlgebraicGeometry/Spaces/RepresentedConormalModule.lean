@@ -76,10 +76,10 @@ opens.**  The affine opens form a basis of the topology, and a morphism into a s
 determined by its values on a basis. -/
 theorem Scheme.Modules.hom_ext_of_val_app_affineOpens {X : Scheme.{u}}
     {M N : SheafOfModules.{u} X.ringCatSheaf} (a b : M ⟶ N)
-    (h : ∀ U : X.affineOpens, a.val.app (op U.1) = b.val.app (op U.1)) : a = b := by
+    (h : ∀ U : X.affineOpens, a.val.app (op U.val) = b.val.app (op U.val)) : a = b := by
   refine (SheafOfModules.toSheaf.{u} X.ringCatSheaf).map_injective ?_
   apply Sheaf.hom_ext
-  refine TopCat.Sheaf.hom_ext (B := fun U : X.affineOpens => U.1) _
+  refine TopCat.Sheaf.hom_ext (B := fun U : X.affineOpens => U.val) _
     ((SheafOfModules.toSheaf.{u} X.ringCatSheaf).obj N)
     (by simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq] using X.isBasis_affineOpens)
     (fun U => ?_)
@@ -91,18 +91,18 @@ end AlgebraicGeometry
 namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-variable (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.1)
+variable (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.obj)
 
 /-- The restriction of an `𝒪_X`-module to the Zariski site of the scheme of an étale chart `A`,
 read as the direct image along the inclusion of the Zariski opens of `A` into the small étale
 site of `X`: its sections over an open `V` are the sections of the module over the étale chart
 `V` cuts out (`AlgebraicGeometry.Space.restrictToChartSchemeIsoPushforward`). -/
 noncomputable abbrev chartSchemePushforward :=
-  SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.2 A)
+  SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.property A)
 
 /-- The comparison `𝒪_A ⟶ (𝒪_X)|_A` of structure sheaves on the Zariski site of an étale chart. -/
 noncomputable abbrev unitToChartPushforward :=
-  SheafOfModules.unitToPushforwardObjUnit (chartSchemeRestrictionSheafHom B S hS X.2 A)
+  SheafOfModules.unitToPushforwardObjUnit (chartSchemeRestrictionSheafHom B S hS X.property A)
 
 /-- Over an open `V` of the chart the comparison of structure sheaves is the inverse of
 `AlgebraicGeometry.Scheme.Opens.topIso`. -/
@@ -115,8 +115,8 @@ it is `AlgebraicGeometry.Scheme.Opens.topIso` over every open. -/
 theorem isIso_unitToChartPushforward : IsIso (unitToChartPushforward B S hS X A) := by
   refine Scheme.Modules.isIso_of_isIso_app_affineOpens _ fun U => ?_
   refine (ConcreteCategory.isIso_iff_bijective _).2 ?_
-  show Function.Bijective (fun a : Γ(chartScheme A, U.1) => U.1.topIso.inv a)
-  exact ConcreteCategory.bijective_of_isIso U.1.topIso.inv
+  change Function.Bijective (fun a : Γ(chartScheme A, U.val) => U.val.topIso.inv a)
+  exact ConcreteCategory.bijective_of_isIso U.val.topIso.inv
 
 /-- The restriction of `𝒪_X` to the Zariski site of an étale chart `A` is `𝒪_A`. -/
 noncomputable def chartUnitIso :
@@ -142,7 +142,7 @@ theorem chartUnitIso_inv_val_app_apply (V : (chartScheme A).Opens)
       (ConcreteCategory.congr_hom V.topIso.hom_inv_id a)
   exact (congrArg ((chartUnitIso B S hS X A).inv.val.app (op V)) h2).symm.trans h
 
-variable (Z : ClosedSubspaces B S hS X.1)
+variable (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The structure morphism of the closed immersion `Z ×_X A ⟶ chartScheme A`. -/
 noncomputable abbrev chartBaseChangeUnitMap :=
@@ -159,9 +159,9 @@ noncomputable def chartIdealToUnit :
 /-- Over an open `V` of the chart, `AlgebraicGeometry.Space.chartIdealToUnit` reads a section of
 `𝓘_Z` over the étale chart cut out by `V` as a function on `V`. -/
 theorem chartIdealToUnit_val_app_apply (V : (chartScheme A).Opens)
-    (x : (definingIdealSheaf B S hS X Z).obj (op (openChart B S hS X.1 A V))) :
-    (chartIdealToUnit B S hS X A Z).val.app (op V) x = V.topIso.hom x.1 :=
-  chartUnitIso_inv_val_app_apply B S hS X A V x.1
+    (x : (definingIdealSheaf B S hS X Z).obj (op (openChart B S hS X.obj A V))) :
+    (chartIdealToUnit B S hS X A Z).val.app (op V) x = V.topIso.hom x.val :=
+  chartUnitIso_inv_val_app_apply B S hS X A V x.val
 
 /-- Over an open `V`, the structure morphism of the base changed closed immersion is the map on
 functions over `V`. -/
@@ -177,11 +177,11 @@ theorem chartIdealToUnit_comp_eq_zero :
     chartIdealToUnit B S hS X A Z ≫ chartBaseChangeUnitMap B S hS X A Z = 0 := by
   refine Scheme.Modules.hom_ext_of_val_app_affineOpens _ _ fun V => ?_
   ext x
-  show (chartBaseChangeUnitMap B S hS X A Z).val.app (op V.1)
-    ((chartIdealToUnit B S hS X A Z).val.app (op V.1) x) = 0
-  exact (congrArg ((chartBaseChangeUnitMap B S hS X A Z).val.app (op V.1))
-    (chartIdealToUnit_val_app_apply B S hS X A Z V.1 x)).trans
-    ((mem_openChartIdeal_iff B S hS X Z A V _).1 (Ideal.mem_map_of_mem _ x.2))
+  change (chartBaseChangeUnitMap B S hS X A Z).val.app (op V.val)
+    ((chartIdealToUnit B S hS X A Z).val.app (op V.val) x) = 0
+  exact (congrArg ((chartBaseChangeUnitMap B S hS X A Z).val.app (op V.val))
+    (chartIdealToUnit_val_app_apply B S hS X A Z V.val x)).trans
+    ((mem_openChartIdeal_iff B S hS X Z A V _).1 (Ideal.mem_map_of_mem _ x.property))
 
 /-- The restriction of `𝓘_Z` to the Zariski site of an étale chart, mapped into the sectionwise
 kernel of the base changed closed immersion. -/
@@ -197,16 +197,16 @@ and a morphism of sheaves of modules on a scheme bijective over the affine opens
 isomorphism. -/
 theorem isIso_chartIdealToKer : IsIso (chartIdealToKer B S hS X A Z) := by
   refine Scheme.Modules.isIso_of_isIso_app_affineOpens _ fun V => ?_
-  have key (x : (definingIdealSheaf B S hS X Z).obj (op (openChart B S hS X.1 A V.1))) :
-      ((chartIdealToKer B S hS X A Z).val.app (op V.1) x).val = V.1.topIso.hom x.1 :=
-    (SheafOfModules.kerLift_val_app _ (chartIdealToUnit_comp_eq_zero B S hS X A Z) (op V.1)
-      x).trans (chartIdealToUnit_val_app_apply B S hS X A Z V.1 x)
-  have hb := ConcreteCategory.bijective_of_isIso V.1.topIso.hom
+  have key (x : (definingIdealSheaf B S hS X Z).obj (op (openChart B S hS X.obj A V.val))) :
+      ((chartIdealToKer B S hS X A Z).val.app (op V.val) x).val = V.val.topIso.hom x.val :=
+    (SheafOfModules.kerLift_val_app _ (chartIdealToUnit_comp_eq_zero B S hS X A Z) (op V.val)
+      x).trans (chartIdealToUnit_val_app_apply B S hS X A Z V.val x)
+  have hb := ConcreteCategory.bijective_of_isIso V.val.topIso.hom
   refine (ConcreteCategory.isIso_iff_bijective _).2 ⟨fun x y hxy => ?_, fun z => ?_⟩
   · exact Subtype.ext (hb.1 ((key x).symm.trans ((congrArg Subtype.val hxy).trans (key y))))
-  · have hz : (chartBaseChangeHom B S hS X Z A).app V.1 z.1 = 0 := z.2
+  · have hz : (chartBaseChangeHom B S hS X Z A).app V.val z.val = 0 := z.property
     obtain ⟨x, hx, hxz⟩ := (Ideal.mem_map_iff_of_surjective _ hb.2).1
-      ((mem_openChartIdeal_iff B S hS X Z A V z.1).2 hz)
+      ((mem_openChartIdeal_iff B S hS X Z A V z.val).2 hz)
     exact ⟨⟨x, hx⟩, Subtype.ext ((key ⟨x, hx⟩).trans hxz)⟩
 
 /-- **The restriction of the defining ideal sheaf `𝓘_Z ⊆ 𝒪_X` to the Zariski site of an étale
@@ -270,22 +270,22 @@ variable (Z : ClosedSubspaces B S hS (yoneda.obj U))
 
 /-- The scheme cut out of `U` by a closed subspace of the algebraic space it represents. -/
 noncomputable abbrev representedClosedObj : BigFppfOver B S hS :=
-  Z.2.2.rep.pullback (idEtaleChart B S hS U).1.hom
+  Z.property.2.rep.pullback (idEtaleChart B S hS U).obj.hom
 
 /-- The closed immersion of the scheme cut out by `Z`, as a morphism of the big fppf site. -/
 noncomputable abbrev representedClosedHom : representedClosedObj B S hS U Z ⟶ U :=
-  Z.2.2.rep.snd (idEtaleChart B S hS U).1.hom
+  Z.property.2.rep.snd (idEtaleChart B S hS U).obj.hom
 
 /-- The identification of the representing scheme of `Z` with `Z`. -/
 noncomputable abbrev representedClosedMap :
     schemeSpace (representedClosedObj B S hS U Z) ⟶
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) :=
-  ObjectProperty.homMk (Z.2.2.rep.fst (idEtaleChart B S hS U).1.hom)
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) :=
+  ObjectProperty.homMk (Z.property.2.rep.fst (idEtaleChart B S hS U).obj.hom)
 
 /-- The identification of the representing scheme of a closed subspace with the subspace is an
 isomorphism: it is the base change of the closed immersion along the identity. -/
 instance isIso_representedClosedMap_hom : IsIso (representedClosedMap B S hS U Z).hom :=
-  (Z.2.2.rep.isPullback (idEtaleChart B S hS U).1.hom).isIso_fst_of_isIso
+  (Z.property.2.rep.isPullback (idEtaleChart B S hS U).obj.hom).isIso_fst_of_isIso
     (inferInstanceAs (IsIso (𝟙 (yoneda.obj U))))
 
 /-- The representing scheme of `Z`, followed by the inclusion of `Z`, is the morphism of
@@ -294,14 +294,14 @@ theorem representedClosedMap_comp_subspaceInclusion :
     representedClosedMap B S hS U Z ≫ subspaceInclusion B S hS (schemeSpace U) Z =
       representedSpaceMap B S hS (representedClosedHom B S hS U Z) := by
   apply ObjectProperty.hom_ext
-  exact (Z.2.2.rep.isPullback (idEtaleChart B S hS U).1.hom).w.trans (Category.comp_id _)
+  exact (Z.property.2.rep.isPullback (idEtaleChart B S hS U).obj.hom).w.trans (Category.comp_id _)
 
 /-- The closed immersion of the representing scheme of `Z`, read on represented presheaves, is
 the identification with `Z` followed by the inclusion of `Z`. -/
 theorem yoneda_map_representedClosedHom :
     yoneda.map (representedClosedHom B S hS U Z) =
-      Z.2.2.rep.fst (idEtaleChart B S hS U).1.hom ≫ Z.1.ι :=
-  ((Z.2.2.rep.isPullback (idEtaleChart B S hS U).1.hom).w.trans (Category.comp_id _)).symm
+      Z.property.2.rep.fst (idEtaleChart B S hS U).obj.hom ≫ Z.val.ι :=
+  ((Z.property.2.rep.isPullback (idEtaleChart B S hS U).obj.hom).w.trans (Category.comp_id _)).symm
 
 /-- **The conormal module of a closed subspace of a representable algebraic space is the module
 associated to the conormal sheaf of the corresponding closed immersion of schemes.**  Let `Z` be

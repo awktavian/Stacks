@@ -53,6 +53,14 @@ stated.
 * [Stacks Project, Tag 0DND](https://stacks.math.columbia.edu/tag/0DND)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -72,18 +80,18 @@ finite presentation, the index set `ℤ^{⊕ r}`, the family of perfect objects
 `n ↦ E_1^{⊗ n_1} ⊗ ⋯ ⊗ E_r^{⊗ n_r}` of `D(𝒪_X)` attached to perfect objects `E_1, …, E_r`, and
 the prescribed invariants `P : ℤ^{⊕ r} ⟶ ℤ`. -/
 def ofDerivedTensorPowerProducts (hf : IsSeparated B S hS D.f.hom) {r : ℕ}
-    (E : Fin r → DerivedCategory (Modules.{u, u} B S hS D.X.1 D.X.2))
-    (hE : ∀ j, (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect (E j))
+    (E : Fin r → DerivedCategory (Modules.{u, u} B S hS D.X.obj D.X.property))
+    (hE : ∀ j, (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect (E j))
     (P : (Fin r → ℤ) → ℤ) : NumericalSituation.{u, 0, u} B S hS D where
   separated := hf
   I := Fin r → ℤ
-  E := derivedTensorPowerProduct B S hS D.X.1 D.X.2 E
+  E := derivedTensorPowerProduct B S hS D.X.obj D.X.property E
   perfect := isPerfect_derivedTensorPowerProduct E hE
   P := P
 
 variable (hf : IsSeparated B S hS D.f.hom) {r : ℕ}
-    (E : Fin r → DerivedCategory (Modules.{u, u} B S hS D.X.1 D.X.2))
-    (hE : ∀ j, (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect (E j))
+    (E : Fin r → DerivedCategory (Modules.{u, u} B S hS D.X.obj D.X.property))
+    (hE : ∀ j, (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect (E j))
     (P : (Fin r → ℤ) → ℤ)
 
 /-- The index set of the data of Stacks 0DNE is `ℤ^{⊕ r}`. -/
@@ -95,7 +103,7 @@ theorem ofDerivedTensorPowerProducts_I : (ofDerivedTensorPowerProducts hf E hE P
 @[simp]
 theorem ofDerivedTensorPowerProducts_E (n : Fin r → ℤ) :
     (ofDerivedTensorPowerProducts hf E hE P).E n =
-      derivedTensorPowerProduct B S hS D.X.1 D.X.2 E n :=
+      derivedTensorPowerProduct B S hS D.X.obj D.X.property E n :=
   rfl
 
 /-- The prescribed invariant attached to `n ∈ ℤ^{⊕ r}` is `P n`. -/
@@ -110,7 +118,7 @@ theorem ofDerivedTensorPowerProducts_P (n : Fin r → ℤ) :
 `Rf_{T,*}((E_1^{⊗ n_1} ⊗ ⋯ ⊗ E_r^{⊗ n_r})_T ⊗^𝐋 𝓕)` is `P n`. -/
 theorem hasNumericalInvariants_ofDerivedTensorPowerProducts_iff (A : CoherentObject D) :
     (ofDerivedTensorPowerProducts hf E hE P).HasNumericalInvariants A ↔
-      ∀ (n : Fin r → ℤ) (t : points B S hS (testSpace A).1),
+      ∀ (n : Fin r → ℤ) (t : points B S hS (testSpace A).obj),
         derivedFibreEuler (testSpace A)
           ((ofDerivedTensorPowerProducts hf E hE P).numericalDirectImage A n) t = P n :=
   Iff.rfl

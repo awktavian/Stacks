@@ -523,7 +523,7 @@ lemma exists_finite_affine_charts {X Y : Scheme.{u}} [CompactSpace X] (f : X ⟶
   let C := V.pullback₁ f
   let U := (Scheme.OpenCover.affineRefinement C).openCover
   let Ufin := Scheme.OpenCover.finiteSubcover U
-  let k (j : Ufin.I₀) : U.I₀ := U.idx j.1
+  let k (j : Ufin.I₀) : U.I₀ := U.idx j.val
   let t (j : Ufin.I₀) : V.I₀ := (Scheme.OpenCover.fromAffineRefinement C).s₀ (k j)
   let p (j : Ufin.I₀) : Ufin.X j ⟶ V.X (t j) :=
     (Scheme.OpenCover.fromAffineRefinement C).h₀ (k j) ≫ V.pullbackHom f (t j)

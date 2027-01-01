@@ -31,6 +31,10 @@ gathered here so that each has one home.
   in the complex.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -70,13 +74,27 @@ direct image is left t-exact. -/
 public theorem isIso_homology_etaleAbelianDerivedBaseChange_single_of_neg (g : Y ⟶ Z)
     (c : Z' ⟶ Z) (d : Y' ⟶ Y) (g' : Y' ⟶ Z') (w : d ≫ g = g' ≫ c)
     (A : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (q : ℤ) (hq : q < 0) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z'
     IsIso ((DerivedCategory.homologyFunctor _ q).map
       ((etaleAbelianDerivedBaseChange.{u, v} g c d g' w).app
-        ((DerivedCategory.singleFunctor _ 0).obj A))) := by
-  have hinv : ∀ {S T : Scheme.{u}} (f : S ⟶ T) (K) (i : ℤ),
+        ((DerivedCategory.singleFunctor _ 0).obj A))) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z'
+  by
+  have hinv : ∀ {S T : Scheme.{u}} (f : S ⟶ T),
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+      ∀ (K) (i : ℤ),
       (K : DerivedCategory (Sheaf T.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})).IsGE 0 →
       i < 0 → IsZero ((DerivedCategory.homologyFunctor _ i).obj
-        ((etaleAbelianDerivedInverseImage.{u, v} f).obj K)) := fun f K i _ hi =>
+        ((etaleAbelianDerivedInverseImage.{u, v} f).obj K)) := fun {S T} f K i _ hi =>
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
     IsZero.of_iso (Functor.map_isZero (etaleAbelianInverseImage.{u, v} f)
         (DerivedCategory.isZero_of_isGE _ 0 i hi))
       ((Stacks.DerivedFunctor.derivedHomologyIso (etaleAbelianInverseImage.{u, v} f) i).app _)

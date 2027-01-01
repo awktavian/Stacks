@@ -79,8 +79,8 @@ variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] (ℐ : X.IdealSh
 
 /-- The preimage of an affine open under a closed immersion is affine. -/
 theorem isAffineOpen_preimage_closedImmersion (U : X.affineOpens) :
-    IsAffineOpen (i ⁻¹ᵁ U.1) :=
-  U.2.preimage i
+    IsAffineOpen (i ⁻¹ᵁ U.val) :=
+  U.property.preimage i
 
 include hℐ
 
@@ -119,7 +119,7 @@ def reesPullbackConormalAlgebra : ConormalAlgebraData i where
   localMap_eq_zero_iff U _ n a := by
     refine (reesPullbackMap_eq_zero_iff ℐ i n U
       (isAffineOpen_preimage_closedImmersion i U) ?_
-      (Scheme.Hom.app_surjective i U.1 U.2) _).trans ?_
+      (Scheme.Hom.app_surjective i U.val U.property) _).trans ?_
     · exact chartIdeal_eq_ker_ideal i ℐ hℐ U
     · change ((chartPowEquiv i ℐ hℐ U n a : ↥(ℐ.ideal U ^ n)) : Γ(X, U)) ∈ _ ↔ _
       rw [coe_chartPowEquiv]
@@ -127,7 +127,7 @@ def reesPullbackConormalAlgebra : ConormalAlgebraData i where
         (chartIdeal_eq_ker_ideal i ℐ hℐ U).symm)
   localMap_surjective U _ n :=
     (reesPullbackMap_surjective ℐ i n U (isAffineOpen_preimage_closedImmersion i U)
-      (Scheme.Hom.app_surjective i U.1 U.2)).comp (chartPowEquiv i ℐ hℐ U n).surjective
+      (Scheme.Hom.app_surjective i U.val U.property)).comp (chartPowEquiv i ℐ hℐ U n).surjective
   localMap_smul U _ n r a b hb := by
     have hrw : chartPowEquiv i ℐ hℐ U n b = r • chartPowEquiv i ℐ hℐ U n a := Subtype.ext (by
       simp only [coe_chartPowEquiv, SetLike.val_smul, smul_eq_mul]
@@ -163,7 +163,7 @@ theorem reesPullbackConormalAlgebra_algebra :
 `reesPullbackMap` composed with `chartPowEquiv`. -/
 theorem reesPullbackConormalAlgebra_localMap (U : X.affineOpens)
     (hU : IsClosedImmersion
-      (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ)
+      (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ)
     (a : ↥(chartIdeal i U ^ n)) :
     (reesPullbackConormalAlgebra i ℐ hℐ).localMap U hU n a =
       reesPullbackMap ℐ i n U (chartPowEquiv i ℐ hℐ U n a) := rfl

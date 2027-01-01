@@ -177,13 +177,14 @@ noncomputable def ptsInv_innerCocone (M N : OXModule X) (x : X.carrier)
       ((TopologicalSpace.OpenNhds.inclusion x).op ⋙ N.val.presheaf) where
   pt := AddCommGrpCat.of (presheafTensorStalkCarrier M N x)
   ι :=
-    { app := fun V => AddCommGrpCat.ofHom (ptsInv_legV M N x U hxU m V.unop.1 V.unop.2)
+    { app := fun V => AddCommGrpCat.ofHom (ptsInv_legV M N x U hxU m V.unop.val V.unop.property)
       naturality := by
         intro V V' i
         ext n
         simp only [Functor.comp_obj, Functor.const_obj_obj, Functor.comp_map,
           Functor.const_obj_map]
-        exact ptsInv_legV_compat M N x U hxU m V.unop.1 V'.unop.1 V.unop.2 V'.unop.2
+        exact ptsInv_legV_compat M N x U hxU m V.unop.val V'.unop.val V.unop.property
+          V'.unop.property
           (CategoryTheory.leOfHom i.unop) n }
 
 /-- The inner descent `γ_{U,m} : N_x →+ P_x`, for fixed `U` and `m ∈ M(U)`. -/
@@ -290,13 +291,13 @@ noncomputable def ptsInv_outerCocone (M N : OXModule X) (x : X.carrier) :
       ((TopologicalSpace.OpenNhds.inclusion x).op ⋙ M.val.presheaf) where
   pt := AddCommGrpCat.of (↑(N.stalk x) →+ presheafTensorStalkCarrier M N x)
   ι :=
-    { app := fun U => AddCommGrpCat.ofHom (ptsInv_legU M N x U.unop.1 U.unop.2)
+    { app := fun U => AddCommGrpCat.ofHom (ptsInv_legU M N x U.unop.val U.unop.property)
       naturality := by
         intro U U' i
         ext m
         simp only [Functor.comp_obj, Functor.const_obj_obj, Functor.comp_map,
           Functor.const_obj_map]
-        exact ptsInv_legU_compat M N x U.unop.1 U'.unop.1 U.unop.2 U'.unop.2
+        exact ptsInv_legU_compat M N x U.unop.val U'.unop.val U.unop.property U'.unop.property
           (CategoryTheory.leOfHom i.unop) m }
 
 /-- The bilinear-type map `β : M_x →+ (N_x →+ P_x)`, by descending the outer

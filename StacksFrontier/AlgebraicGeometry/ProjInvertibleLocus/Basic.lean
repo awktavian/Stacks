@@ -116,10 +116,6 @@ universe u w
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 /-- The action of `ℕ` on `ℤ` by addition, which lets a nonnegatively graded ring act on an
 integer-graded module. -/
 local instance instVAddNatInt : VAdd ℕ ℤ where
@@ -165,7 +161,7 @@ add_to_stacks 01MO twistMultiplicationMap
 invertible, and the canonical multiplication maps between them restrict to isomorphisms. -/
 def IsGoodOpen (d : ℕ) (U : (AlgebraicGeometry.Proj 𝒮).Opens) : Prop :=
   (∀ n : ℤ,
-    SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2
+    SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.property
       ((Scheme.Modules.pullback U.ι).obj (twistingSheaf 𝒮 ((d : ℤ) * n)))) ∧
   (∀ n m : ℤ,
     IsIso ((Scheme.Modules.restrictFunctor U.ι).map
@@ -200,7 +196,7 @@ theorem isInvertible_pullback_twistingSheaf_basicOpen_mul (hp : p ∈ 𝒮 (e + 
     (n : ℤ) :
     SheafOfModules.IsInvertible
       (AlgebraicGeometry.Proj.basicOpen 𝒮 (p * q)).toScheme.presheaf
-      (AlgebraicGeometry.Proj.basicOpen 𝒮 (p * q)).toScheme.ringCatSheaf.2
+      (AlgebraicGeometry.Proj.basicOpen 𝒮 (p * q)).toScheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (AlgebraicGeometry.Proj.basicOpen 𝒮 (p * q)).ι).obj
         (twistingSheaf 𝒮 ((d : ℤ) * n))) :=
   isInvertible_pullback_of_iso_unit _ _
@@ -225,7 +221,7 @@ theorem ratioLocus_le_whereInvertible_of_isIso_mul (d : ℕ)
   rw [← iSup_basicOpen_mul_eq_ratioLocus 𝒮 d]
   refine iSup_le fun e => iSup_le fun f => iSup_le fun g => ?_
   exact le_whereInvertible_of_isGoodOpen 𝒮
-    (isGoodOpen_basicOpen_mul_of_isIso_mul 𝒮 f.2 g.2 (hmul e f g))
+    (isGoodOpen_basicOpen_mul_of_isIso_mul 𝒮 f.property g.property (hmul e f g))
 
 end Stacks.AlgebraicGeometry.ProjInvertibleLocus
 

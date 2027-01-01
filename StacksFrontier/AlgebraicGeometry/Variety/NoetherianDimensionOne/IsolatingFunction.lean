@@ -99,7 +99,7 @@ private lemma zeroLocus_inter_basicOpen_eq_singleton_of_unique {A : Type*} [Comm
       {⟨p, inferInstance⟩} := by
   ext q
   rw [mem_zeroLocus_singleton_inter_basicOpen_iff, Set.mem_singleton_iff]
-  refine ⟨fun ⟨haq, hgq⟩ => PrimeSpectrum.ext (h _ q.2 haq hgq), ?_⟩
+  refine ⟨fun ⟨haq, hgq⟩ => PrimeSpectrum.ext (h _ q.isPrime haq hgq), ?_⟩
   rintro rfl
   exact ⟨ha, hg⟩
 
@@ -142,7 +142,7 @@ private lemma exists_zeroLocus_inter_basicOpen_eq_singleton
       {⟨IsLocalRing.maximalIdeal R, inferInstance⟩} := by
     ext q
     simp only [PrimeSpectrum.mem_zeroLocus, Set.singleton_subset_iff, Set.mem_singleton_iff]
-    refine ⟨fun hrq => PrimeSpectrum.ext (hlocal _ q.2 hrq), ?_⟩
+    refine ⟨fun hrq => PrimeSpectrum.ext (hlocal _ q.isPrime hrq), ?_⟩
     rintro rfl
     exact hr
   have hrad : (Ideal.span ({r} : Set R)).radical = IsLocalRing.maximalIdeal R := by
@@ -191,7 +191,7 @@ private lemma exists_isAffineOpen_inter_compl_eq_singleton
     (x : X) (hx : x ∈ (U : Set X)ᶜ) :
     ∃ V : X.Opens, IsAffineOpen V ∧ x ∈ V ∧ (V : Set X) ∩ (U : Set X)ᶜ = {x} ∧
       IsClosed ({x} : Set X) := by
-  have hC : IsClosed (U : Set X)ᶜ := U.2.isClosed_compl
+  have hC : IsClosed (U : Set X)ᶜ := U.is_open'.isClosed_compl
   have hCx : IsClosed ((U : Set X)ᶜ \ {x}) :=
     isClosed_of_subset_of_discreteTopology hC fun _ h => h.1
   have hxO : x ∈ ((U : Set X)ᶜ \ {x})ᶜ := by simp
@@ -226,21 +226,21 @@ lemma IsAffineOpen.exists_finset_isolating_primeIdealOf {X : Scheme.{u}} {U V : 
     exact Set.mem_singleton x
   have hW : IsCompact ((U ⊓ V : X.Opens) : Set X) := by
     change IsCompact ((U : Set X) ∩ (V : Set X))
-    simpa [Set.inter_comm] using hU hV.isCompact V.2
+    simpa [Set.inter_comm] using hU hV.isCompact V.is_open'
   have hcover : ((U ⊓ V : X.Opens) : Set X) ⊆
-      ⋃ j : {b : Γ(X, V) // X.basicOpen b ≤ U ⊓ V}, (X.basicOpen j.1 : Set X) := by
+      ⋃ j : {b : Γ(X, V) // X.basicOpen b ≤ U ⊓ V}, (X.basicOpen j.val : Set X) := by
     intro y hy
     obtain ⟨f, hle, hmem⟩ := hV.exists_basicOpen_le ⟨y, hy⟩ hy.2
     exact Set.mem_iUnion.mpr ⟨⟨f, hle⟩, hmem⟩
   obtain ⟨t, ht⟩ := hW.elim_finite_subcover
-    (fun j : {b : Γ(X, V) // X.basicOpen b ≤ U ⊓ V} => (X.basicOpen j.1 : Set X))
-    (fun j => (X.basicOpen j.1).2) hcover
+    (fun j : {b : Γ(X, V) // X.basicOpen b ≤ U ⊓ V} => (X.basicOpen j.val : Set X))
+    (fun j => (X.basicOpen j.val).is_open') hcover
   refine ⟨t.image Subtype.val, fun b hb => ?_, fun q hq hbs => ?_⟩
   · obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hb
     by_contra hbnot
-    have hxj := (hV.fromSpec_mem_basicOpen_iff j.1 (hV.primeIdealOf ⟨x, hxV⟩)).mpr hbnot
+    have hxj := (hV.fromSpec_mem_basicOpen_iff j.val (hV.primeIdealOf ⟨x, hxV⟩)).mpr hbnot
     rw [hV.fromSpec_primeIdealOf] at hxj
-    have hxW : x ∈ ((U ⊓ V : X.Opens) : Set X) := j.2 hxj
+    have hxW : x ∈ ((U ⊓ V : X.Opens) : Set X) := j.property hxj
     exact hx.2 hxW.1
   · let y : PrimeSpectrum Γ(X, V) := ⟨q, hq⟩
     have hyV : hV.fromSpec y ∈ (V : Set X) := by
@@ -305,7 +305,7 @@ lemma exists_isAffineOpen_isolating_point
   let R : Type _ := X.presheaf.stalk x
   let : Algebra Γ(X, V₀) R := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hxV₀⟩
   have : IsLocalization.AtPrime R p := hV₀.isLocalization_stalk ⟨x, hxV₀⟩
-  have : p.IsPrime := (hV₀.primeIdealOf ⟨x, hxV₀⟩).2
+  have : p.IsPrime := (hV₀.primeIdealOf ⟨x, hxV₀⟩).isPrime
   have : IsNoetherianRing R := h_noetherian x hx
   have : Ring.KrullDimLE 1 R := h_dimension x hx
   obtain ⟨a, g, -, hg, hzero⟩ :=

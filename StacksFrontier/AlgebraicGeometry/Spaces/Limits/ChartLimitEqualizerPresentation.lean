@@ -81,7 +81,7 @@ theorem toScheme_limitEtaleChart :
 
 /-- The limit chart is surjective on points as soon as the chart of the chosen stage is. -/
 theorem isSurjective_limitEtaleChart (hsurj : IsSurjective B S hS f₀) :
-    IsSurjective B S hS (A.limitEtaleChart C L hf₀).1.hom :=
+    IsSurjective B S hS (A.limitEtaleChart C L hf₀).obj.hom :=
   A.isSurjective_limitChartToSpace C L hsurj
 
 end Chart
@@ -107,7 +107,7 @@ theorem yoneda_map_inducedMap_comp_limitChartToSpace (hτ : τ ≫ f₀ = g₀) 
     yoneda.map (AffineChartSystem.LimitBridge.inducedMap LC LE hτ) ≫ A.limitChartToSpace C LC
       = A.limitChartToSpace E LE := by
   rw [AffineChartSystem.LimitBridge.yoneda_map_inducedMap]
-  show AffineChartSystem.LimitBridge.inducedPresheafMap LC LE hτ ≫ LC.toLimit ≫ A.limitIso.hom
+  change AffineChartSystem.LimitBridge.inducedPresheafMap LC LE hτ ≫ LC.toLimit ≫ A.limitIso.hom
       = LE.toLimit ≫ A.limitIso.hom
   rw [← Category.assoc, AffineChartSystem.LimitBridge.inducedPresheafMap_comp_toLimit]
 
@@ -219,7 +219,7 @@ variable (hX : IsAlgebraicSpace B S hS X)
 
 `Γ(X, ℱ) ≃ {a : Γ(U, 𝒪) // t^*a = s^*a}`. -/
 noncomputable def limitSectionsEquivEqualizer {U R : SmallEtale B S hS X}
-    (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+    (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS (A.limitSpace hX)).map t)
       ((comparisonFunctor B S hS (A.limitSpace hX)).map s)
       ((SpacesEtale.isTerminal_idObj B S hS (A.limitSpace hX)).from
@@ -240,7 +240,7 @@ noncomputable def limitSectionsEquivEqualizer {U R : SmallEtale B S hS X}
 the chart `U`, read through the component at `U` of the identification of `ℱ` with the structure
 sheaf of the limit. -/
 theorem limitSectionsEquivEqualizer_apply_val {U R : SmallEtale B S hS X}
-    (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+    (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS (A.limitSpace hX)).map t)
       ((comparisonFunctor B S hS (A.limitSpace hX)).map s)
       ((SpacesEtale.isTerminal_idObj B S hS (A.limitSpace hX)).from
@@ -249,7 +249,7 @@ theorem limitSectionsEquivEqualizer_apply_val {U R : SmallEtale B S hS X}
         ((comparisonFunctor B S hS (A.limitSpace hX)).obj U)))
     (σ : A.limitSections
       (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) hX) :
-    (A.limitSectionsEquivEqualizer hX hU hR σ).1
+    (A.limitSectionsEquivEqualizer hX hU hR σ).val
       = (A.limitModuleUnitIso hX).inv.val.app (op U) (σ.val (op U)) :=
   structureSectionsEquivEqualizer_apply_val B S hS (A.limitSpace hX) hU hR _
 
@@ -333,16 +333,16 @@ theorem isSectionsColimit_of_naturality_of_unit (hX : IsAlgebraicSpace B S hS X)
         (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) i),
       (A.chartEqualizerPresentation hf₀ hsurj hpb j
           (A.stageTransition (SheafOfModules.unit
-            (structureRingSheaf B S hS (A.stage A.base))) i j h σ)).1
+            (structureRingSheaf B S hS (A.stage A.base))) i j h σ)).val
         = ((A.chartStagesDiagram U₀ f₀).map (homOfLE h).op).appTop.hom
-            (A.chartEqualizerPresentation hf₀ hsurj hpb i σ).1)
+            (A.chartEqualizerPresentation hf₀ hsurj hpb i σ).val)
     (heT : ∀ (i : A.Stages) (σ : A.stageSections
         (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) i),
       (A.chartLimitEqualizerPresentation hX hI hf₀ hsurj hpb
           (A.stageProjection (SheafOfModules.unit
-            (structureRingSheaf B S hS (A.stage A.base))) hX i σ)).1
+            (structureRingSheaf B S hS (A.stage A.base))) hX i σ)).val
         = ((A.chartStagesCone U₀ f₀ hI).π.app (op i)).appTop.hom
-            (A.chartEqualizerPresentation hf₀ hsurj hpb i σ).1) :
+            (A.chartEqualizerPresentation hf₀ hsurj hpb i σ).val) :
     A.IsSectionsColimit
       (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) hX :=
   A.isSectionsColimit_of_limitEqualizerPresentation_of_unit hX hI hf₀ hsurj hpb

@@ -246,7 +246,7 @@ def IsTrivialAtCodimensionZeroPoints {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   ∀ (x : points B S hS X) (hx : localRingDimension B S hS x = 0),
     Nonempty ((modulePullback B S hS (P.genericMorphism hx hX)).obj M ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (P.specStalkSpace hx).1 (P.specStalkSpace hx).2).O))
+        (smallEtaleRingedSite B S hS (P.specStalkSpace hx).obj (P.specStalkSpace hx).property).O))
 
 /-! ### Triviality of an invertible module at a codimension-zero point -/
 
@@ -269,14 +269,14 @@ spectrum of `𝒪_{X, η}`, whose closed point lies in no proper open. -/
 theorem CodimensionZeroPresentation.nonempty_iso_unit_of_isInvertibleModule
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (P : CodimensionZeroPresentation B S hS X)
     (x : points B S hS X) (hx : localRingDimension B S hS x = 0)
-    (N : Modules.{u, u} B S hS (P.specStalkSpace hx).1 (P.specStalkSpace hx).2)
+    (N : Modules.{u, u} B S hS (P.specStalkSpace hx).obj (P.specStalkSpace hx).property)
     (hN : IsInvertibleModule (P.specStalkSpace hx) N) :
     Nonempty (N ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (P.specStalkSpace hx).1 (P.specStalkSpace hx).2).O)) :=
+      (smallEtaleRingedSite B S hS (P.specStalkSpace hx).obj (P.specStalkSpace hx).property).O)) :=
   nonempty_iso_unit_of_isInvertibleModule_of_forall_eq_top B S hS (P.specStalk hx) rfl
     (IsLocalRing.closedPoint (P.stalk hx))
     (AlgebraicGeometry.forall_eq_top_of_mem_of_isLocalRing (P.stalk hx))
-    (P.specStalkSpace hx).2 N hN
+    (P.specStalkSpace hx).property N hN
 
 /-! ### Stacks 0EPQ -/
 
@@ -311,10 +311,11 @@ theorem exists_isRegularMeromorphicSection_of_isTrivialAtCodimensionZeroPoints
     P.nonempty_iso_unit_of_isInvertibleModule x hx _
       (modulePullbackInvertible (P.genericMorphism hx hX) L hL)
   have hτ : (η : CodimensionZeroPresentation.CodimensionZeroPoints B S hS X) →
-      P.genericPointPullback (X := (⟨X, hX⟩ : AlgebraicSpaces B S hS)) η.2 L ≅
+      P.genericPointPullback (X := (⟨X, hX⟩ : AlgebraicSpaces B S hS)) η.property L ≅
         SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (P.specStalkSpace η.2).1 (P.specStalkSpace η.2).2).O) :=
-    fun η => (hgenL η.1 η.2).some
+          (smallEtaleRingedSite B S hS (P.specStalkSpace η.property).obj
+              (P.specStalkSpace η.property).property).O) :=
+    fun η => (hgenL η.val η.property).some
   have hMinv : AlgebraicGeometry.SheafOfModules.IsInvertible
       (structureCommRings B S hS (⟨X, hX⟩ : AlgebraicSpaces B S hS))
       (structureRingSheaf B S hS (⟨X, hX⟩ : AlgebraicSpaces B S hS)).property L :=

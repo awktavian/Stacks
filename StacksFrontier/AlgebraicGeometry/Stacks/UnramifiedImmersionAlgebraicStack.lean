@@ -117,7 +117,8 @@ theorem someEtaleSmoothDiagram_unramified_of_isImmersion
     j hj.1
     fun U y hy F hF hrep =>
       Space.isUnramified_of_isImmersion B S hS
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨F, hF⟩).property
         (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)) (hj.2 U y hy F hF hrep)
 
 end AlgebraicGeometry.Stack.AlgebraicStacks

@@ -93,9 +93,9 @@ variable {Bb X' Y : AlgebraicSpaces C S hS}
 
 namespace ChartLiftPresentation
 
-variable {C S hS} {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.1}
-  {a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
-  {U' : SmallEtale C S hS X'.1} (P : ChartLiftPresentation C S hS p q a.hom U')
+variable {C S hS} {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.obj}
+  {a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
+  {U' : SmallEtale C S hS X'.obj} (P : ChartLiftPresentation C S hS p q a.hom U')
 
 /-- **The identification of the acting group is its defining composite**, as an isomorphism of
 abelian groups: the chart-level reading of a section as a Zariski linear map, followed by the
@@ -122,13 +122,13 @@ theorem actionSectionAddEquiv_eq
       letI := Stacks.Smooth.thickeningKerModule P.isFirstOrderThickening
       actionSectionAddEquiv C S hS P hw hv =
         (AddEquiv.mk' (smallEtaleInternalHomChartAssociatedLinearEquiv C S hS
-              (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
               ((modulePullback C S hS a).obj (sheafOfDifferentials C S hS q))
               (conormalModule C S hS X' Z) P.subEtaleChart P.chartCotangent
               (Stacks.Thickenings.conormalModules P.inclScheme)
               (chartSourceIso C S hS P hw hv) (chartTargetIso C S hS P))
             (smallEtaleInternalHomChartAssociatedLinearEquiv_add C S hS
-              (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
               ((modulePullback C S hS a).obj (sheafOfDifferentials C S hS q))
               (conormalModule C S hS X' Z) P.subEtaleChart P.chartCotangent
               (Stacks.Thickenings.conormalModules P.inclScheme)
@@ -171,7 +171,7 @@ theorem actionSectionEquiv_apply
         (Stacks.Thickenings.conormalTopSectionsLinearEquivKer P.inclScheme
             P.isFirstOrderThickening.2)
           (smallEtaleInternalHomChartAssociatedLinearEquiv C S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
             ((modulePullback C S hS a).obj (sheafOfDifferentials C S hS q))
             (conormalModule C S hS X' Z) P.subEtaleChart P.chartCotangent
             (Stacks.Thickenings.conormalModules P.inclScheme)
@@ -190,13 +190,13 @@ theorem actionSectionEquiv_apply
   (congrArg (fun e => (e.toEquiv g) y) (P.actionSectionAddEquiv_eq hw hv)).trans
     (Stacks.addEquivTransArrowCongrRefl_apply
       (smallEtaleInternalHomChartAssociatedLinearEquiv C S hS
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
         ((modulePullback C S hS a).obj (sheafOfDifferentials C S hS q))
         (conormalModule C S hS X' Z) P.subEtaleChart P.chartCotangent
         (Stacks.Thickenings.conormalModules P.inclScheme)
         (chartSourceIso C S hS P hw hv) (chartTargetIso C S hS P))
       (smallEtaleInternalHomChartAssociatedLinearEquiv_add C S hS
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
         ((modulePullback C S hS a).obj (sheafOfDifferentials C S hS q))
         (conormalModule C S hS X' Z) P.subEtaleChart P.chartCotangent
         (Stacks.Thickenings.conormalModules P.inclScheme)

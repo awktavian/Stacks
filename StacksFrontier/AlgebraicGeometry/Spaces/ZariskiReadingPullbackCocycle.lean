@@ -220,8 +220,8 @@ theorem conjugateEquiv_schemePullbackCompOfEq_inv :
       (Scheme.Modules.pullbackPushforwardAdjunction k) (schemePullbackCompOfEq f g k h).inv =
       (schemePushforwardCompOfEq f g k h).hom := by
   subst h
-  simpa [schemePullbackCompOfEq, schemePushforwardCompOfEq] using
-    Scheme.Modules.conjugateEquiv_pullbackComp_inv f g
+  simp only [schemePullbackCompOfEq, schemePushforwardCompOfEq, eqToIso_refl, Iso.trans_refl]
+  exact Scheme.Modules.conjugateEquiv_pullbackComp_inv f g
 
 end SchemeOfEq
 
@@ -294,7 +294,7 @@ theorem zariskiDirectImageNatTrans_whisker_comp_of_eq :
             ((BigFppfOver.toScheme B S hS).map τ₂) ((BigFppfOver.toScheme B S hS).map τ)
             (toScheme_map_comp_of_eq τ₁ τ₂ τ hτ)).hom := by
   subst hτ
-  show Functor.whiskerRight (pushforwardModulesCompAtOfEq (representedSpaceMap B S hS τ₁)
+  change Functor.whiskerRight (pushforwardModulesCompAtOfEq (representedSpaceMap B S hS τ₁)
         (representedSpaceMap B S hS τ₂)
         (representedSpaceMap B S hS τ₁ ≫ representedSpaceMap B S hS τ₂) rfl).hom
         (zariskiReadingFunctor T) ≫ zariskiDirectImageNatTrans (τ₁ ≫ τ₂) =

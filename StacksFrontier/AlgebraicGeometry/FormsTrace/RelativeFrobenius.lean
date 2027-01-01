@@ -110,7 +110,7 @@ abbrev GoodFrobeniusChart :=
 
 /-- **The good framed charts form a basis of the topology of the Frobenius twist.** -/
 theorem isBasis_range_goodFrobeniusChart :
-    Opens.IsBasis (Set.range fun i : GoodFrobeniusChart S p hS X d => i.1.U) := by
+    Opens.IsBasis (Set.range fun i : GoodFrobeniusChart S p hS X d => i.val.U) := by
   rw [Opens.isBasis_iff_nbhd]
   intro N x hxN
   have h := exists_relFramedOpen_relativeFrobenius S p hS X d x N hxN
@@ -141,7 +141,8 @@ theorem relativeFrobenius_relativeFormsTrace :
   have hB := isBasis_range_goodFrobeniusChart S p hS X d
   exact ⟨isFinite_relativeFrobenius S p hS X d, syntomic_relativeFrobenius S p hS X d,
       relativeFrobenius_snd S p hS X,
-    fun k hk => Scheme.Hom.relativeFormsTrace_eq_zero_of_isBasis _ _ _ k _ hB fun i => i.2.1 k hk,
-    Scheme.Hom.epi_relativeFormsTrace_of_isBasis _ _ _ d _ hB fun i => i.2.2⟩
+    fun k hk => Scheme.Hom.relativeFormsTrace_eq_zero_of_isBasis _ _ _ k _ hB fun i =>
+        i.property.1 k hk,
+    Scheme.Hom.epi_relativeFormsTrace_of_isBasis _ _ _ d _ hB fun i => i.property.2⟩
 
 end AlgebraicGeometry

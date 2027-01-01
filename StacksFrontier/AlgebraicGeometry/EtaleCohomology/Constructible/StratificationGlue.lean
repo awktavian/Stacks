@@ -198,7 +198,7 @@ public theorem exists_constructibleStratification_restrict
     (ht : ∀ i, P (t.piece i) (smallEtalePullObj B (t.inclusion i) G)) :
     ∃ t' : ConstructibleStratification B Z Vopen,
       ∀ i, P (t'.piece i) (smallEtalePullObj B (t'.inclusion i) G) := by
-  have hVlc : IsLocallyClosed ((Vopen : Z.obj.Opens) : Set Z.obj) := Vopen.2.isLocallyClosed
+  have hVlc : IsLocallyClosed ((Vopen : Z.obj.Opens) : Set Z.obj) := Vopen.is_open'.isLocallyClosed
   have hrange : ∀ i, Set.range (B.inclusion.map (B.strataCutHom Z (t.inclusion i) hVlc ≫
         t.inclusion i)).base =
       Set.range (B.inclusion.map (t.inclusion i)).base ∩ ((Vopen : Z.obj.Opens) : Set Z.obj) :=
@@ -318,7 +318,7 @@ public theorem exists_constructibleStratification_of_cover
   classical
   set Olt : Fin m → Set Z.obj := fun j => ⋃ j' ∈ {j' : Fin m | j' < j}, (O j' : Set Z.obj)
     with hOltDef
-  have hOltOpen : ∀ j, IsOpen (Olt j) := fun j => isOpen_biUnion fun j' _ => (O j').2
+  have hOltOpen : ∀ j, IsOpen (Olt j) := fun j => isOpen_biUnion fun j' _ => (O j').is_open'
   have hOltComp : ∀ j, IsCompact (Olt j) := fun j =>
     (Set.toFinite _).isCompact_biUnion fun j' _ => hOc j'
   have hOltLC : ∀ j, IsLocallyClosed (Olt j)ᶜ := fun j =>
@@ -340,7 +340,7 @@ public theorem exists_constructibleStratification_of_cover
     have hOE : IsOpenEmbedding ⇑(O j).ι.base := (O j).isOpenEmbedding
     have hR : Set.range ⇑(O j).ι.base = ((O j : Z.obj.Opens) : Set Z.obj) := (O j).range_ι
     have hRetro : IsRetrocompact (Set.range ⇑(O j).ι.base) := by
-      rw [hR]; exact (hOc j).isRetrocompact (O j).2
+      rw [hR]; exact (hOc j).isRetrocompact (O j).is_open'
     have hsub : Set.range (B.inclusion.map ((s j).inclusion i)).base ⊆
         Set.range ⇑(O j).ι.base := by
       rw [hR]; exact (s j).contained i

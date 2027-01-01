@@ -209,8 +209,8 @@ private lemma exists_finite_family_of_isQuasiCompactObject {U : C} (hU : J.IsQua
     hU S.arrows.preZeroHypercover
       (by rwa [sieve₀_preZeroHypercover])
   exact
-    ⟨S.arrows.preZeroHypercover.restrictIndex (fun r : Set.range φ.s₀ => r.1), hfin.to_subtype,
-      fun r => r.1.2, 𝒱, { s₀ := fun c => ⟨φ.s₀ c, c, rfl⟩, h₀ := φ.h₀, w₀ := φ.w₀ }, h𝒱⟩
+    ⟨S.arrows.preZeroHypercover.restrictIndex (fun r : Set.range φ.s₀ => r.val), hfin.to_subtype,
+      fun r => r.val.property, 𝒱, { s₀ := fun c => ⟨φ.s₀ c, c, rfl⟩, h₀ := φ.h₀, w₀ := φ.w₀ }, h𝒱⟩
 
 end Site
 
@@ -979,9 +979,9 @@ public theorem isQuasiCompactObject_iff_isQuasiCompact_sheafifiedYoneda {C : Typ
         (fun i ↦ (Sheaf.sheafifiedYoneda J).map (𝒰.f i))
         ((isLocallySurjective_sigmaDesc_sheafifiedYoneda_map_iff 𝒰.f).2 h𝒰)
     refine
-      ⟨{ I₀ := T, X := fun j ↦ 𝒰.X j.1, f := fun j ↦ 𝒰.f j.1 },
-        { s₀ := fun j ↦ j.1, h₀ := fun _ ↦ 𝟙 _, w₀ := fun _ ↦ Category.id_comp _ },
-        (isLocallySurjective_sigmaDesc_sheafifiedYoneda_map_iff fun j : T ↦ 𝒰.f j.1).1 hTls, ?_⟩
+      ⟨{ I₀ := T, X := fun j ↦ 𝒰.X j.val, f := fun j ↦ 𝒰.f j.val },
+        { s₀ := fun j ↦ j.val, h₀ := fun _ ↦ 𝟙 _, w₀ := fun _ ↦ Category.id_comp _ },
+        (isLocallySurjective_sigmaDesc_sheafifiedYoneda_map_iff fun j : T ↦ 𝒰.f j.val).1 hTls, ?_⟩
     simpa using hTfin
 
 end
@@ -1459,7 +1459,7 @@ private def subsheafι {X : Sheaf J (Type max u v)} (A : Subfunctor X.obj)
 private lemma subsheafι_app_mem {X : Sheaf J (Type max u v)} (A : Subfunctor X.obj)
     (hA : Presheaf.IsSheaf J A.toFunctor) {W : Cᵒᵖ} (σ : (subsheaf A hA).obj.obj W) :
     (subsheafι A hA).hom.app W σ ∈ A.obj W :=
-  σ.2
+  σ.property
 
 /-- The inclusion of a subsheaf is locally surjective at every section belonging to it: such a
 section is in its image already over the maximal sieve. -/
@@ -1651,7 +1651,7 @@ private lemma isQuasiCompact_of_isLocallySurjective {X Y : Sheaf J (Type max u v
   obtain ⟨x, hx⟩ := hg
   rw [← hx]
   exact
-    (imageSieve_sigmaDesc_preimageRangeι_mem_iff p (fun j : T => f j.1) x).1
+    (imageSieve_sigmaDesc_preimageRangeι_mem_iff p (fun j : T => f j.val) x).1
       (Presheaf.imageSieve_mem J _ x)
 
 /-- The hypothesis of part (4) of the source makes the topos quasi-compact: it produces a sheaf
@@ -1749,8 +1749,8 @@ private lemma exists_mem_of_isQuasiCompact' {X : Sheaf J (Type max u v)}
     hX β (fun b => subsheaf (A b) (hsheaf b)) (fun b => subsheafι (A b) (hsheaf b)) hsurj
   obtain ⟨b, hb⟩ := hdir T hTfin
   have :=
-    isLocallySurjective_subsheafι_of_le (fun c : T => A c.1) (fun c => hsheaf c.1) (hsheaf b)
-      (fun c => hb c.1 c.2) hT
+    isLocallySurjective_subsheafι_of_le (fun c : T => A c.val) (fun c => hsheaf c.val) (hsheaf b)
+      (fun c => hb c.val c.property) hT
   exact ⟨b, mem_of_isLocallySurjective_subsheafι (A b) (hsheaf b)⟩
 
 /-- **The quasi-compactness engine.** A directed family of subsheaves of a quasi-compact sheaf of
@@ -1779,7 +1779,7 @@ private lemma exists_mem_of_isQuasiCompact {X : Sheaf J (Type max u v)}
   · rintro ⟨B, b, rfl⟩
     exact hsheaf b
   · intro T hT
-    choose bb hbb using fun c : ↥(Set.range A) => c.2
+    choose bb hbb using fun c : ↥(Set.range A) => c.property
     obtain ⟨b, hb⟩ := hdir (bb '' T) (hT.image bb)
     refine ⟨⟨A b, b, rfl⟩, fun c hc => ?_⟩
     rw [← hbb c]

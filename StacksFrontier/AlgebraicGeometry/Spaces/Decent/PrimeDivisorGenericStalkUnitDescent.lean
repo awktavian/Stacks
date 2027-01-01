@@ -65,20 +65,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 space represented by `Spec(𝒪_{U, u})`, so the scheme underlying it is `Spec(𝒪_{U, u})` itself
 and a morphism of charts into it is a morphism of schemes to `Spec(𝒪_{U, u})`. -/
 def PrimeDivisor.genericStalkChartMap
-    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
     (k : W ⟶ Z.genericStalkChart B S hS hX hdec) :
-    smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).1 W ⟶
+    smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).obj W ⟶
       Spec (Z.genericStalkRing B S hS hX hdec) :=
-  (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1 ⋙
+  (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj ⋙
     BigFppfOver.toScheme B S hS).map k
 
 /-- The restriction of regular functions along a chart of `Spec(𝒪_{U, u})` is the comparison on
 global sections of the underlying morphism of schemes: the structure presheaf of the small étale
 site is global sections of the underlying scheme by definition. -/
 theorem PrimeDivisor.structurePresheaf_map_eq_appTop
-    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
     (k : W ⟶ Z.genericStalkChart B S hS hX hdec) :
-    (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).map k.op =
+    (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map k.op =
       (Z.genericStalkChartMap B S hS hX hdec W k).appTop :=
   rfl
 
@@ -87,29 +87,29 @@ theorem PrimeDivisor.structurePresheaf_map_eq_appTop
 space represented by `Spec(𝒪_{U, u})`, so the structural morphism of a chart over it is the
 morphism of charts itself, and an étale chart has an étale underlying morphism of schemes. -/
 theorem PrimeDivisor.etale_genericStalkChartMap
-    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
     (k : W ⟶ Z.genericStalkChart B S hS hX hdec) :
     AlgebraicGeometry.Etale (Z.genericStalkChartMap B S hS hX hdec W k) := by
-  have hetale (C : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1) :
+  have hetale (C : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj) :
       IsEtale B S hS C.obj.hom :=
     (isEtale_iff_presheaf_of_yoneda B S hS C.obj.hom).2 C.property
   have hke : IsEtale B S hS (yoneda.map ((SmallEtale.toOver B S hS
-      (Z.genericStalkSpace B S hS hX hdec).1).map k)) :=
+      (Z.genericStalkSpace B S hS hX hdec).obj).map k)) :=
     isEtale_of_isEtale_over B S hS
       (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS
-        (Z.genericStalkSpace B S hS hX hdec).1).obj W))
+        (Z.genericStalkSpace B S hS hX hdec).obj).obj W))
       (isAlgebraicSpace_yoneda B S hS (Z.genericStalkSpec B S hS hX hdec))
-      (Z.genericStalkSpace B S hS hX hdec).2 _ W.obj.hom
+      (Z.genericStalkSpace B S hS hX hdec).property _ W.obj.hom
       (Z.genericStalkChart B S hS hX hdec).obj.hom (hetale W) (hetale _)
       (CostructuredArrow.w ((SmallEtale.inclusion B S hS
-        (Z.genericStalkSpace B S hS hX hdec).1).map k))
+        (Z.genericStalkSpace B S hS hX hdec).obj).map k))
   exact (presheaf_yoneda_map_etale_iff B S hS ((SmallEtale.toOver B S hS
-    (Z.genericStalkSpace B S hS hX hdec).1).map k)).1
+    (Z.genericStalkSpace B S hS hX hdec).obj).map k)).1
       ((isEtale_iff_presheaf_of_yoneda B S hS _).1 hke)
 
 /-- **The morphism of schemes underlying a chart of `Spec(𝒪_{U, u})` is flat**, being étale. -/
 theorem PrimeDivisor.flat_genericStalkChartMap
-    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
     (k : W ⟶ Z.genericStalkChart B S hS hX hdec) :
     AlgebraicGeometry.Flat (Z.genericStalkChartMap B S hS hX hdec W k) :=
   have := Z.etale_genericStalkChartMap B S hS hX hdec W k
@@ -126,45 +126,46 @@ the image of a unit regular function on `W`, then the coefficient itself is the 
 of `𝒪_{U, u}`. -/
 theorem PrimeDivisor.exists_isUnit_eq_algebraMap_genericStalkCoefficient_of_chart
     (t : MeromorphicSection.{u, u} B S hS X hX L)
-    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
     (k : W ⟶ Z.genericStalkChart B S hS hX hdec)
-    (hWaff : IsAffine (smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).1 W))
-    (w : smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).1 W)
+    (hWaff : IsAffine (smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).obj W))
+    (w : smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).obj W)
     (hw : (Z.genericStalkChartMap B S hS hX hdec W k).base w =
       IsLocalRing.closedPoint (Z.genericStalkRing B S hS hX hdec))
-    (v : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj (op W))
+    (v : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj (op W))
     (hv : IsUnit v)
-    (hres : ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2).obj.map k.op).hom
+    (hres : ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property).obj.map k.op).hom
         (Z.genericStalkCoefficient B S hS hX hdec L hL t) =
-      ((toMeromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2).hom.app (op W)).hom v) :
-    ∃ a : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+      ((toMeromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property).hom.app (op W)).hom v) :
+    ∃ a : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
         (op (Z.genericStalkChart B S hS hX hdec)), IsUnit a ∧
       Z.genericStalkCoefficient B S hS hX hdec L hL t =
-        algebraMap ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+        algebraMap ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
             (op (Z.genericStalkChart B S hS hX hdec)))
-          ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-            (Z.genericStalkSpace B S hS hX hdec).2).obj.obj
+          ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+            (Z.genericStalkSpace B S hS hX hdec).property).obj.obj
               (op (Z.genericStalkChart B S hS hX hdec))) a := by
   have := Z.flat_genericStalkChartMap B S hS hX hdec W k
   refine AlgebraicGeometry.exists_isUnit_eq_appTop_of_isUnit_of_flat
     (Z.genericStalkRing B S hS hX hdec)
-    (smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).1 W)
+    (smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).obj W)
     (Z.genericStalkChartMap B S hS hX hdec W k) w hw
     (algK := Z.genericStalkMeromorphicAlgebra B S hS hX hdec)
     (fracK := Z.isFractionRing_genericStalkMeromorphic B S hS hX hdec hInt hN)
-    (algKO := ((toMeromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2).hom.app (op W)).hom.toAlgebra)
+    (algKO := ((toMeromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property).hom.app (op W)).hom.toAlgebra)
     (fracKO := isFractionRing_meromorphicFunctionSheaf_obj B S hS
       (Z.genericStalkSpace B S hS hX hdec)
       (Z.localRingDimension_eq_zero_of_mem_weaklyAssociated_genericStalkSpace B S hS hX hdec
         hInt)
       (Z.hasLocallyFiniteIrreducibleComponents_genericStalkSpace B S hS hX hdec hN) W hWaff)
-    (((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2).obj.map k.op).hom) (fun a ↦ ?_) hv hres
+    (((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property).obj.map k.op).hom) (fun a ↦ ?_) hv hres
   exact (ConcreteCategory.congr_hom ((toMeromorphicFunctionSheaf B S hS
-    (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2).hom.naturality
+    (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property).hom.naturality
       k.op) a).symm
 
 end AlgebraicGeometry.Space

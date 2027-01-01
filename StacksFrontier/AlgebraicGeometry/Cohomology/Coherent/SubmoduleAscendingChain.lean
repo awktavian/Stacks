@@ -110,7 +110,7 @@ lemma le_of_hom_comp_ιModules {N₁ N₂ : F.Submodule} (k : N₁.asModules ⟶
   let z : N₂.obj V := (ModuleCat.Hom.hom (k.val.app V))
     (show (N₁.asModules).val.obj V from ⟨y, hy⟩)
   have h2 : (z : F.val.obj V) = y := h1
-  exact h2 ▸ z.2
+  exact h2 ▸ z.property
 
 /-- The presentation of a submodule as a subobject is an order embedding. -/
 lemma toSubobject_le_toSubobject_iff {N₁ N₂ : F.Submodule} :

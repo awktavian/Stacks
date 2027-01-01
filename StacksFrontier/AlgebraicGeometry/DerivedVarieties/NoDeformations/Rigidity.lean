@@ -225,7 +225,7 @@ theorem exists_opens_nonempty_iso_constantFamily_of_isPerfect
         w ∈ Set.range (Limits.pullback.diagonal (fibreAtRationalPointπ g s)).base := by
       by_contra hwnot
       exact notMem_support_cohomologySupportIdeal_of_notMem_range_diagonal q g s rational K hpperf
-        restrict w hwnot (hw ▸ ζ.2)
+        restrict w hwnot (hw ▸ ζ.property)
     obtain ⟨I, ⟨eI⟩, -, hflatI⟩ :=
       exists_ideal_derivedStalk_iso_single_diagonal q g s rational K hpperf restrict y
     exact isFlatAt_subschemeι_comp_of_derivedStalk_iso_single_of_eq

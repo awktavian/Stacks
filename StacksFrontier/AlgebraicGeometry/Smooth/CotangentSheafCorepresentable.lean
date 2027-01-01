@@ -211,7 +211,7 @@ variable {X T : Scheme.{u}} (a : T ⟶ X) (N : T.Modules) {W : X.Opens}
 preimage of `V`, provided the morphism `a` maps into `W`. -/
 theorem preimage_le_iSup_preimage_basicOpen (hW : IsAffineOpen W)
     (hUW : (⊤ : T.Opens) ≤ a ⁻¹ᵁ W) (V : X.Opens) :
-    a ⁻¹ᵁ V ≤ ⨆ g : {g : Γ(X, W) // X.basicOpen g ≤ V}, a ⁻¹ᵁ X.basicOpen g.1 := by
+    a ⁻¹ᵁ V ≤ ⨆ g : {g : Γ(X, W) // X.basicOpen g ≤ V}, a ⁻¹ᵁ X.basicOpen g.val := by
   intro t ht
   obtain ⟨g, hg₁, hg₂⟩ := hW.exists_basicOpen_le (V := V) ⟨a.base t, ht⟩
     (hUW (Opens.mem_top t))
@@ -227,9 +227,9 @@ theorem section_ext_of_restrict_basicOpen (hW : IsAffineOpen W)
         = N.presheaf.map (homOfLE ((Opens.map a.base).map (homOfLE hg)).le).op t) :
     s = t :=
   TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun g : {g : Γ(X, W) // X.basicOpen g ≤ V} ↦ a ⁻¹ᵁ X.basicOpen g.1)
-    (a ⁻¹ᵁ V) (fun g ↦ homOfLE ((Opens.map a.base).map (homOfLE g.2)).le)
-    (preimage_le_iSup_preimage_basicOpen a hW hUW V) s t fun g ↦ h g.1 g.2
+    (fun g : {g : Γ(X, W) // X.basicOpen g ≤ V} ↦ a ⁻¹ᵁ X.basicOpen g.val)
+    (a ⁻¹ᵁ V) (fun g ↦ homOfLE ((Opens.map a.base).map (homOfLE g.property)).le)
+    (preimage_le_iSup_preimage_basicOpen a hW hUW V) s t fun g ↦ h g.val g.property
 
 /-- **A derivation on a basic open is determined by the sections it comes from.** A map from the
 sections of `𝒪_X` over a basic open `X.basicOpen g` of an affine open `W` to the sections of a

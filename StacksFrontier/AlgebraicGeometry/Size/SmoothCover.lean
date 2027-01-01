@@ -42,12 +42,12 @@ theorem Scheme.size_le_of_smooth_surjective_of_locallyOfFiniteType {Z A Y : Sche
       Z.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ z) isOpen_univ
     exact ⟨⟨U, hU⟩, z, hzU, rfl⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : Z.affineOpens => g.base '' (U : Set Z)) (fun U => g.isOpenMap _ U.1.isOpen)
+    (fun U : Z.affineOpens => g.base '' (U : Set Z)) (fun U => g.isOpenMap _ U.val.isOpen)
     (fun a _ => Set.mem_iUnion.2 (hcover a))
   let V : Z.Opens := ⨆ U ∈ t, (U : Z.Opens)
   have hVc : IsCompact (V : Set Z) := by
     rw [show (V : Set Z) = ⋃ U ∈ t, (U : Set Z) by simp [V]]
-    exact t.isCompact_biUnion fun U _ => U.2.isCompact
+    exact t.isCompact_biUnion fun U _ => U.property.isCompact
   have : CompactSpace V := isCompact_iff_compactSpace.1 hVc
   have : Surjective (V.ι ≫ g) := by
     refine ⟨fun a => ?_⟩

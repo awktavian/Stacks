@@ -246,16 +246,16 @@ lemma d_d_apply (k m : ℕ) (y : (K k).X m) :
 /-- The differential of the inverse limit complex: the differentials of the terms, applied
 componentwise. -/
 def differential (p : ℕ) : sections K t p →ₗ[A] sections K t (p + 1) where
-  toFun x := ⟨fun k => ((K k).d p (p + 1)).hom (x.1 k), fun k => by
-    rw [← transition_d_apply K t k p (x.1 (k + 1)), x.2 k]⟩
+  toFun x := ⟨fun k => ((K k).d p (p + 1)).hom (x.val k), fun k => by
+    rw [← transition_d_apply K t k p (x.val (k + 1)), x.property k]⟩
   map_add' x y := by
     refine Subtype.ext (funext fun k => ?_)
-    change ((K k).d p (p + 1)).hom (x.1 k + y.1 k) = _
+    change ((K k).d p (p + 1)).hom (x.val k + y.val k) = _
     rw [map_add]
     rfl
   map_smul' c x := by
     refine Subtype.ext (funext fun k => ?_)
-    change ((K k).d p (p + 1)).hom (c • x.1 k) = _
+    change ((K k).d p (p + 1)).hom (c • x.val k) = _
     rw [map_smul]
     rfl
 
@@ -266,7 +266,7 @@ noncomputable def complex : CochainComplex (ModuleCat.{u} A) ℕ :=
     (fun p => ModuleCat.ofHom (differential K t p)) fun p => by
       apply ModuleCat.hom_ext
       refine LinearMap.ext fun x => Subtype.ext (funext fun k => ?_)
-      exact d_d_apply K k p (x.1 k)
+      exact d_d_apply K k p (x.val k)
 
 /-- The differential of the inverse limit complex is `Stacks.CochainComplexLimit.differential`. -/
 lemma complex_d (p : ℕ) :
@@ -305,10 +305,10 @@ theorem exists_compatible_preimage (p : ℕ)
   let Y : ∀ k, { y : (K k).X (p + 1) // ((K k).d (p + 1) (p + 2)).hom y = x k } := fun k =>
     Nat.rec (motive := fun k => { y : (K k).X (p + 1) //
         ((K k).d (p + 1) (p + 2)).hom y = x k })
-      ⟨y₀, hy₀⟩ (fun k ih => ⟨Z k ih.1 ih.2, hZ₁ k ih.1 ih.2⟩) k
-  refine ⟨fun k => (Y k).1, fun k => ?_, fun k => (Y k).2⟩
-  change ((t k).f (p + 1)).hom (Z k (Y k).1 (Y k).2) = (Y k).1
-  exact hZ₂ k (Y k).1 (Y k).2
+      ⟨y₀, hy₀⟩ (fun k ih => ⟨Z k ih.val ih.property, hZ₁ k ih.val ih.property⟩) k
+  refine ⟨fun k => (Y k).val, fun k => ?_, fun k => (Y k).property⟩
+  change ((t k).f (p + 1)).hom (Z k (Y k).val (Y k).property) = (Y k).val
+  exact hZ₂ k (Y k).val (Y k).property
 
 /-- The differential of the inverse limit complex, in applied form. -/
 private lemma complex_d_hom_apply (p : ℕ) (x : sections K t p) :
@@ -334,8 +334,9 @@ theorem exactAt (p : ℕ)
   rw [exactAt_succ_iff_forall]
   intro x hx
   have hx' : differential K t (p + 2) x = 0 := (complex_d_hom_apply K t (p + 2) x).symm.trans hx
-  obtain ⟨y, hcompat, hy⟩ := exists_compatible_preimage K t p hexact hsurj (fun k => x.1 k) x.2
-    fun k => congrArg (fun z : sections K t (p + 3) => z.1 k) hx'
+  obtain ⟨y, hcompat, hy⟩ := exists_compatible_preimage K t p hexact hsurj (fun k =>
+      x.val k) x.property
+    fun k => congrArg (fun z : sections K t (p + 3) => z.val k) hx'
   exact ⟨⟨y, hcompat⟩, (complex_d_hom_apply K t (p + 1) _).trans (Subtype.ext (funext hy))⟩
 
 end Stacks.CochainComplexLimit

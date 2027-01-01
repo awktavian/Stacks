@@ -77,7 +77,7 @@ spelling `Stacks.Ample.IsInvertibleModule` that ampleness is stated with. -/
 theorem isInvertibleModule_pullback_obj (g : A ⟶ Z) (F : Z.Modules)
     [Stacks.Ample.IsInvertibleModule Z F] :
     Stacks.Ample.IsInvertibleModule A ((pullback g).obj F) :=
-  have : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 F :=
+  have : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property F :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ ‹_›
   (Stacks.ProjectiveBundleQuotients.isInvertible_pullback_obj g F).toAlgebraicGeometry
 

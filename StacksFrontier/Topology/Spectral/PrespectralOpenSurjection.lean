@@ -78,7 +78,7 @@ theorem spectralSpace_of_isOpenMap_surjective {X Y : Type*}
     intro W hWo hWc
     obtain ⟨V, hVc, hVW⟩ := hopen.exists_opens_image_eq_of_prespectralSpace hf
       (hsurj.range_eq ▸ Set.subset_univ W) hWo hWc
-    exact hVW ▸ hsat V V.2 hVc
+    exact hVW ▸ hsat V V.is_open' hVc
   have : QuasiSeparatedSpace Y := by
     refine ⟨fun U V hUo hUc hVo hVc => ?_⟩
     rw [← Set.image_preimage_eq (U ∩ V) hsurj, Set.preimage_inter]
@@ -88,7 +88,7 @@ theorem spectralSpace_of_isOpenMap_surjective {X Y : Type*}
     refine ⟨fun {T} hT hTc => ?_⟩
     let I := {W : Set Y // IsOpen W ∧ IsCompact W ∧ (T ∩ W).Nonempty}
     let t : I → Set (WithConstructibleTopology X) :=
-      fun W => WithTopology.ofTopology ⁻¹' (f ⁻¹' T ∩ f ⁻¹' W.1)
+      fun W => WithTopology.ofTopology ⁻¹' (f ⁻¹' T ∩ f ⁻¹' W.val)
     have hopenC : ∀ O : Set X, IsOpen O → IsOpen[constructibleTopology X] O := by
       intro O hO
       obtain ⟨B, hB, rfl⟩ := (PrespectralSpace.isTopologicalBasis (X := X)).open_eq_sUnion hO
@@ -99,22 +99,22 @@ theorem spectralSpace_of_isOpenMap_surjective {X Y : Type*}
       rw [WithConstructibleTopology.isClosed_iff]
       have hA : IsOpen[constructibleTopology X] (f ⁻¹' T)ᶜ :=
         hopenC _ (hTc.preimage hf).isOpen_compl
-      have hB : IsOpen[constructibleTopology X] (f ⁻¹' W.1)ᶜ :=
+      have hB : IsOpen[constructibleTopology X] (f ⁻¹' W.val)ᶜ :=
         IsCompact.isOpen_constructibleTopology_of_isClosed
-          (by simpa only [compl_compl] using hpre W.1 W.2.1 W.2.2.1)
-          (W.2.1.preimage hf).isClosed_compl
+          (by simpa only [compl_compl] using hpre W.val W.property.1 W.property.2.1)
+          (W.property.1.preimage hf).isClosed_compl
       let := constructibleTopology X
       exact (isOpen_compl_iff.mp hA).inter (isOpen_compl_iff.mp hB)
     have hfin : ∀ u : Finset I, (Set.univ ∩ ⋂ W ∈ u, t W).Nonempty := by
       intro u
       obtain ⟨y, hyT, hyW⟩ := (isIrreducible_iff_sInter.mp hT) (u.image Subtype.val)
-        (Finset.forall_mem_image.2 fun W _ => W.2.1)
-        (Finset.forall_mem_image.2 fun W _ => W.2.2.2)
+        (Finset.forall_mem_image.2 fun W _ => W.property.1)
+        (Finset.forall_mem_image.2 fun W _ => W.property.2.2)
       obtain ⟨x, rfl⟩ := hsurj y
       exact ⟨WithTopology.toTopology _ x, Set.mem_univ _, Set.mem_iInter₂.mpr fun W hW =>
-        ⟨hyT, Set.mem_sInter.mp hyW W.1 (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hW))⟩⟩
+        ⟨hyT, Set.mem_sInter.mp hyW W.val (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hW))⟩⟩
     obtain ⟨x, -, hx⟩ := isCompact_univ.inter_iInter_nonempty t htc hfin
-    have hxW : ∀ W : I, f x.ofTopology ∈ W.1 := fun W => (Set.mem_iInter.mp hx W).2
+    have hxW : ∀ W : I, f x.ofTopology ∈ W.val := fun W => (Set.mem_iInter.mp hx W).2
     have hTne : (T ∩ Set.univ).Nonempty := by simpa using hT.nonempty
     have hxT : f x.ofTopology ∈ T :=
       (Set.mem_iInter.mp hx ⟨Set.univ, isOpen_univ, isCompact_univ, hTne⟩).1

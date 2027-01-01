@@ -68,9 +68,12 @@ the source and target comparisons carry `eqToHom` casts, isolated in the four
 `relationGroupoid_*_eq` lemmas.
 
 The two conclusions of Stacks 07TW that this file does not reach — the bijection itself and its
-preservation of closedness — need effectivity of fppf descent for immersions, which is not
-available: the only route in the sources runs through Stacks 02W8 and hence Stacks 0APK, and
-`AlgebraicGeometry.DescentData.IsEffectiveForFamily` has no producer in this library.
+preservation of closedness — need effective descent of immersions along surjective étale
+morphisms, which is
+`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isImmersion`; they are proved,
+with that input, in `StacksFrontier/AlgebraicGeometry/Descent/ImmersionEtaleDescent.lean` and, with
+invariance under the canonical groupoid, in
+`StacksFrontier/AlgebraicGeometry/Descent/DischargedEtaleDescent.lean`.
 
 ## References
 
@@ -197,8 +200,8 @@ private noncomputable def invariantGroupoidSubobject
     congrArg Over.left
       (groupoidSchemeOfIsEquivalenceRelation_extendsRelation
         (sitePreRelation B S hS target source)).objects_eq
-  letI : Mono (Z.1.arrow ≫ eqToHom hobj.symm) := by infer_instance
-  exact Subobject.mk (Z.1.arrow ≫ eqToHom hobj.symm)
+  letI : Mono (Z.val.arrow ≫ eqToHom hobj.symm) := by infer_instance
+  exact Subobject.mk (Z.val.arrow ≫ eqToHom hobj.symm)
 
 private theorem invariant_factorOfRelated
     (Z : GroupoidInvariantLocallyClosedSubscheme B S hS target source)
@@ -213,10 +216,10 @@ private theorem invariant_factorOfRelated
     congrArg Over.left
       (groupoidSchemeOfIsEquivalenceRelation_extendsRelation
         (sitePreRelation B S hS target source)).objects_eq
-  let Q : Subobject G.objects.left := Subobject.mk (Z.1.arrow ≫ eqToHom hobj.symm)
+  let Q : Subobject G.objects.left := Subobject.mk (Z.val.arrow ≫ eqToHom hobj.symm)
   have hinv : (Subobject.pullback G.target.left).obj Q =
       (Subobject.pullback G.source.left).obj Q := by
-    simpa [Q, invariantGroupoidSubobject, IsInvariantMonomorphism] using Z.2.2
+    simpa [Q, invariantGroupoidSubobject, IsInvariantMonomorphism] using Z.property.2
   have hb' : (Subobject.pullback G.source.left).obj Q |>.Factors r :=
     (Limits.pullback_factors_iff G.source.left Q r).2 (by rwa [hsrc])
   rw [← hinv] at hb'
@@ -239,7 +242,7 @@ theorem invariant_factorOfSiteRelation
     (a b : T ⟶ (BigFppfOver.toScheme B S hS).obj U)
     (htar : r ≫ ((Over.post B.inclusion).map target).left = a)
     (hsrc : r ≫ ((Over.post B.inclusion).map source).left = b)
-    (hb : Z.1.Factors b) : Z.1.Factors a := by
+    (hb : Z.val.Factors b) : Z.val.Factors a := by
   have hobj := congrArg Over.left (groupoidSchemeOfIsEquivalenceRelation_extendsRelation
     (sitePreRelation B S hS target source)).objects_eq
   have harr := congrArg Over.left (groupoidSchemeOfIsEquivalenceRelation_extendsRelation
@@ -254,17 +257,17 @@ theorem invariant_factorOfSiteRelation
     comp_eqToHom_of_eqToHom_comp harr.symm hobj
       (relationGroupoid_source_eq B S hS target source) hsrc
   have hQ : invariantGroupoidSubobject B S hS target source Z =
-      Subobject.mk (Z.1.arrow ≫ eqToHom ho.symm) := rfl
+      Subobject.mk (Z.val.arrow ≫ eqToHom ho.symm) := rfl
   have hb' : (invariantGroupoidSubobject B S hS target source Z).Factors
       (b ≫ eqToHom ho.symm) := by
     rw [hQ, Subobject.mk_factors_iff]
-    refine ⟨Z.1.factorThru b hb, ?_⟩
-    show _ ≫ Z.1.arrow ≫ _ = _
+    refine ⟨Z.val.factorThru b hb, ?_⟩
+    change _ ≫ Z.val.arrow ≫ _ = _
     rw [← Category.assoc, Subobject.factorThru_arrow]
   have ha := invariant_factorOfRelated B S hS target source Z _ _ _ htar' hsrc' hb'
   rw [hQ, Subobject.mk_factors_iff] at ha
   obtain ⟨g, hg⟩ := ha
-  exact (Subobject.factors_iff Z.1 a).2
+  exact (Subobject.factors_iff Z.val a).2
     ⟨g, (cancel_mono (eqToHom ho.symm)).1 ((Category.assoc _ _ _).trans hg)⟩
 
 /-- An immersed subobject of a scheme of the site is small enough to be an object of the site;
@@ -320,10 +323,10 @@ private theorem subschemePoints_mk_eq_range {V : BigFppfOver B S hS} (f : V ⟶ 
     subschemePoints B S hS (Subobject.mk ((BigFppfOver.toScheme B S hS).map f)) =
       Subfunctor.range (yoneda.map f) := by
   ext T x
-  show (∃ g, g ≫ _ = _) ↔ ∃ y, y ≫ f = x
+  change (∃ g, g ≫ _ = _) ↔ ∃ y, y ≫ f = x
   apply (Subobject.factors_iff _ _).symm.trans
   rw [Subobject.mk_factors_iff]
-  show (∃ g, g ≫ (BigFppfOver.toScheme B S hS).map f =
+  change (∃ g, g ≫ (BigFppfOver.toScheme B S hS).map f =
     (BigFppfOver.toScheme B S hS).map x) ↔ ∃ y, y ≫ f = x
   constructor
   · rintro ⟨g, hg⟩
@@ -341,7 +344,7 @@ private theorem subschemePoints_mk_eq_range {V : BigFppfOver B S hS} (f : V ⟶ 
     refine ⟨Over.homMk g' hw, ?_⟩
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    show B.inclusion.map (g' ≫ f.left) = B.inclusion.map x.left
+    change B.inclusion.map (g' ≫ f.left) = B.inclusion.map x.left
     rw [Functor.map_comp, hmapg, hg']
   · rintro ⟨g, rfl⟩
     exact ⟨(BigFppfOver.toScheme B S hS).map g, (Functor.map_comp _ _ _).symm⟩
@@ -395,8 +398,8 @@ private theorem mem_subschemePoints_of_toSpace_eq
     (Z : GroupoidInvariantLocallyClosedSubscheme B S hS P.target P.source)
     {T : BigFppfOver B S hS} {u v : T ⟶ P.U}
     (h : yoneda.map u ≫ P.toSpace = yoneda.map v ≫ P.toSpace)
-    (hv : v ∈ (subschemePoints B S hS Z.1).obj (op T)) :
-    u ∈ (subschemePoints B S hS Z.1).obj (op T) := by
+    (hv : v ∈ (subschemePoints B S hS Z.val).obj (op T)) :
+    u ∈ (subschemePoints B S hS Z.val).obj (op T) := by
   let r : T ⟶ P.R := Yoneda.fullyFaithful.preimage (P.isPullback.lift _ _ h)
   have hr : yoneda.map r = P.isPullback.lift _ _ h := Yoneda.fullyFaithful.map_preimage _
   have hrt : r ≫ P.target = u := Yoneda.fullyFaithful.map_injective (by
@@ -411,15 +414,15 @@ private theorem mem_subschemePoints_of_toSpace_eq
   have hv' : (BigFppfOver.toScheme B S hS).map r ≫ (BigFppfOver.toScheme B S hS).map P.source =
       (BigFppfOver.toScheme B S hS).map v := by
     rw [← Functor.map_comp, hrs]
-  exact (Subobject.factors_iff Z.1 _).mp
+  exact (Subobject.factors_iff Z.val _).mp
     (invariant_factorOfSiteRelation B S hS P.target P.source Z _ _ _ hu hv'
-      ((Subobject.factors_iff Z.1 ((BigFppfOver.toScheme B S hS).map v)).2 hv))
+      ((Subobject.factors_iff Z.val ((BigFppfOver.toScheme B S hS).map v)).2 hv))
 
 /-- The descent of an invariant subscheme of the atlas: the sheafification of the image of its
 functor of points along the atlas morphism. -/
 noncomputable def descendedInvariantSubfunctor
     (Z : GroupoidInvariantLocallyClosedSubscheme B S hS P.target P.source) : Subfunctor X :=
-  (Subfunctor.range ((subschemePoints B S hS Z.1).ι ≫ P.toSpace)).sheafify
+  (Subfunctor.range ((subschemePoints B S hS Z.val).ι ≫ P.toSpace)).sheafify
     (BigFppfOver.topology B S hS)
 
 /-- **The descent statement.** Pulling the descended subfunctor back along the atlas returns
@@ -427,17 +430,17 @@ exactly the functor of points of the invariant subscheme. -/
 theorem descendedInvariantSubfunctor_preimage
     (Z : GroupoidInvariantLocallyClosedSubscheme B S hS P.target P.source) :
     (descendedInvariantSubfunctor B S hS P Z).preimage P.toSpace =
-      subschemePoints B S hS Z.1 := by
+      subschemePoints B S hS Z.val := by
   let J := BigFppfOver.topology B S hS
-  let Q := subschemePoints B S hS Z.1
+  let Q := subschemePoints B S hS Z.val
   let k : Q.toFunctor ⟶ X := Q.ι ≫ P.toSpace
   ext T x
-  show P.toSpace.app T x ∈ ((Subfunctor.range k).sheafify J).obj T ↔ x ∈ Q.obj T
+  change P.toSpace.app T x ∈ ((Subfunctor.range k).sheafify J).obj T ↔ x ∈ Q.obj T
   refine ⟨fun hx => ?_, fun hx => Subfunctor.le_sheafify J (Subfunctor.range k) T ⟨⟨x, hx⟩, rfl⟩⟩
   · change (Subfunctor.range k).sieveOfSection (P.toSpace.app T x) ∈ J T.unop at hx
     have hQsheaf : Presieve.IsSheaf J Q.toFunctor :=
       (isSheaf_iff_isSheaf_of_type (J := J) (Q.toFunctor)).mp
-        (subschemePoints_isSheaf B S hS Z.1 Z.2.1)
+        (subschemePoints_isSheaf B S hS Z.val Z.property.1)
     have hbaseSheaf : Presieve.IsSheaf J (yoneda.obj P.U) :=
       (isSheaf_iff_isSheaf_of_type (J := J) (yoneda.obj P.U)).mp
         (isAlgebraicSpace_yoneda B S hS P.U).isSheaf
@@ -446,15 +449,15 @@ theorem descendedInvariantSubfunctor_preimage
       intro T' i hi
       change (X.map i.op) (P.toSpace.app T x) ∈ Set.range (k.app (Opposite.op T')) at hi
       obtain ⟨z, hz⟩ := hi
-      have hvalue : P.toSpace.app (op T') (i ≫ x) = P.toSpace.app (op T') z.1 :=
+      have hvalue : P.toSpace.app (op T') (i ≫ x) = P.toSpace.app (op T') z.val :=
         calc
           _ = (X.map i.op) (P.toSpace.app T x) := by
             simpa using NatTrans.naturality_apply P.toSpace i.op x
           _ = k.app (op T') z := hz.symm
-      show i ≫ x ∈ Q.obj (op T')
-      exact mem_subschemePoints_of_toSpace_eq B S hS P Z (u := i ≫ x) (v := z.1)
+      change i ≫ x ∈ Q.obj (op T')
+      exact mem_subschemePoints_of_toSpace_eq B S hS P Z (u := i ≫ x) (v := z.val)
         (yonedaEquiv.injective (by
-          simpa only [yonedaEquiv_comp, yonedaEquiv_yoneda_map] using hvalue)) z.2
+          simpa only [yonedaEquiv_comp, yonedaEquiv_yoneda_map] using hvalue)) z.property
     exact (Subfunctor.isSheaf_iff (G := Q) hbaseSheaf).mp hQsheaf T x hQcover
 
 /-- The inverse image of a subfunctor is the pullback of its inclusion. -/
@@ -466,7 +469,7 @@ theorem isPullback_subfunctor_preimage_base {C : Type*} [Category C] {F G : Cᵒ
     Subfunctor.lift (G := Z.preimage f) s.fst (by
       intro W x hx
       obtain ⟨y, rfl⟩ := hx
-      show f.app W (s.fst.app W y) ∈ Z.obj W
+      change f.app W (s.fst.app W y) ∈ Z.obj W
       have hh' : f.app W (s.fst.app W y) = Z.ι.app W (s.snd.app W y) := by
         simpa [NatTrans.comp_app] using congrFun (congrArg (fun k => k.app W) s.condition) y
       rw [hh']
@@ -506,16 +509,16 @@ theorem invariantDescentPullbackData_nonempty
     (P : Presentation B S hS X hX)
     (Z : GroupoidInvariantLocallyClosedSubscheme B S hS P.target P.source) :
     Nonempty (InvariantDescentPullbackData B S hS P Z) := by
-  have hZ : _root_.AlgebraicGeometry.IsImmersion Z.1.arrow := Z.2.1
-  let V := siteObjectOfImmersedSubobject B S hS Z.1 hZ
-  let p : V ⟶ P.U := Over.homMk (B.inclusion.preimage Z.1.arrow)
-  have hpmap : (BigFppfOver.toScheme B S hS).map p = Z.1.arrow :=
-    toScheme_map_homMk_preimage B S hS Z.1 hZ
+  have hZ : _root_.AlgebraicGeometry.IsImmersion Z.val.arrow := Z.property.1
+  let V := siteObjectOfImmersedSubobject B S hS Z.val hZ
+  let p : V ⟶ P.U := Over.homMk (B.inclusion.preimage Z.val.arrow)
+  have hpmap : (BigFppfOver.toScheme B S hS).map p = Z.val.arrow :=
+    toScheme_map_homMk_preimage B S hS Z.val hZ
   let Q := (descendedInvariantSubfunctor B S hS P Z).preimage P.toSpace
   have hQRange : Q = Subfunctor.range (yoneda.map p) :=
     (descendedInvariantSubfunctor_preimage B S hS P Z).trans
-      (subschemePoints_eq_range_of_isImmersion B S hS Z.1 hZ)
-  have : Mono p := mono_homMk_preimage B S hS Z.1 hZ
+      (subschemePoints_eq_range_of_isImmersion B S hS Z.val hZ)
+  have : Mono p := mono_homMk_preimage B S hS Z.val hZ
   let eRange : yoneda.obj V ≅ (Subfunctor.range (yoneda.map p)).toFunctor :=
     asIso (Subfunctor.toRange (yoneda.map p))
   let eQ : Q.toFunctor ≅ (Subfunctor.range (yoneda.map p)).toFunctor :=
@@ -527,7 +530,7 @@ theorem invariantDescentPullbackData_nonempty
       generalize hq : Q = Q' at hQRange ⊢
       cases hQRange
       rfl
-    show eRange.hom ≫ eQ.symm.hom ≫ Q.ι = yoneda.map p
+    change eRange.hom ≫ eQ.symm.hom ≫ Q.ι = yoneda.map p
     rw [htransport]
     exact Subfunctor.toRange_ι _
   let i := e.hom ≫ (descendedInvariantSubfunctor B S hS P Z).fromPreimage P.toSpace
@@ -555,9 +558,9 @@ structure QuotientSubspacePullbackData
   /-- Its morphism to the atlas. -/
   toAtlas : V ⟶ P.U
   /-- Its morphism to the subspace. -/
-  toSubspace : yoneda.obj V ⟶ W.1.toFunctor
+  toSubspace : yoneda.obj V ⟶ W.val.toFunctor
   /-- The two together form a pullback square over the atlas. -/
-  isPullback : IsPullback toSubspace (yoneda.map toAtlas) W.1.ι P.toSpace
+  isPullback : IsPullback toSubspace (yoneda.map toAtlas) W.val.ι P.toSpace
   /-- The morphism to the atlas is an immersion of schemes. -/
   immersion : _root_.AlgebraicGeometry.IsImmersion
     ((BigFppfOver.toScheme B S hS).map toAtlas)
@@ -569,8 +572,8 @@ theorem quotientSubspacePullbackData_nonempty
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hX : IsAlgebraicSpace B S hS X}
     (P : Presentation B S hS X hX) (W : LocallyClosedQuotientSubspace B S hS (X := X)) :
     Nonempty (QuotientSubspacePullbackData B S hS P W) := by
-  obtain ⟨V, p, i, hpull⟩ := W.2.2.rep P.toSpace
-  exact ⟨⟨V, p, i, hpull, W.2.2.property P.toSpace i p hpull⟩⟩
+  obtain ⟨V, p, i, hpull⟩ := W.property.2.rep P.toSpace
+  exact ⟨⟨V, p, i, hpull, W.property.2.property P.toSpace i p hpull⟩⟩
 
 /-- The subscheme of the atlas cut out by a locally closed subspace of the quotient. -/
 noncomputable def quotientSubspacePullbackSubobject
@@ -611,24 +614,24 @@ theorem presentation_locallySurjective :
 
 /-- A locally closed subspace of the quotient is determined by its base change to the atlas. -/
 theorem subspace_preimage_injective (W₁ W₂ : LocallyClosedQuotientSubspace B S hS (X := X))
-    (h : W₁.1.preimage P.toSpace = W₂.1.preimage P.toSpace) : W₁ = W₂ := by
+    (h : W₁.val.preimage P.toSpace = W₂.val.preimage P.toSpace) : W₁ = W₂ := by
   let J := BigFppfOver.topology B S hS
   have := presentation_locallySurjective B S hS P
   have hle (W V : LocallyClosedQuotientSubspace B S hS (X := X))
-      (he : W.1.preimage P.toSpace = V.1.preimage P.toSpace) : W.1 ≤ V.1 := by
+      (he : W.val.preimage P.toSpace = V.val.preimage P.toSpace) : W.val ≤ V.val := by
     intro T x hx
-    apply (Subfunctor.isSheaf_iff V.1 ((isSheaf_iff_isSheaf_of_type _ _).1 hX.isSheaf)).1
-      ((isSheaf_iff_isSheaf_of_type _ _).1 V.2.1.isSheaf) T x
+    apply (Subfunctor.isSheaf_iff V.val ((isSheaf_iff_isSheaf_of_type _ _).1 hX.isSheaf)).1
+      ((isSheaf_iff_isSheaf_of_type _ _).1 V.property.1.isSheaf) T x
     apply J.superset_covering ?_ (Presheaf.imageSieve_mem J P.toSpace x)
     intro T' i hi
     obtain ⟨y, hy⟩ := hi
-    show X.map i.op x ∈ V.1.obj (op T')
+    change X.map i.op x ∈ V.val.obj (op T')
     rw [← hy]
-    show y ∈ (V.1.preimage P.toSpace).obj (op T')
+    change y ∈ (V.val.preimage P.toSpace).obj (op T')
     rw [← he]
-    show P.toSpace.app (op T') y ∈ W.1.obj (op T')
+    change P.toSpace.app (op T') y ∈ W.val.obj (op T')
     rw [hy]
-    exact W.1.map i.op hx
+    exact W.val.map i.op hx
   exact Subtype.ext (le_antisymm (hle W₁ W₂ h) (hle W₂ W₁ h.symm))
 
 /-- The functor of points of the subobject given by a monomorphism `f : V ⟶ U` of the site is the
@@ -646,7 +649,7 @@ theorem range_eq_preimage_of_isPullback {C : Type*} [Category C] {F : Cᵒᵖ �
     (i : yoneda.obj V ⟶ W.toFunctor) (h : IsPullback i (yoneda.map p) W.ι q) :
     Subfunctor.range (yoneda.map p) = W.preimage q := by
   ext T x
-  show (∃ y, y ≫ p = x) ↔ q.app T x ∈ W.obj T
+  change (∃ y, y ≫ p = x) ↔ q.app T x ∈ W.obj T
   constructor
   · rintro ⟨y, rfl⟩
     have hh : (i.app T y).val = q.app T (y ≫ p) :=
@@ -657,7 +660,7 @@ theorem range_eq_preimage_of_isPullback {C : Type*} [Category C] {F : Cᵒᵖ �
     let a : yoneda.obj T.unop ⟶ W.toFunctor := yonedaEquiv.symm ⟨q.app T x, hx⟩
     have ha : a ≫ W.ι = yoneda.map x ≫ q := by
       ext T' y
-      show F.map y.op (q.app T x) = q.app T' (y ≫ x)
+      change F.map y.op (q.app T x) = q.app T' (y ≫ x)
       exact (NatTrans.naturality_apply q y.op x).symm
     let b := h.lift a (yoneda.map x) ha
     refine ⟨Yoneda.fullyFaithful.preimage b, ?_⟩
@@ -670,13 +673,13 @@ the base change of that subspace. -/
 theorem quotientSubspacePullbackSubobject_points
     (W : LocallyClosedQuotientSubspace B S hS (X := X)) :
     subschemePoints B S hS (quotientSubspacePullbackSubobject B S hS P W) =
-      W.1.preimage P.toSpace := by
+      W.val.preimage P.toSpace := by
   let d := Classical.choice (quotientSubspacePullbackData_nonempty B S hS P W)
   have := d.immersion
-  show subschemePoints B S hS
+  change subschemePoints B S hS
     (Subobject.mk ((BigFppfOver.toScheme B S hS).map d.toAtlas)) = _
   rw [subschemePoints_mk]
-  exact range_eq_preimage_of_isPullback W.1 P.toSpace d.toAtlas d.toSubspace d.isPullback
+  exact range_eq_preimage_of_isPullback W.val P.toSpace d.toAtlas d.toSubspace d.isPullback
 
 private theorem subobject_pullback_isImmersion {T V : Scheme.{u}} (f : T ⟶ V)
     (Z : Subobject V) (h : _root_.AlgebraicGeometry.IsImmersion Z.arrow) :
@@ -699,8 +702,8 @@ theorem quotientSubspacePullbackSubobject_relation
   rw [subschemePoints_pullback, subschemePoints_pullback,
     quotientSubspacePullbackSubobject_points]
   ext T x
-  show P.toSpace.app T ((yoneda.map P.target).app T x) ∈ W.1.obj T ↔
-    P.toSpace.app T ((yoneda.map P.source).app T x) ∈ W.1.obj T
+  change P.toSpace.app T ((yoneda.map P.target).app T x) ∈ W.val.obj T ↔
+    P.toSpace.app T ((yoneda.map P.source).app T x) ∈ W.val.obj T
   have hh : P.toSpace.app T ((yoneda.map P.target).app T x) =
       P.toSpace.app T ((yoneda.map P.source).app T x) :=
     congrFun (congrArg (fun k => k.app T) P.isPullback.w) x
@@ -742,7 +745,7 @@ theorem quotientSubspacePullbackSubobject_invariant
     change eqToHom hr.symm ≫ G.source.left ≫ eqToHom ho =
       (BigFppfOver.toScheme B S hS).map P.source at hh
     exact (cancel_epi (eqToHom hr.symm)).1 (hh.trans (by simp))
-  show (Subobject.pullback G.target.left).obj (Subobject.mk (Z.arrow ≫ eqToHom ho.symm)) =
+  change (Subobject.pullback G.target.left).obj (Subobject.mk (Z.arrow ≫ eqToHom ho.symm)) =
     (Subobject.pullback G.source.left).obj (Subobject.mk (Z.arrow ≫ eqToHom ho.symm))
   rw [he, ← Subobject.pullback_comp, ← Subobject.pullback_comp, ht, hs,
     Subobject.pullback_comp, Subobject.pullback_comp]
@@ -766,8 +769,8 @@ theorem pullbackInvariantSubscheme_descendedInvariantSubfunctor
   apply Subtype.ext
   apply subschemePoints_injective B S hS
   · exact (pullbackInvariantSubscheme B S hS P
-      ⟨descendedInvariantSubfunctor B S hS P Z, hd⟩).2.1
-  · exact Z.2.1
+      ⟨descendedInvariantSubfunctor B S hS P Z, hd⟩).property.1
+  · exact Z.property.1
   exact (quotientSubspacePullbackSubobject_points B S hS P _).trans
     (descendedInvariantSubfunctor_preimage B S hS P Z)
 

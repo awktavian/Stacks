@@ -101,34 +101,35 @@ theorem basicOpenRestrict_globalSectionVal (U : Y.Opens) (g : Γ(Y, U)) (i : Fin
 
 /-- **The sections of `𝒪_X` over a basic open of an affine open are a flat algebra over the
 sections on that affine open**, being a localization of them. -/
-theorem flat_sections_basicOpen (U : Y.affineOpens) (g : Γ(Y, U.1)) :
-    Module.Flat Γ(Y, U.1) Γ(Y, Y.basicOpen g) :=
-  have : IsLocalization.Away g Γ(Y, Y.basicOpen g) := U.2.isLocalization_basicOpen g
+theorem flat_sections_basicOpen (U : Y.affineOpens) (g : Γ(Y, U.val)) :
+    Module.Flat Γ(Y, U.val) Γ(Y, Y.basicOpen g) :=
+  have : IsLocalization.Away g Γ(Y, Y.basicOpen g) := U.property.isLocalization_basicOpen g
   IsLocalization.flat _ (Submonoid.powers g)
 
 /-- **The sections of a quasi-coherent module over a basic open of an affine open are the base
 change of its sections over that affine open**, along the flat algebra of the previous result.
 This is [Stacks, Tag 01P7], read through `IsLocalizedModule.isBaseChange`. -/
-def basicOpenModelIso (U : Y.affineOpens) [ℱ.IsQuasicoherent] (g : Γ(Y, U.1)) :
+def basicOpenModelIso (U : Y.affineOpens) [ℱ.IsQuasicoherent] (g : Γ(Y, U.val)) :
     (Stacks.KoszulProZero.modelSectionsFunctor
         (_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf)
-        (op (Y.basicOpen g)) (basicOpenRestrict Y U.1 g)).obj ℱ ≅
-      (rTensorFunctor (ModuleCat.of Γ(Y, U.1) Γ(Y, Y.basicOpen g))).obj
-        (ModuleCat.of Γ(Y, U.1) Γ(ℱ, U.1)) := by
-  haveI : IsLocalization.Away g Γ(Y, Y.basicOpen g) := U.2.isLocalization_basicOpen g
-  letI : Module Γ(Y, U.1) Γ(ℱ, Y.basicOpen g) :=
-    Module.compHom Γ(ℱ, Y.basicOpen g) (basicOpenRestrict Y U.1 g)
-  haveI : IsScalarTower Γ(Y, U.1) Γ(Y, Y.basicOpen g) Γ(ℱ, Y.basicOpen g) :=
+        (op (Y.basicOpen g)) (basicOpenRestrict Y U.val g)).obj ℱ ≅
+      (rTensorFunctor (ModuleCat.of Γ(Y, U.val) Γ(Y, Y.basicOpen g))).obj
+        (ModuleCat.of Γ(Y, U.val) Γ(ℱ, U.val)) := by
+  haveI : IsLocalization.Away g Γ(Y, Y.basicOpen g) := U.property.isLocalization_basicOpen g
+  letI : Module Γ(Y, U.val) Γ(ℱ, Y.basicOpen g) :=
+    Module.compHom Γ(ℱ, Y.basicOpen g) (basicOpenRestrict Y U.val g)
+  haveI : IsScalarTower Γ(Y, U.val) Γ(Y, Y.basicOpen g) Γ(ℱ, Y.basicOpen g) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   haveI : IsLocalizedModule.Away g
       (Scheme.Modules.restrictionLinearMap ℱ (homOfLE (Y.basicOpen_le g))) :=
-    isLocalizedModule_restriction_basicOpen_of_qcqs ℱ U.2.isCompact U.2.isQuasiSeparated g
+    isLocalizedModule_restriction_basicOpen_of_qcqs ℱ U.property.isCompact
+      U.property.isQuasiSeparated g
   have hbc : IsBaseChange Γ(Y, Y.basicOpen g)
       (Scheme.Modules.restrictionLinearMap ℱ (homOfLE (Y.basicOpen_le g))) :=
     IsLocalizedModule.isBaseChange (Submonoid.powers g) _ _
   exact LinearEquiv.toModuleIso
-    ((hbc.equiv.restrictScalars Γ(Y, U.1)).symm.trans
-      (TensorProduct.comm Γ(Y, U.1) Γ(Y, Y.basicOpen g) Γ(ℱ, U.1)))
+    ((hbc.equiv.restrictScalars Γ(Y, U.val)).symm.trans
+      (TensorProduct.comm Γ(Y, U.val) Γ(Y, Y.basicOpen g) Γ(ℱ, U.val)))
 
 end Model
 
@@ -167,44 +168,44 @@ theorem exists_koszulPowerComplexOnDown_homologyMap_eq_zero_of_coherent (n : ℕ
   obtain ⟨hqc, hft⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent ℱ
   have hW : ∀ W : Y.affineOpens,
-      IsNoetherianRing Γ(Y, W.1) ∧ Module.Finite Γ(Y, W.1) Γ(ℱ, W.1) := fun W =>
+      IsNoetherianRing Γ(Y, W.val) ∧ Module.Finite Γ(Y, W.val) Γ(ℱ, W.val) := fun W =>
     ⟨IsLocallyNoetherian.component_noetherian W,
-      AlgebraicGeometry.moduleFinite_sections_on_affine ℱ W.1 W.2⟩
+      AlgebraicGeometry.moduleFinite_sections_on_affine ℱ W.val W.property⟩
   have hlev : ∀ W : Y.affineOpens, ∃ m : ℕ, ∃ hnm : n ≤ m,
       CocyclesIntoCoboundaries
-        (modDown (A := Γ(Y, W.1)) (fun i => RingedSite.globalSectionVal (f i) (op W.1))
-          (ModuleCat.of Γ(Y, W.1) Γ(ℱ, W.1)) hnm) p := by
+        (modDown (A := Γ(Y, W.val)) (fun i => RingedSite.globalSectionVal (f i) (op W.val))
+          (ModuleCat.of Γ(Y, W.val) Γ(ℱ, W.val)) hnm) p := by
     intro W
     obtain ⟨_, _⟩ := hW W
     exact exists_modDown_cocyclesIntoCoboundaries _ _ n p hp
   choose cst hcstn hcst using hlev
-  have hcov : (Set.univ : Set Y) ⊆ ⋃ W : Y.affineOpens, (W.1 : Set Y) := by
+  have hcov : (Set.univ : Set Y) ⊆ ⋃ W : Y.affineOpens, (W.val : Set Y) := by
     intro x _
     exact Set.mem_iUnion.2 (TopologicalSpace.Opens.mem_iSup.mp
       ((iSup_affineOpens_eq_top Y).ge (Set.mem_univ x)))
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun W : Y.affineOpens => (W.1 : Set Y)) (fun W => W.1.2) hcov
-  have hcover : ∀ x : Y, ∃ W ∈ s, x ∈ W.1 := fun x => by simpa using hs (Set.mem_univ x)
+    (fun W : Y.affineOpens => (W.val : Set Y)) (fun W => W.val.is_open') hcov
+  have hcover : ∀ x : Y, ∃ W ∈ s, x ∈ W.val := fun x => by simpa using hs (Set.mem_univ x)
   refine ⟨n ⊔ s.sup cst, le_sup_left, ?_⟩
   refine homologyMap_eq_zero_of_sections _ f ℱ _ p (fun U => ?_)
-  refine ⟨fun V _ => ∃ (W : Y.affineOpens) (_ : W ∈ s) (g : Γ(Y, W.1)),
+  refine ⟨fun V _ => ∃ (W : Y.affineOpens) (_ : W ∈ s) (g : Γ(Y, W.val)),
     V = Y.basicOpen g, ?_, ?_⟩
   · intro x hxU
     obtain ⟨W, hWs, hxW⟩ := hcover x
-    obtain ⟨g, hgU, hxg⟩ := W.2.exists_basicOpen_le (⟨x, hxU⟩ : U.unop) hxW
+    obtain ⟨g, hgU, hxg⟩ := W.property.exists_basicOpen_le (⟨x, hxU⟩ : U.unop) hxW
     exact ⟨Y.basicOpen g, homOfLE hgU,
       ⟨Y.basicOpen g, 𝟙 _, homOfLE hgU, ⟨W, hWs, g, rfl⟩, by simp⟩, hxg⟩
   · rintro V i ⟨W, hWs, g, rfl⟩
     obtain ⟨_, _⟩ := hW W
-    have : Module.Flat Γ(Y, W.1) (ModuleCat.of Γ(Y, W.1) Γ(Y, Y.basicOpen g)) :=
+    have : Module.Flat Γ(Y, W.val) (ModuleCat.of Γ(Y, W.val) Γ(Y, Y.basicOpen g)) :=
       flat_sections_basicOpen Y W g
     have hle : cst W ≤ n ⊔ s.sup cst := le_sup_of_le_right (Finset.le_sup hWs)
-    exact sectionsCocyclesIntoCoboundaries_of_model _ f ℱ (A := Γ(Y, W.1))
-      (fun i => RingedSite.globalSectionVal (f i) (op W.1))
-      (ModuleCat.of Γ(Y, W.1) Γ(ℱ, W.1))
-      (ModuleCat.of Γ(Y, W.1) Γ(Y, Y.basicOpen g))
-      (op (Y.basicOpen g)) (basicOpenRestrict Y W.1 g)
-      (fun i => basicOpenRestrict_globalSectionVal Y f W.1 g i)
+    exact sectionsCocyclesIntoCoboundaries_of_model _ f ℱ (A := Γ(Y, W.val))
+      (fun i => RingedSite.globalSectionVal (f i) (op W.val))
+      (ModuleCat.of Γ(Y, W.val) Γ(ℱ, W.val))
+      (ModuleCat.of Γ(Y, W.val) Γ(Y, Y.basicOpen g))
+      (op (Y.basicOpen g)) (basicOpenRestrict Y W.val g)
+      (fun i => basicOpenRestrict_globalSectionVal Y f W.val g i)
       (basicOpenModelIso Y ℱ W g) _ p
       (cocyclesIntoCoboundaries_modDown_of_le _ _ hle (hcstn W) p (hcst W))
 

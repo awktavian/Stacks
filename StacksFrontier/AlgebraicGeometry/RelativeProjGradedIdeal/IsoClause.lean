@@ -91,11 +91,11 @@ public theorem ker_eq_of_forall_chart {Y₁ Y₂ : Scheme.{u}}
     (g₁ : Y₁ ⟶ (relativeProj 𝒜).scheme) (g₂ : Y₂ ⟶ (relativeProj 𝒜).scheme)
     [QuasiCompact g₁] [QuasiCompact g₂]
     (h : ∀ U : AffineOpen S,
-      (pullback.snd g₁ ((relativeProj 𝒜).chart U.1 U.2)).ker =
-        (pullback.snd g₂ ((relativeProj 𝒜).chart U.1 U.2)).ker) :
+      (pullback.snd g₁ ((relativeProj 𝒜).chart U.val U.property)).ker =
+        (pullback.snd g₂ ((relativeProj 𝒜).chart U.val U.property)).ker) :
     g₁.ker = g₂.ker :=
   KerChart.ker_eq_of_forall_chart g₁ g₂
-    (fun U : AffineOpen S => (relativeProj 𝒜).chart U.1 U.2)
+    (fun U : AffineOpen S => (relativeProj 𝒜).chart U.val U.property)
     (fun _ => pullback.snd _ _) (fun _ => pullback.fst _ _)
     (fun _ => (IsPullback.of_hasPullback _ _).flip)
     (fun _ => pullback.snd _ _) (fun _ => pullback.fst _ _)
@@ -131,21 +131,21 @@ of the graded quotient map of `Γ(U, 𝒜)` by `…sectionGradedIdeal`. -/
 public theorem ker_eq_quotAmbientHom_of_forall_chart {Z : Scheme.{u}}
     (i : Z ⟶ (relativeProj 𝒜).scheme) [IsClosedImmersion i]
     (h : ∀ U : AffineOpen S,
-      (pullback.snd i ((relativeProj 𝒜).chart U.1 U.2)).ker =
+      (pullback.snd i ((relativeProj 𝒜).chart U.val U.property)).ker =
         (ProjBundleSurjection.chartMap
-          (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.1 U.2).ker) :
+          (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.val U.property).ker) :
     i.ker = (quotAmbientHom 𝒜 ℐ hqc hℐ).ker := by
   have : IsClosedImmersion (quotAmbientHom 𝒜 ℐ hqc hℐ) :=
     isClosedImmersion_quotAmbientHom 𝒜 ℐ hqc hℐ
   exact KerChart.ker_eq_of_forall_chart i (quotAmbientHom 𝒜 ℐ hqc hℐ)
-    (fun U : AffineOpen S => (relativeProj 𝒜).chart U.1 U.2)
+    (fun U : AffineOpen S => (relativeProj 𝒜).chart U.val U.property)
     (fun _ => pullback.snd _ _) (fun _ => pullback.fst _ _)
     (fun _ => (IsPullback.of_hasPullback _ _).flip)
     (fun U => ProjBundleSurjection.chartMap
-      (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.1 U.2)
-    (fun U => (relativeProj (quotSheafGradedAlgebra 𝒜 ℐ hqc)).chart U.1 U.2)
+      (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.val U.property)
+    (fun U => (relativeProj (quotSheafGradedAlgebra 𝒜 ℐ hqc)).chart U.val U.property)
     (fun U => (ProjBundleSurjection.isPullback_chart
-      (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.1 U.2).flip)
+      (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.val U.property).flip)
     (ProjBundleSurjection.iSup_opensRange_chart_eq_top (relativeProj 𝒜)) h
 
 /-- **Tag 0801's graded-quotient presentation, reduced to the charts.** The two reductions of this
@@ -153,9 +153,9 @@ file, composed: a chart-by-chart equality of kernel ideal sheaves gives the whol
 public def gradedQuotientPresentation_of_forall_chart {Z : Scheme.{u}}
     (i : Z ⟶ (relativeProj 𝒜).scheme) [IsClosedImmersion i]
     (h : ∀ U : AffineOpen S,
-      (pullback.snd i ((relativeProj 𝒜).chart U.1 U.2)).ker =
+      (pullback.snd i ((relativeProj 𝒜).chart U.val U.property)).ker =
         (ProjBundleSurjection.chartMap
-          (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.1 U.2).ker) :
+          (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.val U.property).ker) :
     GradedQuotientPresentation 𝒜 i :=
   gradedQuotientPresentation_of_ker_eq 𝒜 ℐ hqc hℐ i
     (ker_eq_quotAmbientHom_of_forall_chart 𝒜 ℐ hqc hℐ i h)
@@ -170,9 +170,9 @@ public theorem ker_eq_kernelAmbientHom_of_forall_chart {ℬ : SheafGradedAlgebra
     (ψ : SheafGradedAlgebraHom 𝒜 ℬ) {Z : Scheme.{u}} (i : Z ⟶ (relativeProj 𝒜).scheme)
     [IsClosedImmersion i]
     (h : ∀ U : AffineOpen S,
-      (pullback.snd i ((relativeProj 𝒜).chart U.1 U.2)).ker =
+      (pullback.snd i ((relativeProj 𝒜).chart U.val U.property)).ker =
         (ProjBundleSurjection.chartMap
-          (surjectiveOnAffineSections_quotMkKernel ψ) U.1 U.2).ker) :
+          (surjectiveOnAffineSections_quotMkKernel ψ) U.val U.property).ker) :
     i.ker = (kernelAmbientHom ψ).ker :=
   ker_eq_quotAmbientHom_of_forall_chart 𝒜 (kernelGradedIdeal ψ)
     (isQuasicoherentQuotPieces_kernelGradedIdeal ψ)
@@ -183,9 +183,9 @@ public def gradedQuotientPresentation_kernel_of_forall_chart {ℬ : SheafGradedA
     (ψ : SheafGradedAlgebraHom 𝒜 ℬ) {Z : Scheme.{u}} (i : Z ⟶ (relativeProj 𝒜).scheme)
     [IsClosedImmersion i]
     (h : ∀ U : AffineOpen S,
-      (pullback.snd i ((relativeProj 𝒜).chart U.1 U.2)).ker =
+      (pullback.snd i ((relativeProj 𝒜).chart U.val U.property)).ker =
         (ProjBundleSurjection.chartMap
-          (surjectiveOnAffineSections_quotMkKernel ψ) U.1 U.2).ker) :
+          (surjectiveOnAffineSections_quotMkKernel ψ) U.val U.property).ker) :
     GradedQuotientPresentation 𝒜 i :=
   gradedQuotientPresentation_of_forall_chart 𝒜 (kernelGradedIdeal ψ)
     (isQuasicoherentQuotPieces_kernelGradedIdeal ψ)

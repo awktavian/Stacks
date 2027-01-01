@@ -284,10 +284,10 @@ end Witness
 section Spec
 
 /-- An ideal of a local ring contained in the Jacobson radical is proper. -/
-private theorem ne_top_of_le_jacobson_bot {A : Type u} [CommRing A] [IsLocalRing A] {I : Ideal A}
-    (h : I ≤ (⊥ : Ideal A).jacobson) : I ≠ ⊤ := by
-  rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] at h
-  exact fun htop ↦ (IsLocalRing.maximalIdeal.isMaximal A).ne_top (top_le_iff.mp (htop ▸ h))
+private theorem ne_top_of_le_ringJacobson {A : Type u} [CommRing A] [IsLocalRing A] {I : Ideal A}
+    (h : I ≤ Ring.jacobson A) : I ≠ ⊤ :=
+  ne_top_of_le_ne_top (IsLocalRing.maximalIdeal.isMaximal A).ne_top
+    (h.trans_eq (IsLocalRing.ringJacobson_eq_maximalIdeal A))
 
 /-- **The witness at the closed subscheme of a local affine scheme.** For a local ring `A` and a
 proper ideal `I`, restriction of global sections along `Spec (A/I) ⟶ Spec A` is bijective for every
@@ -329,7 +329,7 @@ public theorem bijective_zariskiGlobalSectionsMap_henselianPair
     Function.Bijective (zariskiGlobalSectionsMap.{u, v}
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) F) :=
   bijective_zariskiGlobalSectionsMap_specQuotient.{u, v} A I
-    (ne_top_of_le_jacobson_bot HenselianRing.jac) F
+    (ne_top_of_le_ringJacobson HenselianRing.jac) F
 
 /-- **The witness at a henselian pair with local base, in this library's spelling of the pair.**
 The same statement as `Stacks.EtaleCohomology.bijective_zariskiGlobalSectionsMap_henselianPair`
@@ -343,7 +343,7 @@ public theorem bijective_zariskiGlobalSectionsMap_of_henselianPair
     Function.Bijective (zariskiGlobalSectionsMap.{u, v}
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) F) :=
   bijective_zariskiGlobalSectionsMap_specQuotient.{u, v} A I
-    (ne_top_of_le_jacobson_bot h.le_jacobson) F
+    (ne_top_of_le_ringJacobson (h.le_jacobson.trans_eq Ideal.jacobson_bot)) F
 
 /-- **A dimensioned witness.** The `p`-adic integers with their maximal ideal form a henselian
 pair — they are `p`-adically complete — and hypothesis (1) of Tag 09ZF holds there. The scheme
@@ -390,7 +390,7 @@ public theorem not_forall_surjective_zariskiGlobalSectionsMap_intQuotient :
       (Ideal.Quotient.mk (Ideal.span {(2 : ℤ)})))).base ⊆
       ((PrimeSpectrum.basicOpen (3 : ℤ) : Opens (PrimeSpectrum ℤ)) : Set (PrimeSpectrum ℤ)) := by
     rintro x ⟨z, rfl⟩
-    show (3 : ℤ) ∉ _
+    change (3 : ℤ) ∉ _
     intro hmem
     have hz : (1 : ℤ ⧸ Ideal.span {(2 : ℤ)}) ∈ z.asIdeal := by
       rw [← hone]

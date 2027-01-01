@@ -103,7 +103,7 @@ private theorem EtaleNeighborhood.eq_of_fst_eq_of_snd_eq_point (f : X ⟶ S) {s 
     · simpa [ca, cb, Scheme.Pullback.carrierEquiv] using haX.trans hbX.symm
     · simpa [ca, cb, Scheme.Pullback.carrierEquiv] using haU.trans hbU.symm
   have hcbS : cb.1.s = U.toBase U.point := by
-    show f (pullback.fst f U.toBase b) = U.toBase U.point
+    change f (pullback.fst f U.toBase b) = U.toBase U.point
     rw [hbX, hx, U.map_point]
   have hca : ca = cb := by
     rw [Scheme.Pullback.carrierEquiv_eq_iff]
@@ -153,9 +153,10 @@ private theorem fiber_ι_comp_eq_singleton_of_le {Y Z : Scheme.{u}} {Q V : Y.Ope
   ext y
   constructor
   · intro hy
-    have hyv : (⟨y.1, hle' y.2⟩ : V) = v := (Set.ext_iff.mp hv ⟨y.1, hle' y.2⟩).mp hy
+    have hyv : (⟨y.val, hle' y.property⟩ : V) = v := (Set.ext_iff.mp hv
+        ⟨y.val, hle' y.property⟩).mp hy
     exact Set.mem_singleton_iff.mpr
-      (Subtype.ext (congrArg Subtype.val hyv : y.1 = (v : Y)))
+      (Subtype.ext (congrArg Subtype.val hyv : y.val = (v : Y)))
   · rintro rfl
     exact (Set.ext_iff.mp hv v).mpr rfl
 
@@ -170,14 +171,14 @@ private theorem _root_.TopologicalSpace.Opens.exists_pairwise_disjoint_isClosed_
   let Q (i : Fin n) : TopologicalSpace.Opens α :=
     ⟨(V i : Set α) \ ⋃ k : {k : Fin n // k.val < i.val}, (V k : Set α), by
       simpa [Set.sdiff_eq] using
-        (V i).2.inter (isClosed_iUnion_of_finite fun k : {k : Fin n // k.val < i.val} =>
+        (V i).is_open'.inter (isClosed_iUnion_of_finite fun k : {k : Fin n // k.val < i.val} =>
           hV k.val).isOpen_compl⟩
   refine ⟨Q, fun i => ?_, fun i => show (Q i : Set α) ⊆ V i from Set.sdiff_subset,
     fun i k hik => ?_, fun i y hy h => ?_⟩
   · dsimp only [Q]
     simpa [Set.sdiff_eq] using hV i |>.inter
-      (isOpen_iUnion fun k : {k : Fin n // k.val < i.val} => (V k).2).isClosed_compl
-  · show Disjoint (Q i : Set α) (Q k)
+      (isOpen_iUnion fun k : {k : Fin n // k.val < i.val} => (V k).is_open').isClosed_compl
+  · change Disjoint (Q i : Set α) (Q k)
     rw [Set.disjoint_left]
     intro y hyi hyk
     by_cases hlt : i.val < k.val
@@ -185,10 +186,10 @@ private theorem _root_.TopologicalSpace.Opens.exists_pairwise_disjoint_isClosed_
     · have hki : k.val < i.val :=
         lt_of_le_of_ne (le_of_not_gt hlt) (by simpa [Fin.ext_iff] using hik.symm)
       exact hyi.2 (Set.mem_iUnion.mpr ⟨⟨k, hki⟩, hyk.1⟩)
-  · show y ∈ (V i : Set α) \ ⋃ k : {k : Fin n // k.val < i.val}, (V k : Set α)
+  · change y ∈ (V i : Set α) \ ⋃ k : {k : Fin n // k.val < i.val}, (V k : Set α)
     refine ⟨hy, fun hm => ?_⟩
     obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hm
-    exact h k.1 k.2 hk
+    exact h k.val k.property hk
 
 /-- Pairwise disjoint opens together with the complement of their union decompose a scheme as
 the coproduct of the corresponding open subschemes. -/
@@ -229,7 +230,7 @@ private theorem isClosedImmersion_ι_of_option_compl {Y : Scheme.{u}} {n : ℕ}
   apply IsClosedImmersion.of_isPreimmersion
   rcases a with _ | i
   · simpa [Scheme.Opens.range_ι, hT] using
-      (isOpen_iUnion fun i => (T (some i)).2).isClosed_compl
+      (isOpen_iUnion fun i => (T (some i)).is_open').isClosed_compl
   · simpa [Scheme.Opens.range_ι] using hclosed i
 
 /-- **Stacks Project, Tag 02LN.** Finitely many distinct isolated points of a
@@ -315,16 +316,16 @@ private def sigmaOptionCoprodIso {α : Type} (P : Option α → Scheme.{u}) :
     | some i => Sigma.ι (fun i : α => P (some i)) i ≫ coprod.inr
   hom_inv_id := by
     apply coprod.hom_ext
-    · simp [coprod.inl_desc]
+    · simp
     · apply Sigma.hom_ext
       intro i
-      simp [coprod.inr_desc]
+      simp
   inv_hom_id := by
     apply Sigma.hom_ext
     intro a
     cases a with
-    | none => simp [coprod.inl_desc]
-    | some i => simp [Category.assoc, coprod.inr_desc]
+    | none => simp
+    | some i => simp [Category.assoc]
 
 /-- Composing a family with an equivalence turns its range into a preimage. -/
 private theorem range_equiv_comp {α β ι : Type*} (e : α ≃ β) (g : ι → α) :
@@ -340,7 +341,7 @@ private theorem isOpenImmersion_sigmaDesc_some {Y : Scheme.{u}} {α : Type}
       coprod.inr ≫ (sigmaOptionCoprodIso P).hom ≫ Sigma.desc j := by
     apply Sigma.hom_ext
     intro i
-    simp [sigmaOptionCoprodIso, coprod.inr_desc]
+    simp [sigmaOptionCoprodIso]
   rw [h]
   infer_instance
 
@@ -355,20 +356,20 @@ private theorem isCompl_opensRange_sigmaDesc_some {Y : Scheme.{u}} {α : Type}
     { toFun := fun z => q.hom z
       invFun := fun z => q.inv z
       left_inv := fun z => by
-        show (q.hom ≫ q.inv) z = z
+        change (q.hom ≫ q.inv) z = z
         simp
       right_inv := fun z => by
-        show (q.inv ≫ q.hom) z = z
+        change (q.inv ≫ q.hom) z = z
         simp }
   have hrange {A : Scheme.{u}} (g : A ⟶ P none ⨿ ∐ fun i => P (some i)) (h : A ⟶ Y)
       (hg : g ≫ q.hom = h) : Set.range h = E.symm ⁻¹' Set.range g := by
     rw [← hg]
     exact range_equiv_comp E ⇑g
-  have hW := hrange coprod.inl (j none) (by simp [q, sigmaOptionCoprodIso, coprod.inl_desc])
+  have hW := hrange coprod.inl (j none) (by simp [q, sigmaOptionCoprodIso])
   have hV := hrange coprod.inr (Sigma.desc fun i => j (some i)) (by
     apply Sigma.hom_ext
     intro i
-    simp [q, sigmaOptionCoprodIso, coprod.inr_desc])
+    simp [q, sigmaOptionCoprodIso])
   have hset : IsCompl (Set.range (j none)) (Set.range (Sigma.desc fun i => j (some i))) := by
     rw [hW, hV]
     exact (isCompl_range_inl_inr _ _).map (CompleteLatticeHom.setPreimage E.symm)
@@ -417,9 +418,9 @@ private theorem exists_isOpenImmersion_fiber_ι_comp_snd (f : X ⟶ S) (s : S)
 
 /-- An isolated point of the fibre over `s` stays isolated in the fibre over its own image. -/
 private theorem isOpen_singleton_asFiber_fiberHomeo (f : X ⟶ S) {s : S} {p : f.fiber s}
-    (hp : IsIsolatedPoint p) : IsOpen {f.asFiber ((f.fiberHomeo s) p).1} := by
-  set y := ((f.fiberHomeo s) p).1
-  have hy : f y = s := ((f.fiberHomeo s) p).2
+    (hp : IsIsolatedPoint p) : IsOpen {f.asFiber ((f.fiberHomeo s) p).val} := by
+  set y := ((f.fiberHomeo s) p).val
+  have hy : f y = s := ((f.fiberHomeo s) p).property
   have hi : IsOpen ({p} : Set (f.fiber s)) := hp
   have hset : f ⁻¹' {s} = f ⁻¹' {f y} := by
     ext z
@@ -430,10 +431,10 @@ private theorem isOpen_singleton_asFiber_fiberHomeo (f : X ⟶ S) {s : S} {p : f
     have hmid : (Homeomorph.setCongr hset) ((f.fiberHomeo s) p) =
         (⟨y, rfl⟩ : f ⁻¹' {f y}) := by
       apply Subtype.ext
-      show ((Set.equivOfEq hset) ((f.fiberHomeo s) p)).val = (f.fiberι s) p
+      change ((Set.equivOfEq hset) ((f.fiberHomeo s) p)).val = (f.fiberι s) p
       simpa [y, Scheme.Hom.fiberHomeo_apply] using
         congrArg Subtype.val (Set.equivOfEq_apply hset ((f.fiberHomeo s) p))
-    show (f.fiberHomeo (f y)).symm ((Homeomorph.setCongr hset) ((f.fiberHomeo s) p)) =
+    change (f.fiberHomeo (f y)).symm ((Homeomorph.setCongr hset) ((f.fiberHomeo s) p)) =
       (f.fiberHomeo (f y)).symm ⟨y, rfl⟩
     rw [hmid]
   simpa [hpoint] using H.isOpen_image.mpr hi
@@ -474,8 +475,8 @@ public theorem exists_elementaryEtaleNeighborhood_isCompl
   let : Fintype {x : f.fiber s // IsIsolatedPoint x} := hfinite.fintype
   let n := Fintype.card {x : f.fiber s // IsIsolatedPoint x}
   let ePoints : Fin n ≃ {x : f.fiber s // IsIsolatedPoint x} := (Fintype.equivFin _).symm
-  let x : Fin n → X := fun i => ((f.fiberHomeo s) (ePoints i).val).1
-  have hx : ∀ i, f (x i) = s := fun i => ((f.fiberHomeo s) (ePoints i).val).2
+  let x : Fin n → X := fun i => ((f.fiberHomeo s) (ePoints i).val).val
+  have hx : ∀ i, f (x i) = s := fun i => ((f.fiberHomeo s) (ePoints i).val).property
   have hxi : Function.Injective x := by
     intro i j hij
     apply ePoints.injective
@@ -504,10 +505,10 @@ public theorem exists_elementaryEtaleNeighborhood_isCompl
     have hzBase : h (h.fiberι U.point z) = U.point := by
       simpa [Scheme.Hom.fiberHomeo_apply] using (h.fiberHomeo U.point z).property
     refine hnone a ?_ i ?_
-    · show pullback.snd f U.toBase (j none a) = U.point
+    · change pullback.snd f U.toBase (j none a) = U.point
       rw [ha]
       exact hzBase
-    · show pullback.fst f U.toBase (j none a) = x i
+    · change pullback.fst f U.toBase (j none a) = x i
       rw [ha, ← hJproj, hiPoint]
       simp [x, Scheme.Hom.fiberHomeo_apply]
   refine ⟨U, hU, W, _, isCompl_opensRange_sigmaDesc_some P j,

@@ -55,12 +55,12 @@ def tuplePresheafWhiskerRightUliftIso {A P : Cᵒᵖ ⥤ Type w} (f : A ⟶ P) (
     tuplePresheaf (Functor.whiskerRight f uliftFunctor.{t}) r ≅
       tuplePresheaf f r ⋙ uliftFunctor.{t} where
   hom :=
-    { app := fun y => ↾fun a => ULift.up ⟨fun i => (a.1 i).down,
-        fun i => congrArg ULift.down (a.2 i)⟩
+    { app := fun y => ↾fun a => ULift.up ⟨fun i => (a.val i).down,
+        fun i => congrArg ULift.down (a.property i)⟩
       naturality := fun _ _ _ => rfl }
   inv :=
-    { app := fun y => ↾fun b => ⟨fun i => ULift.up (b.down.1 i),
-        fun i => congrArg ULift.up (b.down.2 i)⟩
+    { app := fun y => ↾fun b => ⟨fun i => ULift.up (b.down.val i),
+        fun i => congrArg ULift.up (b.down.property i)⟩
       naturality := fun _ _ _ => rfl }
 
 /-- `uliftYoneda` at a larger universe is `uliftYoneda` at a smaller one followed by

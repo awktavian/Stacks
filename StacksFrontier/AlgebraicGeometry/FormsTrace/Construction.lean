@@ -45,23 +45,24 @@ abbrev FramedOpen := {U : X.Opens // Stacks.FormsTrace.IsFramedOpen f U}
 omit [IsFinite f] in
 variable {f} in
 /-- A framed open is affine. -/
-theorem FramedOpen.isAffineOpen (U : f.FramedOpen) : IsAffineOpen U.1 := U.2.1
+theorem FramedOpen.isAffineOpen (U : f.FramedOpen) : IsAffineOpen U.val := U.property.1
 
 /-- The local trace maps on the framed opens, as a family indexed by the framed opens. -/
 abbrev framedLocalTrace (U : f.FramedOpen) (p : ℕ) :
-    letI := (f.app U.1).hom.toAlgebra
-    ⋀[Γ(Y, f ⁻¹ᵁ U.1)]^p Ω[Γ(Y, f ⁻¹ᵁ U.1)⁄ℤ] →ₗ[Γ(X, U.1)] ⋀[Γ(X, U.1)]^p Ω[Γ(X, U.1)⁄ℤ] :=
-  Stacks.FormsTrace.localTrace f U.1 p
+    letI := (f.app U.val).hom.toAlgebra
+    ⋀[Γ(Y, f ⁻¹ᵁ U.val)]^p Ω[Γ(Y, f ⁻¹ᵁ U.val)⁄ℤ] →ₗ[Γ(X, U.val)] ⋀[Γ(X, U.val)]^p Ω[Γ(X,
+        U.val)⁄ℤ] :=
+  Stacks.FormsTrace.localTrace f U.val p
 
 /-- The local trace maps commute with restriction between framed opens. -/
 theorem localTrace_isRestrictionCompatible [Flat f] [LocallyOfFinitePresentation f] :
-    IsRestrictionCompatible f (fun U : f.FramedOpen => U.1) (framedLocalTrace f) :=
-  fun U V h p η => Stacks.FormsTrace.localTrace_restrict f ⟨U.1, U.isAffineOpen⟩
-    ⟨V.1, V.isAffineOpen⟩ h U.2 V.2 p η
+    IsRestrictionCompatible f (fun U : f.FramedOpen => U.val) (framedLocalTrace f) :=
+  fun U V h p η => Stacks.FormsTrace.localTrace_restrict f ⟨U.val, U.isAffineOpen⟩
+    ⟨V.val, V.isAffineOpen⟩ h U.property V.property p η
 
 /-- The framed opens form a basis. -/
 theorem isBasis_range_framedOpen [Flat f] [LocallyOfFinitePresentation f] (hf : Syntomic f) :
-    Opens.IsBasis (Set.range fun U : f.FramedOpen => U.1) := by
+    Opens.IsBasis (Set.range fun U : f.FramedOpen => U.val) := by
   rw [Subtype.range_coe_subtype]
   exact Stacks.FormsTrace.isBasis_framedOpens f hf
 
@@ -78,8 +79,8 @@ def formsTrace (hf : Syntomic f) (p : ℕ) :
 /-- **On a framed open, the sections of `Θ^p_{Y/X}` are the local trace maps**, read through the
 identifications of sections with forms. -/
 theorem absoluteFormsSectionsEquiv_formsTrace_app (hf : Syntomic f) (p : ℕ) (U : f.FramedOpen)
-    (η : Γ(absoluteDifferentialForms Y p, f ⁻¹ᵁ U.1)) :
-    absoluteFormsSectionsEquiv X U.isAffineOpen p ((f.formsTrace hf p).app U.1 η) =
+    (η : Γ(absoluteDifferentialForms Y p, f ⁻¹ᵁ U.val)) :
+    absoluteFormsSectionsEquiv X U.isAffineOpen p ((f.formsTrace hf p).app U.val η) =
       framedLocalTrace f U p (absoluteFormsSectionsEquiv Y (U.isAffineOpen.preimage f) p η) := by
   have := AlgebraicGeometry.flat hf
   have := AlgebraicGeometry.locallyOfFinitePresentation hf
@@ -129,9 +130,9 @@ theorem formsTrace_deRhamComplex_d (hf : Syntomic f) (p : ℕ) (U : X.Opens)
   have := AlgebraicGeometry.flat hf
   have := AlgebraicGeometry.locallyOfFinitePresentation hf
   exact formsMapOfBasis_deRhamComplex_d f _ _ _ _
-    (fun U => let := (f.app U.1).hom.toAlgebra
+    (fun U => let := (f.app U.val).hom.toAlgebra
       Stacks.FormsTrace.commutesWithD_frameTrace
-        (Stacks.FormsTrace.framed_or_subsingleton_of_isFramedOpen f U.2)) p U η
+        (Stacks.FormsTrace.framed_or_subsingleton_of_isFramedOpen f U.property)) p U η
 
 /-- **The trace maps on forms are linear over the forms of `X`** (Stacks, Proposition 0FLC (2)):
 on the sections over any open `U` of `X`, `Θ^{q+p}(f^*ω ∧ η) = ω ∧ Θ^p(η)`. The products are
@@ -149,9 +150,9 @@ theorem formsTrace_mul_absoluteFormsPullback (hf : Syntomic f) (q p : ℕ) (U : 
   have := AlgebraicGeometry.flat hf
   have := AlgebraicGeometry.locallyOfFinitePresentation hf
   exact formsMapOfBasis_mul_absoluteFormsPullback f _ _ _ _
-    (fun U => let := (f.app U.1).hom.toAlgebra
+    (fun U => let := (f.app U.val).hom.toAlgebra
       Stacks.FormsTrace.isWedgeLinear_frameTrace
-        (Stacks.FormsTrace.framed_or_subsingleton_of_isFramedOpen f U.2)) q p U ω η
+        (Stacks.FormsTrace.framed_or_subsingleton_of_isFramedOpen f U.property)) q p U ω η
 
 /-- **Property (1) of Stacks, Lemma 0FLB for the trace maps on forms**: on the sections over any
 open `U` of `X`, `Θ^p(b · f^*ω) = Trace_f(b) · ω`. -/
@@ -165,10 +166,10 @@ theorem formsTrace_smul_absoluteFormsPullback (hf : Syntomic f) (p : ℕ) (U : X
   have := AlgebraicGeometry.locallyOfFinitePresentation hf
   exact formsMapOfBasis_smul_absoluteFormsPullback f _ _ _ _
     (fun U => by
-      let := (f.app U.1).hom.toAlgebra
+      let := (f.app U.val).hom.toAlgebra
       intro _ _
       exact Stacks.FormsTrace.isFormsTrace_frameTrace
-        (Stacks.FormsTrace.framed_or_subsingleton_of_isFramedOpen f U.2)) p U b ω
+        (Stacks.FormsTrace.framed_or_subsingleton_of_isFramedOpen f U.property)) p U b ω
 
 end AlgebraicGeometry.Scheme.Hom
 

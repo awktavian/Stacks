@@ -145,7 +145,7 @@ def mapHomologyData (K : CochainComplex A ℤ) (i : ℤ) :
 def mapHomology (K : CochainComplex A ℤ) (i : ℤ) :
     G.obj (K.homology i) ⟶
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homology i :=
-  (mapHomologyData G K i).1
+  (mapHomologyData G K i).val
 
 /-- **The cycle-class equation defining `mapHomology`.** -/
 @[reassoc]
@@ -153,7 +153,7 @@ theorem homologyπ_comp_mapHomology (K : CochainComplex A ℤ) (i : ℤ) :
     G.map (K.homologyπ i) ≫ mapHomology G K i =
       mapCycles G K i ≫
         ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homologyπ i :=
-  (mapHomologyData G K i).2
+  (mapHomologyData G K i).property
 
 /-- **The cycle-class equation determines `mapHomology`.** Any map out of `G(H^i K)` satisfying it
 is `mapHomology`. -/

@@ -64,6 +64,29 @@ computed on the latter as well, the `Ext`-acyclic class satisfying the hypothese
 * [Stacks Project, Tag 08P9](https://stacks.math.columbia.edu/tag/08P9)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianInverseImage_isRightAdjoint
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianLowerShriek_additive
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianLowerShriek_preservesFiniteColimits
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseOver
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_baseSheaves
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_totalSheaves
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isIso_moduleLowerShriekForgetComparison
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveBaseTopology
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -89,6 +112,10 @@ theorem subsingleton_ext_leftAdjoint_obj {B : Type*} [Category* B] [Abelian B] [
 end Stacks.Cohomology
 
 namespace Stacks.Sites.FibredCategory.FibredCategorySituation
+
+attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
+  hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy_anyUniverse
+  isContinuous_overPost_of_fibredCategorySituation
 
 universe uD vD uC vC w
 
@@ -116,7 +143,7 @@ def cartesianLiftRestrictionAdjunction :
 
 /-- The restriction along the cartesian lifts at `U` preserves zero morphisms, being a composite
 of two restrictions along functors of sites. -/
-instance cartesianLiftRestriction_preservesZeroMorphisms :
+theorem cartesianLiftRestriction_preservesZeroMorphisms :
     (s.cartesianLiftRestriction U).PreservesZeroMorphisms := by
   let := (localizedProjectionSection s U).cartesianSection_isContinuous
   have : (s.topology.overPullback AddCommGrpCat.{max w uD vD uC vC} U).Additive :=
@@ -127,6 +154,8 @@ instance cartesianLiftRestriction_preservesZeroMorphisms :
     Functor.additive_sheafPushforwardContinuous _ _ _ AddCommGrpCat.{max w uD vD uC vC}
   have : (s.cartesianLiftRestriction U).Additive := inferInstanceAs (Functor.Additive (_ ⋙ _))
   exact Functor.preservesZeroMorphisms_of_additive _
+
+attribute [local instance] cartesianLiftRestriction_preservesZeroMorphisms
 
 /-- **Stacks 0D6X for the projection of a fibred category, for the extension by zero of an
 inverse image along the localized projection.** For an abelian sheaf `X` on the localized base
@@ -180,6 +209,8 @@ theorem extAcyclic_toSheaf_extensionByZeroUnit_totalModuleRing :
 
 end ExtAcyclic
 
+attribute [local instance] cartesianLiftRestriction_preservesZeroMorphisms
+
 /-- Families of abelian sheaves on the total category, indexed by a type of the coefficient
 universe, have a coproduct. -/
 private instance hasCoproduct_sheafAb {ι : Type (max w uD vD uC vC)}
@@ -220,12 +251,6 @@ theorem extAcyclic_biprod {X Y : Sheaf s.topology AddCommGrpCat.{max w uD vD uC 
   exact s.abelianLowerShriekAdjunction.extAcyclic_of_iso (biprod.isoCoprod X Y).symm
     (s.abelianLowerShriekAdjunction.extAcyclic_coproduct (pairFunction X Y)
       (by rintro (_ | _) <;> assumption))
-
-/-- The `Ext`-acyclic abelian sheaves for `π_! ⊣ π⁻¹` contain a zero object. -/
-instance containsZero_extAcyclic :
-    s.abelianLowerShriekAdjunction.extAcyclic.ContainsZero :=
-  ⟨(HasZeroObject.zero (C := Sheaf s.topology AddCommGrpCat.{max w uD vD uC vC})).elim
-    fun Z hZ => ⟨Z, hZ, s.abelianLowerShriekAdjunction.extAcyclic_of_isZero hZ⟩⟩
 
 variable {s} in
 /-- A direct sum of the free abelian sheaves `j_{U!} ℤ_U` is `Ext`-acyclic for `π_! ⊣ π⁻¹`: this
@@ -290,16 +315,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 open Stacks.Cohomology.DerivedLowerShriek
 
-/-- **Stacks 07AC for `π_!` on sheaves of modules, existence**: degreewise `π_!` has a pointwise
-left derived functor along the quasi-isomorphisms of `Mod(O_C)`, the acyclicity statement being
-`moduleLowerShriekAcyclic`. -/
-instance hasPointwiseLeftDerivedFunctor_moduleLowerShriekOnHomotopy :
-    (lowerShriekOnHomotopy s.topology s.base.J s.p s.baseModuleRing ⋙
-      DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
-      (sourceQuasiIso s.topology s.base.J s.p s.baseModuleRing) :=
-  hasPointwiseLeftDerivedLowerShriek_of_acyclic s.topology s.base.J s.p s.baseModuleRing
-    s.moduleLowerShriekAcyclic
-
 /-- `Lπ_! : D(O_C) ⥤ D(O_D)`, the total left derived functor of `π_!` on sheaves of modules. -/
 abbrev derivedModuleLowerShriekAtBaseModuleRing :
     DerivedCategory (SheafOfModules.{max w uD vD uC vC} s.totalModuleRing) ⥤
@@ -314,7 +329,7 @@ abbrev derivedModuleRestriction :
 
 /-- `Lπ_!` is absolute: it stays a left derived functor after composition with any functor out of
 `D(O_D)`, being computed by resolutions. -/
-instance isLeftDerivedFunctor_derivedModuleLowerShriek_comp (E : Type*) [Category E]
+theorem isLeftDerivedFunctor_derivedModuleLowerShriek_comp (E : Type*) [Category E]
     (G : DerivedCategory (SheafOfModules.{max w uD vD uC vC} s.baseModuleRing) ⥤ E) :
     (s.derivedModuleLowerShriekAtBaseModuleRing ⋙ G).IsLeftDerivedFunctor
       ((Functor.associator DerivedCategory.Qh s.derivedModuleLowerShriekAtBaseModuleRing G).inv ≫
@@ -323,6 +338,8 @@ instance isLeftDerivedFunctor_derivedModuleLowerShriek_comp (E : Type*) [Categor
       (sourceQuasiIso s.topology s.base.J s.p s.baseModuleRing) :=
   isLeftDerivedFunctor_derivedLowerShriek_comp_of_acyclic s.topology s.base.J s.p
     s.baseModuleRing s.moduleLowerShriekAcyclic G
+
+attribute [local instance] isLeftDerivedFunctor_derivedModuleLowerShriek_comp
 
 /-- **Stacks 09CY, the derived `Lπ_!` on sheaves of modules.** The unbounded left derived functor
 `Lπ_! : D(O_C) ⥤ D(O_D)` of the lower-shriek functor on sheaves of modules exists and is left
@@ -442,8 +459,7 @@ instance isIso_derivedModuleLowerShriekForgetComparison :
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
           (((SheafOfModules.toSheaf.{max w uD vD uC vC} s.totalModuleRing).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj S))) :=
-      CategoryTheory.LeftDerivedByResolutions.isIso_app_of_derives _ _ hder' DerivedCategory.Qh
-        _ _ ⟨_, ⟨_, hS', ⟨Iso.refl _⟩⟩⟩
+      hder'.isIso' _ ⟨_, ⟨_, hS', ⟨Iso.refl _⟩⟩⟩
     have h1' : IsIso ((derivedLowerShriekAbelianComparison s.topology s.base.J s.p).app
         (((forgetSourceModules s.topology s.base.J s.p s.baseModuleRing).mapHomotopyCategory
           (ComplexShape.up ℤ)).obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj S))) :=

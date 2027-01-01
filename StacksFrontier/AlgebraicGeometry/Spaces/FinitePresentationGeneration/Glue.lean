@@ -73,6 +73,9 @@ not instances for `AlgebraicGeometry.Space.smallEtaleRingedSite` and are restate
 * [Stacks Project, Tag 04K5](https://stacks.math.columbia.edu/tag/04K5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -83,13 +86,13 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 section Construction
 
-variable (GU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2)
-  (H : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)
+variable (GU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property)
+  (H : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)
   (θ : (etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq)).obj H ≅
       (etaleModulePullback.{u, u} B S hS (edsFst B S hS hsq) (isEtale_edsFst B S hS hsq)).obj GU)
 
@@ -154,9 +157,9 @@ abbrev edsGlueαV :=
 invertible on stalks**: every lift of the point to the étale algebraic space lifts uniquely to
 the intersection, so the counit of `q_!` is invertible on the stalks at all those lifts, and
 Equation 08GU assembles them. -/
-theorem isIso_sheafFiber_edsGlueRight_of_mem (x : GeometricPoint B S hS W.1)
+theorem isIso_sheafFiber_edsGlueRight_of_mem (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
-    IsIso ((etaleSitePoint B S hS W.1 x W.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS W.obj x W.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS W)).map (edsGlueRight B S hS hsq H))) :=
   isIso_sheafFiber_toSheaf_etaleModuleShriek_map_of_lifts B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq) x _ fun t => by
@@ -166,14 +169,10 @@ theorem isIso_sheafFiber_edsGlueRight_of_mem (x : GeometricPoint B S hS W.1)
       exact isIso_sheafFiber_etaleModuleCounit_of_unique B S hS (edsSnd B S hS hsq)
         (isEtale_edsSnd B S hS hsq) (liftGeometricPoint B S hS (edsEtaleHom B S hS hsq) t) H
 
-variable
-  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-
 /-- **The common source `j_{V!} q_!(H|_P)` of the glueing pushout has vanishing stalk at a
 geometric point outside the open subspace**: it is the extension by zero from the
 intersection, to which such a point does not lift. -/
-theorem isZero_edsModuleStalk_edsGlueSource_of_notMem (x : GeometricPoint B S hS W.1)
+theorem isZero_edsModuleStalk_edsGlueSource_of_notMem (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     IsZero ((edsModuleStalk B S hS x).obj
       ((etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
@@ -202,7 +201,7 @@ theorem isZero_edsModuleStalk_edsGlueSource_of_notMem (x : GeometricPoint B S hS
 
 /-- **The extension by zero from the open subspace of an arbitrary module has vanishing stalk at
 a geometric point outside the open subspace.** -/
-theorem isZero_edsModuleStalk_edsOpen_shriek_obj_of_notMem (x : GeometricPoint B S hS W.1)
+theorem isZero_edsModuleStalk_edsOpen_shriek_obj_of_notMem (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     IsZero ((edsModuleStalk B S hS x).obj
       ((etaleModuleLowerShriek B S hS (edsOpenHom B S hS hsq)
@@ -212,16 +211,20 @@ theorem isZero_edsModuleStalk_edsOpen_shriek_obj_of_notMem (x : GeometricPoint B
     (isZero_sheafFiber_etaleModuleShriek_of_isEmpty B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq) x _)
 
+variable
+  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+
 /-- **At a geometric point of the open subspace the first coprojection of the glueing pushout
 is invertible on stalks**: the stalk functor preserves the pushout, and the second map is
 invertible on the stalk there. -/
-theorem isIso_sheafFiber_edsGlue_inl_of_mem (x : GeometricPoint B S hS W.1)
+theorem isIso_sheafFiber_edsGlue_inl_of_mem (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
-    IsIso ((etaleSitePoint B S hS W.1 x W.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS W.obj x W.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS W)).map
         (pushout.inl (edsGlueLeft B S hS hsq GU H θ) (edsGlueRight B S hS hsq H)))) := by
   obtain ⟨_, _⟩ := (exactFunctor_iff _).mp
-    (Stacks.exactFunctor_sheafModuleFiber (etaleSitePoint B S hS W.1 x W.2)
+    (Stacks.exactFunctor_sheafModuleFiber (etaleSitePoint B S hS W.obj x W.property)
       (etaleRingSheaf B S hS W))
   have hp := (IsPushout.of_hasPushout (edsGlueLeft B S hS hsq GU H θ)
     (edsGlueRight B S hS hsq H)).map (edsModuleStalk B S hS x)
@@ -233,13 +236,13 @@ theorem isIso_sheafFiber_edsGlue_inl_of_mem (x : GeometricPoint B S hS W.1)
 /-- **At a geometric point outside the open subspace the second coprojection of the glueing
 pushout is invertible on stalks**: the stalk functor preserves the pushout, and the first map
 is a map between vanishing stalks there. -/
-theorem isIso_sheafFiber_edsGlue_inr_of_notMem (x : GeometricPoint B S hS W.1)
+theorem isIso_sheafFiber_edsGlue_inr_of_notMem (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
-    IsIso ((etaleSitePoint B S hS W.1 x W.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS W.obj x W.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS W)).map
         (pushout.inr (edsGlueLeft B S hS hsq GU H θ) (edsGlueRight B S hS hsq H)))) := by
   obtain ⟨_, _⟩ := (exactFunctor_iff _).mp
-    (Stacks.exactFunctor_sheafModuleFiber (etaleSitePoint B S hS W.1 x W.2)
+    (Stacks.exactFunctor_sheafModuleFiber (etaleSitePoint B S hS W.obj x W.property)
       (etaleRingSheaf B S hS W))
   have hp := (IsPushout.of_hasPushout (edsGlueLeft B S hS hsq GU H θ)
     (edsGlueRight B S hS hsq H)).map (edsModuleStalk B S hS x)
@@ -252,13 +255,13 @@ theorem isIso_sheafFiber_edsGlue_inr_of_notMem (x : GeometricPoint B S hS W.1)
 /-- If `x̄` has a unique lift along an étale `f`, then `η_M ≫ f^*g` is invertible on the stalk at
 a point `ȳ` over `x̄` as soon as `g : f_!M ⟶ N` is invertible on the stalk at `x̄`. -/
 private theorem isIso_sheafFiber_unit_comp_pullback_map {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (y : GeometricPoint B S hS X.1)
+    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (y : GeometricPoint B S hS X.obj)
     [Unique (GeometricPointLift B S hS f.hom (geometricPointMap f.hom y))]
-    (M : Modules.{u, u} B S hS X.1 X.2) {N : Modules.{u, u} B S hS Y.1 Y.2}
+    (M : Modules.{u, u} B S hS X.obj X.property) {N : Modules.{u, u} B S hS Y.obj Y.property}
     (g : (etaleModuleLowerShriek B S hS f hf).obj M ⟶ N)
-    (hg : IsIso ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom y) Y.2).sheafFiber.map
+    (hg : IsIso ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom y) Y.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map g))) :
-    IsIso ((etaleSitePoint B S hS X.1 y X.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS X.obj y X.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map
         ((etaleModuleLowerShriekAdjunction B S hS f hf).unit.app M ≫
           (etaleModulePullback.{u, u} B S hS f hf).map g))) := by
@@ -267,32 +270,32 @@ private theorem isIso_sheafFiber_unit_comp_pullback_map {X Y : AlgebraicSpaces B
   have h₂ := (isIso_sheafFiber_etaleModulePullback_map_iff B S hS f hf
     (tautologicalGeometricPointLift B S hS f y) g).2 hg
   have e := (SheafOfModules.toSheaf (etaleRingSheaf B S hS X) ⋙
-    (etaleSitePoint B S hS X.1 y X.2).sheafFiber (A := AddCommGrpCat.{u})).map_comp
+    (etaleSitePoint B S hS X.obj y X.property).sheafFiber (A := AddCommGrpCat.{u})).map_comp
     ((etaleModuleLowerShriekAdjunction B S hS f hf).unit.app M)
     ((etaleModulePullback.{u, u} B S hS f hf).map g)
   exact e ▸ IsIso.comp_isIso' h₁ h₂
 
-omit [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+omit [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The comparison `α_U : G_U ⟶ G|_U` of the glueing is invertible.**  At a geometric point
 `ȳ` of `U` with image `x̄` in `W`, the unit of `j_{U!}` is invertible on the stalk because `x̄`
 lifts uniquely to `U`, and the restriction of the first coprojection has, by Equation 08GT, the
 stalk at `x̄` of that coprojection, which is invertible. -/
 theorem isIso_edsGlueαU : IsIso (edsGlueαU B S hS hsq GU H θ) := by
-  refine isIso_of_isIso_geometricModuleStalk B S hS _ (edsOpen B S hS hsq).2
+  refine isIso_of_isIso_geometricModuleStalk B S hS _ (edsOpen B S hS hsq).property
     (etaleRingSheaf B S hS (edsOpen B S hS hsq)) _ fun y => ?_
   refine isIso_edsModuleStalk_of_isIso_sheafFiber B S hS _ y ?_
   have hx : (geometricPointMap (edsOpenHom B S hS hsq).hom y).image ∈
       Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) :=
-    (nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.2 Uo hsq.isOpenSubspace
+    (nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.property Uo hsq.isOpenSubspace
       _).1 ⟨tautologicalGeometricPointLift B S hS (edsOpenHom B S hS hsq) y⟩
   have := unique_geometricPointLift_edsOpenHom_of_mem B S hS hsq _ hx
   exact isIso_sheafFiber_unit_comp_pullback_map B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq) y GU _
     (isIso_sheafFiber_edsGlue_inl_of_mem B S hS hsq GU H θ _ hx)
 
-omit [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+omit [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The comparison `α_V : H ⟶ G|_V` of the glueing is invertible.**  At a geometric point `ȳ`
 of `V` over a point `x̄ ∉ U`, the unit of `j_{V!}` is invertible on the stalk because `x̄` lifts
 uniquely to `V`, and the restriction of the second coprojection has, by Equation 08GT, the stalk
@@ -311,7 +314,7 @@ theorem isIso_edsGlueαV : IsIso (edsGlueαV B S hS hsq GU H θ) := by
     Iso.isIso_hom ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsInter B S hS hsq))).mapIso
       (@asIso _ _ _ _ ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
         (isEtale_edsSnd B S hS hsq)).map (edsGlueαV B S hS hsq GU H θ)) hP))
-  refine isIso_of_isIso_geometricModuleStalk B S hS _ (edsEtale B S hS hsq).2
+  refine isIso_of_isIso_geometricModuleStalk B S hS _ (edsEtale B S hS hsq).property
     (etaleRingSheaf B S hS (edsEtale B S hS hsq)) _ fun y => ?_
   refine isIso_edsModuleStalk_of_isIso_sheafFiber B S hS _ y ?_
   by_cases hx : (geometricPointMap (edsEtaleHom B S hS hsq).hom y).image ∈
@@ -334,9 +337,9 @@ identification `θ : H|_P ≅ G_U|_P` over the intersection compatible with the 
 there is an `𝒪_W`-module `G` with a map to `F` whose restrictions to `U` and to `V` are `G_U` and
 `H`, compatibly with the maps to `F`. -/
 theorem exists_glue_hom_of_isElementaryDistinguishedSquare
-    (F : Modules.{u, u} B S hS W.1 W.2)
-    (GU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2)
-    (H : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)
+    (F : Modules.{u, u} B S hS W.obj W.property)
+    (GU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property)
+    (H : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)
     (ψU : GU ⟶ (etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj F)
     (ψV : H ⟶ (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -347,7 +350,7 @@ theorem exists_glue_hom_of_isElementaryDistinguishedSquare
           (isEtale_edsFst B S hS hsq)).map ψU ≫ (edsFactorIsoOpen B S hS hsq).hom.app F =
       (etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq)).map ψV ≫
         (edsFactorIsoEtale B S hS hsq).hom.app F) :
-    ∃ (G : Modules.{u, u} B S hS W.1 W.2) (ψ : G ⟶ F)
+    ∃ (G : Modules.{u, u} B S hS W.obj W.property) (ψ : G ⟶ F)
       (αU : GU ⟶ (etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).obj G)
       (αV : H ⟶ (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)

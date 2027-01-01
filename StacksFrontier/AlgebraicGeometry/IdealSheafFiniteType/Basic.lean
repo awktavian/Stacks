@@ -3,6 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Limits.ClosedImmersionFinitePresentationLimit
 public import StacksFrontier.AlgebraicGeometry.Morphisms.FinitePresentation.LocallyNoetherian
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+import Mathlib.RingTheory.Localization.Finiteness
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
@@ -98,20 +99,20 @@ theorem exists_fg_le_map_eq {R S : Type*} [CommRing R] [CommRing S] (φ : R →+
   obtain ⟨t, ht⟩ := h
   have hmap : a.map φ = ⨆ x : a, Ideal.span {φ (x : R)} := by
     refine le_antisymm ?_ (iSup_le fun x ↦
-      (Ideal.span_singleton_le_iff_mem _).2 (Ideal.mem_map_of_mem φ x.2))
+      (Ideal.span_singleton_le_iff_mem _).2 (Ideal.mem_map_of_mem φ x.property))
     rw [Ideal.map_le_iff_le_comap]
     intro r hr
     exact Ideal.mem_comap.2 (Submodule.mem_iSup_of_mem (⟨r, hr⟩ : a) (Ideal.subset_span rfl))
   have hfin : ∀ y ∈ t, ∃ s : Finset a, y ∈ ⨆ x ∈ s, Ideal.span {φ (x : R)} := fun y hy ↦
     Submodule.mem_iSup_iff_exists_finset.1 (hmap ▸ ht ▸ Ideal.subset_span hy)
   choose s hs using hfin
-  set S₀ : Finset a := t.attach.biUnion (fun y ↦ s y.1 y.2) with hS₀
+  set S₀ : Finset a := t.attach.biUnion (fun y ↦ s y.val y.property) with hS₀
   have hle : Ideal.span ((S₀.image (fun x : a ↦ (x : R)) : Finset R) : Set R) ≤ a := by
     rw [Ideal.span_le]
     intro r hr
     simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe] at hr
     obtain ⟨x, -, rfl⟩ := hr
-    exact x.2
+    exact x.property
   refine ⟨_, hle, Submodule.fg_span (Set.toFinite _), le_antisymm (Ideal.map_mono hle) ?_⟩
   rw [← ht, Ideal.span_le]
   intro y hy
@@ -141,19 +142,19 @@ variable {Y : Scheme.{u}}
 that open by basic opens: the ideal over a basic open is the localization of the ideal above
 it, so `Ideal.fg_of_localizationSpan` applies. -/
 theorem fg_ideal_of_fg_basicOpen (I : Y.IdealSheafData) (A : Y.affineOpens)
-    (s : Set Γ(Y, A.1)) (hs : Ideal.span s = ⊤)
-    (h : ∀ g : s, (I.ideal (Y.affineBasicOpen (U := A) g.1)).FG) :
+    (s : Set Γ(Y, A.val)) (hs : Ideal.span s = ⊤)
+    (h : ∀ g : s, (I.ideal (Y.affineBasicOpen (U := A) g.val)).FG) :
     (I.ideal A).FG := by
   refine Ideal.fg_of_localizationSpan s hs fun g ↦ ?_
-  have hL := A.2.isLocalization_basicOpen (g : Γ(Y, A.1))
+  have hL := A.property.isLocalization_basicOpen (g : Γ(Y, A.val))
   have hfg := h g
-  rw [← I.map_ideal_basicOpen A (g : Γ(Y, A.1))] at hfg
-  have hres : (Y.presheaf.map (homOfLE (Y.basicOpen_le (g : Γ(Y, A.1)))).op).hom =
-      algebraMap Γ(Y, A.1) Γ(Y, Y.basicOpen (g : Γ(Y, A.1))) := rfl
+  rw [← I.map_ideal_basicOpen A (g : Γ(Y, A.val))] at hfg
+  have hres : (Y.presheaf.map (homOfLE (Y.basicOpen_le (g : Γ(Y, A.val)))).op).hom =
+      algebraMap Γ(Y, A.val) Γ(Y, Y.basicOpen (g : Γ(Y, A.val))) := rfl
   rw [hres] at hfg
-  let e : Γ(Y, Y.basicOpen (g : Γ(Y, A.1))) ≃ₐ[Γ(Y, A.1)]
-      Localization.Away (g : Γ(Y, A.1)) :=
-    IsLocalization.algEquiv (Submonoid.powers (g : Γ(Y, A.1))) _ _
+  let e : Γ(Y, Y.basicOpen (g : Γ(Y, A.val))) ≃ₐ[Γ(Y, A.val)]
+      Localization.Away (g : Γ(Y, A.val)) :=
+    IsLocalization.algEquiv (Submonoid.powers (g : Γ(Y, A.val))) _ _
   rw [← AlgHom.comp_algebraMap e.toAlgHom, ← Ideal.map_map]
   exact hfg.map _
 
@@ -166,16 +167,16 @@ private theorem fg_ideal_of_le {I : Y.IdealSheafData} {U V : Y.affineOpens} (h :
 /-- A sheaf of ideals finitely generated over each member of a family of affine opens covering
 the scheme is finitely generated over *every* affine open. -/
 theorem fg_ideal_of_fg_cover (I : Y.IdealSheafData) {ι : Type*} (V : ι → Y.affineOpens)
-    (hV : ⨆ i, (V i).1 = ⊤) (h : ∀ i, (I.ideal (V i)).FG) (A : Y.affineOpens) :
+    (hV : ⨆ i, (V i).val = ⊤) (h : ∀ i, (I.ideal (V i)).FG) (A : Y.affineOpens) :
     (I.ideal A).FG := by
-  have hex : ∀ x : A.1, ∃ (i : ι) (r : Γ(Y, A.1)) (rV : Γ(Y, (V i).1)),
-      Y.basicOpen r = Y.basicOpen rV ∧ x.1 ∈ Y.basicOpen r := by
+  have hex : ∀ x : A.val, ∃ (i : ι) (r : Γ(Y, A.val)) (rV : Γ(Y, (V i).val)),
+      Y.basicOpen r = Y.basicOpen rV ∧ x.val ∈ Y.basicOpen r := by
     intro x
-    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hV.ge (Set.mem_univ x.1))
-    exact ⟨i, exists_basicOpen_le_affine_inter A.2 (V i).2 _ ⟨x.2, hi⟩⟩
+    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hV.ge (Set.mem_univ x.val))
+    exact ⟨i, exists_basicOpen_le_affine_inter A.property (V i).property _ ⟨x.property, hi⟩⟩
   choose i r rV e hxr using hex
   have hspan : Ideal.span (Set.range r) = ⊤ := by
-    rw [← A.2.self_le_iSup_basicOpen_iff]
+    rw [← A.property.self_le_iSup_basicOpen_iff]
     exact fun x hxA ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨_, _, rfl⟩, hxr ⟨x, hxA⟩⟩
   refine fg_ideal_of_fg_basicOpen I A (Set.range r) hspan ?_
   rintro ⟨-, x, rfl⟩
@@ -189,20 +190,20 @@ that open do. The family is required to cover the preimage, not the open itself,
 makes this usable for a morphism whose image misses part of the open; the proof is the
 separatedness half of the sheaf condition on the source. -/
 theorem mem_ker_ideal_of_forall_restrict {T : Scheme.{u}} (g : T ⟶ Y) [QuasiCompact g]
-    (A : Y.affineOpens) {ι : Type*} (D : ι → Y.affineOpens) (hDA : ∀ t, (D t).1 ≤ A.1)
-    (hcov : g ⁻¹ᵁ A.1 ≤ ⨆ t, g ⁻¹ᵁ (D t).1) {y : Γ(Y, A.1)}
+    (A : Y.affineOpens) {ι : Type*} (D : ι → Y.affineOpens) (hDA : ∀ t, (D t).val ≤ A.val)
+    (hcov : g ⁻¹ᵁ A.val ≤ ⨆ t, g ⁻¹ᵁ (D t).val) {y : Γ(Y, A.val)}
     (hy : ∀ t, (Y.presheaf.map (homOfLE (hDA t)).op).hom y ∈ g.ker.ideal (D t)) :
     y ∈ g.ker.ideal A := by
   rw [Scheme.Hom.ker_apply, RingHom.mem_ker]
   apply T.IsSheaf.section_ext
   intro x hx
   obtain ⟨t, hxt⟩ := TopologicalSpace.Opens.mem_iSup.mp (hcov hx)
-  have hsub : g ⁻¹ᵁ (D t).1 ≤ g ⁻¹ᵁ A.1 :=
+  have hsub : g ⁻¹ᵁ (D t).val ≤ g ⁻¹ᵁ A.val :=
     leOfHom ((TopologicalSpace.Opens.map g.base).map (homOfLE (hDA t)))
-  refine ⟨g ⁻¹ᵁ (D t).1, hsub, hxt, ?_⟩
-  have hnat := g.naturality (U := (D t).1) (U' := A.1) (homOfLE (hDA t)).op
+  refine ⟨g ⁻¹ᵁ (D t).val, hsub, hxt, ?_⟩
+  have hnat := g.naturality (U := (D t).val) (U' := A.val) (homOfLE (hDA t)).op
   have heq : (T.presheaf.map ((TopologicalSpace.Opens.map g.base).map (homOfLE (hDA t))).op).hom
-      ((g.app A.1).hom y) = (g.app (D t).1).hom
+      ((g.app A.val).hom y) = (g.app (D t).val).hom
         ((Y.presheaf.map (homOfLE (hDA t)).op).hom y) := by
     have h2 := congrArg (fun φ ↦ CommRingCat.Hom.hom φ y) hnat.symm
     simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply] at h2
@@ -234,18 +235,18 @@ theorem isIso_restrict_ι_preimage_self (V : Y.Opens) :
 an ideal `b` of `Γ(V, ⊤)` has, over `V` itself, exactly the ideal `b`. This is the one value of
 the pushforward that has to be computed: its values over the basic opens of `V` then come from
 the sheaf-of-ideals axiom. -/
-theorem ideal_map_ofIdealTop_ι (V : Y.affineOpens) (b : Ideal Γ(V.1.toScheme, ⊤))
-    (hqc : QuasiCompact V.1.ι) (H : IsAffineOpen (V.1.ι ⁻¹ᵁ V.1)) :
-    ((Scheme.IdealSheafData.ofIdealTop b).map V.1.ι).ideal V =
-      Ideal.comap (V.1.topIso.inv).hom b := by
-  have hiso := isIso_restrict_ι_preimage_self (Y := Y) V.1
+theorem ideal_map_ofIdealTop_ι (V : Y.affineOpens) (b : Ideal Γ(V.val.toScheme, ⊤))
+    (hqc : QuasiCompact V.val.ι) (H : IsAffineOpen (V.val.ι ⁻¹ᵁ V.val)) :
+    ((Scheme.IdealSheafData.ofIdealTop b).map V.val.ι).ideal V =
+      Ideal.comap (V.val.topIso.inv).hom b := by
+  have hiso := isIso_restrict_ι_preimage_self (Y := Y) V.val
   have hbij := ConcreteCategory.bijective_of_isIso
-    (V.1.toScheme.presheaf.map (homOfLE (le_top (a := V.1.ι ⁻¹ᵁ V.1))).op)
+    (V.val.toScheme.presheaf.map (homOfLE (le_top (a := V.val.ι ⁻¹ᵁ V.val))).op)
   have hker : RingHom.ker
-      (V.1.toScheme.presheaf.map (homOfLE (le_top (a := V.1.ι ⁻¹ᵁ V.1))).op).hom = ⊥ :=
+      (V.val.toScheme.presheaf.map (homOfLE (le_top (a := V.val.ι ⁻¹ᵁ V.val))).op).hom = ⊥ :=
     (RingHom.injective_iff_ker_eq_bot _).mp hbij.1
   rw [Scheme.IdealSheafData.ideal_map _ _ V H, Scheme.IdealSheafData.ofIdealTop_ideal,
-    ι_app_self_eq V.1, CommRingCat.hom_comp, ← Ideal.comap_comap,
+    ι_app_self_eq V.val, CommRingCat.hom_comp, ← Ideal.comap_comap,
     Ideal.comap_map_of_surjective _ hbij.2, ← RingHom.ker_eq_comap_bot, hker, sup_bot_eq]
 
 /-- On a quasi-separated scheme the intersection of two affine opens is covered by finitely
@@ -253,28 +254,29 @@ many basic opens of the first which are contained in the second. Quasi-separated
 intersection quasi-compact, and `AlgebraicGeometry.exists_basicOpen_le_affine_inter` produces
 one such basic open through each of its points. -/
 theorem exists_finset_basicOpen_cover_inter [QuasiSeparatedSpace Y] (V A : Y.affineOpens) :
-    ∃ s : Finset Γ(Y, V.1), (∀ f : s, Y.basicOpen (f : Γ(Y, V.1)) ≤ A.1) ∧
-      V.1 ⊓ A.1 ≤ ⨆ f : s, Y.basicOpen (f : Γ(Y, V.1)) := by
+    ∃ s : Finset Γ(Y, V.val), (∀ f : s, Y.basicOpen (f : Γ(Y, V.val)) ≤ A.val) ∧
+      V.val ⊓ A.val ≤ ⨆ f : s, Y.basicOpen (f : Γ(Y, V.val)) := by
   classical
-  have hcpt : IsCompact ((V.1 ⊓ A.1 : Y.Opens) : Set Y) := by
+  have hcpt : IsCompact ((V.val ⊓ A.val : Y.Opens) : Set Y) := by
     rw [TopologicalSpace.Opens.coe_inf]
-    exact QuasiSeparatedSpace.inter_isCompact _ _ V.1.2 V.2.isCompact A.1.2 A.2.isCompact
-  have hpt : ∀ x ∈ (V.1 ⊓ A.1 : Y.Opens), ∃ f : Γ(Y, V.1),
-      Y.basicOpen f ≤ A.1 ∧ x ∈ Y.basicOpen f := by
+    exact QuasiSeparatedSpace.inter_isCompact _ _ V.val.is_open' V.property.isCompact A.val.is_open'
+      A.property.isCompact
+  have hpt : ∀ x ∈ (V.val ⊓ A.val : Y.Opens), ∃ f : Γ(Y, V.val),
+      Y.basicOpen f ≤ A.val ∧ x ∈ Y.basicOpen f := by
     intro x hx
-    obtain ⟨f, g, hfg, hxf⟩ := exists_basicOpen_le_affine_inter V.2 A.2 x hx
+    obtain ⟨f, g, hfg, hxf⟩ := exists_basicOpen_le_affine_inter V.property A.property x hx
     exact ⟨f, hfg ▸ Y.basicOpen_le g, hxf⟩
   choose! f hfA hxf using hpt
   obtain ⟨t, ht⟩ := hcpt.elim_finite_subcover
-    (fun x : (V.1 ⊓ A.1 : Y.Opens) ↦ ((Y.basicOpen (f x.1)) : Set Y))
-    (fun x ↦ (Y.basicOpen (f x.1)).2) (fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxf x hx⟩)
-  refine ⟨t.image (fun x : (V.1 ⊓ A.1 : Y.Opens) ↦ f x.1), ?_, ?_⟩
+    (fun x : (V.val ⊓ A.val : Y.Opens) ↦ ((Y.basicOpen (f x.val)) : Set Y))
+    (fun x ↦ (Y.basicOpen (f x.val)).is_open') (fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxf x hx⟩)
+  refine ⟨t.image (fun x : (V.val ⊓ A.val : Y.Opens) ↦ f x.val), ?_, ?_⟩
   · intro h
-    obtain ⟨x, -, hx⟩ := Finset.mem_image.1 h.2
-    exact hx ▸ hfA x.1 x.2
+    obtain ⟨x, -, hx⟩ := Finset.mem_image.1 h.property
+    exact hx ▸ hfA x.val x.property
   · intro x hx
     obtain ⟨x', hx't, hxmem⟩ := Set.mem_iUnion₂.1 (ht hx)
-    exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨f x'.1, Finset.mem_image.2 ⟨x', hx't, rfl⟩⟩, hxmem⟩
+    exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨f x'.val, Finset.mem_image.2 ⟨x', hx't, rfl⟩⟩, hxmem⟩
 
 /-- **The two-chart step of Properties, Tag 01PF read at a sheaf of ideals.** Given a sheaf of
 ideals `J` finitely generated over each member of a finite family of affine opens, and one more
@@ -292,59 +294,59 @@ they cover the preimage of `A` under the morphism cutting out `E`, because that 
 through `V`. -/
 theorem exists_le_fg_at_chart [QuasiSeparatedSpace Y] (J : Y.IdealSheafData)
     {ι : Type*} [Finite ι] (W : ι → Y.affineOpens) (hWfg : ∀ k, (J.ideal (W k)).FG)
-    (V : Y.affineOpens) (s : Finset Γ(Y, V.1)) (hs : ∀ y ∈ s, y ∈ J.ideal V) :
+    (V : Y.affineOpens) (s : Finset Γ(Y, V.val)) (hs : ∀ y ∈ s, y ∈ J.ideal V) :
     ∃ J' : Y.IdealSheafData, J' ≤ J ∧ (∀ k, J'.ideal (W k) = J.ideal (W k)) ∧
       (J'.ideal V).FG ∧ (∀ y ∈ s, y ∈ J'.ideal V) := by
   classical
   choose t htA htcov using fun k ↦ exists_finset_basicOpen_cover_inter V (W k)
-  have hFG : ∀ d : (k : ι) × {f : Γ(Y, V.1) // f ∈ t k},
+  have hFG : ∀ d : (k : ι) × {f : Γ(Y, V.val) // f ∈ t k},
       ((J.ideal V).map
-        (Y.presheaf.map (homOfLE (Y.basicOpen_le (d.2 : Γ(Y, V.1)))).op).hom).FG := by
+        (Y.presheaf.map (homOfLE (Y.basicOpen_le (d.2 : Γ(Y, V.val)))).op).hom).FG := by
     intro d
-    rw [J.map_ideal_basicOpen V (d.2 : Γ(Y, V.1))]
-    exact fg_ideal_of_le (htA d.1 ⟨d.2.1, d.2.2⟩) (hWfg d.1)
+    rw [J.map_ideal_basicOpen V (d.2 : Γ(Y, V.val))]
+    exact fg_ideal_of_le (htA d.1 ⟨d.2.val, d.2.property⟩) (hWfg d.1)
   obtain ⟨b₁, hb₁le, hb₁fg, hb₁eq⟩ := exists_fg_le_forall_map_eq
-    (fun d : (k : ι) × {f : Γ(Y, V.1) // f ∈ t k} ↦
-      (Y.presheaf.map (homOfLE (Y.basicOpen_le (d.2 : Γ(Y, V.1)))).op).hom) (J.ideal V) hFG
-  set b : Ideal Γ(Y, V.1) := b₁ ⊔ Ideal.span (s : Set Γ(Y, V.1)) with hbdef
+    (fun d : (k : ι) × {f : Γ(Y, V.val) // f ∈ t k} ↦
+      (Y.presheaf.map (homOfLE (Y.basicOpen_le (d.2 : Γ(Y, V.val)))).op).hom) (J.ideal V) hFG
+  set b : Ideal Γ(Y, V.val) := b₁ ⊔ Ideal.span (s : Set Γ(Y, V.val)) with hbdef
   have hble : b ≤ J.ideal V := sup_le hb₁le (Ideal.span_le.2 (fun y hy ↦ hs y hy))
   have hbfg : b.FG := Submodule.FG.sup hb₁fg (Submodule.fg_span (Set.toFinite _))
-  have hbeq : ∀ d : (k : ι) × {f : Γ(Y, V.1) // f ∈ t k},
-      b.map (Y.presheaf.map (homOfLE (Y.basicOpen_le (d.2 : Γ(Y, V.1)))).op).hom =
-        (J.ideal V).map (Y.presheaf.map (homOfLE (Y.basicOpen_le (d.2 : Γ(Y, V.1)))).op).hom :=
+  have hbeq : ∀ d : (k : ι) × {f : Γ(Y, V.val) // f ∈ t k},
+      b.map (Y.presheaf.map (homOfLE (Y.basicOpen_le (d.2 : Γ(Y, V.val)))).op).hom =
+        (J.ideal V).map (Y.presheaf.map (homOfLE (Y.basicOpen_le (d.2 : Γ(Y, V.val)))).op).hom :=
     fun d ↦ le_antisymm (Ideal.map_mono hble) (hb₁eq d ▸ Ideal.map_mono le_sup_left)
-  have hqc : QuasiCompact V.1.ι := by
-    have : CompactSpace V.1.toScheme := by have := V.2; infer_instance
+  have hqc : QuasiCompact V.val.ι := by
+    have : CompactSpace V.val.toScheme := by have := V.property; infer_instance
     infer_instance
-  have H : IsAffineOpen (V.1.ι ⁻¹ᵁ V.1) := by
-    have := V.2
+  have H : IsAffineOpen (V.val.ι ⁻¹ᵁ V.val) := by
+    have := V.property
     rw [Scheme.Opens.ι_preimage_self]
     exact isAffineOpen_top _
-  set c : V.1.toScheme.IdealSheafData :=
-    Scheme.IdealSheafData.ofIdealTop (Ideal.comap (V.1.topIso.hom).hom b) with hc
-  set E : Y.IdealSheafData := c.map V.1.ι with hE
+  set c : V.val.toScheme.IdealSheafData :=
+    Scheme.IdealSheafData.ofIdealTop (Ideal.comap (V.val.topIso.hom).hom b) with hc
+  set E : Y.IdealSheafData := c.map V.val.ι with hE
   have heV : E.ideal V = b := by
     rw [hE, hc, ideal_map_ofIdealTop_ι V _ hqc H, Ideal.comap_comap,
-      show (V.1.topIso.hom).hom.comp (V.1.topIso.inv).hom = RingHom.id _ by
-        rw [← CommRingCat.hom_comp, V.1.topIso.inv_hom_id]; rfl,
+      show (V.val.topIso.hom).hom.comp (V.val.topIso.inv).hom = RingHom.id _ by
+        rw [← CommRingCat.hom_comp, V.val.topIso.inv_hom_id]; rfl,
       Ideal.comap_id]
-  have heD : ∀ d : (k : ι) × {f : Γ(Y, V.1) // f ∈ t k},
-      E.ideal (Y.affineBasicOpen (U := V) (d.2 : Γ(Y, V.1)))
-        = J.ideal (Y.affineBasicOpen (U := V) (d.2 : Γ(Y, V.1))) := by
+  have heD : ∀ d : (k : ι) × {f : Γ(Y, V.val) // f ∈ t k},
+      E.ideal (Y.affineBasicOpen (U := V) (d.2 : Γ(Y, V.val)))
+        = J.ideal (Y.affineBasicOpen (U := V) (d.2 : Γ(Y, V.val))) := by
     intro d
-    rw [← E.map_ideal_basicOpen V (d.2 : Γ(Y, V.1)), heV, hbeq d,
-      J.map_ideal_basicOpen V (d.2 : Γ(Y, V.1))]
-  have hgker : E = (c.subschemeι ≫ V.1.ι).ker := rfl
+    rw [← E.map_ideal_basicOpen V (d.2 : Γ(Y, V.val)), heV, hbeq d,
+      J.map_ideal_basicOpen V (d.2 : Γ(Y, V.val))]
+  have hgker : E = (c.subschemeι ≫ V.val.ι).ker := rfl
   have hkey : ∀ k, J.ideal (W k) ≤ E.ideal (W k) := by
     intro k y hy
     rw [hgker]
     refine mem_ker_ideal_of_forall_restrict _ (W k)
-      (fun f : (t k) ↦ Y.affineBasicOpen (U := V) (f : Γ(Y, V.1)))
+      (fun f : (t k) ↦ Y.affineBasicOpen (U := V) (f : Γ(Y, V.val)))
       (fun f ↦ htA k f) ?_ ?_
     · intro z hz
-      have hzW : (V.1.ι.base) (c.subschemeι.base z) ∈ (W k).1 := hz
-      have hzV : (V.1.ι.base) (c.subschemeι.base z) ∈ V.1 :=
-        (Scheme.Opens.range_ι V.1).le (Set.mem_range_self _)
+      have hzW : (V.val.ι.base) (c.subschemeι.base z) ∈ (W k).val := hz
+      have hzV : (V.val.ι.base) (c.subschemeι.base z) ∈ V.val :=
+        (Scheme.Opens.range_ι V.val).le (Set.mem_range_self _)
       obtain ⟨f, hf⟩ := TopologicalSpace.Opens.mem_iSup.1 (htcov k ⟨hzV, hzW⟩)
       exact TopologicalSpace.Opens.mem_iSup.2 ⟨f, hf⟩
     · intro f
@@ -375,7 +377,7 @@ The list is absorbed from the back: the induction hypothesis is applied first, a
 chart is absorbed last, against the family consisting of `V₀` together with the entries of the
 tail. That order is what lets the step see all the opens whose values it must not disturb. -/
 theorem exists_le_fg_of_list [QuasiSeparatedSpace Y] (K : Y.IdealSheafData)
-    (V₀ : Y.affineOpens) (s : Finset Γ(Y, V₀.1)) :
+    (V₀ : Y.affineOpens) (s : Finset Γ(Y, V₀.val)) :
     ∀ (L : List Y.affineOpens) (J : Y.IdealSheafData), J ≤ K →
       (∀ y ∈ s, y ∈ J.ideal V₀) → (J.ideal V₀).FG →
       ∃ J' : Y.IdealSheafData, J' ≤ K ∧ (∀ y ∈ s, y ∈ J'.ideal V₀) ∧
@@ -393,7 +395,7 @@ theorem exists_le_fg_of_list [QuasiSeparatedSpace Y] (K : Y.IdealSheafData)
         match o with
         | none => exact hJ₁fg
         | some i => exact hJ₁L _ (List.getElem_mem _))
-      V (∅ : Finset Γ(Y, V.1)) (by simp)
+      V (∅ : Finset Γ(Y, V.val)) (by simp)
     have hV₀ : J₂.ideal V₀ = J₁.ideal V₀ := hJ₂eq none
     refine ⟨J₂, hJ₂le.trans hJ₁K, fun y hy ↦ ?_, ?_, fun A hA ↦ ?_⟩
     · rw [hV₀]
@@ -410,7 +412,7 @@ theorem exists_le_fg_of_list [QuasiSeparatedSpace Y] (K : Y.IdealSheafData)
 open, because the sections there form a Noetherian ring. -/
 theorem fg_ideal_of_isLocallyNoetherian [IsLocallyNoetherian Y] (I : Y.IdealSheafData)
     (A : Y.affineOpens) : (I.ideal A).FG := by
-  have : IsNoetherianRing Γ(Y, A.1) := IsLocallyNoetherian.component_noetherian A
+  have : IsNoetherianRing Γ(Y, A.val) := IsLocallyNoetherian.component_noetherian A
   exact IsNoetherian.noetherian _
 
 end Stacks.IdealSheafFiniteType
@@ -475,8 +477,8 @@ theorem isSupOfFinitePresentation_of_qcqs [CompactSpace Y] [QuasiSeparatedSpace 
   refine ⟨J, ?_, hJK, hJs x (Finset.mem_singleton_self x)⟩
   rw [finitePresentation_subschemeι_iff]
   exact Stacks.IdealSheafFiniteType.fg_ideal_of_fg_cover J
-    (fun i : σ ↦ (i.1 : Y.affineOpens)) hσ.iSup_eq_top
-    (fun i ↦ hJL _ (Finset.mem_toList.2 i.2))
+    (fun i : σ ↦ (i.val : Y.affineOpens)) hσ.iSup_eq_top
+    (fun i ↦ hJL _ (Finset.mem_toList.2 i.property))
 
 /-- **Limits, Tag 09ZP.** The source of a closed immersion into a quasi-compact and
 quasi-separated scheme `Y` is the limit, in `Over Y`, of the inverse system of

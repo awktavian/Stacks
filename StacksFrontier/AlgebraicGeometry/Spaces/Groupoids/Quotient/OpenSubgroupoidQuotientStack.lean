@@ -959,14 +959,14 @@ private theorem evaluation_faithful_of_mono
   intro x y m n hmn
   apply G'.evaluationArrowEquiv T x y |>.injective
   apply Subtype.ext
-  let a := (G'.evaluationArrowEquiv T x y m).1
-  let b := (G'.evaluationArrowEquiv T x y n).1
+  let a := (G'.evaluationArrowEquiv T x y m).val
+  let b := (G'.evaluationArrowEquiv T x y n).val
   let α := ηG.symm a
   let β := ηG.symm b
   have hm := congrArg (fun k =>
     (H'.evaluationArrowEquiv T
       ((φ.toGroupoidHom.evaluation T).obj x)
-      ((φ.toGroupoidHom.evaluation T).obj y) k).1) hmn
+      ((φ.toGroupoidHom.evaluation T).obj y) k).val) hmn
   rw [Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow,
     Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow] at hm
   have hαβ : α ≫ φ.toGroupoidHom.mapArrows = β ≫ φ.toGroupoidHom.mapArrows := by

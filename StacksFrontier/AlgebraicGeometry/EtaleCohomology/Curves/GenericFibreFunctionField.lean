@@ -182,8 +182,7 @@ theorem genericFibreOrd_restrict_eq_zero (y : U) (a : (Γ(U, ⊤))ˣ) :
     congrArg (fun φ => (CommRingCat.Hom.hom φ) (a : Γ(U, ⊤)))
       (appTop_genericFibreToFunctionField g)
   rw [genericFibreOrd_apply]
-  simpa [h] using
-    @Scheme.ord_of_isUnit U _ _ ⊤ ⟨⟨genericPoint U, trivial⟩⟩ _ a.isUnit y trivial
+  simp [h]
 
 /-- **The orders of vanishing of a section are nonzero at only finitely many points of `U`.**
 This is the finiteness that makes the family of components of the second map of the divisor

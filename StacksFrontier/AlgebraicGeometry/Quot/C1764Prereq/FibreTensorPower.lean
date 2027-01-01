@@ -30,13 +30,9 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -50,18 +46,19 @@ variable {S : Scheme.{u}} {hS : B.Contains S}
 an isomorphism of `𝓛|_V` with an invertible `𝒪_V`-module `M`, the restriction of `𝓛^{⊗ n}` to `V`
 is isomorphic to `M^{⊗ n}` for every `n ≥ 1`. -/
 theorem nonempty_baseChangeModule_invertibleTensorPower_iso {X : AlgebraicSpaces B S hS}
-    (L : Space.Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B S hS X.1)
+    (L : Space.Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B S hS X.1 X.2).O)).property L]
-    (V : BigFppfOver B S hS) (p : yoneda.obj V ⟶ X.1)
+        (Space.smallEtaleRingedSite B S hS X.obj X.property).O)).property L]
+    (V : BigFppfOver B S hS) (p : yoneda.obj V ⟶ X.obj)
     (M : ((BigFppfOver.toScheme B S hS).obj V).Modules)
     [hM : SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj V).presheaf
-      ((BigFppfOver.toScheme B S hS).obj V).ringCatSheaf.2 M]
+      ((BigFppfOver.toScheme B S hS).obj V).ringCatSheaf.property M]
     (e : Space.baseChangeModule B S hS L V p ≅ M) (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty (Space.baseChangeModule B S hS (Space.invertibleTensorPower B S hS X.1 X.2 L n) V p ≅
+    Nonempty (Space.baseChangeModule B S hS
+        (Space.invertibleTensorPower B S hS X.obj X.property L n) V p ≅
       tensorPower ((BigFppfOver.toScheme B S hS).obj V).presheaf
-        ((BigFppfOver.toScheme B S hS).obj V).ringCatSheaf.2 M n) := by
+        ((BigFppfOver.toScheme B S hS).obj V).ringCatSheaf.property M n) := by
   obtain ⟨n, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   have : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj V)
       (Space.baseChangeModule B S hS L V p) :=
@@ -71,7 +68,7 @@ theorem nonempty_baseChangeModule_invertibleTensorPower_iso {X : AlgebraicSpaces
     (Space.baseChangeModule B S hS L V p) ((n + 1 : ℕ) : ℤ)).symm
   exact ⟨e₁ ≪≫ e₂ ≪≫ Stacks.SheafOfModules.TensorPower.tensorPowerCongr
     ((BigFppfOver.toScheme B S hS).obj V).presheaf
-    ((BigFppfOver.toScheme B S hS).obj V).ringCatSheaf.2 e _⟩
+    ((BigFppfOver.toScheme B S hS).obj V).ringCatSheaf.property e _⟩
 
 end C1764Prereq
 

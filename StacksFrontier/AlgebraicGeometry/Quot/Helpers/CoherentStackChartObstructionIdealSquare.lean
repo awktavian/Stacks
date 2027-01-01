@@ -39,14 +39,17 @@ naturality of the tangent identification
 
 `AlgebraicGeometry.Space.CoherentSituation.relativeSquareIdealMap` and
 `AlgebraicGeometry.Space.CoherentSituation.extGroupMap_obstructionTransport` carry different
-instance proofs for the sheaf compositions of the small étale sites; the kernel comparison of the
-two spellings of `λ` needs `maxHeartbeats 400000` (300000 does not suffice).
+instance proofs for the sheaf compositions of the small étale sites, so the kernel has to compare
+the two spellings of `λ` (in `CoherentSituation.relativeSquareIdealMap_thickeningTestMap`).
 
 ## References
 
 * [Stacks Project, Tag 08WA](https://stacks.math.columbia.edu/tag/08WA)
 * [Stacks Project, Tag 0CYE](https://stacks.math.columbia.edu/tag/0CYE)
 -/
+
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
 
 @[expose] public noncomputable section
 
@@ -55,7 +58,6 @@ open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe u
@@ -95,8 +97,6 @@ variable {D} (hY : IsTerminal D.Y) (hflat : IsFlat B S hS D.f.hom)
   (hx : (coherentCFG D).val.p.obj x = algebraOver A B S hS toS hA)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj x.T.left)]
 
-set_option maxHeartbeats 400000 in
--- The kernel comparison of the two spellings of `λ` (different instance proofs); 300000 fails.
 /-- **`λ` at the test maps of a morphism of square-zero thickenings**, in the spelling of
 `AlgebraicGeometry.Space.CoherentSituation.extGroupMap_obstructionTransport`. -/
 theorem relativeSquareIdealMap_thickeningTestMap
@@ -152,13 +152,15 @@ theorem extGroupMap_chartObstructionStd_of_relativeIdealSquare
     (smallEtaleRingedTopos B S hS
       (D.relativeSquareSituation.space (D.thickeningTestScheme hY T))).O)) :=
     fun _ => HasExt.standard _
-  let := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)
+  let := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)
   let : HasExt.{u + 1} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O)) :=
-    inferInstanceAs (HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2))
+    inferInstanceAs (HasExt.{u + 1}
+        (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property))
   let : EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O)) :=
-    inferInstanceAs (EnoughInjectives (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2))
+    inferInstanceAs (EnoughInjectives
+        (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property))
   have e₁ := extGroupMap_obstructionTransport hY hx f
     (thickeningObstructionOnBase.{u + 1, u + 1} (D.thickeningTestMap hY x hx T₁)
       (D.isFirstOrderThickening_thickeningTestMap hY x hx T₁)
@@ -185,7 +187,7 @@ theorem extGroupMap_chartObstructionStd_of_relativeIdealSquare
   exact e₁
 
 
-variable (hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).2)
+variable (hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).property)
 
 /-- **The deformation data of an object of `Coh_{X/B}` over a chart**, with `X → B` flat, from
 the naturality of the tangent identification
@@ -194,10 +196,10 @@ the ideal-square compatibility of `λ` at the test maps of surjections of square
 thickenings. -/
 theorem nonempty_chartObstructionData_of_relativeIdealSquare
     (hτ : ∀ {M N : SiteModule A B} (f : M ⟶ N), Function.Surjective f.hom →
-      ∀ (t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+      ∀ (t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
         hRS).functor.obj M),
       chartTangentEquiv hY hx N hflat hRS ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p
-        x hx (coherentCFG D).2 hRS).functor.map f t) =
+        x hx (coherentCFG D).property hRS).functor.map f t) =
         D.extGroupMap x (D.chartRingEquiv x hx) f.hom 1 (chartTangentEquiv hY hx M hflat hRS t))
     (hH : ∀ (A₁ A₂ : Type u) [CommRing A₁] [CommRing A₂]
       (T₁ : SquareZeroThickening A B S hS toS hA A₁) (T₂ : SquareZeroThickening A B S hS toS hA A₂)

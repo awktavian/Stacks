@@ -276,7 +276,7 @@ private def stabilizedSubmodule {R : Type*} [CommRing R] {n : ℕ}
 
 private def submoduleMatrix {R : Type*} [CommRing R] {n : ℕ}
     (U : Submodule R (Fin n → R)) : Matrix (Fin n) U R :=
-  fun i u => u.1 i
+  fun i u => u.val i
 
 private def blockGenerator {R : Type*} [CommRing R] {n : ℕ}
     (U : Submodule R (Fin n → R)) (m : ℕ) :
@@ -287,7 +287,7 @@ private lemma submoduleMatrix_columnSpan {R : Type*} [CommRing R] {n : ℕ}
     (U : Submodule R (Fin n → R)) : columnSpan (submoduleMatrix U) = U := by
   refine le_antisymm (Submodule.span_le.mpr ?_) fun x hx => Submodule.subset_span ⟨⟨x, hx⟩, rfl⟩
   rintro x ⟨u, rfl⟩
-  exact u.2
+  exact u.property
 
 private lemma blockGenerator_columnSpan {R : Type*} [CommRing R] {n m : ℕ}
     (U : Submodule R (Fin n → R)) :

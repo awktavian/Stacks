@@ -153,7 +153,7 @@ theorem comparison_inclusion {m m' : ℕ} (h : m ≤ m')
     S.comparison (hrange (m + c)) (hker m)
         (Submodule.inclusion (Submodule.pow_smul_top_le I M₀ (Nat.add_le_add_right h c)) η) =
       S.tr h (S.comparison (hrange (m' + c)) (hker m') η) := by
-  obtain ⟨z, hz⟩ := hrange (m' + c) η.2
+  obtain ⟨z, hz⟩ := hrange (m' + c) η.property
   have hw : S.proj (m + c) (S.tr (Nat.add_le_add_right h c) z) = (η : M₀) :=
     (S.proj_tr _ z).trans hz
   rw [S.comparison_apply (hrange (m + c)) (hker m) _ _ hw,

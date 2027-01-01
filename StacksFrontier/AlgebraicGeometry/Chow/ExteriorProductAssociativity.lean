@@ -118,8 +118,8 @@ about Chow groups: `Stacks.Chow.chowExteriorProduct_assoc`.
 * `Stacks.Chow.exteriorProduct_assoc` — the associativity of the exterior product of cycles over
   a field, stated coefficientwise.
 * `Stacks.Chow.chowExteriorProduct_assoc_unconditional` — Tag 0FBZ with nothing assumed, and
-  `Stacks.Chow.chowExteriorProduct_assoc` — Tag 0FBZ granted Stacks 02S1: the associativity of the exterior product
-  on Chow groups over a field.
+  `Stacks.Chow.chowExteriorProduct_assoc` — Tag 0FBZ: the associativity of the
+  exterior product on Chow groups over a field.
 
 ## Implementation notes
 
@@ -423,10 +423,10 @@ theorem exteriorProduct_exteriorProduct_apply_tripleProductAssoc_inv (C : ChowSi
     (α : CycleGroup C f n) (β : CycleGroup C g m) (γ : CycleGroup C h l)
     (w : (pullback f (pullback.fst g h ≫ g) : Scheme.{u})) :
     (exteriorProduct C (pullback.fst f g ≫ f) h (n + m) l
-        (exteriorProduct C f g n m α β) γ).1 ((tripleProductAssoc f g h).inv.base w) =
-      α.1 ((pullback.fst f (pullback.fst g h ≫ g)).base w) *
-          β.1 ((pullback.fst g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w)) *
-          γ.1 ((pullback.snd g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w)) *
+        (exteriorProduct C f g n m α β) γ).val ((tripleProductAssoc f g h).inv.base w) =
+      α.val ((pullback.fst f (pullback.fst g h ≫ g)).base w) *
+          β.val ((pullback.fst g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w)) *
+          γ.val ((pullback.snd g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w)) *
         (exteriorProductWeight C f g (n + m)
             ((pullback.fst f (pullback.fst g h ≫ g)).base w)
             ((pullback.fst g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w))
@@ -450,10 +450,10 @@ theorem exteriorProduct_exteriorProduct_apply (C : ChowSituation.{u}) {X Y Z : S
     [LocallyOfFiniteType h] (n m l : ℤ) (α : CycleGroup C f n) (β : CycleGroup C g m)
     (γ : CycleGroup C h l) (w : (pullback f (pullback.fst g h ≫ g) : Scheme.{u})) :
     (exteriorProduct C f (pullback.fst g h ≫ g) n (m + l) α
-        (exteriorProduct C g h m l β γ)).1 w =
-      α.1 ((pullback.fst f (pullback.fst g h ≫ g)).base w) *
-          β.1 ((pullback.fst g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w)) *
-          γ.1 ((pullback.snd g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w)) *
+        (exteriorProduct C g h m l β γ)).val w =
+      α.val ((pullback.fst f (pullback.fst g h ≫ g)).base w) *
+          β.val ((pullback.fst g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w)) *
+          γ.val ((pullback.snd g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w)) *
         (exteriorProductWeight C g h (m + l)
             ((pullback.fst g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w))
             ((pullback.snd g h).base ((pullback.snd f (pullback.fst g h ≫ g)).base w))
@@ -520,7 +520,7 @@ theorem closedSubschemeCycleCoeff_comap (C : ChowSituation.{u}) {X' X : Scheme.{
     closedSubschemeCycleCoeff C sX' (I.comap q).subschemeι (d + (r : ℤ)) x' =
       closedSubschemeCycleCoeff C sX I.subschemeι d (q.base x') *
         flatPullbackWeight C sX' q (d + (r : ℤ)) x' := by
-  have h := congrArg (fun c : CycleGroup C sX' (d + (r : ℤ)) ↦ c.1 x')
+  have h := congrArg (fun c : CycleGroup C sX' (d + (r : ℤ)) ↦ c.val x')
     (flatPullback_cycleAssociatedToClosedSubscheme_of_le C sX' sX q hbase r hq
       I.subschemeι d hI)
   rw [flatPullback_apply] at h
@@ -543,8 +543,8 @@ private theorem closedSubschemeCycleCoeff_comp_closedImmersion (C : ChowSituatio
       relativeDimension C.dimensionFunction (j ≫ p) y :=
     (relativeDimension_comp_closedImmersion C.dimensionFunction j p y).symm
   have hPQ : ∀ ξ : genericPoints Z,
-      ((i ≫ j).base ξ.1 = j.base y ∧ relativeDimension C.dimensionFunction p (j.base y) = k) ↔
-        (i.base ξ.1 = y ∧ relativeDimension C.dimensionFunction (j ≫ p) y = k) := by
+      ((i ≫ j).base ξ.val = j.base y ∧ relativeDimension C.dimensionFunction p (j.base y) = k) ↔
+        (i.base ξ.val = y ∧ relativeDimension C.dimensionFunction (j ≫ p) y = k) := by
     intro ξ
     constructor
     · rintro ⟨hpt, hd⟩
@@ -554,9 +554,9 @@ private theorem closedSubschemeCycleCoeff_comp_closedImmersion (C : ChowSituatio
       exact ⟨by simp only [Scheme.Hom.comp_apply, hpt], hdim.trans hd⟩
   unfold closedSubschemeCycleCoeff
   by_cases h : ∃ ξ : genericPoints Z,
-      (i ≫ j).base ξ.1 = j.base y ∧ relativeDimension C.dimensionFunction p (j.base y) = k
+      (i ≫ j).base ξ.val = j.base y ∧ relativeDimension C.dimensionFunction p (j.base y) = k
   · have h' : ∃ ξ : genericPoints Z,
-        i.base ξ.1 = y ∧ relativeDimension C.dimensionFunction (j ≫ p) y = k := by
+        i.base ξ.val = y ∧ relativeDimension C.dimensionFunction (j ≫ p) y = k := by
       obtain ⟨ξ, hξ⟩ := h
       exact ⟨ξ, (hPQ ξ).1 hξ⟩
     rw [dite_eq_left h, dite_eq_left h']
@@ -568,7 +568,7 @@ private theorem closedSubschemeCycleCoeff_comp_closedImmersion (C : ChowSituatio
     rw [hchoose]
     exact componentMultiplicity_comp_of_isClosedImmersion i j (Classical.choose h')
   · have h' : ¬ ∃ ξ : genericPoints Z,
-        i.base ξ.1 = y ∧ relativeDimension C.dimensionFunction (j ≫ p) y = k :=
+        i.base ξ.val = y ∧ relativeDimension C.dimensionFunction (j ≫ p) y = k :=
       fun hq ↦ h ⟨hq.choose, (hPQ hq.choose).2 hq.choose_spec⟩
     rw [dite_eq_right h, dite_eq_right h']
 
@@ -869,7 +869,7 @@ public theorem relativeDimension_of_isIntegral_over_field (k : Type u) [Field k]
     have hx : p.asFiber x ∈ genericPoints (p.fiber (p.base x)) := by
       have hx' : x ∈ genericPoints X := by
         simp [hxdef, genericPoints, irreducibleComponents_eq_singleton]
-      have H := (genericPointsIso (asIso (p.fiberι (p.base x))).symm ⟨x, hx'⟩).2
+      have H := (genericPointsIso (asIso (p.fiberι (p.base x))).symm ⟨x, hx'⟩).property
       have hpt : (inv (p.fiberι (p.base x))).base x = p.asFiber x := by
         apply (p.fiberι (p.base x)).isOpenEmbedding.injective
         simp only [Scheme.Hom.fiberι_asFiber, ← Scheme.Hom.comp_apply, IsIso.inv_hom_id]
@@ -935,14 +935,14 @@ public theorem pointClosure_relativeDimension (k : Type u) [Field k] {X : Scheme
 dimension `d`. -/
 private theorem relativeDimension_of_cycle_ne_zero (C : ChowSituation.{u}) {X : Scheme.{u}}
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (d : ℤ) (a : CycleGroup C p d) (x : X)
-    (hx : a.1 x ≠ 0) : relativeDimension C.dimensionFunction p x = d := by
+    (hx : a.val x ≠ 0) : relativeDimension C.dimensionFunction p x = d := by
   have he : (⟨closure ({x} : Set X), isIrreducible_singleton.closure,
       isClosed_closure⟩ : IrreducibleCloseds X).isIrreducible.genericPoint = x :=
     (IrreducibleCloseds.isIrreducible
       (⟨closure ({x} : Set X), isIrreducible_singleton.closure, isClosed_closure⟩ :
         IrreducibleCloseds X)).isGenericPoint_genericPoint isClosed_closure |>.eq
       isGenericPoint_closure
-  have hd := a.2 ⟨closure ({x} : Set X), isIrreducible_singleton.closure, isClosed_closure⟩
+  have hd := a.property ⟨closure ({x} : Set X), isIrreducible_singleton.closure, isClosed_closure⟩
     (by simpa only [he] using hx)
   simpa only [deltaDimension, he] using hd
 
@@ -989,18 +989,18 @@ theorem exteriorProduct_assoc (k : Type u) [Field k] {X Y Z : Scheme.{u}}
     (γ : CycleGroup (fieldChowSituation k) h l)
     (w : (pullback f (pullback.fst g h ≫ g) : Scheme.{u})) :
     (exteriorProduct (fieldChowSituation k) (pullback.fst f g ≫ f) h (n + m) l
-          (exteriorProduct (fieldChowSituation k) f g n m α β) γ).1
+          (exteriorProduct (fieldChowSituation k) f g n m α β) γ).val
         ((tripleProductAssoc f g h).inv.base w) =
       (exteriorProduct (fieldChowSituation k) f (pullback.fst g h ≫ g) n (m + l) α
-        (exteriorProduct (fieldChowSituation k) g h m l β γ)).1 w := by
+        (exteriorProduct (fieldChowSituation k) g h m l β γ)).val w := by
   rw [exteriorProduct_exteriorProduct_apply_tripleProductAssoc_inv,
     exteriorProduct_exteriorProduct_apply]
-  by_cases hα : α.1 ((pullback.fst f (pullback.fst g h ≫ g)).base w) = 0
+  by_cases hα : α.val ((pullback.fst f (pullback.fst g h ≫ g)).base w) = 0
   · rw [hα]; ring
-  by_cases hβ : β.1 ((pullback.fst g h).base
+  by_cases hβ : β.val ((pullback.fst g h).base
       ((pullback.snd f (pullback.fst g h ≫ g)).base w)) = 0
   · rw [hβ]; ring
-  by_cases hγ : γ.1 ((pullback.snd g h).base
+  by_cases hγ : γ.val ((pullback.snd g h).base
       ((pullback.snd f (pullback.fst g h ≫ g)).base w)) = 0
   · rw [hγ]; ring
   have hdα := relativeDimension_of_cycle_ne_zero (fieldChowSituation k) f n α _ hα
@@ -1074,7 +1074,7 @@ theorem flatPullbackFactorsThroughRationalEquivalenceOnPointClosureFibres_of_des
 same coefficient at every point have the same class in either of two equal degrees. -/
 private theorem chowGroupDegreeEquiv_mk_eq_mk (C : ChowSituation.{u}) {X : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] {d e : ℤ} (hde : d = e)
-    (a : CycleGroup C sX d) (b : CycleGroup C sX e) (hab : ∀ x : X, a.1 x = b.1 x) :
+    (a : CycleGroup C sX d) (b : CycleGroup C sX e) (hab : ∀ x : X, a.val x = b.val x) :
     chowGroupDegreeEquiv C sX hde (QuotientAddGroup.mk a) = QuotientAddGroup.mk b := by
   subst hde
   have hab' : a = b := Subtype.ext (DFunLike.ext _ _ hab)
@@ -1169,12 +1169,10 @@ the base by `Stacks.Chow.tripleProductAssoc_hom_comp_base`, followed by
 transports are the identity on cycle coefficients, so what is asserted is the source's identity.
 
 On classes of cycles it is `Stacks.Chow.exteriorProduct_assoc`, the cycle-level identity, read
-modulo rational equivalence. Stacks 02S1 is assumed, in the bundled form
-`Stacks.Chow.FlatPullbackDescends`; it is what makes the exterior product on Chow groups exist at
-all, see `Stacks.Chow.chowExteriorProduct`. -/
+modulo rational equivalence. Nothing is assumed: it is
+`Stacks.Chow.chowExteriorProduct_assoc_unconditional`. -/
 @[stacks 0FBZ]
-theorem chowExteriorProduct_assoc (k : Type u) [Field k]
-    (hfp : FlatPullbackDescends (fieldChowSituation k)) {X Y Z : Scheme.{u}}
+theorem chowExteriorProduct_assoc (k : Type u) [Field k] {X Y Z : Scheme.{u}}
     (f : X ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType f]
     (g : Y ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType g]
     (h : Z ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType h] (n m l : ℤ)

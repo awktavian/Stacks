@@ -58,9 +58,9 @@ variable {R S : Type*} [CommRing R] [CommRing S] (σ : R →+* S)
 
 /-- The underlying function of `LocalizedModule.semilinearMap`: `m / s ↦ f m / σ s`. -/
 def semilinearMapFun (f : M →ₛₗ[σ] N) (x : LocalizedModule S₀ M) : LocalizedModule S₁ N :=
-  x.liftOn (fun p => LocalizedModule.mk (f p.1) ⟨σ p.2, hS p.2.2⟩) (by
+  x.liftOn (fun p => LocalizedModule.mk (f p.1) ⟨σ p.2, hS p.2.property⟩) (by
     rintro ⟨m, s⟩ ⟨m', s'⟩ ⟨u, hu⟩
-    refine LocalizedModule.mk_eq.mpr ⟨⟨σ u, hS u.2⟩, ?_⟩
+    refine LocalizedModule.mk_eq.mpr ⟨⟨σ u, hS u.property⟩, ?_⟩
     have h := congrArg f hu
     simp only [Submonoid.smul_def, map_smulₛₗ] at h
     simpa only [Submonoid.smul_def] using h)
@@ -69,7 +69,7 @@ def semilinearMapFun (f : M →ₛₗ[σ] N) (x : LocalizedModule S₀ M) : Loca
 @[simp]
 theorem semilinearMapFun_mk (f : M →ₛₗ[σ] N) (m : M) (s : S₀) :
     semilinearMapFun σ hS f (LocalizedModule.mk m s) =
-      LocalizedModule.mk (f m) ⟨σ s, hS s.2⟩ :=
+      LocalizedModule.mk (f m) ⟨σ s, hS s.property⟩ :=
   LocalizedModule.liftOn_mk _ m s
 
 /-- **Localization is functorial in semilinear maps.** A `σ`-semilinear map `f : M → N` over a
@@ -108,7 +108,7 @@ def semilinearMap (f : M →ₛₗ[σ] N) :
 @[simp]
 theorem semilinearMap_mk (f : M →ₛₗ[σ] N) (m : M) (s : S₀) :
     semilinearMap σ hS f (LocalizedModule.mk m s) =
-      LocalizedModule.mk (f m) ⟨σ s, hS s.2⟩ :=
+      LocalizedModule.mk (f m) ⟨σ s, hS s.property⟩ :=
   semilinearMapFun_mk σ hS f m s
 
 variable {σ} in
@@ -450,7 +450,7 @@ private theorem setOf_prime_le_comap_eq_singleton {X Y : Type*} [CommRing X] [Co
     {r : Ideal X | r.IsPrime ∧ p.comap (Ψ : X →+* Y) ≤ r ∧ a ≤ r} =
       {m.comap (Ψ : X →+* Y)} := by
   ext r
-  simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hr, hpr, har⟩
     have hmem : r.map (Ψ : X →+* Y) ∈

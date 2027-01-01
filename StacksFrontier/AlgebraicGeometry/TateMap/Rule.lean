@@ -47,17 +47,17 @@ variable {X Y : Scheme.{u}} [IsLocallyNoetherian X] {f : Y ⟶ X} {hf : IsQuasiF
 `f`: the isomorphism `det(NL_{B/A}) ≅ ω_{B/A}`, `A = Γ(X, U)`, `B = Γ(Y, V)`, induced by `c` on
 sections over `V` through the chart identifications of `det(NL_{Y/X})` and of `ω_{Y/X}`. -/
 def chartValue (c : detNL f hf ≅ omega f hf) (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
-    (F : letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-      FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1)) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    (hVU : V.val ≤ f ⁻¹ᵁ U.val)
+    (F : letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+      FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val)) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
     haveI := algebra_syntomic_appLE hf.2 U V hVU
-    Stacks.TateMap.detNL Γ(X, U.1) Γ(Y, V.1) ≃ₗ[Γ(Y, V.1)] dualizingModule F :=
-  letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    Stacks.TateMap.detNL Γ(X, U.val) Γ(Y, V.val) ≃ₗ[Γ(Y, V.val)] dualizingModule F :=
+  letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   haveI := algebra_syntomic_appLE hf.2 U V hVU
   letI := isLocallyNoetherian_source f hf
   letI := hf.1
-  (detNLChartEquiv f hf U V hVU).symm ≪≫ₗ sectionsLinearEquiv_of_iso c V.1 ≪≫ₗ
+  (detNLChartEquiv f hf U V hVU).symm ≪≫ₗ sectionsLinearEquiv_of_iso c V.val ≪≫ₗ
     (omegaData f hf).localEquiv U V hVU F
 
 end ChartValue
@@ -79,19 +79,20 @@ def IsTateRuleOnCharts (c : TateRule.{u}) : Prop :=
       (f : Y ⟶ X) (f' : Y' ⟶ X') (hf : IsQuasiFiniteSyntomic f)
       (hf' : IsQuasiFiniteSyntomic f') (sq : OpenBaseChangeSquare f f')
       (U : X.affineOpens) (V : Y.affineOpens) (U' : X'.affineOpens) (V' : Y'.affineOpens)
-      (hVU : V.1 ≤ f ⁻¹ᵁ U.1) (hU'U : U'.1 ≤ sq.base ⁻¹ᵁ U.1) (hV'U' : V'.1 ≤ f' ⁻¹ᵁ U'.1)
-      (hV'V : V'.1 ≤ sq.cover ⁻¹ᵁ V.1),
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    letI : Algebra Γ(X, U.1) Γ(X', U'.1) := (sq.base.appLE U.1 U'.1 hU'U).hom.toAlgebra
-    letI : Algebra Γ(X', U'.1) Γ(Y', V'.1) := (f'.appLE U'.1 V'.1 hV'U').hom.toAlgebra
-    letI : Algebra Γ(Y, V.1) Γ(Y', V'.1) := (sq.cover.appLE V.1 V'.1 hV'V).hom.toAlgebra
+      (hVU : V.val ≤ f ⁻¹ᵁ U.val) (hU'U : U'.val ≤ sq.base ⁻¹ᵁ U.val)
+          (hV'U' : V'.val ≤ f' ⁻¹ᵁ U'.val)
+      (hV'V : V'.val ≤ sq.cover ⁻¹ᵁ V.val),
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    letI : Algebra Γ(X, U.val) Γ(X', U'.val) := (sq.base.appLE U.val U'.val hU'U).hom.toAlgebra
+    letI : Algebra Γ(X', U'.val) Γ(Y', V'.val) := (f'.appLE U'.val V'.val hV'U').hom.toAlgebra
+    letI : Algebra Γ(Y, V.val) Γ(Y', V'.val) := (sq.cover.appLE V.val V'.val hV'V).hom.toAlgebra
     haveI := algebra_syntomic_appLE hf.2 U V hVU
     haveI := algebra_syntomic_appLE hf'.2 U' V' hV'U'
-    haveI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    haveI : IsNoetherianRing Γ(X', U'.1) := IsLocallyNoetherian.component_noetherian U'
-    ∀ (D : Stacks.TateMap.ChartBaseChange Γ(X, U.1) Γ(Y, V.1) Γ(X', U'.1) Γ(Y', V'.1))
-      (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1))
-      (G : FiniteOpenFactorization.{u, u, u} Γ(X', U'.1) Γ(Y', V'.1)),
+    haveI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    haveI : IsNoetherianRing Γ(X', U'.val) := IsLocallyNoetherian.component_noetherian U'
+    ∀ (D : Stacks.TateMap.ChartBaseChange Γ(X, U.val) Γ(Y, V.val) Γ(X', U'.val) Γ(Y', V'.val))
+      (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val))
+      (G : FiniteOpenFactorization.{u, u, u} Γ(X', U'.val) Γ(Y', V'.val)),
       Stacks.TateMap.pullbackTate D (chartValue (c X Y f hf) U V hVU F) G =
         chartValue (c X' Y' f' hf') U' V' hV'U' G)
 

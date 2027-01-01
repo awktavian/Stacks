@@ -97,7 +97,7 @@ theorem exists_etaleSmoothDiagram_of_hasPropertyOnEveryEtaleSmoothDiagram
     (hevery : HasPropertyOnEveryEtaleSmoothDiagram B S hS P f) :
     ∃ (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hU : IsAlgebraicSpace B S hS U)
       (a : algebraicSpaceStack.{u, w} B S hS U hU ⟶ 𝒳) (h : U ⟶ V)
-      (η : (associatedMap B S hS h).1 ≫ b.hom ≅ a.hom ≫ f.hom),
+      (η : (associatedMap B S hS h).val ≫ b.hom ≅ a.hom ≫ f.hom),
       IsSurjective B S hS a ∧
       IsRelativelySmooth B S hS a.hom ∧
       IsSurjectiveOnObjects B S hS (fibredCategory B S hS U).val.p 𝒳.val.val.p
@@ -129,7 +129,7 @@ theorem exists_etaleSmoothDiagram_of_hasPropertyOnEveryEtaleSmoothDiagram
   let aInv : fibredCategory B S hS (yoneda.obj W) ⟶ schemeFibredCategory B S hS W :=
     equivalenceOverInvMap B S hS (yoneda.obj W) eU
   have haInvEquiv : Functor.IsEquivalence aInv.hom.toFunctor := by
-    show Functor.IsEquivalence eU.inv.functor
+    change Functor.IsEquivalence eU.inv.functor
     exact eU.toEquivalence.symm.isEquivalence_functor
   let pU : fibredCategory B S hS (yoneda.obj W) ⟶ R.pt := aInv ≫ pres
   have hpUet : IsRelativelyEtale B S hS pU :=
@@ -167,18 +167,18 @@ theorem exists_etaleSmoothDiagram_of_hasPropertyOnEveryEtaleSmoothDiagram
       (fibredCategory B S hS V) (yoneda.obj W) V
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (associatedMap B S hS hTop).1 = hTop :=
+      (associatedMap B S hS hTop).val = hTop :=
     representingMap_associatedMap B S hS (yoneda.obj W) V hTop
   obtain ⟨e, hee, -⟩ := existsUnique_twoIso_of_representingMap_eq B S hS
     (fibredCategory B S hS (yoneda.obj W)) (fibredCategory B S hS V)
     (yoneda.obj W) V
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _) hleft
-  let eIso : (associatedMap B S hS hTop).1 ≅ pU ≫ R.fst :=
+  let eIso : (associatedMap B S hS hTop).val ≅ pU ≫ R.fst :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso e hee)
   -- the invertible 2-cell of the diagram, built so that the comparison below has identity
   -- comparison 2-cell along the left vertical 1-morphism
-  let η : (associatedMap B S hS hTop).1 ≫ b.hom ≅ a₀ ≫ f.hom :=
+  let η : (associatedMap B S hS hTop).val ≫ b.hom ≅ a₀ ≫ f.hom :=
     Bicategory.whiskerRightIso eIso b.hom ≪≫ Bicategory.associator pU R.fst b.hom ≪≫
       Bicategory.whiskerLeftIso pU R.iso ≪≫ (Bicategory.associator pU R.snd f.hom).symm
   -- the comparison of the diagram's cone with the canonical 2-fibre product

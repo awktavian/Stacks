@@ -85,6 +85,12 @@ so `ℤ/nℤ` enters as `ULift.{u + 1} (ZMod n)`.
 * [Stacks Project, Tag 0B56](https://stacks.math.columbia.edu/tag/0B56)
 -/
 
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.hasMapBifunctor_sheafTensor
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -96,7 +102,7 @@ universe u
 namespace Stacks.EtaleCohomology.EtaleCoefficients
 
 -- `derivedPullback` (`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
--- StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
+-- AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
 attribute [local instance] HasDerivedCategory.standard
 
 variable (Λ : Type (u + 1)) [CommRing Λ]

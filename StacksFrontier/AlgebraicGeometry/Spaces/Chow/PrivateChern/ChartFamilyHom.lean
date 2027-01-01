@@ -56,7 +56,7 @@ structure Hom (F G : CartesianChartFamily X) where
   /-- It lies over the chart. -/
   app_toChart : ∀ V, app V ≫ G.toChart V = F.toChart V
   /-- It is natural in the chart. -/
-  naturality : ∀ {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V),
+  naturality : ∀ {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V),
     F.map h ≫ app V = app V' ≫ G.map h
 
 namespace Hom
@@ -64,40 +64,40 @@ namespace Hom
 variable {F G : CartesianChartFamily X} (φ : Hom F G)
 
 /-- The morphism over a chart, as a morphism of the site. -/
-def siteApp (V : SmallEtale B S hS X.1) : F.site V ⟶ G.site V :=
+def siteApp (V : SmallEtale B S hS X.obj) : F.site V ⟶ G.site V :=
   Over.homMk (ObjectProperty.homMk (φ.app V)) (by
     apply ObjectProperty.hom_ext
-    change φ.app V ≫ G.toChart V ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj V).hom =
-      F.toChart V ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj V).hom
+    change φ.app V ≫ G.toChart V ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj V).hom =
+      F.toChart V ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj V).hom
     rw [← Category.assoc, φ.app_toChart])
 
 /-- The morphism of schemes underlying `siteApp` is the morphism over the chart. -/
 @[simp]
-theorem toScheme_map_siteApp (V : SmallEtale B S hS X.1) :
+theorem toScheme_map_siteApp (V : SmallEtale B S hS X.obj) :
     (BigFppfOver.toScheme B S hS).map (φ.siteApp V) = φ.app V :=
   rfl
 
 /-- The morphism over a chart, as a morphism of the site, lies over the chart. -/
-theorem siteApp_siteToChart (V : SmallEtale B S hS X.1) :
+theorem siteApp_siteToChart (V : SmallEtale B S hS X.obj) :
     φ.siteApp V ≫ G.siteToChart V = F.siteToChart V :=
   Over.OverMorphism.ext (ObjectProperty.hom_ext _ (φ.app_toChart V))
 
 /-- The morphisms over the charts, as morphisms of the site, are natural in the chart. -/
-theorem siteMap_siteApp {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem siteMap_siteApp {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     F.siteMap h ≫ φ.siteApp V = φ.siteApp V' ≫ G.siteMap h :=
   Over.OverMorphism.ext (ObjectProperty.hom_ext _ (φ.naturality h))
 
 /-- The morphism over a chart commutes with the morphisms `F(V) ⟶ X` and `G(V) ⟶ X`. -/
-theorem siteApp_siteToSpace (V : SmallEtale B S hS X.1) :
+theorem siteApp_siteToSpace (V : SmallEtale B S hS X.obj) :
     yoneda.map (φ.siteApp V) ≫ G.siteToSpace V = F.siteToSpace V := by
   rw [siteToSpace, siteToSpace, ← Category.assoc, ← CategoryTheory.Functor.map_comp,
     φ.siteApp_siteToChart]
 
 section Relation
 
-variable {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+variable {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
 
 /-- The morphisms over `V'` and `V₂` commute with the source maps of the relations of `F` and
 `G` on `V'` over `V₂`. -/

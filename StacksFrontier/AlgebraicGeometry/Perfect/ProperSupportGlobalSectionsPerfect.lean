@@ -125,6 +125,7 @@ theorem isPerfect_derivedGlobalSectionsOver_of_isPerfect_derivedPushforward
         ((derivedTildeCompι (CommRingCat.of A)).app M0 ≪≫ e0) ≪≫
       ((derivedGlobalSectionsOverPushforwardIso f).app W).symm
   have hpt : Stacks.Cohomology.PerfectComplexes.IsPerfect
+      (X := (Spec (CommRingCat.of A)).toRingedSpace)
       ((tilde.functor (CommRingCat.of A)).mapDerivedCategory.obj M0) :=
     Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
       (X := (Spec (CommRingCat.of A)).toRingedSpace) e0.symm hP

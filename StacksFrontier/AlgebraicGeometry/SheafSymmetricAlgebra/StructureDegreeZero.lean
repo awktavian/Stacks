@@ -45,7 +45,7 @@ theorem surjective_strZeroSheaf {X : Scheme.{u}} (E : X.Modules) [E.IsQuasicoher
     (hqc : IsQuasicoherentPieces E) {V : X.Opens} (hV : IsAffineOpen V) :
     Function.Surjective (strZeroSheaf (schemeSheafGradedAlgebra E hqc) V) := by
   intro z
-  obtain ⟨r, hr⟩ := Stacks.LocallyProjectiveHProjective.exists_strHom_eq E hqc hV z.1 z.2
+  obtain ⟨r, hr⟩ := Stacks.LocallyProjectiveHProjective.exists_strHom_eq E hqc hV z.val z.property
   exact ⟨r, Subtype.ext
     ((coe_strZeroSheaf_apply (schemeSheafGradedAlgebra E hqc) V r).trans hr)⟩
 

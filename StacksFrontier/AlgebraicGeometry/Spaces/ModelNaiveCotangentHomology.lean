@@ -30,6 +30,14 @@ carried back to `X` by the Comparison Lemma, are the `𝒪_X`-modules
 * [Stacks Project, Tag 0D1K](https://stacks.math.columbia.edu/tag/0D1K)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.Space.modelModulesEquiv_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -51,7 +59,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
   (f : X ⟶ Y)
 
 /-- **The `i`-th cohomology sheaf of `NL_{X/Y}` on the model, carried back to `X`.** -/
-abbrev modelNaiveCotangentHomology (i : ℤ) : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev modelNaiveCotangentHomology (i : ℤ) : Modules.{u, u} B S hS X.obj X.property :=
   (modelModulesEquiv B S hS X).inverse.obj ((modelNaiveCotangentComplex B S hS f).homology i)
 
 /-- **The cohomology objects of `NL_{X/Y}` in the derived category of the model** are the
@@ -65,15 +73,13 @@ def modelNaiveCotangentHomologyIso [HasDerivedCategory.{w} (RestrictedModelModul
   (DerivedCategory.homologyFunctorFactors _ i).app _ ≪≫
     ((modelModulesEquiv B S hS X).counitIso.app _).symm
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 attribute [local instance] hasWeakSheafify_commRingCat_smallEtale
 
 /-- **The cohomology sheaves of `NL_{X/Y}` on the model are quasi-coherent on `X`**
 ([Stacks Project, Tag 0D0Y]). -/
 theorem isQuasicoherentOnSite_modelNaiveCotangentHomology (i : ℤ) :
     (modelNaiveCotangentHomology B S hS f i).IsQuasicoherentOnSite := by
-  let : HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2) := HasDerivedCategory.standard _
+  let : HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property) := HasDerivedCategory.standard _
   have h := qcohDerivedProp_modelNaiveCotangentComplex B S hS f i
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     (((modelModulesEquiv B S hS X).inverse.mapDerivedCategoryCompHomologyFunctorIso i).app _ ≪≫

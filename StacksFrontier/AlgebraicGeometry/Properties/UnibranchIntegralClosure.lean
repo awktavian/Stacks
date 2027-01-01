@@ -86,8 +86,8 @@ public theorem exists_isLocalRing_of_algEquiv_integralClosure [IsLocalRing A]
   have hmem : ∀ z : FractionRing Ared, z ∈ D ↔ z ∈ C := fun z =>
     ⟨fun hz => isIntegral_trans (R := A) (A := Ared) z hz, fun hz => hz.tower_top⟩
   let eDC : D ≃ₐ[A] C :=
-    { toFun := fun z => ⟨z.1, (hmem z.1).1 z.2⟩
-      invFun := fun z => ⟨z.1, (hmem z.1).2 z.2⟩
+    { toFun := fun z => ⟨z.val, (hmem z.val).1 z.property⟩
+      invFun := fun z => ⟨z.val, (hmem z.val).2 z.property⟩
       left_inv := fun _ => Subtype.ext rfl
       right_inv := fun _ => Subtype.ext rfl
       map_mul' := fun _ _ => Subtype.ext rfl

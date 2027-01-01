@@ -28,7 +28,7 @@ is the naturality of the two comparisons together with `Equivalence.unit_inverse
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.functor_map_relocalizationFibreIso_hom_app_comp_counit`: the
+* `AlgebraicGeometry.RingedSite.functor_map_relocalizationFibreIso_hom_app_comp_counit`: the
   fibre form of Stacks 04J4's comparison, transported across Stacks 04IE's equivalences, is its
   slice form.
 -/
@@ -39,12 +39,12 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.isContinuous_elementPostcomp
-  AlgebraicGeometry.RingedTopos.isCocontinuous_elementPostcomp
+attribute [local instance] AlgebraicGeometry.RingedSite.isContinuous_elementPostcomp
+  AlgebraicGeometry.RingedSite.isCocontinuous_elementPostcomp
 
-variable (X : RingedTopos.{u, u, u}) {H K : X.Topos}
+variable (X : RingedSite.{u, u, u}) {H K : X.Topos}
 
 /-- **Stacks 04J4: the fibre form of the comparison is its slice form.** For `a : H ⟶ K` and an
 object `S` of `Sh(C)/K`, the component of `relocalizationFibreIso` at `S`, pushed through the
@@ -133,4 +133,4 @@ theorem functor_map_relocalizationFibreIso_hom_app_comp_counit (a : H ⟶ K) (S 
   exact congrArg (fun z => (localizationEquivalence X H).functor.map z ≫
     (localizationEquivalence X H).counitIso.hom.app ((Over.pullback a).obj S)) hinner
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite

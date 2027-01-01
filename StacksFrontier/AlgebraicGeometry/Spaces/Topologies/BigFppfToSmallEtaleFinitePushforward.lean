@@ -86,8 +86,8 @@ def fppfToBigEtale_comp_fppfAbelianPushforwardIso :
   let JeY := E.bigEtaleTopology (etaleSpace T E h Y)
   let JfX := BigFppfSpaceOver.topology T X
   let JfY := BigFppfSpaceOver.topology T Y
-  let eX := (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse
-  let eY := (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := Y)).inverse
+  let eX := (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse
+  let eY := (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := Y)).inverse
   let be := Over.pullback (etaleMap T E h f)
   let bf := Over.pullback f
   haveI hbpE : be.IsContinuous JeX JeY :=
@@ -202,7 +202,7 @@ def fppfToSmallEtale_rightDerivedPushforwardIsoOfIsFinite_of
   have hf' := isFinite_etaleMap T E h f hf
   have hp : Space.IsProper E.fppfSite S E.fppf_mem f'.hom :=
     ((Space.isFinite_iff_isAffineHom_and_isProper E.fppfSite S E.fppf_mem
-      (etaleSpace T E h Y).2 (etaleSpace T E h X).2 f'.hom).mp hf').2
+      (etaleSpace T E h Y).property (etaleSpace T E h X).property f'.hom).mp hf').2
   have h0A3U : ∀ {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X)
       (f' : X' ⟶ Y') (sq : IsPullback g' f' f g), _root_.AlgebraicGeometry.IsProper f →
         IsIso (Stacks.EtaleCohomology.smallEtaleSetBaseChange.{u, 0} g' f' f g sq.w) :=
@@ -306,7 +306,7 @@ def fppfToSmallEtaleDerivedBaseChange :
     (Stacks.ComparingTopologies.derivedPlusAdjunction (fppfToSmallEtaleAbelianAdjunction T E h Y))
     (Stacks.ComparingTopologies.derivedPlusAdjunction
       (fppfToSmallEtaleAbelianAdjunction T E h X))).symm
-    (TwoSquare.mk _ _ _ _ (fppfToSmallEtale_rightDerivedPushforwardIso T E h f).hom)).natTrans
+    (TwoSquare.mk _ _ _ _ (fppfToSmallEtale_rightDerivedPushforwardIso T E h f).hom))
 
 /-- **Stacks 0DGK, granted the scheme case.** For a finite morphism `f : Y ⟶ X` of algebraic
 spaces the base change map `a_X⁻¹(Rf_{small,*}K) ⟶ Rf_{big,fppf,*}(a_Y⁻¹K)` is an isomorphism for
@@ -316,7 +316,7 @@ theorem isIso_fppfToSmallEtaleDerivedBaseChange_of
     (hf : Space.IsFinite T.schemeSite S T.scheme_mem f.hom) :
     IsIso (fppfToSmallEtaleDerivedBaseChange T E h f) := by
   have : IsIso (TwoSquare.mk _ _ _ _
-      (fppfToSmallEtale_rightDerivedPushforwardIso T E h f).hom).natTrans :=
+      (fppfToSmallEtale_rightDerivedPushforwardIso T E h f).hom) :=
     inferInstanceAs (IsIso (fppfToSmallEtale_rightDerivedPushforwardIso T E h f).hom)
   have : ∀ K, IsIso ((fppfToSmallEtaleDerivedBaseChange T E h f).app K) := fun K ↦
     Stacks.ComparingTopologies.isIso_mateEquiv_symm_app _ _ _

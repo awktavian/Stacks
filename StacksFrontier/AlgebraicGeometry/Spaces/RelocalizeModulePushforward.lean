@@ -44,10 +44,10 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
 
 /-- An étale chart of `X` above `X ×_Y V` gives an étale chart of `Λ X` above
 `Λ X ×_{Λ Y} V`, where `V` is read as a chart of `Λ Y`. -/
-abbrev relocalizeChartIndex (V : SmallEtale B T hT Y.1)
+abbrev relocalizeChartIndex (V : SmallEtale B T hT Y.obj)
     (j : StructuredArrow (op (chartBaseChange B T hT f V)) (comparisonFunctor B T hT X).op) :
     StructuredArrow (op (chartBaseChange B S hS (relocalizeHom B hT hS g f)
-        ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V)))
+        ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj V)))
       (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op :=
   (StructuredArrow.map ((NatIso.op (relocalizeChartBaseChangeIso B hT hS g f)).symm.hom.app
       (op V))).obj ((relocalizeRanIndex B hT hS g X (chartBaseChange B T hT f V)).obj j)
@@ -56,18 +56,18 @@ abbrev relocalizeChartIndex (V : SmallEtale B T hT Y.1)
 `AlgebraicGeometry.Space.relocalizeDirectImageRanIso` to a chart of `X` above `X ×_Y V` is
 projecting to the corresponding chart of `Λ X`. -/
 theorem relocalizeDirectImageRanIso_hom_π
-    (G : Sheaf (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1) (Type u))
-    (V : SmallEtale B T hT Y.1)
+    (G : Sheaf (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).obj) (Type u))
+    (V : SmallEtale B T hT Y.obj)
     (j : StructuredArrow (op (chartBaseChange B T hT f V)) (comparisonFunctor B T hT X).op)
     (a : ((comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G.obj).obj
       (op (chartBaseChange B S hS (relocalizeHom B hT hS g f)
-        ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V)))) :
-    (ranChartCone B T hT X ((SmallEtale.relocalize B hT hS g X.1 X.2).functor.op ⋙ G.obj)
+        ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj V)))) :
+    (ranChartCone B T hT X ((SmallEtale.relocalize B hT hS g X.obj X.property).functor.op ⋙ G.obj)
         (chartBaseChange B T hT f V)).π.app j
         (((relocalizeDirectImageRanIso B hT hS g f).hom.app G).hom.app (op V) a) =
       (ranChartCone B S hS (relocalizeSpace B hT hS g X) G.obj
         (chartBaseChange B S hS (relocalizeHom B hT hS g f)
-          ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V))).π.app
+          ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj V))).π.app
         (relocalizeChartIndex B hT hS g f V j) a := by
   have hfac := NatTrans.congr_app (relocalizeRanIso_hom_fac B hT hS g X G.obj) j.right
   have hnat := NatTrans.naturality (relocalizeRanIso B hT hS g X G.obj).hom j.hom
@@ -77,7 +77,7 @@ theorem relocalizeDirectImageRanIso_hom_π
           ((NatIso.op (relocalizeChartBaseChangeIso B hT hS g f)).symm.hom.app (op V)) a) := rfl
   rw [h₁, ranChartCone_π_apply]
   refine (congrArg (((comparisonFunctor B T hT X).op.ranCounit.app
-    ((SmallEtale.relocalize B hT hS g X.1 X.2).functor.op ⋙ G.obj)).app j.right)
+    ((SmallEtale.relocalize B hT hS g X.obj X.property).functor.op ⋙ G.obj)).app j.right)
       (typeHom_congr_apply hnat _).symm).trans ?_
   refine (typeHom_congr_apply hfac _).trans ?_
   simp only [relocalizeRanCounit, NatTrans.comp_app, Functor.whiskerLeft_app,
@@ -91,15 +91,15 @@ theorem relocalizeDirectImageRanIso_hom_π
         (relocalizeSpacesEtale B hT hS g X).op.map j.hom ≫
           (relocalizeComparisonOpIso B hT hS g X).hom.app j.right := rfl
   rw [hm]
-  exact ((FunctorToTypes.map_comp_apply _ _ _ a).trans
-    (FunctorToTypes.map_comp_apply _ _ _ _)).symm
+  simp only [Functor.map_comp]
+  rfl
 
 /-! ### The chart morphisms under relocalization -/
 
 variable (X) in
 /-- The comparison `e_X ⋙ cmp_{Λ X} ≅ cmp_X ⋙ Λ` is, on underlying presheaves, the comparison
 `h_{j U} ≅ Λ h_U` of representable presheaves. -/
-theorem toSpaces_relocalizeComparisonIso_hom_app (U : SmallEtale B T hT X.1) :
+theorem toSpaces_relocalizeComparisonIso_hom_app (U : SmallEtale B T hT X.obj) :
     ((SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map
         ((relocalizeComparisonIso B hT hS g X).hom.app U)).hom =
       (OverShriek.relocalizeYonedaIso g).inv.app U.obj.left :=
@@ -107,7 +107,7 @@ theorem toSpaces_relocalizeComparisonIso_hom_app (U : SmallEtale B T hT X.1) :
 
 variable (X) in
 /-- The inverse comparison is, on underlying presheaves, `Λ h_U ≅ h_{j U}`. -/
-theorem toSpaces_relocalizeComparisonIso_inv_app (U : SmallEtale B T hT X.1) :
+theorem toSpaces_relocalizeComparisonIso_inv_app (U : SmallEtale B T hT X.obj) :
     ((SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map
         ((relocalizeComparisonIso B hT hS g X).inv.app U)).hom =
       (OverShriek.relocalizeYonedaIso g).hom.app U.obj.left :=
@@ -122,17 +122,17 @@ theorem relocalizeSpacesEtaleBaseChangeIso_hom_projection (W : SpacesEtale B T h
         ((relocalizeSpacesEtale B hT hS g Y).obj W) =
       (relocalizeSpacesFunctor B hT hS g).map
         ((spacesBaseChange B T hT f).projection.app W) :=
-  PreservesPullback.iso_hom_fst (relocalizeSpacesFunctor B hT hS g) W.1.hom f
+  PreservesPullback.iso_hom_fst (relocalizeSpacesFunctor B hT hS g) W.obj.hom f
 
 /-- The inverse of `AlgebraicGeometry.Space.relocalizeChartBaseChangeIso` followed by the
 cartesian projection to the chart of `Λ Y` is `Λ` of the cartesian projection, read through the
 comparison of representable presheaves. -/
-theorem relocalizeChartBaseChangeIso_inv_projection (V : SmallEtale B T hT Y.1) :
+theorem relocalizeChartBaseChangeIso_inv_projection (V : SmallEtale B T hT Y.obj) :
     ((SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map
         ((relocalizeChartBaseChangeIso B hT hS g f).inv.app V)).hom ≫
       ((spacesBaseChange B S hS (relocalizeHom B hT hS g f)).projection.app
         ((comparisonFunctor B S hS (relocalizeSpace B hT hS g Y)).obj
-          ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V))).hom =
+          ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj V))).hom =
       (OverShriek.relocalizePresheafFunctor g).map
           ((spacesBaseChange B T hT f).projection.app
             ((comparisonFunctor B T hT Y).obj V)).hom ≫
@@ -151,13 +151,13 @@ theorem relocalizeChartBaseChangeIso_inv_projection (V : SmallEtale B T hT Y.1) 
           ((relocalizeComparisonIso B hT hS g Y).inv.app V) ≫
         (spacesBaseChange B S hS (relocalizeHom B hT hS g f)).projection.app
           ((comparisonFunctor B S hS (relocalizeSpace B hT hS g Y)).obj
-            ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V)) =
+            ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj V)) =
       (spacesBaseChange B S hS (relocalizeHom B hT hS g f)).projection.app
           ((relocalizeSpacesEtale B hT hS g Y).obj ((comparisonFunctor B T hT Y).obj V)) ≫
         (SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g Y)).map
           ((relocalizeComparisonIso B hT hS g Y).inv.app V) := hnat
   rw [hinv, Functor.map_comp]
-  show ((SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map _ ≫
+  change ((SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map _ ≫
     ((spacesBaseChange B S hS (relocalizeHom B hT hS g f)).functor ⋙
       SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map _ ≫ _).hom = _
   rw [h₂, ← Category.assoc, relocalizeSpacesEtaleBaseChangeIso_hom_projection]
@@ -166,10 +166,10 @@ theorem relocalizeChartBaseChangeIso_inv_projection (V : SmallEtale B T hT Y.1) 
 /-- **The chart morphisms of `Λ f` are those of `f`**: the morphism from a relocalized chart of
 `X` to the chart `V` of `Λ Y` induced through `Λ X ×_{Λ Y} V` is `Λ` of the morphism induced
 through `X ×_Y V`. -/
-theorem chartBaseChangeMap_relocalizeChartIndex (V : SmallEtale B T hT Y.1)
+theorem chartBaseChangeMap_relocalizeChartIndex (V : SmallEtale B T hT Y.obj)
     (j : StructuredArrow (op (chartBaseChange B T hT f V)) (comparisonFunctor B T hT X).op) :
     chartBaseChangeMap B S hS (relocalizeHom B hT hS g f)
-        ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V)
+        ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj V)
         (relocalizeChartIndex B hT hS g f V j) =
       (Over.map g).map (chartBaseChangeMap B T hT f V j) := by
   apply yoneda.map_injective
@@ -178,14 +178,14 @@ theorem chartBaseChangeMap_relocalizeChartIndex (V : SmallEtale B T hT Y.1)
   rw [Functor.comp_map, Functor.comp_map, yoneda_map_chartBaseChangeMap] at hY
   refine (yoneda_map_chartBaseChangeMap _ _ _ _ _ _).trans (Eq.trans ?_ hY.symm)
   have h₁ := relocalizeChartBaseChangeIso_inv_projection B hT hS g f V
-  show (OverShriek.relocalizeYonedaIso g).inv.app j.right.unop.obj.left ≫
+  change (OverShriek.relocalizeYonedaIso g).inv.app j.right.unop.obj.left ≫
       (OverShriek.relocalizePresheafFunctor g).map
         ((SpacesEtale.toSpaces B T hT X).map j.hom.unop).hom ≫
       ((SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map
         ((relocalizeChartBaseChangeIso B hT hS g f).inv.app V)).hom ≫
       ((spacesBaseChange B S hS (relocalizeHom B hT hS g f)).projection.app
         ((comparisonFunctor B S hS (relocalizeSpace B hT hS g Y)).obj
-          ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V))).hom = _
+          ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj V))).hom = _
   refine congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) h₁).trans ?_)
   exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (Functor.map_comp
     (OverShriek.relocalizePresheafFunctor g) ((SpacesEtale.toSpaces B T hT X).map j.hom.unop).hom
@@ -193,11 +193,11 @@ theorem chartBaseChangeMap_relocalizeChartIndex (V : SmallEtale B T hT Y.1)
 
 /-- Pullback of regular functions from a chart of `Λ Y` to a relocalized chart of `Λ X` is the
 pullback for `f`: the chart morphisms are the same morphisms of schemes. -/
-theorem chartPullback_relocalizeChartIndex (V : SmallEtale B T hT Y.1)
+theorem chartPullback_relocalizeChartIndex (V : SmallEtale B T hT Y.obj)
     (j : StructuredArrow (op (chartBaseChange B T hT f V)) (comparisonFunctor B T hT X).op)
     (x : ToType ((structureRingSheaf B T hT Y).obj.obj (op V))) :
     chartPullback B S hS (relocalizeHom B hT hS g f)
-        ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V)
+        ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj V)
         (relocalizeChartIndex B hT hS g f V j) x =
       chartPullback B T hT f V j x := by
   unfold chartPullback
@@ -209,11 +209,11 @@ and read through the comparison of direct images, the structure map `(Λ f)♯` 
 their right Kan extension form and on underlying sheaves of sets. -/
 theorem relocalizeDirectImageRanIso_structureSharpRan :
     (relocalizeSheafRestriction B hT hS g Y).map
-        ((sheafCompose (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).1)
+        ((sheafCompose (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).obj)
           (forget RingCat.{u})).map (structureSharpRan B S hS (relocalizeHom B hT hS g f))) ≫
       (relocalizeDirectImageRanIso B hT hS g f).hom.app
         (structureSetSheaf B S hS (relocalizeSpace B hT hS g X)) =
-    (sheafCompose (SmallEtale.topology B T hT Y.1) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B T hT Y.obj) (forget RingCat.{u})).map
       (structureSharpRan B T hT f) := by
   apply Sheaf.hom_ext
   ext V x
@@ -255,14 +255,14 @@ open Stacks.Sheaves.ToposPullback in
 /-- The comparison of the transported structure sheaves of rings induced by
 `AlgebraicGeometry.Space.relocalizeDirectImageIso`. -/
 abbrev relocalizeDirectImageRingMap :
-    pullbackRingSheaf (SmallEtale.topology B T hT Y.1)
+    pullbackRingSheaf (SmallEtale.topology B T hT Y.obj)
         (smallEtaleDirectImage B S hS (relocalizeHom B hT hS g f) ⋙
           relocalizeSheafRestriction B hT hS g Y)
         (structureRingSheaf B S hS (relocalizeSpace B hT hS g X)) ⟶
-      pullbackRingSheaf (SmallEtale.topology B T hT Y.1)
+      pullbackRingSheaf (SmallEtale.topology B T hT Y.obj)
         (relocalizeSheafRestriction B hT hS g X ⋙ smallEtaleDirectImage B T hT f)
         (structureRingSheaf B S hS (relocalizeSpace B hT hS g X)) :=
-  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B T hT Y.1)
+  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B T hT Y.obj)
     (structureRingSheaf B S hS (relocalizeSpace B hT hS g X))
     (relocalizeDirectImageIso B hT hS g f).hom
 
@@ -271,14 +271,16 @@ open Stacks.Sheaves.ToposPullback in
 the direct image of the restricted structure sheaf of `Λ X`; these are the structure sheaves of
 `Y` and `X` on the nose. -/
 abbrev relocalizeStructureSharp :
-    ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B T hT Y.1)
-        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).1)).obj
+    ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.sheafPushforwardContinuous
+        RingCat.{u}
+        (SmallEtale.topology B T hT Y.obj)
+        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).obj)).obj
         (structureRingSheaf B S hS (relocalizeSpace B hT hS g Y)) ⟶
-      pullbackRingSheaf (SmallEtale.topology B T hT Y.1) (smallEtaleDirectImage B T hT f)
-        (((SmallEtale.relocalize B hT hS g X.1 X.2).functor.sheafPushforwardContinuous RingCat.{u}
-          (SmallEtale.topology B T hT X.1)
-          (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1)).obj
+      pullbackRingSheaf (SmallEtale.topology B T hT Y.obj) (smallEtaleDirectImage B T hT f)
+        (((SmallEtale.relocalize B hT hS g X.obj X.property).functor.sheafPushforwardContinuous
+            RingCat.{u}
+          (SmallEtale.topology B T hT X.obj)
+          (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).obj)).obj
           (structureRingSheaf B S hS (relocalizeSpace B hT hS g X))) :=
   structureSharp B T hT f
 
@@ -286,27 +288,27 @@ open Stacks.Sheaves.ToposPullback in
 /-- **The structure maps of `f` and `Λ f` correspond under relocalization**, as morphisms into
 the direct image of the structure sheaf of `Λ X` read on the small étale site of `Y`. -/
 theorem squareRingMapLeft_structureSharp :
-    squareRingMapLeft (SmallEtale.topology B T hT Y.1)
-        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1)
-        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).1)
-        (SmallEtale.relocalize B hT hS g Y.1 Y.2).functor
+    squareRingMapLeft (SmallEtale.topology B T hT Y.obj)
+        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).obj)
+        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).obj)
+        (SmallEtale.relocalize B hT hS g Y.obj Y.property).functor
         (smallEtaleDirectImage B S hS (relocalizeHom B hT hS g f))
         (structureRingSheaf B S hS (relocalizeSpace B hT hS g X))
         (structureSharp B S hS (relocalizeHom B hT hS g f)) ≫
       relocalizeDirectImageRingMap B hT hS g f =
-    squareRingMapRight (SmallEtale.topology B T hT X.1) (SmallEtale.topology B T hT Y.1)
-        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1)
-        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).1)
-        (SmallEtale.relocalize B hT hS g X.1 X.2).functor
-        (SmallEtale.relocalize B hT hS g Y.1 Y.2).functor
+    squareRingMapRight (SmallEtale.topology B T hT X.obj) (SmallEtale.topology B T hT Y.obj)
+        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).obj)
+        (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).obj)
+        (SmallEtale.relocalize B hT hS g X.obj X.property).functor
+        (SmallEtale.relocalize B hT hS g Y.obj Y.property).functor
         (smallEtaleDirectImage B T hT f)
         (structureRingSheaf B S hS (relocalizeSpace B hT hS g X))
         (relocalizeStructureSharp B hT hS g f) := by
-  apply (sheafCompose (SmallEtale.topology B T hT Y.1) (forget RingCat.{u})).map_injective
+  apply (sheafCompose (SmallEtale.topology B T hT Y.obj) (forget RingCat.{u})).map_injective
   rw [Functor.map_comp, ringSheafMap_squareRingMapLeft, ringSheafMap_squareRingMapRight,
     ringSheafMap_pullbackRingSheafMapOfNatTrans]
-  show (relocalizeSheafRestriction B hT hS g Y).map
-      ((sheafCompose (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).1)
+  change (relocalizeSheafRestriction B hT hS g Y).map
+      ((sheafCompose (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).obj)
         (forget RingCat.{u})).map (structureSharpRan B S hS (relocalizeHom B hT hS g f))) ≫
       (relocalizeSheafRestriction B hT hS g Y).map
         ((smallEtaleDirectImageRanIso B S hS (relocalizeHom B hT hS g f)).inv.app
@@ -319,7 +321,7 @@ theorem squareRingMapLeft_structureSharp :
           (smallEtaleDirectImageRanIso B T hT f).inv.app
             ((relocalizeSheafRestriction B hT hS g X).obj
               (structureSetSheaf B S hS (relocalizeSpace B hT hS g X))) =
-    (sheafCompose (SmallEtale.topology B T hT Y.1) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B T hT Y.obj) (forget RingCat.{u})).map
         (structureSharpRan B T hT f) ≫
       (smallEtaleDirectImageRanIso B T hT f).inv.app
         ((relocalizeSheafRestriction B hT hS g X).obj
@@ -352,14 +354,15 @@ arbitrary morphism `f : X ⟶ Y` of algebraic spaces over `T`,
 `E_Y⁻¹ ∘ (Λ f)_* ≅ f_* ∘ E_X⁻¹` as functors `Mod(𝒪_{Λ X}) ⥤ Mod(𝒪_Y)`. -/
 def relocalizeModulePushforwardIso :
     modulePushforward B S hS (relocalizeHom B hT hS g f) ⋙
-        (relocalizeModulesEquivalence B hT hS g Y.1 Y.2).inverse ≅
-      (relocalizeModulesEquivalence B hT hS g X.1 X.2).inverse ⋙ modulePushforward B T hT f :=
-  pullbackModuleRestrictionSquareIso (SmallEtale.topology B T hT X.1)
-    (SmallEtale.topology B T hT Y.1)
-    (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1)
-    (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).1)
-    (SmallEtale.relocalize B hT hS g X.1 X.2).functor
-    (SmallEtale.relocalize B hT hS g Y.1 Y.2).functor
+        (relocalizeModulesEquivalence B hT hS g Y.obj Y.property).inverse ≅
+      (relocalizeModulesEquivalence B hT hS g X.obj
+          X.property).inverse ⋙ modulePushforward B T hT f :=
+  pullbackModuleRestrictionSquareIso (SmallEtale.topology B T hT X.obj)
+    (SmallEtale.topology B T hT Y.obj)
+    (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).obj)
+    (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).obj)
+    (SmallEtale.relocalize B hT hS g X.obj X.property).functor
+    (SmallEtale.relocalize B hT hS g Y.obj Y.property).functor
     (smallEtaleDirectImage B T hT f) (smallEtaleDirectImage B S hS (relocalizeHom B hT hS g f))
     (structureRingSheaf B S hS (relocalizeSpace B hT hS g X))
     (relocalizeDirectImageIso B hT hS g f) (relocalizeDirectImageRingMap B hT hS g f)

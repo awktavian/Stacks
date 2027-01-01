@@ -86,7 +86,7 @@ noncomputable def toPiSingle (M : ι → C) [HasProduct M] (i : ι) : M i ⟶ �
 @[reassoc (attr := simp)]
 lemma toPiSingle_comp_π (M : ι → C) [HasProduct M] (i j : ι) :
     toPiSingle M i ≫ Pi.π M j = if h : i = j then eqToHom (congrArg M h) else 0 :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 /-- The canonical morphism from the coproduct of a family to its product. -/
 noncomputable def sigmaPiComparison (M : ι → C) [HasProduct M] [HasCoproduct M] :
@@ -98,7 +98,7 @@ noncomputable def sigmaPiComparison (M : ι → C) [HasProduct M] [HasCoproduct 
 @[reassoc (attr := simp)]
 lemma ι_comp_sigmaPiComparison (M : ι → C) [HasProduct M] [HasCoproduct M] (i : ι) :
     Sigma.ι M i ≫ sigmaPiComparison M = toPiSingle M i :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 /-- The entry of the comparison morphism from the `i`-th summand of the coproduct to the `j`-th
 factor of the product is the identity when `i = j` and zero otherwise. -/
@@ -121,8 +121,8 @@ lemma isIso_sigmaPiComparison_of_isZero (M : ι → C) [HasProduct M] [HasCoprod
     by_cases hi : p i
     · exact (Finset.sum_eq_single_of_mem ⟨i, hi⟩ (Finset.mem_univ _)
         fun s _ hs ↦ h0 s fun h ↦ hs (Subtype.ext h)).trans (h1 hi)
-    · refine (Finset.sum_eq_zero fun s _ ↦ h0 s fun h ↦ hi (h ▸ s.2)).trans (h2 hi).symm
-  refine ⟨∑ s : {i // p i}, Pi.π M s.1 ≫ Sigma.ι M s.1, ?_, ?_⟩
+    · refine (Finset.sum_eq_zero fun s _ ↦ h0 s fun h ↦ hi (h ▸ s.property)).trans (h2 hi).symm
+  refine ⟨∑ s : {i // p i}, Pi.π M s.val ≫ Sigma.ι M s.val, ?_, ?_⟩
   · refine Sigma.hom_ext _ _ fun i ↦ ?_
     rw [Category.comp_id, ← Category.assoc, Preadditive.comp_sum]
     refine key i _ _ (fun s hs ↦ ?_) (fun _ ↦ ?_) fun hi ↦ (hz i hi).eq_zero_of_src _
@@ -215,8 +215,8 @@ lemma isZero_restrict_genericPointStalkModule {V : X.Opens} (η : genericPoints 
     (hη : (η : X) ∉ V) :
     IsZero ((Scheme.Modules.restrictFunctor V.ι).obj (genericPointStalkModule X η)) := by
   refine isZero_of_subsingleton_sections fun U ↦ ?_
-  have : Subsingleton Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ (V.ι ''ᵁ U)) := by
-    rw [fromSpecStalk_preimage_eq_bot η.2 fun hmem ↦ hη (V.ι_image_le U hmem)]
+  have : Subsingleton Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ (V.ι ''ᵁ U)) := by
+    rw [fromSpecStalk_preimage_eq_bot η.property fun hmem ↦ hη (V.ι_image_le U hmem)]
     infer_instance
   exact this
 
@@ -232,7 +232,7 @@ theorem nonempty_sigmaIsoPi_genericPointStalkModule (X : Scheme.{u})
     isIso_sigmaPiComparison_of_locallyFinite _ (fun V : X.affineOpens ↦ (V : X.Opens))
       (IsOpenCover.mk (iSup_affineOpens_eq_top X))
       (fun V η ↦ (η : X) ∈ (V : X.Opens))
-      (fun V ↦ finite_genericPoints_mem_of_isCompact X _ V.2.isCompact hfinite)
+      (fun V ↦ finite_genericPoints_mem_of_isCompact X _ V.property.isCompact hfinite)
       (fun _ η hη ↦ isZero_restrict_genericPointStalkModule η hη)
   exact ⟨asIso (sigmaPiComparison fun η : genericPoints X ↦ genericPointStalkModule X η)⟩
 

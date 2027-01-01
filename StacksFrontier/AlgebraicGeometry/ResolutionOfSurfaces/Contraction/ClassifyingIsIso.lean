@@ -125,14 +125,14 @@ public theorem exists_notMem_forall_isReduced_localization {A : Type u} [CommRin
   classical
   obtain ⟨G, hG⟩ : (nilradical A).FG := IsNoetherian.noetherian _
   have hkill : ∀ n : G, ∃ c : 𝔭.primeCompl, (c : A) * n = 0 := fun n ↦ by
-    have hnil : IsNilpotent (n : A) := mem_nilradical.mp (hG ▸ Ideal.subset_span n.2)
+    have hnil : IsNilpotent (n : A) := mem_nilradical.mp (hG ▸ Ideal.subset_span n.property)
     exact (IsLocalization.map_eq_zero_iff 𝔭.primeCompl S _).mp
       ((hnil.map (algebraMap A S)).eq_zero)
   choose c hc using hkill
   let s : 𝔭.primeCompl := ∏ n : G, c n
   have hsG : ∀ n ∈ (G : Set A), (s : A) * n = 0 := fun n hn ↦ by
     obtain ⟨r, hr⟩ : (c ⟨n, hn⟩ : A) ∣ (s : A) := by
-      rw [Submonoid.coe_finset_prod]
+      rw [Submonoid.coe_finsetProd]
       exact Finset.dvd_prod_of_mem (fun i : G ↦ (c i : A)) (Finset.mem_univ _)
     rw [hr, mul_comm (c ⟨n, hn⟩ : A) r, mul_assoc, hc, mul_zero]
   have hsN : ∀ a ∈ nilradical A, (s : A) * a = 0 := fun a ha ↦ by
@@ -142,7 +142,7 @@ public theorem exists_notMem_forall_isReduced_localization {A : Type u} [CommRin
     | zero => exact mul_zero _
     | add x y _ _ hx hy => rw [mul_add, hx, hy, add_zero]
     | smul r x _ hx => rw [smul_eq_mul, mul_left_comm, hx, mul_zero]
-  refine ⟨s, s.2, fun 𝔮 _ hs𝔮 T _ _ _ ↦ ⟨fun z hz ↦ ?_⟩⟩
+  refine ⟨s, s.property, fun 𝔮 _ hs𝔮 T _ _ _ ↦ ⟨fun z hz ↦ ?_⟩⟩
   obtain ⟨k, hk⟩ := hz
   obtain ⟨⟨a, u⟩, rfl⟩ := IsLocalization.mk'_surjective 𝔮.primeCompl z
   rw [← IsLocalization.mk'_pow, IsLocalization.mk'_eq_zero_iff] at hk
@@ -150,8 +150,8 @@ public theorem exists_notMem_forall_isReduced_localization {A : Type u} [CommRin
   have hva : (v : A) * a ∈ nilradical A := mem_nilradical.mpr ⟨k + 1, by
     linear_combination ((v : A) ^ k * a) * hv⟩
   rw [IsLocalization.mk'_eq_zero_iff]
-  refine ⟨⟨(s : A) * v, 𝔮.primeCompl.mul_mem hs𝔮 v.2⟩, ?_⟩
-  show (s : A) * v * a = 0
+  refine ⟨⟨(s : A) * v, 𝔮.primeCompl.mul_mem hs𝔮 v.property⟩, ?_⟩
+  change (s : A) * v * a = 0
   rw [mul_assoc]
   exact hsN _ hva
 
@@ -167,12 +167,12 @@ public theorem exists_mem_forall_isReduced_stalk {X : Scheme.{u}} [IsLocallyNoet
   have := hV.isLocalization_stalk ⟨x, hxV⟩
   obtain ⟨s, hs, hred⟩ := exists_notMem_forall_isReduced_localization
     (hV.primeIdealOf ⟨x, hxV⟩).asIdeal (X.presheaf.stalk x)
-  refine ⟨X.basicOpen s, (hV.mem_basicOpen_iff_notMem_primeIdealOf s hxV).mpr hs,
+  refine ⟨X.basicOpen s, (hV.mem_basicOpen_iff_notMem_primeIdealOf ⟨x, hxV⟩ s).mpr hs,
     fun z hz ↦ ?_⟩
   have hzV : z ∈ V := X.basicOpen_le s hz
   let := X.presheaf.algebra_section_stalk ⟨z, hzV⟩
   have := hV.isLocalization_stalk ⟨z, hzV⟩
-  exact hred _ ((hV.mem_basicOpen_iff_notMem_primeIdealOf s hzV).mp hz) _
+  exact hred _ ((hV.mem_basicOpen_iff_notMem_primeIdealOf ⟨z, hzV⟩ s).mp hz) _
 
 /-- **The local rings of `X` along a curve presented as `𝐏¹_k` are domains**, as soon as the
 curve is an effective Cartier divisor and `X` is locally Noetherian. The ideal of the curve is
@@ -205,7 +205,7 @@ any open contained in it. -/
 public theorem isReduced_of_forall_isReduced_stalk {X : Scheme.{u}} (U : X.Opens)
     (h : ∀ z ∈ U, _root_.IsReduced (X.presheaf.stalk z)) : IsReduced U.toScheme := by
   have : ∀ z : U.toScheme, _root_.IsReduced (U.toScheme.presheaf.stalk z) := fun z ↦ by
-    have : _root_.IsReduced (X.presheaf.stalk (U.ι z)) := h z.1 z.2
+    have : _root_.IsReduced (X.presheaf.stalk (U.ι z)) := h z.val z.property
     let φ := (asIso (U.ι.stalkMap z)).commRingCatIsoToRingEquiv.symm
     exact isReduced_of_injective φ.toRingHom φ.injective
   exact isReduced_of_isReduced_stalk _
@@ -245,7 +245,9 @@ public theorem isIso_blowUpClassifying_of_steinSetup_of_isNoetherian {X Y : Sche
   have : IsSeparated (AlgebraicGeometry.blowUpToBase
       (Scheme.IdealSheafData.vanishingIdeal (⟨{y}, hy⟩ : Closeds Y))) :=
     Stacks.RelativeProj.Situation.isSeparated_relativeProjToBase _
-  have : IsProper g := isProper_of_isProper_of_isSeparated g _ f hg
+  have : IsProper (g ≫ AlgebraicGeometry.blowUpToBase
+      (Scheme.IdealSheafData.vanishingIdeal (⟨{y}, hy⟩ : Closeds Y))) := hg ▸ inferInstance
+  have : IsProper g := .of_comp g (AlgebraicGeometry.blowUpToBase _)
   have hbg : ∀ x : X, AlgebraicGeometry.blowUpToBase
       (Scheme.IdealSheafData.vanishingIdeal (⟨{y}, hy⟩ : Closeds Y)) (g x) = f x :=
     fun x ↦ by
@@ -286,7 +288,7 @@ public theorem isIso_blowUpClassifying_of_steinSetup_of_isNoetherian {X Y : Sche
     have hwW := hEW w hw
     obtain ⟨x, hx, hqf⟩ := hqfE w hw
     have hxW : x ∈ g ⁻¹ᵁ W := by
-      show g x ∈ W
+      change g x ∈ W
       rw [hx]
       exact hwW
     let x' : (g ⁻¹ᵁ W).toScheme := ⟨x, hxW⟩

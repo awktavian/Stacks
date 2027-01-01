@@ -120,27 +120,27 @@ private noncomputable def supportComponentPrimeEquiv {X : Scheme.{u}}
       x ∈ Subtype.val '' (Z : Set (SheafOfModules.supp F))} →
       {p : PrimeSpectrum (X.presheaf.stalk x) //
         Minimal (· ∈ Module.support (X.presheaf.stalk x) (abStalk F x)) p} :=
-    fun Z => ⟨(exists_minimalSupportPrime_over_component F x Z.1 Z.2).choose,
-      (exists_minimalSupportPrime_over_component F x Z.1 Z.2).choose_spec.1⟩
-  have hg (Z) : X.fromSpecStalk x (g Z).1 = (Z.1.2.1.genericPoint).1 :=
-    (exists_minimalSupportPrime_over_component F x Z.1 Z.2).choose_spec.2
+    fun Z => ⟨(exists_minimalSupportPrime_over_component F x Z.val Z.property).choose,
+      (exists_minimalSupportPrime_over_component F x Z.val Z.property).choose_spec.1⟩
+  have hg (Z) : X.fromSpecStalk x (g Z).val = (Z.val.property.1.genericPoint).val :=
+    (exists_minimalSupportPrime_over_component F x Z.val Z.property).choose_spec.2
   apply Equiv.ofBijective g
   constructor
   · intro Z V h
-    have hη : Z.1.2.1.genericPoint = V.1.2.1.genericPoint := by
+    have hη : Z.val.property.1.genericPoint = V.val.property.1.genericPoint := by
       apply Subtype.ext
       exact (hg Z).symm.trans ((congrArg (fun p : {p : PrimeSpectrum (X.presheaf.stalk x) //
           Minimal (· ∈ Module.support (X.presheaf.stalk x) (abStalk F x)) p} =>
-            X.fromSpecStalk x p.1) h).trans (hg V))
+            X.fromSpecStalk x p.val) h).trans (hg V))
     apply Subtype.ext
     apply Subtype.ext
-    exact (Z.1.2.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ Z.1.2)).symm.trans
+    exact (Z.val.property.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents _ Z.val.property)).symm.trans
         ((congrArg (fun z => closure ({z} : Set (SheafOfModules.supp F))) hη).trans
-          (V.1.2.1.isGenericPoint_genericPoint
-            (isClosed_of_mem_irreducibleComponents _ V.1.2)))
+          (V.val.property.1.isGenericPoint_genericPoint
+            (isClosed_of_mem_irreducibleComponents _ V.val.property)))
   · intro p
-    obtain ⟨Z, hxZ, hpZ⟩ := exists_component_over_minimalSupportPrime F x p.1 p.2
+    obtain ⟨Z, hxZ, hpZ⟩ := exists_component_over_minimalSupportPrime F x p.val p.property
     refine ⟨⟨Z, hxZ⟩, Subtype.ext ?_⟩
     exact (X.fromSpecStalk x).isEmbedding.injective ((hg ⟨Z, hxZ⟩).trans hpZ.symm)
 
@@ -150,9 +150,9 @@ private theorem supportComponentPrimeEquiv_apply {X : Scheme.{u}}
     [QuasiSober (SheafOfModules.supp F)] (x : X)
     (Z : {Z : irreducibleComponents (SheafOfModules.supp F : Set X) //
       x ∈ Subtype.val '' (Z : Set (SheafOfModules.supp F))}) :
-    X.fromSpecStalk x (supportComponentPrimeEquiv F x Z).1 =
-      (Z.1.2.1.genericPoint).1 :=
-  (exists_minimalSupportPrime_over_component F x Z.1 Z.2).choose_spec.2
+    X.fromSpecStalk x (supportComponentPrimeEquiv F x Z).val =
+      (Z.val.property.1.genericPoint).val :=
+  (exists_minimalSupportPrime_over_component F x Z.val Z.property).choose_spec.2
 
 /-- If the support of the stalk at a point of relative dimension `k` contains a prime other than
 the closed point, then every component of the support through that point has relative dimension
@@ -171,7 +171,7 @@ private theorem supportComponent_relativeDimension_eq_succ
           q ≠ IsLocalRing.closedPoint (X.presheaf.stalk x))
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X))
     (hxZ : x ∈ Subtype.val '' (Z : Set (SheafOfModules.supp F))) :
-    relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1 := by
+    relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1 := by
   let := stalkModule (X := X.toRingedSpace) F x
   obtain ⟨p, hp, hpη⟩ := exists_minimalSupportPrime_over_component F x Z hxZ
   obtain ⟨q, hq, hqne⟩ := hex
@@ -180,7 +180,7 @@ private theorem supportComponent_relativeDimension_eq_succ
     apply hqne
     exact le_antisymm (IsLocalRing.le_maximalIdeal q.isPrime.ne_top)
       (heq ▸ hp.2 hq (heq ▸ IsLocalRing.le_maximalIdeal q.isPrime.ne_top))
-  have hηne : (Z.2.1.genericPoint).1 ≠ x := by
+  have hηne : (Z.property.1.genericPoint).val ≠ x := by
     intro hηx
     apply hpne
     apply (X.fromSpecStalk x).isEmbedding.injective
@@ -190,7 +190,7 @@ private theorem supportComponent_relativeDimension_eq_succ
   have hlt := d.strictAnti_specializes
     ((supportComponent_isGenericPoint F Z).specializes hxZ) hηne
   rw [hd, hd, hx] at hlt
-  have hle := hsupport _ Z.2.1.genericPoint.property
+  have hle := hsupport _ Z.property.1.genericPoint.property
   omega
 
 /-- The generic point of the subscheme cut out by a component of the support is a generic point of
@@ -221,7 +221,7 @@ private theorem periodicStalkLinearMaps_exact_of_supportComponent
         relativeDimension C.dimensionFunction f x ≤ k)
     [IsLocallyNoetherian X] [QuasiSober (SheafOfModules.supp F)]
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X))
-    (hZ : relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1)
+    (hZ : relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1)
     [IsIntegral (supportComponentIdeal F Z).subscheme] :
     Function.Exact (periodicStalkLinearMaps F K e ((supportComponentIdeal F Z).subschemeι
         (genericPoint (supportComponentIdeal F Z).subscheme))).1
@@ -254,7 +254,7 @@ private noncomputable def supportComponentPeriodicDeterminant
     [QuasiSober (SheafOfModules.supp F)]
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X))
     (hδ : relativeDimension C.dimensionFunction f
-      (Z.2.1.genericPoint).1 = k + 1) :
+      (Z.property.1.genericPoint).val = k + 1) :
     (rationalFunctions (supportComponentIdeal F Z).subscheme)ˣ := by
   letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   let I := supportComponentIdeal F Z
@@ -270,7 +270,7 @@ private noncomputable def supportComponentPeriodicDeterminant
   have he := periodicStalkLinearMaps_exact_of_supportComponent C f F K e k hHk Z hδ
   let d := AlgebraicGeometry.periodicDeterminant P.1 P.2 he.1 he.2 hfinite
   let h : X.residueField x →+* rationalFunctions I.subscheme :=
-    (rationalFunctionsEquivResidueField I.subscheme).1.symm.toRingHom.comp
+    (rationalFunctionsEquivResidueField I.subscheme).val.symm.toRingHom.comp
       (I.subschemeι.residueFieldMap η).hom
   exact Units.map h.toMonoidHom d
 
@@ -398,7 +398,7 @@ private theorem exists_mem_support_ne_closedPoint_of_mem_supportComponent
     [QuasiSober (SheafOfModules.supp F)] (k : ℤ)
     (x : X) (hx : relativeDimension C.dimensionFunction f x = k)
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X))
-    (hZ : relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1)
+    (hZ : relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1)
     (hxZ : x ∈ Subtype.val '' (Z : Set (SheafOfModules.supp F))) :
     letI := stalkModule (X := X.toRingedSpace) F x
     ∃ p : PrimeSpectrum (X.presheaf.stalk x),
@@ -407,7 +407,7 @@ private theorem exists_mem_support_ne_closedPoint_of_mem_supportComponent
   let := stalkModule (X := X.toRingedSpace) F x
   obtain ⟨p, hp, heq⟩ := exists_minimalSupportPrime_over_component F x Z hxZ
   refine ⟨p, hp.1, fun hpclosed => ?_⟩
-  have hηx : (Z.2.1.genericPoint).1 = x := by
+  have hηx : (Z.property.1.genericPoint).val = x := by
     rw [← heq, hpclosed, Scheme.fromSpecStalk_closedPoint]
   rw [hηx, hx] at hZ
   omega
@@ -429,11 +429,13 @@ private def supportComponentTopEquiv
     {Z : irreducibleComponents (SheafOfModules.supp F : Set X) //
       x ∈ Subtype.val '' (Z : Set (SheafOfModules.supp F))} ≃
     {j : {Z : irreducibleComponents (SheafOfModules.supp F : Set X) //
-        relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1} //
-      x ∈ (supportComponentIdeal F j.1).support} where
-  toFun Z := ⟨⟨Z.1, supportComponent_relativeDimension_eq_succ C f F k hsupport x hx hex Z.1 Z.2⟩,
-    (mem_supportComponentIdeal_support F Z.1 x).2 Z.2⟩
-  invFun j := ⟨j.1.1, (mem_supportComponentIdeal_support F j.1.1 x).1 j.2⟩
+        relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1} //
+      x ∈ (supportComponentIdeal F j.val).support} where
+  toFun Z :=
+      ⟨⟨Z.val,
+      supportComponent_relativeDimension_eq_succ C f F k hsupport x hx hex Z.val Z.property⟩,
+    (mem_supportComponentIdeal_support F Z.val x).2 Z.property⟩
+  invFun j := ⟨j.val.val, (mem_supportComponentIdeal_support F j.val.val x).1 j.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -445,7 +447,7 @@ private theorem exists_coheight_eq_one_of_mem_supportComponent
     (F : X.Modules) [F.IsCoherent]
     [QuasiSober (SheafOfModules.supp F)] (k : ℤ)
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X))
-    (hZ : relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1)
+    (hZ : relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1)
     (x : X) (hx : relativeDimension C.dimensionFunction f x = k)
     (hxZ : x ∈ (supportComponentIdeal F Z).support) :
     ∃ y : (supportComponentIdeal F Z).subscheme,
@@ -475,7 +477,7 @@ private theorem ordFrac_periodicDeterminant_eq_supportComponent
         relativeDimension C.dimensionFunction f x ≤ k)
     [IsLocallyNoetherian X] [QuasiSober (SheafOfModules.supp F)]
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X))
-    (hZ : relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1)
+    (hZ : relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1)
     [IsIntegral (supportComponentIdeal F Z).subscheme]
     (x : X) (y : (supportComponentIdeal F Z).subscheme)
     (hy : (supportComponentIdeal F Z).subschemeι y = x) (hcodim : Order.coheight y = 1)
@@ -508,7 +510,7 @@ private theorem ordFrac_periodicDeterminant_eq_supportComponent
               (stalkLinearMap ((e 1).inv ≫ K.d 1 0 ≫ (e 0).hom) x))
             hex hex' hfin : q.asIdeal.ResidueField) =
         Ring.ordFrac ((supportComponentIdeal F Z).subscheme.presheaf.stalk y)
-          ((rationalFunctionsEquivFunctionField (supportComponentIdeal F Z).subscheme).1
+          ((rationalFunctionsEquivFunctionField (supportComponentIdeal F Z).subscheme).val
             (supportComponentPeriodicDeterminant C f F K e k hHk Z hZ :
               rationalFunctions (supportComponentIdeal F Z).subscheme)) := by
   intro hex hex' hfin
@@ -531,7 +533,8 @@ private theorem ordFrac_periodicDeterminant_eq_supportComponent
     hex hex' hfin hNex.1 hNex.2 hNfin
   simp only [supportComponentPeriodicDeterminant, periodicStalkLinearMaps_eq,
     RingHom.toMonoidHom_eq_coe, RingEquiv.toRingHom_eq_coe]
-  convert heq using 1 <;> rfl
+  convert heq using 1
+  rfl
 
 /-- At a point of codimension one on each member of the family, the coefficient of the principal
 divisors is the sum of the orders of the functions in the local rings there. -/
@@ -543,23 +546,23 @@ private theorem principalDivisorFamilyCoefficient_eq_finsum_ordFrac
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ f) =
       ((k + 1 : ℤ) : EInt))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) (x : X)
-    (y : ∀ j : {j : J // x ∈ (W j).support}, (W j.1).subscheme)
-    (hy : ∀ j : {j : J // x ∈ (W j).support}, (W j.1).subschemeι (y j) = x)
+    (y : ∀ j : {j : J // x ∈ (W j).support}, (W j.val).subscheme)
+    (hy : ∀ j : {j : J // x ∈ (W j).support}, (W j.val).subschemeι (y j) = x)
     (hcodim : ∀ j : {j : J // x ∈ (W j).support}, Order.coheight (y j) = 1) :
     principalDivisorFamilyCoefficient C f W hW g x =
       ∑ᶠ j : {j : J // x ∈ (W j).support},
-        letI := hW j.1
-        letI := LocallyOfFiniteType.isLocallyNoetherian ((W j.1).subschemeι ≫ f)
-        letI : Ring.KrullDimLE 1 ((W j.1).subscheme.presheaf.stalk (y j)) :=
+        letI := hW j.val
+        letI := LocallyOfFiniteType.isLocallyNoetherian ((W j.val).subschemeι ≫ f)
+        letI : Ring.KrullDimLE 1 ((W j.val).subscheme.presheaf.stalk (y j)) :=
           AlgebraicGeometry.krullDimLE_of_coheight_le (hcodim j).le
-        Multiplicative.toAdd ((Ring.ordFrac ((W j.1).subscheme.presheaf.stalk (y j))
-          ((rationalFunctionsEquivFunctionField (W j.1).subscheme).val
-            (g j.1 : rationalFunctions (W j.1).subscheme))).unzeroD 1) := by
+        Multiplicative.toAdd ((Ring.ordFrac ((W j.val).subscheme.presheaf.stalk (y j))
+          ((rationalFunctionsEquivFunctionField (W j.val).subscheme).val
+            (g j.val : rationalFunctions (W j.val).subscheme))).unzeroD 1) := by
   rw [principalDivisorFamilyCoefficient_eq_finsum_on_support C f k W hW hDim g x y hy]
   refine finsum_congr fun j ↦ ?_
-  let := hW j.1
-  let : IsLocallyNoetherian (W j.1).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((W j.1).subschemeι ≫ f)
+  let := hW j.val
+  let : IsLocallyNoetherian (W j.val).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((W j.val).subschemeι ≫ f)
   exact ord_eq_toAdd_unzeroD_ordFrac _ (y j) (hcodim j)
 
 /-- At a point of relative dimension `k` whose stalk has a support prime other than the closed
@@ -591,10 +594,10 @@ private theorem neg_periodicLength_twoPeriodicComplex_eq_coefficient
       -AlgebraicGeometry.periodicLength (AlgebraicGeometry.twoPeriodicComplex φ ψ hφψ hψφ) =
         principalDivisorFamilyCoefficient C f
           (fun j : {Z : irreducibleComponents (SheafOfModules.supp F : Set X) //
-              relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1} =>
-            supportComponentIdeal F j.1)
-          (fun j => supportComponentIdeal_integral F j.1)
-          (fun j => supportComponentPeriodicDeterminant C f F K e k hHk j.1 j.2) x := by
+              relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1} =>
+            supportComponentIdeal F j.val)
+          (fun j => supportComponentIdeal_integral F j.val)
+          (fun j => supportComponentPeriodicDeterminant C f F K e k hHk j.val j.property) x := by
   intro φ ψ hφ hψ hφψ hψφ hcoh hex
   let := stalkModule (X := X.toRingedSpace) F x
   subst hφ hψ
@@ -608,27 +611,27 @@ private theorem neg_periodicLength_twoPeriodicComplex_eq_coefficient
     AlgebraicGeometry.neg_periodicLength_eq_finsum_ordFrac_periodicDeterminant
       _ _ hφψ hψφ hcoh hdimM
   let J := {Z : irreducibleComponents (SheafOfModules.supp F : Set X) //
-    relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1}
-  let W : J → X.IdealSheafData := fun j => supportComponentIdeal F j.1
-  have hW (j : J) : IsIntegral (W j).subscheme := supportComponentIdeal_integral F j.1
+    relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1}
+  let W : J → X.IdealSheafData := fun j => supportComponentIdeal F j.val
+  have hW (j : J) : IsIntegral (W j).subscheme := supportComponentIdeal_integral F j.val
   have hDim (j : J) :
       schemeDeltaDimension C ((W j).subschemeι ≫ f) = ((k + 1 : ℤ) : EInt) :=
-    supportComponentIdeal_schemeDeltaDimension C f F j.1 (k + 1) j.2
+    supportComponentIdeal_schemeDeltaDimension C f F j.val (k + 1) j.property
   let g : ∀ j : J, (rationalFunctions (W j).subscheme)ˣ := fun j =>
-    supportComponentPeriodicDeterminant C f F K e k hHk j.1 j.2
+    supportComponentPeriodicDeterminant C f F K e k hHk j.val j.property
   change _ = principalDivisorFamilyCoefficient C f W hW g x
   let Jx := {j : J // x ∈ (W j).support}
   let eTop := supportComponentTopEquiv C f F k hsupport x hx hex
   let ePrime : Jx ≃ {p : PrimeSpectrum (X.presheaf.stalk x) //
       Minimal (· ∈ Module.support (X.presheaf.stalk x) (abStalk F x)) p} :=
     eTop.symm.trans (supportComponentPrimeEquiv F x)
-  have hePrime (j : Jx) : X.fromSpecStalk x (ePrime j).1 =
-      (W j.1).subschemeι (genericPoint (W j.1).subscheme) := by
-    let := hW j.1
+  have hePrime (j : Jx) : X.fromSpecStalk x (ePrime j).val =
+      (W j.val).subschemeι (genericPoint (W j.val).subscheme) := by
+    let := hW j.val
     rw [supportComponentIdeal_genericPoint]
     exact supportComponentPrimeEquiv_apply F x (eTop.symm j)
   choose y hy hcodim using fun j : Jx =>
-    exists_coheight_eq_one_of_mem_supportComponent C f F k j.1.1 j.1.2 x hx j.2
+    exists_coheight_eq_one_of_mem_supportComponent C f F k j.val.val j.val.property x hx j.property
   rw [principalDivisorFamilyCoefficient_eq_finsum_ordFrac C f k W hW hDim g x y hy hcodim,
     hlength]
   symm
@@ -636,11 +639,12 @@ private theorem neg_periodicLength_twoPeriodicComplex_eq_coefficient
   intro j
   symm
   let := hdim (ePrime j)
-  let := hW j.1
+  let := hW j.val
   rw [← WithZero.unzeroD_eq_unzero (d := 1)]
   exact congrArg (fun z : WithZero (Multiplicative ℤ) => Multiplicative.toAdd (z.unzeroD 1))
-    (ordFrac_periodicDeterminant_eq_supportComponent C f F K e k hHk j.1.1 j.1.2 x (y j) (hy j)
-      (hcodim j) (ePrime j).1 (hePrime j) (hexactφψ _) (hexactψφ _) (hfinite _))
+    (ordFrac_periodicDeterminant_eq_supportComponent C f F K e k hHk j.val.val j.val.property x
+        (y j) (hy j)
+      (hcodim j) (ePrime j).val (hePrime j) (hexactφψ _) (hexactψφ _) (hfinite _))
 
 /-- At a point of relative dimension `k` on a top-dimensional component of the support, minus the
 periodic length of the complex of stalks is the coefficient of the principal divisors of the
@@ -659,15 +663,15 @@ private theorem neg_periodicLength_eq_coefficient_of_mem_supportComponent
       relativeDimension C.dimensionFunction f z ≤ k + 1)
     (x : X) (hx : relativeDimension C.dimensionFunction f x = k)
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X))
-    (hZ : relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1)
+    (hZ : relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1)
     (hxZ : x ∈ Subtype.val '' (Z : Set (SheafOfModules.supp F))) :
     -AlgebraicGeometry.periodicLength (moduleStalkComplex K x) =
       principalDivisorFamilyCoefficient C f
         (fun j : {Z : irreducibleComponents (SheafOfModules.supp F : Set X) //
-            relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1} =>
-          supportComponentIdeal F j.1)
-        (fun j => supportComponentIdeal_integral F j.1)
-        (fun j => supportComponentPeriodicDeterminant C f F K e k hHk j.1 j.2) x := by
+            relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1} =>
+          supportComponentIdeal F j.val)
+        (fun j => supportComponentIdeal_integral F j.val)
+        (fun j => supportComponentPeriodicDeterminant C f F K e k hHk j.val j.property) x := by
   let := stalkModule (X := X.toRingedSpace) F x
   let M := ModuleCat.of (X.presheaf.stalk x) (abStalk F x)
   let Eterm : ∀ i : ZMod 2, (moduleStalkComplex K x).X i ≅ M := fun i =>
@@ -704,17 +708,17 @@ private theorem sheafMultiplicity_sub_eq_principalDivisorFamilyCoefficient
     sheafMultiplicity (K.homology 1) x - sheafMultiplicity (K.homology 0) x =
       principalDivisorFamilyCoefficient C f
         (fun j : {Z : irreducibleComponents (SheafOfModules.supp F : Set X) //
-            relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1} =>
-          supportComponentIdeal F j.1)
-        (fun j => supportComponentIdeal_integral F j.1)
-        (fun j => supportComponentPeriodicDeterminant C f F K e k hHk j.1 j.2) x := by
+            relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1} =>
+          supportComponentIdeal F j.val)
+        (fun j => supportComponentIdeal_integral F j.val)
+        (fun j => supportComponentPeriodicDeterminant C f F K e k hHk j.val j.property) x := by
   classical
   let J := {Z : irreducibleComponents (SheafOfModules.supp F : Set X) //
-    relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1}
-  let W : J → X.IdealSheafData := fun j => supportComponentIdeal F j.1
-  have hW (j : J) : IsIntegral (W j).subscheme := supportComponentIdeal_integral F j.1
+    relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1}
+  let W : J → X.IdealSheafData := fun j => supportComponentIdeal F j.val
+  have hW (j : J) : IsIntegral (W j).subscheme := supportComponentIdeal_integral F j.val
   let g : ∀ j : J, (rationalFunctions (W j).subscheme)ˣ := fun j =>
-    supportComponentPeriodicDeterminant C f F K e k hHk j.1 j.2
+    supportComponentPeriodicDeterminant C f F K e k hHk j.val j.property
   change _ = principalDivisorFamilyCoefficient C f W hW g x
   rw [← neg_sub (sheafMultiplicity (K.homology 0) x) (sheafMultiplicity (K.homology 1) x),
     sheafMultiplicity_sub_eq_periodicLength]
@@ -733,7 +737,7 @@ private theorem sheafMultiplicity_sub_eq_principalDivisorFamilyCoefficient
       (g j) (htopx j)
   obtain ⟨j, hj⟩ := not_forall.mp htopx
   exact neg_periodicLength_eq_coefficient_of_mem_supportComponent C f F K e k hHk hsupport x hx
-    j.1 j.2 ((mem_supportComponentIdeal_support F j.1 x).1 (not_not.mp hj))
+    j.val j.property ((mem_supportComponentIdeal_support F j.val x).1 (not_not.mp hj))
 
 /-- **Stacks 02SB.** Let `F` be a coherent sheaf on a scheme `X` locally of finite type over the
 base, carrying a `(2, 1)`-periodic complex whose support has delta-dimension at most `k + 1` and
@@ -785,16 +789,16 @@ theorem rationallyEquivalent_cycles_of_twoPeriodicComplex
   let : QuasiSober (SheafOfModules.supp F) :=
     (SheafOfModules.isClosed_supp F).isClosedEmbedding_subtypeVal.quasiSober
   let J := {Z : irreducibleComponents (SheafOfModules.supp F : Set X) //
-    relativeDimension C.dimensionFunction f (Z.2.1.genericPoint).1 = k + 1}
-  let W : J → X.IdealSheafData := fun j => supportComponentIdeal F j.1
-  have hW (j : J) : IsIntegral (W j).subscheme := supportComponentIdeal_integral F j.1
+    relativeDimension C.dimensionFunction f (Z.property.1.genericPoint).val = k + 1}
+  let W : J → X.IdealSheafData := fun j => supportComponentIdeal F j.val
+  have hW (j : J) : IsIntegral (W j).subscheme := supportComponentIdeal_integral F j.val
   have hDim (j : J) :
       schemeDeltaDimension C ((W j).subschemeι ≫ f) = ((k + 1 : ℤ) : EInt) :=
-    supportComponentIdeal_schemeDeltaDimension C f F j.1 (k + 1) j.2
+    supportComponentIdeal_schemeDeltaDimension C f F j.val (k + 1) j.property
   have hLocal : LocallyFinite (fun j : J => ((W j).support : Set X)) :=
     supportComponentIdeal_locallyFinite F _
   let g : ∀ j : J, (rationalFunctions (W j).subscheme)ˣ := fun j =>
-    supportComponentPeriodicDeterminant C f F K e k hHk j.1 j.2
+    supportComponentPeriodicDeterminant C f F K e k hHk j.val j.property
   suffices hrat : RationallyEquivalent C f k
       (cycleAssociatedToCoherentSheaf C f (K.homology 1) k d₁)
       (cycleAssociatedToCoherentSheaf C f (K.homology 0) k d₀) by

@@ -43,28 +43,28 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 an isomorphism `c : q^*M ≅ g_*𝒪_{Q'}` and an affine étale chart `W` of `Q`, the map
 `Γ(W) ⊗_{Γ(Z₀)} M(Z₀) ⟶ Γ(W ×_Q Q')`, `w ⊗ m ↦ w · c(m)`, is an additive bijection. -/
 theorem exists_tensorChartEquiv (q : Q ⟶ X) (g : Q' ⟶ Q)
-    (hg : yoneda.relativelyRepresentable g.hom) (Z₀ : SmallEtale B S hS X.1) [IsIso Z₀.1.hom]
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    (hg : yoneda.relativelyRepresentable g.hom) (Z₀ : SmallEtale B S hS X.obj) [IsIso Z₀.obj.hom]
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
     (c : (modulePullback B S hS q).obj M ⟶
       (modulePushforward B S hS g).obj (SheafOfModules.unit (structureRingSheaf B S hS Q')))
-    [IsIso c] (W : SmallEtale B S hS Q.1)
-    (hW : IsAffine ((SmallEtale.toOver B S hS Q.1 ⋙ BigFppfOver.toScheme B S hS).obj W))
-    (hZ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀)) :
-    letI : Algebra (chartRing B S hS X.1 X.2 Z₀) (chartRing B S hS Q.1 Q.2 W) :=
+    [IsIso c] (W : SmallEtale B S hS Q.obj)
+    (hW : IsAffine ((SmallEtale.toOver B S hS Q.obj ⋙ BigFppfOver.toScheme B S hS).obj W))
+    (hZ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀)) :
+    letI : Algebra (chartRing B S hS X.obj X.property Z₀) (chartRing B S hS Q.obj Q.property W) :=
       chartDiagramAlgebra B S hS q (isoChartDiagram B S hS q Z₀ W)
-    ∃ e : TensorProduct (chartRing B S hS X.1 X.2 Z₀) (chartRing B S hS Q.1 Q.2 W)
+    ∃ e : TensorProduct (chartRing B S hS X.obj X.property Z₀) (chartRing B S hS Q.obj Q.property W)
         (M.val.obj (op Z₀)) ≃+
-        chartRing B S hS Q'.1 Q'.2 ((smallBaseChange B S hS g hg).obj W),
+        chartRing B S hS Q'.obj Q'.property ((smallBaseChange B S hS g hg).obj W),
       ∀ w m, e (w ⊗ₜ m) =
-        (show (structureSheaf B S hS Q'.1 Q'.2).obj.obj
+        (show (structureSheaf B S hS Q'.obj Q'.property).obj.obj
             (op ((smallBaseChange B S hS g hg).obj W)) from
           chartDiagramRestrict B S hS g (smallBaseChangeDiagram g hg W) w) *
-          (show (structureSheaf B S hS Q'.1 Q'.2).obj.obj
+          (show (structureSheaf B S hS Q'.obj Q'.property).obj.obj
               (op ((smallBaseChange B S hS g hg).obj W)) from
             modulePushforwardCounitApp B S hS g _ (smallBaseChangeDiagram g hg W)
               (modulePushforwardCounitApp B S hS q _ (isoChartDiagram B S hS q Z₀ W)
                 (((modulePullbackAdjunction B S hS q).homEquiv M _ c).val.app (op Z₀) m))) := by
-  let : Algebra (chartRing B S hS X.1 X.2 Z₀) (chartRing B S hS Q.1 Q.2 W) :=
+  let : Algebra (chartRing B S hS X.obj X.property Z₀) (chartRing B S hS Q.obj Q.property W) :=
     chartDiagramAlgebra B S hS q (isoChartDiagram B S hS q Z₀ W)
   have hψ := bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS q M hM
     (isoChartDiagram B S hS q Z₀ W) hW hZ

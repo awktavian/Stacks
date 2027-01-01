@@ -77,16 +77,13 @@ namespace Stacks.AlgebraicGeometry.ModuleNatTransGlue
 
 variable {Y : Scheme.{u}} {C : Type v} [Category.{w} C]
 
-/-- The inclusion of an open subscheme has the open itself as its image. -/
-public theorem image_top_ι (U : Y.Opens) : U.ι ''ᵁ (⊤ : U.toScheme.Opens) = U := by simp
-
 /-- The affine opens contained in an open cover that open: they form a basis of the topology of a
 scheme, so every point of `V` has an affine open neighbourhood inside `V`. -/
 public theorem le_iSup_affineOpens_le (V : Y.Opens) :
-    V ≤ ⨆ W : {W : Y.affineOpens // (W : Y.Opens) ≤ V}, (W.1 : Y.Opens) := by
+    V ≤ ⨆ W : {W : Y.affineOpens // (W : Y.Opens) ≤ V}, (W.val : Y.Opens) := by
   intro x hx
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
   exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨⟨W, hW⟩, hWV⟩, hxW⟩
 
 namespace LocalNatTrans
@@ -106,13 +103,13 @@ public def ofRestrict (U : Y.Opens)
     (ψ : G ⋙ Scheme.Modules.restrictFunctor U.ι ⟶ H ⋙ Scheme.Modules.restrictFunctor U.ι) :
     LocalNatTrans G H U where
   app A V hV := ModuleHomGlue.localApp U.ι (ψ.app A)
-    (ModuleHomGlue.image_preimage_eq_self U.ι (hV.trans (image_top_ι U).ge))
+    (ModuleHomGlue.image_preimage_eq_self U.ι (hV.trans U.ι_image_top.ge))
   app_smul _ _ _ r s := ModuleHomGlue.localApp_smul _ _ _ r s
   app_map _ _ _ _ hWV s := ModuleHomGlue.localApp_map _ _ _ _ hWV s
   app_naturality {A B} φ V hV s := by
     have hnat := ψ.naturality φ
     have h2 := congrArg (fun χ => ModuleHomGlue.localApp U.ι χ
-      (ModuleHomGlue.image_preimage_eq_self U.ι (hV.trans (image_top_ι U).ge))) hnat
+      (ModuleHomGlue.image_preimage_eq_self U.ι (hV.trans U.ι_image_top.ge))) hnat
     simp only [ModuleHomGlue.localApp_comp, Functor.comp_map,
       ModuleHomGlue.localApp_restrictFunctor_map] at h2
     exact congr($h2 s)
@@ -124,7 +121,7 @@ public theorem ofRestrict_app (U : Y.Opens)
     (ψ : G ⋙ Scheme.Modules.restrictFunctor U.ι ⟶ H ⋙ Scheme.Modules.restrictFunctor U.ι)
     (A : C) (V : Y.Opens) (hV : V ≤ U) :
     (ofRestrict U ψ).app A V hV = ModuleHomGlue.localApp U.ι (ψ.app A)
-      (ModuleHomGlue.image_preimage_eq_self U.ι (hV.trans (image_top_ι U).ge)) :=
+      (ModuleHomGlue.image_preimage_eq_self U.ι (hV.trans U.ι_image_top.ge)) :=
   rfl
 
 /-- **Two local natural transformations which agree on the affine opens agree everywhere.**  If
@@ -144,10 +141,11 @@ public theorem app_eq_of_affine {U₁ U₂ : Y.Opens} (t₁ : LocalNatTrans G H 
     t₁.app A V hV₁ = t₂.app A V hV₂ := by
   ext s
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (H.obj A).isSheaf
-    (ι := {W : Y.affineOpens // (W : Y.Opens) ≤ V}) (fun W => (W.1 : Y.Opens))
-    (fun W => W.2) (le_iSup_affineOpens_le V) fun W => ?_
-  exact (t₁.app_map A V W hV₁ W.2 s).symm.trans
-    ((congr($(h W.1 (W.2.trans hV₁) (W.2.trans hV₂)) _)).trans (t₂.app_map A V W hV₂ W.2 s))
+    (ι := {W : Y.affineOpens // (W : Y.Opens) ≤ V}) (fun W => (W.val : Y.Opens))
+    (fun W => W.property) (le_iSup_affineOpens_le V) fun W => ?_
+  exact (t₁.app_map A V W hV₁ W.property s).symm.trans
+    ((congr($(h W.val (W.property.trans hV₁) (W.property.trans hV₂)) _)).trans
+        (t₂.app_map A V W hV₂ W.property s))
 
 end LocalNatTrans
 

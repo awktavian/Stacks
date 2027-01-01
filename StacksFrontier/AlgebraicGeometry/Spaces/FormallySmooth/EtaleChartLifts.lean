@@ -49,7 +49,7 @@ theorem specOverHom_injective {R R' : Type u} [CommRing R] [CommRing R'] [Algebr
   have h' := congrArg (BigFppfOver.toScheme B S hS).map h
   rw [toScheme_map_specOverHom, toScheme_map_specOverHom] at h'
   have h'' := Spec.map_injective h'
-  exact AlgHom.coe_ringHom_injective (congrArg CommRingCat.Hom.hom h'')
+  exact AlgHom.toRingHom_injective (congrArg CommRingCat.Hom.hom h'')
 
 /-- **A morphism of spectra of `A'`-algebras lying over `Spec A'` is `Spec` of a unique map of
 algebras.** -/
@@ -93,11 +93,12 @@ theorem chartSection_map {C E : Type u} [CommRing C] [CommRing E] [Algebra A' C]
     [hC : InSite B C] [hE : InSite B E] (c : yoneda.obj (specOver B S hS s₀ C hC.out) ⟶ X)
     (hcp : c ≫ p = yoneda.map (specOverHom B S hS s₀ hA' hC.out (Algebra.ofId A' C)))
     (q : C →ₐ[A'] E) :
-    (RelSec.map q (relChartSection c hcp)).1 = c.app _ (specOverHom B S hS s₀ hC.out hE.out q) := by
+    (RelSec.map q (relChartSection c hcp)).val = c.app _ (specOverHom B S hS s₀ hC.out
+        hE.out q) := by
   rw [RelSec.map_val]
-  show X.map _ (c.app _ (𝟙 _)) = _
+  change X.map _ (c.app _ (𝟙 _)) = _
   rw [← NatTrans.naturality_apply]
-  show c.app _ (specOverHom B S hS s₀ hC.out hE.out q ≫ 𝟙 _) = _
+  change c.app _ (specOverHom B S hS s₀ hC.out hE.out q ≫ 𝟙 _) = _
   rw [Category.comp_id]
 
 /-- For a surjective map of `A'`-algebras `π : E → F` with square-zero kernel, the induced
@@ -119,16 +120,16 @@ theorem chartUniqueLifts_of_formallyEtale {C : Type u} [CommRing C] [Algebra A' 
   intro E F _ _ _ _ hE hF π hπ hsq ζ z hz
   have hi := isSquareZeroClosedImmersion_specOverHom (B := B) (hS := hS) (s₀ := s₀) hπ hsq
   have hxy : c.app _ (specOverHom B S hS s₀ hC.out hF.out ζ) =
-      X.map (specOverHom B S hS s₀ hE.out hF.out π).op z.1 := by
+      X.map (specOverHom B S hS s₀ hE.out hF.out π).op z.val := by
     rw [← chartSection_map c hcp ζ]
     exact (congrArg Subtype.val hz).symm
   obtain ⟨u, ⟨hu₁, hu₂⟩, huniq⟩ := hc (specOver B S hS s₀ F hF.out) (specOver B S hS s₀ E hE.out)
     (inferInstanceAs (IsAffine (Spec (.of F)))) (inferInstanceAs (IsAffine (Spec (.of E)))) _
-    hi _ z.1 hxy
+    hi _ z.val hxy
   have hover : u ≫ specOverHom B S hS s₀ hA' hC.out (Algebra.ofId A' C) =
       specOverHom B S hS s₀ hA' hE.out (Algebra.ofId A' E) := by
     have h := congrArg (fun g => g.app (op (specOver B S hS s₀ E hE.out)) u) hcp
-    simp only [NatTrans.comp_app, types_comp_apply, hu₂, z.2] at h
+    simp only [NatTrans.comp_app, types_comp_apply, hu₂, z.property] at h
     exact h.symm
   obtain ⟨q, hq, hquniq⟩ := existsUnique_specOverHom (hA' := hA') u hover
   refine ⟨q, ⟨?_, ?_⟩, fun q' ⟨hq'₁, hq'₂⟩ => ?_⟩
@@ -137,7 +138,7 @@ theorem chartUniqueLifts_of_formallyEtale {C : Type u} [CommRing C] [Algebra A' 
     exact hu₁
   · exact RelSec.ext ((chartSection_map c hcp q).trans (by rw [hq]; exact hu₂))
   · refine hquniq q' (huniq _ ⟨?_, ?_⟩)
-    · show specOverHom B S hS s₀ hE.out hF.out π ≫ specOverHom B S hS s₀ hC.out hE.out q' = _
+    · change specOverHom B S hS s₀ hE.out hF.out π ≫ specOverHom B S hS s₀ hC.out hE.out q' = _
       rw [specOverHom_comp, hq'₁]
     · exact (chartSection_map c hcp q').symm.trans (congrArg Subtype.val hq'₂)
 

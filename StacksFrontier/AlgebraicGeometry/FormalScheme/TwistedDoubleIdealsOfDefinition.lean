@@ -96,7 +96,7 @@ theorem specializes_closedPoint (x : Y) : x ⤳ pointsEquiv.symm (closedPoint Bo
 /-- An open of `Y` containing the closed point is all of `Y`. -/
 theorem eq_top_of_closedPoint_mem {V : Opens Y}
     (hV : pointsEquiv.symm (closedPoint BouquetRing.R) ∈ V) : V = ⊤ :=
-  eq_top_iff.mpr fun x _ => (specializes_closedPoint x).mem_open V.2 hV
+  eq_top_iff.mpr fun x _ => (specializes_closedPoint x).mem_open V.is_open' hV
 
 /-- The closed point of the `b`-th copy of `Y` in the twisted double. -/
 noncomputable def o (b : Bool) : D :=
@@ -228,14 +228,14 @@ theorem chartKer_of_not_le {b : Bool} (l : ℕ) {V : Opens D} (hV : ¬ V ≤ U b
 
 /-- Restriction carries `chartKer b l` over an open into `chartKer b l` over a smaller one. -/
 theorem chartKer_map_le (b : Bool) (l : ℕ) {V V' : Opens D} (hle : V' ≤ V) :
-    Ideal.map (D.presheaf.map (homOfLE hle).op).1 (chartKer b l V) ≤ chartKer b l V' := by
+    Ideal.map (D.presheaf.map (homOfLE hle).op).val (chartKer b l V) ≤ chartKer b l V' := by
   rw [chartKer, Ideal.map_iSup]
   refine iSup_le fun hV => le_iSup_of_le (hle.trans hV) ?_
   exact Ideal.map_le_iff_le_comap.mpr fun s hs => IdealSheaf.map_mem _ hle hs
 
 /-- Restriction carries `chartIdeal l` over an open into `chartIdeal l` over a smaller one. -/
 theorem chartIdeal_map_le (l : ℕ) {V V' : Opens D} (hle : V' ≤ V) :
-    Ideal.map (D.presheaf.map (homOfLE hle).op).1 (chartIdeal l V) ≤ chartIdeal l V' := by
+    Ideal.map (D.presheaf.map (homOfLE hle).op).val (chartIdeal l V) ≤ chartIdeal l V' := by
   rw [chartIdeal, Ideal.map_sup]
   exact sup_le_sup (chartKer_map_le false l hle) (chartKer_map_le true l hle)
 
@@ -278,7 +278,7 @@ theorem exists_forall_chartKer_subset (b : Bool) {V : Opens D}
   by_cases hV : V ≤ U b
   · obtain ⟨J, hJ⟩ := exists_ker_spfChartPoint_subset (isPreAdmissible BouquetRing.R) (e b) hV hN
     obtain ⟨k, hk⟩ := (isAdic_iff.mp (isAdic_span_X BouquetRing.R)).2 _
-      (J.2.1.mem_nhds J.1.zero_mem)
+      (J.property.1.mem_nhds J.val.zero_mem)
     refine ⟨k, fun l hl s hs => hJ s ?_⟩
     rw [chartKer_of_le l hV] at hs
     exact ker_spfChartPoint_le _ _ ((Ideal.pow_le_pow_right (by omega)).trans hk) V hs

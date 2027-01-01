@@ -89,13 +89,13 @@ def affineTowerModuleTransition (n : ℕ) :
         (pushforwardAlgebra B S hS (W (n + 1)).obj).underlyingModule ≅
       (pushforwardAlgebra B S hS (W n).obj).underlyingModule :=
   underlyingModuleAlgebraPullbackModulePullbackIso B S hS (t n) _ ≪≫
-    (AlgebraSheaf.underlyingModuleFunctor (F := (Z n).1) (hF := (Z n).2)).mapIso
+    (AlgebraSheaf.underlyingModuleFunctor (F := (Z n).obj) (hF := (Z n).property)).mapIso
       (affineTowerAlgebraTransition B S hS t W s hcart n)
 
 /-- **The coherent system of a cartesian affine tower** on the tower `Z`, when the direct images
 of the structure sheaves are coherent: the object `(𝒜_n, φ_n)` of the category of Stacks 08BF. -/
 def affineTowerSystem
-    (hcoh : ∀ n, IsCoherent B S hS (Z n).1 (Z n).2
+    (hcoh : ∀ n, IsCoherent B S hS (Z n).obj (Z n).property
       (pushforwardAlgebra B S hS (W n).obj).underlyingModule) :
     ThickeningCoherentSystem B S hS Z t where
   term n := ⟨_, hcoh n⟩
@@ -105,7 +105,7 @@ def affineTowerSystem
 structure sheaves. -/
 @[simp]
 theorem affineTowerSystem_term_obj
-    (hcoh : ∀ n, IsCoherent B S hS (Z n).1 (Z n).2
+    (hcoh : ∀ n, IsCoherent B S hS (Z n).obj (Z n).property
       (pushforwardAlgebra B S hS (W n).obj).underlyingModule) (n : ℕ) :
     ((affineTowerSystem B S hS t W s hcart hcoh).term n).obj =
       (pushforwardAlgebra B S hS (W n).obj).underlyingModule :=
@@ -115,13 +115,14 @@ theorem affineTowerSystem_term_obj
 structure sheaf is coherent.** -/
 theorem isCoherent_underlyingModule_pushforwardAlgebra_of_isFinite {X Y : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : IsFinite B S hS f.hom)
-    [Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))] :
-    IsCoherent B S hS X.1 X.2 (pushforwardAlgebra B S hS (Over.mk f)).underlyingModule := by
+    [Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))] :
+    IsCoherent B S hS X.obj X.property (pushforwardAlgebra B S hS
+        (Over.mk f)).underlyingModule := by
   have hqc := isQuasicoherent_pushforwardAlgebra_of_isAffineHom' B S hS (Over.mk f)
     (IsFinite.isAffineHom hf)
   have := isFiniteTypeOnSite_underlyingModule_of_isFinite B S hS _ hqc
     (isFinite_pushforwardAlgebra_of_isFinite B S hS f hf)
-  exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.1 X.2 _).2
+  exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.obj X.property _).2
     ⟨hqc, Stacks.SheafOfModules.presheafIsFiniteType_of_isFiniteTypeOnSite _ inferInstance⟩
 
 end AlgebraicGeometry.Space

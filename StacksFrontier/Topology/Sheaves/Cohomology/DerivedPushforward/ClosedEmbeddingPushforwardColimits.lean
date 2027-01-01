@@ -120,7 +120,7 @@ namespace Stacks.Cohomology.ClosedEmbeddingPushforward
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing TopCat.Sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 /-! ### Colimits -/
 
@@ -146,7 +146,7 @@ theorem preservesColimits_sheafPushforward {X Y : TopCat.{u}}
     (f : X ⟶ Y) (hf : Topology.IsClosedEmbedding f.hom) :
     PreservesColimits (TopCat.Sheaf.pushforward AddCommGrpCat.{u} f) := by
   let e : X ≅ TopCat.of (Set.range f) := TopCat.isoOfHomeo hf.isEmbedding.toHomeomorph
-  let i : TopCat.of (Set.range f) ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let i : TopCat.of (Set.range f) ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let : PreservesColimits (TopCat.Sheaf.pushforward AddCommGrpCat.{u} e.hom) :=
     (sheafEquivOfIso e).functor.asEquivalence.toAdjunction.leftAdjoint_preservesColimits
   let : PreservesColimits (TopCat.Sheaf.pushforward AddCommGrpCat.{u} i) :=

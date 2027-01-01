@@ -71,8 +71,7 @@ open Stacks.AlgebraicGeometry.RelativeProjTwists
 
 namespace Stacks.AlgebraicGeometry.ChartCocycleRigidity
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 
@@ -175,6 +174,32 @@ public theorem legEndo_val_app_top {X Y Z : Scheme.{u}} (p₁ : Y ⟶ Z) (p₂ :
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (W U : S.Opens) (h : W ≤ U)
   (hW : IsAffineOpen W) (hU : IsAffineOpen U)
 
+/-- `Stacks.AlgebraicGeometry.ChartCocycleRigidity.legDegree_of_pullbackSection` at the twist on the
+chart of `U` and a homogeneous global section, with the comparison `φ` a variable and the
+restricted section spelled as in `restrictTwistIso_degreeSection`. Instantiating the general lemma
+here identifies its two readings of the restricted section (over the chart's `ringCatSheaf` and
+over the twist's own sheaf of rings) underneath the variable `φ`; at the instance the same
+identification would happen underneath Tag 01NO's comparison, which the kernel would evaluate. -/
+public theorem legDegree_degreeSection (k : ℕ) (c : (A.grading U) k)
+    (j : projInclusionMap A W U h hW hU ''ᵁ
+      (⊤ : (AlgebraicGeometry.Proj (A.grading W)).Opens) ⟶ ⊤)
+    {N : (AlgebraicGeometry.Proj (A.grading W)).Modules}
+    {φ : (Scheme.Modules.restrictFunctor (projInclusionMap A W U h hW hU)).obj
+      (twistingSheaf (A.grading U) (k : ℤ)) ⟶ N}
+    (ψ : (Scheme.Modules.pullback (projInclusionMap A W U h hW hU)).obj
+      (twistingSheaf (A.grading U) (k : ℤ)) ⟶ N)
+    (hφ : φ = ((Scheme.Modules.restrictFunctorIsoPullback (projInclusionMap A W U h hW hU)).app
+      (twistingSheaf (A.grading U) (k : ℤ))).hom ≫ ψ)
+    {t : N.val.obj (op ⊤)}
+    (ht : ψ.val.app (op ⊤) (pullbackSection (projInclusionMap A W U h hW hU)
+      (twistingSheaf (A.grading U) (k : ℤ)) (degreeSection (A.grading U) k c)) = t) :
+    φ.val.app (op ⊤)
+        ((twistingSheaf (A.grading U) (k : ℤ) :
+            (AlgebraicGeometry.Proj (A.grading U)).Modules).val.map j.op
+          (degreeSection (A.grading U) k c)) = t :=
+  legDegree_of_pullbackSection (projInclusionMap A W U h hW hU) ψ hφ
+    (degreeSection (A.grading U) k c) j ht
+
 /-- **Tag 01NO's chart-level comparison carries the restricted homogeneous global section of a
 homogeneous element to the homogeneous global section of its restriction**, for every inclusion
 `W ⊆ U` of affine opens of the base and in every degree. The inclusion of opens is a free
@@ -186,10 +211,9 @@ public theorem restrictTwistIso_degreeSection (k : ℕ) (c : (A.grading U) k)
         ((twistingSheaf (A.grading U) (k : ℤ) :
             (AlgebraicGeometry.Proj (A.grading U)).Modules).val.map j.op
           (degreeSection (A.grading U) k c)) =
-      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩ :=
-  legDegree_of_pullbackSection (projInclusionMap A W U h hW hU)
+      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩ :=
+  legDegree_degreeSection A W U h hW hU k c j
     (projInclusionTwistIso A W U h hW hU (k : ℤ)).hom rfl
-    (degreeSection (A.grading U) k c) j
     ((app_val_congr (projInclusionTwistIso_hom A W U h hW hU (k : ℤ)) (op ⊤)
         (pullbackSection (projInclusionMap A W U h hW hU)
           (twistingSheaf (A.grading U) (k : ℤ)) (degreeSection (A.grading U) k c))).trans
@@ -197,8 +221,13 @@ public theorem restrictTwistIso_degreeSection (k : ℕ) (c : (A.grading U) k)
 
 /-- **The same, as the per-leg assertion
 `Stacks.AlgebraicGeometry.ChartCocycleRigidity.IsLegDegreeSection`.** -/
-public theorem isLegDegreeSection : IsLegDegreeSection A W U h hW hU :=
-  fun k c ↦ restrictTwistIso_degreeSection A W U h hW hU k c (homOfLE le_top)
+public theorem isLegDegreeSection : IsLegDegreeSection A W U h hW hU := by
+  intro k c
+  -- the restricted section of `IsLegDegreeSection` is identified with the one of
+  -- `restrictTwistIso_degreeSection` underneath the comparison, taken from the goal
+  refine (congrArg (fun x ↦ (restrictTwistIso A W U h hW hU (k : ℤ)).hom.val.app (op ⊤) x)
+    ?_).trans (restrictTwistIso_degreeSection A W U h hW hU k c (homOfLE le_top))
+  rfl
 
 /-- **Equal morphisms of sheaves of modules on a scheme act equally on a section**, with the
 scheme and the two modules explicit arguments. -/

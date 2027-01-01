@@ -80,12 +80,12 @@ algebraic space `U` represents, is a filtered colimit of Artinian direct images 
 theorem exists_filtered_colimit_artinian_pushforwards_of_isAffine (U : BigFppfOver B S hS)
     (hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
     (hUnoeth : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U))
-    (JY : QuasicoherentSheaves.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    (JY : QuasicoherentSheaves.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
     [Injective JY] :
     ∃ (I : Type u) (inst : SmallCategory I),
       letI := inst
       ∃ (_ : IsFiltered I)
-        (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+        (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
         (c : Cocone D),
         (∀ i, IsArtinianPushforward B S hS (schemeSpace U) (D.obj i).obj) ∧
           Nonempty (IsColimit c) ∧ Nonempty (c.pt ≅ JY) := by
@@ -123,11 +123,12 @@ theorem exists_filtered_colimit_artinian_pushforwards_of_isAffine (U : BigFppfOv
         M.obj) :=
     (SheafOfModules.isQuasicoherent _).prop_of_iso eN (D0.obj i).property
   let eZ := representedQuasicoherentSheavesEquivalence B S hS Z
-  have : Fact (HasEtaleLocalProperty B S hS (schemeSpace Z).1
+  have : Fact (HasEtaleLocalProperty B S hS (schemeSpace Z).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hasEtaleLocalProperty_of_representable B S hS _ _ Z (Iso.refl _)
       (inferInstanceAs (IsLocallyNoetherian (Spec R)))⟩
-  have hcoh : IsCoherent B S hS (schemeSpace Z).1 (schemeSpace Z).2 (eZ.functor.obj M).obj :=
+  have hcoh : IsCoherent B S hS (schemeSpace Z).obj (schemeSpace Z).property
+      (eZ.functor.obj M).obj :=
     (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS _ _ _).2
       ⟨(eZ.functor.obj M).property,
         Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite _

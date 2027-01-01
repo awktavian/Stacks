@@ -94,7 +94,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-! ### The geometric morphism underlying the equivalence of topoi -/
 
@@ -127,7 +127,7 @@ subspace of a thickening `G ⊂ X`, equipped with the structure sheaf of the *am
 transported along the equivalence of topoi: in the notation of the source, the ringed topos
 `(Sh(X_{spaces,étale}), 𝒪_{X'})`. -/
 noncomputable abbrev subspaceRingedTopos_of_isThickening (hG : IsThickening B S hS X G) :
-    RingedTopos :=
+    RingedSite :=
   inverseImageRingedTopos (SpacesEtale B S hS (IsThickening.space B S hS hG))
     (SpacesEtale.topology B S hS (IsThickening.space B S hS hG))
     (spacesEtaleRingedTopos B S hS X) (spacesEtaleToposHom_of_isThickening B S hS hG)

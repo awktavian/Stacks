@@ -64,23 +64,23 @@ variable {X : Scheme.{u}}
 invertible module of More on Algebra, Section 0FJI whose associated sheaf is
 `AlgebraicGeometry.DeterminantTwoTerm.chartDetSpec`. -/
 abbrev chartDetModule (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
-    ModuleCat.{u} Γ(X, (V.1 : X.Opens)) :=
-  ((det Γ(X, (V.1 : X.Opens))).obj ⟨chartComplex L V⟩).of.obj
+    ModuleCat.{u} Γ(X, (V.val : X.Opens)) :=
+  ((det Γ(X, (V.val : X.Opens))).obj ⟨chartComplex L V⟩).of.obj
 
 /-- **The isomorphism of the determinants on the spectrum of an affine open induced by a linear
 equivalence of the determinant modules.** -/
 def chartDetSpecOfEquiv {L K : PerfectTwoTermAmplitude X} (V : X.affineOpens)
-    (e : chartDetModule L V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule K V) :
+    (e : chartDetModule L V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule K V) :
     chartDetSpec L V ≅ chartDetSpec K V :=
-  (tilde.functor Γ(X, (V.1 : X.Opens))).mapIso e.toModuleIso
+  (tilde.functor Γ(X, (V.val : X.Opens))).mapIso e.toModuleIso
 
 /-- **The isomorphism of the determinants on an affine open induced by a linear equivalence of the
 determinant modules**, obtained from `chartDetSpecOfEquiv` by pullback along
 `AlgebraicGeometry.IsAffineOpen.isoSpec`. -/
 def chartDetOfEquiv {L K : PerfectTwoTermAmplitude X} (V : X.affineOpens)
-    (e : chartDetModule L V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule K V) :
+    (e : chartDetModule L V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule K V) :
     chartDet L V ≅ chartDet K V :=
-  (Scheme.Modules.pullback V.2.isoSpec.hom).mapIso (chartDetSpecOfEquiv V e)
+  (Scheme.Modules.pullback V.property.isoSpec.hom).mapIso (chartDetSpecOfEquiv V e)
 
 /-- A functor sends an isomorphism equal to the identity to the identity. -/
 private theorem mapIso_eq_refl {C D : Type*} [Category C] [Category D] (F : C ⥤ D) {A : C}
@@ -95,28 +95,28 @@ private theorem mapIso_eq_trans {C D : Type*} [Category C] [Category D] (F : C �
 
 /-- The identity linear equivalence induces the identity. -/
 theorem chartDetSpecOfEquiv_refl (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
-    chartDetSpecOfEquiv V (LinearEquiv.refl Γ(X, (V.1 : X.Opens)) (chartDetModule L V)) =
+    chartDetSpecOfEquiv V (LinearEquiv.refl Γ(X, (V.val : X.Opens)) (chartDetModule L V)) =
       Iso.refl _ :=
   mapIso_eq_refl _ (Iso.ext (ModuleCat.hom_ext rfl))
 
 /-- A composite of linear equivalences induces the composite isomorphism. -/
 theorem chartDetSpecOfEquiv_trans {L K M : PerfectTwoTermAmplitude X} (V : X.affineOpens)
-    (e : chartDetModule L V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule K V)
-    (f : chartDetModule K V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule M V) :
+    (e : chartDetModule L V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule K V)
+    (f : chartDetModule K V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule M V) :
     chartDetSpecOfEquiv V (e ≪≫ₗ f) =
       chartDetSpecOfEquiv V e ≪≫ chartDetSpecOfEquiv V f :=
   mapIso_eq_trans _ _ _ (Iso.ext (ModuleCat.hom_ext rfl))
 
 /-- The identity linear equivalence induces the identity on the affine open. -/
 theorem chartDetOfEquiv_refl (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
-    chartDetOfEquiv V (LinearEquiv.refl Γ(X, (V.1 : X.Opens)) (chartDetModule L V)) =
+    chartDetOfEquiv V (LinearEquiv.refl Γ(X, (V.val : X.Opens)) (chartDetModule L V)) =
       Iso.refl _ :=
   mapIso_eq_refl _ (chartDetSpecOfEquiv_refl L V)
 
 /-- A composite of linear equivalences induces the composite isomorphism on the affine open. -/
 theorem chartDetOfEquiv_trans {L K M : PerfectTwoTermAmplitude X} (V : X.affineOpens)
-    (e : chartDetModule L V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule K V)
-    (f : chartDetModule K V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule M V) :
+    (e : chartDetModule L V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule K V)
+    (f : chartDetModule K V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule M V) :
     chartDetOfEquiv V (e ≪≫ₗ f) = chartDetOfEquiv V e ≪≫ chartDetOfEquiv V f :=
   mapIso_eq_trans _ _ _ (chartDetSpecOfEquiv_trans V e f)
 
@@ -145,11 +145,11 @@ of modules acts on such a section through the map itself, by
 `AlgebraicGeometry.DeterminantTwoTerm.app_tilde_toOpen`. -/
 theorem chartDetSpecOfEquiv_chartDelta {L K : PerfectTwoTermAmplitude X} (hL : IsRankZeroOn L)
     (hK : IsRankZeroOn K) (V : X.affineOpens)
-    (e : chartDetModule L V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule K V)
+    (e : chartDetModule L V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule K V)
     (he : e (delta (chartComplex L V) (hL V)) = delta (chartComplex K V) (hK V)) :
     Scheme.Modules.Hom.app (chartDetSpecOfEquiv V e).hom ⊤ (chartDelta hL V) =
       chartDelta hK V :=
-  (app_tilde_toOpen Γ(X, (V.1 : X.Opens)) e.toModuleIso.hom
+  (app_tilde_toOpen Γ(X, (V.val : X.Opens)) e.toModuleIso.hom
       (delta (chartComplex L V) (hL V))).trans
     (congrArg (tilde.toOpen (chartDetModule K V) ⊤).hom he)
 

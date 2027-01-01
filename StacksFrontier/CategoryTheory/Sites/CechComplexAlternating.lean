@@ -162,7 +162,7 @@ instance (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι → C) (p : ℕ) :
 `C^p_ord(U, P) = prod_{i_0<...<i_p} P(U_{i_0...i_p})`. -/
 @[ega "III 6.6.4"]
 abbrev CechCochainOrd (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι → C) (p : ℕ) : Type _ :=
-  ∀ t : OrdTuple ι p, (P.obj (op (inter U t.1)) : Type w')
+  ∀ t : OrdTuple ι p, (P.obj (op (inter U t.val)) : Type w')
 
 /-- The ordered Čech `p`-cochains form an abelian group, componentwise. -/
 instance (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι → C) (p : ℕ) :
@@ -184,7 +184,7 @@ noncomputable def cechDiff (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι → C) (
 noncomputable def cechDiffOrd (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι → C) (p : ℕ) :
     Alternating.CechCochainOrd P U p →+ Alternating.CechCochainOrd P U (p+1) where
   toFun s := fun t => ∑ j : Fin (p+2),
-    (-1 : ℤ) ^ (j : ℕ) • tres P U (Fin.succAbove j) t.1 (s (t.face j))
+    (-1 : ℤ) ^ (j : ℕ) • tres P U (Fin.succAbove j) t.val (s (t.face j))
   map_zero' := by funext t; simp
   map_add' s₁ s₂ := by funext t; simp [Finset.sum_add_distrib]
 
@@ -192,7 +192,7 @@ noncomputable def cechDiffOrd (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι → C
 those indexed by strictly increasing tuples. -/
 def cechProj (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι → C) (p : ℕ) :
     Alternating.CechCochain P U p →+ Alternating.CechCochainOrd P U p where
-  toFun s := fun t => s t.1
+  toFun s := fun t => s t.val
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -355,25 +355,26 @@ theorem cechDiffOrd_comp_cechDiffOrd (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : �
   ext s t
   change (Alternating.cechDiffOrd P U (p+1)) ((Alternating.cechDiffOrd P U p) s) t = 0
   change (∑ k : Fin (p+3), (-1:ℤ)^(k:ℕ) •
-      tres P U (Fin.succAbove k) t.1 (((Alternating.cechDiffOrd P U p) s) (t.face k))) = 0
+      tres P U (Fin.succAbove k) t.val (((Alternating.cechDiffOrd P U p) s) (t.face k))) = 0
   have hinner : ∀ k : Fin (p+3),
-      (-1:ℤ)^(k:ℕ) • tres P U (Fin.succAbove k) t.1 (((Alternating.cechDiffOrd P U p) s) (t.face k))
+      (-1:ℤ)^(k:ℕ) • tres P U (Fin.succAbove k) t.val (((Alternating.cechDiffOrd P U p) s)
+          (t.face k))
       = ∑ j : Fin (p+2), ((-1:ℤ)^(k:ℕ) * (-1:ℤ)^(j:ℕ)) •
-          tres P U (Fin.succAbove k ∘ Fin.succAbove j) t.1 (s ((t.face k).face j)) := by
+          tres P U (Fin.succAbove k ∘ Fin.succAbove j) t.val (s ((t.face k).face j)) := by
     intro k
-    change (-1:ℤ)^(k:ℕ) • tres P U (Fin.succAbove k) t.1
+    change (-1:ℤ)^(k:ℕ) • tres P U (Fin.succAbove k) t.val
         (∑ j : Fin (p+2), (-1:ℤ)^(j:ℕ) •
-          tres P U (Fin.succAbove j) (t.face k).1 (s ((t.face k).face j))) = _
+          tres P U (Fin.succAbove j) (t.face k).val (s ((t.face k).face j))) = _
     rw [map_sum, Finset.smul_sum]
     apply Finset.sum_congr rfl
     intro j _
     rw [map_zsmul, smul_smul, tres_tres P U]
   rw [Finset.sum_congr rfl (fun k _ => hinner k)]
   refine sum_neg_one_pow_mul_smul_succAbove_eq_zero
-    (fun k j => tres P U (Fin.succAbove k ∘ Fin.succAbove j) t.1 (s ((t.face k).face j)))
+    (fun k j => tres P U (Fin.succAbove k ∘ Fin.succAbove j) t.val (s ((t.face k).face j)))
     fun k j => ?_
-  refine tres_congr P U _ _ t.1 (succAbove_comp_predAbove k j).symm _ _ (congr_arg_heq s ?_)
-  exact Subtype.ext (congrArg (t.1 ∘ ·) (succAbove_comp_predAbove k j)).symm
+  refine tres_congr P U _ _ t.val (succAbove_comp_predAbove k j).symm _ _ (congr_arg_heq s ?_)
+  exact Subtype.ext (congrArg (t.val ∘ ·) (succAbove_comp_predAbove k j)).symm
 
 omit [LinearOrder ι] in
 /-- If every member of the family is subterminal and `s` is an alternating cochain, then
@@ -423,7 +424,7 @@ theorem cechDiff_apply_eq_zero_of_not_injective (P : Cᵒᵖ ⥤ AddCommGrpCat.{
       rw [h1, Equiv.swap_apply_right, Fin.cycleRange_self]
     have hΦne (y : Fin (p+2)) : Φ y ≠ 0 ↔ y ≠ 0 := Φ.injective.ne_iff' hΦ0
     set ρ : Equiv.Perm (Fin (p+1)) :=
-      (⟨ fun x => ⟨x.succ, Fin.succ_ne_zero x⟩, fun y => y.1.pred y.2,
+      (⟨ fun x => ⟨x.succ, Fin.succ_ne_zero x⟩, fun y => y.val.pred y.property,
         fun x => by simp, fun y => by ext; simp ⟩ :
           Fin (p+1) ≃ {y : Fin (p+2) // y ≠ 0}).permCongr.symm (Φ.subtypePerm hΦne) with hρ
     have hsignρ : (Equiv.Perm.sign ρ : ℤ) = -((-1)^(a:ℕ) * (-1)^(b:ℕ)) := by
@@ -570,7 +571,8 @@ noncomputable def cechDiffAlt (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι → C
     (hU : ∀ i, IsSubterminal (U i)) (p : ℕ) :
     Alternating.CechCochainAlt P U p →+ Alternating.CechCochainAlt P U (p+1) :=
   ((Alternating.cechDiff P U p).comp (Alternating.CechCochainAlt P U p).subtype).codRestrict
-    (Alternating.CechCochainAlt P U (p+1)) (fun s => Alternating.cechDiff_mem_alt P U hU p s.1 s.2)
+    (Alternating.CechCochainAlt P U (p+1)) (fun s =>
+        Alternating.cechDiff_mem_alt P U hU p s.val s.property)
 
 
 /-- The projection `π : C^• → C^•_ord` is a morphism of complexes: it commutes with the
@@ -588,21 +590,22 @@ theorem cechProj_comp_cechComp (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι → 
     (Alternating.cechProj P U p).comp (Alternating.cechComp P U p) =
       AddMonoidHom.id (Alternating.CechCochainOrd P U p) := by
   ext s t
-  change Alternating.cechComp P U p s t.1 = s t
-  have hinj : Function.Injective t.1 := t.2.injective
-  have hsort : Tuple.sort t.1 = Equiv.refl _ := Tuple.sort_eq_refl_iff_monotone.2 t.2.monotone
+  change Alternating.cechComp P U p s t.val = s t
+  have hinj : Function.Injective t.val := t.property.injective
+  have hsort : Tuple.sort t.val = Equiv.refl _ :=
+    Tuple.sort_eq_refl_iff_monotone.2 t.property.monotone
   rw [cechComp_apply_of_injective P U s _ hinj]
   have key : ∀ (σ : Equiv.Perm (Fin (p+1))), σ = Equiv.refl _ →
-      ∀ (h : StrictMono (t.1 ∘ σ)),
-      (Equiv.Perm.sign σ : ℤ) • tres P U (⇑σ) t.1 (s ⟨t.1 ∘ σ, h⟩) = s t := by
+      ∀ (h : StrictMono (t.val ∘ σ)),
+      (Equiv.Perm.sign σ : ℤ) • tres P U (⇑σ) t.val (s ⟨t.val ∘ σ, h⟩) = s t := by
     intro σ hσ h
     subst hσ
     rw [Equiv.Perm.sign_refl, Units.val_one, one_smul]
-    have e1 : tres P U (⇑(Equiv.refl (Fin (p+1))) : Fin (p+1) → Fin (p+1)) t.1
-        = AddMonoidHom.id _ := tres_id P U t.1
+    have e1 : tres P U (⇑(Equiv.refl (Fin (p+1))) : Fin (p+1) → Fin (p+1)) t.val
+        = AddMonoidHom.id _ := tres_id P U t.val
     rw [e1]
     rfl
-  exact key (Tuple.sort t.1) hsort (strictMono_comp_sort t.1 hinj)
+  exact key (Tuple.sort t.val) hsort (strictMono_comp_sort t.val hinj)
 
 /-- On the alternating cochains `c ∘ π = id`: an alternating cochain is determined by its
 strictly increasing components. -/
@@ -627,7 +630,7 @@ noncomputable def cechProjAltEquiv (P : Cᵒᵖ ⥤ AddCommGrpCat.{w'}) (U : ι 
     Alternating.CechCochainAlt P U p ≃+ Alternating.CechCochainOrd P U p where
   toFun := Alternating.cechProjAlt P U p
   invFun := Alternating.cechCompAlt P U p
-  left_inv s := Subtype.ext (Alternating.cechComp_cechProj_of_isAlt P U s.1 s.2)
+  left_inv s := Subtype.ext (Alternating.cechComp_cechProj_of_isAlt P U s.val s.property)
   right_inv s := DFunLike.congr_fun (Alternating.cechProj_comp_cechComp P U p) s
   map_add' a b := by rw [map_add]
 

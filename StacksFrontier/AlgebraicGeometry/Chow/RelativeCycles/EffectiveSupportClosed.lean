@@ -119,7 +119,7 @@ the uses below name it. -/
 of the closures of the images of the points of that fibre carrying a nonzero coefficient. -/
 def genericSupportClosure (f : X ⟶ S) [LocallyOfFiniteType f] (r : ℕ) (α : FamilyOfCycles f r)
     (s : S) : Set X :=
-  ⋃ ξ : Function.support (α s).1, closure ({f.fiberι s ξ.1} : Set X)
+  ⋃ ξ : Function.support (α s).val, closure ({f.fiberι s ξ.val} : Set X)
 
 /-- The generic support closure at `s` is the closure of the image of the support of the cycle
 on the fibre over `s`. -/
@@ -128,26 +128,26 @@ theorem closure_image_tsupport_eq_genericSupportClosure (f : X ⟶ S) [LocallyOf
     closure (f.fiberι s '' tsupport (α s : AlgebraicCycle (f.fiber s) ℤ)) =
       genericSupportClosure f r α s := by
   classical
-  have hlf : LocallyFinite fun ξ : Function.support (α s).1 ↦
-      ({f.fiberι s ξ.1} : Set X) :=
-    locallyFinite_singleton_image _ (f.fiberι s).isSpectralMap (α s).1
-  have hcoeff : Function.support (α s).1 =
-      ⋃ ξ : Function.support (α s).1, ({ξ.1} : Set (f.fiber s)) := by
+  have hlf : LocallyFinite fun ξ : Function.support (α s).val ↦
+      ({f.fiberι s ξ.val} : Set X) :=
+    locallyFinite_singleton_image _ (f.fiberι s).isSpectralMap (α s).val
+  have hcoeff : Function.support (α s).val =
+      ⋃ ξ : Function.support (α s).val, ({ξ.val} : Set (f.fiber s)) := by
     ext z
     simp only [Set.mem_iUnion, Set.mem_singleton_iff]
-    exact ⟨fun hz ↦ ⟨⟨z, hz⟩, rfl⟩, by rintro ⟨ξ, rfl⟩; exact ξ.2⟩
+    exact ⟨fun hz ↦ ⟨⟨z, hz⟩, rfl⟩, by rintro ⟨ξ, rfl⟩; exact ξ.property⟩
   have hclosure : closure (f.fiberι s '' tsupport (α s : AlgebraicCycle (f.fiber s) ℤ)) =
-      closure (f.fiberι s '' Function.support (α s).1) := by
+      closure (f.fiberι s '' Function.support (α s).val) := by
     refine le_antisymm (closure_minimal ?_ isClosed_closure)
       (closure_mono (Set.image_mono subset_closure))
     rintro z ⟨y, hy, rfl⟩
     exact image_closure_subset_closure_image (f.fiberι s).continuous ⟨y, hy, rfl⟩
-  have himage : f.fiberι s '' (⋃ ξ : Function.support (α s).1, ({ξ.1} : Set (f.fiber s))) =
-      ⋃ ξ : Function.support (α s).1, ({f.fiberι s ξ.1} : Set X) := by
+  have himage : f.fiberι s '' (⋃ ξ : Function.support (α s).val, ({ξ.val} : Set (f.fiber s))) =
+      ⋃ ξ : Function.support (α s).val, ({f.fiberι s ξ.val} : Set X) := by
     ext z
     simp only [Set.mem_image, Set.mem_iUnion, Set.mem_singleton_iff]
     exact ⟨by rintro ⟨y, ⟨ξ, rfl⟩, rfl⟩; exact ⟨ξ, rfl⟩,
-      by rintro ⟨ξ, rfl⟩; exact ⟨ξ.1, ⟨ξ, rfl⟩, rfl⟩⟩
+      by rintro ⟨ξ, rfl⟩; exact ⟨ξ.val, ⟨ξ, rfl⟩, rfl⟩⟩
   rw [hclosure, hcoeff, himage, hlf.closure_iUnion]
   rfl
 
@@ -163,8 +163,8 @@ theorem genericSupportClosure_subset_preimage_closure (f : X ⟶ S) [LocallyOfFi
     genericSupportClosure f r α s ⊆ f ⁻¹' closure ({s} : Set S) := by
   refine Set.iUnion_subset fun ξ ↦ closure_minimal ?_ (isClosed_closure.preimage f.continuous)
   rintro x rfl
-  show f (f.fiberι s ξ.1) ∈ closure ({s} : Set S)
-  rw [fiberι_apply_base f s ξ.1]
+  change f (f.fiberι s ξ.val) ∈ closure ({s} : Set S)
+  rw [fiberι_apply_base f s ξ.val]
   exact subset_closure rfl
 
 /-- Over the generic points of a locally Noetherian base the generic support closures form a
@@ -172,13 +172,13 @@ locally finite family: each lies over the corresponding irreducible component of
 the irreducible components of a locally Noetherian scheme are locally finite. -/
 theorem locallyFinite_genericSupportClosure (f : X ⟶ S) [LocallyOfFiniteType f]
     [IsLocallyNoetherian S] (r : ℕ) (α : FamilyOfCycles f r) :
-    LocallyFinite fun η : genericPoints S ↦ genericSupportClosure f r α η.1 := by
+    LocallyFinite fun η : genericPoints S ↦ genericSupportClosure f r α η.val := by
   have hcomp : LocallyFinite fun C : irreducibleComponents S ↦ (C : Set S) := by
     simpa using AlgebraicGeometry.locallyFinite_irreducibleComponents_image (𝟙 S)
   have hgen := hcomp.comp_injective genericPoints.component_injective
-  change LocallyFinite fun η : genericPoints S ↦ closure ({η.1} : Set S) at hgen
+  change LocallyFinite fun η : genericPoints S ↦ closure ({η.val} : Set S) at hgen
   exact (hgen.preimage_continuous f.continuous).subset fun η ↦
-    genericSupportClosure_subset_preimage_closure f r α η.1
+    genericSupportClosure_subset_preimage_closure f r α η.val
 
 /-! ### The two inclusions -/
 
@@ -310,11 +310,11 @@ containing its image, and the other because the support is stable under speciali
 theorem supportOfFamily_eq_iUnion_genericSupportClosure (f : X ⟶ S) [LocallyOfFiniteType f]
     [IsLocallyNoetherian S] (r : ℕ) (α : FamilyOfCycles f r) (hα : IsRelativeCycle f r α)
     (heff : IsEffectiveFamily f r α) :
-    supportOfFamily f α = ⋃ η : genericPoints S, genericSupportClosure f r α η.1 := by
+    supportOfFamily f α = ⋃ η : genericPoints S, genericSupportClosure f r α η.val := by
   refine Set.Subset.antisymm (fun x hx ↦ ?_) (fun x hx ↦ ?_)
   · have hC : irreducibleComponent (f x) ∈ irreducibleComponents S :=
       irreducibleComponent_mem_irreducibleComponents (f x)
-    have hη : (genericPoints.ofComponent ⟨irreducibleComponent (f x), hC⟩).1 ⤳ f x :=
+    have hη : (genericPoints.ofComponent ⟨irreducibleComponent (f x), hC⟩).val ⤳ f x :=
       (genericPoints.isGenericPoint_ofComponent
         ⟨irreducibleComponent (f x), hC⟩).specializes mem_irreducibleComponent
     exact Set.mem_iUnion.mpr ⟨genericPoints.ofComponent ⟨irreducibleComponent (f x), hC⟩,
@@ -323,7 +323,7 @@ theorem supportOfFamily_eq_iUnion_genericSupportClosure (f : X ⟶ S) [LocallyOf
     obtain ⟨ξ, hξ⟩ := Set.mem_iUnion.mp hη
     exact stableUnderSpecialization_supportOfFamily f r α hα heff
       (specializes_iff_mem_closure.mpr hξ)
-      ((fiberι_mem_supportOfFamily_iff f r α η.1 ξ.1).mpr (subset_closure ξ.2))
+      ((fiberι_mem_supportOfFamily_iff f r α η.val ξ.val).mpr (subset_closure ξ.property))
 
 /-- **Stacks Project, Tag 0H5W.** Let `f : X ⟶ S` be a morphism of schemes with `S` locally
 Noetherian and `f` locally of finite type, let `r ≥ 0` be an integer and let `α` be a relative
@@ -334,7 +334,7 @@ theorem isClosed_supportOfFamily_of_isEffectiveFamily (f : X ⟶ S) [LocallyOfFi
     (heff : IsEffectiveFamily f r α) : IsClosed (supportOfFamily f α) := by
   rw [supportOfFamily_eq_iUnion_genericSupportClosure f r α hα heff]
   exact (locallyFinite_genericSupportClosure f r α).isClosed_iUnion fun η ↦
-    isClosed_genericSupportClosure f r α η.1
+    isClosed_genericSupportClosure f r α η.val
 
 end Stacks.Chow
 

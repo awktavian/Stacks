@@ -133,11 +133,11 @@ def systemCosimplicialEquivalence :
     change α.componentHom n ≫ 𝟙 _ = 𝟙 _ ≫ α.componentHom n
     simp)
   counitIso := NatIso.ofComponents (fun C => Iso.refl C) (fun α => by
-    ext n
+    ext n : 1
     change α.app n ≫ 𝟙 _ = 𝟙 _ ≫ α.app n
     simp)
   functor_unitIso_comp S := by
-    ext n
+    ext n : 1
     change 𝟙 _ ≫ 𝟙 _ = 𝟙 _
     simp
 

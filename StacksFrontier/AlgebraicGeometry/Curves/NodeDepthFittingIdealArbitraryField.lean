@@ -274,7 +274,7 @@ theorem isNode_of_depth_eq_one_and_stalk_fittingIdeal_eq_maximalIdeal
       (Y ↘ Spec (.of K)).appTop ≫ Y.presheaf.germ ⊤ xbar trivial).hom)).toAlgebra
   have hnodeY : IsNode K Y xbar :=
     isNode_of_depth_eq_one_and_stalk_fittingIdeal_eq_maximalIdeal_of_isAlgClosed K Y xbar
-      hxbarcl (Algebra.isSeparableExtension_of_perfectField K (Y.residueField xbar))
+      hxbarcl (Algebra.isTranscendentalSeparable_of_perfectField K (Y.residueField xbar))
       hdepthbar hfitbar
   -- and the node condition descends by Tag 0C56
   exact (isNode_iff_of_fieldExtension k K X f hdim (F.base xbar) xbar rfl).mpr hnodeY

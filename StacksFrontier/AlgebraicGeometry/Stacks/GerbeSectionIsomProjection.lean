@@ -86,18 +86,15 @@ agrees with the target morphism, by
 `AlgebraicGeometry.Stack.SelfIntersection.relationSourceMap_eq_relationTargetMap`, so the same
 triangle then holds for the target morphism too; the form proved here needs no section.
 
-**What this still does not give.** This is an identification of presheaves over `Z`, not of group
-algebraic spaces: the group law that Stacks 06PP puts on `Isom_𝒳(x, x)` over an algebraic space
-base is absent from the library, as recorded in the implementation notes of
-`StacksFrontier/AlgebraicGeometry/Stacks/AutomorphismSpaceOverAlgebraicSpace.lean` and of
-`StacksFrontier/AlgebraicGeometry/Stacks/GerbeSectionQuotientPresentation.lean`. What the comparison
-built here adds to those notes is the missing link on the arrow object: `R`, the representing
-space whose two structure morphisms Stacks 04T4 (4) uses, is identified with `Isom_𝒳(x, x)`
-compatibly with the maps to `Z`, so the composition law
-`AlgebraicGeometry.Stack.SelfIntersection.compositionLaw` can be transported to a group law on
-`Isom_𝒳(x, x)` over `Z` when that is wanted. Nothing here claims that `Isom_𝒳(x, x)` is itself an
-algebraic space; what is used is that the *representing space* `R` of `ℛ` is one, which is a
-hypothesis in the shape of `eR`.
+**The group law.** This is an identification of presheaves over `Z`, not of group algebraic
+spaces. The group law that Stacks 06PP puts on `Isom_𝒳(x, x)` is
+`AlgebraicGeometry.Stack.relativeAutomorphismGroupAlgebraicSpace`, and
+`StacksFrontier.AlgebraicGeometry.Stacks.GerbeSectionAutomorphismGroup` shows that, under the
+comparison built here, the composition law `AlgebraicGeometry.Stack.SelfIntersection.compositionLaw`
+of `R` is that group law read in the opposite order
+(`AlgebraicGeometry.Stack.compositionLaw_isomSpaceToRelationSpace`). Nothing here claims that
+`Isom_𝒳(x, x)` is itself an algebraic space; what is used is that the *representing space* `R` of
+`ℛ` is one, which is the presentation `eR`.
 
 No Stacks tag is registered: this is a step inside the proof of Stacks 06QG, not the statement of
 a tag.
@@ -206,7 +203,7 @@ theorem isomSection_eq_of_isomSpaceToRelationSpace_app_eq (W : BigFppfOver B S h
         𝒳.val x.hom.hom).val.p
       ((isomToRelation B S hS Z hZ x).toFunctor.obj ⟨W, Discrete.mk s⟩)
       ((isomToRelation B S hS Z hZ x).toFunctor.obj ⟨W, Discrete.mk s'⟩)
-      (𝟙 W) (Functor.Fiber.fiberInclusion.map i.hom) i.hom.2
+      (𝟙 W) (Functor.Fiber.fiberInclusion.map i.hom) i.hom.property
   have hgb : g.base = 𝟙 W :=
     (isomToRelation_map_hbase B S hS Z hZ x g).symm.trans hhb.symm
   have hsec : s = (isomSpaceOverSpace B S hS Z hZ x x).map (𝟙 W).op s' := by
@@ -271,7 +268,7 @@ theorem isomSpaceToRelationSpace_comp_relationSourceMap :
       isomSpaceOverSpaceProj B S hS Z hZ x x := by
   refine Functor.presheafHom_ext fun V s => ?_
   obtain ⟨V⟩ := V
-  show (SelfIntersection.relationSourceMap
+  change (SelfIntersection.relationSourceMap
         (algebraicSpaceStackTautologicalPresentation.{u, w} B S hS Z hZ) eR).app (op V)
       ((isomSpaceToRelationSpace B S hS Z hZ x eR).app (op V) s) =
     (isomSpaceOverSpaceProj B S hS Z hZ x x).app (op V) s

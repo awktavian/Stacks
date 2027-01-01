@@ -202,7 +202,7 @@ theorem exists_isAffineOpen_lift_of_unramified_flat {X S T T' : Scheme.{u}} (f :
     hV hW hWV hfs (by
       rintro _ ⟨x, rfl⟩
       rw [Scheme.Hom.comp_apply]
-      exact hpre x.2)
+      exact hpre x.property)
   exact ⟨V', hV', htV', b, hb₁, hb₂⟩
 
 /-- **An unramified flat morphism of schemes is formally étale.** Existence of the filler is

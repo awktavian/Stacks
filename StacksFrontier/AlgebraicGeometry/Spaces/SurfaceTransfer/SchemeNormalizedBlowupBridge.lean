@@ -92,9 +92,9 @@ theorem hasEtaleLocalProperty_schemeSpace (W : BigFppfOver B S hS) {P : ObjectPr
 is an isomorphism. -/
 private theorem isIso_fst_rep_selfPresentation (W : BigFppfOver B S hS)
     (Z : ClosedSubspaces B S hS (schemeSpace W).obj) :
-    IsIso (Z.2.2.rep.fst (selfPresentation B S hS W).toSpace) :=
+    IsIso (Z.property.2.rep.fst (selfPresentation B S hS W).toSpace) :=
   have : IsIso (selfPresentation B S hS W).toSpace := IsIso.id _
-  (Z.2.2.rep.isPullback _).isIso_fst_of_isIso
+  (Z.property.2.rep.isPullback _).isIso_fst_of_isIso
 
 /-- On a scheme, the closed immersion representing the reduced closed subspace on a closed point
 over the identity chart has image the point. -/
@@ -102,24 +102,24 @@ theorem range_base_rep_snd_selfPresentation_closedPointSubspace (W : BigFppfOver
     {w : (BigFppfOver.toScheme B S hS).obj W} (hw : IsClosed ({w} : Set _)) :
     Set.range ((BigFppfOver.toScheme B S hS).map
       ((closedPointSubspace B S hS (schemeSpacePoint W w)
-        (isClosed_singleton_schemeSpacePoint W hw)).2.2.rep.snd
+        (isClosed_singleton_schemeSpacePoint W hw)).property.2.rep.snd
           (selfPresentation B S hS W).toSpace)).base = {w} := by
   set Z := closedPointSubspace B S hS (schemeSpacePoint W w)
     (isClosed_singleton_schemeSpacePoint W hw)
   set φ := (selfPresentation B S hS W).toSpace with hφdef
-  set hrep := Z.2.2.rep
-  have hsq : IsPullback (hrep.fst φ) (yoneda.map (hrep.snd φ)) Z.1.ι φ := hrep.isPullback φ
+  set hrep := Z.property.2.rep
+  have hsq : IsPullback (hrep.fst φ) (yoneda.map (hrep.snd φ)) Z.val.ι φ := hrep.isPullback φ
   have hfst : IsIso (hrep.fst φ) := isIso_fst_rep_selfPresentation W Z
   have hpts : ∀ x, pointsMap B S hS _ (yoneda.map (hrep.snd φ)) x = schemeSpacePoint W w := by
     intro x
-    have h2 : yoneda.map (hrep.snd φ) ≫ φ = hrep.fst φ ≫ Z.1.ι := hsq.w.symm
+    have h2 : yoneda.map (hrep.snd φ) ≫ φ = hrep.fst φ ≫ Z.val.ι := hsq.w.symm
     have h3 := congrArg (fun k => pointsMap B S hS _ k x) h2
     simp only [pointsMap_comp_apply] at h3
     have h4 : pointsMap B S hS _ φ = id := by
       rw [hφdef]
       exact pointsMap_id B S hS _
     rw [h4] at h3
-    have h5 := Set.mem_range_self (f := pointsMap B S hS Z.1.toFunctor Z.1.ι)
+    have h5 := Set.mem_range_self (f := pointsMap B S hS Z.val.toFunctor Z.val.ι)
       (pointsMap B S hS _ (hrep.fst φ) x)
     rw [range_pointsMap_ι_closedPointSubspace] at h5
     exact h3.trans h5
@@ -132,7 +132,7 @@ theorem range_base_rep_snd_selfPresentation_closedPointSubspace (W : BigFppfOver
   refine Set.eq_singleton_iff_unique_mem.mpr ⟨?_, by rintro _ ⟨c, rfl⟩; exact hconst c⟩
   obtain ⟨x⟩ : Nonempty (points B S hS (yoneda.obj (hrep.pullback φ))) := by
     obtain ⟨z, hz⟩ : schemeSpacePoint W w ∈
-        Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) := by
+        Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) := by
       rw [range_pointsMap_ι_closedPointSubspace]
       rfl
     exact (pointsMap_surjective_of_isIso B S hS (hrep.fst φ) z).nonempty
@@ -152,11 +152,11 @@ theorem reesChartIdeal_selfPresentation_closedPointSubspace (W : BigFppfOver B S
     (isClosed_singleton_schemeSpacePoint W hw)
   rw [← ker_rep_snd_eq_reesChartIdeal B S hS (schemeSpace W) Z (selfPresentation B S hS W)]
   set φ := (selfPresentation B S hS W).toSpace
-  set hrep := Z.2.2.rep
+  set hrep := Z.property.2.rep
   set g := (BigFppfOver.toScheme B S hS).map (hrep.snd φ)
-  have hg : AlgebraicGeometry.IsClosedImmersion g := Z.2.2.property_snd φ
+  have hg : AlgebraicGeometry.IsClosedImmersion g := Z.property.2.property_snd φ
   have hfst : IsIso (hrep.fst φ) := isIso_fst_rep_selfPresentation W Z
-  have hZred : HasEtaleLocalProperty B S hS Z.1.toFunctor (fun Y : Scheme.{u} => IsReduced Y) :=
+  have hZred : HasEtaleLocalProperty B S hS Z.val.toFunctor (fun Y : Scheme.{u} => IsReduced Y) :=
     hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS (schemeSpace W).obj
       (schemeSpace W).property _ _
   have hfstet : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -164,8 +164,8 @@ theorem reesChartIdeal_selfPresentation_closedPointSubspace (W : BigFppfOver B S
       (hrep.fst φ) :=
     presheaf_etale_of_isEtale B S hS (isEtale_of_isIso B S hS _)
   have hsrc : IsReduced ((BigFppfOver.toScheme B S hS).obj (hrep.pullback φ)) :=
-    (exists_atlas_iff_forall_etale B S hS Z.1.toFunctor (fun Y : Scheme.{u} => IsReduced Y)
-      Z.2.1).mp hZred _ _ hfstet
+    (exists_atlas_iff_forall_etale B S hS Z.val.toFunctor (fun Y : Scheme.{u} => IsReduced Y)
+      Z.property.1).mp hZred _ _ hfstet
   have hker : IsReduced g.ker.subscheme :=
     ObjectProperty.prop_of_iso (P := fun Y : Scheme.{u} => IsReduced Y) (asIso g.toImage) hsrc
   have hrange : Set.range g.base = {w} :=

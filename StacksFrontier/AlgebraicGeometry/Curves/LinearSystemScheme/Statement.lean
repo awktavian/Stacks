@@ -114,9 +114,9 @@ theorem exists_abelFibre_equiv_projectiveSpace_canonical {d : ℕ}
         (T ⟶ (linearSystemScheme k f D).asOver (Spec (.of k))) ≃ abelFibre f D d T,
       (∀ (T T' : Over (Spec (.of k))) (h : T' ⟶ T)
           (g : T ⟶ (linearSystemScheme k f D).asOver (Spec (.of k))),
-        (e T' (h ≫ g)).1.ideal = (e T g).1.ideal.comap (familyBaseChangeMap (curveOver f) h)) ∧
+        (e T' (h ≫ g)).val.ideal = (e T g).val.ideal.comap (familyBaseChangeMap (curveOver f) h)) ∧
       ∀ (s : cohomologyOverField k f (Stacks.Divisors.modulesInvertibleSheaf D) 0) (hs : s ≠ 0),
-        (e (fieldPoint k) (sectionPoint k f D hs)).1.ideal.comap
+        (e (fieldPoint k) (sectionPoint k f D hs)).val.ideal.comap
             (inv (pullback.fst f (𝟙 (Spec (.of k))))) =
           zeroScheme X (Stacks.Divisors.modulesInvertibleSheaf D)
             (sectionOf k f (Stacks.Divisors.modulesInvertibleSheaf D) s) := by
@@ -143,14 +143,14 @@ theorem exists_abelFibre_equiv_projectiveSpace_canonical {d : ℕ}
       fun i => by simp only [c, bV, Module.Dual.eval_apply, Module.Basis.dualBasis_apply]
     have hg : sectionPoint k f D hs ≫ φ.hom = coordHom k (T := fieldPoint k) c hc := by
       ext1
-      show _ ≫ (projectiveSpaceOfModuleIsoProjMvPolynomial bV).hom = coordMor (𝟙 _) c hc
-      show pointOfClosedPoint _ _ _ ≫ _ = _
+      change _ ≫ (projectiveSpaceOfModuleIsoProjMvPolynomial bV).hom = coordMor (𝟙 _) c hc
+      change pointOfClosedPoint _ _ _ ≫ _ = _
       rw [← coordMor_comp_inv_eq_pointOfClosedPoint k bV (Module.Dual.eval k H0 s)
         (eval_ne_zero k f D hs) c hc hcφ, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     simp only [Equiv.trans_apply, Iso.homCongr_apply, Iso.refl_inv, Category.id_comp]
-    show (familyOf k f _ w (sectionPoint k f D hs ≫ φ.hom)).comap _ = _
+    change (familyOf k f _ w (sectionPoint k f D hs ≫ φ.hom)).comap _ = _
     rw [hg, familyOf_coordHom]
-    show (coordDivisor k f _ w (𝟙 _) c).comap _ = _
+    change (coordDivisor k f _ w (𝟙 _) c).comap _ = _
     rw [comap_coordDivisor_point]
     congr 1
     rw [sectionOf_eq_sum k f _ b s]
@@ -170,15 +170,15 @@ theorem completeLinearSystem_eq_closedPoints_abelFibre {d : ℕ}
         (T ⟶ (linearSystemScheme k f D).asOver (Spec (.of k))) ≃ abelFibre f D d T,
       (∀ (T T' : Over (Spec (.of k))) (h : T' ⟶ T)
           (g : T ⟶ (linearSystemScheme k f D).asOver (Spec (.of k))),
-        (e T' (h ≫ g)).1.ideal = (e T g).1.ideal.comap (familyBaseChangeMap (curveOver f) h)) ∧
+        (e T' (h ≫ g)).val.ideal = (e T g).val.ideal.comap (familyBaseChangeMap (curveOver f) h)) ∧
       ∃ c : closedPoints (linearSystemScheme k f D) ≃ Stacks.Divisors.completeLinearSystem D,
         (∀ x : closedPoints (linearSystemScheme k f D),
           (c x : X.IdealSheafData) =
             (e (fieldPoint k) (Over.homMk (@pointOfClosedPoint _ _ _ _
               (projectiveSpaceOfModuleToSpec k (dualSections k f D))
-              (locallyOfFiniteType_linearSystemScheme k f D) x.1 x.2)
+              (locallyOfFiniteType_linearSystemScheme k f D) x.val x.property)
               (@pointOfClosedPoint_comp _ _ _ _ _
-                (locallyOfFiniteType_linearSystemScheme k f D) x.1 x.2))).1.ideal.comap
+                (locallyOfFiniteType_linearSystemScheme k f D) x.val x.property))).val.ideal.comap
               (inv (pullback.fst f (𝟙 (Spec (.of k)))))) ∧
         ∀ (s : cohomologyOverField k f (Stacks.Divisors.modulesInvertibleSheaf D) 0)
           (hs : s ≠ 0),
@@ -193,10 +193,10 @@ theorem completeLinearSystem_eq_closedPoints_abelFibre {d : ℕ}
   let sec : {p : Spec (.of k) ⟶ linearSystemScheme k f D //
       p ≫ projectiveSpaceOfModuleToSpec k (dualSections k f D) = 𝟙 _} ≃
       (fieldPoint k ⟶ (linearSystemScheme k f D).asOver (Spec (.of k))) :=
-    { toFun := fun p => Over.homMk p.1 (by
-        show p.1 ≫ linearSystemScheme k f D ↘ Spec (.of k) = 𝟙 _
+    { toFun := fun p => Over.homMk p.val (by
+        change p.val ≫ linearSystemScheme k f D ↘ Spec (.of k) = 𝟙 _
         rw [over_linearSystemScheme]
-        exact p.2)
+        exact p.property)
       invFun := fun g => ⟨g.left, Over.w g⟩
       left_inv := fun p => rfl
       right_inv := fun g => by ext; rfl }
@@ -225,14 +225,14 @@ theorem completeLinearSystem_iso_projectiveSpace {d m : ℕ}
         (T ⟶ (projectiveSpaceOverRing m (.of k)).asOver (Spec (.of k))) ≃ abelFibre f D d T,
       ∀ (T T' : Over (Spec (.of k))) (h : T' ⟶ T)
           (g : T ⟶ (projectiveSpaceOverRing m (.of k)).asOver (Spec (.of k))),
-        (e T' (h ≫ g)).1.ideal = (e T g).1.ideal.comap (familyBaseChangeMap (curveOver f) h)) ∧
+        (e T' (h ≫ g)).val.ideal = (e T g).val.ideal.comap (familyBaseChangeMap (curveOver f) h)) ∧
     ∃ e : ∀ T : Over (Spec (.of k)),
         (T ⟶ (linearSystemScheme k f D).asOver (Spec (.of k))) ≃ abelFibre f D d T,
       (∀ (T T' : Over (Spec (.of k))) (h : T' ⟶ T)
           (g : T ⟶ (linearSystemScheme k f D).asOver (Spec (.of k))),
-        (e T' (h ≫ g)).1.ideal = (e T g).1.ideal.comap (familyBaseChangeMap (curveOver f) h)) ∧
+        (e T' (h ≫ g)).val.ideal = (e T g).val.ideal.comap (familyBaseChangeMap (curveOver f) h)) ∧
       ∀ (s : cohomologyOverField k f (Stacks.Divisors.modulesInvertibleSheaf D) 0) (hs : s ≠ 0),
-        (e (fieldPoint k) (sectionPoint k f D hs)).1.ideal.comap
+        (e (fieldPoint k) (sectionPoint k f D hs)).val.ideal.comap
             (inv (pullback.fst f (𝟙 (Spec (.of k))))) =
           zeroScheme X (Stacks.Divisors.modulesInvertibleSheaf D)
             (sectionOf k f (Stacks.Divisors.modulesInvertibleSheaf D) s) := by

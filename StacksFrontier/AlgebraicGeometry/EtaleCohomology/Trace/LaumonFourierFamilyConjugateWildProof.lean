@@ -60,10 +60,10 @@ public theorem contragredient_characterTwist {G : Type*} [Group G] {n : Type*} [
   ext g : 2
   have hinv : (((characterTwist ρ χ g)⁻¹ : GL n O) : Matrix n n O) =
       ((χ g)⁻¹ : Oˣ).val • (((ρ g)⁻¹ : GL n O) : Matrix n n O) := by
-    show (((ρ g * Units.map (Matrix.scalar n : O →+* Matrix n n O).toMonoidHom (χ g))⁻¹ :
+    change (((ρ g * Units.map (Matrix.scalar n : O →+* Matrix n n O).toMonoidHom (χ g))⁻¹ :
       GL n O) : Matrix n n O) = _
     rw [_root_.mul_inv_rev, Units.val_mul, ← map_inv, Units.coe_map, RingHom.toMonoidHom_eq_coe,
-      MonoidHom.coe_coe, Matrix.scalar_apply, Matrix.smul_eq_diagonal_mul]
+      MonoidHom.coe_ofClass, Matrix.scalar_apply, Matrix.smul_eq_diagonal_mul]
   rw [contragredient_val, characterTwist_val, contragredient_val, hinv, Matrix.transpose_smul,
     MonoidHom.inv_apply]
 
@@ -147,15 +147,15 @@ variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [Fact ℓ.Prime] [ConnectedSpace U.1]
-  (k : Type u) [Field k] [Fintype k] (e : U.1 ⟶ Spec (.of (Polynomial k))) [IsIso e]
-  (x : GeometricPoint U.1) (E : Type) [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ}
-  (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.1 x →* GL (Fin m) E)
+  [Fact ℓ.Prime] [ConnectedSpace U.obj]
+  (k : Type u) [Field k] [Fintype k] (e : U.obj ⟶ Spec (.of (Polynomial k))) [IsIso e]
+  (x : GeometricPoint U.obj) (E : Type) [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ}
+  (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.obj x →* GL (Fin m) E)
   (ψ : AddChar k E) (n : ℕ)
 
 omit [Fintype k] in
@@ -180,17 +180,17 @@ public theorem charpoly_laumonFourierFamily_eq_fieldExtension
     (hσ₁ : Continuous (restrictScalarsRep b (σ.comp (hz ▸ (etaleFundamentalGroupMap
       (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k k'))) ≫ inv e)
         (z.map (laumonFamilyPr₁ k'))).toMonoidHom))))
-    (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1] [ConnectedSpace V'.1]
+    (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian U'.obj] [ConnectedSpace V'.obj]
     (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)
     (jU : U' ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS) (g' : U' ⟶ V')
     [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
     [IsSeparated (B.inclusion.map g')] (jg' : CompactificationOf (Over.mk (B.inclusion.map g')))
-    (fV : V'.1 ⟶ Spec (.of k')) [LocallyOfFiniteType fV]
+    (fV : V'.obj ⟶ Spec (.of k')) [LocallyOfFiniteType fV]
     (hjV' : IsOpenImmersion (B.inclusion.map jV'))
     (hpb : IsPullback (B.inclusion.map jU) (B.inclusion.map g')
       (B.inclusion.map (laumonFamilyProjection k' B hS hL)) (B.inclusion.map jV'))
-    (xV : GeometricPoint V'.1) {r : ℕ}
-    (ρ : EtaleFundamentalGroup V'.1 xV →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+    (xV : GeometricPoint V'.obj) {r : ℕ}
+    (ρ : EtaleFundamentalGroup V'.obj xV →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
     (φ : (laumonFourierRestrictedHigherDirectImage k' B hS ℓ b
       (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom) n a z pz _ hσ₁ jU g'
         jg').toLAdicSheaf ⟶ LAdicSheaf.representationSheaf B V' xV ρ hρ)
@@ -198,108 +198,110 @@ public theorem charpoly_laumonFourierFamily_eq_fieldExtension
       k' B hS ℓ b (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom) n a z pz _ hσ₁ jU g'
         jg').toLAdicSheaf) (N : ℕ)
     (hφψ : φ ≫ ψ₀ = (ℓ ^ N) • 𝟙 _) (hψφ : ψ₀ ≫ φ = (ℓ ^ N) • 𝟙 _) {mτ : ℕ}
-    (τ : EtaleFundamentalGroup V'.1 xV →* GL (Fin mτ) E)
+    (τ : EtaleFundamentalGroup V'.obj xV →* GL (Fin mτ) E)
     (P : Matrix (Fin r) (Fin (mτ * d)) ℚ_[ℓ]) (Q : Matrix (Fin (mτ * d)) (Fin r) ℚ_[ℓ])
     (hPQ : P * Q = 1)
     (hα : ∀ e' : E, Q * isogenyCoefficientAlgHom B V' xV (laumonFourierRestrictedHigherDirectImage
       k' B hS ℓ b (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom) n a z pz _ hσ₁ jU g'
         jg') ρ hρ φ ψ₀ N E hφψ hψφ (algebraMap_conjIntegralSubring_algebraMap _ _) e' * P =
           restrictScalarsMatrix b (Matrix.scalar (Fin mτ) e'))
-    (hτ : ∀ g : EtaleFundamentalGroup V'.1 xV,
-      haveI := compactSpace_etaleFundamentalGroup V'.1 xV
+    (hτ : ∀ g : EtaleFundamentalGroup V'.obj xV,
+      haveI := compactSpace_etaleFundamentalGroup V'.obj xV
       Q * (Matrix.GeneralLinearGroup.map (PadicInt.Coe.ringHom (p := ℓ))
         (integralModel ρ hρ g)).val * P = (restrictScalarsRep b τ g).val)
-    (hQP : Q * P = 1) (y : closedPoints V'.1) [Fintype (V'.1.residueField y.1)] (pv nv : ℕ)
-    [Fact pv.Prime] [CharP (V'.1.residueField y.1) pv]
-    (hcardv : Fintype.card (V'.1.residueField y.1) = pv ^ nv) :
-    letI := laumonPointAlgebra jV' y.1 k
-    ∀ (hX' : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (V'.1.residueField y.1)))))
-    [IsNoetherian (Spec (.of (Polynomial (V'.1.residueField y.1))))]
-    [ConnectedSpace (Spec (.of (Polynomial (V'.1.residueField y.1))))]
-    (x' : GeometricPoint (Spec (.of (Polynomial (V'.1.residueField y.1)))))
+    (hQP : Q * P = 1) (y : closedPoints V'.obj) [Fintype (V'.obj.residueField y.val)] (pv nv : ℕ)
+    [Fact pv.Prime] [CharP (V'.obj.residueField y.val) pv]
+    (hcardv : Fintype.card (V'.obj.residueField y.val) = pv ^ nv) :
+    letI := laumonPointAlgebra jV' y.val k
+    ∀ (hX' : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (V'.obj.residueField y.val)))))
+    [IsNoetherian (Spec (.of (Polynomial (V'.obj.residueField y.val))))]
+    [ConnectedSpace (Spec (.of (Polynomial (V'.obj.residueField y.val))))]
+    (x' : GeometricPoint (Spec (.of (Polynomial (V'.obj.residueField y.val)))))
     (hx' : x'.map (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom
-      (algebraMap k (V'.1.residueField y.1)))) ≫ inv e) = x)
+      (algebraMap k (V'.obj.residueField y.val)))) ≫ inv e) = x)
     (p₀ : (finiteEtaleFiberFunctor x').obj
-        (Stacks.ArtinSchreier.cover (V'.1.residueField y.1) (Polynomial (V'.1.residueField y.1))
-          (Polynomial.C (laumonPointRingHom jV' y.1 (Polynomial.C a)) * Polynomial.X ^ n +
-            Polynomial.C (laumonPointRingHom jV' y.1 Polynomial.X) * Polynomial.X)))
-      (τf : EtaleFundamentalGroup (Spec (.of (Polynomial (V'.1.residueField y.1)))) x' →*
+        (Stacks.ArtinSchreier.cover (V'.obj.residueField y.val)
+            (Polynomial (V'.obj.residueField y.val))
+          (Polynomial.C (laumonPointRingHom jV' y.val (Polynomial.C a)) * Polynomial.X ^ n +
+            Polynomial.C (laumonPointRingHom jV' y.val Polynomial.X) * Polynomial.X)))
+      (τf : EtaleFundamentalGroup (Spec (.of (Polynomial (V'.obj.residueField y.val)))) x' →*
         GL (Fin m) E)
       (_ : τf = characterTwist
         (σ.comp (hx' ▸ (etaleFundamentalGroupMap (Spec.map (CommRingCat.ofHom
-          (Polynomial.mapRingHom (algebraMap k (V'.1.residueField y.1)))) ≫ inv e) x').toMonoidHom))
-        (Stacks.ArtinSchreier.artinSchreierCharacter (V'.1.residueField y.1)
-          (Polynomial (V'.1.residueField y.1))
-          (Polynomial.C (laumonPointRingHom jV' y.1 (Polynomial.C a)) * Polynomial.X ^ n +
-            Polynomial.C (laumonPointRingHom jV' y.1 Polynomial.X) * Polynomial.X)
-          (ψ.compAddMonoidHom (Algebra.trace k (V'.1.residueField y.1)).toAddMonoidHom) x' p₀))
+          (Polynomial.mapRingHom (algebraMap k (V'.obj.residueField y.val)))) ≫ inv e)
+              x').toMonoidHom))
+        (Stacks.ArtinSchreier.artinSchreierCharacter (V'.obj.residueField y.val)
+          (Polynomial (V'.obj.residueField y.val))
+          (Polynomial.C (laumonPointRingHom jV' y.val (Polynomial.C a)) * Polynomial.X ^ n +
+            Polynomial.C (laumonPointRingHom jV' y.val Polynomial.X) * Polynomial.X)
+          (ψ.compAddMonoidHom (Algebra.trace k (V'.obj.residueField y.val)).toAddMonoidHom) x' p₀))
       (hτf : Continuous (restrictScalarsRep b τf))
-      [LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-        (Polynomial (V'.1.residueField y.1)))))]
-      [QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-        (Polynomial (V'.1.residueField y.1)))))]
-      [IsSeparated (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-        (Polynomial (V'.1.residueField y.1)))))]
+      [LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+        (Polynomial (V'.obj.residueField y.val)))))]
+      [QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+        (Polynomial (V'.obj.residueField y.val)))))]
+      [IsSeparated (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+        (Polynomial (V'.obj.residueField y.val)))))]
       (j' : CompactificationOf (Over.mk (Spec.map (CommRingCat.ofHom
-        (algebraMap (V'.1.residueField y.1) (Polynomial (V'.1.residueField y.1)))))))
-      (kbar' : Type u) [Field kbar'] [Algebra (V'.1.residueField y.1) kbar']
-      [IsAlgClosure (V'.1.residueField y.1) kbar']
+        (algebraMap (V'.obj.residueField y.val) (Polynomial (V'.obj.residueField y.val)))))))
+      (kbar' : Type u) [Field kbar'] [Algebra (V'.obj.residueField y.val) kbar']
+      [IsAlgClosure (V'.obj.residueField y.val) kbar']
       [hV : FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B
-        (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') ℓ
-        (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-          (Polynomial (V'.1.residueField y.1))))) j' kbar'
+        (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') ℓ
+        (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+          (Polynomial (V'.obj.residueField y.val))))) j' kbar'
         (LAdicSheaf.representationSheaf B
-          (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX')
+          (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX')
           x' (restrictScalarsRep b τf) hτf) 1)],
       letI := (restrictScalarsRepCoefficientSheaf B
-        (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') x' b τf
+        (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') x' b τf
           hτf).rationalCohomologyModule
-          (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-            (Polynomial (V'.1.residueField y.1))))) j' kbar' 1 E
+          (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+            (Polynomial (V'.obj.residueField y.val))))) j' kbar' 1 E
       haveI := (restrictScalarsRepCoefficientSheaf B
-        (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') x' b τf
+        (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') x' b τf
           hτf).rationalCohomologyModule_isScalarTower
-        (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-          (Polynomial (V'.1.residueField y.1))))) j' kbar' 1 E
+        (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+          (Polynomial (V'.obj.residueField y.val))))) j' kbar' 1 E
           (algebraMap_conjIntegralSubring_algebraMap _ _)
       haveI : FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B
-          (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') ℓ
-          (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-            (Polynomial (V'.1.residueField y.1))))) j' kbar'
+          (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') ℓ
+          (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+            (Polynomial (V'.obj.residueField y.val))))) j' kbar'
           (restrictScalarsRepCoefficientSheaf B
-            (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') x' b τf
+            (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') x' b τf
               hτf).toLAdicSheaf 1) := hV
       haveI : FiniteDimensional E (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B
-          (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') ℓ
-          (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-            (Polynomial (V'.1.residueField y.1))))) j' kbar'
+          (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') ℓ
+          (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+            (Polynomial (V'.obj.residueField y.val))))) j' kbar'
           (restrictScalarsRepCoefficientSheaf B
-            (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') x' b τf
+            (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') x' b τf
               hτf).toLAdicSheaf 1) :=
         Module.Finite.of_restrictScalars_finite ℚ_[ℓ] E _
       (τ (geometricFrobeniusFamily fV xV y)).val.charpoly =
         (LinearMap.charpoly ((restrictScalarsRepCoefficientSheaf B
-          (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') x' b τf
+          (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') x' b τf
             hτf).rationalGeometricCompactlySupportedFrobenius
-          (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-            (Polynomial (V'.1.residueField y.1))))) j' kbar' 1 E pv nv hcardv)) := by
+          (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+            (Polynomial (V'.obj.residueField y.val))))) j' kbar' 1 E pv nv hcardv)) := by
   intro hX' _ _ x' hx' p₀ τf hτfe hτf _ _ _ j' kbar' _ _ _ hV
   subst hτfe
   have ha := charpoly_rationalStalkFrobenius_eq_restrictScalarsRep_family B V' xV _ ρ hρ φ ψ₀ N
     hφψ hψφ E (algebraMap_conjIntegralSubring_algebraMap _ _) b fV τ P Q hPQ hα hτ hQP y
   have hfinS := finite_rationalStalkLeft_of_isogeny B V' xV _ ρ hρ φ ψ₀ N hφψ hψφ
-    (geometricPointAt V'.1 y.1)
+    (geometricPointAt V'.obj y.val)
   refine coefficientHigherDirectImageStalkLinearInput B ℓ k' U' V' g' jg' fV y
-    (AlgebraicClosure (V'.1.residueField y.1)) pv nv hcardv _ ?_
+    (AlgebraicClosure (V'.obj.residueField y.val)) pv nv hcardv _ ?_
   intro Y _ i fY _ _ _ hpbY jY hY
-  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
+  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
     inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
   obtain ⟨hfinY, heqb⟩ := hY (LAdicSheaf.CoefficientSheaf.inverseImage jU
     (laumonFourierFamilySheaf k' B hS b (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom)
       n a z pz _ hσ₁)) 1 E (algebraMap_conjIntegralSubring_algebraMap _ _)
   have := hfinY
-  have heqc := hext k' a hS hL z hz pz hσ₁ V' U' jV' jU g' hjV' hpb y.1 Y i fY hpbY jY
-    (AlgebraicClosure (V'.1.residueField y.1)) pv nv hcardv hX' x' hx' p₀ hτf j' kbar'
+  have heqc := hext k' a hS hL z hz pz hσ₁ V' U' jV' jU g' hjV' hpb y.val Y i fY hpbY jY
+    (AlgebraicClosure (V'.obj.residueField y.val)) pv nv hcardv hX' x' hx' p₀ hτf j' kbar'
   exact ha.symm.trans (heqb.trans heqc)
 
 end Family
@@ -323,7 +325,7 @@ public theorem laumonFourierFamilyConjugateWildInput_of_inputs
   intro k' _ _ _ a ha hS hL z hz pz hσ₁ hσ₂ V' U' _ _ _ jV' jU g' _ _ _ jg' fV _ hjV' hfV hpb hlis₂
     xV r ρ hρ φ ψ₀ N' hφψ hψφ mτ τ P Q hPQ hα hτ hQP
   classical
-  have : ∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  have : ∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) := fun n T =>
     AlgebraicGeometry.hasWeakSheafify_smallEtale_of_scheme B _ T
   have hk'p : CharP k' p := charP_of_injective_algebraMap (algebraMap k k').injective p
@@ -340,117 +342,122 @@ public theorem laumonFourierFamilyConjugateWildInput_of_inputs
     continuous_restrictScalarsRep_characterTwist_padicUnitsCharacter b τ₂ hτ₂c χ hχc,
     fun y m' => ?_⟩
   -- the closed point `y` and its residue field `κ(y)`
-  have : Finite (V'.1.residueField y.1) := finite_residueField fV y.1 y.2
-  let : Fintype (V'.1.residueField y.1) := Fintype.ofFinite _
-  let := laumonPointAlgebra jV' y.1 k
-  have hinj : Function.Injective ((laumonPointRingHom jV' y.1).comp Polynomial.C) :=
+  have : Finite (V'.obj.residueField y.val) := finite_residueField fV y.val y.property
+  let : Fintype (V'.obj.residueField y.val) := Fintype.ofFinite _
+  let := laumonPointAlgebra jV' y.val k
+  have hinj : Function.Injective ((laumonPointRingHom jV' y.val).comp Polynomial.C) :=
     RingHom.injective _
-  have : CharP (V'.1.residueField y.1) p := charP_of_injective_ringHom hinj p
-  have hcardv : Fintype.card (V'.1.residueField y.1) = p ^ ((n' : ℕ) * residueDegree fV y.1) := by
-    rw [← Nat.card_eq_fintype_card, natCard_residueField_eq_pow_residueDegree fV y.1, hcard',
+  have : CharP (V'.obj.residueField y.val) p := charP_of_injective_ringHom hinj p
+  have hcardv : Fintype.card (V'.obj.residueField y.val) =
+      p ^ ((n' : ℕ) * residueDegree fV y.val) := by
+    rw [← Nat.card_eq_fintype_card, natCard_residueField_eq_pow_residueDegree fV y.val, hcard',
       pow_mul]
   -- the fibre data over `κ(y)`
-  have : Algebra.IsAlgebraic k (V'.1.residueField y.1) := inferInstance
-  obtain ⟨x', hx'⟩ := exists_geometricPoint_polynomial_map_eq e (V'.1.residueField y.1) x
+  have : Algebra.IsAlgebraic k (V'.obj.residueField y.val) := inferInstance
+  obtain ⟨x', hx'⟩ := exists_geometricPoint_polynomial_map_eq e (V'.obj.residueField y.val) x
   obtain ⟨p₀⟩ := Stacks.ArtinSchreier.nonempty_finiteEtaleFiberFunctor_cover
-    (V'.1.residueField y.1)
-    (Polynomial.C (laumonPointRingHom jV' y.1 (Polynomial.C a)) * Polynomial.X ^ n₀ +
-      Polynomial.C (laumonPointRingHom jV' y.1 Polynomial.X) * Polynomial.X) x'
-  have hX' : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (V'.1.residueField y.1)))) :=
+    (V'.obj.residueField y.val)
+    (Polynomial.C (laumonPointRingHom jV' y.val (Polynomial.C a)) * Polynomial.X ^ n₀ +
+      Polynomial.C (laumonPointRingHom jV' y.val Polynomial.X) * Polynomial.X) x'
+  have hX' : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (V'.obj.residueField y.val)))) :=
     (schemeSizeBelow_spec_iff B.aleph0_lt_cutoff _).2 (Polynomial.cardinalMk_le_max.trans_lt
       (max_lt ((Cardinal.lt_aleph0_of_finite _).trans B.aleph0_lt_cutoff) B.aleph0_lt_cutoff))
-  have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-      (Polynomial (V'.1.residueField y.1))))) := by
+  have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+      (Polynomial (V'.obj.residueField y.val))))) := by
     rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
     exact RingHom.finiteType_algebraMap.mpr inferInstance
   have := Stacks.GenericFiniteEtale.smoothOfRelativeDimension_specMap_polynomial
-    (V'.1.residueField y.1)
+    (V'.obj.residueField y.val)
   have := Stacks.GenericFiniteEtale.connectedSpace_pullback_specMap_polynomial
-    (V'.1.residueField y.1) (AlgebraicClosure (V'.1.residueField y.1))
+    (V'.obj.residueField y.val) (AlgebraicClosure (V'.obj.residueField y.val))
   have hτ₀ := continuous_restrictScalarsRep_comp_etaleFundamentalGroupMap
-    (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k (V'.1.residueField y.1)))) ≫
+    (Spec.map
+        (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k (V'.obj.residueField y.val)))) ≫
       inv e) x' hx' b σ hσ
   have hτf := continuous_restrictScalarsRep_characterTwist_artinSchreierCharacter
-    (V'.1.residueField y.1) (Polynomial (V'.1.residueField y.1))
-    (Polynomial.C (laumonPointRingHom jV' y.1 (Polynomial.C a)) * Polynomial.X ^ n₀ +
-      Polynomial.C (laumonPointRingHom jV' y.1 Polynomial.X) * Polynomial.X) b
-    (ψ.compAddMonoidHom (Algebra.trace k (V'.1.residueField y.1)).toAddMonoidHom) x' p₀ _ hτ₀
+    (V'.obj.residueField y.val) (Polynomial (V'.obj.residueField y.val))
+    (Polynomial.C (laumonPointRingHom jV' y.val (Polynomial.C a)) * Polynomial.X ^ n₀ +
+      Polynomial.C (laumonPointRingHom jV' y.val Polynomial.X) * Polynomial.X) b
+    (ψ.compAddMonoidHom (Algebra.trace k (V'.obj.residueField y.val)).toAddMonoidHom) x' p₀ _ hτ₀
   have hfin := LAdicSheaf.finiteCompactSupportCohomologyInput B ℓ
   have hτc := continuous_restrictScalarsRep_contragredient b hτf
-  have hV := fun (τf : EtaleFundamentalGroup (Spec (.of (Polynomial (V'.1.residueField y.1))))
+  have hV := fun (τf : EtaleFundamentalGroup (Spec (.of (Polynomial (V'.obj.residueField y.val))))
       x' →* GL (Fin m) E) (h : Continuous (restrictScalarsRep b τf)) => (hfin
-    (V'.1.residueField y.1) (AlgebraicClosure (V'.1.residueField y.1)) p
-    ((n' : ℕ) * residueDegree fV y.1) hcardv hℓp
-    (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX')
-    (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-      (Polynomial (V'.1.residueField y.1)))))
-    (affineLineProjectiveCompactification (V'.1.residueField y.1))
+    (V'.obj.residueField y.val) (AlgebraicClosure (V'.obj.residueField y.val)) p
+    ((n' : ℕ) * residueDegree fV y.val) hcardv hℓp
+    (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX')
+    (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+      (Polynomial (V'.obj.residueField y.val)))))
+    (affineLineProjectiveCompactification (V'.obj.residueField y.val))
     (LAdicSheaf.representationSheaf B
-      (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') x'
+      (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') x'
       (restrictScalarsRep b τf) h) 1).1
   -- the Frobenius of `τ` and of `τ₂` at `y` are those of the fibres over `κ(y)`
   have h1 := charpoly_laumonFourierFamily_eq_fieldExtension B U ℓ k e x E b σ ψ n₀
     (hext B U ℓ k e x E b σ ψ n₀) k' a hS hL z hz pz hσ₁ V' U' jV' jU g' jg' fV hjV' hpb xV ρ hρ
-    φ ψ₀ N' hφψ hψφ τ P Q hPQ hα hτ hQP y p ((n' : ℕ) * residueDegree fV y.1) hcardv hX' x' hx'
-    p₀ _ rfl hτf (affineLineProjectiveCompactification (V'.1.residueField y.1))
-    (AlgebraicClosure (V'.1.residueField y.1)) (hV := hV _ hτf)
-  have hψinv : (ψ⁻¹).compAddMonoidHom (Algebra.trace k (V'.1.residueField y.1)).toAddMonoidHom =
-      (ψ.compAddMonoidHom (Algebra.trace k (V'.1.residueField y.1)).toAddMonoidHom)⁻¹ := by
+    φ ψ₀ N' hφψ hψφ τ P Q hPQ hα hτ hQP y p ((n' : ℕ) * residueDegree fV y.val) hcardv hX' x' hx'
+    p₀ _ rfl hτf (affineLineProjectiveCompactification (V'.obj.residueField y.val))
+    (AlgebraicClosure (V'.obj.residueField y.val)) (hV := hV _ hτf)
+  have hψinv : (ψ⁻¹).compAddMonoidHom (Algebra.trace k (V'.obj.residueField y.val)).toAddMonoidHom =
+      (ψ.compAddMonoidHom (Algebra.trace k (V'.obj.residueField y.val)).toAddMonoidHom)⁻¹ := by
     ext t
     simp
   have h2 := charpoly_laumonFourierFamily_eq_fieldExtension B U ℓ k e x E b (contragredient σ) ψ⁻¹
     n₀ (hext B U ℓ k e x E b (contragredient σ) ψ⁻¹ n₀) k' a hS hL z hz pz hσ₂ V' U' jV' jU g' jg'
     fV hjV' hpb xV ρ₂ hρ₂ φ₂ ψ₂ N₂ hφψ₂ hψφ₂ τ₂ P₂ Q₂ hPQ₂ hα₂ hτ₂ hQP₂ y p
-    ((n' : ℕ) * residueDegree fV y.1) hcardv hX' x' hx' p₀ (contragredient _)
+    ((n' : ℕ) * residueDegree fV y.val) hcardv hX' x' hx' p₀ (contragredient _)
     (by
       -- the fibre of the dual family is the contragredient of the fibre
       rw [contragredient_characterTwist, ← Stacks.ArtinSchreier.artinSchreierCharacter_inv,
         ← hψinv]
       rfl)
     hτc
-    (affineLineProjectiveCompactification (V'.1.residueField y.1))
-    (AlgebraicClosure (V'.1.residueField y.1)) (hV := hV _ hτc)
+    (affineLineProjectiveCompactification (V'.obj.residueField y.val))
+    (AlgebraicClosure (V'.obj.residueField y.val)) (hV := hV _ hτc)
   -- the trace formula on `𝔸¹_{κ(y)}`
-  have hac : MvPolynomial.eval ![laumonPointRingHom jV' y.1 (Polynomial.C a),
-      laumonPointRingHom jV' y.1 Polynomial.X]
-      (MvPolynomial.map (algebraMap k (V'.1.residueField y.1)) (MvPolynomial.X 0)) ≠ 0 := by
+  have hac : MvPolynomial.eval ![laumonPointRingHom jV' y.val (Polynomial.C a),
+      laumonPointRingHom jV' y.val Polynomial.X]
+      (MvPolynomial.map (algebraMap k (V'.obj.residueField y.val)) (MvPolynomial.X 0)) ≠ 0 := by
     rw [MvPolynomial.map_X, MvPolynomial.eval_X, Matrix.cons_val_zero]
     exact (map_ne_zero_iff _ hinj).2 ha
   have hpur := laumonFibreTwistPurityInput B U ℓ k f e he j kbar p n hcard hℓp x E b σ hσ K hirr
-    hζ ι' β hpure ψ hψ n₀ (V'.1.residueField y.1) hX' x' hx'
-    (laumonPointRingHom jV' y.1 (Polynomial.C a)) (laumonPointRingHom jV' y.1 Polynomial.X) p₀ hτf
-    (affineLineProjectiveCompactification (V'.1.residueField y.1))
-    (AlgebraicClosure (V'.1.residueField y.1)) p ((n' : ℕ) * residueDegree fV y.1) hcardv
-  have hv := hN n₀ hn₀ hpn₀ (V'.1.residueField y.1) hX' x' hx'
-    (laumonPointRingHom jV' y.1 (Polynomial.C a)) (laumonPointRingHom jV' y.1 Polynomial.X) hac p₀
-    hτf (affineLineProjectiveCompactification (V'.1.residueField y.1))
-    (AlgebraicClosure (V'.1.residueField y.1)) p ((n' : ℕ) * residueDegree fV y.1) hcardv
+    hζ ι' β hpure ψ hψ n₀ (V'.obj.residueField y.val) hX' x' hx'
+    (laumonPointRingHom jV' y.val (Polynomial.C a)) (laumonPointRingHom jV' y.val
+        Polynomial.X) p₀ hτf
+    (affineLineProjectiveCompactification (V'.obj.residueField y.val))
+    (AlgebraicClosure (V'.obj.residueField y.val)) p ((n' : ℕ) * residueDegree fV y.val) hcardv
+  have hv := hN n₀ hn₀ hpn₀ (V'.obj.residueField y.val) hX' x' hx'
+    (laumonPointRingHom jV' y.val (Polynomial.C a)) (laumonPointRingHom jV' y.val
+        Polynomial.X) hac p₀
+    hτf (affineLineProjectiveCompactification (V'.obj.residueField y.val))
+    (AlgebraicClosure (V'.obj.residueField y.val)) p ((n' : ℕ) * residueDegree fV y.val) hcardv
   have hm := roots_filter_ne_zero_contragredient_eq_map_conj_of_curve B
-    (Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField y.1)) B hX') ℓ
-    (V'.1.residueField y.1) (Spec.map (CommRingCat.ofHom (algebraMap (V'.1.residueField y.1)
-      (Polynomial (V'.1.residueField y.1)))))
-    (affineLineProjectiveCompactification (V'.1.residueField y.1))
-    (AlgebraicClosure (V'.1.residueField y.1)) p ((n' : ℕ) * residueDegree fV y.1) hcardv hℓp x' E
+    (Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField y.val)) B hX') ℓ
+    (V'.obj.residueField y.val) (Spec.map (CommRingCat.ofHom (algebraMap (V'.obj.residueField y.val)
+      (Polynomial (V'.obj.residueField y.val)))))
+    (affineLineProjectiveCompactification (V'.obj.residueField y.val))
+    (AlgebraicClosure (V'.obj.residueField y.val)) p ((n' : ℕ) *
+        residueDegree fV y.val) hcardv hℓp x' E
     b _ hτf ι' β hpur hv.1 hv.2 (hV := hV _ hτf) (hV' := hV _ hτc)
   have hR : (((τ₂ (geometricFrobeniusFamily fV xV y)).val.charpoly.map ι').roots.filter
       (· ≠ 0)) = ((((τ (geometricFrobeniusFamily fV xV y)).val.charpoly.map ι').roots.filter
-        (· ≠ 0)).map fun z => (((p ^ ((n' : ℕ) * residueDegree fV y.1) : ℕ) : ℂ) ^ β)⁻¹ *
+        (· ≠ 0)).map fun z => (((p ^ ((n' : ℕ) * residueDegree fV y.val) : ℕ) : ℂ) ^ β)⁻¹ *
           starRingEnd ℂ z) := by
     refine (congrArg (fun P : Polynomial E => (P.map ι').roots.filter (· ≠ 0)) h2).trans ?_
     refine hm.trans ?_
     exact congrArg (fun P : Polynomial E => ((P.map ι').roots.filter (· ≠ 0)).map
-      fun z => (((p ^ ((n' : ℕ) * residueDegree fV y.1) : ℕ) : ℂ) ^ β)⁻¹ * starRingEnd ℂ z)
+      fun z => (((p ^ ((n' : ℕ) * residueDegree fV y.val) : ℕ) : ℂ) ^ β)⁻¹ * starRingEnd ℂ z)
       h1.symm
   rw [Multiset.filter_eq_self.2 fun z hz => ne_zero_of_mem_roots_charpoly_map ι' _ hz,
     Multiset.filter_eq_self.2 fun z hz => ne_zero_of_mem_roots_charpoly_map ι' _ hz] at hR
   -- the twist by `χ` multiplies the roots of `τ₂(F_y)` by `q_y ^ β`
   have hc : ι' ((padicUnitsCharacter χ (geometricFrobeniusFamily fV xV y) : Eˣ) : E) =
-      ((p ^ ((n' : ℕ) * residueDegree fV y.1) : ℕ) : ℂ) ^ β := by
+      ((p ^ ((n' : ℕ) * residueDegree fV y.val) : ℕ) : ℂ) ^ β := by
     rw [padicUnitsCharacter_apply, hχF y]
-    have hval : (((hpu.unit ^ ((n' : ℤ) * β)) ^ residueDegree fV y.1 : ℤ_[ℓ]ˣ) : ℚ_[ℓ]) =
-        ((p : ℚ_[ℓ]) ^ ((n' : ℤ) * β)) ^ residueDegree fV y.1 := by
+    have hval : (((hpu.unit ^ ((n' : ℤ) * β)) ^ residueDegree fV y.val : ℤ_[ℓ]ˣ) : ℚ_[ℓ]) =
+        ((p : ℚ_[ℓ]) ^ ((n' : ℤ) * β)) ^ residueDegree fV y.val := by
       have h := Units.coe_map (PadicInt.Coe.ringHom (p := ℓ)).toMonoidHom
-        ((hpu.unit ^ ((n' : ℤ) * β)) ^ residueDegree fV y.1)
+        ((hpu.unit ^ ((n' : ℤ) * β)) ^ residueDegree fV y.val)
       simp only [map_pow, map_zpow, Units.val_pow_eq_pow_val, Units.val_zpow_eq_zpow_val,
         Units.coe_map, IsUnit.unit_spec] at h
       exact h.symm
@@ -466,7 +473,7 @@ public theorem laumonFourierFamilyConjugateWildInput_of_inputs
       ((τ (geometricFrobeniusFamily fV xV y)).val.charpoly.map ι').roots.map (starRingEnd ℂ) := by
     rw [characterTwist_val, roots_charpoly_map_smul ι' (Units.ne_zero _), hR, Multiset.map_map]
     refine Multiset.map_congr rfl fun w _ => ?_
-    have hq0 : (((p ^ ((n' : ℕ) * residueDegree fV y.1) : ℕ) : ℂ) ^ β) ≠ 0 :=
+    have hq0 : (((p ^ ((n' : ℕ) * residueDegree fV y.val) : ℕ) : ℂ) ^ β) ≠ 0 :=
       zpow_ne_zero _ (Nat.cast_ne_zero.2 (pow_ne_zero _ (Fact.out : p.Prime).ne_zero))
     simp only [Function.comp_apply]
     rw [hc, mul_inv_cancel_left₀ hq0]

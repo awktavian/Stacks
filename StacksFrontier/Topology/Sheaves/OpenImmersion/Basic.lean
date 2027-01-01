@@ -39,7 +39,11 @@ need not be an isomorphism. Every isomorphism is produced as honest data — an 
 of a named canonical morphism — never merely as `Nonempty`.
 
 The tag asserts the same descriptions for (pre)sheaves of abelian groups, of algebraic
-structures and of modules; those cases are not treated here.
+structures and of modules. Those cases are proved in
+`StacksFrontier/Topology/Sheaves/OpenImmersion/Coefficients.lean`, for (pre)sheaves with values in
+an arbitrary category (which covers abelian groups and every type of algebraic structure), and
+in `StacksFrontier/Topology/Sheaves/OpenImmersion/ModuleRestriction.lean`, for (pre)sheaves of
+modules over a (pre)sheaf of rings.
 -/
 
 @[expose] public section
@@ -66,7 +70,7 @@ on `U`, because open covers of an open `V ⊆ U` are open covers in `X`. This is
 restriction `G|_U` of the tag, packaged as an object of `U.Sheaf (Type u)`. -/
 @[ega "0 3.1.5", sga "4 III 1.9.2", sga "4 III 5.3" "Clause 2, special case"]
 noncomputable def restrictSheaf (G : X.Sheaf (Type u)) : U.Sheaf (Type u) :=
-  ⟨hj.functor.op ⋙ G.obj, Presheaf.isSheaf_of_isOpenEmbedding hj G.2⟩
+  ⟨hj.functor.op ⋙ G.obj, Presheaf.isSheaf_of_isOpenEmbedding hj G.property⟩
 
 /-- **Stacks 00A0 (1).** For a presheaf of sets `G` on `X`, the presheaf pullback
 `j_p G` (the colimit-based left adjoint of `j_*`) is canonically isomorphic to

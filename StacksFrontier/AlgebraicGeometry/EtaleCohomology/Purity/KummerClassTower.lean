@@ -49,14 +49,14 @@ variable {B : BigEtaleSite.{u}} {U : B.Scheme} {ℓ : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.1 U.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.obj U.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian U.1] [Fact ℓ.Prime]
+  [IsNoetherian U.obj] [Fact ℓ.Prime]
 
 /-- A diagram chase: the coherence of the comparisons of restriction of scalars with reading
 sheaves on Mathlib's site, on variables. -/
@@ -73,38 +73,38 @@ comparisons of restriction of scalars with reading sheaves on Mathlib's site car
 `Gₙ₊₁ ⟶ Gₙ` of the levels to the transition of the tower of `ℤ_ℓ`-sheaves. -/
 theorem LAdicSheaf.restrictScalars_etaleTransition_comp_sheafEquivRestrictScalarsIso
     (G : LAdicSheaf.{u, u + 1} B U ℓ) (n : ℕ) :
-    (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.1).map
+    (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.obj).map
         (LAdicSheaf.etaleTransition B U ℓ G n) ≫
       (etaleModuleRestrictScalarsComp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) (levelCast ℓ n)
-        (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) U.1).hom.app
+        (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) U.obj).hom.app
         (LAdicSheaf.etaleLevel B U ℓ G n) ≫
-      (sheafEquivRestrictScalarsIso B U.1 U.property
+      (sheafEquivRestrictScalarsIso B U.obj U.property
         (PadicInt.toZModPow (p := ℓ) (n + 1))).hom.app (G.level n) =
-    (sheafEquivRestrictScalarsIso B U.1 U.property
+    (sheafEquivRestrictScalarsIso B U.obj U.property
         (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))).hom.app (G.level (n + 1)) ≫
       (LAdicSheaf.padicTower B U ℓ G).map (homOfLE (n.le_add_right 1)).op := by
-  have hA := sheafEquivRestrictScalarsIso_comp B U.1 U.property
+  have hA := sheafEquivRestrictScalarsIso_comp B U.obj U.property
     (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) (levelCast ℓ n) (PadicInt.toZModPow (p := ℓ) (n + 1))
     (toZModPow_succ_comp ℓ n) (G.level n)
-  have hB : (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.1).map
-        ((SmallEtale.sheafEquiv B U.1 U.property
+  have hB : (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.obj).map
+        ((SmallEtale.sheafEquiv B U.obj U.property
           (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))).functor.map (G.transition n)) ≫
-      (sheafEquivRestrictScalarsIso B U.1 U.property
+      (sheafEquivRestrictScalarsIso B U.obj U.property
         (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))).hom.app
-        ((sheafCompose (SmallEtale.topology B U.1 U.property)
+        ((sheafCompose (SmallEtale.topology B U.obj U.property)
           (ModuleCat.restrictScalars.{u + 1} (levelCast ℓ n))).obj (G.level n)) =
-      (sheafEquivRestrictScalarsIso B U.1 U.property
+      (sheafEquivRestrictScalarsIso B U.obj U.property
         (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))).hom.app (G.level (n + 1)) ≫
-      (SmallEtale.sheafEquiv B U.1 U.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
-        ((sheafCompose (SmallEtale.topology B U.1 U.property)
+      (SmallEtale.sheafEquiv B U.obj U.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+        ((sheafCompose (SmallEtale.topology B U.obj U.property)
           (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (p := ℓ) (n + 2)))).map
           (G.transition n)) :=
-    (sheafEquivRestrictScalarsIso B U.1 U.property
+    (sheafEquivRestrictScalarsIso B U.obj U.property
       (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))).hom.naturality (G.transition n)
-  have hbb : (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.1).map
-        ((sheafEquivRestrictScalarsIso B U.1 U.property (levelCast ℓ n)).inv.app (G.level n)) ≫
-      (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.1).map
-        ((sheafEquivRestrictScalarsIso B U.1 U.property (levelCast ℓ n)).hom.app (G.level n)) =
+  have hbb : (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.obj).map
+        ((sheafEquivRestrictScalarsIso B U.obj U.property (levelCast ℓ n)).inv.app (G.level n)) ≫
+      (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.obj).map
+        ((sheafEquivRestrictScalarsIso B U.obj U.property (levelCast ℓ n)).hom.app (G.level n)) =
       𝟙 _ := by
     rw [← CategoryTheory.Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
   rw [LAdicSheaf.padicTower_map_succ, LAdicSheaf.etaleTransition, LAdicSheaf.padicTransition,
@@ -118,40 +118,41 @@ namespace Purity
 -- the instance problems `EnoughInjectives (EtaleModules Λ X)` get stuck on a universe constraint.
 attribute [-instance] AlgebraicGeometry.Scheme.etaleSheaves_enoughInjectives
 
-variable {U₀ : Scheme.{u}} (j : U₀ ⟶ U.1) [IsOpenImmersion j] (G : LAdicSheaf.{u, u + 1} B U ℓ)
+variable {U₀ : Scheme.{u}} (j : U₀ ⟶ U.obj) [IsOpenImmersion j] (G : LAdicSheaf.{u, u + 1} B U ℓ)
 
 /-- **The tower `n ↦ R¹ j_*(j⁻¹ Gₙ)`** of sheaves of `ℤ_ℓ`-modules on `U`, for `Gₙ` the levels of
 an ℓ-adic sheaf `G` and `j : U₀ ⟶ U` an open immersion. -/
-abbrev purityTowerTarget : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] U.1 :=
+abbrev purityTowerTarget : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] U.obj :=
   LAdicSheaf.padicTower B U ℓ G ⋙ etaleModuleRestriction.{u, 0} ℤ_[ℓ] j ⋙
     (etaleModuleDirectImage.{u, 0} ℤ_[ℓ] j).rightDerived 1
 
 /-- The levels of the tower `n ↦ R¹ j_*(j⁻¹ Gₙ)` are killed by the powers of `ℓ`. -/
 theorem purityTowerTarget_annihilated (n : ℕ) :
     ℓ ^ (n + 1) • 𝟙 ((purityTowerTarget j G).obj (op n)) = 0 := by
-  show ℓ ^ (n + 1) • 𝟙 (((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] j).rightDerived 1).obj
+  change ℓ ^ (n + 1) • 𝟙 (((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] j).rightDerived 1).obj
     ((etaleModuleRestriction.{u, 0} ℤ_[ℓ] j).obj (towerObj (LAdicSheaf.padicTower B U ℓ G) n))) = 0
   rw [← CategoryTheory.Functor.map_id, ← Functor.map_nsmul, ← CategoryTheory.Functor.map_id,
     ← Functor.map_nsmul, LAdicSheaf.padicTower_annihilated, Functor.map_zero, Functor.map_zero]
 
 variable [HasDerivedCategory.{w} (Sheaf (smallEtaleTopology U₀) Ab.{u + 1})]
-  [HasDerivedCategory.{w} (Sheaf (smallEtaleTopology U.1) Ab.{u + 1})]
-  (hℓ₀ : IsUnit ((ℓ : ℕ) : Γ(U₀, ⊤))) (hℓ : IsUnit ((ℓ : ℕ) : Γ(U.1, ⊤)))
-  {Z : Scheme.{u}} (i : Z ⟶ U.1) [IsClosedImmersion i] (hj : Set.range j.base ⊆ (Set.range i.base)ᶜ)
-  (hcov : ∀ x : U.1, ∃ (V : U.1.Opens) (t : Γ(U.1, V)), x ∈ V ∧ IsLocalEquation i V t)
-  {k : Type u} [Field k] (fX : U.1 ⟶ Spec (.of k)) [NeZero (ℓ : k)]
+  [HasDerivedCategory.{w} (Sheaf (smallEtaleTopology U.obj) Ab.{u + 1})]
+  (hℓ₀ : IsUnit ((ℓ : ℕ) : Γ(U₀, ⊤))) (hℓ : IsUnit ((ℓ : ℕ) : Γ(U.obj, ⊤)))
+  {Z : Scheme.{u}} (i : Z ⟶ U.obj) [IsClosedImmersion i] (hj : Set.range j.base ⊆
+      (Set.range i.base)ᶜ)
+  (hcov : ∀ x : U.obj, ∃ (V : U.obj.Opens) (t : Γ(U.obj, V)), x ∈ V ∧ IsLocalEquation i V t)
+  {k : Type u} [Field k] (fX : U.obj ⟶ Spec (.of k)) [NeZero (ℓ : k)]
 
 /-- **The purity map at level `n`, on underlying abelian sheaves**:
 `𝓗om(μ_{ℓⁿ⁺¹}, Gₙ) ⟶ R¹ j_*(j⁻¹ Gₙ)`, `α ↦ α_* s` for `s` the fundamental class of `Z`, followed
 by the identification of `Gₙ` read over `ℤ_ℓ` with the level `n` of the tower of `G`. -/
 def purityTowerLevelMapAb (n : ℕ) :
-    (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).obj ((LAdicSheaf.twistNegOneTower fX G).obj (op n)) ⟶
-      (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).obj ((purityTowerTarget j G).obj (op n)) :=
+    (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).obj ((LAdicSheaf.twistNegOneTower fX G).obj (op n)) ⟶
+      (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).obj ((purityTowerTarget j G).obj (op n)) :=
   kummerClassMapAb j (ℓ ^ (n + 1)) (by rw [Nat.cast_pow]; exact hℓ₀.pow _)
       (by rw [Nat.cast_pow]; exact hℓ.pow _) i hj hcov (LAdicSheaf.etaleLevel B U ℓ G n) ≫
     ((smallEtalePushforwardAb j).rightDerived 1).map ((smallEtalePullbackAb j).map
-      ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
-        ((sheafEquivRestrictScalarsIso B U.1 U.property
+      ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
+        ((sheafEquivRestrictScalarsIso B U.obj U.property
           (PadicInt.toZModPow (p := ℓ) (n + 1))).hom.app (G.level n)))) ≫
     (etaleModuleForgetHigherDirectImageRestrictionIso ℤ_[ℓ] j
       ((LAdicSheaf.padicTower B U ℓ G).obj (op n)) 1).inv
@@ -166,7 +167,7 @@ def purityTowerLevelMap (n : ℕ) :
 /-- On underlying abelian sheaves, the purity map at level `n` is
 `Stacks.EtaleCohomology.Purity.purityTowerLevelMapAb`. -/
 theorem etaleModuleForgetAb_map_purityTowerLevelMap (n : ℕ) :
-    (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map (purityTowerLevelMap j G hℓ₀ hℓ i hj hcov fX n) =
+    (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map (purityTowerLevelMap j G hℓ₀ hℓ i hj hcov fX n) =
       purityTowerLevelMapAb j G hℓ₀ hℓ i hj hcov fX n :=
   rfl
 
@@ -200,64 +201,64 @@ theorem purityTowerLevelMap_naturality (n : ℕ) :
         purityTowerLevelMap j G hℓ₀ hℓ i hj hcov fX n =
       purityTowerLevelMap j G hℓ₀ hℓ i hj hcov fX (n + 1) ≫
         (purityTowerTarget j G).map (homOfLE (n.le_add_right 1)).op := by
-  apply (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map_injective
+  apply (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map_injective
   rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
     etaleModuleForgetAb_map_purityTowerLevelMap, etaleModuleForgetAb_map_purityTowerLevelMap,
     LAdicSheaf.twistNegOneTower_map_succ]
-  have htT : (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
-      ((etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.1).map
+  have htT : (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
+      ((etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.obj).map
           (LAdicSheaf.twistNegOneTransition fX G n) ≫
         (etaleModuleRestrictScalarsComp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) (levelCast ℓ n)
-          (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) U.1).hom.app
+          (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) U.obj).hom.app
           (LAdicSheaf.twistNegOneLevel G n)) =
-      (sheafCompose (smallEtaleTopology U.1) (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
+      (sheafCompose (smallEtaleTopology U.obj) (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
         AddCommGrpCat.{u + 1})).map (LAdicSheaf.twistNegOneTransition fX G n) := rfl
-  have ht : (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
-        ((etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.1).map
+  have ht : (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
+        ((etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) U.obj).map
           (LAdicSheaf.etaleTransition B U ℓ G n)) ≫
-      (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
+      (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
         ((etaleModuleRestrictScalarsComp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) (levelCast ℓ n)
-          (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) U.1).hom.app
+          (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) U.obj).hom.app
           (LAdicSheaf.etaleLevel B U ℓ G n)) =
-      (sheafCompose (smallEtaleTopology U.1) (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
+      (sheafCompose (smallEtaleTopology U.obj) (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
         AddCommGrpCat.{u + 1})).map (LAdicSheaf.etaleTransition B U ℓ G n) := rfl
   have hE := twistNegOneModuleTransition_comp_kummerClassMapAb j ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1))
     (mul_pow_succ_eq ℓ n) (by rw [Nat.cast_pow]; exact hℓ₀.pow _)
     (by rw [Nat.cast_pow]; exact hℓ.pow _) (by rw [Nat.cast_pow]; exact hℓ₀.pow _)
     (by rw [Nat.cast_pow]; exact hℓ.pow _) i hj hcov (LAdicSheaf.etaleLevel B U ℓ G n) fX
     (LAdicSheaf.etaleLevel B U ℓ G (n + 1)) (LAdicSheaf.etaleTransition B U ℓ G n)
-  have hF0 := congrArg (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
+  have hF0 := congrArg (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
     (LAdicSheaf.restrictScalars_etaleTransition_comp_sheafEquivRestrictScalarsIso G n)
   have hF :
-      (sheafCompose (smallEtaleTopology U.1) (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
+      (sheafCompose (smallEtaleTopology U.obj) (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
           AddCommGrpCat.{u + 1})).map (LAdicSheaf.etaleTransition B U ℓ G n) ≫
-        (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
-          ((sheafEquivRestrictScalarsIso B U.1 U.property
+        (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
+          ((sheafEquivRestrictScalarsIso B U.obj U.property
             (PadicInt.toZModPow (p := ℓ) (n + 1))).hom.app (G.level n)) =
-      (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
-          ((sheafEquivRestrictScalarsIso B U.1 U.property
+      (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
+          ((sheafEquivRestrictScalarsIso B U.obj U.property
             (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))).hom.app (G.level (n + 1))) ≫
-        (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
+        (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
           ((LAdicSheaf.padicTower B U ℓ G).map (homOfLE (n.le_add_right 1)).op) :=
     (congrArg (· ≫ _) ht.symm).trans ((Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map_comp _ _).symm).trans
-        (((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map_comp _ _).symm.trans
-          (hF0.trans ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map_comp _ _)))))
+      ((congrArg (_ ≫ ·) ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map_comp _ _).symm).trans
+        (((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map_comp _ _).symm.trans
+          (hF0.trans ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map_comp _ _)))))
   have hF' :
       ((smallEtalePushforwardAb j).rightDerived 1).map ((smallEtalePullbackAb j).map
-          ((sheafCompose (smallEtaleTopology U.1)
+          ((sheafCompose (smallEtaleTopology U.obj)
             (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1)))) AddCommGrpCat.{u + 1})).map
               (LAdicSheaf.etaleTransition B U ℓ G n))) ≫
         ((smallEtalePushforwardAb j).rightDerived 1).map ((smallEtalePullbackAb j).map
-          ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
-            ((sheafEquivRestrictScalarsIso B U.1 U.property
+          ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
+            ((sheafEquivRestrictScalarsIso B U.obj U.property
               (PadicInt.toZModPow (p := ℓ) (n + 1))).hom.app (G.level n)))) =
       ((smallEtalePushforwardAb j).rightDerived 1).map ((smallEtalePullbackAb j).map
-          ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
-            ((sheafEquivRestrictScalarsIso B U.1 U.property
+          ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
+            ((sheafEquivRestrictScalarsIso B U.obj U.property
               (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))).hom.app (G.level (n + 1))))) ≫
         ((smallEtalePushforwardAb j).rightDerived 1).map ((smallEtalePullbackAb j).map
-          ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map
+          ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map
             ((LAdicSheaf.padicTower B U ℓ G).map (homOfLE (n.le_add_right 1)).op))) :=
     map_comp_eq_aux _ (map_comp_eq_aux _ hF)
   have hN := etaleModuleForgetHigherDirectImageRestrictionIso_hom_naturality ℤ_[ℓ] j 1

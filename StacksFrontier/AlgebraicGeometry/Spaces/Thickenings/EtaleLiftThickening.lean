@@ -177,7 +177,7 @@ theorem Etale.existsUnique_lift_site_of_isThickening (hf : (MorphismProperty.inv
   -- A section of a morphism of the site is itself a morphism of the site.
   have hQ : (BigFppfOver.toScheme B S hS).map (hf.rep.snd b) ≫ B.inclusion.map U.hom =
       B.inclusion.map (hf.rep.pullback b).hom := by
-    show B.inclusion.map (hf.rep.snd b).left ≫ B.inclusion.map U.hom = _
+    change B.inclusion.map (hf.rep.snd b).left ≫ B.inclusion.map U.hom = _
     rw [← B.inclusion.map_comp, Over.w]
   have hcomp : σ ≫ B.inclusion.map (hf.rep.pullback b).hom = B.inclusion.map U.hom := by
     rw [← hQ, ← Category.assoc, hσ₁, Category.id_comp]
@@ -296,7 +296,7 @@ theorem Etale.existsUnique_lift_of_isThickening
   let cofork : Cofork sf tf := Cofork.ofπ (⟨c⟩ : UF ⟶ XF) hwc
   let dsh := hc.desc cofork
   have hfac : qf ≫ dsh = (⟨c⟩ : UF ⟶ XF) := by
-    simpa [dsh, cofork] using hc.fac cofork WalkingParallelPair.one
+    exact hc.fac cofork WalkingParallelPair.one
   have hqd : q ≫ dsh.hom = c := congrArg (fun φ ↦ φ.hom) hfac
   have hqepi : Epi qf := Cofork.IsColimit.epi hc
   -- The descended arrow solves the original lifting problem.
@@ -355,8 +355,8 @@ theorem Etale.existsUnique_hom_presheaf_of_isThickening
     (hT : IsThickening B S hS Y (Subfunctor.range f.hom))
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj)
     (hw : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf w)
@@ -367,7 +367,7 @@ theorem Etale.existsUnique_hom_presheaf_of_isThickening
       rw [IsIso.hom_inv_id_assoc]
       exact (Subfunctor.toRange_ι f.hom).symm)
   have hiso : IsPullback (inv (Subfunctor.toRange f.hom)) (Subfunctor.range f.hom).ι f.hom
-      (𝟙 Y.1) :=
+      (𝟙 Y.obj) :=
     IsPullback.of_horiz_isIso ⟨by rw [Category.comp_id]; exact hinv⟩
   have hpaste := (Subfunctor.isPullback_preimage v (Subfunctor.range f.hom)).paste_horiz hiso
   rw [Category.comp_id] at hpaste
@@ -403,8 +403,8 @@ theorem Etale.hom_ext_presheaf_of_isThickening
     (hT : IsThickening B S hS Y (Subfunctor.range f.hom))
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj)
     (hw : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf w)

@@ -60,8 +60,8 @@ It is the degree-`r` term of the Čech nerve of `t`, written out. -/
 @[simps obj]
 def tuplePresheaf (r : ℕ) : Cᵒᵖ ⥤ Type w where
   obj y := {a : Fin (r + 1) → A.obj y // ∀ i, t.app y (a i) = t.app y (a 0)}
-  map g := ↾fun a => ⟨fun i => A.map g (a.1 i), fun i => by
-    rw [NatTrans.naturality_apply, NatTrans.naturality_apply, a.2 i]⟩
+  map g := ↾fun a => ⟨fun i => A.map g (a.val i), fun i => by
+    rw [NatTrans.naturality_apply, NatTrans.naturality_apply, a.property i]⟩
   map_id y := by
     apply TypeCat.homEquiv.injective
     funext a
@@ -74,12 +74,12 @@ def tuplePresheaf (r : ℕ) : Cᵒᵖ ⥤ Type w where
 /-- The entries of the restriction of a tuple along `g` are the restrictions of its entries. -/
 @[simp]
 lemma tuplePresheaf_map_val (r : ℕ) {y y' : Cᵒᵖ} (g : y ⟶ y') (a : (tuplePresheaf t r).obj y)
-    (i : Fin (r + 1)) : ((tuplePresheaf t r).map g a).1 i = A.map g (a.1 i) := rfl
+    (i : Fin (r + 1)) : ((tuplePresheaf t r).map g a).val i = A.map g (a.val i) := rfl
 
 /-- The projection of a tuple to one of its entries. -/
 @[simps]
 def tupleπ (r : ℕ) (i : Fin (r + 1)) : tuplePresheaf t r ⟶ A where
-  app y := ↾fun a => a.1 i
+  app y := ↾fun a => a.val i
 
 end Tuple
 
@@ -222,7 +222,7 @@ lemma restrictHom_bijective_of_isLocallySurjective [u.IsContinuous K J] {A P : C
     refine natTrans_ext fun y a => ?_
     simp only [NatTrans.comp_app_apply, Functor.whiskerLeft_app, tupleπ_app,
       TypeCat.ofHom_apply]
-    rw [a.2 1]
+    rw [a.property 1]
   obtain ⟨φ, hφ⟩ := exists_factor_of_isLocallySurjective J t hF φ₀ fun y a a' h => by
     have := congrArg (fun φ => φ.app y ⟨![a, a'], Fin.forall_fin_two.2 ⟨rfl, h.symm⟩⟩) hpair
     simp only [NatTrans.comp_app, tupleπ_app] at this
@@ -263,8 +263,8 @@ variable {F G H : Cᵒᵖ ⥤ Type w} (f : F ⟶ H) (g : G ⟶ H)
 @[simps obj]
 def fibreProductPresheaf : Cᵒᵖ ⥤ Type w where
   obj y := {x : F.obj y × G.obj y // f.app y x.1 = g.app y x.2}
-  map h := ↾fun x => ⟨(F.map h x.1.1, G.map h x.1.2), by
-    rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.2]⟩
+  map h := ↾fun x => ⟨(F.map h x.val.1, G.map h x.val.2), by
+    rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.property]⟩
   map_id y := by
     apply TypeCat.homEquiv.injective
     funext x
@@ -279,14 +279,15 @@ source of `t` and the tuples of length `r + 1`, over the target of `t`. -/
 def tuplePresheafSuccIso {A P : Cᵒᵖ ⥤ Type w} (t : A ⟶ P) (r : ℕ) :
     tuplePresheaf t (r + 1) ≅ fibreProductPresheaf t (tupleπ t r 0 ≫ t) where
   hom :=
-    { app := fun y => ↾fun a => ⟨(a.1 0,
-        ⟨Fin.tail a.1, fun i => (a.2 i.succ).trans (a.2 1).symm⟩), (a.2 1).symm⟩
+    { app := fun y => ↾fun a => ⟨(a.val 0,
+        ⟨Fin.tail a.val, fun i => (a.property i.succ).trans (a.property 1).symm⟩),
+            (a.property 1).symm⟩
       naturality := fun _ _ _ => rfl }
   inv :=
-    { app := fun y => ↾fun x => ⟨Fin.cons x.1.1 x.1.2.1, fun i => by
+    { app := fun y => ↾fun x => ⟨Fin.cons x.val.1 x.val.2.val, fun i => by
         refine Fin.cases ?_ (fun j => ?_) i
         · rfl
-        · exact (x.1.2.2 j).trans x.2.symm⟩
+        · exact (x.val.2.property j).trans x.property.symm⟩
       naturality := fun _ _ h => TypeCat.homEquiv.injective (funext fun x => Subtype.ext
         (funext fun i => by refine Fin.cases ?_ (fun j => ?_) i <;> rfl)) }
   hom_inv_id := natTrans_ext fun y a => Subtype.ext (funext fun i => by
@@ -309,20 +310,20 @@ one over the base. -/
 def fibreProductPresheafIsoOfIso {G' : Cᵒᵖ ⥤ Type w} (g' : G' ⟶ H) (E : G ≅ G')
     (hE : E.hom ≫ g' = g) : fibreProductPresheaf f g ≅ fibreProductPresheaf f g' where
   hom :=
-    { app := fun y => ↾fun x => ⟨(x.1.1, E.hom.app y x.1.2), by
-        rw [x.2, ← NatTrans.comp_app_apply, hE]⟩
+    { app := fun y => ↾fun x => ⟨(x.val.1, E.hom.app y x.val.2), by
+        rw [x.property, ← NatTrans.comp_app_apply, hE]⟩
       naturality := fun _ _ k => TypeCat.homEquiv.injective (funext fun x => Subtype.ext
-        (Prod.ext rfl (by exact NatTrans.naturality_apply E.hom k x.1.2))) }
+        (Prod.ext rfl (by exact NatTrans.naturality_apply E.hom k x.val.2))) }
   inv :=
-    { app := fun y => ↾fun x => ⟨(x.1.1, E.inv.app y x.1.2), by
-        rw [x.2, ← hE, NatTrans.comp_app_apply]
+    { app := fun y => ↾fun x => ⟨(x.val.1, E.inv.app y x.val.2), by
+        rw [x.property, ← hE, NatTrans.comp_app_apply]
         simp⟩
       naturality := fun _ _ k => TypeCat.homEquiv.injective (funext fun x => Subtype.ext
-        (Prod.ext rfl (by exact NatTrans.naturality_apply E.inv k x.1.2))) }
+        (Prod.ext rfl (by exact NatTrans.naturality_apply E.inv k x.val.2))) }
   hom_inv_id := natTrans_ext fun y x => Subtype.ext (Prod.ext rfl
-    (by exact Iso.hom_inv_id_app_apply E y x.1.2))
+    (by exact Iso.hom_inv_id_app_apply E y x.val.2))
   inv_hom_id := natTrans_ext fun y x => Subtype.ext (Prod.ext rfl
-    (by exact Iso.inv_hom_id_app_apply E y x.1.2))
+    (by exact Iso.inv_hom_id_app_apply E y x.val.2))
 
 end FibreProduct
 
@@ -333,22 +334,22 @@ def tuplePresheafCompIso {A A' P P' : Cᵒᵖ ⥤ Type w} (e₀ : A ≅ A') (t' 
     (e₁ : P' ≅ P) (r : ℕ) :
     tuplePresheaf (e₀.hom ≫ t' ≫ e₁.hom) r ≅ tuplePresheaf t' r where
   hom :=
-    { app := fun y => ↾fun a => ⟨fun i => e₀.hom.app y (a.1 i), fun i => by
-        have h := a.2 i
+    { app := fun y => ↾fun a => ⟨fun i => e₀.hom.app y (a.val i), fun i => by
+        have h := a.property i
         simp only [NatTrans.comp_app, types_comp_apply] at h
         exact (e₁.app y).toEquiv.injective h⟩
       naturality := fun _ _ k => TypeCat.homEquiv.injective (funext fun a => Subtype.ext
-        (funext fun i => by exact NatTrans.naturality_apply e₀.hom k (a.1 i))) }
+        (funext fun i => by exact NatTrans.naturality_apply e₀.hom k (a.val i))) }
   inv :=
-    { app := fun y => ↾fun a => ⟨fun i => e₀.inv.app y (a.1 i), fun i => by
+    { app := fun y => ↾fun a => ⟨fun i => e₀.inv.app y (a.val i), fun i => by
         simp only [NatTrans.comp_app, types_comp_apply, Iso.inv_hom_id_app_apply]
-        rw [a.2 i]⟩
+        rw [a.property i]⟩
       naturality := fun _ _ k => TypeCat.homEquiv.injective (funext fun a => Subtype.ext
-        (funext fun i => by exact NatTrans.naturality_apply e₀.inv k (a.1 i))) }
+        (funext fun i => by exact NatTrans.naturality_apply e₀.inv k (a.val i))) }
   hom_inv_id := natTrans_ext fun y a => Subtype.ext (funext fun i => by
-    exact Iso.hom_inv_id_app_apply e₀ y (a.1 i))
+    exact Iso.hom_inv_id_app_apply e₀ y (a.val i))
   inv_hom_id := natTrans_ext fun y a => Subtype.ext (funext fun i => by
-    exact Iso.inv_hom_id_app_apply e₀ y (a.1 i))
+    exact Iso.inv_hom_id_app_apply e₀ y (a.val i))
 
 end Stacks.Sites.CoverDescent
 

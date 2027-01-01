@@ -2,6 +2,7 @@ module
 
 public import Mathlib.CategoryTheory.Sites.Spaces
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.RightDerivedSheafToPresheaf
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cohomology of an abelian sheaf on a space, read on an injective resolution

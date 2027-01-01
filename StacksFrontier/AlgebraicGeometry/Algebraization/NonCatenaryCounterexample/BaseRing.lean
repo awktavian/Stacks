@@ -467,14 +467,14 @@ theorem eq_of_le_of_lt_extV (Q : Ideal (RingB K)) [Q.IsPrime] (h₁ : ext K (ide
 /-- The residue map of `B` at `𝔪₁B`, extending evaluation at the origin. -/
 def resM : RingB K →+* K :=
   IsLocalization.lift (M := submonoidS K) (g := (mapM K : R6 K →+* K)) fun y =>
-    isUnit_iff_ne_zero.mpr fun h => y.2.1 ((mem_idealM_iff K _).mpr h)
+    isUnit_iff_ne_zero.mpr fun h => y.property.1 ((mem_idealM_iff K _).mpr h)
 
 /-- The residue map of `B` at `𝔫B`, to the fraction field of `K[y₁, y₂, y₃]`. -/
 def resN : RingB K →+* FractionRing (MvPolynomial (Fin 3) K) :=
   IsLocalization.lift (M := submonoidS K)
     (g := (algebraMap (MvPolynomial (Fin 3) K) (FractionRing (MvPolynomial (Fin 3) K))).comp
       (mapN K : R6 K →+* MvPolynomial (Fin 3) K)) fun y =>
-    isUnit_iff_ne_zero.mpr fun h => y.2.2 ((mem_idealN_iff K _).mpr
+    isUnit_iff_ne_zero.mpr fun h => y.property.2 ((mem_idealN_iff K _).mpr
       ((IsFractionRing.injective (MvPolynomial (Fin 3) K)
         (FractionRing (MvPolynomial (Fin 3) K))) (by simpa using h)))
 

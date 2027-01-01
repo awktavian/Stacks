@@ -133,19 +133,19 @@ the chart: a morphism of pointed étale neighbourhoods identifies the two compos
 germs are unchanged by restriction and the structure maps are compatible. -/
 theorem etaleLocalRingGerm_comp_schemeStructureHom_of_hom
     {E E' : (geometricPointFiber B S hS s).Elements} (f : E' ⟶ E) :
-    (etaleLocalRingGerm B S hS s E.1 E.2).comp
-        (SmallEtale.schemeStructureHom B S hS E.1).appTop.hom =
-      (etaleLocalRingGerm B S hS s E'.1 E'.2).comp
-        (SmallEtale.schemeStructureHom B S hS E'.1).appTop.hom := by
+    (etaleLocalRingGerm B S hS s E.obj E.val).comp
+        (SmallEtale.schemeStructureHom B S hS E.obj).appTop.hom =
+      (etaleLocalRingGerm B S hS s E'.obj E'.val).comp
+        (SmallEtale.schemeStructureHom B S hS E'.obj).appTop.hom := by
   refine RingHom.ext fun t => ?_
-  have hres : (SmallEtale.schemeStructureHom B S hS E'.1).appTop.hom t =
-      ((SmallEtale.toScheme B S hS).map f.1).appTop.hom
-        ((SmallEtale.schemeStructureHom B S hS E.1).appTop.hom t) :=
-    (congrArg (fun φ : Γ(S, ⊤) →+* Γ((SmallEtale.toScheme B S hS).obj E'.1, ⊤) => φ t)
-      (appTop_schemeStructureHom_comp B S hS f.1)).symm
+  have hres : (SmallEtale.schemeStructureHom B S hS E'.obj).appTop.hom t =
+      ((SmallEtale.toScheme B S hS).map f.hom).appTop.hom
+        ((SmallEtale.schemeStructureHom B S hS E.obj).appTop.hom t) :=
+    (congrArg (fun φ : Γ(S, ⊤) →+* Γ((SmallEtale.toScheme B S hS).obj E'.obj, ⊤) => φ t)
+      (appTop_schemeStructureHom_comp B S hS f.hom)).symm
   rw [RingHom.comp_apply, RingHom.comp_apply, hres,
-    etaleLocalRingGerm_map_appTop B S hS s f.1 E'.2,
-    show (geometricPointFiber B S hS s).map f.1 E'.2 = E.2 from f.2]
+    etaleLocalRingGerm_map_appTop B S hS s f.hom E'.val,
+    show (geometricPointFiber B S hS s).map f.hom E'.val = E.val from f.map_val]
 
 /-- **The coefficient germ is the germ map at any chart.**  For every étale chart `W` of `S` and
 every lift `w` of the geometric point to it, the germ map at `(W, w)` precomposed with the
@@ -188,17 +188,17 @@ vanishing of the `Pⱼ` pushed along the composite, and that composite is the co
 `AlgebraicGeometry.etaleLocalRingGerm_comp_schemeStructureHom`. -/
 def solutionGerm (W : SmallEtale B S hS) (w : (geometricPointFiber B S hS s).obj W) :
     Solutions B S hS P W → EtaleLocalSolutions B S hS s P :=
-  fun a => ⟨fun i => etaleLocalRingGerm B S hS s W w (a.1 i), by
+  fun a => ⟨fun i => etaleLocalRingGerm B S hS s W w (a.val i), by
     have h := MvPolynomial.isSolution_comp (P := P)
       (SmallEtale.schemeStructureHom B S hS W).appTop.hom
-      (etaleLocalRingGerm B S hS s W w) a.2
+      (etaleLocalRingGerm B S hS s W w) a.property
     rwa [etaleLocalRingGerm_comp_schemeStructureHom B S hS s W w] at h⟩
 
 /-- The coordinates of the germ of a solution are the germs of its coordinates. -/
 @[simp]
 theorem solutionGerm_coe (W : SmallEtale B S hS)
     (w : (geometricPointFiber B S hS s).obj W) (a : Solutions B S hS P W) (i : Fin n) :
-    (solutionGerm B S hS s P W w a).1 i = etaleLocalRingGerm B S hS s W w (a.1 i) :=
+    (solutionGerm B S hS s P W w a).val i = etaleLocalRingGerm B S hS s W w (a.val i) :=
   rfl
 
 /-- The germ of a solution, as a morphism of types out of the sections of the solution presheaf
@@ -217,7 +217,7 @@ theorem solutionGermHom_w {W W' : SmallEtale B S hS} (k : W' ⟶ W)
   funext a
   simp only [TypeCat.homEquiv_apply, types_comp_apply]
   refine Subtype.ext (funext fun i => ?_)
-  exact etaleLocalRingGerm_map_appTop B S hS s k w' (a.1 i)
+  exact etaleLocalRingGerm_map_appTop B S hS s k w' (a.val i)
 
 /-- **The comparison map from the fibre of the solution presheaf to the solutions in the étale
 local ring**, obtained by descending the germ maps of
@@ -276,7 +276,7 @@ theorem bijective_geometricFiberSolutionsDesc :
     obtain ⟨Z', k, z', hz', hk⟩ :=
       (geometricPointSitePoint B S hS s).exists_map_eq_of_toPresheafFiber_eq
         (SmallEtale.structureSheaf B S hS).obj n Z z
-        (show Solutions B S hS P Z from a₁).1 (show Solutions B S hS P Z from a₂).1
+        (show Solutions B S hS P Z from a₁).val (show Solutions B S hS P Z from a₂).val
         (fun i => congrFun (congrArg Subtype.val hp) i)
     rw [← hz', ← (geometricPointSitePoint B S hS s).toPresheafFiber_w_apply k z'
         (solutionPresheaf B S hS P) a₁,
@@ -285,9 +285,9 @@ theorem bijective_geometricFiberSolutionsDesc :
     exact congrArg _ (Subtype.ext (funext fun i => hk i))
   · intro c
     obtain ⟨Z, z, b₀, hb₀⟩ := (geometricPointSitePoint B S hS s).exists_toPresheafFiber_tuple
-      (SmallEtale.structureSheaf B S hS).obj n c.1
+      (SmallEtale.structureSheaf B S hS).obj n c.val
     let b : Fin n → Γ((SmallEtale.toScheme B S hS).obj Z, ⊤) := b₀
-    have hb : ∀ i, etaleLocalRingGerm B S hS s Z z (b i) = c.1 i := hb₀
+    have hb : ∀ i, etaleLocalRingGerm B S hS s Z z (b i) = c.val i := hb₀
     have hzero : ∀ j : Fin n, etaleLocalRingGerm B S hS s Z z
           (MvPolynomial.eval b (MvPolynomial.map
             (SmallEtale.schemeStructureHom B S hS Z).appTop.hom (P j))) =
@@ -296,9 +296,9 @@ theorem bijective_geometricFiberSolutionsDesc :
       have key := eval_map_comp (SmallEtale.schemeStructureHom B S hS Z).appTop.hom
         (etaleLocalRingGerm B S hS s Z z) b (P j)
       rw [etaleLocalRingGerm_comp_schemeStructureHom B S hS s Z z] at key
-      rw [map_zero, ← key, show (fun i => etaleLocalRingGerm B S hS s Z z (b i)) = c.1
+      rw [map_zero, ← key, show (fun i => etaleLocalRingGerm B S hS s Z z (b i)) = c.val
         from funext fun i => hb i]
-      exact c.2 j
+      exact c.property j
     obtain ⟨Z', k, z', hz', hk⟩ :=
       (geometricPointSitePoint B S hS s).exists_map_eq_of_toPresheafFiber_eq
         (SmallEtale.structureSheaf B S hS).obj n Z z

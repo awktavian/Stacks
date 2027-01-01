@@ -156,7 +156,7 @@ theorem pairVal_fractionHom (V : X.Opens) (m : Γ(M, V)) (s : Γ(N, V)) :
   refine Eq.trans (congrFun (secIso_pairVal f μ d V m _) q) ?_
   refine Eq.trans ?_ (fractionHom_secIso f P d V (μ.app (op V) m s) q).symm
   refine Eq.trans (congrArg
-    (fun z => μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1))
+    (fun z => μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val))
       (M.presheaf.map (homOfLE (interLe f d q V)).op m) z)
     (fractionHom_secIso f N d V s q)) ?_
   rw [fractionCochain_apply]
@@ -247,7 +247,7 @@ theorem pairVal_eval (ω : M.val.sections) (p : ℕ) (V : X.Opens)
   refine Eq.trans (congrFun (secIso_pairVal f μ p V (ω.eval (op V)) x) q) ?_
   refine Eq.trans ?_ (prodMap_section f (Stacks.Cohomology.rightMulHom μ.flip ω) p V x q).symm
   exact congrArg
-    (fun z => μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1)) z
+    (fun z => μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val)) z
       (secIso f N p V x q))
     (PresheafOfModules.sections_property ω (homOfLE (interLe f p q V)).op)
 

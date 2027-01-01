@@ -130,7 +130,7 @@ private lemma exists_small_cover_intersections {C : Type u} [Category.{v} C] {U 
 private lemma exists_pullback_mem {C : Type u} [Category.{v} C]
     {B : Set C} {U : C} {E : PreZeroHypercover.{w} U} (h : HasIntersectionsIn B E)
     (i j : E.I₀) : ∃ (W : C) (p : W ⟶ E.X i) (q : W ⟶ E.X j),
-      IsPullback p q (E.f i) (E.f j) ∧ B W := by
+      IsPullback p q (E.f i) (E.f j) ∧ W ∈ B := by
   obtain ⟨t, ⟨ht⟩, hB⟩ := h.2.2.2 1 (Fin.cases i (fun _ => j))
   refine ⟨t.pt, t.π 0, t.π 1, ?_, hB⟩
   -- Construct the ordinary pullback cone from the two projections.
@@ -157,12 +157,12 @@ private lemma exists_pullback_mem {C : Type u} [Category.{v} C]
 
 private lemma bijective_colimit_post_sections {C : Type u} [SmallCategory C]
     (J : GrothendieckTopology C) (B : Set C)
-    (h : ∀ U, B U → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
+    (h : ∀ U, U ∈ B → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J U ∧ E.sieve₀ ≤ S)
     {I : Type u} [SmallCategory I] [IsFiltered I]
-    (F : I ⥤ Sheaf J (Type u)) (U : C) (hU : B U) :
+    (F : I ⥤ Sheaf J (Type u)) (U : C) (hU : U ∈ B) :
     Function.Bijective (colimit.post F ((sheafSections J (Type u)).obj (op U))) := by
-  have hqc : ∀ V, B V → J.IsQuasiCompactObject V := fun V hV =>
+  have hqc : ∀ V, V ∈ B → J.IsQuasiCompactObject V := fun V hV =>
     isQuasiCompactObject_of_finite_refinements J (fun S hS => by
       obtain ⟨E, hE, hc, hr⟩ := h V hV S hS
       exact ⟨E, hE.1, hc, hr⟩)
@@ -204,10 +204,10 @@ private lemma preservesColimit_sheafCompose_forget
 
 private lemma preservesColimit_sections {C : Type u} [SmallCategory C]
     (J : GrothendieckTopology C) (B : Set C)
-    (h : ∀ U, B U → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
+    (h : ∀ U, U ∈ B → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J U ∧ E.sieve₀ ≤ S)
     {I : Type u} [SmallCategory I] [IsFiltered I]
-    (F : I ⥤ Sheaf J Ab.{u}) (U : C) (hU : B U) :
+    (F : I ⥤ Sheaf J Ab.{u}) (U : C) (hU : U ∈ B) :
     PreservesColimit F ((sheafSections J Ab.{u}).obj (op U)) := by
   let V := sheafCompose J (forget Ab.{u})
   let T := (sheafSections J (Type u)).obj (op U)
@@ -235,7 +235,7 @@ private lemma isIso_third_of_isColimit
     apply Cofork.IsColimit.hom_ext hS
     change S.g ≫ φ.τ₃ = S.g ≫ CokernelCofork.mapOfIsColimit hS (CokernelCofork.ofπ T.g T.zero) e.hom
     exact φ.comm₂₃.symm.trans
-      (CokernelCofork.π_mapOfIsColimit hS (CokernelCofork.ofπ T.g T.zero) e.hom).symm
+      (CokernelCofork.π_mapOfIsColimit (CokernelCofork.ofπ T.g T.zero) hS e.hom).symm
   rw [he]
   infer_instance
 
@@ -314,7 +314,7 @@ private lemma intersectionsWidePullback_spec
     {C : Type u} [Category.{v} C] {B : Set C} {U : C} {E : PreZeroHypercover.{w} U}
     (h : HasIntersectionsIn B E) (n : ℕ) (a : Fin (n + 1) → E.I₀) :
     Nonempty (IsLimit (intersectionsWidePullback h n a)) ∧
-      B (intersectionsWidePullback h n a).pt := Classical.choose_spec (h.2.2.2 n a)
+      (intersectionsWidePullback h n a).pt ∈ B := Classical.choose_spec (h.2.2.2 n a)
 
 /-- A covering family whose nonempty finite fibre products exist — which is what
 `Stacks.Cohomology.HasIntersectionsIn` provides — has the products in `Over U` out of which the
@@ -334,17 +334,17 @@ lemma HasIntersectionsIn.exists_mem_iso_prod_over
     {C : Type u} [Category.{v} C] {B : Set C} {U : C} {E : PreZeroHypercover.{w} U}
     (h : HasIntersectionsIn B E) (n : ℕ) (a : Fin (n + 1) → E.I₀)
     [HasProduct (fun i => Over.mk (E.f (a i)))] :
-    ∃ V, B V ∧ Nonempty ((∏ᶜ (fun i => Over.mk (E.f (a i)))).left ≅ V) := by
+    ∃ V, V ∈ B ∧ Nonempty ((∏ᶜ (fun i => Over.mk (E.f (a i)))).left ≅ V) := by
   obtain ⟨t, ⟨ht⟩, hB⟩ := h.2.2.2 n a
   let e : (∏ᶜ (fun i => Over.mk (E.f (a i)))) ≅ Over.mk t.base :=
     (limit.isLimit _).conePointUniqueUpToIso (isLimitFanOverOfWidePullbackCone t ht)
   exact ⟨t.pt, hB, ⟨(Over.forget U).mapIso e⟩⟩
 
 private def isoClosure {C : Type u} [Category.{v} C] (B : Set C) : Set C :=
-  {V | ∃ W, B W ∧ Nonempty (V ≅ W)}
+  {V | ∃ W, W ∈ B ∧ Nonempty (V ≅ W)}
 
 private lemma mem_isoClosure_of_mem {C : Type u} [Category.{v} C] {B : Set C}
-    {U : C} (hU : B U) : isoClosure B U :=
+    {U : C} (hU : U ∈ B) : U ∈ isoClosure B :=
   ⟨U, hU, ⟨Iso.refl U⟩⟩
 
 private lemma hasIntersectionsIn_pushforward_iso {C : Type u} [Category.{v} C]
@@ -411,9 +411,9 @@ private lemma pushforward_sieve_eq_pullback_iso {C : Type u} [Category.{v} C]
 
 private lemma exists_small_cover_isoClosure {C : Type u} [Category.{v} C]
     (J : GrothendieckTopology C) (B : Set C)
-    (h : ∀ V, B V → ∀ S ∈ J V, ∃ E : PreZeroHypercover.{w} V,
+    (h : ∀ V, V ∈ B → ∀ S ∈ J V, ∃ E : PreZeroHypercover.{w} V,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J V ∧ E.sieve₀ ≤ S)
-    {U : C} (hU : isoClosure B U) (S : Sieve U) (hS : S ∈ J U) :
+    {U : C} (hU : U ∈ isoClosure B) (S : Sieve U) (hS : S ∈ J U) :
     ∃ E : PreZeroHypercover.{max u v} U,
       HasIntersectionsIn (isoClosure B) E ∧ E.sieve₀ ∈ J U ∧ E.sieve₀ ≤ S := by
   obtain ⟨V, hV, ⟨e⟩⟩ := hU
@@ -443,10 +443,10 @@ private lemma preservesColimit_sections_of_iso
 
 private lemma preservesColimit_sections_isoClosure {C : Type u} [SmallCategory C]
     (J : GrothendieckTopology C) (B : Set C)
-    (h : ∀ U, B U → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
+    (h : ∀ U, U ∈ B → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J U ∧ E.sieve₀ ≤ S)
     {I : Type u} [SmallCategory I] [IsFiltered I]
-    (F : I ⥤ Sheaf J Ab.{u}) {U : C} (hU : isoClosure B U) :
+    (F : I ⥤ Sheaf J Ab.{u}) {U : C} (hU : U ∈ isoClosure B) :
     PreservesColimit F ((sheafSections J Ab.{u}).obj (op U)) := by
   obtain ⟨V, hV, ⟨e⟩⟩ := hU
   have := preservesColimit_sections J B h F V hV
@@ -454,7 +454,7 @@ private lemma preservesColimit_sections_isoClosure {C : Type u} [SmallCategory C
 
 private lemma preservesColimit_sections_intersections_isoClosure
     {C : Type u} [SmallCategory C] (J : GrothendieckTopology C) (B : Set C)
-    (h : ∀ U, B U → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
+    (h : ∀ U, U ∈ B → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J U ∧ E.sieve₀ ≤ S)
     {I : Type u} [SmallCategory I] [IsFiltered I]
     (F : I ⥤ Sheaf J Ab.{u}) {U : C} (E : PreZeroHypercover.{u} U)
@@ -531,7 +531,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 private lemma preservesColimit_cechTerm {C : Type u} [SmallCategory C]
     (J : GrothendieckTopology C) (B : Set C)
-    (h : ∀ U, B U → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
+    (h : ∀ U, U ∈ B → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J U ∧ E.sieve₀ ≤ S)
     {I : Type u} [SmallCategory I] [IsFiltered I]
     (_F : I ⥤ Sheaf J Ab.{u}) {U : C} (E : PreZeroHypercover.{u} U) (n : ℕ)
@@ -569,7 +569,7 @@ private lemma preservesColimit_cechTerm {C : Type u} [SmallCategory C]
 
 private lemma preservesColimit_cechComplex {C : Type u} [SmallCategory C]
     (J : GrothendieckTopology C) (B : Set C)
-    (h : ∀ U, B U → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
+    (h : ∀ U, U ∈ B → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J U ∧ E.sieve₀ ≤ S)
     {I : Type u} [SmallCategory I] [IsFiltered I]
     (F : I ⥤ Sheaf J Ab.{u}) {U : C} (E : PreZeroHypercover.{u} U)
@@ -630,7 +630,7 @@ private lemma exact_of_pointwise
 
 private lemma isZero_cechCohomology_colimit_of_injective
     {C : Type u} [SmallCategory C] (J : GrothendieckTopology C) (B : Set C)
-    (h : ∀ U, B U → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
+    (h : ∀ U, U ∈ B → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J U ∧ E.sieve₀ ≤ S)
     {I : Type u} [SmallCategory I] [IsFiltered I]
     (G : I ⥤ Sheaf J Ab.{u}) {U : C} (E : PreZeroHypercover.{u} U)
@@ -925,39 +925,39 @@ private lemma sheafH'_eq_sectionsExtDeltaFunctor {C : Type u} [SmallCategory C]
 
 private lemma sectionsExt_isZero_of_injective_colimit
     {C : Type u} [SmallCategory C] (J : GrothendieckTopology C) (B : Set C)
-    (h : ∀ U, B U → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
+    (h : ∀ U, U ∈ B → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J U ∧ E.sieve₀ ≤ S)
     {I : Type u} [SmallCategory I] [IsFiltered I]
     (G : I ⥤ Sheaf J Ab.{u}) (hG : ∀ i, Injective (G.obj i))
-    (U : C) (hU : B U) (p : ℕ) :
+    (U : C) (hU : U ∈ B) (p : ℕ) :
     IsZero (((sectionsExtDeltaFunctor J U).functor (p + 1)).obj (colimit G)) := by
   let B' := isoClosure B
   let Cov' : ∀ V : C,
       Set {E : PreZeroHypercover.{u} V // E.sieve₀ ∈ J V} :=
-    fun _ => {E | HasIntersectionsIn B' E.1}
+    fun _ => {E | HasIntersectionsIn B' E.val}
   have hProducts : ∀ {V : C}
       (E : {E : PreZeroHypercover.{u} V // E.sieve₀ ∈ J V}),
-      E ∈ Cov' V → ∀ (n : ℕ) (a : Fin (n + 1) → E.1.I₀),
-        HasProduct (fun i => Over.mk (E.1.f (a i))) :=
+      E ∈ Cov' V → ∀ (n : ℕ) (a : Fin (n + 1) → E.val.I₀),
+        HasProduct (fun i => Over.mk (E.val.f (a i))) :=
     fun _ hE n a => HasIntersectionsIn.hasProduct_over hE n a
   have hCovObjects : ∀ {V : C}
       (E : {E : PreZeroHypercover.{u} V // E.sieve₀ ∈ J V}) (hE : E ∈ Cov' V),
-      V ∈ B' ∧ (∀ i, E.1.X i ∈ B') ∧
-        ∀ (n : ℕ) (a : Fin (n + 1) → E.1.I₀),
-          let : ∀ (q : ℕ) (b : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun i => Over.mk (E.1.f (b i))) := hProducts E hE
-          (∏ᶜ (fun i => Over.mk (E.1.f (a i)))).left ∈ B' := by
+      V ∈ B' ∧ (∀ i, E.val.X i ∈ B') ∧
+        ∀ (n : ℕ) (a : Fin (n + 1) → E.val.I₀),
+          let : ∀ (q : ℕ) (b : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun i => Over.mk (E.val.f (b i))) := hProducts E hE
+          (∏ᶜ (fun i => Over.mk (E.val.f (a i)))).left ∈ B' := by
     intro V E hE
     refine ⟨hE.2.1, hE.2.2.1, ?_⟩
     intro n a
-    let : ∀ (q : ℕ) (b : Fin (q + 1) → E.1.I₀),
-        HasProduct (fun i => Over.mk (E.1.f (b i))) := hProducts E hE
+    let : ∀ (q : ℕ) (b : Fin (q + 1) → E.val.I₀),
+        HasProduct (fun i => Over.mk (E.val.f (b i))) := hProducts E hE
     obtain ⟨W, hW, ⟨e⟩⟩ := HasIntersectionsIn.exists_mem_iso_prod_over hE n a
     obtain ⟨Z, hZ, ⟨e'⟩⟩ := hW
     exact ⟨Z, hZ, ⟨e.trans e'⟩⟩
   have hCovCofinal : ∀ V ∈ B', ∀ S ∈ J V,
       ∃ (E : {E : PreZeroHypercover.{u} V // E.sieve₀ ∈ J V}),
-        E ∈ Cov' V ∧ E.1.sieve₀ ≤ S := by
+        E ∈ Cov' V ∧ E.val.sieve₀ ≤ S := by
     intro V hV S hS
     let : Category.{u} C := inferInstance
     obtain ⟨E, hE, hEc, hES⟩ := exists_small_cover_isoClosure J B h hV S hS
@@ -965,16 +965,16 @@ private lemma sectionsExt_isZero_of_injective_colimit
   have hCech : ∀ {V : C}
       (E : {E : PreZeroHypercover.{u} V // E.sieve₀ ∈ J V}) (hE : E ∈ Cov' V)
       (n : ℕ), 0 < n →
-        let : ∀ (q : ℕ) (a : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun i => Over.mk (E.1.f (a i))) := hProducts E hE
-        IsZero (Stacks.CechSite.cechCohomology E.1 (colimit G).obj n) := by
+        let : ∀ (q : ℕ) (a : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun i => Over.mk (E.val.f (a i))) := hProducts E hE
+        IsZero (Stacks.CechSite.cechCohomology E.val (colimit G).obj n) := by
     intro V E hE n hn
     cases n with
     | zero => omega
     | succ n =>
-      let : ∀ (q : ℕ) (a : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun i => Over.mk (E.1.f (a i))) := hProducts E hE
-      exact isZero_cechCohomology_colimit_of_injective J B h G E.1 hE E.2
+      let : ∀ (q : ℕ) (a : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun i => Over.mk (E.val.f (a i))) := hProducts E hE
+      exact isZero_cechCohomology_colimit_of_injective J B h G E.val hE E.property
         (fun i => hG i) n
   have hvan := Stacks.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero
     J B' Cov' hProducts hCovObjects hCovCofinal (colimit G) hCech U
@@ -994,18 +994,18 @@ cohomology groups to the cohomology of the filtered colimit is an isomorphism. -
 public theorem isIso_colimit_post_rightDerived_sheafSections
     {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
     (B : Set C) (Cov : ∀ U : C, Set (PreZeroHypercover.{w} U))
-    (hCov : ∀ (U : C) (E : PreZeroHypercover.{w} U), Cov U E → E.sieve₀ ∈ J U)
-    (hfinite : ∀ (U : C) (E : PreZeroHypercover.{w} U), Cov U E →
+    (hCov : ∀ (U : C) (E : PreZeroHypercover.{w} U), E ∈ Cov U → E.sieve₀ ∈ J U)
+    (hfinite : ∀ (U : C) (E : PreZeroHypercover.{w} U), E ∈ Cov U →
       HasIntersectionsIn B E)
-    (hcofinal : ∀ (U : C), B U → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
-      Cov U E ∧ E.sieve₀ ≤ S)
-    (p : ℕ) (U : C) (hU : B U)
+    (hcofinal : ∀ (U : C), U ∈ B → ∀ S ∈ J U, ∃ E : PreZeroHypercover.{w} U,
+      E ∈ Cov U ∧ E.sieve₀ ≤ S)
+    (p : ℕ) (U : C) (hU : U ∈ B)
     {I : Type u} [SmallCategory I] [IsFiltered I]
     (F : CategoryTheory.Functor I (Sheaf J (Ab.{u}))) :
     IsIso (colimit.post F
       (((sheafSections J (Ab.{u})).obj (op U)).rightDerived p)) := by
   let := HasDerivedCategory.standard (Sheaf J (Ab.{u}))
-  have h : ∀ V, B V → ∀ S ∈ J V, ∃ E : PreZeroHypercover.{w} V,
+  have h : ∀ V, V ∈ B → ∀ S ∈ J V, ∃ E : PreZeroHypercover.{w} V,
       HasIntersectionsIn B E ∧ E.sieve₀ ∈ J V ∧ E.sieve₀ ≤ S := by
     intro V hV S hS
     obtain ⟨E, hE, hES⟩ := hcofinal V hV S hS

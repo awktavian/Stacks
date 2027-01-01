@@ -66,18 +66,18 @@ associated to a quasi-coherent `𝒪_Z`-module `G` is the image of a point weakl
 inverse image of `G` on `Z'`. -/
 theorem exists_isWeaklyAssociatedPoint_modulePullback_of_isPullback_yoneda
     {Z Z' : AlgebraicSpaces B S hS} {T T' : BigFppfOver B S hS}
-    (c : Z.1 ⟶ yoneda.obj T) (c' : Z'.1 ⟶ yoneda.obj T') (π : Z' ⟶ Z) (κ : T' ⟶ T)
+    (c : Z.obj ⟶ yoneda.obj T) (c' : Z'.obj ⟶ yoneda.obj T') (π : Z' ⟶ Z) (κ : T' ⟶ T)
     (sq : IsPullback π.hom c' c (yoneda.map κ))
     (hflat : Flat ((BigFppfOver.toScheme B S hS).map κ))
     (hsurj : Surjective ((BigFppfOver.toScheme B S hS).map κ))
-    (G : Modules.{u, u} B S hS Z.1 Z.2) (hG : G.IsQuasicoherentOnSite)
-    {θ : points B S hS Z.1} (hθ : IsWeaklyAssociatedPoint B S hS Z G θ) :
-    ∃ θ' : points B S hS Z'.1,
-      pointsMap B S hS Z'.1 π.hom θ' = θ ∧
+    (G : Modules.{u, u} B S hS Z.obj Z.property) (hG : G.IsQuasicoherentOnSite)
+    {θ : points B S hS Z.obj} (hθ : IsWeaklyAssociatedPoint B S hS Z G θ) :
+    ∃ θ' : points B S hS Z'.obj,
+      pointsMap B S hS Z'.obj π.hom θ' = θ ∧
         IsWeaklyAssociatedPoint B S hS Z' ((modulePullback B S hS π).obj G) θ' := by
   -- An étale chart of `Z` by a scheme of the site through `θ`.
-  obtain ⟨W, a, w, ha, haw, -, -⟩ := exists_etale_scheme_chart_through_point B S hS Z.2
-    (𝟙 Z.1) (isEtale_id B S hS Z.1) θ
+  obtain ⟨W, a, w, ha, haw, -, -⟩ := exists_etale_scheme_chart_through_point B S hS Z.property
+    (𝟙 Z.obj) (isEtale_id B S hS Z.obj) θ
   have hφ : IsEtale B S hS
       (ObjectProperty.homMk (X := (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ :
         AlgebraicSpaces B S hS)) (Y := Z) a).hom := ha
@@ -91,7 +91,7 @@ theorem exists_isWeaklyAssociatedPoint_modulePullback_of_isPullback_yoneda
         (X := (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS))
         (Y := Z) a)).obj G) w := by
     refine (isWeaklyAssociatedPoint_modulePullback_iff B S hS _ hφ G w).2 ?_
-    show IsWeaklyAssociatedPoint B S hS Z G (pointsMap B S hS (yoneda.obj W) a w)
+    change IsWeaklyAssociatedPoint B S hS Z G (pointsMap B S hS (yoneda.obj W) a w)
     rw [haw]
     exact hθ
   -- The chart read as a morphism of the site into `T`, and its base change along `κ`.
@@ -110,7 +110,7 @@ theorem exists_isWeaklyAssociatedPoint_modulePullback_of_isPullback_yoneda
   have hlift : (yoneda.map ρ ≫ a) ≫ c = yoneda.map σ ≫ yoneda.map κ := by
     rw [Category.assoc, ← hcW, ← yoneda.map_comp, ← yoneda.map_comp]
     exact congrArg yoneda.map sqSite.w
-  obtain ⟨ψ, hψπ, hψc'⟩ : ∃ ψ : yoneda.obj W' ⟶ Z'.1,
+  obtain ⟨ψ, hψπ, hψc'⟩ : ∃ ψ : yoneda.obj W' ⟶ Z'.obj,
       ψ ≫ π.hom = yoneda.map ρ ≫ a ∧ ψ ≫ c' = yoneda.map σ :=
     ⟨sq.lift (yoneda.map ρ ≫ a) (yoneda.map σ) hlift, sq.lift_fst _ _ _, sq.lift_snd _ _ _⟩
   have sqChart : IsPullback (yoneda.map ρ) ψ a π.hom := by

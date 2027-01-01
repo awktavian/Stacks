@@ -150,8 +150,8 @@ theorem stalkIdeal_eq_jid_of_le_sup_sq {x : X} (hne : stalkIdeal J x ≠ ⊤)
     (hle : stalkIdeal J x ≤ Jid v ⊔ stalkIdeal J x ^ 2) :
     stalkIdeal J x = Jid v := by
   refine le_antisymm ?_ (Ideal.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hv i))
-  refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := stalkIdeal J x) hfg ?_ ?_
-  · rw [IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal (X.presheaf.stalk x)) bot_ne_top]
+  refine Submodule.le_of_le_smul_of_le_jacobson (I := stalkIdeal J x) hfg ?_ ?_
+  · rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
     exact IsLocalRing.le_maximalIdeal hne
   · refine hle.trans (sup_le_sup_left (le_of_eq ?_) _)
     rw [sq, ← Ideal.smul_eq_mul]
@@ -281,9 +281,9 @@ theorem exists_isGeneratedByOn_of_isFiniteType
   obtain ⟨V, hxV, ι, hfin, sec, hs⟩ :=
     Stacks.SheafOfModules.LocallySurjective.exists_local_generators hJ x
   set e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι with he
-  refine ⟨V, hxV, Fintype.card ι, fun i => (sec (e.symm i)).1, ?_⟩
-  have hmemJ : ∀ i, ((sec (e.symm i)).1 : X.presheaf.obj (op V)) ∈ J.obj (op V) :=
-    fun i => (sec (e.symm i)).2
+  refine ⟨V, hxV, Fintype.card ι, fun i => (sec (e.symm i)).val, ?_⟩
+  have hmemJ : ∀ i, ((sec (e.symm i)).val : X.presheaf.obj (op V)) ∈ J.obj (op V) :=
+    fun i => (sec (e.symm i)).property
   refine isGeneratedByOn_of_forall_stalkIdeal_eq J _ fun y hy => ?_
   refine le_antisymm ?_ (jid_germFamily_le_stalkIdeal J _ hmemJ y hy)
   rintro b hb
@@ -298,9 +298,9 @@ theorem exists_isGeneratedByOn_of_isFiniteType
   have hA' : X.presheaf.map (homOfLE hV'U).op
         (X.presheaf.map (homOfLE (inf_le_left (a := U₀) (b := V))).op t)
       = ∑ j, (show X.presheaf.obj (op V') from a j)
-          * X.presheaf.map (homOfLE hV'V).op (sec j).1 := by
+          * X.presheaf.map (homOfLE hV'V).op (sec j).val := by
     refine Eq.trans (congrArg (fun z : J.toSheafOfModules.val.presheaf.obj (op V') =>
-      (z.1 : X.presheaf.obj (op V'))) hA) ?_
+      (z.val : X.presheaf.obj (op V'))) hA) ?_
     exact map_sum (J.obj (op V')).subtype _ Finset.univ
   have hgerm := congrArg (X.presheaf.germ V' y hyV') hA'
   rw [map_sum, Stacks.AlgebraicGeometry.QuasiRegular.res_res
@@ -309,9 +309,9 @@ theorem exists_isGeneratedByOn_of_isFiniteType
       (homOfLE (le_trans hV'U (inf_le_left (a := U₀) (b := V)))) y hyV' t] at hgerm
   rw [hgerm]
   refine Ideal.sum_mem _ fun j _ => ?_
-  rw [germ_mul_map_restrict hV'V (a j : X.presheaf.obj (op V')) (sec j).1 y hyV']
+  rw [germ_mul_map_restrict hV'V (a j : X.presheaf.obj (op V')) (sec j).val y hyV']
   refine Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨e j, ?_⟩)
-  show X.presheaf.germ V y hy (sec (e.symm (e j))).1 = _
+  change X.presheaf.germ V y hy (sec (e.symm (e j))).val = _
   rw [Equiv.symm_apply_apply]
 
 /-- **The Nakayama and shrinking step in the proof of Stacks tag 063H.**  Let `J ⊆ O_X` be a

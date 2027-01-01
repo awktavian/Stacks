@@ -212,24 +212,24 @@ theorem isZero_H'_inverseImage_of_injective
         ((_root_.SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj I))
       p U) := by
   let P (V : C') : Set { E : PreZeroHypercover.{w} V // E.sieve₀ ∈ J' V } :=
-    { E | (∀ (j : E.1.I₀) ⦃W : C'⦄ (g : W ⟶ V), HasPullback (E.1.f j) g) ∧
-      (∀ (j : E.1.I₀) ⦃W : C'⦄ (g : W ⟶ V), PreservesLimit (cospan (E.1.f j) g) v') }
+    { E | (∀ (j : E.val.I₀) ⦃W : C'⦄ (g : W ⟶ V), HasPullback (E.val.f j) g) ∧
+      (∀ (j : E.val.I₀) ⦃W : C'⦄ (g : W ⟶ V), PreservesLimit (cospan (E.val.f j) g) v') }
   have hProducts : ∀ {V : C'} (E : { E : PreZeroHypercover.{w} V // E.sieve₀ ∈ J' V }),
-      E ∈ P V → ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-        HasProduct (fun a ↦ Over.mk (E.1.f (i a))) :=
-    fun E hE q i ↦ Stacks.Sites.hasProduct_fibreProducts E.1 hE.1 q i
+      E ∈ P V → ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+        HasProduct (fun a ↦ Over.mk (E.val.f (i a))) :=
+    fun E hE q i ↦ Stacks.Sites.hasProduct_fibreProducts E.val hE.1 q i
   have hPres : ∀ {V : C'} (E : { E : PreZeroHypercover.{w} V // E.sieve₀ ∈ J' V }),
-      E ∈ P V → ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-        PreservesLimit (Discrete.functor (fun a ↦ Over.mk (E.1.f (i a)))) (Over.post v') :=
-    fun E hE q i ↦ Stacks.Sites.preservesLimit_fibreProducts_overPost v' E.1 hE.1 hE.2 q i
+      E ∈ P V → ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+        PreservesLimit (Discrete.functor (fun a ↦ Over.mk (E.val.f (i a)))) (Over.post v') :=
+    fun E hE q i ↦ Stacks.Sites.preservesLimit_fibreProducts_overPost v' E.val hE.1 hE.2 q i
   have hImage : ∀ {V : C'} (E : { E : PreZeroHypercover.{w} V // E.sieve₀ ∈ J' V }),
-      E ∈ P V → ∀ (q : ℕ) (i : Fin (q + 1) → (E.1.map v').I₀),
-        HasProduct (fun a ↦ Over.mk ((E.1.map v').f (i a))) := by
+      E ∈ P V → ∀ (q : ℕ) (i : Fin (q + 1) → (E.val.map v').I₀),
+        HasProduct (fun a ↦ Over.mk ((E.val.map v').f (i a))) := by
     intro V E hE q i
     have := hProducts E hE q i
     have := hPres E hE q i
     exact HasLimit.mk ⟨_, isLimitOfHasProductOfPreservesLimit (Over.post (X := V) v')
-      (fun a ↦ Over.mk (E.1.f (i a)))⟩
+      (fun a ↦ Over.mk (E.val.f (i a)))⟩
   refine Stacks.CechSite.injective_module_sheafCohomology_isZero_of_functor.{w, w, w, w, w, w}
     Y J' v' Set.univ P hProducts hImage (fun E hE ↦ ⟨Set.mem_univ _, fun i ↦ Set.mem_univ _,
       fun q i ↦ Set.mem_univ _⟩) ?_ ?_ I U (Set.mem_univ U) p hp
@@ -240,7 +240,7 @@ theorem isZero_H'_inverseImage_of_injective
     have := hProducts E hE
     have := hImage E hE
     have := hPres E hE q i
-    exact Stacks.CechSite.isIso_cechProductMapOfFunctor v' E.1 q i
+    exact Stacks.CechSite.isIso_cechProductMapOfFunctor v' E.val q i
 
 variable {D' : Type t₃} [Category.{w₃} D'] (K' : GrothendieckTopology D')
   (u' : D' ⥤ C') [u'.IsContinuous K' J'] (OD' : Sheaf K' RingCat.{w})

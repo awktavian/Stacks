@@ -110,7 +110,7 @@ theorem exists_finset_affineOpenCover_points_cover
     refine isOpenMap_pointsMap_of_presheafEtale B S hS f hetale _
       ((isOpen_pointTopology_yoneda_iff_isOpen_image B S hS U _).mpr ?_)
     rw [Set.image_preimage_eq _ (surjective_pointsToScheme B S hS U)]
-    exact (𝒜.f i).opensRange.2
+    exact (𝒜.f i).opensRange.is_open'
   have hOcover : (Set.univ : Set (points B S hS F)) ⊆ ⋃ i, O i := fun y _ => by
     obtain ⟨w, rfl⟩ := hsurj y
     exact Set.mem_iUnion.2 ⟨𝒜.idx (pointsToScheme B S hS U w), ⟨w, 𝒜.covers _, rfl⟩⟩
@@ -159,12 +159,12 @@ theorem isQuasiCompactSpace_of_compactSpace_points
   obtain ⟨σ, hσ⟩ := exists_finset_affineOpenCover_points_cover B S hS h f
     ((presheafSurjective_iff_isSurjective_yoneda B S hS F hF U f).1 hsurj) hetale
   -- The disjoint union of the chosen finitely many affine summands.
-  let Y : {i // i ∈ σ} → Scheme.{u} := fun i => Spec (𝒜.X i.1)
+  let Y : {i // i ∈ σ} → Scheme.{u} := fun i => Spec (𝒜.X i.val)
   let A : Scheme.{u} := ∐ Y
-  let a : A ⟶ T := Sigma.desc fun i => 𝒜.f i.1
+  let a : A ⟶ T := Sigma.desc fun i => 𝒜.f i.val
   have hAsmall : A.size < B.cutoff :=
     Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff B.aleph0_lt_cutoff_cof Cardinal.mk_le_aleph0 Y
-      fun i => Scheme.size_lt_of_isOpenImmersion (𝒜.f i.1) U.left.property
+      fun i => Scheme.size_lt_of_isOpenImmersion (𝒜.f i.val) U.left.property
   let a' : B.obj hAsmall ⟶ U.left := B.inclusion.preimage
     (show B.inclusion.obj (B.obj hAsmall) ⟶ B.inclusion.obj U.left from a)
   let V : BigFppfOver B S hS := Over.mk (a' ≫ U.hom)
@@ -185,7 +185,7 @@ theorem isQuasiCompactSpace_of_compactSpace_points
     refine ⟨v, ?_⟩
     have hgv : pointsMap B S hS (yoneda.obj V) (yoneda.map g) v = w := by
       refine injective_pointsToScheme B S hS U ?_
-      rwa [pointsToScheme_pointsMap_yoneda, hv, hGg, ← Scheme.Hom.comp_apply, Sigma.ι_desc]
+      rwa [pointsToScheme_pointsMap_yoneda, hv, hGg, ← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
     rwa [pointsMap_comp_apply, hgv]
   have _ : ∀ i, IsAffine (Y i) := fun i => isAffine_Spec _
   have _ : IsAffine A := inferInstance

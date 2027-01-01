@@ -6,7 +6,8 @@ public import StacksFrontier.AlgebraicGeometry.GroupScheme.AbelianVariety.CubeRe
 /-!
 # Multiplication by `d` on an abelian variety is finite locally free, from the cube relation
 
-The chain of `StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianVariety/ZPowFiniteLocallyFree.lean`
+The chain of
+`StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianVariety/ZPowFiniteLocallyFree.lean`
 — `[d]` is finite, flat, finite locally free, of degree `|d| ^ (2 dim A)` and finite locally free
 of that rank, for `d ≠ 0` — takes `HasTheoremOfTheCube A` and uses it only through the closed form
 of the class of `[n]^*L` (`Stacks.Groupoids.zpowIdPicardClass_eq`, at the symmetric ample module).
@@ -153,25 +154,26 @@ theorem degreeOver_zpow_id_left_of_hasCubeRelation
   have hdim := topologicalKrullDim_eq_abelianVarietyDimension A
   obtain ⟨N, hN, hNa, ⟨e⟩⟩ := exists_isAmple_symmetric A
   obtain ⟨e₁⟩ := nonempty_zpowId_pullback_iso_of_symmetric_of_hasCubeRelation A hcr N hN e d
-  have : SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.2 N := hN
+  have : SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.property N := hN
   have hfp : f ≫ A.hom = A.hom := zpow_id_left_comp_hom A d
   have : IsVariety k (f ≫ A.hom) := by rw [hfp]; infer_instance
   have : IsProper (f ≫ A.hom) := by rw [hfp]; infer_instance
   have h0BEX := selfIntersectionNumber_pullback_of_isFinite k A.hom f g hdim N
   have hcongr : ∀ {p p' : A.left ⟶ Spec (.of k)} (h : p = p') [IsProper p] [IsProper p']
-      (M : A.left.Modules) [SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.2 M],
+      (M : A.left.Modules) [SheafOfModules.IsInvertible A.left.presheaf
+          A.left.ringCatSheaf.property M],
       selfIntersectionNumber k p (𝟙 A.left) g hdim.le M =
         selfIntersectionNumber k p' (𝟙 A.left) g hdim.le M := by
     intro p p' h _ _ M _
     subst h
     rfl
   rw [hcongr hfp] at h0BEX
-  have : SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.property
       ((Scheme.Modules.pullback f).obj N) := modulePullback_isInvertible_scheme f N
   set m := d.natAbs * d.natAbs with hm
   have hcast : ((m : ℕ) : ℤ) = d * d := Int.natAbs_mul_self
   have e₂ : (Scheme.Modules.pullback f).obj N ≅
-      Stacks.SheafOfModules.Invertible.tensorPower A.left.presheaf A.left.ringCatSheaf.2 N
+      Stacks.SheafOfModules.Invertible.tensorPower A.left.presheaf A.left.ringCatSheaf.property N
         ((m : ℕ) : ℤ) :=
     e₁ ≪≫ eqToIso (by rw [hcast]; rfl)
   rw [selfIntersectionNumber_eq_of_iso k A.hom (𝟙 A.left) g _ _ _ e₂,

@@ -125,7 +125,7 @@ theorem isOpenMap_pointsMap {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} B S hS} (f
   -- exported from that module)
   have hassoc : ∀ (𝒞 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
       (c : (Stack.fibredCategory B S hS V).val ⥤ᵇ 𝒞.val),
-      Stack.spacePointMap B S hS U 𝒞 (((Stack.associatedMap B S hS h).1.hom).comp c) =
+      Stack.spacePointMap B S hS U 𝒞 (((Stack.associatedMap B S hS h).val.hom).comp c) =
         Stack.spacePointMap B S hS V 𝒞 c ∘ Space.pointsMap B S hS U h := by
     intro 𝒞 c
     funext x
@@ -134,25 +134,25 @@ theorem isOpenMap_pointsMap {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} B S hS} (f
       let assoc := Stack.associatedMap B S hS h
       let src := Stack.spaceFieldValuedPoint B S hS U p
       let mid := Stack.spaceFieldValuedPoint B S hS V (Space.FieldValuedPoint.map B S hS U h p)
-      have hbase : ((CatFiberedInGroupoids.homFunctor assoc.1).obj src.obj).base = mid.obj.base :=
-        BasedFunctor.w_obj assoc.1.hom src.obj
-      have hobj : (CatFiberedInGroupoids.homFunctor assoc.1).obj src.obj = mid.obj :=
-        Pseudofunctor.CoGrothendieck.ext hbase (assoc.2 src.obj)
+      have hbase : ((CatFiberedInGroupoids.homFunctor assoc.val).obj src.obj).base = mid.obj.base :=
+        BasedFunctor.w_obj assoc.val.hom src.obj
+      have hobj : (CatFiberedInGroupoids.homFunctor assoc.val).obj src.obj = mid.obj :=
+        Pseudofunctor.CoGrothendieck.ext hbase (assoc.property src.obj)
       have hobj' : (Stack.fieldValuedPointMap B S hS (Stack.fibredCategory B S hS U).val
-            ((assoc.1.hom).comp c) src).obj =
+            ((assoc.val.hom).comp c) src).obj =
           (Stack.fieldValuedPointMap B S hS (Stack.fibredCategory B S hS V).val c mid).obj :=
         congrArg c.toFunctor.obj hobj
       calc
-        Stack.spacePointMap B S hS U 𝒞 ((assoc.1.hom).comp c) (p.class B S hS U) =
+        Stack.spacePointMap B S hS U 𝒞 ((assoc.val.hom).comp c) (p.class B S hS U) =
             Stack.pointClass B S hS 𝒞.val 𝒞.property
               (Stack.fieldValuedPointMap B S hS (Stack.fibredCategory B S hS U).val
-                ((assoc.1.hom).comp c) src) :=
-          Stack.spacePointMap_class B S hS U 𝒞 ((assoc.1.hom).comp c) p
+                ((assoc.val.hom).comp c) src) :=
+          Stack.spacePointMap_class B S hS U 𝒞 ((assoc.val.hom).comp c) p
         _ = Stack.pointClass B S hS 𝒞.val 𝒞.property
               (Stack.fieldValuedPointMap B S hS (Stack.fibredCategory B S hS V).val c mid) :=
           (Stack.class_eq_class_iff_hasCommonExtension B S hS 𝒞.val 𝒞.property _ _).2
             ⟨Stack.fieldValuedPointMap B S hS (Stack.fibredCategory B S hS U).val
-              ((assoc.1.hom).comp c) src, ⟨𝟙 _⟩, ⟨eqToHom hobj'⟩⟩
+              ((assoc.val.hom).comp c) src, ⟨𝟙 _⟩, ⟨eqToHom hobj'⟩⟩
         _ = Stack.spacePointMap B S hS V 𝒞 c
               ((Space.FieldValuedPoint.map B S hS U h p).class B S hS V) :=
           (Stack.spacePointMap_class B S hS V 𝒞 c (Space.FieldValuedPoint.map B S hS U h p)).symm
@@ -196,9 +196,10 @@ theorem isOpenMap_pointsMap {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} B S hS} (f
   have hUYopen : @IsOpenMap _ _ (Space.pointTopology B S hS U) (Stack.pointTopology B S hS 𝒴.val)
       (Stack.spacePointMap B S hS U 𝒴.val (a.hom.comp f.hom.hom)) := by
     have hiso : Stack.spacePointMap B S hS U 𝒴.val (a.hom.comp f.hom.hom) =
-        Stack.spacePointMap B S hS U 𝒴.val (((Stack.associatedMap B S hS h).1.hom).comp b.hom) := by
+        Stack.spacePointMap B S hS U 𝒴.val (((Stack.associatedMap B S hS h).val.hom).comp
+            b.hom) := by
       rw [hsplit 𝒴.val (a.hom.comp f.hom.hom),
-        hsplit 𝒴.val (((Stack.associatedMap B S hS h).1.hom).comp b.hom)]
+        hsplit 𝒴.val (((Stack.associatedMap B S hS h).val.hom).comp b.hom)]
       exact congrArg (· ∘ _)
         (Stack.pointsMap_eq_of_basedNatTrans B S hS (Stack.fibredCategory B S hS U).val
           (Stack.fibredCategory B S hS U).property 𝒴.val.property η.inv.hom)

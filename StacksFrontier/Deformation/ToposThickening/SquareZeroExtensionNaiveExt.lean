@@ -58,7 +58,7 @@ footnote: first order thickenings over `(Sh(ℬ), 𝒪_ℬ)` with an identificat
 `f^♯ : f⁻¹𝒪_ℬ ⟶ 𝒪`, that is `Ext¹` in the derived category of `𝒪`-modules out of the naive
 cotangent complex `NL_{𝒪/𝒪_ℬ}` of **Stacks 08TW**, built from the canonical presentation.
 
-**Universes.** The source ringed topos is `AlgebraicGeometry.RingedTopos.{u, u, u}`, a small site
+**Universes.** The source ringed topos is `AlgebraicGeometry.RingedSite.{u, u, u}`, a small site
 whose sheaves of rings have sections in the universe of the site, as in the trivial extension
 `StacksFrontier/Deformation/ToposThickening/TrivialSquareZeroSolution.lean` and the pushout of
 `StacksFrontier/Deformation/ToposThickening/SolutionPushoutRealization.lean`. The base ringed topos
@@ -75,7 +75,7 @@ is unconstrained.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits ZeroObject
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open AlgebraicGeometry.RingedSpaceThickening (SolutionObstruction)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
@@ -87,7 +87,7 @@ namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
 section OfTrivialBase
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -158,7 +158,7 @@ end OfTrivialBase
 
 section General
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -210,7 +210,7 @@ end General
 
 section Bijection
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [HasDerivedCategory.{t} (Sheaf.targetModules.{u, u, u} X.J X.O)]

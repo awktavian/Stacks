@@ -33,6 +33,8 @@ at the generic point of `Z` gives the ratio of `s_ξ` to `m` there.
 * [Stacks Project, Tag 0ENC](https://stacks.math.columbia.edu/tag/0ENC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -53,7 +55,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (L : Modules.{u, u} B S hS X hX) (hL : IsInvertibleModule (B := B) ⟨X, hX⟩ L)
     (V : SmallEtale B S hS Z.subspace.toFunctor)
     (g : Z.genericFieldSpec B S hS hX hdec ⟶ V.obj.left)
-    (hg : yoneda.map g ≫ V.1.hom =
+    (hg : yoneda.map g ≫ V.obj.hom =
       fieldMorphism B S hS Z.subspace.toFunctor (Z.genericFieldPoint B S hS hX hdec))
 
 /-- **The coefficient `(m / s_ξ)(ξ)`** of a section `m` of `ℒ|_Z` over an étale chart `V` of `Z`
@@ -74,15 +76,16 @@ theorem PrimeDivisor.modulePullbackChartFMap_eq_genericFibreCoefficient_smul
     (m : (Z.restrictModule B S hS hX L).val.obj (op V)) :
     (modulePullbackChartFMap B S hS (Z.genericFieldMorphism B S hS hX hdec)
         (Z.restrictModule B S hS hX L)).app (genericFieldPointChartDiagram B S hS _ V g hg) m =
-      (show chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).1
-          (Z.genericFieldSpace B S hS hX hdec).2 (Z.genericFieldChart B S hS hX hdec) from
+      (show chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+          (Z.genericFieldSpace B S hS hX hdec).property (Z.genericFieldChart B S hS hX hdec) from
         (Scheme.ΓSpecIso (CommRingCat.of (Z.genericResidueField B S hS hX hdec))).inv.hom
           (Z.genericFibreCoefficient B S hS hX hdec L hL V g hg m)) •
         Z.genericFibreGenerator B S hS hX hdec L hL := by
   refine ((Equiv.ofBijective _ (Z.bijective_smul_genericFieldGenerator B S hS hX hdec L hL
       (Z.genericFieldChart B S hS hX hdec) (𝟙 _))).apply_symm_apply _).symm.trans ?_
-  exact congrArg₂ (fun (r : chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).1
-      (Z.genericFieldSpace B S hS hX hdec).2 (Z.genericFieldChart B S hS hX hdec)) y => r • y)
+  exact congrArg₂ (fun (r : chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+      (Z.genericFieldSpace B S hS hX hdec).property (Z.genericFieldChart B S hS hX hdec))
+          y => r • y)
     (CommRingCat.inv_hom_apply _ _).symm (Z.genericFieldGenerator_id B S hS hX hdec L hL)
 
 /-- **The value at the generic point, read on an étale chart**: if a meromorphic section `σ` of
@@ -118,12 +121,12 @@ theorem PrimeDivisor.genericFieldValue_eq_of_eval_eq_tmul
   have hc := (Z.genericFieldMeromorphicEquiv B S hS hX hdec).apply_symm_apply x
   rw [Z.modulePullbackChartFMap_eq_genericFibreCoefficient_smul B S hS hX hdec L hL V g hg m,
     map_mul, hc, Z.genericFieldGenerator_id B S hS hX hdec L hL]
-  set r : chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).1
-      (Z.genericFieldSpace B S hS hX hdec).2 (Z.genericFieldChart B S hS hX hdec) :=
+  set r : chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+      (Z.genericFieldSpace B S hS hX hdec).property (Z.genericFieldChart B S hS hX hdec) :=
     (Scheme.ΓSpecIso (CommRingCat.of (Z.genericResidueField B S hS hX hdec))).inv.hom
       (Z.genericFibreCoefficient B S hS hX hdec L hL V g hg m)
-  have h := meromorphicSectionModule_smul_tmul B S hS (Z.genericFieldSpace B S hS hX hdec).1
-    (Z.genericFieldSpace B S hS hX hdec).2
+  have h := meromorphicSectionModule_smul_tmul B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+    (Z.genericFieldSpace B S hS hX hdec).property
     ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
       (Z.restrictModule B S hS hX L)) (Z.genericFieldChart B S hS hX hdec)
     (pureMeromorphicSection B S hS _ _ _ _ (r • Z.genericFibreGenerator B S hS hX hdec L hL)) x

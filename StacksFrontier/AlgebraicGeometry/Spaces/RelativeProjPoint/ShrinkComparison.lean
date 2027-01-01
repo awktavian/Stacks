@@ -48,7 +48,7 @@ def smallAlgebraPieceIso (n : ℤ) : s.smallAlgebra.piece n ≅ s.algebra.piece 
 
 /-- The isomorphism in degree `n` is the comparison on sections. -/
 theorem smallAlgebraPieceIso_hom_val_app_apply (n : ℤ)
-    (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (x : (s.smallAlgebra.piece n).val.obj U) :
     (s.smallAlgebraPieceIso n).hom.val.app U x = s.smallAlgebraEquiv.equiv n U x := rfl
 
@@ -61,7 +61,7 @@ def smallAlgebraIso : s.smallAlgebra ≅ s.algebra :=
 /-- The restriction of the re-presented algebra to a scheme point, before forgetting to the scheme:
 `f^*` of `smallAlgebra` is isomorphic to `f^*𝒜`, as the inverse image of `smallAlgebraIso`. -/
 def zariskiReadingSmallAlgebraIso (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     zariskiReading T (etalePointAlgebra s.smallAlgebra T f) ≅
       zariskiReading T (etalePointAlgebra s.algebra T f) :=
   haveI := isContinuous_selfOpensFunctor s.site s.base s.containsBase T
@@ -74,7 +74,7 @@ def zariskiReadingSmallAlgebraIso (T : BigFppfOver s.site s.base s.containsBase)
 
 /-- The underlying graded algebra of the restriction `f^*𝒜` to a scheme point. -/
 theorem situationAlgebra_pointAlgebra {t : RelativeProjSituation.{u, u}}
-    (T : BigFppfOver t.site t.base t.containsBase) (f : yoneda.obj T ⟶ t.space.1) :
+    (T : BigFppfOver t.site t.base t.containsBase) (f : yoneda.obj T ⟶ t.space.obj) :
     situationAlgebra (t.pointAlgebra T f) = zariskiReading T (etalePointAlgebra t.algebra T f) := by
   rw [pointAlgebra_def]
   rfl
@@ -84,7 +84,7 @@ algebra itself**, when the module universe is already `u`: for `f : T → X` an 
 sheaves of graded algebras on the scheme of `T` between the restriction of `smallAlgebra`, which
 is the algebra at `f` of the shrunk situation, and `f^*𝒜`. -/
 def shrinkPointAlgebraIso (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     situationAlgebra (s.shrink.pointAlgebra T f) ≅ situationAlgebra (s.pointAlgebra T f) :=
   eqToIso (situationAlgebra_pointAlgebra (t := s.shrink) T f) ≪≫
     s.zariskiReadingSmallAlgebraIso T f ≪≫

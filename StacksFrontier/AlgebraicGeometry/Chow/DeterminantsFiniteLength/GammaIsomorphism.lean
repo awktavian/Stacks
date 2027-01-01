@@ -43,7 +43,7 @@ universe u v w x
 private theorem symbol_ne_zero_of_span_eq_top
     {R : Type u} [CommRing R] [IsLocalRing R] {M : Type v} [AddCommGroup M] [Module R M]
     (hM : IsFiniteLength R M) (e : AdmissibleSequence R M)
-    (he : Submodule.span R (Set.range e.1) = ⊤) : symbol e ≠ 0 := by
+    (he : Submodule.span R (Set.range e.val) = ⊤) : symbol e ≠ 0 := by
   have : Nontrivial (determinant R M) :=
     Module.nontrivial_of_finrank_pos (by rw [finrank_determinant_eq_one hM]; exact Nat.zero_lt_one)
   intro hz
@@ -81,17 +81,17 @@ public theorem determinantExactSequenceMap_bijective
     isSimpleModule_iff_finrank_eq_one.mpr hdimL
   have hγ : γ ≠ 0 := by
     intro hγzero
-    let f : Fin (moduleLength R M) → L := fun a => Classical.choose (hp (eM.1 a))
-    have hf : ∀ a, p (f a) = eM.1 a :=
-      fun a => Classical.choose_spec (hp (eM.1 a))
+    let f : Fin (moduleLength R M) → L := fun a => Classical.choose (hp (eM.val a))
+    have hf : ∀ a, p (f a) = eM.val a :=
+      fun a => Classical.choose_spec (hp (eM.val a))
     obtain ⟨hlen, hadm, hvalue⟩ :=
       determinantExactSequenceMap_spec i p hi hp hip hK hL hM
         eK eM hsymK hsymM f hf
     let c : Fin (moduleLength R K + moduleLength R M) → L :=
-      Fin.append (fun a => i (eK.1 a)) f
+      Fin.append (fun a => i (eK.val a)) f
     let cseq : Fin (moduleLength R L) → L := fun a => c (Fin.cast hlen a)
     let Sc : Submodule R L := Submodule.span R (Set.range c)
-    have hrangeM : Set.range eM.1 ⊆ Submodule.map p Sc := by
+    have hrangeM : Set.range eM.val ⊆ Submodule.map p Sc := by
       rintro y ⟨a, rfl⟩
       apply Submodule.mem_map.mpr
       refine ⟨c (Fin.natAdd (moduleLength R K) a), ?_, ?_⟩
@@ -101,10 +101,10 @@ public theorem determinantExactSequenceMap_bijective
       apply top_unique
       rw [← heM]
       calc
-        Submodule.span R (Set.range eM.1) ≤
+        Submodule.span R (Set.range eM.val) ≤
             Submodule.span R (Submodule.map p Sc) := Submodule.span_mono hrangeM
         _ = Submodule.map p Sc := Submodule.span_eq _
-    have hrangeK : i '' Set.range eK.1 ⊆ Set.range c := by
+    have hrangeK : i '' Set.range eK.val ⊆ Set.range c := by
       rintro y ⟨a, ha, rfl⟩
       obtain ⟨j, rfl⟩ := ha
       exact ⟨Fin.castAdd (moduleLength R M) j, by simp [c, Fin.append_left]⟩
@@ -116,10 +116,10 @@ public theorem determinantExactSequenceMap_bijective
       have hyker : y - z ∈ LinearMap.ker p := by rw [LinearMap.mem_ker, map_sub, hzy, sub_self]
       have hyi : y - z ∈ LinearMap.range i := by rwa [← LinearMap.exact_iff.mp hip]
       obtain ⟨k, hk⟩ := LinearMap.mem_range.mp hyi
-      have hkgen : k ∈ Submodule.span R (Set.range eK.1) := by
+      have hkgen : k ∈ Submodule.span R (Set.range eK.val) := by
         rw [heK]
         exact Submodule.mem_top
-      have hkmap : i k ∈ Submodule.map i (Submodule.span R (Set.range eK.1)) :=
+      have hkmap : i k ∈ Submodule.map i (Submodule.span R (Set.range eK.val)) :=
         Submodule.mem_map.mpr ⟨k, hkgen, rfl⟩
       rw [Submodule.map_span] at hkmap
       have hkmem : i k ∈ Sc := Submodule.span_mono hrangeK hkmap
@@ -131,7 +131,7 @@ public theorem determinantExactSequenceMap_bijective
     have houtne := symbol_ne_zero_of_span_eq_top hL eout houtgen
     apply houtne
     rw [← hvalue]
-    show γ (symbol eK ⊗ₜ[κ] symbol eM) = 0
+    change γ (symbol eK ⊗ₜ[κ] symbol eM) = 0
     rw [hγzero]
     simp
   exact LinearMap.bijective_of_ne_zero hγ

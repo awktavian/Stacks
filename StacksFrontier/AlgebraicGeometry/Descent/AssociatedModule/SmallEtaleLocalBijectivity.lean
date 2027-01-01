@@ -146,9 +146,9 @@ type is the pairs of an affine open `V` of the underlying scheme of `T` and an a
 public noncomputable def affineSubordinateCover (T : SmallEtale B S hS) :
     PreZeroHypercover.{u + 1} T where
   I₀ := ULift.{u + 1} (Σ V : T.obj.left.obj.affineOpens,
-    {U : S.affineOpens // V.1 ≤ T.obj.hom.hom ⁻¹ᵁ U.1})
-  X i := openSubObj B S hS T i.down.1.1
-  f i := openSubHom B S hS T i.down.1.1
+    {U : S.affineOpens // V.val ≤ T.obj.hom.hom ⁻¹ᵁ U.val})
+  X i := openSubObj B S hS T i.down.1.val
+  f i := openSubHom B S hS T i.down.1.val
 
 /-- **The affine opens lying over affine opens of `S` cover, for the small étale topology.**  The
 members are open immersions and they are jointly surjective, every point of the underlying scheme
@@ -159,7 +159,7 @@ public theorem mem_topology_sieve₀_affineSubordinateCover (T : SmallEtale B S 
     (affineSubordinateCover B S hS T).sieve₀ ∈ topology B S hS T := by
   refine Precoverage.generate_mem_toGrothendieck
     (presieve₀_mem_precoverage_of_isOpenImmersion B S hS _ (fun x => ?_)
-      (fun i => inferInstanceAs (IsOpenImmersion (i.down.1.1.ι))))
+      (fun i => inferInstanceAs (IsOpenImmersion (i.down.1.val.ι))))
   obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset
     (X := S) (x := T.obj.hom.hom.base x) (U := (⊤ : S.Opens)) trivial
   obtain ⟨V, hV, hxV, hVU⟩ := exists_isAffineOpen_mem_and_subset
@@ -260,7 +260,7 @@ public theorem surjective_app_sectionsComparison_openSubObj (F : S.Modules)
   refine surjective_app_sectionsComparison B S hS F hU (isAffineOpen_top V.toScheme)
     (homOfRangeLe B S hS U ?_)
   rintro x ⟨y, rfl⟩
-  exact hVU y.2
+  exact hVU y.property
 
 /-- **The comparison of Stacks 070S (2) is locally surjective for the small étale topology.**
 Every section of the pullback-sections presheaf is, locally on the small étale site, in the image
@@ -279,8 +279,8 @@ public instance isLocallySurjective_sectionsComparison (F : S.Modules) [F.IsQuas
       (mem_topology_sieve₀_affineSubordinateCover B S hS T)
     rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
     intro i
-    exact surjective_app_sectionsComparison_openSubObj B S hS F T i.down.1.2 i.down.2.1.2
-      i.down.2.2 _
+    exact surjective_app_sectionsComparison_openSubObj B S hS F T i.down.1.property
+      i.down.2.val.property i.down.2.property _
 
 /-! ### The generators of the source of the comparison -/
 
@@ -540,9 +540,9 @@ immersions of those `V`. -/
 public noncomputable def affineSubordinateCoverOver (T : SmallEtale B S hS) (W : S.Opens) :
     PreZeroHypercover.{u + 1} T where
   I₀ := ULift.{u + 1} (Σ V : T.obj.left.obj.affineOpens,
-    {U : S.affineOpens // U.1 ≤ W ∧ V.1 ≤ T.obj.hom.hom ⁻¹ᵁ U.1})
-  X i := openSubObj B S hS T i.down.1.1
-  f i := openSubHom B S hS T i.down.1.1
+    {U : S.affineOpens // U.val ≤ W ∧ V.val ≤ T.obj.hom.hom ⁻¹ᵁ U.val})
+  X i := openSubObj B S hS T i.down.1.val
+  f i := openSubHom B S hS T i.down.1.val
 
 /-- **The affine opens lying over affine opens inside `W` cover, for the small étale topology**,
 provided the structure morphism of `T` has range inside `W`.  As for
@@ -555,7 +555,7 @@ public theorem mem_topology_sieve₀_affineSubordinateCoverOver (T : SmallEtale 
     (affineSubordinateCoverOver B S hS T W).sieve₀ ∈ topology B S hS T := by
   refine Precoverage.generate_mem_toGrothendieck
     (presieve₀_mem_precoverage_of_isOpenImmersion B S hS _ (fun x => ?_)
-      (fun i => inferInstanceAs (IsOpenImmersion (i.down.1.1.ι))))
+      (fun i => inferInstanceAs (IsOpenImmersion (i.down.1.val.ι))))
   obtain ⟨U, hU, hxU, hUW⟩ := exists_isAffineOpen_mem_and_subset
     (X := S) (x := T.obj.hom.hom.base x) (U := W) (hW ⟨x, rfl⟩)
   obtain ⟨V, hV, hxV, hVU⟩ := exists_isAffineOpen_mem_and_subset
@@ -592,7 +592,7 @@ public instance isLocallyInjective_sectionsComparison (F : S.Modules) [F.IsQuasi
     have hVaff : _root_.AlgebraicGeometry.IsAffine V.toScheme := hV
     have hr : Set.range ⇑(openSubObj B S hS (unop Zop) V).obj.hom.hom ⊆ (U : Set S) := by
       rintro z ⟨w, rfl⟩
-      exact hVU w.2
+      exact hVU w.property
     have hzero : (pullbackPresheaf B S hS F).map
         (openSubHom B S hS (unop Zop) V).op
           ((x : (pullbackPresheaf B S hS F).obj Zop) - y) = 0 := by

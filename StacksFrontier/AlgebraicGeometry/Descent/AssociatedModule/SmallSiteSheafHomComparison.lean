@@ -104,6 +104,9 @@ argument uses it.
 * [Stacks Project, Tag 0GNB](https://stacks.math.columbia.edu/tag/0GNB)
 -/
 
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory

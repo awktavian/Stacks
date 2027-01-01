@@ -43,8 +43,6 @@ For `Q = Quot^{P, L}_{F/X/B}` the base change to `W` is `Quot^{P, L_W}_{F_W/X_W/
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation
@@ -95,10 +93,10 @@ affine underlying scheme and every morphism `ξ : h_W ⟶ B`, the subfunctor
 the pullback of `L` to `X_W = X ×_B W`) is represented, over `W`, by a scheme `Z` whose morphism
 `Z ⟶ W` is separated and of finite presentation. -/
 theorem isSeparatedFinitePresentationAlgebraicSpaceOver_hilbertPolynomialQuot_of_represented
-    (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+    (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ)
     (h : ∀ (W : BigFppfOver B S hS) (ξ : yoneda.obj W ⟶ D.Y.obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) →

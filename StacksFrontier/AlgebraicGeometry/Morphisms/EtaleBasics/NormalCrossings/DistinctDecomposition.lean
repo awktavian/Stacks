@@ -79,11 +79,6 @@ public theorem divisorChartPreimageOpensIso_hom_ι {Y Z : Scheme.{u}} (G : Y ≅
     (divisorChartPreimageOpensIso G W).hom ≫ W.ι = (G.hom ⁻¹ᵁ W).ι ≫ G.hom :=
   morphismRestrict_ι _ _
 
-/-- The range of the base map of the open immersion of an open subscheme is that open set. -/
-public theorem divisorChartOpensRangeBase {Y : Scheme.{u}} (W : Y.Opens) :
-    Set.range W.ι.base = (W : Set Y) :=
-  W.range_ι
-
 variable {X U : Scheme.{u}} [IsLocallyNoetherian X] [IsLocallyNoetherian U]
   (f : U ⟶ X) [Etale f] (D : X.IdealSheafData)
 
@@ -166,7 +161,7 @@ public theorem exists_openImmersion_closedCover_divisorNormalization_comap (n : 
     obtain ⟨W, ⟨j, rfl⟩, hW⟩ := TopologicalSpace.Opens.mem_sSup.mp hy
     exact ⟨j, ⟨y, hW⟩, rfl⟩
   · intro j k hjk
-    rw [divisorChartOpensRangeBase, divisorChartOpensRangeBase]
+    rw [Scheme.Opens.range_ι, Scheme.Opens.range_ι]
     exact Set.disjoint_left.mpr fun z hz hz' =>
       Set.disjoint_left.mp (TopologicalSpace.Opens.coe_disjoint.mpr (hdisj hjk)) hz hz'
   · intro j
@@ -185,7 +180,7 @@ ambient scheme there is an étale chart on which the normalization of the pullba
 finite disjoint union of open subschemes, each mapping to the chart by a closed immersion. -/
 public theorem exists_etaleChart_closedCover_divisorNormalization
     [Unramified (divisorNormalization D)] (p : X) :
-    ∃ (U : Scheme.{u}) (f : U ⟶ X) (hU : IsLocallyNoetherian U) (hf : Etale f) (u : U),
+    ∃ (U : Scheme.{u}) (f : U ⟶ X) (hU : IsLocallyNoetherian U), Etale f ∧ ∃ u : U,
       f.base u = p ∧
       ∃ (m : ℕ) (A : Fin m → Scheme.{u})
         (ε : ∀ j, A j ⟶ @divisorNormalizationScheme U hU (D.comap f)),

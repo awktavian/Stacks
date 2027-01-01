@@ -98,17 +98,17 @@ attribute [instance] FibreExtensionData.locallySurjective_p
 the projection to `𝒜`. -/
 def idealValue (U : (Opens Z.carrier)ᵒᵖ) (y : ↥(kernelIdeal (fibreSnd D.p q).hom U)) :
     ↥(G.val.obj U) :=
-  Classical.choose ((fibreSnd_app_eq_zero_iff_exists_fibreInr D.p q D.ι U y.1).1 y.2)
+  Classical.choose ((fibreSnd_app_eq_zero_iff_exists_fibreInr D.p q D.ι U y.val).1 y.property)
 
 /-- The section `(ι n, 0)` for `n = idealValue U y` is `y`. -/
 theorem fibreInr_idealValue (U : (Opens Z.carrier)ᵒᵖ)
     (y : ↥(kernelIdeal (fibreSnd D.p q).hom U)) :
-    fibreInr D.p q D.ι U (D.idealValue U y) = y.1 :=
-  Classical.choose_spec ((fibreSnd_app_eq_zero_iff_exists_fibreInr D.p q D.ι U y.1).1 y.2)
+    fibreInr D.p q D.ι U (D.idealValue U y) = y.val :=
+  Classical.choose_spec ((fibreSnd_app_eq_zero_iff_exists_fibreInr D.p q D.ι U y.val).1 y.property)
 
 /-- `idealValue U y` is the unique `n` with `(ι n, 0) = y`. -/
 theorem idealValue_eq (U : (Opens Z.carrier)ᵒᵖ) (y : ↥(kernelIdeal (fibreSnd D.p q).hom U))
-    (n : ↥(G.val.obj U)) (hn : fibreInr D.p q D.ι U n = y.1) : D.idealValue U y = n :=
+    (n : ↥(G.val.obj U)) (hn : fibreInr D.p q D.ι U n = y.val) : D.idealValue U y = n :=
   fibreInr_injective D.p q D.ι U ((D.fibreInr_idealValue U y).trans hn.symm)
 
 /-- The identification of the ideal of `ℬ' ×_ℬ 𝒜` with `𝒢`. -/
@@ -162,9 +162,9 @@ theorem toExtension_idealBijective (U : (Opens Z.carrier)ᵒᵖ) :
 /-- A local section `y` of the ideal of `ℬ' ×_ℬ 𝒜` with first component `ι n` is sent to `n`. -/
 private theorem ideal_app_eq_of_fst_eq (U : (Opens Z.carrier)ᵒᵖ)
     (y : ↥(kernelIdeal (fibreSnd D.p q).hom U)) (n : ↥(G.val.obj U))
-    (h : (fibreVal D.p q U y.1).1 = D.ι.app U n) : D.ideal.app U y = n :=
+    (h : (fibreVal D.p q U y.val).1 = D.ι.app U n) : D.ideal.app U y = n :=
   (D.ideal_app U y).trans (D.idealValue_eq U y n
-    (fibreVal_injective D.p q U (Prod.ext h.symm y.2.symm)))
+    (fibreVal_injective D.p q U (Prod.ext h.symm y.property.symm)))
 
 /-- A morphism into `ℬ' ×_ℬ 𝒜` with the components of the structure map `v` and the structure
 map of `𝒜` is the base map of the pulled-back extension. -/
@@ -198,9 +198,9 @@ theorem extClass_eq_extClass_toExtension_iff (P : AlgebraSquareZeroExtension g G
         ((congrArg (· ≫ fibreFst D.p q) hbase).trans
           (fibreLift_comp_fst D.p q D.v (structureRingMap g) D.base_comm))
     · have hv := D.fibreInr_idealValue V ⟨θ.hom.app V y, kernelIdeal_le_comap P.reduction.hom
-        D.toExtension.reduction.hom θ.hom (hom_of_comp_eq hred) V y.2⟩
+        D.toExtension.reduction.hom θ.hom (hom_of_comp_eq hred) V y.property⟩
       have h' : D.idealValue V ⟨θ.hom.app V y, kernelIdeal_le_comap P.reduction.hom
-          D.toExtension.reduction.hom θ.hom (hom_of_comp_eq hred) V y.2⟩ =
+          D.toExtension.reduction.hom θ.hom (hom_of_comp_eq hred) V y.property⟩ =
           P.ideal.app V y := hideal V y
       rw [h'] at hv
       have h1 := congrArg (fun z => (fibreVal D.p q V z).1) hv
@@ -246,7 +246,7 @@ theorem extClass_toExtension_comp
       ((Category.assoc _ _ _).trans ((congrArg (D.toExtension.base ≫ ·) hred).trans
         (fibreLift_comp_snd D.p q D.v (structureRingMap g) D.base_comm)))
   · refine D₂.ideal_app_eq_of_fst_eq V _ _ ?_
-    change β.hom.app V (fibreVal D.p q V y.1).1 = D₂.ι.app V (h.val.app V (D.idealValue V y))
+    change β.hom.app V (fibreVal D.p q V y.val).1 = D₂.ι.app V (h.val.app V (D.idealValue V y))
     exact (congrArg (β.hom.app V) (congrArg (fun z => (fibreVal D.p q V z).1)
       (D.fibreInr_idealValue V y))).symm.trans (hι V _)
 

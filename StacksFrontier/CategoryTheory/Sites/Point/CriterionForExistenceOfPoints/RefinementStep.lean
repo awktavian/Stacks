@@ -117,10 +117,11 @@ private def indexCategory {N : Type u₁} [SmallCategory N] (j₀ : N) :
     SmallCategory (Index j₀) :=
   { Hom := fun x y => { ψ : x.1 ⟶ y.1 // Compat x.2 y.2 ψ }
     id := fun x => ⟨𝟙 x.1, compat_id x.2⟩
-    comp := fun {x y z} m₁ m₂ => ⟨m₁.1 ≫ m₂.1, compat_comp x.2 y.2 z.2 m₁.1 m₂.1 m₁.2 m₂.2⟩
-    id_comp := fun m => Subtype.ext (Category.id_comp m.1)
-    comp_id := fun m => Subtype.ext (Category.comp_id m.1)
-    assoc := fun m₁ m₂ m₃ => Subtype.ext (Category.assoc m₁.1 m₂.1 m₃.1) }
+    comp := fun {x y z} m₁ m₂ => ⟨m₁.val ≫ m₂.val,
+        compat_comp x.2 y.2 z.2 m₁.val m₂.val m₁.property m₂.property⟩
+    id_comp := fun m => Subtype.ext (Category.id_comp m.val)
+    comp_id := fun m => Subtype.ext (Category.comp_id m.val)
+    assoc := fun m₁ m₂ m₃ => Subtype.ext (Category.assoc m₁.val m₂.val m₃.val) }
 
 attribute [local instance] indexCategory
 

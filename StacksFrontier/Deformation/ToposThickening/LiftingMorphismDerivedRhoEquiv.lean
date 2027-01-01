@@ -43,7 +43,7 @@ bijective, and it carries the images of `ξ` and `ζ` to the classes of the exte
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 
 universe u v' u' w'
 
@@ -197,7 +197,7 @@ open Deformation.ToposThickening.InverseImageExtension (invImage inverseImageRin
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -553,7 +553,7 @@ open Deformation.ToposThickening.RingedToposExtensionProblem (ofTrivialBase)
 open Deformation.ToposThickening.InverseImageExtension (baseIso restrictedIdeal pushoutSolution
   pullbackSolution)
 
-variable {B : RingedTopos.{v', u', w'}} [B.J.HasSheafCompose (forget RingCat.{w'})]
+variable {B : RingedSite.{u', v', w'}} [B.J.HasSheafCompose (forget RingCat.{w'})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Y.J.HasSheafCompose (forget CommRingCat.{u})]
   [HasWeakSheafify Y.J CommRingCat.{u}] [HasWeakSheafify X.J CommRingCat.{u}]

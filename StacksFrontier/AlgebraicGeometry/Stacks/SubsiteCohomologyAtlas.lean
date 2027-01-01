@@ -144,7 +144,7 @@ theorem prop_objectMorphism_obj (hcl : IsClosedUnderSitePullback B S hS 𝒳.val
   let e := Functor.TwoYoneda.liftBasedEvaluationIso 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
     (𝒳.val.val.p.obj x) (Functor.Fiber.mk (a := x) rfl)
   refine prop_of_isHomLift_id hcl (Functor.Fiber.fiberInclusion.map e.hom) ?_ hx
-  exact (e.hom).2
+  exact (e.hom).property
 
 /-! ### The cohomology comparison -/
 

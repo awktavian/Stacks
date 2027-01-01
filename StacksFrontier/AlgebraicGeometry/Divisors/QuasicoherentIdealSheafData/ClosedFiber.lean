@@ -85,7 +85,7 @@ variable {X Y Z : DividedPowerScheme.{u}}
 carries the divided power ideal of `Y` into that of `X`, the composite `X₀ ⟶ X ⟶ Y` kills the
 ideal of `Y` and hence factors uniquely through the closed immersion `Y₀ ⟶ Y`. -/
 def closedFiberMap (f : X ⟶ Y) : closedFiber X ⟶ closedFiber Y :=
-  ((closedFiberPresentation X).map (closedFiberPresentation Y) f).1
+  ((closedFiberPresentation X).map (closedFiberPresentation Y) f).val
 
 /-- The induced map on closed fibres commutes with the closed immersions. -/
 @[reassoc (attr := simp)]

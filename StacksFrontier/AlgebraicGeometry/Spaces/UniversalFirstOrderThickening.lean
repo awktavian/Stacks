@@ -150,9 +150,9 @@ part (1), the ambient space is the first argument and the closed subspace the se
 Only closedness of `G` is asked for here, not the surjectivity on points of part (1); see the
 implementation notes. -/
 abbrev IsNthOrderThickening' (n : ℕ) (X : AlgebraicSpaces B S hS)
-    (G : Subfunctor X.1) : Prop :=
+    (G : Subfunctor X.obj) : Prop :=
   ∃ hG : IsClosedSubspace B S hS G,
-    ∀ U : (SmallEtale B S hS X.1)ᵒᵖ,
+    ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ,
       definingIdealAt B S hS X ⟨G, hG⟩ U ^ (n + 1) = ⊥
 
 /-- **Stacks 05ZK, part (2).** An algebraic space `X` is a *first order thickening* of a
@@ -160,7 +160,7 @@ subfunctor `G` of it when `G` is a closed subspace of `X` whose defining quasi-c
 of ideals has square zero: the case `n = 1` of
 `AlgebraicGeometry.Space.IsNthOrderThickening'`. -/
 abbrev IsFirstOrderThickening' (X : AlgebraicSpaces B S hS)
-    (G : Subfunctor X.1) : Prop :=
+    (G : Subfunctor X.obj) : Prop :=
   IsNthOrderThickening' B S hS 1 X G
 
 /-! ### An algebraic space is a thickening of itself of every order -/
@@ -168,8 +168,8 @@ abbrev IsFirstOrderThickening' (X : AlgebraicSpaces B S hS)
 /-- The whole of an algebraic space is a closed subspace of itself: it is the intersection of
 the empty family of closed subspaces. -/
 theorem isClosedSubspace_top (X : AlgebraicSpaces B S hS) :
-    IsClosedSubspace B S hS (⊤ : Subfunctor X.1) := by
-  have h := isClosedSubspace_sInf B S hS X.2 (∅ : Set (Subfunctor X.1))
+    IsClosedSubspace B S hS (⊤ : Subfunctor X.obj) := by
+  have h := isClosedSubspace_sInf B S hS X.property (∅ : Set (Subfunctor X.obj))
     fun _ hZ => hZ.elim
   rwa [sInf_empty] at h
 
@@ -183,13 +183,13 @@ isomorphism, so `Z` is forced to be `⊤`.  It is phrased as a retraction becaus
 form `AlgebraicGeometry.Space.definingIdealAt_le_ker_of_comp_eq` consumes, and it is inhabited
 — see `AlgebraicGeometry.Space.isNthOrderThickening'_top`. -/
 theorem definingIdealAt_eq_bot_of_retraction (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1)
-    (g : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (hg : g ≫ ObjectProperty.homMk Z.1.ι = 𝟙 X)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (Z : ClosedSubspaces B S hS X.obj)
+    (g : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (hg : g ≫ ObjectProperty.homMk Z.val.ι = 𝟙 X)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     definingIdealAt B S hS X Z U = ⊥ := by
   have key := definingIdealAt_le_ker_of_comp_eq B S hS X X Z (𝟙 X) g hg U.unop
-    (𝟙 U.unop.1.left) U.unop.1.hom (by simp)
+    (𝟙 U.unop.obj.left) U.unop.obj.hom (by simp)
   exact le_bot_iff.1 (key.trans_eq ((RingHom.ker_eq_bot_iff_eq_zero _).2 fun _ hx => hx))
 
 /-- **An algebraic space is a thickening of itself of every order.** The whole space is a
@@ -199,9 +199,9 @@ inhabitant of `AlgebraicGeometry.Space.IsNthOrderThickening'` and, at `n = 1`, o
 theorem isNthOrderThickening'_top (n : ℕ) (X : AlgebraicSpaces B S hS) :
     IsNthOrderThickening' B S hS n X ⊤ := by
   refine ⟨isClosedSubspace_top B S hS X, fun U => ?_⟩
-  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor X.1).ι) :
-      X ⟶ (⟨(⊤ : Subfunctor X.1).toFunctor, (isClosedSubspace_top B S hS X).1⟩ :
-        AlgebraicSpaces B S hS)) ≫ ObjectProperty.homMk (⊤ : Subfunctor X.1).ι = 𝟙 X :=
+  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor X.obj).ι) :
+      X ⟶ (⟨(⊤ : Subfunctor X.obj).toFunctor, (isClosedSubspace_top B S hS X).1⟩ :
+        AlgebraicSpaces B S hS)) ≫ ObjectProperty.homMk (⊤ : Subfunctor X.obj).ι = 𝟙 X :=
     ObjectProperty.hom_ext _ (IsIso.inv_hom_id _)
   rw [definingIdealAt_eq_bot_of_retraction B S hS X
     ⟨⊤, isClosedSubspace_top B S hS X⟩ _ hret U]
@@ -221,16 +221,16 @@ such that `T ⟶ T' ⟶ X` agrees with `T ⟶ Z ⊆ Z' ⟶ X` — there is a uni
 `T' ⟶ Z'` whose restriction to `T` is `a` and which lies over `X`. -/
 @[stacks 0602 "the universal first-order thickening property of diagram (0602)"]
 structure IsUniversalFirstOrderThickening' {X Z' : AlgebraicSpaces B S hS}
-    (Z : Subfunctor Z'.1) (p : Z' ⟶ X) : Prop where
+    (Z : Subfunctor Z'.obj) (p : Z' ⟶ X) : Prop where
   /-- The inclusion `Z ⊆ Z'` is a first-order thickening. -/
   firstOrder : IsFirstOrderThickening' B S hS Z' Z
   /-- Every solid diagram of Stacks 0602 has a unique dotted arrow. -/
   existsUnique_lift :
-    ∀ {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1),
+    ∀ {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj),
       IsFirstOrderThickening' B S hS T' T →
-      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
         T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-        ∃! c : T'.1 ⟶ Z'.1, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b)
+        ∃! c : T'.obj ⟶ Z'.obj, (T.ι ≫ c = a ≫ Z.ι) ∧ (c ≫ p.hom = b)
 
 /-- **An algebraic space is its own universal first-order thickening over itself.** The
 identity thickening `X ⊆ X` over `X` is universal: the solid-diagram hypothesis says exactly
@@ -239,7 +239,7 @@ arrow to be `b`.  This exhibits an inhabitant of
 `AlgebraicGeometry.Space.IsUniversalFirstOrderThickening'`, and it is the case of Stacks 0604 in
 which the morphism `Z ⟶ X` is an isomorphism. -/
 theorem isUniversalFirstOrderThickening'_top (X : AlgebraicSpaces B S hS) :
-    IsUniversalFirstOrderThickening' B S hS (⊤ : Subfunctor X.1) (𝟙 X) where
+    IsUniversalFirstOrderThickening' B S hS (⊤ : Subfunctor X.obj) (𝟙 X) where
   firstOrder := isFirstOrderThickening'_top B S hS X
   existsUnique_lift := fun T _ a b hab => by
     refine ⟨b, ⟨?_, ?_⟩, fun c hc => ?_⟩

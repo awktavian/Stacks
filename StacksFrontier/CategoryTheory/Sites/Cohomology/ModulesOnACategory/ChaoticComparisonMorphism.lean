@@ -166,9 +166,11 @@ def epsilonCounitIso :
 /-! ### The two derived categories -/
 
 /-- Sheaves of modules on a site form a Grothendieck abelian category, with the site, ring and
-module universes independent. -/
+module universes independent. Not an instance: its module universe `max u v r w` leaves `w`
+undetermined by a goal, and `Stacks.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules`
+is the instance, at every module universe containing the site and the rings. -/
 @[sga "4 II 6.7"]
-instance sheafOfModules_isGrothendieckAbelian :
+theorem sheafOfModules_isGrothendieckAbelian :
     IsGrothendieckAbelian.{max u v r w} (SheafOfModules.{max u v r w} R) :=
   Stacks.SheafOfModules.sheafModulesGrothendieck.{u, v, r, w} J R
 
@@ -321,13 +323,13 @@ full subcategory of `D(C_τ, O_τ)` cut out by `Rε_*`. -/
 abbrev restrictedPullback :
     P.FullSubcategory ⥤ (pushforwardProperty.{w} R P).FullSubcategory :=
   (pushforwardProperty.{w} R P).lift (P.ι ⋙ (epsilonPullback.{w} R).mapDerivedCategory)
-    (fun X => pushforwardProperty_mapDerivedCategory_obj.{w} R P hP X.obj X.2)
+    (fun X => pushforwardProperty_mapDerivedCategory_obj.{w} R P hP X.obj X.property)
 
 /-- `Rε_*` as a functor from the full subcategory of `D(C_τ, O_τ)` it cuts out to the given full
 subcategory of `D(O)`. -/
 abbrev restrictedPushforward :
     (pushforwardProperty.{w} R P).FullSubcategory ⥤ P.FullSubcategory :=
-  P.lift ((pushforwardProperty.{w} R P).ι ⋙ derivedEpsilonPushforward.{w} R) (fun X => X.2)
+  P.lift ((pushforwardProperty.{w} R P).ι ⋙ derivedEpsilonPushforward.{w} R) (fun X => X.property)
 
 /-- The restriction of `Rε_*` to the full subcategories is full. -/
 instance restrictedPushforward_full : (restrictedPushforward.{w} R P).Full := inferInstance
@@ -341,9 +343,9 @@ include hP in
 of `ε^*M`, the unit being invertible there. -/
 theorem restrictedPushforward_essSurj : (restrictedPushforward.{w} R P).EssSurj where
   mem_essImage X := by
-    have := hP X.obj X.2
+    have := hP X.obj X.property
     exact ⟨⟨(epsilonPullback.{w} R).mapDerivedCategory.obj X.obj,
-        pushforwardProperty_mapDerivedCategory_obj.{w} R P hP X.obj X.2⟩,
+        pushforwardProperty_mapDerivedCategory_obj.{w} R P hP X.obj X.property⟩,
       ⟨P.fullyFaithfulι.preimageIso
         (asIso ((derivedEpsilonAdjunction.{w} R).unit.app X.obj)).symm⟩⟩
 

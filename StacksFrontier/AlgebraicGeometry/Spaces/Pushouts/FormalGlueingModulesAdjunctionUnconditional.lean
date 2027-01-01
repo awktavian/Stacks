@@ -64,7 +64,7 @@ def glueingModulesAdjunctionUnconditional
       ModulePushforwardPreservesQuasicoherence B S hS D.overlapImmersion)
     (quasicoherentPullback_openImmersionOver :
       HasLocalInverseImagePresentations B S hS D.openImmersionOver)
-    (quasicoherentKernels : HasQuasicoherentKernels B S hS D.spaceX.1 D.spaceX.2) :
+    (quasicoherentKernels : HasQuasicoherentKernels B S hS D.spaceX.obj D.spaceX.property) :
     D.glueingModulesUnconditional ⊣
       D.glueingKernelModules quasicoherentPushforward_openImmersion
         quasicoherentPushforward_ambientMorphism quasicoherentPushforward_overlapImmersion

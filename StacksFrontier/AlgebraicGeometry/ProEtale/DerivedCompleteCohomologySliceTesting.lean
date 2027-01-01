@@ -12,7 +12,8 @@ public import StacksFrontier.Homology.DerivedComplete.PseudoCoherentComplete
 /-!
 # Derived completeness read off the cohomology sheaves, on a slice testing family
 
-`StacksFrontier.AlgebraicGeometry.ProEtale.DerivedCompleteCohomology` proves that on a small site with
+`StacksFrontier.AlgebraicGeometry.ProEtale.DerivedCompleteCohomology` proves that on a small site
+with
 enough weakly contractible objects a complex of sheaves of modules, in the universe `max u v` of
 the site, is derived complete along a sheaf of ideals exactly when all of its cohomology sheaves
 are. This file proves the same on a site that is not assumed small, for sheaves of modules in an
@@ -53,9 +54,11 @@ theorem isDerivedComplete_iff_homology_of_sliceTestingFamily
     (X : RingedSite.{u, v, max u v w})
     (I : SheafOfModules.Submodule
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
-    (h : Stacks.WeaklyContractible.SliceTestingFamily.{max u v w} X.C X.J)
-    (K : DerivedCategory
-      (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
+    (h : Stacks.WeaklyContractible.SliceTestingFamily.{max u v w} X.C X.J) :
+    haveI := AlgebraicGeometry.RingedSite.hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+    haveI := AlgebraicGeometry.RingedSite.wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+    ∀ (K : DerivedCategory
+      (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))),
     AlgebraicGeometry.RingedSite.IsDerivedComplete.{u, v, max u v w, max u v w} X I K ↔
       ∀ p : ℤ, AlgebraicGeometry.RingedSite.IsDerivedComplete.{u, v, max u v w, max u v w} X I
         ((DerivedCategory.singleFunctor
@@ -63,6 +66,9 @@ theorem isDerivedComplete_iff_homology_of_sliceTestingFamily
           ((DerivedCategory.homologyFunctor
             (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
             p).obj K)) := by
+  have := AlgebraicGeometry.RingedSite.hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+  have := AlgebraicGeometry.RingedSite.wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+  intro K
   rw [isDerivedComplete_iff_derivedSections_of_sliceTestingFamily X h I K]
   simp_rw [isDerivedComplete_iff_derivedSections_of_sliceTestingFamily X h I]
   constructor

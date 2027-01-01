@@ -77,10 +77,10 @@ degree `d` it is the canonical projection of `ℋ_{d,lci}(𝒳/𝒴)`. -/
 noncomputable def lciFiniteHilbertCoproductProjection :
     (Σ d : {n : ℕ // 0 < n},
         (lciFiniteHilbertCategory (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F)
-          (d := d.1)).obj) ⥤
+          (d := d.val)).obj) ⥤
       BigFppfOver B S hS :=
   Sigma.desc fun d ↦ (lciFiniteHilbertCategory (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴)
-    (F := F) (d := d.1)).p
+    (F := F) (d := d.val)).p
 
 /-- The disjoint union `∐_{d ≥ 1} ℋ_{d,lci}(𝒳/𝒴)` of the local complete intersection loci of all
 positive degrees, regarded as a category over the big fppf site of `S`. -/
@@ -93,10 +93,10 @@ noncomputable def lciFiniteHilbertCoproductCategory : BasedCategory (BigFppfOver
 noncomputable def lciFiniteHilbertCoproductToTarget :
     (Σ d : {n : ℕ // 0 < n},
         (lciFiniteHilbertCategory (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F)
-          (d := d.1)).obj) ⥤
+          (d := d.val)).obj) ⥤
       𝒴.toBasedCategory.obj :=
   Sigma.desc fun d ↦ (lciFiniteHilbertToTarget (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴)
-    (F := F) (d := d.1)).toFunctor
+    (F := F) (d := d.val)).toFunctor
 
 /-! ### The fibre over the spectrum of a field -/
 
@@ -107,33 +107,37 @@ exactly when it holds on every étale chart of the structural morphism of `X` to
 object of the big fppf site of `U`. -/
 theorem holdsOnEveryEtaleChart_algebraicSpaceMap_iff_toYonedaId
     (P : MorphismProperty Scheme.{u}) (U : BigFppfOver B S hS)
-    (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hX : IsAlgebraicSpace B U.left.1 U.left.2 X) :
+    (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hX : IsAlgebraicSpace B U.left.obj U.left.property X) :
     Space.HoldsOnEveryEtaleChart B S hS P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨X, hX⟩)).hom ↔
-      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
-        (Space.toYonedaId B U.left.1 U.left.2 X) := by
-  show Space.HoldsOnEveryEtaleChart B S hS P
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨X, hX⟩).1.hom ↔ _
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨X, hX⟩)).hom ↔
+      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+        (Space.toYonedaId B U.left.obj U.left.property X) := by
+  change Space.HoldsOnEveryEtaleChart B S hS P
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+          ⟨X, hX⟩).obj.hom ↔ _
   rw [← Space.holdsOnEveryEtaleChart_iso_comp_iff B S hS P
-      ((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).inv.app ⟨X, hX⟩) _,
-    Space.relocalizeToYoneda_eq B U.left.1 S U.left.2 hS U.hom ⟨X, hX⟩]
-  exact Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom P X
+      ((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).inv.app
+          ⟨X, hX⟩) _,
+    Space.relocalizeToYoneda_eq B U.left.obj S U.left.property hS U.hom ⟨X, hX⟩]
+  exact Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S U.left.property
+    hS U.hom P X
 
 /-- **An algebraic space surjective over the spectrum of a field has a point.** If the structural
 morphism of Stacks 04SG of an algebraic space `X` over an object `U` of the big fppf site whose
 underlying scheme is the spectrum of a field is surjective, then `X` has a section over some
 object of the big fppf site of `U` with nonempty underlying scheme. -/
 theorem exists_nonempty_section_of_isSurjective (U : BigFppfOver B S hS)
-    (hU : IsFieldObject B S hS U) (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hX : IsAlgebraicSpace B U.left.1 U.left.2 X)
+    (hU : IsFieldObject B S hS U) (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hX : IsAlgebraicSpace B U.left.obj U.left.property X)
     (hsurj : Space.IsSurjective B S hS (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨X, hX⟩)).hom) :
-    ∃ V : BigFppfOver B U.left.1 U.left.2,
-      Nonempty ((BigFppfOver.toScheme B U.left.1 U.left.2).obj V) ∧ Nonempty (X.obj (op V)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨X, hX⟩)).hom) :
+    ∃ V : BigFppfOver B U.left.obj U.left.property,
+      Nonempty ((BigFppfOver.toScheme B U.left.obj U.left.property).obj V) ∧ Nonempty (X.obj
+          (op V)) := by
   obtain ⟨k, hk, ⟨eU⟩⟩ := hU
   let := hk
-  have hk' : B.Contains (Spec (.of k)) := BigFppfSite.contains_of_mono B eU.inv U.left.2
+  have hk' : B.Contains (Spec (.of k)) := BigFppfSite.contains_of_mono B eU.inv U.left.property
   let toBase : Spec (.of k) ⟶ S := eU.inv ≫ B.inclusion.map U.hom
   let p₀ : Space.FieldValuedPoint B S hS (yoneda.obj (Over.mk U.hom)) :=
     { carrier := k
@@ -142,12 +146,13 @@ theorem exists_nonempty_section_of_isSurjective (U : BigFppfOver B S hS)
       value := Over.homMk (⟨eU.inv⟩ : B.obj hk' ⟶ U.left) rfl }
   obtain ⟨pt, -⟩ := hsurj (p₀.class B S hS _)
   obtain ⟨q, -⟩ := Quot.exists_rep pt
-  let r := Space.FieldValuedPoint.derelocalize B U.left.1 S U.left.2 hS U.hom X
+  let r := Space.FieldValuedPoint.derelocalize B U.left.obj S U.left.property hS U.hom X
     (Space.FieldValuedPoint.map B S hS _
-      ((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).hom.app ⟨X, hX⟩)
+      ((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS
+          U.hom).hom.app ⟨X, hX⟩)
       q)
   refine ⟨r.siteObject, ?_, ⟨r.value⟩⟩
-  show Nonempty (Spec (.of r.carrier))
+  change Nonempty (Spec (.of r.carrier))
   infer_instance
 
 namespace FiniteHilbert
@@ -160,35 +165,35 @@ the given `U` and `y`. -/
 theorem exists_lciLocus_of_isFieldObject
     (hFrep : IsRepresentableByAlgebraicSpaces B S hS F)
     (hFflat : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsFlat B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (hFsurj : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsSurjective B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (hFlfp : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsLocallyOfFinitePresentation B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (U : BigFppfOver B S hS) (hU : IsFieldObject B S hS U) (y₀ : 𝒴.toBasedCategory.obj)
     (hy₀ : 𝒴.toBasedCategory.p.obj y₀ = U) :
     ∃ (d : ℕ) (_ : 0 < d) (P : Object B S hS 𝒳 𝒴 F d),
@@ -206,7 +211,8 @@ theorem exists_lciLocus_of_isFieldObject
   obtain ⟨k, hk, ⟨eU⟩⟩ := hU
   let := hk
   obtain ⟨Z, d, hd, hZfl, f, hfu, hfl⟩ :=
-    Space.exists_isUnramified_isLocalCompleteIntersection_of_field B U.left.1 U.left.2 eU hXy
+    Space.exists_isUnramified_isLocalCompleteIntersection_of_field B U.left.obj
+      U.left.property eU hXy
       hflat hlfp V s
   obtain ⟨x, hx, α, hα, hsec⟩ := TwoFibreProductOver.exists_mk_of_section e Z (yonedaEquiv f)
   let t := StacksRepresentableCFG.toTautological Z
@@ -248,7 +254,7 @@ theorem exists_lciLocus_of_isFieldObject
         rw [Object.coverToBase_eq_toTautological]
         rfl }
   have hmap : D.map.hom = f := by
-    show yonedaEquiv.symm (PresheafOfCategories.sectionOfObj e
+    change yonedaEquiv.symm (PresheafOfCategories.sectionOfObj e
       ⟨(Over.map U.hom).obj Z, Z, x, rfl, hx, α, hα⟩ rfl) = f
     rw [hsec]
     exact yonedaEquiv.symm_apply_apply f
@@ -264,35 +270,36 @@ algebraic spaces, flat, surjective and locally of finite presentation"]
 theorem isSurjectiveOnObjects_lciFiniteHilbertCoproductToTarget
     (hFrep : IsRepresentableByAlgebraicSpaces B S hS F)
     (hFflat : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsFlat B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (hFsurj : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsSurjective B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (hFlfp : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsLocallyOfFinitePresentation B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨P, hP⟩)).hom) :
     IsSurjectiveOnObjects B S hS
       (lciFiniteHilbertCoproductProjection (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴)
         (F := F))

@@ -93,6 +93,11 @@ compatibility `Stacks.ConstantRingModules.constantDerivedTensorOverObjIso`.
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 * [Stacks Project, Tag 06YN](https://stacks.math.columbia.edu/tag/06YN)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -103,7 +108,6 @@ open Stacks.PresheafOfModules Stacks.ConstantSheaf Stacks.SheafOfModules
   Stacks.DerivedTensor.RingedSite
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] _root_.SheafOfModules.instAbelian
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
 universe u

@@ -117,7 +117,7 @@ private theorem exists_closedPoint_iso_stalk {A : Type u} [CommRing A] [IsLocalR
   let p : Spec Γ(T, ⊤) := IsLocalRing.closedPoint Γ(T, ⊤)
   let t : T := T.isoSpec.inv p
   refine ⟨t, ?_, ?_⟩
-  · show (T.isoSpec.inv ≫ i) p = _
+  · change (T.isoSpec.inv ≫ i) p = _
     rw [← Scheme.isoSpec_inv_naturality, Scheme.isoSpec_Spec_inv, ← Spec.map_comp]
     exact AlgebraicGeometry.Spec_closedPoint (f := φ)
   · have := isIso_fromSpecStalk_closedPoint Γ(T, ⊤)
@@ -181,7 +181,7 @@ theorem exists_finitePresentation_closedSubscheme_flatOverAt_iff_factors
       ⟨(X.affineCover.f (X.affineCover.idx x)).opensRange,
         isAffineOpen_opensRange (X.affineCover.f (X.affineCover.idx x))⟩
     exact ⟨⟨⊤, isAffineOpen_top _⟩, V, X.affineCover.covers x, by simp,
-      f.finitePresentation_appLE (isAffineOpen_top _) V.2 _⟩
+      f.finitePresentation_appLE (isAffineOpen_top _) V.property _⟩
   have H (z : E) :=
     exists_finitePresentation_closedSubscheme_flatOverAt_iff_factorStalk
       f F (f.fiberι s z) s (f.apply_fiberι s z) (hfp _)
@@ -208,13 +208,13 @@ theorem exists_finitePresentation_closedSubscheme_flatOverAt_iff_factors
       exact Set.mem_iUnion.mpr ⟨⟨z, hz⟩, hzU ⟨z, hz⟩⟩)
   let I := a.sup J
   have hJI (w : E) : J w ≤ I := by
-    obtain ⟨z, hz, hw⟩ := Set.mem_iUnion₂.mp (ha (Set.mem_image_of_mem _ w.2))
+    obtain ⟨z, hz, hw⟩ := Set.mem_iUnion₂.mp (ha (Set.mem_image_of_mem _ w.property))
     exact (hle z w hw).trans (Finset.le_sup hz)
   refine ⟨I, finitePresentation_subscheme_finsetSup J a fun z _ => hJfp z, fun T g t ht => ?_⟩
   have key (z : E) := (hJ z g t ht).trans (factorsThrough_ideal_iff_ideal_le_ker (J z) _)
   rw [factorsThrough_ideal_iff_ideal_le_ker]
   exact ⟨fun hflat => Finset.sup_le fun z _ =>
-      (key z).mp fun y hy hzy => hflat y hy ⟨_, z.2, hzy.symm⟩,
+      (key z).mp fun y hy hzy => hflat y hy ⟨_, z.property, hzy.symm⟩,
     fun h y hy ⟨w, hw, hwy⟩ => (key ⟨w, hw⟩).mpr ((hJI ⟨w, hw⟩).trans h) y hy hwy.symm⟩
 
 end AlgebraicGeometry

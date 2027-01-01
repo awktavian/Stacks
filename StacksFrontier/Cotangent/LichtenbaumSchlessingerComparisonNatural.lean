@@ -267,7 +267,7 @@ theorem innerComposite_negTwo (P' : Presentation A' B' X' T')
   apply relationQuotientToFree_injective P'
   rw [LichtenbaumSchlessingerChoice.relationQuotientToFree_relation,
     LichtenbaumSchlessingerRelativeChoice.relationQuotientToFree_relation]
-  show lsBiderivation.{u', max u v, w} P' _ = lsBiderivation.{u', max u v, w} P' _
+  change lsBiderivation.{u', max u v, w} P' _ = lsBiderivation.{u', max u v, w} P' _
   rw [faceSumTwo_squareMap]
 
 /-- `innerComposite A B P'` is given by the formulas of the relative choice
@@ -419,6 +419,7 @@ theorem canonicalCotangentToLichtenbaumSchlessinger_naturality :
       canonicalCotangentToLichtenbaumSchlessinger.{u, max u' v, w} P ≫
         DerivedCategory.Q.map f.complexMap := by
   rw [canonicalCotangentToLichtenbaumSchlessinger, canonicalCotangentToLichtenbaumSchlessinger,
+    cotangentToLichtenbaumSchlessinger, cotangentToLichtenbaumSchlessinger,
     Functor.mapDerivedCategoryFactors_hom_naturality, Iso.inv_hom_id_app_assoc,
     ← Functor.map_comp, ← Functor.map_comp]
   have h := f.Q_map_outerComposite

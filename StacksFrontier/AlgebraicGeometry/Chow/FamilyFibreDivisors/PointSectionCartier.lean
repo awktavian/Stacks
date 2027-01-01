@@ -90,12 +90,12 @@ theorem isEffectiveCartierDivisor_of_comap_of_isOpenImmersion {T W : Scheme.{u}}
       Stacks.Blowup.exists_affineOpens_ideal_eq_span_le (J.comap q) h z ⊤ trivial
     have hsurj : Function.Surjective ((q.appIso (V : W.Opens)).inv).hom :=
       (ConcreteCategory.bijective_of_isIso _).2
-    refine ⟨q ''ᵁ (V : W.Opens), V.2.image_of_isOpenImmersion q, ⟨z, hzV, rfl⟩,
+    refine ⟨q ''ᵁ (V : W.Opens), V.property.image_of_isOpenImmersion q, ⟨z, hzV, rfl⟩,
       ((q.appIso (V : W.Opens)).inv) g,
       Stacks.Divisors.isRegular_ringEquiv
         (q.appIso (V : W.Opens)).symm.commRingCatIsoToRingEquiv hg, ?_⟩
     rw [← Ideal.map_comap_of_surjective _ hsurj
-        (J.ideal ⟨q ''ᵁ (V : W.Opens), V.2.image_of_isOpenImmersion q⟩),
+        (J.ideal ⟨q ''ᵁ (V : W.Opens), V.property.image_of_isOpenImmersion q⟩),
       ← Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion J q V, hgen, Ideal.map_span,
       Set.image_singleton]
   · exact Stacks.Divisors.exists_affineOpen_ideal_eq_span_of_notMem_support _ x hx
@@ -270,7 +270,7 @@ theorem affineLineConstantSection_appTop_affineCoordinate_zero :
       (Polynomial.evalRingHom (0 : ULift.{u} ℤ)))).appTop
       ((Scheme.ΓSpecIso (.of (Polynomial (ULift.{u} ℤ)))).inv Polynomial.X) = 0 := by
     rw [← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality, CommRingCat.comp_apply]
-    show (Scheme.ΓSpecIso (.of (ULift.{u} ℤ))).inv
+    change (Scheme.ΓSpecIso (.of (ULift.{u} ℤ))).inv
       (Polynomial.evalRingHom (0 : ULift.{u} ℤ) Polynomial.X) = 0
     simp
   rw [hstep, integralAffineZeroSection, Scheme.Hom.comp_appTop, CommRingCat.comp_apply,

@@ -61,16 +61,16 @@ theorem exists_fppfLocalFiberPreimage
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (hU : IsRepresentableByAlgebraicSpace B S hS 𝒰)
     (hCover : ∀ (T : BigFppfOver B S hS)
-        (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.obj)
+        (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.obj)
         (_hy : y ⋙ 𝒳.val.p = Over.map T.hom)
-        (F : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B T.left.1 T.left.2 F),
+        (F : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B T.left.obj T.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map T.hom) 𝒰.val.p 𝒳.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         let a := algebraicSpaceMap B S hS T
-          ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)
+          ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩)
         (Space.IsSurjective B S hS a.hom ∧ Space.IsFlat B S hS a.hom ∧
           Space.IsLocallyOfFinitePresentation B S hS a.hom)) :
     (letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
@@ -115,8 +115,8 @@ theorem exists_fppfLocalFiberPreimage
   let e := Functor.fiberIsoOfCartesian (p := pY) (a := y)
     (z := pullbackFiber pY yY (pY.map a))
     (z' := (Fiber.mapOfComp pU pY G hGbase _).obj z)
-    (pY.map a) (IsPreFibered.pullbackMap yY.2 (pY.map a)) a
-    (IsPreFibered.pullbackMap.IsCartesian yY.2 (pY.map a))
+    (pY.map a) (IsPreFibered.pullbackMap yY.property (pY.map a)) a
+    (IsPreFibered.pullbackMap.IsCartesian yY.property (pY.map a))
     (Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian pY (pY.map a) a)
   exact ⟨pY.obj (G.obj x), pY.map a, hR_eq ▸ hR, z, ⟨e.symm⟩⟩
 
@@ -158,18 +158,18 @@ theorem locallyEssSurjOnFibers_canonicalMap
   cases hr'
   have : pU.IsFibered := 𝒰.isFiberedInGroupoids.isFibered
   let zV := pullbackFiber pU z k
-  let hSPobj := congrArg (fun G => G.obj zV.1) hSP
-  let zObj : pObj.Fiber V' := Fiber.mk (hSPobj.trans zV.2)
-  let hProjobj := congrArg (fun G => G.obj zObj.1) hProj
-  let zQ : pQ.Fiber V' := Fiber.mk (hProjobj.trans zObj.2)
+  let hSPobj := congrArg (fun G => G.obj zV.val) hSP
+  let zObj : pObj.Fiber V' := Fiber.mk (hSPobj.trans zV.property)
+  let hProjobj := congrArg (fun G => G.obj zObj.val) hProj
+  let zQ : pQ.Fiber V' := Fiber.mk (hProjobj.trans zObj.property)
   let zH := (Fiber.mapOfComp pQ pX FF hFmor.comp_eq V').obj zQ
   let zF := (Functor.fiberFunctorOfCompEq
     (CatFiberedInGroupoids.homFunctor_comp_p f) V').obj zV
-  let α := P.extends_f.1.app zV.1
-  have : pX.IsHomLift (𝟙 (pU.obj zV.1)) α.hom := P.extends_f.2 zV.1
+  let α := P.extends_f.val.app zV.val
+  have : pX.IsHomLift (𝟙 (pU.obj zV.val)) α.hom := P.extends_f.property zV.val
   have hα : pX.IsHomLift (𝟙 V') α.hom := by
     have hcomp : pX.IsHomLift
-        (eqToHom zV.2.symm ≫ 𝟙 (pU.obj zV.1) ≫ eqToHom zV.2) α.hom := inferInstance
+        (eqToHom zV.property.symm ≫ 𝟙 (pU.obj zV.val) ≫ eqToHom zV.property) α.hom := inferInstance
     simpa using hcomp
   let eExt : zH ≅ zF := Fiber.isoMk (p := pX) α hα
   let eBase := pullbackFiberIso eX k ≪≫ pullbackFiberCompIso y r k
@@ -187,16 +187,16 @@ morphism. Then the canonical 1-morphism `f_can : [U/R] ⟶ 𝒳` of the presenta
 theorem nonempty_isEquivalenceOver_canonicalMap
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (hCover : ∀ (T : BigFppfOver B S hS)
-        (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.obj)
+        (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.obj)
         (_hy : y ⋙ 𝒳.val.p = Over.map T.hom)
-        (F : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B T.left.1 T.left.2 F),
+        (F : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B T.left.obj T.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map T.hom) 𝒰.val.p 𝒳.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         let a := algebraicSpaceMap B S hS T
-          ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)
+          ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩)
         (Space.IsSurjective B S hS a.hom ∧ Space.IsFlat B S hS a.hom ∧
           Space.IsLocallyOfFinitePresentation B S hS a.hom)) :
     Nonempty (Functor.IsEquivalenceOver

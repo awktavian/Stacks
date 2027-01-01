@@ -32,18 +32,22 @@ on modules the two pullbacks are intertwined by `ι`
   `ι(Lf^*K) ≅ Lf^*(ιK)` for `f` étale.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_toSpacesEtaleModules_2
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_toSpacesEtaleModules_2
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_toSpacesEtaleModules_2
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.BigEtaleSpaceSite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance low] HasDerivedCategory.standard
 attribute [local instance 5000] Space.SmallEtale.instHasSheafify
   Space.SmallEtale.instWEqualsLocallyBijective

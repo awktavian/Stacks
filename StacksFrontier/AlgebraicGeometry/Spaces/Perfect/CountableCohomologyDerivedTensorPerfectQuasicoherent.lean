@@ -26,6 +26,14 @@ derived tensor product by Stacks 08F5
 * [Stacks Project, Tag 08JL](https://stacks.math.columbia.edu/tag/08JL)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -33,8 +41,6 @@ open CategoryTheory
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -49,12 +55,13 @@ tensor product datum `T` on the small étale ringed site of `X`, the cohomology 
 under the derived tensor product (Stacks 08F5). -/
 theorem qcohDerived_derivedTensor_of_isPerfect (X : AlgebraicSpaces B S hS)
     (T : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, u + 1}
-      (smallEtaleRingedSite B S hS X.1 X.2))
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) :
+      (smallEtaleRingedSite B S hS X.obj X.property))
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E) :
     QcohDerived B S hS X ((T.tensor.obj K.obj).obj E) :=
-  derivedQuasicoherent_derivedTensor B S hS X.2 T K ⟨E, qcohDerived_of_isPerfect B S hS X E hE⟩
+  derivedQuasicoherent_derivedTensor B S hS X.property T K ⟨E,
+      qcohDerived_of_isPerfect B S hS X E hE⟩
 
 end AlgebraicGeometry.Space
 

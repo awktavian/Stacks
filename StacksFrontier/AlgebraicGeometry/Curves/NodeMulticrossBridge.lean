@@ -112,7 +112,7 @@ theorem isNodalAlgebra_iff_nonempty_algEquiv_multicross
       Nonempty (AdicCompletion (maximalIdeal A) A ≃ₐ[K] ↥(multicross K 2)) := by
   rw [← hasNodalCompletion_iff_nonempty_algEquiv_multicross K A e]
   exact ((isNodalAlgebra_tfae K A).out 1 3).trans
-    (and_iff_right (Algebra.isSeparableExtension_of_perfectField K (ResidueField A)))
+    (and_iff_right (Algebra.isTranscendentalSeparable_of_perfectField K (ResidueField A)))
 
 /-- **The residue field at a closed point of a scheme locally of finite type over a field is of
 finite type over that field.**  The point being closed, the canonical morphism from the spectrum

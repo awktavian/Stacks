@@ -70,11 +70,11 @@ sense of Remark 0FA2"]
 theorem gysinBivariantClass_bivariantCommute
     (c : BivariantChowClass C (f ≫ sX) sX f rfl p) :
     BivariantCommute C (gysinSystemOfInvertible C) sX (gysinTripleInclusion L s) f 1 p
-      (gysinBivariantClass C sX L s).1 (BivariantChowClass.equivBivariantClass c) :=
+      (gysinBivariantClass C sX L s).val (BivariantChowClass.equivBivariantClass c) :=
   gysinBivariantCommute C (gysinSystemOfInvertible C) sX L s f p
     (gysinSystemOfInvertible_isNaturalUnderPullbackCompPushforward C)
-    (BivariantChowClass.equivBivariantClass c) (gysinBivariantClass C sX L s).1
-    (gysinBivariantClass C sX L s).2
+    (BivariantChowClass.equivBivariantClass c) (gysinBivariantClass C sX L s).val
+    (gysinBivariantClass C sX L s).property
 
 /-- **Stacks 0FA3, on composites.** In the situation of
 `Stacks.Chow.gysinBivariantClass_bivariantCommute`, with `i^* ∈ A^1(D ⟶ X)` the bivariant Gysin
@@ -90,11 +90,11 @@ Remark 0F9Z; the second composite lives on `Z ×_X D` and in degree `p + 1`, and
 composites"]
 theorem gysinBivariantClass_comp_comm {sZ : Z ⟶ C.S} [LocallyOfFiniteType sZ]
     (hZ : f ≫ sX = sZ) (c : BivariantChowClass C sZ sX f hZ p) :
-    ((BivariantChowClass.equivBivariantClass.symm (gysinBivariantClass C sX L s).1).restrict f
+    ((BivariantChowClass.equivBivariantClass.symm (gysinBivariantClass C sX L s).val).restrict f
         hZ).comp c =
       (((c.restrict (gysinTripleInclusion L s) rfl).comp
           (BivariantChowClass.equivBivariantClass.symm
-            (gysinBivariantClass C sX L s).1)).degreeCongr (add_comm p 1)).transport
+            (gysinBivariantClass C sX L s).val)).degreeCongr (add_comm p 1)).transport
         (comp_comp_structureMorphism_eq (BivariantChowClass.restrict_structure_eq rfl f hZ) hZ)
         (pullbackSymmetry f (gysinTripleInclusion L s))
         (pullbackSymmetry_hom_comp_snd_comp (gysinTripleInclusion L s) f) := by

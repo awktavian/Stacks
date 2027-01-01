@@ -49,7 +49,7 @@ tensors through the uniqueness of the action map,
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.SheafOfModules.FlatSquareZero (ringMap multiplicationMap reductionTensorMap
   multiplicationMap_tmul reductionTensorMap_tmul)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
@@ -58,11 +58,10 @@ universe v u w v' u'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [X'.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [HasWeakSheafify X'.J AddCommGrpCat.{w}]
   [X'.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -110,7 +109,7 @@ existential reading of it. -/
 theorem extensionActionMap_shortExactYonedaExtension_canonicalSecondFactor
     (hcsf : IsIso (canonicalSecondFactor i hi F F' q hq hqex)) :
     (extensionActionMap hi (Abelian.shortExactYonedaExtension
-        (shortExact_canonicalSecondFactor_comp_ι i hi F F' q hq hqex hcsf))).1 =
+        (shortExact_canonicalSecondFactor_comp_ι i hi F F' q hq hqex hcsf))).val =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor ((pushforwardCommRingFunctor i.toToposHom).obj
           X.O)).flip.obj F).obj hi.I) := by
   refine extensionActionMap_unique hi _ _ ?_
@@ -118,9 +117,7 @@ theorem extensionActionMap_shortExactYonedaExtension_canonicalSecondFactor
   have h2 := reductionTensorMap_tmul i.fSharp hi.I F' F q U a (show F'.val.obj U from x)
   have h3 := multiplicationMap_tmul i.fSharp hi.I F' hi.incl U a (show F'.val.obj U from x)
   have h4 := congrArg (fun m ↦ m.val.app U
-      (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf X'.O) (𝟙
-              (Stacks.SheafOfModules.Tensor.ringSheaf X'.O).obj)).unit.app
+      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X'.O).unit.app
           (PresheafOfModules.tensorObj ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj
               hi.I).val F'.val)).app U
           (a ⊗ₜ[X'.O.obj.obj U] (show F'.val.obj U from x))))
@@ -145,7 +142,7 @@ theorem exists_fixedAction_of_isIso_canonicalSecondFactor
           (((Stacks.SheafOfModules.Tensor.sheafTensor ((pushforwardCommRingFunctor
               i.toToposHom).obj X.O)).flip.obj F).obj
             hi.I)) 0,
-      (extensionActionMap hi E).1 =
+      (extensionActionMap hi E).val =
         𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor ((pushforwardCommRingFunctor
             i.toToposHom).obj X.O)).flip.obj F).obj hi.I) :=
   ⟨_, extensionActionMap_shortExactYonedaExtension_canonicalSecondFactor i hi F F' q hq hqex hcsf⟩

@@ -92,7 +92,7 @@ theorem _root_.TopologicalSpace.Opens.exists_map_obj_eq_of_isClosedEmbedding (U 
   obtain ⟨W', hW'o, hW'⟩ := hf.isInducing.isOpen_iff.1 W.isOpen
   refine ⟨⟨W', hW'o⟩ ⊓ U, inf_le_right, ?_⟩
   ext x
-  show x ∈ f ⁻¹' W' ∧ f x ∈ U ↔ x ∈ W
+  change x ∈ f ⁻¹' W' ∧ f x ∈ U ↔ x ∈ W
   rw [hW']
   exact ⟨fun h => h.1, fun h => ⟨h, hW h⟩⟩
 
@@ -398,7 +398,7 @@ theorem idealSquareInclusion_comp_eq_zero
     sInf_le fun U a b ha hb => (mem_idealKernelObj f (a * b)).2 ⟨(I.obj U).smul_mem a hb, by
       have h := (f.val.app U).hom.map_smul a ⟨b, hb⟩
       rwa [hT U a ha] at h⟩
-  exact ((mem_idealKernelObj f _).1 (_root_.SheafOfModules.Submodule.le_iff.mp hle U c.2)).2
+  exact ((mem_idealKernelObj f _).1 (_root_.SheafOfModules.Submodule.le_iff.mp hle U c.property)).2
 
 /-- A product of two local sections of a sheaf of ideals is a local section of its square. -/
 theorem mul_mem_idealSquare {U : (Opens Y.carrier)ᵒᵖ}
@@ -424,7 +424,7 @@ theorem smul_idealQuotientBySquare_eq_zero (U : (Opens Y.carrier)ᵒᵖ)
   refine (Stacks.SheafOfModules.isSheaf_forgetPresheaf (idealQuotientBySquare Y I) _
     (hπ.imageSieve_mem (U := U.unop) m)).isSeparatedFor.ext fun V g hg => ?_
   obtain ⟨t, ht⟩ := hg
-  show (idealQuotientBySquare Y I).val.map g.op (a • m) =
+  change (idealQuotientBySquare Y I).val.map g.op (a • m) =
     (idealQuotientBySquare Y I).val.map g.op 0
   rw [map_zero, PresheafOfModules.map_smul]
   have ht' : (cokernel.π (idealSquareInclusion Y I)).val.app (op V) t =
@@ -432,7 +432,7 @@ theorem smul_idealQuotientBySquare_eq_zero (U : (Opens Y.carrier)ᵒᵖ)
   rw [← ht']
   refine (((cokernel.π (idealSquareInclusion Y I)).val.app (op V)).hom.map_smul _ t).symm.trans ?_
   have hz := congrArg (fun φ => φ.val.app (op V)
-    (⟨_, mul_mem_idealSquare Y I (I.toSubmodule.map g.op ha) t.2⟩ :
+    (⟨_, mul_mem_idealSquare Y I (I.toSubmodule.map g.op ha) t.property⟩ :
       (idealSquare Y I).toSheafOfModules.val.obj (op V)))
     (cokernel.condition (idealSquareInclusion Y I))
   exact hz

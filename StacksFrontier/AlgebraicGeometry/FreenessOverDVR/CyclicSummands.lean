@@ -48,9 +48,10 @@ spelled `(Ideal.span {π} ^ (e + 1)).mkQ.compLeft (Fin r)`, which sidesteps the 
 No `@[stacks 0EXF]` attribute is attached to anything here, and nothing below states any part of
 that tag: Tag 0EXF is a statement about proper morphisms with geometrically connected fibres over
 the spectrum of a discrete valuation ring, and only its final module-theoretic steps appear here.
-The tag itself is carried by
-`exists_thickening_exponent_free_of_free_generic_and_thickening` (same namespace), which consumes
-the results below. The torsion-exponent result needs no valuation ring at all,
+The results below are consumed by
+`exists_thickening_exponent_free_of_free_generic_and_thickening` (same namespace), which derives
+the tag's conclusion from `TrivialityInput`; the tag itself is carried by
+`exists_thickening_exponent_free`. The torsion-exponent result needs no valuation ring at all,
 only a Noetherian module.
 
 ## References
@@ -96,10 +97,10 @@ which generates together with `π · N` is everything. -/
 private theorem eq_top_of_sup_smul_top_eq_top [IsDomain A] [IsDiscreteValuationRing A] {π : A}
     (hπ : Irreducible π) {N : Type*} [AddCommGroup N] [Module A N] [Module.Finite A N]
     {S : Submodule A N} (h : S ⊔ Ideal.span {π} • (⊤ : Submodule A N) = ⊤) : S = ⊤ := by
-  have hjac : Ideal.span {π} ≤ (⊥ : Ideal A).jacobson := by
+  have hjac : Ideal.span {π} ≤ Ring.jacobson A := by
     rw [← hπ.maximalIdeal_eq]
-    exact IsLocalRing.maximalIdeal_le_jacobson ⊥
-  exact top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top hjac
+    exact (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
+  exact top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top hjac
     (h.ge.trans (sup_le le_sup_left le_sup_right)))
 
 /-- Over a discrete valuation ring with uniformizer `π`, a submodule `S` of the free module

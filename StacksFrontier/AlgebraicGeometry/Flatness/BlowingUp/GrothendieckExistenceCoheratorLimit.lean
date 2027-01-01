@@ -181,8 +181,8 @@ end Coreflection
 theorem affineAmplitudeIn_of_iso {X : Scheme.{u}} {a b : ℤ} {K K' : DerivedCategory X.Modules}
     (e : K ≅ K') (hK : AffineAmplitudeIn X a b K) : AffineAmplitudeIn X a b K' :=
   fun U i hi => (hK U i hi).of_iso
-    ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) i).mapIso
-      ((derivedSectionsLocallySmall X U.1).mapIso e)).symm
+    ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) i).mapIso
+      ((derivedSectionsLocallySmall X U.val).mapIso e)).symm
 
 /-- **The bound of [Stacks, Tag 0CTD] for any coherator, at the locally small model.** Let `X` be
 a quasi-compact quasi-separated scheme, let `DQ_X` be any exact right adjoint of the inclusion
@@ -313,7 +313,7 @@ theorem isGE_zero_and_exists_isLE_of_bijective_comp
   obtain ⟨c, hge, hle⟩ := isGE_zero_isLE_coherator_obj_of_isDerivedLimit S.X.left _ adj Lsys hamp
     L hL
   let iso := isoOfBijectiveComp (quasiCoherentProp S.X.left) ε (adj.counit.app L) hK
-    ((quasiCoherentι S.X.left).rightAdjoint.obj L).2 hε
+    ((quasiCoherentι S.X.left).rightAdjoint.obj L).property hε
     (fun M hM => bijective_comp_counit _ adj _ M hM)
   have : DerivedCategory.TStructure.t.IsGE
       (((quasiCoherentι S.X.left).rightAdjoint ⋙ quasiCoherentι S.X.left).obj L) 0 := hge
@@ -410,7 +410,7 @@ theorem nonempty_derivedLimitQCoh : Nonempty S.DerivedLimitQCoh := by
     (SheafOfModules.isQuasicoherent S.X.left.ringCatSheaf)
   let adj := Adjunction.ofIsLeftAdjoint P.ι
   obtain ⟨L, hL⟩ := exists_isDerivedLimit S.derivedPushforwardSystemOfModel
-  exact ⟨⟨L, hL, P.ι.obj (P.ι.rightAdjoint.obj L), (P.ι.rightAdjoint.obj L).2,
+  exact ⟨⟨L, hL, P.ι.obj (P.ι.rightAdjoint.obj L), (P.ι.rightAdjoint.obj L).property,
     adj.counit.app L, fun M hM => bijective_comp_counit P adj L M hM⟩⟩
 
 /-- **The displayed equality of [Stacks, Tag 0CTD], at any model.** For the data `d`, the object
@@ -443,7 +443,7 @@ theorem DerivedLimitQCoh.isDerivedLimit_K (d : S.DerivedLimitQCoh) :
       (Discrete.natIso fun n => c.app ⟨n.as⟩)
   have : HasProduct fun n : ℕ =>
     (S.derivedPushforwardSystemOfModel ⋙ P.ι.rightAdjoint).obj ⟨n⟩ := hp
-  let i := isoOfBijectiveComp P (adj.counit.app d.L) d.ε (P.ι.rightAdjoint.obj d.L).2
+  let i := isoOfBijectiveComp P (adj.counit.app d.L) d.ε (P.ι.rightAdjoint.obj d.L).property
     d.quasicoherent (fun M hM => bijective_comp_counit P adj d.L M hM) d.universal
   exact ⟨hq, IsDerivedLimit.of_objIso (P.fullyFaithfulι.preimageIso
     (X := P.ι.rightAdjoint.obj d.L) (Y := ⟨d.K, d.quasicoherent⟩) i).symm (hDQ.of_iso c)⟩

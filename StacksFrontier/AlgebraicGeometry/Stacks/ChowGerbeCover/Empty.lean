@@ -54,7 +54,7 @@ Both are the sheaf condition of the `Isom` presheaf for the empty covering famil
 theorem nonempty_iso_and_subsingleton_hom_of_bot_mem (hp : p.IsStackInGroupoids.{t} J) {U : C}
     (hU : ⊥ ∈ J U) (x y : p.Fiber U) : Nonempty (x ≅ y) ∧ Subsingleton (x ⟶ y) := by
   have hg := hp.isFiberedInGroupoids.fiber_isGroupoid U
-  have h := hp.isom_isSheaf x.1 y.1 x.2 y.2
+  have h := hp.isom_isSheaf x.val y.val x.property y.property
     (fun e : PEmpty.{t + 1} => e.elim) (fun e => e.elim)
     (by simpa only [Sieve.ofArrows, Presieve.ofArrows_of_isEmpty, Sieve.generate_bot] using hU)
     (fun e _ => e.elim) (fun e _ => e.elim) (fun e _ => e.elim)
@@ -63,7 +63,7 @@ theorem nonempty_iso_and_subsingleton_hom_of_bot_mem (hp : p.IsStackInGroupoids.
   obtain ⟨f, hf, huniq⟩ := h (fun e => e.elim) (fun e => e.elim)
     (fun e => e.elim) (fun e _ => e.elim)
   refine ⟨⟨fibreIsoMk hf.1 hf.2.1⟩, ⟨fun a b => Fiber.hom_ext ?_⟩⟩
-  have key (c : x ⟶ y) := huniq c.1 ⟨fibreHom_of_fiberHom c,
+  have key (c : x ⟶ y) := huniq c.val ⟨fibreHom_of_fiberHom c,
     inferInstanceAs (IsIso (Fiber.fiberInclusion.map c)), fun e => e.elim⟩
   exact (key a).trans (key b).symm
 
@@ -116,7 +116,7 @@ theorem algebraicSpaceStack_hom_ext_of_cover {Z Y : (BigFppfOver B S hS)ᵒᵖ �
   obtain ⟨i, hi⟩ := hRU hf
   let c : (fibredCategory B S hS (U i).toFunctor).val.obj :=
     ⟨V, Discrete.mk ⟨Z.map f.op ξ.fiber.as, hi⟩⟩
-  let u : (associatedMap B S hS (U i).ι).1.hom.obj c ⟶ ξ := fibredCategoryHomOfEq f rfl
+  let u : (associatedMap B S hS (U i).ι).val.hom.obj c ⟶ ξ := fibredCategoryHomOfEq f rfl
   have e1 := sectionOfBasedFunctor_map g.hom.hom.toFunctor g.hom.hom.w u
   have e2 := sectionOfBasedFunctor_map g'.hom.hom.toFunctor g'.hom.hom.w u
   have h' := congrArg (fun t => sectionOfBasedFunctor t.hom.hom.toFunctor t.hom.hom.w c) (h i)

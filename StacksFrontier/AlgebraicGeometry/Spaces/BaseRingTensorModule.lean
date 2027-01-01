@@ -63,9 +63,10 @@ family of sections of `𝒪_X` over the objects of the small étale site is read
 the model through the comparison.  So a ring map `R →+* Γ(X, 𝒪_X)` — the datum of a morphism
 `X ⟶ Spec(R)` — gives the base-ring datum of `AlgebraicGeometry.Space.baseRingTensorModule`. -/
 def modelGlobalFunctionsHom :
-    GlobalFunctionRing (structureSheaf B S hS X.1 X.2) →+* modelGlobalFunctions B S hS X where
-  toFun s := ⟨fun V => s.1 (Opposite.op ((smallEtaleModelEquiv B S hS X).inverse.obj V.unop)),
-    fun f => s.2 ((smallEtaleModelEquiv B S hS X).inverse.op.map f)⟩
+    GlobalFunctionRing (structureSheaf B S hS X.obj
+        X.property) →+* modelGlobalFunctions B S hS X where
+  toFun s := ⟨fun V => s.val (Opposite.op ((smallEtaleModelEquiv B S hS X).inverse.obj V.unop)),
+    fun f => s.property ((smallEtaleModelEquiv B S hS X).inverse.op.map f)⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -76,12 +77,12 @@ variable {R : Type u} [CommRing R] (φ : R →+* modelGlobalFunctions B S hS X)
 /-- **The module `𝒪_X ⊗_R M` of Stacks 0D3F on an algebraic space `X`**: the base-ring tensor
 product constructed on the model of the small étale site, carried back to `X` by the Comparison
 Lemma. -/
-def baseRingTensorModule : ModuleCat.{u} R ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+def baseRingTensorModule : ModuleCat.{u} R ⥤ Modules.{u, u} B S hS X.obj X.property :=
   baseRingTensorFunctor.{u, u, u, u} φ ⋙ (smallEtaleModelModulesEquiv B S hS X).inverse
 
 /-- Global sections of an `𝒪_X`-module read as an `R`-module: restrict to the model, take the
 compatible families of sections there, and restrict scalars along `φ`. -/
-def baseRingGlobalSectionsModule : Modules.{u, u} B S hS X.1 X.2 ⥤ ModuleCat.{u} R :=
+def baseRingGlobalSectionsModule : Modules.{u, u} B S hS X.obj X.property ⥤ ModuleCat.{u} R :=
   (smallEtaleModelModulesEquiv B S hS X).functor ⋙ baseRingGlobalSectionsFunctor.{u, u, u, u} φ
 
 /-- **The mapping property of `𝒪_X ⊗_R M`**, Tag 01BH for a base ring: morphisms of

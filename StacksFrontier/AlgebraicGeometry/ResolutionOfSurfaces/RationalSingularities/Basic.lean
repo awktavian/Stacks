@@ -88,7 +88,7 @@ namespace RationalSingularitySituation
 
 /-- A Nagata ring is Noetherian. -/
 instance noetherian (S : RationalSingularitySituation) : IsNoetherianRing S.A :=
-  S.nagata.1
+  S.nagata.isNoetherianRing
 
 /-- The maximal ideal `𝔪` of the local ring. -/
 abbrev maximalIdeal (S : RationalSingularitySituation) : Ideal S.A :=
@@ -121,13 +121,13 @@ abbrev specialFiber (S : RationalSingularitySituation) : Scheme.{u} :=
 /-- The `i`-th irreducible component of the special fibre. -/
 abbrev component (S : RationalSingularitySituation)
     (i : Fin S.numberOfComponents) : Set S.specialFiber :=
-  (S.components i).1
+  (S.components i).val
 
 /-- Each enumerated component is an irreducible component of the special fibre. -/
 theorem component_mem_irreducibleComponents (S : RationalSingularitySituation)
     (i : Fin S.numberOfComponents) :
     S.component i ∈ irreducibleComponents S.specialFiber :=
-  (S.components i).2
+  (S.components i).property
 
 /-- The enumeration of the components has no repetitions. -/
 theorem component_injective (S : RationalSingularitySituation) :

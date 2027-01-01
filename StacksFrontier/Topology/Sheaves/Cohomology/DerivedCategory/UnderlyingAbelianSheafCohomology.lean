@@ -85,6 +85,10 @@ of modules and abelian sheaves on a space being Grothendieck abelian.
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -347,7 +351,7 @@ private lemma evaluationRepresentation_torsionFree {X : TopCat.{u}} (U : Opens X
         (yoneda.obj U ⋙ AddCommGrpCat.free)).obj.obj V) := by
   apply ModuleSheafCohomology.isTorsionFree_sheafify
   intro V
-  change Module.IsTorsionFree ℤ (FreeAbelianGroup (V.unop ⟶ U))
+  change Module.IsTorsionFree ℤ (FreeAddCommGroup (V.unop ⟶ U))
   exact Module.Flat.isTorsionFree
 
 private lemma sections_quasiIso_of_moduleKInjective {X : TopCat.{u}}
@@ -406,7 +410,7 @@ private lemma abelianSections_unit_isIso_of_moduleKInjective {X : TopCat.{u}}
     exact isIso_Qh_map_quotient_map_of_quasiIso
       (((abelianSectionsOnOpen X U).mapHomologicalComplex (.up ℤ)).map q)
   have hαK : IsIso (α.app (Q.obj K)) := by
-    haveI : IsIso ((DerivedCategory.Qh ⋙ RF).map (Q.map q)) := by
+    have : IsIso ((DerivedCategory.Qh ⋙ RF).map (Q.map q)) := by
       change IsIso (RF.map (DerivedCategory.Qh.map (Q.map q)))
       infer_instance
     have hcomp : IsIso (α.app (Q.obj K) ≫ (DerivedCategory.Qh ⋙ RF).map (Q.map q)) := by

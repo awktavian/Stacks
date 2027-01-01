@@ -42,14 +42,19 @@ quasi-coherent by the perfect case. Quasi-coherence is local (Stacks 03DN).
 * [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -77,12 +82,12 @@ theorem isDirectSummandOfFiniteFree_of_isRetractOfFiniteFree {Y : AlgebraicSpace
 theorem HasStrictlyPerfectModel.isPerfect {Y : AlgebraicSpaces B S hS}
     {E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (hE : HasStrictlyPerfectModel B S hS E) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) E := by
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) E := by
   obtain ⟨P, hP, ⟨a, b, hGE, hLE⟩, ⟨e⟩⟩ := hE
   have hSP : IsStrictlyPerfect (ringedToposStructureRingSheaf B S hS Y) P := by
     refine ⟨(Set.finite_Icc a b).subset fun j hj => ?_, fun j =>
       isDirectSummandOfFiniteFree_of_isRetractOfFiniteFree _ (hP j)⟩
-    simp only [Set.mem_setOf_eq] at hj
+    simp only [Set.mem_ofPred_eq] at hj
     simp only [Set.mem_Icc]
     by_contra hne
     apply hj
@@ -90,14 +95,15 @@ theorem HasStrictlyPerfectModel.isPerfect {Y : AlgebraicSpaces B S hS}
     · exact P.isZero_of_isStrictlyGE a j (by omega)
     · exact P.isZero_of_isStrictlyLE b j (by omega)
   exact RingedSite.IsPerfect.of_iso _
-    (RingedSite.isPerfect_Q_obj_of_isStrictlyPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) P hSP)
+    (RingedSite.isPerfect_Q_obj_of_isStrictlyPerfect
+        (smallEtaleRingedSite B S hS Y.obj Y.property) P hSP)
     e.symm
 
 /-- **Stacks 0A8A, perfect case.** For `K` perfect and `L` in `D_QCoh(𝒪_X)`, `R𝓗om(K, L)` lies in
 `D_QCoh(𝒪_X)`. -/
 theorem qcohDerived_smallEtaleDerivedSheafHom_of_isPerfect (X : AlgebraicSpaces B S hS)
     (K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) K)
     (hL : QcohDerived B S hS X L) :
     QcohDerived B S hS X (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L) :=
   (QcohDerived B S hS X).prop_of_iso (smallEtaleDerivedSheafHomIsoTensorDual B S hS X K L hK).symm
@@ -164,7 +170,8 @@ theorem isIso_homologyMap_smallEtaleDerivedSheafHom_map_of_approximation
   let E := smallEtaleModelModulesEquivalence B S hS Y
   have h : ((smallEtaleDerivedSheafHom B S hS Y).map α.op).app L =
       E.inverse.mapDerivedCategory.map
-        (((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS Y.1 Y.2)).map
+        (((RingedSite.derivedSheafHomBifunctor
+            (smallEtaleModelRingedSite B S hS Y.obj Y.property)).map
           (E.functor.mapDerivedCategory.map α).op).app (E.functor.mapDerivedCategory.obj L)) :=
     rfl
   have : E.inverse.Additive := Functor.additive_of_preserves_binary_products _
@@ -181,24 +188,25 @@ theorem isIso_homologyMap_smallEtaleDerivedSheafHom_map_of_approximation
 `D^+_QCoh(𝒪_X)`, `R𝓗om(K, L)` lies in `D_QCoh(𝒪_X)`. -/
 theorem qcohDerived_smallEtaleDerivedSheafHom_of_isPseudoCoherent (X : AlgebraicSpaces B S hS)
     (K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hK : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) K)
+    (hK : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) K)
     (hL : DerivedCategoryB.derivedCategoryBPlus
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) L) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) L) :
     QcohDerived B S hS X (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L) := by
   intro n
   obtain ⟨⟨b, hb⟩, hLq⟩ := hL
-  have hKm : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom K (b - n - 1) := by
+  have hKm : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom K (b - n - 1) := by
     obtain ⟨E, hE, e⟩ := hK
     exact ⟨E, hE (b - n - 1), e⟩
   choose R hR hdata using exists_chart_approximation_of_isPseudoCoherentFrom B S hS K _ hKm
   refine (Stacks.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_isQuasicoherentOnSite
-    _).2 ⟨Σ W : SmallEtale B S hS X.1, Σ V : SmallEtale B S hS X.1, {g : V ⟶ W // R W g},
+    _).2 ⟨Σ W : SmallEtale B S hS X.obj, Σ V : SmallEtale B S hS X.obj, {g : V ⟶ W // R W g},
       fun k => k.2.1, fun W => ?_, fun k => ?_⟩
-  · refine (SmallEtale.topology B S hS X.1).superset_covering ?_ (hR W)
+  · refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ (hR W)
     rintro Z g ⟨V, a, f, hf, rfl⟩
     exact ⟨⟨W, V, f, hf⟩, ⟨a⟩⟩
-  obtain ⟨P, hP, hbd, φ, hφi, hφe⟩ := hdata k.1 k.2.2.1 k.2.2.2
+  obtain ⟨P, hP, hbd, φ, hφi, hφe⟩ := hdata k.1 k.2.2.val k.2.2.property
   let hom : ∀ (j : ℤ) (Z : DerivedCategory (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS X))),
       (DerivedCategory.homologyFunctor _ j).obj
@@ -234,12 +242,14 @@ perfect, then `R𝓗om(K, L)` lies in `D_QCoh(𝒪_X)`. -/
 @[stacks 0A8A]
 theorem qcohDerived_smallEtaleDerivedSheafHom (X : AlgebraicSpaces B S hS)
     (K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (h : (RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) K ∧
+    (h : (RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) K ∧
         DerivedCategoryB.derivedCategoryBPlus
           (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) L) ∨
-      (RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) K ∧ QcohDerived B S hS X L)) :
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O))) L) ∨
+      (RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) K ∧
+          QcohDerived B S hS X L)) :
     QcohDerived B S hS X (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L) := by
   rcases h with ⟨hK, hL⟩ | ⟨hK, hL⟩
   · exact qcohDerived_smallEtaleDerivedSheafHom_of_isPseudoCoherent X K L hK hL

@@ -55,7 +55,7 @@ open IsLocalRing
 public theorem isReduced_adicCompletion_maximalIdeal_of_isNagataRing
     {A : Type*} [CommRing A] [IsLocalRing A] [IsReduced A]
     (hA : IsNagataRing A) : IsReduced (AdicCompletion (maximalIdeal A) A) := by
-  let : IsNoetherianRing A := hA.1
+  let : IsNoetherianRing A := hA.isNoetherianRing
   exact ((reducedness_and_adicCompletion.{_, 0} A).2.2 hA).mp ‹IsReduced A›
 
 /-- The maximal-ideal-adic completion of a Noetherian local ring is a Nagata ring. -/

@@ -22,6 +22,10 @@ constructs a left nondegenerate pairing `e` on `Pic(Ȳ)[ℓⁿ]` with `e(σ^* a,
   `Pic(Ȳ)[ℓⁿ]`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

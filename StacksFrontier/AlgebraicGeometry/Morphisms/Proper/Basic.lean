@@ -12,8 +12,10 @@ Properness and universal closedness of morphisms of schemes are stable under com
 universally closed, and is moreover proper, being finite.
 
 In a commutative triangle `X ⟶ Y ⟶ S` whose right leg is separated, universal closedness and
-properness descend from the long side `X ⟶ S` to the short side `X ⟶ Y`, and the image of `X`
-in `Y` is then closed.
+properness descend from the long side `X ⟶ S` to the short side `X ⟶ Y` (Mathlib's
+`AlgebraicGeometry.UniversallyClosed.of_comp_of_isSeparated` and
+`AlgebraicGeometry.IsProper.of_comp`, Stacks 01W6 (1) and (2)), and the image of `X` in `Y` is
+then closed.
 
 In a commutative triangle `X ⟶ Y ⟶ S` whose left leg is *surjective*, universal closedness
 travels the other way, from the long side `X ⟶ S` to the right leg `Y ⟶ S`; properness does too
@@ -23,16 +25,15 @@ statement that the image of a proper scheme is proper.
 ## Main results
 
 * `AlgebraicGeometry.isProper_of_isClosedImmersion`: a closed immersion of schemes is proper.
-* `AlgebraicGeometry.universallyClosed_of_universallyClosed_of_isSeparated` and
-  `AlgebraicGeometry.isProper_of_isProper_of_isSeparated`: universal closedness and properness
-  over a separated base descend to the morphism into that base.
-* `AlgebraicGeometry.isClosed_range_of_universallyClosed_of_isSeparated`: in that situation the
-  image is closed.
+* `AlgebraicGeometry.isClosed_range_of_universallyClosed_of_isSeparated`: over a separated base,
+  the image of a universally closed scheme is closed.
 * `AlgebraicGeometry.isProper_iff_exists_iSup_eq_top`: properness is local on the base, in the
   form of an equivalence with properness over the members of some open covering of the base.
 * `AlgebraicGeometry.universallyClosed_of_universallyClosed_of_surjective` and
   `AlgebraicGeometry.isProper_of_isProper_of_surjective`: the image of a universally closed,
   respectively proper, scheme under a surjection is universally closed, respectively proper.
+  The properness clause of Stacks 03GN, assuming universal closedness of the source, is
+  `AlgebraicGeometry.isProper_of_comp_surjective`.
 
 ## References
 
@@ -72,32 +73,17 @@ open CategoryTheory
 
 variable {X Y S : Scheme.{u}} (g : X ⟶ Y) (q : Y ⟶ S) (p : X ⟶ S)
 
-/-- **[Stacks, Tag 01W6] part (1).** Let `X ⟶ Y ⟶ S` be a commutative triangle with `Y`
-separated over `S`. If `X ⟶ S` is universally closed, then so is `X ⟶ Y`. -/
-@[stacks 01W6 "(1), in the triangle form of the source"]
-lemma universallyClosed_of_universallyClosed_of_isSeparated (h : g ≫ q = p) [IsSeparated q]
-    [UniversallyClosed p] : UniversallyClosed g := by
-  subst h
-  exact UniversallyClosed.of_comp_of_isSeparated g q
-
-/-- **[Stacks, Tag 01W6] part (2).** Let `X ⟶ Y ⟶ S` be a commutative triangle with `Y`
-separated over `S`. If `X` is proper over `S`, then `X ⟶ Y` is proper. -/
-@[stacks 01W6 "(2), in the triangle form of the source"]
-lemma isProper_of_isProper_of_isSeparated (h : g ≫ q = p) [IsSeparated q] [IsProper p] :
-    IsProper g := by
-  subst h
-  exact IsProper.of_comp g q
-
 /-- **The final clause of [Stacks, Tag 01W6].** In a commutative triangle `X ⟶ Y ⟶ S` with `Y`
 separated over `S` and `X` universally closed over `S`, the image of `X` in `Y` is closed: the
-morphism `X ⟶ Y` is universally closed, hence a closed map, and its image is the image of the
-whole space. -/
+morphism `X ⟶ Y` is universally closed (part (1), Mathlib's
+`AlgebraicGeometry.UniversallyClosed.of_comp_of_isSeparated`), hence a closed map, and its image
+is the image of the whole space. -/
 @[stacks 01W6 "the final clause: the image of X in Y is closed"]
 lemma isClosed_range_of_universallyClosed_of_isSeparated (h : g ≫ q = p) [IsSeparated q]
-    [UniversallyClosed p] : IsClosed (Set.range g.base) :=
-  have : UniversallyClosed g :=
-    universallyClosed_of_universallyClosed_of_isSeparated g q p h
-  Set.image_univ ▸ g.isClosedMap _ isClosed_univ
+    [UniversallyClosed p] : IsClosed (Set.range g.base) := by
+  subst h
+  have : UniversallyClosed g := .of_comp_of_isSeparated g q
+  exact Set.image_univ ▸ g.isClosedMap _ isClosed_univ
 
 end SeparatedTarget
 
@@ -117,15 +103,14 @@ lemma universallyClosed_of_universallyClosed_of_surjective (h : g ≫ q = p) [Su
   subst h
   exact UniversallyClosed.of_comp_surjective g q
 
-/-- **[Stacks, Tag 03GN].** The image of a proper scheme is proper: in a commutative triangle
-`X ⟶ Y ⟶ S` with `X ⟶ Y` surjective and `X` proper over `S`, the morphism `Y ⟶ S` is proper as
-soon as it is separated and locally of finite type.
+/-- The image of a proper scheme is proper: in a commutative triangle `X ⟶ Y ⟶ S` with
+`X ⟶ Y` surjective and `X` proper over `S`, the morphism `Y ⟶ S` is proper as soon as it is
+separated and locally of finite type.
 
-Universal closedness is the previous lemma; separatedness and locally-of-finite-typeness are
-hypotheses, exactly as in the source, since neither descends along a bare surjection. -/
-@[stacks 03GN "the image of a proper scheme is proper, in the triangle form of the source: \
-separatedness and locally-of-finite-typeness of the image are hypotheses, as they are there",
-  ega "II 5.4.3" "more general"]
+This is a special case of the properness clause of [Stacks, Tag 03GN], which assumes `X`
+universally closed over `S` rather than proper; that clause, under exactly the source's
+hypotheses, is `AlgebraicGeometry.isProper_of_comp_surjective`. -/
+@[ega "II 5.4.3" "more general"]
 lemma isProper_of_isProper_of_surjective (h : g ≫ q = p) [Surjective g] [IsProper p]
     [IsSeparated q] [LocallyOfFiniteType q] : IsProper q :=
   (isProper_iff q).2

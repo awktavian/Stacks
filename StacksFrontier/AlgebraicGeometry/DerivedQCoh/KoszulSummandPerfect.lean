@@ -116,7 +116,7 @@ theorem isPerfect_derivedPushforward_koszulObjectOn
     rw [← hUV] at hxt
     exact hxt.resolve_left hx
   exact Stacks.DerivedQCoh.AnyModel.isPerfect_derivedPushforward_of_cohomologySupportedOn X V
-    ((U : Set X)ᶜ) U.2.isClosed_compl hTV (koszulObjectOn V e f)
+    ((U : Set X)ᶜ) U.is_open'.isClosed_compl hTV (koszulObjectOn V e f)
     (isPerfect_derivedRestrict_koszulObject f e.hom)
     (cohomologySupportedOn_koszulObjectOn U V e f hf)
 

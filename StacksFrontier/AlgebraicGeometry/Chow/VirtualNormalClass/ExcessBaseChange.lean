@@ -185,7 +185,7 @@ theorem completedBivariantRestriction_completedClass_eq_comp :
         (completedBivariantCompositeOfInvertible C (pullback.fst i h ≫ sZ)
           (pullback.fst i h ≫ sZ) (h ≫ sX) (𝟙 _) (pullback.snd i h) (Category.id_comp _)
           (pullbackSnd_comp_structureMorphism_eq C sZ sX i hZ h)
-          (topChernClassCompleted C (pullback.fst i h ≫ sZ) E).1
+          (topChernClassCompleted C (pullback.fst i h ≫ sZ) E).val
           (𝒩'.completedClass C (h ≫ sX) (pullback.fst i h ≫ sZ)
             (pullbackSnd_comp_structureMorphism_eq C sZ sX i hZ h))) := by
   rw [← baseChange_completedClass]

@@ -89,9 +89,11 @@ and target is all of the arrow space
 groupoid composition — composition of automorphisms of `x`, by Stacks 04T4 (4) — by
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.stabilizer_mul_comp_arrow`. The groupoid of the
 trivial action of that group on `U` is the self-intersection groupoid itself
-(`AlgebraicGeometry.GroupoidInAlgebraicSpaces.trivialActionIso`), and a quotient stack only
-depends on a groupoid through its underlying groupoid in presheaves, so the equivalence proved
-here transports.
+(`AlgebraicGeometry.GroupoidInAlgebraicSpaces.trivialActionIso`), and a quotient stack depends
+on a groupoid through its underlying groupoid in presheaves alone, so the equivalence proved here
+transports. That stabilizer is `Isom_𝒳(x, x)` with the group law of Stacks 06PP, as group
+algebraic spaces over `U`, by `AlgebraicGeometry.Stack.sectionAutomorphismStabilizerIso` of
+`StacksFrontier.AlgebraicGeometry.Stacks.GerbeSectionAutomorphismGroup`.
 
 The identification of the arrow object with `Isom_𝒳(x, x)` is
 `AlgebraicGeometry.Stack.nonempty_equivalenceOver_relation_isomSpaceOverSpace`
@@ -221,16 +223,16 @@ theorem locallyEssSurjOnFibers_canonicalMap_of_locallyEssSurjOnFibers
   refine ⟨Rs, hRs, ?_⟩
   intro V' g hg
   obtain ⟨z, ⟨eX⟩⟩ := hmem g hg
-  let hSPobj := congrArg (fun G => G.obj z.1) hSP
-  let zObj : pObj.Fiber V' := Fiber.mk (hSPobj.trans z.2)
-  let hProjobj := congrArg (fun G => G.obj zObj.1) hProj
-  let zQ : pQ.Fiber V' := Fiber.mk (hProjobj.trans zObj.2)
+  let hSPobj := congrArg (fun G => G.obj z.val) hSP
+  let zObj : pObj.Fiber V' := Fiber.mk (hSPobj.trans z.property)
+  let hProjobj := congrArg (fun G => G.obj zObj.val) hProj
+  let zQ : pQ.Fiber V' := Fiber.mk (hProjobj.trans zObj.property)
   let zH := (Fiber.mapOfComp pQ pX P.canonicalMap.toFunctor hFmor.comp_eq V').obj zQ
   let zF := (Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p x) V').obj z
-  let α := P.extends_f.1.app z.1
+  let α := P.extends_f.val.app z.val
   have hα : pX.IsHomLift (𝟙 V') α.hom := by
-    have h := P.extends_f.2 z.1
-    rwa [z.2] at h
+    have h := P.extends_f.property z.val
+    rwa [z.property] at h
   let eExt : zH ≅ zF := Fiber.isoMk (p := pX) α hα
   refine ⟨zQ, ⟨?_⟩⟩
   simpa [zQ, zObj, zH, zF] using (eExt ≪≫ eX)
@@ -273,7 +275,7 @@ theorem relationSourceMap_eq_relationTargetMap (π : 𝒳 ⟶ 𝒴) (hx : x ≫ 
   let m3 : (Functor.Fiber.mk hπx : 𝒴.val.p.Fiber W) ⟶ Functor.Fiber.mk hxW :=
     ⟨hx.hom.hom.toNatTrans.app r.x, h3⟩
   exact PresheafOfCategories.sectionOfObj_eq_of_hom eU hyW hxW
-    (m1 ≫ m2 ≫ m3).1 (m1 ≫ m2 ≫ m3).2
+    (m1 ≫ m2 ≫ m3).val (m1 ≫ m2 ≫ m3).property
 
 /-- **Stacks 06QG, part (1): the action is trivial**, read on the presentation datum of
 Stacks 04T4 (4) and (5): the groupoid in algebraic spaces it builds from a section of a gerbe has
@@ -285,7 +287,7 @@ theorem source_eq_target_selfIntersectionPresentation
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val) (π : 𝒳 ⟶ 𝒴) (hx : x ≫ π ≅ 𝟙 𝒴) :
     (selfIntersectionPresentation eU eR h𝒳).groupoid.source =
       (selfIntersectionPresentation eU eR h𝒳).groupoid.target := by
-  show (ObjectProperty.homMk (relationSourceMap eU eR) : R ⟶ U) =
+  change (ObjectProperty.homMk (relationSourceMap eU eR) : R ⟶ U) =
     ObjectProperty.homMk (relationTargetMap eU eR)
   rw [relationSourceMap_eq_relationTargetMap eU eR π hx]
 
@@ -306,11 +308,12 @@ The source states the equivalence at the quotient stack of the trivial action of
 `G = Isom_𝒳(x, x)`. That is this equivalence: the self-intersection groupoid has equal source and
 target (`source_eq_target_selfIntersectionPresentation`), hence is the groupoid of the trivial
 action of its stabilizer group of **Stacks 0447** on the object space, and that stabilizer is
-`Isom_𝒳(x, x)` over the object space. The passage is
-`exists_grpObj_nonempty_equivalenceOver_quotientStackOfAction_of_section_of_isGerbeOver`, in the
-namespace `AlgebraicGeometry.Stack.AlgebraicStacks` of
-`StacksFrontier.AlgebraicGeometry.Stacks.GerbeSectionClassifyingStack`, where the whole of Stacks 06QG
-is assembled. -/
+`Isom_𝒳(x, x)` with its group law of Stacks 06PP
+(`AlgebraicGeometry.Stack.sectionAutomorphismStabilizerIso`). The passage is
+`exists_equivalenceOver_gerbeSectionClassifyingFunctor_of_isGerbeOver`, in the namespace
+`AlgebraicGeometry.Stack.AlgebraicStacks` of
+`StacksFrontier.AlgebraicGeometry.Stacks.GerbeSectionCanonicalEquivalence`, where the whole of
+Stacks 06QG is assembled. -/
 @[stacks 06QG "part (1): the canonical 1-morphism out of the quotient stack of the \
 self-intersection groupoid is an equivalence"]
 theorem nonempty_isEquivalenceOver_canonicalMap_of_section_of_isGerbeOver

@@ -50,6 +50,12 @@ and it reduces unbounded families to bounded below ones
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.qcohDerivedProp_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -58,12 +64,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 -- The locally small model's instances are for small sites; they leave universes undetermined
 -- at the small étale site, whose objects live one universe up.
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [local instance] hasCoproducts_derivedCategory_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -72,13 +76,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 (4)), at the module universe of the structure rings and with no hypothesis. -/
 theorem isWeakSerre_quasicoherentSheaves_ringUniverse (X : AlgebraicSpaces B S hS) :
     WeakSerre.IsWeakSerre (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :=
-  let := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS X.1 X.2
-  let := isClosedUnderCokernels_quasicoherentSheaves B S hS X.1 X.2
-  let := isClosedUnderExtensions_quasicoherentSheaves_of_h03DW B S hS X.1 X.2
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))) :=
+  let := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS X.obj X.property
+  let := isClosedUnderCokernels_quasicoherentSheaves B S hS X.obj X.property
+  let := isClosedUnderExtensions_quasicoherentSheaves_of_h03DW B S hS X.obj X.property
     (fun q hq hk W hW =>
       surjective_val_app_of_epi_of_kernel_isCartesian_unconditional B S hS X q hq hk W hW)
-  isWeakSerre_quasicoherentSheaves B S hS X.1 X.2
+  isWeakSerre_quasicoherentSheaves B S hS X.obj X.property
 
 variable {X Y : AlgebraicSpaces B S hS} (y : Y ⟶ X) {R : Type u} [CommRing R]
   (φ : R →+* modelGlobalFunctions B S hS X)
@@ -88,26 +93,27 @@ variable {X Y : AlgebraicSpaces B S hS} (y : Y ⟶ X) {R : Type u} [CommRing R]
 `Y` affine and let `RF` be a right derived functor of `Γ(X, y_* −)`. Then `RF` commutes with the
 direct sum of every family of objects of `D(𝒪_Y)` with quasi-coherent cohomology. -/
 theorem isIso_sigmaComparison_rightDerived_pushforwardGlobalSections_of_isAffineSpace
-    (hY : IsAffineSpace B S hS Y.1)
-    (RF : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤ DerivedCategory AddCommGrpCat.{u})
+    (hY : IsAffineSpace B S hS Y.obj)
+    (RF : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤ DerivedCategory
+        AddCommGrpCat.{u})
     (α : (modulePushforward B S hS y ⋙
         baseRingGlobalSectionsAddCommGrp B S hS X φ).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
-    {J : Type u} (K : J → DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
+    {J : Type u} (K : J → DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (hK : ∀ j, qcohDerivedProp B S hS Y (K j)) :
     IsIso (sigmaComparison RF K) := by
   obtain ⟨T, hT, ⟨e⟩⟩ := hY
   have hU := isTerminal_isoChart B S hS e.symm
-  have hUaff : IsAffineChart B S hS Y.1 (isoChart B S hS e.symm) := hT
+  have hUaff : IsAffineChart B S hS Y.obj (isoChart B S hS e.symm) := hT
   let F := modulePushforward B S hS y ⋙ baseRingGlobalSectionsAddCommGrp B S hS X φ
   let eF : F ≅ Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-      (smallEtaleRingedSite B S hS Y.1 Y.2) (isoChart B S hS e.symm) :=
+      (smallEtaleRingedSite B S hS Y.obj Y.property) (isoChart B S hS e.symm) :=
     pushforwardGlobalSectionsIsoOfIsTerminal B S hS y φ hU
-  have hgr := isGrothendieckAbelian_modules B S hS Y.1 Y.2
-  have := enoughInjectives_modules B S hS Y.1 Y.2
-  have hres := exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2
+  have hgr := isGrothendieckAbelian_modules B S hS Y.obj Y.property
+  have := enoughInjectives_modules B S hS Y.obj Y.property
+  have hres := exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property
   have := (modulePullbackAdjunction B S hS y).isRightAdjoint
   have := (baseRingTensorModuleAdjunction B S hS X φ).isRightAdjoint
   have : PreservesFiniteLimits F := inferInstanceAs (PreservesFiniteLimits
@@ -117,18 +123,19 @@ theorem isIso_sigmaComparison_rightDerived_pushforwardGlobalSections_of_isAffine
     (Discrete ℕ) (modulePushforward B S hS y ⋙ baseRingGlobalSectionsModule B S hS X φ ⋙
       forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}))
   let _ := Functor.IsRightDerivedFunctor.commShift RF α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) ℤ
   have : RF.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor F RF α
-  have hcomp : ∀ I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ, I.IsKInjective →
+  have hcomp : ∀ I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ, I.IsKInjective →
       IsIso (α.app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) := fun I hI ↦
     (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
       (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) hres).2
         DerivedCategory.Qh RF α I hI
   -- the higher derived functors of `F` vanish on quasi-coherent modules
-  have hvan : ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
+  have hvan : ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
       ∀ n : ℕ, 0 < n → IsZero ((F.rightDerived n).obj M) := fun M hM n hn ↦
-    (isZero_rightDerived_sectionsFunctor_of_isAffineChart B S hS Y.1 Y.2 M hM _ hUaff n hn).of_iso
+    (isZero_rightDerived_sectionsFunctor_of_isAffineChart B S hS Y.obj Y.property M hM _ hUaff n
+        hn).of_iso
       { hom := (NatTrans.rightDerived eF.hom n).app M
         inv := (NatTrans.rightDerived eF.inv n).app M
         hom_inv_id := by
@@ -138,54 +145,55 @@ theorem isIso_sigmaComparison_rightDerived_pushforwardGlobalSections_of_isAffine
           rw [← NatTrans.comp_app, ← NatTrans.rightDerived_comp, eF.inv_hom_id,
             NatTrans.rightDerived_id, NatTrans.id_app] }
   -- `F` commutes with direct sums
-  have hsum : ∀ M : J → Modules.{u, u} B S hS Y.1 Y.2, IsIso (sigmaComparison F M) := by
+  have hsum : ∀ M : J → Modules.{u, u} B S hS Y.obj Y.property, IsIso (sigmaComparison F M) := by
     intro M
     have hS : PreservesColimitsOfShape (Discrete J)
         (Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-          (smallEtaleRingedSite B S hS Y.1 Y.2) (isoChart B S hS e.symm)) :=
+          (smallEtaleRingedSite B S hS Y.obj Y.property) (isoChart B S hS e.symm)) :=
       Stacks.Sites.sheafOfModules_sections_preserves_coproducts _ _ _
-        (isQuasiCompactObject_of_isAffine B S hS Y.1 _ hUaff) J
+        (isQuasiCompactObject_of_isAffine B S hS Y.obj _ hUaff) J
     have : PreservesColimitsOfShape (Discrete J) F := preservesColimitsOfShape_of_natIso eF.symm
     exact isIso_sigmaComparison_of_preservesColimit _ M inferInstance
   -- quasi-coherence, `D_QCoh` and the instances on direct sums
   let 𝒜 := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
   have hWS := isWeakSerre_quasicoherentSheaves_ringUniverse B S hS Y
   let P := qcohDerivedProp B S hS Y
-  have hsumq : ∀ M : J → Modules.{u, u} B S hS Y.1 Y.2, (∀ j, (M j).IsQuasicoherentOnSite) →
+  have hsumq : ∀ M : J → Modules.{u, u} B S hS Y.obj Y.property, (∀ j,
+      (M j).IsQuasicoherentOnSite) →
       (∐ M).IsQuasicoherentOnSite := fun M hM ↦
-    isQuasicoherentOnSite_of_isColimit_cofan B S hS Y.1 Y.2 _ (colimit.isColimit _) hM
+    isQuasicoherentOnSite_of_isColimit_cofan B S hS Y.obj Y.property _ (colimit.isColimit _) hM
   have : P.IsClosedUnderColimitsOfShape (Discrete J) :=
-    isClosedUnderCoproducts_quasicoherentDerivedCategory B S hS Y.1 Y.2 J hsumq
+    isClosedUnderCoproducts_quasicoherentDerivedCategory B S hS Y.obj Y.property J hsumq
   have := Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
     AddCommGrpCat.{u} J
   have : ∀ n : ℤ, PreservesColimitsOfShape (Discrete J)
-      (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) n) := fun n ↦
+      (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) n) := fun n ↦
     Stacks.Duality.preservesColimitsOfShape_derivedHomologyFunctor _ n
   have : ∀ n : ℤ, PreservesColimitsOfShape (Discrete J)
       (DerivedCategory.homologyFunctor AddCommGrpCat.{u} n) := fun n ↦
     Stacks.Duality.preservesColimitsOfShape_derivedHomologyFunctor _ n
   have : ∀ a : ℤ, PreservesColimitsOfShape (Discrete J)
-      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) a) := fun a ↦ by
+      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) a) := fun a ↦ by
     have := preservesColimitsOfShape_discrete_derivedCategoryQ_modules B S hS Y J
     have : PreservesColimitsOfShape (Discrete J)
-        (CochainComplex.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) a) :=
+        (CochainComplex.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) a) :=
       inferInstanceAs (PreservesColimitsOfShape (Discrete J)
-        (HomologicalComplex.single (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ) a))
+        (HomologicalComplex.single (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ) a))
     exact preservesColimitsOfShape_of_natIso
-      (DerivedCategory.singleFunctorIsoCompQ (Modules.{u, u} B S hS Y.1 Y.2) a).symm
+      (DerivedCategory.singleFunctorIsoCompQ (Modules.{u, u} B S hS Y.obj Y.property) a).symm
   -- the inputs of the dévissage
-  have hGE : ∀ (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) (b : ℤ), E.IsGE b →
+  have hGE : ∀ (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) (b : ℤ), E.IsGE b →
       (RF.obj E).IsGE b := fun E b hE ↦
     Stacks.SmallDerivedCategory.isGE_obj_of_isGE F RF α hcomp E b hE
-  have hsingle : ∀ (a : ℤ) (M : J → Modules.{u, u} B S hS Y.1 Y.2), (∀ j, 𝒜 (M j)) →
+  have hsingle : ∀ (a : ℤ) (M : J → Modules.{u, u} B S hS Y.obj Y.property), (∀ j, 𝒜 (M j)) →
       IsIso (sigmaComparison RF fun j ↦
-        (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) a).obj (M j)) :=
+        (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) a).obj (M j)) :=
     fun a M hM ↦
       Stacks.DerivedFunctor.Coproducts.isIso_sigmaComparison_singleFunctor_of_rightDerived
         F RF α hres a M (hsum M)
         (fun n hn ↦ ⟨fun j ↦ hvan _ (hM j) n hn, hvan _ (hsumq M hM) n hn⟩)
-  have hRF : ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
+  have hRF : ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
       ∀ p : ℤ, ((1 : ℕ) : ℤ) ≤ p → IsZero ((F.rightDerivedPlus p).obj M) := by
     intro M hM p hp
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, p = n := ⟨p.toNat, by omega⟩
@@ -199,12 +207,13 @@ theorem isIso_sigmaComparison_rightDerived_pushforwardGlobalSections_of_isAffine
       P RF J (fun E a hE ↦ P.le_shift a E hE)
       (fun E a hE ↦ DerivedCategoryB.derivedCategoryB_truncLT_obj 𝒜 hWS (a + 1) E hE)
       (fun E a hE ↦ DerivedCategoryB.derivedCategoryB_truncGE_obj 𝒜 hWS a E hE) 1
-      (fun E hE hle n hn ↦ isZero_homology_rightDerived_of_isZero_gt_unbounded B S hS Y.1 Y.2
+      (fun E hE hle n hn ↦
+          isZero_homology_rightDerived_of_isZero_gt_unbounded B S hS Y.obj Y.property
         F RF α 1 hRF E hE 0 (fun j hj ↦ DerivedCategory.isZero_of_isLE E 0 j hj) n (by omega))
       (fun K' a hK' ↦ by
         have h := Stacks.DerivedFunctor.Coproducts.isIso_sigmaComparison_of_isGE_of_weakSerre
           RF 𝒜 hWS hGE hsingle a (fun i ↦ (K' i).obj) (fun i ↦ (K' i).property) hK'
-        have := (hdiag K').1 (preservesColimit_discreteFunctor_of_isIso_sigmaComparison _ _ h)
+        have := (hdiag K').1 (PreservesCoproduct.of_iso_comparison _ _ (i := h))
         infer_instance)
   -- back from `D_QCoh` to `D(𝒪_Y)`
   let K' : J → P.FullSubcategory := fun j ↦ ⟨K j, hK j⟩

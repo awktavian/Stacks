@@ -39,6 +39,15 @@ affine opens `g : Spec A ⟶ S`:
 * [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.additive_zariskiPullbackModules
+attribute [local instance] Stacks.Adequate.BigSite.additive_zariskiPushforwardModules
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.isGrothendieckAbelian_ringedSite
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.additive_openRestrict
+attribute [local instance] Stacks.Adequate.preservesFiniteLimits_openRestrict
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -47,8 +56,6 @@ universe u
 
 namespace Stacks.Adequate
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 attribute [local instance] Stacks.Cohomology.FreeYonedaUnivLE.enoughInjectives_essentiallySmallSite
   Stacks.Cohomology.FreeYonedaUnivLE.hasExt_essentiallySmallSite
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
@@ -59,25 +66,33 @@ variable {τ : CoveringTopology} (𝒮 : AlgebraicGeometry.BigSite.{u} τ) {S T 
 
 /-! ### Exactness of restriction to an open subscheme -/
 
+omit [IsOpenImmersion g] in
 /-- The pullback of modules along the open immersion `g`, on the small Zariski sites, is
 additive. -/
-instance additive_zariskiOpenPullback : (zariskiOpenHom g).toModulesHom.pullbackModules.Additive :=
+theorem additive_zariskiOpenPullback : (zariskiOpenHom g).toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive (zariskiOpenHom g)
 
+attribute [local instance] Stacks.Adequate.additive_zariskiOpenPullback
+
+omit [IsOpenImmersion g] in
 /-- The pullback of modules along `g` preserves finite colimits, being a left adjoint. -/
-instance preservesFiniteColimits_zariskiOpenPullback :
+theorem preservesFiniteColimits_zariskiOpenPullback :
     PreservesFiniteColimits (zariskiOpenHom g).toModulesHom.pullbackModules :=
   have := (RingedToposHom.pullbackAdjPushforwardModules
     (zariskiOpenHom g)).leftAdjoint_preservesColimits.{0, 0}
   PreservesColimitsOfSize.preservesFiniteColimits _
 
+attribute [local instance] Stacks.Adequate.preservesFiniteColimits_zariskiOpenPullback
+
 /-- The pullback of modules along `g` preserves finite limits: it is isomorphic to restriction to
 the open subscheme `T`, a pushforward. -/
-instance preservesFiniteLimits_zariskiOpenPullback :
+theorem preservesFiniteLimits_zariskiOpenPullback :
     PreservesFiniteLimits (zariskiOpenHom g).toModulesHom.pullbackModules :=
   have : PreservesFiniteLimits (zariskiOpenRestrictFunctor g) :=
     SheafOfModules.preservesFiniteLimits_pushforward _
   preservesFiniteLimits_of_natIso (zariskiOpenPullbackIso g).symm
+
+attribute [local instance] Stacks.Adequate.preservesFiniteLimits_zariskiOpenPullback
 
 /-! ### K-flat models -/
 

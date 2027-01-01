@@ -72,7 +72,7 @@ and along `g`, read through the two composition comparisons. This is the mate co
 `AlgebraicGeometry.smallEtaleMorphism_comp_pushforwardIso`, and it is what lets a section over
 `Y` be recognised after base change to a fibre product. -/
 public theorem smallPullbackAdjunction_unit_app_comp {W : B.Scheme} (g : W ⟶ X)
-    (G : Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1))) :
+    (G : Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1))) :
     (BigEtaleSite.smallPullbackAdjunction B f (Type (u + 1))).unit.app G ≫
         (BigEtaleSite.smallPushforward B f (Type (u + 1))).map
           ((BigEtaleSite.smallPullbackAdjunction B g (Type (u + 1))).unit.app
@@ -104,7 +104,7 @@ public theorem smallPullbackAdjunction_unit_app_comp {W : B.Scheme} (g : W ⟶ X
 `Y`, the two inverse images of `f^{-1}G` along the projections of `X ×_Y X` are canonically
 isomorphic, both being an inverse image along the common composite with `f`. -/
 public def smallEtaleCanonicalDescentIso
-    (G : Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1))) :
+    (G : Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1))) :
     (BigEtaleSite.smallInverseImage B (pullback.fst f f) (Type (u + 1))).obj
         ((BigEtaleSite.smallInverseImage B f (Type (u + 1))).obj G) ≅
       (BigEtaleSite.smallInverseImage B (pullback.snd f f) (Type (u + 1))).obj
@@ -116,7 +116,7 @@ public def smallEtaleCanonicalDescentIso
     ((smallEtaleMorphism_comp_inverseImageIso B (pullback f f) X Y
       (pullback.snd f f) f).app G).symm
 
-variable (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)))
+variable (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
 
 /-- The first of the two arrows `f_*F ⟶ f_{1,*}p^{-1}F` of the equalizer presentation: the unit
 of `p^{-1} ⊣ p_*`, pushed forward along `f` and read through `f_*p_* ≅ f_{1,*}`. -/
@@ -154,7 +154,7 @@ public def smallEtaleDescentArrowSnd :
 /-- The sheaf on the small étale site of `Y` attached to a descent datum `(F, φ)`: the equalizer
 of the two arrows `f_*F ⟶ f_{1,*}p^{-1}F`. -/
 public def smallEtaleDescentSheaf :
-    Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1)) :=
+    Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)) :=
   equalizer (smallEtaleDescentArrowFst B f F) (smallEtaleDescentArrowSnd B f F φ)
 
 /-- The inclusion of the sheaf attached to a descent datum into the direct image of the datum. -/

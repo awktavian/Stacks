@@ -1,6 +1,7 @@
 module
 
 public import StacksCore.Tactic.StacksAttribute
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SliceRestrictionFinite
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeQuasicoherentExtension
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeQuasicoherentSubobjectsDirected
 
@@ -43,6 +44,13 @@ lies in one of them.
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -50,12 +58,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` of the cohomology of modules
-leaves a stuck universe constraint against `Modules.{u, u}`; the abelian structure used here is the
-one at the pinned universes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hX : IsAlgebraicSpace B S hS X}
@@ -73,10 +75,17 @@ theorem ChartSubmodule.finiteTypeQuasicoherentSubobjectProperty_mk
   have hft : (D.toSubmodule F).toSheafOfModules.IsFiniteType :=
     Stacks.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite _
       (D.isFiniteTypeOnSite_toSubmodule hF)
-  exact ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso (Subobject.underlyingIso _).symm hqc,
-    Stacks.SheafOfModules.isFiniteType_of_epi
-      (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O))
-      (Subobject.underlyingIso (D.toSubmodule F).ι).inv hft⟩
+  let e := Subobject.underlyingIso (D.toSubmodule F).ι
+  have h1 : SheafOfModules.IsQuasicoherentOnSite
+      ((Subobject.mk (D.toSubmodule F).ι : Modules.{u, u} B S hS X hX)) :=
+    SheafOfModules.IsQuasicoherentOnSite.of_iso e.symm hqc
+  have he : Epi e.inv := @IsIso.epi_of_iso _ _ _ _ e.inv (Iso.isIso_inv e)
+  have h2 : SheafOfModules.IsFiniteType
+      ((Subobject.mk (D.toSubmodule F).ι : Modules.{u, u} B S hS X hX)) :=
+    Stacks.SheafOfModules.SliceFinite.isFiniteType_of_epi
+      (Rs := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O))
+      e.inv hft
+  exact ⟨h1, h2⟩
 
 /-- **Stacks 0829, the colimit assertion.**  Let `X` be a quasi-compact and quasi-separated
 algebraic space over a scheme `S` and let `F` be a quasi-coherent `𝒪_X`-module.  Then `F` is the
@@ -93,7 +102,7 @@ theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs
     (F : Modules.{u, u} B S hS X hX) [F.IsQuasicoherentOnSite] :
     Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS X hX F)) := by
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X hX).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS X)
+    change EssentiallySmall.{u} (SmallEtale B S hS X)
     infer_instance
   have _ : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X hX) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
@@ -121,14 +130,14 @@ theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs
       intro Y g hg
       obtain ⟨O, e, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ g).1 hg
       refine Sieve.downward_closed _ ?_ e
-      obtain ⟨D, hD⟩ := hP (openChart B S hS X Z O.down.1) _ (Category.comp_id _)
+      obtain ⟨D, hD⟩ := hP (openChart B S hS X Z O.down.val) _ (Category.comp_id _)
         (isAffine_chartScheme_openChart B S hS X Z O.down)
-        (chartRes F (openChartInclusion B S hS X Z O.down.1) x)
-      let k : (D.toSubmodule F).toSheafOfModules.val.obj (op (openChart B S hS X Z O.down.1)) :=
-        (⟨_, hD⟩ : (D.toSubmodule F).obj (op (openChart B S hS X Z O.down.1)))
+        (chartRes F (openChartInclusion B S hS X Z O.down.val) x)
+      let k : (D.toSubmodule F).toSheafOfModules.val.obj (op (openChart B S hS X Z O.down.val)) :=
+        (⟨_, hD⟩ : (D.toSubmodule F).obj (op (openChart B S hS X Z O.down.val)))
       refine ⟨(((Subobject.underlyingIso (D.toSubmodule F).ι).inv ≫
-        Subobject.ofLE _ T (hle D)).val.app (op (openChart B S hS X Z O.down.1))) k, ?_⟩
-      exact congrArg (fun φ => φ.val.app (op (openChart B S hS X Z O.down.1)) k) (hfac D)
+        Subobject.ofLE _ T (hle D)).val.app (op (openChart B S hS X Z O.down.val))) k, ?_⟩
+      exact congrArg (fun φ => φ.val.app (op (openChart B S hS X Z O.down.val)) k) (hfac D)
     have : IsIso T.arrow := isIso_of_mono_of_epi _
     exact Subobject.eq_top_of_isIso_arrow T
   exact ⟨isColimitSubobjectCocone_of_iSup_eq_top

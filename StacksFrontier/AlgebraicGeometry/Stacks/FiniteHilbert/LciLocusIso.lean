@@ -86,16 +86,17 @@ invariant under restriction along an isomorphism of base objects and under compo
 isomorphism of presheaves. -/
 theorem RelativeMapData.holdsOnEveryEtaleChart_map_ofHom_iff (φ : P ≅ Q)
     (D : RelativeMapData Q) (prop : MorphismProperty Scheme.{u}) :
-    Space.HoldsOnEveryEtaleChart B P.U.left.1 P.U.left.2 prop (ofHom φ.hom D).map.hom ↔
-      Space.HoldsOnEveryEtaleChart B Q.U.left.1 Q.U.left.2 prop D.map.hom := by
-  have h1 : Space.HoldsOnEveryEtaleChart B P.U.left.1 P.U.left.2 prop (ofHom φ.hom D).map.hom ↔
-      Space.HoldsOnEveryEtaleChart B P.U.left.1 P.U.left.2 prop
+    Space.HoldsOnEveryEtaleChart B P.U.left.obj P.U.left.property prop (ofHom φ.hom D).map.hom ↔
+      Space.HoldsOnEveryEtaleChart B Q.U.left.obj Q.U.left.property prop D.map.hom := by
+  have h1 : Space.HoldsOnEveryEtaleChart B P.U.left.obj P.U.left.property prop
+      (ofHom φ.hom D).map.hom ↔
+      Space.HoldsOnEveryEtaleChart B P.U.left.obj P.U.left.property prop
         ((OverShriek.relocalizeRestrict φ.hom.f.left).map D.map.hom) := by
     have _ := RelativeMapData.isIso_restrictYonedaHom_coverComparison φ.hom
     rw [map_hom_ofHom]
-    exact Space.holdsOnEveryEtaleChart_iso_comp_iff B P.U.left.1 P.U.left.2 prop _ _
-  exact h1.trans (Space.holdsOnEveryEtaleChart_relocalizeRestrict_iff B Q.U.left.1 P.U.left.1
-    Q.U.left.2 P.U.left.2 φ.hom.f.left prop D.map.hom)
+    exact Space.holdsOnEveryEtaleChart_iso_comp_iff B P.U.left.obj P.U.left.property prop _ _
+  exact h1.trans (Space.holdsOnEveryEtaleChart_relocalizeRestrict_iff B Q.U.left.obj P.U.left.obj
+    Q.U.left.property P.U.left.property φ.hom.f.left prop D.map.hom)
 
 /-- **The local complete intersection locus is closed under isomorphism.** An isomorphism of
 quintuples transports a set of data exhibiting the relative map of the target to one for the

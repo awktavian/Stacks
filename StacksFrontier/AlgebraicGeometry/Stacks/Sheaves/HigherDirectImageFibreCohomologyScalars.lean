@@ -76,11 +76,12 @@ comma category of arrows `y ⟶ L(x)`. -/
 def compatibleSectionsEquivSections {C D : Type*} [Category* C] [Category* D] (L : C ⥤ D)
     (F : C ⥤ AddCommGrpCat.{a}) (d : D) :
     compatibleSections L F d ≃ (StructuredArrow.proj d L ⋙ F ⋙ forget AddCommGrpCat).sections where
-  toFun s := ⟨fun A => s.1 A.right A.hom, fun {A A'} k => by
-    change F.map k.right (s.1 A.right A.hom) = s.1 A'.right A'.hom
-    rw [s.2 A.right A'.right k.right A.hom, StructuredArrow.w k]⟩
-  invFun t := ⟨fun x γ => t.1 (StructuredArrow.mk γ), fun x x' k γ =>
-    t.2 (StructuredArrow.homMk k rfl : StructuredArrow.mk γ ⟶ StructuredArrow.mk (γ ≫ L.map k))⟩
+  toFun s := ⟨fun A => s.val A.right A.hom, fun {A A'} k => by
+    change F.map k.right (s.val A.right A.hom) = s.val A'.right A'.hom
+    rw [s.property A.right A'.right k.right A.hom, StructuredArrow.w k]⟩
+  invFun t := ⟨fun x γ => t.val (StructuredArrow.mk γ), fun x x' k γ =>
+    t.property
+      (StructuredArrow.homMk k rfl : StructuredArrow.mk γ ⟶ StructuredArrow.mk (γ ≫ L.map k))⟩
   left_inv s := rfl
   right_inv t := rfl
 
@@ -166,8 +167,8 @@ def objectFibreSectionsEquiv (M : SheafOfModules.{max (u + 1) a} OX) :
 object of the 2-fibre product. -/
 lemma objectFibreSectionsEquiv_apply (M : SheafOfModules.{max (u + 1) a} OX)
     (s : compatibleSections (g).op M.val.presheaf (op y)) (P : (ObjectFibre B S hS f.hom c y)ᵒᵖ) :
-    (objectFibreSectionsEquiv B S hS f c τ y M s).1 P =
-      s.1 (op P.unop.y) ((E).obj P.unop).hom.op := rfl
+    (objectFibreSectionsEquiv B S hS f c τ y M s).val P =
+      s.val (op P.unop.y) ((E).obj P.unop).hom.op := rfl
 
 
 
@@ -230,7 +231,7 @@ def objectFibreSectionsLinearEquiv (M : SheafOfModules.{max (u + 1) a} OX) :
       intro z
       rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, eqToHom_trans, eqToHom_refl]
       rfl
-    let m : M.val.obj (op P.unop.y) := s.1 (op P.unop.y) ((E).obj P.unop).hom.op
+    let m : M.val.obj (op P.unop.y) := s.val (op P.unop.y) ((E).obj P.unop).hom.op
     let A : (OX).obj.obj (op P.unop.y) :=
       ((eqToHom (moduleFunctoriality.{u, u + 1, u, a, u + 1, u} B S hS 𝒳.val.val.p 𝒴.val.val.p
         𝒳.val.isFiberedInGroupoids 𝒴.val.isFiberedInGroupoids g
@@ -287,11 +288,25 @@ object `y` of `𝒴` lying over `V`, the `n`-th derived presheaf direct image of
 regarded as an `𝒪_𝒴(y)`-module through `objectFibreScalarMap`. -/
 def derivedModulePresheafDirectImageEvaluationLinearIso (n : ℕ)
     (F : SheafOfModules.{max (u + 1) a} OX) :
+    haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS 𝒳.val.val.p τ
+    haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+      𝒳.val.val.p τ
+    haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+      (objectFibreStructure B S hS f.hom c y) τ
+    haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+      (objectFibreStructure B S hS f.hom c y) τ
     (PresheafOfModules.evaluation (OY).obj (op y)).obj
         (((modulePresheafDirectImage.{u, w, a} B S hS f τ).rightDerived n).obj F) ≅
       (ModuleCat.restrictScalars.{max (u + 1) a} (objectFibreScalarMap B S hS f c τ y)).obj
         ((globalModuleCohomology.{u + 1, u, u, a} (Of) n).obj
           ((objectFibreModuleInverseImage.{u, w, a} B S hS f c τ y).obj F)) :=
+  haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS 𝒳.val.val.p τ
+  haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+    𝒳.val.val.p τ
+  haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+    (objectFibreStructure B S hS f.hom c y) τ
+  haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+    (objectFibreStructure B S hS f.hom c y) τ
   (Functor.rightDerivedCompIso (modulePresheafDirectImage.{u, w, a} B S hS f τ)
       (PresheafOfModules.evaluation (OY).obj (op y)) n).symm.app F ≪≫
     (Functor.rightDerivedIsoOfNatIso
@@ -310,6 +325,10 @@ global sections of its structure sheaf (Stacks 071H), with scalars restricted al
 of functions `objectFibreScalarMap`. -/
 abbrev objectFibreModuleCohomologyModule (n : ℕ) (F : SheafOfModules.{max (u + 1) a} OX) :
     ModuleCat.{max (u + 1) a} ((OY).obj.obj (op y)) :=
+  haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+    (objectFibreStructure B S hS f.hom c y) τ
+  haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+    (objectFibreStructure B S hS f.hom c y) τ
   (ModuleCat.restrictScalars.{max (u + 1) a} (objectFibreScalarMap B S hS f c τ y)).obj
     ((globalModuleCohomology.{u + 1, u, u, a} (Of) n).obj
       ((objectFibreModuleInverseImage.{u, w, a} B S hS f c τ y).obj F))
@@ -321,6 +340,9 @@ restriction maps are those of the derived presheaf direct image of sheaves of mo
 the identification of the values (`derivedModulePresheafDirectImageEvaluationLinearIso`). -/
 def objectFibreModuleCohomologyPresheafOfModules (n : ℕ) (F : SheafOfModules.{max (u + 1) a} OX) :
     PresheafOfModules.{max (u + 1) a} (OY).obj :=
+  haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS 𝒳.val.val.p τ
+  haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+    𝒳.val.val.p τ
   (((modulePresheafDirectImage.{u, w, a} B S hS f τ).rightDerived n).obj F).copyObj
     (fun y => objectFibreModuleCohomologyModule.{u, w, a} B S hS f c τ y.unop n F)
     (fun y => derivedModulePresheafDirectImageEvaluationLinearIso.{u, w, a} B S hS f c τ y.unop n F)
@@ -349,12 +371,24 @@ cohomology of the 2-fibre product because `pr⁻¹` preserves injectives (Stacks
 presheaf of O_Y-modules y ↦ H^n((Sch/V) ×_{y,Y} X, pr^{-1} F)"]
 def moduleHigherDirectImageIsoSheafifyFibreModuleCohomology (n : ℕ)
     (F : SheafOfModules.{max (u + 1) a} OX) :
+    haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS 𝒳.val.val.p τ
+    haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+      𝒳.val.val.p τ
+    haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS 𝒴.val.val.p τ
+    haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+      𝒴.val.val.p τ
     ((moduleSheafPushforward.{u, u + 1, u, a, u + 1, u} B S hS 𝒳.val.val.p 𝒴.val.val.p
         𝒳.val.isFiberedInGroupoids 𝒴.val.isFiberedInGroupoids g
         (CatFiberedInGroupoids.homFunctor_comp_p f.hom) (B.baseTopology τ)
         (B.baseTopology_le_topology τ)).rightDerived n).obj F ≅
       (PresheafOfModules.sheafification.{max (u + 1) a} (𝟙 (OY).obj)).obj
         (objectFibreModuleCohomologyPresheafOfModules.{u, w, a} B S hS f c τ n F) :=
+  haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS 𝒳.val.val.p τ
+  haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+    𝒳.val.val.p τ
+  haveI := hasSheafify_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS 𝒴.val.val.p τ
+  haveI := wEqualsLocallyBijective_addCommGrpCat_associatedTopology_ofLargeSite.{u, a} B S hS
+    𝒴.val.val.p τ
   (moduleHigherDirectImageIsoSheafify.{u, w, a} B S hS f τ n).app F ≪≫
     (PresheafOfModules.sheafification.{max (u + 1) a} (𝟙 (OY).obj)).mapIso
       (PresheafOfModules.isoCopyObj _ _ _)

@@ -127,14 +127,13 @@ The surjectivity of the direct sum of the maps below is proved in
 * [Stacks Project, Tag 0ADU](https://stacks.math.columbia.edu/tag/0ADU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
+
 @[expose] public noncomputable section
 
 open CategoryTheory
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -159,13 +158,13 @@ At `ℱ = 𝒪_X` this is
 theorem isQuasicoherentOnSite_directImageAlgebraCoextendScalars (π : Y ⟶ X)
     (hπ : IsAffineHom B S hS π.hom)
     (hfp : (pushforwardStructureModule B S hS π).IsFinitePresentationOnSite)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
     ((directImageAlgebraCoextendScalars B S hS π).obj F).IsQuasicoherentOnSite :=
   (isQuasicoherentOnSite_restrictScalars_structureSharp_iff B S hS π hπ
       ((directImageAlgebraCoextendScalars B S hS π).obj F)).1
     (SheafOfModules.IsQuasicoherentOnSite.of_iso
       ((restrictCoextendNatIsoInternalHom B S hS π).app F).symm
-      (isQuasicoherentOnSite_internalHomSheafSmall B S hS X.1 X.2
+      (isQuasicoherentOnSite_internalHomSheafSmall B S hS X.obj X.property
         (pushforwardStructureModule B S hS π) F
         (isQuasicoherentOnSite_restrictScalars_structureRingSheafDirectImage B S hS π hπ)
         hF hfp))
@@ -182,7 +181,7 @@ The construction needs no hypothesis on `π`; it is the hom-set bijection
 is the relative dualizing module `ω_{Y/X}` of [Stacks, Tag 0GUZ], by
 `AlgebraicGeometry.Space.affinePushforwardRightAdjoint_obj_unit`. -/
 def affinePushforwardRightAdjoint (π : Y ⟶ X) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2 :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property :=
   directImageAlgebraCoextendScalars B S hS π ⋙ directImageAlgebraPullback B S hS π
 
 /-- **`π^!𝒪_X` is the relative dualizing module `ω_{Y/X}`** of [Stacks, Tag 0GUZ].  This holds on
@@ -200,7 +199,7 @@ and a quasi-coherent `ℱ`: the quasi-inverse of Stacks 08AI carries quasi-coher
 theorem isQuasicoherentOnSite_affinePushforwardRightAdjoint_obj (π : Y ⟶ X)
     (hπ : IsAffineHom B S hS π.hom)
     (hfp : (pushforwardStructureModule B S hS π).IsFinitePresentationOnSite)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
     ((affinePushforwardRightAdjoint B S hS π).obj F).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_directImageAlgebraPullback B S hS π hπ
     ((directImageAlgebraCoextendScalars B S hS π).obj F)
@@ -215,7 +214,7 @@ quasi-coherent and `π` is affine.  At `ℱ = 𝒪_X` it is
 def moduleDirectImage_affinePushforwardRightAdjointIso (π : Y ⟶ X)
     (hπ : IsAffineHom B S hS π.hom)
     (hfp : (pushforwardStructureModule B S hS π).IsFinitePresentationOnSite)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
     (directImageAlgebraCoextendScalars B S hS π).obj F ≅
       (moduleDirectImage B S hS π).obj
         ((affinePushforwardRightAdjoint B S hS π).obj F) :=
@@ -235,10 +234,10 @@ followed by `AlgebraicGeometry.Space.restrictCoextendNatIsoInternalHom`. -/
 def modulePushforward_affinePushforwardRightAdjointIso (π : Y ⟶ X)
     (hπ : IsAffineHom B S hS π.hom)
     (hfp : (pushforwardStructureModule B S hS π).IsFinitePresentationOnSite)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
     (modulePushforward B S hS π).obj
         ((affinePushforwardRightAdjoint B S hS π).obj F) ≅
-      smallEtaleInternalHomSmall B S hS X.1 X.2 (pushforwardStructureModule B S hS π) F :=
+      smallEtaleInternalHomSmall B S hS X.obj X.property (pushforwardStructureModule B S hS π) F :=
   ((directImageAlgebraRestrictScalars B S hS π).mapIso
       (moduleDirectImage_affinePushforwardRightAdjointIso B S hS π hπ hfp F hF)).symm ≪≫
     (restrictCoextendNatIsoInternalHom B S hS π).app F
@@ -265,8 +264,8 @@ source uses for the same purpose; see the module documentation. -/
 def homEquivAffinePushforwardRightAdjoint (π : Y ⟶ X)
     (hπ : IsAffineHom B S hS π.hom)
     (hfp : (pushforwardStructureModule B S hS π).IsFinitePresentationOnSite)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) (hN : N.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (N : Modules.{u, u} B S hS Y.obj Y.property) (hN : N.IsQuasicoherentOnSite) :
     (N ⟶ (affinePushforwardRightAdjoint B S hS π).obj F) ≃
       ((modulePushforward B S hS π).obj N ⟶ F) :=
   (Iso.homCongr
@@ -294,7 +293,7 @@ def relativeDualizingTrace (π : Y ⟶ X) (hπ : IsAffineHom B S hS π.hom)
     (hfp : (pushforwardStructureModule B S hS π).IsFinitePresentationOnSite) :
     (modulePushforward B S hS π).obj (relativeDualizingModule B S hS π) ⟶
       SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) :=
   (modulePushforward_relativeDualizingModuleIso B S hS π hπ hfp).hom ≫
     dualizingTrace B S hS π
 
@@ -309,8 +308,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
 
-variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
 
 /-- **The maps `σ : π_*(ℐ^n) ⟶ ℱ` of [Stacks, Tag 0GUZ].**
@@ -325,10 +324,10 @@ morphism `π` is affine.
 
 These are the maps whose direct sum [Stacks, Tag 0GUZ] asserts to be surjective; the
 surjectivity is `AlgebraicGeometry.Space.exists_epi_biproduct_idealSheafPowPushforward`. -/
-def resolutionSituationSigma (hX : IsNoetherian B S hS hZ X.1)
+def resolutionSituationSigma (hX : IsNoetherian B S hS hZ X.obj)
     (hfp : (pushforwardStructureModule B S hS
       (D.piHom B S hS hZ X hqc hqs)).IsFinitePresentationOnSite)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (n : ℕ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) (n : ℕ)
     (s : (SheafOfModules.idealSheafPow D.I n).toSheafOfModules ⟶
       (affinePushforwardRightAdjoint B S hS (D.piHom B S hS hZ X hqc hqs)).obj F) :
     idealSheafPowPushforward B S hS (D.piHom B S hS hZ X hqc hqs) D.I n ⟶ F :=

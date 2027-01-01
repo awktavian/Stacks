@@ -67,7 +67,7 @@ namespace AlgebraicGeometry.Space
 universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-  (Z Y D : ClosedSubspaces B S hS X.1)
+  (Z Y D : ClosedSubspaces B S hS X.obj)
 
 /-- **The sum read on the chart on which it is formed.** If the sum `Z + Y` is an effective
 Cartier divisor on `X`, then on the surjective étale scheme chart
@@ -126,15 +126,15 @@ ideals of `Z` and `Y` is the sum `Z + Y` of Stacks 083U: that chartwise formula 
 it determines a closed subspace. -/
 @[stacks 083W "identification with the sum"]
 theorem eq_sumClosedSubspaces_of_definingIdealAt_eq_mul
-    (hD : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
+    (hD : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
       (A ⟶ sumAtlasChart B S hS X) →
         definingIdealAt B S hS X D (op A) =
           definingIdealAt B S hS X Z (op A) * definingIdealAt B S hS X Y (op A)) :
     D = sumClosedSubspaces B S hS X Z Y := by
   refine eq_sumOfChart_of_definingIdealAt B S hS X (atlasHom_surjective B S hS X)
     (atlasHom_etale B S hS X) Z Y D fun A hA m => ?_
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) := hA
   exact ((hD A hA m).trans
     (definingIdealAt_sumClosedSubspaces_of_isAffine B S hS X Z Y A m).symm).trans
     (definingIdealAt_sumClosedSubspaces B S hS X Z Y A m)
@@ -144,8 +144,8 @@ ideal sheaves `ℐ` and `𝒥`.  If `ℐ𝒥` defines an effective Cartier divis
 `Y` are effective Cartier divisors and `D = Z + Y`. -/
 @[stacks 083W]
 theorem isEffectiveCartierDivisor_of_definingIdealAt_eq_mul
-    (hD : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
+    (hD : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
       (A ⟶ sumAtlasChart B S hS X) →
         definingIdealAt B S hS X D (op A) =
           definingIdealAt B S hS X Z (op A) * definingIdealAt B S hS X Y (op A))

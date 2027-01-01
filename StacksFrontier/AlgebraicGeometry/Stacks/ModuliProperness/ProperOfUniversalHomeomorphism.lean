@@ -61,12 +61,12 @@ theorem isProper_of_universalHomeomorphism_of_isProper_comp
     (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M hM)
     (hf : AlgebraicStacks.UniversalHomeomorphism B S hS f)
     (p : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS Y hY) (hp : AlgebraicStacks.IsProper B S hS p)
-    (g : M ⟶ Y) (hfg : Nonempty (f.hom ≫ (associatedMap B S hS g).1 ≅ p.hom))
+    (g : M ⟶ Y) (hfg : Nonempty (f.hom ≫ (associatedMap B S hS g).val ≅ p.hom))
     (hg : Space.IsLocallyOfFiniteType B S hS g) :
     Space.IsProper B S hS g := by
   obtain ⟨e⟩ := hfg
   let G : algebraicSpaceStack.{u, w} B S hS M hM ⟶ algebraicSpaceStack.{u, w} B S hS Y hY :=
-    Bicategory.InducedBicategory.mkHom (associatedMap B S hS g).1
+    Bicategory.InducedBicategory.mkHom (associatedMap B S hS g).val
   have hcomp : f ≫ G = p := Bicategory.InducedBicategory.hom_ext (hom_eq_of_hom₂ B S hS e.hom)
   have hrep : IsRepresentableByAlgebraicSpaces B S hS G.hom.hom :=
     isRepresentableByAlgebraicSpaces_of_isAlgebraicStack B S hS

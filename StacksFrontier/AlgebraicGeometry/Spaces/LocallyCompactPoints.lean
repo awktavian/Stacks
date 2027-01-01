@@ -50,7 +50,7 @@ theorem Scheme.hasBasis_nhds_isOpen_isCompact {X : Scheme.{u}} (x : X) :
     (nhds x).HasBasis (fun U : Set X ↦ IsOpen U ∧ IsCompact U ∧ x ∈ U) id :=
   (nhds_basis_opens x).to_hasBasis (fun O ⟨hxO, hO⟩ ↦ by
       obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAO⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hxO hO
-      exact ⟨A, ⟨A.2, hA.isCompact, hxA⟩, hAO⟩)
+      exact ⟨A, ⟨A.is_open', hA.isCompact, hxA⟩, hAO⟩)
     fun U ⟨hU, _, hxU⟩ ↦ ⟨U, ⟨hxU, hU⟩, subset_rfl⟩
 
 namespace Space

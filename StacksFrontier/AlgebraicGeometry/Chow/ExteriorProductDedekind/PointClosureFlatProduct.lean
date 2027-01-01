@@ -153,8 +153,8 @@ theorem exists_genericPoint_of_mem_genericPoints_product (I : X.IdealSheafData)
         (pullback.fst (pullback.snd f g) K.subschemeι ≫ pullback.fst f g)
         I.subschemeι : Scheme.{u}) :=
       ⟨closure {(productSubschemeIso f g K I).inv.base ξ}, hξ'⟩
-    have hW : W.2.1.genericPoint = (productSubschemeIso f g K I).inv.base ξ :=
-      (W.2.1.isGenericPoint_genericPoint isClosed_closure).eq isGenericPoint_closure
+    have hW : W.property.1.genericPoint = (productSubschemeIso f g K I).inv.base ξ :=
+      (W.property.1.isGenericPoint_genericPoint isClosed_closure).eq isGenericPoint_closure
     have htr := toNat_residueTrdeg_genericPoint (pullback.snd _ I.subschemeι) W r
       (relativeDimension_pullback_snd _ I.subschemeι r hq)
     rw [hW] at htr
@@ -205,7 +205,7 @@ theorem fst_eq_and_relativeDimension_of_closedSubschemeCycleCoeff_product_ne_zer
   split_ifs at hv with hex
   · obtain ⟨ξ, hξ, hk⟩ := hex
     obtain ⟨η, hη, hηpt, hηdim⟩ := exists_genericPoint_of_mem_genericPoints_product C f g K
-      (integralComponentAt a) r hK ξ.1 ξ.2
+      (integralComponentAt a) r hK ξ.val ξ.property
     have ha := integralComponentAt_subschemeι_of_mem_genericPoints a η hη
     rw [ha, hξ] at hηpt
     rw [ha, hξ, hk] at hηdim

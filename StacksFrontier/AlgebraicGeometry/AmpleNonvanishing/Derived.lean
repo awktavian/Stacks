@@ -231,7 +231,7 @@ theorem exists_nonzero_hypercohomology_tensorPower (X : Scheme.{u}) (L : X.Modul
         ((derivedModuleGlobalSections
             (Stacks.SheafOfModules.ringedSite X.toRingedSpace.sheaf)).obj
           (((Stacks.Cohomology.TorAmplitude.derTensor X.toRingedSpace).tensor.obj
-              ((Stacks.Injectives.grothendieckModelEquiv X.Modules).inverse.obj K.1)).obj
+              ((Stacks.Injectives.grothendieckModelEquiv X.Modules).inverse.obj K.obj)).obj
             (DerivedCategory.Q.obj
               ((HomologicalComplex.single (Stacks.DerivedTensor.RingedSite.Modules X.sheaf)
                 (ComplexShape.up ℤ) 0).obj (tensorPowModule X L (n : ℤ))))))) := by

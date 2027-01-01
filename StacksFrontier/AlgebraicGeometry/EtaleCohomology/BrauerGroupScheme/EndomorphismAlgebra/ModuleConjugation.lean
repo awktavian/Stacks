@@ -51,7 +51,7 @@ private theorem algEquiv_eq_conjugate_of_dual
   let T := LinearMap.applyₗ z ∘ₗ α.toLinearMap ∘ₗ LinearMap.smulRightₗ v
   have hT (x : P) : T x = α (LinearMap.smulRight v x) z := rfl
   have hcomm (A : Module.End R P) (x : P) : T (A x) = α A (T x) := by
-    simp only [hT, ← Module.End.mul_apply, ← map_mul]
+    simp only [hT, ← mul_apply_eq_comp, ← map_mul]
     congr
     ext
     simp
@@ -96,13 +96,13 @@ private lemma ringHom_rankOne_ne_zero
         LinearMap.smulRight (b.coord j) (b i) =
         LinearMap.smulRight (b.coord j) (b j) := by
       ext x
-      simp [Module.End.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [← hmul, map_mul, map_mul, h, mul_zero, zero_mul]
   have hsum : ∑ j : I, LinearMap.smulRight (b.coord j) (b j) =
       (1 : Module.End R P) := by
     ext x
     simpa only [LinearMap.sum_apply, LinearMap.smulRight_apply,
-      Module.Basis.coord_apply, Module.End.one_apply] using b.sum_repr x
+      Module.Basis.coord_apply, one_apply_eq_self] using b.sum_repr x
   have hc := congrArg β hsum
   simp [map_sum, he] at hc
 

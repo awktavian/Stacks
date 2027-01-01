@@ -400,8 +400,8 @@ theorem small_isOpenSubspace {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   have : Small.{u} (points B S hS X) := small_points B S hS hX
   exact small_of_injective
     (f := fun G : {G : Subfunctor X // IsOpenSubspace B S hS G} =>
-      Set.range (pointsMap B S hS G.1.toFunctor G.1.ι))
-    fun G H h => Subtype.ext (eq_of_range_pointsMap_ι_eq B S hS G.2 H.2 h)
+      Set.range (pointsMap B S hS G.val.toFunctor G.val.ι))
+    fun G H h => Subtype.ext (eq_of_range_pointsMap_ι_eq B S hS G.property H.property h)
 
 /-- A type of the working universe which injects into the sets of points of an algebraic
 space over `S` has cardinality below the site's cutoff.
@@ -441,8 +441,8 @@ theorem small_isRepresentable_isOpenSubspace {X : (BigFppfOver B S hS)ᵒᵖ ⥤
   exact small_of_injective
     (f := fun G : {G : Subfunctor X //
         IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable} =>
-      Set.range (pointsMap B S hS G.1.toFunctor G.1.ι))
-    fun G H h => Subtype.ext (eq_of_range_pointsMap_ι_eq B S hS G.2.1 H.2.1 h)
+      Set.range (pointsMap B S hS G.val.toFunctor G.val.ι))
+    fun G H h => Subtype.ext (eq_of_range_pointsMap_ι_eq B S hS G.property.1 H.property.1 h)
 
 /-! ### The two clauses of Tag 03JH without the cofinality hypothesis -/
 
@@ -663,7 +663,7 @@ private theorem le_iSup_equivShrink_symm {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
     [Small.{u} {G : Subfunctor X // IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable}]
     (G : Subfunctor X) (h1 : IsOpenSubspace B S hS G) (h2 : G.toFunctor.IsRepresentable) :
     G ≤ ⨆ i : Shrink.{u} {G : Subfunctor X //
-      IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable}, ((equivShrink _).symm i).1 := by
+      IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable}, ((equivShrink _).symm i).val := by
   refine le_trans (le_of_eq ?_) (le_iSup _ (equivShrink _ ⟨G, h1, h2⟩))
   rw [Equiv.symm_apply_apply]
 
@@ -675,10 +675,10 @@ private theorem mk_shrink_lt_cutoff {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     Cardinal.mk (Shrink.{u} {G : Subfunctor X //
       IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable}) < B.cutoff := by
   refine mk_lt_cutoff_of_injective_points B S hS hX
-    (fun i => Set.range (pointsMap B S hS ((equivShrink _).symm i).1.toFunctor
-      ((equivShrink _).symm i).1.ι)) fun a b h => ?_
+    (fun i => Set.range (pointsMap B S hS ((equivShrink _).symm i).val.toFunctor
+      ((equivShrink _).symm i).val.ι)) fun a b h => ?_
   exact (equivShrink _).symm.injective (Subtype.ext (eq_of_range_pointsMap_ι_eq B S hS
-    ((equivShrink _).symm a).2.1 ((equivShrink _).symm b).2.1 h))
+    ((equivShrink _).symm a).property.1 ((equivShrink _).symm b).property.1 h))
 
 /-- **Tag 086U, reduced to local nonemptiness and one uniform size bound.**
 
@@ -722,13 +722,13 @@ theorem exists_denseRange_isRepresentable_isOpenSubspace_of_size_le
   refine exists_denseRange_isRepresentable_isOpenSubspace_of_contains B S hS hX
     (ι := Shrink.{u} {G : Subfunctor X //
       IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable})
-    (fun i => ((equivShrink _).symm i).1) (fun i => ((equivShrink _).symm i).2.1)
-    (fun i => ((equivShrink _).symm i).2.2) (le_iSup_equivShrink_symm B S hS)
+    (fun i => ((equivShrink _).symm i).val) (fun i => ((equivShrink _).symm i).property.1)
+    (fun i => ((equivShrink _).symm i).property.2) (le_iSup_equivShrink_symm B S hS)
     (fun T hT Z k hk hcov => ?_)
     hnonempty
   have := hk
   exact B.contains_of_openCover_of_iSup_size_lt (mk_shrink_lt_cutoff B S hS hX) k hcov
-    ((ciSup_le' fun i => hbound (T i) _ ((equivShrink _).symm i).2.1 (hT i)).trans_lt hμ)
+    ((ciSup_le' fun i => hbound (T i) _ ((equivShrink _).symm i).property.1 (hT i)).trans_lt hμ)
 
 /-! ### The size of a scheme representing an open subspace -/
 
@@ -891,10 +891,11 @@ theorem exists_denseRange_isRepresentable_isOpenSubspace_of_isAlgebraicSpace
   obtain ⟨μ, hμ, hbound⟩ := exists_lt_cutoff_size_le_of_isOpenSubspace B S hS hX
   have hsmall := small_isRepresentable_isOpenSubspace B S hS hX
   obtain ⟨hopen, hrep⟩ := isOpenSubspace_and_isRepresentable_schematicLocus_of_size_le
-    B S hS hX (fun i => ((equivShrink _).symm i).1)
-    (fun i => ((equivShrink _).symm i).2.1) (fun i => ((equivShrink _).symm i).2.2)
+    B S hS hX (fun i => ((equivShrink _).symm i).val)
+    (fun i => ((equivShrink _).symm i).property.1) (fun i => ((equivShrink _).symm i).property.2)
     (le_iSup_equivShrink_symm B S hS)
-    (mk_shrink_lt_cutoff B S hS hX) hμ (fun i T hT => hbound T _ ((equivShrink _).symm i).2.1 hT)
+    (mk_shrink_lt_cutoff B S hS hX) hμ (fun i T hT =>
+        hbound T _ ((equivShrink _).symm i).property.1 hT)
   exact ⟨schematicLocus B S hS X, hopen, hrep,
     denseRange_pointsMap_schematicLocus_ι_of_isAlgebraicSpace B S hS hX hnonempty⟩
 

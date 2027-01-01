@@ -63,14 +63,14 @@ theorem mk_lt_cutoff_of_isWeaklyAdmissible {A : Type u} [CommRing A] [Topologica
     (IsLinearTopology.hasBasis_open_submodule A (M := A)).exists_antitone_subbasis
   let J : ℕ → TopologicalRing.WeakIdealOfDefinitionIndex A := fun n ↦
     ⟨I ⊓ x n, hI.1.inter (hxopen n), fun a ha ↦ hI.2 a (Ideal.mem_inf.mp ha).1⟩
-  let Q : ℕ → Type u := fun n ↦ A ⧸ (J n).1
+  let Q : ℕ → Type u := fun n ↦ A ⧸ (J n).val
   have hQ (n : ℕ) : Cardinal.mk (Q n) < B.cutoff :=
-    (le_max_right _ _).trans_lt ((Scheme.size_Spec (.of (A ⧸ (J n).1))).symm.trans_lt
+    (le_max_right _ _).trans_lt ((Scheme.size_Spec (.of (A ⧸ (J n).val))).symm.trans_lt
       (D.inSite (J n)))
   have hsup : (⨆ n, Cardinal.mk (Q n)) < B.cutoff :=
     Cardinal.lift_iSup_lt_of_lt_cof_ord (by simpa using B.aleph0_lt_cutoff_cof) hQ
   have hinj :
-      Function.Injective (Pi.ringHom fun n ↦ Ideal.Quotient.mk (J n).1 : A →+* ∀ n, Q n) := by
+      Function.Injective (RingHom.pi fun n ↦ Ideal.Quotient.mk (J n).val : A →+* ∀ n, Q n) := by
     rw [injective_iff_map_eq_zero]
     intro a ha
     by_contra hne
@@ -210,7 +210,7 @@ theorem hasPropertyOnAffineChartMap_sigmaDesc
       Iso.inv_hom_id_assoc]
   have hk : h (e k) = (eW (e k)).hom ≫ formalSpectrumMap hAw gk ≫ eV.inv := by
     rw [← formalSpectrumMap_comp_eq hpiw hAw (piProjContinuousHom B S hS R' hR'w E' k) g,
-      ← ι_sigmaFormalSpectrumIso_hom B S hS R' hR'w E' k, ← Sigma.ι_desc h (e k), hgt]
+      ← ι_sigmaFormalSpectrumIso_hom B S hS R' hR'w E' k, ← Sigma.ι_comp_desc h (e k), hgt]
     simp only [Ψ, Iso.trans_hom, Iso.symm_hom, Category.assoc, reassoc_of% hι, Θ]
   exact hh (e k) A (R' k) hCA (hCR (e k)) hAw D (E' k) (eW (e k)) eV gk hk
 

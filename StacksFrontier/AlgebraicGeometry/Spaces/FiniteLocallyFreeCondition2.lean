@@ -102,6 +102,13 @@ theorem relativelyRepresentable_of_isFiniteLocallyFreeOfRank {X Y : AlgebraicSpa
     yoneda.relativelyRepresentable f.hom :=
   relativelyRepresentable_of_isFiniteLocallyFree B S hS f hf.1
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS` (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_FiniteLocallyFreeCondition2
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Stacks 03ZW, condition (2) -/
 
 variable {X Y : AlgebraicSpaces B S hS}
@@ -135,7 +142,7 @@ and (3). -/
 @[stacks 03ZW "conditions (2) and (3)"]
 theorem isFiniteLocallyFree_iff_exists_etaleChart (f : X ⟶ Y) :
     IsFiniteLocallyFree B S hS f ↔
-      ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.1),
+      ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.obj),
         (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf g ∧
         (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -144,7 +151,7 @@ theorem isFiniteLocallyFree_iff_exists_etaleChart (f : X ⟶ Y) :
           (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf (pullback.snd f.hom g) :=
   (isFiniteLocallyFree_presheaf_iff_isFiniteLocallyFree B S hS f).symm.trans
-    (isFiniteLocallyFree_presheaf_iff_exists_etaleChart B S hS X.2 Y.2 f.hom)
+    (isFiniteLocallyFree_presheaf_iff_exists_etaleChart B S hS X.property Y.property f.hom)
 
 /-- **Stacks 03ZW, conditions (2) and (4).** A morphism of algebraic spaces over `S` is finite
 locally free in the sense of Stacks 03ZV exactly when there is a Zariski covering `Y = ⋃ Yᵢ` of
@@ -156,13 +163,13 @@ with `AlgebraicGeometry.Space.isFiniteLocallyFree_presheaf_iff_exists_zariskiCov
 @[stacks 03ZW "conditions (2) and (4)"]
 theorem isFiniteLocallyFree_iff_exists_zariskiCover (f : X ⟶ Y) :
     IsFiniteLocallyFree B S hS f ↔
-      ∃ (I : Type u) (U : I → Subfunctor Y.1),
+      ∃ (I : Type u) (U : I → Subfunctor Y.obj),
         IsZariskiCover B S hS I U ∧
         ∀ i, (MorphismProperty.inverseImage
           (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf (pullback.snd f.hom (U i).ι) :=
   (isFiniteLocallyFree_presheaf_iff_isFiniteLocallyFree B S hS f).symm.trans
-    (isFiniteLocallyFree_presheaf_iff_exists_zariskiCover B S hS X.2 Y.2 f.hom)
+    (isFiniteLocallyFree_presheaf_iff_exists_zariskiCover B S hS X.property Y.property f.hom)
 
 /-! ### Stacks 03ZW, all four conditions -/
 
@@ -189,7 +196,7 @@ theorem isFiniteLocallyFree_tfae (f : X ⟶ Y) :
           (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf f.hom,
         IsFiniteLocallyFree B S hS f,
-        ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.1),
+        ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.obj),
           (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
             (BigFppfOver.toScheme B S hS)).presheaf g ∧
           (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -197,7 +204,7 @@ theorem isFiniteLocallyFree_tfae (f : X ⟶ Y) :
           (MorphismProperty.inverseImage
             (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
             (BigFppfOver.toScheme B S hS)).presheaf (pullback.snd f.hom g),
-        ∃ (I : Type u) (U : I → Subfunctor Y.1),
+        ∃ (I : Type u) (U : I → Subfunctor Y.obj),
           IsZariskiCover B S hS I U ∧
           ∀ i, (MorphismProperty.inverseImage
             (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})

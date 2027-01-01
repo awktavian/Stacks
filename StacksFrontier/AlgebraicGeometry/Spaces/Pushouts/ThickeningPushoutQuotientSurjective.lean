@@ -25,11 +25,13 @@ epimorphism: on an affine chart diagram this is Stacks 08IG and 08KJ
 * [Stacks Project, Tag 08KJ](https://stacks.math.columbia.edu/tag/08KJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -59,8 +61,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The transpose of `u : g^*M ⟶ N` read on a chart diagram** is `u` applied to the chart
 section. -/
 theorem modulePushforwardCounitApp_homEquiv {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
-    (M : Modules.{u, u} B S hS X'.1 X'.2) (N : Modules.{u, u} B S hS X.1 X.2)
-    (u : (modulePullback B S hS g).obj M ⟶ N) (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (M : Modules.{u, u} B S hS X'.obj X'.property) (N : Modules.{u, u} B S hS X.obj X.property)
+    (u : (modulePullback B S hS g).obj M ⟶ N) (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : M.val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS g N d
         (((modulePullbackAdjunction B S hS g).homEquiv M N u).val.app (op d.V) s) =
@@ -81,15 +83,16 @@ include E
 
 section Lift
 
-variable {A : Modules.{u, u} B S hS V.1 V.2} {B' : Modules.{u, u} B S hS U'.1 U'.2}
+variable {A : Modules.{u, u} B S hS V.obj V.property}
+    {B' : Modules.{u, u} B S hS U'.obj U'.property}
   {θ : (modulePullback B S hS d).obj B' ⟶ (modulePullback B S hS c).obj A}
   {φ : (modulePushforward B S hS a).obj A ⟶
     (modulePushforward B S hS (c ≫ a)).obj ((modulePullback B S hS c).obj A)}
   {ψ : (modulePushforward B S hS b).obj B' ⟶
     (modulePushforward B S hS (c ≫ a)).obj ((modulePullback B S hS c).obj A)}
-  {M : Modules.{u, u} B S hS P.1 P.2} (lam : M ⟶ pullback φ ψ)
+  {M : Modules.{u, u} B S hS P.obj P.property} (lam : M ⟶ pullback φ ψ)
   {u : (modulePullback B S hS a).obj M ⟶ A} {v : (modulePullback B S hS b).obj M ⟶ B'}
-  (dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom)
+  (dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom)
 
 /-- The first component of a map into the glued module, read on the chart `W_Y`. -/
 theorem glueFst_lift (hfst : lam ≫ pullback.fst φ ψ =
@@ -114,8 +117,8 @@ theorem glueSnd_lift (hsnd : lam ≫ pullback.snd φ ψ =
 /-- **A module maps onto the glued module of two of its quotients, on an affine chart
 diagram** (Stacks 08IG and 08KJ). -/
 theorem surjective_lift_app
-    (hU : IsAffine ((SmallEtale.toOver B S hS P.1 ⋙ BigFppfOver.toScheme B S hS).obj dT.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj Y').1 ⋙
+    (hU : IsAffine ((SmallEtale.toOver B S hS P.obj ⋙ BigFppfOver.toScheme B S hS).obj dT.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj Y').obj ⋙
       BigFppfOver.toScheme B S hS).obj dT.V))
     (hM : M.IsQuasicoherentOnSite) (hA : A.IsQuasicoherentOnSite)
     (hB : B'.IsQuasicoherentOnSite) (hθ : IsIso θ) (hu : Epi u) (hv : Epi v)
@@ -160,12 +163,12 @@ theorem epi_lift (hM : M.IsQuasicoherentOnSite) (hA : A.IsQuasicoherentOnSite)
     (hB : B'.IsQuasicoherentOnSite) (hθ : IsIso θ) (hu : Epi u) (hv : Epi v)
     (hfst : lam ≫ pullback.fst φ ψ = (modulePullbackAdjunction B S hS a).homEquiv M A u)
     (hsnd : lam ≫ pullback.snd φ ψ = (modulePullbackAdjunction B S hS b).homEquiv M B' v)
-    (hφ : ∀ (dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom) x,
+    (hφ : ∀ (dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom) x,
       modulePushforwardCounitApp B S hS (c ≫ a) ((modulePullback B S hS c).obj A)
         (E.dWZW dT) (φ.val.app (op dT.U) x) =
       modulePullbackChartSection B S hS c A (E.dWZ dT)
         (modulePushforwardCounitApp B S hS a A (E.dWY dT) x))
-    (hψ : ∀ (dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom) y,
+    (hψ : ∀ (dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom) y,
       modulePushforwardCounitApp B S hS (c ≫ a) ((modulePullback B S hS c).obj A)
         (E.dWZW dT) (ψ.val.app (op dT.U) y) =
       θ.val.app (op (E.WZ dT)) (modulePullbackChartSection B S hS d B' (E.dWZZ' dT)
@@ -202,21 +205,21 @@ whose restrictions to `V` and to `U'` are identified with `A` and with `B'` comp
 and `v`; the quotient is the glued module. -/
 theorem exists_subobject_glue [Epi lam] (hA : A.IsQuasicoherentOnSite)
     (hB : B'.IsQuasicoherentOnSite) (hθ : IsIso θ)
-    (hAf : IsFlatOver B S hS V.2 pV.hom A) (hBf : IsFlatOver B S hS U'.2 pU'.hom B')
+    (hAf : IsFlatOver B S hS V.property pV.hom A) (hBf : IsFlatOver B S hS U'.property pU'.hom B')
     (hfst : lam ≫ pullback.fst φ ψ = (modulePullbackAdjunction B S hS a).homEquiv M A u)
     (hsnd : lam ≫ pullback.snd φ ψ = (modulePullbackAdjunction B S hS b).homEquiv M B' v)
-    (hφ : ∀ (dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom) x,
+    (hφ : ∀ (dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom) x,
       modulePushforwardCounitApp B S hS (c ≫ a) ((modulePullback B S hS c).obj A)
         (E.dWZW dT) (φ.val.app (op dT.U) x) =
       modulePullbackChartSection B S hS c A (E.dWZ dT)
         (modulePushforwardCounitApp B S hS a A (E.dWY dT) x))
-    (hψ : ∀ (dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom) y,
+    (hψ : ∀ (dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom) y,
       modulePushforwardCounitApp B S hS (c ≫ a) ((modulePullback B S hS c).obj A)
         (E.dWZW dT) (ψ.val.app (op dT.U) y) =
       θ.val.app (op (E.WZ dT)) (modulePullbackChartSection B S hS d B' (E.dWZZ' dT)
         (modulePushforwardCounitApp B S hS b B' (E.dWZ' dT) y))) :
     ∃ K : Subobject M, (cokernel K.arrow).IsQuasicoherentOnSite ∧
-      IsFlatOver B S hS P.2 p.hom (cokernel K.arrow) ∧
+      IsFlatOver B S hS P.property p.hom (cokernel K.arrow) ∧
       (∃ j : (modulePullback B S hS a).obj (cokernel K.arrow) ⟶ A, IsIso j ∧
         (modulePullback B S hS a).map (cokernel.π K.arrow) ≫ j = u) ∧
       (∃ j : (modulePullback B S hS b).obj (cokernel K.arrow) ⟶ B', IsIso j ∧

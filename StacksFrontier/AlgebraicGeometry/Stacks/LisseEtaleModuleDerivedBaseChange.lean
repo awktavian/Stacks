@@ -156,8 +156,6 @@ theorem isIso_moduleSquareComparison :
 section Derived
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **Restricted K-injective complexes of modules compute the derived direct image along a
 cocontinuous functor out of a full subsite.** Let `P` cut out a full subsite of a site `(C, J)`
@@ -245,13 +243,13 @@ theorem _root_.Stacks.SheafOfModules.isIso_derivedPushforwardUnit_inverseImage
   have hJc : Jc.IsKInjective :=
     inferInstanceAs ((Stacks.Injectives.kInjectiveResolutionFunctor
     (_root_.SheafOfModules.{u + 1} (inverseImageRing J' J P.ι R))).obj M).IsKInjective
-  have key : ∀ X : Type (u + 1), Module.IsTorsionFree ℤ (FreeAbelianGroup X) :=
+  have key : ∀ X : Type (u + 1), Module.IsTorsionFree ℤ (FreeAddCommGroup X) :=
     fun _ => Module.Flat.isTorsionFree
   have hqi : QuasiIso (((pushforwardCocontinuous.{u + 1} u' φ).mapHomologicalComplex
       (ComplexShape.up ℤ)).map q) := by
     rw [← HomologicalComplex.quasiIso_map_iff_of_preservesHomology _
       (_root_.SheafOfModules.toSheaf.{u + 1} R')]
-    show QuasiIso (((u'.sheafPushforwardCocontinuous
+    change QuasiIso (((u'.sheafPushforwardCocontinuous
       AddCommGrpCat.{u + 1} J'
       K).mapHomologicalComplex (ComplexShape.up ℤ)).map
         (((_root_.SheafOfModules.toSheaf.{u + 1} (inverseImageRing J' J P.ι R)
@@ -261,7 +259,7 @@ theorem _root_.Stacks.SheafOfModules.isIso_derivedPushforwardUnit_inverseImage
     intro t
     have : ((sheafSections K AddCommGrpCat.{u + 1}).obj t).Additive :=
       ⟨fun {_ _ _ _} => rfl⟩
-    show QuasiIso ((((u'.sheafPushforwardCocontinuous
+    change QuasiIso ((((u'.sheafPushforwardCocontinuous
       AddCommGrpCat.{u + 1} J' K) ⋙
         (sheafSections K AddCommGrpCat.{u + 1}).obj t
       ).mapHomologicalComplex (ComplexShape.up ℤ)).map
@@ -289,7 +287,7 @@ theorem _root_.Stacks.SheafOfModules.isIso_derivedPushforwardUnit_inverseImage
   have hF : IsIso (((pushforwardCocontinuous.{u + 1} u' φ).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map q)) := by
-    show IsIso (DerivedCategory.Qh.map
+    change IsIso (DerivedCategory.Qh.map
       (((pushforwardCocontinuous.{u + 1} u' φ).mapHomotopyCategory
         (ComplexShape.up ℤ)).map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map q)))
     rw [Functor.mapHomotopyCategory_map]
@@ -324,8 +322,9 @@ on the unbounded derived categories, with no further hypothesis. It is
 `AlgebraicGeometry.Stack.LisseEtale.qh_map_bijective_directImageCorep_restriction`. -/
 @[stacks 07AV "the module case for the lisse-étale sites, first identity: \
 g⁻¹ ∘ Rf_* = Rf'_* ∘ (g')⁻¹ on the unbounded derived categories of sheaves of modules, as an \
-isomorphism (g')^* ⋙ Rf'_* ≅ Rf_* ⋙ g^* for any total right derived functors Rf_*, Rf'_* of the two \
-direct images, with no further hypothesis: the degree-zero square of Stacks 07AT (1) on modules \
+isomorphism (g')^* ⋙ Rf'_* ≅ Rf_* ⋙ g^* for every pair of total right derived functors Rf_*, Rf'_* \
+of the two direct images, the canonical ones included, with nothing assumed: \
+the degree-zero square of Stacks 07AT (1) on modules \
 and the fact that restricted K-injective complexes of modules compute Rf'_* (Stacks 0D6J with \
 Stacks 07AK at the 2-fibre products V ×_y 𝒳) are proved, not assumed"]
 def moduleDerivedRestrictionBaseChangeIso
@@ -508,7 +507,7 @@ is the conjugate, across the composed adjunctions, of the first identity
 @[stacks 07AV "the module case for the lisse-étale sites, second identity: \
 L(g')_! ∘ (f')⁻¹ = f⁻¹ ∘ Lg_! on the unbounded derived categories of sheaves of modules, as an \
 isomorphism Lg_! ⋙ f⁻¹ ≅ (f')⁻¹ ⋙ L(g')_! for the actual derived lower shrieks and the exact \
-inverse images, with no hypothesis: the adjunctions Lg_! ⊣ g⁻¹, f⁻¹ ⊣ Rf_* and their primed \
+inverse images, with nothing assumed: the adjunctions Lg_! ⊣ g⁻¹, f⁻¹ ⊣ Rf_* and their primed \
 versions are constructed, and the first identity is proved"]
 def moduleDerivedLowerShriekBaseChangeIso :
     derivedModuleLowerShriekSucc B S hS 𝒴 ⋙ derivedModulePullback B S hS f ≅

@@ -82,10 +82,10 @@ theorem extremallyDisconnected_tfae (X : Type u) [TopologicalSpace X] [CompactSp
     have : CompactSpace P := isCompact_iff_compactSpace.mp
       (isClosed_eq (hg.comp continuous_fst) (hf.comp continuous_snd)).isCompact
     obtain ⟨s, hscont, hsec⟩ := hSec (fun p : P => p.val.fst)
-      (continuous_fst.comp continuous_subtype_val)
+      (continuous_fst.comp continuous_subtypeVal)
       (fun x => (hfsurj (g x)).elim fun y hy => ⟨⟨(x, y), hy.symm⟩, rfl⟩)
     refine ⟨fun x => (s x).val.snd,
-      continuous_snd.comp (continuous_subtype_val.comp hscont), funext fun x => ?_⟩
+      continuous_snd.comp (continuous_subtypeVal.comp hscont), funext fun x => ?_⟩
     have hP : g (s x).val.fst = f (s x).val.snd := (s x).property
     have hπs : (s x).val.fst = x := congrFun hsec x
     grind

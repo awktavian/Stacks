@@ -229,7 +229,7 @@ theorem abs_natCard_fixed_twistedFrobenius_sub_le [IsProper f] [Smooth f]
     intro m hm
     have h := congrArg ι (hN m (Nat.pos_of_ne_zero hm)).1
     rw [map_natCast] at h
-    show (twistedFixedCount Ω p e hq σ hσ m : ℂ) = _
+    change (twistedFixedCount Ω p e hq σ hσ m : ℂ) = _
     rw [twistedFixedCount, h, hq]
     simp only [map_add, map_sub, map_one, map_sum, map_pow, map_natCast]
     push_cast
@@ -246,7 +246,7 @@ theorem abs_natCard_fixed_twistedFrobenius_sub_le [IsProper f] [Smooth f]
     have hsqrt : Real.sqrt (Fintype.card K) = Real.sqrt (Fintype.card k) ^ (n * j) := by
       rw [hcardK, Nat.cast_pow, Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity),
         ← mul_pow, Real.mul_self_sqrt (by positivity)]
-    show |(twistedFixedCount Ω p e hq σ hσ (n * j) : ℝ) - _ - 1| ≤ _
+    change |(twistedFixedCount Ω p e hq σ hσ (n * j) : ℝ) - _ - 1| ≤ _
     rw [twistedFixedCount_eq_of_dvd Ω p e hq σ hσ hσn j K hK]
     rwa [hsqrt, hcardK, Nat.cast_pow] at hW
   have hle : ∀ i, ‖ι (α i)‖ ≤ Real.sqrt (Fintype.card k) := fun i ↦
@@ -259,7 +259,7 @@ theorem abs_natCard_fixed_twistedFrobenius_sub_le [IsProper f] [Smooth f]
       _ ≤ ∑ _i : Fin r, Real.sqrt (Fintype.card k) ^ m :=
           Finset.sum_le_sum fun i _ ↦ pow_le_pow_left₀ (norm_nonneg _) (hle i) m
       _ = r * Real.sqrt (Fintype.card k) ^ m := by simp
-  show |(N m : ℝ) - _ - 1| ≤ _
+  change |(N m : ℝ) - _ - 1| ≤ _
   have h : (((N m : ℝ) - Fintype.card k ^ m - 1 : ℝ) : ℂ) = -∑ i, (ι (α i)) ^ m := by
     push_cast
     linear_combination hNα m hm.ne'
@@ -276,9 +276,9 @@ omit [Fintype k] [IsAlgClosed Ω] [LocallyOfFiniteType f] in
 /-- An automorphism of `X_Ω` maps closed points to closed points. -/
 theorem isClosed_iso_hom (θ : geometricBaseChange Ω f ≅ geometricBaseChange Ω f)
     (x : closedPoints (geometricBaseChange Ω f)) :
-    θ.hom.base x.1 ∈ closedPoints (geometricBaseChange Ω f) := by
+    θ.hom.base x.val ∈ closedPoints (geometricBaseChange Ω f) := by
   rw [mem_closedPoints_iff]
-  have h := θ.hom.homeomorph.isClosedMap _ x.2
+  have h := θ.hom.homeomorph.isClosedMap _ x.property
   rwa [Set.image_singleton] at h
 
 omit [Fintype k] in
@@ -286,27 +286,27 @@ omit [Fintype k] in
 theorem closedPointsEquiv_baseChangeAut (σ : X ≅ X) (hσ : σ.hom ≫ f = f)
     (x : closedPoints (geometricBaseChange Ω f)) :
     closedPointsEquiv Ω f ⟨_, isClosed_iso_hom Ω f (baseChangeAut Ω f σ hσ) x⟩ =
-      ⟨(closedPointsEquiv Ω f x).1 ≫ σ.hom, by
-        rw [Category.assoc, hσ]; exact (closedPointsEquiv Ω f x).2⟩ := by
-  have hs := pointOfClosedPoint_comp (pullback.snd f (baseMap k Ω)) x.1 x.2
-  have hs' : (pointOfClosedPoint (pullback.snd f (baseMap k Ω)) x.1 x.2 ≫
+      ⟨(closedPointsEquiv Ω f x).val ≫ σ.hom, by
+        rw [Category.assoc, hσ]; exact (closedPointsEquiv Ω f x).property⟩ := by
+  have hs := pointOfClosedPoint_comp (pullback.snd f (baseMap k Ω)) x.val x.property
+  have hs' : (pointOfClosedPoint (pullback.snd f (baseMap k Ω)) x.val x.property ≫
       (baseChangeAut Ω f σ hσ).hom) ≫ pullback.snd f (baseMap k Ω) = 𝟙 _ := by
     rw [Category.assoc]
-    show _ ≫ baseChangeEndo Ω f σ.hom hσ ≫ _ = _
+    change _ ≫ baseChangeEndo Ω f σ.hom hσ ≫ _ = _
     rw [baseChangeEndo_snd, hs]
-  have heq : pointOfClosedPoint (pullback.snd f (baseMap k Ω)) x.1 x.2 ≫
+  have heq : pointOfClosedPoint (pullback.snd f (baseMap k Ω)) x.val x.property ≫
       (baseChangeAut Ω f σ hσ).hom =
       pointOfClosedPoint (pullback.snd f (baseMap k Ω)) _
         (isClosed_iso_hom Ω f (baseChangeAut Ω f σ hσ) x) :=
     ext_of_apply_closedPoint_eq (pullback.snd f (baseMap k Ω)) hs'
       (pointOfClosedPoint_comp _ _ _)
       ((congrArg (fun y ↦ (baseChangeAut Ω f σ hσ).hom.base y)
-        (pointOfClosedPoint_apply _ x.1 x.2 _)).trans
+        (pointOfClosedPoint_apply _ x.val x.property _)).trans
         (pointOfClosedPoint_apply _ _ (isClosed_iso_hom Ω f (baseChangeAut Ω f σ hσ) x) _).symm)
   apply Subtype.ext
   simp only [closedPointsEquiv_apply]
   rw [← heq, Category.assoc]
-  show _ ≫ baseChangeEndo Ω f σ.hom hσ ≫ _ = _
+  change _ ≫ baseChangeEndo Ω f σ.hom hσ ≫ _ = _
   rw [baseChangeEndo_fst, Category.assoc]
 
 end Points
@@ -336,7 +336,7 @@ theorem exists_fieldValuedPoint_twisted [IsProper f] [Smooth f] [GeometricallyIr
       fieldValuedPointsPrecomp f
         ((frobeniusAlgEquiv (AlgebraicClosure k) p e hq).symm ^ (n * j + 1) :
           AlgebraicClosure k ≃ₐ[k] AlgebraicClosure k).toAlgHom
-        ⟨z.1 ≫ σ.hom, by rw [Category.assoc, hσ]; exact z.2⟩ = z := by
+        ⟨z.val ≫ σ.hom, by rw [Category.assoc, hσ]; exact z.property⟩ = z := by
   set Ω := AlgebraicClosure k
   have : LocallyOfFiniteType f := inferInstance
   have hb := abs_natCard_fixed_twistedFrobenius_sub_le f p e hq σ hσ hn hσn

@@ -79,7 +79,7 @@ private lemma finite_nonempty_of_constructible_partition
   have hO : ∀ i, IsOpen (O i) := by
     intro i
     apply WithConstructibleTopology.isOpen_iff.mpr
-    show @IsOpen Z (constructibleTopology Z) (E i)
+    change @IsOpen Z (constructibleTopology Z) (E i)
     rw [constructibleTopology_eq_generateFrom_isConstructible]
     exact TopologicalSpace.isOpen_generateFrom_of_mem (hE i)
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover O hO (by
@@ -101,18 +101,18 @@ public lemma finite_range_of_isLocallyConstructible_levelSet
     (Set.range w).Finite := by
   classical
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-      (fun U : X.affineOpens ↦ (U.1 : Set X)) (fun U ↦ U.1.2) (by
+      (fun U : X.affineOpens ↦ (U.val : Set X)) (fun U ↦ U.val.is_open') (by
     intro x _
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.mpr ⟨⟨V, hV⟩, hxV⟩)
   have hfinite (U : X.affineOpens) :
-      {n : ℤ | ((U.1 : Set X) ↓∩ {x : X | w x = n}).Nonempty}.Finite := by
-    let E : ℤ → Set (U.1 : Set X) := fun n ↦ (U.1 : Set X) ↓∩ {x : X | w x = n}
-    let : SpectralSpace (U.1 : Set X) := spectralSpace_affineOpen U
+      {n : ℤ | ((U.val : Set X) ↓∩ {x : X | w x = n}).Nonempty}.Finite := by
+    let E : ℤ → Set (U.val : Set X) := fun n ↦ (U.val : Set X) ↓∩ {x : X | w x = n}
+    let : SpectralSpace (U.val : Set X) := spectralSpace_affineOpen U
     have hE : ∀ n, Topology.IsConstructible (E n) := fun n ↦
       (isLocallyConstructible_iff_forall_affineOpens {x : X | w x = n}).mp (hlevel n) U
-    exact finite_nonempty_of_constructible_partition E hE (fun z ↦ ⟨w z.1, rfl⟩)
+    exact finite_nonempty_of_constructible_partition E hE (fun z ↦ ⟨w z.val, rfl⟩)
       (fun n m z hn hm ↦ hn.symm.trans hm)
   refine (Set.Finite.biUnion s.finite_toSet fun U _ ↦ hfinite U).subset ?_
   rintro n ⟨x, rfl⟩
@@ -311,22 +311,22 @@ private lemma separableDegreeWeightedFiberSum_le_mul
     (f.fiberHomeo y).toEquiv.trans (Equiv.subtypeEquivRight fun _ ↦ Iff.rfl)
   let : Fintype {x : X // f x = y} := Fintype.ofEquiv _ eFib
   let term : {x : X // f x = y} → ℤ := fun x ↦
-    let : Algebra (Y.residueField (f x.1)) (X.residueField x.1) :=
-      (f.residueFieldMap x.1).hom.toAlgebra
-    w x.1 * (Field.finSepDegree (Y.residueField (f x.1)) (X.residueField x.1) : ℤ)
-  have hsumFib : (∑ x : {x : X // f x = y}, (residueDegree f x.1 : ℤ)) ≤ (N : ℤ) := by
-    have hnat : (∑ x : {x : X // f x = y}, residueDegree f x.1) ≤ N :=
+    let : Algebra (Y.residueField (f x.val)) (X.residueField x.val) :=
+      (f.residueFieldMap x.val).hom.toAlgebra
+    w x.val * (Field.finSepDegree (Y.residueField (f x.val)) (X.residueField x.val) : ℤ)
+  have hsumFib : (∑ x : {x : X // f x = y}, (residueDegree f x.val : ℤ)) ≤ (N : ℤ) := by
+    have hnat : (∑ x : {x : X // f x = y}, residueDegree f x.val) ≤ N :=
       (Fintype.sum_equiv eFib (fun z ↦ residueDegree f (f.fiberι y z))
-        (fun x ↦ residueDegree f x.1) fun _ ↦ rfl).symm.trans_le
+        (fun x ↦ residueDegree f x.val) fun _ ↦ rfl).symm.trans_le
         (sum_residueDegree_fiber_le f N hN y)
     exact_mod_cast hnat
   calc
     separableDegreeWeightedFiberSum f w y = ∑ᶠ x : {x : X // f x = y}, term x :=
       separableDegreeWeightedFiberSum_eq_finsum_fiber f w y
     _ = ∑ x : {x : X // f x = y}, term x := finsum_eq_sum_of_fintype term
-    _ ≤ ∑ x : {x : X // f x = y}, (M : ℤ) * (residueDegree f x.1 : ℤ) :=
-      Finset.sum_le_sum fun x _ ↦ separableDegreeWeightedFiberTerm_le f w M hw x.1
-    _ = (M : ℤ) * ∑ x : {x : X // f x = y}, (residueDegree f x.1 : ℤ) := by
+    _ ≤ ∑ x : {x : X // f x = y}, (M : ℤ) * (residueDegree f x.val : ℤ) :=
+      Finset.sum_le_sum fun x _ ↦ separableDegreeWeightedFiberTerm_le f w M hw x.val
+    _ = (M : ℤ) * ∑ x : {x : X // f x = y}, (residueDegree f x.val : ℤ) := by
       rw [← Finset.mul_sum]
     _ ≤ (M : ℤ) * (N : ℤ) := mul_le_mul_of_nonneg_left hsumFib (Int.natCast_nonneg M)
 

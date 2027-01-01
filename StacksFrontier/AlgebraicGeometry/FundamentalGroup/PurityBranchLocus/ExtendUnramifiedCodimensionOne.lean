@@ -129,7 +129,7 @@ private lemma hasPurity_stalk_of_notMem
   have hxU : x ∉ U := fun h => hx (hUV h)
   let := hreg x hxU
   refine hPurity _ (two_le_of_ne_zero_of_ne_one ringKrullDim_nonneg_of_nontrivial
-    (fun h => hxU (scheme_genericPoints_mem_dense_open X U.2 hdense
+    (fun h => hxU (scheme_genericPoints_mem_dense_open X U.is_open' hdense
       ((ringKrullDim_stalk_eq_zero_iff_mem_genericPoints X x).mp h)))
     (fun h => hx (hcodim x hxU h)))
 

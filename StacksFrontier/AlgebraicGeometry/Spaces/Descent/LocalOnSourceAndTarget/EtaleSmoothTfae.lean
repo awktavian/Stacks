@@ -94,7 +94,7 @@ private theorem of_etaleCovering
     [P.IsLocalAtSource (Topology.precoverage.{u, u + 1} .etale B S hS)]
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     {I : Type (u + 1)} (U : I → AlgebraicSpaces B S hS) (a : ∀ i, U i ⟶ X)
-    (hcov : IsEtaleCovering B S hS (fun i => (U i).1) (fun i => (a i).hom))
+    (hcov : IsEtaleCovering B S hS (fun i => (U i).obj) (fun i => (a i).hom))
     (hPi : ∀ i, P (a i ≫ f)) : P f := by
   have hR : Presieve.ofArrows U a ∈
       (Topology.precoverage.{u, u + 1} .etale B S hS).coverings X :=
@@ -117,14 +117,14 @@ theorem etaleSmoothLocalOnSourceAndTarget_tfae
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     List.TFAE [
       P f,
-      (∀ x : points B S hS X.1,
+      (∀ x : points B S hS X.obj,
         ∃ (V U : AlgebraicSpaces B S hS)
           (b : V ⟶ Y)
           (e : U ⟶ AlgebraicSpaces.fiberProduct B S hS f b)
-          (v : points B S hS U.1),
+          (v : points B S hS U.obj),
           IsSmooth B S hS b.hom ∧
           IsEtale B S hS e.hom ∧
-          pointsMap B S hS U.1
+          pointsMap B S hS U.obj
             (e ≫ (ObjectProperty.homMk (pullback.fst f.hom b.hom) :
               AlgebraicSpaces.fiberProduct B S hS f b ⟶ X)).hom v = x ∧
           P (e ≫ (ObjectProperty.homMk (pullback.snd f.hom b.hom) :
@@ -149,13 +149,13 @@ theorem etaleSmoothLocalOnSourceAndTarget_tfae
       (∃ (I : Type (u + 1))
         (V : I → AlgebraicSpaces B S hS)
         (b : ∀ i, V i ⟶ Y),
-        IsSmoothCovering B S hS (fun i => (V i).1) (fun i => (b i).hom) ∧
+        IsSmoothCovering B S hS (fun i => (V i).obj) (fun i => (b i).hom) ∧
         ∀ i, P (ObjectProperty.homMk (pullback.snd f.hom (b i).hom) :
           AlgebraicSpaces.fiberProduct B S hS f (b i) ⟶ V i)),
       (∃ (I : Type (u + 1))
         (U : I → AlgebraicSpaces B S hS)
         (a : ∀ i, U i ⟶ X),
-        IsEtaleCovering B S hS (fun i => (U i).1) (fun i => (a i).hom) ∧
+        IsEtaleCovering B S hS (fun i => (U i).obj) (fun i => (a i).hom) ∧
         ∀ i, P ((a i) ≫ f)),
       (∃ (I : Type (u + 1))
         (V : I → AlgebraicSpaces B S hS)
@@ -163,8 +163,8 @@ theorem etaleSmoothLocalOnSourceAndTarget_tfae
         (J : I → Type (u + 1))
         (U : ∀ i, J i → AlgebraicSpaces B S hS)
         (e : ∀ i j, U i j ⟶ AlgebraicSpaces.fiberProduct B S hS f (b i)),
-        IsSmoothCovering B S hS (fun i => (V i).1) (fun i => (b i).hom) ∧
-        ∀ i, IsEtaleCovering B S hS (fun j => (U i j).1) (fun j => (e i j).hom) ∧
+        IsSmoothCovering B S hS (fun i => (V i).obj) (fun i => (b i).hom) ∧
+        ∀ i, IsEtaleCovering B S hS (fun j => (U i j).obj) (fun j => (e i j).hom) ∧
           ∀ j, P (e i j ≫
             (ObjectProperty.homMk (pullback.snd f.hom (b i).hom) :
               AlgebraicSpaces.fiberProduct B S hS f (b i) ⟶ V i)))] := by
@@ -173,7 +173,7 @@ theorem etaleSmoothLocalOnSourceAndTarget_tfae
     isLocalAtSource_etale B S hS P hP
   let : P.IsLocalAtTarget (Topology.precoverage.{u, u + 1} .smooth B S hS) :=
     isLocalAtTarget_smooth B S hS P hP
-  have hb : IsSmooth B S hS (𝟙 Y : Y ⟶ Y).hom := isSmooth_id_presheaf B S hS Y.1
+  have hb : IsSmooth B S hS (𝟙 Y : Y ⟶ Y).hom := isSmooth_id_presheaf B S hS Y.obj
   have he : IsEtale B S hS (pullbackIdIso B S hS f).hom.hom :=
     isEtale_of_isIso B S hS (pullbackIdIso B S hS f).hom.hom
   tfae_have 1 ↔ 2 := hP.iff_forall_exists_etale_smooth_neighborhood f
@@ -188,7 +188,7 @@ theorem etaleSmoothLocalOnSourceAndTarget_tfae
   tfae_have 1 → 3 := by
     intro hf
     refine ⟨Y, X, 𝟙 Y, (pullbackIdIso B S hS f).hom, hb, he, ?_, ?_⟩
-    · show Function.Surjective (pointsMap B S hS X.1 _)
+    · change Function.Surjective (pointsMap B S hS X.obj _)
       rw [pullbackIdIso_hom_fst B S hS f]
       exact (pointsMap_id ..).symm ▸ Function.surjective_id
     · rwa [pullbackIdIso_hom_snd]
@@ -198,11 +198,11 @@ theorem etaleSmoothLocalOnSourceAndTarget_tfae
     rwa [pullbackIdIso_hom_snd] at h
   tfae_have 1 → 5 := fun hf =>
     ⟨ULift.{u + 1} Unit, fun _ => Y, fun _ => 𝟙 Y,
-      isSmoothCovering_const_id B S hS Y.1 Y.property,
+      isSmoothCovering_const_id B S hS Y.obj Y.property,
       fun _ => hP.pullbackSnd_of_smooth f hf (𝟙 Y) hb⟩
   tfae_have 1 → 6 := fun hf =>
     ⟨ULift.{u + 1} Unit, fun _ => X, fun _ => 𝟙 X,
-      isEtaleCovering_const_id B S hS X.1 X.property, fun _ => by simpa using hf⟩
+      isEtaleCovering_const_id B S hS X.obj X.property, fun _ => by simpa using hf⟩
   tfae_have 5 → 7 := by
     rintro ⟨I, V, b, hcov, hPi⟩
     refine ⟨I, V, b, fun _ => ULift.{u + 1} Unit,

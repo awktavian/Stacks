@@ -44,17 +44,19 @@ unique. This file identifies each of these conditions with its Mathlib counterpa
 `IsGenericPoint`, `T0Space`, `QuasiSober`, and shows sober is exactly `T0Space` together with
 `QuasiSober`.
 
-## Main definitions
-
-* `StacksSober`: every irreducible closed subset has a unique generic point.
-
 ## Main results
 
 * `isGenericPoint_iff`: `ξ ∈ Z ∧ Z = closure {ξ}` is equivalent to `IsGenericPoint ξ Z`.
 * `kolmogorov_iff`: separating distinct points by closed sets is equivalent to `T0Space`.
 * `local_quasiSober_iff`: existence of generic points on irreducible closed subsets is equivalent
   to `QuasiSober`.
-* `stacksSober_iff_t0_and_quasiSober`: `StacksSober X ↔ T0Space X ∧ QuasiSober X`.
+* `sober_iff_t0Space_and_quasiSober`: every irreducible closed subset having a unique generic
+  point is equivalent to `T0Space X ∧ QuasiSober X`.
+
+## Implementation notes
+
+Mathlib has no class for sober spaces, so soberness is stated throughout as `T0Space X` together
+with `QuasiSober X`; `sober_iff_t0Space_and_quasiSober` is the bridge to Stacks 004X.
 
 ## References
 
@@ -97,16 +99,14 @@ theorem local_quasiSober_iff :
     fun hQS _ hZi hZc => (hQS.sober hZi hZc).elim fun ξ hξ =>
       ⟨ξ, hξ ▸ subset_closure rfl, hξ.symm⟩⟩
 
-/-- A space is sober when every irreducible closed subset has a *unique* generic point. -/
-@[stacks 004X "sober", sga "4 IV 4.2.1" "sober definition", sga "4 VIII 7.9.3"]
-def StacksSober (X : Type*) [TopologicalSpace X] : Prop :=
-  ∀ Z : Set X, IsIrreducible Z → IsClosed Z →
-    ∃! ξ : X, ξ ∈ Z ∧ Z = closure {ξ}
-
-/-- A space is sober if and only if it is both Kolmogorov and quasi-sober. -/
-@[ega "0 2.1.3" "special case"]
-theorem stacksSober_iff_t0_and_quasiSober :
-    StacksSober X ↔ (T0Space X ∧ QuasiSober X) := by
+/-- A space is *sober* when every irreducible closed subset has a *unique* generic point. This
+holds if and only if the space is both Kolmogorov and quasi-sober, which is how soberness is
+stated in this library: as `T0Space X` together with `QuasiSober X`. -/
+@[stacks 004X "sober", sga "4 IV 4.2.1" "sober definition", sga "4 VIII 7.9.3",
+  ega "0 2.1.3" "special case"]
+theorem sober_iff_t0Space_and_quasiSober :
+    (∀ Z : Set X, IsIrreducible Z → IsClosed Z → ∃! ξ : X, ξ ∈ Z ∧ Z = closure {ξ}) ↔
+      (T0Space X ∧ QuasiSober X) := by
   refine ⟨fun hS => ⟨?_, ⟨fun {S} hI hC =>
       (hS S hI hC).exists.imp fun _ ⟨_, h⟩ => h.symm⟩⟩,
     fun ⟨_, _⟩ Z hIrr hClosed => ?_⟩

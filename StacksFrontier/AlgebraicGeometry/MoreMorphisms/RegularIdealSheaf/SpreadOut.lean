@@ -110,28 +110,28 @@ variable {X : Scheme.{u}}
 
 /-- An element of `Γ(X, U)` that is a unit in the stalk at `x` is nonvanishing on a neighbourhood
 of `x`. -/
-private theorem mem_basicOpen_of_mem_primeCompl {U : X.affineOpens} {x : X} (hxU : x ∈ U.1)
-    {e : Γ(X, U.1)} (he : e ∈ (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal.primeCompl) :
+private theorem mem_basicOpen_of_mem_primeCompl {U : X.affineOpens} {x : X} (hxU : x ∈ U.val)
+    {e : Γ(X, U.val)} (he : e ∈ (U.property.primeIdealOf (⟨x, hxU⟩ : U.val)).asIdeal.primeCompl) :
     x ∈ X.basicOpen e := by
-  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.1)
-  have _ := U.2.isLocalization_stalk (⟨x, hxU⟩ : U.1)
-  have _ : (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal.IsPrime :=
-    (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).isPrime
+  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.val)
+  have _ := U.property.isLocalization_stalk (⟨x, hxU⟩ : U.val)
+  have _ : (U.property.primeIdealOf (⟨x, hxU⟩ : U.val)).asIdeal.IsPrime :=
+    (U.property.primeIdealOf (⟨x, hxU⟩ : U.val)).isPrime
   refine (X.mem_basicOpen e x hxU).mpr ?_
-  have hu : IsUnit (algebraMap Γ(X, U.1) (X.presheaf.stalk x) e) :=
+  have hu : IsUnit (algebraMap Γ(X, U.val) (X.presheaf.stalk x) e) :=
     (IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk x) _ e).mpr he
-  rwa [show (algebraMap Γ(X, U.1) (X.presheaf.stalk x)) = (X.presheaf.germ U.1 x hxU).hom from
+  rwa [show (algebraMap Γ(X, U.val) (X.presheaf.stalk x)) = (X.presheaf.germ U.val x hxU).hom from
     RingHom.algebraMap_toAlgebra _] at hu
 
 /-- The ideal of `J` over a basic open of an affine open is the extension of its ideal over the
 affine open. -/
 private theorem map_ideal_algebraMap_basicOpen (J : X.IdealSheafData) (U : X.affineOpens)
-    (e : Γ(X, U.1)) :
-    (J.ideal U).map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen e)) =
-      J.ideal ⟨X.basicOpen e, U.2.basicOpen e⟩ := by
-  rw [show (algebraMap Γ(X, U.1) Γ(X, X.basicOpen e)) =
+    (e : Γ(X, U.val)) :
+    (J.ideal U).map (algebraMap Γ(X, U.val) Γ(X, X.basicOpen e)) =
+      J.ideal ⟨X.basicOpen e, U.property.basicOpen e⟩ := by
+  rw [show (algebraMap Γ(X, U.val) Γ(X, X.basicOpen e)) =
     (X.presheaf.map (homOfLE (X.basicOpen_le e)).op).hom from RingHom.algebraMap_toAlgebra _]
-  exact J.map_ideal (U := ⟨X.basicOpen e, U.2.basicOpen e⟩) (V := U) (X.basicOpen_le e)
+  exact J.map_ideal (U := ⟨X.basicOpen e, U.property.basicOpen e⟩) (V := U) (X.basicOpen_le e)
 
 /-- **Lifting generators of the stalk ideal to an affine open.**  On a locally Noetherian scheme,
 if the ideal that a quasi-coherent sheaf of ideals cuts out in the local ring at a point of the
@@ -141,10 +141,10 @@ theorem exists_affineOpen_span_eq_ideal_isRegular_germ [IsLocallyNoetherian X]
     (J : X.IdealSheafData) (x : X) (hx : x ∈ J.support) {r : ℕ} (g : Fin r → X.presheaf.stalk x)
     (hspan : stalkIdeal J x hx = Ideal.span (Set.range g))
     (hreg : IsRegular (X.presheaf.stalk x) (List.ofFn g)) :
-    ∃ (W : X.affineOpens) (hxW : x ∈ W.1) (a : Fin r → Γ(X, W.1)),
+    ∃ (W : X.affineOpens) (hxW : x ∈ W.val) (a : Fin r → Γ(X, W.val)),
       J.ideal W = Ideal.span (Set.range a) ∧
         IsRegular (X.presheaf.stalk x)
-          (List.ofFn fun i => X.presheaf.germ W.1 x hxW (a i)) := by
+          (List.ofFn fun i => X.presheaf.germ W.val x hxW (a i)) := by
   obtain ⟨W₀, hW₀, hxW₀, -⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
     (show x ∈ (⊤ : X.Opens) from trivial)
   have hnoeth : IsNoetherianRing Γ(X, W₀) := IsLocallyNoetherian.component_noetherian ⟨W₀, hW₀⟩
@@ -227,49 +227,49 @@ regular sequence over some smaller affine open containing the point.
 This is Stacks tag 061L, read on the scheme: the smaller open is a basic open, which is the
 standard open that the source's spreading-out produces. -/
 theorem exists_affineOpen_isRegular_of_isRegular_germ [IsLocallyNoetherian X]
-    (J : X.IdealSheafData) (x : X) (hx : x ∈ J.support) (W : X.affineOpens) (hxW : x ∈ W.1)
-    {r : ℕ} (a : Fin r → Γ(X, W.1)) (hgen : J.ideal W = Ideal.span (Set.range a))
+    (J : X.IdealSheafData) (x : X) (hx : x ∈ J.support) (W : X.affineOpens) (hxW : x ∈ W.val)
+    {r : ℕ} (a : Fin r → Γ(X, W.val)) (hgen : J.ideal W = Ideal.span (Set.range a))
     (hreg : IsRegular (X.presheaf.stalk x)
-      (List.ofFn fun i => X.presheaf.germ W.1 x hxW (a i))) :
-    ∃ (V : X.affineOpens) (_ : x ∈ V.1) (f : Fin r → Γ(X, V.1)),
-      J.ideal V = Ideal.span (Set.range f) ∧ IsRegular Γ(X, V.1) (List.ofFn f) := by
-  have hnoeth : IsNoetherianRing Γ(X, W.1) := IsLocallyNoetherian.component_noetherian W
-  let _ := X.presheaf.algebra_section_stalk (⟨x, hxW⟩ : W.1)
-  have _ := W.2.isLocalization_stalk (⟨x, hxW⟩ : W.1)
-  set p := (W.2.primeIdealOf (⟨x, hxW⟩ : W.1)).asIdeal with hp
-  have _ : p.IsPrime := (W.2.primeIdealOf (⟨x, hxW⟩ : W.1)).isPrime
-  have halg : (algebraMap Γ(X, W.1) (X.presheaf.stalk x)) =
-      (X.presheaf.germ W.1 x hxW).hom := RingHom.algebraMap_toAlgebra _
+      (List.ofFn fun i => X.presheaf.germ W.val x hxW (a i))) :
+    ∃ (V : X.affineOpens) (_ : x ∈ V.val) (f : Fin r → Γ(X, V.val)),
+      J.ideal V = Ideal.span (Set.range f) ∧ IsRegular Γ(X, V.val) (List.ofFn f) := by
+  have hnoeth : IsNoetherianRing Γ(X, W.val) := IsLocallyNoetherian.component_noetherian W
+  let _ := X.presheaf.algebra_section_stalk (⟨x, hxW⟩ : W.val)
+  have _ := W.property.isLocalization_stalk (⟨x, hxW⟩ : W.val)
+  set p := (W.property.primeIdealOf (⟨x, hxW⟩ : W.val)).asIdeal with hp
+  have _ : p.IsPrime := (W.property.primeIdealOf (⟨x, hxW⟩ : W.val)).isPrime
+  have halg : (algebraMap Γ(X, W.val) (X.presheaf.stalk x)) =
+      (X.presheaf.germ W.val x hxW).hom := RingHom.algebraMap_toAlgebra _
   -- the hypothesis of Stacks tag 061L, over the pinned localizations it is stated for
-  have hregP : IsRegular (LocalizedModule p.primeCompl Γ(X, W.1))
-      ((List.ofFn a).map (algebraMap Γ(X, W.1) (Localization.AtPrime p))) := by
+  have hregP : IsRegular (LocalizedModule p.primeCompl Γ(X, W.val))
+      ((List.ofFn a).map (algebraMap Γ(X, W.val) (Localization.AtPrime p))) := by
     rw [isRegular_map_algebraMap_iff]
     refine ((IsLocalizedModule.linearEquiv p.primeCompl
-      (Algebra.linearMap Γ(X, W.1) (X.presheaf.stalk x))
-      (LocalizedModule.mkLinearMap p.primeCompl Γ(X, W.1))).isRegular_congr (List.ofFn a)).mp ?_
+      (Algebra.linearMap Γ(X, W.val) (X.presheaf.stalk x))
+      (LocalizedModule.mkLinearMap p.primeCompl Γ(X, W.val))).isRegular_congr (List.ofFn a)).mp ?_
     rw [← isRegular_map_algebraMap_iff (S := X.presheaf.stalk x), List.map_ofFn]
     simpa only [Function.comp_def, halg] using hreg
   obtain ⟨g₀, hg₀, hg₀reg⟩ :=
-    regular_sequence_localize_away_of_atPrime (M := Γ(X, W.1)) p (List.ofFn a) hregP
-  have _ := W.2.isLocalization_basicOpen g₀
+    regular_sequence_localize_away_of_atPrime (M := Γ(X, W.val)) p (List.ofFn a) hregP
+  have _ := W.property.isLocalization_basicOpen g₀
   have hxV : x ∈ X.basicOpen g₀ := mem_basicOpen_of_mem_primeCompl (U := W) hxW hg₀
-  have hgenV : J.ideal ⟨X.basicOpen g₀, W.2.basicOpen g₀⟩ =
-      Ideal.span (Set.range fun i => algebraMap Γ(X, W.1) Γ(X, X.basicOpen g₀) (a i)) := by
+  have hgenV : J.ideal ⟨X.basicOpen g₀, W.property.basicOpen g₀⟩ =
+      Ideal.span (Set.range fun i => algebraMap Γ(X, W.val) Γ(X, X.basicOpen g₀) (a i)) := by
     rw [← map_ideal_algebraMap_basicOpen J W g₀, hgen, Ideal.map_span, ← Set.range_comp]
     rfl
-  have hVne : J.ideal ⟨X.basicOpen g₀, W.2.basicOpen g₀⟩ ≠ ⊤ := by
+  have hVne : J.ideal ⟨X.basicOpen g₀, W.property.basicOpen g₀⟩ ≠ ⊤ := by
     intro htop
     refine stalkIdeal_ne_top J x hx ?_
-    rw [stalkIdeal_eq_map_germ J x hx (W.2.basicOpen g₀) hxV, htop, Ideal.map_top]
-  have hlist : (List.ofFn fun i => algebraMap Γ(X, W.1) Γ(X, X.basicOpen g₀) (a i)) =
-      (List.ofFn a).map (algebraMap Γ(X, W.1) Γ(X, X.basicOpen g₀)) := by
+    rw [stalkIdeal_eq_map_germ J x hx (W.property.basicOpen g₀) hxV, htop, Ideal.map_top]
+  have hlist : (List.ofFn fun i => algebraMap Γ(X, W.val) Γ(X, X.basicOpen g₀) (a i)) =
+      (List.ofFn a).map (algebraMap Γ(X, W.val) Γ(X, X.basicOpen g₀)) := by
     simp only [List.map_ofFn, Function.comp_def]
-  refine ⟨⟨X.basicOpen g₀, W.2.basicOpen g₀⟩, hxV,
-    fun i => algebraMap Γ(X, W.1) Γ(X, X.basicOpen g₀) (a i), hgenV, ⟨?_, ?_⟩⟩
+  refine ⟨⟨X.basicOpen g₀, W.property.basicOpen g₀⟩, hxV,
+    fun i => algebraMap Γ(X, W.val) Γ(X, X.basicOpen g₀) (a i), hgenV, ⟨?_, ?_⟩⟩
   · rw [hlist, isWeaklyRegular_map_algebraMap_iff]
     refine ((IsLocalizedModule.linearEquiv (Submonoid.powers g₀)
-      (LocalizedModule.mkLinearMap (Submonoid.powers g₀) Γ(X, W.1))
-      (Algebra.linearMap Γ(X, W.1) Γ(X, X.basicOpen g₀))).isWeaklyRegular_congr
+      (LocalizedModule.mkLinearMap (Submonoid.powers g₀) Γ(X, W.val))
+      (Algebra.linearMap Γ(X, W.val) Γ(X, X.basicOpen g₀))).isWeaklyRegular_congr
         (List.ofFn a)).mp ?_
     rw [← isWeaklyRegular_map_algebraMap_iff (S := Localization.Away g₀)]
     exact hg₀reg.toIsWeaklyRegular
@@ -284,8 +284,8 @@ theorem exists_affineOpen_span_eq_ideal_isRegular [IsLocallyNoetherian X] (J : X
     (x : X) (hx : x ∈ J.support) {r : ℕ} (g : Fin r → X.presheaf.stalk x)
     (hspan : stalkIdeal J x hx = Ideal.span (Set.range g))
     (hreg : IsRegular (X.presheaf.stalk x) (List.ofFn g)) :
-    ∃ (U : X.affineOpens) (_ : x ∈ U.1) (s : ℕ) (f : Fin s → Γ(X, U.1)),
-      J.ideal U = Ideal.span (Set.range f) ∧ IsRegular Γ(X, U.1) (List.ofFn f) := by
+    ∃ (U : X.affineOpens) (_ : x ∈ U.val) (s : ℕ) (f : Fin s → Γ(X, U.val)),
+      J.ideal U = Ideal.span (Set.range f) ∧ IsRegular Γ(X, U.val) (List.ofFn f) := by
   obtain ⟨W, hxW, a, hgen, hregg⟩ :=
     exists_affineOpen_span_eq_ideal_isRegular_germ J x hx g hspan hreg
   obtain ⟨V, hxV, f, hgenV, hregV⟩ :=

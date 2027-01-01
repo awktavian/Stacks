@@ -53,14 +53,14 @@ theorem isNagataScheme_of_locallyOfFiniteType {X S : Scheme.{u}} (f : X ⟶ S)
   intro x
   obtain ⟨U, hxU, hU⟩ := hS (f.base x)
   obtain ⟨V, hVaff, hxV, hVsub⟩ :=
-    exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ U.1) (by simpa using hxU)
+    exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ U.val) (by simpa using hxU)
   refine ⟨⟨V, hVaff⟩, hxV, ?_⟩
-  let : Algebra Γ(S, U.1) Γ(X, V) := (f.appLE U.1 V hVsub).hom.toAlgebra
-  let : Algebra.FiniteType Γ(S, U.1) Γ(X, V) :=
-    LocallyOfFiniteType.finiteType_appLE f U.2 hVaff hVsub
-  have h : ∀ (T : Type u) [CommRing T] [Algebra Γ(S, U.1) T]
-      [Algebra.FiniteType Γ(S, U.1) T], IsNagataRing T :=
-    ((isNagataRing_tfae (R := Γ(S, U.1))).out 1 2).mp hU
+  let : Algebra Γ(S, U.val) Γ(X, V) := (f.appLE U.val V hVsub).hom.toAlgebra
+  let : Algebra.FiniteType Γ(S, U.val) Γ(X, V) :=
+    LocallyOfFiniteType.finiteType_appLE f U.property hVaff hVsub
+  have h : ∀ (T : Type u) [CommRing T] [Algebra Γ(S, U.val) T]
+      [Algebra.FiniteType Γ(S, U.val) T], IsNagataRing T :=
+    ((isNagataRing_tfae (R := Γ(S, U.val))).out 1 2).mp hU
   exact h Γ(X, V)
 
 /-- The spectrum of a field is a Nagata scheme, a field being a Nagata ring (Tag 0335). -/

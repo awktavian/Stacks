@@ -94,7 +94,7 @@ universe u
 section StructureMap
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
 
 /-- The fibre at `x̄` of the structure map of `f` is the homomorphism of stalk rings along which
 Stacks 05V5 computes the stalk of a pullback of modules: both are the canonical homomorphism of
@@ -118,8 +118,8 @@ derived pullback derives is the one for the morphism of small étale ringed topo
 the two readings of the morphism as a four-field datum agree. -/
 theorem stalkRingMap_toModulesHom_eq :
     Stacks.Sheaves.StalkPullback.stalkRingMap (smallEtaleRingedToposHom B S hS f).toModulesHom
-      (etaleSitePoint B S hS X.1 x X.2)
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+      (etaleSitePoint B S hS X.obj x X.property)
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
       (smallEtaleInverseImageFiberIso B S hS f x) =
     smallEtaleStalkPullbackRingMap B S hS f x := by
   unfold smallEtaleStalkPullbackRingMap smallEtaleRingedToposModulesHom
@@ -173,7 +173,7 @@ of algebraic spaces and a geometric point `x̄'` of the upper-left corner, the s
 `𝒪_{X',x̄'}` is flat over `𝒪_{X,x̄} ⊗_{𝒪_{Y,ȳ}} 𝒪_{Y',ȳ'}` through a homomorphism restricting to
 the two fibre maps of the structure maps. -/
 theorem cartesian_geometricStalk_tensor_flat (hpb : IsPullback g' f' f g)
-    (x' : GeometricPoint B S hS X'.1) :
+    (x' : GeometricPoint B S hS X'.obj) :
     letI := (stalkStructureMap B S hS f (geometricPointMap g'.hom x')).hom.toAlgebra
     letI := (geometricBaseStalkMap B S hS f g f' g' hpb.w x').hom.toAlgebra
     ∃ φ : (geometricStalkRing B S hS (geometricPointMap g'.hom x')) ⊗[
@@ -187,10 +187,10 @@ theorem cartesian_geometricStalk_tensor_flat (hpb : IsPullback g' f' f g)
       geometricPointMap g.hom (geometricPointMap f'.hom x') :=
     geometricPointMap_square B S hS f g f' g' hpb.w x'
   refine exists_flat_tensorLift_of_ringEquiv _ _ _ _
-    (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x'))
-    ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) h) ≫
-      CommRingCat.ofHom (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom)
-    (etaleLocalRingMap X'.2 g'.hom x') (etaleLocalRingMap X'.2 f'.hom x')
+    (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x'))
+    ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) h) ≫
+      CommRingCat.ofHom (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))).hom)
+    (etaleLocalRingMap X'.property g'.hom x') (etaleLocalRingMap X'.property f'.hom x')
     (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom (geometricPointMap g'.hom x')))
     (pointStalkRingEquiv B S hS X (geometricPointMap g'.hom x'))
     (pointStalkRingEquiv B S hS Y' (geometricPointMap f'.hom x'))
@@ -200,17 +200,17 @@ theorem cartesian_geometricStalk_tensor_flat (hpb : IsPullback g' f' f g)
     (fun r => pointStalkRingEquiv_stalkStructureMap B S hS f' x' r)
     (cartesian_etaleStalk_tensor_flat B S hS g' f' f g hpb x')
   exact (pointStalkRingEquiv_stalkStructureMap B S hS g _ _).trans
-    (congrArg (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))
+    (congrArg (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))
       (pointStalkRingEquiv_eqToHom B S hS h r))
 
 open StacksDraft.TorAmplitude in
 /-- The base stalk map of a commutative square is flat when the lower edge is. -/
 theorem flat_geometricBaseStalkMap (w : g' ≫ f = f' ≫ g) (hg : IsFlat B S hS g.hom)
-    (x' : GeometricPoint B S hS X'.1) :
+    (x' : GeometricPoint B S hS X'.obj) :
     (geometricBaseStalkMap B S hS f g f' g' w x').hom.Flat := by
   rw [geometricBaseStalkMap, CommRingCat.hom_comp]
   exact RingHom.Flat.comp (RingHom.Flat.of_bijective
-      (eqToIso (congrArg (fun z : GeometricPoint B S hS Y.1 =>
+      (eqToIso (congrArg (fun z : GeometricPoint B S hS Y.obj =>
         geometricStalkRing B S hS (X := Y) z)
         (geometricPointMap_square B S hS f g f' g' w x'))).commRingCatIsoToRingEquiv.bijective)
     (flat_stalkStructureMap B S hS g _ hg)
@@ -218,7 +218,7 @@ theorem flat_geometricBaseStalkMap (w : g' ≫ f = f' ≫ g) (hg : IsFlat B S hS
 /-- The fibre of the structure map of a flat morphism of algebraic spaces at a geometric point is
 faithfully flat: it is flat, and a local homomorphism of local rings. -/
 theorem faithfullyFlat_stalkStructureMap {Z W : AlgebraicSpaces B S hS} (h : Z ⟶ W)
-    (hh : IsFlat B S hS h.hom) (z : GeometricPoint B S hS Z.1) :
+    (hh : IsFlat B S hS h.hom) (z : GeometricPoint B S hS Z.obj) :
     (stalkStructureMap B S hS h z).hom.FaithfullyFlat := by
   let := (stalkStructureMap B S hS h z).hom.toAlgebra
   have : Module.Flat (geometricStalkRing B S hS (geometricPointMap h.hom z))
@@ -238,7 +238,7 @@ spaces whose lower edge `g` is flat and a geometric point `x̄'` of the upper-le
 `K` of `𝒪_{X,x̄}`-modules has Tor amplitude in `[a, b]` over `𝒪_{Y,ȳ}` as soon as
 `K ⊗_{𝒪_{X,x̄}} 𝒪_{X',x̄'}` has Tor amplitude in `[a, b]` over `𝒪_{Y',ȳ'}`. -/
 theorem hasTorAmplitudeCanonical_geometricStalk_of_baseChange (hpb : IsPullback g' f' f g)
-    (hg : IsFlat B S hS g.hom) (x' : GeometricPoint B S hS X'.1)
+    (hg : IsFlat B S hS g.hom) (x' : GeometricPoint B S hS X'.obj)
     (K : CochainComplex
       (ModuleCat.{u} (geometricStalkRing B S hS (geometricPointMap g'.hom x'))) ℤ) (a b : ℤ)
     (h : HasTorAmplitudeCanonical (geometricStalkRing B S hS (geometricPointMap f'.hom x'))
@@ -264,7 +264,7 @@ algebraic spaces whose lower edge `g` is flat and a geometric point `x̄'` of th
 corner, if a complex `K` of `𝒪_{X,x̄}`-modules has Tor amplitude in `[a, b]` over `𝒪_{Y,ȳ}`, then
 `K ⊗_{𝒪_{X,x̄}} 𝒪_{X',x̄'}` has Tor amplitude in `[a, b]` over `𝒪_{Y',ȳ'}`. -/
 theorem hasTorAmplitudeCanonical_geometricStalk_baseChange (hpb : IsPullback g' f' f g)
-    (hg : IsFlat B S hS g.hom) (x' : GeometricPoint B S hS X'.1)
+    (hg : IsFlat B S hS g.hom) (x' : GeometricPoint B S hS X'.obj)
     (K : CochainComplex
       (ModuleCat.{u} (geometricStalkRing B S hS (geometricPointMap g'.hom x'))) ℤ) (a b : ℤ)
     (h : HasTorAmplitudeCanonical

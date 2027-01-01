@@ -124,7 +124,7 @@ def dimensionLocus (d : ℕ) : ((toScheme k).obj X).Opens where
 theorem isClopen_dimensionLocus (d : ℕ) :
     IsClopen (dimensionLocus X d : Set ((toScheme k).obj X)) :=
   ⟨(isLocallyConstant_fiberDimensionAt_of_smooth X.obj.hom).isClosed_fiber _,
-    (dimensionLocus X d).2⟩
+    (dimensionLocus X d).is_open'⟩
 
 /-- **The piece `X_d`**: the open and closed subscheme of `X` where `X` has dimension `d`, as a
 smooth projective scheme over `k`. -/
@@ -139,7 +139,7 @@ instance smoothOfRelativeDimension_dimensionPiece (d : ℕ) :
       (dimensionPiece X d).obj.hom (𝟙 _)
       (Category.comp_id ((dimensionLocus X d).ι ≫ X.obj.hom)).symm
       x).trans ?_
-    exact x.2
+    exact x.property
 
 end Pieces
 
@@ -245,7 +245,12 @@ field `k`,
 
 the image of the pushforward action `p_*` of the projector `p ∈ Corr⁰(X, X)` (Section 0FFZ) on
 the rational Chow group of codimension `i + m` classes of the smooth projective scheme `X`, as a
-`ℚ`-subspace of `CH^{i + m}(X) ⊗ ℚ`. -/
+`ℚ`-subspace of `CH^{i + m}(X) ⊗ ℚ`.
+
+This is the complete, unconditional registration of Stacks 0FGL: the composition and the
+pushforward of correspondences are the ones constructed in this file. It supersedes
+`Stacks.WeilCohomology.ChowMotive.chowGroup`, which takes them as a carried
+`Stacks.WeilCohomology.CorrespondenceCalculus` and no longer carries the tag. -/
 @[stacks 0FGL "the i-th Chow group CH^i(M) = p(CH^{i+m}(X) ⊗ Q) of a Chow motive M = (X, p, m) \
 over a field, X smooth projective and p_* the pushforward action of the projector"]
 def chowGroup (i : ℤ) : Submodule ℚ (RationalCodimChowGroup M.X (i + M.twist)) :=

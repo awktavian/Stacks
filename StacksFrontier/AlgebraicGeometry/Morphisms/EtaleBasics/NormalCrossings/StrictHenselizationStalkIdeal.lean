@@ -96,14 +96,14 @@ private theorem map_stalk_comap_fromSpecStalk_closedPoint {X : Scheme.{u}}
     (congrArg (X.fromSpecStalk x).base.hom
       (AlgebraicGeometry.Spec_closedPoint (f := φ))).trans
       AlgebraicGeometry.Scheme.fromSpecStalk_closedPoint
-  have hgU : (Spec.map φ ≫ X.fromSpecStalk x) (closedPoint R) ∈ U.1 := by rw [hgc]; exact hxU
+  have hgU : (Spec.map φ ≫ X.fromSpecStalk x) (closedPoint R) ∈ U.val := by rw [hgc]; exact hxU
   rw [AlgebraicGeometry.stalk_comap D (Spec.map φ ≫ X.fromSpecStalk x) (closedPoint R),
     AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ D _ U hgU,
     AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ D x U hxU,
     Ideal.map_map, Ideal.map_map, Ideal.map_map]
   congr 1
   have hgerm := AlgebraicGeometry.Scheme.germ_stalkClosedPointTo_Spec_fromSpecStalk
-    (X := X) (R := R) φ U.1 hgU
+    (X := X) (R := R) φ U.val hgU
   rw [AlgebraicGeometry.Scheme.stalkClosedPointTo] at hgerm
   have hgerm' := congrArg CommRingCat.Hom.hom hgerm
   simp only [CommRingCat.hom_comp] at hgerm'

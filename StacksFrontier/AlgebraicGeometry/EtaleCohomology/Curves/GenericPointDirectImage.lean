@@ -58,8 +58,9 @@ functions on `U ×_X Y`, and the map restricts an invertible function along the 
 `Stacks.EtaleCohomology.smallEtaleBaseChange_isContinuous`; no limits in the coefficient category
 are needed, because the functor is literally precomposition. `i^{-1}` is the left Kan extension
 followed by sheafification, so it needs sheafification at these coefficients, which is
-`AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`. For an *étale* `i` there is a second,
-inequivalent pair — restriction and its right adjoint — recorded as
+`AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`, named where it is used (it is not an
+instance: Mathlib's plus construction does not reach this coefficient universe). For an
+*étale* `i` there is a second, inequivalent pair — restriction and its right adjoint — recorded as
 `Stacks.EtaleCohomology.etaleRestriction` and `Stacks.EtaleCohomology.etaleDirectImage`; the two
 agree only because restriction along an étale morphism is both the inverse image and a
 pushforward for the cocontinuous structure.
@@ -141,11 +142,13 @@ abbrev genericPointDirectImage :
 abbrev genericPointInverseImage :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf (Spec X.functionField).smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec X.functionField)
   etaleAbelianInverseImage.{u, v} (genericPointInclusion X)
 
 /-- **`j^{-1} ⊣ j_*` at the generic point** of an irreducible scheme. -/
 def genericPointAdjunction :
     genericPointInverseImage.{u, v} X ⊣ genericPointDirectImage.{u, v} X :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec X.functionField)
   etaleAbelianInverseImageDirectImageAdj.{u, v} (genericPointInclusion X)
 
 /-- The generic point of `X` is in the image of the inclusion of the generic point: it is the

@@ -57,6 +57,9 @@ Everything on the derived categories is read off the underived statement through
 * [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Category Limits
@@ -91,7 +94,7 @@ theorem etaleModulePullbackFactorIso_eq_etaleModulePullbackComp (f : X ⟶ Y) (g
         (etaleModulePullback.{u, u} B S hS f hf) = 𝟙 _ := by
     rw [← Functor.whiskerRight_comp, Iso.inv_hom_id, Functor.whiskerRight_id']
   apply Iso.ext
-  show (Functor.isoWhiskerRight (modulePullbackIsoEtaleModulePullback B S hS g hg).symm
+  change (Functor.isoWhiskerRight (modulePullbackIsoEtaleModulePullback B S hS g hg).symm
           (etaleModulePullback.{u, u} B S hS f hf) ≪≫
         Functor.isoWhiskerLeft (modulePullback B S hS g)
           (modulePullbackIsoEtaleModulePullback B S hS f hf).symm ≪≫
@@ -127,8 +130,8 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **The two identifications of iterated restriction with restriction to the intersection of an
 elementary distinguished square agree, through the open subspace.** -/
@@ -182,12 +185,12 @@ theorem edsDerivedRestrictCompEtale_eq :
 section Comparison
 
 variable
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
 
 /-- The comparison out of the intersection attached to the factorization through the open
 subspace is the comparison of left adjoints attached to the strict identification of iterated

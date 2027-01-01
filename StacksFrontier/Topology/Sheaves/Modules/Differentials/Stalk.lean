@@ -216,7 +216,7 @@ theorem presheafStalkRingDirectLimitIso_apply_of {X : TopCat.{u}} (F : X.Preshea
     (presheafStalkRingDirectLimitIso F x).hom.hom (Ring.DirectLimit.of _ _ i z) =
       F.germ ((OpenNhds.inclusion x).obj
           ((CategoryTheory.orderDualEquivalence (OpenNhds x)).functor.obj i).unop) x
-        ((CategoryTheory.orderDualEquivalence (OpenNhds x)).functor.obj i).unop.2 z := by
+        ((CategoryTheory.orderDualEquivalence (OpenNhds x)).functor.obj i).unop.property z := by
   classical
   let e := CategoryTheory.orderDualEquivalence (OpenNhds x)
   exact coconePointUniqueUpToIso_colimitIso_apply e.functor ((OpenNhds.inclusion x).op ⋙ F)
@@ -348,7 +348,7 @@ theorem presheafStalkAdditiveDirectLimitIso_apply_of {X : TopCat.{u}}
       TopCat.Presheaf.germ F
         ((OpenNhds.inclusion x).obj
           ((CategoryTheory.orderDualEquivalence (OpenNhds x)).functor.obj i).unop) x
-        ((CategoryTheory.orderDualEquivalence (OpenNhds x)).functor.obj i).unop.2 z := by
+        ((CategoryTheory.orderDualEquivalence (OpenNhds x)).functor.obj i).unop.property z := by
   classical
   let e := CategoryTheory.orderDualEquivalence (OpenNhds x)
   exact coconePointUniqueUpToIso_colimitIso_apply e.functor ((OpenNhds.inclusion x).op ⋙ F)
@@ -635,7 +635,7 @@ theorem presheafModuleStalkLinearMapCommRing_germ {X : TopCat.{u}}
     presheafModuleStalkLinearMapCommRing M N f x
         (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) M.presheaf U x hx m) =
       TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) N.presheaf U x hx ((f.app (op U)).hom m) := by
-  show (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
+  change (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
     ((PresheafOfModules.toPresheaf (R ⋙ forget₂ CommRingCat RingCat)).map f)
       (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) M.presheaf U x hx m) = _
   exact TopCat.Presheaf.stalkFunctor_map_germ_apply' U x hx

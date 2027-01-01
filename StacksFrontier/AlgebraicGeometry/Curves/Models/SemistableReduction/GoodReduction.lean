@@ -73,8 +73,8 @@ public theorem isMinimalModel_of_isModel_of_smooth {C X : Scheme.{u}} (c : C ⟶
     rintro ⟨i, -, hi⟩
     have hsum := (S.associatedNumericalType 1 eC).intersection_mul_multiplicity i
     have hi0 : ∀ j : Fin (S.associatedNumericalType 1 eC).componentCount, j = i := fun j ↦ by
-      have h₁ : j.val < 1 := j.2
-      have h₂ : i.val < 1 := i.2
+      have h₁ : j.val < 1 := j.isLt
+      have h₂ : i.val < 1 := i.isLt
       exact Fin.ext (by lia)
     rw [Fintype.sum_eq_single i (fun j hj ↦ absurd (hi0 j) hj)] at hsum
     have hm := (S.associatedNumericalType 1 eC).multiplicity_pos i

@@ -171,7 +171,7 @@ theorem isQuasiSeparated_of_affine_cover {X : Scheme.{u}} (Y : X.Opens) {ι : Ty
     (TopologicalSpace.IsOpenCover.mk (eq_top_iff.mpr fun y _ => ?_))
     (fun i => (Y.ι.isAffineOpen_iff_of_isOpenImmersion).mp (by rw [himg i]; exact hAaff i))
     ?_
-  · obtain ⟨i, hi⟩ := hcov (Y.ι.base y) y.2
+  · obtain ⟨i, hi⟩ := hcov (Y.ι.base y) y.property
     exact Opens.mem_iSup.mpr ⟨i, hi⟩
   · intro i j
     have hsub : ((Y.ι ⁻¹ᵁ A i : Y.toScheme.Opens) : Set Y.toScheme) ∩ (Y.ι ⁻¹ᵁ A j) =
@@ -228,7 +228,7 @@ theorem isAmple_pullbackModule_iff :
     · refine (mem_nonvanishingLocus_iff_of_sectionOfRestrictGlobalSection A _ t ⟨y, hy⟩).mp ?_
       rw [← hU']
       exact hyU'
-  · obtain ⟨n, hn, s, haff, hmem⟩ := h (A.ι.base x) x.2
+  · obtain ⟨n, hn, s, haff, hmem⟩ := h (A.ι.base x) x.property
     exact ⟨n, hn, restrictSection A _ s,
       Stacks.NonvanishingOpen.nonvanishingOpen A.toScheme _ _, rfl,
       (mem_nonvanishingLocus_restrictSection_iff A _ s x).mpr hmem,
@@ -328,8 +328,8 @@ theorem isAmple_of_basicOpen_cover (hYc : CompactSpace Y.toScheme) {ι : Type*} 
   have hqs : IsQuasiSeparated (Y : Set X) := by
     refine isQuasiSeparated_of_affine_cover Y
       (ι := Σ i : ι, {A : X.Opens // IsAffineOpen A ∧ A ≤ X.basicOpen (b i)})
-      (fun p => p.2.1) (fun p => p.2.2.1)
-      (fun p => p.2.2.2.trans (X.basicOpen_le (b p.1))) ?_ ?_
+      (fun p => p.2.val) (fun p => p.2.property.1)
+      (fun p => p.2.property.2.trans (X.basicOpen_le (b p.1))) ?_ ?_
     · intro y hy
       obtain ⟨i, hi⟩ := hcov y hy
       obtain ⟨-, ⟨A, hA, rfl⟩, hyA, hAB⟩ :=

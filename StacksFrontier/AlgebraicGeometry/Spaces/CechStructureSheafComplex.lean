@@ -32,6 +32,8 @@ local degree-zero base change for proper flat families (towards Stacks 0E6I, 0E0
 No declaration of this file carries a `stacks` attribute.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
@@ -54,14 +56,6 @@ abbrev cechStructureComplex (U : SmallEtale B (Spec (.of A)) hA X) :
     (show (smallEtaleRingedSite B (Spec (.of A)) hA X hX).C from U)
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O)
     (baseRingHom A B hA X hX) (SheafOfModules.unit _)).extend ComplexShape.embeddingUpNat
-
-/-- The Čech complex of the structure sheaf vanishes in negative degrees. -/
-instance isStrictlyGE_cechStructureComplex (U : SmallEtale B (Spec (.of A)) hA X) :
-    (cechStructureComplex A B hA X hX U).IsStrictlyGE 0 :=
-  (CochainComplex.isStrictlyGE_iff _ 0).2 fun p hp =>
-    HomologicalComplex.isZero_extend_X _ _ _ fun i => by
-      change (i : ℤ) ≠ p
-      omega
 
 /-- The degree-`n` term of the Čech complex of the structure sheaf is the module of sections of
 the structure sheaf over the `(n+1)`-fold power of the chart. -/

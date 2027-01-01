@@ -40,6 +40,10 @@ object of its own small affine etale site. See the module docstring of
 Tags covered: none.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -63,15 +67,23 @@ variable {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
 Instance search cannot find sheafification, enough injectives or `Ext` for the colimit site on its
 own: `(limitSitePrecoverage D c B hX).toGrothendieck` is a precoverage of a raised full subcategory
 of a slice of a full subcategory of schemes, and unfolding it exhausts the `synthInstance`
-heartbeat budget before any proof runs. The three facts are therefore registered as instances
-whose heads match syntactically. Each is an application of an existing abstract lemma about an
-arbitrary small site; none of them is a new statement.
+heartbeat budget before any proof runs. Enough injectives and `Ext` are therefore registered as
+instances whose heads match syntactically; sheafification is found through
+`CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal`, which this file installs
+as a local instance. Each is an application of an existing abstract lemma about an arbitrary small
+site; none of them is a new statement.
 -/
 
+omit [Nonempty I] [IsDirected I (· ≤ ·)] [∀ {i j : Iᵒᵖ} (a : i ⟶ j), IsAffineHom (D.map a)] in
 /-- Sheafification of abelian sheaves on the colimit site of Stacks 0EYL. This is
 `Stacks.WeakSites.ColimitSiteCohomology.hasSheafifyAb`, which that module carries as a
-`local instance`, registered for this site. -/
-instance hasSheafify_limitSitePrecoverage :
+`local instance`, registered for this site.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_limitSitePrecoverage :
     HasSheafify (limitSitePrecoverage D c B hX).toGrothendieck (Ab.{max u v + 1}) :=
   Stacks.WeakSites.ColimitSiteCohomology.hasSheafifyAb.{max u v + 1, max u v + 1} _
 

@@ -21,6 +21,10 @@ with the derived tensor product: `ρ(K ⊗^L L) ≅ ρ K ⊗^L ρ L`.
   `(K, L)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -29,7 +33,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S)
@@ -80,13 +83,16 @@ def relocalizePullbackModulesIso :
 
 open Stacks.Cohomology.DerivedPullbackOfToposHom in
 /-- The derived pullback along `relocalizeRingedToposHom` exists (Stacks 06YY). -/
-instance hasLeftDerivedFunctor_relocalizePullbackOnHomotopy :
+theorem hasLeftDerivedFunctor_relocalizePullbackOnHomotopy :
     (pullbackOnHomotopy (relocalizeRingedToposHom B hT hS g X hX)).HasLeftDerivedFunctor
     (quasiIsoTarget (Y := smallEtaleRingedTopos B T hT ⟨X, hX⟩)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy
     (X := smallEtaleRingedTopos B S hS
           ⟨_, isAlgebraicSpace_relocalize' B hT hS g X hX⟩)
     (Y := smallEtaleRingedTopos B T hT ⟨X, hX⟩) (relocalizeRingedToposHom B hT hS g X hX)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_relocalizePullbackOnHomotopy
 
 open Stacks.Cohomology.DerivedPullbackOfToposHom in
 /-- **The relocalization of derived categories is a derived pullback**: the derived pullback

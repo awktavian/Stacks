@@ -44,8 +44,6 @@ quasi-compact as `W` is Noetherian.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -66,11 +64,11 @@ theorem exists_hilbertPolynomialHilbert_isSeparated_isFinitePresentation
     {X Y : AlgebraicSpaces B integerBase B.contains_integerBase} (f : X ⟶ Y)
     (hsep : IsSeparated B integerBase B.contains_integerBase f.hom)
     (hf : IsFinitePresentation B integerBase B.contains_integerBase f.hom)
-    (L : Modules.{u, u} B integerBase B.contains_integerBase X.1 X.2)
+    (L : Modules.{u, u} B integerBase B.contains_integerBase X.obj X.property)
     [hL : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B integerBase B.contains_integerBase X.1)
+      (structurePresheaf B integerBase B.contains_integerBase X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B integerBase B.contains_integerBase X.1 X.2).O)).property L]
+        (smallEtaleRingedSite B integerBase B.contains_integerBase X.obj X.property).O)).property L]
     (hamp : IsRelativelyAmple B integerBase B.contains_integerBase f L)
     {P : ℤ → ℤ} {p : Polynomial ℚ} (hP : ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)) :
     ∃ (M : (BigFppfOver B integerBase B.contains_integerBase)ᵒᵖ ⥤ Type u)

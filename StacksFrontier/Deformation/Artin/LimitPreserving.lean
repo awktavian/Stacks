@@ -70,7 +70,7 @@ public lemma pullbackComparison_proj {V W : C} (g : W ⟶ V) (x : p.SplitFiber V
     Functor.Fiber.fiberInclusion.map
         (Functor.pullbackFiberCompIso x.obj x.hom g).hom ≫
         Functor.pullbackFiberProj x.obj x.hom g =
-      Functor.IsPreFibered.pullbackMap x.toFiber.2 g :=
+      Functor.IsPreFibered.pullbackMap x.toFiber.property g :=
   Functor.SplitFiber.pullbackFiberCompIso_hom_pullbackFiberProj p g x
 
 /-- Evaluation intertwines strict restriction in the split model with the pullback functor. -/
@@ -145,7 +145,7 @@ public abbrev IsLimitPreserving
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (𝒳 : CatFiberedInGroupoids.{u, vX, u + 1, uX}
       (BigFppfOver B S hS)) : Prop :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
   ∀ (I : Type v) [Category.{w} I] [IsCofiltered I]
     (D : I ⥤ BigAffineFppf B S hS) (c : Cone D),
     IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c) →

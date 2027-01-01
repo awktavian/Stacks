@@ -226,7 +226,6 @@ theorem affineClassComplexMap_f (b : ℕ) :
   rw [affineClassComplexMap, HomologicalComplex.comp_f, HomologicalComplex.extendMap_f _ _ h,
     TopCover.incl, ComplexShape.Embedding.descExtend_f _ h]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  rfl
 
 /-- `affineClassComplexMap` induces isomorphisms on cohomology. -/
 def affineHomologyIso (k : ℤ) :

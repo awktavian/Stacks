@@ -134,33 +134,44 @@ theorem smallEtaleRingedSiteHom_pushforwardTopos (f : Y ⟶ X) :
 /-! ### Additivity of the three direct images -/
 
 /-- The direct image of modules along `π_X` is additive. -/
-instance spacesEtaleRestrictionRingedHom_additive (X : T.Spaces) :
+theorem spacesEtaleRestrictionRingedHom_additive (X : T.Spaces) :
     (spacesEtaleRestrictionRingedHom T X).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive (spacesEtaleRestrictionRingedHom T X)
 
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.spacesEtaleRestrictionRingedHom_additive
+
 /-- The direct image of modules along `f_big` is additive. -/
-instance bigEtaleRingedSiteHom_additive (f : Y ⟶ X) :
+theorem bigEtaleRingedSiteHom_additive (f : Y ⟶ X) :
     (bigEtaleRingedSiteHom T f).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive (bigEtaleRingedSiteHom T f)
 
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.bigEtaleRingedSiteHom_additive
+
 /-- The direct image of modules along `f_small` is additive. -/
-instance smallEtaleRingedSiteHom_additive (f : Y ⟶ X) :
+theorem smallEtaleRingedSiteHom_additive (f : Y ⟶ X) :
     (smallEtaleRingedSiteHom T f).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive (smallEtaleRingedSiteHom T f)
 
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.smallEtaleRingedSiteHom_additive
+
 /-- The direct image of modules along `π_X ∘ f_big` is additive. -/
-instance bigThenRestrict_additive (f : Y ⟶ X) :
+theorem bigThenRestrict_additive (f : Y ⟶ X) :
     ((spacesEtaleRestrictionRingedHom T X).comp
       (bigEtaleRingedSiteHom T f)).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive
     ((spacesEtaleRestrictionRingedHom T X).comp (bigEtaleRingedSiteHom T f))
 
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.bigThenRestrict_additive
+
 /-- The direct image of modules along `f_small ∘ π_Y` is additive. -/
-instance restrictThenSmall_additive (f : Y ⟶ X) :
+theorem restrictThenSmall_additive (f : Y ⟶ X) :
     ((smallEtaleRingedSiteHom T f).comp
       (spacesEtaleRestrictionRingedHom T Y)).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive
     ((smallEtaleRingedSiteHom T f).comp (spacesEtaleRestrictionRingedHom T Y))
+
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.restrictThenSmall_additive
 
 /-! ### Exactness of restriction to the small étale site -/
 
@@ -186,30 +197,24 @@ instance restrictModules_preservesFiniteColimits (X : T.Spaces) :
     (Space.SpacesEtale.inclusion T.fppfSite S T.fppf_mem X) (bigEtaleRingSheaf T X)
 
 /-- The direct image of modules along `π_X` is left exact. -/
-instance spacesEtaleRestrictionRingedHom_preservesFiniteLimits (X : T.Spaces) :
+theorem spacesEtaleRestrictionRingedHom_preservesFiniteLimits (X : T.Spaces) :
     PreservesFiniteLimits (spacesEtaleRestrictionRingedHom T X).pushforwardTopos :=
   restrictModules_preservesFiniteLimits T X
 
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.spacesEtaleRestrictionRingedHom_preservesFiniteLimits
+
 /-- The direct image of modules along `π_X` is right exact. -/
-instance spacesEtaleRestrictionRingedHom_preservesFiniteColimits (X : T.Spaces) :
+theorem spacesEtaleRestrictionRingedHom_preservesFiniteColimits (X : T.Spaces) :
     PreservesFiniteColimits (spacesEtaleRestrictionRingedHom T X).pushforwardTopos :=
   restrictModules_preservesFiniteColimits T X
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.spacesEtaleRestrictionRingedHom_preservesFiniteColimits
 
 /-! ### The derived direct images -/
 
 attribute [local instance] HasDerivedCategory.standard
-
-/-- Restriction to the spaces-étale site is exact, so the functor it induces on unbounded
-derived categories of sheaves of modules is its own total right derived functor. -/
-instance restrictModules_mapDerivedCategory_isRightDerivedFunctor (X : T.Spaces) :
-    (spacesEtaleRestrictionRingedHom T X).pushforwardTopos.mapDerivedCategory.IsRightDerivedFunctor
-      (spacesEtaleRestrictionRingedHom T X).pushforwardTopos.mapDerivedCategoryFactorsh.inv
-      (HomotopyCategory.quasiIso
-        (SheafOfModules.{u + 1}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleRingedTopos T X).O))
-        (ComplexShape.up ℤ)) :=
-  Functor.isRightDerivedFunctor_of_inverts _ _
-    (spacesEtaleRestrictionRingedHom T X).pushforwardTopos.mapDerivedCategoryFactorsh
 
 /-- **Stacks 0DG9 for sheaves of modules**, read on the direct images of the three morphisms of
 ringed topoi: `π_X ∘ f_big = f_small ∘ π_Y` on sheaves of `𝒪`-modules. -/
@@ -273,7 +278,7 @@ abbrev derivedSmallAfterRestrictUnit (f : Y ⟶ X) :=
 /-- The left-hand composite of part (2) is a right derived functor of the direct image along
 `π_X ∘ f_big`: the restriction functor is exact, so its comparison transformation is already
 invertible and the hypothesis of the composition formula is automatic. -/
-instance derivedRestrictAfterBig_isRightDerivedFunctor (f : Y ⟶ X) :
+theorem derivedRestrictAfterBig_isRightDerivedFunctor (f : Y ⟶ X) :
     (derivedPushforward.{u + 1} (bigEtaleRingedSiteHom T f) ⋙
         (spacesEtaleRestrictionRingedHom T X).pushforwardTopos.mapDerivedCategory
       ).IsRightDerivedFunctor (derivedRestrictAfterBigUnit T f)
@@ -292,10 +297,13 @@ instance derivedRestrictAfterBig_isRightDerivedFunctor (f : Y ⟶ X) :
       (spacesEtaleRestrictionRingedHom T X).pushforwardTopos.mapDerivedCategoryFactorsh.inv
       (Iso.isIso_inv _))
 
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.derivedRestrictAfterBig_isRightDerivedFunctor
+
 /-- The right-hand composite of part (2) is a right derived functor of the direct image along
 `f_small ∘ π_Y`: this is the composition formula of Tag 0D6E, whose hypothesis holds
 unconditionally for morphisms of ringed topoi. -/
-instance derivedSmallAfterRestrict_isRightDerivedFunctor (f : Y ⟶ X) :
+theorem derivedSmallAfterRestrict_isRightDerivedFunctor (f : Y ⟶ X) :
     ((spacesEtaleRestrictionRingedHom T Y).pushforwardTopos.mapDerivedCategory ⋙
         derivedPushforward.{u + 1} (smallEtaleRingedSiteHom T f)
       ).IsRightDerivedFunctor (derivedSmallAfterRestrictUnit T f)
@@ -315,6 +323,9 @@ instance derivedSmallAfterRestrict_isRightDerivedFunctor (f : Y ⟶ X) :
       (Space.spacesBaseChange_isMorphismOfSites T.fppfSite S T.fppf_mem f)
       (derivedPushforward.{u + 1} (smallEtaleRingedSiteHom T f))
       (derivedPushforwardUnit.{u + 1} (smallEtaleRingedSiteHom T f)))
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.derivedSmallAfterRestrict_isRightDerivedFunctor
 
 /-- **Stacks Project, Tag 0DGA, part (2).** Derived big étale direct image of sheaves of
 `𝒪`-modules followed by restriction to the small étale site of `X` agrees naturally with

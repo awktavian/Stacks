@@ -24,9 +24,9 @@ family of sections generates every stalk.
 
 ## Both inclusions
 
-The opposite inclusion is needed as well: the coordinate cut also has to read an open of the chart `X_{s_i}` as an open
-of `α⁻¹(D₊(y_i))`, because the inverse image along the pinned morphism `p : X ⟶ ℙⁿ_S` of a
-standard open of `D₊(T_i)` is computed inside `X_{s_i}`
+The opposite inclusion is needed as well: the coordinate cut also has to read an open of the chart
+`X_{s_i}` as an open of `α⁻¹(D₊(y_i))`, because the inverse image along the pinned morphism
+`p : X ⟶ ℙⁿ_S` of a standard open of `D₊(T_i)` is computed inside `X_{s_i}`
 (`Stacks.AmpleImmersionReduction.preimage_standardChart`) while the fraction dictionary produces
 its sections over `α⁻¹(D₊(y_i))`. So the equality is proved here, as
 `Stacks.CoordinateDictionary.preimage_basicOpen_eq_nvCover`; the extra ingredient is
@@ -76,10 +76,6 @@ universe u w
 
 namespace Stacks.CoordinateDictionary
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {X : Scheme.{u}} (α : X ⟶ AlgebraicGeometry.Proj 𝒜)
 
@@ -112,7 +108,7 @@ theorem mem_nonvanishingLocus_coordSection_iff
       α.base x ∈ AlgebraicGeometry.Proj.basicOpen 𝒜 (y : A) := by
   have hsec : coordSection 𝒜 α y =
       Stacks.NonvanishingPullback.pullbackGlobalSection α (O1 𝒜) (degreeSection 𝒜 1 y) := by
-    show ((Scheme.Modules.pullback α).obj (O1 𝒜)).presheaf.map
+    change ((Scheme.Modules.pullback α).obj (O1 𝒜)).presheaf.map
         (eqToHom (show α ⁻¹ᵁ (⊤ : (AlgebraicGeometry.Proj 𝒜).Opens) = ⊤ from rfl)).op
         (Stacks.NonvanishingPullback.pullbackGlobalSection α (O1 𝒜)
           (degreeSection 𝒜 1 y)) = _
@@ -189,7 +185,7 @@ theorem resO_ratio_eq_pullbackAwayCoord_of_le_preimage
     (hs : ∀ i, s i = e.hom.app ⊤ (coordSection 𝒜 α (y i))) (i k : ι) {W : X.Opens}
     (hle : W ≤ α ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 ((y i : A))) :
     resO (hle.trans (preimage_basicOpen_le_nvCover 𝒜 α hgen e y s hs i)) (ratio s i k) =
-      pullbackAwayCoord 𝒜 α (y i).2 hle (y k) :=
+      pullbackAwayCoord 𝒜 α (y i).property hle (y k) :=
   resO_ratio_eq_pullbackAwayCoord 𝒜 α e y s hs i k
     (hle.trans (preimage_basicOpen_le_nvCover 𝒜 α hgen e y s hs i)) hle
 

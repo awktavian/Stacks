@@ -36,7 +36,7 @@ public noncomputable def presentationKernelMap₁
   let P := MvPolynomial D.S₁.B D.S₁.A'
   let : Module P D.S₁.N := Module.compHom D.S₁.N (presentationToB D)
   let : Algebra P D.X₁.B' := (presentationEval₁ D).toRingHom.toAlgebra
-  let g : D.S₁.N → D.X₁.B' := fun n ↦ (D.X₁.kernelEquiv n).1
+  let g : D.S₁.N → D.X₁.B' := fun n ↦ (D.X₁.kernelEquiv n).val
   refine
     { toFun := g
       map_add' := fun x y ↦ congrArg Subtype.val (map_add D.X₁.kernelEquiv x y)
@@ -154,7 +154,7 @@ public noncomputable def presentationKernelMap₂
   let : Module P D.S₁.N := Module.compHom D.S₁.N (presentationToB D)
   let : Algebra P D.X₂.B' := (presentationEval₂With D z).toAlgebra
   let g : D.S₁.N → D.X₂.B' :=
-    fun n ↦ (D.X₂.kernelEquiv (D.mapN n)).1
+    fun n ↦ (D.X₂.kernelEquiv (D.mapN n)).val
   refine { toFun := g
            map_add' x y := congrArg Subtype.val
              ((congrArg D.X₂.kernelEquiv (map_add D.mapN x y)).trans
@@ -217,7 +217,7 @@ public theorem presentationTotal₂With_apply
 /-- Adding an element of the kernel of a ring homomorphism does not change its value. -/
 private theorem map_add_ker {R S : Type*} [Ring R] [Ring S] (f : R →+* S) (a : R)
     (k : RingHom.ker f) : f (a + k) = f a := by
-  rw [map_add, RingHom.mem_ker.mp k.2, add_zero]
+  rw [map_add, RingHom.mem_ker.mp k.property, add_zero]
 
 /-- `presentationTotal₁ D (p, n)` reduces in `B₁` to the reduction of `p`. -/
 public theorem presentationTotal₁_toB
@@ -251,7 +251,7 @@ public theorem presentationTotal_ker_le
     (z : D.S₁.B → D.X₂.B')
     (hz : ∀ b, D.X₂.toB (z b) = algebraMap D.S₁.B D.S₂.B b)
     (hrel : ∀ x : RingHom.ker (presentationToB D),
-      (presentationEval₂With D z) x.1 =
+      (presentationEval₂With D z) x.val =
         ((D.X₂.kernelEquiv (D.mapN (relationEval₁ D x)) :
           RingHom.ker D.X₂.toB.toRingHom) : D.X₂.B')) :
     let P := MvPolynomial D.S₁.B D.S₁.A'
@@ -344,7 +344,7 @@ public noncomputable def fittingMap_of_relation_agreement
     (z : D.S₁.B → D.X₂.B')
     (hz : ∀ b, D.X₂.toB (z b) = algebraMap D.S₁.B D.S₂.B b)
     (hrel : ∀ x : RingHom.ker (presentationToB D),
-      (presentationEval₂With D z) x.1 =
+      (presentationEval₂With D z) x.val =
         ((D.X₂.kernelEquiv (D.mapN (relationEval₁ D x)) :
           RingHom.ker D.X₂.toB.toRingHom) : D.X₂.B')) :
     D.FittingMap := by
@@ -411,7 +411,7 @@ public theorem relation_agreement_of_fittingMap
     ∃ z : D.S₁.B → D.X₂.B',
       (∀ b, D.X₂.toB (z b) = algebraMap D.S₁.B D.S₂.B b) ∧
       (∀ x : RingHom.ker (presentationToB D),
-        (presentationEval₂With D z) x.1 =
+        (presentationEval₂With D z) x.val =
           ((D.X₂.kernelEquiv (D.mapN (relationEval₁ D x)) :
             RingHom.ker D.X₂.toB.toRingHom) : D.X₂.B')) := by
   let z : D.S₁.B → D.X₂.B' := fun b ↦ F.toRingHom (lift₁ D b)
@@ -436,9 +436,9 @@ public theorem relation_agreement_of_fittingMap
     · intro b
       simp [presentationEval₂With, presentationEval₁, z]
   intro x
-  have h := DFunLike.congr_fun heval x.1
-  change (presentationEval₂With D z) x.1 =
-    F.toRingHom ((presentationEval₁ D) x.1) at h
+  have h := DFunLike.congr_fun heval x.val
+  change (presentationEval₂With D z) x.val =
+    F.toRingHom ((presentationEval₁ D) x.val) at h
   rw [h, ← relationEval₁_spec D x]
   exact F.kernel_comm (relationEval₁ D x)
 

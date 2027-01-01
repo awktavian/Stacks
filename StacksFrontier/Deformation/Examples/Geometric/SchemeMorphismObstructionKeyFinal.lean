@@ -45,7 +45,8 @@ theorem schemeMorphismObstructionPush_eq_pull_iff
     (yε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)) :
     schemeMorphismObstructionPush f pY M yε = schemeMorphismObstructionPull f pX pY hf M xε ↔
-      Nonempty (globalLiftsOverBase f xε.1 yε.1 (eqToHom (yε.2.trans xε.2.symm))) :=
+      Nonempty (globalLiftsOverBase f xε.val yε.val
+          (eqToHom (yε.property.trans xε.property.symm))) :=
   schemeMorphismObstructionPush_eq_iff hf xε yε (sourceIdealGenerator_span f pY yε) _
     (schemeMorphismPullExtension_idealBijective f pX pY hf M xε)
     (schemeMorphismPullExtension_idealIncl f pX pY hf M xε) _
@@ -61,7 +62,8 @@ theorem schemeMorphismObstruction_key :
       (yε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).Fiber
         ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj (FGModuleCat.of k (ULift.{u} k)))),
       schemeMorphismObstructionPush f pY _ yε = schemeMorphismObstructionPull f pX pY hf _ xε ↔
-        Nonempty (globalLiftsOverBase f xε.1 yε.1 (eqToHom (yε.2.trans xε.2.symm))) :=
+        Nonempty (globalLiftsOverBase f xε.val yε.val
+            (eqToHom (yε.property.trans xε.property.symm))) :=
   fun xε yε => schemeMorphismObstructionPush_eq_pull_iff f pX pY hf _ xε yε
 
 end Deformation.Examples

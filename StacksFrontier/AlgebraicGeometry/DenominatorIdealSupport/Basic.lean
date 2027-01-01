@@ -49,23 +49,23 @@ variable {X : Scheme.{u}}
 containing a nonzerodivisor, then `Γ(X, U)` is the zero ring. -/
 lemma one_eq_zero_of_subset_zeroLocus (U : X.affineOpens) {s : Set Γ(X, U)} {b : Γ(X, U)}
     (hbs : b ∈ s) (hb : b ∈ nonZeroDivisors Γ(X, U))
-    (hsub : (U.1 : Set X) ⊆ X.zeroLocus (U := U.1) s) :
+    (hsub : (U.val : Set X) ⊆ X.zeroLocus (U := U.val) s) :
     (1 : Γ(X, U)) = 0 := by
   have hbot : X.basicOpen b = ⊥ := le_bot_iff.mp fun y hy =>
     absurd hy ((X.mem_zeroLocus_iff s y).mp (hsub (X.basicOpen_le b hy)) b hbs)
   obtain ⟨n, hn⟩ :=
-    (Scheme.isNilpotent_iff_basicOpen_eq_bot_of_isCompact U.2.isCompact b).mpr hbot
+    (Scheme.isNilpotent_iff_basicOpen_eq_bot_of_isCompact U.property.isCompact b).mpr hbot
   exact (mem_nonZeroDivisors_iff.mp (pow_mem hb n)).1 1 (by rw [hn, zero_mul])
 
 /-- If every point of an affine open `U` lies in the zero locus of a family `s` of sections
 containing a nonzerodivisor, then `U` is empty. -/
 lemma eq_bot_of_subset_zeroLocus (U : X.affineOpens) {s : Set Γ(X, U)} {b : Γ(X, U)}
     (hbs : b ∈ s) (hb : b ∈ nonZeroDivisors Γ(X, U))
-    (hsub : (U.1 : Set X) ⊆ X.zeroLocus (U := U.1) s) :
-    U.1 = ⊥ :=
-  calc U.1 = X.basicOpen (1 : Γ(X, U.1)) := X.basicOpen_one.symm
-    _ = X.basicOpen (0 : Γ(X, U.1)) := by rw [one_eq_zero_of_subset_zeroLocus U hbs hb hsub]
-    _ = ⊥ := X.basicOpen_zero U.1
+    (hsub : (U.val : Set X) ⊆ X.zeroLocus (U := U.val) s) :
+    U.val = ⊥ :=
+  calc U.val = X.basicOpen (1 : Γ(X, U.val)) := X.basicOpen_one.symm
+    _ = X.basicOpen (0 : Γ(X, U.val)) := by rw [one_eq_zero_of_subset_zeroLocus U hbs hb hsub]
+    _ = ⊥ := X.basicOpen_zero U.val
 
 /-- An ideal sheaf whose ideal at every affine open contains a nonzerodivisor has nowhere dense
 support. -/

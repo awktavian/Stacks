@@ -36,8 +36,8 @@ section Values
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2)
-  (hN : N.IsQuasicoherentOnSite) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N : Modules.{u, u} B S hS Y.obj Y.property)
+  (hN : N.IsQuasicoherentOnSite) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
   (w : representedSpaceMap B S hS d.g ≫ chartToSpace B S hS Y d.V =
     chartToSpace B S hS X d.U ≫ f)
 
@@ -54,7 +54,7 @@ abbrev readingSectionCast (z : Γ(schemeReading ((modulePullback B S hS f).obj N
                 ((modulePullback B S hS f).obj N))), ⊤) := z
 
 /-- Applying the reading of a morphism to two equal sections, one of them cast. -/
-theorem reading_app_eq_of_eq {O' : Modules.{u, u} B S hS X.1 X.2}
+theorem reading_app_eq_of_eq {O' : Modules.{u, u} B S hS X.obj X.property}
     (φ : (modulePullback B S hS f).obj N ⟶ O')
     (x y : Γ(schemeReading ((modulePullback B S hS f).obj N) (chartToSpace B S hS X d.U), ⊤))
     (h : x = y) :
@@ -85,18 +85,19 @@ namespace AlgebraicGeometry.Space
 section Generators
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
       (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E)]
-    {V : SmallEtale B S hS X.1} (m : V ⟶ bundleBaseChart X) [IsAffine (chartScheme V)]
+    {V : SmallEtale B S hS X.obj} (m : V ⟶ bundleBaseChart X) [IsAffine (chartScheme V)]
 
 /-- The chart reading of the point of the relative spectrum given by a point `t ∈ Y(T)`. -/
 theorem relativeSpecLiftPoint_chartEval {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS} (y : Y ⟶ X)
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (β : A ⟶ pushforwardAlgebra B S hS (Over.mk y))
-    (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
-    (t : Y.1.obj (Opposite.op T))
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (β : A ⟶
+        pushforwardAlgebra B S hS (Over.mk y))
+    (V : SmallEtale B S hS X.obj) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
+    (t : Y.obj.obj (Opposite.op T))
     (h : yonedaEquiv.symm (y.hom.app (Opposite.op T) t) = yoneda.map v ≫ V.obj.hom) :
     (relativeSpecLiftPoint B S hS y β T t).chartEval B S hS V v h =
       chartEval B S hS A V v (y.hom.app (Opposite.op T) t) h
@@ -115,8 +116,8 @@ omit [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
     [IsAffine (chartScheme V)] in
 /-- The chart diagram `U_V ⟶ V` over `u : U ⟶ X`. -/
 theorem affinePartChartOverChart_comm :
-    (affinePartChartOverChart E hr m).1.hom ≫ (projectiveCompletionAffinePartProj E hr).hom =
-      yoneda.map (projectiveCompletionAffinePartOverChartToChart E hr m) ≫ V.1.hom :=
+    (affinePartChartOverChart E hr m).obj.hom ≫ (projectiveCompletionAffinePartProj E hr).hom =
+      yoneda.map (projectiveCompletionAffinePartOverChartToChart E hr m) ≫ V.obj.hom :=
   (isPullback_projectiveCompletionAffinePart_toChart E hr m).w
 
 /-- **The coordinate of `φ` attached to a section `x` of `ℰ` over `V`** is the value of
@@ -138,7 +139,7 @@ theorem appTop_projectiveCompletionAffinePartChartToVectorBundleChart_gen
   set hs := isIso_modulePullback_projectiveCompletionAffinePartHom_projectiveCompletionSectionHom
     E hr with hs_def
   set φ₀ := projectiveCompletionAffinePartChartToVectorBundleChart E hr m with hφ₀
-  set t : (projectiveCompletionAffinePart E hr).1.obj
+  set t : (projectiveCompletionAffinePart E hr).obj.obj
       (Opposite.op (projectiveCompletionAffinePartOverChart E hr m)) :=
     (projectiveCompletionAffinePartOverChartToAffinePart E hr m).app _ (𝟙 _) with ht
   have hu : yonedaEquiv.symm t = yoneda.map (𝟙 (projectiveCompletionAffinePartOverChart E hr m)) ≫

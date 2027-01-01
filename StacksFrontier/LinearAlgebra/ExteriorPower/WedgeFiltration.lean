@@ -54,7 +54,7 @@ variable {B : Type*} [CommRing B] {E : Type*} [AddCommGroup E] [Module B E]
 theorem map_coe_mem (ι : E →ₗ[B] H) {j : ℕ} (x : ⋀[B]^j E) :
     ExteriorAlgebra.map ι (x : ExteriorAlgebra B E) ∈ ⋀[B]^j H := by
   rw [← coe_map]
-  exact (map j ι x).2
+  exact (map j ι x).property
 
 /-- A wedge of an element of `⋀ʲ` with one of `⋀ᵐ` lies in `⋀ʲ⁺ᵐ`. -/
 theorem mul_mem_of_mem {j m n : ℕ} (h : j + m = n) {a b : ExteriorAlgebra B H}
@@ -69,7 +69,8 @@ theorem mul_mem_of_mem {j m n : ℕ} (h : j + m = n) {a b : ExteriorAlgebra B H}
 def wedgeLeftMul (ι : E →ₗ[B] H) {j m n : ℕ} (h : j + m = n) (x : ⋀[B]^j E) :
     ⋀[B]^m H →ₗ[B] ⋀[B]^n H :=
   ((LinearMap.mulLeft B (ExteriorAlgebra.map ι (x : ExteriorAlgebra B E))).comp
-    (⋀[B]^m H).subtype).codRestrict (⋀[B]^n H) fun y => mul_mem_of_mem h (map_coe_mem ι x) y.2
+    (⋀[B]^m H).subtype).codRestrict (⋀[B]^n
+        H) fun y => mul_mem_of_mem h (map_coe_mem ι x) y.property
 
 /-- In the exterior algebra, `wedgeLeftMul ι h x y` is the product `(⋀ ι) x * y`. -/
 @[simp]
@@ -150,7 +151,7 @@ abbrev blockIndex (k m n : ℕ) (h : k + m = n) : {pq : ℕ × ℕ // pq.1 + pq.
 
 /-- The family of blocks of the decomposition of `⋀ⁿ (E × G)`. -/
 abbrev Block (n : ℕ) : {pq : ℕ × ℕ // pq.1 + pq.2 = n} → Type _ :=
-  fun pq => TensorProduct B (⋀[B]^pq.1.1 E) (⋀[B]^pq.1.2 G)
+  fun pq => TensorProduct B (⋀[B]^pq.val.1 E) (⋀[B]^pq.val.2 G)
 
 variable {B E G}
 
@@ -214,7 +215,8 @@ theorem wedgeLeftMul_prodBlock {j m n p q : ℕ} (h : j + m = n) (h' : p + q = m
     (x : ⋀[B]^j E) (a : ⋀[B]^p E) (b : ⋀[B]^q G) :
     wedgeLeftMul (LinearMap.inl B E G) h x (prodBlock h' (a ⊗ₜ b)) =
       prodBlock (k := j + p) (m := q) (by omega)
-        (⟨(x : ExteriorAlgebra B E) * (a : ExteriorAlgebra B E), mul_mem_of_mem rfl x.2 a.2⟩ ⊗ₜ
+        (⟨(x : ExteriorAlgebra B E) * (a : ExteriorAlgebra B E),
+            mul_mem_of_mem rfl x.property a.property⟩ ⊗ₜ
           b) := by
   refine Subtype.ext ?_
   rw [coe_wedgeLeftMul, coe_prodBlock_tmul, coe_prodBlock_tmul, ← mul_assoc, ← map_mul]
@@ -222,7 +224,7 @@ theorem wedgeLeftMul_prodBlock {j m n p q : ℕ} (h : j + m = n) (h' : p + q = m
 /-- **The `k`-th step has no component of bidegree `(p, q)` with `p < k`.** -/
 theorem blockComponent_eq_zero_of_mem_wedgeStep {k n : ℕ} {z : ⋀[B]^n (E × G)}
     (hz : z ∈ wedgeStep (LinearMap.inl B E G) k n) (pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n})
-    (hpq : pq.1.1 < k) : blockComponent pq z = 0 := by
+    (hpq : pq.val.1 < k) : blockComponent pq z = 0 := by
   suffices key : wedgeStep (LinearMap.inl B E G) k n ≤ LinearMap.ker (blockComponent pq) from
     key hz
   rw [wedgeStep_le_iff]
@@ -236,7 +238,7 @@ theorem blockComponent_eq_zero_of_mem_wedgeStep {k n : ℕ} {z : ⋀[B]^n (E × 
       (prodBlock (k := p) (m := q) h' (a ⊗ₜ b))) = 0
     rw [wedgeLeftMul_prodBlock]
     refine blockComponent_prodBlock_of_ne _ (fun he => ?_) _
-    have := congrArg (fun r : {pq : ℕ × ℕ // pq.1 + pq.2 = n} => r.1.1) he
+    have := congrArg (fun r : {pq : ℕ × ℕ // pq.1 + pq.2 = n} => r.val.1) he
     simp only at this
     omega
   have := LinearMap.congr_fun hT (prodEquivDirectSum m y)
@@ -245,12 +247,12 @@ theorem blockComponent_eq_zero_of_mem_wedgeStep {k n : ℕ} {z : ⋀[B]^n (E × 
 /-- **An element of the `k`-th step whose component of bidegree `(k, m)` vanishes lies in the
 `(k+1)`-st step.** -/
 theorem mem_wedgeStep_succ_of_blockComponent_eq_zero {k m n : ℕ} (h : k + m = n)
-    (z : ⋀[B]^n (E × G)) (hlt : ∀ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n}, pq.1.1 < k →
+    (z : ⋀[B]^n (E × G)) (hlt : ∀ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n}, pq.val.1 < k →
       blockComponent pq z = 0) (hk : blockComponent (blockIndex k m n h) z = 0) :
     z ∈ wedgeStep (LinearMap.inl B E G) (k + 1) n := by
   classical
   have hz : z = ∑ pq ∈ (prodEquivDirectSum (M := E) (N := G) n z).support,
-      prodBlock pq.2 (blockComponent pq z) := by
+      prodBlock pq.property (blockComponent pq z) := by
     conv_lhs => rw [← (prodEquivDirectSum (M := E) (N := G) n).symm_apply_apply z,
       ← DirectSum.sum_support_of (prodEquivDirectSum (M := E) (N := G) n z), map_sum]
     rfl
@@ -310,7 +312,7 @@ theorem map_zero_coe_eq_zero {j : ℕ} (hj : 1 ≤ j) (x : ⋀[B]^j E) :
   have hx : (x : ExteriorAlgebra B E) ∈ LinearMap.range (ExteriorAlgebra.ι B) *
       (LinearMap.range (ExteriorAlgebra.ι B (M := E)) ^ i) := by
     rw [← pow_succ']
-    exact x.2
+    exact x.property
   generalize (x : ExteriorAlgebra B E) = y at hx
   induction hx using Submodule.mul_induction_on' with
   | mem_mul_mem a ha b _ =>

@@ -78,29 +78,29 @@ localization away from the degree-one element of `a` with the affine blowup alge
 `I(U)ⁿ`. -/
 public theorem reesToAffineBlowupEquiv_awayMk {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (a : I.ideal U) (n : ℕ)
-    (x : (AlgebraicGeometry.reesSituation I).sectionRing U.1)
-    (hx : x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.1 n) :
+    (x : (AlgebraicGeometry.reesSituation I).sectionRing U.val)
+    (hx : x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.val n) :
     AlgebraicGeometry.reesToAffineBlowupEquiv I U a
         (HomogeneousLocalization.Away.mk
-          ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.1)
-          (AlgebraicGeometry.reesDegreeOne I U a).2 n x (by simpa using hx)) =
-      _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.1)))
-        (I.ideal U) (a : Γ(X, U.1)) n
+          ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.val)
+          (AlgebraicGeometry.reesDegreeOne I U a).property n x (by simpa using hx)) =
+      _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.val)))
+        (I.ideal U) (a : Γ(X, U.val)) n
         ⟨AlgebraicGeometry.reesToBase I U x,
           AlgebraicGeometry.reesToBase_mem_pow I U n x hx⟩ := by
-  have hx' : x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.1 (n • 1) := by
+  have hx' : x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.val (n • 1) := by
     simpa using hx
-  have hpow : IsLocalization.Away.invSelf (a : Γ(X, U.1)) ^ n =
-      IsLocalization.mk' (Localization.Away (a : Γ(X, U.1))) 1
-        (⟨(a : Γ(X, U.1)) ^ n, ⟨n, rfl⟩⟩ : Submonoid.powers (a : Γ(X, U.1))) := by
+  have hpow : IsLocalization.Away.invSelf (a : Γ(X, U.val)) ^ n =
+      IsLocalization.mk' (Localization.Away (a : Γ(X, U.val))) 1
+        (⟨(a : Γ(X, U.val)) ^ n, ⟨n, rfl⟩⟩ : Submonoid.powers (a : Γ(X, U.val))) := by
     rw [IsLocalization.Away.invSelf, ← IsLocalization.mk'_pow]
     (congr 1; simp)
   refine Subtype.ext ?_
   rw [_root_.affineBlowupAlgebra.fraction_coe]
-  show AlgebraicGeometry.reesToLocalization I U a
+  change AlgebraicGeometry.reesToLocalization I U a
       (HomogeneousLocalization.Away.mk
-        ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.1)
-        (AlgebraicGeometry.reesDegreeOne I U a).2 n x hx') = _
+        ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.val)
+        (AlgebraicGeometry.reesDegreeOne I U a).property n x hx') = _
   rw [AlgebraicGeometry.reesToLocalization_mk I U a n x hx', Localization.mk_eq_mk', hpow,
     mul_comm, ← IsLocalization.mk'_eq_mul_mk'_one]
 
@@ -114,33 +114,33 @@ moves it through the degreewise identification of the two Rees algebras with `I(
 `Stacks.Blowup.reesPieceAmbient`. -/
 public theorem reesToBase_reesChartGradedHom_of {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ)
-    (y : Γ((reesSheafGradedAlgebra I).piece (n : ℤ), U.1)) :
+    (y : Γ((reesSheafGradedAlgebra I).piece (n : ℤ), U.val)) :
     AlgebraicGeometry.reesToBase I U
-        (reesChartGradedHom I ⟨U.1, U.2⟩
-          (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces U.1) n y)) =
-      reesPieceAmbient I (n : ℤ) U.1 y := by
-  have h1 : reesChartHom I ⟨U.1, U.2⟩
-      (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces U.1) n y) =
-      DirectSum.of ((reesSituation I).sectionPieces U.1) n y :=
+        (reesChartGradedHom I ⟨U.val, U.property⟩
+          (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces U.val) n y)) =
+      reesPieceAmbient I (n : ℤ) U.val y := by
+  have h1 : reesChartHom I ⟨U.val, U.property⟩
+      (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces U.val) n y) =
+      DirectSum.of ((reesSituation I).sectionPieces U.val) n y :=
     situationSectionRingEquiv_of (reesGradedAlgebra I) (reesIsCommutative I)
-      (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.1 n y
+      (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.val n y
   have h2 : (reesSituationModel I).sectionHom U
-      (DirectSum.of ((reesSituation I).sectionPieces U.1) n y) =
-      DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces U.1) n
+      (DirectSum.of ((reesSituation I).sectionPieces U.val) n y) =
+      DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces U.val) n
         ((reesSituationModel I).compare U n y) :=
     (reesSituationModel I).sectionHom_of U n y
   have h3 : AlgebraicGeometry.reesToBase I U
-      (DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces U.1) n
+      (DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces U.val) n
         ((reesSituationModel I).compare U n y)) =
       ((AlgebraicGeometry.reesPieceEquiv I U n ((reesSituationModel I).compare U n y) :
-        Γ(X, U.1))) :=
+        Γ(X, U.val))) :=
     AlgebraicGeometry.reesToBase_of I U n ((reesSituationModel I).compare U n y)
   have h4 := (reesSituationModel I).coe_reesPieceEquiv_compare U n y
   have h5 := reesPieceAffineEquiv_coe I (n : ℤ) (Int.natCast_nonneg n) U y
-  show AlgebraicGeometry.reesToBase I U
+  change AlgebraicGeometry.reesToBase I U
     ((reesSituationModel I).sectionHom U
-      (reesChartHom I ⟨U.1, U.2⟩
-        (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces U.1) n y))) = _
+      (reesChartHom I ⟨U.val, U.property⟩
+        (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces U.val) n y))) = _
   refine Eq.trans (congrArg (fun z => AlgebraicGeometry.reesToBase I U
     ((reesSituationModel I).sectionHom U z)) h1) ?_
   refine Eq.trans (congrArg (AlgebraicGeometry.reesToBase I U) h2) ?_

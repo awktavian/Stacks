@@ -69,7 +69,7 @@ private theorem specMap_residueFieldAtClosedPointEquiv_comp_fromSpec
   apply Spec.map_inj.mpr
   apply CommRingCat.hom_ext
   ext a
-  show IsLocalRing.ResidueField.map (stalkClosedPointIso B).hom.hom
+  change IsLocalRing.ResidueField.map (stalkClosedPointIso B).hom.hom
     (IsLocalRing.residue _ ((stalkClosedPointIso B).inv.hom a)) =
       IsLocalRing.residue B a
   rw [IsLocalRing.ResidueField.map_residue]
@@ -196,7 +196,7 @@ public theorem smooth_iff_lifts_finiteType_smallExtensions
     have hTne : ((f.smoothLocus : Set X)ᶜ).Nonempty := Set.nonempty_compl.2 fun h ↦
       hnot (Scheme.Hom.smoothLocus_eq_top_iff.mp (SetLike.coe_injective h))
     obtain ⟨x, hxT⟩ :=
-      inter_finiteTypePoints_nonempty f.smoothLocus.2.isClosed_compl.isLocallyClosed hTne
+      inter_finiteTypePoints_nonempty f.smoothLocus.is_open'.isClosed_compl.isLocallyClosed hTne
     have hx : InfinitesimalLifting.SmoothAt f x :=
       ((InfinitesimalLifting.infinitesimal_lifting_criterion_for_smoothness f x).out 4 1).mp
         (liftsAgainstResiduallyTrivialSmallExtension_of_lifts_finiteType f hxT.2 h)
@@ -219,7 +219,7 @@ private theorem _root_.IsArtinianRing.exists_maximalIdeal_pow_succ_eq_bot (R : T
     ∃ n : ℕ, IsLocalRing.maximalIdeal R ^ (n + 1) = ⊥ := by
   obtain ⟨n, hn⟩ : IsNilpotent (IsLocalRing.maximalIdeal R) := by
     rw [← IsLocalRing.ringJacobson_eq_maximalIdeal]
-    simpa [Ideal.jacobson_bot] using IsArtinianRing.isNilpotent_jacobson_bot (R := R)
+    exact IsArtinianRing.isNilpotent_jacobson R
   refine ⟨n, ?_⟩
   rw [pow_succ, hn]
   simp
@@ -227,15 +227,15 @@ private theorem _root_.IsArtinianRing.exists_maximalIdeal_pow_succ_eq_bot (R : T
 /-- On an affine open `V` of `Y`, an ideal sheaf `K` is contained in the prime of any point of
 `V` in its support. -/
 private theorem Scheme.IdealSheafData.ideal_le_primeIdealOf_of_mem_support {Y : Scheme.{u}}
-    (K : Y.IdealSheafData) (V : Y.affineOpens) {y : Y} (hyV : y ∈ V.1) (hyK : y ∈ K.support) :
-    K.ideal V ≤ (V.2.primeIdealOf ⟨y, hyV⟩).asIdeal := by
+    (K : Y.IdealSheafData) (V : Y.affineOpens) {y : Y} (hyV : y ∈ V.val) (hyK : y ∈ K.support) :
+    K.ideal V ≤ (V.property.primeIdealOf ⟨y, hyV⟩).asIdeal := by
   have hz := (K.mem_support_iff_of_mem hyV).mp hyK
   rw [Scheme.mem_zeroLocus_iff] at hz
   intro a ha
-  have hnot : V.2.primeIdealOf ⟨y, hyV⟩ ∉ PrimeSpectrum.basicOpen a := by
-    rw [← V.2.fromSpec_preimage_basicOpen]
-    show ¬ (V.2.fromSpec _ ∈ Y.basicOpen a)
-    rw [V.2.fromSpec_primeIdealOf ⟨y, hyV⟩]
+  have hnot : V.property.primeIdealOf ⟨y, hyV⟩ ∉ PrimeSpectrum.basicOpen a := by
+    rw [← V.property.fromSpec_preimage_basicOpen]
+    change ¬ (V.property.fromSpec _ ∈ Y.basicOpen a)
+    rw [V.property.fromSpec_primeIdealOf ⟨y, hyV⟩]
     exact hz a ha
   by_contra hmem
   exact hnot ((PrimeSpectrum.mem_basicOpen a _).2 hmem)
@@ -247,11 +247,11 @@ private theorem ideal_pow_le_ker_app_of_closedPoint_mem {Y : Scheme.{u}} {R : Co
     [IsLocalRing R] [IsArtinianRing R] (β : Spec R ⟶ Y) (K : Y.IdealSheafData)
     (hyK : β (IsLocalRing.closedPoint R) ∈ K.support) {n : ℕ}
     (hn : IsLocalRing.maximalIdeal R ^ (n + 1) = ⊥) (V : Y.affineOpens)
-    (hyV : β (IsLocalRing.closedPoint R) ∈ V.1) :
-    K.ideal V ^ (n + 1) ≤ RingHom.ker (β.app V.1).hom := by
+    (hyV : β (IsLocalRing.closedPoint R) ∈ V.val) :
+    K.ideal V ^ (n + 1) ≤ RingHom.ker (β.app V.val).hom := by
   have : Subsingleton (Spec R) := subsingleton_spec_of_isArtinianRing R
-  have hpre : β ⁻¹ᵁ V.1 = ⊤ := Scheme.preimage_eq_top_of_closedPoint_mem β hyV
-  let W := β ⁻¹ᵁ V.1
+  have hpre : β ⁻¹ᵁ V.val = ⊤ := Scheme.preimage_eq_top_of_closedPoint_mem β hyV
+  let W := β ⁻¹ᵁ V.val
   have hW : IsAffineOpen W := by rw [show W = ⊤ from hpre]; exact isAffineOpen_top _
   have hWpoint : IsLocalRing.closedPoint R ∈ W := by rw [show W = ⊤ from hpre]; trivial
   let T := Γ(Spec R, W)
@@ -265,16 +265,16 @@ private theorem ideal_pow_le_ker_app_of_closedPoint_mem {Y : Scheme.{u}} {R : Co
       Ideal.map_bot]
   have hqpow : q.asIdeal ^ (n + 1) = ⊥ := by
     simpa [hq, IsLocalRing.closedPoint] using hmaxpow
-  have hcomap : q.comap (β.app V.1).hom = V.2.primeIdealOf
+  have hcomap : q.comap (β.app V.val).hom = V.property.primeIdealOf
       ⟨β (IsLocalRing.closedPoint R), hyV⟩ := by
-    show q.comap (β.appLE V.1 W le_rfl).hom = _
-    exact IsAffineOpen.comap_primeIdealOf_appLE V.1 V.2 W hW le_rfl hWpoint
-  have hmapK : Ideal.map (β.app V.1).hom (K.ideal V) ≤ q.asIdeal := by
-    rw [Ideal.map_le_iff_le_comap, show Ideal.comap (β.app V.1).hom q.asIdeal =
-        (V.2.primeIdealOf ⟨β (IsLocalRing.closedPoint R), hyV⟩).asIdeal from
+    change q.comap (β.appLE V.val W le_rfl).hom = _
+    exact IsAffineOpen.comap_primeIdealOf_appLE V.val V.property W hW le_rfl hWpoint
+  have hmapK : Ideal.map (β.app V.val).hom (K.ideal V) ≤ q.asIdeal := by
+    rw [Ideal.map_le_iff_le_comap, show Ideal.comap (β.app V.val).hom q.asIdeal =
+        (V.property.primeIdealOf ⟨β (IsLocalRing.closedPoint R), hyV⟩).asIdeal from
       congrArg PrimeSpectrum.asIdeal hcomap]
     exact K.ideal_le_primeIdealOf_of_mem_support V hyV hyK
-  have hle : Ideal.map (β.app V.1).hom (K.ideal V ^ (n + 1)) ≤ ⊥ := by
+  have hle : Ideal.map (β.app V.val).hom (K.ideal V ^ (n + 1)) ≤ ⊥ := by
     rw [Ideal.map_pow, ← hqpow]
     gcongr
   simpa [RingHom.ker] using Ideal.map_le_iff_le_comap.mp hle
@@ -312,22 +312,22 @@ public theorem exists_nthOrderToBase_factorization
     rw [Scheme.IdealSheafData.le_def]
     intro V
     rw [Scheme.Hom.ker_apply]
-    by_cases hyV : βo (IsLocalRing.closedPoint R) ∈ V.1
+    by_cases hyV : βo (IsLocalRing.closedPoint R) ∈ V.val
     · exact ideal_pow_le_ker_app_of_closedPoint_mem βo K hyK hn V hyV
-    · have hpre : βo ⁻¹ᵁ V.1 = ⊥ := by
+    · have hpre : βo ⁻¹ᵁ V.val = ⊥ := by
         ext p
         exact ⟨fun hp => (hyV (by simpa [hpoint p] using hp)).elim, by simp⟩
-      have : Subsingleton Γ(Spec R, βo ⁻¹ᵁ V.1) := by
+      have : Subsingleton Γ(Spec R, βo ⁻¹ᵁ V.val) := by
         rw [hpre]
         infer_instance
-      have hkerTop : RingHom.ker (βo.app V.1).hom = ⊤ := by
+      have hkerTop : RingHom.ker (βo.app V.val).hom = ⊤ := by
         ext a
-        show ((βo.app V.1).hom a = 0) ↔ a ∈ (⊤ : Ideal Γ(i.coborderRange.toScheme, V.1))
+        change ((βo.app V.val).hom a = 0) ↔ a ∈ (⊤ : Ideal Γ(i.coborderRange.toScheme, V.val))
         exact ⟨fun _ => Set.mem_univ _, fun _ => Subsingleton.elim _ _⟩
       exact hkerTop ▸ le_top
   refine ⟨n, IsClosedImmersion.lift (K ^ (n + 1)).subschemeι βo
     (by rwa [Scheme.IdealSheafData.ker_subschemeι]), ?_⟩
-  show IsClosedImmersion.lift (K ^ (n + 1)).subschemeι βo _ ≫
+  change IsClosedImmersion.lift (K ^ (n + 1)).subschemeι βo _ ≫
     (K ^ (n + 1)).subschemeι ≫ j = β
   rw [← Category.assoc, IsClosedImmersion.lift_fac, hβo]
 
@@ -397,7 +397,7 @@ public theorem etaleAt_of_etale_infinitesimalNeighbourhoods
     rw [Scheme.Pullback.range_fst]
     obtain ⟨z, hz⟩ := hx
     refine ⟨Stacks.Thickenings.nthOrderInclusion i 0 z, ?_⟩
-    show (Stacks.Thickenings.nthOrderInclusion i 0 ≫ t) z = f x
+    change (Stacks.Thickenings.nthOrderInclusion i 0 ≫ t) z = f x
     rw [ht, Stacks.Thickenings.nthOrderInclusion_toBase]
     exact hz
   obtain ⟨x', hx'⟩ := hx0

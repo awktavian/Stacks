@@ -39,37 +39,38 @@ open _root_.AlgebraicGeometry.Space.C1573
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
   (K : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
-  (Z : ClosedSubspaces B S hS Y.1) (hZ : definingIdealSheaf B S hS Y Z = K)
-  (hiso : IsIso ((openComplement B S hS Z.1).fromPreimage f.hom))
-  (V : SmallEtale B S hS Y.1) [IsAffine (chartScheme V)]
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
+  (Z : ClosedSubspaces B S hS Y.obj) (hZ : definingIdealSheaf B S hS Y Z = K)
+  (hiso : IsIso ((openComplement B S hS Z.val).fromPreimage f.hom))
+  (V : SmallEtale B S hS Y.obj) [IsAffine (chartScheme V)]
 
 include hZ hiso in
 /-- If an étale chart of `Y` carries the unit ideal of `𝒦`, the base change of `f` to it is an
 isomorphism. -/
-theorem C1573.isIso_chartBaseChangeSchemeHom_of_eq_top (W : SmallEtale B S hS Y.1)
+theorem C1573.isIso_chartBaseChangeSchemeHom_of_eq_top (W : SmallEtale B S hS Y.obj)
     (hW : K.obj (op W) = ⊤) : IsIso (chartBaseChangeSchemeHom B S hS f hf W) := by
-  have hpts : Set.range (pointsMap B S hS (yoneda.obj W.obj.left) W.1.hom) ⊆
-      Set.range (pointsMap B S hS (openComplement B S hS Z.1).toFunctor
-        (openComplement B S hS Z.1).ι) := by
+  have hpts : Set.range (pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom) ⊆
+      Set.range (pointsMap B S hS (openComplement B S hS Z.val).toFunctor
+        (openComplement B S hS Z.val).ι) := by
     rw [range_pointsMap_ι_openComplement_eq_idealUnitLocus, hZ]
     exact range_subset_idealUnitLocus_of_eq_top B S hS Y K W hW
-  obtain ⟨ℓ, hℓ⟩ := (factorsThrough_openSubspace_iff_points B S hS Y.2
-    (isAlgebraicSpace_yoneda B S hS W.obj.left) (openComplement B S hS Z.1)
-    (isOpenSubspace_openComplement B S hS Y.2 Z.1 Z.2) W.1.hom).2 hpts
-  have hs : IsPullback (hf.fst W.1.hom) (yoneda.map (hf.snd W.1.hom)) f.hom
-      (ℓ ≫ (openComplement B S hS Z.1).ι) := hℓ.symm ▸ hf.isPullback W.1.hom
-  have ht := (Subfunctor.isPullback_preimage f.hom (openComplement B S hS Z.1)).flip
+  obtain ⟨ℓ, hℓ⟩ := (factorsThrough_openSubspace_iff_points B S hS Y.property
+    (isAlgebraicSpace_yoneda B S hS W.obj.left) (openComplement B S hS Z.val)
+    (isOpenSubspace_openComplement B S hS Y.property Z.val Z.property) W.obj.hom).2 hpts
+  have hs : IsPullback (hf.fst W.obj.hom) (yoneda.map (hf.snd W.obj.hom)) f.hom
+      (ℓ ≫ (openComplement B S hS Z.val).ι) := hℓ.symm ▸ hf.isPullback W.obj.hom
+  have ht := (Subfunctor.isPullback_preimage f.hom (openComplement B S hS Z.val)).flip
   have hleft := IsPullback.of_right' hs ht
-  have : IsIso (yoneda.map (hf.snd W.1.hom)) := hleft.isIso_snd_of_isIso
-  have : IsIso (hf.snd W.1.hom) := isIso_of_reflects_iso _ yoneda
-  exact Functor.map_isIso (BigFppfOver.toScheme B S hS) (hf.snd W.1.hom)
+  have : IsIso (yoneda.map (hf.snd W.obj.hom)) := hleft.isIso_snd_of_isIso
+  have : IsIso (hf.snd W.obj.hom) := isIso_of_reflects_iso _ yoneda
+  exact Functor.map_isIso (BigFppfOver.toScheme B S hS) (hf.snd W.obj.hom)
 
 omit [IsAffine (chartScheme V)] in
 /-- If the base change of `f` to the chart cut out by a Zariski open `O` of the chart scheme of
 `V` is an isomorphism, so is the restriction of `f_V` over `O`. -/
 theorem C1573.isIso_morphismRestrict_of_isIso_openChart (O : (chartScheme V).Opens)
-    (h : IsIso (chartBaseChangeSchemeHom B S hS f hf (openChart B S hS Y.1 V O))) :
+    (h : IsIso (chartBaseChangeSchemeHom B S hS f hf (openChart B S hS Y.obj V O))) :
     IsIso (chartBaseChangeSchemeHom B S hS f hf V ∣_ O) := by
   have h1 := congrArg (BigFppfOver.toScheme B S hS).map
     (smallBaseChangeOpenChartLeftIso_hom_comp_projection B S hS f hf V O)
@@ -104,14 +105,14 @@ theorem C1573.isIso_chartBaseChangeSchemeHom_restrict_compl_support :
     intro g hg
     refine isIso_morphismRestrict_of_isIso_openChart B S hS f hf V _ ?_
     refine isIso_chartBaseChangeSchemeHom_of_eq_top B S hS f hf K Z hZ hiso _ ?_
-    exact Ideal.eq_top_of_isUnit_mem _ (K.map_mem (openChartInclusion B S hS Y.1 V _).op hg)
-      (isUnit_chartRestrict_openChartInclusion_basicOpen B S hS Y.2 V ‹_› g)
+    exact Ideal.eq_top_of_isUnit_mem _ (K.map_mem (openChartInclusion B S hS Y.obj V _).op hg)
+      (isUnit_chartRestrict_openChartInclusion_basicOpen B S hS Y.property V ‹_› g)
   rw [← MorphismProperty.isomorphisms.iff]
   refine IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict fun x => ?_
-  obtain ⟨g, hg, hx⟩ : ∃ g ∈ chartTopIdeal B S hS V K, x.1 ∈ (chartScheme V).basicOpen g := by
+  obtain ⟨g, hg, hx⟩ : ∃ g ∈ chartTopIdeal B S hS V K, x.val ∈ (chartScheme V).basicOpen g := by
     by_contra hcon
     push Not at hcon
-    exact x.2 ((hsupp x.1).2 hcon)
+    exact x.property ((hsupp x.val).2 hcon)
   refine ⟨(Scheme.Opens.ι _) ⁻¹ᵁ (chartScheme V).basicOpen g, hx, ?_⟩
   have hU : Scheme.Opens.ι (X := chartScheme V)
       (Scheme.IdealSheafData.ofIdealTop (chartTopIdeal B S hS V K)).support.compl ''ᵁ

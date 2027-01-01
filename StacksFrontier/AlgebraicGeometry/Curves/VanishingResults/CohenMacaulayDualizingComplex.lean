@@ -6,8 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Duality.DualizingModuleMaximalDim
 public import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingSheafClauseFive
 public import StacksFrontier.AlgebraicGeometry.SerreAffinenessCriterion.VanishingCriterion
 public import StacksFrontier.AlgebraicGeometry.ClosedImmersionCohomology.OverField
-public import
-  StacksFrontier.AlgebraicGeometry.LocalCohomology.CoherentPushforwardCriterion.ClosedImmersionStalkVanishing
+public import StacksFrontier.AlgebraicGeometry.LocalCohomology.CoherentPushforwardCriterion.ClosedImmersionStalkVanishing
 public import StacksFrontier.AlgebraicGeometry.Flatness.FlatteningFunctors.FlatPullbackStalk
 public import StacksFrontier.AlgebraicGeometry.ProperCoherentFiniteType.Basic
 public import StacksFrontier.Topology.Dimension.Equidimensional
@@ -102,11 +101,11 @@ theorem isClopen_setOf_nontrivial_stalk_homology_of_isCohenMacaulay {X : Scheme.
     intro x hx
     obtain ⟨V, hxV, hV | hV⟩ := key x
     · exact absurd (hV x hxV) hx
-    · exact ⟨V, hV, V.2, hxV⟩
+    · exact ⟨V, hV, V.is_open', hxV⟩
   · rw [isOpen_iff_forall_mem_open]
     intro x hx
     obtain ⟨V, hxV, hV | hV⟩ := key x
-    · exact ⟨V, hV, V.2, hxV⟩
+    · exact ⟨V, hV, V.is_open', hxV⟩
     · exact absurd hx (hV x hxV)
 
 /-! ### Dimension -/
@@ -132,13 +131,13 @@ theorem exists_mem_irreducibleComponents_one_le_topologicalKrullDim {T : Type*}
         have he : Set.inclusion hC '' (Set.univ : Set (C : Set T)) =
             (Subtype.val : W → T) ⁻¹' C := by
           ext x
-          refine ⟨?_, fun hx => ⟨⟨x.1, hx⟩, Set.mem_univ _, rfl⟩⟩
+          refine ⟨?_, fun hx => ⟨⟨x.val, hx⟩, Set.mem_univ _, rfl⟩⟩
           rintro ⟨y, -, rfl⟩
-          exact y.2
+          exact y.property
         rw [← he]
         exact (IrreducibleSpace.isIrreducible_univ (C : Set T)).image _
           (continuous_inclusion hC).continuousOn
-      isClosed' := C.isClosed.preimage continuous_subtype_val }
+      isClosed' := C.isClosed.preimage continuous_subtypeVal }
   refine Order.one_le_krullDim_iff.mpr ⟨pre A hAW, pre B hBW, ?_⟩
   refine lt_of_le_of_ne (fun x hx => hAB₁ hx) fun heq => ?_
   have hset : ((Subtype.val : W → T) ⁻¹' A) = (Subtype.val : W → T) ⁻¹' B :=
@@ -244,7 +243,7 @@ theorem nontrivial_stalk_dualizingSheafOverField_of_isCohenMacaulay
     Stacks.SerreCriterion.isAffine_of_forall_isZero_H1_ideal U.toScheme fun I hI =>
       @ModuleCat.isZero_of_subsingleton _ _ _ (hvan _ hI)
   have h0 := topologicalKrullDim_nonpos_of_isAffine_of_isProper (U.ι ≫ f)
-  have h1 := one_le_topologicalKrullDim_of_isClopen hequi hdim ⟨hUc, U.2⟩ ⟨x, hx⟩
+  have h1 := one_le_topologicalKrullDim_of_isClopen hequi hdim ⟨hUc, U.is_open'⟩ ⟨x, hx⟩
   exact absurd (h1.trans h0 : (1 : WithBot ℕ∞) ≤ 0) (by decide)
 
 /-- **The dualizing complex of a proper Cohen–Macaulay scheme over a field, equidimensional of

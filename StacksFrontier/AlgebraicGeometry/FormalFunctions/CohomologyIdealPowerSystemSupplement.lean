@@ -14,8 +14,8 @@ public import StacksCore.Tactic.StacksAttribute
 # Further results on `CohomologyIdealPowerSystem`
 
 Results about the objects of
-`StacksFrontier.AlgebraicGeometry.FormalFunctions.CohomologyIdealPowerSystem` that need imports beyond
-those of that module.
+`StacksFrontier.AlgebraicGeometry.FormalFunctions.CohomologyIdealPowerSystem` that need imports
+beyond those of that module.
 -/
 
 @[expose] public noncomputable section
@@ -82,7 +82,7 @@ theorem smulOf_cohomologyIdealPowerSystem {k n : ℕ} (a : ↥(I ^ k))
     (y : cohomologyIdealPower I X F p n) :
     (cohomologyIdealPowerSystem I X F p).smulOf k n a y =
       ((cohomologyFunctor X p).map
-        (idealPowerSmul I X F (le_refl (k + n)) (a : A) a.2)).hom y :=
+        (idealPowerSmul I X F (le_refl (k + n)) (a : A) a.property)).hom y :=
   rfl
 
 /-- **The multiplication maps of `n ↦ Hᵖ(X, Iⁿℱ)` are compatible with its transition maps.**
@@ -96,22 +96,22 @@ theorem isFiltrationCompatible_cohomologyIdealPowerSystem :
     Stacks.RingTheory.ReesSystem.IsFiltrationCompatible
       (cohomologyIdealPowerSystem I X F p) where
   tr_smulOf k m m' h a y := by
-    have e1 : idealPowerSmul I X F (le_refl (k + m)) (a : A) a.2 ≫
+    have e1 : idealPowerSmul I X F (le_refl (k + m)) (a : A) a.property ≫
         idealPowerMultipleMap (baseIdealSheaf A I X.hom) F (Nat.add_le_add_left h k) =
-          idealPowerSmul I X F (Nat.add_le_add_left h k) (a : A) a.2 :=
+          idealPowerSmul I X F (Nat.add_le_add_left h k) (a : A) a.property :=
       idealPowerSmul_comp_idealPowerMultipleMap I X F _ _ _ _ _
     have e2 : idealPowerMultipleMap (baseIdealSheaf A I X.hom) F h ≫
-        idealPowerSmul I X F (le_refl (k + m')) (a : A) a.2 =
-          idealPowerSmul I X F (Nat.add_le_add_left h k) (a : A) a.2 :=
+        idealPowerSmul I X F (le_refl (k + m')) (a : A) a.property =
+          idealPowerSmul I X F (Nat.add_le_add_left h k) (a : A) a.property :=
       idealPowerMultipleMap_comp_idealPowerSmul_refl I X F h _ _ _
     exact (cohomologyFunctor_map_apply_map_eq X p e1 y).trans
       (cohomologyFunctor_map_apply_map_eq X p e2 y).symm
   tr_smulOf_self k n a y := by
-    have e1 : idealPowerSmul I X F (le_refl (k + n)) (a : A) a.2 ≫
+    have e1 : idealPowerSmul I X F (le_refl (k + n)) (a : A) a.property ≫
         idealPowerMultipleMap (baseIdealSheaf A I X.hom) F (Nat.le_add_left n k) =
-          idealPowerSmul I X F (Nat.le_add_left n k) (a : A) a.2 :=
+          idealPowerSmul I X F (Nat.le_add_left n k) (a : A) a.property :=
       idealPowerSmul_comp_idealPowerMultipleMap I X F _ _ _ _ _
-    have e2 : idealPowerSmul I X F (Nat.le_add_left n k) (a : A) a.2 =
+    have e2 : idealPowerSmul I X F (Nat.le_add_left n k) (a : A) a.property =
         (a : A) • 𝟙 (idealPowerMod I X F n) :=
       idealPowerSmul_self I X F _ _ _
     exact (cohomologyFunctor_map_apply_map_eq X p (e1.trans e2) y).trans
@@ -166,11 +166,12 @@ assume it, so it is supplied for this system and consumed by
 on `pow_smul_le_range_cohomologyProj`, which is the surjection `Iⁿ ⊗ Hᵖ(X, ℱ) → IⁿHᵖ(X, ℱ)`
 of the source's diagram read as a statement about the image of `Hᵖ(X, Iⁿℱ) → Hᵖ(X, ℱ)`.
 
-The hypothesis `h02O8` is [Stacks, Tag 02O8] -- a *different* Stacks tag, absent from this
-branch -- carried in general form: it is quantified over every Noetherian base ring, every
-ideal of it, every proper scheme over it, every coherent module and every degree, and is
-instantiated inside the proof at the data of this statement. See `IsCohomologyReesFinite` for
-why it is absent and what is new about its being statable.
+The hypothesis `h02O8` is [Stacks, Tag 02O8] carried in general form: it is quantified over
+every Noetherian base ring, every ideal of it, every proper scheme over it, every coherent
+module and every degree, and is instantiated inside the proof at the data of this statement.
+Tag 02O8 is `Stacks.Cohomology.FormalFunctions.isCohomologyReesFinite`; the hypothesis-free form
+of [Stacks, Tag 02OA] is
+`Stacks.Cohomology.FormalFunctions.exists_uniform_bound_cohomology_of_isProper`.
 
 Cf. Stacks Tag 02OA; not registered because it carries the hypothesis `h02O8`, the Rees finiteness
 of Stacks Tag 02O8 for every coherent module on every proper scheme over a Noetherian ring. -/

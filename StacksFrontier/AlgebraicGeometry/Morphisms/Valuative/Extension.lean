@@ -96,7 +96,7 @@ private lemma isDominant_specMap_algebraMap_comp_fromSpecStalkOfMem {X : Scheme.
       (FractionRing (X.presheaf.stalk x)))) ≫ A.fromSpecStalkOfMem x hxA) ≫
         hA.isoSpec.hom) := by
     rw [hA.isoSpec_hom, hqSpec, isDominant_iff]
-    show DenseRange (PrimeSpectrum.comap φ.hom)
+    change DenseRange (PrimeSpectrum.comap φ.hom)
     exact (PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical _).2
       (((RingHom.injective_iff_ker_eq_bot φ.hom).mp fun _ _ hab =>
         hinj (IsFractionRing.injective (X.presheaf.stalk x) _ hab)).le.trans bot_le)
@@ -238,10 +238,10 @@ lemma exists_open_extension_of_valuationRing_stalk
       ∃ q : Spec (.of (FractionRing (X.presheaf.stalk x))) ⟶ W, q ≫ W.ι = qK ≫ A.ι := by
     rintro W ⟨z, hz⟩
     have hgen : qK (genericPoint _) ∈ A.ι ⁻¹ᵁ W :=
-      (hqGen.mem_open_set_iff (A.ι ⁻¹ᵁ W).2).2 ⟨z, Set.mem_univ _, hz⟩
+      (hqGen.mem_open_set_iff (A.ι ⁻¹ᵁ W).is_open').2 ⟨z, Set.mem_univ _, hz⟩
     exact ⟨IsOpenImmersion.lift W.ι (qK ≫ A.ι) ((range_subset_iff_genericPoint_mem _).2
       ⟨⟨A.ι (qK (genericPoint _)), hgen⟩, rfl⟩), IsOpenImmersion.lift_fac _ _ _⟩
-  obtain ⟨z, hzU, hzA⟩ := (closure_inter_open_nonempty_iff A.2).mp ⟨x, hxU, hxA⟩
+  obtain ⟨z, hzU, hzA⟩ := (closure_inter_open_nonempty_iff A.is_open').mp ⟨x, hxU, hxA⟩
   obtain ⟨topU, htopU⟩ := hlift U ⟨⟨z, hzA⟩, hzU⟩
   obtain ⟨V, hxV, hVA, g, hgBase, hgK⟩ := exists_open_of_valuationRing_stalk pX pY hxA
     (topU ≫ f) (by rw [Category.assoc, hf, ← Category.assoc, htopU, hqX, Category.assoc])

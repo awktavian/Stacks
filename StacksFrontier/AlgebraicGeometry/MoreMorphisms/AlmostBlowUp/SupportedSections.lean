@@ -78,7 +78,7 @@ public lemma supported_iff_restrict_eq_zero {X : Scheme.{u}} (Z : Set X)
     change x ∈ Set.image j.base {y : V.toScheme | j.base y ∈ U} ↔ _
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨by simpa [j] using hy, y.2⟩
+      exact ⟨by simpa [j] using hy, y.property⟩
     · exact fun ⟨hxU, hxZ⟩ ↦ ⟨⟨x, hxZ⟩, hxU, rfl⟩
   exact ⟨fun hs x hxW ↦ hs x ((hWmem x).1 hxW).1 ((hWmem x).1 hxW).2,
     fun hs x hxU hxZ ↦ hs x ((hWmem x).2 ⟨hxU, hxZ⟩)⟩
@@ -88,7 +88,7 @@ public noncomputable def supportedSectionsIdeal {X : Scheme.{u}} (Z : Set X) :
     X.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U ↦
     (Scheme.Modules.supportedSectionsSubmodule Z
-      (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1)
+      (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val)
 
 /-- On an affine open, the ideal of supported sections is exactly the ideal of
 sections whose germs vanish away from `Z`. -/
@@ -96,7 +96,7 @@ public theorem supportedSectionsIdeal_ideal {X : Scheme.{u}} (Z : Set X)
     (hZ : IsClosed Z) (hZc : IsRetrocompact Zᶜ) (U : X.affineOpens) :
     (supportedSectionsIdeal Z).ideal U =
       (Scheme.Modules.supportedSectionsSubmodule Z
-        (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1) := by
+        (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val) := by
   classical
   let V : X.Opens := ⟨Zᶜ, hZ.isOpen_compl⟩
   let j : V.toScheme ⟶ X := V.ι
@@ -105,15 +105,15 @@ public theorem supportedSectionsIdeal_ideal {X : Scheme.{u}} (Z : Set X)
     exact (IsRetrocompact_iff_isSpectralMap_subtypeVal).mp hZc)
   let N := Scheme.Modules.supportedSectionsSubmodule Z
     (SheafOfModules.unit X.ringCatSheaf)
-  have hN (U : X.affineOpens) : N.toSubmodule.obj (op U.1) =
-      RingHom.ker (j.app U.1).hom := by
+  have hN (U : X.affineOpens) : N.toSubmodule.obj (op U.val) =
+      RingHom.ker (j.app U.val).hom := by
     ext s
-    exact supported_iff_restrict_eq_zero Z hZ (SheafOfModules.unit X.ringCatSheaf) U.1 s
+    exact supported_iff_restrict_eq_zero Z hZ (SheafOfModules.unit X.ringCatSheaf) U.val s
   change (Scheme.IdealSheafData.ofIdeals
-      (fun U : X.affineOpens => N.toSubmodule.obj (op U.1))).ideal U =
-        N.toSubmodule.obj (op U.1)
+      (fun U : X.affineOpens => N.toSubmodule.obj (op U.val))).ideal U =
+        N.toSubmodule.obj (op U.val)
   rw [funext hN]
-  change j.ker.ideal U = N.toSubmodule.obj (op U.1)
+  change j.ker.ideal U = N.toSubmodule.obj (op U.val)
   rw [Scheme.Hom.ker_apply]
   exact (hN U).symm
 

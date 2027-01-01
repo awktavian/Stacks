@@ -146,7 +146,7 @@ public theorem exists_compatiblePairsModule_baseChangeEquiv
     letI : Algebra R A' := (ringFibreProductSnd s).toAlgebra
     ∃ (e₁ : TensorProduct R B P ≃ₗ[B] X.fst)
       (e₂ : TensorProduct R A' P ≃ₗ[A'] X.snd),
-      ∀ p : P, e₁ (1 ⊗ₜ[R] p) = p.1.1 ∧ e₂ (1 ⊗ₜ[R] p) = p.1.2 := by
+      ∀ p : P, e₁ (1 ⊗ₜ[R] p) = p.val.1 ∧ e₂ (1 ⊗ₜ[R] p) = p.val.2 := by
   let R := s.fibreProduct
   let P := MilnorPatching.compatiblePairsModule (ringFibreProductFst s) (ringFibreProductSnd s)
     toBase surjection (ringFibreProduct_comm s) X

@@ -54,6 +54,13 @@ So `Rf_*E` has Tor amplitude in `[a, b + N]`.
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,11 +71,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [local instance] hasCoproducts_derivedCategory_modules
 
 /-! ### The tensor instances on a diagonal ringed site, with their universes pinned -/
@@ -138,18 +142,18 @@ terminal object of the model is quasi-compact
 (`AlgebraicGeometry.Space.isQuasiCompactObject_spacesEtaleModelTerminal`), so finitely many
 intervals, hence one, suffice (Stacks 08FZ). -/
 theorem exists_hasTorAmplitude_of_isPerfect_spacesEtaleModel
-    (hX : IsQuasiCompactSpace B S hS X.1)
+    (hX : IsQuasiCompactSpace B S hS X.obj)
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
     ∃ a b : ℤ, a ≤ b ∧ Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1}
-        (spacesEtaleModelRingedTopos B S hS X).toRingedSite) E a b := by
+        (spacesEtaleModelRingedTopos B S hS X)) E a b := by
   open Stacks.SheafOfModules.DerivedTensorProduct in
   exact (hasFiniteTorDimension_iff _ _).1
     (hasFiniteTorDimension_of_locallyHasFiniteTorDimension
-      (spacesEtaleModelRingedTopos B S hS X).toRingedSite _ _ E
+      (spacesEtaleModelRingedTopos B S hS X) _ _ E
       (locallyHasFiniteTorDimension_of_isPerfect_anyUniverse.{u, u + 1}
-        (X := (spacesEtaleModelRingedTopos B S hS X).toRingedSite)
+        (X := (spacesEtaleModelRingedTopos B S hS X))
         (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1} _) E hE)
       _ (isTerminal_spacesEtaleModelTerminal B S hS X)
       (isQuasiCompactObject_spacesEtaleModelTerminal B S hS X hX))
@@ -170,15 +174,15 @@ object `E` of the model, `Rf_*E` has Tor amplitude in some interval `[a, b']` ov
 ringed topos: if `E` has Tor amplitude in `[a, b]` then `[a, b + N]` works, `N` the uniform
 upper bound of `Rf_*` on `D_QCoh`. -/
 theorem exists_hasTorAmplitude_derivedPushforward_spacesEtaleModelToBaseRing
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
     ∃ a b : ℤ, a ≤ b ∧ Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1}
-        (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite)
+        (pointRingedTopos (CommRingCat.of (baseRing B S hS T))))
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E)
       a b := by
   obtain ⟨a, b, hab, hamp⟩ :=
@@ -187,14 +191,15 @@ theorem exists_hasTorAmplitude_derivedPushforward_spacesEtaleModelToBaseRing
     (baseRingHomOfMap f) hZ hXqc hXqs
   have hEq : qcohDerivedProp B S hS X
       ((spacesEtaleModelModulesEquiv B S hS X).functor.mapDerivedCategory.obj E) :=
-    derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.1 X.2 _
+    derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.obj
+      X.property _
       (isPerfect_spacesEtaleModelModulesEquiv_functor B S hS X E hE)
   have hK : ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj
       E).IsLE (b + N) :=
     hN E hEq b (isLE_mapDerivedCategory_spacesEtaleModelModulesEquiv B S hS X E b
       (Stacks.SheafOfModules.DerivedTensorProduct.isLE_of_hasTorAmplitude
         (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1}
-          (spacesEtaleModelRingedTopos B S hS X).toRingedSite) E hamp))
+          (spacesEtaleModelRingedTopos B S hS X)) E hamp))
   refine ⟨a, max (b + N) a, le_max_right _ _, fun F i hi => ?_⟩
   simp only [Set.mem_Icc, not_and_or, not_le] at hi
   rcases hi with hi | hi
@@ -211,13 +216,13 @@ theorem exists_hasTorAmplitude_derivedPushforward_spacesEtaleModelToBaseRing
       exact (hamp G j fun h => not_le.2 hj h.1).of_iso
         ((DerivedCategory.homologyFunctor _ j).mapIso
           (((Stacks.SheafOfModules.DerivedMonoidal.interfaceTensorCanonicalIso.{u + 1, u}
-            (spacesEtaleModelRingedTopos B S hS X).toRingedSite).app E).app
+            (spacesEtaleModelRingedTopos B S hS X)).app E).app
               ((DerivedCategory.singleFunctor _ 0).obj G)).symm)
     have hpush := isGE_derivedPushforward_spacesEtaleModelToBaseRing B S hS X
       (baseRingHomOfMap f) _ a
       (isGE_mapDerivedCategory_spacesEtaleModelModulesEquiv B S hS X _ a hGE)
     let e := ((Stacks.SheafOfModules.DerivedMonoidal.interfaceTensorCanonicalIso.{u + 1, u}
-        (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite).app
+        (pointRingedTopos (CommRingCat.of (baseRing B S hS T)))).app
           ((derivedPushforward
             (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E)).app
             ((DerivedCategory.singleFunctor _ 0).obj F) ≪≫
@@ -232,7 +237,7 @@ theorem exists_hasTorAmplitude_derivedPushforward_spacesEtaleModelToBaseRing
   · exact (DerivedCategory.isLE_iff _ (b + N + 0)).1
       (Stacks.SheafOfModules.DerivedTensorProduct.isLE_tensor
         (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1}
-          (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite)
+          (pointRingedTopos (CommRingCat.of (baseRing B S hS T))))
         ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E)
         ((DerivedCategory.singleFunctor _ 0).obj F) (b + N) 0) i
       (by omega)

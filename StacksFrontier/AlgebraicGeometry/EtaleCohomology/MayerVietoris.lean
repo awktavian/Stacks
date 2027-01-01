@@ -10,6 +10,10 @@ public import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Comparison.ZariskiRestriction
 public import StacksFrontier.CategoryTheory.Sites.GlobalSections.CohomologyAtTheTerminalObject
 public import StacksFrontier.Topology.Sheaves.Cohomology.MayerVietoris.LongExactSequence
+-- Imported for the `HasSheafify` instance
+-- `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; see
+-- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction`.
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 
 /-!
 # Mayer--Vietoris for étale cohomology

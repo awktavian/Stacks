@@ -95,8 +95,8 @@ namespace FinitelyPresentedOver
 /-- `FinitelyPresentedOver F` viewed as a diagram in `X.Modules`. -/
 noncomputable def diagram {X : Scheme.{u}} (F : X.Modules) :
     FinitelyPresentedOver F ⥤ X.Modules where
-  obj A := A.1.left
-  map f := f.1.left
+  obj A := A.obj.left
+  map f := f.hom.left
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -105,8 +105,8 @@ morphisms. -/
 noncomputable def cocone {X : Scheme.{u}} (F : X.Modules) : Cocone (diagram F) where
   pt := F
   ι :=
-    { app := fun A => A.1.hom
-      naturality _ _ f := Over.w f.1 }
+    { app := fun A => A.obj.hom
+      naturality _ _ f := Over.w f.hom }
 
 /-- The category `FinitelyPresentedOver F` is nonempty: it contains the zero morphism from the
 zero module. -/
@@ -118,17 +118,17 @@ morphism to a further object of `FinitelyPresentedOver F`. -/
 theorem exists_hom_comp_eq {X : Scheme.{u}} (F : X.Modules)
     (A B : FinitelyPresentedOver F) (f g : A ⟶ B) :
     ∃ (Z : FinitelyPresentedOver F) (q : B ⟶ Z), f ≫ q = g ≫ q := by
-  have hB : B.1.left.IsFinitePresentation := B.2
-  have hA : A.1.left.IsFinitePresentation := A.2
-  have : A.1.left.IsFiniteType :=
-    _root_.SheafOfModules.instIsFiniteTypeOfIsFinitePresentation.{u, u, u} A.1.left
-  set d : A.1.left ⟶ B.1.left := f.1.left - g.1.left with hdef
-  have hd : d ≫ B.1.hom = 0 := by
-    rw [hdef, Preadditive.sub_comp, Over.w f.1, Over.w g.1, sub_self]
-  refine ⟨⟨Over.mk (cokernel.desc d B.1.hom hd), SheafOfModules.isFinitePresentation_cokernel d⟩,
+  have hB : B.obj.left.IsFinitePresentation := B.property
+  have hA : A.obj.left.IsFinitePresentation := A.property
+  have : A.obj.left.IsFiniteType :=
+    _root_.SheafOfModules.instIsFiniteTypeOfIsFinitePresentation.{u, u, u} A.obj.left
+  set d : A.obj.left ⟶ B.obj.left := f.hom.left - g.hom.left with hdef
+  have hd : d ≫ B.obj.hom = 0 := by
+    rw [hdef, Preadditive.sub_comp, Over.w f.hom, Over.w g.hom, sub_self]
+  refine ⟨⟨Over.mk (cokernel.desc d B.obj.hom hd), SheafOfModules.isFinitePresentation_cokernel d⟩,
     ObjectProperty.homMk (Over.homMk (cokernel.π d)),
     ObjectProperty.hom_ext _ (Over.OverMorphism.ext ?_)⟩
-  show f.1.left ≫ cokernel.π d = g.1.left ≫ cokernel.π d
+  change f.hom.left ≫ cokernel.π d = g.hom.left ≫ cokernel.π d
   rw [← sub_eq_zero, ← Preadditive.sub_comp]
   exact cokernel.condition d
 
@@ -136,8 +136,8 @@ theorem exists_hom_comp_eq {X : Scheme.{u}} (F : X.Modules)
 from the full subcategory of finitely presented modules. -/
 noncomputable def toCostructuredArrow {X : Scheme.{u}} (F : X.Modules) :
     FinitelyPresentedOver F ⥤ CostructuredArrow (isFinitePresentationProperty X).ι F where
-  obj A := CostructuredArrow.mk (Y := ObjectProperty.FullSubcategory.mk _ A.2) A.1.hom
-  map f := CostructuredArrow.homMk (ObjectProperty.homMk f.1.left) (Over.w f.1)
+  obj A := CostructuredArrow.mk (Y := ObjectProperty.FullSubcategory.mk _ A.property) A.obj.hom
+  map f := CostructuredArrow.homMk (ObjectProperty.homMk f.hom.left) (Over.w f.hom)
 
 /-- The functor `toCostructuredArrow F` is full. -/
 instance toCostructuredArrow_full {X : Scheme.{u}} (F : X.Modules) :

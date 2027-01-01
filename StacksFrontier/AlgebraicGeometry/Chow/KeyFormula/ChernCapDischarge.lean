@@ -160,7 +160,7 @@ theorem val_chernCycleOfRestrictedStalk (x : X)
     (hDim : schemeDeltaDimension C ((integralComponentAt x).subschemeι ≫ p) =
       ((k + 1 : ℤ) : EInt)) (m : M.presheaf.stalk x) :
     (chernCycleOfRestrictedStalk C p k M (integralComponentAt x)
-          (isIntegral_integralComponentAt x) hDim (genericPointOf_integralComponentAt x) m).1 =
+          (isIntegral_integralComponentAt x) hDim (genericPointOf_integralComponentAt x) m).val =
       weilDivisorAlgebraicCycle (restrictedWeilDivisorAt C p x m) :=
   rfl
 
@@ -272,8 +272,8 @@ vanishing `ord_{Z, L}(s)` of Stacks 02SF: the cycle is the divisor cycle of Stac
 theorem divisorCycleOfInvertibleSection_genericPoint
     (hn : schemeDeltaDimension C p = ((k + 2 : ℤ) : EInt)) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
-    (s : L.presheaf.stalk (genericPoint X)) (Z : Stacks.Divisors.PrimeDivisor X) :
-    (divisorCycleOfInvertibleSection C p hn L s).1 Z.genericPoint =
+    (s : L.presheaf.stalk (genericPoint X)) (Z : AlgebraicGeometry.PrimeDivisor X) :
+    (divisorCycleOfInvertibleSection C p hn L s).val Z.genericPoint =
       orderOfVanishing L s Z :=
   weilDivisorCoeff_genericPoint _ Z
 
@@ -283,8 +283,8 @@ theorem divisorCycleOfInvertibleSection_eq_zero
     (hn : schemeDeltaDimension C p = ((k + 2 : ℤ) : EInt)) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : L.presheaf.stalk (genericPoint X)) (x : X)
-    (hx : ∀ Z : Stacks.Divisors.PrimeDivisor X, Z.genericPoint ≠ x) :
-    (divisorCycleOfInvertibleSection C p hn L s).1 x = 0 :=
+    (hx : ∀ Z : AlgebraicGeometry.PrimeDivisor X, Z.genericPoint ≠ x) :
+    (divisorCycleOfInvertibleSection C p hn L s).val x = 0 :=
   weilDivisorCoeff_eq_zero _ x hx
 
 /-- The cycle is `Stacks.Chow.meromorphicDivisorCycleOfInvertible`, the construction of
@@ -293,9 +293,9 @@ theorem val_divisorCycleOfInvertibleSection
     (hn : schemeDeltaDimension C p = ((k + 2 : ℤ) : EInt)) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : L.presheaf.stalk (genericPoint X)) :
-    (divisorCycleOfInvertibleSection C p hn L s).1 =
+    (divisorCycleOfInvertibleSection C p hn L s).val =
       have := isInvertible_presheaf L
-      (meromorphicDivisorCycleOfInvertible C p hn L s).val.1 :=
+      (meromorphicDivisorCycleOfInvertible C p hn L s).val.val :=
   rfl
 
 end DivisorCycle
@@ -312,7 +312,7 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X] {L N : X.Module
 omit [IsLocallyNoetherian X] in
 /-- Distinct indices give distinct generic points: distinct members of the family. -/
 theorem componentPoint_injective : Function.Injective ℱ.componentPoint := fun _ _ h ↦
-  ℱ.component_injective (Stacks.Divisors.PrimeDivisor.genericPoint_injective h)
+  ℱ.component_injective (AlgebraicGeometry.PrimeDivisor.genericPoint_injective h)
 
 omit [IsLocallyNoetherian X] in
 /-- The family of supports of the members of the family is locally finite, read on the integral
@@ -321,7 +321,7 @@ theorem locallyFinite_support_integralComponentAt :
     LocallyFinite fun i : ℱ.Index ↦
       ((integralComponentAt (ℱ.componentPoint i)).support : Set X) := by
   simpa only [coe_support_integralComponentAt,
-    Stacks.Divisors.PrimeDivisor.support_eq_closure] using ℱ.locallyFinite_component
+    AlgebraicGeometry.PrimeDivisor.support_eq_closure] using ℱ.locallyFinite_component
 
 variable (C : ChowSituation.{u}) (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ)
 
@@ -371,22 +371,22 @@ generic point `ξ_i` of a member only the `i`-th term survives, the fundamental 
 having coefficient `1` at `ξ_j` and `0` elsewhere; at a point which is no `ξ_i` every term
 vanishes, and so does `D`. -/
 theorem weilDivisorAlgebraicCycle_apply_of_apply_eq_zero_of_notMem
-    (D : Stacks.Divisors.WeilDivisor X)
-    (hD : ∀ Z : Stacks.Divisors.PrimeDivisor X, (∀ i, ℱ.component i ≠ Z) → D.val Z = 0)
+    (D : AlgebraicGeometry.WeilDivisor X)
+    (hD : ∀ Z : AlgebraicGeometry.PrimeDivisor X, (∀ i, ℱ.component i ≠ Z) → D.val Z = 0)
     (hn : schemeDeltaDimension C p = ((k + 2 : ℤ) : EInt)) (x : X) :
     weilDivisorAlgebraicCycle D x =
       ∑ᶠ i, D.val (ℱ.component i) * (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).1 x := by
+        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).val x := by
   have hterm : ∀ j : ℱ.Index, x ≠ ℱ.componentPoint j → D.val (ℱ.component j) *
       (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint j)).subschemeι (k + 1)).1 x = 0 := fun j hj ↦ by
+        (integralComponentAt (ℱ.componentPoint j)).subschemeι (k + 1)).val x = 0 := fun j hj ↦ by
     rw [cycleAssociatedToClosedSubscheme_integral_apply_of_ne C p
       (integralComponentAt (ℱ.componentPoint j)) (isIntegral_integralComponentAt _) (k + 1)
       (by rwa [genericPointOf_integralComponentAt]), mul_zero]
   by_cases h : ∃ i : ℱ.Index, ℱ.componentPoint i = x
   · obtain ⟨i₀, rfl⟩ := h
     have hone : (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint i₀)).subschemeι (k + 1)).1
+        (integralComponentAt (ℱ.componentPoint i₀)).subschemeι (k + 1)).val
           (ℱ.componentPoint i₀) = 1 := by
       have h1 := cycleAssociatedToClosedSubscheme_integral_apply C p
         (integralComponentAt (ℱ.componentPoint i₀)) (isIntegral_integralComponentAt _)
@@ -411,7 +411,7 @@ theorem weilDivisorAlgebraicCycle_weilDivisorL_apply
     (hn : schemeDeltaDimension C p = ((k + 2 : ℤ) : EInt)) (x : X) :
     weilDivisorAlgebraicCycle ℱ.weilDivisorL x =
       ∑ᶠ i, ℱ.orderL i * (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).1 x :=
+        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).val x :=
   ℱ.weilDivisorAlgebraicCycle_apply_of_apply_eq_zero_of_notMem C p k ℱ.weilDivisorL
     ℱ.weilDivisorL_apply_eq_zero_of_notMem hn x
 
@@ -422,7 +422,7 @@ theorem weilDivisorAlgebraicCycle_weilDivisorN_apply
     (hn : schemeDeltaDimension C p = ((k + 2 : ℤ) : EInt)) (x : X) :
     weilDivisorAlgebraicCycle ℱ.weilDivisorN x =
       ∑ᶠ i, ℱ.orderN i * (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).1 x :=
+        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).val x :=
   ℱ.weilDivisorAlgebraicCycle_apply_of_apply_eq_zero_of_notMem C p k ℱ.weilDivisorN
     ℱ.weilDivisorN_apply_eq_zero_of_notMem hn x
 
@@ -447,12 +447,12 @@ canonical ones: the rules prescribed by the chosen generators, which the key for
 against, take rationally equivalent values, and the cap product does not see the difference. -/
 theorem firstChernClassCapOfInvertible_comm
     (hn : schemeDeltaDimension C p = ((k + 2 : ℤ) : EInt)) (divL divN : CycleGroup C p (k + 1))
-    (hdivL : ∀ x : X, divL.1 x = ∑ᶠ i, ℱ.orderL i *
+    (hdivL : ∀ x : X, divL.val x = ∑ᶠ i, ℱ.orderL i *
       (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).1 x)
-    (hdivN : ∀ x : X, divN.1 x = ∑ᶠ i, ℱ.orderN i *
+        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).val x)
+    (hdivN : ∀ x : X, divN.val x = ∑ᶠ i, ℱ.orderN i *
       (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).1 x) :
+        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).val x) :
     firstChernClassCapOfInvertible C p k N divL =
       firstChernClassCapOfInvertible C p k L divN := by
   have hcomm := firstChernClassCap_comm_of_keyFormula C p hn (ℱ.toKeyFormulaData C p)
@@ -529,9 +529,9 @@ half of Stacks 02SP, and the presentation of `div_L(s)` by the family is supplie
 theorem KeyFormulaSituation.firstChernClassCapOfInvertible_eq_zero
     (ℱ : KeyFormulaSituation L (unitModule X))
     (hn : schemeDeltaDimension C p = ((k + 2 : ℤ) : EInt)) (divN : CycleGroup C p (k + 1))
-    (hdivN : ∀ x : X, divN.1 x = ∑ᶠ i, ℱ.orderN i *
+    (hdivN : ∀ x : X, divN.val x = ∑ᶠ i, ℱ.orderN i *
       (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).1 x) :
+        (integralComponentAt (ℱ.componentPoint i)).subschemeι (k + 1)).val x) :
     firstChernClassCapOfInvertible C p k L divN = 0 := by
   obtain ⟨divL, hdivL⟩ := exists_integralFamilyCycle C p (k + 1)
     (fun i ↦ integralComponentAt (ℱ.componentPoint i))

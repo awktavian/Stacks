@@ -197,19 +197,22 @@ locally finite sum of canonical principal divisors of Stacks 0EQT for a closed i
 by `Y`; such a cycle descends to `Y`. -/
 theorem isRationallyEquivalentToZeroCanonical_firstChernCapCycleMap_closedSubspaceChernRule_sub
     (Y : ClosedSubspaces D.site D.base D.base_mem X) (k : ℤ)
-    (β : CycleGroup D (Y.1.ι ≫ sX) (k + 1)) :
-    IsRationallyEquivalentToZeroCanonical.{u + 1} D (Y.1.ι ≫ sX)
-      (isGood_ι_of_isClosedSubspace D sX hX Y.1 Y.2) k
-      (firstChernCapCycleMap D (Y.1.ι ≫ sX) (isGood_ι_of_isClosedSubspace D sX hX Y.1 Y.2) k
-          (closedSubspaceChernRule D sX hX Y.1 Y.2 k (canonicalFirstChernRule D sX hX N hN k)) β -
-        firstChernCapCycleMap D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y) k
-          (canonicalFirstChernRule D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
+    (β : CycleGroup D (Y.val.ι ≫ sX) (k + 1)) :
+    IsRationallyEquivalentToZeroCanonical.{u + 1} D (Y.val.ι ≫ sX)
+      (isGood_ι_of_isClosedSubspace D sX hX Y.val Y.property) k
+      (firstChernCapCycleMap D (Y.val.ι ≫ sX)
+          (isGood_ι_of_isClosedSubspace D sX hX Y.val Y.property) k
+          (closedSubspaceChernRule D sX hX Y.val Y.property k
+              (canonicalFirstChernRule D sX hX N hN k)) β -
+        firstChernCapCycleMap D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y) k
+          (canonicalFirstChernRule D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
             (closedSubspaceModuleRestrict D sX hX N Y)
-            (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.1 Y.2)
+            (modulePullbackInvertible
+                (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.val Y.property)
               N hN) k) β) := by
-  refine isRationallyEquivalentToZeroCanonical_of_isRationallyEquivalentToZeroWithinCanonical_closedPushforward
-    D sX hX Y.1 Y.2 k ?_
-  rw [map_sub, cycleGroupClosedPushforward_firstChernCapCycleMap D sX hX Y.1 Y.2 k]
+  refine isRationallyEquivalentToZeroCanonical_of_withinCanonical_cycleGroupClosedPushforward
+    D sX hX Y.val Y.property k ?_
+  rw [map_sub, cycleGroupClosedPushforward_firstChernCapCycleMap D sX hX Y.val Y.property k]
   obtain ⟨hk, g, heq⟩ :=
     exists_firstChernCapCycleMap_closedSubspaceCyclePushforward_sub_eq_cycleFamilySum D sX hX Y N hN
       β

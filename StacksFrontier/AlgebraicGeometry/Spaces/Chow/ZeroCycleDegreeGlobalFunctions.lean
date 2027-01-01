@@ -148,7 +148,7 @@ theorem cycleResidueDegree_eq_finrank_globalFunctions
   have _ : Mono (residueFieldMorphism D.site D.base D.base_mem Z.subspace.toFunctor
       Z.isIntegralSpace.isDecentSpace (Z.genericPoint D.site D.base D.base_mem)) :=
     (residueFieldRepresentative D.site D.base D.base_mem Z.subspace.toFunctor
-      Z.isIntegralSpace.isDecentSpace (Z.genericPoint D.site D.base D.base_mem)).2.2
+      Z.isIntegralSpace.isDecentSpace (Z.genericPoint D.site D.base D.base_mem)).property.2
   have hmono : Mono (residueFieldMorphism D.site D.base D.base_mem Z.subspace.toFunctor
       Z.isIntegralSpace.isDecentSpace (Z.genericPoint D.site D.base D.base_mem) ≫
       Z.subspace.ι) := mono_comp _ _
@@ -198,7 +198,7 @@ theorem cycleDegree_eq_finsum_finrank (sX : X ⟶ D.space) (hX : D.IsGood sX) (s
     (hδ : ∀ y : points D.site D.base D.base_mem Y, D.deltaValue sY y = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (α : CycleGroup D sX 0) :
     cycleDegree D sX hX sY hY hbase hp W α =
-      ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 Z *
+      ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X, α.val Z *
         (letI : Algebra (globalFunctions' D.site D.base D.base_mem Y)
               (globalFunctions' D.site D.base D.base_mem Z.subspace.toFunctor) :=
             (globalFunctionsMap D.site D.base D.base_mem
@@ -210,7 +210,8 @@ theorem cycleDegree_eq_finsum_finrank (sX : X ⟶ D.space) (hX : D.IsGood sX) (s
   rw [cycleDegree_eq_finsum D sX hX sY hY hbase hp hpt hδ W α]
   refine finsum_congr fun Z => ?_
   exact mul_congr_of_ne_zero fun hZ =>
-    cycleResidueDegree_eq_finrank_globalFunctions D sX hX sY hY hbase hpt hYred hδ Z (α.2.2 Z hZ)
+    cycleResidueDegree_eq_finrank_globalFunctions D sX hX sY hY hbase hpt hYred hδ Z
+      (α.property.2 Z hZ)
 
 /-- **Stacks 0ESH, in the source's shape.** In the situation of
 `AlgebraicGeometry.Space.cycleDegree_eq_finsum_finrank`, let the zero cycle `α` be presented as
@@ -231,9 +232,9 @@ theorem cycleDegree_eq_sum_finrank (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY :
     (hδ : ∀ y : points D.site D.base D.base_mem Y, D.deltaValue sY y = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (α : CycleGroup D sX 0)
     {J : Type v} [Fintype J] (Z : J → IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : Function.Injective Z) (n : J → ℤ) (hn : ∀ i, α.1 (Z i) = n i)
+    (hZ : Function.Injective Z) (n : J → ℤ) (hn : ∀ i, α.val (Z i) = n i)
     (hsupp : ∀ T : IntegralClosedSubspace D.site D.base D.base_mem X,
-      (∀ i, Z i ≠ T) → α.1 T = 0) :
+      (∀ i, Z i ≠ T) → α.val T = 0) :
     cycleDegree D sX hX sY hY hbase hp W α =
       ∑ i : J, n i *
         (letI : Algebra (globalFunctions' D.site D.base D.base_mem Y)
@@ -248,7 +249,7 @@ theorem cycleDegree_eq_sum_finrank (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY :
   refine Finset.sum_congr rfl fun i _ => ?_
   exact mul_congr_of_ne_zero fun hn0 =>
     cycleResidueDegree_eq_finrank_globalFunctions D sX hX sY hY hbase hpt hYred hδ (Z i)
-      (α.2.2 (Z i) ((hn i).trans_ne hn0))
+      (α.property.2 (Z i) ((hn i).trans_ne hn0))
 
 end AlgebraicGeometry.Space
 

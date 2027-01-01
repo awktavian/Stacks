@@ -1,6 +1,8 @@
 module
 
 public import StacksCore.CategoryTheory.Abelian.SerreClass.Weak
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Order.ConditionallyCompleteLattice.Defs
 
 /-!
 # The intersection of two weak Serre classes

@@ -91,6 +91,10 @@ transparency.
 * [Stacks Project, Tag 08SS](https://stacks.math.columbia.edu/tag/08SS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
@@ -212,7 +216,7 @@ theorem sectionwiseDegreeComparison_comm (n : ℕ) :
         (cotangentComplex J f).d (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) := by
   apply (sheafifiedSectionwiseModulesHomEquiv J f (n + 1)
     ((cotangentComplex J f).X (-(n : ℤ)))).injective
-  refine PresheafOfModules.Derivation.ext (funext fun U => AddMonoidHom.ext fun p => ?_)
+  refine PresheafOfModulesOfCommRing.Derivation.ext (funext fun U => AddMonoidHom.ext fun p => ?_)
   rw [sheafifiedSectionwiseModulesHomEquiv_unit_d, sheafifiedSectionwiseModulesHomEquiv_unit_d]
   exact sectionwiseDegreeComparison_comm_apply J f n U (sectionwiseDifferential J f (n + 1) U p)
 
@@ -220,7 +224,9 @@ theorem sectionwiseDegreeComparison_comm (n : ℕ) :
 
 /-- Sheafification of presheaves of `B`-modules is an additive functor. -/
 instance moduleSheafification_additive : (moduleSheafification J (B := B)).Additive :=
-  (PresheafOfModules.sheafificationAdjunction
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+  (PresheafOfModules.sheafificationAdjunction.{max u v w}
     (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).left_adjoint_additive
 
 /-- **The sheafification of the sectionwise cotangent complex**, as a complex of sheaves of
@@ -257,7 +263,7 @@ theorem sectionwiseComplexIso_hom_unit (n : ℕ) (U : Cᵒᵖ)
       (sectionsCotangentComplexComparison J f U).f (-(n : ℤ)) x := by
   have hcomp : (sectionwiseComplexIso J f).hom.f (-(n : ℤ)) =
       sectionwiseDegreeComparison J f n := by
-    show (sectionwiseComplexDegreeIso J f (-(n : ℤ))).hom = _
+    change (sectionwiseComplexDegreeIso J f (-(n : ℤ))).hom = _
     rw [sectionwiseComplexDegreeIso_neg, sectionwiseDegreeComparisonIso_hom]
   rw [hcomp]
   exact sectionwiseDegreeComparison_unit_apply J f n U x
@@ -309,8 +315,12 @@ noncomputable def sectionwiseModuleComplexHomologyObjIso (i : ℤ) (U : Cᵒᵖ)
 /-- **The cohomology sheaf `H^i(L_{B/A})` is the sheafification of the presheaf of `B`-modules
 `U ↦ H^i(L_{B(U)/A(U)})`.** -/
 noncomputable def cohomologySheafIso (i : ℤ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (moduleSheafification J (B := B)).obj ((sectionwiseModuleComplex J f).homology i) ≅
       (cotangentComplex J f).homology i :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ((StacksDraft.DerivedCategoryHomology.mapHomologicalComplexHomologyIso
       (moduleSheafification J (B := B)) (ComplexShape.up ℤ) i).app
         (sectionwiseModuleComplex J f)).symm ≪≫
@@ -378,15 +388,21 @@ arbitrary Grothendieck topology, arbitrary homomorphism of sheaves of commutativ
 i, with the section universe a free parameter. The module-level form, before the structure over \
 B is forgotten, is `cohomologySheafIso`"]
 noncomputable def cohomologySheafification (i : ℤ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (presheafToSheaf J AddCommGrpCat.{max u v w}).obj (sectionwiseCotangentCohomology J f i) ≅
-      (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B)).obj
+      (SheafOfModules.toSheaf.{max u v w}
+          (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B)).obj
         ((cotangentComplex J f).homology i) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (presheafToSheaf J AddCommGrpCat.{max u v w}).mapIso
       (sectionwiseCohomologyPresheafIso J f i).symm ≪≫
-    ((PresheafOfModules.sheafificationCompToSheaf
+    ((PresheafOfModules.sheafificationCompToSheaf.{max u v w}
       (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).app
         ((sectionwiseModuleComplex J f).homology i)).symm ≪≫
-    (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B)).mapIso
+    (SheafOfModules.toSheaf.{max u v w}
+        (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B)).mapIso
       (cohomologySheafIso J f i)
 
 end CategoryTheory.Sheaf

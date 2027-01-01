@@ -46,23 +46,24 @@ public theorem exists_isIrreducible_opens_of_isLocallyClosed_cover [QuasiSober X
       Pairwise (Disjoint on W) ∧ Dense (⋃ Z, W Z) ∧ ∀ Z, ∃ t, W Z ⊆ L t := by
   classical
   let Zs : irreducibleComponents X → Set X := Subtype.val
-  have hZcl : ∀ i, IsClosed (Zs i) := fun i ↦ isClosed_of_mem_irreducibleComponents _ i.2
+  have hZcl : ∀ i, IsClosed (Zs i) := fun i ↦ isClosed_of_mem_irreducibleComponents _ i.property
   have hZcov : ⋃ i, Zs i = univ :=
     iUnion_eq_univ_of_forall_exists_eq fun W hW ↦ ⟨⟨W, hW⟩, rfl⟩
-  let η : irreducibleComponents X → X := fun i ↦ (i.2.1).genericPoint
+  let η : irreducibleComponents X → X := fun i ↦ (i.property.1).genericPoint
   have hη : ∀ i, IsGenericPoint (η i) (Zs i) := fun i ↦ by
-    have := (i.2.1).isGenericPoint_genericPoint_closure
+    have := (i.property.1).isGenericPoint_genericPoint_closure
     rwa [(hZcl i).closure_eq] at this
   choose t ht using fun i ↦ iUnion_eq_univ_iff.1 hcov (η i)
   choose U C hU hC hUC using fun i ↦ hL (t i)
   have hO : ∀ i, IsOpen (U i ∩ componentPart Zs i) := fun i ↦
     (hU i).inter (isOpen_componentPart hZcl hZcov i)
   have hηW : ∀ i, η i ∈ U i ∩ componentPart Zs i := fun i ↦
-    ⟨(hUC i ▸ ht i).1, genericPoint_mem_componentPart (fun i ↦ i.2) Subtype.val_injective hη i⟩
+    ⟨(hUC i ▸ ht i).1,
+        genericPoint_mem_componentPart (fun i ↦ i.property) Subtype.val_injective hη i⟩
   refine ⟨fun i ↦ U i ∩ componentPart Zs i, hO, fun i ↦ ⟨⟨_, hηW i⟩, ?_⟩,
     fun i j hij ↦ (disjoint_componentPart hij).mono inter_subset_right inter_subset_right, ?_,
     fun i ↦ ⟨t i, ?_⟩⟩
-  · exact (i.2.1.2).open_subset (hO i) (inter_subset_right.trans (componentPart_subset Zs i))
+  · exact (i.property.1.2).open_subset (hO i) (inter_subset_right.trans (componentPart_subset Zs i))
   · intro x
     obtain ⟨i, hi⟩ := iUnion_eq_univ_iff.1 hZcov x
     rw [← hη i] at hi

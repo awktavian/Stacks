@@ -127,7 +127,7 @@ theorem isSeparated_iff_universallyClosed_diagonals (f : 𝒳 ⟶ 𝒴) :
   intro U y hy F hF he
   refine ⟨hsep U y hy F hF he, ⟨hlft U y hy F hF he, ?_⟩, h.1 U y hy F hF he⟩
   exact Space.isQuasiCompact_of_universallyClosed B S hS
-    ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
+    ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩).property
     (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)) _ (h.1 U y hy F hF he)
 
 end AlgebraicGeometry.Stack

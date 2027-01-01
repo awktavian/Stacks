@@ -112,16 +112,17 @@ def canonicalDivisorCycleAt (s : MeromorphicSection.{u, u} D.site D.base D.base_
     (hs : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L s) {k : ℤ}
     (hk : deltaDimensionClosed D sX hX Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt)) :
     CycleGroup D sX k :=
-  ⟨(canonicalDivisorCycle D sX hX hint L hL s hs hk).1, by
-    simpa only [add_sub_cancel_right] using (canonicalDivisorCycle D sX hX hint L hL s hs hk).2⟩
+  ⟨(canonicalDivisorCycle D sX hX hint L hL s hs hk).val, by
+    simpa only [add_sub_cancel_right] using (canonicalDivisorCycle D sX hX hint L hL s hs
+        hk).property⟩
 
 /-- The two gradings of the canonical divisor cycle have the same coefficients. -/
 theorem canonicalDivisorCycleAt_coe
     (s : MeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L)
     (hs : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L s) {k : ℤ}
     (hk : deltaDimensionClosed D sX hX Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt)) :
-    (canonicalDivisorCycleAt D sX hX hint L hL s hs hk).1 =
-      (canonicalDivisorCycle D sX hX hint L hL s hs hk).1 :=
+    (canonicalDivisorCycleAt D sX hX hint L hL s hs hk).val =
+      (canonicalDivisorCycle D sX hX hint L hL s hs hk).val :=
   rfl
 
 /-- **Stacks 0EQ1 at the canonical choices.** The principal divisor

@@ -39,17 +39,15 @@ of the proper `Quot^P_{𝒢/X'/B}`.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.QuotOpenSubspaceSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (D : QuotOpenSubspaceSituation B S hS) (M : Modules.{u, u} B S hS D.Y.1 D.Y.2)
-  [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.1)
+  (D : QuotOpenSubspaceSituation B S hS) (M : Modules.{u, u} B S hS D.Y.obj D.Y.property)
+  [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).property M]
+      (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).property M]
   (P : ℤ → ℤ)
 
 /-- Membership in `Quot^{P, j^*M}_{F/X/B}`, unfolded. -/
@@ -106,9 +104,9 @@ theorem exists_isOpenImmersion_represented_hilbertPolynomialQuot
   let QA := D.sourceSituation.hilbertPolynomialQuot ((modulePullback B S hS D.j).obj M)
     (hL := isInvertible_modulePullback B S hS D.j M) P
   -- the universal quotient over `Z`, and the locus where it is supported in `X`
-  let yZ : QuotFamilyOver D.targetSituation Z := (e.hom.app (op Z) ⟨𝟙 Z⟩).1
+  let yZ : QuotFamilyOver D.targetSituation Z := (e.hom.app (op Z) ⟨𝟙 Z⟩).val
   have he_app : ∀ {T : BigFppfOver B S hS} (g : T ⟶ Z),
-      (e.hom.app (op T) ⟨g⟩).1 = yZ.baseChange g := by
+      (e.hom.app (op T) ⟨g⟩).val = yZ.baseChange g := by
     intro T g
     have h1 : e.hom.app (op T) ⟨g ≫ 𝟙 Z⟩ = QC.toFunctor.map g.op (e.hom.app (op Z) ⟨𝟙 Z⟩) :=
       types_congr_hom (e.hom.naturality g.op) ⟨𝟙 Z⟩
@@ -130,24 +128,25 @@ theorem exists_isOpenImmersion_represented_hilbertPolynomialQuot
   have hw : ∀ T x hx, e.hom.app T ⟨(e.inv.app T (w T x hx)).down⟩ = w T x hx :=
     fun T x hx => Iso.inv_hom_id_app_apply e T _
   let φ : ∀ T : (BigFppfOver B S hS)ᵒᵖ, QA.toFunctor.obj T → U.toFunctor.obj T := fun T x =>
-    ⟨(e.inv.app T (w T x.1 x.2)).down, by
+    ⟨(e.inv.app T (w T x.val x.property)).down, by
       rw [hmemU, ← he_app]
-      erw [hw T x.1 x.2]
-      exact (D.exists_quotFamilyOverExtend_eq_iff _).1 ⟨x.1, rfl⟩⟩
+      erw [hw T x.val x.property]
+      exact (D.exists_quotFamilyOverExtend_eq_iff _).1 ⟨x.val, rfl⟩⟩
   have hφ_bij : ∀ T, Function.Bijective (φ T) := by
     intro T
     refine ⟨fun x x' hxx' => ?_, fun g => ?_⟩
     · exact Subtype.ext (D.quotFamilyOverExtend_injective T.unop (congrArg Subtype.val
-        ((e.app T).toEquiv.symm.injective (ULift.ext _ _ (congrArg Subtype.val hxx')))))
+        ((e.app T).toEquiv.symm.injective (ULift.ext (congrArg Subtype.val hxx')))))
     · obtain ⟨g, hg⟩ := g
-      have hsupp : D.SupportedInOpen (e.hom.app T ⟨g⟩).1 := by
+      have hsupp : D.SupportedInOpen (e.hom.app T ⟨g⟩).val := by
         rw [he_app]
         exact (hmemU g).1 hg
       obtain ⟨x, hx⟩ := (D.exists_quotFamilyOverExtend_eq_iff _).2 hsupp
-      have hxA : x ∈ QA.obj T := (D.quotFamilyOverExtend_mem_iff M P x).1 (hx ▸ (e.hom.app T ⟨g⟩).2)
+      have hxA : x ∈ QA.obj T := (D.quotFamilyOverExtend_mem_iff M P x).1 (hx ▸
+          (e.hom.app T ⟨g⟩).property)
       refine ⟨⟨x, hxA⟩, Subtype.ext ?_⟩
       have h2 : w T x hxA = e.hom.app T ⟨g⟩ := Subtype.ext hx
-      show (e.inv.app T (w T x hxA)).down = g
+      change (e.inv.app T (w T x hxA)).down = g
       rw [h2]
       exact congrArg ULift.down (Iso.hom_inv_id_app_apply e T _)
   let ψ : QA.toFunctor ≅ U.toFunctor ⋙ uliftFunctor.{u + 1, u} :=
@@ -162,7 +161,7 @@ theorem exists_isOpenImmersion_represented_hilbertPolynomialQuot
         types_congr_hom (e.inv.naturality h) _
       have hx : w T' (x.baseChange h.unop) (QA.map h hxA) = QC.toFunctor.map h (w T x hxA) :=
         Subtype.ext (D.quotFamilyOverExtend_baseChange h.unop x)
-      show (e.inv.app T' (w T' (x.baseChange h.unop) (QA.map h hxA))).down =
+      change (e.inv.app T' (w T' (x.baseChange h.unop) (QA.map h hxA))).down =
         h.unop ≫ (e.inv.app T (w T x hxA)).down
       rw [hx, hnat]
       rfl)
@@ -182,12 +181,12 @@ theorem exists_isOpenImmersion_represented_hilbertPolynomialQuot
       ψ.hom ≫ Functor.whiskerRight (U.ι ≫ q) uliftFunctor.{u + 1, u} := by
     ext T x
     refine congrArg ULift.up ?_
-    have he' := congrArg ULift.down (types_congr_hom (NatTrans.congr_app he T) ⟨(φ T x).1⟩)
-    show (D.sourceSituation.quotSitePresheafToBase.app T x.1).down = q.app T (φ T x).1
+    have he' := congrArg ULift.down (types_congr_hom (NatTrans.congr_app he T) ⟨(φ T x).val⟩)
+    change (D.sourceSituation.quotSitePresheafToBase.app T x.val).down = q.app T (φ T x).val
     refine Eq.trans ?_ he'
-    show _ = (D.targetSituation.quotSitePresheafToBase.app T
-      (QC.ι.app T (e.hom.app T ⟨(φ T x).1⟩))).down
-    rw [hw T x.1 x.2]
+    change _ = (D.targetSituation.quotSitePresheafToBase.app T
+      (QC.ι.app T (e.hom.app T ⟨(φ T x).val⟩))).down
+    rw [hw T x.val x.property]
     rfl
   rw [Iso.trans_hom, Functor.isoWhiskerRight_hom, Iso.symm_hom, Category.assoc, hR,
     Iso.inv_hom_id_assoc, ← Functor.whiskerRight_comp, ← Category.assoc, heV]

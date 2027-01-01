@@ -89,7 +89,7 @@ algebraic space. If every base change of the inclusion `G ⟶ X'` to a scheme is
 thickening of schemes, then `G` is an `n`th-order thickening of `X'` in the sense of Stacks 05ZK,
 part (4). -/
 theorem isNthOrderThickening_of_presheaf_thickOrder_ι {X' : AlgebraicSpaces B S hS}
-    (G : Subfunctor X'.1) (hG : IsAlgebraicSpace B S hS G.toFunctor) {n : ℕ}
+    (G : Subfunctor X'.obj) (hG : IsAlgebraicSpace B S hS G.toFunctor) {n : ℕ}
     (h : (MorphismProperty.inverseImage (thickOrder.{u} n)
       (BigFppfOver.toScheme B S hS)).presheaf G.ι) :
     IsNthOrderThickening B S hS n X' G := by
@@ -100,9 +100,9 @@ theorem isNthOrderThickening_of_presheaf_thickOrder_ι {X' : AlgebraicSpaces B S
       (P := MorphismProperty.inverseImage (thickOrder.{u} n) (BigFppfOver.toScheme B S hS))
       (fun _ _ _ hg => ⟨(Stacks.Thickenings.IsNthOrderThickening.isThickening hg).2⟩) _ h
   refine ⟨⟨⟨hG, hci⟩,
-    (surjective_iff_pointsMap_surjective B S hS hG X'.2 G.ι hci.rep).1 hsurj⟩, fun U => ?_⟩
+    (surjective_iff_pointsMap_surjective B S hS hG X'.property G.ι hci.rep).1 hsurj⟩, fun U => ?_⟩
   have hn : Stacks.Thickenings.IsNthOrderThickening n
-      ((BigFppfOver.toScheme B S hS).map (hci.rep.snd U.1.hom)) :=
+      ((BigFppfOver.toScheme B S hS).map (hci.rep.snd U.obj.hom)) :=
     h.property_snd _
   rw [definingIdealAt_eq_ker B S hS X' ⟨G, ⟨hG, hci⟩⟩ U, Scheme.Γ_map_op]
   exact Scheme.ker_appTop_pow_eq_bot _ (by have := hn.1; infer_instance) hn.2
@@ -115,7 +115,7 @@ Stacks 05ZK, part (4), then every base change of the inclusion `G ⟶ X'` to a s
 Along `g : T ⟶ X'` the inverse image of `G` is an `n`th-order thickening of `T` by Stacks 09ZX,
 and on the identity chart of `T` it is cut out by an `n`th-order thickening of schemes. -/
 theorem presheaf_thickOrder_ι_of_isNthOrderThickening {X' : AlgebraicSpaces B S hS}
-    {G : Subfunctor X'.1} {n : ℕ} (hG : IsNthOrderThickening B S hS n X' G) :
+    {G : Subfunctor X'.obj} {n : ℕ} (hG : IsNthOrderThickening B S hS n X' G) :
     (MorphismProperty.inverseImage (thickOrder.{u} n)
       (BigFppfOver.toScheme B S hS)).presheaf G.ι := by
   refine MorphismProperty.relative.of_exists fun T g => ?_
@@ -148,7 +148,7 @@ theorem presheaf_thickOrder_iff_isThickeningHom_and_isNthOrderThickening
         (BigFppfOver.toScheme B S hS)).presheaf (Subfunctor.range i.hom).ι :=
       heq ▸ MorphismProperty.RespectsIso.precomp _ (inv (Subfunctor.toRange i.hom)) i.hom h
     have hn := isNthOrderThickening_of_presheaf_thickOrder_ι B S hS (Subfunctor.range i.hom)
-      (isAlgebraicSpace_of_iso B S hS (asIso (Subfunctor.toRange i.hom)) X.2) hι
+      (isAlgebraicSpace_of_iso B S hS (asIso (Subfunctor.toRange i.hom)) X.property) hι
     exact ⟨⟨inferInstance, hn.1⟩, hn⟩
   · rintro ⟨hi, hn⟩
     have := hi.1
@@ -175,7 +175,7 @@ as scheme base changes.** Let `G` be a finite-order thickening of an algebraic s
 inclusion of `G`. Then for some `n` every base change of `i` to a scheme is an `n`th-order
 thickening of schemes. -/
 theorem exists_presheaf_thickOrder_of_isFiniteOrderThickening {X X' : AlgebraicSpaces B S hS}
-    (G : Subfunctor X'.1) (hG : IsFiniteOrderThickening B S hS X' G) (e : X.1 ≅ G.toFunctor)
+    (G : Subfunctor X'.obj) (hG : IsFiniteOrderThickening B S hS X' G) (e : X.obj ≅ G.toFunctor)
     (i : X ⟶ X') (hi : e.hom ≫ G.ι = i.hom) :
     ∃ n : ℕ, (MorphismProperty.inverseImage (thickOrder.{u} n)
       (BigFppfOver.toScheme B S hS)).presheaf i.hom := by

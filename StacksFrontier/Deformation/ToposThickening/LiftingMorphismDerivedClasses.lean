@@ -50,7 +50,7 @@ the map of naive cotangent complexes of **Stacks 08TX** attached to the square
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sheaves.RingedToposModules (inverseImageModules extendScalarsFSharp fSharpCommRing)
 open Stacks.Cohomology.DerivedPullbackOfToposHom
@@ -64,7 +64,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace Deformation.ToposThickening.LiftingMorphismDerived
 
-variable {X Y : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X Y : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]

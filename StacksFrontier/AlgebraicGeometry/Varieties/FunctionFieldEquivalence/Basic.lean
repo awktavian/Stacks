@@ -38,7 +38,7 @@ namespace AlgebraicGeometry
 lemma genericPoint_mem_of_dense {X : Scheme.{u}} [IrreducibleSpace X]
     (U : X.Opens) (hU : Dense (U : Set X)) : genericPoint X ∈ U := by
   let : Nonempty X := ⟨genericPoint X⟩
-  exact (genericPoint_spec X).mem_open_set_iff U.2 |>.2 (by simpa using hU.nonempty)
+  exact (genericPoint_spec X).mem_open_set_iff U.is_open' |>.2 (by simpa using hU.nonempty)
 
 /-- A dominant morphism of irreducible schemes carries the generic point to the generic point. -/
 lemma map_genericPoint_of_isDominant {X Y : Scheme.{u}} [IrreducibleSpace X]

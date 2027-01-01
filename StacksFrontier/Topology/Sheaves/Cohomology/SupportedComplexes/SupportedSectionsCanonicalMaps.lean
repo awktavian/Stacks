@@ -457,7 +457,7 @@ functorial K-injective resolution, descended along the localization. -/
 noncomputable def derivedSupportedSectionsTriangleδ :
     RJ ⟶ RH ⋙ shiftFunctor
       (DerivedCategory (_root_.SheafOfModules.{u} (structureSheafRing X))) (1 : ℤ) :=
-  (derivedSupportedSectionsTriangleδData X Z hZ RH RJ aH aJ).1
+  (derivedSupportedSectionsTriangleδData X Z hZ RH RJ aH aJ).val
 
 /-- **Stacks 0G72, as a term.** The triangle
 `i_* Rℋ_Z(K) ⟶ K ⟶ Rj_*(K|_U) ⟶ (i_* Rℋ_Z(K))⟦1⟧` in the unbounded derived category of
@@ -478,7 +478,7 @@ theorem derivedSupportedSectionsTriangle_distinguished
     (K : DerivedCategory (_root_.SheafOfModules.{u} (structureSheafRing X))) :
     derivedSupportedSectionsTriangle X Z hZ RH RJ aH aJ K ∈
       distTriang (DerivedCategory (_root_.SheafOfModules.{u} (structureSheafRing X))) :=
-  (derivedSupportedSectionsTriangleδData X Z hZ RH RJ aH aJ).2 K
+  (derivedSupportedSectionsTriangleδData X Z hZ RH RJ aH aJ).property K
 
 end Triangle
 

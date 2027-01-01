@@ -42,6 +42,8 @@ modules are equal to their completions") to `α`.
 * [Stacks Project, Tag 0GI5](https://stacks.math.columbia.edu/tag/0GI5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_structureSheaf
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Topology
@@ -55,9 +57,6 @@ open Space FormalSpace FormalDictionary Stacks.Cohomology.SiteModules
 attribute [local instance] Space.pointTopology
 
 attribute [local instance] hasInjectiveResolutions_modules
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -74,7 +73,7 @@ variable (V : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj V
 theorem fibreTransition_refl (n : ℕ) : fibreTransition V I f (le_refl n) = 𝟙 _ :=
   ObjectProperty.hom_ext _ ((cancel_mono (Subfunctor.ι _)).1 (by
     change Subfunctor.homOfLe (fibreThickening_le V I f (le_refl n)) ≫
-        (fibreThickening V I f n).1.ι = 𝟙 _ ≫ (fibreThickening V I f n).1.ι
+        (fibreThickening V I f n).val.ι = 𝟙 _ ≫ (fibreThickening V I f n).val.ι
     rw [Subfunctor.homOfLe_ι, Category.id_comp]))
 
 /-- The transition maps of the fibre tower compose: `a ≤ b ≤ c` gives the transition `a ≤ c`. -/
@@ -83,8 +82,9 @@ theorem fibreTransition_trans {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
       fibreTransition V I f (hab.trans hbc) :=
   ObjectProperty.hom_ext _ ((cancel_mono (Subfunctor.ι _)).1 (by
     change (Subfunctor.homOfLe (fibreThickening_le V I f hab) ≫
-        Subfunctor.homOfLe (fibreThickening_le V I f hbc)) ≫ (fibreThickening V I f c).1.ι =
-      Subfunctor.homOfLe (fibreThickening_le V I f (hab.trans hbc)) ≫ (fibreThickening V I f c).1.ι
+        Subfunctor.homOfLe (fibreThickening_le V I f hbc)) ≫ (fibreThickening V I f c).val.ι =
+      Subfunctor.homOfLe (fibreThickening_le V I f (hab.trans hbc)) ≫
+        (fibreThickening V I f c).val.ι
     rw [Category.assoc, Subfunctor.homOfLe_ι, Subfunctor.homOfLe_ι, Subfunctor.homOfLe_ι]))
 
 end Transitions
@@ -92,25 +92,26 @@ end Transitions
 variable {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
   {I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)}
-  {X : AlgebraicSpaces B S hS} (g : X.1 ⟶ yoneda.obj V)
+  {X : AlgebraicSpaces B S hS} (g : X.obj ⟶ yoneda.obj V)
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 /-- The families of `lim_n Γ(X ×_V Spec (A / I^{n+1}), 𝒪)` are compatible with every
 transition. -/
 theorem towerRing_compat (w : towerRing I g) {m n : ℕ} (h : m ≤ n) :
     globalSectionsRingHomSite B S hS (fibreTransition V I (spaceHom V g) (Nat.succ_le_succ h))
-      (w.1 n) = w.1 m := by
+      (w.val n) = w.val m := by
   induction n, h using Nat.le_induction with
   | base =>
     rw [fibreTransition_refl, globalSectionsRingHomSite_id]
     rfl
   | succ n hmn ih =>
-    have e := congrArg (fun φ => φ (w.1 (n + 1))) (globalSectionsRingHomSite_comp B S hS
+    have e := congrArg (fun φ => φ (w.val (n + 1))) (globalSectionsRingHomSite_comp B S hS
       (fibreTransition V I (spaceHom V g) (Nat.succ_le_succ hmn))
       (fibreTransition V I (spaceHom V g) (Nat.le_succ (n + 1))))
     rw [fibreTransition_trans, RingHom.comp_apply] at e
     have hw : globalSectionsRingHomSite B S hS
-        (fibreTransition V I (spaceHom V g) (Nat.le_succ (n + 1))) (w.1 (n + 1)) = w.1 n := w.2 n
+        (fibreTransition V I (spaceHom V g) (Nat.le_succ (n + 1))) (w.val
+            (n + 1)) = w.val n := w.property n
     rwa [e, hw]
 
 /-- If a linear equivalence `e : M ≃ N` carries `m` into `J • N`, then `m ∈ J • M`. -/
@@ -151,7 +152,7 @@ theorem exists_fibreRestriction_bound :
       fibreRestriction V I (spaceHom V g) (n + c) m = 0 →
         m ∈ I ^ n • (⊤ : Submodule Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
           (globalFunctionsOver V (spaceHom V g))) := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1
+  have : Fact (HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T)) :=
     ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper_of_isAffine V (spaceHom V g) hf⟩
   obtain ⟨c, hc, -⟩ := exists_sectionsTower_bounds V (spaceHom V g) hf
@@ -173,7 +174,7 @@ theorem exists_fibreRestriction_bound :
 formal functions. -/
 def towerComparison (y : AdicCompletion I (globalFunctionsOver V (spaceHom V g))) :
     towerRing I g :=
-  ⟨fun n => (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf y).1 (n + 1),
+  ⟨fun n => (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf y).val (n + 1),
     fun n => Stacks.IntertwinedFiltration.towerLimit_compat
       (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf y) (n + 1) (n + 1 + 1)
         (Nat.le_succ _)⟩
@@ -183,8 +184,8 @@ omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 image of `y` under `AlgebraicGeometry.Space.adicCompletionFibreFunctionsEquiv`. -/
 theorem towerComparison_apply (y : AdicCompletion I (globalFunctionsOver V (spaceHom V g)))
     (n : ℕ) :
-    (towerComparison g hf y).1 n =
-      (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf y).1 (n + 1) :=
+    (towerComparison g hf y).val n =
+      (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf y).val (n + 1) :=
   rfl
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
@@ -192,7 +193,7 @@ omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 theorem towerComparison_add (y y' : AdicCompletion I (globalFunctionsOver V (spaceHom V g))) :
     towerComparison g hf (y + y') = towerComparison g hf y + towerComparison g hf y' :=
   Subtype.ext (funext fun n => congrArg (fun z : Stacks.IntertwinedFiltration.towerLimit _
-    (fibreFunctionsMap V I (spaceHom V g)) => z.1 (n + 1))
+    (fibreFunctionsMap V I (spaceHom V g)) => z.val (n + 1))
       (map_add (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf) y y'))
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
@@ -200,7 +201,7 @@ omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 theorem towerComparison_sub (y y' : AdicCompletion I (globalFunctionsOver V (spaceHom V g))) :
     towerComparison g hf (y - y') = towerComparison g hf y - towerComparison g hf y' :=
   Subtype.ext (funext fun n => congrArg (fun z : Stacks.IntertwinedFiltration.towerLimit _
-    (fibreFunctionsMap V I (spaceHom V g)) => z.1 (n + 1))
+    (fibreFunctionsMap V I (spaceHom V g)) => z.val (n + 1))
       (map_sub (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf) y y'))
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
@@ -208,14 +209,14 @@ omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 theorem towerComparison_zero :
     towerComparison g hf (0 : AdicCompletion I (globalFunctionsOver V (spaceHom V g))) = 0 :=
   Subtype.ext (funext fun n => congrArg (fun z : Stacks.IntertwinedFiltration.towerLimit _
-    (fibreFunctionsMap V I (spaceHom V g)) => z.1 (n + 1))
+    (fibreFunctionsMap V I (spaceHom V g)) => z.val (n + 1))
     (map_zero (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf)))
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 /-- The comparison carries the image of `c ∈ Γ(X, 𝒪)` in `Γ(X, 𝒪)^∧_I` to its restriction to the
 fibres, `towerOf I g c`. -/
 theorem towerComparison_of (c : ↥(GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS X.1 X.2).O))) :
+      (Space.smallEtaleRingedSite B S hS X.obj X.property).O))) :
     towerComparison g hf (AdicCompletion.of I (globalFunctionsOver V (spaceHom V g)) c) =
       towerOf I g c :=
   Subtype.ext (funext fun n => adicCompletionFibreFunctionsEquiv_of V I (spaceHom V g) hf c (n + 1))
@@ -233,16 +234,16 @@ theorem towerComparison_injective : Function.Injective (towerComparison (I := I)
     have e₂ := Stacks.IntertwinedFiltration.towerLimit_compat
       (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf y') 0 1 (Nat.zero_le 1)
     exact e₁.symm.trans ((congrArg (fibreFunctionsMap V I (spaceHom V g) 0 1 (Nat.zero_le 1))
-      (congrArg (fun z : towerRing I g => z.1 0) h)).trans e₂)
-  | succ n => exact congrArg (fun z : towerRing I g => z.1 n) h
+      (congrArg (fun z : towerRing I g => z.val 0) h)).trans e₂)
+  | succ n => exact congrArg (fun z : towerRing I g => z.val n) h
 
 /-- The family of `lim_n Γ(X ×_V Spec (A / Iⁿ), 𝒪)` of an element of
 `lim_n Γ(X ×_V Spec (A / I^{n+1}), 𝒪)`. -/
 def towerLimitFamily (w : towerRing I g) :
     ∀ n, (fibreFunctions V I (spaceHom V g) n : Type (u + 1))
   | 0 => globalSectionsRingHomSite B S hS (fibreTransition V I (spaceHom V g) (Nat.zero_le 1))
-      (w.1 0)
-  | n + 1 => w.1 n
+      (w.val 0)
+  | n + 1 => w.val n
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
   [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] in
@@ -256,7 +257,7 @@ theorem towerLimitFamily_compat (w : towerRing I g) (m n : ℕ) (h : m ≤ n) :
     rw [fibreTransition_refl, globalSectionsRingHomSite_id]
     rfl
   | 0, k + 1, _ =>
-    have e := congrArg (fun φ => φ (w.1 k)) (globalSectionsRingHomSite_comp B S hS
+    have e := congrArg (fun φ => φ (w.val k)) (globalSectionsRingHomSite_comp B S hS
       (fibreTransition V I (spaceHom V g) (Nat.zero_le 1))
       (fibreTransition V I (spaceHom V g) (Nat.succ_le_succ (Nat.zero_le k))))
     rw [fibreTransition_trans, RingHom.comp_apply] at e
@@ -293,7 +294,7 @@ variable {Z : Set (Space.points B S hS (yoneda.obj V))}
   (hZI : ∀ x, x ∈ Z ↔ Space.pointsToScheme B S hS V x ∈
     ((BigFppfOver.toScheme B S hS).obj V).zeroLocus
       (I : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))
-  (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).1)
+  (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).obj)
 
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] in
@@ -322,7 +323,7 @@ theorem towerComparison_map (x : AdicCompletion I Γ((BigFppfOver.toScheme B S h
   have e₁ := fibreFunctionsTowerOf_apply V I (spaceHom V g) hf _ (n + 1) _ hm
   have hx : x = algebraMap _ _ a + (x - algebraMap _ _ a) := (add_sub_cancel _ _).symm
   have e₂ : alphaComp I g n x = alphaComp I g n (algebraMap _ _ a) :=
-    ((congrArg (alphaComp I g n) hx).trans (map_add (alphaComp I g n) _ _)).trans
+    ((congrArg (alphaComp I g n) hx).trans ((alphaComp I g n).map_add _ _)).trans
       ((congrArg (_ + ·) (alphaComp_eq_zero g ha)).trans (add_zero _))
   refine e₁.trans (Eq.trans ?_ ((alphaComp_algebraMap I g n a).symm.trans e₂.symm))
   exact congrArg (globalSectionsRingHomSite B S hS (fibreInclusion V I (spaceHom V g) (n + 1)))
@@ -338,11 +339,11 @@ variable [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B 
   (hZI : ∀ x, x ∈ Z ↔ Space.pointsToScheme B S hS V x ∈
     ((BigFppfOver.toScheme B S hS).obj V).zeroLocus
       (I : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))
-  (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).1)
+  (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).obj)
   {N : ℕ}
   (hK : ∀ a, pullbackRingHom B V (spaceHom V g) a = 0 → ∀ x ∈ I ^ N, x * a = 0)
   (hQ : ∀ s : ↥(GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS X.1 X.2).O)), ∀ x ∈ I ^ N,
+      (Space.smallEtaleRingedSite B S hS X.obj X.property).O)), ∀ x ∈ I ^ N,
         pullbackRingHom B V (spaceHom V g) x * s ∈ (pullbackRingHom B V (spaceHom V g)).range)
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
@@ -364,11 +365,14 @@ def smallFunctionsEquiv :
   haveI := small_globalFunctionsOver g hf
   Shrink.linearEquiv.{u} _ _
 
+omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 /-- `SmallFunctions g hf` is a finite `A`-module. -/
-instance moduleFinite_smallFunctions :
+theorem moduleFinite_smallFunctions :
     Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (SmallFunctions g hf) :=
   haveI := moduleFinite_globalFunctionsOver_of_isProper V (spaceHom V g) hf
   Module.Finite.equiv (smallFunctionsEquiv g hf).symm
+
+attribute [local instance] AlgebraicGeometry.Artin.FormalRing.moduleFinite_smallFunctions
 
 /-- `A ⟶ Γ(X, 𝒪)` into the copy in the universe of `A`. -/
 def smallPullbackLinear :
@@ -405,10 +409,10 @@ theorem pow_smul_top_ker_eq_bot :
   refine eq_bot_iff.2 (Submodule.smul_le.2 fun r hr k _ => ?_)
   rw [Submodule.mem_bot]
   refine Subtype.ext ?_
-  have hk : pullbackRingHom B V (spaceHom V g) k.1 = 0 := by
-    have h := congrArg (smallFunctionsEquiv g hf) k.2
+  have hk : pullbackRingHom B V (spaceHom V g) k.val = 0 := by
+    have h := congrArg (smallFunctionsEquiv g hf) k.property
     rwa [smallFunctionsEquiv_smallPullbackLinear, map_zero] at h
-  exact hK k.1 hk r hr
+  exact hK k.val hk r hr
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 include hQ in
@@ -429,7 +433,7 @@ include hf hQ in
 theorem exists_eq_alpha_add_towerOf (z : towerRing I g) :
     ∃ (x : AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
       (c : ↥(GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B S hS X.1 X.2).O))),
+        (Space.smallEtaleRingedSite B S hS X.obj X.property).O))),
       z = alpha g hZI hqc x + towerOf I g c := by
   obtain ⟨y, rfl⟩ := towerComparison_surjective g hf z
   obtain ⟨x, c', hxc⟩ := AdicCompletion.exists_eq_map_add_of I (smallPullbackLinear g hf)
@@ -448,7 +452,7 @@ include hf hQ in
 /-- **An element of `Γ(X, 𝒪)` whose image in the tower ring comes from `A^∧` comes from `A`.** -/
 theorem exists_pullbackRingHom_eq_of_towerOf_eq_alpha
     {c : ↥(GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS X.1 X.2).O))}
+      (Space.smallEtaleRingedSite B S hS X.obj X.property).O))}
     {x : AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)}
     (h : towerOf I g c = alpha g hZI hqc x) :
     ∃ a, pullbackRingHom B V (spaceHom V g) a = c := by
@@ -534,7 +538,7 @@ theorem exists_alpha_eq_of_mem_towerFiltration :
   refine ⟨k₀ + 1 + c₀, fun n x hx => ?_⟩
   obtain ⟨y, hyd⟩ : ∃ y, AdicCompletion.map I (pullbackLinear g) x = y := ⟨_, rfl⟩
   have hy :
-      (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf y).1 (n + k₀ + 1 + c₀) = 0 := by
+      (adicCompletionFibreFunctionsEquiv V I (spaceHom V g) hf y).val (n + k₀ + 1 + c₀) = 0 := by
     have h := hx (n + k₀ + c₀) (by omega)
     rw [← towerComparison_map g hf hZI hqc, hyd, towerComparison_apply] at h
     rwa [show n + k₀ + 1 + c₀ = n + k₀ + c₀ + 1 by omega]

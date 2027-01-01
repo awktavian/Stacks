@@ -95,9 +95,9 @@ theorem mem_smallEtaleTopology_iff {W : Z.Etale} (S : Sieve W) :
   classical
   let ι : Type (u + 1) := Σ V : Z.Etale, {g : V ⟶ W // S.arrows g}
   let obj : ι → Z.Etale := fun i => i.1
-  let arr : ∀ i : ι, obj i ⟶ W := fun i => i.2.1
+  let arr : ∀ i : ι, obj i ⟶ W := fun i => i.2.val
   have hS : Sieve.ofArrows obj arr = S :=
-    le_antisymm (by rw [Sieve.ofArrows, Sieve.generate_le_iff]; rintro V g ⟨i⟩; exact i.2.2)
+    le_antisymm (by rw [Sieve.ofArrows, Sieve.generate_le_iff]; rintro V g ⟨i⟩; exact i.2.property)
       fun V g hg => Sieve.ofArrows_mk obj arr ⟨V, ⟨g, hg⟩⟩
   have key := Scheme.ofArrows_mem_smallEtaleTopology_iff arr
   rw [hS] at key
@@ -106,7 +106,7 @@ theorem mem_smallEtaleTopology_iff {W : Z.Etale} (S : Sieve W) :
   · intro h w
     have hw : w ∈ ⋃ i, Set.range (arr i).left := by rw [h]; exact Set.mem_univ w
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hw
-    exact ⟨i.1, i.2.1, i.2.2, hi⟩
+    exact ⟨i.1, i.2.val, i.2.property, hi⟩
   · intro h
     ext w
     simp only [Set.mem_iUnion, Set.mem_univ, iff_true]

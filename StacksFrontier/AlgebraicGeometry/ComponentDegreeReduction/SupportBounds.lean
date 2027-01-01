@@ -60,7 +60,7 @@ theorem topologicalKrullDim_le_zero_of_finite_of_forall_isClosed {Y : Type*}
   have : T1Space S := ⟨fun a => by
     have h : ((Subtype.val : S → Y) ⁻¹' {(a : Y)}) = ({a} : Set S) := by
       ext b; simp [Subtype.ext_iff]
-    exact h ▸ ((hcl a a.2).preimage continuous_subtype_val)⟩
+    exact h ▸ ((hcl a a.property).preimage continuous_subtypeVal)⟩
   topologicalKrullDim_zero_of_discreteTopology S
 
 namespace AddCommGrpCat

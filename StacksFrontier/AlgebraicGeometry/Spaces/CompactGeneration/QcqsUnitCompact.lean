@@ -45,11 +45,16 @@ in `D_QCoh`, which is why compactness is first established relative to `D_QCoh` 
 * [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -63,10 +68,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 objects of `D_QCoh(𝒪_W)` indexed by a type of the universe of the schemes and every direct sum of
 it in `D(𝒪_W)`, the canonical map `⨁ i, Hom(K, E i) ⟶ Hom(K, ⨁ i, E i)` is bijective. -/
 def IsQcohCompact (W : AlgebraicSpaces B S hS)
-    (K : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) : Prop :=
-  ∀ ⦃I : Type u⦄ [DecidableEq I] (E : I → DerivedCategory (Modules.{u, u} B S hS W.1 W.2)),
+    (K : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) : Prop :=
+  ∀ ⦃I : Type u⦄ [DecidableEq I] (E : I → DerivedCategory (Modules.{u, u} B S hS W.obj W.property)),
     (∀ i, QcohDerived B S hS W (E i)) →
-      ∀ ⦃T : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)⦄ (j : ∀ i, E i ⟶ T),
+      ∀ ⦃T : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)⦄ (j : ∀ i, E i ⟶ T),
         IsColimit (Cofan.mk T j) → Function.Bijective (cofanMap K j)
 
 section General
@@ -155,9 +160,9 @@ theorem preservesColimitsOfShape_mapDerivedCategory_etaleModulePullback
   have : (etaleModulePullback.{u, u} B S hS j hj).IsLeftAdjoint :=
     (etaleModulePullbackAdjunction B S hS j hj).isLeftAdjoint
   have := Stacks.SmallDerivedCategory.derivedCategoryQ_preservesCoproducts
-    (Modules.{u, u} B S hS W.1 W.2) I
+    (Modules.{u, u} B S hS W.obj W.property) I
   have := Stacks.SmallDerivedCategory.derivedCategoryQ_preservesCoproducts
-    (Modules.{u, u} B S hS Z.1 Z.2) I
+    (Modules.{u, u} B S hS Z.obj Z.property) I
   have : PreservesColimitsOfShape (Discrete I)
       ((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         DerivedCategory.Q) := inferInstance
@@ -171,21 +176,23 @@ variable {B S hS}
 
 /-- Relative compactness is invariant under isomorphism. -/
 theorem IsQcohCompact.of_iso {W : AlgebraicSpaces B S hS}
-    {K K' : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)} (e : K ≅ K')
+    {K K' : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)} (e : K ≅ K')
     (h : IsQcohCompact B S hS W K) : IsQcohCompact B S hS W K' :=
   fun _ _ E hE _ j hj => bijective_cofanMap_of_iso_source e j (h E hE j hj)
 
 /-- Relative compactness is stable under the shift. -/
 theorem IsQcohCompact.shift {W : AlgebraicSpaces B S hS}
-    {K : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)} (h : IsQcohCompact B S hS W K)
+    {K : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)} (h : IsQcohCompact B S hS W K)
     (n : ℤ) : IsQcohCompact B S hS W (K⟦n⟧) := by
   intro I _ E hE T j hj
-  have : (shiftEquiv (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) n).functor.Additive :=
+  have : (shiftEquiv (DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+      n).functor.Additive :=
     inferInstanceAs (shiftFunctor _ n).Additive
-  have : (shiftEquiv (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) n).inverse.Additive :=
+  have : (shiftEquiv (DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+      n).inverse.Additive :=
     inferInstanceAs (shiftFunctor _ (-n)).Additive
   refine (bijective_cofanMap_map_iff_of_adjunction
-    (shiftEquiv (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) n).toAdjunction K j).1 ?_
+    (shiftEquiv (DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) n).toAdjunction K j).1 ?_
   refine h (fun i => (E i)⟦-n⟧) (fun i => (QcohDerived B S hS W).le_shift (-n) _ (hE i))
     (fun i => (shiftFunctor _ (-n)).map (j i)) ?_
   exact (isColimitMapCoconeCofanMkEquiv (shiftFunctor _ (-n)) E j)
@@ -193,7 +200,8 @@ theorem IsQcohCompact.shift {W : AlgebraicSpaces B S hS}
 
 /-- Relative compactness passes to the third vertex of a distinguished triangle. -/
 theorem IsQcohCompact.obj₃ {W : AlgebraicSpaces B S hS}
-    (T : Triangle (DerivedCategory (Modules.{u, u} B S hS W.1 W.2))) (hT : T ∈ distTriang _)
+    (T : Triangle (DerivedCategory (Modules.{u, u} B S hS W.obj W.property))) (hT : T ∈
+        distTriang _)
     (h₁ : IsQcohCompact B S hS W T.obj₁) (h₂ : IsQcohCompact B S hS W T.obj₂) :
     IsQcohCompact B S hS W T.obj₃ :=
   fun _ _ E hE _ j hj => bijective_cofanMap_obj₃ T hT j (h₁ E hE j hj) (h₂ E hE j hj)
@@ -201,7 +209,7 @@ theorem IsQcohCompact.obj₃ {W : AlgebraicSpaces B S hS}
 
 /-- A direct sum of two relatively compact objects is relatively compact. -/
 theorem IsQcohCompact.biprod {W : AlgebraicSpaces B S hS}
-    {K L : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)} (hK : IsQcohCompact B S hS W K)
+    {K L : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)} (hK : IsQcohCompact B S hS W K)
     (hL : IsQcohCompact B S hS W L) : IsQcohCompact B S hS W (K ⊞ L) :=
   IsQcohCompact.obj₃ _ (inv_rot_of_distTriang _ (binaryBiproductTriangle_distinguished K L))
     (hL.shift (-1)) hK
@@ -210,7 +218,7 @@ theorem IsQcohCompact.biprod {W : AlgebraicSpaces B S hS}
 compact relative to `D_QCoh(𝒪_Z)`, the extension by zero `j_!K` is compact relative to
 `D_QCoh(𝒪_W)`. -/
 theorem isQcohCompact_lowerShriek {Z W : AlgebraicSpaces B S hS} (j : Z ⟶ W)
-    (hj : IsEtale B S hS j.hom) {K : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)}
+    (hj : IsEtale B S hS j.hom) {K : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)}
     (hK : IsQcohCompact B S hS Z K) :
     IsQcohCompact B S hS W ((etaleModuleLowerShriek B S hS j hj).mapDerivedCategory.obj K) := by
   intro I _ E hE T ι hι
@@ -222,7 +230,7 @@ theorem isQcohCompact_lowerShriek {Z W : AlgebraicSpaces B S hS} (j : Z ⟶ W)
 
 /-- `𝒪_W[0]`, the structure sheaf of an algebraic space placed in degree zero. -/
 abbrev unitDerived (W : AlgebraicSpaces B S hS) :
-    DerivedCategory (Modules.{u, u} B S hS W.1 W.2) :=
+    DerivedCategory (Modules.{u, u} B S hS W.obj W.property) :=
   (DerivedCategory.singleFunctor _ 0).obj (structureModule W)
 
 variable (B S hS) in
@@ -230,21 +238,22 @@ variable (B S hS) in
 in `D_QCoh(𝒪_W)`, for `I` in the universe of the schemes. -/
 theorem isClosedUnderColimitsOfShape_qcohDerived (W : AlgebraicSpaces B S hS) (I : Type u) :
     (QcohDerived B S hS W).IsClosedUnderColimitsOfShape (Discrete I) :=
-  isClosedUnderCoproducts_quasicoherentDerivedCategory B S hS W.1 W.2 I
-    fun M hM => isQuasicoherentOnSite_sigma_of_h03DX B S hS W.1 W.2
-      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS W.1 W.2) M hM
+  isClosedUnderCoproducts_quasicoherentDerivedCategory B S hS W.obj W.property I
+    fun M hM => isQuasicoherentOnSite_sigma_of_h03DX B S hS W.obj W.property
+      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS W.obj W.property) M hM
 
 /-- On an affine algebraic space `W`, `𝒪_W[0]` is compact relative to `D_QCoh(𝒪_W)`. -/
 theorem isQcohCompact_unitDerived_of_isAffineSpace (W : AlgebraicSpaces B S hS)
-    (hW : IsAffineSpace B S hS W.1) : IsQcohCompact B S hS W (unitDerived W) := by
+    (hW : IsAffineSpace B S hS W.obj) : IsQcohCompact B S hS W (unitDerived W) := by
   obtain ⟨hc, -⟩ :=
-    isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (X := W.1) (hX := W.2) hW
+    isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (X := W.obj) (hX :=
+        W.property) hW
   intro I _ E hE T ι hι
   have := isClosedUnderColimitsOfShape_qcohDerived B S hS W I
   have hT : QcohDerived B S hS W T :=
     (QcohDerived B S hS W).prop_of_isColimit hι fun i => hE i.as
-  let E' : I → QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2 := fun i => ⟨E i, hE i⟩
-  let T' : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2 := ⟨T, hT⟩
+  let E' : I → QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property := fun i => ⟨E i, hE i⟩
+  let T' : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property := ⟨T, hT⟩
   let ι' : ∀ i, E' i ⟶ T' := fun i => ObjectProperty.homMk (ι i)
   have hι' : IsColimit (Cofan.mk T' ι') :=
     isColimitOfReflects (ObjectProperty.ι _)
@@ -258,8 +267,8 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- For an étale morphism `j : Z ⟶ W`, `j_!(𝒪_W|_Z)[0]` is compact relative to `D_QCoh(𝒪_W)` as
 soon as `𝒪_Z[0]` is compact relative to `D_QCoh(𝒪_Z)`. -/
@@ -302,7 +311,7 @@ attribute [-instance] CategoryTheory.Limits.Types.instHasPushoutsType in
 /-- `𝒪_X[0]` is compact relative to `D_QCoh(𝒪_X)` on a quasi-compact quasi-separated algebraic
 space. -/
 theorem isQcohCompact_unitDerived (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hqc : IsQuasiCompactSpace B S hS X.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
     IsQcohCompact B S hS X (unitDerived X) :=
   qcqs_induction_on_self B S hS hZ X hqc hqs
     (fun Z _ => ∀ hZ' : IsAlgebraicSpace B S hS Z,
@@ -310,15 +319,15 @@ theorem isQcohCompact_unitDerived (hZ : B.Contains (⊤_ Scheme.{u})) (X : Algeb
     (fun _V hV _ => isQcohCompact_unitDerived_of_isAffineSpace _ hV)
     (fun _ _ _ _ _ hsq _ _ _ _ hPU hPV hPP _ =>
       isQcohCompact_unitDerived_of_isElementaryDistinguishedSquare hsq (hPU _) (hPV _) (hPP _))
-    X.2
+    X.property
 
 /-- `𝒪_X[0]` is a compact object of `D_QCoh(𝒪_X)` for a quasi-compact and quasi-separated
 algebraic space `X`: morphisms out of `𝒪_X[0]` commute with direct sums of objects of
 `D_QCoh(𝒪_X)`. -/
 theorem isCompactObject_unitQuasicoherent_of_qcqs (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    IsCompactObject.{u} (unitQuasicoherent X.2) := by
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
+    IsCompactObject.{u} (unitQuasicoherent X.property) := by
   constructor
   intro I _ E _
   have h := isQcohCompact_unitDerived hZ X hqc hqs

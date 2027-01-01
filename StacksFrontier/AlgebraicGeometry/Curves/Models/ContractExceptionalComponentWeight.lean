@@ -12,10 +12,12 @@ In the situation of [Stacks, Tag 0C61] let `f : X ⟶ X'` contract an irreducibl
 of the special fibre, and let `C'_i = f(C_i)` for `i < n` be the components of the special fibre
 of the contracted model. Write `wᵢ = [κᵢ : k]` and `w'ᵢ = [κ'ᵢ : k]` for the weights. The maps
 `κᵢ ← κ'ᵢ → κₙ` of [Stacks, Tag 0C6C] (2) show that `w'ᵢ` divides `wᵢ`, and divides `wₙ` when
-`Cᵢ` meets `Cₙ`. Together with [Stacks, Tag 0C6C] (1) and [Stacks, Tag 0CA8] this is
-[Stacks, Tag 0CA9]: when `Cₙ` is an exceptional curve of the first kind, the numerical type
-associated to `X'` is the contraction of Tag 0C77 of the numerical type associated to `X`, except
-that its weights `w'ᵢ` are only known to divide `wᵢ`.
+`Cᵢ` meets `Cₙ`. Together with [Stacks, Tag 0C6C] (1) and [Stacks, Tag 0CA8] this gives the
+geometric half of [Stacks, Tag 0CA9]: when `Cₙ` is an exceptional curve of the first kind, the
+numerical type associated to `X'` is the contraction of Tag 0C77 of the numerical type associated
+to `X`, except that its weights `w'ᵢ` are divisors of `wᵢ`. The full comparison of Tag 0CA9 is
+`associatedNumericalType_contraction_comparison` in
+`StacksFrontier.AlgebraicGeometry.Curves.Models.ContractExceptionalComponentNumericalType`.
 
 ## Main results
 
@@ -25,7 +27,7 @@ that its weights `w'ᵢ` are only known to divide `wᵢ`.
 * `Stacks.Models.RegularProperModelSituation.contractedComponentWeight_eq_of_inter_eq_empty` —
   `w'ᵢ = wᵢ` when `Cᵢ ∩ Cₙ = ∅`.
 * `Stacks.Models.RegularProperModelSituation.isContractionUpToWeight_associatedNumericalType` —
-  [Stacks, Tag 0CA9].
+  the numerical type of `X'` is a contraction up to weight of that of `X`.
 
 ## References
 
@@ -54,8 +56,8 @@ public theorem contractedComponentWeight_dvd
     (hf : IsContractionOfExceptionalCurve (S.specialFiberComponentIdeal N) f)
     (Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N}) :
     (S.contractedSituation hf).specialFiberComponentWeight (S.contractedComponentEquiv hf Z) ∣
-      S.specialFiberComponentWeight Z.1 :=
-  S.finrank_dvd_specialFiberComponentWeight Z.1 _ (S.contractedComponentMap hf Z)
+      S.specialFiberComponentWeight Z.val :=
+  S.finrank_dvd_specialFiberComponentWeight Z.val _ (S.contractedComponentMap hf Z)
     (S.contractedComponentMap_specialFiberComponentToSpec hf Z)
     ((S.contractedSituation hf).isField_and_finite_globalSections_specialFiberComponent _).1
 
@@ -64,7 +66,7 @@ contraction carries `C_n` to a point of `C'_i`, which gives a morphism `C_n ⟶ 
 public theorem contractedComponentWeight_dvd_of_inter_nonempty
     (hf : IsContractionOfExceptionalCurve (S.specialFiberComponentIdeal N) f)
     (Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N})
-    (hmeet : ((Z.1.1 : Set S.specialFiber) ∩ N.1).Nonempty) :
+    (hmeet : ((Z.val.val : Set S.specialFiber) ∩ N.val).Nonempty) :
     (S.contractedSituation hf).specialFiberComponentWeight (S.contractedComponentEquiv hf Z) ∣
       S.specialFiberComponentWeight N := by
   obtain ⟨-, -, -, h, -, hh, -, -⟩ := S.exists_contractedComponentMap hf Z hmeet
@@ -96,21 +98,21 @@ theorem finrank_globalSections_fibreSubscheme_eq_weight {I : S.X.IdealSheafData}
 /-- **A contracted component missing `C_n` keeps its weight**: if `C_i ∩ C_n = ∅` then
 `(C_i · C_n) = 0` forces `f⁻¹C'_i = C_i`, and `H⁰(f⁻¹C'_i, 𝒪) ≅ H⁰(C'_i, 𝒪)` gives `w'ᵢ = wᵢ`. -/
 public theorem contractedComponentWeight_eq_of_inter_eq_empty
-    [DecidableEq (irreducibleComponents S.specialFiber)]
     (hf : IsContractionOfExceptionalCurve (S.specialFiberComponentIdeal N) f)
     (κ : Type u) [Field κ] {ε : projectiveLineProj κ ≅ (S.specialFiberComponentIdeal N).subscheme}
     (hE : (S.specialFiberComponentIdeal N).IsExceptionalCurveOfFirstKind κ ε)
     (Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N})
-    (hdisj : (Z.1.1 : Set S.specialFiber) ∩ N.1 = ∅) :
+    (hdisj : (Z.val.val : Set S.specialFiber) ∩ N.val = ∅) :
     (S.contractedSituation hf).specialFiberComponentWeight (S.contractedComponentEquiv hf Z) =
-      S.specialFiberComponentWeight Z.1 := by
+      S.specialFiberComponentWeight Z.val := by
+  classical
   obtain ⟨-, e, he⟩ := S.exists_comap_contractedComponent_eq hf Z
   have hNN : S.specialFiberIntersectionMatrix N N = -(S.specialFiberComponentWeight N : ℤ) := by
     rw [S.specialFiberIntersectionMatrix_self_eq_neg_weight_add_genus N κ hE,
       Stacks.Curves.genus_eq_zero_of_iso_projectiveLine ε.symm _]
     simp
-  have hZN : S.specialFiberIntersectionMatrix Z.1 N = 0 :=
-    (S.specialFiberIntersectionMatrix_nonneg_and_eq_zero_iff Z.2).2.2 hdisj
+  have hZN : S.specialFiberIntersectionMatrix Z.val N = 0 :=
+    (S.specialFiberIntersectionMatrix_nonneg_and_eq_zero_iff Z.property).2.2 hdisj
   have hrel := S.specialFiberIntersectionMatrix_add_mul_eq_zero hf Z e he
   rw [hZN, hNN] at hrel
   have hw := S.specialFiberComponentWeight_pos N
@@ -124,11 +126,12 @@ public theorem contractedComponentWeight_eq_of_inter_eq_empty
   have h0 := S.finrank_cohomologyOverField_comap_contractedComponent_eq hf Z 0
   rw [finrank_cohomologyOverField_zero_unit_eq_finrank_globalSections,
     finrank_cohomologyOverField_zero_unit_eq_finrank_globalSections] at h0
-  rw [← S.finrank_globalSections_fibreSubscheme_eq_weight _ Z.1 he]
+  rw [← S.finrank_globalSections_fibreSubscheme_eq_weight _ Z.val he]
   exact h0.symm
 
 open AlgebraicGeometry.NumericalType in
-/-- **Stacks Project, Tag 0CA9.** Let `f : X ⟶ X'` contract a component `C_n` of the special
+/-- **The numerical type after contracting an exceptional curve.** Let `f : X ⟶ X'` contract a
+component `C_n` of the special
 fibre of a regular proper model which is an exceptional curve of the first kind. Enumerate the
 components of `X_k` by `e`, with `C_n` last, and those of `X'_k` by `e'`, compatibly with
 `C'_i = f(C_i)`. Let `T` and `T'` be the numerical types associated to `X` and `X'`. Then `n` is a
@@ -136,13 +139,11 @@ components of `X_k` by `e`, with `C_n` last, and those of `X'_k` by `e'`, compat
 weights: `n' = n - 1`, `m'_i = m_i`, `a'_{ij} = a_{ij} - a_{in}a_{jn}/a_{nn}`, `g'_i` is the genus
 formula at `w'_i`, and `w'_i` is a positive integer dividing `w_i`. Moreover `w'_i` divides `w_n`
 whenever `a_{in} ≠ 0`, i.e. whenever `C_i` meets `C_n`, and `w'_i = w_i` whenever `a_{in} = 0`. The
-source asserts `w'_i ∣ w_n` without that condition; it is stated here only where the maps
-`κ_i ← κ'_i → κ_n` of Tag 0C6C (2) exist, since for a component missing `C_n` the weight is `w_i`,
-which need not divide `w_n`
-(`AlgebraicGeometry.NumericalType.exists_intersection_eq_zero_not_weight_dvd`). -/
-@[stacks 0CA9 "corrected: the numerical type of X' is the 0C77 contraction of that of X except \
-for w'_i, a positive integer dividing w_i; w'_i | w_n is stated only when C_i meets C_n, where \
-0C6C (2) gives the maps; when C_i misses C_n, w'_i = w_i"]
+divisibility `w'_i ∣ w_n` is stated where the maps `κ_i ← κ'_i → κ_n` of Tag 0C6C (2) exist; for a
+component missing `C_n` the weight is `w_i`, which need not divide `w_n`
+(`AlgebraicGeometry.NumericalType.exists_intersection_eq_zero_not_weight_dvd`). This is the
+geometric part of Tag 0CA9, whose full statement is
+`associatedNumericalType_contraction_comparison`. -/
 public theorem isContractionUpToWeight_associatedNumericalType
     [DecidableEq (irreducibleComponents S.specialFiber)]
     (hf : IsContractionOfExceptionalCurve (S.specialFiberComponentIdeal N) f)
@@ -152,7 +153,7 @@ public theorem isContractionUpToWeight_associatedNumericalType
     (n : ℕ) (e : Fin n ≃ irreducibleComponents S.specialFiber)
     (e' : Fin (n - 1) ≃ irreducibleComponents (S.contractedSituation hf).specialFiber)
     (hN : e (lastIndex (S.associatedNumericalType n e)) = N)
-    (he' : ∀ i, ((S.contractedComponentEquiv hf).symm (e' i)).1 =
+    (he' : ∀ i, ((S.contractedComponentEquiv hf).symm (e' i)).val =
       e (remainingIndex (S.associatedNumericalType n e) i)) :
     IsMinusOneIndex (S.associatedNumericalType n e) (lastIndex (S.associatedNumericalType n e)) ∧
       ∃ hT : IsContractionUpToWeight (S.associatedNumericalType n e)
@@ -180,7 +181,7 @@ public theorem isContractionUpToWeight_associatedNumericalType
   -- the component `C_i` of `X_k` and its image `C'_i`
   let Zc (i : Fin (n - 1)) : {Z : irreducibleComponents S.specialFiber // Z ≠ N} :=
     (S.contractedComponentEquiv hf).symm (e' i)
-  have hZc (i : Fin (n - 1)) : e (remainingIndex (S.associatedNumericalType n e) i) = (Zc i).1 :=
+  have hZc (i : Fin (n - 1)) : e (remainingIndex (S.associatedNumericalType n e) i) = (Zc i).val :=
     (he' i).symm
   have hZc' (i : Fin (n - 1)) : e' i = S.contractedComponentEquiv hf (Zc i) :=
     ((S.contractedComponentEquiv hf).apply_symm_apply (e' i)).symm
@@ -226,9 +227,9 @@ public theorem isContractionUpToWeight_associatedNumericalType
       S.specialFiberComponentWeight (e _)
     rw [hZc i, hN] at hi
     rw [hZc' i, hN]
-    have hmeet : ((Zc i).1.1 ∩ N.1 : Set S.specialFiber).Nonempty :=
-      Set.nonempty_iff_ne_empty.mpr fun h =>
-        hi ((S.specialFiberIntersectionMatrix_nonneg_and_eq_zero_iff (Zc i).2).2.2 h)
+    have hmeet : ((Zc i).val.val ∩ N.val : Set S.specialFiber).Nonempty :=
+      Set.ne_empty_iff_nonempty.mp fun h =>
+        hi ((S.specialFiberIntersectionMatrix_nonneg_and_eq_zero_iff (Zc i).property).2.2 h)
     exact Int.natCast_dvd_natCast.mpr
       (S.contractedComponentWeight_dvd_of_inter_nonempty hf (Zc i) hmeet)
   · change S.specialFiberIntersectionMatrix (e _) (e _) = 0 at hi
@@ -237,7 +238,7 @@ public theorem isContractionUpToWeight_associatedNumericalType
     rw [hZc i, hN] at hi
     rw [hZc' i, hZc i]
     exact congrArg _ (S.contractedComponentWeight_eq_of_inter_eq_empty hf κ hE (Zc i)
-      ((S.specialFiberIntersectionMatrix_nonneg_and_eq_zero_iff (Zc i).2).2.1 hi))
+      ((S.specialFiberIntersectionMatrix_nonneg_and_eq_zero_iff (Zc i).property).2.1 hi))
 
 end RegularProperModelSituation
 

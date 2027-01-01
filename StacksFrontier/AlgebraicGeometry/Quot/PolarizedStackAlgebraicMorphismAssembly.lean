@@ -76,12 +76,12 @@ theorem isAlgebraicMorphism_forgetPolarizationBased_of
           (properFlatPicardSituation X₀)).val)
     (h0D3D : ∀ {X Y : AlgebraicSpaces B integerBase B.contains_integerBase} {f : X ⟶ Y},
       Space.IsProper B integerBase B.contains_integerBase f.hom →
-      ∀ {L : Space.Modules.{u, u} B integerBase B.contains_integerBase X.1 X.2},
+      ∀ {L : Space.Modules.{u, u} B integerBase B.contains_integerBase X.obj X.property},
         Space.IsInvertibleModule X L →
-        ∃ V : Subfunctor Y.1, Space.IsOpenSubspace B integerBase B.contains_integerBase V ∧
+        ∃ V : Subfunctor Y.obj, Space.IsOpenSubspace B integerBase B.contains_integerBase V ∧
           ∀ ⦃X' Y' : AlgebraicSpaces B integerBase B.contains_integerBase⦄ (g : Y' ⟶ Y)
             (p : X' ⟶ X) (f' : X' ⟶ Y'), IsPullback p f' f g →
-              ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+              ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
                 Space.IsRelativelyAmple B integerBase B.contains_integerBase f'
                   ((Space.modulePullback B integerBase B.contains_integerBase p).obj L))) :
     Stack.IsAlgebraicMorphism.{u, w, w, w} B integerBase B.contains_integerBase
@@ -112,12 +112,12 @@ theorem isAlgebraicMorphism_forgetPolarizationBased_of_picard
           (properFlatPicardSituation X₀)).val)
     (h0D3D : ∀ {X Y : AlgebraicSpaces B integerBase B.contains_integerBase} {f : X ⟶ Y},
       Space.IsProper B integerBase B.contains_integerBase f.hom →
-      ∀ {L : Space.Modules.{u, u} B integerBase B.contains_integerBase X.1 X.2},
+      ∀ {L : Space.Modules.{u, u} B integerBase B.contains_integerBase X.obj X.property},
         Space.IsInvertibleModule X L →
-        ∃ V : Subfunctor Y.1, Space.IsOpenSubspace B integerBase B.contains_integerBase V ∧
+        ∃ V : Subfunctor Y.obj, Space.IsOpenSubspace B integerBase B.contains_integerBase V ∧
           ∀ ⦃X' Y' : AlgebraicSpaces B integerBase B.contains_integerBase⦄ (g : Y' ⟶ Y)
             (p : X' ⟶ X) (f' : X' ⟶ Y'), IsPullback p f' f g →
-              ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+              ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
                 Space.IsRelativelyAmple B integerBase B.contains_integerBase f'
                   ((Space.modulePullback B integerBase B.contains_integerBase p).obj L))) :
     Stack.IsAlgebraicMorphism.{u, w, w, w} B integerBase B.contains_integerBase
@@ -136,12 +136,12 @@ theorem isAlgebraicMorphism_forgetPolarizationBased_of_h09DS
           (Space.coherentCFG D').val)
     (h0D3D : ∀ {X Y : AlgebraicSpaces B integerBase B.contains_integerBase} {f : X ⟶ Y},
       Space.IsProper B integerBase B.contains_integerBase f.hom →
-      ∀ {L : Space.Modules.{u, u} B integerBase B.contains_integerBase X.1 X.2},
+      ∀ {L : Space.Modules.{u, u} B integerBase B.contains_integerBase X.obj X.property},
         Space.IsInvertibleModule X L →
-        ∃ V : Subfunctor Y.1, Space.IsOpenSubspace B integerBase B.contains_integerBase V ∧
+        ∃ V : Subfunctor Y.obj, Space.IsOpenSubspace B integerBase B.contains_integerBase V ∧
           ∀ ⦃X' Y' : AlgebraicSpaces B integerBase B.contains_integerBase⦄ (g : Y' ⟶ Y)
             (p : X' ⟶ X) (f' : X' ⟶ Y'), IsPullback p f' f g →
-              ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+              ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
                 Space.IsRelativelyAmple B integerBase B.contains_integerBase f'
                   ((Space.modulePullback B integerBase B.contains_integerBase p).obj L))) :
     Stack.IsAlgebraicMorphism.{u, w, w, w} B integerBase B.contains_integerBase

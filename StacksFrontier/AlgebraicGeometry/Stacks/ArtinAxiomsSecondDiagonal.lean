@@ -104,8 +104,8 @@ theorem isAlgebraicSpace_and_exists_isLocallyOfFiniteType_of_artinAxioms
       ∀ (y : 𝒵.val.obj) (hy : (𝒵.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (𝒵.val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (𝒵.val.p ⋙ Over.post B.inclusion) u' y hy)
     (hG : ∀ s : S, AlgebraicGeometry.IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s)) :
@@ -186,7 +186,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
   {V : BigFppfOver B S hS}
-  {y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj}
+  {y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj}
 
 variable (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom)
 
@@ -245,15 +245,15 @@ The hypotheses of the core of Stacks 07Y1 for `𝒴` are
 `Deformation.Artin.isEffective_of_equivalenceOver_diagonalBaseChange` (Stacks 07X8, 07X9) and
 `Deformation.Artin.hasOpenVersality_diagonalBaseChange`. -/
 theorem isAlgebraicSpace_diagonalPointFunctorOverBase_of_artinAxioms [IsLocallyNoetherian S]
-    [IsAffine V.left.1] (hV : LocallyOfFinitePresentation (B.inclusion.map V.hom))
+    [IsAffine V.left.obj] (hV : LocallyOfFinitePresentation (B.inclusion.map V.hom))
     (hΔΔ : IsRepresentableByAlgebraicSpaces B S hS
       (relativeDiagonalBasedFunctor B S hS 𝒳 (CatFiberedInGroupoids.product 𝒳 𝒳)
         (diagonalBasedFunctor B S hS 𝒳)))
     (hsize : ∃ T₀ : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
         Cardinal.lift.{u, u + 1} (Cardinal.mk (Σ a b : 𝒳.val.p.Fiber U, a ⟶ b)) ≤
-          Cardinal.lift.{u + 1, u} T₀.left.1.size)
+          Cardinal.lift.{u + 1, u} T₀.left.obj.size)
     (hstack : 𝒳.val.p.IsStackInGroupoids.{u + 1}
       ((AlgebraicGeometry.etaleTopology B).over (B.obj hS)))
     (hlimit : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u} B S hS 𝒳)
@@ -309,9 +309,9 @@ theorem hasRepresentableDiagonal_of_artinAxioms_of_secondDiagonal [IsLocallyNoet
         (diagonalBasedFunctor B S hS 𝒳)))
     (hsize : ∃ T₀ : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
         Cardinal.lift.{u, u + 1} (Cardinal.mk (Σ a b : 𝒳.val.p.Fiber U, a ⟶ b)) ≤
-          Cardinal.lift.{u + 1, u} T₀.left.1.size)
+          Cardinal.lift.{u + 1, u} T₀.left.obj.size)
     (hstack : 𝒳.val.p.IsStackInGroupoids.{u + 1}
       ((AlgebraicGeometry.etaleTopology B).over (B.obj hS)))
     (hlimit : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u} B S hS 𝒳)
@@ -320,7 +320,8 @@ theorem hasRepresentableDiagonal_of_artinAxioms_of_secondDiagonal [IsLocallyNoet
     (hInf : Deformation.Artin.HasFiniteDimensionalInfinitesimalAutomorphismsOf B S hS 𝒳.val.p)
     (happrox : (Deformation.Artin.approximationFunctor B S hS 𝒳.val.p 𝒳.property).IsEquivalence)
     (hopenΔ : ∀ V : BigFppfOver B S hS, LocallyOfFiniteType (B.inclusion.map V.hom) →
-      ∀ (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj),
+      ∀ (y : BigFppfOver B V.left.obj V.left.property ⥤
+          (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj),
         y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom →
         Deformation.Artin.HasOpenVersality
           (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p
@@ -330,8 +331,8 @@ theorem hasRepresentableDiagonal_of_artinAxioms_of_secondDiagonal [IsLocallyNoet
     HasRepresentableDiagonal B S hS 𝒳 := by
   obtain ⟨T₀, hT₀⟩ := hsize
   refine hasRepresentableDiagonal_of_isAlgebraicSpace_diagonalPointFunctorOverBase hlimit hstack
-    T₀.left.1.size T₀.left.2 hT₀ fun V hVaff hVlfp y hy => ?_
-  have : IsAffine V.left.1 := hVaff
+    T₀.left.obj.size T₀.left.property hT₀ fun V hVaff hVlfp y hy => ?_
+  have : IsAffine V.left.obj := hVaff
   have : LocallyOfFinitePresentation (B.inclusion.map V.hom) := hVlfp
   exact isAlgebraicSpace_diagonalPointFunctorOverBase_of_artinAxioms hy hVlfp hΔΔ ⟨T₀, hT₀⟩
     hstack hlimit hRS htangent hInf happrox (hopenΔ V inferInstance y hy) hG
@@ -400,12 +401,12 @@ theorem isAlgebraicStack_of_artinAxioms_of_secondDiagonal [IsLocallyNoetherian S
         (diagonalBasedFunctor B S hS 𝒳)))
     (hsize : ∃ T : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
         Cardinal.lift.{u, u + 1}
             (Cardinal.mk (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber U)))) ≤
-          Cardinal.lift.{u + 1, u} T.left.1.size ∧
+          Cardinal.lift.{u + 1, u} T.left.obj.size ∧
         Cardinal.lift.{u, u + 1} (Cardinal.mk (Σ a b : 𝒳.val.p.Fiber U, a ⟶ b)) ≤
-          Cardinal.lift.{u + 1, u} T.left.1.size)
+          Cardinal.lift.{u + 1, u} T.left.obj.size)
     (hstack : 𝒳.val.p.IsStackInGroupoids.{u + 1}
       ((AlgebraicGeometry.etaleTopology B).over (B.obj hS)))
     (hlimit : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u} B S hS 𝒳)
@@ -415,7 +416,8 @@ theorem isAlgebraicStack_of_artinAxioms_of_secondDiagonal [IsLocallyNoetherian S
     (happrox : (Deformation.Artin.approximationFunctor B S hS 𝒳.val.p 𝒳.property).IsEquivalence)
     (hopen : Deformation.Artin.HasOpenVersality (𝒳.val.p ⋙ Over.post B.inclusion))
     (hopenΔ : ∀ V : BigFppfOver B S hS, LocallyOfFiniteType (B.inclusion.map V.hom) →
-      ∀ (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj),
+      ∀ (y : BigFppfOver B V.left.obj V.left.property ⥤
+          (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj),
         y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom →
         Deformation.Artin.HasOpenVersality
           (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p

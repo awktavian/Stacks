@@ -107,29 +107,29 @@ private def pullbackGrading :
       (RingHom.pullback f.map g.map) := by
   letI := pullbackAlgebra f g
   exact fun d => {
-    carrier := {p | p.1.1 ∈ X.grading d ∧ p.1.2 ∈ Y.grading d}
+    carrier := {p | p.val.1 ∈ X.grading d ∧ p.val.2 ∈ Y.grading d}
     zero_mem' := ⟨Submodule.zero_mem _, Submodule.zero_mem _⟩
     add_mem' := fun ha hb => ⟨Submodule.add_mem _ ha.1 hb.1,
       Submodule.add_mem _ ha.2 hb.2⟩
     smul_mem' := fun a p hp => by
-      change (algebraMap (↑X.base) X.carrier a.1.1 * p.1.1 ∈ X.grading d) ∧
-        (algebraMap (↑Y.base) Y.carrier a.1.2 * p.1.2 ∈ Y.grading d)
-      exact ⟨by simpa only [Algebra.smul_def] using (X.grading d).smul_mem a.1.1 hp.1,
-        by simpa only [Algebra.smul_def] using (Y.grading d).smul_mem a.1.2 hp.2⟩ }
+      change (algebraMap (↑X.base) X.carrier a.val.1 * p.val.1 ∈ X.grading d) ∧
+        (algebraMap (↑Y.base) Y.carrier a.val.2 * p.val.2 ∈ Y.grading d)
+      exact ⟨by simpa only [Algebra.smul_def] using (X.grading d).smul_mem a.val.1 hp.1,
+        by simpa only [Algebra.smul_def] using (Y.grading d).smul_mem a.val.2 hp.2⟩ }
 
 /-- The degree-`d` component of a compatible pair. -/
 private def pullbackDegree (d : ℕ) (p : RingHom.pullback f.map g.map) :
     letI := pullbackAlgebra f g
     pullbackGrading f g d := by
   letI := pullbackAlgebra f g
-  refine ⟨⟨(GradedAlgebra.proj X.grading d p.1.1,
-    GradedAlgebra.proj Y.grading d p.1.2), ?_⟩, ?_⟩
-  · change f.map (GradedAlgebra.proj X.grading d p.1.1) =
-      g.map (GradedAlgebra.proj Y.grading d p.1.2)
+  refine ⟨⟨(GradedAlgebra.proj X.grading d p.val.1,
+    GradedAlgebra.proj Y.grading d p.val.2), ?_⟩, ?_⟩
+  · change f.map (GradedAlgebra.proj X.grading d p.val.1) =
+      g.map (GradedAlgebra.proj Y.grading d p.val.2)
     rw [← gradedHom_proj_apply, ← gradedHom_proj_apply]
-    exact congrArg (GradedAlgebra.proj Z.grading d) p.2
-  · exact ⟨(DirectSum.decompose X.grading p.1.1 d).property,
-      (DirectSum.decompose Y.grading p.1.2 d).property⟩
+    exact congrArg (GradedAlgebra.proj Z.grading d) p.property
+  · exact ⟨(DirectSum.decompose X.grading p.val.1 d).property,
+      (DirectSum.decompose Y.grading p.val.2 d).property⟩
 
 /-- The decomposition of a compatible pair into its homogeneous components. -/
 private noncomputable def pullbackDecompose :
@@ -138,15 +138,15 @@ private noncomputable def pullbackDecompose :
   letI := pullbackAlgebra f g
   classical
   intro p
-  let s := (DirectSum.decompose X.grading p.1.1).support ∪
-    (DirectSum.decompose Y.grading p.1.2).support
+  let s := (DirectSum.decompose X.grading p.val.1).support ∪
+    (DirectSum.decompose Y.grading p.val.2).support
   refine ⟨fun d => pullbackDegree f g d p, Trunc.mk ⟨s.val, fun d => ?_⟩⟩
   by_cases hd : d ∈ s
   · exact Or.inl hd
   · right
-    have hx : (DirectSum.decompose X.grading p.1.1) d = 0 :=
+    have hx : (DirectSum.decompose X.grading p.val.1) d = 0 :=
       DFinsupp.notMem_support_iff.mp (fun h => hd (Finset.mem_union_left _ h))
-    have hy : (DirectSum.decompose Y.grading p.1.2) d = 0 :=
+    have hy : (DirectSum.decompose Y.grading p.val.2) d = 0 :=
       DFinsupp.notMem_support_iff.mp (fun h => hd (Finset.mem_union_right _ h))
     apply Subtype.ext
     apply Subtype.ext
@@ -182,13 +182,13 @@ private theorem pullbackDegree_recompose :
         rw [DirectSum.of_eq_same]
         apply Subtype.ext
         apply Subtype.ext
-        exact Prod.ext (DirectSum.decompose_of_mem_same X.grading a.2.1)
-          (DirectSum.decompose_of_mem_same Y.grading a.2.2)
+        exact Prod.ext (DirectSum.decompose_of_mem_same X.grading a.property.1)
+          (DirectSum.decompose_of_mem_same Y.grading a.property.2)
       · rw [DirectSum.of_eq_of_ne (β := fun j => ↥(pullbackGrading f g j)) i d a (Ne.symm h)]
         apply Subtype.ext
         apply Subtype.ext
-        exact Prod.ext (DirectSum.decompose_of_mem_ne X.grading a.2.1 h)
-          (DirectSum.decompose_of_mem_ne Y.grading a.2.2 h)
+        exact Prod.ext (DirectSum.decompose_of_mem_ne X.grading a.property.1 h)
+          (DirectSum.decompose_of_mem_ne Y.grading a.property.2 h)
 
 /-- The ring of compatible pairs is a graded algebra for the pairwise grading. -/
 @[instance_reducible]
@@ -209,10 +209,10 @@ private noncomputable def pullbackGradedAlgebra :
     apply Prod.ext
     · apply (DirectSum.decomposeAlgEquiv X.grading).injective
       ext d
-      exact congrArg (fun a : pullbackGrading f g d => a.1.1.1) (h d)
+      exact congrArg (fun a : pullbackGrading f g d => a.val.val.1) (h d)
     · apply (DirectSum.decomposeAlgEquiv Y.grading).injective
       ext d
-      exact congrArg (fun a : pullbackGrading f g d => a.1.1.2) (h d)
+      exact congrArg (fun a : pullbackGrading f g d => a.val.val.2) (h d)
   · exact fun q => DFinsupp.ext (pullbackDegree_recompose f g q)
 
 /-- The compatible pair of graded pieces attached to a degree, as an object of the categorical
@@ -254,8 +254,8 @@ private theorem pullbackPiecePair_iso_apply_iff (d : ℕ)
     letI : Algebra (↑Y.base) (↑Z.base) := g.base.hom.toAlgebra
     (pullbackPiecePair f g d).iso.hom ((1 : Z.base) ⊗ₜ[↑X.base] x) =
         (1 : Z.base) ⊗ₜ[↑Y.base] y ↔
-      f.map (Shrink.linearEquiv.{v} (↑X.base) (X.grading d) x).1 =
-        g.map (Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d) y).1 := by
+      f.map (Shrink.linearEquiv.{v} (↑X.base) (X.grading d) x).val =
+        g.map (Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d) y).val := by
   let : Algebra (↑X.base) (↑Z.base) := f.base.hom.toAlgebra
   let : Algebra (↑Y.base) (↑Z.base) := g.base.hom.toAlgebra
   let : Algebra (↑X.base) Z.carrier :=
@@ -309,16 +309,16 @@ private noncomputable def pullbackGradingEquiv (hg : Function.Surjective g.base.
   let hc := pullbackPiecePair_iso_apply_iff f g d
   exact {
     toFun := fun p =>
-      ⟨((Shrink.linearEquiv.{v} (↑X.base) (X.grading d)).symm ⟨p.1.1.1, p.2.1⟩,
-        (Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)).symm ⟨p.1.1.2, p.2.2⟩),
+      ⟨((Shrink.linearEquiv.{v} (↑X.base) (X.grading d)).symm ⟨p.val.val.1, p.property.1⟩,
+        (Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)).symm ⟨p.val.val.2, p.property.2⟩),
         (hc _ _).mpr (by
           simp only [LinearEquiv.apply_symm_apply]
-          exact p.1.2)⟩
+          exact p.val.property)⟩
     invFun := fun q =>
-      ⟨⟨(((Shrink.linearEquiv.{v} (↑X.base) (X.grading d)) q.1.1).1,
-          ((Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)) q.1.2).1), (hc _ _).mp q.2⟩,
-        ((Shrink.linearEquiv.{v} (↑X.base) (X.grading d)) q.1.1).2,
-        ((Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)) q.1.2).2⟩
+      ⟨⟨(((Shrink.linearEquiv.{v} (↑X.base) (X.grading d)) q.val.1).val,
+          ((Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)) q.val.2).val), (hc _ _).mp q.property⟩,
+        ((Shrink.linearEquiv.{v} (↑X.base) (X.grading d)) q.val.1).property,
+        ((Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)) q.val.2).property⟩
     left_inv := fun p => by
       apply Subtype.ext
       apply Subtype.ext
@@ -336,23 +336,23 @@ private noncomputable def pullbackGradingEquiv (hg : Function.Surjective g.base.
       apply Subtype.ext
       apply Prod.ext
       · exact (Shrink.linearEquiv.{v} (↑X.base) (X.grading d)).symm.map_add
-          ⟨p.1.1.1, p.2.1⟩ ⟨q.1.1.1, q.2.1⟩
+          ⟨p.val.val.1, p.property.1⟩ ⟨q.val.val.1, q.property.1⟩
       · exact (Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)).symm.map_add
-          ⟨p.1.1.2, p.2.2⟩ ⟨q.1.1.2, q.2.2⟩
+          ⟨p.val.val.2, p.property.2⟩ ⟨q.val.val.2, q.property.2⟩
     map_smul' := fun a p => by
       apply Subtype.ext
       apply Prod.ext
-      · convert (Shrink.linearEquiv.{v} (↑X.base) (X.grading d)).symm.map_smul a.1.1
-          (⟨p.1.1.1, p.2.1⟩ : X.grading d) using 1 <;> try rfl
+      · convert (Shrink.linearEquiv.{v} (↑X.base) (X.grading d)).symm.map_smul a.val.1
+          (⟨p.val.val.1, p.property.1⟩ : X.grading d) using 1 <;> try rfl
         apply congrArg (Shrink.linearEquiv.{v} (↑X.base) (X.grading d)).symm
         apply Subtype.ext
-        change algebraMap (↑X.base) X.carrier a.1.1 * p.1.1.1 = a.1.1 • p.1.1.1
+        change algebraMap (↑X.base) X.carrier a.val.1 * p.val.val.1 = a.val.1 • p.val.val.1
         rw [Algebra.smul_def]
-      · convert (Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)).symm.map_smul a.1.2
-          (⟨p.1.1.2, p.2.2⟩ : Y.grading d) using 1 <;> try rfl
+      · convert (Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)).symm.map_smul a.val.2
+          (⟨p.val.val.2, p.property.2⟩ : Y.grading d) using 1 <;> try rfl
         apply congrArg (Shrink.linearEquiv.{v} (↑Y.base) (Y.grading d)).symm
         apply Subtype.ext
-        change algebraMap (↑Y.base) Y.carrier a.1.2 * p.1.1.2 = a.1.2 • p.1.1.2
+        change algebraMap (↑Y.base) Y.carrier a.val.2 * p.val.val.2 = a.val.2 • p.val.val.2
         rw [Algebra.smul_def] }
 
 /-- Milnor patching for the pairwise grading: each degree is finite projective over the fibre
@@ -381,7 +381,7 @@ private theorem pullbackGrading_baseChangeEquivFst (hg : Function.Surjective g.b
     letI : Algebra s.fibreProduct (↑X.base) := (ringFibreProductFst s).toAlgebra
     ∃ e : TensorProduct s.fibreProduct (↑X.base) (pullbackGrading f g d) ≃ₗ[↑X.base]
         X.grading d,
-      ∀ p : pullbackGrading f g d, e (1 ⊗ₜ[s.fibreProduct] p) = ⟨p.1.1.1, p.2.1⟩ := by
+      ∀ p : pullbackGrading f g d, e (1 ⊗ₜ[s.fibreProduct] p) = ⟨p.val.val.1, p.property.1⟩ := by
   let := pullbackAlgebra f g
   let : Small.{v} (X.grading d) := Module.Finite.small (↑X.base) (X.grading d)
   let : Small.{v} (Y.grading d) := Module.Finite.small (↑Y.base) (Y.grading d)
@@ -406,7 +406,7 @@ private theorem pullbackGrading_baseChangeEquivSnd (hg : Function.Surjective g.b
     letI : Algebra s.fibreProduct (↑Y.base) := (ringFibreProductSnd s).toAlgebra
     ∃ e : TensorProduct s.fibreProduct (↑Y.base) (pullbackGrading f g d) ≃ₗ[↑Y.base]
         Y.grading d,
-      ∀ p : pullbackGrading f g d, e (1 ⊗ₜ[s.fibreProduct] p) = ⟨p.1.1.2, p.2.2⟩ := by
+      ∀ p : pullbackGrading f g d, e (1 ⊗ₜ[s.fibreProduct] p) = ⟨p.val.val.2, p.property.2⟩ := by
   let := pullbackAlgebra f g
   let : Small.{v} (X.grading d) := Module.Finite.small (↑X.base) (X.grading d)
   let : Small.{v} (Y.grading d) := Module.Finite.small (↑Y.base) (Y.grading d)
@@ -460,7 +460,7 @@ private noncomputable def gradedPullbackFst (hg : Function.Surjective g.base.hom
   have hs (r : Q.base) (p : Q.carrier) :
       (RingHom.pullbackFst f.map g.map) (r • p) =
         (gradedPullbackFstBase f g hg).hom r • (RingHom.pullbackFst f.map g.map) p := by
-    change algebraMap (↑X.base) X.carrier r.1.1 * p.1.1 = r.1.1 • p.1.1
+    change algebraMap (↑X.base) X.carrier r.val.1 * p.val.1 = r.val.1 • p.val.1
     rw [Algebra.smul_def]
   refine {
     base := gradedPullbackFstBase f g hg
@@ -477,11 +477,11 @@ private noncomputable def gradedPullbackFst (hg : Function.Surjective g.base.hom
   let l : Q.carrier →ₗ[↑Q.base] X.carrier := {
     (RingHom.pullbackFst f.map g.map).toAddMonoidHom with map_smul' := hs }
   let ε (d : ℕ) : Q.grading d →ₗ[↑Q.base] (X.grading d).restrictScalars Q.base := {
-    toFun := fun p => ⟨p.1.1.1, p.2.1⟩
+    toFun := fun p => ⟨p.val.val.1, p.property.1⟩
     map_add' := fun _ _ => rfl
     map_smul' := fun r p => by
       apply Subtype.ext
-      convert hs r p.1 using 1 <;> rfl }
+      convert hs r p.val using 1 <;> rfl }
   apply isBaseChange_of_graded Q.grading X.grading l ε (fun _ _ => rfl)
   intro d
   obtain ⟨e₁, he⟩ := pullbackGrading_baseChangeEquivFst f g hg d
@@ -501,7 +501,7 @@ private noncomputable def gradedPullbackSnd (hg : Function.Surjective g.base.hom
   have hs (r : Q.base) (p : Q.carrier) :
       (RingHom.pullbackSnd f.map g.map) (r • p) =
         (gradedPullbackSndBase f g hg).hom r • (RingHom.pullbackSnd f.map g.map) p := by
-    change algebraMap (↑Y.base) Y.carrier r.1.2 * p.1.2 = r.1.2 • p.1.2
+    change algebraMap (↑Y.base) Y.carrier r.val.2 * p.val.2 = r.val.2 • p.val.2
     rw [Algebra.smul_def]
   refine {
     base := gradedPullbackSndBase f g hg
@@ -518,11 +518,11 @@ private noncomputable def gradedPullbackSnd (hg : Function.Surjective g.base.hom
   let l : Q.carrier →ₗ[↑Q.base] Y.carrier := {
     (RingHom.pullbackSnd f.map g.map).toAddMonoidHom with map_smul' := hs }
   let ε (d : ℕ) : Q.grading d →ₗ[↑Q.base] (Y.grading d).restrictScalars Q.base := {
-    toFun := fun p => ⟨p.1.1.2, p.2.2⟩
+    toFun := fun p => ⟨p.val.val.2, p.property.2⟩
     map_add' := fun _ _ => rfl
     map_smul' := fun r p => by
       apply Subtype.ext
-      convert hs r p.1 using 1 <;> rfl }
+      convert hs r p.val using 1 <;> rfl }
   apply isBaseChange_of_graded Q.grading Y.grading l ε (fun _ _ => rfl)
   intro d
   obtain ⟨e₂, he⟩ := pullbackGrading_baseChangeEquivSnd f g hg d
@@ -535,9 +535,9 @@ private noncomputable def gradedPullbackCone (hg : Function.Surjective g.base.ho
     apply ProjectiveGradedAlgebra.Hom.ext
     · apply ArtinianLocalAlgCat.hom_ext
       ext r
-      exact r.2
+      exact r.property
     · ext p
-      exact p.2)
+      exact p.property)
 
 /-- The carrier of a graded algebra, finite projective in each degree, is flat over its base
 algebra. -/
@@ -666,7 +666,7 @@ private theorem gradedPullbackLift_isBaseChange
     congrArg (fun t : W.base ⟶ Z.base => t.hom r)
       (congrArg ProjectiveGradedAlgebra.Hom.base h)
   let j : S →ₗ[R] B × C := {
-    toFun := fun x => x.1
+    toFun := fun x => x.val
     map_add' := fun _ _ => rfl
     map_smul' := fun r x => by
       apply Prod.ext <;> rfl }
@@ -688,7 +688,7 @@ private theorem gradedPullbackLift_isBaseChange
     constructor
     · exact fun hx => ⟨⟨x, sub_eq_zero.mp hx⟩, rfl⟩
     · rintro ⟨y, rfl⟩
-      exact sub_eq_zero.mpr y.2
+      exact sub_eq_zero.mpr y.property
   let : Module.Flat R W.carrier := gradedCarrier_flat W
   have hθinj : Function.Injective (j.rTensor W.carrier) :=
     Module.Flat.rTensor_preserves_injective_linearMap j hj
@@ -721,37 +721,34 @@ private theorem gradedPullbackLift_isBaseChange
   let eQ : S ⊗[R] W.carrier →ₗ[S] Q.carrier := AlgebraTensorModule.lift bil
   have heQ_tmul (s : S) (x : W.carrier) : eQ (s ⊗ₜ[R] x) = s • l x := rfl
   have hθ_tmul (s : S) (x : W.carrier) :
-      θ (s ⊗ₜ[R] x) = ((s.1.1 : B) ⊗ₜ[R] x, (s.1.2 : C) ⊗ₜ[R] x) := by
-    change pr ((s.1.1, s.1.2) ⊗ₜ[R] x) = _
+      θ (s ⊗ₜ[R] x) = ((s.val.1 : B) ⊗ₜ[R] x, (s.val.2 : C) ⊗ₜ[R] x) := by
+    change pr ((s.val.1, s.val.2) ⊗ₜ[R] x) = _
     exact TensorProduct.prodLeft_tmul R R B C W.carrier _ _ _
-  have hfst_add (p q : Q.carrier) : (p + q).1.1 = p.1.1 + q.1.1 := rfl
-  have hsnd_add (p q : Q.carrier) : (p + q).1.2 = p.1.2 + q.1.2 := rfl
-  have hcoordB (t : S ⊗[R] W.carrier) : (eQ t).1.1 = eB (θ t).1 := by
-    induction t using TensorProduct.induction_on with
-    | zero => rfl
+  have hfst_add (p q : Q.carrier) : (p + q).val.1 = p.val.1 + q.val.1 := rfl
+  have hsnd_add (p q : Q.carrier) : (p + q).val.2 = p.val.2 + q.val.2 := rfl
+  have hcoordB (t : S ⊗[R] W.carrier) : (eQ t).val.1 = eB (θ t).1 := by
+    induction t using TensorProduct.inductionOn with
     | add t u ht hu =>
         simpa only [map_add, hfst_add, Prod.fst_add] using congrArg₂ (· + ·) ht hu
     | tmul s x =>
         rw [heQ_tmul, hθ_tmul]
-        have hs' : (s • l x).1.1 = (s.1.1 : B) • a.map x := by
+        have hs' : (s • l x).val.1 = (s.val.1 : B) • a.map x := by
           convert (gradedPullbackFst f g hg).map_smul s (l x) using 1 <;> rfl
         rw [hs']
-        exact (morphismPushoutEquiv_tmul a s.1.1 x).symm
-  have hcoordC (t : S ⊗[R] W.carrier) : (eQ t).1.2 = eC (θ t).2 := by
-    induction t using TensorProduct.induction_on with
-    | zero => rfl
+        exact (morphismPushoutEquiv_tmul a s.val.1 x).symm
+  have hcoordC (t : S ⊗[R] W.carrier) : (eQ t).val.2 = eC (θ t).2 := by
+    induction t using TensorProduct.inductionOn with
     | add t u ht hu =>
         simpa only [map_add, hsnd_add, Prod.snd_add] using congrArg₂ (· + ·) ht hu
     | tmul s x =>
         rw [heQ_tmul, hθ_tmul]
-        have hs' : (s • l x).1.2 = (s.1.2 : C) • b.map x := by
+        have hs' : (s • l x).val.2 = (s.val.2 : C) • b.map x := by
           convert (gradedPullbackSnd f g hg).map_smul s (l x) using 1 <;> rfl
         rw [hs']
-        exact (morphismPushoutEquiv_tmul b s.1.2 x).symm
+        exact (morphismPushoutEquiv_tmul b s.val.2 x).symm
   have hδ (t : (B × C) ⊗[R] W.carrier) :
       eA ((d.rTensor W.carrier) t) = f.map (eB (pr t).1) - g.map (eC (pr t).2) := by
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | add t u ht hu =>
         simp only [LinearMap.map_add, LinearEquiv.map_add, RingHom.map_add,
           Prod.fst_add, Prod.snd_add]
@@ -775,35 +772,35 @@ private theorem gradedPullbackLift_isBaseChange
     apply Prod.ext
     · apply eB.injective
       calc
-        eB (θ t).1 = (eQ t).1.1 := (hcoordB t).symm
-        _ = (eQ u).1.1 := congrArg (fun q : Q.carrier => q.1.1) htu
+        eB (θ t).1 = (eQ t).val.1 := (hcoordB t).symm
+        _ = (eQ u).val.1 := congrArg (fun q : Q.carrier => q.val.1) htu
         _ = eB (θ u).1 := hcoordB u
     · apply eC.injective
       calc
-        eC (θ t).2 = (eQ t).1.2 := (hcoordC t).symm
-        _ = (eQ u).1.2 := congrArg (fun q : Q.carrier => q.1.2) htu
+        eC (θ t).2 = (eQ t).val.2 := (hcoordC t).symm
+        _ = (eQ u).val.2 := congrArg (fun q : Q.carrier => q.val.2) htu
         _ = eC (θ u).2 := hcoordC u
   have heQ_surjective : Function.Surjective eQ := by
     intro q
-    let p : (B ⊗[R] W.carrier) × (C ⊗[R] W.carrier) := (eB.symm q.1.1, eC.symm q.1.2)
+    let p : (B ⊗[R] W.carrier) × (C ⊗[R] W.carrier) := (eB.symm q.val.1, eC.symm q.val.2)
     have hp : (d.rTensor W.carrier) (pr.symm p) = 0 := by
       apply eA.injective
       rw [hδ, map_zero]
       change f.map (eB (pr (pr.symm p)).1) - g.map (eC (pr (pr.symm p)).2) = 0
       simp only [LinearEquiv.apply_symm_apply, p]
-      exact sub_eq_zero.mpr q.2
+      exact sub_eq_zero.mpr q.property
     obtain ⟨t, ht⟩ := hθrange p hp
     refine ⟨t, ?_⟩
     apply Subtype.ext
     apply Prod.ext
     · calc
-        (eQ t).1.1 = eB (θ t).1 := hcoordB t
+        (eQ t).val.1 = eB (θ t).1 := hcoordB t
         _ = eB p.1 := congrArg (fun z => eB z.1) ht
-        _ = q.1.1 := eB.apply_symm_apply _
+        _ = q.val.1 := eB.apply_symm_apply _
     · calc
-        (eQ t).1.2 = eC (θ t).2 := hcoordC t
+        (eQ t).val.2 = eC (θ t).2 := hcoordC t
         _ = eC p.2 := congrArg (fun z => eC z.2) ht
-        _ = q.1.2 := eC.apply_symm_apply _
+        _ = q.val.2 := eC.apply_symm_apply _
   exact IsBaseChange.of_equiv (LinearEquiv.ofBijective eQ ⟨heQ_injective, heQ_surjective⟩)
     (fun x => by
       change eQ (1 ⊗ₜ[R] x) = l x

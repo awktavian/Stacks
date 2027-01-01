@@ -29,6 +29,16 @@ surjectivity half of Stacks 09RJ). This file feeds it into the two forms of Stac
 * [Stacks Project, Tag 09RJ](https://stacks.math.columbia.edu/tag/09RJ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -39,11 +49,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -63,11 +70,11 @@ theorem bijective_comp_single_limitComparison_baseRingTensorModule_of_isProper
       ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
           ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).Modules,
         (spacesEtaleModelRingedTopos B _ hZ
-          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).toRingedSite.IsPerfect E →
+          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).IsPerfect E →
         ∃ (i : I) (_ : D.base ≤ i) (Eᵢ : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
             ⟨D.system.obj (op i), D.algebraicSpace i⟩).Modules),
           (spacesEtaleModelRingedTopos B _ hZ
-            ⟨D.system.obj (op i), D.algebraicSpace i⟩).toRingedSite.IsPerfect Eᵢ ∧
+            ⟨D.system.obj (op i), D.algebraicSpace i⟩).IsPerfect Eᵢ ∧
           Nonempty ((derivedPullback (spacesEtaleModelHom B _ hZ
             (ObjectProperty.homMk (D.limitCone.π.app (op i)) :
               (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B _ hZ) ⟶
@@ -80,7 +87,8 @@ theorem bijective_comp_single_limitComparison_baseRingTensorModule_of_isProper
     [HasProduct fun n : ℕ =>
       (baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (Msys.obj ⟨n⟩)]
     [HasLimit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f))]
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : qcohDerivedProp B S hS X E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : qcohDerivedProp B S
+        hS X E) :
     Function.Bijective
       (fun a : E ⟶ (DerivedCategory.singleFunctor _ 0).obj
           ((baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (limit Msys)) =>
@@ -107,11 +115,11 @@ theorem isIso_coherator_map_single_limitComparison_of_isProper
       ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
           ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).Modules,
         (spacesEtaleModelRingedTopos B _ hZ
-          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).toRingedSite.IsPerfect E →
+          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).IsPerfect E →
         ∃ (i : I) (_ : D.base ≤ i) (Eᵢ : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
             ⟨D.system.obj (op i), D.algebraicSpace i⟩).Modules),
           (spacesEtaleModelRingedTopos B _ hZ
-            ⟨D.system.obj (op i), D.algebraicSpace i⟩).toRingedSite.IsPerfect Eᵢ ∧
+            ⟨D.system.obj (op i), D.algebraicSpace i⟩).IsPerfect Eᵢ ∧
           Nonempty ((derivedPullback (spacesEtaleModelHom B _ hZ
             (ObjectProperty.homMk (D.limitCone.π.app (op i)) :
               (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B _ hZ) ⟶
@@ -124,16 +132,16 @@ theorem isIso_coherator_map_single_limitComparison_of_isProper
     [HasProduct fun n : ℕ =>
       (baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (Msys.obj ⟨n⟩)]
     [HasLimit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f))]
-    {G N : Modules.{u, u} B S hS X.1 X.2} (φ : G ⟶ N)
+    {G N : Modules.{u, u} B S hS X.obj X.property} (φ : G ⟶ N)
     (α : G ≅ (baseRingTensorModule B S hS X (baseRingHomOfMap f)).obj (limit Msys))
     (β : limit (Msys ⋙ baseRingTensorModule B S hS X (baseRingHomOfMap f)) ≅ N)
     (hφ : φ = α.hom ≫ limit.post Msys (baseRingTensorModule B S hS X (baseRingHomOfMap f)) ≫
       β.hom) :
-    letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2
+    letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj X.property
       (qcqs_of_isFinitePresentation_schemeSpace hZ f hT hfp).1
       (qcqs_of_isFinitePresentation_schemeSpace hZ f hT hfp).2
     IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ)) :=
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ)) :=
   have hq := qcqs_of_isFinitePresentation_schemeSpace hZ f hT hfp
   isIso_coherator_map_single_of_eq_limitComparison hZ hq.1 hq.2 f hflat hfp hT Msys hsurj
     (isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_isProper hZ hdescent

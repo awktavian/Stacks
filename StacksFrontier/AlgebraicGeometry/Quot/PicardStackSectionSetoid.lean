@@ -230,11 +230,11 @@ def kernelObject {U : BigFppfOver B S hS} (h : (schemeSpaceFunctor B S hS).obj U
     SectionedPicardObject σ hσ where
   toPicardObject :=
     { T := CostructuredArrow.mk h
-      lineBundle := (exists_picardClass _ x.1).choose
-      invertible := (exists_picardClass _ x.1).choose_spec.choose }
+      lineBundle := (exists_picardClass _ x.val).choose
+      invertible := (exists_picardClass _ x.val).choose_spec.choose }
   trivialization :=
     ((sectionPicardPullback_picardClass_eq_zero_iff σ hσ _ _ _).1
-      (((exists_picardClass _ x.1).choose_spec.choose_spec).symm ▸ x.2)).some.symm
+      (((exists_picardClass _ x.val).choose_spec.choose_spec).symm ▸ x.property)).some.symm
 
 /-- The object attached to an element of the kernel lies over the morphism `h` it came from. -/
 @[simp]
@@ -249,8 +249,8 @@ theorem picardClass_kernelObject {U : BigFppfOver B S hS}
     (h : (schemeSpaceFunctor B S hS).obj U ⟶ s.base)
     (x : {x : s.picardAt (CostructuredArrow.mk h) // sectionPicardPullback σ hσ _ x = 0}) :
     picardClass _ (kernelObject h x).toPicardObject.lineBundle
-      (kernelObject h x).toPicardObject.invertible = x.1 :=
-  (exists_picardClass _ x.1).choose_spec.choose_spec
+      (kernelObject h x).toPicardObject.invertible = x.val :=
+  (exists_picardClass _ x.val).choose_spec.choose_spec
 
 end PicardSituation
 
@@ -267,10 +267,10 @@ variable {s : PicardSituation B S hS} {σ : s.base ⟶ s.X} {hσ : σ ≫ s.f = 
 of `U`. -/
 theorem sectionedPicardFiberHom_base_left {U : BigFppfOver B S hS}
     {x y : (sectionedPicardCFG hc ht).val.p.Fiber U} (φ : x ⟶ y) :
-    (φ.1 : SectionedPicardHom x.1 y.1).toPicardHom.base.left =
-      eqToHom x.2 ≫ eqToHom y.2.symm := by
-  have := φ.2
-  have h := IsHomLift.fac' (sectionedPicardCFG hc ht).val.p (𝟙 U) φ.1
+    (φ.val : SectionedPicardHom x.val y.val).toPicardHom.base.left =
+      eqToHom x.property ≫ eqToHom y.property.symm := by
+  have := φ.property
+  have h := IsHomLift.fac' (sectionedPicardCFG hc ht).val.p (𝟙 U) φ.val
   rwa [Category.id_comp] at h
 
 /-- **The fibres of `Picardstack_{X/B, σ}` are thin** when `𝒪_T ⟶ f_{T, *}𝒪_{X_T}` is an
@@ -280,11 +280,11 @@ theorem sectionedPicardFiber_isThin (hstr : s.StructureSheafMapIso) (U : BigFppf
     Quiver.IsThin ((sectionedPicardCFG hc ht).val.p.Fiber U) := by
   intro x y
   refine ⟨fun φ ψ ↦ Functor.Fiber.hom_ext (SectionedPicardHom.ext ?_)⟩
-  refine picardHom_eq_of_transportTrivialization_eq (hstr _) y.1.trivialization ?_ ?_
+  refine picardHom_eq_of_transportTrivialization_eq (hstr _) y.val.trivialization ?_ ?_
   · exact CostructuredArrow.hom_ext _ _ ((sectionedPicardFiberHom_base_left hc ht φ).trans
       (sectionedPicardFiberHom_base_left hc ht ψ).symm)
-  · exact ((φ.1 : SectionedPicardHom x.1 y.1).compatible).trans
-      ((ψ.1 : SectionedPicardHom x.1 y.1).compatible).symm
+  · exact ((φ.val : SectionedPicardHom x.val y.val).compatible).trans
+      ((ψ.val : SectionedPicardHom x.val y.val).compatible).symm
 
 /-- **`Picardstack_{X/B, σ}` is fibred in setoids** over the big fppf site of `S` when
 `𝒪_T ⟶ f_{T, *}𝒪_{X_T}` is an isomorphism for every test scheme `T` over the base. -/
@@ -313,13 +313,13 @@ def kernelCoproductToIsoClass (U : BigFppfOver B S hS)
 /-- A morphism of `Picardstack_{X/B, σ}` between objects of the fibre over `U` whose base has the
 identity of `U` as underlying morphism of schemes gives an isomorphism of the fibre. -/
 theorem nonempty_fiber_iso_of_sectionedPicardHom {U : BigFppfOver B S hS}
-    (x y : (sectionedPicardCFG hc ht).val.p.Fiber U) (m : SectionedPicardHom x.1 y.1)
-    (hm : m.toPicardHom.base.left = eqToHom x.2 ≫ eqToHom y.2.symm) :
+    (x y : (sectionedPicardCFG hc ht).val.p.Fiber U) (m : SectionedPicardHom x.val y.val)
+    (hm : m.toPicardHom.base.left = eqToHom x.property ≫ eqToHom y.property.symm) :
     Nonempty (x ≅ y) := by
-  have : (sectionedPicardCFG hc ht).val.p.IsHomLift (𝟙 U) (m : x.1 ⟶ y.1) :=
-    IsHomLift.of_fac' _ _ _ x.2 y.2 (by rwa [Category.id_comp])
+  have : (sectionedPicardCFG hc ht).val.p.IsHomLift (𝟙 U) (m : x.val ⟶ y.val) :=
+    IsHomLift.of_fac' _ _ _ x.property y.property (by rwa [Category.id_comp])
   have hg := (sectionedPicardProjection_isFiberedInGroupoids hc ht).fiber_isGroupoid U
-  let f : x ⟶ y := Functor.Fiber.homMk _ U (m : x.1 ⟶ y.1)
+  let f : x ⟶ y := Functor.Fiber.homMk _ U (m : x.val ⟶ y.val)
   exact ⟨@asIso _ _ _ _ f (hg.all_isIso f)⟩
 
 /-- **Every object of the fibre over its scheme is isomorphic to the object attached to its
@@ -358,7 +358,7 @@ theorem kernelCoproductToIsoClass_injective (U : BigFppfOver B S hS) :
     Function.Injective (kernelCoproductToIsoClass (σ := σ) (hσ := hσ) hc ht U) := by
   rintro ⟨h, x⟩ ⟨h', x'⟩ hxy
   obtain ⟨e⟩ := Quotient.exact hxy
-  let m : SectionedPicardHom (kernelObject h x) (kernelObject h' x') := e.hom.1
+  let m : SectionedPicardHom (kernelObject h x) (kernelObject h' x') := e.hom.val
   have hl : m.toPicardHom.base.left = 𝟙 U :=
     (sectionedPicardFiberHom_base_left hc ht e.hom).trans
       ((eqToHom_trans _ _).trans (eqToHom_refl _ _))
@@ -367,7 +367,7 @@ theorem kernelCoproductToIsoClass_injective (U : BigFppfOver B S hS) :
   have hb : m.toPicardHom.base = 𝟙 _ := CostructuredArrow.hom_ext _ _ hl
   have hcl := picardClass_eq_picardMap m.toPicardHom
   rw [hb] at hcl
-  have hxx : x.1 = x'.1 := (picardClass_kernelObject h' x).symm.trans
+  have hxx : x.val = x'.val := (picardClass_kernelObject h' x).symm.trans
     (hcl.trans ((s.picardMap_id hc _ _).trans (picardClass_kernelObject h' x')))
   exact Sigma.ext rfl (heq_of_eq (Subtype.ext hxx))
 

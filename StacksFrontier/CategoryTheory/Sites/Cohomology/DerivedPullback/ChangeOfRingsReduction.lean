@@ -2,8 +2,7 @@ module
 
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ChangeOfRingsExactness
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ChangeOfRingsSheafification
-public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ChangeOfRingsSheafification
-public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatChangeOfRings
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatChangeOfRingsComparison
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.FactorizationThroughAnAuxiliaryTopos
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.KFlatPullbackAlongRingedTopoi
 
@@ -34,10 +33,13 @@ All of the following live in the namespace `Stacks.Sheaves.DerivedPullback.FlatE
 
 ## Implementation notes
 
-`Stacks.Sheaves.RingedToposModules.extendScalars` is `Stacks.Sheaves.ChangeOfRings.changeOfRings`
-by `rfl`, so `Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor` identifies the abstract
-extension of scalars with the one Tag 05V4 is stated for. The sheaf-condition argument it takes
-is `(Stacks.commRingSheafToRingSheaf O).property`, at
+`Stacks.Sheaves.RingedToposModules.extendScalars` and `Stacks.Sheaves.ChangeOfRings.changeOfRings`
+are the same sectionwise tensor product, sheafified by the sealed
+`Stacks.SheafOfModules.Tensor.sheafification` in the first and by Mathlib's in the second, so
+`Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor` followed by the comparison
+`Stacks.Sheaves.RingedToposModules.extendScalarsIsoFlatExtendScalars` of the two identifies the
+abstract extension of scalars with the one Tag 05V4 is stated for. The sheaf-condition argument
+it takes is `(Stacks.commRingSheafToRingSheaf O).property`, at
 `Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf O.obj`, not `O.property`, which is at
 `O.obj`.
 
@@ -46,7 +48,7 @@ morphism-of-sites hypothesis. In `pullbackPreservesIsFlat_of_auxHomG` the hypoth
 `(auxHomG f).u.IsMorphismOfSites Y.J (auxTopos f).J` is `f.u.IsMorphismOfSites Y.J X.J`, since
 `(auxHomG f).u = f.u` and `(auxTopos f).J = X.J` by `rfl`.
 
-Both ringed topoi are at `RingedTopos.{u, u, u}`, with the site, the rings and the modules in one
+Both ringed topoi are at `RingedSite.{u, u, u}`, with the site, the rings and the modules in one
 universe `u`, as `SheafOfModules.pullback`, `CategoryTheory.Functor.IsMorphismOfSites` and
 `Stacks.Sheaves.ModuleAdjunction.extendScalars` require.
 
@@ -87,7 +89,8 @@ def extendScalarsIsoChangeOfRings (α : O₁ ⟶ O₂) :
         ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).map α)
       ≅ Stacks.Sheaves.ChangeOfRings.changeOfRings.{u, u, u} J α :=
   Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor (J := J) α.hom
-    (Stacks.commRingSheafToRingSheaf O₁).property (Stacks.commRingSheafToRingSheaf O₂).property
+    (Stacks.commRingSheafToRingSheaf O₁).property (Stacks.commRingSheafToRingSheaf O₂).property ≪≫
+    Stacks.Sheaves.RingedToposModules.extendScalarsIsoFlatExtendScalars α
 
 /-- **Stacks Tag 05V4 for the abstract extension of scalars.** The left adjoint of restriction
 of scalars along a morphism of sheaves of commutative rings carries a flat sheaf of modules to
@@ -110,7 +113,7 @@ section Reduction
 
 open StacksPullbackFactorization
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

@@ -57,7 +57,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance]
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -167,9 +167,9 @@ The statement has no hypothesis and no class argument of its own: instance searc
 every class argument of `derivedPullback_toTensor_square_of_instances`. -/
 @[stacks 0FPH "for an arbitrary morphism of ringed topoi in the two-field sense of Tag 01D3, \
   part (2) (a morphism of the underlying topoi with its structure map, no functor between the \
-  underlying sites and no morphism-of-sites hypothesis), at RingedTopos.{u, u, u}, for all \
+  underlying sites and no morphism-of-sites hypothesis), at RingedSite.{u, u, u}, for all \
   complexes K, M; the statement carries no hypothesis or class argument"]
-theorem derivedPullback_toTensor_square {X Y : RingedTopos.{u, u, u}}
+theorem derivedPullback_toTensor_square {X Y : RingedSite.{u, u, u}}
     (f : AlgebraicGeometry.RingedToposHom X Y)
     (K M : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ) :
     (derivedPullback f).map

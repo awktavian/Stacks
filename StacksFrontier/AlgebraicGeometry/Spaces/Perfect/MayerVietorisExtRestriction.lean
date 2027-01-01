@@ -86,6 +86,11 @@ the structure maps of the triangle through a wrapper is what exhausts the heartb
 this chapter.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -123,36 +128,10 @@ theorem Functor.mapDerivedCategoryComp_inv_app_Q (F : C₁ ⥤ C₂) (G : C₂ �
 image of the localization. -/
 theorem Functor.mapDerivedCategoryIdIso_hom_app_Q (K : CochainComplex C₁ ℤ) :
     (𝟭 C₁).mapDerivedCategoryFactors.inv.app K ≫
-        Functor.mapDerivedCategoryIdIso.hom.app (DerivedCategory.Q.obj K) =
+        (Functor.mapDerivedCategoryIdIso _).hom.app (DerivedCategory.Q.obj K) =
       DerivedCategory.Q.map
         ((Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ)).hom.app K) := by
-  have hQh : Functor.mapDerivedCategoryIdIso.hom.app
-      (DerivedCategory.Qh.obj ((HomotopyCategory.quotient C₁ (ComplexShape.up ℤ)).obj K)) =
-      (𝟭 C₁).mapDerivedCategoryFactorsh.hom.app
-          ((HomotopyCategory.quotient C₁ (ComplexShape.up ℤ)).obj K) ≫
-        DerivedCategory.Qh.map ((Functor.mapHomotopyCategoryIdIso C₁
-          (ComplexShape.up ℤ)).hom.app
-            ((HomotopyCategory.quotient C₁ (ComplexShape.up ℤ)).obj K)) := by
-    simp [Functor.mapDerivedCategoryIdIso]
-  have hnat := (Functor.mapDerivedCategoryIdIso (C := C₁)).hom.naturality
-    ((DerivedCategory.quotientCompQhIso C₁).hom.app K)
-  dsimp only [Functor.comp_obj, Functor.id_obj, Functor.id_map] at hnat
-  rw [hQh, (𝟭 C₁).mapDerivedCategoryFactorsh_hom_app K] at hnat
-  simp only [Category.assoc] at hnat
-  have hcancel := (cancel_epi ((𝟭 C₁).mapDerivedCategory.map
-    ((DerivedCategory.quotientCompQhIso C₁).hom.app K))).1 hnat
-  have hkey : ((𝟭 C₁).mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv.app K ≫
-      (Functor.mapHomotopyCategoryIdIso C₁ (ComplexShape.up ℤ)).hom.app
-        ((HomotopyCategory.quotient C₁ (ComplexShape.up ℤ)).obj K) =
-      (HomotopyCategory.quotient C₁ (ComplexShape.up ℤ)).map
-        ((Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ)).hom.app K) :=
-    Category.id_comp _
-  have hnat₂ := (DerivedCategory.quotientCompQhIso C₁).hom.naturality
-    ((Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ)).hom.app K)
-  dsimp only [Functor.comp_map, Functor.id_obj] at hnat₂
-  rw [hcancel, Iso.inv_hom_id_app_assoc,
-    ← Category.assoc (DerivedCategory.Qh.map _) (DerivedCategory.Qh.map _),
-    ← Functor.map_comp, hkey, hnat₂, Iso.inv_hom_id_app_assoc]
+  rw [Functor.mapDerivedCategoryIdIso_hom_app, Iso.inv_hom_id_app_assoc]
 
 end Comparisons
 
@@ -181,7 +160,7 @@ derived adjunction.** -/
 theorem Adjunction.mapDerivedCategory_counit_eq (adj : L ⊣ R) :
     (Functor.mapDerivedCategoryComp R L).inv ≫
         NatTrans.mapDerivedCategory adj.counit ≫
-        Functor.mapDerivedCategoryIdIso.hom =
+        (Functor.mapDerivedCategoryIdIso _).hom =
       (Adjunction.mapDerivedCategory adj).counit := by
   refine Localization.natTrans_ext DerivedCategory.Q
     (HomologicalComplex.quasiIso D (ComplexShape.up ℤ)) fun K => ?_
@@ -209,7 +188,7 @@ comparison of the derived functor of the identity. -/
 theorem Adjunction.derivedCounit_app (adj : L ⊣ R) (E : DerivedCategory D) :
     (Functor.mapDerivedCategoryComp R L).inv.app E ≫
         (NatTrans.mapDerivedCategory adj.counit).app E ≫
-        Functor.mapDerivedCategoryIdIso.hom.app E =
+        (Functor.mapDerivedCategoryIdIso _).hom.app E =
       (Adjunction.mapDerivedCategory adj).counit.app E := by
   simpa only [NatTrans.comp_app] using
     NatTrans.congr_app (Adjunction.mapDerivedCategory_counit_eq adj) E
@@ -221,7 +200,7 @@ theorem Adjunction.shiftedHomMapDerivedCategoryEquiv_derivedCounit (adj : L ⊣ 
     adj.shiftedHomMapDerivedCategoryEquiv (R.mapDerivedCategory.obj E) F n
         ((Functor.mapDerivedCategoryComp R L).inv.app E ≫
           (NatTrans.mapDerivedCategory adj.counit).app E ≫
-          Functor.mapDerivedCategoryIdIso.hom.app E ≫ x) =
+          (Functor.mapDerivedCategoryIdIso _).hom.app E ≫ x) =
       ShiftedHom.map x R.mapDerivedCategory := by
   have h := adj.shiftedHomMapDerivedCategoryEquiv_counit E F n x
   rwa [← Adjunction.derivedCounit_app adj E, Category.assoc, Category.assoc] at h
@@ -233,7 +212,7 @@ theorem Adjunction.shiftedHomMapDerivedCategoryEquiv_symm_map (adj : L ⊣ R)
         (ShiftedHom.map x R.mapDerivedCategory) =
       (Functor.mapDerivedCategoryComp R L).inv.app E ≫
         (NatTrans.mapDerivedCategory adj.counit).app E ≫
-        Functor.mapDerivedCategoryIdIso.hom.app E ≫ x :=
+        (Functor.mapDerivedCategoryIdIso _).hom.app E ≫ x :=
   (AddEquiv.symm_apply_eq _).2
     (adj.shiftedHomMapDerivedCategoryEquiv_derivedCounit E F n x).symm
 
@@ -258,10 +237,10 @@ theorem derivedComparison_comp_derivedCounit (adj : L ⊣ R) (adjP : LP ⊣ RP)
           (Functor.mapDerivedCategoryComp R L).hom) ≫
         ((Functor.mapDerivedCategoryComp R L).inv ≫
           NatTrans.mapDerivedCategory adj.counit ≫
-          Functor.mapDerivedCategoryIdIso.hom) =
+          (Functor.mapDerivedCategoryIdIso _).hom) =
       (Functor.mapDerivedCategoryComp RP LP).inv ≫
         NatTrans.mapDerivedCategory adjP.counit ≫
-        Functor.mapDerivedCategoryIdIso.hom := by
+        (Functor.mapDerivedCategoryIdIso _).hom := by
   rw [← hc, NatTrans.mapDerivedCategory_comp]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
 
@@ -326,10 +305,10 @@ private theorem shiftedHomRestriction_eq_restrictions (adjU : shriekU ⊣ rU) (a
     shiftedHomRestriction
         ((Functor.mapDerivedCategoryComp rU shriekU).inv.app E ≫
           (NatTrans.mapDerivedCategory adjU.counit).app E ≫
-          Functor.mapDerivedCategoryIdIso.hom.app E)
+          (Functor.mapDerivedCategoryIdIso _).hom.app E)
         ((Functor.mapDerivedCategoryComp rV shriekV).inv.app E ≫
           (NatTrans.mapDerivedCategory adjV.counit).app E ≫
-          Functor.mapDerivedCategoryIdIso.hom.app E) F n x =
+          (Functor.mapDerivedCategoryIdIso _).hom.app E) F n x =
       ((adjU.shiftedHomMapDerivedCategoryEquiv (rU.mapDerivedCategory.obj E) F n).symm
           (ShiftedHom.map x rU.mapDerivedCategory),
         (adjV.shiftedHomMapDerivedCategoryEquiv (rV.mapDerivedCategory.obj E) F n).symm
@@ -415,10 +394,10 @@ def mayerVietorisShiftedHomBoundary (adjU : shriekU ⊣ rU) (adjV : shriekV ⊣ 
         (Functor.mapDerivedCategoryComp rV shriekV).hom.app E))
       ((Functor.mapDerivedCategoryComp rU shriekU).inv.app E ≫
         (NatTrans.mapDerivedCategory adjU.counit).app E ≫
-        Functor.mapDerivedCategoryIdIso.hom.app E)
+        (Functor.mapDerivedCategoryIdIso _).hom.app E)
       ((Functor.mapDerivedCategoryComp rV shriekV).inv.app E ≫
         (NatTrans.mapDerivedCategory adjV.counit).app E ≫
-        Functor.mapDerivedCategoryIdIso.hom.app E) δ F n (n + 1) rfl).comp
+        (Functor.mapDerivedCategoryIdIso _).hom.app E) δ F n (n + 1) rfl).comp
     (adjP.shiftedHomMapDerivedCategoryEquiv
       (rP.mapDerivedCategory.obj E) F n).symm.toAddMonoidHom
 
@@ -457,10 +436,10 @@ theorem mayerVietoris_shiftedHom_longExactSequence_restrictions
         (biprod.desc
           ((Functor.mapDerivedCategoryComp rU shriekU).inv.app E ≫
             (NatTrans.mapDerivedCategory adjU.counit).app E ≫
-            Functor.mapDerivedCategoryIdIso.hom.app E)
+            (Functor.mapDerivedCategoryIdIso _).hom.app E)
           ((Functor.mapDerivedCategoryComp rV shriekV).inv.app E ≫
             (NatTrans.mapDerivedCategory adjV.counit).app E ≫
-            Functor.mapDerivedCategoryIdIso.hom.app E)) δ ∈
+            (Functor.mapDerivedCategoryIdIso _).hom.app E)) δ ∈
       distTriang (DerivedCategory AX)) (n : ℤ) :
     Function.Exact
         (fun x : E ⟶ F⟦n⟧ =>
@@ -509,16 +488,16 @@ section Data
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -533,7 +512,7 @@ include adjU adjV adjP in
 composites of the derived functors.**  Its first map is the pair of the derived forms of the two
 comparisons of the square, and its second the sum of the two derived adjunction counits. -/
 theorem exists_mem_distTriang_edsDerivedShriekMayerVietoris
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ δ : E ⟶ (shriekP.mapDerivedCategory.obj
         ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
           (isEtale_edsInterHom B S hS hsq)).mapDerivedCategory.obj E))⟦(1 : ℤ)⟧,
@@ -555,12 +534,12 @@ theorem exists_mem_distTriang_edsDerivedShriekMayerVietoris
             ((Functor.mapDerivedCategoryComp (etaleModulePullback.{u, u} B S hS
                   (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)) shriekU).inv.app E ≫
               (NatTrans.mapDerivedCategory adjU.counit).app E ≫
-              Functor.mapDerivedCategoryIdIso.hom.app E)
+              (Functor.mapDerivedCategoryIdIso _).hom.app E)
             ((Functor.mapDerivedCategoryComp (etaleModulePullback.{u, u} B S hS
                   (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)) shriekV).inv.app E ≫
               (NatTrans.mapDerivedCategory adjV.counit).app E ≫
-              Functor.mapDerivedCategoryIdIso.hom.app E)) δ ∈
-        distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) := by
+              (Functor.mapDerivedCategoryIdIso _).hom.app E)) δ ∈
+        distTriang (DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) := by
   obtain ⟨δ₀, hδ₀⟩ := mem_distTriang_mayerVietoris B S hS hsq adjU adjV
     (edsShriekOpenComparison B S hS hsq adjU adjP)
     (edsShriekEtaleComparison B S hS hsq adjV adjP)
@@ -586,9 +565,9 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  (E F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  (E F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
 
 /-- **Restriction to the intersection of an elementary distinguished square, out of its open
 subspace, on shifted homomorphism groups.**  It is `CategoryTheory.comparisonShiftedHomMap` at
@@ -722,7 +701,7 @@ theorem edsDerivedHomBoundary_apply
             ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
               (isEtale_edsInterHom B S hS hsq)).mapDerivedCategory.obj E) F n).symm
           z)⟦(1 : ℤ)⟧' ≫
-        (shiftFunctorAdd' (DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+        (shiftFunctorAdd' (DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
           n 1 (n + 1) rfl).inv.app F :=
   mayerVietorisShiftedHomBoundary_apply _ _ _ _ _ E F δ n z
 

@@ -83,8 +83,8 @@ theorem exists_isGalois_of_torsor {M : Type*} [AddGroup M] [Finite M] (X : C) (�
     obtain ⟨m₂, hm₂⟩ := hex c₂
     obtain ⟨φ₁, hφ₁, -⟩ := key m₁ c₁ hm₁
     obtain ⟨φ₂, hφ₂, -⟩ := key m₂ c₂ hm₂
-    refine ⟨(φ₁.symm ≪≫ φ₂ : A ≅ A), ?_⟩
-    show F.map (φ₁.symm ≪≫ φ₂).hom c₁ = c₂
+    refine ⟨Aut.of (φ₁.symm ≪≫ φ₂), ?_⟩
+    change F.map (φ₁.symm ≪≫ φ₂).hom c₁ = c₂
     rw [← hφ₁, ← hφ₂]
     simp [← FintypeCat.comp_apply]
   have hgal : IsGalois A := (isGalois_iff_pretransitive F A).2 htrans
@@ -117,16 +117,16 @@ theorem exists_isGalois_of_torsor {M : Type*} [AddGroup M] [Finite M] (X : C) (�
         fun c' => htrans.exists_smul_eq c c'⟩
     rw [h1]
     refine (Nat.card_eq_of_bijective
-      (fun m : G => (m.2 : F.map (α m) a ∈ Set.range (F.map i)).choose)
+      (fun m : G => (m.property : F.map (α m) a ∈ Set.range (F.map i)).choose)
       ⟨fun m m' h => ?_, fun c' => ?_⟩).symm
-    · have hm := (m.2 : F.map (α m) a ∈ Set.range (F.map i)).choose_spec
-      have hm' := (m'.2 : F.map (α m') a ∈ Set.range (F.map i)).choose_spec
+    · have hm := (m.property : F.map (α m) a ∈ Set.range (F.map i)).choose_spec
+      have hm' := (m'.property : F.map (α m') a ∈ Set.range (F.map i)).choose_spec
       dsimp only at h
       rw [h] at hm
       exact Subtype.ext ((htors a _).unique hm.symm hm'.symm)
     · obtain ⟨m, hm⟩ := hex c'
       refine ⟨⟨m, c', hm.symm⟩, hinj ?_⟩
-      exact ((⟨m, c', hm.symm⟩ : G).2 :
+      exact ((⟨m, c', hm.symm⟩ : G).property :
         F.map (α m) a ∈ Set.range (F.map i)).choose_spec.trans hm
   exact ⟨A, i, c, hi, hc, hgal, hcard ▸ G.card_addSubgroup_dvd_card⟩
 
@@ -147,12 +147,13 @@ Its *group* is that automorphism group, `Aut (Over.mk p)`. -/
 def IsGaloisCover {Z : Scheme.{u}} (p : Z ⟶ Y) : Prop :=
   IsFinite p ∧ Etale p ∧ ConnectedSpace Z ∧
     ∀ (y : GeometricPoint Y) (a b : {s : y.source ⟶ Z // s ≫ p = y.hom}),
-      ∃ σ : Aut (Over.mk p), a.1 ≫ σ.hom.left = b.1
+      ∃ σ : Aut (Over.mk p), a.val ≫ σ.asIso.hom.left = b.val
 
 /-- The automorphisms of a finite étale cover in `FÉt_Y` are its automorphisms over `Y`. -/
 def autEquivOverAut (A : FiniteEtaleOver Y) : (A ≅ A) ≃ Aut (Over.mk A.hom) :=
   (Functor.FullyFaithful.ofFullyFaithful
-    (MorphismProperty.Over.forget (finiteEtale : MorphismProperty Scheme.{u}) ⊤ Y)).isoEquiv
+    (MorphismProperty.Over.forget (finiteEtale : MorphismProperty Scheme.{u}) ⊤ Y)).isoEquiv.trans
+    Aut.isoEquiv.symm
 
 /-- **A connected component of a torsor is a Galois cover.** Let `Y` be connected, let `x` be a
 geometric point of `Y`, and let a finite additive group `M` act on a finite étale cover `V` of
@@ -165,7 +166,8 @@ theorem exists_isGaloisCover_of_torsor [ConnectedSpace Y] (x : GeometricPoint Y)
     (htors : ∀ a b : finiteEtaleFiber x V, ∃! m : M, (finiteEtaleFiberFunctor x).map (α m) a = b)
     (a : finiteEtaleFiber x V) :
     ∃ (A : FiniteEtaleOver Y) (i : A ⟶ V) (c : finiteEtaleFiber x A), Mono i ∧
-      c.1 ≫ i.left = a.1 ∧ IsGaloisCover A.hom ∧ Nat.card (Aut (Over.mk A.hom)) ∣ Nat.card M := by
+      c.val ≫ i.left = a.val ∧ IsGaloisCover A.hom ∧ Nat.card (Aut
+          (Over.mk A.hom)) ∣ Nat.card M := by
   let : GaloisCategory (FiniteEtaleOver Y) :=
     IsGaloisCategory.toGaloisCategory (finiteEtaleFiberFunctor x)
   let : IsGaloisCategory (finiteEtaleFiberFintypeFunctor Y x ⋙ FintypeCat.incl) :=
@@ -182,8 +184,8 @@ theorem exists_isGaloisCover_of_torsor [ConnectedSpace Y] (x : GeometricPoint Y)
       IsGaloisCategory.fiberFunctor (finiteEtaleFiberFintypeFunctor Y z)
     have := (isGalois_iff_pretransitive (finiteEtaleFiberFintypeFunctor Y z) A).1 hgal
     obtain ⟨σ, hσ⟩ := this.exists_smul_eq (a : finiteEtaleFiber z A) (b : finiteEtaleFiber z A)
-    exact ⟨autEquivOverAut A σ, congrArg Subtype.val hσ⟩
-  · rw [← Nat.card_congr (autEquivOverAut A)]
+    exact ⟨autEquivOverAut A σ.asIso, congrArg Subtype.val hσ⟩
+  · rw [← Nat.card_congr (Aut.isoEquiv.trans (autEquivOverAut A))]
     exact hcard
 
 end Stacks.EtaleCohomology

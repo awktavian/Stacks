@@ -120,9 +120,11 @@ theorem range_comp_subset_of_isSelfComponent (Ψ : Y ⟶ Y) (hΨ : ∀ y, Ψ.bas
 /-- The fixed section of `φ` attached to a fixed section of a restricted self-map. -/
 def sigmaToFixedSections :
     (Σ i : {i : Fin (componentCount Y) // IsSelfComponent f φ i},
-      fixedSections (componentι f i.1 ≫ f) (componentSelfMap f φ i.1 i.2)) → fixedSections f φ :=
-  fun z => ⟨z.2.1 ≫ componentι f z.1.1, by rw [Category.assoc]; exact z.2.2.1, by
-    rw [Category.assoc, ← componentSelfMap_comp f φ z.1.1 z.1.2, ← Category.assoc, z.2.2.2]⟩
+      fixedSections (componentι f i.val ≫ f)
+          (componentSelfMap f φ i.val i.property)) → fixedSections f φ :=
+  fun z => ⟨z.2.val ≫ componentι f z.1.val, by rw [Category.assoc]; exact z.2.property.1, by
+    rw [Category.assoc, ← componentSelfMap_comp f φ z.1.val z.1.property, ← Category.assoc,
+        z.2.property.2]⟩
 
 omit [SmoothOfRelativeDimension 1 f] in
 /-- `sigmaToFixedSections` is a bijection. -/
@@ -135,26 +137,26 @@ theorem sigmaToFixedSections_bijective : Function.Bijective (sigmaToFixedSection
     obtain rfl := (cancel_mono (componentι f i)).1 h1
     rfl
   · intro x
-    obtain ⟨i, t, ht⟩ := exists_mem_range_componentι f (x.1.base default)
+    obtain ⟨i, t, ht⟩ := exists_mem_range_componentι f (x.val.base default)
     have hself : IsSelfComponent f φ i := by
       refine (range_comp_subset_or_disjoint f φ i).resolve_right fun hd => ?_
       refine Set.disjoint_left.mp hd ⟨t, ?_⟩ ⟨t, ht⟩
       rw [Scheme.Hom.comp_base, TopCat.comp_app, ht]
-      exact congrArg (fun z : Spec (.of k) ⟶ Y => z.base default) x.2.2
-    have hrange : Set.range x.1.base ⊆ Set.range (componentι f i).base := by
+      exact congrArg (fun z : Spec (.of k) ⟶ Y => z.base default) x.property.2
+    have hrange : Set.range x.val.base ⊆ Set.range (componentι f i).base := by
       rintro _ ⟨s, rfl⟩
-      exact ⟨t, ht.trans (congrArg x.1.base (Subsingleton.elim _ _))⟩
-    have hg : IsOpenImmersion.lift (componentι f i) x.1 hrange ≫ componentι f i = x.1 :=
+      exact ⟨t, ht.trans (congrArg x.val.base (Subsingleton.elim _ _))⟩
+    have hg : IsOpenImmersion.lift (componentι f i) x.val hrange ≫ componentι f i = x.val :=
       IsOpenImmersion.lift_fac _ _ _
-    refine ⟨⟨⟨i, hself⟩, ⟨IsOpenImmersion.lift (componentι f i) x.1 hrange,
-      by rw [← Category.assoc, hg]; exact x.2.1, ?_⟩⟩, Subtype.ext hg⟩
+    refine ⟨⟨⟨i, hself⟩, ⟨IsOpenImmersion.lift (componentι f i) x.val hrange,
+      by rw [← Category.assoc, hg]; exact x.property.1, ?_⟩⟩, Subtype.ext hg⟩
     apply (cancel_mono (componentι f i)).1
-    rw [Category.assoc, componentSelfMap_comp, ← Category.assoc, hg, x.2.2]
+    rw [Category.assoc, componentSelfMap_comp, ← Category.assoc, hg, x.property.2]
 
 /-- **The fixed sections split over the components sent into themselves.** -/
 def fixedSectionsEquivSigma :
     fixedSections f φ ≃ Σ i : {i : Fin (componentCount Y) // IsSelfComponent f φ i},
-      fixedSections (componentι f i.1 ≫ f) (componentSelfMap f φ i.1 i.2) :=
+      fixedSections (componentι f i.val ≫ f) (componentSelfMap f φ i.val i.property) :=
   (Equiv.ofBijective _ (sigmaToFixedSections_bijective f φ)).symm
 
 section Frobenius

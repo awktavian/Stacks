@@ -84,16 +84,16 @@ flatness of `F` over `X` at `x̄` by Stacks 05VW part (2) applied to the cartesi
 vertical morphisms are identities, whose flatness hypothesis is flatness of `φ_i`. -/
 theorem isFlatOver_id_of_isEtale_cover {X : AlgebraicSpaces B S hS} {ι : Type v}
     {U : ι → AlgebraicSpaces B S hS} (φ : ∀ i, U i ⟶ X)
-    (hφ : ∀ i, IsEtale B S hS (φ i).hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hφ : ∀ i, IsEtale B S hS (φ i).hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite]
-    (hcov : ∀ x : points B S hS X.1, ∃ (i : ι) (u : points B S hS (U i).1),
-      pointsMap B S hS (U i).1 (φ i).hom u = x)
-    (hflat : ∀ i, IsFlatOver B S hS (U i).2 (𝟙 (U i) : U i ⟶ U i).hom
+    (hcov : ∀ x : points B S hS X.obj, ∃ (i : ι) (u : points B S hS (U i).obj),
+      pointsMap B S hS (U i).obj (φ i).hom u = x)
+    (hflat : ∀ i, IsFlatOver B S hS (U i).property (𝟙 (U i) : U i ⟶ U i).hom
       ((modulePullback B S hS (φ i)).obj F)) :
-    IsFlatOver B S hS X.2 (𝟙 X : X ⟶ X).hom F := by
+    IsFlatOver B S hS X.property (𝟙 X : X ⟶ X).hom F := by
   refine (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS (𝟙 X) F).2 fun xbar ↦ ?_
   obtain ⟨i, u, hu⟩ := hcov xbar.image
-  obtain ⟨ubar, -, hval⟩ := exists_geometricPoint_lift_of_isEtale B S hS (U i).2 X.2
+  obtain ⟨ubar, -, hval⟩ := exists_geometricPoint_lift_of_isEtale B S hS (U i).property X.property
     (φ i).hom (hφ i) xbar u hu
   have : ((modulePullback B S hS (φ i)).obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS (φ i) F inferInstance
@@ -118,12 +118,12 @@ theorem isFlatOver_id_of_etale_cover_of_representable {T : BigFppfOver B S hS} {
     (hp : ∀ k, AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (p k)))
     (hcov : ∀ t : (BigFppfOver.toScheme B S hS).obj T,
       ∃ k, t ∈ Set.range ((BigFppfOver.toScheme B S hS).map (p k)))
-    (F : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
+    (F : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
     [F.IsQuasicoherentOnSite]
-    (hflat : ∀ k, IsFlatOver B S hS (schemeSpace (W k)).2
+    (hflat : ∀ k, IsFlatOver B S hS (schemeSpace (W k)).property
       (𝟙 (schemeSpace (W k)) : schemeSpace (W k) ⟶ schemeSpace (W k)).hom
       ((modulePullback B S hS (schemeSpaceMap (p k))).obj F)) :
-    IsFlatOver B S hS (schemeSpace T).2
+    IsFlatOver B S hS (schemeSpace T).property
       (𝟙 (schemeSpace T) : schemeSpace T ⟶ schemeSpace T).hom F := by
   refine isFlatOver_id_of_isEtale_cover B S hS (fun k ↦ schemeSpaceMap (p k))
     (fun k ↦ isEtale_schemeSpaceMap B S hS (W k) (p k) (hp k)) F (fun x ↦ ?_) hflat

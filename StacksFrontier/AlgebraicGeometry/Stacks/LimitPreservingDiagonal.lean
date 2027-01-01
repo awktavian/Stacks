@@ -68,8 +68,8 @@ componentwise maps `AlgebraicGeometry.Stack.splitFiberMap` of strict split fibre
 2-cell is, on every colimit generator, the canonical base-change comparison of the fibred
 1-morphism underlying `f`. -/
 abbrev IsFullyFaithfulOnAffineLimits (f : 𝒳 ⟶ 𝒴) : Prop :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   ∀ (I : Type v) [Category.{w} I] [IsCofiltered I]
     (D : I ⥤ BigAffineFppf B S hS) (c : Cone D),
     IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c) →

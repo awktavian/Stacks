@@ -241,8 +241,8 @@ private theorem toCotangent_eq_of_appLE_toCotangent_eq (h : i ≫ p = j)
     (I : Ideal Γ(X, U)) (J : Ideal Γ(Y, V))
     (hI : RingHom.ker (i.app U).hom = I) (hJ : RingHom.ker (j.app V).hom = J)
     (hIJ : ∀ a ∈ J, (p.appLE V U hUV).hom a ∈ I) (c c' : J)
-    (hcc : I.toCotangent ⟨(p.appLE V U hUV).hom (c : Γ(Y, V)), hIJ _ c.2⟩ =
-      I.toCotangent ⟨(p.appLE V U hUV).hom (c' : Γ(Y, V)), hIJ _ c'.2⟩) :
+    (hcc : I.toCotangent ⟨(p.appLE V U hUV).hom (c : Γ(Y, V)), hIJ _ c.property⟩ =
+      I.toCotangent ⟨(p.appLE V U hUV).hom (c' : Γ(Y, V)), hIJ _ c'.property⟩) :
     J.toCotangent c = J.toCotangent c' := by
   let _ : Algebra Γ(Y, V) Γ(X, U) := (p.appLE V U hUV).hom.toAlgebra
   let _ : Algebra Γ(X, U) Γ(Z, i ⁻¹ᵁ U) := (i.app U).hom.toAlgebra
@@ -256,13 +256,13 @@ private theorem toCotangent_eq_of_appLE_toCotangent_eq (h : i ≫ p = j)
   have hiso : Function.Bijective ((Z.presheaf.map (eqToHom hVeq).op).hom) :=
     ConcreteCategory.bijective_of_isIso _
   have hsurj : Function.Surjective (algebraMap Γ(Y, V) Γ(Z, i ⁻¹ᵁ U)) := by
-    show Function.Surjective (j.appLE V (i ⁻¹ᵁ U) hVeq.le).hom
+    change Function.Surjective (j.appLE V (i ⁻¹ᵁ U) hVeq.le).hom
     rw [Scheme.Hom.appLE, hres]
     exact hiso.2.comp (surjective_app_of_le_coborderRange j V hV hVc)
   have hJker : J = RingHom.ker (algebraMap Γ(Y, V) Γ(Z, i ⁻¹ᵁ U)) := by
     refine hJ.symm.trans ?_
     ext a
-    show (j.app V).hom a = 0 ↔ (j.appLE V (i ⁻¹ᵁ U) hVeq.le).hom a = 0
+    change (j.app V).hom a = 0 ↔ (j.appLE V (i ⁻¹ᵁ U) hVeq.le).hom a = 0
     rw [Scheme.Hom.appLE, hres, CommRingCat.comp_apply]
     exact ⟨fun ha => by rw [ha, map_zero], fun ha => hiso.1 (by rw [ha, map_zero])⟩
   have hIJ' : J ≤ Ideal.comap (Algebra.ofId Γ(Y, V) Γ(X, U)) I := fun a ha => hIJ a ha
@@ -385,7 +385,7 @@ private theorem mono_conormalTransitivitySections
   have hJ := ker_app_eq_of_affineModel j V hV J eJ heJ
   have hchar := isInducedConormalSheafMap_conormalTransitivityMap i j p h U hU V hV hUV I J
     eI heI eJ heJ
-  have key := fun c : J => hchar c ⟨(p.appLE V U hUV).hom (c : Γ(Y, V)), hmem _ c.2⟩ rfl
+  have key := fun c : J => hchar c ⟨(p.appLE V U hUV).hom (c : Γ(Y, V)), hmem _ c.property⟩ rfl
   have hex : ∀ x, ∃ a : J, (Stacks.Conormal.affineConormalIsoCotangent j V hV J eJ heJ).inv.hom
       (J.toCotangent a) = x := fun x => by
     obtain ⟨a, ha⟩ := J.toCotangent_surjective
@@ -400,9 +400,9 @@ private theorem mono_conormalTransitivitySections
   obtain ⟨a, hx⟩ := hex x
   obtain ⟨a', hy⟩ := hex y
   have h3 : (Stacks.Conormal.affineConormalIsoCotangent i U hU I eI heI).inv.hom
-        (I.toCotangent ⟨(p.appLE V U hUV).hom (a : Γ(Y, V)), hmem _ a.2⟩) =
+        (I.toCotangent ⟨(p.appLE V U hUV).hom (a : Γ(Y, V)), hmem _ a.property⟩) =
       (Stacks.Conormal.affineConormalIsoCotangent i U hU I eI heI).inv.hom
-        (I.toCotangent ⟨(p.appLE V U hUV).hom (a' : Γ(Y, V)), hmem _ a'.2⟩) := by
+        (I.toCotangent ⟨(p.appLE V U hUV).hom (a' : Γ(Y, V)), hmem _ a'.property⟩) := by
     rw [← key a, ← key a', hx, hy, hxy]
   rw [← hx, ← hy,
     toCotangent_eq_of_appLE_toCotangent_eq i j p h U V hV hVc hUV hVeq

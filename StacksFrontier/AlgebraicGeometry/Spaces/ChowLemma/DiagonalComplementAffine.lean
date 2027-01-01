@@ -92,7 +92,7 @@ closed subspace of it by
 structure morphism of `U` is used only for the closed immersion, and separatedness of `X` only
 for the self-product. -/
 theorem isAffineSpace_underlying_diagonalComplement (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom)
+    (hsep : IsSeparated B S hS U.obj.hom.hom)
     (hU : IsAffineSpace B S hS (underlying B S hS X U).obj)
     (hX : IsAbsolutelySeparated B S hS hZ X.obj) :
     IsAffineSpace B S hS

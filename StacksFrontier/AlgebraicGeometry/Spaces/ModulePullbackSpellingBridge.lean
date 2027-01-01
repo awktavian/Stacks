@@ -74,6 +74,18 @@ That is not stylistic: each step forces the kernel to identify two spellings of 
 each identification is affordable on its own, and the chain of them is not.  Splitting the term
 across declarations gives each its own budget.
 
+*Why the universes of `X` and `Y` are named.*  The section variables are
+`X : RingedSite.{u, v, w}` and `Y : RingedSite.{u', v', w'}`, not `{X Y : RingedSite}`.  Unnamed
+universes are metavariables while a statement is elaborated, and the unifier normalizes a level
+such as `max u v (w + 1)`, the universe of the objects of `X.Topos`, by sorting on the names of
+those metavariables, so the levels it gives `CategoryStruct.id`, `≫` or
+`MorphismOfTopoi.pushforward` need not be spelled as in the types of the declarations they meet.
+The kernel's quick equality test compares universe levels syntactically, and on a term headed by
+a projection such as `Functor.obj` or `CategoryStruct.comp` a failed test makes it unfold rather
+than compare arguments: two spellings of one universe make it evaluate the sheaves of modules
+involved down to their scalar actions.  Named universes are sorted by name, and these are the
+names the declarations of `AlgebraicGeometry.RingedToposHom` and of its direct images use.
+
 *Why the universes are redone here.*
 `moduleSheafFunctor_map_pushforwardModulesIso_hom_app` of
 `GradedAlgebraUnitEssentiallySmall` is the statement that the comparison of the two spellings is
@@ -132,7 +144,7 @@ Nothing here raises a compiler limit or disables a linter.
 open CategoryTheory CategoryTheory.Sheaf Opposite
 open Stacks.Sheaves.ToposPullback Stacks.Sheaves.ToposPushforward
 
-universe w v u v' u'
+universe w w' v u v' u'
 
 namespace CategoryTheory.Adjunction
 
@@ -218,7 +230,8 @@ namespace AlgebraicGeometry.RingedToposHom
 
 open Stacks.Sheaves.RingedToposModules Stacks.Sheaves.GradedAlgebraEssentiallySmall
 
-variable {X Y : AlgebraicGeometry.RingedTopos}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat)]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat)]
   [X.J.HasSheafCompose (CategoryTheory.forget₂ CommRingCat RingCat)]
@@ -398,7 +411,7 @@ untransported spelling followed by the comparison
 `AlgebraicGeometry.Space.modulePushforwardIso` of the two direct images.  This is
 `CategoryTheory.Adjunction.unit_app_ofNatIsoRight` at the transport
 `AlgebraicGeometry.Space.modulePullbackAdjunction` is defined by. -/
-theorem unit_modulePullbackAdjunction_app (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem unit_modulePullbackAdjunction_app (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackAdjunction B S hS f).unit.app M
       = (pullbackAdjPushforwardModules
             (smallEtaleRingedToposModulesHom B S hS f)).unit.app M ≫
@@ -423,8 +436,8 @@ theorem modulePushforwardIso_eq :
 spaces.  This is
 `AlgebraicGeometry.RingedToposHom.moduleSheafFunctor_map_pushforwardModulesIso` read on a
 section. -/
-theorem pushforwardModulesIso_hom_app_val_app (N : Modules.{u, u} B S hS X.1 X.2)
-    (W : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem pushforwardModulesIso_hom_app_val_app (N : Modules.{u, u} B S hS X.obj X.property)
+    (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ((modulePushforward B S hS f).obj N).val.obj W) :
     ((smallEtaleRingedToposHom B S hS f).pushforwardModulesIso.hom.app N).val.app W y = y :=
   (moduleSheafFunctor_map_hom_app
@@ -439,8 +452,8 @@ theorem pushforwardModulesIso_hom_app_val_app (N : Modules.{u, u} B S hS X.1 X.2
 sections.**  The two modules have the same underlying sheaf of sets, so the cast
 `Stacks.Sheaves.RingedToposModules.eqToIso_hom_app_val_app` produces is a cast along a proof of
 reflexivity. -/
-theorem eqToIso_pushforwardModules_hom_app_val_app (N : Modules.{u, u} B S hS X.1 X.2)
-    (W : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem eqToIso_pushforwardModules_hom_app_val_app (N : Modules.{u, u} B S hS X.obj X.property)
+    (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ((modulePushforward B S hS f).obj N).val.obj W) :
     ((eqToIso (pushforwardModules_eq_modulePushforward B S hS f)).hom.app N).val.app W y = y :=
   (eqToIso_hom_app_val_app (pushforwardModules_eq_modulePushforward B S hS f) N W y).trans rfl
@@ -499,8 +512,8 @@ identification of the two restrictions of scalars by
 the identity.
 
 This is what identifies the two spellings of the unit of the Stacks 03D7 adjunction. -/
-theorem modulePushforwardIso_hom_app_val_app (N : Modules.{u, u} B S hS X.1 X.2)
-    (W : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem modulePushforwardIso_hom_app_val_app (N : Modules.{u, u} B S hS X.obj X.property)
+    (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ((modulePushforward B S hS f).obj N).val.obj W) :
     ((modulePushforwardIso B S hS f).hom.app N).val.app W y = y :=
   (isoTrans_hom_app_val_app (smallEtaleRingedToposHom B S hS f).pushforwardModulesIso
@@ -515,7 +528,7 @@ underlying sheaves of sets.**  Neither the comparison of the two spellings of th
 nor the identification of the two restrictions of scalars changes the underlying sheaf of sets,
 which both direct images present as `AlgebraicGeometry.Space.smallEtaleDirectImage`. -/
 theorem moduleSheafFunctor_map_modulePushforwardIso_hom_app
-    (N : Modules.{u, u} B S hS X.1 X.2) :
+    (N : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).map
         ((modulePushforwardIso B S hS f).hom.app N)
@@ -531,16 +544,16 @@ theorem moduleSheafFunctor_map_modulePushforwardIso_hom_app
 /-- Evaluating a composite of morphisms of `𝒪_Y`-modules on a section is evaluating the two
 factors in turn.  Stated at `AlgebraicGeometry.Space.Modules` rather than at the sheaves of
 modules of a ringed topos, which is what keeps the `rfl` affordable. -/
-private theorem comp_val_app_apply_modules {M₁ M₂ M₃ : Modules.{u, u} B S hS Y.1 Y.2}
-    (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃) (W : (SmallEtale B S hS Y.1)ᵒᵖ) (s : M₁.val.obj W) :
+private theorem comp_val_app_apply_modules {M₁ M₂ M₃ : Modules.{u, u} B S hS Y.obj Y.property}
+    (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃) (W : (SmallEtale B S hS Y.obj)ᵒᵖ) (s : M₁.val.obj W) :
     (a ≫ b).val.app W s = b.val.app W (a.val.app W s) :=
   rfl
 
 /-- **The two spellings of the unit of the Stacks 03D7 adjunction agree on sections.**  The
 transported unit of `AlgebraicGeometry.Space.modulePullbackAdjunction` and the untransported one
 differ by the comparison of the two direct images, which is the identity on sections. -/
-theorem modulePullbackAdjunction_unit_val_app (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (W : (SmallEtale B S hS Y.1)ᵒᵖ) (s : M.val.obj W) :
+theorem modulePullbackAdjunction_unit_val_app (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (W : (SmallEtale B S hS Y.obj)ᵒᵖ) (s : M.val.obj W) :
     ((modulePullbackAdjunction B S hS f).unit.app M).val.app W s
       = ((pullbackAdjPushforwardModules
           (smallEtaleRingedToposModulesHom B S hS f)).unit.app M).val.app W s :=
@@ -555,7 +568,7 @@ theorem modulePullbackAdjunction_unit_val_app (M : Modules.{u, u} B S hS Y.1 Y.2
 same section.**  Both are the chart projection of the direct image applied to a value of the
 unit, and the two units agree on sections. -/
 theorem modulePullbackUnitSection_eq_modulePullbackChartSection
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (s : M.val.obj (op d.V)) :
     modulePullbackUnitSection B S hS f M d s = modulePullbackChartSection B S hS f M d s :=
   congrArg

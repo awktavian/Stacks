@@ -127,7 +127,7 @@ public theorem exists_isPullback_finiteEtale_of_isEquivalence_of_fullyFaithful
           j₀ i
   let eV₀ : F.obj v ≅ J.obj y₀ := MorphismProperty.Over.isoMk
     (h₀.isoPullback ≪≫ pullbackSymmetry j₀ f₀) (by
-      show (h₀.isoPullback ≪≫ pullbackSymmetry j₀ f₀).hom ≫
+      change (h₀.isoPullback ≪≫ pullbackSymmetry j₀ f₀).hom ≫
         pullback.snd f₀ j₀ = pullback.snd pi i'
       simpa only [Iso.trans_hom, Category.assoc, pullbackSymmetry_hom_comp_snd] using
         h₀.isoPullback_hom_fst)
@@ -136,7 +136,7 @@ public theorem exists_isPullback_finiteEtale_of_isEquivalence_of_fullyFaithful
     (MorphismProperty.Over.forget (finiteEtale : MorphismProperty Scheme.{u}) ⊤ U).mapIso
         eVY ≪≫
       Over.isoMk (pullbackSymmetry y.hom j) (by
-        show (pullbackSymmetry y.hom j).hom ≫ pullback.fst j y.hom =
+        change (pullbackSymmetry y.hom j).hom ≫ pullback.fst j y.hom =
           pullback.snd y.hom j
         exact pullbackSymmetry_hom_comp_fst y.hom j)
   exact ⟨y.left, y.hom, eVYOver.hom.left ≫ pullback.snd j y.hom,
@@ -284,7 +284,8 @@ pair by Stacks 0ALJ (`IsAdicComplete.henselianRing` and `henselianPair_of_hensel
 henselian pair feeds Stacks 09ZS, lifting `Y₀` to a finite étale `Y → X`, and is also hypothesis
 (2) of Stacks 0BM6, which supplies the full faithfulness of restriction that the descent step
 needs, as `fullyFaithful_finiteEtaleRestriction_of_annihilated_of_henselian`. -/
-@[stacks 0BLS]
+@[stacks 0BLS "Hⁱ_𝔪(A) is local cohomology in the coreflection model of Stacks 0A6Q; \
+V₀ = Y₀ ×_{X₀} U₀ and V = Y ×_X U are recorded as cartesian squares"]
 public theorem exists_finiteEtale_extension_of_localCohomology_annihilated
     (S : LocalLefschetzSituation.{u})
     (h1 : ∃ n, ∀ x : localCohomologyModule S.A (maximalIdeal S.A)

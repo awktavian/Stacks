@@ -123,13 +123,13 @@ algebraic spaces, the global sections of the small étale inverse image `y⁻¹ 
 part (3) are in bijection with the global sections of the spaces-étale inverse image of the
 spaces-étale sheaf corresponding to `F` under the comparison equivalence of Stacks 03G1. -/
 noncomputable def smallEtaleSectionsEquiv {T Y : AlgebraicSpaces B S hS} (y : T ⟶ Y)
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))) :
-    (⊤_ (Sheaf (SmallEtale.topology B S hS T.1) (Type (u + 1))) ⟶
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) :
+    (⊤_ (Sheaf (SmallEtale.topology B S hS T.obj) (Type (u + 1))) ⟶
         (smallToposMorphism B S hS y).inverseImage.obj F) ≃
       (terminalSpacesEtaleSheaf B S hS T ⟶ (spacesEtaleInverseImage B S hS y).obj
         ((smallEtaleToposEquiv B S hS Y).inverse.obj F)) :=
   have hT : IsTerminal ((smallEtaleToposEquiv B S hS T).inverse.obj
-      (⊤_ (Sheaf (SmallEtale.topology B S hS T.1) (Type (u + 1))))) :=
+      (⊤_ (Sheaf (SmallEtale.topology B S hS T.obj) (Type (u + 1))))) :=
     terminalIsTerminal.isTerminalObj _ _
   (((smallEtaleToposEquiv B S hS T).symm.toAdjunction.homEquiv _ _).symm).trans
     (Iso.homCongr (hT.uniqueUpToIso (terminalSpacesEtaleSheaf_isTerminal B S hS T))

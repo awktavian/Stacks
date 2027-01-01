@@ -726,7 +726,7 @@ private lemma constantPoints_isPullback (hℓ : ℓ.Prime) :
   · apply (cancel_mono (inv (Functor.LaxMonoidal.ε (algSpec (.of A))))).mp
     exact Subsingleton.elim _ _
   · simp only [Iso.refl_hom]
-    rfl
+    exact (Category.id_comp _).trans (Category.comp_id _).symm
   · apply Over.OverMorphism.ext
     refine Eq.trans ?_ (congrArg Over.Hom.left (Category.comp_id _)).symm
     rw [Over.comp_left, asIso_hom, ε_algSpec_left]

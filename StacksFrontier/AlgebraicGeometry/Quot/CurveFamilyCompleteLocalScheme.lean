@@ -70,7 +70,7 @@ theorem relocalizeYonedaIso_hom_app_comp (V : BigFppfOver B W hW) :
         yoneda.map (Over.homMk V.hom : (Over.map h).obj V ⟶ Over.mk h) =
       OverShriek.relocalizeToYoneda h (yoneda.obj V) := by
   ext T p
-  exact Over.OverMorphism.ext (Over.w p.1.2)
+  exact Over.OverMorphism.ext (Over.w p.val.2)
 
 /-- Transporting `CategoryTheory.OverShriek.relocalizeYonedaIso` along an isomorphism `o` and a
 morphism `t` with `o.hom ≫ t` the structure morphism gives the structure morphism of the
@@ -107,17 +107,17 @@ proper curve over the residue field. -/
 theorem dimension_adicFibre_zero_le_one (F : CurveFamily B hZ)
     (hF : F.base = Over.mk (structureToIntegers (hZ := hZ) A hA))
     (X : AlgebraicSpaces B (Spec (.of A)) hA)
-    (e1 : (OverShriek.relocalizePresheafFunctor (structureToIntegers (hZ := hZ) A hA)).obj X.1 ≅
+    (e1 : (OverShriek.relocalizePresheafFunctor (structureToIntegers (hZ := hZ) A hA)).obj X.obj ≅
       F.total.obj)
     (he1 : e1.hom ≫ F.toBaseYonedaOfEq hF =
-      OverShriek.relocalizeToYoneda (structureToIntegers (hZ := hZ) A hA) X.1) :
+      OverShriek.relocalizeToYoneda (structureToIntegers (hZ := hZ) A hA) X.obj) :
     Space.dimension B (Spec (.of A)) hA
       (Space.adicFibre A (maximalIdeal A) B hA (Space.contains_adicThickening A _ B hA)
-        (Space.toYonedaId B (Spec (.of A)) hA X.1) 0)
-      (Space.isAlgebraicSpace_adicFibre A _ B hA (Space.contains_adicThickening A _ B hA) X.2
-        (Space.toYonedaId B (Spec (.of A)) hA X.1) 0) ≤ 1 := by
+        (Space.toYonedaId B (Spec (.of A)) hA X.obj) 0)
+      (Space.isAlgebraicSpace_adicFibre A _ B hA (Space.contains_adicThickening A _ B hA) X.property
+        (Space.toYonedaId B (Spec (.of A)) hA X.obj) 0) ≤ 1 := by
   -- `Λ` of the defining square of the adic fibre
-  have sq := (IsPullback.of_hasPullback (Space.toYonedaId B (Spec (.of A)) hA X.1)
+  have sq := (IsPullback.of_hasPullback (Space.toYonedaId B (Spec (.of A)) hA X.obj)
     (yoneda.map (Space.adicThickeningMap A (maximalIdeal A) B hA
       (Space.contains_adicThickening A _ B hA) 0))).map
     (OverShriek.relocalizePresheafFunctor (structureToIntegers (hZ := hZ) A hA))
@@ -138,7 +138,7 @@ theorem dimension_adicFibre_zero_le_one (F : CurveFamily B hZ)
       (Space.adicThickeningObject A (maximalIdeal A) B hA
         (Space.contains_adicThickening A _ B hA) 0) ≪≫ yoneda.mapIso overIso0
   have cf : (OverShriek.relocalizePresheafFunctor (structureToIntegers (hZ := hZ) A hA)).map
-      (Space.toYonedaId B (Spec (.of A)) hA X.1) ≫ e2.hom = e1.hom ≫ F.toBaseYonedaOfEq hF := by
+      (Space.toYonedaId B (Spec (.of A)) hA X.obj) ≫ e2.hom = e1.hom ≫ F.toBaseYonedaOfEq hF := by
     rw [he1]
     exact relocalize_map_relocalizeToYoneda _ _
   let toG : (Over.map (structureToIntegers (hZ := hZ) A hA)).obj
@@ -177,7 +177,7 @@ theorem dimension_adicFibre_zero_le_one (F : CurveFamily B hZ)
       inv_hom_id := by rw [← comp_totalMap, φ.inv_hom_id, id_totalMap] }
   let eT : (OverShriek.relocalizePresheafFunctor (structureToIntegers (hZ := hZ) A hA)).obj
         (Space.adicFibre A (maximalIdeal A) B hA (Space.contains_adicThickening A _ B hA)
-          (Space.toYonedaId B (Spec (.of A)) hA X.1) 0) ≅
+          (Space.toYonedaId B (Spec (.of A)) hA X.obj) 0) ≅
       yoneda.obj (integerSiteObject B hZ (Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact
         X0.hom (Space.contains_adicThickening A (maximalIdeal A) B hA 0))) :=
     eΛ ≪≫ (ObjectProperty.ι _).mapIso eTot
@@ -203,25 +203,25 @@ theorem exists_iso_schemeSpace_of_isAdicComplete [IsAdicComplete (maximalIdeal A
   set ε := E.counitIso.app Fy
   set Λ := OverShriek.relocalizePresheafFunctor g
   -- the identification of `Λ X` with the total space of `F`
-  let e1 : Λ.obj X.1 ≅ F.total.obj :=
+  let e1 : Λ.obj X.obj ≅ F.total.obj :=
     ((spacesOverSmallerBaseFunctorForgetIso B (Spec (.of A)) integerBase hA hZ g).app X).symm ≪≫
       ((ObjectProperty.ι _ ⋙ Over.forget _).mapIso ε)
   have hF' : F.base = Over.mk g := hF
-  have he1 : e1.hom ≫ F.toBaseYonedaOfEq hF' = OverShriek.relocalizeToYoneda g X.1 := by
+  have he1 : e1.hom ≫ F.toBaseYonedaOfEq hF' = OverShriek.relocalizeToYoneda g X.obj := by
     rw [← Space.relocalizeToYoneda_eq B (Spec (.of A)) integerBase hA hZ g X]
     simp only [e1]
     exact congrArg (_ ≫ ·) (Over.w ε.hom.hom)
   -- properness of `X` over `Spec A`
-  set fX := Space.toYonedaId B (Spec (.of A)) hA X.1
+  set fX := Space.toYonedaId B (Spec (.of A)) hA X.obj
   have hP : Space.IsProper B (Spec (.of A)) hA fX := by
-    refine (Space.isProper_relocalizeToYoneda_iff B (Spec (.of A)) integerBase hA hZ g X.1
-      X.2).1 ?_
+    refine (Space.isProper_relocalizeToYoneda_iff B (Spec (.of A)) integerBase hA hZ g X.obj
+      X.property).1 ?_
     rw [← he1, Space.isProper_isIso_comp_iff B integerBase hZ e1.hom]
     exact (F.ofBaseEq hF).proper
   -- the closed fibre of `X` has dimension at most one
   have hdim : Space.dimension B (Spec (.of A)) hA
       (Space.adicFibre A (maximalIdeal A) B hA (Space.contains_adicThickening A _ B hA) fX 0)
-      (Space.isAlgebraicSpace_adicFibre A _ B hA (Space.contains_adicThickening A _ B hA) X.2
+      (Space.isAlgebraicSpace_adicFibre A _ B hA (Space.contains_adicThickening A _ B hA) X.property
         fX 0) ≤ 1 :=
     dimension_adicFibre_zero_le_one A hA F hF' X e1 he1
   obtain ⟨Y, hY, fY, -, hproj, eX, heX⟩ :=
@@ -229,7 +229,7 @@ theorem exists_iso_schemeSpace_of_isAdicComplete [IsAdicComplete (maximalIdeal A
       (fun hX hY fX fY hpX hsY hfY g hg hgc =>
         Space.existsUnique_adicFibreMap_eq A (maximalIdeal A) B hA
           (Space.contains_adicThickening A _ B hA) hX hY fX fY hpX hsY hfY g hg hgc)
-      X.2 fX hP hdim
+      X.property fX hP hdim
   -- transport back along `Λ`
   let overIso : (Over.map g).obj (siteObject B (Spec (.of A)) hA hY fY) ≅
       integerSiteObject B hZ hY :=
@@ -248,7 +248,7 @@ theorem exists_iso_schemeSpace_of_isAdicComplete [IsAdicComplete (maximalIdeal A
           yoneda.map t') := by
         simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Category.assoc]
         rfl
-    _ = e1.inv ≫ OverShriek.relocalizeToYoneda g X.1 := by
+    _ = e1.inv ≫ OverShriek.relocalizeToYoneda g X.obj := by
         rw [relocalizeYonedaIso_app_trans_comp _ overIso t' hmap,
           relocalize_map_relocalizeToYoneda]
     _ = F.toBaseYonedaOfEq hF' := by

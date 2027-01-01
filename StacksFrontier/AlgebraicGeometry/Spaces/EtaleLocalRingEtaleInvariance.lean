@@ -201,7 +201,7 @@ neighbourhoods of its image in `X`.  On charts it is
 `AlgebraicGeometry.Space.smallEtalePostcomp`, and the lift of the geometric point is
 unchanged. -/
 def SmallEtaleNeighborhood.postcomp {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
+    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.obj) :
     SmallEtaleNeighborhood y ⥤ SmallEtaleNeighborhood (geometricPointMap φ.hom y) where
   obj A :=
     { chart := (smallEtalePostcomp B S hS φ hφ).obj A.chart
@@ -220,11 +220,11 @@ def SmallEtaleNeighborhood.postcomp {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X
 étale neighbourhoods commutes strictly: postcomposition changes nothing but the structure
 arrow of a chart, and the comparison changes nothing at all. -/
 theorem SmallEtaleNeighborhood.postcomp_comp_ofSmallEtale {Y X : AlgebraicSpaces B S hS}
-    (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
+    (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.obj) :
     SmallEtaleNeighborhood.postcomp B S hS φ hφ y ⋙
-        EtaleNeighborhood.ofSmallEtale X.2 (geometricPointMap φ.hom y) =
-      EtaleNeighborhood.ofSmallEtale Y.2 y ⋙
-        EtaleNeighborhood.postcomp B S hS Y.2 X.2 φ.hom hφ y :=
+        EtaleNeighborhood.ofSmallEtale X.property (geometricPointMap φ.hom y) =
+      EtaleNeighborhood.ofSmallEtale Y.property y ⋙
+        EtaleNeighborhood.postcomp B S hS Y.property X.property φ.hom hφ y :=
   rfl
 
 /-- Postcomposition with an étale morphism is initial on small étale neighbourhoods: it is so
@@ -232,27 +232,27 @@ after composing with the fully faithful comparison to the general étale neighbo
 `AlgebraicGeometry.Space.EtaleNeighborhood.initial_postcomp` and
 `AlgebraicGeometry.Space.EtaleNeighborhood.initial_ofSmallEtale`. -/
 theorem SmallEtaleNeighborhood.initial_postcomp {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
+    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.obj) :
     (SmallEtaleNeighborhood.postcomp B S hS φ hφ y).Initial := by
-  have h₁ := EtaleNeighborhood.initial_ofSmallEtale B S hS Y.2 y
-  have h₂ := EtaleNeighborhood.initial_postcomp B S hS Y.2 X.2 φ.hom hφ y
+  have h₁ := EtaleNeighborhood.initial_ofSmallEtale B S hS Y.property y
+  have h₂ := EtaleNeighborhood.initial_postcomp B S hS Y.property X.property φ.hom hφ y
   have h₃ : (SmallEtaleNeighborhood.postcomp B S hS φ hφ y ⋙
-      EtaleNeighborhood.ofSmallEtale X.2 (geometricPointMap φ.hom y)).Initial := by
+      EtaleNeighborhood.ofSmallEtale X.property (geometricPointMap φ.hom y)).Initial := by
     rw [SmallEtaleNeighborhood.postcomp_comp_ofSmallEtale]
     infer_instance
   exact Functor.initial_of_comp_full_faithful _
-    (EtaleNeighborhood.ofSmallEtale X.2 (geometricPointMap φ.hom y))
+    (EtaleNeighborhood.ofSmallEtale X.property (geometricPointMap φ.hom y))
 
 /-! ### The étale local ring is unchanged -/
 
 /-- Postcomposition carries the diagram of sections of the structure presheaf of `X` to the
 diagram of sections of the structure presheaf of `Y`, on the nose. -/
 theorem SmallEtaleNeighborhood.postcomp_op_comp_sections {Y X : AlgebraicSpaces B S hS}
-    (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
+    (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.obj) :
     (SmallEtaleNeighborhood.postcomp B S hS φ hφ y).op ⋙
         SmallEtaleNeighborhood.sections (x := geometricPointMap φ.hom y)
-          (liftedStructurePresheaf B S hS X.1) =
-      SmallEtaleNeighborhood.sections (x := y) (liftedStructurePresheaf B S hS Y.1) :=
+          (liftedStructurePresheaf B S hS X.obj) =
+      SmallEtaleNeighborhood.sections (x := y) (liftedStructurePresheaf B S hS Y.obj) :=
   rfl
 
 /-- The étale local ring of an algebraic space at a geometric point is unchanged by an étale
@@ -262,15 +262,15 @@ morphism: the stalk of the structure sheaf of `Y` at `ȳ` is the stalk of the st
 This is the first equality of Stacks 04KF, before the restriction to scheme charts; it is also
 the remark opening the proof of Stacks 08IQ. -/
 noncomputable def etaleLocalRingIsoOfIsEtale {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
-    etaleLocalRing B S hS Y.1 y ≅
-      etaleLocalRing B S hS X.1 (geometricPointMap φ.hom y) :=
+    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.obj) :
+    etaleLocalRing B S hS Y.obj y ≅
+      etaleLocalRing B S hS X.obj (geometricPointMap φ.hom y) :=
   have := SmallEtaleNeighborhood.initial_postcomp B S hS φ hφ y
   HasColimit.isoOfNatIso
       (eqToIso (SmallEtaleNeighborhood.postcomp_op_comp_sections B S hS φ hφ y).symm) ≪≫
     Functor.Final.colimitIso (SmallEtaleNeighborhood.postcomp B S hS φ hφ y).op
       (SmallEtaleNeighborhood.sections (x := geometricPointMap φ.hom y)
-        (liftedStructurePresheaf B S hS X.1))
+        (liftedStructurePresheaf B S hS X.obj))
 
 /-! ### Stacks 04KF, the first equality -/
 

@@ -253,9 +253,9 @@ theorem bijective_presheafFiberCompToPi (P : Sheaf K (Type (max w w₂)))
     let l (i : ι) : E i ⟶ A i := IsCofiltered.minToLeft (A i) (A' i)
     let r (i : ι) : E i ⟶ A' i := IsCofiltered.minToRight (A i) (A' i)
     obtain ⟨V', t', -, N, n, c, b, -, -, hc, hb, hcov, hmono, hdis⟩ := hglue V₀ t₀
-      (fun i => (E i).1) (fun i => (E i).2) (fun i => (r i).1) (fun i => (r i).2)
+      (fun i => (E i).obj) (fun i => (E i).val) (fun i => (r i).hom) (fun i => (r i).map_val)
     let x (i : ι) : PUnit.{max w w₂ + 1} ⟶ P.obj.obj (op (N i)) := TypeCat.ofHom fun _ =>
-      P.obj.map (b i ≫ (l i).1).op (s i)
+      P.obj.map (b i ≫ (l i).hom).op (s i)
     have hx : ∀ ⦃T : D⦄ ⦃i j : ι⦄ (p : T ⟶ N i) (q : T ⟶ N j), p ≫ c i = q ≫ c j →
         x i ≫ P.obj.map p.op = x j ≫ P.obj.map q.op := by
       intro T i j p q hpq
@@ -273,7 +273,7 @@ theorem bijective_presheafFiberCompToPi (P : Sheaf K (Type (max w w₂)))
     rw [hσi, ← hs i]
     change (Phi i).toPresheafFiber (N i) (n i) P.obj (P.obj.map (b i ≫ _).op (s i)) = _
     rw [(Phi i).toPresheafFiber_w_apply, Functor.map_comp_apply, hb i]
-    exact congrArg (fun z => (Phi i).toPresheafFiber (W i) z P.obj (s i)) (l i).2
+    exact congrArg (fun z => (Phi i).toPresheafFiber (W i) z P.obj (s i)) (l i).map_val
 
 end
 

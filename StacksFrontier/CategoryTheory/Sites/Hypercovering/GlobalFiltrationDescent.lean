@@ -168,6 +168,20 @@ factorisation of the canonical comparison is at a free hypercovering universe `w
 `WEqualsLocallyBijective` and `Precoverage.IsStableUnderComposition` and lives at `max u v w`,
 which is what Tag 01GJ forces on the degeneration it rests on.
 
+*The final presheaf is read off the hypercovering.*  `globalFiltered`, `globalFilteredMap`,
+`globalGradedToPageInfinity` and the statements about the graded and the abutment identifications
+pass `_` for the presheaf argument of `hypercoverPresheafGradedIso`,
+`hypercoverPresheafAbutment`, `hypercoverPresheafFiltrationFunctor` and
+`HypercoveringOf.Hom.filteredMap`, so that it is the final presheaf in the type
+`HypercoveringOfTerminal J` of the hypercovering.  Written out as `⊤_ (Cᵒᵖ ⥤ Type v)` here it is
+not syntactically that term (a definition carries its proof of `HasTerminal` as an auxiliary
+theorem, such as `globalSpectralSequenceAt._proof_1`), and as `terminal` is reducible the
+elaborator unfolds the two spellings instead of comparing arguments: matching the infinity page
+of the refinement map against the source of `hypercoverPresheafGradedIso` then unfolds the
+spectral sequence (its subobjects and the double complex), which is beyond the heartbeat budget.
+The statements that meet the bottom-row edge map and the Čech cohomology of
+`GlobalDegeneration.lean` keep the written spelling, which is the one those declarations use.
+
 ## References
 
 * [Stacks Project, Tag 09VZ](https://stacks.math.columbia.edu/tag/09VZ)
@@ -300,7 +314,7 @@ The spelling is the one `hypercoverPresheafGradedIso` presents the graded pieces
 makes `FilteredObject.gr` -- a cokernel, hence data computed from the object -- agree on the nose
 below. -/
 abbrev globalFiltered (K : HypercoveringOfTerminal.{w} J) (n : ℕ) :=
-  (hypercoverPresheafFiltrationFunctor J (⊤_ (Cᵒᵖ ⥤ Type v)) K (n : ℤ)).obj F
+  (hypercoverPresheafFiltrationFunctor J _ K (n : ℤ)).obj F
 
 /-- **The morphism of filtered abutments a refinement of hypercoverings of the final presheaf
 induces**: `CochainComplex.Filtered.inducedFilteredObjectMap` of the Čech pullback on the filtered
@@ -312,7 +326,7 @@ spellings of the filtered abutment are identified. -/
 abbrev globalFilteredMap {K L : HypercoveringOfTerminal.{w} J} (ψ : L.Hom K) (n : ℕ) :
     globalFiltered.{w} J F K n ⟶ globalFiltered.{w} J F L n :=
   CochainComplex.Filtered.inducedFilteredObjectMap
-    (ψ.filteredMap J (⊤_ (Cᵒᵖ ⥤ Type v)) F) (n : ℤ)
+    (ψ.filteredMap J _ F) (n : ℤ)
 
 omit [HasBinaryProducts C] [HasExt.{max (max u v) (max v w)}
     (Sheaf J.toGrothendieck AddCommGrpCat.{max (max u v) (max v w)})] in
@@ -325,10 +339,10 @@ bottom row, which is where the degeneration meets the filtration. -/
 lemma globalGradedIso_naturality {K L : HypercoveringOfTerminal.{w} J} (ψ : L.Hom K) (p q : ℕ) :
     CategoryTheory.SpectralSequence.Hom.mapPageInfinity
           (globalSpectralSequenceAtMap.{w} J F ψ) (p, q) ≫
-        (hypercoverPresheafGradedIso J (⊤_ (Cᵒᵖ ⥤ Type v)) L F p q).hom =
-      (hypercoverPresheafGradedIso J (⊤_ (Cᵒᵖ ⥤ Type v)) K F p q).hom ≫
+        (hypercoverPresheafGradedIso J _ L F p q).hom =
+      (hypercoverPresheafGradedIso J _ K F p q).hom ≫
         (FilteredObject.gr (p : ℤ)).map (globalFilteredMap.{w} J F ψ (p + q)) :=
-  ψ.hypercoverPresheafGradedIso_naturality J (⊤_ (Cᵒᵖ ⥤ Type v)) F p q
+  ψ.hypercoverPresheafGradedIso_naturality J _ F p q
 
 omit [HasBinaryProducts C] [HasExt.{max (max u v) (max v w)}
     (Sheaf J.toGrothendieck AddCommGrpCat.{max (max u v) (max v w)})] in
@@ -340,11 +354,11 @@ arbitrary total degree, and it is
 lemma globalFilteredMap_hom_comp_abutmentIso {K L : HypercoveringOfTerminal.{w} J}
     (ψ : L.Hom K) (n : ℕ) :
     (globalFilteredMap.{w} J F ψ n).hom ≫
-        ((hypercoverPresheafAbutment J (⊤_ (Cᵒᵖ ⥤ Type v)) L).abutmentIso n).hom.app F =
-      ((hypercoverPresheafAbutment J (⊤_ (Cᵒᵖ ⥤ Type v)) K).abutmentIso n).hom.app F := by
+        ((hypercoverPresheafAbutment J _ L).abutmentIso n).hom.app F =
+      ((hypercoverPresheafAbutment J _ K).abutmentIso n).hom.app F := by
   rw [hypercoverPresheafAbutment_abutmentIso_hom_app,
     hypercoverPresheafAbutment_abutmentIso_hom_app, Category.id_comp, Category.id_comp]
-  exact ψ.homologyMap_filteredMap_comp_abutmentIso J (⊤_ (Cᵒᵖ ⥤ Type v)) n F
+  exact ψ.homologyMap_filteredMap_comp_abutmentIso J _ n F
 
 omit [HasBinaryProducts C] in
 /-- **The passage from the sections over the final presheaf to global cohomology does not move
@@ -394,7 +408,7 @@ transformations the two filtrations are compared as functors, argumentwise, and 
 immediate. -/
 lemma globalAbutment_abutmentIso_hom (K : HypercoveringOfTerminal.{w} J) (n : ℕ) :
     ((globalAbutment J K).abutmentIso n).hom =
-      ((hypercoverPresheafAbutment J (⊤_ (Cᵒᵖ ⥤ Type v)) K).abutmentIso n).hom ≫
+      ((hypercoverPresheafAbutment J _ K).abutmentIso n).hom ≫
         (globalCohomologyAbutmentIso J K n).hom :=
   rfl
 
@@ -423,7 +437,7 @@ lemma globalFilteredMap_natTrans_comp_globalStepToAbutment
   exact (Category.assoc _ _ _).symm.trans
     ((globalFilteredMap_hom_comp_abutmentIso.{w} J F ψ n =≫
         (globalCohomologyAbutmentIso J L n).hom.app F).trans
-      (((hypercoverPresheafAbutment J (⊤_ (Cᵒᵖ ⥤ Type v)) K).abutmentIso n).hom.app F ≫=
+      (((hypercoverPresheafAbutment J _ K).abutmentIso n).hom.app F ≫=
         globalCohomologyAbutmentIso_hom_app_eq.{w} J F K L n))
 
 omit [HasBinaryProducts C] in
@@ -443,6 +457,7 @@ lemma isIso_globalStepToAbutment_zero (K : HypercoveringOfTerminal.{w} J) (n : �
 
 /-! ### The canonical comparison factored through the abutment of [Stacks, Tag 09VX] -/
 
+omit [HasBinaryProducts C] in
 /-- **The canonical comparison of [Stacks, Tag 09VY], factored through the abutment of
 [Stacks, Tag 09VX]**: `cechCohomologyToPageTwoZero` followed by the bottom-row edge map of the
 abutment of [Stacks, Tag 09VX] and then by the passage to global cohomology.  This is
@@ -459,6 +474,7 @@ lemma cechCohomologyToPageTwoZero_comp_bottomRowEdge_comp (K : HypercoveringOfTe
 
 /-! ### The bottom step of the filtration is the image of the canonical comparison -/
 
+omit [HasBinaryProducts C] in
 /-- **The canonical comparison of [Stacks, Tag 09VY] is `cechCohomologyToPageTwoZero` followed by
 the bottom-row edge map of the abutment of [Stacks, Tag 09VY]**: that edge map is the one of
 [Stacks, Tag 09VX] followed by the passage to global cohomology
@@ -472,18 +488,21 @@ lemma cechCohomologyToPageTwoZero_comp_globalBottomRowEdge (K : HypercoveringOfT
       (Category.assoc _ _ _).symm).trans
     (cechCohomologyToPageTwoZero_comp_bottomRowEdge_comp.{w} J F K i)
 
+omit [HasBinaryProducts C] [HasExt (Sheaf J.toGrothendieck AddCommGrpCat)] in
 /-- `cechCohomologyToPageTwoZero` is an isomorphism, being `cechToPageTwoZero`.  The two spellings
 of its source are identified here, once, exactly as `mono_cechCohomologyToPageTwoZero` does. -/
 lemma isIso_cechCohomologyToPageTwoZero (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :
     IsIso (cechCohomologyToPageTwoZero.{w} J F K i) :=
   isIso_cechToPageTwoZero.{w} J F K i
 
+omit [HasBinaryProducts C] [HasExt (Sheaf J.toGrothendieck AddCommGrpCat)] in
 /-- `cechCohomologyToPageTwoZero` is an epimorphism, being an isomorphism. -/
 lemma epi_cechCohomologyToPageTwoZero (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :
     Epi (cechCohomologyToPageTwoZero.{w} J F K i) :=
   have := isIso_cechCohomologyToPageTwoZero.{w} J F K i
   IsIso.epi_of_iso _
 
+omit [HasBinaryProducts C] in
 /-- **The canonical comparison of [Stacks, Tag 09VY] is `cechCohomologyToPageTwoZero`, followed
 by an epimorphism onto the bottom step `F^iH^i(𝓕)` of the abutment filtration, followed by the
 inclusion of that step into global cohomology**: this is
@@ -501,6 +520,7 @@ lemma cechCohomologyToPageTwoZero_comp_globalStepToAbutment
       ((globalAbutment J K).bottomRowEdge_app_eq i F).symm).trans
     (cechCohomologyToPageTwoZero_comp_globalBottomRowEdge.{w} J F K i)
 
+omit [HasBinaryProducts C] in
 /-- **Every cohomology class in the bottom step `F^iH^i(𝓕)` of the abutment filtration carried by
 a hypercovering of the final presheaf is the image of a Čech class under the canonical comparison
 of [Stacks, Tag 09VY]**, in the same degree and on the same hypercovering.
@@ -540,7 +560,7 @@ def globalGradedToPageInfinity (K : HypercoveringOfTerminal.{w} J) (p q : ℕ) :
       (globalSpectralSequenceAt.{w} J F K).pageInfinity (p, q) :=
   FilteredObject.grMapπ (FilteredObject.succHom (p : ℤ))
       (globalFiltered.{w} J F K (p + q)) ≫
-    (hypercoverPresheafGradedIso J (⊤_ (Cᵒᵖ ⥤ Type v)) K F p q).inv
+    (hypercoverPresheafGradedIso J _ K F p q).inv
 
 omit [HasBinaryProducts C] [HasExt.{max (max u v) (max v w)}
     (Sheaf J.toGrothendieck AddCommGrpCat.{max (max u v) (max v w)})] in
@@ -568,7 +588,7 @@ lemma globalFilteredMap_natTrans_comp_grMapπ {K L : HypercoveringOfTerminal.{w}
       (globalGradedToPageInfinity.{w} J F K p q ≫
           CategoryTheory.SpectralSequence.Hom.mapPageInfinity
             (globalSpectralSequenceAtMap.{w} J F ψ) (p, q)) ≫
-        (hypercoverPresheafGradedIso J (⊤_ (Cᵒᵖ ⥤ Type v)) L F p q).hom := by
+        (hypercoverPresheafGradedIso J _ L F p q).hom := by
   unfold globalGradedToPageInfinity
   rw [Category.assoc, Category.assoc, globalGradedIso_naturality, Iso.inv_hom_id_assoc]
   exact (FilteredObject.grMapπ_map (FilteredObject.succHom (p : ℤ))

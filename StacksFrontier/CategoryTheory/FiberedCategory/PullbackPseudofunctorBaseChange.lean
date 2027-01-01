@@ -100,7 +100,7 @@ public theorem cmpUnderlying_comp_right (cF : CartStruct p f F) (cG : CartStruct
     cmpUnderlying (CartStruct.comp cF cK) (CartStruct.comp cG cK) x =
       Fiber.fiberInclusion.map (K.map (cmpMor cF cG x)) := by
   have hv : p.IsHomLift (𝟙 W') (Fiber.fiberInclusion.map (K.map (cmpMor cF cG x))) :=
-    (K.map (cmpMor cF cG x)).2
+    (K.map (cmpMor cF cG x)).property
   have hFx : (CartStruct.comp cF cK).proj x = cK.proj (F.obj x) ≫ cF.proj x := rfl
   have hGx : (CartStruct.comp cG cK).proj x = cK.proj (G.obj x) ≫ cG.proj x := rfl
   have hnat : Fiber.fiberInclusion.map (K.map (cmpMor cF cG x)) ≫ cK.proj (G.obj x) =
@@ -192,7 +192,7 @@ variable {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {T V Z : 𝒮}
 /-- The chosen cartesian structure of `b`, read over a composite `ε ≫ f` that `b` is equal to. -/
 public def cartPullbackOfEq {f : V ⟶ T} {ε : Z ⟶ V} {b : Z ⟶ T} (h : ε ≫ f = b) :
     CartStruct p (ε ≫ f) (fiberPullback (p := p) b) where
-  proj w := IsPreFibered.pullbackMap w.2 b
+  proj w := IsPreFibered.pullbackMap w.property b
   isCart w := by subst h; exact (cartPullback (p := p) (ε ≫ f)).isCart w
   naturality ψ := fiberPullbackMap_comm b ψ
 
@@ -235,14 +235,14 @@ change is reduced by this to the two operations the chosen-pullback language has
 public theorem cmpMor_comp_cartPullback_cartPullbackOfEq {f : V ⟶ T}
     {F : p.Fiber T ⥤ p.Fiber V} (cA : CartStruct p f F) {γ : Z ⟶ V} {q : Z ⟶ T}
     (hq : γ ≫ f = q) (w : p.Fiber T) (m : F.obj w ⟶ Functor.pullbackFiber p w f)
-    (hm : Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap w.2 f = cA.proj w) :
+    (hm : Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap w.property f = cA.proj w) :
     cmpMor (CartStruct.comp cA (cartPullback γ)) (cartPullbackOfEq hq) w =
       Functor.pullbackFiberHom m γ ≫ (Functor.pullbackFiberCompIso' w f γ q hq).hom := by
   have hL := cmpMor_incl_comp_proj (CartStruct.comp cA (cartPullback γ))
     (cartPullbackOfEq hq) w
   have hR : Fiber.fiberInclusion.map
         (Functor.pullbackFiberHom m γ ≫ (Functor.pullbackFiberCompIso' w f γ q hq).hom) ≫
-        IsPreFibered.pullbackMap w.2 q =
+        IsPreFibered.pullbackMap w.property q =
       (CartStruct.comp cA (cartPullback γ)).proj w := by
     simp only [Functor.map_comp, Category.assoc]
     rw [Functor.pullbackFiberCompIso'_hom_fac, Functor.pullbackFiberHom_fac_assoc, hm]

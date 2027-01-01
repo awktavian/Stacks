@@ -202,7 +202,8 @@ private theorem universallyClosed_of_isPullback_of_universallyClosed
     {X Y X₁ Y₁ : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y₁ ⟶ Y} {f₁ : X₁ ⟶ Y₁} {g' : X₁ ⟶ X}
     (sq : IsPullback g' f₁ f g) (huc : UniversallyClosed B S hS f.hom) :
     UniversallyClosed B S hS f₁.hom :=
-  universallyClosed_of_isPullback B S hS X₁.2 X.2 Y₁.2 Y.2 f.hom g.hom huc
+  universallyClosed_of_isPullback B S hS X₁.property X.property Y₁.property Y.property
+    f.hom g.hom huc
     (sq.map (ObjectProperty.ι _)).flip
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -296,7 +297,7 @@ factorization through the normalization of Stacks 0822",
   ega "III 7.8.10" "partial"]
 theorem steinFactorization_of_universallyClosed (huc : UniversallyClosed B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) :
-    let hfqc := isQuasiCompact_of_universallyClosed B S hS X.2 Y.2 f.hom huc
+    let hfqc := isQuasiCompact_of_universallyClosed B S hS X.property Y.property f.hom huc
     toNormalizationInQcqs f hfqc hfqs ≫ normalizationInQcqsHom B S hS f hfqc hfqs = f ∧
       (UniversallyClosed B S hS (toNormalizationInQcqs f hfqc hfqs).hom ∧
         IsQuasiCompact B S hS (toNormalizationInQcqs f hfqc hfqs).hom ∧
@@ -334,7 +335,7 @@ theorem steinFactorization_of_universallyClosed (huc : UniversallyClosed B S hS 
   have sqι : IsPullback g'.hom f₁.hom f.hom g.hom := sq.map (ObjectProperty.ι _)
   have huc₁ := universallyClosed_of_isPullback_of_universallyClosed sq huc
   have hf₁qc : IsQuasiCompact B S hS f₁.hom :=
-    isQuasiCompact_of_universallyClosed B S hS X₁.2 Y₁.2 f₁.hom huc₁
+    isQuasiCompact_of_universallyClosed B S hS X₁.property Y₁.property f₁.hom huc₁
   have hf₁qs : IsQuasiSeparated B S hS f₁.hom := isQuasiSeparated_of_isPullback B S hS sqι hfqs
   obtain ⟨e, ⟨he1, he2⟩, heuniq⟩ :=
     existsUnique_iso_normalizationInQcqs_of_isPullback_of_isFlat f hfqc hfqs huc sq hg sqP h hq hp

@@ -163,7 +163,7 @@ private theorem exists_shortExact_bundleTwist {T : Scheme.{u}} (E : T.Modules) (
       Stacks.ProjectiveBundleSplitting.epi_tautologicalMap E (bundlePieces E)⟩
   have := hτ
   have hLinv : AlgebraicGeometry.SheafOfModules.IsInvertible (bundle E).presheaf
-      (bundle E).ringCatSheaf.2 (bundleTwist E) := isInvertible_bundleTwist E
+      (bundle E).ringCatSheaf.property (bundleTwist E) := isInvertible_bundleTwist E
   exact ⟨kernel τ, kernel.ι τ, τ, kernel.condition τ,
     { exact := ShortComplex.exact_kernel τ },
     Stacks.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_kernel_of_epi_isInvertible_pred

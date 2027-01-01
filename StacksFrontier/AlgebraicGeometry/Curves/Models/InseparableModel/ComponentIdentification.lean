@@ -96,10 +96,10 @@ private theorem range_specialFiberι_eq_union :
   ext x
   refine ⟨fun hx => mem_range_jC₁_or_mem_range_jE x hx, ?_⟩
   rintro (⟨y, rfl⟩ | ⟨y, rfl⟩)
-  · show (jC₁ ≫ X_to_R).base y = _
+  · change (jC₁ ≫ X_to_R).base y = _
     rw [jC₁_comp_X_to_R, Scheme.Hom.comp_apply]
     exact Spec_algebraMap_Rk_apply _
-  · show (jE ≫ X_to_R).base y = _
+  · change (jE ≫ X_to_R).base y = _
     rw [jE_comp_X_to_R, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
     exact Spec_algebraMap_Rk_apply _
 
@@ -151,7 +151,7 @@ theorem specialFiber_components :
   refine ⟨ZC, ZE, fun h => hCE ?_, fun Z => ?_, ?_, ?_⟩
   · exact Set.preimage_subset_preimage_iff (hr ▸ Set.subset_union_left) |>.mp
       (congrArg Subtype.val h).le
-  · rcases eq_or_eq_of_range_eq_union hemb hCi hCc hEi hEc hr Z.2 with h | h
+  · rcases eq_or_eq_of_range_eq_union hemb hCi hCc hEi hEc hr Z.property with h | h
     · exact .inl (Subtype.ext h)
     · exact .inr (Subtype.ext h)
   · exact @specialFiberComponentIdeal_eq_ker situation _ _ jC₁ isClosedImmersion_jC₁

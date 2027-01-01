@@ -82,7 +82,7 @@ theorem formWedge_formOne_right (p : ℕ) (V : X.Opens)
 theorem formOne_res {V W : X.Opens} (h : V ≤ W) :
     (relativeDifferentialForms f ((0 : ℕ) : ℤ)).presheaf.map (homOfLE h).op (formOne W) =
       formOne (f := f) V :=
-  (deRhamAlgebras f).exterior.one.2 (homOfLE h).op
+  (deRhamAlgebras f).exterior.one.property (homOfLE h).op
 
 end AlgebraicGeometry.Scheme.Hom
 

@@ -56,7 +56,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- An open subscheme of the scheme underlying an object of the big fppf site over `S` again
 belongs to the site: it is no larger than the ambient scheme. -/
 theorem contains_coe_opens : B.Contains V.toScheme :=
-  (Scheme.size_coe_opens_le _ V).trans_lt T.left.2
+  (Scheme.size_coe_opens_le _ V).trans_lt T.left.property
 
 /-- The object of the big fppf site over `S` given by an open subscheme of the scheme
 underlying an object `T`, with the structure morphism obtained by composing the open

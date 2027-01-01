@@ -72,7 +72,7 @@ public instance isAffine_isClosedUnderFiniteCoproducts :
     rintro _ ⟨F, -⟩
     have hT : IsInitial (colimit F : Scheme.{u}) :=
       (IsColimit.equivOfNatIsoOfIso F.uniqueFromEmpty _ _
-        (by exact Cocone.ext (Iso.refl _) (by rintro ⟨⟨⟩⟩))).1 (colimit.isColimit F)
+        (by exact Cocone.ext (Iso.refl _) (by rintro ⟨⟨⟩⟩))).toFun (colimit.isColimit F)
     have : IsEmpty (colimit F : Scheme.{u}) := isInitial_iff_isEmpty.1 ⟨hT⟩
     exact isAffine_of_isEmpty
   have h2 : ObjectProperty.IsClosedUnderColimitsOfShape

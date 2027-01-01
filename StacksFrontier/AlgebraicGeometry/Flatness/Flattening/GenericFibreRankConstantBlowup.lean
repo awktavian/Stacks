@@ -97,7 +97,7 @@ theorem exists_finite_opens_constant_fiberRank {X S : Scheme.{u}} [QuasiSeparate
         F.fiberRank b = F.fiberRank (ξ t) := by
     intro t
     have hcl := hξcl' (t : S)
-    have hmemU : g.base (ξ (t : S)) ∈ U := by rw [hξ (t : S)]; exact t.2
+    have hmemU : g.base (ξ (t : S)) ∈ U := by rw [hξ (t : S)]; exact t.property
     obtain ⟨W, hWmem, hWprop⟩ :=
       exists_opens_forall_fiberRank_eq_of_isFlatOverAt_fibre_dense g hg F (ξ (t : S)) hcl
         (hflat (ξ (t : S)) hmemU hcl)
@@ -107,7 +107,7 @@ theorem exists_finite_opens_constant_fiberRank {X S : Scheme.{u}} [QuasiSeparate
   choose A hAaff hAmem hAprop using hstep
   -- A finite subcover of `U`.
   obtain ⟨s, hs⟩ := hU.elim_finite_subcover (fun t : (U : Set S) => (A t : Set S))
-    (fun t => (A t).2) fun t ht => Set.mem_iUnion.mpr ⟨⟨t, ht⟩, hAmem ⟨t, ht⟩⟩
+    (fun t => (A t).is_open') fun t ht => Set.mem_iUnion.mpr ⟨⟨t, ht⟩, hAmem ⟨t, ht⟩⟩
   -- The pieces, indexed by the values the rank takes on that subcover.
   set m : ↥(U : Set S) → ℕ := fun t => F.fiberRank (ξ (t : S))
   set N : Finset ℕ := s.image m
@@ -141,7 +141,7 @@ theorem exists_finite_opens_constant_fiberRank {X S : Scheme.{u}} [QuasiSeparate
       from by simp]
     refine (Finset.finite_toSet _).isCompact_biUnion fun t _ => ?_
     rw [Opens.coe_inf]
-    exact hU.inter_of_isOpen (hAaff t).isCompact U.2 (A t).2
+    exact hU.inter_of_isOpen (hAaff t).isCompact U.is_open' (A t).is_open'
   · exact fun v b hb hbcl => hrank v b hb hbcl
 
 /-- **The generic-fibre rank may be assumed constant after a `U`-admissible blowup.** In the

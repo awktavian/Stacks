@@ -273,9 +273,9 @@ normal"]
 def closedPointDivisorSections :
     Additive ((Γ(pullback U.hom (genericPointInclusion X), ⊤))ˣ) →+
       DirectSum ↥(closedPoints X)
-        fun x : closedPoints X => (integerSkyscraper.{u, v} X x.1).obj.obj (op U) where
+        fun x : closedPoints X => (integerSkyscraper.{u, v} X x.val).obj.obj (op U) where
   toFun a := directSumOfFiniteSupport
-    (fun x : closedPoints X => integerSkyscraperDivisorOfPoint.{u, v} U x.1 a)
+    (fun x : closedPoints X => integerSkyscraperDivisorOfPoint.{u, v} U x.val a)
     ((finite_support_integerSkyscraperDivisorOfPoint.{u, v} U a).preimage
       Subtype.val_injective.injOn)
   map_zero' := DFinsupp.ext fun x => by
@@ -289,7 +289,7 @@ is `Stacks.EtaleCohomology.integerSkyscraperDivisorOfPoint U x a`. -/
 @[simp]
 theorem closedPointDivisorSections_apply
     (a : Additive ((Γ(pullback U.hom (genericPointInclusion X), ⊤))ˣ)) (x : closedPoints X) :
-    closedPointDivisorSections.{u, v} U a x = integerSkyscraperDivisorOfPoint.{u, v} U x.1 a :=
+    closedPointDivisorSections.{u, v} U a x = integerSkyscraperDivisorOfPoint.{u, v} U x.val a :=
   directSumOfFiniteSupport_apply _ _ x
 
 /-- **The fundamental exact sequence is a complex on sections over an arbitrary étale
@@ -302,7 +302,7 @@ theorem closedPointDivisorSections_restrict_eq_zero (a : (Γ(U.left, ⊤))ˣ) :
       (pullback.fst U.hom (genericPointInclusion X)).appTop.hom.toMonoidHom a)) = 0 :=
   DFinsupp.ext fun x => by
     rw [closedPointDivisorSections_apply.{u, v} U _ x,
-      integerSkyscraperDivisorOfPoint_restrict_eq_zero.{u, v} U x.1 a, DFinsupp.zero_apply]
+      integerSkyscraperDivisorOfPoint_restrict_eq_zero.{u, v} U x.val a, DFinsupp.zero_apply]
 
 end Sequence
 

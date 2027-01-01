@@ -65,7 +65,7 @@ variable {X X' X'' Y Y' Y'' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶
 pasting of the comparisons of its two squares, read through the comparisons
 `AlgebraicGeometry.Space.modulePullbackCompIso` of Stacks 03LU. -/
 theorem modulePullbackSquareComparison_horizontal (comm : g' ≫ f = f' ≫ g)
-    (comm' : g'' ≫ f' = f'' ≫ h) (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (comm' : g'' ≫ f' = f'' ≫ h) (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f'').map ((modulePullbackCompIso B S hS h g).inv.app M) ≫
         (modulePullbackSquareComparison f' h f'' g'' comm').inv.app
           ((modulePullback B S hS g).obj M) ≫

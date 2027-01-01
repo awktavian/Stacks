@@ -40,6 +40,8 @@ the sections attached to the classes of `H₁` of the chart rings.
   the section of `𝒦₀` attached to a chart class to the section of `𝒦` attached to it.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_representedEpsilonFunctor
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Sheaves.ToposPushforward
@@ -54,6 +56,7 @@ variable {C : Type u₁} [Category.{v₁} C] (J : GrothendieckTopology C)
   [HasWeakSheafify J CommRingCat.{w₁}]
   [J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The differential `NL^{-1} ⟶ NL^0` read on the conormal sheaf of the canonical presentation is
 the left-hand map of the conormal sequence. -/
 theorem eqToHom_comp_naiveCotangentComplex_d_negOne_zero (A B : Sheaf J CommRingCat.{w₁})
@@ -82,6 +85,7 @@ def canonicalConormalKernelIso (A B : Sheaf J CommRingCat.{w₁}) (a : A ⟶ B) 
   hom_inv_id := (cancel_mono (kernel.ι _)).1 (by simp)
   inv_hom_id := (cancel_mono (kernel.ι _)).1 (by simp)
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- `canonicalConormalKernelIso` followed by the inclusion of the kernel of the differential of
 `NL_{B/A}` is the inclusion of the kernel of the conormal map, followed by the identification of
 the degree `-1` term. -/
@@ -257,7 +261,7 @@ def RepresentedAffineSquare : Type u :=
 /-- **The affine Zariski squares cover `X₀`.** -/
 theorem coversTop_representedAffineSquare :
     ((BigFppfOver.toScheme B S hS).obj U).zariskiRingedTopos.J.CoversTop
-      (fun i : RepresentedAffineSquare B S hS φ ↦ i.1.1) := by
+      (fun i : RepresentedAffineSquare B S hS φ ↦ i.val.1) := by
   intro O₀ x hx
   let O : ((BigFppfOver.toScheme B S hS).obj U).Opens := O₀
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
@@ -274,7 +278,8 @@ theorem coversTop_representedAffineSquare :
 /-- **The étale charts of the affine Zariski squares cover the small étale site of `X = h_U`.** -/
 theorem coversTop_representedEpsilonFunctor_affineSquare :
     (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).J.CoversTop
-      (fun i : RepresentedAffineSquare B S hS φ ↦ (representedEpsilonFunctor B S hS U).obj i.1.1) :=
+      (fun i : RepresentedAffineSquare B S hS φ ↦
+          (representedEpsilonFunctor B S hS U).obj i.val.1) :=
   Stacks.Sheaves.LocalizedPullback.coversTop_map (representedEpsilonFunctor B S hS U) ⊤
     ((_root_.AlgebraicGeometry.SmallEtale.isTerminalOpensObjTop (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property).isTerminalObj
@@ -309,7 +314,7 @@ theorem naiveCotangentKernelIso_hom_ι {X Y : AlgebraicSpaces B S hS} (f : X ⟶
 
 section ChartSpelling
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
 
 /-- `AlgebraicGeometry.Space.chartH1Map` at the chart itself, with target the sections over
 `d.U`. -/
@@ -621,7 +626,8 @@ theorem representedEpsilonKernelHom_app_chartKernelSection
         (op ((representedToZariskiRingedToposSiteHom B S hS U).u.obj Z))
         (chartKernelSection B S hS (representedSpaceMap B S hS φ)
           (representedEpsilonChartDiagram B S hS φ hZW) h) := by
-  refine Stacks.SheafOfModules.app_eq_of_comp_eq_naiveCotangentComplexPushforwardSquareMap_f_negOne
+  refine @Stacks.SheafOfModules.app_eq_of_comp_eq_naiveCotangentComplexPushforwardSquareMap_f_negOne
+    _ _ _ _ _ _ _ _ _ _ _ inferInstance _ _ _ _ _ _ _ _ _ _ _ _
     (representedEpsilonKernelHom_comp_ι B S hS φ) (op Z) _ m hm _
     (representedChartH1Map B S hS φ hZW h) ?_ (representedChartH1Map_comp B S hS φ hZW h _)
   refine eq_of_heq ((representedChartKernelSection_heq B S hS φ hZW h).trans ?_)

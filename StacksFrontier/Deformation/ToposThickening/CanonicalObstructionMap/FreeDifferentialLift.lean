@@ -100,7 +100,7 @@ private theorem exists_kernel_resolution_data
   have hqm : QuasiIso ((tensorLeft P).map m) :=
     StacksDraft.TorAmplitude.quasiIso_tensorLeft_map P hP m
   refine ⟨Q, m, hQ, hm, ?_⟩
-  show IsIso (DerivedCategory.Q.map ((tensorLeft P).map m))
+  change IsIso (DerivedCategory.Q.map ((tensorLeft P).map m))
   infer_instance
 
 private noncomputable abbrev freeLiftTerm (_f : R' →+* R)
@@ -135,7 +135,7 @@ private theorem freeLiftReduction_surjective (f : R' →+* R)
   let b := freeLiftBasis f P hfree n
   obtain ⟨x, hx⟩ := Finsupp.mapRange_surjective f (RingHom.map_zero f) hf (b.repr y)
   refine ⟨x, ?_⟩
-  show b.repr.symm (Finsupp.mapRange f (RingHom.map_zero f) x) = y
+  change b.repr.symm (Finsupp.mapRange f (RingHom.map_zero f) x) = y
   rw [hx]
   exact b.repr.symm_apply_apply y
 
@@ -149,7 +149,7 @@ private theorem freeLiftReduction_ker (f : R' →+* R)
   have hker : LinearMap.ker (freeLiftReduction f P hfree n) =
       Finsupp.submodule (fun _ : Module.Free.ChooseBasisIndex R (P.X n) => RingHom.ker f) := by
     ext x
-    show (b.repr.symm (Finsupp.mapRange f (RingHom.map_zero f)
+    change (b.repr.symm (Finsupp.mapRange f (RingHom.map_zero f)
       x) = 0) ↔
       x ∈
         Finsupp.submodule (fun _ : Module.Free.ChooseBasisIndex R (P.X n) => RingHom.ker f)
@@ -159,7 +159,7 @@ private theorem freeLiftReduction_ker (f : R' →+* R)
   rw [hker]
   have hs := Finsupp.submodule_smul R' (Module.Free.ChooseBasisIndex R (P.X n))
     (fun _ => (⊤ : Submodule R' R')) (RingHom.ker f)
-  show Finsupp.submodule
+  change Finsupp.submodule
       (fun _ : Module.Free.ChooseBasisIndex R (P.X n) => RingHom.ker f) =
     RingHom.ker f • (⊤ : Submodule R'
       (Module.Free.ChooseBasisIndex R (P.X n) →₀ R'))
@@ -185,12 +185,12 @@ private theorem exists_freeLiftMap (f : R' →+* R) (hf : Function.Surjective f)
     map_add' := (P.d i j).hom.map_add
     map_smul' := by
       intro r x
-      show P.d i j (f r • x) = f r • P.d i j x
+      change P.d i j (f r • x) = f r • P.d i j x
       exact (P.d i j).hom.map_smul (f r) x }
   let g : freeLiftTerm f P hfree i →ₗ[R'] P.X j := dR.comp (ρ i)
   obtain ⟨φ, hφ⟩ := Module.projective_lifting_property (ρ j) g
     (by
-      show Function.Surjective (freeLiftReduction f P hfree j)
+      change Function.Surjective (freeLiftReduction f P hfree j)
       exact freeLiftReduction_surjective f hf P hfree j)
   refine ⟨φ, ?_⟩
   intro x
@@ -339,7 +339,7 @@ private theorem freeDifferentialLift_square_mem_ker
       LinearMap.ker (L.reduction (n + 2)) := by
   rw [LinearMap.mem_ker]
   rw [L.reduction_d, L.reduction_d]
-  show (P.d n (n + 1) ≫ P.d (n + 1) (n + 2)) (L.reduction n x) = 0
+  change (P.d n (n + 1) ≫ P.d (n + 1) (n + 2)) (L.reduction n x) = 0
   rw [P.d_comp_d]
   rfl
 
@@ -367,7 +367,7 @@ private theorem squareZeroIdeal_isTorsionBySet {A : Type u} [CommRing A] (I : Id
     (hI : I ^ 2 = ⊥) : Module.IsTorsionBySet A I I := by
   intro x a
   apply Subtype.ext
-  exact squareZeroIdeal_mul I hI a.2 x.2
+  exact squareZeroIdeal_mul I hI a.property x.property
 
 /-- A square-zero ideal annihilates `I • ⊤` inside any module. -/
 private theorem squareZeroIdeal_isTorsionBySet_smul_top {A M : Type u} [CommRing A]
@@ -375,7 +375,7 @@ private theorem squareZeroIdeal_isTorsionBySet_smul_top {A M : Type u} [CommRing
     Module.IsTorsionBySet A ↥(I • (⊤ : Submodule A M)) I := by
   intro x a
   apply Subtype.ext
-  exact squareZeroIdeal_smul_mem I hI a.2 x.2
+  exact squareZeroIdeal_smul_mem I hI a.property x.property
 
 @[instance_reducible, ega "IV 16.5.14"]
 private noncomputable def squareZeroKernelIdealModule
@@ -467,7 +467,7 @@ private noncomputable def freeLiftKernelCoordinateEquivData
   have hmem (i : ι) (a : I) : (a : R') • b i ∈ I • (⊤ : Submodule R' (L.X n)) := by
     rw [← L.reduction_ker, LinearMap.mem_ker]
     change L.reduction n ((a : R') • b i) = 0
-    rw [map_smulₛₗ, RingHom.mem_ker.mp a.2, zero_smul]
+    rw [map_smulₛₗ, RingHom.mem_ker.mp a.property, zero_smul]
   let coordMap : ∀ i : ι, I →ₗ[R] K := fun i => {
     toFun := fun a => ⟨(a : R') • b i, hmem i a⟩
     map_add' := by
@@ -516,7 +516,7 @@ private noncomputable def freeLiftKernelCoordinateEquivData
     intro z
     let q := b.repr z.val
     have hcoords : q ∈ Finsupp.submodule (fun _ : ι => I) :=
-      repr_mem_submodule_of_mem_smul_top I b z.2
+      repr_mem_submodule_of_mem_smul_top I b z.property
     let c : ι →₀ I := Finsupp.onFinset q.support
       (fun i => ⟨q i, (Finsupp.mem_submodule_iff _ _).mp hcoords i⟩)
       (fun i hi => Finsupp.mem_support_iff.mpr fun hz => hi (Subtype.ext hz))
@@ -578,7 +578,7 @@ private lemma kernelModule_smul
   let K := ↥(RingHom.ker f • (⊤ : Submodule R' (L.X n)))
   have hkill := squareZeroIdeal_isTorsionBySet_smul_top (M := L.X n) (RingHom.ker f) hzero
   let : Module (R' ⧸ RingHom.ker f) K := hkill.module
-  show (((RingHom.quotientKerEquivOfSurjective hf).symm (f r)) • x : K).val = _
+  change (((RingHom.quotientKerEquivOfSurjective hf).symm (f r)) • x : K).val = _
   rw [RingHom.quotientKerEquivOfSurjective_symm_apply hf r, hkill.mk_smul]
   rfl
 
@@ -608,7 +608,7 @@ private lemma kernelTensorEquiv_tmul
       rw [← hi, Module.Basis.repr_self]
     have ha : squareZeroCotangentToIdeal f hf hzero ((RingHom.ker f).toCotangent a) = a :=
       (squareZeroCotangentToIdeal f hf hzero).apply_symm_apply a
-    show (freeLiftKernelCoordinateEquiv f hf hzero L n b
+    change (freeLiftKernelCoordinateEquiv f hf hzero L n b
       (TensorProduct.finsuppScalarLeft R (RingHom.ker f) _
         (TensorProduct.congr (L.reductionBasis hf n b).repr
           (squareZeroCotangentToIdeal f hf hzero) _))).val = _
@@ -616,7 +616,7 @@ private lemma kernelTensorEquiv_tmul
       TensorProduct.finsuppScalarLeft_apply_tmul]
     simp only [Finsupp.sum_single_index, zero_smul, Finsupp.single_zero, one_smul]
     exact (freeLiftKernelCoordinateEquivData f hf hzero L n b).property i a
-  show (e _).val = _
+  change (e _).val = _
   rw [← b.linearCombination_repr x, Finsupp.linearCombination_apply, Finsupp.sum]
   simp only [map_sum, map_smulₛₗ, TensorProduct.sum_tmul, ← TensorProduct.smul_tmul',
     RingHom.id_apply, AddSubmonoidClass.coe_finsetSum, Finset.smul_sum]

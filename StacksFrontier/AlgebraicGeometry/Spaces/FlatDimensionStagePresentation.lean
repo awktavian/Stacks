@@ -128,6 +128,18 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_FlatDimensionStagePresentation :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
+
+/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
+local instance (priority := high) hasPullback_presheaf_FlatDimensionStagePresentation
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Étale charts out of étale morphisms -/
 
 /-- A morphism from a representable presheaf which is étale in the sense of **Stacks 03FR** is
@@ -151,11 +163,11 @@ by an object `T` of the big fppf category, and an étale scheme chart `W` of `Z`
 whose source chart is `W`, whose target chart is the identity chart of `T` and whose vertical
 morphism is the morphism of the site underlying `W ⟶ Z ⟶ T`. -/
 def identityTargetChartDiagram {Z : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
-    (a : Z ⟶ (schemeSpaceFunctor B S hS).obj T) (W : SmallEtale B S hS Z.1) :
-    ChartDiagram B S hS Z.1 (yoneda.obj T) a.hom where
+    (a : Z ⟶ (schemeSpaceFunctor B S hS).obj T) (W : SmallEtale B S hS Z.obj) :
+    ChartDiagram B S hS Z.obj (yoneda.obj T) a.hom where
   U := W
   V := idEtaleChart B S hS T
-  g := yoneda.preimage (W.1.hom ≫ a.hom)
+  g := yoneda.preimage (W.obj.hom ≫ a.hom)
   comm := by
     rw [Functor.map_preimage]
     exact (Category.comp_id _).symm
@@ -163,21 +175,21 @@ def identityTargetChartDiagram {Z : AlgebraicSpaces B S hS} {T : BigFppfOver B S
 /-- The source chart of `identityTargetChartDiagram a W` is `W`. -/
 @[simp]
 theorem identityTargetChartDiagram_U {Z : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
-    (a : Z ⟶ (schemeSpaceFunctor B S hS).obj T) (W : SmallEtale B S hS Z.1) :
+    (a : Z ⟶ (schemeSpaceFunctor B S hS).obj T) (W : SmallEtale B S hS Z.obj) :
     (identityTargetChartDiagram B S hS a W).U = W := rfl
 
 /-- The target chart of `identityTargetChartDiagram a W` is the identity chart of `T`. -/
 @[simp]
 theorem identityTargetChartDiagram_V {Z : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
-    (a : Z ⟶ (schemeSpaceFunctor B S hS).obj T) (W : SmallEtale B S hS Z.1) :
+    (a : Z ⟶ (schemeSpaceFunctor B S hS).obj T) (W : SmallEtale B S hS Z.obj) :
     (identityTargetChartDiagram B S hS a W).V = idEtaleChart B S hS T := rfl
 
 /-- The Yoneda image of the vertical morphism of `identityTargetChartDiagram a W` is the
 composite `W ⟶ Z ⟶ T`. -/
 theorem yoneda_map_identityTargetChartDiagram_g {Z : AlgebraicSpaces B S hS}
     {T : BigFppfOver B S hS} (a : Z ⟶ (schemeSpaceFunctor B S hS).obj T)
-    (W : SmallEtale B S hS Z.1) :
-    yoneda.map (identityTargetChartDiagram B S hS a W).g = W.1.hom ≫ a.hom :=
+    (W : SmallEtale B S hS Z.obj) :
+    yoneda.map (identityTargetChartDiagram B S hS a W).g = W.obj.hom ≫ a.hom :=
   Functor.map_preimage _ _
 
 /-! ### An affine surjective chart of the base change to an affine test scheme -/
@@ -193,7 +205,7 @@ space represented by `T`, and the affine chart is then Stacks 03H6. -/
 theorem exists_isAffine_isSurjective_chart_baseChangeSpace (f : X ⟶ Y)
     (hf : IsQuasiCompact B S hS f.hom) (T : SchemesOver Y)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)) :
-    ∃ U : SmallEtale B S hS (baseChangeSpace f T).1,
+    ∃ U : SmallEtale B S hS (baseChangeSpace f T).obj,
       IsAffine (chartScheme U) ∧ IsSurjective B S hS U.obj.hom := by
   have := hT
   have hqcT : IsQuasiCompactSpace B S hS (yoneda.obj T.left) :=
@@ -201,16 +213,16 @@ theorem exists_isAffine_isSurjective_chart_baseChangeSpace (f : X ⟶ Y)
       (Scheme.compactSpace_of_isAffine ((BigFppfOver.toScheme B S hS).obj T.left))
   have hsq := AlgebraicSpaces.isPullback_hom B S hS
     (AlgebraicSpaces.isPullback_fiberProduct B S hS f T.hom)
-  have hqc : IsQuasiCompactSpace B S hS (baseChangeSpace f T).1 :=
+  have hqc : IsQuasiCompactSpace B S hS (baseChangeSpace f T).obj :=
     IsQuasiCompactSpace.of_iso B S hS
       (hf (yoneda.obj T.left) (isAlgebraicSpace_yoneda B S hS T.left) hqcT T.hom.hom)
       hsq.flip.isoPullback.symm
   obtain ⟨W, p, hWaff, hpsurj, hpet⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS
-      (baseChangeSpace f T).1 (baseChangeSpace f T).2).1 hqc
+      (baseChangeSpace f T).obj (baseChangeSpace f T).property).1 hqc
   refine ⟨⟨CostructuredArrow.mk p, isEtaleChart_of_isEtale B S hS p hpet⟩, hWaff, ?_⟩
-  exact (surjective_iff_surjective_pointsMap B S hS (baseChangeSpace f T).1
-    (baseChangeSpace f T).2 W p).1 hpsurj
+  exact (surjective_iff_surjective_pointsMap B S hS (baseChangeSpace f T).obj
+    (baseChangeSpace f T).property W p).1 hpsurj
 
 /-! ### Base change of a chart of `X_T` to a later test scheme -/
 
@@ -229,34 +241,34 @@ theorem relativelyRepresentable_baseChangeMap (f : X ⟶ Y) {T' T : SchemesOver 
 /-- The base change to `X_{T'}` of an étale scheme chart of `X_T`, along a morphism `T' ⟶ T`
 of test schemes. -/
 def stageChart (f : X ⟶ Y) {T' T : SchemesOver Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace f T).1) :
-    SmallEtale B S hS (baseChangeSpace f T').1 :=
+    (U : SmallEtale B S hS (baseChangeSpace f T).obj) :
+    SmallEtale B S hS (baseChangeSpace f T').obj :=
   (smallBaseChange B S hS (baseChangeMap f β)
     (relativelyRepresentable_baseChangeMap B S hS f β)).obj U
 
 /-- The chart structure morphism of the base-changed chart is the cartesian projection to
 `X_{T'}` of the representability square. -/
 theorem stageChart_obj_hom (f : X ⟶ Y) {T' T : SchemesOver Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace f T).obj) :
     (stageChart B S hS f β U).obj.hom =
-      (relativelyRepresentable_baseChangeMap B S hS f β).fst U.1.hom := rfl
+      (relativelyRepresentable_baseChangeMap B S hS f β).fst U.obj.hom := rfl
 
 /-- The base change of a surjective chart is surjective: it is a base change of it. -/
 theorem isSurjective_stageChart (f : X ⟶ Y) {T' T : SchemesOver Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace f T).1)
+    (U : SmallEtale B S hS (baseChangeSpace f T).obj)
     (hU : IsSurjective B S hS U.obj.hom) :
     IsSurjective B S hS (stageChart B S hS f β U).obj.hom := by
   have hrep := relativelyRepresentable_baseChangeMap B S hS f β
   have hsq : IsPullback
-      (ObjectProperty.homMk (yoneda.map (hrep.snd U.1.hom)) :
-        representedAlgebraicSpace B S hS (hrep.pullback U.1.hom) ⟶
-          representedAlgebraicSpace B S hS U.1.left)
-      (ObjectProperty.homMk (hrep.fst U.1.hom) :
-        representedAlgebraicSpace B S hS (hrep.pullback U.1.hom) ⟶ baseChangeSpace f T')
-      (ObjectProperty.homMk U.1.hom :
-        representedAlgebraicSpace B S hS U.1.left ⟶ baseChangeSpace f T)
+      (ObjectProperty.homMk (yoneda.map (hrep.snd U.obj.hom)) :
+        representedAlgebraicSpace B S hS (hrep.pullback U.obj.hom) ⟶
+          representedAlgebraicSpace B S hS U.obj.left)
+      (ObjectProperty.homMk (hrep.fst U.obj.hom) :
+        representedAlgebraicSpace B S hS (hrep.pullback U.obj.hom) ⟶ baseChangeSpace f T')
+      (ObjectProperty.homMk U.obj.hom :
+        representedAlgebraicSpace B S hS U.obj.left ⟶ baseChangeSpace f T)
       (baseChangeMap f β) :=
-    IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) (hrep.isPullback U.1.hom).flip
+    IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) (hrep.isPullback U.obj.hom).flip
   exact isSurjective_of_isPullback B S hS hsq hU
 
 /-- **The base-changed chart of `X_{T'}` is the fibre product, over the earlier test scheme, of
@@ -264,15 +276,15 @@ the chart of `X_T` and the later test scheme.**  The square of presheaves is the
 representability square of the transition morphism `X_{T'} ⟶ X_T` pasted with the cartesian
 square of the two base changes, and all four of its corners are representable. -/
 theorem isPullback_yoneda_stageChart (f : X ⟶ Y) {T' T : SchemesOver Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace f T).obj) :
     IsPullback
-      (yoneda.map ((relativelyRepresentable_baseChangeMap B S hS f β).snd U.1.hom))
+      (yoneda.map ((relativelyRepresentable_baseChangeMap B S hS f β).snd U.obj.hom))
       (yoneda.map (identityTargetChartDiagram B S hS (baseChangeInclusion f T')
         (stageChart B S hS f β U)).g)
       (yoneda.map (identityTargetChartDiagram B S hS (baseChangeInclusion f T) U).g)
       (yoneda.map β.left) := by
   have hrep := relativelyRepresentable_baseChangeMap B S hS f β
-  have hpaste := (hrep.isPullback U.1.hom).paste_horiz
+  have hpaste := (hrep.isPullback U.obj.hom).paste_horiz
     (AlgebraicSpaces.isPullback_hom B S hS (isPullback_baseChangeMap f β)).flip
   refine IsPullback.of_eq hpaste.flip rfl
     (yoneda_map_identityTargetChartDiagram_g B S hS (baseChangeInclusion f T')
@@ -281,8 +293,8 @@ theorem isPullback_yoneda_stageChart (f : X ⟶ Y) {T' T : SchemesOver Y} (β : 
 
 /-- The same square in the big fppf category, by full faithfulness of the Yoneda embedding. -/
 theorem isPullback_site_stageChart (f : X ⟶ Y) {T' T : SchemesOver Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace f T).1) :
-    IsPullback ((relativelyRepresentable_baseChangeMap B S hS f β).snd U.1.hom)
+    (U : SmallEtale B S hS (baseChangeSpace f T).obj) :
+    IsPullback ((relativelyRepresentable_baseChangeMap B S hS f β).snd U.obj.hom)
       (identityTargetChartDiagram B S hS (baseChangeInclusion f T')
         (stageChart B S hS f β U)).g
       (identityTargetChartDiagram B S hS (baseChangeInclusion f T) U).g β.left :=
@@ -290,10 +302,10 @@ theorem isPullback_site_stageChart (f : X ⟶ Y) {T' T : SchemesOver Y} (β : T'
 
 /-- **The same square as a cartesian square of schemes.** -/
 theorem isPullback_chartScheme_stageChart (f : X ⟶ Y) {T' T : SchemesOver Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace f T).obj) :
     IsPullback
       ((BigFppfOver.toScheme B S hS).map
-        ((relativelyRepresentable_baseChangeMap B S hS f β).snd U.1.hom))
+        ((relativelyRepresentable_baseChangeMap B S hS f β).snd U.obj.hom))
       ((BigFppfOver.toScheme B S hS).map (identityTargetChartDiagram B S hS
         (baseChangeInclusion f T') (stageChart B S hS f β U)).g)
       ((BigFppfOver.toScheme B S hS).map
@@ -318,7 +330,7 @@ theorem isQuasicoherentOnSite_baseChangeModule (D : FlatDimensionSituation.{u} B
 underlying `T`, and the restriction of `F_T` to `U` is a quasi-coherent module of finite type on
 it, so the chart morphism `U ⟶ T` and that restriction form a situation of Stacks 05MT. -/
 def stageSituation (D : FlatDimensionSituation.{u} B S hS) (n : ℕ) (T : SchemesOver D.Y)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     _root_.AlgebraicGeometry.FlatDimensionSituation.{u} :=
   { S := (BigFppfOver.toScheme B S hS).obj T.left
     X := chartScheme U
@@ -327,7 +339,7 @@ def stageSituation (D : FlatDimensionSituation.{u} B S hS) (n : ℕ) (T : Scheme
     locallyOfFiniteType :=
       locallyOfFiniteType_chartDiagram B S hS (D.isLocallyOfFiniteType_baseChangeInclusion T)
         (identityTargetChartDiagram B S hS (baseChangeInclusion D.f T) U)
-    F := restrictToChart B S hS (baseChangeSpace D.f T).2
+    F := restrictToChart B S hS (baseChangeSpace D.f T).property
       (D.toFlatnessSituation.baseChangeModule T) U
     isQuasicoherent := isQuasicoherentOnCharts_of_isQuasicoherentOnSite B S hS
       (baseChangeSpace D.f T) _ (D.isQuasicoherentOnSite_baseChangeModule B S hS T) U
@@ -339,27 +351,27 @@ def stageSituation (D : FlatDimensionSituation.{u} B S hS) (n : ℕ) (T : Scheme
 /-- The base scheme of the stage situation is the scheme underlying the test scheme `T`. -/
 @[simp]
 theorem stageSituation_S (D : FlatDimensionSituation.{u} B S hS) (n : ℕ) (T : SchemesOver D.Y)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (D.stageSituation B S hS n T U).S = (BigFppfOver.toScheme B S hS).obj T.left := rfl
 
 /-- The dimension bound of the stage situation is `n`. -/
 @[simp]
 theorem stageSituation_n (D : FlatDimensionSituation.{u} B S hS) (n : ℕ) (T : SchemesOver D.Y)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (D.stageSituation B S hS n T U).n = n := rfl
 
 /-- The structure morphism of the stage situation is the vertical morphism of the chart diagram
 at the identity chart of `T`. -/
 theorem stageSituation_f (D : FlatDimensionSituation.{u} B S hS) (n : ℕ) (T : SchemesOver D.Y)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (D.stageSituation B S hS n T U).f = (BigFppfOver.toScheme B S hS).map
       (identityTargetChartDiagram B S hS (baseChangeInclusion D.f T) U).g := rfl
 
 /-- The module of the stage situation is the restriction of the base change `F_T` to the
 chart `U`. -/
 theorem stageSituation_F (D : FlatDimensionSituation.{u} B S hS) (n : ℕ) (T : SchemesOver D.Y)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
-    (D.stageSituation B S hS n T U).F = restrictToChart B S hS (baseChangeSpace D.f T).2
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
+    (D.stageSituation B S hS n T U).F = restrictToChart B S hS (baseChangeSpace D.f T).property
       (D.toFlatnessSituation.baseChangeModule T) U := rfl
 
 /-- The base change `F_T` of a module of finite presentation on the small étale site is again of
@@ -375,7 +387,7 @@ finite presentation passes to the base change `f_T` by **Stacks 03XR** and then 
 morphism of a commuting square of étale scheme charts. -/
 theorem locallyOfFinitePresentation_stageSituation_f (D : FlatDimensionSituation.{u} B S hS)
     (n : ℕ) (hlfp : IsLocallyOfFinitePresentation B S hS D.f.hom) (T : SchemesOver D.Y)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     LocallyOfFinitePresentation (D.stageSituation B S hS n T U).f :=
   have := isLocallyOfFinitePresentation_isStableUnderBaseChange B S hS
   locallyOfFinitePresentation_chartDiagram B S hS
@@ -389,7 +401,7 @@ theorem locallyOfFinitePresentation_stageSituation_f (D : FlatDimensionSituation
 quasi-compact: its source is an affine, hence compact, scheme and its target is affine. -/
 theorem quasiCompact_stageSituation_f (D : FlatDimensionSituation.{u} B S hS) (n : ℕ)
     (T : SchemesOver D.Y) (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left))
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) (hU : IsAffine (chartScheme U)) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) (hU : IsAffine (chartScheme U)) :
     QuasiCompact (D.stageSituation B S hS n T U).f := by
   have hS₀ : IsAffine (D.stageSituation B S hS n T U).S := hT
   have hX₀ : IsAffine (D.stageSituation B S hS n T U).X := hU
@@ -401,7 +413,7 @@ theorem quasiCompact_stageSituation_f (D : FlatDimensionSituation.{u} B S hS) (n
 passes to the base change `F_T` and then to its restriction to an étale scheme chart. -/
 theorem isFinitePresentation_stageSituation_F (D : FlatDimensionSituation.{u} B S hS) (n : ℕ)
     (hF : SheafOfModules.IsFinitePresentationOnSite D.F) (T : SchemesOver D.Y)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (D.stageSituation B S hS n T U).F.IsFinitePresentation := by
   have hfp := D.isFinitePresentationOnSite_baseChangeModule B S hS hF T
   have := hfp
@@ -416,18 +428,18 @@ This is the base change of the chart restriction of a quasi-coherent module,
 transition morphism `X_{T'} ⟶ X_T`, followed by the composition comparison of Stacks 03LU which
 identifies the inverse image of `F_T` along that transition morphism with `F_{T'}`. -/
 def stageModuleIso (D : FlatDimensionSituation.{u} B S hS) (n : ℕ) {T' T : SchemesOver D.Y}
-    (β : T' ⟶ T) (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (β : T' ⟶ T) (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map
-          ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.1.hom))).obj
+          ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.obj.hom))).obj
         (D.stageSituation B S hS n T U).F ≅
-      restrictToChart B S hS (baseChangeSpace D.f T').2
+      restrictToChart B S hS (baseChangeSpace D.f T').property
         (D.toFlatnessSituation.baseChangeModule T') (stageChart B S hS D.f β U) :=
   restrictToChartBaseChangeIso B S hS (baseChangeMap D.f β)
       (D.toFlatnessSituation.baseChangeModule T)
       (D.isQuasicoherentOnSite_baseChangeModule B S hS T) U (stageChart B S hS D.f β U)
-      ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.1.hom)
-      ((relativelyRepresentable_baseChangeMap B S hS D.f β).w U.1.hom).symm ≪≫
-    restrictToChartIso B S hS (baseChangeSpace D.f T').2
+      ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.obj.hom)
+      ((relativelyRepresentable_baseChangeMap B S hS D.f β).w U.obj.hom).symm ≪≫
+    restrictToChartIso B S hS (baseChangeSpace D.f T').property
       ((modulePullbackTriangle B S hS (baseChangeMap_comp_projection D.f β)).app D.F).symm
       (stageChart B S hS D.f β U)
 
@@ -447,7 +459,7 @@ Stacks 0CWS; the square is cartesian over the chart morphism of `U` by
 `AlgebraicGeometry.Space.stageModuleIso`. -/
 theorem isFlatInDimensionsGEAfterBaseChange_iff_stageSituation
     (D : FlatDimensionSituation.{u} B S hS) (n : ℕ) {T' T : SchemesOver D.Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1)
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj)
     (hU : IsSurjective B S hS U.obj.hom) :
     D.IsFlatInDimensionsGEAfterBaseChange T' n ↔
       (D.stageSituation B S hS n T U).IsFlatInDimensionsGEAfterBaseChange
@@ -456,10 +468,10 @@ theorem isFlatInDimensionsGEAfterBaseChange_iff_stageSituation
     D.isLocallyOfFiniteType_baseChangeInclusion T'
   have hqcT' : (D.toFlatnessSituation.baseChangeModule T').IsQuasicoherentOnSite :=
     D.isQuasicoherentOnSite_baseChangeModule B S hS T'
-  have hqcC : IsQuasicoherentOnCharts B S hS (baseChangeSpace D.f T').2
+  have hqcC : IsQuasicoherentOnCharts B S hS (baseChangeSpace D.f T').property
       (D.toFlatnessSituation.baseChangeModule T') :=
     isQuasicoherentOnCharts_of_isQuasicoherentOnSite B S hS (baseChangeSpace D.f T') _ hqcT'
-  have hftC : IsFiniteTypeOnCharts B S hS (baseChangeSpace D.f T').2
+  have hftC : IsFiniteTypeOnCharts B S hS (baseChangeSpace D.f T').property
       (D.toFlatnessSituation.baseChangeModule T') :=
     isFiniteTypeOnCharts_of_isFiniteTypeOnSite B S hS (baseChangeSpace D.f T') _ hqcT'
       (D.isFiniteTypeOnSite_baseChangeModule T')
@@ -469,10 +481,10 @@ theorem isFlatInDimensionsGEAfterBaseChange_iff_stageSituation
         (stageChart B S hS D.f β U)).g) :=
     locallyOfFiniteType_chartDiagram B S hS hfT'
       (identityTargetChartDiagram B S hS (baseChangeInclusion D.f T') (stageChart B S hS D.f β U))
-  have hqcW : (restrictToChart B S hS (baseChangeSpace D.f T').2
+  have hqcW : (restrictToChart B S hS (baseChangeSpace D.f T').property
       (D.toFlatnessSituation.baseChangeModule T')
       (stageChart B S hS D.f β U)).IsQuasicoherent := hqcC (stageChart B S hS D.f β U)
-  have hftW : (restrictToChart B S hS (baseChangeSpace D.f T').2
+  have hftW : (restrictToChart B S hS (baseChangeSpace D.f T').property
       (D.toFlatnessSituation.baseChangeModule T')
       (stageChart B S hS D.f β U)).IsFiniteType := hftC (stageChart B S hS D.f β U)
   have hqcE : (D.stageSituation B S hS n T U).F.IsQuasicoherent :=
@@ -480,19 +492,19 @@ theorem isFlatInDimensionsGEAfterBaseChange_iff_stageSituation
   have hftE : (D.stageSituation B S hS n T U).F.IsFiniteType :=
     (D.stageSituation B S hS n T U).isFiniteType
   have hqcP : ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map
-      ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.1.hom))).obj
+      ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.obj.hom))).obj
       (D.stageSituation B S hS n T U).F).IsQuasicoherent :=
     @SheafOfModules.modulePullback_isQuasicoherent _ _
       ((BigFppfOver.toScheme B S hS).map ((relativelyRepresentable_baseChangeMap B S hS D.f
-        β).snd U.1.hom)).toLRSHom.toShHom (D.stageSituation B S hS n T U).F hqcE
+        β).snd U.obj.hom)).toLRSHom.toShHom (D.stageSituation B S hS n T U).F hqcE
   have hftP : ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map
-      ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.1.hom))).obj
+      ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.obj.hom))).obj
       (D.stageSituation B S hS n T U).F).IsFiniteType :=
     @SheafOfModules.pullback_isFiniteType _ _
       ((BigFppfOver.toScheme B S hS).map ((relativelyRepresentable_baseChangeMap B S hS D.f
-        β).snd U.1.hom)).toLRSHom.toShHom (D.stageSituation B S hS n T U).F hftE
+        β).snd U.obj.hom)).toLRSHom.toShHom (D.stageSituation B S hS n T U).F hftE
   have hsq := isPullback_chartScheme_stageChart B S hS D.f β U
-  have hchart : IsFlatOverInDimensionsGEOnChartDiagram B S hS (baseChangeSpace D.f T').2
+  have hchart : IsFlatOverInDimensionsGEOnChartDiagram B S hS (baseChangeSpace D.f T').property
         (D.toFlatnessSituation.baseChangeModule T')
         (identityTargetChartDiagram B S hS (baseChangeInclusion D.f T')
           (stageChart B S hS D.f β U)) n ↔

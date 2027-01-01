@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.SmoothLocalAtS
 public import StacksFrontier.AlgebraicGeometry.Spaces.CoveringAlgebraic
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.BaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.Limits
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The projection of a product of algebraic spaces is smooth when one factor is

@@ -873,7 +873,7 @@ private lemma openSubspaceInclusion_range (X : RingedSpace.{u, u}) (U : Opens X)
   ext x
   refine ⟨?_, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
   rintro ⟨y, rfl⟩
-  exact y.2
+  exact y.property
 
 private lemma exists_relativeMayerVietorisSequence_of_sup_eq_top
     (f : X ⟶ Y) (U V : Opens X) (hUV : U ⊔ V = ⊤) :

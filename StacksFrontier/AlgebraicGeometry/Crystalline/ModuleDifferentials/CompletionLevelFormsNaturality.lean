@@ -128,7 +128,7 @@ two comparisons for two different rings can be read at one and the same level. -
 public noncomputable def tensorFormsCompletionLevelEquivAt (i : ℕ) :
     M ⊗[AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]
         dividedPowerDifferentialForms (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).1 i ≃ₗ[
+          (DividedPowers.completedDividedPowers J delta p hp).val i ≃ₗ[
         AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B ⧸
           DividedPowers.pAdicIdeal
             (A := AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) p ^ k]
@@ -146,7 +146,7 @@ class modulo `pᵏ` under the level identification in every slot, the identifica
 surjective. -/
 public theorem tensorFormsCompletionLevelEquivAt_tmul_ιMulti_of_mk (i : ℕ) (m : M)
     (v : Fin i → dividedPowerDifferentials (A := A)
-      (DividedPowers.completedDividedPowers J delta p hp).1)
+      (DividedPowers.completedDividedPowers J delta p hp).val)
     (w : Fin i → AdicCompletion (DividedPowers.pAdicIdeal (A := B) p)
       (dividedPowerDifferentials (A := A) delta))
     (h : ∀ j, completedDifferentialsLevelEquivAt (A := A) J delta p hp cmp e k hk
@@ -223,10 +223,10 @@ on the class of each `ωⱼ`. -/
 public theorem tensorFormsCompletionLevelEquivAt_naturality (i : ℕ) (phi : M →+ N)
     (Phi : (M ⊗[AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]
         dividedPowerDifferentialForms (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).1 i) →+
+          (DividedPowers.completedDividedPowers J delta p hp).val i) →+
       (N ⊗[AdicCompletion (DividedPowers.pAdicIdeal (A := C) p) C]
         dividedPowerDifferentialForms (A := A)
-          (DividedPowers.completedDividedPowers L epsilon p hq).1 i))
+          (DividedPowers.completedDividedPowers L epsilon p hq).val i))
     (Psi : (M ⊗[AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]
         ↥(⋀[AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]^i
           (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p)
@@ -236,14 +236,14 @@ public theorem tensorFormsCompletionLevelEquivAt_naturality (i : ℕ) (phi : M �
           (AdicCompletion (DividedPowers.pAdicIdeal (A := C) p)
             (dividedPowerDifferentials (A := A) epsilon)))))
     (hPhi : ∀ (m : M) (v : Fin i → dividedPowerDifferentials (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).1),
+        (DividedPowers.completedDividedPowers J delta p hp).val),
       Phi (m ⊗ₜ exteriorPower.ιMulti
           (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) i v) =
         phi m ⊗ₜ exteriorPower.ιMulti
           (AdicCompletion (DividedPowers.pAdicIdeal (A := C) p) C) i
           fun j ↦ mapDifferentialsOfDPMorphismₛₗ (A := A) _
-            (DividedPowers.completedDividedPowers J delta p hp).1
-            (DividedPowers.completedDividedPowers L epsilon p hq).1 (completedAlgHom p f)
+            (DividedPowers.completedDividedPowers J delta p hp).val
+            (DividedPowers.completedDividedPowers L epsilon p hq).val (completedAlgHom p f)
             (isDPMorphism_completedAlgHom J delta L epsilon p hp hq f hf) (v j))
     (hPsi : ∀ (m : M) (w : Fin i → AdicCompletion (DividedPowers.pAdicIdeal (A := B) p)
         (dividedPowerDifferentials (A := A) delta)),
@@ -278,8 +278,8 @@ public theorem tensorFormsCompletionLevelEquivAt_naturality (i : ℕ) (phi : M �
   have hslot : ∀ j : Fin i,
       completedDifferentialsLevelEquivAt (A := A) L epsilon p hq cmp' e' k hk'
           (Submodule.Quotient.mk (mapDifferentialsOfDPMorphismₛₗ (A := A) _
-            (DividedPowers.completedDividedPowers J delta p hp).1
-            (DividedPowers.completedDividedPowers L epsilon p hq).1 (completedAlgHom p f)
+            (DividedPowers.completedDividedPowers J delta p hp).val
+            (DividedPowers.completedDividedPowers L epsilon p hq).val (completedAlgHom p f)
             (isDPMorphism_completedAlgHom J delta L epsilon p hp hq f hf) (v j))) =
         Submodule.Quotient.mk
           (completionDifferentialsMapₛₗ J delta L epsilon p f hf (w j)) := fun j ↦

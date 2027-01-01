@@ -55,30 +55,33 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 affine, finite local freeness of the restriction of `f_*𝒪_X` to the slice of the small étale site
 of `Y` at `V` is exactly the scheme-level finite local freeness of `ψ`. -/
 theorem isFiniteLocallyFreeOnSite_over_pushforwardStructureModule_iff_of_affine (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (hf : yoneda.relativelyRepresentable
+        f.hom) (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     [haff : _root_.AlgebraicGeometry.IsAffineHom
-      ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom))] :
+      ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom))] :
     SheafOfModules.IsFiniteLocallyFreeOnSite
         (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)
         ((pushforwardStructureModule B S hS f).over V) ↔
       Stacks.Morphisms.IsFiniteLocallyFree
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)) := by
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)) := by
   have e := overPushforwardStructureModuleIsoSliceAssociatedModule B S hS f hf V
   have key := isFiniteLocallyFreeOnSite_sliceAssociatedModule_iff B S hS Y V
     (Stacks.Morphisms.pushforwardStructureSheaf
-      ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)))
+      ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)))
   refine ⟨fun h => ?_, fun h => ?_⟩
   · refine .mk (toIsAffineHom := haff) (toIsFiniteLocallyFree := key.1 ?_)
     exact @SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).C _
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).J
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).O)
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).C _
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).J
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).O)
         _ _ e h
   · exact @SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).C _
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).J
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).O)
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).C _
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).J
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).O)
         _ _ e.symm
       (key.2 h.toIsFiniteLocallyFree)
 
@@ -89,12 +92,14 @@ representable `f : X ⟶ Y` which is affine in the sense of Stacks 03WF and any 
 `V.1.hom : yoneda.obj V.1.left ⟶ Y`, the base change `ψ : V ×_Y X ⟶ V` is an affine morphism of
 schemes. -/
 theorem isAffineHom_baseChange_of_isAffineHom (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (hf : yoneda.relativelyRepresentable
+        f.hom) (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     (haff : IsAffineHom B S hS f.hom) :
     _root_.AlgebraicGeometry.IsAffineHom
-      ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)) :=
-  (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS X.2 Y.2 haff).2.property
-    V.1.hom (hf.fst V.1.hom) (hf.snd V.1.hom) (hf.isPullback V.1.hom)
+      ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)) :=
+  (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS X.property Y.property
+      haff).2.property
+    V.obj.hom (hf.fst V.obj.hom) (hf.snd V.obj.hom) (hf.isPullback V.obj.hom)
 
 /-! ### The chart comparison -/
 
@@ -104,21 +109,22 @@ points, the scheme-level finite local freeness of the base change `ψ : V ×_Y X
 when `f` is affine and the restriction of `f_*𝒪_X` to the slice of the small étale site of `Y` at
 `V` is finite locally free. -/
 theorem isFiniteLocallyFree_baseChange_iff_chart (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
-    (hV : IsSurjective B S hS V.1.hom) :
+    (hf : yoneda.relativelyRepresentable
+        f.hom) (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
+    (hV : IsSurjective B S hS V.obj.hom) :
     Stacks.Morphisms.IsFiniteLocallyFree
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)) ↔
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)) ↔
       (IsAffineHom B S hS f.hom ∧
         SheafOfModules.IsFiniteLocallyFreeOnSite
           (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)
           ((pushforwardStructureModule B S hS f).over V)) := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have : _root_.AlgebraicGeometry.IsAffineHom
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)) := h.toIsAffineHom
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)) := h.toIsAffineHom
     refine ⟨isAffineHom_of_presheaf_isFiniteLocallyFree B S hS
         ((isFiniteLocallyFree_presheaf_iff_of_etaleChart_surjectiveOnPoints
-          B S hS X.2 Y.2 hf V.2 hV).2 h),
+          B S hS X.property Y.property hf V.property hV).2 h),
       (isFiniteLocallyFreeOnSite_over_pushforwardStructureModule_iff_of_affine
         B S hS f hf V).2 h⟩
   · have := isAffineHom_baseChange_of_isAffineHom B S hS f hf V h.1
@@ -139,7 +145,7 @@ theorem presheaf_iff_isFiniteLocallyFree (f : X ⟶ Y)
         (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf f.hom ↔
       IsFiniteLocallyFree B S hS f := by
-  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.1 Y.2
+  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.obj Y.property
   exact (presheaf_iff_isFiniteLocallyFree_iff_chartComparison B S hS f hf V hV).2
     (isFiniteLocallyFree_baseChange_iff_chart B S hS f hf V hV)
 

@@ -166,7 +166,7 @@ theorem coe_mem_of_forall_lowDegree_symbolProd_mem {p : Polynomial k} (hp : p.Mo
         milnorKSymbolProd (Polynomial k ⧸ Ideal.span {p}) l ∈ H) {n : ℕ}
     (α : MilnorKTheory (Polynomial k ⧸ Ideal.span {p}) n) :
     (α : MilnorKRing (Polynomial k ⧸ Ideal.span {p})) ∈ H :=
-  milnorKGrading_quotient_le_of_forall_lowDegree_symbolProd hp hp1 hH n α.2
+  milnorKGrading_quotient_le_of_forall_lowDegree_symbolProd hp hp1 hH n α.property
 
 end Stacks.Chow
 

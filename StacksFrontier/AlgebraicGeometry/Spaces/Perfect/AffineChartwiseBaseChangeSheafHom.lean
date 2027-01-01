@@ -31,6 +31,13 @@ is Stacks 07A4 followed by `φ ⊗^L L(g')^*E^∨`.
 * [Stacks Project, Tag 08JF](https://stacks.math.columbia.edu/tag/08JF)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 /- This instance would change the elaboration below (universe joins, the small model of
 `D(R)`). -/
 attribute [-instance] SheafOfModules.hasBinBiprod
@@ -42,10 +49,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -63,7 +66,7 @@ and `K'` on `X'`, and `φ : L(g')^*K ⟶ K'`: if condition (2) of Stacks 0DKG ho
 followed by `R𝓗om(L(g')^*E, φ)`. -/
 theorem affineChartwiseBaseChange_sheafHom_of_isPerfect (w : g' ≫ f = f' ≫ g)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hK : QcohDerived B S hS X K)
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
@@ -88,7 +91,7 @@ theorem affineChartwiseBaseChange_sheafHom_of_isPerfect (w : g' ≫ f = f' ≫ g
     F (smallEtaleDerivedPullbackMonoidal g') E Ed p
   have hEd : QcohDerived B S hS X Ed :=
     qcohDerived_smallEtaleDerivedSheafHom_of_isPerfect X _ _ hE
-      (derivedStructureSheaf B S hS X.1 X.2).property
+      (derivedStructureSheaf B S hS X.obj X.property).property
   have he := @CategoryTheory.PullbackInternalHom.isIso_exactPairingTensorHomMap _ _
     (smallEtaleDerivedMonoidal X) (smallEtaleDerivedSheafHom B S hS X)
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS X) E Ed p K

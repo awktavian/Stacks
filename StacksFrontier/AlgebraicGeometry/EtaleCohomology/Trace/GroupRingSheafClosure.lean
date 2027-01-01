@@ -184,7 +184,7 @@ theorem groupRingIsContinuous_quotient (hM : GroupRingIsContinuous G M) :
   | H y =>
     refine Subgroup.isOpen_mono (H₁ := groupRingStabilizer y) (H₂ := groupRingStabilizer
       (Submodule.Quotient.mk y : M ⧸ U)) (fun g hg => ?_) (hM y)
-    show of ℤ G g • (Submodule.Quotient.mk y : M ⧸ U) = Submodule.Quotient.mk y
+    change of ℤ G g • (Submodule.Quotient.mk y : M ⧸ U) = Submodule.Quotient.mk y
     rw [← Submodule.Quotient.mk_smul]
     change of ℤ G g • y = y at hg
     rw [hg]
@@ -210,7 +210,7 @@ def groupRingCokernelπ :
 /-- The composite `U → M → M / U` is zero. -/
 theorem groupRingKernelι_comp_cokernelπ :
     groupRingKernelι n U hM ≫ groupRingCokernelπ n U hM = 0 :=
-  continuousModule_hom_ext n fun x => (Submodule.Quotient.mk_eq_zero U).2 x.2
+  continuousModule_hom_ext n fun x => (Submodule.Quotient.mk_eq_zero U).2 x.property
 
 /-- **`U → M` is a kernel of `M → M / U`.** -/
 def isLimit_groupRingKernelFork :
@@ -223,7 +223,7 @@ def isLimit_groupRingKernelFork :
       exact (Submodule.Quotient.mk_eq_zero U).1 this
     exact ObjectProperty.homMk ((homEquiv (ZMod n) G _ _).symm
       ⟨LinearMap.codRestrict (zmodSubmoduleOfGroupRing n U) k.hom.hom.hom.hom.hom hmem,
-        fun g w => Subtype.ext ((homEquiv (ZMod n) G _ _ k.hom).2 g w)⟩)
+        fun g w => Subtype.ext ((homEquiv (ZMod n) G _ _ k.hom).property g w)⟩)
   · exact continuousModule_hom_ext n fun _ => rfl
   · exact continuousModule_hom_ext n fun w => Subtype.ext
       (congrArg (fun f => f.hom.hom.hom.hom w) hm)
@@ -240,14 +240,14 @@ def isColimit_groupRingCokernelCofork :
     let L : (M ⧸ U) →+ W.obj.obj.obj.V :=
       QuotientAddGroup.lift U.toAddSubgroup k.hom.hom.hom.hom.hom.toAddMonoidHom hker
     have key : ∀ (g : G) (y : M), k.hom.hom.hom.hom (of ℤ G g • y) =
-        (W.obj.obj.obj.ρ g).hom (k.hom.hom.hom.hom y) := fun g y =>
+        (W.obj.obj.obj.ρ g).asHom.hom (k.hom.hom.hom.hom y) := fun g y =>
       ConcreteCategory.congr_hom (k.hom.hom.hom.comm g) y
     refine ObjectProperty.homMk ((homEquiv (ZMod n) G _ _).symm
       ⟨L.toZModLinearMap n, fun g x => ?_⟩)
     induction x using Submodule.Quotient.induction_on with
     | H y =>
       change L (Submodule.Quotient.mk (of ℤ G g • y)) =
-        (W.obj.obj.obj.ρ g).hom (L (Submodule.Quotient.mk y))
+        (W.obj.obj.obj.ρ g).asHom.hom (L (Submodule.Quotient.mk y))
       exact key g y
   · exact continuousModule_hom_ext n fun _ => rfl
   · refine continuousModule_hom_ext n fun x => ?_
@@ -261,55 +261,55 @@ end KernelCokernel
 
 section Sheaf
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (n : ℕ) [NeZero n]
 
-omit [ConnectedSpace X.1] [NeZero n] in
+omit [ConnectedSpace X.obj] [NeZero n] in
 /-- Presheaves of `ℤ/n`-modules on the small étale site of `X` admit sheafification. -/
 theorem groupRingSheaf_hasSheafify :
-    HasSheafify (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} (ZMod n)) :=
-  Stacks.ModuleSheaf.hasSheafify_moduleCat.{u + 1} (ZMod n) (SmallEtale.topology B X.1 X.2)
+    HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} (ZMod n)) :=
+  Stacks.ModuleSheaf.hasSheafify_moduleCat.{u + 1} (ZMod n) (SmallEtale.topology B X.obj X.property)
 
 attribute [local instance] groupRingSheaf_hasSheafify
 
 /-- The finite type locally constant sheaves of `ℤ/n`-modules on `X`. -/
 abbrev groupRingSheafProperty :
-    ObjectProperty (Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} (ZMod n))) :=
+    ObjectProperty (Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} (ZMod n))) :=
   fun F => Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod n)
-    (SmallEtale.topology B X.1 X.2) F
+    (SmallEtale.topology B X.obj X.property) F
 
 /-- The finite type locally constant sheaves of `ℤ/n`-modules are closed under kernels. -/
 instance instIsClosedUnderKernelsGroupRingSheafProperty :
     (groupRingSheafProperty B X n).IsClosedUnderKernels :=
   inferInstanceAs (ObjectProperty.IsClosedUnderKernels
     (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, 0, 0}
-      (SmallEtale.topology B X.1 X.2) (ZMod n)))
+      (SmallEtale.topology B X.obj X.property) (ZMod n)))
 
 /-- The finite type locally constant sheaves of `ℤ/n`-modules are closed under cokernels. -/
 instance instIsClosedUnderCokernelsGroupRingSheafProperty :
     (groupRingSheafProperty B X n).IsClosedUnderCokernels :=
   inferInstanceAs (ObjectProperty.IsClosedUnderCokernels
     (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, 0, 0}
-      (SmallEtale.topology B X.1 X.2) (ZMod n)))
+      (SmallEtale.topology B X.obj X.property) (ZMod n)))
 
 /-- Tag 0DV5 (3) for `ℤ/n`, followed by the inclusion into all sheaves of `ℤ/n`-modules. -/
 abbrev groupRingSheafFunctor :
-    FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n) (EtaleFundamentalGroup X.1 x) ⥤
-      Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} (ZMod n)) :=
+    FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n) (EtaleFundamentalGroup X.obj x) ⥤
+      Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} (ZMod n)) :=
   (AlgebraicGeometry.finiteTypeLocallyConstantModuleSheafEquivalence B X x (ZMod n)).inverse ⋙
     (groupRingSheafProperty B X n).ι
 
 /-- **The finite locally constant sheaf of a finite `ℤ[π₁(X, x̄)]`-module killed by `n`.** -/
 def groupRingSheaf (M : Type (u + 1)) [AddCommGroup M]
-    [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) M] [Module (ZMod n) M] [Finite M]
-    (hM : GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) M) :
-    Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} (ZMod n)) :=
+    [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) M] [Module (ZMod n) M] [Finite M]
+    (hM : GroupRingIsContinuous (EtaleFundamentalGroup X.obj x) M) :
+    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} (ZMod n)) :=
   (groupRingSheafFunctor B X x n).obj (groupRingContinuousModule n M hM)
 
 variable {M : Type (u + 1)} [AddCommGroup M]
-  [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) M] [Module (ZMod n) M] [Finite M]
-  (hM : GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) M)
-  (U : Submodule (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) M)
+  [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) M] [Module (ZMod n) M] [Finite M]
+  (hM : GroupRingIsContinuous (EtaleFundamentalGroup X.obj x) M)
+  (U : Submodule (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) M)
 
 /-- **`0 → U → M → M / U → 0` gives a short exact sequence of sheaves.** -/
 theorem shortExact_groupRingSheaf :
@@ -335,9 +335,9 @@ theorem shortExact_groupRingSheaf :
 
 /-- The sheaf of a `ℤ[G]`-linear map. -/
 def groupRingSheafMap {N : Type (u + 1)} [AddCommGroup N]
-    [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) N] [Module (ZMod n) N] [Finite N]
-    (hN : GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) N)
-    (f : M →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)] N) :
+    [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) N] [Module (ZMod n) N] [Finite N]
+    (hN : GroupRingIsContinuous (EtaleFundamentalGroup X.obj x) N)
+    (f : M →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)] N) :
     groupRingSheaf B X x n M hM ⟶ groupRingSheaf B X x n N hN :=
   (groupRingSheafFunctor B X x n).map (groupRingContinuousModuleMap n hM hN f)
 
@@ -349,13 +349,13 @@ theorem groupRingSheafMap_id :
 
 /-- The sheaf map of a composite `g ∘ₗ f` is the composite of the sheaf maps of `f` and `g`. -/
 theorem groupRingSheafMap_comp {N P : Type (u + 1)} [AddCommGroup N]
-    [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) N] [Module (ZMod n) N] [Finite N]
-    [AddCommGroup P] [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) P]
+    [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) N] [Module (ZMod n) N] [Finite N]
+    [AddCommGroup P] [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) P]
     [Module (ZMod n) P] [Finite P]
-    (hN : GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) N)
-    (hP : GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) P)
-    (f : M →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)] N)
-    (g : N →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)] P) :
+    (hN : GroupRingIsContinuous (EtaleFundamentalGroup X.obj x) N)
+    (hP : GroupRingIsContinuous (EtaleFundamentalGroup X.obj x) P)
+    (f : M →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)] N)
+    (g : N →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)] P) :
     groupRingSheafMap B X x n hM hP (g ∘ₗ f) =
       groupRingSheafMap B X x n hM hN f ≫ groupRingSheafMap B X x n hN hP g := by
   rw [groupRingSheafMap, groupRingContinuousModuleMap_comp n hM hN hP]
@@ -363,10 +363,10 @@ theorem groupRingSheafMap_comp {N P : Type (u + 1)} [AddCommGroup N]
 
 /-- If `g ∘ₗ f = id`, then the sheaf map of `g` is a retraction of the sheaf map of `f`. -/
 private theorem groupRingSheafMap_comp_eq_id {N : Type (u + 1)} [AddCommGroup N]
-    [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) N] [Module (ZMod n) N] [Finite N]
-    (hN : GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) N)
-    {f : M →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)] N}
-    {g : N →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)] M} (h : g ∘ₗ f = LinearMap.id) :
+    [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) N] [Module (ZMod n) N] [Finite N]
+    (hN : GroupRingIsContinuous (EtaleFundamentalGroup X.obj x) N)
+    {f : M →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)] N}
+    {g : N →ₗ[MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)] M} (h : g ∘ₗ f = LinearMap.id) :
     groupRingSheafMap B X x n hM hN f ≫ groupRingSheafMap B X x n hN hM g = 𝟙 _ := by
   rw [← groupRingSheafMap_comp, h, groupRingSheafMap_id]
 
@@ -381,17 +381,18 @@ theorem isZero_groupRingSheaf [Subsingleton M] : IsZero (groupRingSheaf B X x n 
 /-- **The sheaf of a module with its constituents in `𝓜` lies in the closure under extensions
 and summands of the sheaves of the `𝓜 i`.** -/
 theorem isExtensionSummandClosure_groupRingSheaf {ι : Type*} (𝓜 : ι → Type (u + 1))
-    [∀ i, AddCommGroup (𝓜 i)] [∀ i, Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) (𝓜 i)]
+    [∀ i, AddCommGroup (𝓜 i)] [∀ i, Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) (𝓜 i)]
     [∀ i, Module (ZMod n) (𝓜 i)] [∀ i, Finite (𝓜 i)]
-    (h𝓜 : ∀ i, GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) (𝓜 i))
-    (S : ObjectProperty (Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} (ZMod n))))
+    (h𝓜 : ∀ i, GroupRingIsContinuous (EtaleFundamentalGroup X.obj x) (𝓜 i))
+    (S : ObjectProperty
+        (Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} (ZMod n))))
     (hS : ∀ i, S (groupRingSheaf B X x n (𝓜 i) (h𝓜 i))) (i₀ : ι)
-    (hcon : HasConstituentsIn (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) 𝓜 M) :
+    (hcon : HasConstituentsIn (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) 𝓜 M) :
     IsExtensionSummandClosure S (groupRingSheaf B X x n M hM) := by
   let P : ∀ (Y : Type (u + 1)) [AddCommGroup Y]
-      [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.1 x)) Y], Prop := fun Y _ _ =>
+      [Module (MonoidAlgebra ℤ (EtaleFundamentalGroup X.obj x)) Y], Prop := fun Y _ _ =>
     ∀ (_ : Module (ZMod n) Y) (_ : Finite Y)
-      (h : GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) Y),
+      (h : GroupRingIsContinuous (EtaleFundamentalGroup X.obj x) Y),
       IsExtensionSummandClosure S (groupRingSheaf B X x n Y h)
   suffices H : P M from H _ inferInstance hM
   refine HasConstituentsIn.prop P ?_ ?_ ?_ ?_ M hcon
@@ -399,10 +400,10 @@ theorem isExtensionSummandClosure_groupRingSheaf {ι : Type*} (𝓜 : ι → Typ
     let : Module (ZMod n) Y := AddCommGroup.zmodModule fun y => e.injective (by
       rw [map_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod n), ZMod.natCast_self, zero_smul, map_zero])
     have : Finite Y := Finite.of_equiv _ e.toEquiv.symm
-    have hYc : GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) Y := fun m => by
-      have : {g : EtaleFundamentalGroup X.1 x | of ℤ _ g • m = m} =
+    have hYc : GroupRingIsContinuous (EtaleFundamentalGroup X.obj x) Y := fun m => by
+      have : {g : EtaleFundamentalGroup X.obj x | of ℤ _ g • m = m} =
           {g | of ℤ _ g • e m = e m} := Set.ext fun g => by
-        simp only [Set.mem_setOf_eq, ← map_smul, e.injective.eq_iff]
+        simp only [Set.mem_ofPred_eq, ← map_smul, e.injective.eq_iff]
       rw [this]; exact hZ (e m)
     exact .of_iso ⟨groupRingSheafMap B X x n hYc hZ e.toLinearMap,
       groupRingSheafMap B X x n hZ hYc e.symm.toLinearMap,

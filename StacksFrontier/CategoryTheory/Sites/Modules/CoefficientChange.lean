@@ -45,8 +45,8 @@ commutative rings on `(C, J)` is a morphism of ringed topoi `(Sh(J), O') ⟶ (Sh
 underlying morphism of sites is the identity functor of `C` and whose structure map is `α`. -/
 def coefficientChange {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
     {O O' : Sheaf J CommRingCat.{w}} (α : O ⟶ O') :
-    RingedToposSiteHom ({ C := C, J := J, O := O' } : RingedTopos.{v, u, w})
-      ({ C := C, J := J, O := O } : RingedTopos.{v, u, w}) where
+    RingedToposSiteHom ({ C := C, J := J, O := O' } : RingedSite.{u, v, w})
+      ({ C := C, J := J, O := O } : RingedSite.{u, v, w}) where
   u := 𝟭 C
   fSharp := α
 

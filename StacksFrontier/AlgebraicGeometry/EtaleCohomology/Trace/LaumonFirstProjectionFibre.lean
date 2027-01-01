@@ -140,6 +140,7 @@ theorem isPullback_specMap_scaledCoordinate (ι : k' →+* Ω) (a : Ω) (ha : a 
     · simp [τ, RingHom.algebraMap_toAlgebra]
     · simp [τ, ← mul_assoc, ← C_mul, mul_inv_cancel₀ ha]
   · exact key _ _ (CommRingCat.hom_ext (RingHom.ext fun b => by simp [τ]))
+  · simp [affineLineStructureMap]
 
 end Square
 

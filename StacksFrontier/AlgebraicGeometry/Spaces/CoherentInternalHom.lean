@@ -88,6 +88,9 @@ source's.
 * [Stacks Project, Tag 03L6](https://stacks.math.columbia.edu/tag/03L6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -103,9 +106,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 schemes, in the spelling the ringed site uses for its underlying category.  This is
 `AlgebraicGeometry.Space.SmallEtale.instEssentiallySmall`; instance search does not unfold the
 projection `AlgebraicGeometry.RingedSite.C`, so the instance is restated here. -/
-instance instEssentiallySmallSmallEtaleRingedSite :
+theorem instEssentiallySmallSmallEtaleRingedSite :
     EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C :=
   SmallEtale.instEssentiallySmall B S hS F
+
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
 
 /-- **The internal Hom of two coherent `𝒪_F`-modules is coherent on the small étale ringed site
 of an algebraic space.**

@@ -87,7 +87,7 @@ abbrev IsConstructibleModuleSheaf (X : Scheme.{u}) (Λ : Type v) [CommRing Λ]
         (Scheme.ProEt.topology Z)).IsRightAdjoint]
     (F : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{w} Λ)) : Prop :=
   ∀ U : X.affineOpens,
-    ∃ s : Scheme.ConstructibleStratification X U.1,
+    ∃ s : Scheme.ConstructibleStratification X U.val,
       ∀ i, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ
         (Scheme.ProEt.topology (s.piece i))
         (((Scheme.proetaleBaseChange (s.inclusion i)).sheafPullback

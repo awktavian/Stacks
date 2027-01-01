@@ -135,7 +135,7 @@ theorem exists_kFlatResolution_smallAffineSheaf
 
 /-- The ringed topos `(Sh(C_{X/Λ}), 𝒪)` of Tag 08VA, on the small model: a ringed topos with
 its site, its morphisms and its ring sections all in the universe `u + 1`. -/
-abbrev smallAffineRingedTopos : RingedTopos.{u + 1, u + 1, u + 1} :=
+abbrev smallAffineRingedTopos : RingedSite.{u + 1, u + 1, u + 1} :=
   Stacks.Cohomology.ringedTopos (smallChartTopology Λ X structureMap)
     (smallAffineSheaf Λ X structureMap)
 

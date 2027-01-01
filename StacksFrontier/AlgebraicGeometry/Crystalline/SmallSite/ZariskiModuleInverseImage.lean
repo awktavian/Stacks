@@ -40,6 +40,15 @@ the module-valued inverse image along the cocontinuous forgetful functor of [Sta
 * [Stacks Project, Tag 015Z](https://stacks.math.columbia.edu/tag/015Z)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
 
 @[expose] public section
 
@@ -55,14 +64,6 @@ variable (S : GlobalCrystallineSituation.{u})
 
 /-! ### The smallness inputs of the adjoint functor theorem -/
 
-/-- Sheaves of `𝒪^{ULift}_{X/S}`-modules on the small crystalline site form an abelian category
-at the module universe `u + 1`. -/
-@[sga "4 IV 11.1.2" "special case", sga "4 XVII 2.2.6" "partial"]
-instance instAbelianModuleSheafULift :
-    Abelian (SheafOfModules.{u + 1} (structureSheafULift S)) :=
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian.{u + 1, u, u + 1, u}
-    (structureSheafULift S)
-
 /-- Sheaves of `𝒪^{ULift}_{X/S}`-modules on the small crystalline site form a Grothendieck
 abelian category at the module universe `u + 1`. -/
 instance instIsGrothendieckAbelianModuleSheafULift :
@@ -73,6 +74,8 @@ instance instIsGrothendieckAbelianModuleSheafULift :
 /-- Sheaves of `u_{X/S, *}𝒪^{ULift}_{X/S}`-modules on the small Zariski site of `X` form a
 Grothendieck abelian category at the module universe `u + 1`. -/
 instance instIsGrothendieckAbelianZariskiModuleSheaf :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
     IsGrothendieckAbelian.{u + 1} (ZariskiModuleSheaf S) :=
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck.{u, u, u + 1, u}
     (zariskiPushforwardStructureSheaf S)

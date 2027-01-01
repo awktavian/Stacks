@@ -271,15 +271,15 @@ private theorem subsingleton_H_levelSystem_of_trdeg (K : Type u) [Field K] {X T 
   -- `R = Γ(T)` is of finite type over `K`
   have : Algebra.FiniteType K Γ(T, ⊤) := finiteType_Γ_of_locallyOfFiniteType K gT
   let gZ : ((levelSystem T T₀ ψ).obj D).left ⟶ Spec (.of L) :=
-    Spec.map (CommRingCat.ofHom (levelAlgField ψ D.unop.1))
+    Spec.map (CommRingCat.ofHom (levelAlgField ψ D.unop.val))
   have : LocallyOfFiniteType gZ :=
     (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).2
-      (finiteType_levelAlg ψ K hK D.unop.1 D.unop.2.1)
+      (finiteType_levelAlg ψ K hK D.unop.val D.unop.property.1)
   refine subsingleton_H_level_of_trdeg K gX gT i h hgi hi ((levelSystem T T₀ ψ).obj D).hom
     (fun z => isIntegral_residueFieldMap_levelSystem T T₀ ψ hL D z) L gZ ?_ a b q hb hq F hF hsupp
-  change Spec.map (CommRingCat.ofHom (levelAlgField ψ D.unop.1)) ≫
+  change Spec.map (CommRingCat.ofHom (levelAlgField ψ D.unop.val)) ≫
       Spec.map (CommRingCat.ofHom (algebraMap K L)) =
-    (Spec.map (CommRingCat.ofHom (algebraMap Γ(T, ⊤) (levelAlg ψ D.unop.1))) ≫
+    (Spec.map (CommRingCat.ofHom (algebraMap Γ(T, ⊤) (levelAlg ψ D.unop.val))) ≫
       T.isoSpec.inv) ≫ gT
   rw [Category.assoc, ← Scheme.isoSpec_inv_naturality, Scheme.isoSpec_Spec_inv,
     ← Spec.map_comp, ← Spec.map_comp, ← Spec.map_comp]

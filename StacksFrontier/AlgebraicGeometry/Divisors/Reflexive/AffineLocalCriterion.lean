@@ -118,7 +118,7 @@ theorem isReflexive_sections_iff_forall_isReflexive_stalk [IsLocallyNoetherian X
   refine ⟨fun h x hx => (isReflexive_localizedModule_iff_isReflexive_stalk F hU hx).mp
     (hlocal.mp h (hU.primeIdealOf ⟨x, hx⟩).asIdeal), fun h => hlocal.mpr fun q hq => ?_⟩
   let y : PrimeSpectrum Γ(X, U) := ⟨q, hq⟩
-  have hy : hU.fromSpec y ∈ U := (hU.isoSpec.inv y).2
+  have hy : hU.fromSpec y ∈ U := (hU.isoSpec.inv y).property
   have hq' : hU.primeIdealOf ⟨hU.fromSpec y, hy⟩ = y :=
     hU.fromSpec.isOpenEmbedding.injective (hU.fromSpec_primeIdealOf ⟨hU.fromSpec y, hy⟩)
   have hmain := (isReflexive_localizedModule_iff_isReflexive_stalk F hU hy).mpr

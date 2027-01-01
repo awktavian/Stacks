@@ -53,9 +53,6 @@ attribute [local instance] isContinuous_inclusion_topology isCocontinuous_inclus
   hasPointwiseRightKanExtension_inclusion_ringCat_largeSections
   hasPointwiseRightKanExtension_inclusion_addCommGrpCat_largeSections
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : AlgebraicStacks.{u, w} B S hS)
 

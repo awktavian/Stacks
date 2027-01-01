@@ -39,7 +39,8 @@ namespace AlgebraicGeometry.Space.C1359Bridge
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
-  (g' : X' ⟶ X) {F : Modules.{u, u} B S hS Y.1 Y.2} {H : Modules.{u, u} B S hS X.1 X.2}
+  (g' : X' ⟶
+      X) {F : Modules.{u, u} B S hS Y.obj Y.property} {H : Modules.{u, u} B S hS X.obj X.property}
 
 /-- **The kernel of the inverse image of an adjoint, through the base change map.**  If the base
 change map `g^*f_*H ⟶ f'_*(g')^*H` is an isomorphism, `g^*` of the adjoint of `v : f^*F ⟶ H` kills
@@ -47,7 +48,7 @@ a section exactly when the adjoint along `f'` of `(g')^*v`, precomposed with the
 two composite inverse images, does. -/
 theorem modulePullback_map_homEquiv_val_app_eq_zero_iff (comm : g' ≫ f = f' ≫ g)
     [IsIso ((moduleBaseChangeMap f g f' g' comm).app H)]
-    (v : (modulePullback B S hS f).obj F ⟶ H) (W : (SmallEtale B S hS Y'.1)ᵒᵖ)
+    (v : (modulePullback B S hS f).obj F ⟶ H) (W : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (x : ((modulePullback B S hS g).obj F).val.obj W) :
     ((modulePullback B S hS g).map
         ((modulePullbackAdjunction B S hS f).homEquiv F H v)).val.app W x = 0 ↔
@@ -65,7 +66,7 @@ adjoint along `f'` of `(g')^*v`, precomposed with the comparison of the two comp
 images, kills `x`. -/
 theorem homEquiv_val_app_etaleChart_eq_zero_iff (sq : IsPullback g' f' f g)
     (hg : IsEtale B S hS g.hom) (v : (modulePullback B S hS f).obj F ⟶ H)
-    (V : SmallEtale B S hS Y'.1) (x : ((modulePullback B S hS g).obj F).val.obj (op V)) :
+    (V : SmallEtale B S hS Y'.obj) (x : ((modulePullback B S hS g).obj F).val.obj (op V)) :
     ((modulePullbackAdjunction B S hS f).homEquiv F H v).val.app
         (op ((smallEtalePostcomp B S hS g hg).obj V))
         (((modulePullbackIsoEtaleModulePullback B S hS g hg).app F).hom.val.app (op V) x) = 0 ↔
@@ -82,16 +83,16 @@ theorem homEquiv_val_app_etaleChart_eq_zero_iff (sq : IsPullback g' f' f g)
 
 /-- A morphism followed by an isomorphism kills a section exactly when the morphism does. -/
 theorem comp_iso_hom_val_app_eq_zero_iff {Z : AlgebraicSpaces B S hS}
-    {M H H' : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ H) (e : H ≅ H')
-    (W : (SmallEtale B S hS Z.1)ᵒᵖ) (x : M.val.obj W) :
+    {M H H' : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ H) (e : H ≅ H')
+    (W : (SmallEtale B S hS Z.obj)ᵒᵖ) (x : M.val.obj W) :
     (φ ≫ e.hom).val.app W x = 0 ↔ φ.val.app W x = 0 :=
   (RelativeProjSituation.eq_zero_iff_iso_hom_val_app_eq_zero e W (φ.val.app W x)).symm
 
 /-- A morphism followed by an invertible morphism kills a section exactly when the morphism
 does. -/
 theorem comp_isIso_val_app_eq_zero_iff {Z : AlgebraicSpaces B S hS}
-    {M H H' : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ H) (e : H ⟶ H') [IsIso e]
-    (W : (SmallEtale B S hS Z.1)ᵒᵖ) (x : M.val.obj W) :
+    {M H H' : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ H) (e : H ⟶ H') [IsIso e]
+    (W : (SmallEtale B S hS Z.obj)ᵒᵖ) (x : M.val.obj W) :
     (φ ≫ e).val.app W x = 0 ↔ φ.val.app W x = 0 :=
   comp_iso_hom_val_app_eq_zero_iff φ (asIso e) W x
 
@@ -103,9 +104,9 @@ the comparison of the two composite inverse images, kills `x`. -/
 theorem homEquiv_comp_unit_val_app_etaleChart_eq_zero_iff {X P Z U P' Z' : AlgebraicSpaces B S hS}
     (π : P ⟶ X) (i : Z ⟶ P) (g : U ⟶ X) (c : P' ⟶ P) (f' : P' ⟶ U) (cZ : Z' ⟶ Z) (j : Z' ⟶ P')
     (sq : IsPullback c f' π g) (sqZ : IsPullback cZ j i c) (hg : IsEtale B S hS g.hom)
-    (hc : IsEtale B S hS c.hom) {F : Modules.{u, u} B S hS X.1 X.2}
-    {K : Modules.{u, u} B S hS P.1 P.2} (ψ : (modulePullback B S hS π).obj F ⟶ K)
-    (V : SmallEtale B S hS U.1) (x : ((modulePullback B S hS g).obj F).val.obj (op V)) :
+    (hc : IsEtale B S hS c.hom) {F : Modules.{u, u} B S hS X.obj X.property}
+    {K : Modules.{u, u} B S hS P.obj P.property} (ψ : (modulePullback B S hS π).obj F ⟶ K)
+    (V : SmallEtale B S hS U.obj) (x : ((modulePullback B S hS g).obj F).val.obj (op V)) :
     ((modulePullbackAdjunction B S hS π).homEquiv F _
         (ψ ≫ (modulePullbackAdjunction B S hS i).unit.app K)).val.app
         (op ((smallEtalePostcomp B S hS g hg).obj V))

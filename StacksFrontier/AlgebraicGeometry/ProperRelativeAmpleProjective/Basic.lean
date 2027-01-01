@@ -158,17 +158,17 @@ makes it a closed immersion. -/
 theorem isLocallyProjectiveMorphism_of_isProper_of_isRelativelyAmple {X S : Scheme.{u}}
     (f : X ⟶ S) [IsProper f] (L : X.Modules) [IsInvertibleModule X L]
     (hL : Stacks.RelativeAmple.IsRelativelyAmple f L) : IsLocallyProjectiveMorphism f := by
-  refine ⟨Scheme.Cover.mkOfCovers S.affineOpens (fun V : S.affineOpens => V.1.toScheme)
-    (fun V => V.1.ι) (fun x => ?_), fun V => ?_⟩
+  refine ⟨Scheme.Cover.mkOfCovers S.affineOpens (fun V : S.affineOpens => V.val.toScheme)
+    (fun V => V.val.ι) (fun x => ?_), fun V => ?_⟩
   · obtain ⟨W, hW, hxW, -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := S) (x := x) (U := ⊤) (by trivial)
     exact ⟨⟨W, hW⟩, ⟨x, hxW⟩, by simp⟩
-  · show IsProjectiveMorphism (pullback.snd f (V : S.affineOpens).1.ι)
+  · change IsProjectiveMorphism (pullback.snd f (V : S.affineOpens).val.ι)
     obtain ⟨d₀, hd₀, hd⟩ :=
       Stacks.VeryAmplePowersUniformDegree.eventually_hasImmersionTwistOver_restrict
         Stacks.VeryAmplePowersUniformDegree.immersionTwistGapUniform f L hL
-          (V : S.affineOpens).1 (V : S.affineOpens).2
-    rw [← pullbackRestrictIsoRestrict_hom_morphismRestrict f (V : S.affineOpens).1]
+          (V : S.affineOpens).val (V : S.affineOpens).property
+    rw [← pullbackRestrictIsoRestrict_hom_morphismRestrict f (V : S.affineOpens).val]
     exact isProjectiveMorphism_iso_hom_comp _
       (isProjectiveMorphism_of_isProper_of_hasImmersionTwistOver _ (hd d₀ le_rfl))
 

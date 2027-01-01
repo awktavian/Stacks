@@ -527,8 +527,8 @@ private theorem exists_openCoverSet_local_preimage
     (S : ShortComplex (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}))
     (hS : S.Exact) (s : S.X₂.obj.obj (op (⊤ : Opens X)))
     (hs : S.g.hom.app (op (⊤ : Opens X)) s = 0) :
-    ∃ U : OpenCoverSet X, ∀ i : U.members, ∃ t, S.f.hom.app (op i.1) t =
-      S.X₂.obj.map (homOfLE (show i.1 ≤ (⊤ : Opens X) from le_top)).op s := by
+    ∃ U : OpenCoverSet X, ∀ i : U.members, ∃ t, S.f.hom.app (op i.val) t =
+      S.X₂.obj.map (homOfLE (show i.val ≤ (⊤ : Opens X) from le_top)).op s := by
   classical
   have hR : (ShortComplex.mk S.iCycles S.g S.iCycles_g).Exact :=
     ShortComplex.exact_of_f_is_kernel _ S.cyclesIsKernel
@@ -547,9 +547,9 @@ private theorem exists_openCoverSet_local_preimage
   have hepi : Epi S.toCycles := hS.epi_toCycles
   have hls : Presheaf.IsLocallySurjective (Opens.grothendieckTopology X) S.toCycles.hom :=
     (Sheaf.isLocallySurjective_iff_epi' AddCommGrpCat.{max u v} S.toCycles).mpr inferInstance
-  let P : Set (Opens X) := fun V ↦ ∃ t, S.f.hom.app (op V) t =
-    S.X₂.obj.map (homOfLE (show V ≤ (⊤ : Opens X) from le_top)).op s
-  suffices hP : (⨆ i : P, i.1) = (⊤ : Opens X) from ⟨⟨P, hP⟩, fun i ↦ i.2⟩
+  let P : Set (Opens X) := {V | ∃ t, S.f.hom.app (op V) t =
+    S.X₂.obj.map (homOfLE (show V ≤ (⊤ : Opens X) from le_top)).op s}
+  suffices hP : (⨆ i : P, i.val) = (⊤ : Opens X) from ⟨⟨P, hP⟩, fun i ↦ i.property⟩
   refine le_antisymm le_top fun x hx ↦ ?_
   obtain ⟨V, i, ⟨wit, hwit⟩, hxV⟩ := hls.imageSieve_mem t x hx
   have hV : V ∈ P := by
@@ -574,8 +574,8 @@ section being lifted. -/
 private theorem exists_cechAugmentation_preimage (U : OpenCoverSet X)
     {F G : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}} (f : F ⟶ G)
     (s : G.obj.obj (op (⊤ : Opens X)))
-    (hs : ∀ i : U.members, ∃ t, f.hom.app (op i.1) t =
-      G.obj.map (homOfLE (show i.1 ≤ (⊤ : Opens X) from le_top)).op s) :
+    (hs : ∀ i : U.members, ∃ t, f.hom.app (op i.val) t =
+      G.obj.map (homOfLE (show i.val ≤ (⊤ : Opens X) from le_top)).op s) :
     ∃ b, ((CechSite.cechComplexIntFunctor.{v} (Opens.grothendieckTopology X)
       (hypercover U)).map f).f 0 b =
       CechSite.cechAugmentationInt.{v} (Opens.grothendieckTopology X) (hypercover U) G s := by

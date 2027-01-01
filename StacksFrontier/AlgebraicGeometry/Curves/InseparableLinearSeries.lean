@@ -163,7 +163,7 @@ private theorem mem_compositumFrobenius_iff_exists_functionFieldMap_relativeFrob
     (residueFieldMap_comp_genericResidueEquivOfDominant F)
   simp only [RingHom.comp_apply] at hnat
   rw [← mem_compositumFrobenius_algEquiv_iff p (genericResidueAlgEquiv pX) x, ← hr]
-  show _ ↔ e x ∈ (F.residueFieldMap (genericPoint X)).hom.fieldRange
+  change _ ↔ e x ∈ (F.residueFieldMap (genericPoint X)).hom.fieldRange
   rw [RingHom.mem_fieldRange]
   constructor
   · rintro ⟨y, rfl⟩
@@ -190,7 +190,7 @@ private theorem genericFiniteSeparable_of_functionField {X Y : Scheme.{u}} (g : 
     letI : Algebra (Y.residueField (g (genericPoint X))) (X.residueField (genericPoint X)) :=
       (g.residueFieldMap (genericPoint X)).hom.toAlgebra
     (Module.Finite (Y.residueField (g (genericPoint X))) (X.residueField (genericPoint X)) ∧
-      Algebra.IsSeparableExtension (Y.residueField (g (genericPoint X)))
+      Algebra.IsTranscendentalSeparable (Y.residueField (g (genericPoint X)))
         (X.residueField (genericPoint X))) := by
   let : Algebra Y.functionField X.functionField := (functionFieldMap g).toAlgebra
   let : Algebra (Y.residueField (g (genericPoint X))) (X.residueField (genericPoint X)) :=
@@ -202,9 +202,9 @@ private theorem genericFiniteSeparable_of_functionField {X Y : Scheme.{u}} (g : 
       (genericResidueEquiv X).toRingHom.comp
         (algebraMap Y.functionField X.functionField) :=
     residueFieldMap_comp_genericResidueEquivOfDominant g
-  refine ⟨?_, isSeparableExtension_of_isSeparable _ _
+  refine ⟨?_, ((Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic _ _).mp
     (Algebra.IsSeparable.of_equiv_equiv (genericResidueEquivOfDominant g)
-      (genericResidueEquiv X) hc)⟩
+      (genericResidueEquiv X) hc)).1⟩
   have hrank := Algebra.finrank_eq_of_equiv_equiv (genericResidueEquivOfDominant g)
     (genericResidueEquiv X) hc
   exact Module.finite_of_finrank_pos (hrank ▸ Module.finrank_pos)
@@ -252,7 +252,7 @@ private theorem exists_nvCover_eq_top_of_constant {X : Scheme.{u}} {L : X.Module
     rwa [hpre]
   have h2 : x ∈ toProjectiveSpaceAtUniverse t hgen ⁻¹ᵁ
       AlgebraicGeometry.Proj.basicOpen (coordGrading.{u} n) (MvPolynomial.X i) := by
-    show (toProjectiveSpaceAtUniverse t hgen).base x ∈
+    change (toProjectiveSpaceAtUniverse t hgen).base x ∈
       AlgebraicGeometry.Proj.basicOpen (coordGrading.{u} n) (MvPolynomial.X i)
     rw [hz x, ← hz (genericPoint X)]
     exact h1
@@ -327,7 +327,7 @@ private theorem germ_ratio_mem_range_functionFieldMap {X : Scheme.{u}} [IsIntegr
       (functionFieldMap (toProjectiveSpaceOver s hs pX)).range := by
     rintro _ ⟨y, rfl⟩
     refine ⟨ι.inv.hom y, ?_⟩
-    show ((toProjectiveSpaceOver s hs pX).stalkMap (genericPoint X)).hom
+    change ((toProjectiveSpaceOver s hs pX).stalkMap (genericPoint X)).hom
       (ι.hom.hom (ι.inv.hom y)) = _
     rw [hinv]
   exact hle ⟨_, hw⟩

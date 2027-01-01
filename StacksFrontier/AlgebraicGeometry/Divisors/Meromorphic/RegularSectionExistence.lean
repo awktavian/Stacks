@@ -161,7 +161,7 @@ theorem exists_isRegularMeromorphicSection_of_isIntegral
     [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property F] :
     ∃ s : MeromorphicSection X.sheaf F, IsRegularMeromorphicSection X.sheaf F s := by
   have hqc : F.IsQuasicoherent := isQuasicoherent_of_isInvertible F
-  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F := ‹_›
+  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F := ‹_›
   obtain ⟨W, hηW, t, hb⟩ :=
     Stacks.Divisors.isTrivializedNear_of_isInvertible F (genericPoint X)
   exact ⟨meromorphicSectionOfConstantGenericStalk X F (F.presheaf.germ W (genericPoint X) hηW t),

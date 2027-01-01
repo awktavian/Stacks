@@ -70,17 +70,17 @@ structure ShiftAxiomBIso (A : DGCategory.{v, u} R) where
   zeroIso : ∀ x : A.Obj, (show A.Comp from (shiftFunctor 0).obj x) ≅ (show A.Comp from x)
   /-- It is natural for homogeneous morphisms of every degree. -/
   zeroIso_natural : ∀ {x y : A.Obj} {k : ℤ} (f : A.Hom x y k),
-    A.comp (zero_add k) (zeroIso y).hom.1 ((shiftFunctor 0).map f) =
-      A.comp (add_zero k) f (zeroIso x).hom.1
+    A.comp (zero_add k) (zeroIso y).hom.val ((shiftFunctor 0).map f) =
+      A.comp (add_zero k) f (zeroIso x).hom.val
   /-- The comparison `x[n + m] ≅ x[n][m]`. -/
   addIso : ∀ (n m : ℤ) (x : A.Obj),
     (show A.Comp from (shiftFunctor (n + m)).obj x) ≅
       (show A.Comp from (shiftFunctor m).obj ((shiftFunctor n).obj x))
   /-- It is natural for homogeneous morphisms of every degree. -/
   addIso_natural : ∀ (n m : ℤ) {x y : A.Obj} {k : ℤ} (f : A.Hom x y k),
-    A.comp (zero_add k) (addIso n m y).hom.1 ((shiftFunctor (n + m)).map f) =
+    A.comp (zero_add k) (addIso n m y).hom.val ((shiftFunctor (n + m)).map f) =
       A.comp (add_zero k) ((shiftFunctor m).map ((shiftFunctor n).map f))
-        (addIso n m x).hom.1
+        (addIso n m x).hom.val
   /-- A degree `k + n` morphism `x ⟶ y` is a degree `k` morphism `x ⟶ y[n]`. -/
   toShift : ∀ (n : ℤ) (x y : A.Obj) (k : ℤ),
     A.Hom x y (k + n) ≃ₗ[R] A.Hom x ((shiftFunctor n).obj y) k
@@ -107,7 +107,7 @@ def eqCompIso {x y : A.Obj} (h : x = y) :
   eqToIso (congrArg (fun t : A.Obj => (show A.Comp from t)) h)
 
 private lemma eqCompIso_hom_val {x y : A.Obj} (h : x = y) :
-    (eqCompIso (A := A) h).hom.1 = h ▸ A.id x := by
+    (eqCompIso (A := A) h).hom.val = h ▸ A.id x := by
   cases h
   rfl
 
@@ -115,8 +115,8 @@ private lemma eqCompIso_hom_val {x y : A.Obj} (h : x = y) :
 equation inside one Hom module with the comparison isomorphisms inserted. -/
 private lemma comp_eqCompIso_of_heq {u u' v v' : A.Obj} {k : ℤ} (hu : u = u') (hv : v = v')
     (g : A.Hom u v k) (f : A.Hom u' v' k) (h : HEq g f) :
-    A.comp (zero_add k) (eqCompIso (A := A) hv).hom.1 g =
-      A.comp (add_zero k) f (eqCompIso (A := A) hu).hom.1 := by
+    A.comp (zero_add k) (eqCompIso (A := A) hv).hom.val g =
+      A.comp (add_zero k) f (eqCompIso (A := A) hu).hom.val := by
   subst hu hv
   obtain rfl : g = f := eq_of_heq h
   rw [eqCompIso_hom_val, eqCompIso_hom_val]
@@ -155,16 +155,16 @@ composes and inverts. -/
 private lemma isoTrans_hom_val {u v w : A.Obj}
     (α : (show A.Comp from u) ≅ (show A.Comp from v))
     (β : (show A.Comp from v) ≅ (show A.Comp from w)) :
-    (α ≪≫ β).hom.1 = A.comp (by omega : (0 : ℤ) + 0 = 0) β.hom.1 α.hom.1 := rfl
+    (α ≪≫ β).hom.val = A.comp (by omega : (0 : ℤ) + 0 = 0) β.hom.val α.hom.val := rfl
 
 private lemma iso_hom_inv_val {u v : A.Obj}
     (α : (show A.Comp from u) ≅ (show A.Comp from v)) :
-    A.comp (by omega : (0 : ℤ) + 0 = 0) α.inv.1 α.hom.1 = A.id u :=
+    A.comp (by omega : (0 : ℤ) + 0 = 0) α.inv.val α.hom.val = A.id u :=
   congrArg Subtype.val α.hom_inv_id
 
 private lemma iso_inv_hom_val {u v : A.Obj}
     (α : (show A.Comp from u) ≅ (show A.Comp from v)) :
-    A.comp (by omega : (0 : ℤ) + 0 = 0) α.hom.1 α.inv.1 = A.id v :=
+    A.comp (by omega : (0 : ℤ) + 0 = 0) α.hom.val α.inv.val = A.id v :=
   congrArg Subtype.val α.inv_hom_id
 
 /-- Naturality for homogeneous morphisms of a fixed degree composes. -/
@@ -174,39 +174,39 @@ private lemma comp_iso_trans {u u' u'' v v' v'' : A.Obj} {k : ℤ}
     (βu : (show A.Comp from u') ≅ (show A.Comp from u''))
     (βv : (show A.Comp from v') ≅ (show A.Comp from v''))
     (g : A.Hom u v k) (g' : A.Hom u' v' k) (g'' : A.Hom u'' v'' k)
-    (h₁ : A.comp (zero_add k) αv.hom.1 g = A.comp (add_zero k) g' αu.hom.1)
-    (h₂ : A.comp (zero_add k) βv.hom.1 g' = A.comp (add_zero k) g'' βu.hom.1) :
-    A.comp (zero_add k) (αv ≪≫ βv).hom.1 g =
-      A.comp (add_zero k) g'' (αu ≪≫ βu).hom.1 := by
+    (h₁ : A.comp (zero_add k) αv.hom.val g = A.comp (add_zero k) g' αu.hom.val)
+    (h₂ : A.comp (zero_add k) βv.hom.val g' = A.comp (add_zero k) g'' βu.hom.val) :
+    A.comp (zero_add k) (αv ≪≫ βv).hom.val g =
+      A.comp (add_zero k) g'' (αu ≪≫ βu).hom.val := by
   rw [isoTrans_hom_val, isoTrans_hom_val,
     ← A.assoc (by omega : (0 : ℤ) + k = k) (by omega : (0 : ℤ) + k = k)
-      (by omega : (0 : ℤ) + 0 = 0) (by omega : (0 : ℤ) + k = k) βv.hom.1 αv.hom.1 g,
+      (by omega : (0 : ℤ) + 0 = 0) (by omega : (0 : ℤ) + k = k) βv.hom.val αv.hom.val g,
     h₁,
     A.assoc (by omega : k + (0 : ℤ) = k) (by omega : (0 : ℤ) + k = k)
-      (by omega : (0 : ℤ) + k = k) (by omega : k + (0 : ℤ) = k) βv.hom.1 g' αu.hom.1,
+      (by omega : (0 : ℤ) + k = k) (by omega : k + (0 : ℤ) = k) βv.hom.val g' αu.hom.val,
     h₂,
     ← A.assoc (by omega : (0 : ℤ) + 0 = 0) (by omega : k + (0 : ℤ) = k)
-      (by omega : k + (0 : ℤ) = k) (by omega : k + (0 : ℤ) = k) g'' βu.hom.1 αu.hom.1]
+      (by omega : k + (0 : ℤ) = k) (by omega : k + (0 : ℤ) = k) g'' βu.hom.val αu.hom.val]
 
 /-- Naturality for homogeneous morphisms of a fixed degree inverts. -/
 private lemma comp_iso_symm {u u' v v' : A.Obj} {k : ℤ}
     (αu : (show A.Comp from u) ≅ (show A.Comp from u'))
     (αv : (show A.Comp from v) ≅ (show A.Comp from v'))
     (g : A.Hom u v k) (g' : A.Hom u' v' k)
-    (h : A.comp (zero_add k) αv.hom.1 g = A.comp (add_zero k) g' αu.hom.1) :
-    A.comp (zero_add k) αv.symm.hom.1 g' = A.comp (add_zero k) g αu.symm.hom.1 := by
-  have key : A.comp (zero_add k) αv.hom.1 (A.comp (add_zero k) g αu.inv.1) = g' := by
+    (h : A.comp (zero_add k) αv.hom.val g = A.comp (add_zero k) g' αu.hom.val) :
+    A.comp (zero_add k) αv.symm.hom.val g' = A.comp (add_zero k) g αu.symm.hom.val := by
+  have key : A.comp (zero_add k) αv.hom.val (A.comp (add_zero k) g αu.inv.val) = g' := by
     rw [A.assoc (by omega : k + (0 : ℤ) = k) (by omega : (0 : ℤ) + k = k)
-        (by omega : (0 : ℤ) + k = k) (by omega : k + (0 : ℤ) = k) αv.hom.1 g αu.inv.1,
+        (by omega : (0 : ℤ) + k = k) (by omega : k + (0 : ℤ) = k) αv.hom.val g αu.inv.val,
       h,
       ← A.assoc (by omega : (0 : ℤ) + 0 = 0) (by omega : k + (0 : ℤ) = k)
-        (by omega : k + (0 : ℤ) = k) (by omega : k + (0 : ℤ) = k) g' αu.hom.1 αu.inv.1,
+        (by omega : k + (0 : ℤ) = k) (by omega : k + (0 : ℤ) = k) g' αu.hom.val αu.inv.val,
       iso_inv_hom_val, A.comp_id]
-  change A.comp (zero_add k) αv.inv.1 g' = A.comp (add_zero k) g αu.inv.1
+  change A.comp (zero_add k) αv.inv.val g' = A.comp (add_zero k) g αu.inv.val
   rw [← key,
     A.assoc (by omega : (0 : ℤ) + k = k) (by omega : (0 : ℤ) + k = k)
-      (by omega : (0 : ℤ) + 0 = 0) (by omega : (0 : ℤ) + k = k) αv.inv.1 αv.hom.1
-      (A.comp (add_zero k) g αu.inv.1),
+      (by omega : (0 : ℤ) + 0 = 0) (by omega : (0 : ℤ) + k = k) αv.inv.val αv.hom.val
+      (A.comp (add_zero k) g αu.inv.val),
     iso_hom_inv_val, A.id_comp]
 
 namespace ShiftAxiomBIso
@@ -221,8 +221,8 @@ def indexIso {n m : ℤ} (h : n = m) (x : A.Obj) :
 
 private lemma indexIso_natural {n m : ℤ} (h : n = m) {x y : A.Obj} {k : ℤ}
     (f : A.Hom x y k) :
-    A.comp (zero_add k) (S.indexIso h y).hom.1 ((S.shiftFunctor n).map f) =
-      A.comp (add_zero k) ((S.shiftFunctor m).map f) (S.indexIso h x).hom.1 := by
+    A.comp (zero_add k) (S.indexIso h y).hom.val ((S.shiftFunctor n).map f) =
+      A.comp (add_zero k) ((S.shiftFunctor m).map f) (S.indexIso h x).hom.val := by
   refine comp_eqCompIso_of_heq _ _ ((S.shiftFunctor n).map f) _ ?_
   rw [h]
 
@@ -242,10 +242,10 @@ def reshiftIso (z : A.Obj) :
 private lemma roundTrip_natural {n m : ℤ} (h : n + m = 0) {x y : A.Obj} {k : ℤ}
     (f : A.Hom x y k) :
     A.comp (zero_add k)
-        ((S.addIso n m y).symm ≪≫ S.indexIso h y ≪≫ S.zeroIso y).hom.1
+        ((S.addIso n m y).symm ≪≫ S.indexIso h y ≪≫ S.zeroIso y).hom.val
         ((S.shiftFunctor m).map ((S.shiftFunctor n).map f)) =
       A.comp (add_zero k) f
-        ((S.addIso n m x).symm ≪≫ S.indexIso h x ≪≫ S.zeroIso x).hom.1 :=
+        ((S.addIso n m x).symm ≪≫ S.indexIso h x ≪≫ S.zeroIso x).hom.val :=
   comp_iso_trans _ _ _ _ _ ((S.shiftFunctor (n + m)).map f) _
     (comp_iso_symm _ _ _ _ (S.addIso_natural n m f))
     (comp_iso_trans _ _ _ _ _ ((S.shiftFunctor 0).map f) _
@@ -254,17 +254,17 @@ private lemma roundTrip_natural {n m : ℤ} (h : n + m = 0) {x y : A.Obj} {k : �
 /-- `DGCategory.ShiftAxiomBIso.unshiftIso` is natural for homogeneous morphisms of every
 degree. -/
 theorem unshiftIso_natural {x y : A.Obj} {k : ℤ} (f : A.Hom x y k) :
-    A.comp (zero_add k) (S.unshiftIso y).hom.1
+    A.comp (zero_add k) (S.unshiftIso y).hom.val
         ((S.shiftFunctor (-1)).map ((S.shiftFunctor 1).map f)) =
-      A.comp (add_zero k) f (S.unshiftIso x).hom.1 :=
+      A.comp (add_zero k) f (S.unshiftIso x).hom.val :=
   S.roundTrip_natural (by omega) f
 
 /-- `DGCategory.ShiftAxiomBIso.reshiftIso` is natural for homogeneous morphisms of every
 degree. -/
 theorem reshiftIso_natural {x y : A.Obj} {k : ℤ} (f : A.Hom x y k) :
-    A.comp (zero_add k) (S.reshiftIso y).hom.1
+    A.comp (zero_add k) (S.reshiftIso y).hom.val
         ((S.shiftFunctor 1).map ((S.shiftFunctor (-1)).map f)) =
-      A.comp (add_zero k) f (S.reshiftIso x).hom.1 :=
+      A.comp (add_zero k) f (S.reshiftIso x).hom.val :=
   S.roundTrip_natural (by omega) f
 
 end ShiftAxiomBIso

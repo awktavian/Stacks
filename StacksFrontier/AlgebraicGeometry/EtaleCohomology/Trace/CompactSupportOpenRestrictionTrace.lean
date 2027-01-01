@@ -118,7 +118,7 @@ open Stacks.GroupCohomology Stacks.EtaleCohomology
 
 section Trivial
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   {R Λ : Type} [Ring R] [Ring Λ] [Fintype R] [Fintype Λ] (ψ : R →+* Λ)
@@ -133,7 +133,7 @@ restriction of `θ` to `X_k̄` (`Stacks.EtaleCohomology.compactSupportOpenRestri
 theorem compactSupportTrivialTrace_comp_restrictScalarsMapOfBar
     (hcard : Fintype.card R = Fintype.card Λ)
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -142,7 +142,7 @@ theorem compactSupportTrivialTrace_comp_restrictScalarsMapOfBar
         (etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y g) = 1)
     (W : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hW : letI := connectedSpace_of_isCurve B X f
@@ -204,7 +204,7 @@ the middle map being `Γ(X_k̄, -)` of the restriction of `θ` to `X_k̄`. -/
 theorem compactSupportTrivialTwistEquiv_restrictScalarsMapOfBar
     (hcard : Fintype.card R = Fintype.card Λ)
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -213,7 +213,7 @@ theorem compactSupportTrivialTwistEquiv_restrictScalarsMapOfBar
         (etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y g) = 1)
     (W : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hW : letI := connectedSpace_of_isCurve B X f

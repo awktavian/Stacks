@@ -237,7 +237,7 @@ theorem schemeSpaceIdealModuleComparison : SchemeSpaceIdealModuleComparison B S 
 
 /-! ### The chart inverse image of the defining ideal sheaf -/
 
-variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
   (V : BigFppfOver B S hS) (hF : IsAlgebraicSpace B S hS (yoneda.obj V))
   (φ : (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS) ⟶ X) (hφ : IsEtale B S hS φ.hom)
 
@@ -255,8 +255,9 @@ inverse-image subspace cuts out, by
 noncomputable def chartModulePullbackDefiningIdealSheafIso :
     (modulePullback B S hS φ).obj (definingIdealSheaf B S hS X Z).toSheafOfModules ≅
       (representedAssociatedModule B S hS V hF).obj
-        (schemeSpaceIdeal B S hS V ⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 hF Z.2⟩).unitSubmodule.toSheafOfModules :=
+        (schemeSpaceIdeal B S hS V ⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property hF
+              Z.property⟩).unitSubmodule.toSheafOfModules :=
   ((modulePullbackIsoEtaleModulePullback B S hS φ hφ).app
         (definingIdealSheaf B S hS X Z).toSheafOfModules).trans
     ((etaleIdealSheafRestrictionIso B S hS φ hφ Z).trans

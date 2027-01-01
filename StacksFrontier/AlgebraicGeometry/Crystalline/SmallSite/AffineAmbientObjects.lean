@@ -154,11 +154,11 @@ existence of the product that the criterion supplies it with. -/
 theorem left_pi_mem_affineAmbientObjects {A : CrystallineThickening S}
     (hA : A ∈ affineAmbientObjects S)
     (E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A })
-    (hE : E ∈ affineRestrictCoverings A) (p : ℕ) (i : Fin (p + 1) → E.1.I₀) :
-    letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-      HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
+    (hE : E ∈ affineRestrictCoverings A) (p : ℕ) (i : Fin (p + 1) → E.val.I₀) :
+    letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+      HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
       hasProduct_of_mem_affineRestrictCoverings E hE
-    (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ affineAmbientObjects S := by
+    (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ affineAmbientObjects S := by
   obtain ⟨E, hEcov⟩ := E
   obtain ⟨I, V, hVaff, hcov, hEeq⟩ := hE
   change E = A.restrictOpenCover V at hEeq
@@ -191,8 +191,8 @@ that system, stated verbatim; it is inherited from
 `SmallSite.hasProduct_of_mem_affineRestrictCoverings`. -/
 theorem hasProduct_of_mem_affineAmbientRestrictCoverings {A : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A })
-    (hE : E ∈ affineAmbientRestrictCoverings A) (p : ℕ) (i : Fin (p + 1) → E.1.I₀) :
-    HasProduct fun a ↦ Over.mk (E.1.f (i a)) :=
+    (hE : E ∈ affineAmbientRestrictCoverings A) (p : ℕ) (i : Fin (p + 1) → E.val.I₀) :
+    HasProduct fun a ↦ Over.mk (E.val.f (i a)) :=
   hasProduct_of_mem_affineRestrictCoverings E hE.2 p i
 
 /-- **The coverings in `affineAmbientRestrictCoverings` are cofinal over the objects with affine
@@ -204,7 +204,7 @@ because the object is assumed to belong to the collection. -/
 theorem affineAmbientRestrictCoverings_cofinal (S : GlobalCrystallineSituation.{u}) :
     ∀ A ∈ affineAmbientObjects S, ∀ R ∈ smallTopology S A,
       ∃ E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A },
-        E ∈ affineAmbientRestrictCoverings A ∧ E.1.sieve₀ ≤ R := by
+        E ∈ affineAmbientRestrictCoverings A ∧ E.val.sieve₀ ≤ R := by
   intro A hA R hR
   obtain ⟨E, hE, hle⟩ := affineRestrictCoverings_cofinal S (affineAmbientObjects S) A hA R hR
   exact ⟨E, ⟨hA, hE⟩, hle⟩
@@ -220,12 +220,12 @@ the second is `restrictOpen_mem_affineAmbientObjects`; the third is
 theorem affineAmbientRestrictCoverings_covObjects {A : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A // E.sieve₀ ∈ smallTopology S A })
     (hE : E ∈ affineAmbientRestrictCoverings A) :
-    A ∈ affineAmbientObjects S ∧ (∀ i, E.1.X i ∈ affineAmbientObjects S) ∧
-      ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
+    A ∈ affineAmbientObjects S ∧ (∀ i, E.val.X i ∈ affineAmbientObjects S) ∧
+      ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
           hasProduct_of_mem_affineAmbientRestrictCoverings E hE
-        (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ affineAmbientObjects S := by
+        (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ affineAmbientObjects S := by
   obtain ⟨hA, hEaff⟩ := hE
   refine ⟨hA, ?_, fun p i ↦ left_pi_mem_affineAmbientObjects hA E hEaff p i⟩
   obtain ⟨I, V, hVaff, -, hEeq⟩ := hEaff

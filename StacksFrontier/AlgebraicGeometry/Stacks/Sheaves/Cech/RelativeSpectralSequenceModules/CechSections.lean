@@ -212,7 +212,7 @@ family of sections indexed by `D` restricts to one indexed by `C`. -/
 public def globalSectionsRestrict {C : Type v₁} [Category.{w₁} C] {D : Type v₂}
     [Category.{w₂} D] (π : C ⥤ D) (F : Dᵒᵖ ⥤ RingCat.{r}) :
     RingCat.sectionsSubring F →+* RingCat.sectionsSubring (π.op ⋙ F) where
-  toFun s := ⟨fun y => s.1 (π.op.obj y), fun {_ _} g => s.2 (π.op.map g)⟩
+  toFun s := ⟨fun y => s.val (π.op.obj y), fun {_ _} g => s.property (π.op.map g)⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -242,10 +242,6 @@ private theorem siteWEqualsLocallyBijectiveAt (J : GrothendieckTopology 𝒳)
     (A := AddCommGrpCat.{t}) J
 
 attribute [local instance] siteHasSheafifyAt siteWEqualsLocallyBijectiveAt
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 /-- The structure functor of the degree-`n` term `𝒰_n` of the relative Čech nerve of `f`:
 its projection `f_n` to `𝒳` followed by the structure functor of `𝒳`. -/
@@ -431,7 +427,7 @@ private lemma cechSectionsAugmentation_d (hq : q.IsFiberedInGroupoids)
         (B.baseTopology_le_topology τ))) :
     (cechSectionsAugmentation.{u, vᵤ, vₓ, wᵤ, wₓ, a} B S hS q f τ hq h).app M ≫
       ((cechSectionsComplexFunctor.{u, vᵤ, vₓ, wᵤ, wₓ, a} B S hS q f τ hq h).obj M).d 0 1 = 0 := by
-  show (cechSectionsAugmentation.{u, vᵤ, vₓ, wᵤ, wₓ, a} B S hS q f τ hq h).app M ≫
+  change (cechSectionsAugmentation.{u, vᵤ, vₓ, wᵤ, wₓ, a} B S hS q f τ hq h).app M ≫
     AlgebraicTopology.AlternatingCofaceMapComplex.objD
       ((cechSectionsCosimplicial.{u, vᵤ, vₓ, wᵤ, wₓ, a} B S hS q f τ hq h).flip.obj M) 0 = 0
   simp only [AlgebraicTopology.AlternatingCofaceMapComplex.objD, Nat.reduceAdd, Fin.sum_univ_two,

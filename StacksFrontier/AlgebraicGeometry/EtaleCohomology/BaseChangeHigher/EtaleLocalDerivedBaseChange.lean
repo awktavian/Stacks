@@ -90,6 +90,14 @@ pasting step into the conclusion of the theorem.
 * [Stacks Project, Tag 0D6G](https://stacks.math.columbia.edu/tag/0D6G)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -196,7 +204,8 @@ of one fibre product. -/
 theorem isIso_etaleAbelianBaseChange_of_isPullback_of_etale {S S' T T' : Scheme.{u}}
     (g : T ⟶ S) (p : S' ⟶ S) (t : T' ⟶ T) (g' : T' ⟶ S') [Etale p] [Etale t]
     (sq : IsPullback t g' g p) (w : t ≫ g = g' ≫ p) :
-    IsIso (etaleAbelianBaseChange.{u, v} g p t g' w) := by
+    IsIso (etaleAbelianBaseChange.{u, v} g p t g' w) :=
+  by
   have hall : ∀ F, IsIso ((etaleAbelianBaseChange.{u, v} g p t g' w).app F) := by
     intro F
     have hmate := isIso_mate_smallEtaleSquarePushforwardIsoAt_of_isPullback
@@ -221,10 +230,11 @@ extension by zero, and extension by zero is exact. -/
 private theorem isKInjective_mapHomologicalComplex_etaleAbelianInverseImage
     {U X : Scheme.{u}} (j : U ⟶ X) [Etale j]
     (I : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    [I.IsKInjective] :
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X; I.IsKInjective] :
     CochainComplex.IsKInjective
       (((etaleAbelianInverseImage.{u, v} j).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj I) := by
+        (ComplexShape.up ℤ)).obj I) :=
+  by
   have hres : CochainComplex.IsKInjective
       (((etaleRestriction.{u, v} j).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
     CochainComplex.isKInjective_mapHomologicalComplex_of_exact
@@ -239,7 +249,7 @@ K-injective resolutions. -/
 private theorem isIso_etaleAbelianDerivedDirectImageUnit_app_quotient {X Y : Scheme.{u}}
     (f : X ⟶ Y)
     (I : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    [I.IsKInjective] :
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X; I.IsKInjective] :
     IsIso ((etaleAbelianDerivedDirectImageUnit.{u, v} f).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
   (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
@@ -251,11 +261,13 @@ private theorem isIso_etaleAbelianDerivedDirectImageUnit_app_quotient {X Y : Sch
 isomorphic to the class of a K-injective complex.**  Such sheaves form a Grothendieck abelian
 category, so every complex admits a K-injective resolution by Stacks 079P. -/
 private theorem exists_isKInjective_qh_iso (X : Scheme.{u})
-    (Z : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    (Z : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
     ∃ I : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ,
       I.IsKInjective ∧
         Nonempty (DerivedCategory.Qh.obj
-          ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I) ≅ Z) := by
+          ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I) ≅ Z) :=
+  by
   obtain ⟨I, q, hI, hq⟩ :=
     Stacks.DerivedFunctor.exists_quasiIso_isKInjective (DerivedCategory.Q.objPreimage Z)
   refine ⟨I, hI, ⟨?_⟩⟩
@@ -277,7 +289,8 @@ variable {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (
 underived comparison is. -/
 private theorem isIso_etaleAbelianHomotopyBaseChange_of_isIso
     (hbc : IsIso (etaleAbelianBaseChange.{u, v} f g g' f' hyp)) :
-    IsIso (etaleAbelianHomotopyBaseChange.{u, v} f g g' f' hyp) := by
+    IsIso (etaleAbelianHomotopyBaseChange.{u, v} f g g' f' hyp) :=
+  by
   have : IsIso (NatTrans.mapHomotopyCategory (etaleAbelianBaseChange.{u, v} f g g' f' hyp)
       (ComplexShape.up ℤ)) :=
     CategoryTheory.isIso_natTrans_mapHomotopyCategory _ _
@@ -291,15 +304,18 @@ the proof of
 the invertibility of the two units turned from a consequence of integrality into a hypothesis. -/
 private theorem isIso_etaleAbelianDerivedBaseChange_app_quotient
     (I : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    (hu : IsIso ((etaleAbelianDerivedDirectImageUnit.{u, v} f).app
+    (hu : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      IsIso ((etaleAbelianDerivedDirectImageUnit.{u, v} f).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)))
-    (hu' : IsIso ((etaleAbelianDerivedDirectImageUnit.{u, v} f').app
+    (hu' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      IsIso ((etaleAbelianDerivedDirectImageUnit.{u, v} f').app
       (((etaleAbelianInverseImage.{u, v} g').mapHomotopyCategory (ComplexShape.up ℤ)).obj
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))))
     (hbc : IsIso (etaleAbelianBaseChange.{u, v} f g g' f' hyp)) :
     IsIso ((etaleAbelianDerivedBaseChange.{u, v} f g g' f' hyp).app
       (DerivedCategory.Qh.obj
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) := by
+        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) :=
+  by
   set K := (HomotopyCategory.quotient
     (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (ComplexShape.up ℤ)).obj I
   have h₃ : IsIso (etaleAbelianHomotopyBaseChange.{u, v} f g g' f' hyp) :=
@@ -344,7 +360,8 @@ because `t` is étale. -/
 theorem isIso_etaleAbelianDerivedBaseChange_of_isPullback_of_etale {S S' T T' : Scheme.{u}}
     (g : T ⟶ S) (p : S' ⟶ S) (t : T' ⟶ T) (g' : T' ⟶ S') [Etale p] [Etale t]
     (sq : IsPullback t g' g p) (w : t ≫ g = g' ≫ p) :
-    IsIso (etaleAbelianDerivedBaseChange.{u, v} g p t g' w) := by
+    IsIso (etaleAbelianDerivedBaseChange.{u, v} g p t g' w) :=
+  by
   have hall : ∀ Z, IsIso ((etaleAbelianDerivedBaseChange.{u, v} g p t g' w).app Z) := by
     intro Z
     obtain ⟨I, hI, ⟨eZ⟩⟩ := exists_isKInjective_qh_iso.{u, v} T Z

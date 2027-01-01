@@ -171,15 +171,16 @@ def finiteCoverVertHomEquivIsoOver (c₁ : Z₁ ⟶ V) (c₂ : Z₂ ⟶ V)
           (𝟙 A.left) φ} ≃
       (Over.mk (pullback.snd c₁ A.hom) ≅ Over.mk (pullback.snd c₂ A.hom)) where
   toFun φ :=
-    haveI : IsIso φ.1.g := isIso_g_of_vertical c₁ c₂ hc₁ hc₂ A φ.1 φ.2
-    Over.isoMk (asIso φ.1.g)
-      ((isPullback_g_of_vertical c₁ c₂ hc₁ hc₂ A φ.1 φ.2).w.trans (Category.comp_id _))
+    haveI : IsIso φ.val.g := isIso_g_of_vertical c₁ c₂ hc₁ hc₂ A φ.val φ.property
+    Over.isoMk (asIso φ.val.g)
+      ((isPullback_g_of_vertical c₁ c₂ hc₁ hc₂ A φ.val φ.property).w.trans (Category.comp_id _))
   invFun e :=
     ⟨⟨𝟙 A.left, e.hom.left, isPullback_left_of_isoOver c₁ c₂ A e⟩,
       CategoryTheory.IsHomLift.of_fac'
         (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) _ _ rfl rfl rfl⟩
   left_inv φ :=
-    Subtype.ext (FiniteCover.Hom.ext (finiteCoverPointMap_f_eq_id c₁ c₂ hc₁ hc₂ A φ.1 φ.2).symm rfl)
+    Subtype.ext (FiniteCover.Hom.ext
+        (finiteCoverPointMap_f_eq_id c₁ c₂ hc₁ hc₂ A φ.val φ.property).symm rfl)
   right_inv _ := Iso.ext (Over.OverMorphism.ext rfl)
 
 /-- The isomorphism over the base attached to a vertical morphism has the cover component of
@@ -191,7 +192,7 @@ theorem finiteCoverVertHomEquivIsoOver_apply_hom_left (c₁ : Z₁ ⟶ V) (c₂ 
     (A : Over V) (φ : {φ : finiteCoverPointObj c₁ hc₁ A ⟶ finiteCoverPointObj c₂ hc₂ A //
         (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift
           (𝟙 A.left) φ}) :
-    (finiteCoverVertHomEquivIsoOver c₁ c₂ hc₁ hc₂ A φ).hom.left = φ.1.g :=
+    (finiteCoverVertHomEquivIsoOver c₁ c₂ hc₁ hc₂ A φ).hom.left = φ.val.g :=
   rfl
 
 end Vertical
@@ -441,7 +442,7 @@ theorem finiteCoverProdIsomEquiv_fac (c₁ : Z₁ ⟶ V) (c₂ : Z₂ ⟶ V)
         (finiteCoverProdIsomEquiv c₁ c₂ hc₁ hc₂ A φ).hom.left.left ≫
           (prod.fst (X := Over.mk ((BigFppfOver.toScheme B S hS).map c₂))
             (Y := Over.mk ((BigFppfOver.toScheme B S hS).map A.hom))).left =
-      (BigFppfOver.toScheme B S hS).map (φ.1.g ≫ pullback.fst c₂ A.hom) := by
+      (BigFppfOver.toScheme B S hS).map (φ.val.g ≫ pullback.fst c₂ A.hom) := by
   have hhom : (finiteCoverProdIsomEquiv c₁ c₂ hc₁ hc₂ A φ).hom =
       (siteSliceProdIso c₁ A).inv ≫
         (finiteCoverTestProdIsoEquiv c₁ c₂ A
@@ -451,7 +452,7 @@ theorem finiteCoverProdIsomEquiv_fac (c₁ : Z₁ ⟶ V) (c₂ : Z₂ ⟶ V)
   simp only [Over.comp_left, Category.assoc, iso_hom_inv_left_left_assoc,
     finiteCoverTestProdIsoEquiv_hom_left_left, finiteCoverVertHomEquivIsoOver_apply_hom_left,
     siteSliceProdIso_hom_left_fst]
-  exact ((BigFppfOver.toScheme B S hS).map_comp φ.1.g (pullback.fst c₂ A.hom)).symm
+  exact ((BigFppfOver.toScheme B S hS).map_comp φ.val.g (pullback.fst c₂ A.hom)).symm
 
 /-- **The dictionary is compatible with base change.** If a vertical morphism over `A'` and one
 over `A` are related by the gap-filler square of a morphism `A' ⟶ A`, then the isomorphism of
@@ -466,7 +467,7 @@ theorem finiteCoverProdIsomEquiv_naturality (c₁ : Z₁ ⟶ V) (c₂ : Z₂ ⟶
     (ρ : {φ : finiteCoverPointObj c₁ hc₁ A' ⟶ finiteCoverPointObj c₂ hc₂ A' //
         (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift
           (𝟙 A'.left) φ})
-    (hρ : ρ.1 ≫ finiteCoverPointMap c₂ hc₂ H = finiteCoverPointMap c₁ hc₁ H ≫ φ.1) :
+    (hρ : ρ.val ≫ finiteCoverPointMap c₂ hc₂ H = finiteCoverPointMap c₁ hc₁ H ≫ φ.val) :
     (finiteCoverProdIsomEquiv c₁ c₂ hc₁ hc₂ A' ρ).hom.left ≫ prod.fst =
       prod.map (𝟙 (Over.mk ((BigFppfOver.toScheme B S hS).map c₁))) (finiteCoverTestMap H) ≫
         (finiteCoverProdIsomEquiv c₁ c₂ hc₁ hc₂ A φ).hom.left ≫ prod.fst := by
@@ -476,10 +477,10 @@ theorem finiteCoverProdIsomEquiv_naturality (c₁ : Z₁ ⟶ V) (c₂ : Z₂ ⟶
   refine Eq.trans ?_ (siteSliceProdIso_hom_comp_prodMap_assoc c₁ hc₁ H
     ((finiteCoverProdIsomEquiv c₁ c₂ hc₁ hc₂ A φ).hom.left ≫ prod.fst)).symm
   refine Over.OverMorphism.ext ?_
-  have hg : ρ.1.g ≫ (finiteCoverPointMap c₂ hc₂ H).g =
-      (finiteCoverPointMap c₁ hc₁ H).g ≫ φ.1.g := congrArg FiniteCover.Hom.g hρ
-  have key : ρ.1.g ≫ pullback.fst c₂ A'.hom =
-      (finiteCoverPointMap c₁ hc₁ H).g ≫ φ.1.g ≫ pullback.fst c₂ A.hom := by
+  have hg : ρ.val.g ≫ (finiteCoverPointMap c₂ hc₂ H).g =
+      (finiteCoverPointMap c₁ hc₁ H).g ≫ φ.val.g := congrArg FiniteCover.Hom.g hρ
+  have key : ρ.val.g ≫ pullback.fst c₂ A'.hom =
+      (finiteCoverPointMap c₁ hc₁ H).g ≫ φ.val.g ≫ pullback.fst c₂ A.hom := by
     rw [← finiteCoverPointMap_g_comp_fst c₂ hc₂ H, ← Category.assoc, hg, Category.assoc]
   change (siteSliceProdIso c₁ A').hom.left.left ≫
       (finiteCoverProdIsomEquiv c₁ c₂ hc₁ hc₂ A' ρ).hom.left.left ≫
@@ -553,13 +554,13 @@ def finiteCoverVertHomSiteEquiv (c₁ : Z₁ ⟶ V) (c₂ : Z₂ ⟶ V)
     VertHom (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) (Over.map V.hom)
         (Over.iteratedSliceBackward V ⋙ finiteCoverPointFunctor c₁ hc₁)
         (Over.iteratedSliceBackward V ⋙ finiteCoverPointFunctor c₂ hc₂) a ≃
-      (a ⟶ siteObject B V.left.1 V.left.2 hI
+      (a ⟶ siteObject B V.left.obj V.left.property hI
         (Stacks.Morphisms.relativeIsomObj e₁ e₂ e₃ e₄).hom) :=
   (finiteCoverProdIsomEquiv c₁ c₂ hc₁ hc₂ ((Over.iteratedSliceBackward V).obj a)).trans
     ((Stacks.Morphisms.relativeIsomObjEquivIso e₁ e₂ e₃ e₄
         (Over.mk ((BigFppfOver.toScheme B S hS).map
           ((Over.iteratedSliceBackward V).obj a).hom))).symm.trans
-      (siteHomEquiv a (siteObject B V.left.1 V.left.2 hI
+      (siteHomEquiv a (siteObject B V.left.obj V.left.property hI
         (Stacks.Morphisms.relativeIsomObj e₁ e₂ e₃ e₄).hom)).symm)
 
 /-- **The dictionary is natural.** Restricting a vertical morphism along a morphism of the slice
@@ -603,7 +604,7 @@ theorem finiteCoverVertHomSiteEquiv_naturality (c₁ : Z₁ ⟶ V) (c₂ : Z₂ 
       (VertHom.restrict_fac isFiberedInGroupoids_finiteCoverProjection
         (finiteCoverPointFunctor_backward_comp c₁ hc₁)
         (finiteCoverPointFunctor_backward_comp c₂ hc₂) h φ)
-  change (siteHomEquiv a' (siteObject B V.left.1 V.left.2 hI
+  change (siteHomEquiv a' (siteObject B V.left.obj V.left.property hI
       (Stacks.Morphisms.relativeIsomObj e₁ e₂ e₃ e₄).hom)).symm _ = _
   rw [← hiso, Equiv.symm_apply_apply]
   exact siteHomEquiv_symm_comp h _
@@ -626,7 +627,7 @@ def finiteCoverVertHomPresheafIso (c₁ : Z₁ ⟶ V) (c₂ : Z₂ ⟶ V)
           (d := d))
         (finiteCoverPointFunctor_backward_comp c₁ hc₁)
         (finiteCoverPointFunctor_backward_comp c₂ hc₂) ≅
-      yoneda.obj (siteObject B V.left.1 V.left.2 hI
+      yoneda.obj (siteObject B V.left.obj V.left.property hI
         (Stacks.Morphisms.relativeIsomObj e₁ e₂ e₃ e₄).hom) :=
   NatIso.ofComponents
     (fun a ↦ Equiv.toIso (finiteCoverVertHomSiteEquiv c₁ c₂ hc₁ hc₂ e₁ e₂ e₃ e₄ hI a.unop))
@@ -639,7 +640,7 @@ degree-`d` covers of `V` is representable by an object of the site over `V`.** -
 theorem exists_siteObject_vertHomPresheafIso (c₁ : Z₁ ⟶ V) (c₂ : Z₂ ⟶ V)
     (hc₁ : Stacks.Morphisms.IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map c₁) d)
     (hc₂ : Stacks.Morphisms.IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map c₂) d) :
-    ∃ I : BigFppfOver B V.left.1 V.left.2,
+    ∃ I : BigFppfOver B V.left.obj V.left.property,
       Nonempty (VertHom.presheaf (isFiberedInGroupoids_finiteCoverProjection (B := B) (S := S)
             (hS := hS) (d := d))
           (finiteCoverPointFunctor_backward_comp c₁ hc₁)

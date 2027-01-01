@@ -158,7 +158,7 @@ def idealSheafDataOfMono [M.IsQuasicoherent] : W.IdealSheafData :=
 /-- The ideal that `Stacks.Thickenings.idealSheafDataOfMono` cuts out on an affine open is the
 image of the sections of `κ` there. -/
 theorem ideal_idealSheafDataOfMono [M.IsQuasicoherent] (V : W.affineOpens) :
-    (idealSheafDataOfMono κ hκ).ideal V = LinearMap.range (κ.val.app (op V.1)).hom :=
+    (idealSheafDataOfMono κ hκ).ideal V = LinearMap.range (κ.val.app (op V.val)).hom :=
   rfl
 
 /-- **The closed subscheme of `W` cut out by the image of `κ`.** -/
@@ -204,7 +204,8 @@ theorem mono_toIdealSheafOfMono [M.IsQuasicoherent] : Mono (toIdealSheafOfMono �
 the defining ideal sheaf of `Stacks.Thickenings.monoSubscheme` are the image of `κ`. -/
 theorem epi_toIdealSheafOfMono [M.IsQuasicoherent] : Epi (toIdealSheafOfMono κ hκ) := by
   refine Stacks.SheafOfModules.StalkEpiMono.epi_of_exists_sections _ fun U t x hx => ?_
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := W.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV,
+      hVU⟩ := W.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   obtain ⟨a, ha⟩ : ∃ a : Γ(W, V), (Stacks.ClosedImmersion.idealSheafι
       (monoSubschemeι κ hκ).toLRSHom.toShHom).val.app (op V)
       ((Stacks.ClosedImmersion.idealSheaf
@@ -268,7 +269,7 @@ theorem idealSheafDataOfMono_le_ker
   rw [ideal_idealSheafDataOfMono, Scheme.Hom.ker_apply i V]
   rintro x ⟨m, rfl⟩
   refine RingHom.mem_ker.2 ?_
-  exact congr(($hvanish).val.app (op V.1) m)
+  exact congr(($hvanish).val.app (op V.val) m)
 
 /-- **The defining ideal sheaf of the subscheme cut out by a subsheaf of the defining ideal of a
 first-order thickening has vanishing square.** -/
@@ -278,7 +279,7 @@ theorem ker_monoSubschemeι_sq_eq_bot (hsq : i.ker ^ 2 = ⊥)
   have hle := Scheme.IdealSheafData.le_def.mp
     ((ker_monoSubschemeι κ hκ).le.trans (idealSheafDataOfMono_le_ker κ hκ i hvanish))
   refine le_bot_iff.mp (Scheme.IdealSheafData.le_def.2 fun V => ?_)
-  have hV : ((i.ker ^ 2).ideal V : Ideal Γ(W, V.1)) = ⊥ :=
+  have hV : ((i.ker ^ 2).ideal V : Ideal Γ(W, V.val)) = ⊥ :=
     congrArg (fun J : W.IdealSheafData => J.ideal V) hsq
   refine le_trans ?_ hV.le
   rw [Scheme.IdealSheafData.ideal_pow, Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,
@@ -363,8 +364,8 @@ summand: the defining ideal drops by exactly the subsheaf that was cut out. -/
 theorem ker_toMonoSubscheme_ideal
     (hvanish : κ ≫ structureSheafModuleHom i.toLRSHom.toShHom = 0) (V : W.affineOpens) :
     (toMonoSubscheme κ hκ i hvanish).ker.ideal
-        ⟨monoSubschemeι κ hκ ⁻¹ᵁ V.1, V.2.preimage (monoSubschemeι κ hκ)⟩ =
-      Ideal.map ((monoSubschemeι κ hκ).app V.1).hom (i.ker.ideal V) := by
+        ⟨monoSubschemeι κ hκ ⁻¹ᵁ V.val, V.property.preimage (monoSubschemeι κ hκ)⟩ =
+      Ideal.map ((monoSubschemeι κ hκ).app V.val).hom (i.ker.ideal V) := by
   rw [toMonoSubscheme, Scheme.Hom.ker_comp_of_isIso]
   exact Stacks.ClosedImmersion.ker_inclusion_ideal _ V
 
@@ -374,7 +375,7 @@ private theorem exists_isFirstOrderThickening_of_mono (hκ : Mono κ) (hsq : i.k
     (hvanish : κ ≫ structureSheafModuleHom i.toLRSHom.toShHom = 0) :
     ∃ (Z' : Scheme.{u}) (i' : Z ⟶ Z') (q : Z' ⟶ W), IsFirstOrderThickening i' ∧
       IsClosedImmersion q ∧ i' ≫ q = i ∧
-      ∀ V : W.affineOpens, q.ker.ideal V = LinearMap.range (κ.val.app (op V.1)).hom :=
+      ∀ V : W.affineOpens, q.ker.ideal V = LinearMap.range (κ.val.app (op V.val)).hom :=
   ⟨monoSubscheme κ hκ, toMonoSubscheme κ hκ i hvanish, monoSubschemeι κ hκ,
     isFirstOrderThickening_toMonoSubscheme κ hκ i hsq hvanish, inferInstance,
     toMonoSubscheme_comp κ hκ i hvanish, fun V => by
@@ -457,7 +458,7 @@ theorem exists_isFirstOrderThickening_conormalSummand (hβ : Mono β) (hN : N.Is
     ∃ (Z' : Scheme.{u}) (i' : Z ⟶ Z') (q : Z' ⟶ W), IsFirstOrderThickening i' ∧
       IsClosedImmersion q ∧ i' ≫ q = i ∧
       ∀ V : W.affineOpens, q.ker.ideal V =
-        LinearMap.range ((conormalSummandι i hsq β).val.app (op V.1)).hom := by
+        LinearMap.range ((conormalSummandι i hsq β).val.app (op V.val)).hom := by
   have := isQuasicoherent_modulePushforward i (N := N) hN
   exact exists_isFirstOrderThickening_of_mono _ i (mono_conormalSummandι i hsq β hβ) hsq
     (conormalSummandι_comp_structureSheafModuleHom i hsq β)
@@ -501,7 +502,7 @@ theorem exists_isFirstOrderThickening_immersionConormalSummand
     ∃ (Z' : Scheme.{u}) (i' : Z ⟶ Z') (q : Z' ⟶ W), IsFirstOrderThickening i' ∧
       IsClosedImmersion q ∧ i' ≫ q = i ∧
       ∀ V : W.affineOpens, q.ker.ideal V =
-        LinearMap.range ((immersionConormalSummandι i hsq β).val.app (op V.1)).hom := by
+        LinearMap.range ((immersionConormalSummandι i hsq β).val.app (op V.val)).hom := by
   have := isQuasicoherent_modulePushforward i (N := N) hN
   exact exists_isFirstOrderThickening_of_mono _ i (mono_immersionConormalSummandι i hsq β hβ) hsq
     (immersionConormalSummandι_comp_structureSheafModuleHom i hsq β)

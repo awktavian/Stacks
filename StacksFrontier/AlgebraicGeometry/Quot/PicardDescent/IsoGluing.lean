@@ -36,7 +36,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem readIso_congr_left {Z W Y₁ Y₂ : AlgebraicSpaces B S hS} {c c' : Z ⟶ W} (e : c = c')
     {a₁ : W ⟶ Y₁} {a₂ : W ⟶ Y₂} {v₁ : Z ⟶ Y₁} {v₂ : Z ⟶ Y₂} (h₁ : c ≫ a₁ = v₁)
     (h₂ : c ≫ a₂ = v₂) (h₁' : c' ≫ a₁ = v₁) (h₂' : c' ≫ a₂ = v₂)
-    {M₁ : Modules.{u, u} B S hS Y₁.1 Y₁.2} {M₂ : Modules.{u, u} B S hS Y₂.1 Y₂.2}
+    {M₁ : Modules.{u, u} B S hS Y₁.obj Y₁.property} {M₂ : Modules.{u, u} B S hS Y₂.obj Y₂.property}
     (θ : (modulePullback B S hS a₁).obj M₁ ≅ (modulePullback B S hS a₂).obj M₂) :
     readIso c h₁ h₂ θ = readIso c' h₁' h₂' θ := by
   subst e
@@ -47,7 +47,7 @@ variable {I : Type v} {W : AlgebraicSpaces B S hS} {Z : I → AlgebraicSpaces B 
 /-- The pairwise condition of Stacks 04W3 for a family of isomorphisms of inverse images is the
 agreement of their readings on the chosen fibre products. -/
 theorem isPairwiseCompatible_of_readIso_eq (e : ∀ i, Z i ⟶ W)
-    {M N : Modules.{u, u} B S hS W.1 W.2}
+    {M N : Modules.{u, u} B S hS W.obj W.property}
     (w : ∀ i, (modulePullback B S hS (e i)).obj M ≅ (modulePullback B S hS (e i)).obj N)
     (hw : ∀ i j, readIso (pairFst B S hS Z e i j) rfl rfl (w i) =
       readIso (pairSnd B S hS Z e i j) (pair_condition B S hS Z e i j).symm
@@ -68,7 +68,8 @@ theorem isPairwiseCompatible_of_readIso_eq (e : ∀ i, Z i ⟶ W)
 
 /-- The agreement of readings on cartesian overlaps gives the agreement on the chosen fibre
 products. -/
-theorem readIso_pair_eq_of_readIso_eq (e : ∀ i, Z i ⟶ W) {M N : Modules.{u, u} B S hS W.1 W.2}
+theorem readIso_pair_eq_of_readIso_eq (e : ∀ i,
+    Z i ⟶ W) {M N : Modules.{u, u} B S hS W.obj W.property}
     (w : ∀ i, (modulePullback B S hS (e i)).obj M ≅ (modulePullback B S hS (e i)).obj N)
     (Q : I → I → AlgebraicSpaces B S hS) (q₁ : ∀ i j, Q i j ⟶ Z i) (q₂ : ∀ i j, Q i j ⟶ Z j)
     (hQ : ∀ i j, IsPullback (q₁ i j) (q₂ i j) (e i) (e j))
@@ -89,7 +90,7 @@ theorem readIso_pair_eq_of_readIso_eq (e : ∀ i, Z i ⟶ W) {M N : Modules.{u, 
 /-- Isomorphisms of inverse images with readings agreeing on cartesian overlaps are the inverse
 images of a morphism. -/
 private theorem exists_hom_of_readIso_eq (e : ∀ i, Z i ⟶ W)
-    (he : IsFpqcCovering B S hS fun i => (e i).hom) {M N : Modules.{u, u} B S hS W.1 W.2}
+    (he : IsFpqcCovering B S hS fun i => (e i).hom) {M N : Modules.{u, u} B S hS W.obj W.property}
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (w : ∀ i, (modulePullback B S hS (e i)).obj M ≅ (modulePullback B S hS (e i)).obj N)
     (Q : I → I → AlgebraicSpaces B S hS) (q₁ : ∀ i j, Q i j ⟶ Z i) (q₂ : ∀ i j, Q i j ⟶ Z j)
@@ -107,7 +108,7 @@ A family `w i : (e i)^*M ≅ (e i)^*N` of isomorphisms of the inverse images of 
 modules whose readings agree on cartesian overlaps `Q i j` is the family of inverse images of an
 isomorphism `M ≅ N`. -/
 theorem exists_iso_of_readIso_eq (e : ∀ i, Z i ⟶ W)
-    (he : IsFpqcCovering B S hS fun i => (e i).hom) {M N : Modules.{u, u} B S hS W.1 W.2}
+    (he : IsFpqcCovering B S hS fun i => (e i).hom) {M N : Modules.{u, u} B S hS W.obj W.property}
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (w : ∀ i, (modulePullback B S hS (e i)).obj M ≅ (modulePullback B S hS (e i)).obj N)
     (Q : I → I → AlgebraicSpaces B S hS) (q₁ : ∀ i j, Q i j ⟶ Z i) (q₂ : ∀ i j, Q i j ⟶ Z j)

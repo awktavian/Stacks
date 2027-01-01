@@ -53,17 +53,17 @@ theorem different_eq_different (ω ω' : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (τ' : RelativeTraceSection ω') :
     different ω τ = different ω' τ' := by
   have hchart : ∀ p : AffineChartPair f,
-      (different ω τ).toSubmodule.obj (op ((p.1).2).1) =
-        (different ω' τ').toSubmodule.obj (op ((p.1).2).1) := by
+      (different ω τ).toSubmodule.obj (op ((p.val).2).val) =
+        (different ω' τ').toSubmodule.obj (op ((p.val).2).val) := by
     rintro ⟨⟨U, V⟩, hVU⟩
-    let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1) :=
+    let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val) :=
       Classical.choice (ω.factorization U V hVU)
     exact (different_sections_eq_cokerSpanIdeal ω τ U V hVU F).trans
       (different_sections_eq_cokerSpanIdeal ω' τ' U V hVU F).symm
   have hle : ∀ N₁ N₂ : (SheafOfModules.unit (structureSheafRing Y.toRingedSpace)).Submodule,
       (∀ p : AffineChartPair f,
-        N₁.toSubmodule.obj (op ((p.1).2).1) = N₂.toSubmodule.obj (op ((p.1).2).1)) →
+        N₁.toSubmodule.obj (op ((p.val).2).val) = N₂.toSubmodule.obj (op ((p.val).2).val)) →
       N₁ ≤ N₂ := by
     intro N₁ N₂ h
     refine SheafOfModules.Submodule.le_iff.mpr

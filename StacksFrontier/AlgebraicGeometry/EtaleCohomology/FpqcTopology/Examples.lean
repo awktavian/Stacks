@@ -160,7 +160,7 @@ theorem presieve₀_affinePlaneCover_mem_fpqcPrecoverage
     have _ : Finite (affinePlaneCover k g).I₀ := inferInstanceAs (Finite (Fin 3))
     have _ : ∀ i, QuasiCompact ((affinePlaneCover k g).f i) := hqc'
     exact IsCompactOpenCovered.of_finite_of_isSpectralMap
-      (fun i ↦ Scheme.Hom.isSpectralMap _) (fun x _ ↦ hsurj x) U.2 hU.isCompact
+      (fun i ↦ Scheme.Hom.isSpectralMap _) (fun x _ ↦ hsurj x) U.is_open' hU.isCompact
   · exact (Scheme.ofArrows_mem_precoverage_iff (P := @Flat)).2 ⟨hsurj, hflat'⟩
 
 /-- **Stacks Project, Tag 03NY.** The family `{D(x) ⟶ 𝐀²_k, D(y) ⟶ 𝐀²_k,

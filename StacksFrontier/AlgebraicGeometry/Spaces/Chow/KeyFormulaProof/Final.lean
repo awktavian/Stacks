@@ -159,16 +159,16 @@ theorem keyFormulaCoeffDiff_eq_neg_finsum_of_mem (i : I)
       ((Zf i).isAffine_chartScheme_baseChangeChart D.site D.base D.base_mem hX.1 V hV) (w i)) :
     keyFormulaCoeffDiff D sX hX hint L hL s hs N hN t ht hn Zf v w Y i =
       -∑ᶠ 𝔮 : (Zf i).HeightOnePrimeOver D.site D.base D.base_mem V u,
-        heightOneOrd hdim (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1)
+        heightOneOrd hdim (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val)
           (tameSymbolOfKrullDimOne
             (ringKrullDim_localization_heightOnePrime
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1))
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val))
             (FractionRing (Localization.AtPrime
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1).1.asIdeal))
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val).val.asIdeal))
             (Units.map (heightOneFractionMap
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1)).toMonoidHom a)
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val)).toMonoidHom a)
             (Units.map (heightOneFractionMap
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1)).toMonoidHom b)) := by
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val)).toMonoidHom b)) := by
   obtain ⟨y, hyu⟩ := (Zf i).exists_baseChangeChartProj_eq D.site D.base D.base_mem hX.1 V u hmem
   have hsub : subspacePointSet D.site D.base D.base_mem X Y.subspace ⊆
       Set.range (pointsMap D.site D.base D.base_mem
@@ -212,9 +212,9 @@ theorem PrimeDivisor.isEmpty_heightOnePrimeOver_of_not_mem
       Z.support D.site D.base D.base_mem X) :
     IsEmpty (Z.HeightOnePrimeOver D.site D.base D.base_mem V u) := by
   refine ⟨fun 𝔮 => hmem ?_⟩
-  have hsp := (specializes_intermediatePointOfHeightOnePrime u 𝔮.1).map
+  have hsp := (specializes_intermediatePointOfHeightOnePrime u 𝔮.val).map
     (continuous_chartSchemeToPoints D.site D.base D.base_mem V)
-  rw [𝔮.2] at hsp
+  rw [𝔮.property] at hsp
   rw [← (Z.isGenericPoint_genericPoint D.site D.base D.base_mem X).def]
   exact specializes_iff_mem_closure.mp hsp
 
@@ -289,16 +289,16 @@ theorem keyFormulaCoeffDiff_eq_neg_finsum_of_chart (i : I)
       ((Zf i).isAffine_chartScheme_baseChangeChart D.site D.base D.base_mem hX.1 V hV) (w i)) :
     keyFormulaCoeffDiff D sX hX hint L hL s hs N hN t ht hn Zf v w Y i =
       -∑ᶠ 𝔮 : (Zf i).HeightOnePrimeOver D.site D.base D.base_mem V u,
-        heightOneOrd hdim (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1)
+        heightOneOrd hdim (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val)
           (tameSymbolOfKrullDimOne
             (ringKrullDim_localization_heightOnePrime
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1))
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val))
             (FractionRing (Localization.AtPrime
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1).1.asIdeal))
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val).val.asIdeal))
             (Units.map (heightOneFractionMap
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1)).toMonoidHom a)
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val)).toMonoidHom a)
             (Units.map (heightOneFractionMap
-              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.1)).toMonoidHom b)) := by
+              (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮.val)).toMonoidHom b)) := by
   by_cases hmem : chartSchemeToPoints D.site D.base D.base_mem X V u ∈
       (Zf i).support D.site D.base D.base_mem X
   · exact keyFormulaCoeffDiff_eq_neg_finsum_of_mem D sX hX hint L hL s hs N hN t ht hn Zf v w V hV
@@ -360,7 +360,7 @@ theorem finsum_keyFormulaCoeffDiff_eq_zero_of_chart
         (ringKrullDim_localization_heightOnePrime
           (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮))
         (FractionRing (Localization.AtPrime
-          (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮).1.asIdeal))
+          (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮).val.asIdeal))
         (Units.map (heightOneFractionMap
           (heightOnePrimeOfIdeal D.site D.base D.base_mem V u 𝔮)).toMonoidHom a)
         (Units.map (heightOneFractionMap

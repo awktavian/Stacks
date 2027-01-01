@@ -45,7 +45,7 @@ namespace AlgebraicGeometry.GenericQuotientFlat
 /-- The generic point of an irreducible scheme lies in every nonempty open. -/
 lemma genericPoint_mem_of_nonempty {X : Scheme.{u}} [IrreducibleSpace X] (U : X.Opens)
     (hU : (U : Set X).Nonempty) : genericPoint X ∈ U :=
-  ((genericPoint_spec X).mem_open_set_iff U.2).mpr (by simpa using hU)
+  ((genericPoint_spec X).mem_open_set_iff U.is_open').mpr (by simpa using hU)
 
 /-- The inverse of an injective ring map on the image of a ring map landing in its range. -/
 noncomputable def preimageHom {A R S : Type*} [CommRing A] [CommRing R] [CommRing S]
@@ -155,9 +155,9 @@ noncomputable abbrev muV : (EVμ G V).toScheme ⟶ V.toScheme :=
 inclusion `G × V ∩ μ⁻¹ V ⊆ G × V` with `id × π`. -/
 lemma homOfLE_onePi_apply (π : V.toScheme ⟶ X.left) (hπ : π ≫ X.hom = V.ι ≫ G.hom)
     (p : (EVμ G V).toScheme) (z : (G ⊗ X).left)
-    (hθgen : onePi G X V π hπ ⟨p.1, p.2.1⟩ = z) :
+    (hθgen : onePi G X V π hπ ⟨p.val, p.property.1⟩ = z) :
     ((G ⊗ G).left.homOfLE (inf_le_left : EVμ G V ≤ EV G V) ≫ onePi G X V π hπ) p = z := by
-  have : (G ⊗ G).left.homOfLE (inf_le_left : EVμ G V ≤ EV G V) p = ⟨p.1, p.2.1⟩ :=
+  have : (G ⊗ G).left.homOfLE (inf_le_left : EVμ G V ≤ EV G V) p = ⟨p.val, p.property.1⟩ :=
     Subtype.ext (Scheme.homOfLE_apply _ p)
   rw [Scheme.Hom.comp_apply, this]
   exact hθgen
@@ -165,7 +165,7 @@ lemma homOfLE_onePi_apply (π : V.toScheme ⟶ X.left) (hπ : π ≫ X.hom = V.�
 /-- `id × π`, restricted to `G × V ∩ μ⁻¹ V`, on local rings at a point `p` over a point `z`. -/
 noncomputable abbrev onePiStalk (π : V.toScheme ⟶ X.left) (hπ : π ≫ X.hom = V.ι ≫ G.hom)
     (p : (EVμ G V).toScheme) (z : (G ⊗ X).left)
-    (hθgen : onePi G X V π hπ ⟨p.1, p.2.1⟩ = z) :
+    (hθgen : onePi G X V π hπ ⟨p.val, p.property.1⟩ = z) :
     (G ⊗ X).left.presheaf.stalk z ⟶ (EVμ G V).toScheme.presheaf.stalk p :=
   ((G ⊗ G).left.homOfLE inf_le_left ≫ onePi G X V π hπ).stalkMapOfEq p z
     (homOfLE_onePi_apply G V X π hπ p z hθgen)
@@ -192,15 +192,15 @@ of `AlgebraicGeometry.GenericQuotientFlat.exists_open_flatAt_of_functionFieldAct
 theorem exists_functionFieldAction_of_mem_range [IsIntegral (G ⊗ X).left] [IsAffine X.left]
     (π : V.toScheme ⟶ X.left) (hπ : π ≫ X.hom = V.ι ≫ G.hom)
     (p : (EVμ G V).toScheme)
-    (hθgen : onePi G X V π hπ ⟨p.1, p.2.1⟩ = genericPoint (G ⊗ X).left)
+    (hθgen : onePi G X V π hπ ⟨p.val, p.property.1⟩ = genericPoint (G ⊗ X).left)
     (hrange : ∀ a : Γ(X.left, ⊤), (muPiGerm G V X π p).hom a ∈
       (onePiStalk G V X π hπ p _ hθgen).hom.range) :
     ∃ (φ : Spec (G ⊗ X).left.functionField ⟶ X.left)
       (_ : φ ≫ X.hom = (G ⊗ X).left.fromSpecStalk _ ≫ (G ⊗ X).hom)
-      (σ : Spec ((G ⊗ G).left.presheaf.stalk p.1) ⟶ Spec (G ⊗ X).left.functionField)
-      (_ : (EV G V).fromSpecStalkOfMem p.1 p.2.1 ≫ onePi G X V π hπ =
+      (σ : Spec ((G ⊗ G).left.presheaf.stalk p.val) ⟶ Spec (G ⊗ X).left.functionField)
+      (_ : (EV G V).fromSpecStalkOfMem p.val p.property.1 ≫ onePi G X V π hπ =
         σ ≫ (G ⊗ X).left.fromSpecStalk _),
-      σ ≫ φ = (EV G V ⊓ μ[G].left ⁻¹ᵁ V).fromSpecStalkOfMem p.1 p.2 ≫
+      σ ≫ φ = (EV G V ⊓ μ[G].left ⁻¹ᵁ V).fromSpecStalkOfMem p.val p.property ≫
         IsOpenImmersion.lift V.ι ((EV G V ⊓ μ[G].left ⁻¹ᵁ V).ι ≫ μ[G].left)
           (range_ι_comp_subset _ inf_le_right) ≫ π := by
   let ιW := onePiStalk G V X π hπ p _ hθgen
@@ -212,9 +212,9 @@ theorem exists_functionFieldAction_of_mem_range [IsIntegral (G ⊗ X).left] [IsA
     exact preimageHom_comp ιW.hom hinj _ hrange
   have hiso : IsIso ((EVμ G V).ι.stalkMap p) := inferInstance
   have : Mono ιW := ConcreteCategory.mono_of_injective _ hinj
-  let σ : Spec ((G ⊗ G).left.presheaf.stalk p.1) ⟶ Spec (G ⊗ X).left.functionField :=
+  let σ : Spec ((G ⊗ G).left.presheaf.stalk p.val) ⟶ Spec (G ⊗ X).left.functionField :=
     Spec.map (ιW ≫ @inv _ _ _ _ ((EVμ G V).ι.stalkMap p) hiso)
-  have hfsm : (EVμ G V).fromSpecStalkOfMem p.1 p.2 =
+  have hfsm : (EVμ G V).fromSpecStalkOfMem p.val p.property =
       Spec.map (inv ((EVμ G V).ι.stalkMap p)) ≫ (EVμ G V).toScheme.fromSpecStalk p := rfl
   refine ⟨Spec.map ψ ≫ X.left.isoSpec.inv, ?_, σ, ?_, ?_⟩
   · -- compatibility with the structure morphisms
@@ -229,7 +229,7 @@ theorem exists_functionFieldAction_of_mem_range [IsIntegral (G ⊗ X).left] [IsA
         ← Category.assoc, Scheme.homOfLE_ι]
     rw [← cancel_mono ιW, Category.assoc, hψ, Category.assoc, Scheme.Hom.germ_stalkMapOfEq,
       ← Scheme.Hom.comp_appTop_assoc, ← Scheme.Hom.comp_appTop_assoc, e1]
-  · rw [← fromSpecStalkOfMem_homOfLE (inf_le_left : EVμ G V ≤ EV G V) p.1 p.2]
+  · rw [← fromSpecStalkOfMem_homOfLE (inf_le_left : EVμ G V ≤ EV G V) p.val p.property]
     refine (Category.assoc _ _ _).trans ?_
     refine (congrArg (· ≫ _) hfsm).trans ?_
     refine (Category.assoc _ _ _).trans ?_
@@ -285,7 +285,7 @@ lemma functionFieldMap_ι_pullbackGerm [IsIntegral G.left] [IsIntegral X.left]
     (map_genericPoint_of_isDominant V.ι) hgV
   have h2 := Scheme.Hom.germ_stalkMapOfEq π (genericPoint V) (genericPoint X.left)
     (map_genericPoint_of_isDominant π)
-  show (G.left.presheaf.germ V _ hgV ≫ V.ι.stalkMapOfEq _ _
+  change (G.left.presheaf.germ V _ hgV ≫ V.ι.stalkMapOfEq _ _
       (map_genericPoint_of_isDominant V.ι)).hom (V.topIso.hom _) =
     (X.left.presheaf.germ ⊤ _ trivial ≫ π.stalkMapOfEq _ _
       (map_genericPoint_of_isDominant π)).hom φ
@@ -294,7 +294,7 @@ lemma functionFieldMap_ι_pullbackGerm [IsIntegral G.left] [IsIntegral X.left]
       V.toScheme.presheaf.map (homOfLE (le_top : V.ι ⁻¹ᵁ V ≤ ⊤)).op := by
     rw [Scheme.Opens.topIso_hom, Scheme.Opens.ι_app, Scheme.Opens.toScheme_presheaf_map]
     exact (G.left.presheaf.map_comp _ _).symm
-  have h0 : genericPoint V ∈ V.ι ⁻¹ᵁ V := (genericPoint V).2
+  have h0 : genericPoint V ∈ V.ι ⁻¹ᵁ V := (genericPoint V).property
   have h3 := congrArg (fun f => (V.toScheme.presheaf.germ (V.ι ⁻¹ᵁ V) (genericPoint V) h0).hom
     (f.hom (π.appTop φ))) e
   exact h3.trans (V.toScheme.presheaf.germ_res_apply _ _ _ _)
@@ -326,7 +326,7 @@ lemma functionFieldMap_ι_mem_range_of_le_adjoin (V : G.left.Opens) [Nonempty V]
   have halg : ∀ r : k, algebraMap k G.left.functionField r ∈ S₀ := fun r =>
     ⟨(stalkAlgebraOver k X.hom (genericPoint X.left)).algebraMap r, by
       rw [functionFieldMap_stalkAlgebraOver_algebraMap k X.hom π _ rfl]
-      show _ = functionFieldMap V.ι
+      change _ = functionFieldMap V.ι
         ((stalkAlgebraOver k G.hom (genericPoint G.left)).algebraMap r)
       rw [functionFieldMap_stalkAlgebraOver_algebraMap k G.hom V.ι _ rfl, hπ]⟩
   let S : IntermediateField k G.left.functionField := S₀.toIntermediateField halg
@@ -364,22 +364,23 @@ theorem exists_localRationalAction_of_leftInvariant [IsAffine X.left] [LocallyOf
           (range_ι_comp_subset _ (canonicalDomain_le_mu G X V π hπ D)) ≫ π := by
   have hV : (V : Set G.left).Nonempty := ⟨_, hgV⟩
   have : Nonempty V := ⟨⟨_, hgV⟩⟩
-  have : IsDominant V.ι := Opens.isDominant_ι (V.2.dense hV)
+  have : IsDominant V.ι := Opens.isDominant_ι (V.is_open'.dense hV)
   have hθE := genericPoint_mem_EV G V hV
   have hθμ := genericPoint_mem_mu G V hV
   have hWne : ((EVμ G V : (G ⊗ G).left.Opens) : Set (G ⊗ G).left).Nonempty :=
     ⟨_, hθE, hθμ⟩
   have : Nonempty (EVμ G V) := ⟨⟨_, hθE, hθμ⟩⟩
-  have hWd : Dense ((EVμ G V : (G ⊗ G).left.Opens) : Set (G ⊗ G).left) := (EVμ G V).2.dense hWne
+  have hWd : Dense ((EVμ G V : (G ⊗ G).left.Opens) : Set (G ⊗ G).left) := (EVμ G
+      V).is_open'.dense hWne
   have : IsDominant (EVμ G V).ι := Opens.isDominant_ι hWd
   have : IsDominant ((G ⊗ G).left.homOfLE (inf_le_left : EVμ G V ≤ EV G V)) :=
     Opens.isDominant_homOfLE hWd _
   have := isDominant_onePi G V X π hπ
   let f₁ := (G ⊗ G).left.homOfLE (inf_le_left : EVμ G V ≤ EV G V) ≫ onePi G X V π hπ
   let p := genericPoint (EVμ G V).toScheme
-  have hθgen : onePi G X V π hπ ⟨p.1, p.2.1⟩ = genericPoint (G ⊗ X).left := by
+  have hθgen : onePi G X V π hπ ⟨p.val, p.property.1⟩ = genericPoint (G ⊗ X).left := by
     have h := map_genericPoint_of_isDominant f₁
-    have e : (G ⊗ G).left.homOfLE (inf_le_left : EVμ G V ≤ EV G V) p = ⟨p.1, p.2.1⟩ :=
+    have e : (G ⊗ G).left.homOfLE (inf_le_left : EVμ G V ≤ EV G V) p = ⟨p.val, p.property.1⟩ :=
       Subtype.ext (Scheme.homOfLE_apply _ p)
     rwa [Scheme.Hom.comp_apply, e] at h
   -- the subfield of `K(G × G)` coming from `K(G × X)` along `id × π`
@@ -423,7 +424,7 @@ theorem exists_localRationalAction_of_leftInvariant [IsAffine X.left] [LocallyOf
     intro a
     obtain ⟨z, hz⟩ := hμ _ (hπK₁ a)
     refine ⟨z, ?_⟩
-    show functionFieldMap f₁ z = _
+    change functionFieldMap f₁ z = _
     rw [hz]
     have e1 : (muPiGerm G V X π p).hom a = functionFieldMap (muV G V ≫ π)
         (X.left.presheaf.germ ⊤ (genericPoint X.left) trivial a) := by
@@ -436,7 +437,8 @@ theorem exists_localRationalAction_of_leftInvariant [IsAffine X.left] [LocallyOf
         (IsOpenImmersion.lift_fac V.ι ((EVμ G V).ι ≫ μ[G].left) _)]
   obtain ⟨φ, hφ, σ, hσ, hLI⟩ :=
     exists_functionFieldAction_of_mem_range G V X π hπ p hθgen hrange
-  exact exists_localRationalAction_of_functionFieldAction G X V π hπ φ hφ p.1 p.2.1 p.2.2 hθgen
+  exact exists_localRationalAction_of_functionFieldAction G X V π hπ φ hφ p.val p.property.1
+    p.property.2 hθgen
     σ hσ hLI
 
 end Bridge

@@ -16,7 +16,7 @@ supplying its input.
 
 That first half is where this diverges from the Stacks proof, which applies 00DV (6) twice:
 once to `A → B` over `A`, and again to `m_A B → m_B` over `B`. Going through 00DV **(4)**
-(`Submodule.le_of_le_smul_of_le_jacobson_bot`) instead gets the ideal equality directly, since
+(`Submodule.le_of_le_smul_of_le_jacobson`) instead gets the ideal equality directly, since
 `m_B ≤ m_A B ⊔ m_B²` is exactly what the cotangent hypothesis says. The same substitution
 shortened Stacks 0GLX, in `StacksCore.RingTheory.Support`.
 
@@ -38,7 +38,7 @@ variable {A B : Type*} [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B]
 /-- If `m_A/m_A² → m_B/m_B²` is surjective and `m_B` is finitely generated, then `m_A B = m_B`.
 
 This is Nakayama for the maximal ideal: the cotangent hypothesis says precisely that
-`m_B ≤ m_A B ⊔ m_B • m_B`, and `Submodule.le_of_le_smul_of_le_jacobson_bot` — Stacks 00DV (4) —
+`m_B ≤ m_A B ⊔ m_B • m_B`, and `Submodule.le_of_le_smul_of_le_jacobson` — Stacks 00DV (4) —
 converts that into `m_B ≤ m_A B`, the containment that is not automatic. Finiteness of `B` over
 `A` is not needed here; only finite generation of `m_B`. -/
 theorem IsLocalRing.map_maximalIdeal_eq_of_surjective_mapCotangent
@@ -47,8 +47,7 @@ theorem IsLocalRing.map_maximalIdeal_eq_of_surjective_mapCotangent
       (Algebra.ofId A B) (le_of_eq (maximalIdeal_comap (algebraMap A B)).symm))) :
     (maximalIdeal A).map (algebraMap A B) = maximalIdeal B := by
   refine le_antisymm (map_maximalIdeal_le _) ?_
-  refine Submodule.le_of_le_smul_of_le_jacobson_bot hmB
-    (le_of_eq (Ideal.jacobson_bot (R := B) ▸ (ringJacobson_eq_maximalIdeal B).symm)) ?_
+  refine Submodule.le_of_le_smul_of_le_jacobson hmB (ringJacobson_eq_maximalIdeal B).ge ?_
   intro y hy
   obtain ⟨z, hz⟩ := hcot (Ideal.toCotangent _ ⟨y, hy⟩)
   obtain ⟨⟨a, ha⟩, rfl⟩ := (maximalIdeal A).toCotangent_surjective z

@@ -84,7 +84,6 @@ theorem _root_.LinearMap.range_eq_span_range_basis {R M : Type*} [CommRing R] [A
 
 section KernelGerm
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {Y Z : Scheme.{u}} (i : Z ⟶ Y)
 
@@ -362,7 +361,6 @@ section Cosection
 
 attribute [local implicit_reducible] Stacks.Chow.bundle Stacks.SymGraded.schemeProjectiveBundle
   Stacks.Chow.bundleProj Stacks.SymGraded.schemeProjectiveBundleToBase Stacks.Chow.bundleTwist
-  TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} (E : X.Modules)
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E]
@@ -490,7 +488,9 @@ theorem exists_basis_koszulStalkDual {U : X.Opens} (hU : IsAffineOpen U) {r : �
     ((hbE j).trans key)).trans ?_
   refine (Stacks.AlgebraicGeometry.ReflexiveModules.koszulStalkDual_pairing_tensorStalkTmul
     (koszulTautological E) x Z hxZ _ _).trans ?_
-  set σ : Γ(L, W) := L.presheaf.map (homOfLE (chartBasicOpen_le hU s)).op
+  -- `let`, not `set`: `set` would replace this element of `Γ(L, W)` in every hypothesis, and
+  -- its motive checks unfold `Stacks.Divisors.IsStalkBasis` in `hσ` and `hbE`.
+  let σ : Γ(L, W) := L.presheaf.map (homOfLE (chartBasicOpen_le hU s)).op
     (tautologicalSection E U s)
   set F := chartFractionOn hU s ((completionInl E).app U (c j))
   have h1 : (koszulTautological E).app Z (M.presheaf.map (homOfLE hZU).op e) =

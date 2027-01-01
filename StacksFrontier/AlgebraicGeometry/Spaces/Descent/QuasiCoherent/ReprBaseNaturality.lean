@@ -79,7 +79,7 @@ theorem exists_representedAtlas_pair (i j : I) :
             (representedFamilyMap B S hS T f) i j = representedSpaceMap B S hS a ∧
         c ≫ pairSnd B S hS (representedFamily B S hS T)
             (representedFamilyMap B S hS T f) i j = representedSpaceMap B S hS b ∧
-          IsEtaleCovering B S hS (fun _ : Unit => (representedAlgebraicSpace B S hS V).1)
+          IsEtaleCovering B S hS (fun _ : Unit => (representedAlgebraicSpace B S hS V).obj)
             (fun _ => c.hom) := by
   obtain ⟨V, c₀, hsurj, hetale⟩ := (pair B S hS (representedFamily B S hS T)
     (representedFamilyMap B S hS T f) i j).property.exists_atlas
@@ -280,7 +280,7 @@ theorem naturality_of_zariskiTransitionOn
       (representedFamilyMap B S hS T f i) (representedFamilyMap B S hS T f j)).hom_ext ?_ ?_
     · rw [hca, representedPairLift_fst]
     · rw [hcb, representedPairLift_snd]
-  have hcov' : IsEtaleCovering B S hS (fun _ : Unit => (representedAlgebraicSpace B S hS V).1)
+  have hcov' : IsEtaleCovering B S hS (fun _ : Unit => (representedAlgebraicSpace B S hS V).obj)
       (fun _ => (representedPairLift B S hS T f a b hab rfl).hom) := by
     rwa [← hcL]
   have hnat := transitionOn_naturality_of_zariskiTransitionOn B S hS app a b hab rfl

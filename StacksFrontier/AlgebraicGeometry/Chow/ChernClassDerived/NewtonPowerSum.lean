@@ -57,7 +57,7 @@ def newtonPowerSum {A : Type*} [Ring A] (r : A) (c : ℕ+ → A) : ℕ → A
           (-1 : A) ^ j * c (Nat.succPNat j) * newtonPowerSum r c (p - j)) +
         (-1 : A) ^ p * ((p : A) + 1) * c (Nat.succPNat p)
 termination_by p => p
-decreasing_by all_goals exact Nat.lt_succ_of_le (Nat.sub_le _ _)
+decreasing_by exact Nat.lt_succ_of_le (Nat.sub_le _ _)
 
 variable {A : Type*}
 
@@ -80,8 +80,8 @@ theorem newtonPowerSum_eq_of_pos [Ring A] (r r' : A) (c : ℕ+ → A) :
     ∀ p : ℕ, 0 < p → newtonPowerSum r c p = newtonPowerSum r' c p := by
   intro p
   induction p using Nat.case_strong_induction_on with
-  | hz => intro hp; omega
-  | hi p ih =>
+  | zero => intro hp; omega
+  | succ p ih =>
       intro _
       rw [newtonPowerSum_succ, newtonPowerSum_succ]
       congr 1
@@ -97,8 +97,8 @@ theorem newtonPowerSum_eq_chernClassEval [CommRing A] (r : A) (c : ℕ+ → A) :
       newtonPowerSum r c p = chernClassEval c (powerSumPolynomial p : MvPolynomial ℕ+ ℤ) := by
   intro p
   induction p using Nat.case_strong_induction_on with
-  | hz => intro hp; omega
-  | hi p ih =>
+  | zero => intro hp; omega
+  | succ p ih =>
       intro _
       rw [newtonPowerSum_succ, coe_powerSumPolynomial_succ, map_add, map_sum]
       have hCX (z : ℤ) (i : ℕ+) : chernClassEval c (C z * X i) = z * c i := by
@@ -119,8 +119,8 @@ theorem map_newtonPowerSum {B : Type*} [Ring A] [Ring B] (φ : A →+* B) (r : A
     ∀ p : ℕ, φ (newtonPowerSum r c p) = newtonPowerSum (φ r) (fun i ↦ φ (c i)) p := by
   intro p
   induction p using Nat.case_strong_induction_on with
-  | hz => rw [newtonPowerSum_zero, newtonPowerSum_zero]
-  | hi p ih =>
+  | zero => rw [newtonPowerSum_zero, newtonPowerSum_zero]
+  | succ p ih =>
       rw [newtonPowerSum_succ, newtonPowerSum_succ, map_add, map_sum]
       simp only [map_mul, map_pow, map_neg, map_one, map_add, map_natCast]
       congr 1

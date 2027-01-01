@@ -166,7 +166,7 @@ instance isWeakIdealSystem_isWeakIdealOfDefinition :
 variable {P : Ideal A → Prop}
 
 /-- The quotient `A ⧸ I` by a member of the family, as an object of `CommRingCat`. -/
-abbrev spfQuotientOn (I : SpfIndex A P) : CommRingCat.{u} := CommRingCat.of (A ⧸ I.1)
+abbrev spfQuotientOn (I : SpfIndex A P) : CommRingCat.{u} := CommRingCat.of (A ⧸ I.val)
 
 /-- The quotient `A ⧸ I` by an ideal of definition, as an object of `CommRingCat`.
 
@@ -203,31 +203,31 @@ variable [IsWeakIdealSystem A P]
 omit [IsTopologicalRing A] in
 /-- The weak ideal of definition underlying a member of a weak ideal system. -/
 theorem SpfIndex.isWeakIdealOfDefinition (I : SpfIndex A P) :
-    IsWeakIdealOfDefinition I.1 :=
-  IsWeakIdealSystem.isWeakIdealOfDefinition I.1 I.2
+    IsWeakIdealOfDefinition I.val :=
+  IsWeakIdealSystem.isWeakIdealOfDefinition I.val I.property
 
 omit [IsTopologicalRing A] in
 /-- A ring carrying a nonempty weak ideal system is weakly pre-admissible: a member of the
 system is a weak ideal of definition. -/
 theorem isWeaklyPreAdmissible_of_spfIndex (I : SpfIndex A P) : IsWeaklyPreAdmissible A :=
-  ⟨I.1, I.isWeakIdealOfDefinition⟩
+  ⟨I.val, I.isWeakIdealOfDefinition⟩
 
 /-- The intersection of two members of a weak ideal system, as a member of the index: the term
 of the inverse system dominating two given ones. -/
 def spfIndexMeet (I J : SpfIndex A P) : SpfIndex A P :=
-  ⟨I.1 ⊓ J.1, IsWeakIdealSystem.inf_mem A I.2 J.2⟩
+  ⟨I.val ⊓ J.val, IsWeakIdealSystem.inf_mem A I.property J.property⟩
 
 /-- The intersection of a member of a weak ideal system with an open ideal, as a member of the
 index: the term of the inverse system sitting inside a given open ideal. -/
 def spfIndexMeetOpen (I : SpfIndex A P) {J : Ideal A} (hJ : IsOpen (J : Set A)) :
     SpfIndex A P :=
-  ⟨I.1 ⊓ J, IsWeakIdealSystem.inf_mem_of_isOpen I.2 hJ⟩
+  ⟨I.val ⊓ J, IsWeakIdealSystem.inf_mem_of_isOpen I.property hJ⟩
 
 omit [IsTopologicalRing A] in
 /-- A member of a weak ideal system sits inside any given open ideal, once the system has a
 member at all: intersect that member with the open ideal. -/
 theorem exists_spfIndex_le_of_isOpen (I : SpfIndex A P) {J : Ideal A}
-    (hJ : IsOpen (J : Set A)) : ∃ K : SpfIndex A P, K.1 ≤ J :=
+    (hJ : IsOpen (J : Set A)) : ∃ K : SpfIndex A P, K.val ≤ J :=
   ⟨spfIndexMeetOpen A I hJ, inf_le_right⟩
 
 omit [IsTopologicalRing A] in
@@ -239,18 +239,18 @@ This is the uniformity statement behind every argument that chooses an open idea
 each member of a finite family — one quasi-compact open of a formal spectrum at a time, say —
 and then needs a single choice serving them all. -/
 theorem exists_spfIndex_forall_le (I : SpfIndex A P) {ι : Sort*} [Finite ι] (K : ι → Ideal A)
-    (hK : ∀ i, IsOpen (K i : Set A)) : ∃ L : SpfIndex A P, ∀ i, L.1 ≤ K i := by
+    (hK : ∀ i, IsOpen (K i : Set A)) : ∃ L : SpfIndex A P, ∀ i, L.val ≤ K i := by
   have hopen : IsOpen ((⨅ i, K i : Ideal A) : Set A) := by
     rw [Submodule.coe_iInf]
     exact isOpen_iInter_of_finite hK
   exact ⟨spfIndexMeetOpen A I hopen, fun i => inf_le_right.trans (iInf_le _ i)⟩
 
 /-- Every prime of `A ⧸ I`, for `I` in the family, pulls back to an open prime of `A`. -/
-theorem spfOfQuotientOn_mem (I : SpfIndex A P) (q : PrimeSpectrum (A ⧸ I.1)) :
-    (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I.1))).base q ∈ openPrimes A := by
+theorem spfOfQuotientOn_mem (I : SpfIndex A P) (q : PrimeSpectrum (A ⧸ I.val)) :
+    (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I.val))).base q ∈ openPrimes A := by
   refine (mem_openPrimes_iff_le_of_isWeakIdealOfDefinition A I.isWeakIdealOfDefinition _).2
     fun a ha => ?_
-  have h : Ideal.Quotient.mk I.1 a ∈ q.asIdeal := by
+  have h : Ideal.Quotient.mk I.val a ∈ q.asIdeal := by
     rw [Ideal.Quotient.eq_zero_iff_mem.2 ha]
     exact q.asIdeal.zero_mem
   exact h
@@ -260,17 +260,17 @@ theorem spfOfQuotientOn_mem (I : SpfIndex A P) (q : PrimeSpectrum (A ⧸ I.1)) :
 
 The ideals-of-definition case of `spfOfQuotientOn_mem`. -/
 @[ega "I 10.1.1" "partial"]
-theorem spfOfQuotient_mem (I : IdealsOfDefinition A) (q : PrimeSpectrum (A ⧸ I.1)) :
-    (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I.1))).base q ∈ openPrimes A :=
+theorem spfOfQuotient_mem (I : IdealsOfDefinition A) (q : PrimeSpectrum (A ⧸ I.val)) :
+    (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I.val))).base q ∈ openPrimes A :=
   spfOfQuotientOn_mem (A := A) (P := IsIdealOfDefinition) (I := I) (q := q)
 
 /-- For `I` in the family, the closed immersion `Spec (A/I) → Spec A` lands in the open primes,
 giving the identification of `Spec (A/I)` with the space of open primes used by the source. -/
 noncomputable def spfOfQuotientOn (I : SpfIndex A P) :
     (Spec (spfQuotientOn A I)).toPresheafedSpace.carrier ⟶ spfSpace A :=
-  TopCat.ofHom ⟨fun q => ⟨(Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I.1))).base q,
+  TopCat.ofHom ⟨fun q => ⟨(Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I.val))).base q,
       spfOfQuotientOn_mem A I q⟩,
-    (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I.1))).base.hom.continuous.subtype_mk _⟩
+    (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I.val))).base.hom.continuous.subtype_mk _⟩
 
 /-- For an ideal of definition `I`, the closed immersion `Spec (A/I) → Spec A` lands in the open
 primes, giving the identification of `Spec (A/I)` with `Spf A` used by the source.
@@ -297,9 +297,9 @@ omit [TopologicalSpace A] [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- The identification of `Spec (A/I)` with itself induced by factoring `A/I` through itself is
 the identity. -/
 theorem spec_map_factor_self_spfQuotientOn (I : SpfIndex A P) :
-    Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_refl I.1)))
+    Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_refl I.val)))
       = 𝟙 (Spec (spfQuotientOn A I)) := by
-  have h : CommRingCat.ofHom (Ideal.Quotient.factor (le_refl I.1)) = 𝟙 (spfQuotientOn A I) := by
+  have h : CommRingCat.ofHom (Ideal.Quotient.factor (le_refl I.val)) = 𝟙 (spfQuotientOn A I) := by
     rw [Ideal.Quotient.factor_self]
     exact CommRingCat.ofHom_id
   rw [h]
@@ -311,7 +311,7 @@ the identity.
 
 The ideals-of-definition case of `spec_map_factor_self_spfQuotientOn`. -/
 theorem spec_map_factor_self (I : IdealsOfDefinition A) :
-    Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_refl I.1)))
+    Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_refl I.val)))
       = 𝟙 (Spec (spfQuotient A I)) :=
   spec_map_factor_self_spfQuotientOn (A := A) (P := IsIdealOfDefinition) (I := I)
 
@@ -319,7 +319,7 @@ theorem spec_map_factor_self (I : IdealsOfDefinition A) :
 sheaves of `Spec (A/I)` and `Spec (A/J)` viewed on the space of open primes. No transport is
 needed: the triangle of spectra over that space commutes definitionally, because `A/I → A/J`
 composed with `A → A/I` is `A → A/J` on the nose. -/
-noncomputable def spfTransitionOn {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
+noncomputable def spfTransitionOn {I J : SpfIndex A P} (h : I.val ≤ J.val) :
     spfComponentOn A I ⟶ spfComponentOn A J :=
   Functor.whiskerLeft _ (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))).c
 
@@ -329,7 +329,7 @@ of spectra over `Spf A` commutes definitionally, because `A/I → A/J` composed 
 `A → A/J` on the nose.
 
 The ideals-of-definition case of `spfTransitionOn`. -/
-@[reducible] noncomputable def spfTransition {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
+@[reducible] noncomputable def spfTransition {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
     spfComponent A I ⟶ spfComponent A J :=
   spfTransitionOn (A := A) (P := IsIdealOfDefinition) (I := I) (J := J) (h := h)
 
@@ -342,7 +342,7 @@ noncomputable def spfDiagramOn : SpfIndex A P ⥤ (spfSpace A).Presheaf CommRing
   map h := spfTransitionOn A (leOfHom h)
   map_id I := by
     refine NatTrans.ext (funext fun V => ?_)
-    change (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_refl I.1)))).c.app _ = _
+    change (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_refl I.val)))).c.app _ = _
     rw [PresheafedSpace.congr_app
       (congrArg (fun k => k.toHom) (spec_map_factor_self_spfQuotientOn A I))]
     change _ ≫ (Spec (spfQuotientOn A I)).presheaf.map (𝟙 _) = _
@@ -456,7 +456,7 @@ theorem isAdmissible_discrete : IsAdmissible R := by
   let _ : UniformSpace R := IsTopologicalAddGroup.rightUniformSpace R
   have : DiscreteUniformity R := by
     apply discreteUniformity_iff_setRelId_mem_uniformity.2
-    show SetRel.id ∈ Filter.comap (fun pair : R × R => pair.2 + -pair.1) (nhds 0)
+    change SetRel.id ∈ Filter.comap (fun pair : R × R => pair.2 + -pair.1) (nhds 0)
     rw [Filter.mem_comap]
     refine ⟨{0}, by simp, ?_⟩
     intro pair hpair
@@ -476,7 +476,7 @@ its component there. -/
 noncomputable def spfDiscreteComponentIsoOn (hbot : P (⊥ : Ideal R)) :
     spfPresheafOn R P ≅ pseudoDiscrete (spfComponentOn R ⟨⊥, hbot⟩) := by
   have initial : IsInitial (⟨⊥, hbot⟩ : SpfIndex R P) :=
-    IsInitial.ofUniqueHom (fun ideal => homOfLE (show (⊥ : Ideal R) ≤ ideal.1 from bot_le))
+    IsInitial.ofUniqueHom (fun ideal => homOfLE (show (⊥ : Ideal R) ≤ ideal.val from bot_le))
       (fun _ _ => Subsingleton.elim _ _)
   exact (limit.isLimit _).conePointUniqueUpToIso
     (limitOfDiagramInitial initial (spfDiagramOn R P ⋙ pseudoDiscreteFunctor))

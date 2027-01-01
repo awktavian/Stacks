@@ -81,6 +81,11 @@ category.  That is the `Splice` section below; it uses only
 * [Stacks Project, Tag 03JJ](https://stacks.math.columbia.edu/tag/03JJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -336,10 +341,10 @@ def Filtration.single (hQ : IsoClosed Q) (hP : IsoClosed P) (hQ₀ : ∀ Z : C, 
   sub k := if k = 0 then ⊥ else ⊤
   mono i j h := by
     by_cases hi : i = 0
-    · simp only [hi, if_true]
+    · simp only [hi, ite_true]
       exact bot_le
     · have hj : j ≠ 0 := by omega
-      simp only [hi, hj, if_false, le_refl]
+      simp only [hi, hj, ite_false, le_refl]
   isZero := (isZero_zero C).of_iso (Subobject.botCoeIsoZero (B := M))
   isIso := (isIso_arrow_iff_eq_top (⊤ : Subobject M)).2 rfl
   term k := by
@@ -384,45 +389,45 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 This is `SheafOfModules.instAbelian`, which instance search finds; it is named here so that the
 universe levels of `AlgebraicGeometry.Space.Splice.Filtration` can be pinned by it. -/
 abbrev spaceModulesAbelian (X : AlgebraicSpaces B S hS) :
-    Abelian (Modules.{u, u} B S hS X.1 X.2) :=
+    Abelian (Modules.{u, u} B S hS X.obj X.property) :=
   SheafOfModules.instAbelian _
 
 /-- The support of an `𝒪_X`-module, as a set of points of `X`. -/
-abbrev moduleSupportSet (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2) :
-    Set (points B S hS X.1) :=
-  supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)
+abbrev moduleSupportSet (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.obj X.property) :
+    Set (points B S hS X.obj) :=
+  supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)
 
 /-- The support of an `𝒪_X`-module read through the abelian sheaf of
 `AlgebraicGeometry.Space.moduleAddSheaf`, which is how Stacks 07UP states it, is the same
 set. -/
 theorem moduleSupportSet_eq_supportOfSheaf_moduleAddSheaf (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, m} B S hS X.1 X.2) :
+    (F : Modules.{u, m} B S hS X.obj X.property) :
     moduleSupportSet B S hS X F =
-      supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) := rfl
+      supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property F) := rfl
 
 /-- The support of a coherent module on an algebraic space is closed: a coherent module is of
 finite type on the site, and the support of such a module is closed by Stacks 07TZ. -/
 theorem isClosed_moduleSupportSet (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F) :
     IsClosed (moduleSupportSet B S hS X F) :=
   let := hF
   let := isFiniteTypeOnSite_of_isCoherentOnSite B S hS X F
-  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 F
+  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F
 
 /-- The direct images of quasi-coherent sheaves of ideals on integral closed subspaces: the
 objects that occur as the successive quotients of the filtration of Stacks 07UR. -/
 def IsIdealPushforwardTarget (X : AlgebraicSpaces B S hS)
-    (W : Modules.{u, u} B S hS X.1 X.2) : Prop :=
-  ∃ (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z),
+    (W : Modules.{u, u} B S hS X.obj X.property) : Prop :=
+  ∃ (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z),
     IsReducedIrreducible B S hS Z ∧
       ∃ I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ),
-        W = (modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules
+        W = (modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules
 
 /-- The property, of a module on `X`, of being isomorphic to the direct image of a
 quasi-coherent sheaf of ideals on an integral closed subspace of `X`. -/
-def IsIdealPushforward (X : AlgebraicSpaces B S hS) (W : Modules.{u, u} B S hS X.1 X.2) :
+def IsIdealPushforward (X : AlgebraicSpaces B S hS) (W : Modules.{u, u} B S hS X.obj X.property) :
     Prop :=
-  ∃ W' : Modules.{u, u} B S hS X.1 X.2,
+  ∃ W' : Modules.{u, u} B S hS X.obj X.property,
     IsIdealPushforwardTarget B S hS X W' ∧ Nonempty (W ≅ W')
 
 /-- `AlgebraicGeometry.Space.IsIdealPushforward` is invariant under isomorphism. -/
@@ -435,16 +440,16 @@ theorem isoClosed_isIdealPushforward (X : AlgebraicSpaces B S hS) :
 /-- Coherence of modules on an algebraic space is invariant under isomorphism, in the shape the
 splicing machinery consumes. -/
 theorem isoClosed_isCoherent (X : AlgebraicSpaces B S hS) :
-    Splice.IsoClosed (isCoherent.{u, u} B S hS X.1 X.2) :=
-  fun e hM => isCoherent_of_iso B S hS X.2 e hM
+    Splice.IsoClosed (isCoherent.{u, u} B S hS X.obj X.property) :=
+  fun e hM => isCoherent_of_iso B S hS X.property e hM
 
 /-- `M` carries the filtration of Stacks 07UR: coherent terms whose successive quotients are
 isomorphic to direct images of quasi-coherent sheaves of ideals on integral closed
 subspaces. -/
 abbrev HasTagFiltration (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) : Prop :=
-  Nonempty (@Splice.Filtration.{u + 1, u + 1} (Modules.{u, u} B S hS X.1 X.2) _
-    (spaceModulesAbelian B S hS X) (isCoherent.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS X.obj X.property) : Prop :=
+  Nonempty (@Splice.Filtration.{u + 1, u + 1} (Modules.{u, u} B S hS X.obj X.property) _
+    (spaceModulesAbelian B S hS X) (isCoherent.{u, u} B S hS X.obj X.property)
     (IsIdealPushforward B S hS X) M)
 
 /-- The conclusion of Stacks 07UR follows from a filtration by coherent subobjects whose
@@ -452,9 +457,9 @@ successive quotients are isomorphic to direct images of quasi-coherent sheaves o
 integral closed subspaces: the isomorphism is absorbed into the choice of the cokernel
 projection. -/
 theorem hasIdealDevissage_of_hasTagFiltration (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) (F : HasTagFiltration B S hS X M) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (F : HasTagFiltration B S hS X M) :
     HasIdealDevissage B S hS X M := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := spaceModulesAbelian B S hS X
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := spaceModulesAbelian B S hS X
   obtain ⟨F⟩ := F
   obtain ⟨n, G, hG, hzero, hiso, hcoh, hstep⟩ :=
     F.exists_spec_of (IsIdealPushforwardTarget B S hS X) (fun _ h => h)
@@ -469,24 +474,24 @@ theorem hasIdealDevissage_of_hasTagFiltration (X : AlgebraicSpaces B S hS)
 to abelian sheaves preserves finite limits, hence monomorphisms, and the statement for abelian
 sheaves is `AlgebraicGeometry.Space.supportOfSheaf_subset_of_mono`. -/
 theorem moduleSupportSet_subset_of_mono (X : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (f : M ⟶ N) (hf : Mono f) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (f : M ⟶ N) (hf : Mono f) :
     moduleSupportSet B S hS X M ⊆ moduleSupportSet B S hS X N := by
   have _ := hf
   have hmono : Mono ((SheafOfModules.toSheaf _).map f) :=
     preserves_mono_of_preservesLimit _ f
-  exact @supportOfSheaf_subset_of_mono B S hS X.1 X.2 _ _
+  exact @supportOfSheaf_subset_of_mono B S hS X.obj X.property _ _
     ((SheafOfModules.toSheaf _).map f) hmono
 
 /-- The support of a quotient module is contained in the support of the module: an epimorphism
 of modules is locally surjective, and the statement for abelian sheaves is
 `AlgebraicGeometry.Space.supportOfSheaf_subset_of_isLocallySurjective`. -/
 theorem moduleSupportSet_subset_of_epi (X : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (f : M ⟶ N) (hf : Epi f) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (f : M ⟶ N) (hf : Epi f) :
     moduleSupportSet B S hS X N ⊆ moduleSupportSet B S hS X M := by
   have _ := hf
   have hsurj : Sheaf.IsLocallySurjective ((SheafOfModules.toSheaf _).map f) :=
     Stacks.SheafOfModules.EpiMono.isLocallySurjective_of_epi f
-  exact @supportOfSheaf_subset_of_isLocallySurjective B S hS X.1 X.2 _ _
+  exact @supportOfSheaf_subset_of_isLocallySurjective B S hS X.obj X.property _ _
     ((SheafOfModules.toSheaf _).map f) hsurj
 
 /-! ### Modules annihilated by a sheaf of ideals -/
@@ -497,37 +502,38 @@ locally the image of a section `s` of the target, and the product of a section o
 `s` comes from the source, so it dies in the cokernel; the cokernel is a sheaf. -/
 theorem le_annihilatorIdealSheaf_cokernel (X : AlgebraicSpaces B S hS)
     (J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    {A M : Modules.{u, u} B S hS X.1 X.2} (φ : A ⟶ M)
-    (h : ∀ (W : (SmallEtale B S hS X.1)ᵒᵖ)
+    {A M : Modules.{u, u} B S hS X.obj X.property} (φ : A ⟶ M)
+    (h : ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ)
       (b : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj W),
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj W),
       b ∈ J.obj W → ∀ s : M.val.obj W, ∃ y : A.val.obj W, φ.val.app W y = b • s) :
-    J ≤ annihilatorIdealSheaf B S hS X (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ) := by
+    J ≤ annihilatorIdealSheaf B S hS X (cokernel
+        (C := Modules.{u, u} B S hS X.obj X.property) φ) := by
   intro U a ha W g t
   have hb := J.map_mem g ha
   obtain ⟨Sv, hSv, hcov⟩ := Stacks.SheafOfModules.EpiMono.exists_covering_of_epi
-    (cokernel.π (C := Modules.{u, u} B S hS X.1 X.2) φ) t
+    (cokernel.π (C := Modules.{u, u} B S hS X.obj X.property) φ) t
   refine (Presheaf.IsSheaf.isSeparated
-    (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ).isSheaf) W.unop Sv hSv _ 0 ?_
+    (cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ).isSheaf) W.unop Sv hSv _ 0 ?_
   intro Y f hf
   obtain ⟨s, hs⟩ := hcov f hf
   obtain ⟨y, hy⟩ := h (op Y) _ (J.map_mem f.op hb) s
   rw [map_zero]
-  refine ((cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ).val.map_smul f.op _ t).trans ?_
-  rw [show (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ).val.map f.op t =
-    (cokernel.π (C := Modules.{u, u} B S hS X.1 X.2) φ).val.app (op Y) s from hs.symm]
-  refine (((cokernel.π (C := Modules.{u, u} B S hS X.1 X.2) φ).val.app (op Y)).hom.map_smul
+  refine ((cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ).val.map_smul f.op _ t).trans ?_
+  rw [show (cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ).val.map f.op t =
+    (cokernel.π (C := Modules.{u, u} B S hS X.obj X.property) φ).val.app (op Y) s from hs.symm]
+  refine (((cokernel.π (C := Modules.{u, u} B S hS X.obj X.property) φ).val.app (op Y)).hom.map_smul
     _ s).symm.trans ?_
   refine (congrArg _ hy.symm).trans ?_
-  exact congrArg (fun k : A ⟶ cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ =>
-    k.val.app (op Y) y) (cokernel.condition (C := Modules.{u, u} B S hS X.1 X.2) φ)
+  exact congrArg (fun k : A ⟶ cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ =>
+    k.val.app (op Y) y) (cokernel.condition (C := Modules.{u, u} B S hS X.obj X.property) φ)
 
 /-- **A sheaf of ideals `J` annihilates `F / J F`.** -/
 theorem le_annihilatorIdealSheaf_cokernel_idealPowModuleι_one (X : AlgebraicSpaces B S hS)
     (J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     J ≤ annihilatorIdealSheaf B S hS X
-      (cokernel (C := Modules.{u, u} B S hS X.1 X.2) (idealPowModuleι J 1 F)) := by
+      (cokernel (C := Modules.{u, u} B S hS X.obj X.property) (idealPowModuleι J 1 F)) := by
   refine le_annihilatorIdealSheaf_cokernel B S hS X J _ fun W b hb s => ?_
   exact ⟨⟨b • s, smul_mem_idealPowSubmodule J
     (SheafOfModules.Submodule.le_iff.1 (Stacks.Sites.idealPow_one J).ge W hb) s⟩, rfl⟩
@@ -535,21 +541,21 @@ theorem le_annihilatorIdealSheaf_cokernel_idealPowModuleι_one (X : AlgebraicSpa
 /-- **A sheaf of ideals `J` annihilates the graded piece `Jᵏ F / Jᵏ⁺¹ F`.** -/
 theorem le_annihilatorIdealSheaf_cokernel_idealPowModuleSuccHom (X : AlgebraicSpaces B S hS)
     (J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (F : Modules.{u, u} B S hS X.1 X.2) (k : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (k : ℕ) :
     J ≤ annihilatorIdealSheaf B S hS X
-      (cokernel (C := Modules.{u, u} B S hS X.1 X.2) (idealPowModuleSuccHom J k F)) := by
+      (cokernel (C := Modules.{u, u} B S hS X.obj X.property) (idealPowModuleSuccHom J k F)) := by
   refine le_annihilatorIdealSheaf_cokernel B S hS X J _ fun W b hb s => ?_
   have hb1 : b ∈ (Stacks.Sites.idealPow J 1).obj W :=
     SheafOfModules.Submodule.le_iff.1 (Stacks.Sites.idealPow_one J).ge W hb
   have hmem := idealPowSmul_idealPowSubmodule_le J 1 k F W
-    (Stacks.Sites.smul_mem_idealPowSmul J hb1 s.2)
+    (Stacks.Sites.smul_mem_idealPowSmul J hb1 s.property)
   rw [add_comm] at hmem
-  exact ⟨⟨b • s.1, hmem⟩, rfl⟩
+  exact ⟨⟨b • s.val, hmem⟩, rfl⟩
 
 /-- The support of a coherent module is the set of points of its scheme-theoretic support. -/
 private theorem moduleSupportSet_eq_range_pointsMap_schemeTheoreticSupport
-    (X : AlgebraicSpaces B S hS) (C : Modules.{u, u} B S hS X.1 X.2)
-    (hC : IsCoherent B S hS X.1 X.2 C) :
+    (X : AlgebraicSpaces B S hS) (C : Modules.{u, u} B S hS X.obj X.property)
+    (hC : IsCoherent B S hS X.obj X.property C) :
     moduleSupportSet B S hS X C = Set.range (pointsMap B S hS
       (schemeTheoreticSupport B S hS X C).toFunctor (schemeTheoreticSupport B S hS X C).ι) :=
   let := hC
@@ -563,21 +569,21 @@ part (4) of Stacks 07U0; it lies in the reduced closed subspace on the support, 
 ideal annihilates the module, and contains it by Stacks 03JJ, the reduced closed subspace being
 reduced with the same points. -/
 theorem schemeTheoreticSupport_eq_reducedClosedSubspace (X : AlgebraicSpaces B S hS)
-    (C : Modules.{u, u} B S hS X.1 X.2) (hC : IsCoherent B S hS X.1 X.2 C)
-    (T : Set (points B S hS X.1)) (hT : IsClosed T)
+    (C : Modules.{u, u} B S hS X.obj X.property) (hC : IsCoherent B S hS X.obj X.property C)
+    (T : Set (points B S hS X.obj)) (hT : IsClosed T)
     (hann : reducedIdealSheaf B S hS X T hT ≤ annihilatorIdealSheaf B S hS X C)
     (hsupp : moduleSupportSet B S hS X C = T) :
-    schemeTheoreticSupport B S hS X C = reducedClosedSubspace B S hS X.1 X.2 T hT := by
+    schemeTheoreticSupport B S hS X C = reducedClosedSubspace B S hS X.obj X.property T hT := by
   let := hC
   obtain ⟨hZ, -⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X C
     hC.toIsQuasicoherentOnSite hC.toIsCoherentOnSite.isFiniteType
   have hpts := moduleSupportSet_eq_range_pointsMap_schemeTheoreticSupport B S hS X C hC
-  have hWc := isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 T hT
+  have hWc := isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property T hT
   refine le_antisymm (sInf_le ⟨hWc, hann⟩) ?_
-  obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X.2 hWc.1
+  obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X.property hWc.1
     (schemeTheoreticSupport B S hS X C) hZ
-    (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.1 X.2 T hT)
-    (reducedClosedSubspace B S hS X.1 X.2 T hT).ι).2 (by
+    (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.obj X.property T hT)
+    (reducedClosedSubspace B S hS X.obj X.property T hT).ι).2 (by
       rw [range_pointsMap_ι_reducedClosedSubspace, ← hpts]
       exact hsupp.ge)
   exact Subfunctor.le_of_comp_eq_ι g hg
@@ -588,16 +594,16 @@ points**: that support is the reduced closed subspace on the support of the modu
 `AlgebraicGeometry.Space.schemeTheoreticSupport_eq_reducedClosedSubspace`, and its map on points
 is a topological embedding with image the support. -/
 theorem isReducedIrreducible_schemeTheoreticSupport (X : AlgebraicSpaces B S hS)
-    (C : Modules.{u, u} B S hS X.1 X.2) (hC : IsCoherent B S hS X.1 X.2 C)
-    (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTirr : IsIrreducible T)
+    (C : Modules.{u, u} B S hS X.obj X.property) (hC : IsCoherent B S hS X.obj X.property C)
+    (T : Set (points B S hS X.obj)) (hT : IsClosed T) (hTirr : IsIrreducible T)
     (hann : reducedIdealSheaf B S hS X T hT ≤ annihilatorIdealSheaf B S hS X C)
     (hsupp : moduleSupportSet B S hS X C = T) :
     IsReducedIrreducible B S hS (schemeTheoreticSupport B S hS X C) := by
   rw [schemeTheoreticSupport_eq_reducedClosedSubspace B S hS X C hC T hT hann hsupp]
-  have hWc := isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 T hT
-  have hrange := range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 T hT
-  refine ⟨hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.1 X.2 T hT, ?_⟩
-  have hpre := preirreducibleSpace_points_of_isPreirreducible_range_pointsMap B S hS X.2 _
+  have hWc := isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property T hT
+  have hrange := range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property T hT
+  refine ⟨hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.obj X.property T hT, ?_⟩
+  have hpre := preirreducibleSpace_points_of_isPreirreducible_range_pointsMap B S hS X.property _
     (isImmersion_of_isClosedImmersion B S hS hWc.2) (by rw [hrange]; exact hTirr.2)
   obtain ⟨x, hx⟩ := hTirr.1
   rw [← hrange] at hx
@@ -607,18 +613,20 @@ theorem isReducedIrreducible_schemeTheoreticSupport (X : AlgebraicSpaces B S hS)
 /-! ### The irreducible-support case -/
 
 /-- A zero module on an algebraic space is coherent. -/
-theorem isCoherent_of_isZero (X : AlgebraicSpaces B S hS) {Z : Modules.{u, u} B S hS X.1 X.2}
-    (hZ : IsZero Z) : IsCoherent B S hS X.1 X.2 Z :=
+theorem isCoherent_of_isZero (X : AlgebraicSpaces B S
+    hS) {Z : Modules.{u, u} B S hS X.obj X.property}
+    (hZ : IsZero Z) : IsCoherent B S hS X.obj X.property Z :=
   let := Stacks.SheafOfModules.isCoherentOnSite_zero hZ
-  isCoherent_of_isCoherentOnSite B S hS X.1 X.2 Z
+  isCoherent_of_isCoherentOnSite B S hS X.obj X.property Z
 
 /-- **A summand of a coherent direct sum of copies of a module is coherent**: the summand is the
 kernel of the endomorphism `𝟙 - ι₀ π₀` of the direct sum, and a kernel of a map of coherent
 modules is coherent by Stacks 07UC. -/
 theorem isCoherent_of_isCoherent_biproductConst (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) (r : ℕ) (hr : 0 < r)
-    (h : IsCoherent B S hS X.1 X.2 (⨁ fun _ : Fin r => M)) : IsCoherent B S hS X.1 X.2 M := by
-  let f : Fin r → Modules.{u, u} B S hS X.1 X.2 := fun _ => M
+    (M : Modules.{u, u} B S hS X.obj X.property) (r : ℕ) (hr : 0 < r)
+    (h : IsCoherent B S hS X.obj X.property
+        (⨁ fun _ : Fin r => M)) : IsCoherent B S hS X.obj X.property M := by
+  let f : Fin r → Modules.{u, u} B S hS X.obj X.property := fun _ => M
   let j : Fin r := ⟨0, hr⟩
   let e : (⨁ f) ⟶ (⨁ f) := 𝟙 _ - biproduct.π f j ≫ biproduct.ι f j
   have hw : biproduct.ι f j ≫ e = 0 := by
@@ -631,41 +639,41 @@ theorem isCoherent_of_isCoherent_biproductConst (X : AlgebraicSpaces B S hS)
         rw [Category.assoc]
         exact (sub_eq_zero.1 h1).symm)
       (fun g _ m hm => by rw [← hm, Category.assoc, biproduct.ι_π_self, Category.comp_id])
-  exact isCoherent_of_iso B S hS X.2
+  exact isCoherent_of_iso B S hS X.property
     ((limit.isLimit _).conePointUniqueUpToIso hlim)
-    (isCoherent_kernel B S hS X.1 X.2 h h e)
+    (isCoherent_kernel B S hS X.obj X.property h h e)
 
 /-- The direct image of a quasi-coherent sheaf of ideals on a reduced closed subspace with
 irreducible space of points is a possible successive quotient of the filtration of
 Stacks 07UR. -/
-theorem isIdealPushforward_modulePushforward (X : AlgebraicSpaces B S hS) {Z : Subfunctor X.1}
+theorem isIdealPushforward_modulePushforward (X : AlgebraicSpaces B S hS) {Z : Subfunctor X.obj}
     (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
     (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ)) :
     IsIdealPushforward B S hS X
-      ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) :=
+      ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) :=
   ⟨_, ⟨Z, hZ, hint, I, rfl⟩, ⟨Iso.refl _⟩⟩
 
 /-- **Splicing along a monomorphism**, for the filtration of Stacks 07UR: a module containing a
 submodule with the filtration, with quotient carrying the filtration, carries it. -/
 theorem hasTagFiltration_of_mono (X : AlgebraicSpaces B S hS)
-    {A M : Modules.{u, u} B S hS X.1 X.2} (i : A ⟶ M) [Mono i]
-    (hA : HasTagFiltration B S hS X A) {Q : Modules.{u, u} B S hS X.1 X.2} (q : M ⟶ Q)
+    {A M : Modules.{u, u} B S hS X.obj X.property} (i : A ⟶ M) [Mono i]
+    (hA : HasTagFiltration B S hS X A) {Q : Modules.{u, u} B S hS X.obj X.property} (q : M ⟶ Q)
     (hq : i ≫ q = 0) (hcol : IsColimit (CokernelCofork.ofπ q hq))
     (hQ : HasTagFiltration B S hS X Q) : HasTagFiltration B S hS X M := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := spaceModulesAbelian B S hS X
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := spaceModulesAbelian B S hS X
   obtain ⟨FA⟩ := hA
   obtain ⟨FQ⟩ := hQ
   exact ⟨Splice.Filtration.ofMono (isoClosed_isCoherent B S hS X)
     (isoClosed_isIdealPushforward B S hS X)
-    (fun T hT h₁ h₃ => isCoherent_X₂_of_shortExact B S hS X.1 X.2 hT h₁ h₃) i FA
+    (fun T hT h₁ h₃ => isCoherent_X₂_of_shortExact B S hS X.obj X.property hT h₁ h₃) i FA
     (FQ.ofIso (isoClosed_isCoherent B S hS X) (isoClosed_isIdealPushforward B S hS X)
       (hcol.coconePointUniqueUpToIso (colimit.isColimit _)))⟩
 
 /-- The filtration of Stacks 07UR is transported along an isomorphism. -/
 theorem hasTagFiltration_of_iso (X : AlgebraicSpaces B S hS)
-    {A M : Modules.{u, u} B S hS X.1 X.2} (e : A ≅ M) (hA : HasTagFiltration B S hS X A) :
+    {A M : Modules.{u, u} B S hS X.obj X.property} (e : A ≅ M) (hA : HasTagFiltration B S hS X A) :
     HasTagFiltration B S hS X M := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := spaceModulesAbelian B S hS X
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := spaceModulesAbelian B S hS X
   obtain ⟨FA⟩ := hA
   exact ⟨FA.ofIso (isoClosed_isCoherent B S hS X) (isoClosed_isIdealPushforward B S hS X) e⟩
 
@@ -673,17 +681,17 @@ theorem hasTagFiltration_of_iso (X : AlgebraicSpaces B S hS)
 reduced closed subspace with irreducible space of points carries the filtration of
 Stacks 07UR**, once that direct image is coherent: one step for each copy. -/
 theorem hasTagFiltration_biproductConst_modulePushforward (X : AlgebraicSpaces B S hS)
-    {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
+    {Z : Subfunctor X.obj} (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
     (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ))
-    (hI : IsCoherent B S hS X.1 X.2
-      ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules))
+    (hI : IsCoherent B S hS X.obj X.property
+      ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules))
     (r : ℕ) :
     HasTagFiltration B S hS X (⨁ fun _ : Fin r =>
-      (modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := spaceModulesAbelian B S hS X
+      (modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) := by
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := spaceModulesAbelian B S hS X
   exact ⟨Splice.Filtration.biproductConst (isoClosed_isCoherent B S hS X)
     (isoClosed_isIdealPushforward B S hS X)
-    (fun T hT h₁ h₃ => isCoherent_X₂_of_shortExact B S hS X.1 X.2 hT h₁ h₃)
+    (fun T hT h₁ h₃ => isCoherent_X₂_of_shortExact B S hS X.obj X.property hT h₁ h₃)
     (fun _ hZ => isCoherent_of_isZero B S hS X hZ) hI
     (isIdealPushforward_modulePushforward B S hS X hZ hint I) r⟩
 
@@ -695,11 +703,11 @@ reduced with `|Z|` irreducible, and Stacks 07UQ gives an injection `i_*(I^{⊕ r
 cokernel is supported in the image of a proper closed subset of `|Z|`: the cokernel has the
 filtration, `i_*(I^{⊕ r}) = (i_*I)^{⊕ r}` has the evident one, and the two are spliced. -/
 theorem hasTagFiltration_of_le_annihilatorIdealSheaf (hTop : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hTop X.1)
-    (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTirr : IsIrreducible T)
-    (IH : ∀ G : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 G →
+    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hTop X.obj)
+    (T : Set (points B S hS X.obj)) (hT : IsClosed T) (hTirr : IsIrreducible T)
+    (IH : ∀ G : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property G →
       moduleSupportSet B S hS X G ⊂ T → HasTagFiltration B S hS X G)
-    (C : Modules.{u, u} B S hS X.1 X.2) (hC : IsCoherent B S hS X.1 X.2 C)
+    (C : Modules.{u, u} B S hS X.obj X.property) (hC : IsCoherent B S hS X.obj X.property C)
     (hann : reducedIdealSheaf B S hS X T hT ≤ annihilatorIdealSheaf B S hS X C)
     (hsupp : moduleSupportSet B S hS X C ⊆ T) :
     HasTagFiltration B S hS X C := by
@@ -725,9 +733,9 @@ theorem hasTagFiltration_of_le_annihilatorIdealSheaf (hTop : B.Contains (⊤_ Sc
       obtain ⟨z', hz', hzz⟩ := hsub (hmem z)
       exact hz ((pointsMap_hom_injective_of_isClosedImmersion B S hS
         (closedSubfunctorι B S hS hZ) hZ.2 hzz) ▸ hz')
-  have hQcoh : IsCoherent B S hS X.1 X.2 Q :=
-    isCoherent_of_iso B S hS X.2 (hcol.coconePointUniqueUpToIso (colimit.isColimit _)).symm
-      (isCoherent_cokernel B S hS X.1 X.2 hsum hC φ)
+  have hQcoh : IsCoherent B S hS X.obj X.property Q :=
+    isCoherent_of_iso B S hS X.property (hcol.coconePointUniqueUpToIso (colimit.isColimit _)).symm
+      (isCoherent_cokernel B S hS X.obj X.property hsum hC φ)
   have e := modulePushforwardBiproductConstIso B S hS X (closedSubfunctorι B S hS hZ) r
     I.toSheafOfModules ≪≫ ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).mapIso
       (biproduct.isoProduct fun _ : Fin r => I.toSheafOfModules)).symm
@@ -747,14 +755,14 @@ filtration of Stacks 07UR by
 `AlgebraicGeometry.Space.hasTagFiltration_of_le_annihilatorIdealSheaf`, and the pieces are
 spliced, from `Jⁿ F` up to `F`. -/
 theorem hasTagFiltration_of_isIrreducible (hTop : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hTop X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hTop X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
     (hirr : IsIrreducible (moduleSupportSet B S hS X F))
-    (IH : ∀ G : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 G →
+    (IH : ∀ G : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property G →
       moduleSupportSet B S hS X G ⊂ moduleSupportSet B S hS X F →
       HasTagFiltration B S hS X G) :
     HasTagFiltration B S hS X F := by
-  have _ : Fact (HasEtaleLocalProperty B S hS X.1
+  have _ : Fact (HasEtaleLocalProperty B S hS X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hX.2.2⟩
   have hT : IsClosed (moduleSupportSet B S hS X F) := isClosed_moduleSupportSet B S hS X F hF
   set T := moduleSupportSet B S hS X F with hTdef
@@ -763,20 +771,20 @@ theorem hasTagFiltration_of_isIrreducible (hTop : B.Contains (⊤_ Scheme.{u}))
     isQuasicoherentOnSite_reducedIdealSheaf B S hS X T hT
   obtain ⟨n, hn⟩ := (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS
     hTop X hX F hF J hJq).2 (idealZeroLocus_reducedIdealSheaf B S hS X T hT).ge
-  have hcoh : ∀ k, IsCoherent B S hS X.1 X.2 (idealPowModule J k F) := fun k =>
-    isCoherent_idealPowModule_of_isQuasicoherentOnSite B S hS X.1 X.2 J k F hF hJq
+  have hcoh : ∀ k, IsCoherent B S hS X.obj X.property (idealPowModule J k F) := fun k =>
+    isCoherent_idealPowModule_of_isQuasicoherentOnSite B S hS X.obj X.property J k F hF hJq
   have hsuppN : ∀ k, moduleSupportSet B S hS X (idealPowModule J k F) ⊆ T := fun k =>
     moduleSupportSet_subset_of_mono B S hS X (idealPowModuleι J k F) inferInstance
   -- splicing a coherent submodule `A` having the filtration with the quotient `M / A`, which is
   -- killed by `J` and supported in `T`
-  have glue : ∀ {A M : Modules.{u, u} B S hS X.1 X.2} (i : A ⟶ M) [Mono i],
-      IsCoherent B S hS X.1 X.2 A → HasTagFiltration B S hS X A →
-      IsCoherent B S hS X.1 X.2 M → moduleSupportSet B S hS X M ⊆ T →
+  have glue : ∀ {A M : Modules.{u, u} B S hS X.obj X.property} (i : A ⟶ M) [Mono i],
+      IsCoherent B S hS X.obj X.property A → HasTagFiltration B S hS X A →
+      IsCoherent B S hS X.obj X.property M → moduleSupportSet B S hS X M ⊆ T →
       J ≤ annihilatorIdealSheaf B S hS X (cokernel i) → HasTagFiltration B S hS X M :=
     fun i _ hA hFA hM hMT hJ =>
       hasTagFiltration_of_mono B S hS X i hFA _ (cokernel.condition _) (cokernelIsCokernel _)
         (hasTagFiltration_of_le_annihilatorIdealSheaf B S hS hTop X hX T hT hirr IH _
-          (isCoherent_cokernel B S hS X.1 X.2 hA hM _) hJ
+          (isCoherent_cokernel B S hS X.obj X.property hA hM _) hJ
           ((moduleSupportSet_subset_of_epi B S hS X (cokernel.π i) inferInstance).trans hMT))
   -- the filtration of `Jᵏ⁺¹ F`, by descending induction on `k`
   have chain : ∀ m k : ℕ, k + m = n →
@@ -785,7 +793,7 @@ theorem hasTagFiltration_of_isIrreducible (hTop : B.Contains (⊤_ Scheme.{u}))
     induction m with
     | zero =>
       intro k hk
-      let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := spaceModulesAbelian B S hS X
+      let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := spaceModulesAbelian B S hS X
       have hbot : idealPowSubmodule J (k + 1) F = ⊥ :=
         eq_bot_iff.2 ((idealPowSubmodule_antitone J F (by omega : n ≤ k + 1)).trans hn.le)
       exact ⟨Splice.Filtration.ofIsZero (isoClosed_isCoherent B S hS X)
@@ -802,31 +810,32 @@ empty support is zero; a reducible support is split by Stacks 07UP and the two f
 spliced; an irreducible support is
 `AlgebraicGeometry.Space.hasTagFiltration_of_isIrreducible`. -/
 theorem hasTagFiltration_of_isCoherent (hTop : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hTop X.1)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M) :
+    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hTop X.obj)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M) :
     HasTagFiltration B S hS X M := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := spaceModulesAbelian B S hS X
-  have _ : TopologicalSpace.NoetherianSpace (points B S hS X.1) :=
-    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.1 X.2 hX.1 hX.2.2
-  have hclosed : ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := spaceModulesAbelian B S hS X
+  have _ : TopologicalSpace.NoetherianSpace (points B S hS X.obj) :=
+    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.obj X.property hX.1 hX.2.2
+  have hclosed : ∀ F : Modules.{u, u} B S hS X.obj X.property,
+      IsCoherent B S hS X.obj X.property F →
       IsClosed (moduleSupportSet B S hS X F) := fun F hF =>
     isClosed_moduleSupportSet B S hS X F hF
-  have key : ∀ T : TopologicalSpace.Closeds (points B S hS X.1),
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
-      moduleSupportSet B S hS X F ⊆ (T : Set (points B S hS X.1)) →
+  have key : ∀ T : TopologicalSpace.Closeds (points B S hS X.obj),
+      ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
+      moduleSupportSet B S hS X F ⊆ (T : Set (points B S hS X.obj)) →
       HasTagFiltration B S hS X F := by
     intro T
     refine wellFounded_lt.induction
-      (C := fun T : TopologicalSpace.Closeds (points B S hS X.1) =>
-        ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
-          moduleSupportSet B S hS X F ⊆ (T : Set (points B S hS X.1)) →
+      (C := fun T : TopologicalSpace.Closeds (points B S hS X.obj) =>
+        ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
+          moduleSupportSet B S hS X F ⊆ (T : Set (points B S hS X.obj)) →
           HasTagFiltration B S hS X F) T ?_
     clear T
     intro T IH F hF hFT
     -- a coherent module whose support is strictly inside `T` is covered by the inductive
     -- hypothesis, applied to its own support
-    have step : ∀ G : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 G →
-        moduleSupportSet B S hS X G ⊂ (T : Set (points B S hS X.1)) →
+    have step : ∀ G : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property G →
+        moduleSupportSet B S hS X G ⊂ (T : Set (points B S hS X.obj)) →
         HasTagFiltration B S hS X G := fun G hG hGT =>
       IH ⟨moduleSupportSet B S hS X G, hclosed G hG⟩ (SetLike.coe_ssubset_coe.mp hGT) G hG
         Set.Subset.rfl
@@ -870,8 +879,8 @@ The filtration is produced as a structure by
 `AlgebraicGeometry.Space.hasIdealDevissage_of_hasTagFiltration`. -/
 @[stacks 07UR]
 theorem hasIdealDevissage_of_isCoherent (terminal : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (noeth : IsNoetherian B S hS terminal X.1)
-    (M : Modules.{u, u} B S hS X.1 X.2) (coh : IsCoherent B S hS X.1 X.2 M) :
+    (X : AlgebraicSpaces B S hS) (noeth : IsNoetherian B S hS terminal X.obj)
+    (M : Modules.{u, u} B S hS X.obj X.property) (coh : IsCoherent B S hS X.obj X.property M) :
     HasIdealDevissage B S hS X M :=
   hasIdealDevissage_of_hasTagFiltration B S hS X M
     (hasTagFiltration_of_isCoherent B S hS terminal X noeth M coh)

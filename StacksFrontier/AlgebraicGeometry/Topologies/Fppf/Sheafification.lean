@@ -56,13 +56,13 @@ namespace AlgebraicGeometry
 /-- A code for a commutative ring of cardinality below `κ`: a subset of a fixed type of
 cardinality `κ` of size below `κ`, together with a ring structure on it. -/
 private def boundedRingCode (κ : Cardinal.{u}) :=
-  Σ A : {A : Set (κ.ord.ToType) // Cardinal.mk A < κ}, CommRing (A.1 : Type u)
+  Σ A : {A : Set (κ.ord.ToType) // Cardinal.mk A < κ}, CommRing (A.val : Type u)
 
 /-- The commutative ring presented by a code. -/
 private noncomputable def boundedRingCodeObj {κ : Cardinal.{u}}
     (c : boundedRingCode κ) : CommRingCat.{u} := by
-  let : CommRing (c.1.1 : Type u) := c.2
-  exact CommRingCat.of c.1.1
+  let : CommRing (c.1.val : Type u) := c.2
+  exact CommRingCat.of c.1.val
 
 /-- Every commutative ring whose carrier has cardinality below `κ` is isomorphic to one
 presented by a code. -/
@@ -99,9 +99,9 @@ private theorem exists_boundedRingCode (κ : Cardinal.{u}) {R : CommRingCat.{u}}
       rw [show x + y = E (E.symm x + E.symm y) by rfl]
       simp
   }
-  let : CommRing (c.1.1 : Type u) := c.2
+  let : CommRing (c.1.val : Type u) := c.2
   refine ⟨c, ?_⟩
-  show Nonempty (CommRingCat.of R.carrier ≅ CommRingCat.of A)
+  change Nonempty (CommRingCat.of R.carrier ≅ CommRingCat.of A)
   exact ⟨(RingEquiv.ofBijective ψ E.symm.bijective).symm.toCommRingCatIso⟩
 
 /-- The property of a commutative ring that its carrier has cardinality below `κ`. -/
@@ -114,7 +114,7 @@ private theorem boundedRingProperty_essentiallySmall (κ : Cardinal.{u}) :
   let Q : ObjectProperty CommRingCat.{u} := fun R ↦
     R ∈ Set.range (boundedRingCodeObj (κ := κ))
   have hQ : ObjectProperty.Small.{u} Q := by
-    show Small.{u} (Subtype Q)
+    change Small.{u} (Subtype Q)
     refine small_of_surjective
       (f := fun c : boundedRingCode κ ↦
         (⟨boundedRingCodeObj c, Set.mem_range_self c⟩ : Subtype Q)) ?_

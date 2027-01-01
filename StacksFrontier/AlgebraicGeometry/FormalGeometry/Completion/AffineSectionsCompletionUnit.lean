@@ -46,7 +46,8 @@ The source proves [Stacks, Tag 0CQI] by applying [Stacks, Tag 0A0G] to the morph
 topoi `(𝒞, 𝒪) ⟶ (pt, A)`, and that route is unavailable here — there is no morphism of ringed
 sites from a general ringed site to the ringed point, as the module documentation of
 `DerivedCompletionRinged/GlobalSectionsCompletion.lean` records. The engine replaces it: the
-argument it runs is the one `StacksFrontier/AlgebraicGeometry/FormalGeometry/DerivedCompletionRinged/PushforwardCommutesCompletionCanonical.lean` runs for `Rf_*`, at the
+argument it runs is the one
+`DerivedCompletionRinged/PushforwardCommutesCompletionCanonical.lean` runs for `Rf_*`, at the
 generality of a triangulated functor.
 
 ## Main results
@@ -60,6 +61,9 @@ generality of a triangulated functor.
 * [Stacks Project, Tag 0A0G](https://stacks.math.columbia.edu/tag/0A0G)
 * [Stacks Project, Tag 0A0K](https://stacks.math.columbia.edu/tag/0A0K)
 -/
+
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
 
 @[expose] public noncomputable section
 
@@ -90,20 +94,20 @@ objects abstractly isomorphic, for every object of `D(𝒪_X)`; that, plus the t
 input of `CategoryTheory.ObjectProperty.isoReflectionMap_of_nonempty_iso`. See the module
 documentation. -/
 public theorem exists_iso_derivedSections_derivedCompletion_affine_unit :
-    let P : ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.1))) :=
+    let P : ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.val))) :=
       fun L ↦ IsDerivedComplete (𝓘.ideal U) L
-    ∀ (C : DerivedCategory (ModuleCat.{u} Γ(X, U.1)) ⥤ P.FullSubcategory) (adj : C ⊣ P.ι),
-      ∃ ε : (C ⋙ P.ι).obj ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K) ≅
-          (derivedSections (structureSheafRing X.toRingedSpace) U.1).obj
+    ∀ (C : DerivedCategory (ModuleCat.{u} Γ(X, U.val)) ⥤ P.FullSubcategory) (adj : C ⊣ P.ι),
+      ∃ ε : (C ⋙ P.ι).obj ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K) ≅
+          (derivedSections (structureSheafRing X.toRingedSpace) U.val).obj
             ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
               (idealSheafSiteSubmodule 𝓘)).obj K),
-        adj.unit.app ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K) ≫ ε.hom =
-          (derivedSections (structureSheafRing X.toRingedSpace) U.1).map
+        adj.unit.app ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K) ≫ ε.hom =
+          (derivedSections (structureSheafRing X.toRingedSpace) U.val).map
             ((AlgebraicGeometry.RingedSite.derivedCompletionUnit (opensRingedSite X.sheaf)
               (idealSheafSiteSubmodule 𝓘)).app K) := by
   intro P C adj
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} Γ(X, U.1))) :=
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} Γ(X, U.val))) :=
     Stacks.DerivedProducts.hasProductsOfShape_derivedCategory
   -- everything is spelled at the ringed site, where the completion functor lives; the two
   -- spellings of the structure sheaf of rings agree by `rfl`
@@ -113,15 +117,15 @@ public theorem exists_iso_derivedSections_derivedCompletion_affine_unit :
   -- value search would have produced
   have hCa : ∀ n : ℤ, (shiftFunctor (DerivedCategory (SheafOfModules.{u} O)) n).Additive :=
     fun n => DerivedCategory.instAdditiveShiftFunctorInt n
-  have hDa : ∀ n : ℤ, (shiftFunctor (DerivedCategory (ModuleCat.{u} Γ(X, U.1))) n).Additive :=
+  have hDa : ∀ n : ℤ, (shiftFunctor (DerivedCategory (ModuleCat.{u} Γ(X, U.val))) n).Additive :=
     fun n => DerivedCategory.instAdditiveShiftFunctorInt n
-  let hcs := Functor.IsRightDerivedFunctor.commShift (derivedSections O U.1)
-    (derivedSectionsUnit O U.1)
+  let hcs := Functor.IsRightDerivedFunctor.commShift (derivedSections O U.val)
+    (derivedSectionsUnit O U.val)
     (HomotopyCategory.quasiIso (SheafOfModules.{u} O) (ComplexShape.up ℤ)) ℤ
-  have hct : (derivedSections O U.1).IsTriangulated :=
+  have hct : (derivedSections O U.val).IsTriangulated :=
     Stacks.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor
-      Stacks.Cohomology.Localization.enoughKInjectives (homotopySections O U.1)
-      (derivedSections O U.1) (derivedSectionsUnit O U.1)
+      Stacks.Cohomology.Localization.enoughKInjectives (homotopySections O U.val)
+      (derivedSections O U.val) (derivedSectionsUnit O U.val)
   have : ObjectProperty.IsStableUnderShift
       (AlgebraicGeometry.RingedSite.IsDerivedComplete.{u, u, u, u} (opensRingedSite X.sheaf)
         (idealSheafSiteSubmodule 𝓘)) ℤ :=
@@ -133,7 +137,7 @@ public theorem exists_iso_derivedSections_derivedCompletion_affine_unit :
     (AlgebraicGeometry.RingedSite.IsDerivedComplete.{u, u, u, u} (opensRingedSite X.sheaf)
       (idealSheafSiteSubmodule 𝓘)) P
     (AlgebraicGeometry.RingedSite.derivedCompletionAdjunction (opensRingedSite X.sheaf)
-      (idealSheafSiteSubmodule 𝓘)) adj (derivedSections O U.1) (hCa := hCa) (hDa := hDa)
+      (idealSheafSiteSubmodule 𝓘)) adj (derivedSections O U.val) (hCa := hCa) (hDa := hDa)
     (hFs := hcs) (hFt := hct)
     (fun e h => DerivedCompleteRecurrence.isDerivedComplete_of_iso e h)
     (fun E => ⟨(nonempty_iso_derivedSections_derivedCompletion_affine 𝓘 E U C adj).some.symm⟩)

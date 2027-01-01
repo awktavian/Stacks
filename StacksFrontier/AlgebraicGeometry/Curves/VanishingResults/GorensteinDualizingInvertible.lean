@@ -143,7 +143,7 @@ invertible `𝒪_X`-module, and it is finite locally free of rank one. -/
 theorem isInvertible_dualizingSheafOverField_of_isGorenstein
     (hG : AlgebraicGeometry.IsGorenstein X) (hequi : TopologicalSpace.Equidimensional X)
     (hdim : topologicalKrullDim X = 1) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
         (dualizingSheafOverField f) ∧
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
         (dualizingSheafOverField f) 1 :=

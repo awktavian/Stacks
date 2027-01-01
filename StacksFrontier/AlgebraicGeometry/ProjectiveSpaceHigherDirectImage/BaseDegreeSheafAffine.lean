@@ -119,8 +119,7 @@ universe u
 namespace Stacks.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 /-! ### The canonical morphism on global sections -/
 

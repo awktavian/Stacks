@@ -117,9 +117,9 @@ covering sieve is agreement. -/
 theorem hom_ext_of_affineChartBaseChange {X : AlgebraicSpaces B S hS} (Y : Over X)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hW : Presheaf.IsSheaf (BigFppfOver.topology B S hS) W) {a b : Y.left.1 ⟶ W}
-    (hab : ∀ V : SmallEtale B S hS X.1,
-      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) →
+    (hW : Presheaf.IsSheaf (BigFppfOver.topology B S hS) W) {a b : Y.left.obj ⟶ W}
+    (hab : ∀ V : SmallEtale B S hS X.obj,
+      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) →
         hY.fst V.obj.hom ≫ a = hY.fst V.obj.hom ≫ b) :
     a = b := by
   have hWt : Presieve.IsSheaf (BigFppfOver.topology B S hS) W :=
@@ -129,21 +129,21 @@ theorem hom_ext_of_affineChartBaseChange {X : AlgebraicSpaces B S hS} (Y : Over 
     (Y.hom.hom.app (op T) x))).isSeparatedFor.ext ?_
   rintro T' f ⟨Z, p, q, ⟨-, V, hV, g, hgfac⟩, rfl⟩
   -- The point of `Y` restricted to `Z`, and its factorization through `Y ×_X V`.
-  have hnat : Y.hom.hom.app (op Z) (Y.left.1.map q.op x) =
-      X.1.map q.op (Y.hom.hom.app (op T) x) :=
+  have hnat : Y.hom.hom.app (op Z) (Y.left.obj.map q.op x) =
+      X.obj.map q.op (Y.hom.hom.app (op T) x) :=
     NatTrans.naturality_apply Y.hom.hom q.op x
-  have hcone : yonedaEquiv.symm (Y.left.1.map q.op x) ≫ Y.hom.hom =
+  have hcone : yonedaEquiv.symm (Y.left.obj.map q.op x) ≫ Y.hom.hom =
       yoneda.map g ≫ V.obj.hom := by
     refine yonedaEquiv.injective ?_
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply, hnat, hgfac, yonedaEquiv_naturality]
   have hfac : yoneda.map (hY.lift _ g hcone) ≫ hY.fst V.obj.hom =
-      yonedaEquiv.symm (Y.left.1.map q.op x) :=
+      yonedaEquiv.symm (Y.left.obj.map q.op x) :=
     hY.lift_fst _ _ hcone
-  have hpt : yonedaEquiv.symm (Y.left.1.map q.op x) ≫ a =
-      yonedaEquiv.symm (Y.left.1.map q.op x) ≫ b := by
+  have hpt : yonedaEquiv.symm (Y.left.obj.map q.op x) ≫ a =
+      yonedaEquiv.symm (Y.left.obj.map q.op x) ≫ b := by
     rw [← hfac, Category.assoc, Category.assoc, hab V hV]
   -- Transport that agreement back to the section `x` restricted along `q`, then along `p`.
-  have hsec : a.app (op Z) (Y.left.1.map q.op x) = b.app (op Z) (Y.left.1.map q.op x) := by
+  have hsec : a.app (op Z) (Y.left.obj.map q.op x) = b.app (op Z) (Y.left.obj.map q.op x) := by
     have h := congrArg yonedaEquiv hpt
     rwa [yonedaEquiv_comp, yonedaEquiv_comp, Equiv.apply_symm_apply] at h
   have hq : W.map q.op (a.app (op T) x) = W.map q.op (b.app (op T) x) :=
@@ -173,7 +173,7 @@ theorem appTop_smallBaseChangeOverMap_eq_of_pushforwardRingMap_eq
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.hom.hom)
     (e : pushforwardRingMap B S hS f = pushforwardRingMap B S hS g)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     ((BigFppfOver.toScheme B S hS).map (smallBaseChangeOverMap B S hS f hY hZ V)).appTop =
       ((BigFppfOver.toScheme B S hS).map (smallBaseChangeOverMap B S hS g hY hZ V)).appTop := by
   have hf := pushforwardRingMap_app_eq B S hS f hY hZ V
@@ -194,8 +194,8 @@ theorem smallBaseChangeOverMap_eq_of_pushforwardRingMap_eq {X : AlgebraicSpaces 
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
     (e : pushforwardRingMap B S hS f = pushforwardRingMap B S hS g)
-    (V : SmallEtale B S hS X.1)
-    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V)) :
+    (V : SmallEtale B S hS X.obj)
+    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V)) :
     smallBaseChangeOverMap B S hS f hY hZ V = smallBaseChangeOverMap B S hS g hY hZ V := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hZ.pullback V.obj.hom)) :=
     isAffine_smallBaseChange_obj B S hS Z.obj.hom hZ Z.property V hV

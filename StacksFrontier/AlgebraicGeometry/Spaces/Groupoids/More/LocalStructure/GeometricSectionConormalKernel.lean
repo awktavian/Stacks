@@ -98,44 +98,44 @@ private theorem Γ_toScheme_comp {T₁ T₂ T₃ : BigFppfOver B S hS} (g : T₁
 /-- An element of the kernel of the map of étale local rings along a closed immersion is the germ
 of a regular function whose pullback to the base-changed chart vanishes. -/
 theorem exists_germ_of_mem_ker_etaleLocalRingMap (i : W ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (z : GeometricPoint B S hS W.1)
-    (a : etaleLocalRing B S hS X.1 (geometricPointMap i.hom z))
-    (ha : a ∈ RingHom.ker (etaleLocalRingMap W.2 i.hom z)) :
+    (hi : IsClosedImmersion B S hS i.hom) (z : GeometricPoint B S hS W.obj)
+    (a : etaleLocalRing B S hS X.obj (geometricPointMap i.hom z))
+    (ha : a ∈ RingHom.ker (etaleLocalRingMap W.property i.hom z)) :
     ∃ (N : SmallEtaleNeighborhood (geometricPointMap i.hom z))
-      (y : (structurePresheaf B S hS X.1).obj (op N.chart)),
-      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hi.rep.snd N.chart.1.hom)).op).hom y = 0
-        ∧ etaleLocalRingGerm B S hS X.1 (geometricPointMap i.hom z) (op N) y = a := by
+      (y : (structurePresheaf B S hS X.obj).obj (op N.chart)),
+      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hi.rep.snd N.chart.obj.hom)).op).hom y = 0
+        ∧ etaleLocalRingGerm B S hS X.obj (geometricPointMap i.hom z) (op N) y = a := by
   classical
   obtain ⟨N, f, hNf⟩ :=
-    (spaceGerms_isColimit (x := geometricPointMap i.hom z) X.2).ι_jointly_surjective a
-  have hNf' : etaleLocalRingGerm B S hS X.1 (geometricPointMap i.hom z) N f = a := hNf
-  have hzero : etaleLocalRingGerm B S hS W.1 z
+    (spaceGerms_isColimit (x := geometricPointMap i.hom z) X.property).ι_jointly_surjective a
+  have hNf' : etaleLocalRingGerm B S hS X.obj (geometricPointMap i.hom z) N f = a := hNf
+  have hzero : etaleLocalRingGerm B S hS W.obj z
       (op ((SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj N.unop))
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (hi.rep.snd N.unop.chart.1.hom)).op).hom f) =
-      etaleLocalRingGerm B S hS W.1 z
+        (hi.rep.snd N.unop.chart.obj.hom)).op).hom f) =
+      etaleLocalRingGerm B S hS W.obj z
         (op ((SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj N.unop)) 0 :=
     (etaleLocalRingGerm_baseChange B S hS i hi z N.unop f).trans
-      ((congrArg (etaleLocalRingMap W.2 i.hom z) hNf').trans
+      ((congrArg (etaleLocalRingMap W.property i.hom z) hNf').trans
         ((RingHom.mem_ker.1 ha).trans (map_zero _).symm))
   have : IsCofiltered (SmallEtaleNeighborhood z) :=
-    isCofiltered_smallEtaleNeighborhood B S hS W.1 W.2 z
+    isCofiltered_smallEtaleNeighborhood B S hS W.obj W.property z
   obtain ⟨M, ψ, hψ⟩ :=
     (Functor.CoconeTypes.descColimitType_injective_iff_of_isFiltered'
       (CommRingCat.coconeTypesOfRingHoms (spaceSections (x := z))
-        (etaleLocalRingGerm B S hS W.1 z) (fun k ↦ spaceGerm_naturality k))).mp
-      (spaceGerms_isColimit (x := z) W.2).bijective.1
+        (etaleLocalRingGerm B S hS W.obj z) (fun k ↦ spaceGerm_naturality k))).mp
+      (spaceGerms_isColimit (x := z) W.property).bijective.1
       (op ((SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj N.unop)) _ 0 hzero
   obtain ⟨V₀, ⟨k⟩⟩ := SmallEtaleNeighborhood.exists_baseChange_hom B S hS i hi z M.unop
   obtain ⟨V, α, β, hαβ⟩ := SmallEtaleNeighborhood.exists_baseChange_factorization
     B S hS i hi z V₀ N.unop (k ≫ ψ.unop)
   refine ⟨V, (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS X.1).map β.hom)).op).hom f, ?_,
+      ((SmallEtale.toOver B S hS X.obj).map β.hom)).op).hom f, ?_,
     (DFunLike.congr_fun (etaleLocalRingGerm_comp_map B S hS β) f).trans hNf'⟩
   have hψ0 : (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         ψ.unop.hom.hom.left).op).hom
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (hi.rep.snd N.unop.chart.1.hom)).op).hom f) = 0 := by
+        (hi.rep.snd N.unop.chart.obj.hom)).op).hom f) = 0 := by
     change ((spaceSections (x := z)).map ψ).hom _ =
       ((spaceSections (x := z)).map ψ).hom 0 at hψ
     rwa [map_zero] at hψ
@@ -146,14 +146,14 @@ theorem exists_germ_of_mem_ker_etaleLocalRingMap (i : W ⟶ X)
         (SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj N.unop =>
       m.hom.hom.left) hαβ.symm
   refine Eq.trans
-    ((Γ_toScheme_comp B S hS (hi.rep.snd V.chart.1.hom) β.hom.hom.left f).symm.trans
+    ((Γ_toScheme_comp B S hS (hi.rep.snd V.chart.obj.hom) β.hom.hom.left f).symm.trans
       (congrArg (fun m => (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map m).op).hom f)
         (smallBaseChange_map_snd B S hS i hi.rep β.hom).symm)) ?_
   refine (Γ_toScheme_comp B S hS ((smallBaseChange B S hS i hi.rep).map β.hom).hom.left
-    (hi.rep.snd N.unop.chart.1.hom) f).trans ?_
+    (hi.rep.snd N.unop.chart.obj.hom) f).trans ?_
   refine (congrArg (fun m => (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map m).op).hom
     ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (hi.rep.snd N.unop.chart.1.hom)).op).hom f)) hbc).trans ?_
+      (hi.rep.snd N.unop.chart.obj.hom)).op).hom f)) hbc).trans ?_
   refine (Γ_toScheme_comp B S hS ((smallBaseChange B S hS i hi.rep).map α.hom).hom.left
     (k.hom.hom.left ≫ ψ.unop.hom.hom.left) _).trans ?_
   refine Eq.trans (congrArg (fun c => (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
@@ -167,16 +167,17 @@ theorem exists_germ_of_mem_ker_etaleLocalRingMap (i : W ⟶ X)
 exactly when it is the germ of a regular function over some small étale neighbourhood `N` of
 `x̄` whose pullback to the base-changed chart `W ×_X N` vanishes. -/
 theorem mem_ker_etaleLocalRingMap_iff (i : W ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (z : GeometricPoint B S hS W.1) (a : etaleLocalRing B S hS X.1 (geometricPointMap i.hom z)) :
-    a ∈ RingHom.ker (etaleLocalRingMap W.2 i.hom z) ↔
+    (z : GeometricPoint B S hS W.obj) (a : etaleLocalRing B S hS X.obj
+        (geometricPointMap i.hom z)) :
+    a ∈ RingHom.ker (etaleLocalRingMap W.property i.hom z) ↔
       ∃ (N : SmallEtaleNeighborhood (geometricPointMap i.hom z))
-        (y : (structurePresheaf B S hS X.1).obj (op N.chart)),
-        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hi.rep.snd N.chart.1.hom)).op).hom y = 0
-          ∧ etaleLocalRingGerm B S hS X.1 (geometricPointMap i.hom z) (op N) y = a := by
+        (y : (structurePresheaf B S hS X.obj).obj (op N.chart)),
+        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hi.rep.snd N.chart.obj.hom)).op).hom y = 0
+          ∧ etaleLocalRingGerm B S hS X.obj (geometricPointMap i.hom z) (op N) y = a := by
   refine ⟨exists_germ_of_mem_ker_etaleLocalRingMap B S hS i hi z a, ?_⟩
   rintro ⟨N, y, hy, rfl⟩
   exact RingHom.mem_ker.2 ((etaleLocalRingGerm_baseChange B S hS i hi z N y).symm.trans
-    ((congrArg (etaleLocalRingGerm B S hS W.1 z
+    ((congrArg (etaleLocalRingGerm B S hS W.obj z
       (op ((SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj N))) hy).trans (map_zero _)))
 
 /-- **The kernel of the map of étale local rings along the inclusion of a closed subspace.**  An
@@ -189,19 +190,19 @@ pullback to the base-changed chart read as membership in
 `AlgebraicGeometry.Space.definingIdealAt`, which is
 `AlgebraicGeometry.Space.definingIdealAt_eq_ker`. -/
 theorem mem_ker_etaleLocalRingMap_iff_mem_definingIdealAt
-    (Z : ClosedSubspaces B S hS X.1)
-    (z : GeometricPoint B S hS (closedSubspaceToSpace B S hS X Z).1)
-    (a : etaleLocalRing B S hS X.1
+    (Z : ClosedSubspaces B S hS X.obj)
+    (z : GeometricPoint B S hS (closedSubspaceToSpace B S hS X Z).obj)
+    (a : etaleLocalRing B S hS X.obj
       (geometricPointMap (closedSubspaceInclusion B S hS X Z).hom z)) :
-    a ∈ RingHom.ker (etaleLocalRingMap (closedSubspaceToSpace B S hS X Z).2
+    a ∈ RingHom.ker (etaleLocalRingMap (closedSubspaceToSpace B S hS X Z).property
         (closedSubspaceInclusion B S hS X Z).hom z) ↔
       ∃ (N : SmallEtaleNeighborhood
           (geometricPointMap (closedSubspaceInclusion B S hS X Z).hom z))
-        (y : (structurePresheaf B S hS X.1).obj (op N.chart)),
+        (y : (structurePresheaf B S hS X.obj).obj (op N.chart)),
         y ∈ definingIdealAt B S hS X Z (op N.chart) ∧
-          etaleLocalRingGerm B S hS X.1
+          etaleLocalRingGerm B S hS X.obj
             (geometricPointMap (closedSubspaceInclusion B S hS X Z).hom z) (op N) y = a := by
-  refine (mem_ker_etaleLocalRingMap_iff B S hS (closedSubspaceInclusion B S hS X Z) Z.2.2
+  refine (mem_ker_etaleLocalRingMap_iff B S hS (closedSubspaceInclusion B S hS X Z) Z.property.2
     z a).trans (exists_congr fun N => exists_congr fun y => and_congr_left' ?_)
   exact ⟨fun h => (definingIdealAt_eq_ker B S hS X Z N.chart).ge (RingHom.mem_ker.2 h),
     fun h => RingHom.mem_ker.1 ((definingIdealAt_eq_ker B S hS X Z N.chart).le h)⟩
@@ -214,9 +215,9 @@ Both sides are described by the same germs:
 `AlgebraicGeometry.Space.mem_conormalGeometricStalkIdeal_iff` for `K` and
 `AlgebraicGeometry.Space.mem_ker_etaleLocalRingMap_iff_mem_definingIdealAt` for the kernel. -/
 theorem ker_etaleLocalRingMap_eq_conormalGeometricStalkIdeal
-    (Z : ClosedSubspaces B S hS X.1) (hZ : IsFirstOrderThickening B S hS X Z.1)
-    (z : GeometricPoint B S hS (closedSubspaceToSpace B S hS X Z).1) :
-    RingHom.ker (etaleLocalRingMap (closedSubspaceToSpace B S hS X Z).2
+    (Z : ClosedSubspaces B S hS X.obj) (hZ : IsFirstOrderThickening B S hS X Z.val)
+    (z : GeometricPoint B S hS (closedSubspaceToSpace B S hS X Z).obj) :
+    RingHom.ker (etaleLocalRingMap (closedSubspaceToSpace B S hS X Z).property
         (closedSubspaceInclusion B S hS X Z).hom z) =
       conormalGeometricStalkIdeal B S hS Z hZ
         (geometricPointMap (closedSubspaceInclusion B S hS X Z).hom z) :=
@@ -232,18 +233,18 @@ The homomorphism of étale local rings along a closed immersion is surjective by
 `AlgebraicGeometry.Space.surjective_etaleLocalRingMap_of_isClosedImmersion`, and its kernel is
 `K` by `AlgebraicGeometry.Space.ker_etaleLocalRingMap_eq_conormalGeometricStalkIdeal`. -/
 def quotientConormalGeometricStalkIdealEquiv
-    (Z : ClosedSubspaces B S hS X.1) (hZ : IsFirstOrderThickening B S hS X Z.1)
-    (z : GeometricPoint B S hS (closedSubspaceToSpace B S hS X Z).1) :
-    (etaleLocalRing B S hS X.1
+    (Z : ClosedSubspaces B S hS X.obj) (hZ : IsFirstOrderThickening B S hS X Z.val)
+    (z : GeometricPoint B S hS (closedSubspaceToSpace B S hS X Z).obj) :
+    (etaleLocalRing B S hS X.obj
           (geometricPointMap (closedSubspaceInclusion B S hS X Z).hom z) ⧸
         conormalGeometricStalkIdeal B S hS Z hZ
           (geometricPointMap (closedSubspaceInclusion B S hS X Z).hom z)) ≃+*
-      etaleLocalRing B S hS (closedSubspaceToSpace B S hS X Z).1 z :=
+      etaleLocalRing B S hS (closedSubspaceToSpace B S hS X Z).obj z :=
   (Ideal.quotEquivOfEq
         (ker_etaleLocalRingMap_eq_conormalGeometricStalkIdeal B S hS Z hZ z).symm).trans
     (RingHom.quotientKerEquivOfSurjective
       (surjective_etaleLocalRingMap_of_isClosedImmersion B S hS
-        (closedSubspaceInclusion B S hS X Z) Z.2.2 z))
+        (closedSubspaceInclusion B S hS X Z) Z.property.2 z))
 
 end AlgebraicGeometry.Space
 

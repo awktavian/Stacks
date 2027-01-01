@@ -104,7 +104,7 @@ theorem nonempty_q_baseChangedRelativeCotangentComplex_iso_cotangentComplex
       (baseChangedStandardResolution A (towerHom A B C)).hom (forget (CommAlgCat.{u} B)))) :
     Nonempty (DerivedCategory.Q.obj
         (baseChangedRelativeCotangentComplex A (towerHom A B C)) ≅
-      fundamentalVertex₃.{u, u, u + 1} B C) := by
+      fundamentalVertex₃.{u, u + 1} B C) := by
   choose ι hι using hP
   have hPκ : ∀ n, IsPolynomialAlgebraBelow B
       (max (standardResolutionVarCardinal B
@@ -118,7 +118,7 @@ theorem nonempty_q_baseChangedRelativeCotangentComplex_iso_cotangentComplex
     exact eq_of_heq (Sigma.mk.injEq .. ▸ hxy).2
   have he : DerivedCategory.Q.obj (cotangentComplex B
         (baseChangedStandardResolution A (towerHom A B C)).right) =
-      fundamentalVertex₃.{u, u, u + 1} B C :=
+      fundamentalVertex₃.{u, u + 1} B C :=
     let F : Algebra B C → DerivedCategory (ModuleCat.{u} C) :=
       fun i => DerivedCategory.Q.obj (cotangentComplex B (@CommAlgCat.of B _ C _ i))
     congrArg F (Algebra.algebra_ext _ _ fun _ => rfl)
@@ -165,8 +165,8 @@ theorem exists_distTriang_fundamentalVertex_of_isResolution
     (hε : SSet.trivialKanFibrations (Functor.whiskerRight
       (baseChangedStandardResolution A (towerHom A B C)).hom (forget (CommAlgCat.{u} B)))) :
     ∃ (α : fundamentalVertex₁.{u, u, u + 1, u + 1} A B C ⟶ fundamentalVertex₂.{u, u, u + 1} A C)
-      (β : fundamentalVertex₂.{u, u, u + 1} A C ⟶ fundamentalVertex₃.{u, u, u + 1} B C)
-      (δ : fundamentalVertex₃.{u, u, u + 1} B C ⟶
+      (β : fundamentalVertex₂.{u, u, u + 1} A C ⟶ fundamentalVertex₃.{u, u + 1} B C)
+      (δ : fundamentalVertex₃.{u, u + 1} B C ⟶
         (fundamentalVertex₁.{u, u, u + 1, u + 1} A B C)⟦(1 : ℤ)⟧),
       Triangle.mk α β δ ∈ distTriang (DerivedCategory (ModuleCat.{u} C)) := by
   obtain ⟨e₃⟩ := nonempty_q_baseChangedRelativeCotangentComplex_iso_cotangentComplex A B C hP hε

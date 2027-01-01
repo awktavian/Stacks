@@ -79,7 +79,7 @@ theorem isUnit_iff_constantCoeff_ne_zero (f : ↥(constantCoeffInBase k K)) :
     IsUnit f ↔ constantCoeff (f : PowerSeries K) ≠ 0 := by
   refine ⟨fun hu => (isUnit_iff_constantCoeff.mp (hu.map (Subring.subtype _))).ne_zero,
     fun hne => ?_⟩
-  obtain ⟨a, ha⟩ := f.2
+  obtain ⟨a, ha⟩ := f.property
   refine IsUnit.of_mul_eq_one ⟨(f : PowerSeries K)⁻¹, a⁻¹, ?_⟩ (Subtype.ext ?_)
   · rw [constantCoeff_inv, ← ha, map_inv₀]
   · exact PowerSeries.mul_inv_cancel _ hne
@@ -204,8 +204,8 @@ theorem not_isPrincipal_maximalIdeal {alpha : K}
     have h := congrArg Subtype.val hr₂
     simp only [Subring.coe_mul, coe_genY, hu] at h
     exact mul_left_cancel₀ hXne (by linear_combination h)
-  obtain ⟨a₁, ha₁⟩ := r₁.2
-  obtain ⟨a₂, ha₂⟩ := r₂.2
+  obtain ⟨a₁, ha₁⟩ := r₁.property
+  obtain ⟨a₂, ha₂⟩ := r₂.property
   have c₁ := congrArg constantCoeff e₁
   have c₂ := congrArg constantCoeff e₂
   rw [map_mul, map_one, ← ha₁] at c₁

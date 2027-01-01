@@ -40,14 +40,14 @@ fully faithful, has the pullback as a left inverse.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 
 universe v u v' u' w vS uS wS
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -124,7 +124,7 @@ omit [∀ U : X.C, HasWeakSheafify (X.J.over U) AddCommGrpCat.{w}]
 /-- **Flatness over the base of a module pushed forward along an equivalence of topoi.** If the
 direct image of sheaves of sets along `i` is an equivalence, `i_*𝒬` is flat over `i_*f⁻¹O_ℬ`
 (`Deformation.ToposThickening.IsFlatOverBase`) if and only if `𝒬` is flat over `f⁻¹O_ℬ`. -/
-theorem isFlatOverBase_pushforward_iff {S : RingedTopos.{vS, uS, wS}}
+theorem isFlatOverBase_pushforward_iff {S : RingedSite.{uS, vS, wS}}
     [S.J.HasSheafCompose (forget RingCat.{wS})]
     [S.J.HasSheafCompose (forget₂ CommRingCat.{wS} RingCat.{wS})]
     (i : RingedToposHom X Y) [i.toToposHom.pushforward.IsEquivalence] (f : RingedToposHom X S)

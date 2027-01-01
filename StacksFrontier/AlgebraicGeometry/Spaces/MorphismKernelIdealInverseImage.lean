@@ -157,7 +157,7 @@ noncomputable def isLimitKernelFork_directImageKernelIdeal (f : X ⟶ Y) :
 /-- **The inclusion `(f_*f⁻¹𝓘_f)(U) ⟶ (f_*f⁻¹𝒪_Y)(U)` is injective** over every object `U` of
 the small étale site of `Y`, for an arbitrary morphism `f`. -/
 theorem injective_directImageKernelIdeal_f_val_app (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     Function.Injective ((directImageKernelIdealComplex B S hS f).f.val.app U) :=
   _root_.SheafOfModules.injective_val_app_of_isLimit_kernelFork
     (isLimitKernelFork_directImageKernelIdeal B S hS f) U
@@ -165,7 +165,7 @@ theorem injective_directImageKernelIdeal_f_val_app (f : X ⟶ Y)
 /-- **A section of `f_*f⁻¹𝒪_Y` killed by `f_*f⁻¹(f♯)` comes from `f_*f⁻¹𝓘_f`**, for an
 arbitrary morphism `f`. -/
 theorem mem_range_directImageKernelIdeal_f_val_app (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     {x : (directImageKernelIdealComplex B S hS f).X₂.val.obj U}
     (hx : (directImageKernelIdealComplex B S hS f).g.val.app U x = 0) :
     x ∈ LinearMap.range ((directImageKernelIdealComplex B S hS f).f.val.app U).hom :=

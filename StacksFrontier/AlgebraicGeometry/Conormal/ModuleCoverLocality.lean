@@ -130,7 +130,7 @@ theorem modulePullback_homOfLE_map_injective {X : Scheme.{u}} {B : X.Opens} {J :
     (fun k => AlgebraicGeometry.IsOpenImmersion.isoOfRangeEq (X.homOfLE (hAB k))
       (B.ι ⁻¹ᵁ A k).ι (hrange k))
     (fun k => (AlgebraicGeometry.IsOpenImmersion.isoOfRangeEq_hom_fac _ _ (hrange k)).symm)
-    (fun x => by obtain ⟨k, hk⟩ := hcov x.1 x.2; exact ⟨k, hk⟩) h
+    (fun x => by obtain ⟨k, hk⟩ := hcov x.val x.property; exact ⟨k, hk⟩) h
 
 end RingedSpaceModuleAdjunction
 

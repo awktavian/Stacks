@@ -189,7 +189,7 @@ base-changed chart `V ×_Y X` of `AlgebraicGeometry.Space.chartBaseChange`.
 This is the identification the proof of Stacks 03M8 performs when it reads the middle term of
 its exact sequence, the sections of `a_*(F|_U)` over `V`, as the sections of `F` over
 `V ×_Y U`. -/
-noncomputable def postcompBaseChangeChartIso (V : SmallEtale B S hS Y.1) :
+noncomputable def postcompBaseChangeChartIso (V : SmallEtale B S hS Y.obj) :
     (spacesEtalePostcomp B S hS τ hτ).obj
         ((spacesBaseChange B S hS (τ ≫ f)).functor.obj
           ((comparisonFunctor B S hS Y).obj V)) ≅

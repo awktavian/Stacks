@@ -80,7 +80,7 @@ public def localRed (g : Matrix (Fin 2) (Fin 2) v.completion) :
 private theorem div_mem_integers_of_valued_le {a b : v.completion} (h : Valued.v a ≤ Valued.v b)
     (hb : b ≠ 0) : a / b ∈ v.integers := by
   refine (Valuation.mem_valuationSubring_iff _ _).2 ?_
-  rwa [map_div₀, div_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hb))]
+  rwa [map_div₀, div_le_one₀ (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff _).2 hb))]
 
 private theorem ne_zero_of_valued_le {a b : v.completion} (ha : a ≠ 0)
     (h : Valued.v a ≤ Valued.v b) : b ≠ 0 := by
@@ -94,7 +94,7 @@ public theorem localRed_fst_mem (g : Matrix (Fin 2) (Fin 2) v.completion) (i j :
   classical
   unfold localRed
   split_ifs with h1 h2
-  · simp only [one_apply]
+  · simp only [Matrix.one_apply]
     split_ifs <;> [exact v.integers.one_mem; exact v.integers.zero_mem]
   · have hg0 := ne_zero_of_valued_le v h1 h2
     have hm := div_mem_integers_of_valued_le v h2 hg0
@@ -108,7 +108,7 @@ public theorem localRed_snd_mem (g : Matrix (Fin 2) (Fin 2) v.completion) (i j :
   classical
   unfold localRed
   split_ifs with h1 h2
-  · simp only [one_apply]
+  · simp only [Matrix.one_apply]
     split_ifs <;> [exact v.integers.one_mem; exact v.integers.zero_mem]
   · have hg0 := ne_zero_of_valued_le v h1 h2
     have hm := neg_mem (div_mem_integers_of_valued_le v h2 hg0)
@@ -140,7 +140,7 @@ entry. -/
 public theorem localRed_snd_mul_apply (g : Matrix (Fin 2) (Fin 2) v.completion) :
     ((localRed v g).2 * g) 1 0 = 0 := by
   classical
-  rw [mul_apply, Fin.sum_univ_two]
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
   unfold localRed
   split_ifs with h1 h2
   · simp [h1]

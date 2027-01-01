@@ -258,13 +258,14 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_iff_derivedPushforward
     apply ((derivedSectionsPseudoCoherentComparison' f E hE m).out 1 2).2
     refine ⟨ι, V, hVtop, fun i => ?_⟩
     obtain ⟨κ, W, hWcover, hW⟩ := hV i
-    refine ⟨κ, fun j => ⟨π ⁻¹ᵁ (W j).1, (W j).2.preimage π⟩, ?_, fun j => ?_⟩
-    · show (⨆ j, π ⁻¹ᵁ (W j).1) = f ⁻¹ᵁ (V i).1
+    refine ⟨κ, fun j => ⟨π ⁻¹ᵁ (W j).val, (W j).property.preimage π⟩, ?_, fun j => ?_⟩
+    · change (⨆ j, π ⁻¹ᵁ (W j).val) = f ⁻¹ᵁ (V i).val
       rw [← π.preimage_iSup, hWcover, ← hπ]
       rfl
     · obtain ⟨hWV, hsec⟩ := hW j
-      exact ⟨preimage_le_of_comp π f g hπ (W j).1 (V i).1 hWV,
-        (derivedSectionsPseudoCoherentOn'_preimage_iff π f g hπ E m (W j).2 (V i).2 hWV).2 hsec⟩
+      exact ⟨preimage_le_of_comp π f g hπ (W j).val (V i).val hWV,
+        (derivedSectionsPseudoCoherentOn'_preimage_iff π f g hπ E m (W j).property (V i).property
+            hWV).2 hsec⟩
 
 end AlgebraicGeometry
 

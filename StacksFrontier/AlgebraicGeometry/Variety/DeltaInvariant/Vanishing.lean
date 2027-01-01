@@ -39,7 +39,7 @@ private lemma deltaInvariant_eq_zero_iff_isIntegrallyClosed
   refine ⟨fun h x hx => ?_, fun h x => ?_⟩
   · obtain ⟨a, ha⟩ := h ⟨x, hx⟩
     exact ⟨a, congrArg Subtype.val ha⟩
-  · obtain ⟨a, ha⟩ := h x.2
+  · obtain ⟨a, ha⟩ := h x.property
     exact ⟨a, Subtype.ext ha⟩
 
 
@@ -49,7 +49,7 @@ private lemma integralClosure_range_eq_top_of_isIntegrallyClosed
     {A : Type*} [CommRing A] (hA : IsIntegrallyClosed A) :
     LinearMap.range (Algebra.linearMap A ↥(integralClosure A (FractionRing A))) = ⊤ :=
   LinearMap.range_eq_top.mpr fun x => by
-    obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff (K := FractionRing A)).mp hA x.2
+    obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff (K := FractionRing A)).mp hA x.property
     exact ⟨a, Subtype.ext ha⟩
 
 /-- An integrally closed ring has vanishing delta invariant. -/
@@ -67,7 +67,7 @@ public lemma deltaInvariant_eq_zero_iff_isDiscreteValuationRing
     {A : Type*} [CommRing A] [IsLocalRing A] [IsReduced A]
     (hA : IsNagataRing A) (hdim : ringKrullDim A = 1) :
     deltaInvariant A = 0 ↔ ∃ _ : IsDomain A, IsDiscreteValuationRing A := by
-  let : IsNoetherianRing A := hA.1
+  let : IsNoetherianRing A := hA.isNoetherianRing
   constructor
   · intro hδ
     have hIC : IsIntegrallyClosed A := deltaInvariant_eq_zero_iff_isIntegrallyClosed.mp hδ

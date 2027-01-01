@@ -41,7 +41,7 @@ the stalk of `g^♯` at a geometric point of `X` is a **local** homomorphism.  T
 homomorphism of local rings" of the source's proof.  It is Stacks 04H9 (1) ⇒ (3) for a morphism
 of ringed topoi, `AlgebraicGeometry.RingedToposHom.reflectsUnitsObj_of_isLocallyRinged`, read at
 a stalk functor and then turned into locality by
-`AlgebraicGeometry.RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj`.
+`AlgebraicGeometry.RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj`.
 
 What is **not** here is the ring theory: that the two stalks are strictly henselian local rings
 and that the coordinatewise map between the solution sets is bijective, which is Stacks 04GX
@@ -97,7 +97,7 @@ This is the sentence "since `(g, g^♯)` is a morphism of locally ringed topoi w
 every left exact functor to sets
 (`AlgebraicGeometry.RingedToposHom.reflectsUnitsObj_of_isLocallyRinged`), and at a stalk functor
 reflection of units is locality of the stalk map
-(`AlgebraicGeometry.RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj`). -/
+(`AlgebraicGeometry.RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj`). -/
 @[sga "4 IV 13.9" "(i) ⇒ (ii), special case"]
 theorem isLocalHom_sheafFiber_fSharpInverseImage
     (g : RingedToposHom (RingedSite.toRingedTopos (smallEtaleRingedSite B X.obj X.property))
@@ -105,7 +105,7 @@ theorem isLocalHom_sheafFiber_fSharpInverseImage
     (hg : g.IsLocallyRinged) (s : GeometricPoint X.obj) :
     IsLocalHom ((geometricPointSitePoint B X.obj X.property s).sheafFiber
       (A := CommRingCat.{u}) |>.map g.fSharpInverseImage).hom :=
-  RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj
+  RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj
     (geometricPointSitePoint B X.obj X.property s) g.fSharpInverseImage
     (g.reflectsUnitsObj_of_isLocallyRinged hg _)
 

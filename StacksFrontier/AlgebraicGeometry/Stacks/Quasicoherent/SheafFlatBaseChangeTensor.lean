@@ -63,7 +63,9 @@ Both factors are cartesian along the flat arrows between objects over affine sch
 Stacks 0779), hence so is their tensor product, whose sections over an affine object are the tensor
 product of the sections; a module cartesian along those arrows is locally quasi-coherent and has
 the flat base change property. -/
-@[stacks 0771 "part (6): LQCoh^fbc is closed under the tensor product of Mod(𝒪_𝒳)"]
+@[stacks 0771 "part (6): F ⊗_{𝒪_𝒳} G of Mod(𝒪_𝒳) lies in LQCoh^fbc(𝒪_𝒳) for F and G in \
+  LQCoh^fbc(𝒪_𝒳), with the flat base change property of 0762 read on sheaves; modules at the \
+  module universe u of the schemes"]
 theorem lqcohSheafFbcFppfModules_sheafTensor (F G : fppfModules B S hS 𝒳)
     (hF : lqcohSheafFbcFppfModules.{u, w, u} B E h S hS 𝒳 F)
     (hG : lqcohSheafFbcFppfModules.{u, w, u} B E h S hS 𝒳 G) :
@@ -80,10 +82,14 @@ theorem lqcohSheafFbcFppfModules_sheafTensor (F G : fppfModules B S hS 𝒳)
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
         (FlatFppf.fppfRingedTopos B S hS 𝒳).O).obj
           F).obj G).val φ.op) := fun φ hz hx hφ =>
-    FibredSite.isIso_restrictionBaseChange_sheafTensor B S hS _ _ F G
-      (fun ψ hz' hx' hψ => isIso_restrictionBaseChange_of_flat B E h S hS _ _ F.val hF ψ hψ hz' hx')
-      (fun ψ hz' hx' hψ => isIso_restrictionBaseChange_of_flat B E h S hS _ _ G.val hG ψ hψ hz' hx')
-      φ hz hx hφ
+    @Stacks.PresheafOfModules.isIso_restrictionBaseChange_of_iso _ _ _ _ _
+      ((SheafOfModules.forget _).mapIso (Stacks.SheafOfModules.Tensor.sheafTensorObjIso _ _ _).symm)
+      _ _ φ.op <| FibredSite.isIso_restrictionBaseChange_sheafTensor B S hS _ _ F G
+        (fun ψ hz' hx' hψ =>
+          isIso_restrictionBaseChange_of_flat B E h S hS _ _ F.val hF ψ hψ hz' hx')
+        (fun ψ hz' hx' hψ =>
+          isIso_restrictionBaseChange_of_flat B E h S hS _ _ G.val hG ψ hψ hz' hx')
+        φ hz hx hφ
   have hL : IsLocallyQuasicoherent B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
         (FlatFppf.fppfRingedTopos B S hS 𝒳).O).obj F).obj G).val :=
@@ -95,6 +101,6 @@ theorem lqcohSheafFbcFppfModules_sheafTensor (F G : fppfModules B S hS 𝒳)
         have : Etale ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map φ)) := hφ
         infer_instance)
   exact ⟨hL, hasSheafFlatBaseChangeProperty_of_isIso_restrictionBaseChange B E h S hS _ _ _
-    hL fun φ hz hx hφ => hT φ hz hx hφ⟩
+    fun φ hz hx hφ => hT φ hz hx hφ⟩
 
 end AlgebraicGeometry.Stack

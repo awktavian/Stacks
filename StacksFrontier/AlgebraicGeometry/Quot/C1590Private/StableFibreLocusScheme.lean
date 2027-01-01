@@ -47,7 +47,7 @@ open Stacks.AmpleLocallyClosed (pullbackModule) in
 /-- An invertible module relatively ample over an open neighbourhood `V` of `y` is ample on the
 fibre over `y`. -/
 theorem isAmple_pullbackModule_fiberι_of_isRelativelyAmple {X S : Scheme.{u}} (f : X ⟶ S)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] {V : S.Opens}
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] {V : S.Opens}
     {y : S} (hy : y ∈ V)
     [Stacks.Ample.IsInvertibleModule (f.fiber y) (pullbackModule (f.fiberι y) L)]
     (hV : Stacks.RelativeAmple.IsRelativelyAmple (f ∣_ V) (pullbackModule (f ⁻¹ᵁ V).ι L)) :
@@ -84,7 +84,7 @@ singularities, and let `ω` be invertible on `Z` with `ω|_{Z_u} ≅ ω_{Z_u}` f
 fibre over `u₀` is a stable curve, so is the fibre over every point of an open neighbourhood of
 `u₀`. -/
 theorem exists_isOpen_isStableCurveOver_fiber {Z U : Scheme.{u}} (q : Z ⟶ U) [IsProper q]
-    (ω : Z.Modules) [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 ω]
+    (ω : Z.Modules) [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property ω]
     (hω : ∀ u : U, Nonempty ((Scheme.Modules.pullback (q.fiberι u)).obj ω ≅
       Stacks.Duality.dualizingSheafOverField (k := U.residueField u) (q.fiberToSpecResidueField u)))
     (hfib : ∀ u : U, topologicalKrullDim (q.fiber u) = 1 ∧
@@ -106,10 +106,10 @@ theorem exists_isOpen_isStableCurveOver_fiber {Z U : Scheme.{u}} (q : Z ⟶ U) [
         Stacks.Duality.dualizingSheafOverField (k := U.residueField u)
           (q.fiberToSpecResidueField u) :=
       ((Stacks.ProjectiveBundleQuotients.pullbackIso (q.fiberι u)).app ω).symm ≪≫ e
-    have : SheafOfModules.IsInvertible (q.fiber u).presheaf (q.fiber u).ringCatSheaf.2
+    have : SheafOfModules.IsInvertible (q.fiber u).presheaf (q.fiber u).ringCatSheaf.property
         ((Scheme.Modules.pullback (q.fiberι u)).obj ω) :=
       Stacks.Modules.isInvertible_pullback _ _
-    have hinv : SheafOfModules.IsInvertible (q.fiber u).presheaf (q.fiber u).ringCatSheaf.2
+    have hinv : SheafOfModules.IsInvertible (q.fiber u).presheaf (q.fiber u).ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (k := U.residueField u)
           (q.fiberToSpecResidueField u)) :=
       Stacks.SheafOfModules.Invertible.isInvertible_of_iso _ _ e

@@ -235,7 +235,7 @@ private noncomputable def schemeMapToStack
     (f : fibredCategory B S hS G ⟶ 𝒳) :
     schemeFibredCategory B S hS W ⟶ 𝒳 :=
   Bicategory.InducedBicategory.mkHom (schemeFibredCategoryEquivalence B S hS W).functor ≫
-    (associatedMap B S hS a).1 ≫ f
+    (associatedMap B S hS a).val ≫ f
 
 /-- A presheaf on the site has a section over an object exactly when the category of elements
 of a category fibred in groupoids equivalent to it has an object over that object. -/
@@ -293,35 +293,35 @@ private theorem nonempty_section_iff_vertical_iso
 lower-shriek extension over `T` with prescribed structure morphism. -/
 private theorem exists_section_relocalize
     (W : BigFppfOver B S hS)
-    (F : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
-    (Fy : SpacesOverSmallerBase B W.left.1 S W.left.2 hS W.hom)
-    (i : Fy.1.left ≅ (OverShriek.relocalizePresheafFunctor W.hom).obj F)
-    (hi : ∀ (T : BigFppfOver B S hS) (s : Fy.1.left.obj (Opposite.op T)),
-      (Fy.1.hom.app (Opposite.op T) s).left = (i.hom.app (Opposite.op T) s).1.1)
+    (F : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
+    (Fy : SpacesOverSmallerBase B W.left.obj S W.left.property hS W.hom)
+    (i : Fy.obj.left ≅ (OverShriek.relocalizePresheafFunctor W.hom).obj F)
+    (hi : ∀ (T : BigFppfOver B S hS) (s : Fy.obj.left.obj (Opposite.op T)),
+      (Fy.obj.hom.app (Opposite.op T) s).left = (i.hom.app (Opposite.op T) s).val.1)
     (T : BigFppfOver B S hS) (j : T ⟶ W)
     (s : F.obj (Opposite.op (Over.mk j.left))) :
-    ∃ t : Fy.1.left.obj (Opposite.op T), Fy.1.hom.app (Opposite.op T) t = j := by
+    ∃ t : Fy.obj.left.obj (Opposite.op T), Fy.obj.hom.app (Opposite.op T) t = j := by
   let v : ((OverShriek.relocalizePresheafFunctor W.hom).obj F).obj
       (Opposite.op T) := ⟨⟨j.left, s⟩, j.w⟩
   refine ⟨i.inv.app _ v, ?_⟩
   apply Over.OverMorphism.ext
   rw [hi]
-  exact congrArg (fun z => z.1.1)
+  exact congrArg (fun z => z.val.1)
     (ConcreteCategory.congr_hom (NatTrans.congr_app i.inv_hom_id (Opposite.op T)) v)
 
 /-- Conversely a section of the lower-shriek extension over `T` gives a section of the presheaf
 on the site over `W` over the object its structure morphism names. -/
 private theorem nonempty_section_relocalize
     (W : BigFppfOver B S hS)
-    (F : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
-    (Fy : SpacesOverSmallerBase B W.left.1 S W.left.2 hS W.hom)
-    (i : Fy.1.left ≅ (OverShriek.relocalizePresheafFunctor W.hom).obj F)
-    (hi : ∀ (T : BigFppfOver B S hS) (s : Fy.1.left.obj (Opposite.op T)),
-      (Fy.1.hom.app (Opposite.op T) s).left = (i.hom.app (Opposite.op T) s).1.1)
-    (T : BigFppfOver B S hS) (s : Fy.1.left.obj (Opposite.op T)) :
-    Nonempty (F.obj (Opposite.op (Over.mk (Fy.1.hom.app (Opposite.op T) s).left))) := by
+    (F : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
+    (Fy : SpacesOverSmallerBase B W.left.obj S W.left.property hS W.hom)
+    (i : Fy.obj.left ≅ (OverShriek.relocalizePresheafFunctor W.hom).obj F)
+    (hi : ∀ (T : BigFppfOver B S hS) (s : Fy.obj.left.obj (Opposite.op T)),
+      (Fy.obj.hom.app (Opposite.op T) s).left = (i.hom.app (Opposite.op T) s).val.1)
+    (T : BigFppfOver B S hS) (s : Fy.obj.left.obj (Opposite.op T)) :
+    Nonempty (F.obj (Opposite.op (Over.mk (Fy.obj.hom.app (Opposite.op T) s).left))) := by
   rw [hi]
-  exact ⟨(i.hom.app (Opposite.op T) s).1.2⟩
+  exact ⟨(i.hom.app (Opposite.op T) s).val.2⟩
 
 /-- A presheaf representing the base change of the 1-morphism of a field-valued point along a
 scheme-valued point of the stack has a section over an object of the site over `W` exactly when
@@ -330,15 +330,15 @@ private theorem section_iff_hom_to_fieldPoint
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     (p : FieldValuedPoint B S hS 𝒳.val)
     (W : BigFppfOver B S hS)
-    (y : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.obj)
+    (y : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.obj)
     (hy : y ⋙ 𝒳.val.p = Over.map W.hom)
-    (F : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map W.hom)
         (schemeFibredCategory B S hS p.base).val.p 𝒳.val.p y
         (CatFiberedInGroupoids.homFunctor (fieldValuedPointMorphism B S hS 𝒳 p)))
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (d : BigFppfOver B W.left.1 W.left.2) :
+    (d : BigFppfOver B W.left.obj W.left.property) :
     Nonempty (F.obj (Opposite.op d)) ↔ Nonempty (y.obj d ⟶ p.obj) := by
   rw [nonempty_section_iff_vertical_iso _ _ _ _ _ F e d]
   constructor
@@ -375,7 +375,7 @@ private theorem section_iff_hom_to_fieldPoint_over
     (p : FieldValuedPoint B S hS 𝒳.val)
     (W : BigFppfOver B S hS)
     (f : schemeFibredCategory B S hS W ⟶ 𝒳)
-    (F : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map W.hom)
         (schemeFibredCategory B S hS p.base).val.p 𝒳.val.p
@@ -419,7 +419,7 @@ private theorem schemeFieldPointMap_schemeMapToStack
         (Space.pointsMap B S hS (yoneda.obj W) m (q.class B S hS _)) := by
   rw [Space.pointsMap_class, spacePointMap_class]
   refine Quotient.sound ⟨_, ⟨𝟙 _⟩, ⟨eqToHom ?_⟩⟩
-  change f.hom.obj ((associatedMap B S hS m).1.hom.obj
+  change f.hom.obj ((associatedMap B S hS m).val.hom.obj
     ⟨q.siteObject, Discrete.mk q.value⟩) =
     f.hom.obj ⟨q.siteObject, Discrete.mk (m.app _ q.value)⟩
   exact congrArg f.hom.obj (associatedMap_obj B S hS m _)
@@ -476,18 +476,18 @@ private theorem range_fiberMap
     (W : BigFppfOver B S hS)
     (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (m : yoneda.obj W ⟶ U) (f : fibredCategory B S hS U ⟶ 𝒳)
-    (F : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map W.hom)
         (schemeFibredCategory B S hS p.base).val.p 𝒳.val.p
         (Over.iteratedSliceBackward W ⋙ (schemeMapToStack B S hS W U m 𝒳 f).hom.toFunctor)
         (CatFiberedInGroupoids.homFunctor (fieldValuedPointMorphism B S hS 𝒳 p)))
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (Fy : SpacesOverSmallerBase B W.left.1 S W.left.2 hS W.hom)
-    (i : Fy.1.left ≅ (OverShriek.relocalizePresheafFunctor W.hom).obj F)
-    (hi : ∀ (T : BigFppfOver B S hS) (s : Fy.1.left.obj (Opposite.op T)),
-      (Fy.1.hom.app (Opposite.op T) s).left = (i.hom.app (Opposite.op T) s).1.1) :
-    Set.range (Space.pointsMap B S hS Fy.1.left Fy.1.hom) =
+    (Fy : SpacesOverSmallerBase B W.left.obj S W.left.property hS W.hom)
+    (i : Fy.obj.left ≅ (OverShriek.relocalizePresheafFunctor W.hom).obj F)
+    (hi : ∀ (T : BigFppfOver B S hS) (s : Fy.obj.left.obj (Opposite.op T)),
+      (Fy.obj.hom.app (Opposite.op T) s).left = (i.hom.app (Opposite.op T) s).val.1) :
+    Set.range (Space.pointsMap B S hS Fy.obj.left Fy.obj.hom) =
       {q | spacePointMap B S hS U 𝒳 f.hom
         (Space.pointsMap B S hS (yoneda.obj W) m q) =
         pointClass B S hS 𝒳.val 𝒳.property p} := by
@@ -496,7 +496,7 @@ private theorem range_fiberMap
   constructor
   · rintro ⟨r, rfl⟩
     obtain ⟨r, rfl⟩ := Quot.exists_rep r
-    let t := Space.FieldValuedPoint.map B S hS Fy.1.left Fy.1.hom r
+    let t := Space.FieldValuedPoint.map B S hS Fy.obj.left Fy.obj.hom r
     obtain ⟨a⟩ := (section_iff_hom_to_fieldPoint_over B S hS 𝒳 p W fW F e t.value).mp
       (nonempty_section_relocalize B S hS W F Fy i hi r.siteObject r.value)
     change spacePointMap B S hS U 𝒳 f.hom
@@ -509,14 +509,14 @@ private theorem range_fiberMap
       (by rwa [schemeFieldPointMap_schemeMapToStack])
     obtain ⟨s⟩ := (section_iff_hom_to_fieldPoint_over B S hS 𝒳 p W fW F e t.value).mpr ha
     obtain ⟨v, hv⟩ := exists_section_relocalize B S hS W F Fy i hi t.siteObject t.value s
-    let r : Space.FieldValuedPoint B S hS Fy.1.left :=
+    let r : Space.FieldValuedPoint B S hS Fy.obj.left :=
       { carrier := t.carrier
         field := t.field
         contained := t.contained
         toBase := t.toBase
         value := v }
     refine ⟨r.class B S hS _, ?_⟩
-    have hr : Space.FieldValuedPoint.map B S hS Fy.1.left Fy.1.hom r = t := by
+    have hr : Space.FieldValuedPoint.map B S hS Fy.obj.left Fy.obj.hom r = t := by
       cases t
       dsimp only [Space.FieldValuedPoint.map, r]
       congr 1
@@ -568,22 +568,22 @@ theorem exists_specializes_spacePointMap_eq
     exact hrelQ W y hy F hF hEquiv
   -- It is a quasi-compact algebraic space, the chart being affine.
   obtain ⟨T, aT, hTaff, hTsurj, -⟩ :=
-    (Space.isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Fy.1.left
+    (Space.isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Fy.obj.left
       Fy.property).mp <| Space.IsQuasiCompactSpace.of_iso B S hS
       (hFqc (yoneda.obj (Over.mk W.hom)) (isAlgebraicSpace_yoneda B S hS (Over.mk W.hom))
         (Space.isQuasiCompactSpace_yoneda_of_isAffine B S hS (Over.mk W.hom) hWaff) (𝟙 _))
       (asIso (pullback.snd (𝟙 (yoneda.obj (Over.mk W.hom)))
         (algebraicSpaceMap B S hS W Fy).hom))
-  let g : T ⟶ W := Yoneda.fullyFaithful.preimage (aT ≫ Fy.1.hom)
-  have hg : yoneda.map g = aT ≫ Fy.1.hom := Yoneda.fullyFaithful.map_preimage _
+  let g : T ⟶ W := Yoneda.fullyFaithful.preimage (aT ≫ Fy.obj.hom)
+  have hg : yoneda.map g = aT ≫ Fy.obj.hom := Yoneda.fullyFaithful.map_preimage _
   -- The image of `|T|` in `|W|` is the fibre of the chart over `x'`.
   have hrange₀ : Set.range (Space.pointsMap B S hS (yoneda.obj T) (yoneda.map g)) =
       {q | spacePointMap B S hS U 𝒳 f.hom
         (Space.pointsMap B S hS (yoneda.obj W) m q) = x'} := by
-    have hcomp : Space.pointsMap B S hS (yoneda.obj T) (aT ≫ Fy.1.hom) =
-        Space.pointsMap B S hS Fy.1.left Fy.1.hom ∘ Space.pointsMap B S hS (yoneda.obj T) aT :=
-      funext (Space.pointsMap_comp_apply B S hS aT Fy.1.hom)
-    rw [hg, hcomp, ((Space.presheafSurjective_iff_isSurjective_yoneda B S hS Fy.1.left
+    have hcomp : Space.pointsMap B S hS (yoneda.obj T) (aT ≫ Fy.obj.hom) =
+        Space.pointsMap B S hS Fy.obj.left Fy.obj.hom ∘ Space.pointsMap B S hS (yoneda.obj T) aT :=
+      funext (Space.pointsMap_comp_apply B S hS aT Fy.obj.hom)
+    rw [hg, hcomp, ((Space.presheafSurjective_iff_isSurjective_yoneda B S hS Fy.obj.left
       Fy.property T aT).mp hTsurj).range_comp, ← hpclass]
     exact range_fiberMap B S hS 𝒳 p W U m f F hEquiv.some Fy ι hι
   -- The chart is open on points, so `u` is in the closure of that fibre.

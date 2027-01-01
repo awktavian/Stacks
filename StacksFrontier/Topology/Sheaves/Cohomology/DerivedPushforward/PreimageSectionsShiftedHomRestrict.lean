@@ -91,11 +91,6 @@ private theorem invSquare {w x y z : Z} (μ : w ≅ x) (ν : z ≅ y) (a : x ⟶
     (h : μ.hom ≫ a = b ≫ ν.hom) : a ≫ ν.inv = μ.inv ≫ b := by
   rw [Iso.eq_inv_comp, reassoc_of% h, Iso.hom_inv_id, Category.comp_id]
 
-/-- Re-bracketing a composite of four morphisms. -/
-private theorem assoc₃ {w x y z z' : Z} (a : w ⟶ x) (b : x ⟶ y) (c : y ⟶ z) (d : z ⟶ z') :
-    a ≫ b ≫ c ≫ d = (a ≫ b ≫ c) ≫ d := by
-  simp only [Category.assoc]
-
 end Bookkeeping
 
 variable {A : Type u₁} {B : Type u₂} [Category.{v₁} A] [Category.{v₂} B] [Abelian A] [Abelian B]
@@ -232,14 +227,10 @@ theorem derivedHomologyIso_forget_square_of_representatives {M : CochainComplex 
           ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map r) i := by
   have hGA := congrArg (fun t => G.map t)
     (derivedHomologyIso_square_of_representatives T i κ κ' δ r hr)
-  simp only [CategoryTheory.Functor.map_comp, Category.assoc] at hGA
+  have hsq := exactHomologyIso_inv_homologyMap_square T i G r
+  simp only [CategoryTheory.Functor.map_comp, Category.assoc] at hGA hsq
   simp only [CategoryTheory.Functor.comp_map, CategoryTheory.Functor.map_comp, Category.assoc]
-  rw [reassoc_of% hGA]
-  refine Eq.trans (congrArg (fun t =>
-      G.map ((DerivedCategory.homologyFunctor B i).map κ.inv) ≫
-        G.map ((DerivedCategory.homologyFunctorFactors B i).hom.app M) ≫ t)
-    (exactHomologyIso_inv_homologyMap_square T i G r)) ?_
-  exact assoc₃ _ _ _ _
+  rw [reassoc_of% hGA, hsq]
 
 end Stacks.DerivedCategoryComparisons
 

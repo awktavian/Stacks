@@ -22,6 +22,8 @@ the represented step of the chart dictionary of Stacks 085L.
 * [Stacks Project, Tag 085L](https://stacks.math.columbia.edu/tag/085L)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_zariskiDirectImageNatTrans
+
 @[expose] public noncomputable section
 
 universe u

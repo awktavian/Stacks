@@ -87,22 +87,22 @@ open `Spec R = V` with `R` Noetherian, and a presentation of `A` over `R` by `n`
 in `𝒪_{X,x}` by the `(n - r) × (n - r)` minors of `(∂f_j/∂x_i)`. -/
 theorem stalk_fittingIdeal_eq_map_minorIdeal_jacobian
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (r : ℕ) (x : X)
-    (U : X.affineOpens) (hxU : x ∈ U.1) {V : S.Opens} (hV : IsAffineOpen V)
+    (U : X.affineOpens) (hxU : x ∈ U.val) {V : S.Opens} (hV : IsAffineOpen V)
     (hUV : (U : X.Opens) ≤ f ⁻¹ᵁ V) [IsNoetherianRing Γ(S, V)] :
     letI := Stacks.Smooth.algebraAppLE f hUV
-    letI := finitePresentation_appLE f U.2 hV hUV
+    letI := finitePresentation_appLE f U.property hV hUV
     IdealSheafData.stalk (fittingIdeal (Scheme.Hom.relativeDifferentials f) (r : ℤ)) x =
       (minorIdeal (Matrix.of fun i j =>
-        aeval (Algebra.Presentation.ofFinitePresentation Γ(S, V) Γ(X, U.1)).val
+        aeval (Algebra.Presentation.ofFinitePresentation Γ(S, V) Γ(X, U.val)).val
           (pderiv i ((Algebra.Presentation.ofFinitePresentation
-            Γ(S, V) Γ(X, U.1)).relation j)))
-        (Algebra.Presentation.ofFinitePresentationVars Γ(S, V) Γ(X, U.1) - r)).map
-        (X.presheaf.germ U.1 x hxU).hom := by
+            Γ(S, V) Γ(X, U.val)).relation j)))
+        (Algebra.Presentation.ofFinitePresentationVars Γ(S, V) Γ(X, U.val) - r)).map
+        (X.presheaf.germ U.val x hxU).hom := by
   let := Stacks.Smooth.algebraAppLE f hUV
-  have := finitePresentation_appLE f U.2 hV hUV
+  have := finitePresentation_appLE f U.property hV hUV
   rw [stalk_fittingIdeal_relativeDifferentials f (r : ℤ) x U hxU hV hUV,
     Stacks.Curves.fittingIdeal_kaehlerDifferential_eq_minorIdeal_jacobian
-      (Algebra.Presentation.ofFinitePresentation Γ(S, V) Γ(X, U.1)) r]
+      (Algebra.Presentation.ofFinitePresentation Γ(S, V) Γ(X, U.val)) r]
 
 /-- **The Fitting-ideal condition of Tag 0C4D at a closed point, in the affine chart.** The
 stalk at a closed point `x` of the `r`-th Fitting ideal sheaf of `Ω_{X/S}` is the maximal ideal
@@ -110,33 +110,33 @@ of `𝒪_{X,x}` exactly when the Jacobian minors of a finite presentation of `Γ
 prime of `x` modulo its square. -/
 theorem stalk_fittingIdeal_eq_maximalIdeal_iff
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (r : ℕ) (x : X)
-    (U : X.affineOpens) (hxU : x ∈ U.1) (hx : IsClosed ({x} : Set X))
+    (U : X.affineOpens) (hxU : x ∈ U.val) (hx : IsClosed ({x} : Set X))
     {V : S.Opens} (hV : IsAffineOpen V) (hUV : (U : X.Opens) ≤ f ⁻¹ᵁ V)
     [IsNoetherianRing Γ(S, V)] :
     letI := Stacks.Smooth.algebraAppLE f hUV
-    letI := finitePresentation_appLE f U.2 hV hUV
+    letI := finitePresentation_appLE f U.property hV hUV
     let N := minorIdeal (Matrix.of fun i j =>
-        aeval (Algebra.Presentation.ofFinitePresentation Γ(S, V) Γ(X, U.1)).val
+        aeval (Algebra.Presentation.ofFinitePresentation Γ(S, V) Γ(X, U.val)).val
           (pderiv i ((Algebra.Presentation.ofFinitePresentation
-            Γ(S, V) Γ(X, U.1)).relation j)))
-        (Algebra.Presentation.ofFinitePresentationVars Γ(S, V) Γ(X, U.1) - r)
+            Γ(S, V) Γ(X, U.val)).relation j)))
+        (Algebra.Presentation.ofFinitePresentationVars Γ(S, V) Γ(X, U.val) - r)
     (IdealSheafData.stalk (fittingIdeal (Scheme.Hom.relativeDifferentials f) (r : ℤ)) x =
           IsLocalRing.maximalIdeal (X.presheaf.stalk x) ↔
-        N ⊔ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal ^ 2 =
-          (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) := by
+        N ⊔ (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal ^ 2 =
+          (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) := by
   let := Stacks.Smooth.algebraAppLE f hUV
-  have hfp := finitePresentation_appLE f U.2 hV hUV
+  have hfp := finitePresentation_appLE f U.property hV hUV
   intro N
-  have hft : Algebra.FiniteType Γ(S, V) Γ(X, U.1) := inferInstance
-  have hnoethU : IsNoetherianRing Γ(X, U.1) :=
-    Algebra.FiniteType.isNoetherianRing Γ(S, V) Γ(X, U.1)
-  let := TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨x, hxU⟩ : U.1)
+  have hft : Algebra.FiniteType Γ(S, V) Γ(X, U.val) := inferInstance
+  have hnoethU : IsNoetherianRing Γ(X, U.val) :=
+    Algebra.FiniteType.isNoetherianRing Γ(S, V) Γ(X, U.val)
+  let := TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨x, hxU⟩ : U.val)
   have hloc : IsLocalization.AtPrime (X.presheaf.stalk x)
-      (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal := U.2.isLocalization_stalk ⟨x, hxU⟩
-  have hmax : (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.IsMaximal :=
-    U.2.primeIdealOf_isMaximal_of_isClosed ⟨x, hxU⟩ hx
+      (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal := U.property.isLocalization_stalk ⟨x, hxU⟩
+  have hmax : (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.IsMaximal :=
+    U.property.primeIdealOf_isMaximal_of_isClosed ⟨x, hxU⟩ hx
   have hnoethS : IsNoetherianRing (X.presheaf.stalk x) :=
-    IsLocalization.isNoetherianRing (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl _ hnoethU
+    IsLocalization.isNoetherianRing (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl _ hnoethU
   rw [stalk_fittingIdeal_eq_map_minorIdeal_jacobian f r x U hxU hV hUV]
   exact IsLocalRing.map_atPrime_eq_maximalIdeal_iff _ (X.presheaf.stalk x)
 
@@ -147,29 +147,30 @@ over presentations instead of using the arbitrary choice made by
 point to be used. -/
 theorem stalk_fittingIdeal_eq_maximalIdeal_iff_of_presentation
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (r : ℕ) (x : X)
-    (U : X.affineOpens) (hxU : x ∈ U.1) (hx : IsClosed ({x} : Set X))
+    (U : X.affineOpens) (hxU : x ∈ U.val) (hx : IsClosed ({x} : Set X))
     {V : S.Opens} (hV : IsAffineOpen V) (hUV : (U : X.Opens) ≤ f ⁻¹ᵁ V)
     [IsNoetherianRing Γ(S, V)] :
     letI := Stacks.Smooth.algebraAppLE f hUV
-    ∀ {n m : ℕ} (P : Algebra.Presentation Γ(S, V) Γ(X, U.1) (Fin n) (Fin m)),
+    ∀ {n m : ℕ} (P : Algebra.Presentation Γ(S, V) Γ(X, U.val) (Fin n) (Fin m)),
       (IdealSheafData.stalk (fittingIdeal (Scheme.Hom.relativeDifferentials f) (r : ℤ)) x =
           IsLocalRing.maximalIdeal (X.presheaf.stalk x) ↔
         minorIdeal (Matrix.of fun (i : Fin n) (j : Fin m) =>
             aeval P.val (pderiv i (P.relation j))) (n - r) ⊔
-          (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal ^ 2 = (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) := by
+          (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal ^ 2 =
+              (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) := by
   let := Stacks.Smooth.algebraAppLE f hUV
-  have hfp := finitePresentation_appLE f U.2 hV hUV
+  have hfp := finitePresentation_appLE f U.property hV hUV
   intro n m P
-  have hft : Algebra.FiniteType Γ(S, V) Γ(X, U.1) := inferInstance
-  have hnoethU : IsNoetherianRing Γ(X, U.1) :=
-    Algebra.FiniteType.isNoetherianRing Γ(S, V) Γ(X, U.1)
-  let := TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨x, hxU⟩ : U.1)
+  have hft : Algebra.FiniteType Γ(S, V) Γ(X, U.val) := inferInstance
+  have hnoethU : IsNoetherianRing Γ(X, U.val) :=
+    Algebra.FiniteType.isNoetherianRing Γ(S, V) Γ(X, U.val)
+  let := TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨x, hxU⟩ : U.val)
   have hloc : IsLocalization.AtPrime (X.presheaf.stalk x)
-      (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal := U.2.isLocalization_stalk ⟨x, hxU⟩
-  have hmax : (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.IsMaximal :=
-    U.2.primeIdealOf_isMaximal_of_isClosed ⟨x, hxU⟩ hx
+      (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal := U.property.isLocalization_stalk ⟨x, hxU⟩
+  have hmax : (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.IsMaximal :=
+    U.property.primeIdealOf_isMaximal_of_isClosed ⟨x, hxU⟩ hx
   have hnoethS : IsNoetherianRing (X.presheaf.stalk x) :=
-    IsLocalization.isNoetherianRing (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl _ hnoethU
+    IsLocalization.isNoetherianRing (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl _ hnoethU
   rw [stalk_fittingIdeal_relativeDifferentials f (r : ℤ) x U hxU hV hUV,
     Stacks.Curves.fittingIdeal_kaehlerDifferential_eq_minorIdeal_jacobian P r]
   exact IsLocalRing.map_atPrime_eq_maximalIdeal_iff _ (X.presheaf.stalk x)
@@ -183,12 +184,12 @@ the `r`-th Fitting ideal sheaf of `Ω_{X/S}` is the maximal ideal of `𝒪_{X,x}
 `K[[x_1, …, x_n]] / (f)`. -/
 theorem stalk_fittingIdeal_eq_maximalIdeal_iff_jacobianMinorIdealModulo
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (r : ℕ) (x : X)
-    (U : X.affineOpens) (hxU : x ∈ U.1) (hx : IsClosed ({x} : Set X))
+    (U : X.affineOpens) (hxU : x ∈ U.val) (hx : IsClosed ({x} : Set X))
     {V : S.Opens} (hV : IsAffineOpen V) (hUV : (U : X.Opens) ≤ f ⁻¹ᵁ V)
     [IsNoetherianRing Γ(S, V)] (K : Type u) [Field K] (e : Γ(S, V) ≃+* K) :
     letI := Stacks.Smooth.algebraAppLE f hUV
-    ∀ {n m : ℕ} (P : Algebra.Presentation Γ(S, V) Γ(X, U.1) (Fin n) (Fin m))
-      (_hv : ∀ i, P.val i ∈ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal)
+    ∀ {n m : ℕ} (P : Algebra.Presentation Γ(S, V) Γ(X, U.val) (Fin n) (Fin m))
+      (_hv : ∀ i, P.val i ∈ (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal)
       (hJ : Ideal.span (Set.range fun j =>
           MvPolynomial.map (e : Γ(S, V) →+* K) (P.relation j)) ≤
         MvPolynomial.idealOfVars (Fin n) K),
@@ -217,8 +218,8 @@ theorem stalk_fittingIdeal_eq_maximalIdeal_iff_jacobianMinorIdealModulo
               (MvPolynomial.coeToMvPowerSeries.ringHom (σ := Fin n) (R := K)))) := by
   let := Stacks.Smooth.algebraAppLE f hUV
   intro n m P hv hJ
-  have hmax : (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.IsMaximal :=
-    U.2.primeIdealOf_isMaximal_of_isClosed ⟨x, hxU⟩ hx
+  have hmax : (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.IsMaximal :=
+    U.property.primeIdealOf_isMaximal_of_isClosed ⟨x, hxU⟩ hx
   rw [stalk_fittingIdeal_eq_maximalIdeal_iff_of_presentation f r x U hxU hx hV hUV P,
     Stacks.Curves.sup_sq_eq_iff_jacobianMinorIdealModulo_of_ringEquiv K e P hv (n - r) hJ]
 

@@ -123,7 +123,7 @@ unchanged by restricting the section to a smaller open containing that point. -/
 lemma ofSection_map_section
     {g : ((Z : TopCat.{u}) : Type u) → ((Y : TopCat.{u}) : Type u)}
     {W : Opens ((Z : TopCat.{u}) : Type u)} {V V' : Opens ((Y : TopCat.{u}) : Type u)}
-    (k : V' ⟶ V) (hV : ∀ z : W, g z.1 ∈ V) (hV' : ∀ z : W, g z.1 ∈ V')
+    (k : V' ⟶ V) (hV : ∀ z : W, g z.val ∈ V) (hV' : ∀ z : W, g z.val ∈ V')
     (s : 𝒢.obj (op V)) :
     ofSection (g := g) (𝒢 := typePresheaf 𝒢) hV'
         (ConcreteCategory.hom (𝒢.map k.op) s) =
@@ -138,7 +138,7 @@ This is the form in which `ofSection_map_section` absorbs the restriction maps p
 lemma ofSection_eq_of_map_eq
     {g : ((Z : TopCat.{u}) : Type u) → ((Y : TopCat.{u}) : Type u)}
     {W : Opens ((Z : TopCat.{u}) : Type u)} {V₁ V₂ : Opens ((Y : TopCat.{u}) : Type u)}
-    (m : V₁ ⟶ V₂) (h₁ : ∀ z : W, g z.1 ∈ V₁) (h₂ : ∀ z : W, g z.1 ∈ V₂)
+    (m : V₁ ⟶ V₂) (h₁ : ∀ z : W, g z.val ∈ V₁) (h₂ : ∀ z : W, g z.val ∈ V₂)
     (s₁ : 𝒢.obj (op V₁)) (s₂ : 𝒢.obj (op V₂))
     (he : s₁ = ConcreteCategory.hom (𝒢.map m.op) s₂) :
     ofSection (g := g) (𝒢 := typePresheaf 𝒢) h₁ s₁ =
@@ -160,8 +160,8 @@ lemma mapOut_comp {f : Z ⟶ Y} {H H' : (Z : TopCat.{u}).Presheaf AddCommGrpCat.
 lemma abelianPresheaf_map_ofSection
     {g : ((Z : TopCat.{u}) : Type u) → ((Y : TopCat.{u}) : Type u)}
     {A B : Opens ((Z : TopCat.{u}) : Type u)} (m : B ⟶ A)
-    {V : Opens ((Y : TopCat.{u}) : Type u)} (hV : ∀ z : A, g z.1 ∈ V)
-    (hV' : ∀ z : B, g z.1 ∈ V) (s : 𝒢.obj (op V)) :
+    {V : Opens ((Y : TopCat.{u}) : Type u)} (hV : ∀ z : A, g z.val ∈ V)
+    (hV' : ∀ z : B, g z.val ∈ V) (s : 𝒢.obj (op V)) :
     ConcreteCategory.hom ((abelianPresheaf g 𝒢).map m.op)
         (ofSection (g := g) (𝒢 := typePresheaf 𝒢) hV s) =
       ofSection (g := g) (𝒢 := typePresheaf 𝒢) hV' s := rfl
@@ -196,10 +196,10 @@ abbrev pullSheaf (k : K) : (c.pt : TopCat.{u}).Sheaf AddCommGrpCat.{u} :=
 /-- The open `pᵢ⁻¹V` of the vertex is carried into `f_a⁻¹V` by `pⱼ`. -/
 lemma mem_stageOpen {j i : K} (a : j ⟶ i) (V : Opens ((E.obj i : TopCat.{u}) : Type u))
     (z : (Opens.map (c.π.app i).hom.base).obj V) :
-    projFun c j z.1 ∈ (Opens.map (E.map a).hom.base).obj V := by
-  show ConcreteCategory.hom (E.map a).hom.base (projFun c j z.1) ∈ V
+    projFun c j z.val ∈ (Opens.map (E.map a).hom.base).obj V := by
+  change ConcreteCategory.hom (E.map a).hom.base (projFun c j z.val) ∈ V
   rw [projFun_comp]
-  exact z.2
+  exact z.property
 
 /-! ### The transition maps -/
 
@@ -253,7 +253,7 @@ lemma transUnit_app_apply {j i : K} (a : j ⟶ i)
 /-- **The transition map `pᵢ⁻¹Fᵢ ⟶ pⱼ⁻¹Fⱼ` of the pullback system on the vertex of `c`**: the
 unique morphism out of the germ model whose composite with the unit is `transUnit a`. -/
 def trans {j i : K} (a : j ⟶ i) : (pullSheaf c i).presheaf ⟶ (pullSheaf c j).presheaf :=
-  GermPullback.mapOut (c.π.app i).hom.base (transUnit c a) (pullSheaf c j).2
+  GermPullback.mapOut (c.π.app i).hom.base (transUnit c a) (pullSheaf c j).property
 
 /-- **A morphism out of `pᵢ⁻¹Fᵢ` into a sheaf is determined by its values on the germwise
 pullbacks of the sections of `Fᵢ`.**  Both morphisms solve the same mapping-out problem for the
@@ -265,10 +265,10 @@ lemma pull_hom_ext {i : K} {H : (c.pt : TopCat.{u}).Presheaf AddCommGrpCat.{u}}
         (s : (E.obj i).presheaf.obj (op V)),
       ψ₁.app (op ((Opens.map (c.π.app i).hom.base).obj V))
           (GermPullback.ofSection (g := projFun c i)
-            (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.2) s) =
+            (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.property) s) =
         ψ₂.app (op ((Opens.map (c.π.app i).hom.base).obj V))
           (GermPullback.ofSection (g := projFun c i)
-            (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.2) s)) :
+            (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.property) s)) :
     ψ₁ = ψ₂ := by
   set φ := GermPullback.toPushforwardPresheaf (c.π.app i).hom.base (E.obj i).presheaf ≫
     (TopCat.Presheaf.pushforward AddCommGrpCat.{u} (c.π.app i).hom.base).map ψ₁ with hφ
@@ -286,8 +286,8 @@ lemma pull_hom_ext {i : K} {H : (c.pt : TopCat.{u}).Presheaf AddCommGrpCat.{u}}
 vertex carried into `V` by `pᵢ`. -/
 lemma trans_ofSection {j i : K} (a : j ⟶ i)
     {W : Opens ((c.pt : TopCat.{u}) : Type u)} {V : Opens ((E.obj i : TopCat.{u}) : Type u)}
-    (hV : ∀ z : W, projFun c i z.1 ∈ V)
-    (hV' : ∀ z : W, projFun c j z.1 ∈ (Opens.map (E.map a).hom.base).obj V)
+    (hV : ∀ z : W, projFun c i z.val ∈ V)
+    (hV' : ∀ z : W, projFun c j z.val ∈ (Opens.map (E.map a).hom.base).obj V)
     (s : (E.obj i).presheaf.obj (op V)) :
     (trans c a).app (op W)
         (GermPullback.ofSection (g := projFun c i)
@@ -300,7 +300,7 @@ lemma trans_ofSection {j i : K} (a : j ⟶ i)
         (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) hV s)
       = GermPullback.localValue (c.π.app i).hom.base (transUnit c a) hV s :=
     GermPullback.appValue_ofSection (c.π.app i).hom.base (transUnit c a)
-      (pullSheaf c j).2 hV s
+      (pullSheaf c j).property hV s
   rw [h1, GermPullback.localValue, transUnit_app_apply]
   rfl
 
@@ -323,17 +323,17 @@ germwise pullback of an `f`-image of `s`, and the two images agree because the c
 `E.map (b ≫ a) = E.map b ≫ E.map a` identifies them up to a restriction between *equal* opens. -/
 lemma trans_comp {k j i : K} (b : k ⟶ j) (a : j ⟶ i) :
     trans c (b ≫ a) = trans c a ≫ trans c b := by
-  refine pull_hom_ext c (pullSheaf c k).2 fun V s ↦ ?_
+  refine pull_hom_ext c (pullSheaf c k).property fun V s ↦ ?_
   have hmle : (Opens.map (E.map (b ≫ a)).hom.base).obj V ≤
       (Opens.map (E.map b).hom.base).obj ((Opens.map (E.map a).hom.base).obj V) := by
     rw [E.map_comp]
     exact le_rfl
-  have hmem2 : ∀ z : (Opens.map (c.π.app i).hom.base).obj V, projFun c k z.1 ∈
+  have hmem2 : ∀ z : (Opens.map (c.π.app i).hom.base).obj V, projFun c k z.val ∈
       (Opens.map (E.map b).hom.base).obj ((Opens.map (E.map a).hom.base).obj V) :=
     fun z ↦ hmle (mem_stageOpen c (b ≫ a) V z)
   have hR : (trans c a ≫ trans c b).app (op ((Opens.map (c.π.app i).hom.base).obj V))
         (GermPullback.ofSection (g := projFun c i)
-          (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.2) s) =
+          (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.property) s) =
       GermPullback.ofSection (g := projFun c k)
         (𝒢 := GermPullback.typePresheaf (E.obj k).presheaf) hmem2
         (ConcreteCategory.hom ((E.map b).hom.c.app
@@ -341,9 +341,9 @@ lemma trans_comp {k j i : K} (b : k ⟶ j) (a : j ⟶ i) :
           (ConcreteCategory.hom ((E.map a).hom.c.app (op V)) s)) :=
     (congrArg (fun t ↦ ConcreteCategory.hom
         ((trans c b).app (op ((Opens.map (c.π.app i).hom.base).obj V))) t)
-        (trans_ofSection c a (fun z ↦ z.2) (mem_stageOpen c a V) s)).trans
+        (trans_ofSection c a (fun z ↦ z.property) (mem_stageOpen c a V) s)).trans
       (trans_ofSection c b (mem_stageOpen c a V) hmem2 _)
-  rw [trans_ofSection c (b ≫ a) (fun z ↦ z.2) (mem_stageOpen c (b ≫ a) V) s, hR]
+  rw [trans_ofSection c (b ≫ a) (fun z ↦ z.property) (mem_stageOpen c (b ≫ a) V) s, hR]
   refine GermPullback.ofSection_eq_of_map_eq (E.obj k).presheaf (homOfLE hmle)
     (mem_stageOpen c (b ≫ a) V) hmem2 _ _ ?_
   exact hom_c_app_apply_eq_map (E.map_comp b a) V _ s
@@ -351,13 +351,13 @@ lemma trans_comp {k j i : K} (b : k ⟶ j) (a : j ⟶ i) :
 /-- **The transition map at an identity is the identity**, by the same argument as `trans_comp`
 with the identity law `E.map (𝟙 i) = 𝟙 (E.obj i)` in place of the cocycle law. -/
 lemma trans_id (i : K) : trans c (𝟙 i) = 𝟙 (pullSheaf c i).presheaf := by
-  refine pull_hom_ext c (pullSheaf c i).2 fun V s ↦ ?_
+  refine pull_hom_ext c (pullSheaf c i).property fun V s ↦ ?_
   have hmle : (Opens.map (E.map (𝟙 i)).hom.base).obj V ≤ V := by
     rw [E.map_id]
     exact le_rfl
-  rw [trans_ofSection c (𝟙 i) (fun z ↦ z.2) (mem_stageOpen c (𝟙 i) V) s]
+  rw [trans_ofSection c (𝟙 i) (fun z ↦ z.property) (mem_stageOpen c (𝟙 i) V) s]
   refine GermPullback.ofSection_eq_of_map_eq (E.obj i).presheaf (homOfLE hmle)
-    (mem_stageOpen c (𝟙 i) V) (fun z ↦ z.2) _ _ ?_
+    (mem_stageOpen c (𝟙 i) V) (fun z ↦ z.property) _ _ ?_
   exact hom_c_app_apply_eq_map (E.map_id i) V _ s
 
 /-- **The pullback system on the vertex of an abstract cone**: the functor
@@ -381,7 +381,7 @@ def coleg (k : K) : (pullSheaf c k).presheaf ⟶ c.pt.presheaf :=
 /-- `coleg k` sends a germwise pullback to the local value prescribed by the sheaf component of
 the `k`-th cone projection. -/
 lemma coleg_ofSection (k : K) {W : Opens ((c.pt : TopCat.{u}) : Type u)}
-    {V : Opens ((E.obj k : TopCat.{u}) : Type u)} (hV : ∀ z : W, projFun c k z.1 ∈ V)
+    {V : Opens ((E.obj k : TopCat.{u}) : Type u)} (hV : ∀ z : W, projFun c k z.val ∈ V)
     (s : (E.obj k).presheaf.obj (op V)) :
     (coleg c k).app (op W)
         (GermPullback.ofSection (g := projFun c k)
@@ -415,12 +415,12 @@ lemma trans_comp_coleg {j i : K} (a : j ⟶ i) : trans c a ≫ coleg c j = coleg
     rw [← ConcreteCategory.comp_apply, ← c.pt.presheaf.map_comp, hid]
   have hL : (trans c a ≫ coleg c j).app (op ((Opens.map (c.π.app i).hom.base).obj V))
         (GermPullback.ofSection (g := projFun c i)
-          (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.2) s) =
+          (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.property) s) =
       GermPullback.localValue (c.π.app j).hom.base (c.π.app j).hom.c
         (mem_stageOpen c a V) (ConcreteCategory.hom ((E.map a).hom.c.app (op V)) s) :=
     (congrArg (fun t ↦ ConcreteCategory.hom
         ((coleg c j).app (op ((Opens.map (c.π.app i).hom.base).obj V))) t)
-      (trans_ofSection c a (fun z ↦ z.2) (mem_stageOpen c a V) s)).trans
+      (trans_ofSection c a (fun z ↦ z.property) (mem_stageOpen c a V) s)).trans
       (coleg_ofSection c j (mem_stageOpen c a V) _)
   have hcw : ConcreteCategory.hom ((c.π.app j).hom.c.app
         (op ((Opens.map (E.map a).hom.base).obj V)))
@@ -429,7 +429,7 @@ lemma trans_comp_coleg {j i : K} (a : j ⟶ i) : trans c a ≫ coleg c j = coleg
         (fun m ↦ op ((Opens.map m).obj V)) (baseEq c a).symm)))
         (ConcreteCategory.hom ((c.π.app i).hom.c.app (op V)) s) := by
     exact hom_c_app_apply_eq_map (c.w a) V _ s
-  rw [hL, coleg_ofSection c i (fun z ↦ z.2) s]
+  rw [hL, coleg_ofSection c i (fun z ↦ z.property) s]
   simp only [GermPullback.localValue, Functor.const_obj_obj]
   rw [hid, hcw]
   exact hcomp _ _ _
@@ -458,8 +458,8 @@ leaves a restriction between two *equal* opens of the vertex, which `Subsingleto
 `GermPullback.abelianPresheaf_map_ofSection` absorb, and what remains is exactly the naturality
 of `s` evaluated on a germwise pullback through `trans_ofSection`. -/
 lemma leg_pushAdj_comp (s : Cocone (pullSystem c)) {i j : K} (a : i ⟶ j) :
-    leg c s.pt.presheaf s.pt.2 i (pushAdj c s.pt.presheaf i (s.ι.app (op i)).hom) ≫ E.map a =
-      leg c s.pt.presheaf s.pt.2 j (pushAdj c s.pt.presheaf j (s.ι.app (op j)).hom) := by
+    leg c s.pt.presheaf s.pt.property i (pushAdj c s.pt.presheaf i (s.ι.app (op i)).hom) ≫ E.map a =
+      leg c s.pt.presheaf s.pt.property j (pushAdj c s.pt.presheaf j (s.ι.app (op j)).hom) := by
   refine InducedCategory.hom_ext
     (AlgebraicGeometry.PresheafedSpace.ext _ _ (baseEq c a) ?_)
   refine NatTrans.ext (funext fun V ↦ ConcreteCategory.hom_ext _ _ fun t ↦ ?_)
@@ -473,11 +473,11 @@ lemma leg_pushAdj_comp (s : Cocone (pullSystem c)) {i j : K} (a : i ⟶ j) :
     have hgoal := ConcreteCategory.congr_hom (NatTrans.congr_app hnat
       (op ((Opens.map (c.π.app j).hom.base).obj V)))
       (GermPullback.ofSection (g := projFun c j)
-        (𝒢 := GermPullback.typePresheaf (E.obj j).presheaf) (fun z ↦ z.2) t)
+        (𝒢 := GermPullback.typePresheaf (E.obj j).presheaf) (fun z ↦ z.property) t)
     have hR : ConcreteCategory.hom ((trans c a ≫ (s.ι.app (op i)).hom).app
           (op ((Opens.map (c.π.app j).hom.base).obj V)))
           (GermPullback.ofSection (g := projFun c j)
-            (𝒢 := GermPullback.typePresheaf (E.obj j).presheaf) (fun z ↦ z.2) t) =
+            (𝒢 := GermPullback.typePresheaf (E.obj j).presheaf) (fun z ↦ z.property) t) =
         ConcreteCategory.hom ((s.ι.app (op i)).hom.app
           (op ((Opens.map (c.π.app j).hom.base).obj V)))
           (GermPullback.ofSection (g := projFun c i)
@@ -485,23 +485,23 @@ lemma leg_pushAdj_comp (s : Cocone (pullSystem c)) {i j : K} (a : i ⟶ j) :
             (ConcreteCategory.hom ((E.map a).hom.c.app (op V)) t)) :=
       congrArg (fun x ↦ ConcreteCategory.hom ((s.ι.app (op i)).hom.app
           (op ((Opens.map (c.π.app j).hom.base).obj V))) x)
-        (trans_ofSection c a (fun z ↦ z.2) (mem_stageOpen c a V) t)
+        (trans_ofSection c a (fun z ↦ z.property) (mem_stageOpen c a V) t)
     refine Eq.trans ?_ (hR.symm.trans hgoal)
     refine Eq.trans ?_ (congrArg (fun x ↦ ConcreteCategory.hom
         ((s.ι.app (op i)).hom.app (op ((Opens.map (c.π.app j).hom.base).obj V))) x)
       (GermPullback.abelianPresheaf_map_ofSection (E.obj i).presheaf
-        (homOfLE (le_of_eq hWeq.symm)) (fun z ↦ z.2) (mem_stageOpen c a V)
+        (homOfLE (le_of_eq hWeq.symm)) (fun z ↦ z.property) (mem_stageOpen c a V)
         (ConcreteCategory.hom ((E.map a).hom.c.app (op V)) t)))
     refine Eq.trans ?_ (NatTrans.naturality_apply (s.ι.app (op i)).hom
       (homOfLE (le_of_eq hWeq.symm)).op
       (GermPullback.ofSection (g := projFun c i)
-        (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.2)
+        (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.property)
         (ConcreteCategory.hom ((E.map a).hom.c.app (op V)) t))).symm
     refine congrArg (fun mm ↦ ConcreteCategory.hom (s.pt.presheaf.map mm)
       (ConcreteCategory.hom ((s.ι.app (op i)).hom.app
         (op ((Opens.map (c.π.app i).hom.base).obj ((Opens.map (E.map a).hom.base).obj V))))
         (GermPullback.ofSection (g := projFun c i)
-          (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.2)
+          (𝒢 := GermPullback.typePresheaf (E.obj i).presheaf) (fun z ↦ z.property)
           (ConcreteCategory.hom ((E.map a).hom.c.app (op V)) t)))) ?_
     exact Subsingleton.elim
       (α := op ((Opens.map (c.π.app i).hom.base).obj
@@ -513,10 +513,10 @@ lemma leg_pushAdj_comp (s : Cocone (pullSystem c)) {i j : K} (a : i ⟶ j) :
 legs.  This is `existsUnique_mapOut_pull_eq` read through `coleg_comp` and `leg_pushAdj_comp`. -/
 theorem existsUnique_desc_pullCocone (hc : IsLimit c) (s : Cocone (pullSystem c)) :
     ∃! g : c.pt.presheaf ⟶ s.pt.presheaf, ∀ k, coleg c k ≫ g = (s.ι.app (op k)).hom := by
-  obtain ⟨g, hg, hgu⟩ := existsUnique_mapOut_pull_eq c s.pt.presheaf s.pt.2 hc
+  obtain ⟨g, hg, hgu⟩ := existsUnique_mapOut_pull_eq c s.pt.presheaf s.pt.property hc
     (fun k ↦ (s.ι.app (op k)).hom) (fun a ↦ leg_pushAdj_comp c s a)
-  exact ⟨g, fun k ↦ (coleg_comp c s.pt.2 g k).trans (hg k),
-    fun g' hg' ↦ hgu g' fun k ↦ (coleg_comp c s.pt.2 g' k).symm.trans (hg' k)⟩
+  exact ⟨g, fun k ↦ (coleg_comp c s.pt.property g k).trans (hg k),
+    fun g' hg' ↦ hgu g' fun k ↦ (coleg_comp c s.pt.property g' k).symm.trans (hg' k)⟩
 
 /-- **The sheaf on the vertex of a limiting cone of abelian sheafed spaces is the colimit of the
 germ-model inverse images of the sheaves at the stages.**  Unlike

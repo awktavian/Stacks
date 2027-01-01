@@ -354,7 +354,7 @@ private theorem injective_stalk_gradedDesc
     (hvalue : letI := stalkAlgebra p x
       ∀ w : Fin k → ((modulesStalkFunctor U x).obj (adicQuotient p I (n + 1) F)),
       iH (((modulesStalkFunctor U x).map (C := U.Modules)
-            (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).2) e)).hom
+            (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).property) e)).hom
           (stalkOfTuple x (specialFibre p I F) fun i => tH (w i))) =
         ∑ i, algebraMap A (U.presheaf.stalk x) ((rep i : A)) • w i)
     (hsum : letI := stalkAlgebra p x
@@ -373,7 +373,7 @@ private theorem injective_stalk_gradedDesc
     (hrsurj : Function.Surjective rH) :
     Function.Injective
       ((modulesStalkFunctor U x).map (C := U.Modules)
-        (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).2) e)).hom := by
+        (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).property) e)).hom := by
   classical
   let := stalkAlgebra p x
   let := stalkBaseModule p F x
@@ -435,7 +435,7 @@ private theorem surjective_stalk_gradedDesc
     (hvalue : letI := stalkAlgebra p x
       ∀ w : Fin k → ((modulesStalkFunctor U x).obj (adicQuotient p I (n + 1) F)),
       iH (((modulesStalkFunctor U x).map (C := U.Modules)
-            (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).2) e)).hom
+            (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).property) e)).hom
           (stalkOfTuple x (specialFibre p I F) fun i => tH (w i))) =
         ∑ i, algebraMap A (U.presheaf.stalk x) ((rep i : A)) • w i)
     (hsum : letI := stalkAlgebra p x
@@ -450,7 +450,7 @@ private theorem surjective_stalk_gradedDesc
     (hiinj : Function.Injective iH) :
     Function.Surjective
       ((modulesStalkFunctor U x).map (C := U.Modules)
-        (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).2) e)).hom := by
+        (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).property) e)).hom := by
   classical
   let := stalkAlgebra p x
   let := stalkBaseModule p F x
@@ -497,7 +497,7 @@ theorem bijective_stalk_gradedDesc [IsNoetherianRing A] [I.IsMaximal] (hflat : F
       adicProj p I 1 F)
     (x : U) :
     Function.Bijective ((modulesStalkFunctor U x).map (C := U.Modules)
-      (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).2) e)).hom := by
+      (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).property) e)).hom := by
   classical
   let := stalkAlgebra p x
   let := stalkBaseModule p F x
@@ -518,13 +518,13 @@ theorem bijective_stalk_gradedDesc [IsNoetherianRing A] [I.IsMaximal] (hflat : F
   -- The value of the morphism on stalks.
   have hvalue : ∀ w : Fin k → ((modulesStalkFunctor U x).obj (adicQuotient p I (n + 1) F)),
       iH (((modulesStalkFunctor U x).map (C := U.Modules)
-          (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).2) e)).hom
+          (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).property) e)).hom
         (stalkOfTuple x (specialFibre p I F) fun i => tH (w i))) =
         ∑ i, algebraMap A (U.presheaf.stalk x) ((rep i : A)) • w i := by
     intro w
     refine Eq.trans (stalk_idealPowerDesc_apply (adicQuotient p I (n + 1) F) n
       (adicFiltration_adicQuotient_eq_bot p I n F)
-      (fun i V => restrictMemIdealPow_baseScalarMap p n ((rep i).2) V) e rfl x w) ?_
+      (fun i V => restrictMemIdealPow_baseScalarMap p n ((rep i).property) V) e rfl x w) ?_
     exact Finset.sum_congr rfl fun i _ =>
       congrArg (· • w i) (stalkAlgebra_algebraMap p x ((rep i : A))).symm
   -- The scalar action of `A` on the two stalks, through the local ring.
@@ -574,7 +574,7 @@ theorem exists_isIso_gradedDesc [IsNoetherianRing A] [I.IsMaximal] (hflat : Flat
   choose rep hrep using fun i : Fin k =>
     Submodule.Quotient.mk_surjective (I • (⊤ : Submodule A ↥(I ^ n)))
       (e₀.symm (Pi.single i (1 : A ⧸ I)))
-  refine ⟨k, fun i => (rep i : A), fun i => (rep i).2, ?_⟩
+  refine ⟨k, fun i => (rep i : A), fun i => (rep i).property, ?_⟩
   refine AlgebraicGeometry.isIso_of_forall_modulesStalk _ fun x => ?_
   rw [ConcreteCategory.isIso_iff_bijective]
   exact bijective_stalk_gradedDesc p I n F hflat e₀ rep (fun i => (hrep i).symm) e he x
@@ -591,8 +591,8 @@ theorem exists_isoDirectSum_gradedPiece [IsNoetherianRing A] [I.IsMaximal]
     ∃ k : ℕ, Nonempty ((⨁ fun _ : Fin k => specialFibre p I F) ≅
       (gradedPiece p I n F).toSheafOfModules) := by
   obtain ⟨k, a, ha, hiso⟩ := exists_isIso_gradedDesc p I n F hflat
-    (specialFibreIso p I n F).1 (specialFibreIso p I n F).2
-  exact ⟨k, ⟨asIso (gradedDesc p I n F a ha (specialFibreIso p I n F).1)⟩⟩
+    (specialFibreIso p I n F).val (specialFibreIso p I n F).property
+  exact ⟨k, ⟨asIso (gradedDesc p I n F a ha (specialFibreIso p I n F).val)⟩⟩
 
 end Desc
 

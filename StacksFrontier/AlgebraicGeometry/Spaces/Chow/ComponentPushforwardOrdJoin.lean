@@ -112,27 +112,27 @@ theorem componentDivisorCycle_apply_eq_finsum_branch_on_component
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (V : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
     (hV : Z.ambientGenericPoint D.site D.base D.base_mem ∈
-      subspacePointSet D.site D.base D.base_mem X V.1.subspace)
-    (Z' : IntegralClosedSubspace D.site D.base D.base_mem V.1.subspace.toFunctor)
+      subspacePointSet D.site D.base D.base_mem X V.val.subspace)
+    (Z' : IntegralClosedSubspace D.site D.base D.base_mem V.val.subspace.toFunctor)
     (hZ' : IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
-      V.1.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.1.isClosedSubspace.2 Z' = Z)
+      V.val.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.val.isClosedSubspace.2 Z' = Z)
     (hdimZ : deltaDimension D sX Z = n - 1)
     (W : SmallEtale D.site D.base D.base_mem X)
-    [IsAffine W.obj.left.left.1] [IsReduced W.obj.left.left.1]
-    [IsLocallyNoetherian W.obj.left.left.1] [IsAffine (chartScheme W)]
+    [IsAffine W.obj.left.left.obj] [IsReduced W.obj.left.left.obj]
+    [IsLocallyNoetherian W.obj.left.left.obj] [IsAffine (chartScheme W)]
     (w : chartScheme W)
     (hw : chartSchemeToPoints D.site D.base D.base_mem X W w =
       Z.ambientGenericPoint D.site D.base D.base_mem)
     [IsNoetherianRing ((chartScheme W).presheaf.stalk w)]
     [Ring.KrullDimLE 1 ((chartScheme W).presheaf.stalk w)] :
-    (data.toEtaleComponentDivisorData.componentDivisorCycle V).1 Z' =
+    (data.toEtaleComponentDivisorData.componentDivisorCycle V).val Z' =
       ∑ᶠ p : {p : ↥(minimalPrimes ((chartScheme W).presheaf.stalk w)) //
           ((componentOfBranch D.site D.base D.base_mem hX.1
               (D.isDecentSpace_of_isGood sX hX) W w
-              (minimalPrimesEquivPrimeSpectrum _ p)).1 :
-            irreducibleComponents (points D.site D.base D.base_mem X)).1 =
-            subspacePointSet D.site D.base D.base_mem X V.1.subspace},
-        Ring.minimalPrimeOrd p.1
+              (minimalPrimesEquivPrimeSpectrum _ p)).val :
+            irreducibleComponents (points D.site D.base D.base_mem X)).val =
+            subspacePointSet D.site D.base D.base_mem X V.val.subspace},
+        Ring.minimalPrimeOrd p.val
           ((chartScheme W).totalFractionRingToStalkFractionRing w
             (rationalFunctionsToTotalFractionRing D.site D.base D.base_mem hY.1 W.obj.left
               (W.obj.hom ≫ f)
@@ -144,55 +144,55 @@ theorem componentDivisorCycle_apply_eq_finsum_branch_on_component
   have hcod := data.codimension_eq_one_of_deltaDimension_pushforward_eq V Z' (hZ' ▸ hdimZ)
   rw [data.componentDivisorCycle_apply_eq_ord V Z' hcod]
   have hmem : chartSchemeToPoints D.site D.base D.base_mem X W w ∈
-      subspacePointSet D.site D.base D.base_mem X V.1.subspace := hw ▸ hV
-  set W' := closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 V.1.subspace
-    V.1.isClosedSubspace W with hW'
+      subspacePointSet D.site D.base D.base_mem X V.val.subspace := hw ▸ hV
+  set W' := closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 V.val.subspace
+    V.val.isClosedSubspace W with hW'
   obtain ⟨w', hproj⟩ := exists_closedSubspaceBaseChangeChartProj_eq D.site D.base D.base_mem
-    hX.1 V.1.subspace V.1.isClosedSubspace W w hmem
+    hX.1 V.val.subspace V.val.isClosedSubspace W w hmem
   subst hproj
   have := isClosedImmersion_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-    V.1.subspace V.1.isClosedSubspace W
-  have hgood := isGood_integralClosedSubspace D sX hX V.1
+    V.val.subspace V.val.isClosedSubspace W
+  have hgood := isGood_integralClosedSubspace D sX hX V.val
   have : IsAffine (chartScheme W') :=
     isAffine_of_isAffineHom (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-      V.1.subspace V.1.isClosedSubspace W)
-  have : IsAffine W'.obj.left.left.1 := ‹IsAffine (chartScheme W')›
+      V.val.subspace V.val.isClosedSubspace W)
+  have : IsAffine W'.obj.left.left.obj := ‹IsAffine (chartScheme W')›
   have : IsReduced (chartScheme W') :=
-    isReduced_chartScheme_of_isIntegralSpace V.1.isClosedSubspace.1 V.1.isIntegralSpace _
-  have : IsReduced W'.obj.left.left.1 := ‹IsReduced (chartScheme W')›
+    isReduced_chartScheme_of_isIntegralSpace V.val.isClosedSubspace.1 V.val.isIntegralSpace _
+  have : IsReduced W'.obj.left.left.obj := ‹IsReduced (chartScheme W')›
   have : IsLocallyNoetherian (chartScheme W') :=
-    isLocallyNoetherian_chartScheme_of_isGood D (V.1.subspace.ι ≫ sX) hgood _
-  have : IsLocallyNoetherian W'.obj.left.left.1 := ‹IsLocallyNoetherian (chartScheme W')›
+    isLocallyNoetherian_chartScheme_of_isGood D (V.val.subspace.ι ≫ sX) hgood _
+  have : IsLocallyNoetherian W'.obj.left.left.obj := ‹IsLocallyNoetherian (chartScheme W')›
   have : IsNoetherianRing ((chartScheme W').presheaf.stalk w') :=
-    isNoetherianRing_stalk_chartScheme_of_isGood D (V.1.subspace.ι ≫ sX) hgood _ w'
-  have : T0Space (points D.site D.base D.base_mem V.1.subspace.toFunctor) :=
-    t0Space_points_of_isDecentSpace D.site D.base D.base_mem V.1.isClosedSubspace.1
-      V.1.isIntegralSpace.2.1
+    isNoetherianRing_stalk_chartScheme_of_isGood D (V.val.subspace.ι ≫ sX) hgood _ w'
+  have : T0Space (points D.site D.base D.base_mem V.val.subspace.toFunctor) :=
+    t0Space_points_of_isDecentSpace D.site D.base D.base_mem V.val.isClosedSubspace.1
+      V.val.isIntegralSpace.2.1
   have hgenP : (Z'.toPrimeDivisor D.site D.base D.base_mem hgood.1 hcod).genericPoint D.site
-        D.base D.base_mem V.1.subspace.toFunctor =
+        D.base D.base_mem V.val.subspace.toFunctor =
       Z'.ambientGenericPoint D.site D.base D.base_mem :=
     IsGenericPoint.eq
       ((Z'.toPrimeDivisor D.site D.base D.base_mem hgood.1 hcod).isGenericPoint_genericPoint
-        D.site D.base D.base_mem V.1.subspace.toFunctor)
+        D.site D.base D.base_mem V.val.subspace.toFunctor)
       (Z'.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem
-        V.1.isClosedSubspace.1)
-  have hw' : chartSchemeToPoints D.site D.base D.base_mem V.1.subspace.toFunctor W' w' =
+        V.val.isClosedSubspace.1)
+  have hw' : chartSchemeToPoints D.site D.base D.base_mem V.val.subspace.toFunctor W' w' =
       (Z'.toPrimeDivisor D.site D.base D.base_mem hgood.1 hcod).genericPoint D.site D.base
-        D.base_mem V.1.subspace.toFunctor := by
+        D.base_mem V.val.subspace.toFunctor := by
     rw [hgenP]
     refine (isClosedEmbedding_pointsMap_of_isClosedImmersion D.site D.base D.base_mem hX.1
-      V.1.isClosedSubspace.2).injective ?_
+      V.val.isClosedSubspace.2).injective ?_
     rw [← chartSchemeToPoints_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-      V.1.subspace V.1.isClosedSubspace W w', hw, ← hZ',
+      V.val.subspace V.val.isClosedSubspace W w', hw, ← hZ',
       IntegralClosedSubspace.ambientGenericPoint_pushforward D.site D.base D.base_mem hX.1
-        V.1.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.1.isClosedSubspace.2 Z']
+        V.val.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.val.isClosedSubspace.2 Z']
   have : Ring.KrullDimLE 1 ((chartScheme W').presheaf.stalk w') :=
     (Z'.toPrimeDivisor D.site D.base D.base_mem hgood.1 hcod).krullDimLE_chartStalk
-      D.site D.base D.base_mem V.1.isClosedSubspace.1 V.1.isIntegralSpace.2.1 W' w' hw'
+      D.site D.base D.base_mem V.val.isClosedSubspace.1 V.val.isIntegralSpace.2.1 W' w' hw'
   exact ord_rationalFunctionMap_eq_finsum_branch_on_component D.site D.base D.base_mem hX.1
-    (D.isDecentSpace_of_isGood sX hX) hY.1 hintY hetale V.1.subspace V.1.isClosedSubspace
-    V.2.2.2 V.1.isClosedSubspace.1 V.1.isIntegralSpace V.1.isIntegralSpace.2.1
-    (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D (V.1.subspace.ι ≫ sX) hgood)
+    (D.isDecentSpace_of_isGood sX hX) hY.1 hintY hetale V.val.subspace V.val.isClosedSubspace
+    V.property.2.2 V.val.isClosedSubspace.1 V.val.isIntegralSpace V.val.isIntegralSpace.2.1
+    (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D (V.val.subspace.ι ≫ sX) hgood)
     (data.dom V) _ W w' hw' hg.unit
 
 /-! ### The partition of the branches at a named point -/
@@ -211,13 +211,13 @@ theorem _root_.AlgebraicGeometry.Space.finsum_minimalPrimes_eq_finsum_componentS
     (F : ↥(minimalPrimes ((chartScheme W).presheaf.stalk u)) → M) :
     ∑ᶠ p : ↥(minimalPrimes ((chartScheme W).presheaf.stalk u)), F p =
       ∑ᶠ V : {V : IrreducibleComponentSubspace B S hS hX //
-          x ∈ subspacePointSet B S hS X V.1.subspace},
+          x ∈ subspacePointSet B S hS X V.val.subspace},
         ∑ᶠ p : {p : ↥(minimalPrimes ((chartScheme W).presheaf.stalk u)) //
             ((componentOfBranch B S hS hX hdec W u
-                (minimalPrimesEquivPrimeSpectrum _ p)).1 :
-              irreducibleComponents (points B S hS X)).1 =
-              subspacePointSet B S hS X V.1.1.subspace},
-          F p.1 := by
+                (minimalPrimesEquivPrimeSpectrum _ p)).val :
+              irreducibleComponents (points B S hS X)).val =
+              subspacePointSet B S hS X V.val.val.subspace},
+          F p.val := by
   subst hx
   exact finsum_minimalPrimes_eq_finsum_componentSubspace B S hS hX hdec W u hfin F
 
@@ -246,17 +246,17 @@ theorem componentPushforwardCoeff_eq_ord_of_chart
     (hdimZ : deltaDimension D sX Z = n - 1)
     (r : ∀ V : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
       Z.ambientGenericPoint D.site D.base D.base_mem ∈
-        subspacePointSet D.site D.base D.base_mem X V.1.subspace →
-      IntegralClosedSubspace D.site D.base D.base_mem V.1.subspace.toFunctor)
+        subspacePointSet D.site D.base D.base_mem X V.val.subspace →
+      IntegralClosedSubspace D.site D.base D.base_mem V.val.subspace.toFunctor)
     (hr : ∀ (V : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
       (hV : Z.ambientGenericPoint D.site D.base D.base_mem ∈
-        subspacePointSet D.site D.base D.base_mem X V.1.subspace),
+        subspacePointSet D.site D.base D.base_mem X V.val.subspace),
       IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
-        V.1.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.1.isClosedSubspace.2
+        V.val.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.val.isClosedSubspace.2
         (r V hV) = Z)
     (W : SmallEtale D.site D.base D.base_mem X)
-    [IsAffine W.obj.left.left.1] [IsReduced W.obj.left.left.1]
-    [IsLocallyNoetherian W.obj.left.left.1] [IsAffine (chartScheme W)]
+    [IsAffine W.obj.left.left.obj] [IsReduced W.obj.left.left.obj]
+    [IsLocallyNoetherian W.obj.left.left.obj] [IsAffine (chartScheme W)]
     (w : chartScheme W)
     (hw : chartSchemeToPoints D.site D.base D.base_mem X W w =
       Z.ambientGenericPoint D.site D.base D.base_mem)
@@ -268,13 +268,13 @@ theorem componentPushforwardCoeff_eq_ord_of_chart
       Z'.genericPoint D.site D.base D.base_mem Y) :
     data.toEtaleComponentDivisorData.componentPushforwardCoeff Z =
       (integralSpaceFractionEmbedding D sY hY hintY).ord hg.unit Z' := by
-  have : IsAffine (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.1 :=
-    ‹IsAffine W.obj.left.left.1›
-  have : IsReduced (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.1 :=
-    ‹IsReduced W.obj.left.left.1›
+  have : IsAffine (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.obj :=
+    ‹IsAffine W.obj.left.left.obj›
+  have : IsReduced (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.obj :=
+    ‹IsReduced W.obj.left.left.obj›
   have : IsLocallyNoetherian
-      (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.1 :=
-    ‹IsLocallyNoetherian W.obj.left.left.1›
+      (etaleChartComp D.site D.base D.base_mem hetale W).obj.left.left.obj :=
+    ‹IsLocallyNoetherian W.obj.left.left.obj›
   have hfin : Finite ↥(minimalPrimes ((chartScheme W).presheaf.stalk w)) :=
     (minimalPrimes.finite_of_isNoetherianRing _).to_subtype
   have hY' := PrimeDivisor.ord_eq_finsum_minimalPrimeOrd_etaleChartComp D.site D.base D.base_mem
@@ -295,8 +295,9 @@ theorem componentPushforwardCoeff_eq_ord_of_chart
   refine Eq.trans ?_ (Eq.trans hpart.symm hY'.symm)
   rw [data.componentPushforwardCoeff_eq_finsum_componentDivisorCycle Z r hr]
   refine finsum_congr fun V => ?_
-  exact data.componentDivisorCycle_apply_eq_finsum_branch_on_component Z V.1 V.2 (r V.1 V.2)
-    (hr V.1 V.2) hdimZ W w hw
+  exact data.componentDivisorCycle_apply_eq_finsum_branch_on_component Z V.val V.property (r V.val
+      V.property)
+    (hr V.val V.property) hdimZ W w hw
 
 end EtaleComponentDivisorDataOfGood
 

@@ -119,7 +119,7 @@ theorem hodgeCohomologyOneIsoComponent_inv_hodgeFirstChernClassModule
 first Chern class of the class of the module in `Stacks.Picard.ofScheme X`, read through the
 identification. -/
 theorem hodgeFirstChernClassModule_picardClassOf (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     hodgeFirstChernClassModule f (Stacks.WeilCohomology.picardClassOf X L hL) =
       (hodgeCohomologyOneIsoComponent f).hom.hom (Scheme.Hom.hodgeFirstChernClass f
         (Stacks.SheafOfModules.picardClass X.toRingedSpace.presheaf

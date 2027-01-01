@@ -113,16 +113,16 @@ attribute [local implicit_reducible] MorphismOfSchemeFamilies.ofRestrictBase
 variable {𝒰 : PreZeroHypercover.{u} S}
   (h𝒰 : Presieve.ofArrows 𝒰.X 𝒰.f ∈ Scheme.fpqcPrecoverage S) (D : DescentData 𝒰.f)
   (hD : ∀ U : S.affineOpens, ((MorphismOfSchemeFamilies.pullbackFunctor
-    (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.1)).functor.obj D).IsFamilyEffective)
+    (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.val)).functor.obj D).IsFamilyEffective)
   {X : Scheme.{u}}
   (c : ∀ U : S.affineOpens, (affineChart D hD U).base.left ⟶ X)
-  (hcres : ∀ {V U : S.affineOpens} (h : V.1 ≤ U.1), res h𝒰 D hD h ≫ c U = c V)
+  (hcres : ∀ {V U : S.affineOpens} (h : V.val ≤ U.val), res h𝒰 D hD h ≫ c U = c V)
 
 /-- The projection of the `i`-th component of the datum onto the glued scheme, assembled from
 the projections of the chosen charts over the affine opens of the base. -/
 def globalProj (i : 𝒰.I₀) : (D.obj i).left ⟶ X :=
   Scheme.glueOverAffinePreimages ((D.obj i).hom ≫ 𝒰.f i)
-    (fun U ↦ (restrictBaseObjIso 𝒰 D U.1 i).hom ≫ (affineChart D hD U).proj i ≫ c U)
+    (fun U ↦ (restrictBaseObjIso 𝒰 D U.val i).hom ≫ (affineChart D hD U).proj i ≫ c U)
     (fun U V hUV ↦ by
       rw [← Category.assoc, homOfLE_comp_restrictBaseObjIso 𝒰 D hUV i, Category.assoc]
       exact whisker_eq _ ((proj_comp_res_assoc h𝒰 D hD hUV i (c V)).symm.trans
@@ -132,8 +132,8 @@ def globalProj (i : 𝒰.I₀) : (D.obj i).left ⟶ X :=
 `U` of the base is the projection of the chosen chart over `U` followed by `c U`. -/
 @[reassoc]
 lemma ι_globalProj (U : S.affineOpens) (i : 𝒰.I₀) :
-    ((((D.obj i).hom ≫ 𝒰.f i) ⁻¹ᵁ U.1).ι) ≫ globalProj h𝒰 D hD c hcres i =
-      (restrictBaseObjIso 𝒰 D U.1 i).hom ≫ (affineChart D hD U).proj i ≫ c U :=
+    ((((D.obj i).hom ≫ 𝒰.f i) ⁻¹ᵁ U.val).ι) ≫ globalProj h𝒰 D hD c hcres i =
+      (restrictBaseObjIso 𝒰 D U.val i).hom ≫ (affineChart D hD U).proj i ≫ c U :=
   Scheme.ι_glueOverAffinePreimages _ _ _ U
 
 end Global

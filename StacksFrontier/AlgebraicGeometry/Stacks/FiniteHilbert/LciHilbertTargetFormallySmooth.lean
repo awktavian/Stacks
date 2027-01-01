@@ -60,25 +60,26 @@ with its deformation problem solved by
 theorem isFormallySmoothOnObjects_lciFiniteHilbertToTarget
     (hFrep : IsRepresentableByAlgebraicSpaces B S hS F)
     (hFflat : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsFlat B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (hFlfp : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsLocallyOfFinitePresentation B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨P, hP⟩)).hom) :
     IsFormallySmoothOnObjects B S hS
       (lciFiniteHilbertFibered (isFiberedInGroupoids_lciFiniteHilbertCategory
         (FiniteHilbert.hasOpenLciLocus (d := d) hFrep hFflat hFlfp)))

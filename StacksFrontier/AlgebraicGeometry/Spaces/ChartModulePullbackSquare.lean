@@ -134,7 +134,7 @@ def modulePullbackCommSquareIso {X' X Z' Z : AlgebraicSpaces B S hS} {γ : X' �
 module. -/
 theorem modulePullbackCommSquareIso_hom_app_tail {X X' Z' Z : AlgebraicSpaces B S hS}
     {γ : X' ⟶ Z'} {cZ : Z' ⟶ Z} {cX : X' ⟶ X} {a : X ⟶ Z} (hsq : γ ≫ cZ = cX ≫ a)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) :
     (eqToIso (congrArg (fun k ↦ modulePullback B S hS k) hsq) ≪≫
         (modulePullbackCompIso B S hS cX a).symm).hom.app G =
       (eqToIso (congrArg (fun k ↦ modulePullback B S hS k) hsq)).hom.app G ≫
@@ -166,7 +166,7 @@ commutation of the square, and the inverse of `AlgebraicGeometry.Space.modulePul
 `cX` and `a`, is the composite of the three components at `G`. -/
 theorem modulePullbackCommSquareIso_hom_app {X' X Z' Z : AlgebraicSpaces B S hS} {γ : X' ⟶ Z'}
     {cZ : Z' ⟶ Z} {cX : X' ⟶ X} {a : X ⟶ Z} (hsq : γ ≫ cZ = cX ≫ a)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullbackCompIso B S hS γ cZ ≪≫
           eqToIso (congrArg (fun k ↦ modulePullback B S hS k) hsq) ≪≫
             (modulePullbackCompIso B S hS cX a).symm).hom.app G =
@@ -189,8 +189,8 @@ terminate (see the implementation note on
 `AlgebraicGeometry.Space.modulePullbackCommSquareIso_hom_app_eqToHom`).  Here every instance
 matches on the nose and the lemma is pure substitution. -/
 theorem comp_comp_val_app_apply {X' : AlgebraicSpaces B S hS}
-    {A A' A'' A''' : Modules.{u, u} B S hS X'.1 X'.2}
-    (φ : A ⟶ A') (ψ : A' ⟶ A'') (χ : A'' ⟶ A''') (T : (SmallEtale B S hS X'.1)ᵒᵖ)
+    {A A' A'' A''' : Modules.{u, u} B S hS X'.obj X'.property}
+    (φ : A ⟶ A') (ψ : A' ⟶ A'') (χ : A'' ⟶ A''') (T : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (s : A.val.obj T) :
     (φ ≫ ψ ≫ χ).val.app T s = χ.val.app T (ψ.val.app T (φ.val.app T s)) :=
   rfl
@@ -209,7 +209,7 @@ no longer substitutable — in
 `AlgebraicGeometry.Space.modulePullbackCommSquareIso_hom_app_eqToHom` it is the commutation of a
 square — and instantiating this lemma there costs nothing. -/
 theorem modulePullback_eqToIso_hom_app {X Y : AlgebraicSpaces B S hS} {f g : X ⟶ Y} (h : f = g)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     (eqToIso (congrArg (fun k ↦ modulePullback B S hS k) h)).hom.app G =
       eqToHom (congrArg (fun k ↦ (modulePullback B S hS k).obj G) h) := by
   subst h
@@ -224,7 +224,7 @@ Proved by substituting the equality of morphisms, for the reason recorded on
 comparison readable on a section at all, since projecting the underlying map of presheaves out
 of the transport itself is exactly the question the kernel cannot answer. -/
 theorem modulePullback_eqToHom_val_app_apply {X Y : AlgebraicSpaces B S hS} {f g : X ⟶ Y}
-    (h : f = g) (G : Modules.{u, u} B S hS Y.1 Y.2) (T : (SmallEtale B S hS X.1)ᵒᵖ)
+    (h : f = g) (G : Modules.{u, u} B S hS Y.obj Y.property) (T : (SmallEtale B S hS X.obj)ᵒᵖ)
     (s : ((modulePullback B S hS f).obj G).val.obj T) :
     (eqToHom (congrArg (fun k ↦ (modulePullback B S hS k).obj G) h)).val.app T s =
       eqToHom (congrArg (fun k ↦ ((modulePullback B S hS k).obj G).val.obj T) h) s := by
@@ -262,7 +262,7 @@ cost, and `AlgebraicGeometry.Space.modulePullback_eqToHom_val_app_apply` avoids 
 altogether by substituting the equality of morphisms before the projection is asked for. -/
 theorem modulePullbackCommSquareIso_hom_app_eqToHom {X' X Z' Z : AlgebraicSpaces B S hS}
     {γ : X' ⟶ Z'} {cZ : Z' ⟶ Z} {cX : X' ⟶ X} {a : X ⟶ Z} (hsq : γ ≫ cZ = cX ≫ a)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullbackCommSquareIso B S hS hsq).hom.app G =
       (modulePullbackCompIso B S hS γ cZ).hom.app G ≫
         eqToHom (congrArg (fun k ↦ (modulePullback B S hS k).obj G) hsq) ≫
@@ -277,8 +277,8 @@ three factors.  One `congrArg` of
 because the deterministic budget is per declaration. -/
 private theorem modulePullbackCommSquareIso_hom_app_val_app_composite
     {X' X Z' Z : AlgebraicSpaces B S hS} {γ : X' ⟶ Z'} {cZ : Z' ⟶ Z} {cX : X' ⟶ X} {a : X ⟶ Z}
-    (hsq : γ ≫ cZ = cX ≫ a) (G : Modules.{u, u} B S hS Z.1 Z.2)
-    (T : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (hsq : γ ≫ cZ = cX ≫ a) (G : Modules.{u, u} B S hS Z.obj Z.property)
+    (T : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (s : ((modulePullback B S hS cZ ⋙ modulePullback B S hS γ).obj G).val.obj T) :
     ((modulePullbackCommSquareIso B S hS hsq).hom.app G).val.app T s =
       ((modulePullbackCompIso B S hS γ cZ).hom.app G ≫
@@ -290,8 +290,8 @@ private theorem modulePullbackCommSquareIso_hom_app_val_app_composite
 `AlgebraicGeometry.Space.comp_comp_val_app_apply` instantiated at them. -/
 private theorem modulePullbackCommSquareIso_hom_app_val_app_split
     {X' X Z' Z : AlgebraicSpaces B S hS} {γ : X' ⟶ Z'} {cZ : Z' ⟶ Z} {cX : X' ⟶ X} {a : X ⟶ Z}
-    (hsq : γ ≫ cZ = cX ≫ a) (G : Modules.{u, u} B S hS Z.1 Z.2)
-    (T : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (hsq : γ ≫ cZ = cX ≫ a) (G : Modules.{u, u} B S hS Z.obj Z.property)
+    (T : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (s : ((modulePullback B S hS cZ ⋙ modulePullback B S hS γ).obj G).val.obj T) :
     ((modulePullbackCompIso B S hS γ cZ).hom.app G ≫
         eqToHom (congrArg (fun k ↦ (modulePullback B S hS k).obj G) hsq) ≫
@@ -316,7 +316,7 @@ contributes is discharged here.  The three factors are read off one at a time, t
 `AlgebraicGeometry.Space.modulePullbackCommSquareIso_hom_app_eqToHom`. -/
 theorem modulePullbackCommSquareIso_hom_app_val_app {X' X Z' Z : AlgebraicSpaces B S hS}
     {γ : X' ⟶ Z'} {cZ : Z' ⟶ Z} {cX : X' ⟶ X} {a : X ⟶ Z} (hsq : γ ≫ cZ = cX ≫ a)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) (T : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (G : Modules.{u, u} B S hS Z.obj Z.property) (T : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (s : ((modulePullback B S hS cZ ⋙ modulePullback B S hS γ).obj G).val.obj T) :
     ((modulePullbackCommSquareIso B S hS hsq).hom.app G).val.app T s =
       ((modulePullbackCompIso B S hS cX a).inv.app G).val.app T
@@ -397,7 +397,7 @@ theorem chartModuleRestrictionBaseChangeIso_hom_app_eq_commSquare (a : X ⟶ Z)
     {V : SmallEtale B S hS Z.obj} {W : SmallEtale B S hS X.obj}
     (g : W.obj.left ⟶ V.obj.left)
     (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) :
     (chartModuleRestrictionBaseChangeIso B S hS a g hg).hom.app G =
       (modulePullbackCommSquareIso B S hS
         (chartSpaceMapOver_comp_chartToSpace B S hS a g hg)).hom.app G :=
@@ -418,7 +418,7 @@ theorem chartModuleRestrictionBaseChangeIso_hom_app (a : X ⟶ Z)
     {V : SmallEtale B S hS Z.obj} {W : SmallEtale B S hS X.obj}
     (g : W.obj.left ⟶ V.obj.left)
     (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) :
     (chartModuleRestrictionBaseChangeIso B S hS a g hg).hom.app G =
       (modulePullbackCompIso B S hS (chartSpaceMapOver B S hS g)
           (chartToSpace B S hS Z V)).hom.app G ≫
@@ -447,8 +447,8 @@ theorem chartModuleRestrictionBaseChangeIso_hom_app_val_app (a : X ⟶ Z)
     {V : SmallEtale B S hS Z.obj} {W : SmallEtale B S hS X.obj}
     (g : W.obj.left ⟶ V.obj.left)
     (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom)
-    (G : Modules.{u, u} B S hS Z.1 Z.2)
-    (T : (SmallEtale B S hS (chartSpace B S hS X W).1)ᵒᵖ)
+    (G : Modules.{u, u} B S hS Z.obj Z.property)
+    (T : (SmallEtale B S hS (chartSpace B S hS X W).obj)ᵒᵖ)
     (s : ((chartModuleRestriction B S hS Z V ⋙
       modulePullback B S hS (chartSpaceMapOver B S hS g)).obj G).val.obj T) :
     ((chartModuleRestrictionBaseChangeIso B S hS a g hg).hom.app G).val.app T s =

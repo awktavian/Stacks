@@ -90,12 +90,12 @@ theorem stalkIdeal_definingIdealOfHom_eq_ker {Z X : Scheme.{u}} (j : Z ⟶ X) [I
     obtain ⟨W, hzW, iWU, iWtop, hW⟩ :=
       Z.presheaf.germ_eq z hzU (by trivial) (j.app U s)
         (0 : Z.presheaf.obj (op ⊤)) hzero'
-    obtain ⟨V, hV, hpre⟩ := j.isEmbedding.isInducing.isOpen_iff.mp W.2
-    let V' : X.Opens := ⟨V ∩ U, hV.inter U.2⟩
+    obtain ⟨V, hV, hpre⟩ := j.isEmbedding.isInducing.isOpen_iff.mp W.is_open'
+    let V' : X.Opens := ⟨V ∩ U, hV.inter U.is_open'⟩
     have hV'U : V' ≤ U := inf_le_right (a := (V : Set X)) (b := (U : Set X))
     have hpreV' : j ⁻¹ᵁ V' = W := by
       ext w
-      change j.base w ∈ V ∩ U ↔ w ∈ W.1
+      change j.base w ∈ V ∩ U ↔ w ∈ W.carrier
       rw [Set.mem_inter_iff]
       refine ⟨fun h => ?_, fun hw => ⟨?_, iWU.le hw⟩⟩
       · rw [← hpre]; exact h.1

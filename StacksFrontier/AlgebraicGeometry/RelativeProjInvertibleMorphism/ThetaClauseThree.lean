@@ -180,39 +180,43 @@ variable {S : Scheme.{u}} {A : SheafGradedAlgebra.{u} S} {T : Scheme.{u}} {f : T
 identification of the glued twist data followed by the comparison of restriction with pull-back. -/
 theorem chartTwistIso_inv_eq (V : S.affineOpens) (n : ℤ) :
     (Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistIso A n V).inv =
-      ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso V.1 V.2 n).inv ≫
-        (Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart V.1 V.2)).hom.app
+      ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso V.val V.property n).inv ≫
+        (Scheme.Modules.restrictFunctorIsoPullback
+            ((relativeProj A).chart V.val V.property)).hom.app
           (Stacks.AlgebraicGeometry.Tag07ZGTwist.relativeTwist A n) := rfl
 
 /-- The inverse of the chart identification of the twists, on sections. -/
 theorem chartTwistIso_inv_val_app (V : S.affineOpens) (n : ℤ)
-    (W : (AlgebraicGeometry.Proj (A.grading V.1)).Opens)
-    (s : (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf (A.grading V.1) n).val.obj
+    (W : (AlgebraicGeometry.Proj (A.grading V.val)).Opens)
+    (s : (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf (A.grading V.val) n).val.obj
       (op W))
-    (hc : W ≤ ((relativeProj A).chart V.1 V.2) ⁻¹ᵁ (((relativeProj A).chart V.1 V.2) ''ᵁ W)) :
+    (hc : W ≤
+        ((relativeProj A).chart V.val V.property) ⁻¹ᵁ
+        (((relativeProj A).chart V.val V.property) ''ᵁ W)) :
     (Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistIso A n V).inv.val.app (op W) s =
-      pullbackSection ((relativeProj A).chart V.1 V.2)
+      pullbackSection ((relativeProj A).chart V.val V.property)
         (Stacks.AlgebraicGeometry.Tag07ZGTwist.relativeTwist A n) _ W hc
-        (((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso V.1 V.2 n).inv.val.app
+        (((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso V.val V.property
+            n).inv.val.app
           (op W) s) := by
   rw [chartTwistIso_inv_eq]
-  exact restrictFunctorIsoPullback_hom_val_app ((relativeProj A).chart V.1 V.2)
+  exact restrictFunctorIsoPullback_hom_val_app ((relativeProj A).chart V.val V.property)
     (Stacks.AlgebraicGeometry.Tag07ZGTwist.relativeTwist A n) W hc _
 
 /-- The source identification of clause (3) is the composite of the pull-back composition
 isomorphisms along `j` and the chart, followed by the chart identification of the twists. -/
 theorem sourceIso_eq (V : S.affineOpens)
-    (j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
+    (j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
     (hj : j ≫ P.globalMorphism (relativeProj A) =
-      (P.affineDatum V.1).glued ≫ (relativeProj A).chart V.1 V.2) (n : ℤ) :
+      (P.affineDatum V.val).glued ≫ (relativeProj A).chart V.val V.property) (n : ℤ) :
     Triple.sourceIso P
         ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩
         V j hj n =
       (Scheme.Modules.pullbackComp j (P.globalMorphism (relativeProj A))).app (Otw A n)
         ≪≫ (Scheme.Modules.pullbackCongr hj).app (Otw A n)
-        ≪≫ (Scheme.Modules.pullbackComp (P.affineDatum V.1).glued
-          ((relativeProj A).chart V.1 V.2)).symm.app (Otw A n)
-        ≪≫ (Scheme.Modules.pullback (P.affineDatum V.1).glued).mapIso
+        ≪≫ (Scheme.Modules.pullbackComp (P.affineDatum V.val).glued
+          ((relativeProj A).chart V.val V.property)).symm.app (Otw A n)
+        ≪≫ (Scheme.Modules.pullback (P.affineDatum V.val).glued).mapIso
           (Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistIso A n V) := rfl
 
 /-- **The source identification of clause (3), on a pulled-back section**: it carries the
@@ -220,34 +224,35 @@ pull-back along `r_{ℒ,ψ}` and then along `j` of the section of `𝒪(n)` over
 `W` to the pull-back along the morphism of [Stacks, Tag 01NK] of the corresponding section of the
 absolute twist. -/
 theorem sourceIso_inv_pullbackSection (V : S.affineOpens)
-    (j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
+    (j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
     (hj : j ≫ P.globalMorphism (relativeProj A) =
-      (P.affineDatum V.1).glued ≫ (relativeProj A).chart V.1 V.2) (n : ℤ)
-    (W : (AlgebraicGeometry.Proj (A.grading V.1)).Opens)
-    (s : (Stacks.AlgebraicGeometry.ProjChartGradedTheta.twistM (A.grading V.1) n).val.obj (op W))
-    (h4 : (P.affineDatum V.1).glued ⁻¹ᵁ W ≤ j ⁻¹ᵁ (P.globalMorphism (relativeProj A) ⁻¹ᵁ
-      ((relativeProj A).chart V.1 V.2 ''ᵁ W))) :
+      (P.affineDatum V.val).glued ≫ (relativeProj A).chart V.val V.property) (n : ℤ)
+    (W : (AlgebraicGeometry.Proj (A.grading V.val)).Opens)
+    (s : (Stacks.AlgebraicGeometry.ProjChartGradedTheta.twistM (A.grading V.val) n).val.obj (op W))
+    (h4 : (P.affineDatum V.val).glued ⁻¹ᵁ W ≤ j ⁻¹ᵁ (P.globalMorphism (relativeProj A) ⁻¹ᵁ
+      ((relativeProj A).chart V.val V.property ''ᵁ W))) :
     (Triple.sourceIso P
         ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩ V j hj
-        n).inv.val.app (op ((P.affineDatum V.1).glued ⁻¹ᵁ W))
-      (pullbackSection (P.affineDatum V.1).glued _ W _ le_rfl s) =
+        n).inv.val.app (op ((P.affineDatum V.val).glued ⁻¹ᵁ W))
+      (pullbackSection (P.affineDatum V.val).glued _ W _ le_rfl s) =
       pullbackSection j ((Scheme.Modules.pullback (P.globalMorphism (relativeProj A))).obj
           (Otw A n)) _ _ h4
         (pullbackSection (P.globalMorphism (relativeProj A)) (Otw A n)
-          ((relativeProj A).chart V.1 V.2 ''ᵁ W) _ le_rfl
-          (((twD A).chartData.chartIso V.1 V.2 n).inv.app W s)) := by
-  have hc := le_preimage_image_opens ((relativeProj A).chart V.1 V.2) W
+          ((relativeProj A).chart V.val V.property ''ᵁ W) _ le_rfl
+          (((twD A).chartData.chartIso V.val V.property n).inv.app W s)) := by
+  have hc := le_preimage_image_opens ((relativeProj A).chart V.val V.property) W
   rw [P.sourceIso_eq V j hj n]
-  exact src_inv_pullbackSection j (P.globalMorphism (relativeProj A)) (P.affineDatum V.1).glued
-    ((relativeProj A).chart V.1 V.2) hj (Otw A n)
+  exact src_inv_pullbackSection j (P.globalMorphism (relativeProj A)) (P.affineDatum V.val).glued
+    ((relativeProj A).chart V.val V.property) hj (Otw A n)
     (Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistIso A n V) W s _ hc
     (chartTwistIso_inv_val_app V n W s hc) h4
 
 /-- The target identification of clause (3) is the composite of the comparisons of restriction
 with pull-back, the pull-back composition isomorphisms along `j`, and `intPullIso`. -/
 theorem targetIso_eq (V : S.affineOpens)
-    (j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
-    (hjι : j ≫ P.coveringOpen.ι = ((P.affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι) (n : ℤ) :
+    (j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
+    (hjι : j ≫ P.coveringOpen.ι = ((P.affineDatum V.val).coveringOpen).ι ≫
+        (f ⁻¹ᵁ V.val).ι) (n : ℤ) :
     Triple.targetIso P
         ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩
         V j hjι n =
@@ -255,12 +260,12 @@ theorem targetIso_eq (V : S.affineOpens)
           P.coveringOpen.ι).app (tensorPowerModule T P.L n))
         ≪≫ (Scheme.Modules.pullbackComp j P.coveringOpen.ι).app _
         ≪≫ (Scheme.Modules.pullbackCongr hjι).app _
-        ≪≫ (Scheme.Modules.pullbackComp ((P.affineDatum V.1).coveringOpen).ι
-              (f ⁻¹ᵁ V.1).ι).symm.app _
-        ≪≫ (Scheme.Modules.pullback ((P.affineDatum V.1).coveringOpen).ι).mapIso
-              (Stacks.AlgebraicGeometry.ProjChartIntPullbackMul.intPullIso (f ⁻¹ᵁ V.1).ι P.L n)
+        ≪≫ (Scheme.Modules.pullbackComp ((P.affineDatum V.val).coveringOpen).ι
+              (f ⁻¹ᵁ V.val).ι).symm.app _
+        ≪≫ (Scheme.Modules.pullback ((P.affineDatum V.val).coveringOpen).ι).mapIso
+              (Stacks.AlgebraicGeometry.ProjChartIntPullbackMul.intPullIso (f ⁻¹ᵁ V.val).ι P.L n)
         ≪≫ ((Scheme.Modules.restrictFunctorIsoPullback
-              ((P.affineDatum V.1).coveringOpen).ι).app _).symm := rfl
+              ((P.affineDatum V.val).coveringOpen).ι).app _).symm := rfl
 
 /-- `pullPow` is [Stacks, Tag 01CD]'s comparison of the integer powers after a pulled-back
 section. -/
@@ -275,23 +280,23 @@ theorem pullPow_eq_pullbackSection (V : S.Opens) (n : ℤ) (O : T.Opens)
 
 /-- **The target identification of clause (3), on a pulled-back section**, is `lam`. -/
 theorem targetIso_hom_pullbackSection (V : S.affineOpens)
-    (j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
-    (hjι : j ≫ P.coveringOpen.ι = ((P.affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι) (n : ℤ)
-    (W : (AlgebraicGeometry.Proj (A.grading V.1)).Opens)
-    (h4 : (P.affineDatum V.1).glued ⁻¹ᵁ W ≤ j ⁻¹ᵁ (P.globalMorphism (relativeProj A) ⁻¹ᵁ
-      ((relativeProj A).chart V.1 V.2 ''ᵁ W)))
-    (t : Γ(tensorPowerModule T P.L n, P.targetOpen V.1 V.2 W)) :
+    (j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
+    (hjι : j ≫ P.coveringOpen.ι = ((P.affineDatum V.val).coveringOpen).ι ≫ (f ⁻¹ᵁ V.val).ι) (n : ℤ)
+    (W : (AlgebraicGeometry.Proj (A.grading V.val)).Opens)
+    (h4 : (P.affineDatum V.val).glued ⁻¹ᵁ W ≤ j ⁻¹ᵁ (P.globalMorphism (relativeProj A) ⁻¹ᵁ
+      ((relativeProj A).chart V.val V.property ''ᵁ W)))
+    (t : Γ(tensorPowerModule T P.L n, P.targetOpen V.val V.property W)) :
     (Triple.targetIso P
         ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩ V j hjι
-        n).hom.val.app (op ((P.affineDatum V.1).glued ⁻¹ᵁ W))
+        n).hom.val.app (op ((P.affineDatum V.val).glued ⁻¹ᵁ W))
       (pullbackSection j ((tensorPowerModule T P.L n).restrict P.coveringOpen.ι) _ _ h4 t) =
-      P.lam V.1 V.2 n W t := by
+      P.lam V.val V.property n W t := by
   rw [P.targetIso_eq V j hjι n]
-  refine (tgt_hom_pullbackSection j P.coveringOpen.ι ((P.affineDatum V.1).coveringOpen).ι
-    (f ⁻¹ᵁ V.1).ι hjι (tensorPowerModule T P.L n)
-    (Stacks.AlgebraicGeometry.ProjChartIntPullbackMul.intPullIso (f ⁻¹ᵁ V.1).ι P.L n) _ _ h4 t
-    (P.sourceOpen_le V.1 V.2 W)).trans ?_
-  exact congrArg _ (P.pullPow_eq_pullbackSection V.1 n _ t).symm
+  refine (tgt_hom_pullbackSection j P.coveringOpen.ι ((P.affineDatum V.val).coveringOpen).ι
+    (f ⁻¹ᵁ V.val).ι hjι (tensorPowerModule T P.L n)
+    (Stacks.AlgebraicGeometry.ProjChartIntPullbackMul.intPullIso (f ⁻¹ᵁ V.val).ι P.L n) _ _ h4 t
+    (P.sourceOpen_le V.val V.property W)).trans ?_
+  exact congrArg _ (P.pullPow_eq_pullbackSection V.val n _ t).symm
 
 /-- `θ` on a pulled-back section is its pushforward form on the section. -/
 theorem theta_app_pullbackSection (n : ℤ) (O : (relativeProj A).scheme.Opens)
@@ -330,8 +335,9 @@ theorem thetaPush_app_chart (V : S.Opens) (hV : IsAffineOpen V) (n : ℤ)
 the inverse image of `θ` along `j : U(ψ') ⟶ U(ψ)`, read through the identifications of its source
 and target, is [Stacks, Tag 01NK]'s `θ` for the induced datum `ψ'`, in every degree. -/
 theorem theta_clauseThree_app (V : S.affineOpens)
-    (j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
-    (hjι : j ≫ P.coveringOpen.ι = ((P.affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι) (n : ℤ) :
+    (j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
+    (hjι : j ≫ P.coveringOpen.ι = ((P.affineDatum V.val).coveringOpen).ι ≫
+        (f ⁻¹ᵁ V.val).ι) (n : ℤ) :
     (Triple.sourceIso P
         ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩ V j
         (P.comp_globalMorphism_eq (relativeProj A) V j hjι) n).inv ≫
@@ -339,58 +345,60 @@ theorem theta_clauseThree_app (V : S.affineOpens)
       (Triple.targetIso P
           ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩ V j hjι
         n).hom =
-      (Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.theta (A.grading V.1)
-        (P.affineDatum V.1)).app n := by
+      (Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.theta (A.grading V.val)
+        (P.affineDatum V.val)).app n := by
   have hj := P.comp_globalMorphism_eq (relativeProj A) V j hjι
-  refine pullback_hom_ext (P.affineDatum V.1).glued fun W s => ?_
-  have hc := le_preimage_image_opens ((relativeProj A).chart V.1 V.2) W
-  have h4 : (P.affineDatum V.1).glued ⁻¹ᵁ W ≤ j ⁻¹ᵁ (P.globalMorphism (relativeProj A) ⁻¹ᵁ
-      ((relativeProj A).chart V.1 V.2 ''ᵁ W)) := by
+  refine pullback_hom_ext (P.affineDatum V.val).glued fun W s => ?_
+  have hc := le_preimage_image_opens ((relativeProj A).chart V.val V.property) W
+  have h4 : (P.affineDatum V.val).glued ⁻¹ᵁ W ≤ j ⁻¹ᵁ (P.globalMorphism (relativeProj A) ⁻¹ᵁ
+      ((relativeProj A).chart V.val V.property ''ᵁ W)) := by
     rw [← Scheme.Hom.comp_preimage, hj]
-    exact (P.affineDatum V.1).glued.preimage_mono hc
+    exact (P.affineDatum V.val).glued.preimage_mono hc
   have a1 := P.sourceIso_inv_pullbackSection V j hj n W s h4
   have a2 := Scheme.Modules.pullbackSection_naturality j (P.theta.app n) _ _ h4
     (pullbackSection (P.globalMorphism (relativeProj A)) (Otw A n)
-      ((relativeProj A).chart V.1 V.2 ''ᵁ W) _ le_rfl
-      (((twD A).chartData.chartIso V.1 V.2 n).inv.app W s))
-  have a3 := P.theta_app_pullbackSection n ((relativeProj A).chart V.1 V.2 ''ᵁ W)
-    (((twD A).chartData.chartIso V.1 V.2 n).inv.app W s)
-  have hs : ((twD A).chartData.chartIso V.1 V.2 n).hom.app W
-      (((twD A).chartData.chartIso V.1 V.2 n).inv.app W s) = s :=
+      ((relativeProj A).chart V.val V.property ''ᵁ W) _ le_rfl
+      (((twD A).chartData.chartIso V.val V.property n).inv.app W s))
+  have a3 := P.theta_app_pullbackSection n ((relativeProj A).chart V.val V.property ''ᵁ W)
+    (((twD A).chartData.chartIso V.val V.property n).inv.app W s)
+  have hs : ((twD A).chartData.chartIso V.val V.property n).hom.app W
+      (((twD A).chartData.chartIso V.val V.property n).inv.app W s) = s :=
     Stacks.AlgebraicGeometry.ProjChartRatioPullbackLocalMul.hom_app_inv_app
-      ((twD A).chartData.chartIso V.1 V.2 n) W s
-  have a4 : (P.thetaPush n).app ((relativeProj A).chart V.1 V.2 ''ᵁ W)
-      (((twD A).chartData.chartIso V.1 V.2 n).inv.app W s) =
-      (P.chartTargetHom V.1 V.2 n).app W
-        ((Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.pushTheta (A.grading V.1)
-          (P.affineDatum V.1) n).app W s) :=
-    (P.thetaPush_app_chart V.1 V.2 n W _).trans ((P.thetaLoc_app V.1 V.2 n W _).trans
-      (congrArg (fun z => (P.chartTargetHom V.1 V.2 n).app W
-        ((Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.pushTheta (A.grading V.1)
-          (P.affineDatum V.1) n).app W z)) hs))
-  have a5 := P.targetIso_hom_pullbackSection V j hjι n W h4 ((P.chartTargetHom V.1 V.2 n).app W
-    ((Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.pushTheta (A.grading V.1)
-      (P.affineDatum V.1) n).app W s))
-  have a6 := P.lam_chartTargetHom_app V.1 V.2 n W
-    ((Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.pushTheta (A.grading V.1)
-      (P.affineDatum V.1) n).app W s)
+      ((twD A).chartData.chartIso V.val V.property n) W s
+  have a4 : (P.thetaPush n).app ((relativeProj A).chart V.val V.property ''ᵁ W)
+      (((twD A).chartData.chartIso V.val V.property n).inv.app W s) =
+      (P.chartTargetHom V.val V.property n).app W
+        ((Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.pushTheta (A.grading V.val)
+          (P.affineDatum V.val) n).app W s) :=
+    (P.thetaPush_app_chart V.val V.property n W
+        _).trans ((P.thetaLoc_app V.val V.property n W _).trans
+      (congrArg (fun z => (P.chartTargetHom V.val V.property n).app W
+        ((Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.pushTheta (A.grading V.val)
+          (P.affineDatum V.val) n).app W z)) hs))
+  have a5 := P.targetIso_hom_pullbackSection V j hjι n W h4 ((P.chartTargetHom V.val
+      V.property n).app W
+    ((Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.pushTheta (A.grading V.val)
+      (P.affineDatum V.val) n).app W s))
+  have a6 := P.lam_chartTargetHom_app V.val V.property n W
+    ((Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.pushTheta (A.grading V.val)
+      (P.affineDatum V.val) n).app W s)
   have rhs := Stacks.AlgebraicGeometry.ProjChartGradedTriple.theta_app_pullbackSection
-    (P.affineDatum V.1) n W s
+    (P.affineDatum V.val) n W s
   refine Eq.trans ?_ rhs.symm
   refine Eq.trans (congrArg (fun z =>
     (Triple.targetIso P
         ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩ V j hjι
-      n).hom.val.app (op ((P.affineDatum V.1).glued ⁻¹ᵁ W))
+      n).hom.val.app (op ((P.affineDatum V.val).glued ⁻¹ᵁ W))
       (((Scheme.Modules.pullback j).map (P.theta.app n)).val.app
-        (op ((P.affineDatum V.1).glued ⁻¹ᵁ W)) z)) a1) ?_
+        (op ((P.affineDatum V.val).glued ⁻¹ᵁ W)) z)) a1) ?_
   refine Eq.trans (congrArg (fun z =>
     (Triple.targetIso P
         ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩ V j hjι
-      n).hom.val.app (op ((P.affineDatum V.1).glued ⁻¹ᵁ W)) z) a2) ?_
+      n).hom.val.app (op ((P.affineDatum V.val).glued ⁻¹ᵁ W)) z) a2) ?_
   refine Eq.trans (congrArg (fun z =>
     (Triple.targetIso P
         ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩ V j hjι
-      n).hom.val.app (op ((P.affineDatum V.1).glued ⁻¹ᵁ W))
+      n).hom.val.app (op ((P.affineDatum V.val).glued ⁻¹ᵁ W))
       (pullbackSection j ((tensorPowerModule T P.L n).restrict P.coveringOpen.ι) _ _ h4 z))
     (a3.trans a4)) ?_
   exact a5.trans a6
@@ -402,7 +410,7 @@ theorem theta_clauseThree_app (V : S.affineOpens)
 theorem isClauseThree_theta :
     Triple.IsClauseThree P
         ⟨P.coveringOpen, P.globalMorphism (relativeProj A), GradedNonnegHom.ofHom P.theta⟩ :=
-  fun V => ⟨P.image_coveringOpen_affineDatum_eq V.2, fun j hjι =>
+  fun V => ⟨P.image_coveringOpen_affineDatum_eq V.property, fun j hjι =>
     ⟨P.comp_globalMorphism_eq (relativeProj A) V j hjι, fun n =>
       P.theta_clauseThree_app V j hjι n⟩⟩
 

@@ -46,11 +46,11 @@ namespace TopCommRingCat
 /-- An isomorphism of topological commutative rings is a local homomorphism of the underlying
 rings: a unit in the target pulls back to a unit. -/
 theorem isLocalHom_val_of_isIso {R S : TopCommRingCat.{u}} (φ : R ⟶ S) [IsIso φ] :
-    IsLocalHom φ.1 := by
-  have e : ((inv φ).1).comp φ.1 = RingHom.id R.α :=
-    congrArg (fun m : R ⟶ R => m.1) (IsIso.hom_inv_id φ)
-  have h : IsLocalHom (((inv φ).1).comp φ.1) := by rw [e]; exact isLocalHom_id R.α
-  exact isLocalHom_of_comp φ.1 (inv φ).1
+    IsLocalHom φ.val := by
+  have e : ((inv φ).val).comp φ.val = RingHom.id R.α :=
+    congrArg (fun m : R ⟶ R => m.val) (IsIso.hom_inv_id φ)
+  have h : IsLocalHom (((inv φ).val).comp φ.val) := by rw [e]; exact isLocalHom_id R.α
+  exact isLocalHom_of_comp φ.val (inv φ).val
 
 end TopCommRingCat
 
@@ -83,7 +83,7 @@ addition a local homomorphism on each stalk. -/
 structure Hom (X Y : LTRS.{u}) : Type u
     extends X.toPresheafedSpace.Hom Y.toPresheafedSpace where
   /-- The map induced on stalks is a local homomorphism of local rings. -/
-  isLocalHom : ∀ x, IsLocalHom (toHom.stalkMap x).1
+  isLocalHom : ∀ x, IsLocalHom (toHom.stalkMap x).val
 
 /-- Morphisms of locally topologically ringed spaces as the arrows of a quiver. -/
 instance : Quiver LTRS.{u} := ⟨Hom⟩
@@ -96,7 +96,7 @@ theorem Hom.ext' {X Y : LTRS.{u}} {f g : X ⟶ Y} (h : f.toHom = g.toHom) : f = 
 
 /-- The stalk map of a morphism of locally topologically ringed spaces is a local
 homomorphism. -/
-instance (X Y : LTRS.{u}) (f : X ⟶ Y) (x : X) : IsLocalHom (f.toHom.stalkMap x).1 :=
+instance (X Y : LTRS.{u}) (f : X ⟶ Y) (x : X) : IsLocalHom (f.toHom.stalkMap x).val :=
   f.isLocalHom x
 
 /-- The identity morphism of a locally topologically ringed space. -/
@@ -112,10 +112,10 @@ the underlying morphisms of presheafed spaces. -/
 def comp {X Y Z : LTRS.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) : X ⟶ Z where
   toHom := (f.toHom ≫ g.toHom : X.toPresheafedSpace ⟶ Z.toPresheafedSpace)
   isLocalHom x := by
-    have hf : IsLocalHom (f.toHom.stalkMap x).1 := f.isLocalHom x
-    have hg : IsLocalHom (g.toHom.stalkMap (f.toHom.base x)).1 := g.isLocalHom _
+    have hf : IsLocalHom (f.toHom.stalkMap x).val := f.isLocalHom x
+    have hg : IsLocalHom (g.toHom.stalkMap (f.toHom.base x)).val := g.isLocalHom _
     rw [PresheafedSpace.stalkMap.comp]
-    exact RingHom.isLocalHom_comp (f.toHom.stalkMap x).1 (g.toHom.stalkMap _).1
+    exact RingHom.isLocalHom_comp (f.toHom.stalkMap x).val (g.toHom.stalkMap _).val
 
 /-- The category `LTRS` of locally topologically ringed spaces. -/
 instance : Category LTRS.{u} where

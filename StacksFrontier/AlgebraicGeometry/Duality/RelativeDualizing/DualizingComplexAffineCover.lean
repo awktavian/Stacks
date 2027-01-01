@@ -51,8 +51,9 @@ No `@[stacks 0A86]` attribute appears below. The content of the tag is the equiv
 reverse implication is proved here only relative to its two ring-theoretic steps, which are
 hypotheses of `Stacks.Duality.isDualizingComplex_of_affineOpenCover` rather than theorems; the
 audit scanner keys on the bare four-character tag, so an attribute on a conditional form would
-render 0A86 formalized. The attribute belongs on the unconditional statement once the two steps
-land.
+render 0A86 formalized. The unconditional statement, which carries the attribute, is
+`Stacks.Duality.isDualizingComplex_iff_exists_affineOpenCover` in
+`StacksFrontier/AlgebraicGeometry/Duality/RelativeDualizing/DualizingComplexCoverCriterion.lean`.
 
 `AlgebraicGeometry.of_affine_open_cover` is stated for a predicate on `X.affineOpens`, whose
 basic opens are spelled `AlgebraicGeometry.Scheme.affineBasicOpen`; the hypotheses below are
@@ -101,9 +102,9 @@ def tildeRestrictDerivedIso :
   letI : PreservesFiniteLimits (Scheme.Modules.restrictFunctor (Spec.map φ)) :=
     Stacks.DerivedQCoh.preservesFiniteLimits_restrictFunctor _
   letI : PreservesFiniteColimits (Scheme.Modules.restrictFunctor (Spec.map φ)) := inferInstance
-  Functor.mapDerivedCategoryCompIso (Iso.refl _) ≪≫
+  Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _) ≪≫
     Functor.mapDerivedCategoryCongr (tildeRestrictIso φ) ≪≫
-    (Functor.mapDerivedCategoryCompIso (Iso.refl _)).symm
+    (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _)).symm
 
 end Stacks.AffineTilde
 
@@ -120,7 +121,8 @@ theorem exists_affineOpenCover_hasDualizingModelOn {K : DerivedCategory X.Module
     (hK : IsDualizingComplex K) :
     ∃ (ι : Type u) (U : ι → X.Opens) (hU : ∀ i, IsAffineOpen (U i)),
       ⨆ i, U i = ⊤ ∧ ∀ i, HasDualizingModelOn K (U i) (hU i) :=
-  ⟨X.affineOpens, fun V => V.1, fun V => V.2, iSup_affineOpens_eq_top X, fun V => hK V.1 V.2⟩
+  ⟨X.affineOpens, fun V => V.val, fun V => V.property, iSup_affineOpens_eq_top X,
+      fun V => hK V.val V.property⟩
 
 /-- **The affine-communication reduction of [Stacks, Tag 0A86].** If carrying a dualizing model
 passes from an affine open to the basic opens of its sections, and descends from a family of
@@ -132,17 +134,17 @@ The two hypotheses are exactly the two steps of the proof of [Stacks, Tag 0A86]:
 [Stacks, Tag 0A7H]. The passage from them to all affine opens is the affine communication
 lemma, which packages [Stacks, Tag 01IW] with the quasi-compactness of an affine open. -/
 theorem isDualizingComplex_of_affineOpenCover {K : DerivedCategory X.Modules}
-    (hbasicOpen : ∀ (V : X.affineOpens) (f : Γ(X, V.1)),
-      HasDualizingModelOn K V.1 V.2 →
-        HasDualizingModelOn K (X.affineBasicOpen f).1 (X.affineBasicOpen f).2)
-    (hspan : ∀ (V : X.affineOpens) (s : Finset Γ(X, V.1)),
-      Ideal.span (s : Set Γ(X, V.1)) = ⊤ →
-        (∀ f : s, HasDualizingModelOn K (X.affineBasicOpen f.1).1
-          (X.affineBasicOpen f.1).2) → HasDualizingModelOn K V.1 V.2)
+    (hbasicOpen : ∀ (V : X.affineOpens) (f : Γ(X, V.val)),
+      HasDualizingModelOn K V.val V.property →
+        HasDualizingModelOn K (X.affineBasicOpen f).val (X.affineBasicOpen f).property)
+    (hspan : ∀ (V : X.affineOpens) (s : Finset Γ(X, V.val)),
+      Ideal.span (s : Set Γ(X, V.val)) = ⊤ →
+        (∀ f : s, HasDualizingModelOn K (X.affineBasicOpen f.val).val
+          (X.affineBasicOpen f.val).property) → HasDualizingModelOn K V.val V.property)
     {ι : Type*} (U : ι → X.Opens) (hU : ∀ i, IsAffineOpen (U i)) (hcov : ⨆ i, U i = ⊤)
     (h : ∀ i, HasDualizingModelOn K (U i) (hU i)) :
     IsDualizingComplex K := fun V hV =>
-  of_affine_open_cover (P := fun W => HasDualizingModelOn K W.1 W.2)
+  of_affine_open_cover (P := fun W => HasDualizingModelOn K W.val W.property)
     (fun i => ⟨U i, hU i⟩) (by simpa using hcov) ⟨V, hV⟩
     (fun W f hW => hbasicOpen W f hW) (fun W s hs hW => hspan W s hs hW) h
 

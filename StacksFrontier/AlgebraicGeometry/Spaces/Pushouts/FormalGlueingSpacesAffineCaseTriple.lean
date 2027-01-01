@@ -39,6 +39,19 @@ universe u
 
 namespace AlgebraicGeometry.Space.FormalGlueingSituation
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_formalGlueingSpacesAffineCaseTriple
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- A pullback of presheaves on the big fppf site, found directly from `HasPullbacks`. -/
+local instance (priority := high) hasPullback_presheaf_formalGlueingSpacesAffineCaseTriple
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (D : FormalGlueingSituation B S hS) (G : (affineLegs D).FullSubcategory)
 
@@ -51,7 +64,7 @@ def affLegY : AlgebraicSpaces B S hS := ⟨G.obj.obj.right.left, G.obj.property.
 /-- The space `V' = V ×_U U'` of a glueing triple. -/
 def affLegV : AlgebraicSpaces B S hS :=
   ⟨((Over.pullback (D.U.fromPreimage D.f)).obj G.obj.obj.left).left,
-    isAlgebraicSpace_pullback B S hS _ _ G.obj.property.2.1 D.spaceV.2 D.spaceU.2⟩
+    isAlgebraicSpace_pullback B S hS _ _ G.obj.property.2.1 D.spaceV.property D.spaceU.property⟩
 
 /-- The leg `U' ⟶ U`. -/
 def affLegUHom : D.affLegU G ⟶ D.spaceU := ObjectProperty.homMk G.obj.obj.left.hom

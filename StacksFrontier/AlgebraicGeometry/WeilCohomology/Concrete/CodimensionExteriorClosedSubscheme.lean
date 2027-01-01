@@ -107,7 +107,7 @@ theorem deltaDimension_pullback_dimPart {N n : ℕ} (hA : RelativeDimension (a �
     (hd : d = N) (c : ℤ) (hc : c = N - n)
     (Z : irreducibleComponents (pullback a (dimPart sV d).ι : Scheme.{u})) :
     deltaDimension (fieldChowSituation k) (pullback.snd a (dimPart sV d).ι ≫ partBase sV d)
-      ⟨Z, Z.2.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩ = (d : ℤ) - c := by
+      ⟨Z, Z.property.1, isClosed_of_mem_irreducibleComponents _ Z.property⟩ = (d : ℤ) - c := by
   subst hd
   have h : RelativeDimension (pullback.fst a (dimPart sV d).ι ≫ a ≫ sV) n :=
     RelativeDimension.comp_isOpenImmersion _ _ hA
@@ -136,7 +136,7 @@ theorem codimensionExteriorProduct_closedSubschemeClass {N M n m : ℕ}
     (fun d ↦ partProdIncl k sV sW p d.down) (fun d ↦ partProdIncl_comp_partBase k sV sW p d.down)
     hdec (p - (c + c'))).injective (funext fun d ↦ ?_)
   obtain ⟨d⟩ := d
-  have hdp : (d : ℕ) ≤ p := Nat.lt_succ_iff.1 d.2
+  have hdp : (d : ℕ) ≤ p := Nat.lt_succ_iff.1 d.isLt
   rw [chowGroupClopenRestrictEquiv_apply, chowGroupClopenRestrictEquiv_apply]
   -- off the part `V_N ×_k W_M` the piece is empty
   by_cases hdN : (d : ℕ) = N ∧ p - d = M

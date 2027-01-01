@@ -142,12 +142,12 @@ public theorem totalChernClassComplex_exteriorPowerComplex_apply
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} V r] (hr : r ≠ 0)
     {K : CochainComplex X.Modules ℤ} (hK : IsExteriorPowerComplex V K)
     (x : Fin r → chowCohomologyComponent C G sX 1)
-    (hroots : D.ch V = (∏ i, oneAddDegreeOne R (x i) : UnitalSeries R).1)
+    (hroots : D.ch V = (∏ i, oneAddDegreeOne R (x i) : UnitalSeries R).val)
     (hwedge : ∀ n ≤ r, D.ch (AlgebraicGeometry.Scheme.Modules.exteriorPower V (n : ℤ))
-      = (rootTotalChern R x ((Finset.univ : Finset (Fin r)).powersetCard n)).1) :
+      = (rootTotalChern R x ((Finset.univ : Finset (Fin r)).powersetCard n)).val) :
     (∀ n, 0 < n → n < r →
-        (totalChernClassComplex C G sX D K (-(r : ℤ)) r).1 n = 0) ∧
-      (totalChernClassComplex C G sX D K (-(r : ℤ)) r).1 r
+        (totalChernClassComplex C G sX D K (-(r : ℤ)) r).val n = 0) ∧
+      (totalChernClassComplex C G sX D K (-(r : ℤ)) r).val r
         = -(Nat.factorial (r - 1) • D.ch V r) := by
   rw [totalChernClassComplex_eq_altExteriorChernProduct C G sX D r hK]
   exact altExteriorChernProduct_apply D V hr x hroots hwedge
@@ -165,12 +165,12 @@ public theorem totalChernClassComplexLocallyBounded_exteriorPowerComplex_apply [
     (hvanish : ∀ n : ℤ, (n < 0 ∨ (r : ℤ) < n) →
       IsZero (AlgebraicGeometry.Scheme.Modules.exteriorPower V n))
     (x : Fin r → chowCohomologyComponent C G sX 1)
-    (hroots : D.ch V = (∏ i, oneAddDegreeOne R (x i) : UnitalSeries R).1)
+    (hroots : D.ch V = (∏ i, oneAddDegreeOne R (x i) : UnitalSeries R).val)
     (hwedge : ∀ n ≤ r, D.ch (AlgebraicGeometry.Scheme.Modules.exteriorPower V (n : ℤ))
-      = (rootTotalChern R x ((Finset.univ : Finset (Fin r)).powersetCard n)).1) :
+      = (rootTotalChern R x ((Finset.univ : Finset (Fin r)).powersetCard n)).val) :
     (∀ n, 0 < n → n < r →
-        (totalChernClassComplexLocallyBounded C G sX D K hKP).1 n = 0) ∧
-      (totalChernClassComplexLocallyBounded C G sX D K hKP).1 r
+        (totalChernClassComplexLocallyBounded C G sX D K hKP).val n = 0) ∧
+      (totalChernClassComplexLocallyBounded C G sX D K hKP).val r
         = -(Nat.factorial (r - 1) • D.ch V r) := by
   rw [totalChernClassComplexLocallyBounded_eq C G sX D K hKP
     (isZero_X_outside_of_isExteriorPowerComplex hK hvanish)]

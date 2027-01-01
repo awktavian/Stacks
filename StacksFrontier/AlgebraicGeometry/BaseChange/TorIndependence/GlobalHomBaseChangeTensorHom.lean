@@ -38,6 +38,9 @@ under case (3).
 * [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -49,9 +52,6 @@ namespace AlgebraicGeometry.GlobalHomBaseChange
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-! ### Moving the base-changed structure sheaf out of the derived internal Hom
 

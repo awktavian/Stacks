@@ -40,8 +40,8 @@ namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 open _root_.Deformation.ToposThickening.RingedToposExtensionProblem
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1) {X : AlgebraicSpaces B S hS}
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val) {X : AlgebraicSpaces B S hS}
 
 /-- If `w = c ≫ m' ≫ n'`, `x ≫ y' = z ≫ F.map c` and `m ≫ y = y' ≫ F.map m'`, then
 `x ≫ m ≫ y ≫ F.map n' = z ≫ F.map w`: the categorical shape of
@@ -123,7 +123,7 @@ end Generic
 
 namespace Deformation
 
-variable {f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)}
+variable {f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)}
 
 /-- **Isomorphic deformations have isomorphic solutions**: an isomorphism `e : D ⟶ E` induces
 `e^♯ : i_E⁻¹𝒪_{X'_E} ⟶ i_D⁻¹𝒪_{X'_D}`, which is compatible with the reductions and with the maps
@@ -146,7 +146,7 @@ theorem isomorphic_ambientSolution_of_hom {D E : Deformation f} (e : D ⟶ E) :
 
 end Deformation
 
-variable (f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+variable (f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The map from isomorphism classes of flat deformations to isomorphism classes of
 solutions**, `[D] ↦ [0 → f^*𝒞_{Y/Y'} → i⁻¹𝒪_{X'} → 𝒪_X → 0]`. -/

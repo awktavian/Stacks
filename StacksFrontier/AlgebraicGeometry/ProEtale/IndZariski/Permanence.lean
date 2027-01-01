@@ -119,7 +119,7 @@ theorem isIndZariski_of_retraction (R : Type u) (S : Type v)
             (r.comp (ULift.algEquiv (R := R)).toAlgHom)) := by
         apply p.isColimit.hom_ext
         intro i; apply CommAlgCat.hom_ext; ext x
-        show algebraMap S s.pt (f i x) = algebraMap R s.pt (r (f i x))
+        change algebraMap S s.pt (f i x) = algebraMap R s.pt (r (f i x))
         calc
           _ = (s.ι.app i).hom (algebraMap S (D i) (f i x)) :=
             ((s.ι.app i).hom.commutes _).symm
@@ -135,7 +135,7 @@ theorem isIndZariski_of_retraction (R : Type u) (S : Type v)
     · intro s g hg
       apply commAlgCat_hom_ext_of_surjective
       rintro ⟨x⟩
-      exact ⟨algebraMap R S x, ULift.ext _ _ (r.commutes x)⟩
+      exact ⟨algebraMap R S x, ULift.ext (r.commutes x)⟩
   refine ⟨J, inferInstance, inferInstance, ⟨d, c.ι, hc⟩, ?_⟩
   intro i
   let : Algebra.IsLocalIso R (p.diag.obj i) := hp i

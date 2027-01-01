@@ -23,7 +23,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (W : AlgebraicSpaces B S hS)
   (F : SheafOfModules.{u} (structureRingSheaf B S hS W))
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F]
-  (V : SmallEtale B S hS W.1) [IsAffine (chartScheme V)]
+  (V : SmallEtale B S hS W.obj) [IsAffine (chartScheme V)]
 
 /-- **The coordinates of `E ×_W V ≅ 𝐀^n_V`**: the `i`-th coordinate pulls back to `ψ(T_i)`. -/
 theorem vectorBundleChartIsoOfRingEquiv_hom_appTop_coord {n : Type u}

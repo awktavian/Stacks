@@ -94,6 +94,9 @@ clause of Stacks 03M1, whose finiteness hypothesis is weaker, and neither is a s
   [Tag 01C6](https://stacks.math.columbia.edu/tag/01C6), the two forms of finite local freeness.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory
@@ -152,8 +155,8 @@ by the stability of Stacks 03DL(2) under the inverse image of Stacks 03LU.  Both
 so for a smooth `q` this statement carries no hypothesis at all; that form is
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_liftActionSheaf_of_isSmooth`. -/
 theorem isQuasicoherentOnSite_liftActionSheaf_of_isFiniteLocallyFreeOnSite
-    (Z : ClosedSubspaces B S hS X'.1) (q : Y ⟶ T)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Y)
+    (Z : ClosedSubspaces B S hS X'.obj) (q : Y ⟶ T)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Y)
     (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite
       ((modulePullback B S hS a).obj (sheafOfDifferentials B S hS q))) :
     (liftActionSheaf B S hS Z q a).IsQuasicoherentOnSite :=

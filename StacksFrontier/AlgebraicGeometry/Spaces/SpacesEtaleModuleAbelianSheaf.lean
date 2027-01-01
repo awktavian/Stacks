@@ -45,9 +45,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 functor of Stacks 03G1; an equivalence. -/
 abbrev spacesEtaleAbelianRestriction :
     Sheaf (SpacesEtale.topology B S hS X) AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
+      Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} :=
   (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
 
 /-- **The abelian sheaf on `X_{spaces,étale}` of an `𝒪_X`-module**: the preimage, under the
 restriction equivalence of Stacks 03G1, of the underlying abelian sheaf of `M`. -/

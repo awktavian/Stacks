@@ -38,6 +38,10 @@ free module on every smaller open subscheme.
 * [Stacks Project, Tag 0B8J](https://stacks.math.columbia.edu/tag/0B8J)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -140,12 +144,12 @@ theorem exists_chart {s : D.S} (W : D.S.Opens) (hs : s ∈ W) {q : ℕ}
   obtain ⟨x, hxs, W₀, hxW₀, g, ⟨e⟩⟩ :=
     D.exists_isGeneratedByNear_of_condition_residueField hq
   obtain ⟨_, ⟨V₁, hV₁, rfl⟩, hsV₁, hV₁W⟩ :=
-    D.S.isBasis_affineOpens.exists_subset_of_mem_open hs W.2
+    D.S.isBasis_affineOpens.exists_subset_of_mem_open hs W.is_open'
   have hxV₁ : x ∈ W₀ ⊓ D.f ⁻¹ᵁ V₁ := ⟨hxW₀, by simpa [Scheme.Hom.mem_preimage, hxs] using hsV₁⟩
   obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hxU₀, hU₀le⟩ :=
-    D.X.isBasis_affineOpens.exists_subset_of_mem_open hxV₁ (W₀ ⊓ D.f ⁻¹ᵁ V₁).2
+    D.X.isBasis_affineOpens.exists_subset_of_mem_open hxV₁ (W₀ ⊓ D.f ⁻¹ᵁ V₁).is_open'
   have hU₀V₁ : U₀ ≤ D.f ⁻¹ᵁ V₁ := fun _ hz ↦ (hU₀le hz).2
-  let O : D.S.Opens := ⟨D.f.base '' (U₀ : Set D.X), D.f.isOpenMap _ U₀.2⟩
+  let O : D.S.Opens := ⟨D.f.base '' (U₀ : Set D.X), D.f.isOpenMap _ U₀.is_open'⟩
   obtain ⟨h, hhO, hsh⟩ := IsAffineOpen.exists_basicOpen_le hV₁ (V := O)
     ⟨s, x, hxU₀, hxs⟩ hsV₁
   let V : D.S.Opens := D.S.basicOpen h

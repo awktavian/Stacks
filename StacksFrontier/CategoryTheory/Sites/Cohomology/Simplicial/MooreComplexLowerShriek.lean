@@ -42,6 +42,10 @@ the sheaf associated to the presheaf of homology of the Moore complex.
 * [Stacks Project, Tag 08QD](https://stacks.math.columbia.edu/tag/08QD)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial AlgebraicTopology
@@ -72,15 +76,15 @@ def fiberObj (V : C) (n : SimplexCategory) : (projectionSituation J).p.Fiber V :
 /-- In the fibre over `V`, the morphisms `(⦋n⦌, V) ⟶ (⦋m⦌, V)` are the morphisms `⦋n⦌ ⟶ ⦋m⦌`. -/
 def fiberHomEquiv (V : C) (n m : SimplexCategory) :
     (fiberObj J V n ⟶ fiberObj J V m) ≃ (n ⟶ m) where
-  toFun φ := φ.1.1
+  toFun φ := φ.val.1
   invFun a := ⟨(a, 𝟙 V), (inferInstance : (projectionSituation J).p.IsHomLift
     ((projectionSituation J).p.map ((a, 𝟙 V) : ((n, V) : SimplexCategory × C) ⟶ (m, V)))
       ((a, 𝟙 V) : ((n, V) : SimplexCategory × C) ⟶ (m, V)))⟩
   left_inv φ := by
     apply Subtype.ext
-    have h : 𝟙 V = φ.1.2 :=
+    have h : 𝟙 V = φ.val.2 :=
       @IsHomLift.eq_of_isHomLift _ _ _ _ (projectionSituation J).p
-        ((n, V) : SimplexCategory × C) ((m, V) : SimplexCategory × C) (𝟙 V) φ.1 φ.2
+        ((n, V) : SimplexCategory × C) ((m, V) : SimplexCategory × C) (𝟙 V) φ.val φ.property
     exact Prod.ext rfl h
   right_inv a := rfl
 

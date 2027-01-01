@@ -188,7 +188,8 @@ theorem exists_isSplitNode_baseChange_of_quadraticAlgebraHom
       maximalIdeal ((pullback f (AlgebraicGeometry.Spec.map
         (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}).presheaf.stalk y) := by
     rw [RingHom.algebraMap_toAlgebra]
-    exact map_maximalIdeal_stalkMap_baseChange_eq_of_isSeparableExtension k K X f y hnode.1 hA.1
+    exact
+      map_maximalIdeal_stalkMap_baseChange_eq_of_isTranscendentalSeparable k K X f y hnode.1 hA.1
   rw [residueFieldCongr_hom_of_eq_self, Category.id_comp] at hcompat
   refine ⟨hnodeY, hbij,
     nonempty_quadraticAlgebra_algEquiv_prod_of_map_maximalIdeal_eq_of_ringHom k K hA hB hmax
@@ -216,7 +217,7 @@ theorem exists_finiteSeparable_isSplitNode_baseChange
     (hfin : letI : Algebra k (X.presheaf.stalk x) := (fieldToStalk f x).hom.toAlgebra
       Module.Finite k (ResidueField (X.presheaf.stalk x))) :
     ∃ (K : Type u) (_ : Field K) (_ : Algebra k K) (_ : Module.Finite k K)
-      (_ : Algebra.IsSeparableExtension k K)
+      (_ : Algebra.IsTranscendentalSeparable k K)
       (y : (pullback f (AlgebraicGeometry.Spec.map
         (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u})),
       (pullback.fst f (AlgebraicGeometry.Spec.map

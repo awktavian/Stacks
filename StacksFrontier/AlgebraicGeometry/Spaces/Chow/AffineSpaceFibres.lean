@@ -80,7 +80,7 @@ is isomorphic over `Spec κ(y)` to `𝐀^r_{κ(y)}`: `X_y ≅ 𝐀^r_{κ(y)}`. -
 def HasAffineSpaceFibres (sY : Y ⟶ D.space) (hY : D.IsGood sY) (f : X ⟶ Y) (r : ℕ) : Prop :=
   ∀ y : points D.site D.base D.base_mem Y,
     ∃ (T : BigFppfOver D.site D.base D.base_mem) (a : yoneda.obj T ⟶ X)
-      (b : T ⟶ (D.residueFieldRepresentative sY hY y).1.siteObject D.site D.base D.base_mem Y),
+      (b : T ⟶ (D.residueFieldRepresentative sY hY y).val.siteObject D.site D.base D.base_mem Y),
       IsPullback a (yoneda.map b) f (D.residueFieldMorphism sY hY y) ∧
         ∃ e : (BigFppfOver.toScheme D.site D.base D.base_mem).obj T ≅
             𝔸(ULift.{u} (Fin r); Spec (.of (D.residueField sY hY y))),
@@ -118,7 +118,7 @@ theorem HasAffineSpaceFibres.of_isPullback
   set y := pointsMap D.site D.base D.base_mem Y' g y'
   obtain ⟨T, a, b, hpb, e, he⟩ := h y
   set q := FieldValuedPoint.map D.site D.base D.base_mem Y' g
-    (D.residueFieldRepresentative sY' hY' y').1
+    (D.residueFieldRepresentative sY' hY' y').val
   have hq : q.class D.site D.base D.base_mem Y = y := by
     rw [← pointsMap_class, (D.residueFieldMorphism_spec sY' hY' y').1]
   have hqmor : fieldMorphism D.site D.base D.base_mem Y q =
@@ -129,8 +129,8 @@ theorem HasAffineSpaceFibres.of_isPullback
     exact mono_comp' (D.residueFieldMorphism_spec sY' hY' y').2 inferInstance
   obtain ⟨E, hE, -⟩ := D.residueFieldRepresentative_unique sY hY y q hq hmono
   -- the isomorphism of the two field spectra, in the site
-  set G : (D.residueFieldRepresentative sY' hY' y').1.siteObject D.site D.base D.base_mem Y' ≅
-      (D.residueFieldRepresentative sY hY y).1.siteObject D.site D.base D.base_mem Y :=
+  set G : (D.residueFieldRepresentative sY' hY' y').val.siteObject D.site D.base D.base_mem Y' ≅
+      (D.residueFieldRepresentative sY hY y).val.siteObject D.site D.base D.base_mem Y :=
     (Functor.FullyFaithful.ofFullyFaithful yoneda).preimageIso E.symm
   have hG : yoneda.map G.hom = E.inv :=
     (Functor.FullyFaithful.ofFullyFaithful yoneda).map_preimage _

@@ -55,14 +55,14 @@ This module is a helper and carries no `@[stacks]` attribute.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -106,12 +106,12 @@ theorem universalClass_first_eq_comp_of_hom
   have hfull : (structureRestrict (reshapeHom i D.O₂ D.fSharp₂)).Full := hff.full
   have hfaith : (structureRestrict (reshapeHom i D.O₂ D.fSharp₂)).Faithful := hff.faithful
   -- the action maps: `d ≫ γ = ((ℐ₂ ⟶ ℐ₁) ⊗ F) ≫ d₁`
-  have hd : (extensionActionMap D.second E).1 ≫ γ =
+  have hd : (extensionActionMap D.second E).val ≫ γ =
       ((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).map D.idealMap ≫
-        (extensionActionMap D.first E₁).1 :=
+        (extensionActionMap D.first E₁).val :=
     (extensionActionMap_comp_of_hom D.second E (D.restrictedExtension E₁) γ u hu hg).trans
       (D.restrictedExtension_actionMap E₁)
-  have hzero : (extensionActionMap D.second E).1 ≫ γ ≫ P₁.proj = 0 := by
+  have hzero : (extensionActionMap D.second E).val ≫ γ ≫ P₁.proj = 0 := by
     rw [← Category.assoc, hd, Category.assoc, P₁.zero, comp_zero]
   have hepi : Epi P.proj := P.shortExact.epi_g
   obtain ⟨cbar, hbar⟩ := P.shortExact.exact.desc' (γ ≫ P₁.proj) hzero
@@ -151,8 +151,8 @@ theorem universalClass_first_eq_comp_of_hom
   exact Abelian.comp_extClass_naturality P₁.shortExact P.shortExact
     (⟨((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).map D.idealMap, γ, cbar,
       hd.symm, hbar.symm⟩ :
-      ShortComplex.mk (extensionActionMap D.second E).1 P.proj P.zero ⟶
-        ShortComplex.mk (extensionActionMap D.first E₁).1 P₁.proj P₁.zero)
+      ShortComplex.mk (extensionActionMap D.second E).val P.proj P.zero ⟶
+        ShortComplex.mk (extensionActionMap D.first E₁).val P₁.proj P₁.zero)
     (yonedaExtension_shortExact P₁.descent).extClass
     (yonedaExtension_shortExact P.descent).extClass hξ
 

@@ -69,9 +69,9 @@ restriction of a sheaf `H` on the localized site to the opens of `X'` factors un
 germ map. This is the content of the sections formula of Stacks 09X3 that is not formal. -/
 def GermSectionsMapOutProperty : Prop :=
   ∀ (H : Sheaf (S.zariskiTopology.over X') (Type (max u t)))
-    (φ : F.1 ⟶ (S.opensToSlice X').1.op ⋙ H.1),
-    ∃! ψ : germSectionsPresheaf S X' F ⟶ H.1,
-      germSectionsUnit S X' F ≫ Functor.whiskerLeft (S.opensToSlice X').1.op ψ = φ
+    (φ : F.obj ⟶ (S.opensToSlice X').val.op ⋙ H.obj),
+    ∃! ψ : germSectionsPresheaf S X' F ⟶ H.obj,
+      germSectionsUnit S X' F ≫ Functor.whiskerLeft (S.opensToSlice X').val.op ψ = φ
 
 /-- The germ map, as a morphism of sheaves from `F` to the comparison direct image of the
 germ-model sections sheaf. -/
@@ -89,7 +89,7 @@ def germSectionsSheafIso (huniv : GermSectionsMapOutProperty S X' F) :
   let hex := (huniv ((comparisonInverseImage.{u, w, t} S X').obj F) (adj.unit.app F).hom).exists
   let v : germSectionsPresheaf S X' F ⟶ ((comparisonInverseImage.{u, w, t} S X').obj F).obj :=
     hex.choose
-  have hv : germSectionsUnit S X' F ≫ Functor.whiskerLeft (S.opensToSlice X').1.op v =
+  have hv : germSectionsUnit S X' F ≫ Functor.whiskerLeft (S.opensToSlice X').val.op v =
       (adj.unit.app F).hom := hex.choose_spec
   have hal : adj.unit.app F ≫ (S.comparisonDirectImage X' (Type (max u t))).map
         ((adj.homEquiv F (germSectionsSheaf S X' F)).symm
@@ -108,7 +108,7 @@ def germSectionsSheafIso (huniv : GermSectionsMapOutProperty S X' F) :
     inv_hom_id := by
       apply ObjectProperty.hom_ext
       refine (huniv (germSectionsSheaf S X' F) (germSectionsUnit S X' F)).unique ?_ ?_
-      · change germSectionsUnit S X' F ≫ Functor.whiskerLeft (S.opensToSlice X').1.op
+      · change germSectionsUnit S X' F ≫ Functor.whiskerLeft (S.opensToSlice X').val.op
           (v ≫ _) = _
         rw [Functor.whiskerLeft_comp, ← Category.assoc, hv]
         exact congrArg InducedCategory.Hom.hom hal
@@ -128,7 +128,7 @@ of the sections formula of Stacks 09X3, at the source and at the target of a mor
 site whose underlying continuous map is proper, then the base-change map of the Zariski comparison
 morphisms is an isomorphism. -/
 theorem isIso_zariskiComparisonBaseChangeMap_of_univ
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} ⇑((siteToTop S).map f))
+    (hf : IsSeparatedMap ⇑((siteToTop S).map f) ∧ IsProperMap ⇑((siteToTop S).map f))
     (huX : ∀ G : Sheaf (Opens.grothendieckTopology X.obj) (Type u),
       GermSectionsMapOutProperty.{u, w, u} S X G)
     (huY : ∀ G : Sheaf (Opens.grothendieckTopology Y.obj) (Type u),

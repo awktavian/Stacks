@@ -67,14 +67,15 @@ Then `p^*a ≫ χ = p^*b`. -/
 theorem modulePullback_map_comp_eq_of_squares {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
     {Y₁ X₁ : AlgebraicSpaces B₁ S₁ hS₁} {p₁ : Y₁ ⟶ X₁}
-    {G₁ M₁ N₁ H₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.1 X₁.2} {E₁ C₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.1 Y₁.2}
+    {G₁ M₁ N₁ H₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.obj X₁.property}
+    {E₁ C₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.obj Y₁.property}
     {e₁ : G₁ ⟶ M₁} {i₁ : M₁ ⟶ N₁} {m₁ : N₁ ⟶ H₁}
     {J₁ : (modulePullback B₁ S₁ hS₁ p₁).obj H₁ ⟶ E₁}
     {K₁ : (modulePullback B₁ S₁ hS₁ p₁).obj G₁ ⟶ C₁} {Φ₁ : C₁ ⟶ E₁}
     (hsrc : (modulePullback B₁ S₁ hS₁ p₁).map (e₁ ≫ i₁ ≫ m₁) ≫ J₁ = K₁ ≫ Φ₁)
     {Y₂ X₂ : AlgebraicSpaces B₂ S₂ hS₂} (p₂ : Y₂ ⟶ X₂)
-    {G₂ M₂ N₂ H₂ I₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.1 X₂.2}
-    {E₂ F₂ C₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.1 Y₂.2}
+    {G₂ M₂ N₂ H₂ I₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.obj X₂.property}
+    {E₂ F₂ C₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.obj Y₂.property}
     (a₂ : G₂ ⟶ H₂) {e₂ : G₂ ⟶ M₂} {i₂ : M₂ ⟶ N₂} {m₂ : N₂ ⟶ H₂} (ha : a₂ = e₂ ≫ i₂ ≫ m₂)
     (b₂ : G₂ ⟶ I₂)
     (χ₂ : (modulePullback B₂ S₂ hS₂ p₂).obj H₂ ⟶ (modulePullback B₂ S₂ hS₂ p₂).obj I₂)
@@ -99,8 +100,10 @@ of modules over `B₁` is heterogeneously equal to `eqToHom` of the correspondin
 `B₂ = B₁`, for heterogeneously equal space, source and target. -/
 theorem eqToHom_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
-    {Y₁ : AlgebraicSpaces B₁ S₁ hS₁} {X₁ Z₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.1 Y₁.2} (h₁ : X₁ = Z₁)
-    {Y₂ : AlgebraicSpaces B₂ S₂ hS₂} {X₂ Z₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.1 Y₂.2} (h₂ : X₂ = Z₂)
+    {Y₁ : AlgebraicSpaces B₁ S₁ hS₁} {X₁ Z₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.obj Y₁.property}
+    (h₁ : X₁ = Z₁)
+    {Y₂ : AlgebraicSpaces B₂ S₂ hS₂} {X₂ Z₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.obj Y₂.property}
+    (h₂ : X₂ = Z₂)
     (hY : HEq Y₁ Y₂) (hX : HEq X₁ X₂) (hZ : HEq Z₁ Z₂) :
     HEq (eqToHom h₁) (eqToHom h₂) := by
   subst hB hSS
@@ -132,12 +135,16 @@ theorem representedQuasicoherentSchemeEquivalence_functor_map_hom_heq {B₁ B₂
 leaves. -/
 theorem comp_comp_eq_modulePullback_map_of_heq {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
-    {Y₁ X₁ : AlgebraicSpaces B₁ S₁ hS₁} {p₁ : Y₁ ⟶ X₁} {G₁ I₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.1 X₁.2}
-    {C₁ F₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.1 Y₁.2} {K₁ : (modulePullback B₁ S₁ hS₁ p₁).obj G₁ ⟶ C₁}
+    {Y₁ X₁ : AlgebraicSpaces B₁ S₁ hS₁} {p₁ : Y₁ ⟶ X₁}
+    {G₁ I₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.obj X₁.property}
+    {C₁ F₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.obj Y₁.property} {K₁ : (modulePullback B₁ S₁ hS₁
+        p₁).obj G₁ ⟶ C₁}
     {Ψ₁ : C₁ ⟶ F₁} {T₁ : F₁ ⟶ (modulePullback B₁ S₁ hS₁ p₁).obj I₁} {b₁ : G₁ ⟶ I₁}
     (H : K₁ ≫ Ψ₁ ≫ T₁ = (modulePullback B₁ S₁ hS₁ p₁).map b₁)
-    {Y₂ X₂ : AlgebraicSpaces B₂ S₂ hS₂} {p₂ : Y₂ ⟶ X₂} {G₂ I₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.1 X₂.2}
-    {C₂ F₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.1 Y₂.2} {K₂ : (modulePullback B₂ S₂ hS₂ p₂).obj G₂ ⟶ C₂}
+    {Y₂ X₂ : AlgebraicSpaces B₂ S₂ hS₂} {p₂ : Y₂ ⟶ X₂}
+    {G₂ I₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.obj X₂.property}
+    {C₂ F₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.obj Y₂.property} {K₂ : (modulePullback B₂ S₂ hS₂
+        p₂).obj G₂ ⟶ C₂}
     {Ψ₂ : C₂ ⟶ F₂} {T₂ : F₂ ⟶ (modulePullback B₂ S₂ hS₂ p₂).obj I₂} {b₂ : G₂ ⟶ I₂}
     (hY : HEq Y₁ Y₂) (hX : HEq X₁ X₂) (hp : HEq p₁ p₂) (hG : HEq G₁ G₂) (hI : HEq I₁ I₂)
     (hC : HEq C₁ C₂) (hF : HEq F₁ F₂) (hK : HEq K₁ K₂) (hΨ : HEq Ψ₁ Ψ₂) (hT : HEq T₁ T₂)
@@ -154,9 +161,9 @@ theorem comp_comp_eq_modulePullback_map_of_heq {B₁ B₂ : BigFppfSite.{u}} (hB
 over `B₂ = B₁`, `κ ≫ τ ≫ μ ≫ ρ` are heterogeneously equal for heterogeneously equal leaves. -/
 theorem comp_comp_comp_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
-    {Y₁ : AlgebraicSpaces B₁ S₁ hS₁} {U₁ V₁ Q₁ R₁ Z₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.1 Y₁.2}
+    {Y₁ : AlgebraicSpaces B₁ S₁ hS₁} {U₁ V₁ Q₁ R₁ Z₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.obj Y₁.property}
     {κ₁ : U₁ ⟶ V₁} {τ₁ : V₁ ⟶ Q₁} {μ₁ : Q₁ ⟶ R₁} {ρ₁ : R₁ ⟶ Z₁}
-    {Y₂ : AlgebraicSpaces B₂ S₂ hS₂} {U₂ V₂ Q₂ R₂ Z₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.1 Y₂.2}
+    {Y₂ : AlgebraicSpaces B₂ S₂ hS₂} {U₂ V₂ Q₂ R₂ Z₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.obj Y₂.property}
     {κ₂ : U₂ ⟶ V₂} {τ₂ : V₂ ⟶ Q₂} {μ₂ : Q₂ ⟶ R₂} {ρ₂ : R₂ ⟶ Z₂}
     (hY : HEq Y₁ Y₂) (hU : HEq U₁ U₂) (hV : HEq V₁ V₂) (hQ : HEq Q₁ Q₂) (hR : HEq R₁ R₂)
     (hZ : HEq Z₁ Z₂) (hκ : HEq κ₁ κ₂) (hτ : HEq τ₁ τ₂) (hμ : HEq μ₁ μ₂) (hρ : HEq ρ₁ ρ₂) :
@@ -171,9 +178,9 @@ theorem comp_comp_comp_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B�
 /-- **A composite of two morphisms, read over a second spelling of the site.** -/
 theorem comp_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
-    {Y₁ : AlgebraicSpaces B₁ S₁ hS₁} {U₁ V₁ Z₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.1 Y₁.2}
+    {Y₁ : AlgebraicSpaces B₁ S₁ hS₁} {U₁ V₁ Z₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.obj Y₁.property}
     {e₁ : U₁ ⟶ V₁} {i₁ : V₁ ⟶ Z₁}
-    {Y₂ : AlgebraicSpaces B₂ S₂ hS₂} {U₂ V₂ Z₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.1 Y₂.2}
+    {Y₂ : AlgebraicSpaces B₂ S₂ hS₂} {U₂ V₂ Z₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.obj Y₂.property}
     {e₂ : U₂ ⟶ V₂} {i₂ : V₂ ⟶ Z₂}
     (hY : HEq Y₁ Y₂) (hU : HEq U₁ U₂) (hV : HEq V₁ V₂) (hZ : HEq Z₁ Z₂) (he : HEq e₁ e₂)
     (hi : HEq i₁ i₂) :
@@ -189,9 +196,9 @@ theorem comp_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
 theorem modulePullback_map_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
     {Y₁ Z₁ : AlgebraicSpaces B₁ S₁ hS₁} {a₁ : Y₁ ⟶ Z₁}
-    {M₁ T₁ : Modules.{u, u} B₁ S₁ hS₁ Z₁.1 Z₁.2} {g₁ : M₁ ⟶ T₁}
+    {M₁ T₁ : Modules.{u, u} B₁ S₁ hS₁ Z₁.obj Z₁.property} {g₁ : M₁ ⟶ T₁}
     {Y₂ Z₂ : AlgebraicSpaces B₂ S₂ hS₂} {a₂ : Y₂ ⟶ Z₂}
-    {M₂ T₂ : Modules.{u, u} B₂ S₂ hS₂ Z₂.1 Z₂.2} {g₂ : M₂ ⟶ T₂}
+    {M₂ T₂ : Modules.{u, u} B₂ S₂ hS₂ Z₂.obj Z₂.property} {g₂ : M₂ ⟶ T₂}
     (hY : HEq Y₁ Y₂) (hZ : HEq Z₁ Z₂) (ha : HEq a₁ a₂) (hM : HEq M₁ M₂) (hT : HEq T₁ T₂)
     (hg : HEq g₁ g₂) :
     HEq ((modulePullback B₁ S₁ hS₁ a₁).map g₁) ((modulePullback B₂ S₂ hS₂ a₂).map g₂) := by
@@ -208,9 +215,9 @@ and over `B₂ = B₁` are heterogeneously equal for heterogeneously equal leave
 theorem modulePullbackCompTransportIso_hom_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
     {A₁ Y₁ Z₁ P₁ : AlgebraicSpaces B₁ S₁ hS₁} {a₁ : A₁ ⟶ Y₁} {b₁ : Y₁ ⟶ P₁} {a₁' : A₁ ⟶ Z₁}
-    {b₁' : Z₁ ⟶ P₁} {h₁ : a₁ ≫ b₁ = a₁' ≫ b₁'} {M₁ : Modules.{u, u} B₁ S₁ hS₁ P₁.1 P₁.2}
+    {b₁' : Z₁ ⟶ P₁} {h₁ : a₁ ≫ b₁ = a₁' ≫ b₁'} {M₁ : Modules.{u, u} B₁ S₁ hS₁ P₁.obj P₁.property}
     {A₂ Y₂ Z₂ P₂ : AlgebraicSpaces B₂ S₂ hS₂} {a₂ : A₂ ⟶ Y₂} {b₂ : Y₂ ⟶ P₂} {a₂' : A₂ ⟶ Z₂}
-    {b₂' : Z₂ ⟶ P₂} {h₂ : a₂ ≫ b₂ = a₂' ≫ b₂'} {M₂ : Modules.{u, u} B₂ S₂ hS₂ P₂.1 P₂.2}
+    {b₂' : Z₂ ⟶ P₂} {h₂ : a₂ ≫ b₂ = a₂' ≫ b₂'} {M₂ : Modules.{u, u} B₂ S₂ hS₂ P₂.obj P₂.property}
     (hA : HEq A₁ A₂) (hY : HEq Y₁ Y₂) (hZ : HEq Z₁ Z₂) (hP : HEq P₁ P₂) (ha : HEq a₁ a₂)
     (hb : HEq b₁ b₂) (ha' : HEq a₁' a₂') (hb' : HEq b₁' b₂') (hM : HEq M₁ M₂) :
     HEq (modulePullbackCompTransportIso a₁ b₁ a₁' b₁' h₁ M₁).hom

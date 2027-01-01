@@ -92,38 +92,14 @@ end Conjugate
 
 section SmallModel
 
+open CategoryTheory.GrothendieckTopology (smallModelTopology)
+
 variable {C : Type (u + 1)} [Category.{u} C] [EssentiallySmall.{u} C]
   {D : Type (u + 1)} [Category.{u} D] [EssentiallySmall.{u} D]
-
-/-- The topology transported to a small model of a site, as the finest topology making the
-comparison with the site continuous. -/
-private abbrev smallModelTopology (J : GrothendieckTopology C) :
-    GrothendieckTopology (SmallModel.{u} C) :=
-  AlgebraicGeometry.RingedTopos.smallModelTopology J
-
-/-- The topology transported to a small model of a site, as the finest topology making the
-comparison with the site continuous. -/
-abbrev smallModelTopology' (J : GrothendieckTopology C) :
-    GrothendieckTopology (SmallModel.{u} C) :=
-  (equivSmallModel.{u} C).inverse.inducedTopology J
 
 /-- A functor between sites, transported to their small models. -/
 private abbrev smallModelFunctor (F : C ⥤ D) : SmallModel.{u} C ⥤ SmallModel.{u} D :=
   (equivSmallModel.{u} C).inverse ⋙ F ⋙ (equivSmallModel.{u} D).functor
-
-/-- The comma categories indexing the right Kan extension along the comparison of a site with
-its small model have limits of sets in universe `u`: they are essentially small at `u`, the
-small model being small and the site locally small. This is an instance of
-`AlgebraicGeometry.RingedTopos.hasLimitsOfShape_structuredArrow_equivSmallModel_inverse_op`. -/
-private instance hasLimitsOfShape_structuredArrow_inverse_op (W : Cᵒᵖ) :
-    HasLimitsOfShape (StructuredArrow W (equivSmallModel.{u} C).inverse.op) (Type u) :=
-  inferInstance
-
-/-- The same for the comparison in the other direction. -/
-private instance hasLimitsOfShape_structuredArrow_functor_op
-    (W : (SmallModel.{u} C)ᵒᵖ) :
-    HasLimitsOfShape (StructuredArrow W (equivSmallModel.{u} C).functor.op) (Type u) :=
-  inferInstance
 
 /-- The transported functor is continuous for the transported topologies: the two comparisons
 with the small models are continuous, and so is the functor itself. -/

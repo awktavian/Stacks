@@ -113,7 +113,8 @@ theorem isQuasicoherentOnSite_of_isIso_restrictionBaseChange
     (siteKindRingedSite B S hS p hp .fppf).J (BigFppfOver.associatedTopology B S hS p .fppf) hp
     _ M ?_
   exact Stacks.SheafOfModules.isQuasicoherentOnSite_of_canonicalMap_isIso
-    (siteKindRingedSite B S hS p hp .fppf) _ fun x x' f => h ((inclusion B S hS p).map f) x.2 x'.2
+    (siteKindRingedSite B S hS p hp
+        .fppf) _ fun x x' f => h ((inclusion B S hS p).map f) x.property x'.property
 
 end AlgebraicGeometry.Stack.AffineCategory
 

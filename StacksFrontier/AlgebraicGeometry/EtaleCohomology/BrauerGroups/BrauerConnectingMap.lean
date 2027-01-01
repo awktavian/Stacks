@@ -68,7 +68,7 @@ theorem brauerDeltaOfCSA_eq (A : CSA.{u, v} K) (d : ℕ) (hd : 0 < d)
 
 /-- Isomorphic central simple algebras of a given degree have the same class. -/
 theorem brauerDeltaOfDegree_eq_of_algEquiv (d : ℕ) (hd : 0 < d)
-    (a b : CentralSimpleAlgebraOfDegree.{u, v} K d) (e : a.1 ≃ₐ[K] b.1) :
+    (a b : CentralSimpleAlgebraOfDegree.{u, v} K d) (e : a.val ≃ₐ[K] b.val) :
     brauerDeltaOfDegree K Ksep d hd a = brauerDeltaOfDegree K Ksep d hd b := by
   have h : (Quotient.mk _ a : CentralSimpleAlgebraClass.{u, v} K d) = Quotient.mk _ b :=
     Quotient.sound (Relation.EqvGen.rel _ _ ⟨e⟩)

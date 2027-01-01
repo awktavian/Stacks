@@ -38,6 +38,11 @@ splits their cohomology by idempotents; these local splittings glue.
 * [Stacks Project, Tag 0FPV](https://stacks.math.columbia.edu/tag/0FPV)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.hasSheafify_over'
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovF_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.InvertibleDerived.wEqualsLocallyBijective_over'
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry

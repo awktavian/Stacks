@@ -93,7 +93,7 @@ At the inclusion of a closed subspace the kernel ideal sheaf is the defining ide
 Stacks 03MB (`AlgebraicGeometry.Space.kernelIdealSheaf_eq_definingIdealSheaf`), so this is the
 conormal module of Stacks 04CN (`AlgebraicGeometry.Space.conormalModule_eq`). -/
 noncomputable def kernelConormalModule (f : X ⟶ Y) :
-    Modules.{u, u} B S hS X.1 X.2 :=
+    Modules.{u, u} B S hS X.obj X.property :=
   (modulePullback B S hS f).obj (kernelIdealSheaf B S hS f).toSheafOfModules
 
 /-- The conormal module at the kernel ideal sheaf is the inverse image of that ideal sheaf
@@ -119,7 +119,7 @@ noncomputable abbrev inverseImageKernelIdeal (f : X ⟶ Y) :=
 /-- The adjunction of Stacks 03CZ along the inverse-image form `f♯ : f⁻¹𝒪_Y ⟶ 𝒪_X` of the
 structure map, which is the second factor of the adjunction of Stacks 03LU. -/
 noncomputable abbrev kernelExtendRestrictAdjunction (f : X ⟶ Y) :=
-  extendRestrictScalarsAdjunction (SmallEtale.topology B S hS X.1)
+  extendRestrictScalarsAdjunction (SmallEtale.topology B S hS X.obj)
     (fSharpCommRing (smallEtaleRingedToposModulesHom B S hS f))
     (inverseImageRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).property
@@ -133,7 +133,7 @@ noncomputable abbrev kernelConormalDirectImageTarget (f : X ⟶ Y) :=
       (inverseImageRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
         (structureRingSheaf B S hS Y))).obj
     ((SheafOfModules.restrictScalars
-      (commRingSheafMap (SmallEtale.topology B S hS X.1)
+      (commRingSheafMap (SmallEtale.topology B S hS X.obj)
         (fSharpCommRing (smallEtaleRingedToposModulesHom B S hS f))
         (inverseImageRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
           (structureRingSheaf B S hS Y)).property
@@ -153,7 +153,7 @@ noncomputable def kernelConormalDirectImageUnitSecond (f : X ⟶ Y) :=
 /-- **The coefficient map of Stacks 02HP at the kernel ideal sheaf**: the second factor of the
 unit of Stacks 03LU, read on sections. -/
 noncomputable def kernelConormalDirectImageNu (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     ToType ((kernelConormalDirectImageTarget B S hS f).val.obj U) :=
   ((kernelConormalDirectImageUnitSecond B S hS f).val.app U).hom y
@@ -161,7 +161,7 @@ noncomputable def kernelConormalDirectImageNu (f : X ⟶ Y)
 /-- The coefficient map is the second factor of the unit of Stacks 03LU read over `𝒪_Y`:
 restriction of scalars changes neither the sections nor the map. -/
 theorem kernelConormalDirectImageNu_eq (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     kernelConormalDirectImageNu B S hS f U y =
       (((directImageModules (smallEtaleRingedToposHom B S hS f).toToposHom
@@ -171,7 +171,7 @@ theorem kernelConormalDirectImageNu_eq (f : X ⟶ Y)
 
 /-- The coefficient map is additive. -/
 theorem kernelConormalDirectImageNu_add (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y z : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     kernelConormalDirectImageNu B S hS f U (y + z) =
       kernelConormalDirectImageNu B S hS f U y + kernelConormalDirectImageNu B S hS f U z :=
@@ -179,7 +179,7 @@ theorem kernelConormalDirectImageNu_add (f : X ⟶ Y)
 
 /-- The coefficient map commutes with restriction. -/
 theorem kernelConormalDirectImageNu_map (f : X ⟶ Y)
-    {U V : (SmallEtale B S hS Y.1)ᵒᵖ} (h : U ⟶ V)
+    {U V : (SmallEtale B S hS Y.obj)ᵒᵖ} (h : U ⟶ V)
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     kernelConormalDirectImageNu B S hS f V
         ((directImageInverseImageKernelIdeal B S hS f).val.map h y) =
@@ -190,7 +190,7 @@ theorem kernelConormalDirectImageNu_map (f : X ⟶ Y)
 
 /-- The coefficient map is semilinear over `f_*f⁻¹𝒪_Y`. -/
 theorem kernelConormalDirectImageNu_smul (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a : ToType ((pushforwardRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
       (inverseImageRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
         (structureRingSheaf B S hS Y))).obj.obj U))
@@ -207,7 +207,7 @@ theorem kernelConormalDirectImageNu_smul (f : X ⟶ Y)
 /-- **The unit of the adjunction of Stacks 03D3 at the kernel ideal sheaf**, on sections:
 `𝓘_f(U) ⟶ (f_*f⁻¹𝓘_f)(U)`. -/
 noncomputable def directImageInverseImageKernelIdealUnit (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a : ToType ((kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U)) :=
   ((inverseImageAdjDirectImageModules (smallEtaleRingedToposHom B S hS f).toToposHom
     (structureRingSheaf B S hS Y)).unit.app
@@ -220,7 +220,7 @@ generically: at this instantiation the identification of the sections of `f_*f�
 sections of the direct image of the inverse image of the unit module is past the heartbeat
 budget, while generically it is free. -/
 theorem inverseImageAdjDirectImageModules_unit_app_unit_val_app_of_hom (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (b : ToType ((smallEtaleRingedTopos B S hS Y).O.obj.obj U)) :
     ((inverseImageAdjDirectImageModules (smallEtaleRingedToposHom B S hS f).toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -240,7 +240,7 @@ by the unit `η : 𝒪_Y ⟶ f_*f⁻¹𝒪_Y` of Stacks 00YV.
 This is the naturality of the unit of Stacks 03D3 at the inclusion of the ideal, together with
 `AlgebraicGeometry.Space.inverseImageAdjDirectImageModules_unit_app_unit_val_app_of_hom`. -/
 theorem directImageInverseImageKernelIdealIota_unit (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a : ToType ((kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U)) :
     directImageInverseImageKernelIdealIota B S hS f U
         (directImageInverseImageKernelIdealUnit B S hS f U a) =

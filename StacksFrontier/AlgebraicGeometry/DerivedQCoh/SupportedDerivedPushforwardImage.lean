@@ -132,7 +132,7 @@ private def stalkDerivedRestrictIso {X : Scheme.{u}} (U : X.Opens) (n : ℤ)
         (((DerivedCategory.homologyFunctor U.toScheme.Modules n).obj
           ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E)).val.presheaf) y ≅
       TopCat.Presheaf.stalk (X := X)
-        (((DerivedCategory.homologyFunctor X.Modules n).obj E).val.presheaf) y.1 :=
+        (((DerivedCategory.homologyFunctor X.Modules n).obj E).val.presheaf) y.val :=
   (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).mapIso
       ((toAb (resRing U X.ringCatSheaf)).mapIso
         (((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategoryHomologyIso n).app E ≪≫
@@ -175,7 +175,7 @@ private theorem isZero_derivedRestrict_of_isEmpty {X : Scheme.{u}} (U : X.Opens)
     IsZero ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E) := by
   refine isZero_derived_of_homology_isZero _ fun n => ?_
   exact isZero_sheafOfModules_of_stalk_isZero (resRing U X.ringCatSheaf) _
-    fun y => absurd y.2 (hU y.1)
+    fun y => absurd y.property (hU y.val)
 
 /-- Alias of `Stacks.DerivedQCoh.cohomologySupportedOn_compl_opens_of_isZero_derivedRestrict`. -/
 private alias cohomologySupportedOn_compl_of_isZero_derivedRestrict :=

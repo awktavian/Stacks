@@ -34,6 +34,10 @@ category to be a Grothendieck abelian category is a separator.
 * [Stacks Project, Tag 079A](https://stacks.math.columbia.edu/tag/079A)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.QuasicoherentModule.forget_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -49,8 +53,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The forgetful functor from quasi-coherent modules on a groupoid in algebraic spaces to the
 modules on its space of objects is faithful: a morphism is its underlying morphism. -/
-instance faithful_forget : (forget G).Faithful where
+theorem faithful_forget : (forget G).Faithful where
   map_injective h := Hom.ext h
+
+attribute [local instance] AlgebraicGeometry.Space.QuasicoherentModule.faithful_forget
 
 /-- Quasi-coherent modules on a groupoid in algebraic spaces have colimits indexed at the universe
 of the schemes (Stacks 077X). -/
@@ -69,7 +75,7 @@ its induced transition morphism (Stacks 077X). -/
 theorem preservesColimitsOfSize_forget : PreservesColimitsOfSize.{u, u} (forget G) where
   preservesColimitsOfShape {K} _ := ⟨fun {D} => by
     have := isClosedUnderColimitsOfShape_quasicoherentSheaves_schemeUniverse B S hS
-      G.objects.1 G.objects.2 K
+      G.objects.obj G.objects.property K
     have hqc : (colimit (D ⋙ forget G)).IsQuasicoherentOnSite :=
       ObjectProperty.prop_colimit _ _ fun k => (D.obj k).F.property
     exact preservesColimit_of_preserves_colimit_cocone
@@ -82,7 +88,8 @@ are computed on the underlying modules (Stacks 06VZ), and, being additive, finit
 theorem preservesFiniteLimits_forget (hs : IsFlat B S hS G.source.hom)
     (ht : IsFlat B S hS G.target.hom) : PreservesFiniteLimits (forget G) := by
   let := abelian_of_closure G hs ht
-  let := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS G.objects.1 G.objects.2
+  let :=
+    isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS G.objects.obj G.objects.property
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS G.source hs
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS (G.comp ≫ G.source)
     (isFlat_comp_comp_source G hs)
@@ -98,7 +105,7 @@ theorem preservesFiniteLimits_forget (hs : IsFlat B S hS G.source.hom)
 at the universe of the schemes: the forgetful functor to the modules on the space of objects is
 faithful, and those are locally small. -/
 theorem locallySmall : LocallySmall.{u} (QuasicoherentModule B S hS G) :=
-  have := locallySmall_modules_smallEtale B S hS G.objects.1 G.objects.2
+  have := locallySmall_modules_smallEtale B S hS G.objects.obj G.objects.property
   locallySmall_of_faithful (forget G)
 
 /-- **Filtered colimits of quasi-coherent modules on a flat groupoid are exact.**  The forgetful

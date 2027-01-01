@@ -96,8 +96,8 @@ public theorem smul_congr {Z : Scheme.{u}} (N : Z.Modules) {A : Z.Opens}
 omit [IsOpenImmersion g] in
 /-- The product of the restricted equations is the restriction of the product. -/
 public theorem prod_appTop (p : ℕ) (q : CechCochains.OrdIndex (I := Fin c) p) :
-    (∏ k, g.appTop (f (q.1 k))) = g.appTop (∏ k, f (q.1 k)) :=
-  (map_prod (CommRingCat.Hom.hom g.appTop) (fun k => f (q.1 k)) Finset.univ).symm
+    (∏ k, g.appTop (f (q.val k))) = g.appTop (∏ k, f (q.val k)) :=
+  (map_prod (CommRingCat.Hom.hom g.appTop) (fun k => f (q.val k)) Finset.univ).symm
 
 /-- A morphism of commutative rings carries the inverse of a unit to the inverse of its image:
 the inverse of a unit in a monoid is unique.  This is `map_ringInverse` for the comparison
@@ -130,23 +130,23 @@ of the fraction cochain of the equations. -/
 public theorem denominator_restrict (p : ℕ) (V : X'.Opens)
     (q : CechCochains.OrdIndex (I := Fin c) p) :
     (g.appIso (CechCochains.inter
-          (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.1)).inv
+          (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.val)).inv
         (X'.presheaf.map (homOfLE (show CechCochains.inter
-            (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.1 ≤ ⊤ from le_top)).op
-          (∏ k, g.appTop (f (q.1 k)))) =
+            (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.val ≤ ⊤ from le_top)).op
+          (∏ k, g.appTop (f (q.val k)))) =
       X.presheaf.map (eqToHom (inter_image f g V p q)).op
         (X.presheaf.map (homOfLE (show
-            CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) q.1 ≤ ⊤
-              from le_top)).op (∏ k, f (q.1 k))) := by
+            CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) q.val ≤ ⊤
+              from le_top)).op (∏ k, f (q.val k))) := by
   refine Eq.trans (congrArg
     (fun a => (g.appIso (CechCochains.inter
-        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.1)).inv
+        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.val)).inv
       (X'.presheaf.map (homOfLE (show CechCochains.inter
-        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.1 ≤ ⊤ from le_top)).op a))
+        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.val ≤ ⊤ from le_top)).op a))
     (prod_appTop f g p q)) ?_
-  refine Eq.trans (appTop_restrict g _ (∏ k, f (q.1 k))
+  refine Eq.trans (appTop_restrict g _ (∏ k, f (q.val k))
     (homOfLE (le_top (a := g ''ᵁ (CechCochains.inter
-      (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.1))))) ?_
+      (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) q.val))))) ?_
   exact (ringMap_collapse _ _ _ _).symm
 
 /-- **Base change of the fraction cochain of [Stacks, Tag 0G7Q] along an open immersion.** -/

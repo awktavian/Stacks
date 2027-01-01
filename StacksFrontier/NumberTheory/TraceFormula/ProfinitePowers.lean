@@ -43,13 +43,14 @@ variable (N : ℕ) (hN : N ≠ 0)
 
 /-- A prime factor of `N`, as an index of `Ẑ = ∏_ℓ ℤ_ℓ`. -/
 public def primeFactorIndex (p : N.primeFactors) : CoprimePrimes 1 :=
-  ⟨p, Nat.prime_of_mem_primeFactors p.2, fun h => (Nat.prime_of_mem_primeFactors p.2).one_lt.ne'
+  ⟨p, Nat.prime_of_mem_primeFactors p.property,
+      fun h => (Nat.prime_of_mem_primeFactors p.property).one_lt.ne'
     (Nat.dvd_one.1 h)⟩
 
 /-- **The reduction `Ẑ → ℤ/N`**, through the Chinese remainder theorem. -/
 public def profiniteMod : ProfiniteIntegers →+* ZMod N :=
   (ZMod.equivPi N hN).symm.toRingHom.comp (RingHom.pi fun p : N.primeFactors =>
-    (PadicInt.toZModPow (p := (primeFactorIndex N p).1) (N.factorization p)).comp
+    (PadicInt.toZModPow (p := (primeFactorIndex N p).val) (N.factorization p)).comp
       (Pi.evalRingHom _ (primeFactorIndex N p)))
 
 /-- The components of the Chinese remainder theorem are the reductions. -/
@@ -91,14 +92,14 @@ public theorem castHom_profiniteMod_of_dvd {M : ℕ} (hM : M ≠ 0) (hMN : M ∣
     (z : ProfiniteIntegers) :
     ZMod.castHom hMN (ZMod M) (profiniteMod N hN z) = profiniteMod M hM z := by
   refine eq_of_castHom_eq M hM fun p => ?_
-  have hpN : (p : ℕ) ∈ N.primeFactors := Nat.primeFactors_mono hMN hN p.2
+  have hpN : (p : ℕ) ∈ N.primeFactors := Nat.primeFactors_mono hMN hN p.property
   have hle : M.factorization p ≤ N.factorization p :=
     (Nat.factorization_le_iff_dvd hM hN).2 hMN p
   have h1 : (p : ℕ) ^ M.factorization p ∣ (p : ℕ) ^ N.factorization p := pow_dvd_pow _ hle
   rw [castHom_profiniteMod M hM z p, ← RingHom.comp_apply, ZMod.castHom_comp,
     ← ZMod.castHom_comp h1 (Nat.ordProj_dvd N p), RingHom.comp_apply,
     castHom_profiniteMod N hN z ⟨p, hpN⟩]
-  exact PadicInt.cast_toZModPow (p := (primeFactorIndex N ⟨p, hpN⟩).1) _ _ hle _
+  exact PadicInt.cast_toZModPow (p := (primeFactorIndex N ⟨p, hpN⟩).val) _ _ hle _
 
 /-- The set of `w` agreeing with `z` modulo `p ^ v_p(N)` at every `p ∣ N` is open. -/
 public theorem isOpen_profiniteMod_fiber (z : ProfiniteIntegers) :
@@ -108,9 +109,9 @@ public theorem isOpen_profiniteMod_fiber (z : ProfiniteIntegers) :
   rw [Set.ofPred_forall]
   refine isOpen_iInter_of_finite fun p => ?_
   change IsOpen ((fun w : ProfiniteIntegers => w (primeFactorIndex N p)) ⁻¹'
-    {y : ℤ_[(primeFactorIndex N p).1] | PadicInt.toZModPow (N.factorization p) y =
+    {y : ℤ_[(primeFactorIndex N p).val] | PadicInt.toZModPow (N.factorization p) y =
       PadicInt.toZModPow (N.factorization p) (z (primeFactorIndex N p))})
-  exact (isOpen_fiber_toZModPow (primeFactorIndex N p).1 (N.factorization p) _).preimage
+  exact (isOpen_fiber_toZModPow (primeFactorIndex N p).val (N.factorization p) _).preimage
     (continuous_apply (primeFactorIndex N p))
 
 end Mod
@@ -122,21 +123,21 @@ section Powers
 variable {q : ℕ} (c : (RestrictedProfiniteIntegers q)ˣ) (ℓ : CoprimePrimes q)
 
 /-- The `ℓ`-component of `c`, a unit of `ℤ_ℓ`. -/
-public abbrev unitComponent : ℤ_[ℓ.1]ˣ :=
-  Units.map (Pi.evalMonoidHom (fun ℓ : CoprimePrimes q => ℤ_[ℓ.1]) ℓ) c
+public abbrev unitComponent : ℤ_[ℓ.val]ˣ :=
+  Units.map (Pi.evalMonoidHom (fun ℓ : CoprimePrimes q => ℤ_[ℓ.val]) ℓ) c
 
 /-- The reduction of the `ℓ`-component of `c` modulo `ℓ^k`. -/
-public abbrev unitReduction (k : ℕ) : (ZMod (ℓ.1 ^ k))ˣ :=
+public abbrev unitReduction (k : ℕ) : (ZMod (ℓ.val ^ k))ˣ :=
   Units.map (PadicInt.toZModPow k).toMonoidHom (unitComponent c ℓ)
 
 /-- `c̄^{φ(ℓ^k)} = 1` in `(ℤ/ℓ^k)^×`. -/
 public theorem unitReduction_pow_totient (k : ℕ) :
-    unitReduction c ℓ k ^ Nat.totient (ℓ.1 ^ k) = 1 :=
+    unitReduction c ℓ k ^ Nat.totient (ℓ.val ^ k) = 1 :=
   ZMod.pow_totient _
 
 /-- `φ(ℓ^k) ≠ 0`. -/
-public theorem totient_ne_zero (k : ℕ) : Nat.totient (ℓ.1 ^ k) ≠ 0 :=
-  (Nat.totient_pos.2 (pow_pos (Fact.out : ℓ.1.Prime).pos k)).ne'
+public theorem totient_ne_zero (k : ℕ) : Nat.totient (ℓ.val ^ k) ≠ 0 :=
+  (Nat.totient_pos.2 (pow_pos (Fact.out : ℓ.val.Prime).pos k)).ne'
 
 /-- `x^a = x^{a mod N}` when `x^N = 1`. -/
 public theorem pow_mod_of_pow_eq_one {G : Type*} [Monoid G] {x : G} {N : ℕ} (hx : x ^ N = 1)
@@ -144,7 +145,7 @@ public theorem pow_mod_of_pow_eq_one {G : Type*} [Monoid G] {x : G} {N : ℕ} (h
   conv_rhs => rw [← Nat.div_add_mod a N, pow_add, pow_mul, hx, one_pow, one_mul]
 
 /-- `c^z` modulo `ℓ^k`: `c̄^{z mod φ(ℓ^k)}`. -/
-public def levelPowers (k : ℕ) : Multiplicative ProfiniteIntegers →* (ZMod (ℓ.1 ^ k))ˣ where
+public def levelPowers (k : ℕ) : Multiplicative ProfiniteIntegers →* (ZMod (ℓ.val ^ k))ˣ where
   toFun z := unitReduction c ℓ k ^
     (profiniteMod _ (totient_ne_zero ℓ k) (Multiplicative.toAdd z)).val
   map_one' := by simp
@@ -154,25 +155,26 @@ public def levelPowers (k : ℕ) : Multiplicative ProfiniteIntegers →* (ZMod (
 
 /-- The underlying element of `levelPowers`, as a power in `ℤ/ℓ^k`. -/
 private theorem coe_levelPowers (k : ℕ) (z : Multiplicative ProfiniteIntegers) :
-    (levelPowers c ℓ k z : ZMod (ℓ.1 ^ k)) = (unitReduction c ℓ k : ZMod (ℓ.1 ^ k)) ^
+    (levelPowers c ℓ k z : ZMod (ℓ.val ^ k)) = (unitReduction c ℓ k : ZMod (ℓ.val ^ k)) ^
       (profiniteMod _ (totient_ne_zero ℓ k) (Multiplicative.toAdd z)).val :=
   Units.val_pow_eq_pow_val _ _
 
 /-- The level powers are compatible. -/
 public theorem castHom_levelPowers {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
     (z : Multiplicative ProfiniteIntegers) :
-    ZMod.castHom (pow_dvd_pow ℓ.1 hk) (ZMod (ℓ.1 ^ k₁)) (levelPowers c ℓ k₂ z : ZMod (ℓ.1 ^ k₂)) =
-      (levelPowers c ℓ k₁ z : ZMod (ℓ.1 ^ k₁)) := by
-  have hdvd : Nat.totient (ℓ.1 ^ k₁) ∣ Nat.totient (ℓ.1 ^ k₂) :=
-    Nat.totient_dvd_of_dvd (pow_dvd_pow ℓ.1 hk)
+    ZMod.castHom (pow_dvd_pow ℓ.val hk) (ZMod (ℓ.val ^ k₁)) (levelPowers c ℓ k₂ z : ZMod
+        (ℓ.val ^ k₂)) =
+      (levelPowers c ℓ k₁ z : ZMod (ℓ.val ^ k₁)) := by
+  have hdvd : Nat.totient (ℓ.val ^ k₁) ∣ Nat.totient (ℓ.val ^ k₂) :=
+    Nat.totient_dvd_of_dvd (pow_dvd_pow ℓ.val hk)
   rw [coe_levelPowers, coe_levelPowers, map_pow]
-  have hc : ZMod.castHom (pow_dvd_pow ℓ.1 hk) (ZMod (ℓ.1 ^ k₁))
-      ((unitReduction c ℓ k₂ : (ZMod (ℓ.1 ^ k₂))ˣ) : ZMod (ℓ.1 ^ k₂)) =
-      ((unitReduction c ℓ k₁ : (ZMod (ℓ.1 ^ k₁))ˣ) : ZMod (ℓ.1 ^ k₁)) :=
+  have hc : ZMod.castHom (pow_dvd_pow ℓ.val hk) (ZMod (ℓ.val ^ k₁))
+      ((unitReduction c ℓ k₂ : (ZMod (ℓ.val ^ k₂))ˣ) : ZMod (ℓ.val ^ k₂)) =
+      ((unitReduction c ℓ k₁ : (ZMod (ℓ.val ^ k₁))ˣ) : ZMod (ℓ.val ^ k₁)) :=
     PadicInt.cast_toZModPow k₁ k₂ hk _
   rw [hc]
   have hexp : (profiniteMod _ (totient_ne_zero ℓ k₂) (Multiplicative.toAdd z)).val %
-      Nat.totient (ℓ.1 ^ k₁) =
+      Nat.totient (ℓ.val ^ k₁) =
         (profiniteMod _ (totient_ne_zero ℓ k₁) (Multiplicative.toAdd z)).val := by
     rw [← castHom_profiniteMod_of_dvd _ (totient_ne_zero ℓ k₂) (totient_ne_zero ℓ k₁) hdvd,
       ZMod.castHom_apply, ZMod.cast_eq_val, ZMod.val_natCast]
@@ -181,14 +183,14 @@ public theorem castHom_levelPowers {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
 
 /-- The level powers, as ring homomorphisms out of the group ring. -/
 public def levelPowersRingHom (k : ℕ) :
-    MonoidAlgebra ℤ (Multiplicative ProfiniteIntegers) →+* ZMod (ℓ.1 ^ k) :=
-  (MonoidAlgebra.lift ℤ (ZMod (ℓ.1 ^ k)) (Multiplicative ProfiniteIntegers)
+    MonoidAlgebra ℤ (Multiplicative ProfiniteIntegers) →+* ZMod (ℓ.val ^ k) :=
+  (MonoidAlgebra.lift ℤ (ZMod (ℓ.val ^ k)) (Multiplicative ProfiniteIntegers)
     ((Units.coeHom _).comp (levelPowers c ℓ k))).toRingHom
 
 /-- The level powers ring homomorphisms are compatible with the reductions
 `ℤ/ℓ^{k₂} → ℤ/ℓ^{k₁}`. -/
 public theorem levelPowersRingHom_compat (k₁ k₂ : ℕ) (hk : k₁ ≤ k₂) :
-    (ZMod.castHom (pow_dvd_pow ℓ.1 hk) _).comp (levelPowersRingHom c ℓ k₂) =
+    (ZMod.castHom (pow_dvd_pow ℓ.val hk) _).comp (levelPowersRingHom c ℓ k₂) =
       levelPowersRingHom c ℓ k₁ := by
   refine MonoidAlgebra.ringHom_ext (fun a => ?_) (fun z => ?_)
   · simp [levelPowersRingHom]
@@ -198,13 +200,13 @@ public theorem levelPowersRingHom_compat (k₁ k₂ : ℕ) (hk : k₁ ≤ k₂) 
     exact castHom_levelPowers c ℓ hk z
 
 /-- **The `ℓ`-component of `z ↦ c^z`.** -/
-public def componentPowers : Multiplicative ProfiniteIntegers →* ℤ_[ℓ.1] :=
+public def componentPowers : Multiplicative ProfiniteIntegers →* ℤ_[ℓ.val] :=
   (PadicInt.lift (levelPowersRingHom_compat c ℓ)).toMonoidHom.comp
     (MonoidAlgebra.of ℤ (Multiplicative ProfiniteIntegers))
 
 /-- The `ℓ`-component of `c^z`, reduced modulo `ℓ^k`, is `c̄^{z mod φ(ℓ^k)}`. -/
 public theorem toZModPow_componentPowers (k : ℕ) (z : Multiplicative ProfiniteIntegers) :
-    PadicInt.toZModPow k (componentPowers c ℓ z) = (levelPowers c ℓ k z : ZMod (ℓ.1 ^ k)) := by
+    PadicInt.toZModPow k (componentPowers c ℓ z) = (levelPowers c ℓ k z : ZMod (ℓ.val ^ k)) := by
   have := RingHom.congr_fun (PadicInt.lift_spec (levelPowersRingHom_compat c ℓ) k)
     (MonoidAlgebra.of ℤ (Multiplicative ProfiniteIntegers) z)
   rw [RingHom.comp_apply] at this
@@ -236,8 +238,8 @@ public theorem profinitePowers_ofAdd_one :
 public theorem continuous_componentPowers : Continuous (componentPowers c ℓ) := by
   rw [continuous_iff_continuousAt]
   intro z s hs
-  obtain ⟨k, hk⟩ := exists_fiber_subset ℓ.1 hs
-  set N := Nat.totient (ℓ.1 ^ k)
+  obtain ⟨k, hk⟩ := exists_fiber_subset ℓ.val hs
+  set N := Nat.totient (ℓ.val ^ k)
   have hN := totient_ne_zero ℓ k
   have hO := (isOpen_profiniteMod_fiber N (Multiplicative.toAdd z)).preimage continuous_toAdd
   refine Filter.mem_map.2 (Filter.mem_of_superset (hO.mem_nhds fun p => rfl) fun w hw => hk ?_)

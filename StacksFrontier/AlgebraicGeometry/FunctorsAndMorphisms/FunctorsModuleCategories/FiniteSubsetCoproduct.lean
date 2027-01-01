@@ -46,7 +46,7 @@ variable {C : Type u} [Category.{v} C] [HasFiniteCoproducts C] {J : Type w}
 public lemma ιmap_liftToFinsetObj (F : Discrete J ⥤ C)
     {S T : Finset (Discrete J)} (h : S ⟶ T) (y : S) :
     Sigma.ι (fun x : S => F.obj x.val) y ≫ (liftToFinsetObj F).map h =
-      Sigma.ι (fun x : T => F.obj x.val) ⟨y.val, h.down.down y.2⟩ :=
+      Sigma.ι (fun x : T => F.obj x.val) ⟨y.val, h.down.down y.property⟩ :=
   Eq.trans
     (congrArg
       (fun z : (liftToFinsetObj F).obj S ⟶ (liftToFinsetObj F).obj T =>
@@ -82,13 +82,13 @@ public noncomputable def finiteSubcoproductsDescCocone (F : Discrete J ⥤ C) (s
               ((liftToFinsetObj F).map h ≫ Sigma.desc fun x : T => s.ι.app x.val)
             = (Sigma.ι (fun x : S => F.obj x.val) y ≫ (liftToFinsetObj F).map h) ≫
                 (Sigma.desc fun x : T => s.ι.app x.val) := (Category.assoc _ _ _).symm
-          _ = Sigma.ι (fun x : T => F.obj x.val) ⟨y.val, h.down.down y.2⟩ ≫
+          _ = Sigma.ι (fun x : T => F.obj x.val) ⟨y.val, h.down.down y.property⟩ ≫
                 (Sigma.desc fun x : T => s.ι.app x.val) :=
               congrArg (fun z => z ≫ (Sigma.desc fun x : T => s.ι.app x.val))
                 (ιmap_liftToFinsetObj F h y)
           _ = s.ι.app y.val :=
               Sigma.ι_comp_desc (f := fun x : T => F.obj x.val)
-                (fun x : T => s.ι.app x.val) ⟨y.val, h.down.down y.2⟩
+                (fun x : T => s.ι.app x.val) ⟨y.val, h.down.down y.property⟩
           _ = Sigma.ι (fun x : S => F.obj x.val) y ≫
                 (Sigma.desc fun x : S => s.ι.app x.val) :=
               (Sigma.ι_comp_desc (f := fun x : S => F.obj x.val)

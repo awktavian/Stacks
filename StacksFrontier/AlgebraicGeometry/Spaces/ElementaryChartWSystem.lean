@@ -129,7 +129,7 @@ theorem preimage_opensRange_inclusion_eq (j : Q.indexType) :
     have hrange : Set.range (O.ι ≫ Q.ambientCone.app (OrderDual.toDual j)) ⊆
         Set.range (Q.inclusion.app (OrderDual.toDual j)) := by
       rintro _ ⟨y, rfl⟩
-      exact y.2
+      exact y.property
     obtain ⟨w, hw⟩ := Q.exists_comp_ι_eq O.ι j
       ⟨IsOpenImmersion.lift (Q.inclusion.app (OrderDual.toDual j))
           (O.ι ≫ Q.ambientCone.app (OrderDual.toDual j)) hrange,
@@ -137,7 +137,7 @@ theorem preimage_opensRange_inclusion_eq (j : Q.indexType) :
     have : x ∈ Set.range O.ι := by rw [Scheme.Opens.range_ι]; exact hx
     obtain ⟨y, rfl⟩ := this
     rw [← hw, Scheme.Hom.comp_apply]
-    exact (w y).2
+    exact (w y).property
   · intro x hx
     change Q.ambientCone.app (OrderDual.toDual j) x ∈
       Set.range (Q.inclusion.app (OrderDual.toDual j))

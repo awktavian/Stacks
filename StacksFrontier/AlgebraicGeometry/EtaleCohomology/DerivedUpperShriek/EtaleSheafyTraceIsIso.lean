@@ -54,6 +54,10 @@ unit of the étale adjunction is read off the one of the constant ringed topoi b
 * [Stacks Project, Tag 0FPM](https://stacks.math.columbia.edu/tag/0FPM)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

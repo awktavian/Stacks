@@ -108,7 +108,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Inverse image of modules along an isomorphism reflects isomorphisms**: `e⁻¹^*e^* ≅
 (e⁻¹ ≫ e)^* = 𝟙^* ≅ 𝟭` (Stacks 03LU). -/
 theorem isIso_of_isIso_modulePullback_map {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (φ : M ⟶ N)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (φ : M ⟶ N)
     [IsIso ((modulePullback B S hS e.hom).map φ)] : IsIso φ := by
   have h : IsIso ((modulePullback B S hS e.hom ⋙ modulePullback B S hS e.inv).map φ) :=
     inferInstanceAs (IsIso ((modulePullback B S hS e.inv).map
@@ -120,7 +120,7 @@ theorem isIso_of_isIso_modulePullback_map {X Y : AlgebraicSpaces B S hS} (e : X 
 /-- **Restriction of modules along an isomorphism of algebraic spaces reflects isomorphisms**:
 it is the inverse image (Stacks 03LW). -/
 theorem isIso_of_isIso_etaleRestrictionModule_map {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (φ : M ⟶ N)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (φ : M ⟶ N)
     (h : IsIso ((etaleRestrictionModule B S hS e.hom (isEtale_hom_of_iso B S hS e)).map φ)) :
     IsIso φ := by
   have := (NatIso.isIso_map_iff (modulePullbackIsoEtaleRestrictionModule B S hS e.hom
@@ -132,12 +132,12 @@ ideals is, pulled back to `Z` and read on a space `A ≅ Z`**: by
 `AlgebraicGeometry.Space.isIso_conormalMapOfImmersions_of_isIso_map_idealSheafMap`, and since
 inverse image along `A ≅ Z` reflects isomorphisms. -/
 theorem isIso_conormalMapOfImmersions_of_isIso_modulePullback_map_idealSheafMap
-    {X X' A : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    {X X' A : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (ρ : A ≅ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+    (ρ : A ≅ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
     (h : IsIso ((modulePullback B S hS ρ.hom).map
       ((modulePullback B S hS (subspaceInclusion B S hS X Z)).map
         (idealSheafMap B S hS Z Z' g f hsq)))) :
@@ -153,19 +153,19 @@ namespace AlgebraicGeometry.Space.EtaleSquareZeroExtension.Realization
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-  {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
+  {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)}
-  {P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.1)
+  {P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImage B S hS f) M} {hM : M.IsQuasicoherentOnSite}
   (R : Realization (SquareZeroExtension.ofAlgebraExtension f P hM))
 
 /-- The closed subspace `X ⊂ X'` of a realization. -/
-abbrev closedSubspace : ClosedSubspaces B S hS R.ambient.1 :=
+abbrev closedSubspace : ClosedSubspaces B S hS R.ambient.obj :=
   ⟨R.closed, R.firstOrder.fst.1⟩
 
 /-- **`X ≅ (X ⊂ X')`**, as algebraic spaces. -/
 abbrev closedSpaceIso :
-    X ≅ (⟨R.closedSubspace.1.toFunctor, R.closedSubspace.2.1⟩ : AlgebraicSpaces B S hS) :=
+    X ≅ (⟨R.closedSubspace.val.toFunctor, R.closedSubspace.property.1⟩ : AlgebraicSpaces B S hS) :=
   ObjectProperty.isoMk _ R.closedIso
 
 /-- The inclusion `i : X ⟶ X'` of a realization is `X ≅ (X ⊂ X') ⊆ X'`. -/
@@ -224,7 +224,7 @@ def kernelConormalIso : M ≅ restrictedConormalModule B S hS R.closedSubspace R
     R.extensionIso R.extensionIso_hom_comp_reduction
 
 /-- The isomorphism `ℳ ≅ 𝒞_{X/X'}` is the one through `𝒜 ≅ i⁻¹𝒪_{X'}` on the kernels. -/
-theorem incl_kernelConormalIso_hom {U : (SmallEtale B S hS X.1)ᵒᵖ} (m : M.val.obj U) :
+theorem incl_kernelConormalIso_hom {U : (SmallEtale B S hS X.obj)ᵒᵖ} (m : M.val.obj U) :
     (restrictedFirstOrderExtension B S hS R.closedSubspace R.firstOrder R.closedSpaceIso
       R.toBase).incl ((R.kernelConormalIso).hom.val.app U m) =
       R.extensionIso.hom.hom.app U (P.incl m) :=

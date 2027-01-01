@@ -34,6 +34,9 @@ on the scheme is one. On the presenting chart `U` of `X`, the readings of the pr
 * [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedSmallEtaleModuleEquivalence_functor
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -78,7 +81,7 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- The reading on the scheme of `T`, along `ψ : T ⟶ X`, as a functor. -/
 abbrev schemeReadingFunctor {T : BigFppfOver B S hS} (ψ : representedAlgebraicSpace B S hS T ⟶ X) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ ((BigFppfOver.toScheme B S hS).obj T).Modules :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ ((BigFppfOver.toScheme B S hS).obj T).Modules :=
   modulePullback B S hS ψ ⋙ (representedSmallEtaleModuleEquivalence B S hS T).inverse ⋙
     SmallEtale.restrictModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property
@@ -115,52 +118,55 @@ instance additive_schemeReadingFunctor {T : BigFppfOver B S hS}
 /-! ### The section on the chart of the affine part -/
 
 /-- The reading on a chart is functorial. -/
-private theorem chartModuleMap_comp_chartModuleMap {V : SmallEtale B S hS X.1}
-    {E E' E'' : Modules.{u, u} B S hS X.1 X.2} (f : E ⟶ E') (g : E' ⟶ E'') :
+private theorem chartModuleMap_comp_chartModuleMap {V : SmallEtale B S hS X.obj}
+    {E E' E'' : Modules.{u, u} B S hS X.obj X.property} (f : E ⟶ E') (g : E' ⟶ E'') :
     chartModuleMap f V ≫ chartModuleMap g V = chartModuleMap (f ≫ g) V :=
   (schemeReadingMap_comp _ _ _).symm
 
 /-- The reading on a chart is additive. -/
-private theorem chartModuleMap_add {V : SmallEtale B S hS X.1}
-    {E E' : Modules.{u, u} B S hS X.1 X.2} (f g : E ⟶ E') :
+private theorem chartModuleMap_add {V : SmallEtale B S hS X.obj}
+    {E E' : Modules.{u, u} B S hS X.obj X.property} (f g : E ⟶ E') :
     chartModuleMap f V + chartModuleMap g V = chartModuleMap (f + g) V :=
   (schemeReadingMap_add _ _ _).symm
 
 /-- The reading on a chart carries zero to zero. -/
-private theorem chartModuleMap_zero {V : SmallEtale B S hS X.1}
-    {E E' : Modules.{u, u} B S hS X.1 X.2} : chartModuleMap (0 : E ⟶ E') V = 0 :=
+private theorem chartModuleMap_zero {V : SmallEtale B S hS X.obj}
+    {E E' : Modules.{u, u} B S hS X.obj X.property} : chartModuleMap (0 : E ⟶ E') V = 0 :=
   schemeReadingMap_zero _
 
 /-- The reading on a chart carries the identity to the identity. -/
-private theorem chartModuleMap_id {V : SmallEtale B S hS X.1}
-    {E : Modules.{u, u} B S hS X.1 X.2} : chartModuleMap (𝟙 E) V = 𝟙 _ :=
+private theorem chartModuleMap_id {V : SmallEtale B S hS X.obj}
+    {E : Modules.{u, u} B S hS X.obj X.property} : chartModuleMap (𝟙 E) V = 𝟙 _ :=
   schemeReadingMap_id _
 
 section Completion
 
-variable (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+variable (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
 
 /-- The identification of the reading of `𝒪_X` on the presenting chart with the structure sheaf
 of its scheme. -/
 abbrev completionChartUnitIso :
-    schemeReading (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+    schemeReading (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
         (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))) (chartToSpace B S hS X (bundleBaseChart X)) ≅
+        (smallEtaleRingedSite B S hS X.obj X.property).O))) (chartToSpace B S hS X
+            (bundleBaseChart X)) ≅
       Scheme.unitModule (chartScheme (bundleBaseChart X)) :=
-  schemeReadingChartIso _ _ ≪≫ restrictToChartSchemeUnitIso B S hS X.1 X.2 _
+  schemeReadingChartIso _ _ ≪≫ restrictToChartSchemeUnitIso B S hS X.obj X.property _
 
 /-- The summand `𝒪 ⟶ (ℰ ⊕ 𝒪)|_U` on the presenting chart. -/
 abbrev completionChartSection :
     Scheme.unitModule (chartScheme (bundleBaseChart X)) ⟶
-      chartBundleModule (addUnit X.2 E) (bundleBaseChart X) :=
-  (completionChartUnitIso (X := X)).inv ≫ chartModuleMap (addUnitInr X.2 E) (bundleBaseChart X)
+      chartBundleModule (addUnit X.property E) (bundleBaseChart X) :=
+  (completionChartUnitIso (X := X)).inv ≫ chartModuleMap (addUnitInr X.property
+      E) (bundleBaseChart X)
 
 /-- The projection `(ℰ ⊕ 𝒪)|_U ⟶ 𝒪` on the presenting chart. -/
 abbrev completionChartRetraction :
-    chartBundleModule (addUnit X.2 E) (bundleBaseChart X) ⟶
+    chartBundleModule (addUnit X.property E) (bundleBaseChart X) ⟶
       Scheme.unitModule (chartScheme (bundleBaseChart X)) :=
-  chartModuleMap (addUnitSnd X.2 E) (bundleBaseChart X) ≫ (completionChartUnitIso (X := X)).hom
+  chartModuleMap (addUnitSnd X.property E) (bundleBaseChart X) ≫ (completionChartUnitIso
+      (X := X)).hom
 
 /-- On the presenting chart, the readings of the projection `(ℰ ⊕ 𝒪)|_U ⟶ 𝒪` followed by the
 summand `𝒪 ⟶ (ℰ ⊕ 𝒪)|_U`, and of the projection `ℰ ⊕ 𝒪 ⟶ ℰ` followed by the inclusion
@@ -169,7 +175,7 @@ theorem completionChart_split :
     completionChartRetraction E ≫ completionChartSection E +
         chartModuleMap biprod.fst (bundleBaseChart X) ≫
           chartModuleMap biprod.inl (bundleBaseChart X) =
-      𝟙 (chartBundleModule (addUnit X.2 E) (bundleBaseChart X)) := by
+      𝟙 (chartBundleModule (addUnit X.property E) (bundleBaseChart X)) := by
   simp only [completionChartRetraction, completionChartSection, Category.assoc,
     Iso.hom_inv_id_assoc]
   unfold addUnitSnd addUnitInr

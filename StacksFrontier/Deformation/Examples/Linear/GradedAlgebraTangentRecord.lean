@@ -299,7 +299,7 @@ theorem isFiberRecord_eq_of_nonempty_iso (V : FGModuleCat.{w} k)
   have hψφ : ∀ c : C', φ.map (ψ.map c) = c := fun c =>
     congrArg (fun u => u.left.map c) (congrArg Subtype.val i.inv_hom_id)
   have hbase : φ.base = 𝟙 _ := by
-    have := i.hom.2
+    have := i.hom.property
     have h2 := IsHomLift.fac' (baseFunctor (Λ := Λ) P grading)
       (𝟙 (szBase (Λ := Λ) V)) i.hom.val
     simp only [Category.id_comp, eqToHom_refl] at h2
@@ -574,7 +574,7 @@ noncomputable def kerMap (f : V ⟶ V') :
       ↥(RingHom.ker (TrivSqZeroExt.fstHom k k (V' : Type w))) where
   toFun b := ⟨TrivSqZeroExt.map f.hom.hom (b : TrivSqZeroExt k (V : Type w)),
     (TrivSqZeroExt.mem_ker_fstHom_iff _).mpr
-      ((TrivSqZeroExt.fst_map _ _).trans ((TrivSqZeroExt.mem_ker_fstHom_iff _).mp b.2))⟩
+      ((TrivSqZeroExt.fst_map _ _).trans ((TrivSqZeroExt.mem_ker_fstHom_iff _).mp b.property))⟩
   map_add' _ _ := Subtype.ext (map_add _ _ _)
   map_smul' c b := Subtype.ext (by
     change TrivSqZeroExt.map f.hom.hom (c • (b : TrivSqZeroExt k (V : Type w))) =
@@ -712,7 +712,7 @@ theorem finiteDimensional_tangentSpace :
     letI hS2 := Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
     letI : Fact (SchlessingerConditionS2
-      (CategoryOfElements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
+      (Functor.Elements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
     letI T := artinianTangentSpace Λ k (isomorphismClasses 𝓕 hD.predeformation.cofibered)
     letI : AddCommGroup T := associatedTangentSpaceAddCommGroupUnlifted 𝓕
     letI : Module k T := associatedTangentSpaceModuleUnlifted 𝓕

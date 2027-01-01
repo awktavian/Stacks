@@ -69,8 +69,7 @@ open Stacks.AlgebraicGeometry.RelativeProjBridge
 
 namespace Stacks.AlgebraicGeometry.ChartCocycleRigidity
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 
@@ -95,8 +94,8 @@ public theorem eq_id_res_legEndo {S : Scheme.{u}} (A : SheafGradedAlgebra S) (W 
       ∃ a : (A.grading W) 1, (a : A.sectionRing W) ∉ x.asHomogeneousIdeal)
     (hfix : ∀ (k : ℕ) (c : (A.grading U) k),
       (legEndo p₁ p₂ p₃ hp (e₂ (k : ℤ)) (e₁ (k : ℤ)) (e₃ (k : ℤ))).val.app (op ⊤)
-          (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩) =
-        degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩) :
+          (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩) =
+        degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩) :
     legEndo p₁ p₂ p₃ hp (e₂ 1) (e₁ 1) (e₃ 1) =
       𝟙 (twistingSheaf (A.grading W) (1 : ℤ)) :=
   Stacks.AlgebraicGeometry.TwistRigidityDegreeOne.eq_id_res A W U h hW hU

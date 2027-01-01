@@ -87,7 +87,7 @@ theorem coheight_eq_one_or_two_of_notMem_dense {X : Scheme.{u}} [IsNoetherian X]
       TopologicalSpace.NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent
         (closure ({x} : Set X)) hxGen
     obtain ⟨y, hyV, hyU⟩ := (dense_iff_inter_open.mp hU) V hVopen hVne
-    exact hxU ((isGenericPoint_closure (x := x)).mem_open_set_iff U.2 |>.2
+    exact hxU ((isGenericPoint_closure (x := x)).mem_open_set_iff U.is_open' |>.2
       ⟨y, hVsub hyV, hyU⟩)
   have hfinite : Order.coheight x ≠ ⊤ := fun h => by simp [h] at hco
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp hfinite

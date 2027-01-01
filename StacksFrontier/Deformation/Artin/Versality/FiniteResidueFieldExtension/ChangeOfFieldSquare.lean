@@ -41,7 +41,6 @@ namespace Deformation.Artin
 -- `StacksFrontier.CategoryTheory.FiberedCategory.PairIsoClassPresheaf` does for the same reason.
 attribute [local implicit_reducible]
   CategoryTheory.Functor.ChoiceOfPullbacks.sliceFunctor
-  CategoryTheory.Over.post
   CategoryTheory.BasedFunctor.comp
   Deformation.changeOfFieldsBasedFunctor
 
@@ -180,7 +179,7 @@ private theorem specMap_eqToHom
       eqToHom (congrArg (fun A : Deformation.ArtinianLocalAlgCat.{u, u, u} R k =>
         Spec (.of A)) e).symm := by
   cases e
-  show Spec.map (𝟙 _) = 𝟙 _
+  change Spec.map (𝟙 _) = 𝟙 _
   simp
 
 /-- Precomposing a ring map with the cast along an equality of Artinian local algebras becomes,
@@ -299,7 +298,7 @@ theorem basedIso_changeOfFieldFunctor_baseSource
   have hvH : (q.map (eqToHom (Gₗ.object_point (Es.toFunctor.obj a)) ≫
         c.map d.point.hom (⟨x, rfl⟩ : p.Fiber (p.obj x)))).left =
       (q.map (eqToHom (show (Dt.objects (Gₗ.toFunctor.obj (Es.toFunctor.obj a))).point =
-          (c.obj d.point.hom (⟨x, rfl⟩ : p.Fiber (p.obj x))).1 from
+          (c.obj d.point.hom (⟨x, rfl⟩ : p.Fiber (p.obj x))).val from
         Gₗ.object_point (Es.toFunctor.obj a)))).left ≫
       (q.map (c.map d.point.hom (⟨x, rfl⟩ : p.Fiber (p.obj x)))).left := by
     rw [← Over.comp_left, ← q.map_comp]

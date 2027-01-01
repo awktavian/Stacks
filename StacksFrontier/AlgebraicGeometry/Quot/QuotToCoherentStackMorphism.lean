@@ -176,7 +176,7 @@ for an abstract unit comparison `γ` of the inverse images.  It is the projectio
 theorem quotientPullbackProjection_id_of_factorization {T : SchemesOver D.Y}
     (K : Subobject (D.baseChangeModule T))
     (γ : modulePullback B S hS (D.relativeMap (𝟙 T)) ≅
-      𝟭 (Modules.{u, u} B S hS (D.space T).1 (D.space T).2))
+      𝟭 (Modules.{u, u} B S hS (D.space T).obj (D.space T).property))
     (hγ : D.baseChangeComparison (𝟙 T) =
       (Functor.rightUnitor (modulePullback B S hS (D.sourceProjection T))).symm ≪≫
         Functor.isoWhiskerLeft (modulePullback B S hS (D.sourceProjection T)) γ.symm) :
@@ -199,7 +199,7 @@ of the kernel pulled back along it is the inverse of `γ` at the quotient. -/
 theorem quotientFibreIso_hom_id_of_factorization {T : SchemesOver D.Y}
     (K : Subobject (D.baseChangeModule T)) (hK : D.quotientPullback (𝟙 T) K = K)
     (γ : modulePullback B S hS (D.relativeMap (𝟙 T)) ≅
-      𝟭 (Modules.{u, u} B S hS (D.space T).1 (D.space T).2))
+      𝟭 (Modules.{u, u} B S hS (D.space T).obj (D.space T).property))
     (hγ : D.baseChangeComparison (𝟙 T) =
       (Functor.rightUnitor (modulePullback B S hS (D.sourceProjection T))).symm ≪≫
         Functor.isoWhiskerLeft (modulePullback B S hS (D.sourceProjection T)) γ.symm) :
@@ -215,7 +215,7 @@ quotient. -/
 theorem quotientFibreIso_inv_id_of_factorization {T : SchemesOver D.Y}
     (K : Subobject (D.baseChangeModule T)) (hK : D.quotientPullback (𝟙 T) K = K)
     (γ : modulePullback B S hS (D.relativeMap (𝟙 T)) ≅
-      𝟭 (Modules.{u, u} B S hS (D.space T).1 (D.space T).2))
+      𝟭 (Modules.{u, u} B S hS (D.space T).obj (D.space T).property))
     (hγ : D.baseChangeComparison (𝟙 T) =
       (Functor.rightUnitor (modulePullback B S hS (D.sourceProjection T))).symm ≪≫
         Functor.isoWhiskerLeft (modulePullback B S hS (D.sourceProjection T)) γ.symm) :

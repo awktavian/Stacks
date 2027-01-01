@@ -38,13 +38,13 @@ the universal property of a pullback of sheaves of modules;
 `AlgebraicGeometry.Scheme.Modules.pullbackComp` is `CategoryTheory.SheafOfModules.pullbackComp`,
 built by `CategoryTheory.Adjunction.leftAdjointCompIso` from the composition isomorphism of the
 two pushforwards. The two are built from different presentations of the uniqueness of a left
-adjoint, so they are *not* equal by `rfl`. What identifies them is
-`Stacks.PullbackPseudofunctor.modulePullbackCompIso_hom_app`, which equates the comparison map
-with the components of `Stacks.PullbackPseudofunctor.modulePullbackCompIso` by injectivity of the
-hom-set bijection of the adjunction; from there
-`...PullbackPseudofunctor.modulePullbackCompIso_eq_pullbackComp_symm` is `rfl`.
+adjoint, so they are *not* equal by `rfl`. What identifies them is that both are morphisms out of
+a pullback carrying the pullback-unit image of a local section to its iterated pullback-unit
+image: `Stacks.PullbackCompMonoidal.comparison_pullbackUnit` says so for the comparison map and
+`AlgebraicGeometry.Scheme.Modules.pullbackComp_inv_unit` for Mathlib's composition isomorphism,
+and `Stacks.PullbackTensorCoherence.pullback_hom_ext` says that two such morphisms agree.
 
-The equation must be proved in **term** mode. Its two sides are spelled with the two names
+No `rw` is used on the equation. Its two sides are spelled with the two names
 `Stacks.RingedSpace.structureRingSheaf` and `Stacks.PullbackPseudofunctor`'s
 `structureSheafRing` for one and the same sheaf of rings; those are equal by `rfl` and are not
 syntactically equal, so a goal mentioning both is not type-correct at `implicit` transparency and
@@ -210,20 +210,26 @@ written with is Mathlib's composition isomorphism for the inverse image, read ba
 property of a pullback of sheaves of modules, while
 `AlgebraicGeometry.Scheme.Modules.pullbackComp` is built by
 `CategoryTheory.Adjunction.leftAdjointCompIso` from the composition isomorphism of the two
-pushforwards; the two are therefore not equal by `rfl`. The step with content is
-`Stacks.PullbackPseudofunctor.modulePullbackCompIso_hom_app`, which identifies the comparison map
-with the components of `...PullbackPseudofunctor.modulePullbackCompIso` through the injectivity of
-the hom-set bijection of the adjunction, and `...modulePullbackCompIso_eq_pullbackComp_symm` is
-then `rfl`.
+pushforwards; the two are therefore not equal by `rfl`. Both are morphisms out of a pullback, so
+`Stacks.PullbackTensorCoherence.pullback_hom_ext` reduces the equation to the pullback-unit images
+of local sections, where both give the iterated pullback-unit image
+(`Stacks.PullbackCompMonoidal.comparison_pullbackUnit` and
+`AlgebraicGeometry.Scheme.Modules.pullbackComp_inv_unit`).
 
-Proved in term mode: the two sides use the two `rfl`-equal but syntactically distinct spellings
-`Stacks.RingedSpace.structureRingSheaf` and `structureSheafRing` of the structure sheaf of rings,
-so the goal is not type-correct at `implicit` transparency and no `rw` applies to it. -/
+The route through `Stacks.PullbackPseudofunctor.modulePullbackCompIso_hom_app` and the `rfl`
+`...modulePullbackCompIso_eq_pullbackComp_symm` is not taken: that `rfl` makes the elaborator
+unfold the pullback functor, a left adjoint chosen by `Classical.choice`, past the heartbeat
+budget. No `rw` is used either: the two sides use the two `rfl`-equal but syntactically distinct
+spellings `Stacks.RingedSpace.structureRingSheaf` and `structureSheafRing` of the structure sheaf
+of rings, so the goal is not type-correct at `implicit` transparency. -/
 theorem compComparison_eq_pullbackComp_inv {T' T S : Scheme.{u}} (g : T' ⟶ T) (f : T ⟶ S)
     (M : SheafOfModules.{u} (structureRingSheaf S.toRingedSpace)) :
-    compComparison g f M = (Scheme.Modules.pullbackComp g f).inv.app M :=
-  (Stacks.PullbackPseudofunctor.modulePullbackCompIso_hom_app
-    (ringedSpaceHom f) (ringedSpaceHom g) M).symm
+    compComparison g f M = (Scheme.Modules.pullbackComp g f).inv.app M := by
+  refine Stacks.PullbackTensorCoherence.pullback_hom_ext (ringedSpaceHom (g ≫ f))
+    fun U m => ?_
+  refine (Stacks.PullbackCompMonoidal.comparison_pullbackUnit (ringedSpaceHom f)
+    (ringedSpaceHom g) M U m).trans ?_
+  exact (Scheme.Modules.pullbackComp_inv_unit g f M U.unop m).symm
 
 /-- `...RelativeProjQcohSheaf.compComparison_eq_pullbackComp_inv` in the other direction: the
 component of Mathlib's composition isomorphism is the inverse of the contraction. -/

@@ -103,14 +103,14 @@ closed subspace `Z`: they all contain the generic point of `Z`, and the subspace
 cycle form a locally finite collection. -/
 theorem finite_setOf_ne_zero_subspacePointSet_subset {k : ℤ} (α : CycleGroup D sX k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    {W : IntegralClosedSubspace D.site D.base D.base_mem X | α.1 W ≠ 0 ∧
+    {W : IntegralClosedSubspace D.site D.base D.base_mem X | α.val W ≠ 0 ∧
       subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
         subspacePointSet D.site D.base D.base_mem X W.subspace}.Finite := by
   set ξ : points D.site D.base D.base_mem X :=
     pointsMap D.site D.base D.base_mem Z.subspace.toFunctor Z.subspace.ι
       (Z.genericPoint D.site D.base D.base_mem)
   have hξZ : ξ ∈ subspacePointSet D.site D.base D.base_mem X Z.subspace := ⟨_, rfl⟩
-  obtain ⟨U, hU, hUfin⟩ := α.2.1 ξ
+  obtain ⟨U, hU, hUfin⟩ := α.property.1 ξ
   refine hUfin.subset fun W ⟨hW, hZW⟩ => ⟨ξ, ?_, mem_of_mem_nhds hU⟩
   simpa [hW] using hZW hξZ
 
@@ -126,8 +126,8 @@ variable {k : ℤ} (chernL : FirstChernComponentCycleRule D sX k)
 /-- If `V` occurs in the component cycle of `W` and `Z` in that of `V`, then `Z ⊆ W`. -/
 private theorem subspacePointSet_subset_of_firstChernComponentCycle_ne_zero_trans
     (W V Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hV : (firstChernComponentCycle D sX hX (k + 1) chernN W).1 V ≠ 0)
-    (hZ : (firstChernComponentCycle D sX hX k chernL V).1 Z ≠ 0) :
+    (hV : (firstChernComponentCycle D sX hX (k + 1) chernN W).val V ≠ 0)
+    (hZ : (firstChernComponentCycle D sX hX k chernL V).val Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
       subspacePointSet D.site D.base D.base_mem X W.subspace :=
   (subspacePointSet_subset_of_firstChernComponentCycle_ne_zero D sX hX k chernL V Z hZ).trans
@@ -138,7 +138,7 @@ subspace containing `Z` and contained in `W`. -/
 theorem subspacePointSet_subset_of_firstChernCapCycleMap_firstChernComponentCycle_ne_zero
     (W Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : (firstChernCapCycleMap D sX hX k chernL
-      (firstChernComponentCycle D sX hX (k + 1) chernN W)).1 Z ≠ 0) :
+      (firstChernComponentCycle D sX hX (k + 1) chernN W)).val Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
       subspacePointSet D.site D.base D.base_mem X W.subspace := by
   obtain ⟨V, hV, hVZ⟩ := exists_ne_zero_of_firstChernCapCoeff_ne_zero D sX hX k chernL _ Z hZ
@@ -153,8 +153,8 @@ theorem finite_firstChernCapCycleMap_firstChernCapCycleMap_terms
     (α : CycleGroup D sX (k + 1 + 1)) (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     {p : IntegralClosedSubspace D.site D.base D.base_mem X ×
         IntegralClosedSubspace D.site D.base D.base_mem X |
-      α.1 p.1 * (firstChernComponentCycle D sX hX (k + 1) chernN p.1).1 p.2 *
-        (firstChernComponentCycle D sX hX k chernL p.2).1 Z ≠ 0}.Finite := by
+      α.val p.1 * (firstChernComponentCycle D sX hX (k + 1) chernN p.1).val p.2 *
+        (firstChernComponentCycle D sX hX k chernL p.2).val Z ≠ 0}.Finite := by
   refine ((finite_setOf_ne_zero_subspacePointSet_subset D sX α Z).biUnion fun W _ =>
     ((finite_setOf_ne_zero_subspacePointSet_subset D sX
       (firstChernComponentCycle D sX hX (k + 1) chernN W) Z).image
@@ -176,14 +176,14 @@ Both sides are double sums over pairs `(W, V)`, and only finitely many pairs con
 theorem firstChernCapCycleMap_firstChernCapCycleMap_apply (α : CycleGroup D sX (k + 1 + 1))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (firstChernCapCycleMap D sX hX k chernL
-        (firstChernCapCycleMap D sX hX (k + 1) chernN α)).1 Z =
-      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 W *
+        (firstChernCapCycleMap D sX hX (k + 1) chernN α)).val Z =
+      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.val W *
         (firstChernCapCycleMap D sX hX k chernL
-          (firstChernComponentCycle D sX hX (k + 1) chernN W)).1 Z := by
+          (firstChernComponentCycle D sX hX (k + 1) chernN W)).val Z := by
   simp only [firstChernCapCycleMap_apply, finsum_mul, mul_finsum]
   rw [finsum_comm_of_finite (fun W V =>
-      α.1 W * (firstChernComponentCycle D sX hX (k + 1) chernN W).1 V *
-        (firstChernComponentCycle D sX hX k chernL V).1 Z)
+      α.val W * (firstChernComponentCycle D sX hX (k + 1) chernN W).val V *
+        (firstChernComponentCycle D sX hX k chernL V).val Z)
     (finite_firstChernCapCycleMap_firstChernCapCycleMap_terms D sX hX chernL chernN α Z)]
   refine finsum_congr fun W => finsum_congr fun V => ?_
   ring
@@ -211,8 +211,8 @@ theorem cycleFamilySum_sigma_zsmul_apply {k : ℤ}
     (m : I → ℤ) (c : ∀ i j, CycleGroup D ((W i j).subspace.ι ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (cycleFamilySum D sX hX (fun p : (i : I) × J i => W p.1 p.2) hfin k
-        (fun p => m p.1 • c p.1 p.2)).1 Z =
-      ∑ᶠ i : I, m i * (cycleFamilySum D sX hX (W i) (hW i) k (c i)).1 Z := by
+        (fun p => m p.1 • c p.1 p.2)).val Z =
+      ∑ᶠ i : I, m i * (cycleFamilySum D sX hX (W i) (hW i) k (c i)).val Z := by
   rw [cycleFamilySum_apply,
     Stacks.Chow.finsum_sigma _ (finite_support_cycleFamilyCoeff D sX hX _ hfin k _ Z)]
   refine finsum_congr fun i => ?_
@@ -247,8 +247,8 @@ theorem canonicalPrincipalDivisorCycleAt_zpow
       Pi.smul_apply, smul_eq_mul]
   · unfold canonicalPrincipalDivisorCycleAt
     simp only
-    rw [principalDivisorCycleCoefficients, principalDivisorCycleCoefficients, dif_neg hP,
-      dif_neg hP, mul_zero]
+    rw [principalDivisorCycleCoefficients, principalDivisorCycleCoefficients, dite_eq_right hP,
+      dite_eq_right hP, mul_zero]
 
 end Zpow
 
@@ -266,11 +266,11 @@ finitely many subspaces occurring in `α` and containing `Z`. -/
 theorem hasFiniteSupport_mul_firstChernCapCycleMap_firstChernComponentCycle
     (α : CycleGroup D sX (k + 1 + 1)) (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     Function.HasFiniteSupport fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      α.1 W * (firstChernCapCycleMap D sX hX k chernL₀
-        (firstChernComponentCycle D sX hX (k + 1) chernN₁ W)).1 Z := by
+      α.val W * (firstChernCapCycleMap D sX hX k chernL₀
+        (firstChernComponentCycle D sX hX (k + 1) chernN₁ W)).val Z := by
   refine (finite_setOf_ne_zero_subspacePointSet_subset D sX α Z).subset fun W hW => ?_
-  have hW : α.1 W * (firstChernCapCycleMap D sX hX k chernL₀
-      (firstChernComponentCycle D sX hX (k + 1) chernN₁ W)).1 Z ≠ 0 := hW
+  have hW : α.val W * (firstChernCapCycleMap D sX hX k chernL₀
+      (firstChernComponentCycle D sX hX (k + 1) chernN₁ W)).val Z ≠ 0 := hW
   exact ⟨left_ne_zero_of_mul hW,
     subspacePointSet_subset_of_firstChernCapCycleMap_firstChernComponentCycle_ne_zero D sX hX
       chernL₀ chernN₁ W Z (right_ne_zero_of_mul hW)⟩
@@ -281,16 +281,16 @@ theorem firstChernCapCycleMap_comm_sub_apply (α : CycleGroup D sX (k + 1 + 1))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (firstChernCapCycleMap D sX hX k chernL₀ (firstChernCapCycleMap D sX hX (k + 1) chernN₁ α) -
         firstChernCapCycleMap D sX hX k chernN₀
-          (firstChernCapCycleMap D sX hX (k + 1) chernL₁ α)).1 Z =
-      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 W *
+          (firstChernCapCycleMap D sX hX (k + 1) chernL₁ α)).val Z =
+      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.val W *
         (firstChernCapCycleMap D sX hX k chernL₀
             (firstChernComponentCycle D sX hX (k + 1) chernN₁ W) -
           firstChernCapCycleMap D sX hX k chernN₀
-            (firstChernComponentCycle D sX hX (k + 1) chernL₁ W)).1 Z := by
-  show (firstChernCapCycleMap D sX hX k chernL₀
-      (firstChernCapCycleMap D sX hX (k + 1) chernN₁ α)).1 Z -
+            (firstChernComponentCycle D sX hX (k + 1) chernL₁ W)).val Z := by
+  change (firstChernCapCycleMap D sX hX k chernL₀
+      (firstChernCapCycleMap D sX hX (k + 1) chernN₁ α)).val Z -
     (firstChernCapCycleMap D sX hX k chernN₀
-      (firstChernCapCycleMap D sX hX (k + 1) chernL₁ α)).1 Z = _
+      (firstChernCapCycleMap D sX hX (k + 1) chernL₁ α)).val Z = _
   rw [firstChernCapCycleMap_firstChernCapCycleMap_apply D sX hX chernL₀ chernN₁,
     firstChernCapCycleMap_firstChernCapCycleMap_apply D sX hX chernN₀ chernL₁,
     ← finsum_sub_distrib
@@ -299,10 +299,10 @@ theorem firstChernCapCycleMap_comm_sub_apply (α : CycleGroup D sX (k + 1 + 1))
       (hasFiniteSupport_mul_firstChernCapCycleMap_firstChernComponentCycle D sX hX chernN₀
         chernL₁ α Z)]
   refine finsum_congr fun W => ?_
-  show _ = α.1 W * ((firstChernCapCycleMap D sX hX k chernL₀
-      (firstChernComponentCycle D sX hX (k + 1) chernN₁ W)).1 Z -
+  change _ = α.val W * ((firstChernCapCycleMap D sX hX k chernL₀
+      (firstChernComponentCycle D sX hX (k + 1) chernN₁ W)).val Z -
     (firstChernCapCycleMap D sX hX k chernN₀
-      (firstChernComponentCycle D sX hX (k + 1) chernL₁ W)).1 Z)
+      (firstChernComponentCycle D sX hX (k + 1) chernL₁ W)).val Z)
   ring
 
 /-- **The source's reduction of Stacks 0EQZ to an integral subspace, at the level of cycles.**
@@ -353,18 +353,18 @@ theorem exists_cycleFamilySum_eq_firstChernCapCycleMap_comm_sub
           firstChernCapCycleMap D sX hX k chernN₀
             (firstChernCapCycleMap D sX hX (k + 1) chernL₁ α) =
           cycleFamilySum D sX hX V hV k c := by
-  let I : Set (IntegralClosedSubspace D.site D.base D.base_mem X) := {W | α.1 W ≠ 0}
-  choose J V hV c hVdim hVP hVW heq using fun W : I => h W.1 (α.2.2 W.1 W.2)
+  let I : Set (IntegralClosedSubspace D.site D.base D.base_mem X) := {W | α.val W ≠ 0}
+  choose J V hV c hVdim hVP hVW heq using fun W : I => h W.val (α.property.2 W.val W.property)
   have hT : LocallyFinite fun W : I =>
-      subspacePointSet D.site D.base D.base_mem X W.1.subspace :=
-    (α.2.1.comp_injective Subtype.val_injective).subset fun W => by
-      simp [show α.1 W.1 ≠ 0 from W.2]
+      subspacePointSet D.site D.base D.base_mem X W.val.subspace :=
+    (α.property.1.comp_injective Subtype.val_injective).subset fun W => by
+      simp [show α.val W.val ≠ 0 from W.property]
   have hfin := locallyFinite_sigma_of_subset hT hV hVW
-  refine ⟨(W : I) × J W, fun p => V p.1 p.2, hfin, fun p => α.1 p.1.1 • c p.1 p.2,
+  refine ⟨(W : I) × J W, fun p => V p.1 p.2, hfin, fun p => α.val p.1.val • c p.1 p.2,
     fun p => hVdim p.1 p.2, fun p => hP _ _ _ (hVP p.1 p.2), ?_⟩
   refine Subtype.ext (funext fun Z => ?_)
   rw [firstChernCapCycleMap_comm_sub_apply D sX hX chernL₀ chernN₁ chernN₀ chernL₁ α Z,
-    cycleFamilySum_sigma_zsmul_apply D sX hX V hfin hV (fun W : I => α.1 W.1) c Z]
+    cycleFamilySum_sigma_zsmul_apply D sX hX V hfin hV (fun W : I => α.val W.val) c Z]
   simp_rw [← heq]
   refine (finsum_mem_univ _).symm.trans (((finsum_mem_inter_support_eq _ _ _ ?_)).trans
     (finsum_set_coe_eq_finsum_mem I).symm)

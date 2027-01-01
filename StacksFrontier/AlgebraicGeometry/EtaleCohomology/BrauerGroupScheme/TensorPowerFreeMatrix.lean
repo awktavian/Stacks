@@ -166,9 +166,9 @@ theorem tensorPowIdx_one : tensorPowIdx ι (1 : Matrix n n R) = 1 := by
   by_cases h : f = g
   · subst h
     simp
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     obtain ⟨k, hk⟩ : ∃ k, f k ≠ g k := Function.ne_iff.mp h
-    exact Finset.prod_eq_zero (Finset.mem_univ k) (if_neg hk)
+    exact Finset.prod_eq_zero (Finset.mem_univ k) (ite_eq_right hk)
 
 omit [DecidableEq n] in
 /-- The Kronecker power is multiplicative:
@@ -299,7 +299,7 @@ theorem freeEndMatrixEquiv_reindex {I J : Type} [Finite I] [Finite J] (e : I ≃
       _root_.SheafOfModules.free (R := Tensor.ringSheaf S.sheaf) (ULift.{u, 0} I)) :
     freeEndMatrixEquiv S J ((freeReindexIso S e).inv ≫ g ≫ (freeReindexIso S e).hom) =
       Matrix.reindex e e (freeEndMatrixEquiv S I g) := by
-  ext j j'
+  refine Matrix.ext fun j j' => ?_
   exact freeEndMatrixEquiv_reindex_apply S e g j j'
 
 /-- **One Kronecker step: the matrix of `h ⊗ₘ k` conjugated by `tensorIso a (Iso.refl _)`, the
@@ -447,7 +447,7 @@ theorem freeEndMatrixEquiv_natTensorPowMap (j : ℕ)
         ((natTensorPowFreeIso S d j).inv ≫ natTensorPowMap S f j ≫
           (natTensorPowFreeIso S d j).hom) =
       Matrix.tensorPowIdx (Fin j) (freeEndMatrixEquiv S (Fin d) f) := by
-  ext f' g'
+  refine Matrix.ext fun f' g' => ?_
   rw [Matrix.tensorPowIdx_apply]
   exact freeEndMatrixEquiv_natTensorPowMap_apply S d f j f' g'
 

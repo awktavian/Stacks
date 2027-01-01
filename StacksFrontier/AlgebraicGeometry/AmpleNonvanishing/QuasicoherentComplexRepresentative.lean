@@ -65,7 +65,7 @@ theorem exists_quasicoherentComplex_iso (X : Scheme.{u}) [CompactSpace X]
       (SheafOfModules.isQuasicoherent X.ringCatSheaf)).FullSubcategory) :
     ∃ G : CochainComplex
         (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ℤ,
-      Nonempty (K.1 ≅ DerivedCategory.Q.obj
+      Nonempty (K.obj ≅ DerivedCategory.Q.obj
         (((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
           (ComplexShape.up ℤ)).obj G)) := by
   let := Stacks.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_affineDiagonal X

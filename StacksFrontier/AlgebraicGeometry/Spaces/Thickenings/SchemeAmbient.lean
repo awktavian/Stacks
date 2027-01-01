@@ -69,8 +69,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **A thickening of an affine algebraic space is affine**, in the morphism form. -/
 theorem isAffineSpace_of_isThickeningHom {X X' : AlgebraicSpaces B S hS} (i : X ⟶ X')
-    (hi : IsThickeningHom B S hS i) (hX : IsAffineSpace B S hS X.1) :
-    IsAffineSpace B S hS X'.1 :=
+    (hi : IsThickeningHom B S hS i) (hX : IsAffineSpace B S hS X.obj) :
+    IsAffineSpace B S hS X'.obj :=
   C1573.isAffineSpace_of_isThickening B S hS hi.2
     (hX.of_iso (@asIso _ _ _ _ (Subfunctor.toRange i.hom) hi.1))
 
@@ -79,9 +79,9 @@ ambient space.** Let `G ⊂ X` be a thickening and let `U ⊂ G` be an open subs
 affine. The open subspace `U' ⊂ X` with `G ×_X U' = U` (Stacks 05ZP) is affine: `G ×_X U' ⊂ U'`
 is a thickening of an affine algebraic space. -/
 theorem exists_isOpenSubspace_isAffineSpace_of_isThickening {X : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.1} (hG : IsThickening B S hS X G) (U : Subfunctor G.toFunctor)
+    {G : Subfunctor X.obj} (hG : IsThickening B S hS X G) (U : Subfunctor G.toFunctor)
     (hU : IsOpenSubspace B S hS U) (hUa : IsAffineSpace B S hS U.toFunctor) :
-    ∃ U' : Subfunctor X.1, IsOpenSubspace B S hS U' ∧ U'.preimage G.ι = U ∧
+    ∃ U' : Subfunctor X.obj, IsOpenSubspace B S hS U' ∧ U'.preimage G.ι = U ∧
       IsAffineSpace B S hS U'.toFunctor := by
   obtain ⟨U', ⟨hU', hUeq⟩, -⟩ :=
     existsUnique_isOpenSubspace_preimage_eq_of_isThickening B S hS hG U hU
@@ -98,10 +98,10 @@ theorem exists_isOpenSubspace_isAffineSpace_of_isThickening {X : AlgebraicSpaces
 /-- The reduction of an algebraic space is a thickening of it: a closed subspace containing every
 point. -/
 theorem isThickening_reduction (X : AlgebraicSpaces B S hS) :
-    IsThickening B S hS X (reduction B S hS X.1 X.2) :=
-  ⟨isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 Set.univ
-      (@isClosed_univ _ (pointTopology B S hS X.1)),
-    surjective_pointsMap_ι_reduction B S hS X.1 X.2⟩
+    IsThickening B S hS X (reduction B S hS X.obj X.property) :=
+  ⟨isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property Set.univ
+      (@isClosed_univ _ (pointTopology B S hS X.obj)),
+    surjective_pointsMap_ι_reduction B S hS X.obj X.property⟩
 
 end AlgebraicGeometry.Space
 

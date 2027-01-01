@@ -39,7 +39,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 /-- **A descent datum is effective as soon as its component modules are the inverse images of one
 quasi-coherent module, compatibly with the pairwise isomorphisms.** -/
 theorem isEffective_of_forall_iso (D : DescentDatum B S hS Yi f)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
     (θ : ∀ i, D.F i ≅ (canonicalDescentDatum B S hS Yi f M hM).F i)
     (hθ : ∀ i j, (modulePullback B S hS (pairFst B S hS Yi f i j)).map (θ i).hom ≫
         ((canonicalDescentDatum B S hS Yi f M hM).transition i j).hom =
@@ -52,7 +52,7 @@ theorem isEffective_of_forall_iso (D : DescentDatum B S hS Yi f)
 algebraic space is effective**: it is isomorphic to the canonical descent datum of a
 quasi-coherent `𝒪_X`-module. -/
 theorem isEffective_of_isEtaleCovering (hf : ∀ i, IsEtale B S hS (f i).hom)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
     (D : DescentDatum B S hS Yi f) : IsEffective B S hS Yi f D := by
   have := isCoverDense_memberFunctor B S hS Yi f hf hcov
   obtain ⟨M, hM, τ, hT⟩ := exists_memberReading B S hS Yi f hf D

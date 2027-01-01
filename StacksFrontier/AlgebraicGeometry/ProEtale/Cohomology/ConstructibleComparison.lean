@@ -94,42 +94,42 @@ constructible locally closed strata on which `ℱ` is locally constant of finite
 underlying abelian sheaf of the inverse image of `ℱ` to `V` comes from `V_étale`. -/
 theorem epsilonInverseImage_essImage_proetaleInverseImage_of_stratification [IsNoetherianRing Λ]
     (F : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) v w} Λ)) (V : X.affineOpens)
-    (s : Scheme.ConstructibleStratification X V.1)
+    (s : Scheme.ConstructibleStratification X V.val)
     (hs : ∀ i, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, max v w, v}
       (Scheme.ProEt.topology (s.piece i)) Λ
       ((proetaleModuleInverseImage.{u, v, w} (s.inclusion i) Λ).obj F)) :
-    (epsilonInverseImage.{u, max v w} V.1.toScheme).essImage
-      ((Abelian.proetaleInverseImage.{u, max v w} V.1.ι).obj
+    (epsilonInverseImage.{u, max v w} V.val.toScheme).essImage
+      ((Abelian.proetaleInverseImage.{u, max v w} V.val.ι).obj
         ((sheafCompose _ (forget₂ (ModuleCat.{max (u + 1) v w} Λ)
           AddCommGrpCat.{max (u + 1) v w})).obj F)) := by
   classical
   let G := (sheafCompose _ (forget₂ (ModuleCat.{max (u + 1) v w} Λ)
     AddCommGrpCat.{max (u + 1) v w})).obj F
-  have hsub (k : Fin s.n) : Set.range (s.inclusion k) ⊆ Set.range V.1.ι := by
+  have hsub (k : Fin s.n) : Set.range (s.inclusion k) ⊆ Set.range V.val.ι := by
     rw [Scheme.Opens.range_ι]
     exact s.contained k
-  let t (k : Fin s.n) : s.piece k ⟶ V.1.toScheme :=
-    IsOpenImmersion.lift V.1.ι (s.inclusion k) (hsub k)
-  have ht (k : Fin s.n) : t k ≫ V.1.ι = s.inclusion k := IsOpenImmersion.lift_fac _ _ _
+  let t (k : Fin s.n) : s.piece k ⟶ V.val.toScheme :=
+    IsOpenImmersion.lift V.val.ι (s.inclusion k) (hsub k)
+  have ht (k : Fin s.n) : t k ≫ V.val.ι = s.inclusion k := IsOpenImmersion.lift_fac _ _ _
   have : ∀ k, IsImmersion (t k) := fun k ↦ by
     have := s.isImmersion k
-    have : IsImmersion (t k ≫ V.1.ι) := by
+    have : IsImmersion (t k ≫ V.val.ι) := by
       rw [ht]
       infer_instance
-    exact IsImmersion.of_comp _ V.1.ι
-  have hrange (k : Fin s.n) : Set.range (t k) = V.1.ι ⁻¹' Set.range (s.inclusion k) := by
+    exact IsImmersion.of_comp _ V.val.ι
+  have hrange (k : Fin s.n) : Set.range (t k) = V.val.ι ⁻¹' Set.range (s.inclusion k) := by
     ext y
     constructor
     · rintro ⟨z, rfl⟩
       exact ⟨z, by rw [← Scheme.Hom.comp_apply, ht]⟩
     · rintro ⟨z, hz⟩
-      exact ⟨z, V.1.ι.isOpenEmbedding.injective (by rw [← Scheme.Hom.comp_apply, ht, hz])⟩
+      exact ⟨z, V.val.ι.isOpenEmbedding.injective (by rw [← Scheme.Hom.comp_apply, ht, hz])⟩
   choose E hE using fun k ↦ exists_finset_determinedBy_of_isConstructible
-    (Y := V.1.toScheme) (T := Set.range (t k)) (by rw [hrange]; exact s.constructible k)
-  refine epsilonInverseImage_essImage_of_determinedBy.{max v w} _ V.1.toScheme
+    (Y := V.val.toScheme) (T := Set.range (t k)) (by rw [hrange]; exact s.constructible k)
+  refine epsilonInverseImage_essImage_of_determinedBy.{max v w} _ V.val.toScheme
     (Finset.univ.biUnion E) le_rfl s.piece t (fun y ↦ ?_)
     (fun k ↦ (hE k).mono (Finset.subset_biUnion_of_mem E (Finset.mem_univ k))) _ fun k ↦ ?_
-  · have hy : V.1.ι y ∈ (V.1 : Set X) := by
+  · have hy : V.val.ι y ∈ (V.val : Set X) := by
       rw [← Scheme.Opens.range_ι]
       exact Set.mem_range_self y
     rw [s.covers, Set.mem_iUnion] at hy
@@ -147,7 +147,7 @@ theorem epsilonInverseImage_essImage_proetaleInverseImage_of_stratification [IsN
       (forget₂ProetaleModuleInverseImageIso.{u, v, w} Λ (s.inclusion k) F ≪≫
         eqToIso (congrArg (fun h ↦ (Abelian.proetaleInverseImage.{u, max v w} h).obj G)
           (ht k).symm) ≪≫
-        ((Abelian.proetaleInverseImageCompIso.{max v w, u} (t k) V.1.ι).app G).symm) hmem
+        ((Abelian.proetaleInverseImageCompIso.{max v w, u} (t k) V.val.ι).app G).symm) hmem
 
 /-- **Every constructible pro-étale sheaf of `Λ`-modules comes from the étale site**, over a
 Noetherian ring. The question is local on `X`, and over an affine open it is
@@ -160,14 +160,14 @@ theorem etaleInverseImage_essImage_of_isConstructibleModuleSheaf' [IsNoetherianR
   rw [Scheme.etaleInverseImage_essImage_iff_forget₂,
     epsilonInverseImage_essImage_iff_forget.{max v w}]
   refine etaleTypeInverseImage_essImage_of_openCover.{max v w}
-    (U := fun V : X.affineOpens ↦ V.1.toScheme) (fun V ↦ V.1.ι) (fun x ↦ ?_) _ fun V ↦ ?_
+    (U := fun V : X.affineOpens ↦ V.val.toScheme) (fun V ↦ V.val.ι) (fun x ↦ ?_) _ fun V ↦ ?_
   · obtain ⟨V, hV, hxV, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
       (show x ∈ (⊤ : X.Opens) from trivial)
     exact ⟨⟨V, hV⟩, by rw [Scheme.Opens.range_ι]; exact hxV⟩
   · obtain ⟨s, hs⟩ := hF V
     exact (epsilonInverseImage_essImage_iff_forget.{max v w} _ _).1
-      ((epsilonInverseImage.{u, max v w} V.1.toScheme).essImage.prop_of_iso
-        ((Abelian.proetaleInverseImageIsoRestriction.{max v w, u} V.1.ι).app _)
+      ((epsilonInverseImage.{u, max v w} V.val.toScheme).essImage.prop_of_iso
+        ((Abelian.proetaleInverseImageIsoRestriction.{max v w, u} V.val.ι).app _)
         (epsilonInverseImage_essImage_proetaleInverseImage_of_stratification F V s hs))
 
 /-! ### Stacks 09AK -/

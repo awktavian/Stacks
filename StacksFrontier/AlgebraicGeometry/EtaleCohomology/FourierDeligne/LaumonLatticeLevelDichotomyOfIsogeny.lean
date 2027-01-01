@@ -119,10 +119,10 @@ theorem continuousModuleLevelDichotomy_of_isogeny_fourierTransform (hψ : ∑ a 
     (x₁ : GeometricPoint (Spec (.of (Polynomial k))))
     (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Spec (.of (Polynomial k))) x₁))
-    (hPf : Module.Free Λ P.obj.obj.obj.V) (V' : B.Scheme) [IsNoetherian V'.1]
-    [ConnectedSpace V'.1] (jV' : V'.1 ⟶ Spec (.of (Polynomial k))) [IsOpenImmersion jV']
-    (xV : GeometricPoint V'.1)
-    (P' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup V'.1 xV))
+    (hPf : Module.Free Λ P.obj.obj.obj.V) (V' : B.Scheme) [IsNoetherian V'.obj]
+    [ConnectedSpace V'.obj] (jV' : V'.obj ⟶ Spec (.of (Polynomial k))) [IsOpenImmersion jV']
+    (xV : GeometricPoint V'.obj)
+    (P' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup V'.obj xV))
     (f : (etaleModuleInverseImage.{u, 0} Λ jV').obj
         ((DerivedCategory.Plus.homologyFunctor _ 1).obj ((fourierTransform k Λ ψ B p₀ j).obj
           ((DerivedCategory.Plus.singleFunctor _ 0).obj
@@ -138,7 +138,7 @@ theorem continuousModuleLevelDichotomy_of_isogeny_fourierTransform (hψ : ∑ a 
     ContinuousModuleLevelDichotomy P' ℓ (N + c) (c₀ + c) := by
   have : IsNoetherianRing Λ := inferInstance
   let X₁ := Stacks.ArtinSchreier.specObject (Polynomial k) B hL
-  have : ConnectedSpace X₁.1 := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k))))
+  have : ConnectedSpace X₁.obj := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k))))
   let F := (lisseEtaleSheaf B X₁ x₁ Λ).obj P
   have hF : IsLocallyFreeEtaleModule Λ F := isLocallyFreeEtaleModule_lisseEtaleSheaf Λ B X₁ x₁ P hPf
   let H := (DerivedCategory.Plus.homologyFunctor _ 1).obj ((fourierTransform k Λ ψ B p₀ j).obj
@@ -148,24 +148,24 @@ theorem continuousModuleLevelDichotomy_of_isogeny_fourierTransform (hψ : ∑ a 
       (isConstructibleEtaleModule_homology_fourierTransform k Λ ψ B p₀ j F
         (isConstructibleEtaleModule_of_isFiniteTypeLocallyConstant Λ
           (isFiniteTypeLocallyConstant_lisseEtaleSheaf B X₁ x₁ P)) 1)
-  have : IsReduced V'.1 := isReduced_of_isOpenImmersion jV'
-  have : Nonempty V'.1 := ⟨xV.hom.base (IsLocalRing.closedPoint xV.residueField)⟩
+  have : IsReduced V'.obj := isReduced_of_isOpenImmersion jV'
+  have : Nonempty V'.obj := ⟨xV.hom.base (IsLocalRing.closedPoint xV.residueField)⟩
   -- the lisse locus `V''`
   obtain ⟨U, hUne, hU, -⟩ :=
     exists_opens_isFiniteTypeLocallyConstant_of_isConstructibleEtaleModule Λ hHc hHc
   let VB : B.Scheme := B.obj U ((Scheme.size_coe_opens_le _ U).trans_lt V'.property)
   let ι : VB ⟶ V' := ObjectProperty.homMk U.ι
-  have : IrreducibleSpace V'.1 := jV'.isOpenEmbedding.irreducibleSpace
+  have : IrreducibleSpace V'.obj := jV'.isOpenEmbedding.irreducibleSpace
   have : Nonempty U := hUne.to_subtype
-  have : IrreducibleSpace VB.1 := U.ι.isOpenEmbedding.irreducibleSpace
-  have : ConnectedSpace VB.1 := inferInstance
-  let jV : VB.1 ⟶ Spec (.of (Polynomial k)) := U.ι ≫ jV'
+  have : IrreducibleSpace VB.obj := U.ι.isOpenEmbedding.irreducibleSpace
+  have : ConnectedSpace VB.obj := inferInstance
+  let jV : VB.obj ⟶ Spec (.of (Polynomial k)) := U.ι ≫ jV'
   have : IsOpenImmersion jV := inferInstanceAs (IsOpenImmersion (U.ι ≫ jV'))
   let e := etaleModuleInverseImageCompObjIso Λ U.ι jV' H
-  have hG : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ VB.1.smallEtaleTopology
+  have hG : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ VB.obj.smallEtaleTopology
       ((etaleModuleInverseImage.{u, 0} Λ jV).obj H) :=
     Stacks.ConstantSheaf.isFiniteTypeLocallyConstant_congr _ Λ e.symm hU
-  let v : GeometricPoint VB.1 := GeometricPoint.ofPoint VB.1 ⟨_, hUne.some_mem⟩
+  let v : GeometricPoint VB.obj := GeometricPoint.ofPoint VB.obj ⟨_, hUne.some_mem⟩
   obtain ⟨jQ, -⟩ := hasCompactification_of_compactSpace_quasiSeparatedSpace
     (tripleProduct₂₃ 𝔸f 𝔸f 𝔸f ≫ pullback.snd 𝔸f 𝔸f)
   have hdich := continuousModuleLevelDichotomy_lisseEtaleSheaf B X₁ x₁ P hP x₁
@@ -215,12 +215,12 @@ def LaumonFourierLevelIsogenyInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] [Fact ℓ.Prime]
     (k' : Type u) [Field k'] [Fintype k'] (p : ℕ) [Fact p.Prime] [CharP k' p], ℓ ≠ p →
     ∀ (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] {d : ℕ}
@@ -236,7 +236,7 @@ def LaumonFourierLevelIsogenyInput : Prop :=
       GL (Fin m) E) (hσ₁ : Continuous (restrictScalarsRep b σ₁))
     (p₁ : (finiteEtaleFiberFunctor (z.map (laumonFamilyPr₁ k'))).obj
       (Stacks.ArtinSchreier.cover k' (Polynomial k') (Polynomial.C a * Polynomial.X ^ n))),
-    ∀ (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1] [ConnectedSpace V'.1]
+    ∀ (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian U'.obj] [ConnectedSpace V'.obj]
       (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)
       (jU : U' ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS) (g' : U' ⟶ V')
       [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
@@ -244,23 +244,23 @@ def LaumonFourierLevelIsogenyInput : Prop :=
     IsOpenImmersion (B.inclusion.map jV') →
     IsPullback (B.inclusion.map jU) (B.inclusion.map g')
       (B.inclusion.map (laumonFamilyProjection k' B hS hL)) (B.inclusion.map jV') →
-    ∀ (xV : GeometricPoint V'.1) {r : ℕ}
-      (ρ : EtaleFundamentalGroup V'.1 xV →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+    ∀ (xV : GeometricPoint V'.obj) {r : ℕ}
+      (ρ : EtaleFundamentalGroup V'.obj xV →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
       (φ : (laumonFourierRestrictedHigherDirectImage k' B hS ℓ b ψ' n a z p₀ σ₁ hσ₁ jU g'
           jg').toLAdicSheaf ⟶ LAdicSheaf.representationSheaf B V' xV ρ hρ)
       (ψ₀ : LAdicSheaf.representationSheaf B V' xV ρ hρ ⟶
         (laumonFourierRestrictedHigherDirectImage k' B hS ℓ b ψ' n a z p₀ σ₁ hσ₁ jU g'
           jg').toLAdicSheaf) (N : ℕ)
       (hφψ : φ ≫ ψ₀ = (ℓ ^ N) • 𝟙 _) (hψφ : ψ₀ ≫ φ = (ℓ ^ N) • 𝟙 _) {mτ : ℕ}
-      (τ : EtaleFundamentalGroup V'.1 xV →* GL (Fin mτ) E)
+      (τ : EtaleFundamentalGroup V'.obj xV →* GL (Fin mτ) E)
       (P : Matrix (Fin r) (Fin (mτ * d)) ℚ_[ℓ]) (Q : Matrix (Fin (mτ * d)) (Fin r) ℚ_[ℓ]),
       P * Q = 1 →
       (∀ e' : E, Q * isogenyCoefficientAlgHom B V' xV
         (laumonFourierRestrictedHigherDirectImage k' B hS ℓ b ψ' n a z p₀ σ₁ hσ₁ jU g' jg')
         ρ hρ φ ψ₀ N E hφψ hψφ (algebraMap_conjIntegralSubring_algebraMap _ _) e' * P =
           restrictScalarsMatrix b (Matrix.scalar (Fin mτ) e')) →
-      (∀ g : EtaleFundamentalGroup V'.1 xV,
-        haveI := compactSpace_etaleFundamentalGroup V'.1 xV
+      (∀ g : EtaleFundamentalGroup V'.obj xV,
+        haveI := compactSpace_etaleFundamentalGroup V'.obj xV
         Q * (Matrix.GeneralLinearGroup.map (PadicInt.Coe.ringHom (p := ℓ))
           (integralModel ρ hρ g)).val * P = (restrictScalarsRep b τ g).val) →
       Q * P = 1 →
@@ -275,13 +275,13 @@ def LaumonFourierLevelIsogenyInput : Prop :=
         ∀ (hσO : ∀ k : ℕ, IsOpen (((Matrix.GeneralLinearGroup.map (Ideal.Quotient.mk
             (Ideal.span {(ℓ : integralClosure ℤ_[ℓ] E'') ^ (k)}))).comp σO).ker :
             Set (EtaleFundamentalGroup (Spec (.of (Polynomial k'))) (z.map (laumonFamilyPr₁ k')))))
-          (τO : EtaleFundamentalGroup V'.1 xV →* GL (Fin mτ) (integralClosure ℤ_[ℓ] E''))
+          (τO : EtaleFundamentalGroup V'.obj xV →* GL (Fin mτ) (integralClosure ℤ_[ℓ] E''))
               (T : GL (Fin mτ) E''),
         (∀ g, (τO g).val.map (algebraMap (integralClosure ℤ_[ℓ] E'') E'') =
           (T⁻¹ : GL (Fin mτ) E'').val * (τ g).val.map (algebraMap E E'') * T.val) →
         ∀ (hτO : ∀ k : ℕ, IsOpen (((Matrix.GeneralLinearGroup.map (Ideal.Quotient.mk
             (Ideal.span {(ℓ : integralClosure ℤ_[ℓ] E'') ^ (k)}))).comp τO).ker : Set
-            (EtaleFundamentalGroup V'.1 xV))),
+            (EtaleFundamentalGroup V'.obj xV))),
         ∃ c : ℕ, ∀ N' : ℕ,
           ∃ (ψN : AddChar k' (integralClosure ℤ_[ℓ] E'' ⧸ Ideal.span
               {(ℓ : integralClosure ℤ_[ℓ] E'') ^ (N' + 1)})) (_ : ∑ x, ψN x = 0)
@@ -347,7 +347,7 @@ theorem laumonLatticeLevelDichotomyInput_of_levelIsogeny
   intro B ℓ _ _ _ _ k' _ _ p _ _ hℓp E _ _ _ d b ψ' hψ' hζ n a hS hL z p₀ m σ₁ hσ₁ p₁ hirr V' U'
     _ _ _ jV' jU g' _ _ _ jg' hjV hpb xV r ρ hρ φ ψ₀ N hφψ hψφ mτ τ P Q hPQ hα hτ hQP E'' hE''
   have : FiniteDimensional E E'' := hE''
-  have := compactSpace_etaleFundamentalGroup V'.1 xV
+  have := compactSpace_etaleFundamentalGroup V'.obj xV
   have := compactSpace_etaleFundamentalGroup (Spec (.of (Polynomial k')))
     (z.map (laumonFamilyPr₁ k'))
   -- the integral models of `σ' = σ₁ ⊗ L_{ψ'}(a xⁿ)` and of `τ`
@@ -362,7 +362,7 @@ theorem laumonLatticeLevelDichotomyInput_of_levelIsogeny
       rw [hτ g, restrictScalarsRep_val]
     rw [this]
     exact (continuous_const.matrix_mul ((Units.continuous_val.comp
-      (continuous_integralModel ρ hρ)).matrix_map continuous_subtype_val)).matrix_mul
+      (continuous_integralModel ρ hρ)).matrix_map continuous_subtypeVal)).matrix_mul
         continuous_const
   obtain ⟨σO, T₁, hT₁, hσO⟩ := exists_padicIntegerRing_model b E'' _ hσ'
   obtain ⟨τO, T, hT, hτO⟩ := exists_padicIntegerRing_model b E'' τ hτc
@@ -396,7 +396,7 @@ theorem laumonLatticeLevelDichotomyInput_of_levelIsogeny
                 (algebraMap E (AlgebraicClosure E'')) * A := by
         rw [hT₁ g, Matrix.map_mul, Matrix.map_mul, Matrix.map_map]
         rfl
-      show A' *ᵥ (_ *ᵥ v) ∈ W
+      change A' *ᵥ (_ *ᵥ v) ∈ W
       rw [Matrix.mulVec_mulVec, ← Matrix.mul_one (A' * _), ← hAA', ← Matrix.mul_assoc,
         ← hσK, ← Matrix.mulVec_mulVec]
       exact hW _ ⟨g, rfl⟩ _ hv

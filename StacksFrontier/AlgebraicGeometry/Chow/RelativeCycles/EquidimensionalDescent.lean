@@ -168,7 +168,7 @@ private theorem topologicalKrullDim_fiber_le {Y S : Scheme.{u}} (h : Y ⟶ S)
   refine iSup_le fun z => ?_
   rw [← topologicalKrullDimAt_eq_localKrullDim]
   exact topologicalKrullDimAt_fiber_le h hh
-    (Set.mem_singleton_iff.mp (h.fiberHomeo s z).2) z rfl
+    (Set.mem_singleton_iff.mp (h.fiberHomeo s z).property) z rfl
 
 /-- The fibre over `s` of a closed subscheme `W ⊆ X` of `X/S` is the part of `W` lying in the
 fibre `X_s`: the fibre of `W ⟶ X ⟶ S` over `s` is homeomorphic to the support of the pullback

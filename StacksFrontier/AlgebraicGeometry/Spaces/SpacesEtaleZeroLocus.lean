@@ -108,43 +108,43 @@ abbrev underlying (U : SpacesEtale B S hS X) : AlgebraicSpaces B S hS :=
 the points of `V` lands inside a prescribed set of points of the algebraic space underlying
 `U`. -/
 def ImageInOpen {U : SpacesEtale B S hS X}
-    (W : Set (points B S hS (underlying B S hS X U).1))
+    (W : Set (points B S hS (underlying B S hS X U).obj))
     {V : SpacesEtale B S hS X} (f : V ⟶ U) : Prop :=
-  ∀ y : points B S hS (underlying B S hS X V).1,
-    pointsMap B S hS (underlying B S hS X V).1 ((toSpaces B S hS X).map f).hom y ∈ W
+  ∀ y : points B S hS (underlying B S hS X V).obj,
+    pointsMap B S hS (underlying B S hS X V).obj ((toSpaces B S hS X).map f).hom y ∈ W
 
 /-! ### Open subspaces of an object of the site -/
 
 /-- The set of points of an open subspace of the algebraic space underlying an object of the
 spaces-étale site of `X`, as a subset of the points of that algebraic space. -/
 noncomputable def openPoints (U : SpacesEtale B S hS X)
-    (W : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W}) :
-    Set (points B S hS (underlying B S hS X U).1) :=
-  Set.range (pointsMap B S hS W.1.toFunctor W.1.ι)
+    (W : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W}) :
+    Set (points B S hS (underlying B S hS X U).obj) :=
+  Set.range (pointsMap B S hS W.val.toFunctor W.val.ι)
 
 /-- **Stacks 03BZ, part (1).** The point set of an open subspace is open. -/
 theorem isOpen_openPoints (U : SpacesEtale B S hS X)
-    (W : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W}) :
+    (W : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W}) :
     IsOpen (openPoints B S hS X U W) :=
-  isOpen_range_pointsMap_of_isOpenImmersion B S hS W.1.ι W.2.2
+  isOpen_range_pointsMap_of_isOpenImmersion B S hS W.val.ι W.property.2
 
 /-- **Stacks 03BZ, part (1).** The point set of an open subspace is the open set the
 correspondence of Tag 03BZ attaches to it. -/
 theorem coe_openSubspacesOrderIso (U : SpacesEtale B S hS X)
-    (W : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W}) :
-    (openSubspacesOrderIso B S hS (underlying B S hS X U).1
-        (underlying B S hS X U).2 W).1 = openPoints B S hS X U W :=
-  openSubspacesOrderIso_apply B S hS (underlying B S hS X U).1
-    (underlying B S hS X U).2 W
+    (W : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W}) :
+    (openSubspacesOrderIso B S hS (underlying B S hS X U).obj
+        (underlying B S hS X U).property W).carrier = openPoints B S hS X U W :=
+  openSubspacesOrderIso_apply B S hS (underlying B S hS X U).obj
+    (underlying B S hS X U).property W
 
 /-- Two open subspaces of the algebraic space underlying an object of the spaces-étale site
 of `X` are nested as soon as their point sets are. -/
 theorem le_of_openPoints_subset (U : SpacesEtale B S hS X)
-    {W W' : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W}}
-    (h : openPoints B S hS X U W ⊆ openPoints B S hS X U W') : W.1 ≤ W'.1 := by
+    {W W' : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W}}
+    (h : openPoints B S hS X U W ⊆ openPoints B S hS X U W') : W.val ≤ W'.val := by
   refine Subtype.coe_le_coe.2 ?_
-  refine (openSubspacesOrderIso B S hS (underlying B S hS X U).1
-    (underlying B S hS X U).2).le_iff_le.1 fun z hz ↦ ?_
+  refine (openSubspacesOrderIso B S hS (underlying B S hS X U).obj
+    (underlying B S hS X U).property).le_iff_le.1 fun z hz ↦ ?_
   rw [← coe_openSubspacesOrderIso B S hS X U W'] at h
   rw [← coe_openSubspacesOrderIso B S hS X U W] at h
   exact h hz
@@ -153,24 +153,25 @@ theorem le_of_openPoints_subset (U : SpacesEtale B S hS X)
 of `X`, read as an object of that site: an open immersion is étale, so its composite with the
 structure morphism of `U` is étale by Tag 03FT. -/
 noncomputable def openSubspaceObject (U : SpacesEtale B S hS X)
-    (W : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W}) :
+    (W : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W}) :
     SpacesEtale B S hS X :=
-  ⟨Over.mk ((ObjectProperty.homMk W.1.ι :
-      (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶ underlying B S hS X U) ≫ U.1.hom),
+  ⟨Over.mk ((ObjectProperty.homMk W.val.ι :
+      (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶ underlying B S hS X U) ≫
+          U.obj.hom),
     isEtale_comp B S hS
-      (isEtale_of_presheaf_etale B S hS (presheaf_etale_of_isOpenImmersion B S hS W.2.2))
+      (isEtale_of_presheaf_etale B S hS (presheaf_etale_of_isOpenImmersion B S hS W.property.2))
       U.property⟩
 
 /-- The inclusion of `AlgebraicGeometry.Space.SpacesEtale.openSubspaceObject` into the
 ambient object of the spaces-étale site of `X`. -/
 noncomputable def openSubspaceInclusion (U : SpacesEtale B S hS X)
-    (W : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W}) :
+    (W : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W}) :
     openSubspaceObject B S hS X U W ⟶ U :=
-  ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk W.1.ι) rfl)
+  ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk W.val.ι) rfl)
 
 /-- The image of the points of an open subspace is its own point set. -/
 theorem imageInOpen_openSubspaceInclusion (U : SpacesEtale B S hS X)
-    (W : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W}) :
+    (W : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W}) :
     ImageInOpen B S hS X (openPoints B S hS X U W)
       (openSubspaceInclusion B S hS X U W) :=
   fun y ↦ ⟨y, rfl⟩
@@ -181,10 +182,10 @@ theorem imageInOpen_openSubspaceInclusion (U : SpacesEtale B S hS X)
 object of the site over `U` on which a section restricts to zero. -/
 def zeroImages (F : Sheaf (topology B S hS X) AddCommGrpCat.{v})
     (U : SpacesEtale B S hS X) (σ : F.obj.obj (op U)) :
-    Set (points B S hS (underlying B S hS X U).1) :=
+    Set (points B S hS (underlying B S hS X U).obj) :=
   {x | ∃ (V : SpacesEtale B S hS X) (f : V ⟶ U), F.obj.map f.op σ = 0 ∧
-    ∃ y : points B S hS (underlying B S hS X V).1,
-      pointsMap B S hS (underlying B S hS X V).1
+    ∃ y : points B S hS (underlying B S hS X V).obj,
+      pointsMap B S hS (underlying B S hS X V).obj
         ((toSpaces B S hS X).map f).hom y = x}
 
 /-- **Stacks 03IR.** The zero images of a section form an open set: they are a union of the
@@ -196,7 +197,7 @@ theorem isOpen_zeroImages (F : Sheaf (topology B S hS X) AddCommGrpCat.{v})
   rw [show zeroImages B S hS X F U σ =
       ⋃ V : SpacesEtale B S hS X, ⋃ f : V ⟶ U,
         {x | F.obj.map f.op σ = 0 ∧ x ∈ Set.range
-          (pointsMap B S hS (underlying B S hS X V).1
+          (pointsMap B S hS (underlying B S hS X V).obj
             ((toSpaces B S hS X).map f).hom)} by
     ext x
     simp only [zeroImages, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_range]]
@@ -204,7 +205,7 @@ theorem isOpen_zeroImages (F : Sheaf (topology B S hS X) AddCommGrpCat.{v})
   by_cases hf : F.obj.map f.op σ = 0
   · simp only [hf, true_and]
     exact (isOpenMap_pointsMap_of_isEtale B S hS ((toSpaces B S hS X).map f).hom
-      (underlying B S hS X V).2 (underlying B S hS X U).2
+      (underlying B S hS X V).property (underlying B S hS X U).property
       (isEtale_toSpaces_map B S hS X f)).isOpen_range
   · simp [hf]
 
@@ -247,7 +248,7 @@ theorem eq_zero_of_imageInOpen_zeroImages
   classical
   let I := Σ Z : SpacesEtale B S hS X, {g : Z ⟶ U // F.obj.map g.op σ = 0}
   let E : PreZeroHypercover.{u + 1} V :=
-    ⟨I, fun i ↦ pullback f i.2.1, fun i ↦ pullback.fst f i.2.1⟩
+    ⟨I, fun i ↦ pullback f i.2.val, fun i ↦ pullback.fst f i.2.val⟩
   have hcov : IsCovering B S hS X ⟨V, E⟩ := by
     intro y
     obtain ⟨Z, g, hg, z, hzy⟩ := himage y
@@ -258,7 +259,7 @@ theorem eq_zero_of_imageInOpen_zeroImages
     obtain ⟨w, hwp, -⟩ := exists_point_of_isPullback B S hS hsq y z hzy.symm
     exact ⟨⟨Z, ⟨g, hg⟩⟩, w, hwp⟩
   refine eq_zero_of_isCovering B S hS X F V E hcov (F.obj.map f.op σ) fun i ↦ ?_
-  have h := map_comp_op_eq_zero B S hS X F (pullback.snd f i.2.1) i.2.1 σ i.2.2
+  have h := map_comp_op_eq_zero B S hS X F (pullback.snd f i.2.val) i.2.val σ i.2.property
   rw [← pullback.condition] at h
   simpa only [op_comp, F.obj.map_comp, ConcreteCategory.comp_apply] using h
 
@@ -271,9 +272,9 @@ vanishes: the open subspace whose point set is the zero images of the section. -
 noncomputable def largestOpenZeroSubspace
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{v})
     (U : SpacesEtale B S hS X) (σ : F.obj.obj (op U)) :
-    {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W} :=
-  (openSubspacesOrderIso B S hS (underlying B S hS X U).1
-      (underlying B S hS X U).2).symm
+    {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W} :=
+  (openSubspacesOrderIso B S hS (underlying B S hS X U).obj
+      (underlying B S hS X U).property).symm
     ⟨zeroImages B S hS X F U σ, isOpen_zeroImages B S hS X F U σ⟩
 
 /-- The point set of the largest open zero subspace is the zero images of the section. -/
@@ -284,9 +285,9 @@ theorem openPoints_largestOpenZeroSubspace
     openPoints B S hS X U (largestOpenZeroSubspace B S hS X F U σ) =
       zeroImages B S hS X F U σ := by
   rw [← coe_openSubspacesOrderIso]
-  exact congrArg (fun W : TopologicalSpace.Opens _ ↦ W.1)
-    ((openSubspacesOrderIso B S hS (underlying B S hS X U).1
-      (underlying B S hS X U).2).apply_symm_apply _)
+  exact congrArg (fun W : TopologicalSpace.Opens _ ↦ W.carrier)
+    ((openSubspacesOrderIso B S hS (underlying B S hS X U).obj
+      (underlying B S hS X U).property).apply_symm_apply _)
 
 /-- **Stacks 04K9, part (2).** A section restricts to zero on an object of the spaces-étale
 site over `U` exactly when the image of the points of that object lies in the largest open
@@ -320,9 +321,9 @@ its largest open zero subspace. -/
 theorem largestOpenZeroSubspace_maximal
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{v})
     (U : SpacesEtale B S hS X) (σ : F.obj.obj (op U))
-    (W : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W})
+    (W : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W})
     (hW : F.obj.map (openSubspaceInclusion B S hS X U W).op σ = 0) :
-    W.1 ≤ (largestOpenZeroSubspace B S hS X F U σ).1 := by
+    W.val ≤ (largestOpenZeroSubspace B S hS X F U σ).val := by
   refine le_of_openPoints_subset B S hS X U ?_
   rintro z ⟨w, rfl⟩
   exact (largestOpenZeroSubspace_restrict_iff B S hS X F U σ _
@@ -333,14 +334,14 @@ theorem largestOpenZeroSubspace_maximal
 /-- The image in `X` of a geometric point of the algebraic space underlying an object of the
 spaces-étale site of `X`. -/
 noncomputable abbrev imageGeometricPoint (U : SpacesEtale B S hS X)
-    (p : GeometricPoint B S hS (underlying B S hS X U).1) : GeometricPoint B S hS X.1 :=
+    (p : GeometricPoint B S hS (underlying B S hS X U).obj) : GeometricPoint B S hS X.obj :=
   geometricPointMap ((inclusion B S hS X).obj U).hom.hom p
 
 /-- An object of the spaces-étale site of `X` is an étale neighbourhood in `X` of the image
 of any geometric point of its underlying algebraic space. -/
 noncomputable abbrev neighborhoodOfGeometricPoint (U : SpacesEtale B S hS X)
-    (p : GeometricPoint B S hS (underlying B S hS X U).1) :
-    EtaleNeighborhood B S hS X.1 X.2 (imageGeometricPoint B S hS X U p) :=
+    (p : GeometricPoint B S hS (underlying B S hS X U).obj) :
+    EtaleNeighborhood B S hS X.obj X.property (imageGeometricPoint B S hS X U p) :=
   etaleNeighborhoodOfSitePoint B S hS X (imageGeometricPoint B S hS X U p) U
     p.val.value rfl
 
@@ -358,7 +359,7 @@ factors through by Tag 03IE. -/
 theorem germ_eq_zero_iff_mem_largestOpenZeroSubspace
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{v})
     (U : SpacesEtale B S hS X) (σ : F.obj.obj (op U))
-    (p : GeometricPoint B S hS (underlying B S hS X U).1) :
+    (p : GeometricPoint B S hS (underlying B S hS X U).obj) :
     (spacesNeighborhoodSections (imageGeometricPoint B S hS X U p)
         (F.obj ⋙ forget AddCommGrpCat.{v})).ιColimitType
       (op (neighborhoodOfGeometricPoint B S hS X U p)) σ =
@@ -374,7 +375,7 @@ theorem germ_eq_zero_iff_mem_largestOpenZeroSubspace
         (spacesNeighborhoodSections x
           (F.obj ⋙ forget AddCommGrpCat.{v})).ιColimitType (op N)
             (0 : F.obj.obj (op U)) ↔
-        ∃ (T : EtaleNeighborhood B S hS X.1 X.2 x) (h : T ⟶ N),
+        ∃ (T : EtaleNeighborhood B S hS X.obj X.property x) (h : T ⟶ N),
           F.obj.map (spacesNeighborhoodMap x h).op σ = 0 := by
     have hcol := Functor.ιColimitType_eq_iff_of_isFiltered'
       (F := spacesNeighborhoodSections x (F.obj ⋙ forget AddCommGrpCat.{v}))
@@ -384,57 +385,56 @@ theorem germ_eq_zero_iff_mem_largestOpenZeroSubspace
     · change F.obj.map (spacesNeighborhoodMap x k.unop).op σ =
         F.obj.map (spacesNeighborhoodMap x k.unop).op 0 at heq
       simpa only [map_zero] using heq
-    · show F.obj.map (spacesNeighborhoodMap x h).op σ =
+    · change F.obj.map (spacesNeighborhoodMap x h).op σ =
         F.obj.map (spacesNeighborhoodMap x h).op 0
       simpa only [map_zero] using hh
-
   rw [hgerm]
   constructor
   · rintro ⟨T, h, hzero⟩
     let V := etaleSiteObjectOfNeighborhood B S hS X x T
     let f : V ⟶ U := spacesNeighborhoodMap x h
-    let qv : FieldValuedPoint B S hS (underlying B S hS X V).1 :=
+    let qv : FieldValuedPoint B S hS (underlying B S hS X V).obj :=
       { carrier := x.val.carrier
         contained := x.val.contained
         toBase := x.val.toBase
         value := T.point }
-    have hclass : pointsMap B S hS (underlying B S hS X V).1
+    have hclass : pointsMap B S hS (underlying B S hS X V).obj
         ((toSpaces B S hS X).map f).hom (qv.class B S hS _) = p.image := by
       rw [pointsMap_class]
       refine FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS _
         ⟨p.val, ?_, FieldValuedPoint.dominates_refl B S hS _ p.val⟩
       obtain ⟨i, hi⟩ := FieldValuedPoint.dominates_refl B S hS
-        (underlying B S hS X U).1
-        (FieldValuedPoint.map B S hS (underlying B S hS X V).1
+        (underlying B S hS X U).obj
+        (FieldValuedPoint.map B S hS (underlying B S hS X V).obj
           ((toSpaces B S hS X).map f).hom qv)
       refine ⟨i, ?_⟩
-      show (underlying B S hS X U).1.map i.op _ = p.val.value
+      change (underlying B S hS X U).obj.map i.op _ = p.val.value
       rw [hi]
       exact h.point_comp
     exact hclass ▸ (largestOpenZeroSubspace_restrict_iff B S hS X F U σ V f).1 hzero
       (qv.class B S hS _)
   · intro hmem
     set W := largestOpenZeroSubspace B S hS X F U σ
-    let A := p.val.siteObject B S hS (underlying B S hS X U).1
+    let A := p.val.siteObject B S hS (underlying B S hS X U).obj
     obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS
-      (underlying B S hS X U).2 (isAlgebraicSpace_yoneda B S hS A) W.1 W.2
+      (underlying B S hS X U).property (isAlgebraicSpace_yoneda B S hS A) W.val W.property
       (yonedaEquiv.symm p.val.value)).2 (by
         rintro y ⟨z, rfl⟩
         rw [FieldValuedPoint.pointsMap_eq_class B S hS p.val z]
         exact hmem)
-    let s : W.1.toFunctor.obj (op A) := g.app (op A) (𝟙 A)
-    have hs : W.1.ι.app (op A) s = p.val.value := by
+    let s : W.val.toFunctor.obj (op A) := g.app (op A) (𝟙 A)
+    have hs : W.val.ι.app (op A) s = p.val.value := by
       simpa [s] using congrArg
-        (fun k : yoneda.obj A ⟶ (underlying B S hS X U).1 ↦ k.app (op A) (𝟙 A)) hg
+        (fun k : yoneda.obj A ⟶ (underlying B S hS X U).obj ↦ k.app (op A) (𝟙 A)) hg
     let V := openSubspaceObject B S hS X U W
     let f := openSubspaceInclusion B S hS X U W
-    let T : EtaleNeighborhood B S hS X.1 X.2 x :=
+    let T : EtaleNeighborhood B S hS X.obj X.property x :=
       etaleNeighborhoodOfSitePoint B S hS X x V s (by
-        show ((inclusion B S hS X).obj U).hom.hom.app (op A) (W.1.ι.app (op A) s) =
+        change ((inclusion B S hS X).obj U).hom.hom.app (op A) (W.val.ι.app (op A) s) =
           ((inclusion B S hS X).obj U).hom.hom.app (op A) p.val.value
         rw [hs])
     refine ⟨T, { hom := ((toSpaces B S hS X).map f).hom, «over» := rfl, point_comp := hs }, ?_⟩
-    show F.obj.map f.op σ = 0
+    change F.obj.map f.op σ = 0
     exact restrict_largestOpenZeroSubspace_eq_zero B S hS X F U σ
 
 /-- **Stacks 04K9.** A section `σ` of an abelian sheaf on the spaces-étale site of an
@@ -448,13 +448,13 @@ exactly when the image of its points lies in `W`; and the germ of `σ` at a geom
 theorem exists_largestOpenZeroSubspace
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{v})
     (U : SpacesEtale B S hS X) (σ : F.obj.obj (op U)) :
-    ∃ W : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W},
+    ∃ W : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W},
       F.obj.map (openSubspaceInclusion B S hS X U W).op σ = 0 ∧
-      (∀ W' : {W : Subfunctor (underlying B S hS X U).1 // IsOpenSubspace B S hS W},
-        F.obj.map (openSubspaceInclusion B S hS X U W').op σ = 0 → W'.1 ≤ W.1) ∧
+      (∀ W' : {W : Subfunctor (underlying B S hS X U).obj // IsOpenSubspace B S hS W},
+        F.obj.map (openSubspaceInclusion B S hS X U W').op σ = 0 → W'.val ≤ W.val) ∧
       (∀ (V : SpacesEtale B S hS X) (f : V ⟶ U),
         F.obj.map f.op σ = 0 ↔ ImageInOpen B S hS X (openPoints B S hS X U W) f) ∧
-      (∀ p : GeometricPoint B S hS (underlying B S hS X U).1,
+      (∀ p : GeometricPoint B S hS (underlying B S hS X U).obj,
         (spacesNeighborhoodSections (imageGeometricPoint B S hS X U p)
             (F.obj ⋙ forget AddCommGrpCat.{v})).ιColimitType
           (op (neighborhoodOfGeometricPoint B S hS X U p)) σ =

@@ -42,11 +42,11 @@ namespace StrictPullback
 /-- The object of `𝒮` over `u U` underlying an object of `u^p𝒮` over `U`. -/
 @[implicit_reducible]
 def fiberFib {U : 𝒞} (x : (structureFunctor u p).Fiber U) : p.Fiber (u.obj U) :=
-  ⟨x.1.fib, by rw [x.1.over]; exact congrArg u.obj x.2⟩
+  ⟨x.val.fib, by rw [x.val.over]; exact congrArg u.obj x.property⟩
 
 /-- An object of `𝒮` over `u U` read as an object of `u^p𝒮` over `U`. -/
 def fiberMk {U : 𝒞} (y : p.Fiber (u.obj U)) : (structureFunctor u p).Fiber U :=
-  ⟨⟨U, y.1, y.2⟩, rfl⟩
+  ⟨⟨U, y.val, y.property⟩, rfl⟩
 
 /-- Reading an object of `𝒮` over `u U` as an object of `u^p𝒮` over `U` and back gives it
 again. -/
@@ -63,7 +63,7 @@ objects. -/
 
 /-- The object of `𝒮` underlying `StrictPullback.fiberFib x` is the `𝒮`-component of `x`. -/
 @[simp] lemma fiberFib_val {U : 𝒞} (x : (structureFunctor u p).Fiber U) :
-    (fiberFib x).1 = x.1.fib := rfl
+    (fiberFib x).val = x.val.fib := rfl
 
 /-- Every morphism of `u^p𝒮` has `𝒮`-component lying over the image of its `𝒞`-component. -/
 instance isHomLift_fib {X Y : StrictPullback u p} (f : X ⟶ Y) :
@@ -193,12 +193,13 @@ variable [p.IsFibered]
 `u g`. -/
 lemma isStronglyCartesian_pullbackMap_fib {U : 𝒞} (x : (structureFunctor u p).Fiber U) {V : 𝒞}
     (g : V ⟶ U) :
-    p.IsStronglyCartesian (u.map g) (Functor.IsPreFibered.pullbackMap x.2 g).fib :=
-  isStronglyCartesian_fib_of_isCartesian g _ (Functor.IsPreFibered.pullbackMap.IsCartesian x.2 g)
+    p.IsStronglyCartesian (u.map g) (Functor.IsPreFibered.pullbackMap x.property g).fib :=
+  isStronglyCartesian_fib_of_isCartesian g _ (Functor.IsPreFibered.pullbackMap.IsCartesian
+      x.property g)
 
 /-- The `𝒮`-component of the chosen `u^p𝒮`-pullback of `x` along `g` is cartesian over `u g`. -/
 lemma isCartesian_pullbackMap_fib {U : 𝒞} (x : (structureFunctor u p).Fiber U) {V : 𝒞}
-    (g : V ⟶ U) : p.IsCartesian (u.map g) (Functor.IsPreFibered.pullbackMap x.2 g).fib := by
+    (g : V ⟶ U) : p.IsCartesian (u.map g) (Functor.IsPreFibered.pullbackMap x.property g).fib := by
   have := isStronglyCartesian_pullbackMap_fib x g
   infer_instance
 
@@ -212,8 +213,8 @@ noncomputable def fiberFibPullbackIso {U V : 𝒞} (x : (structureFunctor u p).F
       fiberFib (Functor.pullbackFiber (structureFunctor u p) x g) :=
   have := isCartesian_pullbackMap_fib x g
   Functor.fiberIsoOfCartesian (u.map g)
-    (Functor.IsPreFibered.pullbackMap (fiberFib x).2 (u.map g))
-    ((Functor.IsPreFibered.pullbackMap x.2 g).fib)
+    (Functor.IsPreFibered.pullbackMap (fiberFib x).property (u.map g))
+    ((Functor.IsPreFibered.pullbackMap x.property g).fib)
     (Functor.IsPreFibered.pullbackMap.IsCartesian _ _) inferInstance
 
 /-- `StrictPullback.fiberFibPullbackIso` factors the chosen `p`-pullback of the `𝒮`-component of
@@ -221,8 +222,8 @@ noncomputable def fiberFibPullbackIso {U V : 𝒞} (x : (structureFunctor u p).F
 @[reassoc (attr := simp)]
 lemma fiberFibPullbackIso_hom_fac {U V : 𝒞} (x : (structureFunctor u p).Fiber U) (g : V ⟶ U) :
     Functor.Fiber.fiberInclusion.map (fiberFibPullbackIso x g).hom ≫
-        (Functor.IsPreFibered.pullbackMap x.2 g).fib =
-      Functor.IsPreFibered.pullbackMap (fiberFib x).2 (u.map g) :=
+        (Functor.IsPreFibered.pullbackMap x.property g).fib =
+      Functor.IsPreFibered.pullbackMap (fiberFib x).property (u.map g) :=
   Functor.fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
 /-- The inverse factorization: `StrictPullback.fiberFibPullbackIso` factors the `𝒮`-component of
@@ -232,8 +233,8 @@ along `u g`. -/
 @[reassoc (attr := simp)]
 lemma fiberFibPullbackIso_inv_fac {U V : 𝒞} (x : (structureFunctor u p).Fiber U) (g : V ⟶ U) :
     Functor.Fiber.fiberInclusion.map (fiberFibPullbackIso x g).inv ≫
-        Functor.IsPreFibered.pullbackMap (fiberFib x).2 (u.map g) =
-      (Functor.IsPreFibered.pullbackMap x.2 g).fib :=
+        Functor.IsPreFibered.pullbackMap (fiberFib x).property (u.map g) =
+      (Functor.IsPreFibered.pullbackMap x.property g).fib :=
   Functor.fiberIsoOfCartesian_inv_fac _ _ _ _ _
 
 end PullbackFib

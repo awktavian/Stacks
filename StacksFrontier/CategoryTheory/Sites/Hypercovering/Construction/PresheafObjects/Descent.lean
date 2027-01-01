@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Construction.PresheafObjects.MatchingComparison
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Descending hypercoverings along the Yoneda embedding
@@ -112,12 +113,12 @@ private theorem homLocallySurjective_of_covering (J : Pretopology C)
   cases hg with
   | mk i =>
     let t : (FormalCoproduct.incl _).obj (overYoneda.obj V) ⟶ X :=
-      FormalCoproduct.Hom.fromIncl i.1
+      FormalCoproduct.Hom.fromIncl i.val
         (Over.homMk (uliftYonedaEquiv.{max w u}.symm y) (terminalIsTerminal.hom_ext _ _))
     refine ⟨t, ?_⟩
     refine FormalCoproduct.hom_ext ?_ ?_
     · funext z
-      exact i.2
+      exact i.property
     · intro z
       cases z
       apply Over.OverMorphism.ext
@@ -136,12 +137,12 @@ private theorem homLocallySurjective_of_covering (J : Pretopology C)
       -- its covering family with the cast already pushed down to the underlying presheaves
       -- (`Over.eqToHom_left`), and Yoneda's bijection has to be moved across each composite
       -- (the two lemmas above). Everything else is composition of equalities.
-      have hleft : Over.Hom.left (eqToHom (congrArg Y.obj i.2)) =
-          eqToHom (congrArg (fun k ↦ (Y.obj k).left) i.2) := Over.eqToHom_left _
+      have hleft : Over.Hom.left (eqToHom (congrArg Y.obj i.property)) =
+          eqToHom (congrArg (fun k ↦ (Y.obj k).left) i.property) := Over.eqToHom_left _
       refine Eq.trans (congrArg (fun m ↦ uliftYonedaEquiv.{max w u}
-        ((uliftYonedaEquiv.{max w u}.symm y ≫ (p.φ i.1).left) ≫ m)) hleft) ?_
-      exact ((uliftYonedaEquiv_symm_comp_comp_apply y (p.φ i.1).left
-        (eqToHom (congrArg (fun k ↦ (Y.obj k).left) i.2))).trans (hy.trans hx)).trans
+        ((uliftYonedaEquiv.{max w u}.symm y ≫ (p.φ i.val).left) ≫ m)) hleft) ?_
+      exact ((uliftYonedaEquiv_symm_comp_comp_apply y (p.φ i.val).left
+        (eqToHom (congrArg (fun k ↦ (Y.obj k).left) i.property))).trans (hy.trans hx)).trans
           (uliftYonedaEquiv_map_comp_apply f (s.φ PUnit.unit).left).symm
 
 omit [HasEqualizers C] in
@@ -508,9 +509,9 @@ theorem homLocallySurjective_incl_of_isCovering (J : Pretopology C)
   intro U s
   let j : Y.I := s.f PUnit.unit
   let x : U ⟶ Y.obj j := s.φ PUnit.unit
-  let Xj : { i : X.I // p.f i = j } → C := fun i ↦ X.obj i.1
+  let Xj : { i : X.I // p.f i = j } → C := fun i ↦ X.obj i.val
   let aj : (i : { i : X.I // p.f i = j }) → Xj i ⟶ Y.obj j :=
-    fun i ↦ p.φ i.1 ≫ eqToHom (congrArg Y.obj i.2)
+    fun i ↦ p.φ i.val ≫ eqToHom (congrArg Y.obj i.property)
   have hS : Sieve.ofArrows Xj aj ∈ J.toGrothendieck (Y.obj j) := by
     rw [Pretopology.mem_toGrothendieck]
     exact ⟨Presieve.ofArrows Xj aj, hp j, Sieve.le_generate _⟩
@@ -518,9 +519,10 @@ theorem homLocallySurjective_incl_of_isCovering (J : Pretopology C)
   intro V f hf
   rw [Sieve.pullback_apply] at hf
   obtain ⟨i, k, hk⟩ := (Sieve.mem_ofArrows_iff Xj aj _).mp hf
-  refine ⟨FormalCoproduct.Hom.fromIncl i.1 k, FormalCoproduct.hom_ext (funext fun _ ↦ i.2) ?_⟩
+  refine ⟨FormalCoproduct.Hom.fromIncl i.val k,
+      FormalCoproduct.hom_ext (funext fun _ ↦ i.property) ?_⟩
   rintro ⟨⟩
-  change (k ≫ p.φ i.1) ≫ eqToHom (congrArg Y.obj i.2) = f ≫ x
+  change (k ≫ p.φ i.val) ≫ eqToHom (congrArg Y.obj i.property) = f ≫ x
   simpa [aj, Category.assoc] using hk.symm
 
 omit [HasEqualizers C] in

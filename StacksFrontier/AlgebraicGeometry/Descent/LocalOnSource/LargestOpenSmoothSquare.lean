@@ -263,7 +263,7 @@ private lemma affineSpace_fiber_largestOpen_eq_top_of_sub_pow_invariant
   let W : Set (PrimeSpectrum
       (MvPolynomial (ULift.{u} (Fin d)) (↑(X.residueField x)))) :=
     (e.inv ⁻¹ᵁ U).carrier
-  have hopen : IsOpen W := U.2.preimage e.inv.continuous
+  have hopen : IsOpen W := U.is_open'.preimage e.inv.continuous
   have he : ∀ z, e.inv.base (e.hom.base z) = z := by simp [e]
   have hnonemptyW : W.Nonempty := by
     obtain ⟨z, hz⟩ := hnonempty

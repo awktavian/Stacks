@@ -24,8 +24,8 @@ becomes ring theory.  Three of its inputs are supplied here and nothing geometri
   of rings, and `Stacks.Sheaves.PolynomialSystem.objMapRingHom` is that statement at the
   commutative structure, with `Q.map (underlyingMap α)` as its underlying function by `rfl`.
 * It is a *local* homomorphism as soon as `Q` reflects units for `α` in the sense of
-  `AlgebraicGeometry.RingedTopos.ReflectsUnitsObj`, which is condition (3) of Stacks 04H9:
-  `AlgebraicGeometry.RingedTopos.isUnit_iff_exists_map_unitsIncl` says that a point of a
+  `AlgebraicGeometry.RingedSite.ReflectsUnitsObj`, which is condition (3) of Stacks 04H9:
+  `AlgebraicGeometry.RingedSite.isUnit_iff_exists_map_unitsIncl` says that a point of a
   transported ring is invertible exactly when it lifts through the transported units subsheaf,
   which is the hypothesis and the conclusion of reflection of units read as invertibility.  No
   stalk and no comparison with a fibre taken in commutative rings is involved, so this holds for
@@ -123,15 +123,15 @@ variable [LocallySmall.{w} C] {O O' : Sheaf J CommRingCat.{w}}
   (Q : Sheaf J (Type w) ⥤ Type t) [PreservesFiniteLimits Q]
 
 omit [LocallySmall.{w} C] in
-open AlgebraicGeometry.RingedTopos in
+open AlgebraicGeometry.RingedSite in
 /-- **A left exact functor reflecting units for `α` makes the transported map a local
 homomorphism.**
 
 This is condition (3) of [Stacks Project, Tag 04H9](https://stacks.math.columbia.edu/tag/04H9)
 read at the transported rings themselves rather than at a fibre taken in commutative rings.  By
-`AlgebraicGeometry.RingedTopos.isUnit_iff_exists_map_unitsIncl` a point of a transported ring is
+`AlgebraicGeometry.RingedSite.isUnit_iff_exists_map_unitsIncl` a point of a transported ring is
 invertible exactly when it lifts through the image of the units subsheaf, and that is literally
-what `AlgebraicGeometry.RingedTopos.ReflectsUnitsObj` transfers backwards along `α`. -/
+what `AlgebraicGeometry.RingedSite.ReflectsUnitsObj` transfers backwards along `α`. -/
 theorem isLocalHom_objMapRingHom (α : O ⟶ O') (h : ReflectsUnitsObj Q α) :
     letI := objCommRing O Q
     letI := objCommRing O' Q
@@ -160,7 +160,7 @@ variable [LocallySmall.{w} C] (O O' : Sheaf J CommRingCat.{w})
 attribute [local instance] objCommRing
 
 omit [LocallySmall.{w} C] in
-open AlgebraicGeometry.RingedTopos in
+open AlgebraicGeometry.RingedSite in
 /-- **Stacks 04GX over the transported rings: the transported map is a bijection of solution
 sets.**
 

@@ -82,11 +82,16 @@ construction the comparison of left adjoints attached to
 `Stacks.EtaleCohomology.etaleAbelianDirectImageCompIso'`, and this is that construction read
 back: conjugation under the adjunctions carries the one to the other. -/
 public theorem conjugateEquiv_etaleAbelianInverseImageCompIso'_hom :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     conjugateEquiv ((etaleAbelianInverseImageDirectImageAdj.{u, v} g).comp
           (etaleAbelianInverseImageDirectImageAdj.{u, v} f))
         (etaleAbelianInverseImageDirectImageAdj.{u, v} fg)
         (etaleAbelianInverseImageCompIso'.{u, v} f g fg hfg).hom =
-      (etaleAbelianDirectImageCompIso'.{u, v} f g fg hfg).hom := by
+      (etaleAbelianDirectImageCompIso'.{u, v} f g fg hfg).hom :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  by
   rw [etaleAbelianInverseImageCompIso', Iso.symm_hom]
   exact Adjunction.conjugateEquiv_leftAdjointCompIso_inv _ _ _ _
 
@@ -95,11 +100,16 @@ public theorem conjugateEquiv_etaleAbelianInverseImageCompIso'_hom :
 other direction carries the inverse of the comparison of inverse images to the inverse of the
 comparison of direct images. -/
 public theorem conjugateEquiv_etaleAbelianInverseImageCompIso'_inv :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     conjugateEquiv (etaleAbelianInverseImageDirectImageAdj.{u, v} fg)
         ((etaleAbelianInverseImageDirectImageAdj.{u, v} g).comp
           (etaleAbelianInverseImageDirectImageAdj.{u, v} f))
         (etaleAbelianInverseImageCompIso'.{u, v} f g fg hfg).inv =
-      (etaleAbelianDirectImageCompIso'.{u, v} f g fg hfg).inv := by
+      (etaleAbelianDirectImageCompIso'.{u, v} f g fg hfg).inv :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  by
   rw [etaleAbelianInverseImageCompIso', Iso.symm_inv, Adjunction.leftAdjointCompIso]
   simp
 
@@ -130,12 +140,21 @@ direct-image one. -/
 public theorem etaleAbelianBaseChange_eq_mateEquiv_symm_directImageCompIso
     {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y')
     (hyp : g' ≫ f = f' ≫ g) (P : X' ⟶ Y) (hP₁ : P = g' ≫ f) (hP₂ : P = f' ≫ g) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     etaleAbelianBaseChange.{u, v} f g g' f' hyp =
       (mateEquiv (etaleAbelianInverseImageDirectImageAdj.{u, v} g')
           (etaleAbelianInverseImageDirectImageAdj.{u, v} g)).symm
         (TwoSquare.mk _ _ _ _
           ((etaleAbelianDirectImageCompIso'.{u, v} g' f P hP₁).hom ≫
-            (etaleAbelianDirectImageCompIso'.{u, v} f' g P hP₂).inv)) := by
+            (etaleAbelianDirectImageCompIso'.{u, v} f' g P hP₂).inv)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  by
   rw [etaleAbelianBaseChange_eq_mateEquiv.{u, v} f g g' f' hyp P hP₁ hP₂]
   refine (Equiv.eq_symm_apply _).2 ?_
   refine (iterated_mateEquiv_conjugateEquiv

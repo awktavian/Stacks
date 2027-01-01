@@ -73,9 +73,9 @@ theorem exists_opens_restrict_eq_of_locallyEqOn
     (t : ToType (F.presheaf.obj (op V))) {T : Set X}
     (h : ∀ x ∈ T, ∃ (N : Opens X) (_ : x ∈ N) (iNU : N ⟶ U) (iNV : N ⟶ V),
       F.presheaf.map iNU.op s = F.presheaf.map iNV.op t) :
-    ∃ (A : Opens X) (_ : T ⊆ A.1) (iAU : A ⟶ U) (iAV : A ⟶ V),
+    ∃ (A : Opens X) (_ : T ⊆ A.carrier) (iAU : A ⟶ U) (iAV : A ⟶ V),
       F.presheaf.map iAU.op s = F.presheaf.map iAV.op t := by
-  choose N hxN iNU iNV heq using fun x : T => h x x.2
+  choose N hxN iNU iNV heq using fun x : T => h x x.property
   have hAU : (⨆ x : T, N x) ≤ U := iSup_le fun x => (iNU x).le
   have hAV : (⨆ x : T, N x) ≤ V := iSup_le fun x => (iNV x).le
   refine ⟨⨆ x : T, N x, fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, hxN ⟨y, hy⟩⟩,
@@ -100,7 +100,7 @@ theorem exists_opens_glue_of_isCompact_of_pairwiseSeparated
     (hloc : ∀ i j : ι, ∀ x ∈ K ∩ (W i : Set X) ∩ (W j : Set X),
       ∃ (N : Opens X) (_ : x ∈ N) (iNi : N ⟶ W i) (iNj : N ⟶ W j),
         F.presheaf.map iNi.op (sec i) = F.presheaf.map iNj.op (sec j)) :
-    ∃ (V : ι → Opens X) (iVW : ∀ i, V i ⟶ W i), K ⊆ (⨆ i, V i : Opens X).1 ∧
+    ∃ (V : ι → Opens X) (iVW : ∀ i, V i ⟶ W i), K ⊆ (⨆ i, V i : Opens X).carrier ∧
       ∃ s : ToType (F.presheaf.obj (op (⨆ i, V i))),
         ∀ i, F.presheaf.map (Opens.leSupr V i).op s = F.presheaf.map (iVW i).op (sec i) := by
   classical
@@ -109,8 +109,8 @@ theorem exists_opens_glue_of_isCompact_of_pairwiseSeparated
       (T := K ∩ (W i : Set X) ∩ (W j : Set X)) (hloc i j)
   obtain ⟨V, hVopen, hVcover, hVW, -, hVinter⟩ :=
     TopologicalSpace.exists_isOpen_refinement_of_isCompact_of_pairwiseSeparated K hK hsep
-      1 ι (fun i => (W i : Set X)) (fun i => (W i).2)
-      (fun τ => (A (τ 0) (τ 1) : Set X)) (fun τ => (A (τ 0) (τ 1)).2) hcover
+      1 ι (fun i => (W i : Set X)) (fun i => (W i).is_open')
+      (fun τ => (A (τ 0) (τ 1) : Set X)) (fun τ => (A (τ 0) (τ 1)).is_open') hcover
       (fun τ => by
         have hswap : (⋂ k : Fin 2, (W (τ k) : Set X)) =
             (W (τ 0) : Set X) ∩ (W (τ 1) : Set X) := by
@@ -154,7 +154,7 @@ theorem exists_opens_glue_of_isCompact [T2Space X]
     (hloc : ∀ i j : ι, ∀ x ∈ K ∩ (W i : Set X) ∩ (W j : Set X),
       ∃ (N : Opens X) (_ : x ∈ N) (iNi : N ⟶ W i) (iNj : N ⟶ W j),
         F.presheaf.map iNi.op (sec i) = F.presheaf.map iNj.op (sec j)) :
-    ∃ (V : ι → Opens X) (iVW : ∀ i, V i ⟶ W i), K ⊆ (⨆ i, V i : Opens X).1 ∧
+    ∃ (V : ι → Opens X) (iVW : ∀ i, V i ⟶ W i), K ⊆ (⨆ i, V i : Opens X).carrier ∧
       ∃ s : ToType (F.presheaf.obj (op (⨆ i, V i))),
         ∀ i, F.presheaf.map (Opens.leSupr V i).op s = F.presheaf.map (iVW i).op (sec i) :=
   exists_opens_glue_of_isCompact_of_pairwiseSeparated F hK
@@ -175,9 +175,9 @@ open neighbourhood of `T`. This is the germ form of
 `Stacks.Topology.exists_opens_restrict_eq_of_locallyEqOn`. -/
 theorem exists_opens_restrict_eq_of_germ_eqOn
     (F : TopCat.Sheaf C X) {U V : Opens X} (s : ToType (F.presheaf.obj (op U)))
-    (t : ToType (F.presheaf.obj (op V))) {T : Set X} (hTU : T ⊆ U.1) (hTV : T ⊆ V.1)
+    (t : ToType (F.presheaf.obj (op V))) {T : Set X} (hTU : T ⊆ U.carrier) (hTV : T ⊆ V.carrier)
     (h : ∀ x, ∀ hx : x ∈ T, F.presheaf.germ U x (hTU hx) s = F.presheaf.germ V x (hTV hx) t) :
-    ∃ (A : Opens X) (_ : T ⊆ A.1) (iAU : A ⟶ U) (iAV : A ⟶ V),
+    ∃ (A : Opens X) (_ : T ⊆ A.carrier) (iAU : A ⟶ U) (iAV : A ⟶ V),
       F.presheaf.map iAU.op s = F.presheaf.map iAV.op t :=
   exists_opens_restrict_eq_of_locallyEqOn F s t fun x hx =>
     F.presheaf.germ_eq x (hTU hx) (hTV hx) s t (h x hx)
@@ -195,10 +195,10 @@ theorem exists_opens_germ_eq_of_isCompact_of_pairwiseSeparated
     (σ : ∀ x : X, ToType (F.presheaf.stalk x))
     (hσ : ∀ x ∈ K, ∃ (W : Opens X) (_ : x ∈ W) (s : ToType (F.presheaf.obj (op W))),
       ∀ y, ∀ _ : y ∈ K, ∀ hyW : y ∈ W, σ y = F.presheaf.germ W y hyW s) :
-    ∃ (U : Opens X) (hKU : K ⊆ U.1) (s : ToType (F.presheaf.obj (op U))),
+    ∃ (U : Opens X) (hKU : K ⊆ U.carrier) (s : ToType (F.presheaf.obj (op U))),
       ∀ x, ∀ hx : x ∈ K, σ x = F.presheaf.germ U x (hKU hx) s := by
   classical
-  choose W hxW sec hagree using fun x : K => hσ x x.2
+  choose W hxW sec hagree using fun x : K => hσ x x.property
   obtain ⟨V, iVW, hKV, s, hs⟩ :=
     exists_opens_glue_of_isCompact_of_pairwiseSeparated F hK hsep W sec
       (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxW ⟨x, hx⟩⟩)
@@ -218,7 +218,7 @@ theorem exists_opens_germ_eq_of_isCompact [T2Space X]
     (σ : ∀ x : X, ToType (F.presheaf.stalk x))
     (hσ : ∀ x ∈ K, ∃ (W : Opens X) (_ : x ∈ W) (s : ToType (F.presheaf.obj (op W))),
       ∀ y, ∀ _ : y ∈ K, ∀ hyW : y ∈ W, σ y = F.presheaf.germ W y hyW s) :
-    ∃ (U : Opens X) (hKU : K ⊆ U.1) (s : ToType (F.presheaf.obj (op U))),
+    ∃ (U : Opens X) (hKU : K ⊆ U.carrier) (s : ToType (F.presheaf.obj (op U))),
       ∀ x, ∀ hx : x ∈ K, σ x = F.presheaf.germ U x (hKU hx) s :=
   exists_opens_germ_eq_of_isCompact_of_pairwiseSeparated F hK
     (fun _ _ _ _ hxy => t2_separation hxy) σ hσ

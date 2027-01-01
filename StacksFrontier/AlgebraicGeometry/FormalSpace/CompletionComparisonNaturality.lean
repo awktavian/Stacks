@@ -210,7 +210,7 @@ private theorem _root_.Ideal.quotientMap_comp_mk_comp_of_comp_eq {R R' P Q : Typ
     (Ideal.quotientMap K g h).comp ((Ideal.Quotient.mk J).comp α) =
       ((Ideal.Quotient.mk K).comp β).comp ψ := by
   refine RingHom.ext fun a => ?_
-  show Ideal.quotientMap K g h (Ideal.Quotient.mk J (α a)) = Ideal.Quotient.mk K (β (ψ a))
+  change Ideal.quotientMap K g h (Ideal.Quotient.mk J (α a)) = Ideal.Quotient.mk K (β (ψ a))
   rw [Ideal.quotientMap_mk]
   exact congrArg (Ideal.Quotient.mk K) (RingHom.congr_fun hg a)
 
@@ -231,7 +231,7 @@ def adicCompletionContinuousHom (hII' : I.map φ ≤ I') : ContinuousHom D E whe
   overS J K h := by
     rw [hD J, hE K, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
       Ideal.quotientMap_comp_mk_comp_of_comp_eq (adicCompletionMap_comp_algebraMap φ I I' hII')
-        J.1 K.1 h, CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc]
+        J.val K.val h, CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc]
 
 /-- The quotient stages of the two adic completions commute with the two morphisms to
 `Spec A`: on `Spec (C^∧ ⧸ K)` the composite through `Spec C` and the composite through
@@ -247,7 +247,7 @@ theorem stageMap_comp_quotientStageToAffine
     (K : { L : Ideal (AdicCompletion I' C) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I'.adicModuleTopology (AdicCompletion I' C)) L })
-    (hJ : J.1 ≤ Ideal.comap g.toRingHom K.1) :
+    (hJ : J.val ≤ Ideal.comap g.toRingHom K.val) :
     (BigAffineFppf.inclusion B S hS).map (g.stageMap J K hJ) ≫
         quotientStageToAffine B S hS hA f I D hD J =
       quotientStageToAffine B S hS hC (Spec.map (CommRingCat.ofHom φ) ≫ f) I' E hE K ≫
@@ -255,14 +255,14 @@ theorem stageMap_comp_quotientStageToAffine
   subst hspec
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  show Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 g.toRingHom hJ)) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val g.toRingHom hJ)) ≫
       Spec.map (CommRingCat.ofHom
-        ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A)))) =
+        ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A)))) =
     Spec.map (CommRingCat.ofHom
-        ((Ideal.Quotient.mk K.1).comp (algebraMap C (AdicCompletion I' C)))) ≫
+        ((Ideal.Quotient.mk K.val).comp (algebraMap C (AdicCompletion I' C)))) ≫
       Spec.map (CommRingCat.ofHom φ)
   rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
-    Ideal.quotientMap_comp_mk_comp_of_comp_eq hg J.1 K.1 hJ]
+    Ideal.quotientMap_comp_mk_comp_of_comp_eq hg J.val K.val hJ]
 
 /-- On each quotient stage of `C^∧` the canonical section of `(Spec C)_{/V(I')}` is carried by
 the morphism of completion subfunctors to the restriction, along the stage map, of the
@@ -280,7 +280,7 @@ theorem completionSubfunctorRestrict_quotientStage
     (K : { L : Ideal (AdicCompletion I' C) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I'.adicModuleTopology (AdicCompletion I' C)) L })
-    (hJ : J.1 ≤ Ideal.comap g.toRingHom K.1) :
+    (hJ : J.val ≤ Ideal.comap g.toRingHom K.val) :
     (Space.completionSubfunctorRestrict B S hS (yoneda.map specMap)
           (zeroLocusPoints B S hS hC (Spec.map (CommRingCat.ofHom φ) ≫ f) I')
           (zeroLocusPoints B S hS hA f I)
@@ -295,7 +295,7 @@ theorem completionSubfunctorRestrict_quotientStage
         ((BigAffineFppf.inclusion B S hS).map (g.stageMap J K hJ)).op
         ⟨ULift.up (quotientStageToAffine B S hS hA f I D hD J),
           quotientStage_hasImageIn B S hS hA f I D hD J⟩ :=
-  Subtype.ext (ULift.ext _ _ (stageMap_comp_quotientStageToAffine B S hS hA hC f φ I I' specMap
+  Subtype.ext (ULift.ext (stageMap_comp_quotientStageToAffine B S hS hA hC f φ I I' specMap
     D hD E hE hspec g hg J K hJ).symm)
 
 /-- The morphism of completion subfunctors carries the canonical section of `(Spec C)_{/V(I')}`
@@ -313,7 +313,7 @@ theorem sheafifyMap_completionSubfunctorRestrict_quotientStageSection
     (K : { L : Ideal (AdicCompletion I' C) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I'.adicModuleTopology (AdicCompletion I' C)) L })
-    (hJ : J.1 ≤ Ideal.comap g.toRingHom K.1) :
+    (hJ : J.val ≤ Ideal.comap g.toRingHom K.val) :
     ((BigFppfOver.topology B S hS).sheafifyMap
           (Space.completionSubfunctorRestrict B S hS (yoneda.map specMap)
             (zeroLocusPoints B S hS hC (Spec.map (CommRingCat.ofHom φ) ≫ f) I')
@@ -375,7 +375,7 @@ theorem quotientStageToCompletion_comp_completionSheafRestrict
     (K : { L : Ideal (AdicCompletion I' C) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I'.adicModuleTopology (AdicCompletion I' C)) L })
-    (hJ : J.1 ≤ Ideal.comap g.toRingHom K.1) :
+    (hJ : J.val ≤ Ideal.comap g.toRingHom K.val) :
     quotientStageToCompletion B S hS hC (Spec.map (CommRingCat.ofHom φ) ≫ f) I' E hE K ≫
         Space.completionSheafRestrict B S hS (yoneda.map specMap)
           (zeroLocusPoints B S hS hC (Spec.map (CommRingCat.ofHom φ) ≫ f) I')
@@ -447,12 +447,12 @@ theorem completionComparison_naturality
   obtain ⟨J, hJ⟩ : ∃ J : { L : Ideal (AdicCompletion I A) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) L },
-      J.1 ≤ Ideal.comap g.toRingHom K.1 := by
+      J.val ≤ Ideal.comap g.toRingHom K.val := by
     obtain ⟨L, hL⟩ := hwa.1
-    refine ⟨⟨L ⊓ Ideal.comap g.toRingHom K.1,
+    refine ⟨⟨L ⊓ Ideal.comap g.toRingHom K.val,
       TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right hL ?_⟩, inf_le_right⟩
-    show IsOpen (g.toRingHom ⁻¹' (K.1 : Set (AdicCompletion I' C)))
-    exact K.2.1.preimage g.continuous
+    change IsOpen (g.toRingHom ⁻¹' (K.val : Set (AdicCompletion I' C)))
+    exact K.property.1.preimage g.continuous
   let sYm := (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
     ((BigAffineFppf.inclusion B S hS).map (g.stageMap J K hJ))
   refine Eq.trans (Category.assoc (formalSpectrumInclusion E (OrderDual.toDual K))

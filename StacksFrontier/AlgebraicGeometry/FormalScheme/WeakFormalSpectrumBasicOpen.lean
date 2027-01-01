@@ -97,7 +97,7 @@ theorem exists_isWeakAffineFormalOpen_le_of_isWeakAffineFormalOpen {X : LTRS.{u}
   · change φ.base ((localizationSpectrumMap A.α hA f).base z) = x
     rw [hz, hy]
   · rintro t ⟨w, rfl⟩
-    exact ⟨(e.inv.base ((localizationSpectrumMap A.α hA f).base w)).2, hf ⟨w, rfl⟩⟩
+    exact ⟨(e.inv.base ((localizationSpectrumMap A.α hA f).base w)).property, hf ⟨w, rfl⟩⟩
 
 /-- **The weak affine formal open subschemes of a formal scheme in the sense of McQuillan form a
 basis of its topology:** every open neighbourhood of a point contains a weak affine formal open

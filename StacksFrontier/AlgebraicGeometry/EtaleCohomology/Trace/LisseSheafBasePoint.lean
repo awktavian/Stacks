@@ -38,7 +38,7 @@ attribute [local instance] discreteForget₂AddCommGrpCat
 
 namespace Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {x x' : GeometricPoint X.1}
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] {x x' : GeometricPoint X.obj}
   (Λ : Type) [CommRing Λ] [Finite Λ]
 
 /-- **Tag 0DV5 (3) at two base points**: the equivalence at `x̄` followed by restriction along
@@ -50,15 +50,16 @@ theorem nonempty_finiteTypeLocallyConstantModuleSheafEquivalenceBasePointIso
       𝟭 _ ⋙ (finiteTypeLocallyConstantModuleSheafEquivalence B X x' Λ).functor) := by
   have α := finiteLocallyConstantAbelianSheafEquivalenceBasePointIso B X t
   let S := (finiteTypeLocallyConstantModuleSheafBridge B X Λ).symm.trans
-    (finiteLocallyConstantModuleSheafScalarActionEquivalence (SmallEtale.topology B X.1 X.2) Λ)
+    (finiteLocallyConstantModuleSheafScalarActionEquivalence
+        (SmallEtale.topology B X.obj X.property) Λ)
   have h₂ := (Equivalence.conjugateSquare
-    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.1 x))
-    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.1 x'))
+    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.obj x))
+    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.obj x'))
     (eqToIso (finiteTypeContinuousModuleToScalarAction_res Λ
       (etaleFundamentalGroupBasePointHom t)))).symm
   exact ⟨scalarActionTransportSquare Λ S S
-    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.1 x)).symm
-    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.1 x')).symm
+    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.obj x)).symm
+    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.obj x')).symm
     (Iso.refl _) h₂ α⟩
 
 /-- **The lisse sheaf at two base points**: `ℱ_P` built at `x̄` is `ℱ_{P|φ_t}` built at `x̄'`,

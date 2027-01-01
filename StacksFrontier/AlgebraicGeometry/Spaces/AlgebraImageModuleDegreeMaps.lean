@@ -28,6 +28,10 @@ function `t` of `X_{R'}` and global functions `sᵢ` of `X_R` with `ψ♯ sᵢ =
 * `AlgebraicGeometry.Space.exists_algebraImageDegreeMap`: the factorization `IᵐN₀ ⟶ π_*G`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -51,44 +55,46 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (φ : R →ₐ[Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] R')
 
 /-- `K = ψ^*π^*F` on `X_{R'}`. -/
-abbrev algebraImageTarget (F : Modules.{u, u} B S hS X.1 X.2) :
-    Modules.{u, u} B S hS (algebraBaseChange B S hS T f R').1 (algebraBaseChange B S hS T f R').2 :=
+abbrev algebraImageTarget (F : Modules.{u, u} B S hS X.obj X.property) :
+    Modules.{u, u} B S hS (algebraBaseChange B S hS T f R').obj (algebraBaseChange B S hS T f
+        R').property :=
   (modulePullback B S hS (algebraBaseChangeMap B S hS T f R R' φ)).obj
     ((modulePullback B S hS (algebraBaseChangeProjection B S hS T f R)).obj F)
 
 /-- `V = π_*ψ_*ψ^*π^*F` on `X`. -/
-abbrev algebraImageTotal (F : Modules.{u, u} B S hS X.1 X.2) : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev algebraImageTotal (F : Modules.{u, u} B S hS X.obj
+    X.property) : Modules.{u, u} B S hS X.obj X.property :=
   (modulePushforward B S hS (algebraBaseChangeProjection B S hS T f R)).obj
     ((modulePushforward B S hS (algebraBaseChangeMap B S hS T f R R' φ)).obj
       (algebraImageTarget B S hS T f R R' φ F))
 
 /-- **The unit `F ⟶ π_*ψ_*ψ^*π^*F`**: the unit of `π^* ⊣ π_*` followed by `π_*` of the unit of
 `ψ^* ⊣ ψ_*`. -/
-def algebraImageTotalUnit (F : Modules.{u, u} B S hS X.1 X.2) :
+def algebraImageTotalUnit (F : Modules.{u, u} B S hS X.obj X.property) :
     F ⟶ algebraImageTotal B S hS T f R R' φ F :=
   (modulePullbackAdjunction B S hS (algebraBaseChangeProjection B S hS T f R)).unit.app F ≫
     (modulePushforward B S hS (algebraBaseChangeProjection B S hS T f R)).map
       (algebraImageUnit B S hS T f R R' φ F)
 
 /-- **The action `ρ(c) = π_*ψ_*(c ·)` of a global function `c` of `X_{R'}` on `π_*ψ_*K`.** -/
-def algebraImageScalarEnd (F : Modules.{u, u} B S hS X.1 X.2)
+def algebraImageScalarEnd (F : Modules.{u, u} B S hS X.obj X.property)
     (c : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-      (algebraBaseChange B S hS T f R').1 (algebraBaseChange B S hS T f R').2).O).obj) :
+      (algebraBaseChange B S hS T f R').obj (algebraBaseChange B S hS T f R').property).O).obj) :
     algebraImageTotal B S hS T f R R' φ F ⟶ algebraImageTotal B S hS T f R R' φ F :=
   (modulePushforward B S hS (algebraBaseChangeProjection B S hS T f R)).map
     ((modulePushforward B S hS (algebraBaseChangeMap B S hS T f R R' φ)).map
       (globalSmul _ c (algebraImageTarget B S hS T f R R' φ F)))
 
 /-- `ρ(1)` is the identity. -/
-theorem algebraImageScalarEnd_one (F : Modules.{u, u} B S hS X.1 X.2) :
+theorem algebraImageScalarEnd_one (F : Modules.{u, u} B S hS X.obj X.property) :
     algebraImageScalarEnd B S hS T f R R' φ F 1 = 𝟙 _ := by
   rw [algebraImageScalarEnd, Stacks.Cohomology.SiteModules.globalSmul_one,
     CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
 
 /-- `ρ(c d) = ρ(c) ≫ ρ(d)`. -/
-theorem algebraImageScalarEnd_mul (F : Modules.{u, u} B S hS X.1 X.2)
+theorem algebraImageScalarEnd_mul (F : Modules.{u, u} B S hS X.obj X.property)
     (c d : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-      (algebraBaseChange B S hS T f R').1 (algebraBaseChange B S hS T f R').2).O).obj) :
+      (algebraBaseChange B S hS T f R').obj (algebraBaseChange B S hS T f R').property).O).obj) :
     algebraImageScalarEnd B S hS T f R R' φ F (c * d) =
       algebraImageScalarEnd B S hS T f R R' φ F c ≫
         algebraImageScalarEnd B S hS T f R R' φ F d := by
@@ -97,9 +103,9 @@ theorem algebraImageScalarEnd_mul (F : Modules.{u, u} B S hS X.1 X.2)
     CategoryTheory.Functor.map_comp]
 
 /-- `ρ(c + d) = ρ(c) + ρ(d)`. -/
-theorem algebraImageScalarEnd_add (F : Modules.{u, u} B S hS X.1 X.2)
+theorem algebraImageScalarEnd_add (F : Modules.{u, u} B S hS X.obj X.property)
     (c d : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-      (algebraBaseChange B S hS T f R').1 (algebraBaseChange B S hS T f R').2).O).obj) :
+      (algebraBaseChange B S hS T f R').obj (algebraBaseChange B S hS T f R').property).O).obj) :
     algebraImageScalarEnd B S hS T f R R' φ F (c + d) =
       algebraImageScalarEnd B S hS T f R R' φ F c +
         algebraImageScalarEnd B S hS T f R R' φ F d := by
@@ -108,9 +114,9 @@ theorem algebraImageScalarEnd_add (F : Modules.{u, u} B S hS X.1 X.2)
     CategoryTheory.Functor.map_add]
 
 /-- `ρ(ψ♯ c)` is the direct image along `π` of multiplication by `c` on `ψ_*K`. -/
-theorem algebraImageScalarEnd_globalSectionsRingHomSite (F : Modules.{u, u} B S hS X.1 X.2)
+theorem algebraImageScalarEnd_globalSectionsRingHomSite (F : Modules.{u, u} B S hS X.obj X.property)
     (c : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-      (algebraBaseChange B S hS T f R).1 (algebraBaseChange B S hS T f R).2).O).obj) :
+      (algebraBaseChange B S hS T f R).obj (algebraBaseChange B S hS T f R).property).O).obj) :
     algebraImageScalarEnd B S hS T f R R' φ F
         (globalSectionsRingHomSite B S hS (algebraBaseChangeMap B S hS T f R R' φ) c) =
       (modulePushforward B S hS (algebraBaseChangeProjection B S hS T f R)).map
@@ -119,8 +125,9 @@ theorem algebraImageScalarEnd_globalSectionsRingHomSite (F : Modules.{u, u} B S 
   rw [algebraImageScalarEnd, modulePushforward_map_globalSmul_globalSectionsRingHomSite]
 
 /-- `ρ(ψ♯ π♯ b)` is multiplication by `b` on `V`. -/
-theorem algebraImageScalarEnd_globalSectionsRingHomSite_comp (F : Modules.{u, u} B S hS X.1 X.2)
-    (b : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj) :
+theorem algebraImageScalarEnd_globalSectionsRingHomSite_comp (F : Modules.{u, u} B S hS X.obj
+    X.property)
+    (b : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj) :
     algebraImageScalarEnd B S hS T f R R' φ F
         (globalSectionsRingHomSite B S hS (algebraBaseChangeMap B S hS T f R R' φ)
           (globalSectionsRingHomSite B S hS (algebraBaseChangeProjection B S hS T f R) b)) =
@@ -130,7 +137,7 @@ theorem algebraImageScalarEnd_globalSectionsRingHomSite_comp (F : Modules.{u, u}
 
 attribute [local instance 10000] smallEtaleModulesAbelian in
 /-- The mono `π_*G ⟶ V`. -/
-abbrev algebraImageModuleι (F : Modules.{u, u} B S hS X.1 X.2) :
+abbrev algebraImageModuleι (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS (algebraBaseChangeProjection B S hS T f R)).obj
         (algebraImageModule B S hS T f R R' φ F) ⟶ algebraImageTotal B S hS T f R R' φ F :=
   (modulePushforward B S hS (algebraBaseChangeProjection B S hS T f R)).map
@@ -138,9 +145,9 @@ abbrev algebraImageModuleι (F : Modules.{u, u} B S hS X.1 X.2) :
 
 attribute [local instance 10000] smallEtaleModulesAbelian in
 /-- **`π_*G ⊆ V` is stable under the global functions of `X_R`.** -/
-theorem algebraImageModuleι_comp_scalarEnd (F : Modules.{u, u} B S hS X.1 X.2)
+theorem algebraImageModuleι_comp_scalarEnd (F : Modules.{u, u} B S hS X.obj X.property)
     (c : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-      (algebraBaseChange B S hS T f R).1 (algebraBaseChange B S hS T f R).2).O).obj) :
+      (algebraBaseChange B S hS T f R).obj (algebraBaseChange B S hS T f R).property).O).obj) :
     algebraImageModuleι B S hS T f R R' φ F ≫
         algebraImageScalarEnd B S hS T f R R' φ F
           (globalSectionsRingHomSite B S hS (algebraBaseChangeMap B S hS T f R R' φ) c) =
@@ -156,7 +163,7 @@ theorem algebraImageModuleι_comp_scalarEnd (F : Modules.{u, u} B S hS X.1 X.2)
 
 attribute [local instance 10000] smallEtaleModulesAbelian in
 /-- `π_*` of the unit factors through `π_*G ⊆ V`. -/
-theorem algebraImageTotalUnit_eq (F : Modules.{u, u} B S hS X.1 X.2) :
+theorem algebraImageTotalUnit_eq (F : Modules.{u, u} B S hS X.obj X.property) :
     algebraImageTotalUnit B S hS T f R R' φ F =
       (modulePullbackAdjunction B S hS (algebraBaseChangeProjection B S hS T f R)).unit.app F ≫
         (modulePushforward B S hS (algebraBaseChangeProjection B S hS T f R)).map
@@ -170,7 +177,7 @@ theorem algebraImageTotalUnit_eq (F : Modules.{u, u} B S hS X.1 X.2) :
 
 attribute [local instance 10000] smallEtaleModulesAbelian in
 /-- The unit `F ⟶ V` factors through `π_*G ⊆ V`. -/
-theorem exists_comp_algebraImageModuleι_eq_totalUnit (F : Modules.{u, u} B S hS X.1 X.2) :
+theorem exists_comp_algebraImageModuleι_eq_totalUnit (F : Modules.{u, u} B S hS X.obj X.property) :
     ∃ w, w ≫ algebraImageModuleι B S hS T f R R' φ F = algebraImageTotalUnit B S hS T f R R' φ F :=
   ⟨(modulePullbackAdjunction B S hS (algebraBaseChangeProjection B S hS T f R)).unit.app F ≫
       (modulePushforward B S hS (algebraBaseChangeProjection B S hS T f R)).map
@@ -184,18 +191,20 @@ theorem mul_pow_succ_eq_pow_mul_of_eq {A : Type*} [CommMonoid A] (x t y : A) (h 
 
 section Degree
 
-variable (F : Modules.{u, u} B S hS X.1 X.2) (N₀ : F.Submodule)
-  (I : IdealSheaves B S hS X.1 X.2) {r : ℕ}
-  (a : Fin r → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-  (ha : ∀ i (W : SmallEtale B S hS X.1), (a i).1 (op W) ∈ I.obj (op W))
-  (hgen : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
-      ∀ b ∈ I.obj (op A), ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
-        (op A), b = ∑ i, c i * (a i).1 (op A))
+variable (F : Modules.{u, u} B S hS X.obj X.property) (N₀ : F.Submodule)
+  (I : IdealSheaves B S hS X.obj X.property) {r : ℕ}
+  (a : Fin r →
+      RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+  (ha : ∀ i (W : SmallEtale B S hS X.obj), (a i).val (op W) ∈ I.obj (op W))
+  (hgen : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
+      ∀ b ∈ I.obj (op A),
+          ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
+        (op A), b = ∑ i, c i * (a i).val (op A))
   (t : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-      (algebraBaseChange B S hS T f R').1 (algebraBaseChange B S hS T f R').2).O).obj)
+      (algebraBaseChange B S hS T f R').obj (algebraBaseChange B S hS T f R').property).O).obj)
   (s : Fin r → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-      (algebraBaseChange B S hS T f R).1 (algebraBaseChange B S hS T f R).2).O).obj)
+      (algebraBaseChange B S hS T f R).obj (algebraBaseChange B S hS T f R).property).O).obj)
   (hs : ∀ i, globalSectionsRingHomSite B S hS (algebraBaseChangeMap B S hS T f R R' φ) (s i) =
     globalSectionsRingHomSite B S hS (algebraBaseChangeMap B S hS T f R R' φ)
       (globalSectionsRingHomSite B S hS (algebraBaseChangeProjection B S hS T f R) (a i)) * t)

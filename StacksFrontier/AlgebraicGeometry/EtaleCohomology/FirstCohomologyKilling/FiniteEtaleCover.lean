@@ -47,6 +47,10 @@ hypothesis on `i`.
 * [Stacks Project, Tag 03RV](https://stacks.math.columbia.edu/tag/03RV)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite AlgebraicGeometry
@@ -87,12 +91,12 @@ def fiberSheaf : Sheaf X.smallEtaleTopology (Type (u + 1)) :=
 
 /-- A section of the fibre sheaf lifts the restriction of the global section `c(1)`. -/
 theorem fiberSheaf_spec {V : X.Etale} (s : (fiberSheaf S c).obj.obj (op V)) :
-    S.g.hom.app (op V) s.1 =
+    S.g.hom.app (op V) s.val =
       S.X₃.obj.map ((etaleSiteTerminalIsTerminal X).from V).op
         (c.hom.app (op (etaleSiteTerminal X))
           (Stacks.ConstantSheaf.constantSheafSection X.smallEtaleTopology _
             (AddCommGrpCat.of (ULift.{u + 1} ℤ)) (etaleSiteTerminal X) (ULift.up 1))) := by
-  refine s.2.trans ?_
+  refine s.property.trans ?_
   have := Stacks.ConstantSheaf.constantSheafSection_comp X.smallEtaleTopology AddCommGrpCat.{u + 1}
     (AddCommGrpCat.of (ULift.{u + 1} ℤ)) c ((etaleSiteTerminalIsTerminal X).from V)
   exact ConcreteCategory.congr_hom this (ULift.up 1)
@@ -103,19 +107,19 @@ theorem mapExactFunctor_eq_zero_of_fiberSheaf (hS : S.ShortExact) {V : X.Etale}
     (s : (fiberSheaf S c).obj.obj (op V)) :
     ((Ext.mk₀ c).comp hS.extClass (zero_add 1)).mapExactFunctor
       (etaleAbelianInverseImage.{u, 0} V.hom) = 0 :=
-  mapExactFunctor_etaleAbelianInverseImage_eq_zero_of_lift hS c V s.1 (fiberSheaf_spec S c s)
+  mapExactFunctor_etaleAbelianInverseImage_eq_zero_of_lift hS c V s.val (fiberSheaf_spec S c s)
 
 /-- Translation of a section of the fibre sheaf by a section of `F₁`. -/
 def fiberSheafAct (_hS : S.ShortExact) {V : X.Etale} (a : S.X₁.obj.obj (op V))
     (s : (fiberSheaf S c).obj.obj (op V)) : (fiberSheaf S c).obj.obj (op V) :=
-  ⟨S.f.hom.app (op V) a + s.1, by
+  ⟨S.f.hom.app (op V) a + s.val, by
     rw [map_add, Stacks.Cohomology.Torsors.shortComplex_sections_zero S (op V), zero_add]
-    exact s.2⟩
+    exact s.property⟩
 
 /-- The translate of `s` by `a` has underlying section `f(a) + s` of `F₂`. -/
 theorem fiberSheafAct_val (hS : S.ShortExact) {V : X.Etale} (a : S.X₁.obj.obj (op V))
     (s : (fiberSheaf S c).obj.obj (op V)) :
-    (fiberSheafAct S c hS a s).1 = S.f.hom.app (op V) a + s.1 :=
+    (fiberSheafAct S c hS a s).val = S.f.hom.app (op V) a + s.val :=
   rfl
 
 /-- Translation by sections of `F₁` is simply transitive on the sections of the fibre sheaf. -/
@@ -126,8 +130,8 @@ theorem bijective_fiberSheafAct (hS : S.ShortExact) {V : X.Etale}
   · have h := congrArg Subtype.val hab
     simp only [fiberSheafAct_val, add_left_inj] at h
     exact (Stacks.Cohomology.Torsors.shortExact_sections_left_exact S hS (op V)).1 h
-  · have hker : S.g.hom.app (op V) (t.1 - s.1) = 0 := by
-      rw [map_sub, t.2, s.2, sub_self]
+  · have hker : S.g.hom.app (op V) (t.val - s.val) = 0 := by
+      rw [map_sub, t.property, s.property, sub_self]
     obtain ⟨a, ha⟩ :=
       (Stacks.Cohomology.Torsors.shortExact_sections_left_exact S hS (op V)).2 _ hker
     exact ⟨a, Subtype.ext (by rw [fiberSheafAct_val, ha, sub_add_cancel])⟩
@@ -138,8 +142,8 @@ theorem fiberSheaf_map_fiberSheafAct (hS : S.ShortExact) {V V' : X.Etale} (g : V
     (fiberSheaf S c).obj.map g.op (fiberSheafAct S c hS a s) =
       fiberSheafAct S c hS (S.X₁.obj.map g.op a) ((fiberSheaf S c).obj.map g.op s) := by
   apply Subtype.ext
-  change S.X₂.obj.map g.op (S.f.hom.app (op V) a + s.1) =
-    S.f.hom.app (op V') (S.X₁.obj.map g.op a) + S.X₂.obj.map g.op s.1
+  change S.X₂.obj.map g.op (S.f.hom.app (op V) a + s.val) =
+    S.f.hom.app (op V') (S.X₁.obj.map g.op a) + S.X₂.obj.map g.op s.val
   rw [map_add, NatTrans.naturality_apply]
 
 /-- Translating the restrictions of a section commutes with restriction along a morphism over the
@@ -181,7 +185,7 @@ theorem isFiniteLocallyConstant_fiberSheaf (hS : S.ShortExact) (M : AddCommGrpCa
   refine Stacks.ConstantSheaf.isFiniteLocallyConstant_of_finite_cover X.smallEtaleTopology
     (etaleSiteTerminalIsTerminal X) (fiberSheaf S c)
     (Stacks.ConstantSheaf.sieve_ofArrows_arrows_mem X.smallEtaleTopology R hR) (fun p => ?_)
-  obtain ⟨s⟩ := hne p.2.2
+  obtain ⟨s⟩ := hne p.2.property
   refine ⟨(forget AddCommGrpCat.{u + 1}).obj M, inferInstanceAs (Finite M), ⟨?_⟩⟩
   exact ((Stacks.ConstantSheaf.overPullbackConstantSheafIsoType.{u + 1, u, u + 1}
       X.smallEtaleTopology (etaleSiteTerminalIsTerminal X) p.1).app _).symm ≪≫
@@ -218,7 +222,7 @@ private theorem exists_bijective_comp_unit_app_forget {X Y : Scheme.{u}} (i : Y 
     Y.smallEtaleTopology (forget AddCommGrpCat.{u + 1}) F
   have hc : IsIso c := by
     have : IsIso ((coefficientPullbackTwoSquare (smallEtaleBaseChange i) X.smallEtaleTopology
-        Y.smallEtaleTopology (forget AddCommGrpCat.{u + 1})).natTrans.app F) :=
+        Y.smallEtaleTopology (forget AddCommGrpCat.{u + 1})).app F) :=
       inferInstance
     rwa [coefficientPullbackTwoSquare_app] at this
   have hc' : IsIso (c.hom.app (op ((smallEtaleBaseChange i).obj U))) := by
@@ -264,7 +268,7 @@ private theorem exists_equiv_comp_restrictionMap_zero_eq_unit_app
   have hΦ : ∀ x, Φ (etaleCohomologyRestrictionMap.{u, 0, w} i F 0 x) = Sheaf.H.map η 0 x := by
     intro x
     obtain ⟨f, rfl⟩ := (Ext.mk₀_bijective _ _).2 x
-    rw [etaleCohomologyRestrictionMap_apply, Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀]
+    rw [etaleCohomologyRestrictionMap_apply.{u, 0, w}, Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀]
     change Ext.mk₀ (adj.homEquiv _ _ (e.symm.inv ≫ Ext.homEquiv₀ (Ext.mk₀ _) ≫ 𝟙 _)) =
       (Ext.mk₀ f).comp (Ext.mk₀ η) (add_zero 0)
     rw [Ext.mk₀_comp_mk₀]
@@ -317,12 +321,17 @@ Forgetting the group structure commutes with inverse image through an isomorphis
 with the two units (`Stacks.EtaleCohomology.coefficientPullbackComparison_unit`). -/
 theorem surjective_unit_app_iff_forget
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (U : X.Etale) :
+    haveI := CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+      Y.smallEtaleTopology
     Function.Surjective (((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
         (smallEtaleBaseChange i) AddCommGrpCat.{u + 1} X.smallEtaleTopology
         Y.smallEtaleTopology).unit.app F).hom.app (op U)) ↔
       Function.Surjective (((smallEtaleInverseImageAdjunction.{u, 0} i).unit.app
         ((sheafCompose X.smallEtaleTopology (forget AddCommGrpCat.{u + 1})).obj F)).hom.app
-          (op U)) := by
+          (op U)) :=
+  haveI := CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+    Y.smallEtaleTopology
+  by
   obtain ⟨f, hf, h⟩ := exists_bijective_comp_unit_app_forget i F U
   rw [h]
   exact Function.Surjective.of_comp_iff' hf _
@@ -357,12 +366,17 @@ Forgetting the group structure commutes with inverse image through an isomorphis
 with the two units (`Stacks.EtaleCohomology.coefficientPullbackComparison_unit`). -/
 theorem injective_unit_app_iff_forget
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (U : X.Etale) :
+    haveI := CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+      Y.smallEtaleTopology
     Function.Injective (((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
         (smallEtaleBaseChange i) AddCommGrpCat.{u + 1} X.smallEtaleTopology
         Y.smallEtaleTopology).unit.app F).hom.app (op U)) ↔
       Function.Injective (((smallEtaleInverseImageAdjunction.{u, 0} i).unit.app
         ((sheafCompose X.smallEtaleTopology (forget AddCommGrpCat.{u + 1})).obj F)).hom.app
-          (op U)) := by
+          (op U)) :=
+  haveI := CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+    Y.smallEtaleTopology
+  by
   obtain ⟨f, hf, h⟩ := exists_bijective_comp_unit_app_forget i F U
   rw [h]
   exact Function.Injective.of_comp_iff hf.1 _
@@ -421,7 +435,7 @@ theorem etaleCohomologyDirectImageExtMap_comp_unit
         (ξ.comp (Ext.mk₀ ((etaleAbelianInverseImageDirectImageAdj.{u, 0} p).unit.app N))
           (add_zero q)) =
       etaleCohomologyRestrictionMap.{u, 0, w} p N q ξ := by
-  rw [etaleCohomologyRestrictionMap_apply, etaleCohomologyDirectImageExtMap,
+  rw [etaleCohomologyRestrictionMap_apply.{u, 0, w}, etaleCohomologyDirectImageExtMap,
     AddMonoidHom.comp_apply, Stacks.ExtAdjunction.extMap_apply, Ext.mapExactFunctor_comp,
     Ext.mapExactFunctor_mk₀, Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀,
     Adjunction.left_triangle_components, Ext.comp_mk₀_id]
@@ -448,16 +462,16 @@ followed by `Rf'` of an isomorphism. -/
 private lemma ext_comp_mk₀_map_unit_eq_zero {Lf : 𝒜 ⥤ ℬ} {Rf : ℬ ⥤ 𝒜} {Lf' : 𝒜' ⥤ ℬ'}
     {Rf' : ℬ' ⥤ 𝒜'} {Lg : 𝒜 ⥤ 𝒜'} {Lg' : ℬ ⥤ ℬ'} {Lc : 𝒜 ⥤ ℬ'} (adjf : Lf ⊣ Rf)
     (adjf' : Lf' ⊣ Rf') (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
-    (hiso : IsIso (Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef).natTrans)
+    (hiso : IsIso (Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef))
     (A₀ : 𝒜) {T : 𝒜'} {q : ℕ} (x : Ext.{w} T (Lg.obj A₀) q)
     (hx : x.comp (Ext.mk₀ (adjf'.unit.app (Lg.obj A₀))) (add_zero q) = 0) :
     x.comp (Ext.mk₀ (Lg.map (adjf.unit.app A₀))) (add_zero q) = 0 := by
   refine (Stacks.ExtAdjunction.comp_mk₀_eq_zero_iff_of_isIso
-    ((Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef).natTrans.app (Lf.obj A₀)) _).1 ?_
+    ((Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef).app (Lf.obj A₀)) _).1 ?_
   have key : Lg.map (adjf.unit.app A₀) ≫
-      (Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef).natTrans.app (Lf.obj A₀) =
+      (Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef).app (Lf.obj A₀) =
       adjf'.unit.app (Lg.obj A₀) ≫ Rf'.map
-        ((Stacks.CategoryTheory.BaseChange.pullbackComparison eg ef).natTrans.app A₀) :=
+        ((Stacks.CategoryTheory.BaseChange.pullbackComparison eg ef).app A₀) :=
     unit_mateEquiv adjf adjf' (Stacks.CategoryTheory.BaseChange.pullbackComparison eg ef) A₀
   rw [Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, key, ← Ext.mk₀_comp_mk₀,
     ← Ext.comp_assoc_of_third_deg_zero, hx, Ext.zero_comp]
@@ -682,17 +696,17 @@ private theorem exists_mem_range_of_mem_smallEtaleTopology' (S : Scheme.{u}) {U 
     (T : Sieve U) (hT : T ∈ S.smallEtaleTopology U) (t : U.left) :
     ∃ (W : S.Etale) (f : W ⟶ U), T f ∧ t ∈ Set.range f.left := by
   have h : Sieve.ofArrows (fun a : Σ W : S.Etale, {f : W ⟶ U // T f} ↦ a.1)
-      (fun a ↦ a.2.1) = T := by
+      (fun a ↦ a.2.val) = T := by
     refine le_antisymm ?_ fun W f hf ↦ ?_
     · rw [Sieve.generate_le_iff]
       rintro W f ⟨a⟩
-      exact a.2.2
+      exact a.2.property
     · exact Sieve.ofArrows_mk _ _ (⟨W, f, hf⟩ : Σ W : S.Etale, {f : W ⟶ U // T f})
   rw [← h] at hT
   have hcov := (Scheme.ofArrows_mem_smallEtaleTopology_iff
-    (fun a : Σ W : S.Etale, {f : W ⟶ U // T f} ↦ a.2.1)).1 hT
+    (fun a : Σ W : S.Etale, {f : W ⟶ U // T f} ↦ a.2.val)).1 hT
   obtain ⟨a, ha⟩ := Set.mem_iUnion.1 (hcov ▸ Set.mem_univ t)
-  exact ⟨a.1, a.2.1, a.2.2, ha⟩
+  exact ⟨a.1, a.2.val, a.2.property, ha⟩
 
 /-- An étale morphism whose image contains the image of `i` is surjective, as soon as every
 nonempty closed subset of `Y` meets the image of `i`: the complement of its image is closed,
@@ -784,7 +798,7 @@ theorem exists_finite_etale_surjective_restriction_eq_zero
     have h₂ : θ.mapExactFunctor (etaleAbelianInverseImage.{u, 0} (pullback.snd W'.hom i)) = 0 :=
       (Stacks.ExtFunctorial.mapExactFunctor_eq_zero_iff_of_iso
         (eqToIso (congrArg (fun k => etaleAbelianInverseImage.{u, 0} k) hfac)) θ).2 h₁
-    rw [etaleCohomologyRestrictionMap_apply, h₂, Ext.comp_zero]
+    rw [etaleCohomologyRestrictionMap_apply.{u, 0, u + 1}, h₂, Ext.comp_zero]
 
 end Killing
 
@@ -973,7 +987,7 @@ theorem eq_zero_of_etaleCohomologyRestrictionMap_one_eq_zero {X Y : Scheme.{u}}
   obtain ⟨t, rfl⟩ := h₂ t₀
   have h2 : s = t.comp (Ext.mk₀ S.g) (add_zero 0) := by
     apply h₃
-    rw [etaleCohomologyRestrictionMap_comp_mk₀]
+    rw [etaleCohomologyRestrictionMap_comp_mk₀.{u, 0, w}]
     exact ht₀.symm
   rw [h2, Ext.comp_assoc_of_second_deg_zero, hS.comp_extClass, Ext.comp_zero]
 
@@ -1007,7 +1021,7 @@ theorem surjective_etaleCohomologyRestrictionMap_constantSheaf_one
   obtain ⟨W, π, hπf, hπe, hπs, hres⟩ := exists_finite_etale_surjective_restriction_eq_zero i hmeet M
     (ξ.comp (Ext.mk₀ ((etaleAbelianInverseImageConstantIso.{u, 0} i).app M).hom) (add_zero 1))
   have h0 : etaleCohomologyRestrictionMap.{u, 0, u + 1} (pullback.snd π i) _ 1 ξ = 0 := by
-    rw [etaleCohomologyRestrictionMap_comp_mk₀] at hres
+    rw [etaleCohomologyRestrictionMap_comp_mk₀.{u, 0, u + 1}] at hres
     exact (Stacks.ExtAdjunction.comp_mk₀_eq_zero_iff_of_isIso _ _).1 hres
   have hk := ext_comp_mk₀_map_unit_eq_zero_of_restriction i π A ξ h0
   have : Mono ((etaleAbelianInverseImageDirectImageAdj.{u, 0} π).unit.app A) :=
@@ -1037,7 +1051,7 @@ theorem injective_etaleCohomologyRestrictionMap_constantSheaf_one
   obtain ⟨V, hVf, hVs, hk⟩ := exists_finite_etale_surjective_mapExactFunctor_eq_zero M x
   let A := (constantSheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}).obj M
   have h0 : etaleCohomologyRestrictionMap.{u, 0, u + 1} V.hom A 1 x = 0 := by
-    rw [etaleCohomologyRestrictionMap_apply, hk, Ext.comp_zero]
+    rw [etaleCohomologyRestrictionMap_apply.{u, 0, u + 1}, hk, Ext.comp_zero]
   have hu : x.comp (Ext.mk₀ ((etaleAbelianInverseImageDirectImageAdj.{u, 0} V.hom).unit.app A))
       (add_zero 1) = 0 :=
     (etaleCohomologyDirectImageExtMap_bijective V.hom _ 1).1 (by

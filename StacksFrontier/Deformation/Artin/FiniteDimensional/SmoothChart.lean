@@ -32,7 +32,7 @@ universe u
 
 namespace Deformation.Artin
 
-attribute [local implicit_reducible] CategoryTheory.Over.post
+attribute [local implicit_reducible]
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion
 
@@ -49,16 +49,16 @@ theorem isFiniteDimensionalDeformationCategory_of_smoothChart [IsLocallyNoetheri
     (f : Stack.schemeFibredCategory B S hS V ⟶ 𝒳)
     (hf : Stack.IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hprop : ∀ (W : BigFppfOver B S hS)
-      (yv : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.obj)
+      (yv : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.obj)
       (_hyv : yv ⋙ 𝒳.val.p = Over.map W.hom)
-      (F : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B W.left.1 W.left.2 F),
+      (F : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B W.left.obj W.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map W.hom) (Stack.schemeFibredCategory B S hS V).val.p
           𝒳.val.p yv (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS W
-        ((spacesOverSmallerBaseFunctor B W.left.1 S W.left.2 hS W.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B W.left.obj S W.left.property hS W.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h))
     {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k] [Module.Finite Λ k]
     (iΛ : Spec (.of Λ) ⟶ S) (hiΛ : IsOpenImmersion iΛ) (x₀ : 𝒳.val.obj)
@@ -109,16 +109,16 @@ theorem isFiniteDimensionalDeformationCategory_of_smoothChart [IsLocallyNoetheri
       changeOfFieldsProjection_satisfiesRS T D₀.projection hD₀.satisfiesRS⟩
   let xₗ' : (changeOfFieldsProjection T D₀.projection).Fiber (residueFieldObject T.Λ T.l) :=
     (Classical.choice hG.predeformation.specialFiber).inverse.obj ⟨PUnit.unit⟩
-  let Q := chosenPushforwardsAtOfCofiberedInGroupoids hG.predeformation.cofibered xₗ'.1
-  let Q' := chosenPushforwardsAtOfCofiberedInGroupoids hDₗ.predeformation.cofibered (F.obj xₗ'.1)
+  let Q := chosenPushforwardsAtOfCofiberedInGroupoids hG.predeformation.cofibered xₗ'.val
+  let Q' := chosenPushforwardsAtOfCofiberedInGroupoids hDₗ.predeformation.cofibered (F.obj xₗ'.val)
   obtain ⟨y, hy, Py, hPy⟩ :=
     exists_finiteDimensional_localized_of_smoothChart 𝒳 hRS V f hf hprop iΛ hiΛ u₀ hu₀ hxₗ hfinl
-  have hFx : Dₗ.projection.obj (F.obj xₗ'.1) = residueFieldObject Λ l :=
-    (Functor.congr_obj hFcomm xₗ'.1).trans xₗ'.2
-  obtain ⟨j, -⟩ := existsUnique_pointIso hDₗ.predeformation ⟨F.obj xₗ'.1, hFx⟩ ⟨y, hy⟩
+  have hFx : Dₗ.projection.obj (F.obj xₗ'.val) = residueFieldObject Λ l :=
+    (Functor.congr_obj hFcomm xₗ'.val).trans xₗ'.property
+  obtain ⟨j, -⟩ := existsUnique_pointIso hDₗ.predeformation ⟨F.obj xₗ'.val, hFx⟩ ⟨y, hy⟩
   have hQ := finiteDimensional_localizedAutomorphismFunctorTangent_of_faithful F hFcomm
     hG.satisfiesRS hDₗ.satisfiesRS Q Q'
-    (finiteDimensional_localizedAutomorphismFunctorTangent_of_hom hDₗ.satisfiesRS j.hom.1 hy Q'
+    (finiteDimensional_localizedAutomorphismFunctorTangent_of_hom hDₗ.satisfiesRS j.hom.val hy Q'
       Py hPy)
   exact finiteDimensional_localizedAutomorphismFunctorTangent_of_changeOfFields T D₀.projection hD₀
     ⟨x, hx⟩ PF xₗ' Q hQ

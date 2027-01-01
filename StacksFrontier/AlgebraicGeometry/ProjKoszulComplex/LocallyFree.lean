@@ -73,8 +73,6 @@ open Stacks.AlgebraicGeometry.ProjPolyChart
 open Stacks.AlgebraicGeometry.ProjTrivialization
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (A : Type u) [CommRing A] (n : ℕ)
 
@@ -132,7 +130,7 @@ theorem exists_coversTop_nonempty_iso_free_koszulTerm (j : ℤ) :
     fun f => ProjectiveSpectrum.basicOpen (polyGrading A n) (f : MvPolynomial (Fin (n + 1)) A),
     ProjDegreeOne.coversTop_basicOpen_degreeOne (polyGrading A n)
       (adjoin_degree_one_polyGrading A n),
-    fun f => ⟨koszulTermOverIso A n a j f.2⟩⟩
+    fun f => ⟨koszulTermOverIso A n a j f.property⟩⟩
 
 /-! ### The statement of the tag -/
 

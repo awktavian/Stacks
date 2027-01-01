@@ -50,7 +50,7 @@ namespace AlgebraicGeometry
 
 variable (B : BigFppfSite.{u}) (X : B.Schemes)
   [HasDerivedCategory
-    (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1})]
+    (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory (Sheaf (B.topology.over X) AddCommGrpCat.{u + 1})]
 
 /-- **Stacks 0DDT.** Let `X` be a scheme, an object of a big fppf site `B`, and
@@ -61,7 +61,8 @@ isomorphism. -/
 @[stacks 0DDT]
 theorem isIso_fppfSmallEtaleAdjunctionDerivedUnit_app
     (K : DerivedCategory.Plus
-      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1})) :
+      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+          AddCommGrpCat.{u + 1})) :
     IsIso ((fppfSmallEtaleAdjunctionDerivedUnit B X).app K) :=
   have := isIso_fppfSmallEtaleAdjunctionDerivedUnit_of_finite (X := X)
     fppfEtaleOverMapPushforward_preservesFiniteColimits_of_finite

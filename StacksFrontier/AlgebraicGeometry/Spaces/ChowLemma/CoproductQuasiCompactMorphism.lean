@@ -68,8 +68,9 @@ theorem isQuasiCompact_of_isColimit_cofan {I : Type v} [Finite I] [Small.{u} I]
     IsQuasiCompact B S hS f := by
   intro Z hZ hZqc g
   let gs : (⟨Z, hZ.isSheaf⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶
-    ⟨Y, hY.isSheaf⟩ := ⟨g⟩
-  let fs : P ⟶ (⟨Y, hY.isSheaf⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) := ⟨f⟩
+    ⟨Y, hY.isSheaf⟩ := ObjectProperty.homMk g
+  let fs : P ⟶ (⟨Y, hY.isSheaf⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) :=
+    ObjectProperty.homMk f
   let t : pullback gs fs ⟶ P := pullback.snd gs fs
   have hsq : IsPullback (pullback.fst gs fs).hom t.hom g f :=
     isPullback_hom_of_sheaf (IsPullback.of_hasPullback gs fs)

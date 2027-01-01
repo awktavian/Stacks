@@ -26,6 +26,9 @@ is additive in both directions and its inverse is exact.
 * [Stacks Project, Tag 03I5](https://stacks.math.columbia.edu/tag/03I5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -41,22 +44,24 @@ variable (hF : IsAlgebraicSpace B W hW F)
   (hF' : IsAlgebraicSpace B S hS ((OverShriek.relocalizePresheafFunctor h).obj F))
 
 /-- The inverse of `relocalizeModulesEquivalenceSE` is additive. -/
-instance relocalizeModulesEquivalenceSE_inverse_additive :
+theorem relocalizeModulesEquivalenceSE_inverse_additive :
     (relocalizeModulesEquivalenceSE B W S hW hS h hF hF').inverse.Additive :=
   Functor.additive_of_preserves_binary_products _
 
 /-- The functor of `relocalizeModulesEquivalenceSE` is additive. -/
-instance relocalizeModulesEquivalenceSE_functor_additive :
+theorem relocalizeModulesEquivalenceSE_functor_additive :
     (relocalizeModulesEquivalenceSE B W S hW hS h hF hF').functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
+attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalenceSE_functor_additive
+
 /-- The inverse of `relocalizeModulesEquivalenceSE` preserves finite limits. -/
-instance preservesFiniteLimits_relocalizeModulesEquivalenceSE_inverse :
+theorem preservesFiniteLimits_relocalizeModulesEquivalenceSE_inverse :
     PreservesFiniteLimits (relocalizeModulesEquivalenceSE B W S hW hS h hF hF').inverse :=
   inferInstance
 
 /-- The inverse of `relocalizeModulesEquivalenceSE` preserves finite colimits. -/
-instance preservesFiniteColimits_relocalizeModulesEquivalenceSE_inverse :
+theorem preservesFiniteColimits_relocalizeModulesEquivalenceSE_inverse :
     PreservesFiniteColimits (relocalizeModulesEquivalenceSE B W S hW hS h hF hF').inverse :=
   inferInstance
 

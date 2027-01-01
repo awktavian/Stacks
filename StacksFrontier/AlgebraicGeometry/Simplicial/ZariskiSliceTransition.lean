@@ -65,6 +65,12 @@ intermediate topology has to be named — so that composite is given as an insta
 * [Stacks Project, Tag 0D7M](https://stacks.math.columbia.edu/tag/0D7M)
 -/
 
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.isIso_sliceComponentStructureHom
+attribute [local instance]
+  AlgebraicGeometry.SimplicialScheme.sliceComponentModuleAt_preservesColimitsOfSize
+attribute [local instance]
+  AlgebraicGeometry.SimplicialScheme.sliceComponentModule_preservesColimitsOfSize
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -235,11 +241,13 @@ public noncomputable def sliceComponentStructureHomAtIso :
 
 /-- The structure map `sliceComponentStructureHomAt X W φ` is an isomorphism, being the forward
 map of `sliceComponentStructureHomAtIso X W φ`. -/
-public instance isIso_sliceComponentStructureHomAt :
+public theorem isIso_sliceComponentStructureHomAt :
     IsIso (sliceComponentStructureHomAt X W φ) := by
   have h : sliceComponentStructureHomAt X W φ = (sliceComponentStructureHomAtIso X W φ).hom := rfl
   rw [h]
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.isIso_sliceComponentStructureHomAt
 
 /-- **The degree-`a` component of `𝒪_X` on the slice at `(a, W)` is the structure sheaf of the
 slice of the degree-`a` site.** -/
@@ -250,8 +258,10 @@ public noncomputable def sliceComponentUnitHom :
     (SheafOfModules.overComparison (componentStructureHom X a) W)
 
 /-- The comparison `sliceComponentUnitHom X W` is an isomorphism. -/
-public instance isIso_sliceComponentUnitHom : IsIso (sliceComponentUnitHom X W) :=
+public theorem isIso_sliceComponentUnitHom : IsIso (sliceComponentUnitHom X W) :=
   isIso_unitToPushforwardObjUnit' _
+
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.isIso_sliceComponentUnitHom
 
 /-- **The degree-`φ` component of `𝒪_X` on the slice at `(a, W)` is the structure sheaf of the
 slice of the degree-`b` site at `(X φ)⁻¹W`.** -/
@@ -262,8 +272,10 @@ public noncomputable def sliceComponentUnitHomAt :
   SheafOfModules.unitToPushforwardObjUnit (sliceComponentStructureHomAt X W φ)
 
 /-- The comparison `sliceComponentUnitHomAt X W φ` is an isomorphism. -/
-public instance isIso_sliceComponentUnitHomAt : IsIso (sliceComponentUnitHomAt X W φ) :=
+public theorem isIso_sliceComponentUnitHomAt : IsIso (sliceComponentUnitHomAt X W φ) :=
   isIso_unitToPushforwardObjUnit' _
+
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.isIso_sliceComponentUnitHomAt
 
 /-- **The localized structure morphism of `X φ`**, read as a morphism of sheaves of modules out
 of the unit object of the slice of the degree-`a` site at `W`. -/

@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleTargetChartCriterion
 public import StacksFrontier.AlgebraicGeometry.Spaces.PresentationFromQuotient
 public import StacksFrontier.AlgebraicGeometry.Spaces.Unramified
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The relative diagonal of an unramified morphism of algebraic spaces

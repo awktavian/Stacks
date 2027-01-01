@@ -82,17 +82,16 @@ which kernels of quasi-coherent modules are quasi-coherent by clause (3).
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u w w'
-
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` of the cohomology of modules
-leaves a stuck universe constraint against the `𝒪_X`-modules at the universe of the schemes; the
-abelian structure used here is the one at the pinned universe. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -101,7 +100,7 @@ namespace AlgebraicGeometry.Space
 section Slice
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.obj)
 
 /-- A module on the slice of the small étale site of `X` at an étale chart `W` is quasi-coherent
 exactly when its reading on the small étale site of the chart is
@@ -112,9 +111,9 @@ theorem isQuasicoherentOnSite_chartModuleSliceReindex_obj_iff
     ((chartModuleSliceReindex B S hS X W).obj K).IsQuasicoherentOnSite ↔
       K.IsQuasicoherentOnSite :=
   @Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff _ _ _ _
-    ((SmallEtale.topology B S hS X.1).over W)
-    (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 W)
+    ((SmallEtale.topology B S hS X.obj).over W)
+    (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj W)
     (isContinuous_chartLocalization_chartSpace B S hS X W)
     ((structureRingSheaf B S hS X).over W)
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X W) K
@@ -130,7 +129,7 @@ theorem isQuasicoherentOnSite_of_isLimit_kernelFork_over_chart
     k.pt.IsQuasicoherentOnSite := by
   let E := chartModuleSliceReindex B S hS X W
   have := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS
-    (chartSpace B S hS X W).1 (chartSpace B S hS X W).2
+    (chartSpace B S hS X W).obj (chartSpace B S hS X W).property
   have h := isQuasicoherentOnSite_chartModuleSliceReindex_obj_iff B S hS X W
   refine (h _).1 ?_
   exact (SheafOfModules.isQuasicoherentOnSite _).prop_of_isLimit_kernelFork
@@ -309,8 +308,9 @@ theorem isQuasicoherentOnSite_internalHomSheafSmall (M N : Modules.{u, u} B S hS
   let := smallEtaleRingedSite_essentiallySmall B S hS F hF
   refine (Stacks.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_isQuasicoherentOnSite
     _).2 ⟨{W : (smallEtaleRingedSite B S hS F hF).C //
-        SheafOfModules.HasFiniteGlobalPresentation (M.over W)}, fun W => W.1, fun U => ?_, fun W =>
-        isQuasicoherentOnSite_over_internalHomSheafSmall B S hS F hF M N hN W.1 W.2⟩
+        SheafOfModules.HasFiniteGlobalPresentation (M.over W)}, fun W => W.val,
+            fun U => ?_, fun W =>
+        isQuasicoherentOnSite_over_internalHomSheafSmall B S hS F hF M N hN W.val W.property⟩
   obtain ⟨I, V, f, hV, hpres⟩ := hfp.locally_hasFiniteGlobalPresentation U
   refine GrothendieckTopology.superset_covering _
     ((Sieve.ofArrows_le_ofObjects V f).trans (Sieve.ofObjects_mono ?_)) hV

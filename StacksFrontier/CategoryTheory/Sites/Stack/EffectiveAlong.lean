@@ -53,7 +53,7 @@ namespace SieveDescentDatum
 every arrow `b` of `R` with `f ≫ c = b`, compatible with the gluing isomorphisms of `D`. -/
 structure EffectiveAlong (D : SieveDescentDatum p R) {V : 𝒮} (c : V ⟶ U) (a : p.Fiber V) where
   /-- The descending morphisms. -/
-  ζ : ∀ ⦃Y : 𝒮⦄ (f : Y ⟶ V) (b : Y ⟶ U), f ≫ c = b → (hb : R.arrows b) → ((D.obj b hb).1 ⟶ a.1)
+  ζ : ∀ ⦃Y : 𝒮⦄ (f : Y ⟶ V) (b : Y ⟶ U), f ≫ c = b → (hb : R.arrows b) → ((D.obj b hb).val ⟶ a.val)
   /-- They lie over the given morphisms. -/
   isHomLift : ∀ ⦃Y : 𝒮⦄ (f : Y ⟶ V) (b : Y ⟶ U) (hfb : f ≫ c = b) (hb : R.arrows b),
     p.IsHomLift f (ζ f b hfb hb)
@@ -63,8 +63,8 @@ structure EffectiveAlong (D : SieveDescentDatum p R) {V : 𝒮} (c : V ⟶ U) (a
     (ε : Z ⟶ Y) (ε' : Z ⟶ Y') (heq : ε ≫ f = ε' ≫ f'),
     Fiber.fiberInclusion.map (D.iso hb hb' ε ε'
         (by rw [← hfb, ← hfb', ← assoc, ← assoc, heq])).hom ≫
-      IsPreFibered.pullbackMap (D.obj b' hb').2 ε' ≫ ζ f' b' hfb' hb' =
-    IsPreFibered.pullbackMap (D.obj b hb).2 ε ≫ ζ f b hfb hb
+      IsPreFibered.pullbackMap (D.obj b' hb').property ε' ≫ ζ f' b' hfb' hb' =
+    IsPreFibered.pullbackMap (D.obj b hb).property ε ≫ ζ f b hfb hb
 
 namespace EffectiveAlong
 
@@ -86,9 +86,9 @@ def ofEq {V : 𝒮} {c c' : V ⟶ U} {a : p.Fiber V} (A : D.EffectiveAlong c a) 
 `ε`. -/
 noncomputable def pullbackζ {V Z : 𝒮} {c : V ⟶ U} {a : p.Fiber V} (A : D.EffectiveAlong c a)
     (ε : Z ⟶ V) {c' : Z ⟶ U} (hc : ε ≫ c = c') {Y : 𝒮} (f : Y ⟶ Z) (b : Y ⟶ U)
-    (hfb : f ≫ c' = b) (hb : R.arrows b) : (D.obj b hb).1 ⟶ (pullbackFiber p a ε).1 :=
+    (hfb : f ≫ c' = b) (hb : R.arrows b) : (D.obj b hb).val ⟶ (pullbackFiber p a ε).val :=
   haveI := A.isHomLift (f ≫ ε) b (by rw [assoc, hc]; exact hfb) hb
-  IsStronglyCartesian.map p ε (IsPreFibered.pullbackMap a.2 ε) (g := f) (f' := f ≫ ε) rfl
+  IsStronglyCartesian.map p ε (IsPreFibered.pullbackMap a.property ε) (g := f) (f' := f ≫ ε) rfl
     (A.ζ (f ≫ ε) b (by rw [assoc, hc]; exact hfb) hb)
 
 /-- The defining property of `CategoryTheory.Functor.SieveDescentDatum.EffectiveAlong.pullbackζ`:
@@ -97,11 +97,12 @@ followed by the chosen cartesian lift of `ε`, it is the descending morphism at 
 lemma pullbackζ_fac {V Z : 𝒮} {c : V ⟶ U} {a : p.Fiber V} (A : D.EffectiveAlong c a)
     (ε : Z ⟶ V) {c' : Z ⟶ U} (hc : ε ≫ c = c') {Y : 𝒮} (f : Y ⟶ Z) (b : Y ⟶ U)
     (hfb : f ≫ c' = b) (hb : R.arrows b) :
-    A.pullbackζ ε hc f b hfb hb ≫ IsPreFibered.pullbackMap a.2 ε =
+    A.pullbackζ ε hc f b hfb hb ≫ IsPreFibered.pullbackMap a.property ε =
       A.ζ (f ≫ ε) b (by rw [assoc, hc]; exact hfb) hb := by
   have hb' : (f ≫ ε) ≫ c = b := by rw [assoc, hc]; exact hfb
   have := A.isHomLift (f ≫ ε) b hb' hb
-  exact IsStronglyCartesian.fac p ε (IsPreFibered.pullbackMap a.2 ε) (g := f) (f' := f ≫ ε) rfl
+  exact IsStronglyCartesian.fac p ε (IsPreFibered.pullbackMap a.property ε) (g := f) (f' :=
+      f ≫ ε) rfl
     (A.ζ (f ≫ ε) b hb' hb)
 
 /-- The factorized descending morphism lies over `f`. -/
@@ -126,18 +127,18 @@ noncomputable def pullback {V Z : 𝒮} {c : V ⟶ U} {a : p.Fiber V} (A : D.Eff
     have hL : p.IsHomLift (ε₁ ≫ f)
         (Fiber.fiberInclusion.map (D.iso hb hb' ε₁ ε₂
           (by rw [← hfb, ← hfb', ← assoc, ← assoc, heq])).hom ≫
-        IsPreFibered.pullbackMap (D.obj b' hb').2 ε₂ ≫ A.pullbackζ ε hc f' b' hfb' hb') := by
+        IsPreFibered.pullbackMap (D.obj b' hb').property ε₂ ≫ A.pullbackζ ε hc f' b' hfb' hb') := by
       have : p.IsHomLift (𝟙 _ ≫ ε₂ ≫ f')
           (Fiber.fiberInclusion.map (D.iso hb hb' ε₁ ε₂
             (by rw [← hfb, ← hfb', ← assoc, ← assoc, heq])).hom ≫
-          IsPreFibered.pullbackMap (D.obj b' hb').2 ε₂ ≫ A.pullbackζ ε hc f' b' hfb' hb') :=
+          IsPreFibered.pullbackMap (D.obj b' hb').property ε₂ ≫ A.pullbackζ ε hc f' b' hfb' hb') :=
         inferInstance
       exact (congrArg (fun g => p.IsHomLift g _)
         (show 𝟙 _ ≫ ε₂ ≫ f' = ε₁ ≫ f by rw [id_comp, heq])).mp this
     have hR : p.IsHomLift (ε₁ ≫ f)
-        (IsPreFibered.pullbackMap (D.obj b hb).2 ε₁ ≫ A.pullbackζ ε hc f b hfb hb) :=
+        (IsPreFibered.pullbackMap (D.obj b hb).property ε₁ ≫ A.pullbackζ ε hc f b hfb hb) :=
       inferInstance
-    refine IsStronglyCartesian.ext p ε (IsPreFibered.pullbackMap a.2 ε) (ε₁ ≫ f) ?_
+    refine IsStronglyCartesian.ext p ε (IsPreFibered.pullbackMap a.property ε) (ε₁ ≫ f) ?_
     simp only [assoc, pullbackζ_fac]
     exact A.compat (f ≫ ε) b _ hb (f' ≫ ε) b' _ hb' ε₁ ε₂ (by rw [← assoc, heq, assoc])
 
@@ -147,14 +148,14 @@ of `ε`, are the descending morphisms of the original one. -/
 lemma pullback_ζ_fac {V Z : 𝒮} {c : V ⟶ U} {a : p.Fiber V} (A : D.EffectiveAlong c a)
     (ε : Z ⟶ V) {c' : Z ⟶ U} (hc : ε ≫ c = c') {Y : 𝒮} (f : Y ⟶ Z) (b : Y ⟶ U)
     (hfb : f ≫ c' = b) (hb : R.arrows b) :
-    (A.pullback ε hc).ζ f b hfb hb ≫ IsPreFibered.pullbackMap a.2 ε =
+    (A.pullback ε hc).ζ f b hfb hb ≫ IsPreFibered.pullbackMap a.property ε =
       A.ζ (f ≫ ε) b (by rw [assoc, hc]; exact hfb) hb :=
   A.pullbackζ_fac ε hc f b hfb hb
 
 /-- Effectiveness of the pullback of `D` along `c` gives a descent along `c`. -/
 noncomputable def ofDescends {V : 𝒮} {c : V ⟶ U} {a : p.Fiber V}
     {ξ : ∀ ⦃Y : 𝒮⦄ (f : Y ⟶ V) (hf : (R.pullback c).arrows f),
-      ((D.pullback c).obj f hf).1 ⟶ a.1}
+      ((D.pullback c).obj f hf).val ⟶ a.val}
     (h : (D.pullback c).Descends p a ξ) : D.EffectiveAlong c a where
   ζ _ f b hfb hb := eqToHom (by subst hfb; rfl) ≫ ξ f (by rw [Sieve.pullback_apply, hfb]; exact hb)
   isHomLift _ f b hfb hb := by
@@ -183,8 +184,8 @@ section Uniqueness
 cartesian lift agree. -/
 private lemma fiber_hom_ext_pullbackMap {V W : 𝒮} (f : W ⟶ V) (a : p.Fiber V)
     {z : p.Fiber W} (ψ ψ' : z ⟶ pullbackFiber p a f)
-    (h : Fiber.fiberInclusion.map ψ ≫ IsPreFibered.pullbackMap a.2 f =
-      Fiber.fiberInclusion.map ψ' ≫ IsPreFibered.pullbackMap a.2 f) : ψ = ψ' :=
+    (h : Fiber.fiberInclusion.map ψ ≫ IsPreFibered.pullbackMap a.property f =
+      Fiber.fiberInclusion.map ψ' ≫ IsPreFibered.pullbackMap a.property f) : ψ = ψ' :=
   fiber_hom_ext_of_cartesian f _ (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ h
 
 variable (hp : p.IsFiberedInGroupoids) {J : GrothendieckTopology 𝒮}
@@ -230,7 +231,7 @@ theorem exists_iso {V : 𝒮} {c : V ⟶ U} (hmor : ∀ (x y : p.Fiber V), IsMor
   rw [he f hb] at h3
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.map_comp, Category.assoc] at h3
   calc A.ζ f (f ≫ c) rfl hb ≫ Fiber.fiberInclusion.map e.hom
-      = Fiber.fiberInclusion.map (descendsIso hζ f hb).inv ≫ IsPreFibered.pullbackMap a.2 f ≫
+      = Fiber.fiberInclusion.map (descendsIso hζ f hb).inv ≫ IsPreFibered.pullbackMap a.property f ≫
           Fiber.fiberInclusion.map e.hom := by
             rw [← descendsIso_inv_fac hζ f hb, Category.assoc]
     _ = A'.ζ f (f ≫ c) rfl hb := by

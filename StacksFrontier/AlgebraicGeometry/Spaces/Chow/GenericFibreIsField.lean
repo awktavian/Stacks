@@ -61,22 +61,22 @@ algebraic space has at most one point. -/
 theorem subsingleton_points_siteObject_residueFieldRepresentative
     (hdecY : IsDecentSpace B S hS Y) (ξ : points B S hS Y) :
     Subsingleton (points B S hS
-      (yoneda.obj ((residueFieldRepresentative B S hS Y hdecY ξ).1.siteObject B S hS Y))) :=
+      (yoneda.obj ((residueFieldRepresentative B S hS Y hdecY ξ).val.siteObject B S hS Y))) :=
   have := subsingleton_toScheme_siteObject B S hS Y
-    (residueFieldRepresentative B S hS Y hdecY ξ).1
+    (residueFieldRepresentative B S hS Y hdecY ξ).val
   ⟨fun _ _ => injective_pointsToScheme B S hS _ (Subsingleton.elim _ _)⟩
 
 /-- The residue field morphism at `ξ` carries every point of its source to `ξ`. -/
 theorem pointsMap_residueFieldMorphism_eq (hdecY : IsDecentSpace B S hS Y)
     (ξ : points B S hS Y) (z : points B S hS
-      (yoneda.obj ((residueFieldRepresentative B S hS Y hdecY ξ).1.siteObject B S hS Y))) :
+      (yoneda.obj ((residueFieldRepresentative B S hS Y hdecY ξ).val.siteObject B S hS Y))) :
     pointsMap B S hS _ (residueFieldMorphism B S hS Y hdecY ξ) z = ξ := by
   have := subsingleton_points_siteObject_residueFieldRepresentative B S hS hdecY ξ
   rw [Subsingleton.elim z
-      (((residueFieldRepresentative B S hS Y hdecY ξ).1.tautologicalPoint B S hS Y).class
+      (((residueFieldRepresentative B S hS Y hdecY ξ).val.tautologicalPoint B S hS Y).class
         B S hS _),
     pointsMap_fieldMorphism_tautologicalPoint]
-  exact (residueFieldRepresentative B S hS Y hdecY ξ).2.1
+  exact (residueFieldRepresentative B S hS Y hdecY ξ).property.1
 
 /-! ### The fibre has at most one point -/
 
@@ -99,7 +99,7 @@ theorem subsingleton_points_pullback_residueFieldMorphism {p : X ⟶ Y}
     Subsingleton (points B S hS
       (yoneda.obj (hrep.pullback (residueFieldMorphism B S hS Y hdecY ξ)))) := by
   have hmono : Mono (residueFieldMorphism B S hS Y hdecY ξ) :=
-    (residueFieldRepresentative B S hS Y hdecY ξ).2.2
+    (residueFieldRepresentative B S hS Y hdecY ξ).property.2
   have : Mono (hrep.fst (residueFieldMorphism B S hS Y hdecY ξ)) :=
     mono_fst_fieldMorphism B S hS hrep _ hmono
   have himg : ∀ θ : points B S hS
@@ -159,7 +159,7 @@ theorem isField_appTop_pullback_residueFieldMorphism {p : X ⟶ Y}
   set T := (BigFppfOver.toScheme B S hS).obj
     (hrep.pullback (residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X p x)))
   have : IsAffine T := isAffine_toScheme_obj_pullback_fieldMorphism B S hS hrep
-    (residueFieldRepresentative B S hS Y hdecY (pointsMap B S hS X p x)).1 hp
+    (residueFieldRepresentative B S hS Y hdecY (pointsMap B S hS X p x)).val hp
   have : Nonempty T :=
     nonempty_toScheme_obj_pullback_residueFieldMorphism B S hS hrep hY hdecX hdecY x
   have : Nontrivial Γ(T, ⊤) := PrimeSpectrum.nontrivial (T.isoSpec.hom (Classical.arbitrary T))

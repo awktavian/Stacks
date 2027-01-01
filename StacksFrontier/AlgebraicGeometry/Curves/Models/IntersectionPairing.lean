@@ -134,7 +134,7 @@ theorem isInvertible_restrict {X : Scheme.{u}} (D : X.IdealSheafData) (L : X.Mod
     (hL : Stacks.SheafOfModules.IsInvertible X.presheaf
       (structureSheafRing X.toRingedSpace).property L) :
     AlgebraicGeometry.SheafOfModules.IsInvertible D.subscheme.presheaf
-      D.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback D.subschemeι).obj L) :=
+      D.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback D.subschemeι).obj L) :=
   have := hL
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1
     (Stacks.Modules.isInvertible_pullback D.subschemeι L)

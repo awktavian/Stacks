@@ -48,11 +48,6 @@ universe u
 
 namespace AlgebraicGeometry.BigHOver
 
--- These global instances leave a stuck universe constraint against `SheafOfModules.{u + 1} _`.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 variable (B : BigHSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The h sheaf `𝒪^h`**: the h sheafification of the abelian presheaf `X ↦ Γ(X, 𝒪_X)` of
